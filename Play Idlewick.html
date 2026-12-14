@@ -1232,7 +1232,7 @@ kbd{font:600 var(--fs-tag) var(--f-mono);padding:2px 8px;border-radius:6px;backg
 .toast.bad{border-color:#7a2f29;color:#ffb1a8}
 #tip{position:fixed;left:0;top:0;z-index:300;max-width:290px;pointer-events:none;opacity:0;transition:opacity .12s;background:linear-gradient(180deg,#2a2314,#1f1a0f);border:1px solid var(--brass-lo);border-radius:9px;padding:9px 12px;font-size:var(--fs-meta);color:#efe6cf;box-shadow:0 12px 30px -8px #000d;line-height:1.35}
 #tip.on{opacity:1}
-#tip b{display:block;font:700 var(--fs-body) var(--f-display)}#tip em{display:block;color:#a39a85;font-size:var(--fs-tag);margin-bottom:4px;text-transform:capitalize}
+#tip b{display:block;font:700 var(--fs-body) var(--f-display)}#tip em{display:block;color:#a39a85;font-size:var(--fs-tag);margin-bottom:4px}
 #tip .stat-l{font:600 var(--fs-tag) var(--f-mono);color:var(--brass-hi);margin:2px 0}#tip .ok{color:#8ad6a0}#tip .bad{color:#f08a7e}#tip .dim{color:#a39a85;font-size:var(--fs-tag);margin-top:3px}
 .modal{position:fixed;inset:0;z-index:250;background:#05090bcc;display:grid;place-items:center;padding:16px;animation:fade .2s}
 .modal.out{opacity:0;transition:opacity .2s}
@@ -10055,7 +10055,7 @@ FISH.forEach(([id, name, col, town, lvl, xp, t, cl, cxp, heal, sell]) => {
   mk(id, { name, ic: 'fish', col, val: sell, type: 'food', heal });
   addNode('fish', { id, name, town, skill: 'fishing', lvl, xp, t, item: 'raw_' + id, col, ic: 'fishing' });
 });
-mk('burnt', { name: 'Burnt fish', ic: 'fish', col: '#6b625a', val: 0, type: 'junk' });
+mk('burnt', { name: 'Burnt fish', ic: 'fish', col: '#6b625a', val: 0, type: 'junk', sub: 'Too far gone to eat. Ground into animal feed, the livestock don’t complain.' });
 mk('bread', { name: 'Bread', ic: 'food', col: '#d9a85c', val: 3, type: 'food', heal: 5, buy: 8 });
 
 WOOD.forEach(([id, iname, name, col, town, lvl, xp, t, sell]) => {
@@ -10074,15 +10074,15 @@ THIEF.forEach(([id, name, town, lvl, xp, t, cmin, cmax, dmg, loot, job, kit]) =>
 
 /* Misc drops and supplies */
 mk('feather', { name: 'Feather', col: '#e8e2cf', val: 1, buy: 2, type: 'resource' });
-mk('rune', { name: 'Arcane rune', ic: 'rune', col: '#8f9bff', val: 2, buy: 5, type: 'supply' });
+mk('rune', { name: 'Arcane rune', ic: 'rune', col: '#8f9bff', val: 2, buy: 5, type: 'supply', sub: 'Your readied spell spends them each cast. Crafting uses them too.' });
 mk('cowhide', { name: 'Cowhide', ic: 'hide', col: '#b08a5e', val: 7, type: 'resource' });
 mk('frost_pelt', { name: 'Frost pelt', ic: 'hide', col: '#a8c8e0', val: 35, type: 'resource' });
 mk('bogscale', { name: 'Bogscale', ic: 'hide', col: '#6f9f6a', val: 80, type: 'resource' });
 mk('drakehide', { name: 'Drakehide', ic: 'hide', col: '#58c27e', val: 220, type: 'resource' });
-mk('old_bone', { name: 'Old bone', ic: 'bone', col: '#d8d4c6', val: 6, type: 'junk' });
-mk('troll_bone', { name: 'Troll bone', ic: 'bone', col: '#cdb88f', val: 45, type: 'junk' });
+mk('old_bone', { name: 'Old bone', ic: 'bone', col: '#d8d4c6', val: 6, type: 'junk', sub: 'Ground into animal feed. The livestock don’t ask whose.' });
+mk('troll_bone', { name: 'Troll bone', ic: 'bone', col: '#cdb88f', val: 45, type: 'junk', sub: 'A shop will take it. Nobody asks what for.' });
 mk('ember_core', { name: 'Ember core', ic: 'gem', col: '#ff8a4a', val: 480, type: 'gem', rare: 1 });
-mk('wyrm_scale', { name: 'Wyrm scale', ic: 'hide', col: '#ff6a3a', val: 1500, type: 'junk', rare: 1 });
+mk('wyrm_scale', { name: 'Wyrm scale', ic: 'hide', col: '#ff6a3a', val: 1500, type: 'junk', rare: 1, sub: 'Tough enough for the best thieving gloves. Still warm.' });
 
 /* Bars */
 const BAR_IN = [{ copper: 1, tin: 1 }, { iron: 1 }, { iron: 1, coal: 2 }, { mithril: 1, coal: 4 }, { adamant: 1, coal: 6 }, { runite: 1, coal: 8 }, { astralite: 1, coal: 10 }];
@@ -10099,7 +10099,7 @@ mk('bar_gold', { name: 'Gold bar', ic: 'bar', col: '#f0c75a', val: 90, type: 're
 addR({ id: 'smelt_gold', skill: 'smithing', tab: 'Bars', name: 'Gold bar', lvl: 40, xp: 22, t: 2600, in: { ore_gold: 1 }, out: { bar_gold: 1 }, ev: 'smelt' });
 
 /* Extra drops and boss trophies for the new towns */
-mk('boar_tusk', { name: 'Boar tusk', ic: 'bone', col: '#efe2c4', val: 12, type: 'junk' });
+mk('boar_tusk', { name: 'Boar tusk', ic: 'bone', col: '#efe2c4', val: 12, type: 'junk', sub: 'A shop will take it. The boar has stopped needing it.' });
 mk('wolf_pelt', { name: 'Wolf pelt', ic: 'hide', col: '#9aa0a8', val: 15, type: 'resource' });
 mk('tusk_charm', { name: 'Tusk charm', ic: 'amulet', col: '#efe2c4', val: 900, type: 'gear', slot: 'amulet', b: { str: 4, def: 4 }, rare: 1 });
 mk('storm_feather', { name: 'Storm feather', ic: 'bit', col: '#bfe8ff', val: 60000, type: 'gear', slot: 'ring', b: { atk: 8, str: 8, def: 8, rng: 8, mag: 8 }, rare: 1 });
@@ -10142,7 +10142,7 @@ D.ANIMALS = [
   return { id, name, col, lvl, price, prod: pid, secs, xp };
 });
 D.ANIMAL = Object.fromEntries(D.ANIMALS.map(a => [a.id, a]));
-mk('feed', { name: 'Animal feed', ic: 'pouch', col: '#c8a860', val: 1, buy: 3, type: 'supply' });
+mk('feed', { name: 'Animal feed', ic: 'pouch', col: '#c8a860', val: 1, buy: 3, type: 'supply', sub: 'Food for the livestock in your pens.' });
 D.PLOT_PRICES = [0, 0, 0, 600, 2500, 9000, 30000, 90000];      // plots 1-3 are free
 D.PEN_PRICES = [0, 3000, 25000];                              // the coop comes with the farm (11 Dec 2026)
 D.PEN_CAP = [2, 4, 6];                                         // coop, paddock, barnyard: animals each holds
@@ -10246,7 +10246,7 @@ JEW.forEach(([g, rl, al, rb, ab], i) => {
 mk('cloth', { name: 'Woollen cloth', ic: 'hide', col: '#efe8d8', val: 30, type: 'resource' });
 addR({ id: 'craft_cloth', skill: 'crafting', tab: 'Leather', name: 'Woollen cloth', lvl: 12, xp: 25, t: 2200, in: { wool: 2 }, out: { cloth: 1 }, ev: 'craft' });
 /* Leather string from a cowhide, then wooden traps: Fieldwork's first gear and Beastmastery's first capture trap. */
-mk('string', { name: 'Leather string', ic: 'bit', col: '#c8a070', val: 3, type: 'craft', sub: 'Cut from cowhide. Ties traps and strings bows.' });
+mk('string', { name: 'Leather string', ic: 'bit', col: '#c8a070', val: 3, type: 'craft', sub: 'Twisted from hide, flax or sinew. Holds traps, shields and crossbows together.' });
 mk('wooden_trap', { name: 'Wooden trap', ic: 'bit', col: '#a8784a', val: 9, type: 'craft', trap: true, sub: 'Fieldwork gear and the capture trap for small beasts.' });
 addR({ id: 'craft_string', skill: 'crafting', tab: 'Leather', name: 'Leather string', lvl: 1, xp: 6, t: 1800, in: { cowhide: 1 }, out: { string: 3 }, ev: 'craft' });
 addR({ id: 'craft_trap', skill: 'crafting', tab: 'Leather', name: 'Wooden trap', lvl: 2, xp: 12, t: 2400, in: { log_normal: 2, string: 1 }, out: { wooden_trap: 1 }, ev: 'craft' });
@@ -10286,7 +10286,7 @@ D.RECIPES.craft_pine_shield.in.wolf_pelt = 1; D.RECIPES.craft_wraithbark_shield.
 mk('chief_helm', { name: "Grubnash's war-helm", ic: 'helm', col: '#8fbf6a', val: 600, type: 'gear', slot: 'head', req: { defence: 5 }, b: { def: 2, str: 3 }, rare: 1 });
 mk('barnacle_cutlass', { name: "Barnacle's cutlass", ic: 'sword', col: '#6fc7d8', val: 2400, type: 'gear', slot: 'weapon', style: 'melee', req: { attack: 22 }, b: { atk: 26, str: 24 }, rare: 1 });
 /* Captain Hrod's watch-lamp: kept from Ironpeak's closing quest (js/quest_story.js), a little under Frostmaw's pendant */
-mk('watch_lamp', { name: 'Long Night watch-lamp', ic: 'amulet', col: '#f0b848', val: 3000, type: 'gear', slot: 'amulet', b: { atk: 3, str: 3, def: 6, rng: 3, mag: 3 }, rare: 1 });
+mk('watch_lamp', { name: 'Long Night watch-lamp', ic: 'amulet', col: '#f0b848', val: 3000, type: 'gear', slot: 'amulet', b: { atk: 3, str: 3, def: 6, rng: 3, mag: 3 }, rare: 1, flavour: 'Captain Hrod left it on your mantel and pretends he forgot it.' });
 mk('frostmaw_pendant', { name: 'Frostmaw pendant', ic: 'amulet', col: '#bfe6ff', val: 6000, type: 'gear', slot: 'amulet', b: { atk: 7, str: 7, def: 8, rng: 5, mag: 5 }, rare: 1 });
 mk('witch_staff', { name: "Morwenna's bog staff", ic: 'staff', col: '#b79cff', val: 14000, type: 'gear', slot: 'weapon', style: 'magic', req: { magic: 38 }, b: { mag: 58 }, rare: 1 });
 mk('emberfang_bow', { name: 'Emberfang bow', ic: 'bow', col: '#ff8a4a', val: 45000, type: 'gear', slot: 'weapon', style: 'ranged', req: { ranged: 52 }, b: { rng: 84 }, rare: 1 });
@@ -10365,8 +10365,8 @@ mon('horror', 'Abyssal horror', 'hollow', 112, 380, 42, 112, 108, [1000, 2000], 
 mon('hollowking', 'The Hollow King', 'hollow', 126, 1065, 50, 104, 100, [25000, 40000], '#b08aff', [['ore_voidstone', [3, 6], 1], ['hollow_crown', [1, 1], .1]], { req: 97, first: 'hollow_crown', special: { every: 4, mult: 1.6, name: 'Crown of sorrow' }, short: 'The Hollow King' });
 
 /* ---------- Combat loot: every monster also rolls on its town's loot table ---------- */
-mk('coin_pouch', { name: 'Coin pouch', ic: 'pouch', col: '#f3d58a', val: 0, type: 'container' });
-mk('treasure_chest', { name: 'Treasure chest', ic: 'pouch', col: '#ffb84a', val: 0, type: 'container', rare: 1 });
+mk('coin_pouch', { name: 'Coin pouch', ic: 'pouch', col: '#f3d58a', val: 0, type: 'container', sub: 'Open it for coins. Tougher towns, fatter pouches.' });
+mk('treasure_chest', { name: 'Treasure chest', ic: 'pouch', col: '#ffb84a', val: 0, type: 'container', rare: 1, sub: 'Open it for coins, a gem or two and sometimes a piece of the town’s gear.' });
 /* rarity labels are bands of one number, a drop entry's own chance per kill (Part C Task 19): each creature carries many
    low-chance entries, so the bands were moved until the first hour's counts fall in name order (Common > Uncommon > Rare
    > Epic, Epic in single digits; scripts/audit-rarity.cjs, tests/rarity-tiers.cjs). Only the labels moved: no chance changed. */
@@ -10961,11 +10961,11 @@ for (const [raw, rn, col, val, cooked, cn, lvl, xp, heal] of D.HUNT_MEATS) {
 item('fur_pelt', { name: 'Fur pelt', type: 'resource', ic: 'pelt', col: '#a8805a', val: 10, sub: 'A small soft pelt. Pads live traps.' });
 item('deer_hide', { name: 'Deer hide', type: 'resource', ic: 'pelt', col: '#b8875a', val: 24, sub: 'Supple hide. Halters for hoofed beasts.' });
 item('antler', { name: 'Antler', type: 'resource', ic: 'bone', col: '#e2d2b0', val: 20, sub: 'Shed or taken antler. Toggles for snares and halters.' });
-item('horn', { name: 'Horn', type: 'resource', ic: 'bone', col: '#5a4a3a', val: 22, sub: 'Hollow horn. Latches for cages.' });
+item('horn', { name: 'Horn', type: 'resource', ic: 'bone', col: '#5a4a3a', val: 22, sub: 'Hollow horn. Latches for cages and the backs of hornbows.' });
 item('bear_pelt', { name: 'Bear pelt', type: 'resource', ic: 'pelt', col: '#5a3e2a', val: 60, sub: 'A heavy pelt. Lines iron-jaw cages.' });
 item('tallow', { name: 'Tallow', type: 'resource', ic: 'bit', col: '#efe2b0', val: 8, sub: 'Rendered fat. Fish-oil and honey baits.' });
 item('down', { name: 'Down', type: 'resource', ic: 'bit', col: '#f4f0e6', val: 6, sub: 'Soft under-feathers. Fowling and starwoven nets.' });
-item('ivory', { name: 'Walrus ivory', type: 'resource', ic: 'bone', col: '#f4ecd6', val: 120, sub: 'A walrus tusk. Sells well; jewellers pay for it.' });
+item('ivory', { name: 'Walrus ivory', type: 'resource', ic: 'bone', col: '#f4ecd6', val: 120, sub: 'A walrus tusk. Set in gold, it makes ivory rings and amulets.' });
 item('salt', { name: 'Sea salt', type: 'supply', ic: 'pouch', col: '#e8eef2', val: 3, buy: 12, sub: 'Raked at Saltmere. Salt licks for the hunting ground.' });
 
 /* ---------- lures (Cooking → Lures): one is laid on every hunt ---------- */
@@ -10980,7 +10980,7 @@ D.HUNT_LURES = [
   ['fishoil_bait', 'Fish-oil bait', '#8aa0a8', 34, 60, { raw_herring: 2, tallow: 1 }, 'herring rendered down in fat'],
   ['honey_cake', 'Honey cake', '#e8a830', 46, 80, { honey: 1, crop_wheat: 2 }, 'honey baked into wheat']
 ].map(([id, name, col, lvl, xp, inp, smell]) => {
-  item(id, { name, type: 'craft', ic: 'bait', col, val: 2 + Math.round(lvl / 6), lure: true, sub: `A hunting lure: ${smell}. One is laid on each hunt.` });
+  item(id, { name, type: 'craft', ic: 'bait', col, val: 2 + Math.round(lvl / 6), lure: true, sub: `${DQ.cap(smell)}. One goes down on every hunt.` });
   recipe({ id: 'cook_' + id, skill: 'cooking', tab: 'Lures', name, lvl, xp, t: 2000, in: inp, out: { [id]: 10 }, ev: 'cook' });
   return { id, name, lvl, smell };
 });
@@ -11000,7 +11000,7 @@ item('honey_bait', { name: 'Honey bait', type: 'craft', ic: 'bait', col: '#e0a83
 item('smoked_lure', { name: 'Smoked bait', type: 'craft', ic: 'bait', col: '#8a5a4a', val: 22, bait: true });
 item('moonlit_lure', { name: 'Moonlit bait', type: 'craft', ic: 'bait', col: '#a8c0f0', val: 40, bait: true });
 D.CAPTURE_BAIT = BAIT_RECIPES.map(b => b[0]);
-BAIT_RECIPES.forEach(([id, lvl, xp, inp], i) => { D.ITEMS[id].sub = `Capture bait for ${D.HUNT_TIERS[i].name} beasts (Beastmastery ${D.HUNT_TIERS[i].lo}-${D.HUNT_TIERS[i].hi}). One is loaded into the tool on each try.`;
+BAIT_RECIPES.forEach(([id, lvl, xp, inp], i) => { D.ITEMS[id].sub = `For ${D.HUNT_TIERS[i].name} beasts (Beastmastery ${D.HUNT_TIERS[i].lo}–${D.HUNT_TIERS[i].hi}). One is used on every try.`;
   recipe({ id: 'cook_' + id, skill: 'cooking', tab: 'Bait', name: D.ITEMS[id].name, lvl, xp, t: 2400, in: inp, out: { [id]: 6 }, ev: 'cook' }); });
 
 /* ---------- capture tools (Crafting and Smithing): a beast is caught in the tool that suits it ----------
@@ -11017,12 +11017,12 @@ D.CAPTURE_TOOLS = {
 D.CAPTURE_KINDS = { small: 'Small beasts', winged: 'Winged beasts', hoofed: 'Hoofed beasts', fierce: 'Fierce beasts', spirit: 'Spirits' };
 D.captureToolFor = (kind, bl) => { const rows = D.CAPTURE_TOOLS[kind] || D.CAPTURE_TOOLS.small; let t = rows[0][0]; for (const [id, from] of rows) if (bl >= from) t = id; return t; };
 const tool = (id, name, col, val, sub) => item(id, { name, type: 'craft', ic: 'beastmastery', col, val, captureTool: true, sub });
-tool('fowling_net', 'Fowling net', '#c8b890', 40, 'A capture net for winged beasts below Beastmastery 60.');
-tool('rope_halter', 'Rope halter', '#b08a5a', 70, 'A capture halter for hoofed beasts below Beastmastery 60.');
-tool('warded_snare', 'Warded snare', '#8ab0c8', 90, 'A rune-warded snare for spirits below Beastmastery 60.');
-tool('mithril_halter', 'Mithril halter', '#6c7fe0', 260, 'A capture halter for hoofed beasts from Beastmastery 60.');
-item('ironjaw_cage', { name: 'Iron-jaw cage', type: 'craft', ic: 'beastmastery', col: '#8a8f98', val: 260, captureTool: true, sub: 'A capture cage for fierce beasts.' });
-item('starwoven_net', { name: 'Starwoven net', type: 'craft', ic: 'beastmastery', col: '#b8a8e8', val: 620, captureTool: true, sub: 'A capture net for winged beasts from Beastmastery 60.' });
+tool('fowling_net', 'Fowling net', '#c8b890', 40, 'For winged beasts, below Beastmastery 60.');
+tool('rope_halter', 'Rope halter', '#b08a5a', 70, 'For hoofed beasts, below Beastmastery 60.');
+tool('warded_snare', 'Warded snare', '#8ab0c8', 90, 'Rune-warded, for spirits below Beastmastery 60.');
+tool('mithril_halter', 'Mithril halter', '#6c7fe0', 260, 'For hoofed beasts, from Beastmastery 60.');
+item('ironjaw_cage', { name: 'Iron-jaw cage', type: 'craft', ic: 'beastmastery', col: '#8a8f98', val: 260, captureTool: true, sub: 'For fierce beasts. Mind your fingers.' });
+item('starwoven_net', { name: 'Starwoven net', type: 'craft', ic: 'beastmastery', col: '#b8a8e8', val: 620, captureTool: true, sub: 'For winged beasts, from Beastmastery 60.' });
 for (const k of ['ironjaw_cage', 'starwoven_net']) { delete D.ITEMS[k].trap; delete D.ITEMS[k].huntTrap; }
 recipe({ id: 'craft_fowling_net', name: 'Fowling net', skill: 'crafting', tab: 'Tools', lvl: 14, xp: 70, t: 3000, in: { string: 4, down: 2 }, out: { fowling_net: 1 }, ev: 'craft' });
 recipe({ id: 'craft_warded_snare', name: 'Warded snare', skill: 'crafting', tab: 'Tools', lvl: 24, xp: 105, t: 3000, in: { string: 3, rune: 10, antler: 1 }, out: { warded_snare: 1 }, ev: 'craft' });
@@ -11515,11 +11515,11 @@ const toolCols=['#d4723a','#b98d4e','#8b9096','#eef2f6','#8fa7c0','#f0c75a','#6c
 D.TOOL_MATERIAL=grades;
 const speeds=[.04,.08,.12,.16,.205,.25,.30,.35,.40,.45],prices=[60,120,290,700,1600,3500,7500,16000,32500,65000],levels=[1,6,16,31,40,51,60,71,80,86],counts=[2,3,4,6,8,12,16,22,28,36];
 D.TOOL_PURPOSE={
- rod:'Balanced fittings and controlled line retrieval reduce the time needed to land each catch.',
- axe:'A well-shaped cutting edge and secure handle remove wood efficiently with each stroke.',
- pick:'A durable point and balanced head break the ore-bearing rock with less wasted effort.',
- gloves:'Fitted fingers and reinforced cuffs give better control when handling pockets and locks.',
- hoe:'Better soil preparation improves root access to air and water, shortening crop growing time.'
+ rod:'A better rod brings each catch in sooner. The fish get no say.',
+ axe:'A keener edge takes more wood out with every swing.',
+ pick:'A harder point wastes fewer swings on the rock.',
+ gloves:'A better grip on pockets and locks. Nobody feels a thing.',
+ hoe:'Better-turned soil, so crops come up sooner. The worms approve.'
 };
 D.TOOL_COSTS={};
 for(const [key,sk,ic,label]of D.TOOLS)for(let i=0;i<10;i++){
@@ -11550,7 +11550,7 @@ for(const [family,ids]of Object.entries(families))for(let i=0;i<extra.length;i++
 
 /* Willowbrook's fibre route: gathering precedes the Crafting lesson. */
 (() => {const D=window.DQ.data;
-D.ITEMS.flax={id:'flax',name:'Flax fibres',type:'resource',ic:'woodcutting',col:'#78a58b',val:2,sub:'Gather at the Willowbrook woodland edge. Hettie teaches you to spin it into string.'};
+D.ITEMS.flax={id:'flax',name:'Flax fibres',type:'resource',ic:'woodcutting',col:'#78a58b',val:2,sub:'Spins into string. Hold ten and you can learn Crafting.'};
 const n={id:'flax',kind:'wood',name:'Wild flax',town:'willowbrook',skill:'woodcutting',lvl:2,xp:7,t:3000,item:'flax',col:'#78a58b',ic:'woodcutting'};D.NODES.wood.push(n);D.NODE['wood:flax']=n;
 const r={id:'craft_flax_string',name:'Flax string',skill:'crafting',tab:'Leather',lvl:1,xp:6,t:1800,in:{flax:2},out:{string:3},ev:'craft'};D.RECIPES[r.id]=r;D.RLIST.crafting.push(r);
 const q=D.QM.mq_crafting;q.town='willowbrook';q.adv=3;
@@ -11736,7 +11736,7 @@ D.RLIST.carpentry = D.RLIST.carpentry || [];
 const add = r => { r.t = r.t || 2400; D.RECIPES[r.id] = r; D.RLIST.carpentry.push(r); return r; };
 for (const [w, name, lvl, xp] of WOODS) {
   const log = D.ITEMS['log_' + w]; if (!log) continue;
-  item('plank_' + w, { name, col: log.col, val: Math.round(log.val * 1.15) + 1, buy: Math.round(log.buy * 2.4), wood: w, sub: `Sawn from ${log.name.toLowerCase()}. Ships are built from them.` });
+  item('plank_' + w, { name, col: log.col, val: Math.round(log.val * 1.15) + 1, buy: Math.round(log.buy * 2.4), wood: w, sub: 'Sawn and squared. Ships are built from them, and plenty else.' });
   add({ id: 'saw_' + w, skill: 'carpentry', tab: 'Planks', name, lvl, xp, t: 2200, in: { ['log_' + w]: 1 }, out: { ['plank_' + w]: 1 }, ev: 'carve' });
 }
 /* boats: tier sets which islands you can reach; owned boats are moored, not carried (like tools). A ship is built
@@ -11750,10 +11750,10 @@ D.BOATS = [
   ['boat_galleon', 'Galleon', 5, 85, 7000, { plank_magic: 30, plank_elder: 15, cloth: 20, bar_adamant: 10 }, '#8f7fe0']
 ];
 for (const [id, name, tier, , , inp, col] of D.BOATS)
-  item(id, { name, col, type: 'boat', ic: 'boat', tier, val: Object.entries(inp).reduce((v, [k, n]) => v + (D.ITEMS[k] ? D.ITEMS[k].val * n : 0), 0), sub: `A tier ${tier} ship, built on the ship screen and moored at Saltmere.` });
+  item(id, { name, col, type: 'boat', ic: 'boat', tier, val: Object.entries(inp).reduce((v, [k, n]) => v + (D.ITEMS[k] ? D.ITEMS[k].val * n : 0), 0), sub: `A tier ${tier} ship, moored at Saltmere.` });
 
 /* the handsaw that opens Carpentry: smithed from a bronze bar and two logs, then kept with your tools */
-item('tool_handsaw', { name: 'Bronze handsaw', type: 'tool', ic: 'carpentry', col: '#c08a4a', val: 12, buy: 0, sub: 'Smithed from bronze and wood. With it you can learn Carpentry.' });
+item('tool_handsaw', { name: 'Bronze handsaw', type: 'tool', ic: 'carpentry', col: '#c08a4a', val: 12, buy: 0, sub: 'Saws logs into planks. You need one to learn Carpentry.' });
 if (D.RLIST.smithing) { const r = { id: 'smith_handsaw', skill: 'smithing', tab: 'Tools', name: 'Bronze handsaw', lvl: 2, xp: 14, t: 2600, in: { bar_bronze: 1, log_normal: 2 }, out: { tool_handsaw: 1 }, ev: 'smith' }; D.RECIPES[r.id] = r; D.RLIST.smithing.push(r); }
 /* planks in the house: the second and third tier of every piece of furniture asks for planks instead of logs */
 for (const room of D.ROOMS || []) for (const f of room.furn || []) (f.costs || []).forEach((c, t) => { if (t < 1) return; for (const k of Object.keys(c)) if (k.startsWith('log_') && D.ITEMS['plank_' + k.slice(4)]) { c['plank_' + k.slice(4)] = c[k]; delete c[k]; } });
@@ -11978,16 +11978,16 @@ const D=window.DQ.data;
 D.UNL.hunting=D.UNL.hunting||{};
 for(const [level,names]of Object.entries(D.UNL.beastmastery||{})){const moved=names.filter(n=>n.startsWith('Lay traps in '));D.UNL.beastmastery[level]=names.filter(n=>!n.startsWith('Lay traps in '));if(moved.length)(D.UNL.hunting[level]=D.UNL.hunting[level]||[]).push(...moved.map(n=>n.replace('Lay traps in ','Fieldwork in ')));}
 const add=(id,name,lvl,cost,val,sub)=>{D.ITEMS[id]={id,name,type:'craft',ic:'beastmastery',col:id==='live_trap'?'#b08d79':id==='precision_trap'?'#86a8b5':'#a6a3a0',val,trap:true,sub};const r={id:'craft_'+id,name,skill:'crafting',tab:'Tools',lvl,xp:lvl*5,t:3000,in:cost,out:{[id]:1},ev:'craft'};D.RECIPES[r.id]=r;(D.RLIST.crafting=D.RLIST.crafting||[]).push(r);};
-add('reinforced_trap','Reinforced field trap',12,{plank_oak:2,bar_iron:2,string:1},45,'A field trap for fieldwork from Hunting 15. Breaks 8% of the time, not 25%.');
-add('precision_trap','Precision field trap',35,{plank_maple:2,bar_steel:2,string:2},110,'A field trap for fieldwork from Hunting 35. Breaks 2% of the time and can be set for one material.');
+add('reinforced_trap','Reinforced field trap',12,{plank_oak:2,bar_iron:2,string:1},45,'For fieldwork from Hunting 15. Breaks 8% of the time.');
+add('precision_trap','Precision field trap',35,{plank_maple:2,bar_steel:2,string:2},110,'For fieldwork from Hunting 35. Breaks 2% of the time and can aim for one material.');
 /* 28 Nov 2026: the live trap and rune trap are Beastmastery capture tools (hunt_tiers_data.js D.CAPTURE_TOOLS); the live
    trap is padded with the fur the hunting ground gives, the rune trap toggled with antler */
-add('live_trap','Padded live trap',20,{plank_oak:2,fur_pelt:3,string:2},55,'A capture trap for small beasts from Beastmastery 30.');D.ITEMS.live_trap.captureTool=true;delete D.ITEMS.live_trap.trap;
+add('live_trap','Padded live trap',20,{plank_oak:2,fur_pelt:3,string:2},55,'For small beasts, from Beastmastery 30. Padded, so they arrive in a better mood.');D.ITEMS.live_trap.captureTool=true;delete D.ITEMS.live_trap.trap;
 const rune={id:'craft_rune_trap',name:'Rune trap',skill:'crafting',tab:'Tools',lvl:55,xp:300,t:4000,in:{plank_maple:2,bar_mithril:1,gem_sapphire:1,rune:10,antler:2},out:{rune_trap:1},ev:'craft'};D.RECIPES[rune.id]=rune;D.RLIST.crafting.push(rune);
 D.BEAST_TRAPS.padded={name:'Padded live trap',item:'live_trap',hours:1,common:.55,rare:.2,consolation:10};
 D.FIELD_TRAPS=[{id:'wooden_trap',lvl:1,break:.25},{id:'reinforced_trap',lvl:15,break:.08},{id:'precision_trap',lvl:35,break:.02,focus:true}];
-D.ITEMS.wooden_trap.sub='Fieldwork gear (25% break chance) and the capture trap for small beasts below Beastmastery 30.';D.ITEMS.wooden_trap.captureTool=true;
-D.ITEMS.rune_trap.sub='A capture trap for spirits from Beastmastery 60. Crafting 55, or found on regional bosses.';D.ITEMS.rune_trap.captureTool=true;
+D.ITEMS.wooden_trap.sub='A fieldwork trap that breaks 25% of the time. Also catches small beasts below Beastmastery 30.';D.ITEMS.wooden_trap.captureTool=true;
+D.ITEMS.rune_trap.sub='For spirits, from Beastmastery 60.';D.ITEMS.rune_trap.captureTool=true;
 for(const[sk,l,what]of [['crafting',12,'Reinforced field trap'],['hunting',15,'Reinforced field trap'],['crafting',20,'Padded live trap'],['crafting',35,'Precision field trap'],['hunting',35,'Material focus'],['crafting',55,'Rune trap']]){const u=(D.UNL[sk]=D.UNL[sk]||{});(u[l]=u[l]||[]).push(what);}
 })();
 
@@ -12004,10 +12004,10 @@ item('training_frame','Ash training frame','paw','#a77c55','tool');
 item('irrigation_frame','Cedar irrigation frame','hoe','#689e9d','tool');
 item('workshop_jig','Gloomwood fitting jig','hammer','#716c9d','tool');
 potion('reed_bait','Reed bait','fish','#87a46a','fishingBait',1.08,'Chance of an extra catch +8% while Fishing, for 20 minutes');
-potion('trap_blend','Trail scent blend','paw','#b6a66c','trapCare',.8,'Field traps break 20% less often for 20 minutes; egg odds unchanged');
-potion('calming_draught','Calming draught','bottle','#90bfa5','bondTraining',1.25,'Deliberate companion training gives 25% more bond XP for 20 minutes');
+potion('trap_blend','Trail scent blend','paw','#b6a66c','trapCare',.8,'Field traps break 20% less often for 20 minutes');
+potion('calming_draught','Calming draught','bottle','#90bfa5','bondTraining',1.25,'Companion training gives 25% more bond XP for 20 minutes');
 potion('field_ward','Field ward','shield','#a4a8d4','specialGuard',.9,'Boss and tower specials deal 10% less damage for 20 minutes');
-potion('trail_ration','Packed fish supper','food','#c59a65','sailingCargo',1.25,'Voyage cargo has a 25% chance to return an extra stack for 20 minutes');
+potion('trail_ration','Packed fish supper','food','#c59a65','sailingCargo',1.25,'25% chance of an extra cargo stack from voyages, for 20 minutes');
 recipe('craft_runes','magic',1,{ore_copper:2,log_normal:2},{rune:16},{xp:6,tab:'Runes',name:'Copper rune batch',note:'Inscribe copper over a charcoal fire. Mine copper and cut ordinary timber; no purchased runes or Crafting unlock is needed.'});
 recipe('quartz_runes','magic',10,{ore_quartz:3,log_normal:4},{rune:40},{xp:24,tab:'Runes',name:'Quartz rune batch',note:'Quartz holds more magic than copper, producing a larger batch from each inscription.'});
 /* arcane runes are made only in Magic, where they are spent (owner, 13 Dec 2026: "Fix all three"); Enchanting's
@@ -12017,10 +12017,10 @@ recipe('cook_feed','cooking',1,{crop_potato:2,crop_onion:1},{feed:12},{xp:18});
 recipe('cook_grain_feed','cooking',15,{crop_wheat:2},{feed:12},{xp:30});
 /* bread baked from your own wheat (owner, 29 Nov 2026: "why can't I MAKE bread?"; it went into 21 recipes and could only be bought) */
 recipe('cook_bread','cooking',8,{crop_wheat:2},{bread:3},{xp:20,note:'A plain loaf from your own wheat. Bread goes into lures, bait, surveys and more.'});
-recipe('craft_survey_frame','carpentry',5,{log_birch:6,string:2,bar_bronze:1},{survey_frame:1},{once:true,note:'Kept permanently. Regional surveys finish 25% faster.'});
-recipe('craft_training_frame','carpentry',22,{log_ash:6,string:4,bar_iron:2},{training_frame:1},{once:true,note:'Kept permanently. Deliberate training gives 20% more bond XP; the cooldown stays unchanged.'});
-recipe('craft_irrigation','carpentry',35,{log_cedar:8,bar_steel:3,string:2},{irrigation_frame:1},{once:true,note:'Kept permanently. Unlocks a saved planting plan for each plot. Choose its next crop with the plot’s plan icon; seeds are spent only when replanting.'});
-recipe('craft_fitting_jig','carpentry',55,{log_gloomwood:8,bar_mithril:3},{workshop_jig:1},{once:true,note:'Kept permanently. Unlocks precise wood-and-metal field fittings, not an extra bonus on every recipe.'});
+recipe('craft_survey_frame','carpentry',5,{log_birch:6,string:2,bar_bronze:1},{survey_frame:1},{once:true,note:'Kept for good. Surveys finish 25% faster.'});
+recipe('craft_training_frame','carpentry',22,{log_ash:6,string:4,bar_iron:2},{training_frame:1},{once:true,note:'Kept for good. Companion training gives 20% more bond XP.'});
+recipe('craft_irrigation','carpentry',35,{log_cedar:8,bar_steel:3,string:2},{irrigation_frame:1},{once:true,note:'Kept for good. Each plot can keep a planting plan: pick its next crop from the plot’s plan icon.'});
+recipe('craft_fitting_jig','carpentry',55,{log_gloomwood:8,bar_mithril:3},{workshop_jig:1},{once:true,note:'Kept for good. Lets you fit precision traps four to a batch.'});
 recipe('blend_reed_bait','herbalism',1,{crop_onion:1,bread:1},{reed_bait:3},{xp:25});
 recipe('blend_trail_scent','herbalism',15,{crop_cabbage:2,feather:2},{trap_blend:2},{xp:50});
 recipe('brew_calming','herbalism',25,{crop_goldleaf:2,milk:1},{calming_draught:2},{xp:70});
@@ -12031,7 +12031,7 @@ recipe('fit_precision_trap','crafting',35,{log_gloomwood:1,bar_steel:4,string:4}
 D.SURVEYS=D.TOWNS.map((t,i)=>{
  const id='chart_'+t.id,lvl=[1,8,15,25,35,45,55,65][i],material=['ore_quartz','log_ash','ore_silver','log_cedar','log_gloomwood','ore_obsidian','ore_skyglass','ore_voidstone'][i];
  item(id,t.name+' field chart','map',t.col||'#b6a579','tool');
- recipe('survey_'+t.id,'exploration',lvl,{bread:1,feather:2},{[id]:1},{once:true,t:30000,xp:100+i*40,town:t.id,tab:'Surveys',note:'Made once and kept. Opens this town’s observations and lets fieldwork aim for its materials.'});
+ recipe('survey_'+t.id,'exploration',lvl,{bread:1,feather:2},{[id]:1},{once:true,t:30000,xp:100+i*40,town:t.id,tab:'Surveys',note:'Kept for good. Opens this town’s observations; fieldwork can aim for its materials.'});
  recipe('observe_'+t.id,'exploration',lvl,{bread:1},{[material]:2,feather:1},{t:20000,xp:Math.round(20*(6+lvl*.42)),town:t.id,chart:id,tab:'Observations',name:t.name+' observations',note:'A repeatable local survey walk. Food is consumed; materials return to your pack.'});
  return{id,town:t.id,lvl,material};
 });
@@ -12074,15 +12074,15 @@ const W = {
   barnacle_cutlass: 'Saltbitten Cutlass', witch_staff: "Morwenna's Hexstaff", emberfang_bow: 'Emberfang, the Wyrm Bow',
 };
 D.WEAPON_NAMES = W;
-const FL_METAL = ['Plain and practical.', 'Issued to town guards.', "A knight's pride.", 'It hums faintly when drawn.', 'Cold and green as a deep pool.', 'Etched with old magic.', 'Forged from falling stars.'];
-const FL_WOOD = ['Cut from a roadside tree.', 'Strong and steady.', 'Supple and quick.', 'Fine-grained and sweet-smelling.', 'The longbow everyone trusts.', 'Wood that remembers spells.', 'Older than the towns.'];
+const FL_METAL = ['Plain and practical.', 'Issued to town guards.', 'What the guard would carry, if the town could afford it.', 'Half the weight of steel. You will still drop it on your foot.', 'Green, cold and nearly impossible to scratch. Smiths swear at it.', 'The runes along it are mostly the smith’s initials.', 'The metal fell out of the sky. Someone had to go and pick it up.'];
+const FL_WOOD = ['Cut from a roadside tree.', 'Heavy, honest oak. Hard to break, harder to carry.', 'Willow bends a long way before it complains.', 'Fine-grained and sweet-smelling.', 'Good yew is hard to find. The bowyers will tell you, at length.', 'The grain moves when you aren’t looking.', 'Cut from a tree older than the towns, which it mentions.'];
 const WOODS = ['normal', 'oak', 'willow', 'maple', 'yew', 'magic', 'elder'];
 /* every metal and wood weapon gets its flavour line; only the ids in W are renamed */
 const flavoured = Object.keys(D.ITEMS).filter(id => /^(bronze|iron|steel|mithril|adamant|rune|astral)_(sword|dagger|hammer)$|^(bow|staff)_(normal|oak|willow|maple|yew|magic|elder)$/.test(id) || W[id]);
 flavoured.forEach(id => {
   const it = D.ITEMS[id]; if (!it) return; if (W[id]) it.name = W[id];
   const m = id.match(/^(bronze|iron|steel|mithril|adamant|rune|astral)_/), w = id.match(/^(?:bow|staff)_(\w+)$/);
-  it.flavour = m ? FL_METAL[T.indexOf(m[1])] : w ? FL_WOOD[WOODS.indexOf(w[1])] : { barnacle_cutlass: 'A salt-stained cutlass with a worn grip. Its previous owner was not known for returning borrowed things.', witch_staff: 'The cauldron may have been involved.', emberfang_bow: 'The string is the colour of a sunset in a bad mood.' }[id];
+  it.flavour = m ? FL_METAL[T.indexOf(m[1])] : w ? FL_WOOD[WOODS.indexOf(w[1])] : { barnacle_cutlass: 'Salt-stained, with a worn grip. Its last owner was not known for returning borrowed things.', witch_staff: 'The cauldron may have been involved.', emberfang_bow: 'The string is the colour of a sunset in a bad mood.' }[id];
 });
 Object.values(D.RECIPES).forEach(r => { const out = Object.keys(r.out || {})[0]; if (W[out]) r.name = W[out]; });
 
@@ -26821,18 +26821,32 @@ SCENES.hollow = ['#2a1a4a', '#8a5ad8', `<circle cx="80" cy="40" r="16" fill="#e8
 UI.scene = (id, cls = '') => { const [a, b, body] = SCENES[id]; return `<svg class="scene ${cls}" viewBox="0 0 440 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="440" height="150" fill="url(#sk-${id})"/>${body}</svg>`; };
 
 /* ---------- Tooltips ---------- */
+/* what kind of thing an item is, in the tooltip's second line beside its rarity (writing pass, 13 Dec 2026: every item
+   says what it is; raw meat is not "Raw fish") */
+DQ.itemKind = id => { const it = D.ITEMS[id]; if (!it) return '';
+  if (it.type === 'gear') return it.slot ? ({ head: 'Head armour', body: 'Body armour', legs: 'Leg armour' }[it.slot] || DQ.cap(it.slot)) + (it.style ? ' · ' + DQ.cap(it.style) : '') : 'Gear';
+  if (it.type === 'curio') return Object.values(D.DEPTH_RARE || {}).some(r => r.legend && r.item === id) ? 'Legend' : 'Curio';
+  if (it.type === 'raw') return (D.NODES.fish || []).some(n => n.item === id) ? 'Raw fish' : 'Raw meat';
+  if (it.captureTool && !(D.FIELD_TRAPS || []).some(t => t.id === id)) return 'Capture tool';
+  if (it.type === 'craft') { const field = (D.FIELD_TRAPS || []).some(t => t.id === id);
+    return field ? (it.captureTool ? 'Trap' : 'Field trap') : it.lure ? 'Hunting lure' : it.bait ? 'Capture bait' : (D.FISH_BAITS || []).includes(id) ? 'Fishing bait' : id === 'fish_pot' ? 'Fishing gear' : 'Material'; }
+  return { ammo: 'Ammunition', food: 'Food', tool: 'Tool', resource: 'Material', gem: 'Gem', junk: 'Junk', supply: 'Supply', drop: 'Drop', seed: 'Seed', crop: 'Crop', produce: 'Farm produce', container: 'Container', boat: 'Ship', potion: 'Boost', relic: 'Keepsake' }[it.type] || ''; };
+/* what a shop pays, in words: one coin, nothing, or a keepsake that is not for sale */
+DQ.worthText = id => { const it = D.ITEMS[id]; if (!it) return '';
+  if (DQ.sellable && !DQ.sellable(id)) return 'Worth keeping: it can’t be sold';
+  return it.val > 0 ? `Worth ${fmt(it.val)} coin${it.val === 1 ? '' : 's'}` : 'Worth nothing to a shop'; };
 const reqLine = it => Object.entries(it.req || {}).map(([sk, l]) => { const ok = DQ.skillUnlocked(sk) && DQ.lvl(sk) >= l; return `<div class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${D.SK[sk].name} ${l}</div>`; }).join('');
 DQ.tips.item = id => {
   const it = D.ITEMS[id]; if (!it) return '';
-  const kind = { gear: it.slot ? DQ.cap(it.slot) + (it.style ? ' · ' + it.style : '') : 'Gear', ammo: 'Ammunition', food: 'Food', tool: 'Tool', raw: 'Raw fish', resource: 'Resource', gem: 'Gem', junk: 'Junk', supply: 'Supply', drop: 'Drop' }[it.type] || '';
+  const kind = DQ.itemKind(id);
   const bonus = UI.statLine(it.b);
   let extra = '';
-  if (it.heal) extra += `<div class="ok">+${it.heal} health</div>`;
+  if (it.heal) extra += `<div class="ok">+${it.heal} HP</div>`;
   if(it.type==='tool'&&!it.toolSkill&&it.sub)extra+=`<div>${esc(it.sub)}</div>`;
   if (it.type === 'tool' && it.toolSkill) extra += `<div>${Math.round(D.TOOL_SPEED[it.tier] * 100)}% faster ${D.SK[it.toolSkill].name.toLowerCase()}</div>`;
   if(it.type==='tool'&&it.purpose)extra+=`<div>${esc(it.purpose)}</div>`;
   const own = DQ.have(id);
-  return `<b style="color:${it.col}">${esc(it.name)}${it.rare ? ' ★' : ''}</b><em>${DQ.itemRarityName ? `<span class="tip-rar" data-rar="${DQ.itemRarity(id)}">${esc(DQ.itemRarityName(id))}</span>${kind ? ' · ' : ''}` : ''}${kind}</em>${bonus ? `<div class="stat-l">${bonus}</div>` : ''}${extra}${reqLine(it)}<div class="dim">Worth ${fmt(it.val)} coins${own ? ` · You have ${fmt(own)}` : ''}</div>`;
+  return `<b style="color:${it.col}">${esc(it.name)}${it.rare ? ' ★' : ''}</b><em>${DQ.itemRarityName ? `<span class="tip-rar" data-rar="${DQ.itemRarity(id)}">${esc(DQ.itemRarityName(id))}</span>${kind ? ' · ' : ''}` : ''}${kind}</em>${bonus ? `<div class="stat-l">${bonus}</div>` : ''}${extra}${reqLine(it)}<div class="dim">${DQ.worthText(id)}${own ? ` · You have ${fmt(own)}` : ''}</div>`;
 };
 DQ.tips.skill = sk => {
   const s = D.SK[sk], l = DQ.lvl(sk); if (!DQ.skillUnlocked(sk)) return `<b>${s.name}</b><div class="bad">${DQ.unlockHow(sk)} to learn it.</div>${s.quest ? `<div class="dim">${D.QM[s.quest].giver}, ${D.TOWN[D.QM[s.quest].town].name}</div>` : ''}`;
@@ -27316,7 +27330,7 @@ UI.travelAnim = to => {
 };
 
 /* ---------- Shop ---------- */
-UI.itemSub = it => { const b = UI.statLine(it.b), r = Object.entries(it.req || {}).map(([sk, l]) => `<span class="${DQ.skillUnlocked(sk) && DQ.lvl(sk) >= l ? 'ok' : 'bad'}">${D.SK[sk].name} ${l}</span>`).join(' '); return [it.type === 'relic' ? `${esc(it.desc || '')} Keepsake: it cannot be sold.` : '', it.heal ? `Heals ${it.heal}` : '', it.type === 'tool' ? it.toolSkill?`${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster ${D.SK[it.toolSkill].name.toLowerCase()}`:esc(it.sub||'Kept tool') : '', b, r].filter(Boolean).join(' · '); };
+UI.itemSub = it => { const b = UI.statLine(it.b), r = Object.entries(it.req || {}).map(([sk, l]) => `<span class="${DQ.skillUnlocked(sk) && DQ.lvl(sk) >= l ? 'ok' : 'bad'}">${D.SK[sk].name} ${l}</span>`).join(' '); return [it.type === 'relic' ? `${esc(it.desc || '')} Keepsake: it cannot be sold.` : '', it.heal ? `+${it.heal} HP` : '', it.type === 'tool' ? it.toolSkill?`${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster ${D.SK[it.toolSkill].name.toLowerCase()}`:esc(it.sub||'Kept tool') : '', b, r].filter(Boolean).join(' · '); };
 UI.shopSelected = {};
 let recentPurchase = null;
 UI.shopTabs = tab => `<div class="tabs">${[['buy','Buy'], ['rare','Rare wares'], ['sell','Sell']].map(([value, label]) => `<button class="tab ${tab === value ? 'on' : ''}" data-do="shoptab" data-a="${value}">${label}</button>`).join('')}</div>`;
@@ -27327,7 +27341,7 @@ DQ.itemReqs = id => { const it = D.ITEMS[id]; if (!it) return []; const out = Ob
 UI.reqChips = id => DQ.itemReqs(id).map(r => `<span class="req-chip ${r.ok ? 'ok' : 'bad'}">${r.ok ? '' : ico('lock')}${esc(D.SK[r.sk].name)} ${r.l}</span>`).join('');
 UI.shopPreview = id => {
   const it = D.ITEMS[id];
-  return `<div class="shop-item-preview"><span class="shop-item-art">${DQ.itemIco(it)}</span><div><h3>${esc(it.name)}</h3><p class="item-base-stats">${UI.statLine(it.b) || UI.itemSub(it)}</p>${DQ.have(id) || it.slot ? `<small>${[DQ.have(id) ? `${fmt(DQ.have(id))} owned` : '', it.slot ? DQ.SLOT_NAMES[it.slot] : ''].filter(Boolean).join(' · ')}</small>` : ''}${DQ.itemReqs(id).length ? `<p class="shop-req"${DQ.itemReqs(id).some(r => !r.ok) ? ` data-tip="text:${DQ.itemReqs(id).filter(r => !r.ok).map(r => `${D.SK[r.sk].name} ${r.l} (you are ${DQ.lvl(r.sk)})`).join(' and ')}"` : ''}>${DQ.itemReqs(id).every(r => r.ok) ? 'Requires' : 'You need'} ${UI.reqChips(id)}</p>` : ''}</div></div>`;
+  return `<div class="shop-item-preview"><span class="shop-item-art">${DQ.itemIco(it)}</span><div><h3>${esc(it.name)}</h3><p class="item-base-stats">${UI.statLine(it.b) || UI.itemSub(it) || esc(DQ.purposeOf ? DQ.purposeOf(id) : '')}</p>${DQ.have(id) || it.slot ? `<small>${[DQ.have(id) ? `${fmt(DQ.have(id))} owned` : '', it.slot ? DQ.SLOT_NAMES[it.slot] : ''].filter(Boolean).join(' · ')}</small>` : ''}${DQ.itemReqs(id).length ? `<p class="shop-req"${DQ.itemReqs(id).some(r => !r.ok) ? ` data-tip="text:${DQ.itemReqs(id).filter(r => !r.ok).map(r => `${D.SK[r.sk].name} ${r.l} (you are ${DQ.lvl(r.sk)})`).join(' and ')}"` : ''}>${DQ.itemReqs(id).every(r => r.ok) ? 'Requires' : 'You need'} ${UI.reqChips(id)}</p>` : ''}</div></div>`;
 };
 UI.inlineBuy = id => {
   const reason = DQ.shopBuyLock(id), max = DQ.buyMax(id), price = DQ.buyPrice(id);
@@ -28459,98 +28473,98 @@ const W = [
   /* Willowbrook */
   ['alley_knife', 'Alley Knife', 'dagger', 6, 'goblin_raider', 1 / 120, '#8a7a6a',
     { key: 'pickpocket', name: 'Pickpocket', fx: 'steal', coin: .4, pouch: .08, text: '+40% coins from victories · 8% chance of an extra coin pouch' },
-    'emptying pockets mid-fight', 'Every town has an alley and every alley has one of these. This one has notches on the handle, and none of them are for goblins.'],
+    'emptying pockets mid-fight', 'Every alley has one of these. The notches on the handle are not for goblins.'],
   ['acolytes_staff', "Acolyte's Staff", 'staff', 6, 'goblin_hexer', 1 / 120, '#c8a86a',
     { key: 'study', name: 'Diligent study', fx: 'scholar', m: 1.15, text: '+15% combat XP' },
     'levelling faster while the fights are easy', 'A temple apprentice’s practice staff, chewed at one end. The hexer was using it to stir soup.'],
   ['smiths_maul', "Smith's Maul", 'hammer', 9, 'goblin_brute', 1 / 130, '#a86a3a',
     { key: 'truestrike', name: 'True strike', fx: 'floor', f: .4, text: 'Every hit lands for at least 40% of max hit' },
-    'steady damage with no feeble hits', 'Willowbrook’s smith lost it in the spring raid and has been hitting horseshoes with a rock ever since. He would like it back. He will not get it back.'],
+    'steady damage with no feeble hits', 'Willowbrook’s smith lost it in the spring raid. He would like it back. He will not get it back.'],
   /* Mossbarrow */
   ['hunters_bow', "Hunter's Bow", 'bow', 11, 'poacher', 1 / 140, '#8a6a3a',
     { key: 'fielddress', name: 'Field dressing', fx: 'feast', heal: .12, text: 'Heal 12% of max health on each victory' },
-    'long runs of short fights', 'Oiled, strung and looked after better than the poacher looked after anything else. There is a tally of rabbits on the grip.'],
+    'long runs of short fights', 'Better looked after than anything else the poacher owned. There is a tally of rabbits on the grip.'],
   ['soldiers_blade', "Soldier's Blade", 'sword', 13, 'barrow_ghoul', 1 / 150, '#9aa4b0',
     { key: 'holdline', name: 'Hold the line', fx: 'rally', below: .5, red: .25, text: 'Below half health: take 25% less damage' },
     'fights that go badly before they go well', 'Buried with a soldier who expected to need it. The ghoul has been minding it since, badly.'],
   ['quickfang', 'Quickfang', 'dagger', 16, 'dire_wolf', 1 / 160, '#d8d0c0',
     { key: 'quickbite', name: 'Quick bite', fx: 'quick', spd: .15, dmg: .07, text: '+15% attack speed · −7% damage' },
-    'enemies that die before they get going', 'A wolf’s tooth the length of your hand, bound to a grip. Someone made this to prove a point. The point is very sharp.'],
+    'enemies that die before they get going', 'A wolf’s tooth on a grip, made to prove a point. The point is very sharp.'],
   ['willowshade_staff', 'Willowshade Staff', 'staff', 17, 'bramble_witch', 1 / 160, '#7aa86a',
     { key: 'willowward', name: 'Willow ward', fx: 'guard', n: 3, red: .5, text: 'The first 3 hits each fight deal half damage' },
-    'hard openings and short fights', 'Green wood that never quite dried out. Leaves still sprout from it in spring, which the witch found embarrassing.'],
+    'hard openings and short fights', 'Green wood that never dried out. It sprouts leaves in spring, which embarrassed the witch.'],
   ['whisperwood_bow', 'Whisperwood Bow', 'bow', 19, 'rookmother', 1 / 25, '#5a6a5a',
     { key: 'silentshot', name: 'Silent shot', fx: 'opener', n: 2, m: 1.75, text: 'First 2 shots each fight: sure hits, +75% damage' },
-    'opening on tough targets', 'Strung with something the Rookmother pulled out of her own nest. It makes no sound at all, which is unsettling the first few times.'],
+    'opening on tough targets', 'Strung from the Rookmother’s own nest. It makes no sound at all, which takes getting used to.'],
   /* Saltmere */
   ['siegebreaker', 'Siegebreaker', 'hammer', 22, 'pirate_bosun', 1 / 180, '#6a7a8a',
     { key: 'breach', name: 'Breach', fx: 'breach', d: .35, text: 'Ignores 35% of enemy defence' },
-    'armoured, hard-to-hit enemies', 'Built to knock in castle doors. The bosun uses it to knock in barrels, which is a waste, but rum is rum.'],
+    'armoured, hard-to-hit enemies', 'Built to knock in castle doors. The bosun used it on barrels, which is a waste, but rum is rum.'],
   ['spellstring', 'Spellstring', 'bow', 23, 'sea_hag', 1 / 180, '#8a6ac8',
     { key: 'runedstring', name: 'Runed string', fx: 'spellshot', p: .25, f: .4, text: '25% chance: a bolt of your strongest spell’s element for up to 40% of max hit' },
-    'enemies weak to magic', 'A bowstring of twisted kelp with runes knotted into it. The sea hag swore it would sing. It hums, mostly off-key.'],
+    'enemies weak to magic', 'Kelp bowstring with runes knotted in. The sea hag swore it would sing. It hums, mostly off-key.'],
   ['knights_longsword', "Knight's Longsword", 'sword', 25, 'brinemaw', 1 / 25, '#c8d0e0',
     { key: 'parry', name: 'Parry', fx: 'parry', p: .15, text: '15% chance to turn aside an ordinary hit' },
-    'enemies that hit hard and often', 'The Brinemaw swallowed a knight whole, armour and all. It kept the sword. It would like to keep you too.'],
+    'enemies that hit hard and often', 'The Brinemaw swallowed a knight whole and kept the sword. It would like to keep you too.'],
   ['nightglint', 'Nightglint', 'dagger', 29, 'lanternjack', 1 / 25, '#3a3a6a',
     { key: 'glint', name: 'Glint', fx: 'crit', p: .18, m: 2, text: '18% chance to strike for double damage' },
-    'big swings of luck', 'A black blade that catches light that isn’t there. Lanternjack kept it in his lamp, where it was very hard to see.'],
+    'big swings of luck', 'It catches light that isn’t there. Lanternjack kept it in his lamp, where it was very hard to see.'],
   /* Ironpeak */
   ['glacier_fang', 'Glacier Fang', 'sword', 35, 'icewolf', 1 / 200, '#a8d8f0',
     { key: 'glacialbite', name: 'Glacial bite', fx: 'chill', p: .25, slow: .4, n: 2, text: '25% chance on hit: the enemy’s next 2 attacks come 40% slower' },
     'fast-attacking enemies', 'Ice that will not melt, ground to an edge. Your hand goes numb if you hold it too long, so don’t.'],
   ['frostbite', 'Frostbite', 'dagger', 37, 'ice_wight', 1 / 200, '#d0e8f8',
     { key: 'coldfinish', name: 'Cold finish', fx: 'reap', below: .35, m: 1.6, text: '+60% damage against enemies under 35% health' },
-    'finishing what you started', 'The ice wight held this for so long it froze to its hand. That turned out to be the wight’s problem, not yours.'],
+    'finishing what you started', 'The ice wight held it so long it froze to its hand. That was the wight’s problem, not yours.'],
   ['earthshaker', 'Earthshaker', 'hammer', 43, 'yeti', 1 / 220, '#8a6a4a',
     { key: 'tremor', name: 'Tremor', fx: 'every', n: 4, m: 1.8, stun: 1, text: 'Every 4th attack: +80% damage and the enemy skips its next attack' },
     'heavy hitters you would like to interrupt', 'A boulder on a pine trunk. The yeti did not make it so much as find it and refuse to let go.'],
   ['avalanche', 'Avalanche', 'hammer', 48, 'tw_rimebeard', 1 / 12, '#e8f0f8',
     { key: 'avalanche', name: 'Avalanche', fx: 'snowball', step: .04, cap: .4, text: 'Each hit: +4% damage for the rest of the fight (up to +40%)' },
-    'long fights against big health pools', 'Jarl Rimebeard’s maul. He named his best attack after it and has never once been asked about it at parties.'],
+    'long fights against big health pools', 'Jarl Rimebeard named his best attack after it. Nobody has ever asked him about it at parties.'],
   /* Gloomfen */
   ['nightyew_longbow', 'Nightyew Longbow', 'bow', 52, 'reedstalker', 1 / 220, '#3a4a3a',
     { key: 'steadydraw', name: 'Steady draw', fx: 'momentum', step: .06, cap: .3, text: 'Each hit in a row: +6% damage (up to +30%); a miss resets it' },
-    'patient, accurate shooting', 'Yew grown in the dark under the fen. The reedstalker used it to stand very still. You will find it works for shooting too.'],
+    'patient, accurate shooting', 'Fen yew, grown in the dark. The reedstalker used it to stand very still. It also shoots.'],
   ['yewbound_staff', 'Yewbound Staff', 'staff', 54, 'bog_hag', 1 / 220, '#5a7a3a',
     { key: 'rootrot', name: 'Rootrot', fx: 'dot', per: .12, max: 3, el: 'nature', text: 'Each spell plants a creeping root (max 3); each deals 12% of max hit when the enemy attacks' },
-    'long fights you want to end sooner', 'A staff with roots still wrapped round it. They are still growing. Do not leave it in the umbrella stand.'],
+    'long fights you want to end sooner', 'Its roots are still growing. Do not leave it in the umbrella stand.'],
   ['whisperblade', 'Whisperblade', 'dagger', 57, 'gallowmoth', 1 / 25, '#c8c0d8',
     { key: 'secondwhisper', name: 'Second whisper', fx: 'double', p: .25, m: .6, text: '25% chance to cut again for up to 60% of max hit' },
-    'quick, steady damage', 'So thin you can read through it. The Gallowmoth wore it like a wing, which explains a lot about the Gallowmoth.'],
+    'quick, steady damage', 'So thin you can read through it. The Gallowmoth wore it like a wing, which explains a lot.'],
   ['emerald_reaver', 'Emerald Reaver', 'sword', 61, 'wraith', 1 / 240, '#3ac87a',
     { key: 'reave', name: 'Reave', fx: 'drain', p: .25, below: .5, text: 'Against enemies under half health: heal 25% of damage dealt' },
-    'fights where food is short', 'A green blade that drinks. The fen wraith used it for centuries and still looked terrible, so it is clearly not a beauty treatment.'],
+    'fights where food is short', 'A green blade that drinks. The fen wraith had it for centuries and still looked terrible.'],
   /* Emberfall */
   ['autumn_recurve', 'Autumn Recurve', 'bow', 63, 'ashveil', 1 / 240, '#d87a3a',
     { key: 'leafstorm', name: 'Leaf storm', fx: 'volley', every: 3, n: 2, m: .5, text: 'Every 3rd shot looses 2 extra arrows for up to 50% each' },
-    'steady damage against anything', 'Maple from the last tree on the mountain, the colour of a bonfire. The ashveil kept it as a reminder of trees.'],
+    'steady damage against anything', 'Maple from the mountain’s last tree, bonfire-red. The ashveil kept it to remember trees by.'],
   ['emberwood_staff', 'Emberwood Staff', 'staff', 65, 'ash_cultist', 1 / 240, '#e85a2a',
     { key: 'kindle', name: 'Kindle', fx: 'blaze', f: .3, text: 'Each spell adds fire damage up to 30% of max hit' },
-    'enemies weak to fire', 'Charred black and still warm at the core. The cultists kept it lit for a hundred years. Please stop blowing on it.'],
+    'enemies weak to fire', 'Charred black and still warm inside. The cultists kept it lit for a century. Stop blowing on it.'],
   ['worldbreaker', 'Worldbreaker', 'hammer', 75, 'slagmaw', 1 / 25, '#ff8a3a',
     { key: 'shatter', name: 'Shatter', fx: 'sunder', step: .06, cap: .36, text: 'Each hit cracks the enemy’s armour: −6% defence (up to −36%)' },
-    'bosses and armoured giants', 'Slagmaw swallowed the mountain’s forge hammer and grew around it. Getting it back was messy. It still glows where the crack runs.'],
+    'bosses and armoured giants', 'Slagmaw swallowed the mountain’s forge hammer and grew round it. Getting it back was messy.'],
   /* Skyreach */
   ['skyforged_saber', 'Skyforged Saber', 'sword', 87, 'sky_pirate', 1 / 250, '#9ad8ff',
     { key: 'skyfire', name: 'Skyfire', fx: 'every', n: 3, m: 1.45, sure: 1, text: 'Every 3rd attack: a sure hit for +45% damage' },
-    'reliable damage against evasive enemies', 'Forged in a storm on purpose. The sky pirates stole it from the smith who did it, who was by then very tired.'],
+    'reliable damage against evasive enemies', 'Forged in a storm on purpose. Sky pirates stole it from the smith, who was by then very tired.'],
   ['thunderhead', 'Thunderhead', 'hammer', 92, 'stormram', 1 / 25, '#e8d84a',
     { key: 'thunderhead', name: 'Thunderhead', fx: 'stunplus', p: .18, bonus: .5, text: '18% chance on hit: stun, and your next hit deals +50%' },
-    'stopping big attacks before they land', 'Cut from the Stormcrown Ram’s own horn. It crackles before a storm, and during, and after, and at breakfast.'],
+    'stopping big attacks before they land', 'Cut from the Stormcrown Ram’s horn. It crackles before a storm, during, after and at breakfast.'],
   ['aetherwood_staff', 'Aetherwood Staff', 'staff', 90, 'cloud_giant', 1 / 250, '#c8a8ff',
     { key: 'aetherwell', name: 'Aether well', fx: 'runesave', p: .35, dmg: .08, text: '35% chance a spell costs no runes · +8% spell damage' },
-    'long runs on a rune budget', 'Wood that grew above the clouds and never saw soil. The giant used it as a toothpick. Wipe it first.'],
+    'long runs on a rune budget', 'Grew above the clouds and never saw soil. The giant used it as a toothpick. Wipe it first.'],
   /* the Hollow */
   ['elderthorn_greatbow', 'Elderthorn Greatbow', 'bow', 93, 'void_stalker', 1 / 260, '#6a3a4a',
     { key: 'thornvolley', name: 'Thornvolley', fx: 'dot', per: .06, max: 5, weaken: .04, el: 'nature', text: 'Each hit lodges a thorn (max 5): 6% of max hit as the enemy attacks, and −4% enemy damage per thorn' },
-    'long fights against hard hitters', 'The oldest elder in the world, strung with a vine that is still alive. Arrows come out of it already angry.'],
+    'long fights against hard hitters', 'The oldest elder in the world, strung with a living vine. Arrows leave it already angry.'],
   ['elderlight', 'Elderlight', 'staff', 95, 'threadsaint', 1 / 260, '#fff0b0',
     { key: 'dawnlight', name: 'Dawnlight', fx: 'dawn', n: 4, text: 'Every 4th spell also heals you for the damage it deals' },
-    'outlasting anything', 'A staff of pale elder with a light at the tip that does not flicker, even in the Hollow. The threadbare saint was guarding it from the dark, or the other way round.'],
+    'outlasting anything', 'Its light never flickers, even in the Hollow. The saint kept it from the dark, or the other way round.'],
   ['starsunder', 'Starsunder', 'sword', 96, 'hollowking', 1 / 40, '#4a3a8a',
     { key: 'starfall', name: 'Starfall', fx: 'every', n: 4, m: 2.5, sure: 1, pierce: 1, text: 'Every 4th attack calls down a star: a sure hit for +150% that ignores resistances' },
-    'the hardest fights in the world', 'Forged from a falling star by someone who caught it. The Hollow King had it hung over his throne. He never once swung it. You should.'],
+    'the hardest fights in the world', 'Made from a falling star. The Hollow King hung it over his throne and never once swung it. You should.'],
 ];
 D.RARE_WEAPONS = W.map(r => r[0]);
 D.rareStat = stat; D.RARE_KIND = KIND; /* the Wanted board's region pieces use the same measure (js/wanted_pieces.js) */
@@ -29160,7 +29174,7 @@ if (D.ITEMS.ivory) {
   mk('amulet_ivory', { name: 'Ivory amulet', ic: 'amulet', col: '#f4ecd6', val: 1500, type: 'gear', slot: 'amulet', b: { def: 10 } });
   addR({ id: 'craft_ring_ivory', skill: 'crafting', tab: 'Jewellery', name: 'Ivory ring', lvl: 84, xp: 260, in: { bar_gold: 1, ivory: 1 }, out: { ring_ivory: 1 }, ev: 'craft' }); unl('crafting', 84, 'Ivory ring');
   addR({ id: 'craft_amulet_ivory', skill: 'crafting', tab: 'Jewellery', name: 'Ivory amulet', lvl: 86, xp: 320, in: { bar_gold: 1, ivory: 2 }, out: { amulet_ivory: 1 }, ev: 'craft' }); unl('crafting', 86, 'Ivory amulet');
-  D.ITEMS.ivory.sub = 'A walrus tusk. Jewellers set it in gold for ivory rings and amulets.';
+  D.ITEMS.ivory.sub = 'A walrus tusk. Set in gold, it makes ivory rings and amulets.';
 }
 
 /* old bones and burnt food: animal feed from scraps */
@@ -31009,6 +31023,8 @@ UI.compareHtml = id => {
   if (c.same) return `<div class="cmp"><span class="k">Currently equipped · ${esc(DQ.SLOT_NAMES[c.slot])}</span></div>`;
   if (c.tool) return c.better ? `<div class="cmp"><span class="k">Compared with ${c.cur ? esc(c.cur.name) : 'no tool'}</span>${c.rows.map(r => `<div class="cmprow up"><span>${r.n}</span><b class="mono">${r.a}% \u2192 ${r.b}%</b><em>\u25B2 ${sg(r.d)}%</em></div>`).join('')}</div>` : `<div class="cmp"><span class="k">You already own a better or equal tool</span></div>`;
   const combat = c.rows.filter(r => r.key && r.d !== 0);
+  /* a charm has no combat stats: no verdict, no empty table (its one line says what it does) */
+  if (!c.itemRows.length) return `<div class="cmp slot-comparison"><div class="k">${esc(DQ.SLOT_NAMES[c.slot])} · equipped ${c.cur ? esc(c.cur.name) : 'nothing'}</div></div>`;
   const v = DQ.gearVerdict && DQ.gearVerdict(id), net = c.cur ? c.itemRows.reduce((n, r) => n + r.d, 0) : null;
   const verdict = v === 'up' || v === 'down' ? `<p class="gear-verdict ${v}"><span class="gear-cmp ${v}">${v === 'up' ? '▲' : '▼'}</span> ${v === 'up' ? 'Higher total stats' : 'Lower total stats'}${net != null ? ` · stats ${sg(net)} in total` : ' · fills an empty slot'}</p>` : '';
   return `<div class="cmp slot-comparison"><div class="k">${esc(DQ.SLOT_NAMES[c.slot])} · equipped ${c.cur ? esc(c.cur.name) : 'nothing'}</div>${verdict}
@@ -31032,6 +31048,7 @@ UI.gearChange = id => {
 UI.compareLine = id => {
   const c = DQ.compareItem(id); if (!c || c.tool) return '';
   if (c.same) return '<span class="dim">Currently equipped</span>';
+  if (!c.itemRows.length) return '';
   const v = DQ.gearVerdict && DQ.gearVerdict(id);
   return `<span class="cmpline">${v === 'up' || v === 'down' ? `<span class="gear-cmp inline ${v}">${v === 'up' ? '▲' : '▼'}</span> ` : ''}vs ${c.cur ? esc(c.cur.name) : `empty ${DQ.SLOT_NAMES[c.slot].toLowerCase()} slot`}: ${c.itemRows.map(r => `<span class="${r.d > 0 ? 'up' : r.d < 0 ? 'down' : ''}">${UI.statNames[r.key]} ${r.d ? sg(r.d) : '±0'}</span>`).join(' · ')}</span>`;
 };
@@ -31039,7 +31056,11 @@ const origDetail = UI.detail;
 UI.detail = (id, from) => {
   let h = origDetail(id, from); const ok = id && DQ.have(id), c = ok ? UI.compareHtml(id) : '';
   if (c) h = h.replace('<div class="btnrow wrap">', c + '<div class="btnrow wrap">');
-  if (ok && D.ITEMS[id].flavour) h = h.replace('<div class="btnrow wrap">', `<p class="flavour">${esc(D.ITEMS[id].flavour)}</p><div class="btnrow wrap">`);
+  /* nothing said twice (writing pass, 13 Dec 2026): the comparison above already shows the effect, the attack line, the
+     stats and the requirement, so the item's details below keep only its kind, its line, its worth and its routes */
+  if (c && D.ITEMS[id].slot && typeof document !== 'undefined') { const t = document.createElement('template'); t.innerHTML = h; const info = t.content.querySelector('.detail-info');
+    if (info) { info.querySelectorAll(':scope > b, .unique-fx, .gear-special, .gear-purpose, .stat-l, .cmpline, :scope > .ok, :scope > .bad').forEach(e => e.remove()); h = t.innerHTML; } }
+  /* the flavour line is already in the item's details below (tooltip text), so it is not added a second time */
   if (ok) { h = h.replace('<div class="detail">', `<div class="detail"><button class="dt-x iconb sm" data-do="desel" aria-label="Close">${ico('close')}</button>`);  }
   return h;
 };
@@ -31051,7 +31072,7 @@ DQ.tips.item = id => { const h = tipBase(id), f = D.ITEMS[id] && D.ITEMS[id].fla
 /* where a unique comes from: the creature once you have met it (otherwise only its region, to keep the mystery), the
    honest first-copy guarantee from the engine's bad-luck protection, and what the effect is good for */
 UI.uniqueLine = (it, cls = '', full = false) => { if (!it || !it.unique) return ''; const use = D.UNIQUE_USE && D.UNIQUE_USE[it.unique.key], src = full && DQ.uniqueSource(it.id);
-  return `<div class="unique-fx ${cls}">${ico('star')}<b>${esc(it.unique.name)}</b> <span>${esc(it.unique.text)}</span>${full && use ? `<small class="unique-use">Good for ${esc(use)}. Compare the effect and stats with your equipped gear before choosing.</small>` : ''}${src ? `<small class="unique-src">${esc(src.text)}</small>` : ''}</div>`; };
+  return `<div class="unique-fx ${cls}">${ico('star')}<b>${esc(it.unique.name)}</b> <span>${esc(it.unique.text)}</span>${full && use ? `<small class="unique-use">Good for ${esc(use)}.</small>` : ''}${src ? `<small class="unique-src">${esc(src.text)}</small>` : ''}</div>`; };
 const tipUnique = DQ.tips.item;
 DQ.tips.item = id => { const h = tipUnique(id), it = D.ITEMS[id]; return h && it && it.unique ? h.replace('<div class="dim">Worth', `${UI.uniqueLine(it, '', true)}<div class="dim">Worth`) : h; };
 const cmpUnique = UI.compareHtml;
@@ -31067,7 +31088,7 @@ UI.compareHtml = id => {
 UI.selbarHtml = (id, from) => {
   if (!id || !DQ.have(id)) return `<span class="sb-hint dim"></span>`;
   const it = D.ITEMS[id], bank = from === 'bank', n = bank ? (S().bank[id] || 0) : (S().inv[id] || 0), can = it.slot ? DQ.canEquip(id) : null;
-  const line = it.slot ? `<span>${UI.statLine(it.b)}</span>${UI.compareLine(id)}` : it.heal ? `<span class="dim">Heals ${it.heal} health</span>` : `<span class="dim">${esc(DQ.cap(it.type))}</span>`;
+  const line = it.slot ? `<span>${UI.statLine(it.b)}</span>${UI.compareLine(id)}` : it.heal ? `<span class="dim">+${it.heal} HP</span>` : `<span class="dim">${esc(DQ.itemKind ? DQ.itemKind(id) : DQ.cap(it.type))}</span>`;
   const b = [];
   if (it.slot) b.push(can.equipped ? '<span class="spare-explanation">Already equipped · spare copy</span>' : `<button class="btn sm ${can.ok ? 'primary' : ''}" data-do="equip" data-a="${id}" ${can.ok ? '' : `data-tip="text:${esc(can.why)}"`}>Equip ${esc(it.name)}${can.ok ? '' : ' (locked)'}</button>`);
   if (it.heal) b.push(`<button class="btn sm primary" data-do="eat" data-a="${id}">Eat</button>`);
@@ -31455,10 +31476,10 @@ DQ.researchXp = t => t.mins * 30 * t.tier;
 
 /* ---------- Potions: made in the Brewery, drunk from your backpack ---------- */
 const potion = (id, name, col, val, drink) => { D.ITEMS[id] = Object.assign({ id, name, col, val, ic: 'bottle', type: 'potion', drink }, {}); };
-potion('potion_heal', 'Healing draught', '#e2574c', 40, { heal: .4, text: 'Heals 40% of your health at once. In a fight it is drunk for you once your food runs out and health drops below 25% (once per fight)' });
+potion('potion_heal', 'Healing draught', '#e2574c', 40, { heal: .4, text: 'Heals 40% of your health. Drunk for you once a fight, when the food’s gone and you’re under 25%' });
 potion('potion_haste', 'Potion of Haste', '#5fd0ff', 120, { buff: 'slow', mult: .85, mins: 20, name: 'Haste', text: 'Tasks are 15% faster for 20 minutes' });
 potion('potion_might', 'Potion of Might', '#ff8a3a', 150, { buff: 'weak', mult: 1.15, mins: 20, name: 'Might', text: 'You hit 15% harder for 20 minutes' });
-potion('potion_fortune', 'Potion of Fortune', '#5cc08a', 400, { buff: 'luck', mult: 1.5, mins: 60, name: 'Fortune', text: 'Rare drops are 50% more likely for 60 minutes' });
+potion('potion_fortune', 'Potion of Fortune', '#5cc08a', 400, { buff: 'luck', mult: 1.5, mins: 60, name: 'Fortune', text: 'Chance of a rare drop +50% for 60 minutes' });
 potion('potion_scholar', "Scholar's tonic", '#c07aff', 600, { buff: 'xp', mult: 1.1, mins: 20, name: 'Scholar', text: '+10% XP from everything for 20 minutes' });
 D.POTION_RECIPES = [
   { id: 'potion_heal', tech: 'herbalism', in: { crop_onion: 2, crop_cabbage: 1 }, coins: 30 },
@@ -32963,13 +32984,17 @@ DQ.sourcesOf = id => {
   if (qs.length) out.push({ pic: DQ.ico('quest'), text: 'Quest reward', note: qs.slice(0, 2).map(q => q.name).join(', ') });
   return out;
 };
-DQ.purposeOf = id => { const it = D.ITEMS[id]; if (!it) return ''; if (it.charm) { const n = it.charm.skill === 'research' ? 'Scholarship' : D.SK[it.charm.skill] ? D.SK[it.charm.skill].name : it.charm.skill; return it.charm.speed ? `While worn: ${n} is ${Math.round(it.charm.speed * 100)}% faster.` : `While worn: +${Math.round(it.charm.xp * 100)}% ${n} XP.`; } return it.sub || ''; };
+/* the item's one line: what a charm does while worn, else its own line (sub or desc), else what a raw catch cooks into */
+DQ.purposeOf = id => { const it = D.ITEMS[id]; if (!it) return ''; if (it.charm) { const n = it.charm.skill === 'research' ? 'Scholarship' : D.SK[it.charm.skill] ? D.SK[it.charm.skill].name : it.charm.skill; return it.charm.speed ? `While worn: ${n} ${Math.round(it.charm.speed * 100)}% faster` : `While worn: ${n} XP +${Math.round(it.charm.xp * 100)}%`; }
+  return it.sub || it.desc || (!it.heal && UI.effectShort ? UI.effectShort(id) : '') || ''; };
 const tipInfo0 = DQ.tips.item;
 DQ.tips.item = id => {
   const h = tipInfo0(id); if (!h) return h;
   const p = DQ.purposeOf(id), src = DQ.sourcesOf(id);
-  const add = `${p && !h.includes(esc(p)) ? `<div class="ok item-purpose">${esc(p)}</div>` : ''}${src.length ? `<div class="tt-k">How to get it</div><ul class="tt-list">${src.map(x => `<li class="${x.ok ? 'ok' : ''}"><span class="tt-pic">${x.pic}</span><span class="tt-l">${esc(x.text)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span></li>`).join('')}</ul>` : ''}`;
-  return add ? h.replace(/<\/div>\s*$/, add + '</div>') : h;
+  const line = p && !h.includes(esc(p)) ? `<div class="item-purpose">${esc(p)}</div>` : '';
+  const add = src.length ? `<div class="tt-k">How to get it</div><ul class="tt-list">${src.map(x => `<li class="${x.ok ? 'ok' : ''}"><span class="tt-pic">${x.pic}</span><span class="tt-l">${esc(x.text)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span></li>`).join('')}</ul>` : '';
+  const withLine = line ? h.replace('<div class="dim">Worth', line + '<div class="dim">Worth') : h;
+  return add ? withLine.replace(/<\/div>\s*$/, add + '</div>') : withLine;
 };
 })();
 
@@ -32990,10 +33015,10 @@ DQ.discovered = id => !!disc()[id];
 const relic = (id, name, col, ic, desc) => { D.ITEMS[id] = { id, name, col, ic, val: 0, type: 'relic', desc }; };
 relic('weathered_map', 'Weathered map', '#c8a870', 'scroll', 'A bark-stained map of the old Bramble Mill.');
 relic('rusted_lantern', 'Rusted lantern', '#b0784a', 'fire', 'A miner’s lantern stamped with a lamplighter’s mark.');
-relic('star_shard', 'Star shard', '#bfe8ff', 'gem', 'A splinter of fallen starlight, cool to the touch.');
+relic('star_shard', 'Star shard', '#bfe8ff', 'gem', 'A splinter off a fallen star. Still cold, which seems wrong.');
 relic('millers_bell', 'The Miller’s Bell', '#d8b050', 'bell', 'It rang for every harvest at the Bramble Mill.');
 relic('lamplighter_lens', 'Lamplighter’s Lens', '#ffe08a', 'gem', 'A crystal lens that gathers light from nothing at all.');
-relic('star_heart', 'Star-heart', '#e2d4ff', 'star', 'The warm heart of a fallen star.');
+relic('star_heart', 'Star-heart', '#e2d4ff', 'star', 'The middle of a fallen star. Warm, like a loaf just out of the oven.');
 
 /* ---------- Discoveries ----------
    when(ev, key) decides eligibility; rate is the per-action chance; pity guarantees it after that many eligible actions. */
@@ -59855,7 +59880,7 @@ Q.KIND_EXT.train={...train0,
 // Companion use supplies a repeatable Beastmastery path after fieldwork moves to Hunting.
 const victory0=Q.beastVictory;
 Q.beastVictory=f=>{const assigned=Q.beastActive();victory0(f);if(!Q.forecasting&&assigned&&Q.skillUnlocked('beastmastery')&&Number.isFinite(f?.heroXp)&&f.heroXp>0)Q.addXp('beastmastery',f.heroXp*.25);};
-if(Q.usesOf){const uses0=Q.usesOf;Q.usesOf=id=>{const trap=D.FIELD_TRAPS.find(t=>t.id===id),use=trap?{k:'field',text:`Fieldwork gear: Hunting ${trap.lvl}, ${Math.round(trap.break*100)}% break chance${trap.focus?'; can be set for one material':''}. Fieldwork sets the best trap you own.`,go:{do:'go',a:'hunting',label:'Hunting'}}:id==='live_trap'||id==='rune_trap'?{k:'expedition',text:'Consumed when sending an egg expedition from the Trapper.',go:{do:'go',a:'beastmastery',label:'Beastmastery'}}:null;return use?[use,...uses0(id)].slice(0,3):uses0(id);};}
+if(Q.usesOf){const uses0=Q.usesOf;Q.usesOf=id=>{const trap=D.FIELD_TRAPS.find(t=>t.id===id),use=trap?{k:'field',text:`Fieldwork trap from Hunting ${trap.lvl}, breaks ${Math.round(trap.break*100)}% of the time${trap.focus?'; can aim for one material':''}. Fieldwork uses your best trap.`,go:{do:'go',a:'hunting',label:'Hunting'}}:null;return use?[use,...uses0(id)].slice(0,3):uses0(id);};}
 // Existing active fieldwork resumes with its original kind/id; earlier Beastmastery XP is untouched.
 const resume0=Q.resumeAfterLoad;
 Q.resumeAfterLoad=()=>{if(Q.isFieldHunt(S().act)&&S().unlocked.beastmastery)S().unlocked.hunting=true;return resume0();};
@@ -60851,7 +60876,7 @@ const old=Q.tips.item;
 Q.tips.item=id=>{
  const raw=old(id);if(!raw)return raw;const t=document.createElement('template');t.innerHTML=raw;
  for(const e of t.content.querySelectorAll('.tt-k')){if(e.nextElementSibling?.matches('.tt-list'))e.nextElementSibling.remove();e.remove();}
- t.content.querySelectorAll('.uses,.item-uses,.item-purpose').forEach(e=>e.remove());
+ t.content.querySelectorAll('.uses,.item-uses').forEach(e=>e.remove());
  const routes=Q.itemNavigation(id),row=(key,title)=>`<section class="item-route-section"><div class="tt-k">${title}</div><div class="item-route-icons">${routes[key].map((r,i)=>`<span class="item-route-icon" role="img" aria-label="${esc(r.label)}" title="${esc(r.label)}">${r.pic}</span>`).join('')||`<span class="item-route-none" role="img" aria-label="${key==='get'?'No direct source recorded':'No further use recorded'}" title="${key==='get'?'No direct source recorded':'No further use recorded'}">${ico('lock')}</span>`}</div></section>`;
  return t.innerHTML+row('get','How to get it')+row('use',"Where it’s used");
 };
@@ -64393,7 +64418,7 @@ const mb0 = Q.mastBadge; if (mb0) Q.mastBadge = (kind, id) => kind === 'hunt' ? 
 const uses0 = Q.usesOf;
 if (uses0) Q.usesOf = id => { const out = uses0(id), l = D.HUNT_LURE && D.HUNT_LURE[id]; if (!l) return out;
   const fans = D.HUNT_GROUND.filter(k => Q.huntFavourite(k) === id).map(k => D.MON[k].name);
-  const text = fans.length ? `Lure on the hunting ground: ${fans.slice(0, 3).join(', ')}${fans.length > 3 ? ` and ${fans.length - 3} more` : ''} ${fans.length > 1 ? 'like' : 'likes'} it` : 'Lure on the hunting ground: one is laid on each hunt; try it to see who likes it';
+  const text = fans.length ? `Lure on the hunting ground: ${fans.slice(0, 3).join(', ')}${fans.length > 3 ? ` and ${fans.length - 3} more` : ''} ${fans.length > 1 ? 'like' : 'likes'} it` : 'Lure on the hunting ground: try it to see who likes it';
   return [{ k: 'hunt', text, go: { do: 'huntground', a: '', label: 'Hunting' } }, ...out].slice(0, 3); };
 /* the creature tooltip names what you know about its lures */
 const tipMon0 = Q.tips && Q.tips.mon;
@@ -64749,7 +64774,7 @@ if (uses0) Q.usesOf = id => { const out = uses0(id), it = D.ITEMS[id]; if (!it) 
   const list = it.captureTool ? toolBeasts(id) : D.CAPTURE_BAIT.includes(id) ? baitBeasts(id) : null; if (!list || !list.length) return out;
   const L = Q.lvl('beastmastery'), ready = list.filter(m => L >= m.bl), next = list.find(m => L < m.bl), seen = list.filter(m => Q.mythSeen(m.id)).map(m => m.name);
   const lo = Math.min(...list.map(m => m.bl)), hi = Math.max(...list.map(m => m.bl));
-  const what = it.captureTool ? `Capture tool for ${list.length} ${list.length > 1 ? 'beasts' : 'beast'} (Beastmastery ${lo}${hi > lo ? '–' + hi : ''}); used up on a keep` : `Capture bait for ${list.length} beasts (Beastmastery ${lo}–${hi}); one per try`;
+  const what = it.captureTool ? `Catches ${list.length} ${list.length > 1 ? 'beasts' : 'beast'} (Beastmastery ${lo}${hi > lo ? '–' + hi : ''}); used up when you keep one` : `Bait for ${list.length} beasts (Beastmastery ${lo}–${hi}); one per try`;
   const now = ready.length ? `${ready.length} in reach now${seen.length ? ': ' + seen.slice(0, 2).join(', ') : ''}` : next ? `first at Beastmastery ${next.bl}` : '';
   const tier = Math.max(0, D.HUNT_TIERS.findIndex(t => lo <= t.hi));
   return [{ k: 'capture', text: `${what}${now ? ' · ' + now : ''}`, go: { do: 'capturetier', a: String(tier), label: 'Beastmastery' } }, ...out].slice(0, 3); };
@@ -67132,7 +67157,7 @@ const BY = [
   { id: 'resin', name: 'Resin', col: '#d88a2a', val: 7, skill: 'woodcutting', desc: 'Sticky amber tears from a cut trunk. Gets everywhere.' },
   { id: 'sap', name: 'Tree sap', col: '#a8c86a', val: 6, skill: 'woodcutting', desc: 'Thin and sweet. The bees think it is theirs.' },
   { id: 'ore_dust', name: 'Ore dust', col: '#8e8a94', val: 5, skill: 'mining', desc: 'Fine grit from deep rock. Swept up, it still smelts.' },
-  { id: 'sinew', name: 'Sinew', col: '#e6d2b0', val: 6, skill: 'hunting', desc: 'Dried tendon from big game. Strings a bow better than flax.' },
+  { id: 'sinew', name: 'Sinew', col: '#e6d2b0', val: 6, skill: 'hunting', desc: 'Dried tendon from big game. Twists into more string than flax does.' },
 ];
 for (const b of BY) if (!D.ITEMS[b.id]) D.ITEMS[b.id] = { id: b.id, name: b.name, type: 'resource', ic: 'bit', col: b.col, val: b.val, buy: 0, desc: b.desc, depthBy: b.skill };
 /* each by-product feeds another skill; levels are free ones in their category (unique-levels rule) */
@@ -67535,7 +67560,7 @@ const RARE_NAME = {
   survey: s => `Fossil from ${s.name.replace(/^The /, 'the ')}`,
 };
 const RARE_TXT = { fish: 'Caught once in a very long while. It looks back at you.', wood: 'Stone in the middle of a living trunk. Nobody can say how.', mine: 'Crack it open and the inside is full of tiny stars.',
-  thieve: 'A cameo somebody wore close for years. They have not noticed yet.', hunt: 'A trophy so fine the lodge would want it on the wall.', crop: 'Grew gold overnight. Do not eat it.', sail: 'Brought home from a long way off.', survey: 'Older than the town. Older than the hill, probably.' };
+  thieve: 'A cameo somebody wore close for years. They have not noticed yet.', hunt: 'A trophy so fine the lodge would want it on the wall.', crop: 'Grew gold overnight. Do not eat it.', sail: 'Brought home from a long way off, wrapped in a sock.', survey: 'Older than the town. Older than the hill, probably.' };
 D.DEPTH_RARE = {};
 const rareOfKey = {};
 const rareFor = s => { if (!s.rare) return; const id = 'rare_' + s.kind + '_' + s.id; const name = RARE_NAME[s.kind](s);
@@ -69295,7 +69320,7 @@ preparation({
 });
 preparation({
   id: 'trail_lunch', name: 'Angler’s lunch', color: '#dbb85f', ic: 'food', group: 'meal',
-  effects: { mealCatch: 1.05 }, text: 'Gain 5 percentage points of extra-catch chance while Fishing for 20 minutes. Replaces your other travel meal.'
+  effects: { mealCatch: 1.05 }, text: 'Chance of an extra catch +5% while Fishing, for 20 minutes. Replaces your other travel meal.'
 }, (s, r) => {
   s.poly([[1, 9], [9, 3], [14, 6], [13, 12], [3, 14]], r('#e5b35a'));
   s.line(2, 10, 13, 8, r('#73984b'));
@@ -69304,7 +69329,7 @@ preparation({
 preparation({
   id: 'trail_decoction', name: 'Goodtrail decoction', color: '#7bab64', ic: 'bottle', group: 'decoction',
   effects: { trapCare: .88, bondTraining: 1.15 },
-  text: 'Field traps are 12% less likely to break and deliberate companion training gives 15% more bond XP for 20 minutes.'
+  text: 'For 20 minutes: field traps break 12% less often and companion training gives 15% more bond XP.'
 }, (s, r) => {
   const glass = r('#87ae9f');
   s.ell(8, 10, 5, 4.5, glass);
@@ -69315,7 +69340,7 @@ preparation({
   s.fix(9, 10, '#eac760');
 });
 addItem({ id: 'shallow_refit', name: 'Shallow-water refit', type: 'tool', ic: 'hammer', col: '#a88564',
-  desc: 'Fit a shallow keel to your skiff once. Its voyages take 15% less base time.' }, (s, r) => {
+  desc: 'A shallow keel for your skiff, fitted once. Its voyages take 15% less time.' }, (s, r) => {
   s.poly([[1, 6], [14, 4], [13, 9], [7, 12], [3, 11]], r('#9d714c'));
   s.line(2, 6, 14, 4, r('#e5bd86'));
   s.line(5, 12, 12, 10, r('#667f8f'));
