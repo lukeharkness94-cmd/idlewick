@@ -149,9 +149,11 @@ const fs=require('node:fs');
   });
   await page.waitForTimeout(400);
   await page.evaluate(()=>DQ.addXp('fishing',1,{raw:true}));
-  /* 4 Dec 2026: no digest. A level-up rises as one ordinary note, never a pop-up, and stays in the bell's history, still naming what the level opens */
+  /* A new catch revealed on its own page gets a celebration. The level stays in the bell. */
   assert.ok(await page.locator('#notes .note.level').count()<=1);
-  assert.equal(await page.locator('.modal').count(),0);
+  assert.equal(await page.locator('.modal .lr-unlock').count(),1);
+  assert.match(await page.locator('.modal').innerText(), /Sardine/i);
+  await page.evaluate(()=>DQ.closeModal());
   const levelNote=await page.evaluate(()=>{const e=DQ.noteLog.find(e=>e.o.key==='lvl:fishing');return e?{title:e.o.title,text:e.o.text||''}:null;});
   assert.ok(levelNote,'the level-up is recorded in the bell');assert.ok((levelNote.title+' '+levelNote.text).includes('Sardine'),JSON.stringify(levelNote));
   await page.evaluate(()=>DQ.openBell());assert.ok((await page.locator('.modal .bell-list').innerText()).includes(levelNote.title));await page.evaluate(()=>DQ.closeModal());
