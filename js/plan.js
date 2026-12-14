@@ -233,7 +233,13 @@ DQ.prepAdvice = (monId, fc) => {
       const fits = id => { const it = D.ITEMS[id]; return it && it.slot === 'weapon' && weak.includes(dtypeOf(it)) && DQ.canEquip(id).ok; };
       /* a bow is only useful with arrows: say so, and where they come from */
       const arrowsFor = id => { return ''; /* arrows are a bonus, never a need (4 Dec 2026) */ if (D.ITEMS[id].style !== 'ranged') return ''; const hasArrows = (S().ammo.id && S().ammo.n > 0) || Object.keys({ ...S().inv, ...(S().bank || {}) }).some(a => owned(a) && D.ITEMS[a] && D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok); if (hasArrows) return ''; const ar = stock.filter(a => D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok).pop(); return ar ? ` You also need arrows: the shop sells ${D.ITEMS[ar].name.toLowerCase()} (${fmt(D.ITEMS[ar].buy)} coins each).` : ' You also need arrows (Crafting or a shop).'; };
-      const have = Object.keys({ ...S().inv, ...(S().bank || {}) }).find(id => owned(id) && fits(id)), shop = stock.find(fits);
+      /* the hardest-hitting weapon of that kind you own, and never one a weapon you own clearly outclasses: the upgrade tip
+         above would send you straight back to that one, and Home swapped the two for good (a bow hero at Barnacle wore a
+         bronze warhammer, then the iron sword, then the warhammer..., with an iron warhammer in the pack; 14 Dec 2026) */
+      const wsc = id => { const b = D.ITEMS[id].b || {}; return (b.atk || 0) + (b.str || 0) + (b.rng || 0) + (b.mag || 0); };
+      const worn = S().equip.weapon, mine2 = [...Object.keys({ ...S().inv, ...(S().bank || {}) }).filter(id => owned(id) && D.ITEMS[id] && D.ITEMS[id].slot === 'weapon' && !D.ITEMS[id].unique && DQ.canEquip(id).ok), ...(worn && D.ITEMS[worn] ? [worn] : [])];
+      const outclassed = id => { const st = D.ITEMS[id].style || 'melee', s = wsc(id); return mine2.some(o => o !== id && (D.ITEMS[o].style || 'melee') === st && wsc(o) >= Math.max(s * 1.2, s + 3)); };
+      const have = Object.keys({ ...S().inv, ...(S().bank || {}) }).filter(id => owned(id) && fits(id) && !outclassed(id)).sort((a, b) => wsc(b) - wsc(a))[0], shop = stock.find(id => fits(id) && !outclassed(id));
       const name = D.DTYPES[weak[0]] ? D.DTYPES[weak[0]].name.toLowerCase() : weak[0];
       /* elemental weaknesses are met with a spell, which casts beside any weapon (4 Dec 2026): ready the best one you
          know, or say how far Magic has to go for the first one; a spell you don't know yet is never named */
