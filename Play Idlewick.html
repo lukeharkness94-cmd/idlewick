@@ -12009,7 +12009,9 @@ potion('field_ward','Field ward','shield','#a4a8d4','specialGuard',.9,'Boss and 
 potion('trail_ration','Packed fish supper','food','#c59a65','sailingCargo',1.25,'Voyage cargo has a 25% chance to return an extra stack for 20 minutes');
 recipe('craft_runes','magic',1,{ore_copper:2,log_normal:2},{rune:16},{xp:6,tab:'Runes',name:'Copper rune batch',note:'Inscribe copper over a charcoal fire. Mine copper and cut ordinary timber; no purchased runes or Crafting unlock is needed.'});
 recipe('quartz_runes','magic',10,{ore_quartz:3,log_normal:4},{rune:40},{xp:24,tab:'Runes',name:'Quartz rune batch',note:'Quartz holds more magic than copper, producing a larger batch from each inscription.'});
-recipe('inscribe_runes','enchanting',25,{ore_quartz:2,ore_moonstone:1},{rune:60},{xp:90,study:'rune_patterns',note:'An advanced batch unlocked by a practical Scholarship study.'});
+/* arcane runes are made only in Magic, where they are spent (owner, 13 Dec 2026: "Fix all three"); Enchanting's
+   workings turn two of a common gem into one of the next, the gems its ranks ask for, and spend Magic's runes */
+recipe('inscribe_runes','enchanting',25,{gem_sapphire:2,ore_quartz:2,rune:10},{gem_emerald:1},{xp:90,tab:'Gems',study:'rune_patterns',name:'Quartz emerald',note:'Two sapphires go in. One emerald comes out. Nobody asks where the blue went.'});
 recipe('cook_feed','cooking',1,{crop_potato:2,crop_onion:1},{feed:12},{xp:18});
 recipe('cook_grain_feed','cooking',15,{crop_wheat:2},{feed:12},{xp:30});
 /* bread baked from your own wheat (owner, 29 Nov 2026: "why can't I MAKE bread?"; it went into 21 recipes and could only be bought) */
@@ -12040,8 +12042,8 @@ for(const [id,base,town,chart,lvl]of [['reed_inlet','gull_rock','saltmere','char
 }
 recipe('cook_curators_picnic','cooking',20,{sardine:2,crop_onion:1,milk:1},{trail_ration:3},{lead:'museum',name:'Curator’s picnic',note:'Optional alternative: finish any museum wing OR survey three regions.'});
 recipe('cook_tower_provisions','cooking',30,{salmon:2,crop_potato:1},{trail_ration:3},{lead:'tower',name:'Lighthouse provisions',note:'Optional alternative: clear Saltmere tower floor 3 OR complete the coastal survey.'});
-recipe('craft_route_supplies','crafting',15,{log_birch:2,ore_quartz:1},{rune:20},{lead:'plans',name:'Traveller’s inscription plan',note:'Optional plan: 25 merchant pickpockets OR the Mossbarrow survey. No theft is required.'});
-recipe('guild_rune_batch','enchanting',99,{ore_quartz:4,ore_moonstone:1},{rune:80},{lead:'guild',name:'Guild inscription batch',note:'Optional specialist batch after completing the Enchanting guild pursuit.'});
+recipe('craft_route_supplies','crafting',15,{log_birch:2,string:1},{wooden_trap:2},{lead:'plans',name:'Birch traps',note:'Birch is light, so one go makes two. Fieldwork goes through them.'});
+recipe('guild_rune_batch','enchanting',99,{gem_ruby:2,ore_moonstone:1,rune:40},{gem_diamond:1},{tab:'Gems',lead:'guild',name:'Guild diamond',note:'The guild’s own working: two rubies and a moonstone, pressed clear.'});
 })();
 
 (() => {
@@ -33682,7 +33684,7 @@ const ORDER = {
   'recipe:cooking': ['Fish', 'Roasts & game', 'Farmhouse dishes', 'Provisions & feed', 'Hunting lures', 'Bait'],
   'recipe:crafting': ['Tools', 'Weapons', 'Armour', 'Jewellery', 'Supplies & materials'],
   'recipe:smithing': ['Bars', 'Weapons', 'Armour', 'Tools', 'Other'],
-  'recipe:carpentry': ['Planks', 'Boat fittings', 'Workshop'], 'recipe:enchanting': ['Infusions', 'Field supplies'],
+  'recipe:carpentry': ['Planks', 'Boat fittings', 'Workshop'], 'recipe:enchanting': ['Gems', 'Infusions'],
   'recipe:herbalism': ['Decoctions', 'Field supplies'], 'recipe:exploration': ['Surveys', 'Observations'], 'recipe:magic': ['Runes']
 };
 /* which section an entry of a chapter goes in; e is the guide's entry (js/guide_materials.js) */
@@ -33854,7 +33856,7 @@ const ROUTE = {
     return { label: 'Fight it', page: 'combat', key: 'combat', id, go: () => { UI.taskChoice.combat = id; open('combat'); } }; },
   recipe: id => { const r = D.RECIPES[id]; if (!r) return null; const sk = r.skill, page = D.SK[sk].page || sk;
     /* the shared recipe route (ux_update.js, crosslinks.js): its category and row, the page's recipe workspace
-       (Herbalism's Preparations, Enchanting's Inscribe & infuse, Exploration's Surveys) and the card itself */
+       (Herbalism's Preparations, Enchanting's Gems & infusions, Exploration's Surveys) and the card itself */
     return { label: 'Go there', page, key: sk, id, go: () => { UI.taskChoice[sk] = id; UI.focusTask(page, id); } }; },
   crop: id => ({ label: 'Go there', page: 'farming', key: 'seed', id, go: () => { UI.seed = id; UI.farmRoute = id; UI.estateTab = 'seeds'; UI.estateSection = 'seeds'; UI.tab.farmSection = 'crops';
     UI.estateSeedPage = farmPage(D.CROPS.filter(c => Q.have('seed_' + c.id)), id, innerWidth <= 860 ? 4 : 6); open('farming'); if (UI.estateSection !== 'seeds') { UI.estateSection = 'seeds'; UI.render(false); } } }),
@@ -60094,7 +60096,7 @@ Q.recipeGate=r=>{
 // Prefer an unlocked charted observation when the ordinary gathering source is still inaccessible.
 if(Q.sourceOf){const source0=Q.sourceOf,ingredient0=Q.ingredientDiscovery;Q.sourceOf=id=>{const src=source0(id);if(src&&['fish','wood','mine','thieve'].includes(src.kind)&&(!Q.skillUnlocked(src.skill)||Q.lvl(src.skill)<src.lvl||!Q.nodeHere(D.NODE[src.kind+':'+src.id]))){const alt=Object.values(D.RECIPES).find(r=>r.cross&&r.chart&&r.out[id]&&!Q.recipeGate(r)&&Q.skillUnlocked(r.skill)&&Q.recipeLvlOk(r)&&Object.keys(r.in).every(Q.itemDiscovered));if(alt)return{kind:'recipe',id:alt.id,page:D.SK[alt.skill].page,skill:alt.skill,lvl:alt.lvl,town:alt.town,name:alt.name};}return src;};Q.ingredientDiscovery=id=>{const base=ingredient0(id),src=Q.sourceOf(id);return src?.kind==='recipe'&&D.RECIPES[src.id]?.chart?{...base,...src,item:id,label:D.SK[src.skill].name+' '+src.lvl+' · '+src.name}:base;};}
 const studies=[
- {id:'rune_patterns',br:'craft',tier:2,name:'Practical rune patterns',desc:'Unlocks the 60-rune inscription batch in Enchanting.',cost:{coins:250,ore_quartz:5,bar_bronze:2},mins:5,req:[],fx:{},evidence:['mine','quartz',25]},
+ {id:'rune_patterns',br:'craft',tier:2,name:'Practical rune patterns',desc:'Enchanting can turn two sapphires into an emerald.',cost:{coins:250,ore_quartz:5,bar_bronze:2},mins:5,req:[],fx:{},evidence:['mine','quartz',25]},
  {id:'field_mixtures',br:'alch',tier:1,name:'Field mixtures',desc:'Unlocks an alternative scent-blend batch using farm ingredients.',cost:{coins:150,crop_cabbage:4},mins:5,req:[],fx:{},evidence:['crop','potato',25]}
 ];
 for(const t of studies){D.TECHS.push(t);D.TECH[t.id]=t;}
@@ -60153,7 +60155,7 @@ if(U.V.recipes){const explorer=U.V.exploration,herbs=U.V.brewery;U.DO.crossview=
  const recipeWorkspaces = {herbalism:['brewery','supplies'],exploration:['exploration','surveys'],enchanting:['enchanting','inscribe']};
  U.selectRecipeWorkspace = skill => { const workspace = recipeWorkspaces[skill]; if(workspace) U.tab['cross:'+workspace[0]]=workspace[1]; };
  const focus=U.focusTask;U.focusTask=(page,id,...rest)=>{const r=D.RECIPES[id];if(r?.town)U.routeSource={kind:'recipe',id,page,skill:r.skill,town:r.town,name:r.name};if(r){U.selectRecipeWorkspace(r.skill);if(r.skill==='herbalism')U.taskChoice.herbalism=id;}return focus(page,id,...rest);};
- const enchant=U.V.enchanting;U.V.enchanting=()=>{const h=enchant();if(!Q.skillUnlocked('enchanting'))return h;const runes=U.tab['cross:enchanting']==='inscribe',tabs=`<nav class="btnrow cross-tabs"><button class="btn ${!runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="equipment">${ico('shield')}Equipment</button><button class="btn ${runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="inscribe">${ico('rune')}Inscribe &amp; infuse</button></nav>`;if(runes)return tabs+U.V.recipes('enchanting');return tabs+h;};U.DO.refitenchant=(a,b)=>{if(Q.refitEnchantment(a,b))U.render(false);};
+ const enchant=U.V.enchanting;U.V.enchanting=()=>{const h=enchant();if(!Q.skillUnlocked('enchanting'))return h;const runes=U.tab['cross:enchanting']==='inscribe',tabs=`<nav class="btnrow cross-tabs"><button class="btn ${!runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="equipment">${ico('shield')}Equipment</button><button class="btn ${runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="inscribe">${ico('gem')}Gems &amp; infusions</button></nav>`;if(runes)return tabs+U.V.recipes('enchanting');return tabs+h;};U.DO.refitenchant=(a,b)=>{if(Q.refitEnchantment(a,b))U.render(false);};
 }
 })();
 
@@ -67150,7 +67152,7 @@ const addRecipe = r => { if (D.RECIPES[r.id]) return; r.lvl = freeLvl(r); D.RECI
   const u = D.UNL[r.skill] = D.UNL[r.skill] || {}; (u[r.lvl] = u[r.lvl] || []).includes(r.name) || u[r.lvl].push(r.name); };
 DQ.depthAddRecipe = addRecipe;
 addRecipe({ id: 'cook_pressed_bait', skill: 'cooking', tab: 'Lures', name: 'Pressed fish-oil bait', lvl: 52, xp: 70, t: 2000, in: { fish_oil: 2, tallow: 1 }, out: { fishoil_bait: 10 }, ev: 'cook', depthBy: true });
-addRecipe({ id: 'enchant_resin_wash', skill: 'enchanting', tab: 'Field supplies', name: 'Resin rune wash', lvl: 52, xp: 80, t: 4000, in: { resin: 3, ore_quartz: 1 }, out: { rune: 30 }, ev: 'craft', depthBy: true, note: 'Resin seals the ink into the stone.' });
+addRecipe({ id: 'enchant_resin_wash', skill: 'enchanting', tab: 'Gems', name: 'Resin-warmed ruby', lvl: 52, xp: 80, t: 4000, in: { gem_emerald: 2, resin: 3, rune: 20 }, out: { gem_ruby: 1 }, ev: 'craft', depthBy: true, note: 'Warm resin turns the green to red. The bench smells of pine for a week.' });
 addRecipe({ id: 'brew_sap_draught', skill: 'herbalism', tab: 'Field supplies', name: 'Sap-sweetened draught', lvl: 52, xp: 75, t: 4000, in: { sap: 3 }, out: { calming_draught: 2 }, ev: 'brew', depthBy: true });
 addRecipe({ id: 'smelt_dust_iron', skill: 'smithing', tab: 'Bars', name: 'Sintered iron bar', lvl: 52, xp: 14, t: 2600, in: { ore_dust: 5 }, out: { bar_iron: 1 }, ev: 'smelt', depthBy: true });
 addRecipe({ id: 'craft_sinew_string', skill: 'crafting', tab: 'Leather', name: 'Sinew string', lvl: 57, xp: 10, t: 1800, in: { sinew: 1 }, out: { string: 4 }, ev: 'craft', depthBy: true });
@@ -67345,12 +67347,12 @@ D.DEPTH = {
     st(90, 'Panacea', 'legend', 'Cold steeping a blend in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your remedy', 'own', 'Pick your brew: when you make it you make masterworks twice as often and are 10% more likely to make two at once.')],
   enchanting: [
-    st(10, 'Rune grades', 'quality', '1% of batches are masterworks: one extra.'),
+    st(10, 'Working grades', 'quality', '1% of batches are masterworks: one extra.'),
     st(20, 'Slow inking', 'method', 'Slow inking: you earn 10% more XP and make masterworks twice as often, but work 15% slower.', 'slow_ink'),
     st(30, 'Quiet hours', 'cond', 'Each working takes best in one weather or at one hour: then you are 15% more likely to make two at once and make masterworks three times as often.'),
     st(40, 'Records', 'record', 'Your masterworks are kept per working.'),
     st(50, 'Rune burning', 'method', 'Rune burning: you work 15% faster, but earn 15% less XP and make fewer masterworks.', 'runeburn'),
-    st(60, 'Commissions', 'commission', 'Orders for runes and infusions from people you know.'),
+    st(60, 'Commissions', 'commission', 'Orders for gems and infusions from people you know.'),
     st(70, 'A humming rune', 'event', 'The stone hums: double for a few workings and a small gift.'),
     st(80, 'First enchanter’s sigil', 'legend', 'Slow inking in a working’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(90, 'Starmetal infusions', 'have', 'Starmetal gear, one piece a level from 90.', { unl: 'Starmetal dagger' }),
@@ -67451,7 +67453,7 @@ D.DEPTH_SKILL_NAME = sk => (D.SK[sk] || {}).name || sk;
 /* plain words for each skill: what a double gives, and what one action is called (owner: "Chance of finding a rare ×2",
    "Doubles your catch for 6 more casts") */
 D.DEPTH_WORDS = { fishing: ['catch', 'casts'], woodcutting: ['logs', 'swings'], mining: ['ore', 'swings'], thieving: ['coins', 'lifts'], farming: ['harvest', 'harvests'], hunting: ['drops', 'catches'],
-  cooking: ['dishes', 'batches'], smithing: ['pieces', 'heats'], crafting: ['pieces', 'pieces'], carpentry: ['pieces', 'jobs'], herbalism: ['brews', 'batches'], enchanting: ['runes', 'workings'],
+  cooking: ['dishes', 'batches'], smithing: ['pieces', 'heats'], crafting: ['pieces', 'pieces'], carpentry: ['pieces', 'jobs'], herbalism: ['brews', 'batches'], enchanting: ['pieces', 'workings'],
   research: ['XP', 'studies'], sailing: ['loot', 'voyages'], exploration: ['finds', 'walks'], beastmastery: ['XP', 'sessions'], athletics: ['XP', 'laps'], melee: ['XP', 'drills'], ranged: ['XP', 'drills'], magic: ['XP', 'casts'] };
 const words = sk => D.DEPTH_WORDS[sk] || ['yield', 'actions'];
 const rarePhrase = sk => MAKERS_SET.has(sk) ? 'Chance of a masterwork' : 'Chance of finding a rare';
@@ -67806,7 +67808,7 @@ const deliverables = sk => { const L = lvl(sk), out = [];
   else if (sk === 'sailing') { for (const v of D.VOYAGES || []) { if (v.lvl > L || (DQ.KIND_EXT && DQ.KIND_EXT.sail && DQ.KIND_EXT.sail.check(v.id))) continue; const d = v.loot.find(x => x[2] >= .5 && doublable(x[0])); if (d) out.push({ item: d[0], each: (d[1][0] + d[1][1]) / 2 * d[2], xp: v.xp, lvl: v.lvl }); } }
   else if (sk === 'exploration') { for (const s of D.SURVEYS || []) { const r = D.RECIPES['observe_' + s.town]; if (!r || r.lvl > L || (DQ.recipeGate && DQ.recipeGate(r))) continue; out.push({ item: s.material, each: r.out[s.material] || 1, xp: r.xp, lvl: r.lvl }); } }
   else { for (const r of Object.values(D.RECIPES)) { if (r.skill !== sk || r.once || r.lvl > L || r.skill === 'exploration') continue; if (DQ.recipeDiscovered && !DQ.recipeDiscovered(r)) continue; if (DQ.recipeGate && DQ.recipeGate(r)) continue;
-      const o = Object.keys(r.out)[0], it = D.ITEMS[o]; if (!it || it.type === 'tool' || it.type === 'boat' || it.unique) continue; out.push({ item: o, each: r.out[o], xp: r.xp, lvl: r.lvl, gear: !!it.slot }); } }
+      const o = Object.keys(r.out)[0], it = D.ITEMS[o]; if (!it || it.type === 'tool' || it.type === 'boat' || it.unique) continue; out.push({ item: o, each: r.out[o], xp: r.xp, lvl: r.lvl, gear: !!it.slot || it.type === 'gem' }); } }
   /* the best few things for your level, by level */
   return out.sort((a, b) => b.lvl - a.lvl).slice(0, 6); };
 const killables = sk => { const cl = DQ.combatLvl ? DQ.combatLvl() : lvl(sk), kills = (S().beast || {}).kills || {}, taken = new Set(Object.entries(Z().comm).filter(([k, c]) => k !== sk && c.mon).map(([, c]) => c.mon));
@@ -67822,6 +67824,7 @@ const countJob = sk => sk === 'thieving' ? { what: 'clean lifts', n: 25 + Math.f
 const makeOrder = sk => { const c = CFG[sk]; if (!c || !c.comm) return null; const f = giverFor(sk); if (!f) return null; const z = Z(), done = z.orders[sk] || 0, L = lvl(sk);
   const base = { giver: f.n, at: GT(), done: 0 };
   if (c.comm === 'deliver') { const list = deliverables(sk); if (!list.length) return null; const d = list[(hash(sk) + done) % list.length];
+    /* gear and gems (Enchanting's workings eat two gems for one) are ordered a few at a time */
     const acts = d.gear ? 2 + Math.floor(L / 25) : 8 + Math.floor(L / 5), n = Math.max(1, Math.round(acts * d.each)), it = D.ITEMS[d.item];
     return Object.assign(base, { type: 'deliver', item: d.item, n, coins: Math.round(n * Math.max(1, it.val || 1) * 1.5 + 15 + L * 2), xp: Math.round(acts * d.xp * 1.25) }); }
   if (c.comm === 'count') { const j = countJob(sk); return Object.assign(base, { type: 'count', what: j.what, n: j.n, coins: Math.round(40 + L * 8), xp: Math.round(j.n * j.xpEach) }); }
