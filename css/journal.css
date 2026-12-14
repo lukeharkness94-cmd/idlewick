@@ -82,7 +82,7 @@
 :root aside.sidebar{width:236px!important;padding:10px 10px 8px!important;backdrop-filter:none!important}
 :root #hud{height:64px!important;min-height:0!important;padding-block:5px!important;backdrop-filter:none!important}
 :root #hud .h-name>small{display:none!important}
-:root #hud .h-hero{transform:none!important}:root #hud .h-hero .portrait{width:48px!important;height:48px!important}
+:root #hud .h-hero{display:grid;place-items:center;line-height:1;height:48px;transform:none!important}:root #hud .h-hero .portrait{width:48px!important;height:48px!important}
 :root .topnav{background:transparent!important;box-shadow:none!important}
 :root .topnav .tnav{height:46px!important;border:0!important;background:transparent!important;box-shadow:none!important;padding-inline:16px!important}
 :root .topnav .tnav.on{background:#d6e4f0!important;box-shadow:none!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important}
@@ -176,7 +176,9 @@
 /* ---- Melee, Ranged and Magic read like every activity page: the list of choices (techniques, shots, spells) on the left
    as rows, the chosen one and its options to its right; the detail panel stops after its contents ---- */
 :root #view .arts-page,:root #view .magic-spellbook{display:grid!important;grid-template-columns:410px minmax(0,560px)!important;justify-content:start!important;align-items:start!important;gap:var(--sp-3)!important;min-height:0!important}
-:root.lw-1600 #view .arts-page,:root.lw-1600 #view .magic-spellbook{grid-template-columns:350px minmax(0,1fr)!important}
+/* Keep the art at 64px and allow the full accuracy/damage trade-off on one line. */
+:root.lw-1600 #view .arts-page{grid-template-columns:386px minmax(0,1fr)!important}
+:root.lw-1600 #view .magic-spellbook{grid-template-columns:350px minmax(0,1fr)!important}
 :root #view .arts-page>.arts-book,:root #view .magic-spellbook>.magic-spell-choices{grid-column:1!important;grid-row:1!important;max-height:100%!important;overflow:auto!important;min-height:0!important}
 :root #view .arts-page>.arts-focus,:root #view .magic-spellbook>.magic-spell-focus{grid-column:2!important;grid-row:1!important;align-self:start!important}
 :root #view .arts-page>:not(.arts-book):not(.arts-focus){grid-column:1/-1!important}
@@ -659,7 +661,8 @@
 :root:root.ui-enlarged.short #skilldock{gap:2px!important}
 :root:root #combatnav .cg-tiles{gap:6px!important}
 :root:root :is(.tech-ranks,.hunt-lure-row,.hunt-lures,.h-btns){column-gap:var(--ctl-gap)!important;row-gap:var(--ctl-gap)!important}
-:root:root :is(.lr-cats.panel,.guide-index.panel){padding:var(--ctl-gap)!important}
+:root:root .lr-cats.panel{padding:var(--ctl-gap)!important}
+:root:root .guide-index.panel{padding:12px 12px 16px!important}
 :root:root .yard-part>span{display:inline-flex;align-items:center;gap:var(--ctl-gap)}
 :root:root .activity-item-art{margin-right:var(--ctl-gap)}
 :root:root :is(h2,h3,h4,.k)+:is(.btnrow,.tabs){margin-top:var(--ctl-gap)!important}
@@ -732,3 +735,5 @@
 :root:root:root #view .lr-ranch .ranch-info .rs-passive{margin:0}
 :root:root:root #view .lr-ranch .ranch-empty{padding:var(--sp-3)}
 }
+#view .activity-caption .hunt-kit { padding-block-start: 4px; }
+#view :is(.ench-stage, .study-stage) .activity-controls > .activity-actions { margin-block-start: 8px; }

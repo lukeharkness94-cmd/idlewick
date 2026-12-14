@@ -390,7 +390,15 @@ const place = () => { const box = document.querySelector('.home-scene'), H = box
   const fit = Q.POKE ? Q.POKE.fitTargets(rects, 48) : Object.fromEntries(rects.map(r => { const sw = Math.max(48, r.w), sh = Math.max(48, r.h); return [r.key, { x: r.x - (sw - r.w) / 2, y: r.y - (sh - r.h) / 2, w: sw, h: sh }]; }));
   for (const { b } of spots) { const r = fit[b.dataset.spot], x0 = Math.max(left, r.x), y0 = Math.max(top, r.y), x1 = Math.min(left + w, r.x + r.w), y1 = Math.min(top + h, r.y + r.h);
     Object.assign(b.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(0, x1 - x0) + 'px', height: Math.max(0, y1 - y0) + 'px' }); }
-  const n = H.querySelector('.hearth-note'), N = SPOTS.board; Object.assign(n.style, { left: left + (N.x + 2) * k + 'px', top: top + (N.y + OY + 3) * k + 'px', width: Math.max(150, (N.w - 2) * k) + 'px' }); };
+  // Grow towards the centre of the room, keeping the window hotspot clear.
+  const n = H.querySelector('.hearth-note'), N = SPOTS.board;
+  const noteWidth = Math.max(184, (N.w - 2) * k);
+  Object.assign(n.style, {
+    left: left + (N.x + N.w) * k - noteWidth + 'px',
+    top: top + (N.y + OY + 3) * k + 'px',
+    width: noteWidth + 'px'
+  });
+};
 const refresh = async (force) => { const H = st.H && st.H.isConnected ? st.H : document.querySelector('.home-scene .hearth'); if (!H) return; const L = lightNow(), season = Q.season(), pet = S().pets && S().pets.active;
   const keep = Q.hearthKeep(), letters = Q.lettersWaiting ? Q.lettersWaiting().length : 0;
   const kf = A.fineK ? A.fineK(st.place ? st.place.k : 1) : 1;

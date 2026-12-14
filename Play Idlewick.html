@@ -203,7 +203,7 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root aside.sidebar{width:236px!important;padding:10px 10px 8px!important;backdrop-filter:none!important}
 :root #hud{height:64px!important;min-height:0!important;padding-block:5px!important;backdrop-filter:none!important}
 :root #hud .h-name>small{display:none!important}
-:root #hud .h-hero{transform:none!important}:root #hud .h-hero .portrait{width:48px!important;height:48px!important}
+:root #hud .h-hero{display:grid;place-items:center;line-height:1;height:48px;transform:none!important}:root #hud .h-hero .portrait{width:48px!important;height:48px!important}
 :root .topnav{background:transparent!important;box-shadow:none!important}
 :root .topnav .tnav{height:46px!important;border:0!important;background:transparent!important;box-shadow:none!important;padding-inline:16px!important}
 :root .topnav .tnav.on{background:#d6e4f0!important;box-shadow:none!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important}
@@ -297,7 +297,9 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 /* ---- Melee, Ranged and Magic read like every activity page: the list of choices (techniques, shots, spells) on the left
    as rows, the chosen one and its options to its right; the detail panel stops after its contents ---- */
 :root #view .arts-page,:root #view .magic-spellbook{display:grid!important;grid-template-columns:410px minmax(0,560px)!important;justify-content:start!important;align-items:start!important;gap:var(--sp-3)!important;min-height:0!important}
-:root.lw-1600 #view .arts-page,:root.lw-1600 #view .magic-spellbook{grid-template-columns:350px minmax(0,1fr)!important}
+/* Keep the art at 64px and allow the full accuracy/damage trade-off on one line. */
+:root.lw-1600 #view .arts-page{grid-template-columns:386px minmax(0,1fr)!important}
+:root.lw-1600 #view .magic-spellbook{grid-template-columns:350px minmax(0,1fr)!important}
 :root #view .arts-page>.arts-book,:root #view .magic-spellbook>.magic-spell-choices{grid-column:1!important;grid-row:1!important;max-height:100%!important;overflow:auto!important;min-height:0!important}
 :root #view .arts-page>.arts-focus,:root #view .magic-spellbook>.magic-spell-focus{grid-column:2!important;grid-row:1!important;align-self:start!important}
 :root #view .arts-page>:not(.arts-book):not(.arts-focus){grid-column:1/-1!important}
@@ -780,7 +782,8 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root:root.ui-enlarged.short #skilldock{gap:2px!important}
 :root:root #combatnav .cg-tiles{gap:6px!important}
 :root:root :is(.tech-ranks,.hunt-lure-row,.hunt-lures,.h-btns){column-gap:var(--ctl-gap)!important;row-gap:var(--ctl-gap)!important}
-:root:root :is(.lr-cats.panel,.guide-index.panel){padding:var(--ctl-gap)!important}
+:root:root .lr-cats.panel{padding:var(--ctl-gap)!important}
+:root:root .guide-index.panel{padding:12px 12px 16px!important}
 :root:root .yard-part>span{display:inline-flex;align-items:center;gap:var(--ctl-gap)}
 :root:root .activity-item-art{margin-right:var(--ctl-gap)}
 :root:root :is(h2,h3,h4,.k)+:is(.btnrow,.tabs){margin-top:var(--ctl-gap)!important}
@@ -853,6 +856,8 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root:root:root #view .lr-ranch .ranch-info .rs-passive{margin:0}
 :root:root:root #view .lr-ranch .ranch-empty{padding:var(--sp-3)}
 }
+#view .activity-caption .hunt-kit { padding-block-start: 4px; }
+#view :is(.ench-stage, .study-stage) .activity-controls > .activity-actions { margin-block-start: 8px; }
 </style>
 <style>/* Latin subsets of Alegreya SC, Alegreya Sans, Rubik and JetBrains Mono (SIL Open Font License). Rubik is the reading face
    (owner, 6 Dec 2026): one variable file, weights 300 to 700. */
@@ -8763,7 +8768,7 @@ html #view .combat-x .cx-tools .btn.cwj-toggle{gap:6px}
    on whole page pixels), the hero at their real size and the strongbox, then rent and Collect, or the price and Buy */
 .houses-layout{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:14px;align-items:start;min-height:0}
 .houses-list{margin:0;display:flex;flex-direction:column;min-height:0;max-height:100%;align-self:stretch}
-.houses-rows{display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;padding:2px 4px 4px 2px}
+.houses-rows{display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;padding:12px 12px 16px}
 .hroom.houses-row,html.short .hroom.houses-row{display:grid!important;grid-template-columns:76px minmax(0,1fr)!important;grid-template-rows:auto auto;align-items:center;column-gap:12px;padding:6px 12px 6px 6px;flex:none}
 html.short .hroom.houses-row b{white-space:normal}
 .houses-row .hr-art{grid-row:1/3;display:grid;place-items:center;width:76px;height:76px;border-radius:8px;background:var(--ground)}
@@ -66400,7 +66405,15 @@ const place = () => { const box = document.querySelector('.home-scene'), H = box
   const fit = Q.POKE ? Q.POKE.fitTargets(rects, 48) : Object.fromEntries(rects.map(r => { const sw = Math.max(48, r.w), sh = Math.max(48, r.h); return [r.key, { x: r.x - (sw - r.w) / 2, y: r.y - (sh - r.h) / 2, w: sw, h: sh }]; }));
   for (const { b } of spots) { const r = fit[b.dataset.spot], x0 = Math.max(left, r.x), y0 = Math.max(top, r.y), x1 = Math.min(left + w, r.x + r.w), y1 = Math.min(top + h, r.y + r.h);
     Object.assign(b.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(0, x1 - x0) + 'px', height: Math.max(0, y1 - y0) + 'px' }); }
-  const n = H.querySelector('.hearth-note'), N = SPOTS.board; Object.assign(n.style, { left: left + (N.x + 2) * k + 'px', top: top + (N.y + OY + 3) * k + 'px', width: Math.max(150, (N.w - 2) * k) + 'px' }); };
+  // Grow towards the centre of the room, keeping the window hotspot clear.
+  const n = H.querySelector('.hearth-note'), N = SPOTS.board;
+  const noteWidth = Math.max(184, (N.w - 2) * k);
+  Object.assign(n.style, {
+    left: left + (N.x + N.w) * k - noteWidth + 'px',
+    top: top + (N.y + OY + 3) * k + 'px',
+    width: noteWidth + 'px'
+  });
+};
 const refresh = async (force) => { const H = st.H && st.H.isConnected ? st.H : document.querySelector('.home-scene .hearth'); if (!H) return; const L = lightNow(), season = Q.season(), pet = S().pets && S().pets.active;
   const keep = Q.hearthKeep(), letters = Q.lettersWaiting ? Q.lettersWaiting().length : 0;
   const kf = A.fineK ? A.fineK(st.place ? st.place.k : 1) : 1;
