@@ -86,8 +86,9 @@ levels from its own use and opens its own tiers, books and abilities, and the th
 
 **Arcane runes from Magic, Enchanting and Crafting: Real.** The same item, `rune`, is made in three skills: Magic's
 Runes tab (copper or quartz ore and logs), Enchanting's field supplies (quartz and moonstone, and resin) and Crafting's
-route supplies (birch and quartz). Fix to consider: keep runes in one skill (Magic, where they are spent) and give the
-other two recipes a different output.
+route supplies (birch and quartz). **Fixed 13 Dec 2026** (owner: "Fix all three"): runes are made only on Magic's
+Runes tab; Enchanting's three batches now turn two gems into the next up (Quartz emerald, Resin-warmed ruby, Guild
+diamond), spending runes, and Crafting's plan makes birch traps.
 
 **Cooking's travel meals and Herbalism's potions: Partial.** Both are 20-minute effects you take before a fight or a
 trip, and they stack. Each still has its own core (food heals; potions are the brewing skill's whole point). Fix to
