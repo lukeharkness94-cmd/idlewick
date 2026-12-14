@@ -11,7 +11,8 @@ const path = require('node:path');
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await p.evaluate(() => localStorage.setItem('idlewick.reveals', '1'));
     await p.locator('#t-new').click(); await p.locator('#cr-go').click(); await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.S.playtime = 10 * 60e3; DQ.S.settings.notify = true; });
-    /* unlock pop-up */
+    /* Full moment for an unlock on the matching page. */
+    await p.evaluate(() => { DQ.go('mining'); for(let i=0;i<8;i++) DQ.closeModal(); });
     await p.evaluate(() => DQ.notify({ kind: 'unlock', key: 'unlock:mining', icon: 'mining', title: 'Mining unlocked', text: 'Dig ore out of rocks.', sound: false }));
     await p.waitForSelector('.modal .lr-unlock', { timeout: 3000 });
     if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'unlock-popup.png') });

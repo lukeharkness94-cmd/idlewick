@@ -48,7 +48,7 @@ const FRAMED = '.panel,.sidebar,#hud,#tip,#pagebar,.page-ribbon,.style-page-tabs
 const STRIP = '.now-go,.now-plan,.now-stop,.style-page-tabs>.btn,.cross-tabs>.btn,.hunt-mode-tabs>.btn,.ranch-tabs>.btn,.sail-tabs>.btn,.thief-tabs>.btn';
 
 const MODALS = {
-  unlock: () => { localStorage.setItem('idlewick.reveals', '1'); const n = DQ.S.settings.notify; DQ.S.settings.notify = true; DQ.S.playtime = 10 * 60000; DQ.go('overview'); DQ.ui.render(true); DQ.notify({ kind: 'unlock', key: 'unlock:sailing', title: 'Sailing unlocked', text: 'Boats await.' }); DQ.S.settings.notify = n; localStorage.removeItem('idlewick.reveals'); },
+  unlock: () => { localStorage.setItem('idlewick.reveals', '1'); const n = DQ.S.settings.notify; DQ.S.settings.notify = true; DQ.S.playtime = 10 * 60000; DQ.go('sailing'); DQ.ui.render(true); DQ.notify({ kind: 'unlock', key: 'unlock:sailing', title: 'Sailing unlocked', text: 'Boats await.' }); DQ.S.settings.notify = n; localStorage.removeItem('idlewick.reveals'); },
   item: () => DQ.ui.DO.showitem('bread'),
   help: () => { DQ.go('mining'); DQ.ui.render(true); DQ.ui.DO.pagehelp(); },
   bell: () => DQ.openBell(),

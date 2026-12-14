@@ -259,13 +259,23 @@ const showUnlockDialog = (o, boss) => {
 };
 /* unlocks never drop (owner, 6 Dec 2026: "when I unlock a new skill, it doesn't pop up"): one that can't show yet waits
    here, at most six, one moment at a time, and shows as soon as nothing is in the way */
+// Classify once at the time of earning it. A queued notice keeps its destination.
+const unlockPage = o => {
+  const key = o.key || '';
+  const sk = o.skill || (key.startsWith('unlock:') && key.slice(7));
+  if (!sk || !(/^unlock:|^sysopen:|^feature:/.test(key) || sysOpened(o))) return '';
+  return o.page || DQ.data.SK[sk]?.page || '';
+};
+const onSkill = page => DQ.ui.view === page ||
+  (DQ.ui.view === 'combat' && ['melee', 'ranged', 'magic'].includes(page)) ||
+  (page === 'combat' && ['melee', 'ranged', 'magic', 'tower'].includes(DQ.ui.view));
 const pendingUnlocks = []; let unlockTimer = 0, pendingHero = null;
-const unlockBlocked = () => !!(modalEl || document.querySelector('#intro,.quest-reveal,body>.modal') || document.hidden || (DQ.unlockMomentOpen && DQ.unlockMomentOpen())
-  || (DQ.act && DQ.act.kind === 'fight' && DQ.ui && DQ.ui.view === 'combat') || (DQ.ui && DQ.ui.view === 'combat' && (DQ.ui.stageOutroUntil || 0) > performance.now()) || !DQ.started);
+const unlockBlocked = o => !!(modalEl || document.querySelector('#intro,.quest-reveal,body>.modal') || document.hidden || (DQ.unlockMomentOpen && DQ.unlockMomentOpen())
+  || (!o.localUnlock && DQ.act && DQ.act.kind === 'fight' && DQ.ui && DQ.ui.view === 'combat') || (!o.localUnlock && DQ.ui && DQ.ui.view === 'combat' && (DQ.ui.stageOutroUntil || 0) > performance.now()) || !DQ.started);
 const pumpUnlocks = () => {
   unlockTimer = 0; if (pendingHero !== DQ.S) { pendingUnlocks.length = 0; return; }
   if (!pendingUnlocks.length) return;
-  if (unlockBlocked()) { unlockTimer = setTimeout(pumpUnlocks, 1200); return; }
+  if (unlockBlocked(pendingUnlocks[0])) { unlockTimer = setTimeout(pumpUnlocks, 1200); return; }
   const o = pendingUnlocks.shift(), action = inferActions(o)[0], boss = /^boss:/.test(o.key || '');
   const shown = DQ.unlockMoment ? DQ.unlockMoment(o, action, () => { if (boss && DQ.releaseBossHold) DQ.releaseBossHold(); if (pendingUnlocks.length && !unlockTimer) unlockTimer = setTimeout(pumpUnlocks, 400); }) : false;
   if (!shown) { showUnlockDialog(o, boss); if (pendingUnlocks.length) unlockTimer = setTimeout(pumpUnlocks, 1200); }
@@ -273,7 +283,7 @@ const pumpUnlocks = () => {
 const showUnlock = o => {
   if (pendingHero !== DQ.S) { pendingHero = DQ.S; pendingUnlocks.length = 0; }
   const i = pendingUnlocks.findIndex(q => q.key === o.key); if (i >= 0) pendingUnlocks.splice(i, 1);
-  if (pendingUnlocks.length >= 6) pendingUnlocks.shift();
+
   pendingUnlocks.push(o);
   if (unlockTimer) clearTimeout(unlockTimer); unlockTimer = 0; pumpUnlocks();
 };
@@ -289,7 +299,7 @@ DQ.foldScene = () => { if (fold) fold.scene = true; };
 if (typeof addEventListener === 'function') addEventListener('load', () => { const c = DQ.claimQuest; if (c && !c.folded) { DQ.claimQuest = (...a) => DQ.foldNotes(() => c(...a)); DQ.claimQuest.folded = true; } });
 const settleFold = f => { const L = f.notes; if (!L.length) return;
   const lead = L.find(o => DQ.noteTier(o) === BIG) || (f.scene ? null : L.find(o => o.key && o.key.startsWith('qd:')) || L.find(o => DQ.noteTier(o) === TOAST));
-  for (const o of L) { if (o === lead) notify(o); else { logNote(o); markSilent(o); if (o.sound && ['quest', 'boss'].includes(o.kind) && !lead && !DQ.forecasting) DQ.sfx(o.sound); } } };
+  for (const o of L) { if (o === lead || unlockPage(o) || o.kind === 'level' && o.skill && o.to > o.from) notify(o); else { logNote(o); markSilent(o); if (o.sound && ['quest', 'boss'].includes(o.kind) && !lead && !DQ.forecasting) DQ.sfx(o.sound); } } };
 DQ.notify = o => {
   if (DQ.sim.on) { DQ.sim.notes.push(o); return; }
   if (fold) { fold.notes.push(o); return; }
@@ -298,6 +308,25 @@ DQ.notify = o => {
 const notify = o => {
   const s = DQ.S.settings, tier = DQ.noteTier(o);
   logNote(o);
+  // A single XP grant may cross several actual recipe, spot or technique unlocks.
+  // Keep the level record, but give each new option its own action and reveal.
+  if (o.kind === 'level' && o.skill && o.to > o.from && !DQ.sim.on && s.notify && DQ.unlockRevealsOn()) {
+    const sk = o.skill, sd = DQ.data.SK[sk], book = DQ.data.UNL[sk] || {};
+    let announced = false;
+    for (let level = o.from + 1; level <= o.to; level++) {
+      for (const name of new Set(book[level] || [])) {
+        const recipe = DQ.data.RLIST[sk]?.find(r => r.lvl === level && r.name === name);
+        if (recipe?.secret && !DQ.recipeUsable?.(recipe)) continue;
+        const target = recipe || Object.values(DQ.data.NODE).find(n => n.skill === sk && n.lvl === level && n.name === name);
+        notify({ kind: 'unlock', key: 'feature:' + sk + ':' + level + ':' + name, skill: sk, page: sd.page,
+          icon: sk, col: sd.col, name, title: name, ribbon: 'New in ' + sd.name, text: sd.name + ' · Level ' + level,
+          action: { label: 'Open ' + sd.name, fn: () => target && DQ.ui.focusTask ?
+            DQ.ui.focusTask(sd.page, target.id, recipe?.tab || null, sk) : DQ.go(sd.page) } });
+        announced = true;
+      }
+    }
+    if (announced && tier !== BIG) { markSilent(o); return; }
+  }
   if (tier === LOG) return;
   if (tier === BIG) {
     const k = o.key || '', id = k.startsWith('unlock:') ? k.slice(7) : k.startsWith('feature:') ? k.slice(8) : null;
@@ -307,7 +336,14 @@ const notify = o => {
     }
     const row = DQ.noteRow(o); if (row && row.ribbon && !o.ribbon) o.ribbon = row.ribbon;
     const sys = sysOpened(o); if (sys && !o.sysName) { const id = sysIdOf(sys); o.sysName = DQ.depthSysName ? DQ.depthSysName(id) : sys.name; o.name = o.sysName; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; if (DQ.depthGuideLine) o.line = DQ.depthGuideLine(o.skill, id) || o.line; }
-    if (s.notify && DQ.unlockRevealsOn()) showUnlock(o); else { markSilent(o); if (/^boss:/.test(k) && DQ.releaseBossHold) setTimeout(DQ.releaseBossHold, 0); }
+    if (s.notify && DQ.unlockRevealsOn()) {
+      const page = unlockPage(o);
+      if (page && !onSkill(page)) {
+        const card = { ...o, sideUnlock: true, title: o.sysName || o.title };
+        if (document.hidden || DQ.holdNotes || nowLive() >= MAX_NOW) queue.push(card);
+        else showNote(card);
+      } else showUnlock({ ...o, localUnlock: !!page });
+    } else { markSilent(o); if (/^boss:/.test(k) && DQ.releaseBossHold) setTimeout(DQ.releaseBossHold, 0); }
     return;
   }
   if (o.popup) return;
@@ -339,7 +375,7 @@ DQ.awayNotes = (notes, report) => {
   return lead;
 };
 /* Cards wait behind the welcome-back summary, then follow it one at a time. */
-function pump() { if (document.hidden || DQ.holdNotes) return; while (queue.length && nowLive() < MAX_NOW) { const o = queue.shift(); if (inFight()) markSilent(o); else showNote(o); } }
+function pump() { if (document.hidden || DQ.holdNotes) return; while (queue.length && nowLive() < MAX_NOW) { const o = queue.shift(); if (!o.sideUnlock && inFight()) markSilent(o); else showNote(o); } }
 
 const trunc = (t, n) => { t = String(t || '').replace(/<[^>]+>/g, ''); return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t; };
 /* The bell keeps routine information; actionable alerts appear in context. */
@@ -387,6 +423,12 @@ function showNote(o) {
   el.setAttribute('role', 'status'); el.dataset.page = DQ.notificationPage(o); el.dataset.kind = o.kind || ''; el._notification = o;
   el.innerHTML = `<span class="n-ic">${ico(o.icon || 'star')}</span><div class="n-b"><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.text)}</span>` : ''}${acts.length ? `<span class="n-acts">${acts.map((a, i) => `<button class="n-act" data-i="${i}">${esc(a.label)}</button>`).join('')}</span>` : ''}</div><button class="n-x" aria-label="Dismiss">${ico('close')}</button><i class="n-t"></i>`;
   notesEl.appendChild(el);
+  if (o.sideUnlock) {
+    el.classList.add('skill-arrival');
+    const tag = document.createElement('strong');
+    tag.textContent = o.ribbon || 'Unlocked';
+    el.querySelector('.n-b').prepend(tag);
+  }
   const ttl = NOTE_TTL; let timer, left = ttl, started = performance.now();
   const bar = $('.n-t', el); bar.style.animationDuration = ttl + 'ms'; bar.style.animationPlayState = 'paused';
   const arm = () => { if (timer || document.hidden || el.contains(document.activeElement) || el.matches(':hover')) return; started = performance.now(); timer = setTimeout(() => dismiss(el), left); bar.style.animationPlayState = 'running'; };

@@ -1215,12 +1215,15 @@ dated line to the history file.
   regional challenges are offered at ≥ 35% forecast (`D.CHALLENGE_FORECAST`). docs/first-hour.md.
 - **First-visit guides and unlock moments** are on by default. A skill or feature page opens its guide once: three
   numbered picture cards, what you do, what it gives you and one thing to try (owner, 6 Dec 2026: "more visual and
-  simple"; `STEPS` in js/onboarding.js, the full text stays in Help). **A new skill or feature is a moment** (owner, 6 Dec
+  simple"; `STEPS` in js/onboarding.js, the full text stays in Help). **Skill unlocks follow the current page** (owner, 14 Dec 2026). Each unlock has its own reveal. On the
+  corresponding skill page use the full celebration, including a Combat unlock during a fight. On another page use a
+  right-side notification with the skill, unlock and action. Keep the bell, settings and away summary. Other major
+  features keep their full moment (owner, 6 Dec
   2026: "I want new skill unlocks to be a big thing ... a large, polished animation"; `js/new_moment.js`, `DQ.UNLOCK`,
   `tests/new-moment.cjs`): the screen goes dark, the emblem drops in at 5x, a ring, sparks, turning rays and pixel
   confetti, a ribbon (New skill, New feature, Field guide), the name in big letters, one line and Try it now / Later,
   with a fanfare (`unlock_big`). A click finishes it, Escape or Later closes it. It is never dropped: one that can't show
-  (a pop-up, a watched fight, the opening, a hidden window) waits in a queue of six and shows one at a time when the way
+  (a pop-up, the opening, a hidden window) waits in a queue and shows one at a time when the way
   is clear (js/fx.js). The first field-guide entry a hero ever reaches gets one too (`feature:guide-first`, once, from
   `S.seen.guideFirst`). Calm and reduced motion show the end state still; seeded, never Math.random. Settings can turn
   them off. Automated browsers skip both unless `localStorage['idlewick.reveals'] = '1'`, and see the moment's end state
