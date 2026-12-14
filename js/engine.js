@@ -369,6 +369,7 @@ DQ.startAct = (kind, id, o = {}) => {
     const m = D.MON[id];
     if (!m) return bad('Unknown opponent');
     if (m.town !== S().town) return bad(`${m.name} lives in ${D.TOWN[m.town].name}`);
+    if (m.tower && DQ.towerOpen && !DQ.towerOpen()) return bad('Trial tower unlocks at Combat ' + D.TOWER_MIN);
     if (m.boss && DQ.combatLvl() < m.boss.req) return bad(`You need combat level ${m.boss.req} to challenge ${m.boss.short}`);
     if (m.mini && DQ.combatLvl() < m.mini.req) return bad(`You need combat level ${m.mini.req} to challenge ${m.mini.short}`);
     const supply = DQ.fightSupplyNeed();

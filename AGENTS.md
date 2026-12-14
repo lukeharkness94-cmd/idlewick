@@ -1230,7 +1230,7 @@ dated line to the history file.
   at once unless `localStorage['idlewick.unlock'] = '1'`.
 - **World Life** (all optional, data-driven, nothing in main progression depends on them): museum (`D.WINGS`, one
   permanent bonus per finished wing), hidden recipes (`D.SECRET_RECIPES`, never listed or sold before heard), trial
-  towers (`D.TOWERS`, cutaway view `js/tower_cutaway.js`, nothing may require a tower), ambient audio.
+  towers (visible but locked until Combat 10, including direct fights, `D.TOWERS`, cutaway view `js/tower_cutaway.js`, nothing may require a tower), ambient audio.
 - **World events** (`js/world_events.js`; owner, 11 Dec 2026: "much less often and have much more impact"): the
   first an hour into real play (`S.playtime`), then one every 3 to 4 hours, live or for time away, and at most one
   per absence; away encounters (plan.js) wait for the first 15 minutes. Six events, each able to leave something

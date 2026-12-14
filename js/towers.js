@@ -55,11 +55,31 @@ for (const [town, T] of Object.entries(D.TOWERS)) {
   if (D.LORE) D.LORE[bid] = { note: `Waits at the top of ${T.name}. Every third blow is its ${sp.toLowerCase()}. No weakness that anyone has found.`, legend: TOWER_LEGEND[bid] || `Nobody asked it to guard the place. Nobody has managed to ask it to stop.` };
 }
 /* ---------- rules ---------- */
+D.TOWER_MIN = 10;
+DQ.towerOpen = () => DQ.combatLvl() >= D.TOWER_MIN;
+// Attack can cross a combat threshold without raising the individual style level.
+const grantXp = DQ.addXp;
+DQ.addXp = (skill, ...args) => {
+  const watching = !DQ.forecasting && ['melee','ranged','magic','defence','hitpoints'].includes(skill) && !DQ.towerOpen();
+  const result = grantXp(skill, ...args);
+  if (watching && DQ.towerOpen()) {
+    DQ.notify({ kind:'unlock', key:'feature:tower', skill:'combat', page:'combat', icon:'shield',
+      title:'Trial tower unlocked', name:'Trial tower', ribbon:'Combat 10',
+      text:'Climb five floors in each town and challenge the guardian at the top.',
+      action:{ label:'View tower', fn:() => DQ.go('tower') } });
+    if (!DQ.sim.on) DQ.emit('toweropen');
+  }
+  return result;
+};
 DQ.towerFloor = town => ((S().towers || {})[town]) || 0;
 DQ.towerNext = town => { const T = D.TOWERS[town]; return T && DQ.towerFloor(town) < T.floors.length ? D.MON[T.floors[DQ.towerFloor(town)]] : null; };
 DQ.towerDone = town => !!D.TOWERS[town] && DQ.towerFloor(town) >= D.TOWERS[town].floors.length;
 const start0 = DQ.startAct;
 DQ.startAct = (kind, id, o = {}) => { const m = kind === 'fight' && D.MON[id];
+  if (m?.tower && !DQ.towerOpen()) {
+    if (!o.quiet) DQ.toast('Trial tower unlocks at Combat ' + D.TOWER_MIN, true);
+    return false;
+  }
   if (m && m.tower && m.tower.floor > DQ.towerFloor(m.tower.town) + 1 && !(DQ.act && DQ.act.kind === kind && DQ.act.id === id)) { if (!o.quiet) DQ.toast(`Clear floor ${DQ.towerFloor(m.tower.town) + 1} first`, true); return false; }
   return start0(kind, id, o); };
 (DQ.killHooks = DQ.killHooks || []).push(m => { if (!m.tower) return; const T = S().towers = S().towers || {}; if (m.tower.floor > (T[m.tower.town] || 0)) { T[m.tower.town] = m.tower.floor;

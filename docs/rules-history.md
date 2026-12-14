@@ -758,3 +758,4 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 14 Dec 2026: the Project Tracker (owner: "implement it in full ... Treat the supplied screenshots and CSS as the approved visual specification"): the old pinned-project chip is replaced by one strip under the top bar, the activity lists gain search, Unlocked and tips, and Uses shows the real shortfall.
 
 - 14 Dec 2026 — Show each skill unlock separately, full-screen on its own page and on the right elsewhere.
+- 14 Dec 2026 — Trial towers open at Combat 10, with the gate visible before then.

@@ -4,6 +4,7 @@ const Q=window.DQ,D=Q.data,UI=Q.ui,{esc,ico}=Q;
 const materials={willowbrook:'#805d39',mossbarrow:'#41604b',saltmere:'#617b7f',ironpeak:'#728b9e',gloomfen:'#49605d',emberfall:'#70493e',skyreach:'#777d83',hollow:'#54465e'};
 const flavour={willowbrook:'The floorboards creak. Something upstairs has found the winter grain.',mossbarrow:'Roots grip the old watchtower. Leaves stir where there is no wind.',saltmere:'The lamp turns above you. Its light has not guided a ship home in years.',ironpeak:'Your footsteps ring through the ice. Another answers from higher up.',gloomfen:'Water drips between the stones. The bell rope moves by itself.',emberfall:'Heat rises through the stairs. Somewhere above, a hammer falls.',skyreach:'Every room catches a different note from the wind.',hollow:'The stair is silent. The shadow on the next landing is not yours.'};
 UI.V.tower=()=>{
+ if (Q.towerOpen && !Q.towerOpen()) return `<section class="panel"><h2>Trial tower</h2><p>Unlocks at Combat ${D.TOWER_MIN}</p><button class="btn" data-do="go" data-a="combat">Open Combat</button></section>`;
  const town=Q.S.town,T=D.TOWERS[town];if(!T)return '<section class="panel"><h2>No tower here</h2></section>';
  const cleared=Q.towerFloor(town),next=Math.min(cleared,T.floors.length-1);
  const selected=UI.towerSelection;

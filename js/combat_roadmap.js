@@ -38,6 +38,7 @@ const areaNode = a => { const [lo, hi] = lvRange(a), key = 'area:' + a.id, you =
 const foeNode = (m, kind) => { const key = 'foe:' + m.id, done = kind === 'boss' ? beaten(m.town) : !!(S().minis && S().minis[m.id]), req = (m.boss || m.mini).req;
   return `<button type="button" class="rm-c rm-node rm-foe ${kind} ${done ? 'done' : ''} ${UI.rmSel === key ? 'sel' : ''}" data-k="${key}" data-do="rmpick" data-a="${key}" aria-label="${esc(m.name)}, ${kind === 'boss' ? 'boss' : 'challenge'}, ${done ? 'beaten' : 'combat ' + req}"><span class="rm-art">${DQ.monSprite(m, 48)}</span><span class="rm-t"><b>${short(m)}</b><small>${kind === 'boss' ? 'Boss' : 'Challenge'} · ${done ? '✓ Beaten' : 'Combat ' + req}</small></span></button>`; };
 const towerNode = t => { const T = (D.TOWERS || {})[t]; if (!T) return ''; const key = 'tower:' + t, f = DQ.towerFloor ? DQ.towerFloor(t) : 0, n = T.floors.length;
+  if (DQ.towerOpen && !DQ.towerOpen()) return `<button type="button" class="rm-c rm-node rm-tower" data-k="${key}" disabled><span class="rm-t"><b>${esc(T.name)}</b><small>${ico('lock')}Tower · Combat ${D.TOWER_MIN}</small></span></button>`;
   return `<button type="button" class="rm-c rm-node rm-tower ${f >= n ? 'done' : ''} ${UI.rmSel === key ? 'sel' : ''}" data-k="${key}" data-do="rmpick" data-a="${key}" aria-label="${esc(T.name)}, trial tower, ${f >= n ? 'climbed' : `floor ${f} of ${n}`}"><span class="rm-t"><b>${esc(T.name)}</b><small>${ico('shield')}${f >= n ? 'Tower · ✓ Climbed' : f ? `Tower · Floor ${f + 1} of ${n}` : `Tower · Combat ${T.rec}`}</small></span></button>`; };
 const endNode = t => { const n = nextTown(t); if (!n) return `<div class="rm-node rm-end last"><b>The road ends here</b><small>No further to go. Mind the step.</small></div>`;
   const g = DQ.gateState ? DQ.gateState(t) : null, open = DQ.townUnlocked(n.id), b = bossOf(t);
@@ -66,7 +67,7 @@ const drawPath = road => { const svg = road && road.querySelector('.rm-path'); i
     const bend = x0 > box.width / z / 2 ? 70 : -70; /* a turn bulges out at the end of its row */
     d += Math.abs(y1 - y0) < 4 ? ` L ${x1.toFixed(1)} ${y1.toFixed(1)}` : ` C ${(x0 + bend).toFixed(1)} ${y0.toFixed(1)} ${(x1 + bend).toFixed(1)} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
   svg.setAttribute('viewBox', `0 0 ${(box.width / z).toFixed(1)} ${(box.height / z).toFixed(1)}`); svg.innerHTML = `<path d="${d}"/>`; };
-const sig = () => JSON.stringify([UI.rmTown, UI.rmSel, UI.rmBar && UI.rmBar.fight, here(), yourArea(), !!fightAct(), Object.keys(S().beast.kills).length, S().minis, Object.values(S().towns).map(x => x && x.boss), S().towers, UI.rmSig ? UI.rmSig() : '']);
+const sig = () => JSON.stringify([DQ.towerOpen?.(), UI.rmTown, UI.rmSel, UI.rmBar && UI.rmBar.fight, here(), yourArea(), !!fightAct(), Object.keys(S().beast.kills).length, S().minis, Object.values(S().towns).map(x => x && x.boss), S().towers, UI.rmSig ? UI.rmSig() : '']);
 /* placed over the stage and the tray, kept across the page's redraws */
 const place = () => { const live = UI.view === 'combat' && document.querySelector('#view .combat-x .combat-live'); if (!live) return;
   /* the tray's button: on the next-fight panel's heading */
@@ -101,7 +102,7 @@ const pickHere = p => {
   if (p.kind === 'foe') { if (fightAct()) { UI.rmBar = { fight: true, id: p.id, name: p.name }; place(); return false; }
     close(false); const el = p.boss ? document.querySelector('#view .combat-hud .boss-foot') : document.querySelector(`#view .combat-hud .wh-mini-art[data-a="${p.id}"]`)?.closest('.wh-mini')?.querySelector('.btn') || null;
     flash(el || null); return true; }
-  if (p.kind === 'tower') { close(false); DQ.go('tower'); return true; }
+  if (p.kind === 'tower') { if (DQ.towerOpen && !DQ.towerOpen()) return false; close(false); DQ.go('tower'); return true; }
   return false; };
 UI.DO.rmopen = () => { UI.rmOpen = !UI.rmOpen; if (UI.rmOpen) { UI.rmTown = here(); UI.rmSel = null; UI.rmBar = null; } place();
   if (UI.rmOpen) setTimeout(() => document.querySelector('#view .rm-drawer .rm-town.on')?.focus({ preventScroll: true }), 0); else document.querySelector('#view .rm-open')?.focus({ preventScroll: true }); };

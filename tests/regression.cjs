@@ -1231,7 +1231,11 @@ test('T7 towers: floors in order, progress saved, losing costs nothing, the priz
   const snap=q.exportSave();assert.ok(q.importSave(snap));assert.equal(q.towerFloor('willowbrook'),T.floors.length,'progress persists');
   assert.ok(q.startAct('fight',T.floors[T.floors.length-1],{quiet:true}));q.simulate(20*60000);q.stopAct(true);const R=q.S;assert.equal(q.have(T.prize)+(R.equip[D.ITEMS[T.prize].slot]===T.prize?1:0),1,'no second prize');
   /* losing: nothing taken */
-  const {q:q3}=world();const L=q3.S;L.coins=777;L.inv.shrimp=3;const inv=JSON.stringify(L.inv);assert.ok(q3.startAct('fight',D.TOWERS.willowbrook.floors[0],{quiet:true}));L.hp=1;q3.simulate(5*60000);assert.ok(L.coins>=777,'no coins lost');assert.equal(q3.towerFloor('willowbrook')<=1,true);
+  const {q:q3}=world();const L=q3.S;
+  L.atkXp=D.XPF[10]; L.xp.defence=D.XPF[1]; L.xp.hitpoints=D.XPF[10];
+  assert.equal(q3.combatLvl(),9);assert.equal(q3.startAct('fight',T.floors[0],{quiet:true}),false,'locked at Combat 9');
+  L.atkXp=D.XPF[12];assert.equal(q3.combatLvl(),10);assert.ok(q3.towerOpen());
+  L.coins=777;L.inv.shrimp=3;const inv=JSON.stringify(L.inv);assert.ok(q3.startAct('fight',D.TOWERS.willowbrook.floors[0],{quiet:true}));L.hp=1;q3.simulate(5*60000);assert.ok(L.coins>=777,'no coins lost');assert.equal(q3.towerFloor('willowbrook')<=1,true);
   /* its stats work, and nothing else needs it */
   R.inv[T.prize]=1;assert.ok(q.canEquip(T.prize).ok);q.equipItem(T.prize);assert.ok(q.uniqueFx().fortune,'the prize’s effect is live');
   const prizes=new Set(Object.values(D.TOWERS).map(x=>x.prize));for(const r of Object.values(D.RECIPES))for(const k of Object.keys(r.in))assert.ok(!prizes.has(k),'no recipe needs a tower prize');
