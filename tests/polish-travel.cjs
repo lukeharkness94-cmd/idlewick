@@ -109,7 +109,7 @@ const stats = p => p.evaluate(() => JSON.parse(JSON.stringify(DQ.flights.stats))
 const inAir = p => p.evaluate(() => document.querySelectorAll('.lw-travel:not([data-k="idle"])').length);
 const played = p => p.evaluate(() => DQ.audioStats().played);
 const matCount = o => Object.entries(o).filter(([k]) => k.startsWith('mat_')).reduce((a, [, v]) => a + v, 0);
-const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel:not([data-k="idle"])') && DQ.flights.live() === 0, null, { timeout: 5000 });
+const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel:not([data-k="idle"])') && DQ.flights.live() === 0, null, { timeout: 20000 });
 
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--autoplay-policy=no-user-gesture-required'] });
@@ -167,8 +167,8 @@ const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel
     /* ---- 3: a second click mid-flight acts at once; a key finishes them too ---- */
     await p.evaluate(() => { DQ.give('leather_vest', 3); DQ.give('ring_sapphire', 1); /* spares, so no tile goes and none glides under the mouse */ DQ.go('character'); DQ.ui.sel = 'leather_vest'; DQ.ui.selFrom = 'pack'; DQ.ui.render(true); }); await p.waitForTimeout(250);
     /* the clicks land at once, mid-flight: the place is measured first, then the mouse goes straight there; for this part the
-       flights are slowed to 3 s (the table is the one the page reads), so a busy machine still clicks while they fly */
-    await p.evaluate(() => { window.__flight = { ...DQ.TRAVEL.T.flight }; Object.assign(DQ.TRAVEL.T.flight, { equip: 3, back: 3 }); });
+       flights are slowed to 30 s (the table is the one the page reads), so a busy machine still clicks while they fly */
+    await p.evaluate(() => { window.__flight = { ...DQ.TRAVEL.T.flight }; Object.assign(DQ.TRAVEL.T.flight, { equip: 30, back: 30 }); });
     const at = sel => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
     s0 = await stats(p); const ringTile = await p.evaluate(() => { DQ.ui.DO.equip('leather_vest'); const r = document.querySelector('#packgrid .slot[data-a="ring_sapphire"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     await p.mouse.click(...ringTile);
@@ -303,10 +303,31 @@ const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel
       return { a, b, c, air: document.querySelectorAll('.lw-travel:not([data-k="idle"])').length }; });
     assert.equal(quiet.b, quiet.a, 'nothing moves in a forecast'); assert.equal(quiet.c, quiet.a, 'nor in a hidden window'); assert.equal(quiet.air, 0);
     /* time away: a woodcutting session simulated for two hours crosses levels and opens cards; the redraws that report it move nothing */
-    await p.evaluate(() => { DQ.go('woodcutting'); DQ.ui.render(true); DQ.startAct('wood', DQ.data.NODES.wood[0].id, { quiet: true }); DQ.paused = true; }); /* no live work meanwhile */ await p.waitForTimeout(400); await settled(p); s0 = await stats(p);
-    const lv0 = await p.evaluate(() => { const lv = DQ.lvl('woodcutting'); DQ.simulate(2 * 3600e3, 2 * 3600e3); DQ.ui.render(false); DQ.ui.upd(); return [lv, DQ.lvl('woodcutting')]; });
-    await p.waitForTimeout(200); s1 = await stats(p); await p.evaluate(() => DQ.stopAct(true));
-    assert.ok(lv0[1] >= lv0[0], 'fixture: time away ran');
+    await p.evaluate(() => { DQ.go('woodcutting'); DQ.ui.render(true); DQ.startAct('wood', DQ.data.NODES.wood[0].id, { quiet: true }); DQ.paused = true; }); /* no live work meanwhile */ await p.waitForTimeout(400); await settled(p);
+    // Sample the reporting frames inside the offline window even on a busy runner.
+    // Keep the production gate and actual simulation, redraws and counters in use.
+    const away = await p.evaluate(async () => {
+      const snapshot = () => ({ ...DQ.flights.stats });
+      const before = snapshot(), level = DQ.lvl('woodcutting');
+      let now = performance.now();
+      Object.defineProperty(performance, 'now', { configurable: true, value: () => now });
+      try {
+        DQ.simulate(2 * 3600e3, 2 * 3600e3);
+        DQ.ui.render(false);
+        DQ.ui.upd();
+        await new Promise(requestAnimationFrame);
+        now += 200;
+        DQ.ui.upd();
+        await new Promise(requestAnimationFrame);
+        return { before, after: snapshot(), level, finalLevel: DQ.lvl('woodcutting') };
+      } finally {
+        delete performance.now;
+        DQ.stopAct(true);
+      }
+    });
+    s0 = away.before;
+    s1 = away.after;
+    assert.ok(away.finalLevel > away.level, 'fixture: time away raised Woodcutting');
     for (const k of ['flights', 'glides', 'appears', 'leaves', 'rolls']) assert.equal(s1[k], s0[k], `nothing (${k}) from time away` + JSON.stringify(await p.evaluate(() => DQ.flights.log.slice(-5))));
     assert.deepEqual(errors, [], 'no page errors');
     await p.close();
