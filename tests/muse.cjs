@@ -79,6 +79,10 @@ const { chromium } = require('playwright');
    Q.stopAct(true);
 
    reset();
+   // By-product links now require a reachable spot. A fresh hero sees the lock.
+   check('resin waits for an eligible tree', !Q.depthByproductSource('resin') && !!Q.depthByproductLock('resin'));
+   for (const skill of ['woodcutting','fishing','mining','hunting']) grantLevel(skill,99);
+   for (const town of D.TOWNS) Q.S.towns[town.id]={visited:true,boss:true};
    for (const [material, kind, skill, level] of [
     ['resin','wood','woodcutting',50], ['sap','wood','woodcutting',50],
     ['fish_oil','fish','fishing',60], ['ore_dust','mine','mining',80], ['sinew','hunt','hunting',60]

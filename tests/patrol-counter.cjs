@@ -15,6 +15,8 @@ const path = require('node:path');
       await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
       await p.evaluate(() => { const Q = DQ, D = Q.data, S = Q.S; Q.paused = true; for (let i = 0; i < 12; i++) Q.closeModal();
         S.q.first_steps = { s: 'done', p: D.QM.first_steps.obj.map(o => o.n) }; Q.startQuest('goblin_menace');
+        // Home offers Mabel's optional supper first. Finish it so the patrol is the suggested step.
+        S.q.hungry_cook = { s: 'done', p: D.QM.hungry_cook.obj.map(o => o.n) };
         S.tut.weaponFinished = true; S.tut.prepareCombat = false; Q.give('bread', 30);
         for (const sk of ['melee', 'defence', 'hitpoints']) for (let i = 0; i < 10; i++) Q.addXp(sk, 100, { quiet: true });
         Q.go('overview'); Q.ui.render(true); });
