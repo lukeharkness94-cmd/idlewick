@@ -66,7 +66,7 @@ const allDone = c => c && c.items.every(i => i.done);
 UI.DO.bossabil = id => { if (D.AB[id] && Q.toggleAbility(id)) { Q.sfx && Q.sfx('equip'); Q.save && Q.save(); } UI.render(false); };
 UI.DO.bossautoeat = () => { S().settings.autoEat = true; Q.save && Q.save(); UI.render(false); };
 UI.DO.bossshop = id => { UI.shopTab = 'buy'; UI.shopCategory = 'equipment'; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = id; UI.returnTo = { page: UI.view, label: 'Home' }; Q.go('shop'); };
-UI.DO.bossfood = () => { const r = Object.values(D.RECIPES).find(x => x.skill === 'cooking' && Q.canMake && Q.canMake(x) && Object.keys(x.out).some(id => D.ITEMS[id] && D.ITEMS[id].heal));
+UI.DO.bossfood = () => { const r = Q.bestCookNow ? Q.bestCookNow() : null; /* the dish that heals most, not the first in the book */
   if (r && UI.focusTask) return UI.focusTask('cooking', r.id, r.tab, 'cooking');
   UI.shopTab = 'buy'; UI.shopCategory = 'supplies'; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = 'bread'; Q.go('shop'); };
 UI.DO.localroute = (id, n) => { UI.shopTab = 'local'; UI.localSupply = id; UI.localQty = +n || 1; UI.returnTo = { page: UI.view, label: 'Home' }; Q.go('shop'); };

@@ -215,6 +215,10 @@ DQ.pinProject = id => {
   DQ.save(); DQ.emit('projectpin'); return true;
 };
 const step = (title, detail, action, a, b) => ({ title, detail, action, a, b });
+/* with the board on Auto the abilities are chosen as each fight starts (js/combat_board.js), so Home never asks for a
+   slot or a swap by hand: the forecast already counts Auto's pick, and a hand choice would turn Auto off. Before this a
+   sword hero handed a bow for Old Tusk sat on "Swap Power Strike for Aimed Shot" (defaults run, 14 Dec 2026). */
+const autoSets = x => x.key === 'abil' && !!(DQ.boardAuto && DQ.boardAuto());
 const task = (title, detail, kind, id) => step(title, detail, 'journeytask', kind, id);
 DQ.journeyNext = (id = S().journey || 'boss') => {
   if (id === 'village') { const v = nextVillageProject(); return v ? DQ.journeyNext(v) : step('Willowbrook is restored', 'Every village project is complete. Its benefits are permanent.', 'go', 'projects'); }
@@ -282,7 +286,7 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
   const f = DQ.bossForecast ? DQ.bossForecast('grubnash') : null;
   if (f && f.winRate >= .75) return task('Challenge Grubnash', `The battle forecast wins ${Math.round(f.winRate * 100)}% of fights with your current gear and food.`, 'fight', 'grubnash');
   /* the most useful concrete step from the real save: rest, armour you own or can afford, his weakness, food */
-  const prep = DQ.prepAdvice ? DQ.prepAdvice('grubnash', f).filter(x => x.key !== 'food' && x.key !== 'level' && x.actionable!==false) : [];
+  const prep = DQ.prepAdvice ? DQ.prepAdvice('grubnash', f).filter(x => x.key !== 'food' && x.key !== 'level' && x.actionable!==false && !autoSets(x)) : [];
   if (prep.length && (prep[0].preparing || prep[0].afford !== false)) return step(prep[0].title, `${f ? `Forecast: ${Math.round(f.winRate * 100)}% wins (an estimate). ` : ''}${prep[0].text}`, prep[0].action || 'go', prep[0].a || 'combat');
   const needFood = f && f.foodPerKill != null ? Math.ceil(f.foodPerKill * 1.5) : DQ.maxHp() * 2;
   if (food < needFood) {
@@ -327,11 +331,14 @@ DQ.regionNext = () => {
   }
   const f = DQ.bossForecast ? DQ.bossForecast(b.id) : null;
   if (f && f.winRate >= .75) return task(`Challenge ${short}`, `The battle forecast wins ${Math.round(f.winRate * 100)}% of fights with your current preparation.`, 'fight', b.id);
-  const tip = DQ.prepAdvice?.(b.id, f).find(x => x.action && !x.info && x.actionable !== false && (x.afford !== false || x.preparing) && x.a !== 'combat');
+  const tip = DQ.prepAdvice?.(b.id, f).find(x => x.action && !x.info && x.actionable !== false && (x.afford !== false || x.preparing) && x.a !== 'combat' && !autoSets(x));
   if (tip?.key === 'food') {
-    const recipe = Object.values(D.RECIPES).find(r => r.skill === 'cooking' && DQ.canMake(r) &&
-      DQ.recipeDiscovered(r) && DQ.recipeLvlOk(r) && !DQ.recipeGate?.(r) &&
-      Object.keys(r.out).some(id => D.ITEMS[id]?.heal));
+    /* the food that heals most: what can be cooked now, unless a better fish bites here (it used to cook whatever came
+       first and then send everyone for shrimp; the defaults run met Frostmaw with sardines: 17% against 96% with salmon) */
+    const recipe = DQ.bestCookNow(), fish = DQ.bestFishHere();
+    if (recipe && (!fish || cookHeal(recipe) >= fish.heal)) return task(tip.title, tip.text, 'recipe', recipe.id);
+    if (fish) return DQ.have(fish.raw) >= 12 || (DQ.act && DQ.act.kind === 'recipe' && DQ.act.id === fish.r.id && DQ.have(fish.raw) > 0)
+      ? task(tip.title, tip.text, 'recipe', fish.r.id) : task(`Catch ${D.ITEMS[fish.raw].name.toLowerCase()} for your provisions`, tip.text, 'fish', fish.node.id);
     return recipe ? task(tip.title, tip.text, 'recipe', recipe.id) : task('Catch shrimp for your provisions', tip.text, 'fish', 'shrimp');
   }
   if (tip) return step(tip.title, `${f ? `Forecast: ${Math.round(f.winRate * 100)}% wins (an estimate). ` : ''}${tip.text}`, tip.action, tip.a);
@@ -573,6 +580,14 @@ DQ.startAct = (kind, id, o = {}) => {
   return r;
 };
 
+/* the fish that cooks into the most healing and can be caught here at your Fishing level, and the cooking recipe that
+   heals most with what is in the pack now */
+DQ.bestFishHere = () => Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && r.lvl <= DQ.lvl('cooking') && Object.keys(r.in || {}).length === 1).map(r => {
+    const raw = Object.keys(r.in)[0], out = Object.keys(r.out)[0], node = (D.NODES.fish || []).find(n => n.item === raw && n.lvl <= DQ.lvl('fishing') && DQ.nodeHere(n));
+    return node && D.ITEMS[out] && D.ITEMS[out].heal ? { r, raw, out, node, heal: D.ITEMS[out].heal } : null; }).filter(Boolean).sort((a, b) => b.heal - a.heal)[0] || null;
+const cookHeal = r => Math.max(0, ...Object.keys(r.out).map(id => D.ITEMS[id]?.heal || 0));
+DQ.bestCookNow = () => Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && DQ.canMake(r) && DQ.recipeDiscovered(r) && DQ.recipeLvlOk(r) && !DQ.recipeGate?.(r) && cookHeal(r) > 0)
+  .sort((a, b) => cookHeal(b) - cookHeal(a))[0] || null;
 /* Food before training anywhere: when your food heals less than your own health, catch (about a dozen) and cook the best
    fish you can make here. Returns null when the pack is fine or nothing can be cooked yet. */
 DQ.foodStep = why => {
@@ -580,10 +595,7 @@ DQ.foodStep = why => {
   if (S().town === 'mossbarrow' && DQ.lvl('cooking') >= 5 && DQ.have('sardine') >= 1 && DQ.have('bread') >= 1) {
     return task('Cook Mossbarrow stew', 'A cooked sardine and a loaf make a bowl that restores 14 health.', 'recipe', 'cook_market_stew');
   }
-  const options = Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && r.lvl <= DQ.lvl('cooking') && Object.keys(r.in || {}).length === 1).map(r => {
-    const raw = Object.keys(r.in)[0], out = Object.keys(r.out)[0], node = (D.NODES.fish || []).find(n => n.item === raw && n.lvl <= DQ.lvl('fishing') && DQ.nodeHere(n));
-    return node && D.ITEMS[out] && D.ITEMS[out].heal ? { r, raw, out, node, heal: D.ITEMS[out].heal } : null; }).filter(Boolean).sort((a, b) => b.heal - a.heal);
-  const o = options[0]; if (!o) return null; const name = D.ITEMS[o.out].name.toLowerCase(), have = DQ.have(o.raw);
+  const o = DQ.bestFishHere(); if (!o) return null; const name = D.ITEMS[o.out].name.toLowerCase(), have = DQ.have(o.raw);
   if (have >= 12 || (DQ.act && DQ.act.kind === 'recipe' && have > 0)) return task(`Cook ${name} for the road`, `${why} You have ${fmt(have)} to cook; food in your pack keeps fights going while you are away.`, 'recipe', o.r.id);
   return task(`Catch fish to cook`, `${why} Catch about a dozen ${D.ITEMS[o.raw].name.toLowerCase()}, cook them, then train.`, 'fish', o.node.id);
 };
