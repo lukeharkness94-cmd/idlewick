@@ -10463,7 +10463,7 @@ D.QUESTS = [
     [{ ev: 'cook', key: '*', n: 10, label: 'Cook 10 fish' }], { xp: { cooking: 900 }, coins: 350 }),
   Q('forged_in_salt', 'saltmere', 'Forged in Salt', 'Smith Tolla', 11, 'mq_smithing', 'The boats need new fittings, and I can’t run the forge and every order alone. Bars first, then fittings. You’d be surprised how often I have to say that.',
     [{ ev: 'smelt', key: '*', n: 8, label: 'Smelt 8 bars' }, { ev: 'smith', key: '*', n: 4, label: 'Smith 4 items' }], { xp: { smithing: 1200 }, coins: 500 }),
-  Q('captains_bane', 'saltmere', "Captain's Bane", 'Harbourmaster Ilsa', 16, 'crab_cull', 'Barnacle demands payment from every ship entering the bay. Those that refuse never reach the quay. End it before the harbour empties. You need combat level 25 to challenge him.',
+  Q('captains_bane', 'saltmere', "Captain's Bane", 'Harbourmaster Ilsa', 16, 'crab_cull', 'Barnacle demands payment from every ship entering the bay. Those that refuse never reach the quay. End it before the harbour empties. His crew say his hold is full of something bell-shaped. You need combat level 25 to challenge him.',
     [{ ev: 'boss', key: 'barnacle', n: 1, label: 'Defeat Captain Barnacle' }], { xp: { melee: 5000, defence: 2500 }, coins: 1000 }),
 
   Q('deep_vein', 'ironpeak', 'The Deep Vein', 'Foreman Dagna', 22, null, 'We’re short of coal for the furnaces, and there’s gold in the old workings. Check the supports, take a sound lamp, and leave any passage that looks wrong.',
@@ -10474,7 +10474,7 @@ D.QUESTS = [
     [{ ev: 'smelt', key: 'bar_steel', n: 5, label: 'Smelt 5 steel bars' }, { ev: 'smith', key: '*', n: 5, label: 'Smith 5 items' }], { xp: { smithing: 3500 }, coins: 1000 }),
   Q('trollbane', 'ironpeak', 'Trollbane', 'Captain Hrod', 30, null, 'Trolls from the high pass are attacking the supply carts, and the drivers won’t take the road. Clear them off. Please spare the carts; they’re carrying our food.',
     [{ ev: 'kill', key: 'troll', n: 12, label: 'Defeat 12 mountain trolls' }], { xp: { melee: 4000, hitpoints: 2000 }, coins: 1200 }),
-  Q('frostmaw_hunt', 'ironpeak', 'The Frostmaw Hunt', 'Captain Hrod', 32, 'trollbane', 'Frostmaw has planted himself in the pass. No supplies, travellers or post get through. Shift him before the hold runs short. You need combat level 45 to face him.',
+  Q('frostmaw_hunt', 'ironpeak', 'The Frostmaw Hunt', 'Captain Hrod', 32, 'trollbane', 'Frostmaw has planted himself in the pass. No supplies, travellers or post get through. Shift him before the hold runs short. Trolls don’t usually get paid. This one has been. You need combat level 45 to face him.',
     [{ ev: 'boss', key: 'frostmaw', n: 1, label: 'Defeat Frostmaw the Ice Troll' }], { xp: { melee: 12000, defence: 6000 }, coins: 2500 }),
 
   Q('yew_planks', 'gloomfen', 'Lanterns and Yew', 'Boatwright Sorrel', 50, null, 'The fen is rotting the boats faster than I can mend them. Could you cut me some yew? The hull on the slip sinks whenever I look away.',
@@ -10490,15 +10490,15 @@ D.QUESTS = [
     [{ ev: 'mine', key: 'runite', n: 5, label: 'Mine 5 runite ore' }], { xp: { mining: 60000, smithing: 20000 }, coins: 9000 }),
   Q('shark_feast', 'emberfall', 'Shark Feast', 'Quartermaster Vess', 66, null, 'I’ve a garrison to feed and a gap on the supper list. Catch and cook sharks for the march. Yes, I’ve counted the portions. Several times.',
     [{ ev: 'catch', key: 'shark', n: 15, label: 'Catch 15 sharks' }, { ev: 'cook', key: 'shark', n: 15, label: 'Cook 15 sharks' }], { xp: { fishing: 60000, cooking: 60000 }, coins: 12000 }),
-  Q('drakehide_deal', 'emberfall', 'The Drakehide Deal', 'Quartermaster Vess', 70, 'mq_crafting', 'The drakes are crowding the supply routes. Drive them back and make equipment for the next patrol. Drakehide makes good ranger armour. I need dependable kit, not impressive mistakes.',
+  Q('drakehide_deal', 'emberfall', 'The Drakehide Deal', 'Quartermaster Vess', 70, null, 'The drakes are crowding the supply routes. Drive them back and make equipment for the next patrol. Drakehide makes good ranger armour. I need dependable kit, not impressive mistakes.',
     [{ ev: 'kill', key: 'drake', n: 25, label: 'Defeat 25 ember drakes' }, { ev: 'craft', key: '*', n: 10, label: 'Craft 10 items' }], { xp: { ranged: 80000, crafting: 40000 }, coins: 15000 }),
   Q('cloud_harvest', 'skyreach', 'Cloud Harvest', 'Brother Aldous', 78, null, 'Could you help with the terrace harvest? Starfruit for picking, skyfin for the kitchens. Watch the path with a full basket. The view will still be there.',
     [{ ev: 'harvest', key: 'starfruit', n: 15, label: 'Harvest 15 starfruit' }, { ev: 'catch', key: 'skyfin', n: 20, label: 'Catch 20 skyfin' }], { xp: { farming: 150000, fishing: 100000 }, coins: 30000 }),
-  Q('storm_breaker', 'skyreach', 'Stormbreaker', 'Abbot Seren', 82, 'cloud_harvest', 'Zephyrion tears at the bridges between the peaks; we mend one and by morning another’s gone. You need combat level 95 to face him. No hurry is worth falling for.',
+  Q('storm_breaker', 'skyreach', 'Stormbreaker', 'Abbot Seren', 82, 'cloud_harvest', 'Zephyrion tears at the bridges between the peaks; we mend one and by morning another’s gone. The storms come from the Hollow side now. So does the quiet. You need combat level 95 to face him. No hurry is worth falling for.',
     [{ ev: 'boss', key: 'zephyrion', n: 1, label: 'Defeat Zephyrion the Storm Roc' }], { xp: { melee: 400000, defence: 200000 }, coins: 80000 }),
   Q('crownfall', 'hollow', 'Crownfall', 'The Last Herald', 88, 'storm_breaker', 'The Hollow King keeps the missing bells in his flooded throne room, behind his void knights. You need combat level 97 for the King. People are waiting to hear them.',
     [{ ev: 'kill', key: 'voidknight', n: 20, label: 'Defeat 20 void knights' }, { ev: 'boss', key: 'hollowking', n: 1, label: 'Defeat the Hollow King' }], { xp: { melee: 800000, defence: 400000, hitpoints: 200000 }, coins: 250000 }),
-  Q('wyrm_slayer', 'emberfall', 'Wyrmslayer', 'Warden Ignis', 75, 'drakehide_deal', 'Pyrrhax has burned our homes, stores and banners. People deserve more than clearing up after a dragon. You need combat level 85. I can replace a banner. Not you.',
+  Q('wyrm_slayer', 'emberfall', 'Wyrmslayer', 'Warden Ignis', 75, 'drakehide_deal', 'Pyrrhax has burned our homes, stores and banners. He turned up the week after we wouldn’t sell our bells. People deserve more than clearing up after a dragon. You need combat level 85. I can replace a banner. Not you.',
     [{ ev: 'boss', key: 'pyrrhax', n: 1, label: 'Defeat Pyrrhax the Ember Wyrm' }], { xp: { melee: 200000, defence: 100000, hitpoints: 60000 }, coins: 40000 }),
 ];
 /* ---------- Main quests: each one teaches a new skill ---------- */
@@ -10605,7 +10605,7 @@ D.QUESTS.push(
   TQ('sr_feathers', 'skyreach', 'Feathers of the Gale', 'Brother Aldous', 84, 'cloud_harvest', 'Our prayer flags are wearing through. Bring bustard feathers and elder wood. I’ve promised to help hang them. Nobody mentioned the last pole is right by the drop.',
     [k('great_bustard', 25, 'Gather feathers from 25 great bustards'), act('chop', 'elder', 25, 'Chop 25 elder logs for flag poles')], { xp: { ranged: 180000, woodcutting: 140000 }, coins: 30000 },
     'The flags fly again. Listen. The wind sounds kinder already.'),
-  TQ('sr_astral', 'skyreach', 'Star Iron', 'Abbot Seren', 87, null, 'The storm cracked our bells, and astralite has fallen on the high terraces. Will you mine it and smelt the bars? I would like a clear note across these peaks.',
+  TQ('sr_astral', 'skyreach', 'Star Iron', 'Abbot Seren', 87, null, 'Whoever took our great bell left the small ones, and the storm cracked those. Astralite has fallen on the high terraces. Will you mine it and smelt the bars? I would like a clear note across these peaks.',
     [act('mine', 'astralite', 12, 'Mine 12 astralite'), act('smelt', 'bar_astral', 5, 'Smelt 5 astral bars')], { xp: { mining: 200000, smithing: 160000 }, coins: 34000 },
     'Hear them? High and clear, and the whole mountain listening. Star iron remembers where it fell from.'),
   TQ('sr_golems', 'skyreach', 'Golems of the Stair', 'Abbot Seren', 90, 'sr_astral', 'The golems on the thousand steps have forgotten the monks, and argali butt anyone higher up. Clear the stair to Zephyrion’s eyrie. We used to stop there to admire the view.',
@@ -10619,7 +10619,7 @@ D.QUESTS.push(
     'The hermits have answered. Up, they say, and into the wind. It has been waiting for someone to argue with.'),
 
   /* The Hollow Crown: Hero 90 to 98, towards the Hollow King */
-  TQ('hc_echoes', 'hollow', 'Echoes in the Dark', 'The Last Herald', 90, null, 'Echohusks repeat the voices of those the King took, and shades gather to them. Quiet them, and I will have written down the names. They will not be only echoes.',
+  TQ('hc_echoes', 'hollow', 'Echoes in the Dark', 'The Last Herald', 90, null, 'Echohusks repeat the voices of those the King silenced, and shades gather to them. Quiet them, and I will have written down the names. They will not be only echoes.',
     [k('echohusk', 10, 'Silence 10 echohusks'), k('shade', 8, 'Disperse 8 shades')], { xp: { defence: 350000, hitpoints: 200000 }, coins: 80000 },
     'I have written down every name I knew. Some I did not, but these will not be lost. Thank you for letting me listen.'),
   TQ('hc_foundations', 'hollow', 'Voidstone Foundations', 'The Last Herald', 93, 'hc_echoes', 'The road into the Crown crumbles into the dark, and nothing ordinary holds it. Bring voidstone and gloomwood. Whoever walks here next will have had a road beneath them.',
@@ -24323,7 +24323,8 @@ DQ.on('overflow', () => DQ.notify({ kind: 'info', key: 'overflow', icon: 'bank',
 DQ.townUnlocked = id => !!S().towns[id];
 DQ.questUnlocked = q => DQ.townUnlocked(q.town) && DQ.advLvl() >= q.adv && (!q.req || (S().q[q.req] && S().q[q.req].s === 'done'));
 DQ.questState = q => { const s = S().q[q.id]; return s ? s.s : DQ.questUnlocked(q) ? 'new' : 'locked'; };
-DQ.objProg = (q, st, i) => { const o = q.obj[i]; if (o.ev === 'level') return Math.min(DQ.lvl(o.key), o.n); if (!st) return 0; if (o.ev === 'deliver') return Math.min(DQ.have(o.key), o.n); if (o.ev === 'visit') return S().towns[o.key] && S().towns[o.key].visited ? 1 : 0; return st.p[i]; };
+DQ.objProg = (q, st, i) => { const o = q.obj[i]; if (o.ev === 'level') return Math.min(DQ.lvl(o.key), o.n); if (!st) return 0; if (o.ev === 'deliver') return Math.min(DQ.have(o.key), o.n); if (o.ev === 'visit') return S().towns[o.key] && S().towns[o.key].visited ? 1 : 0; if (o.ev === 'boss' && o.before && D.MON[o.key] && S().towns[D.MON[o.key].town] && S().towns[D.MON[o.key].town].boss) return o.n; return st.p[i]; };
+/* a boss objective marked `before` counts a win from before the quest (The Bells Below the Tide: Barnacle once is enough) */
 DQ.questBlockers = q => { const out = []; if (!DQ.townUnlocked(q.town)) { const t = D.TOWN[q.town], prev = D.TOWNS[t.idx - 1]; out.push(`Reach ${t.name}${prev ? ` (beat ${D.MON[prev.boss].boss.short} or finish restoring ${prev.name})` : ''}`); } if (DQ.advLvl() < q.adv) out.push(`Hero level ${q.adv} (you: ${DQ.advLvl()})`); if (q.req && !(S().q[q.req] && S().q[q.req].s === 'done')) out.push(`Finish “${D.QM[q.req].name}”`); return out; };
 
 /* One part of a multi-part quest is finished: say so and offer the next part (otherwise players keep repeating the finished one) */
@@ -32358,9 +32359,9 @@ Object.entries({
 D.BOSS_VOICES = {
   grubnash: ['Elder Wren', 'Listen, pet. No goblins shouting across the farms. We can hear ourselves talk again.', 'Sergeant Orrin hung Grubnash’s war-horn over the tavern door. Nobody is allowed to blow it.'],
   oldtusk: ['Granny Bramble', 'The farmers can get back to planting without Old Tusk tearing up the fields. I might try pumpkins this year, dear. It’ll be nice to worry about something ordinary.', 'The farmers left a sack of turnips on your step. Old Tusk ate their last ones.'],
-  barnacle: ['Harbourmaster Ilsa', 'Every ship in the bay rang its bell when he went down. Did you hear them?', 'The fishing boats sail out at dawn again. Ilsa says the harbour is louder than it has been in years.'],
-  frostmaw: ['Captain Hrod', 'The first supply cart has come through the pass. The drivers have put your name on a banner. I told them to thank you in person as well.', 'Hrod sent a dwarf-forged mug with your name on it. It is very heavy.'],
-  morwenna: ['Gravewarden Lysa', 'The dead are sleeping. I might sleep too, for the first time in a month.', 'Lysa planted marsh-lilies over Morwenna’s hut. They are already blooming.'],
+  barnacle: ['Harbourmaster Ilsa', 'Every ship in the bay rang its bell when he went down. Did you hear them?', 'The fishing boats sail out at dawn again. The harbour is louder than it has been in years.'],
+  frostmaw: ['Captain Hrod', 'The first supply cart has come through the pass. The drivers have put your name on a banner. I told them to thank you in person as well.', 'I’ve sent you a dwarf-forged mug with your name on it. It is very heavy. That’s how you know it’s good.'],
+  morwenna: ['Gravewarden Lysa', 'The dead are sleeping. I might sleep too, for the first time in a month.', 'I planted marsh-lilies over Morwenna’s hut. They are already blooming.'],
   pyrrhax: ['Warden Ignis', 'The banners can fly again. We will need to sew new ones; he burned all the old ones.', 'Emberfall’s new banners arrived. One of them has a very flattering picture of you.'],
   zephyrion: ['Abbot Seren', 'The sky bridges hold. The monks are already arguing about who crosses first.', 'The monks finished the first new sky bridge and named it after you, then argued about the spelling.'],
   hollowking: ['The Last Herald', 'The crown is empty and the bells are going home. So should you. They will want to hear it from you, probably several times.', 'Every bell on the road rang at noon today. Nobody had to ask why.']
@@ -33043,7 +33044,7 @@ const B = (id, town, name, giver, adv, req, blurb, obj, reward, stage, extra) =>
     [{ ev: 'kill', key: 'pirate', n: 8, label: 'Defeat 8 pirates crewing the bell ship' }, { ev: 'cook', key: '*', n: 20, label: 'Cook 20 meals for the night watch' }, { ev: 'smith', key: '*', n: 10, label: 'Mend the harbour chain (smith 10 pieces)' }],
     { xp: { melee: 6000 }, coins: 1500 }, 4),
   B('bl_tide', 'saltmere', 'The Bells Below the Tide', 'Harbourmaster Ilsa', 26, 'bl_orrin', '',
-    [{ ev: 'boss', key: 'barnacle', n: 1, label: 'Defeat Captain Barnacle and open his hold' }],
+    [{ ev: 'boss', key: 'barnacle', n: 1, label: 'Defeat Captain Barnacle and open his hold', before: true }],
     { xp: { melee: 8000, defence: 4000 }, coins: 2500 }, 5),
   B('bl_ring', 'mossbarrow', 'Ring It Home', 'Granny Bramble', 28, 'bl_tide', 'The chapel bell’s back, dear, the right way up this time. Help with the harvest and make a new rope, and we’ll raise it. Some have forgotten how it sounds.',
     [{ ev: 'harvest', key: '*', n: 10, label: 'Bring in 10 harvests for the garlands' }, { ev: 'craft', key: '*', n: 5, label: 'Craft 5 items for a new bell rope and fittings' }],
@@ -33074,26 +33075,45 @@ vary('bl_orrin', {
 vary('bl_tide', {
   giver: () => DQ.choiceOf('bl_ledger') === 'silt' ? 'Mother Silt' : 'Harbourmaster Ilsa',
   blurb: () => DQ.choiceOf('bl_ledger') === 'silt'
-    ? 'Barnacle robbed me too. Your bell’s in his hold with the rest. Beat him and take it home. Keep my knot on you; my people will know you’re with me.'
-    : 'Barnacle’s hold is full of stolen bells, and the ledger proves whose. Beat him and my wardens see them home. You won’t be carrying them all yourself.',
+    ? 'Barnacle robbed me too. Your bell’s in his hold with the rest. Beat him, if you haven’t, and take it home. Keep my knot on you; my people will know you’re with me.'
+    : 'Barnacle’s hold is full of stolen bells, and the ledger proves whose. Beat him, if you haven’t, and my wardens see them home. You won’t be carrying them all yourself.',
   reward: () => ({ xp: { melee: 8000, defence: 4000 }, coins: 2500, items: { [DQ.choiceOf('bl_ledger') === 'silt' ? 'smugglers_knot' : 'wardens_greathelm']: 1 } }),
   thanks: () => DQ.choiceOf('bl_ledger') === 'silt' ? 'There’s Mossbarrow’s bell, with my compliments. I’ll return the others, for a small handling fee. I said I was on your side, not retired.' : 'The bells are safe and the wardens are taking them home. Take this greathelm. You stood with the harbour; the harbour stands you a helmet.'
 });
 vary('bl_ring', {
-  thanks: () => `Listen to that, dear. The bell’s ringing and every dog in the valley is joining in. One more thing: the ledger names a buyer in Ironpeak, a pale stranger who paid in voidstone and signed with a faceless crown.${DQ.choiceOf('bl_ledger') === 'silt' ? ' Mother Silt says she knows more. Ask her.' : ' Ilsa sent the page to Captain Hrod. He’s expecting you.'}`
+  thanks: () => `Listen to that, dear. The bell’s ringing and every dog in the valley is joining in. One more thing: the ledger names a buyer in Ironpeak, a pale stranger who paid in voidstone and signed with a faceless crown.${DQ.choiceOf('bl_ledger') === 'silt' ? ' Mother Silt says the buyer paid her in voidstone too, and she’s only ever seen that up the mountain.' : ' Ilsa sent the page to Captain Hrod. He’s expecting you.'}`
 });
 /* earlier choices echo later */
 vary('chiefs_end', {
   blurb: () => `Grubnash has dug into the hill fort and decided that makes him a king. The raids start there. Get him out. You need combat level 8 to face him.${DQ.choiceOf('goblin_satchel') === 'orrin' ? ' Remember his note: a deep breath and a stamp come before the war cry.' : ' Take food. His war cry is there to rattle you.'}`
 });
-const lateThanks = {
-  frostmaw_hunt: () => `The pass is open and the carts are moving. ${qdone('bl_ring') ? 'Frostmaw’s den had stolen bells packed for a buyer up the mountain, paid in voidstone, like the ledger said.' : 'The troll was guarding something deeper in the ice. Now we can go and look.'}`,
-  witchs_bane: () => `The graves are staying shut. I’ve checked twice. ${qdone('bl_ring') ? 'Morwenna’s hut had a letter in the ledger’s hand, asking for bells and lights to be taken so the Crown can have silence.' : 'Her hut had a letter sealed with a faceless crown. She wasn’t working alone.'}`,
-  wyrm_slayer: () => `The wardens are coming home, and we can mend roofs without guessing which one burns next. ${DQ.choiceOf('ashen_anvil') === 'quench' ? 'That old anvil rang as the wyrm fell. Kael swears he wasn’t touching it.' : DQ.choiceOf('ashen_anvil') === 'citadel' ? 'Kael’s apprentices are fitting a new banner with its scales. Your name’s on it.' : 'Listen to the citadel bells. Nobody’s rung them like that in a year.'}`,
-  storm_breaker: () => 'The bridges hold and the monks can cross again. I think the storms were fleeing the silence spreading from the Hollow Crown. Rest before you follow it.',
-  crownfall: () => `The King is gone. The bells can go home, and so can you. ${qdone('bl_ring') ? 'Mossbarrow will ring when you arrive. The others will follow.' : 'There is light in the throne room again. I had forgotten the windows.'}`
+/* The bells' thread through the main quests (owner, 13 Dec 2026: the main line follows one story). Each boss quest's
+   closing words end with its bell clue (D.QUEST_CLUES); a who-twist's line keeps its place and the clue follows it
+   (js/quest_choices.js), and the Journal keeps the whole clue (js/journal.js). */
+const begun = id => DQ.questState && D.QM[id] && S() && S().q && ['active', 'ready', 'done'].includes(DQ.questState(D.QM[id]));
+const rung = () => !!S() && !!S().q && qdone('bl_ring');
+D.QUEST_CLUES = {
+  chiefs_end: () => 'Our bucket was in the fort. The bell wasn’t. Whoever took that walked further than goblins bother to.',
+  king_of_the_wood: () => begun('bl_silence') ? '' : 'Granny Bramble’s been asking after you about the chapel bell. She’s asked twice. She doesn’t ask three times.',
+  frostmaw_hunt: () => rung() ? 'His den had bells in it, packed in straw for the ledger’s pale buyer. Paid in voidstone.' : 'His den had bells in it, packed in straw for somebody further up the road. Trolls don’t get paid in voidstone. This one was.',
+  witchs_bane: () => rung() ? 'Morwenna’s hut had a letter in the ledger’s hand, asking for bells and lights to be taken so the Crown can have silence.' : 'Her hut had a letter sealed with a faceless crown. She wasn’t working alone.',
+  wyrm_slayer: () => 'Listen: the citadel bells. The ones we wouldn’t sell.',
+  storm_breaker: () => 'I think the storms were fleeing the silence spreading from the Hollow Crown. Rest before you follow it.',
+  crownfall: () => `The bells can go home, and so can you.${rung() ? ' Mossbarrow will ring when you arrive. The others will follow.' : ''}`
 };
-for (const [id, f] of Object.entries(lateThanks)) vary(id, { thanks: f });
+DQ.questClue = q => { const f = q && D.QUEST_CLUES[q.id]; try { return f ? f() : ''; } catch (e) { return ''; } };
+const lateThanks = {
+  chiefs_end: (d => () => d.get ? d.get() : d.value)(Object.getOwnPropertyDescriptor(D.QM.chiefs_end, 'thanks') || { value: '' }),
+  king_of_the_wood: () => 'Never thought I’d see those tusks this close. The woods will be quieter. Give me a minute. Then we’ll find somewhere to sit.',
+  frostmaw_hunt: () => 'The pass is open and the carts are moving.',
+  witchs_bane: () => 'The graves are staying shut. I’ve checked twice.',
+  wyrm_slayer: () => `The wardens are coming home, and we can mend roofs without guessing which one burns next.${DQ.choiceOf('ashen_anvil') === 'quench' ? ' That old anvil rang as the wyrm fell. Kael swears he wasn’t touching it.' : DQ.choiceOf('ashen_anvil') === 'citadel' ? ' Kael’s apprentices are fitting a new banner with its scales. Your name’s on it.' : ''}`,
+  storm_breaker: () => 'The bridges hold and the monks can cross again.',
+  crownfall: () => 'The King is gone. There is light in the throne room again. I had forgotten the windows.'
+};
+for (const [id, f] of Object.entries(lateThanks)) vary(id, { thanks: () => [f(), DQ.questClue(D.QM[id])].filter(Boolean).join(' ') });
+/* Hrod got Ilsa's page (bl_ring) */
+{ const t0 = D.QM.trollbane && D.QM.trollbane.blurb; if (t0) vary('trollbane', { blurb: () => `${rung() && DQ.choiceOf('bl_ledger') !== 'silt' ? 'Ilsa’s page came up with the post: a pale buyer, paying in voidstone. Carts first, then we talk. ' : ''}${t0}` }); }
 /* the anvil remembers: Kael pays the citadel path, the quenched anvil forges cores */
 vary('wyrm_slayer', { reward: (() => { const base = D.QM.wyrm_slayer && JSON.parse(JSON.stringify(D.QM.wyrm_slayer.reward || {})); return () => { const r = JSON.parse(JSON.stringify(base || {})); if (DQ.choiceOf('ashen_anvil') === 'quench') r.items = Object.assign({}, r.items, { ember_core: 3 }); else if (DQ.choiceOf('ashen_anvil') === 'citadel') r.coins = (r.coins || 0) + 15000; return r; }; })() });
 /* claiming a quest that asks for a decision */
@@ -33129,7 +33149,7 @@ DQ.questHidden = q => !!q.secret && !DQ.discovered(q.secret);
 
 /* ---------- Artefacts become village projects ---------- */
 Object.assign(D.PROJECTS, {
-  bell: { town: 'willowbrook', relic: 'millers_bell', name: 'Hang the Miller’s Bell', cost: { millers_bell: 1, coins: 100 }, reward: '+3% coins from every source.', story: 'The Miller’s Bell hangs on the green again and rings for every harvest.', fx: { coin: .03 } },
+  bell: { town: 'willowbrook', relic: 'millers_bell', name: 'Hang the Miller’s Bell', cost: { millers_bell: 1, coins: 100 }, reward: '+3% coins from every source.', story: 'The Miller’s Bell hangs where the noon bell used to and rings for every harvest. It’ll do until ours comes home.', fx: { coin: .03 } },
   lamps: { town: 'willowbrook', relic: 'lamplighter_lens', name: 'Light the village square', cost: { lamplighter_lens: 1, coins: 500 }, reward: 'Gathering is 2% faster.', story: 'Lamps with the lamplighter’s lens keep the square bright long after dusk.', fx: { gather: .02 } },
   star: { town: 'willowbrook', relic: 'star_heart', name: 'Raise the Star-heart above the well', cost: { star_heart: 1, coins: 2000 }, reward: '+3% XP to every skill.', story: 'The Star-heart glows softly above the well, and nobody in Willowbrook has a bad dream any more.', fx: { xpAll: .03 } }
 });
@@ -33867,7 +33887,8 @@ const story = q => !!(q.adventure || q.unlocks || q.teaches || q.thanks || q.cho
 const claim0 = DQ.claimQuest;
 DQ.claimQuest = (id, ...rest) => {
   const q = D.QM[id], before = q && DQ.questState(q); const r = claim0(id, ...rest);
-  if (q && before === 'ready' && DQ.questState(q) === 'done' && story(q)) DQ.journal('quest', `Completed “${q.name}” for ${q.giver}.${q.thanks ? ` “${firstSentence(q.thanks)}”` : ''}`, 'quest');
+  if (q && before === 'ready' && DQ.questState(q) === 'done' && story(q)) { /* the first sentence, then the whole bell clue (D.QUEST_CLUES) when the quest has one */ const clue = DQ.questClue ? DQ.questClue(q) : '', first = q.thanks ? firstSentence(q.thanks) : '', said = [first, clue && !first.includes(clue) ? clue : ''].filter(Boolean).join(' ');
+    DQ.journal('quest', `Completed “${q.name}” for ${q.giver}.${said ? ` “${said}”` : ''}`, 'quest'); }
   return r;
 };
 const travel0 = DQ.travel;
@@ -34152,7 +34173,7 @@ const NOTES = {
   ironpeak: [['Captain Hrod', 'Snow on the pass again. Bring a scarf.'], ['Foreman Dunmore', 'Found a nice seam of copper. Saved you a bucket.']],
   gloomfen: [['Gravewarden Lysa', 'The dead stayed put all night. Small mercies.']],
   emberfall: [['Magmasmith Kael', 'Forge is warm if you want to dry your socks.']],
-  skyreach: [['Abbot Seren', 'The bells rang on their own at dawn. A good sign.']],
+  skyreach: [['Abbot Seren', 'The wind chimes rang on their own at dawn. A good sign.']],
   hollow: [['The Last Herald', 'Even here, someone waits for you to come back.']]
 };
 const extras0 = UI.returnExtras;
@@ -57806,7 +57827,7 @@ const regions={
  saltmere:['Harbourmaster Ilsa','Everything leaves a wake','Saltmere smells of salt, pitch and dinners eaten in a hurry. Ilsa watches an empty berth while the tide pulls at its ropes.','Bells are heavy cargo. Whoever moved yours needed a cart, a crew and someone looking away. Barnacle has made a business of all three.'],
  ironpeak:['Captain Hrod','What the mountain keeps','The pass narrows until the sky is a strip of white. Hrod taps the ice from his beard and holds the gate for you.','A troll can close a road. A troll being paid to keep it closed is another matter. Get warm first. Your eyebrows have frozen.'],
  gloomfen:['Gravewarden Lysa','Lanterns over the water','Each lantern has a name scratched into its handle. Lysa straightens one that the wind has turned towards the marsh.','People think the dead need silence. They need remembering, and a lid that stays on. Morwenna has forgotten both. Walk carefully, and don’t answer if the water says your name.'],
- emberfall:['Warden Ignis','A city still standing','Ash falls on a banner that has been mended so often there is hardly any original cloth left. Ignis brushes it clean.','Pyrrhax can burn a roof in a breath. We put another one up. That is the argument we have been having. I would like your help ending it.'],
+ emberfall:['Warden Ignis','A city still standing','Ash falls on a banner that has been mended so often there is hardly any original cloth left. Ignis brushes it clean.','Somebody offered good voidstone for our citadel bells last spring. We said no. Pyrrhax arrived the week after. I don’t believe in coincidences. I believe in buckets.'],
  skyreach:['Abbot Seren','The bridges between','A bell rope moves in the wind without making a sound. Across the ravine, a bridge waits for its missing middle.','The storms have been changing direction as though something is driving them away from the Hollow Crown. I don’t know what it is yet. Until we do, please take care on the bridges. There are repairs I would rather have finished before welcoming another traveller.'],
  hollow:['The Last Herald','Where the bells went','No birds up here. Even your footsteps seem to arrive a moment late, as if they had to think about it. The Herald opens the last gate.','The King could hear the towns’ bells from his court. He could not bear that people beyond these walls were carrying on without him, so he paid to have the bells taken away. Remember the people who sent you here. They’re the ones who need them back.']
 };
@@ -59542,7 +59563,6 @@ const acknowledgements={
  seeds_of_hope:'Good potatoes, dear. The patch is yours. Keep a few back for seed and it’ll never stand empty.',
  egg_hunt:'Eggs for market and happy animals, dear. Duchess has stopped shouting at the gate, which is as near a compliment as she gets.',
  boar_hunt:'Farmers can get back to their fields. I put aside a weapon that suits how you fight. Take it. Old Tusk won’t have gone far.',
- king_of_the_wood:'Never thought I’d see those tusks this close. The woods will be quieter. Give me a minute. Then we’ll find somewhere to sit.',
  crab_cull:'Crew’s under the jetty and the repairs start before the tide turns. Losing a few posts was trouble enough without losing the whole pier.',
  quick_fingers:'You’re getting the hang of it. Keep some of those coins. Learning a trade ought to pay, this one especially.',
  salt_cod:'Ten plates, and not one complaint I am prepared to recognise. The harbour has had its supper. Splendid.',
@@ -72881,8 +72901,8 @@ DQ.questTwistSettle = () => { if (busy || !S() || !S().q || DQ.forecasting) retu
 if (DQ.qev) { const q0 = DQ.qev; DQ.qev = (...a) => { DQ.questTwistSettle(); return q0(...a); }; }
 if (DQ.startQuest) { const s0 = DQ.startQuest; DQ.startQuest = id => { const r = s0(id); DQ.questTwistSettle(); return r; }; }
 DQ.on && DQ.on('quests', () => DQ.questTwistSettle());
-/* the giver's closing words follow who got the goods */
-{ const th0 = DQ.questThanks; DQ.questThanks = q => { const p = q && DQ.questTwistPick(q.id), t = q && TW[q.id]; if (p && t && t[p].thanks) return t[p].thanks; return th0 ? th0(q) : (q.thanks || 'Thank you.'); }; }
+/* the giver's closing words follow who got the goods; a main quest's bell clue follows them (D.QUEST_CLUES, js/adventures.js) */
+{ const th0 = DQ.questThanks; DQ.questThanks = q => { const p = q && DQ.questTwistPick(q.id), t = q && TW[q.id]; if (p && t && t[p].thanks) { const clue = DQ.questClue ? DQ.questClue(q) : ''; return clue ? `${t[p].thanks} ${clue}` : t[p].thanks; } return th0 ? th0(q) : (q.thanks || 'Thank you.'); }; }
 
 /* ---------- the choice of two rewards ---------- */
 /* the item that goes with the coins: something useful that is also made, found or sold elsewhere */
@@ -73094,7 +73114,7 @@ DQ.questmaster = () => !!S() && DQ.questmasterCount() >= DQ.questmasterGoal();
 { const a = (D.ACH || []).find(x => x.name === 'Questmaster'); if (a) { a.goal = DQ.questmasterGoal(); a.val = () => DQ.questmasterCount(); a.desc = `Complete all ${a.goal} story, working and errand quests.`; } }
 const W = (id, giver, town, name, req, blurb, obj, reward, thanks, host) => { if (D.QM[id]) return; const q = { id, town, name, giver, adv: 1, req, blurb, obj, reward, thanks, spoken: true, tier: 'story', wick: true, cosy: true }; if (host) q.host = host; D.QUESTS.push(q); D.QM[id] = q; };
 W('wick_supper', 'Elder Wren', 'willowbrook', 'The Wick at Rest: Supper for Wren', null,
-  'Every job is done, pet. Let me sit by your fire for once, and bring bread. I kept a copy of my first letter to you. I want to see how it turned out.',
+  'Every job is done, pet, and the noon bell’s home, dented. Let me sit by your fire for once, and bring bread. I kept a copy of my first letter to you. I want to see how it turned out.',
   [H('Elder Wren')], { xp: { cooking: 20000 }, coins: 5000 }, 'It turned out well. Better than the letter deserved. Mabel wants a word next. By a word, she means a table.',
   { item: 'bread', n: 3, lines: ['Elder Wren reads you the first letter aloud, the one that slid under your door. There are crossings-out you never saw.', '“I wrote ‘the village needs a hero’ and crossed it out. Too grand. Then ‘the village needs a hand’. That stayed.”', 'She eats the bread, folds the letter, and puts it on your mantel instead of back in her sleeve.'] });
 W('wick_table', 'Mabel the Cook', 'willowbrook', 'The Wick at Rest: The Long Table', 'wick_supper',
