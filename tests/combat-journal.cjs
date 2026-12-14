@@ -70,15 +70,18 @@ const shown = (p, sel) => p.locator(sel).first().evaluate(e => { const r = e.get
       if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'combat-journal-1920x1080.png') });
       assert.deepEqual(errors, []); await p.close(); }
     /* ---- 1280 x 720: the journal slides out ---- */
-    { const { p, errors } = await start(b, 1280, 720); await fight(p); await p.waitForTimeout(700);
+    { const { p, errors } = await start(b, 1280, 720); await fight(p);
+      const drawer = p.locator('#view .combat-targets');
+      const settled = () => drawer.evaluate(el => Promise.allSettled(el.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished)).then(() => true));
+      await settled();
       assert.equal(await p.locator('#view .combat-targets').evaluate(e => getComputedStyle(e).visibility), 'hidden', 'on a laptop the journal waits off the stage');
       const stageW = await p.locator('#view .encounter-arena').evaluate(e => e.getBoundingClientRect().width);
-      await p.locator('#view .cwj-toggle').click(); await p.waitForTimeout(350);
+      await p.locator('#view .cwj-toggle').click(); await settled();
       assert.ok(await shown(p, '#view .combat-targets'), '"Your fighter" slides it out');
       assert.equal(await p.locator('#view .encounter-arena').evaluate(e => e.getBoundingClientRect().width), stageW, 'over the stage, which keeps its size');
       const head = await p.evaluate(() => { const h = document.querySelector('#view .cx-head').getBoundingClientRect(); return [...document.querySelectorAll('#view .cx-head > *')].every(e => { const r = e.getBoundingClientRect(); return r.top >= h.top - 1 && r.bottom <= h.bottom + 1 && r.right <= h.right + 1; }); });
       assert.ok(head, 'the header holds everything in its row');
-      await p.keyboard.press('Escape'); await p.waitForTimeout(350);
+      await p.keyboard.press('Escape'); await settled();
       assert.equal(await p.locator('#view .combat-targets').evaluate(e => getComputedStyle(e).visibility), 'hidden', 'Escape slides it away');
       if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'combat-journal-1280x720.png') });
       assert.deepEqual(errors, []); await p.close(); }

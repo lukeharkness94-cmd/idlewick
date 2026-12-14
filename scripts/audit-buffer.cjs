@@ -98,7 +98,11 @@ const scan = (min) => {
       S.coins = 25000; Q.fxDirty && Q.fxDirty(); Q.ui.renderDock && Q.ui.renderDock(); for (let i = 0; i < 12; i++) Q.closeModal();
       return Object.keys(Q.ui.V); });
     const run = async (label, prep) => { const r = await p.evaluate(async ([prep, min, src]) => { for (let i = 0; i < 6; i++) DQ.closeModal(); try { eval(prep); } catch (e) { return { err: String(e) }; }
-      await new Promise(res => setTimeout(res, 450)); return { out: eval('(' + src + ')')(min) }; }, [prep, MIN, scan.toString()]);
+      await new Promise(res => setTimeout(res, 450));
+      // A slow paint can start the laptop drawer's slide after the settle delay.
+      const drawer = document.querySelector('#view .cwj-slide > .combat-targets');
+      if (drawer) await Promise.allSettled(drawer.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
+      return { out: eval('(' + src + ')')(min) }; }, [prep, MIN, scan.toString()]);
       if (r.err) { found.push({ size: `${w}x${h}`, page: label, kind: 'error', el: '', other: r.err, gap: 0 }); return; }
       for (const x of r.out) found.push({ size: `${w}x${h}`, page: label, ...x });
       if (r.out.length && process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/buffer-${label.replace(/\W/g, '_')}-${w}x${h}.png` }); };
