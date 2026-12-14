@@ -44,17 +44,17 @@ DQ.mastTick = (a, n = 1) => {
    progress to the next field-guide entry. The selected task also shows five pips. Details live in the tooltip and on
    the field guide page. DQ.studyBar is shared with creatures (js/where.js). */
 DQ.ENTRY_NAMES = ['Notes', 'Quicker hands', 'Keen eye', 'Second nature', 'Mastered'];
-DQ.entryPerk = (kind, star) => { if (kind === 'brew') return `${star * 2}% chance of a double`; const y = YIELD_KINDS.includes(kind), w = SPEED_WORD[kind] || 'faster'; return `${star === 1 ? 'Uses shown · ' : ''}${star * 2}% ${w}${y && star >= 5 ? ' · 10% chance of a double' : y && star >= 3 ? ' · 5% chance of a double' : ''}`; };
+DQ.entryPerk = (kind, star) => { if (kind === 'brew') return `${star * 2}% chance of a double`; const y = YIELD_KINDS.includes(kind), w = SPEED_WORD[kind] || 'faster'; return `${star === 1 ? 'Shows its uses · ' : ''}${star * 2}% ${w}${y && star >= 5 ? ' · 10% chance of a double' : y && star >= 3 ? ' · 5% chance of a double' : ''}`; };
 DQ.studyBar = (pct, full, tip) => `<i class="study-bar ${full ? 'full' : pct >= 90 ? 'near' : ''}" style="--p:${Math.max(0, Math.min(100, Math.round(pct)))}%" ${tip ? `data-tip="text:${DQ.esc(tip)}"` : ''} aria-hidden="true"></i>`;
 /* the verb for "N more": Catch 54 more, Mine 12 more, Cook 30 more (owner, 22 Nov) */
 const RECIPE_VERB = { cooking: 'Cook', smithing: 'Smith', crafting: 'Craft', herbalism: 'Brew', enchanting: 'Enchant', carpentry: 'Build', magic: 'Make', farming: 'Make' };
 DQ.mastVerb = (kind, id) => { if (kind === 'recipe') { const r = D.RECIPES[id]; if (r && /^smelt_/.test(r.id)) return 'Smelt'; return (r && RECIPE_VERB[r.skill]) || 'Make'; }
   if (kind === 'thieve' && D.THIEF_JOB) { const n = D.NODE['thieve:' + id]; return (D.THIEF_JOB[(n && n.job) || 'pick'] || D.THIEF_JOB.pick).verb; }
   return ({ fish: 'Catch', wood: 'Chop', mine: 'Mine', thieve: 'Pick', crop: 'Harvest', animal: 'Collect', brew: 'Brew', sail: 'Sail', train: 'Set traps', fight: 'Defeat', drill: 'Practise' })[kind] || 'Do'; };
-/* the line under an action button keeps one line (text fit, 29 Nov 2026): the first entry's "Uses shown" is left to the
+/* the line under an action button keeps one line (text fit, 29 Nov 2026): the first entry's "Shows its uses" is left to the
    tooltip (DQ.mastTip, full) */
 DQ.mastNext = (kind, id, full) => { const m = DQ.mastInfo(kind, id), discovery = DQ.studyDiscovery?.(kind, id), v = DQ.mastVerb(kind, id);
-  const entry = m.next ? `${v} ${DQ.fmt(m.next - m.n)} more · ${full ? DQ.entryPerk(kind, m.stars + 1) : DQ.entryPerk(kind, m.stars + 1).replace(/^Uses shown · /, '')}` : `Complete · ${m.speed}% faster${m.extra ? ` · ${m.extra}% chance of a double` : ''}`;
+  const entry = m.next ? `${v} ${DQ.fmt(m.next - m.n)} more · ${full ? DQ.entryPerk(kind, m.stars + 1) : DQ.entryPerk(kind, m.stars + 1).replace(/^Shows its uses · /, '')}` : `Complete · ${m.speed}% faster${m.extra ? ` · ${m.extra}% chance of a double` : ''}`;
   /* the line says whatever comes first, matching the bar (which fills to the next entry); a recipe further off waits in
      the tooltip */
   if (discovery && (!m.next || discovery.left <= m.next - m.n)) return `${v} ${DQ.fmt(discovery.left)} more · a recipe`;

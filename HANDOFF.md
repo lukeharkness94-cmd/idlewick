@@ -2014,6 +2014,7 @@ player queues up to three drills per beast (10 minutes each, paid in food at a f
 - New: docs/redundancy-matrix.md (each skill's one core and a verdict per overlapping pair; real overlaps found:
   Dodge and Defence, Speed and accuracy, arcane runes made in three skills, Ranged and Hunting in the player's head)
   and docs/handoff-trim-plan.md (a proposal; nothing trimmed until the owner picks).
+
 ## Runes made in Magic only (13 Dec 2026)
 
 Owner: "Fix all three" (docs/redundancy-matrix.md). Arcane runes (`rune`) are made only by Magic → Runes (`craft_runes`
@@ -2044,3 +2045,14 @@ levels, gates, mastery and guide topics, and change output (js/crosslinks_data.j
   empty table; unique effects lose "Compare the effect and stats..."; the retired egg-expedition use line is gone.
 - The rewritten lines (flavour, sub, desc, drink text, tool purposes, hunting use lines) and the old ones are listed in
   the owner's review sheet for this pass. `tests/item-lines.cjs` (browser) checks every item.
+
+## Writing pass, area 2: skills (13 Dec 2026)
+
+Every player-facing line about a skill was read from the live data and the flagged ones rewritten (179 lines): the
+skills' one lines, rail tooltips, Help and first-visit guides, unlock and perk lines, `D.DEPTH` and the visible
+milestones (js/noncombat_ladders.js). No numbers, balance or layout changed. Methods read "Name: gain, but cost";
+weather-or-hour steps read "... in one weather or hour. Then: double X +15%, rare finds ×3."; perk stats read
+"Chance to repeat +0.5%"; a step that was only "A new ability." quotes the ability's own line (js/depth.js); Carpentry
+20 is "Fine joinery" (the masterwork chance and the skiff refit); Hunting 50 no longer names an animal; the weapon
+legends name every weapon kind that counts (js/legends_seven.js); "Safe to leave running" is per skill (js/muse_idle.js);
+a combat art's Next line reads "New art: <name>" (js/shell.js). `tests/skill-lines.cjs` (Node) pins the rules.

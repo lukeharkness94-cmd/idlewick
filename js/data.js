@@ -26,11 +26,11 @@ D.SKILLS = [
   { id: 'cooking',     name: 'Cooking',     col: '#f2b44a', group: 'artisan', page: 'cooking',     unlock: 3,  blurb: 'Turn raw fish into food that heals you in a fight.' },
   { id: 'smithing',    name: 'Smithing',    col: '#e8703a', group: 'artisan', page: 'smithing',    unlock: 4, quest: 'mq_smithing',  blurb: 'Smelt ore into bars and hammer them into weapons and armour.' },
   { id: 'crafting',    name: 'Crafting',    col: '#d98ad1', group: 'artisan', page: 'crafting',    unlock: 15, quest: 'mq_crafting', blurb: 'Sew leather, cut jewellery, carve bows and staves.' },
-  { id: 'magic',       name: 'Magic',       col: '#7d89f5', group: 'artisan', page: 'magic',       unlock: 0,  blurb: 'Staffs and spells: levels as you fight with them. Also turns clutter into coins with alchemy.' },
-  { id:'research', name:'Scholarship', col:'#b79862', group:'artisan', page:'research', unlock:16, blurb:'Study practical discoveries to earn Scholarship XP and permanent improvements.' },
+  { id: 'magic',       name: 'Magic',       col: '#7d89f5', group: 'artisan', page: 'magic',       unlock: 0,  blurb: 'Staves, wands and one spell beside any weapon. Alchemy turns clutter into coins.' },
+  { id:'research', name:'Scholarship', col:'#b79862', group:'artisan', page:'research', unlock:16, blurb:'Study things properly for once. Each study teaches a recipe or a lasting bonus.' },
   { id: 'melee',       name: 'Melee',       col: '#df5b4a', group: 'combat',  page: 'combat',      unlock: 0,  blurb: 'Swords, daggers and hammers: levels as you fight with them.' },
   { id: 'defence',     name: 'Defence',     col: '#5f93df', group: 'combat',  page: 'combat',      unlock: 0,  blurb: 'Avoid blows and wear heavier armour.' },
-  { id: 'ranged',      name: 'Ranged',      col: '#b5d84b', group: 'combat',  page: 'combat',      unlock: 0,  blurb: 'Bows and arrows: levels as you fight with them.' },
+  { id: 'ranged',      name: 'Ranged',      col: '#b5d84b', group: 'combat',  page: 'combat',      unlock: 0,  blurb: 'Bows, crossbows and throwing knives: levels as you fight with them.' },
   { id: 'hitpoints',   name: 'Health',   col: '#f0607a', group: 'combat',  page: 'combat',      unlock: 0,  blurb: 'How much punishment you can take.' },
 ];
 D.SK = Object.fromEntries(D.SKILLS.map(s => [s.id, s]));

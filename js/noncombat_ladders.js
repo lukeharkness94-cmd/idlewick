@@ -7,69 +7,69 @@
   // where they can first be used, subject to the listed supplies and studies.
   const plans = {
     fishing: [
-      [10,'Test a favourite bait','Try bait on individual fish and remember their preferences.'],
-      20,[30,'Set pots for later','Leave pots at eligible spots while doing other work.'],
+      [10,'Find each fish’s bait','Every fish likes one bait best. Try one, and the fish’s card remembers the answer.'],
+      20,[30,'Set pots for later','Set up to three pots at small-fish and shellfish spots. They fill while you do something else.'],
       [40,'Beat the spot record','Choose a spot and try to land a heavier fish there.'],50,70,90,99],
     woodcutting: [
-      10,20,[30,'Cut straight poles','Coppice trees for poles alongside logs.'],
-      [30,'Supply fish pots','Set aside four poles and string for a Crafting 30 fish pot.'],
-      [30,'Supply trap frames','Reserve three poles and string for a Crafting 33 trap batch.'],60,70,99],
+      10,20,[30,'Cut straight poles','Coppicing gives a pole with half your swings, on top of the logs.'],
+      [30,'Poles for pots','Four poles and two string make a fish pot at Crafting 30.'],
+      [30,'Poles for traps','Three poles and a string make two wooden traps at Crafting 33.'],60,70,99],
     mining: [
-      10,20,40,[50,'Brace the working face','Choose Shoring for faster swings with a collapse risk.'],
-      [50,'Work the seam unattended','While away you can keep shoring without triggering a collapse.'],
-      [50,'Switch back to safe swings','Change method when clearing rubble would cost more time than you want to risk.'],70,99],
+      10,20,40,[50,'Shore up the face','Shoring swings faster, and now and then the props give way.'],
+      [50,'Shore it and walk off','While you’re away, the shoring never gives way.'],
+      [50,'Back to safe swings','Go back to Standard when the rubble is costing more time than the speed saves.'],70,99],
     thieving: [
-      [10,'Read a wary mark','Move to another mark while suspicion cools.'],20,
+      [10,'Read a wary mark','Marks get wary as you lift. Move on to another while this one calms down.'],20,
       [30,'Wear soft gloves','Slower lifts for a better chance of the coins twice.'],40,60,
       [80,'Wear a disguise','Slower lifts for more XP and rarer finds.'],90,99],
     farming: [
-      [10,'Feed a tired plot','Choose when to compost with bones or burnt food.'],20,30,40,
+      [10,'Feed a tired plot','Dig in compost: two burnt dishes or an old bone. Richer soil, more crops.'],20,30,40,
       [50,'Pair neighbouring crops','Plant different crops side by side for a chance at hybrid seed.'],
-      [60,'Raise a livestock line','Choose stock whose traits you want the young to inherit.'],70,99],
+      [60,'Raise a livestock line','Keep the animals whose traits you want the young to have.'],70,99],
     hunting: [
-      [1,'Test a lure','Set a lure on an eligible quarry. Its card remembers what you learn.'],
-      [1,'Act on the verdict','Reuse a liked lure or try another after an ignored one.'],20,40,50,
-      [50,'Bait a black bear','Bring honey cake from Cooking 46 and compare the bear’s response with your earlier quarry.'],70,99],
+      [1,'Test a lure','Lay a lure for an animal. Its card remembers whether it liked it.'],
+      [1,'Act on the verdict','Use the lure it liked again, or try another if it turned up its nose.'],20,40,50,
+      [50,'Try a new lure','Bigger animals have their own tastes. Cook a lure you haven’t tried and test it on them.'],70,99],
     cooking: [
-      [1,'Season for practice','Choose plain food or pepper for faster learning at greater burn risk.'],
-      [10,'Season for healing','Use herbs when stronger healing matters more than cooking speed.'],20,
-      [30,'Pack a travel meal','Plan a batch and choose which single meal buff to take on the road.'],50,60,70,99],
+      [1,'Season for practice','Pepper: more XP, more burnt food. Plain: neither.'],
+      [10,'Season for healing','Herbs: the food heals more, but takes longer to cook.'],20,
+      [30,'Pack a travel meal','Cook a meal for the road. Only one travel meal works at a time, so pick the one that suits.'],50,60,70,99],
     smithing: [
-      10,20,30,[41,'Share a furnace heat','Cast three steel bars together using three iron ore and four coal.'],
-      [41,'Budget coal for the batch','Save two coal against three separate smelts, or smelt singly for a smaller order.'],
-      [41,'Choose ore for the heat','Check the grade you have before committing your iron to the batch.'],60,99],
+      10,20,30,[41,'Share a furnace heat','Three iron ore and four coal make three steel bars in one heat.'],
+      [41,'Count your coal','One shared heat saves two coal. Smelt singly when you only need a bar.'],
+      [41,'Pick the ore','Fine and prize ore go in first and make a masterwork likelier. Check what you hold.'],60,99],
     crafting: [
       10,20,[30,'Start a gem set','Pick the gemstone for the style bonus you want.'],
-      [30,'Match the second piece','Craft and wear a ring and amulet of the same gem to activate the bonus.'],
-      [30,'Compare a mixed set','Check whether keeping a different piece is worth giving up the matching bonus.'],60,70,99],
+      [30,'Match the second piece','Wear a ring and an amulet of the same gem and the bonus switches on.'],
+      [30,'Break the set','A better odd piece can still beat the pair. Compare before you swap.'],60,70,99],
     carpentry: [
-      10,[20,'Cost the skiff refit','Set aside eight birch logs, three bronze bars and four string.'],
-      [20,'Fit the skiff once','Build the permanent fitting to cut skiff voyage time by 15%.'],
-      [20,'Choose the fitted hull','Compare using the fitted skiff with taking another hull. The fitting has one tier.'],30,50,60,99],
+      10,[20,'Cost the skiff refit','Eight birch logs, three bronze bars and four string.'],
+      [20,'Fit the skiff once','Fitted once, kept for good: every skiff voyage is 15% shorter.'],
+      [20,'Skiff or bigger ship','The refit only helps the skiff. A bigger hull may still get there first.'],30,50,60,99],
     herbalism: [
-      [1,'Brew at your current strength','Read the batch preview before using the ingredients.'],10,20,
-      [30,'Blend Goodtrail','Combine trail scent blend and calming draught for trap protection and bond training.'],40,60,
-      [99,'Brew a maximum-strength batch','A newly brewed dose has a 10% larger bonus than the same recipe at its unlock level.'],99],
+      [1,'Stronger with practice','A brew grows stronger with your level. The batch shows how strong before you start.'],10,20,
+      [30,'Blend Goodtrail','Trail scent blend and calming draught in one bottle: safer traps and better training.'],40,60,
+      [99,'Full strength','Anything you brew now is 10% stronger than at the recipe’s first level.'],99],
     enchanting: [
-      [1,'Mark one worn piece','Choose the individual copy that should carry the inscription.'],
-      [1,'Send it home','Choose Homeward to bank that copy when you take it off.'],
-      [1,'Protect a keeper','Choose Merchant’s ward to protect that copy from bulk sales. Each inscription costs five runes and one sapphire.'],10,30,60,90,99],
+      [1,'Inscribe a piece','Pick the exact piece you wear. The inscription stays on that one.'],
+      [1,'Send it home','Homeward: that piece goes to the bank when you take it off.'],
+      [1,'Protect a keeper','Merchant’s ward: Sell all leaves it alone. Each inscription costs five runes and a sapphire.'],10,30,60,90,99],
     research: [
-      [1,'Read the name in the margin','Finish Pond provisions to uncover Mabel’s optional lead.'],
-      [1,'Follow the torn sketch','Finish Goblin counter sketches to uncover Orrin’s lead.'],
-      [1,'Decide when to follow up','Open the lead in your journal or keep studying. An unanswered lead waits.'],10,20,60,80,99],
+      [1,'Read the name in the margin','Finish Pond provisions and Mabel has something to tell you.'],
+      [1,'Follow the torn sketch','Finish Goblin counter sketches and Orrin wants a word.'],
+      [1,'Follow up when you like','A lead waits in your journal for as long as you leave it.'],10,20,60,80,99],
     exploration: [
-      [1,'Trace the millrace','Chart Willowbrook, then survey the old millrace on a provisioned observation walk.'],
-      [1,'Uncover the towpath','A second tracked walk opens a permanent shortcut for Willowbrook observations.'],
-      [8,'Survey the drovers’ arch','After charting Mossbarrow, uncover its own shortcut. Each region keeps its progress.'],20,40,60,70,99],
+      [1,'Trace the millrace','Chart Willowbrook, then pack food and walk the old millrace.'],
+      [1,'Uncover the towpath','A second walk finds a shortcut, and Willowbrook’s walks stay quicker for good.'],
+      [8,'Survey the drovers’ arch','Mossbarrow has a shortcut too, once it’s charted. Each town keeps its own.'],20,40,60,70,99],
     athletics: [
       [1,'Pick a course','The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Run the one you are short of.'],
       [5,'Bring up the laggard','A tenth of every lap also goes to your lowest stat. Train your best and the worst follows.'],10,
       [15,'Train for the next boss','Dodge helps most against a hard hitter, Speed against one you keep missing. Check before a boss.'],30,60,80,99],
     beastmastery: [
-      [1,'Inspect a companion’s trick','Read its card before choosing a companion for your current work.'],
-      [1,'Match a trick to the job','Choose a companion whose trick helps the activity you are about to run.'],20,30,50,60,
-      [75,'Choose a second companion','With the second slot unlocked, choose which tricks to bring together.'],99],
+      [1,'Learn the tricks','Every companion has a trick. Its card says what.'],
+      [1,'Match a trick to the job','Take the one whose trick helps what you’re about to do.'],20,30,50,60,
+      [75,'Choose a second companion','A second companion’s trick counts too. Pick two that suit the work.'],99],
     /* the fighting skills (owner, 4 Dec 2026, combat rework step 6): the same eight, five from the reward table and
        three decisions of their own. Every reward in D.DEPTH_REWARDS still unlocks at its level. */
     melee: [
@@ -79,11 +79,11 @@
     ranged: [
       10,20,[20,'Shoot for rank','Warm up at the range, then loose twelve arrows at the mark. Seven in the gold takes the rank.'],
       30,[40,'Open with Steady Aim','Rank 2 of the match teaches it: your first shot of a fight cannot miss and hits twice as hard.'],
-      60,[80,'Look for the arrow that came back','Every win with a bow is a 0.05% chance of a legendary find, yours by 2,500 wins.'],99],
+      60,[80,'Look for the arrow that came back','Every win with a bow, crossbow or knives is a 0.05% chance of a legendary find, yours by 2,500 wins.'],99],
     magic: [
       [1,'Ready a spell beside any weapon','Pick one spell you know on the Combat page. It casts by itself for runes, whatever you hold.'],
       10,20,[20,'Sit the examination','Warm up with alchemy or in fights, then work twelve castings in front of the examiners.'],
-      40,60,[80,'Look for the spark that would not go out','Every win with a staff is a 0.05% chance of a legendary find, yours by 2,500 wins.'],99]
+      40,60,[80,'Look for the spark that would not go out','Every win with a staff or wand is a 0.05% chance of a legendary find, yours by 2,500 wins.'],99]
   };
   D.buildNoncombatLadders = rewards => {
     const ladders = {};

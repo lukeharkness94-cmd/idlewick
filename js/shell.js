@@ -154,7 +154,7 @@ UI.unlockBrief = nx => { const all = UI.unlockShort(nx).split(' · ').filter(Boo
   const fresh = new Set([...((D.DEPTH_REWARDS || D.DEPTH || {})[nx.sk] || []).map(x => x.name), ...((D.DEPTH_METHODS || {})[nx.sk] || []).map(x => x.name)]);
   all.sort((a, b) => fresh.has(b.replace(/ \(.*$/, '')) - fresh.has(a.replace(/ \(.*$/, '')));
   const methods = new Set(((D.DEPTH_METHODS || {})[nx.sk] || []).map(x => x.name));
-  const m = all[0].match(/^(.*) \(([^()]+)\)$/) || [, all[0], all[0]], first = methods.has(m[1]) ? `New method: ${m[1]}` : m[2].length > 34 ? m[1] : m[2];
+  const m = all[0].match(/^(.*) \(([^()]+)\)$/) || [, all[0], all[0]], first = methods.has(m[1]) ? `New method: ${m[1]}` : m[2] === 'New combat art' ? `New art: ${m[1]}` : m[2].length > 34 ? m[1] : m[2];
   return first + (all.length > 1 ? ` · +${all.length - 1} more` : ''); };
 UI.nextUnlock = sk => { const L = DQ.lvl(sk), u = D.UNL && D.UNL[sk]; if (!u) return null; const lvl = Object.keys(u).map(Number).filter(l => l > L).sort((a, b) => a - b)[0]; return lvl ? { lvl, what: [].concat(u[lvl]).join(', '), sk } : null; };
 // Stable progression order: starter activities, early making, then linked and regional unlocks.

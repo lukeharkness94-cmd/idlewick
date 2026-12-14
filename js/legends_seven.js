@@ -51,7 +51,8 @@ if (DQ.depthCycle) { const c0 = DQ.depthCycle; DQ.depthCycle = (a, made, extra) 
 /* the level that opens each is announced like any unlock */
 const unl = (sk, text) => { if (!D.UNL || !D.SK[sk]) return; ((D.UNL[sk] = D.UNL[sk] || {})[D.LEGEND7.lvl] = D.UNL[sk][D.LEGEND7.lvl] || []).push(text); };
 const PER = { study: 'study', session: 'session or capture try', win: 'win', lap: 'lap' };
-for (const x of D.LEGENDS7) for (const sk of x.skills) unl(sk, x.key === 'veteran' ? 'A legendary find for old fighters: every win is a 0.05% chance once Defence and Health are both 80' : `A legendary find: every ${PER[x.per]} is a 0.05% chance`);
+const WITH = { melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' };
+for (const x of D.LEGENDS7) for (const sk of x.skills) unl(sk, x.key === 'veteran' ? 'A legendary find: every win is a 0.05% chance once Defence and Health reach 80' : `A legendary find: every ${PER[x.per]}${WITH[x.key] ? ` with ${WITH[x.key]}` : ''} is a 0.05% chance`);
 /* the count you can see: a chip on the skill's page, and the old fighter's on the board sheet */
 const pic = id => `<span class="activity-item-art dp-ipic" style="--art-size:32px">${DQ.itemIco ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '') : ''}</span>`;
 UI.legend7Chip = key => { const x = BY[key]; if (!x || !S() || !open(x)) return ''; const got = DQ.legend7Found(key), n = DQ.legend7Count(key), P = D.LEGEND7.pity, word = x.per === 'win' ? (key === 'veteran' ? 'wins' : `${D.SK[key].name} wins`) : x.per === 'study' ? 'studies' : x.per === 'lap' ? 'laps' : 'sessions';

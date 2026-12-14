@@ -33,7 +33,7 @@ const RULES = [
   [/^[Cc]hance of a lucky find \+([\d.]+)%$/, m => ({ vp: `are ${m[1]}% more likely to make a lucky find` })],
   [/^[Cc]hance of a coppice pole ([\d.]+)%$/, m => ({ vp: `get a coppice pole ${m[1]}% of the time` })],
   [/^[Cc]hance of (.+) \+([\d.]+)%$/, m => ({ vp: `are ${m[2]}% more likely to get ${m[1]}` })],
-  [/^\+([\d.]+)% chance to repeat$/, m => ({ vp: `are ${m[1]}% more likely to do an action twice for free` })],
+  [/^(?:\+([\d.]+)% chance to repeat|Chance to repeat \+([\d.]+)%)$/, m => ({ vp: `are ${m[1] || m[2]}% more likely to do an action twice for free` })],
   [/^[Ff]ewer rare finds$/, () => ({ vp: 'find fewer rare things', bad: 1 })],
   [/^[Ff]ewer masterworks$/, () => ({ vp: 'make fewer masterworks', bad: 1 })],
   [/^Now and then a masterwork: one extra$/, () => ({ vp: 'sometimes make a masterwork, which gives one extra' })],
@@ -53,10 +53,10 @@ const RULES = [
   [/^\+([\d.]+)% (melee|ranged|spell) accuracy$/, m => ({ vp: `hit ${m[1]}% more often with ${m[2] === 'spell' ? 'spells' : m[2] + ' weapons'}` })],
   [/^([\d.]+)% chance: free (shot|cast)$/, m => ({ vp: `have a ${m[1]}% chance of a free ${m[2]}` })],
   [/^New combat art$/, () => ({ vp: 'learn a new combat art' })],
-  [/^Creature study \+([\d.]+)%$/, m => ({ vp: `learn about animals ${m[1]}% faster` })],
+  [/^Creature (?:study|field guide) \+([\d.]+)%$/, m => ({ vp: `fill creatures’ field-guide pages ${m[1]}% faster` })],
   [/^Animals produce \+([\d.]+)%$/, m => ({ st: `your animals produce ${m[1]}% more` })],
   [/^Study speed \+([\d.]+)%$/, m => ({ vp: `study ${m[1]}% faster` })],
-  [/^Extra materials from level ([\d.]+) spots$/, m => ({ vp: `get extra materials from level ${m[1]} spots` })],
+  [/^Extra materials from level ([\d.]+) (\w+)$/, m => ({ vp: `get extra materials from level ${m[1]} ${m[2]}` })],
   [/^A legendary find$/, () => ({ vp: 'can turn up a legendary find' })],
   [/^Townsfolk (.+)$/, m => ({ st: `townsfolk ${m[1]}` })],
   [/^[Tt]he shoring (.+)$/, m => ({ st: `the shoring ${m[1].replace(/gives way ([\d.]+)% of swings/, 'gives way on $1% of swings')}`, bad: 1 })],
@@ -64,7 +64,7 @@ const RULES = [
   [/^herbs for (.+)$/, m => ({ vp: `can add herbs for ${m[1]}` })],
   [/^meals for (.+)$/, m => ({ vp: `can cook meals for ${m[1]}` })],
   [/^one brew for (.+)$/, m => ({ vp: `can make one brew for ${m[1]}` })],
-  [/^(see|set|build|match|shorten) (.+)$/, m => ({ vp: `can ${m[0]}` })],
+  [/^(see|set|build|match|shorten|compost) (.+)$/, m => ({ vp: `can ${m[0]}` })],
   /* a statement already: "Fish bite best in one weather or hour", "each fish prefers one bait" */
   [/./, m => ({ st: m.input })]
 ];
