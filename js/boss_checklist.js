@@ -57,7 +57,7 @@ Q.bossChecklist = () => {
       action: a.own ? { do: 'equip', a: a.own, text: 'Equip' } : a.shop ? { do: 'bossshop', a: a.shop, text: 'See it in the shop' } : null },
     { key: 'ability', done: ab.done, label: ab.done ? (ab.none ? 'No abilities learned yet' : 'Ability slots filled') : `Slot ${D.AB[ab.id].name}`,
       action: ab.done ? null : { do: 'bossabil', a: ab.id, text: 'Slot it' } },
-    { key: 'food', done: f.done, label: f.have ? `${Q.fmt(f.have)} food · ${f.lasts || 'healing ready'} · auto-eat ${f.auto ? 'on' : 'off'}` : 'No food in your pack',
+    { key: 'food', done: f.done, label: f.have ? `${Q.fmt(f.have)} food · ${f.lasts ? f.lasts.replace(/^Food lasts/, 'lasts') : 'healing ready'} · auto-eat ${f.auto ? 'on' : 'off'}` : 'No food in your pack',
       action: f.have && !f.auto ? { do: 'bossautoeat', a: '', text: 'Turn on auto-eat' } : !f.have ? { do: 'bossfood', a: '', text: 'Get food' } : null }
   ] };
 };

@@ -36,7 +36,7 @@ for (const k of ['abil', 'abilswap', 'spell', 'spelltoggle', 'artspell']) { cons
 
 /* ---------- the board button and its sheet ---------- */
 /* the presets are starting trigger sets (js/ability_triggers.js) */
-const TACTICS = () => [['automatic', 'Balanced', 'Bursts on their usual rhythm.'], ['finish', 'Finish strong', 'Bursts wait until the foe is below half.'], ['guarded', 'Guarded', 'Bursts land on its special. Leave with no food under half health.']];
+const TACTICS = () => [['automatic', 'Balanced', 'Attack abilities on their usual rhythm.'], ['finish', 'Finish strong', 'Attack abilities wait until the foe is below half.'], ['guarded', 'Guarded', 'Attack abilities land on its special. Retreats under half health once the food runs out.']];
 UI.tacticsButton = () => { const auto = Q.boardAuto(), p = D.PACE[Q.fightPace()].name, lab = `${auto ? 'Auto' : 'Custom'} · ${p}`;
   return `<button class="btn sm cb-open" data-do="board" aria-label="Your board: ${lab}" data-tip="text:Your board: ${auto ? 'Auto picks abilities and a spell for each foe' : 'you set abilities and spell yourself'} · ${p} pace">${ico('shield')}<span class="muse-tactic-label">${lab}</span></button>`; };
 const floorPct = k => Math.round(Q.RETREAT_FLOORS[k] * 100);
@@ -67,7 +67,7 @@ const picker = () => { const cur = Q.spellOn() ? (Q.spellKnown() || {}).id : nul
   const cards = D.SPELLS.map(sp => { const known = Q.lvl('magic') >= sp.lvl, el = D.DTYPES[D.SPELL_EL[sp.id]];
     return known ? `<button class="btn muse-choice cb-spell ${cur === sp.id ? 'on' : ''}" data-do="boardspell" data-a="${sp.id}" aria-pressed="${cur === sp.id}" style="--c:${el.col}"><b>${ico(el.ic)}${esc(sp.name)}</b><span>${esc(el.name)} · hits up to ${Q.spellMax(sp)} · ${sp.runes} rune${sp.runes > 1 ? 's' : ''} a cast</span></button>`
       : `<button class="btn muse-choice cb-spell locked" disabled><b>???</b><span>${(g => g > 0 ? `Magic ${sp.lvl} · ${g} to go` : `Magic ${sp.lvl}`)(sp.lvl - Q.lvl('magic'))}</span></button>`; }).join('');
-  return `<p class="cb-note">One spell casts by itself every ${secs(D.SPELL_CAST)} seconds beside your weapon, whatever you hold. You have ${Q.fmt ? Q.fmt(runes) : runes} Arcane runes.</p><div class="cb-row cb-spells">${cards}<button class="btn muse-choice cb-spell ${cur ? '' : 'on'}" data-do="boardspell" data-a="none" aria-pressed="${!cur}"><b>No spell</b><span>Keep your runes.</span></button></div>`; };
+  return `<p class="cb-note">Your spell casts by itself every ${secs(D.SPELL_CAST)} seconds, beside any weapon. You have ${Q.fmt ? Q.fmt(runes) : runes} Arcane runes.</p><div class="cb-row cb-spells">${cards}<button class="btn muse-choice cb-spell ${cur ? '' : 'on'}" data-do="boardspell" data-a="none" aria-pressed="${!cur}"><b>No spell</b><span>Keep your runes.</span></button></div>`; };
 UI.DO.spellpick = () => Q.modal({ title: 'Choose a spell', wide: true, body: picker() });
 UI.DO.boardspell = id => { manual(); if (id === 'none') S().spellOn = false; else if (D.SPELLS.some(s => s.id === id && Q.lvl('magic') >= s.lvl)) { S().spell = id; S().spellOn = true; } Q.save && Q.save(); Q.closeModal(); UI.render(false); };
 })();

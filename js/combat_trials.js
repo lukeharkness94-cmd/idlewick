@@ -17,12 +17,12 @@ D.TRIALS = {
     warm: 'Practise at the training yard or win fights with a melee weapon.',
     ranks: [R('The yard hand', 'Sweeps the yard, then fights in it. Keen. Telegraphs everything.'), R('The gate sergeant', 'Twenty years on a gate teaches a person where to stand.'), R('The harbour champion', 'Learned on a moving deck, so the ground holding still feels like cheating.'),
       R('The mountain duellist', 'Says nothing, bows once, and is already somewhere else.'), R('The old master', 'Has not lost since before your sword was ore.')] },
-  ranged: { name: 'Shooting match', verb: 'Shoot', done: 'Match', weapon: 'a bow', how: 'Twelve arrows at the mark. Seven in the gold wins the round.',
-    warm: 'Practise at the archery range or win fights with a bow.',
+  ranged: { name: 'Shooting match', verb: 'Shoot', done: 'Match', weapon: 'a ranged weapon', how: 'Twelve shots at the mark. Seven in the gold wins the round.',
+    warm: 'Practise at the archery range or win fights with a ranged weapon.',
     ranks: [R('Fifty paces', 'A straw boss at fifty paces. The judges are mostly watching the pie stall.'), R('The swinging ring', 'A hoop on a rope. Loose when it is where it will be.'), R('A hundred paces', 'Far enough that the arrow has time to think about it.'),
       R('The crosswind', 'On the cliff top, in the kind of wind that takes hats.'), R('The falling leaf', 'Somebody shakes the tree. You get one leaf an arrow.')] },
   magic: { name: 'Examination', verb: 'Sit the paper', done: 'Paper', weapon: null, how: 'Twelve workings in front of the examiners. Seven clean ones pass the paper.',
-    warm: 'Cast alchemy, or win fights with a staff or with a spell ready.',
+    warm: 'Cast alchemy, or win fights with a staff, a wand or a spell ready.',
     ranks: [R('First paper: a steady flame', 'Light a candle without lighting the examiner.'), R('Second paper: wards', 'Keep the rain off a sheet of paper. It is raining indoors.'), R('Third paper: bindings', 'Tie a knot in something that is not there.'),
       R('Fourth paper: the old tongue', 'Recite the long form. Every vowel matters. Two of them bite.'), R('The viva', 'Three archmages, one chair, and no questions you could have revised for.')] }
 };
@@ -71,7 +71,7 @@ Q.trialOdds = (sk, rank) => { const [p, q] = Q.trialChances(sk, rank), n = D.TRI
 const oddsWord = o => { const pc = Math.round(o * 20) * 5; return pc <= 5 ? 'Under 10% to win' : pc >= 95 ? 'Over 90% to win' : `About ${pc}% to win`; };
 /* why you cannot enter this rank now ('' if you can) */
 Q.trialWhy = (sk, rank) => { const t = D.TRIALS[sk]; if (!t || rank < 1 || rank > 5) return 'No such rank.'; if (Q.forecasting) return 'Not in a forecast.'; if (Q.S.recoveryLeft > 0) return `Too battered for another ${Q.fmtTime(Q.S.recoveryLeft)}.`; if (!Q.skillUnlocked(sk)) return `Learn ${D.SK[sk].name} first.`;
-  const z = Z(sk), T = D.TRIAL.levels[rank - 1]; if (rank > z.rank + 1) return `Win rank ${rank - 1} first.`; if (Q.lvl(sk) < T) return `Requires ${D.SK[sk].name} ${T}.`;
+  const z = Z(sk), T = D.TRIAL.levels[rank - 1]; if (rank > z.rank + 1) return `Win rank ${rank - 1} first.`; if (Q.lvl(sk) < T) return `Needs ${D.SK[sk].name} ${T}.`;
   if (!holds(sk)) return `Equip ${t.weapon} to enter.`; if (sk === 'magic' && !Q.spellKnown()) return 'Learn a spell first.';
   if (Q.fight) return 'Finish the fight first.'; if (z.prep < D.TRIAL.prep) return `Warm up first: ${z.prep} / ${D.TRIAL.prep}. ${t.warm}`; return ''; };
 Q.trialXp = rank => { const T = D.TRIAL.levels[rank - 1]; return Math.round(((D.XPF[T + 1] || 0) - (D.XPF[T] || 0)) * D.TRIAL.xpShare); };

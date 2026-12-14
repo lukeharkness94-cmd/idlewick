@@ -14,28 +14,28 @@ D.ARTS = {
   /* power-neutral by design (22 Nov audit): each art trades one thing for another, changes the damage type, or adds
      an effect at a cost, so boss balance (scripts/sim-bosses.cjs, run without arts) still holds. Capstones give +4%/+4%. */
   melee: [
-    ART('steady', 'Steady Strikes', 1, '+8% accuracy · −6% damage', { acc: .08, dmg: -.06 }),
+    ART('steady', 'Steady Strikes', 1, 'Accuracy +8%, but damage −6%', { acc: .08, dmg: -.06 }),
     ART('cleave_art', 'Cleaving Blows', 8, 'Slash damage', { dtype: 'slash' }),
     ART('thrust', 'Piercing Thrust', 15, 'Stab damage', { dtype: 'stab' }),
     ART('crush_art', 'Crushing Blows', 22, 'Crush damage', { dtype: 'crush' }),
-    ART('heavy', 'Heavy Swing', 30, '+14% damage · −12% accuracy', { dmg: .14, acc: -.12 }),
-    ART('bleed', 'Bleeding Edge', 40, 'Hits make the foe bleed · −8% damage', { bleed: true, dmg: -.08 }),
-    ART('breaker', 'Guard Breaker', 50, '+15% accuracy · −10% damage', { acc: .15, dmg: -.1 }),
-    ART('riposte', 'Riposte', 62, '−8% damage taken · −8% damage', { dr: .08, dmg: -.08 }),
-    ART('whirl', 'Whirlwind', 75, 'Every 5th hit strikes twice · −12% damage', { twice: 5, dmg: -.12 }),
-    ART('master_form', 'Master’s Form', 90, '+4% damage · +4% accuracy', { dmg: .04, acc: .04 })
+    ART('heavy', 'Heavy Swing', 30, 'Damage +14%, but accuracy −12%', { dmg: .14, acc: -.12 }),
+    ART('bleed', 'Bleeding Edge', 40, 'Hits make it bleed, but damage −8%', { bleed: true, dmg: -.08 }),
+    ART('breaker', 'Guard Breaker', 50, 'Accuracy +15%, but damage −10%', { acc: .15, dmg: -.1 }),
+    ART('riposte', 'Riposte', 62, 'Damage taken −8%, but damage dealt −8%', { dr: .08, dmg: -.08 }),
+    ART('whirl', 'Whirlwind', 75, 'Every 5th attack strikes twice, but damage −12%', { twice: 5, dmg: -.12 }),
+    ART('master_form', 'Master’s Form', 90, 'Damage and accuracy +4%', { dmg: .04, acc: .04 })
   ],
   ranged: [
-    ART('aimed_draw', 'Aimed Draw', 1, '+8% accuracy · −6% damage', { acc: .08, dmg: -.06 }),
-    ART('broadhead', 'Broadheads', 8, '+10% damage · −8% accuracy', { dmg: .1, acc: -.08 }),
+    ART('aimed_draw', 'Aimed Draw', 1, 'Accuracy +8%, but damage −6%', { acc: .08, dmg: -.06 }),
+    ART('broadhead', 'Broadheads', 8, 'Damage +10%, but accuracy −8%', { dmg: .1, acc: -.08 }),
     ART('fire_arrows', 'Fire Arrows', 16, 'Fire damage', { dtype: 'fire' }),
     ART('frost_arrows', 'Frost Arrows', 28, 'Frost damage', { dtype: 'frost' }),
-    ART('pinning', 'Pinning Shot', 36, 'Hits pin the foe · −8% damage', { pin: true, dmg: -.08 }),
+    ART('pinning', 'Pinning Shot', 36, 'Hits pin it, but damage −8%', { pin: true, dmg: -.08 }),
     ART('storm_arrows', 'Storm Arrows', 46, 'Storm damage', { dtype: 'storm' }),
-    ART('hunters_mark', 'Hunter’s Mark', 55, '+20% damage to animals · −6% to others', { animals: .2, others: -.06 }),
-    ART('volley_art', 'Volley', 66, 'Every 5th shot hits twice · −12% damage', { twice: 5, dmg: -.12 }),
-    ART('piercing_bolt', 'Piercing Bolt', 78, '+15% accuracy · −10% damage', { acc: .15, dmg: -.1 }),
-    ART('starshot', 'Starshot', 90, 'Aether damage · +4% damage · +4% accuracy', { dtype: 'aether', dmg: .04, acc: .04 })
+    ART('hunters_mark', 'Hunter’s Mark', 55, 'Animals: damage +20%; others: damage −6%', { animals: .2, others: -.06 }),
+    ART('volley_art', 'Volley', 66, 'Every 5th shot hits twice, but damage −12%', { twice: 5, dmg: -.12 }),
+    ART('piercing_bolt', 'Piercing Bolt', 78, 'Accuracy +15%, but damage −10%', { acc: .15, dmg: -.1 }),
+    ART('starshot', 'Starshot', 90, 'Aether damage · damage and accuracy +4%', { dtype: 'aether', dmg: .04, acc: .04 })
   ]
 };
 D.ART = Object.fromEntries(Object.values(D.ARTS).flat().map(a => [a.id, a]));
@@ -76,14 +76,14 @@ Q.artsBook = style => {
   if (tab === 'magic') {
     const cur = D.SPELLS.find(s => s.id === S().spell && Q.lvl('magic') >= s.lvl) || D.SPELLS[0];
     cards = D.SPELLS.map(sp => { const ok = Q.lvl('magic') >= sp.lvl, el = D.DTYPES[D.SPELL_EL[sp.id]];
-      return `<button type="button" class="illustrated-card art-card ${ok ? '' : 'locked'} ${sp === cur ? 'selected' : ''}" data-do="${ok ? 'artspell' : ''}" data-a="${sp.id}" ${ok ? '' : 'disabled'} aria-pressed="${sp === cur}">${Q.movePic('magic', sp.id, ok ? sp.name : 'Unknown spell')}<b>${ok ? esc(sp.name) : '???'}</b><small>${ok ? `${esc(el.name)} · max ${sp.max} · ${sp.runes} rune${sp.runes > 1 ? 's' : ''}` : `${ico('lock')}${UI.toGo(`Lv ${sp.lvl}`, 'magic')}`}</small></button>`; }).join('');
+      return `<button type="button" class="illustrated-card art-card ${ok ? '' : 'locked'} ${sp === cur ? 'selected' : ''}" data-do="${ok ? 'artspell' : ''}" data-a="${sp.id}" ${ok ? '' : 'disabled'} aria-pressed="${sp === cur}">${Q.movePic('magic', sp.id, ok ? sp.name : 'Unknown spell')}<b>${ok ? esc(sp.name) : '???'}</b><small>${ok ? `${esc(el.name)} · hits up to ${Q.spellMax ? Q.spellMax(sp) : sp.max} · ${sp.runes} rune${sp.runes > 1 ? 's' : ''}` : `${ico('lock')}${UI.toGo(`Lv ${sp.lvl}`, 'magic')}`}</small></button>`; }).join('');
     const el = D.DTYPES[D.SPELL_EL[cur.id]];
-    focus = `<h2>${esc(cur.name)}</h2><p>${esc(el.name)} · base max hit ${cur.max} · ${cur.runes} rune${cur.runes > 1 ? 's' : ''} a cast</p>`;
+    focus = `<h2>${esc(cur.name)}</h2><p>${esc(el.name)} · hits up to ${Q.spellMax ? Q.spellMax(cur) : cur.max} · ${cur.runes} rune${cur.runes > 1 ? 's' : ''} a cast</p>`;
   } else {
     const cur = Q.artFor(tab);
     cards = D.ARTS[tab].map(a => { const ok = open(a), el = a.dtype && D.DTYPES[a.dtype];
       return `<button type="button" class="illustrated-card art-card ${ok ? '' : 'locked'} ${a === cur ? 'selected' : ''}" data-do="${ok ? 'artpick' : ''}" data-a="${tab}" data-b="${a.id}" ${ok ? '' : 'disabled'} aria-pressed="${a === cur}">${Q.movePic(tab, a.id, ok ? a.name : 'Unknown technique')}<b>${ok ? esc(a.name) : '???'}</b><small>${ok ? esc(a.text) : `${ico('lock')}${UI.toGo(`Lv ${a.lvl}`, tab)}`}</small></button>`; }).join('');
-    focus = `<h2>${esc(cur.name)}</h2><p>${esc(cur.text)}</p>${st === tab ? '' : `<p class="dim">Used with ${tab === 'melee' ? 'a melee weapon' : 'a bow'}. You are holding ${st === 'magic' ? 'a staff' : st === 'ranged' ? 'a bow' : 'a melee weapon'} now.</p>`}`;
+    focus = `<h2>${esc(cur.name)}</h2><p>${esc(cur.text)}</p>${st === tab ? '' : `<p class="dim">Used with ${tab === 'melee' ? 'a melee weapon' : 'a ranged weapon'}. You are holding ${st === 'magic' ? 'a staff or wand' : st === 'ranged' ? 'a ranged weapon' : 'a melee weapon'}.</p>`}`;
   }
   const next = (tab === 'magic' ? D.SPELLS : D.ARTS[tab]).find(x => Q.lvl(tab) < x.lvl);
   return `<div class="arts-page"><section class="panel arts-focus">${focus.includes('</h2>') ? focus.replace('</h2>', '</h2><span class="k">In use</span>') : '<span class="k">In use</span>' + focus}</section>

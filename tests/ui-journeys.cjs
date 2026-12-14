@@ -33,7 +33,7 @@ const URL=process.env.IDLEWICK_URL||'http://127.0.0.1:8765/';
    await page.evaluate(()=>{const S=DQ.S,D=DQ.data;for(const k of ['attack','strength','defence'])S.xp[k]=D.XPF[8];S.xp.hitpoints=D.XPF[11];S.inv.shrimp=2;S.settings.notify=true;S.tut.prepareCombat=false;/* seeded past the fresh hero's first-fight preparation (Part B) */DQ.go('combat');});
    const steps=await page.locator('.boss-check .bk-row.warn').allInnerTexts();assert.ok(steps.length>=2,'boss card flags what to fix (11 Dec 2026: one row per check)');
    const msg=await page.evaluate(async()=>{let seen=null;DQ.on('notified',()=>{});const n0=DQ.notify;DQ.S.inv={};DQ.S.hp=3;if(!DQ.startAct('fight','grubnash',{quiet:true}))return 'the Grubnash fight did not start';for(let i=0;i<180&&DQ.act;i++)DQ.advanceTime(1000,1000,DQ.act?DQ.act.progress||0:0);await new Promise(r=>setTimeout(r,400));return [...document.querySelectorAll('#notes .note')].map(e=>e.innerText).join(' | ')+' || '+JSON.stringify(DQ.noteLog?DQ.noteLog.slice(0,3).map(e=>e.o.text):[]);});
-   assert.match(msg,/Most useful change/,'a defeat names the most useful change: '+msg);
+   assert.match(msg,/Next time: /,'a defeat names the most useful change for next time: '+msg);
    assert.deepEqual(errors,[]);await ctx.close();done.push('first boss: concrete steps on the card; a defeat names the most useful change (seeded)');}
 
   /* 3. Herbalism and Enchanting, unlock to first use (seeded: 20 harvests; 30 crafts and 20 smithing actions) */
@@ -49,7 +49,7 @@ const URL=process.env.IDLEWICK_URL||'http://127.0.0.1:8765/';
    const r=await page.evaluate(()=>{const S=DQ.S,D=DQ.data;S.settings.notify=true;S.beast.kills.grubnash=9;DQ.recordKill(D.MON.grubnash,[]);return {trophy:DQ.trophyEarned('grubnash'),journal:(S.journal||[]).map(e=>e.text).join(' | ')};});
    assert.ok(r.trophy);assert.match(r.journal,/Trophy earned/);
    await page.evaluate(()=>DQ.ui.openGuide('grubnash'));await page.waitForTimeout(200);assert.match(await page.locator('.slayer').innerText(),/10 defeats/);
-   assert.match(await page.locator('.modal').innerText(),/Weak points take \+30%/,'boss field guide states the boss rule');
+   assert.match(await page.locator('.modal').innerText(),/Weak spots: \+30% damage/,'boss field guide states the boss rule');
    assert.deepEqual(errors,[]);await ctx.close();done.push('bestiary: tenth Grubnash victory earns the trophy, the journal records it, the guide states the boss rule (seeded)');}
 
   /* 5. Returning after an absence (seeded: last seen six hours ago while fishing) */

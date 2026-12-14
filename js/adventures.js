@@ -303,11 +303,11 @@ const studyQuest = id => D.QUESTS.find(q => q.obj.some(o => o.ev === 'guide' && 
 const studied = id => { const q = studyQuest(id); if (!q) return false; const st = S().q[q.id], i = q.obj.findIndex(o => o.ev === 'guide' && o.key === id); return st.s === 'done' || st.s === 'ready' || (st.p && st.p[i] >= 1); };
 const weak0 = DQ.weakKnown;
 if (weak0) DQ.weakKnown = m => weak0(m) || (!!m && studied(m.id));
-const WEAPON = { stab: 'a dagger', slash: 'a sword', crush: 'a warhammer', pierce: 'a bow and arrows', fire: 'a fire spell', frost: 'a frost spell', storm: 'a storm spell', aether: 'an aether spell' };
+const WEAPON = { stab: 'a dagger or knives', slash: 'a sword', crush: 'a warhammer', pierce: 'a bow or crossbow', fire: 'a fire spell', frost: 'a frost spell', storm: 'a storm spell', aether: 'an aether spell' };
 const studyNote = id => {
   const q = studyQuest(id), m = D.MON[id]; if (!q || !m || !studied(id) || !DQ.weakOf || !UI.weakChips) return '';
   const w = DQ.weakOf(m), bring = w.weak.map(t => WEAPON[t]).filter(Boolean);
-  return `<div class="gsec study-note" style="--c:${m.col}"><div class="gh"><b>${esc(q.giver)}’s notes</b><small>${esc(q.name)}</small></div><div class="chips">${UI.weakChips(m)}</div><p>${bring.length ? `Bring ${esc(bring.join(' or '))}: weak points take +${Math.round((DQ.typeMult(m, 'weak') - 1) * 100)}% damage.` : 'It has no obvious weakness. Bring your strongest gear and plenty of food.'}</p></div>`;
+  return `<div class="gsec study-note" style="--c:${m.col}"><div class="gh"><b>${esc(q.giver)}’s notes</b><small>${esc(q.name)}</small></div><div class="chips">${UI.weakChips(m)}</div><p>${bring.length ? `Bring ${esc(bring.join(' or '))}: weak spots take +${Math.round((DQ.typeMult(m, 'weak') - 1) * 100)}% damage.` : 'It has no obvious weakness. Bring your strongest gear and plenty of food.'}</p></div>`;
 };
 if (guide0) UI.openGuide = id => {
   const r = guide0(id); if (DQ.forecasting) return r;

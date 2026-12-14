@@ -116,7 +116,7 @@ UI.weakChips = m => {
 UI.weaponLine = () => {
   const wt = D.weaponType(), W = D.WTYPES[wt], dt = DQ.myDtype();
   const spells = DQ.skillUnlocked('magic') ? `<div class="chips spellpick">${D.SPELLS.filter(sp => DQ.lvl('magic') >= sp.lvl).map(sp => { const el = D.DTYPES[D.SPELL_EL[sp.id]]; return `<button class="chip ${DQ.spellOn() && S().spell === sp.id ? 'on' : ''}" style="--c:${el.col}" data-do="spell" data-a="${sp.id}">${ico(el.ic)}${sp.name}<small>${el.name} · ${sp.runes} rune${sp.runes > 1 ? 's' : ''}</small></button>`; }).join('')}<button class="chip ${DQ.spellOn() ? '' : 'on'}" data-do="spelltoggle" aria-pressed="${!DQ.spellOn()}" data-tip="text:Stop casting and keep your runes. Your weapon fights on as usual.">No spell</button></div>` : '';
-  return `<div class="wline"><span class="tag">${W.name}</span> ${dt ? dchip(dt, '') : ''} <small class="mono">${(DQ.combatInterval() / 1000).toFixed(2)}s per attack</small></div><small class="dim">${W.note}. Change weapons on the Inventory page.${DQ.skillUnlocked('magic') ? ' Your spell casts by itself with any weapon:' : ''}</small>${spells}`;
+  return `<div class="wline"><span class="tag">${W.name}</span> ${dt ? dchip(dt, '') : ''} <small class="mono">${(DQ.combatInterval() / 1000).toFixed(2)}s per attack</small></div><small class="dim">${W.note}. Change weapons on the Hero page.${DQ.skillUnlocked('magic') ? ' Your spell, beside any weapon:' : ''}</small>${spells}`;
 };
 UI.abilityPanel = () => {
   /* Slots first, each empty slot pointing at abilities you can use now; future abilities sit in their own tab so they
@@ -143,7 +143,7 @@ const showForecast = (id, text) => {
    decides the fight (weapon, armour, food, its special), each with a mark, a few words and the one button that fixes
    it; the advice's full sentence, the counters and the rage live in tooltips. Nothing is said twice. */
 UI.lastForecast = {};
-const fixLabel = x => x.action === 'equip' ? 'Equip' : x.action === 'abil' || x.action === 'abilswap' ? (x.b ? 'Swap' : 'Slot') : x.a === 'shop' ? 'Shop' : x.a === 'bank' ? 'Bank' : x.a === 'character' ? 'Gear' : x.a === 'combat' ? 'Abilities' : D.SK[x.a] ? D.SK[x.a].name : x.action === 'route' ? 'Get' : 'Go';
+const fixLabel = x => x.action === 'equip' ? 'Equip' : x.action === 'boardspell' ? 'Ready' : x.action === 'abil' || x.action === 'abilswap' ? (x.b ? 'Swap' : 'Slot') : x.a === 'shop' ? 'Shop' : x.a === 'bank' ? 'Bank' : x.a === 'character' ? 'Gear' : x.a === 'combat' ? 'Abilities' : D.SK[x.a] ? D.SK[x.a].name : x.action === 'route' ? 'Get' : 'Go';
 const fixBtn = x => x && x.action && !x.info ? `<button class="btn sm bk-fix" data-do="${x.action}" data-a="${esc(x.a || '')}"${x.b ? ` data-b="${esc(x.b)}"` : ''} data-tip="text:${esc(x.title)}. ${esc(x.text)}">${fixLabel(x)}</button>` : '';
 UI.bossReadiness = (m, fc) => {
   const adv = DQ.prepAdvice(m.id, fc || UI.lastForecast[m.id]), pick = (...keys) => adv.find(x => keys.some(k => x.key === k || String(x.key || '').startsWith(k + ':')));
@@ -161,9 +161,10 @@ UI.bossReadiness = (m, fc) => {
     const low = heal < target, tone = !auto || low ? 'warn' : 'ok';
     rows.push(row(tone, 'Food', !auto ? 'Auto-eat is off' : low ? `${fmt(heal)} of ${fmt(target)} healing` : `${fmt(heal)} healing packed`, pick('food', 'rest'))); }
   const sp = m.boss && m.boss.special;
-  if (sp) { const answers = (S().abilities || []).filter(id => ['brace', 'bash', 'ward'].includes(id) && DQ.ability(id)).map(id => D.AB[id].name), B = D.BOSSMECH[m.id];
-    const tip = `${sp.name}: every ${sp.every}th attack, a sure hit of about ${Math.round(m.max * sp.mult)} before armour. Brace, Shield Bash and Arcane Ward soften it.${B && B.text ? ' ' + B.text : ''}`;
-    rows.push(row(answers.length ? 'ok' : 'warn', esc(sp.name), answers.length ? `${answers[0]} softens it` : `Every ${sp.every}th hit lands in full`, pick('abil'), tip)); }
+  if (sp) { const answers = ['bash', 'ward', 'brace'].filter(id => (S().abilities || []).includes(id) && DQ.ability(id)), B = D.BOSSMECH[m.id];
+    const nth = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
+    const tip = `${sp.name}: every ${nth(sp.every)} attack, a sure hit of about ${Math.round(m.max * sp.mult)} before armour. Brace halves it; Shield Bash or Arcane Ward stops it.${B && B.text ? ' ' + B.text : ''}`;
+    rows.push(row(answers.length ? 'ok' : 'warn', esc(sp.name), answers.length ? `${D.AB[answers[0]].name} ${answers[0] === 'brace' ? 'halves' : 'stops'} it` : `Every ${nth(sp.every)} attack lands in full`, pick('abil'), tip)); }
   return `<ul class="boss-check" aria-label="Ready for ${esc(m.name)}?">${rows.join('')}</ul>`;
 };
 UI.bossIntel = m => D.BOSSMECH[m.id] ? `<div class="intel">${UI.bossReadiness(m)}</div>` : '';

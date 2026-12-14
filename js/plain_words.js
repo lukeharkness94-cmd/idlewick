@@ -21,6 +21,14 @@ const low = s => s && !/^[A-Z]{2}/.test(s) && !new RegExp(`^(${SKN()})\\b`).test
 
 /* one compact clause → { vp } (a verb phrase after "you") or { st } (a statement of its own), with bad = a cost */
 const RULES = [
+  /* the fighting techniques (D.TECHNIQUES, 13 Dec 2026 wording): "Melee damage +3%", "Staff and wand accuracy +4%" */
+  [/^(Melee|Ranged|Magic) damage and accuracy \+([\d.]+)%$/, m => ({ vp: `deal ${m[2]}% more ${m[1].toLowerCase()} damage and hit ${m[2]}% more often` })],
+  [/^(Melee|Ranged|Magic) damage \+([\d.]+)%$/, m => ({ vp: `deal ${m[2]}% more ${m[1].toLowerCase()} damage` })],
+  [/^(Melee|Ranged) accuracy \+([\d.]+)%$/, m => ({ vp: `hit ${m[2]}% more often with ${m[1].toLowerCase()} weapons` })],
+  [/^[Ss]taff and wand accuracy \+([\d.]+)%$/, m => ({ vp: `hit ${m[1]}% more often with staves and wands` })],
+  [/^([\d.]+)% chance a shot uses no arrow$/, m => ({ vp: `have a ${m[1]}% chance that a shot uses no arrow` })],
+  [/^Staff or wand: ([\d.]+)% chance a cast uses no runes$/, m => ({ vp: `have a ${m[1]}% chance, with a staff or wand, that a cast uses no runes` })],
+  [/^Specials: damage taken [−-]([\d.]+)%$/, m => ({ vp: `take ${m[1]}% less damage from special attacks` })],
   [/^Speed \+([\d.]+)%$/, (m, sk) => ({ vp: `${verb(sk)} ${m[1]}% faster` })],
   [/^Speed [−-]([\d.]+)%$/, (m, sk) => ({ vp: `${verb(sk)} ${m[1]}% slower`, bad: 1 })],
   [/^(\w+) ([\d.]+)% faster$/, (m, sk) => m[1] === 'Crops' ? { vp: `grow crops ${m[2]}% faster` } : ({ vp: `${verb(Object.keys(D.SK).find(k => D.SK[k].name === m[1]) || sk)} ${m[2]}% faster` })],

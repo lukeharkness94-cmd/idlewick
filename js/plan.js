@@ -46,7 +46,7 @@ DQ.myDtype = () => D.WTYPES[D.weaponType()].dtype; /* a staff's bolt is plain ma
 /* the shared damage-type rule (data3.js D.TYPE_RULES): what the engine applies and what every hint says */
 DQ.typeMult = (m, kind) => { const R = D.TYPE_RULES[m && (m.boss || m.tower) ? 'boss' : 'normal']; return kind === 'resist' ? R.resist : DQ.ability && DQ.ability('focus') ? R.focus : R.weak; };
 const pctUp = x => `+${Math.round((x - 1) * 100)}%`;
-DQ.typeRuleText = m => { const R = D.TYPE_RULES[m && (m.boss || m.tower) ? 'boss' : 'normal']; return `Weak points take ${pctUp(R.weak)} damage (${pctUp(R.focus)} for spells with Elemental Focus); resisted types deal ${Math.round(R.resist * 100)}%.${m && (m.boss || m.tower) ? ' Bosses shrug off weaknesses and resistances more than ordinary creatures.' : ''}`; };
+DQ.typeRuleText = m => { const R = D.TYPE_RULES[m && (m.boss || m.tower) ? 'boss' : 'normal']; return `Weak spots: ${pctUp(R.weak)} damage (${pctUp(R.focus)} with Elemental Focus). Resisted: ${Math.round(R.resist * 100)}% damage.${m && (m.boss || m.tower) ? ' Bosses feel both less.' : ''}`; };
 /* How your current build matches up against a monster: used by the boss intel panel */
 DQ.matchup = m => {
   const dt = DQ.myDtype(), wr = DQ.weakOf(m), out = [];
@@ -60,12 +60,12 @@ DQ.matchup = m => {
     if (A('brace')) out.push(['good', 'Brace halves its special attack.']); else out.push(['bad', 'No Brace: its special attack will hit at full strength.']);
     if (mech === 'charge') out.push(st === 'ranged' ? ['good', 'Fighting at range halves the charge.'] : ['bad', 'Up close, the charge hits at full strength.']);
     if (mech === 'freeze') out.push(dt === 'fire' ? ['good', 'Your fire breaks the freeze.'] : ['bad', 'Each slam freezes you for one attack.']);
-    if (mech === 'hex') out.push(A('ward') && st === 'magic' ? ['good', 'Arcane Ward can absorb the Hex.'] : ['bad', 'Nothing blocks the Hex: bring food.']);
+    if (mech === 'hex') out.push(A('ward') && st === 'magic' ? ['good', 'Arcane Ward can stop the Hex.'] : ['bad', 'Nothing blocks the Hex: bring food.']);
     if (mech === 'flames') out.push(dt === 'frost' ? ['good', 'Frost dampens Wyrmfire by half.'] : ['bad', 'Wyrmfire burns at full strength.']);
-    if (mech === 'airborne') out.push(st === 'ranged' && A('pin') ? ['good', 'Pin Down grounds it.'] : st === 'melee' ? ['bad', 'Melee only reaches it when it is pinned.'] : ['info', `Pin Down (Ranged ${D.AB.pin.lvl}) would ground it.`]);
+    if (mech === 'airborne') out.push(st === 'ranged' && A('pin') ? ['good', 'Pin Down grounds it.'] : st === 'melee' ? ['bad', 'Your blows glance off unless it is pinned.'] : ['info', `Pin Down (Ranged ${D.AB.pin.lvl}) would ground it.`]);
     if (mech === 'enrage') out.push(['info', 'It enrages below half health. Finish it fast or Brace.']);
-    if (A('bash') && st === 'melee' && S().equip.shield) out.push(['good', 'Shield Bash interrupts a special every 8 attacks.']);
-    if (A('ward') && st === 'magic' && mech !== 'hex') out.push(['good', 'Arcane Ward absorbs a special every 6 attacks.']);
+    if (A('bash') && st === 'melee' && S().equip.shield) out.push(['good', 'Shield Bash stops a special, then is ready again after 8 of its attacks.']);
+    if (A('ward') && st === 'magic' && mech !== 'hex') out.push(['good', 'Arcane Ward stops a special, then is ready again after 6 of its attacks.']);
   }
   return out;
 };
@@ -235,13 +235,15 @@ DQ.prepAdvice = (monId, fc) => {
       const arrowsFor = id => { return ''; /* arrows are a bonus, never a need (4 Dec 2026) */ if (D.ITEMS[id].style !== 'ranged') return ''; const hasArrows = (S().ammo.id && S().ammo.n > 0) || Object.keys({ ...S().inv, ...(S().bank || {}) }).some(a => owned(a) && D.ITEMS[a] && D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok); if (hasArrows) return ''; const ar = stock.filter(a => D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok).pop(); return ar ? ` You also need arrows: the shop sells ${D.ITEMS[ar].name.toLowerCase()} (${fmt(D.ITEMS[ar].buy)} coins each).` : ' You also need arrows (Crafting or a shop).'; };
       const have = Object.keys({ ...S().inv, ...(S().bank || {}) }).find(id => owned(id) && fits(id)), shop = stock.find(fits);
       const name = D.DTYPES[weak[0]] ? D.DTYPES[weak[0]].name.toLowerCase() : weak[0];
-      /* elemental weaknesses are met with a spell: say which one, and what is missing (staff, runes or Magic level) */
-      let spellFix = null; const sp = DQ.skillUnlocked('magic') && (D.SPELLS || []).filter(x => weak.includes(D.SPELL_EL[x.id])).sort((a, b) => a.lvl - b.lvl)[0];
-      if (sp && !(D.WTYPES[D.weaponType()] && D.weaponType() === 'staff' && weak.includes(mine))) {
-        const el = D.DTYPES[D.SPELL_EL[sp.id]].name.toLowerCase(), staff = Object.keys({ ...S().inv, ...(S().bank || {}) }).find(id => owned(id) && D.ITEMS[id] && D.ITEMS[id].wtype === 'staff' && DQ.canEquip(id).ok);
-        spellFix = DQ.lvl('magic') < sp.lvl ? { key: 'weak', title: `Train Magic to ${sp.lvl} for ${sp.name}`, text: `${who} is weak to ${el}. Magic ${DQ.lvl('magic')} / ${sp.lvl}.`, action: 'go', a: 'magic' }
-          : !staff ? { key: 'weak', title: `Get a staff to cast ${sp.name}`, text: `${who} is weak to ${el}, and you know ${sp.name}. A staff from the shop lets you cast it.`, action: 'go', a: 'shop' }
-          : { key: 'weak', title: `Equip your ${D.ITEMS[staff].name.toLowerCase()} and cast ${sp.name}`, text: `${who} is weak to ${el}. ${DQ.have('rune') >= sp.runes * 30 ? `You have ${fmt(DQ.have('rune'))} runes (${sp.runes} per cast).` : `You have ${fmt(DQ.have('rune'))} runes; a long fight can use ${fmt(sp.runes * 30)} or more (${sp.runes} per cast). The shop sells Arcane runes.`}`, action: 'go', a: DQ.have('rune') >= sp.runes * 30 ? 'character' : 'shop' };
+      /* elemental weaknesses are met with a spell, which casts beside any weapon (4 Dec 2026): ready the best one you
+         know, or say how far Magic has to go for the first one; a spell you don't know yet is never named */
+      let spellFix = null; const spells = DQ.skillUnlocked('magic') ? (D.SPELLS || []).filter(x => weak.includes(D.SPELL_EL[x.id])) : [];
+      const readied = DQ.spellOn && DQ.spellOn() && DQ.spellKnown ? DQ.spellKnown() : null;
+      if (spells.length && !(readied && weak.includes(D.SPELL_EL[readied.id]))) {
+        const known = spells.filter(x => DQ.lvl('magic') >= x.lvl).sort((a, b) => b.lvl - a.lvl)[0], sp = known || spells.slice().sort((a, b) => a.lvl - b.lvl)[0];
+        const el = D.DTYPES[D.SPELL_EL[sp.id]].name.toLowerCase(), runes = DQ.have('rune'), enough = runes >= sp.runes * 30;
+        spellFix = !known ? { key: 'weak', title: `Train Magic to ${sp.lvl} for a ${el} spell`, text: `${who} is weak to ${el}. Magic ${DQ.lvl('magic')} / ${sp.lvl}.`, action: 'go', a: 'magic' }
+          : { key: 'weak', title: `Ready ${sp.name}`, text: `${who} is weak to ${el}. Your spell casts beside any weapon. ${enough ? `You have ${fmt(runes)} runes (${sp.runes} a cast).` : `You have ${fmt(runes)} runes; a long fight can use ${fmt(sp.runes * 30)} or more. The shop sells Arcane runes.`}`, action: enough ? 'boardspell' : 'go', a: enough ? sp.id : 'shop' };
       }
       if (have) out.push({ key: 'weak', title: `Switch to your ${D.ITEMS[have].name.toLowerCase()}`, text: `${who} is weak to ${name}: ${pctUp(DQ.typeMult(m, 'weak'))} damage per hit.${arrowsFor(have)}`, action: DQ.have(have) ? 'equip' : 'go', a: DQ.have(have) ? have : 'bank' });
       else if (spellFix) out.push(spellFix);
@@ -273,8 +275,8 @@ const notifyPrep0 = DQ.notify;
    never the headline tip (27 Nov 2026 audit) */
 DQ.mostUsefulChange = monId => { const m = D.MON[monId]; if (!m || DQ.forecasting) return '';
   const advice = DQ.prepAdvice(m.id).filter(x => x.key !== 'rest'), tip = advice.find(x => x.key === 'food') || advice.find(x => !/^remove /i.test(x.title || '')) || advice[0];
-  return tip ? `Most useful change: ${tip.title.charAt(0).toLowerCase() + tip.title.slice(1)}.` : ''; };
-DQ.notify = o => { if (o && o.kind === 'death' && DQ.lastFoe && !DQ.forecasting) { const m = D.MON[DQ.lastFoe], tip = DQ.mostUsefulChange(DQ.lastFoe); if (m && tip) o = Object.assign({}, o, { text: `${m.name} won this time. ${tip}` }); } return notifyPrep0(o); };
+  return tip ? `Next time: ${tip.title.charAt(0).toLowerCase() + tip.title.slice(1)}.` : ''; };
+DQ.notify = o => { if (o && o.kind === 'death' && DQ.lastFoe && !DQ.forecasting) { const m = D.MON[DQ.lastFoe], tip = DQ.mostUsefulChange(DQ.lastFoe); if (m && tip) o = Object.assign({}, o, { text: `${m.name} won this time. ${o.text ? o.text + ' ' : ''}${tip}` }); } return notifyPrep0(o); };
 
 /* ---------- Away events: things that happened while you were gone, each with a choice ---------- */
 const tIdx = () => D.TOWN[S().town].idx;

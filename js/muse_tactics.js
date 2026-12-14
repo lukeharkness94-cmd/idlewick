@@ -22,7 +22,7 @@ Q.burstReady = (id, interval) => {
 };
 Q.tacticalRetreat = () => {
   if (Q.combatTactic() !== 'guarded' || Q.foods().length || S().hp >= Q.maxHp() * .5) return false;
-  Q.stopAct(true, 'Guarded tactics: you withdrew with no food and less than half health. Prepare food before returning.');
+  Q.stopAct(true, 'Guarded: you withdrew under half health with no food left. Bring food next time.');
   return true;
 };
 UI.DO.tactics = () => Q.modal({ title: 'Combat tactics', body: `<p>Choose how your fighter handles the next fight. These rules also apply while you are away.</p><p>Retreat floors · Careful 40% · Steady 25% · Push 15%. While away, your fighter also withdraws before any lethal hit.</p><div class="muse-choices">${Object.entries(PRESETS).map(([id, p]) => `<button class="btn muse-choice ${Q.combatTactic() === id ? 'on' : ''}" data-do="settactic" data-a="${id}"><b>${p.name}</b><span>${p.text}</span></button>`).join('')}</div>` });

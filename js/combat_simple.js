@@ -99,10 +99,12 @@
   const abilPanel = () => {
     const on = S().abilities || [], slots = DQ.abilSlots ? DQ.abilSlots() : 0, ready = D.ABIL.filter(a => DQ.abilUnlocked(a)), spare = ready.filter(a => !on.includes(a.id));
     const wst = DQ.weaponStyle(), next = D.ABIL.filter(a => !a.trial && !DQ.abilUnlocked(a) && (!a.style || a.style === wst)).sort((x, y) => (x.lvl - DQ.lvl(x.skill)) - (y.lvl - DQ.lvl(y.skill)))[0];
-    /* a slotted ability says when it acts (4 Dec 2026): "Every 4th attack", "Boss specials" */
+    /* a slotted ability says when it acts (4 Dec 2026): "Every 4th attack", "Specials" */
     const why = a => DQ.ability(a.id) ? ((DQ.trigShort && DQ.trigShort(a.id)) || (a.text.includes(': ') ? a.text.split(': ')[0] : 'In use')) : a.needShield && !S().equip.shield ? 'Needs a shield' : a.style ? `${DQ.cap(a.style)} only` : 'Idle';
+    /* the tooltip says the ability once: its line, then when it acts only where the line does not already say so */
+    const tileTip = a => { const w = why(a), said = a.text.startsWith(w) || (/special/i.test(w) && /special/i.test(a.text)); return `${a.name}: ${a.text}${said ? '' : ` · ${DQ.ability(a.id) ? 'When: ' : ''}${w}`}`; };
     const slotHtml = Array.from({ length: slots }, (_, i) => { const a = D.ABIL.find(x => x.id === on[i]);
-      return a ? `<button class="ab-tile on ${DQ.ability(a.id) ? '' : 'idle'}" data-do="abil" data-a="${a.id}" aria-pressed="true" data-tip="text:${esc(a.name)} (${esc(why(a))}): ${esc(a.text)} · click to remove">${ico(a.ic)}<b>${esc(a.name)}</b><small>${esc(why(a))}</small></button>`
+      return a ? `<button class="ab-tile on ${DQ.ability(a.id) ? '' : 'idle'}" data-do="abil" data-a="${a.id}" aria-pressed="true" data-tip="text:${esc(tileTip(a))} · click to remove">${ico(a.ic)}<b>${esc(a.name)}</b><small>${esc(why(a))}</small></button>`
         : `<button class="ab-tile empty" data-do="combatmore" data-a="abilities" aria-label="Choose ability for slot ${i+1}" data-tip="text:${spare.length ? 'Choose an ability' : 'Slot ' + (i + 1)}">${ico('star')}<b>Empty</b><small>${spare.length ? 'Choose an ability' : 'Slot ' + (i + 1)}</small></button>`; }).join('');
     /* no slot filled: one short line in place of a row of empty tiles (visual sweep, 7 Dec 2026) */
     /* the next slot's level lives in the heading's tooltip (Keep it short, 6 Dec 2026) */

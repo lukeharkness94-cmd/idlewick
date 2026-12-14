@@ -2095,3 +2095,19 @@ Owner: "Fix all three" (docs/redundancy-matrix.md). Speed was more accuracy and 
 - Evidence: `ATH=<level> node scripts/sim-bosses.cjs` (new); docs/combat-balance.md has the gates at Athleticism 1, 30
   and 60 under both rules. Tests: `tests/athletics.cjs` (the interval, the chance, a live boss fight with every special
   shrugged and with none).
+
+## Writing pass, area 4: abilities, techniques and spells (13 Dec 2026, for the owner's approval)
+
+- Ability lines (`D.ABIL`, js/data3.js) say when, then what, and match the engine: Shield Bash and Arcane Ward "Stop a
+  special · ready again after 8 (6) enemy attacks", Brace "Specials: damage taken −50%", Overcharge "Every 5th attack",
+  Keep Distance and Fortress "Ordinary blows: damage taken −N%". Trigger names count shots for a bow's bursts
+  (js/ability_triggers.js `beat`). The slot tile's tooltip says the trigger only where the line does not.
+- Techniques read "Melee damage +3%", "Staff and wand accuracy +4%" (Clear Mind never touched spell accuracy), with
+  matching sentences in js/plain_words.js (rules at the top of `RULES`). Arts say their cost with "but".
+- `DQ.dtypeSources` (js/player_feedback.js) names only spells and arts the hero has learned ("and more to learn").
+  The weakness advice (`DQ.prepAdvice`, js/plan.js) readies the best known spell of the element (action `boardspell`,
+  button "Ready") or says how far Magic has to go "for a fire spell"; it no longer asks for a staff.
+- The boss card's special row says "Brace halves it" or "Shield Bash stops it", with a real ordinal. Defeat and retreat
+  notes say "Next time: ..." and a defeat keeps its recovery sentence. The board's presets say "Attack abilities".
+- Spell hits shown on the Magic page and the combat-arts book are the real `DQ.spellMax`, not the base.
+- `tests/ability-lines.cjs` (Node) pins these rules.
