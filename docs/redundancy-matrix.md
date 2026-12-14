@@ -71,11 +71,15 @@ one kind of blow. Auto slots Brace for bosses, which is right.
 **Athleticism's Dodge and Defence: Real.** Dodge multiplies the same defence roll that Defence level and armour feed
 (`js/engine.js`, the `defRoll` line); a Dodge level and a Defence level do the same job in different amounts. Fix to
 consider: give Dodge a different effect, for example a chance to take no damage from a boss special, or a shorter
-stagger after a heavy blow.
+stagger after a heavy blow. **Fixed 13 Dec 2026** (owner: "Fix all three"): Dodge is now a chance to shrug off a
+boss's, mini-boss's or tower boss's special as an ordinary blow (+0.3% a level, 29.4% at 99, `DQ.athShrug`); it no
+longer touches the defence roll.
 
 **Athleticism's Speed and accuracy: Real.** Speed multiplies the same accuracy as weapon tier, style level and gear
 (`DQ.athMult('speed')` in `js/engine.js`). Fix to consider: make Speed about time (a slightly shorter attack interval,
-or a quicker step in after a kill) rather than another accuracy bonus.
+or a quicker step in after a kill) rather than another accuracy bonus. **Fixed 13 Dec 2026** (owner: "Fix all
+three"): Speed now takes 0.1% a level off the time between attacks (9.8% at 99, in `DQ.combatInterval`); it no longer
+touches accuracy.
 
 **Athleticism's Recovery and Health: No overlap.** Recovery shortens the rest after a defeat; Health is how much you
 can take in a fight.

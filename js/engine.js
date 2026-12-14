@@ -395,11 +395,13 @@ DQ.startAct = (kind, id, o = {}) => {
   if (!DQ.forecasting) delete S().lastPlannedStop;
   if (!DQ.forecasting) { S().seen.firstTask = true; DQ.sfx('start'); DQ.log(DQ.actLabel() + '.'); DQ.emit('act'); } return true;
 };
+/* Athleticism's Speed (js/athletics.js, DQ.athMult('speed')) takes up to 9.8% off the time between attacks */
+const athSpeed = () => DQ.athMult ? DQ.athMult('speed') : 1;
 DQ.combatInterval = () => {
   const W=D.WTYPES[D.weaponType()]||D.WTYPES.sword;
-  return Math.round(W.speed*(1-Math.min(.24,Math.max(0,DQ.combatLvl()-1)*.003))*(DQ.uniqueFx&&DQ.uniqueFx().swift?.9:1)*(DQ.rareFx&&DQ.rareFx()&&DQ.rareFx().fx==='quick'?1-DQ.rareFx().spd:1));
+  return Math.round(W.speed*(1-Math.min(.24,Math.max(0,DQ.combatLvl()-1)*.003))*(DQ.uniqueFx&&DQ.uniqueFx().swift?.9:1)*(DQ.rareFx&&DQ.rareFx()&&DQ.rareFx().fx==='quick'?1-DQ.rareFx().spd:1)*athSpeed());
 };
-DQ.combatSpeedText = () => { const W=D.WTYPES[D.weaponType()]||D.WTYPES.sword,ms=DQ.combatInterval(),lv=Math.round(Math.min(.24,Math.max(0,DQ.combatLvl()-1)*.003)*100),gale=DQ.uniqueFx&&DQ.uniqueFx().swift,RX=DQ.rareFx&&DQ.rareFx(),quick=RX&&RX.fx==='quick'; return `${W.name}: ${(ms/1000).toFixed(2)}s per attack · ${lv}% faster from Combat level${gale?' · 10% faster from Gale':''}${quick?` · ${Math.round(RX.spd*100)}% faster from ${RX.name}`:''}`; };
+DQ.combatSpeedText = () => { const W=D.WTYPES[D.weaponType()]||D.WTYPES.sword,ms=DQ.combatInterval(),lv=Math.round(Math.min(.24,Math.max(0,DQ.combatLvl()-1)*.003)*100),gale=DQ.uniqueFx&&DQ.uniqueFx().swift,RX=DQ.rareFx&&DQ.rareFx(),quick=RX&&RX.fx==='quick',ath=Math.round((1-athSpeed())*1000)/10; return `${W.name}: ${(ms/1000).toFixed(2)}s per attack · ${lv}% faster from Combat level${gale?' · 10% faster from Gale':''}${quick?` · ${Math.round(RX.spd*100)}% faster from ${RX.name}`:''}${ath>0?` · ${ath}% faster from Speed`:''}`; };
 DQ.actDur = a => {
   let d = DQ.durFor(a.kind, a.id);
   if (a.kind === 'fight') d = DQ.combatInterval();
@@ -587,11 +589,11 @@ D.unifyGear = () => { for (const it of Object.values(D.ITEMS)) { if (!it || !it.
 DQ.pstats = () => {
   const st = DQ.weaponStyle(), b = DQ.bonus(), L = DQ.lvl, sty = S().style, A = DQ.attackLvl();
   const stance = sty[st], defStance = false;
-  /* Athleticism (js/athletics.js): Dodge raises the roll enemies must beat, Speed the hero's own accuracy roll */
-  const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def) * (DQ.athMult ? DQ.athMult('dodge') : 1);
+  /* Athleticism's Speed and Dodge work on time and on specials (combatInterval, monsterAttack), never these two rolls */
+  const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def);
   const KS = (D.STYLE_TUNE && D.STYLE_TUNE.level) || 1, e = A * KS + 8 + (stance === 'accurate' ? 3 : 0);
   let acc = e * (64 + b.atk), max = A + b.str + (stance === 'aggressive' ? 1 : 0);
-  const T = DQ.tech ? DQ.tech(st) : { dmg: 0, acc: 0, dr: 0, special: 0, free: 0 }; acc *= 1 + T.acc; if (DQ.athMult) acc *= DQ.athMult('speed');
+  const T = DQ.tech ? DQ.tech(st) : { dmg: 0, acc: 0, dr: 0, special: 0, free: 0 }; acc *= 1 + T.acc;
   const f = DQ.fx(), raw = max * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'); max = Math.max(1, Math.round(raw));
   return { style: st, acc, max, maxRaw: raw, base: A, gear: b.str, defRoll, red: Math.min(.75, b.def / (b.def + 320) + f.dr + T.dr), spell: DQ.castSpell ? DQ.castSpell() : null, tech: T };
 };
@@ -837,9 +839,14 @@ function monsterAttack(f, m, ps, sty) {
   if (f.poison) { const pd = f.poison * Math.max(1, Math.round(ps.max * .12)); f.hp -= pd; DQ.splat('foe', pd, 'hit poison', 300); fxHit('poisontick'); if (f.hp <= 0) { kill(m); return 'dead'; } }
   if (f.stun) { f.stun = 0; DQ.splat('foe', 'Stunned', 'miss', 600); return; }
   if (U.roar && !f.roared) { f.roared = 1; fxHit('roar'); DQ.splat('you', 'Roar!', 'miss', 600); return; }
-  const bm = m.boss || m.mini, special = bm && bm.special && f.ma % bm.special.every === 0, sp = special && bm.special;
+  const bm = m.boss || m.mini; let special = bm && bm.special && f.ma % bm.special.every === 0; const sp = special && bm.special;
   if (special && A('bash') && f.ma - (f.lastBash || -99) >= 8 && (!DQ.answerNow || DQ.answerNow('bash'))) { f.lastBash = f.ma; if (!DQ.forecasting) beastNote('answered', m.id); DQ.splat('you', 'Bash!', 'miss', 600); if (!DQ.sim.on) DQ.log(`Your shield bash interrupts ${sp.name}!`, 'good'); return; }
   if (special && A('ward') && f.ma - (f.lastWard || -99) >= 6 && (!DQ.answerNow || DQ.answerNow('ward'))) { f.lastWard = f.ma; if (!DQ.forecasting) beastNote('answered', m.id); DQ.splat('you', 'Ward', 'miss', 600); if (!DQ.sim.on) DQ.log(`Your ward absorbs ${sp.name}.`, 'good'); return; }
+  /* Athleticism's Dodge (js/athletics.js): a chance to shrug the special off, so it lands as an ordinary blow (it can
+     miss, it hits for an ordinary amount and leaves no freeze or hex). No roll at Dodge 1, so an untrained hero's dice
+     run as before; live, away and in forecasts alike. The label is not a 'miss' splat, so the stage reads it as riding
+     on the blow that follows (js/combat_motion_rules.js plan) and plays one ordinary attack. */
+  if (special) { const sh = DQ.athShrug ? DQ.athShrug() : 0; if (sh > 0 && chance(sh)) { special = false; fxHit('shrug'); DQ.splat('you', 'Shrugged off', 'resist', 600); if (!DQ.sim.on && !DQ.forecasting) DQ.log(`You duck under ${sp.name}. It lands as an ordinary blow.`, 'good'); } }
   if (DQ.trick && DQ.trick('heckle') && !f.heckled && f.ma >= 2) { f.heckled = 1; fxHit('heckle'); DQ.splat('you', 'Oi!', 'miss', 600); if (!DQ.sim.on) DQ.trickNote('heckled it into missing!', document.getElementById('av-foe')); return; }
   if (!special && rx('parry') && chance(RX.p)) { fxHit(RX.key); DQ.splat('you', RX.name, 'miss', 600); return; }
   let acc = hitChance((m.att + 8) * (64 + m.att), ps.defRoll); if (f.pinned > 0) { acc *= .75; f.pinned--; } const acc0 = acc; if (U.keen) acc *= 1 - U.keen.miss;

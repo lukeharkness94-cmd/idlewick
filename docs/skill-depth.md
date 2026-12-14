@@ -437,7 +437,7 @@ Reward checkpoints in unlock order: 10 Training choices · 20 Capture by weather
 | 1 | Pick a course | Skill decision | The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Run the one you are short of. |
 | 5 | Bring up the laggard | Skill decision | A tenth of every lap also goes to your lowest stat. Train your best and the worst follows. |
 | 10 | Light feet | Shared | Laps run 1% faster. |
-| 15 | Train for the next boss | Skill decision | Dodge helps most against a hard hitter, Speed against one you keep missing. Check before a boss. |
+| 15 | Train for the next boss | Skill decision | Dodge helps most against a boss with a big special, Speed against a long fight. Check before a boss. |
 | 30 | Third stations | Shared | The leather bag, the oak log and the millstone. |
 | 60 | Fifth stations | Shared | The chain bag, the iron-shod ram and the cracked bell. |
 | 80 | Runed stations | Shared | The runed bag, the runed ram and the runed block. |

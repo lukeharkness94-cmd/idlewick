@@ -244,14 +244,44 @@ Athleticism's eight are listed in docs/skill-depth.md with the skill.
 
 ## Athleticism and recovery (4 Dec 2026, step 7 and the owner's follow-up)
 
-- Speed and Dodge are each +0.15% a level on the accuracy and defence rolls (+14.7% at 99), confirmed by the owner. A
-  hero arriving at a boss's gate has trained little or no Athleticism, so the gate figures above (plain about 70%,
-  prepared about 95%) are measured at Athleticism 1 and are unchanged.
+- Speed and Dodge were each +0.15% a level on the accuracy and defence rolls (+14.7% at 99). Since 13 Dec 2026 (below)
+  Speed is attack speed and Dodge shrugs off boss specials. The gate figures above (plain about 70%, prepared about
+  95%) are measured at Athleticism 1, where neither stat does anything.
 - Recovering from a defeat lasts five minutes, 0.8% shorter per Recovery level (about one minute at 99). While it lasts
   the hero cannot fight, drill, scout or take a ladder go; every other task takes twice as long, and queued skills carry
   on. A queued fight waits.
 - What this does not tell you: whether a late-game hero with Speed and Dodge near 99 makes the last bosses too safe.
-  `node scripts/sim-bosses.cjs` has no Athleticism option yet; that needs one before the late game is tuned.
+  `ATH=<level> node scripts/sim-bosses.cjs` now gives the hero Athleticism and all three stats at that level.
+
+## 13 Dec 2026: Speed and Dodge get their own jobs
+
+The owner chose to stop Athleticism repeating accuracy and Defence (docs/redundancy-matrix.md, "Fix all three").
+Speed is now attack speed +0.1% a level (9.8% less time between attacks at 99, a factor in `DQ.combatInterval`). Dodge
+is a +0.3% a level chance (29.4% at 99, `DQ.athShrug`) that a boss's, mini-boss's or tower boss's special lands as an
+ordinary blow: it rolls to hit like any blow, hits for an ordinary amount and leaves no freeze or hex. It is rolled
+after Shield Bash and Arcane Ward have answered, so it never wastes an answer. At level 1 neither changes anything and
+Dodge rolls no dice, so the plain hero's fights are the same fights.
+
+`REPS=12 GATE_ONLY=1 node scripts/sim-bosses.cjs` (288 forecast fights a cell), each town boss at its gate, all three
+stats at the level named, old rules against new:
+
+| boss | Ath 1 old / new | Ath 30 old / new | Ath 60 old / new | AUTO Ath 1 | AUTO Ath 30 | AUTO Ath 60 |
+|---|---|---|---|---|---|---|
+| Grubnash | 77 / 73 | 84 / 84 | 90 / 93 | 71 / 71 | 85 / 88 | 89 / 94 |
+| Old Tusk | 71 / 69 | 87 / 84 | 91 / 88 | 69 / 75 | 82 / 82 | 92 / 88 |
+| Barnacle | 73 / 70 | 81 / 79 | 87 / 81 | 80 / 77 | 89 / 83 | 92 / 86 |
+| Frostmaw | 74 / 72 | 82 / 79 | 91 / 84 | 66 / 70 | 82 / 77 | 92 / 85 |
+| Morwenna | 63 / 69 | 75 / 80 | 86 / 84 | 67 / 69 | 77 / 80 | 87 / 88 |
+| Pyrrhax | 69 / 70 | 83 / 76 | 90 / 83 | 73 / 68 | 80 / 78 | 88 / 83 |
+| Zephyrion | 73 / 74 | 81 / 82 | 88 / 84 | 73 / 70 | 77 / 78 | 90 / 87 |
+| Hollow King | 68 / 70 | 78 / 77 | 88 / 82 | 66 / 76 | 81 / 81 | 90 / 80 |
+| mean | 71.0 / 70.9 | 81.4 / 80.1 | 88.9 / 84.9 | 70.6 / 72.0 | 81.6 / 80.9 | 90.0 / 86.4 |
+
+The plain hero is unchanged (the Ath 1 differences are run-to-run noise: forecasts are seeded by the whole save,
+timestamps included, so two runs of the same code differ by a few points). Trained Athleticism helps about as much as
+before at 30 and a little less at 60, and no gate is skipped (nothing above 94%). Default, COUNTER, COMPARE, PARITY,
+AUTO and NO_PERKS runs before and after show only that noise. These are simulations, not playtests: they cannot say
+whether a shrugged special reads clearly on the stage or whether quicker attacks feel quicker.
 
 ## 4 Dec 2026: food ladder and named armour
 

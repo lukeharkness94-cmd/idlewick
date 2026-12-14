@@ -2,7 +2,8 @@
    (1) the skill opens at Combat 5, by level, and never counts towards Combat level;
    (2) the gauntlet is three courses of six stations at Athleticism 1, 15, 30, 45, 60 and 80, each with its own name and picture;
    (3) a lap pays Athleticism XP and the same into its course's stat; from Athleticism 5 a tenth more goes to the lowest stat;
-   (4) Speed raises accuracy and Dodge the defence roll in DQ.pstats, Recovery shortens the rest after a real defeat;
+   (4) Speed shortens the time between attacks, Dodge shrugs off a boss's special as an ordinary blow (owner, 13 Dec
+       2026: neither touches accuracy or the defence roll any more), Recovery shortens the rest after a real defeat;
    (5) the best lap at each station is kept, shown on its card, and survives a save;
    (6) a forecast changes nothing;
    (7) the page shows the three courses and the three stats, locked stations say only their level, nothing is clipped. */
@@ -29,7 +30,7 @@ const { chromium } = require('playwright');
       out.specs = D.ATH_ORDER.map(c => Q.workRig.specKey({ kind: 'course', id: c + ':1' })).join();
       out.lockedStation = Q.KIND_EXT.course.check('speed:15');
       /* (3) laps: Athleticism XP, the same into the stat, the stat's level rises */
-      const base = JSON.stringify(Q.pstats()), acc0 = Q.pstats().acc, def0 = Q.pstats().defRoll, rest0 = Q.defeatRest();
+      const base = JSON.stringify(Q.pstats()), int0 = Q.combatInterval(), rest0 = Q.defeatRest();
       out.started = !!Q.startAct('course', 'speed:1', { quiet: true }); out.label = Q.actLabel(); out.dur = Q.act && Q.act.dur;
       for (let i = 0; i < 12; i++) lap();
       out.count = Q.act ? Q.act.count : -1; out.xp = S.xp.athletics; out.speedXp = S.ath.xp.speed; out.speedLvl = Q.athLvl('speed'); out.laps = S.stats.laps; out.guide = (S.mast || {})['course:speed:1'] || 0;
@@ -40,10 +41,21 @@ const { chromium } = require('playwright');
       Q.stopAct(true); S.xp.athletics = Math.max(S.xp.athletics, D.XPF[5]); S.ath.xp = { speed: 5000, dodge: 100, recovery: 400 }; Q.fxDirty();
       Q.startAct('course', 'recovery:1', { quiet: true }); const a0 = S.xp.athletics; lap(); const got = S.xp.athletics - a0;
       out.cross = [Math.abs(S.ath.xp.recovery - 400 - got) < 1e-6, Math.abs(S.ath.xp.dodge - 100 - got * D.ATH_CROSS.share) < 1e-6, S.ath.xp.speed === 5000]; Q.stopAct(true);
-      /* (4) the stats reach the fight: accuracy, the defence roll, the rest after a defeat */
-      S.ath.xp = { speed: D.XPF[41], dodge: 0, recovery: 0 }; Q.fxDirty(); out.acc = Q.pstats().acc / acc0; out.defSame = Q.pstats().defRoll === def0;
-      S.ath.xp = { speed: 0, dodge: D.XPF[41], recovery: 0 }; Q.fxDirty(); out.def = Q.pstats().defRoll / def0; out.accSame = Q.pstats().acc === acc0;
-      S.ath.xp = { speed: 0, dodge: 0, recovery: 0 }; Q.fxDirty(); out.plain = JSON.stringify(Q.pstats()) === base; out.rest0 = rest0;
+      /* (4) the stats reach the fight: the time between attacks, boss specials, the rest after a defeat; never the rolls */
+      S.ath.xp = { speed: D.XPF[41], dodge: 0, recovery: 0 }; Q.fxDirty(); out.int = Q.combatInterval() / int0; out.speedRolls = JSON.stringify(Q.pstats()) === base; out.speedText = Q.combatSpeedText();
+      S.ath.xp = { speed: 0, dodge: D.XPF[41], recovery: 0 }; Q.fxDirty(); out.shrug = Q.athShrug(); out.dodgeRolls = JSON.stringify(Q.pstats()) === base && Q.combatInterval() === int0;
+      S.ath.xp = { speed: 0, dodge: D.XPF[99], recovery: 0 }; out.shrug99 = Q.athShrug(); S.ath.xp = { speed: D.XPF[99], dodge: 0, recovery: 0 }; out.int99 = Q.combatInterval() / int0;
+      S.ath.xp = { speed: 0, dodge: 0, recovery: 0 }; Q.fxDirty(); out.plain = JSON.stringify(Q.pstats()) === base && Q.combatInterval() === int0 && Q.athShrug() === 0; out.rest0 = rest0;
+      /* a live boss fight: a shrugged special lands as an ordinary blow (no special, a label instead); at Dodge 1 no
+         special is ever shrugged. Grubnash (War cry every 4th blow) with its hits cut to 1 and health raised so the fight runs on, no abilities */
+      { const m = D.MON.grubnash, keep = [m.max, m.hp, S.town]; m.max = 1; m.hp = 1e7; S.town = 'willowbrook';
+        Q.openingCombatNeed = () => null; S.settings.boardAuto = false; S.settings.autoAbil = false; S.abilities = []; S.settings.autoEat = false;
+        let specials = 0, shrugs = 0; Q.on('bossSpecial', () => specials++); Q.on('splat', (side, text) => { if (side === 'you' && text === 'Shrugged off') shrugs++; });
+        const fight = (shrug, n) => { const real = Q.athShrug; Q.athShrug = () => shrug; specials = shrugs = 0; S.hp = Q.maxHp();
+          const ok = !!Q.startAct('fight', 'grubnash', { quiet: true }); for (let i = 0; i < n && Q.act && Q.act.kind === 'fight'; i++) { S.hp = Q.maxHp(); Q.advanceTime(Q.act.dur); }
+          const fa = Q.fight ? Q.fight.ma : 0; Q.stopAct(true); Q.athShrug = real; return { ok, specials, shrugs, attacks: fa }; };
+        out.allShrug = fight(1, 160); out.noShrug = fight(0, 160);
+        [m.max, m.hp, S.town] = keep; S.settings.autoEat = true; S.hp = Q.maxHp(); }
       S.ath.xp.recovery = D.XPF[26]; Q.fxDirty(); out.rest26 = Q.defeatRest(); out.restWords = Q.restWords(out.rest26); out.gives = D.ATH_ORDER.map(k => Q.athGives(k)).join(' | ');
       S.ath.xp.recovery = D.XPF[99]; out.rest99 = Q.defeatRest(); S.ath.xp.recovery = D.XPF[26];
       /* (6) a forecast leaves the stats, the bests and the rest alone */
@@ -71,10 +83,15 @@ const { chromium } = require('playwright');
     assert.ok(r.xp > 0 && Math.abs(r.xp - r.speedXp) < 1e-6, `a lap pays the same into Speed: ${r.xp} / ${r.speedXp}`); assert.ok(r.speedLvl > 1 && r.speedLvl === r.lvl, 'Speed levels on the skills\' curve'); assert.equal(r.others, 0, 'only its own stat below Athleticism 5');
     assert.ok(r.best > 30 && r.best < 50, 'a best time near the 42 s par: ' + r.best); assert.ok(r.bestOnlyFalls && r.bestNow <= r.best, 'the best only falls');
     assert.deepEqual(r.cross, [true, true, true], 'cross-training: a tenth to the lowest stat, none to the others');
-    assert.ok(Math.abs(r.acc - 1.06) < 1e-9 && r.defSame, 'Speed 41: chance to hit +6% ' + r.acc); assert.ok(Math.abs(r.def - 1.06) < 1e-9 && r.accSame, 'Dodge 41: defence roll +6% ' + r.def);
+    assert.ok(Math.abs(r.int - .96) < .002 && r.speedRolls, 'Speed 41: 4% less time between attacks, the rolls untouched ' + r.int); assert.match(r.speedText, /4% faster from Speed/, r.speedText);
+    assert.ok(Math.abs(r.int99 - .902) < .002, 'Speed 99: 9.8% less time between attacks ' + r.int99);
+    assert.ok(Math.abs(r.shrug - .12) < 1e-9 && r.dodgeRolls, 'Dodge 41: a 12% chance to shrug off a special, nothing else ' + r.shrug); assert.ok(Math.abs(r.shrug99 - .294) < 1e-9, 'Dodge 99: 29.4% ' + r.shrug99);
     assert.ok(r.plain, 'at level 1 in all three the hero is exactly as before');
+    assert.ok(r.allShrug.ok && r.noShrug.ok, 'the boss fight starts ' + JSON.stringify([r.allShrug, r.noShrug]));
+    assert.ok(r.noShrug.specials >= 3 && r.noShrug.shrugs === 0, 'untrained, the specials land: ' + JSON.stringify(r.noShrug));
+    assert.ok(r.allShrug.attacks >= 10 && r.allShrug.specials === 0 && r.allShrug.shrugs >= 3, 'shrugged, every special lands as an ordinary blow: ' + JSON.stringify(r.allShrug));
     assert.equal(r.rest0, 300000); assert.equal(r.rest26, 240000, 'Recovery 26: 20% off'); assert.equal(r.restWords, '4 min'); assert.ok(r.rest99 >= 60000 && r.rest99 < 70000, 'Recovery 99 still rests about a minute: ' + r.rest99);
-    assert.match(r.gives, /^Chance to hit \+0\.15% a level \| Enemies miss more \+0\.15% a level \| Recover from a defeat in 4 min$/, r.gives);
+    assert.match(r.gives, /^Attack speed \+0\.1% a level \| Chance to shrug off a boss special \+0\.3% a level \| Recover from a defeat in 4 min$/, r.gives);
     assert.ok(r.forecastKept, 'a forecast changes nothing');
     assert.ok(r.fight, 'the fight starts'); assert.equal(r.recoveryLeft <= 240000 && r.recoveryLeft > 239000, true, 'a real defeat rests for the shortened time: ' + r.recoveryLeft + ' ' + r.stop); assert.match(r.stop, /No fighting for 4 min\./);
     assert.ok(r.saved && r.oldSave && r.badSave, 'saves keep the stats, older saves load, broken state is mended ' + JSON.stringify([r.saved, r.oldSave, r.badSave]));
@@ -86,7 +103,7 @@ const { chromium } = require('playwright');
       pics: q('#view .illustrated-card .choice-art img').every(i => i.getAttribute('src')), row: !!document.querySelector('#skilldock [data-skill="athletics"], #skilldock [data-a="athletics"]'),
       clipped: q('#view .ath-tabs .lr-c-name, #view .ath-stat .ath-k, #view .illustrated-card b, #view .task-primary').filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 30)), doc: document.documentElement.scrollHeight <= innerHeight + 1 }; });
     assert.deepEqual(page.tabs, ['The Bags', 'The Pendulum', 'The Haul']); assert.equal(page.on, 'The Bags');
-    assert.deepEqual(page.stats, ['Speed 21To hit +3%', 'Dodge 12Dodge +1.6%', 'Recovery 26Recover in 4 min'], JSON.stringify(page.stats));
+    assert.deepEqual(page.stats, ['Speed 21Attack speed +2%', 'Dodge 12Shrug off +3.3%', 'Recovery 26Recover in 4 min'], JSON.stringify(page.stats));
     assert.deepEqual(page.cards, ['Flour sack', 'Sand bag', 'Leather bag', '???', '???', '???'], 'open stations first, locked ones unnamed'); assert.ok(page.locked.every(t => /^\?\?\? ?Lv (45|60|80)( · \d+ to go)?$/.test(t)), 'a locked card shows only its level: ' + JSON.stringify(page.locked));
     assert.ok(page.pics && page.row, 'every card has its picture; the rail has its row'); assert.deepEqual(page.clipped, [], 'no clipped label'); assert.ok(page.doc, 'the page fits the window at 1280 x 720');
     /* a locked station tells nothing about itself when selected */

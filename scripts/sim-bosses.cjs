@@ -14,19 +14,23 @@ const ctx = vm.createContext({ console, Math: math, Date, JSON, performance: { n
   document: { querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, createElement: el, body: el(), addEventListener() {} } });
 ctx.window = ctx;
 const load = n => vm.runInContext(fs.readFileSync(path.join(root, n + '.js'), 'utf8'), ctx, { filename: n });
-['util', 'data', 'creatures_expanded', ...(process.env.CHAMPS ? ['creature_roster'] : []), 'skill_expansion_data', 'data2', 'data3', 'economy', 'state', 'audio'].forEach(load);
+/* ATH=30: the hero has Athleticism and all three of its stats (Speed, Dodge, Recovery) at that level (js/athletics.js);
+   without it Athleticism is not loaded, which is the same as a hero at 1 in all three */
+const ATH = +process.env.ATH || 0;
+['util', 'data', 'creatures_expanded', ...(process.env.CHAMPS ? ['creature_roster'] : []), 'skill_expansion_data', 'data2', 'data3', 'economy', ...(ATH ? ['athletics_data'] : []), 'state', 'audio'].forEach(load);
 const q = ctx.DQ; q.notify = q.pulse = q.floatAt = q.flash = q.burstAt = q.burstEl = q.toast = q.go = q.splat = () => {};
 ['engine', 'systems', 'plan', 'meta'].forEach(load);
 q.ui = { V: {}, DO: {}, B: {}, homeSections: [], render() {}, tabState: () => null }; q.tips = { item: () => '' }; q.goals = () => [];
 ['research', 'journey'].forEach(load);
 /* the same gameplay systems the shipped page composes on top: field guide, enchantments, adventures, companion tricks */
 if (process.env.CHAMP_TUNE) q.data.CHAMPION_TUNE = JSON.parse(process.env.CHAMP_TUNE);
-for (const n of ['secret_recipes', 'lore', 'hunting', 'minibosses', 'towers', 'champions_data', 'museum', 'bestiary', 'skill_expansion', 'adventures', 'companions', 'preparation_roles', 'muse_tactics', 'combat_board', 'ability_triggers', ...(process.env.NO_PERKS ? [] : ['skill_perks'])]) { try { load(n); } catch (e) { console.error('sim-bosses: could not load ' + n + ': ' + e.message); process.exit(1); } }
+for (const n of ['secret_recipes', 'lore', 'hunting', 'minibosses', 'towers', 'champions_data', 'museum', 'bestiary', 'skill_expansion', 'adventures', 'companions', 'preparation_roles', 'muse_tactics', 'combat_board', 'ability_triggers', ...(ATH ? ['athletics'] : []), ...(process.env.NO_PERKS ? [] : ['skill_perks'])]) { try { load(n); } catch (e) { console.error('sim-bosses: could not load ' + n + ': ' + e.message); process.exit(1); } }
 const D = q.data;
 /* AUTO=1: the board's Auto picks abilities (and a spell, with runes) for each boss; otherwise the loadouts below stand */
 /* HAND=1 runs each boss three ways (mode: plain, auto, hand); see the end of this file */
 let mode = null, leanFood = null;
-{ const ns = q.newState; q.newState = (...a) => { const s = ns(...a); s.settings.boardAuto = mode ? mode === 'auto' : !!process.env.AUTO; return s; }; }
+{ const ns = q.newState; q.newState = (...a) => { const s = ns(...a); s.settings.boardAuto = mode ? mode === 'auto' : !!process.env.AUTO;
+  if (ATH) { s.xp.athletics = D.XPF[ATH]; s.ath = { xp: { speed: D.XPF[ATH], dodge: D.XPF[ATH], recovery: D.XPF[ATH] }, best: {} }; } return s; }; }
 if (process.env.MELEE_K) D.STYLE_TUNE.meleeLevel = +process.env.MELEE_K;
 /* REPS=12: forecasts per row (24 fights each; 4 = 96 fights, the default) for a steadier figure while tuning */
 const REPS = +process.env.REPS || 4;

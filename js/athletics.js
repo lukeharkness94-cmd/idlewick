@@ -1,13 +1,15 @@
 /* Idlewick: Athleticism (combat rework step 4 of 8; owner, 4 Dec 2026; data in js/athletics_data.js, stations drawn in
    js/work_rig.js, tests/athletics.cjs).
 
-   The gauntlet has three courses and each trains a stat of its own: the Bags build Speed (chance to hit), the Pendulum
-   builds Dodge (enemies miss more) and the Haul builds Recovery (a shorter rest after a defeat). A lap is an ordinary
+   The gauntlet has three courses and each trains a stat of its own: the Bags build Speed (quicker attacks), the Pendulum
+   builds Dodge (a chance to shrug off a boss's special) and the Haul builds Recovery (a shorter rest after a defeat).
+   Speed and Dodge had overlapped accuracy and Defence until the owner gave them their own jobs (13 Dec 2026). A lap is an ordinary
    repeating task: it pays Athleticism XP and the same XP into its course's stat, which levels on the skills' own curve
    (D.XPF, 1 to 99). The three stats and the best lap at each station are all that is saved (S.ath).
 
-   The stats reach the game in three places only: DQ.pstats' accuracy and defence roll (js/engine.js, DQ.athMult) and the
-   rest after a defeat (die(), DQ.defeatRest). Athleticism never counts towards Combat level. A lap's time is rolled
+   The stats reach the game in three places only: the time between attacks (DQ.combatInterval, DQ.athMult('speed')),
+   the roll that turns a special into an ordinary blow (monsterAttack, DQ.athShrug) and the rest after a defeat (die(),
+   DQ.defeatRest). Athleticism never counts towards Combat level. A lap's time is rolled
    with the game's dice and never in a forecast. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, esc = Q.esc || (s => String(s));
@@ -25,17 +27,21 @@ const Z = () => { const s = S(), z = s.ath; return z && z.xp && z.best && STATS.
 Q.athXp = stat => (S() && (D.ATH || {})[stat] ? Z().xp[stat] : 0) || 0;
 Q.athLvl = stat => (D.ATH || {})[stat] ? D.lvlOf(Q.athXp(stat)) : 1;
 Q.athPct = stat => { const l = Q.athLvl(stat); if (l >= 99) return 100; const a = D.XPF[l], b = D.XPF[l + 1]; return Math.max(0, Math.min(100, (Q.athXp(stat) - a) / (b - a) * 100)); };
-/* Speed and Dodge multiply the hero's accuracy and defence roll (js/engine.js DQ.pstats) */
 const FX = () => D.ATH_FX || {}; // athletics_data.js; without it the stats give nothing
-Q.athMult = stat => stat === 'speed' || stat === 'dodge' ? 1 + (FX()[stat] || 0) * (Q.athLvl(stat) - 1) : 1;
+/* Speed multiplies the time between the hero's attacks (js/engine.js DQ.combatInterval): 1 at Speed 1, 0.902 at 99.
+   Every other stat multiplies nothing. */
+Q.athMult = stat => stat === 'speed' ? 1 - (FX().speed || 0) * (Q.athLvl('speed') - 1) : 1;
+/* Dodge is the chance that a boss's, mini-boss's or tower boss's special lands as an ordinary blow instead
+   (js/engine.js monsterAttack): 0 at Dodge 1, 29.4% at 99 */
+Q.athShrug = () => Math.max(0, (FX().dodge || 0) * (Q.athLvl('dodge') - 1));
 /* Recovery shortens the rest after a defeat (js/engine.js die()) */
 Q.defeatRest = () => Math.round(REST * (1 - (FX().recovery || 0) * (Q.athLvl('recovery') - 1)) / 1000) * 1000;
 Q.restWords = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60; return m && r ? `${m} min ${r} s` : m ? `${m} min` : `${r} s`; };
 const pct = v => { const p = Math.round(v * 1000) / 10; return (Number.isInteger(p) ? p : p.toFixed(1)) + '%'; };
 /* what a stat gives right now, in plain words */
 /* at +0 the line says what a level gives, never a bare "+0%" (sweep, 12 Dec 2026) */
-const gain = stat => { const v = Q.athMult(stat) - 1; return v > 0 ? '+' + pct(v) : '+' + Math.round((FX()[stat] || 0) * 10000) / 100 + '% a level'; };
-Q.athGives = stat => stat === 'speed' ? `Chance to hit ${gain('speed')}` : stat === 'dodge' ? `Enemies miss more ${gain('dodge')}` : `Recover from a defeat in ${Q.restWords(Q.defeatRest())}`;
+const gain = stat => { const v = stat === 'speed' ? 1 - Q.athMult('speed') : stat === 'dodge' ? Q.athShrug() : 0; return v > 0 ? '+' + pct(v) : '+' + Math.round((FX()[stat] || 0) * 10000) / 100 + '% a level'; };
+Q.athGives = stat => stat === 'speed' ? `Attack speed ${gain('speed')}` : stat === 'dodge' ? `Chance to shrug off a boss special ${gain('dodge')}` : `Recover from a defeat in ${Q.restWords(Q.defeatRest())}`;
 const lowest = () => STATS.reduce((a, b) => Q.athXp(b) < Q.athXp(a) ? b : a);
 const train = (stat, xp) => { const z = Z(), before = Q.athLvl(stat); z.xp[stat] = Math.min(CAP, z.xp[stat] + xp); const now = Q.athLvl(stat);
   if (now > before) { Q.fxDirty && Q.fxDirty(); if (!Q.sim.on && !Q.forecasting) Q.log(`${D.ATH[stat].stat} ${now}: ${Q.athGives(stat).replace(/^[A-Z]/, c => c.toLowerCase())}.`, 'good'); } };
@@ -85,11 +91,11 @@ UI.B.athlvl = (e, a) => set(e, Q.athLvl(a));
 UI.B.athbar = (e, a) => { const w = Q.athPct(a).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; };
 /* the course button's short line (wrap sweep, 12 Dec 2026): the full sentence is the button's tooltip and the level-up log */
 Q.athShort = stat => { if (stat === 'recovery') return `Recover in ${Q.restWords(Q.defeatRest())}`;
-  const g = gain(stat); return g.endsWith('a level') ? g : `${stat === 'speed' ? 'To hit' : 'Dodge'} ${g}`; }; /* untrained: the stat's name above says what grows */
+  const g = gain(stat); return g.endsWith('a level') ? g : `${stat === 'speed' ? 'Attack speed' : 'Shrug off'} ${g}`; }; /* untrained: the stat's name above says what grows */
 UI.B.athgives = (e, a) => set(e, Q.athShort(a));
 UI.B.athbest = (e, a) => set(e, Q.athBest(a) ? 'Course record ' + secs(Q.athBest(a)) : 'No lap yet');
 const statRow = (k, cur) => { const C = D.ATH[k];
-  return `<span class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? 'Each level adds 0.15% to your chance to hit.' : 'Each level makes enemies 0.15% more likely to miss you.'}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></span>`; };
+  return `<span class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? `Attack speed +${Math.round((FX().speed || 0) * 1000) / 10}% a level.` : `Chance to shrug off a boss special +${Math.round((FX().dodge || 0) * 1000) / 10}% a level (mini-bosses and tower bosses too). It lands as an ordinary blow.`}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></span>`; };
 UI.V.athletics = () => {
   if (!Q.skillUnlocked('athletics')) return UI.lockedPage('athletics');
   const act = Q.act && Q.act.kind === 'course' && row(Q.act.id);

@@ -1787,14 +1787,19 @@ Athleticism (`js/athletics_data.js`, `js/athletics.js`): a rail skill opened at 
 courses of six stations (Athleticism 1, 15, 30, 45, 60, 80; activity kind `course`, ids like `speed:1`): the Bags
 (`SPEC.jab`) build Speed, the Pendulum (`SPEC.duck`) builds Dodge, the Haul (`SPEC.lift`) builds Recovery. Saved state
 is `S.ath = { xp: { speed, dodge, recovery }, best: {} }`; each stat is a level of its tally on the skills' curve. Speed
-multiplies accuracy and Dodge the defence roll by 1 + 0.0015 a level above 1 (`DQ.athMult`, two lines in `DQ.pstats`);
+takes 0.1% a level above 1 off the time between attacks (`DQ.athMult('speed')`, a factor in `DQ.combatInterval`, so the
+fight's action length, time away, forecasts and the stage all follow it; `DQ.combatSpeedText` names it) and Dodge is a
+0.3% a level chance that a boss's, mini-boss's or tower boss's special lands as an ordinary blow (`DQ.athShrug`, rolled
+with the game's dice in `monsterAttack` after Shield Bash and Arcane Ward have had their say; a "Shrugged off" label
+rides on the blow; no roll at Dodge 1). Neither touches accuracy or the defence roll any more (13 Dec 2026, from
+docs/redundancy-matrix.md);
 Recovery takes 0.8% a level off the rest after a defeat (`DQ.defeatRest`, read in `die()`), so Recovery 99 rests 65
 seconds. Laps roll a time around the station's par with the game's dice, never in a forecast; the best is kept per
 station. Cross-training at Athleticism 5 sends a tenth of each lap to the lowest stat. Perks every five levels (Light
 feet, Deep lungs), ten depth steps (all things the gauntlet already opens), an eight-milestone ladder, a field-guide
 page per course, a workshop rank (Lap slate), a yard district and its work-scene marks and life. No mastery guild yet.
-The boss sims do not load Athleticism, so a plain hero is unchanged; a hero who has trained Speed and Dodge is stronger
-than the sims assume (about +15% accuracy and defence roll at 99 each). `tests/athletics.cjs`. Next: step 5.
+The boss sims load Athleticism only with `ATH=<level>` (all three stats at that level), so a plain hero is unchanged;
+docs/combat-balance.md has the gate figures at Athleticism 30 and 60. `tests/athletics.cjs`. Next: step 5.
 
 ## Combat rework, steps 5 and 7 of 8 (4 December)
 
@@ -2072,3 +2077,21 @@ Stages are Ruined, Work started, Halfway there, Nearly finished, Restored (no wa
 names a site's place ("the old archive"); letters, world events, the damaged-building row and the boss checklist cut
 the name the same way (they read "the Dig out the old archive"). The delivery
 tooltip says the crew's loaf comes when a line is all in. `tests/town-lines.cjs` (Node) pins the rules.
+
+## Athleticism's Speed and Dodge get their own jobs (13 Dec 2026)
+
+Owner: "Fix all three" (docs/redundancy-matrix.md). Speed was more accuracy and Dodge more defence roll; now:
+
+- Speed: attack speed +0.1% a level above 1 (`D.ATH_FX.speed`), a factor in `DQ.combatInterval` through
+  `DQ.athMult('speed')`, so the fight's action length, tracking, time away, forecasts and the stage all follow the one
+  number; `DQ.combatSpeedText` adds "N% faster from Speed".
+- Dodge: a +0.3% a level chance (`D.ATH_FX.dodge`, `DQ.athShrug`, 29.4% at 99) that a boss's, mini-boss's or tower
+  boss's special lands as an ordinary blow. `monsterAttack` rolls it with the game's dice after Shield Bash and Arcane
+  Ward (so they are never wasted) and before anything else; a shrugged special is an ordinary attack in every way (it
+  can miss, no freeze or hex, no `bossSpecial` event, no Brace or special-guard reductions). A "Shrugged off" label
+  (kind `resist`, not `miss`) rides on the blow, so the stage plays one ordinary attack. No roll at Dodge 1.
+- `DQ.pstats` no longer reads Athleticism. Words: the course lines, the stat tooltips and short lines, the help text
+  and the level-15 milestone.
+- Evidence: `ATH=<level> node scripts/sim-bosses.cjs` (new); docs/combat-balance.md has the gates at Athleticism 1, 30
+  and 60 under both rules. Tests: `tests/athletics.cjs` (the interval, the chance, a live boss fight with every special
+  shrugged and with none).

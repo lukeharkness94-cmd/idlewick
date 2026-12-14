@@ -1,7 +1,9 @@
 /* Idlewick: Athleticism, data (combat rework step 4 of 8; owner, 4 Dec 2026: "athleticism should be its own skill with
    the gauntlet suggested. Increasing different areas in the gauntlet builds speed, dodge, recovery. Speed increases
    your chance of hitting, dodge increases your chance of attacks missing you and recovery increases your speed after
-   defeat"). Behaviour, the page and the saved state are in js/athletics.js; the stations are drawn in js/work_rig.js.
+   defeat"). The owner gave Speed and Dodge jobs of their own (13 Dec 2026, "Fix all three", docs/redundancy-matrix.md):
+   Speed now makes attacks quicker and Dodge shrugs off boss specials, so neither repeats accuracy or Defence.
+   Behaviour, the page and the saved state are in js/athletics.js; the stations are drawn in js/work_rig.js.
 
    One skill in the rail's skill list, outside Combat level (DQ.combatLvl never reads it). It opens at Combat 5, by
    level, never by a quest. The gauntlet is three courses, each training one stat of its own, each with six stations
@@ -18,8 +20,8 @@ D.ATH_TIERS = [[1, 36, 4400], [15, 76, 4800], [30, 136, 5200], [45, 200, 5600], 
 /* a course: the stat it trains, what the stat does, its work spec (js/work_rig.js) and its six stations
    [variant, name, par time in seconds, description] */
 D.ATH = {
-  speed: { id: 'speed', name: 'The Bags', stat: 'Speed', spec: 'jab', verb: 'Punching', gives: 'Chance to hit', col: '#e0703a',
-    text: 'Quick fists on a hanging bag. Builds Speed: your chance to hit.',
+  speed: { id: 'speed', name: 'The Bags', stat: 'Speed', spec: 'jab', verb: 'Punching', gives: 'Attack speed', col: '#e0703a',
+    text: 'Quick fists on a hanging bag. Builds Speed: you attack a little quicker.',
     rows: [
       ['flour', 'Flour sack', 42, 'An old flour sack on a rope. It leaks a little every time you hit it.'],
       ['sand', 'Sand bag', 46, 'Canvas packed with river sand. It hits your wrists back.'],
@@ -27,8 +29,8 @@ D.ATH = {
       ['twin', 'Twin bags', 55, 'Two bags on one beam. One of them is always behind your hands.'],
       ['chain', 'Chain bag', 61, 'Iron links under the leather. Your knuckles will have opinions.'],
       ['runed', 'Runed bag', 68, 'Somebody cut a rune into it. Now it leans out of the way.']] },
-  dodge: { id: 'dodge', name: 'The Pendulum', stat: 'Dodge', spec: 'duck', verb: 'Ducking', gives: 'Enemies miss more', col: '#5aa0c8',
-    text: 'Guard up, then down and back under a swinging weight. Builds Dodge: enemies miss you more.',
+  dodge: { id: 'dodge', name: 'The Pendulum', stat: 'Dodge', spec: 'duck', verb: 'Ducking', gives: 'Shrug off a boss special', col: '#5aa0c8',
+    text: 'Guard up, then down and back under a swinging weight. Builds Dodge: a chance to shrug off a boss\u2019s special attack.',
     rows: [
       ['sack', 'Straw sack', 45, 'A sack of straw on a long rope. Mostly it tickles.'],
       ['pine', 'Pine log', 49, 'A peeled pine log on two ropes. Slow, polite and still a log.'],
@@ -50,8 +52,10 @@ D.ATH_ORDER = ['speed', 'dodge', 'recovery'];
 D.ATH_STATIONS = {};
 for (const c of D.ATH_ORDER) { const C = D.ATH[c];
   C.rows = C.rows.map(([v, name, par, text], i) => { const [lvl, xp, t] = D.ATH_TIERS[i], row = { id: c + ':' + lvl, course: c, v, name, par, text, lvl, xp, t, tier: i }; D.ATH_STATIONS[row.id] = row; return row; }); }
-/* what each stat level gives (js/athletics.js applies them, one place each in js/engine.js) */
-D.ATH_FX = { speed: .0015, dodge: .0015, recovery: .008 };
+/* what each stat level above 1 gives (js/athletics.js applies them, one place each in js/engine.js): Speed takes 0.1% off
+   the time between your attacks (9.8% at 99), Dodge is a 0.3% chance to shrug off a boss's, mini-boss's or tower boss's
+   special as an ordinary blow (29.4% at 99), Recovery takes 0.8% off the rest after a defeat */
+D.ATH_FX = { speed: .001, dodge: .003, recovery: .008 };
 /* cross-training (Athleticism 5): a tenth of a lap's XP also goes to your lowest stat */
 D.ATH_CROSS = { lvl: 5, share: .1 };
 

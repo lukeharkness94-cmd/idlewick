@@ -843,16 +843,19 @@ dated line to the history file.
   tile says when it acts ("Every 4th attack", "Foe below half"). Saved preparations keep the triggers and Opening Move.
 - **Athleticism** (owner, 4 Dec 2026: "athleticism should be its own skill with the gauntlet ... builds speed, dodge,
   recovery"; `js/athletics_data.js`, `js/athletics.js`, `tests/athletics.cjs`): a rail skill of its own, opened at
-  Combat 5, never part of Combat level. The gauntlet is three courses, each training one stat: the Bags build Speed
-  (chance to hit +0.15% a level, `DQ.pstats` accuracy), the Pendulum builds Dodge (enemies miss more, +0.15% a level on
-  the defence roll) and the Haul builds Recovery (recovering from a defeat, five minutes, 0.8% shorter a level; while recovering the hero
+  Combat 5, never part of Combat level. The gauntlet is three courses, each training one stat, none of them a repeat of
+  accuracy or Defence (owner, 13 Dec 2026: "Fix all three"): the Bags build Speed (attack speed +0.1% a level, 9.8% less
+  time between attacks at 99, `DQ.athMult('speed')` in `DQ.combatInterval`), the Pendulum builds Dodge (chance to shrug
+  off a boss's, mini-boss's or tower boss's special +0.3% a level, 29.4% at 99, `DQ.athShrug`: the special lands as an
+  ordinary blow, which can miss and leaves no freeze or hex; no roll at Dodge 1) and the Haul builds Recovery (recovering from a defeat, five minutes, 0.8% shorter a level; while recovering the hero
   can't fight, drill or scout but every other task runs at half speed and queued skills carry on: `DQ.restBars`,
   `DQ.REST_SLOW`, owner 4 Dec 2026;
   `DQ.defeatRest`). Each course has six stations at Athleticism 1, 15, 30, 45, 60 and 80 (`D.ATH`, kind `course`),
   each with its own name, line and drawing; a lap pays Athleticism XP and the same into its stat (`S.ath.xp`, levelled
   on `D.XPF`), and from Athleticism 5 a tenth more into the lowest stat. Each lap rolls a time around the station's par
   (quicker with the stat) and the best per station is kept (`S.ath.best`) and shown on its card. The stats reach the
-  game only through `DQ.athMult` and `DQ.defeatRest`; a new stat effect needs the boss sims re-run. A new station needs
+  game only through `DQ.athMult`, `DQ.athShrug` and `DQ.defeatRest`; a new stat effect needs the boss sims re-run
+  (`ATH=30 node scripts/sim-bosses.cjs`: trained Athleticism must not skip a boss gate). A new station needs
   a variant in the work rig's painters (`STATION`, `SWING`, `WEIGHT`) and a row in `D.ATH`.
 - **The three ladders** (owner, 4 Dec 2026; `js/combat_trials.js`, `tests/combat-trials.cjs`): Melee has the Duelling
   circuit, Ranged the Shooting match, Magic the Examination (a tab on each page): five ranks (skill 20, 40, 60, 75, 90)
