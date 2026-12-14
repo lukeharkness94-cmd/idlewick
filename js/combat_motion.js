@@ -228,10 +228,23 @@ const LOCKED = new Set(['death', 'dead', 'defeat']);
 const begin = (f, state, at, o = {}) => {
   const c = f.cur; if (LOCKED.has(c.state) && !o.revive) return false;
   if (f.last && !calm()) f.blend = { from: f.last, t0: at, ms: (o.blend != null ? o.blend : BLEND) * 1000 }; else f.blend = null;
+  if (f.role === 'foe' && (state === 'death' || state === 'approach')) f.seenAt = null;
+  if (f.role === 'foe' && state === 'approach') f.el?.classList.remove('cm-gone');
   f.cur = { state, t0: at, o }; f.frozen = null; f.key = ''; note({ who: f.role, state, id: f.id || '' }); return true; };
 /* a state starts at its moment by the clock the hit numbers use (a timer), not at the next frame, so a flinch and its
    number always share the frame they first appear on */
-const promote = (f, now) => { while (f.queue.length && f.queue[0].at <= now + 1) { const q = f.queue.shift(); if (now - q.at > 2500 && !LOCKED.has(q.state)) continue; begin(f, q.state, q.at, q.o); } };
+const promote = (f, now) => {
+  while (f.queue.length && f.queue[0].at <= now + 1) {
+    const q = f.queue[0];
+    // A slow frame can cover the entire walk-in. Count visible time from an actual
+    // paint, never from the scheduled spawn. Only the presentation waits.
+    if (q.state === 'death' && f.el?.isConnected && !calm() && live() && now - q.at < 1500 &&
+        (!f.seenAt || now - f.seenAt < 320)) return;
+    f.queue.shift();
+    if (now - q.at > 2500 && !LOCKED.has(q.state)) continue;
+    begin(f, q.state, q.state === 'death' ? now : q.at, q.o);
+  }
+};
 const schedule = (f, state, at, o = {}) => { f.queue.push({ state, at, o }); f.queue.sort((a, b) => a.at - b.at); setTimeout(() => { promote(f, pnow()); wake(); }, Math.max(0, at - pnow())); };
 const poseFor = (f, state, t, o) => {
   if (f.role === 'hero') return CM.heroPose(f.move || 'slash', state, t, Object.assign({ shield: !!(f.W && f.W.shield), lunge: f.lunge }, o));
@@ -289,7 +302,7 @@ const bindHero = (el, arena) => { const f = F.hero; f.el = el; f.arena = arena; 
   setupOut(f, RW * HERO_DETAIL, RH * HERO_DETAIL, 0, 0, false); f.ready = true; M.relayout = true; };
 const bindFoe = (el, arena) => {
   const f = F.foe, id = el.dataset.creature, m = D.MON[id]; f.el = el; f.arena = arena;
-  if (f.id !== id) { /* a new creature: its own body, size and timings */
+  if (f.id !== id) { f.seenAt = null; /* a new creature: its own body, size and timings */
     const a = CM.archetypeOf(m, D); Object.assign(f, { id, m, arch: a.arch, tier: a.tier, times: CM.timesOf(a.arch, a.tier), kind: CM.attackKind(m, a.arch), blocker: CM.BLOCKERS.test(id + ' ' + (m && m.name)) || a.arch === 'giant', size: Q.realSize('creature', id) });
     f.close = CM.closeUp(m, f.size);
     f.cur = { state: 'idle', t0: pnow(), o: {} }; f.queue = []; f.blend = null; f.frozen = null; f.last = null;
@@ -462,6 +475,16 @@ const live = () => M.enabled && !quiet() && !document.hidden && UI.view === 'com
 const ensure = () => { bindAll(); return !!(F.hero.el || F.foe.el); };
 const heroCtx = () => { const st = (Q.pstats && Q.pstats().style) || 'melee', sty = (S().style || {})[st]; return { move: F.hero.move || 'slash', shield: !!(F.hero.W && F.hero.W.shield), defensive: sty === 'defensive', maxHp: Q.maxHp ? Q.maxHp() : 0, blocker: F.foe.blocker, dist: M.geom ? M.geom.gap / (M.geom.k || 5) + BODY_FRONT - 6 : 30 }; };
 M.lastHeroImpact = 0; M.foeImpactAt = 0; M.heroBusyUntil = 0;
+// Finish an interrupted entrance before a strike or projectile can target it.
+const arrive = (f, now) => {
+  if (!f.ready || !f.el || calm()) return;
+  if (f.cur.state === 'approach') begin(f, 'idle', now, { blend: 0 });
+  if (LOCKED.has(f.cur.state)) return;
+  f.el.classList.remove('cm-gone');
+  const pose = step(f, now);
+  drawFoe(f, pose); place(f, pose, f.s);
+  if (!f.seenAt && M.foeShown().visible) f.seenAt = now;
+};
 const heroAttack = (p, t0, w) => {
   const h = F.hero, f = F.foe, mv = h.move || 'slash', H = T.hero[mv], imp = t0 + p.impact * 1000;
   /* the next creature of the same kind is already in the fight (no tracking between them) while the last one still
@@ -471,20 +494,29 @@ const heroAttack = (p, t0, w) => {
      before the shot leaves the weapon (or the blade lands), its walk quickened (up to 3.5x) when there is too little time */
   const arriveBy = SHOT.has(mv) ? t0 + H.release * 1000 - 40 : imp - 120;
   if (f.el && (f.cur.state === 'death' || f.cur.state === 'dead') && Q.fight && Q.fight.id === f.id && !(Q.fight.tracking > 0) && !calm()) {
-    const tm = f.times || CM.timesOf(f.arch, f.tier), walk = (tm.approach || .8) * 1000, go = Math.max(t0, arriveBy - walk);
-    const k = Math.min(3.5, Math.max(1, walk / Math.max(1, arriveBy - go)));
-    f.queue = f.queue.filter(q => q.at < go && q.state !== 'death'); f.deadUntil = Math.min(f.deadUntil || 0, go);
-    if (go <= t0 + 1) begin(f, 'approach', t0, { revive: true, blend: 0, k }); else schedule(f, 'approach', go, { revive: true, blend: 0, k });
-    M.stats.cutIn = (M.stats.cutIn || 0) + 1; }
-  else if (f.el && f.cur.state === 'approach' && !calm()) { /* already walking in: hurry the rest of the walk if it would end late */
-    const c = f.cur, k0 = c.o.k || 1, len = lenOf(f, c) * 1000, tp = Math.max(0, t0 - c.t0) * k0, left = len - tp, room = arriveBy - t0;
-    if (left > 0 && left / k0 > room) { const k = Math.min(3.5, Math.max(k0, left / Math.max(1, room))); c.o = Object.assign({}, c.o, { k }); c.t0 = t0 - tp / k; M.stats.hurried = (M.stats.hurried || 0) + 1; } }
+    // A quick rematch gets a short entrance from nearby, never the prior corpse.
+    f.queue.length = 0;
+    f.deadUntil = t0;
+    begin(f, 'approach', t0, { revive: true, blend: 0, k: 3.5, from: 12 });
+    M.stats.cutIn = (M.stats.cutIn || 0) + 1;
+  }
+  if (f.el && f.cur.state === 'approach' && !calm()) {
+    const c = f.cur, elapsed = Math.max(0, t0 - c.t0) * (c.o.k || 1);
+    const left = lenOf(f, c) * 1000 - elapsed, room = Math.min(arriveBy, imp - 350) - t0;
+    if (room < 80 || left <= 0) arrive(f, t0);
+    else {
+      const k = Math.max(c.o.k || 1, left / room);
+      c.o = { ...c.o, k }; c.t0 = t0 - elapsed / k;
+      M.stats.hurried = (M.stats.hurried || 0) + 1;
+      later(t0 + room, () => { if (f.cur === c) arrive(f, pnow()); });
+    }
+  }
   if (!begin(h, 'attack', t0)) return;
   UI.impactUntil = Math.max(UI.impactUntil || 0, imp); M.lastHeroImpact = imp; M.heroBusyUntil = t0 + CM.heroLen(mv) * 1000; M.stats.plans++;
   if (SHOT.has(mv)) {
     const magic = mv === 'staff' || mv === 'wand';
     expect(magic ? 'cast' : 'bow', t0 + H.release * 1000);
-    later(t0 + H.release * 1000, () => { const P = CM.heroPose(mv, 'attack', H.release), lp = launchOf(P, h.W), a = heroPoint(lp[0], lp[1]), b = foeChest(); if (!a || !b || !fx.cv) return;
+    later(t0 + H.release * 1000, () => { if (f.cur.state === 'approach') arrive(f, pnow()); const P = CM.heroPose(mv, 'attack', H.release), lp = launchOf(P, h.W), a = heroPoint(lp[0], lp[1]), b = foeChest(); if (!a || !b || !fx.cv) return;
       shoot(mv === 'bow' ? 'arrow' : mv === 'throw' ? 'knife' : mv === 'crossbow' ? 'quarrel' : 'bolt', toFx(a[0], a[1]), toFx(b[0] + (p.hit ? 0 : -14), b[1] + (p.hit ? 0 : -8)), t0 + H.release * 1000, imp, spellCol()); });
   } else { expect(p.hit ? 'hit' : 'miss', imp); quietSfx('swish', t0 + H.strike[0] * 1000); }
   /* the creature answers when the blow arrives: hit, it flinches by the blow's weight; missed, it dodges or blocks */
@@ -600,7 +632,9 @@ const tick = (dt, now) => {
   if (f.el && (f.cur.state === 'dead' || f.cur.state === 'death') && Q.fight && Q.fight.id === f.id && Q.fight.hp > 0 && t0 > Math.min((f.deadUntil || 0) + 80, (f.diedAt || 0) + lenOf(f, { state: 'death', o: {} }) * 1000 + 80)) { if (tracking) { f.waitTrack = true; begin(f, 'idle', t0, { revive: true, blend: 0 }); f.el.classList.remove('cm-gone'); } else begin(f, 'approach', t0, { revive: true, blend: 0 }); }
   if (f.el) f.el.classList.toggle('cm-gone', f.cur.state === 'dead' && t0 > (f.deadUntil || 0) - 260 && !calm());
   if (h.el && h.ready) { const P = step(h, t0); drawHero(h, P); place(h, P, h.k); }
-  if (f.el && f.ready) { const P = step(f, t0); drawFoe(f, P); place(f, P, f.s); }
+  if (f.el && f.ready) { const P = step(f, t0); drawFoe(f, P); place(f, P, f.s);
+    if (!f.seenAt && !LOCKED.has(f.cur.state) && M.foeShown().visible) f.seenAt = t0;
+  }
   drawFx(t0);
   M.stats.frames++; M.stats.busyMs += pnow() - t0;
   /* keep running while anything is going on or a fight is on the stage (idle life); stop when the stage is still */
