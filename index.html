@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-project-tracker>
 <head>
 <meta charset="utf-8">
 <title>Idlewick</title>
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/project_tracker.css">
 <link rel="stylesheet" href="css/journal.css">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/type.css">
@@ -27,6 +28,7 @@
   </aside>
   <main>
     <header class="panel hud" id="hud"></header>
+    <div id="rw-strip" role="region" aria-label="Tracked project" hidden></div>
     <div id="pagebar"><div id="subnav"></div><div id="routebar"></div><div id="pins"></div></div>
     <div id="packwarn"></div>
     <div class="view" id="view"></div>
@@ -334,6 +336,8 @@
 <script src="js/ui_feel.js"></script>
 <script src="js/sell_spare.js"></script>
 <script src="js/journal_layout.js"></script>
+<script src="js/project_tracker.js"></script>
+<script src="js/activity_refine.js"></script>
 <script src="js/travel.js"></script>
 <script src="js/life.js"></script>
 <script src="js/mood.js"></script>

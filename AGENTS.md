@@ -507,6 +507,15 @@ dated line to the history file.
   yard...) join it after the group tabs, a tab that repeats a group tab is dropped, the pinned quest sits on the right
   and shortens its text rather than wrap, and nothing is drawn behind the row; the current tab is the pale steel chip
   (`hoistTabs`, js/shell.js). `tests/ui-fit.cjs` checks it at 1280 × 720.
+- **The project tracker** (owner, 14 Dec 2026: the approved Project Tracker, built to its reference screens;
+  `js/project_tracker.js`, `css/project_tracker.css`, `js/activity_refine.js`): the pinned restoration
+  (`S.pinnedProject`) is one strip under the top bar, above the page tabs and quest pins, on every page: its town over
+  its name (a click opens the town's other projects to pick from), one button per cost in the project's order (held or
+  delivered / required, a bar, green once covered, substitutes counted; a click selects its source, never starts it),
+  and View project (Ready to deliver once everything is in hand, Restored when done; another town asks before travelling).
+  Nothing pinned, no strip and no space. Activity lists carry Search this list, Unlocked and the tips button, and the
+  selected task shows its skill's level, Perks and XP above Uses, whose project line is the real shortfall ("8 more
+  needed", "Enough held"). The strip's look comes from its reference sheet, not the journal's colour jobs.
 - **No native dropdowns or collapsed disclosures** (no `<select>`, no `<details>`): visible wrapping buttons, tabs and
   illustrated cards. The one exception (owner, 29 Nov 2026: "dropdowns should only be used where there are multiple
   options to take in the category - 'bait' > dropdown 'different types of bait'"): one dropdown per choice category with

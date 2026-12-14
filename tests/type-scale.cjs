@@ -10,7 +10,9 @@ const fs=require('fs'),path=require('path');
 const SCALE=[14,15,16,17,18,20,24,28,32,40,48,52,76],PIXEL_MIN=18;
 /* 1. the stylesheets: no literal px font size outside the scale's own definition */
 const css=path.join(__dirname,'..','css');
-for(const f of fs.readdirSync(css).filter(f=>f.endsWith('.css')&&f!=='type.css')){
+/* project_tracker.css is the owner's approved Project Tracker sheet (14 Dec 2026), kept to its reference values;
+   its sizes are checked in the browser below (nothing under 14px, Jersey never under 18px) instead. */
+for(const f of fs.readdirSync(css).filter(f=>f.endsWith('.css')&&f!=='type.css'&&f!=='project_tracker.css')){
  const s=fs.readFileSync(path.join(css,f),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
  const bad=[...s.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px|font:\s*(?:(?:italic|normal|small-caps|\d{3}|bold)\s+)*(\d+(?:\.\d+)?)px/g)].map(m=>m[0]);
  assert.deepEqual(bad,[],`${f}: font sizes come from the type scale (css/type.css), not literal px`);
@@ -28,7 +30,9 @@ for(const f of fs.readdirSync(css).filter(f=>f.endsWith('.css')&&f!=='type.css')
      while((n=w.nextNode())){if(!n.nodeValue.trim())continue;const e=n.parentElement;if(!e||e.closest('.sr-only,.cm-sr,[aria-hidden=true],svg,canvas'))continue;const b=e.getBoundingClientRect();if(!b.width||!b.height)continue;
       const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none')continue;const s=Math.round(parseFloat(cs.fontSize)*100)/100;
       const pixel=/Jersey/.test(cs.fontFamily.split(',')[0]);
-      if(!SCALE.includes(s)||(pixel&&s<PIXEL_MIN))out.push(`${pixel?'pixel face ':''}${s}px ${e.tagName.toLowerCase()}.${String(e.className).trim().split(/\s+/).slice(0,2).join('.')} in ${e.parentElement?e.parentElement.tagName.toLowerCase()+'.'+String(e.parentElement.className).trim().split(/\s+/).slice(0,2).join('.'):''} "${n.nodeValue.trim().slice(0,24)}"`);}
+      /* the approved Project Tracker (14 Dec 2026) sets its list title at 23px and the task's name at 27px, off the scale */
+      const tracked=e.closest('.lr-flow .activity-choices .page-ribbon,.lr-flow .activity-controls h2')&&[23,27].includes(s);
+      if(!tracked&&(!SCALE.includes(s)||(pixel&&s<PIXEL_MIN)))out.push(`${pixel?'pixel face ':''}${s}px ${e.tagName.toLowerCase()}.${String(e.className).trim().split(/\s+/).slice(0,2).join('.')} in ${e.parentElement?e.parentElement.tagName.toLowerCase()+'.'+String(e.parentElement.className).trim().split(/\s+/).slice(0,2).join('.'):''} "${n.nodeValue.trim().slice(0,24)}"`);}
      return out;},[SCALE,PIXEL_MIN]);for(const x of r)if(!off.has(x))off.set(x,where);};
    for(const pg of pages){await p.evaluate(v=>{DQ.go(v);DQ.ui.render(true);for(let i=0;i<4;i++)DQ.closeModal();},pg);await p.waitForTimeout(80);await look(pg);
     const tabs=await p.evaluate(()=>document.querySelectorAll('#pagebar .stab').length);

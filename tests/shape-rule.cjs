@@ -29,9 +29,11 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
    Text fields count as clickable: they take the same 8px outlined shape. */
 /* - .sk-goal: the skill detail's "Next · Lv N" chip is a flat label you can click to track the perk (7 Dec 2026, 2046d09:
      "the Next chip is a flat label"); it showed on no fixture page until Carpentry's next unlock became a perk (13 Dec 2026) */
-const ALLOW_CLICK = ['.site-spot', '.tc-room', '.hearth-spot', 'svg', '.encounter-arena #av-foe', '.task-summary .sk-goal'];
+/* the approved Project Tracker (owner, 14 Dec 2026) draws these to its own reference sheet (css/project_tracker.css):
+   6px flat list controls, muted locked rows, the Now card's ring and the skill progress and Uses cards */
+const ALLOW_CLICK = ['.site-spot', '.tc-room', '.hearth-spot', 'svg', '.encounter-arena #av-foe', '.task-summary .sk-goal', '.rw-search', '.rw-skillname', '.lr-flow .illustrated-card.locked', '.rw-uses'];
 /* - .bar: progress bars are drawn pixel GUI pieces (a trough with brass end caps, owner's reference GUI, 28 Nov 2026) */
-const ALLOW_FLAT = ['.bar', 'svg', '.tc-room', '.pen-bowl', '.pen-flag', '.pen-sign', '.work-atmosphere', '.tower-cutaway', '.combat-projectile', '#title'];
+const ALLOW_FLAT = ['.bar', 'svg', '.tc-room', '.pen-bowl', '.pen-flag', '.pen-sign', '.work-atmosphere', '.tower-cutaway', '.combat-projectile', '#title', '#nowcard .now', '.rw-progress', '.rw-uses'];
 /* the menus you navigate with keep their outline (css/shape.css lists the same) */
 const NAV = '#topnav .tnav,#pagebar button,#pagebar [data-do],#combatnav button,#combatnav [data-do],#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,#hud .packchip,#hud .h-hero,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]';
 const problems = [];

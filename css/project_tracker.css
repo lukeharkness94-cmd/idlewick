@@ -1,0 +1,109 @@
+/* Project Tracker (owner, 14 Dec 2026: the approved Project Tracker; js/project_tracker.js). Loaded first so its layer,
+   declared before every other, wins the important rules. html[data-project-tracker] is set throughout, pinned or not. */
+
+@layer refinements{
+:root[data-project-tracker][data-project-tracker] :is(aside.sidebar,#hud,#pagebar:not(:empty)){
+background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!important;border-radius:10px!important}
+:root[data-project-tracker][data-project-tracker] :is(#hud,.sidebar) :is(.dk-n,.now-go b,.tnav>span,.h-name b,.combat-entry span,.dk-group){font-family:Rubik,sans-serif!important;letter-spacing:0!important;font-weight:500!important}
+:root[data-project-tracker][data-project-tracker] .sidebar .dk-group{letter-spacing:1.7px!important;color:#bbcddd!important;font-size:14px!important}
+:root[data-project-tracker][data-project-tracker] .sidebar :is(.dk-n,.combat-entry span){font-size:17px!important}
+:root[data-project-tracker][data-project-tracker] .sidebar :is(.dk,.combat-entry) .bar{height:3px!important;background:#202f4070!important;border:0!important;box-shadow:none!important}
+:root[data-project-tracker][data-project-tracker] .sidebar .dk.locked{opacity:.75!important}
+:root[data-project-tracker][data-project-tracker] .sidebar .dk.on{background:#c9e2f3!important;box-shadow:inset 4px 0 #7badcf!important;outline:none!important}
+:root[data-project-tracker][data-project-tracker] .sidebar .dk.working{box-shadow:inset 4px 0 #72b380!important}
+:root[data-project-tracker][data-project-tracker] .now{background:#273745!important;box-shadow:inset 0 0 0 1px #8095a861!important}
+:root[data-project-tracker][data-project-tracker] #view :is(.activity-choices,.lr-cats,.activity-stage){background:#e9edf0!important;box-shadow:none!important;border-radius:11px!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .page-ribbon{font:650 23px Rubik!important;background:transparent!important;box-shadow:none!important;color:#253646!important;padding:0!important;border:0!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-choices{gap:7px!important;padding:3px 2px 10px!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card{background:#fcfcfa!important;box-shadow:inset 0 0 0 1px #bdc8cf,0 2px #26354118!important;outline:0!important;border-radius:8px!important;border:0!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.selected{box-shadow:inset 0 0 0 2px #426888,inset 6px 0 0 #426888!important;background:#d8eafb!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.active{box-shadow:inset 0 0 0 2px #528664,inset 6px 0 #528664!important;background:#e3f1e3!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card:hover{box-shadow:inset 0 0 0 2px #6689a3!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.locked{background:#dde3e7!important;box-shadow:none!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .activity-controls h2{font:bold 27px Rubik!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .activity-actions .btn{font:550 18px Rubik!important;border:0!important;box-shadow:inset 0 0 0 1px #93a2ab,0 2px #293d4b26!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .activity-actions .btn.primary{background:#83bd81!important;box-shadow:inset 0 0 0 1px #386c47,0 3px #426947!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .activity-stage.working .task-primary{background:#354d60!important;color:white!important;box-shadow:0 3px #1e303f!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .activity-stage.working .task-primary:before{content:'';width:10px;height:10px;border-radius:2px;background:#e4eaf0;margin-right:5px}
+:root[data-project-tracker][data-project-tracker] .lr-flow .activity-caption{border:0!important;background:transparent!important;padding:0 5px 0 2px!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .activity-scene{border-radius:8px!important;filter:saturate(1.13) contrast(1.06)}
+:root[data-project-tracker][data-project-tracker] .lr-flow .activity-choices .muse-idle-note{order:9!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .activity-stage>.activity-under{gap:12px!important;max-height:100%!important;overflow:auto!important;scrollbar-width:thin}
+:root[data-project-tracker][data-project-tracker] .lr-list .rw-uses{display:flex!important;flex-direction:column;align-items:stretch!important;background:#fafbfb!important;border:1px solid #ccd5db!important;border-radius:9px!important;padding:14px 16px!important;gap:8px!important}
+:root[data-project-tracker][data-project-tracker] .lr-list .rw-uses:before{content:'Uses';color:#283e50;font:600 18px Rubik}
+:root[data-project-tracker][data-project-tracker] .rw-uses li{align-items:center!important}
+:root[data-project-tracker][data-project-tracker] .rw-uses .linkish{background:#e6eef5!important;box-shadow:none!important;color:#254761!important;font:550 16px Rubik!important;padding:5px 12px!important}
+.rw-hide,#rw-strip[hidden]{display:none!important}
+:root .rw-btn{display:inline-flex!important;gap:8px!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:6px!important;font:500 16px Rubik,sans-serif!important;padding:7px 9px!important;color:inherit!important;text-align:left!important;white-space:nowrap!important;flex:none!important;min-width:0!important;min-height:0!important;height:auto!important;letter-spacing:0!important}
+:root .rw-btn:hover,:root .rw-btn:focus-visible{background:#b6cde54d!important;box-shadow:inset 0 0 0 1px #8cabc3!important}
+:root .rw-btn:focus-visible,.rw-search input:focus{outline:2px solid #70a9d8!important}
+:root .rw-btn *{pointer-events:none}
+:root .rw-pix{image-rendering:pixelated;object-fit:contain;flex:none}
+:root .rw-search{display:flex;align-items:stretch;gap:5px;flex:none;margin:0 0 3px}
+:root .rw-search input{font:400 16px Rubik!important;min-width:0!important;flex:1;color:#263540!important;border:1px solid #aab9c6!important;border-radius:6px!important;padding:7px 9px!important;background:white!important;height:39px!important}
+:root .rw-search .rw-btn{padding:6px 8px!important;color:#344c5d!important;background:#d7dfe5!important;font-size:15px!important}
+:root .rw-search .rw-btn[aria-pressed=true]{background:#395a73!important;color:white!important}
+:root .rw-empty{padding:12px;color:#263a48}
+:root .rw-empty button{color:#365e83!important;text-decoration:underline}
+:root .rw-progress{background:#fff!important;box-shadow:inset 0 0 0 1px #ccd5db!important;border-radius:9px;padding:12px 17px 15px;flex:none;color:#243d50;font:400 16px Rubik}
+.rw-skillname,.rw-xptxt{display:flex;align-items:center;gap:10px}
+:root .rw-skillname strong{font:600 20px Rubik!important}
+:root .rw-skillname strong b{font:500 16px Rubik;color:#486a83;margin-left:5px}
+:root .rw-skillname button{margin-left:auto;color:#315f83!important}
+.rw-track{height:9px;background:#d8e2ec;border-radius:6px;margin:9px 0;overflow:hidden}
+.rw-track i{background:#497fa7;height:100%;display:block}
+.rw-xptxt{justify-content:space-between;color:#415871}
+:root #rw-strip{display:flex;gap:12px;align-items:center;flex:0 0 auto;min-width:0;position:relative;z-index:25;background:#edf1f3;color:#273d4c;border-radius:9px;padding:6px 14px;font:400 16px Rubik;box-shadow:0 1px 3px #10243842}
+:root .rw-open{background:#375774!important;color:white!important;padding:11px 16px!important;margin-left:auto!important}
+:root .rw-open:hover{background:#2e4861!important}
+:root .rw-open.green{background:#39684c!important}
+.rw-projectselect{position:relative;flex:none}
+:root .rw-title{padding:3px 8px!important;gap:13px!important}
+.rw-title span{display:flex;flex-direction:column;gap:1px}
+:root .rw-title small{font:500 14px Rubik!important;color:#496683!important}
+.rw-title b{font:600 18px Rubik}
+.rw-title em{font-style:normal;color:#5d7183}
+:root .rw-need{flex:1 1 0!important;gap:9px!important;min-width:0!important;max-width:340px;background:#dfe7ed!important}
+.rw-stack{flex:1 1 auto;display:block;min-width:0}
+.rw-stack>span{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:16px}
+.rw-stack b{font-weight:550;font-variant-numeric:tabular-nums}
+.rw-stack i{display:block;height:5px;background:#becdd8;margin-top:6px;border-radius:8px;overflow:hidden}
+.rw-stack u{display:block;height:100%;background:#487ca3}
+:root .rw-need.met{background:#dcebdd!important;color:#275437!important}
+.rw-need.met u{background:#61946d}
+.rw-picker{position:absolute;left:0;top:calc(100% + 10px);padding:7px;background:#fbfcfd;box-shadow:0 6px 22px #15243555;display:grid;border-radius:7px;z-index:30}
+:root .rw-picker .rw-btn{justify-content:flex-start!important}
+:root .rw-picker .rw-on{background:#d4e5ef!important}
+@media(max-width:1450px){:root #rw-strip{gap:6px;padding:4px 7px}.rw-stack>span{font-size:14px}.rw-need img{display:none}.rw-title b{font-size:16px}:root .rw-need{padding:8px!important}.rw-title img{width:22px!important}}
+@media(max-height:870px){.rw-progress{padding:8px 12px!important}.rw-track{margin:5px 0}.rw-skillname img{width:30px!important;height:30px!important}:root[data-project-tracker][data-project-tracker] .lr-list .rw-uses{padding:9px 13px!important;gap:4px!important}.rw-uses:before{display:none}}
+}
+
+@layer refinements{
+@media(max-width:1550px){
+:root[data-project-tracker][data-project-tracker] #hud .tnav{padding-inline:6px!important;gap:5px!important}
+:root[data-project-tracker][data-project-tracker] #hud .tnav span{font-size:16px!important;letter-spacing:0!important}
+:root[data-project-tracker][data-project-tracker] #hud .tnav .ic{flex-shrink:0!important}
+}
+:root[data-project-tracker][data-project-tracker] #view .rw-search input{outline-offset:0!important;box-shadow:none!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.active:not(.selected){background:#f5faf4!important;box-shadow:inset 4px 0 #51845d,inset 0 0 0 1px #95b69b!important}
+:root[data-project-tracker][data-project-tracker] .lr-list .rw-uses li>span{line-height:1.35!important}
+:root .rw-btn > b,:root .rw-title b{font-weight:600!important}
+:root .rw-btn > .rw-stack > span{font-weight:500!important}
+}
+
+/* Measured from the approved screens (reference/*.json) and not in the supplied sheet: the top bar's places sit
+   left after the hero (4 px apart, 46 px tall), and the list title sits on its panel rather than lifted onto its edge. */
+@layer refinements{
+@media(min-width:1301px){
+:root[data-project-tracker][data-project-tracker] #hud #topnav{gap:4px!important;justify-content:flex-start!important;align-self:center!important}
+:root[data-project-tracker][data-project-tracker] #hud #topnav>.tnav{height:46px!important;min-height:46px!important;letter-spacing:.01em!important}
+}
+@media(min-width:1551px){:root[data-project-tracker][data-project-tracker] #hud #topnav>.tnav{gap:8px!important}}
+:root[data-project-tracker][data-project-tracker] .lr-flow .activity-choices .page-ribbon{translate:none!important;gap:10px!important}
+/* Phones (not in the reference): the strip wraps so its materials keep their names and the action stays on screen. */
+@media(max-width:860px){
+:root[data-project-tracker][data-project-tracker] #rw-strip{flex-wrap:wrap;row-gap:6px}
+:root[data-project-tracker][data-project-tracker] #rw-strip .rw-need{flex:1 1 40%!important;max-width:none}
+:root[data-project-tracker][data-project-tracker] #rw-strip .rw-open{flex:1 1 100%!important;justify-content:center;margin-left:0!important}
+}
+}

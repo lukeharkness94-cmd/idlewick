@@ -1,0 +1,72 @@
+/* Activity lists, refined with the Project Tracker (owner, 14 Dec 2026). On every activity page with a list of choices:
+   a search row above the cards (Search this list, an Unlocked switch and, where the list has tips, a tips button), and
+   above the Uses list a progress card (the skill, its level, Perks, XP to the next level and the percentage). Filters
+   are per page and live only in UI.tab; a search never matches a locked card's name (locked cards are ??? anyway); an
+   empty result says so with a way to clear it. The filters hide cards in place, so typing never redraws the page or
+   triggers a shortcut, and the page's own filters (Cooking's Ready to make, categories) keep working beside them.
+   Styled by css/project_tracker.css. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { fmt, esc } = Q, A = Q.pixelArt;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const key = (k, page = UI.view) => `rw${k}:${page}`;
+const query = () => (UI.tab[key('q')] || '').trim().toLowerCase();
+const unlockedOnly = () => !!UI.tab[key('u')];
+const tipsShown = () => S().settings.listTips !== false;
+const tipUrl = () => (A && (A.iconUrlAt ? A.iconUrlAt('info', 2) : A.iconUrl('info'))) || '';
+
+/* ---------- Search, Unlocked and tips ---------- */
+const listOf = () => $('#view .lr-flow .activity-choices');
+const tipsOf = list => $$(':scope > .depth.in-list', list);
+const searchHtml = list => `<div class="rw-search" role="search"><input type="search" placeholder="Search this list" aria-label="Search this list" autocomplete="off" spellcheck="false" value="${esc(UI.tab[key('q')] || '')}"><button type="button" class="rw-btn rw-filter" data-do="rwunlocked" aria-pressed="${unlockedOnly()}">Unlocked</button>${tipsOf(list).length ? `<button type="button" class="rw-btn rw-tip" data-do="rwtips" aria-pressed="${tipsShown()}" aria-label="Tips" data-tip="text:${tipsShown() ? 'Hide tips' : 'Show tips'}"><img alt="" class="rw-pix" src="${tipUrl()}" style="width:23px;height:23px" draggable="false"></button>` : ''}</div>`;
+const applyFilter = () => {
+  const list = listOf(); if (!list) return; const grid = $('.illustrated-choices', list); if (!grid) return;
+  const q = query(), unl = unlockedOnly(); let shown = 0;
+  for (const card of $$(':scope > .illustrated-card', grid)) {
+    const name = (($('b', card) || {}).textContent || '').toLowerCase();
+    const hide = (unl && card.classList.contains('locked')) || (!!q && (card.classList.contains('locked') || !name.includes(q)));
+    if (card.classList.contains('rw-hide') !== hide) card.classList.toggle('rw-hide', hide);
+    if (!hide) shown++;
+  }
+  for (const more of $$(':scope > .locked-more', grid)) more.classList.toggle('rw-hide', unl || !!q);
+  for (const t of tipsOf(list)) t.classList.toggle('rw-hide', !tipsShown());
+  let empty = $(':scope > .rw-empty', grid);
+  if (!shown && (q || unl)) { if (!empty) { empty = document.createElement('p'); empty.className = 'rw-empty'; grid.append(empty); }
+    const text = `Nothing here matches${q ? ` “${esc(q)}”` : ''}.`; if (empty.dataset.t !== text) { empty.dataset.t = text; empty.innerHTML = `${text} <button type="button" class="rw-btn" data-do="rwclear">Clear filters</button>`; } }
+  else if (empty) empty.remove();
+};
+const addSearch = () => {
+  const list = listOf(); if (!list || $('.rw-search', list)) return applyFilter();
+  const grid = $(':scope > .illustrated-choices', list); if (!grid) return;
+  grid.insertAdjacentHTML('beforebegin', searchHtml(list)); applyFilter();
+};
+UI.DO.rwunlocked = (a, b, el) => { UI.tab[key('u')] = !unlockedOnly(); if (el) el.setAttribute('aria-pressed', String(unlockedOnly())); applyFilter(); };
+UI.DO.rwtips = (a, b, el) => { S().settings.listTips = !tipsShown(); if (el) { el.setAttribute('aria-pressed', String(tipsShown())); el.dataset.tip = 'text:' + (tipsShown() ? 'Hide tips' : 'Show tips'); } applyFilter(); };
+UI.DO.rwclear = () => { UI.tab[key('q')] = ''; UI.tab[key('u')] = false; const list = listOf(), input = list && $('.rw-search input', list), f = list && $('.rw-filter', list);
+  if (input) input.value = ''; if (f) f.setAttribute('aria-pressed', 'false'); applyFilter(); if (input) input.focus({ preventScroll: true }); };
+document.addEventListener('input', e => { if (!e.target.matches || !e.target.matches('.rw-search input')) return; UI.tab[key('q')] = e.target.value; applyFilter(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.matches && e.target.matches('.rw-search input') && e.target.value) { e.preventDefault(); e.stopPropagation(); UI.DO.rwclear(); } }, true);
+
+/* ---------- The progress card above Uses ---------- */
+const skillOfPage = () => { const hero = $('#view .skillhero[id$="-progress"]'); const sk = hero && hero.id.replace(/-progress$/, ''); return sk && D.SK[sk] ? sk : null; };
+const progressHtml = sk => `<section class="rw-progress" aria-label="${esc(D.SK[sk].name)} progress"><div class="rw-skillname">${A && A.emblemUrl && A.emblemUrl(sk) ? `<img alt="" class="rw-pix" src="${A.emblemUrl(sk)}" style="width:40px;height:40px" draggable="false">` : Q.ico(sk)}<strong>${esc(D.SK[sk].name)} <b data-b="rwlv:${sk}"></b></strong><button type="button" class="rw-btn" data-do="perktrack" data-a="${sk}">Perks ›</button></div><div class="rw-track"><i data-b="xpbar:${sk}"></i></div><div class="rw-xptxt"><span data-b="rwxp:${sk}"></span><span data-b="rwpct:${sk}"></span></div></section>`;
+const addProgress = () => {
+  const sk = skillOfPage(), under = $('#view .lr-flow .activity-stage > .activity-under'); if (!sk || !under) return;
+  if (!$('.rw-progress', under)) under.insertAdjacentHTML('afterbegin', progressHtml(sk));
+  for (const u of $$(':scope > .item-uses', under)) u.classList.add('rw-uses');
+};
+const maxed = sk => Q.lvl(sk) >= 99;
+UI.B.rwlv = (e, sk) => { const t = 'Lv ' + Q.lvl(sk); if (e.textContent !== t) e.textContent = t; };
+UI.B.rwxp = (e, sk) => { const l = Q.lvl(sk), t = maxed(sk) ? `Level ${l} · maxed` : `${fmt(D.XPF[l + 1] - S().xp[sk])} XP to level ${l + 1}`; if (e.textContent !== t) e.textContent = t; };
+UI.B.rwpct = (e, sk) => { const t = maxed(sk) ? '100%' : Math.floor(Q.pctNext(sk)) + '%'; if (e.textContent !== t) e.textContent = t; };
+
+/* ---------- After each draw ---------- */
+const decorate = () => { try { addSearch(); addProgress(); } catch (err) { /* decoration never stops a page */ } };
+const render0 = UI.render;
+UI.render = function (...a) {
+  const f = document.activeElement, keep = f && f.matches && f.matches('.rw-search input') ? { s: f.selectionStart, e: f.selectionEnd } : null;
+  const r = render0.apply(this, a); decorate(); UI.upd();
+  if (keep) { const i = $('#view .rw-search input'); if (i) { i.focus({ preventScroll: true }); try { i.setSelectionRange(keep.s, keep.e); } catch (err) { /* type=search keeps its caret */ } } }
+  return r;
+};
+const upd0 = UI.upd; UI.upd = (...a) => { const r = upd0(...a); if ($('#view .rw-search')) applyFilter(); return r; };
+})();
