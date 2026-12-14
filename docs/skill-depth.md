@@ -467,7 +467,7 @@ Reward checkpoints in unlock order: 10 Footwork drills · 20 Heavy drills · 30 
 | 10 | Quick nocks | Shared | Quick nocks, at the archery range: 15% faster, but 15% less XP. |
 | 20 | Long draws | Shared | Long draws, at the archery range: 15% more XP, but 15% slower. |
 | 20 | Shoot for rank | Skill decision | Warm up at the range, then loose twelve arrows at the mark. Seven in the gold takes the rank. |
-| 30 | Keep Distance | Shared | A new ability. Normal attacks: −30% damage taken. |
+| 30 | Keep Distance | Shared | A new ability. Ordinary blows: damage taken −30%. |
 | 40 | Open with Steady Aim | Skill decision | Rank 2 of the match teaches it: your first shot of a fight cannot miss and hits twice as hard. |
 | 60 | Bounties | Shared | A bounty from someone you know: defeat a number of one creature. |
 | 80 | Look for the arrow that came back | Skill decision | Every win with a bow, crossbow or knives is a 0.05% chance of a legendary find, yours by 2,500 wins. |
