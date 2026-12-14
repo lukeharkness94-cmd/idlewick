@@ -107,6 +107,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
 
     /* 6. thieving: notoriety; heists are ordinary targets with a kit (js/thieving_jobs.js) */
     const th = await p.evaluate(new Function(withRolls + `const D = DQ.data, Z = DQ.depthGather(); Z.noto = {}; const n = D.NODE['thieve:merchant'];
+      DQ.worldInput(); // These attempts are attended even if earlier simulations took over five minutes.
       const p0 = DQ.successChance('thieve', n); DQ.startAct('thieve', 'merchant'); for (let i = 0; i < 4; i++) { DQ.depthBegin(DQ.act); DQ.depthCycle(DQ.act, 0); } DQ.stopAct(true);
       const v = DQ.notoOf(n.town), p1 = DQ.successChance('thieve', n), other = DQ.notoOf('willowbrook');
       DQ.advanceWorld(8 * 60000); const cooled = DQ.notoOf(n.town); DQ.simulate(60 * 60000); const away = DQ.notoOf(n.town);
