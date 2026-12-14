@@ -9899,11 +9899,11 @@ D.SKILLS = [
   { id: 'cooking',     name: 'Cooking',     col: '#f2b44a', group: 'artisan', page: 'cooking',     unlock: 3,  blurb: 'Turn raw fish into food that heals you in a fight.' },
   { id: 'smithing',    name: 'Smithing',    col: '#e8703a', group: 'artisan', page: 'smithing',    unlock: 4, quest: 'mq_smithing',  blurb: 'Smelt ore into bars and hammer them into weapons and armour.' },
   { id: 'crafting',    name: 'Crafting',    col: '#d98ad1', group: 'artisan', page: 'crafting',    unlock: 15, quest: 'mq_crafting', blurb: 'Sew leather, cut jewellery, carve bows and staves.' },
-  { id: 'magic',       name: 'Magic',       col: '#7d89f5', group: 'artisan', page: 'magic',       unlock: 0,  blurb: 'Staffs and spells: levels as you fight with them. Also turns clutter into coins with alchemy.' },
-  { id:'research', name:'Scholarship', col:'#b79862', group:'artisan', page:'research', unlock:16, blurb:'Study practical discoveries to earn Scholarship XP and permanent improvements.' },
+  { id: 'magic',       name: 'Magic',       col: '#7d89f5', group: 'artisan', page: 'magic',       unlock: 0,  blurb: 'Staves, wands and one spell beside any weapon. Alchemy turns clutter into coins.' },
+  { id:'research', name:'Scholarship', col:'#b79862', group:'artisan', page:'research', unlock:16, blurb:'Study things properly for once. Each study teaches a recipe or a lasting bonus.' },
   { id: 'melee',       name: 'Melee',       col: '#df5b4a', group: 'combat',  page: 'combat',      unlock: 0,  blurb: 'Swords, daggers and hammers: levels as you fight with them.' },
   { id: 'defence',     name: 'Defence',     col: '#5f93df', group: 'combat',  page: 'combat',      unlock: 0,  blurb: 'Avoid blows and wear heavier armour.' },
-  { id: 'ranged',      name: 'Ranged',      col: '#b5d84b', group: 'combat',  page: 'combat',      unlock: 0,  blurb: 'Bows and arrows: levels as you fight with them.' },
+  { id: 'ranged',      name: 'Ranged',      col: '#b5d84b', group: 'combat',  page: 'combat',      unlock: 0,  blurb: 'Bows, crossbows and throwing knives: levels as you fight with them.' },
   { id: 'hitpoints',   name: 'Health',   col: '#f0607a', group: 'combat',  page: 'combat',      unlock: 0,  blurb: 'How much punishment you can take.' },
 ];
 D.SK = Object.fromEntries(D.SKILLS.map(s => [s.id, s]));
@@ -11210,9 +11210,9 @@ notes(); if (typeof document !== 'undefined' && document.readyState === 'loading
 (() => {
 const D=window.DQ.data;
 for(const s of [
- {id:'hunting',name:'Hunting',col:'#c47a45',group:'gather',page:'hunting',actionReq:{kill:10},blurb:'Lay a lure on the hunting ground and take real game for its meat, hides, feathers and horn.'},
+ {id:'hunting',name:'Hunting',col:'#c47a45',group:'gather',page:'hunting',actionReq:{kill:10},blurb:'Lay a lure, take real game, bring home the meat, hides, feathers and horn.'},
  {id:'exploration',name:'Exploration',col:'#55a99a',group:'gather',page:'exploration',actionReq:{catch:25,chop:25},blurb:'Map roads, habitats and hidden places up and down the old road.'},
- {id:'herbalism',name:'Herbalism',col:'#70ad62',group:'artisan',page:'brewery',actionReq:{harvest:20},blurb:'Turn gathered plants into remedies and powerful potions.'},
+ {id:'herbalism',name:'Herbalism',col:'#70ad62',group:'artisan',page:'brewery',actionReq:{harvest:20},blurb:'Steep plants into bait, scent blends and draughts for the field.'},
  {id:'enchanting',name:'Enchanting',col:'#a77be8',group:'artisan',page:'enchanting',actionReq:{craft:30,smith:20},blurb:'Bind runes and gems into equipment to strengthen its bonuses.'}
 ]){D.SKILLS.push(s);D.SK[s.id]=s;}
 })();
@@ -11725,7 +11725,7 @@ const DQ = window.DQ, D = DQ.data;
 for (const s of [
   { id: 'carpentry', name: 'Carpentry', col: '#c08a4a', group: 'artisan', page: 'carpentry', actionReq: { craft: 5, 'own:tool_handsaw': 1 }, blurb: 'Saw logs into planks for house fittings, town projects and ships.' },
   { id: 'sailing', name: 'Sailing', col: '#3f8fc8', group: 'gather', page: 'sailing', actionReq: { 'visit:saltmere': 1, 'own:boat_skiff': 1 }, blurb: 'Sail from Saltmere to far islands and bring back what you find.' },
-  { id: 'beastmastery', name: 'Beastmastery', col: '#d08a5a', group: 'gather', page: 'beastmastery', actionReq: { 'skill:hunting': 3, 'own:wooden_trap': 3, combat: 10 }, blurb: 'Capture mythical beasts with crafted traps, nets and halters, hatch the eggs you find, keep them at your ranch and bond with one as your companion.' }
+  { id: 'beastmastery', name: 'Beastmastery', col: '#d08a5a', group: 'gather', page: 'beastmastery', actionReq: { 'skill:hunting': 3, 'own:wooden_trap': 3, combat: 10 }, blurb: 'Win a mythical beast’s trust, keep it at your ranch and take one along.' }
 ]) { D.SKILLS.push(s); D.SK[s.id] = s; }
 const icons = DQ.ICONS || {}; for (const k of ['carpentry', 'sailing', 'beastmastery', 'plank', 'boat', 'island']) if (!(k in icons)) icons[k] = 'M4 12h16';
 
@@ -26586,17 +26586,17 @@ DQ.mastTick = (a, n = 1) => {
    progress to the next field-guide entry. The selected task also shows five pips. Details live in the tooltip and on
    the field guide page. DQ.studyBar is shared with creatures (js/where.js). */
 DQ.ENTRY_NAMES = ['Notes', 'Quicker hands', 'Keen eye', 'Second nature', 'Mastered'];
-DQ.entryPerk = (kind, star) => { if (kind === 'brew') return `${star * 2}% chance of a double`; const y = YIELD_KINDS.includes(kind), w = SPEED_WORD[kind] || 'faster'; return `${star === 1 ? 'Uses shown · ' : ''}${star * 2}% ${w}${y && star >= 5 ? ' · 10% chance of a double' : y && star >= 3 ? ' · 5% chance of a double' : ''}`; };
+DQ.entryPerk = (kind, star) => { if (kind === 'brew') return `${star * 2}% chance of a double`; const y = YIELD_KINDS.includes(kind), w = SPEED_WORD[kind] || 'faster'; return `${star === 1 ? 'Shows its uses · ' : ''}${star * 2}% ${w}${y && star >= 5 ? ' · 10% chance of a double' : y && star >= 3 ? ' · 5% chance of a double' : ''}`; };
 DQ.studyBar = (pct, full, tip) => `<i class="study-bar ${full ? 'full' : pct >= 90 ? 'near' : ''}" style="--p:${Math.max(0, Math.min(100, Math.round(pct)))}%" ${tip ? `data-tip="text:${DQ.esc(tip)}"` : ''} aria-hidden="true"></i>`;
 /* the verb for "N more": Catch 54 more, Mine 12 more, Cook 30 more (owner, 22 Nov) */
 const RECIPE_VERB = { cooking: 'Cook', smithing: 'Smith', crafting: 'Craft', herbalism: 'Brew', enchanting: 'Enchant', carpentry: 'Build', magic: 'Make', farming: 'Make' };
 DQ.mastVerb = (kind, id) => { if (kind === 'recipe') { const r = D.RECIPES[id]; if (r && /^smelt_/.test(r.id)) return 'Smelt'; return (r && RECIPE_VERB[r.skill]) || 'Make'; }
   if (kind === 'thieve' && D.THIEF_JOB) { const n = D.NODE['thieve:' + id]; return (D.THIEF_JOB[(n && n.job) || 'pick'] || D.THIEF_JOB.pick).verb; }
   return ({ fish: 'Catch', wood: 'Chop', mine: 'Mine', thieve: 'Pick', crop: 'Harvest', animal: 'Collect', brew: 'Brew', sail: 'Sail', train: 'Set traps', fight: 'Defeat', drill: 'Practise' })[kind] || 'Do'; };
-/* the line under an action button keeps one line (text fit, 29 Nov 2026): the first entry's "Uses shown" is left to the
+/* the line under an action button keeps one line (text fit, 29 Nov 2026): the first entry's "Shows its uses" is left to the
    tooltip (DQ.mastTip, full) */
 DQ.mastNext = (kind, id, full) => { const m = DQ.mastInfo(kind, id), discovery = DQ.studyDiscovery?.(kind, id), v = DQ.mastVerb(kind, id);
-  const entry = m.next ? `${v} ${DQ.fmt(m.next - m.n)} more · ${full ? DQ.entryPerk(kind, m.stars + 1) : DQ.entryPerk(kind, m.stars + 1).replace(/^Uses shown · /, '')}` : `Complete · ${m.speed}% faster${m.extra ? ` · ${m.extra}% chance of a double` : ''}`;
+  const entry = m.next ? `${v} ${DQ.fmt(m.next - m.n)} more · ${full ? DQ.entryPerk(kind, m.stars + 1) : DQ.entryPerk(kind, m.stars + 1).replace(/^Shows its uses · /, '')}` : `Complete · ${m.speed}% faster${m.extra ? ` · ${m.extra}% chance of a double` : ''}`;
   /* the line says whatever comes first, matching the bar (which fills to the next entry); a recipe further off waits in
      the tooltip */
   if (discovery && (!m.next || discovery.left <= m.next - m.n)) return `${v} ${DQ.fmt(discovery.left)} more · a recipe`;
@@ -29825,12 +29825,12 @@ D.SKILL_GUIDE = {
   thieving: ['Pickpocket for coins.', ['Failing costs health', 'Cheaper shops, richer chests'], []],
   farming: ['Grow crops, raise animals.', ['Best food ingredients', 'Grows while you do other things'], ['cooking']],
   cooking: ['Cook food.', ['Food heals in combat', 'Higher level: fewer burns'], ['hitpoints']],
-  smithing: ['Smelt bars, forge gear.', ['Melee weapons and armour', 'Arrows and tools'], ['attack', 'defence']],
+  smithing: ['Smelt bars, forge gear.', ['Melee weapons and armour', 'Tools and throwing knives'], ['attack', 'defence']],
   crafting: ['Leather, bows, staves, jewellery.', ['Ranged and Magic gear', 'Rings and amulets'], ['ranged', 'magic']],
   magic: ['A spell beside any weapon. Alchemy for coins.', ['Elements hit weaknesses', 'Uses Arcane runes'], []],
   melee: ['Swords, daggers, hammers.', ['Levels as you fight with them', 'Unlocks melee weapons'], []],
   defence: ['Enemies miss more. Unlocks armour.', ['Grows with every blow you block', 'and every fight you come through'], []],
-  ranged: ['Bows and arrows.', ['Levels as you fight with a bow', 'Uses arrows'], []],
+  ranged: ['Bows, crossbows and throwing knives.', ['Levels as you fight with them', 'Arrows add to each shot'], []],
   hitpoints: ['Max health.', ['Grows each time a creature falls', 'Second wind at Health 20', 'Food and resting restore it'], []],
 };
 const guideHtml = sk => {
@@ -30548,7 +30548,7 @@ UI.unlockBrief = nx => { const all = UI.unlockShort(nx).split(' · ').filter(Boo
   const fresh = new Set([...((D.DEPTH_REWARDS || D.DEPTH || {})[nx.sk] || []).map(x => x.name), ...((D.DEPTH_METHODS || {})[nx.sk] || []).map(x => x.name)]);
   all.sort((a, b) => fresh.has(b.replace(/ \(.*$/, '')) - fresh.has(a.replace(/ \(.*$/, '')));
   const methods = new Set(((D.DEPTH_METHODS || {})[nx.sk] || []).map(x => x.name));
-  const m = all[0].match(/^(.*) \(([^()]+)\)$/) || [, all[0], all[0]], first = methods.has(m[1]) ? `New method: ${m[1]}` : m[2].length > 34 ? m[1] : m[2];
+  const m = all[0].match(/^(.*) \(([^()]+)\)$/) || [, all[0], all[0]], first = methods.has(m[1]) ? `New method: ${m[1]}` : m[2] === 'New combat art' ? `New art: ${m[1]}` : m[2].length > 34 ? m[1] : m[2];
   return first + (all.length > 1 ? ` · +${all.length - 1} more` : ''); };
 UI.nextUnlock = sk => { const L = DQ.lvl(sk), u = D.UNL && D.UNL[sk]; if (!u) return null; const lvl = Object.keys(u).map(Number).filter(l => l > L).sort((a, b) => a - b)[0]; return lvl ? { lvl, what: [].concat(u[lvl]).join(', '), sk } : null; };
 // Stable progression order: starter activities, early making, then linked and regional unlocks.
@@ -33411,22 +33411,22 @@ DQ.on('project', () => {
 const DQ=window.DQ,D=DQ.data,UI=DQ.ui,{esc,ico}=DQ;
 const S=()=>DQ.S;
 const lessons={
-  fishing:{title:'Fishing',text:'Choose a fishing spot and your character will keep fishing until you stop or set a stopping rule. Higher Fishing levels open new catches.',towards:'Raw fish can be cooked into food for your journeys and fights.',goal:'Start with the five shrimp Elder Wren asks for in First Steps.',art:['fish','shrimp']},
-  woodcutting:{title:'Woodcutting',text:'Choose a tree to start cutting. Each type gives its own timber, and you’ll be able to work with more types as your Woodcutting level rises.',towards:'You’ll use logs for equipment, planks, house fittings and restoring village buildings, so it’s worth keeping some.',goal:'Cut five logs for First Steps, then check the village well to see what the builders still need.',art:['wood','normal']},
+  fishing:{title:'Fishing',text:'Choose a fishing spot and your character will keep fishing until you stop or set a stopping rule. Higher Fishing levels open new catches.',towards:'Raw fish can be cooked into food for your journeys and fights.',goal:'Catch five shrimp, then cook them. Food first, goblins after.',art:['fish','shrimp']},
+  woodcutting:{title:'Woodcutting',text:'Choose a tree to start cutting. Each type gives its own timber, and you’ll be able to work with more types as your Woodcutting level rises.',towards:'You’ll use logs for equipment, planks, house fittings and restoring village buildings, so it’s worth keeping some.',goal:'Cut five logs, then look at the village well to see what the builders still need.',art:['wood','normal']},
   mining:{title:'Mining',text:'Choose an ore deposit and your character will keep mining it. Better pickaxes make the work faster; higher Mining levels let you work new deposits.',towards:'Smithing turns ore into metal bars, which you can use for equipment, tools and other projects.',goal:'Copper and tin are a useful start: smelt them together to make bronze.',art:['mine','copper']},
   thieving:{title:'Thieving',text:'Choose someone to steal from and your character will keep making attempts. A failed attempt costs health, so keep food available and start with an easier target.',towards:'You can find coins and materials. As you improve, you’ll also get better shop prices and learn to pick locks.',goal:'Try an easy target first and watch how often the attempts succeed before moving on.',art:['thieve','villager']},
   farming:{title:'Farming',text:'Plant seeds in a field and they’ll grow while you do something else, including while you’re away. Livestock live in the separate pasture and produce supplies of their own.',towards:'Your crops and animal produce can become meals, potions and crafting materials.',goal:'Start with potatoes. Check which seeds you have, plant a field and return when the crop is ready.',art:['item','seed_potato']},
   cooking:{title:'Cooking',text:'Choose a recipe and your character will keep cooking while the ingredients last. Food can burn, but a higher Cooking level makes that less likely.',towards:'Cooked food restores health. Auto-eat can use food from your backpack or bank during a fight.',goal:'Cook some of the shrimp you’ve caught, then check your food supply before going into combat.',art:['item','shrimp']},
   smithing:{title:'Smithing',text:'Smelt ore into bars first, then choose a recipe to forge those bars into equipment or tools. The material tiles show what each recipe still needs.',towards:'Smithing supplies weapons, armour, tools and fittings used by several other skills.',goal:'Try smelting bronze from copper and tin, then look for a useful item you can make with it.',art:['item','bar_bronze']},
-  crafting:{title:'Crafting',text:'Crafting lets you work hides, wood, cloth and gems into useful equipment. Choose a recipe and gather its ingredients; the work repeats while you have enough supplies.',towards:'You can make bows, staves, armour, jewellery and traps. Several of these help you unlock or improve other skills.',goal:'Try making string from cowhide, then use string and logs to make wooden traps.',art:['item','leather_vest']},
-  magic:{title:'Magic',text:'Choose a spell in Spellbook and keep it ready with any weapon: it casts by itself in a fight for its runes. Runes lets you make Arcane runes from copper and logs at Magic 1; Alchemy turns spare items into coins from Magic 16.',towards:'Spells deal different types of damage. A creature’s field guide can help you choose a spell that suits the fight.',goal:'Once you have a mining pick, gather 2 copper ore and 2 logs for a Copper rune batch. Choose a spell you can cast, then prepare for a suitable fight.',art:['item','rune']},
+  crafting:{title:'Crafting',text:'Crafting lets you work hides, wood, cloth and gems into useful equipment. Choose a recipe and gather its ingredients; the work repeats while you have enough supplies.',towards:'You can make bows, staves, armour, jewellery and traps. Several of these help you unlock or improve other skills.',goal:'Spin two flax fibres into string, then use the string and two logs for a wooden trap.',art:['item','leather_vest']},
+  magic:{title:'Magic',text:'Choose a spell in Spellbook and keep it ready with any weapon: it casts by itself in a fight for its runes. Runes lets you make Arcane runes from copper and logs at Magic 1; Alchemy turns spare items into coins from Magic 16.',towards:'Spells deal different types of damage. A creature’s field guide can help you choose a spell that suits the fight.',goal:'Mine 2 copper ore and cut 2 logs for a copper rune batch, then ready a spell before your next fight.',art:['item','rune']},
   combat:{title:'Combat',text:'Choose an area to explore. You’ll encounter its creatures at the odds shown, and your character will fight automatically until you retreat or a stopping rule applies.',towards:'Fights build your combat skills and provide loot. Defeating the regional boss opens the road to the next town.',goal:'Prepare food and equipment, then try the Meadow Path. You can retreat if you need more supplies.',art:['creature','goblin']},
-  ranged:{title:'Ranged combat',text:'Equip a bow and arrows to fight at range. Arrows are used as you attack, so remember to check the quiver before setting out.',towards:'Bows deal piercing damage, which is useful against creatures with that weakness.',goal:'Equip a bow and matching arrows, then choose a fight that suits your current strength.',art:['item','bow_normal']}
+  ranged:{title:'Ranged combat',text:'Equip a bow, a crossbow or throwing knives to fight from a distance. Arrows aren’t needed, but each one adds to a shot while they last.',towards:'Ranged levels as you fight with them, and opens better bows, crossbows and knives.',goal:'Equip a bow, add arrows if you have some, and pick a fight at your level.',art:['item','bow_normal']}
 };
 Object.assign(lessons,{
  hunting:{title:'Hunting',text:'Pick an animal on the hunting ground and hunt it: track it, lay a lure, strike. Some get away. Each animal likes one of the eight lures you cook; the first hunt with a lure tells you whether it likes it, and the one it likes makes a catch far likelier. The tabs are tiers by Hunting level.',towards:'Catches bring meat, hides, feathers, horn and antler for Cooking, Crafting and Beastmastery’s capture kit. Fieldwork lays wooden traps for a region’s materials.',goal:'Cook grain mash from bread (Cooking → Lures), then hunt a Beginner animal.',art:['skill','hunting']},
- exploration:{title:'Exploration',text:'Visiting a new region and discovering its creatures earns Exploration XP. Check this page when you want to see what you haven’t explored yet.',towards:'Exploration helps you keep track of the places and discoveries still waiting beyond your current route.',goal:'Look at the next region on the map and check what you need to open the road.',art:['skill','exploration']},
- herbalism:{title:'Herbalism',text:'Research a potion recipe in Scholarship, then bring its ingredients here to brew it. Each recipe shows what it makes and what supplies it needs.',towards:'Some potions restore health; others give a useful effect for a limited time. Read the effect before choosing one for your plans.',goal:'Find a potion recipe you can research, gather its ingredients and brew your first batch.',art:['skill','herbalism']},
+ exploration:{title:'Exploration',text:'Visiting a new region and discovering its creatures earns Exploration XP. Check this page when you want to see what you haven’t explored yet.',towards:'A town’s chart opens its observation walks, and the walks bring back that town’s materials.',goal:'Look at the next region on the map and check what you need to open the road.',art:['skill','exploration']},
+ herbalism:{title:'Herbalism',text:'Research a potion recipe in Scholarship, then bring its ingredients here to brew it. Each recipe shows what it makes and what supplies it needs.',towards:'Each one helps for a while: more fish on the line, traps that break less, calmer beasts in training.',goal:'Find a potion recipe you can research, gather its ingredients and brew your first batch.',art:['skill','herbalism']},
  enchanting:{title:'Enchanting',text:'Choose an item you own, then use runes and a suitable gem to enchant it. Each rank adds to the item’s equipment bonuses.',towards:'Enchanting improves equipment you want to keep using, rather than replacing it with a different item.',goal:'Start with an item you use regularly and check the cost of its next enchantment.',art:['skill','enchanting']},
  carpentry:{title:'Carpentry',text:'Saw logs into planks, then use those planks to make useful things. Recipes become available as your Carpentry level grows.',towards:'Planks are needed for house fittings, village projects, traps and the ships you build at Saltmere.',goal:'To begin Sailing, build a skiff on the ship screen at Saltmere: twelve ordinary planks and four lengths of string.',art:['skill','carpentry']},
  sailing:{title:'Sailing',text:'Build your ship part by part on the ship screen, then send it on a voyage. It comes back with supplies and repeats the route while you leave it running. Bigger ships reach farther islands.',towards:'Voyages can supply cloth, gems, seeds and ore. Developing Sailing also improves your Fishing speed.',goal:'A skiff can reach Gull Rock. Try that route first and see what comes back.',art:['skill','sailing']},
@@ -33446,8 +33446,8 @@ Object.assign(lessons,{
    first go onto a new skill a lot easier to understand. Make it more visual and simple"): what you do, what it gives
    you, one thing to try. The longer text stays in Help. Each picture is [kind, id] for DQ.artImage. */
 const STEPS={
- fishing:[[['skill','fishing'],'Pick a spot. You keep fishing until you stop.'],[['item','raw_shrimp'],'Raw fish cooks into food for fights.'],[['icon','quest'],'Try this: catch 5 shrimp for Mabel.']],
- woodcutting:[[['skill','woodcutting'],'Pick a tree. You keep chopping until you stop.'],[['item','log_normal'],'Logs build, craft and mend the village.'],[['icon','quest'],'Try this: cut 5 logs for First Steps.']],
+ fishing:[[['skill','fishing'],'Pick a spot. You keep fishing until you stop.'],[['item','raw_shrimp'],'Raw fish cooks into food for fights.'],[['icon','quest'],'Try this: catch 5 shrimp.']],
+ woodcutting:[[['skill','woodcutting'],'Pick a tree. You keep chopping until you stop.'],[['item','log_normal'],'Logs build, craft and mend the village.'],[['icon','quest'],'Try this: cut 5 logs.']],
  mining:[[['skill','mining'],'Pick a rock. You keep mining until you stop.'],[['item','ore_copper'],'Ore smelts into bars for gear and tools.'],[['icon','quest'],'Try this: mine copper and tin.']],
  thieving:[[['skill','thieving'],'Pick a mark. A slip costs a little health.'],[['icon','coin'],'Coins and odd bits come your way.'],[['icon','quest'],'Try this: start with the easiest mark.']],
  farming:[[['item','seed_potato'],'Plant seeds. They grow while you do other things.'],[['skill','farming'],'Come back and harvest when they’re ready.'],[['icon','quest'],'Try this: plant potatoes.']],
@@ -33458,8 +33458,8 @@ const STEPS={
  combat:[[['icon','attack'],'Pick an area. You fight until you retreat.'],[['item','shrimp'],'Bring food. You eat when you’re hurt.'],[['icon','quest'],'Try this: the Meadow Path.']],
  ranged:[[['item','bow_normal'],'Equip a bow to fight from a distance.'],[['skill','ranged'],'Arrows add to each shot.'],[['icon','quest'],'Try this: a fight that suits you.']],
  hunting:[[['item','grain_mash'],'Cook a lure, pick an animal, hunt.'],[['item','feather'],'Catches give meat, hides and feathers.'],[['icon','quest'],'Try this: a Beginner animal.']],
- exploration:[[['skill','exploration'],'New places and creatures earn Exploration.'],[['icon','map'],'The map shows what’s still out there.'],[['icon','quest'],'Try this: look at the next town.']],
- herbalism:[[['skill','herbalism'],'Brew potions from recipes you’ve studied.'],[['item','potion_heal'],'Potions heal or help for a while.'],[['icon','quest'],'Try this: brew your first batch.']],
+ exploration:[[['skill','exploration'],'Make a town’s chart, then walk its observations.'],[['icon','map'],'Walks bring back that town’s materials.'],[['icon','quest'],'Try this: chart Willowbrook.']],
+ herbalism:[[['skill','herbalism'],'Steep plants into bait, blends and draughts.'],[['item','reed_bait'],'Each one helps for a while once you use it.'],[['icon','quest'],'Try this: reed bait, from an onion and bread.']],
  enchanting:[[['item','rune'],'Use runes and a gem on gear you own.'],[['skill','enchanting'],'Each rank makes that piece better.'],[['icon','quest'],'Try this: enchant something you use.']],
  carpentry:[[['item','log_normal'],'Saw logs into planks.'],[['item','plank_normal'],'Planks build fittings, traps and boats.'],[['icon','quest'],'Try this: saw planks for the skiff at Saltmere.']],
  sailing:[[['skill','sailing'],'Build the skiff on the ship screen, then sail it.'],[['icon','chest'],'It comes back with supplies, again and again.'],[['icon','quest'],'Try this: a skiff to Gull Rock.']],
@@ -59194,7 +59194,7 @@ const GAP = 5, ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'I
 const pct = v => { const n = Math.round(v * 1000) / 10; return (Number.isInteger(n) ? n : n.toFixed(1)) + '%'; };
 DQ.perkText = (fx, sk) => Object.entries(fx).map(([k, v]) => {
   const n = D.SK[sk] ? D.SK[sk].name : '';
-  return { xp: `${n} XP +${pct(v)}`, speed: `${n} ${pct(v)} faster`, dbl: `Chance of ${DBL_NOUN[sk] || 'a double yield'} +${pct(v)}`, fl: `+${pct(v)} chance to repeat`, find: `Chance of a lucky find +${pct(v)}`, coin: `Coins +${pct(v)}`, grow: `Crops grow ${pct(v)} faster`, animal: `Animals produce +${pct(v)}`, burn: `Burnt food −${pct(v)}`, heal: `Food heals +${pct(v)}`, regen: `Health regen +${pct(v)}`, dr: `Damage taken −${pct(v)}`, dmg: `Damage +${pct(v)}`, study: `Creature study +${pct(v)}`, xpAll: `XP in every skill +${pct(v)}`, rate: `Study speed +${pct(v)}`, brew: `Chance of a double brew +${pct(v)}` }[k] || `${k} +${pct(v)}`;
+  return { xp: `${n} XP +${pct(v)}`, speed: `${n} ${pct(v)} faster`, dbl: `Chance of ${DBL_NOUN[sk] || 'a double yield'} +${pct(v)}`, fl: `Chance to repeat +${pct(v)}`, find: `Chance of a lucky find +${pct(v)}`, coin: `Coins +${pct(v)}`, grow: `Crops grow ${pct(v)} faster`, animal: `Animals produce +${pct(v)}`, burn: `Burnt food −${pct(v)}`, heal: `Food heals +${pct(v)}`, regen: `Health regen +${pct(v)}`, dr: `Damage taken −${pct(v)}`, dmg: `Damage +${pct(v)}`, study: `Creature field guide +${pct(v)}`, xpAll: `XP in every skill +${pct(v)}`, rate: `Study speed +${pct(v)}`, brew: `Chance of a double brew +${pct(v)}` }[k] || `${k} +${pct(v)}`;
 }).map((w, i) => i && !/^[A-Z]{2}/.test(w) && !Object.values(D.SK).some(x => x.name === w.split(' ')[0]) ? w[0].toLowerCase() + w.slice(1) : w).join(', ');
 
 /* Scholarship's real level gates belong in its unlock list too */
@@ -66981,69 +66981,69 @@ window.DQ.data.SAILING_LADDER = [
   // where they can first be used, subject to the listed supplies and studies.
   const plans = {
     fishing: [
-      [10,'Test a favourite bait','Try bait on individual fish and remember their preferences.'],
-      20,[30,'Set pots for later','Leave pots at eligible spots while doing other work.'],
+      [10,'Find each fish’s bait','Every fish likes one bait best. Try one, and the fish’s card remembers the answer.'],
+      20,[30,'Set pots for later','Set up to three pots at small-fish and shellfish spots. They fill while you do something else.'],
       [40,'Beat the spot record','Choose a spot and try to land a heavier fish there.'],50,70,90,99],
     woodcutting: [
-      10,20,[30,'Cut straight poles','Coppice trees for poles alongside logs.'],
-      [30,'Supply fish pots','Set aside four poles and string for a Crafting 30 fish pot.'],
-      [30,'Supply trap frames','Reserve three poles and string for a Crafting 33 trap batch.'],60,70,99],
+      10,20,[30,'Cut straight poles','Coppicing gives a pole with half your swings, on top of the logs.'],
+      [30,'Poles for pots','Four poles and two string make a fish pot at Crafting 30.'],
+      [30,'Poles for traps','Three poles and a string make two wooden traps at Crafting 33.'],60,70,99],
     mining: [
-      10,20,40,[50,'Brace the working face','Choose Shoring for faster swings with a collapse risk.'],
-      [50,'Work the seam unattended','While away you can keep shoring without triggering a collapse.'],
-      [50,'Switch back to safe swings','Change method when clearing rubble would cost more time than you want to risk.'],70,99],
+      10,20,40,[50,'Shore up the face','Shoring swings faster, and now and then the props give way.'],
+      [50,'Shore it and walk off','While you’re away, the shoring never gives way.'],
+      [50,'Back to safe swings','Go back to Standard when the rubble is costing more time than the speed saves.'],70,99],
     thieving: [
-      [10,'Read a wary mark','Move to another mark while suspicion cools.'],20,
+      [10,'Read a wary mark','Marks get wary as you lift. Move on to another while this one calms down.'],20,
       [30,'Wear soft gloves','Slower lifts for a better chance of the coins twice.'],40,60,
       [80,'Wear a disguise','Slower lifts for more XP and rarer finds.'],90,99],
     farming: [
-      [10,'Feed a tired plot','Choose when to compost with bones or burnt food.'],20,30,40,
+      [10,'Feed a tired plot','Dig in compost: two burnt dishes or an old bone. Richer soil, more crops.'],20,30,40,
       [50,'Pair neighbouring crops','Plant different crops side by side for a chance at hybrid seed.'],
-      [60,'Raise a livestock line','Choose stock whose traits you want the young to inherit.'],70,99],
+      [60,'Raise a livestock line','Keep the animals whose traits you want the young to have.'],70,99],
     hunting: [
-      [1,'Test a lure','Set a lure on an eligible quarry. Its card remembers what you learn.'],
-      [1,'Act on the verdict','Reuse a liked lure or try another after an ignored one.'],20,40,50,
-      [50,'Bait a black bear','Bring honey cake from Cooking 46 and compare the bear’s response with your earlier quarry.'],70,99],
+      [1,'Test a lure','Lay a lure for an animal. Its card remembers whether it liked it.'],
+      [1,'Act on the verdict','Use the lure it liked again, or try another if it turned up its nose.'],20,40,50,
+      [50,'Try a new lure','Bigger animals have their own tastes. Cook a lure you haven’t tried and test it on them.'],70,99],
     cooking: [
-      [1,'Season for practice','Choose plain food or pepper for faster learning at greater burn risk.'],
-      [10,'Season for healing','Use herbs when stronger healing matters more than cooking speed.'],20,
-      [30,'Pack a travel meal','Plan a batch and choose which single meal buff to take on the road.'],50,60,70,99],
+      [1,'Season for practice','Pepper: more XP, more burnt food. Plain: neither.'],
+      [10,'Season for healing','Herbs: the food heals more, but takes longer to cook.'],20,
+      [30,'Pack a travel meal','Cook a meal for the road. Only one travel meal works at a time, so pick the one that suits.'],50,60,70,99],
     smithing: [
-      10,20,30,[41,'Share a furnace heat','Cast three steel bars together using three iron ore and four coal.'],
-      [41,'Budget coal for the batch','Save two coal against three separate smelts, or smelt singly for a smaller order.'],
-      [41,'Choose ore for the heat','Check the grade you have before committing your iron to the batch.'],60,99],
+      10,20,30,[41,'Share a furnace heat','Three iron ore and four coal make three steel bars in one heat.'],
+      [41,'Count your coal','One shared heat saves two coal. Smelt singly when you only need a bar.'],
+      [41,'Pick the ore','Fine and prize ore go in first and make a masterwork likelier. Check what you hold.'],60,99],
     crafting: [
       10,20,[30,'Start a gem set','Pick the gemstone for the style bonus you want.'],
-      [30,'Match the second piece','Craft and wear a ring and amulet of the same gem to activate the bonus.'],
-      [30,'Compare a mixed set','Check whether keeping a different piece is worth giving up the matching bonus.'],60,70,99],
+      [30,'Match the second piece','Wear a ring and an amulet of the same gem and the bonus switches on.'],
+      [30,'Break the set','A better odd piece can still beat the pair. Compare before you swap.'],60,70,99],
     carpentry: [
-      10,[20,'Cost the skiff refit','Set aside eight birch logs, three bronze bars and four string.'],
-      [20,'Fit the skiff once','Build the permanent fitting to cut skiff voyage time by 15%.'],
-      [20,'Choose the fitted hull','Compare using the fitted skiff with taking another hull. The fitting has one tier.'],30,50,60,99],
+      10,[20,'Cost the skiff refit','Eight birch logs, three bronze bars and four string.'],
+      [20,'Fit the skiff once','Fitted once, kept for good: every skiff voyage is 15% shorter.'],
+      [20,'Skiff or bigger ship','The refit only helps the skiff. A bigger hull may still get there first.'],30,50,60,99],
     herbalism: [
-      [1,'Brew at your current strength','Read the batch preview before using the ingredients.'],10,20,
-      [30,'Blend Goodtrail','Combine trail scent blend and calming draught for trap protection and bond training.'],40,60,
-      [99,'Brew a maximum-strength batch','A newly brewed dose has a 10% larger bonus than the same recipe at its unlock level.'],99],
+      [1,'Stronger with practice','A brew grows stronger with your level. The batch shows how strong before you start.'],10,20,
+      [30,'Blend Goodtrail','Trail scent blend and calming draught in one bottle: safer traps and better training.'],40,60,
+      [99,'Full strength','Anything you brew now is 10% stronger than at the recipe’s first level.'],99],
     enchanting: [
-      [1,'Mark one worn piece','Choose the individual copy that should carry the inscription.'],
-      [1,'Send it home','Choose Homeward to bank that copy when you take it off.'],
-      [1,'Protect a keeper','Choose Merchant’s ward to protect that copy from bulk sales. Each inscription costs five runes and one sapphire.'],10,30,60,90,99],
+      [1,'Inscribe a piece','Pick the exact piece you wear. The inscription stays on that one.'],
+      [1,'Send it home','Homeward: that piece goes to the bank when you take it off.'],
+      [1,'Protect a keeper','Merchant’s ward: Sell all leaves it alone. Each inscription costs five runes and a sapphire.'],10,30,60,90,99],
     research: [
-      [1,'Read the name in the margin','Finish Pond provisions to uncover Mabel’s optional lead.'],
-      [1,'Follow the torn sketch','Finish Goblin counter sketches to uncover Orrin’s lead.'],
-      [1,'Decide when to follow up','Open the lead in your journal or keep studying. An unanswered lead waits.'],10,20,60,80,99],
+      [1,'Read the name in the margin','Finish Pond provisions and Mabel has something to tell you.'],
+      [1,'Follow the torn sketch','Finish Goblin counter sketches and Orrin wants a word.'],
+      [1,'Follow up when you like','A lead waits in your journal for as long as you leave it.'],10,20,60,80,99],
     exploration: [
-      [1,'Trace the millrace','Chart Willowbrook, then survey the old millrace on a provisioned observation walk.'],
-      [1,'Uncover the towpath','A second tracked walk opens a permanent shortcut for Willowbrook observations.'],
-      [8,'Survey the drovers’ arch','After charting Mossbarrow, uncover its own shortcut. Each region keeps its progress.'],20,40,60,70,99],
+      [1,'Trace the millrace','Chart Willowbrook, then pack food and walk the old millrace.'],
+      [1,'Uncover the towpath','A second walk finds a shortcut, and Willowbrook’s walks stay quicker for good.'],
+      [8,'Survey the drovers’ arch','Mossbarrow has a shortcut too, once it’s charted. Each town keeps its own.'],20,40,60,70,99],
     athletics: [
       [1,'Pick a course','The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Run the one you are short of.'],
       [5,'Bring up the laggard','A tenth of every lap also goes to your lowest stat. Train your best and the worst follows.'],10,
       [15,'Train for the next boss','Dodge helps most against a hard hitter, Speed against one you keep missing. Check before a boss.'],30,60,80,99],
     beastmastery: [
-      [1,'Inspect a companion’s trick','Read its card before choosing a companion for your current work.'],
-      [1,'Match a trick to the job','Choose a companion whose trick helps the activity you are about to run.'],20,30,50,60,
-      [75,'Choose a second companion','With the second slot unlocked, choose which tricks to bring together.'],99],
+      [1,'Learn the tricks','Every companion has a trick. Its card says what.'],
+      [1,'Match a trick to the job','Take the one whose trick helps what you’re about to do.'],20,30,50,60,
+      [75,'Choose a second companion','A second companion’s trick counts too. Pick two that suit the work.'],99],
     /* the fighting skills (owner, 4 Dec 2026, combat rework step 6): the same eight, five from the reward table and
        three decisions of their own. Every reward in D.DEPTH_REWARDS still unlocks at its level. */
     melee: [
@@ -67053,11 +67053,11 @@ window.DQ.data.SAILING_LADDER = [
     ranged: [
       10,20,[20,'Shoot for rank','Warm up at the range, then loose twelve arrows at the mark. Seven in the gold takes the rank.'],
       30,[40,'Open with Steady Aim','Rank 2 of the match teaches it: your first shot of a fight cannot miss and hits twice as hard.'],
-      60,[80,'Look for the arrow that came back','Every win with a bow is a 0.05% chance of a legendary find, yours by 2,500 wins.'],99],
+      60,[80,'Look for the arrow that came back','Every win with a bow, crossbow or knives is a 0.05% chance of a legendary find, yours by 2,500 wins.'],99],
     magic: [
       [1,'Ready a spell beside any weapon','Pick one spell you know on the Combat page. It casts by itself for runes, whatever you hold.'],
       10,20,[20,'Sit the examination','Warm up with alchemy or in fights, then work twelve castings in front of the examiners.'],
-      40,60,[80,'Look for the spark that would not go out','Every win with a staff is a 0.05% chance of a legendary find, yours by 2,500 wins.'],99]
+      40,60,[80,'Look for the spark that would not go out','Every win with a staff or wand is a 0.05% chance of a legendary find, yours by 2,500 wins.'],99]
   };
   D.buildNoncombatLadders = rewards => {
     const ladders = {};
@@ -67252,77 +67252,77 @@ const SYS = (id, line, card) => ({ id, line, card: !!card });
 const RARE_TEXT = '0.05% chance at every spot';
 D.DEPTH = {
   fishing: [
-    st(10, 'More bait choices', 'signature', 'Cut bait, flies and fish-oil bait become usable. Each fish prefers one bait. With its favourite: chance of a double catch +10% and chance of finding a rare ×1.5; any other bait +3%. One bait a catch; you learn a fish’s taste after your first catch with a bait.', { id: 'bait', line: 'each fish prefers one bait' }),
-    st(20, 'Weather and hour bites', 'cond', 'Each fish bites best in one weather or at one hour: while it does, you are 15% more likely to get a double catch and find rare things three times as often.'),
-    st(30, 'Nets and pots', 'method', 'Nets: you work 10% faster and are 5% more likely to get a double catch, but earn 20% less XP and find fewer rare things. Fish pots: set up to three at small-fish and shellfish spots; each fills with a catch every 10 minutes, up to 6, while you are away too.', 'nets', SYS('pots', 'set fish pots that fill while you are away')),
-    st(40, 'Sizes and records', 'quality', 'Catches come fine (8%, one extra) or prize (1.5%, two extra and some XP). Good-sized and specimen fish are kept apart and make better dishes. Your bests are kept per spot.'),
+    st(10, 'More bait choices', 'signature', 'Cut bait, flies and fish-oil bait. Each fish likes one best: with it, double catch +10% and rare finds ×1.5.', { id: 'bait', line: 'each fish prefers one bait' }),
+    st(20, 'Weather and hour bites', 'cond', 'Each fish bites best in one weather or hour. Then: double catch +15%, rare finds ×3.'),
+    st(30, 'Nets and pots', 'method', 'Nets: 10% faster and double catch +5%, but 20% less XP and fewer rare finds. And three fish pots that fill while you’re away.', 'nets', SYS('pots', 'set fish pots that fill while you are away')),
+    st(40, 'Sizes and records', 'quality', 'Some catches come fine or prize, one or two extra, kept apart for better dishes. Your bests are kept per spot.'),
     st(50, 'Shoals', 'event', 'Now and then a shoal turns up: double catch for a few casts and a small gift.'),
     st(60, 'Fish oil', 'byproduct', 'Spots from level 50: 5% a catch for fish oil, which Cooking presses into bait.'),
     st(70, 'Commissions', 'commission', 'A townsperson you know orders fish. Deliver for coins and Fishing XP.'),
-    st(80, 'Harpoon', 'method', 'Harpoon: you earn 25% more XP and find rare things twice as often, but work 20% slower.', 'harpoon'),
+    st(80, 'Harpoon', 'method', 'Harpoon: 25% more XP and rare finds ×2, but 20% slower.', 'harpoon'),
     st(90, 'Legendary fish', 'legend', 'With the harpoon, at a spot in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your named spot', 'own', 'Make one spot yours: there you find rare things twice as often and are 10% more likely to get a double catch.')],
   woodcutting: [
-    st(10, 'Log grades', 'quality', 'Logs come fine (8%, one extra) or prize (1.5%, two extra and some XP). Sound and flawless logs are kept apart and make better pieces.'),
+    st(10, 'Log grades', 'quality', 'Some logs come fine or prize, one or two extra, kept apart for better pieces.'),
     st(20, 'Nests and hives', 'event', 'A nest or a wild hive in the branches: double logs for a few swings and a small gift.'),
-    st(30, 'Coppicing', 'method', 'Coppicing: you work 15% faster, but earn 15% less XP and find fewer rare things; half your swings also cut a coppice pole.', 'coppice'),
+    st(30, 'Coppicing', 'method', 'Coppicing: 15% faster and a pole with half your swings, but 15% less XP and fewer rare finds.', 'coppice'),
     st(40, 'Records', 'record', 'Your fine and prize logs are kept per tree.'),
     st(50, 'Tapping: resin and sap', 'byproduct', 'Trees from level 50: 5% a log for resin (Enchanting) or sap (Herbalism).'),
-    st(60, 'Weather and windfall', 'cond', 'Each tree cuts cleanest in one weather or at one hour: then you are 15% more likely to get double logs and find rare things three times as often.'),
+    st(60, 'Weather and windfall', 'cond', 'Each tree cuts cleanest in one weather or hour. Then: double logs +15%, rare finds ×3.'),
     st(70, 'Commissions', 'commission', 'Orders for logs from people you know.'),
-    st(80, 'Old-growth felling', 'method', 'Old-growth felling: you earn 20% more XP and find rare things twice as often, but work 20% slower. Your best tree has an ancient one: every swing there notches it, and felling it after a few hours’ work gives a big haul, an heirloom the first time, and a bigger one grows back.', 'oldgrowth', SYS('ancient', 'an ancient tree to fell over many swings', true)),
+    st(80, 'Old-growth felling', 'method', 'Old-growth felling: 20% more XP and rare finds ×2, but 20% slower. And an ancient tree to fell: hours of work, a big haul.', 'oldgrowth', SYS('ancient', 'an ancient tree to fell over many swings', true)),
     st(90, 'Heartwood', 'legend', 'Felling old growth in a tree’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your own grove', 'own', 'Make one tree yours: there you find rare things twice as often and are 10% more likely to get double logs.')],
   mining: [
-    st(10, 'Ore purity', 'quality', 'Ore comes fine (8%, one extra) or prize (1.5%, two extra and some XP). Pure and flawless ore is kept apart and makes better bars and pieces.'),
+    st(10, 'Ore purity', 'quality', 'Some ore comes fine or prize, one or two extra, kept apart for better bars and pieces.'),
     st(20, 'Gem pockets', 'event', 'A gem pocket or a rich seam opens: double ore for a few swings and a small gift.'),
-    st(30, 'Prospecting', 'method', 'Prospecting: you earn 5% more XP and find rare things twice as often, but work 15% slower.', 'prospect'),
-    st(40, 'Lamps and shifts', 'cond', 'Each rock shows its seams best at one hour: then you are 15% more likely to get double ore and find rare things three times as often.'),
-    st(50, 'Shoring', 'method', 'Shoring: speed +20%, but 5% of swings the shoring gives way and clearing the rubble costs three swings’ time.', 'shoring'),
-    st(60, 'Blasting', 'method', 'Blasting: you are 12% more likely to get double ore, but work 5% slower, earn 20% less XP and find fewer rare things.', 'blasting'),
+    st(30, 'Prospecting', 'method', 'Prospecting: 5% more XP and rare finds ×2, but 15% slower.', 'prospect'),
+    st(40, 'Lamps and shifts', 'cond', 'Each rock shows its seams best at one hour. Then: double ore +15%, rare finds ×3.'),
+    st(50, 'Shoring', 'method', 'Shoring: 20% faster, but one swing in twenty the shoring gives way and the rubble costs three swings.', 'shoring'),
+    st(60, 'Blasting', 'method', 'Blasting: double ore +12%, but 5% slower, 20% less XP and fewer rare finds.', 'blasting'),
     st(70, 'Commissions', 'commission', 'Orders for ore from people you know.'),
-    st(80, 'Ore dust', 'byproduct', 'Rocks from level 50: 5% a swing for ore dust, which Smithing sinters into iron. Your best rock has a deep shaft under it: every swing there digs it deeper, and breaking through after a few hours’ work gives a big haul, an heirloom the first time, and a deeper one opens.', null, SYS('shaft', 'a deep shaft to dig over many swings', true)),
+    st(80, 'Ore dust', 'byproduct', 'Level 50 rocks sometimes give ore dust, which smelts into iron. And a deep shaft to dig: hours of work, a big haul.', null, SYS('shaft', 'a deep shaft to dig over many swings', true)),
     st(90, 'Meteorites', 'legend', 'Prospecting at a rock’s own hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your own mine', 'own', 'Make one rock yours: there you find rare things twice as often and are 10% more likely to get double ore.')],
   thieving: [
-    st(10, 'Read the mark', 'signature', 'Marks grow wary as you lift. At level 10 you can read their exact alertness on the target’s indicator.', { id: 'alertness', line: 'see exact alertness when choosing a mark' }),
-    st(20, 'Night shift and patrols', 'cond', 'Each mark is easiest in one weather or at one hour: then you are 15% more likely to get the coins twice and find rare things three times as often.'),
-    st(30, 'Tool choice', 'method', 'Soft gloves: −10% speed, +6% chance of the coins twice, rare finds ×1.3.', 'gloves'),
-    st(40, 'Busy markets', 'event', 'A crowd gathers: double coins for a few lifts and a small gift. Each town remembers you: getting caught there makes you wanted, which makes lifts there harder until it cools off.', null, SYS('notoriety', 'towns remember when you are caught')),
-    st(50, 'Clean lifts', 'quality', 'A lift comes clean (8%, the coins again) or perfect (1.5%, twice again and some XP); your best are kept per mark.'),
-    st(60, 'Distractions', 'method', 'Distraction: you work 15% faster, but earn 15% less XP and find fewer rare things.', 'distraction'),
+    st(10, 'Read the mark', 'signature', 'Marks grow wary as you lift. Now you can see exactly how wary.', { id: 'alertness', line: 'see how wary each mark is' }),
+    st(20, 'Night shift and patrols', 'cond', 'Each mark is easiest in one weather or hour. Then: double coins +15%, rare finds ×3.'),
+    st(30, 'Tool choice', 'method', 'Soft gloves: double coins +6% and rare finds ×1.3, but 10% slower.', 'gloves'),
+    st(40, 'Busy markets', 'event', 'A crowd: double coins for a few lifts and a small gift. Get caught, though, and that town stays wary for a while.', null, SYS('notoriety', 'towns remember when you are caught')),
+    st(50, 'Clean lifts', 'quality', 'Some lifts come clean or perfect, the coins again or twice again. Your best are kept per mark.'),
+    st(60, 'Distractions', 'method', 'Distraction: 15% faster, but 15% less XP and fewer rare finds.', 'distraction'),
     st(70, 'Guild jobs', 'commission', 'A job from someone you know: a number of clean lifts, paid in coins and XP.'),
-    st(80, 'Disguises', 'method', 'Disguises: you earn 20% more XP and find rare things 1.8 times as often, but work 15% slower.', 'disguise'),
+    st(80, 'Disguises', 'method', 'Disguises: 20% more XP and rare finds ×1.8, but 15% slower.', 'disguise'),
     st(90, 'Grand heist', 'legend', 'In disguise, at a mark’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your hideout', 'own', 'Make one mark yours: there you find rare things twice as often and are 10% more likely to get the coins twice.')],
   farming: [
-    st(10, 'Build richer soil', 'signature', 'Compost can enrich a plot up to three times instead of once. Rich soil gives extra crops at harvest.', { id: 'soil', line: 'build up to three layers of compost on a plot' }),
-    st(20, 'Rain and sun', 'cond', 'Each crop harvests best in one weather or at one hour: then you are 15% more likely to get a double harvest and find rare things three times as often.'),
-    st(30, 'Crop rotation', 'method', 'Crop rotation: you are 6% more likely to get a double harvest, but earn 10% less XP.', 'rotation'),
-    st(40, 'Prize crops', 'quality', 'A harvest comes fine (8%, one extra) or prize (1.5%, two extra and some XP). Fine and prize crops are kept apart and make better dishes and brews.'),
-    st(50, 'Bumper rows', 'event', 'A bumper row: double harvests for the next few and a small gift. Two different crops grown side by side can cross: harvesting one now and then gives a seed of something new.', null, SYS('cross', 'neighbouring crops can cross')),
-    st(60, 'Show records', 'record', 'Your fine and prize harvests are kept per crop. Your animals raise young that carry the line on, with a trait passed down the generations.', null, SYS('lines', 'animals raise young with traits')),
+    st(10, 'Richer soil', 'signature', 'Compost a plot up to three times, not once. Richer soil, more crops at harvest.', { id: 'soil', line: 'compost a plot up to three times' }),
+    st(20, 'Rain and sun', 'cond', 'Each crop does best in one weather or hour. Then: double harvest +15%, rare finds ×3.'),
+    st(30, 'Crop rotation', 'method', 'Crop rotation: double harvest +6%, but 10% less XP.', 'rotation'),
+    st(40, 'Prize crops', 'quality', 'Some harvests come fine or prize, one or two extra, kept apart for better dishes and brews.'),
+    st(50, 'Bumper rows', 'event', 'A bumper row: double harvests for the next few and a small gift. And two crops side by side can cross into a new seed.', null, SYS('cross', 'neighbouring crops can cross')),
+    st(60, 'Show records', 'record', 'Your best harvests are kept per crop. And your animals raise young that inherit a trait.', null, SYS('lines', 'animals raise young with traits')),
     st(70, 'Market orders', 'commission', 'Orders for crops from people you know.'),
-    st(80, 'Glass cloches', 'method', 'Glass cloches: you grow crops 15% faster, but earn 15% less XP and find fewer rare things.', 'cloches'),
+    st(80, 'Glass cloches', 'method', 'Glass cloches: crops grow 15% faster, but 15% less XP and fewer rare finds.', 'cloches'),
     st(90, 'Heirloom seeds', 'legend', 'With crop rotation, harvesting a crop in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Prize show', 'own', 'Pick your show crop: it gives rare finds twice as often and you are 10% more likely to get a double harvest from it.')],
   hunting: [
-    st(10, 'Trail freshness', 'method', 'Fresh trail: you work 12% faster, but earn 10% less XP. Old trail: −12% speed, +8% double drops, rare finds ×1.3.', ['fresh', 'old']),
-    st(20, 'Dawn and dusk game', 'cond', 'Each animal moves in one weather or at one hour: then you are 15% more likely to get double drops and find rare things three times as often.'),
-    st(30, 'Blinds', 'method', 'From a blind: you earn 20% more XP and find rare things twice as often, but work 20% slower.', 'blind'),
-    st(40, 'Trophy grades', 'quality', 'A catch comes fine (8%, one extra) or prize (1.5%, two extra and some XP).'),
+    st(10, 'Trail freshness', 'method', 'Fresh trail: 12% faster, but 10% less XP and fewer rare finds. Old trail: double drops +8% and rare finds ×1.3, but 12% slower.', ['fresh', 'old']),
+    st(20, 'Dawn and dusk game', 'cond', 'Each animal moves most in one weather or hour. Then: double drops +15%, rare finds ×3.'),
+    st(30, 'Blinds', 'method', 'From a blind: 20% more XP and rare finds ×2, but 20% slower.', 'blind'),
+    st(40, 'Trophy grades', 'quality', 'Some catches come fine or prize: one or two extra.'),
     st(50, 'Herds', 'event', 'A herd passes: double drops for a few catches and a small gift.'),
-    st(60, 'Sinew', 'byproduct', 'Animals from level 50: 5% a catch for sinew, which Crafting twists into string.'),
+    st(60, 'Sinew', 'byproduct', 'Animals from level 50 sometimes give sinew, which Crafting twists into string.'),
     st(70, 'Commissions', 'commission', 'Orders for meat, hides and the like from people you know.'),
     st(80, 'Legendary animals', 'legend', 'From a blind, at an animal’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(90, 'Trophy hall', 'record', 'Your fine and prize catches are kept per animal.'),
     st(99, 'Master hunter', 'own', 'Pick one animal: when you hunt it you find rare things twice as often and are 10% more likely to get double drops.')],
   cooking: [
-    st(10, 'Herb seasoning', 'signature', 'Herbs make the food you eat heal a little more but take longer to prepare. Plain and pepper are available from your first dish.', { id: 'seasoning', line: 'herbs for more healing with slower cooking' }),
+    st(10, 'Herb seasoning', 'signature', 'Herbs: the food heals a little more, but takes longer to cook.', { id: 'seasoning', line: 'herbs for more healing with slower cooking' }),
     st(20, 'Masterwork dishes', 'quality', '1% of dishes are masterworks: one extra.'),
-    st(30, 'Travel meals', 'method', 'Slow simmer improves the masterwork chance. Combine cooked dishes into rations for fighting or the trail.', 'simmer', SYS('travel_meals', 'meals for fighting or the trail')),
-    st(40, 'Preserves', 'method', 'Preserving batch: you are 8% more likely to get double dishes, but work 10% slower and earn 10% less XP.', 'preserve'),
-    st(50, 'Kitchen hours', 'cond', 'Each dish turns out best in one weather or at one hour: then you are 15% more likely to get double dishes and make masterworks three times as often.'),
+    st(30, 'Travel meals', 'method', 'Slow simmer: 15% more XP and masterworks ×2, but 15% slower. And travel meals for a fight or the road.', 'simmer', SYS('travel_meals', 'meals for fighting or the trail')),
+    st(40, 'Preserves', 'method', 'Preserving batch: double dishes +8%, but 10% slower and 10% less XP.', 'preserve'),
+    st(50, 'Kitchen hours', 'cond', 'Each dish turns out best in one weather or hour. Then: double dishes +15%, masterworks ×3.'),
     st(60, 'Feast days', 'event', 'A rush of orders: double dishes for a few batches and a small gift.'),
     st(70, 'Inn orders', 'commission', 'Orders for dishes from people you know.'),
     st(80, 'Perfect dishes', 'record', 'Your masterworks are kept per dish.'),
@@ -67330,43 +67330,43 @@ D.DEPTH = {
     st(99, 'Your own dish', 'own', 'Pick your dish: when you cook it you make masterworks twice as often and are 10% more likely to get double dishes.')],
   smithing: [
     st(10, 'Quality grades', 'quality', '1% of pieces are masterworks: one extra.'),
-    st(20, 'Tempering', 'method', 'Careful temper: you earn 10% more XP and make masterworks 2.5 times as often, but work 15% slower.', 'temper'),
+    st(20, 'Tempering', 'method', 'Careful temper: 10% more XP and masterworks ×2.5, but 15% slower.', 'temper'),
     st(30, 'Makers’ marks', 'record', 'Your masterworks are kept per piece.'),
-    st(40, 'Shared-heat alloying', 'method', 'Batch work is available now. At level 41, cast three steel bars at once with less coal and more time.', 'batch', SYS('shared_heat', 'shared-heat steel opens at 41')),
-    st(50, 'Forge hours', 'cond', 'Each piece tempers truest at one hour: then you are 15% more likely to make two at once and make masterworks three times as often.'),
+    st(40, 'Shared-heat alloying', 'method', 'Batch work: 12% faster and double pieces +3%, but 15% less XP and fewer masterworks. From level 41, three steel bars in one heat.', 'batch', SYS('shared_heat', 'shared-heat steel opens at 41')),
+    st(50, 'Forge hours', 'cond', 'Each piece tempers truest at one hour. Then: double pieces +15%, masterworks ×3.'),
     st(60, 'Commissions', 'commission', 'Orders for bars and pieces from people you know.'),
     st(70, 'A roaring forge', 'event', 'The fire runs hot: double pieces for a few heats and a small gift.'),
-    st(80, 'Oil quench', 'method', 'Oil quench: +6% double, −15% XP, masterworks ×1.2.', 'quench'),
+    st(80, 'Oil quench', 'method', 'Oil quench: double pieces +6% and masterworks ×1.2, but 15% less XP.', 'quench'),
     st(90, 'A legendary piece', 'legend', 'Careful tempering at a piece’s own hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your legendary forge', 'own', 'Pick your piece: when you make it you make masterworks twice as often and are 10% more likely to make two at once.')],
   crafting: [
-    st(10, 'Careful stitching', 'method', 'Careful stitching: you earn 10% more XP and make masterworks twice as often, but work 12% slower.', 'careful'),
+    st(10, 'Careful stitching', 'method', 'Careful stitching: 10% more XP and masterworks ×2, but 12% slower.', 'careful'),
     st(20, 'Quality', 'quality', '1% of pieces are masterworks: one extra.'),
-    st(30, 'Jewellery sets', 'method', 'Wear a matching gem ring and amulet for a style bonus. Quick work is available for faster crafting.', 'quick', SYS('jewellery_sets', 'match a ring and amulet')),
-    st(40, 'Good light', 'cond', 'Each piece works best in one weather or at one hour: then you are 15% more likely to make two at once and make masterworks three times as often.'),
-    st(50, 'Working in sets', 'method', 'Working in sets: −8% speed, +7% double, −10% XP.', 'sets'),
+    st(30, 'Jewellery sets', 'method', 'Quick work: 15% faster, but 15% less XP and fewer masterworks. And jewellery sets: a ring and amulet of one gem give a bonus.', 'quick', SYS('jewellery_sets', 'match a ring and amulet')),
+    st(40, 'Good light', 'cond', 'Each piece goes best in one weather or hour. Then: double pieces +15%, masterworks ×3.'),
+    st(50, 'Working in sets', 'method', 'Working in sets: double pieces +7%, but 8% slower and 10% less XP.', 'sets'),
     st(60, 'Commissions', 'commission', 'Orders for what you make, from people you know.'),
-    st(70, 'A run of ideas', 'event', 'Everything goes right for a while: double pieces for a few and a small gift.'),
+    st(70, 'A run of ideas', 'event', 'Everything goes right for a while: double pieces for the next few and a small gift.'),
     st(80, 'Masterwork records', 'record', 'Your masterworks are kept per piece.'),
     st(90, 'Relic restoring', 'legend', 'Careful stitching in a piece’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your mark', 'own', 'Pick your piece: when you make it you make masterworks twice as often and are 10% more likely to make two at once.')],
   carpentry: [
-    st(10, 'Seasoned wood', 'method', 'Seasoned wood: you earn 10% more XP and make masterworks twice as often, but work 15% slower.', 'seasoned'),
-    st(20, 'Shallow-water refits', 'quality', 'Refit your fleet to shorten sheltered voyages. Some planks and builds also come out as masterworks.', null, SYS('shallow_refit', 'shorten sheltered voyages')),
-    st(30, 'Dry days', 'cond', 'Each job goes best in one weather or at one hour: then you are 15% more likely to make two at once and make masterworks three times as often.'),
-    st(40, 'Rough sawing', 'method', 'Rough sawing: you work 15% faster, but earn 15% less XP and make fewer masterworks.', 'rough'),
+    st(10, 'Seasoned wood', 'method', 'Seasoned wood: 10% more XP and masterworks ×2, but 15% slower.', 'seasoned'),
+    st(20, 'Fine joinery', 'quality', '1% of jobs are masterworks: one extra. And the shallow-water refit: the skiff’s voyages 15% shorter.', null, SYS('shallow_refit', 'shorten sheltered voyages')),
+    st(30, 'Dry days', 'cond', 'Each job goes best in one weather or hour. Then: double pieces +15%, masterworks ×3.'),
+    st(40, 'Rough sawing', 'method', 'Rough sawing: 15% faster, but 15% less XP and fewer masterworks.', 'rough'),
     st(50, 'Grade records', 'record', 'Your masterworks are kept per job.'),
     st(60, 'Shipwright orders', 'commission', 'Orders for planks from people you know.'),
-    st(70, 'Jigs and templates', 'method', 'Jigs and templates: −6% speed, +6% double, −10% XP.', 'jigs'),
+    st(70, 'Jigs and templates', 'method', 'Jigs and templates: double pieces +6%, but 6% slower and 10% less XP.', 'jigs'),
     st(80, 'A seasoned stack', 'event', 'A stack of perfect timber: double for a few jobs and a small gift.'),
     st(90, 'A figurehead', 'legend', 'Working seasoned wood in a job’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Flagship', 'own', 'Pick your job: when you make it you make masterworks twice as often and are 10% more likely to make two at once.')],
   herbalism: [
-    st(10, 'Cold steep', 'method', 'Cold steep: you earn 10% more XP and make masterworks twice as often, but work 15% slower.', 'cold'),
-    st(20, 'Weather herbs', 'cond', 'Each blend steeps best in one weather or at one hour: then you are 15% more likely to make two at once and make masterworks three times as often.'),
-    st(30, 'Decoctions', 'method', 'Steep a single decoction that protects field traps and helps you train companions.', 'decoct', SYS('dual_decoction', 'one brew for traps and training')),
+    st(10, 'Cold steep', 'method', 'Cold steep: 10% more XP and masterworks ×2, but 15% slower.', 'cold'),
+    st(20, 'Weather herbs', 'cond', 'Each blend steeps best in one weather or hour. Then: double brews +15%, masterworks ×3.'),
+    st(30, 'Decoctions', 'method', 'Decoction: double brews +7%, but 10% slower and 5% less XP. And Goodtrail: one brew for safer traps and better training.', 'decoct', SYS('dual_decoction', 'one brew for traps and training')),
     st(40, 'Strength from quality', 'quality', '1% of brews are masterworks: one extra.'),
-    st(50, 'Distilling', 'method', 'Distilling: you work 15% faster, but earn 15% less XP and make fewer masterworks.', 'distil'),
+    st(50, 'Distilling', 'method', 'Distilling: 15% faster, but 15% less XP and fewer masterworks.', 'distil'),
     st(60, 'Apothecary orders', 'commission', 'Orders for brews from people you know.'),
     st(70, 'Moon and storm herbs', 'event', 'A dew-heavy morning: double brews for a few batches and a small gift.'),
     st(80, 'Elixir records', 'record', 'Your masterworks are kept per brew.'),
@@ -67374,10 +67374,10 @@ D.DEPTH = {
     st(99, 'Your remedy', 'own', 'Pick your brew: when you make it you make masterworks twice as often and are 10% more likely to make two at once.')],
   enchanting: [
     st(10, 'Working grades', 'quality', '1% of batches are masterworks: one extra.'),
-    st(20, 'Slow inking', 'method', 'Slow inking: you earn 10% more XP and make masterworks twice as often, but work 15% slower.', 'slow_ink'),
-    st(30, 'Quiet hours', 'cond', 'Each working takes best in one weather or at one hour: then you are 15% more likely to make two at once and make masterworks three times as often.'),
+    st(20, 'Slow inking', 'method', 'Slow inking: 10% more XP and masterworks ×2, but 15% slower.', 'slow_ink'),
+    st(30, 'Quiet hours', 'cond', 'Each working takes best in one weather or hour. Then: double pieces +15%, masterworks ×3.'),
     st(40, 'Records', 'record', 'Your masterworks are kept per working.'),
-    st(50, 'Rune burning', 'method', 'Rune burning: you work 15% faster, but earn 15% less XP and make fewer masterworks.', 'runeburn'),
+    st(50, 'Rune burning', 'method', 'Rune burning: 15% faster, but 15% less XP and fewer masterworks.', 'runeburn'),
     st(60, 'Commissions', 'commission', 'Orders for gems and infusions from people you know.'),
     st(70, 'A humming rune', 'event', 'The stone hums: double for a few workings and a small gift.'),
     st(80, 'First enchanter’s sigil', 'legend', 'Slow inking in a working’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
@@ -67387,43 +67387,43 @@ D.DEPTH = {
     st(10, 'Tier II studies', 'have', 'A second tier of studies opens.', { unl: 'Tier II studies' }),
     st(20, 'Second study slot', 'have', 'Two studies at once, and Tier III.', { unl: 'Second study slot' }),
     st(30, 'Tier IV studies', 'have', 'The last tier of studies opens.', { unl: 'Tier IV studies' }),
-    st(40, 'Close reading', 'method', 'Close reading: studies 20% slower, +20% XP.', 'close'),
-    st(50, 'Skimming', 'method', 'Skimming: studies 25% faster, −20% XP.', 'skim'),
+    st(40, 'Close reading', 'method', 'Close reading: studies take 20% longer and give 20% more XP.', 'close'),
+    st(50, 'Skimming', 'method', 'Skimming: studies 25% faster, but 20% less XP.', 'skim'),
     st(60, 'Library orders', 'commission', 'Someone you know wants studies finished: complete a number of them for coins and XP.'),
     st(70, 'Visiting scholars', 'event', 'A visiting scholar now and then: your next studies give double XP, and leave a small gift.'),
     st(80, 'Study records', 'record', 'How many times you have finished each study.'),
-    st(90, 'Cross-referencing', 'method', 'Cross-referencing: studies 10% slower, 12% chance a study gives its XP twice.', 'crossref'),
+    st(90, 'Cross-referencing', 'method', 'Cross-referencing: studies 10% slower, but each has a 12% chance to pay its XP twice.', 'crossref'),
     st(99, 'Scholarship mastery', 'have', 'You study 6% faster.', { unl: 'Scholarship mastery' })],
   sailing: [
-    st(10, 'Weather routes', 'cond', 'Each island sails best in one weather or at one hour: then you are 15% more likely to get double loot and find rare things three times as often.'),
-    st(20, 'Cargo runs', 'method', 'Cargo runs: you are 10% more likely to get double loot, but work 15% slower and earn 10% less XP.', 'cargo'),
+    st(10, 'Weather routes', 'cond', 'Each island sails best in one weather or hour. Then: double loot +15%, rare finds ×3.'),
+    st(20, 'Cargo runs', 'method', 'Cargo runs: double loot +10%, but 15% slower and 10% less XP.', 'cargo'),
     st(30, 'Cargo grades', 'quality', 'A voyage’s haul comes fine (8%, one extra) or prize (1.5%, two extra and some XP).'),
     st(40, 'Island charts', 'record', 'Your fine and prize hauls are kept per island.'),
     st(50, 'Sea events', 'event', 'Whales alongside or a following wind: double loot for a few voyages and a small gift.'),
     st(60, 'Trade contracts', 'commission', 'Orders for cargo from people you know.'),
-    st(70, 'Deep-sea trawl', 'method', 'Deep-sea trawl: you are 8% more likely to get double loot, but earn 15% less XP and find fewer rare things.', 'trawl'),
-    st(80, 'Sail by the stars', 'method', 'Sail by the stars: you earn 10% more XP and find rare things 2.5 times as often, but work 15% slower.', 'stars'),
+    st(70, 'Deep-sea trawl', 'method', 'Deep-sea trawl: double loot +8%, but 15% less XP and fewer rare finds.', 'trawl'),
+    st(80, 'Sail by the stars', 'method', 'Sail by the stars: 10% more XP and rare finds ×2.5, but 15% slower.', 'stars'),
     st(90, 'Ghost ship', 'legend', 'Sailing by the stars in an island’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(99, 'Your flagship', 'own', 'Pick your island: rare finds ×2 and +10% double loot there.')],
+    st(99, 'Your flagship', 'own', 'Pick your island: rare finds ×2 and double loot +10% there.')],
   exploration: [
-    st(10, 'Surveys by weather', 'cond', 'Each region reads best in one weather or at one hour: then you are 15% more likely to get double finds and find rare things three times as often.'),
+    st(10, 'Surveys by weather', 'cond', 'Each region reads best in one weather or hour. Then: double finds +15%, rare finds ×3.'),
     st(20, 'Finds in stages', 'quality', 'Observations come fine (8%, one extra) or prize (1.5%, two extra and some XP).'),
-    st(30, 'Digs', 'method', 'Digs: you are 5% more likely to get double finds and find rare things twice as often, but work 15% slower.', 'digs'),
+    st(30, 'Digs', 'method', 'Digs: double finds +5% and rare finds ×2, but 15% slower.', 'digs'),
     st(40, 'Map collection', 'record', 'Your fine and prize observations are kept per region.'),
-    st(50, 'Hidden paths', 'method', 'Hidden paths: you work 15% faster, but earn 15% less XP and find fewer rare things.', 'paths'),
+    st(50, 'Hidden paths', 'method', 'Hidden paths: 15% faster, but 15% less XP and fewer rare finds.', 'paths'),
     st(60, 'Scholars’ expeditions', 'commission', 'Orders for what your surveys turn up, from people you know.'),
     st(70, 'Lost places', 'event', 'You stumble on a lost place: double finds for a few walks and a small gift.'),
-    st(80, 'Cartographer’s walk', 'method', 'Cartographer’s walk: you earn 15% more XP and find rare things 1.5 times as often, but work 10% slower.', 'carto'),
+    st(80, 'Cartographer’s walk', 'method', 'Cartographer’s walk: 15% more XP and rare finds ×1.5, but 10% slower.', 'carto'),
     st(90, 'Legend sites', 'legend', 'Digging in a region’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your name on the map', 'own', 'Pick your region: there you find rare things twice as often and are 10% more likely to get double finds.')],
   beastmastery: [
-    st(10, 'Training choices', 'method', 'Gentle training: −15% speed, +15% XP on training and captures.', 'gentle'),
-    st(20, 'Capture by weather', 'cond', 'Each beast comes out in one weather or at one hour: then you are 15% more likely to get double XP.'),
+    st(10, 'Training choices', 'method', 'Gentle training: 15% more XP from training and captures, but 15% slower.', 'gentle'),
+    st(20, 'Capture by weather', 'cond', 'Each beast comes out in one weather or hour. Then: double XP +15%.'),
     st(30, 'Stronger bonds', 'have', 'Your beasts\' bonuses are 15% stronger.', { unl: 'Beast bonuses +15%' }),
     st(40, 'Skilled beasts', 'have', 'Skilled beasts can be caught.', { unl: 'Skilled beasts' }),
     st(50, 'Wild gatherings', 'event', 'Beasts gather: double XP for a few sessions and a small gift.'),
     st(60, 'Beast jobs', 'commission', 'A job from someone you know: a number of training sessions or capture tries.'),
-    st(70, 'Patient coaxing', 'method', 'Patient coaxing: −10% speed, 10% chance a session gives its XP twice.', 'coax'),
+    st(70, 'Patient coaxing', 'method', 'Patient coaxing: 10% slower, but each session has a 10% chance to pay its XP twice.', 'coax'),
     st(80, 'Master beasts', 'have', 'Master beasts can be caught.', { unl: 'Master beasts' }),
     st(90, 'Sanctuary records', 'record', 'How many sessions and tries you have put into each beast.'),
     st(99, 'Your bloodline', 'own', 'Pick one beast: with it you are 10% more likely to get double XP.')],
@@ -67440,8 +67440,8 @@ D.DEPTH = {
     st(90, 'Deepest lungs', 'have', 'Athleticism XP +6% in all.', { unl: 'Deep lungs VI' }),
     st(99, 'Athleticism mastery', 'have', 'Laps run 3% faster again.', { unl: 'Athleticism mastery' })],
   melee: [
-    st(10, 'Footwork drills', 'method', 'Footwork drills (training yard): you work 15% faster, but earn 15% less XP.', 'footwork'),
-    st(20, 'Heavy drills', 'method', 'Heavy drills (training yard): you earn 15% more XP, but work 15% slower.', 'heavy'),
+    st(10, 'Footwork drills', 'method', 'Footwork drills, in the training yard: 15% faster, but 15% less XP.', 'footwork'),
+    st(20, 'Heavy drills', 'method', 'Heavy drills, in the training yard: 15% more XP, but 15% slower.', 'heavy'),
     st(30, 'Heavy Swing', 'have', 'A combat art: +14% damage, −12% accuracy.', { unl: 'Heavy Swing' }),
     st(40, 'Bleeding Edge', 'have', 'A combat art: hits make the foe bleed.', { unl: 'Bleeding Edge' }),
     st(50, 'Guard Breaker', 'have', 'A combat art: +15% accuracy, −10% damage.', { unl: 'Guard Breaker' }),
@@ -67451,8 +67451,8 @@ D.DEPTH = {
     st(90, 'Bloodlust', 'have', 'A new ability and the Master’s Form art.', { unl: 'Ability: Bloodlust' }),
     st(99, 'Melee mastery', 'have', 'You earn 3% more Melee XP.', { unl: 'Melee mastery' })],
   ranged: [
-    st(10, 'Quick nocks', 'method', 'Quick nocks (archery range): you work 15% faster, but earn 15% less XP.', 'quick_nock'),
-    st(20, 'Long draws', 'method', 'Long draws (archery range): you earn 15% more XP, but work 15% slower.', 'long_draw'),
+    st(10, 'Quick nocks', 'method', 'Quick nocks, at the archery range: 15% faster, but 15% less XP.', 'quick_nock'),
+    st(20, 'Long draws', 'method', 'Long draws, at the archery range: 15% more XP, but 15% slower.', 'long_draw'),
     st(30, 'Keep Distance', 'have', 'A new ability.', { unl: 'Ability: Keep Distance' }),
     st(40, 'Yew bows', 'have', 'Yew shortbows and adamant arrows.', { unl: 'Equip: Yew shortbow' }),
     st(50, 'Magic bows', 'have', 'Magic shortbows and runite arrows.', { unl: 'Equip: Magic shortbow' }),
@@ -67463,16 +67463,18 @@ D.DEPTH = {
     st(99, 'Ranged mastery', 'have', 'You earn 3% more Ranged XP.', { unl: 'Ranged mastery' })],
   magic: [
     st(10, 'Quartz runes', 'have', 'Oak staves and the quartz rune batch.', { unl: 'Quartz rune batch' }),
-    st(20, 'Careful transmuting', 'method', 'Careful transmuting (Alchemy): you earn 15% more XP, but work 15% slower.', 'careful_alch'),
+    st(20, 'Careful transmuting', 'method', 'Careful transmuting, in Alchemy: 15% more XP, but 15% slower.', 'careful_alch'),
     st(30, 'Maple staves', 'have', 'Maple staves and mystic robes.', { unl: 'Equip: Maple staff' }),
     st(40, 'High Alchemy', 'have', 'Better coins from Alchemy.', { unl: 'High Alchemy' }),
-    st(50, 'Quick transmuting', 'method', 'Quick transmuting (Alchemy): you work 15% faster, but earn 15% less XP.', 'quick_alch'),
+    st(50, 'Quick transmuting', 'method', 'Quick transmuting, in Alchemy: 15% faster, but 15% less XP.', 'quick_alch'),
     st(60, 'Bounties', 'commission', 'A bounty from someone you know: defeat a number of one creature.'),
     st(70, 'Overcharge', 'have', 'A new ability.', { unl: 'Ability: Overcharge' }),
     st(80, 'Kindled Runes', 'have', 'Technique: +3% spell damage.', { unl: 'Kindled Runes' }),
     st(90, 'Spell Echo', 'have', 'A new ability.', { unl: 'Ability: Spell Echo' }),
     st(99, 'Magic mastery', 'have', 'You earn 3% more Magic XP.', { unl: 'Magic mastery' })]
 };
+/* a step that only says "A new ability." says what the ability does, from its own line (writing pass, 13 Dec 2026) */
+for (const steps of Object.values(D.DEPTH)) for (const s of steps) if (s.text === 'A new ability.') { const a = (D.ABIL || []).find(x => x && x.name === s.name); if (a && a.text) s.text = `A new ability. ${a.text}.`; }
 D.DEPTH_KINDS = ['method', 'cond', 'event', 'quality', 'record', 'commission', 'legend', 'byproduct', 'own', 'signature', 'have'];
 D.DEPTH_SKILL_NAME = sk => (D.SK[sk] || {}).name || sk;
 /* write the steps into the level-up lists (D.UNL) so level-up notes and Skill levels name them */
@@ -67493,7 +67495,7 @@ const unlLine = (sk, s) => { const k = s.kind, maker = ['cooking', 'smithing', '
   if (k === 'signature') return [`${s.name} (${s.arg.line})`];
   if (k === 'method') return [].concat(s.arg).map(id => { const m = (D.DEPTH_METHODS[sk] || []).find(x => x.id === id); return m ? `${m.name} (${DQ.depthMethodWords(sk, m).join(', ')})` : ''; }).filter(Boolean);
   return [{ cond: `${s.name} (${(C.verb || 'Best')} in one weather or hour)`, event: `${s.name} (Now and then, double ${words(sk)[0]} for a few ${words(sk)[1]})`, quality: maker ? `${s.name} (Now and then a masterwork: one extra)` : `${s.name} (Now and then a fine or prize find: one or two extra)`, record: `${s.name} (Your best ${words(sk)[0]} on record)`,
-    commission: C.comm === 'kill' ? `${s.name} (Townsfolk pay you to beat creatures)` : C.comm === 'count' ? `${s.name} (Townsfolk give you jobs)` : `${s.name} (Townsfolk order things from you)`, legend: `${s.name} (A legendary find)`, byproduct: `${s.name} (Extra materials from level 50 spots)`,
+    commission: C.comm === 'kill' ? `${s.name} (Townsfolk pay you to beat creatures)` : C.comm === 'count' ? `${s.name} (Townsfolk give you jobs)` : `${s.name} (Townsfolk order things from you)`, legend: `${s.name} (A legendary find)`, byproduct: `${s.name} (Extra materials from level 50 ${({ woodcutting: 'trees', mining: 'rocks', hunting: 'animals' })[sk] || 'spots'})`,
     own: sk === 'beastmastery' ? `${s.name} (Your own beast: chance of double XP +10%)` : maker ? `${s.name} (Your own pick: chance of a masterwork ×2)` : `${s.name} (Your own spot: chance of finding a rare ×2)` }[k]].filter(Boolean); };
 const SYS_NAME = { pots: 'Fish pots', ancient: 'Ancient trees', shaft: 'Deep shafts', notoriety: 'Notoriety', fence: 'The fence', heist: 'Heists', cross: 'Cross-breeding', lines: 'Livestock lines', travel_meals: 'Travel meals', shared_heat: 'Shared-heat alloying', jewellery_sets: 'Jewellery sets', shallow_refit: 'Shallow-water refits', dual_decoction: 'Decoctions' };
 for (const [sk, steps] of Object.entries(D.DEPTH)) for (const s of steps) if (s.kind !== 'have') { const u = D.UNL[sk] = D.UNL[sk] || {}; for (const label of [...unlLine(sk, s), ...(s.sys ? [`${SYS_NAME[s.sys.id] || s.name} (${s.sys.line})`] : [])]) (u[s.lvl] = u[s.lvl] || []).includes(label) || u[s.lvl].push(label); }
@@ -70385,12 +70387,19 @@ UI.DO.comparegear = (id, gear) => Q.scoutKnown(id) ? compare(id, gear) : UI.DO.f
 (() => {
 const Q = window.DQ, UI = Q.ui;
 Q.unattended = () => !!Q.sim?.on || !!Q.worldIdle?.();
+/* what leaving it running means for this skill, and nothing about the others (writing pass, 13 Dec 2026) */
+const IDLE_TIP = {
+  fishing: 'Keeps fishing while you’re away. A shoal or a frenzy plays out by itself.',
+  mining: 'Keeps mining while you’re away, and the shoring never gives way then.',
+  thieving: 'Keeps lifting while you’re away. A slip then costs no health and no notoriety.',
+  hunting: 'Keeps hunting while you’re away, and field traps don’t break then.'
+};
 const block = UI.depthBlock;
 UI.depthBlock = (skill, key, opts) => {
   const html = block(skill, key, opts);
   if (opts?.part === 'choices') return html;
   if (!html || !['mining','thieving','hunting','fishing'].includes(skill)) return html;
-  return html + `<span class="muse-idle-note" data-tip="text:Tasks and spot events resolve automatically. While unattended, failed pickpockets cause no injury or notoriety, shoring cannot collapse and field traps do not break.">${Q.ico('shield')}Safe to leave running</span>`;
+  return html + `<span class="muse-idle-note" data-tip="text:${IDLE_TIP[skill]}">${Q.ico('shield')}Safe to leave running</span>`;
 };
 })();
 
@@ -70528,7 +70537,8 @@ if (DQ.depthCycle) { const c0 = DQ.depthCycle; DQ.depthCycle = (a, made, extra) 
 /* the level that opens each is announced like any unlock */
 const unl = (sk, text) => { if (!D.UNL || !D.SK[sk]) return; ((D.UNL[sk] = D.UNL[sk] || {})[D.LEGEND7.lvl] = D.UNL[sk][D.LEGEND7.lvl] || []).push(text); };
 const PER = { study: 'study', session: 'session or capture try', win: 'win', lap: 'lap' };
-for (const x of D.LEGENDS7) for (const sk of x.skills) unl(sk, x.key === 'veteran' ? 'A legendary find for old fighters: every win is a 0.05% chance once Defence and Health are both 80' : `A legendary find: every ${PER[x.per]} is a 0.05% chance`);
+const WITH = { melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' };
+for (const x of D.LEGENDS7) for (const sk of x.skills) unl(sk, x.key === 'veteran' ? 'A legendary find: every win is a 0.05% chance once Defence and Health reach 80' : `A legendary find: every ${PER[x.per]}${WITH[x.key] ? ` with ${WITH[x.key]}` : ''} is a 0.05% chance`);
 /* the count you can see: a chip on the skill's page, and the old fighter's on the board sheet */
 const pic = id => `<span class="activity-item-art dp-ipic" style="--art-size:32px">${DQ.itemIco ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '') : ''}</span>`;
 UI.legend7Chip = key => { const x = BY[key]; if (!x || !S() || !open(x)) return ''; const got = DQ.legend7Found(key), n = DQ.legend7Count(key), P = D.LEGEND7.pity, word = x.per === 'win' ? (key === 'veteran' ? 'wins' : `${D.SK[key].name} wins`) : x.per === 'study' ? 'studies' : x.per === 'lap' ? 'laps' : 'sessions';
@@ -76255,7 +76265,7 @@ const RULES = [
   [/^[Cc]hance of a lucky find \+([\d.]+)%$/, m => ({ vp: `are ${m[1]}% more likely to make a lucky find` })],
   [/^[Cc]hance of a coppice pole ([\d.]+)%$/, m => ({ vp: `get a coppice pole ${m[1]}% of the time` })],
   [/^[Cc]hance of (.+) \+([\d.]+)%$/, m => ({ vp: `are ${m[2]}% more likely to get ${m[1]}` })],
-  [/^\+([\d.]+)% chance to repeat$/, m => ({ vp: `are ${m[1]}% more likely to do an action twice for free` })],
+  [/^(?:\+([\d.]+)% chance to repeat|Chance to repeat \+([\d.]+)%)$/, m => ({ vp: `are ${m[1] || m[2]}% more likely to do an action twice for free` })],
   [/^[Ff]ewer rare finds$/, () => ({ vp: 'find fewer rare things', bad: 1 })],
   [/^[Ff]ewer masterworks$/, () => ({ vp: 'make fewer masterworks', bad: 1 })],
   [/^Now and then a masterwork: one extra$/, () => ({ vp: 'sometimes make a masterwork, which gives one extra' })],
@@ -76275,10 +76285,10 @@ const RULES = [
   [/^\+([\d.]+)% (melee|ranged|spell) accuracy$/, m => ({ vp: `hit ${m[1]}% more often with ${m[2] === 'spell' ? 'spells' : m[2] + ' weapons'}` })],
   [/^([\d.]+)% chance: free (shot|cast)$/, m => ({ vp: `have a ${m[1]}% chance of a free ${m[2]}` })],
   [/^New combat art$/, () => ({ vp: 'learn a new combat art' })],
-  [/^Creature study \+([\d.]+)%$/, m => ({ vp: `learn about animals ${m[1]}% faster` })],
+  [/^Creature (?:study|field guide) \+([\d.]+)%$/, m => ({ vp: `fill creatures’ field-guide pages ${m[1]}% faster` })],
   [/^Animals produce \+([\d.]+)%$/, m => ({ st: `your animals produce ${m[1]}% more` })],
   [/^Study speed \+([\d.]+)%$/, m => ({ vp: `study ${m[1]}% faster` })],
-  [/^Extra materials from level ([\d.]+) spots$/, m => ({ vp: `get extra materials from level ${m[1]} spots` })],
+  [/^Extra materials from level ([\d.]+) (\w+)$/, m => ({ vp: `get extra materials from level ${m[1]} ${m[2]}` })],
   [/^A legendary find$/, () => ({ vp: 'can turn up a legendary find' })],
   [/^Townsfolk (.+)$/, m => ({ st: `townsfolk ${m[1]}` })],
   [/^[Tt]he shoring (.+)$/, m => ({ st: `the shoring ${m[1].replace(/gives way ([\d.]+)% of swings/, 'gives way on $1% of swings')}`, bad: 1 })],
@@ -76286,7 +76296,7 @@ const RULES = [
   [/^herbs for (.+)$/, m => ({ vp: `can add herbs for ${m[1]}` })],
   [/^meals for (.+)$/, m => ({ vp: `can cook meals for ${m[1]}` })],
   [/^one brew for (.+)$/, m => ({ vp: `can make one brew for ${m[1]}` })],
-  [/^(see|set|build|match|shorten) (.+)$/, m => ({ vp: `can ${m[0]}` })],
+  [/^(see|set|build|match|shorten|compost) (.+)$/, m => ({ vp: `can ${m[0]}` })],
   /* a statement already: "Fish bite best in one weather or hour", "each fish prefers one bait" */
   [/./, m => ({ st: m.input })]
 ];
