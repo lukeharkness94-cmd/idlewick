@@ -107,6 +107,10 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 }
 @media(min-width:1551px){:root[data-project-tracker][data-project-tracker] #hud #topnav>.tnav{gap:8px!important}}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-choices .page-ribbon{translate:none!important;gap:10px!important}
+/* Controls keep their distance (AGENTS §2): the filled tab row keeps its tabs 6px inside its fill, and the list's search,
+   Unlocked and tips buttons stand --ctl-gap apart. */
+:root[data-project-tracker][data-project-tracker] #pagebar:not(:empty){padding:6px!important}
+:root[data-project-tracker][data-project-tracker] .rw-search{gap:var(--ctl-gap,8px)!important}
 /* Phones (not in the reference): the strip wraps so its materials keep their names and the action stays on screen. */
 @media(max-width:860px){
 :root[data-project-tracker][data-project-tracker] #rw-strip{flex-wrap:wrap;row-gap:6px}
