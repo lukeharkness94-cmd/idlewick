@@ -26105,8 +26105,9 @@ DQ.prepAdvice = (monId, fc) => {
   const m = D.MON[monId]; if (!m) return [];
   const out = [], max = DQ.maxHp(), hp = Math.ceil(S().hp), town = S().town, coins = S().coins;
   const owned = id => DQ.have(id) || (S().bank && S().bank[id]);
-  /* while you are training on something else, health rises and falls every fight; resting is advice for when you stop (21 Nov: it flickered with Buy armour) */
-  if (!(DQ.act && DQ.act.kind === 'fight' && DQ.act.id !== monId) && hp < max * .9) { const per = Math.ceil(max / 50) * (1 + DQ.fx().regen), secs = Math.ceil((max - hp) / per * 3); out.push({ key: 'rest', title: 'Rest to full health first', text: `Health ${hp} / ${max}. You recover about ${secs}s outside combat, for example while fishing or cooking.`, action: 'go', a: 'fishing' }); }
+  /* while you are fighting, health rises and falls every fight; resting is advice for when you stop (21 Nov: it flickered with Buy armour).
+     That holds mid-fight against this very creature too: Home told a hero halfway through a boss fight to go fishing (14 Dec 2026) */
+  if (!(DQ.act && DQ.act.kind === 'fight') && hp < max * .9) { const per = Math.ceil(max / 50) * (1 + DQ.fx().regen), secs = Math.ceil((max - hp) / per * 3); out.push({ key: 'rest', title: 'Rest to full health first', text: `Health ${hp} / ${max}. You recover about ${secs}s outside combat, for example while fishing or cooking.`, action: 'go', a: 'fishing' }); }
   const stock = (D.SHOPS[town] || []).filter(id => !DQ.lockedSkillFor(id)), buys = [], who = (m.boss && m.boss.short) || m.name;
   /* abilities: an empty slot, or a boss special nothing in your slots answers, or a slotted ability your weapon cannot use */
   { const L = S().abilities || [], slots = DQ.abilSlots(), style = DQ.weaponStyle();
@@ -26157,7 +26158,13 @@ DQ.prepAdvice = (monId, fc) => {
       const fits = id => { const it = D.ITEMS[id]; return it && it.slot === 'weapon' && weak.includes(dtypeOf(it)) && DQ.canEquip(id).ok; };
       /* a bow is only useful with arrows: say so, and where they come from */
       const arrowsFor = id => { return ''; /* arrows are a bonus, never a need (4 Dec 2026) */ if (D.ITEMS[id].style !== 'ranged') return ''; const hasArrows = (S().ammo.id && S().ammo.n > 0) || Object.keys({ ...S().inv, ...(S().bank || {}) }).some(a => owned(a) && D.ITEMS[a] && D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok); if (hasArrows) return ''; const ar = stock.filter(a => D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok).pop(); return ar ? ` You also need arrows: the shop sells ${D.ITEMS[ar].name.toLowerCase()} (${fmt(D.ITEMS[ar].buy)} coins each).` : ' You also need arrows (Crafting or a shop).'; };
-      const have = Object.keys({ ...S().inv, ...(S().bank || {}) }).find(id => owned(id) && fits(id)), shop = stock.find(fits);
+      /* the hardest-hitting weapon of that kind you own, and never one a weapon you own clearly outclasses: the upgrade tip
+         above would send you straight back to that one, and Home swapped the two for good (a bow hero at Barnacle wore a
+         bronze warhammer, then the iron sword, then the warhammer..., with an iron warhammer in the pack; 14 Dec 2026) */
+      const wsc = id => { const b = D.ITEMS[id].b || {}; return (b.atk || 0) + (b.str || 0) + (b.rng || 0) + (b.mag || 0); };
+      const worn = S().equip.weapon, mine2 = [...Object.keys({ ...S().inv, ...(S().bank || {}) }).filter(id => owned(id) && D.ITEMS[id] && D.ITEMS[id].slot === 'weapon' && !D.ITEMS[id].unique && DQ.canEquip(id).ok), ...(worn && D.ITEMS[worn] ? [worn] : [])];
+      const outclassed = id => { const st = D.ITEMS[id].style || 'melee', s = wsc(id); return mine2.some(o => o !== id && (D.ITEMS[o].style || 'melee') === st && wsc(o) >= Math.max(s * 1.2, s + 3)); };
+      const have = Object.keys({ ...S().inv, ...(S().bank || {}) }).filter(id => owned(id) && fits(id) && !outclassed(id)).sort((a, b) => wsc(b) - wsc(a))[0], shop = stock.find(id => fits(id) && !outclassed(id));
       const name = D.DTYPES[weak[0]] ? D.DTYPES[weak[0]].name.toLowerCase() : weak[0];
       /* elemental weaknesses are met with a spell, which casts beside any weapon (4 Dec 2026): ready the best one you
          know, or say how far Magic has to go for the first one; a spell you don't know yet is never named */
@@ -32561,6 +32568,10 @@ DQ.pinProject = id => {
   DQ.save(); DQ.emit('projectpin'); return true;
 };
 const step = (title, detail, action, a, b) => ({ title, detail, action, a, b });
+/* with the board on Auto the abilities are chosen as each fight starts (js/combat_board.js), so Home never asks for a
+   slot or a swap by hand: the forecast already counts Auto's pick, and a hand choice would turn Auto off. Before this a
+   sword hero handed a bow for Old Tusk sat on "Swap Power Strike for Aimed Shot" (defaults run, 14 Dec 2026). */
+const autoSets = x => x.key === 'abil' && !!(DQ.boardAuto && DQ.boardAuto());
 const task = (title, detail, kind, id) => step(title, detail, 'journeytask', kind, id);
 DQ.journeyNext = (id = S().journey || 'boss') => {
   if (id === 'village') { const v = nextVillageProject(); return v ? DQ.journeyNext(v) : step('Willowbrook is restored', 'Every village project is complete. Its benefits are permanent.', 'go', 'projects'); }
@@ -32628,7 +32639,7 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
   const f = DQ.bossForecast ? DQ.bossForecast('grubnash') : null;
   if (f && f.winRate >= .75) return task('Challenge Grubnash', `The battle forecast wins ${Math.round(f.winRate * 100)}% of fights with your current gear and food.`, 'fight', 'grubnash');
   /* the most useful concrete step from the real save: rest, armour you own or can afford, his weakness, food */
-  const prep = DQ.prepAdvice ? DQ.prepAdvice('grubnash', f).filter(x => x.key !== 'food' && x.key !== 'level' && x.actionable!==false) : [];
+  const prep = DQ.prepAdvice ? DQ.prepAdvice('grubnash', f).filter(x => x.key !== 'food' && x.key !== 'level' && x.actionable!==false && !autoSets(x)) : [];
   if (prep.length && (prep[0].preparing || prep[0].afford !== false)) return step(prep[0].title, `${f ? `Forecast: ${Math.round(f.winRate * 100)}% wins (an estimate). ` : ''}${prep[0].text}`, prep[0].action || 'go', prep[0].a || 'combat');
   const needFood = f && f.foodPerKill != null ? Math.ceil(f.foodPerKill * 1.5) : DQ.maxHp() * 2;
   if (food < needFood) {
@@ -32673,11 +32684,14 @@ DQ.regionNext = () => {
   }
   const f = DQ.bossForecast ? DQ.bossForecast(b.id) : null;
   if (f && f.winRate >= .75) return task(`Challenge ${short}`, `The battle forecast wins ${Math.round(f.winRate * 100)}% of fights with your current preparation.`, 'fight', b.id);
-  const tip = DQ.prepAdvice?.(b.id, f).find(x => x.action && !x.info && x.actionable !== false && (x.afford !== false || x.preparing) && x.a !== 'combat');
+  const tip = DQ.prepAdvice?.(b.id, f).find(x => x.action && !x.info && x.actionable !== false && (x.afford !== false || x.preparing) && x.a !== 'combat' && !autoSets(x));
   if (tip?.key === 'food') {
-    const recipe = Object.values(D.RECIPES).find(r => r.skill === 'cooking' && DQ.canMake(r) &&
-      DQ.recipeDiscovered(r) && DQ.recipeLvlOk(r) && !DQ.recipeGate?.(r) &&
-      Object.keys(r.out).some(id => D.ITEMS[id]?.heal));
+    /* the food that heals most: what can be cooked now, unless a better fish bites here (it used to cook whatever came
+       first and then send everyone for shrimp; the defaults run met Frostmaw with sardines: 17% against 96% with salmon) */
+    const recipe = DQ.bestCookNow(), fish = DQ.bestFishHere();
+    if (recipe && (!fish || cookHeal(recipe) >= fish.heal)) return task(tip.title, tip.text, 'recipe', recipe.id);
+    if (fish) return DQ.have(fish.raw) >= 12 || (DQ.act && DQ.act.kind === 'recipe' && DQ.act.id === fish.r.id && DQ.have(fish.raw) > 0)
+      ? task(tip.title, tip.text, 'recipe', fish.r.id) : task(`Catch ${D.ITEMS[fish.raw].name.toLowerCase()} for your provisions`, tip.text, 'fish', fish.node.id);
     return recipe ? task(tip.title, tip.text, 'recipe', recipe.id) : task('Catch shrimp for your provisions', tip.text, 'fish', 'shrimp');
   }
   if (tip) return step(tip.title, `${f ? `Forecast: ${Math.round(f.winRate * 100)}% wins (an estimate). ` : ''}${tip.text}`, tip.action, tip.a);
@@ -32919,6 +32933,14 @@ DQ.startAct = (kind, id, o = {}) => {
   return r;
 };
 
+/* the fish that cooks into the most healing and can be caught here at your Fishing level, and the cooking recipe that
+   heals most with what is in the pack now */
+DQ.bestFishHere = () => Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && r.lvl <= DQ.lvl('cooking') && Object.keys(r.in || {}).length === 1).map(r => {
+    const raw = Object.keys(r.in)[0], out = Object.keys(r.out)[0], node = (D.NODES.fish || []).find(n => n.item === raw && n.lvl <= DQ.lvl('fishing') && DQ.nodeHere(n));
+    return node && D.ITEMS[out] && D.ITEMS[out].heal ? { r, raw, out, node, heal: D.ITEMS[out].heal } : null; }).filter(Boolean).sort((a, b) => b.heal - a.heal)[0] || null;
+const cookHeal = r => Math.max(0, ...Object.keys(r.out).map(id => D.ITEMS[id]?.heal || 0));
+DQ.bestCookNow = () => Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && DQ.canMake(r) && DQ.recipeDiscovered(r) && DQ.recipeLvlOk(r) && !DQ.recipeGate?.(r) && cookHeal(r) > 0)
+  .sort((a, b) => cookHeal(b) - cookHeal(a))[0] || null;
 /* Food before training anywhere: when your food heals less than your own health, catch (about a dozen) and cook the best
    fish you can make here. Returns null when the pack is fine or nothing can be cooked yet. */
 DQ.foodStep = why => {
@@ -32926,10 +32948,7 @@ DQ.foodStep = why => {
   if (S().town === 'mossbarrow' && DQ.lvl('cooking') >= 5 && DQ.have('sardine') >= 1 && DQ.have('bread') >= 1) {
     return task('Cook Mossbarrow stew', 'A cooked sardine and a loaf make a bowl that restores 14 health.', 'recipe', 'cook_market_stew');
   }
-  const options = Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && r.lvl <= DQ.lvl('cooking') && Object.keys(r.in || {}).length === 1).map(r => {
-    const raw = Object.keys(r.in)[0], out = Object.keys(r.out)[0], node = (D.NODES.fish || []).find(n => n.item === raw && n.lvl <= DQ.lvl('fishing') && DQ.nodeHere(n));
-    return node && D.ITEMS[out] && D.ITEMS[out].heal ? { r, raw, out, node, heal: D.ITEMS[out].heal } : null; }).filter(Boolean).sort((a, b) => b.heal - a.heal);
-  const o = options[0]; if (!o) return null; const name = D.ITEMS[o.out].name.toLowerCase(), have = DQ.have(o.raw);
+  const o = DQ.bestFishHere(); if (!o) return null; const name = D.ITEMS[o.out].name.toLowerCase(), have = DQ.have(o.raw);
   if (have >= 12 || (DQ.act && DQ.act.kind === 'recipe' && have > 0)) return task(`Cook ${name} for the road`, `${why} You have ${fmt(have)} to cook; food in your pack keeps fights going while you are away.`, 'recipe', o.r.id);
   return task(`Catch fish to cook`, `${why} Catch about a dozen ${D.ITEMS[o.raw].name.toLowerCase()}, cook them, then train.`, 'fish', o.node.id);
 };
@@ -65351,7 +65370,7 @@ const allDone = c => c && c.items.every(i => i.done);
 UI.DO.bossabil = id => { if (D.AB[id] && Q.toggleAbility(id)) { Q.sfx && Q.sfx('equip'); Q.save && Q.save(); } UI.render(false); };
 UI.DO.bossautoeat = () => { S().settings.autoEat = true; Q.save && Q.save(); UI.render(false); };
 UI.DO.bossshop = id => { UI.shopTab = 'buy'; UI.shopCategory = 'equipment'; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = id; UI.returnTo = { page: UI.view, label: 'Home' }; Q.go('shop'); };
-UI.DO.bossfood = () => { const r = Object.values(D.RECIPES).find(x => x.skill === 'cooking' && Q.canMake && Q.canMake(x) && Object.keys(x.out).some(id => D.ITEMS[id] && D.ITEMS[id].heal));
+UI.DO.bossfood = () => { const r = Q.bestCookNow ? Q.bestCookNow() : null; /* the dish that heals most, not the first in the book */
   if (r && UI.focusTask) return UI.focusTask('cooking', r.id, r.tab, 'cooking');
   UI.shopTab = 'buy'; UI.shopCategory = 'supplies'; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = 'bread'; Q.go('shop'); };
 UI.DO.localroute = (id, n) => { UI.shopTab = 'local'; UI.localSupply = id; UI.localQty = +n || 1; UI.returnTo = { page: UI.view, label: 'Home' }; Q.go('shop'); };
