@@ -267,8 +267,35 @@ const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel
     assert.equal(turn.t0, '0 / 5'); assert.equal(turn.t1, '1 / 5', 'it ends on the new figure'); assert.ok(turn.rolling, 'the objective count turns over');
     /* a backpack stack counts up */
     await p.evaluate(() => { DQ.go('character'); DQ.ui.render(true); }); await p.waitForTimeout(250);
-    const cnt = await p.evaluate(() => new Promise(res => { const id = DQ.ui.packSorted()[0], n0 = DQ.S.inv[id]; DQ.give(id, 40); DQ.ui.render(false); const seen = new Set(), el = () => document.querySelector(`#packgrid .slot[data-a="${id}"] .n`);
-      const t0 = performance.now(), look = () => { seen.add(el().textContent); if (performance.now() - t0 < 1100) setTimeout(look, 16); else res({ n0, n1: DQ.S.inv[id], seen: [...seen] }); }; look(); }));
+    // Drive the real count animation at known timestamps. On a busy machine the
+    // first browser paint after an update can already be past the entire roll.
+    await settled(p);
+    const cnt = await p.evaluate(() => {
+      window.__sampleCount = (change, read) => {
+        const frame = DQ.frame, add = frame.add, callbacks = new Set();
+        const seen = new Set(), start = performance.now();
+        Object.defineProperty(performance, 'now', { configurable: true, value: () => start });
+        frame.add = fn => { callbacks.add(fn); return add(fn); };
+        try {
+          change();
+          seen.add(read());
+          for (let ms = 16; ms <= 1200; ms += 16) {
+            for (const fn of callbacks) {
+              if (frame.has(fn) && fn(.016, start + ms) === false) frame.remove(fn);
+            }
+            seen.add(read());
+          }
+          return [...seen];
+        } finally {
+          frame.add = add;
+          delete performance.now;
+        }
+      };
+      const id = DQ.ui.packSorted()[0], n0 = DQ.S.inv[id];
+      const seen = window.__sampleCount(() => { DQ.give(id, 40); DQ.ui.render(false); },
+        () => document.querySelector(`#packgrid .slot[data-a="${id}"] .n`).textContent);
+      return { n0, n1: DQ.S.inv[id], seen };
+    });
     assert.ok(cnt.seen.length >= 3, 'the stack counts through its figures: ' + cnt.seen.join(',')); assert.equal(cnt.seen[cnt.seen.length - 1], String(cnt.n1), 'and ends on the new count');
     assert.ok(cnt.seen.every(v => +v >= cnt.n0 && +v <= cnt.n1), 'from its old figure');
     /* a rail level turns over */
@@ -276,8 +303,11 @@ const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel
       const r = DQ.flights.rolling(); setTimeout(() => res({ a, b: el().textContent, rolling: r.some(k => k.endsWith('lvl:' + sk)) }), 500); }));
     assert.equal(+lv.b, +lv.a + 1); assert.ok(lv.rolling, 'the rail level turns over');
     /* the purse counts down on a spend */
-    const spend = await p.evaluate(() => new Promise(res => { DQ.S.coins += 900; DQ.ui.upd(); setTimeout(() => { const el = document.querySelector('#hud [data-b="coins"]'), seen = new Set(); DQ.S.coins -= 800; DQ.ui.upd();
-      const t0 = performance.now(), look = () => { seen.add(el.textContent); if (performance.now() - t0 < 700) setTimeout(look, 16); else res([...seen]); }; look(); }, 1200); }));
+    await p.evaluate(() => { DQ.S.coins += 900; DQ.ui.upd(); });
+    await settled(p);
+    const spend = await p.evaluate(() => window.__sampleCount(
+      () => { DQ.S.coins -= 800; DQ.ui.upd(); },
+      () => document.querySelector('#hud [data-b="coins"]').textContent));
     assert.ok(spend.length >= 3, 'the purse counts down: ' + spend.join(' '));
 
     /* ---- the game's rolls were never touched ---- */
