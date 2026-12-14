@@ -207,9 +207,9 @@ DQ.questHidden = q => !!q.secret && !DQ.discovered(q.secret);
 
 /* ---------- Artefacts become village projects ---------- */
 Object.assign(D.PROJECTS, {
-  bell: { town: 'willowbrook', relic: 'millers_bell', name: 'Hang the Miller’s Bell', cost: { millers_bell: 1, coins: 100 }, reward: '+3% coins from every source.', story: 'The Miller’s Bell hangs where the noon bell used to and rings for every harvest. It’ll do until ours comes home.', fx: { coin: .03 } },
+  bell: { town: 'willowbrook', relic: 'millers_bell', name: 'Hang the Miller’s Bell', cost: { millers_bell: 1, coins: 100 }, reward: 'Coins you win or find +3%.', story: 'The Miller’s Bell hangs where the noon bell was. It’ll do until ours comes home.', fx: { coin: .03 } },
   lamps: { town: 'willowbrook', relic: 'lamplighter_lens', name: 'Light the village square', cost: { lamplighter_lens: 1, coins: 500 }, reward: 'Gathering is 2% faster.', story: 'Lamps with the lamplighter’s lens keep the square bright long after dusk.', fx: { gather: .02 } },
-  star: { town: 'willowbrook', relic: 'star_heart', name: 'Raise the Star-heart above the well', cost: { star_heart: 1, coins: 2000 }, reward: '+3% XP to every skill.', story: 'The Star-heart glows softly above the well, and nobody in Willowbrook has a bad dream any more.', fx: { xpAll: .03 } }
+  star: { town: 'willowbrook', relic: 'star_heart', name: 'Raise the Star-heart above the well', cost: { star_heart: 1, coins: 2000 }, reward: 'XP +3% in every skill.', story: 'The Star-heart glows over the well. Nobody in Willowbrook has had a bad dream since.', fx: { xpAll: .03 } }
 });
 Object.assign(D.PROJECT_VOICES, {
   bell: ['Elder Wren', 'It rang for the harvest once. Now it rings for you.'],

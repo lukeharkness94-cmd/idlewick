@@ -13,14 +13,14 @@ Q.projectBenefitActive=id=>!!S().projects[id];
 /* restoring all six buildings of a town earns that town's own lasting reward (D.TOWN_RESTORED); a damaged building
    pauses it, like the building's own effect */
 D.TOWN_RESTORED={
- willowbrook:{fx:{xpAll:.03},text:'+3% XP in every skill'},
- mossbarrow:{fx:{grow:.1,xp_farming:.05},text:'Crops grow 10% faster · +5% Farming XP'},
+ willowbrook:{fx:{xpAll:.03},text:'XP +3% in every skill'},
+ mossbarrow:{fx:{grow:.1,xp_farming:.05},text:'Crops grow 10% faster · Farming XP +5%'},
  saltmere:{fx:{speed_fishing:.05,speed_sailing:.05},text:'Fishing and Sailing 5% faster'},
  ironpeak:{fx:{speed_mining:.05,speed_smithing:.05},text:'Mining and Smithing 5% faster'},
- gloomfen:{fx:{xp_herbalism:.08,xp_magic:.05},text:'+8% Herbalism XP · +5% Magic XP'},
- emberfall:{fx:{speed_crafting:.05,xp_smithing:.05},text:'Crafting 5% faster · +5% Smithing XP'},
- skyreach:{fx:{xp_research:.08,xp_enchanting:.08},text:'+8% Scholarship and Enchanting XP'},
- hollow:{fx:{dmg:.03,dr:.03},text:'+3% damage · −3% damage taken'}
+ gloomfen:{fx:{xp_herbalism:.08,xp_magic:.05},text:'Herbalism XP +8% · Magic XP +5%'},
+ emberfall:{fx:{speed_crafting:.05,xp_smithing:.05},text:'Crafting 5% faster · Smithing XP +5%'},
+ skyreach:{fx:{xp_research:.08,xp_enchanting:.08},text:'Scholarship and Enchanting XP +8%'},
+ hollow:{fx:{dmg:.03,dr:.03},text:'Damage +3% · damage taken −3%'}
 };
 Q.townSites=town=>Object.entries(D.PROJECTS||{}).filter(([,p])=>p.town===town&&!p.relic).map(([id])=>id);
 Q.townRestored=town=>{const ids=Q.townSites(town);return ids.length>0&&ids.every(id=>S().projects[id]);};
@@ -41,7 +41,10 @@ for(const town of D.TOWNS){let rank=0;for(const [id,p]of Object.entries(D.PROJEC
  p.legacyReward=p.reward;const items=(stock[id]||Object.keys(p.cost).filter(k=>k!=='coins').slice(0,1)).filter(k=>D.ITEMS[k]);
  const standing=[10,10,20,20,30,30][rank++]||30;
  for(const item of items)D.LOCAL_SUPPLIES.push({id:id+':'+item,project:id,town:town.id,item,standing,price:Math.max(4,Math.ceil(D.ITEMS[item].val*(D.ITEMS[item].heal||D.ITEMS[item].drink?.heal?4:2.5))),carry:D.ITEMS[item].drink?.heal?3:D.ITEMS[item].heal?12:null});
- p.reward=`${p.legacyReward?p.legacyReward+' ':''}+10 local standing. Supplies at the ${town.name} shop: ${items.map(k=>D.ITEMS[k].name.toLowerCase()).join(', ')} (${standing} standing and this building restored).`;
+ /* the benefit stays one line (Keep it short, 13 Dec 2026); what the building opens in the shop is its own line, shown in the
+    tooltip of its Buy local supplies button */
+ const list=items.map(k=>D.ITEMS[k].name).join(', ');
+ p.supplies=`Standing +10. Local supplies${standing>10?` at ${standing} standing`:''}: ${list}.`;
 }}
 /* the reason names the actual step (27 Nov 2026 audit: cards said "Requirements unmet", which the rules ban) */
 Q.localSupplyReason=o=>!o||o.town!==S().town?'Visit this town first':!S().projects[o.project]?`${D.PROJECTS[o.project].name} first`:S().damaged?.[o.project]?'Repair this building first':Q.localStanding(o.town)<o.standing?`Local standing ${Q.localStanding(o.town)}/${o.standing}`:'';
@@ -70,7 +73,7 @@ const projects0=UI.projectsPanel;UI.projectsPanel=()=>{
  const h=projects0(),id=UI.tab.projectChoice,p=D.PROJECTS[id];if(!p||p.relic)return h;
  /* only once the building is restored and sells something: the one action, no repeated standing or benefit text */
  if(!S().projects[id]||!D.LOCAL_SUPPLIES.some(o=>o.project===id))return h;
- const line=`<div class="local-project-payoff"><button class="btn sm" data-do="projectshop" data-a="${id}">Buy local supplies</button></div>`;
+ const line=`<div class="local-project-payoff"><button class="btn sm" data-do="projectshop" data-a="${id}"${p.supplies?` data-tip="text:${esc(p.supplies)}"`:''}>Buy local supplies</button></div>`;
  return h.replace('<div class="project-detail">','<div class="project-detail">'+line);
 };
 })();

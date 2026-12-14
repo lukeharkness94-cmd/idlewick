@@ -437,14 +437,14 @@ D.ALCH = [{ id: 'low', name: 'Low Alchemy', lvl: 16, mult: 1.5, runes: 2, xp: 31
 
 /* ---------- Towns ---------- */
 D.TOWNS = [
-  { id: 'willowbrook', name: 'Willowbrook', tag: 'Farming hamlet', col: '#82b957', x: 100, y: 400, boss: 'grubnash', blurb: 'Thatched roofs, reed ponds and one very loud goblin problem. A gentle place to learn your trade.' },
-  { id: 'mossbarrow', name: 'Mossbarrow', tag: 'Market village', col: '#b8864f', x: 215, y: 290, boss: 'oldtusk', blurb: 'Hedgerows, haystacks and the best seed and livestock market for miles. Something very large has been digging up the woods, and it isn’t a badger.' },
+  { id: 'willowbrook', name: 'Willowbrook', tag: 'Farming hamlet', col: '#82b957', x: 100, y: 400, boss: 'grubnash', blurb: 'Thatched cottages, one lane, a church with no bell and a very loud goblin problem.' },
+  { id: 'mossbarrow', name: 'Mossbarrow', tag: 'Market village', col: '#b8864f', x: 215, y: 290, boss: 'oldtusk', blurb: 'Stalls, geese and gossip. Something big is digging up the woods, and it isn’t a badger.' },
   { id: 'saltmere', name: 'Saltmere', tag: 'Harbour town', col: '#4fb3c8', x: 345, y: 200, boss: 'barnacle', blurb: 'Gulls, rope and tar. Smugglers work the docks, and the fish run fat in the cold water.' },
   { id: 'ironpeak', name: 'Ironpeak Hold', tag: 'Dwarven mountain hold', col: '#a7b4c0', x: 480, y: 325, boss: 'frostmaw', blurb: 'A hold of hammers cut into the mountain. Rich veins, frozen tarns and hungry trolls.' },
-  { id: 'gloomfen', name: 'Gloomfen', tag: 'Haunted marsh', col: '#9b87e0', x: 600, y: 165, boss: 'morwenna', blurb: 'Lanterns on black water and boardwalks that creak. The dead won’t stay buried, and everybody blames the witch out on the fen.' },
-  { id: 'emberfall', name: 'Emberfall Citadel', tag: 'Volcanic stronghold', col: '#e8703a', x: 720, y: 335, boss: 'pyrrhax', blurb: 'A fortress town on the side of a volcano that hasn’t finished. The dragon on top sets fire to anything that gets close, including the fire brigade.' },
-  { id: 'skyreach', name: 'Skyreach', tag: 'Monastery in the clouds', col: '#9fd8ff', x: 815, y: 150, boss: 'zephyrion', blurb: 'Rope bridges between peaks so high they sit above the clouds. The monks look after the bridges, the bees and a library nobody is allowed to return books to late.' },
-  { id: 'hollow', name: 'The Hollow Crown', tag: 'Fallen kingdom', col: '#8a5ad8', x: 905, y: 335, boss: 'hollowking', blurb: 'The flooded ruins of an old royal court, under a sky the wrong shade of purple. The road ends here, and so, it turns out, do the bells.' },
+  { id: 'gloomfen', name: 'Gloomfen', tag: 'Haunted marsh', col: '#9b87e0', x: 600, y: 165, boss: 'morwenna', blurb: 'Stilt huts on black water. The dead won’t stay buried, and everyone blames the witch.' },
+  { id: 'emberfall', name: 'Emberfall Citadel', tag: 'Volcanic stronghold', col: '#e8703a', x: 720, y: 335, boss: 'pyrrhax', blurb: 'A walled fort on a live volcano. Its dragon burns everything, the fire brigade included.' },
+  { id: 'skyreach', name: 'Skyreach', tag: 'Monastery in the clouds', col: '#9fd8ff', x: 815, y: 150, boss: 'zephyrion', blurb: 'Monks, bees and rope bridges above the clouds. Return your library books on time.' },
+  { id: 'hollow', name: 'The Hollow Crown', tag: 'Fallen kingdom', col: '#8a5ad8', x: 905, y: 335, boss: 'hollowking', blurb: 'Flooded palace ruins, a sky the wrong shade of purple. The road ends here. So do the bells.' },
 ];
 D.TOWN = Object.fromEntries(D.TOWNS.map((t, i) => (t.idx = i, [t.id, t])));
 

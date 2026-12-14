@@ -2056,3 +2056,19 @@ weather-or-hour steps read "... in one weather or hour. Then: double X +15%, rar
 20 is "Fine joinery" (the masterwork chance and the skiff refit); Hunting 50 no longer names an animal; the weapon
 legends name every weapon kind that counts (js/legends_seven.js); "Safe to leave running" is per skill (js/muse_idle.js);
 a combat art's Next line reads "New art: <name>" (js/shell.js). `tests/skill-lines.cjs` (Node) pins the rules.
+
+## Writing pass, area 3: towns (13 Dec 2026)
+
+Every player-facing line about a town or place was read from the live data and the flagged ones rewritten: the map's
+town lines (`D.TOWNS` blurbs, at most about 90 characters; the Journal's first-arrival entry quotes the first
+sentence), restoration benefits, stories and villagers' thanks (js/journey.js, js/adventures.js relics), the towns'
+restored rewards (`D.TOWN_RESTORED`), the grand opening line, the town occasions (js/muse_occasions.js) and the salvage
+crew's tooltip. No numbers, balance, layout or place names changed. A benefit is one sentence said the RPG way
+("Fishing XP +5%", "Coins you win or find +3%", "You heal 5% faster outside fights"); the regional first projects' two
+benefits are one sentence, so the card shows both. A building's shop line is its own field, `p.supplies` ("Standing +10.
+Local supplies at 20 standing: Bronze bar."), shown in the tooltip of the card's Buy local supplies button; the reward
+no longer carries it (it read "Supplies at the The Hollow Crown shop: ... (30 standing and this building restored)").
+Stages are Ruined, Work started, Halfway there, Nearly finished, Restored (no walls for a pond); `DQ.projectPlace(id)`
+names a site's place ("the old archive"); letters, world events, the damaged-building row and the boss checklist cut
+the name the same way (they read "the Dig out the old archive"). The delivery
+tooltip says the crew's loaf comes when a line is all in. `tests/town-lines.cjs` (Node) pins the rules.

@@ -134,8 +134,8 @@ Q.followupRestorationStep = () => {
   if (!open) return null;
   /* a material only the town's supply shelf sells: route there with it selected (the player presses Buy) */
   for (const { o, k, m } of plan(open[0]).buy) {
-    if (m <= 0) return { title: `Deliver ${Q.have(k)} ${D.ITEMS[k].name.toLowerCase()} to the ${D.PROJECTS[open[0]].name.replace(/^\w+ the /, '').toLowerCase()}`, detail: `${D.PROJECTS[open[0]].name}: the supply shelf sells ${o.carry} at a time, so it goes in rounds.`, action: 'projectgive', a: `${open[0]}|${k}`, restoration: open[0] };
-    { return { title: `Buy ${m} ${D.ITEMS[k].name.toLowerCase()} for the ${D.PROJECTS[open[0]].name.replace(/^\w+ the /, '').toLowerCase()}`, detail: `${D.PROJECTS[open[0]].name} while you train for ${b.boss.short || b.name}. The ${D.TOWN[S().town].name} supply shelf sells it.`, action: 'localroute', a: o.id, b: String(m), restoration: open[0] }; } }
+    if (m <= 0) return { title: `Deliver ${Q.have(k)} ${D.ITEMS[k].name.toLowerCase()} to the ${D.PROJECTS[open[0]].name.replace(/^.*? the /, '').toLowerCase()}`, detail: `${D.PROJECTS[open[0]].name}: the supply shelf sells ${o.carry} at a time, so it goes in rounds.`, action: 'projectgive', a: `${open[0]}|${k}`, restoration: open[0] };
+    { return { title: `Buy ${m} ${D.ITEMS[k].name.toLowerCase()} for the ${D.PROJECTS[open[0]].name.replace(/^.*? the /, '').toLowerCase()}`, detail: `${D.PROJECTS[open[0]].name} while you train for ${b.boss.short || b.name}. The ${D.TOWN[S().town].name} supply shelf sells it.`, action: 'localroute', a: o.id, b: String(m), restoration: open[0] }; } }
   const step = Q.journeyNext(open[0]); return step && step.action ? { ...step, detail: `${D.PROJECTS[open[0]].name} while you train for ${b.boss.short || b.name}. ${step.detail || ''}`.trim(), restoration: open[0] } : null;
 };
 const region0 = Q.regionNext;

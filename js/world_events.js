@@ -38,7 +38,7 @@ const cooked = () => (DQ.foods ? DQ.foods() : []).filter(id => DQ.have(id) > 0);
 const stack = () => Object.entries(S().inv || {}).filter(([id, n]) => D.ITEMS[id] && n >= 10 && ['resource', 'raw', 'food'].includes(D.ITEMS[id].type) && DQ.sellable(id) && !D.ITEMS[id].secret).sort((a, b) => b[1] - a[1])[0];
 const pay = n => { if (S().coins < n) return false; S().coins -= n; return true; };
 const journal = (ev, msg) => { if (DQ.journal) DQ.journal('event', `${ev.title}: ${msg}`, ev.ic); DQ.log && DQ.log(`${ev.title}: ${msg}`, 'quest'); };
-const short = id => D.PROJECTS[id].name.replace(/^\w+ the /, 'the ');
+const short = id => DQ.projectPlace ? DQ.projectPlace(id) : D.PROJECTS[id].name.replace(/^.*? the /, 'the ');
 /* a creature made for one event: the town's toughest regular creature, grown, fought like any other. Its stats are
    saved with the waiting event (ev.foe) and put back by ensureFoe, so a fight chosen after a reload is the same fight. */
 const register = m => { const b = D.MON[m.base]; D.WEAK[m.id] = (b && D.WEAK[b.id]) || D.WEAK[m.id] || { weak: [], resist: [] };
