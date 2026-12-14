@@ -11786,7 +11786,9 @@ for (const v of D.VOYAGES) unl('sailing', v.lvl, `Voyage to ${v.name}`);
 /* Idlewick: Athleticism, data (combat rework step 4 of 8; owner, 4 Dec 2026: "athleticism should be its own skill with
    the gauntlet suggested. Increasing different areas in the gauntlet builds speed, dodge, recovery. Speed increases
    your chance of hitting, dodge increases your chance of attacks missing you and recovery increases your speed after
-   defeat"). Behaviour, the page and the saved state are in js/athletics.js; the stations are drawn in js/work_rig.js.
+   defeat"). The owner gave Speed and Dodge jobs of their own (13 Dec 2026, "Fix all three", docs/redundancy-matrix.md):
+   Speed now makes attacks quicker and Dodge shrugs off boss specials, so neither repeats accuracy or Defence.
+   Behaviour, the page and the saved state are in js/athletics.js; the stations are drawn in js/work_rig.js.
 
    One skill in the rail's skill list, outside Combat level (DQ.combatLvl never reads it). It opens at Combat 5, by
    level, never by a quest. The gauntlet is three courses, each training one stat of its own, each with six stations
@@ -11803,8 +11805,8 @@ D.ATH_TIERS = [[1, 36, 4400], [15, 76, 4800], [30, 136, 5200], [45, 200, 5600], 
 /* a course: the stat it trains, what the stat does, its work spec (js/work_rig.js) and its six stations
    [variant, name, par time in seconds, description] */
 D.ATH = {
-  speed: { id: 'speed', name: 'The Bags', stat: 'Speed', spec: 'jab', verb: 'Punching', gives: 'Chance to hit', col: '#e0703a',
-    text: 'Quick fists on a hanging bag. Builds Speed: your chance to hit.',
+  speed: { id: 'speed', name: 'The Bags', stat: 'Speed', spec: 'jab', verb: 'Punching', gives: 'Attack speed', col: '#e0703a',
+    text: 'Quick fists on a hanging bag. Builds Speed: you attack a little quicker.',
     rows: [
       ['flour', 'Flour sack', 42, 'An old flour sack on a rope. It leaks a little every time you hit it.'],
       ['sand', 'Sand bag', 46, 'Canvas packed with river sand. It hits your wrists back.'],
@@ -11812,8 +11814,8 @@ D.ATH = {
       ['twin', 'Twin bags', 55, 'Two bags on one beam. One of them is always behind your hands.'],
       ['chain', 'Chain bag', 61, 'Iron links under the leather. Your knuckles will have opinions.'],
       ['runed', 'Runed bag', 68, 'Somebody cut a rune into it. Now it leans out of the way.']] },
-  dodge: { id: 'dodge', name: 'The Pendulum', stat: 'Dodge', spec: 'duck', verb: 'Ducking', gives: 'Enemies miss more', col: '#5aa0c8',
-    text: 'Guard up, then down and back under a swinging weight. Builds Dodge: enemies miss you more.',
+  dodge: { id: 'dodge', name: 'The Pendulum', stat: 'Dodge', spec: 'duck', verb: 'Ducking', gives: 'Shrug off a boss special', col: '#5aa0c8',
+    text: 'Guard up, then down and back under a swinging weight. Builds Dodge: a chance to shrug off a boss\u2019s special attack.',
     rows: [
       ['sack', 'Straw sack', 45, 'A sack of straw on a long rope. Mostly it tickles.'],
       ['pine', 'Pine log', 49, 'A peeled pine log on two ropes. Slow, polite and still a log.'],
@@ -11835,8 +11837,10 @@ D.ATH_ORDER = ['speed', 'dodge', 'recovery'];
 D.ATH_STATIONS = {};
 for (const c of D.ATH_ORDER) { const C = D.ATH[c];
   C.rows = C.rows.map(([v, name, par, text], i) => { const [lvl, xp, t] = D.ATH_TIERS[i], row = { id: c + ':' + lvl, course: c, v, name, par, text, lvl, xp, t, tier: i }; D.ATH_STATIONS[row.id] = row; return row; }); }
-/* what each stat level gives (js/athletics.js applies them, one place each in js/engine.js) */
-D.ATH_FX = { speed: .0015, dodge: .0015, recovery: .008 };
+/* what each stat level above 1 gives (js/athletics.js applies them, one place each in js/engine.js): Speed takes 0.1% off
+   the time between your attacks (9.8% at 99), Dodge is a 0.3% chance to shrug off a boss's, mini-boss's or tower boss's
+   special as an ordinary blow (29.4% at 99), Recovery takes 0.8% off the rest after a defeat */
+D.ATH_FX = { speed: .001, dodge: .003, recovery: .008 };
 /* cross-training (Athleticism 5): a tenth of a lap's XP also goes to your lowest stat */
 D.ATH_CROSS = { lvl: 5, share: .1 };
 
@@ -24619,11 +24623,13 @@ DQ.startAct = (kind, id, o = {}) => {
   if (!DQ.forecasting) delete S().lastPlannedStop;
   if (!DQ.forecasting) { S().seen.firstTask = true; DQ.sfx('start'); DQ.log(DQ.actLabel() + '.'); DQ.emit('act'); } return true;
 };
+/* Athleticism's Speed (js/athletics.js, DQ.athMult('speed')) takes up to 9.8% off the time between attacks */
+const athSpeed = () => DQ.athMult ? DQ.athMult('speed') : 1;
 DQ.combatInterval = () => {
   const W=D.WTYPES[D.weaponType()]||D.WTYPES.sword;
-  return Math.round(W.speed*(1-Math.min(.24,Math.max(0,DQ.combatLvl()-1)*.003))*(DQ.uniqueFx&&DQ.uniqueFx().swift?.9:1)*(DQ.rareFx&&DQ.rareFx()&&DQ.rareFx().fx==='quick'?1-DQ.rareFx().spd:1));
+  return Math.round(W.speed*(1-Math.min(.24,Math.max(0,DQ.combatLvl()-1)*.003))*(DQ.uniqueFx&&DQ.uniqueFx().swift?.9:1)*(DQ.rareFx&&DQ.rareFx()&&DQ.rareFx().fx==='quick'?1-DQ.rareFx().spd:1)*athSpeed());
 };
-DQ.combatSpeedText = () => { const W=D.WTYPES[D.weaponType()]||D.WTYPES.sword,ms=DQ.combatInterval(),lv=Math.round(Math.min(.24,Math.max(0,DQ.combatLvl()-1)*.003)*100),gale=DQ.uniqueFx&&DQ.uniqueFx().swift,RX=DQ.rareFx&&DQ.rareFx(),quick=RX&&RX.fx==='quick'; return `${W.name}: ${(ms/1000).toFixed(2)}s per attack · ${lv}% faster from Combat level${gale?' · 10% faster from Gale':''}${quick?` · ${Math.round(RX.spd*100)}% faster from ${RX.name}`:''}`; };
+DQ.combatSpeedText = () => { const W=D.WTYPES[D.weaponType()]||D.WTYPES.sword,ms=DQ.combatInterval(),lv=Math.round(Math.min(.24,Math.max(0,DQ.combatLvl()-1)*.003)*100),gale=DQ.uniqueFx&&DQ.uniqueFx().swift,RX=DQ.rareFx&&DQ.rareFx(),quick=RX&&RX.fx==='quick',ath=Math.round((1-athSpeed())*1000)/10; return `${W.name}: ${(ms/1000).toFixed(2)}s per attack · ${lv}% faster from Combat level${gale?' · 10% faster from Gale':''}${quick?` · ${Math.round(RX.spd*100)}% faster from ${RX.name}`:''}${ath>0?` · ${ath}% faster from Speed`:''}`; };
 DQ.actDur = a => {
   let d = DQ.durFor(a.kind, a.id);
   if (a.kind === 'fight') d = DQ.combatInterval();
@@ -24811,11 +24817,11 @@ D.unifyGear = () => { for (const it of Object.values(D.ITEMS)) { if (!it || !it.
 DQ.pstats = () => {
   const st = DQ.weaponStyle(), b = DQ.bonus(), L = DQ.lvl, sty = S().style, A = DQ.attackLvl();
   const stance = sty[st], defStance = false;
-  /* Athleticism (js/athletics.js): Dodge raises the roll enemies must beat, Speed the hero's own accuracy roll */
-  const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def) * (DQ.athMult ? DQ.athMult('dodge') : 1);
+  /* Athleticism's Speed and Dodge work on time and on specials (combatInterval, monsterAttack), never these two rolls */
+  const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def);
   const KS = (D.STYLE_TUNE && D.STYLE_TUNE.level) || 1, e = A * KS + 8 + (stance === 'accurate' ? 3 : 0);
   let acc = e * (64 + b.atk), max = A + b.str + (stance === 'aggressive' ? 1 : 0);
-  const T = DQ.tech ? DQ.tech(st) : { dmg: 0, acc: 0, dr: 0, special: 0, free: 0 }; acc *= 1 + T.acc; if (DQ.athMult) acc *= DQ.athMult('speed');
+  const T = DQ.tech ? DQ.tech(st) : { dmg: 0, acc: 0, dr: 0, special: 0, free: 0 }; acc *= 1 + T.acc;
   const f = DQ.fx(), raw = max * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'); max = Math.max(1, Math.round(raw));
   return { style: st, acc, max, maxRaw: raw, base: A, gear: b.str, defRoll, red: Math.min(.75, b.def / (b.def + 320) + f.dr + T.dr), spell: DQ.castSpell ? DQ.castSpell() : null, tech: T };
 };
@@ -25061,9 +25067,14 @@ function monsterAttack(f, m, ps, sty) {
   if (f.poison) { const pd = f.poison * Math.max(1, Math.round(ps.max * .12)); f.hp -= pd; DQ.splat('foe', pd, 'hit poison', 300); fxHit('poisontick'); if (f.hp <= 0) { kill(m); return 'dead'; } }
   if (f.stun) { f.stun = 0; DQ.splat('foe', 'Stunned', 'miss', 600); return; }
   if (U.roar && !f.roared) { f.roared = 1; fxHit('roar'); DQ.splat('you', 'Roar!', 'miss', 600); return; }
-  const bm = m.boss || m.mini, special = bm && bm.special && f.ma % bm.special.every === 0, sp = special && bm.special;
+  const bm = m.boss || m.mini; let special = bm && bm.special && f.ma % bm.special.every === 0; const sp = special && bm.special;
   if (special && A('bash') && f.ma - (f.lastBash || -99) >= 8 && (!DQ.answerNow || DQ.answerNow('bash'))) { f.lastBash = f.ma; if (!DQ.forecasting) beastNote('answered', m.id); DQ.splat('you', 'Bash!', 'miss', 600); if (!DQ.sim.on) DQ.log(`Your shield bash interrupts ${sp.name}!`, 'good'); return; }
   if (special && A('ward') && f.ma - (f.lastWard || -99) >= 6 && (!DQ.answerNow || DQ.answerNow('ward'))) { f.lastWard = f.ma; if (!DQ.forecasting) beastNote('answered', m.id); DQ.splat('you', 'Ward', 'miss', 600); if (!DQ.sim.on) DQ.log(`Your ward absorbs ${sp.name}.`, 'good'); return; }
+  /* Athleticism's Dodge (js/athletics.js): a chance to shrug the special off, so it lands as an ordinary blow (it can
+     miss, it hits for an ordinary amount and leaves no freeze or hex). No roll at Dodge 1, so an untrained hero's dice
+     run as before; live, away and in forecasts alike. The label is not a 'miss' splat, so the stage reads it as riding
+     on the blow that follows (js/combat_motion_rules.js plan) and plays one ordinary attack. */
+  if (special) { const sh = DQ.athShrug ? DQ.athShrug() : 0; if (sh > 0 && chance(sh)) { special = false; fxHit('shrug'); DQ.splat('you', 'Shrugged off', 'resist', 600); if (!DQ.sim.on && !DQ.forecasting) DQ.log(`You duck under ${sp.name}. It lands as an ordinary blow.`, 'good'); } }
   if (DQ.trick && DQ.trick('heckle') && !f.heckled && f.ma >= 2) { f.heckled = 1; fxHit('heckle'); DQ.splat('you', 'Oi!', 'miss', 600); if (!DQ.sim.on) DQ.trickNote('heckled it into missing!', document.getElementById('av-foe')); return; }
   if (!special && rx('parry') && chance(RX.p)) { fxHit(RX.key); DQ.splat('you', RX.name, 'miss', 600); return; }
   let acc = hitChance((m.att + 8) * (64 + m.att), ps.defRoll); if (f.pinned > 0) { acc *= .75; f.pinned--; } const acc0 = acc; if (U.keen) acc *= 1 - U.keen.miss;
@@ -33432,7 +33443,7 @@ Object.assign(lessons,{
  enchanting:{title:'Enchanting',text:'Choose an item you own, then use runes and a suitable gem to enchant it. Each rank adds to the item’s equipment bonuses.',towards:'Enchanting improves equipment you want to keep using, rather than replacing it with a different item.',goal:'Start with an item you use regularly and check the cost of its next enchantment.',art:['skill','enchanting']},
  carpentry:{title:'Carpentry',text:'Saw logs into planks, then use those planks to make useful things. Recipes become available as your Carpentry level grows.',towards:'Planks are needed for house fittings, village projects, traps and the ships you build at Saltmere.',goal:'To begin Sailing, build a skiff on the ship screen at Saltmere: twelve ordinary planks and four lengths of string.',art:['skill','carpentry']},
  sailing:{title:'Sailing',text:'Build your ship part by part on the ship screen, then send it on a voyage. It comes back with supplies and repeats the route while you leave it running. Bigger ships reach farther islands.',towards:'Voyages can supply cloth, gems, seeds and ore. Developing Sailing also improves your Fishing speed.',goal:'A skiff can reach Gull Rock. Try that route first and see what comes back.',art:['skill','sailing']},
- athletics:{title:'Athleticism',text:'The gauntlet has three courses. The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Pick a station and run laps; harder stations open as your Athleticism level grows.',towards:'Speed raises your chance to hit, Dodge makes enemies miss you more, and Recovery shortens the rest after a defeat. Each lap also gets a time, and your best at each station is kept.',goal:'Run a few laps of each course, then stay on the one whose stat you want most.',art:['skill','athletics']},
+ athletics:{title:'Athleticism',text:'The gauntlet has three courses. The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Pick a station and run laps; harder stations open as your Athleticism level grows.',towards:'Speed makes your attacks quicker, Dodge gives a chance to shrug off a boss\u2019s special attack, and Recovery shortens the rest after a defeat. Each lap also gets a time, and your best at each station is kept.',goal:'Run a few laps of each course, then stay on the one whose stat you want most.',art:['skill','athletics']},
  beastmastery:{title:'Beastmastery',text:'Capture mythical beasts and keep them at your ranch, or hatch the eggs you find while you work and fight. Each beast needs Beastmastery at its level, the trap, net or halter that suits it and a bait from Cooking. A beast starts wary: each try you read it and answer Calm, Call or Feed. A good read brings it closer, a bad one sets it back, and it never runs off. One beast goes with you as your companion.',towards:'Captures pay Beastmastery XP; the higher your level, the better your reads. Each species wants one answer when wary and one when curious; you learn them by trying, and your standing instruction is used while you are away. Your companion gains bond XP when you win fights, and feeding and training grow the bond.',goal:'Cook seed cake, carry a wooden trap and catch a thimblefox from Beastmastery → Capture.',art:['skill','beastmastery']}
 });
 Object.assign(lessons,{
@@ -64184,13 +64195,15 @@ Q.on('act', () => UI.renderRail && UI.renderRail());
 /* Idlewick: Athleticism (combat rework step 4 of 8; owner, 4 Dec 2026; data in js/athletics_data.js, stations drawn in
    js/work_rig.js, tests/athletics.cjs).
 
-   The gauntlet has three courses and each trains a stat of its own: the Bags build Speed (chance to hit), the Pendulum
-   builds Dodge (enemies miss more) and the Haul builds Recovery (a shorter rest after a defeat). A lap is an ordinary
+   The gauntlet has three courses and each trains a stat of its own: the Bags build Speed (quicker attacks), the Pendulum
+   builds Dodge (a chance to shrug off a boss's special) and the Haul builds Recovery (a shorter rest after a defeat).
+   Speed and Dodge had overlapped accuracy and Defence until the owner gave them their own jobs (13 Dec 2026). A lap is an ordinary
    repeating task: it pays Athleticism XP and the same XP into its course's stat, which levels on the skills' own curve
    (D.XPF, 1 to 99). The three stats and the best lap at each station are all that is saved (S.ath).
 
-   The stats reach the game in three places only: DQ.pstats' accuracy and defence roll (js/engine.js, DQ.athMult) and the
-   rest after a defeat (die(), DQ.defeatRest). Athleticism never counts towards Combat level. A lap's time is rolled
+   The stats reach the game in three places only: the time between attacks (DQ.combatInterval, DQ.athMult('speed')),
+   the roll that turns a special into an ordinary blow (monsterAttack, DQ.athShrug) and the rest after a defeat (die(),
+   DQ.defeatRest). Athleticism never counts towards Combat level. A lap's time is rolled
    with the game's dice and never in a forecast. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, esc = Q.esc || (s => String(s));
@@ -64208,17 +64221,21 @@ const Z = () => { const s = S(), z = s.ath; return z && z.xp && z.best && STATS.
 Q.athXp = stat => (S() && (D.ATH || {})[stat] ? Z().xp[stat] : 0) || 0;
 Q.athLvl = stat => (D.ATH || {})[stat] ? D.lvlOf(Q.athXp(stat)) : 1;
 Q.athPct = stat => { const l = Q.athLvl(stat); if (l >= 99) return 100; const a = D.XPF[l], b = D.XPF[l + 1]; return Math.max(0, Math.min(100, (Q.athXp(stat) - a) / (b - a) * 100)); };
-/* Speed and Dodge multiply the hero's accuracy and defence roll (js/engine.js DQ.pstats) */
 const FX = () => D.ATH_FX || {}; // athletics_data.js; without it the stats give nothing
-Q.athMult = stat => stat === 'speed' || stat === 'dodge' ? 1 + (FX()[stat] || 0) * (Q.athLvl(stat) - 1) : 1;
+/* Speed multiplies the time between the hero's attacks (js/engine.js DQ.combatInterval): 1 at Speed 1, 0.902 at 99.
+   Every other stat multiplies nothing. */
+Q.athMult = stat => stat === 'speed' ? 1 - (FX().speed || 0) * (Q.athLvl('speed') - 1) : 1;
+/* Dodge is the chance that a boss's, mini-boss's or tower boss's special lands as an ordinary blow instead
+   (js/engine.js monsterAttack): 0 at Dodge 1, 29.4% at 99 */
+Q.athShrug = () => Math.max(0, (FX().dodge || 0) * (Q.athLvl('dodge') - 1));
 /* Recovery shortens the rest after a defeat (js/engine.js die()) */
 Q.defeatRest = () => Math.round(REST * (1 - (FX().recovery || 0) * (Q.athLvl('recovery') - 1)) / 1000) * 1000;
 Q.restWords = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60; return m && r ? `${m} min ${r} s` : m ? `${m} min` : `${r} s`; };
 const pct = v => { const p = Math.round(v * 1000) / 10; return (Number.isInteger(p) ? p : p.toFixed(1)) + '%'; };
 /* what a stat gives right now, in plain words */
 /* at +0 the line says what a level gives, never a bare "+0%" (sweep, 12 Dec 2026) */
-const gain = stat => { const v = Q.athMult(stat) - 1; return v > 0 ? '+' + pct(v) : '+' + Math.round((FX()[stat] || 0) * 10000) / 100 + '% a level'; };
-Q.athGives = stat => stat === 'speed' ? `Chance to hit ${gain('speed')}` : stat === 'dodge' ? `Enemies miss more ${gain('dodge')}` : `Recover from a defeat in ${Q.restWords(Q.defeatRest())}`;
+const gain = stat => { const v = stat === 'speed' ? 1 - Q.athMult('speed') : stat === 'dodge' ? Q.athShrug() : 0; return v > 0 ? '+' + pct(v) : '+' + Math.round((FX()[stat] || 0) * 10000) / 100 + '% a level'; };
+Q.athGives = stat => stat === 'speed' ? `Attack speed ${gain('speed')}` : stat === 'dodge' ? `Chance to shrug off a boss special ${gain('dodge')}` : `Recover from a defeat in ${Q.restWords(Q.defeatRest())}`;
 const lowest = () => STATS.reduce((a, b) => Q.athXp(b) < Q.athXp(a) ? b : a);
 const train = (stat, xp) => { const z = Z(), before = Q.athLvl(stat); z.xp[stat] = Math.min(CAP, z.xp[stat] + xp); const now = Q.athLvl(stat);
   if (now > before) { Q.fxDirty && Q.fxDirty(); if (!Q.sim.on && !Q.forecasting) Q.log(`${D.ATH[stat].stat} ${now}: ${Q.athGives(stat).replace(/^[A-Z]/, c => c.toLowerCase())}.`, 'good'); } };
@@ -64268,11 +64285,11 @@ UI.B.athlvl = (e, a) => set(e, Q.athLvl(a));
 UI.B.athbar = (e, a) => { const w = Q.athPct(a).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; };
 /* the course button's short line (wrap sweep, 12 Dec 2026): the full sentence is the button's tooltip and the level-up log */
 Q.athShort = stat => { if (stat === 'recovery') return `Recover in ${Q.restWords(Q.defeatRest())}`;
-  const g = gain(stat); return g.endsWith('a level') ? g : `${stat === 'speed' ? 'To hit' : 'Dodge'} ${g}`; }; /* untrained: the stat's name above says what grows */
+  const g = gain(stat); return g.endsWith('a level') ? g : `${stat === 'speed' ? 'Attack speed' : 'Shrug off'} ${g}`; }; /* untrained: the stat's name above says what grows */
 UI.B.athgives = (e, a) => set(e, Q.athShort(a));
 UI.B.athbest = (e, a) => set(e, Q.athBest(a) ? 'Course record ' + secs(Q.athBest(a)) : 'No lap yet');
 const statRow = (k, cur) => { const C = D.ATH[k];
-  return `<span class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? 'Each level adds 0.15% to your chance to hit.' : 'Each level makes enemies 0.15% more likely to miss you.'}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></span>`; };
+  return `<span class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? `Attack speed +${Math.round((FX().speed || 0) * 1000) / 10}% a level.` : `Chance to shrug off a boss special +${Math.round((FX().dodge || 0) * 1000) / 10}% a level (mini-bosses and tower bosses too). It lands as an ordinary blow.`}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></span>`; };
 UI.V.athletics = () => {
   if (!Q.skillUnlocked('athletics')) return UI.lockedPage('athletics');
   const act = Q.act && Q.act.kind === 'course' && row(Q.act.id);
@@ -67044,7 +67061,7 @@ window.DQ.data.SAILING_LADDER = [
     athletics: [
       [1,'Pick a course','The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Run the one you are short of.'],
       [5,'Bring up the laggard','A tenth of every lap also goes to your lowest stat. Train your best and the worst follows.'],10,
-      [15,'Train for the next boss','Dodge helps most against a hard hitter, Speed against one you keep missing. Check before a boss.'],30,60,80,99],
+      [15,'Train for the next boss','Dodge helps most against a boss with a big special, Speed against a long fight. Check before a boss.'],30,60,80,99],
     beastmastery: [
       [1,'Learn the tricks','Every companion has a trick. Its card says what.'],
       [1,'Match a trick to the job','Take the one whose trick helps what you’re about to do.'],20,30,50,60,
