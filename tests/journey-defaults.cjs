@@ -10,6 +10,7 @@
    3. Weak spots. The weakness tip wore the first weapon of the right kind in the pack, and the upgrade tip then sent the
    hero back to the stronger one: a bow hero at Barnacle swapped a bronze warhammer and the iron sword for 48 hours with
    an iron warhammer in the pack. It now names the best one owned, and never one a weapon you own clearly outclasses.
+   4. Mid-fight. Halfway through a boss fight Home said "Rest to full health first" and offered fishing.
    Node only: the whole game in tests/page-harness.cjs. */
 const assert = require('node:assert/strict');
 const { compilePage, loadPage } = require('./page-harness.cjs');
@@ -86,5 +87,12 @@ assert.ok(Q.boardAuto(), 'reading the Next step leaves Auto on');
   barnacle(['bronze_hammer', 'iron_hammer']); const worn = [];
   for (let i = 0; i < 4; i++) { const n = Q.journeyNext(); if (n.action !== 'equip') break; Q.equipItem(n.a); Q.fxDirty(); worn.push(n.a); }
   assert.ok(new Set(worn).size === worn.length, 'the Next step never puts a weapon back on: ' + worn);
+  /* 4. mid-fight: no "Rest to full health first" (it would send the hero fishing out of the boss fight) */
+  Q.S.hp = Math.ceil(Q.maxHp() / 3);
+  assert.ok([...Q.prepAdvice('barnacle')].some(t => t.key === 'rest'), 'out of a fight, low health asks for a rest');
+  assert.ok(Q.startAct('fight', 'barnacle', { quiet: true }), 'the boss fight starts');
+  Q.S.hp = Math.ceil(Q.maxHp() / 3);
+  assert.ok(![...Q.prepAdvice('barnacle')].some(t => t.key === 'rest'), 'halfway through the boss fight, no rest tip');
+  Q.stopAct && Q.stopAct();
 }
 console.log('journey-defaults: ok (' + auto.title + ')');
