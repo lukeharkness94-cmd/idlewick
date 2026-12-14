@@ -8,8 +8,8 @@ UI.needTile=(id,n,o={})=>{
  const source=!coins&&DQ.ingredientDiscovery?DQ.ingredientDiscovery(id):null;
  const tip=coins?`${name}: ${fmt(have)} / ${fmt(n)}`:`${name}: ${fmt(have)} / ${fmt(n)}${source?.label?' · '+source.label:''}`;
  const held=o.live&&!coins?`<b data-b="count:${id}">${count(have)}</b>`:count(have);
- const route=ok||coins||o.noRoute||!UI.routeChip?'':UI.routeChip(id);
- return `<span class="need-tile ${ok?'ok':'short'} ${o.compact?'compact':''}" data-tip="${coins?'text:'+esc(tip):'item:'+id}" aria-label="${esc(tip)}"><span class="nt-art">${coins?ico('coin'):DQ.itemIco(it)}</span><span class="nt-t">${o.compact?'':`<b>${esc(name)}</b>`}<small class="nt-c">${held} / ${count(n)}</small></span>${route}</span>`;
+ const route=coins||o.noRoute||!UI.routeChip?'':UI.routeChip(id);
+ return `<span class="need-tile ${ok?'ok':'short'} ${o.compact?'compact':''}" data-tip="${coins?'text:'+esc(tip):'item:'+id}" aria-label="${esc(tip)}"><span class="nt-art">${coins?ico('coin'):DQ.itemIco(it)}</span><span class="nt-t"><b>${esc(name)}</b><small class="nt-c">${held} / ${count(n)}</small></span>${route}</span>`;
 };
 UI.needTiles=(cost,o)=>`<span class="need-tiles">${Object.entries(cost||{}).map(([id,n])=>UI.needTile(id,n,o)).join('')}</span>`;
 })();

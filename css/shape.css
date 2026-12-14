@@ -107,9 +107,7 @@
   /* the switch's track stays a pill inside its button */
   .tog .sw,.filter-toggle .ft-track{border-radius:999px!important}
 
-  /* a picture or name that became a route (ux_update.js) reads as one small button */
   .voy-item{display:inline-flex!important;align-items:center!important;gap:7px!important;margin-right:6px!important}
-  span.requirement-route{display:inline-flex!important;align-items:center!important;gap:4px!important;padding:1px 3px!important;vertical-align:middle!important}
   /* images that act float like any control: a backdrop and a soft shadow, never a border (the art keeps its scale) */
   img:is([data-do],[role=button]){border:0!important;outline:0!important;border-radius:var(--r-act)!important;background-color:var(--act-fill)!important;box-shadow:var(--act-lift)!important}
   img:is([data-do],[role=button]):hover{box-shadow:var(--act-lift-hi)!important}

@@ -8909,6 +8909,23 @@ html.short #view .cw-window .cw-area-h>.cw-champ{min-height:32px}
 @keyframes cw-plan-in{from{opacity:0;translate:-50% -6px}to{opacity:1;translate:-50% 0}}
 html.calm .encounter-arena>.cw-plan{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.encounter-arena>.cw-plan{animation:none!important;transition:none!important}}
+
+/* Ingredients are labels. Only the source skill at the end is a control. */
+#view .need-tile, .modal .need-tile {
+  grid-template-columns:32px minmax(0,1fr) auto;
+  justify-content:start;
+  text-align:left;
+}
+.need-tile .nt-t {text-align:left;justify-content:flex-start;min-width:0}
+.need-tile .nt-art {justify-self:start}
+#view .need-tile .route-chip, .modal .need-tile .route-chip {grid-column:3;justify-self:end;margin:0}
+#view :is(.recipe-ingredients,.need-tiles) {justify-content:flex-start}
+#view .shop-task .shop-detail-body {text-align:left}
+#view .shop-task .need-tile {width:100%;grid-template-columns:32px minmax(0,1fr) auto}
+#view .shop-task .need-tile .nt-t {display:grid;justify-items:start;gap:2px}
+#view .shop-task .need-tile .nt-c {font-variant-numeric:tabular-nums}
+#view .shop-tools .illustrated-card {text-align:left;justify-items:start;align-items:flex-start}
+#view .shop-tools .illustrated-card :is(b,small,.stock-price,.choice-state) {text-align:left;justify-content:flex-start}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -9172,9 +9189,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   /* the switch's track stays a pill inside its button */
   .tog .sw,.filter-toggle .ft-track{border-radius:999px!important}
 
-  /* a picture or name that became a route (ux_update.js) reads as one small button */
   .voy-item{display:inline-flex!important;align-items:center!important;gap:7px!important;margin-right:6px!important}
-  span.requirement-route{display:inline-flex!important;align-items:center!important;gap:4px!important;padding:1px 3px!important;vertical-align:middle!important}
   /* images that act float like any control: a backdrop and a soft shadow, never a border (the art keeps its scale) */
   img:is([data-do],[role=button]){border:0!important;outline:0!important;border-radius:var(--r-act)!important;background-color:var(--act-fill)!important;box-shadow:var(--act-lift)!important}
   img:is([data-do],[role=button]):hover{box-shadow:var(--act-lift-hi)!important}
@@ -27414,8 +27429,8 @@ UI.needTile=(id,n,o={})=>{
  const source=!coins&&DQ.ingredientDiscovery?DQ.ingredientDiscovery(id):null;
  const tip=coins?`${name}: ${fmt(have)} / ${fmt(n)}`:`${name}: ${fmt(have)} / ${fmt(n)}${source?.label?' · '+source.label:''}`;
  const held=o.live&&!coins?`<b data-b="count:${id}">${count(have)}</b>`:count(have);
- const route=ok||coins||o.noRoute||!UI.routeChip?'':UI.routeChip(id);
- return `<span class="need-tile ${ok?'ok':'short'} ${o.compact?'compact':''}" data-tip="${coins?'text:'+esc(tip):'item:'+id}" aria-label="${esc(tip)}"><span class="nt-art">${coins?ico('coin'):DQ.itemIco(it)}</span><span class="nt-t">${o.compact?'':`<b>${esc(name)}</b>`}<small class="nt-c">${held} / ${count(n)}</small></span>${route}</span>`;
+ const route=coins||o.noRoute||!UI.routeChip?'':UI.routeChip(id);
+ return `<span class="need-tile ${ok?'ok':'short'} ${o.compact?'compact':''}" data-tip="${coins?'text:'+esc(tip):'item:'+id}" aria-label="${esc(tip)}"><span class="nt-art">${coins?ico('coin'):DQ.itemIco(it)}</span><span class="nt-t"><b>${esc(name)}</b><small class="nt-c">${held} / ${count(n)}</small></span>${route}</span>`;
 };
 UI.needTiles=(cost,o)=>`<span class="need-tiles">${Object.entries(cost||{}).map(([id,n])=>UI.needTile(id,n,o)).join('')}</span>`;
 })();
@@ -58076,7 +58091,6 @@ UI.render=fresh=>{render0(fresh);document.documentElement.classList.toggle('comp
    if(hero){const hr=hero.getBoundingClientRect(),hh=hr.height/z,k=Math.max(2,Math.round(hh*.62/32)),sz=32*k,img=comp.querySelector('img');if(img){img.style.width=img.style.height=sz+'px';img.style.maxWidth=img.style.maxHeight='none';}
     comp.style.left=((hr.right-ar.left)/z-sz*.15)+'px';comp.style.bottom=((ar.bottom-hr.bottom)/z-4)+'px';comp.style.transform='none';comp.classList.add('placed');}}}
  const src=UI.routeSource;if(src&&src.page===UI.view){const n=D.NODE[src.kind+':'+src.id],needs=src.town&&src.town!==S().town&&(src.kind==='shop'||src.kind==='fight'||src.kind==='recipe'&&D.RECIPES[src.id]?.town||(n&&!Q.nodeHere(n)));if(needs&&!view.querySelector('.route-travel')){const row=document.createElement('div');row.className='route-travel';row.innerHTML=`<span>${esc(D.ITEMS[src.item]?.name||src.name||'This activity')} · ${esc(D.TOWN[src.town].name)}</span><button class="btn primary" data-do="routetravel" data-a="${src.town}" ${Q.townUnlocked(src.town)?'':'disabled'}>${Q.townUnlocked(src.town)?'Travel & return to this task':'Road not open yet'}</button>`;view.prepend(row);}}
- for(const e of view.querySelectorAll('[data-tip^="item:"]')){if(e.matches('.need-tile')||e.closest('button,a')||e.closest('.activity-scene')/* the target in a work scene is part of the picture, not a control (27 Nov 2026 audit) */||e.querySelector('button,a,[data-tip^="item:"]')||e.matches('input'))continue;/* a wrapper whose picture carries the same tip leaves the route to the picture: one outlined control, not one inside another (shape rule, 26 Nov) */const id=e.dataset.tip.slice(5),src=Q.sourceOf(id);if(!src)continue;if(e.closest('.scene-yield')||(src.page===UI.view&&src.id!=null&&view.querySelector('.activity-scene')?.dataset.task===String(src.id)))continue;/* a link that only leads back to what is on screen is no link: a plain picture (owner, 12 Dec 2026) *//* one route per item: skip when its row already has a route button for it (review 20 Nov) */if(e.closest('.blackout,.sil,[aria-hidden="true"]'))continue;/* never link (or name) a concealed picture */const row=e.parentElement&&(e.parentElement.closest('.need-tile,.need,.need-row,.req,.needs,li,.activity-caption p,.rw')||e.parentElement);if(row&&row.querySelector('[data-do="route"]'))continue;/* the row already has its route (one per requirement) */e.classList.add('requirement-route');e.setAttribute('role','button');e.tabIndex=0;e.dataset.do='route';e.dataset.a=id;e.setAttribute('aria-label',`Obtain ${D.ITEMS[id]?.name||id}`);}
  if(UI.view==='shop'&&UI.routeShopItem){UI.shopSelected.buy=UI.routeShopItem;UI.sel=UI.routeShopItem;}
 };
 })();

@@ -3234,3 +3234,20 @@ html.short #view .cw-window .cw-area-h>.cw-champ{min-height:32px}
 @keyframes cw-plan-in{from{opacity:0;translate:-50% -6px}to{opacity:1;translate:-50% 0}}
 html.calm .encounter-arena>.cw-plan{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.encounter-arena>.cw-plan{animation:none!important;transition:none!important}}
+
+/* Ingredients are labels. Only the source skill at the end is a control. */
+#view .need-tile, .modal .need-tile {
+  grid-template-columns:32px minmax(0,1fr) auto;
+  justify-content:start;
+  text-align:left;
+}
+.need-tile .nt-t {text-align:left;justify-content:flex-start;min-width:0}
+.need-tile .nt-art {justify-self:start}
+#view .need-tile .route-chip, .modal .need-tile .route-chip {grid-column:3;justify-self:end;margin:0}
+#view :is(.recipe-ingredients,.need-tiles) {justify-content:flex-start}
+#view .shop-task .shop-detail-body {text-align:left}
+#view .shop-task .need-tile {width:100%;grid-template-columns:32px minmax(0,1fr) auto}
+#view .shop-task .need-tile .nt-t {display:grid;justify-items:start;gap:2px}
+#view .shop-task .need-tile .nt-c {font-variant-numeric:tabular-nums}
+#view .shop-tools .illustrated-card {text-align:left;justify-items:start;align-items:flex-start}
+#view .shop-tools .illustrated-card :is(b,small,.stock-price,.choice-state) {text-align:left;justify-content:flex-start}
