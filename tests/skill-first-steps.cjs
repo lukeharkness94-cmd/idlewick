@@ -42,8 +42,8 @@ const { chromium } = require('playwright');
     assert.equal(await page.evaluate(() => DQ.ui.taskChoice.cooking),'cook_bread_paste');
     assert.equal(await page.evaluate(() => DQ.ui.returnTo.page),'fishing');
     const font = await page.evaluate(() => [getComputedStyle(document.querySelector('.task-primary')).fontFamily, getComputedStyle(document.querySelector('#skilldock .dk-n')).fontFamily]);
-    assert.match(font[0], /Jersey 15/);
-    assert.equal(font[0],font[1]);
+    // Project Tracker specifies Rubik for both, with different fallback lists.
+    for (const family of font) assert.match(family, /^["']?Rubik["']?(?:,|$)/);
     assert.ok(await page.evaluate(() => DQ.startAct('recipe','cook_bread_paste',{quiet:true})));
     await page.evaluate(() => { DQ.simulate(DQ.act.dur + 20); DQ.stopAct(true); DQ.go('fishing'); });
     const bait = page.locator('.activity-preparation [data-do="depthbait"]');
