@@ -2158,7 +2158,7 @@ html.calm .lw-dd-list{animation:none}
   font:400 var(--fs-body)/1.15 var(--f-body);
   white-space:normal;
 }
-#view .activity-preparation .hunt-lures{width:100%;margin:0}
+#view .activity-preparation .hunt-lures{width:100%;margin:0 0 2px}
 .activity-preparation .first-action{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .first-action>span{flex:1 1 160px;font:400 var(--fs-body)/1.15 var(--f-body)}
 .first-action .btn{font-size:var(--fs-body)}
