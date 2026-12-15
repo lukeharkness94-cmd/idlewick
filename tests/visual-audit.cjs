@@ -40,7 +40,17 @@ const { chromium } = require('playwright');
     /* 11 Dec 2026: a bought tier leaves the shelf (owner: bought upgrades no longer show) */ assert.equal(shelf.after, shelf.before - 1, 'the bought tier leaves the shelf: ' + JSON.stringify(shelf)); assert.ok(shelf.owned === null, 'no card for the bought tier: ' + JSON.stringify(shelf));
     /* 5 */
     await p.setViewportSize({ width: 1280, height: 720 });
-    const slots = await p.evaluate(async () => { DQ.go('combat'); DQ.ui.render(true); await new Promise(r => setTimeout(r, 300)); return [...document.querySelectorAll('.combat-equipped .eq')].map(e => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === e || e.contains(t)); }); });
+    // Wait for the equipment panel to finish entering before checking every hit target.
+    await p.evaluate(() => { DQ.go('combat'); DQ.ui.render(true); });
+    const slots = await p.waitForFunction(() => {
+      const buttons = [...document.querySelectorAll('.combat-equipped .eq')];
+      if (buttons.length < 7) return false;
+      const hits = buttons.map(e => {
+        const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !!t && (t === e || e.contains(t));
+      });
+      return hits.every(Boolean) && hits;
+    }, null, {timeout: 5000}).then(h => h.jsonValue());
     assert.ok(slots.length >= 7 && slots.every(Boolean), 'every doll slot can be clicked at 1280x720: ' + slots);
     /* 6 */
     const animals = await p.evaluate(() => Object.values(DQ.data.TOWERS).flatMap(T => T.floors).map(f => DQ.data.MON[f.id || f]).filter(m => m && m.base && DQ.isAnimal && DQ.isAnimal(m.base)).map(m => m.name));
@@ -59,9 +69,14 @@ const { chromium } = require('playwright');
     /* the next creature comes in after the last one has died (the death plays out first, js/combat_motion.js): wait on the
        stage's own state (DQ.combatMotion.foeShown: the current fight's creature, drawn, not dying, not faded) rather
        than on a fixed time, which a kill on a loaded machine could land in the middle of */
-    await p.waitForFunction(() => { const s = DQ.combatMotion.foeShown(); return s.visible && DQ.fight && s.id === DQ.fight.id; }, null, { timeout: 12000 }).catch(() => {});
-    const foe = await p.evaluate(() => { const s = DQ.combatMotion.foeShown(); return { vis: s.visible ? 'visible' : 'hidden', op: s.visible ? 1 : 0, id: s.id, state: s.state, ready: s.ready, cur: DQ.fight && DQ.fight.id }; });
-    assert.ok(foe && foe.vis === 'visible' && foe.op > .5 && foe.id === foe.cur, 'the next creature is visible after a kill: ' + JSON.stringify(foe));
+    // The defeated goblin can still look alive until the killing blow lands. Only sample the
+    // replacement after the stage releases the old one, and use one frame for all three checks.
+    const foe = await p.waitForFunction(() => {
+      if (performance.now() < (DQ.ui.deathHold || 0) || !DQ.fight || DQ.fight.hp <= 0) return false;
+      const s = DQ.combatMotion.foeShown();
+      return s.visible && s.id === DQ.fight.id && s;
+    }, null, {timeout: 12000}).then(h => h.jsonValue());
+    assert.equal(foe.id, 'goblin', 'the next goblin is visible after a kill');
     await p.evaluate(() => { DQ.stopAct(true); DQ.paused = true; });
     assert.deepEqual(errors, []);
     console.log('PASS visual audit regressions: no bystanders, corner badges, skill icons, tool shelf keeps every tier, doll slots clickable at 1280x720, tower floors, level-up wording, next creature visible after a kill');
