@@ -89,7 +89,9 @@ const { chromium } = require('playwright');
     assert.deepEqual(results.strong,[.868,1.165]);
     assert.deepEqual(results.remaining,results.base);
     assert.match(results.mid,/12.6%.*15.7%/);
-    assert.match(results.storedText,/13.2%.*16.5%.*20 minutes/);
+    // Duration comes first in the current draught description.
+    assert.match(results.storedText,/20 minutes/);
+    assert.match(results.storedText,/13\.2%.*16\.5%/);
     await page.getByText(/This batch:.*13.2%.*16.5%/).first().waitFor();
     if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR,'Goodtrail.png') });
     assert.deepEqual(errors,[]);
