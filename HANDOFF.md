@@ -2,6 +2,49 @@
 
 This repository contains the current game source and the generated `Play Idlewick.html`. It supersedes the older imported dashboard layout. The user wants to continue in Codex Cloud from Windows.
 
+## Start here — Idlewick desktop handoff, 15 December 2026
+
+Luke is moving development elsewhere. GitHub main at https://github.com/lukeharkness94-cmd/idlewick is authoritative. Last gameplay commit was `5885e23`. This handoff adds documentation only. Older entries below this section in HANDOFF.md are historical. Do not restart the December 4 plan or overwrite newer changes.
+
+### Resume safely
+
+1. In a clean clone, switch to main and run `git pull --ff-only origin main`. Read AGENTS.md and the newest HANDOFF.md entry. Compare current HEAD with `5885e23` before taking up findings. Start a short-lived branch. No pending workspace patch is needed.
+2. Luke approved a five-part desktop consistency pass. Resume the remaining review when asked. Keep gameplay, costs, progression and save behaviour unchanged. Ask before introducing further visible design choices. Use the existing pixel art. Focus on laptops and desktops, including Retina. The phone version is separate.
+3. Edit source files. Rebuild with `python3 scripts/package-game.py`, commit the generated `Play Idlewick.html` alongside its source, run `node tests/regression.cjs` and the affected browser tests, push the branch and merge tested changes to main in small pieces. Run the repo suite on main per AGENTS.md. Luke reserved lengthy pacing and simulated playthroughs for himself. Exclude boss-auto.cjs, ui-journeys.cjs and ui-adventure.cjs unless he changes that instruction. Report retries and failures separately.
+4. Send Luke the latest single-file game and screenshots at 1920×1080 and 1280×720 with fixture details after each visible change. Do not rely on files in an old chat. The test runner prints its screenshot directory.
+
+### Already on main
+
+The previous play notes through `42b1d7e` cover separate full-screen unlocks on the relevant skill and right-hand cards elsewhere, visible Trial Tower gate at Combat 10, foe arrival before impact, source buttons beside passive requirements, readable away time, the Fishing cutaway and catch motion, and distinct Projects and Cottage icons. The pinned tracker keeps delivered and held totals, substitutes, progress bars and its own separate source actions. The effects comparison found identical gameplay rolls and save state apart from the effects preference.
+
+### Five-part review and outstanding work
+
+1. **Requirements.** `5885e23` changed js/skill_expansion.js and css/hearthside.css. Inventory prerequisites on locked skills and the unlock roadmap show the item name, actual held / required count, Kept or Used, a passive item tooltip and a separate source button. Gates and spending are unchanged. tests/skill-materials.cjs checks Crafting, Farming, Hunting and Smithing at both desktop sizes. Its isolated hero has seven copper ore and no tin. Clicking the copper source opens Mining without starting work or spending ore. The earlier shared tiles are in js/needs.js. A complete sweep of alternate tabs, project deliveries, ship fitting and other custom rows remains open. Preserve actions such as Deliver and Fit.
+2. **Motion.** Seven targeted tests passed on the latest game build. No additional animation edits in this pass. The tests cover work progress, tool contact, scenes, fishing catch redraw, farm motion, the motion clock and milestone previews. Still inspect active cycles visually, especially less common activities, reduced effects and returning to a running action. A static skill page alone cannot establish motion quality.
+3. **Unlock routing.** Investigation only. Start here. Check these candidates in a fresh isolated profile before editing.
+   - js/engine.js removes batch suffixes from unlock names. js/fx.js matches recipe names literally. At Crafting 2 compare Bronze arrows with the recipe Bronze arrows (12), id craft_arrow_bronze. Verify the notification opens the exact recipe even from another category.
+   - js/thieving_jobs.js emits feature:burglary at Thieving 6 and feature:heists at 15 with a page but no skill. js/fx.js unlockPage expects a skill for feature events. Test from Home and from Thieving, then click through to the right tab. Preserve the separate location and feature announcements.
+   - Check Grow Onion from Livestock, Keep Cow from Crops, Hunting and Beastmastery tier changes, and combat arts or spells after visiting Practice, Runes or Alchemy. Inspect js/guide_materials.js, js/combat_skills.js and js/ux_update.js for existing selectors. Never auto-start, spend, equip or change a spell merely by browsing. Test simultaneous unlocks, explicit quiet settings and the existing away summary. Relevant tests include new-moment, note-tiers, first-visit-reveals, thieving-jobs, guide-links and polish-purity. A complete unlock-by-unlock verification has not been done.
+4. **Layout.** The automated sweep ran on the frozen pre-gate build `42b1d7e`. Wrap, shadow and 130% overflow audits were clean. The buffer audit found one issue at all three sizes. On Town Projects, Deliver 12 and the neighbouring route icon are 4px apart, below the 6px minimum. Check js/journey.js project bundles and the matching CSS. Reproduce on current main before adjusting the gap. Recheck every audit on the new build. Also review unnecessary blank space manually. The automated scans cannot judge that.
+5. **Next decisions.** Initial level-30 screenshots of 27 views were captured with 25,000 coins and granted skill access. This fixture does not represent natural progression. next-preview.cjs passed, but that checks placeholder copy. The per-skill recommendations are still outstanding. Check whether the player can see the next meaningful choice, its effect and how to reach it on fresh and progressed saves. Include Athletics in the current game. Avoid adding systems just to fill space.
+
+### Reproduction and evidence
+
+The build at `5885e23` passed 133 engine checks, skill-materials, opening-skill-gates and item-navigation-ui. The separate seven-file run passed work-progress, skill-realism, work-scenes, next-preview, farm-scene, motion-clock and catch-redraw with zero retries. No complete suite run occurred on this exact revision. The earlier 196-file result included focused reruns on several revisions and three excluded long simulations. No defaults-only completion claim is supported.
+
+For browser tests install Playwright and its Chromium runtime or set CHROMIUM_PATH to a compatible Chromium executable. On a small machine use one runner worker. For standalone layout scripts, serve the rebuilt game with the repo preview and set IDLEWICK_URL to its local URL. Use the granted mid-game audit fixture.
+
+```sh
+python3 scripts/package-game.py
+node tests/regression.cjs
+node scripts/run-tests.cjs --jobs 1 skill-materials.cjs opening-skill-gates.cjs item-navigation-ui.cjs project-tracker.cjs desktop-actions.cjs
+export SIZES=1920x1080,1440x900,1280x720
+node scripts/audit-wrap.cjs
+node scripts/audit-shadows.cjs
+node scripts/audit-buffer.cjs
+UISCALE=1.3 node scripts/audit-overflow.cjs
+```
+
 ## Start here — Claude handoff, 4 December 2026
 
 Luke approved moving the reviewed build to main after seeing the outstanding test results. This is a one-time release decision. The normal regression and merge rules in AGENTS.md still apply to subsequent changes. The last implementation/evidence commit before this handoff is `cf50de7`. Main previously pointed to `d120c14`. Use the Git history between those commits to distinguish earlier December work from the skills pass.
