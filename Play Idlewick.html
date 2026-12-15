@@ -8939,6 +8939,8 @@ html.calm .encounter-arena>.cw-plan{animation:none!important;transition:none!imp
 #view :is(.shop-tools,.commission-ranks) .illustrated-card {text-align:left;justify-items:start;align-items:flex-start}
 #view .shop-tools .illustrated-card>.choice-art {justify-content:flex-start;justify-items:start}
 #view :is(.shop-tools,.commission-ranks) .illustrated-card :is(b,small,.stock-price,.choice-state) {text-align:left;justify-content:flex-start}
+#view .unlock-material {grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#view .unlock-material > span:first-child {text-align:left}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -32000,6 +32002,14 @@ UI.B.unlockbar=(e,sk,stat)=>{const r=DQ.actionProgress(sk).find(r=>r.stat===dec(
 /* where each requirement is fulfilled: the page (and, for items, the route to obtain them) */
 const reqDest=r=>{const [k,a]=r.stat.includes(':')?r.stat.split(':'):[r.stat,null];if(destinations[k])return {go:destinations[k]};if(k==='hero')return {go:'overview'};if(k==='combat'||k==='beasts')return {go:'combat'};if(k==='skill')return {go:D.SK[a].page};if(k==='visit')return {go:'map'};if(k==='tool')return {route:`tool_${DQ.toolKey(a)}_${D.TOOL_ORDER[0]}`};if(k==='own'||k==='use')return {route:a};return {go:'skillsummary'};};
 const reqHtml=sk=>DQ.actionProgress(sk.id).map(r=>{const pct=Math.min(100,r.have/r.need*100),d=reqDest(r),done=r.have>=r.need,where=d.route?(DQ.sourceOf&&DQ.sourceOf(d.route)):null,goName=d.go?(D.SK[d.go]?.name||({overview:'Home',combat:'Combat',map:'World',skillsummary:'Skills'})[d.go]||d.go):where?where.name:'';
+  // The requirement describes stock. Only its skill icon opens the source.
+  if (r.item) {
+    const usage = r.kind === 'consumed' ? 'Used' : 'Kept';
+    return `<div class="unlock-step unlock-material ${done?'done':''}">
+      <span data-tip="item:${r.item}">${esc(D.ITEMS[r.item].name)} <b data-b="count:${r.item}">${fmt(r.have)}</b> / ${fmt(r.need)} · ${usage}</span>
+      <span class="bar"><i data-b="unlockbar:${sk.id}:${enc(r.stat)}" style="width:${pct}%"></i></span>
+      <small>${UI.routeChip?.(r.item) || ''}</small></div>`;
+  }
   return `<button class="unlock-step ${done?'done':''}" aria-label="${esc(DQ.reqLabel(r))} · ${done?'Completed':'Open '+esc(goName)}" data-tip="text:${done?'Completed':'Open '+esc(goName)}" ${d.route?`data-do="route" data-a="${d.route}"`:`data-do="go" data-a="${d.go}"`}><span>${done?ico('check'):''}<b data-b="unlockcount:${sk.id}:${enc(r.stat)}">${r.kind==='level'?`${r.have}/${r.need}`:`${Math.min(r.have,r.need)}/${r.need}`}</b> ${esc(UI.unlockCompactLabel?UI.unlockCompactLabel(r):DQ.reqLabel(r))}</span><span class="bar"><i data-b="unlockbar:${sk.id}:${enc(r.stat)}" style="width:${pct}%"></i></span><small aria-hidden="true">${done?ico('check'):UI.activityIcon(d.go||where?.page||'skillsummary')}</small></button>`}).join('');
 UI.unlockSteps=sk=>reqHtml(D.SK[sk]);
 /* ---------- Skill menu tooltip: pictures and one line per requirement (Nov 2026) ---------- */
