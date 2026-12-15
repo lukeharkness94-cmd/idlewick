@@ -132,6 +132,8 @@ DQ.NOTE_TIERS = [
   T_(BIG, /^unlock:/, 'New skill'),
   T_(BIG, /^feature:guide-first$/, 'Field guide'),
   T_(TOAST, /^feature:discovery-/),
+  /* Ordinary catalogue unlocks are small notices, even on their own skill page. */
+  T_(TOAST, /^feature:[^:]+:\d+:/),
   T_(BIG, /^(feature:|plan$)/, 'New feature'),
   T_(BIG, /^(boss:|grand:)/, 'The road is open'),
   T_(BIG, /^(depthlegend:|dplong:)/, 'Legendary find'),
@@ -340,7 +342,7 @@ const notify = o => {
       if (DQ.S.tut?.done) delete DQ.S.tut.done['lesson:' + id];
     }
     const row = DQ.noteRow(o); if (row && row.ribbon && !o.ribbon) o.ribbon = row.ribbon;
-    const sys = sysOpened(o); if (sys && !o.sysName) { const id = sysIdOf(sys); o.sysName = DQ.depthSysName ? DQ.depthSysName(id) : sys.name; o.name = o.sysName; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; if (DQ.depthGuideLine) o.line = DQ.depthGuideLine(o.skill, id) || o.line; }
+    const sys = sysOpened(o); if (sys && !o.sysName) { const id = sysIdOf(sys); o.sysName = DQ.depthSysName ? DQ.depthSysName(id) : sys.name; o.name = o.sysName; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; if (DQ.depthGuideLine) o.line = DQ.depthGuideLine(o.skill, id) || o.line; DQ.markNewUnlock?.({...o, key:'sysopen:' + o.skill + ':' + id}); }
     if (s.notify && DQ.unlockRevealsOn()) {
       const page = unlockPage(o);
       if (page && !onSkill(page)) {
@@ -399,6 +401,9 @@ function inferActions(o) {
   const skillPage = sk => D.SK[sk] ? D.SK[sk].page : 'overview';
   if (k.startsWith('unlock:')) return [{ label: `Open ${D.SK[k.slice(7)]?.name || 'skill'}`, fn: go(skillPage(k.slice(7))) }];
   if (k.startsWith('sysopen:')) { const sk = k.split(':')[1]; return [{ label: `Open ${D.SK[sk]?.name || 'skill'}`, fn: go(skillPage(sk)) }]; }
+  if (/^feature:[^:]+:\d+:/.test(k)) { const [,sk,level,...title] = k.split(':'); const name = (D.UNL[sk]?.[level] || []).find(n => n === o.title || n === o.name) || title.join(':');
+    const r = DQ.unlockDestination?.(sk, Number(level), name);
+    return D.SK[sk] ? [{label:'Open ' + D.SK[sk].name, fn:() => { r ? r.go() : DQ.go(skillPage(sk)); }}] : []; }
   if (k.startsWith('lvl:') || k.startsWith('perk:')) { const sk = k.startsWith('lvl:') ? k.slice(4) : Object.keys(D.SK).find(s => k.startsWith('perk:' + s)); return [{ label: `Open ${D.SK[sk] ? D.SK[sk].name : 'skill'}`, fn: go(skillPage(sk)) }]; }
   if (k === 'adv') return [{ label: 'See your skills', fn: go('skillsummary') }];
   if (k.startsWith('ach')) return [{ label: 'View achievements', fn: go('achievements') }];

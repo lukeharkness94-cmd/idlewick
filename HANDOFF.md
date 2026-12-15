@@ -2,6 +2,14 @@
 
 This repository contains the current game source and the generated `Play Idlewick.html`. It supersedes the older imported dashboard layout. The user wants to continue in Codex Cloud from Windows.
 
+## Unlock notification revision - 15 December 2026
+
+Owner chose small notices plus New identifiers for ordinary unlocks, even on the skill page. Full on-skill moments remain for genuinely new systems and skills. `js/fx.js` classifies numeric `feature:<skill>:<level>:<name>` catalogue entries as toast; non-catalogue system announcements retain their existing treatment. `js/unlock_new.js` stores earned/unacknowledged entries in the existing `seen` map, shows named New choices on the relevant skill page across catalogue tabs and marks matching visible cards. Only explicit selection clears a marker; rendering, automatic task choice and visiting a tab/page do not. The New choices open read-only unlock destinations, never start work or equip gear. No prior content is retrospectively labelled New.
+
+This is a focused delivery, not completion of the wider desktop review. Initial accessibility evidence found real contrast and ARIA failures; the 102 captured screen/tab states are not complete coverage. Buffer/overflow broad sweeps timed out and must be rerun in bounded page batches. Requirements custom rows (Projects and ship fitting), active motion inspection, complete clicked unlock coverage, layout and per-skill next decisions remain open. Do not claim these audits passed.
+
+Checks: 133 engine checks and note-tiers passed. New `tests/unlock-new.cjs` checks on-skill side notice, persistence through page visits/save validation, explicit-selection acknowledgement, exact recipe route and no gameplay mutation at 1920x1080 and 1280x720. Existing unlock-routing passed, including Burglary as a system moment. Screenshots use an isolated Crafting 2 hero with no gifted ingredients. Full suite not run.
+
 ## Start here — Idlewick desktop handoff, 15 December 2026
 
 Luke is moving development elsewhere. GitHub main at https://github.com/lukeharkness94-cmd/idlewick is authoritative. Last gameplay commit was `5885e23`. This handoff adds documentation only. Older entries below this section in HANDOFF.md are historical. Do not restart the December 4 plan or overwrite newer changes.

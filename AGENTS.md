@@ -1216,9 +1216,13 @@ dated line to the history file.
   regional challenges are offered at ≥ 35% forecast (`D.CHALLENGE_FORECAST`). docs/first-hour.md.
 - **First-visit guides and unlock moments** are on by default. A skill or feature page opens its guide once: three
   numbered picture cards, what you do, what it gives you and one thing to try (owner, 6 Dec 2026: "more visual and
-  simple"; `STEPS` in js/onboarding.js, the full text stays in Help). **Skill unlocks follow the current page** (owner, 14 Dec 2026). Each unlock has its own reveal. On the
-  corresponding skill page use the full celebration, including a Combat unlock during a fight. On another page use a
-  right-side notification with the skill, unlock and action. Keep the bell, settings and away summary. Other major
+  simple"; `STEPS` in js/onboarding.js, the full text stays in Help). **Skill unlocks distinguish new systems from new content** (owner, 15 Dec 2026). On the corresponding skill page,
+  use the full celebration only for a brand-new system, never an ordinary new fish, recipe, item or other catalogue
+  option. Off the skill page, use the smaller right-side notification with the skill, unlock and action. In both cases,
+  show ordinary unlocks as small notices and mark the newly unlocked thing on its skill page with a visible New
+  identifier, following the rail's new-skill cue. Clear each marker only when that thing is explicitly selected,
+  never merely on opening its page or tab.
+  Keep the bell, settings and away summary. Other major
   features keep their full moment (owner, 6 Dec
   2026: "I want new skill unlocks to be a big thing ... a large, polished animation"; `js/new_moment.js`, `DQ.UNLOCK`,
   `tests/new-moment.cjs`): the screen goes dark, the emblem drops in at 5x, a ring, sparks, turning rays and pixel
