@@ -247,7 +247,7 @@ const panel0 = UI.taskPanel; UI.taskPanel = (key, title, kind, choices, verb) =>
 const GATES = [['burgle', 'burglary', 'Burglary', 'tollhouse', 'Whole buildings, room by room.'], ['heist', 'heists', 'Heists', 'strongbox', 'One lock at a time. Its combination is yours to keep.']];
 if (Q.notify) { const n0 = Q.notify; Q.notify = o => { n0(o); if (!o || o.kind !== 'level' || o.skill !== 'thieving' || !(o.to > o.from)) return;
   for (const [job, id, title, art, line] of GATES) { const L = D.THIEF_JOB[job].lvl; if (o.from < L && o.to >= L)
-    n0({ kind: 'unlock', key: 'feature:' + id, page: 'thieving', icon: 'thieving', col: (D.SK.thieving || {}).col, art: { kind: 'thieve', id: art }, title: `${title} unlocked`, text: line, sound: 'unlock', ttl: 12000,
+    n0({ kind: 'unlock', key: 'feature:' + id, skill: 'thieving', page: 'thieving', icon: 'thieving', col: (D.SK.thieving || {}).col, art: { kind: 'thieve', id: art }, title: `${title} unlocked`, text: line, sound: 'unlock', ttl: 12000,
       action: { label: `Open ${title}`, fn: () => { UI.thiefTab = job; UI.taskChoice.thieving = firstOf(job); UI.thiefPick[job] = UI.taskChoice.thieving; Q.go('thieving'); } } }); } }; }
 /* the guides: the same words in the first-visit guide and in Help */
 const LESSONS = {

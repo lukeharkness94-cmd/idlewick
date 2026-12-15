@@ -24237,9 +24237,11 @@ const notify = o => {
     for (let level = o.from + 1; level <= o.to; level++) {
       for (const name of new Set(book[level] || [])) {
         if (DQ.data.DEPTH_SYSTEM_LABELS?.has(`${sk}:${level}:${name}`)) continue;
-        const recipe = DQ.data.RLIST[sk]?.find(r => r.lvl === level && r.name === name);
+        /* the unlock list drops a batch's count ("Bronze arrows" for "Bronze arrows (12)"), so names are compared without it */
+        const bare = t => String(t || '').replace(/\s*\(\d+\)$/, '');
+        const recipe = DQ.data.RLIST[sk]?.find(r => r.lvl === level && r.name === name) || DQ.data.RLIST[sk]?.find(r => r.lvl === level && bare(r.name) === bare(name));
         if (recipe?.secret && !DQ.recipeUsable?.(recipe)) continue;
-        const target = recipe || Object.values(DQ.data.NODE).find(n => n.skill === sk && n.lvl === level && n.name === name);
+        const target = recipe || Object.values(DQ.data.NODE).find(n => n.skill === sk && n.lvl === level && bare(n.name) === bare(name));
         notify({ kind: 'unlock', key: 'feature:' + sk + ':' + level + ':' + name, levelReward: true, skill: sk, page: sd.page,
           icon: sk, col: sd.col, name, title: name, ribbon: 'New in ' + sd.name, text: sd.name + ' · Level ' + level,
           action: { label: 'Open ' + sd.name, fn: () => target && DQ.ui.focusTask ?
@@ -69183,7 +69185,7 @@ const panel0 = UI.taskPanel; UI.taskPanel = (key, title, kind, choices, verb) =>
 const GATES = [['burgle', 'burglary', 'Burglary', 'tollhouse', 'Whole buildings, room by room.'], ['heist', 'heists', 'Heists', 'strongbox', 'One lock at a time. Its combination is yours to keep.']];
 if (Q.notify) { const n0 = Q.notify; Q.notify = o => { n0(o); if (!o || o.kind !== 'level' || o.skill !== 'thieving' || !(o.to > o.from)) return;
   for (const [job, id, title, art, line] of GATES) { const L = D.THIEF_JOB[job].lvl; if (o.from < L && o.to >= L)
-    n0({ kind: 'unlock', key: 'feature:' + id, page: 'thieving', icon: 'thieving', col: (D.SK.thieving || {}).col, art: { kind: 'thieve', id: art }, title: `${title} unlocked`, text: line, sound: 'unlock', ttl: 12000,
+    n0({ kind: 'unlock', key: 'feature:' + id, skill: 'thieving', page: 'thieving', icon: 'thieving', col: (D.SK.thieving || {}).col, art: { kind: 'thieve', id: art }, title: `${title} unlocked`, text: line, sound: 'unlock', ttl: 12000,
       action: { label: `Open ${title}`, fn: () => { UI.thiefTab = job; UI.taskChoice.thieving = firstOf(job); UI.thiefPick[job] = UI.taskChoice.thieving; Q.go('thieving'); } } }); } }; }
 /* the guides: the same words in the first-visit guide and in Help */
 const LESSONS = {

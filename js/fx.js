@@ -318,9 +318,11 @@ const notify = o => {
     for (let level = o.from + 1; level <= o.to; level++) {
       for (const name of new Set(book[level] || [])) {
         if (DQ.data.DEPTH_SYSTEM_LABELS?.has(`${sk}:${level}:${name}`)) continue;
-        const recipe = DQ.data.RLIST[sk]?.find(r => r.lvl === level && r.name === name);
+        /* the unlock list drops a batch's count ("Bronze arrows" for "Bronze arrows (12)"), so names are compared without it */
+        const bare = t => String(t || '').replace(/\s*\(\d+\)$/, '');
+        const recipe = DQ.data.RLIST[sk]?.find(r => r.lvl === level && r.name === name) || DQ.data.RLIST[sk]?.find(r => r.lvl === level && bare(r.name) === bare(name));
         if (recipe?.secret && !DQ.recipeUsable?.(recipe)) continue;
-        const target = recipe || Object.values(DQ.data.NODE).find(n => n.skill === sk && n.lvl === level && n.name === name);
+        const target = recipe || Object.values(DQ.data.NODE).find(n => n.skill === sk && n.lvl === level && bare(n.name) === bare(name));
         notify({ kind: 'unlock', key: 'feature:' + sk + ':' + level + ':' + name, levelReward: true, skill: sk, page: sd.page,
           icon: sk, col: sd.col, name, title: name, ribbon: 'New in ' + sd.name, text: sd.name + ' · Level ' + level,
           action: { label: 'Open ' + sd.name, fn: () => target && DQ.ui.focusTask ?
