@@ -747,7 +747,7 @@
   background: #253748; color: #fff7e6;
   box-shadow: 0 4px 0 #12212f, inset 0 0 0 1px #ffdf9159;
 }
-#notes .skill-arrival .n-b > strong { color: #ffdb85; font: 600 15px Rubik,sans-serif }
+#notes .skill-arrival .n-b > strong { color: #ffdb85; font: 600 var(--fs-label) Rubik,sans-serif }
 #notes .skill-arrival .n-b > :is(b,span:not(.n-acts)) { color: #fff7e6 }
 @media(prefers-reduced-motion:no-preference) {
   html:not(.calm) #notes .note.skill-arrival:not(.out) { animation:skill-arrival .32s ease-out both!important }

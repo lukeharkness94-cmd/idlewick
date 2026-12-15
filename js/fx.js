@@ -310,7 +310,9 @@ const notify = o => {
   logNote(o);
   // A single XP grant may cross several actual recipe, spot or technique unlocks.
   // Keep the level record, but give each new option its own action and reveal.
-  if (o.kind === 'level' && o.skill && o.to > o.from && !DQ.sim.on && s.notify && DQ.unlockRevealsOn()) {
+  // Build the same bell history whether or not celebrations are enabled.
+  // The display preferences apply below, after the unlock has been recorded.
+  if (o.kind === 'level' && o.skill && o.to > o.from && !DQ.sim.on) {
     const sk = o.skill, sd = DQ.data.SK[sk], book = DQ.data.UNL[sk] || {};
     let announced = false;
     for (let level = o.from + 1; level <= o.to; level++) {
@@ -319,19 +321,19 @@ const notify = o => {
         const recipe = DQ.data.RLIST[sk]?.find(r => r.lvl === level && r.name === name);
         if (recipe?.secret && !DQ.recipeUsable?.(recipe)) continue;
         const target = recipe || Object.values(DQ.data.NODE).find(n => n.skill === sk && n.lvl === level && n.name === name);
-        notify({ kind: 'unlock', key: 'feature:' + sk + ':' + level + ':' + name, skill: sk, page: sd.page,
+        notify({ kind: 'unlock', key: 'feature:' + sk + ':' + level + ':' + name, levelReward: true, skill: sk, page: sd.page,
           icon: sk, col: sd.col, name, title: name, ribbon: 'New in ' + sd.name, text: sd.name + ' · Level ' + level,
           action: { label: 'Open ' + sd.name, fn: () => target && DQ.ui.focusTask ?
             DQ.ui.focusTask(sd.page, target.id, recipe?.tab || null, sk) : DQ.go(sd.page) } });
         announced = true;
       }
     }
-    if (announced && tier !== BIG) { markSilent(o); return; }
+    if (announced && tier !== BIG && s.notify && DQ.unlockRevealsOn()) { markSilent(o); return; }
   }
   if (tier === LOG) return;
   if (tier === BIG) {
     const k = o.key || '', id = k.startsWith('unlock:') ? k.slice(7) : k.startsWith('feature:') ? k.slice(8) : null;
-    if (id) {
+    if (id && !o.levelReward) {
       DQ.S.seen['tutorial:' + id] = true;
       if (DQ.S.tut?.done) delete DQ.S.tut.done['lesson:' + id];
     }

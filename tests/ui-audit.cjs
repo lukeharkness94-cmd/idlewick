@@ -26,11 +26,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.evaluate(()=>{DQ.ui.beastTab='monsters';DQ.go('bestiary');});await p.waitForTimeout(900);await p.screenshot({path:'/tmp/idlewick-audit-guide.png'});
  await p.evaluate(()=>DQ.go('combat'));await p.waitForTimeout(900);await p.screenshot({path:'/tmp/idlewick-audit-combat.png'});
  // Real unlock path and help on demand.
- /* Part B (Task 12): unlock reveals are opt-in. By default the earned unlock goes to the bell without a pop-up; with Settings → Celebrate new systems on, it is revealed. */
- const earn=reveals=>p.evaluate(on=>{DQ.closeModal();DQ.S=DQ.newState('Unlock');DQ.S.settings.muted=true;DQ.S.settings.notify=true;DQ.S.settings.unlockReveals=on;DQ.S.stats.chop=20;/* 28 Nov 2026: Hunting is learned with three grain mash (a lure), not wooden traps */DQ.S.inv.grain_mash=3;for(const k of ['attack','strength','defence','hitpoints'])DQ.S.xp[k]=DQ.data.XPF[10];DQ.noteLog.length=0;DQ.checkActionUnlocks();return DQ.noteLog.filter(e=>/^unlock:/.test(e.o.key||'')).map(e=>e.o.key);},reveals);
- const quietUnlocks=await earn(false);assert.ok(quietUnlocks.length>0,'the earned unlock is recorded in the bell');assert.equal(await p.locator('.modal').count(),0,'unlocks stay quiet unless reveals are switched on');
- await earn(true);
- assert.equal(await p.locator('.modal .lr-unlock').count(),1,'the earned unlock is visible when reveals are switched on');
+ /* Exercise both explicit Settings choices, independently of the browser automation default. */
+ const earn=reveals=>p.evaluate(on=>{DQ.closeModal();DQ.S=DQ.newState('Unlock');DQ.S.settings.muted=true;DQ.S.settings.notify=true;DQ.S.settings.unlockRevealsChosen=true;DQ.S.settings.unlockReveals=on;DQ.S.stats.chop=20;/* 28 Nov 2026: Hunting is learned with three grain mash (a lure), not wooden traps */DQ.S.inv.grain_mash=3;for(const k of ['attack','strength','defence','hitpoints'])DQ.S.xp[k]=DQ.data.XPF[10];DQ.noteLog.length=0;DQ.checkActionUnlocks();return DQ.noteLog.filter(e=>/^unlock:/.test(e.o.key||'')).map(e=>e.o.key);},reveals);
+ const quietUnlocks=await earn(false);assert.ok(quietUnlocks.length>0,'the earned unlock is recorded in the bell');assert.equal(await p.locator('.modal, #notes .skill-arrival').count(),0,'turning off reveals keeps unlocks in the bell');
+ // Earn the skill away from its own page. The card belongs on the right.
+ await p.evaluate(()=>DQ.go('overview'));
+ const opened=await earn(true);
+ await p.waitForFunction(keys=>[...document.querySelectorAll('#notes .skill-arrival')].some(e=>keys.includes(e.dataset.key)),opened,{timeout:12000});
+ assert.equal(await p.locator('.modal .lr-unlock').count(),0,'an off-page unlock leaves the current page usable');
  assert.equal(await p.locator('.modal .lr-guide').count(),0,'the player chooses when to read the guide');
  await p.evaluate(()=>{DQ.closeModal();DQ.go('hunting');});
  /* 26 Nov 2026 (owner): the first visit to a page opens its short guide once, 250 ms after the page draws (this test
