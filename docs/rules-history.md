@@ -760,3 +760,4 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 14 Dec 2026 — Show each skill unlock separately, full-screen on its own page and on the right elsewhere.
 - 14 Dec 2026 — Trial towers open at Combat 10, with the gate visible before then.
 - 14 Dec 2026 — Keep item pictures passive and place the source skill beside each named requirement and count.
+- 15 Dec 2026 — Apply the passive item rule to the pinned restoration too. The right-hand button opens its source and the counts still include deliveries.

@@ -510,8 +510,9 @@ dated line to the history file.
 - **The project tracker** (owner, 14 Dec 2026: the approved Project Tracker, built to its reference screens;
   `js/project_tracker.js`, `css/project_tracker.css`, `js/activity_refine.js`): the pinned restoration
   (`S.pinnedProject`) is one strip under the top bar, above the page tabs and quest pins, on every page: its town over
-  its name (a click opens the town's other projects to pick from), one button per cost in the project's order (held or
-  delivered / required, a bar, green once covered, substitutes counted; a click selects its source, never starts it),
+  its name (a click opens the town's other projects to pick from), one passive item and count per cost in the project's order (held or
+  delivered / required, a bar, green once covered, substitutes counted), a separate source button on the right
+  that selects its source without starting work,
   and View project (Ready to deliver once everything is in hand, Restored when done; another town asks before travelling).
   Nothing pinned, no strip and no space. Activity lists carry Search this list, Unlocked and the tips button, and the
   selected task shows its skill's level, Perks and XP above Uses, whose project line is the real shortfall ("8 more

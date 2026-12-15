@@ -63,9 +63,12 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root .rw-title small{font:500 14px Rubik!important;color:#496683!important}
 .rw-title b{font:600 18px Rubik}
 .rw-title em{font-style:normal;color:#5d7183}
-:root .rw-need{flex:1 1 0!important;gap:9px!important;min-width:0!important;max-width:340px;background:#dfe7ed!important}
+:root .rw-need{display:flex;align-items:center;flex:1 1 auto;gap:8px;max-width:340px;padding:6px 8px;border-radius:6px;background:#dfe7ed}
+:root .rw-btn.rw-source{width:34px!important;height:34px!important;padding:3px!important;background:#fff9!important;box-shadow:inset 0 0 0 1px #92a7b5!important}
+:root .rw-btn.rw-source:is(:hover,:focus-visible){background:#fff!important;box-shadow:inset 0 0 0 2px #426888!important}
+.rw-source :is(img,.ic,.pxi){width:24px!important;height:24px!important}
 .rw-stack{flex:1 1 auto;display:block;min-width:0}
-.rw-stack>span{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:16px}
+.rw-stack>span{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:16px}
 .rw-stack b{font-weight:550;font-variant-numeric:tabular-nums}
 .rw-stack i{display:block;height:5px;background:#becdd8;margin-top:6px;border-radius:8px;overflow:hidden}
 .rw-stack u{display:block;height:100%;background:#487ca3}
@@ -74,7 +77,7 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 .rw-picker{position:absolute;left:0;top:calc(100% + 10px);padding:7px;background:#fbfcfd;box-shadow:0 6px 22px #15243555;display:grid;border-radius:7px;z-index:30}
 :root .rw-picker .rw-btn{justify-content:flex-start!important}
 :root .rw-picker .rw-on{background:#d4e5ef!important}
-@media(max-width:1450px){:root #rw-strip{gap:6px;padding:4px 7px}.rw-stack>span{font-size:14px}.rw-need img{display:none}.rw-title b{font-size:16px}:root .rw-need{padding:8px!important}.rw-title img{width:22px!important}}
+@media(max-width:1450px){:root #rw-strip{gap:6px;padding:4px 7px}.rw-stack>span{font-size:14px}.rw-need>.rw-pix{display:none}.rw-title b{font-size:16px}:root .rw-need{padding:8px!important}.rw-title img{width:22px!important}}
 @media(max-height:870px){.rw-progress{padding:8px 12px!important}.rw-track{margin:5px 0}.rw-skillname img{width:30px!important;height:30px!important}:root[data-project-tracker][data-project-tracker] .lr-list .rw-uses{padding:9px 13px!important;gap:4px!important}.rw-uses:before{display:none}}
 }
 
@@ -88,7 +91,7 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.active:not(.selected){background:#f5faf4!important;box-shadow:inset 4px 0 #51845d,inset 0 0 0 1px #95b69b!important}
 :root[data-project-tracker][data-project-tracker] .lr-list .rw-uses li>span{line-height:1.35!important}
 :root .rw-btn > b,:root .rw-title b{font-weight:600!important}
-:root .rw-btn > .rw-stack > span{font-weight:500!important}
+:root .rw-need > .rw-stack > span{font-weight:500!important}
 }
 
 /* Measured from the approved screens (reference/*.json) and not in the supplied sheet: the top bar's places sit

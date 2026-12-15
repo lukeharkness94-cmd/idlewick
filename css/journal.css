@@ -752,3 +752,9 @@
 @media(prefers-reduced-motion:no-preference) {
   html:not(.calm) #notes .note.skill-arrival:not(.out) { animation:skill-arrival .32s ease-out both!important }
 }
+
+/* Requirement labels can inherit the pixel face from a surrounding farm control.
+   The compact item and quantity use the same readable text face as other counts. */
+@layer journal {
+  #view .need-tile .nt-t > b {font-family:Rubik,sans-serif!important}
+}
