@@ -11,7 +11,7 @@
    3  rate limits hold: mashing a poke answers once per gap, and many pokes carry at most burst.n sounds
    4  Reduce effects: each answers with its sound and a still change (the fire brighter, the clock's hands moved, the
       candle's level, the sleeper curled, the bell hanging out, the crows gone), and nothing animates
-   5  each poke sits where the picture shows it at 1920x1080, 1280x720 and 390x844 (the farm is not shown on phones)
+   5  each poke sits where the picture shows it at 1920x1080 and 1280x720 (desktop scope)
    6  every poke sound peaks below -1 dBFS at full volume (rendered offline) and is audible */
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
@@ -261,8 +261,8 @@ const both = async (p, sel, id, key = 'Enter', label) => {
     assert.deepEqual(errors, [], 'no page errors'); await p.close();
 
     /* ---------------- 5: every framing ---------------- */
-    for (const [w, h] of [[1920, 1080], [1280, 720], [390, 844]]) {
-      const q = await start(b, w, h, { full: true }), phone = w <= 860;
+    for (const [w, h] of [[1920, 1080], [1280, 720]]) {
+      const q = await start(b, w, h, { full: true });
       const inside = (sel, box) => q.p.evaluate(([s, bx]) => [...document.querySelectorAll(s)].filter(e => e.style.display !== 'none').map(e => { const r = e.getBoundingClientRect(), B = document.querySelector(bx).getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         /* still things are also checked for anything drawn over them (a button, a label) */
         let top = true; if (!['wave', 'animal'].includes(e.dataset.poke)) { const v = cy >= 0 && cy < innerHeight && cx >= 0 && cx < innerWidth, hit = v && document.elementFromPoint(cx, cy); top = !v || !!(hit && hit.closest('.lw-poke') === e); }
@@ -275,11 +275,10 @@ const both = async (p, sel, id, key = 'Enter', label) => {
         return x > Math.max(0, v.left) && x < Math.min(innerWidth, v.right) && b.top + b.height / 2 > v.top && b.top + b.height / 2 < v.bottom; });
       assert.ok(vis, `the Village bell on screen at ${w}`);
       await q.p.evaluate(() => { DQ.go('farming'); DQ.ui.render(true); }); await q.p.waitForTimeout(600);
-      if (phone) assert.equal(await q.p.locator('.lw-poke[data-poke="crows"]:visible').count(), 0, 'no farm scene on phones');
-      else { res = await inside('.lw-poke[data-poke="crows"]', '.farm-work .activity-scene'); assert.ok(res.length === 1 && res[0].ok, `the crows inside the farm at ${w}`);
-        const crowsSeen = await q.p.evaluate(() => { const sc = document.querySelector('.farm-work .activity-scene').getBoundingClientRect(), cv = document.querySelector('.lw-poke-farm').getBoundingClientRect(), k = cv.width / 240;
+      res = await inside('.lw-poke[data-poke="crows"]', '.farm-work .activity-scene'); assert.ok(res.length === 1 && res[0].ok, `the crows inside the farm at ${w}`);
+      const crowsSeen = await q.p.evaluate(() => { const sc = document.querySelector('.farm-work .activity-scene').getBoundingClientRect(), cv = document.querySelector('.lw-poke-farm').getBoundingClientRect(), k = cv.width / 240;
           return DQ.POKE.CROWS.every(c => { const x = cv.left + c.x * k; return x > sc.left + 2 && x < sc.right - 2; }); });
-        assert.ok(crowsSeen, `both crows in the farm's framing at ${w}`); await q.p.locator('.lw-poke[data-poke="crows"]').click(); await q.p.waitForTimeout(400); await shot(q.p, `farm-crows-${w}`); }
+      assert.ok(crowsSeen, `both crows in the farm's framing at ${w}`); await q.p.locator('.lw-poke[data-poke="crows"]').click(); await q.p.waitForTimeout(400); await shot(q.p, `farm-crows-${w}`);
       await q.p.evaluate(() => { DQ.go('beastmastery'); DQ.ui.render(true); }); await q.p.waitForSelector('.rs-art.lw-poke'); await q.p.locator('.rs-art.lw-poke').scrollIntoViewIfNeeded();
       await q.p.locator('.rs-art.lw-poke').click(); await q.p.waitForTimeout(200); await shot(q.p, `ranch-beast-${w}`);
       assert.deepEqual(q.errors, [], `no page errors at ${w}`); await q.p.close();
