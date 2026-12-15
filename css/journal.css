@@ -654,6 +654,9 @@
 @layer journal{
 :root{--ctl-gap:8px}
 :root:root :is(.tabs,.btnrow,[role="tablist"]:not(.seg),.need-tiles,.chips,.bk-acts,.bc-acts,.cx-tools,.quest-actions,.lr-cats,.shop-cats,.guide-index){column-gap:var(--ctl-gap)!important;row-gap:var(--ctl-gap)!important}
+/* Held / needed stays readable on the grey material row. */
+:root #view .need-tile.short .nt-c,:root #view .need-tile.short .nt-c b{color:var(--bad)!important}
+:root #view .need-tile.ok .nt-c,:root #view .need-tile.ok .nt-c b{color:var(--good)!important}
 :root:root .need-tile{padding:6px 10px 6px 6px!important;column-gap:8px!important}
 :root:root .combat-pop{display:flex;flex-direction:column;gap:14px}
 :root:root .region-list{padding:6px!important;gap:var(--ctl-gap)!important}

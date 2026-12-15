@@ -3249,5 +3249,6 @@ html.calm .encounter-arena>.cw-plan{animation:none!important;transition:none!imp
 #view .shop-task .need-tile {width:100%;grid-template-columns:32px minmax(0,1fr) auto}
 #view .shop-task .need-tile .nt-t {display:grid;justify-items:start;gap:2px}
 #view .shop-task .need-tile .nt-c {font-variant-numeric:tabular-nums}
-#view .shop-tools .illustrated-card {text-align:left;justify-items:start;align-items:flex-start}
-#view .shop-tools .illustrated-card :is(b,small,.stock-price,.choice-state) {text-align:left;justify-content:flex-start}
+#view :is(.shop-tools,.commission-ranks) .illustrated-card {text-align:left;justify-items:start;align-items:flex-start}
+#view .shop-tools .illustrated-card>.choice-art {justify-content:flex-start;justify-items:start}
+#view :is(.shop-tools,.commission-ranks) .illustrated-card :is(b,small,.stock-price,.choice-state) {text-align:left;justify-content:flex-start}

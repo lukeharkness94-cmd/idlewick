@@ -775,6 +775,9 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 @layer journal{
 :root{--ctl-gap:8px}
 :root:root :is(.tabs,.btnrow,[role="tablist"]:not(.seg),.need-tiles,.chips,.bk-acts,.bc-acts,.cx-tools,.quest-actions,.lr-cats,.shop-cats,.guide-index){column-gap:var(--ctl-gap)!important;row-gap:var(--ctl-gap)!important}
+/* Held / needed stays readable on the grey material row. */
+:root #view .need-tile.short .nt-c,:root #view .need-tile.short .nt-c b{color:var(--bad)!important}
+:root #view .need-tile.ok .nt-c,:root #view .need-tile.ok .nt-c b{color:var(--good)!important}
 :root:root .need-tile{padding:6px 10px 6px 6px!important;column-gap:8px!important}
 :root:root .combat-pop{display:flex;flex-direction:column;gap:14px}
 :root:root .region-list{padding:6px!important;gap:var(--ctl-gap)!important}
@@ -8924,8 +8927,9 @@ html.calm .encounter-arena>.cw-plan{animation:none!important;transition:none!imp
 #view .shop-task .need-tile {width:100%;grid-template-columns:32px minmax(0,1fr) auto}
 #view .shop-task .need-tile .nt-t {display:grid;justify-items:start;gap:2px}
 #view .shop-task .need-tile .nt-c {font-variant-numeric:tabular-nums}
-#view .shop-tools .illustrated-card {text-align:left;justify-items:start;align-items:flex-start}
-#view .shop-tools .illustrated-card :is(b,small,.stock-price,.choice-state) {text-align:left;justify-content:flex-start}
+#view :is(.shop-tools,.commission-ranks) .illustrated-card {text-align:left;justify-items:start;align-items:flex-start}
+#view .shop-tools .illustrated-card>.choice-art {justify-content:flex-start;justify-items:start}
+#view :is(.shop-tools,.commission-ranks) .illustrated-card :is(b,small,.stock-price,.choice-state) {text-align:left;justify-content:flex-start}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
