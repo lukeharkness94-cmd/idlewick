@@ -270,6 +270,14 @@ function districtFor(town, kind, key, o = {}) {
         for (let d = 0; d < 16; d++) f('rgba(172,247,229,.05)', q - d / 2, 77 + d, 2 + i % 4, 1);
         f('#9ce3dc', q, 77, 3 + i % 6, 1);
       }
+      if (P.K > 1) {
+        // Fine broken ripples and flecks of light over the deeper bands.
+        for (let i = 0; i < 120; i++) {
+          const q = P.fr() * DW, depth = P.fr() ** 2 * 15;
+          P.hair('rgba(196,245,238,.22)', q, 77 + depth, 3 + Math.floor(P.fr() * 12), 1);
+        }
+        P.grain(['rgba(163,234,231,.24)', 'rgba(10,46,66,.18)'], 0, 78, DW, 20, 620);
+      }
       f('rgba(8,31,44,.36)', 0, 77, J, 6);
       for (let q = 6; q < J; q += 22) {
         f('#233e47', q, 77, 4, 23); f('#406164', q + 3, 78, 1, 22);
