@@ -1,0 +1,23 @@
+/* Isolated browsing: every catalogue entry resolves; representative destinations leave gameplay untouched. */
+const assert=require('node:assert/strict'),{chromium}=require('playwright'),path=require('node:path');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});try{
+ const p=await b.newPage({viewport:{width:1920,height:1080}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/');await p.locator('#t-new').click();await p.locator('#cr-go').click();
+ await p.waitForFunction(()=>DQ.started&&document.querySelector('#title').hidden);
+ await p.evaluate(()=>{DQ.paused=true;const s=DQ.S;s.settings.notify=s.settings.storyScenes=false;s.settings.muted=s.tut.hidden=true;
+ for(let i=0;i<12;i++)DQ.closeModal();for(const sk of Object.keys(s.xp)){s.xp[sk]=DQ.data.XPF[99];s.unlocked[sk]=true;}
+ s.coins=25000;s.inv.log_normal=12;DQ.fxDirty();});
+ const coverage=await p.evaluate(()=>{const rows={},bad=[];for(const[sk,book]of Object.entries(DQ.data.UNL))for(const[l,ns]of Object.entries(book))for(const n of new Set(ns)){
+ const r=DQ.unlockDestination(sk,+l,n);if(!r||typeof r.go!=='function')bad.push([sk,l,n]);else rows[r.kind]=(rows[r.kind]||0)+1;}return{rows,bad};});
+ assert.deepEqual(coverage.bad,[]);console.log('Catalogue coverage:',JSON.stringify(coverage.rows));
+ const cases=[['farming',5,'Grow Onion','crop'],['farming',10,'Keep Cow','animal'],['hunting',20,'Intermediate animals','tier'],['beastmastery',40,'Skilled beasts','tier'],['magic',6,'Ember Dart spell','spell'],['ranged',8,'Broadheads (New combat art)','art'],['magic',16,'Low Alchemy','alchemy'],['ranged',4,'Ability: Aimed Shot','ability'],['defence',10,'Equip: Iron full helm','equipment'],['mining',30,'Prospecting (Speed −15%, XP +5%, chance of finding a rare ×2)','method'],['athletics',15,'The Bags: Sand bag','course'],['sailing',10,'Voyage to Kelp Isle','sail']];
+ for(const [w,h]of [[1920,1080],[1280,720]]){await p.setViewportSize({width:w,height:h});for(const [sk,l,n,kind]of cases){
+ const result=await p.evaluate(([sk,l,n])=>{for(let i=0;i<12;i++)DQ.closeModal();const u=DQ.ui;u.tab.magic='Runes';u.estateSection='animals';u.estateTab='animals';u.tab.farmSection='livestock';u.huntMode='field';u.captureTier=0;u.selectStyleBook('melee');DQ.go('overview');
+ const snap=()=>JSON.stringify({inv:DQ.S.inv,bank:DQ.S.bank,coins:DQ.S.coins,equip:DQ.S.equip,spell:DQ.S.spell,spellOn:DQ.S.spellOn,arts:DQ.S.arts,abilities:DQ.S.abilities,method:DQ.S.depth?.method,act:DQ.act});
+ const before=snap(),r=DQ.unlockDestination(sk,l,n);r.go();return{kind:r.kind,same:before===snap(),view:u.view,section:u.tab.farmSection,route:u.farmRoute,animal:u.farmAnimal,huntTier:u.huntTier,captureTier:u.captureTier,magic:u.tab.magic,modals:document.querySelectorAll('.modal').length};},[sk,l,n]);
+ assert.equal(result.kind,kind,n);assert.ok(result.same,'browsing purity: '+n);if(kind==='crop'){assert.equal(result.section,'crops');assert.equal(result.route,'onion');}if(kind==='animal'){assert.equal(result.section,'livestock');assert.equal(result.animal,'cow');}if(kind==='tier')assert.equal(sk==='hunting'?result.huntTier:result.captureTier,sk==='hunting'?1:2);if(kind==='spell'){assert.equal(result.magic,'Spellbook');assert.match(await p.locator('.modal').innerText(),/Ember Dart/);}if(kind==='art')assert.match(await p.locator('.modal').innerText(),/Broadheads/);if(kind==='alchemy')assert.equal(result.magic,'Alchemy');if(['ability','equipment'].includes(kind))assert.ok(result.modals,n);if(kind==='equipment')assert.match(await p.locator('.modal .m-body').innerText(),/Iron full helm/);
+ if(process.env.SHOT_DIR&&['crop','spell','art','equipment'].includes(kind)){await p.waitForTimeout(120);await p.screenshot({path:path.join(process.env.SHOT_DIR,`unlock-${kind}-${w}.png`)});}
+ } }
+ const live=await p.evaluate(()=>{for(let i=0;i<12;i++)DQ.closeModal();DQ.go('overview');DQ.S.settings.notify=true;DQ.S.xp.farming=DQ.data.XPF[4];DQ.addXp('farming',DQ.data.XPF[5]-DQ.S.xp.farming+1,{raw:true});return DQ.noteLog.find(e=>e.o.key==='feature:farming:5:Grow Onion')?.o.exactUnlockRoute;});assert.equal(live,'crop','a real level-up note carries the exact route');const restored=await p.evaluate(()=>{DQ.restoreBell();return DQ.noteLog.find(e=>e.o.key==='feature:farming:5:Grow Onion')?.o.exactUnlockRoute;});assert.equal(restored,'crop','saved bell restores the exact destination');
+ assert.deepEqual(errors,[]);console.log('PASS exact unlock destinations at desktop/laptop; no start, spend, equip, spell, art or method changes');
+ }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
