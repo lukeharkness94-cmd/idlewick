@@ -72,6 +72,21 @@ const { chromium } = require('playwright');
     /* the first sound of a session can land a beat late while a loaded machine starts the rig; every one after is on its frame */
     assert.ok(fish.log.slice(1).every(l => l.frame === fw[l.name]), 'fishing: each on its own frame ' + JSON.stringify(fish.log));
 
+    const catchPose = await p.evaluate(() => {
+      const R = DQ.workRig, r = R.live, target = r.sc.querySelector('.scene-target img');
+      const pose = t => {
+        R.show(r, t);
+        const b = target.getBoundingClientRect();
+        return { y: b.top + b.height / 2, picture: target.src, hooked: r.catchSprite.dataset.hooked };
+      };
+      const swim = pose(.45), lift = pose(.9);
+      return { same: swim.picture === lift.picture, feet: r.worker.getBoundingClientRect().bottom,
+        swim: swim.y, lift: lift.y, states: [swim.hooked, lift.hooked] };
+    });
+    assert.ok(catchPose.same && catchPose.swim > catchPose.feet && catchPose.lift < catchPose.feet,
+      'the selected catch swims below the jetty and lifts clear of it ' + JSON.stringify(catchPose));
+    assert.deepEqual(catchPose.states, ['no', 'yes']);
+
     /* (5) calm: the ready pose holds; nothing leans, breathes or throws chips */
     for (const mode of ['calm', 'reduced']) {
       if (mode === 'calm') await p.evaluate(() => { DQ.S.settings.reduceFx = true; DQ.applyTheme && DQ.applyTheme(); DQ.ui.render(true); });

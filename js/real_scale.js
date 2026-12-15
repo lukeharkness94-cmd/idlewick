@@ -65,7 +65,7 @@ const fitScene = sc => {
   if ((kind === 'hunt' || kind === 'capture') && A.creatureBigViewUrl) { const big = A.creatureBigViewUrl(String(id).replace(/^wild_/, ''), 'side'); if (big && img.getAttribute('src') !== big && (A.natOf ? A.natOf(img)[0] : 0) < 64) { img.src = big; delete img.dataset.realScale; } } /* (or its fine drawing, realFit) */
   /* no creature's pixels bigger than the hero's (owner, 29 Nov and 5 Dec 2026: one pixel size): the quarry or beast is
      drawn at the detail of the scale it stands at (realFit's art), so a moose at 6x has as fine a pixel as a hen */
-  const beast = kind === 'hunt' || kind === 'capture', fitIt = () => Q.realFit(img, { kind: k, id, heroK: HERO_K, maxPx: sceneH(sc), maxW: kind === 'fish' ? W * .6 : W * .62, ground: beast, art: beast ? String(id).replace(/^wild_/, '') : null, view: 'side' });
+  const beast = kind === 'hunt' || kind === 'capture', fitIt = () => Q.realFit(img, { kind: k, id, heroK: HERO_K, maxPx: kind === 'fish' ? 54 : sceneH(sc), maxW: kind === 'fish' ? W * .6 : W * .62, ground: beast, art: beast ? String(id).replace(/^wild_/, '') : null, view: 'side' });
   const r = fitIt();
   if (!r) return;
   /* a big beast stands back from the hero rather than in them: the hero stands `stand` district px left of the middle

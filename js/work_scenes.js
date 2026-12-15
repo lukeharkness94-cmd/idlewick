@@ -90,10 +90,10 @@ const MARK = {
       const col = itemCol(outOf(ses)), x0 = Math.max(A.span[1], A.T ? A.T[2] - 6 : A.C[0] + 10) + 2;
       for (const [i, row] of pyramid(items.length, 5)) { const cx = x0 + i * 3, cy = A.B - 1 - row * 2; g.ell(mixc(col, '#2a2420', .3), cx + 1, cy, 1.8, 1.4); g.p(mixc(col, '#ffffff', .35), cx, cy - 1, 1, 1); if (FK > 1) { g.ell(col, cx + .8, cy - .2, 1.2, .9); g.d('#ffffff', cx + U, cy - 1 + U); g.d(mixc(col, '#000000', .4), cx + 2, cy + 1 - U, 2, 1); } } } },
   fish: { cap: 8,
-    strike(A, b) { if (b && b.sfx === 'splash') addBit({ x: sp(70, 30), y: 92 + Math.round(rand(0, 4)), c: '#7a5a3a' }, 10); },
+    strike(A, b) { if (b && b.sfx === 'splash') addBit({ x: sp(70, 30), y: 73 + Math.round(rand(0, 4)), c: '#7a5a3a' }, 10); },
     draw(g, A, items) { for (const b of ses.bits) g.chip(b.c, b.x, b.y); /* wet planks where the splash landed */
       /* a wicker basket on the jetty behind the angler, filling with the catch */
-      const x = 65, y = 91, col = itemCol(outOf(ses));
+      const x = 65, y = 72, col = itemCol(outOf(ses));
       items.forEach((it, i) => { const fx = x + 1 + (i % 4) * 2, fy = y - 6 - Math.floor(i / 4) * 2; g.p(mixc(col, '#ffffff', .2), fx, fy, 1, 3); g.p(mixc(col, '#000000', .3), fx, fy + 3, 1, 1); g.p('#f4f8fc', fx, fy, 1, 1); });
       g.p('#a87a40', x, y - 5, 10, 5); for (let q = 0; q < 10; q += 2) g.p('#7a5228', x + q, y - 5, 1, 5); g.p('#c89a58', x - 1, y - 6, 12, 1); g.p('#5a3a1a', x, y - 1, 10, 1);
       if (FK > 1) { for (let r = 0; r < 4; r++) for (let q = 0; q < 10; q += 2 * U * 3) g.d(r % 2 ? '#c89a58' : '#6a4420', x + q + (r % 2) * U * 3, y - 4.6 + r); g.hl('#e8c088', x - 1, y - 6, 12); items.forEach((it, i) => g.d('#ffffff', x + 1 + (i % 4) * 2 + U, y - 6 - Math.floor(i / 4) * 2 + U)); } } },
@@ -200,7 +200,7 @@ const placeOf = sc => { const kind = sc.dataset.kind, key = (sc.className.match(
   /* the workshop facade's windows (towns.js facade at x -4, top 20): glass 9 x 9 */
   const windows = out ? [] : [[18, 32], magic ? [92, 28] : [206, 32]];
   /* a lantern on a fence post, the mine's own lamp, the mooring post, the quay bollard, a wall bracket, a stake by the trap line: [x, y, the top of what holds it, already painted] */
-  const LAMP = { wood: [163, 63, 66], mine: [151, 66, 0, true], fish: [151, 77, 80], sail: [115, 75, 78], thieve: [104, 60, 0], train: [160, 84, 96], farm: [48, 60, 0], course: [64, 59, 62] };
+  const LAMP = { wood: [163, 63, 66], mine: [151, 66, 0, true], fish: [151, 58, 61], sail: [115, 75, 78], thieve: [104, 60, 0], train: [160, 84, 96], farm: [48, 60, 0], course: [64, 59, 62] };
   const SKY = { wood: 50, mine: 34, fish: 52, sail: 50, thieve: 22, train: 48, farm: 50, course: 48 };
   /* the practice yards (outdoors, 12 Dec 2026): a lantern on the training yard's fence post, on the archery range's bow rack */
   if (dk === 'drill') return { kind, dk, key, out, magic, windows, lamp: key === 'ranged' ? [54, 61, 64] : [66, 55, 58], sky: key === 'ranged' ? 46 : 48 };
@@ -299,6 +299,22 @@ LIFE.drip = () => ({ y: 59, grow: 0, wait: rand(2, 5), mode: 'grow',
 LIFE.dust = (box, col = '255,236,190') => ({ m: Array.from({ length: 7 }, () => ({ x: rand(box[0], box[2]), y: rand(box[1], box[3]), p: rand(0, 6.28), s: rand(.4, 1) })),
   step(dt) { for (const d of this.m) { d.x += Math.sin(d.p += dt * .7 * d.s) * 2 * dt; d.y -= 1.2 * d.s * dt; if (d.y < box[1]) { d.y = box[3]; d.x = rand(box[0], box[2]); } } },
   draw(g) { for (const d of this.m) { const a = .25 + .35 * (Math.sin(d.p * 2) + 1) / 2; g.p(`rgba(${col},${a.toFixed(2)})`, d.x, d.y); } } });
+/* Shoals stay in the background. They use only scene time, never catch rolls. */
+LIFE.shoal = () => ({
+  step() {},
+  fixed(g, L) {
+    for (let i = 0; i < 10; i++) {
+      const dir = i % 2 ? 1 : -1, t = L.t, u = (i * 49 + t * (7 + i % 4)) % (DW + 26);
+      const x = Math.round((dir > 0 ? u : DW + 26 - u) - 13), y = Math.round(83 + i % 3 * 5 + Math.sin(t * 2 + i));
+      const body = ['#71b8bd','#e7aa68','#88b7d2'][i % 3], tail = x - dir * 5;
+      g.ell('#214a60', x, y, 4, 2); g.ell(body, x, y, 3.6, 1.5);
+      g.p('#d2e5ce', x - 1, y + 1, 3, 1); g.p('#183442', x + 2 * dir, y - 1);
+      g.p(body, tail, y - 1, 1, 3); g.p(body, tail - dir, y - 2 + Math.round(Math.sin(t * 6 + i)), 1, 4);
+      if (i % 2) g.p('#b2e3db', x + dir * 5, y - 2 - Math.floor((t * 3 + i) % 4));
+    }
+  },
+  draw() {}
+});
 /* a fish leaps out in the open water */
 LIFE.fishjump = (box = [130, 66, 200, 82]) => ({ wait: rand(4, 9), on: false,
   step(dt) { if (!this.on) { if ((this.wait -= dt) <= 0) { this.on = true; this.t = 0; this.x0 = rand(box[0], box[2]); this.y0 = rand(box[1], box[3]); this.dir = Math.random() < .5 ? 1 : -1; } return; }
@@ -400,7 +416,7 @@ LIFE.bee = (box) => ({ x: (box[0] + box[2]) / 2, y: (box[1] + box[3]) / 2, wait:
 const lifeFor = (spec, P) => { const id = spec.id;
   if (id === 'wood') return [LIFE.squirrel(), LIFE.birds(52)];
   if (id === 'mine') return [LIFE.drip(), LIFE.dust([142, 58, 178, 84])];
-  if (id === 'fish') return [LIFE.fishjump(), LIFE.dragonfly()];
+  if (id === 'fish') return [LIFE.shoal(), LIFE.fishjump([130, 64, 200, 74]), LIFE.dragonfly()];
   if (id === 'haul') return [LIFE.gulls(), LIFE.fishjump([140, 58, 220, 74])];
   if (id === 'thieve') return [LIFE.pigeon(), LIFE.birds(30)];
   if (id === 'hoe') return [LIFE.robin(), LIFE.birds(40)];
@@ -424,9 +440,9 @@ const SEASON = { autumn: ['#c8702a', '#b04a2a', '#d0a040'], spring: ['#f4c4d0', 
 const weatherStep = (L, dt) => { const wx = L.weather, ox = L.ox || 0, oy = L.oy || 0, want = Math.round((wx === 'rain' ? 56 : wx === 'snow' ? 38 : 0) * (L.sw || DW) / DW * (DH + (L.oy || 0)) / DH), G = L.A ? L.A.B : 95;
   if (L.drops.length < want) for (let i = 0; i < Math.min(4, want - L.drops.length); i++) L.drops.push({ x: rand(-10 - ox, DW + 20 + ox), y: rand(-DH * .6 - oy, -oy), kind: wx, s: wx === 'rain' ? rand(120, 160) : rand(8, 14), p: rand(0, 6.28), big: Math.random() < .2 });
   L.drops = L.drops.filter(d => { if (d.kind === 'rain') { d.y += d.s * dt; d.x -= d.s * .18 * dt; } else { d.y += d.s * dt; d.x += Math.sin(L.t * 1.3 + d.p) * 4 * dt; }
-    if (d.y > DH) { if (L.drops.length > want) return false; d.y = -3 - oy; d.x = rand(-10 - ox, DW + 20 + ox); } return true; });
+    if (d.y > (L.P.dk === 'fish' ? 76 : DH)) { if (L.drops.length > want) return false; d.y = -3 - oy; d.x = rand(-10 - ox, DW + 20 + ox); } return true; });
   /* rain rings the puddles and the water; snow settles in flecks that fill in over a minute and a half, and melts when it stops */
-  if (wx === 'rain' && Math.random() < dt * 9) L.rings.push({ x: rand(40, 200), y: rand(G - 1, 99), t: 0 });
+  if (wx === 'rain' && Math.random() < dt * 9) L.rings.push({ x: rand(40, 200), y: rand(G - 1, L.P.dk === 'fish' ? 76 : 99), t: 0 });
   L.rings = L.rings.filter(r => (r.t += dt) < .5);
   L.snow = clamp(L.snow + (wx === 'snow' ? dt / 30 : -dt / 50), 0, 3);
   if (L.season === 'autumn' || L.season === 'spring') { if (!L.fall) L.fall = Array.from({ length: 6 }, () => ({ x: rand(0, DW), y: rand(0, DH), p: rand(0, 6.28), s: rand(6, 11), c: Math.floor(rand(0, 3)) }));
@@ -530,7 +546,7 @@ const PROG = {
     const route = [[1, 5], [2, 4], [3, 4], [4, 3], [5, 3], [6, 2], [7, 2], [8, 3], [9, 2], [10, 1]];
     const m = Math.round(f * route.length); if (FK > 1) { /* the inked line drawn at the pen's width, between the waypoints */ for (let i = 0; i + 1 < m; i++) { const [a1, b1] = route[i], [a2, b2] = route[i + 1]; for (let t = 0; t < 1; t += U) g.d('#5a2a16', x0 + a1 + (a2 - a1) * t + U, y0 + b1 + (b2 - b1) * t + U); } if (m === 1) g.d('#5a2a16', x0 + 1 + U, y0 + 5 + U); if (f >= 1) { g.d('#c8483c', x0 + 10, y0 + 1, 3, 1); g.d('#c8483c', x0 + 10 + U, y0 + 1 - U, 1, 3); } }
     else { route.slice(0, m).forEach(([dx, dy]) => g.p('#7a3a22', x0 + dx, y0 + dy)); if (f >= 1) g.p('#c8483c', x0 + 10, y0 + 1, 1, 1); } },
-  fish(g, A, f) { if (!A.T || f < .55) return; const cx = Math.round((A.T[0] + A.T[2]) / 2), cy = Math.round(A.T[1]) - 1, r = 1 + (f - .55) / .45 * 5;
+  fish(g, A, f) { if (f < .55 || f > .8) return; const cx = 118, cy = 77, r = 1 + (f - .55) / .45 * 5;
     g.ring('#d8ecf4', cx, cy, r); if (r > 3) g.ring('rgba(216,236,244,.45)', cx, cy, r - 2.5); }
 };
 const actFrac = () => (Q.workFrac ? Q.workFrac() : 0);

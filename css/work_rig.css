@@ -92,3 +92,15 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 .lock-pips i{width:10px;height:10px;border-radius:2px;background:var(--ground);box-shadow:0 0 0 1px var(--ink)}
 .lock-pips i.on{background:var(--brass)}
 .thief-tabs .tab-lock{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-family:var(--f-body);font-size:var(--fs-tag);line-height:1;opacity:.85}
+
+/* The selected catch keeps its own art, from below the surface to the lift. */
+.activity-scene.fish .scene-target {
+  position:absolute;left:50%;bottom:0;z-index:2;margin:0!important;
+  transform:translate(-50%,calc(50% - 36px));animation:none!important;
+  filter:drop-shadow(0 2px 1px #102c42aa);
+}
+.activity-scene.fish .scene-target img {max-height:54px!important}
+.activity-scene.fish .work-sky {clip-path:inset(0 0 69px)}
+.rig-fish .float-down::before,.rig-fish .float-down::after {content:"";position:absolute}
+.rig-fish .float-down::before {left:1px;top:-17px;width:1px;height:21px;background:#f4f0e0}
+.rig-fish .float-down::after {left:-1px;top:calc(-5px + var(--dip));width:5px;height:5px;background:#df4638;border-bottom:3px solid #fff6d4}

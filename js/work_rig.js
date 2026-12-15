@@ -150,15 +150,18 @@ SPEC.mine = { lean: 'chop', beatMs: 1200, beats: [{ at: .4, sfx: 'mine', fx: 'sp
   draw(p, g, c) { const B = [p.hx, p.hy], tip = TOOL.pick(g.front, at(B, p.a, -1), p.a, c.metal); if (!c.wipe) arm(g.front, 'near', B, c.look, 0); arm(g.back, 'far', at(B, p.a, p.g2), c.look, 0); return tip; } };
 /* Fishing (float and rod, no reel): back-cast over the shoulder, forward cast, the float lands; wait with the rod tip
    up; the float dips, a quick lift of the rod sets the hook, and the fish is swung in. One cycle per catch. */
-SPEC.fish = { lean: 'cast', mode: 'action', ground: 8, beats: [{ at: .24, sfx: 'plop', fx: 'ripple' }, { at: .8, sfx: 'splash', fx: 'splash' }], wipe: [.34, .62], contact: 'free', stand: 46, rest: .5,
+SPEC.fish = { lean: 'cast', mode: 'action', ground: 27, beats: [{ at: .24, sfx: 'plop', fx: 'ripple' }, { at: .8, sfx: 'splash', fx: 'splash' }], wipe: [.34, .62], contact: 'free', stand: 46, rest: .5,
   keys: [K(0, { hx: 15, hy: 20, a: -30, f: 0, dip: 0 }), K(.12, { hx: 12, hy: 16, a: -105, f: 0, dip: 0 }, 'out'), K(.22, { hx: 17, hy: 20, a: -12, f: 0, dip: 0 }, 'in'), K(.24, { hx: 17, hy: 20, a: -14, f: 1, dip: 0 }, 'out'), K(.34, { hx: 15, hy: 21, a: -20, f: 1, dip: 0 }, 'io'), K(.7, { hx: 15, hy: 21, a: -21, f: 1, dip: 0 }, 'io'), K(.76, { hx: 15, hy: 21, a: -19, f: 1, dip: 2 }, 'in'),
     K(.8, { hx: 14, hy: 19, a: -38, f: 1, dip: -1 }, 'in'), K(.92, { hx: 13, hy: 18, a: -50, f: 2, dip: 0 }, 'out'), K(1, { hx: 15, hy: 20, a: -30, f: 0, dip: 0 }, 'io')],
   draw(p, g, c) { const B = [p.hx, p.hy], tip = TOOL.rod(g.front, at(B, p.a, -3), p.a);
     if (!c.wipe) arm(g.front, 'near', at(B, p.a, -3), c.look, 0); arm(g.back, 'far', B, c.look, 0);
-    const fl = [c.float[0], c.float[1] + p.dip];
-    if (p.f >= 1 && p.f < 2) { g.front.fline(tip, fl, '#f4f0e0'); g.front.fix(fl, '#d84838'); g.front.fix([fl[0], fl[1] + 1], '#f4ecd8'); }
-    else if (p.f >= 2) { const hang = [tip[0] + 1, tip[1] + 9]; g.front.fline(tip, hang, '#e8f0f0'); g.front.poly([[hang[0] - 1, hang[1]], [hang[0] + 1, hang[1]], [hang[0] + 1, hang[1] + 4], [hang[0] - 1, hang[1] + 4]], ramp('#a8c0c8')); }
-    else { g.front.fline(tip, [tip[0] - 2, tip[1] + 6], '#e8f0f0'); }
+    // Reel the actual selected sprite to the moving end of the line.
+    const lift = Math.min(1, Math.max(0, (c.t - .8) / .12));
+    const fl = [c.float[0] + (tip[0] + 1 - c.float[0]) * lift,
+      (c.float[1] + p.dip) * (1 - lift) + (tip[1] + 9) * lift];
+    if (p.f >= 1 || lift) {
+      g.front.fline(tip, fl, '#f4f0e0'); if (lift) g.front.fix(fl, '#d84838');
+    } else g.front.fline(tip, [tip[0] - 2, tip[1] + 6], '#e8f0f0');
     return fl; } };
 /* Thieving: sidle up close at the mark's side, the right hand slips slowly into their purse at the belt, lifts, and
    tucks the take into your own belt as you ease away. One cycle per attempt; the chink is the lift. */
@@ -519,6 +522,7 @@ const mount = (stage, act, spec) => {
       tgt.style.left = `calc(50% + ${st.info.x * PX}px)`; tgt.style.bottom = (ground - st.info.y * PX) + 'px';
       if (img) { img.style.setProperty('width', 16 * k + 'px', 'important'); img.style.setProperty('height', 16 * k + 'px', 'important'); img.dataset.snapped = 1; }
       if (spec.heat) tgt.insertAdjacentHTML('beforeend', '<span class="work-heat" aria-hidden="true"></span>'); } } }
+  if (spec.id === 'fish') rig.catchSprite = tgt;
   const fx = document.createElement('span'); fx.className = 'work-fx'; fx.setAttribute('aria-hidden', 'true'); sc.appendChild(fx); rig.fx = fx;
   stage._rig = rig; place(rig); ahead(rig); return rig;
 };
@@ -536,7 +540,7 @@ const ahead = rig => { if (calm()) return; const { spec, ctx } = rig, W = spec.w
 const place = rig => {
   const { spec, ctx, sc, worker } = rig, tgt = sc.querySelector('.scene-target'), img = tgt && tgt.querySelector('img');
   let bx = -(spec.stand || 30), edgeX = null;
-  if (spec.id === 'fish') ctx.float = [-bx - 2, 19]; /* the float sits over the fish, out in the water */
+  if (spec.id === 'fish') ctx.float = [-bx - 2, 31]; /* the float sits over the fish, out in the water */
   if (spec.id === 'haul') ctx.mast = [-bx + 16, -40];
   if (spec.id === 'duck' || spec.id === 'lift') ctx.bx = bx; /* the swinging weight and the rising one are drawn in stage coordinates */ /* the halyard runs up to the boat's masthead (towns.js ship at the quay) */
   const contact = contactOf(spec, ctx);
@@ -558,7 +562,7 @@ const place = rig => {
   rig.ctx.key = rig.ctx.key.replace(/\|bx-?\d+$/, '') + '|bx' + bx;
   worker.style.left = `calc(50% + ${bx * PX}px)`; sc.style.setProperty('--worker-x', `calc(50% + ${bx * PX}px)`);
   rig.contactStage = [bx + contact[0], contact[1] - 32];
-  if (rig.fx) { rig.fx.style.left = `calc(50% + ${(bx + contact[0]) * PX}px)`; rig.fx.style.bottom = ((spec.ground || GROUND) * PX + (32 - contact[1]) * PX) + 'px'; }
+  if (rig.fx) { rig.fx.style.left = `calc(50% + ${(bx + contact[0]) * PX}px)`; rig.fx.style.bottom = (spec.id === 'fish' ? 23 : (spec.ground || GROUND) + 32 - contact[1]) * PX + 'px'; }
 };
 /* draw frame i (and the right posture of the body) */
 const show = (rig, t) => {
@@ -572,6 +576,17 @@ const show = (rig, t) => {
   const W = spec.wipe; if (wipe && (!W || still || t < W[0] - .03 || t > W[1] + .08)) { rig.body.setAttribute('src', Q.heroFrameUrl(S().look, null, pos)); wipe = false; }
   if (i === rig.frame && wipe === rig.wipe) return i;
   const f = drawFrame(spec, ctx, i, wipe); rig.frame = i; rig.wipe = wipe; rig.worker.dataset.frame = i;
+  if (rig.catchSprite) {
+    const phase = i / FRAMES, swim = Math.max(0, 1 - phase / .8);
+    // The arm canvas stops at the feet. Continue the line down to the surface
+    // on the splash layer, where it stays aligned through the float's dip.
+    rig.fx.classList.toggle('float-down', phase >= .24 && phase <= .8);
+    rig.fx.style.setProperty('--dip', Math.round((f.contact[1] - 31) * PX) + 'px');
+    const dx = (rig.bx + f.contact[0] + 27 * swim) * PX;
+    const dy = (spec.ground + 32 - f.contact[1] - 5 - swim * (10 + 2 * Math.sin(phase * 15))) * PX;
+    rig.catchSprite.style.transform = `translate(calc(-50% + ${Math.round(dx)}px), calc(50% - ${Math.round(dy)}px))`;
+    rig.catchSprite.dataset.hooked = phase >= .8 ? 'yes' : 'no';
+  }
   for (const [el, src] of [[rig.back, f.back], [rig.front, f.front]]) { const x = el.getContext('2d'); x.clearRect(0, 0, RW * FK, RH * FK); x.drawImage(src, 0, 0); }
   return i;
 };

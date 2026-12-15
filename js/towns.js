@@ -252,6 +252,7 @@ function districtFor(town, kind, key, o = {}) {
         A.ISLAND[o.island](s); const ic = A.toCanvas(s0), ik = ic.width / 32; x.drawImage(ic, 0, 0, 32 * ik, 25 * ik, 64, 52 - 21, 32, 25); f(mix('#3f7fb0', '#ffffff', .45), 66, 56, 28, 1); } }
     if (kind === 'fish') {
       /* the jetty runs out to where the hero stands (left of centre); the catch is in open water at the centre */
+      x.save(); x.translate(0, -19);
       const J = 104; f(DPAL.woodLt, 0, 92, J, 1); f(DPAL.wood, 0, 93, J, 4); for (let q = 3; q < J; q += 6) f(DPAL.woodDk, q, 93, 1, 4); f(DPAL.woodDk, 0, 97, J, 1); f(DPAL.woodDk, J - 1, 92, 1, 6);
       for (let q = 6; q < J; q += 22) { f(DPAL.woodDk, q, 98, 3, 2); f('rgba(255,255,255,.25)', q - 2, 99, 7, 1); }
       if (P.K > 1) { /* the jetty's boards: seams, grain, nail heads, a wet dark edge */ P.hair('#f0d8a0', 0, 92, J * P.K, 1); for (let q = 3; q < J; q += 6) { P.hair('#c8a070', q + 1, 93, 1, 4 * P.K); P.dot('#2a2a30', q + 2, 93 + P.u); P.dot('#2a2a30', q + 2, 96 - P.u); } P.grain([DPAL.woodDk, '#a8845a'], 0, 93, J, 4, J * 3); P.hair('#2a1a10', 0, 97 + 2 * P.u, J * P.K, 1);
@@ -261,6 +262,26 @@ function districtFor(town, kind, key, o = {}) {
       if (P.K > 1) { /* crates with their slats and corner irons, the mooring post's rope, the stone's lit top */ P.hair(DPAL.woodDk, 20, 87, 11 * P.K, 1); P.hair(DPAL.woodDk, 33, 89, 9 * P.K, 1); P.grain([DPAL.woodDk, '#c8a070'], 20, 83, 11, 9, 30); P.grain([DPAL.woodDk, '#c8a070'], 33, 87, 9, 5, 16);
         for (const [cx2, cy2] of [[20, 82], [30 + 2 * P.u, 82], [33, 86], [41 + 2 * P.u, 86]]) P.hair('#3a3a42', cx2, cy2, 1, 3); P.hair(DPAL.woodDk, 150 + 3 - P.u, 80, 1, 14 * P.K); P.hair('#d8c8a0', 150, 83, 3 * P.K, 1); P.hair('#a08860', 150, 83 + P.u, 3 * P.K, 1);
         P.ell('#9aaab8', 49.4, 89.4, 2.4, .8); P.dot('#ffffff', 48.6, 89); }
+      x.restore();
+      /* A side-on bank. Surface at 77, the dock boards four pixels above it. */
+      for (let y = 77; y < DH; y++) f(mix('#419ba6', '#153d59', (y - 77) / 22), 0, y, DW, 1);
+      for (let i = 0; i < 18; i++) {
+        const q = (i * 67) % DW;
+        for (let d = 0; d < 16; d++) f('rgba(172,247,229,.05)', q - d / 2, 77 + d, 2 + i % 4, 1);
+        f('#9ce3dc', q, 77, 3 + i % 6, 1);
+      }
+      f('rgba(8,31,44,.36)', 0, 77, J, 6);
+      for (let q = 6; q < J; q += 22) {
+        f('#233e47', q, 77, 4, 23); f('#406164', q + 3, 78, 1, 22);
+        f('#a1d8d5', q - 2, 77, 8, 1);
+      }
+      for (let i = 0; i < 48; i++) {
+        const q = i * 5, y = 99 - Math.round(1.6 * Math.cos(i * .44));
+        ell(i % 2 ? '#183545' : '#264654', q, y, 5, 2);
+        if (i % 5 === 0) for (let j = 0; j < 3; j++)
+          for (let d = 0; d < 4 + (j * 5 + i) % 7; d++)
+            f(['#276c68','#439482','#367e73'][j], q + j * 2 + Math.sin(d * .7 + j), y - d, 1, 1);
+      }
     } else {
       const sl = DPAL.stone; f(sl, 0, 86, 128, 14); f(DPAL.stoneLt, 0, 86, 128, 1); for (let q = 0; q < 128; q += 10) f(DPAL.stoneDk, q, 87, 1, 13); f(DPAL.stoneDk, 0, 92, 128, 1); f(DPAL.stoneDk, 127, 86, 1, 14);
       f('#3a3434', 112, 79, 6, 7); f('#5a5450', 111, 78, 8, 2);
