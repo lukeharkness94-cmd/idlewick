@@ -36,7 +36,8 @@ let catchFx=null;
 const playCatch=(scene,age)=>{const f=catchFx;if(!f)return;const target=scene.querySelector('.scene-target');if(!target)return;const at=point(target,scene);
  const rise=Math.min(110,Math.max(24,at.y-14)),output=effect(scene,'work-result',f.html,at.x,at.y);
  fly(output,[{transform:'translate(-50%,-30%) scale(.6)',opacity:0},{transform:'translate(-50%,-75%) scale(1)',opacity:1,offset:.25},{transform:`translate(65px,${-rise}px) scale(.6)`,opacity:0}],{duration:850,delay:-age,easing:'cubic-bezier(.2,.65,.4,1)'});
- if(f.kind==='fish'&&age<600)animate(target,[{transform:'translateY(0) rotate(0)'},{transform:'translateY(-18px) rotate(-8deg)',offset:.4},{transform:'translateY(0) rotate(0)'}],{duration:600,delay:-age,easing:'cubic-bezier(.22,.7,.3,1)'});};
+ // The rig owns transform. Add the leap to its current position, including after a redraw.
+ if(f.kind==='fish'&&age<600)animate(target,[{translate:'0 0',rotate:'0deg'},{translate:'0 -18px',rotate:'-8deg',offset:.4},{translate:'0 0',rotate:'0deg'}],{duration:600,delay:-age,easing:'cubic-bezier(.22,.7,.3,1)'});};
 const resumeCatch=()=>{const f=catchFx;if(!f||calm()||document.hidden)return;const age=performance.now()-f.t;if(age>=850){catchFx=null;return;}
  const scene=document.querySelector('.activity-scene');if(!scene||scene===f.scene||scene.dataset.kind!==f.kind||scene.dataset.task!==f.id)return;f.scene=scene;playCatch(scene,age);};
 Q.on('workcycle',event=>{
