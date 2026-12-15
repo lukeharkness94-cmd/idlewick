@@ -114,15 +114,22 @@ const { chromium } = require('playwright');
     await page.locator('[data-do="routeback"]').click();
     assert.equal(await page.locator('.qdetail .quest').getAttribute('id'), 'q-first_steps');
 
-    await page.evaluate(() => DQ.ui.DO.openproject('well'));
+    // The well accepts Logs or Oak logs. Held stock gets Deliver instead of a source button.
+    await page.evaluate(() => {
+      delete DQ.S.inv.log_normal;
+      delete DQ.S.inv.log_oak;
+      DQ.ui.DO.openproject('well');
+    });
     const project = page.locator('.project-card');
     /* Keep it short (6 Dec 2026): the card's needs rows carry the count and the route; no separate "Still need" line */
     assert.match(await project.locator('.proj-line').first().innerText(), /0 \/ \d+[\s\S]*Logs/);
     await position(project.locator('.project-actions .primary'));
-    await project.locator('.proj-line').first().locator('[data-do="route"]').first().click();
-    assert.deepEqual(await page.evaluate(() => [DQ.ui.view, DQ.ui.taskChoice.woodcutting, DQ.act]), ['woodcutting', 'normal', null]);
-    await page.locator('[data-do="routeback"]').click();
-    assert.match(await page.locator('.project-card h2').innerText(), /well/i);
+    for (const [item, spot] of [['log_normal','normal'], ['log_oak','oak']]) {
+      await project.locator(`[data-do="route"][data-a="${item}"]`).click();
+      assert.deepEqual(await page.evaluate(() => [DQ.ui.view, DQ.ui.taskChoice.woodcutting, DQ.act]), ['woodcutting', spot, null]);
+      await page.locator('[data-do="routeback"]').click();
+      assert.match(await page.locator('.project-card h2').innerText(), /well/i);
+    }
     assert.deepEqual(errors, []);
     console.log('PASS desktop Larger, Chop and Stop, ready upgrades and purchase, selected Track and combat controls, and exact quest and project routes.');
   } finally {
