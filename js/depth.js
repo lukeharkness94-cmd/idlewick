@@ -418,7 +418,18 @@ const unlLine = (sk, s) => { const k = s.kind, maker = ['cooking', 'smithing', '
     commission: C.comm === 'kill' ? `${s.name} (Townsfolk pay you to beat creatures)` : C.comm === 'count' ? `${s.name} (Townsfolk give you jobs)` : `${s.name} (Townsfolk order things from you)`, legend: `${s.name} (A legendary find)`, byproduct: `${s.name} (Extra materials from level 50 ${({ woodcutting: 'trees', mining: 'rocks', hunting: 'animals' })[sk] || 'spots'})`,
     own: sk === 'beastmastery' ? `${s.name} (Your own beast: chance of double XP +10%)` : maker ? `${s.name} (Your own pick: chance of a masterwork ×2)` : `${s.name} (Your own spot: chance of finding a rare ×2)` }[k]].filter(Boolean); };
 const SYS_NAME = { pots: 'Fish pots', ancient: 'Ancient trees', shaft: 'Deep shafts', notoriety: 'Notoriety', fence: 'The fence', heist: 'Heists', cross: 'Cross-breeding', lines: 'Livestock lines', travel_meals: 'Travel meals', shared_heat: 'Shared-heat alloying', jewellery_sets: 'Jewellery sets', shallow_refit: 'Shallow-water refits', dual_decoction: 'Decoctions' };
-for (const [sk, steps] of Object.entries(D.DEPTH)) for (const s of steps) if (s.kind !== 'have') { const u = D.UNL[sk] = D.UNL[sk] || {}; for (const label of [...unlLine(sk, s), ...(s.sys ? [`${SYS_NAME[s.sys.id] || s.name} (${s.sys.line})`] : [])]) (u[s.lvl] = u[s.lvl] || []).includes(label) || u[s.lvl].push(label); }
+// The journal lists even the systems that still need a previous step. Their
+// actual opening has its own notification, distinct from other same-level rewards.
+D.DEPTH_SYSTEM_LABELS = new Set();
+for (const [sk, steps] of Object.entries(D.DEPTH)) for (const s of steps) if (s.kind !== 'have') {
+  const u = D.UNL[sk] = D.UNL[sk] || {}, labels = unlLine(sk, s);
+  const extra = s.sys && `${SYS_NAME[s.sys.id] || s.name} (${s.sys.line})`;
+  if (extra) labels.push(extra);
+  for (const label of labels) {
+    if (s.kind === 'signature' || label === extra) D.DEPTH_SYSTEM_LABELS.add(`${sk}:${s.lvl}:${label}`);
+    (u[s.lvl] = u[s.lvl] || []).includes(label) || u[s.lvl].push(label);
+  }
+}
 
 // Sailing groups its original rewards into eight decisions. Each reward keeps its level.
 D.DEPTH_REWARDS = { ...D.DEPTH };

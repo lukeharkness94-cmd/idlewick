@@ -258,7 +258,7 @@ const showUnlockDialog = (o, boss) => {
   DQ.sfx('unlock');
 };
 /* unlocks never drop (owner, 6 Dec 2026: "when I unlock a new skill, it doesn't pop up"): one that can't show yet waits
-   here, at most six, one moment at a time, and shows as soon as nothing is in the way */
+   here, one moment at a time, and shows as soon as nothing is in the way */
 // Classify once at the time of earning it. A queued notice keeps its destination.
 const unlockPage = o => {
   const key = o.key || '';
@@ -315,6 +315,7 @@ const notify = o => {
     let announced = false;
     for (let level = o.from + 1; level <= o.to; level++) {
       for (const name of new Set(book[level] || [])) {
+        if (DQ.data.DEPTH_SYSTEM_LABELS?.has(`${sk}:${level}:${name}`)) continue;
         const recipe = DQ.data.RLIST[sk]?.find(r => r.lvl === level && r.name === name);
         if (recipe?.secret && !DQ.recipeUsable?.(recipe)) continue;
         const target = recipe || Object.values(DQ.data.NODE).find(n => n.skill === sk && n.lvl === level && n.name === name);

@@ -78,6 +78,19 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
       DQ.go('mining'); for(let i=0;i<8;i++) DQ.closeModal(); DQ.notify({ kind: 'unlock', key: 'unlock:mining', icon: 'mining', title: 'Mining unlocked!', text: 'Dig.', action: { label: 'Open', fn: () => 0 }, sound: false }); });
     await q.waitForSelector('.unlock-moment.um-still.um-end');
     await q.waitForSelector('.unlock-moment.um-over', { timeout: 1500 });
+    // The journal lists both Nets and Fish pots at 30, but the pots must wait
+    // for bait to be used. Bait itself gets a single reveal, never two.
+    const levels = await q.evaluate(() => {
+      const Q = DQ, D = Q.data;
+      Q.closeUnlockMoment(); Q.S.unlocked.fishing = true; Q.go('fishing');
+      for (let i = 0; i < 8; i++) Q.closeModal();
+      Q.S.xp.fishing = D.XPF[30]; Q.fxDirty();
+      Q.notify({ kind: 'level', skill: 'fishing', from: 9, to: 30, key: 'lvl:fishing', title: 'Fishing 30' });
+      return [document.querySelector('.um-name')?.innerText, ...Q.pendingUnlocks()];
+    });
+    assert.ok(levels.some(k => k?.includes('Nets')), JSON.stringify(levels));
+    assert.ok(!levels.some(k => /Fish pots|More bait choices/.test(k)), JSON.stringify(levels));
+    assert.ok(levels.includes('lvl:fishing') || levels[0] === 'Bait', JSON.stringify(levels));
     assert.deepEqual(errors, []);
     console.log('new-moment: ok');
   } finally { await b.close(); }
