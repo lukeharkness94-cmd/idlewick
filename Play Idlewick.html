@@ -176,6 +176,23 @@
 :root .need-tile>.ic{flex:none!important;margin:0!important}
 :root .qt-empty{white-space:nowrap}.qt-hint{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }}
+
+/* Next boss: readable entry requirements, larger original art, same footer allocation. */
+@layer controls{@media(min-width:861px){
+:root #view .combat-x .boss-foot{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;align-items:center!important;column-gap:12px!important;row-gap:0!important;padding:8px 10px!important;min-width:0!important;width:100%!important;flex:1 1 auto!important;white-space:normal!important;text-align:left!important;align-self:flex-start!important}
+:root #view .boss-foot .bf-portrait{display:grid;place-items:center;width:56px;height:64px;flex:none;overflow:hidden;border-radius:6px;background:#cad7db;border:1px solid #a7b8bf}
+:root #view .boss-foot .bf-portrait>:is(img,.ic){width:56px!important;height:56px!important;margin:0!important;max-width:none!important;image-rendering:pixelated}
+:root #view .boss-foot .bf-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+:root #view .boss-foot .bf-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+:root #view .boss-foot .bf-heading>b{font-size:18px!important;line-height:1.15!important;font-weight:600!important;white-space:normal!important}
+:root #view .boss-foot .bf-status{font-size:13px;line-height:1.2;font-weight:500;white-space:nowrap}
+:root #view .boss-foot .bf-checklist{display:flex;flex-direction:column;gap:3px}
+:root #view .boss-foot .bf-check{display:flex;align-items:baseline;gap:6px;font-size:14px!important;line-height:1.25;font-weight:400}
+:root #view .boss-foot .bf-check>span:first-child{flex:none;width:10px;text-align:center}
+:root #view .boss-foot .met{color:#286038}
+:root #view .boss-foot .unmet{color:#8b3926}
+:root #view .boss-foot .bf-detail{font-size:12px;line-height:1.2;color:#506171;font-weight:400}
+}}
 </style>
 <style>/* Project Tracker (owner, 14 Dec 2026: the approved Project Tracker; js/project_tracker.js). Loaded first so its layer,
    declared before every other, wins the important rules. html[data-project-tracker] is set throughout, pinned or not. */
@@ -35012,8 +35029,18 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
       <div class="cx-tools">${tm ? `<button class="btn sm" data-do="guide" data-a="${tm.id}" aria-label="Guide">${ico('book')}<span class="cx-tl">Guide</span></button>` : ''}${dashHas(byKey('prep').from) ? `<button class="btn sm" data-do="combatmore" data-a="prep" aria-label="Details">${ico('info')}<span class="cx-tl">Details</span></button>` : ''}${dashHas(byKey('loot').from) ? `<button class="btn sm" data-do="combatmore" data-a="loot" aria-label="Loot">${ico('pouch')}<span class="cx-tl">Loot</span></button>` : ''}</div>${go}</div>`;
   };
   UI.updateCombatHeader=()=>{const el=document.querySelector('#view .ready-line');if(el)el.outerHTML=header();};
-  const bossBtn = withMinis => { const b = bossOf(), p = byKey('boss'); if (!b || !dashHas(p.from)) return ''; let bg = null; try { bg = p.badge(); } catch (e) { bg = null; }
-    return `<button class="boss-foot ${bg && bg.tone ? 'tone-' + bg.tone : ''}" data-do="combatmore" data-a="boss">${DQ.monSprite(b, 32)}<span>${withMinis ? '<small>Boss</small>' : ''}<b>${esc(b.boss.short || b.name)}</b></span><span class="bf-go">${esc(bg ? bg.t : '')}</span></button>`; };
+  /* Entry rules mirror startAct: level and current combat preparation, not a win prediction. */
+  const bossEntry = b => {
+    const level = DQ.combatLvl(), required = b.boss.req, prep = DQ.openingCombatNeed?.(), supply = DQ.fightSupplyNeed?.();
+    const done = !!S().towns?.[b.town]?.boss, available = level >= required && !prep && !supply;
+    const status = available ? (done ? 'Can rechallenge' : 'Can challenge') : 'Locked';
+    const line = (ok, text) => `<span class="bf-check ${ok ? 'met' : 'unmet'}"><span aria-hidden="true">${ok ? '&#10003;' : '&#8226;'}</span><span>${esc(text)}</span></span>`;
+    const checks = line(level >= required, `Combat ${required} required - yours ${level}`) + (prep ? line(false, prep.title || prep.detail) : '') + (supply ? line(false, supply.reason) : '');
+    return { available, html: `<span class="bf-portrait" aria-hidden="true">${DQ.monSprite(b, 56)}</span><span class="bf-copy"><span class="bf-heading"><b>${esc(b.boss.short || b.name)}</b><span class="bf-status ${available ? 'met' : 'unmet'}">${status}</span></span><span class="bf-checklist">${checks}</span><span class="bf-detail">View boss details${done ? ' - defeated' : ''}</span></span>` };
+  };
+  UI.B.bossentry = (el, id) => { const b = D.MON[id]; if (!b?.boss) return; const state = bossEntry(b); if (el._bossEntry !== state.html) { el.innerHTML = state.html; el._bossEntry = state.html; } };
+  const bossBtn = withMinis => { const b = bossOf(), p = byKey('boss'); if (!b || !dashHas(p.from)) return '';
+    return `<button type="button" class="boss-foot" data-do="combatmore" data-a="boss" data-b="bossentry:${b.id}">${bossEntry(b).html}</button>`; };
   const trainPanel = strip => {
     const w = strip.querySelector('.ss-weapon'), btns = [...strip.querySelectorAll('.ss-btn')];
     const hp = `<span class="ss-hp" data-tip="text:Health is how much you can take. It grows each time a creature falls${DQ.lvl('hitpoints') >= D.SECOND_WIND.lvl ? '; once a fight, Second wind rallies you to half health instead of retreating' : '; at Health ' + D.SECOND_WIND.lvl + ' you learn Second wind'}.">${ico('hitpoints')}<span>Health <b class="mono" data-b="lvl:hitpoints"></b><span class="bar ss-xp"><i data-b="xpbar:hitpoints"></i></span></span></span>`;

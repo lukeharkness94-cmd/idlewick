@@ -76,8 +76,18 @@
       <div class="cx-tools">${tm ? `<button class="btn sm" data-do="guide" data-a="${tm.id}" aria-label="Guide">${ico('book')}<span class="cx-tl">Guide</span></button>` : ''}${dashHas(byKey('prep').from) ? `<button class="btn sm" data-do="combatmore" data-a="prep" aria-label="Details">${ico('info')}<span class="cx-tl">Details</span></button>` : ''}${dashHas(byKey('loot').from) ? `<button class="btn sm" data-do="combatmore" data-a="loot" aria-label="Loot">${ico('pouch')}<span class="cx-tl">Loot</span></button>` : ''}</div>${go}</div>`;
   };
   UI.updateCombatHeader=()=>{const el=document.querySelector('#view .ready-line');if(el)el.outerHTML=header();};
-  const bossBtn = withMinis => { const b = bossOf(), p = byKey('boss'); if (!b || !dashHas(p.from)) return ''; let bg = null; try { bg = p.badge(); } catch (e) { bg = null; }
-    return `<button class="boss-foot ${bg && bg.tone ? 'tone-' + bg.tone : ''}" data-do="combatmore" data-a="boss">${DQ.monSprite(b, 32)}<span>${withMinis ? '<small>Boss</small>' : ''}<b>${esc(b.boss.short || b.name)}</b></span><span class="bf-go">${esc(bg ? bg.t : '')}</span></button>`; };
+  /* Entry rules mirror startAct: level and current combat preparation, not a win prediction. */
+  const bossEntry = b => {
+    const level = DQ.combatLvl(), required = b.boss.req, prep = DQ.openingCombatNeed?.(), supply = DQ.fightSupplyNeed?.();
+    const done = !!S().towns?.[b.town]?.boss, available = level >= required && !prep && !supply;
+    const status = available ? (done ? 'Can rechallenge' : 'Can challenge') : 'Locked';
+    const line = (ok, text) => `<span class="bf-check ${ok ? 'met' : 'unmet'}"><span aria-hidden="true">${ok ? '&#10003;' : '&#8226;'}</span><span>${esc(text)}</span></span>`;
+    const checks = line(level >= required, `Combat ${required} required - yours ${level}`) + (prep ? line(false, prep.title || prep.detail) : '') + (supply ? line(false, supply.reason) : '');
+    return { available, html: `<span class="bf-portrait" aria-hidden="true">${DQ.monSprite(b, 56)}</span><span class="bf-copy"><span class="bf-heading"><b>${esc(b.boss.short || b.name)}</b><span class="bf-status ${available ? 'met' : 'unmet'}">${status}</span></span><span class="bf-checklist">${checks}</span><span class="bf-detail">View boss details${done ? ' - defeated' : ''}</span></span>` };
+  };
+  UI.B.bossentry = (el, id) => { const b = D.MON[id]; if (!b?.boss) return; const state = bossEntry(b); if (el._bossEntry !== state.html) { el.innerHTML = state.html; el._bossEntry = state.html; } };
+  const bossBtn = withMinis => { const b = bossOf(), p = byKey('boss'); if (!b || !dashHas(p.from)) return '';
+    return `<button type="button" class="boss-foot" data-do="combatmore" data-a="boss" data-b="bossentry:${b.id}">${bossEntry(b).html}</button>`; };
   const trainPanel = strip => {
     const w = strip.querySelector('.ss-weapon'), btns = [...strip.querySelectorAll('.ss-btn')];
     const hp = `<span class="ss-hp" data-tip="text:Health is how much you can take. It grows each time a creature falls${DQ.lvl('hitpoints') >= D.SECOND_WIND.lvl ? '; once a fight, Second wind rallies you to half health instead of retreating' : '; at Health ' + D.SECOND_WIND.lvl + ' you learn Second wind'}.">${ico('hitpoints')}<span>Health <b class="mono" data-b="lvl:hitpoints"></b><span class="bar ss-xp"><i data-b="xpbar:hitpoints"></i></span></span></span>`;

@@ -169,3 +169,20 @@
 :root .need-tile>.ic{flex:none!important;margin:0!important}
 :root .qt-empty{white-space:nowrap}.qt-hint{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }}
+
+/* Next boss: readable entry requirements, larger original art, same footer allocation. */
+@layer controls{@media(min-width:861px){
+:root #view .combat-x .boss-foot{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;align-items:center!important;column-gap:12px!important;row-gap:0!important;padding:8px 10px!important;min-width:0!important;width:100%!important;flex:1 1 auto!important;white-space:normal!important;text-align:left!important;align-self:flex-start!important}
+:root #view .boss-foot .bf-portrait{display:grid;place-items:center;width:56px;height:64px;flex:none;overflow:hidden;border-radius:6px;background:#cad7db;border:1px solid #a7b8bf}
+:root #view .boss-foot .bf-portrait>:is(img,.ic){width:56px!important;height:56px!important;margin:0!important;max-width:none!important;image-rendering:pixelated}
+:root #view .boss-foot .bf-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+:root #view .boss-foot .bf-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+:root #view .boss-foot .bf-heading>b{font-size:18px!important;line-height:1.15!important;font-weight:600!important;white-space:normal!important}
+:root #view .boss-foot .bf-status{font-size:13px;line-height:1.2;font-weight:500;white-space:nowrap}
+:root #view .boss-foot .bf-checklist{display:flex;flex-direction:column;gap:3px}
+:root #view .boss-foot .bf-check{display:flex;align-items:baseline;gap:6px;font-size:14px!important;line-height:1.25;font-weight:400}
+:root #view .boss-foot .bf-check>span:first-child{flex:none;width:10px;text-align:center}
+:root #view .boss-foot .met{color:#286038}
+:root #view .boss-foot .unmet{color:#8b3926}
+:root #view .boss-foot .bf-detail{font-size:12px;line-height:1.2;color:#506171;font-weight:400}
+}}

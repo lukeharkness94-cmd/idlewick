@@ -1,3 +1,9 @@
+## Boss portrait and entry checklist - 16 December 2026
+
+Owner chose portrait + entry checklist. Next boss card reuses original art at56px, shows actual required/current Combat level and live opening-preparation/supply blockers, labelled Can challenge or Locked (Can rechallenge after victory). Remains a neutral details-navigation button, never starts a fight. UI.B.bossentry updates in place without replacing the focused button. No gameplay gates, balance or saves changed.
+
+Verification:133engine checks; boss-entry and quest-combat-controls at1920/1280/2560/3440/3840 and1440x900@2x; combat-journal and shared control tests pass. Actual matched combat screenshots inspected. combat-roadmap navigation portion passes, but its interface0.9 heading assertion fails on BOTH this build and unchanged7faa8d9 baseline:36px button /0.9 equals40, while old assertion requires <40. Not changed as part of boss scope, not a new regression or all-green-suite claim.
+
 ## Illustrated quest strip and icon spacing - 16 December 2026
 
 Owner approved illustrated objective strip plus focused spacing polish. Existing objectivePicture supplies art; undiscovered creatures remain silhouettes. Each objective shows art, label, count and live progress bar; ready state has green completion/return feedback. Tracker stays48logical px (the existing laptop UI zoom renders it smaller). Spell, food, ability and shared icon controls now have distinct icon/text columns/gaps, no negative icon margins. No quest rules or combat balance changed.
