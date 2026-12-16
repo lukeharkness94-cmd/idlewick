@@ -767,3 +767,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 16 Dec 2026: Owner requested screenshots with future amendments showing before and after; actual-game matching views accompany visual changes.
 
 - 16 Dec 2026: Owner chose recommended green actions / blue selection hierarchy from researched interactive proposal. Explicit semantic roles replace overloaded primary styling; neutral support/routes, slate Stop, red destructive, readable shared action type; specialised skill layouts remain.
+
+- 16 Dec 2026: Owner requires all-screen control/font coverage, active-combat abilities included; approved permanent accepted-quest row with compact page tabs and labelled magic charge plus cast flash. Reclaim shell space; keep bottom actions reachable.

@@ -57,6 +57,81 @@
 :root #view .magic-task .activity-controls{flex:none!important}
 :root #view .magic-task .activity-progress.idle{display:none!important}
 }}
+/* 16 Dec: every interactive family, including specialised combat tiles and overlays, uses the same roles.
+   World/slot art keeps its geometry, but not an unrelated action font. */
+@layer controls{@media(min-width:861px){
+:root button[data-ui-art],:root select,:root input,:root textarea{font-family:var(--f-body)!important}
+:root [data-ui-role] :is(b,strong,span){font-family:inherit!important;letter-spacing:normal!important}
+:root [data-ui-role] b{font-size:inherit!important}
+:root [data-ui-role]:is(.ab-tile,.abil,.abil-slot,.food-tile){width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+:root #view .combat-abils .ab-slots{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-content:start!important}
+:root #view .combat-abils .ab-tile{display:grid!important;grid-template-columns:24px minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:3px 8px!important;min-height:64px!important;padding:7px 9px!important;overflow:hidden!important}
+:root #view .combat-abils .ab-tile b{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.2!important}
+:root #view .combat-abils .ab-tile small{display:block!important;white-space:normal!important;font-size:16px!important}
+:root #view .combat-abils .kit-head{flex-wrap:wrap!important;gap:6px!important}
+/* Reclaim the old second-navigation row's padding and shell gaps, not the playable area's bottom. */
+:root #app>main{gap:7px!important}
+:root #hud{padding-block:7px!important;min-height:56px!important}
+:root #pagebar{margin:0!important;padding:3px 8px!important;gap:6px!important;min-height:0!important;flex:none!important}
+:root #subnav,:root #subnav>.subnav,:root #subnav>.page-tabs{gap:5px!important;margin:0!important;padding:0!important;min-height:0!important;flex-wrap:wrap!important}
+:root #pagebar [data-ui-role]{min-height:34px!important;padding:5px 9px!important;font-size:18px!important}
+:root #pins:empty{display:none!important}
+:root #quest-strip{display:flex;align-items:center;gap:10px;flex:none;min-width:0;min-height:48px;padding:4px 10px;background:#edf1f3;color:#263d4d;border:1px solid #899eae;border-radius:8px;box-sizing:border-box;font:400 16px var(--f-body)}
+:root .qt-choice{display:flex;align-items:center;gap:8px;flex:0 1 310px;min-width:170px}
+:root .qt-choice>span{font-weight:600}
+:root #qt-select{min-width:0;width:100%;height:36px;padding:5px 26px 5px 8px;border:1px solid #385a73;border-radius:6px;background:#c5dced;color:#22262b;font-size:18px}
+:root #qt-select:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
+:root .qt-objectives{display:flex;align-items:center;gap:12px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:thin}
+:root .qt-objective{display:flex;align-items:center;gap:7px;min-width:0;flex:0 1 auto;white-space:nowrap}
+:root .qt-objective>span{overflow:hidden;text-overflow:ellipsis;max-width:250px}
+:root .qt-objective>b{flex:none;font-size:16px}
+:root .qt-objective.met{color:#32633f}
+:root .qt-objective.met:before{content:'✓'}
+:root .qt-ready{color:#32633f;font-weight:600}
+:root .qt-empty{font-weight:600}.qt-hint{flex:1}
+:root #quest-strip .btn{flex:none;min-height:36px!important;padding:5px 9px!important}
+:root #view .combat-abils .cx-spell{display:grid!important;grid-template-columns:24px minmax(60px,1fr)!important;gap:2px 6px!important;min-width:145px!important;padding:5px 9px!important}
+:root #view .combat-abils .cx-spell>.ic{grid-row:1/3!important}
+:root #view .combat-abils .cx-spell>span:not(.cx-charge){min-width:0}
+:root #view .combat-abils .cx-charge{position:relative!important;display:block!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;height:19px!important;grid-column:2!important;margin:0!important;background:#d0c5e3!important;border:1px solid #74618e!important;border-radius:4px!important;overflow:hidden!important}
+:root #view .combat-abils .cx-charge>i{position:absolute;inset:0 auto 0 0;background:#8f71bb!important}
+:root #view .combat-abils .cx-charge-label{position:relative;z-index:1;display:block;text-align:center;font:600 13px/17px var(--f-body)!important;color:#201531!important;white-space:nowrap}
+:root #view .combat-abils .cx-spell.cx-cast{background:#e6d7ff!important;box-shadow:0 0 0 3px #8b61b8,inset 0 0 0 2px #fff!important}
+}}
+@layer controls{@media(min-width:861px){
+:root #view .combat-abils .ab-tile>.ic{grid-column:1!important;grid-row:1/3!important;width:24px!important;height:24px!important}
+:root #view .combat-abils .ab-tile>b{grid-column:2!important;grid-row:1!important;min-width:0!important;align-self:end!important}
+:root #view .combat-abils .ab-tile>small{grid-column:2!important;grid-row:2!important;min-width:0!important;align-self:start!important}
+:root #view .combat-abils .kit-head{height:auto!important;min-height:56px!important;flex-shrink:0!important}
+:root #view .combat-abils .ab-slots{grid-auto-rows:minmax(60px,auto)!important;flex:none!important}
+:root #view .combat-x .combat-hud{height:auto!important;min-height:0!important;flex-shrink:0!important}
+:root #view .combat-x .combat-abils{height:auto!important;max-height:none!important;overflow:visible!important}
+:root #view .combat-x.cw-fighting .encounter-arena{min-height:180px!important;flex:1 1 0!important}
+:root #pagebar #subnav .stab{min-height:32px!important;padding-block:3px!important}
+}}
+@layer controls{@media(min-width:861px){
+:root #view .combat-abils .ab-tile>b{display:block!important;visibility:visible!important;font-size:18px!important;color:var(--ui-ink)!important}
+:root #view .combat-abils .ab-tile{grid-template-rows:minmax(22px,auto) minmax(20px,auto)!important}
+:root .modal [data-ui-role],:root .sheet [data-ui-role]{min-height:40px!important;padding:7px 10px!important}
+:root #qt-select{background:#c5dced!important;color:#22262b!important;border:1px solid #385a73!important;border-radius:6px!important;font:500 18px var(--f-body)!important}
+}}
+@layer controls{@media(min-width:861px){
+:root #view .combat-abils .ab-tile>b{position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important;overflow:visible!important;max-width:100%!important}
+:root #view .combat-abils .ab-tile>small{position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important}
+}}
+@layer controls{@media(min-width:861px){
+:root .sidebar :is(button,.dk-n,.combat-entry span,.now-go b){font-family:var(--f-body)!important;letter-spacing:normal!important}
+:root #view .combat-abils .cx-spell.cx-cast .cx-charge{background:#f0e8ff!important}
+:root.calm #view .combat-abils .cx-spell.cx-cast{box-shadow:inset 0 0 0 3px #78549e!important}
+}
+@media(prefers-reduced-motion:reduce){:root #view .combat-abils .cx-spell.cx-cast{box-shadow:inset 0 0 0 3px #78549e!important}}
+}
+@layer controls{@media(min-width:861px){
+:root #view .cx-head{height:auto!important;min-height:0!important;flex-wrap:wrap!important;row-gap:6px!important}
+:root #view .cx-head>*{min-width:0!important;max-width:100%!important}
+:root #view .cx-head .cwj-strip{flex:1 1 220px!important;overflow-x:auto!important;min-width:0!important}
+:root #view .cx-head .cwj-mon{padding:3px 5px!important;min-height:34px!important}
+}}
 </style>
 <style>/* Project Tracker (owner, 14 Dec 2026: the approved Project Tracker; js/project_tracker.js). Loaded first so its layer,
    declared before every other, wins the important rules. html[data-project-tracker] is set throughout, pinned or not. */
@@ -9999,6 +10074,7 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
   </aside>
   <main>
     <header class="panel hud" id="hud"></header>
+    <section id="quest-strip" aria-label="Tracked quest"></section>
     <div id="rw-strip" role="region" aria-label="Tracked project" hidden></div>
     <div id="pagebar"><div id="subnav"></div><div id="routebar"></div><div id="pins"></div></div>
     <div id="packwarn"></div>
@@ -64664,8 +64740,8 @@ const place = () => { if (UI.view !== 'combat') return; const box = document.que
   /* windows under 1180 page px tall (html.rail-tight, a 1080 screen included): on the panel's heading line, so the
      column's three empty slots stay inside the window (polish audit, 30 Nov 2026) */
   if (tight) { const k = box.querySelector('.kit-head .k'); if (!k) return;
-    k.insertAdjacentHTML('afterend', (art ? `<button type="button" class="linkish cx-art cx-art-line" data-do="go" data-a="${st}" data-tip="${artTip}">${ico('book')}<span>${esc(art.name)}</span></button>` : '') + (sl ? `<button type="button" class="linkish cx-art cx-art-line cx-spell ${sl.on ? '' : 'off'}" data-do="spellpick" data-tip="text:${esc(sl.tip)}">${ico('magic')}<span>${esc(sl.name)}</span>${sl.on && !sl.dry ? '<span class="cx-charge" aria-hidden="true"><i data-spellcharge></i></span>' : ''}</button>` : '')); charge(); return; }
-  const html = (art ? `<button type="button" class="ab-tile on cx-art" data-do="go" data-a="${st}" data-tip="${artTip}">${ico('book')}<b>${esc(art.name)}</b><small>${kind}</small></button>` : '') + (sl ? `<button type="button" class="ab-tile on cx-art cx-spell ${sl.on ? '' : 'idle'}" data-do="spellpick" data-tip="text:${esc(sl.tip)}">${ico('magic')}<b>${esc(sl.name)}</b><small>${esc(sl.small)}</small>${sl.on && !sl.dry ? '<span class="cx-charge" aria-hidden="true"><i data-spellcharge></i></span>' : ''}</button>` : '');
+    k.insertAdjacentHTML('afterend', (art ? `<button type="button" class="linkish cx-art cx-art-line" data-do="go" data-a="${st}" data-tip="${artTip}">${ico('book')}<span>${esc(art.name)}</span></button>` : '') + (sl ? `<button type="button" class="linkish cx-art cx-art-line cx-spell ${sl.on ? '' : 'off'}" data-do="spellpick" data-tip="text:${esc(sl.tip)}">${ico('magic')}<span>${esc(sl.name)}</span>${sl.on && !sl.dry ? '<span class="cx-charge" role="progressbar" aria-label="Magic charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-spellcharge></i><span class="cx-charge-label">Charging 0%</span></span>' : ''}</button>` : '')); charge(); return; }
+  const html = (art ? `<button type="button" class="ab-tile on cx-art" data-do="go" data-a="${st}" data-tip="${artTip}">${ico('book')}<b>${esc(art.name)}</b><small>${kind}</small></button>` : '') + (sl ? `<button type="button" class="ab-tile on cx-art cx-spell ${sl.on ? '' : 'idle'}" data-do="spellpick" data-tip="text:${esc(sl.tip)}">${ico('magic')}<b>${esc(sl.name)}</b><small>${esc(sl.small)}</small>${sl.on && !sl.dry ? '<span class="cx-charge" role="progressbar" aria-label="Magic charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-spellcharge></i><span class="cx-charge-label">Charging 0%</span></span>' : ''}</button>` : '');
   const grid = box.querySelector('.ab-tile')?.parentElement; if (grid) grid.insertAdjacentHTML('afterbegin', html); else box.querySelector('.kit-head')?.insertAdjacentHTML('afterend', html); };
 /* the spell's charge: how far the readied spell is toward its next cast, between the engine's ticks too (display only) */
 let charging = false;
@@ -64673,8 +64749,8 @@ const charge = () => { if (charging || !Q.frame) return; charging = true;
   Q.frame.add(() => { const bars = UI.view === 'combat' ? document.querySelectorAll('[data-spellcharge]') : []; if (!bars.length) { charging = false; return false; }
     const f = Q.fight, sp = Q.castSpell && Q.castSpell(), every = sp ? Q.spellEvery(sp) : 0;
     const ahead = f && f.round > 0 && f.stAt && f.stRate ? Math.min(f.stGain || 0, Math.max(0, Date.now() - f.stAt) * f.stRate) : 0, k = f && sp && every ? Math.max(0, Math.min(1, ((f.st || 0) + ahead) / every)) : 0;
-    const w = (k * 100).toFixed(1) + '%'; bars.forEach(b => { if (b.style.width !== w) b.style.width = w; }); }); };
-Q.on && Q.on('spellcast', e => { const t0 = document.querySelector('#view .cx-spell'); if (t0 && e && !t0.textContent.includes(e.name)) { document.querySelectorAll('#view .cx-art').forEach(x => x.remove()); try { place(); charge(); } catch (err) {} } document.querySelectorAll('#view .cx-spell').forEach(t => { t.classList.remove('cx-cast'); void t.offsetWidth; t.classList.add('cx-cast'); setTimeout(() => t.classList.remove('cx-cast'), 500); }); });
+    const w = (k * 100).toFixed(1) + '%'; bars.forEach(b => { if (b.style.width !== w) b.style.width = w; const row=b.parentElement,n=Math.round(k*100),label=row.querySelector('.cx-charge-label'),text=Q.act?.kind==='fight'?'Charging '+n+'%':'Waiting for combat';if(row.getAttribute('aria-valuenow')!==String(n))row.setAttribute('aria-valuenow',String(n));if(label&&label.textContent!==text&&!row.closest('.cx-cast'))label.textContent=text; }); }); };
+Q.on && Q.on('spellcast', e => { const t0 = document.querySelector('#view .cx-spell'); if (t0 && e && !t0.textContent.includes(e.name)) { document.querySelectorAll('#view .cx-art').forEach(x => x.remove()); try { place(); charge(); } catch (err) {} } document.querySelectorAll('#view .cx-spell').forEach(t => { t.classList.remove('cx-cast'); void t.offsetWidth; t.classList.add('cx-cast');const label=t.querySelector('.cx-charge-label');if(label)label.textContent='Cast!'; setTimeout(() => t.classList.remove('cx-cast'), 500); }); });
 UI.render = (...a) => { const r = render0(...a); try { place(); setTimeout(() => { place(); charge(); }, 0); } catch (e) {} return r; };
 })();
 
@@ -77480,18 +77556,38 @@ const modal=Q.modal;Q.modal=(...a)=>{const r=modal(...a);prepare(document.queryS
 
 </script>
 <script>
+/* Accepted quests use the existing saved pins, shared objective maths and journal routes. No auto-accept or reward claims.
+   Permanent compact row below the menu; native select is keyboard accessible and overlays rather than displacing play. */
+(()=>{const Q=window.DQ,U=Q.ui,D=Q.data;let signature='';
+const accepted=()=>D.QUESTS.filter(q=>['active','ready'].includes(Q.questState(q)));
+function update(){const box=document.getElementById('quest-strip');if(!box||!Q.S)return;const qs=accepted(),pins=Q.S.pins||[],q=qs.find(q=>pins[0]===q.id)||qs.find(q=>pins.includes(q.id))||qs[0];
+ const sig=JSON.stringify([qs.map(x=>[x.id,Q.questState(x)]),q?.id]);
+ if(sig!==signature||!box.firstChild){signature=sig;const focused=box.contains(document.activeElement);box.innerHTML=qs.length?`<label class="qt-choice"><span>Quest</span><select id="qt-select" aria-label="Tracked quest">${qs.map(x=>`<option value="${Q.esc(x.id)}"${q.id===x.id?' selected':''}>${Q.esc(x.name)}${Q.questState(x)==='ready'?' - ready to return':''}</option>`).join('')}</select></label><div class="qt-objectives" aria-live="off"></div><button class="btn" data-do="questcontinue" data-a="${Q.esc(q.id)}">Next step</button><button class="btn" data-do="openquest" data-a="${Q.esc(q.id)}" aria-label="Open tracked quest details">Details</button>`:`<span class="qt-empty">No accepted quests</span><span class="qt-hint">Accept a quest to track your next steps here.</span><button class="btn" data-do="go" data-a="quests">Find a quest</button>`;if(focused)box.querySelector('select,button')?.focus({preventScroll:true});}
+ if(q){const progress=U.questProgress(q),target=box.querySelector('.qt-objectives'),ready=progress.state==='ready';const html=ready?`<span class="qt-ready">Ready to return to ${Q.esc(q.giver)}</span>`:q.obj.map((o,j)=>`<span class="qt-objective${progress.values[j]>=o.n?' met':''}" title="${Q.esc(o.label)}"><span>${Q.esc(o.label)}</span><b>${Q.fmt(progress.values[j])}/${Q.fmt(o.n)}</b></span>`).join('');if(target.innerHTML!==html)target.innerHTML=html;const action=box.querySelector('[data-do=questcontinue]');const text=ready?'Return to giver':'Next step';if(action.textContent!==text)action.textContent=text;}
+ U.prepareControlLanguage?.();}
+// Replaces old multi-chip pins; retain the project tracker's independent hook.
+U.renderPins=()=>{const pins=document.getElementById('pins');if(pins)pins.replaceChildren();update();U.renderTracker?.();};
+document.addEventListener('change',e=>{if(e.target.id!=='qt-select')return;const id=e.target.value;if(!accepted().some(q=>q.id===id))return;Q.S.pins=[id,...(Q.S.pins||[]).filter(x=>x!==id)].slice(0,3);Q.save();signature='';update();});
+Q.on('ui',update);Q.on('quests',()=>{signature='';update();});
+const render=U.render;U.render=(...a)=>{const r=render(...a);update();return r;};
+U.updateQuestTracker=update;
+})();
+
+</script>
+<script>
 /* Owner-approved interaction language, 16 Dec 2026. Presentation only: existing handlers own all mutations.
    Never infer a purchase/start from its text or from .primary alone. Role maps use the actual action key.
    World hotspots and equipment slots retain their art/rarity language. Safe to omit this file. */
 (()=>{
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
-const commit=sets('act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight huntgo farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
-const select=sets('pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab voyagemode coltab achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips sailingdock guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
-const selectors='button.btn,button.linkish,button.chip,button.route-chip,button.route-icon,button.choice-button,button.filter-toggle,button.tog,button.illustrated-card,button.lr-cat,button.tab,button.stab,button.spell,button.qrow,button.tr-card,button.yard-hull,button.barber-cut,button.tailor-piece,button.ath-kind,button.research-tier,button.guild-row,button.seed-choice,button.seedpick';
+const commit=sets('poke resetguides combatequip housebuy yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight huntgo farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
+const select=sets('barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab voyagemode coltab achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
+const nav=sets('rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore collectiontitle dailyroute dailyerrands planfoodfish folk guidemore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips sailingdock guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const selectors='button';
 function role(e){const act=e.dataset.do;
- if(e.classList.contains('danger')||act==='newgame')return'danger';
+ if(e.closest('#hud,.sidebar')||e.matches('.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.tnav')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';
+ if(e.classList.contains('danger')||['newgame','lodelete','sellanimal'].includes(act))return'danger';
  if(act==='stop'||act==='act'&&Q.act?.kind===e.dataset.a&&Q.act?.id===e.dataset.b)return'running';
  /* A selected empty plot's action is the only prominent planting button; bulk work stays secondary. */
  if(act==='plantall'||act==='harvestall')return'secondary';
@@ -77505,9 +77601,9 @@ function role(e){const act=e.dataset.do;
 }
 function stamp(e,k,v){if(e.dataset[k]!==v)e.dataset[k]=v;}
 function prepare(root){if(!root)return;for(const e of root.querySelectorAll(selectors)){
- stamp(e,'uiRole',role(e));
+ const r=role(e);if(r==='art'){e.dataset.uiArt='true';continue;}stamp(e,'uiRole',r);
  const a=e.getAttribute('aria-selected'),p=e.getAttribute('aria-pressed'),c=e.getAttribute('aria-checked');
- const chosen=a!==null?a==='true':p!==null?p==='true':c!==null?c==='true':e.classList.contains('on')||e.classList.contains('selected');
+ const chosen=a!==null?a==='true':p!==null?p==='true':c!==null?c==='true':e.classList.contains('on')||e.classList.contains('selected')||e.getAttribute('aria-current')==='page';
  stamp(e,'uiSelected',String(e.dataset.uiRole==='select'&&chosen));
  stamp(e,'uiSize',e.classList.contains('task-primary')||e.closest('.activity-actions')&&e.dataset.uiRole==='commit'?'regular':'compact');
  }}
@@ -77515,12 +77611,14 @@ function organiseMagic(){const stage=document.querySelector('#view .magic-task .
  const controls=stage.querySelector('.activity-controls'),summary=stage.querySelector('.task-summary'),actions=controls?.querySelector('.activity-actions');
  if(actions&&summary&&!controls.querySelector('.magic-decision')){const group=document.createElement('div');group.className='magic-decision';for(const e of [summary.querySelector('.alchemy-outcome'),summary.querySelector('.activity-metrics'),summary.querySelector('.recipe-ingredients')||summary.querySelector('.alchemy-needs')])if(e)group.append(e);if(!group.querySelector('.need-tile')){const tile=summary.querySelector('.need-tile');if(tile){const row=tile.parentElement;if(row!==summary)group.append(row);}}actions.before(group);}
 }
-function refresh(){organiseMagic();prepare(document.getElementById('view'));prepare(document.getElementById('pagebar'));for(const m of document.querySelectorAll('.modal'))prepare(m);}
+function refresh(){organiseMagic();prepare(document.getElementById('view'));prepare(document.getElementById('pagebar'));prepare(document.getElementById('quest-strip'));prepare(document.getElementById('rw-strip'));prepare(document.getElementById('hud'));prepare(document.getElementById('title'));prepare(document.querySelector('.sidebar')); for(const m of document.querySelectorAll('.modal,[role=dialog],.sheet'))prepare(m);}
 const render=U.render;U.render=(...a)=>{const r=render(...a);refresh();return r;};
 const modal=Q.modal;Q.modal=(...a)=>{const r=modal(...a);prepare(document.querySelector('.modal:last-of-type'));return r;};
 /* Incremental controls, e.g. selected plot Plant->Harvest, can change without a full page render. */
 const upd=U.upd;U.upd=(...a)=>{const r=upd(...a);refresh();return r;};
 U.prepareControlLanguage=refresh;
+/* Late-mounted menus/dialogs and combat slots must not escape the shared presentation hook. */
+let scheduled=false;new MutationObserver(list=>{if(!list.some(m=>[...m.addedNodes].some(n=>n.nodeType===1)))return;if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;refresh();});}).observe(document.body,{childList:true,subtree:true});
 })();
 
 </script>

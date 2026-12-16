@@ -1,3 +1,15 @@
+## Global controls, active combat and permanent quest row - 16 December 2026
+
+Owner approved compact page tabs beneath a permanent accepted-quest row, and labelled magic charge plus cast flash.
+
+- Shared control coverage now includes every button family, late-mounted dialogs and active-combat tiles. Actual action keys distinguish commit/configure/navigation; art hotspots and inventory/equipment slots retain geometry and readable type. Active ability tiles use explicit icon/name/trigger grid positions, no legacy screen-reader-only names, no overlapping outlines. Existing ability handlers/rules unchanged.
+- Magic charge uses the existing engine st/spellEvery timing, a labelled percent bar and Cast! feedback on the real spellcast event. Calm/reduced-motion gets an inset highlight, not a glow. No timing, damage, runecost or balance changes.
+- New js/quest_tracker.js replaces old multi-chip quest pins with one permanent native dropdown of accepted active/ready quests below the top menu. Existing S.pins saves selection; UI.questProgress supplies live objective counts. Next step and Details use existing routes, never auto-accept or auto-claim. Completed quests leave the picker; empty state routes to offers. Independent restoration tracker remains available.
+- Existing shell gaps, HUD padding and page tabs compacted; combat stage flexes to leave all abilities/food/footer controls within the window. No phone redesign. Compare 1920/1280/QHD/ultrawide/4K and Retina CSS viewport tests; granted-level/item fixtures are layout evidence, not progression playtests.
+- Existing quest journal test updated to scope detail controls now also present in permanent tracker, and to assert the replacement tracker instead of removed #pins content.
+
+- Verification:133engine checks pass. New quest/combat test passes1920x1080,1280x720,2560x1440,3440x1440,3840x2160 and1440x900@2x, including save/import choice, no-spend picker, project+quest coexistence and footer fit. Real engine spellcast verified Cast! feedback.212screen captures across46routes report0page errors,0horizontal overflows and0unannotated visible controls. Updated journal flow passes acceptance, live counts, reward reveal and4desktop layouts. Historical incomplete full-suite caveats remain below.
+
 ## Shared action language - 16 December 2026
 
 Owner approved "Recommended: green actions, blue selection" after the all-screen visual audit/prototype. Preserve distinct skill layouts and existing gameplay, progression, costs and saves.

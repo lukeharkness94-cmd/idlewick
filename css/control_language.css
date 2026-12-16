@@ -50,3 +50,78 @@
 :root #view .magic-task .activity-controls{flex:none!important}
 :root #view .magic-task .activity-progress.idle{display:none!important}
 }}
+/* 16 Dec: every interactive family, including specialised combat tiles and overlays, uses the same roles.
+   World/slot art keeps its geometry, but not an unrelated action font. */
+@layer controls{@media(min-width:861px){
+:root button[data-ui-art],:root select,:root input,:root textarea{font-family:var(--f-body)!important}
+:root [data-ui-role] :is(b,strong,span){font-family:inherit!important;letter-spacing:normal!important}
+:root [data-ui-role] b{font-size:inherit!important}
+:root [data-ui-role]:is(.ab-tile,.abil,.abil-slot,.food-tile){width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+:root #view .combat-abils .ab-slots{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-content:start!important}
+:root #view .combat-abils .ab-tile{display:grid!important;grid-template-columns:24px minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:3px 8px!important;min-height:64px!important;padding:7px 9px!important;overflow:hidden!important}
+:root #view .combat-abils .ab-tile b{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.2!important}
+:root #view .combat-abils .ab-tile small{display:block!important;white-space:normal!important;font-size:16px!important}
+:root #view .combat-abils .kit-head{flex-wrap:wrap!important;gap:6px!important}
+/* Reclaim the old second-navigation row's padding and shell gaps, not the playable area's bottom. */
+:root #app>main{gap:7px!important}
+:root #hud{padding-block:7px!important;min-height:56px!important}
+:root #pagebar{margin:0!important;padding:3px 8px!important;gap:6px!important;min-height:0!important;flex:none!important}
+:root #subnav,:root #subnav>.subnav,:root #subnav>.page-tabs{gap:5px!important;margin:0!important;padding:0!important;min-height:0!important;flex-wrap:wrap!important}
+:root #pagebar [data-ui-role]{min-height:34px!important;padding:5px 9px!important;font-size:18px!important}
+:root #pins:empty{display:none!important}
+:root #quest-strip{display:flex;align-items:center;gap:10px;flex:none;min-width:0;min-height:48px;padding:4px 10px;background:#edf1f3;color:#263d4d;border:1px solid #899eae;border-radius:8px;box-sizing:border-box;font:400 16px var(--f-body)}
+:root .qt-choice{display:flex;align-items:center;gap:8px;flex:0 1 310px;min-width:170px}
+:root .qt-choice>span{font-weight:600}
+:root #qt-select{min-width:0;width:100%;height:36px;padding:5px 26px 5px 8px;border:1px solid #385a73;border-radius:6px;background:#c5dced;color:#22262b;font-size:18px}
+:root #qt-select:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
+:root .qt-objectives{display:flex;align-items:center;gap:12px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:thin}
+:root .qt-objective{display:flex;align-items:center;gap:7px;min-width:0;flex:0 1 auto;white-space:nowrap}
+:root .qt-objective>span{overflow:hidden;text-overflow:ellipsis;max-width:250px}
+:root .qt-objective>b{flex:none;font-size:16px}
+:root .qt-objective.met{color:#32633f}
+:root .qt-objective.met:before{content:'✓'}
+:root .qt-ready{color:#32633f;font-weight:600}
+:root .qt-empty{font-weight:600}.qt-hint{flex:1}
+:root #quest-strip .btn{flex:none;min-height:36px!important;padding:5px 9px!important}
+:root #view .combat-abils .cx-spell{display:grid!important;grid-template-columns:24px minmax(60px,1fr)!important;gap:2px 6px!important;min-width:145px!important;padding:5px 9px!important}
+:root #view .combat-abils .cx-spell>.ic{grid-row:1/3!important}
+:root #view .combat-abils .cx-spell>span:not(.cx-charge){min-width:0}
+:root #view .combat-abils .cx-charge{position:relative!important;display:block!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;height:19px!important;grid-column:2!important;margin:0!important;background:#d0c5e3!important;border:1px solid #74618e!important;border-radius:4px!important;overflow:hidden!important}
+:root #view .combat-abils .cx-charge>i{position:absolute;inset:0 auto 0 0;background:#8f71bb!important}
+:root #view .combat-abils .cx-charge-label{position:relative;z-index:1;display:block;text-align:center;font:600 13px/17px var(--f-body)!important;color:#201531!important;white-space:nowrap}
+:root #view .combat-abils .cx-spell.cx-cast{background:#e6d7ff!important;box-shadow:0 0 0 3px #8b61b8,inset 0 0 0 2px #fff!important}
+}}
+@layer controls{@media(min-width:861px){
+:root #view .combat-abils .ab-tile>.ic{grid-column:1!important;grid-row:1/3!important;width:24px!important;height:24px!important}
+:root #view .combat-abils .ab-tile>b{grid-column:2!important;grid-row:1!important;min-width:0!important;align-self:end!important}
+:root #view .combat-abils .ab-tile>small{grid-column:2!important;grid-row:2!important;min-width:0!important;align-self:start!important}
+:root #view .combat-abils .kit-head{height:auto!important;min-height:56px!important;flex-shrink:0!important}
+:root #view .combat-abils .ab-slots{grid-auto-rows:minmax(60px,auto)!important;flex:none!important}
+:root #view .combat-x .combat-hud{height:auto!important;min-height:0!important;flex-shrink:0!important}
+:root #view .combat-x .combat-abils{height:auto!important;max-height:none!important;overflow:visible!important}
+:root #view .combat-x.cw-fighting .encounter-arena{min-height:180px!important;flex:1 1 0!important}
+:root #pagebar #subnav .stab{min-height:32px!important;padding-block:3px!important}
+}}
+@layer controls{@media(min-width:861px){
+:root #view .combat-abils .ab-tile>b{display:block!important;visibility:visible!important;font-size:18px!important;color:var(--ui-ink)!important}
+:root #view .combat-abils .ab-tile{grid-template-rows:minmax(22px,auto) minmax(20px,auto)!important}
+:root .modal [data-ui-role],:root .sheet [data-ui-role]{min-height:40px!important;padding:7px 10px!important}
+:root #qt-select{background:#c5dced!important;color:#22262b!important;border:1px solid #385a73!important;border-radius:6px!important;font:500 18px var(--f-body)!important}
+}}
+@layer controls{@media(min-width:861px){
+:root #view .combat-abils .ab-tile>b{position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important;overflow:visible!important;max-width:100%!important}
+:root #view .combat-abils .ab-tile>small{position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important}
+}}
+@layer controls{@media(min-width:861px){
+:root .sidebar :is(button,.dk-n,.combat-entry span,.now-go b){font-family:var(--f-body)!important;letter-spacing:normal!important}
+:root #view .combat-abils .cx-spell.cx-cast .cx-charge{background:#f0e8ff!important}
+:root.calm #view .combat-abils .cx-spell.cx-cast{box-shadow:inset 0 0 0 3px #78549e!important}
+}
+@media(prefers-reduced-motion:reduce){:root #view .combat-abils .cx-spell.cx-cast{box-shadow:inset 0 0 0 3px #78549e!important}}
+}
+@layer controls{@media(min-width:861px){
+:root #view .cx-head{height:auto!important;min-height:0!important;flex-wrap:wrap!important;row-gap:6px!important}
+:root #view .cx-head>*{min-width:0!important;max-width:100%!important}
+:root #view .cx-head .cwj-strip{flex:1 1 220px!important;overflow-x:auto!important;min-width:0!important}
+:root #view .cx-head .cwj-mon{padding:3px 5px!important;min-height:34px!important}
+}}

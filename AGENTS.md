@@ -285,6 +285,10 @@ dated line to the history file.
   parchment, brass or oak tone is left in the interface (owner, 11 Dec 2026: "there's still cream/beige elements"):
   the older tokens (`--act-fill`, `--parch-*`, the parchment insets' `--line`) are re-pointed to these colours in
   journal.css; warm colours stay only where they mean something (warning amber, danger red, a note's own tint).
+  **Persistent quest row** (owner, 16 Dec 2026): immediately below the top menu, show a dropdown of accepted
+  active/ready quests and their live objectives. Keep it across pages, save selection through existing pins, never
+  auto-accept or auto-claim. Compact existing page tabs and shell gaps rather than pushing active controls offscreen.
+  Magic charging uses a labelled progress bar and a cast flash, respecting calm/reduced-motion settings.
   **Semantic action hierarchy** (owner, 16 Dec 2026, approved interactive proposal): green starts/commits the current
   decision; blue fill and a restrained inset edge identify selection/configuration; neutral pale outlined controls
   support Queue, source routes and navigation; slate Stop remains in the Start position; red is destructive. One
@@ -295,7 +299,8 @@ dated line to the history file.
   readable Rubik action labels; compact changes padding, not label size. Decorative headings retain Jersey.
   Selected options use blue plus an edge, keyboard focus has a separate visible ring, unavailable actions stay readable
   with their existing reason/source route. Do not turn selection or navigation into auto-start/spending. Header/rail
-  chrome stays separate, with transparent frame navigation. Controls retain 8px and panels 12px corners.
+  chrome stays separate, with transparent frame navigation. Every button family, including active-combat abilities,
+  food, quest/project controls and late-mounted overlays, is covered; art slots retain geometry but share readable type. Controls retain 8px and panels 12px corners.
   **One ribbon a page**: the page's
   own title (an activity's list heading, the Shop and Quests headers) is a leather ribbon with cream lettering, the
   same colour on every page; every other panel heading is plain lettering, and small section labels are 14px spaced
