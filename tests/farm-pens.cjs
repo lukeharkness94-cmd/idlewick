@@ -47,15 +47,17 @@ const { chromium } = require('playwright');
 
     /* (4) the yards on the page */
     await p.evaluate(() => { const F = DQ.S.farm; F.animals.forEach((a, i) => { a.stored = i < 2 ? 2 : 1; }); DQ.ui.estateSection = 'pens'; DQ.ui.estateTab = 'animals'; DQ.go('farming'); DQ.ui.render(true); });
-    await p.waitForFunction(() => { const im = [...document.querySelectorAll('#view .farm-an > img')]; return im.length && im.every(i => +i.dataset.realScale >= 1); }, null, { timeout: 8000 }).catch(() => {});
+    await p.waitForFunction(() => { const im = [...document.querySelectorAll('#view .yard:not([hidden]) .farm-an > img')]; return im.length && im.every(i => +i.dataset.realScale >= 1); }, null, { timeout: 8000 }).catch(() => {});
     r = await p.evaluate(() => { const yards = [...document.querySelectorAll('#view .yard:not(.yard-next)')];
       return { yards: yards.length, per: yards.map(y => y.querySelectorAll('.farm-an').length), k: DQ.ui.yardK, next: !!document.querySelector('#view .yard-next'),
-        sized: [...document.querySelectorAll('#view .farm-an > img')].every(i => +i.dataset.realScale >= 1) }; });
+        sized: [...document.querySelectorAll('#view .yard:not([hidden]) .farm-an > img')].every(i => +i.dataset.realScale >= 1) }; });
     assert.deepEqual({ yards: r.yards, per: r.per, next: r.next }, { yards: 3, per: [2, 2, 0], next: false }, 'each pen is its own yard with its animals: ' + JSON.stringify(r));
-    assert.ok([2, 3].includes(r.k) && r.sized, 'the yards draw at a whole-number scale and each animal at its real size: ' + JSON.stringify(r));
+    assert.ok(Number.isInteger(r.k) && r.k >= 2 && r.k <= 8 && r.sized, 'the yards draw at a whole-number scale and each animal at its real size: ' + JSON.stringify(r));
+    await p.locator('#view [data-do=farmpen][data-a="0"]').click();
     await p.locator('#view .yard[data-pen="0"] [data-do="collectpen"]').click();
     r = await p.evaluate(() => DQ.S.farm.animals.map(a => a.stored));
     assert.deepEqual(r, [0, 0, 1, 1], 'Collect empties only its own yard');
+    await p.locator('#view [data-do=farmpen][data-a="1"]').click();
     await p.locator('#view .farm-an[data-i="2"]').click(); await p.waitForTimeout(200);
     r = await p.evaluate(() => ({ sel: DQ.ui.farmSel, panel: document.querySelector('#view .farm-sel')?.dataset.i, name: document.querySelector('#view .farm-sel .fs-t b')?.textContent }));
     assert.ok(r.sel === 2 && r.panel === '2', 'a click selects the animal: ' + JSON.stringify(r));

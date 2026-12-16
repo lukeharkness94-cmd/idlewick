@@ -775,3 +775,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 16 Dec 2026: Owner approved Next boss portrait + entry checklist:56px existing art, true entry requirements/current level, explicit availability; preserve details navigation and footer fit.
 
 -16 Dec2026: Owner chose boss entry + preparation + payoff with adaptive density; boss pilot first, then game-wide audit.1920x1080 baseline; more useful detail on larger windows and explicit detail/tooltip fallbacks on constrained windows, respecting Interface size.
+
+-16 Dec2026: Owner approved visual audit concepts and recommended implementation order: shared titles/routes, focused Farm pens/care, Scholarship tiers/slots, sparse workspaces and adaptive high-res density; ask only for genuinely new choices.

@@ -75,7 +75,8 @@ UI.routeChip = id => {
   const src=DQ.sourceOf(id);if(!src)return '';
   const unknown=DQ.itemDiscovered&&!DQ.itemDiscovered(id),locked=src.skill&&!DQ.skillUnlocked(src.skill);
   const label=unknown?DQ.findVerb(id)+' '+D.ITEMS[id].name+' · '+DQ.ingredientDiscovery(id).label:`${VERB[src.kind]} ${D.ITEMS[id].name}: ${where(src)}${locked?' · skill locked':''}`;
-  return `<button class="route-chip route-icon" data-do="route" data-a="${id}" data-tip="text:${esc(label)}" aria-label="${esc(label)}">${UI.activityIcon(src.page)}</button>`;
+  const destination = (D.SK[src.skill] && D.SK[src.skill].name) || titleOf(src.page);
+  return `<button class="route-chip route-icon skill-route" data-do="route" data-a="${id}" data-tip="text:${esc(label)}" aria-label="${esc(label)}">${UI.activityIcon(src.page)}<span class="route-label">${esc(destination)}</span></button>`;
 };
 
 /* follow a route, remembering where you came from */
@@ -101,7 +102,7 @@ UI.render = fresh => {
   const r = UI.returnTo; if (!r) return;
   if (r.page === UI.view) { UI.returnTo = null; return; }
   if (!bar || bar.querySelector('.returnbar')) return;
-  bar.insertAdjacentHTML('afterbegin', `<div class="returnbar" role="navigation" aria-label="Return"><button class="btn sm" data-do="routeback" aria-label="Return to ${esc(r.label)}" data-tip="text:Return to ${esc(r.label)}">${UI.activityIcon(r.page)}<span>${esc(r.label)}</span></button></div>`);
+  bar.insertAdjacentHTML('afterbegin', `<div class="returnbar" role="navigation" aria-label="Return"><button class="btn sm skill-route" data-do="routeback" aria-label="Return to ${esc(r.label)}" data-tip="text:Return to ${esc(r.label)}">${UI.activityIcon(r.page)}<span>${esc(r.label)}</span></button></div>`);
   /* no dismiss cross (owner, 7 Dec 2026: "a random cross that's not only out of its box but also does nothing"): the bar
      already goes when you use the menus or arrive back */
 };

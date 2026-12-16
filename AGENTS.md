@@ -75,7 +75,7 @@ dated line to the history file.
 ## Display information density
 
 - Owner,16 Dec2026:1920x1080 is the baseline information layout. Higher-resolution windows should expose useful secondary information, not only enlarge the same UI; smaller windows condense secondary content into explicit details/dropdowns and supporting tooltips. Respect the player's Interface size and actual available panel space. Mandatory requirements, blockers and primary actions remain visible. Advice must never look like a new gameplay gate.
-- First approved pilot: Next boss shows entry + preparation advice + progression payoff at1080p; larger viewports add boss stats/special timing; constrained panels and enlarged-interface layouts retain entry and a clear details route. No global zoom change in this pilot. Audit/propose wider rollout with owner before changing other screens.
+- Approved rollout16Dec2026: preserve the boss information tiers; cap default high-resolution enlargement at115% before exposing more content, with Interface size still respected. Shared source/return navigation uses shadowed original skill art plus destination labels. Remove active encounter duplicate titles, not required context. Farm focuses one pen with live ready-count tabs; care and market separate. Scholarship uses book/numeral tier markers and selected-study/active-slot desk. Magic, techniques and Enchanting use available workspace for known effects, costs and original art.
 
 ## 2. Look and art
 

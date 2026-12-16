@@ -1,0 +1,97 @@
+@layer controls {
+/* Approved visual audit rollout, 16 Dec 2026. Presentation only. */
+@layer controls{
+@media(min-width:861px){
+:root:root .skill-route[data-ui-role],:root:root .skill-route{display:inline-flex!important;align-items:center!important;gap:8px!important;max-width:100%!important;width:auto!important;min-width:40px!important;min-height:40px!important;padding:5px 7px!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#315c78!important;white-space:normal!important}
+:root:root .skill-route .route-label{display:inline!important;font-size:var(--fs-tag)!important;line-height:1.2!important}
+:root:root .skill-route :is(img,.ic){flex:none!important;filter:drop-shadow(0 2px 1px #172b3b66)}
+:root:root .skill-route:hover:not(:disabled){background:#bcd5e255!important;box-shadow:none!important}
+:root:root .skill-route:focus-visible{outline:3px solid var(--ui-focus)!important;outline-offset:2px!important}
+:root:root .cx-head .cx-title[hidden]{display:none!important}
+:root:root .cx-head:has(.cx-title[hidden]){justify-content:flex-start!important;gap:12px!important}
+:root:root .cx-head:has(.cx-title[hidden]) .cx-tools{margin-left:auto!important}
+:root:root .estate-controls>.phead{display:none!important}
+}}
+
+@layer controls{@media(min-width:861px){
+:root:root .farm-an[data-ui-role],:root:root .farm-an[data-ui-role]:is(:hover,:active,:focus,[aria-pressed]){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;min-height:0!important;border-radius:0!important}
+:root:root .farm-an[data-ui-role]:focus-visible{outline:3px solid var(--ui-focus)!important}
+}}
+@media(min-width:861px){
+:root:root #view .farm-estate:has(.farm-pens) .estate-scenery{display:none!important}
+:root:root #view .farm-estate[data-section=fields] .estate-scenery{display:block!important}
+:root:root #view .estate-pasture{display:flex;flex-direction:column;gap:12px;overflow:auto}
+:root:root #view .estate-pasture>h3{display:none}
+:root:root #view .pen-tabs{display:flex;gap:10px;flex-wrap:wrap;flex:none}
+:root:root #view .pen-tabs button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex:1;min-width:140px}
+:root:root #view .pen-tabs small{font-size:var(--fs-tag)}
+:root:root #view .estate-pasture>.farm-pens{display:flex!important;flex-wrap:wrap!important;align-content:flex-start;align-items:flex-start;justify-content:center;gap:12px!important}
+:root:root #view .farm-pens>.yard[hidden]{display:none!important}
+:root:root #view .farm-pens>.yard-next{--k:2;max-width:100%;margin-top:8px}
+:root:root #view .estate-supplies{overflow:auto!important}
+:root:root #view .estate-supplies:has(.farm-sel)>.estate-supply-title{display:none}
+:root:root #view .estate-supplies .farm-sel{margin-top:12px}
+}
+
+@media(min-width:861px){
+:root:root #view .lr-study>.study-desk{grid-column:3;grid-row:1;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:14px;align-content:start;overflow:auto;height:100%}
+:root:root #view .study-desk>.study-stage{width:100%!important;min-height:0!important;height:auto!important;align-self:start!important}
+:root:root #view .study-desk>.study-slots{margin:0!important;padding:18px!important;background:var(--panel);border:1px solid var(--line2);border-radius:10px;align-self:start;display:flex;flex-direction:column;gap:10px}
+:root:root #view .lr-study>.lr-cats>.lr-cat{position:relative;padding-left:58px!important;min-height:86px!important}
+:root:root #view .tier-emblem{position:absolute;left:8px;top:14px;width:40px;height:40px}
+:root:root #view .tier-emblem img{width:40px;height:40px;image-rendering:pixelated}
+:root:root #view .tier-emblem b{position:absolute;right:-2px;bottom:-6px;padding:0 3px;font:var(--fs-tag)/1.3 var(--f-body);color:#fff;background:#3a5968;border-radius:3px}
+:root.lw-1600 #view .lr-study>.study-desk,:root.ui-enlarged #view .lr-study>.study-desk{grid-template-columns:minmax(0,1fr)}
+:root.lw-1600 #view .study-desk>.study-slots,:root.ui-enlarged #view .study-desk>.study-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px!important}
+:root.lw-1600 #view .study-desk>.study-slots>.lr-label,:root.ui-enlarged #view .study-desk>.study-slots>.lr-label{grid-column:1/-1}
+}
+
+@media(min-width:861px){
+/* Fill real workspaces with selected art and already-known decisions, not decorative scenes. */
+:root:root:root:root #view :is(.arts-page,.magic-spellbook){grid-template-columns:minmax(320px,.8fr) minmax(440px,1.5fr)!important;justify-content:stretch!important;width:100%!important;max-width:none!important;align-items:start!important}
+:root:root:root #view :is(.arts-focus,.magic-spell-focus){width:100%!important;max-width:none!important;padding:24px!important;min-height:360px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+:root:root:root #view .arts-focus :is(h2,p){margin:0}
+:root:root:root #view .arts-portrait{display:flex;align-items:center;justify-content:center;width:100%;min-height:116px;border-bottom:1px solid var(--line2);padding-bottom:16px}
+:root:root:root #view .arts-portrait img{width:96px;height:96px;object-fit:contain;image-rendering:pixelated}
+:root:root:root #view .arts-context{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line2);padding-top:16px;margin-top:10px;width:100%;flex-wrap:wrap}
+:root:root:root #view .arts-context p{font-size:var(--fs-meta)}
+:root:root:root #view .magic-spell-focus .magic-emblem{display:flex!important;width:100%!important;height:112px!important;align-items:center;justify-content:center;border-bottom:1px solid var(--line2);padding-bottom:16px}
+:root:root:root #view .magic-spell-focus .magic-emblem img{width:96px!important;height:96px!important;image-rendering:pixelated}
+:root:root:root #view .ench-stage .lr-named{display:flex;align-items:center;gap:18px}
+:root:root:root #view .ench-stage .lr-portrait{min-height:112px!important;width:112px;flex:none}
+:root:root:root #view .ench-stage .lr-portrait img{width:96px!important;height:96px!important;object-fit:contain;image-rendering:pixelated}
+:root:root:root #view .ench-gains{display:flex;flex-wrap:wrap;gap:12px}
+:root:root:root #view .ench-gain{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:12px;background:#cbded455;border-radius:6px}
+:root:root:root #view .ench-gain small{grid-column:1/-1}
+:root.short:root:root #view :is(.arts-focus,.magic-spell-focus){padding:16px!important;gap:10px;min-height:0}
+:root.short:root:root #view .arts-portrait{min-height:76px}
+:root.short:root:root #view .arts-portrait img{width:64px;height:64px}
+:root.density-roomy:root:root #view :is(.arts-grid,.magic-spell-choices .spells){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+:root.density-expansive:root:root #view :is(.arts-grid,.magic-spell-choices .spells){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+:root.density-roomy:root:root #view>.activity-workspace.lr-flow{grid-template-columns:240px 390px minmax(0,1fr)!important}
+:root.density-roomy:root:root #view .study-desk{grid-template-columns:minmax(0,1fr) 240px}
+}
+
+}
+
+@layer controls{@media(min-width:861px){
+:root:root:root:root #view>.lr-study{grid-template-columns:220px 320px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;height:100%!important;min-height:0!important}
+:root:root:root:root #view>.lr-study>.lr-cats{grid-column:1!important;grid-row:1!important;align-self:stretch!important}
+:root:root:root:root #view>.lr-study>.activity-choices{grid-column:2!important;grid-row:1!important;min-height:0!important;height:100%!important;overflow:auto!important}
+:root:root:root:root #view>.lr-study>.study-desk{grid-column:3!important;grid-row:1!important;min-height:0!important;height:100%!important;overflow:auto!important}
+:root:root:root:root #view>.lr-study .study-desk>.study-stage{display:block!important;height:auto!important;overflow:visible!important}
+:root:root:root:root #view>.lr-study .tier-emblem{display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;left:auto!important;top:auto!important;grid-column:1!important;grid-row:1/4!important}
+:root:root:root:root #view>.lr-study>.lr-cats>.lr-cat{display:grid!important;grid-template-columns:40px 1fr auto!important;padding:10px!important;gap:4px 8px!important;min-height:90px!important}
+:root:root:root:root #view>.lr-study .lr-c-name{grid-column:2/4!important}
+:root:root:root:root #view>.lr-study .lr-cat>.bar{grid-column:2/4!important}
+:root:root:root:root #view:has(>.lr-study)>#research-progress{display:none!important}
+:root.lw-1600:root:root #view>.lr-study{grid-template-columns:190px 260px minmax(0,1fr)!important}
+}}
+@layer controls{@media(min-width:861px){
+:root:root:root:root #view>.lr-study>.lr-cats>.lr-cat{grid-template-areas:"art name name" "art level count" "art progress progress"!important;grid-template-columns:40px minmax(0,1fr) auto!important;min-height:90px!important;text-align:left!important;align-items:center!important}
+:root:root:root:root #view>.lr-study .tier-emblem{grid-area:art!important}
+:root:root:root:root #view>.lr-study .lr-c-name{grid-area:name!important;justify-content:flex-start!important}
+:root:root:root:root #view>.lr-study .lr-cat>small.mono{grid-area:level!important;position:static!important;display:block!important}
+:root:root:root:root #view>.lr-study .lr-cat>.lr-c-count{grid-area:count!important;position:static!important;display:block!important}
+:root:root:root:root #view>.lr-study .lr-cat>.bar{grid-area:progress!important;width:100%!important}
+}}

@@ -72,21 +72,22 @@ Q.movePic = (style, id, alt = '') => { const A = Q.pixelArt, u = A && A.artBigUr
 /* one style's book, used by the Melee, Ranged and Magic pages (combat_skills.js) */
 Q.artsBook = style => {
   const st = Q.weaponStyle(), tab = style;
-  let cards, focus;
+  let cards, focus, portrait;
   if (tab === 'magic') {
     const cur = D.SPELLS.find(s => s.id === S().spell && Q.lvl('magic') >= s.lvl) || D.SPELLS[0];
     cards = D.SPELLS.map(sp => { const ok = Q.lvl('magic') >= sp.lvl, el = D.DTYPES[D.SPELL_EL[sp.id]];
       return `<button type="button" class="illustrated-card art-card ${ok ? '' : 'locked'} ${sp === cur ? 'selected' : ''}" data-do="${ok ? 'artspell' : ''}" data-a="${sp.id}" ${ok ? '' : 'disabled'} aria-pressed="${sp === cur}">${Q.movePic('magic', sp.id, ok ? sp.name : 'Unknown spell')}<b>${ok ? esc(sp.name) : '???'}</b><small>${ok ? `${esc(el.name)} · hits up to ${Q.spellMax ? Q.spellMax(sp) : sp.max} · ${sp.runes} rune${sp.runes > 1 ? 's' : ''}` : `${ico('lock')}${UI.toGo(`Lv ${sp.lvl}`, 'magic')}`}</small></button>`; }).join('');
+    portrait=Q.movePic('magic',cur.id,cur.name);
     const el = D.DTYPES[D.SPELL_EL[cur.id]];
     focus = `<h2>${esc(cur.name)}</h2><p>${esc(el.name)} · hits up to ${Q.spellMax ? Q.spellMax(cur) : cur.max} · ${cur.runes} rune${cur.runes > 1 ? 's' : ''} a cast</p>`;
   } else {
-    const cur = Q.artFor(tab);
+    const cur = Q.artFor(tab); portrait=Q.movePic(tab,cur.id,cur.name);
     cards = D.ARTS[tab].map(a => { const ok = open(a), el = a.dtype && D.DTYPES[a.dtype];
       return `<button type="button" class="illustrated-card art-card ${ok ? '' : 'locked'} ${a === cur ? 'selected' : ''}" data-do="${ok ? 'artpick' : ''}" data-a="${tab}" data-b="${a.id}" ${ok ? '' : 'disabled'} aria-pressed="${a === cur}">${Q.movePic(tab, a.id, ok ? a.name : 'Unknown technique')}<b>${ok ? esc(a.name) : '???'}</b><small>${ok ? esc(a.text) : `${ico('lock')}${UI.toGo(`Lv ${a.lvl}`, tab)}`}</small></button>`; }).join('');
     focus = `<h2>${esc(cur.name)}</h2><p>${esc(cur.text)}</p>${st === tab ? '' : `<p class="dim">Used with ${tab === 'melee' ? 'a melee weapon' : 'a ranged weapon'}. You are holding ${st === 'magic' ? 'a staff or wand' : st === 'ranged' ? 'a ranged weapon' : 'a melee weapon'}.</p>`}`;
   }
   const next = (tab === 'magic' ? D.SPELLS : D.ARTS[tab]).find(x => Q.lvl(tab) < x.lvl);
-  return `<div class="arts-page"><section class="panel arts-focus">${focus.includes('</h2>') ? focus.replace('</h2>', '</h2><span class="k">In use</span>') : '<span class="k">In use</span>' + focus}</section>
+  return `<div class="arts-page"><section class="panel arts-focus"><div class="arts-portrait" aria-hidden="true">${portrait||''}</div>${focus.includes('</h2>') ? focus.replace('</h2>', '</h2><span class="k">In use</span>') : '<span class="k">In use</span>' + focus}<div class="arts-context"><p>${next?`Next ${tab==='ranged'?'shot':'technique'} at ${esc(D.SK[tab].name)} ${next.lvl}`:'All techniques available at your level.'}</p><button class="btn skill-route" data-do="go" data-a="combat">${Q.artImage('skill',tab,32)}<span>Open Combat</span></button></div></section>
   <section class="panel arts-book"><div class="illustrated-choices arts-grid">${cards}</div></section></div>`;
 };
 /* the old Combat arts tab now opens the book of the style you fight with */

@@ -1,5 +1,5 @@
 /* Desktop scaling with a readability floor.
-   The game is designed at 1920 × 1080. Larger desktops zoom the whole page up by width / 1920, but never more than
+   The game is designed at 1920 × 1080. Larger desktops add useful layout room after a modest 115% zoom cap, never more than
    height / 1080 (so an ultrawide screen gains width rather than giant text; height never shrinks a 1920 screen), times the player's Interface size
    (Settings: 90%, 100%, 115%, 130%; js/uiscale_setting.js) so the layout and pixel
    art fill the screen. Narrower desktops zoom down only as far as MIN_ZOOM; below that the page stays at MIN_ZOOM and
@@ -21,19 +21,22 @@
   DQ.toPage = v => v / DQ.zoom;
   /* the zoom a given Interface size step gives on this window (Settings greys out a step that changes nothing) */
   const zoomFor = pref => { if (innerWidth <= 860) return 1;
-    const fit = Math.max(MIN_ZOOM, Math.min(innerWidth / BASE, Math.max(1, innerHeight / BASE_H)));
+    /* Beyond115% devote pixels to information instead of repeatedly enlarging1080p. */
+    const fit = Math.max(MIN_ZOOM, Math.min(1.15, innerWidth / BASE, Math.max(1, innerHeight / BASE_H)));
     const room = Math.max(fit, Math.min(innerWidth / MIN_PAGE_W, innerHeight / MIN_PAGE_H));
     return Math.max(MIN_ZOOM, Math.min(fit * pref, pref > 1 ? room : Infinity)); };
   DQ.zoomFor = zoomFor;
   const apply = () => {
-    /* fit the 1920 × 1080 design by whichever side is tighter, so ultrawide screens do not blow the interface up
-       (3440 × 1440 is 133%, not 179%) and the extra width goes to the layout; then the player's Interface size choice */
+    /* Fit laptops, cap default enlargement at115%, then respect Interface size.
+       Larger windows expose useful additional layout space instead of only increasing zoom. */
     const pref = DQ.S && DQ.S.settings && +DQ.S.settings.uiScale || 1;
     const desk = innerWidth > 860;
     const z = zoomFor(pref);
     DQ.zoom = z; root.style.zoom = z === 1 ? '' : String(z);
     const h = innerHeight / z, w = innerWidth / z;
     root.style.setProperty('--vh', h / 100 + 'px'); root.style.setProperty('--vh100', h + 'px'); root.style.setProperty('--vw100', w + 'px');
+    root.classList.toggle('density-roomy', desk && w >= 2100 && h >= 1150);
+    root.classList.toggle('density-expansive', desk && w >= 2800 && h >= 1400);
     root.classList.toggle('scaled', desk); root.classList.toggle('short', desk && h < 1000);
     root.classList.toggle('ui-enlarged', desk && pref > 1); root.classList.toggle('ui-largest', desk && pref >= 1.3);
     /* between short and the full 1080 (a 1536 x 864 laptop at the 85% floor, a maximised browser at 1920): the combat

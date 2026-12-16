@@ -1,3 +1,17 @@
+## Approved visual audit rollout -16 December2026
+
+Owner approved the full concept gallery and implementation in recommended order. Implemented shared route/title cleanup, Farm focused pen tabs, Scholarship tiers/slots, sparse skill workspaces, then high-resolution density. Existing art only; no gameplay costs/progression/saves changed.
+
+- Active fights omit duplicate foe/area title; health-bar identification and readiness/actions remain. Source/return controls are transparent, shadowed and labelled; planting/material selection controls are not blanket-restyled.
+- Farm: owned-pen tabs with live total produce counts; one active integer-scale yard (2-8x); transparent animal hit targets/focus. Care and market separate, Collect all still in header. Next pen build is an explicit disclosure, no species restrictions. Saved animal ownership/capacity unchanged.
+- Scholarship: original book emblem + tier numeral/level/progress, studies list alongside selected benefit/cost/action and active/free slots; narrow layout stacks slots. No new tier artwork invented.
+- Magic, Melee/Ranged and trials use full-width workspaces, selected original art and real effect/next-level context. Enchanting separates worn item title, operation and stat deltas.
+- High-resolution default zoom caps at115%, then adds actual layout room and extra known-card columns; Interface size remains multiplicative. Baseline1920 and compact laptop behavior retained.
+
+Verification:133engine checks; visual-rollout7desktop/Retina/enlarged layouts;21skill routes at7layouts (147default states, zero page errors/horizontal viewport overflow); boss-density8cases; quest/combat6cases; controls3cases; Farm5checks; farm-scene; study/ranch2sizes; real farm/craft/enchant3sizes; combat arts/trials; skill-materials; study-leads. Matched actual-game1920 captures with granted55levels/coins/items, not progression/native validation. Quest tile test now distinguishes actual navigation tiles in expanded combat from ability selections.
+
+Type-scale source audit stops on19literal font declarations already present in unchanged main control_language.css (verified against origin/main); not introduced here. Historical incomplete full-suite and roadmap caveats below remain. Do not restart full suite automatically in the2GB sandbox.
+
 ## Adaptive boss information pilot -16 December2026
 
 Owner approved entry + preparation + reward/payoff, boss first and game-wide audit next. Existing56px boss card now has:
