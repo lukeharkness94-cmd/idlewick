@@ -145,10 +145,10 @@ if (DQ.bonus) { const b0 = DQ.bonus; DQ.bonus = (...a) => { const b = b0(...a); 
 const guideHtml = sk => { const list = ORDER[sk]; if (!list || !S() || (DQ.skillUnlocked && !DQ.skillUnlocked(sk))) return '';
   const cur = list.find(s => DQ.depthSysState(sk, s.id) === 'open'); if (!cur) return '';
   const g = GUIDE[cur.id] || {}, r = g.recipe && D.RECIPES[g.recipe];
-  if (r && lvl(r.skill) < r.lvl) return ''; /* the recipe itself waits a level or so: the guide comes with it */
+  const recipeLocked = r && lvl(r.skill) < r.lvl;
   const nx = list[list.indexOf(cur) + 1], waiting = nx && DQ.depthSysState(sk, nx.id) === 'next';
   const f = giverOf(sk), face = f && DQ.folkPortrait ? DQ.folkPortrait(f.n, 32, 'dp-face') : '';
-  const btn = r && UI.DO && UI.DO.skillrecipe ? `<button class="btn sm" data-do="skillrecipe" data-a="${esc(r.id)}">${esc(r.name)}</button>` : '';
+  const btn = r && UI.DO && UI.DO.skillrecipe ? `<button class="btn sm" data-do="skillrecipe" data-a="${esc(r.id)}" ${recipeLocked?'disabled':''}>${esc(r.name)}${recipeLocked?` · ${esc(D.SK[r.skill].name)} ${r.lvl}`:''}</button>` : '';
   return `<div class="dp-guide" data-dpk="guide:${esc(cur.id)}" role="note" aria-label="${esc(`New: ${nameOf(cur.id)}`)}">${face}<span class="dp-gtxt"><b>New: ${esc(nameOf(cur.id))}</b><span class="dp-gsay">${esc(DQ.depthGuideLine(sk, cur.id))}</span>${waiting ? `<small class="dp-gnext">Next up: <b>${esc(nameOf(nx.id))}</b> · ${esc(todoOf(cur.id))} to open it</small>` : ''}</span>${btn}</div>`; };
 UI.depthGuideHtml = guideHtml;
 if (UI.depthBlock) { const db0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {}) => { const h = db0(sk, key, o); if (o.part === 'choices') return h; const g = guideHtml(sk); if (!g) return h;

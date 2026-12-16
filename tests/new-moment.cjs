@@ -88,7 +88,9 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
       Q.notify({ kind: 'level', skill: 'fishing', from: 9, to: 30, key: 'lvl:fishing', title: 'Fishing 30' });
       return [document.querySelector('.um-name')?.innerText, ...Q.pendingUnlocks()];
     });
-    assert.ok(levels.some(k => k?.includes('Nets')), JSON.stringify(levels));
+    /* Nets are ordinary content, not a system moment (owner, 15 Dec 2026). */
+    assert.ok(!levels.some(k => k?.includes('Nets')), JSON.stringify(levels));
+    assert.ok((await q.evaluate(()=>DQ.newUnlocks('fishing'))).some(x=>/Nets/.test(x.name)), 'Nets remain visibly New outside the system-moment queue');
     assert.ok(!levels.some(k => /Fish pots|More bait choices/.test(k)), JSON.stringify(levels));
     assert.ok(levels.includes('lvl:fishing') || levels[0] === 'Bait', JSON.stringify(levels));
     assert.deepEqual(errors, []);

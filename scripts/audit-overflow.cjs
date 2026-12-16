@@ -20,7 +20,7 @@ const SIZES = (process.env.SIZES || '1440x900,1280x720,390x844').split(',').map(
       Q.give('feather', 15265); if (S.farm) { S.farm.pensBought = 2; S.farm.animals = [{ id: 'hen', name: 'Henrietta', stored: 5, fed: Date.now(), t: Date.now() }]; }
       for (const c of D.CROPS.slice(0, 3)) Q.give('seed_' + c.id, 3153);
       S.coins = 25000; Q.fxDirty && Q.fxDirty(); Q.ui.renderDock && Q.ui.renderDock(); for (let i = 0; i < 12; i++) Q.closeModal();
-      return Object.keys(Q.ui.V); });
+      return [...new Set([...Object.keys(Q.ui.V),...Object.values(D.SK).map(s=>s.page)])].filter(Boolean); });
     /* UISCALE=1.3: the same sweep at a Settings → Interface size step (desktop) */
     if (+process.env.UISCALE) await p.evaluate(u => { DQ.S.settings.uiScale = u; DQ.applyScale(); DQ.ui.fitDock && DQ.ui.fitDock(); DQ.ui.render(true); }, +process.env.UISCALE);
     const only = process.env.PAGES ? process.env.PAGES.split(',') : null;

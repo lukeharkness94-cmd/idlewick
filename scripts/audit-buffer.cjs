@@ -96,7 +96,7 @@ const scan = (min) => {
       for (const id of ['arrow_bronze', 'bronze_sword', 'iron_sword', 'bow_oak', 'staff_oak', 'bronze_helm', 'iron_body', 'bread', 'raw_shrimp', 'log_normal', 'ore_copper', 'bar_bronze', 'rune', 'seed_potato', 'string'])
         if (D.ITEMS[id]) Q.give(id, 12);
       S.coins = 25000; Q.fxDirty && Q.fxDirty(); Q.ui.renderDock && Q.ui.renderDock(); for (let i = 0; i < 12; i++) Q.closeModal();
-      return Object.keys(Q.ui.V); });
+      return [...new Set([...Object.keys(Q.ui.V),...Object.values(D.SK).map(s=>s.page)])].filter(Boolean); });
     const run = async (label, prep) => { const r = await p.evaluate(async ([prep, min, src]) => { for (let i = 0; i < 6; i++) DQ.closeModal(); try { eval(prep); } catch (e) { return { err: String(e) }; }
       await new Promise(res => setTimeout(res, 450));
       // A slow paint can start the laptop drawer's slide after the settle delay.
@@ -106,8 +106,8 @@ const scan = (min) => {
       if (r.err) { found.push({ size: `${w}x${h}`, page: label, kind: 'error', el: '', other: r.err, gap: 0 }); return; }
       for (const x of r.out) found.push({ size: `${w}x${h}`, page: label, ...x });
       if (r.out.length && process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/buffer-${label.replace(/\W/g, '_')}-${w}x${h}.png` }); };
-    for (const page of pages) await run(page, `DQ.go(${JSON.stringify(page)}); DQ.ui.render(true)`);
-    for (const key of ['boss', 'prep', 'loot']) await run('combat:' + key, `DQ.go('combat'); DQ.ui.render(true); DQ.ui.DO.combatmore(${JSON.stringify(key)})`);
+    for (const page of pages.filter(v=>!process.env.PAGES||process.env.PAGES.split(',').includes(v))) await run(page, `DQ.go(${JSON.stringify(page)}); DQ.ui.render(true)`);
+    for (const key of (process.env.PAGES ? [] : ['boss', 'prep', 'loot'])) await run('combat:' + key, `DQ.go('combat'); DQ.ui.render(true); DQ.ui.DO.combatmore(${JSON.stringify(key)})`);
     await p.close();
   }
   await b.close();

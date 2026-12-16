@@ -994,7 +994,7 @@ const lzSide = o => s => { const m = lzMats(s, o), G = o.G, g = 58, by = G.by, b
   if (o.sig) o.sig(s, m, 'side');
   s.outline();
   if (o.claws !== false) { toes(s, G.sh + 2.6, g + .4, 3, 1, '#1a1010'); toes(s, G.hip + 5, g + .4, 3, 1.1, '#1a1010'); toes(s, G.sh + 5.6, g + .4, 2, 1, '#1a1010'); }
-  else { stroke(s, G.sh + 1.4, g - .4, G.sh + 1.4, g + .2, m.skinD, .2); stroke(s, G.hip + 3.4, g - .4, G.hip + 3.4, g + .2, m.skinD, .2); }
+  else { stroke(s, G.sh + 1.4, g - .4, G.sh + 1.4, g + .2, mix(o.skin, '#100810', .35), .2); stroke(s, G.hip + 3.4, g - .4, G.hip + 3.4, g + .2, mix(o.skin, '#100810', .35), .2); }
   const ex = o.blunt ? G.hb + 5 : G.hb + 3.4; eye(s, ex, by - br * .45, Object.assign({ rx: 1, ry: .9, look: .3 }, o.eye || {}));
   stroke(s, G.hb + 3, by + br * .35, G.sn - .6, by + br * .1, '#1a1010', .3); fe(s, G.sn - 1, by - .6, .35, .3, '#1a1010');
   if (o.mark) o.mark(s, m, 'side'); };
@@ -1018,7 +1018,7 @@ const lzFront = o => s => { const m = lzMats(s, o), G = o.G, g = 58, by = G.by, 
   for (const d of [-1, 1]) socket(s, m.skin, 32 + d * (hw - 1.4), by - br * .4, 1.3, 1.1);
   s.outline();
   for (const d of [-1, 1]) { if (o.claws !== false) { toes(s, 32 + d * 14.2, g + .4, 3, 1.1, '#1a1010'); toes(s, 32 + d * 10.6, g + .4, 2, 1, '#1a1010'); }
-    else stroke(s, 32 + d * 14.2, g - .5, 32 + d * 14.2, g + .2, m.skinD, .2); }
+    else stroke(s, 32 + d * 14.2, g - .5, 32 + d * 14.2, g + .2, mix(o.skin, '#100810', .35), .2); }
   for (const d of [-1, 1]) eye(s, 32 + d * (hw - 1.4), by - br * .4, Object.assign({ rx: 1, ry: .9 }, o.eye || {}));
   stroke(s, 32 - hw + 1.2, by + br * .55, 32 + hw - 1.2, by + br * .55, '#1a1010', .3); fe(s, 31, by - .2, .3, .3, '#1a1010'); fe(s, 33, by - .2, .3, .3, '#1a1010');
   if (o.mark) o.mark(s, m, 'front'); };

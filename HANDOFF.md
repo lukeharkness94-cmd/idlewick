@@ -2,6 +2,33 @@
 
 This repository contains the current game source and the generated `Play Idlewick.html`. It supersedes the older imported dashboard layout. The user wants to continue in Codex Cloud from Windows.
 
+## Desktop consistency review - 16 December 2026
+
+This pass implements the approved consistency fixes, not a replacement UI or a balance update. Source and generated single-file game are delivered together. Ordinary unlocks retain small notices and persistent New choices; genuinely new systems retain their larger moments.
+
+### Changes
+
+- Projects show actual held / remaining materials, Used labels and delivered progress. Source actions stay separate from Deliver. Ship parts show fitted progress, actual held / remaining counts and separate source / Fit actions. Fitting costs use the shared passive requirement tile.
+- Unlock requirement totals are not capped at the required amount. Drill cards display their actual modified duration and offer equipment navigation if the weapon is missing. Recipe depth guidance remains visible behind level gates.
+- Work-rig impacts align to the rendered 20-frame cycle, including archery target and bag impact feedback. Background asset prefetch retries rather than remaining permanently suppressed.
+- Contrast, locked-choice text, button spacing, item-use row spacing and the full-backpack warning are corrected. Existing tabs retain their roles and selection state; mixed tab groups gain valid wrappers, hidden decoration no longer gains tooltip focus, and page/achievement scrolling is keyboard accessible.
+- Fixed a real Skilled beasts render crash: salamander toe strokes passed a numeric material index as a fixed colour. They now use the intended dark skin colour.
+
+### Verification and limits
+
+- 133 engine regression checks passed on the final game. Six release-focused files passed without retries: project-tracker, unlock-routing, shipyard, skill-materials, unlock-new and creature-polish-6. Other focused motion, scene, readability, scale and reduced-effects checks passed separately.
+- Final axe scan: 41 standalone page states, zero reported violations and zero page exceptions. Earlier expanded scan covered 143 page/tab states; remaining contrast findings were fixed and targeted rechecked, including all 31 Shop states. A separate full-backpack warning check returned zero violations. This is automated fixture coverage, not a blanket accessibility certification.
+- Buffer/overflow sweeps: 41 generic pages at 1920x1080, 2560x1440 and 1280x720, plus specialised layouts. Final repeat on Projects, Sailing, Cooking and Crafting: zero controls within the audit's 6px threshold and zero overflow findings. Alternate-tab buffer coverage is not exhaustive.
+- Rendered all 1,234 catalogue destination handlers in-browser without starting work or spending items. Initial Beastmastery render errors exposed the salamander bug; all 28 Beastmastery routes passed after its fix. Twelve representative destination buttons were physically clicked; do not claim every notice was pointer-clicked.
+- All 29 work rigs passed 20-frame finite/contact rendering and beat-grid checks. Active scene checks covered ordinary gathering/artisan rigs, melee/ranged drills, Athletics bag/dodge/recovery, capture, sailing, burglary, heist, charted exploration, hunting and growing-crop hoeing, including return navigation. Capture is action-phase based and did not show all 20 frames during the short sample. Do not equate numerical frame coverage with a human playtest.
+- Inspected representative Projects, Sailing, Cooking and Melee screens at 1920x1080, 1280x720, QHD, ultrawide, 4K and 1440x900 at 2x density (24 captures). Fixtures grant levels, coins and sometimes items; not first-hour pacing evidence. More spare space remains on Sailing and combat techniques; do not redesign them without owner approval.
+- Reviewed 88 skill/level states (22 skills at levels 1, 15, 50 and 99). Most decisions have visible actions or explicit prerequisites. These fixtures raise levels without completing projects or granting discoveries, so unchanged low-level lists are not evidence of missing content. Farming seed choices require owned seeds, Enchanting is gear/rank driven and Beastmastery has separate Capture/pen tabs. Defence/Health share combat rather than dedicated decision pages. Potential future improvement: clearer passive-skill benefits and later-rank preview; this was not silently invented in a consistency pass.
+- The initial 201-file suite on the earlier snapshot was NOT clean: 174 passed, 15 flaky and 12 failed. Subsequent isolated reruns cleared affected layout/notification/polish failures. Full script-removal workers terminated twice without a result; its base maths/29 safe defaults and targeted removals of review_accessibility, work_rig, ui_meta and shipyard passed. ui-effects failed once at holdline offline; unmodified main subsequently passed all 53 effects/16 tricks. Final current-build retry failed at keen forecast instead of holdline. Both are unresolved intermittent effect assertions; baseline main passed, which does not prove the current failures harmless. No effect/gameplay logic was changed to hide either assertion. Never report the entire suite green from these partial reruns. Owner-reserved boss-auto, ui-journeys and ui-adventure were excluded.
+
+### Playing
+
+Download `Play Idlewick.html` from main using GitHub's raw-download button, keep it in a permanent folder and open it in a desktop browser. No server or installation is required. Before replacing a played copy, use Settings > Save data to export a backup, then import if needed. Continue using the same browser and file location.
+
 ## Unlock notification revision - 15 December 2026
 
 Owner chose small notices plus New identifiers for ordinary unlocks, even on the skill page. Full on-skill moments remain for genuinely new systems and skills. `js/fx.js` classifies numeric `feature:<skill>:<level>:<name>` catalogue entries as toast; non-catalogue system announcements retain their existing treatment. `js/unlock_new.js` stores earned/unacknowledged entries in the existing `seen` map, shows named New choices on the relevant skill page across catalogue tabs and marks matching visible cards. Only explicit selection clears a marker; rendering, automatic task choice and visiting a tab/page do not. The New choices open read-only unlock destinations, never start work or equip gear. No prior content is retrospectively labelled New.

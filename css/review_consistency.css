@@ -1,0 +1,61 @@
+@layer refinements{
+/* Desktop consistency review: readable ink on every light material, with breathing room for real actions. */
+:root{--parch-mute:#454b51!important;--ctl-mute:#454b51!important;--mute:#454b51!important;--good:#24551e!important;--parch-good:#24551e!important;--bad:#8b251b!important;--parch-bad:#8b251b!important;--brass-hi:#28577e!important}
+:root:root:root .gear-verdict.up{color:#24551e!important}
+:root:root:root .gear-verdict.down{color:#8b251b!important}
+:root:root:root .gear-cmp em{color:#23272c!important}
+:root:root:root .choice-state,:root:root:root .lr-cats .lr-c-count,:root:root:root .lr-cats small.mono{color:#454b51!important;opacity:1}
+:root:root:root #combatnav .combat-menu-level{background:transparent!important;color:#23272c!important;opacity:1}
+:root:root:root [data-do="huntground"],:root:root:root [data-do="journeytask"]{color:#23272c!important;background:#f6f6f3!important}
+:root:root:root .starter-weapon{color:#f6f6f3}
+:root:root:root .yard-cost{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+:root:root:root .yard-part{align-items:center;gap:12px;flex-wrap:wrap}
+:root:root:root .yard-part>span:first-child{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+:root:root:root .yard-part .btnrow,:root:root:root .bundle-option .btnrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+:root:root:root .bundle-option>span:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+:root:root:root .bundle-option small{font-family:var(--f-body);color:var(--mute)}
+:root:root:root .btnrow{gap:8px}
+
+}
+@layer refinements{
+:root:root:root .fight-supply{background:#3c4a59!important;color:#fff!important}
+:root:root:root .fight-supply>span{color:#fff!important}
+}
+@layer refinements{:root:root:root .dp-on{color:#234a6b!important}}
+@layer refinements{
+:root:root:root #combatnav .combat-menu-level{color:#fff!important}
+:root:root:root .gl-at,:root:root:root .hl-name,:root:root:root .lr-cats small{opacity:1!important;color:#454b51!important}
+:root:root:root .tc-foundation{color:#23272c!important}
+:root:root:root .ath-k{color:#234a6b!important}
+}
+@layer refinements{:root:root:root .illustrated-card.missing .choice-state{color:#723324!important}:root:root:root .hunt-lure.miss{opacity:1!important}}
+@layer refinements{
+:root:root:root #combatnav .combat-entry.on .combat-menu-level{color:#23272c!important}
+:root:root:root #view .lr-cat.locked{opacity:1!important}
+:root:root:root .gl-step{opacity:1!important}
+}
+@layer refinements{:root:root:root .guide-ladder li.later{opacity:1!important}}
+@layer refinements{:root:root:root .dp-gnext{color:#23272c!important;opacity:1!important}}
+@layer refinements{
+:root:root:root .barber-cut.locked,:root:root:root .tr-card.locked{opacity:1!important}
+:root:root:root .item-deltas em{color:#23272c!important}
+:root:root:root .capture-trust .now{color:#fff!important}
+:root:root:root .activity-detail .linkish+.linkish{margin-left:4px}
+}
+@layer refinements{:root:root:root .cmprow em{color:#23272c!important}}
+@layer refinements{:root:root:root .unlock-list .linkish+.linkish,:root:root:root li.u-project .linkish+.linkish,:root:root:root li.u-capture .linkish+.linkish{margin-left:8px!important}}
+@layer refinements{
+:root:root:root .barber-cut.locked *,:root:root:root .tr-card.locked *{color:#454b51!important}
+}
+@layer refinements{
+:root:root:root #view .item-uses li{column-gap:12px!important;row-gap:12px!important}
+:root:root:root #view .item-uses li .linkish{margin-inline:4px!important}
+:root:root:root #hud .h-btns{margin-left:12px!important}
+}
+@layer refinements{:root:root:root #view .item-uses{gap:12px!important}}
+@layer refinements{:root:root:root .tailor-piece.locked *{color:#454b51!important}}
+@layer refinements{
+:root:root:root .packbar{background:#f6f6f3!important;color:#23272c!important}
+:root:root:root .packbar .pk-t,:root:root:root .packbar .pk-t small{color:#454b51!important}
+:root:root:root .packbar .btn:not(.primary){color:#23272c!important}
+}

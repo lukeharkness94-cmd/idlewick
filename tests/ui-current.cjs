@@ -149,10 +149,10 @@ const fs=require('node:fs');
   });
   await page.waitForTimeout(400);
   await page.evaluate(()=>DQ.addXp('fishing',1,{raw:true}));
-  /* A new catch revealed on its own page gets a celebration. The level stays in the bell. */
+  /* Ordinary catches use small notices plus New markers (owner, 15 Dec 2026). */
   assert.ok(await page.locator('#notes .note.level').count()<=1);
-  assert.equal(await page.locator('.modal .lr-unlock').count(),1);
-  assert.match(await page.locator('.modal').innerText(), /Sardine/i);
+  assert.equal(await page.locator('.modal .lr-unlock').count(),0);
+  assert.ok((await page.evaluate(()=>DQ.newUnlocks('fishing'))).some(x=>/Sardine/i.test(x.name)));
   await page.evaluate(()=>DQ.closeModal());
   const levelNote=await page.evaluate(()=>{const e=DQ.noteLog.find(e=>e.o.key==='lvl:fishing');return e?{title:e.o.title,text:e.o.text||''}:null;});
   assert.ok(levelNote,'the level-up is recorded in the bell');assert.ok((levelNote.title+' '+levelNote.text).includes('Sardine'),JSON.stringify(levelNote));

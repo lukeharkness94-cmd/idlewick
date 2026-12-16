@@ -113,10 +113,10 @@
       '<p>Shallow keel · 15% shorter voyages <button class="btn sm" data-do="crossrecipe" data-a="build_shallow_refit">Build at the workshop</button></p>' : '';
     const upgrades = Object.entries(gear).map(([key,g]) => {
       const owned = fittings(id)[key], cost = fittingCost(id,key);
-      const price = Object.entries(cost).map(([k,n]) => Q.esc(D.ITEMS[k].name) + ' ' + Math.min(Q.have(k),n) + '/' + n).join(' · ');
+      const price = Object.entries(cost).map(([k,n]) => UI.needTile(k,n,Q.have(k))).join('');
       const level = fittingLevel(id,key);
       const ready = Q.lvl('sailing') >= level && Object.entries(cost).every(([k,n])=>Q.have(k)>=n);
-      return `<p><b>${g.name}</b> · ${g.effect} ${owned ? 'Fitted' : `<button class="btn sm" data-do="yardupgrade" data-a="${id}" data-b="${key}" ${ready?'':'disabled'}>Fit · Sailing ${level} · ${price}</button>`}</p>`;
+      return `<p><b>${g.name}</b> · ${g.effect} ${owned ? 'Fitted' : `<span class="yard-cost needs">${price}</span><button class="btn sm" data-do="yardupgrade" data-a="${id}" data-b="${key}" ${ready?'':'disabled'}>Fit · Sailing ${level}</button>`}</p>`;
     }).join('');
     const hands = Object.entries(crew).filter(([,job])=>Q.townUnlocked(job.town)).map(([key,job]) =>
       `<p><b>${job.name}</b> · ${job.effect} <button class="btn sm" data-do="yardcrew" data-a="${key}" data-b="${onCrew(key)?'dismiss':'hire'}" ${!onCrew(key)&&Q.S.coins<job.cost?'disabled':''}>${onCrew(key)?'Dismiss':'Hire · '+job.cost+' coins'}</button></p>`).join('');
@@ -232,7 +232,7 @@
     const rows = partsFor(id).map(({ item, name: part, count }, i) => {
       const fitted = Q.have(id) ? count : Q.S.shipyard?.[id]?.[i] || 0;
       const available = Math.min(count - fitted, Q.have(item));
-      return `<div class="phead yard-part"><span>${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)} · ${Q.esc(D.ITEMS[item].name)} · ${fitted}/${count}</span>${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : (UI.routeChip?.(item) || '')}</div>`;
+      return `<div class="phead yard-part"><span>${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)} · ${Q.esc(D.ITEMS[item].name)} · ${fitted}/${count} fitted <small>· ${Q.have(item)} / ${count-fitted} in pack · Used</small></span><span class="btnrow">${fitted < count ? UI.routeChip?.(item) || '' : ''}${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
     }).join('');
     const drawing = Q.pixelArt.townBoat(selected[2], selected[6]);
     const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');

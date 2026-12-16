@@ -514,14 +514,14 @@ addEventListener('keydown', e => { if (e.key === 'Shift') { shiftHeld = true; if
 addEventListener('keyup', e => { if (e.key === 'Shift') shiftHeld = false; });
 addEventListener('blur', () => { shiftHeld = false; });
 function initTips() {
-  tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl);
+  tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.setAttribute('role', 'tooltip'); tipEl.hidden = true; document.body.appendChild(tipEl);
   const show = (t, x, y) => {
     if (t.matches('.lw-dd-btn[aria-expanded="true"]')) return;
     if(t.closest('.blackout,.sil'))return hide();
     const v = t.dataset.tip; const i = v.indexOf(':'), kind = v.slice(0, i), arg = v.slice(i + 1);
     let html = kind === 'text' ? esc(arg) : (DQ.tips[kind] ? DQ.tips[kind](arg, t) : ''); if (!html) return hide();
     clearTimeout(tipLeaveTimer);tipEl.setAttribute('role','tooltip');
-    tipEl.innerHTML = html; tipEl.classList.add('on'); t.setAttribute('aria-describedby', [t.getAttribute('aria-describedby'), 'tip'].filter(Boolean).join(' '));
+    tipEl.innerHTML = html; tipEl.hidden = false; tipEl.classList.add('on'); t.setAttribute('aria-describedby', [t.getAttribute('aria-describedby'), 'tip'].filter(Boolean).join(' '));
     /* two speeds (owner, 7 Dec 2026): a card with more than its name shows the name first and the rest a moment later;
        Shift, or reaching it by keyboard, shows it all at once */
     clearTimeout(tipFullTimer); const brief = x !== null && !shiftHeld && tipEl.children.length > 1; tipEl.classList.toggle('brief', brief); place(x, y, t);
@@ -534,7 +534,7 @@ function initTips() {
     if (py + r.height > innerHeight - 8) py = (x === null ? tr.top - r.height - 8 : y - r.height - 14); if (py < 8) py = 8;
     tipEl.style.transform = `translate(${DQ.toPage(px)}px,${DQ.toPage(py)}px)`;
   };
-  const hide = () => { clearTimeout(tipLeaveTimer);clearTimeout(tipTimer);clearTimeout(tipFullTimer); if(tipTarget){const ids=(tipTarget.getAttribute('aria-describedby')||'').split(' ').filter(x=>x&&x!=='tip');if(ids.length)tipTarget.setAttribute('aria-describedby',ids.join(' '));else tipTarget.removeAttribute('aria-describedby');} tipTarget = null; tipEl.classList.remove('on'); };
+  const hide = () => { clearTimeout(tipLeaveTimer);clearTimeout(tipTimer);clearTimeout(tipFullTimer); if(tipTarget){const ids=(tipTarget.getAttribute('aria-describedby')||'').split(' ').filter(x=>x&&x!=='tip');if(ids.length)tipTarget.setAttribute('aria-describedby',ids.join(' '));else tipTarget.removeAttribute('aria-describedby');} tipTarget = null; tipEl.classList.remove('on'); tipEl.hidden = true; };
   document.addEventListener('mouseover', e => {
     if(e.target.closest('#tip')){clearTimeout(tipLeaveTimer);return;}
     const t = e.target.closest('[data-tip]'); if (t === tipTarget){clearTimeout(tipLeaveTimer);return;} hide();
@@ -549,7 +549,7 @@ function initTips() {
   document.addEventListener('focusout',e=>{if(!e.relatedTarget?.closest?.('#tip'))hideSoon();});
   // Keyboard focus exposes static information too. On touch, hold an action for information;
   // releasing after a hold never also buys, equips or starts that action.
-  DQ.prepareTips = root => { if(!root)return;root.querySelectorAll('[data-tip]').forEach(t=>{if(!t.matches('button,a,input,[tabindex]')&&!t.closest('button,a'))t.tabIndex=0;}); };
+  DQ.prepareTips = root => { if(!root)return;root.querySelectorAll('[data-tip]').forEach(t=>{if(t.closest('[aria-hidden="true"],.blackout,.sil'))return;if(!t.matches('button,a,input,[tabindex]')&&!t.closest('button,a'))t.tabIndex=0;}); };
   let held=null,holdTimer=0,heldAt=0,origin=null;
   document.addEventListener('pointerdown', e=>{if(e.pointerType!=='touch')return;const t=e.target.closest?.('[data-tip]');if(!t||!DQ.S.settings.tips)return;origin=[e.clientX,e.clientY];holdTimer=setTimeout(()=>{tipTarget=t;show(t,null,null);held=t;heldAt=Date.now();},480);},{passive:true});
   document.addEventListener('pointermove',e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>10){clearTimeout(holdTimer);origin=null;}},{passive:true});

@@ -150,7 +150,7 @@ SPEC.mine = { lean: 'chop', beatMs: 1200, beats: [{ at: .4, sfx: 'mine', fx: 'sp
   draw(p, g, c) { const B = [p.hx, p.hy], tip = TOOL.pick(g.front, at(B, p.a, -1), p.a, c.metal); if (!c.wipe) arm(g.front, 'near', B, c.look, 0); arm(g.back, 'far', at(B, p.a, p.g2), c.look, 0); return tip; } };
 /* Fishing (float and rod, no reel): back-cast over the shoulder, forward cast, the float lands; wait with the rod tip
    up; the float dips, a quick lift of the rod sets the hook, and the fish is swung in. One cycle per catch. */
-SPEC.fish = { lean: 'cast', mode: 'action', ground: 27, beats: [{ at: .24, sfx: 'plop', fx: 'ripple' }, { at: .8, sfx: 'splash', fx: 'splash' }], wipe: [.34, .62], contact: 'free', stand: 46, rest: .5,
+SPEC.fish = { lean: 'cast', mode: 'action', ground: 27, beats: [{ at: .25, sfx: 'plop', fx: 'ripple' }, { at: .8, sfx: 'splash', fx: 'splash' }], wipe: [.34, .62], contact: 'free', stand: 46, rest: .5,
   keys: [K(0, { hx: 15, hy: 20, a: -30, f: 0, dip: 0 }), K(.12, { hx: 12, hy: 16, a: -105, f: 0, dip: 0 }, 'out'), K(.22, { hx: 17, hy: 20, a: -12, f: 0, dip: 0 }, 'in'), K(.24, { hx: 17, hy: 20, a: -14, f: 1, dip: 0 }, 'out'), K(.34, { hx: 15, hy: 21, a: -20, f: 1, dip: 0 }, 'io'), K(.7, { hx: 15, hy: 21, a: -21, f: 1, dip: 0 }, 'io'), K(.76, { hx: 15, hy: 21, a: -19, f: 1, dip: 2 }, 'in'),
     K(.8, { hx: 14, hy: 19, a: -38, f: 1, dip: -1 }, 'in'), K(.92, { hx: 13, hy: 18, a: -50, f: 2, dip: 0 }, 'out'), K(1, { hx: 15, hy: 20, a: -30, f: 0, dip: 0 }, 'io')],
   draw(p, g, c) { const B = [p.hx, p.hy], tip = TOOL.rod(g.front, at(B, p.a, -3), p.a);
@@ -206,7 +206,7 @@ SPEC.smelt = { lean: 'pump', beatMs: 1200, beats: [{ at: .4, sfx: 'bellows', fx:
     arm(g.back, 'far', H2, c.look, 0); if (!c.wipe) arm(g.front, 'near', H1, c.look, 0); return [27, 29]; } };
 /* Carpentry: the board across two trestles at belt height, the left hand pins it down beside the line, the right arm
    saws like a piston from the shoulder, blade at about 45 degrees: the push cuts, the pull returns light. */
-SPEC.saw = { lean: 'saw', beatMs: 1200, beats: [{ at: .12, sfx: 'saw', fx: 'dust' }, { at: .6, sfx: 'sawback' }], wipe: [.5, .58], contact: 'station', station: 'trestle', stand: 20, rest: .5,
+SPEC.saw = { lean: 'saw', beatMs: 1200, beats: [{ at: .15, sfx: 'saw', fx: 'dust' }, { at: .6, sfx: 'sawback' }], wipe: [.5, .58], contact: 'station', station: 'trestle', stand: 20, rest: .5,
   keys: [K(0, { u: 0 }), K(.12, { u: 0 }, 'hold'), K(.45, { u: 6 }, 'io'), K(.6, { u: 6 }, 'hold'), K(.92, { u: 0 }, 'io'), K(1, { u: 0 }, 'hold')],
   draw(p, g, c) { const a = 42, B = at([12.5, 15.5], a, p.u); TOOL.saw(g.back, B, a, STEEL); arm(g.back, 'far', B, c.look, 0); if (!c.wipe) arm(g.front, 'near', [18, 21], c.look, 0); return at(B, a, 9); } };
 /* Cooking: a pot hung from an iron tripod over a small fire, stirred with a long wooden spoon so the cook stays out of
@@ -243,12 +243,12 @@ SPEC.survey = { lean: 'sight', beatMs: 3200, beats: [{ at: .6, sfx: 'quill' }], 
   draw(p, g, c) { const F = [p.fx, p.fy]; if (p.w > .5 || p.fx > 20) TOOL.quill(g.back, F, 120); arm(g.back, 'far', F, c.look, 0); if (!c.wipe) arm(g.front, 'near', [p.nx, p.ny], c.look, 0); return [26, 19]; } };
 /* Alchemy: the staff planted in the right hand, the item held out on the left palm; the light gathers and the item
    turns to coin. */
-SPEC.alch = { lean: 'sight', mode: 'action', beats: [{ at: .82, sfx: 'cast', fx: 'flash', replaces: 'cast' }], wipe: [.2, .5], contact: 'free', stand: 22, rest: .1,
+SPEC.alch = { lean: 'sight', mode: 'action', beats: [{ at: .85, sfx: 'cast', fx: 'flash', replaces: 'cast' }], wipe: [.2, .5], contact: 'free', stand: 22, rest: .1,
   keys: [K(0, { nx: 17, ny: 21, sy: 1 }), K(.6, { nx: 18, ny: 19, sy: 0 }, 'io'), K(.82, { nx: 19, ny: 18, sy: -1 }, 'in'), K(1, { nx: 17, ny: 21, sy: 1 }, 'io')],
   draw(p, g, c) { const B = [17, 31 + p.sy]; TOOL.staff(g.back, B, -86, c.orb); arm(g.back, 'far', at(B, -86, 12), c.look, 0); if (!c.wipe) { arm(g.front, 'near', [p.nx, p.ny], c.look, 0); g.front.fix([p.nx + 1, p.ny - 1], '#e6b84a'); } return [p.nx + 1, p.ny - 2]; } };
 /* Hunting: crouched on the trail reading prints; kneel to lay the lure; then up with the spear for the strike, which
    stops short: whether it lands is shown only after the roll. */
-SPEC.hunt = { lean: 'none', mode: 'action', beats: [{ at: .88, sfx: 'swish' }], wipe: null, contact: 'free', stand: 56, rest: .1,
+SPEC.hunt = { lean: 'none', mode: 'action', beats: [{ at: .9, sfx: 'swish' }], wipe: null, contact: 'free', stand: 56, rest: .1,
   posture: t => t < .45 ? 'crouch' : t < .75 ? 'kneel' : 'stand',
   keys: [K(0, { nx: 18, ny: 28, fx: 15, fy: 26, s: 0 }), K(.2, { nx: 19, ny: 30, fx: 15, fy: 26, s: 0 }, 'io'), K(.44, { nx: 18, ny: 29, fx: 15, fy: 26, s: 0 }, 'io'), K(.46, { nx: 19, ny: 30, fx: 20, fy: 30, s: 0 }, 'lin'), K(.74, { nx: 19, ny: 30, fx: 21, fy: 30, s: 0 }, 'io'),
     K(.76, { nx: 15, ny: 21, fx: 12, fy: 21, s: 0 }, 'lin'), K(.84, { nx: 13, ny: 21, fx: 10, fy: 21, s: 0 }, 'out'), K(.88, { nx: 19, ny: 21, fx: 16, fy: 21, s: 1 }, 'in'), K(1, { nx: 16, ny: 21, fx: 13, fy: 21, s: 0 }, 'io')],
@@ -286,15 +286,15 @@ SPEC.pell = { lean: 'chop', beatMs: 1200, beats: [{ at: .4, sfx: 'wood', fx: 'ch
     return wt === 'warhammer' ? tip : at(B, p.a, wt === 'dagger' ? 6 : 12); } };
 /* Archery practice: side-on to the butt, the bow arm out at the target, the string drawn to the cheek, anchored a
    breath, loosed; the drawing hand follows back past the ear. */
-SPEC.butts = { lean: 'none', gap: 24 /* the archer stands a few paces off the butt (12 Dec 2026), the arrow flies the gap */, beatMs: 1400, beats: [{ at: .62, sfx: 'bow' }, { at: .74, sfx: 'stake', fx: 'dust' }], wipe: [.8, .95], contact: 'edge', station: 'butt', rest: .05,
+SPEC.butts = { lean: 'none', gap: 24 /* the archer stands a few paces off the butt (12 Dec 2026), the arrow flies the gap */, beatMs: 1400, beats: [{ at: .65, sfx: 'bow' }, { at: .75, sfx: 'stake', fx: 'dust' }], wipe: [.8, .95], contact: 'edge', station: 'butt', rest: .05,
   keys: [K(0, { bx: 16, by: 24, ba: -60, dx: 15, dy: 22, n: 0, f: 0 }), K(.15, { bx: 20, by: 16, ba: -90, dx: 20, dy: 16, n: 1, f: 0 }, 'io'), K(.45, { bx: 20, by: 16, ba: -90, dx: 15, dy: 11, n: 1, f: 0 }, 'io'), K(.62, { bx: 20, by: 16, ba: -90, dx: 14, dy: 11, n: 1, f: 0 }, 'lin'),
     K(.63, { bx: 20, by: 16, ba: -90, dx: 12, dy: 11, n: 0, f: 0 }, 'lin'), K(.74, { bx: 20, by: 16, ba: -90, dx: 11, dy: 12, n: 0, f: 1 }, 'out'), K(.85, { bx: 19, by: 18, ba: -80, dx: 13, dy: 18, n: 0, f: 1 }, 'io'), K(1, { bx: 16, by: 24, ba: -60, dx: 15, dy: 22, n: 0, f: 1 }, 'io')],
   draw(p, g, c) { const G = [p.bx, p.by], Nh = [p.dx, p.dy], drawn = p.n > .5; bowDraw(g.front, G, p.ba, c.bowLen, ramp(c.bowCol || '#9b6a3e'), drawn ? [p.dx + 1, p.dy] : null);
     if (drawn) g.front.line([p.dx + 1, p.dy], at([p.dx + 1, p.dy], 0, 14), ramp('#c8a070'));
     if (!c.wipe) arm(g.front, 'near', G, c.look, 0); arm(g.back, 'far', Nh, c.look, 0);
-    if (c.t > .62 && c.t < .74) { const k = (c.t - .62) / .12, x0 = p.bx + 2, x1 = c.edgeX != null ? c.edgeX : x0 + 30, x = lerp(x0, x1 - 12, k); g.front.line([x, 16], [x + 12, 16], ramp('#c8a070')); }
-    else if (c.t >= .74 && c.edgeX != null) g.front.line([c.edgeX - 7, 16], [c.edgeX + 1, 16], ramp('#c8a070'));
-    return [p.bx + 14 + (c.t >= .74 ? 0 : 0), 16]; } };
+    if (c.t >= .65 && c.t < .75) { const k = (c.t - .65) / .10, x0 = p.bx + 2, x1 = c.edgeX != null ? c.edgeX : x0 + 30, x = lerp(x0, x1 - 12, k); g.front.line([x, 16], [x + 12, 16], ramp('#c8a070')); }
+    else if (c.t >= .75 && c.edgeX != null) g.front.line([c.edgeX - 7, 16], [c.edgeX + 1, 16], ramp('#c8a070'));
+    return [c.t >= .75 && c.edgeX != null ? c.edgeX + 1 : p.bx + 14, 16]; } };
 
 /* ---------- Athleticism's gauntlet (js/athletics_data.js): three courses a standing hero can truthfully work at ---------- */
 const ROPE = '#c8b080', WRAP = ramp('#e8dcc0');
@@ -329,7 +329,7 @@ SPEC.jab = { lean: 'jab', beatMs: 1100, beats: [{ at: .2, sfx: 'jab', fx: 'dust'
     K(.6, { nx: 15, ny: 16, fx: 13, fy: 17 }, 'io'), K(.7, { nx: 15, ny: 16, fx: 20.4, fy: 16 }, 'in'), K(.75, { nx: 15, ny: 16, fx: 20.4, fy: 16 }, 'hold'), K(.9, GUARD, 'out'), K(1, GUARD, 'hold')],
   draw(p, g, c) { const F = arm(g.back, 'far', [p.fx, p.fy], c.look, 0); g.back.thick(F, F, WRAP);
     if (!c.wipe) { const N = arm(g.front, 'near', [p.nx, p.ny], c.look, 0); g.front.thick(N, N, WRAP); }
-    return [p.nx + 1, p.ny]; } };
+    return p.fx > p.nx ? [p.fx + 1, p.fy] : [p.nx + 1, p.ny]; } };
 /* The Pendulum (Dodge): stand under the frame with the guard up; the weight swings through where the head was, so the
    hero drops under it (and sways back, the body's lean) twice a swing, once each way. One cycle is one full swing. */
 const SWING_MAX = 62, SWING_LEN = 11, SWING_TOP = -44; /* the weight passes just over a standing head (32 px) and clears a ducked one */
@@ -533,7 +533,7 @@ const idle = typeof requestIdleCallback === 'function' ? f => requestIdleCallbac
 const ahead = rig => { if (calm()) return; const { spec, ctx } = rig, W = spec.wipe, list = [];
   let at = 0; try { at = Q.workCycle ? frameOf(Q.workCycle(rig.act, spec).t) + 2 : 0; } catch (e) { at = 0; } /* from just ahead of where the cycle is */
   for (let j = 0; j < FRAMES; j++) { const i = (at + j) % FRAMES; list.push([i, false]); if (W && i / FRAMES >= W[0] - .03 && i / FRAMES <= W[1] + .08) list.push([i, true]); }
-  const go = () => { if (!rig.sc.isConnected || rig.spec !== spec || document.hidden) return; const job = list.shift(); if (!job) return;
+  const go = () => { if (!rig.sc.isConnected || rig.spec !== spec) return; if(document.hidden){setTimeout(go,250);return;} const job = list.shift(); if (!job) return;
     try { drawFrame(spec, ctx, job[0], job[1]); } catch (e) { return; } if (list.length) idle(go); };
   idle(go); };
 /* where the hero stands: at their stand distance from the station, or so the tool meets the target's edge */
@@ -594,6 +594,8 @@ const show = (rig, t) => {
 const FX = { chips: ['#d8b878', '#a8845a', '#7a5236'], sparks: ['#fff0b0', '#f8c050', '#f08030'], dust: ['#e8d0a0', '#d8b878'], ripple: ['#d8eef4'], splash: ['#d8eef4', '#a8d0e0', '#ffffff'], glint: ['#fff3cf', '#e6b84a'], flare: ['#f8d060', '#f08030'], flash: ['#fff3cf', '#c8b0ff'] };
 const burst = (rig, kind) => {
   if (calm() || !rig.fx || !rig.fx.isConnected || !FX[kind]) return;
+  /* Follow the current impact, not only the first hand/bow pose used to place the rig. */
+  if(['butts','jab'].includes(rig.spec.id)){const f=drawFrame(rig.spec,rig.ctx,Math.max(0,rig.frame),false),p=f.contact;rig.fx.style.left=`calc(50% + ${(rig.bx+p[0])*PX}px)`;rig.fx.style.bottom=((rig.spec.ground||GROUND)+32-p[1])*PX+'px';}
   const cols = FX[kind], n = kind === 'ripple' ? 2 : 5, up = kind === 'dust' || kind === 'chips' ? 1 : -1;
   for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.style.background = cols[i % cols.length]; if (kind === 'ripple' || kind === 'splash') s.classList.add('wide');
     rig.fx.appendChild(s); const dx = (i - n / 2) * (kind === 'sparks' ? 4 : 3) * (kind === 'ripple' ? 3 : 1), dy = kind === 'ripple' ? 0 : -(6 + (i % 3) * 5);

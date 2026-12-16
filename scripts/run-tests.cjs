@@ -33,7 +33,8 @@ const words = args.filter(a => !a.startsWith('--'));
 const python = process.platform === 'win32' ? 'py' : 'python3';
 
 const all = fs.readdirSync(path.join(ROOT, 'tests')).filter(f => f.endsWith('.cjs') && !f.includes('harness')).sort();
-const picked = words.length ? all.filter(f => words.some(w => f.includes(w))) : all;
+const excluded = (process.env.EXCLUDE_TESTS || '').split(',').filter(Boolean);
+const picked = (words.length ? all.filter(f => words.some(w => f.includes(w))) : all).filter(f=>!excluded.includes(f));
 if (!picked.length) { console.error('No tests match ' + words.join(', ')); process.exit(2); }
 
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');

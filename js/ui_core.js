@@ -376,7 +376,7 @@ UI.V.recipes = sk => {
     for(const x of groups){const sec=sectionOf(x);if(sec&&sec!==last){navBody+=`<span class="lr-label">${sec}</span>`;last=sec;}
       navBody+=cat(x,null,x===g,sk,x,'');}
     const subTabs=subs.length>1?`<div class="lr-subtabs" role="group" aria-label="Type">${subs.map(y=>chip(g,y,y===sub,sk+'sub',y).replace(/<span class="rc-art[^"]*">.*?<\/span>(?=<span>)/,'')).join('')}</div>`:'';
-    const nav=`<nav class="lr-cats panel" role="tablist" aria-label="Category"><div class="phead"><h2>${LR_BENCH[sk]}</h2></div>${navBody}<span class="lr-push" aria-hidden="true"></span>${toggle}</nav>`;
+    const nav=`<nav class="lr-cats panel" role="group" aria-label="Category"><div class="phead"><h2>${LR_BENCH[sk]}</h2></div>${navBody}<span class="lr-push" aria-hidden="true"></span>${toggle}</nav>`;
     const h=UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,verb),pc=choices.find(c=>c.id===UI.taskChoice[sk]),pid=pc&&pc.artId,shutP=pc&&pc.locked&&!pc.revealed;
     const portrait=pid&&D.ITEMS[pid]?`<div class="lr-portrait ${shutP?'blackout':''}" aria-hidden="true">${DQ.pixelArt.hasItemBig&&DQ.pixelArt.hasItemBig(pid)?DQ.artImage('item',pid,64,'',''):`<span class="activity-item-art" style="--art-size:64px">${DQ.itemIco(D.ITEMS[pid])}</span>`}</div>`:'';
     return h.replace('<div class="activity-workspace task-panel">',`<div class="activity-workspace task-panel lr-flow lr-recipes">${nav}`)
@@ -393,7 +393,7 @@ UI.V.magic = () => {
   const tab=['Alchemy','Runes','Examination'].includes(UI.tab.magic)&&(UI.tab.magic!=='Examination'||DQ.trialPanel)||UI.tab.magic==='Bounties'&&UI.styleBountyOpen&&UI.styleBountyOpen('magic')?UI.tab.magic:'Spellbook',level=DQ.lvl('magic'),alchemy=DQ.alchSpell();
   const tabIco=t=>t==='Alchemy'?ico('coin'):t==='Spellbook'?ico('book'):t==='Examination'?ico('trophy'):t==='Bounties'?ico('quest'):DQ.itemIco(D.ITEMS.rune);
   const header = `<header class="panel magic-heading">
-    <div class="magic-progress">${DQ.artImage('skill','magic',32)}<div><h2>Magic <span data-b="lvl:magic"></span></h2><span class="bar" aria-label="Magic XP"><i data-b="xpbar:magic"></i></span><small data-b="xpline:magic"></small></div></div>
+    <div class="magic-progress">${DQ.artImage('skill','magic',32)}<div><h2>Magic <span data-b="lvl:magic"></span></h2><span class="bar" role="img" aria-label="Magic XP"><i data-b="xpbar:magic"></i></span><small data-b="xpline:magic"></small></div></div>
     <nav class="tabs magic-tabs" aria-label="Magic workspaces">${['Spellbook','Runes','Alchemy',...(DQ.trialPanel?['Examination']:[]),...(UI.styleBountyOpen&&UI.styleBountyOpen('magic')?['Bounties']:[])].map(t=>`<button type="button" class="tab ${t===tab?'on':''}" aria-pressed="${t===tab}" data-do="tab" data-a="magic" data-b="${t}">${tabIco(t)} ${t}</button>`).join('')}</nav>
     <div class="magic-shortcuts"><button type="button" class="btn sm" data-do="perktrack" data-a="magic">${ico('star')}Perks</button><button type="button" class="btn sm route-icon" data-do="skillupgrades" data-a="magic" aria-label="Magic upgrades" data-tip="text:Magic upgrades">${ico('shop')}</button></div></header>`;
   if(tab==='Runes')return `<div class="magic-workshop magic-task magic-runes">${header}<div class="magic-body">${UI.V.recipes('magic').replace(/<section data-reference="true"[\s\S]*$/,'')}</div></div>`;

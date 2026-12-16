@@ -9775,12 +9775,74 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
 #view .new-unlocks{flex:none;padding:12px;display:grid;gap:8px;margin-bottom:8px}
 #view .new-unlocks h2{margin:0;font:600 var(--fs-body) Rubik,sans-serif}
 #view .new-unlocks .btnrow{gap:var(--ctl-gap,8px)}
-.unlock-new-label,.unlock-new-badge{display:inline-block;background:#f2c94c;color:#1d1309;border-radius:4px;padding:2px 6px;font:600 14px/1.3 Rubik,sans-serif;flex:none}
+.unlock-new-label,.unlock-new-badge{display:inline-block;background:#f2c94c;color:#1d1309;border-radius:4px;padding:2px 6px;font:600 var(--fs-sm)/1.3 Rubik,sans-serif;flex:none}
 .unlock-new-badge{margin:6px}
 #view .new-unlocks{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;margin-bottom:8px}
-#view .new-unlocks h2{font:600 14px/1.3 Rubik,sans-serif}
+#view .new-unlocks h2{font:600 var(--fs-sm)/1.3 Rubik,sans-serif}
 #view .new-unlocks .btnrow{margin:0;flex-wrap:wrap}
 #view .new-unlocks .btn{font-family:Rubik,sans-serif!important}
+</style>
+<style>@layer refinements{
+/* Desktop consistency review: readable ink on every light material, with breathing room for real actions. */
+:root{--parch-mute:#454b51!important;--ctl-mute:#454b51!important;--mute:#454b51!important;--good:#24551e!important;--parch-good:#24551e!important;--bad:#8b251b!important;--parch-bad:#8b251b!important;--brass-hi:#28577e!important}
+:root:root:root .gear-verdict.up{color:#24551e!important}
+:root:root:root .gear-verdict.down{color:#8b251b!important}
+:root:root:root .gear-cmp em{color:#23272c!important}
+:root:root:root .choice-state,:root:root:root .lr-cats .lr-c-count,:root:root:root .lr-cats small.mono{color:#454b51!important;opacity:1}
+:root:root:root #combatnav .combat-menu-level{background:transparent!important;color:#23272c!important;opacity:1}
+:root:root:root [data-do="huntground"],:root:root:root [data-do="journeytask"]{color:#23272c!important;background:#f6f6f3!important}
+:root:root:root .starter-weapon{color:#f6f6f3}
+:root:root:root .yard-cost{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+:root:root:root .yard-part{align-items:center;gap:12px;flex-wrap:wrap}
+:root:root:root .yard-part>span:first-child{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+:root:root:root .yard-part .btnrow,:root:root:root .bundle-option .btnrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+:root:root:root .bundle-option>span:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+:root:root:root .bundle-option small{font-family:var(--f-body);color:var(--mute)}
+:root:root:root .btnrow{gap:8px}
+
+}
+@layer refinements{
+:root:root:root .fight-supply{background:#3c4a59!important;color:#fff!important}
+:root:root:root .fight-supply>span{color:#fff!important}
+}
+@layer refinements{:root:root:root .dp-on{color:#234a6b!important}}
+@layer refinements{
+:root:root:root #combatnav .combat-menu-level{color:#fff!important}
+:root:root:root .gl-at,:root:root:root .hl-name,:root:root:root .lr-cats small{opacity:1!important;color:#454b51!important}
+:root:root:root .tc-foundation{color:#23272c!important}
+:root:root:root .ath-k{color:#234a6b!important}
+}
+@layer refinements{:root:root:root .illustrated-card.missing .choice-state{color:#723324!important}:root:root:root .hunt-lure.miss{opacity:1!important}}
+@layer refinements{
+:root:root:root #combatnav .combat-entry.on .combat-menu-level{color:#23272c!important}
+:root:root:root #view .lr-cat.locked{opacity:1!important}
+:root:root:root .gl-step{opacity:1!important}
+}
+@layer refinements{:root:root:root .guide-ladder li.later{opacity:1!important}}
+@layer refinements{:root:root:root .dp-gnext{color:#23272c!important;opacity:1!important}}
+@layer refinements{
+:root:root:root .barber-cut.locked,:root:root:root .tr-card.locked{opacity:1!important}
+:root:root:root .item-deltas em{color:#23272c!important}
+:root:root:root .capture-trust .now{color:#fff!important}
+:root:root:root .activity-detail .linkish+.linkish{margin-left:4px}
+}
+@layer refinements{:root:root:root .cmprow em{color:#23272c!important}}
+@layer refinements{:root:root:root .unlock-list .linkish+.linkish,:root:root:root li.u-project .linkish+.linkish,:root:root:root li.u-capture .linkish+.linkish{margin-left:8px!important}}
+@layer refinements{
+:root:root:root .barber-cut.locked *,:root:root:root .tr-card.locked *{color:#454b51!important}
+}
+@layer refinements{
+:root:root:root #view .item-uses li{column-gap:12px!important;row-gap:12px!important}
+:root:root:root #view .item-uses li .linkish{margin-inline:4px!important}
+:root:root:root #hud .h-btns{margin-left:12px!important}
+}
+@layer refinements{:root:root:root #view .item-uses{gap:12px!important}}
+@layer refinements{:root:root:root .tailor-piece.locked *{color:#454b51!important}}
+@layer refinements{
+:root:root:root .packbar{background:#f6f6f3!important;color:#23272c!important}
+:root:root:root .packbar .pk-t,:root:root:root .packbar .pk-t small{color:#454b51!important}
+:root:root:root .packbar .btn:not(.primary){color:#23272c!important}
+}
 </style>
 
 </head>
@@ -24446,14 +24508,14 @@ addEventListener('keydown', e => { if (e.key === 'Shift') { shiftHeld = true; if
 addEventListener('keyup', e => { if (e.key === 'Shift') shiftHeld = false; });
 addEventListener('blur', () => { shiftHeld = false; });
 function initTips() {
-  tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl);
+  tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.setAttribute('role', 'tooltip'); tipEl.hidden = true; document.body.appendChild(tipEl);
   const show = (t, x, y) => {
     if (t.matches('.lw-dd-btn[aria-expanded="true"]')) return;
     if(t.closest('.blackout,.sil'))return hide();
     const v = t.dataset.tip; const i = v.indexOf(':'), kind = v.slice(0, i), arg = v.slice(i + 1);
     let html = kind === 'text' ? esc(arg) : (DQ.tips[kind] ? DQ.tips[kind](arg, t) : ''); if (!html) return hide();
     clearTimeout(tipLeaveTimer);tipEl.setAttribute('role','tooltip');
-    tipEl.innerHTML = html; tipEl.classList.add('on'); t.setAttribute('aria-describedby', [t.getAttribute('aria-describedby'), 'tip'].filter(Boolean).join(' '));
+    tipEl.innerHTML = html; tipEl.hidden = false; tipEl.classList.add('on'); t.setAttribute('aria-describedby', [t.getAttribute('aria-describedby'), 'tip'].filter(Boolean).join(' '));
     /* two speeds (owner, 7 Dec 2026): a card with more than its name shows the name first and the rest a moment later;
        Shift, or reaching it by keyboard, shows it all at once */
     clearTimeout(tipFullTimer); const brief = x !== null && !shiftHeld && tipEl.children.length > 1; tipEl.classList.toggle('brief', brief); place(x, y, t);
@@ -24466,7 +24528,7 @@ function initTips() {
     if (py + r.height > innerHeight - 8) py = (x === null ? tr.top - r.height - 8 : y - r.height - 14); if (py < 8) py = 8;
     tipEl.style.transform = `translate(${DQ.toPage(px)}px,${DQ.toPage(py)}px)`;
   };
-  const hide = () => { clearTimeout(tipLeaveTimer);clearTimeout(tipTimer);clearTimeout(tipFullTimer); if(tipTarget){const ids=(tipTarget.getAttribute('aria-describedby')||'').split(' ').filter(x=>x&&x!=='tip');if(ids.length)tipTarget.setAttribute('aria-describedby',ids.join(' '));else tipTarget.removeAttribute('aria-describedby');} tipTarget = null; tipEl.classList.remove('on'); };
+  const hide = () => { clearTimeout(tipLeaveTimer);clearTimeout(tipTimer);clearTimeout(tipFullTimer); if(tipTarget){const ids=(tipTarget.getAttribute('aria-describedby')||'').split(' ').filter(x=>x&&x!=='tip');if(ids.length)tipTarget.setAttribute('aria-describedby',ids.join(' '));else tipTarget.removeAttribute('aria-describedby');} tipTarget = null; tipEl.classList.remove('on'); tipEl.hidden = true; };
   document.addEventListener('mouseover', e => {
     if(e.target.closest('#tip')){clearTimeout(tipLeaveTimer);return;}
     const t = e.target.closest('[data-tip]'); if (t === tipTarget){clearTimeout(tipLeaveTimer);return;} hide();
@@ -24481,7 +24543,7 @@ function initTips() {
   document.addEventListener('focusout',e=>{if(!e.relatedTarget?.closest?.('#tip'))hideSoon();});
   // Keyboard focus exposes static information too. On touch, hold an action for information;
   // releasing after a hold never also buys, equips or starts that action.
-  DQ.prepareTips = root => { if(!root)return;root.querySelectorAll('[data-tip]').forEach(t=>{if(!t.matches('button,a,input,[tabindex]')&&!t.closest('button,a'))t.tabIndex=0;}); };
+  DQ.prepareTips = root => { if(!root)return;root.querySelectorAll('[data-tip]').forEach(t=>{if(t.closest('[aria-hidden="true"],.blackout,.sil'))return;if(!t.matches('button,a,input,[tabindex]')&&!t.closest('button,a'))t.tabIndex=0;}); };
   let held=null,holdTimer=0,heldAt=0,origin=null;
   document.addEventListener('pointerdown', e=>{if(e.pointerType!=='touch')return;const t=e.target.closest?.('[data-tip]');if(!t||!DQ.S.settings.tips)return;origin=[e.clientX,e.clientY];holdTimer=setTimeout(()=>{tipTarget=t;show(t,null,null);held=t;heldAt=Date.now();},480);},{passive:true});
   document.addEventListener('pointermove',e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>10){clearTimeout(holdTimer);origin=null;}},{passive:true});
@@ -27342,7 +27404,7 @@ UI.V.recipes = sk => {
     for(const x of groups){const sec=sectionOf(x);if(sec&&sec!==last){navBody+=`<span class="lr-label">${sec}</span>`;last=sec;}
       navBody+=cat(x,null,x===g,sk,x,'');}
     const subTabs=subs.length>1?`<div class="lr-subtabs" role="group" aria-label="Type">${subs.map(y=>chip(g,y,y===sub,sk+'sub',y).replace(/<span class="rc-art[^"]*">.*?<\/span>(?=<span>)/,'')).join('')}</div>`:'';
-    const nav=`<nav class="lr-cats panel" role="tablist" aria-label="Category"><div class="phead"><h2>${LR_BENCH[sk]}</h2></div>${navBody}<span class="lr-push" aria-hidden="true"></span>${toggle}</nav>`;
+    const nav=`<nav class="lr-cats panel" role="group" aria-label="Category"><div class="phead"><h2>${LR_BENCH[sk]}</h2></div>${navBody}<span class="lr-push" aria-hidden="true"></span>${toggle}</nav>`;
     const h=UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,verb),pc=choices.find(c=>c.id===UI.taskChoice[sk]),pid=pc&&pc.artId,shutP=pc&&pc.locked&&!pc.revealed;
     const portrait=pid&&D.ITEMS[pid]?`<div class="lr-portrait ${shutP?'blackout':''}" aria-hidden="true">${DQ.pixelArt.hasItemBig&&DQ.pixelArt.hasItemBig(pid)?DQ.artImage('item',pid,64,'',''):`<span class="activity-item-art" style="--art-size:64px">${DQ.itemIco(D.ITEMS[pid])}</span>`}</div>`:'';
     return h.replace('<div class="activity-workspace task-panel">',`<div class="activity-workspace task-panel lr-flow lr-recipes">${nav}`)
@@ -27359,7 +27421,7 @@ UI.V.magic = () => {
   const tab=['Alchemy','Runes','Examination'].includes(UI.tab.magic)&&(UI.tab.magic!=='Examination'||DQ.trialPanel)||UI.tab.magic==='Bounties'&&UI.styleBountyOpen&&UI.styleBountyOpen('magic')?UI.tab.magic:'Spellbook',level=DQ.lvl('magic'),alchemy=DQ.alchSpell();
   const tabIco=t=>t==='Alchemy'?ico('coin'):t==='Spellbook'?ico('book'):t==='Examination'?ico('trophy'):t==='Bounties'?ico('quest'):DQ.itemIco(D.ITEMS.rune);
   const header = `<header class="panel magic-heading">
-    <div class="magic-progress">${DQ.artImage('skill','magic',32)}<div><h2>Magic <span data-b="lvl:magic"></span></h2><span class="bar" aria-label="Magic XP"><i data-b="xpbar:magic"></i></span><small data-b="xpline:magic"></small></div></div>
+    <div class="magic-progress">${DQ.artImage('skill','magic',32)}<div><h2>Magic <span data-b="lvl:magic"></span></h2><span class="bar" role="img" aria-label="Magic XP"><i data-b="xpbar:magic"></i></span><small data-b="xpline:magic"></small></div></div>
     <nav class="tabs magic-tabs" aria-label="Magic workspaces">${['Spellbook','Runes','Alchemy',...(DQ.trialPanel?['Examination']:[]),...(UI.styleBountyOpen&&UI.styleBountyOpen('magic')?['Bounties']:[])].map(t=>`<button type="button" class="tab ${t===tab?'on':''}" aria-pressed="${t===tab}" data-do="tab" data-a="magic" data-b="${t}">${tabIco(t)} ${t}</button>`).join('')}</nav>
     <div class="magic-shortcuts"><button type="button" class="btn sm" data-do="perktrack" data-a="magic">${ico('star')}Perks</button><button type="button" class="btn sm route-icon" data-do="skillupgrades" data-a="magic" aria-label="Magic upgrades" data-tip="text:Magic upgrades">${ico('shop')}</button></div></header>`;
   if(tab==='Runes')return `<div class="magic-workshop magic-task magic-runes">${header}<div class="magic-body">${UI.V.recipes('magic').replace(/<section data-reference="true"[\s\S]*$/,'')}</div></div>`;
@@ -31317,7 +31379,7 @@ UI.toolsPanel = () => {
     /* the tool you own at its 64 px picture; with none yet, the first one to buy, faded (owner, 12 Dec 2026) */
     const pic = own || next, art = pic && DQ.artImage ? DQ.artImage('item', pic.id, 64, own ? '' : 'ti-next', '') : ico(ic);
     return `<div class="toolrow ${open ? '' : 'locked'}" style="--c:${D.SK[sk].col}"><span class="ti">${art}</span><div class="tb"><b>${own ? own.name : `No ${label.toLowerCase()}`}</b>
-      <small data-tip="text:${D.SK[sk].name}${open ? ` level ${DQ.lvl(sk)}` : ' (locked)'}">${open ? '' : `${ico('lock')}Locked · `}${t ? `+${pct}% speed` : 'Base speed'}</small><span class="pips" aria-label="Upgrade ${D.TOOL_ORDER.indexOf(t)+1} of ${D.TOOL_ORDER.length}">${D.TOOL_ORDER.map(i => `<i class="${i <= t ? 'on' : ''}"></i>`).join('')}</span>${next ? `<small class="tool-next">Next: ${esc(next.name)}</small><small class="tool-next">+${+(D.TOOL_SPEED[D.TOOL_ORDER.find(n=>n>t)]*100).toFixed(1)}% speed</small>` : ''}</div>
+      <small data-tip="text:${D.SK[sk].name}${open ? ` level ${DQ.lvl(sk)}` : ' (locked)'}">${open ? '' : `${ico('lock')}Locked · `}${t ? `+${pct}% speed` : 'Base speed'}</small><span class="pips" role="img" aria-label="Upgrade ${D.TOOL_ORDER.indexOf(t)+1} of ${D.TOOL_ORDER.length}">${D.TOOL_ORDER.map(i => `<i class="${i <= t ? 'on' : ''}"></i>`).join('')}</span>${next ? `<small class="tool-next">Next: ${esc(next.name)}</small><small class="tool-next">+${+(D.TOOL_SPEED[D.TOOL_ORDER.find(n=>n>t)]*100).toFixed(1)}% speed</small>` : ''}</div>
       ${next ? `<button class="btn ${open && S().coins >= (DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy) ? 'primary' : ''}" data-do="go" data-a="shop" data-tip="text:${esc(next.name)}: ${fmt(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)} coins. Opens the shop.">Upgrade ${UI.money(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)}</button>` : '<span class="max">Best</span>'}</div>`;
   }).join('');
   return `<section data-reference="true" class="panel toolsp" id="inventory-tools"><h3>Gathering tools</h3><div class="toolrows">${rows}</div></section>`;
@@ -32017,7 +32079,7 @@ const oldBrew=DQ.brew;
 DQ.brew=id=>{if(!DQ.skillUnlocked('herbalism'))return DQ.toast(`Herbalism is locked. ${DQ.unlockHow('herbalism')}.`,true);const ok=oldBrew(id);if(ok){S().stats.brew++;DQ.addXp('herbalism',12);DQ.emit('lvl');}return ok;};
 
 const enc=st=>st.replace(/:/g,'|'),dec=st=>st.replace(/\|/g,':');
-UI.B.unlockcount=(e,sk,stat)=>{const r=DQ.actionProgress(sk).find(r=>r.stat===dec(stat));if(r)UI.set(e,r.kind==='level'?`${r.have}/${r.need}`:`${Math.min(r.have,r.need)}/${r.need}`);};
+UI.B.unlockcount=(e,sk,stat)=>{const r=DQ.actionProgress(sk).find(r=>r.stat===dec(stat));if(r)UI.set(e,r.kind==='level'?`${r.have}/${r.need}`:`${r.have}/${r.need}`);};
 UI.B.unlockbar=(e,sk,stat)=>{const r=DQ.actionProgress(sk).find(r=>r.stat===dec(stat));if(r)e.style.width=Math.min(100,r.have/r.need*100)+'%';};
 /* where each requirement is fulfilled: the page (and, for items, the route to obtain them) */
 const reqDest=r=>{const [k,a]=r.stat.includes(':')?r.stat.split(':'):[r.stat,null];if(destinations[k])return {go:destinations[k]};if(k==='hero')return {go:'overview'};if(k==='combat'||k==='beasts')return {go:'combat'};if(k==='skill')return {go:D.SK[a].page};if(k==='visit')return {go:'map'};if(k==='tool')return {route:`tool_${DQ.toolKey(a)}_${D.TOOL_ORDER[0]}`};if(k==='own'||k==='use')return {route:a};return {go:'skillsummary'};};
@@ -32030,7 +32092,7 @@ const reqHtml=sk=>DQ.actionProgress(sk.id).map(r=>{const pct=Math.min(100,r.have
       <span class="bar"><i data-b="unlockbar:${sk.id}:${enc(r.stat)}" style="width:${pct}%"></i></span>
       <small>${UI.routeChip?.(r.item) || ''}</small></div>`;
   }
-  return `<button class="unlock-step ${done?'done':''}" aria-label="${esc(DQ.reqLabel(r))} · ${done?'Completed':'Open '+esc(goName)}" data-tip="text:${done?'Completed':'Open '+esc(goName)}" ${d.route?`data-do="route" data-a="${d.route}"`:`data-do="go" data-a="${d.go}"`}><span>${done?ico('check'):''}<b data-b="unlockcount:${sk.id}:${enc(r.stat)}">${r.kind==='level'?`${r.have}/${r.need}`:`${Math.min(r.have,r.need)}/${r.need}`}</b> ${esc(UI.unlockCompactLabel?UI.unlockCompactLabel(r):DQ.reqLabel(r))}</span><span class="bar"><i data-b="unlockbar:${sk.id}:${enc(r.stat)}" style="width:${pct}%"></i></span><small aria-hidden="true">${done?ico('check'):UI.activityIcon(d.go||where?.page||'skillsummary')}</small></button>`}).join('');
+  return `<button class="unlock-step ${done?'done':''}" aria-label="${esc(DQ.reqLabel(r))} · ${done?'Completed':'Open '+esc(goName)}" data-tip="text:${done?'Completed':'Open '+esc(goName)}" ${d.route?`data-do="route" data-a="${d.route}"`:`data-do="go" data-a="${d.go}"`}><span>${done?ico('check'):''}<b data-b="unlockcount:${sk.id}:${enc(r.stat)}">${r.kind==='level'?`${r.have}/${r.need}`:`${r.have}/${r.need}`}</b> ${esc(UI.unlockCompactLabel?UI.unlockCompactLabel(r):DQ.reqLabel(r))}</span><span class="bar"><i data-b="unlockbar:${sk.id}:${enc(r.stat)}" style="width:${pct}%"></i></span><small aria-hidden="true">${done?ico('check'):UI.activityIcon(d.go||where?.page||'skillsummary')}</small></button>`}).join('');
 UI.unlockSteps=sk=>reqHtml(D.SK[sk]);
 /* ---------- Skill menu tooltip: pictures and one line per requirement (Nov 2026) ---------- */
 const STAT_ART={catch:['item','raw_shrimp'],chop:['item','log_normal'],harvest:['item','crop_potato'],craft:['skill','crafting'],smith:['skill','smithing'],kill:['skill','attack'],mine:['item','ore_copper'],cook:['skill','cooking']};
@@ -32046,7 +32108,7 @@ DQ.reqParts=r=>{const [k,a]=r.stat.includes(':')?r.stat.split(':'):[r.stat,null]
   const st=STAT_ART[k]||['star','star'];return {pic:art(st[0],st[1]),label:DQ.cap?DQ.cap(labels[k]||k):(labels[k]||k)};};
 const nextArt=(sk,name)=>{const r=(D.RLIST[sk]||[]).find(x=>x.name===name);if(r)return art('item',Object.keys(r.out)[0]);const n=Object.values(D.NODES).flat().find(x=>x.skill===sk&&x.name===name);if(n&&n.item)return art('item',n.item);const it=Object.values(D.ITEMS).find(x=>x.name===name);return it?art('item',it.id):ico('star');};
 DQ.tips.rail=sk=>{const s=D.SK[sk];if(!s)return '';const lock=!DQ.skillUnlocked(sk),head=`<div class="tt-head">${DQ.artImage('skill',sk,32,'','')}<span><b>${esc(s.name)}</b><small>${lock?'Not learned yet':`Level ${DQ.lvl(sk)}`}</small></span></div>`;
-  if(lock&&s.actionReq)return head+`<div class="tt-k">To learn it</div><ul class="tt-list">${DQ.actionProgress(sk).map(r=>{const p=DQ.reqParts(r),done=r.have>=r.need;const item=r.item||(r.stat.startsWith('tool:')?`tool_${DQ.toolKey(r.skill)}_${D.TOOL_ORDER[0]}`:null),src=!done&&item&&DQ.sourcesOf?DQ.sourcesOf(item):[],how=src.length?`${src[0].text}${src[0].note?` (${src[0].note})`:''}${src.length>1?` · or ${src[1].text.toLowerCase()}`:''}`:'';return `<li class="${done?'ok':''}"><span class="tt-pic">${p.pic}</span><span class="tt-l">${esc(p.label)}${p.note?`<small>${esc(p.note)}</small>`:''}${how?`<small class="tt-how">${ico('arrow')} ${esc(how)}</small>`:''}</span><b class="mono">${done?ico('check'):r.kind==='level'?`${r.have}/${r.need}`:`${Math.min(r.have,r.need)}/${r.need}`}</b></li>`;}).join('')}</ul>`;
+  if(lock&&s.actionReq)return head+`<div class="tt-k">To learn it</div><ul class="tt-list">${DQ.actionProgress(sk).map(r=>{const p=DQ.reqParts(r),done=r.have>=r.need;const item=r.item||(r.stat.startsWith('tool:')?`tool_${DQ.toolKey(r.skill)}_${D.TOOL_ORDER[0]}`:null),src=!done&&item&&DQ.sourcesOf?DQ.sourcesOf(item):[],how=src.length?`${src[0].text}${src[0].note?` (${src[0].note})`:''}${src.length>1?` · or ${src[1].text.toLowerCase()}`:''}`:'';return `<li class="${done?'ok':''}"><span class="tt-pic">${p.pic}</span><span class="tt-l">${esc(p.label)}${p.note?`<small>${esc(p.note)}</small>`:''}${how?`<small class="tt-how">${ico('arrow')} ${esc(how)}</small>`:''}</span><b class="mono">${done?ico('check'):r.kind==='level'?`${r.have}/${r.need}`:`${r.have}/${r.need}`}</b></li>`;}).join('')}</ul>`;
   if(lock&&s.quest){const q=D.QM[s.quest];return head+`<div class="tt-k">Taught by a quest</div><ul class="tt-list"><li><span class="tt-pic">${ico('quest')}</span><span class="tt-l">${esc(q.name)}<small>${esc(q.giver)}, ${esc(D.TOWN[q.town].name)}${DQ.advLvl()<q.adv?` · from Hero ${q.adv}`:''}</small></span></li></ul>`;}
   if(lock)return head+`<p class="tt-p">${esc(DQ.unlockHow(sk))}</p>`;
   const L=DQ.lvl(sk),need=L>=99?0:Math.max(0,D.XPF[L+1]-(S().xp[sk]||0)),nx=UI.nextUnlock&&UI.nextUnlock(sk);
@@ -32087,7 +32149,7 @@ DQ.enchantPlan=()=>Object.entries(S().equip).filter(([slot,id])=>slot!=='ammo'&&
    from an enchanted spare), then the picked enchantment with its cost and its one button (css/journal.css .lr-enchant).
    UI.tab.enchantItem is the piece, UI.tab.enchantChoice the enchantment: 'rank', 'ins:<key>' or 'refit:<from item>'. */
 const bigArt=id=>D.ITEMS[id]?(DQ.pixelArt.hasItemBig&&DQ.pixelArt.hasItemBig(id)?DQ.artImage('item',id,64,'',''):`<span class="activity-item-art" style="--art-size:64px">${DQ.itemIco(D.ITEMS[id])}</span>`):'';
-const pips=r=>`<span class="ench-pips" aria-label="Rank ${r} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span>`;
+const pips=r=>`<span class="ench-pips" role="img" aria-label="Rank ${r} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span>`;
 DQ.enchantChoices=id=>{const p=DQ.enchantPlan().find(x=>x.id===id),INS=DQ.INSCRIPTIONS||{},cur=DQ.wornInscription?DQ.wornInscription(id):'',insReady=DQ.have('rune')>=5&&DQ.have('gem_sapphire')>=1,out=[];
  if(p)out.push({key:'rank',p,name:p.rank>=5?'Fully enchanted':`Enchant to +${p.rank+1}`,art:id,caption:p.rank>=5?'+5, the most it takes':'Every bonus +1',st:p.rank>=5?'done':p.ready?'open':'missing'});
  for(const [k,e] of Object.entries(INS)){const mine=cur===e.name;out.push({key:'ins:'+k,ins:k,e,name:e.name,art:k==='ward'?'gem_sapphire':'rune',caption:e.short||e.text,st:mine?'done':cur?'locked':insReady?'open':'missing',why:cur&&!mine?`This piece bears ${cur}`:''});}
@@ -33009,7 +33071,7 @@ UI.projectsPanel = () => {
       const name = item === 'coins' ? 'Coins' : D.ITEMS[item].name;
       const amount = Math.min(left, Math.floor(held(item)));
       const art = item === 'coins' ? ico('coin') : DQ.itemDiscovered?.(item) ? DQ.itemIco(D.ITEMS[item]) : ico('lock');
-      return `<div class="bundle-option"><span>${art}${esc(name)}</span>${left && amount > 0 ? `<button class="btn sm" data-do="projectgive" data-a="${id}|${item}">Deliver ${fmt(amount)}</button>` : left && item !== 'coins' ? UI.routeChip?.(item) || '' : ''}</div>`;
+      return `<div class="bundle-option"><span>${art}${esc(name)} <small>${fmt(held(item))} / ${fmt(left)} in pack · Used</small></span><span class="btnrow">${left && item !== 'coins' ? UI.routeChip?.(item) || '' : ''}${left && amount > 0 ? `<button class="btn sm" data-do="projectgive" data-a="${id}|${item}">Deliver ${fmt(amount)}</button>` : ''}</span></div>`;
     }).join('');
     const tip = left && !project.relic ? ` data-tip="text:${esc(bundleLabel(id, material))}: the crew give you a loaf when it’s all in"` : '';
     return `<section class="proj-line project-bundle ${left ? '' : 'ok'}"${tip}><span class="proj-t"><b>${left ? `${fmt(got)} / ${fmt(n)}` : '✓'}</b></span>${options}</section>`;
@@ -46667,7 +46729,7 @@ const lzSide = o => s => { const m = lzMats(s, o), G = o.G, g = 58, by = G.by, b
   if (o.sig) o.sig(s, m, 'side');
   s.outline();
   if (o.claws !== false) { toes(s, G.sh + 2.6, g + .4, 3, 1, '#1a1010'); toes(s, G.hip + 5, g + .4, 3, 1.1, '#1a1010'); toes(s, G.sh + 5.6, g + .4, 2, 1, '#1a1010'); }
-  else { stroke(s, G.sh + 1.4, g - .4, G.sh + 1.4, g + .2, m.skinD, .2); stroke(s, G.hip + 3.4, g - .4, G.hip + 3.4, g + .2, m.skinD, .2); }
+  else { stroke(s, G.sh + 1.4, g - .4, G.sh + 1.4, g + .2, mix(o.skin, '#100810', .35), .2); stroke(s, G.hip + 3.4, g - .4, G.hip + 3.4, g + .2, mix(o.skin, '#100810', .35), .2); }
   const ex = o.blunt ? G.hb + 5 : G.hb + 3.4; eye(s, ex, by - br * .45, Object.assign({ rx: 1, ry: .9, look: .3 }, o.eye || {}));
   stroke(s, G.hb + 3, by + br * .35, G.sn - .6, by + br * .1, '#1a1010', .3); fe(s, G.sn - 1, by - .6, .35, .3, '#1a1010');
   if (o.mark) o.mark(s, m, 'side'); };
@@ -46691,7 +46753,7 @@ const lzFront = o => s => { const m = lzMats(s, o), G = o.G, g = 58, by = G.by, 
   for (const d of [-1, 1]) socket(s, m.skin, 32 + d * (hw - 1.4), by - br * .4, 1.3, 1.1);
   s.outline();
   for (const d of [-1, 1]) { if (o.claws !== false) { toes(s, 32 + d * 14.2, g + .4, 3, 1.1, '#1a1010'); toes(s, 32 + d * 10.6, g + .4, 2, 1, '#1a1010'); }
-    else stroke(s, 32 + d * 14.2, g - .5, 32 + d * 14.2, g + .2, m.skinD, .2); }
+    else stroke(s, 32 + d * 14.2, g - .5, 32 + d * 14.2, g + .2, mix(o.skin, '#100810', .35), .2); }
   for (const d of [-1, 1]) eye(s, 32 + d * (hw - 1.4), by - br * .4, Object.assign({ rx: 1, ry: .9 }, o.eye || {}));
   stroke(s, 32 - hw + 1.2, by + br * .55, 32 + hw - 1.2, by + br * .55, '#1a1010', .3); fe(s, 31, by - .2, .3, .3, '#1a1010'); fe(s, 33, by - .2, .3, .3, '#1a1010');
   if (o.mark) o.mark(s, m, 'front'); };
@@ -62353,7 +62415,7 @@ SPEC.mine = { lean: 'chop', beatMs: 1200, beats: [{ at: .4, sfx: 'mine', fx: 'sp
   draw(p, g, c) { const B = [p.hx, p.hy], tip = TOOL.pick(g.front, at(B, p.a, -1), p.a, c.metal); if (!c.wipe) arm(g.front, 'near', B, c.look, 0); arm(g.back, 'far', at(B, p.a, p.g2), c.look, 0); return tip; } };
 /* Fishing (float and rod, no reel): back-cast over the shoulder, forward cast, the float lands; wait with the rod tip
    up; the float dips, a quick lift of the rod sets the hook, and the fish is swung in. One cycle per catch. */
-SPEC.fish = { lean: 'cast', mode: 'action', ground: 27, beats: [{ at: .24, sfx: 'plop', fx: 'ripple' }, { at: .8, sfx: 'splash', fx: 'splash' }], wipe: [.34, .62], contact: 'free', stand: 46, rest: .5,
+SPEC.fish = { lean: 'cast', mode: 'action', ground: 27, beats: [{ at: .25, sfx: 'plop', fx: 'ripple' }, { at: .8, sfx: 'splash', fx: 'splash' }], wipe: [.34, .62], contact: 'free', stand: 46, rest: .5,
   keys: [K(0, { hx: 15, hy: 20, a: -30, f: 0, dip: 0 }), K(.12, { hx: 12, hy: 16, a: -105, f: 0, dip: 0 }, 'out'), K(.22, { hx: 17, hy: 20, a: -12, f: 0, dip: 0 }, 'in'), K(.24, { hx: 17, hy: 20, a: -14, f: 1, dip: 0 }, 'out'), K(.34, { hx: 15, hy: 21, a: -20, f: 1, dip: 0 }, 'io'), K(.7, { hx: 15, hy: 21, a: -21, f: 1, dip: 0 }, 'io'), K(.76, { hx: 15, hy: 21, a: -19, f: 1, dip: 2 }, 'in'),
     K(.8, { hx: 14, hy: 19, a: -38, f: 1, dip: -1 }, 'in'), K(.92, { hx: 13, hy: 18, a: -50, f: 2, dip: 0 }, 'out'), K(1, { hx: 15, hy: 20, a: -30, f: 0, dip: 0 }, 'io')],
   draw(p, g, c) { const B = [p.hx, p.hy], tip = TOOL.rod(g.front, at(B, p.a, -3), p.a);
@@ -62409,7 +62471,7 @@ SPEC.smelt = { lean: 'pump', beatMs: 1200, beats: [{ at: .4, sfx: 'bellows', fx:
     arm(g.back, 'far', H2, c.look, 0); if (!c.wipe) arm(g.front, 'near', H1, c.look, 0); return [27, 29]; } };
 /* Carpentry: the board across two trestles at belt height, the left hand pins it down beside the line, the right arm
    saws like a piston from the shoulder, blade at about 45 degrees: the push cuts, the pull returns light. */
-SPEC.saw = { lean: 'saw', beatMs: 1200, beats: [{ at: .12, sfx: 'saw', fx: 'dust' }, { at: .6, sfx: 'sawback' }], wipe: [.5, .58], contact: 'station', station: 'trestle', stand: 20, rest: .5,
+SPEC.saw = { lean: 'saw', beatMs: 1200, beats: [{ at: .15, sfx: 'saw', fx: 'dust' }, { at: .6, sfx: 'sawback' }], wipe: [.5, .58], contact: 'station', station: 'trestle', stand: 20, rest: .5,
   keys: [K(0, { u: 0 }), K(.12, { u: 0 }, 'hold'), K(.45, { u: 6 }, 'io'), K(.6, { u: 6 }, 'hold'), K(.92, { u: 0 }, 'io'), K(1, { u: 0 }, 'hold')],
   draw(p, g, c) { const a = 42, B = at([12.5, 15.5], a, p.u); TOOL.saw(g.back, B, a, STEEL); arm(g.back, 'far', B, c.look, 0); if (!c.wipe) arm(g.front, 'near', [18, 21], c.look, 0); return at(B, a, 9); } };
 /* Cooking: a pot hung from an iron tripod over a small fire, stirred with a long wooden spoon so the cook stays out of
@@ -62446,12 +62508,12 @@ SPEC.survey = { lean: 'sight', beatMs: 3200, beats: [{ at: .6, sfx: 'quill' }], 
   draw(p, g, c) { const F = [p.fx, p.fy]; if (p.w > .5 || p.fx > 20) TOOL.quill(g.back, F, 120); arm(g.back, 'far', F, c.look, 0); if (!c.wipe) arm(g.front, 'near', [p.nx, p.ny], c.look, 0); return [26, 19]; } };
 /* Alchemy: the staff planted in the right hand, the item held out on the left palm; the light gathers and the item
    turns to coin. */
-SPEC.alch = { lean: 'sight', mode: 'action', beats: [{ at: .82, sfx: 'cast', fx: 'flash', replaces: 'cast' }], wipe: [.2, .5], contact: 'free', stand: 22, rest: .1,
+SPEC.alch = { lean: 'sight', mode: 'action', beats: [{ at: .85, sfx: 'cast', fx: 'flash', replaces: 'cast' }], wipe: [.2, .5], contact: 'free', stand: 22, rest: .1,
   keys: [K(0, { nx: 17, ny: 21, sy: 1 }), K(.6, { nx: 18, ny: 19, sy: 0 }, 'io'), K(.82, { nx: 19, ny: 18, sy: -1 }, 'in'), K(1, { nx: 17, ny: 21, sy: 1 }, 'io')],
   draw(p, g, c) { const B = [17, 31 + p.sy]; TOOL.staff(g.back, B, -86, c.orb); arm(g.back, 'far', at(B, -86, 12), c.look, 0); if (!c.wipe) { arm(g.front, 'near', [p.nx, p.ny], c.look, 0); g.front.fix([p.nx + 1, p.ny - 1], '#e6b84a'); } return [p.nx + 1, p.ny - 2]; } };
 /* Hunting: crouched on the trail reading prints; kneel to lay the lure; then up with the spear for the strike, which
    stops short: whether it lands is shown only after the roll. */
-SPEC.hunt = { lean: 'none', mode: 'action', beats: [{ at: .88, sfx: 'swish' }], wipe: null, contact: 'free', stand: 56, rest: .1,
+SPEC.hunt = { lean: 'none', mode: 'action', beats: [{ at: .9, sfx: 'swish' }], wipe: null, contact: 'free', stand: 56, rest: .1,
   posture: t => t < .45 ? 'crouch' : t < .75 ? 'kneel' : 'stand',
   keys: [K(0, { nx: 18, ny: 28, fx: 15, fy: 26, s: 0 }), K(.2, { nx: 19, ny: 30, fx: 15, fy: 26, s: 0 }, 'io'), K(.44, { nx: 18, ny: 29, fx: 15, fy: 26, s: 0 }, 'io'), K(.46, { nx: 19, ny: 30, fx: 20, fy: 30, s: 0 }, 'lin'), K(.74, { nx: 19, ny: 30, fx: 21, fy: 30, s: 0 }, 'io'),
     K(.76, { nx: 15, ny: 21, fx: 12, fy: 21, s: 0 }, 'lin'), K(.84, { nx: 13, ny: 21, fx: 10, fy: 21, s: 0 }, 'out'), K(.88, { nx: 19, ny: 21, fx: 16, fy: 21, s: 1 }, 'in'), K(1, { nx: 16, ny: 21, fx: 13, fy: 21, s: 0 }, 'io')],
@@ -62489,15 +62551,15 @@ SPEC.pell = { lean: 'chop', beatMs: 1200, beats: [{ at: .4, sfx: 'wood', fx: 'ch
     return wt === 'warhammer' ? tip : at(B, p.a, wt === 'dagger' ? 6 : 12); } };
 /* Archery practice: side-on to the butt, the bow arm out at the target, the string drawn to the cheek, anchored a
    breath, loosed; the drawing hand follows back past the ear. */
-SPEC.butts = { lean: 'none', gap: 24 /* the archer stands a few paces off the butt (12 Dec 2026), the arrow flies the gap */, beatMs: 1400, beats: [{ at: .62, sfx: 'bow' }, { at: .74, sfx: 'stake', fx: 'dust' }], wipe: [.8, .95], contact: 'edge', station: 'butt', rest: .05,
+SPEC.butts = { lean: 'none', gap: 24 /* the archer stands a few paces off the butt (12 Dec 2026), the arrow flies the gap */, beatMs: 1400, beats: [{ at: .65, sfx: 'bow' }, { at: .75, sfx: 'stake', fx: 'dust' }], wipe: [.8, .95], contact: 'edge', station: 'butt', rest: .05,
   keys: [K(0, { bx: 16, by: 24, ba: -60, dx: 15, dy: 22, n: 0, f: 0 }), K(.15, { bx: 20, by: 16, ba: -90, dx: 20, dy: 16, n: 1, f: 0 }, 'io'), K(.45, { bx: 20, by: 16, ba: -90, dx: 15, dy: 11, n: 1, f: 0 }, 'io'), K(.62, { bx: 20, by: 16, ba: -90, dx: 14, dy: 11, n: 1, f: 0 }, 'lin'),
     K(.63, { bx: 20, by: 16, ba: -90, dx: 12, dy: 11, n: 0, f: 0 }, 'lin'), K(.74, { bx: 20, by: 16, ba: -90, dx: 11, dy: 12, n: 0, f: 1 }, 'out'), K(.85, { bx: 19, by: 18, ba: -80, dx: 13, dy: 18, n: 0, f: 1 }, 'io'), K(1, { bx: 16, by: 24, ba: -60, dx: 15, dy: 22, n: 0, f: 1 }, 'io')],
   draw(p, g, c) { const G = [p.bx, p.by], Nh = [p.dx, p.dy], drawn = p.n > .5; bowDraw(g.front, G, p.ba, c.bowLen, ramp(c.bowCol || '#9b6a3e'), drawn ? [p.dx + 1, p.dy] : null);
     if (drawn) g.front.line([p.dx + 1, p.dy], at([p.dx + 1, p.dy], 0, 14), ramp('#c8a070'));
     if (!c.wipe) arm(g.front, 'near', G, c.look, 0); arm(g.back, 'far', Nh, c.look, 0);
-    if (c.t > .62 && c.t < .74) { const k = (c.t - .62) / .12, x0 = p.bx + 2, x1 = c.edgeX != null ? c.edgeX : x0 + 30, x = lerp(x0, x1 - 12, k); g.front.line([x, 16], [x + 12, 16], ramp('#c8a070')); }
-    else if (c.t >= .74 && c.edgeX != null) g.front.line([c.edgeX - 7, 16], [c.edgeX + 1, 16], ramp('#c8a070'));
-    return [p.bx + 14 + (c.t >= .74 ? 0 : 0), 16]; } };
+    if (c.t >= .65 && c.t < .75) { const k = (c.t - .65) / .10, x0 = p.bx + 2, x1 = c.edgeX != null ? c.edgeX : x0 + 30, x = lerp(x0, x1 - 12, k); g.front.line([x, 16], [x + 12, 16], ramp('#c8a070')); }
+    else if (c.t >= .75 && c.edgeX != null) g.front.line([c.edgeX - 7, 16], [c.edgeX + 1, 16], ramp('#c8a070'));
+    return [c.t >= .75 && c.edgeX != null ? c.edgeX + 1 : p.bx + 14, 16]; } };
 
 /* ---------- Athleticism's gauntlet (js/athletics_data.js): three courses a standing hero can truthfully work at ---------- */
 const ROPE = '#c8b080', WRAP = ramp('#e8dcc0');
@@ -62532,7 +62594,7 @@ SPEC.jab = { lean: 'jab', beatMs: 1100, beats: [{ at: .2, sfx: 'jab', fx: 'dust'
     K(.6, { nx: 15, ny: 16, fx: 13, fy: 17 }, 'io'), K(.7, { nx: 15, ny: 16, fx: 20.4, fy: 16 }, 'in'), K(.75, { nx: 15, ny: 16, fx: 20.4, fy: 16 }, 'hold'), K(.9, GUARD, 'out'), K(1, GUARD, 'hold')],
   draw(p, g, c) { const F = arm(g.back, 'far', [p.fx, p.fy], c.look, 0); g.back.thick(F, F, WRAP);
     if (!c.wipe) { const N = arm(g.front, 'near', [p.nx, p.ny], c.look, 0); g.front.thick(N, N, WRAP); }
-    return [p.nx + 1, p.ny]; } };
+    return p.fx > p.nx ? [p.fx + 1, p.fy] : [p.nx + 1, p.ny]; } };
 /* The Pendulum (Dodge): stand under the frame with the guard up; the weight swings through where the head was, so the
    hero drops under it (and sways back, the body's lean) twice a swing, once each way. One cycle is one full swing. */
 const SWING_MAX = 62, SWING_LEN = 11, SWING_TOP = -44; /* the weight passes just over a standing head (32 px) and clears a ducked one */
@@ -62736,7 +62798,7 @@ const idle = typeof requestIdleCallback === 'function' ? f => requestIdleCallbac
 const ahead = rig => { if (calm()) return; const { spec, ctx } = rig, W = spec.wipe, list = [];
   let at = 0; try { at = Q.workCycle ? frameOf(Q.workCycle(rig.act, spec).t) + 2 : 0; } catch (e) { at = 0; } /* from just ahead of where the cycle is */
   for (let j = 0; j < FRAMES; j++) { const i = (at + j) % FRAMES; list.push([i, false]); if (W && i / FRAMES >= W[0] - .03 && i / FRAMES <= W[1] + .08) list.push([i, true]); }
-  const go = () => { if (!rig.sc.isConnected || rig.spec !== spec || document.hidden) return; const job = list.shift(); if (!job) return;
+  const go = () => { if (!rig.sc.isConnected || rig.spec !== spec) return; if(document.hidden){setTimeout(go,250);return;} const job = list.shift(); if (!job) return;
     try { drawFrame(spec, ctx, job[0], job[1]); } catch (e) { return; } if (list.length) idle(go); };
   idle(go); };
 /* where the hero stands: at their stand distance from the station, or so the tool meets the target's edge */
@@ -62797,6 +62859,8 @@ const show = (rig, t) => {
 const FX = { chips: ['#d8b878', '#a8845a', '#7a5236'], sparks: ['#fff0b0', '#f8c050', '#f08030'], dust: ['#e8d0a0', '#d8b878'], ripple: ['#d8eef4'], splash: ['#d8eef4', '#a8d0e0', '#ffffff'], glint: ['#fff3cf', '#e6b84a'], flare: ['#f8d060', '#f08030'], flash: ['#fff3cf', '#c8b0ff'] };
 const burst = (rig, kind) => {
   if (calm() || !rig.fx || !rig.fx.isConnected || !FX[kind]) return;
+  /* Follow the current impact, not only the first hand/bow pose used to place the rig. */
+  if(['butts','jab'].includes(rig.spec.id)){const f=drawFrame(rig.spec,rig.ctx,Math.max(0,rig.frame),false),p=f.contact;rig.fx.style.left=`calc(50% + ${(rig.bx+p[0])*PX}px)`;rig.fx.style.bottom=((rig.spec.ground||GROUND)+32-p[1])*PX+'px';}
   const cols = FX[kind], n = kind === 'ripple' ? 2 : 5, up = kind === 'dust' || kind === 'chips' ? 1 : -1;
   for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.style.background = cols[i % cols.length]; if (kind === 'ripple' || kind === 'splash') s.classList.add('wide');
     rig.fx.appendChild(s); const dx = (i - n / 2) * (kind === 'sparks' ? 4 : 3) * (kind === 'ripple' ? 3 : 1), dy = kind === 'ripple' ? 0 : -(6 + (i % 3) * 5);
@@ -64522,7 +64586,7 @@ const page = st => () => {
   if (t === 'trial' && Q.trialPanel) return `${hero}${nav}${Q.trialPanel(st)}`;
   if (t === 'bounty' && UI.styleBountyPanel) return `${hero}${nav}${UI.styleBountyPanel(st)}`;
   const L = Q.lvl(st), holding = holdsPracticeWeapon(st);
-  const choices = D.DRILLS[st].map(r => { const id = `${st}:${r.id}`, locked = L < r.lvl; return { id, name: r.name, artKind: 'drill', artId: id, yieldId: null, locked, blocked: locked || !holding, reason: locked ? `Requires ${D.SK[st].name} ${r.lvl}` : !holding ? `Equip ${STYLE_WORD[st]} to practise` : '', short: locked ? 'Lv ' + r.lvl : '', caption: `Lv ${r.lvl}`, stateText: locked ? 'Locked' : `${Q.drillXp(id)} XP · 3s`, info: `<p data-tip="text:${D.SK[st].name} XP only: no Health XP, loot or coins.${st === 'ranged' ? ' Practice needs a bow and uses no arrows.' : ''} Fights level you faster.">${esc(r.text)}</p>` }; });
+  const choices = D.DRILLS[st].map(r => { const id = `${st}:${r.id}`, locked = L < r.lvl; return { id, name: r.name, artKind: 'drill', artId: id, yieldId: null, locked, blocked: locked || !holding, reason: locked ? `Requires ${D.SK[st].name} ${r.lvl}` : !holding ? `Equip ${STYLE_WORD[st]} to practise` : '', short: locked ? 'Lv ' + r.lvl : '', caption: `Lv ${r.lvl}`, stateText: locked ? 'Locked' : `${Q.drillXp(id)} XP · ${(Q.durFor('drill',id)/1000).toFixed(1)}s`, info: `${!holding ? '<p><button class="btn sm" data-do="go" data-a="character">Open equipment</button></p>' : ''}<p data-tip="text:${D.SK[st].name} XP only: no Health XP, loot or coins.${st === 'ranged' ? ' Practice needs a bow and uses no arrows.' : ''} Fights level you faster.">${esc(r.text)}</p>` }; });
   const h = UI.taskPanel(st, st === 'melee' ? 'Training yard' : 'Archery range', 'drill', choices, 'Practise');
   return `${hero}${nav}${h}`;
 };
@@ -69972,10 +70036,10 @@ if (DQ.bonus) { const b0 = DQ.bonus; DQ.bonus = (...a) => { const b = b0(...a); 
 const guideHtml = sk => { const list = ORDER[sk]; if (!list || !S() || (DQ.skillUnlocked && !DQ.skillUnlocked(sk))) return '';
   const cur = list.find(s => DQ.depthSysState(sk, s.id) === 'open'); if (!cur) return '';
   const g = GUIDE[cur.id] || {}, r = g.recipe && D.RECIPES[g.recipe];
-  if (r && lvl(r.skill) < r.lvl) return ''; /* the recipe itself waits a level or so: the guide comes with it */
+  const recipeLocked = r && lvl(r.skill) < r.lvl;
   const nx = list[list.indexOf(cur) + 1], waiting = nx && DQ.depthSysState(sk, nx.id) === 'next';
   const f = giverOf(sk), face = f && DQ.folkPortrait ? DQ.folkPortrait(f.n, 32, 'dp-face') : '';
-  const btn = r && UI.DO && UI.DO.skillrecipe ? `<button class="btn sm" data-do="skillrecipe" data-a="${esc(r.id)}">${esc(r.name)}</button>` : '';
+  const btn = r && UI.DO && UI.DO.skillrecipe ? `<button class="btn sm" data-do="skillrecipe" data-a="${esc(r.id)}" ${recipeLocked?'disabled':''}>${esc(r.name)}${recipeLocked?` · ${esc(D.SK[r.skill].name)} ${r.lvl}`:''}</button>` : '';
   return `<div class="dp-guide" data-dpk="guide:${esc(cur.id)}" role="note" aria-label="${esc(`New: ${nameOf(cur.id)}`)}">${face}<span class="dp-gtxt"><b>New: ${esc(nameOf(cur.id))}</b><span class="dp-gsay">${esc(DQ.depthGuideLine(sk, cur.id))}</span>${waiting ? `<small class="dp-gnext">Next up: <b>${esc(nameOf(nx.id))}</b> · ${esc(todoOf(cur.id))} to open it</small>` : ''}</span>${btn}</div>`; };
 UI.depthGuideHtml = guideHtml;
 if (UI.depthBlock) { const db0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {}) => { const h = db0(sk, key, o); if (o.part === 'choices') return h; const g = guideHtml(sk); if (!g) return h;
@@ -71543,10 +71607,10 @@ UI.DO.voyagefit = fit => {
       '<p>Shallow keel · 15% shorter voyages <button class="btn sm" data-do="crossrecipe" data-a="build_shallow_refit">Build at the workshop</button></p>' : '';
     const upgrades = Object.entries(gear).map(([key,g]) => {
       const owned = fittings(id)[key], cost = fittingCost(id,key);
-      const price = Object.entries(cost).map(([k,n]) => Q.esc(D.ITEMS[k].name) + ' ' + Math.min(Q.have(k),n) + '/' + n).join(' · ');
+      const price = Object.entries(cost).map(([k,n]) => UI.needTile(k,n,Q.have(k))).join('');
       const level = fittingLevel(id,key);
       const ready = Q.lvl('sailing') >= level && Object.entries(cost).every(([k,n])=>Q.have(k)>=n);
-      return `<p><b>${g.name}</b> · ${g.effect} ${owned ? 'Fitted' : `<button class="btn sm" data-do="yardupgrade" data-a="${id}" data-b="${key}" ${ready?'':'disabled'}>Fit · Sailing ${level} · ${price}</button>`}</p>`;
+      return `<p><b>${g.name}</b> · ${g.effect} ${owned ? 'Fitted' : `<span class="yard-cost needs">${price}</span><button class="btn sm" data-do="yardupgrade" data-a="${id}" data-b="${key}" ${ready?'':'disabled'}>Fit · Sailing ${level}</button>`}</p>`;
     }).join('');
     const hands = Object.entries(crew).filter(([,job])=>Q.townUnlocked(job.town)).map(([key,job]) =>
       `<p><b>${job.name}</b> · ${job.effect} <button class="btn sm" data-do="yardcrew" data-a="${key}" data-b="${onCrew(key)?'dismiss':'hire'}" ${!onCrew(key)&&Q.S.coins<job.cost?'disabled':''}>${onCrew(key)?'Dismiss':'Hire · '+job.cost+' coins'}</button></p>`).join('');
@@ -71662,7 +71726,7 @@ UI.DO.voyagefit = fit => {
     const rows = partsFor(id).map(({ item, name: part, count }, i) => {
       const fitted = Q.have(id) ? count : Q.S.shipyard?.[id]?.[i] || 0;
       const available = Math.min(count - fitted, Q.have(item));
-      return `<div class="phead yard-part"><span>${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)} · ${Q.esc(D.ITEMS[item].name)} · ${fitted}/${count}</span>${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : (UI.routeChip?.(item) || '')}</div>`;
+      return `<div class="phead yard-part"><span>${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)} · ${Q.esc(D.ITEMS[item].name)} · ${fitted}/${count} fitted <small>· ${Q.have(item)} / ${count-fitted} in pack · Used</small></span><span class="btnrow">${fitted < count ? UI.routeChip?.(item) || '' : ''}${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
     }).join('');
     const drawing = Q.pixelArt.townBoat(selected[2], selected[6]);
     const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');
@@ -77237,6 +77301,25 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-do]');if(
 },true);
 const render=U.render;U.render=(...a)=>{const r=render(...a);paint();return r;};
 let queued=false,last='';Q.on('ui',()=>{const key=U.view+JSON.stringify(Q.newUnlocks());if(key===last||queued)return;last=key;queued=true;requestAnimationFrame(()=>{queued=false;paint();});});
+})();
+
+</script>
+<script>
+/* Preserve existing tabs and visuals while giving headings/switches their own semantic group. */
+(() => {
+const Q=window.DQ,U=Q.ui;
+function prepare(root){if(!root)return;
+ root.querySelectorAll('[role="tablist"],.lr-cats').forEach(nav=>{
+  const tabs=[...nav.querySelectorAll('[role="tab"]')];
+  if(!tabs.length){if(nav.getAttribute('role')==='tablist')nav.setAttribute('role','group');return;}
+  if(!nav.querySelector('h2,[role="switch"],button:not([role="tab"])'))return;
+  nav.setAttribute('role','group');const list=document.createElement('div');list.setAttribute('role','tablist');list.setAttribute('aria-label',nav.getAttribute('aria-label')||'Choices');list.style.display='contents';nav.insertBefore(list,tabs[0]);for(const t of tabs)list.appendChild(t);
+ });
+ root.querySelectorAll('[aria-hidden="true"] [tabindex]').forEach(e=>e.removeAttribute('tabindex'));
+ root.querySelectorAll('.achgrid').forEach(e=>{e.tabIndex=0;e.setAttribute('aria-label','Achievements');});
+}
+const render=U.render;U.render=(...a)=>{const r=render(...a);const v=document.getElementById('view');if(v){v.tabIndex=0;v.setAttribute('aria-label','Current page');}prepare(v);prepare(document.getElementById('pagebar'));return r;};
+const modal=Q.modal;Q.modal=(...a)=>{const r=modal(...a);prepare(document.querySelector('.modal:last-of-type'));return r;};
 })();
 
 </script>
