@@ -1,3 +1,12 @@
+## Scholarship and empty Ranch polish - 16 December 2026
+
+Owner: "Ok. Tackle those next" (Scholarship grouping and Beastmastery's empty state). Small presentation changes only.
+
+- Scholarship's selected study now reads name, benefit, XP/duration, requirements, then the existing Start control. Active/studied/locked states and the same start/slot/cost rules remain. The shared player-feedback render hook no longer moves this study's costs above its benefit; other recipe pages are unchanged.
+- Empty desktop Ranch keeps the original pens/hatchery column. The unused Care area becomes a compact "Your first companion" panel linking to the existing Capture catalogue. It describes crafted kit/bait without revealing unnamed beasts, granting anything or starting capture. The existing egg guide stays beside the pens; no duplicate button. Owned-beast care and the phone ranch are unchanged.
+- New tests/study-ranch-polish.cjs checks both desktop sizes, benefit/cost/action order, real study start, Capture and eggs routes, and no spending/action start from navigation. Existing ranch and study-leads tests pass. Engine: 133 checks pass. Screens checked at 1920x1080 and 1280x720, no page errors/horizontal overflow.
+- This focused verification does not erase the four unresolved older full-suite issues recorded below.
+
 ## Restrained desktop polish - 16 December 2026
 
 Owner approved the immersive Combat/Town concepts but clarified: only slight movements and tweaks, no major UI changes. Reduce wasted space without adding information or changing progression.

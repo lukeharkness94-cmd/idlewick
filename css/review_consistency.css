@@ -88,3 +88,29 @@
  :root:root:root #view .project-card .bundle-option .btnrow{flex:none}
  :root:root:root #view .project-card .bundle-option small{flex-basis:100%}
 }}
+/* Scholarship and the first-companion state: reuse the same controls, in a closer reading order. */
+@layer refinements{@media(min-width:861px){
+ :root:root:root #view .study-stage>.activity-caption{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:10px!important}
+ :root:root:root #view .study-stage .activity-controls{flex:none!important}
+ :root:root:root #view .study-stage .activity-detail{flex:0 0 auto!important;max-width:78ch}
+ :root:root:root #view .study-stage .task-summary{margin:0!important;display:flex;flex-direction:column;gap:10px}
+ :root:root:root #view .study-stage .task-summary>p{margin:0!important}
+ :root:root:root #view .study-stage .recipe-ingredients{margin:2px 0!important;gap:10px!important}
+ :root:root:root #view .study-stage .activity-actions{margin:14px 0 0!important;max-width:580px}
+ :root:root:root #view .study-stage .activity-progress{margin-top:12px}
+ :root:root:root #view>.lr-ranch.ranch-first{grid-template-columns:232px minmax(0,1fr)!important}
+ :root:root:root #view .ranch-first-panel{grid-column:2!important;grid-row:1!important;justify-content:flex-start!important}
+ :root:root:root #view .ranch-first-content{display:flex;align-items:flex-start;gap:22px;padding:20px 12px;max-width:850px}
+ :root:root:root #view .ranch-first-art{flex:none;padding:12px;background:var(--act-fill);border-radius:var(--r-panel)}
+ :root:root:root #view .ranch-first-art img{width:80px!important;height:80px!important;image-rendering:pixelated}
+ :root:root:root #view .ranch-first-copy{display:flex;flex-direction:column;gap:14px;min-width:0}
+ :root:root:root #view .ranch-first-copy p{margin:0;max-width:64ch}
+ :root:root:root #view .ranch-first-copy .btnrow{flex-wrap:wrap;gap:10px}
+}}
+
+@layer refinements{@media(min-width:861px){
+ :root:root:root #view .study-stage .study-benefit{order:-3!important}
+ :root:root:root #view .study-stage .task-summary>.activity-metrics{order:-2!important}
+ :root:root:root #view .study-stage .task-summary>.recipe-ingredients{order:-1!important}
+ :root:root:root #view .ranch-first-panel{align-self:start!important;height:auto!important;min-height:0!important;flex:none!important}
+}}
