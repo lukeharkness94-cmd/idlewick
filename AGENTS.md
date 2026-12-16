@@ -287,7 +287,9 @@ dated line to the history file.
   journal.css; warm colours stay only where they mean something (warning amber, danger red, a note's own tint).
   **Persistent quest row** (owner, 16 Dec 2026): immediately below the top menu, show a dropdown of accepted
   active/ready quests and their live objectives. Keep it across pages, save selection through existing pins, never
-  auto-accept or auto-claim. Compact existing page tabs and shell gaps rather than pushing active controls offscreen.
+  auto-accept or auto-claim. Use existing objective art (unmet creatures silhouetted), progress tracks and counts;
+  retain 48px logical height and a green ready-to-return state. Keep icon columns separate from text in compact
+  controls, especially spell/food/ability tiles. Compact existing page tabs and shell gaps rather than pushing active controls offscreen.
   Magic charging uses a labelled progress bar and a cast flash, respecting calm/reduced-motion settings.
   **Semantic action hierarchy** (owner, 16 Dec 2026, approved interactive proposal): green starts/commits the current
   decision; blue fill and a restrained inset edge identify selection/configuration; neutral pale outlined controls

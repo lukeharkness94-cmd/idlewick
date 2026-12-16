@@ -125,3 +125,47 @@
 :root #view .cx-head .cwj-strip{flex:1 1 220px!important;overflow-x:auto!important;min-width:0!important}
 :root #view .cx-head .cwj-mon{padding:3px 5px!important;min-height:34px!important}
 }}
+/* Illustrated objectives and shared breathing room: no extra tracker row or height. */
+@layer controls{@media(min-width:861px){
+:root #quest-strip{height:48px!important;min-height:48px!important;max-height:48px!important;padding:4px 10px!important;gap:12px!important;background:linear-gradient(100deg,#dce7ee,#f1f4f2 45%,#e7eef0)!important;border-color:#9aafba!important;border-left:4px solid #547c99!important;box-shadow:inset 0 1px #ffffffb3,0 2px 0 #142b3a24!important}
+:root .qt-choice{flex:0 1 310px!important;gap:10px!important;padding-right:12px;border-right:1px solid #a9bdc8;min-width:165px}
+:root .qt-emblem{display:grid;place-items:center;flex:none;width:30px;height:30px;background:#c6d8e4;border:1px solid #9cb3c3;border-radius:7px;box-shadow:inset 0 1px #fff8}
+:root .qt-emblem>.ic{width:24px!important;height:24px!important;margin:0!important}
+:root #qt-select{background:transparent!important;border-color:transparent!important;box-shadow:none!important;padding-left:0!important;height:34px!important;font-weight:600!important}
+:root #qt-select:hover{background:#c5dced!important;border-color:#799bb4!important}
+:root .qt-objectives{gap:16px!important;height:38px;overflow-y:hidden!important}
+:root .qt-objective{flex:1 1 220px!important;gap:10px!important;min-width:155px!important;max-width:420px;height:36px;position:relative}
+:root .qt-objective:before{display:none!important}
+:root .qt-art{width:32px;height:32px;display:grid;place-items:center;flex:none;background:#d6e0e5;border:1px solid #aabcc5;border-radius:6px;overflow:hidden}
+:root .qt-art>img{object-fit:contain;image-rendering:pixelated;flex:none;max-width:none!important}
+:root .qt-art.unknown>img{filter:brightness(0);opacity:.45}
+:root .qt-art>.ic{width:24px!important;height:24px!important}
+:root .qt-objective-copy{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+:root .qt-objective-line{display:flex;align-items:baseline;gap:10px;min-width:0;line-height:1.1}
+:root .qt-objective-line>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+:root .qt-objective-line>b{flex:none;margin-left:auto;font-size:16px;font-weight:650}
+:root .qt-objective-line em{font-style:normal;font-weight:400;color:#576e7b}
+:root .qt-meter{display:block;height:5px;flex:none;background:#c0cdd5;border-radius:3px;overflow:hidden;box-shadow:inset 0 1px #536d7d33}
+:root .qt-meter>i{display:block;height:100%;background:#537e9e;border-radius:3px}
+:root .qt-objective.met .qt-meter>i{background:#5b9567}
+:root .qt-objective.met .qt-art{border-color:#7ca98a;background:#d3e5d7}
+:root #quest-strip.qt-complete{border-left-color:#568762!important;background:linear-gradient(100deg,#d7e8dc,#eef5ef)!important}
+:root .qt-ready{display:flex;gap:10px;align-items:center;line-height:1.1}
+:root .qt-ready>span:last-child{display:flex;flex-direction:column;gap:3px}
+:root .qt-ready small{font-size:14px;font-weight:400}
+:root .qt-ready-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#bfddc7}
+:root #quest-strip .btn{min-height:34px!important;padding:5px 10px!important}
+/* Stable icon columns: icons do not borrow a label's line box or retain negative margins. */
+:root [data-ui-role]:is(.btn,.linkish,.chip,.route-chip,.tog,.tab,.stab){column-gap:8px!important}
+:root [data-ui-role]>.ic{flex-shrink:0!important;margin:0!important}
+:root #view .combat-abils .cx-spell{grid-template-columns:28px minmax(80px,1fr)!important;column-gap:10px!important;min-width:172px!important;padding:5px 10px!important}
+:root #view .combat-abils .cx-spell>.ic{width:24px!important;height:24px!important;grid-column:1!important;grid-row:1/3!important;justify-self:center!important}
+:root #view .combat-abils .cx-spell>:is(span,b):not(.ic){grid-column:2!important;white-space:nowrap!important;text-align:left!important}
+:root #view .combat-abils .ab-tile{column-gap:10px!important;padding-inline:10px!important}
+:root #view .combat-food .food-tile{grid-template-columns:32px minmax(0,1fr)!important;gap:10px!important;padding:7px 10px!important}
+:root #view .combat-food .food-tile>.ic{width:28px!important;height:28px!important;grid-column:1!important;grid-row:1!important;align-self:center!important}
+:root #view .combat-food .food-tile>span:not(.ic){grid-column:2!important;min-width:0!important}
+:root .need-tile{column-gap:8px!important}
+:root .need-tile>.ic{flex:none!important;margin:0!important}
+:root .qt-empty{white-space:nowrap}.qt-hint{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}}

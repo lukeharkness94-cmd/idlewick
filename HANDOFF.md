@@ -1,3 +1,9 @@
+## Illustrated quest strip and icon spacing - 16 December 2026
+
+Owner approved illustrated objective strip plus focused spacing polish. Existing objectivePicture supplies art; undiscovered creatures remain silhouettes. Each objective shows art, label, count and live progress bar; ready state has green completion/return feedback. Tracker stays48logical px (the existing laptop UI zoom renders it smaller). Spell, food, ability and shared icon controls now have distinct icon/text columns/gaps, no negative icon margins. No quest rules or combat balance changed.
+
+Verification:133engine checks; quest-combat-controls all6desktop/Retina sizes; illustrated-tracker partial/ready/done states at1920/1280; quest-journal-ui4desktop layouts; shared controls1920/1280/2560. Actual matched combat and Scholarship comparisons inspected. Prior full-suite caveats below remain.
+
 ## Global controls, active combat and permanent quest row - 16 December 2026
 
 Owner approved compact page tabs beneath a permanent accepted-quest row, and labelled magic charge plus cast flash.
