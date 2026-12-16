@@ -5,9 +5,10 @@
 <title>Idlewick</title>
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>@layer controls {
+<style>@layer rollout, controls;
+@layer controls {
 /* Approved visual audit rollout, 16 Dec 2026. Presentation only. */
-@layer controls{
+@layer rollout{
 @media(min-width:861px){
 :root:root .skill-route[data-ui-role],:root:root .skill-route{display:inline-flex!important;align-items:center!important;gap:8px!important;max-width:100%!important;width:auto!important;min-width:40px!important;min-height:40px!important;padding:5px 7px!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#315c78!important;white-space:normal!important}
 :root:root .skill-route .route-label{display:inline!important;font-size:var(--fs-tag)!important;line-height:1.2!important}
@@ -20,7 +21,7 @@
 :root:root .estate-controls>.phead{display:none!important}
 }}
 
-@layer controls{@media(min-width:861px){
+@layer rollout{@media(min-width:861px){
 :root:root .farm-an[data-ui-role],:root:root .farm-an[data-ui-role]:is(:hover,:active,:focus,[aria-pressed]){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;min-height:0!important;border-radius:0!important}
 :root:root .farm-an[data-ui-role]:focus-visible{outline:3px solid var(--ui-focus)!important}
 }}
@@ -81,7 +82,7 @@
 
 }
 
-@layer controls{@media(min-width:861px){
+@layer rollout{@media(min-width:861px){
 :root:root:root:root #view>.lr-study{grid-template-columns:220px 320px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;height:100%!important;min-height:0!important}
 :root:root:root:root #view>.lr-study>.lr-cats{grid-column:1!important;grid-row:1!important;align-self:stretch!important}
 :root:root:root:root #view>.lr-study>.activity-choices{grid-column:2!important;grid-row:1!important;min-height:0!important;height:100%!important;overflow:auto!important}
@@ -94,7 +95,7 @@
 :root:root:root:root #view:has(>.lr-study)>#research-progress{display:none!important}
 :root.lw-1600:root:root #view>.lr-study{grid-template-columns:190px 260px minmax(0,1fr)!important}
 }}
-@layer controls{@media(min-width:861px){
+@layer rollout{@media(min-width:861px){
 :root:root:root:root #view>.lr-study>.lr-cats>.lr-cat{grid-template-areas:"art name name" "art level count" "art progress progress"!important;grid-template-columns:40px minmax(0,1fr) auto!important;min-height:90px!important;text-align:left!important;align-items:center!important}
 :root:root:root:root #view>.lr-study .tier-emblem{grid-area:art!important}
 :root:root:root:root #view>.lr-study .lr-c-name{grid-area:name!important;justify-content:flex-start!important}
@@ -32422,7 +32423,7 @@ const studyPage = () => {
   const list = tierStudies(tier), pick = (picked && picked.tier === tier ? list.find(x => x.t === picked) : null) || list.find(x => x.st === 'active') || list.find(x => x.st === 'open' && DQ.techCanAfford(x.t)) || list.find(x => x.st === 'open') || list[0];
   UI.tab.researchTier = tier; UI.tab.researchChoice = pick ? pick.t.id : null;
   const tierBtn = n => { const ts = D.TECHS.filter(t => t.tier === n && !t.repeatable), done = ts.filter(t => DQ.techDone(t.id)).length, open = tierOpen(n), on = n === tier, here = R().active.some(a => D.TECH[a.id]?.tier === n);
-    return `<button type="button" class="lr-cat ${on ? 'on' : ''} ${open ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="researchtier" data-a="${n}"${open ? '' : ` data-tip="text:Opens at Scholarship ${D.SCHOLAR_TIER[n]}"`}><span class="tier-emblem" aria-hidden="true">${DQ.artImage('skill','research',40)}<b>${ROMAN[n]}</b></span><span class="lr-c-name">${open ? '' : ico('lock')}Tier ${ROMAN[n]}${here ? '<i class="lr-dot" aria-label="Studying here"></i>' : ''}</span><small class="mono">Lv ${D.SCHOLAR_TIER[n]}</small><small class="lr-c-count" data-tip="text:${done} of ${ts.length} studied">${done}/${ts.length}</small><span class="bar"><i style="width:${ts.length ? Math.round(done / ts.length * 100) : 0}%"></i></span></button>`; };
+    return `<button type="button" style='grid-template-areas:"art name name" "art level count" "art progress progress"!important;grid-template-columns:40px minmax(0,1fr) auto!important' class="lr-cat ${on ? 'on' : ''} ${open ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="researchtier" data-a="${n}"${open ? '' : ` data-tip="text:Opens at Scholarship ${D.SCHOLAR_TIER[n]}"`}><span class="tier-emblem" aria-hidden="true">${DQ.artImage('skill','research',40)}<b>${ROMAN[n]}</b></span><span class="lr-c-name">${open ? '' : ico('lock')}Tier ${ROMAN[n]}${here ? '<i class="lr-dot" aria-label="Studying here"></i>' : ''}</span><small class="mono">Lv ${D.SCHOLAR_TIER[n]}</small><small class="lr-c-count" data-tip="text:${done} of ${ts.length} studied">${done}/${ts.length}</small><span class="bar"><i style="width:${ts.length ? Math.round(done / ts.length * 100) : 0}%"></i></span></button>`; };
   const nav = `<nav class="lr-cats panel" role="tablist" aria-label="Tiers"><div class="phead"><h2>Tiers</h2></div>${TIERS.map(tierBtn).join('')}<span class="lr-push" aria-hidden="true"></span>${UI.studyLeads ? UI.studyLeads() : ''}</nav>`;
   const cards = `<section class="panel activity-choices"><div class="phead"><h2>Studies</h2></div><div class="illustrated-choices study-list">${list.map(x => studyCard(x.t, x.st, pick && x.t === pick.t)).join('') || UI.emptyState('scroll', 'Not a page turned.', 'No studies in this tier.')}</div></section>`;
   return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-study">${nav}<div class="study-desk">${pick ? studyDetail(pick.t) : ''}${studySlots()}</div>${cards}</div><section data-reference="true" class="panel reference-panel" id="research-progress"><h3>Skill progress</h3>${UI.skillHero('research')}</section>`;
