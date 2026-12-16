@@ -59,3 +59,32 @@
 :root:root:root .packbar .pk-t,:root:root:root .packbar .pk-t small{color:#454b51!important}
 :root:root:root .packbar .btn:not(.primary){color:#23272c!important}
 }
+/* 16 December: small desktop composition adjustments, not replacement screens. */
+@layer refinements {
+@media(min-width:861px){
+ :root:root:root #view .activity-stage>.activity-scene:is(.wood,.mine,.fish,.recipe,.cook,.smith,.craft,.saw,.herb,.alch){height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;min-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;max-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;flex:0 0 auto!important}
+ :root:root:root #view .village-projects{grid-template-columns:minmax(0,1fr) minmax(340px,440px)!important;gap:16px!important}
+ :root:root:root .village-scene .site-spot .sm-t{display:inline!important}
+ :root:root:root .village-scene .site-spot.ps-needs .site-mark{opacity:1!important;padding:4px 8px!important;background:#f6f2e6!important;color:#363c43!important}
+ :root:root:root .village-scene .site-spot.ps-done .site-mark{background:#dce9cf!important;color:#244921!important;border:2px solid #638356!important;padding:4px 8px!important}
+ :root:root:root .village-scene .site-spot:is(:hover,:focus-visible){outline:2px solid #f5efd9!important;outline-offset:2px!important;background:#e6d59e22!important}
+ :root:root:root #view .project-card .project-detail{flex:0 1 auto!important}
+ :root:root:root #view .project-card .project-actions{margin-top:16px!important;padding-top:12px!important;border-top:1px solid #b8bfc3}
+ :root:root:root #view .shipyard .yard-fleet{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px!important;max-height:230px}
+ :root:root:root #view .shipyard .yard-hull{padding:12px!important;min-height:0!important}
+ :root:root:root #view .shipyard .yard-hull img{max-height:100px!important;object-fit:contain}
+ :root:root:root #view .shipyard .yard-part{padding:12px 0!important;border-bottom:1px solid #b8bfc3}
+}
+}
+@layer refinements{@media(min-width:861px){
+ :root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:has(>.activity-scene:is(.wood,.mine,.fish)){grid-template-rows:clamp(240px,calc(var(--vh,1vh) * 34),360px) max-content!important}
+}}
+@layer refinements{@media(min-width:861px){
+ :root:root:root #view .project-card .proj-lines{display:flex!important;flex-direction:column!important;gap:10px!important}
+ :root:root:root #view .project-card .project-bundle{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:12px!important;min-height:0!important}
+ :root:root:root #view .project-card .proj-t{display:block!important;flex:none!important;font-size:var(--fs-meta)}
+ :root:root:root #view .project-card .bundle-option{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-width:0!important}
+ :root:root:root #view .project-card .bundle-option>span:first-child{flex:1;min-width:0}
+ :root:root:root #view .project-card .bundle-option .btnrow{flex:none}
+ :root:root:root #view .project-card .bundle-option small{flex-basis:100%}
+}}

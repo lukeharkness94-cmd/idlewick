@@ -181,7 +181,7 @@ DQ.PROJECT_STATE = { needs: ['Needs supplies', 'crafting'], can: ['Can contribut
 /* Village site markers (owner chose option A for every state, 26 Nov 2026): always-visible signs. Finish (green,
    the site glows), Give (blue, the item you can hand in now) and Needs (faint dashed parchment, the next missing item
    greyed out; a lock if you have never come across it, so undiscovered materials stay hidden). */
-const SITE_WORD = { ready: 'Finish', can: 'Give', needs: 'Needs' };
+const SITE_WORD = { ready: 'Finish', can: 'Give', needs: 'Needs', done: 'Restored' };
 const siteMarkArt = (id, ps, ic) => { const itemArt = k => D.ITEMS[k] && DQ.pixelArt && DQ.pixelArt.itemUrl ? `<img class="sm-item" data-item="${k}" data-fk="2" src="${DQ.itemFineUrl ? DQ.itemFineUrl(k, 2) : DQ.pixelArt.itemUrl(k)}" width="32" height="32" alt="" draggable="false">` : '';
   if (ps === 'can') { const k = (DQ.projectContribution(id).find(([i]) => i !== 'coins') || [])[0]; return itemArt(k) || ico(ic); }
   if (ps === 'needs') { const k = Object.keys(DQ.projectNeed(id)).find(i => i !== 'coins'); return k && (!DQ.itemDiscovered || DQ.itemDiscovered(k)) ? itemArt(k) || ico(ic) : ico('lock'); }
@@ -451,7 +451,7 @@ UI.projectsPanel = () => {
   const A = DQ.pixelArt, W = (A && A.SCENE_W) || 320, H = (A && A.SCENE_H) || 180, shown = new Set(entries.map(([k]) => k));
   const spots = A && A.siteLayout ? A.siteLayout(town).filter(sp => shown.has(sp.id)).map(sp => { const st = DQ.projectStage(sp.id), p = D.PROJECTS[sp.id], ps = DQ.projectState(sp.id), [lab, ic] = DQ.PROJECT_STATE[ps], give = DQ.contributionText(sp.id);
     return `<button class="site-spot ps-${ps} ${ps === 'ready' ? 'deliver-ready' : ''} st${st} ${sp.id === id ? 'on' : ''}" style="left:${((sp.X - 5) / W * 100).toFixed(3)}%;top:${((sp.Y - 6) / H * 100).toFixed(3)}%;width:${(42 / W * 100).toFixed(3)}%;height:${(42 / H * 100).toFixed(3)}%" data-do="projectpick" data-a="${sp.id}" aria-pressed="${sp.id === id}" aria-label="${esc(p.name)}: ${esc(lab)}${give && ps !== 'done' ? '. You can give ' + esc(give) : ''}" data-tip="text:${esc(p.name)} · ${esc(lab)}${give && ps !== 'done' ? ': you can give ' + esc(give) : ''}"><span class="site-mark">${siteMarkArt(sp.id, ps, ic)}<span class="sm-t">${esc(SITE_WORD[ps] || lab)}</span></span></button>`; }).join('') : '';
-  const states = ['needs', 'can', 'ready'].map(k => ({ k, n: entries.filter(([key]) => DQ.projectState(key) === k).length }));
+  const states = ['needs', 'can', 'ready', 'done'].map(k => ({ k, n: entries.filter(([key]) => DQ.projectState(key) === k).length }));
   /* each count is a button (owner, 6 Dec 2026: "the needs and finished areas should be clickable"): it selects the
      next site in that state after the one shown, so repeated clicks walk through them */
   const order = entries.map(([k]) => k), nextIn = k => { const of = order.filter(x => DQ.projectState(x) === k); return of[(of.indexOf(id) + 1) % of.length] || of[0]; };

@@ -21,10 +21,13 @@ const fight = p => p.evaluate(() => { const a = DQ.combatAreas(DQ.S.town)[0]; DQ
 const shown = (p, sel) => p.locator(sel).first().evaluate(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return s.visibility === 'visible' && r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; });
 (async () => { const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   try {
-    /* ---- 1920 x 1080: docked ---- */
+    /* ---- 1920 x 1080: edge drawer, same controls ---- */
     { const { p, errors } = await start(b, 1920, 1080);
-      assert.ok(await shown(p, '#view .combat-targets'), 'the journal is docked beside the stage');
-      assert.equal(await p.locator('#view .cwj-toggle').isVisible(), false, 'no "Your fighter" button where the journal is docked');
+      assert.equal(await p.locator('#view .combat-targets').evaluate(e => getComputedStyle(e).visibility), 'hidden', 'the fight keeps the full desktop width');
+      assert.equal(await p.locator('#view .cwj-toggle').isVisible(), true, 'the edge button opens your fighter');
+      await p.locator('#view .cwj-toggle').click();
+      await p.locator('#view .combat-targets').evaluate(el => Promise.allSettled(el.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished)));
+      assert.ok(await shown(p, '#view .combat-targets'), 'the existing journal opens over the stage');
       assert.deepEqual(await p.locator('#view .cwj-tabs [role=tab]').allTextContents(), ['Gear', 'Tactics', 'Stats'], 'three tabs');
       assert.ok(await shown(p, '#view .cwj-pane[data-k=gear] .combat-equipped'), 'Gear shows what you wear');
       await p.locator('#view .cwj-tabs [data-a=tactics]').click();
@@ -53,6 +56,9 @@ const shown = (p, sel) => p.locator(sel).first().evaluate(e => { const r = e.get
       await hint.click(); await p.waitForTimeout(400);
       assert.equal(await p.evaluate(() => DQ.S.equip.weapon), 'bronze_sword', 'one click wears it');
       assert.equal(await p.locator('#view .cw-foe .cw-weak').count(), 0, 'and the advice goes once you hit the weak spot');
+      /* close the edge journal before choosing a creature beneath it */
+      await p.locator('#view .cwj-close').click();
+      await p.locator('#view .combat-targets').evaluate(el => Promise.allSettled(el.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished)));
       /* a creature in the strip is one click away */
       const other = await p.evaluate(() => document.querySelector('#view .cwj-strip .cwj-mon:not(.here):not(.cwj-where)').dataset.a);
       await p.locator(`#view .cwj-strip .cwj-mon[data-a="${other}"]`).click(); await p.waitForTimeout(400);

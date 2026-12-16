@@ -9843,6 +9843,35 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
 :root:root:root .packbar .pk-t,:root:root:root .packbar .pk-t small{color:#454b51!important}
 :root:root:root .packbar .btn:not(.primary){color:#23272c!important}
 }
+/* 16 December: small desktop composition adjustments, not replacement screens. */
+@layer refinements {
+@media(min-width:861px){
+ :root:root:root #view .activity-stage>.activity-scene:is(.wood,.mine,.fish,.recipe,.cook,.smith,.craft,.saw,.herb,.alch){height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;min-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;max-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;flex:0 0 auto!important}
+ :root:root:root #view .village-projects{grid-template-columns:minmax(0,1fr) minmax(340px,440px)!important;gap:16px!important}
+ :root:root:root .village-scene .site-spot .sm-t{display:inline!important}
+ :root:root:root .village-scene .site-spot.ps-needs .site-mark{opacity:1!important;padding:4px 8px!important;background:#f6f2e6!important;color:#363c43!important}
+ :root:root:root .village-scene .site-spot.ps-done .site-mark{background:#dce9cf!important;color:#244921!important;border:2px solid #638356!important;padding:4px 8px!important}
+ :root:root:root .village-scene .site-spot:is(:hover,:focus-visible){outline:2px solid #f5efd9!important;outline-offset:2px!important;background:#e6d59e22!important}
+ :root:root:root #view .project-card .project-detail{flex:0 1 auto!important}
+ :root:root:root #view .project-card .project-actions{margin-top:16px!important;padding-top:12px!important;border-top:1px solid #b8bfc3}
+ :root:root:root #view .shipyard .yard-fleet{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px!important;max-height:230px}
+ :root:root:root #view .shipyard .yard-hull{padding:12px!important;min-height:0!important}
+ :root:root:root #view .shipyard .yard-hull img{max-height:100px!important;object-fit:contain}
+ :root:root:root #view .shipyard .yard-part{padding:12px 0!important;border-bottom:1px solid #b8bfc3}
+}
+}
+@layer refinements{@media(min-width:861px){
+ :root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:has(>.activity-scene:is(.wood,.mine,.fish)){grid-template-rows:clamp(240px,calc(var(--vh,1vh) * 34),360px) max-content!important}
+}}
+@layer refinements{@media(min-width:861px){
+ :root:root:root #view .project-card .proj-lines{display:flex!important;flex-direction:column!important;gap:10px!important}
+ :root:root:root #view .project-card .project-bundle{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:12px!important;min-height:0!important}
+ :root:root:root #view .project-card .proj-t{display:block!important;flex:none!important;font-size:var(--fs-meta)}
+ :root:root:root #view .project-card .bundle-option{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-width:0!important}
+ :root:root:root #view .project-card .bundle-option>span:first-child{flex:1;min-width:0}
+ :root:root:root #view .project-card .bundle-option .btnrow{flex:none}
+ :root:root:root #view .project-card .bundle-option small{flex-basis:100%}
+}}
 </style>
 
 </head>
@@ -32782,7 +32811,7 @@ DQ.PROJECT_STATE = { needs: ['Needs supplies', 'crafting'], can: ['Can contribut
 /* Village site markers (owner chose option A for every state, 26 Nov 2026): always-visible signs. Finish (green,
    the site glows), Give (blue, the item you can hand in now) and Needs (faint dashed parchment, the next missing item
    greyed out; a lock if you have never come across it, so undiscovered materials stay hidden). */
-const SITE_WORD = { ready: 'Finish', can: 'Give', needs: 'Needs' };
+const SITE_WORD = { ready: 'Finish', can: 'Give', needs: 'Needs', done: 'Restored' };
 const siteMarkArt = (id, ps, ic) => { const itemArt = k => D.ITEMS[k] && DQ.pixelArt && DQ.pixelArt.itemUrl ? `<img class="sm-item" data-item="${k}" data-fk="2" src="${DQ.itemFineUrl ? DQ.itemFineUrl(k, 2) : DQ.pixelArt.itemUrl(k)}" width="32" height="32" alt="" draggable="false">` : '';
   if (ps === 'can') { const k = (DQ.projectContribution(id).find(([i]) => i !== 'coins') || [])[0]; return itemArt(k) || ico(ic); }
   if (ps === 'needs') { const k = Object.keys(DQ.projectNeed(id)).find(i => i !== 'coins'); return k && (!DQ.itemDiscovered || DQ.itemDiscovered(k)) ? itemArt(k) || ico(ic) : ico('lock'); }
@@ -33052,7 +33081,7 @@ UI.projectsPanel = () => {
   const A = DQ.pixelArt, W = (A && A.SCENE_W) || 320, H = (A && A.SCENE_H) || 180, shown = new Set(entries.map(([k]) => k));
   const spots = A && A.siteLayout ? A.siteLayout(town).filter(sp => shown.has(sp.id)).map(sp => { const st = DQ.projectStage(sp.id), p = D.PROJECTS[sp.id], ps = DQ.projectState(sp.id), [lab, ic] = DQ.PROJECT_STATE[ps], give = DQ.contributionText(sp.id);
     return `<button class="site-spot ps-${ps} ${ps === 'ready' ? 'deliver-ready' : ''} st${st} ${sp.id === id ? 'on' : ''}" style="left:${((sp.X - 5) / W * 100).toFixed(3)}%;top:${((sp.Y - 6) / H * 100).toFixed(3)}%;width:${(42 / W * 100).toFixed(3)}%;height:${(42 / H * 100).toFixed(3)}%" data-do="projectpick" data-a="${sp.id}" aria-pressed="${sp.id === id}" aria-label="${esc(p.name)}: ${esc(lab)}${give && ps !== 'done' ? '. You can give ' + esc(give) : ''}" data-tip="text:${esc(p.name)} · ${esc(lab)}${give && ps !== 'done' ? ': you can give ' + esc(give) : ''}"><span class="site-mark">${siteMarkArt(sp.id, ps, ic)}<span class="sm-t">${esc(SITE_WORD[ps] || lab)}</span></span></button>`; }).join('') : '';
-  const states = ['needs', 'can', 'ready'].map(k => ({ k, n: entries.filter(([key]) => DQ.projectState(key) === k).length }));
+  const states = ['needs', 'can', 'ready', 'done'].map(k => ({ k, n: entries.filter(([key]) => DQ.projectState(key) === k).length }));
   /* each count is a button (owner, 6 Dec 2026: "the needs and finished areas should be clickable"): it selects the
      next site in that state after the one shown, so repeated clicks walk through them */
   const order = entries.map(([k]) => k), nextIn = k => { const of = order.filter(x => DQ.projectState(x) === k); return of[(of.indexOf(id) + 1) % of.length] || of[0]; };
@@ -70304,7 +70333,8 @@ const met = id => (S().beast.kills[id] || 0) > 0;
 const TABS = [['gear', 'Gear', 'bag'], ['tactics', 'Tactics', 'shield'], ['stats', 'Stats', 'attack']];
 UI.cwjTab = UI.cwjTab || 'gear';
 UI.cwjOpen = false;
-const sliding = () => document.documentElement.matches('.lw-1600, .short') && innerWidth > 860;
+/* Keep the existing journal as an edge drawer on desktop: the fight owns the space. */
+const sliding = () => innerWidth > 860;
 
 /* ---------- weak spots ---------- */
 const kindDt = it => it && it.slot === 'weapon' ? (D.WTYPES[D.weaponKindOf(it)] || {}).dtype : null;

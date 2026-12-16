@@ -1,3 +1,19 @@
+## Restrained desktop polish - 16 December 2026
+
+Owner approved the immersive Combat/Town concepts but clarified: only slight movements and tweaks, no major UI changes. Reduce wasted space without adding information or changing progression.
+
+- Existing Combat journal now uses its existing edge drawer at all desktop widths, not a permanently docked 300px column. The fight keeps that width; Gear/Tactics/Stats and abilities/food remain existing controls. No replacement combat screen or new combat mechanics.
+- Gathering and recipe scenes share one viewport-height rule (360px at 1920x1080, about 245px at 1280x720). Keep the existing pixel scale/backdrops and ground anchoring. The gathering grid row now matches the actual scene rather than retaining an empty 480px slot.
+- Town stays the clickable original village. Existing Needs/Give/Finish signs retain text; restored places get a visible Restored label and a selectable Restored count in the legend. Material rows are stacked cleanly and project actions stay below the detail rather than the panel bottom. No extra completion gate.
+- Shipyard hull cards get a bounded compact row and material actions keep their grouped rows.
+- Already implemented, not missing: js/project_tracker.js + css/project_tracker.css. Pin a restoration using its card's pin; the strip appears beneath the top menu across pages. Click its title to switch town projects. Hidden with no valid pinned project. This is not a multi-quest switcher. Origin: ChatGPT Project Tracker concept 14 Dec, Claude v277/e67e14a; docs/rules-history.md entry 14 Dec.
+
+Evidence: final combat-journal and project-tracker tests both pass without retry. Materials, shipyard and town-walkers checks also pass. 133 engine regressions pass. Desktop fixture sweeps at 1920x1080 and 1280x720 have no horizontal overflow or page errors across nine affected screens. Six skill-scene heights agree at both sizes. Captures include active combat and the tracker picker. Granted-level/inventory fixtures do not establish natural pacing.
+
+Prior published 201-file suite completed: 190 first-pass passes, seven passed on isolated retry, four unresolved. script-removal and ui-effects timed out; polish-life failed keeper-nod timing; ui-fit failed top-menu/hero separation at 1000px. This is NOT an all-green release claim. No gameplay changes made to hide those failures.
+
+Suggestions only, not implemented: Scholarship put selected benefit beside cost/start controls; Beastmastery use empty care area for the existing first-capture route; Farming keep seed/action/plot feedback close; crafting family selected output and material-source actions on a common line where room permits. Preserve specialised layouts.
+
 # Idlewick — current handoff
 
 This repository contains the current game source and the generated `Play Idlewick.html`. It supersedes the older imported dashboard layout. The user wants to continue in Codex Cloud from Windows.

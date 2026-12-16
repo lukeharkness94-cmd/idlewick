@@ -15,7 +15,8 @@ const met = id => (S().beast.kills[id] || 0) > 0;
 const TABS = [['gear', 'Gear', 'bag'], ['tactics', 'Tactics', 'shield'], ['stats', 'Stats', 'attack']];
 UI.cwjTab = UI.cwjTab || 'gear';
 UI.cwjOpen = false;
-const sliding = () => document.documentElement.matches('.lw-1600, .short') && innerWidth > 860;
+/* Keep the existing journal as an edge drawer on desktop: the fight owns the space. */
+const sliding = () => innerWidth > 860;
 
 /* ---------- weak spots ---------- */
 const kindDt = it => it && it.slot === 'weapon' ? (D.WTYPES[D.weaponKindOf(it)] || {}).dtype : null;
