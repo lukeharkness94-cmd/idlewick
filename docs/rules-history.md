@@ -773,3 +773,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 16 Dec 2026: Owner approved illustrated objective strip plus focused icon/text spacing polish, retaining tracker height and semantic colours. Reuse existing quest art and spoiler protections.
 
 - 16 Dec 2026: Owner approved Next boss portrait + entry checklist:56px existing art, true entry requirements/current level, explicit availability; preserve details navigation and footer fit.
+
+-16 Dec2026: Owner chose boss entry + preparation + payoff with adaptive density; boss pilot first, then game-wide audit.1920x1080 baseline; more useful detail on larger windows and explicit detail/tooltip fallbacks on constrained windows, respecting Interface size.

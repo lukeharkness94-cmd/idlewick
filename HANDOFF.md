@@ -1,3 +1,14 @@
+## Adaptive boss information pilot -16 December2026
+
+Owner approved entry + preparation + reward/payoff, boss first and game-wide audit next. Existing56px boss card now has:
+-1080p: live entry checks; separately labelled preparation advice (known weakness/weapon match, packed healing against existing2.5x-maxHP advice and auto-eat warning); accurate next-road payoff or already-open/rematch state.
+-QHD/4K roomy viewports: additionally boss level/HP/max hit and special timing. No new forecast calculation and no undiscovered loot revealed.
+-Compact: panel <=380logical px, short layouts or enlarged Interface size collapse advice/payoff to existing clickable boss details and a supporting tooltip. Required level and blockers stay visible. Original focused button is retained on live updates.
+
+No global scale.js changes: the game-wide high-res density/scaling rollout remains pending audit and owner choices. Container width/effective height respect laptop room; display-tier extras add information within this card only. Combat, costs, progression and save rules unchanged.
+
+Verification: boss-density8viewport/scale cases; boss-entry6desktop/Retina cases; quest-combat-controls6cases; combat-journal, control-language3cases;133engine checks. Actual matched1920x1080 captures,1280compact and2560expanded inspected. Granted levels/food are fixtures, not pacing/playtest evidence. Historical roadmap0.9 heading failure and incomplete full suite below remain unresolved; do not restart the full suite automatically.
+
 ## Boss portrait and entry checklist - 16 December 2026
 
 Owner chose portrait + entry checklist. Next boss card reuses original art at56px, shows actual required/current Combat level and live opening-preparation/supply blockers, labelled Can challenge or Locked (Can rechallenge after victory). Remains a neutral details-navigation button, never starts a fight. UI.B.bossentry updates in place without replacing the focused button. No gameplay gates, balance or saves changed.

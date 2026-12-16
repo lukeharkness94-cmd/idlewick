@@ -72,6 +72,11 @@ dated line to the history file.
   and marked, each saying what it changes; then act on the answer. Routine mechanics (running tests, rebuilding, git
   steps, fixing a test's timing) go ahead and are reported.
 
+## Display information density
+
+- Owner,16 Dec2026:1920x1080 is the baseline information layout. Higher-resolution windows should expose useful secondary information, not only enlarge the same UI; smaller windows condense secondary content into explicit details/dropdowns and supporting tooltips. Respect the player's Interface size and actual available panel space. Mandatory requirements, blockers and primary actions remain visible. Advice must never look like a new gameplay gate.
+- First approved pilot: Next boss shows entry + preparation advice + progression payoff at1080p; larger viewports add boss stats/special timing; constrained panels and enlarged-interface layouts retain entry and a clear details route. No global zoom change in this pilot. Audit/propose wider rollout with owner before changing other screens.
+
 ## 2. Look and art
 
 - **Original pixel art drawn in code, nothing else.** `js/pixelart.js` (system, palette, hero, `A.dusk`), `js/pixel_items.js`

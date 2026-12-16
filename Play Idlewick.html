@@ -193,6 +193,34 @@
 :root #view .boss-foot .unmet{color:#8b3926}
 :root #view .boss-foot .bf-detail{font-size:12px;line-height:1.2;color:#506171;font-weight:400}
 }}
+
+/* Boss density pilot:1080p baseline; compact with limited effective room.
+   Original-art size and global Interface size remain unchanged. */
+@layer controls{@media(min-width:861px){
+:root #view .cw-next{container-type:inline-size;container-name:boss-panel}
+:root #view .combat-x .boss-foot{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important;padding:6px 10px!important}
+:root #view .boss-foot>span{flex:0 0 auto!important;flex-direction:initial!important;font-size:inherit}
+:root #view .boss-foot .bf-main{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;gap:12px!important;align-items:center;min-width:0}
+:root #view .boss-foot .bf-advice{display:grid!important;grid-template-columns:minmax(0,1fr);gap:3px;padding-top:5px;border-top:1px solid #bdcbd0}
+:root #view .boss-foot .bf-section-label{font-size:11px;line-height:1.2;text-transform:uppercase;letter-spacing:.05em;color:#566774;font-weight:600}
+:root #view .boss-foot :is(.bf-prep-line,.bf-payoff){display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:14px;line-height:1.2;font-weight:400;min-width:0}
+:root #view .boss-foot :is(.bf-prep-line,.bf-payoff)>.ic{width:16px!important;height:16px!important;flex:none;margin:0!important}
+:root #view .boss-foot .bf-payoff{color:#365c76}
+:root #view .boss-foot :is(.bf-expanded,.bf-compact-note){display:none!important}
+:root #view .boss-foot .bf-boss-stats{font-size:13px;line-height:1.2;font-weight:400;color:#506171}
+:root #view .boss-foot .bf-compact-note{font-size:13px;line-height:1.2;color:#506171;font-weight:400}
+:root #view .boss-foot .bf-detail{display:block!important}
+@container boss-panel (max-width:380px){
+ :root #view .boss-foot :is(.bf-advice,.bf-payoff,.bf-expanded){display:none!important}
+ :root #view .boss-foot .bf-compact-note{display:block!important}
+}
+:root:is(.short,.ui-enlarged) #view .boss-foot :is(.bf-advice,.bf-payoff,.bf-expanded){display:none!important}
+:root:is(.short,.ui-enlarged) #view .boss-foot .bf-compact-note{display:block!important}
+@media(min-width:2400px) and (min-height:1300px){
+ :root:not(.short):not(.ui-enlarged) #view .boss-foot .bf-expanded{display:flex!important}
+ @container boss-panel (max-width:380px){:root #view .boss-foot .bf-expanded{display:none!important}}
+}
+}}
 </style>
 <style>/* Project Tracker (owner, 14 Dec 2026: the approved Project Tracker; js/project_tracker.js). Loaded first so its layer,
    declared before every other, wins the important rules. html[data-project-tracker] is set throughout, pinned or not. */
@@ -35036,11 +35064,19 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
     const status = available ? (done ? 'Can rechallenge' : 'Can challenge') : 'Locked';
     const line = (ok, text) => `<span class="bf-check ${ok ? 'met' : 'unmet'}"><span aria-hidden="true">${ok ? '&#10003;' : '&#8226;'}</span><span>${esc(text)}</span></span>`;
     const checks = line(level >= required, `Combat ${required} required - yours ${level}`) + (prep ? line(false, prep.title || prep.detail) : '') + (supply ? line(false, supply.reason) : '');
-    return { available, html: `<span class="bf-portrait" aria-hidden="true">${DQ.monSprite(b, 56)}</span><span class="bf-copy"><span class="bf-heading"><b>${esc(b.boss.short || b.name)}</b><span class="bf-status ${available ? 'met' : 'unmet'}">${status}</span></span><span class="bf-checklist">${checks}</span><span class="bf-detail">View boss details${done ? ' - defeated' : ''}</span></span>` };
+    const types = DQ.weakKnown?.(b) ? DQ.weakOf(b) : { weak: [], resist: [] }, names = xs => xs.map(k => D.DTYPES[k]?.name || k).join(' / ');
+    const mine = DQ.myDtype?.(), weapon = b.id === 'hollowking' ? 'Weak spot changes each phase' : types.weak.includes(mine) ? 'Weapon matches weakness' : types.weak.length ? `Weak to ${names(types.weak)}` : 'No known weakness';
+    const heal = foodHeal(), target = Math.round(DQ.maxHp() * 2.5), food = `${DQ.fmt(heal)} / ${DQ.fmt(target)} healing advised${S().settings.autoEat ? '' : ' - auto-eat off'}`;
+    const sp = b.boss.special, special = sp ? `${sp.name}: every ${sp.every} attacks` : 'No regular special attack';
+    const t = D.TOWN[b.town], next = D.TOWNS[t.idx + 1], payoff = done ? 'Defeated - rematch for loot' : next ? (DQ.townUnlocked(next.id) ? `${next.name} road already open` : `Victory opens ${next.name}`) : 'Victory completes the final town boss';
+    const tip = `${weapon}. ${food}. ${special}. Preparation is advice, not an entry requirement. ${payoff}.`;
+    const advice = `<span class="bf-advice"><span class="bf-section-label">Preparation advice</span><span class="bf-prep-line">${ico('attack')}<span>${esc(weapon)}</span></span><span class="bf-prep-line">${ico('food')}<span>${esc(food)}</span></span><span class="bf-expanded bf-prep-line">${ico('clock')}<span>${esc(special)}</span></span></span>`;
+    return { available, html: `<span class="bf-main"><span class="bf-portrait" aria-hidden="true">${DQ.monSprite(b, 56)}</span><span class="bf-copy"><span class="bf-heading"><b>${esc(b.boss.short || b.name)}</b><span class="bf-status ${available ? 'met' : 'unmet'}">${status}</span></span><span class="bf-checklist">${checks}</span><span class="bf-expanded bf-boss-stats">Boss Lv ${b.cl} - ${b.hp} HP - max hit ${b.max}</span></span></span>${advice}<span class="bf-payoff">${ico('map')}<span>${esc(payoff)}</span></span><span class="bf-compact-note" data-tip="text:${esc(tip)}">Preparation and payoff in details</span><span class="bf-detail">View boss details${done ? ' - defeated' : ''}</span>` };
   };
   UI.B.bossentry = (el, id) => { const b = D.MON[id]; if (!b?.boss) return; const state = bossEntry(b); if (el._bossEntry !== state.html) { el.innerHTML = state.html; el._bossEntry = state.html; } };
   const bossBtn = withMinis => { const b = bossOf(), p = byKey('boss'); if (!b || !dashHas(p.from)) return '';
     return `<button type="button" class="boss-foot" data-do="combatmore" data-a="boss" data-b="bossentry:${b.id}">${bossEntry(b).html}</button>`; };
+
   const trainPanel = strip => {
     const w = strip.querySelector('.ss-weapon'), btns = [...strip.querySelectorAll('.ss-btn')];
     const hp = `<span class="ss-hp" data-tip="text:Health is how much you can take. It grows each time a creature falls${DQ.lvl('hitpoints') >= D.SECOND_WIND.lvl ? '; once a fight, Second wind rallies you to half health instead of retreating' : '; at Health ' + D.SECOND_WIND.lvl + ' you learn Second wind'}.">${ico('hitpoints')}<span>Health <b class="mono" data-b="lvl:hitpoints"></b><span class="bar ss-xp"><i data-b="xpbar:hitpoints"></i></span></span></span>`;

@@ -186,3 +186,31 @@
 :root #view .boss-foot .unmet{color:#8b3926}
 :root #view .boss-foot .bf-detail{font-size:12px;line-height:1.2;color:#506171;font-weight:400}
 }}
+
+/* Boss density pilot:1080p baseline; compact with limited effective room.
+   Original-art size and global Interface size remain unchanged. */
+@layer controls{@media(min-width:861px){
+:root #view .cw-next{container-type:inline-size;container-name:boss-panel}
+:root #view .combat-x .boss-foot{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important;padding:6px 10px!important}
+:root #view .boss-foot>span{flex:0 0 auto!important;flex-direction:initial!important;font-size:inherit}
+:root #view .boss-foot .bf-main{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;gap:12px!important;align-items:center;min-width:0}
+:root #view .boss-foot .bf-advice{display:grid!important;grid-template-columns:minmax(0,1fr);gap:3px;padding-top:5px;border-top:1px solid #bdcbd0}
+:root #view .boss-foot .bf-section-label{font-size:11px;line-height:1.2;text-transform:uppercase;letter-spacing:.05em;color:#566774;font-weight:600}
+:root #view .boss-foot :is(.bf-prep-line,.bf-payoff){display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:14px;line-height:1.2;font-weight:400;min-width:0}
+:root #view .boss-foot :is(.bf-prep-line,.bf-payoff)>.ic{width:16px!important;height:16px!important;flex:none;margin:0!important}
+:root #view .boss-foot .bf-payoff{color:#365c76}
+:root #view .boss-foot :is(.bf-expanded,.bf-compact-note){display:none!important}
+:root #view .boss-foot .bf-boss-stats{font-size:13px;line-height:1.2;font-weight:400;color:#506171}
+:root #view .boss-foot .bf-compact-note{font-size:13px;line-height:1.2;color:#506171;font-weight:400}
+:root #view .boss-foot .bf-detail{display:block!important}
+@container boss-panel (max-width:380px){
+ :root #view .boss-foot :is(.bf-advice,.bf-payoff,.bf-expanded){display:none!important}
+ :root #view .boss-foot .bf-compact-note{display:block!important}
+}
+:root:is(.short,.ui-enlarged) #view .boss-foot :is(.bf-advice,.bf-payoff,.bf-expanded){display:none!important}
+:root:is(.short,.ui-enlarged) #view .boss-foot .bf-compact-note{display:block!important}
+@media(min-width:2400px) and (min-height:1300px){
+ :root:not(.short):not(.ui-enlarged) #view .boss-foot .bf-expanded{display:flex!important}
+ @container boss-panel (max-width:380px){:root #view .boss-foot .bf-expanded{display:none!important}}
+}
+}}
