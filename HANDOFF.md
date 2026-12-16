@@ -1,3 +1,15 @@
+## Shared action language - 16 December 2026
+
+Owner approved "Recommended: green actions, blue selection" after the all-screen visual audit/prototype. Preserve distinct skill layouts and existing gameplay, progression, costs and saves.
+
+- Added presentation-only `js/control_language.js`: existing action keys receive semantic roles rather than inferring meaning from `.primary` or button wording. Green commit/start, blue selected/configured, neutral support/navigation, slate Stop and red destructive. Normal and compact controls share readable Rubik labels, with separate focus and disabled states. Source routes and selections do not start/spend; world hotspots/equipment rarity remain specialised.
+- Added `css/control_language.css`, loaded first in `@layer controls`, so one role skin outranks historical page skins. Main shell retains its character. Farming's bulk field actions are secondary to selected-plot action. Contextual project actions follow their actual next step.
+- Fixed Magic Runes/Alchemy's invisible selected stage: real choice list left, complete scene/details/actions right, requirements before existing Start; controls wrap and task scroll remains available. Scoped equipment-grid minimum and Mastery heading spacing fixes address audit findings.
+- Updated AGENTS/rules-history to the owner-approved roles. Updated the shape test only for explicitly annotated semantic controls; type-scale desktop/laptop scope follows owner desktop-only target.
+- New `tests/control-language.cjs` exercises actual start/stop/plant plus navigation/selection purity, role/hover/focus and Magic geometry at 1920x1080, 1280x720 and2560x1440. Matching actual-game BEFORE/AFTER images captured with the same inputs and viewport; not mockups.
+- Focused verification:133engine checks; new control-language test passes all three desktop sizes; farm-crafting, study/ranch and material-source checks pass. Type-scale passes every page at1920/1280. Shape test reports0clickable,0inner-border,0corner problems and0page errors, but one pre-existing non-clickable Combat journal-drawer ring remains flagged (not an all-green shape pass). Alchemy live costs/order independently checked at all three sizes.
+- Historical post-farming full suite was INTERRUPTED at09:09GMT because its workers exhausted the2GB sandbox alongside release checks. Partial run:24pass,5fail of203 planned (script-removal,ui-effects,hearth,polish-calm,readability-sweep), not a completed suite. Polling stopped. Do not conflate that old-build partial run with focused verification here or restart automatically. Earlier full-suite caveats below remain.
+
 ## Farming and crafting-family grouping - 16 December 2026
 
 Owner: "apply the farming and crafting-family tweaks. See if there are any other UI refinements". Keep changes small, preserve page character and game rules.

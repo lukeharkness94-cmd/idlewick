@@ -120,7 +120,8 @@ const MODALS = {
             const nav = e.matches(NAV) || e.matches(STRIP);
             const okR = rad.every(v => v === R_ACT); /* navigation too: no square places or tabs (owner, 7 Dec 2026) */
             let okB, why;
-            if (nav) { okB = !(sides(cs) > 0 || outline(cs)); why = ' border or outline lines'; } else { /* navigation floats too (owner, 27 Nov 2026: "get rid of all the borders around the menu items") */
+            if (e.dataset.uiRole) { okB = e.disabled || e.closest('#pagebar') || sides(cs) > 0 || cs.boxShadow !== 'none'; why = ' semantic control without its approved frame'; }
+            else if (nav) { okB = !(sides(cs) > 0 || outline(cs)); why = ' border or outline lines'; } else { /* navigation floats too (owner, 27 Nov 2026: "get rid of all the borders around the menu items") */
               /* the control's frame (owner, 29 Nov 2026, oak and parchment with storybook shapes): an inked outline drawn
                  as a box-shadow ring with a solid drop below it, or a lit or shaded inset edge where a bevel remains */
               const lined = sides(cs) > 0 || outline(cs);

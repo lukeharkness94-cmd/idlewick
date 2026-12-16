@@ -1,5 +1,5 @@
 /* One type scale (owner, 30 Nov 2026; css/type.css): every font size in the stylesheets is a --fs-* token, and every
-   piece of text a page shows (desktop 1920 x 1080 and a 390 px phone) is drawn at one of the scale's sizes, never under
+   piece of text a page shows (desktop 1920 x 1080 and a 1280 px laptop) is drawn at one of the scale's sizes, never under
    14px, and the pixel face Jersey 15 never under 18px (owner, 5 Dec 2026: "Yes to the pixel font too"; it is drawn
    small for its size, so small labels are Rubik and every control's lettering is 18px or more).
    Drawn lettering (canvas) and sizes that follow the window (clamp, calc) are outside it.
@@ -20,7 +20,7 @@ for(const f of fs.readdirSync(css).filter(f=>f.endsWith('.css')&&f!=='type.css'&
 (async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  try{
-  for(const [w,h] of [[1920,1080],[390,844]]){
+  for(const [w,h] of [[1920,1080],[1280,720]]){
    const p=await browser.newPage({viewport:{width:w,height:h}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
    await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/index.html');
    await p.locator('#t-new').click();await p.locator('#cr-go').click();await p.waitForFunction(()=>DQ.started);

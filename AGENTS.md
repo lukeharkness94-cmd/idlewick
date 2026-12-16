@@ -245,13 +245,13 @@ dated line to the history file.
 - **Hearthside Journal** (owner, 18 Nov) is the whole game's look, now honey oak and parchment with storybook shapes; `css/hearthside.css` is the shared presentation layer (extend it, don't add per-page skins).
   Lettering (owner, 1 Dec: "My favourite font is the one used on the green buttons"; 5 Dec: "Yes to the pixel font
   too", "I like the pixel font being on the buttons too though as it adds style"): one lettering scheme, without a
-  settings picker. **Jersey 15 on every control, never under 18px** (`--fs-ctl`): buttons (compact ones too), tabs,
-  top-bar segments, rail skill names, choice-card, quest and spell names, and display headings; it is drawn small for
+  settings picker. **Rubik at 18px on semantic action/selection controls** (owner-approved proposal, 16 Dec 2026);
+  Jersey 15 remains on decorative headings and existing shell/rail labels, never under 18px; it is drawn small for
   its size (cap height 0.56 em), so nothing smaller is set in it. Everything else is Rubik (owner, 6 Dec 2026: "something a little thicker and more modern"; bundled in fonts/): sentences, tooltips,
   and the small labels that are not a control's own name (badges, counts, level chips, captions, secondary lines,
-  stat labels), including the captions and counts inside a control. `--f-ui` is the book face and a control points it
-  at the pixel face for itself (`--f-px`); a control raises its own small size tokens to 18px (css/shape.css, Legible
-  lettering). Keep labels in their own case and regular weight. Reserve semibold for count figures and emphasis within
+  stat labels), including the captions and counts inside a control. `--f-ui` remains the book face; approved semantic controls use Rubik through the control layer,
+  with 18px action labels and 16px supporting captions. Older unannotated shell controls retain their pixel-face
+  scheme. Keep labels in their own case. Reserve semibold for count figures and emphasis within
   a sentence. Use the theme font variables and the shared type scale. Keep a quest-ready seal and preserve the existing
   icon, lock and progress indicators. Jersey lands on whole pixels at multiples of 13.5 CSS px on 2x displays (27 on
   1x); 18px is chosen for legibility and room, not the grid, so it can blur slightly at 1x.
@@ -259,7 +259,7 @@ dated line to the history file.
   to use that font size"; raised 5 Dec for legibility; `css/type.css`): every font size is a `--fs-*` token, chosen by
   what the text is: tag 14 (badges, counts on tiles, level chips, small labels; Rubik), meta 14 (captions,
   secondary lines), label 16 (card, item and quest names that are not a control's label, figures), body 16 (sentences
-  in dense places, tooltips, notes; owner, 7 Dec 2026: fewer, wider steps, so 15 and 17 are gone), ctl 18 (every control's own lettering in Jersey 15), read 18 (stories, letters,
+  in dense places, tooltips, notes; owner, 7 Dec 2026: fewer, wider steps, so 15 and 17 are gone), ctl 18 (every semantic control's own lettering in Rubik), read 18 (stories, letters,
   guides, descriptions, skill names, primary preparation labels), h3 20 (panel headings), h2 24 (page and pop-up
   titles), h1 32, display 32, hero 40, big 48 (a skill page's level), title 76/52 (the game's name). The tag, meta,
   label and body tokens are registered without inheritance so a control's raised tokens stop at the control. Nothing
@@ -280,18 +280,23 @@ dated line to the history file.
   (`--panel` #e3e4e2: every page panel, dark ink); white (#f6f6f3) is for things you choose (rows, cards, quest
   entries) and things you read (stories, item detail, tooltips), one step lighter than the desk in an ink outline; steel
   blue (`--nav-on` #a9c8e2) is where you are and what is selected, a flat chip with no underline (owner, 7 Dec 2026: "remove
-  that" curved yellow bar); sage green (`--go`) is the one main action in a panel and
-  "working"; red is danger and health; slate blue (#3e5a73) is the page-title ribbon. The page under the panels stays
+  that" curved yellow bar); sage green (`--go`) starts or commits a decision; slate is Stop/running; red is danger and health; slate blue (#3e5a73) is the page-title ribbon. The page under the panels stays
   night blue. Surfaces are flat fills with no texture (owner, 7 Dec: "I don't like the odd lines", then "remove the texture"). No cream,
   parchment, brass or oak tone is left in the interface (owner, 11 Dec 2026: "there's still cream/beige elements"):
   the older tokens (`--act-fill`, `--parch-*`, the parchment insets' `--line`) are re-pointed to these colours in
   journal.css; warm colours stay only where they mean something (warning amber, danger red, a note's own tint).
-  **Four button tiers**: primary (green, one per panel, the only control with the full 2px ink ring and solid drop),
-  choice (white, ink outline), secondary (outline only, no fill: Queue, Bank all, Guide; no pale stone or blue
-  buttons) and navigation (rail rows, top-bar places, tabs: no chrome, the current one a steel-blue chip).
-  **Locked choices** are one sunk line with the requirement in a few words, no picture. Two radii: panels 12px,
-  controls 8px; one 2px ink line. Selected and current are steel blue; a chosen row stays white inside a steel-blue
-  ring; toggles show their state on the track; disabled sits flat. **One ribbon a page**: the page's
+  **Semantic action hierarchy** (owner, 16 Dec 2026, approved interactive proposal): green starts/commits the current
+  decision; blue fill and a restrained inset edge identify selection/configuration; neutral pale outlined controls
+  support Queue, source routes and navigation; slate Stop remains in the Start position; red is destructive. One
+  dominant action per decision group, not necessarily per whole page. `js/control_language.js` maps existing action
+  keys to presentation-only `data-ui-role`; `css/control_language.css` is loaded first in `@layer controls` so roles
+  outrank old skins. Never classify transactions from their wording or `.primary` alone. Distinct Combat/Town/Farm
+  layouts, world hotspots and inventory rarity borders remain. Shared regular/compact controls use the same 18px
+  readable Rubik action labels; compact changes padding, not label size. Decorative headings retain Jersey.
+  Selected options use blue plus an edge, keyboard focus has a separate visible ring, unavailable actions stay readable
+  with their existing reason/source route. Do not turn selection or navigation into auto-start/spending. Header/rail
+  chrome stays separate, with transparent frame navigation. Controls retain 8px and panels 12px corners.
+  **One ribbon a page**: the page's
   own title (an activity's list heading, the Shop and Quests headers) is a leather ribbon with cream lettering, the
   same colour on every page; every other panel heading is plain lettering, and small section labels are 14px spaced
   capitals in Rubik. **Sunken fills**

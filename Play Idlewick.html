@@ -5,6 +5,59 @@
 <title>Idlewick</title>
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style>/* Semantic controls own their appearance across all skill layouts. Loaded before other layers so these important
+   role rules win over old per-page skins; no gameplay or phone-layout rules live here. */
+@layer controls{
+@media(min-width:861px){
+:root{--ui-action:#83bd81;--ui-action-hover:#90c98d;--ui-selection:#a9c8e2;--ui-control:#f3f4f2;--ui-ink:#22262b;--ui-control-line:#82939f;--ui-focus:#9b6200;--ui-regular:48px;--ui-compact:40px}
+:root [data-ui-role]{font-family:var(--f-body)!important;font-size:var(--fs-ctl)!important;font-weight:550!important;line-height:1.25!important;letter-spacing:normal!important;text-transform:none!important;color:var(--ui-ink)!important;--ink:var(--ui-ink)!important;--ctl-ink:var(--ui-ink)!important;--mute:#454b51!important;border:1px solid var(--ui-control-line)!important;border-radius:8px!important;background:var(--ui-control)!important;box-shadow:0 2px 0 #b6bfc4!important;text-shadow:none!important;opacity:1!important;transition:background-color .12s,box-shadow .12s!important}
+:root [data-ui-role][data-ui-size=regular]{min-height:var(--ui-regular)!important;height:auto!important;padding:10px 16px!important}
+:root [data-ui-role][data-ui-size=compact]:is(.btn,.linkish,.chip,.route-chip,.route-icon,.choice-button,.tog,.filter-toggle,.tab,.stab){min-height:var(--ui-compact)!important;height:auto!important;padding:7px 10px!important}
+:root [data-ui-role]:hover:not(:disabled):not([aria-disabled=true]){background:#fff!important;box-shadow:0 2px 0 #8b9eab!important}
+:root [data-ui-role]:active:not(:disabled){box-shadow:inset 0 1px 2px #63758255!important}
+:root [data-ui-role=commit]{background:var(--ui-action)!important;border-color:#386c47!important;box-shadow:0 3px 0 #426947!important}
+:root [data-ui-role=commit]:hover:not(:disabled){background:var(--ui-action-hover)!important;box-shadow:0 3px 0 #426947!important}
+:root [data-ui-role=running]{background:#3c5668!important;color:#fff!important;--ink:#fff!important;--ctl-ink:#fff!important;border-color:#263f50!important;box-shadow:0 2px 0 #263f50!important}
+:root [data-ui-role=running]:hover:not(:disabled){background:#49677b!important}
+:root [data-ui-role=danger]{background:#f3e3df!important;color:#8b3028!important;--ink:#8b3028!important;--ctl-ink:#8b3028!important;border-color:#a4493e!important;box-shadow:0 2px 0 #c79991!important}
+:root [data-ui-role=select][data-ui-selected=true]{background:var(--ui-selection)!important;border-color:#385a73!important;box-shadow:inset 0 0 0 1px #385a73,0 2px 0 #8399a9!important}
+:root [data-ui-role]:is(:disabled,[aria-disabled=true]){background:#d9dddf!important;color:#4c5660!important;--ink:#4c5660!important;--ctl-ink:#4c5660!important;border-color:#aab3b8!important;box-shadow:none!important;opacity:1!important;cursor:not-allowed!important}
+:root [data-ui-role]:focus-visible{outline:3px solid var(--ui-focus)!important;outline-offset:3px!important}
+:root [data-ui-role] :is(small,.sm,.mono,.choice-state){font-family:var(--f-body)!important;font-size:var(--fs-label)!important;line-height:1.3!important}
+:root [data-ui-role] :is(b,.lr-c-name,.rc-title){font-family:var(--f-body)!important;letter-spacing:normal!important}
+/* Frame tabs keep a transparent rest state; chosen always uses the same blue, never green. */
+:root #pagebar [data-ui-role]:not([data-ui-selected=true]){background:transparent!important;color:#f4f5f6!important;--ink:#f4f5f6!important;--ctl-ink:#f4f5f6!important;border-color:transparent!important;box-shadow:none!important}
+:root #pagebar [data-ui-role]:hover:not([data-ui-selected=true]){background:#ffffff18!important}
+/* Passive requirements are not buttons; source icons remain distinct neutral navigation controls. */
+:root .need-tile{font-size:var(--fs-label)!important}
+:root .activity-metrics,:root .locked-why,:root .study-benefit,:root .ench-gains{font-size:var(--fs-ctl)!important;line-height:1.4!important}
+/* Existing Magic renderer is scene-first, list-second. Put its real list left and the complete stage right. */
+:root #view .magic-task .magic-body>.activity-workspace{display:grid!important;grid-template-columns:minmax(280px,340px) minmax(0,1fr)!important;gap:12px!important;min-width:0!important}
+:root #view .magic-task .activity-workspace>.activity-toolbar{grid-column:1/-1!important;grid-row:1!important}
+:root #view .magic-task .activity-workspace>.activity-choices{grid-column:1!important;grid-row:2!important;min-width:0!important;max-width:100%!important}
+:root #view .magic-task .activity-workspace>.activity-stage{grid-column:2!important;grid-row:2!important;display:flex!important;flex-direction:column!important;min-width:0!important;width:100%!important;max-width:100%!important;overflow:auto!important}
+:root #view .magic-task .activity-caption{display:flex!important;flex-direction:column!important;gap:12px!important;min-width:0!important;width:100%!important}
+:root #view .magic-task :is(.activity-controls,.activity-detail,.task-summary,.activity-actions){min-width:0!important;max-width:100%!important}
+:root #view .magic-task .activity-actions{display:flex!important;flex-wrap:wrap!important;gap:10px!important}
+:root #view .magic-task .recipe-ingredients{display:flex!important;flex-wrap:wrap!important;gap:10px!important}
+:root #view .magic-task .activity-scene{width:100%!important;height:clamp(200px,calc(var(--vh,1vh) * 30),320px)!important;min-height:200px!important;max-width:100%!important;flex:none!important}
+:root #view .magic-task .activity-item-art{max-width:100%!important}
+:root #view .chargrid.character-layout{min-width:0!important;grid-template-columns:minmax(220px,.85fr) minmax(0,2.2fr) minmax(200px,.8fr)!important}
+:root #view .chargrid.character-layout>.panel{min-width:0!important}
+:root #view .guild-header>:first-child{display:flex!important;align-items:baseline;gap:12px;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){:root [data-ui-role]{transition:none!important}}
+}
+@layer controls{@media(min-width:861px){
+:root [data-ui-role][data-ui-role=commit]:hover:not(:disabled):not([aria-disabled=true]){background:var(--ui-action-hover)!important;box-shadow:0 3px 0 #426947!important}
+:root [data-ui-role][data-ui-role=running]:hover:not(:disabled):not([aria-disabled=true]){background:#49677b!important}
+:root [data-ui-role][data-ui-role=select][data-ui-selected=true]:hover:not(:disabled):not([aria-disabled=true]){background:#b7d3e8!important}
+:root #view .magic-decision{display:flex;flex-direction:column;gap:10px;margin:8px 0 14px}
+:root #view .magic-decision .activity-metrics{margin:0!important}
+:root #view .magic-task .activity-controls{flex:none!important}
+:root #view .magic-task .activity-progress.idle{display:none!important}
+}}
+</style>
 <style>/* Project Tracker (owner, 14 Dec 2026: the approved Project Tracker; js/project_tracker.js). Loaded first so its layer,
    declared before every other, wins the important rules. html[data-project-tracker] is set throughout, pinned or not. */
 
@@ -77423,6 +77476,51 @@ function prepare(root){if(!root)return;
 }
 const render=U.render;U.render=(...a)=>{const r=render(...a);const v=document.getElementById('view');if(v){v.tabIndex=0;v.setAttribute('aria-label','Current page');}prepare(v);prepare(document.getElementById('pagebar'));return r;};
 const modal=Q.modal;Q.modal=(...a)=>{const r=modal(...a);prepare(document.querySelector('.modal:last-of-type'));return r;};
+})();
+
+</script>
+<script>
+/* Owner-approved interaction language, 16 Dec 2026. Presentation only: existing handlers own all mutations.
+   Never infer a purchase/start from its text or from .primary alone. Role maps use the actual action key.
+   World hotspots and equipment slots retain their art/rarity language. Safe to omit this file. */
+(()=>{
+const Q=window.DQ,U=Q.ui;
+const sets=s=>new Set(s.split(' '));
+const commit=sets('act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight huntgo farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
+const select=sets('pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab voyagemode coltab achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
+const nav=sets('go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips sailingdock guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const selectors='button.btn,button.linkish,button.chip,button.route-chip,button.route-icon,button.choice-button,button.filter-toggle,button.tog,button.illustrated-card,button.lr-cat,button.tab,button.stab,button.spell,button.qrow,button.tr-card,button.yard-hull,button.barber-cut,button.tailor-piece,button.ath-kind,button.research-tier,button.guild-row,button.seed-choice,button.seedpick';
+function role(e){const act=e.dataset.do;
+ if(e.classList.contains('danger')||act==='newgame')return'danger';
+ if(act==='stop'||act==='act'&&Q.act?.kind===e.dataset.a&&Q.act?.id===e.dataset.b)return'running';
+ /* A selected empty plot's action is the only prominent planting button; bulk work stays secondary. */
+ if(act==='plantall'||act==='harvestall')return'secondary';
+ if(nav.has(act))return'navigation';
+ if(act==='huntarea')return Q.act?.kind==='fight'&&Q.act.area===e.dataset.a?'running':'commit';
+ if(act==='projectnext'){const p=Q.data.PROJECTS[e.dataset.a];if(p){const next=Q.journeyNext(e.dataset.a);return ['projectgive','projectfinish','projectwork','travel','journeytravel','journeytask'].includes(next.action)?'commit':'navigation';}}
+ if(commit.has(act))return'commit';
+ if(select.has(act)||e.getAttribute('role')==='tab'||e.getAttribute('role')==='switch'||e.classList.contains('illustrated-card')||e.classList.contains('lr-cat')||e.classList.contains('qrow'))return'select';
+ /* Unmapped controls are neutral, not accidentally promoted by old primary styling. */
+ return'secondary';
+}
+function stamp(e,k,v){if(e.dataset[k]!==v)e.dataset[k]=v;}
+function prepare(root){if(!root)return;for(const e of root.querySelectorAll(selectors)){
+ stamp(e,'uiRole',role(e));
+ const a=e.getAttribute('aria-selected'),p=e.getAttribute('aria-pressed'),c=e.getAttribute('aria-checked');
+ const chosen=a!==null?a==='true':p!==null?p==='true':c!==null?c==='true':e.classList.contains('on')||e.classList.contains('selected');
+ stamp(e,'uiSelected',String(e.dataset.uiRole==='select'&&chosen));
+ stamp(e,'uiSize',e.classList.contains('task-primary')||e.closest('.activity-actions')&&e.dataset.uiRole==='commit'?'regular':'compact');
+ }}
+function organiseMagic(){const stage=document.querySelector('#view .magic-task .activity-stage');if(!stage)return;
+ const controls=stage.querySelector('.activity-controls'),summary=stage.querySelector('.task-summary'),actions=controls?.querySelector('.activity-actions');
+ if(actions&&summary&&!controls.querySelector('.magic-decision')){const group=document.createElement('div');group.className='magic-decision';for(const e of [summary.querySelector('.alchemy-outcome'),summary.querySelector('.activity-metrics'),summary.querySelector('.recipe-ingredients')||summary.querySelector('.alchemy-needs')])if(e)group.append(e);if(!group.querySelector('.need-tile')){const tile=summary.querySelector('.need-tile');if(tile){const row=tile.parentElement;if(row!==summary)group.append(row);}}actions.before(group);}
+}
+function refresh(){organiseMagic();prepare(document.getElementById('view'));prepare(document.getElementById('pagebar'));for(const m of document.querySelectorAll('.modal'))prepare(m);}
+const render=U.render;U.render=(...a)=>{const r=render(...a);refresh();return r;};
+const modal=Q.modal;Q.modal=(...a)=>{const r=modal(...a);prepare(document.querySelector('.modal:last-of-type'));return r;};
+/* Incremental controls, e.g. selected plot Plant->Harvest, can change without a full page render. */
+const upd=U.upd;U.upd=(...a)=>{const r=upd(...a);refresh();return r;};
+U.prepareControlLanguage=refresh;
 })();
 
 </script>

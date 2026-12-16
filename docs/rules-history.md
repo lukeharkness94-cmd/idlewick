@@ -765,3 +765,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 15 Dec 2026: Luke replaced per-content full unlock celebrations with system-only celebrations on the relevant skill page, smaller off-page notices and a visible New identifier on each newly unlocked thing on its skill page.
 
 - 16 Dec 2026: Owner requested screenshots with future amendments showing before and after; actual-game matching views accompany visual changes.
+
+- 16 Dec 2026: Owner chose recommended green actions / blue selection hierarchy from researched interactive proposal. Explicit semantic roles replace overloaded primary styling; neutral support/routes, slate Stop, red destructive, readable shared action type; specialised skill layouts remain.
