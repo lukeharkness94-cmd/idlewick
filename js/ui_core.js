@@ -379,8 +379,16 @@ UI.V.recipes = sk => {
     const nav=`<nav class="lr-cats panel" role="group" aria-label="Category"><div class="phead"><h2>${LR_BENCH[sk]}</h2></div>${navBody}<span class="lr-push" aria-hidden="true"></span>${toggle}</nav>`;
     const h=UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,verb),pc=choices.find(c=>c.id===UI.taskChoice[sk]),pid=pc&&pc.artId,shutP=pc&&pc.locked&&!pc.revealed;
     const portrait=pid&&D.ITEMS[pid]?`<div class="lr-portrait ${shutP?'blackout':''}" aria-hidden="true">${DQ.pixelArt.hasItemBig&&DQ.pixelArt.hasItemBig(pid)?DQ.artImage('item',pid,64,'',''):`<span class="activity-item-art" style="--art-size:64px">${DQ.itemIco(D.ITEMS[pid])}</span>`}</div>`:'';
-    return h.replace('<div class="activity-workspace task-panel">',`<div class="activity-workspace task-panel lr-flow lr-recipes">${nav}`)
-      .replace('<div class="activity-controls"><div class="phead">',`<div class="activity-controls"><div class="phead lr-named">${portrait}`)
+    /* Keep the existing recipe actions, but put their output and requirements together before Start.
+       Use the rendered tree: shared task headings may carry extra classes or attributes. */
+    const layout=document.createElement('template');layout.innerHTML=h;
+    const controls=layout.content.querySelector('.activity-controls'),head=controls?.querySelector('.phead'),summary=layout.content.querySelector('.task-summary');
+    if(head){head.classList.add('lr-named');head.insertAdjacentHTML('afterbegin',portrait);}
+    if(innerWidth>860&&controls&&summary){const decision=document.createElement('div');decision.className='recipe-decision';
+      for(const el of [summary.querySelector('.activity-metrics'),summary.querySelector('.recipe-ingredients')])if(el)decision.append(el);
+      controls.querySelector('.activity-actions')?.before(decision);
+    }
+    return layout.innerHTML.replace('<div class="activity-workspace task-panel">',`<div class="activity-workspace task-panel lr-flow lr-recipes recipe-workbench">${nav}`)
       .replace(sk==='exploration'?'<h2>Choose a survey</h2>':'<h2>Choose what to make</h2>',`<h2>${esc(g)}</h2>`).replace('<div class="illustrated-choices">',`${subTabs}<div class="illustrated-choices">`)
       +`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;
   }

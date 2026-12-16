@@ -43,7 +43,7 @@ dated line to the history file.
   (`--no-economy` to compare; docs/economy-evidence.md); first hour `SEED=7 node scripts/play-first-hour.cjs`; long runs
   `RESTORE=1 MIN=300 KITS=<kit> node scripts/review-opening.cjs`. Simulations and browser checks are evidence, not human
   playtests (docs/playtest-plan.md); say which you ran and what they can't tell you.
-- **Visual changes are delivered with screenshots** of the rebuilt game that you have looked at yourself, naming any
+- **Visual changes are delivered with before-and-after screenshots** of the actual game at matching viewports and fixtures (owner, 16 Dec 2026). Inspect both yourself, naming any
   test fixture (granted levels, coins, items). Design the game for desktop and laptop only (owner, 11 Dec 2026:
   "STOP adjusting for phones. We're no longer working for mobile phones"): make no phone adjustments or phone rules, visual checks use desktop and laptop sizes, and a test's failing phone-size check is removed
   rather than fixed. Design and check first at 1920 × 1080 and larger (owner, 12 Dec 2026: "We should be prioritising

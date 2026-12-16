@@ -114,3 +114,38 @@
  :root:root:root #view .study-stage .task-summary>.recipe-ingredients{order:-1!important}
  :root:root:root #view .ranch-first-panel{align-self:start!important;height:auto!important;min-height:0!important;flex:none!important}
 }}
+/* 16 Dec: keep the existing farm and crafting workspaces, bring their decisions together. */
+@layer refinements{@media(min-width:861px){
+ :root:root:root #view .recipe-workbench .activity-controls{display:flex!important;flex-direction:column!important;gap:12px!important}
+ :root:root:root #view .recipe-workbench .activity-controls>.phead{margin:0!important}
+ :root:root:root #view .recipe-workbench .recipe-decision{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+ :root:root:root #view .recipe-workbench .recipe-decision>.activity-metrics{margin:0!important}
+ :root:root:root #view .recipe-workbench .recipe-ingredients{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:10px!important;margin:0!important}
+ :root:root:root #view .recipe-workbench .activity-actions{margin:0!important;gap:10px!important;max-width:760px;width:100%}
+ :root:root:root #view .recipe-workbench .activity-progress.idle{display:none!important}
+ :root:root:root #view .farm-estate .estate-controls{display:flex!important;align-items:center!important;flex-wrap:wrap;gap:10px 18px!important}
+ :root:root:root #view .farm-estate .estate-controls>.phead{margin:0!important;flex:none}
+ :root:root:root #view .farm-estate .estate-section-tabs{margin:0!important;gap:10px!important}
+ :root:root:root #view .farm-estate .estate-actions:empty{display:none!important}
+ :root:root:root #view .farm-estate .estate-supplies{gap:10px!important;overflow-y:auto!important;overscroll-behavior:contain}
+ :root:root:root #view .farm-estate .estate-supply-title{margin:2px 0!important}
+ :root:root:root #view .farm-estate .estate-supplies>.seed-choices{margin:0!important;flex:none;max-height:160px!important}
+ :root:root:root #view .farm-estate .estate-supplies>.plot-pick{margin:2px 0 0!important;padding:12px 0 0;border-top:1px solid var(--line)}
+ :root:root:root #view .farm-estate .estate-field-actions .farm-actions{display:flex;flex-wrap:wrap;gap:10px!important;margin:0!important}
+ :root:root:root #view .farm-estate .estate-field-actions{flex:none}
+ :root:root:root #view .farm-estate .estate-supplies>.estate-buy-seeds{margin-top:0!important;align-self:flex-start}
+ :root:root:root #view .farm-estate .estate-supplies>.farm-work{min-height:168px!important;max-height:240px!important;flex:0 0 auto!important}
+ :root:root:root #view .farm-estate .farm-work>.activity-scene{height:clamp(168px,calc(var(--vh,1vh) * 24),240px)!important;min-height:168px!important;max-height:240px!important}
+}}
+@layer refinements{@media(min-width:861px){
+ :root:root:root #view .recipe-workbench .activity-stage:has(>.activity-scene) .phead>.lr-portrait{display:flex!important}
+}}
+@layer refinements{@media(min-width:861px){
+ :root:root:root #view .ench-stage>.activity-caption{display:flex!important;flex-direction:column!important;gap:12px!important;justify-content:flex-start!important}
+ :root:root:root #view .ench-stage .activity-controls{flex:none!important}
+ :root:root:root #view .ench-stage .activity-detail{flex:0 0 auto!important}
+ :root:root:root #view .ench-stage .task-summary{display:flex;flex-direction:column;gap:12px;margin:0!important}
+ :root:root:root #view .ench-stage .task-summary>p{margin:0!important}
+ :root:root:root #view .ench-stage .recipe-ingredients{margin:0!important;gap:10px!important}
+ :root:root:root #view .ench-stage .activity-actions{margin-top:14px!important;max-width:760px}
+}}

@@ -9898,6 +9898,41 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
  :root:root:root #view .study-stage .task-summary>.recipe-ingredients{order:-1!important}
  :root:root:root #view .ranch-first-panel{align-self:start!important;height:auto!important;min-height:0!important;flex:none!important}
 }}
+/* 16 Dec: keep the existing farm and crafting workspaces, bring their decisions together. */
+@layer refinements{@media(min-width:861px){
+ :root:root:root #view .recipe-workbench .activity-controls{display:flex!important;flex-direction:column!important;gap:12px!important}
+ :root:root:root #view .recipe-workbench .activity-controls>.phead{margin:0!important}
+ :root:root:root #view .recipe-workbench .recipe-decision{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+ :root:root:root #view .recipe-workbench .recipe-decision>.activity-metrics{margin:0!important}
+ :root:root:root #view .recipe-workbench .recipe-ingredients{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:10px!important;margin:0!important}
+ :root:root:root #view .recipe-workbench .activity-actions{margin:0!important;gap:10px!important;max-width:760px;width:100%}
+ :root:root:root #view .recipe-workbench .activity-progress.idle{display:none!important}
+ :root:root:root #view .farm-estate .estate-controls{display:flex!important;align-items:center!important;flex-wrap:wrap;gap:10px 18px!important}
+ :root:root:root #view .farm-estate .estate-controls>.phead{margin:0!important;flex:none}
+ :root:root:root #view .farm-estate .estate-section-tabs{margin:0!important;gap:10px!important}
+ :root:root:root #view .farm-estate .estate-actions:empty{display:none!important}
+ :root:root:root #view .farm-estate .estate-supplies{gap:10px!important;overflow-y:auto!important;overscroll-behavior:contain}
+ :root:root:root #view .farm-estate .estate-supply-title{margin:2px 0!important}
+ :root:root:root #view .farm-estate .estate-supplies>.seed-choices{margin:0!important;flex:none;max-height:160px!important}
+ :root:root:root #view .farm-estate .estate-supplies>.plot-pick{margin:2px 0 0!important;padding:12px 0 0;border-top:1px solid var(--line)}
+ :root:root:root #view .farm-estate .estate-field-actions .farm-actions{display:flex;flex-wrap:wrap;gap:10px!important;margin:0!important}
+ :root:root:root #view .farm-estate .estate-field-actions{flex:none}
+ :root:root:root #view .farm-estate .estate-supplies>.estate-buy-seeds{margin-top:0!important;align-self:flex-start}
+ :root:root:root #view .farm-estate .estate-supplies>.farm-work{min-height:168px!important;max-height:240px!important;flex:0 0 auto!important}
+ :root:root:root #view .farm-estate .farm-work>.activity-scene{height:clamp(168px,calc(var(--vh,1vh) * 24),240px)!important;min-height:168px!important;max-height:240px!important}
+}}
+@layer refinements{@media(min-width:861px){
+ :root:root:root #view .recipe-workbench .activity-stage:has(>.activity-scene) .phead>.lr-portrait{display:flex!important}
+}}
+@layer refinements{@media(min-width:861px){
+ :root:root:root #view .ench-stage>.activity-caption{display:flex!important;flex-direction:column!important;gap:12px!important;justify-content:flex-start!important}
+ :root:root:root #view .ench-stage .activity-controls{flex:none!important}
+ :root:root:root #view .ench-stage .activity-detail{flex:0 0 auto!important}
+ :root:root:root #view .ench-stage .task-summary{display:flex;flex-direction:column;gap:12px;margin:0!important}
+ :root:root:root #view .ench-stage .task-summary>p{margin:0!important}
+ :root:root:root #view .ench-stage .recipe-ingredients{margin:0!important;gap:10px!important}
+ :root:root:root #view .ench-stage .activity-actions{margin-top:14px!important;max-width:760px}
+}}
 </style>
 
 </head>
@@ -27462,8 +27497,16 @@ UI.V.recipes = sk => {
     const nav=`<nav class="lr-cats panel" role="group" aria-label="Category"><div class="phead"><h2>${LR_BENCH[sk]}</h2></div>${navBody}<span class="lr-push" aria-hidden="true"></span>${toggle}</nav>`;
     const h=UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,verb),pc=choices.find(c=>c.id===UI.taskChoice[sk]),pid=pc&&pc.artId,shutP=pc&&pc.locked&&!pc.revealed;
     const portrait=pid&&D.ITEMS[pid]?`<div class="lr-portrait ${shutP?'blackout':''}" aria-hidden="true">${DQ.pixelArt.hasItemBig&&DQ.pixelArt.hasItemBig(pid)?DQ.artImage('item',pid,64,'',''):`<span class="activity-item-art" style="--art-size:64px">${DQ.itemIco(D.ITEMS[pid])}</span>`}</div>`:'';
-    return h.replace('<div class="activity-workspace task-panel">',`<div class="activity-workspace task-panel lr-flow lr-recipes">${nav}`)
-      .replace('<div class="activity-controls"><div class="phead">',`<div class="activity-controls"><div class="phead lr-named">${portrait}`)
+    /* Keep the existing recipe actions, but put their output and requirements together before Start.
+       Use the rendered tree: shared task headings may carry extra classes or attributes. */
+    const layout=document.createElement('template');layout.innerHTML=h;
+    const controls=layout.content.querySelector('.activity-controls'),head=controls?.querySelector('.phead'),summary=layout.content.querySelector('.task-summary');
+    if(head){head.classList.add('lr-named');head.insertAdjacentHTML('afterbegin',portrait);}
+    if(innerWidth>860&&controls&&summary){const decision=document.createElement('div');decision.className='recipe-decision';
+      for(const el of [summary.querySelector('.activity-metrics'),summary.querySelector('.recipe-ingredients')])if(el)decision.append(el);
+      controls.querySelector('.activity-actions')?.before(decision);
+    }
+    return layout.innerHTML.replace('<div class="activity-workspace task-panel">',`<div class="activity-workspace task-panel lr-flow lr-recipes recipe-workbench">${nav}`)
       .replace(sk==='exploration'?'<h2>Choose a survey</h2>':'<h2>Choose what to make</h2>',`<h2>${esc(g)}</h2>`).replace('<div class="illustrated-choices">',`${subTabs}<div class="illustrated-choices">`)
       +`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;
   }
@@ -32232,7 +32275,7 @@ UI.V.enchanting=()=>{const names=UI.statNames||{},plan=DQ.enchantPlan(),best=pla
   else{const o=pick.o;
    btn=`<button class="btn primary task-primary" data-do="refitenchant" data-a="${o.from}" data-b="${id}" ${DQ.canAfford(o.cost)?'':'disabled'}>${DQ.canAfford(o.cost)?`Refit +${o.rank}`:'Missing items'}</button>`;
    body=`<p data-tip="text:The source loses its enchantment, including all spare copies of that same item.">Moves ${esc(D.ITEMS[o.from].name)}'s +${o.rank} to this piece. The ${esc(D.ITEMS[o.from].name.toLowerCase())} loses it.</p><div class="recipe-ingredients">${Object.entries(o.cost).map(([k,n])=>UI.needTile(k,n,{live:true})).join('')}</div>`;}
-  detail=`<section class="panel activity-stage ench-stage"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="lr-portrait" aria-hidden="true">${bigArt(id)}</div><h2>${esc(pick.name)}</h2></div><div class="activity-actions">${btn}</div></div><div class="activity-detail"><div class="task-summary">${body}</div></div></div></section>`;}
+  detail=`<section class="panel activity-stage ench-stage"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="lr-portrait" aria-hidden="true">${bigArt(id)}</div><h2>${esc(pick.name)}</h2></div></div><div class="activity-detail"><div class="task-summary">${body}</div><div class="activity-actions">${btn}</div></div></div></section>`;}
  return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-enchant">${nav}${detail}${cards}</div><section data-reference="true" class="panel reference-panel" id="enchanting-progress"><h3>Skill progress</h3>${hero('enchanting')}</section>`;};
 Object.assign(UI.DO,{enchantitem:a=>{UI.tab.enchantItem=a;UI.tab.enchantChoice=null;DQ.sfx&&DQ.sfx('tab');UI.render(false);},enchantpick:a=>{UI.tab.enchantChoice=a;DQ.sfx&&DQ.sfx('tab');UI.render(false);}});
 Object.assign(UI.DO,{enchant:id=>{if(DQ.enchant(id))UI.render(false);}});
@@ -58107,11 +58150,15 @@ UI.V.farming=()=>{
  /* the trough line sits in the same row as the livestock buttons, so switching sections never moves the page (Nov 2026) */
  const actionRows=[...fields.querySelectorAll('.farm-actions'),...animals.querySelectorAll('.farm-actions')].map((e,i)=>`<div class="estate-action-group" data-zone="${i?'pens':'fields'}">${i?e.outerHTML.replace(/<\/div>$/,`<span class="estate-trough-inline">${trough}</span></div>`):e.outerHTML}</div>`).join('');
  /* the menu count, split by where it points: ripe crops or produce waiting in the pens */
+ const desktop=innerWidth>860;
+ const fieldActions=desktop?`<div class="estate-field-actions">${fields.querySelector('.farm-actions')?.outerHTML||''}</div>`:'';
+ const actionTree=document.createElement('template');actionTree.innerHTML=actionRows;if(desktop)actionTree.content.querySelector('[data-zone="fields"]')?.remove();
+ const headerActions=actionTree.innerHTML;
  const nRipe=Q.S.farm.plots.filter(Q.plotRipe).length,nProd=Q.S.farm.animals.filter(a=>a&&a.stored>0).length;
  const cnt=(n,t)=>n?`<em class="est-count" aria-label="${n} ${t}">${n}<i>${t}</i></em>`:'';
  const routeCrop=D.CROP[UI.farmRoute],routeSeed=routeCrop&&!Q.have('seed_'+routeCrop.id)?`<div class="estate-route-target" data-farm-target="${routeCrop.id}">${Q.itemIco(D.ITEMS['crop_'+routeCrop.id])}<b>${esc(routeCrop.name)}</b><small>Farming ${routeCrop.lvl} · needs seeds before planting</small><button class="btn" data-do="route" data-a="seed_${routeCrop.id}">Get ${esc(routeCrop.name.toLowerCase())} seeds</button></div>`:'';
  const bg=A?A.url('farm-estate',A.farmEstateSprite):'';
- return `<div class="farm-estate" data-section="${UI.estateSection}"><section class="panel estate-controls"><div class="phead"><h2>Your farm</h2></div><div class="estate-section-tabs btnrow"><button class="btn ${['fields','seeds'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="fields" aria-pressed="${['fields','seeds'].includes(UI.estateSection)}">${Q.itemIco(D.ITEMS.crop_wheat)}<span><b>Crops & fields</b></span>${cnt(nRipe,'ripe')}</button><button class="btn ${['pens','animals'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="pens" aria-pressed="${['pens','animals'].includes(UI.estateSection)}">${Q.animalSprite(D.ANIMAL.cow,32)}<span><b>Livestock & pasture</b></span>${cnt(nProd,'to collect')}</button></div><div class="estate-mobile-tabs btnrow">${['fields','pens','seeds','animals'].map(k=>`<button class="btn sm ${UI.estateSection===k?'on':''}" data-do="estatesection" data-a="${k}" aria-pressed="${UI.estateSection===k}">${k==='animals'?Q.animalSprite(D.ANIMAL.cow,32):ico(({fields:'crop',pens:'barn',seeds:'seed'})[k])}${({fields:'Fields',pens:'Pens',seeds:'Seeds',animals:'Livestock'})[k]}${k==='fields'&&nRipe||k==='pens'&&nProd?`<em class="est-count">${k==='fields'?nRipe:nProd}</em>`:''}</button>`).join('')}</div><div class="estate-actions">${actionRows}</div></section><div class="estate-layout"><section class="panel estate-land"><div class="estate-scenery" style="background-image:url('${bg}')" role="img" aria-label="Farmhouse, pond, tilled fields and fenced pasture"></div><div class="estate-zones"><div class="estate-fields"><h3><span>Fields · ${Q.S.farm.plots.length} plots</span>${pager('fields',fp.p,fp.pages)}${buyPlot?.outerHTML||''}${buyPlot&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('plot'),{compact:true})}</span>`:''}</h3>${plots.outerHTML}</div><div class="estate-pasture"><h3><span>Pasture · ${Q.penCount()} of ${D.PEN_CAP.length} pens</span>${pager('pens',pp.p,pp.pages)}${buyPen?.outerHTML||''}${buyPen&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('pen'),{compact:true})}</span>`:''}</h3>${pens.outerHTML}</div></div></section><section class="panel estate-supplies">${UI.estateTab!=='seeds'&&UI.farmSelHtml?UI.farmSelHtml():''}${UI.estateTab==='seeds'&&innerWidth>860&&UI.plotPickHtml?UI.plotPickHtml():''}<h3 class="estate-supply-title">${UI.estateTab==='seeds'?'Seeds & planting':'Livestock market'}</h3><div class="btnrow estate-supply-tabs"><button class="btn ${UI.estateTab==='seeds'?'on':''}" data-do="estatetab" data-a="seeds">Seeds & planting</button><button class="btn ${UI.estateTab==='animals'?'on':''}" data-do="estatetab" data-a="animals">Livestock</button></div>${UI.estateTab==='seeds'?`${routeSeed}${seeds?.outerHTML||'<p>Buy seeds in the shop.</p>'}${settings?.outerHTML||''}<button class="btn" data-do="shopseeds">Buy seeds</button>`:`${market?.outerHTML||''}${pager('market',mp,Math.ceil(marketItems.length/(innerWidth<=860?3:6)))}`}</section></div></div>`;
+ return `<div class="farm-estate" data-section="${UI.estateSection}"><section class="panel estate-controls"><div class="phead"><h2>Your farm</h2></div><div class="estate-section-tabs btnrow"><button class="btn ${['fields','seeds'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="fields" aria-pressed="${['fields','seeds'].includes(UI.estateSection)}">${Q.itemIco(D.ITEMS.crop_wheat)}<span><b>Crops & fields</b></span>${cnt(nRipe,'ripe')}</button><button class="btn ${['pens','animals'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="pens" aria-pressed="${['pens','animals'].includes(UI.estateSection)}">${Q.animalSprite(D.ANIMAL.cow,32)}<span><b>Livestock & pasture</b></span>${cnt(nProd,'to collect')}</button></div><div class="estate-mobile-tabs btnrow">${['fields','pens','seeds','animals'].map(k=>`<button class="btn sm ${UI.estateSection===k?'on':''}" data-do="estatesection" data-a="${k}" aria-pressed="${UI.estateSection===k}">${k==='animals'?Q.animalSprite(D.ANIMAL.cow,32):ico(({fields:'crop',pens:'barn',seeds:'seed'})[k])}${({fields:'Fields',pens:'Pens',seeds:'Seeds',animals:'Livestock'})[k]}${k==='fields'&&nRipe||k==='pens'&&nProd?`<em class="est-count">${k==='fields'?nRipe:nProd}</em>`:''}</button>`).join('')}</div><div class="estate-actions">${headerActions}</div></section><div class="estate-layout"><section class="panel estate-land"><div class="estate-scenery" style="background-image:url('${bg}')" role="img" aria-label="Farmhouse, pond, tilled fields and fenced pasture"></div><div class="estate-zones"><div class="estate-fields"><h3><span>Fields · ${Q.S.farm.plots.length} plots</span>${pager('fields',fp.p,fp.pages)}${buyPlot?.outerHTML||''}${buyPlot&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('plot'),{compact:true})}</span>`:''}</h3>${plots.outerHTML}</div><div class="estate-pasture"><h3><span>Pasture · ${Q.penCount()} of ${D.PEN_CAP.length} pens</span>${pager('pens',pp.p,pp.pages)}${buyPen?.outerHTML||''}${buyPen&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('pen'),{compact:true})}</span>`:''}</h3>${pens.outerHTML}</div></div></section><section class="panel estate-supplies">${UI.estateTab!=='seeds'&&UI.farmSelHtml?UI.farmSelHtml():''}<h3 class="estate-supply-title">${UI.estateTab==='seeds'?'Seeds & planting':'Livestock market'}</h3><div class="btnrow estate-supply-tabs"><button class="btn ${UI.estateTab==='seeds'?'on':''}" data-do="estatetab" data-a="seeds">Seeds & planting</button><button class="btn ${UI.estateTab==='animals'?'on':''}" data-do="estatetab" data-a="animals">Livestock</button></div>${UI.estateTab==='seeds'?`${routeSeed}${seeds?.outerHTML||'<p>Buy seeds in the shop.</p>'}${desktop&&UI.plotPickHtml?UI.plotPickHtml():''}${fieldActions}${settings?.outerHTML||''}<button class="btn estate-buy-seeds" data-do="shopseeds">Buy seeds</button>`:`${market?.outerHTML||''}${pager('market',mp,Math.ceil(marketItems.length/(innerWidth<=860?3:6)))}`}</section></div></div>`;
 };
 /* Only the changing workspace transitions; task progress and the surrounding HUD keep running. */
 const switchSection=a=>{
@@ -61260,7 +61307,7 @@ Q.on('splat',(side,text,kind,delay=0)=>{if(side==='foe'&&/^\d/.test(String(text)
 for(const key of ['fhp','fhptxt']){const bind=U.B[key];U.B[key]=(e,...a)=>{if(performance.now()<(U.impactUntil||0)||U.impactFlights?.size)return;bind(e,...a);};}
 const render=U.render;
 U.render=(...args)=>{const result=render(...args);
- const summary=document.querySelector('.activity-caption .task-summary'),ingredients=summary?.querySelector('.recipe-ingredients');if(ingredients&&!summary.closest('.study-stage'))summary.prepend(ingredients);
+ const summary=document.querySelector('.activity-caption .task-summary'),ingredients=summary?.querySelector('.recipe-ingredients');if(ingredients&&!summary.closest('.study-stage,.ench-stage'))summary.prepend(ingredients);
  if(U.view==='combat'){const head=document.querySelector('.hud-train .kit-head');if(head&&!head.querySelector('[data-b="dps"]'))head.insertAdjacentHTML('afterend',`<small class="combat-dps" data-b="dps" data-tip="text:Expected ordinary attack damage per second against this creature. Includes hit chance, speed and damage type; excludes ability bursts, companions and special phases."></small>`);const el=document.querySelector('[data-b="dps"]');if(el)U.B.dps(el);}
  if(U.view==='projects'){
   document.querySelectorAll('.local-project-payoff .tag').forEach(e=>e.remove());

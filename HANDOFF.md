@@ -1,3 +1,14 @@
+## Farming and crafting-family grouping - 16 December 2026
+
+Owner: "apply the farming and crafting-family tweaks. See if there are any other UI refinements". Keep changes small, preserve page character and game rules.
+
+- Desktop Farming: seed choice, selected plot feedback/plant or harvest, bulk field actions, replant and seed-shop link now share the supplies column. Compact single-row header reclaims vertical space; the existing scene is cropped from the sky, keeping ground/pixel scale. Pens/market use their existing controls.
+- Recipe-family workbenches: selected output portrait, XP/time, requirements/source routes and existing Start/Queue are grouped in reading order. Only idle progress bars are hidden; running progress remains. Existing categories, discovery gates, methods, source routing and recipe logic are preserved.
+- Additional refinement: Enchanting's existing specialist sheet now reads gains, requirements and its action. The shared feedback hook respects that order. No new panel/system and no changes to enchant costs.
+- New farm-crafting-polish browser test exercises actual selected-plot planting/harvesting, recipe start/stop, benefit/cost/action order, output art and reachable actions at 1920x1080, 2560x1440 and 1280x720. Visual fixtures grant levels, coins and a few inputs: not natural pacing evidence.
+- Verification: engine 133/133. New farm-crafting-polish passes at all three sizes including actual enchant spending/upgrading. farm-scene, farm-pens, ui-farming and skill-materials pass. study-ranch-polish passes. desktop-actions timed out at a Combat track click under concurrency, then passed isolated in 41.5s (flaky). polish-purity Node simulation passes (6h, 47,929 rolls) but its browser portion exceeded the 180s focused-run bound; not a browser-purity pass. Earlier four full-suite failures remain open; never claim a completely green suite from focused tests.
+- Owner additionally requested actual-game before/after screenshots for future visual amendments. Deliver matching viewport/fixture comparisons with changes.
+
 ## Scholarship and empty Ranch polish - 16 December 2026
 
 Owner: "Ok. Tackle those next" (Scholarship grouping and Beastmastery's empty state). Small presentation changes only.

@@ -763,3 +763,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 15 Dec 2026 — Apply the passive item rule to the pinned restoration too. The right-hand button opens its source and the counts still include deliveries.
 
 - 15 Dec 2026: Luke replaced per-content full unlock celebrations with system-only celebrations on the relevant skill page, smaller off-page notices and a visible New identifier on each newly unlocked thing on its skill page.
+
+- 16 Dec 2026: Owner requested screenshots with future amendments showing before and after; actual-game matching views accompany visual changes.
