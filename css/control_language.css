@@ -60,24 +60,22 @@
 :root #view .combat-abils .ab-slots{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-content:start!important}
 :root #view .combat-abils .ab-tile{display:grid!important;grid-template-columns:24px minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:3px 8px!important;min-height:64px!important;padding:7px 9px!important;overflow:hidden!important}
 :root #view .combat-abils .ab-tile b{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.2!important}
-:root #view .combat-abils .ab-tile small{display:block!important;white-space:normal!important;font-size:16px!important}
+:root #view .combat-abils .ab-tile small{display:block!important;white-space:normal!important;font-size:var(--fs-body)!important}
 :root #view .combat-abils .kit-head{flex-wrap:wrap!important;gap:6px!important}
 /* Reclaim the old second-navigation row's padding and shell gaps, not the playable area's bottom. */
 :root #app>main{gap:7px!important}
 :root #hud{padding-block:7px!important;min-height:56px!important}
 :root #pagebar{margin:0!important;padding:3px 8px!important;gap:6px!important;min-height:0!important;flex:none!important}
 :root #subnav,:root #subnav>.subnav,:root #subnav>.page-tabs{gap:5px!important;margin:0!important;padding:0!important;min-height:0!important;flex-wrap:wrap!important}
-:root #pagebar [data-ui-role]{min-height:34px!important;padding:5px 9px!important;font-size:18px!important}
+:root #pagebar [data-ui-role]{min-height:34px!important;padding:5px 9px!important;font-size:var(--fs-read)!important}
 :root #pins:empty{display:none!important}
-:root #quest-strip{display:flex;align-items:center;gap:10px;flex:none;min-width:0;min-height:48px;padding:4px 10px;background:#edf1f3;color:#263d4d;border:1px solid #899eae;border-radius:8px;box-sizing:border-box;font:400 16px var(--f-body)}
+:root #quest-strip{display:flex;align-items:center;gap:10px;flex:none;min-width:0;min-height:48px;padding:4px 10px;background:#edf1f3;color:#263d4d;border:1px solid #899eae;border-radius:8px;box-sizing:border-box;font:400 var(--fs-body) var(--f-body)}
 :root .qt-choice{display:flex;align-items:center;gap:8px;flex:0 1 310px;min-width:170px}
 :root .qt-choice>span{font-weight:600}
-:root #qt-select{min-width:0;width:100%;height:36px;padding:5px 26px 5px 8px;border:1px solid #385a73;border-radius:6px;background:#c5dced;color:#22262b;font-size:18px}
-:root #qt-select:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
 :root .qt-objectives{display:flex;align-items:center;gap:12px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:thin}
 :root .qt-objective{display:flex;align-items:center;gap:7px;min-width:0;flex:0 1 auto;white-space:nowrap}
 :root .qt-objective>span{overflow:hidden;text-overflow:ellipsis;max-width:250px}
-:root .qt-objective>b{flex:none;font-size:16px}
+:root .qt-objective>b{flex:none;font-size:var(--fs-body)}
 :root .qt-objective.met{color:#32633f}
 :root .qt-objective.met:before{content:'✓'}
 :root .qt-ready{color:#32633f;font-weight:600}
@@ -88,7 +86,7 @@
 :root #view .combat-abils .cx-spell>span:not(.cx-charge){min-width:0}
 :root #view .combat-abils .cx-charge{position:relative!important;display:block!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;height:19px!important;grid-column:2!important;margin:0!important;background:#d0c5e3!important;border:1px solid #74618e!important;border-radius:4px!important;overflow:hidden!important}
 :root #view .combat-abils .cx-charge>i{position:absolute;inset:0 auto 0 0;background:#8f71bb!important}
-:root #view .combat-abils .cx-charge-label{position:relative;z-index:1;display:block;text-align:center;font:600 13px/17px var(--f-body)!important;color:#201531!important;white-space:nowrap}
+:root #view .combat-abils .cx-charge-label{position:relative;z-index:1;display:block;text-align:center;font:600 var(--fs-tag)/17px var(--f-body)!important;color:#201531!important;white-space:nowrap}
 :root #view .combat-abils .cx-spell.cx-cast{background:#e6d7ff!important;box-shadow:0 0 0 3px #8b61b8,inset 0 0 0 2px #fff!important}
 }}
 @layer controls{@media(min-width:861px){
@@ -103,10 +101,9 @@
 :root #pagebar #subnav .stab{min-height:32px!important;padding-block:3px!important}
 }}
 @layer controls{@media(min-width:861px){
-:root #view .combat-abils .ab-tile>b{display:block!important;visibility:visible!important;font-size:18px!important;color:var(--ui-ink)!important}
+:root #view .combat-abils .ab-tile>b{display:block!important;visibility:visible!important;font-size:var(--fs-read)!important;color:var(--ui-ink)!important}
 :root #view .combat-abils .ab-tile{grid-template-rows:minmax(22px,auto) minmax(20px,auto)!important}
 :root .modal [data-ui-role],:root .sheet [data-ui-role]{min-height:40px!important;padding:7px 10px!important}
-:root #qt-select{background:#c5dced!important;color:#22262b!important;border:1px solid #385a73!important;border-radius:6px!important;font:500 18px var(--f-body)!important}
 }}
 @layer controls{@media(min-width:861px){
 :root #view .combat-abils .ab-tile>b{position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important;overflow:visible!important;max-width:100%!important}
@@ -131,8 +128,12 @@
 :root .qt-choice{flex:0 1 310px!important;gap:10px!important;padding-right:12px;border-right:1px solid #a9bdc8;min-width:165px}
 :root .qt-emblem{display:grid;place-items:center;flex:none;width:30px;height:30px;background:#c6d8e4;border:1px solid #9cb3c3;border-radius:7px;box-shadow:inset 0 1px #fff8}
 :root .qt-emblem>.ic{width:24px!important;height:24px!important;margin:0!important}
-:root #qt-select{background:transparent!important;border-color:transparent!important;box-shadow:none!important;padding-left:0!important;height:34px!important;font-weight:600!important}
-:root #qt-select:hover{background:#c5dced!important;border-color:#799bb4!important}
+:root .qt-choice .lw-dropdown{flex:1;min-width:0}
+:root .qt-choice .lw-dd-btn{width:100%;min-width:0;height:34px!important;min-height:34px!important;justify-content:flex-start!important;padding:4px 8px 4px 0!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#22262b!important;font:600 var(--fs-read,18px) var(--f-body)!important}
+:root .qt-choice .lw-dd-btn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root .qt-choice .lw-dd-k{font-weight:400;color:#4d6372}
+:root .qt-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 var(--fs-read,18px) var(--f-body);color:#22262b}
+:root .qt-choice .lw-dd-btn:hover{background:#c5dced!important;border-color:#799bb4!important}
 :root .qt-objectives{gap:16px!important;height:38px;overflow-y:hidden!important}
 :root .qt-objective{flex:1 1 220px!important;gap:10px!important;min-width:155px!important;max-width:420px;height:36px;position:relative}
 :root .qt-objective:before{display:none!important}
@@ -142,8 +143,8 @@
 :root .qt-art>.ic{width:24px!important;height:24px!important}
 :root .qt-objective-copy{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
 :root .qt-objective-line{display:flex;align-items:baseline;gap:10px;min-width:0;line-height:1.1}
-:root .qt-objective-line>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
-:root .qt-objective-line>b{flex:none;margin-left:auto;font-size:16px;font-weight:650}
+:root .qt-objective-line>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-body)}
+:root .qt-objective-line>b{flex:none;margin-left:auto;font-size:var(--fs-body);font-weight:650}
 :root .qt-objective-line em{font-style:normal;font-weight:400;color:#576e7b}
 :root .qt-meter{display:block;height:5px;flex:none;background:#c0cdd5;border-radius:3px;overflow:hidden;box-shadow:inset 0 1px #536d7d33}
 :root .qt-meter>i{display:block;height:100%;background:#537e9e;border-radius:3px}
@@ -152,7 +153,7 @@
 :root #quest-strip.qt-complete{border-left-color:#568762!important;background:linear-gradient(100deg,#d7e8dc,#eef5ef)!important}
 :root .qt-ready{display:flex;gap:10px;align-items:center;line-height:1.1}
 :root .qt-ready>span:last-child{display:flex;flex-direction:column;gap:3px}
-:root .qt-ready small{font-size:14px;font-weight:400}
+:root .qt-ready small{font-size:var(--fs-tag);font-weight:400}
 :root .qt-ready-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#bfddc7}
 :root #quest-strip .btn{min-height:34px!important;padding:5px 10px!important}
 /* Stable icon columns: icons do not borrow a label's line box or retain negative margins. */
@@ -177,14 +178,14 @@
 :root #view .boss-foot .bf-portrait>:is(img,.ic){width:56px!important;height:56px!important;margin:0!important;max-width:none!important;image-rendering:pixelated}
 :root #view .boss-foot .bf-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
 :root #view .boss-foot .bf-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
-:root #view .boss-foot .bf-heading>b{font-size:18px!important;line-height:1.15!important;font-weight:600!important;white-space:normal!important}
-:root #view .boss-foot .bf-status{font-size:13px;line-height:1.2;font-weight:500;white-space:nowrap}
+:root #view .boss-foot .bf-heading>b{font-size:var(--fs-read)!important;line-height:1.15!important;font-weight:600!important;white-space:normal!important}
+:root #view .boss-foot .bf-status{font-size:var(--fs-tag);line-height:1.2;font-weight:500;white-space:nowrap}
 :root #view .boss-foot .bf-checklist{display:flex;flex-direction:column;gap:3px}
-:root #view .boss-foot .bf-check{display:flex;align-items:baseline;gap:6px;font-size:14px!important;line-height:1.25;font-weight:400}
+:root #view .boss-foot .bf-check{display:flex;align-items:baseline;gap:6px;font-size:var(--fs-tag)!important;line-height:1.25;font-weight:400}
 :root #view .boss-foot .bf-check>span:first-child{flex:none;width:10px;text-align:center}
 :root #view .boss-foot .met{color:#286038}
 :root #view .boss-foot .unmet{color:#8b3926}
-:root #view .boss-foot .bf-detail{font-size:12px;line-height:1.2;color:#506171;font-weight:400}
+:root #view .boss-foot .bf-detail{font-size:var(--fs-tag);line-height:1.2;color:#506171;font-weight:400}
 }}
 
 /* Boss density pilot:1080p baseline; compact with limited effective room.
@@ -195,13 +196,13 @@
 :root #view .boss-foot>span{flex:0 0 auto!important;flex-direction:initial!important;font-size:inherit}
 :root #view .boss-foot .bf-main{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;gap:12px!important;align-items:center;min-width:0}
 :root #view .boss-foot .bf-advice{display:grid!important;grid-template-columns:minmax(0,1fr);gap:3px;padding-top:5px;border-top:1px solid #bdcbd0}
-:root #view .boss-foot .bf-section-label{font-size:11px;line-height:1.2;text-transform:uppercase;letter-spacing:.05em;color:#566774;font-weight:600}
-:root #view .boss-foot :is(.bf-prep-line,.bf-payoff){display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:14px;line-height:1.2;font-weight:400;min-width:0}
+:root #view .boss-foot .bf-section-label{font-size:var(--fs-tag);line-height:1.2;text-transform:uppercase;letter-spacing:.05em;color:#566774;font-weight:600}
+:root #view .boss-foot :is(.bf-prep-line,.bf-payoff){display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:var(--fs-tag);line-height:1.2;font-weight:400;min-width:0}
 :root #view .boss-foot :is(.bf-prep-line,.bf-payoff)>.ic{width:16px!important;height:16px!important;flex:none;margin:0!important}
 :root #view .boss-foot .bf-payoff{color:#365c76}
 :root #view .boss-foot :is(.bf-expanded,.bf-compact-note){display:none!important}
-:root #view .boss-foot .bf-boss-stats{font-size:13px;line-height:1.2;font-weight:400;color:#506171}
-:root #view .boss-foot .bf-compact-note{font-size:13px;line-height:1.2;color:#506171;font-weight:400}
+:root #view .boss-foot .bf-boss-stats{font-size:var(--fs-tag);line-height:1.2;font-weight:400;color:#506171}
+:root #view .boss-foot .bf-compact-note{font-size:var(--fs-tag);line-height:1.2;color:#506171;font-weight:400}
 :root #view .boss-foot .bf-detail{display:block!important}
 @container boss-panel (max-width:380px){
  :root #view .boss-foot :is(.bf-advice,.bf-payoff,.bf-expanded){display:none!important}

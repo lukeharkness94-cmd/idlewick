@@ -6,7 +6,7 @@
 background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!important;border-radius:10px!important}
 :root[data-project-tracker][data-project-tracker] :is(#hud,.sidebar) :is(.dk-n,.now-go b,.tnav>span,.h-name b,.combat-entry span,.dk-group){font-family:Rubik,sans-serif!important;letter-spacing:0!important;font-weight:500!important}
 :root[data-project-tracker][data-project-tracker] .sidebar .dk-group{letter-spacing:1.7px!important;color:#bbcddd!important;font-size:14px!important}
-:root[data-project-tracker][data-project-tracker] .sidebar :is(.dk-n,.combat-entry span){font-size:17px!important}
+:root[data-project-tracker][data-project-tracker] .sidebar :is(.dk-n,.combat-entry span){font-size:var(--fs-read)!important}
 :root[data-project-tracker][data-project-tracker] .sidebar :is(.dk,.combat-entry) .bar{height:3px!important;background:#202f4070!important;border:0!important;box-shadow:none!important}
 :root[data-project-tracker][data-project-tracker] .sidebar .dk.locked{opacity:.75!important}
 :root[data-project-tracker][data-project-tracker] .sidebar .dk.on{background:#c9e2f3!important;box-shadow:inset 4px 0 #7badcf!important;outline:none!important}
@@ -41,7 +41,7 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root .rw-pix{image-rendering:pixelated;object-fit:contain;flex:none}
 :root .rw-search{display:flex;align-items:stretch;gap:5px;flex:none;margin:0 0 3px}
 :root .rw-search input{font:400 16px Rubik!important;min-width:0!important;flex:1;color:#263540!important;border:1px solid #aab9c6!important;border-radius:6px!important;padding:7px 9px!important;background:white!important;height:39px!important}
-:root .rw-search .rw-btn{padding:6px 8px!important;color:#344c5d!important;background:#d7dfe5!important;font-size:15px!important}
+:root .rw-search .rw-btn{padding:6px 8px!important;color:#344c5d!important;background:#d7dfe5!important;font-size:var(--fs-body)!important}
 :root .rw-search .rw-btn[aria-pressed=true]{background:#395a73!important;color:white!important}
 :root .rw-empty{padding:12px;color:#263a48}
 :root .rw-empty button{color:#365e83!important;text-decoration:underline}

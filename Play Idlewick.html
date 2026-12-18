@@ -166,24 +166,22 @@
 :root #view .combat-abils .ab-slots{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-content:start!important}
 :root #view .combat-abils .ab-tile{display:grid!important;grid-template-columns:24px minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:3px 8px!important;min-height:64px!important;padding:7px 9px!important;overflow:hidden!important}
 :root #view .combat-abils .ab-tile b{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.2!important}
-:root #view .combat-abils .ab-tile small{display:block!important;white-space:normal!important;font-size:16px!important}
+:root #view .combat-abils .ab-tile small{display:block!important;white-space:normal!important;font-size:var(--fs-body)!important}
 :root #view .combat-abils .kit-head{flex-wrap:wrap!important;gap:6px!important}
 /* Reclaim the old second-navigation row's padding and shell gaps, not the playable area's bottom. */
 :root #app>main{gap:7px!important}
 :root #hud{padding-block:7px!important;min-height:56px!important}
 :root #pagebar{margin:0!important;padding:3px 8px!important;gap:6px!important;min-height:0!important;flex:none!important}
 :root #subnav,:root #subnav>.subnav,:root #subnav>.page-tabs{gap:5px!important;margin:0!important;padding:0!important;min-height:0!important;flex-wrap:wrap!important}
-:root #pagebar [data-ui-role]{min-height:34px!important;padding:5px 9px!important;font-size:18px!important}
+:root #pagebar [data-ui-role]{min-height:34px!important;padding:5px 9px!important;font-size:var(--fs-read)!important}
 :root #pins:empty{display:none!important}
-:root #quest-strip{display:flex;align-items:center;gap:10px;flex:none;min-width:0;min-height:48px;padding:4px 10px;background:#edf1f3;color:#263d4d;border:1px solid #899eae;border-radius:8px;box-sizing:border-box;font:400 16px var(--f-body)}
+:root #quest-strip{display:flex;align-items:center;gap:10px;flex:none;min-width:0;min-height:48px;padding:4px 10px;background:#edf1f3;color:#263d4d;border:1px solid #899eae;border-radius:8px;box-sizing:border-box;font:400 var(--fs-body) var(--f-body)}
 :root .qt-choice{display:flex;align-items:center;gap:8px;flex:0 1 310px;min-width:170px}
 :root .qt-choice>span{font-weight:600}
-:root #qt-select{min-width:0;width:100%;height:36px;padding:5px 26px 5px 8px;border:1px solid #385a73;border-radius:6px;background:#c5dced;color:#22262b;font-size:18px}
-:root #qt-select:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
 :root .qt-objectives{display:flex;align-items:center;gap:12px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:thin}
 :root .qt-objective{display:flex;align-items:center;gap:7px;min-width:0;flex:0 1 auto;white-space:nowrap}
 :root .qt-objective>span{overflow:hidden;text-overflow:ellipsis;max-width:250px}
-:root .qt-objective>b{flex:none;font-size:16px}
+:root .qt-objective>b{flex:none;font-size:var(--fs-body)}
 :root .qt-objective.met{color:#32633f}
 :root .qt-objective.met:before{content:'✓'}
 :root .qt-ready{color:#32633f;font-weight:600}
@@ -194,7 +192,7 @@
 :root #view .combat-abils .cx-spell>span:not(.cx-charge){min-width:0}
 :root #view .combat-abils .cx-charge{position:relative!important;display:block!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;height:19px!important;grid-column:2!important;margin:0!important;background:#d0c5e3!important;border:1px solid #74618e!important;border-radius:4px!important;overflow:hidden!important}
 :root #view .combat-abils .cx-charge>i{position:absolute;inset:0 auto 0 0;background:#8f71bb!important}
-:root #view .combat-abils .cx-charge-label{position:relative;z-index:1;display:block;text-align:center;font:600 13px/17px var(--f-body)!important;color:#201531!important;white-space:nowrap}
+:root #view .combat-abils .cx-charge-label{position:relative;z-index:1;display:block;text-align:center;font:600 var(--fs-tag)/17px var(--f-body)!important;color:#201531!important;white-space:nowrap}
 :root #view .combat-abils .cx-spell.cx-cast{background:#e6d7ff!important;box-shadow:0 0 0 3px #8b61b8,inset 0 0 0 2px #fff!important}
 }}
 @layer controls{@media(min-width:861px){
@@ -209,10 +207,9 @@
 :root #pagebar #subnav .stab{min-height:32px!important;padding-block:3px!important}
 }}
 @layer controls{@media(min-width:861px){
-:root #view .combat-abils .ab-tile>b{display:block!important;visibility:visible!important;font-size:18px!important;color:var(--ui-ink)!important}
+:root #view .combat-abils .ab-tile>b{display:block!important;visibility:visible!important;font-size:var(--fs-read)!important;color:var(--ui-ink)!important}
 :root #view .combat-abils .ab-tile{grid-template-rows:minmax(22px,auto) minmax(20px,auto)!important}
 :root .modal [data-ui-role],:root .sheet [data-ui-role]{min-height:40px!important;padding:7px 10px!important}
-:root #qt-select{background:#c5dced!important;color:#22262b!important;border:1px solid #385a73!important;border-radius:6px!important;font:500 18px var(--f-body)!important}
 }}
 @layer controls{@media(min-width:861px){
 :root #view .combat-abils .ab-tile>b{position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important;overflow:visible!important;max-width:100%!important}
@@ -237,8 +234,12 @@
 :root .qt-choice{flex:0 1 310px!important;gap:10px!important;padding-right:12px;border-right:1px solid #a9bdc8;min-width:165px}
 :root .qt-emblem{display:grid;place-items:center;flex:none;width:30px;height:30px;background:#c6d8e4;border:1px solid #9cb3c3;border-radius:7px;box-shadow:inset 0 1px #fff8}
 :root .qt-emblem>.ic{width:24px!important;height:24px!important;margin:0!important}
-:root #qt-select{background:transparent!important;border-color:transparent!important;box-shadow:none!important;padding-left:0!important;height:34px!important;font-weight:600!important}
-:root #qt-select:hover{background:#c5dced!important;border-color:#799bb4!important}
+:root .qt-choice .lw-dropdown{flex:1;min-width:0}
+:root .qt-choice .lw-dd-btn{width:100%;min-width:0;height:34px!important;min-height:34px!important;justify-content:flex-start!important;padding:4px 8px 4px 0!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#22262b!important;font:600 var(--fs-read,18px) var(--f-body)!important}
+:root .qt-choice .lw-dd-btn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root .qt-choice .lw-dd-k{font-weight:400;color:#4d6372}
+:root .qt-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 var(--fs-read,18px) var(--f-body);color:#22262b}
+:root .qt-choice .lw-dd-btn:hover{background:#c5dced!important;border-color:#799bb4!important}
 :root .qt-objectives{gap:16px!important;height:38px;overflow-y:hidden!important}
 :root .qt-objective{flex:1 1 220px!important;gap:10px!important;min-width:155px!important;max-width:420px;height:36px;position:relative}
 :root .qt-objective:before{display:none!important}
@@ -248,8 +249,8 @@
 :root .qt-art>.ic{width:24px!important;height:24px!important}
 :root .qt-objective-copy{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
 :root .qt-objective-line{display:flex;align-items:baseline;gap:10px;min-width:0;line-height:1.1}
-:root .qt-objective-line>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
-:root .qt-objective-line>b{flex:none;margin-left:auto;font-size:16px;font-weight:650}
+:root .qt-objective-line>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-body)}
+:root .qt-objective-line>b{flex:none;margin-left:auto;font-size:var(--fs-body);font-weight:650}
 :root .qt-objective-line em{font-style:normal;font-weight:400;color:#576e7b}
 :root .qt-meter{display:block;height:5px;flex:none;background:#c0cdd5;border-radius:3px;overflow:hidden;box-shadow:inset 0 1px #536d7d33}
 :root .qt-meter>i{display:block;height:100%;background:#537e9e;border-radius:3px}
@@ -258,7 +259,7 @@
 :root #quest-strip.qt-complete{border-left-color:#568762!important;background:linear-gradient(100deg,#d7e8dc,#eef5ef)!important}
 :root .qt-ready{display:flex;gap:10px;align-items:center;line-height:1.1}
 :root .qt-ready>span:last-child{display:flex;flex-direction:column;gap:3px}
-:root .qt-ready small{font-size:14px;font-weight:400}
+:root .qt-ready small{font-size:var(--fs-tag);font-weight:400}
 :root .qt-ready-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#bfddc7}
 :root #quest-strip .btn{min-height:34px!important;padding:5px 10px!important}
 /* Stable icon columns: icons do not borrow a label's line box or retain negative margins. */
@@ -283,14 +284,14 @@
 :root #view .boss-foot .bf-portrait>:is(img,.ic){width:56px!important;height:56px!important;margin:0!important;max-width:none!important;image-rendering:pixelated}
 :root #view .boss-foot .bf-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
 :root #view .boss-foot .bf-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
-:root #view .boss-foot .bf-heading>b{font-size:18px!important;line-height:1.15!important;font-weight:600!important;white-space:normal!important}
-:root #view .boss-foot .bf-status{font-size:13px;line-height:1.2;font-weight:500;white-space:nowrap}
+:root #view .boss-foot .bf-heading>b{font-size:var(--fs-read)!important;line-height:1.15!important;font-weight:600!important;white-space:normal!important}
+:root #view .boss-foot .bf-status{font-size:var(--fs-tag);line-height:1.2;font-weight:500;white-space:nowrap}
 :root #view .boss-foot .bf-checklist{display:flex;flex-direction:column;gap:3px}
-:root #view .boss-foot .bf-check{display:flex;align-items:baseline;gap:6px;font-size:14px!important;line-height:1.25;font-weight:400}
+:root #view .boss-foot .bf-check{display:flex;align-items:baseline;gap:6px;font-size:var(--fs-tag)!important;line-height:1.25;font-weight:400}
 :root #view .boss-foot .bf-check>span:first-child{flex:none;width:10px;text-align:center}
 :root #view .boss-foot .met{color:#286038}
 :root #view .boss-foot .unmet{color:#8b3926}
-:root #view .boss-foot .bf-detail{font-size:12px;line-height:1.2;color:#506171;font-weight:400}
+:root #view .boss-foot .bf-detail{font-size:var(--fs-tag);line-height:1.2;color:#506171;font-weight:400}
 }}
 
 /* Boss density pilot:1080p baseline; compact with limited effective room.
@@ -301,13 +302,13 @@
 :root #view .boss-foot>span{flex:0 0 auto!important;flex-direction:initial!important;font-size:inherit}
 :root #view .boss-foot .bf-main{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;gap:12px!important;align-items:center;min-width:0}
 :root #view .boss-foot .bf-advice{display:grid!important;grid-template-columns:minmax(0,1fr);gap:3px;padding-top:5px;border-top:1px solid #bdcbd0}
-:root #view .boss-foot .bf-section-label{font-size:11px;line-height:1.2;text-transform:uppercase;letter-spacing:.05em;color:#566774;font-weight:600}
-:root #view .boss-foot :is(.bf-prep-line,.bf-payoff){display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:14px;line-height:1.2;font-weight:400;min-width:0}
+:root #view .boss-foot .bf-section-label{font-size:var(--fs-tag);line-height:1.2;text-transform:uppercase;letter-spacing:.05em;color:#566774;font-weight:600}
+:root #view .boss-foot :is(.bf-prep-line,.bf-payoff){display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:var(--fs-tag);line-height:1.2;font-weight:400;min-width:0}
 :root #view .boss-foot :is(.bf-prep-line,.bf-payoff)>.ic{width:16px!important;height:16px!important;flex:none;margin:0!important}
 :root #view .boss-foot .bf-payoff{color:#365c76}
 :root #view .boss-foot :is(.bf-expanded,.bf-compact-note){display:none!important}
-:root #view .boss-foot .bf-boss-stats{font-size:13px;line-height:1.2;font-weight:400;color:#506171}
-:root #view .boss-foot .bf-compact-note{font-size:13px;line-height:1.2;color:#506171;font-weight:400}
+:root #view .boss-foot .bf-boss-stats{font-size:var(--fs-tag);line-height:1.2;font-weight:400;color:#506171}
+:root #view .boss-foot .bf-compact-note{font-size:var(--fs-tag);line-height:1.2;color:#506171;font-weight:400}
 :root #view .boss-foot .bf-detail{display:block!important}
 @container boss-panel (max-width:380px){
  :root #view .boss-foot :is(.bf-advice,.bf-payoff,.bf-expanded){display:none!important}
@@ -329,7 +330,7 @@
 background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!important;border-radius:10px!important}
 :root[data-project-tracker][data-project-tracker] :is(#hud,.sidebar) :is(.dk-n,.now-go b,.tnav>span,.h-name b,.combat-entry span,.dk-group){font-family:Rubik,sans-serif!important;letter-spacing:0!important;font-weight:500!important}
 :root[data-project-tracker][data-project-tracker] .sidebar .dk-group{letter-spacing:1.7px!important;color:#bbcddd!important;font-size:14px!important}
-:root[data-project-tracker][data-project-tracker] .sidebar :is(.dk-n,.combat-entry span){font-size:17px!important}
+:root[data-project-tracker][data-project-tracker] .sidebar :is(.dk-n,.combat-entry span){font-size:var(--fs-read)!important}
 :root[data-project-tracker][data-project-tracker] .sidebar :is(.dk,.combat-entry) .bar{height:3px!important;background:#202f4070!important;border:0!important;box-shadow:none!important}
 :root[data-project-tracker][data-project-tracker] .sidebar .dk.locked{opacity:.75!important}
 :root[data-project-tracker][data-project-tracker] .sidebar .dk.on{background:#c9e2f3!important;box-shadow:inset 4px 0 #7badcf!important;outline:none!important}
@@ -364,7 +365,7 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root .rw-pix{image-rendering:pixelated;object-fit:contain;flex:none}
 :root .rw-search{display:flex;align-items:stretch;gap:5px;flex:none;margin:0 0 3px}
 :root .rw-search input{font:400 16px Rubik!important;min-width:0!important;flex:1;color:#263540!important;border:1px solid #aab9c6!important;border-radius:6px!important;padding:7px 9px!important;background:white!important;height:39px!important}
-:root .rw-search .rw-btn{padding:6px 8px!important;color:#344c5d!important;background:#d7dfe5!important;font-size:15px!important}
+:root .rw-search .rw-btn{padding:6px 8px!important;color:#344c5d!important;background:#d7dfe5!important;font-size:var(--fs-body)!important}
 :root .rw-search .rw-btn[aria-pressed=true]{background:#395a73!important;color:white!important}
 :root .rw-empty{padding:12px;color:#263a48}
 :root .rw-empty button{color:#365e83!important;text-decoration:underline}
@@ -77775,19 +77776,20 @@ const modal=Q.modal;Q.modal=(...a)=>{const r=modal(...a);prepare(document.queryS
 </script>
 <script>
 /* Accepted quests use the existing saved pins, shared objective maths and journal routes. No auto-accept or reward claims.
-   Permanent compact row below the menu; native select is keyboard accessible and overlays rather than displacing play. */
+   Permanent compact row below the menu; the game's own dropdown (UI.dropdown) overlays rather than displacing play; one quest is a plain name. */
 (()=>{const Q=window.DQ,U=Q.ui,D=Q.data;let signature='';
 const art=o=>{const p=Q.objectivePicture?.(o);if(!p)return `<span class="qt-art qt-fallback" aria-hidden="true">${Q.ico('quest')}</span>`;const unknown=p.mon&&!(Q.S.beast?.kills?.[p.mon]>0);const src=p.id&&Q.itemFineUrl?Q.itemFineUrl(p.id,2):p.url;return `<span class="qt-art${unknown?' unknown':''}" aria-hidden="true"><img src="${src}" width="${p.w>=32?p.w:32}" height="${p.h>=32?p.h:32}" alt="" draggable="false"></span>`;};
 const accepted=()=>D.QUESTS.filter(q=>['active','ready'].includes(Q.questState(q)));
 function update(){const box=document.getElementById('quest-strip');if(!box||!Q.S)return;const qs=accepted(),pins=Q.S.pins||[],q=qs.find(q=>pins[0]===q.id)||qs.find(q=>pins.includes(q.id))||qs[0];
  const sig=JSON.stringify([qs.map(x=>[x.id,Q.questState(x)]),q?.id]);
- if(sig!==signature||!box.firstChild){signature=sig;const focused=box.contains(document.activeElement);box.innerHTML=qs.length?`<label class="qt-choice"><span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span><select id="qt-select" aria-label="Tracked quest">${qs.map(x=>`<option value="${Q.esc(x.id)}"${q.id===x.id?' selected':''}>${Q.esc(x.name)}${Q.questState(x)==='ready'?' - ready to return':''}</option>`).join('')}</select></label><div class="qt-objectives" aria-live="off"></div><button class="btn" data-do="questcontinue" data-a="${Q.esc(q.id)}">Next step</button><button class="btn" data-do="openquest" data-a="${Q.esc(q.id)}" aria-label="Open tracked quest details">Details</button>`:`<span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span><span class="qt-empty">Your next chapter</span><span class="qt-hint">Accept a quest to track your next steps here.</span><button class="btn" data-do="go" data-a="quests">Find a quest</button>`;if(focused)box.querySelector('select,button')?.focus({preventScroll:true});}
+ if(sig!==signature||!box.firstChild){signature=sig;const focused=box.contains(document.activeElement);box.innerHTML=qs.length?`<div class="qt-choice"><span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span>${qs.length>1&&U.dropdown?U.dropdown({id:'questrow',label:'Quest',value:q.id,act:{do:'qtpick',a:'row'},options:qs.map(x=>({value:x.id,label:x.name,note:Q.questState(x)==='ready'?'Ready to return':''}))}):`<b class="qt-name">${Q.esc(q.name)}</b>`}</div><div class="qt-objectives" aria-live="off"></div><button class="btn" data-do="questcontinue" data-a="${Q.esc(q.id)}">Next step</button><button class="btn" data-do="openquest" data-a="${Q.esc(q.id)}" aria-label="Open tracked quest details">Details</button>`:`<span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span><span class="qt-empty">Your next chapter</span><span class="qt-hint">Accept a quest to track your next steps here.</span><button class="btn" data-do="go" data-a="quests">Find a quest</button>`;if(focused)box.querySelector('.lw-dd-btn,button')?.focus({preventScroll:true});}
  if(!q)box.classList.remove('qt-complete');
  if(q){const progress=U.questProgress(q),target=box.querySelector('.qt-objectives'),ready=progress.state==='ready';const html=ready?`<span class="qt-ready"><span class="qt-ready-icon" aria-hidden="true">${Q.ico('check')}</span><span><b>Quest complete</b><small>Return to ${Q.esc(q.giver)}</small></span></span>`:q.obj.map((o,j)=>{const n=progress.values[j],met=n>=o.n,pct=Math.min(100,n/o.n*100);return `<span class="qt-objective${met?' met':''}" title="${Q.esc(o.label)} - ${Q.fmt(n)}/${Q.fmt(o.n)}">${art(o)}<span class="qt-objective-copy"><span class="qt-objective-line"><span>${Q.esc(o.label)}</span><b>${met?'&#10003; ':''}${Q.fmt(n)}<em>/${Q.fmt(o.n)}</em></b></span><span class="qt-meter" role="progressbar" aria-label="${Q.esc(o.label)}" aria-valuemin="0" aria-valuemax="${o.n}" aria-valuenow="${n}"><i style="width:${pct}%"></i></span></span></span>`;}).join('');box.classList.toggle('qt-complete',ready);if(target.innerHTML!==html)target.innerHTML=html;const action=box.querySelector('[data-do=questcontinue]');const text=ready?'Return to giver':'Next step';if(action.textContent!==text)action.textContent=text;}
  U.prepareControlLanguage?.();}
 // Replaces old multi-chip pins; retain the project tracker's independent hook.
 U.renderPins=()=>{const pins=document.getElementById('pins');if(pins)pins.replaceChildren();update();U.renderTracker?.();};
-document.addEventListener('change',e=>{if(e.target.id!=='qt-select')return;const id=e.target.value;if(!accepted().some(q=>q.id===id))return;Q.S.pins=[id,...(Q.S.pins||[]).filter(x=>x!==id)].slice(0,3);Q.save();signature='';update();});
+/* the quest row uses the game's own dropdown (owner, 18 Dec 2026); picking only changes which quest is tracked */
+U.DO.qtpick=(a,id)=>{if(!accepted().some(q=>q.id===id))return;Q.S.pins=[id,...(Q.S.pins||[]).filter(x=>x!==id)].slice(0,3);Q.save();signature='';update();document.querySelector('#quest-strip .lw-dd-btn')?.focus({preventScroll:true});};
 Q.on('ui',update);Q.on('quests',()=>{signature='';update();});
 const render=U.render;U.render=(...a)=>{const r=render(...a);update();return r;};
 U.updateQuestTracker=update;

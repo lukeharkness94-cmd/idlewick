@@ -36,13 +36,8 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Open work, in order
 
-1. **Rules that the code breaks**: these need the owner's choice before either side changes.
-   - The permanent quest row (`js/quest_tracker.js`) is a native `<select>`; AGENTS.md §3 allows only the game's own
-     `UI.dropdown`.
-   - `css/control_language.css` (16) and `css/project_tracker.css` (6) set literal px font sizes; the type scale
-     allows only `--fs-*` tokens.
-2. **A suite that can come back green** (see Known test problems).
-3. **The rest of the five-part desktop review** (started 15 Dec):
+1. **A suite that can come back green** (see Known test problems).
+2. **The rest of the five-part desktop review** (started 15 Dec):
    - Requirements: sweep alternate tabs and other custom rows; Projects and ship fitting are done. Keep Deliver
      and Fit.
    - Motion: watch active cycles by eye, especially rarer activities, Reduce effects and coming back to a running
@@ -52,7 +47,7 @@ session adds its entry under "Recent sessions" and moves entries older than abou
    - Next decisions: for each skill, fresh and progressed, can the player see the next meaningful choice, what it
      does and how to reach it? Defence and Health have no page of their own; Sailing and combat techniques have
      spare space. Don't add systems to fill space.
-4. **Writing pass** (owner: the whole game, area by area, each sent for approval): areas 1–4 (items, skills, towns,
+3. **Writing pass** (owner: the whole game, area by area, each sent for approval): areas 1–4 (items, skills, towns,
    abilities) are merged; the remaining areas are not yet named or started.
 
 ## Known test problems (last seen 16 Dec 2026)
