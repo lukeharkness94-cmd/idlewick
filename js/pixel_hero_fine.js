@@ -759,7 +759,9 @@ function front72(o = {}) {
     for (let X = HL.x0; X <= 72 - HL.x0; X++) P.shade(X, Math.floor(hl(X)) + 1, 1, 2, sk, 1); }
   /* the face */
   const face = o.face || 'bright', shut = ex === 'blink' || ex === 'yawn' || ex === 'stretch', down = ex === 'pack';
-  if (o.faceDraft && FACE_DRAFT[o.faceDraft]) FACE_DRAFT[o.faceDraft](P, { sk, hr, fg, ex, face, shut, down });
+  /* the storybook face (owner, 18 Dec 2026, style A from the sample sheet); faceDraft 'old' is the plain face */
+  const fd = o.faceDraft || 'A';
+  if (FACE_DRAFT[fd]) FACE_DRAFT[fd](P, { sk, hr, fg, ex, face, shut, down });
   else {
   for (const x of [25, 42]) {
     if (shut) P.pts([[x - 1, 30], [x, 31], [x + 1, 31], [x + 2, 31], [x + 3, 30]], sk.out);
@@ -881,13 +883,21 @@ function side72(o = {}) {
   const shut = ex === 'blink' || ex === 'yawn' || ex === 'stretch', face = o.face || 'bright';
   if (shut) P.pts([[45, Y(27)], [46, Y(28)], [47, Y(28)], [48, Y(27)]], sk.out);
   else if (ex === 'pack') { P.pts([[45, Y(26)], [46, Y(26)], [47, Y(26)]], sk.out); P.pts([[46, Y(27)], [47, Y(27)], [46, Y(28)], [47, Y(28)]], INK); }
+  else if (!o.faceDraft || o.faceDraft === 'A') { /* the storybook eye in profile: the lid, the iris towards the front, the white before it */
+    P.line(45, Y(24), 48, Y(24), INK); P.fix(44, Y(23), INK); if (fg === 'f') P.fix(43, Y(22), INK);
+    for (const [j, row] of [[25, ['#ffffff', IRIS.lo, IRIS.lo, WHITE]], [26, [IRIS.base, INK, IRIS.base, WHITE]], [27, [IRIS.hi, IRIS.hi, IRIS.hi, WHITE]]]) row.forEach((c, i) => P.fix(45 + i, Y(j), c));
+    P.line(45, Y(28), 47, Y(28), sk.lo); }
   else { for (let j = 24; j <= 28; j++) { P.fix(46, Y(j), INK); P.fix(47, Y(j), INK); } P.fix(45, Y(24), INK); P.fix(46, Y(25), '#ffffff'); P.fix(46, Y(26), '#ffffff'); P.fix(47, Y(28), '#3a3a5a'); }
-  if (face !== 'bright' || fg === 'm') { P.line(43, Y(21), 48, Y(21), hr.lo); P.fix(43, Y(22), hr.lo); if (fg === 'm') P.line(44, Y(20), 48, Y(20), hr.lo); }
-  if (fg === 'f' && !shut) P.pts([[48, Y(24)], [49, Y(23)]], INK);
-  if (face === 'bright') P.pts([[45, Y(33)], [46, Y(33)], [47, Y(33)], [46, Y(34)]], blush(sk));
+  const sb = !o.faceDraft || o.faceDraft === 'A';
+  if (sb) { P.pts([[43, Y(22)], [44, Y(21)], [45, Y(21)], [46, Y(21)], [47, Y(21)], [48, Y(22)], [47, Y(22)]], hr.lo); if (fg === 'm') P.line(44, Y(20), 47, Y(20), hr.lo);
+    P.fix(51, Y(29), sk.hi); P.fix(50, Y(32), sk.out); for (const [x, j] of [[44, 32], [46, 32], [45, 33], [47, 33]]) P.fix(x, Y(j), blush(sk)); }
+  else { if (face !== 'bright' || fg === 'm') { P.line(43, Y(21), 48, Y(21), hr.lo); P.fix(43, Y(22), hr.lo); if (fg === 'm') P.line(44, Y(20), 48, Y(20), hr.lo); }
+  if (fg === 'f' && !shut) P.pts([[48, Y(24)], [49, Y(23)]], INK); }
+  if (face === 'bright' && !sb) P.pts([[45, Y(33)], [46, Y(33)], [47, Y(33)], [46, Y(34)]], blush(sk));
   if (face === 'freckled') P.pts([[42, Y(32)], [45, Y(33)], [48, Y(32)], [44, Y(35)]], freck(sk));
   if (face === 'bearded') { P.ell(41, Y(34), 11.25, 11.25, hr, { clip: (X, Yy) => Yy >= Y(33) && X > 34 }); P.pts([[47, Y(36)], [48, Y(36)], [49, Y(36)]], SHUT); P.tone(39, Y(41), hr, 3); P.tone(44, Y(43), hr, 3); P.tline(37, Y(44), 46, Y(44), hr, 1); }
   else if (ex === 'yawn' || ex === 'stretch') { P.pts([[47, Y(36)], [48, Y(36)], [49, Y(36)], [47, Y(37)]], SHUT); P.pts([[48, Y(37)], [49, Y(37)], [48, Y(38)]], THROAT); if (ex === 'stretch') P.fix(45, Y(18), hr.lo); }
+  else if (sb) { const m = mix(sk.out, '#8a3a30', .45); P.fix(46, Y(36), m); P.pts([[47, Y(37)], [48, Y(37)], [49, Y(37)]], m); P.pts([[48, Y(38)], [49, Y(38)]], fg === 'f' ? lipCol(sk) : mix(sk.base, '#b0505a', .3)); P.fix(48, Y(39), sk.hi); }
   else { P.pts([[47, Y(37)], [48, Y(37)], [49, Y(37)]], fg === 'f' ? lipCol(sk) : sk.out); P.fix(46, Y(36), sk.lo); if (fg === 'f') P.pts([[48, Y(38)], [49, Y(38)]], lipCol(sk)); }
   if (fg === 'm') P.rect(32, Y(39), 10, 2, sk);
   /* headgear fitted to the side view */
