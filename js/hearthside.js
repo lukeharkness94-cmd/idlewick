@@ -111,15 +111,15 @@ const homeGlance = () => {
     outside = Town projects"), so Home has no town picture of its own */
  return `<div class="home-glance">
   <section class="panel home-scene is-hearth" data-home-unit="scene">${U.hearth ? U.hearth() : ''}<button class="btn home-viewswap" data-do="hub" data-a="town">${ico('map')}Step outside</button>${U.marketTag ? U.marketTag() : ''}${U.festivalTag ? U.festivalTag() : ''}</section>
-  <div class="home-pins">
-  <section class="panel journey home-next" data-home-unit="goal">
-  ${board ? '<h2>Goal Board</h2>' : ''}
+  <div class="home-pins${board ? ' is-board' : ''}">
+  <section class="panel journey home-next${board ? ' is-board' : ''}" data-home-unit="goal">
+  ${board ? '<h2>Goal Board</h2><div class="home-sugg">' : ''}
   ${show ? `${board ? '<b>Suggested</b>' : ''}<${board ? 'h3' : 'h2'}>${esc(goal?.name || (board ? next.title : 'Your next step'))}</${board ? 'h3' : 'h2'}>
   ${goal && next.action !== 'qstart' /* a quest not yet accepted has no progress to show (polish run, 12 Dec 2026) */ ? `<span>${esc(goal.label)} <b>${goal.have} / ${goal.need}</b></span><progress value="${goal.have}" max="${goal.need}" aria-label="${esc(goal.label)}"></progress>` : ''}
   ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
   ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(' · ')}</span>` : ''}` : ''}
   <div class="btnrow">${show ? button : ''}${board ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}">${show ? 'Dismiss suggestion' : 'Show suggestion'}</button>` : ''}</div>
-  ${board ? boardTracks() : ''}</section>
+  ${board ? `</div>${boardTracks()}` : ''}</section>
 </div>
   ${Q.act || flag ? `<div class="home-tray">
   ${Q.act ? `<div class="home-glance-row"><button class="panel home-state" data-home-unit="activity" data-do="nowactivity" data-a="">${ico('clock')}<b data-b="homerate"></b></button></div>` : ''}
