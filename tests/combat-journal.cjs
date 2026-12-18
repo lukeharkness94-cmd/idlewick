@@ -85,7 +85,7 @@ const shown = (p, sel) => p.locator(sel).first().evaluate(e => { const r = e.get
       await p.locator('#view .cwj-toggle').click(); await settled();
       assert.ok(await shown(p, '#view .combat-targets'), '"Your fighter" slides it out');
       assert.equal(await p.locator('#view .encounter-arena').evaluate(e => e.getBoundingClientRect().width), stageW, 'over the stage, which keeps its size');
-      const head = await p.evaluate(() => { const h = document.querySelector('#view .cx-head').getBoundingClientRect(); return [...document.querySelectorAll('#view .cx-head > *')].every(e => { const r = e.getBoundingClientRect(); return r.top >= h.top - 1 && r.bottom <= h.bottom + 1 && r.right <= h.right + 1; }); });
+      const head = await p.evaluate(() => { const h = document.querySelector('#view .cx-head').getBoundingClientRect(); return [...document.querySelectorAll('#view .cx-head > *')].every(e => { const r = e.getBoundingClientRect(); /* the duplicate title is hidden in a fight (16 Dec 2026) */ if (!e.getClientRects().length) return true; return r.top >= h.top - 1 && r.bottom <= h.bottom + 1 && r.right <= h.right + 1; }); });
       assert.ok(head, 'the header holds everything in its row');
       await p.keyboard.press('Escape'); await settled();
       assert.equal(await p.locator('#view .combat-targets').evaluate(e => getComputedStyle(e).visibility), 'hidden', 'Escape slides it away');

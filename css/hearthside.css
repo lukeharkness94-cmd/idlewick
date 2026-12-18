@@ -2791,6 +2791,8 @@ html.calm #view .combat-x.cwj.cwj-slide>.combat-targets{transition:none}
 /* the header: the area's creatures, one click to track */
 #view .combat-x.cwj .cx-head{flex-wrap:nowrap}
 .cwj-strip{display:flex;gap:6px;min-width:0;flex:0 1 auto;overflow:hidden;padding:2px 2px 5px}
+/* the header re-measures its fit classes on each redraw; nothing in it tweens meanwhile (under reduced motion every property has a .01ms transition, so the strip's order and the labels' sizes would flick Retreat across the header) */
+#view .combat-x.cwj-fitting .cx-head,#view .combat-x.cwj-fitting .cx-head *{transition-property:none!important}
 .cwj-mon{position:relative;flex:none;display:grid;justify-items:center;align-content:center;gap:1px;width:52px;padding:6px 2px 4px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift);cursor:var(--cur-hand,pointer)}
 .cwj-mon img,.cwj-mon canvas{width:32px;height:32px}
 .cwj-mon small{font-size:var(--fs-tag);line-height:1.1;white-space:nowrap}

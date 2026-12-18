@@ -37,7 +37,7 @@ const { chromium } = require('playwright');
       /* (1) Scholarship */
       await p.evaluate(() => { DQ.S.research.active = []; DQ.S.research.done = {}; DQ.ui.tab.researchChoice = null; DQ.ui.tab.researchTier = 1; DQ.go('research'); DQ.ui.render(true); });
       assert.equal(await p.locator('#view .lr-study .lr-cats [data-do="researchtier"]').count(), 4, 'four tiers in the first column');
-      assert.ok(await p.locator('#view .lr-study .lr-cats #active-research').count(), 'the study slots sit under the tiers');
+      assert.ok(await p.locator('#view .lr-study .study-desk #active-research').count(), 'the study slots sit on the desk beside the picked study (approved rollout, 16 Dec 2026)');
       await p.locator('[data-do="researchtier"][data-a="1"]').click();
       await p.locator('#view .study-card[data-task-id="hauling1"]').click();
       assert.match(await p.locator('#view .study-stage h2').innerText(), /Bigger Packs I/, 'the picked study opens on the right');

@@ -8815,6 +8815,8 @@ html.calm #view .combat-x.cwj.cwj-slide>.combat-targets{transition:none}
 /* the header: the area's creatures, one click to track */
 #view .combat-x.cwj .cx-head{flex-wrap:nowrap}
 .cwj-strip{display:flex;gap:6px;min-width:0;flex:0 1 auto;overflow:hidden;padding:2px 2px 5px}
+/* the header re-measures its fit classes on each redraw; nothing in it tweens meanwhile (under reduced motion every property has a .01ms transition, so the strip's order and the labels' sizes would flick Retreat across the header) */
+#view .combat-x.cwj-fitting .cx-head,#view .combat-x.cwj-fitting .cx-head *{transition-property:none!important}
 .cwj-mon{position:relative;flex:none;display:grid;justify-items:center;align-content:center;gap:1px;width:52px;padding:6px 2px 4px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift);cursor:var(--cur-hand,pointer)}
 .cwj-mon img,.cwj-mon canvas{width:32px;height:32px}
 .cwj-mon small{font-size:var(--fs-tag);line-height:1.1;white-space:nowrap}
@@ -71366,8 +71368,9 @@ UI.cwJournal = x => {
   const tg = tools && tools.querySelector('.cwj-toggle'); if (tg) { tg.setAttribute('aria-expanded', String(!!UI.cwjOpen)); tg.classList.toggle('on', !!UI.cwjOpen); }
   stripUpdate(x);
   /* the header keeps the creature strip whole: when it does not fit, the reference buttons drop their words */
-  const st2 = x.querySelector('.cwj-strip'), over = () => st2.scrollWidth > st2.clientWidth + 1; x.classList.remove('cwj-tight', 'cwj-tight2', 'cwj-wrap');
+  const st2 = x.querySelector('.cwj-strip'), over = () => st2.scrollWidth > st2.clientWidth + 1; x.classList.add('cwj-fitting'); x.classList.remove('cwj-tight', 'cwj-tight2', 'cwj-wrap');
   if (st2) for (const c of ['cwj-tight', 'cwj-tight2', 'cwj-wrap']) { if (!over()) break; if (c === 'cwj-tight' && sliding()) continue; x.classList.add(c); }
+  void x.offsetWidth; x.classList.remove('cwj-fitting');
   const tight = sliding() || x.classList.contains('cwj-tight');
   if (tools) for (const bt of tools.querySelectorAll('.btn:not(.cwj-toggle)')) { const l = bt.querySelector('.cx-tl'); if (l && tight) bt.dataset.tip = 'text:' + l.textContent; else if (l) delete bt.dataset.tip; }
 };

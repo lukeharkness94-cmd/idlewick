@@ -124,12 +124,13 @@ const { chromium } = require('playwright');
     /* Keep it short (6 Dec 2026): the card's needs rows carry the count and the route; no separate "Still need" line */
     assert.match(await project.locator('.proj-line').first().innerText(), /0 \/ \d+[\s\S]*Logs/);
     await position(project.locator('.project-actions .primary'));
-    for (const [item, spot] of [['log_normal','normal'], ['log_oak','oak']]) {
-      await project.locator(`[data-do="route"][data-a="${item}"]`).click();
-      assert.deepEqual(await page.evaluate(() => [DQ.ui.view, DQ.ui.taskChoice.woodcutting, DQ.act]), ['woodcutting', spot, null]);
-      await page.locator('[data-do="routeback"]').click();
-      assert.match(await page.locator('.project-card h2').innerText(), /well/i);
-    }
+    await project.locator('[data-do="route"][data-a="log_normal"]').click();
+    assert.deepEqual(await page.evaluate(() => [DQ.ui.view, DQ.ui.taskChoice.woodcutting, DQ.act]), ['woodcutting', 'normal', null]);
+    await page.locator('[data-do="routeback"]').click();
+    assert.match(await page.locator('.project-card h2').innerText(), /well/i);
+    /* 18 Dec 2026: a route goes only to a source the hero can work now; oak needs Woodcutting 15, so its tile is not clickable and says what unlocks it */
+    assert.equal(await project.locator('[data-do="route"][data-a="log_oak"]').count(), 0, 'no route to a tree the hero cannot chop yet');
+    assert.match(await project.locator('[data-tip*="Oak logs"]').first().getAttribute('data-tip'), /Needs Woodcutting 15/);
     assert.deepEqual(errors, []);
     console.log('PASS desktop Larger, Chop and Stop, ready upgrades and purchase, selected Track and combat controls, and exact quest and project routes.');
   } finally {

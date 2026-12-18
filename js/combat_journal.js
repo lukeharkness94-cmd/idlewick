@@ -98,8 +98,9 @@ UI.cwJournal = x => {
   const tg = tools && tools.querySelector('.cwj-toggle'); if (tg) { tg.setAttribute('aria-expanded', String(!!UI.cwjOpen)); tg.classList.toggle('on', !!UI.cwjOpen); }
   stripUpdate(x);
   /* the header keeps the creature strip whole: when it does not fit, the reference buttons drop their words */
-  const st2 = x.querySelector('.cwj-strip'), over = () => st2.scrollWidth > st2.clientWidth + 1; x.classList.remove('cwj-tight', 'cwj-tight2', 'cwj-wrap');
+  const st2 = x.querySelector('.cwj-strip'), over = () => st2.scrollWidth > st2.clientWidth + 1; x.classList.add('cwj-fitting'); x.classList.remove('cwj-tight', 'cwj-tight2', 'cwj-wrap');
   if (st2) for (const c of ['cwj-tight', 'cwj-tight2', 'cwj-wrap']) { if (!over()) break; if (c === 'cwj-tight' && sliding()) continue; x.classList.add(c); }
+  void x.offsetWidth; x.classList.remove('cwj-fitting');
   const tight = sliding() || x.classList.contains('cwj-tight');
   if (tools) for (const bt of tools.querySelectorAll('.btn:not(.cwj-toggle)')) { const l = bt.querySelector('.cx-tl'); if (l && tight) bt.dataset.tip = 'text:' + l.textContent; else if (l) delete bt.dataset.tip; }
 };
