@@ -148,6 +148,14 @@ dated line to the history file.
   counts the fine pixels. Drawn caches are least-recently-used within a byte budget (`A.lru`). `SMOOTH = false`
   (pixelart.js) and `HIRES_ON = false` (hires.js) stay off; `localStorage['idlewick.fine'] = '0'` is only a debug
   switch back to the old chunky drawing. Sprite frames may step; motion stays continuous.
+- **Utility glyphs and screen-pixel sharpness** (owner, 18 Dec 2026, desktop polish Pass 3 icon pilot: "Cream pixel
+  line", "Draw at screen pixels", top-bar page icons "Sharpness only"; `js/ui_glyphs.js`): the small utility symbols in
+  the top bar and the rail (bell, settings, sound and mute, help, map pin, the rail's padlock) are one family of
+  single-colour pixel glyphs on one 16 × 16 grid with two-pixel strokes, painted in the control's own lettering colour;
+  a state changes the shape (mute adds a cross), never the colour alone. They and the top bar's page icons are painted
+  for the screen pixels they land on (a whole multiple of the 16 grid nearest the box, corner on a whole screen pixel,
+  centred, as a layer over an unchanged box), so the page's zoom never resamples them. Skill emblems, items and scene
+  art keep their own drawings. Rolling the pattern out to other menus and dialogs waits on the owner's approval.
 - **Items and gear take the bold finish** (owner, 11 Dec 2026, option 3 of a style comparison: borrow the heroic look for
   items, icons and gear, keep the chibi characters): every 64 × 64 item drawing and every ore rock goes through one
   finishing pass (`js/pixel_finish.js`, `A.finishCols`): the outline pushed to a warm near-black, the light and shadow
