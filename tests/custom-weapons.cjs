@@ -11,6 +11,8 @@
       ordinary fights only
    7  each build has its own 16 x 16 and 64 x 64 drawing; Smithing's Forge category shows the anvil, and the shop's
       weapon opens it on that weapon
+   8  Crafting's Workbench: bows, crossbows, staves and wands on the bench; a bow made with an oak stock pays Crafting XP;
+      the shop's bow opens the bench on it
    Start a local server, then: IDLEWICK_URL=http://127.0.0.1:8765/index.html node tests/custom-weapons.cjs */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -82,6 +84,20 @@ const assert = require('node:assert/strict');
       UI.shopTab = 'buy'; UI.shopCategory = 'equipment'; UI.shopSelected.buy = 'bronze_sword'; DQ.go('shop'); await wait(250);
       const fl = document.querySelector('[data-do="cwforge"]'); if (fl) fl.click(); await wait(250);
       out.shop = [!!fl, UI.view, UI.forge && UI.forge.open, UI.forge && UI.forge.kind, UI.forge && UI.forge.metal];
+      /* 8 Crafting's workbench: the bows, crossbows, staves and wands, the bench, a bow made with an oak stock */
+      DQ.S.unlocked.crafting = true; if (DQ.lvl('crafting') < 5) DQ.addXp('crafting', 2000);
+      DQ.give('log_normal', 2); DQ.give('bar_bronze', 1); DQ.give('plank_oak', 2);
+      UI.DO.tab && UI.DO.tab('crafting'); DQ.go('crafting'); await wait(200); const wc = document.querySelector('.forge-cat'); if (wc) wc.click(); await wait(250);
+      const wk = [...document.querySelectorAll('.forge-flow [data-do="forgekind"]')].map(x => x.dataset.a);
+      out.bench = [!!wc, wk.join(','), !!document.querySelector('.forge-at-crafting .forge-stage .forge-anvil'), UI.forge.open === false || UI.view === 'crafting'];
+      const xp0 = JSON.stringify(DQ.S.xp.crafting), have0 = DQ.have('bow_normal__oak'), pl0 = DQ.have('plank_oak');
+      UI.DO.forgemetal('bow_normal'); UI.DO.forgewood('oak'); await wait(100);
+      const lbl = (document.querySelector('.forge-go') || {}).textContent; UI.DO.forgego(); await wait(150);
+      out.made = [lbl && lbl.trim(), DQ.have('bow_normal__oak') - have0, pl0 - DQ.have('plank_oak'), JSON.stringify(DQ.S.xp.crafting) !== xp0];
+      UI.workbench.build = null; UI.workbench.open = false;
+      UI.shopTab = 'buy'; UI.shopCategory = 'equipment'; UI.shopSelected.buy = 'bow_normal'; DQ.go('shop'); await wait(250);
+      const bl = document.querySelector('[data-do="cwforge"]'); if (bl) bl.click(); await wait(250);
+      out.shopBench = [!!bl, UI.view, UI.workbench.open, UI.workbench.kind, UI.workbench.metal];
       return out;
     });
     assert.deepEqual(r.bases, [true, true, true, true, true, true, true, true], 'the standard ladders take grips: ' + r.bases);
@@ -109,6 +125,9 @@ const assert = require('node:assert/strict');
     assert.deepEqual(r.panel, [true, 'sword,dagger,hammer,knives,axe,pick', true, true, true, true], 'the Forge: kinds, the anvil, the shadow and its halves, the button: ' + r.panel);
     assert.equal(r.noOldPanel, true, 'the recipe page has no grip picker');
     assert.deepEqual(r.shop, [true, 'smithing', true, 'sword', 'bronze_sword'], 'the shop\'s weapon opens the forge on it: ' + r.shop);
+    assert.deepEqual(r.bench, [true, 'bow,crossbow,staff,wand', true, true], 'the Workbench: its kinds and the bench: ' + r.bench);
+    assert.deepEqual(r.made, ['Make', 1, 2, true], 'a bow made at the bench with an oak stock, Crafting XP paid: ' + r.made);
+    assert.deepEqual(r.shopBench, [true, 'crafting', true, 'bow', 'bow_normal'], 'the shop\'s bow opens the workbench on it: ' + r.shopBench);
     assert.deepEqual(errors, []);
     console.log('custom-weapons: all checks passed');
   } finally { await browser.close(); }

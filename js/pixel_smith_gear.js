@@ -45,4 +45,25 @@ const hammer = (s, col, i) => {
   if (i >= 3) { s.line(...R(-.2, 1), ...R(-.2, -1), null, hi); s.line(...R(-.1, 1), ...R(-.1, -1), null, sh); }
 };
 A.smithGearBig = (kind, i, col) => { const s = Spr(64, 64); (kind === 'anvil' ? anvil : hammer)(s, col, i); return s; };
+/* Crafting's workbench (js/forge.js, owner 18 Dec 2026: "Matching bench in Crafting"): a thick oak top on two splayed
+   trestle legs with a stretcher, a wooden vise on its right end, a shelf below with a mallet, a coil of bowstring and a
+   few shavings. Its top stands where the anvil's face does (rows 22 to 28), so the piece lies on it the same way. */
+const OAK = ramp('#9a6a3c'), OAKD = ramp('#6e4626'), STRING = ramp('#d8c8a0'), IRON = ramp('#6a6e76');
+A.workbenchBig = () => { const s = Spr(64, 64), grain = tone('#9a6a3c', '#2a1a10', .35), dark = tone('#6e4626', '#1a0e08', .4);
+  /* the legs: two trestles, each a splayed pair seen end-on, and the stretcher between them */
+  s.poly([[9, 29], [15, 29], [13, 60], [6, 60]], OAKD); s.poly([[49, 29], [55, 29], [58, 60], [51, 60]], OAKD);
+  s.rect(12, 44, 40, 4, OAKD); s.line(12, 47, 51, 47, null, dark);
+  /* the shelf on the stretcher: a mallet, a coil of bowstring, shavings */
+  s.rect(17, 40, 10, 4, OAK); s.rect(26, 41, 8, 2, OAKD); s.line(18, 41, 25, 41, null, tone('#9a6a3c', '#ffffff', .3));
+  s.ell(42, 41, 4, 3, STRING); s.erase(42, 41); s.erase(41, 41); s.erase(43, 41);
+  s.fix(36, 43, '#e0c08a'); s.fix(37, 42, '#e0c08a'); s.fix(47, 43, '#d8b47c');
+  /* the top: a thick plank with its grain and end grain */
+  s.rect(3, 22, 58, 7, OAK);
+  for (const [x0, x1, y] of [[6, 24, 24], [28, 50, 24], [10, 38, 26], [42, 58, 26], [20, 34, 27]]) s.line(x0, y, x1, y, null, grain);
+  s.line(3, 22, 60, 22, null, tone('#9a6a3c', '#ffffff', .4));
+  s.rect(3, 23, 2, 5, OAKD);
+  /* the vise on the right end: its jaw below the top, the screw and its tommy bar */
+  s.rect(55, 29, 6, 9, OAKD); s.line(55, 37, 60, 37, null, dark);
+  s.rect(51, 32, 4, 2, IRON); s.line(52, 29, 52, 36, IRON); s.fix(52, 29, tone('#6a6e76', '#ffffff', .5));
+  return s; };
 })();
