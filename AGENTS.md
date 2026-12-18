@@ -723,17 +723,22 @@ dated line to the history file.
 - **Home**: the live journey, selected goal, real giver and objective progress (`js/hearthside.js`), one clear main
   action, the hearth (`js/hearth.js`, owner 27 Nov: the hero's room by the fire at a whole-number scale, the hero at
   three times the room's scale (owner, 29 Nov: "at least 1.5x as tall"; 28 Nov: a six-foot hero stands over the desk and chest), the companion on the rug and
-  the beasts in their baskets at their real size beside them on a layer at page resolution; today's goal
-  pinned to the board; the hero lives in the room (stage 9, owner 29 Nov: "have our character move around in their
+  the beasts in their baskets at their real size beside them on a layer at page resolution; the room spans the
+  page's width (owner, 18 Dec 2026: "fit the full-width of the space and make it feel more lived-in"; 540 room px):
+  beyond the desk a kitchen corner (drying herbs, plates and jars, pans, a worktop with bread, a barrel, a sack, a basket
+  of vegetables; it opens Cooking), coat pegs, a fern and a bed nook with a patchwork quilt; where the window is
+  narrower than the room the nook side is cropped, never the bookshelf; the goal card is a note pinned over the room's
+  top right, the running task and any decision waiting sit in a tray beside Step outside at its top left, and neither
+  covers a way in (`tests/hearth-overlap.cjs`); the notice board opens Quests; the hero lives in the room (stage 9, owner 29 Nov: "have our character move around in their
   house"; js/hearth_walk.js `DQ.HEARTH_WALK`, `tests/hearth-walk.cjs`): they walk between the fire, the bookshelf, the
-  desk and the chest in the side-on walk cycle, linger at each facing it and come back to their spot by the fire every
+  desk, the chest and the kitchen worktop in the side-on walk cycle, linger at each facing it and come back to their spot by the fire every
   few stops (a seeded plan); the room is drawn without them while they walk and they have a layer of their own at the
   room's scale that takes no clicks, so the hotspots hold no share for them (the fire behind them still takes its poke),
   drawn at twice the detail (48 × 64, `js/pixel_hero_fine.js`) at half the small hero's 3x so their pixels match the
   creatures'; a beast in a basket or on the rug whose feet are nearer the viewer covers them (the layer drops behind the
   beasts' layer); at home they blink every few seconds and, facing front at a stop, fidget once per stay (yawn,
   stretch, a look in the pack, a wipe of the brow), never while walking; under calm they stand still by the fire on the
-  same layer; chest, bookshelf, map, desk, companion and window open their pages; Home is only the room (owner, 13
+  same layer; chest, bookshelf, map, desk, notice board, kitchen, companion and window open their pages; Home is only the room (owner, 13
   Dec 2026: "Step outside = Town projects"): "Step outside" and the window go to Town → Town projects for the current
   town, as the top bar's Town does, and Home has no town view; automated browsers see the room held still, as under
   calm, unless `localStorage['idlewick.hearth'] = '1'`). The room fills up from the save (owner 27 Nov, `DQ.hearthKeep`): a trophy

@@ -3,7 +3,7 @@
    field-guide entries finished to the last entry are pinned as small sketched pages under the window sill, the main
    goals already done stay on the notice board as faded slips under today's note, and the boots by the bookshelf wear
    with how far down the road the hero has walked. Every placed thing has its own spot in one layout table (room pixels,
-   the room's own coordinates as js/hearth.js: x 0-320, y -40 (the rafters) to 240 (the floor's front edge)), and no two
+   the room's own coordinates as js/hearth.js: x 0-540, y -40 (the rafters) to 240 (the floor's front edge)), and no two
    spots overlap each other or the room's fixed furniture, the hero or the rug.
    This file is only the timings table (seconds), the layout and the decisions, as pure functions: no DOM, no audio, no
    Math.random, nothing read from or written to the save (callers pass in what the save says), so Node can test them
@@ -22,7 +22,7 @@ const T = {
 /* ---------- the room's fixed pieces (room px; the same numbers as js/hearth.js, checked by tests/hearth-overlap.cjs) ----------
    what a new piece may never cover. Furniture with a hotspot first, then the rest of what is painted on the wall and
    the floor. */
-const ROOM = { x: 0, y: -40, w: 320, h: 280 };
+const ROOM = { x: 0, y: -40, w: 540, h: 280 };
 const FIXED = {
   /* the furniture's own hotspots (js/hearth.js SPOTS) */
   window: { x: 206, y: 46, w: 96, h: 72, spot: true },
@@ -31,16 +31,23 @@ const FIXED = {
   map: { x: 6, y: 20, w: 40, h: 36, spot: true },
   chest: { x: 162, y: 182, w: 38, h: 26, spot: true },
   desk: { x: 208, y: 146, w: 92, h: 40, spot: true },
+  kitchen: { x: 326, y: 104, w: 88, h: 72, spot: true },
   /* the rest: the window's frame, curtains and sill; the fireplace with its chimney breast and mantel; the timber posts;
      (as far as they show past the chimney breast and the board), the ceiling beam and the lantern; what stands on the desk (the candle and its flame, the book, the inkpot and quill,
      the spring and summer flowers); the hero (three times the room's scale, js/hearth.js HERO_K) and the rug */
   windowFrame: { x: 195, y: 39, w: 118, h: 87 },
   fireplace: { x: 45, y: 13, w: 110, h: 165 },
-  ceiling: { x: -1, y: -1, w: 322, h: 15 },
-  postL: { x: 47, y: 13, w: 5, h: 160 }, postC: { x: 147, y: 13, w: 4, h: 160 }, postW: { x: 199, y: 13, w: 10, h: 160 }, postR: { x: 303, y: 13, w: 10, h: 160 },
+  ceiling: { x: -1, y: -1, w: 542, h: 15 },
+  postL: { x: 47, y: 13, w: 5, h: 160 }, postC: { x: 147, y: 13, w: 4, h: 160 }, postW: { x: 199, y: 13, w: 10, h: 160 }, postR: { x: 303, y: 13, w: 10, h: 160 }, postK: { x: 417, y: 13, w: 10, h: 160 }, postE: { x: 531, y: 13, w: 10, h: 160 },
   lantern: { x: 244, y: -28, w: 13, h: 35 },
   candle: { x: 217, y: 132, w: 7, h: 19 }, book: { x: 237, y: 141, w: 24, h: 10 }, quill: { x: 267, y: 137, w: 7, h: 14 }, flowers: { x: 276, y: 125, w: 16, h: 20 },
   letters: { x: 274, y: 137, w: 22, h: 16 },
+  /* the rest of the cottage (18 Dec 2026): the kitchen's herbs, shelves, pans, worktop, barrel, sack and basket, the
+     coat pegs and stick, the fern, the bed nook and its rug */
+  herbs: { x: 326, y: 12, w: 62, h: 30 }, kitchenShelves: { x: 325, y: 40, w: 64, h: 54 }, pans: { x: 389, y: 45, w: 26, h: 27 },
+  worktop: { x: 323, y: 100, w: 70, h: 73 }, barrel: { x: 393, y: 141, w: 22, h: 36 }, sack: { x: 375, y: 151, w: 18, h: 27 }, veg: { x: 332, y: 181, w: 29, h: 23 },
+  pegs: { x: 427, y: 57, w: 34, h: 60 }, stick: { x: 460, y: 109, w: 8, h: 67 }, fern: { x: 425, y: 130, w: 42, h: 46 },
+  nook: { x: 467, y: 23, w: 66, h: 154 }, bedRug: { x: 465, y: 196, w: 70, h: 20 },
   hero: { x: 80, y: 100, w: 72, h: 96 },
   rug: { x: 37, y: 199, w: 127, h: 31 },
   /* the earlier keepsakes' rows (js/hearth.js ROWS): the named weapons' rack and the museum shelf under the rafters, the

@@ -22,7 +22,7 @@
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, A = Q.pixelArt, S = () => Q.S, esc = Q.esc;
 if (!A || !A.townPainter) return;
-const RW = 320, RH = 280, OY = 40, mix = A.mix; /* the room is drawn 240 tall, OY below a strip of upper wall and a hanging lantern */
+const RW = 540, RH = 280, OY = 40, mix = A.mix; /* 540 wide (owner, 18 Dec 2026: the room spans Home's full width): the kitchen corner, the coat pegs and the bed nook right of the desk */ /* the room is drawn 240 tall, OY below a strip of upper wall and a hanging lantern */
 /* automated browsers see the room held still, as under calm, unless a test asks for the living hearth
    (localStorage['idlewick.hearth'] = '1'): the suite measures Home without the fire and the hero moving */
 const automated = () => { try { return !!navigator.webdriver && localStorage.getItem('idlewick.hearth') !== '1'; } catch (e) { return !!navigator.webdriver; } };
@@ -33,12 +33,13 @@ Q.season = (d = new Date()) => (Q.seasonOverride || ['winter', 'winter', 'spring
 /* where things stand in the room (room pixels); hotspots and the note use the same numbers */
 const SPOTS = {
   window: { x: 206, y: 46, w: 96, h: 72, label: 'Step outside', act: ['hub', 'town'] },
-  board: { x: 152, y: 52, w: 46, h: 62, label: "Today's goal: open Quests", act: ['go', 'quests'] },
+  board: { x: 152, y: 52, w: 46, h: 62, label: 'Notice board: Quests', act: ['go', 'quests'] },
   shelf: { x: 6, y: 62, w: 40, h: 114, label: 'Bookshelf: the Guide', act: ['go', 'bestiary'] },
   map: { x: 6, y: 20, w: 40, h: 36, label: 'Map of the world', act: ['go', 'map'] },
   chest: { x: 162, y: 182, w: 38, h: 26, label: 'Chest: your backpack', act: ['go', 'character'] },
   desk: { x: 208, y: 146, w: 92, h: 40, label: 'Desk: activity and goals', act: ['go', 'activity'] },
-  pet: { x: 92, y: 196, w: 40, h: 26, label: 'Your companion', act: ['go', 'beastmastery'] }
+  pet: { x: 92, y: 196, w: 40, h: 26, label: 'Your companion', act: ['go', 'beastmastery'] },
+  kitchen: { x: 326, y: 104, w: 88, h: 72, label: 'Kitchen: Cooking', act: ['go', 'cooking'] }
 };
 /* where letters wait: on the desk, right of the inkpot (js/hearth_letters.js) */
 const LETTER = { x: 274, y: 137, w: 22, h: 16 };
@@ -193,6 +194,71 @@ const catArt = (x, frame = 'base') => { const K = (x.canvas && x.canvas.fineK) |
   f(dk, X + 18, Y - 3, 8, 2); };
 
 /* ---------- the room itself (redrawn when the quarter hour, weather, season or companion changes) ---------- */
+/* the right of the room, drawn by room(): kitchen, pegs and the bed nook (room px inside the translated room) */
+const cottage = (P, box, c) => { const { f, ell, q } = P, { wood, woodDk, woodLt, INK, lit, shade } = c, fine = P.K > 1;
+  const iron = '#3a3a44', copper = '#b8683a', cream = '#e8dcc0', plate = '#d8d4c8', blue = '#5a7aa8';
+  /* herbs drying from the ceiling beam, heads down: a string, a tie, the stems and a fan of leaves (sage, thyme,
+     lavender) and a string of chillies */
+  [[330, '#6a8a4a'], [343, '#8a9a5a'], [356, '#8a6ab0'], [369, '#b8382e'], [382, '#5a7a3a']].forEach(([bx, col], i) => { const ty = 16 + (i % 2) * 3; f(INK, bx + 2, 12, fine ? q : 1, ty - 12);
+    if (col === '#b8382e') { for (let k = 0; k < 6; k++) { const cx = bx + 2 + (k % 2 ? 1 : -1), cy = ty + 2 + k * 3.5; ell(INK, cx, cy, 1.5, 2.2); ell(col, cx, cy, 1, 1.7); f('#5a7a3a', cx, cy - 2.5, 1, 1); } return; }
+    box(bx, ty, 5, 2, '#a88a5a', { grain: false });
+    for (let k = -2; k <= 2; k++) { const sx = bx + 2.5 + k * 1.2; f('#6a5a3a', sx, ty + 2, fine ? q : 1, 4); }
+    for (let k = 0; k < 9; k++) { const a = (k - 4) * .11, len = 6 + (k % 3) * 2 + (k === 4 ? 3 : 0), lx = bx + 2.5 + Math.sin(a) * len * 1.6, ly = ty + 3 + Math.cos(a) * len;
+      ell(INK, lx, ly, 1.6, 2.6); ell(k % 2 ? col : mix(col, '#1a1838', .18), lx, ly, 1.1, 2.1); if (k % 3 === 0) f(lit(col), lx - .5, ly - 1, fine ? q : 1, 1); } });
+  /* two shelves of plates and jars on brackets */
+  for (const sy of [60, 86]) { box(326, sy, 62, 4, woodLt); for (const bx of [330, 380]) { box(bx, sy + 4, 3, 7, woodDk, { grain: false }); } }
+  for (const [px, r] of [[334, 6], [347, 6], [360, 6], [372, 5]]) { ell(INK, px, 59 - r, r + .5, r + .5); ell(plate, px, 59 - r, r, r); ell(blue, px, 59 - r, r - 1.5, r - 1.5); ell(plate, px, 59 - r, r - 2.5, r - 2.5); f('#ffffff', px - r + 2, 59 - 2 * r + 2, 1, 2); }
+  [[330, 10, '#8aa86a'], [341, 13, '#c8a050'], [352, 9, '#a85a3a'], [362, 12, '#7a9ab8'], [373, 10, '#c8b8a0']].forEach(([jx, h, col]) => { box(jx, 86 - h, 8, h, col, { grain: false }); f(mix(col, '#ffffff', .4), jx + 1, 86 - h + 2, 1, h - 4); box(jx - 1, 86 - h - 2, 10, 2, '#8a6a3a', { grain: false }); });
+  /* pans on a rail by the post */
+  box(392, 46, 22, 2, iron, { grain: false }); for (const hx of [396, 404, 411]) f(INK, hx, 48, fine ? q : 1, 4);
+  f(iron, 395.5, 50, 1.5, 9); ell(INK, 396, 65, 6, 6); ell('#2e2e36', 396, 65, 5, 5); ell('#4a4a56', 395, 64, 3, 3);
+  box(401, 52, 8, 9, copper); f(lit(copper), 402, 53, 2, 6); f(mix(copper, '#ffffff', .5), 402, 53, 1, 2);
+  f('#8a8e9a', 410.5, 52, 1.5, 14); ell(INK, 411, 68, 3, 2.5); ell('#8a8e9a', 411, 68, 2.5, 2);
+  /* the worktop and its cupboard, with bread, a board and knife, and a jug */
+  box(328, 124, 60, 48, wood); box(331, 128, 26, 40, woodDk); box(359, 128, 26, 40, woodDk); f('#c8a050', 353, 146, 2, 3); f('#c8a050', 361, 146, 2, 3);
+  box(324, 118, 68, 6, woodLt);
+  ell(INK, 340, 113, 8, 5); ell('#c8904a', 340, 113, 7, 4); ell('#e0b070', 338, 111, 4, 2); for (const sx of [336, 340, 344]) f('#8a5a2a', sx, 111, 1, 2);
+  box(350, 114, 16, 3, '#a87a4a', { grain: false }); f('#c8ccd4', 353, 112, 9, 1); f('#3e2818', 362, 112, 4, 1); ell('#d84a3a', 358, 113, 1.5, 1);
+  box(374, 103, 9, 15, '#c8b8a0', { grain: false }); f(blue, 374, 108, 9, 2); f(lit('#c8b8a0'), 375, 104, 2, 12); box(383, 106, 3, 7, '#c8b8a0', { grain: false }); f(INK, 373, 101, 3, 2);
+  /* a barrel against the wall and a sack of flour beside it */
+  box(394, 144, 20, 32, '#7a5230', { grain: 'v' }); for (const hy of [148, 166]) { f(iron, 394, hy, 20, 2); f('#6a6a76', 394, hy, 20, 1); } ell('#5a3a22', 404, 144, 9, 1.5);
+  /* (the sack: a full belly, a gathered neck tied with string and the top flopped over) */
+  { const sk = '#d8ccb0'; for (let y = 160; y < 178; y++) { const t = (y - 160) / 18, w = 9 + Math.sin(Math.min(1, t * 1.4) * Math.PI / 2) * 6 - (t > .85 ? (t - .85) * 20 : 0); f(INK, 384 - w / 2 - q, y, w + 2 * q, 1); f(sk, 384 - w / 2, y, w, 1); f(lit(sk), 384 - w / 2, y, 2, 1); f(shade(sk), 384 + w / 2 - 2, y, 2, 1); }
+    f(INK, 380, 156, 8, 4); f(sk, 381, 156, 6, 4); f('#8a6a3a', 380, 159, 8, 1); ell(INK, 386, 154, 4, 2); ell(sk, 386, 154, 3, 1.5); f(shade(sk), 382, 168, 4, 4); f('#f4f0e6', 379, 165, 4, 3); }
+  /* a basket of vegetables on the floor: potatoes, carrots and a cabbage */
+  ell(INK, 346, 196, 13, 7); ell('#8a6a3a', 346, 196, 12, 6); for (let k = 336; k < 357; k += 3) f('#6a4a2a', k, 193, 1, 7);
+  ell('#c8a060', 340, 190, 3, 2.5); ell('#b8904a', 346, 189, 3, 2.5); ell('#5a8a3a', 352, 188, 4.5, 4); ell('#7aaa4a', 351, 187, 2, 2);
+  f('#e07a2a', 341, 184, 2, 6); f('#5a8a3a', 341, 182, 1, 2); f('#e07a2a', 344, 185, 2, 5);
+  /* the coat pegs: a cloak with its hood, a felt hat and a striped scarf, a walking stick against the wall */
+  box(428, 58, 32, 3, woodLt); for (const px of [432, 443, 454]) box(px, 61, 2, 3, woodDk, { grain: false });
+  const cloak = '#4a5a3a'; for (let y = 64; y < 116; y++) { const w = 8 + Math.round((y - 64) * .22); f(INK, 433 - w / 2 - q, y, w + 2 * q, 1); f(cloak, 433 - w / 2, y, w, 1); f(lit(cloak), 433 - w / 2, y, 1, 1); f(shade(cloak), 433 + w / 2 - 2, y, 2, 1); }
+  for (const fx of [430, 436]) f(shade(cloak), fx, 74, fine ? q : 1, 40); ell(INK, 433, 66, 5, 4); ell(shade(cloak), 433, 66, 4, 3);
+  ell(INK, 444, 67, 7, 2.5); ell('#6a4a30', 444, 67, 6, 2); ell(INK, 444, 63, 4, 3.5); ell('#7a5638', 444, 63, 3, 3); f('#b8382e', 441, 64, 6, 1);
+  for (let y = 64; y < 100; y += 2) { f(INK, 453, y, 4, 2); f(((y / 2) | 0) % 2 ? '#c84a3a' : cream, 453.5, y, 3, 2); } f(cream, 453, 100, 1, 3); f(cream, 455, 100, 1, 3);
+  f(INK, 462, 112, 3, 64); f('#8a6040', 462.5, 112, 2, 64); f(INK, 461, 110, 6, 3); f('#8a6040', 462, 110.5, 4, 2);
+  /* a fern in a clay pot */
+  [[-1.15, 20], [-.7, 25], [-.25, 28], [.2, 27], [.65, 24], [1.1, 19], [-1.45, 14], [1.4, 14]].forEach(([a, L], i) => { const col = i % 2 ? '#4a7a3a' : '#5a8a44';
+    for (let t = 0; t <= L; t += .5) { const bend = t / L, X = 446 + Math.sin(a) * t + Math.sign(a) * bend * bend * 6, Y = 159 - Math.cos(a) * t * .9 + bend * bend * 9; f(INK, X - q, Y - q, 1 + 2 * q, 1 + 2 * q); }
+    for (let t = 0; t <= L; t += .5) { const bend = t / L, X = 446 + Math.sin(a) * t + Math.sign(a) * bend * bend * 6, Y = 159 - Math.cos(a) * t * .9 + bend * bend * 9, lf = Math.max(1, 3.4 * (1 - bend));
+      f('#3a5a2a', X, Y, 1, 1); if ((t * 2) % 2 === 0) { f(col, X - lf, Y - .5, lf, 1); f(col, X + 1, Y - .5, lf, 1); f('#8aba5a', X - lf, Y - .5, fine ? q : 1, fine ? q : 1); } } });
+  box(439, 160, 14, 16, '#a8583a', { grain: false }); box(437, 158, 18, 4, '#c06a44', { grain: false }); f(lit('#a8583a'), 440, 162, 2, 12);
+  /* the bed nook: a dark recess, the curtain drawn back, a picture and a niche shelf, a box bed under a patchwork quilt */
+  box(470, 24, 60, 148, '#3a2a1e', { grain: false }); f('rgba(10,8,20,.25)', 471, 25, 58, 6);
+  box(468, 28, 64, 2, iron, { grain: false });
+  for (let y = 30; y < 172; y++) { const w = y < 92 ? 6 + (y - 30) * .1 : y < 100 ? 12 - (y - 92) * .6 : 7 + (y - 100) * .06; f(INK, 470, y, w + q, 1); f('#7a2a26', 470, y, w, 1); for (let k = 2; k < w - 1; k += 3) f(mix('#7a2a26', '#1a1838', .4), 470 + k, y, fine ? q : 1, 1); f(lit('#7a2a26'), 470, y, 1, 1); }
+  box(474, 94, 6, 3, '#c8a050', { grain: false });
+  box(496, 46, 20, 16, woodLt, { grain: false }); f('#8ab0d0', 498, 48, 16, 6); f('#5a8a4a', 498, 54, 16, 6); f('#3e6a3a', 502, 52, 5, 3); f('#e8e0cc', 509, 49, 2, 2);
+  box(488, 84, 36, 3, wood); box(492, 76, 3, 8, '#e0d8c4', { grain: false }); f('#e8b048', 492.5, 73, 2, 3); box(504, 74, 4, 10, '#2e4a6a', { grain: false }); box(508, 76, 4, 8, '#7a2e24', { grain: false }); box(515, 78, 6, 6, '#a8583a', { grain: false });
+  box(520, 112, 9, 64, wood); box(519, 108, 11, 4, woodLt); box(480, 130, 7, 46, wood); box(479, 126, 9, 4, woodLt);
+  box(487, 152, 33, 24, woodDk); f(mix(woodDk, '#000000', .3), 487, 163, 33, 1); f('#c8a050', 502, 157, 3, 2);
+  box(487, 140, 33, 12, '#f0e8d8', { grain: false }); box(506, 134, 13, 6, '#ece4d2', { grain: false }); f(lit('#ece4d2'), 507, 135, 6, 1); f(mix('#ece4d2', '#1a1838', .25), 512, 135, 1, 4);
+  const patch = ['#b8483a', '#e0c070', blue, '#6a8a4a', '#d8a0a8', cream];
+  for (let py = 0; py < 3; py++) for (let px = 0; px < 4; px++) { const col = patch[(px + py * 2 + 1) % patch.length], X = 487 + px * 6, Y = 142 + py * 5; f(col, X, Y, 6, 5); f(lit(col), X, Y, 6, fine ? q : 1); if (fine) { f(shade(col), X + 6 - q, Y, q, 5); f(mix(col, '#fff2c8', .5), X + 2, Y + 2, q, q); } }
+  f(cream, 487, 141, 24, 2); f(lit(cream), 487, 141, 24, fine ? q : 1); f(shade('#b8483a'), 487, 156, 24, 1); for (let px = 0; px < 4; px++) f(patch[(px + 7) % patch.length], 487 + px * 6, 157, 6, 4);
+  /* slippers on a braided rug by the bed */
+  ell(INK, 500, 206, 34, 9); for (const [r, col] of [[33, '#3a4a6a'], [28, cream], [23, blue], [17, cream], [11, '#3a4a6a']]) ell(col, 500, 206, r, r * .25);
+  for (const sx of [484, 494]) { ell(INK, sx, 202, 4.5, 2.5); ell('#7a4a8a', sx, 202, 4, 2); ell('#c8a8d8', sx - 1, 201, 2, 1); }
+};
 const load = src => new Promise(r => { if (!src) return r(null); const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
 const room = async (town, light, weather, season, petId, keep = [], letters = 0, o = {}) => {
   const t0 = performance.now(), K = A.fineK ? A.fineK(o.k || 1) : 1, c = K > 1 ? A.fineCanvas(RW, RH, K) : document.createElement('canvas'); if (K === 1) { c.width = RW; c.height = RH; }
@@ -207,14 +273,14 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
     f(lit(col), X, Y, w, 1); f(lit(col), X, Y, 1, h); f(shade(col), X, Y + h - 1, w, 1); f(shade(col), X + w - 1, Y, 1, h);
     if (fine) { f(lit(lit(col)), X, Y, w - q, q); f(lit(lit(col)), X, Y, q, h - q); f(shade(shade(col)), X + q, Y + h - q, w - q, q); f(shade(shade(col)), X + w - q, Y + q, q, h - q); } };
   /* the upper wall and the rafters, with a lantern on a chain */
-  f(mix(plaster, '#1a1838', .3), 0, 0, RW, OY); grain(P, 0, 0, RW, OY, mix(plaster, '#1a1838', .3), { n: .4, lt: .08, dk: .14, seed: 'upper' }); for (const bx of [0, 96, 192, 288]) box(bx, 0, 10, OY, beam); box(-1, 6, RW + 2, 6, beam);
+  f(mix(plaster, '#1a1838', .3), 0, 0, RW, OY); grain(P, 0, 0, RW, OY, mix(plaster, '#1a1838', .3), { n: .4, lt: .08, dk: .14, seed: 'upper' }); for (const bx of [0, 96, 192, 288, 384, 480]) box(bx, 0, 10, OY, beam); box(-1, 6, RW + 2, 6, beam);
   f(INK, 250, 12, 1, 22); box(245, 34, 11, 2, '#2a2228'); f('#f6c860', 247, 36, 7, 8); f('#fff0c0', 248, 37, 2, 2); f(INK, 246, 36, 1, 8); f(INK, 254, 36, 1, 8); box(245, 44, 11, 2, '#2a2228');
   x.save(); x.translate(0, OY);
   /* wall: plaster between timber, a ceiling beam, a skirting board */
   f(plaster, 0, 0, RW, 176); for (let i = 0; i < 320; i++) f(mix(plaster, i % 2 ? '#fff2c8' : '#1a1838', .14), (i * 97) % RW, (i * 53) % 172, 2, 1);
   grain(P, 0, 0, RW, 176, plaster, { n: .45, lt: .1, dk: .14, seed: 'plaster' });
   box(-1, 0, RW + 2, 12, beam); f(mix(beam, '#000000', .3), 0, 12, RW, 2);
-  for (const bx of [0, 48, 148, 200, 304]) { box(bx, 14, 8, 158, beam); f('rgba(10,8,20,.18)', bx + 8, 14, 3, 158); }
+  for (const bx of [0, 48, 148, 200, 304, 418, 532]) { box(bx, 14, 8, 158, beam); f('rgba(10,8,20,.18)', bx + 8, 14, 3, 158); }
   box(-1, 172, RW + 2, 4, woodDk);
   /* floor: planks catching the firelight */
   for (let y = 176, k = 0; y < RH; y += 8, k++) { f(k % 2 ? '#4e3222' : '#462c1e', 0, y, RW, 8); f(INK, 0, y + 7, RW, 1); f(mix('#4e3222', '#fff2c8', .14), 0, y, RW, 1); grain(P, 0, y + 1, RW, 6, k % 2 ? '#4e3222' : '#462c1e', { wood: 'h', n: .7, seed: 'plank' + k }); if (fine) f(mix('#4e3222', '#fff2c8', .3), 0, y, RW, q);
@@ -267,6 +333,11 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
   box(DK.x + 30, DK.y - 2, 22, 6, '#e0d6bc'); f('#b0a488', DK.x + 41, DK.y - 2, 1, 6); box(DK.x + 60, DK.y, 5, 4, '#2a2a3a'); f('#e8e8e8', DK.x + 63, DK.y - 8, 1, 8); box(DK.x + 10, DK.y - 8, 4, 12, '#e0d8c4');
   /* chest */
   const C2 = SPOTS.chest; box(C2.x, C2.y + 6, C2.w, C2.h - 6, wood); box(C2.x - 1, C2.y, C2.w + 2, 8, woodLt); f('#c8a050', C2.x + C2.w / 2 - 2, C2.y + 8, 4, 5); f('#f0d080', C2.x + C2.w / 2 - 2, C2.y + 8, 2, 1); for (const bx of [C2.x + 4, C2.x + C2.w - 7]) { f('#5a5e6a', bx, C2.y, 3, C2.h); f('#8a8e9a', bx, C2.y, 1, C2.h); }
+  /* the rest of the cottage (owner, 18 Dec 2026: "fit the full width ... more lived-in and characteristic"): the kitchen
+     corner (herbs drying from the beam, plates and jars on the shelves, pans on a rail, a worktop with bread, a board and
+     a jug, a barrel and a sack, a basket of vegetables), the coat pegs, a fern in a pot and the bed nook (a box bed under
+     a patchwork quilt, the curtain drawn back, a niche with a candle and books, a picture, slippers on a braided rug) */
+  cottage(P, box, { wood, woodDk, woodLt, beam, INK, lit, shade, season });
   /* rug in front of the fire */
   ell(INK, 100, 214, 63, 15); ell('#5a2420', 100, 214, 62, 14); ell('#8a3430', 100, 214, 56, 11); ell('#b8843a', 100, 214, 44, 7); ell('#8a3430', 100, 214, 38, 5); for (let q = 44; q < 158; q += 6) f('#d8b060', q, 214 + Math.round(Math.sin(q) * 1), 2, 1);
   /* the hero by the fire, the companion (or the house cat) asleep on the rug; Home draws the sleeper on its own layer
@@ -341,8 +412,7 @@ const st = { key: '', url: '', busy: false, raf: 0, last: 0, t: 0 };
 const lightNow = () => { const town = S().town, h = Q.townHour ? Q.townHour() : 13, L = Q.townLight ? Q.townLight(h) : { dark: 0, warm: 0 };
   const night = [46, 58, 120], sun = [255, 168, 104], tint = [255, 255, 255].map((v, i) => Math.round(v + (sun[i] - v) * L.warm * .62)).map((v, i) => Math.round(v + (night[i] - v) * L.dark * .45 * (1 - L.warm * .45)));
   return { town, dark: L.dark, warm: L.warm, tint, weather: Q.townWeather ? Q.townWeather(town) : 'clear', quarter: Math.floor(h * 4) }; };
-const noteTip = keep => { const done = keep.filter(e => e.row === 'slips' && !e.more).map(e => e.name); return "Today's goal · open Quests" + (done.length ? ' · done before: ' + done.join(', ') : ''); };
-const goalNote = () => { const g = Q.homeGoalNow; return g ? `<b>${esc(g.name)}</b><span>${esc(g.label)} ${g.have} / ${g.need}</span>` : '<b>Your next step</b><span>See Quests</span>'; };
+const noteTip = keep => { const done = keep.filter(e => e.row === 'slips' && !e.more).map(e => e.name); return 'Notice board: Quests' + (done.length ? ' · done before: ' + done.join(', ') : ''); };
 /* the keepsakes and the letters have their own hotspots, placed like the furniture's (st.extra holds this render's) */
 const keepSpot = e => e.noSpot ? '' : `<button class="hearth-spot hearth-keep" data-spot="${esc(e.key)}" data-row="${e.row}" data-do="${e.act[0]}" data-a="${esc(e.act[1])}" aria-label="${esc(e.label)}" data-tip="text:${esc(e.label)}">${e.more ? `<b class="hearth-more">+${e.more}</b>` : ''}</button>`;
 const letterSpot = () => { const n = Q.lettersWaiting ? Q.lettersWaiting().length : 0; if (!n) return ''; const L = Q.lettersWaiting()[0], f = D.FOLK.find(x => x.id === L.from);
@@ -354,15 +424,16 @@ const pokeSpot = e => `<button class="hearth-spot lw-poke" data-spot="${esc(e.ke
 UI.hearth = () => { const keep = Q.hearthKeep(), pokes = Q.hearthPokeSpots ? Q.hearthPokeSpots() : []; st.extra = { letter: LETTER }; for (const e of keep) st.extra[e.key] = e;
   for (const e of pokes) st.extra[e.key] = e; if (pokes.some(e => e.poke === 'pet') && Q.POKE && S().pets && S().pets.active) st.extra.pet = Q.POKE.HEARTH.pen;
   return `<div class="hearth" data-hearth><img class="hearth-room" alt="Your room by the fire" draggable="false"><canvas class="hearth-pet" width="${RW}" height="${RH}" aria-hidden="true"></canvas><canvas class="hearth-lights" width="${RW}" height="${RH}" aria-hidden="true"></canvas><div class="hearth-dim" aria-hidden="true"></div>
-  <button class="hearth-note" data-do="go" data-a="quests" data-tip="text:${esc(noteTip(keep))}">${goalNote()}</button>
-  ${Object.entries(SPOTS).filter(([k]) => k !== 'board' && (k !== 'pet' || (S().pets && S().pets.active))).map(([k, s]) => `<button class="hearth-spot" data-spot="${k}" data-do="${s.act[0]}" data-a="${s.act[1]}" aria-label="${esc(s.label)}" data-tip="text:${esc(s.label)}"></button>`).join('')}
+  ${Object.entries(SPOTS).filter(([k]) => k !== 'pet' || (S().pets && S().pets.active)).map(([k, s]) => { const lb = k === 'board' ? noteTip(keep) : s.label; return `<button class="hearth-spot" data-spot="${k}" data-do="${s.act[0]}" data-a="${s.act[1]}" aria-label="${esc(lb)}" data-tip="text:${esc(lb)}"></button>`; }).join('')}
   ${keep.map(keepSpot).join('')}${letterSpot()}${pokes.map(pokeSpot).join('')}</div>`; };
 const place = () => { const box = document.querySelector('.home-scene'), H = box && box.querySelector('.hearth'); if (!H) return;
   const img = H.querySelector('.hearth-room'), bw = H.clientWidth, bh = H.clientHeight; /* the room's own box: on phones the buttons get a strip below it */ if (!bw || !bh) return;
   /* the largest whole-number scale that fills the box, stepped down until the room's height fits with at most a sliver
      cropped (owner, 29 Nov 2026: on a very wide window the room took its scale from the width and lost its top half) */
   let k = Math.max(1, Math.floor(Math.max(bw / RW, bh / RH))); while (k > 1 && RH * k > bh * 1.08) k--;
-  const w = RW * k, h = RH * k, left = Math.round((bw - w) / 2), top = bh - h;
+  const w = RW * k, h = RH * k, top = bh - h;
+  /* centred where it fits; where the window is narrower than the room, the bookshelf side stays and the bed nook is cropped */
+  const left = w <= bw ? Math.round((bw - w) / 2) : 0;
   /* with priority: the page's sprite snapper and scene rules size pictures with !important */
   for (const el of [img, H.querySelector('.hearth-pet'), H.querySelector('.hearth-lights'), H.querySelector('.hearth-dim')]) if (el) for (const [k2, v] of Object.entries({ left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' })) el.style.setProperty(k2, v, 'important');
   H.dataset.scale = k; st.place = { left, top, k }; if (Q.hearthWalk) Q.hearthWalk.wake(); /* the hero about the room (js/hearth_walk.js) */
@@ -388,16 +459,8 @@ const place = () => { const box = document.querySelector('.home-scene'), H = box
      targets (owner, 29 Nov 2026: the hero 1.5x as tall; the fire behind them still takes its poke) */
   const rects = spots.map(({ b, s }) => Object.assign({ key: b.dataset.spot, poke: true }, pxr(s)));
   const fit = Q.POKE ? Q.POKE.fitTargets(rects, 48) : Object.fromEntries(rects.map(r => { const sw = Math.max(48, r.w), sh = Math.max(48, r.h); return [r.key, { x: r.x - (sw - r.w) / 2, y: r.y - (sh - r.h) / 2, w: sw, h: sh }]; }));
-  for (const { b } of spots) { const r = fit[b.dataset.spot], x0 = Math.max(left, r.x), y0 = Math.max(top, r.y), x1 = Math.min(left + w, r.x + r.w), y1 = Math.min(top + h, r.y + r.h);
+  for (const { b } of spots) { const r = fit[b.dataset.spot], x0 = Math.max(left, r.x), y0 = Math.max(top, r.y), x1 = Math.min(left + w, bw, r.x + r.w), y1 = Math.min(top + h, r.y + r.h);
     Object.assign(b.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(0, x1 - x0) + 'px', height: Math.max(0, y1 - y0) + 'px' }); }
-  // Grow towards the centre of the room, keeping the window hotspot clear.
-  const n = H.querySelector('.hearth-note'), N = SPOTS.board;
-  const noteWidth = Math.max(184, (N.w - 2) * k);
-  Object.assign(n.style, {
-    left: left + (N.x + N.w) * k - noteWidth + 'px',
-    top: top + (N.y + OY + 3) * k + 'px',
-    width: noteWidth + 'px'
-  });
 };
 const refresh = async (force) => { const H = st.H && st.H.isConnected ? st.H : document.querySelector('.home-scene .hearth'); if (!H) return; const L = lightNow(), season = Q.season(), pet = S().pets && S().pets.active;
   const keep = Q.hearthKeep(), letters = Q.lettersWaiting ? Q.lettersWaiting().length : 0;
@@ -460,7 +523,7 @@ const tick = (dt, now) => { const H = st.H && st.H.isConnected ? st.H : (st.H = 
   const n = now || performance.now(); if (Math.floor(n / 30000) !== st.minute) { st.minute = Math.floor(n / 30000); refresh(); } };
 const start = () => { st.H = document.querySelector('.home-scene .hearth'); place(); refresh(); if (!st.on) { st.on = true; if (Q.frame) Q.frame.add(tick); else { const loop = n => { if (tick(1 / 60, n) !== false) requestAnimationFrame(loop); }; requestAnimationFrame(loop); } } };
 Q.hearthRoomKey = () => st.key || ''; /* what the room on screen was drawn with (cheap: remember.js reads it each frame) */
-Q.hearthLive = () => { const H = document.querySelector('.home-scene .hearth'); return H ? { scale: +H.dataset.scale, spots: [...H.querySelectorAll('.hearth-spot')].map(b => b.dataset.spot), key: st.key, note: H.querySelector('.hearth-note').innerText, src: !!H.querySelector('.hearth-room').getAttribute('src'), t: st.t } : null; };
+Q.hearthLive = () => { const H = document.querySelector('.home-scene .hearth'); return H ? { scale: +H.dataset.scale, spots: [...H.querySelectorAll('.hearth-spot')].map(b => b.dataset.spot), key: st.key, note: (document.querySelector('.home-next') || {}).innerText || '', src: !!H.querySelector('.hearth-room').getAttribute('src'), t: st.t } : null; };
 
 /* Home's scene card is the room (js/hearthside.js draws UI.hearth into it); an old save's Home view choice is dropped */
 const render0 = UI.render;

@@ -21,14 +21,14 @@ const { chromium } = require('playwright');
     await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.S.settings.notify = false; DQ.paused = true; DQ.go('overview'); DQ.ui.render(true); });
     await p.waitForFunction(() => DQ.hearthLive && DQ.hearthLive() && DQ.hearthLive().src, null, { timeout: 8000 });
     /* 1 */
-    const h = await p.evaluate(() => { const L = DQ.hearthLive(), img = document.querySelector('.hearth-room'); return { ...L, w: parseFloat(img.style.width), town: !!document.querySelector('.home-scene img.scene') }; });
-    assert.ok(Number.isInteger(h.scale) && h.scale >= 1 && h.w === 320 * h.scale, 'whole-number room scale: ' + JSON.stringify(h));
-    assert.match(h.note, /First Steps/, 'the goal is pinned to the board'); assert.equal(h.town, false, 'inside, not the town picture');
-    for (const k of ['window', 'shelf', 'map', 'chest', 'desk']) assert.ok(h.spots.includes(k), 'hotspot ' + k);
+    const h = await p.evaluate(() => { const L = DQ.hearthLive(), img = document.querySelector('.hearth-room'); return { ...L, rw: DQ.HEARTH_ROOM.w, w: parseFloat(img.style.width), town: !!document.querySelector('.home-scene img.scene'), pinned: !!document.querySelector('.home-scene + .home-pins .home-next, .home-pins .home-next') }; });
+    assert.ok(Number.isInteger(h.scale) && h.scale >= 1 && h.rw === 540 && h.w === h.rw * h.scale, 'whole-number room scale: ' + JSON.stringify(h));
+    assert.match(h.note, /First Steps/, 'the goal is the note pinned over the room (owner, 18 Dec 2026)'); assert.ok(h.pinned, 'the goal card is pinned over the room'); assert.equal(h.town, false, 'inside, not the town picture');
+    for (const k of ['window', 'shelf', 'map', 'chest', 'desk', 'board', 'kitchen']) assert.ok(h.spots.includes(k), 'hotspot ' + k);
     /* 2 */
     await p.click('.hearth-spot[data-spot="chest"]'); assert.equal(await p.evaluate(() => DQ.ui.view), 'character', 'the chest opens the backpack');
-    await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); }); await p.waitForSelector('.hearth-note');
-    await p.click('.hearth-note'); assert.equal(await p.evaluate(() => DQ.ui.view), 'quests', 'the note opens Quests');
+    await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); }); await p.waitForSelector('.hearth-spot[data-spot="board"]');
+    await p.click('.hearth-spot[data-spot="board"]'); assert.equal(await p.evaluate(() => DQ.ui.view), 'quests', 'the notice board opens Quests');
     await p.evaluate(() => { DQ.S.settings.homeView = 'town'; DQ.go('overview'); DQ.ui.render(true); }); await p.waitForSelector('.hearth-spot[data-spot="window"]');
     const old = await p.evaluate(() => ({ town: !!document.querySelector('.home-scene img.scene'), hearth: !!document.querySelector('.home-scene .hearth'), saved: 'homeView' in DQ.S.settings, buttons: [...document.querySelectorAll('.home-scene > .btn')].map(b => b.innerText.trim()) }));
     assert.deepEqual(old, { town: false, hearth: true, saved: false, buttons: ['Step outside'] }, "an old save's town view is dropped: Home is the room with one way out");

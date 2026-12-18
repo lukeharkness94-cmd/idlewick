@@ -93,8 +93,8 @@ Q.hearthPokeFx = {
     if (moving && s < T.fire.sparks) for (const sp of P.sparks(s, H.sparkSeed)) { x.fillStyle = `rgba(255,${190 - Math.round((1 - sp.a) * 80)},80,${sp.a})`; x.fillRect(F.x + F.w / 2 + sp.x, F.y + F.h - 14 + sp.y, sz, sz); }
     /* the room's light shifts a touch with the candle: warmer turned up, a little dimmer turned down */
     const L = lampNow(); if (Math.abs(L - 1) < .01) return;
-    if (L > 1) { x.fillStyle = `rgba(255,190,110,${(.06 * Math.min(1, (L - 1) / .7)).toFixed(3)})`; x.fillRect(0, -40, 320, 280); }
-    else { x.fillStyle = `rgba(14,10,30,${(.14 * Math.min(1, (1 - L) / .55)).toFixed(3)})`; x.fillRect(0, -40, 320, 280); } }
+    if (L > 1) { x.fillStyle = `rgba(255,190,110,${(.06 * Math.min(1, (L - 1) / .7)).toFixed(3)})`; x.fillRect(0, -40, R().w || 320, 280); }
+    else { x.fillStyle = `rgba(14,10,30,${(.14 * Math.min(1, (1 - L) / .55)).toFixed(3)})`; x.fillRect(0, -40, R().w || 320, 280); } }
 };
 const relabel = (el, label) => { if (!el) return; el.setAttribute('aria-label', label); el.dataset.tip = 'text:' + label; };
 handlers.fire = () => answer('fire', o => { H.stokeAt = sec(); H.sparkSeed = 1 + Math.floor(rnd() * 1e9); if (o.sound) play('poke_stoke'); });

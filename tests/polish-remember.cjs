@@ -102,7 +102,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     await p.click('.hearth-spot[data-spot="tool:pick"]'); assert.equal(await p.evaluate(() => DQ.ui.view), 'tools', 'the rack opens Tools');
 
     /* 2 an upgrade swaps on the rack and catches the light once (the light layer over its slot); calm: it simply shows */
-    const glow = () => p.evaluate(() => { const cv = document.querySelector('.home-scene .hearth-lights'), s = DQ.REMEMBER.SLOTS.tools.slots[DQ.data.TOOLS.findIndex(t => t[0] === 'pick')], K = cv.width / 320, d = cv.getContext('2d').getImageData(s[0] * K, (s[1] + DQ.HEARTH_ROOM.oy) * K, 16 * K, 16 * K).data; /* the light layer is drawn at the room's detail (5 Dec 2026): K canvas px a room px */
+    const glow = () => p.evaluate(() => { const cv = document.querySelector('.home-scene .hearth-lights'), s = DQ.REMEMBER.SLOTS.tools.slots[DQ.data.TOOLS.findIndex(t => t[0] === 'pick')], K = cv.width / DQ.HEARTH_ROOM.w, d = cv.getContext('2d').getImageData(s[0] * K, (s[1] + DQ.HEARTH_ROOM.oy) * K, 16 * K, 16 * K).data; /* the light layer is drawn at the room's detail (5 Dec 2026): K canvas px a room px */
       let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 30) n++; return Math.round(n / (K * K)); });
     const watch = async ms => { let best = 0; const t0 = Date.now(); while (Date.now() - t0 < ms) { best = Math.max(best, await glow()); await p.waitForTimeout(60); } return best; };
     await p.evaluate(() => DQ.give('tool_pick_3', 1)); await home();
@@ -140,7 +140,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     live = await p.evaluate(() => DQ.rememberLive());
     assert.deepEqual(live.slips, ['first_steps'], 'First Steps stays on the board'); assert.equal(live.wear, 2, 'four towns: worn boots');
     assert.ok((await p.evaluate(() => DQ.hearthLive().key)).includes('slip:first_steps'), 'drawn on the board');
-    assert.match(await p.evaluate(() => document.querySelector('.hearth-note').dataset.tip), /done before: First Steps/);
+    assert.match(await p.evaluate(() => document.querySelector('.hearth-spot[data-spot="board"]').dataset.tip), /done before: First Steps/);
     assert.ok(!(await spots()).some(k => k.startsWith('slip:')), 'the slips leave the way in to the note');
     assert.match(await tip('boots:2'), /worn · 4 towns of 8/);
 

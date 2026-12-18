@@ -15,11 +15,12 @@ const STOPS = {
   fire: { x: 118, y: 212, face: 'left' },
   shelf: { x: 10, y: 210, face: 'left' },
   desk: { x: 200, y: 214, face: 'right' },
-  chest: { x: 190, y: 236, face: 'left' }
+  chest: { x: 190, y: 236, face: 'left' },
+  kitchen: { x: 362, y: 216, face: 'left' } /* at the worktop (owner, 18 Dec 2026: the room runs the page's width) */
 };
-const T = { speed: 42 /* room px a second: a walk across the room */, step: .12 /* seconds a walk frame */, dwell: { home: [7, 12], fire: [5, 8], shelf: [5, 9], desk: [6, 10], chest: [4, 7] } };
+const T = { speed: 42 /* room px a second: a walk across the room */, step: .12 /* seconds a walk frame */, dwell: { home: [7, 12], fire: [5, 8], shelf: [5, 9], desk: [6, 10], chest: [4, 7], kitchen: [5, 9] } };
 /* the n-th stop of the round and how long the hero stays there: seeded, never twice in a row, home every few stops */
-const ORDER = ['fire', 'shelf', 'desk', 'chest'];
+const ORDER = ['fire', 'shelf', 'desk', 'chest', 'kitchen'];
 const hash = P ? P.hash : (s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; });
 const stopAt = (seed, n, prev) => { if (n % 4 === 3) return 'home'; let s = ORDER[hash(seed + '|' + n) % ORDER.length]; if (s === prev) s = ORDER[(ORDER.indexOf(s) + 1) % ORDER.length]; return s; };
 const dwellAt = (seed, n, stop) => { const [a, b] = T.dwell[stop]; return a + (hash(seed + '|d' + n) % 1000) / 1000 * (b - a); };

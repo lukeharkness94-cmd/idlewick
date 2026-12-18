@@ -111,7 +111,7 @@ const homeGlance = () => {
     outside = Town projects"), so Home has no town picture of its own */
  return `<div class="home-glance">
   <section class="panel home-scene is-hearth" data-home-unit="scene">${U.hearth ? U.hearth() : ''}<button class="btn home-viewswap" data-do="hub" data-a="town">${ico('map')}Step outside</button>${U.marketTag ? U.marketTag() : ''}${U.festivalTag ? U.festivalTag() : ''}</section>
-  ${Q.act ? `<div class="home-glance-row"><button class="panel home-state" data-home-unit="activity" data-do="nowactivity" data-a="">${ico('clock')}<b data-b="homerate"></b></button></div>` : ''}
+  <div class="home-pins">
   <section class="panel journey home-next" data-home-unit="goal">
   ${board ? '<h2>Goal Board</h2>' : ''}
   ${show ? `${board ? '<b>Suggested</b>' : ''}<${board ? 'h3' : 'h2'}>${esc(goal?.name || (board ? next.title : 'Your next step'))}</${board ? 'h3' : 'h2'}>
@@ -120,7 +120,10 @@ const homeGlance = () => {
   ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(' · ')}</span>` : ''}` : ''}
   <div class="btnrow">${show ? button : ''}${board ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}">${show ? 'Dismiss suggestion' : 'Show suggestion'}</button>` : ''}</div>
   ${board ? boardTracks() : ''}</section>
-  ${flag ? `<div data-home-unit="flag">${flag}</div>` : ''}</div>`;
+</div>
+  ${Q.act || flag ? `<div class="home-tray">
+  ${Q.act ? `<div class="home-glance-row"><button class="panel home-state" data-home-unit="activity" data-do="nowactivity" data-a="">${ico('clock')}<b data-b="homerate"></b></button></div>` : ''}
+  ${flag ? `<div data-home-unit="flag">${flag}</div>` : ''}</div>` : ''}</div>`;
 };
 U.V.overview = homeGlance;
 /* decisions waiting show on Home as one sign (check-in plan, 7 Dec 2026, replacing the 29 Nov card per decision): how many

@@ -3285,3 +3285,19 @@ html:root:root body button.need-link.nt-go{border:0!important;background:transpa
 html:root:root body button:is(.need-tile,.need-link).nt-go:focus-visible{outline:3px solid var(--focus,#2b5d86)!important;outline-offset:2px}
 html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
 }
+/* Home on desktop (owner, 18 Dec 2026: "expand the space making it fit the full-width of the space"): the room spans the
+   page and the goal is a note pinned over its top right (the running task and any decision waiting under it); Step
+   outside moves to the room's top left. Phones keep the cards under the room. */
+@media (min-width:861px){
+ #view .home-glance{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:calc(var(--vh100,100vh) - 190px);min-height:420px}
+ #view .home-glance>.home-scene{grid-column:1;grid-row:1;height:100%;align-self:stretch}
+ #view .home-glance>.home-pins.home-pins:nth-child(n){grid-column:1;grid-row:1;justify-self:end;align-self:start;z-index:7;width:min(460px,40%);margin:16px 18px 0 0;display:grid;gap:10px;padding:10px 8px 14px}
+ #view .home-pins>.home-next{position:relative;background:#f6ecd2!important;color:#3a2a18;box-shadow:0 0 0 2px #2a1c0e,0 3px 0 2px rgba(20,10,0,.55),0 14px 22px -10px rgba(0,0,0,.6)!important}
+ #view .home-pins>.home-next::before{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f08070,#b8382e 55%,#6a1a14);box-shadow:0 2px 2px rgba(0,0,0,.4)}
+ #view .home-scene>.home-viewswap{right:auto;left:12px}
+ #view .home-glance>.home-tray.home-tray:nth-child(n){grid-column:1;grid-row:1;justify-self:start;align-self:start;z-index:7;margin:12px 0 0 214px;display:flex;gap:10px;align-items:start;max-width:calc(60% - 214px)}
+ #view .home-tray>*{min-width:0}
+ #view .home-tray .home-state{min-height:48px;padding:6px 12px}
+}
+/* the room is a whole-number picture: where the window leaves a margin round it, the margin is the room's own dark */
+.home-scene>.hearth{background:#241a12}

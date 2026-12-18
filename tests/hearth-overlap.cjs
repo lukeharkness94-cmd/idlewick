@@ -47,7 +47,7 @@ const measure = p => p.evaluate(() => { const H = document.querySelector('.home-
   const spots = [...H.querySelectorAll('.hearth-spot')].map(b => Object.assign({ key: b.dataset.spot }, toRoom(b.getBoundingClientRect())));
   const pet = DQ.hearthPet && DQ.hearthPet.rect && DQ.hearthPet.rect(), cat = DQ.POKE.HEARTH.cat;
   return { spots, keep: DQ.hearthKeep(), fixed: R.FIXED, room: R.ROOM, mirror: { spots: HR.spots, letter: HR.letter, hero: HR.hero, heroK: HR.heroK },
-    pet: pet ? Object.assign({ key: 'companion' }, pet) : { key: 'cat', x: cat.x, y: cat.y, w: cat.w, h: cat.h }, note: toRoom(H.querySelector('.hearth-note').getBoundingClientRect()),
+    pet: pet ? Object.assign({ key: 'companion' }, pet) : { key: 'cat', x: cat.x, y: cat.y, w: cat.w, h: cat.h }, notes: ['.home-pins', '.home-tray'].map(q => document.querySelector(q)).filter(n => n && n.getBoundingClientRect().top < img.bottom && n.getBoundingClientRect().width).map(n => Object.assign({ key: n.className }, toRoom(n.getBoundingClientRect()))),
     letters: DQ.lettersWaiting().length, scale: +H.dataset.scale }; });
 
 const check = (m, tag) => {
@@ -72,8 +72,9 @@ const check = (m, tag) => {
   /* the hero walks about on a layer that takes no clicks (owner, 29 Nov 2026: 1.5x as tall; js/hearth_walk.js), so a
      hotspot may lie behind them: the fire still takes its poke. Keepsakes drawn in the room still keep off their spot. */
   for (const s of m.spots) { if (own.has(s.key)) continue; if (m.pet.key === 'companion') assert.ok(!hit(s, m.pet), `${tag}: the ${s.key} hotspot covers the companion`); }
-  /* 4 the note */
-  for (const e of pieces.filter(e => ['tools', 'pages', 'boots'].includes(e.row))) assert.ok(!hit(e, m.note), `${tag}: ${e.key} sits under today's note`);
+  /* 4 the goal pinned over the room's top right (owner, 18 Dec 2026) hides no way in and no keepsake */
+  for (const n of m.notes) { for (const s of m.spots) assert.ok(!hit(s, n), `${tag}: the ${s.key} hotspot lies under ${n.key} ${JSON.stringify([s, n])}`);
+    for (const e of pieces) assert.ok(!hit(e, n), `${tag}: ${e.key} lies under ${n.key}`); }
 };
 
 (async () => {
