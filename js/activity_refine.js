@@ -78,10 +78,24 @@ UI.render = function (...a) {
    behind one plainly named toggle; XP and time, the held count, method, bait and uses stay in view. A plain button
    (no <details>), open or shut kept in memory per kind; toggling changes no task, spends nothing and keeps focus. */
 const MORE = { fish: 'Catch details', mine: 'Ore details' };
-UI.taskMoreOpen = kind => !!UI.tab['tdmore:' + kind];
-UI.taskMore = kind => MORE[kind] ? `<button type="button" class="btn sm td-more" data-do="tdmore" data-a="${kind}" aria-expanded="${UI.taskMoreOpen(kind)}">${MORE[kind]}<span class="td-caret" aria-hidden="true">${UI.taskMoreOpen(kind) ? '▴' : '▾'}</span></button>` : '';
-UI.DO.tdmore = (a, b, el) => { UI.tab['tdmore:' + a] = !UI.taskMoreOpen(a); const open = UI.taskMoreOpen(a);
+/* Processing's recipes fold the same lines behind Processing details (kind 'recipe' on the farm only) */
+const moreKey = kind => kind === 'recipe' && UI.view === 'farming' ? 'process' : kind;
+const MORE_NAME = { process: 'Processing details' };
+UI.taskMoreOpen = kind => !!UI.tab['tdmore:' + moreKey(kind)];
+UI.taskMore = kind => (MORE[kind] || MORE_NAME[moreKey(kind)]) ? `<button type="button" class="btn sm td-more" data-do="tdmore" data-a="${kind}" aria-expanded="${UI.taskMoreOpen(kind)}">${MORE[kind] || MORE_NAME[moreKey(kind)]}<span class="td-caret" aria-hidden="true">${UI.taskMoreOpen(kind) ? '▴' : '▾'}</span></button>` : '';
+UI.DO.tdmore = (a, b, el) => { UI.tab['tdmore:' + moreKey(a)] = !UI.taskMoreOpen(a); const open = UI.taskMoreOpen(a);
   const box = el && el.closest('.activity-detail'); if (box) box.classList.toggle('td-open', open);
   if (el) { el.setAttribute('aria-expanded', String(open)); const c = el.querySelector('.td-caret'); if (c) c.textContent = open ? '▴' : '▾'; } };
+/* Pass 2 (owner, 18 Dec 2026: "Verb + input"): on Cooking and Processing the button says what you work on (Dry pepper
+   berries, Cook raw shrimp) and one line above it says what it turns into, and what comes next when the same list
+   takes it further ("Dry pepper berries into peppercorns. Grind them next.") */
+const lc = t => t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+const mainIn = r => { const P = Q.WORK_PROGRESS; return (P && P.mainInput ? P.mainInput(r, D) : null) || Object.keys(r.in || {})[0] || null; };
+UI.recipeAct = (sk, r) => { if (sk !== 'cooking' && sk !== 'farming' || !r || !r.in) return {};
+  const v = sk === 'cooking' ? 'Cook' : r.verb, inId = mainIn(r); if (!v || !inId || !D.ITEMS[inId]) return {};
+  const outs = Object.keys(r.out || {}).filter(id => D.ITEMS[id]).map(id => lc(D.ITEMS[id].name)), inName = lc(D.ITEMS[inId].name);
+  const first = Object.keys(r.out || {})[0], next = first && (D.RLIST[sk] || []).find(x => x !== r && x.verb && mainIn(x) === first && Q.recipeDiscovered && Q.recipeDiscovered(x));
+  const lead = `${v} ${inName}${outs.length ? ` into ${outs.join(' and ')}` : ''}.${next && sk === 'farming' ? ` ${next.verb} ${outs.length > 1 ? 'the ' + outs[0] : 'them'} next.` : ''}`;
+  return { act: `${v} ${inName}`, lead }; };
 const upd0 = UI.upd; UI.upd = (...a) => { const r = upd0(...a); if ($('#view .rw-search')) applyFilter(); return r; };
 })();

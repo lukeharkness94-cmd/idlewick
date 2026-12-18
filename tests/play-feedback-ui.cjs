@@ -72,6 +72,8 @@ const { chromium } = require('playwright');
     await page.locator('.dp-season .lw-dd-btn').click();
     const icons = await page.locator('.dp-season .lw-dd-opt img').evaluateAll(imgs => imgs.map(img => img.src));
     assert.equal(new Set(icons).size, 3, 'every seasoning uses its own icon');
+    /* the list unfolds over 0.15 s (UI.ddMotion, 18 Dec 2026): read it once the unfold has finished */
+    await page.waitForFunction(() => { const el = document.querySelector('.dp-season .lw-dd-list'); return el && getComputedStyle(el).opacity === '1'; }, null, { timeout: 3000 }).catch(() => {});
     const dropdown = await page.locator('.dp-season .lw-dd-list').evaluate(el => {
       const r = el.getBoundingClientRect();
       return { opaque: getComputedStyle(el).opacity === '1', inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight };

@@ -129,3 +129,10 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
 @layer controls { :root #view .activity-detail.td-fold:not(.td-open) :is(.flo-chance, .sk-goal, .sh-next-btn, .mast-line) { display: none !important; } }
 .activity-detail .td-more { justify-self: start; align-self: start; margin: 8px 0; gap: 6px; }
 .activity-detail .td-more .td-caret { font-size: var(--fs-tag); }
+/* Cooking and Processing (Pass 2): one line above the button says what the work turns into */
+#view .activity-controls .task-lead { margin: 0; font-size: var(--fs-body); color: var(--ink, #2b2f33); }
+/* beside the portrait it sits under the name, in the header's own height (no extra line on a 720 px window) */
+:root:root:root #view .lr-recipes .phead.lr-named:has(> .task-lead) { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: var(--sp-3); row-gap: 4px; align-content: center; }
+:root:root:root #view .lr-recipes .phead.lr-named:has(> .task-lead) > .lr-portrait { grid-row: 1 / span 2; }
+:root:root:root #view .lr-recipes .phead.lr-named > h2 { align-self: end; }
+:root:root:root #view .lr-recipes .phead.lr-named > .task-lead { align-self: start; grid-column: 2; }
