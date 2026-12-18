@@ -236,6 +236,12 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .forge-numbers em{font-style:normal;font-size:var(--fs-meta);padding:0 6px;border-radius:4px}
 #view .forge-numbers em.up{background:#d6ecd0;color:#245a1e}
 #view .forge-numbers em.down{background:#f3d6d2;color:#7a2219}
+/* Pass 2: the best comparison and the wield level in one line, the rest behind Compare all stats */
+#view .forge-sum{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:2px 0 0}
+#view .forge-best{margin:0;font-size:var(--fs-body);font-weight:600;color:#245a1e}
+#view .forge-best.down{color:#7a2219}
+#view .forge-cmp{gap:6px}
+#view .forge-cmp .td-caret{font-size:var(--fs-tag)}
 #view .forge-hint,#view .forge-why,#view .forge-save{margin:0;font-size:var(--fs-body)}
 #view .forge-why{color:#7a2219}
 #view .forge-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;padding-top:10px;border-top:1px solid #c8cbcf}
