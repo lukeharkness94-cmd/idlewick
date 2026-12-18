@@ -71,7 +71,9 @@ DQ.questTwistBest = id => { const t = TW[id], r = rec(id); if (!t) return null; 
   if (r && r.p && r.p[t.i] > 0) return 'a';   /* work already done the first way stays done */
   const a = setUp(t.a.obj), b = setUp(t.b.obj); return b > a && a < 0 ? 'b' : 'a'; };
 /* is the twist on the table? 'alt' from acceptance, 'who' once the work is done */
-const due = (id, r) => { const t = TW[id]; if (!t || !r || r.tw && r.tw.pick) return false; return t.kind === 'alt' ? r.s === 'active' || r.s === 'ready' : r.s === 'ready'; };
+/* a 'who' twist is never asked any more (owner, 18 Dec 2026: choices that change only the closing words are gone);
+   the giver says the first ending, or the one an older save picked */
+const due = (id, r) => { const t = TW[id]; if (!t || t.kind === 'who' || !r || r.tw && r.tw.pick) return false; return t.kind === 'alt' ? r.s === 'active' || r.s === 'ready' : r.s === 'ready'; };
 DQ.questTwistPending = id => due(id, rec(id));
 DQ.questTwistChoose = (id, pick, auto) => { const t = TW[id], r = rec(id); if (!t || !r || (pick !== 'a' && pick !== 'b') || !due(id, r) || DQ.forecasting) return false;
   if (t.kind === 'alt' && pick === 'b' && r.p && r.p[t.i] > 0 && auto) pick = 'a';
@@ -95,7 +97,7 @@ if (DQ.qev) { const q0 = DQ.qev; DQ.qev = (...a) => { DQ.questTwistSettle(); ret
 if (DQ.startQuest) { const s0 = DQ.startQuest; DQ.startQuest = id => { const r = s0(id); DQ.questTwistSettle(); return r; }; }
 DQ.on && DQ.on('quests', () => DQ.questTwistSettle());
 /* the giver's closing words follow who got the goods; a main quest's bell clue follows them (D.QUEST_CLUES, js/adventures.js) */
-{ const th0 = DQ.questThanks; DQ.questThanks = q => { const p = q && DQ.questTwistPick(q.id), t = q && TW[q.id]; if (p && t && t[p].thanks) { const clue = DQ.questClue ? DQ.questClue(q) : ''; return clue ? `${t[p].thanks} ${clue}` : t[p].thanks; } return th0 ? th0(q) : (q.thanks || 'Thank you.'); }; }
+{ const th0 = DQ.questThanks; DQ.questThanks = q => { const t = q && TW[q.id], p = q && (DQ.questTwistPick(q.id) || (t && t.kind === 'who' ? 'a' : null)); if (p && t && t[p].thanks) { const clue = DQ.questClue ? DQ.questClue(q) : ''; return clue ? `${t[p].thanks} ${clue}` : t[p].thanks; } return th0 ? th0(q) : (q.thanks || 'Thank you.'); }; }
 
 /* ---------- the choice of two rewards ---------- */
 /* the item that goes with the coins: something useful that is also made, found or sold elsewhere */
@@ -178,7 +180,7 @@ const twistSays = (id, p) => { const t = TW[id], q = D.QM[id], r = rec(id); if (
   if (p === 'a') return objText(t.a.obj);
   return `Instead: ${objText(t.b.obj)}${r && r.p && r.p[t.i] > 0 ? ' (starts this step again)' : ''}`; };
 DQ.questTwistSays = twistSays;
-const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r) return '';
+const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r || t.kind === 'who') return '';
   if (due(id, r)) { const best = DQ.questTwistBest(id);
     return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b>${UI.pickConfirm({ key: 'qtw:' + id, act: 'qtwist', a: id, def: best, confirm: 'Choose', label: t.ask, opts: ['a', 'b'].map(p => ({ id: p, label: t[p].label, sub: twistSays(id, p) })), note: 'Left for a minute, the highlighted one is chosen.' })}</div>`; }
   const p = DQ.questTwistPick(id); return p ? `<div class="quest-twist"><span class="k">Your call</span><span>${esc(t[p].label)}</span></div>` : ''; };

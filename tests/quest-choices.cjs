@@ -37,10 +37,10 @@ const assert = require('node:assert/strict');
       S.q.sr_feathers = { s: 'active', p: [0, 0] }; out.bestLow = DQ.questTwistBest('sr_feathers');
       /* a forecast changes nothing */
       S.q.trollbane = { s: 'active', p: [0] }; DQ.forecasting = true; DQ.questTwistSettle(); const noTw = !S.q.trollbane.tw, noPick = DQ.questTwistChoose('trollbane', 'b') === false; DQ.forecasting = false; out.forecast = noTw && noPick;
-      /* a 'who' twist: asked when the work is done, changes the closing words */
-      const k = D.QM.king_of_the_wood; S.q.king_of_the_wood = { s: 'active', p: k.obj.map(() => 0) }; DQ.questTwistSettle(); out.whoWaits = !DQ.questTwistPending('king_of_the_wood');
-      S.q.king_of_the_wood.s = 'ready'; DQ.questTwistSettle(); out.whoAsked = DQ.questTwistPending('king_of_the_wood');
-      DQ.questTwistChoose('king_of_the_wood', 'b'); out.thanks = DQ.questThanks(k) === [TW.king_of_the_wood.b.thanks, DQ.questClue(k)].filter(Boolean).join(' '); /* the twist's line, then the main line's bell clue (13 Dec 2026) */
+      /* a 'who' twist is never asked (owner, 18 Dec 2026): the first ending, or the one an older save picked */
+      const k = D.QM.king_of_the_wood; S.q.king_of_the_wood = { s: 'ready', p: k.obj.map(() => 0) }; DQ.questTwistSettle(); out.whoNever = !DQ.questTwistPending('king_of_the_wood') && !S.q.king_of_the_wood.tw && DQ.questTwistChoose('king_of_the_wood', 'b') === false;
+      out.thanks = DQ.questThanks(k) === [TW.king_of_the_wood.a.thanks, DQ.questClue(k)].filter(Boolean).join(' '); /* the first ending, then the main line's bell clue (13 Dec 2026) */
+      S.q.king_of_the_wood.tw = { at: 0, pick: 'b' }; out.oldPick = DQ.questThanks(k).startsWith(TW.king_of_the_wood.b.thanks); delete S.q.king_of_the_wood.tw;
       /* the reward: done first, owed, in the inbox, paid once */
       const ch = DQ.questChoice(k); out.choice = ch.map(c => [c.id, !!c.coins, Object.keys(c.xp || {}).length, Object.keys(c.items)]);
       out.before = DQ.rewardText(DQ.questReward(k), k);
@@ -69,7 +69,7 @@ const assert = require('node:assert/strict');
     assert.ok(r.chose, 'a twist can be answered'); assert.deepEqual(r.swapped, ['willow', 5, 0], 'the objective swaps and starts from nothing');
     assert.equal(r.onceOnly, false, 'and is answered once'); assert.equal(r.altCounts, 5, 'the second way counts');
     assert.equal(r.bestLow, 'a', 'with nothing in it the first way is chosen'); assert.ok(r.forecast, 'a forecast changes nothing');
-    assert.ok(r.whoWaits && r.whoAsked, 'a recipient is asked once the work is done'); assert.ok(r.thanks, 'and the closing words follow');
+    assert.ok(r.whoNever, 'a who-twist is never asked'); assert.ok(r.thanks, 'the giver says the first ending'); assert.ok(r.oldPick, 'an older save keeps the ending it picked');
     assert.deepEqual(r.choice.map(c => c.slice(0, 3)), [['a', true, 0], ['b', false, 2]], 'coins with an item, or XP with a material');
     assert.match(r.before[0], /^Your choice: /, 'the card says a choice is coming');
     assert.equal(r.done, 'done', 'handing in finishes the quest at once'); assert.ok(r.owed && r.unpaid, 'the reward is owed, not yet paid');

@@ -3262,3 +3262,5 @@ html.calm .encounter-arena>.cw-plan{animation:none!important;transition:none!imp
 .fv-inline .fv-step{padding:12px 10px 12px;gap:8px}
 .fv-inline .fv-step p{font:400 var(--fs-body)/1.3 var(--f-body)}
 .fv-inline-p{margin:0;font:400 var(--fs-body)/1.35 var(--f-body);color:#22262b}
+/* every Journal page is a tab all the time (owner, 18 Dec 2026): a wider gap starts each group */
+#subnav .subnav.journal .stab-group{margin-left:16px!important}

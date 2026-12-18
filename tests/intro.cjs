@@ -5,7 +5,7 @@
    - every beat is reached in order: noon, night, empty, lodging, letter, road, home, title
    - the living systems are really there: townsfolk and town life over the town, the bell rung on the effects bus, the
      hero breathing in the lodging, the walk cycle on the road, the conversation screen at the well (music hushed)
-   - Wren's letter names the hero; the reply lands in S.choices.story_opening; Begin records S.seen.intro and leaves
+   - Wren's letter names the hero; Wren's talk has no reply to pick (18 Dec 2026); Begin records S.seen.intro and leaves
      the game exactly as it was (nothing granted)
    - every picture is at a whole-number multiple of its drawn size
    - Escape ends a replay from the Journal at once
@@ -91,12 +91,10 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
   assert.match(await p.locator('.op-talk .story-speaker-name').innerText(), /wren/i, 'Wren speaks in the conversation screen');
   assert.equal(await p.evaluate(() => DQ.hushState().on), true, 'the conversation hushes the music');
   await checkScales(p, 'home');
-  /* one screen (owner, 29 Nov 2026): Wren's lines and the reply buttons show together */
+  /* one screen (owner, 29 Nov 2026): Wren's lines together; no reply to pick (owner, 18 Dec 2026) */
   const lines = [await p.locator('.op-talk .story-line').innerText()];
-  assert.ok(await p.locator('.op-talk .pick-confirm .pc-opt').count() > 0, 'the reply sits on the same screen');
-  assert.match(lines.slice(-2).join(' '), /town back on its feet.*next town opens.*whoever has the bells/is, 'the conversation ends on the plain goal, before the reply');
-  await p.locator('.op-talk .pc-opt[data-pick="kettle"]').click(); await p.locator('.op-talk .pc-go').click(); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => DQ.S.choices.story_opening), 'kettle', 'the reply is kept in S.choices');
+  assert.equal(await p.locator('.op-talk .pick-confirm').count(), 0, 'there is no reply to pick');
+  assert.match(lines.join(' '), /town back on its feet.*next town opens.*whoever has the bells.*Kettle/is, 'the conversation gives the plain goal, then Wren puts the kettle on');
   await p.locator('.op-talk [data-do="storynext"]').click();
   await p.waitForSelector('[data-op="begin"]'); await p.waitForTimeout(600);
   st = await state(p);

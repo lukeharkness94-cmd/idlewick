@@ -9277,6 +9277,8 @@ html.calm .encounter-arena>.cw-plan{animation:none!important;transition:none!imp
 .fv-inline .fv-step{padding:12px 10px 12px;gap:8px}
 .fv-inline .fv-step p{font:400 var(--fs-body)/1.3 var(--f-body)}
 .fv-inline-p{margin:0;font:400 var(--fs-body)/1.35 var(--f-body);color:#22262b}
+/* every Journal page is a tab all the time (owner, 18 Dec 2026): a wider gap starts each group */
+#subnav .subnav.journal .stab-group{margin-left:16px!important}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -31300,8 +31302,8 @@ UI.B.hubdot = (e, h) => {
   e.className = 'hubdot' + (n ? ' todo' : live ? ' live' : ''); UI.set(e, ''); const b = e.closest('.hub'); if (b) { const base = b.dataset.label || (b.dataset.label = b.getAttribute('aria-label')); b.setAttribute('aria-label', n ? `${base}, ${n} to do` : base); }
 };
 /* the Journal is four places (owner, 29 Nov 2026): Field guide, Museum (with Collection), Story and Records (skill
-   levels, with the mastery guilds and Achievements). Every old page id still opens; a group's second page shows as a small tab
-   beside its main one only while you are in that group, so the page bar stays one row. */
+   levels, with the mastery guilds and Achievements). Every old page id still opens; a group's second pages show as small tabs
+   beside their main one on every Journal page (owner, 18 Dec 2026), and the page bar stays one row. */
 const GROUP = { collection: 'museum', mastery: 'skillsummary', achievements: 'skillsummary' };
 UI.journalGroupOf = p => GROUP[p] || p;
 DQ.on && DQ.on('toweropen', () => { if (UI.hubOf(UI.view)?.id === 'combat') subnav(); });
@@ -31310,7 +31312,8 @@ const subnav = () => {
   if (h.pages.length === 1) { el.innerHTML = ''; return; }
   if (h.id === 'journal') {
     const main = UI.journalGroupOf(UI.view), tab = (p, cls = '') => `<button class="stab ${cls} ${p === UI.view ? 'on' : ''}" data-do="go" data-a="${p}" ${p === UI.view ? 'aria-current="page"' : ''}>${ico(TAB[p]?.[1] || 'gear')}<span>${TAB[p]?.[0] || DQ.cap(p)}</span><span class="notice-badge" data-b="notice:${p}" hidden></span></button>`;
-    const html = ['bestiary', 'museum', 'journal', 'skillsummary'].map(p => tab(p, p === main ? 'group-on' : '') + (p === main ? Object.keys(GROUP).filter(k => GROUP[k] === p).map(k => tab(k, 'stab-sub')).join('') : '')).join('');
+    /* every Journal page is a tab all the time (owner, 18 Dec 2026): a group's second pages sit beside their main one */
+    const html = ['bestiary', 'museum', 'journal', 'skillsummary'].map((p, i) => tab(p, (p === main ? 'group-on ' : '') + (i ? 'stab-group' : '')) + Object.keys(GROUP).filter(k => GROUP[k] === p).map(k => tab(k, 'stab-sub')).join('')).join('');
     el.innerHTML = `<nav class="subnav journal" aria-label="Journal pages">${html}</nav>`; return;
   }
   const pages = h.pages.filter(p => p !== 'arts' && ((innerWidth<=860 || !(D.SK[p] || p === 'brewery') || p === 'exploration') && p !== 'balance' || S().settings.dev || UI.view === 'balance'));
@@ -58784,18 +58787,15 @@ for(const [id,p]of Object.entries(D.PROJECTS)){
  if(existing){const frames=existing.frames;existing.frames=()=>[...frames(),{speaker:'Narrator',shot:'wide',text:p.reward}];continue;}
  add('restore_'+id,{title:p.name,town:p.town,project:id,eligible:()=>!!S().projects[id],frames:()=>[{speaker:'Narrator',shot:'wide',text:p.story},...(voice?[{speaker,shot:'wide',text:voice[1]}]:[]),{speaker:'Narrator',shot:'wide',text:p.reward}]});
 }
-/* The opening's last scene (js/intro.js, owner 28 Nov 2026): Wren meets the hero at the broken well. One reply, flavour
-   only, kept in S.choices.story_opening; the plain goal comes just before it. The decision waits for the player;
-   after the opening it can be replayed from Story so far, and an unanswered reply can be given there. */
-add('opening_home',{title:'Home again',town:'willowbrook',cinematic:true,choiceKey:'story_opening',ask:'What do you say?',doneLabel:'Continue',eligible:()=>!!((Q.introLive&&Q.introLive())||(Q.introSeen&&Q.introSeen())),frames:()=>[
+/* The opening's last scene (js/intro.js, owner 28 Nov 2026): Wren meets the hero at the broken well. No reply to pick
+   (owner, 18 Dec 2026: a choice that changes nothing is gone; an older save's S.choices.story_opening stays, unread); the plain goal comes
+   just before it, and Wren puts the kettle on. It can be replayed from Story so far. */
+add('opening_home',{title:'Home again',town:'willowbrook',cinematic:true,doneLabel:'Continue',eligible:()=>!!((Q.introLive&&Q.introLive())||(Q.introSeen&&Q.introSeen())),frames:()=>[
  {speaker:'Elder Wren',shot:'well',text:'There you are, pet. And in boots. I knew you’d read the whole letter.'},
  {speaker:'Elder Wren',shot:'well',text:'That’s the well. Goblins broke the winch, and the bucket went wherever buckets go. Half the green packed up after the bell went.'},
  {speaker:'Elder Wren',shot:'well',text:'Here’s how it works, as far as I can tell. Get a town back on its feet, see off whatever is blocking its road, and the next town opens up.'},
- {speaker:'Elder Wren',shot:'well',text:'Somewhere at the end of that road is whoever has the bells.'}
-],choices:[
- {id:'kettle',label:'Kettle on, then',effect:'The polite answer.',response:'It’s been on since Tuesday, pet. I wasn’t sure which Tuesday you meant. Come in and get warm.'},
- {id:'word',label:'I’d like a word with them',effect:'The honest answer.',response:'So would I. You’ll have to queue behind Mabel. Start with the well; the road will keep.'},
- {id:'boots',label:'I brought boots',effect:'The practical answer.',response:'Good. Mind the third stair, then the goblins. In that order.'}
+ {speaker:'Elder Wren',shot:'well',text:'Somewhere at the end of that road is whoever has the bells.'},
+ {speaker:'Elder Wren',shot:'well',text:'Kettle’s been on since Tuesday, pet. I wasn’t sure which Tuesday you meant. Come in and get warm.'}
 ]});
 /* Existing authored adventures become voiced storyboards; their objectives, gates and rewards stay authoritative. */
 for(const q of D.QUESTS.filter(q=>q.adventure))add('quest_'+q.id,{title:q.name,town:q.town,quest:q.id,eligible:()=>accepted(q.id),frames:()=>[{speaker:q.giver,shot:'wide',text:q.blurb},{speaker:q.giver,shot:'gate',text:q.choices?'When you’ve finished, we’ll need to decide what to do next. I’ll explain the options before you choose.':'The tasks are written in your quest journal, so you can check what’s left whenever you need to. Come back when you’ve finished, and we’ll take it from there.'}]});
@@ -73910,7 +73910,9 @@ DQ.questTwistBest = id => { const t = TW[id], r = rec(id); if (!t) return null; 
   if (r && r.p && r.p[t.i] > 0) return 'a';   /* work already done the first way stays done */
   const a = setUp(t.a.obj), b = setUp(t.b.obj); return b > a && a < 0 ? 'b' : 'a'; };
 /* is the twist on the table? 'alt' from acceptance, 'who' once the work is done */
-const due = (id, r) => { const t = TW[id]; if (!t || !r || r.tw && r.tw.pick) return false; return t.kind === 'alt' ? r.s === 'active' || r.s === 'ready' : r.s === 'ready'; };
+/* a 'who' twist is never asked any more (owner, 18 Dec 2026: choices that change only the closing words are gone);
+   the giver says the first ending, or the one an older save picked */
+const due = (id, r) => { const t = TW[id]; if (!t || t.kind === 'who' || !r || r.tw && r.tw.pick) return false; return t.kind === 'alt' ? r.s === 'active' || r.s === 'ready' : r.s === 'ready'; };
 DQ.questTwistPending = id => due(id, rec(id));
 DQ.questTwistChoose = (id, pick, auto) => { const t = TW[id], r = rec(id); if (!t || !r || (pick !== 'a' && pick !== 'b') || !due(id, r) || DQ.forecasting) return false;
   if (t.kind === 'alt' && pick === 'b' && r.p && r.p[t.i] > 0 && auto) pick = 'a';
@@ -73934,7 +73936,7 @@ if (DQ.qev) { const q0 = DQ.qev; DQ.qev = (...a) => { DQ.questTwistSettle(); ret
 if (DQ.startQuest) { const s0 = DQ.startQuest; DQ.startQuest = id => { const r = s0(id); DQ.questTwistSettle(); return r; }; }
 DQ.on && DQ.on('quests', () => DQ.questTwistSettle());
 /* the giver's closing words follow who got the goods; a main quest's bell clue follows them (D.QUEST_CLUES, js/adventures.js) */
-{ const th0 = DQ.questThanks; DQ.questThanks = q => { const p = q && DQ.questTwistPick(q.id), t = q && TW[q.id]; if (p && t && t[p].thanks) { const clue = DQ.questClue ? DQ.questClue(q) : ''; return clue ? `${t[p].thanks} ${clue}` : t[p].thanks; } return th0 ? th0(q) : (q.thanks || 'Thank you.'); }; }
+{ const th0 = DQ.questThanks; DQ.questThanks = q => { const t = q && TW[q.id], p = q && (DQ.questTwistPick(q.id) || (t && t.kind === 'who' ? 'a' : null)); if (p && t && t[p].thanks) { const clue = DQ.questClue ? DQ.questClue(q) : ''; return clue ? `${t[p].thanks} ${clue}` : t[p].thanks; } return th0 ? th0(q) : (q.thanks || 'Thank you.'); }; }
 
 /* ---------- the choice of two rewards ---------- */
 /* the item that goes with the coins: something useful that is also made, found or sold elsewhere */
@@ -74017,7 +74019,7 @@ const twistSays = (id, p) => { const t = TW[id], q = D.QM[id], r = rec(id); if (
   if (p === 'a') return objText(t.a.obj);
   return `Instead: ${objText(t.b.obj)}${r && r.p && r.p[t.i] > 0 ? ' (starts this step again)' : ''}`; };
 DQ.questTwistSays = twistSays;
-const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r) return '';
+const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r || t.kind === 'who') return '';
   if (due(id, r)) { const best = DQ.questTwistBest(id);
     return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b>${UI.pickConfirm({ key: 'qtw:' + id, act: 'qtwist', a: id, def: best, confirm: 'Choose', label: t.ask, opts: ['a', 'b'].map(p => ({ id: p, label: t[p].label, sub: twistSays(id, p) })), note: 'Left for a minute, the highlighted one is chosen.' })}</div>`; }
   const p = DQ.questTwistPick(id); return p ? `<div class="quest-twist"><span class="k">Your call</span><span>${esc(t[p].label)}</span></div>` : ''; };

@@ -501,8 +501,8 @@ dated line to the history file.
 - **Shell** (five places, owner 27 Nov; docs/navigation-review.md): the desktop top bar holds the page menu, Home,
   Quests, Town (projects, shop, house, workers, map), Shop, Backpack (owner, 5 Dec: the Hero page's backpack, with the
   pack's count; gained items fly to it; it replaces the HUD's backpack chip on desktop) and Journal, four places (owner, 29 Nov: Field guide; Museum with
-  Collection; Story; Records, the skill levels with the mastery guilds and Achievements; a group's second page is a small
-  tab beside its main one; every boss win shows once, in the Museum's Trophy Hall, and the hearth's trophies open it); Skills is not in it on desktop because the left rail lists every skill (owner, 28 Nov: "we
+  Collection; Story; Records, the skill levels with the mastery guilds and Achievements; a group's second pages are small
+  tabs beside their main one, shown on every Journal page (owner, 18 Dec 2026); every boss win shows once, in the Museum's Trophy Hall, and the hearth's trophies open it); Skills is not in it on desktop because the left rail lists every skill (owner, 28 Nov: "we
   don't need skills at the top on desktop, we do need shop though"); phones keep Home, Skills, Quests, Town, Journal
   in the bottom bar. On desktop the six sit centred in a slim top bar (64 design px; owner, 7 Dec 2026: the top menu stays at the
   top): plain icon-and-word links with no chrome, 32px icons, the page you're on marked by a brass underline; the HUD's other parts keep their
@@ -1158,10 +1158,11 @@ dated line to the history file.
   (`D.QUEST_TOWN_MAT`). Every quest record declares its reward type (`rtype`, one of `D.QUEST_RTYPES`) and
   `python3 scripts/package-game.py` refuses to build when one is missing or does not match what the quest pays
   (`scripts/check-quest-rewards.cjs`); a new quest declares one. Reward XP names today's skills (Melee, never Attack
-  or Strength). **Working quests** (`js/quest_choices.js`, `tests/quest-choices.cjs`): each of the 24 has a twist
-  (`D.QUEST_TWISTS`): a second way to meet one objective (asked on acceptance; the first way counts meanwhile) or a
-  choice of who gets the goods (asked when the work is done; it changes the giver's closing words and
-  `S.choices.twist_<id>`, nothing else). A twist left alone for 60 seconds of game time picks itself: the option the player
+  or Strength). **Working quests** (`js/quest_choices.js`, `tests/quest-choices.cjs`): twelve have a twist
+  (`D.QUEST_TWISTS`): a second way to meet one objective (asked on acceptance; the first way counts meanwhile). **No
+  choice that changes nothing** (owner, 18 Dec 2026): the `who` twists (who gets the goods, on twelve Working quests, the
+  main quests, Crownfall and the closers) are never asked; the giver says the first ending, or the one an older save
+  picked. A twist left alone for 60 seconds of game time picks itself: the option the player
   highlighted, else the way the hero can do, the first when there is nothing in it. **Every quest decision picks, then
   confirms** (owner, 11 Dec 2026; `js/pick_confirm.js` `UI.pickConfirm`, `tests/pick-confirm.cjs`): a twist, the choice
   of two rewards (hand-in card and Decisions waiting), a side story's approach, a story scene's decision and a chapter's
@@ -1177,10 +1178,9 @@ dated line to the history file.
   plays a short scene). Each leaves something kept (`D.QUEST_LASTING`, read from the quest being done): two titles
   (worn as `quest:<id>`), two recipes, a Saltmere restoration done by Tolla's crew, the watch-lamp amulet, the
   companion's +1% XP trick and the last bloom on the hearth's shelf. Willowbrook's closer keeps its two approaches and
-  its recipe (js/muse_side_stories.js). The main quests, Crownfall and the closers ask who the work was for (a `who`
-  twist). **One story through the main line** (owner, 13 Dec 2026): the bells taken from every town run from the
+  its recipe (js/muse_side_stories.js). **One story through the main line** (owner, 13 Dec 2026): the bells taken from every town run from the
   opening to Crownfall. Each boss quest of the main line ends its closing words with its bell clue (`D.QUEST_CLUES`,
-  js/adventures.js): after a `who` twist the twist's line keeps its place and the clue follows it, on the hand-in and
+  js/adventures.js): after a `who` twist's first ending (or an older save's pick) the clue follows it, on the hand-in and
   the finished card, and the Journal keeps the whole clue (`tests/story-thread.cjs`). A new town's boss quest gets a
   clue there. **Questmaster**: all 73 tiered quests done pays the achievement's 25,000 coins, the title "Questmaster of
   Idlewick" and a cup on the hearth's shelf, and opens The Wick at Rest (three quests from Wren and Mabel, the last
@@ -1203,7 +1203,7 @@ dated line to the history file.
   Willowbrook at noon with its walkers and town life and the bell rung in its belfry; night, the bell taken, the rope at
   dawn; the town emptying; the hero breathing in their lodging until Wren's letter slides under the door (seal, parchment,
   their name); the walk home side-on in a walk cycle past the signpost (hold to walk faster); Wren at the broken well in
-  the conversation screen (scene `opening_home`, the plain goal, one flavour reply kept in `S.choices.story_opening`);
+  the conversation screen (scene `opening_home`, the plain goal and Wren putting the kettle on, no reply to pick; owner, 18 Dec 2026);
   the title and Begin. A new hero (owner, 6 Dec 2026: "a complete redraw. It should be more like a letter") plays it in
   two halves: New game runs it up to Wren's letter, which stops on the page with Back to title and Write back; the
   reply is a letter too (a folded sheet with a name blank, the hair and tunic written in, the weapon as tick boxes, the

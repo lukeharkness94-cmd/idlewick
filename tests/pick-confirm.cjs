@@ -61,18 +61,10 @@ const assert = require('node:assert/strict');
     assert.deepEqual(await p.evaluate(() => [DQ.S.q.wren_field_notes?.s, DQ.S.choices['route:wren_field_notes']]), ['active', 'runes']);
     await close();
 
-    /* 4. a story scene's decision */
-    /* the opening's reply is the one story decision left (owner, 11 Dec 2026: no quest or boss cutscenes) */
-    const sid = await p.evaluate(() => { DQ.S.seen.intro = 1; delete DQ.S.choices.story_opening; DQ.ui.DO.storyopen('opening_home'); return 'opening_home'; });
-    await p.waitForTimeout(400);
-    const st = p.locator('.story-modal .pick-confirm'); assert.equal(await st.count(), 1, 'the story decision is a pick-then-confirm box');
-    const key = await p.evaluate(id => DQ.data.STORY_SCENES[id].choiceKey || 'story_' + id, sid);
-    await st.locator('.pc-opt:not(:disabled)').last().click(); await p.waitForTimeout(150);
-    assert.equal(await p.evaluate(k => DQ.S.choices[k] ?? null, key), null, 'highlighting a story decision does not decide it');
-    await st.locator('.pc-go').click(); await p.waitForTimeout(300);
-    assert.ok(await p.evaluate(k => DQ.S.choices[k] ?? null, key), 'confirm decides it');
+    /* 4. the story screen has no decision left: the opening's reply is gone (owner, 18 Dec 2026) */
+    assert.ok(await p.evaluate(() => !DQ.data.STORY_SCENES.opening_home.choices), 'the opening has no reply to pick');
 
     assert.deepEqual(errors, []);
-    console.log('pick-confirm: twist, reward, waiting decision, side story and story scene all pick then confirm');
+    console.log('pick-confirm: twist, reward, waiting decision and side story all pick then confirm; the opening has no reply');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

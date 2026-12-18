@@ -57,18 +57,14 @@ const saveKey = 'dashboard-quest-save-v2';
         assert.deepEqual(await page.evaluate(() => DQ.introState().reached), ['road']);
         if (kit === 'bow') {
           await page.evaluate(() => DQ.introJump('home'));
-          await page.locator('.op-arrival .story-choices').waitFor();
+          await page.locator('.op-arrival .story-line').first().waitFor();
           if (width === 1280) {
             await page.waitForTimeout(9500);
-            assert.equal(await page.locator('.op-arrival .story-choices').isVisible(), true, 'the old timeout has passed and the choices remain');
+            assert.equal(await page.locator('.op-arrival .story-line').first().isVisible(), true, 'the old timeout has passed and Wren is still talking');
             await page.screenshot({ path: path.join(shotDir, 'idlewick-wren-arrival.png') });
           }
-          if (width === 390) await page.getByRole('button', { name: 'Decide later' }).click();
-          else {
-            await page.locator('.op-arrival .pc-opt[data-pick="boots"]').click(); await page.locator('.op-arrival .pc-go').click(); /* pick, then confirm (11 Dec 2026) */
-            assert.equal(await page.evaluate(() => DQ.S.choices.story_opening), 'boots');
-            await page.getByRole('button', { name: 'Enter Willowbrook' }).click();
-          }
+          assert.equal(await page.locator('.op-arrival .pick-confirm').count(), 0, 'no reply to pick (18 Dec 2026)');
+          await page.getByRole('button', { name: 'Enter Willowbrook' }).click();
         } else await page.keyboard.press('Escape');
         await page.locator('#intro').waitFor({ state: 'detached' });
         assert.equal(await page.locator('.op-title').count(), 0);
