@@ -381,6 +381,93 @@ const styleOf = o => (HAIR_STYLES.includes(o.style) ? o.style : 'tousled');
 const figOf = o => (FIGURES.includes(o.gender) ? o.gender : 'n');
 const lipCol = sk => mix(sk.base, '#b0404a', .5);
 
+/* ---------- face drafts (owner, 18 Dec 2026: "a lot more detail to character faces"; a sample sheet to pick from).
+   Each draws eyes, brows, nose, mouth and cheeks on the 72 x 96 front view; freckles and the beard as before. ---------- */
+const WHITE = '#f4efe6', IRIS = ramp('#5e4632');
+const mirror = (x0, w, i, left) => left ? x0 + i : x0 + w - 1 - i;  /* i counted from the outer corner */
+const extras = (P, sk, hr, face) => {
+  if (face === 'freckled') P.pts([[21, 34], [24, 35], [22, 36], [47, 34], [50, 35], [48, 36], [23, 37], [49, 37]], freck(sk));
+  if (face === 'bearded') { P.ell(36, 37.5, 15.6, 12, hr, { clip: (X, Y) => Y >= 38 && !(Y === 40 && X >= 32 && X <= 39) });
+    P.pts([[33, 40], [34, 40], [35, 40], [36, 40], [37, 40], [38, 40]], '#3a2420'); for (const [x, y] of [[27, 43], [35, 46], [43, 43], [31, 45], [40, 45]]) P.tone(x, y, hr, 3); P.tline(30, 47, 41, 47, hr, 1); return true; }
+  return false; };
+const cheeks = (P, sk, rows, xs) => { for (const x0 of xs) for (const y of rows) for (let i = 0; i < 4; i++) if ((i + y) % 2 === 0 || y === rows[0]) P.fix(x0 + i, y, blush(sk)); };
+const yawn = (P, sk) => { P.ell(36, 41.5, 3, 3.4, ramp('#5a2a2a'), { flat: 1 }); P.pts([[35, 42], [36, 42], [35, 43], [36, 43]], '#b04a4a'); };
+const FACE_DRAFT = {
+  /* A, storybook: five-wide eyes with whites, a brown iris, a pupil and two catchlights; tapered brows; a lit nose
+     bridge with nostrils; a small smile with a lit lower lip; checker blush and a soft chin shadow */
+  A(P, { sk, hr, fg, ex, face, shut, down }) {
+    for (const [x0, left] of [[24, true], [41, false]]) {
+      if (shut) { P.pts([[x0, 30], [x0 + 1, 31], [x0 + 2, 31], [x0 + 3, 31], [x0 + 4, 30]], sk.out); P.pts([[x0 + 1, 32], [x0 + 3, 32]], sk.lo); continue; }
+      const top = down ? 29 : 28;
+      P.line(x0, top - 1, x0 + 4, top - 1, INK); P.fix(mirror(x0, 5, 0, left) + (left ? -1 : 1), top - 2, INK);        /* the upper lid, a flick at the outer corner */
+      for (let y = top; y <= 31; y++) { P.fix(x0, y, WHITE); P.fix(x0 + 4, y, WHITE); for (let i = 1; i <= 3; i++) P.fix(x0 + i, y, y === top ? IRIS.lo : y === 31 ? IRIS.hi : IRIS.base); }
+      P.fix(x0 + 2, Math.min(31, top + 1), INK); P.fix(x0 + 2, Math.min(31, top + 2), INK);                           /* the pupil */
+      P.fix(x0 + (left ? 1 : 3), top + (down ? 0 : 1), '#ffffff'); if (!down) P.fix(x0 + (left ? 3 : 1), 31, mix(IRIS.hi, '#ffffff', .5));
+      P.line(x0 + 1, 32, x0 + 3, 32, sk.lo);                                                                             /* the lower lid */
+      if (fg === 'f') { P.fix(mirror(x0, 5, 0, left) + (left ? -2 : 2), top - 2, INK); P.fix(mirror(x0, 5, 0, left) + (left ? -1 : 1), top - 3, INK); }
+    }
+    const by = ex === 'eager' ? 23 : 24;
+    P.pts([[23, by + 1], [24, by], [25, by], [26, by], [27, by], [28, by], [29, by + 1], [27, by + 1], [28, by + 1]], hr.lo);
+    P.pts([[42, by + 1], [43, by], [44, by], [45, by], [46, by], [47, by], [48, by + 1], [43, by + 1], [44, by + 1]], hr.lo);
+    if (fg === 'm') { P.line(25, by - 1, 28, by - 1, hr.lo); P.line(43, by - 1, 46, by - 1, hr.lo); }
+    P.pts([[35, 32], [35, 33], [35, 34]], sk.hi); P.pts([[36, 35], [37, 36], [35, 37], [36, 37]], sk.lo); P.pts([[34, 37], [37, 37]], sk.out);
+    cheeks(P, sk, [35, 36], [20, 48]);
+    if (ex === 'yawn' || ex === 'stretch') { yawn(P, sk); return; }
+    if (extras(P, sk, hr, face)) return;
+    const m = mix(sk.out, '#8a3a30', .45);
+    P.pts([[32, 40], [39, 40]], m); P.line(33, 41, 38, 41, m); P.pts([[35, 39], [36, 39]], sk.lo);
+    P.line(34, 42, 37, 42, fg === 'f' ? lipCol(sk) : mix(sk.base, '#b0505a', .3)); P.pts([[35, 43], [36, 43]], sk.hi);
+    P.line(32, 46, 39, 46, sk.lo);
+  },
+  /* B, big and bright: taller eyes with a deep-to-light iris, two catchlights and lashes; a dot of a nose; a wide open smile */
+  B(P, { sk, hr, fg, ex, face, shut, down }) {
+    for (const [x0, left] of [[24, true], [41, false]]) {
+      if (shut) { P.pts([[x0, 30], [x0 + 1, 31], [x0 + 2, 31], [x0 + 3, 31], [x0 + 4, 30]], INK); continue; }
+      const top = down ? 28 : 26;
+      P.line(x0 - (left ? 1 : 0), top - 1, x0 + 4 + (left ? 0 : 1), top - 1, INK); P.line(x0, top - 2, x0 + 4, top - 2, INK);
+      for (let y = top; y <= 32; y++) { P.fix(x0, y, y > top + 1 ? WHITE : INK); P.fix(x0 + 4, y, y > top + 1 ? WHITE : INK);
+        for (let i = 1; i <= 3; i++) P.fix(x0 + i, y, y <= top + 1 ? INK : y <= 29 ? IRIS.lo : y <= 31 ? IRIS.base : IRIS.gl); }
+      P.pts([[x0 + 2, 29], [x0 + 2, 30]], INK);
+      P.pts([[x0 + (left ? 1 : 2), top + 1], [x0 + (left ? 2 : 3), top + 1], [x0 + (left ? 1 : 2), top + 2]], '#ffffff'); P.fix(x0 + (left ? 3 : 1), 31, '#ffffff');
+      P.fix(mirror(x0, 5, 0, left) + (left ? -1 : 1), top - 2, INK); P.fix(mirror(x0, 5, 0, left) + (left ? -2 : 2), top - 3, INK);
+      if (fg === 'f') P.fix(mirror(x0, 5, 1, left) + (left ? -1 : 1), top - 3, INK);
+    }
+    const by = ex === 'eager' ? 21 : 22;
+    P.line(24, by, 28, by, hr.lo); P.line(42, by, 46, by, hr.lo); if (fg === 'm') { P.line(24, by + 1, 28, by + 1, hr.lo); P.line(42, by + 1, 46, by + 1, hr.lo); }
+    P.pts([[36, 36]], sk.lo); P.fix(35, 35, sk.hi);
+    cheeks(P, sk, [34, 35], [19, 49]);
+    if (ex === 'yawn' || ex === 'stretch') { yawn(P, sk); return; }
+    if (extras(P, sk, hr, face)) return;
+    P.pts([[31, 39], [40, 39]], sk.out); P.line(32, 40, 39, 40, INK); P.line(33, 41, 38, 41, '#7a2a2a'); P.line(34, 42, 37, 42, '#c0505a'); P.pts([[34, 40], [35, 40], [36, 40], [37, 40]], '#fff6ee');
+  },
+  /* C, grounded: almond eyes with whites at both ends and a lid crease, heavier straight brows, a shaded nose with
+     nostrils, a philtrum, coloured lips and smile lines */
+  C(P, { sk, hr, fg, ex, face, shut, down }) {
+    for (const [x0, left] of [[23, true], [41, false]]) {
+      if (shut) { P.line(x0, 31, x0 + 5, 31, sk.out); P.line(x0 + 1, 28, x0 + 4, 28, sk.lo); continue; }
+      const top = down ? 30 : 29;
+      P.line(x0 + 1, top - 1, x0 + 4, top - 1, INK); P.fix(x0, top, INK); P.fix(x0 + 5, top, INK);
+      P.line(x0 + 1, top - 2, x0 + 4, top - 2, sk.lo);                                                                   /* the crease */
+      for (let y = top; y <= 31; y++) { P.fix(x0 + 1, y, WHITE); P.fix(x0 + 4, y, WHITE); P.fix(x0 + 2, y, IRIS.base); P.fix(x0 + 3, y, IRIS.lo); }
+      P.fix(x0 + 3, top + 1 > 31 ? 31 : top + 1, INK); P.fix(x0 + 2, top, '#ffffff');
+      P.line(x0 + 1, 32, x0 + 4, 32, sk.out); P.line(x0 + 1, 33, x0 + 4, 33, sk.lo);                                    /* the lower lid and the shadow under it */
+      if (fg === 'f') { P.fix(mirror(x0, 6, 0, left) + (left ? -1 : 1), top - 1, INK); }
+    }
+    const by = ex === 'eager' ? 24 : 25;
+    for (const [a, b] of [[22, 29], [41, 48]]) { P.line(a, by, b, by, hr.lo); P.line(a + 1, by - 1, b - 1, by - 1, fg === 'm' ? hr.lo : hr.base); }
+    P.pts([[37, 31], [37, 32], [37, 33], [37, 34], [38, 35]], sk.lo); P.pts([[35, 31], [35, 32], [35, 33]], sk.hi);
+    P.pts([[34, 36], [35, 36], [36, 36], [37, 36]], sk.lo); P.pts([[33, 36], [38, 36]], sk.out);
+    P.pts([[21, 36], [22, 36], [49, 36], [50, 36]], blush(sk));
+    if (ex === 'yawn' || ex === 'stretch') { yawn(P, sk); return; }
+    if (extras(P, sk, hr, face)) return;
+    P.pts([[35, 38], [36, 38]], sk.lo); P.pts([[30, 38], [30, 39], [41, 38], [41, 39]], sk.lo);
+    const lip = fg === 'f' ? lipCol(sk) : mix(sk.base, '#a04a44', .35);
+    P.line(33, 40, 38, 40, lip); P.pts([[32, 41], [39, 41]], sk.out); P.line(33, 41, 38, 41, mix(sk.out, '#7a2a28', .5)); P.line(34, 42, 37, 42, lip); P.pts([[35, 43], [36, 43]], sk.hi);
+    P.line(32, 46, 39, 46, sk.lo);
+  },
+};
+A.FACE_DRAFTS = Object.keys(FACE_DRAFT);
+
 /* ---------- the tailor's clothes (owner, 13 Dec 2026: "tunics, cloaks and hats", js/wardrobe.js sells them) ----------
    Looks only. Each piece is its own drawing for both views, in the hero's style: soft light from the top left, a
    material ramp, the outline in its darkest colour. A hat sits above the brows (front) and over the ear (profile) and
@@ -668,10 +755,12 @@ function front72(o = {}) {
      opposing view matches it like for like"; the side views won): the fringe stops on the upper forehead, the brows show */
   const HL = HAIRLINE[st];
   if (HL) { const jag = HL.jag || [0], hl = X => HL.y + ((X - 36) / 14) ** 2 * 3 + jag[(X >> 1) % jag.length];
-    P.ell(36, 30, 18.6, 16.8, sk, { min: 2, clip: (X, Y) => X >= HL.x0 && X <= 72 - HL.x0 && Y > hl(X) && Y <= 27 });
+    P.ell(36, 30, 18.6, 16.8, sk, { min: 2, clip: (X, Y) => X >= HL.x0 && X <= 72 - HL.x0 && Y > hl(X) && Y <= 28 });
     for (let X = HL.x0; X <= 72 - HL.x0; X++) P.shade(X, Math.floor(hl(X)) + 1, 1, 2, sk, 1); }
   /* the face */
   const face = o.face || 'bright', shut = ex === 'blink' || ex === 'yawn' || ex === 'stretch', down = ex === 'pack';
+  if (o.faceDraft && FACE_DRAFT[o.faceDraft]) FACE_DRAFT[o.faceDraft](P, { sk, hr, fg, ex, face, shut, down });
+  else {
   for (const x of [25, 42]) {
     if (shut) P.pts([[x - 1, 30], [x, 31], [x + 1, 31], [x + 2, 31], [x + 3, 30]], sk.out);
     else if (down) { P.pts([[x, 31], [x + 1, 31], [x + 2, 31], [x, 32], [x + 1, 32], [x + 2, 32]], INK); P.pts([[x - 1, 29], [x, 29], [x + 1, 29], [x + 2, 29], [x + 3, 29]], sk.out); }
@@ -687,6 +776,7 @@ function front72(o = {}) {
     P.pts([[33, 40], [34, 40], [35, 40], [36, 40], [37, 40], [38, 40]], SHUT); for (const [x, y] of [[27, 43], [35, 46], [43, 43], [31, 45], [40, 45]]) P.tone(x, y, hr, 3); P.tline(30, 47, 41, 47, hr, 1); }
   else if (fg === 'f') { P.line(33, 41, 38, 41, mix(sk.out, '#b0404a', .35)); P.fix(32, 40, sk.lo); P.fix(39, 40, sk.lo); P.pts([[34, 42], [35, 42], [36, 42], [37, 42]], lipCol(sk)); }
   else { P.line(33, 41, 38, 41, sk.out); P.fix(32, 40, sk.lo); P.fix(39, 40, sk.lo); P.fix(35, 42, sk.lo); P.fix(36, 42, sk.lo); }
+  }
   if (CUTS[st] && CUTS[st].over && !spec(o.helm) && !(hat && hat.hood)) CUTS[st].over(P, hr);                                           /* a lock across the face */
   /* headgear fitted to the big head; helmets are open-faced (the eyes always show) */
   const helm = spec(o.helm);
