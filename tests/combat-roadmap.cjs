@@ -94,7 +94,9 @@ const fits = async p => { await settled(p); return p.evaluate(() => { const dr =
       assert.deepEqual(await fits(p), [], `the drawer fits at ${w}x${h}, interface ${ui}`);
       await p.locator('#view .rm-drawer .rm-town[data-a=mossbarrow]').click(); await p.waitForTimeout(100);
       assert.deepEqual(await fits(p), [], `Mossbarrow's road fits at ${w}x${h}, interface ${ui}`);
-      assert.equal(await p.evaluate(() => { const b = document.querySelector('#view .cw-next .kit-head'); return [...b.children].every(e => e.getBoundingClientRect().height / (DQ.zoom || 1) < 40); }), true, 'the tray heading stays on one line');
+      assert.equal(await p.evaluate(() => { const b = document.querySelector('#view .cw-next .kit-head'); /* count the text's own lines: a control is 40px tall at least since the 16 Dec 2026 control language */
+        const lines = e => { const tops = new Set(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) if (q.width > 1) tops.add(Math.round(q.top / 4)); } return tops.size; };
+        return [...b.children].every(e => lines(e) <= 1); }), true, 'the tray heading stays on one line');
       /* the Where to fight title shows the whole town name */
       await p.evaluate(() => { DQ.ui.rmOpen = false; const S = DQ.S; S.towns.mossbarrow = S.towns.mossbarrow || {}; S.towns.mossbarrow.visited = true; S.towns.willowbrook.boss = true; S.town = 'mossbarrow'; DQ.ui.render(true); }); await p.waitForTimeout(200);
       const t = await p.evaluate(() => { const b = document.querySelector('#view .cx-title b'), h = document.querySelector('#view .cx-head'), l = document.querySelector('#view .combat-live'); return { text: b.textContent, whole: b.scrollWidth <= b.clientWidth + 1, inPanel: h.getBoundingClientRect().right <= l.getBoundingClientRect().right + 1 }; });
