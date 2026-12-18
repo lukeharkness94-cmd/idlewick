@@ -9349,6 +9349,12 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
  #view .home-next.is-board>.home-sugg>h3{margin:0}
  #view .home-next.is-board>.home-board-tracks{grid-template-columns:1fr;gap:6px}
 }
+
+/* Utility glyphs and screen-pixel sharpness (owner, 18 Dec 2026, Pass 3 icon pilot; js/ui_glyphs.js): the glyph or
+   page icon is a layer over its box, painted at whole screen pixels in the control's own colour; the box keeps its size */
+.pxi.ug{background:none!important;-webkit-mask:none!important;mask:none!important}
+.ic.pxi.ug-crisp{position:relative;background-image:none!important;overflow:visible}
+.ug-crisp::after{content:'';position:absolute;left:var(--ug-x);top:var(--ug-y);width:var(--ug-s);height:var(--ug-s);background:var(--ug-img) 0 0/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -31560,6 +31566,8 @@ UI.scene = (id, cls = '') => { const u = DQ.sceneUrl(id); return u ? `<img class
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, { $, $$, ico, fmt, fmtK, esc, clamp } = DQ;
 const S = () => DQ.S;
+/* the top bar's and rail's utility glyphs (js/ui_glyphs.js); without that file, the old icons */
+const glyph = id => (UI.glyph ? UI.glyph(id) : ico(id));
 
 /* ---------- Hubs ---------- */
 /* Five places (owner, 27 Nov 2026: "go with the five-place navigation proposal", docs/navigation-review.md): Home,
@@ -31748,7 +31756,7 @@ UI.renderDock = () => {
     const lock = !DQ.skillUnlocked(s.id);
     const lv=DQ.lvl(s.id),need=lv>=99?0:Math.max(0,D.XPF[lv+1]-(S().xp[s.id]||0));
     const pop = UI.levelPop[s.id], popping = pop && Date.now() - pop < 1600;
-    return `<button class="dk ${cur === s.page ? 'on' : ''} ${lock ? 'locked' : ''} ${popping ? 'lvl-pop' : ''} ${DQ.act && DQ.act.kind !== 'fight' && DQ.actSkill && DQ.actSkill() === s.id ? 'working' : ''}" style="--c:${s.col}${popping ? `;--pop-delay:-${Date.now() - pop}ms` : ''}" data-tip="rail:${s.id}" data-do="go" data-a="${s.page}" aria-label="${s.name}${lock ? ": " + esc(DQ.unlockHow(s.id)) : ""}">${DQ.artImage('skill',s.id,40,'skill-emblem',s.name)}<span class="dk-info"><span class="dk-top"><span class="dk-n">${s.name}</span><span class="notice-badge" data-b="notice:${s.page}" hidden></span>${!lock && S().unlocked[s.id] && S().newSkills && S().newSkills[s.id] ? (s.name.length > 9 ? '<span class="dk-new pip" role="img" aria-label="New"></span>' : '<span class="dk-new">New</span>') : ''}${lock?ico('lock'):`<b class="mono" data-b="lvl:${s.id}">${lv}</b>`}</span>${lock?`<span class="bar dk-req" title="Progress toward learning it"><i style="width:${UI.unlockPct(s.id)}%"></i></span>`:''}${lock?'':`<span class="bar"><i data-b="xpbar:${s.id}" style="width:${DQ.pctNext(s.id)}%"></i></span>`}</span>${!lock && ap === s.page ? '<i class="dk-live" aria-label="Working"></i>' : ''}</button>`;
+    return `<button class="dk ${cur === s.page ? 'on' : ''} ${lock ? 'locked' : ''} ${popping ? 'lvl-pop' : ''} ${DQ.act && DQ.act.kind !== 'fight' && DQ.actSkill && DQ.actSkill() === s.id ? 'working' : ''}" style="--c:${s.col}${popping ? `;--pop-delay:-${Date.now() - pop}ms` : ''}" data-tip="rail:${s.id}" data-do="go" data-a="${s.page}" aria-label="${s.name}${lock ? ": " + esc(DQ.unlockHow(s.id)) : ""}">${DQ.artImage('skill',s.id,40,'skill-emblem',s.name)}<span class="dk-info"><span class="dk-top"><span class="dk-n">${s.name}</span><span class="notice-badge" data-b="notice:${s.page}" hidden></span>${!lock && S().unlocked[s.id] && S().newSkills && S().newSkills[s.id] ? (s.name.length > 9 ? '<span class="dk-new pip" role="img" aria-label="New"></span>' : '<span class="dk-new">New</span>') : ''}${lock?glyph('lock'):`<b class="mono" data-b="lvl:${s.id}">${lv}</b>`}</span>${lock?`<span class="bar dk-req" title="Progress toward learning it"><i style="width:${UI.unlockPct(s.id)}%"></i></span>`:''}${lock?'':`<span class="bar"><i data-b="xpbar:${s.id}" style="width:${DQ.pctNext(s.id)}%"></i></span>`}</span>${!lock && ap === s.page ? '<i class="dk-live" aria-label="Working"></i>' : ''}</button>`;
   }).join('')).join('') + UI.lockedSkillsLink();
   UI.upd();
 };
@@ -31806,7 +31814,7 @@ UI.renderHud = () => {
     <div class="h-name"><b>${esc(S().name)}</b><span class="bar" role="img" aria-label="Hero level progress"><i data-b="advbar"></i></span><small>${DQ.heroTitle() ? `<i class="h-title">${esc(DQ.heroTitle())}</i>` : `Hero level <span data-b="adv"></span> · <span data-b="advline"></span>`}</small><div class="hp h-hp" data-tip="text:Health"><span class="bar" role="img" aria-label="Health"><i data-b="hpbar"></i></span><small class="mono" data-b="hptxt"></small></div></div>
     ${UI.petBadge ? UI.petBadge() : ''}${topNav()}${task}
     <div class="h-stats"><div class="h-coin" data-tip="text:Coins">${ico('coin')}<b class="mono" data-b="coins"></b></div></div>
-    <div class="h-btns"><button class="packchip" data-do="go" data-a="character" aria-label="Backpack" data-tip="text:Open backpack and equipment">${ico('bag')}<b class="pack-label">Backpack</b><span class="mono" data-b="packchip"></span></button><button class="iconb" data-do="go" data-a="map" aria-label="Travel: you are in ${esc(D.TOWN[S().town].name)}" data-tip="text:${esc(D.TOWN[S().town].name)} · open the map">${ico('pin')}</button><button class="iconb bellb" data-do="bell" aria-label="Recent activity" data-tip="text:Recent activity">${ico('bell')}<i class="belldot" data-b="belldot" hidden></i></button><button class="iconb" data-do="go" data-a="settings" aria-label="Settings" data-tip="text:Settings">${ico('gear')}</button><button class="iconb" data-do="mute" aria-label="Mute" data-tip="text:${S().settings.muted ? 'Unmute (M)' : 'Mute (M)'}">${ico(S().settings.muted ? 'mute' : 'sound')}</button></div>`;
+    <div class="h-btns"><button class="packchip" data-do="go" data-a="character" aria-label="Backpack" data-tip="text:Open backpack and equipment">${ico('bag')}<b class="pack-label">Backpack</b><span class="mono" data-b="packchip"></span></button><button class="iconb" data-do="go" data-a="map" aria-label="Travel: you are in ${esc(D.TOWN[S().town].name)}" data-tip="text:${esc(D.TOWN[S().town].name)} · open the map">${glyph('pin')}</button><button class="iconb bellb" data-do="bell" aria-label="Recent activity" data-tip="text:Recent activity">${glyph('bell')}<i class="belldot" data-b="belldot" hidden></i></button><button class="iconb" data-do="go" data-a="settings" aria-label="Settings" data-tip="text:Settings">${glyph('gear')}</button><button class="iconb" data-do="mute" aria-label="Mute" aria-pressed="${S().settings.muted ? 'true' : 'false'}" data-tip="text:${S().settings.muted ? 'Unmute (M)' : 'Mute (M)'}">${glyph(S().settings.muted ? 'mute' : 'sound')}</button></div>`;
   UI.markNow(); UI.upd(); UI.collectProg();
 };
 
@@ -34876,7 +34884,7 @@ function placeHelp(view=document.getElementById('view'),skill=D.SKILLS.find(s=>s
  /* the button always holds its place, hidden where there is no guide, so the page menu beside it never shifts; the info
     mark keeps it apart from the Journal's book (polish run, 12 Dec 2026) */
  const name=`How to use ${skill?.name||'Combat'}`,b=document.createElement('button');
- b.className='iconb hud-help';b.innerHTML=ico('info');
+ b.className='iconb hud-help';b.innerHTML=UI.glyph?UI.glyph('info'):ico('info');
  if(on){b.dataset.do='pagehelp';b.setAttribute('aria-label',name);b.dataset.tip='text:'+name;}
  else{b.style.visibility='hidden';b.tabIndex=-1;b.setAttribute('aria-hidden','true');}
  btns.insertBefore(b,btns.querySelector('.bellb')||btns.firstChild);
@@ -58130,6 +58138,76 @@ const fineSmall = () => { if (!A.FINE || !A.fineUrl) return; const z = Q.zoom ||
     const u = im.dataset.egg ? (Q.eggUrl && Q.eggUrl(im.dataset.egg, k)) : (id && D.ITEMS[id] ? Q.itemFineUrl(id, k) : null); if (u) { im.src = u; im.dataset.fk = k; } } };
 const r0 = UI.render; if (r0) UI.render = (...a) => { const r = r0(...a); try { fineCreatures(); fineSmall(); } catch (e) { /* a picture keeps its plain drawing */ } return r; };
 })();
+</script>
+<script>
+/* Idlewick: utility glyphs and screen-pixel sharpness (owner, 18 Dec 2026, desktop polish Pass 3, the icon pilot:
+   "Cream pixel line", "Draw at screen pixels", "Sharpness only" for the top bar's page icons).
+   The small utility symbols in the top bar and the skill rail (bell, settings, sound and mute, help, map pin and the
+   rail's padlock) are one family: single-colour pixel glyphs on one 16 x 16 grid with two-pixel strokes, painted in
+   the control's own text colour (currentColor), so a state reads by shape (mute adds a cross), never by colour alone.
+   Skill emblems, item art and the page icons keep their own drawings.
+   Sharpness: the page is zoomed (js/scale.js, 85% on a 1280 x 720 laptop), which resamples a pixel picture to an
+   uneven size. A glyph here, and each top-bar page icon, is painted for the screen pixels it lands on instead: a
+   whole multiple of its 16-pixel grid (the multiple nearest the box's size on screen), its corner on a whole screen
+   pixel, centred on its box. The picture is a ::after layer over the box, so the box, the layout and the click
+   target never change. Measured by a ResizeObserver (after layout, before paint) on the few elements in the top bar
+   and rail, and again on a resize; nothing per frame. Without this file the same buttons show the old icons (the
+   shell asks UI.glyph only when it exists). */
+(() => {
+const Q = window.DQ, UI = Q && Q.ui, A = Q && Q.pixelArt; if (!UI) return;
+
+const G = {
+  bell: ['................', '.......##.......', '.....######.....', '....##....##....', '...##......##...', '...##......##...', '...##......##...', '...##......##...', '..##........##..', '..##........##..', '.##..........##.', '.##############.', '.##############.', '................', '......####......', '.......##.......'],
+  gear: ['................', '......####......', '..##..####..##..', '..############..', '...##########...', '..############..', '.######..######.', '######....######', '######....######', '.######..######.', '..############..', '...##########...', '..############..', '..##..####..##..', '......####......', '................'],
+  sound: ['................', '.......##.......', '......###...##..', '.....####....##.', '.##.##.##..#..##', '.####..##..##..#', '.##....##...#..#', '.##....##...#..#', '.##....##...#..#', '.##....##...#..#', '.####..##..##..#', '.##.##.##..#..##', '.....####....##.', '......###...##..', '.......##.......', '................'],
+  mute: ['................', '.......##.......', '......###.......', '.....####.......', '.##.##.##.......', '.####..##.##..##', '.##....##..####.', '.##....##...##..', '.##....##..####.', '.##....##.##..##', '.####..##.......', '.##.##.##.......', '.....####.......', '......###.......', '.......##.......', '................'],
+  info: ['................', '.....######.....', '...##########...', '..###......###..', '.###...##...###.', '.##....##....##.', '.##..........##.', '.##...###....##.', '.##....##....##.', '.##....##....##.', '.##...####...##.', '..###......###..', '...##########...', '.....######.....', '................', '................'],
+  pin: ['................', '.....######.....', '....########....', '...###....###...', '...##......##...', '...##..##..##...', '...##..##..##...', '...##......##...', '...###....###...', '....###..###....', '.....######.....', '......####......', '.......##.......', '.......##.......', '................', '................'],
+  lock: ['................', '................', '.....######.....', '....##....##....', '....##....##....', '....##....##....', '..############..', '..############..', '..#####..#####..', '..#####..#####..', '..######.#####..', '..############..', '..############..', '................', '................', '................']
+};
+Q.UI_GLYPHS = G;
+UI.glyph = id => G[id] ? `<i class="ic pxi ug" data-ug="${id}" aria-hidden="true"></i>` : (Q.ico ? Q.ico(id) : '');
+
+/* a glyph drawn k screen pixels to its grid pixel, in one colour; a page icon's own drawing at k times its detail */
+const cache = new Map();
+const glyphUrl = (id, k, col) => { const key = id + k + col; if (cache.has(key)) return cache.get(key);
+  const c = document.createElement('canvas'); c.width = c.height = 16 * k; const x = c.getContext('2d'); x.fillStyle = col;
+  G[id].forEach((row, y) => { for (let i = 0; i < 16; i++) if (row[i] === '#') x.fillRect(i * k, y * k, k, k); });
+  const u = c.toDataURL(); cache.set(key, u); return u; };
+const artUrl = (id, k) => { if (!A || !A.iconUrl) return ''; const u = k > 1 && A.iconUrlAt ? A.iconUrlAt(id, Math.min(k, 4)) : A.iconUrl(id); return u || ''; };
+
+const SCOPE = '#hud .ug, #skilldock .ug, #topnav .tnav > .ic.pxi';
+const paint = el => {
+  if (!el.isConnected) return;
+  const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const dpr = window.devicePixelRatio || 1, cz = el.currentCSSZoom || Q.zoom || 1, per = dpr * cz; /* screen px per CSS px */
+  const bw = r.width * dpr, bh = r.height * dpr, k = Math.max(1, Math.round(Math.min(bw, bh) / 16)), g = 16 * k;
+  const ox = Math.round(r.left * dpr + (bw - g) / 2) - r.left * dpr, oy = Math.round(r.top * dpr + (bh - g) / 2) - r.top * dpr;
+  let u;
+  if (el.dataset.ug) u = glyphUrl(el.dataset.ug, k, getComputedStyle(el).color);
+  else { const id = (/pxi-([\w-]+)/.exec(el.className) || [])[1]; u = id && artUrl(id, k); if (!u) { el.classList.remove('ug-crisp'); return; } }
+  el.style.setProperty('--ug-img', `url("${u}")`); el.style.setProperty('--ug-s', g / per + 'px');
+  el.style.setProperty('--ug-x', ox / per + 'px'); el.style.setProperty('--ug-y', oy / per + 'px');
+  el.classList.add('ug-crisp'); el.dataset.ugK = k;
+};
+let ro = null; const seen = new WeakSet();
+const scan = () => { const els = document.querySelectorAll(SCOPE);
+  for (const el of els) { if (!seen.has(el)) { seen.add(el); if (ro) ro.observe(el); } paint(el); } };
+const init = () => {
+  if (window.ResizeObserver) ro = new ResizeObserver(es => { for (const e of es) paint(e.target); });
+  /* the top bar and rail redraw by replacing their markup: new glyphs are measured as they arrive (only those two
+     regions are looked at, never the page) */
+  const mo = new MutationObserver(rs => { if (rs.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches(SCOPE) || n.querySelector(SCOPE))))) scan(); });
+  for (const id of ['hud', 'skilldock']) { const el = document.getElementById(id); if (el) mo.observe(el, { childList: true, subtree: true }); }
+  /* a colour that changes with state (hover, the current row) repaints with it; a resize or zoom repaints all */
+  addEventListener('resize', scan); document.addEventListener('pointerover', e => { const b = e.target.closest && e.target.closest('#hud .iconb, #skilldock .dk'); if (b) b.querySelectorAll('.ug').forEach(paint); }, true);
+  document.addEventListener('pointerout', e => { const b = e.target.closest && e.target.closest('#hud .iconb, #skilldock .dk'); if (b) requestAnimationFrame(() => b.querySelectorAll('.ug').forEach(paint)); }, true);
+  scan();
+};
+Q.uiGlyphs = { scan, paint, glyphUrl };
+document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+})();
+
 </script>
 <script>
 /* Idlewick: the pixel-art showcase, the living reference for docs/pixel-art-style.md. Every family of sprite at the
