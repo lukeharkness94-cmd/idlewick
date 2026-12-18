@@ -56,7 +56,7 @@ const assert = require('node:assert/strict');
       return out; });
     assert.deepEqual(r.lv, [3, 6, 8]); assert.deepEqual(r.shop, [true, true, true]);
     assert.deepEqual(r.locked, [true, 'true', true]); assert.equal(r.lockedView, false);
-    assert.deepEqual(r.open, [true, true, 'true', true]); assert.match(r.button, /^Dry Peppercorns/);
+    assert.deepEqual(r.open, [true, true, 'true', true]); assert.match(r.button, /^Dry pepper berries/); /* Pass 2 (owner, 18 Dec 2026: verb + input) */
     assert.ok(r.dry[0] > 0 && r.dry[1] === 0, 'drying pays Farming XP only'); assert.ok(r.pc >= 1);
     assert.ok(r.grind[0] > 0 && r.gp >= 2); assert.ok(r.roll[0] > 0 && r.ro >= 1); assert.ok(r.thresh[0] > 0 && r.fs[0] >= 1 && r.fs[1] >= 1);
     assert.ok(r.press[0] > 0 && r.lo >= 1); assert.deepEqual(r.skills, Array(5).fill('farming'));

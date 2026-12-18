@@ -532,9 +532,16 @@ dated line to the history file.
   delivered / required, a bar, green once covered, substitutes counted), each the route to its source (a click
   selects it without starting work; not clickable, saying what unlocks it, when there is none to reach),
   and View project (Ready to deliver once everything is in hand, Restored when done; another town asks before travelling).
-  Nothing pinned, no strip and no space. Activity lists carry Search this list, Unlocked and the tips button, and the
+  Nothing pinned, no strip and no space. Activity lists carry a search named for what it searches (Search fish,
+  Search ore, Search recipes), Unlocked and the tips button, and the
   selected task shows its skill's level, Perks and XP above Uses, whose project line is the real shortfall ("8 more
   needed", "Enough held"). The strip's look comes from its reference sheet, not the journal's colour jobs.
+  On Fishing, Mining and Processing the repeat chance, the Next unlock and the field-guide line sit behind one toggle
+  (Catch details, Ore details, Processing details; owner, 18 Dec 2026, desktop polish Pass 2); XP and time, the held
+  count, method, bait, inputs and uses stay in view, and opening it spends or changes nothing. On Cooking and
+  Processing the button names the work and what it is done to (owner, 18 Dec 2026: "Verb + input": Cook raw shrimp,
+  Dry pepper berries), with one line beside the picture saying what it turns into and, on the farm's bench, the next
+  step once it is known ("Dry pepper berries into peppercorns. Grind them next.").
 - **No native dropdowns or collapsed disclosures** (no `<select>`, no `<details>`): visible wrapping buttons, tabs and
   illustrated cards. The one exception (owner, 29 Nov 2026: "dropdowns should only be used where there are multiple
   options to take in the category - 'bait' > dropdown 'different types of bait'"): one dropdown per choice category with
@@ -1115,9 +1122,13 @@ dated line to the history file.
   piece's shadow on it: the top half picks the blade's or head's metal, the bottom half the handle's wood. The card
   beside it shows the choices for the part clicked (Blade or Head, Handle, Finish or Oil): each row its picture, name
   and one green or red line (you have enough, need N more, or the Mining, Carpentry or Smithing level that gets it),
-  usable rows first and undiscovered ones as ???; the bonuses are not repeated on the rows. Below, one strip of
-  numbers in the item's own words ("1 extra ore every 8 swings", "Heals 1 HP every 5 wins", seconds per action,
-  Smithing XP), then the costs and one Forge button. Forging spends and saves at once, then the piece is built over
+  usable rows first and undiscovered ones as ???; the bonuses are not repeated on the rows. The bench is titled with
+  the piece (Iron sword) and its button names it (Forge iron sword, Make oak shortbow, Rework iron sword); a weapon
+  kind's card is its picture and name, with no count of metals (owner, 18 Dec 2026, desktop polish Pass 2). Below, a
+  tool's strip of numbers in the item's own words ("1 extra ore every 8 swings", seconds per action, Smithing XP); a
+  weapon's one line with the best comparison and the wield level ("+2 Attack vs worn · Wield at Melee 10") and the
+  rest (every stat, the handle's heal, the finish, XP) behind Compare all stats, which only shows or hides. Then the
+  costs and one button. Forging spends and saves at once, then the piece is built over
   about 6 s in three stages with anvil strikes (a click hurries it; still under calm and reduced motion).
   **Crafting's Workbench** (owner, 18 Dec 2026, polled with the forge: "Matching bench in Crafting") is the same page in
   Crafting's first column ("Your own", `UI.workbench`, `UI.openWorkbench`): the kinds are bow, crossbow, staff and
