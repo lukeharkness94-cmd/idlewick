@@ -668,7 +668,7 @@ function front72(o = {}) {
      opposing view matches it like for like"; the side views won): the fringe stops on the upper forehead, the brows show */
   const HL = HAIRLINE[st];
   if (HL) { const jag = HL.jag || [0], hl = X => HL.y + ((X - 36) / 14) ** 2 * 3 + jag[(X >> 1) % jag.length];
-    P.ell(36, 30, 18.6, 16.8, sk, { min: 2, clip: (X, Y) => X >= HL.x0 && X <= 72 - HL.x0 && Y > hl(X) && Y <= 27 });
+    P.ell(36, 30, 18.6, 16.8, sk, { min: 2, clip: (X, Y) => X >= HL.x0 && X <= 72 - HL.x0 && Y > hl(X) && Y <= 28 });
     for (let X = HL.x0; X <= 72 - HL.x0; X++) P.shade(X, Math.floor(hl(X)) + 1, 1, 2, sk, 1); }
   /* the face */
   const face = o.face || 'bright', shut = ex === 'blink' || ex === 'yawn' || ex === 'stretch', down = ex === 'pack';
