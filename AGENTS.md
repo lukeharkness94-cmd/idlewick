@@ -294,7 +294,7 @@ dated line to the history file.
   **Persistent quest row** (owner, 16 Dec 2026): immediately below the top menu, show a dropdown of accepted
   active/ready quests and their live objectives. Keep it across pages, save selection through existing pins, never
   auto-accept or auto-claim. Use existing objective art (unmet creatures silhouetted), progress tracks and counts;
-  retain 48px logical height and a green ready-to-return state. Keep icon columns separate from text in compact
+  retain 48px logical height and a green ready-to-return state. The objective to do now is marked (`qt-now`), finished ones fade, and finishing one raises no toast for the quest the row shows (owner, 18 Dec 2026). Keep icon columns separate from text in compact
   controls, especially spell/food/ability tiles. Compact existing page tabs and shell gaps rather than pushing active controls offscreen.
   Magic charging uses a labelled progress bar and a cast flash, respecting calm/reduced-motion settings.
   **Semantic action hierarchy** (owner, 16 Dec 2026, approved interactive proposal): green starts/commits the current
@@ -519,7 +519,7 @@ dated line to the history file.
 - **Nothing you act on scrolls away**, and starting work never moves it (owner, 11 Dec 2026: the Chop button jumped when
   work began): an activity page shows its scene beside the task idle and working alike. Desktop pages lock to the window: activity pages scroll only their list of
   choices; Quests is a scrolling list beside the selected quest; Scholarship, Exploration, Shop, Map and Skill levels
-  scroll only their long list. Only useful-but-not-actionable information may sit behind a click. Page tabs and "Back to …"
+  scroll only their long list. Only useful-but-not-actionable information may sit behind a click. Page tabs and "Back to …" (a pale outlined chip with the destination's icon, readable on the slate bar, with a pale focus ring; owner, 18 Dec 2026)
   share one `#pagebar` row (owner, 12 Dec 2026: "this doesn't need to be on two different levels. We
   need to make this top menu area a lot cleaner"): on desktop a page's own tabs (Surveys / Atlas, a style's book and
   yard...) join it after the group tabs, a tab that repeats a group tab is dropped, and nothing is drawn behind the
@@ -773,7 +773,7 @@ dated line to the history file.
   new kind of unlock or stat phrase gets its rule there. Short labels on chips, cards and buttons stay compact ("Next ·
   Lv 30 New method: Nets", "+3 HP", "Lv 15"), and never bare tokens like "rare ×2" or odds like "1 in 2,000". Say only
   what is true (a companion's trick does not grow with the bond; its bonus does). Explain only what the picture doesn't;
-  numbers and detail go in tooltips. All quest acceptance says **Accept quest**. The creature book is the **Field
+  numbers and detail go in tooltips. All quest acceptance says **Accept quest**; First Steps' button, which opens Mabel's and Wren's choice, says **Choose your first job** (owner, 18 Dec 2026). The creature book is the **Field
   guide**, never the Bestiary (owner, 7 Dec 2026), and a line says what a thing does, never that it is "used
   automatically" (a trap: "A field trap for fieldwork from Hunting 15. Breaks 8% of the time, not 25%.";
   `tests/ui-rules.cjs` R7).
@@ -1234,9 +1234,10 @@ dated line to the history file.
 - **Guidance**: Next step never sends a hero to train with less food than their health (`DQ.foodStep`); the Before
   <boss> checklist (armour, ability, food) is skippable; follow-up restorations appear after 30 minutes without a reward;
   regional challenges are offered at ≥ 35% forecast (`D.CHALLENGE_FORECAST`). docs/first-hour.md.
-- **First-visit guides and unlock moments** are on by default. A skill or feature page opens its guide once: three
+- **First-visit guides and unlock moments** are on by default. A skill or feature page shows its guide once: three
   numbered picture cards, what you do, what it gives you and one thing to try (owner, 6 Dec 2026: "more visual and
-  simple"; `STEPS` in js/onboarding.js, the full text stays in Help). **Skill unlocks distinguish new systems from new content** (owner, 15 Dec 2026). On the corresponding skill page,
+  simple"; `STEPS` in js/onboarding.js, the full text stays in Help), on the page under its main action, never over it,
+  until Got it tucks it away (owner, 18 Dec 2026: the action being taught is usable at once; `S.tut.inline`). **Skill unlocks distinguish new systems from new content** (owner, 15 Dec 2026). On the corresponding skill page,
   use the full celebration only for a brand-new system, never an ordinary new fish, recipe, item or other catalogue
   option. Off the skill page, use the smaller right-side notification with the skill, unlock and action. In both cases,
   show ordinary unlocks as small notices and mark the newly unlocked thing on its skill page with a visible New
@@ -1250,7 +1251,7 @@ dated line to the history file.
   with a fanfare (`unlock_big`). A click finishes it, Escape or Later closes it. It is never dropped: one that can't show
   (a pop-up, the opening, a hidden window) waits in a queue and shows one at a time when the way
   is clear (js/fx.js). The first field-guide entry a hero ever reaches gets one too (`feature:guide-first`, once, from
-  `S.seen.guideFirst`). Calm and reduced motion show the end state still; seeded, never Math.random. Settings can turn
+  `S.seen.guideFirst`), held until First Steps is handed in (`S.seen.guideFirstHeld`; owner, 18 Dec 2026). Calm and reduced motion show the end state still; seeded, never Math.random. Settings can turn
   them off. Automated browsers skip both unless `localStorage['idlewick.reveals'] = '1'`, and see the moment's end state
   at once unless `localStorage['idlewick.unlock'] = '1'`.
 - **World Life** (all optional, data-driven, nothing in main progression depends on them): museum (`D.WINGS`, one

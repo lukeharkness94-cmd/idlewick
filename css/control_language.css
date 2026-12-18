@@ -214,4 +214,8 @@
  :root:not(.short):not(.ui-enlarged) #view .boss-foot .bf-expanded{display:flex!important}
  @container boss-panel (max-width:380px){:root #view .boss-foot .bf-expanded{display:none!important}}
 }
-}}
+}
+/* the quest row marks the objective to do now; finished ones step back */
+:root .qt-objective.met{opacity:.62}
+:root .qt-objective.qt-now .qt-objective-line>span{font-weight:600;color:#14181c}
+}

@@ -151,6 +151,8 @@ function objDone(q, st, i) {
   if (DQ.sim.on || DQ.forecasting) return;
   const next = q.obj.findIndex((o, j) => j !== i && DQ.objProg(q, st, j) < o.n);
   if (next < 0) return; /* whole quest done: the 'ready to claim' notice covers it */
+  /* the quest row already shows the next objective for the quest it tracks, so no toast for it (owner, 18 Dec 2026) */
+  if (DQ.ui && DQ.ui.trackedQuestId && DQ.ui.trackedQuestId() === q.id) return;
   const o = q.obj[next], kind = OBJ_KIND[o.ev], node = kind && D.NODE[kind + ':' + o.key];
   const go = node && DQ.nodeHere(node) && DQ.skillUnlocked(node.skill) && DQ.lvl(node.skill) >= node.lvl;
   const act = go ? { label: 'Start ' + (kind === 'mine' ? 'mining' : kind === 'wood' ? 'chopping' : 'fishing'), fn: () => DQ.startAct(kind, o.key) } : { label: 'View quest', fn: () => DQ.go('quests') };

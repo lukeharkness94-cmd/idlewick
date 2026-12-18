@@ -3254,3 +3254,11 @@ html.calm .encounter-arena>.cw-plan{animation:none!important;transition:none!imp
 #view :is(.shop-tools,.commission-ranks) .illustrated-card :is(b,small,.stock-price,.choice-state) {text-align:left;justify-content:flex-start}
 #view .unlock-material {grid-template-columns:minmax(0,1fr) auto;align-items:center}
 #view .unlock-material > span:first-child {text-align:left}
+/* first-visit guide on the page (owner, 18 Dec 2026): under the main action, never over it */
+.fv-inline{margin-top:16px;padding:12px 14px 14px;border-radius:12px;background:#f6f6f3;border:1px solid #9aa4ad}
+.fv-inline-head{display:flex;align-items:center;justify-content:space-between;gap:var(--ctl-gap,8px);margin-bottom:10px}
+.fv-inline-k{font:600 var(--fs-tag) var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:#3e5a73}
+.fv-inline .fv-steps{gap:10px}
+.fv-inline .fv-step{padding:12px 10px 12px;gap:8px}
+.fv-inline .fv-step p{font:400 var(--fs-body)/1.3 var(--f-body)}
+.fv-inline-p{margin:0;font:400 var(--fs-body)/1.35 var(--f-body);color:#22262b}

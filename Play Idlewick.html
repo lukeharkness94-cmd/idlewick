@@ -10,6 +10,13 @@
 /* Approved visual audit rollout, 16 Dec 2026. Presentation only. */
 @layer rollout{
 @media(min-width:861px){
+/* the return button on the slate page bar (owner, 18 Dec 2026): a pale outlined navigation chip, readable at rest,
+   on hover, pressed and with a keyboard ring that shows on the slate */
+:root #pagebar .returnbar [data-do="routeback"]{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px 4px 8px!important;background:#f6f6f3!important;color:#22262b!important;border:1px solid #5b6774!important;border-radius:8px!important;box-shadow:0 2px 0 rgba(20,24,28,.35)!important;font:500 var(--fs-body)/1.1 var(--f-body)!important;opacity:1!important}
+:root #pagebar .returnbar [data-do="routeback"] span{color:inherit!important}
+:root #pagebar .returnbar [data-do="routeback"]:hover{background:#dfe9f2!important;border-color:#3e5a73!important}
+:root #pagebar .returnbar [data-do="routeback"]:active{background:#cddcea!important;box-shadow:0 1px 0 rgba(20,24,28,.35)!important}
+:root #pagebar .returnbar [data-do="routeback"]:focus-visible{outline:3px solid #f3d58a!important;outline-offset:2px!important}
 :root:root .skill-route[data-ui-role],:root:root .skill-route{display:inline-flex!important;align-items:center!important;gap:8px!important;max-width:100%!important;width:auto!important;min-width:40px!important;min-height:40px!important;padding:5px 7px!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#315c78!important;white-space:normal!important}
 :root:root .skill-route .route-label{display:inline!important;font-size:var(--fs-tag)!important;line-height:1.2!important}
 :root:root .skill-route :is(img,.ic){flex:none!important;filter:drop-shadow(0 2px 1px #172b3b66)}
@@ -320,7 +327,11 @@
  :root:not(.short):not(.ui-enlarged) #view .boss-foot .bf-expanded{display:flex!important}
  @container boss-panel (max-width:380px){:root #view .boss-foot .bf-expanded{display:none!important}}
 }
-}}
+}
+/* the quest row marks the objective to do now; finished ones step back */
+:root .qt-objective.met{opacity:.62}
+:root .qt-objective.qt-now .qt-objective-line>span{font-weight:600;color:#14181c}
+}
 </style>
 <style>/* Project Tracker (owner, 14 Dec 2026: the approved Project Tracker; js/project_tracker.js). Loaded first so its layer,
    declared before every other, wins the important rules. html[data-project-tracker] is set throughout, pinned or not. */
@@ -9258,6 +9269,14 @@ html.calm .encounter-arena>.cw-plan{animation:none!important;transition:none!imp
 #view :is(.shop-tools,.commission-ranks) .illustrated-card :is(b,small,.stock-price,.choice-state) {text-align:left;justify-content:flex-start}
 #view .unlock-material {grid-template-columns:minmax(0,1fr) auto;align-items:center}
 #view .unlock-material > span:first-child {text-align:left}
+/* first-visit guide on the page (owner, 18 Dec 2026): under the main action, never over it */
+.fv-inline{margin-top:16px;padding:12px 14px 14px;border-radius:12px;background:#f6f6f3;border:1px solid #9aa4ad}
+.fv-inline-head{display:flex;align-items:center;justify-content:space-between;gap:var(--ctl-gap,8px);margin-bottom:10px}
+.fv-inline-k{font:600 var(--fs-tag) var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:#3e5a73}
+.fv-inline .fv-steps{gap:10px}
+.fv-inline .fv-step{padding:12px 10px 12px;gap:8px}
+.fv-inline .fv-step p{font:400 var(--fs-body)/1.3 var(--f-body)}
+.fv-inline-p{margin:0;font:400 var(--fs-body)/1.35 var(--f-body);color:#22262b}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -10283,6 +10302,8 @@ window.DQ = { sim: { on: false } };
 const DQ = window.DQ;
 DQ.$ = (s, r = document) => r.querySelector(s);
 DQ.$$ = (s, r = document) => [...r.querySelectorAll(s)];
+/* the label on a quest's accept button; muse_opening.js names the first job's choice (owner, 18 Dec 2026) */
+DQ.acceptLabel = () => 'Accept quest';
 DQ.fmt = n => Math.floor(n).toLocaleString('en-US');
 /* a chance as players read it (Words rule: never odds like "1 in 2,000"): 0.05%, 0.11%, 2.5%, 25% */
 DQ.chancePct = p => p >= 1 ? '100%' : `${+(Math.max(0, p) * 100).toPrecision(p >= .1 ? 3 : 2)}%`;
@@ -25120,6 +25141,8 @@ function objDone(q, st, i) {
   if (DQ.sim.on || DQ.forecasting) return;
   const next = q.obj.findIndex((o, j) => j !== i && DQ.objProg(q, st, j) < o.n);
   if (next < 0) return; /* whole quest done: the 'ready to claim' notice covers it */
+  /* the quest row already shows the next objective for the quest it tracks, so no toast for it (owner, 18 Dec 2026) */
+  if (DQ.ui && DQ.ui.trackedQuestId && DQ.ui.trackedQuestId() === q.id) return;
   const o = q.obj[next], kind = OBJ_KIND[o.ev], node = kind && D.NODE[kind + ':' + o.key];
   const go = node && DQ.nodeHere(node) && DQ.skillUnlocked(node.skill) && DQ.lvl(node.skill) >= node.lvl;
   const act = go ? { label: 'Start ' + (kind === 'mine' ? 'mining' : kind === 'wood' ? 'chopping' : 'fishing'), fn: () => DQ.startAct(kind, o.key) } : { label: 'View quest', fn: () => DQ.go('quests') };
@@ -27309,6 +27332,14 @@ DQ.playtestReport = () => {
 (() => {
 const DQ = window.DQ, D = DQ.data, S = () => DQ.S;
 const STEPS = D.MASTERY_STEPS = [25, 100, 300, 750, 1500];
+const guideFirst = (kind, id) => { const a = { kind, id }, name = DQ.mastName(kind, id) || id;
+      const verb = DQ.mastVerb(a.kind, a.id).toLowerCase();
+      DQ.notify({ kind: 'unlock', key: 'feature:guide-first', icon: 'book', col: '#f3d58a', title: 'Your field guide', name: (D.NODE[a.kind + ':' + a.id] || {}).name || (a.kind === 'recipe' && D.RECIPES[a.id] ? D.RECIPES[a.id].name : name),
+        text: `Your first field guide entry. Every time you ${verb} it, you learn more and get quicker at it.`, sound: false,
+        action: { label: 'See the page', fn: () => { DQ.ui.guideTopic = a.kind === 'recipe' ? 'recipe:' + D.RECIPES[a.id].skill : a.kind; (DQ.ui.guideSel = DQ.ui.guideSel || {})[DQ.ui.guideTopic] = a.id; DQ.go('bestiary'); } } });
+};
+/* the held first-entry moment shows once First Steps is done */
+DQ.on && DQ.on('ui', () => { const h = DQ.S?.seen?.guideFirstHeld; if (!h || DQ.S.q.first_steps?.s !== 'done' || DQ.sim?.on || DQ.forecasting) return; delete DQ.S.seen.guideFirstHeld; guideFirst(h.kind, h.id); });
 const YIELD_KINDS = ['fish', 'wood', 'mine', 'recipe', 'crop'];
 /* what an entry speeds up, by kind; potions have no timer, so their entries are a chance of a second bottle */
 const SPEED_WORD = { crop: 'faster growth', animal: 'faster produce', sail: 'faster voyage' };
@@ -27335,11 +27366,10 @@ DQ.mastTick = (a, n = 1) => {
        something in the field guide so now you know more about it. Every time you mine ore/fish etc, it'll increase your
        knowledge"); js/new_moment.js shows it, once per hero */
     if (before === 0 && DQ.mastTotal() === after && !S().seen.guideFirst) { S().seen.guideFirst = true;
-      const verb = DQ.mastVerb(a.kind, a.id).toLowerCase();
-      DQ.notify({ kind: 'unlock', key: 'feature:guide-first', icon: 'book', col: '#f3d58a', title: 'Your field guide', name: (D.NODE[a.kind + ':' + a.id] || {}).name || (a.kind === 'recipe' && D.RECIPES[a.id] ? D.RECIPES[a.id].name : name),
-        text: `Your first field guide entry. Every time you ${verb} it, you learn more and get quicker at it.`, sound: false,
-        action: { label: 'See the page', fn: () => { DQ.ui.guideTopic = a.kind === 'recipe' ? 'recipe:' + D.RECIPES[a.id].skill : a.kind; (DQ.ui.guideSel = DQ.ui.guideSel || {})[DQ.ui.guideTopic] = a.id; DQ.go('bestiary'); } } });
-      return; }
+      /* held until First Steps is handed in, so the opening runs without a full-screen interruption (owner, 18 Dec 2026);
+         the save keeps what it was for, so a reload never loses it */
+      if (S().q.first_steps?.s !== 'done') { S().seen.guideFirstHeld = { kind: a.kind, id: a.id }; return; }
+      guideFirst(a.kind, a.id); return; }
     DQ.notify({ kind: 'info', key: 'mast:' + k, icon: 'book', col: '#f3d58a', title: `Field guide: ${name}`, text: `Entry ${after} of ${STEPS.length}, ${DQ.ENTRY_NAMES[after - 1]}: ${DQ.entryPerk(a.kind, after)}.`, sound: false, ttl: 7000, action: { label: 'Open the page', fn: () => { DQ.ui.guideTopic = a.kind === 'recipe' ? 'recipe:' + D.RECIPES[a.id].skill : a.kind; (DQ.ui.guideSel = DQ.ui.guideSel || {})[DQ.ui.guideTopic] = a.id; DQ.go('bestiary'); } } });
   }
 };
@@ -27637,7 +27667,7 @@ UI.lockedPage = sk => {
 
   if (s.quest) {
     const q = D.QM[s.quest], st = DQ.questState(q), blk = DQ.questBlockers(q), t = D.TOWN[q.town];
-    const btn = st === 'new' ? `<button class="btn primary" data-do="qstart" data-a="${q.id}">Accept quest</button>` : st === 'ready' ? `<button class="btn primary" data-do="qclaim" data-a="${q.id}">Finish the quest</button>` : `<button class="btn" data-do="openquest" data-a="${q.id}">Open in quest log</button>`;
+    const btn = st === 'new' ? `<button class="btn primary" data-do="qstart" data-a="${q.id}">${DQ.acceptLabel(q.id)}</button>` : st === 'ready' ? `<button class="btn primary" data-do="qclaim" data-a="${q.id}">Finish the quest</button>` : `<button class="btn" data-do="openquest" data-a="${q.id}">Open in quest log</button>`;
     return `<section class="panel locked-page fancy" style="--c:${s.col}"><div class="big">${ico(sk)}</div><span class="mq-ribbon">${ico('star')} Main quest</span><h2>Learn ${s.name}</h2><p>${s.blurb}</p>
       <div class="mq-box"><h3>${q.name}</h3><small>${q.giver} · ${t.name}</small><p class="blurb">${q.blurb}</p>
       ${st === 'locked' ? `<div class="reqs">${blk.map(b => `<div class="bad">✗ ${b}</div>`).join('')}</div>` : `<div class="mq-objs">${q.obj.map((o, j) => `<div class="obj"><span>${o.label}</span><span class="mono" ${S().q[q.id] ? `data-b="qtxt:${q.id}:${j}"` : ''}>${S().q[q.id] ? '' : '0 / ' + o.n}</span><span class="bar"><i ${S().q[q.id] ? `data-b="qbar:${q.id}:${j}"` : ''}></i></span></div>`).join('')}</div>`}
@@ -28179,7 +28209,7 @@ UI.V.quests = () => {
     const story=s==='done'?(DQ.questThanks?DQ.questThanks(q):q.thanks||q.blurb):q.blurb;
     const objs=q.obj.map((o,j)=>{const pr=progress.values[j],ok=pr>=o.n;return `<div class="obj ${ok?'ok':''}"><span>${ok?ico('check'):''}${esc(o.label)}${o.ev==='guide'&&!ok&&D.MON[o.key]?` <button class="btn sm obj-go route-icon" data-do="guide" data-a="${o.key}" aria-label="Open field guide" data-tip="text:Open field guide"><span aria-hidden="true">${ico('book')}</span></button>`:''}</span><span class="mono" ${p&&s!=='done'?`data-b="qtxt:${q.id}:${j}"`:''}>${fmt(pr)} / ${fmt(o.n)}</span></div>`;}).join('');
     const blockers=s==='locked'?`<div class="reqs" role="note"><span class="k">Before this story begins</span>${DQ.questBlockers(q).map(b=>`<p>${esc(b)}</p>`).join('')}</div>`:'';
-    const action=s==='new'?`<button class="btn primary" data-do="qstart" data-a="${q.id}">Accept quest</button>`:s==='ready'&&!(q.choices&&!q.main)?`<button class="btn primary" data-do="qclaim" data-a="${q.id}">Return to ${esc(q.giver)}</button>`:s==='active'&&q.obj[progress.index].ev==='openingwork'?`<button class="btn primary quest-go-words" data-do="questcontinue" data-a="${q.id}" data-tip="text:Continue objective: ${esc(q.obj[progress.index].label)}">${UI.activityIcon(DQ.have('log_normal')>=5?'carpentry':'woodcutting')}<span>${esc((DQ.openingStoolStep&&DQ.openingStoolStep()||{}).title||'Make Wren’s stool')}</span></button>`:s==='active'?`<button class="btn primary route-icon" data-do="questcontinue" data-a="${q.id}" aria-label="Continue objective: ${esc(q.obj[progress.index].label)}" data-tip="text:Continue objective: ${esc(q.obj[progress.index].label)}">${UI.objectiveIcon(q,q.obj[progress.index])}</button>`:'';
+    const action=s==='new'?`<button class="btn primary" data-do="qstart" data-a="${q.id}">${DQ.acceptLabel(q.id)}</button>`:s==='ready'&&!(q.choices&&!q.main)?`<button class="btn primary" data-do="qclaim" data-a="${q.id}">Return to ${esc(q.giver)}</button>`:s==='active'&&q.obj[progress.index].ev==='openingwork'?`<button class="btn primary quest-go-words" data-do="questcontinue" data-a="${q.id}" data-tip="text:Continue objective: ${esc(q.obj[progress.index].label)}">${UI.activityIcon(DQ.have('log_normal')>=5?'carpentry':'woodcutting')}<span>${esc((DQ.openingStoolStep&&DQ.openingStoolStep()||{}).title||'Make Wren’s stool')}</span></button>`:s==='active'?`<button class="btn primary route-icon" data-do="questcontinue" data-a="${q.id}" aria-label="Continue objective: ${esc(q.obj[progress.index].label)}" data-tip="text:Continue objective: ${esc(q.obj[progress.index].label)}">${UI.objectiveIcon(q,q.obj[progress.index])}</button>`:'';
     const active = s==='active', top = active||(s==='ready'&&!(q.choices&&!q.main));
     const next = active ? `<div class="quest-next"><span class="k">Next objective</span><b data-b="qsummary:${q.id}">${esc(UI.questSummary(q))}</b></div>` : '';
     const actions = `<div class="quest-actions${top?' quest-active-actions':''}">${next}${action}</div>`;
@@ -30669,7 +30699,7 @@ UI.renderPins = () => {
   box.innerHTML = `<div class="pinbar">${ids.map(id => {
     const q = D.QM[id], st = DQ.questState(q), p = S().q[id], i = q.obj.findIndex((o, j) => DQ.objProg(q, p, j) < o.n), o = q.obj[Math.max(0, i)];
     const sk = q.main && D.SK[q.unlocks];
-    const btn = st === 'new' ? `<button class="btn sm primary" data-do="qstart" data-a="${id}">Accept quest</button>` : st === 'ready' ? `<button class="btn sm primary" data-do="qclaim" data-a="${id}">Claim</button>` : `<button class="btn sm" data-do="questcontinue" data-a="${id}">Go ${ico('arrow')}</button>`;
+    const btn = st === 'new' ? `<button class="btn sm primary" data-do="qstart" data-a="${id}">${DQ.acceptLabel(id)}</button>` : st === 'ready' ? `<button class="btn sm primary" data-do="qclaim" data-a="${id}">Claim</button>` : `<button class="btn sm" data-do="questcontinue" data-a="${id}">Go ${ico('arrow')}</button>`;
     return `<div class="pin ${q.main ? 'main' : ''} ${st}" style="${sk ? `--c:${sk.col}` : ''}"><button class="pin-t" data-do="openquest" data-a="${id}">${q.main ? ico('star') : ico('quest')}<b>${q.name}</b>${suggest ? '<small>Suggested</small>' : ''}</button>
       <div class="pin-o"><span class="sm">${st === 'ready' ? 'All done! Claim your reward.' : st === 'new' ? `${q.giver}, ${D.TOWN[q.town].name}${sk ? ` · teaches ${sk.name}` : ''}` : o.label}</span>${st === 'active' ? `<span class="pin-p"><span class="bar"><i data-b="qbar:${id}:${i}"></i></span><small class="mono" data-b="qtxt:${id}:${i}"></small></span>` : ''}</div>
       ${btn}${suggest ? '' : `<button class="pin-x" data-do="unpin" data-a="${id}" aria-label="Unpin" data-tip="text:Unpin">${ico('close')}</button>`}</div>`;
@@ -33400,7 +33430,7 @@ function completeProject(id) {
 const proceedsInterval = 5 * 60000;
 DQ.villageProceeds = (now = Date.now()) => S().villageProceedsAt ?
   Math.max(0, Math.floor((now - S().villageProceedsAt) / proceedsInterval)) : 0;
-const actionHtml = next => `<button class="btn primary" data-do="${next.action}" data-a="${next.a || ''}" data-b="${next.b || ''}">${next.action==='qstart'?'Accept quest':esc(next.title)}</button>`;
+const actionHtml = next => `<button class="btn primary" data-do="${next.action}" data-a="${next.a || ''}" data-b="${next.b || ''}">${next.action==='qstart'?DQ.acceptLabel(next.a):esc(next.title)}</button>`;
 const pinButton = (id, small) => { const on = S().pinnedProject === id, word = on ? 'Unpin project' : 'Pin project';
   return small ? `<button class="btn sm icon-only project-pin-btn" data-do="pinproject" data-a="${id}" aria-pressed="${on}" aria-label="${word}" data-tip="text:${word}">${ico('pin')}</button>`
     : `<button class="btn sm" data-do="pinproject" data-a="${id}" aria-pressed="${on}">${ico('pin')}${word}</button>`; };
@@ -33741,7 +33771,7 @@ UI.render = fresh => {
   const r = UI.returnTo; if (!r) return;
   if (r.page === UI.view) { UI.returnTo = null; return; }
   if (!bar || bar.querySelector('.returnbar')) return;
-  bar.insertAdjacentHTML('afterbegin', `<div class="returnbar" role="navigation" aria-label="Return"><button class="btn sm skill-route" data-do="routeback" aria-label="Return to ${esc(r.label)}" data-tip="text:Return to ${esc(r.label)}">${UI.activityIcon(r.page)}<span>${esc(r.label)}</span></button></div>`);
+  bar.insertAdjacentHTML('afterbegin', `<div class="returnbar" role="navigation" aria-label="Return"><button class="btn sm skill-route" data-do="routeback" aria-label="Back to ${esc(r.label)}">${UI.activityIcon(r.page)}<span>Back to ${esc(r.label)}</span></button></div>`);
   /* no dismiss cross (owner, 7 Dec 2026: "a random cross that's not only out of its box but also does nothing"): the bar
      already goes when you use the menus or arrive back */
 };
@@ -34307,9 +34337,10 @@ DQ.initGuides=()=>{
   if(DQ.totalXp()>0||S().playtime>60000)t.done.intro=true;
   t.version=1;
 };
+const pageLesson=page=>page==='combat'&&DQ.weaponStyle()==='ranged'?'ranged':page==='brewery'?'herbalism':page;
 DQ.lessonForPage=page=>{
   DQ.initGuides();
-  const skill=page==='combat'&&DQ.weaponStyle()==='ranged'?'ranged':page==='brewery'?'herbalism':page;
+  const skill=pageLesson(page);
   if(!lessons[skill]||S().tut.done['lesson:'+skill])return null;
   if(S().tut.hidden&&!S().seen['tutorial:'+skill])return null;
   if(D.SK[skill]&&!DQ.skillUnlocked(skill))return null;
@@ -34329,11 +34360,18 @@ UI.render=fresh=>{
      experience something is gone (the museum, the field guide etc)"; supersedes Part B's Help-button-only rule). Same
      content as Help; seen once, then only on Help. Settings → Help & learning can switch guides off. */
   if(fresh!==false&&UI.view!==firstSeenView){firstSeenView=UI.view;const L=DQ.lessonForPage(UI.view);
-    if(L&&DQ.unlockRevealsOn&&DQ.unlockRevealsOn()&&DQ.allowAutomaticReveal&&DQ.allowAutomaticReveal()){DQ.acknowledgeLesson(L.id);
-      setTimeout(()=>{if(document.querySelector('.modal'))return;DQ.modal({title:L.title,wide:true,body:L.steps?`<div class="first-visit fv-visual">${DQ.lessonSteps(L)}</div>`:`<div class="first-visit">${L.text?`<p>${DQ.esc(L.text)}</p>`:''}${L.towards?`<p>${DQ.esc(L.towards)}</p>`:''}${L.goal?`<p><b>Try this:</b> ${DQ.esc(L.goal)}</p>`:''}</div>`,actions:[{label:'Got it',primary:true}]});},250);}}
+    if(L&&DQ.unlockRevealsOn&&DQ.unlockRevealsOn()&&DQ.allowAutomaticReveal&&DQ.allowAutomaticReveal()){DQ.acknowledgeLesson(L.id);S().tut.inline=L.id;DQ.save();}}
+  /* the guide sits on the page under its main action, never over it (owner, 18 Dec 2026: "teach Fishing alongside the
+     Shrimp action instead of covering it with a modal"), until Got it tucks it away; Help keeps the full text */
+  const open=S().tut.inline;
+  if(open&&open===pageLesson(UI.view)&&lessons[open]&&!view.querySelector('.fv-inline')){const L=lessons[open];
+    const html=`<section class="fv-inline" aria-label="${DQ.esc(L.title)} guide"><div class="fv-inline-head"><span class="fv-inline-k">New to ${DQ.esc(L.title)}</span><button class="btn sm" data-do="tuckguide" data-a="${open}">Got it</button></div>${L.steps?DQ.lessonSteps(L):`<p class="fv-inline-p">${DQ.esc([L.text,L.goal&&'Try this: '+L.goal].filter(Boolean).join(' '))}</p>`}</section>`;
+    const act=view.querySelector('.activity-actions [data-do="act"],[data-do="act"].task-primary,[data-do="act"]'),after=act&&(act.closest('.activity-actions')||act),home=view.querySelector('.panel');
+    if(after)after.insertAdjacentHTML('afterend',html);else if(home)home.insertAdjacentHTML('beforeend',html);else view.insertAdjacentHTML('beforeend',html);}
 };
 let firstSeenView=null;
 Object.assign(UI.DO,{
+  tuckguide:()=>{delete S().tut.inline;DQ.save();document.querySelector('#view .fv-inline')?.remove();},
   introskip:()=>{S().tut.done.intro=true;DQ.save();UI.render(false);},
   introstart:()=>{S().tut.done.intro=true;DQ.save();if(DQ.questState(D.QM.first_steps)==='new')DQ.startQuest('first_steps');if(!DQ.openingChoiceRequired?.())DQ.go('fishing');},
   resetguides:()=>{S().tut={...S().tut,done:{},hidden:false,version:1,restarted:true};DQ.save();DQ.go('overview');UI.render(false);},
@@ -61200,7 +61238,7 @@ const homeGlance = () => {
  /* a checklist step (boss_checklist.js): its first open item is the main action, then Skip; the list sits in the card */
  const todo = next.checklist && next.checklist.items.find(i => !i.done && i.action);
  const button = next.checklist ? `${todo ? `<button class="btn primary" data-do="${todo.action.do}" data-a="${esc(todo.action.a)}">${esc(todo.key === 'armour' || todo.key === 'ability' ? todo.label : todo.action.text)}</button>` : ''}<button class="btn" data-do="bossprepskip" data-a="${esc(next.a || '')}">Skip checks</button>`
-   : `<button class="btn primary" data-do="${next.action}" data-a="${esc(next.a || '')}" data-b="${esc(next.b || '')}">${next.action === 'qstart' ? 'Accept quest' /* every acceptance says Accept quest (27 Nov 2026 audit) */ : esc(next.title)}</button>`;
+   : `<button class="btn primary" data-do="${next.action}" data-a="${esc(next.a || '')}" data-b="${esc(next.b || '')}">${next.action === 'qstart' ? DQ.acceptLabel(next.a) /* every acceptance says Accept quest (27 Nov 2026 audit) */ : esc(next.title)}</button>`;
  const count = S().inbox?.length || 0;
  const local = (town.id !== 'willowbrook' || S().q.goblin_menace?.s === 'done') && Q.closestRestoration();
  /* decisions waiting: one sign on Home that opens the first (Q.homeDecisionsHtml) */
@@ -71171,6 +71209,8 @@ Q.applyOpeningRoute = () => {
 /* the route the hero chose (kitchen or timber), or null before the choice */
 Q.openingRouteId = () => { const id = S()?.choices?.openingPriority; return routes[id] ? id : null; };
 Q.openingChoiceRequired = () => !S().q.first_steps && !routes[S().choices?.openingPriority];
+/* First Steps opens Mabel's and Wren's choice rather than accepting at once, so its button says so (owner, 18 Dec 2026) */
+Q.acceptLabel = id => id === 'first_steps' && S() && Q.openingChoiceRequired() ? 'Choose your first job' : 'Accept quest';
 /* the first fork (owner, 7 Dec 2026: "could use more width on the page and it be more obvious why it's a choice"): two
    cards side by side, one line saying it is one or the other, and each card's own Accept quest */
 UI.DO.openingchoice = () => Q.modal({ wide: true, title:'Where can you help first?', body:`<p class="muse-fork-lead">Wren has timber to replace and Mabel has hungry people to feed. <b>Pick one to start.</b> Each leaves you something to keep.</p><div class="muse-choices muse-fork">${Object.entries(routes).map(([id,r]) => `<div class="muse-choice" data-route="${id}">${Q.folkPortrait(r.giver,64)}<b class="mc-name">${r.name}</b><span class="mc-text">${r.text}</span>${Q.forkRewardHtml ? Q.forkRewardHtml(id) : ''}<span class="mc-foot">${Q.skillUnlocked && Q.skillUnlocked('cooking') ? '' : '<small>Teaches basic Cooking</small>'}<button class="btn primary" data-do="openingpick" data-a="${id}" aria-label="Accept quest: ${Q.esc ? Q.esc(r.name) : r.name}">Accept quest</button></span></div>`).join('<span class="muse-or" aria-hidden="true">or</span>')}</div>` });
@@ -77779,12 +77819,15 @@ const modal=Q.modal;Q.modal=(...a)=>{const r=modal(...a);prepare(document.queryS
    Permanent compact row below the menu; the game's own dropdown (UI.dropdown) overlays rather than displacing play; one quest is a plain name. */
 (()=>{const Q=window.DQ,U=Q.ui,D=Q.data;let signature='';
 const art=o=>{const p=Q.objectivePicture?.(o);if(!p)return `<span class="qt-art qt-fallback" aria-hidden="true">${Q.ico('quest')}</span>`;const unknown=p.mon&&!(Q.S.beast?.kills?.[p.mon]>0);const src=p.id&&Q.itemFineUrl?Q.itemFineUrl(p.id,2):p.url;return `<span class="qt-art${unknown?' unknown':''}" aria-hidden="true"><img src="${src}" width="${p.w>=32?p.w:32}" height="${p.h>=32?p.h:32}" alt="" draggable="false"></span>`;};
+/* the quest the row shows: the first pin among accepted quests, else the first accepted */
+const shown=()=>{const qs=accepted(),pins=Q.S?.pins||[];return qs.find(q=>pins[0]===q.id)||qs.find(q=>pins.includes(q.id))||qs[0]||null;};
+U.trackedQuestId=()=>Q.S?shown()?.id||null:null;
 const accepted=()=>D.QUESTS.filter(q=>['active','ready'].includes(Q.questState(q)));
 function update(){const box=document.getElementById('quest-strip');if(!box||!Q.S)return;const qs=accepted(),pins=Q.S.pins||[],q=qs.find(q=>pins[0]===q.id)||qs.find(q=>pins.includes(q.id))||qs[0];
  const sig=JSON.stringify([qs.map(x=>[x.id,Q.questState(x)]),q?.id]);
  if(sig!==signature||!box.firstChild){signature=sig;const focused=box.contains(document.activeElement);box.innerHTML=qs.length?`<div class="qt-choice"><span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span>${qs.length>1&&U.dropdown?U.dropdown({id:'questrow',label:'Quest',value:q.id,act:{do:'qtpick',a:'row'},options:qs.map(x=>({value:x.id,label:x.name,note:Q.questState(x)==='ready'?'Ready to return':''}))}):`<b class="qt-name">${Q.esc(q.name)}</b>`}</div><div class="qt-objectives" aria-live="off"></div><button class="btn" data-do="questcontinue" data-a="${Q.esc(q.id)}">Next step</button><button class="btn" data-do="openquest" data-a="${Q.esc(q.id)}" aria-label="Open tracked quest details">Details</button>`:`<span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span><span class="qt-empty">Your next chapter</span><span class="qt-hint">Accept a quest to track your next steps here.</span><button class="btn" data-do="go" data-a="quests">Find a quest</button>`;if(focused)box.querySelector('.lw-dd-btn,button')?.focus({preventScroll:true});}
  if(!q)box.classList.remove('qt-complete');
- if(q){const progress=U.questProgress(q),target=box.querySelector('.qt-objectives'),ready=progress.state==='ready';const html=ready?`<span class="qt-ready"><span class="qt-ready-icon" aria-hidden="true">${Q.ico('check')}</span><span><b>Quest complete</b><small>Return to ${Q.esc(q.giver)}</small></span></span>`:q.obj.map((o,j)=>{const n=progress.values[j],met=n>=o.n,pct=Math.min(100,n/o.n*100);return `<span class="qt-objective${met?' met':''}" title="${Q.esc(o.label)} - ${Q.fmt(n)}/${Q.fmt(o.n)}">${art(o)}<span class="qt-objective-copy"><span class="qt-objective-line"><span>${Q.esc(o.label)}</span><b>${met?'&#10003; ':''}${Q.fmt(n)}<em>/${Q.fmt(o.n)}</em></b></span><span class="qt-meter" role="progressbar" aria-label="${Q.esc(o.label)}" aria-valuemin="0" aria-valuemax="${o.n}" aria-valuenow="${n}"><i style="width:${pct}%"></i></span></span></span>`;}).join('');box.classList.toggle('qt-complete',ready);if(target.innerHTML!==html)target.innerHTML=html;const action=box.querySelector('[data-do=questcontinue]');const text=ready?'Return to giver':'Next step';if(action.textContent!==text)action.textContent=text;}
+ if(q){const progress=U.questProgress(q),target=box.querySelector('.qt-objectives'),ready=progress.state==='ready';const html=ready?`<span class="qt-ready"><span class="qt-ready-icon" aria-hidden="true">${Q.ico('check')}</span><span><b>Quest complete</b><small>Return to ${Q.esc(q.giver)}</small></span></span>`:(()=>{const now=q.obj.findIndex((o,j)=>progress.values[j]<o.n);return q.obj.map((o,j)=>{const n=progress.values[j],met=n>=o.n,pct=Math.min(100,n/o.n*100);return `<span class="qt-objective${met?' met':''}${j===now?' qt-now':''}"${j===now?' aria-current="step"':''} title="${Q.esc(o.label)} - ${Q.fmt(n)}/${Q.fmt(o.n)}">${art(o)}<span class="qt-objective-copy"><span class="qt-objective-line"><span>${Q.esc(o.label)}</span><b>${met?'&#10003; ':''}${Q.fmt(n)}<em>/${Q.fmt(o.n)}</em></b></span><span class="qt-meter" role="progressbar" aria-label="${Q.esc(o.label)}" aria-valuemin="0" aria-valuemax="${o.n}" aria-valuenow="${n}"><i style="width:${pct}%"></i></span></span></span>`;}).join('');})();box.classList.toggle('qt-complete',ready);if(target.innerHTML!==html)target.innerHTML=html;const action=box.querySelector('[data-do=questcontinue]');const text=ready?'Return to giver':'Next step';if(action.textContent!==text)action.textContent=text;}
  U.prepareControlLanguage?.();}
 // Replaces old multi-chip pins; retain the project tracker's independent hook.
 U.renderPins=()=>{const pins=document.getElementById('pins');if(pins)pins.replaceChildren();update();U.renderTracker?.();};
@@ -77805,7 +77848,7 @@ const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
 const commit=sets('poke resetguides combatequip housebuy yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight huntgo farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
 const select=sets('barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab voyagemode coltab achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore collectiontitle dailyroute dailyerrands planfoodfish folk guidemore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips sailingdock guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const nav=sets('tuckguide farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore collectiontitle dailyroute dailyerrands planfoodfish folk guidemore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips sailingdock guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.tnav')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';

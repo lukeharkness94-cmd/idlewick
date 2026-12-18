@@ -51,6 +51,8 @@ Q.applyOpeningRoute = () => {
 /* the route the hero chose (kitchen or timber), or null before the choice */
 Q.openingRouteId = () => { const id = S()?.choices?.openingPriority; return routes[id] ? id : null; };
 Q.openingChoiceRequired = () => !S().q.first_steps && !routes[S().choices?.openingPriority];
+/* First Steps opens Mabel's and Wren's choice rather than accepting at once, so its button says so (owner, 18 Dec 2026) */
+Q.acceptLabel = id => id === 'first_steps' && S() && Q.openingChoiceRequired() ? 'Choose your first job' : 'Accept quest';
 /* the first fork (owner, 7 Dec 2026: "could use more width on the page and it be more obvious why it's a choice"): two
    cards side by side, one line saying it is one or the other, and each card's own Accept quest */
 UI.DO.openingchoice = () => Q.modal({ wide: true, title:'Where can you help first?', body:`<p class="muse-fork-lead">Wren has timber to replace and Mabel has hungry people to feed. <b>Pick one to start.</b> Each leaves you something to keep.</p><div class="muse-choices muse-fork">${Object.entries(routes).map(([id,r]) => `<div class="muse-choice" data-route="${id}">${Q.folkPortrait(r.giver,64)}<b class="mc-name">${r.name}</b><span class="mc-text">${r.text}</span>${Q.forkRewardHtml ? Q.forkRewardHtml(id) : ''}<span class="mc-foot">${Q.skillUnlocked && Q.skillUnlocked('cooking') ? '' : '<small>Teaches basic Cooking</small>'}<button class="btn primary" data-do="openingpick" data-a="${id}" aria-label="Accept quest: ${Q.esc ? Q.esc(r.name) : r.name}">Accept quest</button></span></div>`).join('<span class="muse-or" aria-hidden="true">or</span>')}</div>` });

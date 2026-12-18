@@ -81,9 +81,10 @@ DQ.initGuides=()=>{
   if(DQ.totalXp()>0||S().playtime>60000)t.done.intro=true;
   t.version=1;
 };
+const pageLesson=page=>page==='combat'&&DQ.weaponStyle()==='ranged'?'ranged':page==='brewery'?'herbalism':page;
 DQ.lessonForPage=page=>{
   DQ.initGuides();
-  const skill=page==='combat'&&DQ.weaponStyle()==='ranged'?'ranged':page==='brewery'?'herbalism':page;
+  const skill=pageLesson(page);
   if(!lessons[skill]||S().tut.done['lesson:'+skill])return null;
   if(S().tut.hidden&&!S().seen['tutorial:'+skill])return null;
   if(D.SK[skill]&&!DQ.skillUnlocked(skill))return null;
@@ -103,11 +104,18 @@ UI.render=fresh=>{
      experience something is gone (the museum, the field guide etc)"; supersedes Part B's Help-button-only rule). Same
      content as Help; seen once, then only on Help. Settings → Help & learning can switch guides off. */
   if(fresh!==false&&UI.view!==firstSeenView){firstSeenView=UI.view;const L=DQ.lessonForPage(UI.view);
-    if(L&&DQ.unlockRevealsOn&&DQ.unlockRevealsOn()&&DQ.allowAutomaticReveal&&DQ.allowAutomaticReveal()){DQ.acknowledgeLesson(L.id);
-      setTimeout(()=>{if(document.querySelector('.modal'))return;DQ.modal({title:L.title,wide:true,body:L.steps?`<div class="first-visit fv-visual">${DQ.lessonSteps(L)}</div>`:`<div class="first-visit">${L.text?`<p>${DQ.esc(L.text)}</p>`:''}${L.towards?`<p>${DQ.esc(L.towards)}</p>`:''}${L.goal?`<p><b>Try this:</b> ${DQ.esc(L.goal)}</p>`:''}</div>`,actions:[{label:'Got it',primary:true}]});},250);}}
+    if(L&&DQ.unlockRevealsOn&&DQ.unlockRevealsOn()&&DQ.allowAutomaticReveal&&DQ.allowAutomaticReveal()){DQ.acknowledgeLesson(L.id);S().tut.inline=L.id;DQ.save();}}
+  /* the guide sits on the page under its main action, never over it (owner, 18 Dec 2026: "teach Fishing alongside the
+     Shrimp action instead of covering it with a modal"), until Got it tucks it away; Help keeps the full text */
+  const open=S().tut.inline;
+  if(open&&open===pageLesson(UI.view)&&lessons[open]&&!view.querySelector('.fv-inline')){const L=lessons[open];
+    const html=`<section class="fv-inline" aria-label="${DQ.esc(L.title)} guide"><div class="fv-inline-head"><span class="fv-inline-k">New to ${DQ.esc(L.title)}</span><button class="btn sm" data-do="tuckguide" data-a="${open}">Got it</button></div>${L.steps?DQ.lessonSteps(L):`<p class="fv-inline-p">${DQ.esc([L.text,L.goal&&'Try this: '+L.goal].filter(Boolean).join(' '))}</p>`}</section>`;
+    const act=view.querySelector('.activity-actions [data-do="act"],[data-do="act"].task-primary,[data-do="act"]'),after=act&&(act.closest('.activity-actions')||act),home=view.querySelector('.panel');
+    if(after)after.insertAdjacentHTML('afterend',html);else if(home)home.insertAdjacentHTML('beforeend',html);else view.insertAdjacentHTML('beforeend',html);}
 };
 let firstSeenView=null;
 Object.assign(UI.DO,{
+  tuckguide:()=>{delete S().tut.inline;DQ.save();document.querySelector('#view .fv-inline')?.remove();},
   introskip:()=>{S().tut.done.intro=true;DQ.save();UI.render(false);},
   introstart:()=>{S().tut.done.intro=true;DQ.save();if(DQ.questState(D.QM.first_steps)==='new')DQ.startQuest('first_steps');if(!DQ.openingChoiceRequired?.())DQ.go('fishing');},
   resetguides:()=>{S().tut={...S().tut,done:{},hidden:false,version:1,restarted:true};DQ.save();DQ.go('overview');UI.render(false);},

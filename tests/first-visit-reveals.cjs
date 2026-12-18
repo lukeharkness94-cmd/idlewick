@@ -19,17 +19,19 @@ const path = require('node:path');
     await p.evaluate(() => DQ.closeModal());
     /* first visit to the museum */
     await p.evaluate(() => { DQ.go('museum'); DQ.ui.render(true); });
-    await p.waitForSelector('.modal .first-visit', { timeout: 3000 });
-    const title = await p.locator('.modal h2').first().innerText();
+    /* the guide sits on the page under its main action, not in a pop-up (owner, 18 Dec 2026) */
+    await p.waitForSelector('#view .fv-inline', { timeout: 3000 });
+    assert.equal(await p.locator('.modal .first-visit').count(), 0, 'no pop-up guide');
+    const title = await p.locator('#view .fv-inline-k').innerText();
     assert.match(title, /museum/i);
     if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'first-visit-museum.png') });
-    await p.evaluate(() => DQ.closeModal());
+    await p.locator('#view .fv-inline [data-do=tuckguide]').click();
     await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); DQ.go('museum'); DQ.ui.render(true); });
     await p.waitForTimeout(600);
-    assert.equal(await p.locator('.modal .first-visit').count(), 0, 'shown once');
+    assert.equal(await p.locator('#view .fv-inline').count(), 0, 'shown once');
     /* the field guide's first visit too */
     await p.evaluate(() => { DQ.go('bestiary'); DQ.ui.render(true); });
-    await p.waitForSelector('.modal .first-visit', { timeout: 3000 }); await p.evaluate(() => DQ.closeModal());
+    await p.waitForSelector('#view .fv-inline', { timeout: 3000 }); await p.locator('#view .fv-inline [data-do=tuckguide]').click();
     /* Settings Off stops unlock pop-ups */
     await p.evaluate(() => { DQ.S.settings.unlockReveals = false; DQ.S.settings.unlockRevealsChosen = true; DQ.notify({ kind: 'unlock', key: 'unlock:farming', icon: 'farming', title: 'Farming unlocked', text: 'Grow things.', sound: false }); });
     await p.waitForTimeout(400);

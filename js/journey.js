@@ -380,7 +380,7 @@ function completeProject(id) {
 const proceedsInterval = 5 * 60000;
 DQ.villageProceeds = (now = Date.now()) => S().villageProceedsAt ?
   Math.max(0, Math.floor((now - S().villageProceedsAt) / proceedsInterval)) : 0;
-const actionHtml = next => `<button class="btn primary" data-do="${next.action}" data-a="${next.a || ''}" data-b="${next.b || ''}">${next.action==='qstart'?'Accept quest':esc(next.title)}</button>`;
+const actionHtml = next => `<button class="btn primary" data-do="${next.action}" data-a="${next.a || ''}" data-b="${next.b || ''}">${next.action==='qstart'?DQ.acceptLabel(next.a):esc(next.title)}</button>`;
 const pinButton = (id, small) => { const on = S().pinnedProject === id, word = on ? 'Unpin project' : 'Pin project';
   return small ? `<button class="btn sm icon-only project-pin-btn" data-do="pinproject" data-a="${id}" aria-pressed="${on}" aria-label="${word}" data-tip="text:${word}">${ico('pin')}</button>`
     : `<button class="btn sm" data-do="pinproject" data-a="${id}" aria-pressed="${on}">${ico('pin')}${word}</button>`; };

@@ -61,8 +61,8 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     const smithPage = await p.evaluate(() => DQ.data.SK.smithing.page);
     assert.equal(await p.evaluate(() => DQ.ui.view), smithPage, 'Try it now goes there');
     assert.equal(await p.evaluate(() => window.__rnd), 0, 'no Math.random while it shows');
-    /* 3 the field guide's first entry */
-    await p.evaluate(() => { for (let i = 0; i < 4; i++) DQ.closeModal(); DQ.go('fishing'); for (let i = 0; i < 25; i++) DQ.mastTick({ kind: 'fish', id: 'shrimp' }); });
+    /* 3 the field guide's first entry (held until First Steps is done, owner 18 Dec 2026, so it is done here) */
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) DQ.closeModal(); DQ.S.q.first_steps = { s: 'done', p: [] }; DQ.go('fishing'); for (let i = 0; i < 25; i++) DQ.mastTick({ kind: 'fish', id: 'shrimp' }); });
     await p.waitForSelector('.unlock-moment');
     assert.equal(await p.locator('.um-ribbon').innerText(), 'Field guide'); assert.equal(await p.locator('.um-name').innerText(), 'Shrimp');
     assert.match(await p.locator('.um-line').innerText(), /Every time you catch it/);
