@@ -95,6 +95,9 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 18 Dec — ChatGPT's six-step prompt, one step a check-in: First Steps fixed; quest choices that changed nothing
+  removed; unlock dots and waiting system moments; Farming → Processing; weapons made your own (grips, masterworks,
+  `tests/custom-weapons.cjs`). Step 6 (modular axes and pickaxes) waits for the owner's "next".
 - 18 Dec — Rules reconciled with the 16 Dec work; this handoff trimmed and the history moved to the archive.
 - 16 Dec — Approved visual audit rollout; adaptive boss information; boss portrait and entry checklist; illustrated
   quest strip; global controls and the permanent quest row; shared action language; farming and crafting grouping;

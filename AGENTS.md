@@ -1076,6 +1076,18 @@ dated line to the history file.
   smithed piece of its wear level, never a tier ahead; its worth is the look and the find. **Food is a strict
   ladder** (owner, 4 Dec): each fish heals one more than the one before it in Cooking order (shrimp 3 to ghostfin 31),
   so a later catch is never worse food than an earlier one; a new food takes its place on the ladder.
+- **Weapons made your own** (owner, 18 Dec 2026; `js/custom_weapons.js`, `js/pixel_custom_weapons.js`,
+  `tests/custom-weapons.cjs`): every smithed or crafted weapon on the standard ladders (bronze to astral, normal to
+  elder, the fine bridges; never named, infused or hornbow) takes a grip of oak, willow, maple, yew, magic or elder
+  wood (a handle on swords, daggers, warhammers and knives, a stock on bows and crossbows, a haft on staves and wands)
+  and a masterwork finish. Each build is its own item (`<base>__<wood>`, `__mw`) with the base's stats, level, kind
+  and rarity, its own name ("Masterwork iron sword (oak handle)") and its own drawing, the grip and gilt drawn over the
+  base's. A grip is chosen on the recipe (two planks a weapon, `S.forgeGrip`) or refitted onto any copy held, worn or
+  banked (two planks; back to plain is free); the finish is paid once (5× the weapon's shop price and two of its
+  metal's bars) and needs the anvil for its tier (`D.CUSTOM_WEAPON.anvil`); both keep the copy's inscription and save
+  together or not at all. A grip heals in ordinary fights (`D.GRIPS`: oak 1 HP every 5 wins up to elder 3 every 3,
+  never above full, `S.grip`); the finish is +5% combat XP in ordinary fights. Neither adds damage or works against a
+  boss, mini-boss, tower or champion. A shop's weapon links to its recipe.
 - **Every item has a use** (owner, 29 Nov: "I want no item in this game to not be useable in at least one way"): beyond
   selling, each item is worn, eaten, planted, opened or hatched, or is an input to a recipe, building, furniture,
   restoration, quest, lure, capture tool or bait, boat or trap. New depth (rare finds, new materials) must feed something

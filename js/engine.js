@@ -528,10 +528,13 @@ function recipeDone(r) {
   if (r.burn && !(taster && DQ.act && DQ.act.count === 1) && chance(Math.min(.92, DQ.burnChance(r) * DQ.pace().risk * (taster ? .75 : 1)))) { DQ.grant('burnt'); S().stats.burn++; DQ.floatAt(document.querySelector('.card.active'), 'Burnt!', '#e2574c'); DQ.sfx('hurt'); }
   else {
     const dbl = !r.once && chance(DQ.dblChance(r.skill) + (DQ.mastExtra ? DQ.mastExtra('recipe', r.id) : 0)) ? 2 : 1;
-    Object.entries(r.out).forEach(([k, n]) => DQ.grant(k, n * dbl));
+    /* what the recipe makes this time (js/custom_weapons.js: a weapon forged with a fitted handle); the quest event below
+       still names the recipe's own output */
+    const out = DQ.recipeOut ? DQ.recipeOut(r) : r.out, outShown = Object.keys(out)[0];
+    Object.entries(out).forEach(([k, n]) => DQ.grant(k, n * dbl));
     if (DQ.trick && DQ.trick('bellows') && r.skill === 'smithing' && r.tab === 'Bars' && chance(.1)) { fxHit('bellows'); Object.entries(r.out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('an extra bar!'); }
-    if (!r.once && DQ.trick && DQ.trick('echo') && chance(1 / 20)) { fxHit('echo'); Object.entries(r.out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('echo! a free one'); }
-    const x = DQ.addXp(r.skill, r.xp); floatXp(r.skill, x); floatItem(outId, r.out[outId] * dbl);
+    if (!r.once && DQ.trick && DQ.trick('echo') && chance(1 / 20)) { fxHit('echo'); Object.entries(out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('echo! a free one'); }
+    const x = DQ.addXp(r.skill, r.xp); floatXp(r.skill, x); floatItem(outShown, out[outShown] * dbl);
     S().stats[r.ev] = (S().stats[r.ev]||0)+1; DQ.qev(r.ev, outId, 1); DQ.petRoll('skill', r.skill); DQ.sfx({ cooking: 'sizzle', smithing: 'anvil', crafting: 'stitch', herbalism:'sizzle', enchanting:'cast', exploration:'start', carpentry:'wood', farming:'grind' }[r.skill]);
   }
   const made = DQ.act ? DQ.act.count : 0;

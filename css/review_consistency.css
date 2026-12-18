@@ -151,3 +151,33 @@
 }}
 /* The farm's Processing tab (18 Dec 2026): the farm header sits above the bench's left-to-right workspace */
 :root:root:root #view>.farm-estate.farm-processing{flex:none!important;height:auto!important;min-height:0!important;margin-bottom:10px}
+/* weapons made your own (js/custom_weapons.js, Step 5): Forge your own and Your copies on one row, Refit and
+   Masterwork side by side under them, each a white box; layer pictures at 64 px */
+:root #view .custom-weapon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:2px 0 12px;align-items:start}
+:root #view .custom-weapon>.cw-none{grid-column:2;margin:0;align-self:center}
+:root #view .custom-weapon h3{margin:0}
+:root #view .custom-weapon :is(.cw-forge,.cw-copies,.cw-act){background:var(--act-fill);border:1px solid #9aa0a6;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+:root #view .custom-weapon .cw-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+:root #view .custom-weapon .cw-line{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+:root #view .custom-weapon .cw-list{display:flex;flex-wrap:wrap;gap:8px;max-height:176px;overflow:auto;padding:4px}
+:root #view .custom-weapon .cw-copy{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:8px;border:1px solid #9aa0a6;background:#fff;text-align:left;min-width:0}
+:root #view .custom-weapon .cw-copy.selected{background:var(--nav-on);box-shadow:inset 0 0 0 2px #4d7394}
+:root #view .custom-weapon .cw-copy span{display:flex;flex-direction:column}
+:root #view .custom-weapon .cw-copy b{font:600 var(--fs-label)/1.2 var(--f-body)}
+:root #view .custom-weapon .cw-copy small,:root #view .custom-weapon .cw-layer small{font-size:var(--fs-meta)}
+:root #view .custom-weapon img.cw-pic,:root #view .custom-weapon .cw-layer img{width:64px;height:64px;image-rendering:pixelated;flex:none}
+:root #view .custom-weapon .cw-layers{display:flex;align-items:flex-start;gap:4px;flex-wrap:wrap}
+:root #view .custom-weapon .cw-layer{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px}
+:root #view .custom-weapon .cw-plus{align-self:center;margin-top:-16px;font:700 var(--fs-label)/1 var(--f-body);color:var(--mute)}
+:root #view .custom-weapon .cw-diff{margin:0;padding-left:18px;font-size:var(--fs-body)}
+:root #view .custom-weapon .cw-buy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+:root #view .custom-weapon .cw-free{font-weight:600}
+/* a weapon's recipe carries the forge, refit and finish boxes: its details scroll inside the panel, under the name,
+   progress and Make button, so the page itself never scrolls them away (AGENTS.md, Nothing you act on scrolls away) */
+@layer journal{
+:root:root:root:root:root #view:has(.custom-weapon){overflow:hidden!important}
+:root:root:root:root:root #view:has(.custom-weapon)>.activity-workspace{height:100%!important;min-height:0!important;flex:1 1 auto!important}
+:root:root:root:root:root #view:has(.custom-weapon) :is(.workspace-focus,.activity-stage){min-height:0!important;max-height:100%!important;overflow:hidden!important}
+:root:root:root:root:root #view:has(.custom-weapon) .activity-stage>.activity-caption{min-height:0!important;flex:1 1 auto!important;overflow:hidden!important}
+:root:root:root:root:root #view:has(.custom-weapon) .activity-caption>.activity-detail{min-height:0!important;flex:1 1 auto!important;overflow-y:auto!important;padding-right:8px;scrollbar-gutter:stable}
+}

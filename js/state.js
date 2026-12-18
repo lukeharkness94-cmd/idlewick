@@ -104,6 +104,9 @@ function candidateState(o) {
   checkShape(o, base);
   /* an item the game no longer has (AGENTS.md, fresh-start design: content kept only for old saves is removed) is dropped
      quietly so the save still loads */
+  /* items defined from their id (js/custom_weapons.js: a weapon with a fitted handle or a masterwork finish) are made
+     before unknown ids are dropped; none registered, nothing happens */
+  for (const pre of DQ.savePrechecks || []) pre(o);
   for (const bag of [o.inv, o.bank]) if (record(bag)) for (const id of Object.keys(bag)) if (!(id in D.ITEMS)) delete bag[id];
   for (const [values, definitions] of [[o.xp, D.SK], [o.inv || {}, D.ITEMS], [o.bank || {}, D.ITEMS]]) {
     for (const [id, n] of Object.entries(values)) {
