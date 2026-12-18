@@ -528,9 +528,9 @@ dated line to the history file.
 - **The project tracker** (owner, 14 Dec 2026: the approved Project Tracker, built to its reference screens;
   `js/project_tracker.js`, `css/project_tracker.css`, `js/activity_refine.js`): the pinned restoration
   (`S.pinnedProject`) is one strip under the quest row, above the page tabs, on every page: its town over
-  its name (a click opens the town's other projects to pick from), one passive item and count per cost in the project's order (held or
-  delivered / required, a bar, green once covered, substitutes counted), a separate source button on the right
-  that selects its source without starting work,
+  its name (a click opens the town's other projects to pick from), one item and count per cost in the project's order (held or
+  delivered / required, a bar, green once covered, substitutes counted), each the route to its source (a click
+  selects it without starting work; not clickable, saying what unlocks it, when there is none to reach),
   and View project (Ready to deliver once everything is in hand, Restored when done; another town asks before travelling).
   Nothing pinned, no strip and no space. Activity lists carry Search this list, Unlocked and the tips button, and the
   selected task shows its skill's level, Perks and XP above Uses, whose project line is the real shortfall ("8 more
@@ -620,8 +620,11 @@ dated line to the history file.
   card after `DQ.TIP_FULL_MS` (500 ms); holding Shift, or reaching it by keyboard, shows it all at once. Cards carry a
   picture, a name and one state; chances, uses, sources and lore live in the tooltip or the selected detail.
 - **Tooltips are passive**: never clickable; source/use icons inside them have no handlers or tab stops; Escape
-  dismisses and touch-hold works. Requirements are plain named counts (`held / required`) with a real button for the
-  source route (needs.js, item_navigation.js).
+  dismisses and touch-hold works. Requirements are plain named counts (`held / required`, green enough, red short), and
+  the thing needed is itself the route (owner, 18 Dec 2026: no skill button beside it; `UI.needTile`, `UI.needLink`,
+  `DQ.sourceReach`): its hover says where it comes from ("Iron bar: 20 / 2. Smelt it in Smithing (level 15). Click to
+  go there.") and a click selects that source without starting it; with no source the hero can work now it is not
+  clickable and its hover says what unlocks one ("Learn Carpentry first", "Mine Iron ore first").
 - **Pop-ups** open at their top (`DQ.modal` focuses with `preventScroll`). **One notification hierarchy** (owner, 7 Dec
   2026: "Big moments get full pop-ups; everyday things get small side toasts; never a notification bar"; js/fx.js
   `DQ.NOTE_TIERS`, `tests/note-tiers.cjs`): every note has exactly one tier, the first row of the table its key matches.
@@ -804,7 +807,7 @@ dated line to the history file.
   required inputs**: requirements say Potato, Raw sardine, etc. with an exact route; a production level alone never
   reveals a recipe whose ingredients are undiscovered (`DQ.itemDiscovered`, `DQ.recipeDiscovery`); acquisition history
   survives use and sale. Next-unlock previews name real perks or say nothing (`UI.unlockShort`).
-- **A label and its picture read as a sentence** (owner, 12 Dec 2026: "Make it look more like a natural sentence ... apply that rule across every sample like this"): where a small box pairs a label with one thing's picture, it reads "Label: **Name**" in ordinary word spacing with the picture after the words: the Produces tray ("Produces: **Logs**"), the rare find chip ("Rare find: **???**" until found), the best-time chip ("Best time: **Dawn**", "Best weather: **Rain**") and the heaviest-catch chip ("Heaviest: **2.1 kg**"). Item pictures carry passive tooltips. Never turn one into a button just because it references an item. Show requirements with the item name and held / needed counts aligned left and a separate source skill button on the right (js/needs.js). A silhouette is never named, alt text included. Panel titles carry their place in the title itself ("Where to fight in Willowbrook", "Goblin · Meadow Path"), never a loose caption above it.
+- **A label and its picture read as a sentence** (owner, 12 Dec 2026: "Make it look more like a natural sentence ... apply that rule across every sample like this"): where a small box pairs a label with one thing's picture, it reads "Label: **Name**" in ordinary word spacing with the picture after the words: the Produces tray ("Produces: **Logs**"), the rare find chip ("Rare find: **???**" until found), the best-time chip ("Best time: **Dawn**", "Best weather: **Rain**") and the heaviest-catch chip ("Heaviest: **2.1 kg**"). Item pictures carry passive tooltips. Never turn one into a button just because it references an item. Show requirements with the item name and held / needed counts aligned left; the requirement itself is the route to its source (js/needs.js), never a separate skill button. A silhouette is never named, alt text included. Panel titles carry their place in the title itself ("Where to fight in Willowbrook", "Goblin · Meadow Path"), never a loose caption above it.
 - **Icon-first navigation**: recognisable activity/item icons with accessible labels instead of repeated Go/Find/Make
   captions (`UI.activityIcon`, `UI.routeChip`); routes select the exact target (even a locked card, with explicit
   travel and a way back where needed; `UI.revealCard` scrolls only the list) and never start, spend or claim anything.

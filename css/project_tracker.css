@@ -114,3 +114,12 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root[data-project-tracker][data-project-tracker] #rw-strip .rw-open{flex:1 1 100%!important;justify-content:center;margin-left:0!important}
 }
 }
+
+/* the need itself is the route (18 Dec 2026): same tile as before, a hover ring says it can be clicked */
+@layer journal{
+html:root:root body #rw-strip button.rw-need.rw-go{appearance:none;font:inherit;color:inherit;text-align:left;cursor:var(--cur-hand,pointer)!important;background:#dfe7ed!important;border:0!important;box-shadow:inset 0 0 0 1px #92a7b5!important;border-radius:6px!important;min-height:0!important;translate:none!important}
+html:root:root body #rw-strip button.rw-need.rw-go.met{background:#dcebdd!important}
+html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible){background:#c9dbe9!important;box-shadow:inset 0 0 0 2px #426888!important}
+html:root:root body #rw-strip button.rw-need.rw-go.met:is(:hover,:focus-visible){background:#cfe5d2!important}
+html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw-stack>span{text-decoration:underline;text-underline-offset:3px}
+}

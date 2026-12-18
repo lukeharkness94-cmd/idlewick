@@ -235,7 +235,7 @@
     const rows = partsFor(id).map(({ item, name: part, count }, i) => {
       const fitted = Q.have(id) ? count : Q.S.shipyard?.[id]?.[i] || 0;
       const available = Math.min(count - fitted, held(item));
-      return `<div class="phead yard-part"><span>${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)} · ${Q.esc(D.ITEMS[item].name)} · ${fitted}/${count} fitted <small>· ${held(item)} / ${count-fitted} in pack · Used</small></span><span class="btnrow">${fitted < count ? UI.routeChip?.(item) || '' : ''}${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
+      return `<div class="phead yard-part">${(lab => fitted < count && UI.needLink ? UI.needLink(item, lab, { count: `${held(item)} / ${count - fitted}` }) : `<span>${lab}</span>`)(`${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)} · ${Q.esc(D.ITEMS[item].name)} · ${fitted}/${count} fitted <small>· ${held(item)} / ${count-fitted} in pack · Used</small>`)}<span class="btnrow">${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
     }).join('');
     const drawing = Q.pixelArt.townBoat(selected[2], selected[6]);
     const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');

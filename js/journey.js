@@ -471,7 +471,8 @@ UI.projectsPanel = () => {
       const name = item === 'coins' ? 'Coins' : D.ITEMS[item].name;
       const amount = Math.min(left, Math.floor(held(item)));
       const art = item === 'coins' ? ico('coin') : DQ.itemDiscovered?.(item) ? DQ.itemIco(D.ITEMS[item]) : ico('lock');
-      return `<div class="bundle-option"><span>${art}${esc(name)} <small>${fmt(held(item))} / ${fmt(left)} in pack · Used</small></span><span class="btnrow">${left && item !== 'coins' ? UI.routeChip?.(item) || '' : ''}${left && amount > 0 ? `<button class="btn sm" data-do="projectgive" data-a="${id}|${item}">Deliver ${fmt(amount)}</button>` : ''}</span></div>`;
+      const label = `${art}${esc(name)} <small>${fmt(held(item))} / ${fmt(left)} in pack · Used</small>`;
+      return `<div class="bundle-option">${left && item !== 'coins' && UI.needLink ? UI.needLink(item, label, { count: `${fmt(held(item))} / ${fmt(left)}` }) : `<span>${label}</span>`}<span class="btnrow">${left && amount > 0 ? `<button class="btn sm" data-do="projectgive" data-a="${id}|${item}">Deliver ${fmt(amount)}</button>` : ''}</span></div>`;
     }).join('');
     const tip = left && !project.relic ? ` data-tip="text:${esc(bundleLabel(id, material))}: the crew give you a loaf when it’s all in"` : '';
     return `<section class="proj-line project-bundle ${left ? '' : 'ok'}"${tip}><span class="proj-t"><b>${left ? `${fmt(got)} / ${fmt(n)}` : '✓'}</b></span>${options}</section>`;

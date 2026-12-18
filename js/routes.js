@@ -51,6 +51,31 @@ DQ.sourceOf = id => {
   return DQ.depthByproductSource?.(id) || null;
 };
 const ingredient0=DQ.ingredientDiscovery;
+/* Can the hero go and get it now (owner, 18 Dec 2026: the thing you need is the button to its source)? A source counts
+   only when its skill is learned, its level met and its town reached; otherwise the line names what unlocks it. */
+DQ.sourceReach = id => {
+  const it = D.ITEMS[id]; if (!it) return { ok: false, lock: '' };
+  const src = DQ.sourceOf(id), name = it.name;
+  const lockOf = () => { const s = DQ.ingredientDiscovery(id); return (s && s.label) || 'No source you can reach yet'; };
+  if (!src) return { ok: false, lock: lockOf() };
+  if (src.skill && D.SK[src.skill] && !DQ.skillUnlocked(src.skill)) return { ok: false, src, lock: `Learn ${D.SK[src.skill].name} first` };
+  if (src.skill && D.SK[src.skill] && src.lvl > 1 && DQ.lvl(src.skill) < src.lvl) return { ok: false, src, lock: `Needs ${D.SK[src.skill].name} ${src.lvl}` };
+  if (src.town && D.TOWN[src.town] && !DQ.townUnlocked(src.town)) return { ok: false, src, lock: `Reach ${D.TOWN[src.town].name} first` };
+  if (src.kind === 'recipe') { const r = D.RECIPES[src.id], disc = DQ.recipeDiscovery?.(r);
+    if (disc) return { ok: false, src, lock: String(disc.reason || lockOf()).split(' • ')[0] };
+    if (DQ.recipeGate?.(r)) return { ok: false, src, lock: lockOf() }; }
+  const dest = (D.SK[src.skill] && D.SK[src.skill].name) || titleOf(src.page), verb = DQ.findVerb(id);
+  const away = src.town && src.town !== S().town && D.TOWN[src.town] ? ` in ${D.TOWN[src.town].name}` : '';
+  const lvl = src.skill && D.SK[src.skill] && src.lvl > 1 ? ` (${D.SK[src.skill].name} ${src.lvl})` : '';
+  const how = src.kind === 'recipe' ? `${verb} it in ${dest}${src.lvl > 1 ? ` (level ${src.lvl})` : ''}`
+    : src.kind === 'shop' ? `Buy it at the ${D.TOWN[src.town].name} shop`
+    : src.kind === 'fight' ? `Loot it from ${src.name}${away}`
+    : src.kind === 'hunt' ? `Hunt it: ${src.name}${lvl}`
+    : src.kind === 'farm' ? `Grow it on the farm${lvl}`
+    : src.kind === 'animal' ? `Raise ${src.name} on the farm${lvl}`
+    : `${verb} it in ${dest} (${src.name}${src.lvl > 1 ? `, level ${src.lvl}` : ''})${away}`;
+  return { ok: true, src, how, dest };
+};
 /* the action word that gets an item, from where it really comes from (owner, 29 Nov 2026: action words cue how to
    unlock it): Mine, Catch, Chop, Steal, Harvest, Farm, Smelt / Smith / Cook / Craft / Brew / Enchant, Hunt, Loot, Buy */
 const FIND_VERB={fish:'Catch',wood:'Chop',mine:'Mine',thieve:'Steal',farm:'Harvest',animal:'Farm',hunt:'Hunt',fight:'Loot',shop:'Buy'};

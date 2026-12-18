@@ -8,8 +8,19 @@ UI.needTile=(id,n,o={})=>{
  const source=!coins&&DQ.ingredientDiscovery?DQ.ingredientDiscovery(id):null;
  const tip=coins?`${name}: ${fmt(have)} / ${fmt(n)}`:`${name}: ${fmt(have)} / ${fmt(n)}${source?.label?' · '+source.label:''}`;
  const held=o.live&&!coins?`<b data-b="count:${id}">${count(have)}</b>`:count(have);
- const route=coins||o.noRoute||!UI.routeChip?'':UI.routeChip(id);
- return `<span class="need-tile ${ok?'ok':'short'} ${o.compact?'compact':''}" data-tip="${coins?'text:'+esc(tip):'item:'+id}" aria-label="${esc(tip)}"><span class="nt-art">${coins?ico('coin'):DQ.itemIco(it)}</span><span class="nt-t"><b>${esc(name)}</b><small class="nt-c">${held} / ${count(n)}</small></span>${route}</span>`;
+ /* the thing you need is itself the way to its source (owner, 18 Dec 2026): hover says where it comes from, a click
+    selects it there without starting anything; with no source you can reach, it says what unlocks one */
+ const reach=coins||o.noRoute||!DQ.sourceReach?null:DQ.sourceReach(id);
+ const line=coins?tip:reach?`${name}: ${fmt(have)} / ${fmt(n)}. ${reach.ok?reach.how+'. Click to go there.':reach.lock+'.'}`:tip;
+ const inner=`<span class="nt-art">${coins?ico('coin'):DQ.itemIco(it)}</span><span class="nt-t"><b>${esc(name)}</b><small class="nt-c">${held} / ${count(n)}</small></span>`;
+ const cls=`need-tile ${ok?'ok':'short'} ${o.compact?'compact':''}`;
+ if(reach&&reach.ok)return `<button type="button" class="${cls} nt-go" data-do="route" data-a="${id}" data-tip="text:${esc(line)}" aria-label="${esc(line)}">${inner}</button>`;
+ return `<span class="${cls}" data-tip="text:${esc(line)}" aria-label="${esc(line)}">${inner}</span>`;
 };
+/* any row that names a needed item: the name (with its picture) is the route; hover says the source or what unlocks it */
+UI.needLink=(id,inner,o={})=>{const it=D.ITEMS[id];if(!it||!DQ.sourceReach)return `<span class="${o.cls||''}">${inner}</span>`;
+ const reach=DQ.sourceReach(id),line=`${it.name}${o.count?': '+o.count:''}. ${reach.ok?reach.how+'. Click to go there.':reach.lock+'.'}`;
+ return reach.ok?`<button type="button" class="need-link nt-go ${o.cls||''}" data-do="route" data-a="${id}" data-tip="text:${esc(line)}" aria-label="${esc(line)}">${inner}</button>`
+  :`<span class="need-link ${o.cls||''}" data-tip="text:${esc(line)}" aria-label="${esc(line)}">${inner}</span>`;};
 UI.needTiles=(cost,o)=>`<span class="need-tiles">${Object.entries(cost||{}).map(([id,n])=>UI.needTile(id,n,o)).join('')}</span>`;
 })();

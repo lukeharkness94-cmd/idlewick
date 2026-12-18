@@ -43,13 +43,13 @@ const stripHtml = id => {
   const title = `<div class="rw-projectselect"><button type="button" data-lw="choose" data-do="rwchoose" class="rw-btn rw-title" aria-haspopup="menu" aria-expanded="${pickerOpen}" aria-label="Tracked project: ${esc(p.name)}, ${esc(D.TOWN[p.town].name)}. Choose another">${pix(iconUrl('pin'), 30)}<span><small>${esc(D.TOWN[p.town].name)}</small><b>${esc(p.name)}</b></span><em aria-hidden="true">▾</em></button>${pickerOpen ? pickerHtml(id) : ''}</div>`;
   if (done) return title + `<strong class="rw-done">Restored</strong><button type="button" data-lw="project" data-do="rwproject" data-a="${id}" class="rw-btn rw-open ">View project</button>`;
   const needs = Object.keys(p.cost).map(item => { const coins = item === 'coins';
-    const route = !coins && Q.itemNavigation?.(item).get[0];
-    const label = route ? `Find ${nameOf(item)} · ${route.label}` : 'View ' + p.name;
-    const tip = coins ? 'text:Coins' : 'item:' + item;
-    return `<span class="rw-need" data-b="rwneed:${id}:${item}" data-tip="${tip}">
-      ${pix(itemUrl(item), 35)}<span class="rw-stack"><span>${esc(nameOf(item))} <b></b></span><i><u></u></i></span>
-      <button type="button" class="rw-btn rw-source" data-lw="${coins ? 'project' : 'source:' + item}" data-do="${coins ? 'rwproject' : 'rwsource'}" data-a="${coins ? id : item}" data-tip="text:${esc(label)}" aria-label="${esc(label)}">${route ? route.pic : Q.ico('hammer')}</button>
-    </span>`; }).join('');
+    /* the material is itself the way to its source (owner, 18 Dec 2026): hover names the source or what unlocks it */
+    const reach = !coins && Q.sourceReach ? Q.sourceReach(item) : null;
+    const line = coins ? 'Coins' : `${nameOf(item)}. ${reach && reach.ok ? reach.how + '. Click to go there.' : (reach ? reach.lock : 'No source you can reach yet') + '.'}`;
+    const inner = `${pix(itemUrl(item), 35)}<span class="rw-stack"><span>${esc(nameOf(item))} <b></b></span><i><u></u></i></span>`;
+    return coins || (reach && reach.ok)
+      ? `<button type="button" class="rw-need rw-go" data-b="rwneed:${id}:${item}" data-lw="${coins ? 'project' : 'source:' + item}" data-do="${coins ? 'rwproject' : 'route'}" data-a="${coins ? id : item}" data-tip="text:${esc(line)}">${inner}</button>`
+      : `<span class="rw-need" data-b="rwneed:${id}:${item}" data-tip="text:${esc(line)}">${inner}</span>`; }).join('');
   return title + needs + `<button type="button" data-lw="project" data-do="rwproject" data-a="${id}" data-b="rwopen:${id}" class="rw-btn rw-open ">View project ›</button>`;
 };
 UI.renderTracker = force => {
@@ -71,7 +71,7 @@ UI.B.rwneed = (el, id, item) => {
   if (b && b.textContent !== count) b.textContent = count;
   if (u && u.style.width !== w) u.style.width = w;
   if (el.classList.contains('met') !== n.met) el.classList.toggle('met', n.met);
-  const info = `${label} · ${count}`;
+  const tipLine = (el.getAttribute('data-tip') || '').replace(/^text:/, ''), info = `${label} · ${count}${tipLine && tipLine !== 'Coins' ? ' · ' + tipLine : ''}`;
   if (el.getAttribute('aria-label') !== info) el.setAttribute('aria-label', info);
 };
 UI.B.rwopen = (el, id) => {

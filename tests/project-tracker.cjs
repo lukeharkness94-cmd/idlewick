@@ -45,10 +45,10 @@ const path = require('node:path');
             DQ.ui.renderTracker(true);
             const problems = [];
             if (strip.scrollWidth > strip.clientWidth + 1 || strip.getBoundingClientRect().right > innerWidth+1) problems.push('strip');
-            if (strip.querySelectorAll('.rw-need > button').length !== Object.keys(DQ.data.PROJECTS[id].cost).length) problems.push('buttons');
+            if (strip.querySelectorAll('.rw-need').length !== Object.keys(DQ.data.PROJECTS[id].cost).length || strip.querySelectorAll('.rw-need button').length) problems.push('needs');
             for (const stack of strip.querySelectorAll('.rw-stack')) {
-              const button = stack.nextElementSibling;
-              if (stack.scrollWidth > stack.clientWidth + 1 || stack.getBoundingClientRect().right > button.getBoundingClientRect().left || button.clientWidth < 24) problems.push(stack.innerText);
+              const box = stack.closest('.rw-need').getBoundingClientRect();
+              if (stack.scrollWidth > stack.clientWidth + 1 || stack.getBoundingClientRect().right > box.right) problems.push(stack.innerText);
             }
             if (problems.length) bad.push([id,covered,problems]);
           }
@@ -62,13 +62,14 @@ const path = require('node:path');
       console.log('PASS',result.count,'project strips with partial and stocked inventories at',width);
       if (process.env.SHOT_DIR) await p.screenshot({path:path.join(process.env.SHOT_DIR,width+'-tracked-shop.png')});
     }
-    const need = p.locator('#rw-strip .rw-need[data-tip="item:log_normal"]');
+    /* the need itself is the route to its source (owner, 18 Dec 2026), with no separate source button */
+    const need = p.locator('#rw-strip .rw-need[data-b$=":log_normal"]');
     assert.equal(await need.locator('b').innerText(), '12 / 12');
-    await need.locator('.rw-stack').click();
-    assert.equal(await p.evaluate(() => DQ.ui.view),'shop');
-    await need.locator('button[data-do=rwsource]').click();
+    assert.equal(await p.locator('#rw-strip .rw-source').count(), 0, 'no separate source button');
+    assert.match(await need.getAttribute('data-tip'), /Chop it in Woodcutting .*Click to go there/);
+    await need.click();
     assert.deepEqual(await p.evaluate(() => [DQ.ui.view,DQ.act,DQ.S.inv.log_normal,DQ.S.pinnedProject]), ['woodcutting',null,12,'market']);
     assert.deepEqual(errors, []);
-    console.log('PASS passive material with a separate source on a fully stocked requirement');
+    console.log('PASS the material itself routes to its source on a fully stocked requirement');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

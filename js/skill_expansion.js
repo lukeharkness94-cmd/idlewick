@@ -34,9 +34,8 @@ const reqHtml=sk=>DQ.actionProgress(sk.id).map(r=>{const pct=Math.min(100,r.have
   if (r.item) {
     const usage = r.kind === 'consumed' ? 'Used' : 'Kept';
     return `<div class="unlock-step unlock-material ${done?'done':''}">
-      <span data-tip="item:${r.item}">${esc(D.ITEMS[r.item].name)} <b data-b="count:${r.item}">${fmt(r.have)}</b> / ${fmt(r.need)} · ${usage}</span>
-      <span class="bar"><i data-b="unlockbar:${sk.id}:${enc(r.stat)}" style="width:${pct}%"></i></span>
-      <small>${UI.routeChip?.(r.item) || ''}</small></div>`;
+      ${UI.needLink ? UI.needLink(r.item, `${esc(D.ITEMS[r.item].name)} <b data-b="count:${r.item}">${fmt(r.have)}</b> / ${fmt(r.need)} · ${usage}`, { count: `${fmt(r.have)} / ${fmt(r.need)}` }) : `<span>${esc(D.ITEMS[r.item].name)}</span>`}
+      <span class="bar"><i data-b="unlockbar:${sk.id}:${enc(r.stat)}" style="width:${pct}%"></i></span></div>`;
   }
   return `<button class="unlock-step ${done?'done':''}" aria-label="${esc(DQ.reqLabel(r))} · ${done?'Completed':'Open '+esc(goName)}" data-tip="text:${done?'Completed':'Open '+esc(goName)}" ${d.route?`data-do="route" data-a="${d.route}"`:`data-do="go" data-a="${d.go}"`}><span>${done?ico('check'):''}<b data-b="unlockcount:${sk.id}:${enc(r.stat)}">${r.kind==='level'?`${r.have}/${r.need}`:`${r.have}/${r.need}`}</b> ${esc(UI.unlockCompactLabel?UI.unlockCompactLabel(r):DQ.reqLabel(r))}</span><span class="bar"><i data-b="unlockbar:${sk.id}:${enc(r.stat)}" style="width:${pct}%"></i></span><small aria-hidden="true">${done?ico('check'):UI.activityIcon(d.go||where?.page||'skillsummary')}</small></button>`}).join('');
 UI.unlockSteps=sk=>reqHtml(D.SK[sk]);

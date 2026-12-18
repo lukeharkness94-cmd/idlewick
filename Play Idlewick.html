@@ -449,6 +449,15 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root[data-project-tracker][data-project-tracker] #rw-strip .rw-open{flex:1 1 100%!important;justify-content:center;margin-left:0!important}
 }
 }
+
+/* the need itself is the route (18 Dec 2026): same tile as before, a hover ring says it can be clicked */
+@layer journal{
+html:root:root body #rw-strip button.rw-need.rw-go{appearance:none;font:inherit;color:inherit;text-align:left;cursor:var(--cur-hand,pointer)!important;background:#dfe7ed!important;border:0!important;box-shadow:inset 0 0 0 1px #92a7b5!important;border-radius:6px!important;min-height:0!important;translate:none!important}
+html:root:root body #rw-strip button.rw-need.rw-go.met{background:#dcebdd!important}
+html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible){background:#c9dbe9!important;box-shadow:inset 0 0 0 2px #426888!important}
+html:root:root body #rw-strip button.rw-need.rw-go.met:is(:hover,:focus-visible){background:#cfe5d2!important}
+html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw-stack>span{text-decoration:underline;text-underline-offset:3px}
+}
 </style>
 <style>/* Open journal (owner, 7 Dec 2026): the game's one look. An oak frame (top bar, skill rail, sub-tab strip) around
    parchment pages, with cream rows and cards for the things you choose. This file is the top presentation layer: it is
@@ -9294,6 +9303,17 @@ html.calm .lw-dd-list.lw-dd-anim,html.calm .lw-dd-list.lw-dd-anim .lw-dd-opt{ani
 .bell-list.lw-dd-anim .bell-row{animation:lw-dd-opt 140ms ease-out both;animation-delay:var(--dd-delay,0ms)}
 html.calm .bell-list.lw-dd-anim .bell-row{animation:none!important}
 @media (prefers-reduced-motion:reduce){.bell-list.lw-dd-anim .bell-row{animation:none!important}}
+
+/* Requirement tiles are their own route (owner, 18 Dec 2026): the item you need is the button to its source. */
+@layer journal{
+html:root:root body button:is(.need-tile,.need-link).nt-go{appearance:none;color:inherit;font:inherit;text-align:left;cursor:var(--cur-hand,pointer)!important}
+html:root:root body button:is(.need-tile,.need-link).nt-go:is(:hover,:focus-visible){background:color-mix(in srgb,var(--nav-on,#a9c8e2) 55%,var(--panel,#e3e4e2))!important;border-radius:8px!important}
+html:root:root body button:is(.need-tile,.need-link).nt-go:is(:hover,:focus-visible) .nt-t>b{text-decoration:underline;text-underline-offset:3px}
+html:root:root body .need-link{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 4px;margin-left:-4px}
+html:root:root body button.need-link.nt-go{border:0!important;background:transparent!important;box-shadow:none!important;padding:2px 4px!important;margin:0 0 0 -4px!important;min-height:0!important;display:inline-flex;align-items:center;gap:6px;border-radius:8px!important;font-family:var(--f-body)!important;font-size:inherit!important;font-weight:inherit!important}
+html:root:root body button:is(.need-tile,.need-link).nt-go:focus-visible{outline:3px solid var(--focus,#2b5d86)!important;outline-offset:2px}
+html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
+}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -28204,9 +28224,20 @@ UI.needTile=(id,n,o={})=>{
  const source=!coins&&DQ.ingredientDiscovery?DQ.ingredientDiscovery(id):null;
  const tip=coins?`${name}: ${fmt(have)} / ${fmt(n)}`:`${name}: ${fmt(have)} / ${fmt(n)}${source?.label?' · '+source.label:''}`;
  const held=o.live&&!coins?`<b data-b="count:${id}">${count(have)}</b>`:count(have);
- const route=coins||o.noRoute||!UI.routeChip?'':UI.routeChip(id);
- return `<span class="need-tile ${ok?'ok':'short'} ${o.compact?'compact':''}" data-tip="${coins?'text:'+esc(tip):'item:'+id}" aria-label="${esc(tip)}"><span class="nt-art">${coins?ico('coin'):DQ.itemIco(it)}</span><span class="nt-t"><b>${esc(name)}</b><small class="nt-c">${held} / ${count(n)}</small></span>${route}</span>`;
+ /* the thing you need is itself the way to its source (owner, 18 Dec 2026): hover says where it comes from, a click
+    selects it there without starting anything; with no source you can reach, it says what unlocks one */
+ const reach=coins||o.noRoute||!DQ.sourceReach?null:DQ.sourceReach(id);
+ const line=coins?tip:reach?`${name}: ${fmt(have)} / ${fmt(n)}. ${reach.ok?reach.how+'. Click to go there.':reach.lock+'.'}`:tip;
+ const inner=`<span class="nt-art">${coins?ico('coin'):DQ.itemIco(it)}</span><span class="nt-t"><b>${esc(name)}</b><small class="nt-c">${held} / ${count(n)}</small></span>`;
+ const cls=`need-tile ${ok?'ok':'short'} ${o.compact?'compact':''}`;
+ if(reach&&reach.ok)return `<button type="button" class="${cls} nt-go" data-do="route" data-a="${id}" data-tip="text:${esc(line)}" aria-label="${esc(line)}">${inner}</button>`;
+ return `<span class="${cls}" data-tip="text:${esc(line)}" aria-label="${esc(line)}">${inner}</span>`;
 };
+/* any row that names a needed item: the name (with its picture) is the route; hover says the source or what unlocks it */
+UI.needLink=(id,inner,o={})=>{const it=D.ITEMS[id];if(!it||!DQ.sourceReach)return `<span class="${o.cls||''}">${inner}</span>`;
+ const reach=DQ.sourceReach(id),line=`${it.name}${o.count?': '+o.count:''}. ${reach.ok?reach.how+'. Click to go there.':reach.lock+'.'}`;
+ return reach.ok?`<button type="button" class="need-link nt-go ${o.cls||''}" data-do="route" data-a="${id}" data-tip="text:${esc(line)}" aria-label="${esc(line)}">${inner}</button>`
+  :`<span class="need-link ${o.cls||''}" data-tip="text:${esc(line)}" aria-label="${esc(line)}">${inner}</span>`;};
 UI.needTiles=(cost,o)=>`<span class="need-tiles">${Object.entries(cost||{}).map(([id,n])=>UI.needTile(id,n,o)).join('')}</span>`;
 })();
 
@@ -32724,9 +32755,8 @@ const reqHtml=sk=>DQ.actionProgress(sk.id).map(r=>{const pct=Math.min(100,r.have
   if (r.item) {
     const usage = r.kind === 'consumed' ? 'Used' : 'Kept';
     return `<div class="unlock-step unlock-material ${done?'done':''}">
-      <span data-tip="item:${r.item}">${esc(D.ITEMS[r.item].name)} <b data-b="count:${r.item}">${fmt(r.have)}</b> / ${fmt(r.need)} · ${usage}</span>
-      <span class="bar"><i data-b="unlockbar:${sk.id}:${enc(r.stat)}" style="width:${pct}%"></i></span>
-      <small>${UI.routeChip?.(r.item) || ''}</small></div>`;
+      ${UI.needLink ? UI.needLink(r.item, `${esc(D.ITEMS[r.item].name)} <b data-b="count:${r.item}">${fmt(r.have)}</b> / ${fmt(r.need)} · ${usage}`, { count: `${fmt(r.have)} / ${fmt(r.need)}` }) : `<span>${esc(D.ITEMS[r.item].name)}</span>`}
+      <span class="bar"><i data-b="unlockbar:${sk.id}:${enc(r.stat)}" style="width:${pct}%"></i></span></div>`;
   }
   return `<button class="unlock-step ${done?'done':''}" aria-label="${esc(DQ.reqLabel(r))} · ${done?'Completed':'Open '+esc(goName)}" data-tip="text:${done?'Completed':'Open '+esc(goName)}" ${d.route?`data-do="route" data-a="${d.route}"`:`data-do="go" data-a="${d.go}"`}><span>${done?ico('check'):''}<b data-b="unlockcount:${sk.id}:${enc(r.stat)}">${r.kind==='level'?`${r.have}/${r.need}`:`${r.have}/${r.need}`}</b> ${esc(UI.unlockCompactLabel?UI.unlockCompactLabel(r):DQ.reqLabel(r))}</span><span class="bar"><i data-b="unlockbar:${sk.id}:${enc(r.stat)}" style="width:${pct}%"></i></span><small aria-hidden="true">${done?ico('check'):UI.activityIcon(d.go||where?.page||'skillsummary')}</small></button>`}).join('');
 UI.unlockSteps=sk=>reqHtml(D.SK[sk]);
@@ -33708,7 +33738,8 @@ UI.projectsPanel = () => {
       const name = item === 'coins' ? 'Coins' : D.ITEMS[item].name;
       const amount = Math.min(left, Math.floor(held(item)));
       const art = item === 'coins' ? ico('coin') : DQ.itemDiscovered?.(item) ? DQ.itemIco(D.ITEMS[item]) : ico('lock');
-      return `<div class="bundle-option"><span>${art}${esc(name)} <small>${fmt(held(item))} / ${fmt(left)} in pack · Used</small></span><span class="btnrow">${left && item !== 'coins' ? UI.routeChip?.(item) || '' : ''}${left && amount > 0 ? `<button class="btn sm" data-do="projectgive" data-a="${id}|${item}">Deliver ${fmt(amount)}</button>` : ''}</span></div>`;
+      const label = `${art}${esc(name)} <small>${fmt(held(item))} / ${fmt(left)} in pack · Used</small>`;
+      return `<div class="bundle-option">${left && item !== 'coins' && UI.needLink ? UI.needLink(item, label, { count: `${fmt(held(item))} / ${fmt(left)}` }) : `<span>${label}</span>`}<span class="btnrow">${left && amount > 0 ? `<button class="btn sm" data-do="projectgive" data-a="${id}|${item}">Deliver ${fmt(amount)}</button>` : ''}</span></div>`;
     }).join('');
     const tip = left && !project.relic ? ` data-tip="text:${esc(bundleLabel(id, material))}: the crew give you a loaf when it’s all in"` : '';
     return `<section class="proj-line project-bundle ${left ? '' : 'ok'}"${tip}><span class="proj-t"><b>${left ? `${fmt(got)} / ${fmt(n)}` : '✓'}</b></span>${options}</section>`;
@@ -33908,6 +33939,31 @@ DQ.sourceOf = id => {
   return DQ.depthByproductSource?.(id) || null;
 };
 const ingredient0=DQ.ingredientDiscovery;
+/* Can the hero go and get it now (owner, 18 Dec 2026: the thing you need is the button to its source)? A source counts
+   only when its skill is learned, its level met and its town reached; otherwise the line names what unlocks it. */
+DQ.sourceReach = id => {
+  const it = D.ITEMS[id]; if (!it) return { ok: false, lock: '' };
+  const src = DQ.sourceOf(id), name = it.name;
+  const lockOf = () => { const s = DQ.ingredientDiscovery(id); return (s && s.label) || 'No source you can reach yet'; };
+  if (!src) return { ok: false, lock: lockOf() };
+  if (src.skill && D.SK[src.skill] && !DQ.skillUnlocked(src.skill)) return { ok: false, src, lock: `Learn ${D.SK[src.skill].name} first` };
+  if (src.skill && D.SK[src.skill] && src.lvl > 1 && DQ.lvl(src.skill) < src.lvl) return { ok: false, src, lock: `Needs ${D.SK[src.skill].name} ${src.lvl}` };
+  if (src.town && D.TOWN[src.town] && !DQ.townUnlocked(src.town)) return { ok: false, src, lock: `Reach ${D.TOWN[src.town].name} first` };
+  if (src.kind === 'recipe') { const r = D.RECIPES[src.id], disc = DQ.recipeDiscovery?.(r);
+    if (disc) return { ok: false, src, lock: String(disc.reason || lockOf()).split(' • ')[0] };
+    if (DQ.recipeGate?.(r)) return { ok: false, src, lock: lockOf() }; }
+  const dest = (D.SK[src.skill] && D.SK[src.skill].name) || titleOf(src.page), verb = DQ.findVerb(id);
+  const away = src.town && src.town !== S().town && D.TOWN[src.town] ? ` in ${D.TOWN[src.town].name}` : '';
+  const lvl = src.skill && D.SK[src.skill] && src.lvl > 1 ? ` (${D.SK[src.skill].name} ${src.lvl})` : '';
+  const how = src.kind === 'recipe' ? `${verb} it in ${dest}${src.lvl > 1 ? ` (level ${src.lvl})` : ''}`
+    : src.kind === 'shop' ? `Buy it at the ${D.TOWN[src.town].name} shop`
+    : src.kind === 'fight' ? `Loot it from ${src.name}${away}`
+    : src.kind === 'hunt' ? `Hunt it: ${src.name}${lvl}`
+    : src.kind === 'farm' ? `Grow it on the farm${lvl}`
+    : src.kind === 'animal' ? `Raise ${src.name} on the farm${lvl}`
+    : `${verb} it in ${dest} (${src.name}${src.lvl > 1 ? `, level ${src.lvl}` : ''})${away}`;
+  return { ok: true, src, how, dest };
+};
 /* the action word that gets an item, from where it really comes from (owner, 29 Nov 2026: action words cue how to
    unlock it): Mine, Catch, Chop, Steal, Harvest, Farm, Smelt / Smith / Cook / Craft / Brew / Enchant, Hunt, Loot, Buy */
 const FIND_VERB={fish:'Catch',wood:'Chop',mine:'Mine',thieve:'Steal',farm:'Harvest',animal:'Farm',hunt:'Hunt',fight:'Loot',shop:'Buy'};
@@ -72614,7 +72670,7 @@ UI.DO.voyagefit = fit => {
     const rows = partsFor(id).map(({ item, name: part, count }, i) => {
       const fitted = Q.have(id) ? count : Q.S.shipyard?.[id]?.[i] || 0;
       const available = Math.min(count - fitted, held(item));
-      return `<div class="phead yard-part"><span>${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)} · ${Q.esc(D.ITEMS[item].name)} · ${fitted}/${count} fitted <small>· ${held(item)} / ${count-fitted} in pack · Used</small></span><span class="btnrow">${fitted < count ? UI.routeChip?.(item) || '' : ''}${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
+      return `<div class="phead yard-part">${(lab => fitted < count && UI.needLink ? UI.needLink(item, lab, { count: `${held(item)} / ${count - fitted}` }) : `<span>${lab}</span>`)(`${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)} · ${Q.esc(D.ITEMS[item].name)} · ${fitted}/${count} fitted <small>· ${held(item)} / ${count-fitted} in pack · Used</small>`)}<span class="btnrow">${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
     }).join('');
     const drawing = Q.pixelArt.townBoat(selected[2], selected[6]);
     const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');
@@ -77451,13 +77507,13 @@ const stripHtml = id => {
   const title = `<div class="rw-projectselect"><button type="button" data-lw="choose" data-do="rwchoose" class="rw-btn rw-title" aria-haspopup="menu" aria-expanded="${pickerOpen}" aria-label="Tracked project: ${esc(p.name)}, ${esc(D.TOWN[p.town].name)}. Choose another">${pix(iconUrl('pin'), 30)}<span><small>${esc(D.TOWN[p.town].name)}</small><b>${esc(p.name)}</b></span><em aria-hidden="true">▾</em></button>${pickerOpen ? pickerHtml(id) : ''}</div>`;
   if (done) return title + `<strong class="rw-done">Restored</strong><button type="button" data-lw="project" data-do="rwproject" data-a="${id}" class="rw-btn rw-open ">View project</button>`;
   const needs = Object.keys(p.cost).map(item => { const coins = item === 'coins';
-    const route = !coins && Q.itemNavigation?.(item).get[0];
-    const label = route ? `Find ${nameOf(item)} · ${route.label}` : 'View ' + p.name;
-    const tip = coins ? 'text:Coins' : 'item:' + item;
-    return `<span class="rw-need" data-b="rwneed:${id}:${item}" data-tip="${tip}">
-      ${pix(itemUrl(item), 35)}<span class="rw-stack"><span>${esc(nameOf(item))} <b></b></span><i><u></u></i></span>
-      <button type="button" class="rw-btn rw-source" data-lw="${coins ? 'project' : 'source:' + item}" data-do="${coins ? 'rwproject' : 'rwsource'}" data-a="${coins ? id : item}" data-tip="text:${esc(label)}" aria-label="${esc(label)}">${route ? route.pic : Q.ico('hammer')}</button>
-    </span>`; }).join('');
+    /* the material is itself the way to its source (owner, 18 Dec 2026): hover names the source or what unlocks it */
+    const reach = !coins && Q.sourceReach ? Q.sourceReach(item) : null;
+    const line = coins ? 'Coins' : `${nameOf(item)}. ${reach && reach.ok ? reach.how + '. Click to go there.' : (reach ? reach.lock : 'No source you can reach yet') + '.'}`;
+    const inner = `${pix(itemUrl(item), 35)}<span class="rw-stack"><span>${esc(nameOf(item))} <b></b></span><i><u></u></i></span>`;
+    return coins || (reach && reach.ok)
+      ? `<button type="button" class="rw-need rw-go" data-b="rwneed:${id}:${item}" data-lw="${coins ? 'project' : 'source:' + item}" data-do="${coins ? 'rwproject' : 'route'}" data-a="${coins ? id : item}" data-tip="text:${esc(line)}">${inner}</button>`
+      : `<span class="rw-need" data-b="rwneed:${id}:${item}" data-tip="text:${esc(line)}">${inner}</span>`; }).join('');
   return title + needs + `<button type="button" data-lw="project" data-do="rwproject" data-a="${id}" data-b="rwopen:${id}" class="rw-btn rw-open ">View project ›</button>`;
 };
 UI.renderTracker = force => {
@@ -77479,7 +77535,7 @@ UI.B.rwneed = (el, id, item) => {
   if (b && b.textContent !== count) b.textContent = count;
   if (u && u.style.width !== w) u.style.width = w;
   if (el.classList.contains('met') !== n.met) el.classList.toggle('met', n.met);
-  const info = `${label} · ${count}`;
+  const tipLine = (el.getAttribute('data-tip') || '').replace(/^text:/, ''), info = `${label} · ${count}${tipLine && tipLine !== 'Coins' ? ' · ' + tipLine : ''}`;
   if (el.getAttribute('aria-label') !== info) el.setAttribute('aria-label', info);
 };
 UI.B.rwopen = (el, id) => {
@@ -78944,7 +79000,7 @@ const select=sets('forgepart forgekind forgemetal forgewood forgefinish forgeoil
 const nav=sets('tuckguide farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore collectiontitle dailyroute dailyerrands planfoodfish folk guidemore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips sailingdock guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
- if(e.closest('#hud,.sidebar')||e.matches('.forge-hit,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.tnav')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';
+ if(e.closest('#hud,.sidebar')||e.matches('.forge-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.tnav')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';
  if(e.classList.contains('danger')||['newgame','lodelete','sellanimal'].includes(act))return'danger';
  if(act==='stop'||act==='act'&&Q.act?.kind===e.dataset.a&&Q.act?.id===e.dataset.b)return'running';
  /* A selected empty plot's action is the only prominent planting button; bulk work stays secondary. */
