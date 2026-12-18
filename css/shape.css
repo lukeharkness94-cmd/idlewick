@@ -491,6 +491,16 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
   :root:root #view>.character-layout>.paper{grid-column:1!important;grid-row:1!important}
   :root:root #view>.character-layout>.col>.loadouts{grid-column:1!important;grid-row:2!important;margin:0!important}
   :root:root #view>.character-layout>.col>.appearance-side{grid-column:1!important;grid-row:3!important}
+  /* short windows: the doll takes the height; Preparations and Appearance share row 3 under two tabs (js/shell.js, Pass 3 review) */
+  html:is(.short,.mid-h):root #view>.character-layout>.col>.char-side-tabs{grid-column:1!important;grid-row:2!important;margin:0!important;flex-wrap:nowrap!important}
+  html:is(.short,.mid-h):root #view>.character-layout>.col>.char-side-tabs>.btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  html:is(.short,.mid-h):root #view>.character-layout>.col>.char-side-tabs>.btn>.ic{width:32px;height:32px;flex:none}
+  html:is(.short,.mid-h):root #view>.character-layout>.col>:is(.loadouts,.appearance-side,.stats-side){grid-column:1!important;grid-row:3!important;margin:0!important}
+  html:is(.short,.mid-h):root #view>.character-layout>.col>.cst-off{display:none!important}
+  html:is(.short,.mid-h):root #view>.character-layout:has(>.col>.char-side-tabs){grid-template-rows:auto auto minmax(0,1fr)!important}
+  html:is(.short,.mid-h):root #view>.character-layout>.col>:is(.loadouts,.appearance-side,.stats-side){min-height:0!important;overflow-y:auto!important;align-self:stretch!important}
+  /* the tab names the panel, so its own heading steps aside (the count stays) */
+  html:is(.short,.mid-h):root #view>.character-layout:has(>.col>.char-side-tabs)>.col>.loadouts>.phead>h2,html:is(.short,.mid-h):root #view>.character-layout:has(>.col>.char-side-tabs)>.col>:is(.appearance-side,.stats-side)>h3{display:none!important}
   :root:root #view>.character-layout>.col>section:first-child{grid-column:2!important;grid-row:1 / -1!important;min-height:0;overflow-y:auto}
   :root:root #view>.character-layout>.col>#detailbox{grid-column:3!important;grid-row:1 / -1!important;position:static!important;min-height:0;overflow-y:auto}
   /* six columns of 88 px slots, each item at three times its 16 x 16 sprite (owner, 12 Dec 2026: "the items in the
