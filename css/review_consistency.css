@@ -151,33 +151,102 @@
 }}
 /* The farm's Processing tab (18 Dec 2026): the farm header sits above the bench's left-to-right workspace */
 :root:root:root #view>.farm-estate.farm-processing{flex:none!important;height:auto!important;min-height:0!important;margin-bottom:10px}
-/* weapons made your own (js/custom_weapons.js, Step 5): Forge your own and Your copies on one row, Refit and
-   Masterwork side by side under them, each a white box; layer pictures at 64 px */
-:root #view .custom-weapon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:2px 0 12px;align-items:start}
-:root #view .custom-weapon>.cw-none{grid-column:2;margin:0;align-self:center}
-:root #view .custom-weapon h3{margin:0}
-:root #view .custom-weapon :is(.cw-forge,.cw-copies,.cw-act){background:var(--act-fill);border:1px solid #9aa0a6;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
-:root #view .custom-weapon .cw-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-:root #view .custom-weapon .cw-line{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-:root #view .custom-weapon .cw-list{display:flex;flex-wrap:wrap;gap:8px;max-height:176px;overflow:auto;padding:4px}
-:root #view .custom-weapon .cw-copy{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:8px;border:1px solid #9aa0a6;background:#fff;text-align:left;min-width:0}
-:root #view .custom-weapon .cw-copy.selected{background:var(--nav-on);box-shadow:inset 0 0 0 2px #4d7394}
-:root #view .custom-weapon .cw-copy span{display:flex;flex-direction:column}
-:root #view .custom-weapon .cw-copy b{font:600 var(--fs-label)/1.2 var(--f-body)}
-:root #view .custom-weapon .cw-copy small,:root #view .custom-weapon .cw-layer small{font-size:var(--fs-meta)}
-:root #view .custom-weapon img.cw-pic,:root #view .custom-weapon .cw-layer img{width:64px;height:64px;image-rendering:pixelated;flex:none}
-:root #view .custom-weapon .cw-layers{display:flex;align-items:flex-start;gap:4px;flex-wrap:wrap}
-:root #view .custom-weapon .cw-layer{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px}
-:root #view .custom-weapon .cw-plus{align-self:center;margin-top:-16px;font:700 var(--fs-label)/1 var(--f-body);color:var(--mute)}
-:root #view .custom-weapon .cw-diff{margin:0;padding-left:18px;font-size:var(--fs-body)}
-:root #view .custom-weapon .cw-buy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-:root #view .custom-weapon .cw-free{font-weight:600}
-/* a weapon's recipe carries the forge, refit and finish boxes: its details scroll inside the panel, under the name,
-   progress and Make button, so the page itself never scrolls them away (AGENTS.md, Nothing you act on scrolls away) */
+/* the forge (js/forge.js, owner 18 Dec 2026): Smithing's own section. The categories, the kinds, then the bench: the
+   anvil large with the piece on it, the card of choices beside it, the numbers and one button at the foot. Only the
+   choices scroll; the anvil, the piece and the button stay put. */
 @layer journal{
-:root:root:root:root:root #view:has(.custom-weapon){overflow:hidden!important}
-:root:root:root:root:root #view:has(.custom-weapon)>.activity-workspace{height:100%!important;min-height:0!important;flex:1 1 auto!important}
-:root:root:root:root:root #view:has(.custom-weapon) :is(.workspace-focus,.activity-stage){min-height:0!important;max-height:100%!important;overflow:hidden!important}
-:root:root:root:root:root #view:has(.custom-weapon) .activity-stage>.activity-caption{min-height:0!important;flex:1 1 auto!important;overflow:hidden!important}
-:root:root:root:root:root #view:has(.custom-weapon) .activity-caption>.activity-detail{min-height:0!important;flex:1 1 auto!important;overflow-y:auto!important;padding-right:8px;scrollbar-gutter:stable}
+:root:root:root:root #view>.activity-workspace.forge-flow{grid-template-columns:220px 260px minmax(0,1fr)!important;align-items:stretch!important;height:100%!important;min-height:0!important}
+:root:root:root:root.lw-1600 #view>.activity-workspace.forge-flow{grid-template-columns:204px 232px minmax(0,1fr)!important}
+:root:root:root:root:root #view:has(.forge-flow){overflow:hidden!important}
+:root:root:root:root #view .forge-flow>.forge-kinds{grid-column:2!important;grid-row:1!important;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+:root:root:root:root #view .forge-flow>.forge-bench{grid-column:3!important;grid-row:1!important;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+#view .forge-kind-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:8px;margin:-8px;min-height:0}
+#view .forge-kind{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:8px;border:1px solid #9aa0a6;background:#f6f6f3;text-align:left;color:var(--ink)}
+#view .forge-kind.on{background:var(--nav-on);box-shadow:inset 0 0 0 2px #4d7394}
+#view .forge-kind>span:last-child{display:flex;flex-direction:column;min-width:0}
+#view .forge-kind b{font:600 var(--fs-label)/1.25 var(--f-body)}
+#view .forge-kind small{font-size:var(--fs-meta);color:var(--mute)}
+#view .forge-kind-pic{flex:none;width:76px;height:76px;display:grid;place-items:center;border-radius:8px;background:var(--ground)}
+#view .forge-kind-pic img{width:64px;height:64px;image-rendering:pixelated}
+:root:root:root:root #view .forge-kind-pic.shadow img{filter:brightness(0)!important;opacity:.5}
+/* the bench: the anvil large in the middle with the piece on it, the card of choices beside it, the numbers and the
+   one button under them (owner, 18 Dec 2026: "the actual anvil/weapon to be the largest, central part of that screen";
+   no figure). The piece and the anvil share one whole-number scale, --fk: 5 at 1920, smaller on smaller pages. */
+:root{--fk:5}
+:root.lw-1600{--fk:4}
+:root.short,:root.lw-1300{--fk:3}
+#view .forge-main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;flex:1 1 auto;min-height:0}
+:root.lw-1300 #view .forge-main{grid-template-columns:minmax(0,1fr) 300px}
+#view .forge-stage{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;border-radius:12px;overflow:hidden;
+  background:radial-gradient(ellipse 70% 45% at 50% 92%,#6a3a1c 0%,#3a2a26 45%,#26282e 100%);box-shadow:inset 0 2px 10px #000a}
+#view .forge-rig{position:relative;flex:none;width:calc(64px * var(--fk));height:calc(104px * var(--fk))}
+#view .forge-rig img{position:absolute;left:0;width:calc(64px * var(--fk));height:calc(64px * var(--fk));image-rendering:pixelated}
+#view .forge-anvil{bottom:0}
+#view .forge-piece{position:absolute;left:0;top:0;width:calc(64px * var(--fk));height:calc(64px * var(--fk));z-index:1}
+#view .forge-piece img{top:0;opacity:0}
+:root:root:root:root #view .forge-piece .fp-sh{filter:brightness(0) invert(.8)!important}
+#view .forge-piece[data-stage="shadow"] .fp-sh{opacity:.32}
+#view .forge-piece[data-stage="whole"] .fp-whole{opacity:1}
+/* the half you are choosing for, and the half under the pointer, light up */
+:root:root:root:root #view .forge-piece[data-stage="shadow"][data-part="metal"] .fp-sh-top,:root:root:root:root #view .forge-piece[data-stage="shadow"][data-part="wood"] .fp-sh-bot,
+:root:root:root:root #view .forge-piece[data-stage="shadow"]:has(.forge-hit-top:hover) .fp-sh-top,:root:root:root:root #view .forge-piece[data-stage="shadow"]:has(.forge-hit-bot:hover) .fp-sh-bot{opacity:.7;filter:brightness(0) invert(.9) drop-shadow(0 0 6px #a9c8e2)!important}
+:root:root:root:root #view .forge-piece[data-stage="whole"][data-part="metal"] .fp-head,:root:root:root:root #view .forge-piece[data-stage="whole"][data-part="wood"] .fp-grip,
+:root:root:root:root #view .forge-piece[data-stage="whole"]:has(.forge-hit-top:hover) .fp-head,:root:root:root:root #view .forge-piece[data-stage="whole"]:has(.forge-hit-bot:hover) .fp-grip{opacity:1;filter:drop-shadow(0 0 3px #d8ecff) drop-shadow(0 0 8px #7fb0e0)!important}
+:root:root:root:root:root #view .forge-hit{position:absolute!important;left:0!important;width:100%!important;height:50%!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;cursor:var(--cur-hand,pointer);border-radius:12px!important;z-index:2;translate:none!important;transform:none!important}
+:root:root:root:root:root #view .forge-hit-top{top:0!important}
+:root:root:root:root:root #view .forge-hit-bot{top:50%!important}
+#view .forge-hit span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#view .forge-hit:focus-visible{outline:3px solid #a9c8e2;outline-offset:2px}
+#view .forge-name{color:#ecebe6;font:600 var(--fs-read)/1.25 var(--f-body);text-align:center;text-shadow:0 1px 0 #000}
+/* the build: the blank glows, the head is beaten out, the handle and finish go on; each strike jolts the anvil */
+:root:root:root:root #view .forge-piece[data-stage="b1"] .fp-sh{opacity:1;filter:brightness(0) invert(.55) sepia(1) saturate(6) hue-rotate(-12deg) drop-shadow(0 0 10px #f08030)!important}
+:root:root:root:root #view .forge-piece[data-stage="b2"] .fp-sh-bot{opacity:.5}
+:root:root:root:root #view .forge-piece[data-stage="b2"] .fp-head{opacity:1;filter:drop-shadow(0 0 8px #f0a040)!important}
+:root:root:root:root #view .forge-piece[data-stage="b3"] .fp-whole{opacity:1;filter:drop-shadow(0 0 6px #f8d070)!important}
+@keyframes forge-strike{0%{translate:0 0}25%{translate:0 3px}100%{translate:0 0}}
+#view .forge-rig.strike{animation:forge-strike .18s ease-out}
+html.calm #view .forge-rig.strike{animation:none}
+@media (prefers-reduced-motion:reduce){#view .forge-rig.strike{animation:none}}
+/* the card of choices */
+#view .forge-picker{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;padding:12px;border-radius:12px;background:#ececea;box-shadow:inset 0 0 0 1px #b9bdc2}
+#view .forge-tabs{display:flex;gap:8px;flex:none}
+#view .forge-tab{flex:1;padding:6px 10px;border-radius:8px;border:1px solid #9aa0a6;background:#f6f6f3;color:var(--ink);font:500 var(--fs-ctl)/1.2 var(--f-body)}
+#view .forge-tab.on{background:var(--nav-on);box-shadow:inset 0 0 0 2px #4d7394}
+#view .forge-opts{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding:8px;margin:-8px}
+#view .forge-opt{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:8px;border:1px solid #9aa0a6;background:#f6f6f3;color:var(--ink);text-align:left;flex:none}
+#view .forge-opt.on{background:var(--nav-on);box-shadow:inset 0 0 0 2px #4d7394}
+#view .forge-opt-pic{flex:none;width:60px;height:60px;display:grid;place-items:center;border-radius:8px;background:var(--ground)}
+#view .forge-opt-pic img{width:48px;height:48px;image-rendering:pixelated}
+#view .forge-opt-txt{display:flex;flex-direction:column;min-width:0}
+#view .forge-opt-txt b{font:600 var(--fs-label)/1.25 var(--f-body)}
+#view .forge-opt-txt small{font-size:var(--fs-meta);color:var(--mute)}
+#view .forge-opt-txt small.ok{color:#245a1e}
+#view .forge-opt-txt small.no{color:#8a2a1e}
+:root:root:root:root #view .forge-opt.locked{background:var(--ground)!important;box-shadow:none!important;border-style:dashed!important;color:#5d646b!important;cursor:default}
+:root:root:root:root #view .forge-opt.locked img{filter:grayscale(1)!important;opacity:.65}
+#view .forge-sub{margin:4px 0 0;font:600 var(--fs-tag)/1.2 var(--f-body);text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+#view .forge-note{text-transform:none;letter-spacing:0;font-weight:400;font-size:var(--fs-body)}
+#view .forge-numbers{list-style:none;margin:2px 0 0;padding:8px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:4px 16px;border-radius:8px;background:var(--ground)}
+#view .forge-numbers li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:var(--fs-body)}
+#view .forge-numbers li span{color:var(--mute)}
+#view .forge-numbers li span::after{content:":"}
+#view .forge-numbers li b{font-weight:600}
+#view .forge-numbers em{font-style:normal;font-size:var(--fs-meta);padding:0 6px;border-radius:4px}
+#view .forge-numbers em.up{background:#d6ecd0;color:#245a1e}
+#view .forge-numbers em.down{background:#f3d6d2;color:#7a2219}
+#view .forge-hint,#view .forge-why,#view .forge-save{margin:0;font-size:var(--fs-body)}
+#view .forge-why{color:#7a2219}
+#view .forge-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;padding-top:10px;border-top:1px solid #c8cbcf}
+#view .forge-cost{display:flex;flex-direction:column;gap:6px;min-width:0}
+#view .forge-go{flex:none;min-width:180px}
+/* the skill page's line for an axe or pickaxe's handle (js/modular_tools.js) */
+#view .tool-kit-line{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 10px;border-radius:8px;background:var(--ground)}
+#view .tool-kit-line img{width:32px;height:32px;image-rendering:pixelated;flex:none}
+#view .tool-kit-line>span{display:flex;flex-direction:column;min-width:0;flex:1}
+#view .tool-kit-line small{font-size:var(--fs-meta);color:var(--mute)}
+/* the shop's head-only commission */
+#view .tool-commission{margin-top:12px;padding:10px 12px;border-radius:8px;background:#f6f6f3;border:1px solid #9aa0a6}
+#view .tool-commission h3{margin:0 0 4px}
+#view .tool-commission p{margin:0 0 8px;font-size:var(--fs-body)}
+#view .tc-buy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 }

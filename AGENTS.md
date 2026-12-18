@@ -1001,7 +1001,15 @@ dated line to the history file.
   metal and colour, the first pickaxe included (Willowbrook's shop sells copper ore so Mining can start); all 50 tools
   have Smithing routes (rods and gloves also Crafting); acquired tools can't be rebought and a tier is bought only after the one before it. Every purchase explains why
   its effect follows from the item (`D.TOOL_PURPOSE`, `D.SKILL_COMMISSIONS`). Workshop ranks give +3/6/9% XP; Smithing
-  has six anvils (speed) and six hammers (double chance), `S.smithGear`. Past astral (wear 60) come two infused tiers made at the enchanting table (owner, 29 Nov; js/infused_gear.js):
+  has six anvils (speed) and six hammers (double chance), `S.smithGear`. **Axes and pickaxes are built from parts**
+  (owner, 18 Dec 2026; `js/modular_tools.js`, `tests/modular-tools.cjs`; rods and gloves are unchanged): the head's
+  metal is the tier and its speed; the handle (`D.HANDLES`, basic, oak 10, willow 9, maple 8, yew 7, magic 6, elder 5,
+  two planks, back to basic free) gives one guaranteed extra log or ore every that many chops or swings, the action
+  that completes the count supplying it with no XP, gems or rolls (`Q.gatherBonus`, live and away alike); linseed
+  oil, applied once, brings the count 20% sooner and stays through every refit. `S.toolKit[fam]` keeps handle, oil
+  and count; a new head keeps all three, a handle swap clamps the count so it never pays out free. The shop sells the
+  whole tool or commissions a head for its metal plus 25%; smithing a head costs the metal alone and shows the saving.
+  The skill page says "Extra log in 3 chops". Past astral (wear 60) come two infused tiers made at the enchanting table (owner, 29 Nov; js/infused_gear.js):
   Voidsteel (wear 75; astral piece + voidstone + runes, Enchanting 75-84) and Starmetal (wear 90; voidsteel piece +
   nullite + runes, Enchanting 90-99), ten pieces each including arrows, a bow and a staff, drawn by the weapon and
   armour painters. Anything you can craft, buy, upgrade or get
@@ -1082,12 +1090,22 @@ dated line to the history file.
   wood (a handle on swords, daggers, warhammers and knives, a stock on bows and crossbows, a haft on staves and wands)
   and a masterwork finish. Each build is its own item (`<base>__<wood>`, `__mw`) with the base's stats, level, kind
   and rarity, its own name ("Masterwork iron sword (oak handle)") and its own drawing, the grip and gilt drawn over the
-  base's. A grip is chosen on the recipe (two planks a weapon, `S.forgeGrip`) or refitted onto any copy held, worn or
+  base's. A grip is chosen at the forge (two planks a weapon) for a new weapon or refitted onto any copy held, worn or
   banked (two planks; back to plain is free); the finish is paid once (5× the weapon's shop price and two of its
   metal's bars) and needs the anvil for its tier (`D.CUSTOM_WEAPON.anvil`); both keep the copy's inscription and save
   together or not at all. A grip heals in ordinary fights (`D.GRIPS`: oak 1 HP every 5 wins up to elder 3 every 3,
   never above full, `S.grip`); the finish is +5% combat XP in ordinary fights. Neither adds damage or works against a
   boss, mini-boss, tower or champion. A shop's weapon links to its recipe.
+- **The forge** (owner, 18 Dec 2026; `js/forge.js`, the forge block in css/review_consistency.css): Smithing's first
+  column has a Forge category ("Your own") beside the plain recipes, which stay for batches. Its list picks the kind
+  (sword, dagger, warhammer, knives, axe, pickaxe); the bench is a big anvil, no hero, at a whole-number scale with the
+  piece's shadow on it: the top half picks the blade's or head's metal, the bottom half the handle's wood. The card
+  beside it shows the choices for the part clicked (Blade or Head, Handle, Finish or Oil): each row its picture, name
+  and one green or red line (you have enough, need N more, or the Mining, Carpentry or Smithing level that gets it),
+  usable rows first and undiscovered ones as ???; the bonuses are not repeated on the rows. Below, one strip of
+  numbers in the item's own words ("1 extra ore every 8 swings", "Heals 1 HP every 5 wins", seconds per action,
+  Smithing XP), then the costs and one Forge button. Forging spends and saves at once, then the piece is built over
+  about 6 s in three stages with anvil strikes (a click hurries it; still under calm and reduced motion).
 - **Every item has a use** (owner, 29 Nov: "I want no item in this game to not be useable in at least one way"): beyond
   selling, each item is worn, eaten, planted, opened or hatched, or is an input to a recipe, building, furniture,
   restoration, quest, lure, capture tool or bait, boat or trap. New depth (rare finds, new materials) must feed something

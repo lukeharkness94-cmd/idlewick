@@ -465,6 +465,8 @@ function gatherDone(kind, n) {
   DQ.grant(n.item, qty);
   const x = DQ.addXp(sk, n.xp); floatXp(sk, x); floatItem(n.item, qty); if (DQ.act) DQ.act.count += qty;
   const ev = { fish: 'catch', wood: 'chop', mine: 'mine' }[kind]; S().stats[ev] += qty; DQ.qev(ev, n.id, qty);
+  /* a fitted handle's extra ordinary log or ore on its count (js/modular_tools.js); no XP, rolls or stats of its own */
+  if (DQ.gatherBonus) DQ.gatherBonus(kind, n);
   /* companion tricks (js/companions.js) */
   const T = k => DQ.trick && DQ.trick(k);
   if (T('fetch') && chance(1 / 40)) { fxHit('fetch'); DQ.grant(n.item, 1); DQ.trickNote(`fetched ${itemName(n.item).toLowerCase()}!`); }

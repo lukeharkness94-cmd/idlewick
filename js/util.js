@@ -47,7 +47,8 @@ DQ.typeMult = () => 1;              // plan.js: the weak-point and resistance mu
 DQ.weakOf = () => ({ weak: [], resist: [] }); // plan.js: a creature's weak points and resistances
 DQ.fxDirty = () => {};              // systems.js: the effects cache
 DQ.coinMult = () => 1;              // systems.js: house and trophy coin bonuses
-DQ.recipeOut = r => r.out;           // custom_weapons.js: a weapon forged with a fitted handle
+DQ.recipeOut = r => r.out;           // what a recipe makes this time
+DQ.gatherBonus = () => {};           // modular_tools.js: a fitted handle's extra log or ore
 DQ.extraXp = () => 1;               // systems.js: XP bonuses (a multiplier)
 DQ.extraSpeed = () => 0;            // systems.js: speed bonuses (taken off the action time)
 DQ.petRoll = () => {};              // systems.js: the chance of a companion egg

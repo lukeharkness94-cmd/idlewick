@@ -1,0 +1,260 @@
+/* Idlewick: the forge (owner, 18 Dec 2026: "I want the 'forge your own weapon' to feel separate from each weapon but
+   still be part of smithing ... its own section in the first left-hand menu along with 'smelting' ... larger, you see an
+   empty anvil and you choose which you're going to make 'sword, dagger, pickaxe, axe etc', it shows an outlined shape or
+   shadow and then you choose which metal for the blade/head and which wood for the handle and as you select, it shows
+   beneath what numbers this will do. Then once you confirm, it slowly builds"; polled: a Forge category in Smithing's
+   first column with a big anvil, the plain recipes kept for batches, about 6 seconds in three stages).
+   Smithing's first column gains "Make your own": Forge your own. The page then reads left to right: the kinds (sword,
+   dagger, warhammer, throwing knives, axe, pickaxe), and the bench: the hero at the anvil in Smithing's own workplace (the
+   work rig, js/work_rig.js, driven by the strike clock through DQ.forgeWork), the piece large above the choices, the
+   choices themselves (the blade or head's metal, the handle's wood, the masterwork finish or the oil), and under them
+   what the piece will do, what it takes and one button. Nothing is chosen for a new weapon until you pick: the anvil holds
+   the kind's shadow. A weapon you already hold can be picked instead of New: its metal stays and only the grip and
+   finish change (js/custom_weapons.js refits and finishes). An axe or pickaxe is always your own tool: its head, handle and
+   oil (js/modular_tools.js).
+   The game changes first: the forge spends, makes and saves at once, then the build plays: the blank glows on the anvil,
+   the blade or head is beaten out, the handle and finish go on, three strikes a stage with their sound (D.FORGE). A click
+   on the bench hurries it; calm and reduced motion show the finished piece at once. Nothing here runs in a forecast or
+   a simulation. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, esc = Q.esc; if (!UI || !UI.V || !UI.V.recipes) return;
+const A = () => Q.pixelArt || {};
+D.FORGE = { buildMs: 6000, stages: 3 };
+const F = UI.forge = UI.forge || { open: false, kind: 'sword', metal: null, wood: null, mw: false, oil: false, from: null, build: null, part: 'metal' };
+const KINDS = [
+  { id: 'sword', name: 'Sword', test: id => !/dagger|hammer|knives/.test(id) },
+  { id: 'dagger', name: 'Dagger', test: id => /dagger/.test(id) },
+  { id: 'hammer', name: 'Warhammer', test: id => /hammer/.test(id) },
+  { id: 'knives', name: 'Throwing knives', test: id => /knives/.test(id) },
+  { id: 'axe', name: 'Axe', tool: true },
+  { id: 'pick', name: 'Pickaxe', tool: true }];
+const kindOf = id => KINDS.find(k => k.id === id) || KINDS[0];
+const WOODS = () => Q.HANDLE_WOODS || ['oak', 'willow', 'maple', 'yew', 'magic', 'elder'];
+const WN = w => (Q.WOOD_NAME || {})[w] || w;
+let cache = null;
+const weaponBases = kind => { if (!cache) { cache = {};
+    for (const r of D.RLIST.smithing) { const o = Object.keys(r.out); if (o.length !== 1 || !Q.customBase || !Q.customBase(o[0])) continue;
+      const k = KINDS.find(k => !k.tool && k.test(o[0])); (cache[k.id] = cache[k.id] || []).push({ id: o[0], r }); }
+    for (const k of Object.keys(cache)) cache[k].sort((a, b) => a.r.lvl - b.r.lvl || a.id.localeCompare(b.id)); }
+  return cache[kind] || []; };
+const metalLabel = name => name.replace(/\s+(longsword|sword|dagger|warhammer|throwing knives)$/i, '');
+/* the metals a kind offers: { key, id (item), r (recipe), label, open, why } */
+const metals = kind => { const K = kindOf(kind);
+  const rows = K.tool ? D.TOOL_ORDER.map((t, i) => { const id = Q.toolIdAt(kind, t); return { key: String(t), tier: t, id, r: D.RECIPES['smith_' + id], label: D.TOOL_MATERIAL[i] }; })
+    : weaponBases(kind).map(b => ({ key: b.id, id: b.id, r: b.r, label: metalLabel(D.ITEMS[b.id].name) }));
+  for (const m of rows) { const lvl = m.r ? m.r.lvl : 1;
+    /* a head is its metal alone: the logs a whole tool takes never hide it; your own head is always known */
+    const metalGap = K.tool && Object.keys(Q.headMetal(m.id)).find(i => Q.itemDiscovered && !Q.itemDiscovered(i));
+    const disc = K.tool ? (m.tier <= toolTier(kind) ? null : metalGap ? { reason: `${Q.findVerb ? Q.findVerb(metalGap) : 'Find'} ${D.ITEMS[metalGap].name} first` } : null) : m.r && Q.recipeDiscovery && Q.recipeDiscovery(m.r);
+    m.known = !disc; m.open = !!m.r && !disc && Q.lvl('smithing') >= lvl; m.why = disc ? disc.reason : `Smithing ${lvl}`; if (!m.known) m.label = '???'; }
+  return rows; };
+const toolTier = kind => Q.toolTier(D.MODULAR_TOOL.families[kind]) || 0;
+const calm = () => (Q.workRig && Q.workRig.calm && Q.workRig.calm()) || document.documentElement.classList.contains('calm') || (matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const short = cost => Object.entries(cost).find(([k, n]) => (k === 'coins' ? S().coins : Q.have(k)) < n);
+const tiles = cost => { const c = { ...cost }; delete c.coins; return Object.keys(c).length && UI.needTiles ? UI.needTiles(c) : ''; };
+
+/* ---------- the choice in hand ---------- */
+const copySel = () => { if (!F.from) return null; const i = F.from.indexOf('|'); return { place: F.from.slice(0, i), id: F.from.slice(i + 1) }; };
+const kitNow = kind => Q.toolKit(kind);
+/* resets the choices to the kind's starting point: nothing for a new weapon, your own tool as it is */
+const resetFor = kind => { F.kind = kind; F.from = null; F.build = null; F.part = 'metal';
+  if (kindOf(kind).tool) { const k = kitNow(kind), t = toolTier(kind); F.metal = t ? String(t) : null; F.wood = k.handle; F.oil = k.oiled; F.mw = false; }
+  else { F.metal = null; F.wood = null; F.mw = false; F.oil = false; } };
+/* the plan: what will be made, what it costs, why not (weapons new or reworked, tools through modular_tools.js) */
+const plan = () => { const K = kindOf(F.kind);
+  if (K.tool) { const t = F.metal ? +F.metal : 0, p = Q.toolPlan(F.kind, { tier: t, wood: F.wood, oil: F.oil }), id = t ? Q.toolIdAt(F.kind, t) : null;
+    const miss = !p.reasons.length && short(p.cost); return { tool: true, id, cost: p.cost, head: p.head, why: p.reasons[0] || (miss ? need(miss) : ''), ready: !p.reasons.length && !miss, changed: !!(p.head || p.handle || p.oil) }; }
+  const c = copySel();
+  if (c) { const b = Q.buildOf(c.id); if (!b) return { why: 'That copy has moved.' };
+    const to = Q.buildId(b.base, F.wood, F.mw || b.mw); if (to !== b.base) Q.ensureBuild(to);
+    const cost = {}; const add = x => { for (const [k, n] of Object.entries(x || {})) cost[k] = (cost[k] || 0) + n; };
+    if ((F.wood || null) !== (b.grip || null)) add(F.wood ? { ['plank_' + F.wood]: D.CUSTOM_WEAPON.planks } : {});
+    const fin = F.mw && !b.mw; if (fin) add(Q.mwCost(c.id));
+    const anvil = (S().smithGear || {}).anvil || 0, needA = Q.mwAnvil(c.id);
+    const why = to === c.id ? 'Pick a new handle or the finish.' : fin && anvil < needA ? `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', needA).toLowerCase() : 'anvil'}.` : short(cost) ? need(short(cost)) : '';
+    return { rework: true, from: c, id: to, cost, why, ready: !why, base: b.base }; }
+  if (!F.metal) return { why: 'Pick a metal for the blade.' };
+  const m = metals(F.kind).find(x => x.key === F.metal); if (!m) return { why: 'Pick a metal for the blade.' };
+  const id = F.wood || F.mw ? Q.buildId(m.id, F.wood, F.mw) : m.id; if (id !== m.id) Q.ensureBuild(id);
+  const cost = Q.forgeCost(m.id, F.wood, F.mw), anvil = (S().smithGear || {}).anvil || 0, needA = Q.mwAnvil(m.id);
+  const why = !m.open ? `Needs ${m.why}.` : F.mw && anvil < needA ? `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', needA).toLowerCase() : 'anvil'}.` : short(cost) ? need(short(cost)) : '';
+  return { id, base: m.id, cost, why, ready: !why, r: m.r }; };
+const need = m => m[0] === 'coins' ? 'Needs coins.' : `You need ${m[1]} ${D.ITEMS[m[0]].name.toLowerCase()}.`;
+
+/* ---------- pictures ---------- */
+const big = (id, layer) => { const a = A(); if (!id) return '';
+  if (layer && a.customLayerUrl && Q.buildOf(id) && (Q.buildOf(id).grip || Q.buildOf(id).mw)) return a.customLayerUrl(id, layer);
+  if (layer === 'blade' && a.customLayerUrl) return a.customLayerUrl(Q.buildId(Q.baseOf(id), 'oak', false), 'blade');
+  return a.itemBigUrl ? a.itemBigUrl(id) || a.itemUrl(id) : ''; };
+const toolBig = (id, wood, oil, layer) => A().toolKitUrl ? A().toolKitUrl(id, wood, oil, layer, true) : big(id);
+/* the piece in its parts: the shadow, the head or blade, the handle, the finish, the whole */
+const pieceLayers = p => { const K = kindOf(F.kind);
+  const shadowId = p.id || (K.tool ? Q.toolIdAt(F.kind, D.TOOL_ORDER[0]) : (weaponBases(F.kind)[0] || {}).id);
+  if (K.tool) { const id = p.id; return { shadow: big(shadowId), head: id && toolBig(id, F.wood, F.oil, 'head'), grip: id && toolBig(id, F.wood, F.oil, 'grip'), whole: id && toolBig(id, F.wood, F.oil, 'whole') }; }
+  const id = p.id, b = id && Q.buildOf(id);
+  return { shadow: big(shadowId), head: id && (b && (b.grip || b.mw) ? big(id, 'blade') : big(Q.buildId(id, 'oak', false), 'blade')), grip: id && (b && (b.grip || b.mw) ? big(id, 'grip') : big(Q.buildId(id, 'oak', false), 'grip')), whole: id && big(id) }; };
+const img = (src, cls, size = 128) => src ? `<img class="px ${cls}" src="${src}" width="${size}" height="${size}" alt="" draggable="false">` : '';
+
+/* ---------- the numbers along the bottom: what the piece will do ---------- */
+const NAMES = () => UI.statNames || { atk: 'Accuracy', str: 'Attack', def: 'Defence', mag: 'Spell power' };
+const worn = () => { const w = S().equip && S().equip.weapon; return w && D.ITEMS[w] ? D.ITEMS[w] : null; };
+const li = (k, v, em) => `<li><span>${esc(k)}</span><b>${esc(v)}</b>${em || ''}</li>`;
+const numbersWeapon = p => { const id = p.id || p.base; if (!id) return '';
+  const it = D.ITEMS[id], w = worn(), rows = [];
+  for (const [k, v] of Object.entries(it.b || {})) { if (!v) continue; const d = w ? v - ((w.b || {})[k] || 0) : null;
+    rows.push(li(NAMES()[k] || k, `${v > 0 ? '+' : ''}${v}`, d ? `<em class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${d} vs worn</em>` : '')); }
+  const req = Object.entries(it.req || {})[0]; if (req) rows.push(li('Wield at', `${(D.SK[req[0]] || D.SK.melee).name} ${req[1]}`));
+  const b = Q.buildOf(id) || {}, g = b.grip && D.GRIPS[b.grip];
+  rows.push(li(b.grip ? `${WN(b.grip)} ${Q.gripPart(id)}` : 'Plain ' + Q.gripPart(id), g ? `Heals ${g.heal} HP every ${g.every} wins` : 'No heal'));
+  if (b.mw) rows.push(li('Masterwork', '+5% combat XP'));
+  if (p.r) rows.push(li('Smithing XP', String(Math.round(p.r.xp * (Q.xpMult ? Q.xpMult('smithing') : 1)))));
+  return `<ul class="forge-numbers">${rows.join('')}</ul>`; };
+const toolWords = fam => fam === 'axe' ? { verb: 'Chop', thing: 'log', one: 'chop', many: 'chops' } : { verb: 'Mine', thing: 'ore', one: 'swing', many: 'swings' };
+const everyLine = (fam, e) => { const W = toolWords(fam); return e ? `1 extra ${W.thing} every ${e} ${e === 1 ? W.one : W.many}` : `No extra ${W.thing}`; };
+const numbersTool = p => { const fam = F.kind, t = F.metal ? +F.metal : 0; if (!t) return '';
+  const spot = Q.toolSpot(fam), cur = toolTier(fam), W = toolWords(fam);
+  const s1 = Q.toolSecs(fam, t), s0 = cur ? Q.toolSecs(fam, cur) : null, e = Q.handleEvery(F.wood, F.oil), k = kitNow(fam), e0 = Q.handleEvery(k.handle, k.oiled);
+  const rows = [li(`${W.verb} ${spot ? spot.name.toLowerCase() : ''}`.trim(), `${s1.toFixed(1)} s each`, s0 != null && Math.abs(s0 - s1) > .04 ? `<em class="${s1 < s0 ? 'up' : 'down'}">was ${s0.toFixed(1)} s</em>` : ''),
+    li(F.wood ? `${WN(F.wood)} handle${F.oil ? ', oiled' : ''}` : 'Basic handle', everyLine(fam, e), cur && e !== e0 ? `<em class="${!e0 || (e && e < e0) ? 'up' : 'down'}">was ${e0 ? `every ${e0}` : 'none'}</em>` : '')];
+  if (cur && e && e === e0) rows.push(li('Next', Q.extraLine(fam)));
+  if (p.head) rows.push(li('Smithing XP', String(Math.round(D.RECIPES['smith_' + p.head].xp * (Q.xpMult ? Q.xpMult('smithing') : 1)))));
+  return `<ul class="forge-numbers">${rows.join('')}</ul>`; };
+
+/* ---------- can you make it: enough held, or the level that gets the ore or bar ---------- */
+const nodeOf = id => { for (const kind of ['mine', 'wood', 'fish']) { const n = (D.NODES[kind] || []).find(n => n.item === id && !n.depth); if (n) return n; } return null; };
+const recipeOf = id => Object.values(D.RECIPES).filter(r => r.out && r.out[id]).sort((a, b) => a.lvl - b.lvl)[0] || null;
+const lvlGap = (sk, lvl) => !Q.skillUnlocked(sk) || Q.lvl(sk) < lvl;
+/* one plain line about a cost: "You have enough", "Need 3 more iron bars", "Needs Smithing 15 to smelt iron bars",
+   "Needs Mining 30 for silver ore" */
+const status = (cost, lvlNeed) => { if (lvlNeed) return { ok: false, text: `Needs Smithing ${lvlNeed}` };
+  const miss = Object.entries(cost || {}).filter(([k, n]) => k !== 'coins' && Q.have(k) < n);
+  if ((cost || {}).coins > S().coins) return { ok: false, text: 'Needs coins' };
+  if (!miss.length) return { ok: true, text: 'You have enough' };
+  const [i, n] = miss[0], nm = D.ITEMS[i].name.toLowerCase(), more = n - Q.have(i);
+  const nd = nodeOf(i); if (nd && lvlGap(nd.skill, nd.lvl)) return { ok: false, text: `Needs ${D.SK[nd.skill].name} ${nd.lvl} for ${nm}` };
+  const r = !nd && recipeOf(i); if (r && lvlGap(r.skill, r.lvl)) return { ok: false, text: `Needs ${D.SK[r.skill].name} ${r.lvl} to make ${nm}` };
+  if (r) { for (const [j, m] of Object.entries(r.in)) { const n2 = nodeOf(j); if (Q.have(j) < m && n2 && lvlGap(n2.skill, n2.lvl)) return { ok: false, text: `Needs ${D.SK[n2.skill].name} ${n2.lvl} for ${D.ITEMS[j].name.toLowerCase()}` }; } }
+  return { ok: false, text: `Need ${more} more ${nm}` }; };
+
+/* ---------- the stage: the anvil large, the piece on it, its two halves to click ---------- */
+const anvilUrl = () => { const a = A(), col = Q.smithMetalCol ? Q.smithMetalCol('anvil') : '#6a6e76', i = ((S().smithGear || {}).anvil || 0);
+  return a.url && a.smithGearBig ? a.url(`forgeanvil:${col}:${i}`, () => a.smithGearBig('anvil', Math.max(0, i - 1), col)) : ''; };
+const shadowLayers = () => { const K = kindOf(F.kind), id = K.tool ? Q.toolIdAt(F.kind, toolTier(F.kind) || D.TOOL_ORDER[0]) : (weaponBases(F.kind)[0] || {}).id;
+  if (!id) return {}; if (K.tool) return { top: toolBig(id, null, false, 'head'), bot: toolBig(id, null, false, 'grip') };
+  const oak = Q.buildId(id, 'oak', false); Q.ensureBuild(oak); return { top: big(oak, 'blade'), bot: big(oak, 'grip') }; };
+const stageHtml = p => { const K = kindOf(F.kind), L = pieceLayers(p), sh = shadowLayers(), b = F.build;
+  const stage = b ? 'building' : p.id ? 'whole' : 'shadow', top = K.tool ? 'head' : 'blade', part = K.tool ? 'handle' : (p.id || p.base ? Q.gripPart(p.id || p.base) : 'handle');
+  const hit = (which, label) => `<button type="button" class="forge-hit forge-hit-${which} ${F.part === (which === 'top' ? 'metal' : 'wood') ? 'on' : ''}" data-do="forgepart" data-a="${which === 'top' ? 'metal' : 'wood'}" aria-label="${esc(label)}"><span>${esc(label)}</span></button>`;
+  const piece = `<div class="forge-piece" data-stage="${stage}" data-part="${esc(F.part || '')}" ${b ? 'data-build="1"' : ''}>
+    ${img(sh.top, 'fp-sh fp-sh-top', 64)}${img(sh.bot, 'fp-sh fp-sh-bot', 64)}${img(L.head, 'fp-head', 64)}${img(L.grip, 'fp-grip', 64)}${img(L.whole, 'fp-whole', 64)}
+    ${b ? '' : hit('top', `Choose the ${top}'s metal`) + hit('bot', `Choose the ${part}'s wood`)}</div>`;
+  const anvil = `<img class="px forge-anvil" src="${anvilUrl()}" width="64" height="64" alt="" draggable="false">`;
+  const name = p.id ? D.ITEMS[p.id].name : `Choose a metal for the ${top}`;
+  return `<div class="forge-stage" aria-label="The anvil"><div class="forge-rig">${piece}${anvil}</div><b class="forge-name">${esc(name)}</b></div>`; };
+
+/* ---------- the card beside the anvil: the choices for the part you clicked ---------- */
+const optRow = (act, val, on, pic, name, st, opts = {}) => `<button type="button" class="forge-opt ${on ? 'on' : ''} ${opts.locked ? 'locked' : ''}" data-do="${act}" data-a="${esc(String(val))}" aria-pressed="${on}"${opts.locked ? ' aria-disabled="true"' : ''}>
+  <span class="forge-opt-pic">${pic || ''}</span><span class="forge-opt-txt"><b>${esc(name)}</b>${st ? `<small class="${st.ok ? 'ok' : st.ok === false ? 'no' : ''}">${esc(st.text)}</small>` : ''}</span></button>`;
+const icoBig = id => id ? img(big(id), '', 48) : '';
+const pickerHtml = p => { const K = kindOf(F.kind), part = F.part || 'metal', cur = K.tool ? toolTier(F.kind) : 0, fromB = !K.tool && copySel() && Q.buildOf(copySel().id);
+  const gp = K.tool ? 'handle' : (p.id || p.base ? Q.gripPart(p.id || p.base) : 'handle');
+  const tabs = [['metal', K.tool ? 'Head' : 'Blade'], ['wood', gp.charAt(0).toUpperCase() + gp.slice(1)], K.tool ? ['oil', 'Oil'] : ['finish', 'Finish']];
+  const head = `<div class="forge-tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="forge-tab ${part === k ? 'on' : ''}" aria-selected="${part === k}" data-do="forgepart" data-a="${k}">${esc(n)}</button>`).join('')}</div>`;
+  let rows = '';
+  if (part === 'metal') {
+    if (!K.tool) { const copies = Q.weaponCopies ? weaponBases(F.kind).flatMap(x => Q.weaponCopies(x.id)) : [];
+      for (const c of copies) rows += optRow('forgefrom', c.place + '|' + c.id, F.from === c.place + '|' + c.id, icoBig(c.id), D.ITEMS[c.id].name, { text: `Rework your ${{ worn: 'worn one', pack: 'copy in the backpack', bank: 'copy in the bank' }[c.place]}` });
+      if (copies.length) rows = `<p class="forge-sub">Yours</p>${rows}<p class="forge-sub">New</p>`; }
+    /* usable choices first, then the ones a level away, then the undiscovered */
+    const rank = m => (K.tool && m.tier === cur) || m.open ? 0 : m.known ? 1 : 2;
+    for (const m of metals(F.kind).map((m, i) => [m, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0])) { const lower = K.tool && cur && m.tier < cur, mine = K.tool && m.tier === cur;
+      if (lower) continue;
+      if (!m.known) { rows += optRow('forgemetal', m.key, false, '', '???', { ok: false, text: m.why }, { locked: true }); continue; }
+      const cost = K.tool ? (mine ? {} : Q.toolPlan(F.kind, { tier: m.tier, wood: F.wood, oil: false }).cost) : Q.forgeCost(m.id, null, false);
+      const st = mine ? { ok: true, text: 'Your head now' } : status(K.tool ? Q.headMetal(m.id) : cost, m.open ? 0 : (m.r ? m.r.lvl : 0));
+      rows += optRow('forgemetal', m.key, F.metal === m.key && !fromB, icoBig(m.id), m.label, st, { locked: !m.open && !mine || !!fromB }); } }
+  else if (part === 'wood') { const k = K.tool ? kitNow(F.kind) : null, curW = K.tool ? k.handle : fromB ? fromB.grip : null;
+    rows += optRow('forgewood', 'basic', !F.wood, '', K.tool ? 'Basic' : 'Plain', { ok: true, text: curW ? 'Free' : K.tool ? 'The one it has' : 'No planks' });
+    for (const w of WOODS()) { const pl = 'plank_' + w, owned = curW === w;
+      rows += optRow('forgewood', w, F.wood === w, icoBig(pl), WN(w), owned ? { ok: true, text: K.tool ? 'The one it has' : 'The one it has' } : status({ [pl]: K.tool ? D.MODULAR_TOOL.planks : D.CUSTOM_WEAPON.planks })); } }
+  else if (part === 'oil') { const k = kitNow(F.kind);
+    rows += optRow('forgeoil', 0, !F.oil, '', 'None', null, { locked: k.oiled });
+    rows += optRow('forgeoil', 1, F.oil, icoBig(D.MODULAR_TOOL.oil), 'Linseed oil', k.oiled ? { ok: true, text: 'Already in the wood' } : status(Q.oilCost()));
+    rows += `<p class="forge-sub forge-note">Oiled once, for good: the extra comes 20% sooner.</p>`; }
+  else { const anv = (S().smithGear || {}).anvil || 0, baseId = p.base || (p.from && Q.baseOf(p.from.id)), needA = baseId ? Q.mwAnvil(baseId) : 1, hasMw = fromB && fromB.mw;
+    rows += optRow('forgefinish', 0, !F.mw && !hasMw, '', 'Plain', null, { locked: hasMw });
+    rows += optRow('forgefinish', 1, F.mw || hasMw, Q.ico ? Q.ico('star') : '', 'Masterwork', hasMw ? { ok: true, text: 'Already finished' } : anv < needA ? { ok: false, text: `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', needA).toLowerCase() : 'anvil'}` } : baseId ? status(Q.mwCost(baseId)) : null, { locked: anv < needA });
+    rows += `<p class="forge-sub forge-note">Gilt and a fine edge: +5% combat XP in ordinary fights.</p>`; }
+  return `<aside class="forge-picker" aria-label="Choices">${head}<div class="forge-opts">${rows}</div></aside>`; };
+
+/* ---------- the page ---------- */
+const ico16 = id => D.ITEMS[id] && Q.itemIco ? Q.itemIco(D.ITEMS[id]) : '';
+const kindsPanel = () => { const rows = KINDS.map(K => { const ms = metals(K.id), first = K.tool ? Q.toolIdAt(K.id, toolTier(K.id) || D.TOOL_ORDER[0]) : (ms[0] || {}).id;
+    const open = ms.filter(m => m.open).length, mine = K.tool && toolTier(K.id), on = F.kind === K.id;
+    const pic = first ? `<span class="forge-kind-pic ${mine ? '' : 'shadow'}">${img(big(first), '', 64)}</span>` : '';
+    const sub = K.tool ? (mine ? D.ITEMS[Q.toolIdAt(K.id, toolTier(K.id))].name : 'None yet') : `${open} of ${ms.length} metals`;
+    return `<button type="button" class="forge-kind ${on ? 'on' : ''}" data-do="forgekind" data-a="${K.id}" aria-pressed="${on}">${pic}<span><b>${esc(K.name)}</b><small>${esc(sub)}</small></span></button>`; }).join('');
+  return `<section class="panel forge-kinds" aria-label="What to make"><div class="phead"><h2>Make</h2></div><div class="forge-kind-list">${rows}</div></section>`; };
+const bench = () => { const K = kindOf(F.kind), p = plan(), b = F.build;
+  const coins = (p.cost || {}).coins || 0, saving = K.tool && p.head && toolTier(F.kind) ? Q.headSaving(p.head) : null;
+  const save = saving && Object.keys(saving).length ? `<p class="forge-save">Head only: saves ${Object.entries(saving).map(([k, n]) => `${n} ${esc(D.ITEMS[k].name.toLowerCase())}`).join(', ')} against the whole tool</p>` : '';
+  const label = b ? 'Forging…' : K.tool ? (p.head && !toolTier(F.kind) ? 'Forge tool' : p.head ? 'Forge head' : 'Fit') : p.rework ? 'Rework' : 'Forge';
+  const go = `<button type="button" class="btn ${p.ready && !b ? 'primary' : ''} forge-go" data-do="forgego" ${p.ready && !b ? '' : 'aria-disabled="true"'}${p.why ? ` data-tip="text:${esc(p.why)}"` : ''}>${esc(label)}${coins && !b ? ' ' + (UI.money ? UI.money(coins) : coins) : ''}</button>`;
+  const foot = `<div class="forge-foot"><div class="forge-cost">${p.cost && Object.keys(p.cost).length ? tiles(p.cost) : ''}${save}${p.why && (F.metal || p.rework) ? `<p class="forge-why">${esc(p.why)}</p>` : ''}</div>${go}</div>`;
+  return `<section class="panel forge-bench" aria-label="The anvil"><div class="phead"><h2>${esc(K.name)}</h2></div><div class="forge-main">${stageHtml(p)}${pickerHtml(p)}</div>${K.tool ? numbersTool(p) : numbersWeapon(p)}${foot}</section>`; };
+
+const navButton = on => `<button class="lr-cat forge-cat ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-do="forgeopen" aria-label="Forge your own"><span class="lr-c-name"><span class="rc-art">${Q.ico ? Q.ico('hammer') : ''}</span><span>Your own</span></span></button>`;
+const v0 = UI.V.recipes;
+UI.V.recipes = sk => { const h = v0(sk); if (sk !== 'smithing') return h;
+  if (!F.open) return h.replace('<span class="lr-push"', navButton(false) + '<span class="lr-push"');
+  const m = h.match(/<nav class="lr-cats panel"[\s\S]*?<\/nav>/); if (!m) { F.open = false; return h; }
+  const nav = m[0].replace(/class="lr-cat([^"]*?)\bon\b([^"]*)"/g, 'class="lr-cat$1$2"').replace(/aria-selected="true"/g, 'aria-selected="false"').replace('<span class="lr-push"', navButton(true) + '<span class="lr-push"');
+  const ref = h.indexOf('<section data-reference="true"');
+  void ref; return `<div class="activity-workspace task-panel lr-flow lr-recipes forge-flow">${nav}${kindsPanel()}${bench()}</div>`; };
+
+/* ---------- actions ---------- */
+const redraw = () => { UI.render && UI.render(false); };
+UI.openForge = (o = {}) => { F.open = true; const K = o.base ? KINDS.find(k => !k.tool && k.test(o.base)) : o.kind ? kindOf(o.kind) : null;
+  if (K) { resetFor(K.id); if (o.base) F.metal = o.base; } else if (!F.kind) resetFor('sword');
+  if (UI.view !== 'smithing') Q.go('smithing'); else redraw(); };
+const tab0 = UI.DO.tab; if (tab0) UI.DO.tab = (a, b, el) => { if (a === 'smithing') F.open = false; return tab0(a, b, el); };
+Object.assign(UI.DO, {
+  forgeopen: () => { if (F.open) return; F.open = true; if (!F.kind || (kindOf(F.kind).tool && F.metal == null)) resetFor(F.kind || 'sword'); Q.sfx && Q.sfx('page'); redraw(); },
+  forgekind: id => { if (!KINDS.some(k => k.id === id)) return; resetFor(id); Q.sfx && Q.sfx('tab'); redraw(); },
+  forgemetal: key => { if (F.build) return; const m = metals(F.kind).find(x => x.key === key); if (!m || !m.open || copySel()) return;
+    if (kindOf(F.kind).tool && toolTier(F.kind) && m.tier < toolTier(F.kind)) return; const first = !F.metal; F.metal = key; if (first && !kindOf(F.kind).tool) F.part = 'wood'; Q.sfx && Q.sfx('tab'); redraw(); },
+  forgepart: v => { if (F.build || !['metal', 'wood', 'oil', 'finish'].includes(v)) return; F.part = v; Q.sfx && Q.sfx('tab'); redraw(); },
+  forgewood: w => { if (F.build) return; F.wood = WOODS().includes(w) ? w : null; Q.sfx && Q.sfx('tab'); redraw(); },
+  forgefinish: v => { if (F.build) return; const c = copySel(), b = c && Q.buildOf(c.id); if (b && b.mw) return; F.mw = v === '1'; Q.sfx && Q.sfx('tab'); redraw(); },
+  forgeoil: v => { if (F.build) return; if (kitNow(F.kind).oiled) return; F.oil = v === '1'; Q.sfx && Q.sfx('tab'); redraw(); },
+  forgefrom: v => { if (F.build) return; if (v === 'new') { resetFor(F.kind); } else { F.from = v; const b = Q.buildOf(copySel().id); F.metal = null; F.wood = b ? b.grip : null; F.mw = !!(b && b.mw); } Q.sfx && Q.sfx('tab'); redraw(); },
+  forgego: () => { if (F.build) { hurry(); return; } const p = plan(); if (!p.ready) { if (p.why) Q.toast && Q.toast(p.why, true); return; }
+    let res;
+    if (p.tool) res = Q.forgeToolKit(F.kind, { tier: +F.metal, wood: F.wood, oil: F.oil });
+    else if (p.rework) { const c = p.from, b = Q.buildOf(c.id); res = { ok: true, id: c.id };
+      const before = JSON.parse(JSON.stringify(S())), save0 = Q.save; let fail = false; Q.save = () => true;
+      try { if ((F.wood || null) !== (b.grip || null)) { res = Q.refitWeapon(c.id, c.place, F.wood); fail = !res.ok; }
+        if (!fail && F.mw && !b.mw) { const r2 = Q.finishWeapon(res.id, c.place); fail = !r2.ok; if (!fail) res = r2; else res = r2; } } finally { Q.save = save0; }
+      if (fail) { Q.S = before; Q.invDirty = true; if (res && res.reason) Q.toast && Q.toast(res.reason, true); return; }
+      if (Q.save && Q.save() === false) { Q.S = before; Q.invDirty = true; Q.toast && Q.toast('The forge could not be saved, so nothing changed.', true); return; }
+      F.from = c.place + '|' + res.id; }
+    else res = Q.forgeWeapon(p.base, F.wood, F.mw);
+    if (!res || !res.ok) { if (res && res.reason) Q.toast && Q.toast(res.reason, true); return; }
+    startBuild(); UI.renderHud && UI.renderHud(); UI.renderRail && UI.renderRail(); redraw(); }
+});
+
+/* ---------- the build: three stages on the anvil, then the piece; three hammer strikes a stage ---------- */
+const startBuild = () => { if (calm()) { F.build = null; return; } F.build = { t0: performance.now(), hits: 0 }; Q.frame && Q.frame.add(tick); };
+const hurry = () => { if (F.build) F.build.t0 = performance.now() - D.FORGE.buildMs; };
+const stageAt = () => { if (!F.build) return 0; const k = (performance.now() - F.build.t0) / D.FORGE.buildMs; return k >= 1 ? 0 : 1 + Math.floor(k * D.FORGE.stages); };
+let shown = -1;
+const tick = () => { const v = document.querySelector('#view .forge-piece'); if (!F.build || !v) { F.build = null; shown = -1; return false; }
+  const k = (performance.now() - F.build.t0) / D.FORGE.buildMs, hits = Math.min(D.FORGE.stages * 3, Math.floor(k * D.FORGE.stages * 3) + 1);
+  if (hits > F.build.hits && k < 1) { F.build.hits = hits; Q.sfx && Q.sfx('anvil'); const r = document.querySelector('#view .forge-rig'); if (r) { r.classList.remove('strike'); void r.offsetWidth; r.classList.add('strike'); } }
+  const s = stageAt(); if (s === shown) return true; shown = s;
+  if (!s) { F.build = null; shown = -1; redraw(); return false; }
+  v.dataset.stage = 'b' + s; return true; };
+document.addEventListener('click', e => { if (F.build && e.target.closest && e.target.closest('#view .forge-bench')) { hurry(); e.stopPropagation(); } }, true);
+/* the forge has no figure at work (owner: "Big anvil, no hero"); the strike clock finds nothing here */
+Q.forgeWork = () => null;
+})();

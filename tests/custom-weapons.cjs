@@ -1,15 +1,16 @@
 /* Weapons made your own (owner, 18 Dec 2026, Step 5; js/custom_weapons.js, js/pixel_custom_weapons.js):
    1  the standard ladders' weapons take a grip and a finish; named weapons, the infused tiers and the hornbows do not
    2  a build is its own item with the base weapon's stats, equip level, style and kind; rarity follows the blade
-   3  Forge your own: the recipe's grip takes two planks a weapon and makes the build; no planks, no start; the quest
-      event names the recipe's own weapon
+   3  the forge makes the build at once for the recipe's metal and two planks of the wood; no planks, no build; the quest
+      event names the recipe's own weapon; the plain recipe still makes the plain weapon
    4  the checkpoint: two identical swords; one refitted and finished; both banked, taken out, the finished one worn;
       after a reload only the chosen copy keeps its grip and finish
    5  refit and finish are paid once, gated (anvil rank for the tier, coins, bars, planks), keep an inscription, and a
       failed save changes nothing
    6  the grip heals on every Nth ordinary win, never above full and never on a boss; the finish adds 5% combat XP in
       ordinary fights only
-   7  each build has its own 16 x 16 and 64 x 64 drawing, and the forge shows its layers
+   7  each build has its own 16 x 16 and 64 x 64 drawing; Smithing's Forge category shows the anvil, and the shop's
+      weapon opens it on that weapon
    Start a local server, then: IDLEWICK_URL=http://127.0.0.1:8765/index.html node tests/custom-weapons.cjs */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -31,14 +32,13 @@ const assert = require('node:assert/strict');
       out.same = [JSON.stringify(a.b) === JSON.stringify(b.b), JSON.stringify(a.req) === JSON.stringify(b.req), a.style === b.style, a.slot === b.slot, a.tier === b.tier, b.name, DQ.itemRarityTier('iron_sword__oak__mw') === DQ.itemRarityTier('iron_sword')];
       out.names = ['bow_oak__yew', 'staff_oak__elder', 'iron_knives__maple'].map(id => (DQ.ensureBuild(id), D.ITEMS[id].name));
       /* 3 forge your own */
-      S().unlocked.smithing = true; DQ.addXp('smithing', 80000); DQ.addXp('melee', 20000); DQ.addXp('hitpoints', 20000); DQ.give('bar_iron', 10); S().forgeGrip = { smith_iron_sword: 'oak' };
-      const r0 = D.RECIPES.smith_iron_sword; out.noPlanks = DQ.canMake(r0);
-      DQ.give('plank_oak', 2); out.withPlanks = DQ.canMake(r0);
-      let qev = []; const q0 = DQ.qev; DQ.qev = (ev, id, n) => { qev.push(id); return q0(ev, id, n); };
-      DQ.dblChance = (d => sk => 0)(DQ.dblChance); DQ.startAct('recipe', 'smith_iron_sword'); for (let i = 0; i < 6 && !DQ.have('iron_sword__oak'); i++) DQ.advanceTime(3000, 3000, true);
-      DQ.qev = q0; if (DQ.act) DQ.stopAct(false, '', true);
-      out.forged = [DQ.have('iron_sword__oak'), DQ.have('plank_oak'), qev.includes('iron_sword'), DQ.have('iron_sword')];
-      DQ.take('iron_sword__oak', DQ.have('iron_sword__oak')); delete S().forgeGrip.smith_iron_sword;
+      S().unlocked.smithing = true; DQ.addXp('smithing', 80000); DQ.addXp('melee', 20000); DQ.addXp('hitpoints', 20000); DQ.give('bar_iron', 10);
+      out.noPlanks = DQ.forgeWeapon('iron_sword', 'oak', false).ok;
+      DQ.give('plank_oak', 2); let qev = []; const q0 = DQ.qev; DQ.qev = (ev, id, n) => { qev.push(id); return q0(ev, id, n); };
+      const fw = DQ.forgeWeapon('iron_sword', 'oak', false); DQ.qev = q0;
+      out.forged = [fw.ok, DQ.have('iron_sword__oak'), DQ.have('plank_oak'), qev.includes('iron_sword'), DQ.have('iron_sword')];
+      out.plainRecipe = [DQ.canMake(D.RECIPES.smith_iron_sword), Object.keys(DQ.recipeOut(D.RECIPES.smith_iron_sword))[0]];
+      DQ.take('iron_sword__oak', DQ.have('iron_sword__oak'));
       /* 4 the checkpoint: two identical swords, one refitted and finished, banked, worn, reloaded */
       DQ.give('iron_sword', 2); DQ.give('plank_oak', 2); S().coins = 5000; S().smithGear = { anvil: 0, hammer: 0 };
       const refit = DQ.refitWeapon('iron_sword', 'pack', 'oak');
@@ -73,14 +73,15 @@ const assert = require('node:assert/strict');
       /* 7 art and the forge's panel */
       const A = DQ.pixelArt, u = ['iron_sword', 'iron_sword__oak', 'iron_sword__elder', 'iron_sword__mw', 'bow_oak__yew'].map(id => (DQ.ensureBuild(id), A.itemBigUrl(id))), s = ['iron_sword', 'iron_sword__oak', 'iron_sword__mw'].map(A.itemUrl);
       out.art = [u.every(Boolean), new Set(u).size, new Set(s).size, ['blade', 'grip', 'finish'].every(l => !!A.customLayerUrl('iron_sword__oak__mw', l))];
-      S().forgeGrip = { smith_iron_sword: 'oak' }; DQ.go('smithing'); await wait(200);
-      const tab = [...document.querySelectorAll('[data-do]')].find(x => /^Iron/.test(x.textContent.trim()) && !x.closest('.illustrated-card')); if (tab) tab.click(); await wait(200);
-      const card = document.querySelector('[data-task-id="smith_iron_sword"]'); if (card) card.click(); await wait(250);
-      const panel = document.querySelector('.custom-weapon'), make = document.querySelector('[data-do="act"][data-b="smith_iron_sword"]');
-      out.panel = [!!panel, !!(panel && panel.querySelector('.lw-dropdown')), make && make.textContent.trim(), document.getElementById('view').scrollHeight <= document.getElementById('view').clientHeight + 1];
+      DQ.go('smithing'); await wait(200); const fc = document.querySelector('.forge-cat'); if (fc) fc.click(); await wait(250);
+      const kinds = [...document.querySelectorAll('.forge-flow [data-do="forgekind"]')].map(x => x.dataset.a);
+      out.panel = [!!fc, kinds.join(','), !!document.querySelector('.forge-stage .forge-anvil'), !!document.querySelector('.forge-piece .fp-sh-top') && !!document.querySelector('.forge-hit-top[data-do="forgepart"]'), !!document.querySelector('.forge-go'), !document.querySelector('.custom-weapon')];
+      /* the plain recipe page has no grip picker any more */
+      UI.forge.open = false; UI.taskChoice.smithing = 'smith_iron_sword'; DQ.go('smithing'); await wait(200);
+      out.noOldPanel = !document.querySelector('.custom-weapon') && !document.querySelector('[data-do="forgegrip"]');
       UI.shopTab = 'buy'; UI.shopCategory = 'equipment'; UI.shopSelected.buy = 'bronze_sword'; DQ.go('shop'); await wait(250);
       const fl = document.querySelector('[data-do="cwforge"]'); if (fl) fl.click(); await wait(250);
-      out.shop = [!!fl, UI.view, UI.taskChoice.smithing];
+      out.shop = [!!fl, UI.view, UI.forge && UI.forge.open, UI.forge && UI.forge.kind, UI.forge && UI.forge.metal];
       return out;
     });
     assert.deepEqual(r.bases, [true, true, true, true, true, true, true, true], 'the standard ladders take grips: ' + r.bases);
@@ -89,8 +90,9 @@ const assert = require('node:assert/strict');
     assert.deepEqual(r.same.slice(0, 5), [true, true, true, true, true], 'a build has the base weapon\'s stats, level, style and slot');
     assert.equal(r.same[5], 'Masterwork iron sword (oak handle)'); assert.equal(r.same[6], true, 'rarity follows the blade');
     assert.deepEqual(r.names, ['Oak shortbow (yew stock)', 'Oak staff (elder haft)', 'Iron throwing knives (maple handle)']);
-    assert.deepEqual([r.noPlanks, r.withPlanks], [false, true], 'a grip needs its planks before the work starts');
-    assert.deepEqual(r.forged, [1, 0, true, 0], 'one oak-handled sword for two planks, counted as an iron sword: ' + r.forged);
+    assert.equal(r.noPlanks, false, 'a grip needs its planks');
+    assert.deepEqual(r.forged, [true, 1, 0, true, 0], 'one oak-handled sword for two planks, counted as an iron sword: ' + r.forged);
+    assert.deepEqual(r.plainRecipe, [true, 'iron_sword'], 'the plain recipe still makes the plain sword: ' + r.plainRecipe);
     assert.deepEqual(r.refit, [true, 1, 1, 0], 'the refit swaps one copy for two oak planks: ' + r.refit);
     assert.equal(r.noAnvil.ok, false); assert.match(r.noAnvil.reason, /anvil/i, 'the finish needs the anvil for its tier');
     assert.deepEqual(r.finish, [true, 'iron_sword__oak__mw', 1, 0, true, true, true], 'the finish is paid once and swaps the copy: ' + r.finish);
@@ -104,8 +106,9 @@ const assert = require('node:assert/strict');
     assert.equal(r.heal5 - r.heal4, 1, 'oak heals 1 on the 5th ordinary win'); assert.deepEqual(r.bossHeal, [r.heal5, 0], 'no count or heal on a boss'); assert.equal(r.full, true, 'never above full');
     assert.deepEqual(r.xp, [0.05, 0, true], 'the finish: +5% combat XP in ordinary fights only: ' + r.xp);
     assert.deepEqual(r.art, [true, 5, 3, true], 'every build has its own drawing and the layers draw: ' + r.art);
-    assert.deepEqual(r.panel, [true, true, 'Make Iron sword (oak handle)', true], 'the forge panel, its grip dropdown, the button and no page scroll: ' + r.panel);
-    assert.deepEqual(r.shop, [true, 'smithing', 'smith_bronze_sword'], 'the shop\'s weapon opens its own recipe: ' + r.shop);
+    assert.deepEqual(r.panel, [true, 'sword,dagger,hammer,knives,axe,pick', true, true, true, true], 'the Forge: kinds, the anvil, the shadow and its halves, the button: ' + r.panel);
+    assert.equal(r.noOldPanel, true, 'the recipe page has no grip picker');
+    assert.deepEqual(r.shop, [true, 'smithing', true, 'sword', 'bronze_sword'], 'the shop\'s weapon opens the forge on it: ' + r.shop);
     assert.deepEqual(errors, []);
     console.log('custom-weapons: all checks passed');
   } finally { await browser.close(); }

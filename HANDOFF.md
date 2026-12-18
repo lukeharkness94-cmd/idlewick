@@ -31,6 +31,9 @@ session adds its entry under "Recent sessions" and moves entries older than abou
   (`js/control_language.js`), the permanent quest row, small unlock notices with New markers, exact unlock
   destinations (`js/unlock_routes.js`), focused farm pens, Scholarship tiers, adaptive boss detail and a 115% cap on
   large windows.
+- 18 Dec: ChatGPT's six steps are done. Step 5 (weapons made your own) and Step 6 (modular axes and pickaxes) meet in
+  the Forge, Smithing's new category (`js/forge.js`, `js/modular_tools.js`). Next, owner-approved: the requirement
+  tiles rule (click the need itself to go to its source), then Crafting's matching Workbench.
 - 18 Dec: AGENTS.md was reconciled with that work (quest row, combat drawer, scene height, pens, scale cap, Village
   signs). Every file, test and function AGENTS.md names exists in the code.
 

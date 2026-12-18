@@ -43,6 +43,8 @@ let lastStage = null;
 const loop = () => {
   let act = DQ.act, stage = act && findStage(); const rig = R();
   /* no working stage in view: the farm's hoeing, while something grows and the Farming page is open (js/farm_scene.js) */
+  /* the forge's anvil (js/forge.js): the hero at the anvil while a piece is built, else at rest beside it */
+  if (!stage && DQ.forgeWork) { const fw = DQ.forgeWork(); if (fw) { act = fw.act; stage = fw.stage; } }
   if (!stage && DQ.farmWork) { const fw = DQ.farmWork(); if (fw) { act = fw.act; stage = fw.stage; } }
   const spec = rig && act && act.dur && rig.specFor(act);
   if (!spec || !stage || document.hidden) { DQ.strikeLive = null; if (rig) rig.live = null; lastStage = null; return; }
