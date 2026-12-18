@@ -45,25 +45,43 @@ const hammer = (s, col, i) => {
   if (i >= 3) { s.line(...R(-.2, 1), ...R(-.2, -1), null, hi); s.line(...R(-.1, 1), ...R(-.1, -1), null, sh); }
 };
 A.smithGearBig = (kind, i, col) => { const s = Spr(64, 64); (kind === 'anvil' ? anvil : hammer)(s, col, i); return s; };
-/* Crafting's workbench (js/forge.js, owner 18 Dec 2026: "Matching bench in Crafting"): a thick oak top on two splayed
-   trestle legs with a stretcher, a wooden vise on its right end, a shelf below with a mallet, a coil of bowstring and a
-   few shavings. Its top stands where the anvil's face does (rows 22 to 28), so the piece lies on it the same way. */
-const OAK = ramp('#9a6a3c'), OAKD = ramp('#6e4626'), STRING = ramp('#d8c8a0'), IRON = ramp('#6a6e76');
-A.workbenchBig = () => { const s = Spr(64, 64), grain = tone('#9a6a3c', '#2a1a10', .35), dark = tone('#6e4626', '#1a0e08', .4);
-  /* the legs: two trestles, each a splayed pair seen end-on, and the stretcher between them */
-  s.poly([[9, 29], [15, 29], [13, 60], [6, 60]], OAKD); s.poly([[49, 29], [55, 29], [58, 60], [51, 60]], OAKD);
-  s.rect(12, 44, 40, 4, OAKD); s.line(12, 47, 51, 47, null, dark);
-  /* the shelf on the stretcher: a mallet, a coil of bowstring, shavings */
-  s.rect(17, 40, 10, 4, OAK); s.rect(26, 41, 8, 2, OAKD); s.line(18, 41, 25, 41, null, tone('#9a6a3c', '#ffffff', .3));
-  s.ell(42, 41, 4, 3, STRING); s.erase(42, 41); s.erase(41, 41); s.erase(43, 41);
-  s.fix(36, 43, '#e0c08a'); s.fix(37, 42, '#e0c08a'); s.fix(47, 43, '#d8b47c');
-  /* the top: a thick plank with its grain and end grain */
-  s.rect(3, 22, 58, 7, OAK);
-  for (const [x0, x1, y] of [[6, 24, 24], [28, 50, 24], [10, 38, 26], [42, 58, 26], [20, 34, 27]]) s.line(x0, y, x1, y, null, grain);
-  s.line(3, 22, 60, 22, null, tone('#9a6a3c', '#ffffff', .4));
-  s.rect(3, 23, 2, 5, OAKD);
-  /* the vise on the right end: its jaw below the top, the screw and its tommy bar */
-  s.rect(55, 29, 6, 9, OAKD); s.line(55, 37, 60, 37, null, dark);
-  s.rect(51, 32, 4, 2, IRON); s.line(52, 29, 52, 36, IRON); s.fix(52, 29, tone('#6a6e76', '#ffffff', .5));
+/* Crafting's workbench (js/forge.js, owner 18 Dec 2026: "Matching bench in Crafting"; redrawn as a bowyer's bench the
+   same day, owner's pick): a thick oak top with its end grain and pegged joints, four square legs with a shelf rail, a
+   wooden leg vise on the right end (its chop, screw, handle and the guide at its foot), a drawknife and a rasp hung on the
+   front rail, and on the shelf a spool of bowstring, a glue pot with its brush and curled shavings. Its top stands where
+   the anvil's face does (rows 21 to 28), so the piece lies on it the same way. */
+const OAK = ramp('#9a6a3c'), OAKD = ramp('#6e4626'), CHOP = ramp('#845630'), STRING = ramp('#e0d2a8'), IRON = ramp('#6a6e76'),
+  STEEL = ramp('#9aa2ac', { gl: .8 }), POT = ramp('#5a4a3a'), GLUE = ramp('#c89030'), SHAVE = ramp('#e6c690');
+A.workbenchBig = () => { const s = Spr(64, 64), grain = tone('#9a6a3c', '#2a1a10', .32), lit = tone('#9a6a3c', '#fff4dc', .45),
+    peg = tone('#6e4626', '#1a0e08', .55), legLit = tone('#6e4626', '#fff4dc', .25);
+  /* the legs, square, the near pair at the front, and the shelf rail between them */
+  for (const x of [9, 46]) { s.rect(x, 28, 6, 32, OAKD); s.line(x, 29, x, 59, null, legLit); }
+  s.rect(15, 46, 31, 3, OAKD); s.line(15, 46, 45, 46, null, legLit);
+  s.rect(15, 56, 31, 2, OAKD);
+  /* the shelf: a spool of bowstring, a glue pot with its brush, curled shavings */
+  s.rect(17, 40, 2, 6, OAKD); s.rect(25, 40, 2, 6, OAKD); s.rect(19, 41, 6, 4, STRING);
+  for (let x = 19; x < 25; x += 2) s.line(x, 41, x, 44, null, tone('#e0d2a8', '#6a5030', .35));
+  s.rect(29, 41, 6, 5, POT); s.line(29, 41, 34, 41, null, tone('#c89030', '#ffffff', .15)); s.rect(30, 40, 4, 1, GLUE);
+  s.line(33, 35, 33, 40, null, '#8a5a32'); s.fix(33, 34, '#3a2a20');
+  /* shavings: little curls, each a lit top and a shaded hook */
+  for (const [x, y] of [[38, 44], [42, 44], [40, 42]]) { s.fix(x, y, '#c8a070'); s.fix(x, y - 1, '#e6c690'); s.fix(x + 1, y - 2, '#f2dcae'); s.fix(x + 2, y - 1, '#e6c690'); s.fix(x + 2, y, '#c8a070'); s.fix(x + 1, y, '#a88050'); }
+  /* the top: a thick slab, lit along its upper edge, its grain, the end grain on the left and the leg pegs */
+  s.rect(2, 21, 58, 8, OAK);
+  s.line(2, 21, 59, 21, null, lit); s.line(3, 22, 58, 22, null, tone('#9a6a3c', '#fff4dc', .2));
+  for (const [x0, x1, y] of [[8, 22, 24], [27, 44, 24], [12, 36, 26], [40, 54, 26], [6, 18, 27], [24, 31, 27]]) s.line(x0, y, x1, y, null, grain);
+  s.rect(2, 22, 3, 6, OAKD); s.fix(3, 24, peg); s.fix(3, 25, grain);
+  for (const x of [11, 48]) { s.fix(x, 25, peg); s.fix(x + 1, 25, peg); }
+  /* the front rail under the top, and the tools hung on it: a drawknife and a rasp */
+  s.rect(15, 29, 31, 2, OAKD);
+  s.fix(22, 31, '#3a2a20'); s.fix(38, 31, '#3a2a20');
+  s.line(18, 32, 32, 32, STEEL); s.line(19, 33, 31, 33, STEEL); s.line(18, 32, 31, 32, null, '#e8eef4');
+  s.rect(16, 32, 2, 5, OAKD); s.rect(32, 32, 2, 5, OAKD);
+  s.rect(37, 32, 3, 2, OAKD); s.rect(37, 34, 3, 8, IRON);
+  for (let y = 35; y < 42; y += 2) s.fix(38, y, '#3a3e46');
+  /* the leg vise on the right end: the chop up the front of the leg, its screw and handle, the guide at its foot */
+  s.rect(53, 20, 6, 32, CHOP); s.line(53, 20, 58, 20, null, lit); s.line(53, 21, 53, 51, null, tone('#845630', '#fff4dc', .3));
+  s.rect(50, 52, 9, 2, OAKD);
+  s.rect(59, 30, 2, 4, IRON); s.line(61, 26, 61, 37, STEEL); s.fix(61, 26, '#e8eef4');
+  s.fix(55, 31, peg); s.fix(56, 31, peg); s.fix(55, 32, peg); s.fix(56, 32, peg);
   return s; };
 })();

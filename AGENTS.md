@@ -1111,7 +1111,7 @@ dated line to the history file.
   about 6 s in three stages with anvil strikes (a click hurries it; still under calm and reduced motion).
   **Crafting's Workbench** (owner, 18 Dec 2026, polled with the forge: "Matching bench in Crafting") is the same page in
   Crafting's first column ("Your own", `UI.workbench`, `UI.openWorkbench`): the kinds are bow, crossbow, staff and
-  wand, the bench a 64 × 64 oak workbench (`A.workbenchBig`, js/pixel_smith_gear.js) with no hero; the top half picks
+  wand, the bench a 64 × 64 bowyer's bench with its leg vise, hung drawknife and rasp, string, glue and shavings (`A.workbenchBig`, js/pixel_smith_gear.js) with no hero; the top half picks
   what the body is made of (Body), the bottom half the stock's or haft's wood, then the same finish, which still needs
   the Smithing anvil for its tier; one Make button, Crafting XP, a knife's sound and no forge fire. A shop's bow, staff,
   crossbow or wand opens the bench on it.
