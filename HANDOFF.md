@@ -33,7 +33,7 @@ session adds its entry under "Recent sessions" and moves entries older than abou
   large windows.
 - 18 Dec: ChatGPT's six steps are done. Step 5 (weapons made your own) and Step 6 (modular axes and pickaxes) meet in
   the Forge, Smithing's new category (`js/forge.js`, `js/modular_tools.js`). Requirement tiles are now
-  their own route (`DQ.sourceReach`). Next, owner-approved: Crafting's matching Workbench.
+  their own route (`DQ.sourceReach`). Crafting has the matching Workbench (bows, crossbows, staves, wands).
 - 18 Dec: AGENTS.md was reconciled with that work (quest row, combat drawer, scene height, pens, scale cap, Village
   signs). Every file, test and function AGENTS.md names exists in the code.
 

@@ -146,8 +146,8 @@ Q.customRecipeOf = id => { const base = Q.baseOf(id); if (!Q.customBase(base)) r
 const shopV0 = UI.V && UI.V.shop;
 if (shopV0) UI.V.shop = (...a) => { const h = shopV0(...a), id = UI.shopTab === 'buy' && UI.shopSelected && UI.shopSelected.buy, r = id && Q.customRecipeOf(id);
   if (!r || !Q.skillUnlocked || !Q.skillUnlocked(r.skill)) return h; const sk = D.SK[r.skill], part = Q.gripPart(id);
-  const line = `<p class="cw-shop">Make your own at the ${r.skill === 'smithing' ? 'forge' : 'bench'}, with a ${part} of the wood you choose. <button type="button" class="route-chip route-icon skill-route" data-do="cwforge" data-a="${r.id}" aria-label="Open ${esc(D.ITEMS[id].name)} at ${esc(sk.name)}">${UI.activityIcon(sk.page)}<span class="route-label">${esc(sk.name)}</span></button></p>`;
+  const line = `<p class="cw-shop">Make your own at the ${r.skill === 'smithing' ? 'forge' : 'workbench'}, with a ${part} of the wood you choose. <button type="button" class="route-chip route-icon skill-route" data-do="cwforge" data-a="${r.id}" aria-label="Open ${esc(D.ITEMS[id].name)} at ${esc(sk.name)}">${UI.activityIcon(sk.page)}<span class="route-label">${esc(sk.name)}</span></button></p>`;
   return h.includes('</div><div class="shop-detail-actions">') ? h.replace('</div><div class="shop-detail-actions">', line + '</div><div class="shop-detail-actions">') : h; };
 UI.DO.cwforge = rid => { const r = D.RECIPES[rid]; if (!r) return; const base = recipeBase(r); UI.returnTo = { page: UI.view, label: 'Shop' };
-  if (base && r.skill === 'smithing' && UI.openForge) return UI.openForge({ base }); UI.focusTask(D.SK[r.skill].page, rid); };
+  if (base && UI.openForge) return UI.openForge({ base }); UI.focusTask(D.SK[r.skill].page, rid); };
 })();

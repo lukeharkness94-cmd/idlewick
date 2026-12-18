@@ -203,6 +203,8 @@
 :root:root:root:root #view .forge-piece[data-stage="b2"] .fp-sh-bot{opacity:.5}
 :root:root:root:root #view .forge-piece[data-stage="b2"] .fp-head{opacity:1;filter:drop-shadow(0 0 8px #f0a040)!important}
 :root:root:root:root #view .forge-piece[data-stage="b3"] .fp-whole{opacity:1;filter:drop-shadow(0 0 6px #f8d070)!important}
+:root:root:root:root:root #view .forge-at-crafting .forge-piece[data-stage="b1"] .fp-sh{opacity:.85;filter:brightness(0) invert(.6) sepia(.9) saturate(1.6)!important}
+:root:root:root:root:root #view .forge-at-crafting .forge-piece[data-stage="b2"] .fp-head,:root:root:root:root:root #view .forge-at-crafting .forge-piece[data-stage="b3"] .fp-whole{filter:drop-shadow(0 0 6px #f0e0b0)!important}
 @keyframes forge-strike{0%{translate:0 0}25%{translate:0 3px}100%{translate:0 0}}
 #view .forge-rig.strike{animation:forge-strike .18s ease-out}
 html.calm #view .forge-rig.strike{animation:none}
