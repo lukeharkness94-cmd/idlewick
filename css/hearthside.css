@@ -3246,6 +3246,8 @@ html.calm .encounter-arena>.cw-plan{animation:none!important;transition:none!imp
 #view .shop-task .need-tile .nt-c {font-variant-numeric:tabular-nums}
 #view :is(.shop-tools,.commission-ranks) .illustrated-card {text-align:left;justify-items:start;align-items:flex-start}
 #view .shop-tools .illustrated-card>.choice-art {justify-content:flex-start;justify-items:start}
+/* the ground glow sits under the left-aligned picture, not adrift in the middle of the card (Pass 3 review) */
+#view :is(.shop-tools,.commission-ranks) .illustrated-card>.choice-art {background:radial-gradient(ellipse 34px 10px at 24px calc(50% + 22px),color-mix(in srgb,var(--town) 26%,transparent),transparent)}
 #view :is(.shop-tools,.commission-ranks) .illustrated-card :is(b,small,.stock-price,.choice-state) {text-align:left;justify-content:flex-start}
 #view .unlock-material {grid-template-columns:minmax(0,1fr) auto;align-items:center}
 #view .unlock-material > span:first-child {text-align:left}
