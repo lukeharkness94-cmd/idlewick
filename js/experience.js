@@ -53,7 +53,7 @@ function placeHelp(view=document.getElementById('view'),skill=D.SKILLS.find(s=>s
  /* the button always holds its place, hidden where there is no guide, so the page menu beside it never shifts; the info
     mark keeps it apart from the Journal's book (polish run, 12 Dec 2026) */
  const name=`How to use ${skill?.name||'Combat'}`,b=document.createElement('button');
- b.className='iconb hud-help';b.innerHTML=UI.glyph?UI.glyph('info'):ico('info');
+ b.className='iconb hud-help';b.innerHTML=ico('info');
  if(on){b.dataset.do='pagehelp';b.setAttribute('aria-label',name);b.dataset.tip='text:'+name;}
  else{b.style.visibility='hidden';b.tabIndex=-1;b.setAttribute('aria-hidden','true');}
  btns.insertBefore(b,btns.querySelector('.bellb')||btns.firstChild);
