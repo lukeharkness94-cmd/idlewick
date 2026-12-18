@@ -2,7 +2,8 @@
 
 These are the rules in force. Each one is the owner's latest decision; where an older rule said otherwise it has been
 removed. The reasons, owner quotes and the rules they replaced are in `docs/rules-history.md` (history, not
-instructions). Product decisions and architecture are in HANDOFF.md; read it before changing the game. When the owner
+instructions). HANDOFF.md is the current state, the open work and the architecture; read it before changing the game. It keeps
+about four weeks of sessions; older ones move, word for word, to `docs/handoff-archive.md` (history, not instructions). When the owner
 gives a new instruction that changes a rule here, edit the rule in place (don't append a "supersedes" note) and add one
 dated line to the history file.
 
@@ -489,7 +490,7 @@ dated line to the history file.
 ## 3. Screen layout
 
 - **Design size 1920 × 1080.** On desktop (> 860px) `js/scale.js` fits innerWidth / 1920 (capped at innerHeight /
-  1080 when above 1; `html.lw-wide` over 2300 page px), floors that fit at 85%, then applies Settings → Interface size
+  1080 and at 115% when above 1, larger windows gaining layout room instead; owner, 16 Dec 2026; `html.lw-wide` over 2300 page px), floors that fit at 85%, then applies Settings → Interface size
   (Smaller 90%, Standard 100%, Larger 115%, Largest 130%; js/uiscale_setting.js) with the same readability floor and
   a ceiling: a step never leaves a page smaller than 1176 × 736 design px, the smallest the layout holds (rail, combat
   column, top signboard). Largest is the full 130% at 1920 × 1080 and stops at 104% zoom on a 1366 × 768 laptop (1280 ×
@@ -518,15 +519,15 @@ dated line to the history file.
 - **Nothing you act on scrolls away**, and starting work never moves it (owner, 11 Dec 2026: the Chop button jumped when
   work began): an activity page shows its scene beside the task idle and working alike. Desktop pages lock to the window: activity pages scroll only their list of
   choices; Quests is a scrolling list beside the selected quest; Scholarship, Exploration, Shop, Map and Skill levels
-  scroll only their long list. Only useful-but-not-actionable information may sit behind a click. Page tabs, "Back to …"
-  and pinned quests share one `#pagebar` row (owner, 12 Dec 2026: "this doesn't need to be on two different levels. We
+  scroll only their long list. Only useful-but-not-actionable information may sit behind a click. Page tabs and "Back to …"
+  share one `#pagebar` row (owner, 12 Dec 2026: "this doesn't need to be on two different levels. We
   need to make this top menu area a lot cleaner"): on desktop a page's own tabs (Surveys / Atlas, a style's book and
-  yard...) join it after the group tabs, a tab that repeats a group tab is dropped, the pinned quest sits on the right
-  and shortens its text rather than wrap, and nothing is drawn behind the row; the current tab is the pale steel chip
-  (`hoistTabs`, js/shell.js). `tests/ui-fit.cjs` checks it at 1280 × 720.
+  yard...) join it after the group tabs, a tab that repeats a group tab is dropped, and nothing is drawn behind the
+  row; the current tab is the pale steel chip (`hoistTabs`, js/shell.js). Accepted quests are no longer pinned in this
+  row: they live in the permanent quest row above it (`#quest-strip`, js/quest_tracker.js; owner, 16 Dec 2026). `tests/ui-fit.cjs` checks it at 1280 × 720.
 - **The project tracker** (owner, 14 Dec 2026: the approved Project Tracker, built to its reference screens;
   `js/project_tracker.js`, `css/project_tracker.css`, `js/activity_refine.js`): the pinned restoration
-  (`S.pinnedProject`) is one strip under the top bar, above the page tabs and quest pins, on every page: its town over
+  (`S.pinnedProject`) is one strip under the quest row, above the page tabs, on every page: its town over
   its name (a click opens the town's other projects to pick from), one passive item and count per cost in the project's order (held or
   delivered / required, a bar, green once covered, substitutes counted), a separate source button on the right
   that selects its source without starting work,
@@ -564,7 +565,8 @@ dated line to the history file.
   js/ranch.js `ranchLR`). `tests/lr-last-pages.cjs`.
 - **Workbench** (owner, 7 Dec 2026): a page reads left to right: the rail (the menu you click into), the list (the
   thing to do in it), then the thing happening with its options. An activity page is a list of rows beside one panel
-  that holds the scene (720 × 300, 420 × 240 on pages under 1600 wide), what it produces, and to its right the name,
+  that holds the scene (one height for every gathering and recipe scene, about 360 px at 1920 × 1080 and 245 px at
+  1280 × 720, at its existing pixel scale on the ground line; css/review_consistency.css, owner 16 Dec 2026), what it produces, and to its right the name,
   progress, the main action and the selected task's numbers, method, field guide and uses. Panels stop after their
   contents so the live backdrop shows below; no empty column. Shop, Quests and Backpack keep their cards and grids.
 - **Choice rows** on activity pages show the picture, the name, one short caption and one state. A card says what its thing does before you have ever made or caught it (owner, 4 Dec): food shows "+N HP", a raw catch "Cooked: +N HP" (`UI.effectShort`). On every activity page, choices you can use
@@ -642,9 +644,9 @@ dated line to the history file.
   tabs (owner, 7 Dec 2026, option 3; `js/combat_journal.js`, `tests/combat-journal.cjs`): Gear (Equipped, the paper doll
   from Hero, `UI.equipmentDoll`, slot clicks open that slot's owned alternatives; Fighting style with the weapon and the
   technique in use; Other weapons you own), Tactics (the board inline: Auto, pace, how abilities are used) and Stats
-  (combat skills with Breakdown, Attack, Defence, Health). It is docked as the left column on a page of 1600 × 1000
-  design px or more, and on smaller pages slides out over the stage from "Your fighter" in the header (Escape or its
-  close button puts it away), so laptops keep the stage at its size. The stage is the **Where to fight** window out of combat (areas with their combat
+  (combat skills with Breakdown, Attack, Defence, Health). On every desktop size it slides out over the
+  stage from "Your fighter" in the header as an edge drawer (Escape or its close button puts it away), so the fight
+  keeps the page's width (owner, 16 Dec 2026, restrained desktop polish; it was docked as a column on large pages). The stage is the **Where to fight** window out of combat (areas with their combat
   range, creature portraits that open the field entry and odds) or the fight itself. On desktop, select an area or creature
   and use the shared Explore and Track buttons. In a fight the header carries the area's creatures in a strip, each one
   click to track (unmet ones as silhouettes), and an Areas tile that opens Where to fight over the stage while the fight
@@ -749,9 +751,9 @@ dated line to the history file.
   checklist when it applies. After First Steps and Grubnash, Home's Goal Board holds the suggestion, the pin and a
   long-term track the player picks (owner, 13 Dec 2026, review A4) with the Long-term dropdown: Trophy Hall (the
   default), Achievements, Museum wings, Beasts kept or Creatures met, each its live count from the save and a button to
-  its page, saved in `S.goalLong` (`js/hearthside.js`); a new track needs a real count. **Village**: town scene with always-visible, colour-only site signs (a click on a sign picks its site, and the Needs, Give and Finish counts under the scene show the next site in that state): Finish (green, site
-  glows), Give (blue, the item you can hand in), Needs (no backing: the missing item greyed with a dark outline, a lock if never found); standing
-  appears once in the map header.
+  its page, saved in `S.goalLong` (`js/hearthside.js`); a new track needs a real count. **Village**: town scene with always-visible site signs, each its colour and one word (a click on a sign picks its site, and the Needs, Give, Finish and Restored counts under the scene show the next site in that state): Finish (green, site
+  glows), Give (blue, the item you can hand in), Needs (no backing: the missing item greyed with a dark outline, a lock if never found),
+  Restored (a plain label on a finished site; owner, 16 Dec 2026); standing appears once in the map header.
 - **Settings** are composed by `js/settings_layout.js` into five groups (Display, Audio, Gameplay, Saves & backups,
   Help & extras); add new controls to a group, reuse existing option keys.
 
@@ -1033,8 +1035,9 @@ dated line to the history file.
   Growing · time / Harvest; farmhands earn 1/4 Guide progress per harvest or collection and no personal XP.
 - **Pens** (owner, 11 Dec 2026; js/farm_pens.js, `tests/farm-pens.cjs`): three pens, each its own fenced yard drawn in
   code: the coop (2 animals) comes with the farm, the paddock (4) and the barnyard (6) are built (`D.BUILD.pen`: oak
-  planks and iron bars, then yew planks and adamant bars). Any animal goes in any pen (`a.pen`, `DQ.penLayout`). A yard
-  shows at a whole-number scale (3x, 2x when the three don't fit) with a yard pixel a hero pixel, so each animal stands
+  planks and iron bars, then yew planks and adamant bars). Any animal goes in any pen (`a.pen`, `DQ.penLayout`). The page
+  shows one pen at a time, picked from tabs of the pens you own with their ready counts (owner, 16 Dec 2026, focused
+  pens), at the biggest whole-number scale that fits (2x to 8x) with a yard pixel a hero pixel, so each animal stands
   at its real size and wanders the yard on `DQ.frame` (a hive stays put; still under calm). A click selects an animal
   for the panel on the right (Pet, Collect, Sell); each yard has its own Collect. An older save keeps every animal.
 - **Queue** unlocks at Hero 3; it asks how long with plain buttons.
@@ -1412,5 +1415,6 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. HANDOFF.md has the
-full list.
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
+`boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
+`study-ranch-polish`, `visual-rollout`. `ls tests` is the full list.

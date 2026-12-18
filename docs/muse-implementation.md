@@ -16,7 +16,7 @@ Implemented from the owner's eleven decisions on 30 November 2026, starting at m
 | 10. Prepared offline work | Regional level ceilings no longer stop a legal running activity. Existing supplies, action rules, equipment and combat retreats still apply within the overall 24-hour allowance. | Settings, task planning and Welcome Back |
 | 11. Paid restoration | Optional salvage crews recover up to a quarter of the project's required timber for an extra quoted coin payment. Remaining supplies are still gathered normally. The site shows the hired crew and recovered material. Relics are excluded. | Town projects |
 
-The separate Wren opening is documented in HANDOFF.md under “New Game opens with Wren’s letter”.
+The separate Wren opening is documented in docs/handoff-archive.md under “New Game opens with Wren’s letter”.
 
 ## Balance choices
 

@@ -1,4 +1,4 @@
-# HANDOFF.md trim plan (proposal, waiting for the owner)
+# HANDOFF.md trim plan (done 18 Dec 2026: owner chose A; the whole old file went to docs/handoff-archive.md word for word and HANDOFF.md was rewritten as the current state)
 
 Nothing has been trimmed. This is the plan the owner asked to see first (v4, Task 5: "Show me the plan BEFORE doing a
 large rewrite"). Measured on 13 Dec 2026 at `origin/main` f5578ed.
