@@ -458,6 +458,19 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible){bac
 html:root:root body #rw-strip button.rw-need.rw-go.met:is(:hover,:focus-visible){background:#cfe5d2!important}
 html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw-stack>span{text-decoration:underline;text-underline-offset:3px}
 }
+
+/* Catch details / Ore details (Pass 2): the fold hides the repeat chance, the next unlock and the field-guide line */
+/* in the controls layer: a layered !important (the controls layer styles the Next chip) outranks any unlayered one */
+@layer controls { :root #view .activity-detail.td-fold:not(.td-open) :is(.flo-chance, .sk-goal, .sh-next-btn, .mast-line) { display: none !important; } }
+.activity-detail .td-more { justify-self: start; align-self: start; margin: 8px 0; gap: 6px; }
+.activity-detail .td-more .td-caret { font-size: var(--fs-tag); }
+/* Cooking and Processing (Pass 2): one line above the button says what the work turns into */
+#view .activity-controls .task-lead { margin: 0; font-size: var(--fs-body); color: var(--ink, #2b2f33); }
+/* beside the portrait it sits under the name, in the header's own height (no extra line on a 720 px window) */
+:root:root:root #view .lr-recipes .phead.lr-named:has(> .task-lead) { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: var(--sp-3); row-gap: 4px; align-content: center; }
+:root:root:root #view .lr-recipes .phead.lr-named:has(> .task-lead) > .lr-portrait { grid-row: 1 / span 2; }
+:root:root:root #view .lr-recipes .phead.lr-named > h2 { align-self: end; }
+:root:root:root #view .lr-recipes .phead.lr-named > .task-lead { align-self: start; grid-column: 2; }
 </style>
 <style>/* Open journal (owner, 7 Dec 2026): the game's one look. An oak frame (top bar, skill rail, sub-tab strip) around
    parchment pages, with cream rows and cards for the things you choose. This file is the top presentation layer: it is
@@ -10407,6 +10420,12 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .forge-numbers em{font-style:normal;font-size:var(--fs-meta);padding:0 6px;border-radius:4px}
 #view .forge-numbers em.up{background:#d6ecd0;color:#245a1e}
 #view .forge-numbers em.down{background:#f3d6d2;color:#7a2219}
+/* Pass 2: the best comparison and the wield level in one line, the rest behind Compare all stats */
+#view .forge-sum{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:2px 0 0}
+#view .forge-best{margin:0;font-size:var(--fs-body);font-weight:600;color:#245a1e}
+#view .forge-best.down{color:#7a2219}
+#view .forge-cmp{gap:6px}
+#view .forge-cmp .td-caret{font-size:var(--fs-tag)}
 #view .forge-hint,#view .forge-why,#view .forge-save{margin:0;font-size:var(--fs-body)}
 #view .forge-why{color:#7a2219}
 #view .forge-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;padding-top:10px;border-top:1px solid #c8cbcf}
@@ -28010,7 +28029,7 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
   if (choice.locked && !choice.revealed) choice = Object.assign({}, choice, { name: '???', blackout: true, blocked: true, info: `${choice.info||''}<p class="locked-why">${ico('lock')} ${esc(choice.reason || 'Not unlocked yet')}</p>${choice.discoverItem&&!String(choice.info||'').includes(`data-do="route" data-a="${choice.discoverItem}"`)?`<button class="btn" data-do="route" data-a="${choice.discoverItem}">Find this ingredient</button>`:''}` });
   const running = DQ.act && DQ.act.kind === kind && DQ.act.id === choice.id;
   const art = (c, size=96, view='front') => `<span class="${c.locked && !c.revealed || c.blackout ? 'blackout' : ''}" ${c.locked||c.blackout?'aria-hidden="true"':''}>${c.artKind === 'item' ? (size >= 64 && DQ.pixelArt.hasItemBig && DQ.pixelArt.hasItemBig(c.artId || c.id) ? `<span class="activity-item-art item-big">${DQ.artImage('item', c.artId || c.id, 64, '', c.locked && !c.revealed || c.blackout ? 'Locked' : D.ITEMS[c.artId || c.id].name)}</span>` : `<span class="activity-item-art" style="--art-size:${size}px">${DQ.itemIco(D.ITEMS[c.artId || c.id])}</span>`) : DQ.artImage(c.artKind || (kind==='fight'?'creature':kind),c.artId || c.id,size,c.locked&&['fight','thieve'].includes(kind)?'sil':'',c.locked||c.blackout?'Locked':c.name,view)}</span>`;
-  const action = `<div class="activity-actions">${choice.away?`<button class="btn primary" data-do="taskmap" data-a="${choice.town}">View ${esc(D.TOWN[choice.town].name)}</button>`:''}<button class="btn primary task-primary" data-do="act" data-a="${kind}" data-b="${choice.id}" ${!running && choice.blocked ? 'disabled' : ''}>${running ? kind === 'fight' ? 'Retreat' : 'Stop' : choice.blackout ? 'Locked' : esc(((choice.verb||verb)?(choice.verb||verb)+(choice.name==='???'?'':' '):'')+(choice.name==='???'&&(choice.verb||verb)?'':choice.name.replace(/^(Cook|Bars|Weapons|Armour) · /,'')))}</button>${DQ.planUnlocked && DQ.planUnlocked() ? `<button class="btn" data-do="queueadd" data-a="${kind}" data-b="${choice.id}" ${choice.locked||choice.away ? 'disabled' : ''}>Queue</button>` : ''}</div>`;
+  const action = `<div class="activity-actions">${choice.away?`<button class="btn primary" data-do="taskmap" data-a="${choice.town}">View ${esc(D.TOWN[choice.town].name)}</button>`:''}<button class="btn primary task-primary" data-do="act" data-a="${kind}" data-b="${choice.id}" ${!running && choice.blocked ? 'disabled' : ''}>${running ? kind === 'fight' ? 'Retreat' : 'Stop' : choice.blackout ? 'Locked' : choice.act ? esc(choice.act) : esc(((choice.verb||verb)?(choice.verb||verb)+(choice.name==='???'?'':' '):'')+(choice.name==='???'&&(choice.verb||verb)?'':choice.name.replace(/^(Cook|Bars|Weapons|Armour) · /,'')))}</button>${DQ.planUnlocked && DQ.planUnlocked() ? `<button class="btn" data-do="queueadd" data-a="${kind}" data-b="${choice.id}" ${choice.locked||choice.away ? 'disabled' : ''}>Queue</button>` : ''}</div>`;
   /* the list is about what you can do now (owner, 7 Dec 2026): the next five locked choices show as one-line rows and the
      rest wait behind "+ N more to discover"; the selected one always shows, so a route to a locked card still lands on it */
   const listed = choices.filter(c => c.visible !== false), lockedAll = listed.filter(c => c.locked), openAll = (UI.lockedOpen = UI.lockedOpen || {})[key];
@@ -28028,7 +28047,7 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
   }).join('') + more || UI.emptyState('lens', 'Not a recipe in sight.', 'No recipes match. Try another category.')}</div></section>`;
   if(kind==='fight')return `<section class="panel encounter-controls"><div class="phead"><h2>${esc(choice.name)}</h2><small>Combat <b data-b="combat"></b></small></div>${action}<div class="task-summary">${choice.info||''}</div></section>${cards}`;
   const stage = `<section class="panel activity-stage ${running?'working':''}" style="--c:${D.SK[key]?.col||'var(--brass)'};--work-beat:${Math.max(900,Math.min(1700,(DQ.act?.dur||3600)/3))}ms"><div class="activity-scene ${kind} skill-${key}" data-kind="${kind}" data-task="${choice.id}" style="${(land => `--landscape:url('${land}')${DQ.districtSky && DQ.districtSky(land) ? `;--sky:${DQ.districtSky(land)}` : ''}`)(DQ.districtUrl ? DQ.districtUrl(S().town, kind, key, choice) : DQ.sceneUrl ? DQ.sceneUrl(S().town) : '')}"><span class="scene-target">${art(choice, choice.artKind==='item' ? 48 : kind==='wood' ? 144 : kind==='train' ? 64 : 96, 'side')}</span>${choice.yieldId&&kind!=='fish'?`<span class="scene-yield"><span class="yield-text">Produces${!choice.locked&&!choice.blackout&&choice.name!=='???'&&D.ITEMS[choice.yieldId]?`: <b>${esc(D.ITEMS[choice.yieldId].name)}</b>`:''}</span>${DQ.itemIco(D.ITEMS[choice.yieldId])}</span>`:''}${running?`<span class="scene-worker" aria-hidden="true"><img class="px" src="${DQ.heroWorkFigureUrl?DQ.heroWorkFigureUrl(S().look):DQ.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span><span class="action-tool" aria-hidden="true">${(t => t ? DQ.itemIco(D.ITEMS[t]) : ico({wood:'woodcutting',mine:'mining',fish:'rod',thieve:'glove',recipe:{cooking:'cooking',smithing:'hammer',crafting:'crafting'}[key],alch:'staff'}[kind]||key))((k => { const n = k && DQ.toolTier(key); return n && D.ITEMS[`tool_${k}_${n}`] ? `tool_${k}_${n}` : null; })(DQ.toolKey && DQ.toolKey(key)))}</span><span class="work-atmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`:''}</div>
-    <div class="activity-caption"><div class="activity-controls"><div class="phead"><h2>${esc(choice.name)}</h2></div><span class="bar prog activity-progress${running?'':' idle'}" ${running?'role="img" aria-label="Current action progress"':'aria-hidden="true"'}><i ${running?'data-prog="@"':''}></i></span>${action}</div><div class="activity-detail">${!choice.locked && UI.activityPreparation ? UI.activityPreparation(key, kind, choice) : ''}<div class="task-summary">${choice.info||''}${choice.blocked&&!running&&!choice.blackout?`<p class="${choice.done?'good':'bad'}">${esc(choice.reason)}</p>`:''}</div>${!choice.blackout && DQ.mastLine ? DQ.mastLine(kind, choice.id) : ''}</div></div></section>`;
+    <div class="activity-caption"><div class="activity-controls"><div class="phead"><h2>${esc(choice.name)}</h2>${choice.lead&&!choice.blackout?`<p class="task-lead">${esc(choice.lead)}</p>`:''}</div><span class="bar prog activity-progress${running?'':' idle'}" ${running?'role="img" aria-label="Current action progress"':'aria-hidden="true"'}><i ${running?'data-prog="@"':''}></i></span>${action}</div><div class="activity-detail${UI.taskMore&&UI.taskMore(kind)?` td-fold${UI.taskMoreOpen(kind)?' td-open':''}`:''}">${!choice.locked && UI.activityPreparation ? UI.activityPreparation(key, kind, choice) : ''}<div class="task-summary">${choice.info||''}${choice.blocked&&!running&&!choice.blackout?`<p class="${choice.done?'good':'bad'}">${esc(choice.reason)}</p>`:''}</div>${UI.taskMore&&!choice.locked?UI.taskMore(kind):''}${!choice.blackout && DQ.mastLine ? DQ.mastLine(kind, choice.id) : ''}</div></div></section>`;
   /* a choice that comes before the list (Smithing's Smelting, Bronze, Iron...) runs along the top of the page, above
      the list and the scene (owner, 7 Dec 2026: "should be either along the top or in an additional left-hand field") */
   const toolbar = kind === 'recipe' && UI.taskToolbar[key] ? `<section class="panel activity-toolbar">${UI.taskToolbar[key]}</section>` : '';
@@ -28134,7 +28153,7 @@ UI.V.recipes = sk => {
   else UI.taskToolbar[sk]=`<div class="recipe-categories" role="group" aria-label="Category">${groups.map(x=>chip(x,null,x===g,sk,x)).join('')}<span class="filter-sep" aria-hidden="true"></span><button class="filter-toggle ${only?'on':''}" role="switch" aria-checked="${only?'true':'false'}" data-do="readyonly" data-a="${sk}"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Ready to make</span><b>${only?'On':'Off'}</b></button></div>${subs.length>1?`<div class="recipe-categories recipe-sub" role="group" aria-label="Type">${subs.map(y=>chip(g,y,y===sub,sk+'sub',y)).join('')}</div>`:''}`;
   const missingOf=r=>Object.entries(r.in).filter(([id,n])=>DQ.have(id)<n).map(([id,n])=>`${n-DQ.have(id)} ${D.ITEMS[id].name.toLowerCase()}`);
   const choices=list.map(r=>{if(r.secret&&DQ.recipeUsable&&!DQ.recipeUsable(r))return {id:r.id,name:'???',artKind:'item',artId:Object.keys(r.out)[0],visible:inG(r,g,subs.length>1?sub:null)&&!only,locked:true,blocked:true,short:'A rumour',reason:D.SECRET[r.secret].rumour};const outId=Object.keys(r.out)[0],it=D.ITEMS[outId],discovery=DQ.recipeDiscovery(r),undiscovered=!!discovery,gate=DQ.recipeGate?.(r)||'',complete=!!r.once&&DQ.itemDiscovered(outId),lvlLock=!complete&&(!DQ.skillUnlocked(sk)||!DQ.recipeLvlOk(r)||undiscovered||!!gate),miss=lvlLock||complete?[]:missingOf(r);
-    return {id:r.id,name:r.name,verb:r.verb,secret:!!r.secret,revealed:!!r.secret&&DQ.recipeKnown(r.secret),artKind:'item',artId:outId,visible:inG(r,g,subs.length>1?sub:null)&&(!only||DQ.canMake(r)||r.secret&&DQ.recipeKnown(r.secret)),locked:lvlLock,done:complete,missing:!lvlLock&&miss.length>0,blocked:complete||lvlLock||miss.length>0,
+    return {id:r.id,name:r.name,verb:r.verb,...(UI.recipeAct?UI.recipeAct(sk,r):{}),secret:!!r.secret,revealed:!!r.secret&&DQ.recipeKnown(r.secret),artKind:'item',artId:outId,visible:inG(r,g,subs.length>1?sub:null)&&(!only||DQ.canMake(r)||r.secret&&DQ.recipeKnown(r.secret)),locked:lvlLock,done:complete,missing:!lvlLock&&miss.length>0,blocked:complete||lvlLock||miss.length>0,
     discoverItem:undiscovered?discovery.item:null,short:gate?gate:undiscovered?DQ.findVerb(discovery.item)+' '+D.ITEMS[discovery.item].name:undefined,reason:complete?'Completed · kept permanently':undiscovered?discovery.reason:gate?gate:lvlLock?`Requires ${D.SK[sk].name} ${r.lvl}`:miss.length?`Missing ${miss.join(', ')}`:'',
     stateText:complete?'✓ Kept':gate?gate:lvlLock?`🔒 ${D.SK[sk].name} ${r.lvl} (you are ${DQ.lvl(sk)})`:miss.length?`Missing ${miss.length===1?miss[0]:miss.length+' materials'}`:'',
     caption:`Lv ${r.lvl} · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s${it&&it.heal?` · +${it.heal} HP`:''}`,
@@ -75056,7 +75075,15 @@ const numbersWeapon = p => { const id = p.id || p.base; if (!id) return '';
   rows.push(li(b.grip ? `${WN(b.grip)} ${Q.gripPart(id)}` : 'Plain ' + Q.gripPart(id), g ? `Heals ${g.heal} HP every ${g.every} wins` : 'No heal'));
   if (b.mw) rows.push(li('Masterwork', '+5% combat XP'));
   if (p.r) rows.push(li(`${skName()} XP`, String(Math.round(p.r.xp * (Q.xpMult ? Q.xpMult(ST.sk) : 1)))));
-  return `<ul class="forge-numbers">${rows.join('')}</ul>`; };
+  /* Pass 2 (desktop polish): one line keeps the best comparison and the wield level in view; the rest sits behind
+     Compare all stats, which only shows or hides (it spends and changes nothing) */
+  const st = Object.entries(it.b || {}).filter(([, v]) => v).map(([k, v]) => ({ k, v, d: w ? v - ((w.b || {})[k] || 0) : null }));
+  const best = w ? st.filter(x => x.d).sort((a, b) => b.d - a.d)[0] : st.sort((a, b) => b.v - a.v)[0];
+  const sum = [best ? (w ? `${best.d > 0 ? '+' : ''}${best.d} ${NAMES()[best.k] || best.k} vs worn` : `${NAMES()[best.k] || best.k} +${best.v}`) : w ? 'Same stats as worn' : '',
+    req ? `Wield at ${(D.SK[req[0]] || D.SK.melee).name} ${req[1]}` : ''].filter(Boolean).join(' · ');
+  const open = !!UI.tab.forgeCompare;
+  const btn = `<button type="button" class="btn sm forge-cmp" data-do="forgecompare" aria-expanded="${open}">Compare all stats<span class="td-caret" aria-hidden="true">${open ? '▴' : '▾'}</span></button>`;
+  return `<div class="forge-sum"><p class="forge-best${best && w && best.d < 0 ? ' down' : ''}">${esc(sum)}</p>${btn}</div>${open ? `<ul class="forge-numbers">${rows.join('')}</ul>` : ''}`; };
 const toolWords = fam => fam === 'axe' ? { verb: 'Chop', thing: 'log', one: 'chop', many: 'chops' } : { verb: 'Mine', thing: 'ore', one: 'swing', many: 'swings' };
 const everyLine = (fam, e) => { const W = toolWords(fam); return e ? `1 extra ${W.thing} every ${e} ${e === 1 ? W.one : W.many}` : `No extra ${W.thing}`; };
 const numbersTool = p => { const fam = F.kind, t = F.metal ? +F.metal : 0; if (!t) return '';
@@ -75100,7 +75127,9 @@ const stageHtml = p => { const K = kindOf(F.kind), L = pieceLayers(p), sh = shad
     ${b ? '' : hit('top', ST.top === 'body' ? `Choose what the ${top} is made of` : `Choose the ${top}'s metal`) + hit('bot', `Choose the ${part}'s wood`)}</div>`;
   const anvil = `<img class="px forge-anvil" src="${stationUrl()}" width="64" height="64" alt="" draggable="false">`;
   const name = p.id ? D.ITEMS[p.id].name : ST.top === 'body' ? `Choose what the ${top} is made of` : `Choose a metal for the ${top}`;
-  return `<div class="forge-stage" aria-label="${ST.place}"><div class="forge-rig">${piece}${anvil}</div><b class="forge-name">${esc(name)}</b></div>`; };
+  /* the panel's title names the piece; the caption stays only when it says more (a handle, the finish) */
+  const cap = name !== buildName(p) ? `<b class="forge-name">${esc(name)}</b>` : '';
+  return `<div class="forge-stage" aria-label="${ST.place}"><div class="forge-rig">${piece}${anvil}</div>${cap}</div>`; };
 
 /* ---------- the card beside the anvil: the choices for the part you clicked ---------- */
 const optRow = (act, val, on, pic, name, st, opts = {}) => `<button type="button" class="forge-opt ${on ? 'on' : ''} ${opts.locked ? 'locked' : ''}" data-do="${act}" data-a="${esc(String(val))}" aria-pressed="${on}"${opts.locked ? ' aria-disabled="true"' : ''}>
@@ -75142,16 +75171,21 @@ const ico16 = id => D.ITEMS[id] && Q.itemIco ? Q.itemIco(D.ITEMS[id]) : '';
 const kindsPanel = () => { const rows = KINDS.map(K => { const ms = metals(K.id), first = K.tool ? Q.toolIdAt(K.id, toolTier(K.id) || D.TOOL_ORDER[0]) : (ms[0] || {}).id;
     const open = ms.filter(m => m.open).length, mine = K.tool && toolTier(K.id), on = F.kind === K.id;
     const pic = first ? `<span class="forge-kind-pic ${mine ? '' : 'shadow'}">${img(big(first), '', 64)}</span>` : '';
-    const sub = K.tool ? (mine ? D.ITEMS[Q.toolIdAt(K.id, toolTier(K.id))].name : 'None yet') : ST.count === 'open' ? `${open}/${ms.length} open` : `${open} of ${ms.length} ${ST.count}`;
-    return `<button type="button" class="forge-kind ${on ? 'on' : ''}" data-do="forgekind" data-a="${K.id}" aria-pressed="${on}">${pic}<span><b>${esc(K.name)}</b><small>${esc(sub)}</small></span></button>`; }).join('');
+    /* a tool says which one you own; a weapon kind names itself only (Pass 2: no "2 of 14 metals" on every card) */
+    const sub = K.tool ? (mine ? D.ITEMS[Q.toolIdAt(K.id, toolTier(K.id))].name : 'None yet') : ''; void open;
+    return `<button type="button" class="forge-kind ${on ? 'on' : ''}" data-do="forgekind" data-a="${K.id}" aria-pressed="${on}">${pic}<span><b>${esc(K.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`; }).join('');
   return `<section class="panel forge-kinds" aria-label="What to make"><div class="phead"><h2>Make</h2></div><div class="forge-kind-list">${rows}</div></section>`; };
+/* the base piece's name ("Iron sword"), before any handle or finish; a tool's own name */
+const buildName = p => { const id = p.tool ? p.id : p.rework ? p.base : p.base || p.id; return id && D.ITEMS[id] ? D.ITEMS[id].name : ''; };
 const bench = () => { const K = kindOf(F.kind), p = plan(), b = F.build;
   const coins = (p.cost || {}).coins || 0, saving = K.tool && p.head && toolTier(F.kind) ? Q.headSaving(p.head) : null;
   const save = saving && Object.keys(saving).length ? `<p class="forge-save">Head only: saves ${Object.entries(saving).map(([k, n]) => `${n} ${esc(D.ITEMS[k].name.toLowerCase())}`).join(', ')} against the whole tool</p>` : '';
-  const label = b ? ST.going : K.tool ? (p.head && !toolTier(F.kind) ? 'Forge tool' : p.head ? 'Forge head' : 'Fit') : p.rework ? 'Rework' : ST.go;
+  /* the panel and its button name the build: "Iron sword", "Forge iron sword" (Pass 2) */
+  const thing = buildName(p), low = thing ? thing.charAt(0).toLowerCase() + thing.slice(1) : '';
+  const label = b ? ST.going : K.tool ? (p.head && !toolTier(F.kind) ? (low ? `Forge ${low}` : 'Forge tool') : p.head ? (low ? `Forge ${low} head` : 'Forge head') : 'Fit handle') : p.rework ? (low ? `Rework ${low}` : 'Rework') : low ? `${ST.go} ${low}` : ST.go;
   const go = `<button type="button" class="btn ${p.ready && !b ? 'primary' : ''} forge-go" data-do="forgego" ${p.ready && !b ? '' : 'aria-disabled="true"'}${p.why ? ` data-tip="text:${esc(p.why)}"` : ''}>${esc(label)}${coins && !b ? ' ' + (UI.money ? UI.money(coins) : coins) : ''}</button>`;
   const foot = `<div class="forge-foot"><div class="forge-cost">${p.cost && Object.keys(p.cost).length ? tiles(p.cost) : ''}${save}${p.why && (F.metal || p.rework) ? `<p class="forge-why">${esc(p.why)}</p>` : ''}</div>${go}</div>`;
-  return `<section class="panel forge-bench" aria-label="${ST.place}"><div class="phead"><h2>${esc(K.name)}</h2></div><div class="forge-main">${stageHtml(p)}${pickerHtml(p)}</div>${K.tool ? numbersTool(p) : numbersWeapon(p)}${foot}</section>`; };
+  return `<section class="panel forge-bench" aria-label="${ST.place}"><div class="phead"><h2>${esc(thing || K.name)}</h2></div><div class="forge-main">${stageHtml(p)}${pickerHtml(p)}</div>${K.tool ? numbersTool(p) : numbersWeapon(p)}${foot}</section>`; };
 
 const navButton = on => `<button class="lr-cat forge-cat ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-do="forgeopen" aria-label="${ST.navName}"><span class="lr-c-name"><span class="rc-art">${Q.ico ? Q.ico(ST.icon) : ''}</span><span>Your own</span></span></button>`;
 const v0 = UI.V.recipes;
@@ -75173,6 +75207,7 @@ UI.openForge = (o = {}) => { const sk = o.sk || (o.base && Object.keys(STATIONS)
 UI.openWorkbench = (o = {}) => UI.openForge({ ...o, sk: 'crafting' });
 const tab0 = UI.DO.tab; if (tab0) UI.DO.tab = (a, b, el) => { if (STATIONS[a]) STATIONS[a].state().open = false; return tab0(a, b, el); };
 const ACTS = {
+  forgecompare: () => { UI.tab.forgeCompare = !UI.tab.forgeCompare; redraw(); },
   forgeopen: () => { if (F.open) return; F.open = true; if (!F.kind || (kindOf(F.kind).tool && F.metal == null)) resetFor(F.kind || KINDS[0].id); Q.sfx && Q.sfx('page'); redraw(); },
   forgekind: id => { if (!KINDS.some(k => k.id === id)) return; resetFor(id); Q.sfx && Q.sfx('tab'); redraw(); },
   forgemetal: key => { if (F.build) return; const m = metals(F.kind).find(x => x.key === key); if (!m || !m.open || copySel()) return;
@@ -77983,7 +78018,11 @@ const tipUrl = () => (A && (A.iconUrlAt ? A.iconUrlAt('info', 2) : A.iconUrl('in
 /* ---------- Search, Unlocked and tips ---------- */
 const listOf = () => $('#view .lr-flow .activity-choices');
 const tipsOf = list => $$(':scope > .depth.in-list', list);
-const searchHtml = list => `<div class="rw-search" role="search"><input type="search" placeholder="Search this list" aria-label="Search this list" autocomplete="off" spellcheck="false" value="${esc(UI.tab[key('q')] || '')}"><button type="button" class="rw-btn rw-filter" data-do="rwunlocked" aria-pressed="${unlockedOnly()}">Unlocked</button>${tipsOf(list).length ? `<button type="button" class="rw-btn rw-tip" data-do="rwtips" aria-pressed="${tipsShown()}" aria-label="Tips" data-tip="text:${tipsShown() ? 'Hide tips' : 'Show tips'}"><img alt="" class="rw-pix" src="${tipUrl()}" style="width:23px;height:23px" draggable="false"></button>` : ''}</div>`;
+/* the box names what it searches (desktop polish Pass 2, 18 Dec 2026: "Search fish", "Search ore"), short enough for a
+   laptop's narrow column; recipe pages search recipes */
+const NOUN = { fishing: 'fish', mining: 'ore', woodcutting: 'trees', thieving: 'targets', hunting: 'animals', exploration: 'surveys', sailing: 'voyages', athletics: 'courses' };
+const searchLabel = () => `Search ${NOUN[UI.view] || 'recipes'}`;
+const searchHtml = list => `<div class="rw-search" role="search"><input type="search" placeholder="${searchLabel()}" aria-label="${searchLabel()}" autocomplete="off" spellcheck="false" value="${esc(UI.tab[key('q')] || '')}"><button type="button" class="rw-btn rw-filter" data-do="rwunlocked" aria-pressed="${unlockedOnly()}">Unlocked</button>${tipsOf(list).length ? `<button type="button" class="rw-btn rw-tip" data-do="rwtips" aria-pressed="${tipsShown()}" aria-label="Tips" data-tip="text:${tipsShown() ? 'Hide tips' : 'Show tips'}"><img alt="" class="rw-pix" src="${tipUrl()}" style="width:23px;height:23px" draggable="false"></button>` : ''}</div>`;
 const applyFilter = () => {
   const list = listOf(); if (!list) return; const grid = $('.illustrated-choices', list); if (!grid) return;
   const q = query(), unl = unlockedOnly(); let shown = 0;
@@ -78034,6 +78073,31 @@ UI.render = function (...a) {
   if (keep) { const i = $('#view .rw-search input'); if (i) { i.focus({ preventScroll: true }); try { i.setSelectionRange(keep.s, keep.e); } catch (err) { /* type=search keeps its caret */ } } }
   return r;
 };
+
+/* ---------- Catch details / Ore details (desktop polish Pass 2, owner poll 18 Dec 2026: "Odds and progress") ----------
+   On Fishing and Mining the selected spot's repeat chance, its "Next · Lv" unlock and its field-guide progress sit
+   behind one plainly named toggle; XP and time, the held count, method, bait and uses stay in view. A plain button
+   (no <details>), open or shut kept in memory per kind; toggling changes no task, spends nothing and keeps focus. */
+const MORE = { fish: 'Catch details', mine: 'Ore details' };
+/* Processing's recipes fold the same lines behind Processing details (kind 'recipe' on the farm only) */
+const moreKey = kind => kind === 'recipe' && UI.view === 'farming' ? 'process' : kind;
+const MORE_NAME = { process: 'Processing details' };
+UI.taskMoreOpen = kind => !!UI.tab['tdmore:' + moreKey(kind)];
+UI.taskMore = kind => (MORE[kind] || MORE_NAME[moreKey(kind)]) ? `<button type="button" class="btn sm td-more" data-do="tdmore" data-a="${kind}" aria-expanded="${UI.taskMoreOpen(kind)}">${MORE[kind] || MORE_NAME[moreKey(kind)]}<span class="td-caret" aria-hidden="true">${UI.taskMoreOpen(kind) ? '▴' : '▾'}</span></button>` : '';
+UI.DO.tdmore = (a, b, el) => { UI.tab['tdmore:' + moreKey(a)] = !UI.taskMoreOpen(a); const open = UI.taskMoreOpen(a);
+  const box = el && el.closest('.activity-detail'); if (box) box.classList.toggle('td-open', open);
+  if (el) { el.setAttribute('aria-expanded', String(open)); const c = el.querySelector('.td-caret'); if (c) c.textContent = open ? '▴' : '▾'; } };
+/* Pass 2 (owner, 18 Dec 2026: "Verb + input"): on Cooking and Processing the button says what you work on (Dry pepper
+   berries, Cook raw shrimp) and one line above it says what it turns into, and what comes next when the same list
+   takes it further ("Dry pepper berries into peppercorns. Grind them next.") */
+const lc = t => t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+const mainIn = r => { const P = Q.WORK_PROGRESS; return (P && P.mainInput ? P.mainInput(r, D) : null) || Object.keys(r.in || {})[0] || null; };
+UI.recipeAct = (sk, r) => { if (sk !== 'cooking' && sk !== 'farming' || !r || !r.in) return {};
+  const v = sk === 'cooking' ? 'Cook' : r.verb, inId = mainIn(r); if (!v || !inId || !D.ITEMS[inId]) return {};
+  const outs = Object.keys(r.out || {}).filter(id => D.ITEMS[id]).map(id => lc(D.ITEMS[id].name)), inName = lc(D.ITEMS[inId].name);
+  const first = Object.keys(r.out || {})[0], next = first && (D.RLIST[sk] || []).find(x => x !== r && x.verb && mainIn(x) === first && Q.recipeDiscovered && Q.recipeDiscovered(x));
+  const lead = `${v} ${inName}${outs.length ? ` into ${outs.join(' and ')}` : ''}.${next && sk === 'farming' ? ` ${next.verb} ${outs.length > 1 ? 'the ' + outs[0] : 'them'} next.` : ''}`;
+  return { act: `${v} ${inName}`, lead }; };
 const upd0 = UI.upd; UI.upd = (...a) => { const r = upd0(...a); if ($('#view .rw-search')) applyFilter(); return r; };
 })();
 
