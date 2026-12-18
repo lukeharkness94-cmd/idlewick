@@ -644,7 +644,11 @@ dated line to the history file.
   whole history of notes, urgent ones too, with no category switches in Settings; its newest 50 are kept in the save
   (owner, 5 Dec 2026; `S.bell`, `DQ.bellRecord`: title, text, kind, key, icon, colour and time as plain words, restored
   on load, a restored note's button worked out again from its key), never written by a simulation or forecast
-  (`tests/kills-bell.cjs`). A new note picks its row in the table.
+  (`tests/kills-bell.cjs`). A new note picks its row in the table. **Corrections sit where they are made** (owner, 18 Dec 2026, Pass 1): a reason
+  an action you just pressed cannot go ahead shows beside that control (`.lw-blocked`, js/fx.js, gone on the next click,
+  scroll or Escape), and a field's error under the field with focus back in it and the entry kept (`DQ.fieldError`, the
+  save import); never only a floating toast. Dialogs open with one short fade; under calm and reduced motion every
+  state still reads in words (low health is a steady amber ring and bold amber figures, not a flash).
 - **Combat page** (`js/combat_simple.js`, `js/combat_window.js` `shape()`): **Your fighter** is a journal with three
   tabs (owner, 7 Dec 2026, option 3; `js/combat_journal.js`, `tests/combat-journal.cjs`): Gear (Equipped, the paper doll
   from Hero, `UI.equipmentDoll`, slot clicks open that slot's owned alternatives; Fighting style with the weapon and the
@@ -1286,10 +1290,13 @@ dated line to the history file.
   numbered picture cards, what you do, what it gives you and one thing to try (owner, 6 Dec 2026: "more visual and
   simple"; `STEPS` in js/onboarding.js, the full text stays in Help), on the page under its main action, never over it,
   until Got it tucks it away (owner, 18 Dec 2026: the action being taught is usable at once; `S.tut.inline`). **A routine unlock has one home** (owner, 18 Dec 2026, replacing 15 Dec): a new fish, rock, recipe, crop, spell,
-  art or ability gets no pop-up, side card or panel: the level's toast names what opened, the bell keeps it, and a small
-  yellow dot (`.unlock-new-badge`, read as "New") sits on its row, on its category and type tabs and on its skill's rail
-  row until that row is explicitly selected, never merely on opening its page (`js/unlock_new.js`). Only things with a
-  row to pick get a dot (a perk or a piece of gear has none). **A system unlock waits for its page**: on its page the
+  art or ability gets no pop-up, side card or panel: the level's toast names what opened (with no button when you are
+  already on its page), the bell keeps it, and one readable "New" label in a quiet slate outline sits in the top-right of
+  its row (`.unlock-new-badge`; never a yellow dot, brown or the blue of selection) until that row is explicitly selected
+  by mouse or Enter, which keeps focus on it; hovering, opening the page or a selection made for you never clears it
+  (owner, 18 Dec 2026, desktop polish Pass 1). While the row is out of view one quiet cue marks only the nearest closed
+  tab or method list on its page, or its skill's rail row from another page; an open ancestor never carries one
+  (`js/unlock_new.js`). Only things with a row to pick get one (a perk or a piece of gear has none). **A system unlock waits for its page**: on its page the
   full moment plays at once; elsewhere its skill's rail row takes a dot and the moment plays when the player next opens
   that page (`waitForPage` in js/fx.js); a system with no page (task planning) plays at once.
   Keep the bell, settings and away summary. Other major

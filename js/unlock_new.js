@@ -1,5 +1,7 @@
-/* Earned content stays New until explicitly selected. Page opens and automatic task choices do not acknowledge it.
-   One home for it (owner, 18 Dec 2026): a small dot on its row, on its category tab and on its skill's rail row; no panel. */
+/* Earned content stays New until explicitly selected. Page opens, hover and automatic task choices do not acknowledge it.
+   "New" means one thing (owner, 18 Dec 2026, Pass 1): one readable New label in the row's own top-right slot while the
+   row is on the page; while it is out of sight, one quiet ring on the nearest closed tab, else on its skill's rail row;
+   never both, and never on an ancestor of a row that is showing. The bell keeps the record. */
 (() => {
 const Q=window.DQ,D=Q.data,U=Q.ui,P='newUnlock:';
 const store=()=>Q.S.seen||(Q.S.seen={});
@@ -20,7 +22,7 @@ const targets=(x,r)=>{
  const q=v=>Q.esc(String(v));
  /* a method chosen from a dropdown: its option in the list (the list is drawn while it is open) */
  const opts=r.kind==='method'?[...document.querySelectorAll(`#view .lw-dropdown[data-do-act="depthmethod"][data-act-a="${q(x.sk)}"] .lw-dd-opt[data-value="${q(r.id)}"]`)]:[];
- return opts.concat(all.filter(e=>{if(e.classList.contains('locked')||e.disabled||e.getAttribute('aria-disabled')==='true')return false;const a=e.dataset.a,b=e.dataset.b,k=e.dataset.do;
+ return opts.concat(all.filter(e=>{/* a row short of materials still shows it is new: the level that opened it is met */const a=e.dataset.a,b=e.dataset.b,k=e.dataset.do;
  if(k==='newunlock')return false;
  if(['recipe','node','sail','course','fieldwork'].includes(r.kind))return k==='taskselect'&&b===String(r.id);
  if(r.kind==='crop')return k==='seed'&&a===r.id;
@@ -33,8 +35,8 @@ const targets=(x,r)=>{
  if(r.kind==='tier')return (k==='hunttier'||k==='capturetier')&&a===String(r.id);
  return false;}));
 };
-const DOT='<span class="unlock-new-badge" role="img" aria-label="New"></span>';
-const dot=e=>{if(!e||e.querySelector(':scope > .unlock-new-badge, :scope .dk-top > .unlock-new-badge'))return;const at=e.querySelector('.dk-top')||e;const lv=at.querySelector(':scope > b.mono');at.insertAdjacentHTML('beforeend',DOT);if(lv)at.appendChild(lv);};
+const LABEL='<span class="unlock-new-badge" role="img" aria-label="New">New</span>',CUE='<span class="unlock-new-badge nl-cue" role="img" aria-label="Something new inside"></span>';
+const dot=(e,cue)=>{if(!e||e.querySelector(':scope > .unlock-new-badge, :scope .dk-top > .unlock-new-badge'))return;const at=e.querySelector('.dk-top')||e;const lv=at.querySelector(':scope > b.mono');at.insertAdjacentHTML('beforeend',cue?CUE:LABEL);if(lv)at.appendChild(lv);};
 /* the category tab a recipe sits under (and its type tab), so a new one inside a closed category still shows */
 const parents=(x,r)=>{if(r&&r.kind==='method')return [...document.querySelectorAll(`#view .lw-dropdown[data-do-act="depthmethod"][data-act-a="${Q.esc(String(x.sk))}"] .lw-dd-btn`)];if(!r||r.kind!=='recipe'||!D.RECIPES[r.id]||!Q.recipeGroup)return [];const g=Q.recipeGroup(D.RECIPES[r.id]),sk=x.sk,q=v=>Q.esc(String(v));
  return [...document.querySelectorAll(`#view [data-do="tab"][data-a="${q(sk)}"][data-b="${q(g.g)}"]`),...(g.s?document.querySelectorAll(`#view [data-do="tab"][data-a="${q(sk+'sub')}"][data-b="${q(g.s)}"]`):[])];};
@@ -42,8 +44,18 @@ function paint(){
  if(!document.getElementById('view'))return;
  document.querySelectorAll('.unlock-new-badge').forEach(e=>e.remove());
  const all=Q.newUnlocks();if(!all.length)return;
- for(const p of new Set(all.map(pageOf)))for(const e of document.querySelectorAll(`#skilldock .dk[data-a="${Q.esc(p)}"], #combatnav [data-a="${Q.esc(p)}"]`))dot(e);
- for(const x of all.filter(x=>pageOf(x)===U.view||(U.view==='combat'&&['melee','ranged','magic'].includes(pageOf(x))))){const r=destination(x);for(const e of [...targets(x,r),...parents(x,r)])dot(e);}
+ const rail=new Set();
+ for(const x of all){
+  const here=pageOf(x)===U.view||(U.view==='combat'&&['melee','ranged','magic'].includes(pageOf(x)));
+  if(here){const r=destination(x),rows=targets(x,r);
+   /* the row is showing: its label is the only mark */
+   if(rows.length){rows.forEach(e=>dot(e));continue;}
+   /* hidden under a closed tab or a method's dropdown: the nearest one (the type tab before its category) */
+   const up=parents(x,r).filter(e=>e.getAttribute('aria-selected')!=='true'&&!e.classList.contains('on'));if(up.length){dot(up[up.length-1],true);continue;}
+   if(parents(x,r).length)continue;}
+  rail.add(pageOf(x));
+ }
+ for(const p of rail)for(const e of document.querySelectorAll(`#skilldock .dk[data-a="${Q.esc(p)}"], #combatnav [data-a="${Q.esc(p)}"]`))dot(e,true);
 }
 U.DO.newunlock=key=>{const x=parse(key);if(!x)return;const r=destination(x);if(!r)return;Q.ackUnlock(key);r.go();paint();};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-do]');if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;

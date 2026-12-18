@@ -90,12 +90,49 @@ function loop(dt0, now) { /* on the shared animation clock (util.js); returning 
 
 /* ---------- toast ---------- */
 /* where the last button was pressed: its box and page at that moment (buttons are often redrawn by the press itself) */
-const lastPress = { rect: null, at: 0, view: null, modal: false };
-const press = b => { const r = b.getBoundingClientRect(); lastPress.rect = { left: r.left, top: r.top, width: r.width }; lastPress.at = performance.now(); lastPress.view = DQ.ui && DQ.ui.view; lastPress.modal = !!b.closest('.modal'); };
+const lastPress = { rect: null, at: 0, view: null, modal: false, el: null };
+const press = b => { const r = b.getBoundingClientRect(); lastPress.rect = { left: r.left, top: r.top, width: r.width, height: r.height }; lastPress.at = performance.now(); lastPress.view = DQ.ui && DQ.ui.view; lastPress.modal = !!b.closest('.modal'); lastPress.el = b; };
+/* a reason something could not be done sits beside the control that was pressed (owner, 18 Dec 2026, Pass 1: "Put
+   recoverable errors beside their field or action ... don't rely on a floating toast for correction"): a note under
+   the control (above it near the window's foot), read out at once, linked to it, and kept until the player moves on
+   (a press elsewhere, Escape, a scroll or another page); the press keeps its focus */
+let blockNote = null;
+const dropBlock = () => { if (!blockNote) return; const { box, el } = blockNote; blockNote = null; box.remove(); if (el && el.getAttribute('aria-describedby') === 'lw-blocked') el.removeAttribute('aria-describedby'); };
+DQ.dropBlockedNote = dropBlock;
+const blockAt = msg => {
+  const r0 = lastPress.el && lastPress.el.isConnected ? lastPress.el.getBoundingClientRect() : lastPress.rect; if (!r0 || !r0.width) return false;
+  dropBlock();
+  const z = DQ.toPage ? DQ.toPage : v => v, W = z(innerWidth), H = z(innerHeight), box = document.createElement('div');
+  box.className = 'lw-blocked'; box.id = 'lw-blocked'; box.setAttribute('role', 'alert'); box.textContent = msg;
+  const layer = document.getElementById('toastlayer') || fxEl; layer.appendChild(box);
+  const w = Math.min(box.offsetWidth, W - 24), below = z(r0.top + r0.height) + 8, up = z(r0.top) - 8;
+  box.style.left = Math.max(12, Math.min(W - w - 12, z(r0.left))) + 'px';
+  if (below + box.offsetHeight > H - 12) { box.classList.add('up'); box.style.top = up + 'px'; } else box.style.top = below + 'px';
+  const el = lastPress.el && lastPress.el.isConnected ? lastPress.el : null; if (el && !el.hasAttribute('aria-describedby')) el.setAttribute('aria-describedby', 'lw-blocked');
+  const q = v => CSS.escape(String(v)), d = el && el.dataset, sel = d && d.do ? `[data-do="${q(d.do)}"]` + (d.a != null ? `[data-a="${q(d.a)}"]` : '') + (d.b != null ? `[data-b="${q(d.b)}"]` : '') : null;
+  blockNote = { box, el, sel, view: DQ.ui && DQ.ui.view }; return true;
+};
+document.addEventListener('pointerdown', e => { if (blockNote && !blockNote.box.contains(e.target)) dropBlock(); }, true);
+document.addEventListener('keydown', e => { if (blockNote && e.key === 'Escape') dropBlock(); }, true);
+addEventListener('wheel', () => dropBlock(), { capture: true, passive: true });
+/* a redraw replaces the pressed button: the note stays and links to its new copy; another page drops it */
+const relink = () => { if (!blockNote) return; if ((DQ.ui && DQ.ui.view) !== blockNote.view) return dropBlock(); const el = blockNote.el; if (!el || el.isConnected || !blockNote.sel) return;
+  const n = document.querySelector(blockNote.sel); blockNote.el = n; if (n && !n.hasAttribute('aria-describedby')) n.setAttribute('aria-describedby', 'lw-blocked'); };
+DQ.on && DQ.on('ui', relink);
 document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button,[role="button"],a'); if (b) press(b); }, true);
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.closest('button')) press(document.activeElement); }, true);
+/* a field's own error, under it (Pass 1, 18 Dec 2026): the entry is kept, the field is marked and focused, typing clears it */
+DQ.fieldError = (field, msg) => {
+  if (!field) return; const id = (field.id || 'lw-field') + '-err'; let p = document.getElementById(id);
+  if (!p) { p = document.createElement('p'); p.id = id; p.className = 'field-error'; p.setAttribute('role', 'alert'); field.insertAdjacentElement('afterend', p);
+    field.addEventListener('input', () => { p.remove(); field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby'); }, { once: true }); }
+  p.textContent = msg; field.setAttribute('aria-invalid', 'true'); field.setAttribute('aria-describedby', id); if (DQ.sfx) DQ.sfx('error');
+  field.focus({ preventScroll: true });
+};
 DQ.toast = (msg, bad) => {
   if (DQ.sim.on) return; if (bad) DQ.sfx('error');
+  /* a press that could not be done: its reason beside it, not in a passing toast */
+  if (bad && performance.now() - lastPress.at < 1500 && (DQ.ui && DQ.ui.view) === lastPress.view && lastPress.modal === !!document.querySelector('.modal') && blockAt(msg)) return;
   const t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = msg;
   /* beside the button just pressed (within the last second and a half), otherwise at the bottom of the window */
   const layer = document.getElementById('toastlayer') || fxEl, r = lastPress.rect, near = r && performance.now() - lastPress.at < 1500 && (DQ.ui && DQ.ui.view) === lastPress.view && lastPress.modal === !!document.querySelector('.modal');
@@ -441,7 +478,9 @@ function inferActions(o) {
 function showNote(o) {
   if (!notesEl) return; /* no notification area yet (before start-up, or headless tests) */
   if (DQ.ui && DQ.ui.view === DQ.notificationPage(o) && !['unlock','level','adv'].includes(o.kind)) return;
-  const acts = inferActions(o);
+  /* a level note over its own skill's page names what opened and offers no "Open …": the row there already says New
+     (owner, 18 Dec 2026, Pass 1); the bell keeps the route */
+  const acts = o.kind === 'level' && DQ.ui && DQ.ui.view === DQ.notificationPage(o) ? [] : inferActions(o);
   const el = document.createElement('div'); el.className = 'note ' + (o.kind || ''); el.style.setProperty('--c', o.col || '#d8a64a'); if (o.key) el.dataset.key = o.key;
   el.setAttribute('role', 'status'); el.dataset.page = DQ.notificationPage(o); el.dataset.kind = o.kind || ''; el._notification = o;
   el.innerHTML = `<span class="n-ic">${ico(o.icon || 'star')}</span><div class="n-b"><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.text)}</span>` : ''}${acts.length ? `<span class="n-acts">${acts.map((a, i) => `<button class="n-act" data-i="${i}">${esc(a.label)}</button>`).join('')}</span>` : ''}</div><button class="n-x" aria-label="Dismiss">${ico('close')}</button><i class="n-t"></i>`;

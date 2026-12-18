@@ -1,20 +1,13 @@
 /* Idlewick: a choice opening on the page you are looking at gets a moment (20 Nov 2026, owner feedback).
    When a level-up opens a new fish, tree, rock, recipe or other choice card while its page is on screen, the card
-   keeps its place in the list (your scroll position is never moved), its blackout lifts with a light sweeping across, it pops and glows, and a
-   "New" ribbon stays on it until you pick it or leave the page. Presentation only; nothing about unlocking changes.
-   Reduced motion keeps the ribbon and a still glow. */
+   keeps its place in the list (your scroll position is never moved) and its picture lifts from silhouette, once: the one
+   local confirmation (owner, 18 Dec 2026, Pass 1: no pop, glow or sweep; the New label is js/unlock_new.js's alone).
+   Presentation only; nothing about unlocking changes. Reduced motion shows the card as it is. */
 (() => {
 const DQ = window.DQ, UI = DQ.ui;
 let lastPage = null, lastLocked = new Set();
 const fresh = new Set();
 const lockedNow = () => new Set([...document.querySelectorAll('#view .illustrated-card.locked[data-task-id]')].map(c => c.dataset.page + ':' + c.dataset.taskId));
-const mark = () => {
-  for (const c of document.querySelectorAll('#view .illustrated-card[data-task-id]')) {
-    const key = c.dataset.page + ':' + c.dataset.taskId;
-    if (!fresh.has(key) || c.classList.contains('locked')) continue;
-    if (!c.querySelector('.new-ribbon')) c.insertAdjacentHTML('beforeend', '<span class="new-ribbon" aria-hidden="true">New</span>');
-  }
-};
 const render0 = UI.render;
 UI.render = (...a) => {
   const r = render0(...a);
@@ -34,10 +27,8 @@ UI.render = (...a) => {
         if (DQ.sfx) DQ.sfx('unlock');
       });
     }
-    lastPage = page; lastLocked = now; mark();
+    lastPage = page; lastLocked = now;
   } catch (e) {}
   return r;
 };
-/* picking the new card retires its ribbon */
-document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('#view .illustrated-card[data-task-id]'); if (c) { fresh.delete(c.dataset.page + ':' + c.dataset.taskId); c.querySelector('.new-ribbon')?.remove(); } }, true);
 })();

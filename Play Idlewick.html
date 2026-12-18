@@ -6517,19 +6517,12 @@ html.calm .packchip.pack-pop,html.calm .pack-plus{animation:none}
 #topnav .tnav{position:relative}
 #topnav .tnav .hubdot.todo{display:block;position:absolute;top:4px;right:4px;width:11px;height:11px;min-width:0;padding:0;border-radius:50%;background:#e2572c;box-shadow:0 0 0 2px var(--panel);font-size:0}
 #topnav .tnav .hubdot.num{display:none}
-/* A choice that opens while you watch (20 Nov): light sweeps across, the card pops and glows; a "New" ribbon stays */
+/* A choice that opens while you watch (20 Nov; 18 Dec 2026 Pass 1: one local confirmation): its picture lifts from silhouette */
 .illustrated-card{position:relative}
-.illustrated-card .new-ribbon{position:absolute;top:6px;right:6px;padding:1px 8px;border-radius:999px;background:var(--brass);color:var(--hs-action-ink,#fff);font:700 var(--fs-tag) var(--f-body);letter-spacing:.04em;pointer-events:none;z-index:2}
-.illustrated-card.just-unlocked{animation:unlockPop .7s cubic-bezier(.3,1.5,.5,1) both,unlockGlow 2.2s ease-out both;overflow:hidden}
-.illustrated-card.just-unlocked::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,color-mix(in srgb,#fff 70%,transparent) 50%,transparent 70%);translate:-120% 0;animation:unlockSweep .9s .15s ease-out both;pointer-events:none}
-.illustrated-card.just-unlocked .choice-art img{animation:unlockArt .8s ease-out both}
-@keyframes unlockPop{0%{scale:.92}55%{scale:1.06}100%{scale:1}}
-@keyframes unlockGlow{0%,100%{box-shadow:0 0 0 0 transparent}25%{box-shadow:0 0 0 3px var(--brass),0 0 26px 6px color-mix(in srgb,var(--brass) 55%,transparent)}}
-@keyframes unlockSweep{to{translate:120% 0}}
+.illustrated-card.just-unlocked .choice-art img{animation:unlockArt .6s ease-out both}
 @keyframes unlockArt{0%{filter:brightness(0)}100%{filter:none}}
-html.calm .illustrated-card.just-unlocked,html.calm .illustrated-card.just-unlocked::after,html.calm .illustrated-card.just-unlocked .choice-art img{animation:none}
-html.calm .illustrated-card.just-unlocked{box-shadow:0 0 0 3px var(--brass)}
-@media (prefers-reduced-motion:reduce){.illustrated-card.just-unlocked,.illustrated-card.just-unlocked::after,.illustrated-card.just-unlocked .choice-art img{animation:none}.illustrated-card.just-unlocked{box-shadow:0 0 0 3px var(--brass)}}
+html.calm .illustrated-card.just-unlocked .choice-art img{animation:none}
+@media (prefers-reduced-motion:reduce){.illustrated-card.just-unlocked .choice-art img{animation:none}}
 /* Where you got it (20 Nov): one quiet line in item tooltips and details */
 .item-origin{margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);font-size:var(--fs-meta);font-style:italic;opacity:.85}
 /* Welcome back (20 Nov): clear "what next" rows, each led by its verb */
@@ -10403,6 +10396,41 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .tool-commission p{margin:0 0 8px;font-size:var(--fs-body)}
 #view .tc-buy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 }
+</style>
+<style>/* Feedback where it belongs (owner, 18 Dec 2026, Pass 1 of the desktop interaction and copy review).
+   One New: a readable label in the row's top-right slot, a quiet slate outline on the row's own white (never brass,
+   selection blue or a yellow dot). Where the row is out of sight, one quiet ring on the nearest closed tab or the
+   skill's rail row, in the colour of the lettering around it. */
+.unlock-new-badge{display:inline-flex;align-items:center;flex:none;align-self:center;margin:0 0 0 8px;padding:0 7px;min-height:20px;
+  border-radius:6px;background:#f6f6f3;color:#2f3b47;box-shadow:inset 0 0 0 1.5px #646b74;
+  font:600 var(--fs-tag)/1 var(--f-body,Rubik,sans-serif);letter-spacing:.02em;white-space:nowrap;pointer-events:none}
+/* on a choice card: the fixed slot, top right, clear of the picture and the name */
+.illustrated-card>.unlock-new-badge{width:max-content;left:auto;max-width:none;position:absolute;top:8px;right:8px;margin:0;z-index:2}
+/* the quiet cue on a closed tab, a method's dropdown or a skill's rail row: a small ring, no word */
+.unlock-new-badge.nl-cue{min-height:0;width:10px;height:10px;padding:0;margin:0 6px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 2px currentColor;font-size:0;opacity:.9}
+
+/* A reason a press could not be done, beside the control (not a passing toast): kept until the player moves on */
+.lw-blocked{position:absolute;max-width:min(360px,calc(100% - 24px));padding:9px 12px 9px 14px;border-radius:8px;
+  background:#f7e4e1;color:#6e1d14;box-shadow:inset 4px 0 0 #b2392c,0 4px 14px #0b131c55;
+  font:500 var(--fs-body)/1.35 var(--f-body,Rubik,sans-serif);pointer-events:none;z-index:310}
+.lw-blocked.up{transform:translateY(-100%)}
+/* a field's own error, under the field */
+.field-error{margin:8px 0 0;padding:8px 12px 8px 14px;border-radius:8px;background:#f7e4e1;color:#6e1d14;box-shadow:inset 4px 0 0 #b2392c;
+  font:500 var(--fs-body)/1.35 var(--f-body,Rubik,sans-serif)}
+[aria-invalid="true"]{box-shadow:0 0 0 2px #b2392c!important}
+
+/* Low health is said, not flashed: the figure reads "Low health" in warning colours, still under Reduce effects */
+.hp.low [data-b="hptxt"]{color:#ffd9a0;font-weight:600}
+.hp.low .bar{animation:none!important;outline:2px solid #e8b44a;outline-offset:1px}
+
+/* Pass 1 motion: one entrance per dialog (the backdrop's short fade), not a fade plus a rising, growing card. */
+.modal .m-card{animation:none}
+/* A skill level-up confirms on its own rail row once: the row's glow stays, the light sweep and the
+   jumping number go. Under Reduce effects and reduced motion the row simply shows its new level. */
+.dk.lvl-pop::after,#combatnav .combat-entry.lvl-pop::after{content:none}
+.dk.lvl-pop [data-b^="lvl:"],#combatnav .combat-entry.lvl-pop .combat-menu-level{animation:none}
+html.calm .dk.lvl-pop,html.calm #combatnav .combat-entry.lvl-pop{animation:none}
+@media (prefers-reduced-motion:reduce){.dk.lvl-pop,#combatnav .combat-entry.lvl-pop{animation:none}}
 </style>
 
 </head>
@@ -24702,12 +24730,49 @@ function loop(dt0, now) { /* on the shared animation clock (util.js); returning 
 
 /* ---------- toast ---------- */
 /* where the last button was pressed: its box and page at that moment (buttons are often redrawn by the press itself) */
-const lastPress = { rect: null, at: 0, view: null, modal: false };
-const press = b => { const r = b.getBoundingClientRect(); lastPress.rect = { left: r.left, top: r.top, width: r.width }; lastPress.at = performance.now(); lastPress.view = DQ.ui && DQ.ui.view; lastPress.modal = !!b.closest('.modal'); };
+const lastPress = { rect: null, at: 0, view: null, modal: false, el: null };
+const press = b => { const r = b.getBoundingClientRect(); lastPress.rect = { left: r.left, top: r.top, width: r.width, height: r.height }; lastPress.at = performance.now(); lastPress.view = DQ.ui && DQ.ui.view; lastPress.modal = !!b.closest('.modal'); lastPress.el = b; };
+/* a reason something could not be done sits beside the control that was pressed (owner, 18 Dec 2026, Pass 1: "Put
+   recoverable errors beside their field or action ... don't rely on a floating toast for correction"): a note under
+   the control (above it near the window's foot), read out at once, linked to it, and kept until the player moves on
+   (a press elsewhere, Escape, a scroll or another page); the press keeps its focus */
+let blockNote = null;
+const dropBlock = () => { if (!blockNote) return; const { box, el } = blockNote; blockNote = null; box.remove(); if (el && el.getAttribute('aria-describedby') === 'lw-blocked') el.removeAttribute('aria-describedby'); };
+DQ.dropBlockedNote = dropBlock;
+const blockAt = msg => {
+  const r0 = lastPress.el && lastPress.el.isConnected ? lastPress.el.getBoundingClientRect() : lastPress.rect; if (!r0 || !r0.width) return false;
+  dropBlock();
+  const z = DQ.toPage ? DQ.toPage : v => v, W = z(innerWidth), H = z(innerHeight), box = document.createElement('div');
+  box.className = 'lw-blocked'; box.id = 'lw-blocked'; box.setAttribute('role', 'alert'); box.textContent = msg;
+  const layer = document.getElementById('toastlayer') || fxEl; layer.appendChild(box);
+  const w = Math.min(box.offsetWidth, W - 24), below = z(r0.top + r0.height) + 8, up = z(r0.top) - 8;
+  box.style.left = Math.max(12, Math.min(W - w - 12, z(r0.left))) + 'px';
+  if (below + box.offsetHeight > H - 12) { box.classList.add('up'); box.style.top = up + 'px'; } else box.style.top = below + 'px';
+  const el = lastPress.el && lastPress.el.isConnected ? lastPress.el : null; if (el && !el.hasAttribute('aria-describedby')) el.setAttribute('aria-describedby', 'lw-blocked');
+  const q = v => CSS.escape(String(v)), d = el && el.dataset, sel = d && d.do ? `[data-do="${q(d.do)}"]` + (d.a != null ? `[data-a="${q(d.a)}"]` : '') + (d.b != null ? `[data-b="${q(d.b)}"]` : '') : null;
+  blockNote = { box, el, sel, view: DQ.ui && DQ.ui.view }; return true;
+};
+document.addEventListener('pointerdown', e => { if (blockNote && !blockNote.box.contains(e.target)) dropBlock(); }, true);
+document.addEventListener('keydown', e => { if (blockNote && e.key === 'Escape') dropBlock(); }, true);
+addEventListener('wheel', () => dropBlock(), { capture: true, passive: true });
+/* a redraw replaces the pressed button: the note stays and links to its new copy; another page drops it */
+const relink = () => { if (!blockNote) return; if ((DQ.ui && DQ.ui.view) !== blockNote.view) return dropBlock(); const el = blockNote.el; if (!el || el.isConnected || !blockNote.sel) return;
+  const n = document.querySelector(blockNote.sel); blockNote.el = n; if (n && !n.hasAttribute('aria-describedby')) n.setAttribute('aria-describedby', 'lw-blocked'); };
+DQ.on && DQ.on('ui', relink);
 document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button,[role="button"],a'); if (b) press(b); }, true);
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.closest('button')) press(document.activeElement); }, true);
+/* a field's own error, under it (Pass 1, 18 Dec 2026): the entry is kept, the field is marked and focused, typing clears it */
+DQ.fieldError = (field, msg) => {
+  if (!field) return; const id = (field.id || 'lw-field') + '-err'; let p = document.getElementById(id);
+  if (!p) { p = document.createElement('p'); p.id = id; p.className = 'field-error'; p.setAttribute('role', 'alert'); field.insertAdjacentElement('afterend', p);
+    field.addEventListener('input', () => { p.remove(); field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby'); }, { once: true }); }
+  p.textContent = msg; field.setAttribute('aria-invalid', 'true'); field.setAttribute('aria-describedby', id); if (DQ.sfx) DQ.sfx('error');
+  field.focus({ preventScroll: true });
+};
 DQ.toast = (msg, bad) => {
   if (DQ.sim.on) return; if (bad) DQ.sfx('error');
+  /* a press that could not be done: its reason beside it, not in a passing toast */
+  if (bad && performance.now() - lastPress.at < 1500 && (DQ.ui && DQ.ui.view) === lastPress.view && lastPress.modal === !!document.querySelector('.modal') && blockAt(msg)) return;
   const t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = msg;
   /* beside the button just pressed (within the last second and a half), otherwise at the bottom of the window */
   const layer = document.getElementById('toastlayer') || fxEl, r = lastPress.rect, near = r && performance.now() - lastPress.at < 1500 && (DQ.ui && DQ.ui.view) === lastPress.view && lastPress.modal === !!document.querySelector('.modal');
@@ -25053,7 +25118,9 @@ function inferActions(o) {
 function showNote(o) {
   if (!notesEl) return; /* no notification area yet (before start-up, or headless tests) */
   if (DQ.ui && DQ.ui.view === DQ.notificationPage(o) && !['unlock','level','adv'].includes(o.kind)) return;
-  const acts = inferActions(o);
+  /* a level note over its own skill's page names what opened and offers no "Open …": the row there already says New
+     (owner, 18 Dec 2026, Pass 1); the bell keeps the route */
+  const acts = o.kind === 'level' && DQ.ui && DQ.ui.view === DQ.notificationPage(o) ? [] : inferActions(o);
   const el = document.createElement('div'); el.className = 'note ' + (o.kind || ''); el.style.setProperty('--c', o.col || '#d8a64a'); if (o.key) el.dataset.key = o.key;
   el.setAttribute('role', 'status'); el.dataset.page = DQ.notificationPage(o); el.dataset.kind = o.kind || ''; el._notification = o;
   el.innerHTML = `<span class="n-ic">${ico(o.icon || 'star')}</span><div class="n-b"><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.text)}</span>` : ''}${acts.length ? `<span class="n-acts">${acts.map((a, i) => `<button class="n-act" data-i="${i}">${esc(a.label)}</button>`).join('')}</span>` : ''}</div><button class="n-x" aria-label="Dismiss">${ico('close')}</button><i class="n-t"></i>`;
@@ -28669,7 +28736,7 @@ const DO = {
   tasksound: a => { S().settings.taskSounds = a; DQ.audioInit(); UI.render(false); },
   savenow: () => { const ok = DQ.save(); DQ.toast(ok ? (DQ.saveLocation() === 'desktop' ? 'Saved on this device' : 'Saved in this browser location') : (DQ.saveHealth || 'Save failed. Download a backup before closing.'), !ok); },
   export: () => DQ.modal({ title: 'Export save', wide: true, body: `<p class="sm dim">Copy this text somewhere safe. You can paste it into Import save on any device.</p><textarea id="expta" readonly rows="6">${DQ.exportSave()}</textarea>`, actions: [{ label: 'Copy', primary: true, fn: () => { const t = $('#expta'); t.select(); try { navigator.clipboard.writeText(t.value).then(() => DQ.toast('Copied to clipboard')).catch(() => DQ.toast('Press Ctrl+C to copy')); } catch (e) { DQ.toast('Press Ctrl+C to copy'); } return false; } }, { label: 'Close' }] }),
-  import: () => DQ.modal({ title: 'Import save', wide: true, body: `<p class="sm dim">Paste an exported save below. This replaces your current game.</p><textarea id="impta" rows="6" placeholder="Paste save text here"></textarea>`, actions: [{ label: 'Load save', primary: true, fn: () => { if (DQ.importSave($('#impta').value)) { DQ.act = null; location.reload(); } else { DQ.toast('That does not look like a valid save', true); return false; } } }, { label: 'Cancel' }] }),
+  import: () => DQ.modal({ title: 'Import save', wide: true, body: `<p class="sm dim">Paste an exported save below. This replaces your current game.</p><textarea id="impta" rows="6" placeholder="Paste save text here"></textarea>`, actions: [{ label: 'Load save', primary: true, fn: () => { if (DQ.importSave($('#impta').value)) { DQ.act = null; location.reload(); } else { DQ.fieldError($('#impta'), 'This isn’t a valid Idlewick save. Paste the whole exported save and try again. Your current game hasn’t changed.'); return false; } } }, { label: 'Cancel' }] }),
   newgame: () => DQ.modal({ title: 'Erase everything?', body: '<p>This permanently deletes your hero, items and progress and returns you to the title screen. Export your save first if you might want it back.</p>', actions: [{ label: 'Erase and restart', primary: true, fn: () => { DQ.act = null; DQ.eraseSave(); DQ.paused = true; location.reload(); } }, { label: 'Keep playing' }] }),
 };
 UI.DO = DO;
@@ -60890,7 +60957,7 @@ UI.DO.pastestring = () => {
  Q.modal({ title: 'Import save string', body: '<p>This replaces the hero on this device.</p><label for="save-string">Paste the save string</label><textarea id="save-string" rows="6"></textarea>',
    actions: [{ label: 'Cancel' }, { label: 'Replace and reload', primary: true, fn: () => {
      const value = document.querySelector('#save-string').value.trim();
-     if (!Q.importSave(value)) { Q.toast('That save could not be imported.', true); return false; }
+     if (!Q.importSave(value)) { Q.fieldError(document.querySelector('#save-string'), 'This isn’t a valid Idlewick save string. Paste the whole string and try again. Your current game hasn’t changed.'); return false; }
      location.reload();
    } }] });
 };
@@ -63175,21 +63242,14 @@ wrap('buycommission', () => null);
 <script>
 /* Idlewick: a choice opening on the page you are looking at gets a moment (20 Nov 2026, owner feedback).
    When a level-up opens a new fish, tree, rock, recipe or other choice card while its page is on screen, the card
-   keeps its place in the list (your scroll position is never moved), its blackout lifts with a light sweeping across, it pops and glows, and a
-   "New" ribbon stays on it until you pick it or leave the page. Presentation only; nothing about unlocking changes.
-   Reduced motion keeps the ribbon and a still glow. */
+   keeps its place in the list (your scroll position is never moved) and its picture lifts from silhouette, once: the one
+   local confirmation (owner, 18 Dec 2026, Pass 1: no pop, glow or sweep; the New label is js/unlock_new.js's alone).
+   Presentation only; nothing about unlocking changes. Reduced motion shows the card as it is. */
 (() => {
 const DQ = window.DQ, UI = DQ.ui;
 let lastPage = null, lastLocked = new Set();
 const fresh = new Set();
 const lockedNow = () => new Set([...document.querySelectorAll('#view .illustrated-card.locked[data-task-id]')].map(c => c.dataset.page + ':' + c.dataset.taskId));
-const mark = () => {
-  for (const c of document.querySelectorAll('#view .illustrated-card[data-task-id]')) {
-    const key = c.dataset.page + ':' + c.dataset.taskId;
-    if (!fresh.has(key) || c.classList.contains('locked')) continue;
-    if (!c.querySelector('.new-ribbon')) c.insertAdjacentHTML('beforeend', '<span class="new-ribbon" aria-hidden="true">New</span>');
-  }
-};
 const render0 = UI.render;
 UI.render = (...a) => {
   const r = render0(...a);
@@ -63209,12 +63269,10 @@ UI.render = (...a) => {
         if (DQ.sfx) DQ.sfx('unlock');
       });
     }
-    lastPage = page; lastLocked = now; mark();
+    lastPage = page; lastLocked = now;
   } catch (e) {}
   return r;
 };
-/* picking the new card retires its ribbon */
-document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('#view .illustrated-card[data-task-id]'); if (c) { fresh.delete(c.dataset.page + ':' + c.dataset.taskId); c.querySelector('.new-ribbon')?.remove(); } }, true);
 })();
 
 </script>
@@ -78954,8 +79012,10 @@ Q.bellRecord = (o, ...rest) => {
 
 </script>
 <script>
-/* Earned content stays New until explicitly selected. Page opens and automatic task choices do not acknowledge it.
-   One home for it (owner, 18 Dec 2026): a small dot on its row, on its category tab and on its skill's rail row; no panel. */
+/* Earned content stays New until explicitly selected. Page opens, hover and automatic task choices do not acknowledge it.
+   "New" means one thing (owner, 18 Dec 2026, Pass 1): one readable New label in the row's own top-right slot while the
+   row is on the page; while it is out of sight, one quiet ring on the nearest closed tab, else on its skill's rail row;
+   never both, and never on an ancestor of a row that is showing. The bell keeps the record. */
 (() => {
 const Q=window.DQ,D=Q.data,U=Q.ui,P='newUnlock:';
 const store=()=>Q.S.seen||(Q.S.seen={});
@@ -78976,7 +79036,7 @@ const targets=(x,r)=>{
  const q=v=>Q.esc(String(v));
  /* a method chosen from a dropdown: its option in the list (the list is drawn while it is open) */
  const opts=r.kind==='method'?[...document.querySelectorAll(`#view .lw-dropdown[data-do-act="depthmethod"][data-act-a="${q(x.sk)}"] .lw-dd-opt[data-value="${q(r.id)}"]`)]:[];
- return opts.concat(all.filter(e=>{if(e.classList.contains('locked')||e.disabled||e.getAttribute('aria-disabled')==='true')return false;const a=e.dataset.a,b=e.dataset.b,k=e.dataset.do;
+ return opts.concat(all.filter(e=>{/* a row short of materials still shows it is new: the level that opened it is met */const a=e.dataset.a,b=e.dataset.b,k=e.dataset.do;
  if(k==='newunlock')return false;
  if(['recipe','node','sail','course','fieldwork'].includes(r.kind))return k==='taskselect'&&b===String(r.id);
  if(r.kind==='crop')return k==='seed'&&a===r.id;
@@ -78989,8 +79049,8 @@ const targets=(x,r)=>{
  if(r.kind==='tier')return (k==='hunttier'||k==='capturetier')&&a===String(r.id);
  return false;}));
 };
-const DOT='<span class="unlock-new-badge" role="img" aria-label="New"></span>';
-const dot=e=>{if(!e||e.querySelector(':scope > .unlock-new-badge, :scope .dk-top > .unlock-new-badge'))return;const at=e.querySelector('.dk-top')||e;const lv=at.querySelector(':scope > b.mono');at.insertAdjacentHTML('beforeend',DOT);if(lv)at.appendChild(lv);};
+const LABEL='<span class="unlock-new-badge" role="img" aria-label="New">New</span>',CUE='<span class="unlock-new-badge nl-cue" role="img" aria-label="Something new inside"></span>';
+const dot=(e,cue)=>{if(!e||e.querySelector(':scope > .unlock-new-badge, :scope .dk-top > .unlock-new-badge'))return;const at=e.querySelector('.dk-top')||e;const lv=at.querySelector(':scope > b.mono');at.insertAdjacentHTML('beforeend',cue?CUE:LABEL);if(lv)at.appendChild(lv);};
 /* the category tab a recipe sits under (and its type tab), so a new one inside a closed category still shows */
 const parents=(x,r)=>{if(r&&r.kind==='method')return [...document.querySelectorAll(`#view .lw-dropdown[data-do-act="depthmethod"][data-act-a="${Q.esc(String(x.sk))}"] .lw-dd-btn`)];if(!r||r.kind!=='recipe'||!D.RECIPES[r.id]||!Q.recipeGroup)return [];const g=Q.recipeGroup(D.RECIPES[r.id]),sk=x.sk,q=v=>Q.esc(String(v));
  return [...document.querySelectorAll(`#view [data-do="tab"][data-a="${q(sk)}"][data-b="${q(g.g)}"]`),...(g.s?document.querySelectorAll(`#view [data-do="tab"][data-a="${q(sk+'sub')}"][data-b="${q(g.s)}"]`):[])];};
@@ -78998,8 +79058,18 @@ function paint(){
  if(!document.getElementById('view'))return;
  document.querySelectorAll('.unlock-new-badge').forEach(e=>e.remove());
  const all=Q.newUnlocks();if(!all.length)return;
- for(const p of new Set(all.map(pageOf)))for(const e of document.querySelectorAll(`#skilldock .dk[data-a="${Q.esc(p)}"], #combatnav [data-a="${Q.esc(p)}"]`))dot(e);
- for(const x of all.filter(x=>pageOf(x)===U.view||(U.view==='combat'&&['melee','ranged','magic'].includes(pageOf(x))))){const r=destination(x);for(const e of [...targets(x,r),...parents(x,r)])dot(e);}
+ const rail=new Set();
+ for(const x of all){
+  const here=pageOf(x)===U.view||(U.view==='combat'&&['melee','ranged','magic'].includes(pageOf(x)));
+  if(here){const r=destination(x),rows=targets(x,r);
+   /* the row is showing: its label is the only mark */
+   if(rows.length){rows.forEach(e=>dot(e));continue;}
+   /* hidden under a closed tab or a method's dropdown: the nearest one (the type tab before its category) */
+   const up=parents(x,r).filter(e=>e.getAttribute('aria-selected')!=='true'&&!e.classList.contains('on'));if(up.length){dot(up[up.length-1],true);continue;}
+   if(parents(x,r).length)continue;}
+  rail.add(pageOf(x));
+ }
+ for(const p of rail)for(const e of document.querySelectorAll(`#skilldock .dk[data-a="${Q.esc(p)}"], #combatnav [data-a="${Q.esc(p)}"]`))dot(e,true);
 }
 U.DO.newunlock=key=>{const x=parse(key);if(!x)return;const r=destination(x);if(!r)return;Q.ackUnlock(key);r.go();paint();};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-do]');if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;

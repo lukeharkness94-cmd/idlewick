@@ -64,7 +64,7 @@ UI.DO.pastestring = () => {
  Q.modal({ title: 'Import save string', body: '<p>This replaces the hero on this device.</p><label for="save-string">Paste the save string</label><textarea id="save-string" rows="6"></textarea>',
    actions: [{ label: 'Cancel' }, { label: 'Replace and reload', primary: true, fn: () => {
      const value = document.querySelector('#save-string').value.trim();
-     if (!Q.importSave(value)) { Q.toast('That save could not be imported.', true); return false; }
+     if (!Q.importSave(value)) { Q.fieldError(document.querySelector('#save-string'), 'This isn’t a valid Idlewick save string. Paste the whole string and try again. Your current game hasn’t changed.'); return false; }
      location.reload();
    } }] });
 };
