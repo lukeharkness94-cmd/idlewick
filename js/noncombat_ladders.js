@@ -31,7 +31,7 @@
       [1,'Act on the verdict','Use the lure it liked again, or try another if it turned up its nose.'],20,40,50,
       [50,'Try a new lure','Bigger animals have their own tastes. Cook a lure you haven’t tried and test it on them.'],70,99],
     cooking: [
-      [1,'Season for practice','Pepper: more XP, more burnt food. Plain: neither.'],
+      [1,'Season for practice','Pepper: more XP for one ground pepper a dish. Plain: neither.'],
       [10,'Season for healing','Herbs: the food heals more, but takes longer to cook.'],20,
       [30,'Pack a travel meal','Cook a meal for the road. Only one travel meal works at a time, so pick the one that suits.'],50,60,70,99],
     smithing: [

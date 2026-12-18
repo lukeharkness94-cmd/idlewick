@@ -747,10 +747,17 @@ DQ.depthCompost = () => { if (DQ.forecasting || !DQ.skillUnlocked('farming')) re
   say(`You dig compost into plot ${at + 1}.`, '');
   return at;
 };
-/* ---------- Cooking's seasoning: herbs (the food you eat heals more, cooking is slower) or pepper (more XP, more burning) ---------- */
-D.DEPTH_SEASONING = [{ id: 'plain', name: 'Plain', note: 'Just salt' }, { id: 'herbs', name: 'Herbs', note: 'Food heals more, slower cooking', heal: .03, speed: -.10 }, { id: 'pepper', name: 'Pepper', note: 'More XP, burns more often', xp: 1.08, burn: .03 }];
+/* ---------- Cooking's seasoning: herbs (the food you eat heals more, cooking is slower) or pepper (more XP) ----------
+   Pepper (owner, 18 Dec 2026, Step 4): one ground pepper from the farm's processing bench a dish, Cooking XP +8% and
+   nothing else (it no longer burns more); with none held the dish cooks plain. */
+D.DEPTH_SEASONING = [{ id: 'plain', name: 'Plain', note: 'Just salt' }, { id: 'herbs', name: 'Herbs', note: 'Food heals more, slower cooking', heal: .03, speed: -.10 }, { id: 'pepper', name: 'Pepper', note: 'More XP, uses ground pepper', xp: 1.08, uses: 'ground_pepper' }];
 const seasoningOpen = id => id !== 'herbs' || reached('cooking', 'signature');
-const season = () => { const id = S() ? Z().season : null; return D.DEPTH_SEASONING.find(x => x.id === id && seasoningOpen(id)) || D.DEPTH_SEASONING[0]; };
+const seasonHeld = x => !x.uses || (DQ.have ? DQ.have(x.uses) : 0) > 0;
+const season = () => { const id = S() ? Z().season : null; return D.DEPTH_SEASONING.find(x => x.id === id && seasoningOpen(id) && seasonHeld(x)) || D.DEPTH_SEASONING[0]; };
+/* a dish cooked with pepper (not burnt) takes one ground pepper; the XP was already paid with it */
+{ const qev0 = DQ.qev; if (qev0) DQ.qev = (ev, key, n, ...r) => { const out = qev0(ev, key, n, ...r);
+  if (ev === 'cook' && S() && DQ.act && DQ.act.kind === 'recipe' && (D.RECIPES[DQ.act.id] || {}).skill === 'cooking') { const se = season(); if (se.uses && DQ.take) { DQ.take(se.uses, 1); if (!seasonHeld(se)) { DQ.fxDirty && DQ.fxDirty(); } } }
+  return out; }; }
 DQ.depthSeason = season;
 { const fx0 = DQ.fx; if (fx0) DQ.fx = () => { const f = fx0(); if (!f._depthSeason) { f._depthSeason = true; const se = season(); if (se.heal) f.heal = (f.heal || 0) + se.heal; if (se.burn) f.burn = (f.burn || 0) - se.burn; } return f; }; }
 
@@ -952,8 +959,8 @@ const rubbleHtml = key => { const z = Z(); return z.rubble && z.rubble.key === k
 const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) + rubbleHtml(key) : sk === 'research' ? eventHtml('research') : ''}${STYLE_SK[sk] ? '' : orderHtml(sk)}`;
 /* Cooking's seasoning: its own choice, separate from the method */
 const seasonHtml = sk => { if (sk !== 'cooking' || !DQ.skillUnlocked('cooking') || !UI.dropdown) return ''; const cur = season();
-  return `<div class="dp-methods dp-season" data-dpk="season">${UI.dropdown({ id: 'season-cooking', label: 'Seasoning', value: cur.id, act: { do: 'depthseason', a: 'cooking' },
-    options: D.DEPTH_SEASONING.filter(x => seasoningOpen(x.id)).map(x => ({ value: x.id, label: x.name, icon: DQ.artImage('icon', 'season_' + (x.id === 'plain' ? 'salt' : x.id), 16), note: x.note, tip: x.id === 'herbs' ? 'Herbs: the food you eat heals 3% more; cooking is 10% slower' : x.id === 'pepper' ? 'Pepper: Cooking XP +8%; burns 3% more often' : 'Plain: salt only, with standard Cooking XP and burn chance' })) })}</div>`; };
+  return `<div class="dp-methods dp-season" data-dpk="season">${UI.dropdown({ id: 'season-cooking', label: 'Seasoning', value: (D.DEPTH_SEASONING.find(x => x.id === Z().season && seasoningOpen(x.id)) || cur).id, act: { do: 'depthseason', a: 'cooking' },
+    options: D.DEPTH_SEASONING.filter(x => seasoningOpen(x.id)).map(x => ({ value: x.id, label: x.name, icon: DQ.artImage('icon', 'season_' + (x.id === 'plain' ? 'salt' : x.id), 16), note: x.uses && !seasonHeld(x) ? 'No ground pepper: cooks plain' : x.note, tip: x.id === 'herbs' ? 'Herbs: the food you eat heals 3% more; cooking is 10% slower' : x.id === 'pepper' ? `Pepper: Cooking XP +8%, using one ground pepper a dish. You have ${DQ.have('ground_pepper')}; with none, dishes cook plain.` : 'Plain: salt only, with standard Cooking XP and burn chance' })) })}</div>`; };
 /* Farming's compost: a button with what it uses, and the soil shown on each plot */
 const compostHtml = sk => { if (sk !== 'farming' || !DQ.skillUnlocked('farming')) return ''; const cost = DQ.depthCompostCost(), full = ((S().farm || {}).plots || []).every((p, i) => soilOf(i) >= soilLimit());
   return `<button class="btn sm dp-compost" data-dpk="soil" data-do="depthcompost" ${cost && !full ? '' : 'disabled'} data-tip="text:${esc(full ? 'Every plot’s soil is as rich as it gets.' : cost ? `Dig compost into your poorest plot (uses ${cost.old_bone ? 'an old bone' : 'two burnt dishes'}). Rich soil gives extra crops at harvest.` : 'Compost needs two burnt dishes or an old bone.')}">${condImg('soil')}<span><b>Compost</b><small>${fmt(DQ.have('burnt'))} burnt · ${fmt(DQ.have('old_bone'))} bones</small></span></button>`; };
@@ -975,7 +982,7 @@ UI.DO = UI.DO || {};
 const rerender = () => { if (UI.render) UI.render(false); };
 UI.DO.depthmethod = (sk, id) => { if (!D.DEPTH_METHODS[sk]) return; const m = id === 'standard' ? STD : methodsOf(sk).find(x => x.id === id); if (!m || !DQ.depthMethodOpen(sk, m)) return; Z().method[sk] = m.id;
   if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
-UI.DO.depthseason = (sk, id) => { if (!D.DEPTH_SEASONING.some(x => x.id === id && seasoningOpen(id)) || !DQ.skillUnlocked('cooking')) return; Z().season = id; DQ.fxDirty && DQ.fxDirty(); if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
+UI.DO.depthseason = (sk, id) => { if (!D.DEPTH_SEASONING.some(x => x.id === id && seasoningOpen(id)) || !DQ.skillUnlocked('cooking')) return; Z().season = id; DQ.fxDirty && DQ.fxDirty(); { const se = D.DEPTH_SEASONING.find(x => x.id === id); if (se && !seasonHeld(se)) DQ.toast && DQ.toast('No ground pepper yet, so dishes cook plain. Grind some at the farm’s processing bench.'); } if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
 UI.DO.depthcompost = () => { if (DQ.depthCompost() !== false) { DQ.sfx && DQ.sfx('wood'); rerender(); } };
 UI.DO.depthdeliver = sk => { if (DQ.depthDeliver(sk)) rerender(); };
 UI.DO.depthneworder = sk => { if (DQ.depthNewOrder(sk)) rerender(); };
@@ -986,7 +993,7 @@ UI.DO.depthdonate = id => { if (DQ.depthDonate(id)) { DQ.toast && DQ.toast(`${nm
 const PAGE_KIND = { fish: 1, wood: 1, mine: 1, thieve: 1, hunt: 1, sail: 1, recipe: 1, capture: 1, train: 1, drill: 1, alch: 1 };
 UI.activityPreparation = (sk, kind, choice) => {
   const key = PAGE_KIND[kind] && DQ.depthKey({ kind, id: choice.id });
-  const methods = sk === 'magic' && kind !== 'alch' ? '' : UI.depthBlock(key && skillOfKey(key) || sk, key, { part: 'choices' });
+  const methods = sk === 'magic' && kind !== 'alch' || sk === 'farming' && kind === 'recipe' ? '' : UI.depthBlock(key && skillOfKey(key) || sk, key, { part: 'choices' });
   const controls = (choice.preparation || '') + methods + (UI.skillFirstAction?.(sk, kind, choice) || '');
   return controls ? `<div class="activity-preparation" aria-label="Activity preparation">${controls}</div>` : '';
 };

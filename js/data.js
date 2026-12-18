@@ -235,7 +235,12 @@ mk('hollow_crown', { name: 'The Hollow Crown', ic: 'helm', col: '#b08aff', val: 
 /* Farming: crops (id, name, colour, lvl, grow seconds, yield, plant xp, harvest xp, sell, seed price) */
 D.CROPS = [
   ['potato', 'Potato', '#c9a46a', 1, 45, [3, 6], 8, 12, 3, 4],
+  /* Farming 3, 6 and 8 (owner, 18 Dec 2026: Step 4, Processing): pepper, oats and flax, each worked further at the
+     farm's processing bench (js/farm_processing.js) */
+  ['pepper', 'Pepper vine', '#7a2a22', 3, 55, [3, 6], 10, 15, 4, 5],
   ['onion', 'Onion', '#e0c070', 5, 70, [3, 6], 12, 18, 4, 6],
+  ['oats', 'Oats', '#d8c48a', 6, 80, [4, 7], 13, 20, 4, 7],
+  ['flax', 'Flax', '#7a96c8', 8, 90, [3, 6], 15, 23, 5, 8],
   ['cabbage', 'Cabbage', '#8fcf6a', 10, 100, [3, 5], 18, 26, 6, 10],
   /* Farming 14 (owner, 13 Dec 2026: sunbloom seeds in Mossbarrow too, so the first Potion of Might comes about 4 to 5
      hours in; scripts/sim-economy.cjs --herb). Its XP sits on this rung; it keeps its worth and Gloomfen's seed price,
@@ -563,8 +568,8 @@ const tools = (...ts) => ts.flatMap(t => D.TOOLS.map(([k]) => `tool_${k}_${t}`))
 const arrows = (...ts) => ts.map(i => 'arrow_' + TIERS[i].id);
 const seeds = (...ids) => ids.map(c => 'seed_' + c);
 D.SHOPS = {
-  willowbrook: ['bread', 'feather', 'rune', 'feed', 'ore_copper', ...seeds('potato', 'onion'), ...tools(1), ...metal(0), ...arrows(0), ...bows(0), ...robes(0)],
-  mossbarrow:  ['bread', 'feather', 'rune', 'feed', ...seeds('potato', 'onion', 'cabbage', 'sunbloom', 'wheat', 'strawberry', 'pumpkin'), ...tools(1, 2), ...metal(0, 1), ...arrows(0, 1), ...bows(0, 1), ...robes(0)],
+  willowbrook: ['bread', 'feather', 'rune', 'feed', 'ore_copper', ...seeds('potato', 'pepper', 'onion', 'oats', 'flax'), ...tools(1), ...metal(0), ...arrows(0), ...bows(0), ...robes(0)],
+  mossbarrow:  ['bread', 'feather', 'rune', 'feed', ...seeds('potato', 'pepper', 'onion', 'oats', 'flax', 'cabbage', 'sunbloom', 'wheat', 'strawberry', 'pumpkin'), ...tools(1, 2), ...metal(0, 1), ...arrows(0, 1), ...bows(0, 1), ...robes(0)],
   saltmere:    ['bread', 'feather', 'rune', 'feed', ...seeds('cabbage', 'wheat'), ...tools(1, 2), ...metal(1), ...arrows(0, 1), ...bows(1), ...robes(1)],
   ironpeak:    ['bread', 'feather', 'rune', 'feed', ...seeds('pumpkin', 'goldleaf'), ...tools(2, 3), ...metal(2), ...arrows(2), ...bows(2), ...robes(1, 2)],
   gloomfen:    ['bread', 'feather', 'rune', 'feed', ...seeds('goldleaf', 'sunbloom'), ...tools(3, 4), ...metal(3), ...arrows(3), ...bows(3, 4), ...robes(2, 3)],

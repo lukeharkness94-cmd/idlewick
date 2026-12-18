@@ -107,7 +107,8 @@ const bundleLabel = (id, item) => ({
   'well:log_normal': 'Winch timber', 'inn:shrimp': 'Supper for the inn',
   'market:flax': 'Market canvas', 'jetty:raw_sardine': 'The dockhands’ catch',
 }[id + ':' + item] || (item === 'coins' ? 'Builders’ wages' : D.ITEMS[item].name + ' delivery'));
-const bundleOptions = (id, item) => [item, ...(alternates[id]?.[item] || [])];
+/* D.SUBSTITUTE (js/farm_processing_data.js): an oiled plank counts as willow planks wherever a site asks for them */
+const bundleOptions = (id, item) => [item, ...(alternates[id]?.[item] || []), ...((D.SUBSTITUTE || {})[item] || [])];
 DQ.projectShortfall = id => Object.entries(DQ.projectNeed(id)).map(([item, need]) =>
   [item, Math.max(0, need - bundleOptions(id, item).reduce((n, option) => n + held(option), 0))]
 ).filter(([, need]) => need > 0);

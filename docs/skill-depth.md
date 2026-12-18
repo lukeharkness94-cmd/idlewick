@@ -176,7 +176,7 @@ The shared layers carry each craft's own names, pictures and words, and five ski
 - **Farming**: each plot keeps its own soil (0 to 1 initially, up to 3 from Farming 10). Compost from two burnt dishes or an old bone enriches the poorest
   plot; rich soil gives one extra crop a level at harvest and wears by one. Prize vegetables are weighed like fish.
 - **Cooking**: seasoning is its own choice beside the method: herbs (the food you eat heals 3% more, cooking 10%
-  slower, from Cooking 10) or pepper (Cooking XP +8%, burns 3% more often).
+  slower, from Cooking 10) or pepper (Cooking XP +8%, one ground pepper a dish from the farm's Processing tab; with none held the dish cooks plain).
 
 Each skill's fine and prize words come from the craft (good-sized and specimen fish, sound and flawless logs, pure and
 flawless ore, clean and perfect lifts, good and trophy game...), and each spot's rare thing is themed: a golden fish, a
@@ -284,7 +284,7 @@ Reward checkpoints in unlock order: 10 Trail freshness · 20 Dawn and dusk game 
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 1 | Season for practice | Skill decision | Pepper: more XP, more burnt food. Plain: neither. |
+| 1 | Season for practice | Skill decision | Pepper: more XP for one ground pepper a dish. Plain: neither. |
 | 10 | Season for healing | Skill decision | Herbs: the food heals more, but takes longer to cook. |
 | 20 | Masterwork dishes | Shared | 1% of dishes are masterworks: one extra. |
 | 30 | Pack a travel meal | Skill decision | Cook a meal for the road. Only one travel meal works at a time, so pick the one that suits. |

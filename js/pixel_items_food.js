@@ -299,6 +299,10 @@ const DISH = {
   /* split open, a pat of butter melting into it, chives, on a plate */
   baked_potato: () => layers(s => plate(s, 11.4, 7.2, 3.4), s => { const k = rp('#9a6a3e'); s.ell(8, 9, 5.6, 3.6, k); s.poly([[4.6, 8], [8, 5.6], [11.4, 8], [8, 9.6]], rp('#f4e2a8')); s.rect(7, 6, 2, 2, rp('#ffd84a', { gl: .9 })); },
     glint([7, 6, '#fff8d0'], [5, 8, '#5aa84a'], [10, 8, '#5aa84a'], [9, 9, '#5aa84a']), steam([[7, 3], [8, 2], [7, 1]])),
+  /* a bowl of porridge: creamy oats, a curl of honey and a wooden spoon standing in it */
+  porridge: () => layers(s => { s.line(10, 8, 13, 1, rp('#c8965a')); s.line(11, 8, 14, 1, rp('#c8965a')); },
+    s => { bowl(s, rp('#6a7a9a'), rp('#e8dcb8')); for (const [x, y, c] of [[5, 9, '#f8f0d8'], [7, 8, '#d8c490'], [9, 9, '#d8c490'], [6, 8, '#e8a830'], [7, 9, '#e8a830'], [8, 9, '#e8a830']]) s.fix(x, y, c); },
+    steam([[5, 5], [6, 4], [5, 3], [8, 5], [8, 3]])),
   /* a clay bowl of stew: carrot, potato and greens, a wooden spoon */
   veg_stew: () => layers(s => { s.line(11, 8, 14, 1, rp('#b8864a')); s.line(12, 8, 15, 1, rp('#b8864a')); },
     s => { bowl(s, rp('#9a5634'), rp('#a8562a')); for (const [x, y, c] of [[5, 9, '#f08a3a'], [7, 8, '#f0d8a0'], [9, 9, '#6ab04a'], [6, 10, '#6ab04a'], [10, 8, '#f08a3a'], [11, 9, '#f0d8a0']]) s.fix(x, y, c); },
@@ -400,6 +404,9 @@ DISH.trap_blend = () => layers(s => { const c = rp('#b8a06a'); s.ell(8, 10.4, 5,
 const PACKET = rp('#d8c49a');
 const SEED = {
   potato: { band: '#b88a50', pic: s => { s.ell(7.6, 8, 2.4, 1.8, rp('#c09058')); s.fix(7, 8, '#6a4a2a'); }, seeds: s => { s.ell(13, 13, 1.6, 1.4, rp('#c09058')); s.fix(13, 11, '#7ac04a'); } },
+  pepper: { band: '#a8302a', pic: s => { const r = rp('#c8302a'); for (const [x, y] of [[6, 7], [8, 7], [7, 8], [9, 8], [7, 9], [8, 10]]) s.dot(x, y, r); s.line(7, 6, 9, 5, rp('#4e8a3a')); }, seeds: s => { for (const [x, y] of [[12, 13], [14, 14], [13, 15], [15, 13]]) s.fix(x, y, '#3a2a24'); } },
+  oats: { band: '#c8b070', pic: s => { const o = rp('#e0cc8a'); s.line(7, 10, 7, 5, rp('#a89a50')); for (const [x, y] of [[5, 6], [9, 6], [5, 8], [9, 8], [6, 10]]) s.dot(x, y, o); }, seeds: s => { for (const [x, y] of [[12, 13], [14, 14]]) { s.dot(x, y, rp('#d8c488')); s.dot(x, y + 1, rp('#d8c488')); } } },
+  flax: { band: '#6a88c8', pic: s => { s.line(7, 10, 7, 7, rp('#5a9a40')); const b = rp('#7a9ae0'); for (const [x, y] of [[6, 6], [8, 6], [7, 5], [7, 7]]) s.dot(x, y, b); s.fix(7, 6, '#f8f0a0'); }, seeds: s => { for (const [x, y] of [[12, 13], [14, 14], [13, 15]]) s.fix(x, y, '#9a5a2a'); s.fix(14, 13, '#e0a060'); } },
   onion: { band: '#d8a048', pic: s => { s.ell(7.6, 8.6, 2, 1.8, rp('#e0a848')); s.line(7, 6, 7, 5, rp('#6ab04a')); }, seeds: s => { for (const [x, y] of [[12, 13], [14, 14], [13, 15]]) s.fix(x, y, '#2a2224'); } },
   cabbage: { band: '#6ab04a', pic: s => { s.ell(7.6, 8, 2.4, 2.2, rp('#8ac860')); s.fix(7, 8, '#5a9a40'); }, seeds: s => { for (const [x, y] of [[12, 13], [14, 13], [13, 15]]) s.fix(x, y, '#5a3a3a'); } },
   wheat: { band: '#e0b850', pic: s => { const w = rp('#e8c860'); s.line(7, 10, 7, 6, rp('#b89a40')); s.dot(6, 6, w); s.dot(8, 6, w); s.dot(6, 7, w); s.dot(8, 7, w); s.dot(7, 5, w); }, seeds: s => { for (const [x, y] of [[12, 13], [14, 14]]) { s.dot(x, y, rp('#e0b860')); s.dot(x + 1, y, rp('#e0b860')); } } },
@@ -416,6 +423,16 @@ const seedPacket = c => { const d = SEED[c]; return layers(s => { s.rect(2, 3, 1
 /* ---------- crops ---------- */
 const CROP = {
   potato: () => layers(s => s.ell(11, 7.6, 3.4, 2.8, rp('#b0804a')), s => { const p = rp('#c49458'); s.ell(7, 10, 5.4, 4.2, p); for (const [x, y] of [[5, 9], [9, 11], [7, 12], [10, 8]]) s.fix(x, y, p.lo); }, glint([4, 8, '#f0d8a8'], [10, 5, '#e0c090'])),
+  /* a hanging spike of pepper berries, ripening from green to red, a heart-shaped leaf behind */
+  pepper: () => layers(s => { const l = rp('#4e8a3a'); s.poly([[9, 2], [14, 3], [15, 7], [11, 9], [9, 6]], l); s.line(10, 3, 13, 6, null, l.lo); },
+    s => { s.line(6, 1, 7, 4, rp('#6a5a2a')); for (let i = 0; i < 6; i++) { const y = 4 + i * 2, w = i < 4 ? 1 : 0, c = rp(i < 2 ? '#c8302a' : i < 4 ? '#e05a2a' : '#7aa83a'); s.ell(7 - w, y, 1.4, 1.2, c); s.ell(9 - w, y + 1, 1.4, 1.2, c); } }, glint([6, 5, '#ffd0c0'], [8, 8, '#ffd8b0'])),
+  /* a nodding head of oats: drooping spikelets in their papery husks on fine branches */
+  oats: () => layers(s => { const st = rp('#b8a058'); s.line(8, 15, 8, 3, st); for (const [x, y] of [[4, 6], [12, 7], [3, 10], [13, 11]]) s.line(8, y - 2, x, y, st); },
+    s => { const h = rp('#e4d090'); for (const [x, y] of [[4, 7], [12, 8], [3, 11], [13, 12], [8, 2], [6, 5], [10, 5]]) { s.ell(x, y + .6, 1, 1.8, h); s.fix(x, y + 2, h.lo); } }, glint([7, 1, '#fff6d0'], [3, 6, '#fff0c0'])),
+  /* a bundle of cut flax stalks tied with string, sky-blue flowers and round seed bolls at the top */
+  flax: () => layers(s => { const st = rp('#8ab050'); for (const x of [5, 7, 9, 11]) s.line(x, 15, 8 + (x - 8) * .6, 4, st); },
+    s => { s.rect(5, 10, 7, 2, rp('#c8a868')); },
+    s => { const b = rp('#7a9ae0'), bl = rp('#c8a858'); for (const [x, y] of [[5, 3], [10, 2]]) { s.dot(x, y, b); s.dot(x + 1, y, b); s.dot(x, y + 1, b); s.dot(x + 1, y + 1, b); } for (const [x, y] of [[8, 2], [7, 4], [11, 5]]) s.ell(x, y, 1, 1, bl); }, glint([5, 3, '#e0ecff'], [10, 2, '#f8f0a0'])),
   onion: () => layers(s => { const g = rp('#6ab04a'); s.line(8, 6, 7, 1, g); s.line(9, 6, 11, 1, g); },
     s => { const o = rp('#d89a44'); s.ell(8, 10, 5, 4.4, o); s.poly([[6.4, 6.6], [8, 4], [9.6, 6.6]], o); s.line(6, 8, 5, 12, null, o.lo); s.line(10, 8, 11, 12, null, o.lo); for (const x of [6, 8, 10]) s.fix(x, 15, '#efe4c8'); }, glint([5, 8, '#fff0c0'])),
   cabbage: () => layers(s => { const d = rp('#4e9a40'); s.ell(3, 11, 2.6, 2.6, d); s.ell(13, 11, 2.6, 2.6, d); s.ell(8, 13, 4, 1.8, d); },
@@ -438,6 +455,23 @@ const CROP = {
 
 /* ---------- farm produce ---------- */
 const PRODUCE = {
+  /* dried peppercorns: a little pile of wrinkled black corns, one red one not quite dried */
+  peppercorns: () => layers(s => { const k = rp('#3a2a26'); for (const [x, y] of [[5, 11], [8, 11], [11, 11], [6.5, 8.6], [9.5, 8.6], [8, 6.4], [3, 13], [13, 13]]) s.ell(x, y, 1.6, 1.5, k); for (const [x, y] of [[5, 11], [9, 9], [8, 6]]) s.fix(x, y, k.lo); },
+    s => s.ell(11, 11, 1.4, 1.3, rp('#a8302a')), glint([4, 10, '#a89890'], [7, 8, '#a89890'], [7, 5, '#b8a8a0'], [10, 10, '#ffb0a0'])),
+  /* ground pepper in a small linen pouch tied at the neck, spilling a dark pinch */
+  ground_pepper: () => layers(s => { const c = rp('#d8ccb0'); s.ell(8, 10.4, 5, 4.4, c); s.poly([[5, 7], [11, 7], [12, 3], [10, 4], [8, 2], [6, 4], [4, 3]], c); s.line(6, 8, 6, 13, null, c.lo); },
+    s => { s.rect(5, 6, 7, 1, rp('#8a5a3a')); }, s => { const g = rp('#4a4440'); s.ell(13, 14, 2.6, 1.2, g); },
+    glint([5, 9, '#fffaf0'], [12, 13, '#8a8480'], [14, 13, '#2a2420'])),
+  /* rolled oats heaped in a wooden scoop: flat pale flakes */
+  rolled_oats: () => layers(s => { const w = rp('#a8784a'); s.poly([[1, 9], [12, 9], [11, 14], [2, 14]], w); s.rect(12, 10, 3, 2, w); },
+    s => { const o = rp('#ead8a8'); s.ell(6.6, 8.6, 5.4, 2.6, o); for (const [x, y] of [[3, 8], [6, 7], [9, 8], [5, 9], [10, 9], [7, 6]]) s.fix(x, y, o.lo); }, glint([4, 7, '#fffaf0'], [8, 6, '#fffaf0'])),
+  /* flaxseed: glossy reddish-brown seeds, flat and pointed, in a small heap */
+  flaxseed: () => layers(s => { const b = rp('#a8642e', { gl: .8 }); for (const [x, y, a] of [[5, 11, 0], [8, 11, 1], [11, 11, 0], [6.5, 8.6, 1], [9.5, 8.6, 0], [8, 6.4, 1], [3, 13, 1], [13, 13, 0]]) s.ell(x, y, a ? 1.2 : 1.8, a ? 1.8 : 1.1, b); },
+    glint([5, 10, '#ffe0b0'], [8, 10, '#ffe0b0'], [9, 8, '#ffe0b0'], [8, 5, '#ffe0b0'])),
+  /* linseed oil: a squat stoppered bottle of clear golden oil, a drip down the side */
+  linseed_oil: () => layers(s => { const g = rp('#d8e0d8', { gl: .8 }); s.ell(8, 10.6, 5, 4.4, g); s.rect(6, 3, 4, 4, g); },
+    s => { const o = rp('#e0b030', { gl: .9 }); s.ell(8, 11.2, 3.8, 3.2, o); }, s => { s.rect(6, 1, 4, 2, rp('#b8865a')); },
+    glint([5, 9, '#ffffff'], [5, 10, '#fff8d0'], [12, 11, '#f0c040'], [12, 12, '#f0c040'], [7, 4, '#ffffff'])),
   egg: () => layers(s => s.ell(8, 9, 4.4, 5.6, rp('#ead2aa')), glint([6, 5, '#fffaf0'], [6, 6, '#fff4e0'], [10, 10, '#c8a078'], [8, 12, '#c8a078'])),
   milk: () => layers(s => { const g = rp('#f4f2ec'); s.rect(4, 6, 8, 9, g); s.poly([[4, 6], [6, 3], [10, 3], [12, 6]], g); s.rect(6, 1, 4, 2, rp('#4a86c8')); s.rect(4, 9, 8, 3, rp('#4a86c8')); s.fix(6, 10, '#ffffff'); }, glint([5, 7, '#ffffff'], [5, 8, '#ffffff'])),
   wool: () => layers(s => { const w = rp('#ece2cc'); s.ell(7.6, 8.4, 5.6, 5.4, w); }, { f: s => { const l = '#c8b898'; for (const [a, b, c, d] of [[3, 7, 9, 3], [3, 10, 12, 4], [5, 13, 13, 7], [9, 13, 12, 10]]) s.line(a, b, c, d, null, l); s.line(12, 12, 15, 15, null, '#ece2cc'); s.fix(15, 14, '#ece2cc'); }, outline: false }),
@@ -452,10 +486,13 @@ const PRODUCE = {
 /* ---------- farm plots: soil, then a sprout, the young plant and the ripe crop, each crop its own plant ---------- */
 const SOIL = rp('#6e4e34'), LEAF = rp('#5ea844'), LEAF_D = rp('#3f8a3a');
 const soil = s => { s.ell(8, 13.6, 7, 2.2, SOIL); };
-const sprout = (s, c) => { if (c === 'onion' || c === 'wheat') { s.line(7, 12, 6, 9, LEAF); s.line(9, 12, 10, 8, LEAF); return; } s.line(8, 12, 8, 9, LEAF); s.ell(6.4, 8.6, 1.4, 1, LEAF); s.ell(9.6, 8.6, 1.4, 1, LEAF); };
+const sprout = (s, c) => { if (c === 'onion' || c === 'wheat' || c === 'oats' || c === 'flax') { s.line(7, 12, 6, 9, LEAF); s.line(9, 12, 10, 8, LEAF); return; } s.line(8, 12, 8, 9, LEAF); s.ell(6.4, 8.6, 1.4, 1, LEAF); s.ell(9.6, 8.6, 1.4, 1, LEAF); };
 const YOUNG = {
   potato: s => { for (const [x, y] of [[5, 8], [8, 6], [11, 8], [7, 10], [10, 10]]) s.ell(x, y, 2, 1.6, LEAF); },
   onion: s => { for (const [x, t] of [[6, 5], [8, 3], [10, 5], [7, 6]]) s.line(x, 12, x + (x - 8) * .3, t, LEAF); },
+  pepper: s => { s.line(8, 12, 8, 3, rp('#7a6a3a')); s.line(6, 12, 6, 4, rp('#a8905a')); for (const [x, y] of [[10, 5], [6, 7], [10, 9]]) s.ell(x, y, 2, 1.4, LEAF); },
+  oats: s => { for (const [x, d] of [[5, -1], [7, 0], [9, 1], [11, 2]]) s.line(x, 12, x + d, 5, LEAF_D); s.line(6, 9, 4, 6, LEAF); s.line(10, 9, 13, 7, LEAF); },
+  flax: s => { for (const x of [5, 7, 9, 11]) s.line(x, 12, x + (x - 8) * .2, 4, LEAF); for (const [x, y] of [[5, 6], [9, 5], [11, 7]]) s.fix(x, y, '#8acc68'); },
   cabbage: s => { s.ell(8, 10, 4.4, 2.4, LEAF_D); s.ell(8, 9.4, 2.6, 1.8, LEAF); },
   wheat: s => { for (const x of [5, 7, 9, 11]) s.line(x, 12, x + (x - 8) * .4, 4, LEAF); },
   strawberry: s => { for (const [x, y] of [[5, 9], [8, 8], [11, 9]]) s.ell(x, y, 1.8, 1.6, LEAF); s.fix(8, 11, '#ffffff'); s.fix(8, 10, '#f0d050'); },
@@ -468,6 +505,9 @@ const YOUNG = {
 const RIPE = {
   potato: s => { for (const [x, y] of [[4, 7], [8, 5], [12, 7], [6, 9], [10, 9]]) s.ell(x, y, 2.2, 1.8, LEAF); s.fix(8, 4, '#f0f0f8'); s.ell(4, 12.6, 1.8, 1.2, rp('#c49458')); s.ell(12, 12.6, 1.8, 1.2, rp('#c49458')); },
   onion: s => { for (const [x, y] of [[5, 3], [9, 2], [12, 5]]) s.line(8, 10, x, y, LEAF); s.ell(8, 11.6, 3, 2.2, rp('#d89a44')); },
+  pepper: s => { s.line(8, 12, 8, 1, rp('#7a6a3a')); s.line(6, 12, 6, 2, rp('#a8905a')); for (const [x, y] of [[10, 3], [5, 6], [11, 8]]) s.ell(x, y, 2.2, 1.6, LEAF); for (const [x, y] of [[9, 5], [7, 8]]) { const r = rp('#c8302a'); s.dot(x, y, r); s.dot(x, y + 1, r); s.dot(x + 1, y + 2, r); } },
+  oats: s => { for (const [x, d] of [[4, -1], [7, 0], [10, 1], [12, 2]]) { s.line(x, 12, x + d, 3, rp('#c8b468')); for (const k of [-1, 1]) s.fix(x + d + k, 4 + (k + 1), '#ecdca0'); s.fix(x + d, 2, '#f4e8b8'); } },
+  flax: s => { for (const x of [4, 6, 8, 10, 12]) s.line(x, 12, x + (x - 8) * .2, 4, LEAF_D); for (const [x, y] of [[4, 3], [8, 2], [12, 3], [6, 4], [10, 4]]) { const b = rp('#7a9ae0'); s.dot(x, y, b); s.fix(x, y, '#a8c0f8'); } },
   cabbage: s => { s.ell(4, 11, 2.4, 2, LEAF_D); s.ell(12, 11, 2.4, 2, LEAF_D); s.ell(8, 9.4, 4.4, 3.8, rp('#8ac860')); s.line(8, 6, 8, 12, null, '#b8e890'); },
   wheat: s => { for (const x of [4, 6.6, 9.4, 12]) { s.line(Math.round(x), 12, Math.round(x), 5, rp('#c8a848')); s.ell(x, 3.4, 1.1, 2.2, rp('#ecc85a')); } },
   strawberry: s => { for (const [x, y] of [[4, 8], [8, 6], [12, 8]]) s.ell(x, y, 2, 1.8, LEAF); for (const [x, y] of [[5, 11], [10, 11], [8, 9]]) s.ell(x, y, 1.4, 1.4, rp('#e0304a')); },

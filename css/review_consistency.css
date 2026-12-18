@@ -149,3 +149,5 @@
  :root:root:root #view .ench-stage .recipe-ingredients{margin:0!important;gap:10px!important}
  :root:root:root #view .ench-stage .activity-actions{margin-top:14px!important;max-width:760px}
 }}
+/* The farm's Processing tab (18 Dec 2026): the farm header sits above the bench's left-to-right workspace */
+:root:root:root #view>.farm-estate.farm-processing{flex:none!important;height:auto!important;min-height:0!important;margin-bottom:10px}

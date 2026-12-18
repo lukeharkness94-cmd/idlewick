@@ -54,6 +54,8 @@ const { chromium } = require('playwright');
     await capture('fishing','idlewick-fishing-bait');
     await page.evaluate(() => { DQ.ui.focusTask('cooking','cook_shrimp'); });
     await capture('cooking','idlewick-cooking-phone',390,844);
+    /* pepper seasoning spends ground pepper (18 Dec 2026, farm processing): hold some so the pick takes */
+    await page.evaluate(() => { DQ.give('ground_pepper', 3); DQ.ui.render(false); });
     await page.locator('.activity-preparation .lw-dd-btn').click();
     await page.locator('.lw-dd-opt[data-value="pepper"]').click();
     assert.equal(await page.evaluate(() => DQ.depthSeason().id),'pepper');

@@ -532,7 +532,7 @@ function recipeDone(r) {
     if (DQ.trick && DQ.trick('bellows') && r.skill === 'smithing' && r.tab === 'Bars' && chance(.1)) { fxHit('bellows'); Object.entries(r.out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('an extra bar!'); }
     if (!r.once && DQ.trick && DQ.trick('echo') && chance(1 / 20)) { fxHit('echo'); Object.entries(r.out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('echo! a free one'); }
     const x = DQ.addXp(r.skill, r.xp); floatXp(r.skill, x); floatItem(outId, r.out[outId] * dbl);
-    S().stats[r.ev] = (S().stats[r.ev]||0)+1; DQ.qev(r.ev, outId, 1); DQ.petRoll('skill', r.skill); DQ.sfx({ cooking: 'sizzle', smithing: 'anvil', crafting: 'stitch', herbalism:'sizzle', enchanting:'cast', exploration:'start', carpentry:'wood' }[r.skill]);
+    S().stats[r.ev] = (S().stats[r.ev]||0)+1; DQ.qev(r.ev, outId, 1); DQ.petRoll('skill', r.skill); DQ.sfx({ cooking: 'sizzle', smithing: 'anvil', crafting: 'stitch', herbalism:'sizzle', enchanting:'cast', exploration:'start', carpentry:'wood', farming:'grind' }[r.skill]);
   }
   const made = DQ.act ? DQ.act.count : 0;
   if (DQ.act && DQ.act.limit && made >= DQ.act.limit) DQ.stopAct(false, `${made} ${r.name.toLowerCase()} made, as planned. Your pack is ready.`, true);

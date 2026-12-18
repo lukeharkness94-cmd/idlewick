@@ -63,6 +63,9 @@ function leaf(s, x0, y0, a, L, w, r) {
 /* ---------- small crop pictures for the packets and jar labels: a crop at about 18 px ---------- */
 const MINI = {
   potato: (s, x, y) => { rell(s, x - 3, y + 2, 7, 5, -.3, rp('#b8865a'), { wob: [.07, 3, 1] }); rell(s, x + 5, y + 3, 5, 4, .4, rp('#a87a50'), { wob: [.06, 3, 2] }); },
+  pepper: (s, x, y) => { for (let k = 0; k < 5; k++) { E(s, x - 2, y - 4 + k * 3, 2, 1.6, rp(k < 3 ? '#c8302a' : '#e0602a')); E(s, x + 2, y - 3 + k * 3, 2, 1.6, rp(k < 3 ? '#c8302a' : '#e0602a')); } leaf(s, x + 3, y - 6, -.5, 8, 3, rp('#4e8a3a')); },
+  oats: (s, x, y) => { const h = rp('#e0cc88'); s.line(x, y + 9, x, y - 7, rp('#b8a050')); for (const [dx, dy] of [[-4, -3], [4, -2], [-5, 2], [5, 3], [-2, 6]]) E(s, x + dx, y + dy, 1.6, 2.6, h); },
+  flax: (s, x, y) => { const b = rp('#7a9ae0'); for (const dx of [-5, 0, 5]) s.line(x + dx * .4, y + 9, x + dx, y - 1, rp('#5a9a40')); for (const [dx, dy] of [[-5, -3], [5, -3]]) for (let k = 0; k < 5; k++) { const a = k * 1.2566; E(s, x + dx + Math.cos(a) * 2, y + dy + Math.sin(a) * 2, 1.4, 1.4, b); } E(s, x, y - 4, 2, 2, rp('#c8a858')); },
   onion: (s, x, y) => { E(s, x, y + 3, 7, 6.5, rp('#d8a050')); s.poly([[x - 3, y - 2], [x + 3, y - 2], [x + 1, y - 6], [x - 1, y - 6]], rp('#d8a050')); },
   cabbage: (s, x, y) => { E(s, x - 4, y + 3, 6, 5, rp('#3e8a3a')); E(s, x + 4, y + 3, 6, 5, rp('#3e8a3a')); E(s, x, y + 1, 7, 6, rp('#7cc05a')); },
   wheat: (s, x, y) => { const g = rp('#e0b848'); for (const dx of [-4, 0, 4]) { s.line(x + dx * .4, y + 9, x + dx, y - 1, g); for (let k = 0; k < 4; k++) { s.dot(x + dx - 1, y - 2 - k * 2, g); s.dot(x + dx + 1, y - 3 - k * 2, g); s.dot(x + dx, y - 2 - k * 2, g); } } },
@@ -79,6 +82,9 @@ const MINI = {
 /* the details of the small pictures (loose) */
 const MINI_FX = {
   potato: (s, x, y) => px(s, [[x - 5, y + 1], [x - 1, y + 3], [x + 5, y + 2]], '#6a4428'),
+  pepper: (s, x, y) => px(s, [[x - 3, y - 5], [x + 1, y - 4], [x - 3, y + 1]], '#ffd0c0'),
+  oats: (s, x, y) => px(s, [[x - 4, y - 5], [x + 4, y - 4]], '#fff4c8'),
+  flax: (s, x, y) => px(s, [[x - 5, y - 3], [x + 5, y - 3]], '#f8e880'),
   onion: (s, x, y) => { px(s, [[x - 3, y + 1], [x - 3, y + 2], [x - 3, y + 3], [x + 2, y + 1], [x + 2, y + 2], [x + 2, y + 3]], '#b07a30'); px(s, [[x - 1, y - 7], [x - 2, y - 8], [x + 1, y - 7], [x + 2, y - 9], [x + 2, y - 8]], '#5aa040'); },
   cabbage: (s, x, y) => curve(s, [[x, y + 6], [x - 1, y + 1], [x - 4, y - 2]], '#a8dc80'),
   wheat: () => {}, pumpkin: (s, x, y) => { px(s, [[x - 4, y], [x - 4, y + 1], [x - 4, y + 2], [x - 4, y + 3], [x - 4, y + 4], [x + 4, y], [x + 4, y + 1], [x + 4, y + 2], [x + 4, y + 3], [x + 4, y + 4]], '#b8501c'); px(s, [[x + 2, y - 6], [x + 3, y - 6], [x + 4, y - 7]], '#4e9a40'); },
@@ -95,6 +101,9 @@ const MINI_FX = {
 /* ---------- seed packets: a paper packet with a crimped top, a picture window, the crop's band, seeds spilling ---------- */
 /* seeds spilled at the foot of the packet: each crop's own seed */
 const SEEDS = {
+  pepper: s => { for (const [x, y] of [[48, 56], [52, 58], [56, 56], [50, 60], [55, 60]]) E(s, x, y, 1.6, 1.6, rp('#3a2a26')); },
+  oats: s => { for (const [x, y, a] of [[48, 56, .4], [53, 58, -.3], [57, 55, .8], [51, 60, 0]]) rell(s, x, y, 2.8, 1.4, a, rp('#d8c488')); },
+  flax: s => { for (const [x, y, a] of [[48, 56, .4], [52, 58, -.3], [56, 56, .9], [50, 60, 0], [55, 60, .2]]) rell(s, x, y, 2, 1.2, a, rp('#a8642e', { gl: .8 })); },
   potato: s => { rell(s, 49, 56, 4.4, 3.4, .3, rp('#b0805a'), { wob: [.08, 3, 1] }); rell(s, 56, 58, 3.4, 2.8, -.2, rp('#a07450'), { wob: [.08, 3, 2] }); },
   onion: s => { for (const [x, y] of [[49, 57], [56, 58]]) { E(s, x, y, 3.2, 3, rp('#d8a050')); s.poly([[x - 1, y - 3], [x + 1, y - 3], [x, y - 5]], rp('#d8a050')); } },
   cabbage: s => { for (const [x, y] of [[47, 58], [50, 57], [53, 59], [56, 58], [51, 60], [58, 60], [45, 60]]) E(s, x, y, 1, 1, rp('#5a3a2a'), { flat: true }); },
@@ -194,6 +203,9 @@ const paper = (pts, col = '#e8dcc0') => s => { const p = rp(col); s.poly(pts, p)
 const ART = {
   /* ---------- seeds ---------- */
   seed_potato: () => packet('potato', '#9a6a3e', '#a8c8e0'),
+  seed_pepper: () => packet('pepper', '#a8302a', '#c8dcd8'),
+  seed_oats: () => packet('oats', '#c8a860', '#b0cce8'),
+  seed_flax: () => packet('flax', '#5a78c0', '#d8e4c0'),
   seed_onion: () => packet('onion', '#d89a3a', '#b8d4e8'),
   seed_cabbage: () => packet('cabbage', '#4e9a40', '#c0dcec'),
   seed_wheat: () => packet('wheat', '#d8b040', '#a0c0e0'),
@@ -222,6 +234,66 @@ const ART = {
       for (const k of [-10, -5, 0, 5, 10]) for (let y = 25; y <= 55; y++) { const t = (y - 40) / 16, x = Math.round(32 + k * Math.sqrt(Math.max(0, 1 - t * t)) * 1.3); const p = s.at(x, y); if (p && p.r === o) s.tone(x, y, o, 1); } },
     s => s.poly([[44, 32], [50, 38], [48, 46], [45, 40]], rp('#e8c48a')),
     loose(s => { for (let i = 0; i < 9; i++) curve(s, [[28 + i, 55], [26 + i * 1.5, 58], [24 + i * 1.8, 61]], i % 2 ? '#c8b088' : '#e8d8b8'); px(s, [[22, 30], [21, 31], [23, 30], [20, 33]], '#fff0c0'); })),
+  /* pepper berries: two long hanging spikes of berries ripening from green to red, a heart-shaped leaf and the vine */
+  crop_pepper: () => layers(
+    s => { const l = rp('#3e8a36'); leaf(s, 36, 12, -.25, 22, 9, l); leaf(s, 30, 14, -2.6, 16, 7, rp('#4e9a40')); },
+    s => { rod(s, 18, 6, 50, 10, 3, rp('#6a5a2a')); rod(s, 26, 7, 24, 14, 2.4, rp('#6a5a2a')); rod(s, 42, 9, 42, 16, 2.4, rp('#6a5a2a')); },
+    s => { for (const [x0, y0, n] of [[24, 14, 12], [42, 16, 10]]) for (let k = 0; k < n; k++) { const t = k / (n - 1), c = rp(t < .45 ? '#c8302a' : t < .8 ? '#e0602a' : '#8ab040', { gl: .7 }), w = 3.4 - t * 1.2;
+      E(s, x0 - w, y0 + k * 3.8, 2.6, 2.4, c); E(s, x0 + w, y0 + 1.8 + k * 3.8, 2.6, 2.4, c); } },
+    loose(s => { for (const [x, y] of [[19, 15], [22, 26], [19, 34], [37, 18], [40, 28], [37, 36]]) { s.fix(x, y, '#ffd8c8'); s.fix(x + 1, y, '#ff9a80'); } curve(s, [[50, 10], [54, 6], [56, 9], [54, 12]], '#6ab858'); })),
+  /* oats: a bunch of three stems, each a nodding panicle of spikelets in pale papery husks, and a blade of leaf */
+  crop_oats: () => layers(
+    s => { leaf(s, 30, 62, -1.9, 26, 3, rp('#8aa848')); },
+    s => { const st = rp('#c8b060'); for (const [x, top] of [[20, 10], [32, 4], [44, 10]]) { rod(s, 32 + (x - 32) * .2, 62, x, top, 2.2, st);
+      for (let k = 0; k < 4; k++) { const y = top + 4 + k * 8; for (const d of [-1, 1]) curve(s, [[x, y], [x + d * 6, y + 3], [x + d * 8, y + 6]], '#b89a48'); } } },
+    s => { const h = rp('#e8d898'), h2 = rp('#dcc880'); for (const [x, top] of [[20, 10], [32, 4], [44, 10]]) for (let k = 0; k < 4; k++) { const y = top + 4 + k * 8; for (const d of [-1, 1]) { rell(s, x + d * 8.4, y + 9, 2.2, 4.4, d * .2, (k + (d > 0)) % 2 ? h : h2); } } },
+    loose(s => { for (const [x, top] of [[20, 10], [32, 4], [44, 10]]) for (let k = 0; k < 4; k++) { const y = top + 4 + k * 8; s.fix(x - 9, y + 7, '#fffaf0'); s.fix(x + 7, y + 7, '#fffaf0'); curve(s, [[x - 8, y + 13], [x - 7, y + 16]], '#c8b468'); } })),
+  /* flax: a sheaf of cut stalks bound with twine, sky-blue flowers and seed bolls at the head, the fibre showing at the cut ends */
+  crop_flax: () => layers(
+    s => { const st = rp('#8ab050'), st2 = rp('#a8b858'); for (let i = -5; i <= 5; i++) rod(s, 32 + i * 1.2, 60, 32 + i * 3.4, 14 + Math.abs(i) * 1.6, 2, i % 2 ? st : st2); },
+    s => { const tw = rp('#c8a868'); s.rect(24, 40, 17, 4, tw); for (let x = 24; x < 41; x += 2) s.tone(x, 41, tw, 1); },
+    s => { const b = rp('#7a9ae0'), boll = rp('#c8a858'); for (let i = -5; i <= 5; i++) { const x = 32 + i * 3.4, y = 12 + Math.abs(i) * 1.6; if (i % 2) E(s, x, y, 2.4, 2.4, boll);
+      else for (let k = 0; k < 5; k++) { const a = k * 1.2566 - 1.57; E(s, x + Math.cos(a) * 3, y + Math.sin(a) * 3, 2, 2, b); } } },
+    loose(s => { for (let i = -5; i <= 5; i += 2) { const x = 32 + i * 3.4 - 3.4, y = 12 + Math.abs(i - 1) * 1.6; s.fix(Math.round(x), Math.round(y), '#f8e880'); }
+      for (let i = -5; i <= 5; i++) { s.fix(Math.round(32 + i * 1.2), 61, '#e8e0c0'); } px(s, [[20, 10], [21, 9]], '#e8f0ff'); })),
+  /* dried peppercorns heaped in a small wooden dish: wrinkled black corns, a few still red-brown */
+  peppercorns: () => layers(
+    s => { const w = rp('#a8784a'); rell(s, 32, 50, 26, 9, 0, w, { flat: true }); each((x, y) => { const p = s.at(x, y); if (p && p.r === w) s.tone(x, y, w, y < 46 ? 3 : y > 55 ? 1 : 2); }); },
+    s => { const k = rp('#3a2a26'), r = rp('#7a3a2a'); for (let i = 0; i < 46; i++) { const a = i * 2.39996, rr = Math.sqrt(i) * 3.1, x = 32 + Math.cos(a) * rr * 1.5, y = 40 + Math.sin(a) * rr * .55 - (14 - rr) * .55; E(s, x, y, 2.2, 2.1, i % 9 === 4 ? r : k); } },
+    loose(s => { for (let i = 0; i < 46; i++) { const a = i * 2.39996, rr = Math.sqrt(i) * 3.1, x = Math.round(32 + Math.cos(a) * rr * 1.5) - 1, y = Math.round(40 + Math.sin(a) * rr * .55 - (14 - rr) * .55) - 1; if (i % 2) s.fix(x, y, '#9a8a84'); }
+      for (const [x, y] of [[8, 58], [12, 60], [56, 59]]) { s.fix(x, y, '#3a2a26'); s.fix(x + 1, y, '#5a4a44'); } })),
+  /* ground pepper in a small linen pouch tied with a leather thong, the top folded open on the dark ground spice, a pinch spilt */
+  ground_pepper: () => layers(
+    s => { const c = rp('#d8ccb0'); E(s, 30, 42, 19, 17, c); s.poly([[16, 30], [44, 30], [50, 16], [42, 20], [36, 12], [30, 18], [24, 12], [18, 20], [10, 16]], c); speck(s, c, 11, 1, 3); marks(s, c, [[20, 34, 16, 52], [40, 34, 44, 52], [30, 34, 30, 56]], 1); },
+    s => { const g = rp('#4a4440'); E(s, 30, 20, 11, 4, g); speck(s, g, 3, 1, 5); speck(s, g, 5, 3, 6); },
+    s => { const t = rp('#8a5a3a'); s.rect(15, 29, 31, 3, t); s.line(46, 30, 52, 36, t); s.line(46, 31, 50, 40, t); },
+    s => { const g = rp('#4a4440'); rell(s, 52, 58, 9, 2.6, 0, g); speck(s, g, 3, 3, 8); },
+    loose(s => { px(s, [[16, 38], [16, 40], [17, 42], [15, 44]], '#fffaf0'); for (const [x, y] of [[44, 55], [60, 56], [58, 61], [42, 60]]) s.fix(x, y, '#2a2420'); px(s, [[24, 19], [28, 18], [34, 19]], '#8a8480'); })),
+  /* rolled oats in a wooden scoop: a heap of flat pale flakes, a few spilt beside it */
+  rolled_oats: () => layers(
+    s => { const w = rp('#a8784a'); s.poly([[4, 34], [46, 34], [42, 56], [8, 56]], w); each((x, y) => { const p = s.at(x, y); if (p && p.r === w) s.tone(x, y, w, x < 10 ? 3 : x > 40 ? 1 : y > 52 ? 1 : 2); }); rod(s, 46, 44, 61, 44, 6, w); },
+    s => { const o = rp('#ead8a8'); rell(s, 25, 33, 21, 9, 0, o, { wob: [.08, 7, 1] }); },
+    loose(s => { for (let i = 0; i < 40; i++) { const a = i * 2.39996, r = Math.sqrt(i) * 2.9, x = Math.round(25 + Math.cos(a) * r * 1.6), y = Math.round(32 + Math.sin(a) * r * .7); s.fix(x, y, i % 3 ? '#c8b480' : '#fffaf0'); s.fix(x + 1, y, i % 2 ? '#f4e8c8' : '#d8c490'); }
+      for (const [x, y] of [[50, 58], [54, 60], [12, 60], [58, 56]]) { s.fix(x, y, '#ead8a8'); s.fix(x + 1, y, '#c8b480'); s.fix(x, y - 1, '#fffaf0'); } })),
+  /* flaxseed: a heap of glossy, flat, pointed reddish-brown seeds, each with a bright glint */
+  flaxseed: () => layers(
+    s => { const b = rp('#a8642e', { gl: .85 }), b2 = rp('#946032', { gl: .85 }); for (let i = 0; i < 70; i++) { const a = i * 2.39996, rr = Math.sqrt(i) * 2.6, x = 32 + Math.cos(a) * rr * 1.6, y = 44 + Math.sin(a) * rr * .6 - (22 - rr) * .5; rell(s, x, y, 2.8, 1.5, a * .7, i % 2 ? b : b2); } },
+    loose(s => { for (let i = 0; i < 70; i += 2) { const a = i * 2.39996, rr = Math.sqrt(i) * 2.6, x = Math.round(32 + Math.cos(a) * rr * 1.6 - 1), y = Math.round(44 + Math.sin(a) * rr * .6 - (22 - rr) * .5 - 1); s.fix(x, y, '#ffe8c0'); }
+      for (const [x, y] of [[6, 58], [58, 57], [12, 61]]) { s.fix(x, y, '#a8642e'); s.fix(x + 1, y, '#6a3a1a'); } })),
+  /* linseed oil: a squat stoppered bottle of clear golden oil with a paper label, a drip running down its shoulder */
+  linseed_oil: () => flask({ liq: '#e0b030', glass: '#dce4dc', round: true, level: 32, neck: [27, 36, 10, 28],
+    shape: roundShape(32, 44, 18, 16, 27, 36, 28), inner: innerE(32, 44, 18, 16),
+    stopper: cork(27, 4, 10, 7, '#a87848'),
+    inside: s => { const l = rp('#efe2c0'); s.rect(22, 42, 20, 9, l); },
+    shine: [[19, 38], [18, 40], [18, 42], [18, 44], [19, 46], [29, 14], [29, 16], [29, 18]],
+    fx: s => { for (let x = 25; x <= 39; x++) if (x % 3) s.fix(x, 46, '#8a6a3a'); for (const [x, y] of [[37, 26], [38, 27], [38, 28], [39, 29], [39, 30]]) s.fix(x, y, '#f0c040'); s.fix(39, 31, '#ffe080'); sparkle(s, 50, 30, '#fff0b0'); } }),
+  /* a bowl of porridge: creamy oats with a swirl of honey and a few berries, a wooden spoon standing in it, steam */
+  porridge: () => layers(
+    s => { rod(s, 40, 36, 54, 6, 4, rp('#c8965a')); E(s, 54, 6, 3, 3, rp('#c8965a')); },
+    s => { const b = rp('#6a7a9a'); fill(s, (x, y) => { if (y < 36 || y > 58) return null; const t = (y - 36) / 22, hw = 26 * Math.sqrt(1 - t * t * .8) - t * 6; return Math.abs(x - 32) <= hw ? [(x - 32) / 26, t] : null; }, b, (a) => cyl(a)); for (let x = 12; x <= 52; x++) if (x % 6 < 2) s.tone(x, 44, b, 4); },
+    s => { const o = rp('#ece0bc'); rell(s, 32, 36, 25, 6, 0, o, { wob: [.04, 9, 1] }); speck(s, o, 6, 1, 7); },
+    s => { const h = rp('#e8a830', { gl: .8 }); curve(s, [[18, 36], [24, 33], [32, 35], [38, 37], [44, 35]], '#e8a830'); E(s, 26, 37, 2.4, 1.4, h); for (const [x, y] of [[20, 38], [44, 34], [36, 33]]) E(s, x, y, 1.8, 1.8, rp('#5a3a8a')); },
+    loose(s => { for (const pts of [[[20, 26], [18, 20], [21, 14]], [[30, 24], [32, 18], [29, 11]]]) curve(s, pts, '#c8c4d8'); px(s, [[19, 37], [43, 33], [35, 32]], '#c8b8f0'); px(s, [[14, 46], [14, 48], [15, 50]], '#a8b8d8'); })),
   /* a cabbage head: dark outer leaves cupping a pale crisp heart, every leaf veined */
   crop_cabbage: () => layers(
     s => { const d = rp('#2f7a34'); E(s, 16, 42, 13, 12, d); E(s, 48, 42, 13, 12, d); E(s, 32, 49, 18, 9, d); },

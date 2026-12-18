@@ -50,7 +50,7 @@ const restore = before => { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); D
 const addItem = (id, o) => { if (!D.ITEMS[id]) D.ITEMS[id] = Object.assign({ id, buy: 0 }, o); return D.ITEMS[id]; };
 const addRecipe = r => DQ.depthAddRecipe && DQ.depthAddRecipe(r);
 /* the uses the every-item-has-a-use rule counts (tests/item-uses.cjs reads D.DEPTH_USES) */
-const USES = D.DEPTH_USES = { bait: {}, pots: {} };
+const USES = D.DEPTH_USES = { bait: {}, pots: {}, season: { ground_pepper: 1 } }; /* Cooking's Pepper seasoning spends one a dish (js/depth.js) */
 
 /* ================= grades carry into making ================= */
 D.DEPTH_GRADE_PTS = { fine: 3, prize: 8, cap: 20 };

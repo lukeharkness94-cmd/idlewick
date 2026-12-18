@@ -10278,6 +10278,8 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
  :root:root:root #view .ench-stage .recipe-ingredients{margin:0!important;gap:10px!important}
  :root:root:root #view .ench-stage .activity-actions{margin-top:14px!important;max-width:760px}
 }}
+/* The farm's Processing tab (18 Dec 2026): the farm header sits above the bench's left-to-right workspace */
+:root:root:root #view>.farm-estate.farm-processing{flex:none!important;height:auto!important;min-height:0!important;margin-bottom:10px}
 </style>
 
 </head>
@@ -10798,7 +10800,12 @@ mk('hollow_crown', { name: 'The Hollow Crown', ic: 'helm', col: '#b08aff', val: 
 /* Farming: crops (id, name, colour, lvl, grow seconds, yield, plant xp, harvest xp, sell, seed price) */
 D.CROPS = [
   ['potato', 'Potato', '#c9a46a', 1, 45, [3, 6], 8, 12, 3, 4],
+  /* Farming 3, 6 and 8 (owner, 18 Dec 2026: Step 4, Processing): pepper, oats and flax, each worked further at the
+     farm's processing bench (js/farm_processing.js) */
+  ['pepper', 'Pepper vine', '#7a2a22', 3, 55, [3, 6], 10, 15, 4, 5],
   ['onion', 'Onion', '#e0c070', 5, 70, [3, 6], 12, 18, 4, 6],
+  ['oats', 'Oats', '#d8c48a', 6, 80, [4, 7], 13, 20, 4, 7],
+  ['flax', 'Flax', '#7a96c8', 8, 90, [3, 6], 15, 23, 5, 8],
   ['cabbage', 'Cabbage', '#8fcf6a', 10, 100, [3, 5], 18, 26, 6, 10],
   /* Farming 14 (owner, 13 Dec 2026: sunbloom seeds in Mossbarrow too, so the first Potion of Might comes about 4 to 5
      hours in; scripts/sim-economy.cjs --herb). Its XP sits on this rung; it keeps its worth and Gloomfen's seed price,
@@ -11126,8 +11133,8 @@ const tools = (...ts) => ts.flatMap(t => D.TOOLS.map(([k]) => `tool_${k}_${t}`))
 const arrows = (...ts) => ts.map(i => 'arrow_' + TIERS[i].id);
 const seeds = (...ids) => ids.map(c => 'seed_' + c);
 D.SHOPS = {
-  willowbrook: ['bread', 'feather', 'rune', 'feed', 'ore_copper', ...seeds('potato', 'onion'), ...tools(1), ...metal(0), ...arrows(0), ...bows(0), ...robes(0)],
-  mossbarrow:  ['bread', 'feather', 'rune', 'feed', ...seeds('potato', 'onion', 'cabbage', 'sunbloom', 'wheat', 'strawberry', 'pumpkin'), ...tools(1, 2), ...metal(0, 1), ...arrows(0, 1), ...bows(0, 1), ...robes(0)],
+  willowbrook: ['bread', 'feather', 'rune', 'feed', 'ore_copper', ...seeds('potato', 'pepper', 'onion', 'oats', 'flax'), ...tools(1), ...metal(0), ...arrows(0), ...bows(0), ...robes(0)],
+  mossbarrow:  ['bread', 'feather', 'rune', 'feed', ...seeds('potato', 'pepper', 'onion', 'oats', 'flax', 'cabbage', 'sunbloom', 'wheat', 'strawberry', 'pumpkin'), ...tools(1, 2), ...metal(0, 1), ...arrows(0, 1), ...bows(0, 1), ...robes(0)],
   saltmere:    ['bread', 'feather', 'rune', 'feed', ...seeds('cabbage', 'wheat'), ...tools(1, 2), ...metal(1), ...arrows(0, 1), ...bows(1), ...robes(1)],
   ironpeak:    ['bread', 'feather', 'rune', 'feed', ...seeds('pumpkin', 'goldleaf'), ...tools(2, 3), ...metal(2), ...arrows(2), ...bows(2), ...robes(1, 2)],
   gloomfen:    ['bread', 'feather', 'rune', 'feed', ...seeds('goldleaf', 'sunbloom'), ...tools(3, 4), ...metal(3), ...arrows(3), ...bows(3, 4), ...robes(2, 3)],
@@ -12748,6 +12755,48 @@ for(const r of [
  {id:'inn_packed_lunch',skill:'cooking',lvl:8,name:'Inn packed lunches',project:'inn',in:{shrimp:2,crop_potato:1},out:{trail_ration:2},xp:40,ev:'cook'},
  {id:'boathouse_provisions',skill:'cooking',lvl:20,name:'Boathouse provisions',project:'salt_boathouse',in:{raw_mackerel:3,crop_onion:2},out:{trail_ration:3},xp:75,ev:'cook'}
 ]){Object.assign(r,{t:6000,tab:r.skill==='smithing'?'Bars':'Farmhouse',cross:true,note:'Optional restored-building commission. Ordinary production remains available.'});D.RECIPES[r.id]=r;D.RLIST[r.skill].push(r);}
+})();
+
+</script>
+<script>
+/* Farming → Processing (owner, 18 Dec 2026, Step 4): three crops worked further at the farm's processing bench, a timed
+   recipe list for Farming XP like Crafting's. Pepper vine (Farming 3) → peppercorns → ground pepper, which Cooking's
+   Pepper seasoning spends one a dish for +8% Cooking XP (js/depth.js). Oats (Farming 6) → rolled oats, cooked into
+   porridge on Cooking's Farmhouse list. Flax (Farming 8) → flaxseed and flax fibres → linseed oil, which oils a plain
+   plank (Carpentry) into an oiled plank that counts as willow planks for the Willowbrook hearth, Saltmere's boathouse
+   and the Cog (D.SUBSTITUTE, read by js/journey.js and js/shipyard.js). The wild flax at Woodcutting 2 stays. The
+   crops themselves are rows of D.CROPS in js/data.js. */
+(() => {
+const D = window.DQ && window.DQ.data; if (!D || !D.ITEMS || !D.RECIPES) return;
+const item = (id, o) => { D.ITEMS[id] = Object.assign({ id, val: 1, type: 'resource' }, o); if (!D.ITEMS[id].buy) D.ITEMS[id].buy = Math.max(1, Math.ceil(D.ITEMS[id].val * 2.5)); return D.ITEMS[id]; };
+const add = r => { if (D.RECIPES[r.id]) return r; r.t = r.t || 2400; D.RECIPES[r.id] = r; (D.RLIST[r.skill] = D.RLIST[r.skill] || []).push(r); return r; };
+
+/* what the harvest is called in the pack; the plant keeps the crop's name in the plots */
+if (D.ITEMS.crop_pepper) Object.assign(D.ITEMS.crop_pepper, { name: 'Pepper berries', sub: 'Red berries off the vine. Dry them for peppercorns.' });
+if (D.ITEMS.crop_oats) Object.assign(D.ITEMS.crop_oats, { sub: 'A sheaf of oats, still in the husk.' });
+if (D.ITEMS.crop_flax) Object.assign(D.ITEMS.crop_flax, { name: 'Flax stalks', sub: 'Pulled flax. The seed heads come off at the bench.' });
+
+item('peppercorns', { name: 'Peppercorns', ic: 'seed', col: '#3a2a22', val: 10, sub: 'Dried pepper berries, wrinkled and black.' });
+item('ground_pepper', { name: 'Ground pepper', ic: 'pouch', col: '#4a3a30', val: 6, sub: 'Pepper seasoning uses one a dish: Cooking XP +8%.' });
+item('rolled_oats', { name: 'Rolled oats', ic: 'pouch', col: '#e0cc98', val: 9, sub: 'Husked and pressed flat. Cooks into porridge.' });
+item('flaxseed', { name: 'Flaxseed', ic: 'seed', col: '#8a5a2a', val: 6, sub: 'Small brown seeds. Pressed, they give linseed oil.' });
+item('linseed_oil', { name: 'Linseed oil', ic: 'potion', col: '#d8a830', val: 16, sub: 'Rubbed into a plank, it keeps the weather out.' });
+item('plank_oiled', { name: 'Oiled planks', ic: 'plank', col: '#b8864a', val: 22, wood: 'oiled', sub: 'A plank rubbed with linseed oil. Builders take it for willow.' });
+item('porridge', { name: 'Porridge', ic: 'food', col: '#e8dcb8', val: 10, type: 'food', heal: 6, sub: 'Oats, water and patience.' });
+
+/* the bench: one category per crop, each step on its own level (js/level_spread.js keeps them apart) */
+D.RLIST.farming = D.RLIST.farming || [];
+add({ id: 'proc_peppercorns', verb: 'Dry', skill: 'farming', tab: 'Pepper', name: 'Peppercorns', lvl: 3, xp: 10, t: 2400, in: { crop_pepper: 2 }, out: { peppercorns: 1 }, ev: 'process' });
+add({ id: 'proc_ground_pepper', verb: 'Grind', skill: 'farming', tab: 'Pepper', name: 'Ground pepper', lvl: 4, xp: 12, t: 2400, in: { peppercorns: 1 }, out: { ground_pepper: 2 }, ev: 'process' });
+add({ id: 'proc_rolled_oats', verb: 'Roll', skill: 'farming', tab: 'Oats', name: 'Rolled oats', lvl: 6, xp: 14, t: 2600, in: { crop_oats: 2 }, out: { rolled_oats: 1 }, ev: 'process' });
+add({ id: 'proc_flaxseed', verb: 'Thresh', skill: 'farming', tab: 'Flax', name: 'Flaxseed', lvl: 8, xp: 15, t: 2400, in: { crop_flax: 1 }, out: { flaxseed: 1, flax: 1 }, ev: 'process' });
+add({ id: 'proc_linseed_oil', verb: 'Press', skill: 'farming', tab: 'Flax', name: 'Linseed oil', lvl: 10, xp: 22, t: 3000, in: { flaxseed: 3 }, out: { linseed_oil: 1 }, ev: 'process' });
+
+add({ id: 'cook_porridge', skill: 'cooking', tab: 'Farmhouse', name: 'Porridge', lvl: 6, xp: 24, t: 2400, in: { rolled_oats: 1 }, out: { porridge: 1 }, ev: 'cook', burn: true });
+add({ id: 'oil_plank', skill: 'carpentry', tab: 'Planks', name: 'Oiled planks', lvl: 14, xp: 30, t: 2400, in: { plank_normal: 1, linseed_oil: 1 }, out: { plank_oiled: 1 }, ev: 'carve' });
+
+/* what stands in for what, wherever it is asked by name in a restoration or a ship's parts (owner: "Counts as willow planks") */
+D.SUBSTITUTE = Object.assign(D.SUBSTITUTE || {}, { plank_willow: ['plank_oiled'] });
 })();
 
 </script>
@@ -25544,7 +25593,7 @@ function recipeDone(r) {
     if (DQ.trick && DQ.trick('bellows') && r.skill === 'smithing' && r.tab === 'Bars' && chance(.1)) { fxHit('bellows'); Object.entries(r.out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('an extra bar!'); }
     if (!r.once && DQ.trick && DQ.trick('echo') && chance(1 / 20)) { fxHit('echo'); Object.entries(r.out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('echo! a free one'); }
     const x = DQ.addXp(r.skill, r.xp); floatXp(r.skill, x); floatItem(outId, r.out[outId] * dbl);
-    S().stats[r.ev] = (S().stats[r.ev]||0)+1; DQ.qev(r.ev, outId, 1); DQ.petRoll('skill', r.skill); DQ.sfx({ cooking: 'sizzle', smithing: 'anvil', crafting: 'stitch', herbalism:'sizzle', enchanting:'cast', exploration:'start', carpentry:'wood' }[r.skill]);
+    S().stats[r.ev] = (S().stats[r.ev]||0)+1; DQ.qev(r.ev, outId, 1); DQ.petRoll('skill', r.skill); DQ.sfx({ cooking: 'sizzle', smithing: 'anvil', crafting: 'stitch', herbalism:'sizzle', enchanting:'cast', exploration:'start', carpentry:'wood', farming:'grind' }[r.skill]);
   }
   const made = DQ.act ? DQ.act.count : 0;
   if (DQ.act && DQ.act.limit && made >= DQ.act.limit) DQ.stopAct(false, `${made} ${r.name.toLowerCase()} made, as planned. Your pack is ready.`, true);
@@ -27813,7 +27862,7 @@ UI.focusTask = (page, id, tab, sk) => {
 /* ---------- Recipe pages ---------- */
 /* recipe categories: first row by material or discipline, second row by type */
 const METAL_BAR={Bronze:'bar_bronze',Iron:'bar_iron',Steel:'bar_steel',Mithril:'bar_mithril',Adamant:'bar_adamant',Runite:'bar_rune',Astral:'bar_astral',Smelting:'ore_copper'},METAL={bronze:'Bronze',iron:'Iron',steel:'Steel',mithril:'Mithril',adamant:'Adamant',rune:'Runite',runite:'Runite',fine:null,astral:'Astral'},HIDE={leather:'Leather',frost:'Frostpelt',bog:'Bogscale',drake:'Drakehide'};
-const LR_RECIPES=['smithing','crafting','cooking','carpentry','herbalism','exploration','enchanting'],LR_BENCH={smithing:'Forge',crafting:'Workbench',cooking:'Kitchen',carpentry:'Workshop',herbalism:'Still room',exploration:'Chart table',enchanting:'Rune table'};
+const LR_RECIPES=['smithing','crafting','cooking','carpentry','herbalism','exploration','enchanting','farming'],LR_BENCH={smithing:'Forge',crafting:'Workbench',cooking:'Kitchen',carpentry:'Workshop',herbalism:'Still room',exploration:'Chart table',enchanting:'Rune table',farming:'Processing bench'};
 DQ.recipeGroup = r => {
   if(r.secret)return {g:'Discovered recipes'};
   const out=Object.keys(r.out)[0],it=D.ITEMS[out]||{},m=out.split('_')[0];
@@ -27851,7 +27900,7 @@ UI.V.recipes = sk => {
   else UI.taskToolbar[sk]=`<div class="recipe-categories" role="group" aria-label="Category">${groups.map(x=>chip(x,null,x===g,sk,x)).join('')}<span class="filter-sep" aria-hidden="true"></span><button class="filter-toggle ${only?'on':''}" role="switch" aria-checked="${only?'true':'false'}" data-do="readyonly" data-a="${sk}"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Ready to make</span><b>${only?'On':'Off'}</b></button></div>${subs.length>1?`<div class="recipe-categories recipe-sub" role="group" aria-label="Type">${subs.map(y=>chip(g,y,y===sub,sk+'sub',y)).join('')}</div>`:''}`;
   const missingOf=r=>Object.entries(r.in).filter(([id,n])=>DQ.have(id)<n).map(([id,n])=>`${n-DQ.have(id)} ${D.ITEMS[id].name.toLowerCase()}`);
   const choices=list.map(r=>{if(r.secret&&DQ.recipeUsable&&!DQ.recipeUsable(r))return {id:r.id,name:'???',artKind:'item',artId:Object.keys(r.out)[0],visible:inG(r,g,subs.length>1?sub:null)&&!only,locked:true,blocked:true,short:'A rumour',reason:D.SECRET[r.secret].rumour};const outId=Object.keys(r.out)[0],it=D.ITEMS[outId],discovery=DQ.recipeDiscovery(r),undiscovered=!!discovery,gate=DQ.recipeGate?.(r)||'',complete=!!r.once&&DQ.itemDiscovered(outId),lvlLock=!complete&&(!DQ.skillUnlocked(sk)||!DQ.recipeLvlOk(r)||undiscovered||!!gate),miss=lvlLock||complete?[]:missingOf(r);
-    return {id:r.id,name:r.name,secret:!!r.secret,revealed:!!r.secret&&DQ.recipeKnown(r.secret),artKind:'item',artId:outId,visible:inG(r,g,subs.length>1?sub:null)&&(!only||DQ.canMake(r)||r.secret&&DQ.recipeKnown(r.secret)),locked:lvlLock,done:complete,missing:!lvlLock&&miss.length>0,blocked:complete||lvlLock||miss.length>0,
+    return {id:r.id,name:r.name,verb:r.verb,secret:!!r.secret,revealed:!!r.secret&&DQ.recipeKnown(r.secret),artKind:'item',artId:outId,visible:inG(r,g,subs.length>1?sub:null)&&(!only||DQ.canMake(r)||r.secret&&DQ.recipeKnown(r.secret)),locked:lvlLock,done:complete,missing:!lvlLock&&miss.length>0,blocked:complete||lvlLock||miss.length>0,
     discoverItem:undiscovered?discovery.item:null,short:gate?gate:undiscovered?DQ.findVerb(discovery.item)+' '+D.ITEMS[discovery.item].name:undefined,reason:complete?'Completed · kept permanently':undiscovered?discovery.reason:gate?gate:lvlLock?`Requires ${D.SK[sk].name} ${r.lvl}`:miss.length?`Missing ${miss.join(', ')}`:'',
     stateText:complete?'✓ Kept':gate?gate:lvlLock?`🔒 ${D.SK[sk].name} ${r.lvl} (you are ${DQ.lvl(sk)})`:miss.length?`Missing ${miss.length===1?miss[0]:miss.length+' materials'}`:'',
     caption:`Lv ${r.lvl} · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s${it&&it.heal?` · +${it.heal} HP`:''}`,
@@ -33186,7 +33235,8 @@ const bundleLabel = (id, item) => ({
   'well:log_normal': 'Winch timber', 'inn:shrimp': 'Supper for the inn',
   'market:flax': 'Market canvas', 'jetty:raw_sardine': 'The dockhands’ catch',
 }[id + ':' + item] || (item === 'coins' ? 'Builders’ wages' : D.ITEMS[item].name + ' delivery'));
-const bundleOptions = (id, item) => [item, ...(alternates[id]?.[item] || [])];
+/* D.SUBSTITUTE (js/farm_processing_data.js): an oiled plank counts as willow planks wherever a site asks for them */
+const bundleOptions = (id, item) => [item, ...(alternates[id]?.[item] || []), ...((D.SUBSTITUTE || {})[item] || [])];
 DQ.projectShortfall = id => Object.entries(DQ.projectNeed(id)).map(([item, need]) =>
   [item, Math.max(0, need - bundleOptions(id, item).reduce((n, option) => n + held(option), 0))]
 ).filter(([, need]) => need > 0);
@@ -33755,7 +33805,7 @@ const FIND_VERB={fish:'Catch',wood:'Chop',mine:'Mine',thieve:'Steal',farm:'Harve
 const MAKE_VERB={smithing:'Smith',cooking:'Cook',crafting:'Craft',herbalism:'Brew',enchanting:'Enchant'};
 /* by-products with no recipe or spot of their own: burnt food comes off the cooking fire, coppice poles off the stools */
 const VERB_EXTRA={burnt:'Cook',coppice_pole:'Chop'};
-DQ.findVerb=id=>{try{const src=DQ.sourceOf(id);if(src){if(src.kind==='recipe'){const r=D.RECIPES[src.id];return r&&r.skill==='smithing'&&(r.id.startsWith('smelt_')||(D.ITEMS[id]||{}).ic==='bar')?'Smelt':(r&&MAKE_VERB[r.skill])||'Make';}return FIND_VERB[src.kind]||'Find';}const s=ingredient0(id);return (s&&s.verb)||VERB_EXTRA[id]||'Find';}catch(e){return 'Find';}};
+DQ.findVerb=id=>{try{const src=DQ.sourceOf(id);if(src){if(src.kind==='recipe'){const r=D.RECIPES[src.id];if(r&&r.verb)return r.verb;return r&&r.skill==='smithing'&&(r.id.startsWith('smelt_')||(D.ITEMS[id]||{}).ic==='bar')?'Smelt':(r&&MAKE_VERB[r.skill])||'Make';}return FIND_VERB[src.kind]||'Find';}const s=ingredient0(id);return (s&&s.verb)||VERB_EXTRA[id]||'Find';}catch(e){return 'Find';}};
 DQ.ingredientDiscovery=id=>{const src=DQ.sourceOf(id);if(!src){const lock=DQ.depthByproductLock?.(id);return lock?{...ingredient0(id),label:'No source you can reach yet · '+lock,none:true}:ingredient0(id);}
  if(src.skill&&D.SK[src.skill])return {...src,level:src.lvl||1,label:D.SK[src.skill].name+' '+(src.lvl||1)};
  if(src.kind==='shop')return {...src,label:'Shop · '+(DQ.townUnlocked(src.town)?D.TOWN[src.town].name:'reach a later town')};
@@ -36879,16 +36929,17 @@ function barSprite(s, id) {
 }
 
 /* ---------- planks: a short stack of sawn boards, each wood with its own count and binding ---------- */
-const PLANK = { normal: [3, null], oak: [3, 'rope'], willow: [2, 'rope'], maple: [3, 'iron'], yew: [4, 'iron'], magic: [3, 'gold'], elder: [4, 'gold'] };
+const PLANK = { oiled: [3, 'twine'], normal: [3, null], oak: [3, 'rope'], willow: [2, 'rope'], maple: [3, 'iron'], yew: [4, 'iron'], magic: [3, 'gold'], elder: [4, 'gold'] };
 function plankSprite(s, w) {
-  const wd = LOG[w] || LOG.normal, b = rp(mix(wd.end, wd.bark, .35)), [n, band] = PLANK[w] || [3, null];
+  const wd = w === 'oiled' ? { end: '#c88a40', bark: '#5a2e14' } : LOG[w] || LOG.normal, b = rp(mix(wd.end, wd.bark, .35)), [n, band] = PLANK[w] || [3, null];
   for (let i = 0; i < n; i++) { const y = 13 - i * 3, x0 = 1 + (i % 2), x1 = 14 - ((i + 1) % 2);
     s.rect(x0, y - 2, x1 - x0 + 1, 3, b);
     for (let x = x0; x <= x1; x++) { s.tone(x, y - 2, b, 3); s.tone(x, y, b, 1); }
     s.tone(x0, y - 1, b, 4); s.fix(x0 + 3 + i, y - 1, b.lo); s.fix(x1 - 4 - i, y - 1, b.lo); s.fix(x1, y - 1, b.lo); }
   if (w === 'magic') [[4, 3], [11, 5], [7, 9]].forEach(([x, y]) => s.fix(x, y, '#f0e4ff'));
   if (w === 'elder') s.fix(8, 3, '#f8ffe8');
-  if (band) { const c = band === 'rope' ? rp('#d9b45a') : band === 'iron' ? metal('#9aa3ad') : metal('#e6b84a'); const top = 14 - n * 3; for (const x of [4, 11]) { s.line(x, top, x, 14, c); s.tone(x, top, c, 4); } }
+  if (w === 'oiled') for (const [x, y] of [[3, 4], [4, 4], [6, 7], [10, 10], [11, 10]]) s.fix(x, y, '#ffe8a0');
+  if (band) { const c = band === 'twine' ? rp('#b8c4a0') : band === 'rope' ? rp('#d9b45a') : band === 'iron' ? metal('#9aa3ad') : metal('#e6b84a'); const top = 14 - n * 3; for (const x of [4, 11]) { s.line(x, top, x, 14, c); s.tone(x, top, c, 4); } }
 }
 
 /* ---------- gems: each its own cut, a facet pattern and a glint ---------- */
@@ -37420,6 +37471,10 @@ const DISH = {
   /* split open, a pat of butter melting into it, chives, on a plate */
   baked_potato: () => layers(s => plate(s, 11.4, 7.2, 3.4), s => { const k = rp('#9a6a3e'); s.ell(8, 9, 5.6, 3.6, k); s.poly([[4.6, 8], [8, 5.6], [11.4, 8], [8, 9.6]], rp('#f4e2a8')); s.rect(7, 6, 2, 2, rp('#ffd84a', { gl: .9 })); },
     glint([7, 6, '#fff8d0'], [5, 8, '#5aa84a'], [10, 8, '#5aa84a'], [9, 9, '#5aa84a']), steam([[7, 3], [8, 2], [7, 1]])),
+  /* a bowl of porridge: creamy oats, a curl of honey and a wooden spoon standing in it */
+  porridge: () => layers(s => { s.line(10, 8, 13, 1, rp('#c8965a')); s.line(11, 8, 14, 1, rp('#c8965a')); },
+    s => { bowl(s, rp('#6a7a9a'), rp('#e8dcb8')); for (const [x, y, c] of [[5, 9, '#f8f0d8'], [7, 8, '#d8c490'], [9, 9, '#d8c490'], [6, 8, '#e8a830'], [7, 9, '#e8a830'], [8, 9, '#e8a830']]) s.fix(x, y, c); },
+    steam([[5, 5], [6, 4], [5, 3], [8, 5], [8, 3]])),
   /* a clay bowl of stew: carrot, potato and greens, a wooden spoon */
   veg_stew: () => layers(s => { s.line(11, 8, 14, 1, rp('#b8864a')); s.line(12, 8, 15, 1, rp('#b8864a')); },
     s => { bowl(s, rp('#9a5634'), rp('#a8562a')); for (const [x, y, c] of [[5, 9, '#f08a3a'], [7, 8, '#f0d8a0'], [9, 9, '#6ab04a'], [6, 10, '#6ab04a'], [10, 8, '#f08a3a'], [11, 9, '#f0d8a0']]) s.fix(x, y, c); },
@@ -37521,6 +37576,9 @@ DISH.trap_blend = () => layers(s => { const c = rp('#b8a06a'); s.ell(8, 10.4, 5,
 const PACKET = rp('#d8c49a');
 const SEED = {
   potato: { band: '#b88a50', pic: s => { s.ell(7.6, 8, 2.4, 1.8, rp('#c09058')); s.fix(7, 8, '#6a4a2a'); }, seeds: s => { s.ell(13, 13, 1.6, 1.4, rp('#c09058')); s.fix(13, 11, '#7ac04a'); } },
+  pepper: { band: '#a8302a', pic: s => { const r = rp('#c8302a'); for (const [x, y] of [[6, 7], [8, 7], [7, 8], [9, 8], [7, 9], [8, 10]]) s.dot(x, y, r); s.line(7, 6, 9, 5, rp('#4e8a3a')); }, seeds: s => { for (const [x, y] of [[12, 13], [14, 14], [13, 15], [15, 13]]) s.fix(x, y, '#3a2a24'); } },
+  oats: { band: '#c8b070', pic: s => { const o = rp('#e0cc8a'); s.line(7, 10, 7, 5, rp('#a89a50')); for (const [x, y] of [[5, 6], [9, 6], [5, 8], [9, 8], [6, 10]]) s.dot(x, y, o); }, seeds: s => { for (const [x, y] of [[12, 13], [14, 14]]) { s.dot(x, y, rp('#d8c488')); s.dot(x, y + 1, rp('#d8c488')); } } },
+  flax: { band: '#6a88c8', pic: s => { s.line(7, 10, 7, 7, rp('#5a9a40')); const b = rp('#7a9ae0'); for (const [x, y] of [[6, 6], [8, 6], [7, 5], [7, 7]]) s.dot(x, y, b); s.fix(7, 6, '#f8f0a0'); }, seeds: s => { for (const [x, y] of [[12, 13], [14, 14], [13, 15]]) s.fix(x, y, '#9a5a2a'); s.fix(14, 13, '#e0a060'); } },
   onion: { band: '#d8a048', pic: s => { s.ell(7.6, 8.6, 2, 1.8, rp('#e0a848')); s.line(7, 6, 7, 5, rp('#6ab04a')); }, seeds: s => { for (const [x, y] of [[12, 13], [14, 14], [13, 15]]) s.fix(x, y, '#2a2224'); } },
   cabbage: { band: '#6ab04a', pic: s => { s.ell(7.6, 8, 2.4, 2.2, rp('#8ac860')); s.fix(7, 8, '#5a9a40'); }, seeds: s => { for (const [x, y] of [[12, 13], [14, 13], [13, 15]]) s.fix(x, y, '#5a3a3a'); } },
   wheat: { band: '#e0b850', pic: s => { const w = rp('#e8c860'); s.line(7, 10, 7, 6, rp('#b89a40')); s.dot(6, 6, w); s.dot(8, 6, w); s.dot(6, 7, w); s.dot(8, 7, w); s.dot(7, 5, w); }, seeds: s => { for (const [x, y] of [[12, 13], [14, 14]]) { s.dot(x, y, rp('#e0b860')); s.dot(x + 1, y, rp('#e0b860')); } } },
@@ -37537,6 +37595,16 @@ const seedPacket = c => { const d = SEED[c]; return layers(s => { s.rect(2, 3, 1
 /* ---------- crops ---------- */
 const CROP = {
   potato: () => layers(s => s.ell(11, 7.6, 3.4, 2.8, rp('#b0804a')), s => { const p = rp('#c49458'); s.ell(7, 10, 5.4, 4.2, p); for (const [x, y] of [[5, 9], [9, 11], [7, 12], [10, 8]]) s.fix(x, y, p.lo); }, glint([4, 8, '#f0d8a8'], [10, 5, '#e0c090'])),
+  /* a hanging spike of pepper berries, ripening from green to red, a heart-shaped leaf behind */
+  pepper: () => layers(s => { const l = rp('#4e8a3a'); s.poly([[9, 2], [14, 3], [15, 7], [11, 9], [9, 6]], l); s.line(10, 3, 13, 6, null, l.lo); },
+    s => { s.line(6, 1, 7, 4, rp('#6a5a2a')); for (let i = 0; i < 6; i++) { const y = 4 + i * 2, w = i < 4 ? 1 : 0, c = rp(i < 2 ? '#c8302a' : i < 4 ? '#e05a2a' : '#7aa83a'); s.ell(7 - w, y, 1.4, 1.2, c); s.ell(9 - w, y + 1, 1.4, 1.2, c); } }, glint([6, 5, '#ffd0c0'], [8, 8, '#ffd8b0'])),
+  /* a nodding head of oats: drooping spikelets in their papery husks on fine branches */
+  oats: () => layers(s => { const st = rp('#b8a058'); s.line(8, 15, 8, 3, st); for (const [x, y] of [[4, 6], [12, 7], [3, 10], [13, 11]]) s.line(8, y - 2, x, y, st); },
+    s => { const h = rp('#e4d090'); for (const [x, y] of [[4, 7], [12, 8], [3, 11], [13, 12], [8, 2], [6, 5], [10, 5]]) { s.ell(x, y + .6, 1, 1.8, h); s.fix(x, y + 2, h.lo); } }, glint([7, 1, '#fff6d0'], [3, 6, '#fff0c0'])),
+  /* a bundle of cut flax stalks tied with string, sky-blue flowers and round seed bolls at the top */
+  flax: () => layers(s => { const st = rp('#8ab050'); for (const x of [5, 7, 9, 11]) s.line(x, 15, 8 + (x - 8) * .6, 4, st); },
+    s => { s.rect(5, 10, 7, 2, rp('#c8a868')); },
+    s => { const b = rp('#7a9ae0'), bl = rp('#c8a858'); for (const [x, y] of [[5, 3], [10, 2]]) { s.dot(x, y, b); s.dot(x + 1, y, b); s.dot(x, y + 1, b); s.dot(x + 1, y + 1, b); } for (const [x, y] of [[8, 2], [7, 4], [11, 5]]) s.ell(x, y, 1, 1, bl); }, glint([5, 3, '#e0ecff'], [10, 2, '#f8f0a0'])),
   onion: () => layers(s => { const g = rp('#6ab04a'); s.line(8, 6, 7, 1, g); s.line(9, 6, 11, 1, g); },
     s => { const o = rp('#d89a44'); s.ell(8, 10, 5, 4.4, o); s.poly([[6.4, 6.6], [8, 4], [9.6, 6.6]], o); s.line(6, 8, 5, 12, null, o.lo); s.line(10, 8, 11, 12, null, o.lo); for (const x of [6, 8, 10]) s.fix(x, 15, '#efe4c8'); }, glint([5, 8, '#fff0c0'])),
   cabbage: () => layers(s => { const d = rp('#4e9a40'); s.ell(3, 11, 2.6, 2.6, d); s.ell(13, 11, 2.6, 2.6, d); s.ell(8, 13, 4, 1.8, d); },
@@ -37559,6 +37627,23 @@ const CROP = {
 
 /* ---------- farm produce ---------- */
 const PRODUCE = {
+  /* dried peppercorns: a little pile of wrinkled black corns, one red one not quite dried */
+  peppercorns: () => layers(s => { const k = rp('#3a2a26'); for (const [x, y] of [[5, 11], [8, 11], [11, 11], [6.5, 8.6], [9.5, 8.6], [8, 6.4], [3, 13], [13, 13]]) s.ell(x, y, 1.6, 1.5, k); for (const [x, y] of [[5, 11], [9, 9], [8, 6]]) s.fix(x, y, k.lo); },
+    s => s.ell(11, 11, 1.4, 1.3, rp('#a8302a')), glint([4, 10, '#a89890'], [7, 8, '#a89890'], [7, 5, '#b8a8a0'], [10, 10, '#ffb0a0'])),
+  /* ground pepper in a small linen pouch tied at the neck, spilling a dark pinch */
+  ground_pepper: () => layers(s => { const c = rp('#d8ccb0'); s.ell(8, 10.4, 5, 4.4, c); s.poly([[5, 7], [11, 7], [12, 3], [10, 4], [8, 2], [6, 4], [4, 3]], c); s.line(6, 8, 6, 13, null, c.lo); },
+    s => { s.rect(5, 6, 7, 1, rp('#8a5a3a')); }, s => { const g = rp('#4a4440'); s.ell(13, 14, 2.6, 1.2, g); },
+    glint([5, 9, '#fffaf0'], [12, 13, '#8a8480'], [14, 13, '#2a2420'])),
+  /* rolled oats heaped in a wooden scoop: flat pale flakes */
+  rolled_oats: () => layers(s => { const w = rp('#a8784a'); s.poly([[1, 9], [12, 9], [11, 14], [2, 14]], w); s.rect(12, 10, 3, 2, w); },
+    s => { const o = rp('#ead8a8'); s.ell(6.6, 8.6, 5.4, 2.6, o); for (const [x, y] of [[3, 8], [6, 7], [9, 8], [5, 9], [10, 9], [7, 6]]) s.fix(x, y, o.lo); }, glint([4, 7, '#fffaf0'], [8, 6, '#fffaf0'])),
+  /* flaxseed: glossy reddish-brown seeds, flat and pointed, in a small heap */
+  flaxseed: () => layers(s => { const b = rp('#a8642e', { gl: .8 }); for (const [x, y, a] of [[5, 11, 0], [8, 11, 1], [11, 11, 0], [6.5, 8.6, 1], [9.5, 8.6, 0], [8, 6.4, 1], [3, 13, 1], [13, 13, 0]]) s.ell(x, y, a ? 1.2 : 1.8, a ? 1.8 : 1.1, b); },
+    glint([5, 10, '#ffe0b0'], [8, 10, '#ffe0b0'], [9, 8, '#ffe0b0'], [8, 5, '#ffe0b0'])),
+  /* linseed oil: a squat stoppered bottle of clear golden oil, a drip down the side */
+  linseed_oil: () => layers(s => { const g = rp('#d8e0d8', { gl: .8 }); s.ell(8, 10.6, 5, 4.4, g); s.rect(6, 3, 4, 4, g); },
+    s => { const o = rp('#e0b030', { gl: .9 }); s.ell(8, 11.2, 3.8, 3.2, o); }, s => { s.rect(6, 1, 4, 2, rp('#b8865a')); },
+    glint([5, 9, '#ffffff'], [5, 10, '#fff8d0'], [12, 11, '#f0c040'], [12, 12, '#f0c040'], [7, 4, '#ffffff'])),
   egg: () => layers(s => s.ell(8, 9, 4.4, 5.6, rp('#ead2aa')), glint([6, 5, '#fffaf0'], [6, 6, '#fff4e0'], [10, 10, '#c8a078'], [8, 12, '#c8a078'])),
   milk: () => layers(s => { const g = rp('#f4f2ec'); s.rect(4, 6, 8, 9, g); s.poly([[4, 6], [6, 3], [10, 3], [12, 6]], g); s.rect(6, 1, 4, 2, rp('#4a86c8')); s.rect(4, 9, 8, 3, rp('#4a86c8')); s.fix(6, 10, '#ffffff'); }, glint([5, 7, '#ffffff'], [5, 8, '#ffffff'])),
   wool: () => layers(s => { const w = rp('#ece2cc'); s.ell(7.6, 8.4, 5.6, 5.4, w); }, { f: s => { const l = '#c8b898'; for (const [a, b, c, d] of [[3, 7, 9, 3], [3, 10, 12, 4], [5, 13, 13, 7], [9, 13, 12, 10]]) s.line(a, b, c, d, null, l); s.line(12, 12, 15, 15, null, '#ece2cc'); s.fix(15, 14, '#ece2cc'); }, outline: false }),
@@ -37573,10 +37658,13 @@ const PRODUCE = {
 /* ---------- farm plots: soil, then a sprout, the young plant and the ripe crop, each crop its own plant ---------- */
 const SOIL = rp('#6e4e34'), LEAF = rp('#5ea844'), LEAF_D = rp('#3f8a3a');
 const soil = s => { s.ell(8, 13.6, 7, 2.2, SOIL); };
-const sprout = (s, c) => { if (c === 'onion' || c === 'wheat') { s.line(7, 12, 6, 9, LEAF); s.line(9, 12, 10, 8, LEAF); return; } s.line(8, 12, 8, 9, LEAF); s.ell(6.4, 8.6, 1.4, 1, LEAF); s.ell(9.6, 8.6, 1.4, 1, LEAF); };
+const sprout = (s, c) => { if (c === 'onion' || c === 'wheat' || c === 'oats' || c === 'flax') { s.line(7, 12, 6, 9, LEAF); s.line(9, 12, 10, 8, LEAF); return; } s.line(8, 12, 8, 9, LEAF); s.ell(6.4, 8.6, 1.4, 1, LEAF); s.ell(9.6, 8.6, 1.4, 1, LEAF); };
 const YOUNG = {
   potato: s => { for (const [x, y] of [[5, 8], [8, 6], [11, 8], [7, 10], [10, 10]]) s.ell(x, y, 2, 1.6, LEAF); },
   onion: s => { for (const [x, t] of [[6, 5], [8, 3], [10, 5], [7, 6]]) s.line(x, 12, x + (x - 8) * .3, t, LEAF); },
+  pepper: s => { s.line(8, 12, 8, 3, rp('#7a6a3a')); s.line(6, 12, 6, 4, rp('#a8905a')); for (const [x, y] of [[10, 5], [6, 7], [10, 9]]) s.ell(x, y, 2, 1.4, LEAF); },
+  oats: s => { for (const [x, d] of [[5, -1], [7, 0], [9, 1], [11, 2]]) s.line(x, 12, x + d, 5, LEAF_D); s.line(6, 9, 4, 6, LEAF); s.line(10, 9, 13, 7, LEAF); },
+  flax: s => { for (const x of [5, 7, 9, 11]) s.line(x, 12, x + (x - 8) * .2, 4, LEAF); for (const [x, y] of [[5, 6], [9, 5], [11, 7]]) s.fix(x, y, '#8acc68'); },
   cabbage: s => { s.ell(8, 10, 4.4, 2.4, LEAF_D); s.ell(8, 9.4, 2.6, 1.8, LEAF); },
   wheat: s => { for (const x of [5, 7, 9, 11]) s.line(x, 12, x + (x - 8) * .4, 4, LEAF); },
   strawberry: s => { for (const [x, y] of [[5, 9], [8, 8], [11, 9]]) s.ell(x, y, 1.8, 1.6, LEAF); s.fix(8, 11, '#ffffff'); s.fix(8, 10, '#f0d050'); },
@@ -37589,6 +37677,9 @@ const YOUNG = {
 const RIPE = {
   potato: s => { for (const [x, y] of [[4, 7], [8, 5], [12, 7], [6, 9], [10, 9]]) s.ell(x, y, 2.2, 1.8, LEAF); s.fix(8, 4, '#f0f0f8'); s.ell(4, 12.6, 1.8, 1.2, rp('#c49458')); s.ell(12, 12.6, 1.8, 1.2, rp('#c49458')); },
   onion: s => { for (const [x, y] of [[5, 3], [9, 2], [12, 5]]) s.line(8, 10, x, y, LEAF); s.ell(8, 11.6, 3, 2.2, rp('#d89a44')); },
+  pepper: s => { s.line(8, 12, 8, 1, rp('#7a6a3a')); s.line(6, 12, 6, 2, rp('#a8905a')); for (const [x, y] of [[10, 3], [5, 6], [11, 8]]) s.ell(x, y, 2.2, 1.6, LEAF); for (const [x, y] of [[9, 5], [7, 8]]) { const r = rp('#c8302a'); s.dot(x, y, r); s.dot(x, y + 1, r); s.dot(x + 1, y + 2, r); } },
+  oats: s => { for (const [x, d] of [[4, -1], [7, 0], [10, 1], [12, 2]]) { s.line(x, 12, x + d, 3, rp('#c8b468')); for (const k of [-1, 1]) s.fix(x + d + k, 4 + (k + 1), '#ecdca0'); s.fix(x + d, 2, '#f4e8b8'); } },
+  flax: s => { for (const x of [4, 6, 8, 10, 12]) s.line(x, 12, x + (x - 8) * .2, 4, LEAF_D); for (const [x, y] of [[4, 3], [8, 2], [12, 3], [6, 4], [10, 4]]) { const b = rp('#7a9ae0'); s.dot(x, y, b); s.fix(x, y, '#a8c0f8'); } },
   cabbage: s => { s.ell(4, 11, 2.4, 2, LEAF_D); s.ell(12, 11, 2.4, 2, LEAF_D); s.ell(8, 9.4, 4.4, 3.8, rp('#8ac860')); s.line(8, 6, 8, 12, null, '#b8e890'); },
   wheat: s => { for (const x of [4, 6.6, 9.4, 12]) { s.line(Math.round(x), 12, Math.round(x), 5, rp('#c8a848')); s.ell(x, 3.4, 1.1, 2.2, rp('#ecc85a')); } },
   strawberry: s => { for (const [x, y] of [[4, 8], [8, 6], [12, 8]]) s.ell(x, y, 2, 1.8, LEAF); for (const [x, y] of [[5, 11], [10, 11], [8, 9]]) s.ell(x, y, 1.4, 1.4, rp('#e0304a')); },
@@ -53290,7 +53381,7 @@ function barBig(k) {
 }
 
 /* ---------- planks: a stack of sawn boards, each wood with its own count and binding ---------- */
-const PLANK = { normal: [3, null], oak: [3, 'rope'], willow: [2, 'rope'], maple: [3, 'iron'], yew: [4, 'iron'], magic: [3, 'gold'], elder: [4, 'gold'] };
+const PLANK = { oiled: [3, 'twine'], normal: [3, null], oak: [3, 'rope'], willow: [2, 'rope'], maple: [3, 'iron'], yew: [4, 'iron'], magic: [3, 'gold'], elder: [4, 'gold'] };
 function board(s, R, Eg, x0, yB, len, th, dep, seed) {
   const dx = dep * .6, dy = -dep;
   fill(s, [[x0 + len, yB], [x0 + len + dx, yB + dy], [x0 + len + dx, yB + dy - th], [x0 + len, yB - th]], Eg, (x, y) => { const r = Math.hypot(x - (x0 + len + dx * .5), (y - (yB - th + dy * .5)) * 1.6); return (r % 3) < 1 ? 1 : 2; });
@@ -53299,18 +53390,19 @@ function board(s, R, Eg, x0, yB, len, th, dep, seed) {
   const kx = Math.round(x0 + 10 + hsh(seed, 1) * (len - 20)); s.tone(kx, yB - th + dy / 2, R, 1); s.tone(kx + 1, yB - th + dy / 2, R, 1);
 }
 function plankBig(w) {
-  const wd = LOG[w], col = mix(wd.end, wd.bark, .35), R = rp(col), Eg = rp(mix(col, '#fff2c8', .22)), [n, band] = PLANK[w], th = 6, dep = 12, len = 44, ls = [];
+  const wd = w === 'oiled' ? { end: '#c88a40', bark: '#5a2e14' } : LOG[w], col = mix(wd.end, wd.bark, .35), R = rp(col), Eg = rp(mix(col, '#fff2c8', .22)), [n, band] = PLANK[w], th = 6, dep = 12, len = 44, ls = [];
   const yB = i => 58 - i * th, x0 = i => 5 + (i % 2) * 3;
   for (let i = 0; i < n; i++) ls.push(s => board(s, R, Eg, x0(i), yB(i), len, th, dep, i + w.length));
   const top = yB(n - 1) - th;
-  if (band) { const C = band === 'rope' ? rp('#d9b45a') : band === 'iron' ? metal('#9aa3ad') : metal('#e6b84a');
+  if (band) { const C = band === 'twine' ? rp('#b8c4a0') : band === 'rope' ? rp('#d9b45a') : band === 'iron' ? metal('#9aa3ad') : metal('#e6b84a');
     for (const bx of [14, 38]) ls.push(s => { s.rect(bx, top, 3, 58 - top + 1, C); s.poly([[bx, top], [bx + 3, top], [bx + 3 + dep * .6, top - dep], [bx + dep * .6, top - dep]], C);
-      retone(s, C, (x, y) => band === 'rope' ? ((x + y) % 3 === 0 ? 1 : x === bx ? 3 : 2) : x === bx ? 4 : x === bx + 1 ? 3 : 1); });
-    ls.push(loose(s => { if (band === 'rope') { px(s, [[40, top - 1], [41, top - 2], [42, top - 2], [43, top - 1], [44, top]], '#a8843a'); s.line(43, top, 46, top + 5, null, '#d9b45a'); }
+      retone(s, C, (x, y) => band === 'rope' || band === 'twine' ? ((x + y) % 3 === 0 ? 1 : x === bx ? 3 : 2) : x === bx ? 4 : x === bx + 1 ? 3 : 1); });
+    ls.push(loose(s => { if (band === 'twine') px(s, [[40, top - 1], [41, top - 2], [43, top - 1]], '#8a9a70'); else if (band === 'rope') { px(s, [[40, top - 1], [41, top - 2], [42, top - 2], [43, top - 1], [44, top]], '#a8843a'); s.line(43, top, 46, top + 5, null, '#d9b45a'); }
       else for (const bx of [14, 38]) for (let i = 0; i < n; i++) { s.fix(bx + 1, yB(i) - 3, C.out); s.fix(bx + 1, yB(i) - 4, C.gl); } })); }
   if (w === 'magic') ls.push(loose(s => { for (const [x, y, k] of [[10, 20, 2], [52, 14, 1], [30, 26, 1], [58, 44, 1]]) star(s, x, y, k, '#b89aff', '#f0e4ff'); }));
   if (w === 'elder') ls.push(s => { const G = rp('#8ab05a'); s.line(52, top + 2, 55, top - 4, rp('#98a884')); s.poly([[55, top - 4], [60, top - 8], [58, top - 2]], G); s.poly([[54, top - 2], [50, top - 6], [53, top - 7]], G); },
     loose(s => px(s, [[57, top - 6], [51, top - 5]], '#c8e898')));
+  if (w === 'oiled') ls.push(loose(s => { for (const [x, y] of [[10, 50], [11, 50], [24, 44], [25, 44], [30, 38], [44, 51], [45, 51], [20, 56]]) s.fix(x, y, '#ffe8a0'); s.fix(53, 59, '#e0b030'); s.fix(53, 60, '#e0b030'); s.fix(53, 61, '#f0c848'); }));
   if (w === 'normal') ls.push(loose(s => { for (const [x, y] of [[58, 52], [59, 54], [57, 56], [60, 56], [54, 58]]) s.fix(x, y, '#e0c088'); }));
   return layers(ls);
 }
@@ -54102,6 +54194,9 @@ function leaf(s, x0, y0, a, L, w, r) {
 /* ---------- small crop pictures for the packets and jar labels: a crop at about 18 px ---------- */
 const MINI = {
   potato: (s, x, y) => { rell(s, x - 3, y + 2, 7, 5, -.3, rp('#b8865a'), { wob: [.07, 3, 1] }); rell(s, x + 5, y + 3, 5, 4, .4, rp('#a87a50'), { wob: [.06, 3, 2] }); },
+  pepper: (s, x, y) => { for (let k = 0; k < 5; k++) { E(s, x - 2, y - 4 + k * 3, 2, 1.6, rp(k < 3 ? '#c8302a' : '#e0602a')); E(s, x + 2, y - 3 + k * 3, 2, 1.6, rp(k < 3 ? '#c8302a' : '#e0602a')); } leaf(s, x + 3, y - 6, -.5, 8, 3, rp('#4e8a3a')); },
+  oats: (s, x, y) => { const h = rp('#e0cc88'); s.line(x, y + 9, x, y - 7, rp('#b8a050')); for (const [dx, dy] of [[-4, -3], [4, -2], [-5, 2], [5, 3], [-2, 6]]) E(s, x + dx, y + dy, 1.6, 2.6, h); },
+  flax: (s, x, y) => { const b = rp('#7a9ae0'); for (const dx of [-5, 0, 5]) s.line(x + dx * .4, y + 9, x + dx, y - 1, rp('#5a9a40')); for (const [dx, dy] of [[-5, -3], [5, -3]]) for (let k = 0; k < 5; k++) { const a = k * 1.2566; E(s, x + dx + Math.cos(a) * 2, y + dy + Math.sin(a) * 2, 1.4, 1.4, b); } E(s, x, y - 4, 2, 2, rp('#c8a858')); },
   onion: (s, x, y) => { E(s, x, y + 3, 7, 6.5, rp('#d8a050')); s.poly([[x - 3, y - 2], [x + 3, y - 2], [x + 1, y - 6], [x - 1, y - 6]], rp('#d8a050')); },
   cabbage: (s, x, y) => { E(s, x - 4, y + 3, 6, 5, rp('#3e8a3a')); E(s, x + 4, y + 3, 6, 5, rp('#3e8a3a')); E(s, x, y + 1, 7, 6, rp('#7cc05a')); },
   wheat: (s, x, y) => { const g = rp('#e0b848'); for (const dx of [-4, 0, 4]) { s.line(x + dx * .4, y + 9, x + dx, y - 1, g); for (let k = 0; k < 4; k++) { s.dot(x + dx - 1, y - 2 - k * 2, g); s.dot(x + dx + 1, y - 3 - k * 2, g); s.dot(x + dx, y - 2 - k * 2, g); } } },
@@ -54118,6 +54213,9 @@ const MINI = {
 /* the details of the small pictures (loose) */
 const MINI_FX = {
   potato: (s, x, y) => px(s, [[x - 5, y + 1], [x - 1, y + 3], [x + 5, y + 2]], '#6a4428'),
+  pepper: (s, x, y) => px(s, [[x - 3, y - 5], [x + 1, y - 4], [x - 3, y + 1]], '#ffd0c0'),
+  oats: (s, x, y) => px(s, [[x - 4, y - 5], [x + 4, y - 4]], '#fff4c8'),
+  flax: (s, x, y) => px(s, [[x - 5, y - 3], [x + 5, y - 3]], '#f8e880'),
   onion: (s, x, y) => { px(s, [[x - 3, y + 1], [x - 3, y + 2], [x - 3, y + 3], [x + 2, y + 1], [x + 2, y + 2], [x + 2, y + 3]], '#b07a30'); px(s, [[x - 1, y - 7], [x - 2, y - 8], [x + 1, y - 7], [x + 2, y - 9], [x + 2, y - 8]], '#5aa040'); },
   cabbage: (s, x, y) => curve(s, [[x, y + 6], [x - 1, y + 1], [x - 4, y - 2]], '#a8dc80'),
   wheat: () => {}, pumpkin: (s, x, y) => { px(s, [[x - 4, y], [x - 4, y + 1], [x - 4, y + 2], [x - 4, y + 3], [x - 4, y + 4], [x + 4, y], [x + 4, y + 1], [x + 4, y + 2], [x + 4, y + 3], [x + 4, y + 4]], '#b8501c'); px(s, [[x + 2, y - 6], [x + 3, y - 6], [x + 4, y - 7]], '#4e9a40'); },
@@ -54134,6 +54232,9 @@ const MINI_FX = {
 /* ---------- seed packets: a paper packet with a crimped top, a picture window, the crop's band, seeds spilling ---------- */
 /* seeds spilled at the foot of the packet: each crop's own seed */
 const SEEDS = {
+  pepper: s => { for (const [x, y] of [[48, 56], [52, 58], [56, 56], [50, 60], [55, 60]]) E(s, x, y, 1.6, 1.6, rp('#3a2a26')); },
+  oats: s => { for (const [x, y, a] of [[48, 56, .4], [53, 58, -.3], [57, 55, .8], [51, 60, 0]]) rell(s, x, y, 2.8, 1.4, a, rp('#d8c488')); },
+  flax: s => { for (const [x, y, a] of [[48, 56, .4], [52, 58, -.3], [56, 56, .9], [50, 60, 0], [55, 60, .2]]) rell(s, x, y, 2, 1.2, a, rp('#a8642e', { gl: .8 })); },
   potato: s => { rell(s, 49, 56, 4.4, 3.4, .3, rp('#b0805a'), { wob: [.08, 3, 1] }); rell(s, 56, 58, 3.4, 2.8, -.2, rp('#a07450'), { wob: [.08, 3, 2] }); },
   onion: s => { for (const [x, y] of [[49, 57], [56, 58]]) { E(s, x, y, 3.2, 3, rp('#d8a050')); s.poly([[x - 1, y - 3], [x + 1, y - 3], [x, y - 5]], rp('#d8a050')); } },
   cabbage: s => { for (const [x, y] of [[47, 58], [50, 57], [53, 59], [56, 58], [51, 60], [58, 60], [45, 60]]) E(s, x, y, 1, 1, rp('#5a3a2a'), { flat: true }); },
@@ -54233,6 +54334,9 @@ const paper = (pts, col = '#e8dcc0') => s => { const p = rp(col); s.poly(pts, p)
 const ART = {
   /* ---------- seeds ---------- */
   seed_potato: () => packet('potato', '#9a6a3e', '#a8c8e0'),
+  seed_pepper: () => packet('pepper', '#a8302a', '#c8dcd8'),
+  seed_oats: () => packet('oats', '#c8a860', '#b0cce8'),
+  seed_flax: () => packet('flax', '#5a78c0', '#d8e4c0'),
   seed_onion: () => packet('onion', '#d89a3a', '#b8d4e8'),
   seed_cabbage: () => packet('cabbage', '#4e9a40', '#c0dcec'),
   seed_wheat: () => packet('wheat', '#d8b040', '#a0c0e0'),
@@ -54261,6 +54365,66 @@ const ART = {
       for (const k of [-10, -5, 0, 5, 10]) for (let y = 25; y <= 55; y++) { const t = (y - 40) / 16, x = Math.round(32 + k * Math.sqrt(Math.max(0, 1 - t * t)) * 1.3); const p = s.at(x, y); if (p && p.r === o) s.tone(x, y, o, 1); } },
     s => s.poly([[44, 32], [50, 38], [48, 46], [45, 40]], rp('#e8c48a')),
     loose(s => { for (let i = 0; i < 9; i++) curve(s, [[28 + i, 55], [26 + i * 1.5, 58], [24 + i * 1.8, 61]], i % 2 ? '#c8b088' : '#e8d8b8'); px(s, [[22, 30], [21, 31], [23, 30], [20, 33]], '#fff0c0'); })),
+  /* pepper berries: two long hanging spikes of berries ripening from green to red, a heart-shaped leaf and the vine */
+  crop_pepper: () => layers(
+    s => { const l = rp('#3e8a36'); leaf(s, 36, 12, -.25, 22, 9, l); leaf(s, 30, 14, -2.6, 16, 7, rp('#4e9a40')); },
+    s => { rod(s, 18, 6, 50, 10, 3, rp('#6a5a2a')); rod(s, 26, 7, 24, 14, 2.4, rp('#6a5a2a')); rod(s, 42, 9, 42, 16, 2.4, rp('#6a5a2a')); },
+    s => { for (const [x0, y0, n] of [[24, 14, 12], [42, 16, 10]]) for (let k = 0; k < n; k++) { const t = k / (n - 1), c = rp(t < .45 ? '#c8302a' : t < .8 ? '#e0602a' : '#8ab040', { gl: .7 }), w = 3.4 - t * 1.2;
+      E(s, x0 - w, y0 + k * 3.8, 2.6, 2.4, c); E(s, x0 + w, y0 + 1.8 + k * 3.8, 2.6, 2.4, c); } },
+    loose(s => { for (const [x, y] of [[19, 15], [22, 26], [19, 34], [37, 18], [40, 28], [37, 36]]) { s.fix(x, y, '#ffd8c8'); s.fix(x + 1, y, '#ff9a80'); } curve(s, [[50, 10], [54, 6], [56, 9], [54, 12]], '#6ab858'); })),
+  /* oats: a bunch of three stems, each a nodding panicle of spikelets in pale papery husks, and a blade of leaf */
+  crop_oats: () => layers(
+    s => { leaf(s, 30, 62, -1.9, 26, 3, rp('#8aa848')); },
+    s => { const st = rp('#c8b060'); for (const [x, top] of [[20, 10], [32, 4], [44, 10]]) { rod(s, 32 + (x - 32) * .2, 62, x, top, 2.2, st);
+      for (let k = 0; k < 4; k++) { const y = top + 4 + k * 8; for (const d of [-1, 1]) curve(s, [[x, y], [x + d * 6, y + 3], [x + d * 8, y + 6]], '#b89a48'); } } },
+    s => { const h = rp('#e8d898'), h2 = rp('#dcc880'); for (const [x, top] of [[20, 10], [32, 4], [44, 10]]) for (let k = 0; k < 4; k++) { const y = top + 4 + k * 8; for (const d of [-1, 1]) { rell(s, x + d * 8.4, y + 9, 2.2, 4.4, d * .2, (k + (d > 0)) % 2 ? h : h2); } } },
+    loose(s => { for (const [x, top] of [[20, 10], [32, 4], [44, 10]]) for (let k = 0; k < 4; k++) { const y = top + 4 + k * 8; s.fix(x - 9, y + 7, '#fffaf0'); s.fix(x + 7, y + 7, '#fffaf0'); curve(s, [[x - 8, y + 13], [x - 7, y + 16]], '#c8b468'); } })),
+  /* flax: a sheaf of cut stalks bound with twine, sky-blue flowers and seed bolls at the head, the fibre showing at the cut ends */
+  crop_flax: () => layers(
+    s => { const st = rp('#8ab050'), st2 = rp('#a8b858'); for (let i = -5; i <= 5; i++) rod(s, 32 + i * 1.2, 60, 32 + i * 3.4, 14 + Math.abs(i) * 1.6, 2, i % 2 ? st : st2); },
+    s => { const tw = rp('#c8a868'); s.rect(24, 40, 17, 4, tw); for (let x = 24; x < 41; x += 2) s.tone(x, 41, tw, 1); },
+    s => { const b = rp('#7a9ae0'), boll = rp('#c8a858'); for (let i = -5; i <= 5; i++) { const x = 32 + i * 3.4, y = 12 + Math.abs(i) * 1.6; if (i % 2) E(s, x, y, 2.4, 2.4, boll);
+      else for (let k = 0; k < 5; k++) { const a = k * 1.2566 - 1.57; E(s, x + Math.cos(a) * 3, y + Math.sin(a) * 3, 2, 2, b); } } },
+    loose(s => { for (let i = -5; i <= 5; i += 2) { const x = 32 + i * 3.4 - 3.4, y = 12 + Math.abs(i - 1) * 1.6; s.fix(Math.round(x), Math.round(y), '#f8e880'); }
+      for (let i = -5; i <= 5; i++) { s.fix(Math.round(32 + i * 1.2), 61, '#e8e0c0'); } px(s, [[20, 10], [21, 9]], '#e8f0ff'); })),
+  /* dried peppercorns heaped in a small wooden dish: wrinkled black corns, a few still red-brown */
+  peppercorns: () => layers(
+    s => { const w = rp('#a8784a'); rell(s, 32, 50, 26, 9, 0, w, { flat: true }); each((x, y) => { const p = s.at(x, y); if (p && p.r === w) s.tone(x, y, w, y < 46 ? 3 : y > 55 ? 1 : 2); }); },
+    s => { const k = rp('#3a2a26'), r = rp('#7a3a2a'); for (let i = 0; i < 46; i++) { const a = i * 2.39996, rr = Math.sqrt(i) * 3.1, x = 32 + Math.cos(a) * rr * 1.5, y = 40 + Math.sin(a) * rr * .55 - (14 - rr) * .55; E(s, x, y, 2.2, 2.1, i % 9 === 4 ? r : k); } },
+    loose(s => { for (let i = 0; i < 46; i++) { const a = i * 2.39996, rr = Math.sqrt(i) * 3.1, x = Math.round(32 + Math.cos(a) * rr * 1.5) - 1, y = Math.round(40 + Math.sin(a) * rr * .55 - (14 - rr) * .55) - 1; if (i % 2) s.fix(x, y, '#9a8a84'); }
+      for (const [x, y] of [[8, 58], [12, 60], [56, 59]]) { s.fix(x, y, '#3a2a26'); s.fix(x + 1, y, '#5a4a44'); } })),
+  /* ground pepper in a small linen pouch tied with a leather thong, the top folded open on the dark ground spice, a pinch spilt */
+  ground_pepper: () => layers(
+    s => { const c = rp('#d8ccb0'); E(s, 30, 42, 19, 17, c); s.poly([[16, 30], [44, 30], [50, 16], [42, 20], [36, 12], [30, 18], [24, 12], [18, 20], [10, 16]], c); speck(s, c, 11, 1, 3); marks(s, c, [[20, 34, 16, 52], [40, 34, 44, 52], [30, 34, 30, 56]], 1); },
+    s => { const g = rp('#4a4440'); E(s, 30, 20, 11, 4, g); speck(s, g, 3, 1, 5); speck(s, g, 5, 3, 6); },
+    s => { const t = rp('#8a5a3a'); s.rect(15, 29, 31, 3, t); s.line(46, 30, 52, 36, t); s.line(46, 31, 50, 40, t); },
+    s => { const g = rp('#4a4440'); rell(s, 52, 58, 9, 2.6, 0, g); speck(s, g, 3, 3, 8); },
+    loose(s => { px(s, [[16, 38], [16, 40], [17, 42], [15, 44]], '#fffaf0'); for (const [x, y] of [[44, 55], [60, 56], [58, 61], [42, 60]]) s.fix(x, y, '#2a2420'); px(s, [[24, 19], [28, 18], [34, 19]], '#8a8480'); })),
+  /* rolled oats in a wooden scoop: a heap of flat pale flakes, a few spilt beside it */
+  rolled_oats: () => layers(
+    s => { const w = rp('#a8784a'); s.poly([[4, 34], [46, 34], [42, 56], [8, 56]], w); each((x, y) => { const p = s.at(x, y); if (p && p.r === w) s.tone(x, y, w, x < 10 ? 3 : x > 40 ? 1 : y > 52 ? 1 : 2); }); rod(s, 46, 44, 61, 44, 6, w); },
+    s => { const o = rp('#ead8a8'); rell(s, 25, 33, 21, 9, 0, o, { wob: [.08, 7, 1] }); },
+    loose(s => { for (let i = 0; i < 40; i++) { const a = i * 2.39996, r = Math.sqrt(i) * 2.9, x = Math.round(25 + Math.cos(a) * r * 1.6), y = Math.round(32 + Math.sin(a) * r * .7); s.fix(x, y, i % 3 ? '#c8b480' : '#fffaf0'); s.fix(x + 1, y, i % 2 ? '#f4e8c8' : '#d8c490'); }
+      for (const [x, y] of [[50, 58], [54, 60], [12, 60], [58, 56]]) { s.fix(x, y, '#ead8a8'); s.fix(x + 1, y, '#c8b480'); s.fix(x, y - 1, '#fffaf0'); } })),
+  /* flaxseed: a heap of glossy, flat, pointed reddish-brown seeds, each with a bright glint */
+  flaxseed: () => layers(
+    s => { const b = rp('#a8642e', { gl: .85 }), b2 = rp('#946032', { gl: .85 }); for (let i = 0; i < 70; i++) { const a = i * 2.39996, rr = Math.sqrt(i) * 2.6, x = 32 + Math.cos(a) * rr * 1.6, y = 44 + Math.sin(a) * rr * .6 - (22 - rr) * .5; rell(s, x, y, 2.8, 1.5, a * .7, i % 2 ? b : b2); } },
+    loose(s => { for (let i = 0; i < 70; i += 2) { const a = i * 2.39996, rr = Math.sqrt(i) * 2.6, x = Math.round(32 + Math.cos(a) * rr * 1.6 - 1), y = Math.round(44 + Math.sin(a) * rr * .6 - (22 - rr) * .5 - 1); s.fix(x, y, '#ffe8c0'); }
+      for (const [x, y] of [[6, 58], [58, 57], [12, 61]]) { s.fix(x, y, '#a8642e'); s.fix(x + 1, y, '#6a3a1a'); } })),
+  /* linseed oil: a squat stoppered bottle of clear golden oil with a paper label, a drip running down its shoulder */
+  linseed_oil: () => flask({ liq: '#e0b030', glass: '#dce4dc', round: true, level: 32, neck: [27, 36, 10, 28],
+    shape: roundShape(32, 44, 18, 16, 27, 36, 28), inner: innerE(32, 44, 18, 16),
+    stopper: cork(27, 4, 10, 7, '#a87848'),
+    inside: s => { const l = rp('#efe2c0'); s.rect(22, 42, 20, 9, l); },
+    shine: [[19, 38], [18, 40], [18, 42], [18, 44], [19, 46], [29, 14], [29, 16], [29, 18]],
+    fx: s => { for (let x = 25; x <= 39; x++) if (x % 3) s.fix(x, 46, '#8a6a3a'); for (const [x, y] of [[37, 26], [38, 27], [38, 28], [39, 29], [39, 30]]) s.fix(x, y, '#f0c040'); s.fix(39, 31, '#ffe080'); sparkle(s, 50, 30, '#fff0b0'); } }),
+  /* a bowl of porridge: creamy oats with a swirl of honey and a few berries, a wooden spoon standing in it, steam */
+  porridge: () => layers(
+    s => { rod(s, 40, 36, 54, 6, 4, rp('#c8965a')); E(s, 54, 6, 3, 3, rp('#c8965a')); },
+    s => { const b = rp('#6a7a9a'); fill(s, (x, y) => { if (y < 36 || y > 58) return null; const t = (y - 36) / 22, hw = 26 * Math.sqrt(1 - t * t * .8) - t * 6; return Math.abs(x - 32) <= hw ? [(x - 32) / 26, t] : null; }, b, (a) => cyl(a)); for (let x = 12; x <= 52; x++) if (x % 6 < 2) s.tone(x, 44, b, 4); },
+    s => { const o = rp('#ece0bc'); rell(s, 32, 36, 25, 6, 0, o, { wob: [.04, 9, 1] }); speck(s, o, 6, 1, 7); },
+    s => { const h = rp('#e8a830', { gl: .8 }); curve(s, [[18, 36], [24, 33], [32, 35], [38, 37], [44, 35]], '#e8a830'); E(s, 26, 37, 2.4, 1.4, h); for (const [x, y] of [[20, 38], [44, 34], [36, 33]]) E(s, x, y, 1.8, 1.8, rp('#5a3a8a')); },
+    loose(s => { for (const pts of [[[20, 26], [18, 20], [21, 14]], [[30, 24], [32, 18], [29, 11]]]) curve(s, pts, '#c8c4d8'); px(s, [[19, 37], [43, 33], [35, 32]], '#c8b8f0'); px(s, [[14, 46], [14, 48], [15, 50]], '#a8b8d8'); })),
   /* a cabbage head: dark outer leaves cupping a pale crisp heart, every leaf veined */
   crop_cabbage: () => layers(
     s => { const d = rp('#2f7a34'); E(s, 16, 42, 13, 12, d); E(s, 48, 42, 13, 12, d); E(s, 32, 49, 18, 9, d); },
@@ -57148,6 +57312,36 @@ Object.assign(PLANT, {
       loose(s => { soilBits(s); for (const [x, y] of [[24, 15], [38, 13], [48, 22], [14, 24], [31, 24]]) flower5(s, x, y, '#ffd060', '#e08a18', '#c88a18'); })) },
   rosehead: cabbage('#e07a98', '#6aaa4e', '#ffd0dc'),
   honeyberry: berries('#f0b030', '#7aa83e', '#8a5a18') });
+/* ---------- pepper: a vine climbing a stake, heart-shaped leaves; ready, hanging spikes of berries turning red ---------- */
+const pepperVine = (s, top) => { const pole = rp('#9a7448'), g = rp('#3e8a36'), g2 = rp('#55a044'), sg = rp('#4a7a30');
+  for (let y = top - 2; y <= 50; y++) { s.tone(31, y, pole, 3); s.tone(32, y, pole, 2); s.tone(33, y, pole, 1); }
+  stem(s, [[32, 49], [28, 42], [35, 34], [29, 26], [34, top + 4]], sg);
+  for (const [x, y, a] of [[27, 42, -2.6], [36, 35, -.5], [28, 27, -2.5], [35, top + 6, -.6], [25, 34, -2.9], [38, 44, -.2]].filter(p => p[1] > top)) { leaflet(s, x, y, a, 10, 4.2, y % 2 ? g : g2); } };
+const spike = (s, x, y, n, ripe) => { for (let k = 0; k < n; k++) { const c = rp(!ripe ? '#7ab040' : k < n / 2 ? '#c8302a' : k < n - 1 ? '#e0602a' : '#8ab040'); rell(s, x - 1, y + k * 2.4, 1.6, 1.4, 0, c); rell(s, x + 1.4, y + 1.2 + k * 2.4, 1.6, 1.4, 0, c); } };
+const pepper = {
+  young: () => layers(soil, s => pepperVine(s, 22), loose(soilBits)),
+  ripe: () => layers(soil, s => pepperVine(s, 12), s => { spike(s, 24, 30, 6, true); spike(s, 40, 22, 6, true); spike(s, 22, 44, 3, true); spike(s, 41, 38, 5, true); },
+    loose(s => { soilBits(s); for (const [x, y] of [[23, 31], [39, 23], [40, 39]]) { s.fix(x, y, '#ffd0c0'); } s.fix(32, 9, '#c8a070'); })) };
+/* ---------- oats: a tuft of blades; ready, tall straw with nodding heads of hanging spikelets ---------- */
+const oatTuft = (s, n, h, lean) => { const g = rp('#5a9a3e'), g2 = rp('#6aac48');
+  for (let i = 0; i < n; i++) { const x = 12 + i * (40 / (n - 1)), a = -1.57 + (i - (n - 1) / 2) * lean; leaflet(s, x, 49, a, h * (.75 + (i % 3) * .12), 2, i % 2 ? g : g2); } };
+const oats = {
+  young: () => layers(soil, s => oatTuft(s, 8, 26, .14), loose(soilBits)),
+  ripe: () => layers(soil, s => oatTuft(s, 7, 16, .2),
+    s => { const st = rp('#c8b060'), h = rp('#e8d898'); for (const [x, top] of [[14, 12], [24, 6], [34, 4], [44, 8], [52, 14]]) { stem(s, [[x, 49], [x + 1, top]], st);
+      for (let k = 0; k < 4; k++) { const y = top + 3 + k * 5; for (const d of [-1, 1]) { stem(s, [[x + 1, y], [x + 1 + d * 4, y + 3]], st); rell(s, x + 1 + d * 4.6, y + 6, 1.4, 2.8, d * .25, h); } } } },
+    loose(s => { soilBits(s); for (const [x, y] of [[19, 11], [29, 6], [39, 9], [49, 13]]) s.fix(x, y, '#fff4c8'); })) };
+/* ---------- flax: slender upright stalks with fine leaves; ready, sky-blue flowers and round seed bolls ---------- */
+const flaxStalks = (s, top, n) => { const sg = rp('#5a9a40'), g = rp('#6aac48');
+  for (let i = 0; i < n; i++) { const x = 14 + i * (36 / (n - 1)), t = top + (i % 3) * 4; stem(s, [[x, 49], [x + (i % 2 ? 1 : -1), t]], sg);
+    for (let y = 44; y > t + 4; y -= 6) leaflet(s, x, y, i % 2 ? -.6 : -2.5, 5, 1.2, g); } };
+const flax = {
+  young: () => layers(soil, s => flaxStalks(s, 26, 7), loose(soilBits)),
+  ripe: () => layers(soil, s => flaxStalks(s, 10, 8),
+    s => { const b = rp('#7a9ae0'), boll = rp('#c8a858'); for (let i = 0; i < 8; i++) { const x = 14 + i * (36 / 7) + (i % 2 ? 1 : -1), y = 10 + (i % 3) * 4; if (i % 3 === 1) rell(s, x, y - 1, 2.4, 2.4, 0, boll);
+      else for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 - Math.PI / 2; rell(s, x + Math.cos(a) * 2.4, y - 2 + Math.sin(a) * 2.4, 1.8, 1.8, 0, b); } } },
+    loose(s => { soilBits(s); for (let i = 0; i < 8; i++) if (i % 3 !== 1) { const x = 14 + i * (36 / 7) + (i % 2 ? 1 : -1), y = 10 + (i % 3) * 4; s.fix(x, y - 2, '#f8e880'); } })) };
+Object.assign(PLANT, { pepper, oats, flax });
 const STAGE = { 0: () => layers(soil, loose(s => { soilBits(s); sown(s); })), 1: sprout };
 A.PLANT_BIG = PLANT;
 /* null where the crop has no big drawing yet: the plot then shows its small one */
@@ -58594,6 +58788,53 @@ Object.assign(UI.DO,{
 })();
 
 {const Q=window.DQ,UI=Q.ui;const go0=Q.go;Q.go=(v,...r)=>{if(v==='farming'&&UI.view!=='farming'&&Q.skillUnlocked&&Q.skillUnlocked('farming')){const F=Q.S.farm,ripe=F.plots.filter(Q.plotRipe).length,prod=F.animals.filter(a=>a&&a.stored>0).length,inPens=['pens','animals'].includes(UI.estateSection);if(inPens&&!prod&&ripe)UI.estateSection='fields';else if(!inPens&&!ripe&&prod)UI.estateSection='pens';}return go0(v,...r);};}
+
+</script>
+<script>
+/* The farm's Processing tab (owner, 18 Dec 2026, Step 4): a third section beside Crops & fields and Livestock &
+   pasture, from Farming 3. It is Farming's recipe list read left to right like Crafting's (UI.V.recipes('farming'),
+   the Processing bench), with the bench's work scene while a recipe runs. The recipes and items are in
+   js/farm_processing_data.js. Left out, the farm keeps its two sections. */
+(() => {
+const Q = window.DQ, D = Q && Q.data, UI = Q && Q.ui; if (!D || !UI || !UI.V || !UI.V.farming || !UI.V.recipes) return;
+const { esc } = Q;
+const LVL = () => Math.min(...(D.RLIST.farming || []).map(r => r.lvl).concat(99));
+const open = () => Q.skillUnlocked('farming') && Q.lvl('farming') >= LVL();
+const running = () => Q.act && Q.act.kind === 'recipe' && (D.RECIPES[Q.act.id] || {}).skill === 'farming';
+const ready = () => (D.RLIST.farming || []).filter(r => Q.recipeLvlOk(r) && Q.recipeDiscovered(r) && Q.canMake(r)).length;
+const button = on => { const lock = !open(), n = ready();
+  return `<button class="btn ${on ? 'on' : ''}" data-do="estatesection" data-a="process" aria-pressed="${on}" ${lock ? `aria-disabled="true" data-tip="text:${esc(`Processing opens at Farming ${LVL()}`)}"` : ''}>${Q.itemIco(D.ITEMS.ground_pepper)}<span><b>Processing</b></span>${lock ? `<em class="est-count est-lock">${Q.ico('lock')}<i>Lv ${LVL()}</i></em>` : running() ? '<em class="est-count" aria-label="working"><i>Working</i></em>' : n ? `<em class="est-count" aria-label="${n} ready">${n}<i>ready</i></em>` : ''}</button>`; };
+
+const farming0 = UI.V.farming;
+UI.V.farming = () => {
+  const proc = UI.estateSection === 'process' && open();
+  if (UI.estateSection === 'process' && !proc) UI.estateSection = 'fields';
+  const sec = UI.estateSection; if (proc) UI.estateSection = 'fields';
+  let h; try { h = farming0(); } finally { UI.estateSection = sec; }
+  if (!h.includes('estate-section-tabs')) return h;
+  const t = document.createElement('template'); t.innerHTML = h;
+  const tabs = t.content.querySelector('.estate-section-tabs'); if (!tabs) return h;
+  if (proc) for (const b of tabs.querySelectorAll('.btn')) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }
+  tabs.insertAdjacentHTML('beforeend', button(proc));
+  const mob = t.content.querySelector('.estate-mobile-tabs'); if (mob && open()) mob.insertAdjacentHTML('beforeend', `<button class="btn sm ${proc ? 'on' : ''}" data-do="estatesection" data-a="process" aria-pressed="${proc}">${Q.itemIco(D.ITEMS.ground_pepper)}Processing</button>`);
+  if (!proc) return t.innerHTML;
+  /* the bench: the farm's header with its tabs, then the recipe page as any skill's (its workspace sits directly in
+     the page, where the left-to-right layout is styled) */
+  const est = t.content.querySelector('.farm-estate'); if (!est) return t.innerHTML;
+  for (const el of est.querySelectorAll('.estate-actions')) el.remove();
+  const keep = est.querySelector('.estate-controls');
+  return `<div class="farm-estate farm-processing" data-section="process">${keep ? keep.outerHTML : ''}</div>${UI.V.recipes('farming').replace(/<section data-reference="true"[\s\S]*$/, '')}`;
+};
+
+/* the third section: the farm's own switch knows two; this one only redraws */
+const sec0 = UI.DO.estatesection;
+UI.DO.estatesection = a => { if (a !== 'process') return sec0(a);
+  if (!open()) return Q.toast(`Processing opens at Farming ${LVL()}`, true);
+  UI.farmMarket = false; UI.estateSection = 'process'; Q.sfx && Q.sfx('tab'); UI.render(false);
+  document.querySelector('.estate-section-tabs [data-a="process"]')?.focus({ preventScroll: true }); };
+/* coming back to the farm while the bench is working opens the bench */
+const go0 = Q.go; Q.go = (v, ...r) => { if (v === 'farming' && running() && open()) UI.estateSection = 'process'; return go0(v, ...r); };
+})();
 
 </script>
 <script>
@@ -63138,7 +63379,7 @@ const specKey = act => {
   if (k === 'course') { const c = D.ATH && D.ATH[String(act.id).split(':')[0]]; return c ? c.spec : null; }
   if (k === 'recipe') { const r = D.RECIPES[act.id]; if (!r) return null;
     if (r.skill === 'smithing') return /^smelt/.test(r.id) ? 'smelt' : 'forge';
-    return { cooking: 'cook', crafting: 'stitch', carpentry: 'saw', magic: 'runes', enchanting: 'engrave', herbalism: 'grind', exploration: 'survey' }[r.skill] || null; }
+    return { cooking: 'cook', crafting: 'stitch', carpentry: 'saw', magic: 'runes', enchanting: 'engrave', herbalism: 'grind', exploration: 'survey', farming: 'grind' /* the farm's processing bench: drying, rolling, pressing at the mortar */ }[r.skill] || null; }
   return null;
 };
 const specFor = act => { const k = specKey(act); return k ? Object.assign({ id: k }, SPEC[k]) : null; };
@@ -67983,7 +68224,7 @@ window.DQ.data.SAILING_LADDER = [
       [1,'Act on the verdict','Use the lure it liked again, or try another if it turned up its nose.'],20,40,50,
       [50,'Try a new lure','Bigger animals have their own tastes. Cook a lure you haven’t tried and test it on them.'],70,99],
     cooking: [
-      [1,'Season for practice','Pepper: more XP, more burnt food. Plain: neither.'],
+      [1,'Season for practice','Pepper: more XP for one ground pepper a dish. Plain: neither.'],
       [10,'Season for healing','Herbs: the food heals more, but takes longer to cook.'],20,
       [30,'Pack a travel meal','Cook a meal for the road. Only one travel meal works at a time, so pick the one that suits.'],50,60,70,99],
     smithing: [
@@ -68805,10 +69046,17 @@ DQ.depthCompost = () => { if (DQ.forecasting || !DQ.skillUnlocked('farming')) re
   say(`You dig compost into plot ${at + 1}.`, '');
   return at;
 };
-/* ---------- Cooking's seasoning: herbs (the food you eat heals more, cooking is slower) or pepper (more XP, more burning) ---------- */
-D.DEPTH_SEASONING = [{ id: 'plain', name: 'Plain', note: 'Just salt' }, { id: 'herbs', name: 'Herbs', note: 'Food heals more, slower cooking', heal: .03, speed: -.10 }, { id: 'pepper', name: 'Pepper', note: 'More XP, burns more often', xp: 1.08, burn: .03 }];
+/* ---------- Cooking's seasoning: herbs (the food you eat heals more, cooking is slower) or pepper (more XP) ----------
+   Pepper (owner, 18 Dec 2026, Step 4): one ground pepper from the farm's processing bench a dish, Cooking XP +8% and
+   nothing else (it no longer burns more); with none held the dish cooks plain. */
+D.DEPTH_SEASONING = [{ id: 'plain', name: 'Plain', note: 'Just salt' }, { id: 'herbs', name: 'Herbs', note: 'Food heals more, slower cooking', heal: .03, speed: -.10 }, { id: 'pepper', name: 'Pepper', note: 'More XP, uses ground pepper', xp: 1.08, uses: 'ground_pepper' }];
 const seasoningOpen = id => id !== 'herbs' || reached('cooking', 'signature');
-const season = () => { const id = S() ? Z().season : null; return D.DEPTH_SEASONING.find(x => x.id === id && seasoningOpen(id)) || D.DEPTH_SEASONING[0]; };
+const seasonHeld = x => !x.uses || (DQ.have ? DQ.have(x.uses) : 0) > 0;
+const season = () => { const id = S() ? Z().season : null; return D.DEPTH_SEASONING.find(x => x.id === id && seasoningOpen(id) && seasonHeld(x)) || D.DEPTH_SEASONING[0]; };
+/* a dish cooked with pepper (not burnt) takes one ground pepper; the XP was already paid with it */
+{ const qev0 = DQ.qev; if (qev0) DQ.qev = (ev, key, n, ...r) => { const out = qev0(ev, key, n, ...r);
+  if (ev === 'cook' && S() && DQ.act && DQ.act.kind === 'recipe' && (D.RECIPES[DQ.act.id] || {}).skill === 'cooking') { const se = season(); if (se.uses && DQ.take) { DQ.take(se.uses, 1); if (!seasonHeld(se)) { DQ.fxDirty && DQ.fxDirty(); } } }
+  return out; }; }
 DQ.depthSeason = season;
 { const fx0 = DQ.fx; if (fx0) DQ.fx = () => { const f = fx0(); if (!f._depthSeason) { f._depthSeason = true; const se = season(); if (se.heal) f.heal = (f.heal || 0) + se.heal; if (se.burn) f.burn = (f.burn || 0) - se.burn; } return f; }; }
 
@@ -69010,8 +69258,8 @@ const rubbleHtml = key => { const z = Z(); return z.rubble && z.rubble.key === k
 const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) + rubbleHtml(key) : sk === 'research' ? eventHtml('research') : ''}${STYLE_SK[sk] ? '' : orderHtml(sk)}`;
 /* Cooking's seasoning: its own choice, separate from the method */
 const seasonHtml = sk => { if (sk !== 'cooking' || !DQ.skillUnlocked('cooking') || !UI.dropdown) return ''; const cur = season();
-  return `<div class="dp-methods dp-season" data-dpk="season">${UI.dropdown({ id: 'season-cooking', label: 'Seasoning', value: cur.id, act: { do: 'depthseason', a: 'cooking' },
-    options: D.DEPTH_SEASONING.filter(x => seasoningOpen(x.id)).map(x => ({ value: x.id, label: x.name, icon: DQ.artImage('icon', 'season_' + (x.id === 'plain' ? 'salt' : x.id), 16), note: x.note, tip: x.id === 'herbs' ? 'Herbs: the food you eat heals 3% more; cooking is 10% slower' : x.id === 'pepper' ? 'Pepper: Cooking XP +8%; burns 3% more often' : 'Plain: salt only, with standard Cooking XP and burn chance' })) })}</div>`; };
+  return `<div class="dp-methods dp-season" data-dpk="season">${UI.dropdown({ id: 'season-cooking', label: 'Seasoning', value: (D.DEPTH_SEASONING.find(x => x.id === Z().season && seasoningOpen(x.id)) || cur).id, act: { do: 'depthseason', a: 'cooking' },
+    options: D.DEPTH_SEASONING.filter(x => seasoningOpen(x.id)).map(x => ({ value: x.id, label: x.name, icon: DQ.artImage('icon', 'season_' + (x.id === 'plain' ? 'salt' : x.id), 16), note: x.uses && !seasonHeld(x) ? 'No ground pepper: cooks plain' : x.note, tip: x.id === 'herbs' ? 'Herbs: the food you eat heals 3% more; cooking is 10% slower' : x.id === 'pepper' ? `Pepper: Cooking XP +8%, using one ground pepper a dish. You have ${DQ.have('ground_pepper')}; with none, dishes cook plain.` : 'Plain: salt only, with standard Cooking XP and burn chance' })) })}</div>`; };
 /* Farming's compost: a button with what it uses, and the soil shown on each plot */
 const compostHtml = sk => { if (sk !== 'farming' || !DQ.skillUnlocked('farming')) return ''; const cost = DQ.depthCompostCost(), full = ((S().farm || {}).plots || []).every((p, i) => soilOf(i) >= soilLimit());
   return `<button class="btn sm dp-compost" data-dpk="soil" data-do="depthcompost" ${cost && !full ? '' : 'disabled'} data-tip="text:${esc(full ? 'Every plot’s soil is as rich as it gets.' : cost ? `Dig compost into your poorest plot (uses ${cost.old_bone ? 'an old bone' : 'two burnt dishes'}). Rich soil gives extra crops at harvest.` : 'Compost needs two burnt dishes or an old bone.')}">${condImg('soil')}<span><b>Compost</b><small>${fmt(DQ.have('burnt'))} burnt · ${fmt(DQ.have('old_bone'))} bones</small></span></button>`; };
@@ -69033,7 +69281,7 @@ UI.DO = UI.DO || {};
 const rerender = () => { if (UI.render) UI.render(false); };
 UI.DO.depthmethod = (sk, id) => { if (!D.DEPTH_METHODS[sk]) return; const m = id === 'standard' ? STD : methodsOf(sk).find(x => x.id === id); if (!m || !DQ.depthMethodOpen(sk, m)) return; Z().method[sk] = m.id;
   if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
-UI.DO.depthseason = (sk, id) => { if (!D.DEPTH_SEASONING.some(x => x.id === id && seasoningOpen(id)) || !DQ.skillUnlocked('cooking')) return; Z().season = id; DQ.fxDirty && DQ.fxDirty(); if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
+UI.DO.depthseason = (sk, id) => { if (!D.DEPTH_SEASONING.some(x => x.id === id && seasoningOpen(id)) || !DQ.skillUnlocked('cooking')) return; Z().season = id; DQ.fxDirty && DQ.fxDirty(); { const se = D.DEPTH_SEASONING.find(x => x.id === id); if (se && !seasonHeld(se)) DQ.toast && DQ.toast('No ground pepper yet, so dishes cook plain. Grind some at the farm’s processing bench.'); } if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
 UI.DO.depthcompost = () => { if (DQ.depthCompost() !== false) { DQ.sfx && DQ.sfx('wood'); rerender(); } };
 UI.DO.depthdeliver = sk => { if (DQ.depthDeliver(sk)) rerender(); };
 UI.DO.depthneworder = sk => { if (DQ.depthNewOrder(sk)) rerender(); };
@@ -69044,7 +69292,7 @@ UI.DO.depthdonate = id => { if (DQ.depthDonate(id)) { DQ.toast && DQ.toast(`${nm
 const PAGE_KIND = { fish: 1, wood: 1, mine: 1, thieve: 1, hunt: 1, sail: 1, recipe: 1, capture: 1, train: 1, drill: 1, alch: 1 };
 UI.activityPreparation = (sk, kind, choice) => {
   const key = PAGE_KIND[kind] && DQ.depthKey({ kind, id: choice.id });
-  const methods = sk === 'magic' && kind !== 'alch' ? '' : UI.depthBlock(key && skillOfKey(key) || sk, key, { part: 'choices' });
+  const methods = sk === 'magic' && kind !== 'alch' || sk === 'farming' && kind === 'recipe' ? '' : UI.depthBlock(key && skillOfKey(key) || sk, key, { part: 'choices' });
   const controls = (choice.preparation || '') + methods + (UI.skillFirstAction?.(sk, kind, choice) || '');
   return controls ? `<div class="activity-preparation" aria-label="Activity preparation">${controls}</div>` : '';
 };
@@ -69244,7 +69492,7 @@ const restore = before => { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); D
 const addItem = (id, o) => { if (!D.ITEMS[id]) D.ITEMS[id] = Object.assign({ id, buy: 0 }, o); return D.ITEMS[id]; };
 const addRecipe = r => DQ.depthAddRecipe && DQ.depthAddRecipe(r);
 /* the uses the every-item-has-a-use rule counts (tests/item-uses.cjs reads D.DEPTH_USES) */
-const USES = D.DEPTH_USES = { bait: {}, pots: {} };
+const USES = D.DEPTH_USES = { bait: {}, pots: {}, season: { ground_pepper: 1 } }; /* Cooking's Pepper seasoning spends one a dish (js/depth.js) */
 
 /* ================= grades carry into making ================= */
 D.DEPTH_GRADE_PTS = { fine: 3, prize: 8, cap: 20 };
@@ -72027,6 +72275,7 @@ UI.DO.voyagefit = fit => {
   const boatFor = id => D.BOATS.find(([boat]) => boat === id);
   const dockOpen = () => Q.skillUnlocked('sailing') || !!Q.S.towns?.saltmere?.visited;
 
+  const options = item => [item, ...((D.SUBSTITUTE || {})[item] || [])], held = item => options(item).reduce((n, o) => n + Q.have(o), 0);
   function partsFor(id) {
     if (id === 'boat_skiff') return [
       { name: 'Hull', item: 'plank_normal', count: 8 },
@@ -72044,10 +72293,12 @@ UI.DO.voyagefit = fit => {
     const parts = partsFor(id), part = parts[index];
     if (!part) return false;
     const counts = Q.S.shipyard?.[id] || [];
-    const amount = Math.min(part.count - (counts[index] || 0), Q.have(part.item));
+    const opts = options(part.item), amount = Math.min(part.count - (counts[index] || 0), held(part.item));
     if (amount <= 0) return false;
     const before = JSON.parse(JSON.stringify(Q.S));
-    if (!Q.take(part.item, amount)) return false;
+    /* the named material first, then what stands in for it (an oiled plank for willow, D.SUBSTITUTE) */
+    let left = amount; for (const o of opts) { const n = Math.min(left, Q.have(o)); if (n > 0 && !Q.take(o, n)) { Q.S = before; return false; } left -= n; }
+    if (left > 0) { Q.S = before; return false; }
     const yard = Q.S.shipyard ||= {};
     yard[id] = [...counts];
     yard[id][index] = (counts[index] || 0) + amount;
@@ -72251,8 +72502,8 @@ UI.DO.voyagefit = fit => {
       return `<button class="yard-hull ${id === boat ? 'on' : ''}" aria-pressed="${id === boat}" data-do="yardhull" data-a="${boat}"><img src="${pic.toDataURL()}" width="${pic.width * 3}" height="${pic.height * 3}" alt=""><b>${Q.esc(label)}</b><small>${own ? 'Moored ✓' : started ? 'Under construction' : Q.lvl('sailing') >= lvl ? 'Not started' : `Sailing ${lvl}`}</small></button>`; }).join('');
     const rows = partsFor(id).map(({ item, name: part, count }, i) => {
       const fitted = Q.have(id) ? count : Q.S.shipyard?.[id]?.[i] || 0;
-      const available = Math.min(count - fitted, Q.have(item));
-      return `<div class="phead yard-part"><span>${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)} · ${Q.esc(D.ITEMS[item].name)} · ${fitted}/${count} fitted <small>· ${Q.have(item)} / ${count-fitted} in pack · Used</small></span><span class="btnrow">${fitted < count ? UI.routeChip?.(item) || '' : ''}${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
+      const available = Math.min(count - fitted, held(item));
+      return `<div class="phead yard-part"><span>${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)} · ${Q.esc(D.ITEMS[item].name)} · ${fitted}/${count} fitted <small>· ${held(item)} / ${count-fitted} in pack · Used</small></span><span class="btnrow">${fitted < count ? UI.routeChip?.(item) || '' : ''}${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
     }).join('');
     const drawing = Q.pixelArt.townBoat(selected[2], selected[6]);
     const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');

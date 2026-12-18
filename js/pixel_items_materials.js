@@ -407,16 +407,17 @@ function barSprite(s, id) {
 }
 
 /* ---------- planks: a short stack of sawn boards, each wood with its own count and binding ---------- */
-const PLANK = { normal: [3, null], oak: [3, 'rope'], willow: [2, 'rope'], maple: [3, 'iron'], yew: [4, 'iron'], magic: [3, 'gold'], elder: [4, 'gold'] };
+const PLANK = { oiled: [3, 'twine'], normal: [3, null], oak: [3, 'rope'], willow: [2, 'rope'], maple: [3, 'iron'], yew: [4, 'iron'], magic: [3, 'gold'], elder: [4, 'gold'] };
 function plankSprite(s, w) {
-  const wd = LOG[w] || LOG.normal, b = rp(mix(wd.end, wd.bark, .35)), [n, band] = PLANK[w] || [3, null];
+  const wd = w === 'oiled' ? { end: '#c88a40', bark: '#5a2e14' } : LOG[w] || LOG.normal, b = rp(mix(wd.end, wd.bark, .35)), [n, band] = PLANK[w] || [3, null];
   for (let i = 0; i < n; i++) { const y = 13 - i * 3, x0 = 1 + (i % 2), x1 = 14 - ((i + 1) % 2);
     s.rect(x0, y - 2, x1 - x0 + 1, 3, b);
     for (let x = x0; x <= x1; x++) { s.tone(x, y - 2, b, 3); s.tone(x, y, b, 1); }
     s.tone(x0, y - 1, b, 4); s.fix(x0 + 3 + i, y - 1, b.lo); s.fix(x1 - 4 - i, y - 1, b.lo); s.fix(x1, y - 1, b.lo); }
   if (w === 'magic') [[4, 3], [11, 5], [7, 9]].forEach(([x, y]) => s.fix(x, y, '#f0e4ff'));
   if (w === 'elder') s.fix(8, 3, '#f8ffe8');
-  if (band) { const c = band === 'rope' ? rp('#d9b45a') : band === 'iron' ? metal('#9aa3ad') : metal('#e6b84a'); const top = 14 - n * 3; for (const x of [4, 11]) { s.line(x, top, x, 14, c); s.tone(x, top, c, 4); } }
+  if (w === 'oiled') for (const [x, y] of [[3, 4], [4, 4], [6, 7], [10, 10], [11, 10]]) s.fix(x, y, '#ffe8a0');
+  if (band) { const c = band === 'twine' ? rp('#b8c4a0') : band === 'rope' ? rp('#d9b45a') : band === 'iron' ? metal('#9aa3ad') : metal('#e6b84a'); const top = 14 - n * 3; for (const x of [4, 11]) { s.line(x, top, x, 14, c); s.tone(x, top, c, 4); } }
 }
 
 /* ---------- gems: each its own cut, a facet pattern and a glint ---------- */

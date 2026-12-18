@@ -298,7 +298,7 @@ function barBig(k) {
 }
 
 /* ---------- planks: a stack of sawn boards, each wood with its own count and binding ---------- */
-const PLANK = { normal: [3, null], oak: [3, 'rope'], willow: [2, 'rope'], maple: [3, 'iron'], yew: [4, 'iron'], magic: [3, 'gold'], elder: [4, 'gold'] };
+const PLANK = { oiled: [3, 'twine'], normal: [3, null], oak: [3, 'rope'], willow: [2, 'rope'], maple: [3, 'iron'], yew: [4, 'iron'], magic: [3, 'gold'], elder: [4, 'gold'] };
 function board(s, R, Eg, x0, yB, len, th, dep, seed) {
   const dx = dep * .6, dy = -dep;
   fill(s, [[x0 + len, yB], [x0 + len + dx, yB + dy], [x0 + len + dx, yB + dy - th], [x0 + len, yB - th]], Eg, (x, y) => { const r = Math.hypot(x - (x0 + len + dx * .5), (y - (yB - th + dy * .5)) * 1.6); return (r % 3) < 1 ? 1 : 2; });
@@ -307,18 +307,19 @@ function board(s, R, Eg, x0, yB, len, th, dep, seed) {
   const kx = Math.round(x0 + 10 + hsh(seed, 1) * (len - 20)); s.tone(kx, yB - th + dy / 2, R, 1); s.tone(kx + 1, yB - th + dy / 2, R, 1);
 }
 function plankBig(w) {
-  const wd = LOG[w], col = mix(wd.end, wd.bark, .35), R = rp(col), Eg = rp(mix(col, '#fff2c8', .22)), [n, band] = PLANK[w], th = 6, dep = 12, len = 44, ls = [];
+  const wd = w === 'oiled' ? { end: '#c88a40', bark: '#5a2e14' } : LOG[w], col = mix(wd.end, wd.bark, .35), R = rp(col), Eg = rp(mix(col, '#fff2c8', .22)), [n, band] = PLANK[w], th = 6, dep = 12, len = 44, ls = [];
   const yB = i => 58 - i * th, x0 = i => 5 + (i % 2) * 3;
   for (let i = 0; i < n; i++) ls.push(s => board(s, R, Eg, x0(i), yB(i), len, th, dep, i + w.length));
   const top = yB(n - 1) - th;
-  if (band) { const C = band === 'rope' ? rp('#d9b45a') : band === 'iron' ? metal('#9aa3ad') : metal('#e6b84a');
+  if (band) { const C = band === 'twine' ? rp('#b8c4a0') : band === 'rope' ? rp('#d9b45a') : band === 'iron' ? metal('#9aa3ad') : metal('#e6b84a');
     for (const bx of [14, 38]) ls.push(s => { s.rect(bx, top, 3, 58 - top + 1, C); s.poly([[bx, top], [bx + 3, top], [bx + 3 + dep * .6, top - dep], [bx + dep * .6, top - dep]], C);
-      retone(s, C, (x, y) => band === 'rope' ? ((x + y) % 3 === 0 ? 1 : x === bx ? 3 : 2) : x === bx ? 4 : x === bx + 1 ? 3 : 1); });
-    ls.push(loose(s => { if (band === 'rope') { px(s, [[40, top - 1], [41, top - 2], [42, top - 2], [43, top - 1], [44, top]], '#a8843a'); s.line(43, top, 46, top + 5, null, '#d9b45a'); }
+      retone(s, C, (x, y) => band === 'rope' || band === 'twine' ? ((x + y) % 3 === 0 ? 1 : x === bx ? 3 : 2) : x === bx ? 4 : x === bx + 1 ? 3 : 1); });
+    ls.push(loose(s => { if (band === 'twine') px(s, [[40, top - 1], [41, top - 2], [43, top - 1]], '#8a9a70'); else if (band === 'rope') { px(s, [[40, top - 1], [41, top - 2], [42, top - 2], [43, top - 1], [44, top]], '#a8843a'); s.line(43, top, 46, top + 5, null, '#d9b45a'); }
       else for (const bx of [14, 38]) for (let i = 0; i < n; i++) { s.fix(bx + 1, yB(i) - 3, C.out); s.fix(bx + 1, yB(i) - 4, C.gl); } })); }
   if (w === 'magic') ls.push(loose(s => { for (const [x, y, k] of [[10, 20, 2], [52, 14, 1], [30, 26, 1], [58, 44, 1]]) star(s, x, y, k, '#b89aff', '#f0e4ff'); }));
   if (w === 'elder') ls.push(s => { const G = rp('#8ab05a'); s.line(52, top + 2, 55, top - 4, rp('#98a884')); s.poly([[55, top - 4], [60, top - 8], [58, top - 2]], G); s.poly([[54, top - 2], [50, top - 6], [53, top - 7]], G); },
     loose(s => px(s, [[57, top - 6], [51, top - 5]], '#c8e898')));
+  if (w === 'oiled') ls.push(loose(s => { for (const [x, y] of [[10, 50], [11, 50], [24, 44], [25, 44], [30, 38], [44, 51], [45, 51], [20, 56]]) s.fix(x, y, '#ffe8a0'); s.fix(53, 59, '#e0b030'); s.fix(53, 60, '#e0b030'); s.fix(53, 61, '#f0c848'); }));
   if (w === 'normal') ls.push(loose(s => { for (const [x, y] of [[58, 52], [59, 54], [57, 56], [60, 56], [54, 58]]) s.fix(x, y, '#e0c088'); }));
   return layers(ls);
 }

@@ -1035,6 +1035,13 @@ dated line to the history file.
   guide 1/5", "Catch 54 more · 4% faster"). Any new repeatable activity needs a topic and a truthful perk.
 - **Farming**: crops grow 4× longer than their base and give 6× XP (yields unchanged); farm plots say Plant <seed> /
   Growing · time / Harvest; farmhands earn 1/4 Guide progress per harvest or collection and no personal XP.
+- **Processing** (owner, 18 Dec 2026; `js/farm_processing_data.js`, `js/farm_processing.js`, `tests/farm-processing.cjs`):
+  pepper vines (Farming 3), oats (6) and flax (8) are crops; the farm's third tab, Processing (locked until Farming 3),
+  is Farming's own recipe list read left to right, paying Farming XP: dry pepper berries to peppercorns and grind them,
+  roll oats, thresh flax to flaxseed and fibre, press the seed to linseed oil. Porridge is cooked on Cooking's list.
+  Pepper seasoning is +8% Cooking XP and never burns, and each dish uses one ground pepper; with none held the dish
+  cooks plain. Carpentry oils a plain plank with linseed oil; an oiled plank counts as willow planks
+  (`D.SUBSTITUTE`) for the hearth, the boathouse and the Cog, and is asked for nowhere else.
 - **Pens** (owner, 11 Dec 2026; js/farm_pens.js, `tests/farm-pens.cjs`): three pens, each its own fenced yard drawn in
   code: the coop (2 animals) comes with the farm, the paddock (4) and the barnyard (6) are built (`D.BUILD.pen`: oak
   planks and iron bars, then yew planks and adamant bars). Any animal goes in any pen (`a.pen`, `DQ.penLayout`). The page

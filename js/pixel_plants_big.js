@@ -225,6 +225,36 @@ Object.assign(PLANT, {
       loose(s => { soilBits(s); for (const [x, y] of [[24, 15], [38, 13], [48, 22], [14, 24], [31, 24]]) flower5(s, x, y, '#ffd060', '#e08a18', '#c88a18'); })) },
   rosehead: cabbage('#e07a98', '#6aaa4e', '#ffd0dc'),
   honeyberry: berries('#f0b030', '#7aa83e', '#8a5a18') });
+/* ---------- pepper: a vine climbing a stake, heart-shaped leaves; ready, hanging spikes of berries turning red ---------- */
+const pepperVine = (s, top) => { const pole = rp('#9a7448'), g = rp('#3e8a36'), g2 = rp('#55a044'), sg = rp('#4a7a30');
+  for (let y = top - 2; y <= 50; y++) { s.tone(31, y, pole, 3); s.tone(32, y, pole, 2); s.tone(33, y, pole, 1); }
+  stem(s, [[32, 49], [28, 42], [35, 34], [29, 26], [34, top + 4]], sg);
+  for (const [x, y, a] of [[27, 42, -2.6], [36, 35, -.5], [28, 27, -2.5], [35, top + 6, -.6], [25, 34, -2.9], [38, 44, -.2]].filter(p => p[1] > top)) { leaflet(s, x, y, a, 10, 4.2, y % 2 ? g : g2); } };
+const spike = (s, x, y, n, ripe) => { for (let k = 0; k < n; k++) { const c = rp(!ripe ? '#7ab040' : k < n / 2 ? '#c8302a' : k < n - 1 ? '#e0602a' : '#8ab040'); rell(s, x - 1, y + k * 2.4, 1.6, 1.4, 0, c); rell(s, x + 1.4, y + 1.2 + k * 2.4, 1.6, 1.4, 0, c); } };
+const pepper = {
+  young: () => layers(soil, s => pepperVine(s, 22), loose(soilBits)),
+  ripe: () => layers(soil, s => pepperVine(s, 12), s => { spike(s, 24, 30, 6, true); spike(s, 40, 22, 6, true); spike(s, 22, 44, 3, true); spike(s, 41, 38, 5, true); },
+    loose(s => { soilBits(s); for (const [x, y] of [[23, 31], [39, 23], [40, 39]]) { s.fix(x, y, '#ffd0c0'); } s.fix(32, 9, '#c8a070'); })) };
+/* ---------- oats: a tuft of blades; ready, tall straw with nodding heads of hanging spikelets ---------- */
+const oatTuft = (s, n, h, lean) => { const g = rp('#5a9a3e'), g2 = rp('#6aac48');
+  for (let i = 0; i < n; i++) { const x = 12 + i * (40 / (n - 1)), a = -1.57 + (i - (n - 1) / 2) * lean; leaflet(s, x, 49, a, h * (.75 + (i % 3) * .12), 2, i % 2 ? g : g2); } };
+const oats = {
+  young: () => layers(soil, s => oatTuft(s, 8, 26, .14), loose(soilBits)),
+  ripe: () => layers(soil, s => oatTuft(s, 7, 16, .2),
+    s => { const st = rp('#c8b060'), h = rp('#e8d898'); for (const [x, top] of [[14, 12], [24, 6], [34, 4], [44, 8], [52, 14]]) { stem(s, [[x, 49], [x + 1, top]], st);
+      for (let k = 0; k < 4; k++) { const y = top + 3 + k * 5; for (const d of [-1, 1]) { stem(s, [[x + 1, y], [x + 1 + d * 4, y + 3]], st); rell(s, x + 1 + d * 4.6, y + 6, 1.4, 2.8, d * .25, h); } } } },
+    loose(s => { soilBits(s); for (const [x, y] of [[19, 11], [29, 6], [39, 9], [49, 13]]) s.fix(x, y, '#fff4c8'); })) };
+/* ---------- flax: slender upright stalks with fine leaves; ready, sky-blue flowers and round seed bolls ---------- */
+const flaxStalks = (s, top, n) => { const sg = rp('#5a9a40'), g = rp('#6aac48');
+  for (let i = 0; i < n; i++) { const x = 14 + i * (36 / (n - 1)), t = top + (i % 3) * 4; stem(s, [[x, 49], [x + (i % 2 ? 1 : -1), t]], sg);
+    for (let y = 44; y > t + 4; y -= 6) leaflet(s, x, y, i % 2 ? -.6 : -2.5, 5, 1.2, g); } };
+const flax = {
+  young: () => layers(soil, s => flaxStalks(s, 26, 7), loose(soilBits)),
+  ripe: () => layers(soil, s => flaxStalks(s, 10, 8),
+    s => { const b = rp('#7a9ae0'), boll = rp('#c8a858'); for (let i = 0; i < 8; i++) { const x = 14 + i * (36 / 7) + (i % 2 ? 1 : -1), y = 10 + (i % 3) * 4; if (i % 3 === 1) rell(s, x, y - 1, 2.4, 2.4, 0, boll);
+      else for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 - Math.PI / 2; rell(s, x + Math.cos(a) * 2.4, y - 2 + Math.sin(a) * 2.4, 1.8, 1.8, 0, b); } } },
+    loose(s => { soilBits(s); for (let i = 0; i < 8; i++) if (i % 3 !== 1) { const x = 14 + i * (36 / 7) + (i % 2 ? 1 : -1), y = 10 + (i % 3) * 4; s.fix(x, y - 2, '#f8e880'); } })) };
+Object.assign(PLANT, { pepper, oats, flax });
 const STAGE = { 0: () => layers(soil, loose(s => { soilBits(s); sown(s); })), 1: sprout };
 A.PLANT_BIG = PLANT;
 /* null where the crop has no big drawing yet: the plot then shows its small one */

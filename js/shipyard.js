@@ -7,6 +7,7 @@
   const boatFor = id => D.BOATS.find(([boat]) => boat === id);
   const dockOpen = () => Q.skillUnlocked('sailing') || !!Q.S.towns?.saltmere?.visited;
 
+  const options = item => [item, ...((D.SUBSTITUTE || {})[item] || [])], held = item => options(item).reduce((n, o) => n + Q.have(o), 0);
   function partsFor(id) {
     if (id === 'boat_skiff') return [
       { name: 'Hull', item: 'plank_normal', count: 8 },
@@ -24,10 +25,12 @@
     const parts = partsFor(id), part = parts[index];
     if (!part) return false;
     const counts = Q.S.shipyard?.[id] || [];
-    const amount = Math.min(part.count - (counts[index] || 0), Q.have(part.item));
+    const opts = options(part.item), amount = Math.min(part.count - (counts[index] || 0), held(part.item));
     if (amount <= 0) return false;
     const before = JSON.parse(JSON.stringify(Q.S));
-    if (!Q.take(part.item, amount)) return false;
+    /* the named material first, then what stands in for it (an oiled plank for willow, D.SUBSTITUTE) */
+    let left = amount; for (const o of opts) { const n = Math.min(left, Q.have(o)); if (n > 0 && !Q.take(o, n)) { Q.S = before; return false; } left -= n; }
+    if (left > 0) { Q.S = before; return false; }
     const yard = Q.S.shipyard ||= {};
     yard[id] = [...counts];
     yard[id][index] = (counts[index] || 0) + amount;
@@ -231,8 +234,8 @@
       return `<button class="yard-hull ${id === boat ? 'on' : ''}" aria-pressed="${id === boat}" data-do="yardhull" data-a="${boat}"><img src="${pic.toDataURL()}" width="${pic.width * 3}" height="${pic.height * 3}" alt=""><b>${Q.esc(label)}</b><small>${own ? 'Moored ✓' : started ? 'Under construction' : Q.lvl('sailing') >= lvl ? 'Not started' : `Sailing ${lvl}`}</small></button>`; }).join('');
     const rows = partsFor(id).map(({ item, name: part, count }, i) => {
       const fitted = Q.have(id) ? count : Q.S.shipyard?.[id]?.[i] || 0;
-      const available = Math.min(count - fitted, Q.have(item));
-      return `<div class="phead yard-part"><span>${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)} · ${Q.esc(D.ITEMS[item].name)} · ${fitted}/${count} fitted <small>· ${Q.have(item)} / ${count-fitted} in pack · Used</small></span><span class="btnrow">${fitted < count ? UI.routeChip?.(item) || '' : ''}${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
+      const available = Math.min(count - fitted, held(item));
+      return `<div class="phead yard-part"><span>${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)} · ${Q.esc(D.ITEMS[item].name)} · ${fitted}/${count} fitted <small>· ${held(item)} / ${count-fitted} in pack · Used</small></span><span class="btnrow">${fitted < count ? UI.routeChip?.(item) || '' : ''}${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
     }).join('');
     const drawing = Q.pixelArt.townBoat(selected[2], selected[6]);
     const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');
