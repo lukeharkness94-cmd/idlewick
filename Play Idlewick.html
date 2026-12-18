@@ -9279,6 +9279,21 @@ html.calm .encounter-arena>.cw-plan{animation:none!important;transition:none!imp
 .fv-inline-p{margin:0;font:400 var(--fs-body)/1.35 var(--f-body);color:#22262b}
 /* every Journal page is a tab all the time (owner, 18 Dec 2026): a wider gap starts each group */
 #subnav .subnav.journal .stab-group{margin-left:16px!important}
+/* the thing that earned a moment, small under its line (owner, 18 Dec 2026: the first field guide entry) */
+.unlock-moment .um-detail{display:flex;align-items:center;gap:12px;margin:4px 0 0;padding:6px 14px 6px 6px;border-radius:12px;background:rgba(10,12,16,.55);font:500 var(--fs-body)/1.3 Rubik,sans-serif;color:#f2e4c4}
+.unlock-moment .um-detail .um-detail-art{width:64px;height:64px;image-rendering:pixelated}
+/* dropdowns open with a little motion (owner, 18 Dec 2026; js/dropdown.js MOTION): the list unfolds from its button and
+   the options cascade in; transform and opacity only, nothing under calm or reduced motion */
+.lw-dd-list.lw-dd-anim{transform-origin:50% 0;animation:lw-dd-unfold var(--dd-unfold,150ms) cubic-bezier(.2,.8,.3,1) both}
+.lw-dd-list.lw-dd-anim.lw-dd-up{transform-origin:50% 100%}
+.lw-dd-list.lw-dd-anim .lw-dd-opt{animation:lw-dd-opt 140ms ease-out both;animation-delay:var(--dd-delay,0ms)}
+@keyframes lw-dd-unfold{from{transform:scaleY(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes lw-dd-opt{from{opacity:0;translate:0 -4px}to{opacity:1;translate:0 0}}
+html.calm .lw-dd-list.lw-dd-anim,html.calm .lw-dd-list.lw-dd-anim .lw-dd-opt{animation:none!important}
+@media (prefers-reduced-motion:reduce){.lw-dd-list.lw-dd-anim,.lw-dd-list.lw-dd-anim .lw-dd-opt{animation:none!important}}
+.bell-list.lw-dd-anim .bell-row{animation:lw-dd-opt 140ms ease-out both;animation-delay:var(--dd-delay,0ms)}
+html.calm .bell-list.lw-dd-anim .bell-row{animation:none!important}
+@media (prefers-reduced-motion:reduce){.bell-list.lw-dd-anim .bell-row{animation:none!important}}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -10109,16 +10124,8 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
 </style>
 <style>/* Project alternatives keep the shared control buffer. */
 .project-card .proj-line{row-gap:var(--ctl-gap,8px)}
-/* A named, selectable inbox keeps new choices reachable even on another catalogue tab. */
-#view .new-unlocks{flex:none;padding:12px;display:grid;gap:8px;margin-bottom:8px}
-#view .new-unlocks h2{margin:0;font:600 var(--fs-body) Rubik,sans-serif}
-#view .new-unlocks .btnrow{gap:var(--ctl-gap,8px)}
-.unlock-new-label,.unlock-new-badge{display:inline-block;background:#f2c94c;color:#1d1309;border-radius:4px;padding:2px 6px;font:600 var(--fs-sm)/1.3 Rubik,sans-serif;flex:none}
-.unlock-new-badge{margin:6px}
-#view .new-unlocks{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;margin-bottom:8px}
-#view .new-unlocks h2{font:600 var(--fs-sm)/1.3 Rubik,sans-serif}
-#view .new-unlocks .btnrow{margin:0;flex-wrap:wrap}
-#view .new-unlocks .btn{font-family:Rubik,sans-serif!important}
+/* one home for an unlock (owner, 18 Dec 2026): a small yellow dot on the row, its category tab and its rail row */
+.unlock-new-badge{display:inline-block;width:10px;height:10px;padding:0;margin:0 6px;border-radius:50%;background:#f2c94c;box-shadow:0 0 0 1.5px #2a1c10;flex:none;align-self:center;vertical-align:middle}
 </style>
 <style>@layer refinements{
 /* Desktop consistency review: readable ink on every light material, with breathing room for real actions. */
@@ -24700,6 +24707,15 @@ const onSkill = page => DQ.ui.view === page ||
   (DQ.ui.view === 'combat' && ['melee', 'ranged', 'magic'].includes(page)) ||
   (page === 'combat' && ['melee', 'ranged', 'magic', 'tower'].includes(DQ.ui.view));
 const pendingUnlocks = []; let unlockTimer = 0, pendingHero = null;
+/* systems waiting for their page: kept in memory for this hero (the dot is saved; a reload keeps the dot only) */
+const waiting = []; let waitHero = null;
+const ackShown = o => { if (DQ.ackUnlock) { if (o.key) DQ.ackUnlock(o.key); if (o.sysKey) DQ.ackUnlock(o.sysKey); } };
+const waitForPage = (o, page) => { if (waitHero !== DQ.S) { waitHero = DQ.S; waiting.length = 0; } DQ.markNewUnlock?.({ ...o, page });
+  const i = waiting.findIndex(w => w.o.key === o.key); if (i >= 0) waiting.splice(i, 1); waiting.push({ o, page }); };
+const arrive = () => { if (waitHero !== DQ.S || !waiting.length || !DQ.ui) return;
+  for (const w of waiting.slice()) if (onSkill(w.page)) { waiting.splice(waiting.indexOf(w), 1); ackShown(w.o); showUnlock({ ...w.o, localUnlock: true }); } };
+DQ.waitingUnlocks = () => waitHero === DQ.S ? waiting.map(w => w.o.key) : [];
+addEventListener('load', () => { const r0 = DQ.ui && DQ.ui.render; if (!r0) return; DQ.ui.render = (...a) => { const r = r0(...a); setTimeout(arrive, 0); return r; }; });
 const unlockBlocked = o => !!(modalEl || document.querySelector('#intro,.quest-reveal,body>.modal') || document.hidden || (DQ.unlockMomentOpen && DQ.unlockMomentOpen())
   || (!o.localUnlock && DQ.act && DQ.act.kind === 'fight' && DQ.ui && DQ.ui.view === 'combat') || (!o.localUnlock && DQ.ui && DQ.ui.view === 'combat' && (DQ.ui.stageOutroUntil || 0) > performance.now()) || !DQ.started);
 const pumpUnlocks = () => {
@@ -24760,9 +24776,12 @@ const notify = o => {
         announced = true;
       }
     }
-    if (announced && tier !== BIG && s.notify && DQ.unlockRevealsOn()) { markSilent(o); return; }
+    /* the level-up toast stays and names what opened (owner, 18 Dec 2026); the new things themselves only get a dot */
+    void announced;
   }
   if (tier === LOG) return;
+  /* a routine unlock (a new fish, rock or recipe) has one home: a dot on its row until it is picked (owner, 18 Dec 2026) */
+  if (o.levelReward) { markSilent(o, true); return; }
   if (tier === BIG) {
     const k = o.key || '', id = k.startsWith('unlock:') ? k.slice(7) : k.startsWith('feature:') ? k.slice(8) : null;
     if (id && !o.levelReward) {
@@ -24770,14 +24789,13 @@ const notify = o => {
       if (DQ.S.tut?.done) delete DQ.S.tut.done['lesson:' + id];
     }
     const row = DQ.noteRow(o); if (row && row.ribbon && !o.ribbon) o.ribbon = row.ribbon;
-    const sys = sysOpened(o); if (sys && !o.sysName) { const id = sysIdOf(sys); o.sysName = DQ.depthSysName ? DQ.depthSysName(id) : sys.name; o.name = o.sysName; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; if (DQ.depthGuideLine) o.line = DQ.depthGuideLine(o.skill, id) || o.line; DQ.markNewUnlock?.({...o, key:'sysopen:' + o.skill + ':' + id}); }
+    const sys = sysOpened(o); if (sys && !o.sysName) { const id = sysIdOf(sys); o.sysName = DQ.depthSysName ? DQ.depthSysName(id) : sys.name; o.name = o.sysName; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; if (DQ.depthGuideLine) o.line = DQ.depthGuideLine(o.skill, id) || o.line; o.sysKey = 'sysopen:' + o.skill + ':' + id; DQ.markNewUnlock?.({...o, key:o.sysKey}); }
     if (s.notify && DQ.unlockRevealsOn()) {
       const page = unlockPage(o);
-      if (page && !onSkill(page)) {
-        const card = { ...o, sideUnlock: true, title: o.sysName || o.title };
-        if (document.hidden || DQ.holdNotes || nowLive() >= MAX_NOW) queue.push(card);
-        else showNote(card);
-      } else showUnlock({ ...o, localUnlock: !!page });
+      /* a system opened while you are elsewhere waits for you (owner, 18 Dec 2026): a dot on its rail row, and the moment
+         plays when you next open its page */
+      if (page && !onSkill(page)) { markSilent(o, true); waitForPage(o, page); }
+      else { ackShown(o); showUnlock({ ...o, localUnlock: !!page }); }
     } else { markSilent(o); if (/^boss:/.test(k) && DQ.releaseBossHold) setTimeout(DQ.releaseBossHold, 0); }
     return;
   }
@@ -24819,6 +24837,8 @@ DQ.openBell = () => {
   DQ.unreadNotes = 0; const L = DQ.noteLog; /* the full history: urgent notes too (owner, 7 Dec 2026) */
   const body = L.length ? `<div class="bell-list">${L.map((e, i) => { const o = e.o, a = inferActions(o)[0]; return `<div class="bell-row ${e.silent ? 'quiet' : ''}" style="--c:${o.col || '#d8a64a'}"><span class="n-ic">${DQ.data.ITEMS[o.icon] ? DQ.itemIco(DQ.data.ITEMS[o.icon]) : DQ.data.SK[o.icon] && DQ.artImage ? DQ.artImage('skill', o.icon, 32, '', '') : ico(o.icon || 'star')}</span><div class="bell-t"><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.kind === 'loot' ? o.text : trunc(o.text, 190))}</span>` : ''}<small>${ago(e.t)}</small></div>${a ? `<button class="btn sm" data-i="${i}">${esc(a.label)}</button>` : ''}</div>`; }).join('')}</div>` : (DQ.ui && DQ.ui.emptyState ? DQ.ui.emptyState('inkpot', 'Quiet so far. Suspiciously quiet.', 'Routine progress and finds will be listed here.', 'sm') : '<p class="dim" style="margin:0">Nothing yet. Routine progress and finds will be listed here.</p>');
   DQ.modal({ title: 'Recent activity', wide: true, body, actions: [{ label: 'Close', primary: true }] });
+  /* the rows cascade in like a dropdown's options (owner, 18 Dec 2026; css/hearthside.css), all in by 0.12 s */
+  { const list = document.querySelector('.bell-list'); if (list) { list.querySelectorAll('.bell-row').forEach((r, i) => r.style.setProperty('--dd-delay', Math.min(i * 20, 120) + 'ms')); list.classList.add('lw-dd-anim'); } }
   $$('.bell-row .btn').forEach(b => b.onclick = () => { const e = L[+b.dataset.i], a = e && inferActions(e.o)[0]; DQ.closeModal(); a && a.fn && a.fn(); });
 };
 /* Every notification gets somewhere to go. Explicit actions win; otherwise infer from what it is about. */
@@ -27334,13 +27354,18 @@ DQ.playtestReport = () => {
 (() => {
 const DQ = window.DQ, D = DQ.data, S = () => DQ.S;
 const STEPS = D.MASTERY_STEPS = [25, 100, 300, 750, 1500];
+/* the first entry's moment says what opened and why (owner, 18 Dec 2026): headline "Field guide unlocked", what the hero
+   did to earn it and what the guide tracks; the thing itself is a small picture underneath */
+const PAST = { Catch: 'caught', Chop: 'chopped', Mine: 'mined', Pick: 'picked', Harvest: 'harvested', Collect: 'collected', Brew: 'brewed', Sail: 'sailed', 'Set traps': 'set traps at', Defeat: 'defeated', Practise: 'practised', Cook: 'cooked', Smith: 'smithed', Craft: 'crafted', Enchant: 'enchanted', Build: 'built', Make: 'made', Smelt: 'smelted' };
 const guideFirst = (kind, id) => { const a = { kind, id }, name = DQ.mastName(kind, id) || id;
-      const verb = DQ.mastVerb(a.kind, a.id).toLowerCase();
-      DQ.notify({ kind: 'unlock', key: 'feature:guide-first', icon: 'book', col: '#f3d58a', title: 'Your field guide', name: (D.NODE[a.kind + ':' + a.id] || {}).name || (a.kind === 'recipe' && D.RECIPES[a.id] ? D.RECIPES[a.id].name : name),
-        text: `Your first field guide entry. Every time you ${verb} it, you learn more and get quicker at it.`, sound: false,
+      const verb = DQ.mastVerb(a.kind, a.id), done = PAST[verb] || (verb.toLowerCase() + 'ed');
+      const thing = (D.NODE[a.kind + ':' + a.id] || {}).name || (a.kind === 'recipe' && D.RECIPES[a.id] ? D.RECIPES[a.id].name : name);
+      const art = a.kind === 'recipe' && D.RECIPES[a.id] ? { kind: 'item', id: Object.keys(D.RECIPES[a.id].out)[0] } : { kind: a.kind, id: a.id };
+      DQ.notify({ kind: 'unlock', key: 'feature:guide-first', icon: 'guide', col: '#f3d58a', title: 'Field guide unlocked', name: 'Field guide unlocked', ribbon: 'New feature', keepName: true,
+        text: `You've ${done} ${thing} ${STEPS[0]} times, enough for your first entry. The field guide tracks every creature, fish, tree, rock and recipe you work with, and each entry you fill makes you quicker at it.`,
+        detail: { name: thing, art }, sound: false,
         action: { label: 'See the page', fn: () => { DQ.ui.guideTopic = a.kind === 'recipe' ? 'recipe:' + D.RECIPES[a.id].skill : a.kind; (DQ.ui.guideSel = DQ.ui.guideSel || {})[DQ.ui.guideTopic] = a.id; DQ.go('bestiary'); } } });
 };
-/* the held first-entry moment shows once First Steps is done */
 DQ.on && DQ.on('ui', () => { const h = DQ.S?.seen?.guideFirstHeld; if (!h || DQ.S.q.first_steps?.s !== 'done' || DQ.sim?.on || DQ.forecasting) return; delete DQ.S.seen.guideFirstHeld; guideFirst(h.kind, h.id); });
 const YIELD_KINDS = ['fish', 'wood', 'mine', 'recipe', 'crop'];
 /* what an entry speeds up, by kind; potions have no timer, so their entries are a chance of a second bottle */
@@ -30249,7 +30274,7 @@ const kindOf = o => /^unlock:/.test(o.key || '') ? 'skill' : o.key === 'feature:
 const RIBBON = { skill: 'New skill', feature: 'New feature', guide: 'Field guide' };
 /* the big name: the thing itself, never the ribbon's words again ("Legendary find!" names the find from its text) */
 const lineOf = o => { if (o.line) return String(o.line); const n = nameOf(o), t = String(o.text || ''); return n && t.startsWith(n + '.') ? t.slice(n.length + 1).trim() : t; };
-const nameOf = o => { const t = String(o.name || o.title || '');
+const nameOf = o => { const t = String(o.name || o.title || ''); if (o.keepName) return t;
   if (!o.name && /^(legendary|rare) find/i.test(t)) return String(o.text || t).split('.')[0].trim();
   return t.replace(/^(unique find|caught|quest complete):\s*/i, '').replace(/\s+unlocked!?$/i, '').replace(/!$/, '').trim(); };
 DQ.UNLOCK = { T, dice, hash, kindOf, RIBBON, nameOf };
@@ -30290,6 +30315,7 @@ DQ.unlockMoment = (o, action, done) => {
     <p class="um-ribbon" ${d('ribbon')}><span>${DQ.esc(o.ribbon || RIBBON[kind])}</span></p>
     <h2 class="um-name" id="um-name" ${d('name')}>${DQ.esc(name)}</h2>
     ${lineOf(o) ? `<p class="um-line" ${d('line')}>${DQ.esc(lineOf(o))}</p>` : ''}
+    ${o.detail && o.detail.name ? `<p class="um-detail" ${d('line')}>${o.detail.art && DQ.artImage ? DQ.artImage(o.detail.art.kind, o.detail.art.id, 64, 'um-detail-art', '') : ''}<span>${DQ.esc(o.detail.name)}</span></p>` : ''}
     <div class="um-acts" ${d('acts')}>${action ? `<button class="btn primary um-go" type="button">${DQ.esc(kind === 'skill' ? 'Try it now' : action.label || 'Have a look')}</button>` : ''}<button class="btn um-later" type="button">${action ? 'Later' : 'Got it'}</button></div></div>
     <p class="um-hint" aria-hidden="true">Click to skip</p>`;
   const inert = new Map(); for (const c of document.body.children) { inert.set(c, c.inert); c.inert = true; }
@@ -67871,10 +67897,19 @@ const place = dd => { const btn = dd.querySelector('.lw-dd-btn'), list = dd.quer
   const top = useBelow ? r.bottom + gap : r.top - list.offsetHeight * z - gap;
   list.style.left = Math.round(left / z) + 'px';
   list.style.top = Math.round(top / z) + 'px';
+  list.classList.toggle('lw-dd-up', !useBelow);   /* a list placed above its button unfolds upward */
 };
 const close = (focusBtn) => { const dd = UI.ddOpen && document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(UI.ddOpen)}"]`); UI.ddOpen = null; if (!dd) return;
   const list = dd.querySelector('.lw-dd-list'); list.hidden = true; dd.classList.remove('open'); const btn = dd.querySelector('.lw-dd-btn'); btn.setAttribute('aria-expanded', 'false'); if (focusBtn) btn.focus({ preventScroll: true }); };
-const open = (dd, focusSel) => { if (UI.ddOpen && UI.ddOpen !== dd.dataset.dd) close(); UI.ddOpen = dd.dataset.dd; const list = dd.querySelector('.lw-dd-list'); list.hidden = false; dd.classList.add('open');
+/* opening motion (owner, 18 Dec 2026): the list unfolds downward over 0.15 s while its options cascade in, 20 ms apart and
+   all in by 0.12 s; closing is instant; none under calm or reduced motion (css/control_language.css, end), and the quest
+   row's picker keeps its own look. A list reopened by a redraw does not replay it. */
+const MOTION = { unfold: 150, step: 20, cascade: 120 };
+const unfold = (dd, list) => { if (dd.dataset.dd === 'questrow') return; const opts = list.querySelectorAll('.lw-dd-opt'), step = Math.min(MOTION.step, opts.length > 1 ? MOTION.cascade / (opts.length - 1) : 0);
+  opts.forEach((o, i) => o.style.setProperty('--dd-delay', Math.round(i * step) + 'ms')); list.style.setProperty('--dd-unfold', MOTION.unfold + 'ms');
+  list.classList.remove('lw-dd-anim'); void list.offsetWidth; list.classList.add('lw-dd-anim'); clearTimeout(list._ddT); list._ddT = setTimeout(() => list.classList.remove('lw-dd-anim'), MOTION.unfold + MOTION.cascade + 200); };
+UI.ddMotion = MOTION;
+const open = (dd, focusSel, again) => { if (UI.ddOpen && UI.ddOpen !== dd.dataset.dd) close(); UI.ddOpen = dd.dataset.dd; const list = dd.querySelector('.lw-dd-list'); list.hidden = false; dd.classList.add('open'); if (!again) unfold(dd, list);
   dd.querySelector('.lw-dd-btn').setAttribute('aria-expanded', 'true'); DQ.hideTip?.(); place(dd); if (focusSel) (list.querySelector('.lw-dd-opt.on') || list.querySelector('.lw-dd-opt:not(.locked)'))?.focus({ preventScroll: true }); };
 const choose = (dd, li) => { if (!li || li.classList.contains('locked')) return; const v = li.dataset.value, fn = UI.DO && UI.DO[dd.dataset.doAct]; close(true); if (fn) fn(dd.dataset.actA, v); };
 document.addEventListener('click', e => { const t = e.target; if (!t.closest) return;
@@ -67893,7 +67928,7 @@ document.addEventListener('keydown', e => { const t = e.target, dd = t && t.clos
   else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); choose(dd, t); }
   else if (e.key === 'Escape' || e.key === 'Tab') { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); } close(e.key === 'Escape'); } }, true);
 /* the page redraws: a list that was open stays open on its new button; scrolling or resizing closes it */
-if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const id = UI.ddOpen, r = r0.apply(this, a); if (id) { const dd = document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(id)}"]`); UI.ddOpen = null; if (dd) open(dd, false); } return r; }; }
+if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const id = UI.ddOpen, r = r0.apply(this, a); if (id) { const dd = document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(id)}"]`); UI.ddOpen = null; if (dd) open(dd, false, true); } return r; }; }
 addEventListener('resize', () => close(), { passive: true });
 /* a panel scrolling under it keeps the list beside its button; it closes only if the button leaves the window */
 document.addEventListener('scroll', () => { if (!UI.ddOpen) return; const dd = document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(UI.ddOpen)}"]`); if (!dd) return; const r = dd.querySelector('.lw-dd-btn').getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) close(); else place(dd); }, { passive: true, capture: true });
@@ -77754,21 +77789,29 @@ Q.bellRecord = (o, ...rest) => {
 
 </script>
 <script>
-/* Earned content stays New until explicitly selected. Page opens and automatic task choices do not acknowledge it. */
+/* Earned content stays New until explicitly selected. Page opens and automatic task choices do not acknowledge it.
+   One home for it (owner, 18 Dec 2026): a small dot on its row, on its category tab and on its skill's rail row; no panel. */
 (() => {
 const Q=window.DQ,D=Q.data,U=Q.ui,P='newUnlock:';
 const store=()=>Q.S.seen||(Q.S.seen={});
-const parse=key=>{const m=String(key).match(/^feature:([^:]+):(\d+):([\s\S]+)$/);if(m&&D.SK[m[1]])return {sk:m[1],level:+m[2],name:m[3],key};const v=store()[P+key];return v&&typeof v==='object'&&D.SK[v.sk]?{...v,key}:null;};
-Q.newUnlocks=sk=>Object.keys(store()).filter(k=>k.startsWith(P)&&store()[k]).map(k=>parse(k.slice(P.length))).filter(x=>x&&(!sk||x.sk===sk));
+const parse=key=>{const m=String(key).match(/^feature:([^:]+):(\d+):([\s\S]+)$/);if(m&&D.SK[m[1]])return {sk:m[1],level:+m[2],name:m[3],key};const v=store()[P+key];return v&&typeof v==='object'&&(D.SK[v.sk]||v.page)?{...v,key}:null;};
+/* only things with a row to pick carry a dot (a perk or a piece of gear has none, so its dot could never clear; the level note names it) */
+const ROWS=new Set(['recipe','node','sail','course','fieldwork','crop','animal','spell','art','ability','study-tier','method','tier']);
+const hasRow=x=>x.system||!Q.unlockDestination||ROWS.has(Q.unlockDestination(x.sk,x.level,x.name)?.kind);
+Q.newUnlocks=sk=>Object.keys(store()).filter(k=>k.startsWith(P)&&store()[k]).map(k=>parse(k.slice(P.length))).filter(x=>x&&(!sk||x.sk===sk)&&hasRow(x));
+const pageOf=x=>x.page||D.SK[x.sk]?.page;
 Q.ackUnlock=key=>{delete store()[P+key];paint();};
-Q.markNewUnlock=o=>{if(!o||Q.forecasting)return;const x=parse(o.key);if(x)store()[P+x.key]=true;else if(D.SK[o.skill]&&/^(sysopen:|feature:)/.test(o.key||''))store()[P+o.key]={sk:o.skill,name:o.sysName||o.name||o.title,system:true};};
+Q.markNewUnlock=o=>{if(!o||Q.forecasting)return;const x=parse(o.key);if(x){if(!x.system&&hasRow(x))store()[P+x.key]=true;}else if((D.SK[o.skill]||o.page)&&/^(sysopen:|feature:)/.test(o.key||''))store()[P+o.key]={sk:D.SK[o.skill]?o.skill:null,page:o.page||D.SK[o.skill].page,name:o.sysName||o.name||o.title,system:true};};
 const record=Q.bellRecord;
 Q.bellRecord=(o,...a)=>{Q.markNewUnlock(o);return record(o,...a);};
-const destination=x=>x.system?{kind:'system',id:x.key,go:()=>{if(x.key==='feature:burglary')U.thiefTab='burgle';if(x.key==='feature:heists')U.thiefTab='heist';Q.go(D.SK[x.sk].page);}}:Q.unlockDestination?.(x.sk,x.level,x.name);
+const destination=x=>x.system?{kind:'system',id:x.key,go:()=>{if(x.key==='feature:burglary')U.thiefTab='burgle';if(x.key==='feature:heists')U.thiefTab='heist';Q.go(pageOf(x));}}:Q.unlockDestination?.(x.sk,x.level,x.name);
 Q.ackUnlockDestination=(kind,id)=>{for(const x of Q.newUnlocks()){const r=destination(x);if(r?.kind===kind&&r.id===id)delete store()[P+x.key];}paint();};
 const targets=(x,r)=>{
  const all=[...document.querySelectorAll('#view [data-do], .modal [data-do]')];if(!r)return [];
- return all.filter(e=>{if(e.classList.contains('locked')||e.disabled||e.getAttribute('aria-disabled')==='true')return false;const a=e.dataset.a,b=e.dataset.b,k=e.dataset.do;
+ const q=v=>Q.esc(String(v));
+ /* a method chosen from a dropdown: its option in the list (the list is drawn while it is open) */
+ const opts=r.kind==='method'?[...document.querySelectorAll(`#view .lw-dropdown[data-do-act="depthmethod"][data-act-a="${q(x.sk)}"] .lw-dd-opt[data-value="${q(r.id)}"]`)]:[];
+ return opts.concat(all.filter(e=>{if(e.classList.contains('locked')||e.disabled||e.getAttribute('aria-disabled')==='true')return false;const a=e.dataset.a,b=e.dataset.b,k=e.dataset.do;
  if(k==='newunlock')return false;
  if(['recipe','node','sail','course','fieldwork'].includes(r.kind))return k==='taskselect'&&b===String(r.id);
  if(r.kind==='crop')return k==='seed'&&a===r.id;
@@ -77777,23 +77820,32 @@ const targets=(x,r)=>{
  if(r.kind==='art')return k==='artpick'&&b===r.id;
  if(r.kind==='ability')return k==='abil'&&a===r.id;
  if(r.kind==='study-tier')return k==='researchtier'&&a===String(r.id);
- return false;});
+ if(r.kind==='method')return k==='depthmethod'&&a===x.sk&&b===String(r.id);
+ if(r.kind==='tier')return (k==='hunttier'||k==='capturetier')&&a===String(r.id);
+ return false;}));
 };
+const DOT='<span class="unlock-new-badge" role="img" aria-label="New"></span>';
+const dot=e=>{if(!e||e.querySelector(':scope > .unlock-new-badge, :scope .dk-top > .unlock-new-badge'))return;const at=e.querySelector('.dk-top')||e;const lv=at.querySelector(':scope > b.mono');at.insertAdjacentHTML('beforeend',DOT);if(lv)at.appendChild(lv);};
+/* the category tab a recipe sits under (and its type tab), so a new one inside a closed category still shows */
+const parents=(x,r)=>{if(r&&r.kind==='method')return [...document.querySelectorAll(`#view .lw-dropdown[data-do-act="depthmethod"][data-act-a="${Q.esc(String(x.sk))}"] .lw-dd-btn`)];if(!r||r.kind!=='recipe'||!D.RECIPES[r.id]||!Q.recipeGroup)return [];const g=Q.recipeGroup(D.RECIPES[r.id]),sk=x.sk,q=v=>Q.esc(String(v));
+ return [...document.querySelectorAll(`#view [data-do="tab"][data-a="${q(sk)}"][data-b="${q(g.g)}"]`),...(g.s?document.querySelectorAll(`#view [data-do="tab"][data-a="${q(sk+'sub')}"][data-b="${q(g.s)}"]`):[])];};
 function paint(){
- const view=document.getElementById('view');if(!view)return;
- view.querySelector('.new-unlocks')?.remove();document.querySelectorAll('.unlock-new-badge').forEach(e=>e.remove());
- const rows=Q.newUnlocks().filter(x=>D.SK[x.sk].page===U.view);if(!rows.length)return;
- const box=document.createElement('section');box.className='panel new-unlocks';box.setAttribute('aria-label','Newly unlocked choices');
- box.innerHTML='<h2>New in this skill</h2><div class="btnrow wrap">'+rows.map(x=>`<button class="btn sm" data-do="newunlock" data-a="${Q.esc(x.key)}"><span class="unlock-new-label">New</span> ${Q.esc(x.name)}</button>`).join('')+'</div>';
- view.prepend(box);
- for(const x of rows)for(const e of targets(x,destination(x))){const badge=document.createElement('span');badge.className='unlock-new-badge';badge.textContent='New';e.appendChild(badge);}
+ if(!document.getElementById('view'))return;
+ document.querySelectorAll('.unlock-new-badge').forEach(e=>e.remove());
+ const all=Q.newUnlocks();if(!all.length)return;
+ for(const p of new Set(all.map(pageOf)))for(const e of document.querySelectorAll(`#skilldock .dk[data-a="${Q.esc(p)}"], #combatnav [data-a="${Q.esc(p)}"]`))dot(e);
+ for(const x of all.filter(x=>pageOf(x)===U.view||(U.view==='combat'&&['melee','ranged','magic'].includes(pageOf(x))))){const r=destination(x);for(const e of [...targets(x,r),...parents(x,r)])dot(e);}
 }
 U.DO.newunlock=key=>{const x=parse(key);if(!x)return;const r=destination(x);if(!r)return;Q.ackUnlock(key);r.go();paint();};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-do]');if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;
  const hit=Q.newUnlocks().filter(x=>targets(x,destination(x)).includes(el));for(const x of hit)delete store()[P+x.key];if(hit.length)requestAnimationFrame(paint);
 },true);
 const render=U.render;U.render=(...a)=>{const r=render(...a);paint();return r;};
+for(const f of ['renderDock','renderRail']){const f0=U[f];if(f0)U[f]=(...a)=>{const r=f0(...a);paint();return r;};}
 let queued=false,last='';Q.on('ui',()=>{const key=U.view+JSON.stringify(Q.newUnlocks());if(key===last||queued)return;last=key;queued=true;requestAnimationFrame(()=>{queued=false;paint();});});
+
+/* choosing a method from its dropdown is the explicit selection that clears its dot */
+const dm=U.DO.depthmethod;if(dm)U.DO.depthmethod=(sk,id,...a)=>{const r=dm(sk,id,...a);for(const x of Q.newUnlocks(sk)){const d=destination(x);if(d&&d.kind==='method'&&String(d.id)===String(id))delete store()[P+x.key];}paint();return r;};
 })();
 
 </script>

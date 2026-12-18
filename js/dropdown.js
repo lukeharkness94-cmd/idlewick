@@ -37,10 +37,19 @@ const place = dd => { const btn = dd.querySelector('.lw-dd-btn'), list = dd.quer
   const top = useBelow ? r.bottom + gap : r.top - list.offsetHeight * z - gap;
   list.style.left = Math.round(left / z) + 'px';
   list.style.top = Math.round(top / z) + 'px';
+  list.classList.toggle('lw-dd-up', !useBelow);   /* a list placed above its button unfolds upward */
 };
 const close = (focusBtn) => { const dd = UI.ddOpen && document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(UI.ddOpen)}"]`); UI.ddOpen = null; if (!dd) return;
   const list = dd.querySelector('.lw-dd-list'); list.hidden = true; dd.classList.remove('open'); const btn = dd.querySelector('.lw-dd-btn'); btn.setAttribute('aria-expanded', 'false'); if (focusBtn) btn.focus({ preventScroll: true }); };
-const open = (dd, focusSel) => { if (UI.ddOpen && UI.ddOpen !== dd.dataset.dd) close(); UI.ddOpen = dd.dataset.dd; const list = dd.querySelector('.lw-dd-list'); list.hidden = false; dd.classList.add('open');
+/* opening motion (owner, 18 Dec 2026): the list unfolds downward over 0.15 s while its options cascade in, 20 ms apart and
+   all in by 0.12 s; closing is instant; none under calm or reduced motion (css/control_language.css, end), and the quest
+   row's picker keeps its own look. A list reopened by a redraw does not replay it. */
+const MOTION = { unfold: 150, step: 20, cascade: 120 };
+const unfold = (dd, list) => { if (dd.dataset.dd === 'questrow') return; const opts = list.querySelectorAll('.lw-dd-opt'), step = Math.min(MOTION.step, opts.length > 1 ? MOTION.cascade / (opts.length - 1) : 0);
+  opts.forEach((o, i) => o.style.setProperty('--dd-delay', Math.round(i * step) + 'ms')); list.style.setProperty('--dd-unfold', MOTION.unfold + 'ms');
+  list.classList.remove('lw-dd-anim'); void list.offsetWidth; list.classList.add('lw-dd-anim'); clearTimeout(list._ddT); list._ddT = setTimeout(() => list.classList.remove('lw-dd-anim'), MOTION.unfold + MOTION.cascade + 200); };
+UI.ddMotion = MOTION;
+const open = (dd, focusSel, again) => { if (UI.ddOpen && UI.ddOpen !== dd.dataset.dd) close(); UI.ddOpen = dd.dataset.dd; const list = dd.querySelector('.lw-dd-list'); list.hidden = false; dd.classList.add('open'); if (!again) unfold(dd, list);
   dd.querySelector('.lw-dd-btn').setAttribute('aria-expanded', 'true'); DQ.hideTip?.(); place(dd); if (focusSel) (list.querySelector('.lw-dd-opt.on') || list.querySelector('.lw-dd-opt:not(.locked)'))?.focus({ preventScroll: true }); };
 const choose = (dd, li) => { if (!li || li.classList.contains('locked')) return; const v = li.dataset.value, fn = UI.DO && UI.DO[dd.dataset.doAct]; close(true); if (fn) fn(dd.dataset.actA, v); };
 document.addEventListener('click', e => { const t = e.target; if (!t.closest) return;
@@ -59,7 +68,7 @@ document.addEventListener('keydown', e => { const t = e.target, dd = t && t.clos
   else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); choose(dd, t); }
   else if (e.key === 'Escape' || e.key === 'Tab') { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); } close(e.key === 'Escape'); } }, true);
 /* the page redraws: a list that was open stays open on its new button; scrolling or resizing closes it */
-if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const id = UI.ddOpen, r = r0.apply(this, a); if (id) { const dd = document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(id)}"]`); UI.ddOpen = null; if (dd) open(dd, false); } return r; }; }
+if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const id = UI.ddOpen, r = r0.apply(this, a); if (id) { const dd = document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(id)}"]`); UI.ddOpen = null; if (dd) open(dd, false, true); } return r; }; }
 addEventListener('resize', () => close(), { passive: true });
 /* a panel scrolling under it keeps the list beside its button; it closes only if the button leaves the window */
 document.addEventListener('scroll', () => { if (!UI.ddOpen) return; const dd = document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(UI.ddOpen)}"]`); if (!dd) return; const r = dd.querySelector('.lw-dd-btn').getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) close(); else place(dd); }, { passive: true, capture: true });

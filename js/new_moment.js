@@ -26,7 +26,7 @@ const kindOf = o => /^unlock:/.test(o.key || '') ? 'skill' : o.key === 'feature:
 const RIBBON = { skill: 'New skill', feature: 'New feature', guide: 'Field guide' };
 /* the big name: the thing itself, never the ribbon's words again ("Legendary find!" names the find from its text) */
 const lineOf = o => { if (o.line) return String(o.line); const n = nameOf(o), t = String(o.text || ''); return n && t.startsWith(n + '.') ? t.slice(n.length + 1).trim() : t; };
-const nameOf = o => { const t = String(o.name || o.title || '');
+const nameOf = o => { const t = String(o.name || o.title || ''); if (o.keepName) return t;
   if (!o.name && /^(legendary|rare) find/i.test(t)) return String(o.text || t).split('.')[0].trim();
   return t.replace(/^(unique find|caught|quest complete):\s*/i, '').replace(/\s+unlocked!?$/i, '').replace(/!$/, '').trim(); };
 DQ.UNLOCK = { T, dice, hash, kindOf, RIBBON, nameOf };
@@ -67,6 +67,7 @@ DQ.unlockMoment = (o, action, done) => {
     <p class="um-ribbon" ${d('ribbon')}><span>${DQ.esc(o.ribbon || RIBBON[kind])}</span></p>
     <h2 class="um-name" id="um-name" ${d('name')}>${DQ.esc(name)}</h2>
     ${lineOf(o) ? `<p class="um-line" ${d('line')}>${DQ.esc(lineOf(o))}</p>` : ''}
+    ${o.detail && o.detail.name ? `<p class="um-detail" ${d('line')}>${o.detail.art && DQ.artImage ? DQ.artImage(o.detail.art.kind, o.detail.art.id, 64, 'um-detail-art', '') : ''}<span>${DQ.esc(o.detail.name)}</span></p>` : ''}
     <div class="um-acts" ${d('acts')}>${action ? `<button class="btn primary um-go" type="button">${DQ.esc(kind === 'skill' ? 'Try it now' : action.label || 'Have a look')}</button>` : ''}<button class="btn um-later" type="button">${action ? 'Later' : 'Got it'}</button></div></div>
     <p class="um-hint" aria-hidden="true">Click to skip</p>`;
   const inert = new Map(); for (const c of document.body.children) { inert.set(c, c.inert); c.inert = true; }

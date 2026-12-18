@@ -539,7 +539,9 @@ dated line to the history file.
   illustrated cards. The one exception (owner, 29 Nov 2026: "dropdowns should only be used where there are multiple
   options to take in the category - 'bait' > dropdown 'different types of bait'"): one dropdown per choice category with
   several options, through the game's own `UI.dropdown` (js/dropdown.js, `.lw-dropdown`: a bevel button reading
-  "Method: Live bait", a pixel-framed list, role=listbox, keyboard, locked options show only their level). Never merge
+  "Method: Live bait", a pixel-framed list, role=listbox, keyboard, locked options show only their level; it unfolds over 0.15 s while its options fade in
+  about 20 ms apart, all in within 0.12 s, closes at once, and nothing moves under calm or reduced motion; the bell's
+  list opens the same way and the quest row's picker does not animate; owner, 18 Dec 2026, `UI.ddMotion`). Never merge
   unrelated choices into one; a category with a single option is a plain label or button; two or three options may
   stay buttons. Keep the illustrated task cards and big action target; keep the tree and logs, ore rocks, crafting output
   and the actual enemy visible. On desktop, keep the task identity and Start or Stop within the workbench when details
@@ -1237,12 +1239,13 @@ dated line to the history file.
 - **First-visit guides and unlock moments** are on by default. A skill or feature page shows its guide once: three
   numbered picture cards, what you do, what it gives you and one thing to try (owner, 6 Dec 2026: "more visual and
   simple"; `STEPS` in js/onboarding.js, the full text stays in Help), on the page under its main action, never over it,
-  until Got it tucks it away (owner, 18 Dec 2026: the action being taught is usable at once; `S.tut.inline`). **Skill unlocks distinguish new systems from new content** (owner, 15 Dec 2026). On the corresponding skill page,
-  use the full celebration only for a brand-new system, never an ordinary new fish, recipe, item or other catalogue
-  option. Off the skill page, use the smaller right-side notification with the skill, unlock and action. In both cases,
-  show ordinary unlocks as small notices and mark the newly unlocked thing on its skill page with a visible New
-  identifier, following the rail's new-skill cue. Clear each marker only when that thing is explicitly selected,
-  never merely on opening its page or tab.
+  until Got it tucks it away (owner, 18 Dec 2026: the action being taught is usable at once; `S.tut.inline`). **A routine unlock has one home** (owner, 18 Dec 2026, replacing 15 Dec): a new fish, rock, recipe, crop, spell,
+  art or ability gets no pop-up, side card or panel: the level's toast names what opened, the bell keeps it, and a small
+  yellow dot (`.unlock-new-badge`, read as "New") sits on its row, on its category and type tabs and on its skill's rail
+  row until that row is explicitly selected, never merely on opening its page (`js/unlock_new.js`). Only things with a
+  row to pick get a dot (a perk or a piece of gear has none). **A system unlock waits for its page**: on its page the
+  full moment plays at once; elsewhere its skill's rail row takes a dot and the moment plays when the player next opens
+  that page (`waitForPage` in js/fx.js); a system with no page (task planning) plays at once.
   Keep the bell, settings and away summary. Other major
   features keep their full moment (owner, 6 Dec
   2026: "I want new skill unlocks to be a big thing ... a large, polished animation"; `js/new_moment.js`, `DQ.UNLOCK`,
@@ -1251,7 +1254,8 @@ dated line to the history file.
   with a fanfare (`unlock_big`). A click finishes it, Escape or Later closes it. It is never dropped: one that can't show
   (a pop-up, the opening, a hidden window) waits in a queue and shows one at a time when the way
   is clear (js/fx.js). The first field-guide entry a hero ever reaches gets one too (`feature:guide-first`, once, from
-  `S.seen.guideFirst`), held until First Steps is handed in (`S.seen.guideFirstHeld`; owner, 18 Dec 2026). Calm and reduced motion show the end state still; seeded, never Math.random. Settings can turn
+  `S.seen.guideFirst`): headed "Field guide unlocked", a line on what earned it and what the guide tracks, and the
+  thing's picture small beside it (owner, 18 Dec 2026); held until First Steps is handed in (`S.seen.guideFirstHeld`; owner, 18 Dec 2026). Calm and reduced motion show the end state still; seeded, never Math.random. Settings can turn
   them off. Automated browsers skip both unless `localStorage['idlewick.reveals'] = '1'`, and see the moment's end state
   at once unless `localStorage['idlewick.unlock'] = '1'`.
 - **World Life** (all optional, data-driven, nothing in main progression depends on them): museum (`D.WINGS`, one

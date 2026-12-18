@@ -5,13 +5,18 @@
 (() => {
 const DQ = window.DQ, D = DQ.data, S = () => DQ.S;
 const STEPS = D.MASTERY_STEPS = [25, 100, 300, 750, 1500];
+/* the first entry's moment says what opened and why (owner, 18 Dec 2026): headline "Field guide unlocked", what the hero
+   did to earn it and what the guide tracks; the thing itself is a small picture underneath */
+const PAST = { Catch: 'caught', Chop: 'chopped', Mine: 'mined', Pick: 'picked', Harvest: 'harvested', Collect: 'collected', Brew: 'brewed', Sail: 'sailed', 'Set traps': 'set traps at', Defeat: 'defeated', Practise: 'practised', Cook: 'cooked', Smith: 'smithed', Craft: 'crafted', Enchant: 'enchanted', Build: 'built', Make: 'made', Smelt: 'smelted' };
 const guideFirst = (kind, id) => { const a = { kind, id }, name = DQ.mastName(kind, id) || id;
-      const verb = DQ.mastVerb(a.kind, a.id).toLowerCase();
-      DQ.notify({ kind: 'unlock', key: 'feature:guide-first', icon: 'book', col: '#f3d58a', title: 'Your field guide', name: (D.NODE[a.kind + ':' + a.id] || {}).name || (a.kind === 'recipe' && D.RECIPES[a.id] ? D.RECIPES[a.id].name : name),
-        text: `Your first field guide entry. Every time you ${verb} it, you learn more and get quicker at it.`, sound: false,
+      const verb = DQ.mastVerb(a.kind, a.id), done = PAST[verb] || (verb.toLowerCase() + 'ed');
+      const thing = (D.NODE[a.kind + ':' + a.id] || {}).name || (a.kind === 'recipe' && D.RECIPES[a.id] ? D.RECIPES[a.id].name : name);
+      const art = a.kind === 'recipe' && D.RECIPES[a.id] ? { kind: 'item', id: Object.keys(D.RECIPES[a.id].out)[0] } : { kind: a.kind, id: a.id };
+      DQ.notify({ kind: 'unlock', key: 'feature:guide-first', icon: 'guide', col: '#f3d58a', title: 'Field guide unlocked', name: 'Field guide unlocked', ribbon: 'New feature', keepName: true,
+        text: `You've ${done} ${thing} ${STEPS[0]} times, enough for your first entry. The field guide tracks every creature, fish, tree, rock and recipe you work with, and each entry you fill makes you quicker at it.`,
+        detail: { name: thing, art }, sound: false,
         action: { label: 'See the page', fn: () => { DQ.ui.guideTopic = a.kind === 'recipe' ? 'recipe:' + D.RECIPES[a.id].skill : a.kind; (DQ.ui.guideSel = DQ.ui.guideSel || {})[DQ.ui.guideTopic] = a.id; DQ.go('bestiary'); } } });
 };
-/* the held first-entry moment shows once First Steps is done */
 DQ.on && DQ.on('ui', () => { const h = DQ.S?.seen?.guideFirstHeld; if (!h || DQ.S.q.first_steps?.s !== 'done' || DQ.sim?.on || DQ.forecasting) return; delete DQ.S.seen.guideFirstHeld; guideFirst(h.kind, h.id); });
 const YIELD_KINDS = ['fish', 'wood', 'mine', 'recipe', 'crop'];
 /* what an entry speeds up, by kind; potions have no timer, so their entries are a chance of a second bottle */

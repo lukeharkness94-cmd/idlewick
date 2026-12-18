@@ -23,11 +23,17 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
         dice: [a(), a(), a()].join() === [c(), c(), c()].join(), name: U.nameOf({ title: 'Mining unlocked!' }), kinds: [U.kindOf({ key: 'unlock:mining' }), U.kindOf({ key: 'feature:guide-first' }), U.kindOf({ key: 'plan' })] }; });
     assert.ok(pure.order, 'the steps come in order'); assert.ok(pure.dice, 'seeded dice repeat');
     assert.equal(pure.name, 'Mining'); assert.deepEqual(pure.kinds, ['skill', 'guide', 'feature']);
-    /* Off-page unlocks use the right-hand card. On-page unlocks take turns. */
+    /* An unlock met off its page waits for that page and plays when the player opens it (owner, 18 Dec 2026). */
     await p.evaluate(() => { DQ.go('overview'); DQ.notify({ kind:'unlock', key:'unlock:mining', title:'Mining unlocked' }); });
-    await p.waitForSelector('#notes .skill-arrival');
-    assert.equal(await p.locator('.unlock-moment').count(), 0);
-    await p.evaluate(() => { DQ.go('mining'); for(let i=0;i<8;i++) DQ.closeModal(); });
+    await p.waitForTimeout(600);
+    assert.equal(await p.locator('.unlock-moment').count(), 0, 'no moment over another page');
+    assert.equal(await p.locator('#notes .skill-arrival').count(), 0, 'no side card');
+    assert.ok(await p.evaluate(() => DQ.waitingUnlocks().includes('unlock:mining')), 'it waits for Mining');
+    await p.evaluate(() => DQ.go('mining'));
+    await p.waitForSelector('.unlock-moment');
+    assert.ok(!(await p.evaluate(() => DQ.waitingUnlocks().includes('unlock:mining'))), 'played on arrival');
+    await p.evaluate(() => { DQ.closeUnlockMoment(); for(let i=0;i<8;i++) DQ.closeModal(); });
+    await p.waitForFunction(() => !document.querySelector('.unlock-moment'));
     /* 2 the moment and its queue */
     await p.evaluate(() => { window.__rnd = 0; const r = Math.random; Math.random = (...a) => { if (/new_moment\.js/.test(new Error().stack || '')) window.__rnd++; return r(...a); }; });
     const unlock = id => p.evaluate(id => { const s = DQ.data.SK[id]; DQ.notify({ kind: 'unlock', key: 'unlock:' + id, icon: id, col: s.col, title: `${s.name} unlocked!`, text: s.blurb, action: { label: 'Open', fn: () => DQ.go(s.page) }, sound: false }); }, id);
@@ -64,8 +70,12 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     /* 3 the field guide's first entry (held until First Steps is done, owner 18 Dec 2026, so it is done here) */
     await p.evaluate(() => { for (let i = 0; i < 4; i++) DQ.closeModal(); DQ.S.q.first_steps = { s: 'done', p: [] }; DQ.go('fishing'); for (let i = 0; i < 25; i++) DQ.mastTick({ kind: 'fish', id: 'shrimp' }); });
     await p.waitForSelector('.unlock-moment');
-    assert.equal(await p.locator('.um-ribbon').innerText(), 'Field guide'); assert.equal(await p.locator('.um-name').innerText(), 'Shrimp');
-    assert.match(await p.locator('.um-line').innerText(), /Every time you catch it/);
+    /* headed by the feature, with what earned it and what it tracks; the thing itself small beside (owner, 18 Dec 2026) */
+    assert.equal(await p.locator('.um-name').innerText(), 'Field guide unlocked');
+    assert.match(await p.locator('.um-line').innerText(), /caught Shrimp 25 times/);
+    assert.match(await p.locator('.um-line').innerText(), /tracks every creature/);
+    assert.equal(await p.locator('.um-detail').innerText(), 'Shrimp');
+    assert.equal(await p.locator('.um-detail img, .um-detail canvas').count(), 1, 'its picture beside it');
     await p.keyboard.press('Escape');
     await p.evaluate(() => { for (let i = 0; i < 25; i++) DQ.mastTick({ kind: 'mine', id: 'copper' }); }); await p.waitForTimeout(400);
     assert.equal(await p.locator('.unlock-moment').count(), 0, 'only the first entry');

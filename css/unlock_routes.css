@@ -1,12 +1,4 @@
 /* Project alternatives keep the shared control buffer. */
 .project-card .proj-line{row-gap:var(--ctl-gap,8px)}
-/* A named, selectable inbox keeps new choices reachable even on another catalogue tab. */
-#view .new-unlocks{flex:none;padding:12px;display:grid;gap:8px;margin-bottom:8px}
-#view .new-unlocks h2{margin:0;font:600 var(--fs-body) Rubik,sans-serif}
-#view .new-unlocks .btnrow{gap:var(--ctl-gap,8px)}
-.unlock-new-label,.unlock-new-badge{display:inline-block;background:#f2c94c;color:#1d1309;border-radius:4px;padding:2px 6px;font:600 var(--fs-sm)/1.3 Rubik,sans-serif;flex:none}
-.unlock-new-badge{margin:6px}
-#view .new-unlocks{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;margin-bottom:8px}
-#view .new-unlocks h2{font:600 var(--fs-sm)/1.3 Rubik,sans-serif}
-#view .new-unlocks .btnrow{margin:0;flex-wrap:wrap}
-#view .new-unlocks .btn{font-family:Rubik,sans-serif!important}
+/* one home for an unlock (owner, 18 Dec 2026): a small yellow dot on the row, its category tab and its rail row */
+.unlock-new-badge{display:inline-block;width:10px;height:10px;padding:0;margin:0 6px;border-radius:50%;background:#f2c94c;box-shadow:0 0 0 1.5px #2a1c10;flex:none;align-self:center;vertical-align:middle}

@@ -272,6 +272,15 @@ const onSkill = page => DQ.ui.view === page ||
   (DQ.ui.view === 'combat' && ['melee', 'ranged', 'magic'].includes(page)) ||
   (page === 'combat' && ['melee', 'ranged', 'magic', 'tower'].includes(DQ.ui.view));
 const pendingUnlocks = []; let unlockTimer = 0, pendingHero = null;
+/* systems waiting for their page: kept in memory for this hero (the dot is saved; a reload keeps the dot only) */
+const waiting = []; let waitHero = null;
+const ackShown = o => { if (DQ.ackUnlock) { if (o.key) DQ.ackUnlock(o.key); if (o.sysKey) DQ.ackUnlock(o.sysKey); } };
+const waitForPage = (o, page) => { if (waitHero !== DQ.S) { waitHero = DQ.S; waiting.length = 0; } DQ.markNewUnlock?.({ ...o, page });
+  const i = waiting.findIndex(w => w.o.key === o.key); if (i >= 0) waiting.splice(i, 1); waiting.push({ o, page }); };
+const arrive = () => { if (waitHero !== DQ.S || !waiting.length || !DQ.ui) return;
+  for (const w of waiting.slice()) if (onSkill(w.page)) { waiting.splice(waiting.indexOf(w), 1); ackShown(w.o); showUnlock({ ...w.o, localUnlock: true }); } };
+DQ.waitingUnlocks = () => waitHero === DQ.S ? waiting.map(w => w.o.key) : [];
+addEventListener('load', () => { const r0 = DQ.ui && DQ.ui.render; if (!r0) return; DQ.ui.render = (...a) => { const r = r0(...a); setTimeout(arrive, 0); return r; }; });
 const unlockBlocked = o => !!(modalEl || document.querySelector('#intro,.quest-reveal,body>.modal') || document.hidden || (DQ.unlockMomentOpen && DQ.unlockMomentOpen())
   || (!o.localUnlock && DQ.act && DQ.act.kind === 'fight' && DQ.ui && DQ.ui.view === 'combat') || (!o.localUnlock && DQ.ui && DQ.ui.view === 'combat' && (DQ.ui.stageOutroUntil || 0) > performance.now()) || !DQ.started);
 const pumpUnlocks = () => {
@@ -332,9 +341,12 @@ const notify = o => {
         announced = true;
       }
     }
-    if (announced && tier !== BIG && s.notify && DQ.unlockRevealsOn()) { markSilent(o); return; }
+    /* the level-up toast stays and names what opened (owner, 18 Dec 2026); the new things themselves only get a dot */
+    void announced;
   }
   if (tier === LOG) return;
+  /* a routine unlock (a new fish, rock or recipe) has one home: a dot on its row until it is picked (owner, 18 Dec 2026) */
+  if (o.levelReward) { markSilent(o, true); return; }
   if (tier === BIG) {
     const k = o.key || '', id = k.startsWith('unlock:') ? k.slice(7) : k.startsWith('feature:') ? k.slice(8) : null;
     if (id && !o.levelReward) {
@@ -342,14 +354,13 @@ const notify = o => {
       if (DQ.S.tut?.done) delete DQ.S.tut.done['lesson:' + id];
     }
     const row = DQ.noteRow(o); if (row && row.ribbon && !o.ribbon) o.ribbon = row.ribbon;
-    const sys = sysOpened(o); if (sys && !o.sysName) { const id = sysIdOf(sys); o.sysName = DQ.depthSysName ? DQ.depthSysName(id) : sys.name; o.name = o.sysName; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; if (DQ.depthGuideLine) o.line = DQ.depthGuideLine(o.skill, id) || o.line; DQ.markNewUnlock?.({...o, key:'sysopen:' + o.skill + ':' + id}); }
+    const sys = sysOpened(o); if (sys && !o.sysName) { const id = sysIdOf(sys); o.sysName = DQ.depthSysName ? DQ.depthSysName(id) : sys.name; o.name = o.sysName; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; if (DQ.depthGuideLine) o.line = DQ.depthGuideLine(o.skill, id) || o.line; o.sysKey = 'sysopen:' + o.skill + ':' + id; DQ.markNewUnlock?.({...o, key:o.sysKey}); }
     if (s.notify && DQ.unlockRevealsOn()) {
       const page = unlockPage(o);
-      if (page && !onSkill(page)) {
-        const card = { ...o, sideUnlock: true, title: o.sysName || o.title };
-        if (document.hidden || DQ.holdNotes || nowLive() >= MAX_NOW) queue.push(card);
-        else showNote(card);
-      } else showUnlock({ ...o, localUnlock: !!page });
+      /* a system opened while you are elsewhere waits for you (owner, 18 Dec 2026): a dot on its rail row, and the moment
+         plays when you next open its page */
+      if (page && !onSkill(page)) { markSilent(o, true); waitForPage(o, page); }
+      else { ackShown(o); showUnlock({ ...o, localUnlock: !!page }); }
     } else { markSilent(o); if (/^boss:/.test(k) && DQ.releaseBossHold) setTimeout(DQ.releaseBossHold, 0); }
     return;
   }
@@ -391,6 +402,8 @@ DQ.openBell = () => {
   DQ.unreadNotes = 0; const L = DQ.noteLog; /* the full history: urgent notes too (owner, 7 Dec 2026) */
   const body = L.length ? `<div class="bell-list">${L.map((e, i) => { const o = e.o, a = inferActions(o)[0]; return `<div class="bell-row ${e.silent ? 'quiet' : ''}" style="--c:${o.col || '#d8a64a'}"><span class="n-ic">${DQ.data.ITEMS[o.icon] ? DQ.itemIco(DQ.data.ITEMS[o.icon]) : DQ.data.SK[o.icon] && DQ.artImage ? DQ.artImage('skill', o.icon, 32, '', '') : ico(o.icon || 'star')}</span><div class="bell-t"><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.kind === 'loot' ? o.text : trunc(o.text, 190))}</span>` : ''}<small>${ago(e.t)}</small></div>${a ? `<button class="btn sm" data-i="${i}">${esc(a.label)}</button>` : ''}</div>`; }).join('')}</div>` : (DQ.ui && DQ.ui.emptyState ? DQ.ui.emptyState('inkpot', 'Quiet so far. Suspiciously quiet.', 'Routine progress and finds will be listed here.', 'sm') : '<p class="dim" style="margin:0">Nothing yet. Routine progress and finds will be listed here.</p>');
   DQ.modal({ title: 'Recent activity', wide: true, body, actions: [{ label: 'Close', primary: true }] });
+  /* the rows cascade in like a dropdown's options (owner, 18 Dec 2026; css/hearthside.css), all in by 0.12 s */
+  { const list = document.querySelector('.bell-list'); if (list) { list.querySelectorAll('.bell-row').forEach((r, i) => r.style.setProperty('--dd-delay', Math.min(i * 20, 120) + 'ms')); list.classList.add('lw-dd-anim'); } }
   $$('.bell-row .btn').forEach(b => b.onclick = () => { const e = L[+b.dataset.i], a = e && inferActions(e.o)[0]; DQ.closeModal(); a && a.fn && a.fn(); });
 };
 /* Every notification gets somewhere to go. Explicit actions win; otherwise infer from what it is about. */
