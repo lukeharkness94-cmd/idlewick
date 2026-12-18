@@ -123,3 +123,9 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible){bac
 html:root:root body #rw-strip button.rw-need.rw-go.met:is(:hover,:focus-visible){background:#cfe5d2!important}
 html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw-stack>span{text-decoration:underline;text-underline-offset:3px}
 }
+
+/* Catch details / Ore details (Pass 2): the fold hides the repeat chance, the next unlock and the field-guide line */
+/* in the controls layer: a layered !important (the controls layer styles the Next chip) outranks any unlayered one */
+@layer controls { :root #view .activity-detail.td-fold:not(.td-open) :is(.flo-chance, .sk-goal, .sh-next-btn, .mast-line) { display: none !important; } }
+.activity-detail .td-more { justify-self: start; align-self: start; margin: 8px 0; gap: 6px; }
+.activity-detail .td-more .td-caret { font-size: var(--fs-tag); }

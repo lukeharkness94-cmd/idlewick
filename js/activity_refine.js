@@ -17,7 +17,11 @@ const tipUrl = () => (A && (A.iconUrlAt ? A.iconUrlAt('info', 2) : A.iconUrl('in
 /* ---------- Search, Unlocked and tips ---------- */
 const listOf = () => $('#view .lr-flow .activity-choices');
 const tipsOf = list => $$(':scope > .depth.in-list', list);
-const searchHtml = list => `<div class="rw-search" role="search"><input type="search" placeholder="Search this list" aria-label="Search this list" autocomplete="off" spellcheck="false" value="${esc(UI.tab[key('q')] || '')}"><button type="button" class="rw-btn rw-filter" data-do="rwunlocked" aria-pressed="${unlockedOnly()}">Unlocked</button>${tipsOf(list).length ? `<button type="button" class="rw-btn rw-tip" data-do="rwtips" aria-pressed="${tipsShown()}" aria-label="Tips" data-tip="text:${tipsShown() ? 'Hide tips' : 'Show tips'}"><img alt="" class="rw-pix" src="${tipUrl()}" style="width:23px;height:23px" draggable="false"></button>` : ''}</div>`;
+/* the box names what it searches (desktop polish Pass 2, 18 Dec 2026: "Search fish", "Search ore"), short enough for a
+   laptop's narrow column; recipe pages search recipes */
+const NOUN = { fishing: 'fish', mining: 'ore', woodcutting: 'trees', thieving: 'targets', hunting: 'animals', exploration: 'surveys', sailing: 'voyages', athletics: 'courses' };
+const searchLabel = () => `Search ${NOUN[UI.view] || 'recipes'}`;
+const searchHtml = list => `<div class="rw-search" role="search"><input type="search" placeholder="${searchLabel()}" aria-label="${searchLabel()}" autocomplete="off" spellcheck="false" value="${esc(UI.tab[key('q')] || '')}"><button type="button" class="rw-btn rw-filter" data-do="rwunlocked" aria-pressed="${unlockedOnly()}">Unlocked</button>${tipsOf(list).length ? `<button type="button" class="rw-btn rw-tip" data-do="rwtips" aria-pressed="${tipsShown()}" aria-label="Tips" data-tip="text:${tipsShown() ? 'Hide tips' : 'Show tips'}"><img alt="" class="rw-pix" src="${tipUrl()}" style="width:23px;height:23px" draggable="false"></button>` : ''}</div>`;
 const applyFilter = () => {
   const list = listOf(); if (!list) return; const grid = $('.illustrated-choices', list); if (!grid) return;
   const q = query(), unl = unlockedOnly(); let shown = 0;
@@ -68,5 +72,16 @@ UI.render = function (...a) {
   if (keep) { const i = $('#view .rw-search input'); if (i) { i.focus({ preventScroll: true }); try { i.setSelectionRange(keep.s, keep.e); } catch (err) { /* type=search keeps its caret */ } } }
   return r;
 };
+
+/* ---------- Catch details / Ore details (desktop polish Pass 2, owner poll 18 Dec 2026: "Odds and progress") ----------
+   On Fishing and Mining the selected spot's repeat chance, its "Next · Lv" unlock and its field-guide progress sit
+   behind one plainly named toggle; XP and time, the held count, method, bait and uses stay in view. A plain button
+   (no <details>), open or shut kept in memory per kind; toggling changes no task, spends nothing and keeps focus. */
+const MORE = { fish: 'Catch details', mine: 'Ore details' };
+UI.taskMoreOpen = kind => !!UI.tab['tdmore:' + kind];
+UI.taskMore = kind => MORE[kind] ? `<button type="button" class="btn sm td-more" data-do="tdmore" data-a="${kind}" aria-expanded="${UI.taskMoreOpen(kind)}">${MORE[kind]}<span class="td-caret" aria-hidden="true">${UI.taskMoreOpen(kind) ? '▴' : '▾'}</span></button>` : '';
+UI.DO.tdmore = (a, b, el) => { UI.tab['tdmore:' + a] = !UI.taskMoreOpen(a); const open = UI.taskMoreOpen(a);
+  const box = el && el.closest('.activity-detail'); if (box) box.classList.toggle('td-open', open);
+  if (el) { el.setAttribute('aria-expanded', String(open)); const c = el.querySelector('.td-caret'); if (c) c.textContent = open ? '▴' : '▾'; } };
 const upd0 = UI.upd; UI.upd = (...a) => { const r = upd0(...a); if ($('#view .rw-search')) applyFilter(); return r; };
 })();
