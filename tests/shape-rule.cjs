@@ -31,7 +31,10 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
      "the Next chip is a flat label"); it showed on no fixture page until Carpentry's next unlock became a perk (13 Dec 2026) */
 /* the approved Project Tracker (owner, 14 Dec 2026) draws these to its own reference sheet (css/project_tracker.css):
    6px flat list controls, muted locked rows, the Now card's ring and the skill progress and Uses cards */
-const ALLOW_CLICK = ['.site-spot', '.tc-room', '.hearth-spot', 'svg', '.encounter-arena #av-foe', '.task-summary .sk-goal', '.rw-search', '.rw-skillname', '.lr-flow .illustrated-card.locked', '.rw-uses'];
+/* - .skill-route: source and return navigation is shadowed skill art with its destination's label, no frame (approved
+     visual rollout, 16 Dec 2026; css/visual_rollout.css)
+   - .need-link: a requirement's own name is its route, read inline in its row (owner, 18 Dec 2026; js/needs.js) */
+const ALLOW_CLICK = ['.site-spot', '.tc-room', '.hearth-spot', 'svg', '.encounter-arena #av-foe', '.task-summary .sk-goal', '.rw-search', '.rw-skillname', '.lr-flow .illustrated-card.locked', '.rw-uses', '.skill-route', '.need-link'];
 /* - .bar: progress bars are drawn pixel GUI pieces (a trough with brass end caps, owner's reference GUI, 28 Nov 2026) */
 const ALLOW_FLAT = ['.bar', 'svg', '.tc-room', '.pen-bowl', '.pen-flag', '.pen-sign', '.work-atmosphere', '.tower-cutaway', '.combat-projectile', '#title', '#nowcard .now', '.rw-progress', '.rw-uses'];
 /* the menus you navigate with keep their outline (css/shape.css lists the same) */
@@ -43,7 +46,12 @@ const problems = [];
    hunting tiers sit on a desk strip, and slot cells are framed by the item's rarity */
 const FRAMED = '.panel,.sidebar,#hud,#tip,#pagebar,.page-ribbon,.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs,.thief-tabs,.hunt-tiers,.slot,.eq,.need-tile,.ingredient,.qrv-tile,' +
   /* things you read are cream cards in an ink outline */
-  '.journal-reading,.detail-info,.help-read,.guide-ladder,.ranch-board';
+  '.journal-reading,.detail-info,.help-read,.guide-ladder,.ranch-board,' +
+  /* the fighter's edge drawer (16 Dec 2026) is a panel over the stage */
+  '.combat-targets';
+/* later approved pieces drawn with their own one-line border, checked inside as usual: the persistent quest row
+   (16 Dec 2026), Scholarship's active-slot desk (16 Dec 2026) and the inline first-visit guide (18 Dec 2026) */
+const OWN_FRAME = '#quest-strip,.study-slots,.fv-inline';
 /* the rail's Now card buttons are rail rows: they sit on the oak frame without chrome */
 const STRIP = '.now-go,.now-plan,.now-stop,.style-page-tabs>.btn,.cross-tabs>.btn,.hunt-mode-tabs>.btn,.ranch-tabs>.btn,.sail-tabs>.btn,.thief-tabs>.btn';
 
@@ -77,7 +85,7 @@ const MODALS = {
       }, theme);
       const check = async label => {
         await p.evaluate(() => document.querySelectorAll('#notes > *').forEach(e => e.remove()));
-        const out = await p.evaluate(({ AC, AF, NAV, FRAMED, STRIP }) => {
+        const out = await p.evaluate(({ AC, AF, NAV, FRAMED, STRIP, OWN_FRAME }) => {
           const R_ACT = getComputedStyle(document.documentElement).getPropertyValue('--r-act').trim() || '3px';
           const CLICK = 'button,[data-do],[role=button],[role=tab],[role=switch],a[href],input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),textarea';
           const sig = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + [...e.classList].slice(0, 3).map(c => '.' + c).join('');
@@ -137,12 +145,12 @@ const MODALS = {
             const hand = c => c === 'pointer' || / pointer$/.test(c);
             if (hand(cs.cursor) && !e.closest(CLICK) && !(e.parentElement && hand(getComputedStyle(e.parentElement).cursor))) continue; /* a script-driven control */
             const host = e.closest(CLICK), list = host ? r.inner : r.flat, rect = e.getBoundingClientRect();
-            let self = lined(cs, rect.width, rect.height); if (!host && e.matches(FRAMED)) self = self.split('+').filter(x => x !== 'ring').join('+');
+            let self = lined(cs, rect.width, rect.height); if (!host && e.matches(FRAMED)) self = self.split('+').filter(x => x !== 'ring').join('+'); if (!host && e.matches(OWN_FRAME)) self = self.split('+').filter(x => x !== 'ring' && x !== 'border').join('+');
             if (self) list.push(sig(e) + ' [' + self + '] < ' + where(e));
             for (const ps of ['::before', '::after']) { const pc = getComputedStyle(e, ps); if (pc.content === 'none' || pc.display === 'none' || pc.visibility === 'hidden' || +pc.opacity < 0.05) continue; const w = parseFloat(pc.width) || rect.width, h = parseFloat(pc.height) || rect.height; if (w < 3 || h < 3) continue; const l = lined(pc, w, h); if (l) list.push(sig(e) + ps + ' [' + l + '] < ' + where(e)); }
           }
           return r;
-        }, { AC: ALLOW_CLICK, AF: ALLOW_FLAT, NAV, FRAMED, STRIP });
+        }, { AC: ALLOW_CLICK, AF: ALLOW_FLAT, NAV, FRAMED, STRIP, OWN_FRAME });
         const tally = a => { const m = new Map(); a.forEach(x => m.set(x, (m.get(x) || 0) + 1)); return [...m].map(([k, n]) => n > 1 ? `${k} x${n}` : k); };
         for (const x of tally(out.click)) problems.push(`S1 ${theme}/${label}: ${x}`);
         for (const x of tally(out.flat)) problems.push(`S2 ${theme}/${label}: ${x}`);
