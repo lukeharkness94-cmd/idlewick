@@ -134,6 +134,9 @@
  :root:root:root #view .farm-estate .estate-field-actions .farm-actions{display:flex;flex-wrap:wrap;gap:10px!important;margin:0!important}
  :root:root:root #view .farm-estate .estate-field-actions{flex:none}
  :root:root:root #view .farm-estate .estate-supplies>.estate-buy-seeds{margin-top:0!important;align-self:flex-start}
+ /* no seeds held: one line and the way to get some, where the seeds would be (Pass 3 review) */
+ :root:root:root #view .farm-estate .estate-supplies>.seeds-none{display:flex;align-items:center;gap:var(--ctl-gap,8px);flex-wrap:wrap;margin:0}
+ :root:root:root #view .farm-estate .seeds-none>p{margin:0;font-size:var(--fs-body)}
  :root:root:root #view .farm-estate .estate-supplies>.farm-work{min-height:168px!important;max-height:240px!important;flex:0 0 auto!important}
  :root:root:root #view .farm-estate .farm-work>.activity-scene{height:clamp(168px,calc(var(--vh,1vh) * 24),240px)!important;min-height:168px!important;max-height:240px!important}
 }}
