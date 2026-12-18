@@ -409,7 +409,15 @@ DQ.on('act', () => UI.packWarn(true));
   UI.fitDock = fit;
 })();
 /* Inventory on desktop: Appearance & sharing sits under Preparations in the right column, so the equipment column fits short windows */
-(() => { const UI = window.DQ.ui; const r0 = UI.render; UI.render = (...a) => { const r = r0(...a); try { if (UI.view === 'character' && innerWidth > 860) { const ap = document.getElementById('equipment-appearance'), col = document.querySelector('#view .character-layout>.col'); if (ap && col && ap.parentElement !== col) { ap.classList.add('panel', 'appearance-side'); col.appendChild(ap); } } } catch (e) {} return r; }; })();
+(() => { const UI = window.DQ.ui; const r0 = UI.render; UI.render = (...a) => { const r = r0(...a); try { if (UI.view === 'character' && innerWidth > 860) { const ap = document.getElementById('equipment-appearance'), col = document.querySelector('#view .character-layout>.col'); if (ap && col && ap.parentElement !== col) { ap.classList.add('panel', 'appearance-side'); col.appendChild(ap); }
+      /* short windows: the doll and slots get the column's height; Gear bonuses, Preparations and Appearance share one place under three small tabs (owner, 18 Dec 2026, Pass 3 review) */
+      const lo = col && col.querySelector(':scope>.loadouts'), st = document.getElementById('equipment-stats'), short = /\b(short|mid-h)\b/.test(document.documentElement.className);
+      col?.querySelector(':scope>.char-side-tabs')?.remove(); for (const e of [lo, ap, st]) e?.classList.remove('cst-off');
+      if (short && lo && ap && st) { const t = ['prep', 'look'].includes(UI.charSide) ? UI.charSide : 'bonus';
+        if (st.parentElement !== col) { st.classList.add('panel', 'stats-side'); lo.before(st); }
+        st.insertAdjacentHTML('beforebegin', `<div class="btnrow char-side-tabs" role="tablist" aria-label="Under your equipment">${[['bonus', 'Gear bonuses', 'levels'], ['prep', 'Preparations', 'save'], ['look', 'Appearance', 'tailor']].map(([k, l, i]) => `<button class="btn sm ${t === k ? 'on' : ''}" role="tab" data-do="charside" data-a="${k}" aria-selected="${t === k}" aria-label="${l}" data-tip="text:${l}">${window.DQ.ico(i)}${t === k ? `<span>${l}</span>` : ''}</button>`).join('')}</div>`);
+        for (const [k, e] of [['bonus', st], ['prep', lo], ['look', ap]]) if (k !== t) e.classList.add('cst-off'); } } } catch (e) {} return r; }; })();
+(window.DQ.ui.DO = window.DQ.ui.DO || {}).charside = k => { const UI = window.DQ.ui; UI.charSide = ['prep', 'look'].includes(k) ? k : 'bonus'; UI.render(false); };
 /* keep the locked rows' requirement bars live as logs, fish and kills come in */
 (() => { const DQ = window.DQ, UI = DQ.ui; const upd = () => { document.querySelectorAll('#skilldock .dk.locked').forEach(b => { const i = b.querySelector('.dk-req i'), sk = (b.dataset.tip || '').replace('rail:', ''); if (i && sk && UI.unlockPct) i.style.width = UI.unlockPct(sk) + '%'; }); };
   DQ.on('workcycle', upd); DQ.on('kill', upd); DQ.on('ui', () => { if (Math.random() < .2) upd(); }); })();
