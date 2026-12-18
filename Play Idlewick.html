@@ -9283,6 +9283,8 @@ html.calm .encounter-arena>.cw-plan{animation:none!important;transition:none!imp
 #view .shop-task .need-tile .nt-c {font-variant-numeric:tabular-nums}
 #view :is(.shop-tools,.commission-ranks) .illustrated-card {text-align:left;justify-items:start;align-items:flex-start}
 #view .shop-tools .illustrated-card>.choice-art {justify-content:flex-start;justify-items:start}
+/* the ground glow sits under the left-aligned picture, not adrift in the middle of the card (Pass 3 review) */
+#view :is(.shop-tools,.commission-ranks) .illustrated-card>.choice-art {background:radial-gradient(ellipse 34px 10px at 24px calc(50% + 22px),color-mix(in srgb,var(--town) 26%,transparent),transparent)}
 #view :is(.shop-tools,.commission-ranks) .illustrated-card :is(b,small,.stock-price,.choice-state) {text-align:left;justify-content:flex-start}
 #view .unlock-material {grid-template-columns:minmax(0,1fr) auto;align-items:center}
 #view .unlock-material > span:first-child {text-align:left}
@@ -79491,7 +79493,7 @@ const select=sets('forgepart forgekind forgemetal forgewood forgefinish forgeoil
 const nav=sets('tuckguide farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore collectiontitle dailyroute dailyerrands planfoodfish folk guidemore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips sailingdock guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
- if(e.closest('#hud,.sidebar')||e.matches('.forge-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.tnav')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';
+ if(e.closest('#hud,.sidebar')||e.matches('.forge-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.tnav')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';
  if(e.classList.contains('danger')||['newgame','lodelete','sellanimal'].includes(act))return'danger';
  if(act==='stop'||act==='act'&&Q.act?.kind===e.dataset.a&&Q.act?.id===e.dataset.b)return'running';
  /* A selected empty plot's action is the only prominent planting button; bulk work stays secondary. */
