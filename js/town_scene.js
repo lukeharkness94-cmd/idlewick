@@ -261,10 +261,10 @@ const folkSpr = (lk, frame, dir) => memo('f:' + JSON.stringify(lk) + frame + dir
   /* eyes go on after the outline, so they read as eyes */
   const K = s.K;
   if (K === 1) { if (!side) { s.dot(4, 5, k, 2); s.dot(7, 5, k, 2); } else s.dot(dir > 0 ? 7 : 3, 5, k, 2); }
-  else { /* at the fine detail: each eye a fine pixel wide and two tall with a catch-light, a mouth, rosy cheeks */
-    const eye = ex => { s.sf(ex * K + (K >> 1), 5 * K, k, 2); s.sf(ex * K + (K >> 1), 5 * K + 1, k, 2); s.sf(ex * K + (K >> 1) - 1, 5 * K, s.mat(fixed('#fff8ec')), 2); }, blush = s.mat(fixed(mix(lk.skin || SKIN.light, '#e0506a', .35)));
-    if (!side) { eye(4); eye(7); s.sf(5 * K + 1, 6 * K + 1, s.mat(fixed(mix(lk.skin || SKIN.light, '#5a2a20', .5))), 2); if (!lk.beard) { s.sf(3 * K + 1, 6 * K, blush, 2); s.sf(8 * K, 6 * K, blush, 2); } }
-    else { const ex = dir > 0 ? 7 : 3; eye(ex); if (!lk.beard) s.sf((dir > 0 ? 6 : 4) * K + (K >> 1), 6 * K, blush, 2); }
+  else { /* at the fine detail: each eye a fine pixel wide and two tall with a catch-light and the storybook's white beside it (in front of it in profile), a mouth, rosy cheeks */
+    const eye = (ex, out) => { s.sf(ex * K + (K >> 1), 5 * K, k, 2); s.sf(ex * K + (K >> 1), 5 * K + 1, k, 2); s.sf(ex * K + (K >> 1) - 1, 5 * K, s.mat(fixed('#fff8ec')), 2); s.sf(ex * K + (K >> 1) + out, 5 * K + 1, s.mat(fixed('#f4efe6')), 2); }, blush = s.mat(fixed(mix(lk.skin || SKIN.light, '#e0506a', .35)));
+    if (!side) { eye(4, -1); eye(7, 1); s.sf(5 * K + 1, 6 * K + 1, s.mat(fixed(mix(lk.skin || SKIN.light, '#5a2a20', .5))), 2); if (!lk.beard) { s.sf(3 * K + 1, 6 * K, blush, 2); s.sf(8 * K, 6 * K, blush, 2); } }
+    else { const ex = dir > 0 ? 7 : 3; eye(ex, dir > 0 ? 1 : -1); if (!lk.beard) s.sf((dir > 0 ? 6 : 4) * K + (K >> 1), 6 * K, blush, 2); }
     for (let i = 0; i < 11 * K; i++) if (s.gf(i, 13 * K - 1) === lg) s.l[(13 * K - 1) * s.w + i] = 0; /* shoe soles */ }
   if (lk.glow) s.dot(dir < 0 ? 3 : 7, 5, s.mat(fixed(lk.glow)));
   return s.canvas(); });

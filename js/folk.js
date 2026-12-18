@@ -123,8 +123,8 @@
     // eyes, brows, nose, mouth
     const eye = L.glow || '#1e1610';
     if (fr.blink) { P(12, 15, sk[0], 2, 2); P(18, 15, sk[0], 2, 2); P(12, 16, sk[2], 2); P(18, 16, sk[2], 2); } /* shut: a lid line */
-    else { P(12, 15, eye, 2, 2); P(18, 15, eye, 2, 2); if (!L.glow) { P(12, 15, '#f4ece0'); P(18, 15, '#f4ece0'); } }
-    const by = fr.eager ? 12 : 13; P(11, by, hs === 'bald' ? sk[2] : hd, 4); P(17, by, hs === 'bald' ? sk[2] : hd, 4);
+    else { P(12, 15, eye, 2, 2); P(18, 15, eye, 2, 2); if (!L.glow) { P(12, 15, '#ffffff'); P(18, 15, '#ffffff'); P(11, 16, '#f4efe6'); P(20, 16, '#f4efe6'); } } /* the storybook's white at the outer corner */
+    const by = fr.eager ? 12 : 13, bc = hs === 'bald' ? sk[2] : hd; P(12, by, bc, 3); P(11, by + 1, bc); P(17, by, bc, 3); P(20, by + 1, bc); /* tapered: the outer tip drops */
     P(16, 17, sk[1], 1, 2); P(15, 19, sk[2], 2, 1);
     if (L.grin) { P(13, 21, '#7a2a24', 6); P(14, 21, '#f4ece0', 4); } else P(14, 21, '#8a4434', 4);
     if (fr.eager && !L.grin) { P(13, 20, '#8a4434'); P(18, 20, '#8a4434'); } /* the corners of a smile */

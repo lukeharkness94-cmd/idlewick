@@ -19739,10 +19739,10 @@ const folkSpr = (lk, frame, dir) => memo('f:' + JSON.stringify(lk) + frame + dir
   /* eyes go on after the outline, so they read as eyes */
   const K = s.K;
   if (K === 1) { if (!side) { s.dot(4, 5, k, 2); s.dot(7, 5, k, 2); } else s.dot(dir > 0 ? 7 : 3, 5, k, 2); }
-  else { /* at the fine detail: each eye a fine pixel wide and two tall with a catch-light, a mouth, rosy cheeks */
-    const eye = ex => { s.sf(ex * K + (K >> 1), 5 * K, k, 2); s.sf(ex * K + (K >> 1), 5 * K + 1, k, 2); s.sf(ex * K + (K >> 1) - 1, 5 * K, s.mat(fixed('#fff8ec')), 2); }, blush = s.mat(fixed(mix(lk.skin || SKIN.light, '#e0506a', .35)));
-    if (!side) { eye(4); eye(7); s.sf(5 * K + 1, 6 * K + 1, s.mat(fixed(mix(lk.skin || SKIN.light, '#5a2a20', .5))), 2); if (!lk.beard) { s.sf(3 * K + 1, 6 * K, blush, 2); s.sf(8 * K, 6 * K, blush, 2); } }
-    else { const ex = dir > 0 ? 7 : 3; eye(ex); if (!lk.beard) s.sf((dir > 0 ? 6 : 4) * K + (K >> 1), 6 * K, blush, 2); }
+  else { /* at the fine detail: each eye a fine pixel wide and two tall with a catch-light and the storybook's white beside it (in front of it in profile), a mouth, rosy cheeks */
+    const eye = (ex, out) => { s.sf(ex * K + (K >> 1), 5 * K, k, 2); s.sf(ex * K + (K >> 1), 5 * K + 1, k, 2); s.sf(ex * K + (K >> 1) - 1, 5 * K, s.mat(fixed('#fff8ec')), 2); s.sf(ex * K + (K >> 1) + out, 5 * K + 1, s.mat(fixed('#f4efe6')), 2); }, blush = s.mat(fixed(mix(lk.skin || SKIN.light, '#e0506a', .35)));
+    if (!side) { eye(4, -1); eye(7, 1); s.sf(5 * K + 1, 6 * K + 1, s.mat(fixed(mix(lk.skin || SKIN.light, '#5a2a20', .5))), 2); if (!lk.beard) { s.sf(3 * K + 1, 6 * K, blush, 2); s.sf(8 * K, 6 * K, blush, 2); } }
+    else { const ex = dir > 0 ? 7 : 3; eye(ex, dir > 0 ? 1 : -1); if (!lk.beard) s.sf((dir > 0 ? 6 : 4) * K + (K >> 1), 6 * K, blush, 2); }
     for (let i = 0; i < 11 * K; i++) if (s.gf(i, 13 * K - 1) === lg) s.l[(13 * K - 1) * s.w + i] = 0; /* shoe soles */ }
   if (lk.glow) s.dot(dir < 0 ? 3 : 7, 5, s.mat(fixed(lk.glow)));
   return s.canvas(); });
@@ -44806,26 +44806,47 @@ const bust = (L, fr = {}, k = 1, o = {}) => { const s = painter(32, 32, k);
   /* the selective outline, then the face on top; at 1x (small lists) the texture is tidied away first */
   if (s.K === 1) tidy(s);
   s.outline();
-  const ink = L.glow || '#1e1610', lidC = t[2], gaze = fr.gaze, gx = gaze === 'side' ? .7 : 0, gy = gaze === 'down' ? .5 : 0;
+  const ink = L.glow || '#1e1610', lidC = t[2], gaze = fr.gaze, gx = gaze === 'side' ? .7 : 0, gy = gaze === 'down' ? .5 : 0, KF = s.K;
+  /* one fine pixel (or a 2 x 2 at 4x and up) at a logical point, for the catch-lights and nostrils */
+  const dot = (x, y, c, n = KF >= 4 ? 2 : 1) => { const X = Math.floor(x * KF), Y = Math.floor(y * KF); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) s.ff(X + i, Y + j, c); };
+  const lash = mix(t[2], '#120a14', .62), IRIS = ['#3a2a1e', '#5e4632', '#8a6a48'], storybook = s.K > 1 && !L.glow;
+  /* the storybook eye (the hero's face, js/pixel_hero_fine.js FACE_DRAFT.A, owner 18 Dec 2026), at 2x and up: a white,
+     a warm brown iris lit at its foot, a pupil, a catch-light up and to the left and a softer one low on the far side,
+     the upper lid in a dark line with a flick at the outer corner and a lower lid in the skin's shadow */
   for (const ex of [13, 19]) { if (s.K === 1 && !fr.blink) { eye1(s, ex, gx, gy, ink, L.glow); continue; }
-    if (fr.blink) { stroke(s, ex - 1.1, 16.4, ex + 1.1, 16.4, lidC, .42); stroke(s, ex - 1.2, 16.1, ex - .9, 16.4, lidC, .3); continue; }
-    if (!L.glow) { fe(s, ex + gx * .3, 16, 1.25, 1.2, '#f4ece0'); }
-    fe(s, ex + gx, 16 + gy, 1, 1.08, ink); fe(s, ex - .5 + gx, 15.5 + gy, .45, .45, L.glow ? '#fffbe0' : '#ffffff');
-    if (!L.glow && s.K > 1) stroke(s, ex - 1.1, 17.25 + gy * .3, ex + 1.1, 17.25 + gy * .3, mix(t[0], t[1], .7), .2); }
-  /* brows: the hair's own dark, up when eager */
+    if (fr.blink) { stroke(s, ex - 1.2, 16.4, ex + 1.2, 16.4, storybook ? lash : lidC, .3); stroke(s, ex - 1.3, 16.1, ex - 1, 16.4, lidC, .25); if (storybook) stroke(s, ex - .9, 17, ex + .9, 17, t[1], .2); continue; }
+    if (!storybook) { if (!L.glow) fe(s, ex + gx * .3, 16, 1.25, 1.2, '#f4ece0');
+      fe(s, ex + gx, 16 + gy, 1, 1.08, ink); fe(s, ex - .5 + gx, 15.5 + gy, .45, .45, L.glow ? '#fffbe0' : '#ffffff'); continue; }
+    const out = ex < 16 ? -1 : 1, ix = ex + gx * .8, iy = 16.2 + gy * .6;
+    fe(s, ex + gx * .2, 16.2, 1.4, 1.12, '#f4efe6');
+    A.fineEach(s, ix - 1.2, iy - 1.2, ix + 1.2, iy + 1.2, (px, py, X, Y) => { const d = ((px - ix) / .85) ** 2 + ((py - iy) / 1.02) ** 2; if (d > 1 || py > 17.2 || py < 15.05) return; s.ff(X, Y, py < iy - .35 ? IRIS[0] : py > iy + .45 ? IRIS[2] : IRIS[1]); });
+    fe(s, ix, iy - .05, .4, .5, ink);
+    dot(ix - .55, iy - .6, '#ffffff'); if (!gy && s.K >= 3) dot(ix + .35, iy + .5, mix(IRIS[2], '#ffffff', .5), 1);
+    stroke(s, ex - 1.4, 15.45, ex - .5, 15.02, lash, .24); stroke(s, ex - .5, 15.02, ex + .5, 15.02, lash, .24); stroke(s, ex + .5, 15.02, ex + 1.4, 15.45, lash, .24); stroke(s, ex + out * 1.4, 15.45, ex + out * 1.85, 15.1, lash, .2);
+    stroke(s, ex - .9, 17.5, ex + .9, 17.5, mix(t[0], t[1], .7), .2); }
+  /* brows: the hair's own dark, tapered from a full inner end to a fine tip that drops at the temple; up when eager */
   const bc = hs === 'bald' || hs === 'tonsure' ? t[2] : cool(hc, .4), by = fr.eager ? 12.4 : 13.3;
-  stroke(s, 10.8, by + .5, 12.6, by - .1, bc, .5); stroke(s, 12.6, by - .1, 14.6, by + .3, bc, .5); stroke(s, 17.4, by + .3, 19.4, by - .1, bc, .5); stroke(s, 19.4, by - .1, 21.2, by + .5, bc, .5);
+  if (s.K > 1) for (const sd of [-1, 1]) { const ix = 16 + sd * 1.6, mx = 16 + sd * 3.6, ox = 16 + sd * 5.3;
+    stroke(s, ix, by + .3, mx, by - .1, bc, .42); stroke(s, mx, by - .1, ox, by + .55, bc, .24); }
+  else { stroke(s, 10.8, by + .5, 12.6, by - .1, bc, .5); stroke(s, 12.6, by - .1, 14.6, by + .3, bc, .5); stroke(s, 17.4, by + .3, 19.4, by - .1, bc, .5); stroke(s, 19.4, by - .1, 21.2, by + .5, bc, .5); }
   if (gaze === 'down') { stroke(s, 11.6, 15, 14.4, 15, t[1], .45); stroke(s, 17.6, 15, 20.4, 15, t[1], .45); } /* lids lowered over the eyes */
-  /* the nose: lit down its left, a shadow under the tip */
-  stroke(s, 16.2, 17.2, 16.4, 18.8, t[1], .35); fe(s, 16, 19.4, 1, .4, t[2]); if (s.K > 1) stroke(s, 15.6, 17.4, 15.6, 18.6, warm(t[0], .4), .2);
-  /* the mouth */
-  if (L.grin) { s.K > 1 ? A.fineEach(s, 13, 21, 19.2, 23, (px, py, X, Y) => { const d = ((px - 16) / 3) ** 2 + ((py - 21.4) / 1.4) ** 2; if (d <= 1 && py >= 21) s.ff(X, Y, py < 21.8 ? '#f4ece0' : '#7a2a24'); }) : (stroke(s, 13.5, 21.5, 18.5, 21.5, '#7a2a24', .5), stroke(s, 14.5, 21.5, 17.5, 21.5, '#f4ece0', .5)); }
-  else { stroke(s, 14.2, 21.6, 17.8, 21.6, '#8a4434', .5); if (s.K > 1) stroke(s, 15, 22.3, 17, 22.3, warm('#c87a6a', .2), .22); }
+  /* the nose: at 2x and up a lit bridge down its left, the shadow down its right and under the tip, two nostrils; at 1x
+     the old line and tip */
+  if (s.K > 1) { stroke(s, 15.75, 17.1, 15.75, 18.7, warm(t[0], .45), .2); stroke(s, 16.55, 17.3, 16.6, 18.9, t[1], .2); fe(s, 16.1, 19.45, .85, .32, t[1]);
+    dot(15.2, 19.3, t[2]); dot(16.6, 19.3, t[2]); }
+  else { stroke(s, 16.2, 17.2, 16.4, 18.8, t[1], .35); fe(s, 16, 19.4, 1, .4, t[2]); }
+  /* the mouth: at 2x and up a small smile (corners a touch up), a lit lower lip with a highlight under it */
+  if (L.grin) { s.K > 1 ? A.fineEach(s, 13, 21, 19.2, 23, (px, py, X, Y) => { const d = ((px - 16) / 3) ** 2 + ((py - 21.4) / 1.4) ** 2; if (d <= 1 && py >= 21) s.ff(X, Y, py < 21.8 ? '#f4ece0' : '#7a2a24'); }) : (stroke(s, 13.5, 21.5, 18.5, 21.5, '#7a2a24', .5), stroke(s, 14.5, 21.5, 17.5, 21.5, '#f4ece0', .5)); if (s.K > 1) stroke(s, 14.6, 22.85, 17.4, 22.85, warm(t[0], .3), .18); }
+  else if (s.K > 1) { const m = mix(t[2], '#8a3a30', .5); stroke(s, 14.7, 21.6, 17.3, 21.6, m, .22); stroke(s, 13.9, 21.25, 14.7, 21.6, m, .2); stroke(s, 17.3, 21.6, 18.1, 21.25, m, .2);
+    stroke(s, 15.1, 22.2, 16.9, 22.2, mix(t[0], '#c0505a', .35), .24); stroke(s, 15.5, 22.75, 16.5, 22.75, warm(t[0], .4), .16); fe(s, 16, 21.05, .5, .2, t[1]); }
+  else { stroke(s, 14.2, 21.6, 17.8, 21.6, '#8a4434', .5); }
   if (fr.eager && !L.grin) { fe(s, 13.6, 21, .45, .45, '#8a4434'); fe(s, 18.4, 21, .45, .45, '#8a4434'); }
   const onSkin = (cx, cy, rx, ry, c) => A.fineEach(s, cx - rx - 1, cy - ry - 1, cx + rx + 1, cy + ry + 1, (px, py, X, Y) => { if (((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 <= 1 && s.gf(X, Y) === sk && !s.fixed.has(Y * s.W + X)) s.ff(X, Y, c); });
   if (L.rosy) { onSkin(11, 19, 1.3, .7, mix(t[0], '#e0506a', .3)); onSkin(21, 19, 1.3, .7, mix(t[0], '#d04a5a', .3)); }
   /* freckles: a few, on the lit cheek only */
   if (L.freckles) for (const [a, b] of s.K === 1 ? [[11.2, 18.6], [12.6, 19.6]] : [[10.8, 19.2], [12.4, 19.6], [11.6, 20.4]]) onSkin(a, b, .34, .34, mix(t[1], t[0], .35));
+  /* the storybook's checker blush (none under a beard, a glow or at 1x) */
+  if (s.K > 1 && !L.glow && !(L.beard && L.beard[1] !== 'moustache')) for (const cx of [10.9, 21.1]) A.fineEach(s, cx - 1.6, 18.2, cx + 1.6, 20.2, (px, py, X, Y) => { if (((px - cx) / 1.45) ** 2 + ((py - 19.2) / .75) ** 2 <= 1 && (X + Y) % 2 === 0 && s.gf(X, Y) === sk && !s.fixed.has(Y * s.W + X)) s.ff(X, Y, mix(t[0], '#e0506a', .32)); });
   if (L.old) { stroke(s, 11.2, 18, 12.8, 18.2, t[1], .3); stroke(s, 19.2, 18.2, 20.8, 18, t[1], .3); stroke(s, 12.4, 21.6, 12.8, 22.8, t[1], .28); stroke(s, 19.6, 21.6, 19.2, 22.8, t[1], .28); stroke(s, 13.4, 11.6, 18.6, 11.6, t[1], .22); }
   if (L.scar) stroke(s, 19.4, 12.2, 20.6, 17.2, '#a85a4a', .4);
   if (L.soot) { fe(s, 11, 19.8, 1.4, .6, '#5a4a40'); fe(s, 20.6, 12.8, .6, .5, '#5a4a40'); }
@@ -44858,8 +44879,9 @@ const tidy = s => { const W = s.W, H = s.H, key = i => s.m[i] == null || s.m[i] 
     const n = [i - W, i + 1, i + W, i - 1].map(key), c = new Map(); for (const v of n) if (v != null && v !== k) c.set(v, (c.get(v) || 0) + 1);
     if (n.includes(k)) continue;
     for (const [v, q] of c) if (q >= 3) { s.m[i] = Math.floor(v / 8); s.l[i] = v % 8; break; } } };
-/* the 1x eye: the house two-pixel eye, a catch-light over the dark (a glowing eye keeps its colour) */
-const eye1 = (s, ex, gx, gy, ink, glow) => { const x = Math.floor(ex - .5 + gx), y = Math.floor(15.5 + gy); s.ff(x, y, glow ? '#fffbe0' : '#ffffff'); s.ff(x + 1, y, ink); s.ff(x, y + 1, ink); s.ff(x + 1, y + 1, ink); };
+/* the 1x eye: the house two-pixel eye, a catch-light over the dark and a white at the outer corner (a glowing eye keeps its colour) */
+const eye1 = (s, ex, gx, gy, ink, glow) => { const x = Math.floor(ex - .5 + gx), y = Math.floor(15.5 + gy); s.ff(x, y, glow ? '#fffbe0' : '#ffffff'); s.ff(x + 1, y, ink); s.ff(x, y + 1, ink); s.ff(x + 1, y + 1, ink);
+  if (!glow) s.ff(ex < 16 ? x - 1 : x + 2, y + 1, '#f4efe6'); }; /* the storybook's white at the outer corner (owner, 18 Dec 2026) */
 
 /* ======================= a townsperson (11 x 15), seen from above at a slant ======================= */
 /* feet on rows 12-13, the head (6.4 x 6) on rows 2-8, the body rows 8-11; dir 1 right, -1 left, 0 facing you */
@@ -44908,13 +44930,27 @@ const folk = (lk, frame = 0, dir = 0, k = 1) => { const s = painter(11, 15, k);
     else if (hk === 'circlet') { tube(s, [[cx - 3.1, 4.2], [cx, 3.6], [cx + 3.1, 4.2]], .4, .4, hat, { flat: 3 }); }
     else { s.ell(cx, 3, 3.3, 1.9, hat); soft(s, hat, cx - 1.2, 2, 4, 2.8); if (hk === 'cap') s.poly([[cx + d * 1.4, 3.6], [cx + d * 4.4, 3.8], [cx + d * 4, 4.4], [cx + d * 1.4, 4.4]], hat); if (hk === 'kerchief') s.ell(cx - d * 3, 4.4, .8, .7, hat); } }
   s.outline();
-  /* the face: two-pixel eyes (at the fine detail an oval two fine pixels tall with a catch-light), a mouth and cheeks */
-  const ink = lk.glow || '#141018', KK = s.K, eyeAt = ex => { if (KK === 1) { s.fix(Math.floor(ex), 5, ink); return; } const c = ex; fe(s, c, 5.55, .34, .6, ink); fe(s, c - .2, 5.15, Math.max(.16, .5 / KK), Math.max(.16, .5 / KK), lk.glow ? '#fffbe0' : '#fff8ec'); };
+  /* the face: at 1x one dark pixel an eye; at the fine detail the storybook eye in little (the hero's face, owner 18 Dec
+     2026): a white on its outer side (in profile, in front of it), a dark iris with a catch-light, a hint of brow from
+     the hair's dark at 3x and up, a small mouth with a lit lower lip and checker blush */
+  const ink = lk.glow || '#141018', KK = s.K, browC = cool(hcol, .45), haired = !hood && hs !== 'bald' && hs !== 'tonsure';
+  const eyeAt = (ex, out, prof) => { if (KK === 1) { s.fix(Math.floor(ex), 5, ink); return; }
+    /* worked on the fine grid so the few pixels land cleanly: the iris w x h, the white a column beside it on its lower
+       rows (both sides facing you, in front of it in profile), the catch-light its top-left pixel from 3x */
+    const w = Math.max(1, Math.round(KK * .6)), h = Math.max(2, Math.round(KK * 1.1)), ww = Math.max(1, Math.round(KK * .3)), X = Math.round(ex * KK - w / 2), Y = Math.round(5.55 * KK - h / 2), y0 = Y + Math.floor(h / 3);
+    if (!lk.glow) for (let yy = y0; yy < Y + h; yy++) for (let q = 0; q < ww; q++) { if (!prof || out < 0) s.ff(X - 1 - q, yy, '#f4efe6'); if (!prof || out > 0) s.ff(X + w + q, yy, '#f4efe6'); }
+    for (let yy = Y; yy < Y + h; yy++) for (let xx = X; xx < X + w; xx++) s.ff(xx, yy, ink);
+    if (KK >= 3) s.ff(prof && out < 0 ? X + w - 1 : X, Y, lk.glow ? '#fffbe0' : '#fff8ec');
+    if (KK >= 3 && haired) stroke(s, ex - .5, 4.45, ex + .5, 4.45, browC, .17); };
   const faceFront = !side, fcx = cx + (side ? d * 1.6 : 0);
-  if (faceFront) { eyeAt(cx - 1); eyeAt(cx + 1); } else eyeAt(fcx);
-  if (KK > 1) { const blush = mix(t[0], '#e0506a', .35);
-    if (faceFront) { stroke(s, cx - .5, 7, cx + .5, 7, mix(t[0], '#5a2a20', .55), .16); if (!lk.beard) { fe(s, cx - 2.2, 6.5, .42, .26, blush); fe(s, cx + 2.2, 6.5, .42, .26, blush); } }
-    else if (!lk.beard) fe(s, fcx - d * .9, 6.5, .42, .26, blush); }
+  if (faceFront) { eyeAt(cx - 1, -1); eyeAt(cx + 1, 1); } else eyeAt(fcx, d, true);
+  if (KK > 1) { const blush = mix(t[0], '#e0506a', .35), lip = mix(t[0], '#c0505a', .4), m = mix(t[0], '#5a2a20', .55);
+    /* the mouth one fine row, w logical wide, with a lit lower lip under its middle from 3x */
+    const mouth = (x, w) => { const Ym = Math.floor(7 * KK), a = Math.round((x - w / 2) * KK), b = Math.max(a + 1, Math.round((x + w / 2) * KK)); for (let xx = a; xx < b; xx++) s.ff(xx, Ym, m);
+      if (KK >= 3 && !lk.beard) for (let xx = a + 1; xx < b - 1; xx++) s.ff(xx, Ym + 1, lip); };
+    const cheek = x => A.fineEach(s, x - .6, 6.1, x + .6, 6.9, (px, py, X, Y) => { if (((px - x) / .5) ** 2 + ((py - 6.5) / .32) ** 2 <= 1 && (KK < 3 || (X + Y) % 2 === 0)) s.ff(X, Y, blush); });
+    if (faceFront) { mouth(cx, 1); if (!lk.beard) { cheek(cx - 2.2); cheek(cx + 2.2); } }
+    else { mouth(fcx + d * .7, .6); if (!lk.beard) cheek(fcx - d * .9); } }
   return s; };
 
 /* ======================= the keepers' looks ======================= */
@@ -58683,8 +58719,8 @@ const render0 = UI.render; UI.render = (...a) => { apply(); return render0(...a)
     // eyes, brows, nose, mouth
     const eye = L.glow || '#1e1610';
     if (fr.blink) { P(12, 15, sk[0], 2, 2); P(18, 15, sk[0], 2, 2); P(12, 16, sk[2], 2); P(18, 16, sk[2], 2); } /* shut: a lid line */
-    else { P(12, 15, eye, 2, 2); P(18, 15, eye, 2, 2); if (!L.glow) { P(12, 15, '#f4ece0'); P(18, 15, '#f4ece0'); } }
-    const by = fr.eager ? 12 : 13; P(11, by, hs === 'bald' ? sk[2] : hd, 4); P(17, by, hs === 'bald' ? sk[2] : hd, 4);
+    else { P(12, 15, eye, 2, 2); P(18, 15, eye, 2, 2); if (!L.glow) { P(12, 15, '#ffffff'); P(18, 15, '#ffffff'); P(11, 16, '#f4efe6'); P(20, 16, '#f4efe6'); } } /* the storybook's white at the outer corner */
+    const by = fr.eager ? 12 : 13, bc = hs === 'bald' ? sk[2] : hd; P(12, by, bc, 3); P(11, by + 1, bc); P(17, by, bc, 3); P(20, by + 1, bc); /* tapered: the outer tip drops */
     P(16, 17, sk[1], 1, 2); P(15, 19, sk[2], 2, 1);
     if (L.grin) { P(13, 21, '#7a2a24', 6); P(14, 21, '#f4ece0', 4); } else P(14, 21, '#8a4434', 4);
     if (fr.eager && !L.grin) { P(13, 20, '#8a4434'); P(18, 20, '#8a4434'); } /* the corners of a smile */
