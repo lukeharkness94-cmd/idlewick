@@ -218,7 +218,8 @@ const defaultTier = () => { const L = Q.lvl('beastmastery'); let t = 0; D.HUNT_T
 UI.DO.capturetier = i => { UI.captureTier = Math.max(0, Math.min(4, +i || 0)); UI.beastMode = 'capture'; UI.view === 'beastmastery' ? UI.render(false) : Q.go('beastmastery'); };
 UI.DO.capturepick = id => { const m = myth(id); if (!m) return; UI.beastMode = 'capture'; UI.captureTier = m.tier; UI.taskChoice.beastmastery = id; UI.view === 'beastmastery' ? UI.render(false) : Q.go('beastmastery'); };
 const nowAct0 = UI.DO.nowactivity; UI.DO.nowactivity = (...a) => Q.act && Q.act.kind === 'capture' ? UI.DO.capturepick(Q.act.id) : nowAct0(...a);
-const part = id => UI.huntKitPart ? UI.huntKitPart(id) : '';
+/* the kit reads as the game's need tiles (owner, 19 Dec 2026): held / 1, a route only to a source you can work now */
+const part = id => UI.needTile ? UI.needTile(id, 1, { live: true, compact: true }) : '';
 const kitLine = K => `<div class="hunt-kit"><span class="k">Kit</span>${part(K.tool)}${part(K.bait)}<small class="dim">One bait a try; the ${esc(D.ITEMS[K.tool].name.toLowerCase())} goes home with the beast you keep.</small></div>`;
 /* the standing instruction: what to answer at each stage, three buttons a stage with what you have learned (♥ ✗ ?) */
 UI.DO.captureplan = v => { const [id, st, ans] = String(v).split('|'); if (Q.setCapturePlan(id, +st, ans)) { Q.save && Q.save(); UI.render(false); } };

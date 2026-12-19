@@ -66410,8 +66410,6 @@ Q.groundTier = i => (D.HUNT_GROUND || []).filter(id => D.MON[id] && D.MON[id].ti
 UI.DO.hunttier = i => { UI.huntTier = Math.max(0, Math.min(4, +i || 0)); UI.render(false); };
 UI.DO.huntkit = id => { const r = D.RECIPES['craft_' + id] || D.RECIPES['cook_' + id] || D.RECIPES['smith_' + id]; if (!r) return; const bm = UI.view === 'beastmastery'; UI.returnTo = { page: bm ? 'beastmastery' : 'hunting', label: bm ? 'Beastmastery' : 'Hunting' }; UI.focusTask(r.skill, r.id, r.tab, r.skill); };
 /* kit counts update live while you hunt (owner, 26 Nov 2026: "need to be able to see how many traps I have left") */
-const part = id => { const n = Q.have(id), it = D.ITEMS[id]; return `<button type="button" class="hunt-kit-item ${n ? 'ok' : 'miss'}" data-do="huntkit" data-a="${id}" data-tip="item:${id}" aria-label="${esc(it.name)}: ${n} held, make more">${Q.itemIco(it)}<span>${esc(it.name)}</span><b class="mono" data-b="count:${id}">${n}</b></button>`; };
-UI.huntKitPart = part;
 /* the five tier tabs, shared with Beastmastery's Capture tab (beast_capture.js) */
 UI.huntTierTabs = (cur, action, level) => `<nav class="hunt-tiers btnrow" role="tablist" aria-label="Tiers">${D.HUNT_TIERS.map((t, i) => { const on = i === cur, open = level >= t.lo;
   return `<button type="button" class="btn sm ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-do="${action}" data-a="${i}">${open ? '' : ico('lock')}${esc(t.name)}<small class="mono">${t.lo}–${t.hi}</small></button>`; }).join('')}</nav>`;
@@ -66746,7 +66744,8 @@ const defaultTier = () => { const L = Q.lvl('beastmastery'); let t = 0; D.HUNT_T
 UI.DO.capturetier = i => { UI.captureTier = Math.max(0, Math.min(4, +i || 0)); UI.beastMode = 'capture'; UI.view === 'beastmastery' ? UI.render(false) : Q.go('beastmastery'); };
 UI.DO.capturepick = id => { const m = myth(id); if (!m) return; UI.beastMode = 'capture'; UI.captureTier = m.tier; UI.taskChoice.beastmastery = id; UI.view === 'beastmastery' ? UI.render(false) : Q.go('beastmastery'); };
 const nowAct0 = UI.DO.nowactivity; UI.DO.nowactivity = (...a) => Q.act && Q.act.kind === 'capture' ? UI.DO.capturepick(Q.act.id) : nowAct0(...a);
-const part = id => UI.huntKitPart ? UI.huntKitPart(id) : '';
+/* the kit reads as the game's need tiles (owner, 19 Dec 2026): held / 1, a route only to a source you can work now */
+const part = id => UI.needTile ? UI.needTile(id, 1, { live: true, compact: true }) : '';
 const kitLine = K => `<div class="hunt-kit"><span class="k">Kit</span>${part(K.tool)}${part(K.bait)}<small class="dim">One bait a try; the ${esc(D.ITEMS[K.tool].name.toLowerCase())} goes home with the beast you keep.</small></div>`;
 /* the standing instruction: what to answer at each stage, three buttons a stage with what you have learned (♥ ✗ ?) */
 UI.DO.captureplan = v => { const [id, st, ans] = String(v).split('|'); if (Q.setCapturePlan(id, +st, ans)) { Q.save && Q.save(); UI.render(false); } };
@@ -70032,7 +70031,7 @@ const orderHtml = sk => { if (!reached(sk, 'commission')) return ''; const o = D
   if (!o) { const kill = (CFG[sk] || {}).comm === 'kill', why = !met().length ? 'Meet someone in town to get orders.' : kill ? 'Beat a creature in a town you can reach for bounties.' : (CFG[sk] || {}).comm === 'deliver' ? 'Make or find something people want.' : 'No order just now.';
     return `<span class="dp-chip dp-order idle" data-dpk="order" data-tip="text:${esc(why)}">${ico('quest')}</span>`; }
   const have = DQ.depthOrderProgress(sk, o), ready = have >= o.n, wait = DQ.depthOrderWait(sk), m = o.type === 'kill' ? D.MON[o.mon] : null;
-  const pic = o.type === 'deliver' ? itemPic(o.item) : m ? `<span class="dp-ipic">${DQ.monSprite ? DQ.monSprite(m, 32) : ''}</span>` : `<span class="dp-ipic">${ico(sk)}</span>`;
+  const pic = o.type === 'deliver' ? (UI.needLink ? UI.needLink(o.item, itemPic(o.item), { count: `${fmt(DQ.have(o.item))} / ${fmt(o.n)}` }) : itemPic(o.item)) : m ? `<span class="dp-ipic">${DQ.monSprite ? DQ.monSprite(m, 32) : ''}</span>` : `<span class="dp-ipic">${ico(sk)}</span>`;
   const who = String(o.giver).split(' ').filter(x => !/^(the|Old|Elder|Sergeant|Seamstress|Hunter|Archivist|Harbourmaster|Mother|Granny|Foreman|Warden|Abbot|Smith|Captain)$/i.test(x))[0] || o.giver;
   const what = o.type === 'deliver' ? `${who} wants ${o.n} ${nm(o.item).toLowerCase()}` : o.type === 'kill' ? `${who} wants ${o.n} ${(DQ.monName ? DQ.monName(m) : m.name).toLowerCase()} beaten${STYLE_SK[sk] ? ' with ' + ({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk] : ''}` : `${who} wants ${o.n} ${o.what}`;
   return `<div class="dp-order ${ready ? 'ready' : ''}" data-dpk="order" data-tip="text:${esc(`${o.giver}${o.type === 'deliver' && DQ.findVerb ? ` · ${DQ.findVerb(o.item)} ${nm(o.item)}` : ''}. Pays ${fmt(o.coins)} coins and ${fmt(o.xp)} ${D.DEPTH_SKILL_NAME(sk)} XP.`)}">${DQ.folkPortrait ? DQ.folkPortrait(o.giver, 32, 'dp-face') : ''}${pic}<span class="dp-otxt">${esc(what)} <span class="mono">${fmt(have)}/${fmt(o.n)}</span></span>${UI.money ? UI.money(o.coins) : ''}
