@@ -336,6 +336,9 @@
 /* a field guide tile is a card: its name is Rubik 16 on one line (Logical type), not the control's 18 */
 :root:root [data-ui-role].gt>b{font-size:var(--fs-label)!important}
 }
+/* 19 Dec 2026 (owner): a focused choice card or row is marked by a tight 2px dark steel-blue ring on its own corners,
+   no gap, so it reads with the selection edge; other controls keep the standing-off focus ring */
+@layer controls{:root :is(.qrow,.illustrated-card,.catalogue-card,.shop-card,.gt,.guild-row)[data-ui-role]:focus-visible{outline:2px solid #284a63!important;outline-offset:0!important}}
 </style>
 <style>/* Project Tracker (owner, 14 Dec 2026: the approved Project Tracker; js/project_tracker.js). Loaded first so its layer,
    declared before every other, wins the important rules. html[data-project-tracker] is set throughout, pinned or not. */
@@ -10288,6 +10291,10 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
  :root:root:root #view .shipyard .yard-hull{padding:12px!important;min-height:0!important}
  :root:root:root #view .shipyard .yard-hull img{max-height:100px!important;object-fit:contain}
  :root:root:root #view .shipyard .yard-part{padding:12px 0!important;border-bottom:1px solid #b8bfc3}
+ /* 19 Dec 2026, layout audits: the details under a scene scroll, so they keep a gutter for their links' drop; the
+    ranch's eggs link stays on one line */
+ :root:root:root #view .activity-stage>.activity-under{padding-bottom:4px!important}
+ :root:root:root #view .ranch-eggs-link{white-space:nowrap!important}
 }
 }
 @layer refinements{@media(min-width:861px){

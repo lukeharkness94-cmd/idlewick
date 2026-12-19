@@ -223,3 +223,6 @@
 /* a field guide tile is a card: its name is Rubik 16 on one line (Logical type), not the control's 18 */
 :root:root [data-ui-role].gt>b{font-size:var(--fs-label)!important}
 }
+/* 19 Dec 2026 (owner): a focused choice card or row is marked by a tight 2px dark steel-blue ring on its own corners,
+   no gap, so it reads with the selection edge; other controls keep the standing-off focus ring */
+@layer controls{:root :is(.qrow,.illustrated-card,.catalogue-card,.shop-card,.gt,.guild-row)[data-ui-role]:focus-visible{outline:2px solid #284a63!important;outline-offset:0!important}}

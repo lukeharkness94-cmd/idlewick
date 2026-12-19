@@ -76,6 +76,10 @@
  :root:root:root #view .shipyard .yard-hull{padding:12px!important;min-height:0!important}
  :root:root:root #view .shipyard .yard-hull img{max-height:100px!important;object-fit:contain}
  :root:root:root #view .shipyard .yard-part{padding:12px 0!important;border-bottom:1px solid #b8bfc3}
+ /* 19 Dec 2026, layout audits: the details under a scene scroll, so they keep a gutter for their links' drop; the
+    ranch's eggs link stays on one line */
+ :root:root:root #view .activity-stage>.activity-under{padding-bottom:4px!important}
+ :root:root:root #view .ranch-eggs-link{white-space:nowrap!important}
 }
 }
 @layer refinements{@media(min-width:861px){

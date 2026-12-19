@@ -312,7 +312,7 @@ dated line to the history file.
   outrank old skins. Never classify transactions from their wording or `.primary` alone. Distinct Combat/Town/Farm
   layouts, world hotspots and inventory rarity borders remain. Shared regular/compact controls use the same 18px
   readable Rubik action labels; compact changes padding, not label size. Decorative headings retain Jersey.
-  Selected options use blue plus an edge, keyboard focus has a separate visible ring, unavailable actions stay readable
+  Selected options use blue plus an edge, keyboard focus has a separate visible ring (on a choice card or row a tight 2px dark steel-blue ring on its own corners, with no gap; owner, 19 Dec 2026), unavailable actions stay readable
   with their existing reason/source route. Do not turn selection or navigation into auto-start/spending. Header/rail
   chrome stays separate, with transparent frame navigation. Every button family, including active-combat abilities,
   food, quest/project controls and late-mounted overlays, is covered; art slots retain geometry but share readable type. Controls retain 8px and panels 12px corners.
