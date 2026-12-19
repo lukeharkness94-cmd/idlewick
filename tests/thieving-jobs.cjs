@@ -78,7 +78,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* 3. heists, tumbler by tumbler */
     const hs = await p.evaluate(() => { const S = DQ.S, D = DQ.data, id = 'harboursafe', n = D.NODE['thieve:' + id]; DQ.stopAct(true); S.xp.thieving = D.XPF[n.lvl];
       const T = DQ.thiefState(); delete T.locks[id]; delete T.open[id]; for (const [k, v] of Object.entries(n.kit)) DQ.give(k, v * 6);
-      const run = ok => { const r0 = DQ.riskFail; DQ.riskFail = () => ok ? 1 : 0; try { DQ.advanceTime(DQ.act.dur + 5); } finally { DQ.riskFail = r0; S.hp = 999; } };
+      const run = ok => { const r0 = DQ.riskFail; DQ.riskFail = () => ok ? 1 : 0; S.hp = 999; /* a caught try's rolled damage must never knock the hero out mid-test */ try { DQ.advanceTime(DQ.act.dur + 5); } finally { DQ.riskFail = r0; S.hp = 999; } };
       const kit = () => Object.keys(n.kit).map(k => DQ.have(k)).join(','), k0 = kit(), p0 = DQ.successChance('thieve', n), d0 = DQ.durFor('thieve', id);
       DQ.startAct('thieve', id, { quiet: true }); const T0 = DQ.lockInfo(id).T;
       run(false); const afterFail = DQ.lockInfo(id).known;

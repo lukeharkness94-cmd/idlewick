@@ -581,8 +581,9 @@ dated line to the history file.
   js/ranch.js `ranchLR`). `tests/lr-last-pages.cjs`.
 - **Workbench** (owner, 7 Dec 2026): a page reads left to right: the rail (the menu you click into), the list (the
   thing to do in it), then the thing happening with its options. An activity page is a list of rows beside one panel
-  that holds the scene (one height for every gathering and recipe scene, about 360 px at 1920 × 1080 and 245 px at
-  1280 × 720, at its existing pixel scale on the ground line; css/review_consistency.css, owner 16 Dec 2026), what it produces, and to its right the name,
+  that holds the scene (one height for every work scene, gathering, recipe, thieving, hunting, capture, athletics and the practice yards alike,
+  about 360 px at 1920 × 1080, at its existing pixel scale on the ground line, a taller building cropped at its roof;
+  css/review_consistency.css, owner 16 and 19 Dec 2026), what it produces, and to its right the name,
   progress, the main action and the selected task's numbers, method, field guide and uses. Panels stop after their
   contents so the live backdrop shows below; no empty column. Shop, Quests and Backpack keep their cards and grids.
 - **Choice rows** on activity pages show the picture, the name, one short caption and one state. A card says what its thing does before you have ever made or caught it (owner, 4 Dec): food shows "+N HP", a raw catch "Cooked: +N HP" (`UI.effectShort`). On every activity page, choices you can use
