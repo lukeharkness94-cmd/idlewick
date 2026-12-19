@@ -27,7 +27,7 @@ for(let k=0;k<5&&(await ev(()=>DQ.S.q.am_map.s))==='active';k++){await ev(()=>{D
 /* save + reload between chapters */
 await ev(()=>{DQ.closeModal&&DQ.closeModal();DQ.save()});await p.reload();await p.waitForTimeout(1000);await p.locator('#t-cont').click();await p.waitForTimeout(800);await ev(()=>{DQ.closeModal&&DQ.closeModal();DQ.holdNotes=false});
 log('after reload',await ev(()=>JSON.stringify(DQ.S.q.am_map)));
-await ev(()=>{DQ.go('quests');DQ.ui.questTab='active';DQ.ui.tab.questSelected='am_map';DQ.ui.render(false)});await p.waitForTimeout(300);const cl=p.locator('[data-do="qclaim"][data-a="am_map"]');log('claim button',await cl.count());if(await cl.count())await cl.first().click();
+await ev(()=>{DQ.go('quests');DQ.ui.questTab='active';DQ.ui.tab.questSelected='am_map';DQ.ui.render(false)});await p.waitForTimeout(300);const cl=p.locator('#view [data-do="qclaim"][data-a="am_map"]');log('claim button',await cl.count());if(await cl.count())await cl.first().click();
 assert.equal(await ev(()=>DQ.S.q.am_map.s),'done');assert.equal(await ev(()=>{const c=DQ.S.coins;DQ.claimQuest('am_map');return c===DQ.S.coins}),true,'no double claim');
 /* chapter 2: travel, Continue opens guide, notes, kills */
 await ev(()=>DQ.travel('mossbarrow'));await p.waitForTimeout(300);await ev(()=>DQ.startQuest('am_mill'));
