@@ -44,8 +44,8 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 1. **A suite that can come back green** (see Known test problems).
 2. **The rest of the five-part desktop review** (started 15 Dec):
-   - Requirements: sweep alternate tabs and other custom rows; Projects and ship fitting are done. Keep Deliver
-     and Fit.
+   - Requirements: done 19 Dec (every page and tab swept; the capture kit and commission orders brought onto the
+     shared need tiles and routes).
    - Motion: watch active cycles by eye, especially rarer activities, Reduce effects and coming back to a running
      task. The tests check frames, not how it looks.
    - Layout: rerun `audit-wrap` and `audit-shadows` on the current build (buffer and overflow were clean on 16 Dec,
