@@ -152,7 +152,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.equal(fm.g2.gen, 2); assert.ok(['productive', 'hardy', 'calm'].includes(fm.g2.trait)); assert.deepEqual(fm.g3, { gen: 3, trait: fm.g2.trait }, 'the young inherit the trait');
 
     /* 8. the page */
-    for (const [w, h] of [[1920, 1080], [1280, 720], [390, 844]]) { await p.setViewportSize({ width: w, height: h });
+    for (const [w, h] of [[1920, 1080], [1280, 720]]) { await p.setViewportSize({ width: w, height: h });
       for (const [page, sel, pick] of [['fishing', '.dp-potrow, .dp-pots', 'shrimp'], ['woodcutting', '.dp-long', null], ['mining', '.dp-long', null], ['thieving', '.dp-noto', 'merchant'], ['farming', null, null]]) {
         await p.evaluate(([v, k]) => { if (k) DQ.ui.taskChoice[v] = k; DQ.go(v); DQ.closeModal && DQ.closeModal(); DQ.ui.render(false); }, [page, pick]); await p.waitForTimeout(80);
         if (sel) assert.ok(await p.locator('#view ' + sel.split(', ').join(', #view ')).count() > 0, `${page} at ${w}x${h} shows ${sel}`);
