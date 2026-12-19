@@ -235,14 +235,14 @@
     const rows = partsFor(id).map(({ item, name: part, count }, i) => {
       const fitted = Q.have(id) ? count : Q.S.shipyard?.[id]?.[i] || 0;
       const available = Math.min(count - fitted, held(item));
-      return `<div class="phead yard-part">${(lab => fitted < count && UI.needLink ? UI.needLink(item, lab, { count: `${held(item)} / ${count - fitted}` }) : `<span>${lab}</span>`)(`${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)} · ${Q.esc(D.ITEMS[item].name)} · ${fitted}/${count} fitted <small>· ${held(item)} / ${count-fitted} in pack · Used</small>`)}<span class="btnrow">${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
+      return `<div class="phead yard-part">${(lab => fitted < count && UI.needLink ? UI.needLink(item, lab, { count: `${held(item)} / ${count - fitted}` }) : `<span>${lab}</span>`)(`${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)}: ${fitted} / ${count} ${Q.esc((count === 1 ? D.ITEMS[item].name : (Q.plural || (n => n))(D.ITEMS[item].name)).toLowerCase())} fitted${fitted < count ? ` <small>· ${Q.fmt ? Q.fmt(held(item)) : held(item)} held</small>` : ''}`)}<span class="btnrow">${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
     }).join('');
     const drawing = Q.pixelArt.townBoat(selected[2], selected[6]);
     const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');
     return `<section class="panel shipyard"><nav class="yard-fleet" aria-label="Ships">${fleet}</nav>
       <div class="yard-details"><figure><img src="${drawing.toDataURL()}" width="${drawing.width * 3}" height="${drawing.height * 3}" alt="${Q.esc(name)}"></figure>
-      <div><h2>${Q.esc(name)}</h2><p>${Q.have(id) ? 'Moored' : (Q.S.shipyard?.[id] || []).some(n => n > 0) ? 'Under construction' : 'Not started'}</p>${rows}
-      <p class="sm">Voyages for this hull · ${destinations}</p>${harbourServices(id)}</div></div><button class="btn" data-do="perktrack" data-a="sailing">Sailing milestones</button></section>`;
+      <div><h2 class="sr-only">${Q.esc(name)}</h2>${rows}
+      <p class="sm">Voyages for this hull: ${destinations}</p>${harbourServices(id)}</div></div><button class="btn" data-do="perktrack" data-a="sailing">Sailing milestones</button></section>`;
   }
   /* a voyage started by hand, from the queue or on load is the ship's latest order */
   const start0 = Q.startAct;

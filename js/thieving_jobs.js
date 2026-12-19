@@ -216,7 +216,7 @@ const tabNow = () => { const sel = D.NODE['thieve:' + (UI.taskChoice || {}).thie
   return UI.thiefTab; };
 UI.thiefTabNow = tabNow;
 const tabsHtml = cur => `<nav class="btnrow thief-tabs" role="tablist" aria-label="Thieving">${TABS.map(job => { const J = D.THIEF_JOB[job], open = tabOpen(job);
-  return `<button class="btn ${job === cur ? 'on' : ''}" role="tab" aria-selected="${job === cur}" data-do="thieftab" data-a="${job}" ${open ? '' : `disabled data-tip="text:${esc(J.tab)} opens at Thieving ${J.lvl}"`}>${esc(J.tab)}${open ? "" : ` <span class="tab-lock">${ico('lock')}Lv ${J.lvl}</span>`}</button>`; }).join('')}</nav>`;
+  return `<button class="btn ${job === cur ? 'on' : ''}" role="tab" aria-selected="${job === cur}" data-do="thieftab" data-a="${job}" ${open ? '' : `disabled data-tip="text:${esc(J.tab)} opens at Thieving ${J.lvl}"`}>${ico({ pick: 'pickpocket', burgle: 'burglary', heist: 'heist' }[job])}${esc(J.tab)}${open ? "" : ` <span class="tab-lock">${ico('lock')}Lv ${J.lvl}</span>`}</button>`; }).join('')}</nav>`;
 UI.DO.thieftab = job => { if (!D.THIEF_JOB[job] || !tabOpen(job)) return; UI.thiefPick[UI.thiefTab] = (UI.taskChoice || {}).thieving; UI.thiefTab = job;
   UI.taskChoice.thieving = UI.thiefPick[job] || firstOf(job); UI.thiefPick[job] = UI.taskChoice.thieving; Q.sfx && Q.sfx('tab'); UI.render(true); tabGuide(job); };
 
