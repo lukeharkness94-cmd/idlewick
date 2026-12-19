@@ -333,6 +333,8 @@
 :root .qt-objective.qt-now .qt-objective-line>span{font-weight:600;color:#14181c}
 /* a ship part that routes to its source reads as its row, not as a button label (Pass 3 review, 19 Dec 2026) */
 :root:root .yard-part>button.need-link{font:400 var(--fs-label)/1.3 var(--f-body)!important}
+/* a field guide tile is a card: its name is Rubik 16 on one line (Logical type), not the control's 18 */
+:root:root [data-ui-role].gt>b{font-size:var(--fs-label)!important}
 }
 </style>
 <style>/* Project Tracker (owner, 14 Dec 2026: the approved Project Tracker; js/project_tracker.js). Loaded first so its layer,
@@ -10496,6 +10498,8 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .shop-action>.shop-short{flex:1 0 100%;font-size:var(--fs-body);color:#8a2c22;font-weight:600}
 #view .shop-detail-actions:has(.shop-short) .shop-quantity-slot:empty{display:none}
 #view .shop-detail-actions .shop-action:has(>.shop-short){height:auto!important;min-height:0!important;row-gap:6px}
+/* the field guide's tiles are cards: the name is Rubik 16 on one line (Logical type), not the control's 18 */
+:root:root:root #view .gb2 .guide-entry-list .gt>b{--fs-label:initial}
 </style>
 <style>/* Feedback where it belongs (owner, 18 Dec 2026, Pass 1 of the desktop interaction and copy review).
    One New: a readable label in the row's top-right slot, a quiet slate outline on the row's own white (never brass,
@@ -35184,7 +35188,7 @@ const ROUTE = {
   crop: id => ({ label: 'Go there', page: 'farming', key: 'seed', id, go: () => { UI.seed = id; UI.farmRoute = id; UI.estateTab = 'seeds'; UI.estateSection = 'seeds'; UI.tab.farmSection = 'crops';
     UI.estateSeedPage = farmPage(D.CROPS.filter(c => Q.have('seed_' + c.id)), id, innerWidth <= 860 ? 4 : 6); open('farming'); if (UI.estateSection !== 'seeds') { UI.estateSection = 'seeds'; UI.render(false); } } }),
   /* livestock is bought and kept on the farm: the pens and their livestock market */
-  animal: id => ({ label: 'Go there', page: 'farming', key: 'farmAnimal', id, go: () => { UI.farmAnimal = id; UI.estateTab = 'animals'; UI.estateSection = 'animals'; UI.tab.farmSection = 'livestock';
+  animal: id => ({ label: 'Go there', page: 'farming', key: 'farmAnimal', id, go: () => { UI.farmAnimal = id; UI.estateTab = 'animals'; UI.farmMarket = !!(DQ.townUnlocked && DQ.townUnlocked('mossbarrow')); UI.estateSection = 'animals'; UI.tab.farmSection = 'livestock';
     UI.estateMarketPage = farmPage(D.ANIMALS, id, innerWidth <= 860 ? 3 : 6); open('farming'); if (UI.estateSection !== 'animals') { UI.estateSection = 'animals'; UI.render(false); } } }),
   brew: id => ({ label: 'Go there', page: 'brewery', key: 'potion', id, go: () => { UI.tab['cross:brewery'] = 'potions'; open('brewery'); } }),
   sail: id => ({ label: 'Go there', page: 'sailing', key: 'sailing', id, go: () => { UI.tab.sailingDock = 'depart'; UI.taskChoice.sailing = id; open('sailing'); } }),
@@ -59369,7 +59373,7 @@ Object.assign(UI.DO,{
 });
 })();
 
-{const Q=window.DQ,UI=Q.ui;const go0=Q.go;Q.go=(v,...r)=>{if(v==='farming'&&UI.view!=='farming'&&Q.skillUnlocked&&Q.skillUnlocked('farming')){const F=Q.S.farm,ripe=F.plots.filter(Q.plotRipe).length,prod=F.animals.filter(a=>a&&a.stored>0).length,inPens=['pens','animals'].includes(UI.estateSection);if(inPens&&!prod&&ripe)UI.estateSection='fields';else if(!inPens&&!ripe&&prod)UI.estateSection='pens';}return go0(v,...r);};}
+{const Q=window.DQ,UI=Q.ui;const go0=Q.go;Q.go=(v,...r)=>{if(v==='farming'&&UI.view!=='farming'&&Q.skillUnlocked&&Q.skillUnlocked('farming')){const F=Q.S.farm,ripe=F.plots.filter(Q.plotRipe).length,prod=F.animals.filter(a=>a&&a.stored>0).length,inPens=['pens','animals'].includes(UI.estateSection);if(inPens&&!prod&&ripe){UI.estateSection='fields';UI.estateTab='seeds';}else if(!inPens&&!ripe&&prod){UI.estateSection='pens';UI.estateTab='animals';}}return go0(v,...r);};}
 
 </script>
 <script>
@@ -65302,7 +65306,10 @@ UI.farmYards = () => { const F = S().farm, L = Q.penLayout(), n = L.length, sel 
   const plan = next && cost ? `<div class="yard yard-next" data-pen="${nk}" style="--yw:${next.w}"><div class="yard-scene yard-plot"><img class="yard-back" src="${yardUrl(nk, 'b')}" alt="" draggable="false"><img class="yard-front" src="${yardUrl(nk, 'f')}" alt="" draggable="false"><span class="yard-sign"><b>${next.name}</b><small>Holds ${cap(nk)} animals</small></span></div>
       <div class="yard-foot"><span class="yard-name"><b>Build the ${next.name.toLowerCase()}</b></span>${UI.buildMats ? `<span class="build-needs">${UI.buildMats(cost, { compact: true })}</span>` : ''}<span class="yard-acts"><button class="btn sm primary" data-do="buypen">Build · ${UI.buildPrice ? UI.buildPrice(cost) : fmt(cost.coins) + ' coins'}</button></span></div></div>` : '';
   const tabs = `<div class="pen-tabs" role="tablist" aria-label="Farm pens">${L.map((idx,k)=>`<button class="btn ${k===UI.farmPen?'on':''}" role="tab" aria-selected="${k===UI.farmPen}" data-do="farmpen" data-a="${k}"><b>${esc(D.PEN_KIND[k].name)}</b><small>${idx.length}/${cap(k)} animals <span data-b="penready:${k}"></span></small></button>`).join('')}</div>`;
-  return `${tabs}<div class="pens farm-pens" style="--k:${UI.yardK || 3}">${yards}</div>${plan?`<details class="pen-expansion"><summary>Build the ${next.name.toLowerCase()} - holds ${cap(nk)} animals</summary>${plan}</details>`:''}`; };
+  return `${tabs}<div class="pens farm-pens" style="--k:${UI.yardK || 3}">${yards}</div>${plan?`<div class="pen-expansion"><button type="button" class="btn sm td-more" data-do="penexpand" aria-expanded="${!!UI.tab.penexpand}">Build the ${next.name.toLowerCase()} - holds ${cap(nk)} animals<span class="td-caret" aria-hidden="true">${UI.tab.penexpand ? '▴' : '▾'}</span></button><div class="pen-plan"${UI.tab.penexpand ? '' : ' hidden'}>${plan}</div></div>`:''}`; };
+/* the next pen's plan folds behind a plain toggle (no <details>), open or shut kept in memory; it spends nothing */
+UI.DO.penexpand = (a, b, el) => { UI.tab.penexpand = !UI.tab.penexpand; const open = UI.tab.penexpand, box = el && el.closest('.pen-expansion'); if (!box) return;
+  const plan = box.querySelector('.pen-plan'); if (plan) plan.hidden = !open; el.setAttribute('aria-expanded', String(open)); const c = el.querySelector('.td-caret'); if (c) c.textContent = open ? '▴' : '▾'; };
 /* the selected animal, on the right beside the market */
 UI.farmSelHtml = () => { const i = selected(); if (i == null) return ''; const a = S().farm.animals[i], AN = D.ANIMAL[a.id], pr = D.ITEMS[AN.prod];
   return `<div class="farm-sel" data-i="${i}" data-b="pen:${i}"><span class="fs-art">${Q.animalSprite(AN, 64)}</span><div class="fs-t"><b>${esc(a.name)}</b><small>${AN.name} · ${(D.PEN_KIND[Q.penLayout().findIndex(l => l.includes(i))] || {}).name || ''} · makes ${pr.name.toLowerCase()} every ${left(Q.animalPeriod(a))}</small><span class="bar pbar"><i></i></span><small>Ready <span class="pst mono"></span><span class="tag hungrytag">Hungry</span><span class="tag happytag">Happy</span></small></div>
