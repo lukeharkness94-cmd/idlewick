@@ -260,7 +260,7 @@ const { chromium } = require('playwright');
       out.css = [13, 16, 20, 32, 40, 48, 64].map(w => { box.innerHTML = `<i class="pxi pxi-coin" style="display:block;width:${w}px;height:${w}px"></i>`; const cs = getComputedStyle(box.firstChild), img = cs.backgroundImage.split('url(').length - 1; return [w, img, (cs.backgroundSize.match(/ auto/g) || []).length]; });
       box.remove(); return out; });
     assert.deepEqual(ico.low, [], 'every icon, emblem, trophy and empty-page picture is fine at the scale it is shown');
-    assert.deepEqual(ico.n, { icon: 107, /* frost and storm magic added 7 Dec 2026; barber and tailor 13 Dec 2026 */ emblem: 22, trophy: ico.n.trophy, empty: 12 }, 'counts ' + JSON.stringify(ico.n)); assert.ok(ico.n.trophy >= 8, 'eight or more boss trophies');
+    assert.deepEqual(ico.n, { icon: 110, /* frost and storm magic added 7 Dec 2026; barber and tailor 13 Dec 2026; pickpocket, burglary and heist tabs 19 Dec 2026 */ emblem: 22, trophy: ico.n.trophy, empty: 12 }, 'counts ' + JSON.stringify(ico.n)); assert.ok(ico.n.trophy >= 8, 'eight or more boss trophies');
     assert.deepEqual(ico.hand, [29, 58], 'the pointing hand is drawn at 29 and 58 px, not a 16 px drawing stretched');
     assert.ok(ico.css.every(([, n, l]) => n === 4 && l === 4), 'a .pxi box carries the 16, 32, 48 and 64 px drawings, one layer each ' + JSON.stringify(ico.css));
     /* the layer drawn at each size, read from the pixels: render the box and compare with each drawing at 1x */
@@ -288,7 +288,7 @@ const { chromium } = require('playwright');
         for (const [l, pic] of pics) { const f = A.fineness(cv(pic), k); if (!(f > .2)) out.low.push(`opening ${n}${l && ':' + l}@${k}: ${f.toFixed(2)}`); } }
       const ch = DQ.chestArt(4); out.chest = [ch.closed.width, ch.open.width, +A.fineness(ch.closed, 4).toFixed(2)];
       return out; });
-    assert.deepEqual(home.room.slice(0, 3), [960, 840, [320, 280]], 'the hearth room drawn at 3x the detail keeps its 320 x 280 logical size ' + JSON.stringify(home.room));
+    assert.deepEqual(home.room.slice(0, 3), [1620, 840, [540, 280]], 'the hearth room (540 wide since the full-width room, 18 Dec 2026) drawn at 3x the detail keeps its 540 x 280 logical size ' + JSON.stringify(home.room));
     assert.ok(home.room[3] > .2, 'the hearth room is finer than its blocks ' + home.room[3]);
     assert.ok(home.hero[0] === 216 && home.hero[1][0] === 24 && home.hero[2] > .2, 'the house hero (72 x 96 art, 24 x 32 logical) at the room\'s 3x detail ' + JSON.stringify(home.hero));
     assert.equal(home.pieces, 84, 'all 42 decor pieces at 4x and 6x');
