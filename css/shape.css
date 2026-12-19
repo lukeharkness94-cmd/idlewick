@@ -473,7 +473,7 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
   :root:root #app>main>#view>:nth-last-child(1 of :not(.page-help,[hidden],.character-mobile-tabs)){flex:1 0 auto}
   /* pages that lock to the window and scroll only their list keep to the window's height (playtest 12 Dec 2026: the
      Quests list could not scroll and the Shop's buy button sat below the fold) */
-  :root:root:root:root #app>main>#view>:is(.qlayout,.shop-shell,.farm-estate){flex:1 1 0;min-height:0}
+  :root:root:root:root #app>main>#view>:is(.qlayout,.shop-shell,.farm-estate,.tower-cutaway){flex:1 1 0;min-height:0}
   :root:root #view>:is(.chargrid,.worker-panels,.settings-workspace,.setgrid,.ranch-layout,.home-activity-details){align-items:stretch!important}
   :root:root #view>.chargrid:not(.character-layout)>.col,:root:root #view>.settings-workspace>.settings-col{display:flex!important;flex-direction:column;gap:var(--sp-3)}
   :root:root #view>.chargrid:not(.character-layout)>.col>:last-child,:root:root #view>.settings-workspace>.settings-col>:last-child{flex:1 0 auto}
