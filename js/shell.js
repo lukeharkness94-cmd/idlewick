@@ -169,18 +169,25 @@ UI.skillDockOrder=()=>D.SKILLS.filter(s=>s.group!=='combat').sort((a,b)=>{
  const starter=s=>!s.quest&&!s.actionReq&&s.unlock<=1;
  return Number(starter(b))-Number(starter(a))||(dockOrder.indexOf(a.id)<0?999:dockOrder.indexOf(a.id))-(dockOrder.indexOf(b.id)<0?999:dockOrder.indexOf(b.id));
 });
-/* every skill stays in the rail, locked ones with their lock and requirement (owner, 26 Nov 2026: "I absolutely do not
-   want them collapsed or invisible, I want people to be able to see what they're unlocking") */
-UI.skillDockVisible = () => UI.skillDockOrder();
+/* the rail shows the skills you have learned, then the two nearest to learning (owner, 19 Dec 2026, polish sweep: "Learned
+   + next 2"); the rest wait behind "+ N skills to discover", which opens the skill levels page where every locked skill
+   names what learns it. Nearest is the most of its requirement met, then the rail's own order. */
+UI.RAIL_NEXT = 2;
+UI.skillDockHidden = () => { const order = UI.skillDockOrder(), locked = order.filter(s => !DQ.skillUnlocked(s.id));
+  const near = locked.map((s, i) => [s, UI.unlockPct(s.id), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, UI.RAIL_NEXT).map(r => r[0].id);
+  return locked.filter(s => !near.includes(s.id)); };
+UI.skillDockVisible = () => { const hidden = new Set(UI.skillDockHidden().map(s => s.id)); return UI.skillDockOrder().filter(s => !hidden.has(s.id)); };
+/* when a skill is learned its row slides into the rail (calm and reduced motion: it is simply there) */
+UI.railArrive = UI.railArrive || {};
 /* how far a locked skill's requirements are met, averaged over its live counters (0-100) */
 UI.unlockPct = sk => { try { const s = D.SK[sk]; let parts = [];
   if (s.actionReq && DQ.actionProgress) parts = DQ.actionProgress(sk).map(r => Math.min(1, (r.have || 0) / Math.max(1, r.need || 1)));
   else if (s.quest && D.QM[s.quest]) { const q = D.QM[s.quest], p = S().q[q.id]; parts = p && p.s === 'done' ? [1] : q.obj.map((o, i) => p && DQ.objProg ? Math.min(1, DQ.objProg(q, p, i) / o.n) : 0); }
   else if (s.unlock) parts = [Math.min(1, (DQ.advLvl ? DQ.advLvl() : 1) / s.unlock)];
   return parts.length ? Math.round(100 * parts.reduce((a, b) => a + b, 0) / parts.length) : 0; } catch (e) { return 0; } };
-UI.lockedSkillsLink = (action = 'go') => {
-  const count = UI.skillDockOrder().filter(skill => !DQ.skillUnlocked(skill.id)).length;
-  return count && action !== 'go' ? `<button class="btn sm dk-requirements" data-do="${action}" data-a="skillsummary">Locked skills · ${count}</button>` : '';
+UI.lockedSkillsLink = () => {
+  const count = UI.skillDockHidden().length;
+  return count ? `<button class="dk-discover" data-do="go" data-a="skillsummary" data-tip="How to learn the skills still to discover" aria-label="${count} more skill${count > 1 ? 's' : ''} to discover: see how to learn them">+ ${count} skill${count > 1 ? 's' : ''} to discover</button>` : '';
 };
 UI.DOCK_GROUPS = [['Gathering', ['fishing', 'woodcutting', 'mining', 'farming', 'hunting', 'thieving']], ['Making', ['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting']], ['Venturing', ['exploration', 'research', 'sailing', 'beastmastery', 'athletics']]];
 UI.renderDock = () => {
@@ -193,14 +200,14 @@ UI.renderDock = () => {
   el.innerHTML = byGroup.filter(g => g[1].length).map(([name, list]) => `<div class="dk-h dk-group">${name}</div>` + list.map(s => {
     const lock = !DQ.skillUnlocked(s.id);
     const lv=DQ.lvl(s.id),need=lv>=99?0:Math.max(0,D.XPF[lv+1]-(S().xp[s.id]||0));
-    const pop = UI.levelPop[s.id], popping = pop && Date.now() - pop < 1600;
-    return `<button class="dk ${cur === s.page ? 'on' : ''} ${lock ? 'locked' : ''} ${popping ? 'lvl-pop' : ''} ${DQ.act && DQ.act.kind !== 'fight' && DQ.actSkill && DQ.actSkill() === s.id ? 'working' : ''}" style="--c:${s.col}${popping ? `;--pop-delay:-${Date.now() - pop}ms` : ''}" data-tip="rail:${s.id}" data-do="go" data-a="${s.page}" aria-label="${s.name}${lock ? ": " + esc(DQ.unlockHow(s.id)) : ""}">${DQ.artImage('skill',s.id,40,'skill-emblem',s.name)}<span class="dk-info"><span class="dk-top"><span class="dk-n">${s.name}</span><span class="notice-badge" data-b="notice:${s.page}" hidden></span>${!lock && S().unlocked[s.id] && S().newSkills && S().newSkills[s.id] ? (s.name.length > 9 ? '<span class="dk-new pip" role="img" aria-label="New"></span>' : '<span class="dk-new">New</span>') : ''}${lock?ico('lock'):`<b class="mono" data-b="lvl:${s.id}">${lv}</b>`}</span>${lock?`<span class="bar dk-req" title="Progress toward learning it"><i style="width:${UI.unlockPct(s.id)}%"></i></span>`:''}${lock?'':`<span class="bar"><i data-b="xpbar:${s.id}" style="width:${DQ.pctNext(s.id)}%"></i></span>`}</span>${!lock && ap === s.page ? '<i class="dk-live" aria-label="Working"></i>' : ''}</button>`;
+    const pop = UI.levelPop[s.id], popping = pop && Date.now() - pop < 1600, arrive = UI.railArrive[s.id], arriving = arrive && Date.now() - arrive < 900;
+    return `<button class="dk ${cur === s.page ? 'on' : ''} ${lock ? 'locked' : ''} ${popping ? 'lvl-pop' : ''} ${arriving ? 'dk-arrive' : ''} ${DQ.act && DQ.act.kind !== 'fight' && DQ.actSkill && DQ.actSkill() === s.id ? 'working' : ''}" style="--c:${s.col}${popping ? `;--pop-delay:-${Date.now() - pop}ms` : ''}" data-tip="rail:${s.id}" data-do="go" data-a="${s.page}" aria-label="${s.name}${lock ? ": " + esc(DQ.unlockHow(s.id)) : ""}">${DQ.artImage('skill',s.id,40,'skill-emblem',s.name)}<span class="dk-info"><span class="dk-top"><span class="dk-n">${s.name}</span><span class="notice-badge" data-b="notice:${s.page}" hidden></span>${!lock && S().unlocked[s.id] && S().newSkills && S().newSkills[s.id] ? (s.name.length > 9 ? '<span class="dk-new pip" role="img" aria-label="New"></span>' : '<span class="dk-new">New</span>') : ''}${lock?ico('lock'):`<b class="mono" data-b="lvl:${s.id}">${lv}</b>`}</span>${lock?`<span class="bar dk-req" title="Progress toward learning it"><i style="width:${UI.unlockPct(s.id)}%"></i></span>`:''}${lock?'':`<span class="bar"><i data-b="xpbar:${s.id}" style="width:${DQ.pctNext(s.id)}%"></i></span>`}</span>${!lock && ap === s.page ? '<i class="dk-live" aria-label="Working"></i>' : ''}</button>`;
   }).join('')).join('') + UI.lockedSkillsLink();
   UI.upd();
 };
 /* A newly unlocked skill wears a small "New" badge in the rail until its page is first opened. */
 const notifyNew0 = DQ.notify;
-DQ.notify = o => { const k = o && o.key || ''; if (o && o.kind === 'unlock' && k.startsWith('unlock:') && D.SK[k.slice(7)]) { const st = S(); (st.newSkills = st.newSkills || {})[k.slice(7)] = true; } const r = notifyNew0(o); UI.renderDock && UI.renderDock(); return r; };
+DQ.notify = o => { const k = o && o.key || ''; if (o && o.kind === 'unlock' && k.startsWith('unlock:') && D.SK[k.slice(7)]) { const st = S(); (st.newSkills = st.newSkills || {})[k.slice(7)] = true; if (!DQ.sim?.on && !DQ.forecasting) UI.railArrive[k.slice(7)] = Date.now(); } const r = notifyNew0(o); UI.renderDock && UI.renderDock(); return r; };
 const goNew0 = DQ.go;
 DQ.go = id => { const st = S(), sk = st && st.newSkills && Object.keys(st.newSkills).find(k => D.SK[k] && D.SK[k].page === id); if (sk) { delete st.newSkills[sk]; } const r = goNew0(id); if (sk) UI.renderDock(); return r; };
 DQ.on('act', () => UI.renderDock && UI.renderDock());
@@ -377,24 +384,28 @@ DQ.on('act', () => UI.packWarn(true));
       /* the rail's own inner bottom when it has one (its padding and the page's both differ by look), else the window less a margin;
          the rail is as tall as its rows, so it is measured at its tallest (its max-height), 7 Dec 2026 */
       bottom = side ? side.getBoundingClientRect().top / z + Math.max(side.clientHeight, parseFloat(getComputedStyle(side).maxHeight) || 0) - (parseFloat(getComputedStyle(side).paddingBottom) || 0) - 2 : innerHeight / z - 18, gap = parseFloat(getComputedStyle(el).rowGap) || 3;
-    const requirements = el.querySelector('.dk-requirements');
+    /* the discover row stands in for hidden skills that would each take a whole row, so it is counted only when none is hidden */
+    const requirements = UI.skillDockHidden && UI.skillDockHidden().length ? null : el.querySelector('.dk-discover');
     const fixed = [...heads, requirements].reduce((height, element) => height + (element ? element.getBoundingClientRect().height / z + gap : 0), 0);
-    const avail = bottom - top - fixed - gap * Math.max(0, rows.length - 1);
+    /* rows keep the height they would have with every skill listed, so the rail does not stretch while skills are still
+       to discover and no row changes size when a new one arrives (19 Dec 2026) */
+    const n = Math.max(rows.length, UI.skillDockOrder ? UI.skillDockOrder().length : rows.length);
+    const avail = bottom - top - fixed - gap * Math.max(0, n - 1);
     /* 32 since Athleticism made seventeen rows (4 Dec 2026): at 1280 x 720 seventeen rows of 34 ran 20 px past the window */
     /* 28 on short windows since the rail gained its group headings and Combat's three style rows (7 Dec 2026): with a task
        running, rows of 30 ran 31 px past a 1280 x 720 window */
     const floor = rows.length ? parseFloat(getComputedStyle(rows[0]).minHeight) || 0 : 0; /* a stylesheet's own floor for a row, when it has one */
     const minimum = Math.max(floor, document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 28 : 32);
-    if (heads.length && Math.floor(avail / rows.length) < minimum) {
+    if (heads.length && Math.floor(avail / n) < minimum) {
       /* the room the headings gave back, measured before they are hidden (12 Dec 2026: measured after, it counted only their
          gaps and the rows came out two or three pixels short, leaving the rail well above the bottom on laptops) */
       const back = heads.reduce((height, element) => height + element.getBoundingClientRect().height / z + gap, 0);
       el.classList.add('dock-nohead');
       /* the dock's own bottom padding counts too; a row may give up two more pixels here, its emblem and name still whole */
       const pad = parseFloat(getComputedStyle(el).paddingBottom) || 0;
-      return set(Math.max(minimum - 2, Math.min(64, Math.floor((avail + back - pad) / rows.length))));
+      return set(Math.max(minimum - 2, Math.min(64, Math.floor((avail + back - pad) / n))));
     }
-    set(Math.max(minimum, Math.min(64, Math.floor(avail / rows.length))));
+    set(Math.max(minimum, Math.min(64, Math.floor(avail / n))));
   };
   const set = h => { const el = document.getElementById('skilldock');
     el.style.setProperty('--dk-h', h + 'px'); document.documentElement.classList.add('dock-fit');

@@ -45,6 +45,8 @@ const cut = sel => [...document.querySelectorAll(sel)].filter(e => e.offsetWidth
     if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'welcome-fishing-label.png') });
     await p.evaluate(() => { for (let i = 0; i < 5; i++) DQ.closeModal(); });
     /* C: rail names at 1440 */
+    /* the rail shows learned skills and the two nearest (owner, 19 Dec 2026); every name is measured, so list them all here */
+    await p.evaluate(() => { DQ.ui.RAIL_NEXT = 99; DQ.ui.renderDock(); });
     const rail = await p.evaluate(() => [...document.querySelectorAll('#skilldock .dk')].map(d => { const n = d.querySelector('.dk-n, .nm, b, span'); const all = [...d.querySelectorAll('*')].filter(e => e.children.length === 0 && e.textContent.trim() && e.offsetWidth);
       return { id: d.dataset.a, cut: all.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()), text: d.innerText.replace(/\s+/g, ' ').trim() }; }));
     console.log('C 1440 checked', rail.map(r => r.id).join(', '));
