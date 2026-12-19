@@ -274,7 +274,7 @@ dated line to the history file.
   secondary lines), label 16 (card, item and quest names that are not a control's label, figures), body 16 (sentences
   in dense places, tooltips, notes; owner, 7 Dec 2026: fewer, wider steps, so 15 and 17 are gone), ctl 18 (every semantic control's own lettering in Rubik), read 18 (stories, letters,
   guides, descriptions, skill names, primary preparation labels), h3 20 (panel headings), h2 24 (page and pop-up
-  titles), h1 32, display 32, hero 40, big 48 (a skill page's level), title 76/52 (the game's name). The tag, meta,
+  titles), h1 32, display 32, hero 40, big 48 (a skill page's level), title 76/52 (the game's name; on the title screen twice the title token, `calc(var(--fs-title) * 2)`). The tag, meta,
   label and body tokens are registered without inheritance so a control's raised tokens stop at the control. Nothing
   visible under 14px and nothing in Jersey 15 under 18px; no literal px font size in css/; drawn lettering (canvas) and
   window-scaled sizes (clamp, calc) sit outside it (`tests/type-scale.cjs`).
@@ -505,6 +505,10 @@ dated line to the history file.
   (`UISCALE=1.3 node scripts/audit-overflow.cjs`, `audit-wrap.cjs`). The workspace and rail adapt
   with `html.lw-1600` / `html.lw-1300` / `html.short` (page height under 1000) / `html.mid-h` (1000–1060) instead of smaller text. Use `--vh`/`--vh100`/`--vw100`, never raw
   vh/vw, and `DQ.toPage()` for screen-to-page coordinates. Phones (≤ 860px) stay responsive at 100%.
+- **Title screen** (owner, 19 Dec 2026, polish sweep concept B; css/journal.css): no card. The game's name, pale
+  and large with a glowing candle, stands over the darkened, vignetted town with the line under it; Continue is the green
+  way in when there is a save (New game a pale outline beside it), otherwise New game is green. The title's buttons are
+  its own art, outside the control roles (`js/control_language.js`). The letter and the reply keep their sheets.
 - **Shell** (five places, owner 27 Nov; docs/navigation-review.md): the desktop top bar holds the page menu, Home,
   Quests, Town (projects, shop, house, workers, map), Shop, Backpack (owner, 5 Dec: the Hero page's backpack, with the
   pack's count; gained items fly to it; it replaces the HUD's backpack chip on desktop) and Journal, four places (owner, 29 Nov: Field guide; Museum with
@@ -519,10 +523,14 @@ dated line to the history file.
   use the same five in the bottom bar and a header of portrait, coins and bell. The 236px left rail holds the Now card (current task, Stop/Retreat, "then …" for the
   queue), then **Combat** with Melee, Ranged and Magic as rows of their own beneath it, then every other skill in
   three labelled groups (owner, 7 Dec 2026: "I like the skills being broken down"; `UI.DOCK_GROUPS`, js/shell.js):
-  Gathering, Making, Venturing; a new skill joins a group there. Rail rows are flat (no button chrome; the current one
-  brass, the working one a green edge),
-  share the window height (`UI.fitDock`, 32–64 page px, 28 on short windows) and show icon, name, level or lock and
-  one bar; the order inside a group is fixed. Never shrink text or icons to fit. Phones keep the bottom bar.
+  Gathering, Making, Venturing; a new skill joins a group there. The rail lists the skills you have learned and the two
+  nearest to learning (most of their requirement met, then rail order), with their lock and requirement bar; the rest
+  wait behind a dashed "+ N skills to discover" row that opens Records → skill levels, where every locked skill names
+  what learns it (owner, 19 Dec 2026, polish sweep: "Learned + next 2"; `UI.skillDockVisible`, `UI.RAIL_NEXT`). A
+  learned skill's row slides in (still under calm and reduced motion); a group with nothing to show has no heading.
+  Rail rows are flat (no button chrome; the current one brass, the working one a green edge),
+  share the window height as if every skill were listed, so no row changes size as skills arrive (`UI.fitDock`, 32–64
+  page px, 28 on short windows) and show icon, name, level or lock and one bar; the order inside a group is fixed. Never shrink text or icons to fit. Phones keep the bottom bar.
 - **Nothing you act on scrolls away**, and starting work never moves it (owner, 11 Dec 2026: the Chop button jumped when
   work began): an activity page shows its scene beside the task idle and working alike. Desktop pages lock to the window: activity pages scroll only their list of
   choices; Quests is a scrolling list beside the selected quest; Scholarship, Exploration, Shop, Map and Skill levels

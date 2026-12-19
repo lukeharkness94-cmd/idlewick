@@ -13,13 +13,18 @@ const path = require('node:path');
     await page.locator('#t-new').click();
     await page.locator('#cr-go').click();
     await page.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
-    /* owner, 26 Nov 2026: every skill stays in the rail, locked ones visible with their requirements (supersedes the
-       Part B learned-skills-only rail). Three are open on a fresh hero. */
+    /* owner, 19 Dec 2026 (polish sweep, "Learned + next 2"; replaces 26 Nov's every-skill rail): the rail lists the
+       learned skills and the two nearest to learning; the rest wait behind "+ N skills to discover", which opens the
+       skill levels page where every locked skill names what learns it. Three are open on a fresh hero. */
     const rail = await page.locator('#skilldock .dk').evaluateAll(rows => rows.map(row => [row.dataset.a, row.classList.contains('locked')]));
     assert.deepEqual(rail.filter(r => !r[1]).map(r => r[0]), ['fishing', 'woodcutting', 'cooking']);
-    assert.ok(rail.length >= 16, 'every skill is listed');
-    assert.ok(await page.locator('#skilldock .dk.locked .dk-req').count() >= 13, 'locked rows show a requirement bar');
+    assert.equal(rail.filter(r => r[1]).length, 2, 'the two nearest locked skills are listed');
+    assert.equal(await page.locator('#skilldock .dk.locked .dk-req').count(), 2, 'locked rows show a requirement bar');
     assert.match(await page.locator('#skilldock .dk.locked').first().getAttribute('aria-label'), /:\s*\S/, 'locked rows name their requirement');
+    const total = await page.evaluate(() => DQ.ui.skillDockOrder().length);
+    assert.equal(await page.locator('#skilldock .dk-discover').innerText(), `+ ${total - 5} skills to discover`, 'the rest are counted');
+    await page.locator('#skilldock .dk-discover').click();
+    await page.waitForFunction(() => DQ.ui.view === 'skillsummary');
     await page.evaluate(() => DQ.go('skillsummary'));
     assert.equal(await page.locator('.skill-requirement-group').count(), 1);
     assert.ok(await page.locator('.skill-requirement-group .locked').count() > 8);
@@ -74,8 +79,9 @@ const path = require('node:path');
     await returning.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     assert.equal(await returning.locator('#skilldock .dk[data-a="carpentry"]').count(), 1);
     assert.equal(await returning.locator('#skilldock .dk[data-a="beastmastery"]').count(), 1);
-    /* the rail lists every skill, locked ones too; skipping the introduction is in Settings → Gameplay (owner, 12 Dec 2026) */
-    assert.ok(await returning.locator('#skilldock .dk.locked').count() > 5);
+    /* the rail lists learned skills and the two nearest; skipping the introduction is in Settings → Gameplay (owner, 12 Dec 2026) */
+    assert.equal(await returning.locator('#skilldock .dk.locked').count(), 2);
+    assert.equal(await returning.locator('#skilldock .dk-discover').count(), 1);
     await returning.evaluate(() => { DQ.S.tut.hidden = false; DQ.S.tut.done.intro = false; DQ.go('settings'); DQ.ui.DO.toggleguides(); });
     assert.deepEqual(await returning.evaluate(() => [DQ.S.tut.hidden, DQ.S.tut.done.intro]), [true, true]);
     await returning.close();
