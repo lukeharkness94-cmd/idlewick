@@ -65,7 +65,9 @@
  :root:root:root #view .activity-stage>.activity-scene:is(.wood,.mine,.fish,.recipe,.cook,.smith,.craft,.saw,.herb,.alch){height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;min-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;max-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;flex:0 0 auto!important}
  :root:root:root #view .village-projects{grid-template-columns:minmax(0,1fr) minmax(340px,440px)!important;gap:16px!important}
  :root:root:root .village-scene .site-spot .sm-t{display:inline!important}
- :root:root:root .village-scene .site-spot.ps-needs .site-mark{opacity:1!important;padding:4px 8px!important;background:#f6f2e6!important;color:#363c43!important}
+ /* 19 Dec 2026: Needs keeps no backing (AGENTS, Village signs); Give and Finish are rounded boxes, not pills, so the
+    item clears the frame by 6px on every side */
+ :root:root:root .village-scene .site-spot:is(.ps-can,.ps-ready) .site-mark{border-radius:10px!important;padding:6px 12px 6px 6px!important}
  :root:root:root .village-scene .site-spot.ps-done .site-mark{background:#dce9cf!important;color:#244921!important;border:2px solid #638356!important;padding:4px 8px!important}
  :root:root:root .village-scene .site-spot:is(:hover,:focus-visible){outline:2px solid #f5efd9!important;outline-offset:2px!important;background:#e6d59e22!important}
  :root:root:root #view .project-card .project-detail{flex:0 1 auto!important}
