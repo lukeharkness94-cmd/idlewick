@@ -96,6 +96,8 @@ const SIZES = (process.env.SIZES || '1920x1080,1440x900,1280x720').split(',').ma
     for (const [name, js] of POPS) {
       const r = await p.evaluate(async ([js, SCANSRC]) => { for (let i = 0; i < 8; i++) DQ.closeModal(); try { (0, eval)(js); } catch (e) { return { err: String(e).slice(0, 120) }; }
         await new Promise(res => setTimeout(res, 350)); const m = document.querySelector('.modal'); if (!m) return { none: true };
+        /* let the pop-up's own entrance (fade, buttons springing in) finish: mid-flight a button sits lower than it rests */
+        await Promise.race([Promise.all(m.getAnimations({ subtree: true }).filter(a => isFinite(a.effect?.getComputedTiming?.().endTime)).map(a => a.finished.catch(() => {}))), new Promise(res => setTimeout(res, 1500))]);
         const out = eval(SCANSRC)(m);
         for (let i = 0; i < 8; i++) DQ.closeModal(); return { out }; }, [js, SCANSRC]);
       if (r.err) found.push({ size: `${w}x${h}`, page: 'pop:' + name, text: 'could not open: ' + r.err, el: '', box: '', cut: '' });
