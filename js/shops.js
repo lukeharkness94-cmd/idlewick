@@ -105,7 +105,7 @@ Object.assign(UI.DO, {
 UI.showCache = r => {
   const chips = r.out.map(o => o.coins ? `<span class="rw" style="--c:#f3d58a">${ico('coin')}${fmt(o.coins)} coins</span>` : `<span class="rw" style="--c:${RAR[o.tag] || D.ITEMS[o.id].col}">${ico(D.ITEMS[o.id].ic)}${o.n > 1 ? o.n + '× ' : ''}${esc(D.ITEMS[o.id].name)}</span>`).join('');
   const rare = r.out.some(o => o.tag === 'epic');
-  DQ.modal({ title: `${r.grand ? 'Grand' : 'Fine'} cache opened`, body: `<p class="sm dim">${rare ? 'A piece of local masterwork was inside!' : 'The seal cracks open.'}</p><div class="rws">${chips}</div>`, actions: [{ label: 'Lovely', primary: true }] });
+  DQ.modal({ title: `${r.grand ? 'Grand' : 'Fine'} cache opened`, body: `<p class="sm dim">${rare ? 'Someone local made this, and made it well.' : 'The seal cracks open.'}</p><div class="rws">${chips}</div>`, actions: [{ label: 'Lovely', primary: true }] });
   if (rare) DQ.sfx('gem');
 };
 

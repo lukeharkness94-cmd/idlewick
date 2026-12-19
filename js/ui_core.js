@@ -198,7 +198,7 @@ UI.lockedPage = sk => {
 
   if (s.quest) {
     const q = D.QM[s.quest], st = DQ.questState(q), blk = DQ.questBlockers(q), t = D.TOWN[q.town];
-    const btn = st === 'new' ? `<button class="btn primary" data-do="qstart" data-a="${q.id}">${DQ.acceptLabel(q.id)}</button>` : st === 'ready' ? `<button class="btn primary" data-do="qclaim" data-a="${q.id}">Finish the quest</button>` : `<button class="btn" data-do="openquest" data-a="${q.id}">Open in quest log</button>`;
+    const btn = st === 'new' ? `<button class="btn primary" data-do="qstart" data-a="${q.id}">${DQ.acceptLabel(q.id)}</button>` : st === 'ready' ? `<button class="btn primary" data-do="qclaim" data-a="${q.id}">Claim reward</button>` : `<button class="btn" data-do="openquest" data-a="${q.id}">Open in quest log</button>`;
     return `<section class="panel locked-page fancy" style="--c:${s.col}"><div class="big">${ico(sk)}</div><span class="mq-ribbon">${ico('star')} Main quest</span><h2>Learn ${s.name}</h2><p>${s.blurb}</p>
       <div class="mq-box"><h3>${q.name}</h3><small>${q.giver} · ${t.name}</small><p class="blurb">${q.blurb}</p>
       ${st === 'locked' ? `<div class="reqs">${blk.map(b => `<div class="bad">✗ ${b}</div>`).join('')}</div>` : `<div class="mq-objs">${q.obj.map((o, j) => `<div class="obj"><span>${o.label}</span><span class="mono" ${S().q[q.id] ? `data-b="qtxt:${q.id}:${j}"` : ''}>${S().q[q.id] ? '' : '0 / ' + o.n}</span><span class="bar"><i ${S().q[q.id] ? `data-b="qbar:${q.id}:${j}"` : ''}></i></span></div>`).join('')}</div>`}
@@ -453,7 +453,7 @@ UI.V.combat = () => {
     const t = D.TOWN[town], done = S().towns[town] && S().towns[town].boss, req = boss.boss.req, ok = DQ.combatLvl() >= req, next = D.TOWNS[t.idx + 1], on = f && f.id === boss.id;
     const big = document.documentElement.classList.contains('short') ? 128 : 192;
     bossCard = `<section class="panel bosscard fancy" style="--c:${boss.col}"><div class="bc-hero"><div class="avatar boss foe-guide" style="--c:${boss.col}" data-do="guide" data-a="${boss.id}" role="button" tabindex="0" aria-label="${esc(boss.name)}: open its field guide">${DQ.monSprite(boss, big, 'bob')}</div><h2>${esc(boss.name)}</h2>
-      <p>${next && !DQ.townUnlocked(next.id) ? `Beat it to open the road to <b>${next.name}</b>.` : next ? `The road to <b>${next.name}</b> is open. This one is for the town.` : 'The final challenge in the realm.'}</p>
+      <p>${next && !DQ.townUnlocked(next.id) ? `Beat it to open the road to <b>${next.name}</b>.` : next ? `The road to <b>${next.name}</b> is open. This one is for the town.` : 'The last one. After this, the kettle.'}</p>
       <span class="bc-req ${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} Combat ${req} <span class="mono">· you ${DQ.combatLvl()}</span></span></div>
       ${UI.bossIntel(boss)}
       <div class="bc-acts">${UI.bossActs(boss)}<button class="btn ${ok ? 'primary' : ''} bc-btn" ${ok ? `data-do="act" data-a="fight" data-b="${boss.id}"` : 'disabled'}>${on ? 'Retreat' : ok ? 'Challenge' : `Combat ${req}`}</button></div><span class="progw"><i data-prog="fight:${boss.id}"></i></span></section>`;

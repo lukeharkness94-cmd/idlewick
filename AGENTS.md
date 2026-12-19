@@ -794,7 +794,7 @@ dated line to the history file.
 ## 4. Words
 
 - **Voice**: keep the fantasy names (Mithril, Saltbitten Cutlass, the Ember Wyrm, the Hollow King) but write plain, grounded and
-  comic: specific everyday detail, dry jokes, no epic register; let the heartfelt line land straight. Quest requests
+  comic (no "realm", "awaits" or other epic register in the interface; owner, 19 Dec 2026): specific everyday detail, dry jokes, no epic register; let the heartfelt line land straight. Quest requests
   sound like a person speaking, with a clear referent and a truthful task, rendered once through `questVoice`. Character
   voices live in js/folk_personality.js. Boss quests keep their plain requirement sentence ("You need combat level 25.").
 - **Wording for RPG players**: explanations are short natural sentences that say what a thing does for you (owner, 12
@@ -807,7 +807,7 @@ dated line to the history file.
   new kind of unlock or stat phrase gets its rule there. Short labels on chips, cards and buttons stay compact ("Next ·
   Lv 30 New method: Nets", "+3 HP", "Lv 15"), and never bare tokens like "rare ×2" or odds like "1 in 2,000". Say only
   what is true (a companion's trick does not grow with the bond; its bonus does). Explain only what the picture doesn't;
-  numbers and detail go in tooltips. All quest acceptance says **Accept quest**; First Steps' button, which opens Mabel's and Wren's choice, says **Choose your first job** (owner, 18 Dec 2026). The creature book is the **Field
+  numbers and detail go in tooltips. All quest acceptance says **Accept quest** and every hand-in **Claim reward** (owner, 19 Dec 2026); First Steps' button, which opens Mabel's and Wren's choice, says **Choose your first job** (owner, 18 Dec 2026). The creature book is the **Field
   guide**, never the Bestiary (owner, 7 Dec 2026), and a line says what a thing does, never that it is "used
   automatically" (a trap: "A field trap for fieldwork from Hunting 15. Breaks 8% of the time, not 25%.";
   `tests/ui-rules.cjs` R7).
