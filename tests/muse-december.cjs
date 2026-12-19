@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     const errors = [];
     await page.emulateMedia({ reducedMotion: 'reduce' });
     page.on('pageerror', error => errors.push(error.message));
@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
     await page.evaluate(() => DQ.ui.DO.openingchoice());
     await page.getByRole('button', { name: /Help Mabel feed/ }).waitFor();
     await page.getByRole('button', { name: /Help Wren repair/ }).waitFor();
-    if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-first-steps-1280x720.png') });
+    if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-first-steps-1440x900.png') });
     await page.getByRole('button', { name: /Help Wren repair/ }).click();
     await page.evaluate(() => {
       const Q = DQ;
@@ -56,8 +56,8 @@ const { chromium } = require('playwright');
     assert.equal(await board.getByText('Restore the village well', { exact: true }).count(), 1);
     assert.match(await board.innerText(), /Suggested.*Pinned.*Long-term.*Trophy Hall/is);
     const fit = await board.boundingBox();
-    assert.ok(fit.x >= 0 && fit.x + fit.width <= 1280 && fit.y + fit.height <= 720, JSON.stringify(fit));
-    if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-goal-board-1280x720.png') });
+    assert.ok(fit.x >= 0 && fit.x + fit.width <= 1440 && fit.y + fit.height <= 900, JSON.stringify(fit));
+    if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-goal-board-1440x900.png') });
     /* the long-term slot is the player's pick (review A4, 13 Dec 2026): Trophy Hall by default, saved, its live count opens its page */
     assert.equal(await page.evaluate(() => DQ.goalLong()), 'trophies');
     await board.locator('[data-dd="goal-long"] .lw-dd-btn').click();
@@ -80,7 +80,7 @@ const { chromium } = require('playwright');
     assert.equal(await page.evaluate(() => DQ.S.choices?.story_willowbrook ?? null), null);
     await page.evaluate(() => { DQ.closeModal(); DQ.ui.DO.tactics(); });
     assert.match(await page.locator('.modal .m-body').innerText(), /Careful[\s\S]*40%[\s\S]*Steady[\s\S]*25%[\s\S]*Push[\s\S]*15%/ /* 4 Dec 2026: the tactics pop-up is the board sheet; each pace states its retreat floor */);
-    if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-tactics-1280x720.png'), animations: 'disabled' });
+    if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-tactics-1440x900.png'), animations: 'disabled' });
 
     const readiness = await page.evaluate(() => {
       const Q = DQ, D = Q.data;
@@ -131,7 +131,7 @@ const { chromium } = require('playwright');
     const weapon = page.locator('#q-boar_hunt .rewards').getByText('Iron sword', { exact: true });
     await weapon.scrollIntoViewIfNeeded();
     await weapon.waitFor();
-    if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-old-tusk-preparation-1280x720.png'), animations: 'disabled' });
+    if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-old-tusk-preparation-1440x900.png'), animations: 'disabled' });
 
 
     const data = await page.evaluate(() => {

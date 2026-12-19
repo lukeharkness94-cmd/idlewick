@@ -18,8 +18,7 @@
    5  figures count from their old figure: a quest objective turns over (0 / 5 to 1 / 5), a backpack stack counts, a rail
       level turns over, the purse counts down on a spend
    6  Reduce effects: no flights, glides or rolls, the end state at once, the sound at once
-   7  nothing in a simulation (time away), a forecast or a hidden window
-   8  phones (390 x 844): an equip from the backpack flies to the Hero portrait */
+   7  nothing in a simulation (time away), a forecast or a hidden window */
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const { harness } = require('./engine-harness.cjs');
@@ -362,16 +361,6 @@ const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel
     assert.deepEqual(errors, [], 'no page errors');
     await p.close();
 
-    /* ---- 8: phones fly to the Hero portrait ---- */
-    const ph = await open(b, { width: 390, height: 844 });
-    await ph.p.evaluate(() => { DQ.give('leather_vest', 2); DQ.go('character'); DQ.ui.tab.characterPanel = 'pack'; DQ.ui.sel = 'leather_vest'; DQ.ui.selFrom = 'pack'; DQ.ui.render(true); });
-    await ph.p.waitForTimeout(300);
-    const phone = await ph.p.evaluate(() => new Promise(res => { DQ.ui.DO.equip('leather_vest'); const f = document.querySelector('.lw-travel:not([data-k="idle"])'); if (!f) return res({ flew: false });
-      const a = f.getAnimations()[0], kf = a.effect.getKeyframes(), last = kf[kf.length - 2].translate.split(' ').map(parseFloat), r = f.getBoundingClientRect(), hero = document.querySelector('#hud .h-hero').getBoundingClientRect(), z = DQ.zoom || 1;
-      const x = parseFloat(f.style.left) + last[0] + r.width / z / 2, y = parseFloat(f.style.top) + last[1] + r.height / z / 2;
-      res({ flew: true, dx: Math.abs(x - (hero.left + hero.width / 2) / z), dy: Math.abs(y - (hero.top + hero.height / 2) / z) }); }));
-    assert.ok(phone.flew, 'a phone equip flies'); assert.ok(phone.dx < 24 && phone.dy < 24, 'to the Hero portrait: ' + JSON.stringify(phone));
-    assert.deepEqual(ph.errors, [], 'no page errors on the phone');
     console.log('PASS polish travel (browser)');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

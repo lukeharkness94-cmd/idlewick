@@ -21,7 +21,7 @@ const path = require('node:path');
       for (const k of Object.keys(DQ.skillLessons)) s.tut.done['lesson:'+k] = true;
       s.inv.ore_copper = 7;
     });
-    for (const [width,height] of [[1920,1080],[1280,720]]) {
+    for (const [width,height] of [[1920,1080],[1440,900]]) {
       await p.setViewportSize({width,height});
       for (const page of ['crafting','farming','hunting','smithing']) {
         await p.evaluate(v => {DQ.go(v);DQ.ui.render(true);},page);

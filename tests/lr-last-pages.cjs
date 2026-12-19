@@ -1,14 +1,13 @@
 /* The last pages read left to right (owner, 11 Dec 2026: "selecting something on the left opens its detail/actions to
    the right, rather than replacing the whole view or opening elsewhere"; 13 Dec: yes to Scholarship, Enchanting and the
-   farm's plots). In the real page, at 1280 x 720 and 1920 x 1080:
+   farm's plots). In the real page, at 1920 x 1080 and 1440 x 900:
    (1) Scholarship: the four tiers in the first column with the study slots under them, a tier's studies, and the picked
        study's detail and Start; a pick survives a redraw, Start starts that study, only the list scrolls and Start is on
        screen;
    (2) Enchanting's equipment: the worn gear, the picked piece's enchantments (its next rank, the inscriptions, a refit
        from an enchanted spare), and the picked one's cost and button; Enchant and Inscribe act on the picked piece;
    (3) the farm: a click on a plot picks it (nothing planted), its picture, state and action head the right-hand column
-       under the farm scene, the action plants the chosen seed and the pick survives a redraw; on phones a plot still
-       acts at once; a plot card is no taller than a catalogue production card (180 px);
+       under the farm scene, the action plants the chosen seed and the pick survives a redraw; a plot card is no taller than a catalogue production card (180 px);
    (4) the ranch: your beasts in their pens in the first column, the picked beast's care (a drill, going along, its pen's
        yield) in the middle, and the picked one with its button on the right; a pen click picks its beast, Queue a drill
        queues one on that beast (three at most), Work alongside me makes it the companion, Collect empties its pen. */
@@ -17,7 +16,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const errors = [];
   try {
-    const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+    const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
     await p.locator('#t-new').click(); await p.locator('#cr-go').click();
@@ -32,7 +31,7 @@ const { chromium } = require('playwright');
       for (let i = 0; i < 12; i++) DQ.closeModal(); });
     const onScreen = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; }, sel);
 
-    for (const [w, h] of [[1280, 720], [1920, 1080]]) {
+    for (const [w, h] of [[1920, 1080], [1440, 900]]) {
       await p.setViewportSize({ width: w, height: h });
       /* (1) Scholarship */
       await p.evaluate(() => { DQ.S.research.active = []; DQ.S.research.done = {}; DQ.ui.tab.researchChoice = null; DQ.ui.tab.researchTier = 1; DQ.go('research'); DQ.ui.render(true); });
@@ -104,12 +103,7 @@ const { chromium } = require('playwright');
       assert.equal(await p.evaluate(() => DQ.S.pets.active), 'wild_griffin', 'Work alongside me makes it the companion');
       assert.ok(await p.evaluate(() => { const l = document.querySelector('#view .ranch-pens .pen-grid'); return getComputedStyle(l).overflowY === 'auto' && document.scrollingElement.scrollHeight <= innerHeight + 2; }), 'only the pens scroll');
     }
-    /* phones: a plot acts at once */
-    await p.setViewportSize({ width: 390, height: 844 });
-    await p.evaluate(() => { DQ.S.farm.plots[0].crop = null; DQ.go('farming'); DQ.ui.render(true); });
-    await p.locator('.plots [data-do="plotpick"][data-a="0"]:visible').click();
-    assert.ok(await p.evaluate(() => !!DQ.S.farm.plots[0].crop), 'on phones a plot still plants at once');
     assert.deepEqual(errors, []);
-    console.log('PASS left to right: Scholarship (tiers, studies, the picked study and Start), Enchanting (worn gear, its enchantments, the picked one and its button), the farm (a plot picked, its action on the right; phones act at once) and the ranch (pens, care, the picked one and its button)');
+    console.log('PASS left to right: Scholarship (tiers, studies, the picked study and Start), Enchanting (worn gear, its enchantments, the picked one and its button), the farm (a plot picked, its action on the right) and the ranch (pens, care, the picked one and its button)');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

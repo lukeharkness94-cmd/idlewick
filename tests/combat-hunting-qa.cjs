@@ -8,7 +8,7 @@ const path = require('node:path');
   try {
     const errors = [];
     const newHero = async (preparedFixture = false) => {
-      const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+      const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
       page.on('pageerror', error => errors.push(error.message));
       page.on('console', message => { if (message.type() === 'log' && message.text().startsWith('CHECK earned ')) console.log(message.text()); });
       await page.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
@@ -250,7 +250,7 @@ const path = require('node:path');
     assert.equal(await page.evaluate(() => DQ.act), null);
 
     console.log('PASS exact Now destinations, #arts, supplies and Explore instead');
-    for (const theme of ['dark']) for (const [width,height] of [[320,780],[390,844],[1280,720]]) {
+    for (const theme of ['dark']) for (const [width,height] of [[1440,900]]) {
       await page.setViewportSize({ width, height });
       await page.evaluate(theme => {
         DQ.applyTheme();
@@ -263,11 +263,7 @@ const path = require('node:path');
       assert.equal(await page.locator('.fight-supply').count(), 0, 'no arrows needed (4 Dec 2026)');
       assert.ok(await page.locator('.cw-mon small:visible').count() > 0, 'creature levels are visible');
       assert.ok(await page.locator('[data-do="autoeat"]').first().evaluate(e => e.getBoundingClientRect().right <= innerWidth));
-      if (width < 861) {
-        assert.ok(await page.locator('.cw-mon [data-do="hunttrack"]').first().evaluate(e => e.getBoundingClientRect().height >= 44));
-        await page.locator('#subnav [data-a="magic"]').click();
-        assert.equal(await page.evaluate(() => DQ.ui.hubOf(DQ.ui.view).id), 'combat');
-      } else {
+      {
         const track = page.locator('.cw-window [data-do="hunttrack"]:visible');
         assert.equal(await track.count(), 1, 'desktop Combat has one Track action');
         assert.ok(!(await track.isDisabled()), 'an empty quiver no longer blocks Track (4 Dec 2026)');

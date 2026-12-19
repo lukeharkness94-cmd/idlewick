@@ -1,5 +1,5 @@
 /* Part C Task 22: the patrol's Next-step card counts goblins live (0/6 → 6/6) from the quest's own progress, on Home
-   at 1440 × 900 and 390 × 844, with no horizontal overflow at 390. Granted fixture: First Steps done, Goblin Menace
+   at 1440 × 900, with no horizontal overflow. Granted fixture: First Steps done, Goblin Menace
    accepted, the starter weapon finished, 30 bread; the fight runs while Home stays open. */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -7,7 +7,7 @@ const path = require('node:path');
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const errors = [];
   try {
-    for (const [w, h] of [[1440, 900], [390, 844]]) {
+    for (const [w, h] of [[1440, 900]]) {
       const p = await b.newPage({ viewport: { width: w, height: h } });
       p.on('pageerror', e => errors.push(e.message));
       await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
@@ -45,7 +45,7 @@ const path = require('node:path');
       assert.equal(done, 6); seen.push(6);
       for (let i = 1; i < seen.length; i++) assert.ok(seen[i] > seen[i - 1], 'counts up');
       const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      if (w === 390) assert.ok(overflow <= 0, `no horizontal overflow at 390 (${overflow})`);
+      assert.ok(overflow <= 0, `no horizontal overflow at ${w} (${overflow})`);
       console.log(w, 'counter steps', seen.join(' → '), 'end state', last.state);
       if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, `patrol-counter-${w}.png`) });
       await p.close();

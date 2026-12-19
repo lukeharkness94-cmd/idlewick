@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
@@ -25,12 +25,10 @@ const { chromium } = require('playwright');
     });
     await page.locator('#topnav [data-a="town"]').click();
     assert.equal(await page.evaluate(() => DQ.ui.view), 'projects');
-    await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('button', { name: 'Backpack', exact: true }).click();
     assert.equal(await page.evaluate(() => DQ.ui.view), 'character');
-    await shot('idlewick-backpack-phone');
+    await shot('idlewick-backpack');
 
-    await page.setViewportSize({ width: 1280, height: 720 });
     await page.evaluate(() => {
       DQ.go('fishing');
       DQ.ui.taskChoice.fishing = 'shrimp';

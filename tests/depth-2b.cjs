@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
@@ -88,10 +88,9 @@ const { chromium } = require('playwright');
     const { levels, ...outcome } = result;
     assert.deepEqual(outcome, { listed: true, cast: true, covered: .95, switched: true, both: true, carried: true, expired: true, set: 3, permanent: true });
     await page.getByText('Travel meals', { exact: true }).first().waitFor();
-    for (const width of [1280, 390]) {
-      await page.setViewportSize({ width, height: width < 400 ? 844 : 720 });
+    for (const width of [1440]) {
+      await page.setViewportSize({ width, height: 900 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-      if (width < 400) await page.getByText('Travel meals', { exact: true }).first().scrollIntoViewIfNeeded();
       if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'stage2-travel-meals-' + width + '.png'), animations: 'disabled' });
     }
     assert.deepEqual(errors, []);

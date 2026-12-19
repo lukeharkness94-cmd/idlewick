@@ -29,7 +29,7 @@ const path = require('node:path');
       DQ.go('shop');
       DQ.ui.render(true);
     });
-    for (const [width,height] of [[1920,1080],[1440,900],[1280,720]]) {
+    for (const [width,height] of [[1920,1080],[1440,900]]) {
       await p.setViewportSize({width,height});
       await p.evaluate(() => document.fonts.ready.then(() => true));
       const result = await p.evaluate(() => {

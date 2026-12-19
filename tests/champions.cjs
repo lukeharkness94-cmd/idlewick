@@ -94,11 +94,11 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
   const free = await p.evaluate(() => { const D = DQ.data; return D.QUESTS ? D.QUESTS.filter(q => JSON.stringify(q.obj || q.objectives || q.req || '').includes('champ_')).map(q => q.id) : []; });
   assert.deepEqual(free, [], 'no quest needs a champion');
 
-  /* the roster and the page at 1280 x 720 */
-  await p.setViewportSize({ width: 1280, height: 720 }); await p.evaluate(() => { DQ.applyScale && DQ.applyScale(); DQ.go('combat'); DQ.ui.render(true); DQ.ui.DO.cwchoose('willowbrook:1', 'champ_kettle'); });
+  /* the roster and the page at 1440 x 900 */
+  await p.setViewportSize({ width: 1440, height: 900 }); await p.evaluate(() => { DQ.applyScale && DQ.applyScale(); DQ.go('combat'); DQ.ui.render(true); DQ.ui.DO.cwchoose('willowbrook:1', 'champ_kettle'); });
   const fit = await p.evaluate(() => { const bad = []; for (const e of document.querySelectorAll('#view .cw-champ, #view .cw-champ-go')) { const r = e.getBoundingClientRect(); if (!r.width) continue;
     if (r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.push('off screen: ' + e.textContent.trim()); if (e.scrollWidth > e.clientWidth + 1) bad.push('cut: ' + e.textContent.trim()); } return bad; });
-  assert.deepEqual(fit, [], 'the chip and Challenge button fit at 1280 x 720');
+  assert.deepEqual(fit, [], 'the chip and Challenge button fit at 1440 x 900');
 
   assert.deepEqual(errors, [], 'no page errors');
   await b.close(); console.log('champions: PASS');

@@ -93,7 +93,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     const r7 = await p.evaluate(() => { DQ.S.gameTime += 5 * 60000 + 1000; DQ.ui.render(true); return !!document.querySelector('#view .dp-order [data-do="depthneworder"]'); });
     assert.ok(r7, 'the swap button returns once the wait is over');
 
-    for (const [w, h] of [[1280, 720], [1440, 900]]) { await p.setViewportSize({ width: w, height: h });
+    for (const [w, h] of [[1440, 900]]) { await p.setViewportSize({ width: w, height: h });
       for (const pg of ['cooking', 'farming']) { await p.evaluate(pg => { DQ.go(pg); DQ.ui.render(true); }, pg); await p.waitForTimeout(300);
         const fit = await p.evaluate(() => { const g = document.querySelector('#view .dp-guide'), r = g && g.getBoundingClientRect(), c = g && g.closest('.panel, section, .activity-choices');
           return { wide: document.documentElement.scrollWidth > innerWidth, guide: !!g, inside: !!r && r.right <= innerWidth && r.bottom <= innerHeight && r.width > 0 }; });

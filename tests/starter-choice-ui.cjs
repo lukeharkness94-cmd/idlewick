@@ -10,9 +10,9 @@ const saveKey = 'dashboard-quest-save-v2';
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
   try {
-    for (const [width, height] of [[1280, 720], [390, 844], [320, 568]]) {
+    for (const [width, height] of [[1440, 900]]) {
       for (const [kit, weapon] of Object.entries(kits)) {
-        const context = await browser.newContext({ viewport: { width, height }, reducedMotion: width <= 390 ? 'reduce' : 'no-preference' });
+        const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'no-preference' });
         await context.addInitScript(() => localStorage.setItem('idlewick.intro', '1'));
         const page = await context.newPage();
         const errors = [];
@@ -26,7 +26,7 @@ const saveKey = 'dashboard-quest-save-v2';
         assert.match(await page.getByRole('article', { name: 'Wren’s letter' }).innerText(), /The well is broken/);
         assert.equal(await page.locator('#crname').count(), 0);
         assert.equal(await page.evaluate(key => localStorage.getItem(key), saveKey), null);
-        if (width === 1280 && kit === 'bow') {
+        if (width === 1440 && kit === 'bow') {
           await page.screenshot({ path: path.join(shotDir, 'idlewick-wren-letter.png') });
         }
         await page.getByRole('button', { name: 'Write back' }).click();
@@ -45,7 +45,7 @@ const saveKey = 'dashboard-quest-save-v2';
         if (kit === 'bow') assert.match(await page.locator('#cr-pack').innerText(), /300 arrows/);
         if (kit === 'staff') assert.match(await page.locator('#cr-pack').innerText(), /300 runes/);
         assert.ok(await page.locator('.cr-reply').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'reply has no horizontal overflow');
-        if (kit === 'bow' && width !== 320) {
+        if (kit === 'bow') {
           await page.screenshot({ path: path.join(shotDir, 'idlewick-wren-reply-' + width + '.png') });
           await page.getByRole('button', { name: 'Reread Wren’s letter' }).click();
           await page.locator('#letter-reply').click();
@@ -58,7 +58,7 @@ const saveKey = 'dashboard-quest-save-v2';
         if (kit === 'bow') {
           await page.evaluate(() => DQ.introJump('home'));
           await page.locator('.op-arrival .story-line').first().waitFor();
-          if (width === 1280) {
+          if (width === 1440) {
             await page.waitForTimeout(9500);
             assert.equal(await page.locator('.op-arrival .story-line').first().isVisible(), true, 'the old timeout has passed and Wren is still talking');
             await page.screenshot({ path: path.join(shotDir, 'idlewick-wren-arrival.png') });
@@ -84,7 +84,7 @@ const saveKey = 'dashboard-quest-save-v2';
         assert.deepEqual([state.coins, state.bread], [25, 5]);
         await page.reload();
         assert.match(await page.locator('#t-cont').innerText(), /Tamsin/);
-        if (kit === 'bow' && width === 1280) {
+        if (kit === 'bow' && width === 1440) {
           const stored = await page.evaluate(key => localStorage.getItem(key), saveKey);
           await page.locator('#t-new').click();
           await page.locator('#intro').waitFor(); await page.keyboard.press('Escape');

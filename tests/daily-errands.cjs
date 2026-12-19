@@ -8,7 +8,7 @@
    3 a done errand looks done (its class, Paid, no route button);
    4 every errand in the pool, for a hero with everything open, points at a target its route selects without starting;
      an animal not yet caught stays a silhouette and unnamed; a kind that opens during the day fills its slot that day;
-   5 at 1280 x 720 the board fits the window: every card and button on screen, nothing scrolls. */
+   5 at 1440 x 900 the board fits the window: every card and button on screen, nothing scrolls. */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
@@ -79,13 +79,13 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     if (process.env.SHOT_DIR) await p.screenshot({ path: process.env.SHOT_DIR + '/daily-errands-1920.png' });
 
     /* 5 a laptop window */
-    await p.setViewportSize({ width: 1280, height: 720 }); await board();
+    await p.setViewportSize({ width: 1440, height: 900 }); await board();
     await p.waitForFunction(() => document.querySelectorAll('.errand-card').length === 3, null, { timeout: 30000 });
     const fit = await p.evaluate(() => ({ cards: [...document.querySelectorAll('.errand-card,.errand-card button')].every(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; }),
       doc: document.documentElement.scrollHeight <= innerHeight + 1, inside: [...document.querySelectorAll('.errand-card :is(.errand-line,.errand-route,.errand-count)')].every(w => w.scrollWidth <= w.clientWidth + 1) }));
-    assert.ok(fit.cards && fit.doc && fit.inside, 'the board fits 1280 x 720: ' + JSON.stringify(fit));
-    if (process.env.SHOT_DIR) await p.screenshot({ path: process.env.SHOT_DIR + '/daily-errands-1280.png' });
+    assert.ok(fit.cards && fit.doc && fit.inside, 'the board fits 1440 x 900: ' + JSON.stringify(fit));
+    if (process.env.SHOT_DIR) await p.screenshot({ path: process.env.SHOT_DIR + '/daily-errands-1440.png' });
     assert.deepEqual(errors, []);
-    console.log('PASS daily errands: three slots with pictures, counts, pay and one route each; routes select without starting and come back; done looks done; every errand in the pool routes; fits 1280 x 720');
+    console.log('PASS daily errands: three slots with pictures, counts, pay and one route each; routes select without starting and come back; done looks done; every errand in the pool routes; fits 1440 x 900');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

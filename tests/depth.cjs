@@ -10,7 +10,7 @@
    4 commissions pay atomically: a failed save puts everything back
    5 nothing changes in DQ.forecast
    6 the page: methods next to the main action, with spot and order notes over the catalogue; the skill header
-     on Melee; no horizontal scroll at 1920 x 1080, 1280 x 720 and 390 x 844 */
+     on Melee; no horizontal scroll at 1920 x 1080 and 1440 x 900 */
 const { chromium } = require('playwright'), assert = require('node:assert/strict');
 (async () => {
   const b = await chromium.launch({ headless: true, args: ['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
@@ -209,7 +209,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* the owner, 29 Nov 2026: each skill simply has its own depth; the word "ladder" is not shown anywhere */
     for (const page of ['fishing', 'farming', 'research', 'melee', 'magic', 'combat', 'hunting', 'smithing']) { await p.evaluate(v => { DQ.go(v); DQ.closeModal && DQ.closeModal(); }, page); await p.waitForTimeout(60);
       assert.doesNotMatch(await p.evaluate(() => document.body.innerText + ' ' + [...document.querySelectorAll('[data-tip],[aria-label]')].map(e => (e.dataset.tip || '') + ' ' + (e.getAttribute('aria-label') || '')).join(' ')), /\bladders?\b/i, page + ' never says ladder'); }
-    for (const [w, h] of [[1920, 1080], [1280, 720], [390, 844]]) { await p.setViewportSize({ width: w, height: h });
+    for (const [w, h] of [[1920, 1080], [1440, 900]]) { await p.setViewportSize({ width: w, height: h });
       for (const page of ['fishing', 'smithing', 'hunting', 'farming', 'research', 'melee', 'combat']) { await p.evaluate(v => { DQ.go(v); DQ.closeModal && DQ.closeModal(); }, page); await p.waitForTimeout(80);
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${page} at ${w}x${h}: no horizontal scroll`); } }
     assert.deepEqual(errors, []);

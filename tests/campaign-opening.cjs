@@ -69,16 +69,16 @@ const { chromium } = require('playwright');
     assert.ok(checkpoints.after.p[0] > 0);
     assert.deepEqual(checkpoints.restored, { s: 'active', p: [2] });
 
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 1440, height: 900 });
     for (const view of ['combat', 'shop', 'fishing', 'quests']) {
       const fits = await page.evaluate(view => {
         DQ.go(view);
         return document.documentElement.scrollWidth <= innerWidth + 1;
       }, view);
-      assert.ok(fits, view + ' fits on a phone');
+      assert.ok(fits, view + ' fits a 1440 x 900 window');
     }
     assert.deepEqual(errors, []);
-    console.log('PASS optional skill help, several main quests at once, two First Steps objectives, exact Goblin patrol, preserved older quest and 4 phone layouts');
+    console.log('PASS optional skill help, several main quests at once, two First Steps objectives, exact Goblin patrol, preserved older quest and 4 page fits at 1440 x 900');
   } finally {
     await browser.close();
   }

@@ -35,7 +35,7 @@ const SCAN = root => { const out = [], seen = new Set();
   } return out; };
 const SCANSRC = '(' + SCAN.toString() + ')';
 const fs = require('fs');
-const SIZES = (process.env.SIZES || '1920x1080,1440x900,1280x720').split(',').map(s => s.split('x').map(Number));
+const SIZES = (process.env.SIZES || '1920x1080,1440x900').split(',').map(s => s.split('x').map(Number));
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const found = []; const errors = [];
   for (const [w, h] of SIZES) {

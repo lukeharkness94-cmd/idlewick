@@ -75,8 +75,8 @@ const shown = (p, sel) => p.locator(sel).first().evaluate(e => { const r = e.get
       if (none !== 'none') assert.match(none, /Weak to Crush: warhammers deal it/, 'names the weapon kind that deals it: ' + none);
       if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'combat-journal-1920x1080.png') });
       assert.deepEqual(errors, []); await p.close(); }
-    /* ---- 1280 x 720: the journal slides out ---- */
-    { const { p, errors } = await start(b, 1280, 720); await fight(p);
+    /* ---- 1440 x 900: the journal slides out ---- */
+    { const { p, errors } = await start(b, 1440, 900); await fight(p);
       const drawer = p.locator('#view .combat-targets');
       const settled = () => drawer.evaluate(el => Promise.allSettled(el.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished)).then(() => true));
       await settled();
@@ -89,7 +89,7 @@ const shown = (p, sel) => p.locator(sel).first().evaluate(e => { const r = e.get
       assert.ok(head, 'the header holds everything in its row');
       await p.keyboard.press('Escape'); await settled();
       assert.equal(await p.locator('#view .combat-targets').evaluate(e => getComputedStyle(e).visibility), 'hidden', 'Escape slides it away');
-      if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'combat-journal-1280x720.png') });
+      if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'combat-journal-1440x900.png') });
       assert.deepEqual(errors, []); await p.close(); }
     console.log('PASS combat journal');
   } finally { await b.close(); } })().catch(e => { console.error(e); process.exit(1); });

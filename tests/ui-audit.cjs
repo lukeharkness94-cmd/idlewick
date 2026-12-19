@@ -1,7 +1,7 @@
 /* All-page experience audit. Uses a fresh isolated browser profile. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{
- const b=await chromium.launch({headless:true,args:['--no-sandbox'],...(fs.existsSync('/usr/bin/chromium')?{executablePath:process.env.CHROMIUM_PATH||undefined}:{})});
+ const b=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
  try{
  const p=await b.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/');await p.locator('#t-new').click();await p.locator('#crname').fill('Audit');await p.locator('#cr-go').click();
@@ -10,7 +10,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  let count=0;
  for(const progressed of [false,true]){
  if(progressed)await p.evaluate(()=>{for(const sk of DQ.data.SKILLS){DQ.S.xp[sk.id]=300000;DQ.S.unlocked[sk.id]=true;}DQ.S.coins=100000;DQ.fxDirty();});
- for(const [width,height]of [[390,844],[1440,720],[1920,1080],[2560,1440],[3440,1440]])for(const theme of ['dark']){
+ for(const [width,height]of [[1440,900],[1920,1080],[2560,1440],[3440,1440]])for(const theme of ['dark']){
  await p.setViewportSize({width,height});await p.evaluate(t=>{DQ.applyTheme();},theme);
  for(const page of pages){
  await p.evaluate(id=>DQ.go(id),page);

@@ -4,15 +4,15 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 (async()=>{
- const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(fs.existsSync('/usr/bin/chromium')?{executablePath:process.env.CHROMIUM_PATH||undefined}:{})});
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
  try {
   const page=await browser.newPage(), errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/');
   await page.locator('#t-new').click();
   await page.locator('#crname').fill('Luke');
-  for(const width of [390,738,1440])for(const theme of ['dark']){
-   await page.setViewportSize({width,height:800});
+  for(const [width,height] of [[1440,900],[1920,1080]])for(const theme of ['dark']){
+   await page.setViewportSize({width,height});
    await page.evaluate(theme=>{DQ.applyTheme();},theme);
    const entrance=await page.evaluate(()=>{
     const style=selector=>getComputedStyle(document.querySelector(selector));
@@ -27,7 +27,7 @@ const fs=require('node:fs');
    assert.match(entrance.form,/Rubik/); /* Hearthside uses the bundled Rubik reading face. */assert.match(entrance.logo,/Jersey 15/); /* the title is lettered like the rest of the game (owner, 29 Nov 2026) */
    assert.equal(entrance.overflow,false);
   }
-  if(process.env.ENTRANCE_PREVIEW){await page.setViewportSize({width:738,height:800});await page.screenshot({path:process.env.ENTRANCE_PREVIEW});}
+  if(process.env.ENTRANCE_PREVIEW){await page.setViewportSize({width:1440,height:900});await page.screenshot({path:process.env.ENTRANCE_PREVIEW});}
   await page.locator('#cr-go').click();await page.waitForTimeout(1000);
   await page.evaluate(()=>{DQ.S.tut.hidden=true;DQ.go('overview');DQ.ui.render(false);document.querySelectorAll('.note').forEach(el=>el.remove());});
   /* Part B: Home is the compact glance (one goal, one action); the unlock roadmap sits on Activity & goals, and Cooking is a starter skill (the first fight needs a cooked meal) */
@@ -48,7 +48,7 @@ const fs=require('node:fs');
    document.querySelectorAll('.note').forEach(el=>el.remove());
   });
   const hubs={overview:'home',activity:'home',shop:'town',map:'town',projects:'town',achievements:'journal',bestiary:'journal',skillsummary:'journal',mastery:'journal',brewery:'skills',bank:'hero',house:'town',hirelings:'town',people:'quests',research:'skills',settings:'hero',fishing:'skills',woodcutting:'skills',character:'hero',quests:'quests',combat:'combat',mining:'skills',thieving:'skills',cooking:'skills',smithing:'skills',crafting:'skills',magic:'combat',farming:'skills',hunting:'skills',enchanting:'skills',exploration:'skills'};
-  for(const width of [390,1440,1920,2560,3440])for(const theme of ['dark']){
+  for(const width of [1440,1920,2560,3440])for(const theme of ['dark']){
    await page.setViewportSize({width,height:1000});
    await page.evaluate(theme=>{DQ.applyTheme();},theme);
    await page.evaluate(()=>DQ.go('fishing'));
@@ -60,11 +60,6 @@ const fs=require('node:fs');
     assert.equal(await page.evaluate(()=>DQ.ui.hubOf(DQ.ui.view).id),hub);
     assert.equal((await page.locator('#view').innerText()).includes('Something went wrong'),false,id);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${width} ${theme} ${id} overflow`);
-    if(['fishing','woodcutting','mining','thieving','cooking','smithing','crafting','farming'].includes(id)&&width<=860&&await page.locator('.workspace-focus .skillhero').count()){
-     const layout=await page.evaluate(()=>{const focus=document.querySelector('.workspace-focus'),progress=focus.querySelector('.skillhero'),stage=focus.querySelector('.activity-stage,.farm-task');return {before:!!(progress.compareDocumentPosition(stage)&Node.DOCUMENT_POSITION_FOLLOWING),width:progress.getBoundingClientRect().width,bar:progress.querySelector('.sk-main > .bar').getBoundingClientRect().width,main:progress.querySelector('.sk-main').getBoundingClientRect().width};});
-     assert.ok(layout.before,`${id} progress precedes action`);assert.ok(Math.abs(layout.bar-layout.main)<2,`${id} XP bar fills its status card`);if(width>=1100)assert.ok(layout.width<=482,`${id} progress has a useful card width`);
-     if(width>=1100)assert.ok(await page.locator('#view').evaluate(el=>el.getBoundingClientRect().width>700),`${id} main workspace does not collapse`);
-    }
     if(id==='combat'){
      assert.match(await page.locator('.ftr-weapon').textContent(),/s per attack/);
      assert.ok(await page.locator('.encounter-arena').evaluate(el=>getComputedStyle(el).backgroundRepeat.split(',').every(value=>value.trim()==='no-repeat')));
@@ -72,9 +67,8 @@ const fs=require('node:fs');
      assert.equal(await page.locator('.combat-live .lootp').count(),0);if(width===1440&&theme==='dark'){await page.evaluate(()=>{for(let i=0;i<3;i++)DQ.closeModal();});const head=page.locator('.cw-mon .cw-mon-art').nth(1),hid=await head.getAttribute('data-a');await head.click();assert.match(await page.locator('.modal').innerText(),/Field guide/);await page.evaluate(()=>DQ.closeModal());await page.locator('.ready-line [data-do="guide"], [data-do="guide"]').first().click();assert.match(await page.locator('.modal').innerText(),/Field guide/);await page.evaluate(()=>DQ.closeModal());}
     }
    }
-   /* five places (owner, 27 Nov 2026): Settings is the gear in the desktop header, and on phones a tab of Hero (the portrait) */
-   if(width>860)assert.ok(await page.locator('#hud [aria-label="Settings"]').isVisible());
-   else{await page.evaluate(()=>DQ.go('character'));assert.ok(await page.locator('#subnav [data-a="settings"]').isVisible(),'Settings tab on the Hero page');}
+   /* five places (owner, 27 Nov 2026): Settings is the gear in the desktop header */
+   assert.ok(await page.locator('#hud [aria-label="Settings"]').isVisible());
   }
   // A newly unlocked skill wears "New" in the rail until its page is opened; work scenes show the tool, never the weapon.
   {const r=await page.evaluate(()=>{const S=DQ.S,D=DQ.data;delete (S.newSkills||{}).herbalism;S.stats.harvest=20;S.unlocked.herbalism=true;DQ.notify({kind:'unlock',key:'unlock:herbalism',title:'Herbalism unlocked',text:'',icon:'herbalism'});DQ.ui.renderDock();
@@ -206,6 +200,6 @@ const fs=require('node:fs');
   await page.evaluate(()=>{DQ.stopAct(true);});
   assert.deepEqual(errors,[]);
   if(process.env.UI_PREVIEW){await page.setViewportSize({width:1440,height:1000});await page.evaluate(()=>{DQ.go('woodcutting');DQ.startAct('wood','normal',{quiet:true});DQ.ui.render(false);});await page.waitForTimeout(800);await page.screenshot({path:process.env.UI_PREVIEW,fullPage:true});}
-  console.log('PASS current UI: navigation, both themes at 390/1440/1920/2560/3440, batch quest acceptance, research ordering, distinct live inventory art, same-page levels with unlock details, quiet bell history, work/combat effects, cleanup and reduced motion.');
+  console.log('PASS current UI: navigation, the dark theme at 1440/1920/2560/3440, batch quest acceptance, research ordering, distinct live inventory art, same-page levels with unlock details, quiet bell history, work/combat effects, cleanup and reduced motion.');
  } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

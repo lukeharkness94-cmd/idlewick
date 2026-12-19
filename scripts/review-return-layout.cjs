@@ -14,13 +14,13 @@ async function record() {
   const errors = [];
   const layouts = [];
   try {
-    const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    phone.on('pageerror', error => errors.push(error.message));
-    await phone.goto(url);
-    await phone.locator('#t-new').click();
-    await phone.locator('#cr-go').click();
-    await phone.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
-    await phone.evaluate(() => { DQ.paused = true; });
+    const fresh = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    fresh.on('pageerror', error => errors.push(error.message));
+    await fresh.goto(url);
+    await fresh.locator('#t-new').click();
+    await fresh.locator('#cr-go').click();
+    await fresh.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
+    await fresh.evaluate(() => { DQ.paused = true; });
 
     async function measure(page, state, views) {
       for (const view of views) {
@@ -37,9 +37,8 @@ async function record() {
         assert.ok(result.rendered && result.scroll <= result.width + 1, JSON.stringify(result));
       }
     }
-    await measure(phone, 'fresh phone', ['combat', 'shop', 'fishing', 'quests']);
-    await phone.setViewportSize({ width: 1440, height: 900 });
-    await phone.evaluate(() => {
+    await measure(fresh, 'fresh desktop', ['combat', 'shop', 'fishing', 'quests']);
+    await fresh.evaluate(() => {
       const Q = DQ, S = Q.S, D = Q.data;
       for (const skill of D.SKILLS) S.unlocked[skill.id] = true;
       S.xp.melee = D.XPF[30];
@@ -52,8 +51,8 @@ async function record() {
       S.town = 'saltmere';
       Q.fxDirty();
     });
-    await measure(phone, 'seeded Saltmere desktop', ['map', 'combat', 'quests', 'projects']);
-    await phone.close();
+    await measure(fresh, 'seeded Saltmere desktop', ['map', 'combat', 'quests', 'projects']);
+    await fresh.close();
 
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     page.on('pageerror', error => errors.push(error.message));

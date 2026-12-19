@@ -2,7 +2,7 @@
    from the tray under the stage, showing the towns along one road and the chosen town's stretch of it: its fighting
    areas with level ranges and creatures, its challenges, its boss, its tower and the road on. A click selects in Where
    to fight and never starts a fight; another town's stop waits for an explicit Travel. Unmet creatures stay unnamed.
-   Checked at 1920 x 1080 and 1280 x 720 at every interface size. Also: the Where to fight title keeps the whole town
+   Checked at 1920 x 1080 and 1440 x 900 at every interface size. Also: the Where to fight title keeps the whole town
    name on laptops. Needs the preview server. */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -88,7 +88,7 @@ const fits = async p => { await settled(p); return p.evaluate(() => { const dr =
       assert.deepEqual(errors, [], 'no page errors');
       await p.close(); }
     /* both window sizes at every interface size: the drawer and its labels fit */
-    for (const [w, h] of [[1920, 1080], [1280, 720]]) for (const ui of [0.9, 1, 1.15, 1.3]) {
+    for (const [w, h] of [[1920, 1080], [1440, 900]]) for (const ui of [0.9, 1, 1.15, 1.3]) {
       const { p, errors } = await start(b, w, h, ui); if (process.env.VERBOSE) console.log(w, h, ui);
       await p.locator('#view .combat-hud .rm-open').click(); await p.waitForTimeout(350);
       assert.deepEqual(await fits(p), [], `the drawer fits at ${w}x${h}, interface ${ui}`);

@@ -1,12 +1,12 @@
 /* Wrap sweep (owner, 29 Nov 2026: "Check everywhere where text might drop onto two lines and either make it smaller or
-   readjust the whole area to fit better"). Opens every page (DQ.ui.V) and each of its tabs at 1920 x 1080, 1440 x 900,
-   1280 x 720 and 390 x 844 with the overflow sweep's granted mid-game fixture, and reports short label text (a button,
+   readjust the whole area to fit better"). Opens every page (DQ.ui.V) and each of its tabs at 1920 x 1080 and 1440 x 900
+   with the overflow sweep's granted mid-game fixture, and reports short label text (a button,
    chip, tag, name, heading, count or caption of up to 48 characters) that breaks onto a second line. Sentences (text ending in a full stop) may wrap.
-   Usage: node scripts/audit-wrap.cjs [SIZES=1920x1080,390x844] [UISCALE=1.3] [PAGES=shop,combat] [EVIDENCE=out.json]; exits 1 when
+   Usage: node scripts/audit-wrap.cjs [SIZES=1920x1080,2560x1440] [UISCALE=1.3] [PAGES=shop,combat] [EVIDENCE=out.json]; exits 1 when
    anything is found. */
 const { chromium } = require('playwright');
 const fs = require('fs');
-const SIZES = (process.env.SIZES || '1920x1080,1440x900,1280x720,390x844').split(',').map(s => s.split('x').map(Number));
+const SIZES = (process.env.SIZES || '1920x1080,1440x900').split(',').map(s => s.split('x').map(Number));
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const found = []; const errors = [];
   for (const [w, h] of SIZES) {

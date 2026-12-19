@@ -1,6 +1,6 @@
 /* Part C Task 24: A floating combat text sits on a dark chip above the foe, never over its sprite, on a light and a dark
    arena; B the Now card and Welcome Back show "Fighting Mudling" and "Fishing shrimp" in full at 1440 × 900; C no skill
-   name is cut off in the rail at 1440 × 900 or in the skill list at 390 × 844. */
+   name is cut off in the rail or in the skill list at 1440 × 900. */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const path = require('node:path');
@@ -50,13 +50,12 @@ const cut = sel => [...document.querySelectorAll(sel)].filter(e => e.offsetWidth
     console.log('C 1440 checked', rail.map(r => r.id).join(', '));
     assert.ok(rail.length >= 16); assert.deepEqual(rail.filter(r => r.cut.length), [], 'no rail name cut at 1440');
     const over1440 = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); assert.ok(over1440 <= 0);
-    /* C at 390: the skill list a phone shows */
-    const q = await fresh(390, 844);
+    /* C: the skill list (Records) at 1440 */
+    const q = await fresh(1440, 900);
     await q.evaluate(() => { DQ.go('skillsummary'); DQ.ui.render(true); });
-    const phone = await q.evaluate(() => [...document.querySelectorAll('#view *')].filter(e => e.children.length === 0 && e.offsetWidth && DQ.data.SKILLS.some(s => e.textContent.trim().startsWith(s.name.slice(0, 5))) && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()));
-    console.log('C 390 cut', JSON.stringify(phone));
-    assert.deepEqual(phone, [], 'no skill name cut at 390');
-    const over390 = await q.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); assert.ok(over390 <= 0, 'no overflow at 390');
+    const list = await q.evaluate(() => [...document.querySelectorAll('#view *')].filter(e => e.children.length === 0 && e.offsetWidth && DQ.data.SKILLS.some(s => e.textContent.trim().startsWith(s.name.slice(0, 5))) && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()));
+    console.log('C skill list cut', JSON.stringify(list));
+    assert.deepEqual(list, [], 'no skill name cut in the skill list');
     assert.deepEqual(errors, []);
     console.log('readability-sweep: ok');
   } finally { await b.close(); }

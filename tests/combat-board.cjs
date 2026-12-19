@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const errors = [];
-  try { const p = await b.newPage({ viewport: { width: 1366, height: 768 } }); p.on('pageerror', e => errors.push(e.message));
+  try { const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); p.on('pageerror', e => errors.push(e.message));
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     const r = await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); const Q = DQ, S = Q.S, D = Q.data, out = {};
@@ -36,7 +36,7 @@ const { chromium } = require('playwright');
     assert.equal(await p.evaluate(() => DQ.fightPace()), 'steady');
     const clipped = await p.evaluate(() => [...document.querySelectorAll('.cb-sheet button')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 30)));
     assert.deepEqual(clipped, [], 'no clipped label on the board');
-    if (process.env.SHOT_DIR) await p.screenshot({ path: require('path').join(process.env.SHOT_DIR, 'combat-board-1366x768.png') });
+    if (process.env.SHOT_DIR) await p.screenshot({ path: require('path').join(process.env.SHOT_DIR, 'combat-board-1440x900.png') });
     /* a slotted ability says when it acts */
     await p.keyboard.press('Escape');
     const trig = await p.evaluate(() => { DQ.S.abilities = ['power']; DQ.ui.render(true); return [...document.querySelectorAll('#view .combat-abils .ab-tile.on small')].map(e => e.textContent).join('|'); });

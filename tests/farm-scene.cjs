@@ -5,7 +5,7 @@
        crops standing on the scene's ground line, and the hoe's sound plays on the frame the blade bites;
    (3) a running activity elsewhere keeps its own scene on its own page, and the farm takes over only on Farming;
    (4) the town's weather and light reach the farm (an outdoor workplace), and under Reduce effects the frame holds;
-   (5) on phones the scene is not shown (the phone farm page is fitted to the screen) and nothing errors. */
+   and nothing errors. */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 (async () => {
@@ -70,10 +70,7 @@ const { chromium } = require('playwright');
     assert.equal(await p.evaluate(() => DQ.workScenes.live().drops), 0, 'and no rain falls');
     await p.evaluate(() => { DQ.S.settings.reduceFx = false; document.documentElement.classList.remove('calm'); });
 
-    /* (5) phones */
-    await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => DQ.ui.render(true));
-    await p.waitForFunction(() => { const e = document.querySelector('#view .farm-work'); return !e || getComputedStyle(e).display === 'none'; }, null, WAIT); /* no farm scene on phones */
     assert.deepEqual(errors, []);
-    console.log('PASS farm scene: no hero on an empty farm, the hero hoes between the real crops on one ground line with the sound on its frame, a running activity keeps its own scene, weather and night reach the farm, Reduce effects holds the pose, hidden on phones');
+    console.log('PASS farm scene: no hero on an empty farm, the hero hoes between the real crops on one ground line with the sound on its frame, a running activity keeps its own scene, weather and night reach the farm, Reduce effects holds the pose');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

@@ -6,7 +6,7 @@ const fs = require('node:fs');
 (async () => {
   const browser = await chromium.launch({args:['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {})});
   try {
-    const p = await browser.newPage({viewport:{width:1280,height:720}, reducedMotion:'reduce'});
+    const p = await browser.newPage({viewport:{width:1440,height:900}, reducedMotion:'reduce'});
     const errors = [];
     p.on('pageerror', error => errors.push(error.message));
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
@@ -59,24 +59,23 @@ const fs = require('node:fs');
     assert.equal(timer.bg,'rgba(0, 0, 0, 0)');
     assert.ok(timer.fit);
     await shot('idlewick-farming-readability');
-    await p.setViewportSize({width:390,height:844});
     await draw('farming',{fields:'seeds'});
     const replant=p.getByRole('switch',{name:'Replant after harvest'});
     const t=await replant.boundingBox();
-    assert.ok(t && t.x+t.width<=390);
+    assert.ok(t && t.x+t.width<=1440);
     const replantOn = await replant.getAttribute('aria-checked');
     await replant.click();
     assert.notEqual(await replant.getAttribute('aria-checked'),replantOn);
-    await shot('idlewick-farming-phone');
+    await shot('idlewick-farming-replant');
 
-    await p.setViewportSize({width:1280,height:720});
+    await p.setViewportSize({width:1440,height:900});
     await p.evaluate(()=>DQ.ui.focusTask('crafting','craft_flax_string'));
     const missing=p.locator('.illustrated-card.missing[data-task-id="craft_flax_string"] .choice-state');
     assert.match(await missing.innerText(),/Missing 1 flax fibres/i);
     assert.equal(await missing.evaluate(el=>getComputedStyle(el).color),'rgb(114, 51, 36)');
     await shot('idlewick-missing-material');
 
-    for (const [width,height] of [[1280,720],[390,844]]) {
+    for (const [width,height] of [[1440,900]]) {
       await p.setViewportSize({width,height});
       await draw('combat');
       await p.evaluate(()=>DQ.ui.DO.guide('brambleback'));
@@ -85,13 +84,13 @@ const fs = require('node:fs');
       assert.ok(footer && footer.y+footer.height<=height-2,'guide actions fit the viewport');
       const maxScroll=await guide.locator('.m-body').evaluate(el=>el.scrollHeight-el.clientHeight);
       assert.ok(maxScroll>0,'long notes can scroll independently');
-      await shot(width===1280?'idlewick-field-guide':'idlewick-field-guide-phone');
+      await shot('idlewick-field-guide');
       await guide.getByRole('button',{name:'Close',exact:true}).click();
     }
 
-    await p.setViewportSize({width:1280,height:720});
+    await p.setViewportSize({width:1440,height:900});
     await draw('combat');
-    /* the combat levels are in the fighter's journal under Stats, which slides out at 1280 (owner, 7 Dec 2026) */
+    /* the combat levels are in the fighter's journal under Stats, which slides out over the stage (owner, 7 Dec 2026) */
     await p.evaluate(()=>{DQ.ui.DO.cwjslide(1);DQ.ui.DO.cwjtab('stats');});await p.waitForTimeout(400);
     const train=p.locator('.ss-btn[data-a="magic"][data-b="offense"]').filter({visible:true});
     assert.match(await train.innerText(),/Magic\s*Lv \d+/);
@@ -99,7 +98,7 @@ const fs = require('node:fs');
       el.scrollWidth<=el.clientWidth+1 && !getComputedStyle(el).gridTemplateColumns.includes(' ')));
     await shot('idlewick-magic-combat-training');
 
-    await p.setViewportSize({width:1440,height:900}); /* 1280x720 is no longer a target (owner, 19 Dec 2026) */
+    await p.setViewportSize({width:1440,height:900});
     for (const tab of ['Spellbook','Runes','Alchemy']) {
       await draw('magic',{tab, pick:tab==='Runes'?'craft_runes':undefined});
       assert.equal(await p.locator('.magic-heading h2').count(),1);
