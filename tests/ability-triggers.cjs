@@ -81,9 +81,9 @@ const { chromium } = require('playwright');
     assert.match(call.text, /^(Opening move: Power Strike|Your plan: .+)$/, 'the callout names the plan: ' + call.text);
     assert.ok(call.inside && call.oneLine, 'the callout sits on the stage, on one line');
     if (shot('triggers-callout-1920.png')) { await p.evaluate(() => DQ.emit('abilplan', { id: 'power', why: 'tell' })); await p.waitForFunction(() => !!document.querySelector('#view .encounter-arena > .cw-plan.in'), null, { timeout: 20000 }); await p.waitForTimeout(300); await snap(p, 'triggers-callout-1920.png'); }
-    await p.setViewportSize({ width: 1280, height: 720 }); await p.evaluate(() => { DQ.ui.render(true); DQ.emit('abilplan', { id: 'power', why: 'tell' }); });
+    await p.setViewportSize({ width: 1440, height: 900 }); await p.evaluate(() => { DQ.ui.render(true); DQ.emit('abilplan', { id: 'power', why: 'tell' }); });
     await p.waitForFunction(() => !!document.querySelector('#view .encounter-arena > .cw-plan.in'), null, { timeout: 20000 }); await p.waitForTimeout(400);
-    if (shot('triggers-callout-1280.png')) await snap(p, 'triggers-callout-1280.png');
+    if (shot('triggers-callout-1440.png')) await snap(p, 'triggers-callout-1440.png');
     /* under calm: a still label */
     await p.evaluate(() => { document.documentElement.classList.add('calm'); DQ.emit('abilplan', { id: 'brace', why: 'hp50' }); }); /* a reason the engine never gives Brace, so a live callout cannot stand in for it */
     const still = await (await p.waitForFunction(() => { const e = document.querySelector('#view .encounter-arena > .cw-plan'); if (!e || !e.textContent.includes("Brace · you're hurt")) return null; return { still: e.classList.contains('still'), anim: getComputedStyle(e).animationName, text: e.textContent }; }, null, { timeout: 20000 })).jsonValue();
@@ -91,8 +91,8 @@ const { chromium } = require('playwright');
     assert.ok(still.still && still.anim === 'none', 'still under calm');
     await p.evaluate(() => { DQ.stopAct(true); document.documentElement.classList.remove('calm'); DQ.ui.render(true); DQ.ui.DO.board(); });
     await p.waitForSelector('.cb-sheet');
-    if (shot('triggers-board-1280.png')) await snap(p, 'triggers-board-1280.png');
-    const clip720 = await p.evaluate(() => [...document.querySelectorAll('.cb-sheet button')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 30)));
-    assert.deepEqual(clip720, [], 'no clipped label on the board at 1280 × 720');
+    if (shot('triggers-board-1440.png')) await snap(p, 'triggers-board-1440.png');
+    const clip900 = await p.evaluate(() => [...document.querySelectorAll('.cb-sheet button')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 30)));
+    assert.deepEqual(clip900, [], 'no clipped label on the board at 1440 × 900');
     assert.deepEqual(errors, []); console.log('PASS ability triggers, Opening Move and the plan callout');
   } finally { await b.close(); } })().catch(e => { console.error(e); process.exit(1); });

@@ -13,7 +13,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const errors = [];
   try {
-    const open = async (o = {}) => { const p = await b.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: o.calm ? 'reduce' : 'no-preference' }); p.on('pageerror', e => errors.push(e.message));
+    const open = async (o = {}) => { const p = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: o.calm ? 'reduce' : 'no-preference' }); p.on('pageerror', e => errors.push(e.message));
       if (o.optIn !== false) await p.addInitScript(() => { try { localStorage.setItem('idlewick.chest', '1'); } catch (e) {} });
       await p.goto(URL); await p.locator('#t-new').click(); await p.locator('#cr-go').click(); await p.waitForFunction(() => DQ.started);
       await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.S.settings.notify = false; DQ.S.tut.hidden = true; DQ.give('treasure_chest', 3); DQ.give('coin_pouch', 2);

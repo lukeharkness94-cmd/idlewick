@@ -1,12 +1,11 @@
-/* Part B accessibility audit: core pages at 390 × 844 (phone), 1280 × 720 (short desktop) and both at 200% browser zoom
-   (the CSS viewport halves: 195 × 422 and 640 × 360), both themes. For each page it records horizontal overflow,
+/* Part B accessibility audit: core pages at 1920 × 1080 and 1440 × 900 (the smallest laptop window), dark theme. For each page it records horizontal overflow,
    interactive targets under 24 × 24 CSS px (WCAG 2.2 2.5.8) and text under 4.5:1 contrast against its nearest opaque
    background (an approximation: gradients and images behind text are not sampled). Writes JSON to EVIDENCE if set.
    Usage: node scripts/audit-a11y.cjs (preview running). Fixture: a fresh hero with Mining and Combat steps granted. */
 const { chromium } = require('playwright');
 const fs = require('fs');
 const PAGES = ['overview', 'activity', 'quests', 'map', 'projects', 'character', 'bestiary', 'shop', 'combat', 'fishing', 'cooking', 'skillsummary', 'settings'];
-const SIZES = [['phone', 390, 844, 1], ['short', 1280, 720, 1], ['phone-200', 195, 422, 2], ['short-200', 640, 360, 2]];
+const SIZES = [['desktop', 1920, 1080, 1], ['laptop', 1440, 900, 1]];
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const out = []; const errors = [];
   for (const theme of ['dark']) for (const [name, w, h, dpr] of SIZES) {

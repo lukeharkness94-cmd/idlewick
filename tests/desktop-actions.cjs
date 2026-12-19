@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
 
     const position = async locator => {
       const box = await locator.boundingBox();
-      assert.ok(box && box.y >= 0 && box.y + box.height <= 721 && box.x + box.width <= 1281, await locator.getAttribute('class'));
+      assert.ok(box && box.y >= 0 && box.y + box.height <= 901 && box.x + box.width <= 1441, await locator.getAttribute('class'));
       return box;
     };
     const sameRow = (before, after, action) => assert.ok(Math.abs(before.y - after.y) <= 2, action + ' moved');

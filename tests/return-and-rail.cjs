@@ -3,7 +3,7 @@
    Needs a preview server: IDLEWICK_URL=http://127.0.0.1:8765/index.html node tests/return-and-rail.cjs */
 const assert=require('node:assert/strict');const {chromium}=require('playwright');const URL=process.env.IDLEWICK_URL||'http://127.0.0.1:8765/index.html';
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
-for(const [w,h] of [[1280,720],[1440,900],[1920,1080],[2560,1440],[390,844]]){const ctx=await b.newContext({viewport:{width:w,height:h}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+for(const [w,h] of [[1440,900],[1920,1080],[2560,1440]]){const ctx=await b.newContext({viewport:{width:w,height:h}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(URL);await p.locator('#t-new').click();await p.locator('#crname').fill('Back');await p.locator('#cr-go').click();await p.waitForTimeout(700);
  await p.evaluate(()=>{const S=DQ.S,D=DQ.data;for(const k of Object.keys(S.xp))S.xp[k]=D.XPF[30];for(const s of D.SKILLS)S.unlocked[s.id]=true;S.inv.shrimp=30;for(let i=0;i<4;i++)DQ.closeModal&&DQ.closeModal();DQ.go('woodcutting');DQ.startAct('wood','normal');DQ.save();});
  if(w>860){const r=await p.evaluate(()=>{const el=document.getElementById('skilldock'),rows=[...el.querySelectorAll('.dk')],last=rows[rows.length-1].getBoundingClientRect();return {gap:innerHeight-last.bottom,scroll:el.scrollHeight>el.clientHeight+2,rowH:rows[0].getBoundingClientRect().height/(DQ.zoom||1)};});

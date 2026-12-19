@@ -3,7 +3,7 @@
    2 the backpack's "a restoration needs this" badge is a corner mark, not a slot-sized house over the item
    3 every skill has a real icon (no placeholder dot for Hunting, Exploration, Herbalism...)
    4 buying a tool keeps every tier on the shelf, the bought one marked Owned and still selected
-   5 Combat at 1280x720: every doll slot can be clicked
+   5 Combat at 1440x900: every doll slot can be clicked
    6 trial tower floors are fighting creatures, never hunting-ground animals
    7 level-up text never reads "+-N%" */
 const assert = require('node:assert/strict');
@@ -39,7 +39,7 @@ const { chromium } = require('playwright');
       return { id, before, after: document.querySelectorAll('[data-tool]').length, owned: card && /Owned/.test(card.innerText), selected: DQ.ui.shopSelected.buy === id }; });
     /* 11 Dec 2026: a bought tier leaves the shelf (owner: bought upgrades no longer show) */ assert.equal(shelf.after, shelf.before - 1, 'the bought tier leaves the shelf: ' + JSON.stringify(shelf)); assert.ok(shelf.owned === null, 'no card for the bought tier: ' + JSON.stringify(shelf));
     /* 5 */
-    await p.setViewportSize({ width: 1280, height: 720 });
+    await p.setViewportSize({ width: 1440, height: 900 });
     // Wait for the equipment panel to finish entering before checking every hit target.
     await p.evaluate(() => { DQ.go('combat'); DQ.ui.render(true); });
     const slots = await p.waitForFunction(() => {
@@ -51,7 +51,7 @@ const { chromium } = require('playwright');
       });
       return hits.every(Boolean) && hits;
     }, null, {timeout: 5000}).then(h => h.jsonValue());
-    assert.ok(slots.length >= 7 && slots.every(Boolean), 'every doll slot can be clicked at 1280x720: ' + slots);
+    assert.ok(slots.length >= 7 && slots.every(Boolean), 'every doll slot can be clicked at 1440x900: ' + slots);
     /* 6 */
     const animals = await p.evaluate(() => Object.values(DQ.data.TOWERS).flatMap(T => T.floors).map(f => DQ.data.MON[f.id || f]).filter(m => m && m.base && DQ.isAnimal && DQ.isAnimal(m.base)).map(m => m.name));
     assert.deepEqual(animals, [], 'tower floors are fighting creatures');
@@ -79,6 +79,6 @@ const { chromium } = require('playwright');
     assert.equal(foe.id, 'goblin', 'the next goblin is visible after a kill');
     await p.evaluate(() => { DQ.stopAct(true); DQ.paused = true; });
     assert.deepEqual(errors, []);
-    console.log('PASS visual audit regressions: no bystanders, corner badges, skill icons, tool shelf keeps every tier, doll slots clickable at 1280x720, tower floors, level-up wording, next creature visible after a kill');
+    console.log('PASS visual audit regressions: no bystanders, corner badges, skill icons, tool shelf keeps every tier, doll slots clickable at 1440x900, tower floors, level-up wording, next creature visible after a kill');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

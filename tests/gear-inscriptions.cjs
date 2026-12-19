@@ -72,7 +72,7 @@ const { chromium } = require('playwright');
     if(process.env.SHOT_DIR) await page.screenshot({animations:'disabled',path:path.join(process.env.SHOT_DIR,'Idlewick inscription choices.png')});
     await apply.click();
     assert.equal(await page.evaluate(()=>DQ.wornInscription(DQ.S.equip.weapon)),'Homeward');
-    await page.setViewportSize({width:1280,height:720});
+    await page.setViewportSize({width:1440,height:900});
     await page.evaluate(()=>{DQ.go('combat');DQ.ui.DO.combatgearpick('weapon');});
     const swap=page.getByRole('button',{name:'Equip Merchant’s ward · pack',exact:true});
     await swap.click();

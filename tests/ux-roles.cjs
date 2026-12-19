@@ -3,7 +3,7 @@
    4 expedition food plan and "Batch complete" · 5 Hunting and Exploration roles · 6 companion choice by job
    7 truthful "why you need it" uses. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
-(async()=>{const b=await chromium.launch({headless:true,args:['--no-sandbox'],...(fs.existsSync('/usr/bin/chromium')?{executablePath:process.env.CHROMIUM_PATH||undefined}:{})});
+(async()=>{const b=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
 try{const p=await b.newPage({viewport:{width:1440,height:790}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
 await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/index.html');await p.locator('#t-new').click();await p.locator('#cr-go').click();await p.waitForTimeout(900);
 await p.evaluate(()=>{const S=DQ.S,D=DQ.data;S.settings.muted=true;S.tut.hidden=true;S.tut.prepareCombat=false;S.settings.notify=false;for(const k of ['attack','strength','defence','hitpoints'])S.xp[k]=D.XPF[6];for(const k of ['cooking','fishing','hunting','exploration'])S.xp[k]=D.XPF[12];S.unlocked.cooking=S.unlocked.hunting=S.unlocked.exploration=true;for(let i=0;i<8;i++)DQ.closeModal();});

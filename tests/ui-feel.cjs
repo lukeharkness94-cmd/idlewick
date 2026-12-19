@@ -5,7 +5,7 @@
    2  work that yields items flies a copy to the backpack: one flight per 0.6 s at most (a burst merges), none in an
       offline simulation or a forecast, none under Reduce effects
    3  work XP drifts into its skill's rail row, whose bar waits for it and then fills to the real value
-   4  the quill pointer is on for a mouse, off for touch and when the Settings switch is off
+   4  the quill pointer is on for a mouse and off when the Settings switch is off
    14 empty pages show a pixel picture and a one-liner (bank, backpack, quests, achievements, journal, activity)
    15 a big spend needs a 0.6 s hold that fills the button; a click or an early release spends nothing; a held Enter
       confirms; small buys stay one click; screen readers get the hint */
@@ -114,11 +114,6 @@ const fresh = async (b, opts = {}) => {
     assert.deepEqual(await p.evaluate(() => [document.documentElement.classList.contains('lw-cursor'), DQ.S.settings.quillCursor, getComputedStyle(document.body).cursor]), [false, false, 'auto'], 'switched off: the normal pointer');
     await p.locator('[data-do="quillcursor"]').click();
     assert.ok(await p.evaluate(() => document.documentElement.classList.contains('lw-cursor')), 'and back on');
-    {
-      const t = await fresh(b, { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
-      assert.equal(await t.p.evaluate(() => document.documentElement.classList.contains('lw-cursor')), false, 'touch screens keep their own pointer');
-      assert.deepEqual(t.errors, []); await t.ctx.close();
-    }
 
     /* ---------- 14. empty pages ---------- */
     const empty = await p.evaluate(() => {

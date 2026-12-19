@@ -11,7 +11,7 @@
    2  it pauses while the window is hidden (no frames), and resumes after
    3  the save (S, as JSON) is unchanged by all of it, and life never draws from Math.random
    4  honesty in the page: smoke only over towns with a finished restoration, a locked guide entry stays still
-   5  the keeper nods at a purchase and waves at a sale; it never covers a control at 1920 x 1080, 1280 x 720 or 390 x 844
+   5  the keeper nods at a purchase and waves at a sale; it never covers a control at 1920 x 1080 or 1440 x 900
    6  Reduce effects: one resting frame, nothing changes over time
    7  a frame of life is cheap: the average under T.budget ms, a bounded number of writes */
 const assert = require('node:assert/strict');
@@ -68,7 +68,7 @@ const { harness } = require('./engine-harness.cjs');
   const over = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   assert.ok(obs.every(o => !over(fit, o)) && fit.x + fit.w <= panel.w && fit.y + fit.h <= panel.h, 'clear of every control, inside the panel');
   const small = L.fitBox({ x: 0, y: 0, w: 340, h: 280 }, [{ x: 10, y: 10, w: 320, h: 40 }, { x: 10, y: 60, w: 200, h: 40 }, { x: 10, y: 110, w: 300, h: 50 }, { x: 10, y: 170, w: 320, h: 100 }], 64, 40);
-  assert.ok(small && small.k === 1, 'a phone: one times, in the gap ' + JSON.stringify(small));
+  assert.ok(small && small.k === 1, 'a small panel: one times, in the gap ' + JSON.stringify(small));
   assert.equal(L.fitBox({ x: 0, y: 0, w: 300, h: 60 }, [{ x: 0, y: 0, w: 300, h: 60 }], 64, 40), null, 'nowhere free: left out');
   /* portraits */
   assert.equal(L.portraitMood(['done', 'active']), 'calm'); assert.equal(L.portraitMood(['active', 'ready']), 'eager');
@@ -251,7 +251,7 @@ const canvasSum = () => { const c = document.querySelector('.lw-maplife'); if (!
     assert.ok(snap0.length > 1000);
 
     /* ---- 5: the keeper covers nothing ---- */
-    for (const [w, h] of [[1920, 1080], [1280, 720], [390, 844]]) {
+    for (const [w, h] of [[1920, 1080], [1440, 900]]) {
       const { p: r } = await start(b, w, h); await go(r, 'shop'); await r.waitForTimeout(700);
       const res = await r.evaluate(() => { const box = document.querySelector('.lw-keeper'); if (!box || box.hidden) return { none: true }; const k = box.getBoundingClientRect(), head = box.parentElement, hr = head.getBoundingClientRect();
         const hit = [...head.querySelectorAll('h2,small,button,.tab,.btn,p,.k')].filter(e => { const o = e.getBoundingClientRect(); return o.width && k.left < o.right && k.right > o.left && k.top < o.bottom && k.bottom > o.top; }).map(e => e.textContent.trim().slice(0, 20));

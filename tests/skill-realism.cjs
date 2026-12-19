@@ -103,7 +103,7 @@ const { chromium } = require('playwright');
     await p.emulateMedia({ reducedMotion: 'no-preference' });
     await p.evaluate(() => { DQ.S.settings.reduceFx = false; DQ.stopAct(true); });
     // Drive the real Chop and Resume controls and check the rendered axe, including the short laptop frame.
-    for (const [width, height] of [[1280, 720], [1920, 1080]]) {
+    for (const [width, height] of [[1920, 1080], [1440, 900]]) {
       await p.setViewportSize({ width, height });
       await p.evaluate(() => {
         DQ.go('woodcutting');

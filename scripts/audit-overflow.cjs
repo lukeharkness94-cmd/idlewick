@@ -1,10 +1,10 @@
 /* Overflow sweep (owner, 26 Nov 2026: "run through every UI element, make sure nothing like this happens" — an arrow's
-   "3 Arrow power" spilled out of its backpack tile). Opens every page (DQ.ui.V) at 1440 × 900, 1280 × 720 and 390 × 844
+   "3 Arrow power" spilled out of its backpack tile). Opens every page (DQ.ui.V) at 1920 × 1080 and 1440 × 900
    with a granted mid-game fixture and reports text that spills outside its box (button, tile, card, chip, panel) or is
-   clipped inside it. Usage: node scripts/audit-overflow.cjs [SIZES=1920x1080,1366x768] [UISCALE=1.3] [PAGES=research,farming] [EVIDENCE=out.json]; exits 1 when anything is found. */
+   clipped inside it. Usage: node scripts/audit-overflow.cjs [SIZES=1920x1080,1440x900] [UISCALE=1.3] [PAGES=research,farming] [EVIDENCE=out.json]; exits 1 when anything is found. */
 const { chromium } = require('playwright');
 const fs = require('fs');
-const SIZES = (process.env.SIZES || '1440x900,1280x720,390x844').split(',').map(s => s.split('x').map(Number));
+const SIZES = (process.env.SIZES || '1920x1080,1440x900').split(',').map(s => s.split('x').map(Number));
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const found = []; const errors = [];
   for (const [w, h] of SIZES) {

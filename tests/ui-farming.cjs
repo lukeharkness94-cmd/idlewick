@@ -7,7 +7,7 @@ let chromium;try{({chromium}=require('playwright'));}catch(e){console.log('SKIP 
 (async()=>{
  const browser=await chromium.launch({ executablePath:process.env.CHROMIUM_PATH || undefined });
  try{
-  const page=await browser.newPage({viewport:{width:1300,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/');
   await page.locator('#t-new').click();await page.locator('#crname').fill('Grower');await page.locator('#cr-go').click();await page.waitForTimeout(600);await page.keyboard.press('Escape');
   await page.evaluate(()=>{DQ.closeModal&&DQ.closeModal();const S=DQ.S;S.unlocked.farming=true;while(DQ.advLvl()<10)S.xp.fishing+=3000;S.xp.farming=Math.max(S.xp.farming,DQ.data.XPF[10]);S.inv.seed_onion=3;DQ.ui.seed='onion';S.farm.next='onion';DQ.go('farming');});

@@ -10,7 +10,7 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const errors = [];
-  try { const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', e => errors.push(e.message));
+  try { const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); p.on('pageerror', e => errors.push(e.message));
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     const r = await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); const Q = DQ, D = Q.data, out = {}; let S = Q.S;
@@ -106,7 +106,7 @@ const { chromium } = require('playwright');
     assert.deepEqual(page.tabs, ['The Bags', 'The Pendulum', 'The Haul']); assert.equal(page.on, 'The Bags');
     assert.deepEqual(page.stats, ['Speed 21Attack speed +2%', 'Dodge 12Shrug off +3.3%', 'Recovery 26Recover in 4 min'], JSON.stringify(page.stats));
     assert.deepEqual(page.cards, ['Flour sack', 'Sand bag', 'Leather bag', '???', '???', '???'], 'open stations first, locked ones unnamed'); assert.ok(page.locked.every(t => /^\?\?\? ?Lv (45|60|80)( · \d+ to go)?$/.test(t)), 'a locked card shows only its level: ' + JSON.stringify(page.locked));
-    assert.ok(page.pics && page.row, 'every card has its picture; the rail has its row'); assert.deepEqual(page.clipped, [], 'no clipped label'); assert.ok(page.doc, 'the page fits the window at 1280 x 720');
+    assert.ok(page.pics && page.row, 'every card has its picture; the rail has its row'); assert.deepEqual(page.clipped, [], 'no clipped label'); assert.ok(page.doc, 'the page fits the window at 1440 x 900');
     /* a locked station tells nothing about itself when selected */
     await p.locator('#view .illustrated-card.locked').first().click({ force: true }); /* aria-disabled, yet it can be looked at */
     await p.waitForFunction(() => document.querySelector('#view .illustrated-card.locked.selected'), null, { timeout: 5000 }).catch(() => {}); /* the redraw lands after the click */
@@ -121,6 +121,6 @@ const { chromium } = require('playwright');
     await p.evaluate(() => { DQ.advanceTime(DQ.act.dur); DQ.ui.render(true); });
     const card = await p.evaluate(() => document.querySelector('#view .illustrated-card.active').textContent.replace(/\s+/g, ' '));
     assert.match(card, /Course record \d+\.\d s/, 'the best time is on the card: ' + card);
-    if (process.env.SHOT_DIR) await p.screenshot({ path: require('path').join(process.env.SHOT_DIR, 'athletics-1280x720.png') });
+    if (process.env.SHOT_DIR) await p.screenshot({ path: require('path').join(process.env.SHOT_DIR, 'athletics-1440x900.png') });
     assert.deepEqual(errors, []); console.log('PASS athletics');
   } finally { await b.close(); } })().catch(e => { console.error(e); process.exit(1); });

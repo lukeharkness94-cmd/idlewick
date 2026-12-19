@@ -11,7 +11,7 @@ const url = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     const errors = [];
     const evidence = [];
     for (const [hours, credited] of [[1,1], [6,4], [12,6], [32,9]]) {
-      const page = await browser.newPage({ viewport: { width: hours === 6 ? 1280 : 1440, height: hours === 6 ? 720 : 900 } });
+      const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(url, { waitUntil:'domcontentloaded', timeout:90000 });
       const cooking = hours === 6;
@@ -51,7 +51,7 @@ const url = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
       if (cooking) {
         assert.match(await page.locator('.wb-status.warn').innerText(), /Stopped after.*out of raw shrimp/i);
         await page.waitForFunction(() => document.querySelector('#title').hidden);
-        if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'offline-digest-1280x720.png') });
+        if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'offline-digest-6h.png') });
       }
       assert.equal(await page.locator('.wb-ceiling').count(), 0);
       await page.getByRole('button', { name: 'Continue', exact: true }).click();

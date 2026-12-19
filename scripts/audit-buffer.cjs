@@ -3,10 +3,10 @@
    fixture and reports each control (button, link, input, tab, [data-do]) that sits closer than MIN design px to another
    control, to text outside it, or to the inside edge of the framed box around it. A joined segmented control counts as
    one control; pictures in a scene (hotspots, the map) are not controls here.
-   Usage: node scripts/audit-buffer.cjs [SIZES=1440x900,1280x720] [MIN=6] [EVIDENCE=out.json] [SHOT_DIR=dir]; exits 1 when anything is found. */
+   Usage: node scripts/audit-buffer.cjs [SIZES=1440x900,1920x1080] [MIN=6] [EVIDENCE=out.json] [SHOT_DIR=dir]; exits 1 when anything is found. */
 const { chromium } = require('playwright');
 const fs = require('fs');
-const SIZES = (process.env.SIZES || '1440x900,1280x720').split(',').map(s => s.split('x').map(Number));
+const SIZES = (process.env.SIZES || '1440x900,1920x1080').split(',').map(s => s.split('x').map(Number));
 const MIN = +process.env.MIN || 6;
 const scan = (min) => {
   const z = +DQ.zoom || 1;

@@ -4,8 +4,8 @@
    consider scale in all of the skills to bring in realism"). js/real_size.js (sizes, DQ.realScale: pure),
    js/real_scale.js (the scenes), js/hearth.js (the rug and the baskets), js/farm_scene.js (livestock).
    Node: every hunting animal, mythical beast, companion and farm animal has a real size of its own; the scale is a
-        whole number for every drawing size and hero scale, never under the floor; the hearth (hero 6x on desktop, 2x
-        on a phone), hunting, capture, ranch (2x and 3x pens) and farm scenes choose the same size for the same thing
+        whole number for every drawing size and hero scale, never under the floor; the hearth (hero 6x on desktop),
+        hunting, capture, ranch (2x and 3x pens) and farm scenes choose the same size for the same thing
         within one step; sanity: a chicken under the hero's knee, a thimblefox smaller than a chicken, a moose and a
         bison taller than the hero, a walrus and an elephant seal longer than the hero is tall, a cow to the chest.
    Browser (fixture: a new hero, every skill at 99, lures, capture kits and seeds granted; beasts and livestock owned
@@ -13,7 +13,7 @@
    walrus; capturing a thimblefox and a griffin; the companion on the hearth's rug; the ranch's pens; the farm's
    livestock; every one at a whole-number multiple of its drawing, standing on the hero's ground line.
    The fight stage (owner, 13 Dec 2026: "Paint each boss at its exact height"; same fixture, towers climbed, each champion offered): every boss,
-   mini-boss and tower floor, fought at 1920 x 1080 and 1280 x 720, stands within 3% of its real height (or 85% of its
+   mini-boss and tower floor, fought at 1920 x 1080 and 1440 x 900, stands within 3% of its real height (or 85% of its
    length, whichever asks for more) beside the hero unless the stage caps it, and shows its pixels at the hero's size. */
 const assert = require('node:assert/strict');
 const { harness } = require('./engine-harness.cjs');
@@ -39,7 +39,7 @@ const { harness } = require('./engine-harness.cjs');
     const capped = Q.realScale({ size: { h: real, l: 0 }, drawn, heroK, maxPx: 150 }); assert.ok(Number.isInteger(capped.s) && (capped.s * drawn <= 150 || capped.s === R.minScale(heroK)), 'the frame caps it');
   }
   /* the same thing, the same size in every scene (normalised to a 3x hero), within one step, where no frame holds it */
-  const SCENES = { 'hearth (desktop)': 6, 'hearth (phone)': 2, hunting: 3, capture: 3, 'ranch (3x pens)': 3, 'ranch (2x pens)': 2, farm: 3 };
+  const SCENES = { 'hearth (desktop)': 6, hunting: 3, capture: 3, 'ranch (3x pens)': 3, 'ranch (2x pens)': 2, farm: 3 };
   const things = [...D.HUNT_GROUND.map(id => ['creature', id]), ...D.MYTHS.map(m => ['myth', m.id]), ...D.PETS.map(p => ['beast', p.id]), ...D.ANIMALS.map(a => ['livestock', a.id])];
   for (const [kind, id] of things) for (const drawn of [14, 22, 29]) {
     const at = Object.entries(SCENES).map(([n, k]) => [n, Q.realScale({ kind, id, drawn, drawnW: 26, heroK: k }).s * 3 / k]);
@@ -147,7 +147,7 @@ const { harness } = require('./engine-harness.cjs');
     assert.deepEqual(errors, [], 'no page errors');
     await p.close();
     /* the fight stage: every boss, mini-boss and tower floor at its exact height, at the hero's pixel */
-    for (const [vw, vh] of [[1920, 1080], [1280, 720]]) {
+    for (const [vw, vh] of [[1920, 1080], [1440, 900]]) {
       const q = await b.newPage({ viewport: { width: vw, height: vh } }); q.on('pageerror', e => errors.push(e.message));
       await q.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await q.locator('#t-new').click(); await q.locator('#cr-go').click();
       await q.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
@@ -167,7 +167,7 @@ const { harness } = require('./engine-harness.cjs');
         const r = await q.evaluate(id => { const f = DQ.combatMotion.fighters.foe, Z = DQ.zoom || 1, a = document.querySelector('#view .encounter-arena'), k = +getComputedStyle(a).getPropertyValue('--k');
           const cv = document.querySelector('#av-foe canvas.cm-px'), hc = document.querySelector('#av-you canvas.cm-px'), px = cv.getBoundingClientRect().width / Z / cv.width, hpx = hc.getBoundingClientRect().width / Z / hc.width;
           const src = f.fsrc || f.src, H = (src.bb.y1 - src.bb.y0 + 1) * px, W = (src.bb.x1 - src.bb.x0 + 1) * px, hero = 31 * k, z = DQ.realSize('creature', id);
-          const r = Math.min(H / (z.h / 1.83 * hero), z.l ? W / (.85 * z.l / 1.83 * hero) : Infinity), maxPx = a.getBoundingClientRect().height / Z * (innerWidth <= 860 ? .95 : 1.06);
+          const r = Math.min(H / (z.h / 1.83 * hero), z.l ? W / (.85 * z.l / 1.83 * hero) : Infinity), maxPx = a.getBoundingClientRect().height / Z * 1.06;
           return { id, r: +r.toFixed(3), px: +px.toFixed(3), hpx: +hpx.toFixed(3), capped: (f.src.bb.y1 - f.src.bb.y0 + 1) * f.s > maxPx - f.s, F: f.F, s: f.s, fine: !!f.fsrc, cw: cv.width }; }, id);
         if (Math.abs(r.px - r.hpx) > .01) bad.push(`${id}: its pixel ${r.px} page px, the hero's ${r.hpx} ` + JSON.stringify(r));
         if (!r.capped && Math.abs(r.r - 1) > .03) bad.push(`${id}: ${Math.round((r.r - 1) * 100)}% from its real size (detail ${r.F})`);

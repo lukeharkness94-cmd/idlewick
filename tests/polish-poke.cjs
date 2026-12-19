@@ -11,7 +11,7 @@
    3  rate limits hold: mashing a poke answers once per gap, and many pokes carry at most burst.n sounds
    4  Reduce effects: each answers with its sound and a still change (the fire brighter, the clock's hands moved, the
       candle's level, the sleeper curled, the bell hanging out, the crows gone), and nothing animates
-   5  each poke sits where the picture shows it at 1920x1080 and 1280x720 (desktop scope)
+   5  each poke sits where the picture shows it at 1920x1080 and 1440x900 (desktop scope)
    6  every poke sound peaks below -1 dBFS at full volume (rendered offline) and is audible */
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
@@ -261,7 +261,7 @@ const both = async (p, sel, id, key = 'Enter', label) => {
     assert.deepEqual(errors, [], 'no page errors'); await p.close();
 
     /* ---------------- 5: every framing ---------------- */
-    for (const [w, h] of [[1920, 1080], [1280, 720]]) {
+    for (const [w, h] of [[1920, 1080], [1440, 900]]) {
       const q = await start(b, w, h, { full: true });
       const inside = (sel, box) => q.p.evaluate(([s, bx]) => [...document.querySelectorAll(s)].filter(e => e.style.display !== 'none').map(e => { const r = e.getBoundingClientRect(), B = document.querySelector(bx).getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         /* still things are also checked for anything drawn over them (a button, a label) */

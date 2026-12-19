@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
     await page.locator('#t-new').click();
     await page.locator('#cr-go').click();

@@ -13,7 +13,7 @@
      lock is learned a tumbler at a time and the kit and haul wait for it to open (js/thieving_jobs.js)
    7 farming: every hybrid comes from two crops a hero can grow before it, a neighbouring harvest gives its seed, it
      grows and is used in Cooking; livestock raise young that inherit their trait, generation after generation
-   8 the page at 1920 x 1080, 1280 x 720 and 390 x 844: the new pieces show, nothing scrolls sideways */
+   8 the page at 1920 x 1080 and 1440 x 900: the new pieces show, nothing scrolls sideways */
 const { chromium } = require('playwright'), assert = require('node:assert/strict');
 (async () => {
   const b = await chromium.launch({ headless: true, args: ['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
@@ -152,7 +152,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.equal(fm.g2.gen, 2); assert.ok(['productive', 'hardy', 'calm'].includes(fm.g2.trait)); assert.deepEqual(fm.g3, { gen: 3, trait: fm.g2.trait }, 'the young inherit the trait');
 
     /* 8. the page */
-    for (const [w, h] of [[1920, 1080], [1280, 720]]) { await p.setViewportSize({ width: w, height: h });
+    for (const [w, h] of [[1920, 1080], [1440, 900]]) { await p.setViewportSize({ width: w, height: h });
       for (const [page, sel, pick] of [['fishing', '.dp-potrow, .dp-pots', 'shrimp'], ['woodcutting', '.dp-long', null], ['mining', '.dp-long', null], ['thieving', '.dp-noto', 'merchant'], ['farming', null, null]]) {
         await p.evaluate(([v, k]) => { if (k) DQ.ui.taskChoice[v] = k; DQ.go(v); DQ.closeModal && DQ.closeModal(); DQ.ui.render(false); }, [page, pick]); await p.waitForTimeout(80);
         if (sel) assert.ok(await p.locator('#view ' + sel.split(', ').join(', #view ')).count() > 0, `${page} at ${w}x${h} shows ${sel}`);

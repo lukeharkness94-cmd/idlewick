@@ -1,6 +1,6 @@
 /* The Beastmastery ranch: pens for owned beasts, a food shelf, feeding that trains, and the shed/field tabs. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
-(async()=>{const b=await chromium.launch({...(fs.existsSync(process.env.CHROMIUM_PATH||'/usr/bin/chromium')?{executablePath:process.env.CHROMIUM_PATH||undefined}:{}),headless:true,args:['--no-sandbox']});
+(async()=>{const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox']});
 const p=await b.newPage({viewport:{width:1440,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
 await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/index.html');await p.locator('#t-new').click();await p.locator('#crname').fill('Ranch QA');await p.locator('#cr-go').click();await p.waitForTimeout(1200);
 await p.evaluate(()=>{const Q=DQ,D=Q.data,S=Q.S;S.tut.hidden=true;for(const k of Object.keys(Q.skillLessons))S.tut.done['lesson:'+k]=true;S.settings.notify=false;S.settings.muted=true;S.settings.calm=true;for(const sk of D.SKILLS){S.unlocked[sk.id]=true;S.xp[sk.id]=D.XPF[35]+20;}S.coins=100000;S.inv={bread:30,cooked_herring:10};S.pets.owned.bond_wolf={bondXp:0,evolved:false,trainingUntil:0};S.pets.owned.bond_owl={bondXp:300,evolved:false,trainingUntil:0};Q.setPet('bond_wolf');Q.fxDirty();});

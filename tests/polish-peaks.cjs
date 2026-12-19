@@ -20,7 +20,7 @@ const f1 = x => x.toFixed(1);
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   try {
-    const p = await b.newPage({ viewport: { width: 1280, height: 800 } }), errors = []; p.on('pageerror', e => errors.push(e.stack || e.message));
+    const p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errors = []; p.on('pageerror', e => errors.push(e.stack || e.message));
     await p.goto(URL); await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.paused = true; });

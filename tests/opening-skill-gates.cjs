@@ -79,17 +79,17 @@ const path = require('node:path');
     await returning.evaluate(() => { DQ.S.tut.hidden = false; DQ.S.tut.done.intro = false; DQ.go('settings'); DQ.ui.DO.toggleguides(); });
     assert.deepEqual(await returning.evaluate(() => [DQ.S.tut.hidden, DQ.S.tut.done.intro]), [true, true]);
     await returning.close();
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 1440, height: 900 });
     for (const view of ['combat', 'shop', 'fishing', 'quests', 'skillsummary']) {
       const fit = await page.evaluate(view => {
         DQ.go(view);
         return document.documentElement.scrollWidth <= innerWidth + 1 &&
           !document.querySelector('#view').textContent.includes('Something went wrong');
       }, view);
-      assert.ok(fit, view + ' fits a 390px phone');
+      assert.ok(fit, view + ' fits a 1440px window');
     }
     assert.deepEqual(errors, []);
-    console.log('PASS 3 starter skills open and every locked skill listed in the rail, visible requirements, exact Mining unlock, combat preparation, 2 preserved legacy skills, Skip Onboarding and 5 phone layouts');
+    console.log('PASS 3 starter skills open and every locked skill listed in the rail, visible requirements, exact Mining unlock, combat preparation, 2 preserved legacy skills, Skip Onboarding and 5 page fits at 1440 x 900');
   } finally {
     await browser.close();
   }

@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ args:['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath:process.env.CHROMIUM_PATH } : {}) });
   try {
-    const page = await browser.newPage({ viewport:{ width:1280, height:720 } });
+    const page = await browser.newPage({ viewport:{ width:1440, height:900 } });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:44138/');
@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
       for (let i=0; i<12; i++) Q.closeModal();
       Q.go('fishing');
     });
-    const capture = async (view, name, width=1280, height=720) => {
+    const capture = async (view, name, width=1440, height=900) => {
       await page.setViewportSize({ width, height });
       await page.evaluate(view => { DQ.go(view); DQ.ui.render(false); DQ.closeModal(); }, view);
       await page.evaluate(() => document.fonts.ready);
@@ -53,7 +53,7 @@ const { chromium } = require('playwright');
     assert.ok(await page.evaluate(() => { const prep = document.querySelector('.activity-detail .activity-preparation').getBoundingClientRect(), act = document.querySelector('.activity-controls .activity-actions').getBoundingClientRect(); return act.bottom <= prep.top + 1 && prep.height > 0 && prep.bottom <= innerHeight; }));
     await capture('fishing','idlewick-fishing-bait');
     await page.evaluate(() => { DQ.ui.focusTask('cooking','cook_shrimp'); });
-    await capture('cooking','idlewick-cooking-phone',390,844);
+    await capture('cooking','idlewick-cooking');
     /* pepper seasoning spends ground pepper (18 Dec 2026, farm processing): hold some so the pick takes */
     await page.evaluate(() => { DQ.give('ground_pepper', 3); DQ.ui.render(false); });
     await page.locator('.activity-preparation .lw-dd-btn').click();
@@ -110,7 +110,7 @@ const { chromium } = require('playwright');
     assert.equal(gameplay.reward,2);
     assert.deepEqual(gameplay.cargo,['cloth',[2,3],1]);
     assert.ok(Math.abs(gameplay.dur/gameplay.shallow-1.25)<.01);
-    await capture('research','idlewick-scholarship',1280,720);
+    await capture('research','idlewick-scholarship');
     await page.evaluate(() => {
       const Q=DQ,S=Q.S;
       S.unlocked.hunting=true;

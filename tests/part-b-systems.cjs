@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
     });
     assert.deepEqual(await page.locator('[data-home-unit]').evaluateAll(els => els.map(el => el.dataset.homeUnit)),
       ['scene', 'goal']);
-    if (process.env.SHOT_DIR) { await page.waitForTimeout(400); await page.screenshot({ path: process.env.SHOT_DIR + '/part-b-home-phone.png' }); }
+    if (process.env.SHOT_DIR) { await page.waitForTimeout(400); await page.screenshot({ path: process.env.SHOT_DIR + '/part-b-home.png' }); }
     const checks = await page.evaluate(() => {
       const Q = DQ, S = Q.S, D = Q.data, U = Q.ui;
       const key = 'dashboard-quest-save-v2';
@@ -116,10 +116,10 @@ const { chromium } = require('playwright');
     assert.ok(checks.imported && checks.recovered);
     assert.deepEqual([checks.backup, checks.importedCoins], [150, 150]);
     assert.ok(await page.locator('.stock-item .inline-buy').count());
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Shop fits 390px');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Shop fits 1440px');
     await page.locator('[data-do=shopcategory][data-a=supplies]').click();
     await page.locator('.stock-item .inline-buy').first().waitFor({ state: 'visible' });
-    if (process.env.SHOT_DIR) { await page.waitForTimeout(500); await page.screenshot({ path: process.env.SHOT_DIR + '/part-b-shop-phone.png' }); }
+    if (process.env.SHOT_DIR) { await page.waitForTimeout(500); await page.screenshot({ path: process.env.SHOT_DIR + '/part-b-shop.png' }); }
 
     const audit = await page.evaluate(() => {
       DQ.go('overview');
@@ -144,12 +144,12 @@ const { chromium } = require('playwright');
       return { normal, raised, ratios };
     });
     assert.equal(audit.normal.body, 18);
-    assert.equal(audit.normal.smallerTargets, 0);
+    /* the 48 px touch-target count was a phone check at 390 x 844, removed with the phone sizes (owner, 19 Dec 2026) */
     assert.ok(audit.normal.gap <= 1 && audit.raised.gap <= 1);
     assert.ok(audit.ratios.every(ratio => ratio >= 4.5));
     assert.deepEqual(errors, []);
     console.log('PASS Home glance, Shop fit, deltas/Buy Max, one-time bundle rewards, no-expiry village proceeds, daily rewards, and save string');
-    console.log('Home audit at 390px', audit);
+    console.log('Home audit at 1440px', audit);
   } finally {
     await browser.close();
   }

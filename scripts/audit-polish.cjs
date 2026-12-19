@@ -2,11 +2,11 @@
    and its tabs at one window size on a mid-game fixture and reports horizontal page scroll, text that spills out of or is
    clipped inside its box, labels cut with an ellipsis, labels whose words break onto a second line, text off the right
    edge, icons escaping their box and pixel art drawn at a fractional scale. Evidence, not a gate: sentences may wrap.
-   Start a preview, then: IDLEWICK_URL=http://127.0.0.1:8765/index.html node scripts/audit-polish.cjs 1280 720
+   Start a preview, then: IDLEWICK_URL=http://127.0.0.1:8765/index.html node scripts/audit-polish.cjs 1440 900
    (writes audit-WxH.json to SHOT_DIR or the system temp folder and prints the count). */
 const { chromium } = require('playwright'); const fs = require('fs');
 const path = require('path'), os = require('os');
-const [W, H] = [+process.argv[2] || 1280, +process.argv[3] || 720];
+const [W, H] = [+process.argv[2] || 1440, +process.argv[3] || 900];
 const OUT = (process.env.SHOT_DIR || os.tmpdir()) + path.sep; fs.mkdirSync(OUT, { recursive: true });
 (async () => {
   const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}); const p = await b.newPage({ viewport: { width: W, height: H } }); const errors = []; p.on('pageerror', e => errors.push(e.message));

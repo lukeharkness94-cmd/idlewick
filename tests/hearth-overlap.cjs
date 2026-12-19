@@ -3,7 +3,7 @@
    js/hearth.js (the room, its furniture, keepsakes and hotspots), js/remember_rules.js (the one layout table: the room's
    fixed pieces and the new keepsakes' slots), js/remember.js (the tool rack, the finished guide pages, the done goals'
    slips, the boots). Needs the preview server.
-   Fixtures, at 1920 x 1080, 1366 x 768 (the laptop classes) and a 390 x 844 phone:
+   Fixtures, at 1920 x 1080 and 1440 x 900 (the desktop and laptop classes):
      fresh: a new hero (only the boots by the bookshelf);
      maximal: every town reached and every boss beaten (eight trophies), every named weapon, the best tool of every
        family, every museum wing, relic and curiosity, every beast owned, every skill at 99 with field-guide entries
@@ -80,7 +80,7 @@ const check = (m, tag) => {
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const errors = [];
   try {
-    for (const [w, h] of [[1920, 1080], [1440, 900], [390, 844]]) {
+    for (const [w, h] of [[1920, 1080], [1440, 900]]) {
       const p = await b.newPage({ viewport: { width: w, height: h } }); p.on('pageerror', e => errors.push(e.message));
       await p.addInitScript(() => localStorage.setItem('idlewick.hearth', '1'));
       await p.goto(URL); await p.locator('#t-new').click(); await p.locator('#cr-go').click();
@@ -103,6 +103,6 @@ const check = (m, tag) => {
       await p.close();
     }
     assert.deepEqual(errors, []);
-    console.log('PASS hearth-overlap: at 1920x1080, 1366x768 and a phone, fresh and maximal rooms (smallest and biggest companion): every piece inside the room on its own spot, no hotspot over another, the hero or the companion, nothing new under the note');
+    console.log('PASS hearth-overlap: at 1920x1080 and 1440x900, fresh and maximal rooms (smallest and biggest companion): every piece inside the room on its own spot, no hotspot over another, the hero or the companion, nothing new under the note');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

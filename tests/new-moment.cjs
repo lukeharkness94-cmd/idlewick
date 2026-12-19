@@ -81,7 +81,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     assert.equal(await p.locator('.unlock-moment').count(), 0, 'only the first entry');
     assert.equal(await p.evaluate(() => DQ.S.seen.guideFirst), true);
     /* 4 reduced motion: the end state at once */
-    const q = await b.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' }); q.on('pageerror', e => errors.push(e.message));
+    const q = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); q.on('pageerror', e => errors.push(e.message));
     await q.goto(URL); await q.evaluate(() => { localStorage.setItem('idlewick.reveals', '1'); localStorage.setItem('idlewick.unlock', '1'); });
     await q.locator('#t-new').click(); await q.locator('#cr-go').click(); await q.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     await q.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.S.playtime = 10 * 60e3; DQ.S.settings.notify = true; DQ.S.settings.muted = true;
