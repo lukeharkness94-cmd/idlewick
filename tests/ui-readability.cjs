@@ -99,6 +99,7 @@ const fs = require('node:fs');
       el.scrollWidth<=el.clientWidth+1 && !getComputedStyle(el).gridTemplateColumns.includes(' ')));
     await shot('idlewick-magic-combat-training');
 
+    await p.setViewportSize({width:1440,height:900}); /* 1280x720 is no longer a target (owner, 19 Dec 2026) */
     for (const tab of ['Spellbook','Runes','Alchemy']) {
       await draw('magic',{tab, pick:tab==='Runes'?'craft_runes':undefined});
       assert.equal(await p.locator('.magic-heading h2').count(),1);
@@ -111,7 +112,7 @@ const fs = require('node:fs');
       }
       const action=p.locator(tab==='Spellbook'?'.magic-spell-focus .primary':'.activity-caption .task-primary');
       const box=await action.boundingBox();
-      assert.ok(box && box.y+box.height<=720,'Magic '+tab+' action fits a 720px window');
+      assert.ok(box && box.y+box.height<=900,'Magic '+tab+' action fits a 900px window');
       await shot('idlewick-magic-'+tab.toLowerCase());
     }
     assert.deepEqual(errors,[]);

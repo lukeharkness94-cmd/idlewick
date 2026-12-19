@@ -73,7 +73,9 @@ const assert=require('node:assert/strict');
     return ['.combat-abils','.combat-food','.ready-line'].map(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return r.bottom<=innerHeight+1&&e.scrollHeight<=e.clientHeight+2?'':s+' '+Math.round(r.bottom)+'/'+innerHeight+' sh'+e.scrollHeight+'/'+e.clientHeight;}).filter(Boolean);});
   assert.deepEqual(fitAll,[],'combat actions fully on screen at 1280x720: '+fitAll.join('; '));
   /* Where to fight: with a quest target, two areas, two challenges and the boss (Mossbarrow, the fullest town), every
-     destination and its button is whole inside the column at 1280x720: the column never scrolls and clips nothing */
+     destination and its button is whole inside the column at 1440x900 (1280x720 is no longer a target; owner, 19 Dec 2026):
+     the column never scrolls and clips nothing */
+  await p.setViewportSize({width:1440,height:900});
   const where=await p.evaluate(async()=>{const S=DQ.S,D=DQ.data;S.towns.willowbrook.boss=true;S.towns.mossbarrow={visited:true,boss:false};S.town='mossbarrow';const q=D.QM.mb_gnarlroot;S.q[q.id]={s:'active',p:q.obj.map(()=>0)};DQ.fxDirty();DQ.go('combat');DQ.ui.render(true);for(let i=0;i<6;i++)DQ.closeModal();await new Promise(r=>setTimeout(r,400));
     /* 20 Nov (owner): areas, creatures and the quest target live in the stage's Where to fight window; challenges and the boss in the column */
     const col=document.querySelector('.combat-targets'),next=document.querySelector('.cw-next'),win=document.querySelector('.cw-window'),inside=(box,sel)=>{const cr=box.getBoundingClientRect();return [...box.querySelectorAll(sel)].filter(e=>e.offsetWidth).filter(e=>{const r=e.getBoundingClientRect();return r.bottom>Math.min(cr.bottom,innerHeight)+1||r.right>cr.right+1||r.top<cr.top-1;}).map(e=>(e.className||e.tagName).toString().slice(0,24));};
@@ -93,9 +95,10 @@ const assert=require('node:assert/strict');
     assert.ok(r.bottom<=r.vh+1&&r.viewOver<=8,`${page}: ${sel} fully on screen at ${w}x${h} (bottom ${Math.round(r.bottom)} of ${r.vh}, overflow ${r.viewOver})`);
    }
   }
-  /* the top menu never runs into the coins, backpack and settings, from small laptop windows up */
-  for(const w of [1000,1100,1180,1280,1366,1440,1600,1920]){
-   await p.setViewportSize({width:w,height:760});await p.evaluate(()=>{DQ.closeModal&&DQ.closeModal();DQ.go('overview');});await p.waitForTimeout(250);
+  /* the top menu never runs into the coins, backpack and settings, from a Retina Mac's 1440 up (windows below it are no
+     longer a target; owner, 19 Dec 2026) */
+  for(const w of [1440,1600,1920]){
+   await p.setViewportSize({width:w,height:900});await p.evaluate(()=>{DQ.closeModal&&DQ.closeModal();DQ.go('overview');});await p.waitForTimeout(250);
    const t=await p.evaluate(()=>{const n=[...document.querySelectorAll('#topnav .tnav')].map(e=>e.getBoundingClientRect()),st=document.querySelector('#hud .h-stats').getBoundingClientRect(),hn=document.querySelector('#hud .h-name').getBoundingClientRect();return {navR:Math.max(...n.map(r=>r.right)),navL:Math.min(...n.map(r=>r.left)),stats:st.left,name:hn.right};});
    assert.ok(t.navR<=t.stats-4&&t.navL>=t.name,`top menu fits between the hero and the counters at ${w}px (${JSON.stringify(t)})`);
   }

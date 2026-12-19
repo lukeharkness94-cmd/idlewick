@@ -49,7 +49,9 @@ dated line to the history file.
   "STOP adjusting for phones. We're no longer working for mobile phones"): make no phone adjustments or phone rules, visual checks use desktop and laptop sizes, and a test's failing phone-size check is removed
   rather than fixed. Design and check first at 1920 × 1080 and larger (owner, 12 Dec 2026: "We should be prioritising
   1920x1080 and above screens. They're the most common"), then QHD 2560 × 1440; laptop windows only need to stay
-  usable, with nothing you act on cut off.
+  usable, with nothing you act on cut off, down to a Retina Mac's 1440 × 900. 1280 × 720 is no longer a target (owner, 19 Dec
+  2026: "Don't worry too much about 720p"): don't design or fix for it, and a test's failing 1280 × 720 check is removed
+  rather than fixed.
   For major layout changes, also check QHD, ultrawide, 4K and Retina-style 2× device pixel density at representative
   Mac laptop viewport sizes. Record the browser viewport in CSS pixels separately from its device pixel density.
 - **Integration gate** (owner, 16 Nov): before replacing or rebuilding a system, audit its connections (saves and earned
@@ -529,7 +531,7 @@ dated line to the history file.
   need to make this top menu area a lot cleaner"): on desktop a page's own tabs (Surveys / Atlas, a style's book and
   yard...) join it after the group tabs, a tab that repeats a group tab is dropped, and nothing is drawn behind the
   row; the current tab is the pale steel chip (`hoistTabs`, js/shell.js). Accepted quests are no longer pinned in this
-  row: they live in the permanent quest row above it (`#quest-strip`, js/quest_tracker.js; owner, 16 Dec 2026). `tests/ui-fit.cjs` checks it at 1280 × 720.
+  row: they live in the permanent quest row above it (`#quest-strip`, js/quest_tracker.js; owner, 16 Dec 2026). `tests/ui-fit.cjs` checks it at 1440 × 900.
 - **The project tracker** (owner, 14 Dec 2026: the approved Project Tracker, built to its reference screens;
   `js/project_tracker.js`, `css/project_tracker.css`, `js/activity_refine.js`): the pinned restoration
   (`S.pinnedProject`) is one strip under the quest row, above the page tabs, on every page: its town over
@@ -820,7 +822,7 @@ dated line to the history file.
   comparison drop what the comparison already shows (`tests/item-lines.cjs`). How the hero fights (owner, 13 Dec 2026, the writing
   pass, area 4): an ability says when it acts, then what it does ("Every 4th attack: 2× damage", "Specials: damage
   taken −50%", a bow's bursts count shots), a technique "Melee damage +3%", an art with a cost "Accuracy +8%, but damage
-  −6%"; the words follow the engine, and a spell or art not learned yet is never named (`tests/ability-lines.cjs`). Every page is checked at 1280 × 720 and
+  −6%"; the words follow the engine, and a spell or art not learned yet is never named (`tests/ability-lines.cjs`). Every page is checked at 1920 × 1080 and
   at a Retina Mac's 1440 × 900 so nothing you act on is cut off.
 - **Say why it matters now**, from the live save, never generic text: item uses `DQ.usesOf`, sites `DQ.projectState`,
   food `DQ.expedition`, companion jobs `DQ.beastJob`. New items, sites or companions need a truthful entry there
