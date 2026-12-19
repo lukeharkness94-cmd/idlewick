@@ -14,7 +14,7 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 3. Run `node tests/regression.cjs` and the browser tests for what you touched, merge to `main` in small tested
    pieces, then report results, retries and failures separately.
 4. Ask the owner before any change a player would notice (AGENTS.md §1). Visual changes go with before-and-after
-   screenshots of the real game at matching sizes (1920 × 1080 and 1280 × 720 at least), naming the fixture.
+   screenshots of the real game at matching sizes (1920 × 1080 and 1440 × 900 at least; 1280 × 720 is no longer a target), naming the fixture.
 5. The owner keeps the long simulations for himself: leave `boss-auto`, `ui-journeys` and `ui-adventure` out of runs
    unless asked. Don't start the whole suite in a 2 GB sandbox; run it in batches (`--jobs 1`).
 
@@ -34,6 +34,9 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 - 18 Dec: ChatGPT's six steps are done. Step 5 (weapons made your own) and Step 6 (modular axes and pickaxes) meet in
   the Forge, Smithing's new category (`js/forge.js`, `js/modular_tools.js`). Requirement tiles are now
   their own route (`DQ.sourceReach`). Crafting has the matching Workbench (bows, crossbows, staves, wands).
+- 19 Dec: the 58cc31d full suite's 19 failures were fixed (918c1f7), 1280 × 720 dropped as a target (2901b20), the rare
+  pepper, oats and flax finds drawn (fd986c7), and ui-audit, combat-hunting-qa and combat-loadout-ui brought up to the
+  current layout (the off-page unlock waits for its page, the quest row, the fighter drawer).
 - 18 Dec: AGENTS.md was reconciled with that work (quest row, combat drawer, scene height, pens, scale cap, Village
   signs). Every file, test and function AGENTS.md names exists in the code.
 
@@ -73,7 +76,7 @@ None of these was hidden by changing game logic. Never report the suite green fr
 - Engine: `node tests/regression.cjs` (no dependencies). Desktop storage: `node tests/desktop-storage.cjs`.
 - Browser tests: `node scripts/run-tests.cjs [names…] --jobs 1` builds once, serves the build and reruns failures once
   alone (a pass only alone is flaky). Tests read `IDLEWICK_URL`, `SHOT_DIR` and `CHROMIUM_PATH`.
-- Audits, with the preview running and `IDLEWICK_URL` set: `SIZES=1920x1080,1440x900,1280x720 node
+- Audits, with the preview running and `IDLEWICK_URL` set: `SIZES=1920x1080,1440x900 node
   scripts/audit-wrap.cjs`, then `audit-shadows.cjs`, `audit-buffer.cjs` and `UISCALE=1.3 node
   scripts/audit-overflow.cjs`.
 - Balance evidence: the sims named in AGENTS.md §1.

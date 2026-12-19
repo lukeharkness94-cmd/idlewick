@@ -29,26 +29,25 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  /* Exercise both explicit Settings choices, independently of the browser automation default. */
  const earn=reveals=>p.evaluate(on=>{DQ.closeModal();DQ.S=DQ.newState('Unlock');DQ.S.settings.muted=true;DQ.S.settings.notify=true;DQ.S.settings.unlockRevealsChosen=true;DQ.S.settings.unlockReveals=on;DQ.S.stats.chop=20;/* 28 Nov 2026: Hunting is learned with three grain mash (a lure), not wooden traps */DQ.S.inv.grain_mash=3;for(const k of ['attack','strength','defence','hitpoints'])DQ.S.xp[k]=DQ.data.XPF[10];DQ.noteLog.length=0;DQ.checkActionUnlocks();return DQ.noteLog.filter(e=>/^unlock:/.test(e.o.key||'')).map(e=>e.o.key);},reveals);
  const quietUnlocks=await earn(false);assert.ok(quietUnlocks.length>0,'the earned unlock is recorded in the bell');assert.equal(await p.locator('.modal, #notes .skill-arrival').count(),0,'turning off reveals keeps unlocks in the bell');
- // Earn the skill away from its own page. The card belongs on the right.
+ // Earn the skill away from its own page (owner, 18 Dec 2026: a system unlock waits for its page): the page stays
+ // usable, the skill's rail row takes the dot, and the full moment plays when the player next opens Hunting.
  await p.evaluate(()=>DQ.go('overview'));
- const opened=await earn(true);
- await p.waitForFunction(keys=>[...document.querySelectorAll('#notes .skill-arrival')].some(e=>keys.includes(e.dataset.key)),opened,{timeout:12000});
- assert.equal(await p.locator('.modal .lr-unlock').count(),0,'an off-page unlock leaves the current page usable');
- assert.equal(await p.locator('.modal .lr-guide').count(),0,'the player chooses when to read the guide');
- await p.evaluate(()=>{DQ.closeModal();DQ.go('hunting');});
- /* 26 Nov 2026 (owner): the first visit to a page opens its short guide once, 250 ms after the page draws (this test
-    used to click Help straight away under the older Help-only rule, which raced the guide on a busy machine) */
- await p.locator('.modal .first-visit').waitFor({timeout:5000});
- assert.match(await p.locator('.modal .m-body').innerText(),/Try this/);
- await p.locator('.modal .m-act .btn').first().click();
+ await earn(true);await p.waitForTimeout(600);
+ assert.ok((await p.evaluate(()=>DQ.waitingUnlocks())).includes('unlock:hunting'),'an off-page skill unlock waits for its page');
+ assert.equal(await p.locator('.modal').count(),0,'an off-page unlock leaves the current page usable');
+ await p.evaluate(()=>DQ.go('hunting'));
+ await p.locator('.modal.unlock-moment').waitFor({timeout:5000});
+ assert.match(await p.locator('.modal.unlock-moment').innerText(),/New skill[\s\S]*Hunting/);
+ await p.locator('.modal.unlock-moment').getByText('Later').click();
  await p.waitForFunction(()=>!document.querySelector('.modal'),null,{timeout:5000});
- /* Help opens the same guide whenever the player wants it */
+ /* the first visit's guide sits on the page under its main action, never over it (owner, 18 Dec 2026) */
+ await p.locator('#view .fv-inline').waitFor({timeout:5000});
+ assert.match(await p.locator('#view .fv-inline').innerText(),/New to Hunting/i);
+ /* Help opens the full guide whenever the player wants it */
  await p.locator('[data-do="pagehelp"]').click();
- assert.match(await p.locator('.modal .m-body').innerText(),/Try this/);
+ assert.match(await p.locator('.modal').innerText(),/Hunting help/);
  await p.evaluate(()=>{DQ.closeModal();DQ.go('overview');DQ.go('hunting');});await p.waitForTimeout(400);
- /* 6 Dec 2026: unlocks earned together wait their turn and show one after another (js/new_moment.js), so the others
-    earned above may still be showing: the guide is what must stay quiet */
- assert.equal(await p.locator('.modal .first-visit').count(),0,'revisiting Hunting stays quiet once its guide has been seen');
+ assert.equal(await p.locator('.modal').count(),0,'revisiting Hunting stays quiet once its moment has been seen');
  assert.deepEqual(errors,[]);console.log(`PASS ${count} page/state/theme/viewport combinations; sidebar fit, unlocks and on-demand help.`);
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

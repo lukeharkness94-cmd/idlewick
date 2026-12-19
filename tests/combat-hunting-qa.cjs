@@ -120,7 +120,8 @@ const path = require('node:path');
       DQ.S.pins = ['mq_ranged'];
       DQ.go('overview');
     });
-    await page.locator('#pins [data-do="questcontinue"][data-a="mq_ranged"]').click();
+    /* 16 Dec 2026: the tracked quest lives in the permanent quest row, its Next step button the old pin's Continue */
+    await page.locator('#quest-strip [data-do="questcontinue"][data-a="mq_ranged"]').click();
     await page.locator('[data-do="routefight"][data-a="boar"]').click();
     assert.equal(await page.evaluate(() => DQ.act?.id), 'boar');
     await page.evaluate(() => { DQ.S.act.count = 2; if (!DQ.save()) throw Error('save failed'); });
