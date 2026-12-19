@@ -804,3 +804,4 @@ Read HANDOFF.md for the current state and architecture before changing the game;
 - 19 Dec 2026: a focused choice card or row shows a tight 2px dark steel-blue ring on its own corners instead of the amber ring standing off it (owner: "the edge around quest boxes ... doesn't look clean"; chose "Tight dark-blue ring").
 - 19 Dec 2026: first-visit guide cards replaced by small arrows at each page's key controls (owner: "use arrows or something to point to what the player needs to know"); the foe card's unfound drops read "N to find".
 - 19 Dec 2026: during a fight the foe card folds to its first row and the weak-spot button, opening on hover or focus, so it no longer covers flying creatures (owner: "this screen covers the monster!", "separate them somehow").
+- 19 Dec 2026: page-tab row keeps the 6px buffer by slimming its tabs to 38 px inside the unchanged 50 px bar, 8px apart and either side of the divider (owner: "Slimmer chip").

@@ -230,3 +230,9 @@
 @layer controls{:root .belldot{color:#13202b!important;-webkit-text-stroke:0!important;text-shadow:none!important;font-weight:600!important}}
 /* the quest row's accent edge is painted inside its outline so the rounded corners join cleanly (owner, 19 Dec 2026) */
 @layer controls{:root #quest-strip{border-left:1px solid #9aafba!important;box-shadow:inset 4px 0 #547c99,inset 0 1px #ffffffb3,0 2px 0 #142b3a24!important;padding-left:13px!important}}
+/* The page-tab row keeps the 6px buffer (owner, 19 Dec 2026: "Slimmer chip"): every tab and the selected chip 38px tall,
+   6px inside the bar, 8px apart; the bar keeps its 50px height */
+@layer controls{:root #pagebar:is(*){padding-block:6px!important;column-gap:var(--ctl-gap,8px)!important;align-items:center!important}
+:root #pagebar:is(*) :is(#subnav,.subnav,.page-tabs){column-gap:var(--ctl-gap,8px)!important;align-items:center!important}
+:root #pagebar:is(*) .subnav+.page-tabs{padding-left:var(--ctl-gap,8px)!important}
+:root #pagebar:is(*) :is(.stab,.tab,.page-tabs>.btn){height:38px!important;min-height:38px!important;padding-block:0!important;margin-block:0!important}}
