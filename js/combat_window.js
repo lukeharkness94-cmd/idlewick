@@ -26,7 +26,7 @@ UI.fightSupplyEntry = () => {
   const need = DQ.fightSupplyNeed();
   if (!need) return '';
   const name = D.ITEMS[need.item].name;
-  return `<div class="fight-supply" role="status"><span>${esc(need.reason)}</span><button type="button" class="btn sm" data-do="${need.equip ? 'combatequip' : 'route'}" data-a="${need.item}">${need.equip ? 'Equip ' + esc(name.toLowerCase()) : 'Find ' + (need.item === 'rune' ? 'runes' : 'arrows')}</button></div>`;
+  return `<div class="fight-supply" role="status"><span>${esc(need.reason)}</span><button type="button" class="btn sm" data-do="${need.equip ? 'combatequip' : 'route'}" data-a="${need.item}">${need.equip ? 'Equip ' + esc(name.toLowerCase()) : ((DQ.findVerb && DQ.findVerb(need.item)) || 'Find') + ' ' + (need.item === 'rune' ? 'runes' : 'arrows')}</button></div>`;
 };
 UI.DO.routefight = id => {
   const route = UI.routeSource, m = D.MON[id];

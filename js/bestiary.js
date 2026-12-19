@@ -63,7 +63,7 @@ const pips = r => `<span class="rpips" aria-label="Research ${r.rank} of 6">${[1
 /* an animal on the hunting ground is caught, not defeated (6 Dec 2026) */
 const more = (m, n) => m && m.hl ? `${fmt(n)} more caught` : `${fmt(n)} more defeat${n > 1 ? 's' : ''}`;
 /* the next entry leads, its count after; caught or defeats is in the tooltip (owner, 12 Dec 2026: "Sighted in 1 more") */
-const nextLine = (m, r) => r.next == null ? 'Fully researched' : `${RANKS[r.rank][1]} in ${fmt(r.need)} more`;
+const nextLine = (m, r) => r.next == null ? 'All entries filled' : `${RANKS[r.rank][1]} in ${fmt(r.need)} more`;
 const nextTip = (m, r) => r.next == null ? '' : ` data-tip="text:${more(m, r.need)}"`;
 const origBest = UI.V.bestiary;
 UI.V.bestiary = () => {
@@ -76,7 +76,7 @@ UI.V.bestiary = () => {
   const ladder = RANKS.map((x, i) => `<span class="lad" data-tip="text:${esc(x[2])}"><b>${i + 1}</b>${x[1]}<small>${D.RESEARCH.regular[i]} defeat${D.RESEARCH.regular[i] > 1 ? 's' : ''}</small></span>`).join('');
   return `<section class="panel shophead"><div><span class="k">Field guide</span><h2>${tot.sighted} of ${D.MONLIST.length} creatures met · ${tot.done} fully researched</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${UI.beastTab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section>
     <section class="panel"><div class="phead"><h2>Field guide</h2></div>${groups}
-      <div class="ladder"><div class="k">How research works</div><p class="sm dim" style="margin:4px 0 8px">Each new entry pays a few coins. Bosses are studied faster.</p><div class="lads">${ladder}</div></div></section>`;
+      <div class="ladder"><div class="k">How entries fill</div><p class="sm dim" style="margin:4px 0 8px">Each new entry pays a few coins. Bosses are studied faster.</p><div class="lads">${ladder}</div></div></section>`;
 };
 
 /* ---------- one monster's entry ---------- */

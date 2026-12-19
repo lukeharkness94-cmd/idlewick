@@ -80,14 +80,14 @@
   const bossEntry = b => {
     const level = DQ.combatLvl(), required = b.boss.req, prep = DQ.openingCombatNeed?.(), supply = DQ.fightSupplyNeed?.();
     const done = !!S().towns?.[b.town]?.boss, available = level >= required && !prep && !supply;
-    const status = available ? (done ? 'Can rechallenge' : 'Can challenge') : 'Locked';
+    const status = available ? (done ? 'Can rematch' : 'Can challenge') : 'Locked';
     const line = (ok, text) => `<span class="bf-check ${ok ? 'met' : 'unmet'}"><span aria-hidden="true">${ok ? '&#10003;' : '&#8226;'}</span><span>${esc(text)}</span></span>`;
-    const checks = line(level >= required, `Combat ${required} required - yours ${level}`) + (prep ? line(false, prep.title || prep.detail) : '') + (supply ? line(false, supply.reason) : '');
+    const checks = line(level >= required, `Combat ${required} required · yours ${level}`) + (prep ? line(false, prep.title || prep.detail) : '') + (supply ? line(false, supply.reason) : '');
     const types = DQ.weakKnown?.(b) ? DQ.weakOf(b) : { weak: [], resist: [] }, names = xs => xs.map(k => D.DTYPES[k]?.name || k).join(' / ');
     const mine = DQ.myDtype?.(), weapon = b.id === 'hollowking' ? 'Weak spot changes each phase' : types.weak.includes(mine) ? 'Weapon matches weakness' : types.weak.length ? `Weak to ${names(types.weak)}` : 'No known weakness';
-    const heal = foodHeal(), target = Math.round(DQ.maxHp() * 2.5), food = `${DQ.fmt(heal)} / ${DQ.fmt(target)} healing advised${S().settings.autoEat ? '' : ' - auto-eat off'}`;
+    const heal = foodHeal(), target = Math.round(DQ.maxHp() * 2.5), food = `${DQ.fmt(heal)} / ${DQ.fmt(target)} healing advised${S().settings.autoEat ? '' : ' · auto-eat off'}`;
     const sp = b.boss.special, special = sp ? `${sp.name}: every ${sp.every} attacks` : 'No regular special attack';
-    const t = D.TOWN[b.town], next = D.TOWNS[t.idx + 1], payoff = done ? 'Defeated - rematch for loot' : next ? (DQ.townUnlocked(next.id) ? `${next.name} road already open` : `Victory opens ${next.name}`) : 'Victory completes the final town boss';
+    const t = D.TOWN[b.town], next = D.TOWNS[t.idx + 1], payoff = done ? 'Defeated · rematch for loot' : next ? (DQ.townUnlocked(next.id) ? `${next.name} road already open` : `Victory opens ${next.name}`) : 'Victory completes the final town boss';
     const tip = `${weapon}. ${food}. ${special}. Preparation is advice, not an entry requirement. ${payoff}.`;
     const advice = `<span class="bf-advice"><span class="bf-section-label">Preparation advice</span><span class="bf-prep-line">${ico('attack')}<span>${esc(weapon)}</span></span><span class="bf-prep-line">${ico('food')}<span>${esc(food)}</span></span><span class="bf-expanded bf-prep-line">${ico('clock')}<span>${esc(special)}</span></span></span>`;
     return { available, html: `<span class="bf-main"><span class="bf-portrait" aria-hidden="true">${DQ.monSprite(b, 56)}</span><span class="bf-copy"><span class="bf-heading"><b>${esc(b.boss.short || b.name)}</b><span class="bf-status ${available ? 'met' : 'unmet'}">${status}</span></span><span class="bf-checklist">${checks}</span><span class="bf-expanded bf-boss-stats">Boss Lv ${b.cl} - ${b.hp} HP - max hit ${b.max}</span></span></span>${advice}<span class="bf-payoff">${ico('map')}<span>${esc(payoff)}</span></span><span class="bf-compact-note" data-tip="text:${esc(tip)}">Preparation and payoff in details</span><span class="bf-detail">View boss details${done ? ' - defeated' : ''}</span>` };

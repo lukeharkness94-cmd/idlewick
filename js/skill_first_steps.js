@@ -34,7 +34,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
     case 'thieving':
       return Q.lvl(skill) < 20 ? lead('A watched mark grows wary. Switch to another while attention cools, and compare the success chance on each card.') : '';
     case 'melee':
-      return kind === 'drill' && Q.lvl(skill) < 15 ? lead('Try a counter on a creature you have met. Compare damage types in the Field Guide.', action('Read Field Guide', 'go', 'bestiary')) : '';
+      return kind === 'drill' && Q.lvl(skill) < 15 ? lead('Try a counter on a creature you have met. Compare damage types in the field guide.', action('Read field guide', 'go', 'bestiary')) : '';
     case 'ranged':
       return kind === 'drill' && Q.lvl(skill) < 15 ? lead('Use the range to learn a shot without spending arrows. Equip your quiver when you head into a fight.', action('Open equipment', 'go', 'character')) : '';
     case 'farming':
@@ -44,7 +44,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
     case 'mining':
       if (id !== 'copper') return '';
       return lead('Smelt copper into bronze for gear, or turn it into casting supplies in Magic.',
-        recipe('Smelt a bronze bar', Object.values(D.RECIPES).find(r => r.ev === 'smelt' && r.out.bar_bronze)?.id), recipe('Make copper runes', 'craft_runes'));
+        recipe('Smelt a bronze bar', Object.values(D.RECIPES).find(r => r.ev === 'smelt' && r.out.bar_bronze)?.id), recipe('Make Arcane runes', 'craft_runes'));
     case 'smithing':
       if (D.RECIPES[id]?.out.bar_steel) return lead('Shared heat casts 3 steel bars from 3 iron ore and 4 coal, saving 2 coal per batch. Each fine input adds 3 percentage points to the masterwork roll and each prize input adds 8, up to 20 points.',
         id === 'smelt_shared_heat' ? '' : recipe('View shared-heat steel', 'smelt_shared_heat'));

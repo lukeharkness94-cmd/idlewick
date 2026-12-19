@@ -256,10 +256,10 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
     const hc = DQ.buildCost ? DQ.buildCost('house') : { coins: D.HOUSE.price }, why = DQ.buildReason ? DQ.buildReason(hc) : (S().coins < D.HOUSE.price ? 'x' : '');
     if (S().coins < D.HOUSE.price) return step('Save for your cottage', fmt(S().coins) + ' / ' + fmt(D.HOUSE.price) + ' coins. Sell spare resources and claim quests.', 'go', 'character');
     if (why) return step('Gather materials for your cottage', why, 'go', 'house');
-    return step('Buy your first home', 'You have the level, coins and materials. Visit the estate to buy your cottage.', 'go', 'house');
+    return step('Buy your cottage', 'You have the level, coins and materials for it.', 'go', 'house');
   }
   const bossQuest = D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === 'grubnash'));
-  if (bossQuest && DQ.questState(bossQuest) === 'ready') return step('Claim your victory reward', 'Return to the quest giver for the rewards you earned by defeating Grubnash.', 'qclaim', bossQuest.id);
+  if (bossQuest && DQ.questState(bossQuest) === 'ready') return step('Claim your victory reward', `${bossQuest.giver} is waiting to thank you.`, 'qclaim', bossQuest.id);
   if (S().towns.willowbrook.boss) return DQ.regionNext();
   if (S().town !== 'willowbrook') return step('Return to Willowbrook', 'Grubnash awaits outside the village.', 'journeytravel', 'willowbrook');
   const first = D.QM.first_steps, firstState = DQ.questState(first);
@@ -269,7 +269,7 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
     const p = S().q[first.id], index = first.obj.findIndex((o, i) => DQ.objProg(first, p, i) < o.n);
     if (index >= 0) return index === 0 ? task('Catch five shrimp', 'First Steps: 5 shrimp and 5 logs.', 'fish', 'shrimp') : task('Chop five logs', 'First Steps: 5 logs for the well.', 'wood', 'normal');
   }
-  if (bossQuest && DQ.questState(bossQuest) === 'new') return step('Accept the Grubnash quest', 'Make your boss victory count toward the village quest and its rewards.', 'qstart', bossQuest.id);
+  if (bossQuest && DQ.questState(bossQuest) === 'new') return step(`Accept “${bossQuest.name}”`, `${bossQuest.giver} asks you to face Grubnash. Accepting makes the victory count.`, 'qstart', bossQuest.id);
   if (!DQ.skillUnlocked('cooking')) return (S().stats.catch || 0) < 5 ? task('Learn Cooking', 'Unlock: catch 5 fish, chop 5 logs.', 'fish', 'shrimp') : task('Learn Cooking', 'Chop five logs for a cooking fire, then cook your catch.', 'wood', 'normal');
   const food = DQ.foods().reduce((n, id) => n + DQ.have(id) * D.ITEMS[id].heal, 0), req = D.MON.grubnash.boss.req;
   /* never send a beginner to fight with nothing to eat: mudlings swing back, and a knock-out ends the session's training */
@@ -305,7 +305,7 @@ DQ.countName = (n, name) => n > 1 && !/(ore|flax|wool|down|timber|cloth|leather|
 DQ.plural = n => /(ch|sh|x|ss)$/i.test(n) ? n + 'es' : /wolf$/i.test(n) ? n.slice(0, -1) + 'ves' : /[^aeiou]y$/i.test(n) ? n.slice(0, -1) + 'ies' : /s$/.test(n) ? n : n + 's';
 DQ.regionBoss = () => { for (const t of D.TOWNS) { const b = D.MON[t.boss]; if (b && !(S().towns[t.id] && S().towns[t.id].boss)) return b; } return null; };
 DQ.regionNext = () => {
-  const b = DQ.regionBoss(); if (!b) return step('The realm is at peace', 'Every boss is defeated. Chase a collection, a title or a trophy, or restore what is left.', 'go', 'bestiary');
+  const b = DQ.regionBoss(); if (!b) return Object.assign(step('The realm is at peace', 'Every boss is defeated. Chase a collection, a title or a trophy, or restore what is left.', 'go', 'bestiary'), { label: 'Open the field guide' });
   const town = D.TOWN[b.town], short = b.boss.short || b.name, bq = D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === b.id));
   if (S().town !== b.town) return step(`Travel to ${town.name}`, `${short} is the next challenge on the road.`, 'journeytravel', b.town);
   if (bq && DQ.questState(bq) === 'ready') return step('Claim your victory reward', `${bq.giver} is waiting to thank you.`, 'qclaim', bq.id);

@@ -481,12 +481,12 @@ function gatherDone(kind, n) {
       DQ.addCoins(coins);
       DQ.grant(gem);
       S().stats.rare++;
-      DQ.log(`You haul up a sunken chest with ${coins} coins and ${itemName(gem).toLowerCase()}.`, 'good');
+      DQ.log(`You haul up a sunken chest with ${coins} coins and ${DQ.aN(itemName(gem).toLowerCase())}.`, 'good');
     }
   } else if (kind === 'wood') {
     if (chance((ECON().woodNestChance || 0) * (1 + DQ.fx().find) * (T('nuts') ? 2 : 1))) { if (T('nuts')) fxHit('nuts');
       if (chance(.5)) { const c = Math.max(1, Math.round(rnd(15, 45) * k)); DQ.addCoins(c); DQ.log(`A bird's nest holds ${c} coins.`, 'good'); DQ.floatAt(document.querySelector('.card.active'), `${ico('nest')}+${c} coins`, '#f3d58a'); DQ.sfx('coin'); }
-      else { const g = DQ.weighted(D.GEM_WEIGHTS); DQ.grant(g); DQ.log(`A bird's nest holds a ${itemName(g).toLowerCase()}.`, 'good'); DQ.sfx('gem'); }
+      else { const g = DQ.weighted(D.GEM_WEIGHTS); DQ.grant(g); DQ.log(`A bird’s nest holds ${DQ.aN(itemName(g).toLowerCase())}.`, 'good'); DQ.sfx('gem'); }
     }
   } else if (kind === 'mine') {
     if (chance((ECON().mineGemChance || 0) * (1 + DQ.fx().find) * (T('seam') ? 2 : 1))) { if (T('seam')) fxHit('seam'); const g = DQ.weighted(D.GEM_WEIGHTS); DQ.grant(g); DQ.log(`You find an uncut ${itemName(g).toLowerCase()}!`, 'good'); DQ.floatAt(document.querySelector('.card.active .own'), `${ico('gem')}${itemName(g)}`, D.ITEMS[g].col); DQ.sfx('gem'); }
@@ -656,7 +656,7 @@ DQ.eat = (id, auto) => {
   if (S().hp >= DQ.maxHp() && !auto) { DQ.toast('You are already at full health'); return false; }
   DQ.take(id, 1); const h = Math.min(Math.round(it.heal * (1 + DQ.fx().heal)), DQ.maxHp() - S().hp); S().hp += h;
   DQ.floatAt(document.querySelector('.hud .hp'), `${ico('heart')}+${h} health`, '#5cc08a'); DQ.sfx('eat');
-  if (DQ.sim.on) DQ.sim.eaten = (DQ.sim.eaten || 0) + 1; else DQ.log(`You eat the ${it.name.toLowerCase()} and recover ${h} hitpoints.`, 'good');
+  if (DQ.sim.on) DQ.sim.eaten = (DQ.sim.eaten || 0) + 1; else DQ.log(`You eat the ${it.name.toLowerCase()} and recover ${h} health.`, 'good');
   return true;
 };
 function autoEat() {

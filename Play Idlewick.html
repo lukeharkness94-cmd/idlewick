@@ -10628,6 +10628,9 @@ DQ.$ = (s, r = document) => r.querySelector(s);
 DQ.$$ = (s, r = document) => [...r.querySelectorAll(s)];
 /* the label on a quest's accept button; muse_opening.js names the first job's choice (owner, 18 Dec 2026) */
 DQ.acceptLabel = () => 'Accept quest';
+/* 'a' or 'an' before a word, and a count with its noun in the singular at one (19 Dec 2026 polish pass) */
+DQ.aN = w => (/^(hour|honest|heir)/i.test(w) ? 'an' : /^(uni|use|eu|one)/i.test(w) ? 'a' : /^[aeiou]/i.test(w) ? 'an' : 'a') + ' ' + w;
+DQ.nOf = (n, one, many) => `${n} ${+String(n).replace(/,/g, '') === 1 ? one : (many || one + 's')}`;
 DQ.fmt = n => Math.floor(n).toLocaleString('en-US');
 /* a chance as players read it (Words rule: never odds like "1 in 2,000"): 0.05%, 0.11%, 2.5%, 25% */
 DQ.chancePct = p => p >= 1 ? '100%' : `${+(Math.max(0, p) * 100).toPrecision(p >= .1 ? 3 : 2)}%`;
@@ -11382,7 +11385,7 @@ mk('treasure_chest', { name: 'Treasure chest', ic: 'pouch', col: '#ffb84a', val:
 /* rarity labels are bands of one number, a drop entry's own chance per kill (Part C Task 19): each creature carries many
    low-chance entries, so the bands were moved until the first hour's counts fall in name order (Common > Uncommon > Rare
    > Epic, Epic in single digits; scripts/audit-rarity.cjs, tests/rarity-tiers.cjs). Only the labels moved: no chance changed. */
-D.RARITY = [['common', 'Common', '#c9c3b3', .1], ['uncommon', 'Uncommon', '#5cc08a', .02], ['rare', 'Rare', '#5f9bff', .005], ['epic', 'Epic', '#c07aff', 0]];
+D.RARITY = [['common', 'Common', '#c9c3b3', .1], ['uncommon', 'Uncommon', '#5cc08a', .02], ['rare', 'Rare', '#5f9bff', .005], ['epic', 'Elite', '#c07aff', 0]];
 D.RARITY_BEFORE = [.2, .05, .012]; /* the old bands, kept for the audit's before/after table */
 D.rarityOf = p => D.RARITY.find(r => p >= r[3]);
 const TOWN_LOOT = {
@@ -13186,7 +13189,7 @@ D.LORE = {
   golem: L('Living stone shaped like a cloud. Crushing blows and aether break it.', "Skyreach's founders carved the golems as bridges. The golems promptly decided they would rather be doormen."),
   wyvern: L('A smaller cousin of the dragons that hunts on the wing. Frost and arrows ground it.', 'A wyvern will follow a stormfront for weeks just to sit on it. Weather scholars call this unscientific.'),
   zephyrion: L('Spends much of the fight in the air, making ordinary melee attacks less effective. A bow is a useful way to counter him.', "Zephyrion follows the storms between the high peaks. Shepherds claim its nest is full of thunderclouds, although none has volunteered to climb up and check. They are quite certain the sound is worse near feeding time."),
-  voidknight: L('An empty suit of armour that still walks its rounds. Aether and crushing blows break it.', 'The Void knights promised to serve a king who no longer has a kingdom. They still turn up every morning and salute the furniture.'),
+  voidknight: L('An empty suit of armour that still walks its rounds. Aether and crushing blows break it.', 'The void knights promised to serve a king who no longer has a kingdom. They still turn up every morning and salute the furniture.'),
   shade: L('A patch of dark that moves on its own. Ordinary weapons barely scratch it; fire and aether sting.', 'Shades are what is left when a name is forgotten. They hum, and the tune is a little too familiar.'),
   horror: L('Too many eyes and not enough patience. Fire and piercing arrows hurt it.', 'Scholars have written hundreds of reports about the Abyssal horrors. The first recommends further observation. Most of the later ones recommend sending somebody else.'),
   hollowking: L('Changes form twice. Crush first, then aether and fire, then pierce.', 'The Hollow King collected titles, then crowns, then bells, because he couldn’t stand the thought of the world carrying on without him. He hasn’t left his throne in years. His court still brings him tea. He has been waiting for you, specifically.'),
@@ -22166,7 +22169,7 @@ const levelMoment = list => {
 };
 
 /* ---------- finds ---------- */
-const bands = () => (D.RARITY && D.RARITY.length ? D.RARITY : [['common', 'Common', '#c9c3b3', .1], ['uncommon', 'Uncommon', '#5cc08a', .02], ['rare', 'Rare', '#5f9bff', .005], ['epic', 'Epic', '#c07aff', 0]]);
+const bands = () => (D.RARITY && D.RARITY.length ? D.RARITY : [['common', 'Common', '#c9c3b3', .1], ['uncommon', 'Uncommon', '#5cc08a', .02], ['rare', 'Rare', '#5f9bff', .005], ['epic', 'Elite', '#c07aff', 0]]);
 /* a find's weight from its own chance, by the D.RARITY bands (the same bands as the labels): common keeps today's
    flight; uncommon and up glint and chime longer; rare and up light the scene */
 const findTier = (chance, o = {}) => {
@@ -25915,12 +25918,12 @@ function gatherDone(kind, n) {
       DQ.addCoins(coins);
       DQ.grant(gem);
       S().stats.rare++;
-      DQ.log(`You haul up a sunken chest with ${coins} coins and ${itemName(gem).toLowerCase()}.`, 'good');
+      DQ.log(`You haul up a sunken chest with ${coins} coins and ${DQ.aN(itemName(gem).toLowerCase())}.`, 'good');
     }
   } else if (kind === 'wood') {
     if (chance((ECON().woodNestChance || 0) * (1 + DQ.fx().find) * (T('nuts') ? 2 : 1))) { if (T('nuts')) fxHit('nuts');
       if (chance(.5)) { const c = Math.max(1, Math.round(rnd(15, 45) * k)); DQ.addCoins(c); DQ.log(`A bird's nest holds ${c} coins.`, 'good'); DQ.floatAt(document.querySelector('.card.active'), `${ico('nest')}+${c} coins`, '#f3d58a'); DQ.sfx('coin'); }
-      else { const g = DQ.weighted(D.GEM_WEIGHTS); DQ.grant(g); DQ.log(`A bird's nest holds a ${itemName(g).toLowerCase()}.`, 'good'); DQ.sfx('gem'); }
+      else { const g = DQ.weighted(D.GEM_WEIGHTS); DQ.grant(g); DQ.log(`A bird’s nest holds ${DQ.aN(itemName(g).toLowerCase())}.`, 'good'); DQ.sfx('gem'); }
     }
   } else if (kind === 'mine') {
     if (chance((ECON().mineGemChance || 0) * (1 + DQ.fx().find) * (T('seam') ? 2 : 1))) { if (T('seam')) fxHit('seam'); const g = DQ.weighted(D.GEM_WEIGHTS); DQ.grant(g); DQ.log(`You find an uncut ${itemName(g).toLowerCase()}!`, 'good'); DQ.floatAt(document.querySelector('.card.active .own'), `${ico('gem')}${itemName(g)}`, D.ITEMS[g].col); DQ.sfx('gem'); }
@@ -26090,7 +26093,7 @@ DQ.eat = (id, auto) => {
   if (S().hp >= DQ.maxHp() && !auto) { DQ.toast('You are already at full health'); return false; }
   DQ.take(id, 1); const h = Math.min(Math.round(it.heal * (1 + DQ.fx().heal)), DQ.maxHp() - S().hp); S().hp += h;
   DQ.floatAt(document.querySelector('.hud .hp'), `${ico('heart')}+${h} health`, '#5cc08a'); DQ.sfx('eat');
-  if (DQ.sim.on) DQ.sim.eaten = (DQ.sim.eaten || 0) + 1; else DQ.log(`You eat the ${it.name.toLowerCase()} and recover ${h} hitpoints.`, 'good');
+  if (DQ.sim.on) DQ.sim.eaten = (DQ.sim.eaten || 0) + 1; else DQ.log(`You eat the ${it.name.toLowerCase()} and recover ${h} health.`, 'good');
   return true;
 };
 function autoEat() {
@@ -27272,7 +27275,7 @@ DQ.prepAdvice = (monId, fc) => {
       if (spells.length && !(readied && weak.includes(D.SPELL_EL[readied.id]))) {
         const known = spells.filter(x => DQ.lvl('magic') >= x.lvl).sort((a, b) => b.lvl - a.lvl)[0], sp = known || spells.slice().sort((a, b) => a.lvl - b.lvl)[0];
         const el = D.DTYPES[D.SPELL_EL[sp.id]].name.toLowerCase(), runes = DQ.have('rune'), enough = runes >= sp.runes * 30;
-        spellFix = !known ? { key: 'weak', title: `Train Magic to ${sp.lvl} for a ${el} spell`, text: `${who} is weak to ${el}. Magic ${DQ.lvl('magic')} / ${sp.lvl}.`, action: 'go', a: 'magic' }
+        spellFix = !known ? { key: 'weak', title: `Train Magic to ${sp.lvl} for ${DQ.aN(el)} spell`, text: `${who} is weak to ${el}. Magic ${DQ.lvl('magic')} / ${sp.lvl}.`, action: 'go', a: 'magic' }
           : { key: 'weak', title: `Ready ${sp.name}`, text: `${who} is weak to ${el}. Your spell casts beside any weapon. ${enough ? `You have ${fmt(runes)} runes (${sp.runes} a cast).` : `You have ${fmt(runes)} runes; a long fight can use ${fmt(sp.runes * 30)} or more. The shop sells Arcane runes.`}`, action: enough ? 'boardspell' : 'go', a: enough ? sp.id : 'shop' };
       }
       if (have) out.push({ key: 'weak', title: `Switch to your ${D.ITEMS[have].name.toLowerCase()}`, text: `${who} is weak to ${name}: ${pctUp(DQ.typeMult(m, 'weak'))} damage per hit.${arrowsFor(have)}`, action: DQ.have(have) ? 'equip' : 'go', a: DQ.have(have) ? have : 'bank' });
@@ -28775,7 +28778,7 @@ UI.V.settings = () => {
     <section class="panel"><div class="phead"><h2>Gameplay</h2></div><div class="stack">${tog('autoEat', 'Eat automatically in combat', `Eats at ${s.eatAt}% health. Change it on the Combat page.`)}${tog('autoRestock', 'Restock once when away or starting a queued task', 'Buys only required supplies stocked in your current town, using your coins.') }<p class="sm dim">You can close the game at any time. Your current task, your crops, animals and workers keep going while you are away, and you get a summary when you come back. ${DQ.offlinePolicy()}</p></div></section>
     <section class="panel"><div class="phead"><h2>Save data</h2><small class="mono">Autosaves every 10s</small></div><div class="stack"><div class="btnrow wrap"><button class="btn" data-do="export">${ico('save')}Export save</button><button class="btn" data-do="import">Import save</button><button class="btn" data-do="savenow">Save now</button></div>
       <button class="btn danger" data-do="newgame">Erase and start a new game</button></div></section>
-    <section class="panel"><div class="phead"><h2>Shortcuts</h2></div><dl class="keys">${[['Space', 'Stop or resume your task'], ['M', 'Mute or unmute'], ['1 – 9, 0', 'Home, Fishing … Combat'], ['T', 'Map'], ['S', 'Shop'], ['Q', 'Quests'], ['F', 'Farm'], ['H', 'House'], ['C', 'Inventory'], ['B', 'Bank'], ['Esc', 'Close dialogs']].map(([k, d]) => `<dt><kbd>${k}</kbd></dt><dd>${d}</dd>`).join('')}</dl></section>
+    <section class="panel"><div class="phead"><h2>Shortcuts</h2></div><dl class="keys">${[['Space', 'Stop or resume your task'], ['M', 'Mute or unmute'], ['1 – 9, 0', 'Home, Fishing … Combat'], ['T', 'Map'], ['S', 'Shop'], ['Q', 'Quests'], ['F', 'Farm'], ['H', 'Cottage'], ['C', 'Backpack'], ['B', 'Bank'], ['Esc', 'Close dialogs']].map(([k, d]) => `<dt><kbd>${k}</kbd></dt><dd>${d}</dd>`).join('')}</dl></section>
     <section class="panel"><div class="phead"><h2>About</h2></div><p class="sm">Idlewick, a single-player idle adventure. Everything is a dashboard: pick a task, watch the numbers climb, and push on to the next town.</p><p class="sm dim">Version 0.4 · All sounds and music are generated live.</p></section></div>`;
 };
 
@@ -28875,7 +28878,7 @@ const DO = {
     const from = el && el.dataset.from, store = from === 'pack' ? S().inv : from === 'bank' ? S().bank : null;
     const available = store ? store[a] || 0 : DQ.have(a), n = Math.min(b === 'all' ? available : b === 'keep1' ? Math.max(0, available - 1) : +b, available); /* keep1: Sell all but 1 (owner, 26 Nov) */
     const coins = DQ.sell(a, n, from, b === 'all' || b === 'keep1');
-    if (coins !== undefined) DQ.log(`You sell ${n}× ${D.ITEMS[a].name.toLowerCase()} for ${fmt(coins)} coins.`, 'good');
+    if (coins !== undefined) DQ.log(`You sell ${n}× ${D.ITEMS[a].name.toLowerCase()} for ${DQ.nOf(fmt(coins), 'coin')}.`, 'good');
     if (!(store ? store[a] : DQ.have(a)) && UI.sel === a) UI.sel = null;
     UI.render(false);
   },
@@ -28890,11 +28893,11 @@ const DO = {
         return false;
       }
       const coins = DQ.sellJunk();
-      DQ.log(`You sell your junk for ${fmt(coins)} coins.`, 'good');
+      DQ.log(`You sell your junk for ${DQ.nOf(fmt(coins), 'coin')}.`, 'good');
       UI.render(false);
     };
-    DQ.modal({ title: 'Sell junk', body: `<p>Sell ${fmt(quote.quantity)} items for ${fmt(quote.coins)} coins.</p>`, actions: [
-      { label: 'Cancel' }, { label: `Sell ${fmt(quote.quantity)} items for ${fmt(quote.coins)} coins`, fn: sale, primary: true }
+    DQ.modal({ title: 'Sell junk', body: `<p>Sell ${DQ.nOf(fmt(quote.quantity), 'item')} for ${DQ.nOf(fmt(quote.coins), 'coin')}.</p>`, actions: [
+      { label: 'Cancel' }, { label: `Sell ${DQ.nOf(fmt(quote.quantity), 'item')} for ${DQ.nOf(fmt(quote.coins), 'coin')}`, fn: sale, primary: true }
     ] });
   },
   sel: (a, b) => { UI.sel = a; UI.selFrom = b || 'pack'; DQ.sfx('tab'); $$('.slot.sel').forEach(e => e.classList.remove('sel')); const el = $(`.slot[data-a="${a}"][data-b="${UI.selFrom}"]`); if (el) el.classList.add('sel'); const d = $('#detailbox'); if (d) d.innerHTML = UI.detail(a, UI.selFrom); },
@@ -32528,7 +32531,7 @@ UI.rarePage = () => {
     ...offers.gear.map(g => ({ ...g, key: 'gear:' + g.id, name: D.ITEMS[g.id].name, owned: DQ.rareSold(g.id), text: g.trophy ? 'A replacement boss trophy. Defeat the town boss to unlock it.' : 'Local masterwork · one of each', count: 1 })),
     ...offers.mats.map(m => ({ ...m, key: 'mat:' + m.id, name: D.ITEMS[m.id].name, count: qty })),
     ...offers.caches.map(c => ({ key: 'cache:' + c.k, name: c.name, price: c.price, locked: !c.open, text: c.open ? 'Contains coins, gems and a chance of local gear. Contents vary.' : 'Sold in ' + c.need, count: 1 })),
-    { key: 'tonic:luck', name: 'Fortune tonic', price: offers.tonic.price, locked: !offers.tonic.open, text: offers.tonic.open ? 'Emergency supply: +50% drops for 30 minutes, one purchase per 6 game hours across all towns. Brew Potion of Fortune for sustained supply.' : offers.tonic.need, count: 1 }
+    { key: 'tonic:luck', name: 'Fortune tonic', price: offers.tonic.price, locked: !offers.tonic.open, text: offers.tonic.open ? 'Emergency supply: drop chances ×1.5 for 30 minutes, one purchase per 6 game hours across all towns. Brew Potion of Fortune for sustained supply.' : offers.tonic.need, count: 1 }
   ];
   const selected = choices.find(c => c.key === UI.tab.rareChoice) || choices[0];
   const cost = selected.price * selected.count, affordable = S().coins >= cost;
@@ -32629,7 +32632,7 @@ const pips = r => `<span class="rpips" aria-label="Research ${r.rank} of 6">${[1
 /* an animal on the hunting ground is caught, not defeated (6 Dec 2026) */
 const more = (m, n) => m && m.hl ? `${fmt(n)} more caught` : `${fmt(n)} more defeat${n > 1 ? 's' : ''}`;
 /* the next entry leads, its count after; caught or defeats is in the tooltip (owner, 12 Dec 2026: "Sighted in 1 more") */
-const nextLine = (m, r) => r.next == null ? 'Fully researched' : `${RANKS[r.rank][1]} in ${fmt(r.need)} more`;
+const nextLine = (m, r) => r.next == null ? 'All entries filled' : `${RANKS[r.rank][1]} in ${fmt(r.need)} more`;
 const nextTip = (m, r) => r.next == null ? '' : ` data-tip="text:${more(m, r.need)}"`;
 const origBest = UI.V.bestiary;
 UI.V.bestiary = () => {
@@ -32642,7 +32645,7 @@ UI.V.bestiary = () => {
   const ladder = RANKS.map((x, i) => `<span class="lad" data-tip="text:${esc(x[2])}"><b>${i + 1}</b>${x[1]}<small>${D.RESEARCH.regular[i]} defeat${D.RESEARCH.regular[i] > 1 ? 's' : ''}</small></span>`).join('');
   return `<section class="panel shophead"><div><span class="k">Field guide</span><h2>${tot.sighted} of ${D.MONLIST.length} creatures met · ${tot.done} fully researched</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${UI.beastTab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section>
     <section class="panel"><div class="phead"><h2>Field guide</h2></div>${groups}
-      <div class="ladder"><div class="k">How research works</div><p class="sm dim" style="margin:4px 0 8px">Each new entry pays a few coins. Bosses are studied faster.</p><div class="lads">${ladder}</div></div></section>`;
+      <div class="ladder"><div class="k">How entries fill</div><p class="sm dim" style="margin:4px 0 8px">Each new entry pays a few coins. Bosses are studied faster.</p><div class="lads">${ladder}</div></div></section>`;
 };
 
 /* ---------- one monster's entry ---------- */
@@ -32777,10 +32780,10 @@ DQ.researchXp = t => t.mins * 30 * t.tier;
 
 /* ---------- Potions: made in the Brewery, drunk from your backpack ---------- */
 const potion = (id, name, col, val, drink) => { D.ITEMS[id] = Object.assign({ id, name, col, val, ic: 'bottle', type: 'potion', drink }, {}); };
-potion('potion_heal', 'Healing draught', '#e2574c', 40, { heal: .4, text: 'Heals 40% of your health. Drunk for you once a fight, when the food’s gone and you’re under 25%' });
+potion('potion_heal', 'Healing draught', '#e2574c', 40, { heal: .4, text: 'Heals 40% of your health. With Eat automatically on, drunk for you once a fight when the food’s gone and you’re under 25%' });
 potion('potion_haste', 'Potion of Haste', '#5fd0ff', 120, { buff: 'slow', mult: .85, mins: 20, name: 'Haste', text: 'Tasks are 15% faster for 20 minutes' });
 potion('potion_might', 'Potion of Might', '#ff8a3a', 150, { buff: 'weak', mult: 1.15, mins: 20, name: 'Might', text: 'You hit 15% harder for 20 minutes' });
-potion('potion_fortune', 'Potion of Fortune', '#5cc08a', 400, { buff: 'luck', mult: 1.5, mins: 60, name: 'Fortune', text: 'Chance of a rare drop +50% for 60 minutes' });
+potion('potion_fortune', 'Potion of Fortune', '#5cc08a', 400, { buff: 'luck', mult: 1.5, mins: 60, name: 'Fortune', text: 'Drop chances ×1.5 for 60 minutes' });
 potion('potion_scholar', "Scholar's tonic", '#c07aff', 600, { buff: 'xp', mult: 1.1, mins: 20, name: 'Scholar', text: '+10% XP from everything for 20 minutes' });
 D.POTION_RECIPES = [
   { id: 'potion_heal', tech: 'herbalism', in: { crop_onion: 2, crop_cabbage: 1 }, coins: 30 },
@@ -32811,9 +32814,9 @@ D.TECHS = [
 
   T('medicine', 'combat', 1, 'Field Medicine', 'Food heals 10% more.', { heal: .1 }, { coins: 600, bread: 20 }, 10),
   T('drills1', 'combat', 2, 'Weapon Drills I', 'You deal 2% more damage.', { dmg: .02 }, { coins: 5000, bar_bronze: 20 }, 45),
-  T('study1', 'combat', 2, 'Field Guide Studies I', 'Creature entries unlock 25% sooner.', { study: .25 }, { coins: 4500, feather: 10 }, 40),
+  T('study1', 'combat', 2, 'Field guide studies I', 'Creature entries unlock 25% sooner.', { study: .25 }, { coins: 4500, feather: 10 }, 40),
   T('drills2', 'combat', 3, 'Weapon Drills II', 'You deal 3% more damage again.', { dmg: .03 }, { coins: 50000, bar_steel: 20 }, 120, ['drills1']),
-  T('study2', 'combat', 3, 'Field Guide Studies II', 'Creature entries unlock another 35% sooner.', { study: .35 }, { coins: 40000, gem_emerald: 3 }, 120, ['study1']),
+  T('study2', 'combat', 3, 'Field guide studies II', 'Creature entries unlock another 35% sooner.', { study: .35 }, { coins: 40000, gem_emerald: 3 }, 120, ['study1']),
   T('tactics', 'combat', 3, 'Battle Plans', 'Creatures deal 3% less damage.', { dr: .03 }, { coins: 45000, bar_steel: 15 }, 120, ['medicine']),
 
   T('herbalism', 'alch', 1, 'Healing draughts', 'Unlocks the Healing draught in the Brewery.', {}, { coins: 900, crop_onion: 10 }, 15),
@@ -33063,7 +33066,7 @@ UI.V.exploration=()=>`${hero('exploration')}<section class="panel"><div class="p
  return `<article class="area-card ${r.visited?'selected':''}"><h3>${esc(t.name)}</h3><small>${r.visited?'Visited':'Not visited'} · ${r.boss?'Boss defeated':'Boss undefeated'}</small><p>${r.found.length}/${r.creatures.length} creatures discovered · ${r.completed.length}/${r.quests.length} quests completed</p><div class="bar"><i style="width:${r.found.length/r.creatures.length*100}%"></i></div><div class="discovery-creatures">${r.creatures.map(m=>`<span class="discovery-entry">${DQ.monSprite(m,40,r.found.includes(m)?'':'sil')}<small>${r.found.includes(m)?esc(m.name):'Undiscovered'}</small></span>`).join('')}</div>${(D.AREAS?.[t.id]||[]).map(a=>`<p class="sm">${esc(a.name)} · ${a.monsters.filter(m=>(S().beast.kills[m.id]||0)>0).length}/${a.monsters.length} creatures discovered</p>`).join('')}</article>`;
  }).join('')}</div><div class="btnrow"><button class="btn primary" data-do="go" data-a="map">Open world map</button><button class="btn" data-do="go" data-a="combat">Find creatures</button></div></section>`;
 const gems=['gem_sapphire','gem_emerald','gem_ruby','gem_diamond','gem_diamond'];
-DQ.enchant=id=>{const rank=S().enchants[id]||0,need=gems[rank];if(!DQ.skillUnlocked('enchanting')||rank>=5)return false;if(!Object.values(S().equip).includes(id))return DQ.toast('Equip the item first',true);if(DQ.have('rune')<5*(rank+1)||!DQ.have(need))return DQ.toast(`Requires ${5*(rank+1)} runes and 1 ${D.ITEMS[need]?.name||need}`,true);DQ.take('rune',5*(rank+1));DQ.take(need,1);S().enchants[id]=rank+1;S().stats.enchant++;DQ.addXp('enchanting',20*(rank+1));DQ.sfx('unlock');DQ.toast(`${D.ITEMS[id].name} is now enchantment +${rank+1}`);DQ.emit('lvl');return true;};
+DQ.enchant=id=>{const rank=S().enchants[id]||0,need=gems[rank];if(!DQ.skillUnlocked('enchanting')||rank>=5)return false;if(!Object.values(S().equip).includes(id))return DQ.toast('Equip the item first',true);if(DQ.have('rune')<5*(rank+1)||!DQ.have(need))return DQ.toast(`Needs ${5*(rank+1)} runes and 1 ${(D.ITEMS[need]?.name||need).toLowerCase()}.`,true);DQ.take('rune',5*(rank+1));DQ.take(need,1);S().enchants[id]=rank+1;S().stats.enchant++;DQ.addXp('enchanting',20*(rank+1));DQ.sfx('unlock');DQ.toast(`${D.ITEMS[id].name} is now enchanted to +${rank+1}.`);DQ.emit('lvl');return true;};
 const baseBonus=DQ.bonus;
 DQ.bonus=()=>{const out=baseBonus();for(const [slot,id] of Object.entries(S().equip)){if(slot==='ammo')continue;const rank=S().enchants[id]||0,b=D.ITEMS[id]?.b||{};for(const k of Object.keys(b))out[k]+=rank;}return out;};
 /* Enchanting: what the next rank adds to each worn item, what it costs, where the materials come from, and which item
@@ -33782,10 +33785,10 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
     const hc = DQ.buildCost ? DQ.buildCost('house') : { coins: D.HOUSE.price }, why = DQ.buildReason ? DQ.buildReason(hc) : (S().coins < D.HOUSE.price ? 'x' : '');
     if (S().coins < D.HOUSE.price) return step('Save for your cottage', fmt(S().coins) + ' / ' + fmt(D.HOUSE.price) + ' coins. Sell spare resources and claim quests.', 'go', 'character');
     if (why) return step('Gather materials for your cottage', why, 'go', 'house');
-    return step('Buy your first home', 'You have the level, coins and materials. Visit the estate to buy your cottage.', 'go', 'house');
+    return step('Buy your cottage', 'You have the level, coins and materials for it.', 'go', 'house');
   }
   const bossQuest = D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === 'grubnash'));
-  if (bossQuest && DQ.questState(bossQuest) === 'ready') return step('Claim your victory reward', 'Return to the quest giver for the rewards you earned by defeating Grubnash.', 'qclaim', bossQuest.id);
+  if (bossQuest && DQ.questState(bossQuest) === 'ready') return step('Claim your victory reward', `${bossQuest.giver} is waiting to thank you.`, 'qclaim', bossQuest.id);
   if (S().towns.willowbrook.boss) return DQ.regionNext();
   if (S().town !== 'willowbrook') return step('Return to Willowbrook', 'Grubnash awaits outside the village.', 'journeytravel', 'willowbrook');
   const first = D.QM.first_steps, firstState = DQ.questState(first);
@@ -33795,7 +33798,7 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
     const p = S().q[first.id], index = first.obj.findIndex((o, i) => DQ.objProg(first, p, i) < o.n);
     if (index >= 0) return index === 0 ? task('Catch five shrimp', 'First Steps: 5 shrimp and 5 logs.', 'fish', 'shrimp') : task('Chop five logs', 'First Steps: 5 logs for the well.', 'wood', 'normal');
   }
-  if (bossQuest && DQ.questState(bossQuest) === 'new') return step('Accept the Grubnash quest', 'Make your boss victory count toward the village quest and its rewards.', 'qstart', bossQuest.id);
+  if (bossQuest && DQ.questState(bossQuest) === 'new') return step(`Accept “${bossQuest.name}”`, `${bossQuest.giver} asks you to face Grubnash. Accepting makes the victory count.`, 'qstart', bossQuest.id);
   if (!DQ.skillUnlocked('cooking')) return (S().stats.catch || 0) < 5 ? task('Learn Cooking', 'Unlock: catch 5 fish, chop 5 logs.', 'fish', 'shrimp') : task('Learn Cooking', 'Chop five logs for a cooking fire, then cook your catch.', 'wood', 'normal');
   const food = DQ.foods().reduce((n, id) => n + DQ.have(id) * D.ITEMS[id].heal, 0), req = D.MON.grubnash.boss.req;
   /* never send a beginner to fight with nothing to eat: mudlings swing back, and a knock-out ends the session's training */
@@ -33831,7 +33834,7 @@ DQ.countName = (n, name) => n > 1 && !/(ore|flax|wool|down|timber|cloth|leather|
 DQ.plural = n => /(ch|sh|x|ss)$/i.test(n) ? n + 'es' : /wolf$/i.test(n) ? n.slice(0, -1) + 'ves' : /[^aeiou]y$/i.test(n) ? n.slice(0, -1) + 'ies' : /s$/.test(n) ? n : n + 's';
 DQ.regionBoss = () => { for (const t of D.TOWNS) { const b = D.MON[t.boss]; if (b && !(S().towns[t.id] && S().towns[t.id].boss)) return b; } return null; };
 DQ.regionNext = () => {
-  const b = DQ.regionBoss(); if (!b) return step('The realm is at peace', 'Every boss is defeated. Chase a collection, a title or a trophy, or restore what is left.', 'go', 'bestiary');
+  const b = DQ.regionBoss(); if (!b) return Object.assign(step('The realm is at peace', 'Every boss is defeated. Chase a collection, a title or a trophy, or restore what is left.', 'go', 'bestiary'), { label: 'Open the field guide' });
   const town = D.TOWN[b.town], short = b.boss.short || b.name, bq = D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === b.id));
   if (S().town !== b.town) return step(`Travel to ${town.name}`, `${short} is the next challenge on the road.`, 'journeytravel', b.town);
   if (bq && DQ.questState(bq) === 'ready') return step('Claim your victory reward', `${bq.giver} is waiting to thank you.`, 'qclaim', bq.id);
@@ -34611,7 +34614,7 @@ DQ.chooseDiscovery = (id, choice) => {
   if (c.needItem) { if (DQ.have(c.needItem) < 1) { DQ.toast(`You need ${D.ITEMS[c.needItem].name.toLowerCase()} for that`, true); return false; } DQ.take(c.needItem, 1); }
   if (c.need) {
     const foods = DQ.foods().filter(f => DQ.have(f) > 0).sort((a, b) => DQ.have(b) - DQ.have(a));
-    if (foods.reduce((n, f) => n + DQ.have(f), 0) < c.need) { DQ.toast(`You need ${c.need} cooked meals to share`, true); return false; }
+    if (foods.reduce((n, f) => n + DQ.have(f), 0) < c.need) { DQ.toast(`You need ${DQ.nOf(c.need, 'cooked meal')} to share`, true); return false; }
     let left = c.need; for (const f of foods) { const t = Math.min(left, DQ.have(f)); DQ.take(f, t); left -= t; if (!left) break; }
   }
   rec.choice = choice; give(c.reward); DQ.emit('discovery', id); DQ.save(); return true;
@@ -34766,32 +34769,32 @@ const lessons={
   woodcutting:{title:'Woodcutting',text:'Choose a tree to start cutting. Each type gives its own timber, and you’ll be able to work with more types as your Woodcutting level rises.',towards:'You’ll use logs for equipment, planks, house fittings and restoring village buildings, so it’s worth keeping some.',goal:'Cut five logs, then look at the village well to see what the builders still need.',art:['wood','normal']},
   mining:{title:'Mining',text:'Choose an ore deposit and your character will keep mining it. Better pickaxes make the work faster; higher Mining levels let you work new deposits.',towards:'Smithing turns ore into metal bars, which you can use for equipment, tools and other projects.',goal:'Copper and tin are a useful start: smelt them together to make bronze.',art:['mine','copper']},
   thieving:{title:'Thieving',text:'Choose someone to steal from and your character will keep making attempts. A failed attempt costs health, so keep food available and start with an easier target.',towards:'You can find coins and materials. As you improve, you’ll also get better shop prices and learn to pick locks.',goal:'Try an easy target first and watch how often the attempts succeed before moving on.',art:['thieve','villager']},
-  farming:{title:'Farming',text:'Plant seeds in a field and they’ll grow while you do something else, including while you’re away. Livestock live in the separate pasture and produce supplies of their own.',towards:'Your crops and animal produce can become meals, potions and crafting materials.',goal:'Start with potatoes. Check which seeds you have, plant a field and return when the crop is ready.',art:['item','seed_potato']},
+  farming:{title:'Farming',text:'Plant seeds in a field and they’ll grow while you do something else, including while you’re away. Animals live in your pens and give goods of their own.',towards:'Your crops and animal produce can become meals, potions and crafting materials.',goal:'Start with potatoes. Check which seeds you have, plant a field and return when the crop is ready.',art:['item','seed_potato']},
   cooking:{title:'Cooking',text:'Choose a recipe and your character will keep cooking while the ingredients last. Food can burn, but a higher Cooking level makes that less likely.',towards:'Cooked food restores health. Auto-eat can use food from your backpack or bank during a fight.',goal:'Cook some of the shrimp you’ve caught, then check your food supply before going into combat.',art:['item','shrimp']},
   smithing:{title:'Smithing',text:'Smelt ore into bars first, then choose a recipe to forge those bars into equipment or tools. The material tiles show what each recipe still needs.',towards:'Smithing supplies weapons, armour, tools and fittings used by several other skills.',goal:'Try smelting bronze from copper and tin, then look for a useful item you can make with it.',art:['item','bar_bronze']},
   crafting:{title:'Crafting',text:'Crafting lets you work hides, wood, cloth and gems into useful equipment. Choose a recipe and gather its ingredients; the work repeats while you have enough supplies.',towards:'You can make bows, staves, armour, jewellery and traps. Several of these help you unlock or improve other skills.',goal:'Spin two flax fibres into string, then use the string and two logs for a wooden trap.',art:['item','leather_vest']},
-  magic:{title:'Magic',text:'Choose a spell in Spellbook and keep it ready with any weapon: it casts by itself in a fight for its runes. Runes lets you make Arcane runes from copper and logs at Magic 1; Alchemy turns spare items into coins from Magic 16.',towards:'Spells deal different types of damage. A creature’s field guide can help you choose a spell that suits the fight.',goal:'Mine 2 copper ore and cut 2 logs for a copper rune batch, then ready a spell before your next fight.',art:['item','rune']},
-  combat:{title:'Combat',text:'Choose an area to explore. You’ll encounter its creatures at the odds shown, and your character will fight automatically until you retreat or a stopping rule applies.',towards:'Fights build your combat skills and provide loot. Defeating the regional boss opens the road to the next town.',goal:'Prepare food and equipment, then try the Meadow Path. You can retreat if you need more supplies.',art:['creature','goblin']},
-  ranged:{title:'Ranged combat',text:'Equip a bow, a crossbow or throwing knives to fight from a distance. Arrows aren’t needed, but each one adds to a shot while they last.',towards:'Ranged levels as you fight with them, and opens better bows, crossbows and knives.',goal:'Equip a bow, add arrows if you have some, and pick a fight at your level.',art:['item','bow_normal']}
+  magic:{title:'Magic',text:'Choose a spell in Spellbook and keep it ready with any weapon: it casts by itself in a fight for its runes. Runes lets you make Arcane runes from copper and logs at Magic 1; Alchemy turns spare items into coins from Magic 16.',towards:'Spells deal different types of damage. A creature’s field guide can help you choose a spell that suits the fight.',goal:'Mine 2 copper ore and cut 2 logs for a batch of Arcane runes, then ready a spell before your next fight.',art:['item','rune']},
+  combat:{title:'Combat',text:'Choose an area to explore. You’ll encounter its creatures at the odds shown, and your character will fight automatically until you retreat or a stopping rule applies.',towards:'Fights build your combat skills and provide loot. Beat the regional boss, or finish restoring the town, to open the road on.',goal:'Prepare food and equipment, then try the Meadow Path. You can retreat if you need more supplies.',art:['creature','goblin']},
+  ranged:{title:'Ranged combat',text:'Equip a bow, a crossbow or throwing knives to fight from a distance. Arrows aren’t needed, but each one adds to a shot while they last.',towards:'Ranged levels as you fight with a ranged weapon, and opens better bows, crossbows and knives.',goal:'Equip a bow, add arrows if you have some, and pick a fight at your level.',art:['item','bow_normal']}
 };
 Object.assign(lessons,{
- hunting:{title:'Hunting',text:'Pick an animal on the hunting ground and hunt it: track it, lay a lure, strike. Some get away. Each animal likes one of the eight lures you cook; the first hunt with a lure tells you whether it likes it, and the one it likes makes a catch far likelier. The tabs are tiers by Hunting level.',towards:'Catches bring meat, hides, feathers, horn and antler for Cooking, Crafting and Beastmastery’s capture kit. Fieldwork lays wooden traps for a region’s materials.',goal:'Cook grain mash from bread (Cooking → Lures), then hunt a Beginner animal.',art:['skill','hunting']},
- exploration:{title:'Exploration',text:'Visiting a new region and discovering its creatures earns Exploration XP. Check this page when you want to see what you haven’t explored yet.',towards:'A town’s chart opens its observation walks, and the walks bring back that town’s materials.',goal:'Look at the next region on the map and check what you need to open the road.',art:['skill','exploration']},
- herbalism:{title:'Herbalism',text:'Research a potion recipe in Scholarship, then bring its ingredients here to brew it. Each recipe shows what it makes and what supplies it needs.',towards:'Each one helps for a while: more fish on the line, traps that break less, calmer beasts in training.',goal:'Find a potion recipe you can research, gather its ingredients and brew your first batch.',art:['skill','herbalism']},
+ hunting:{title:'Hunting',text:'Pick an animal on the hunting ground and hunt it: track it, lay a lure, strike. Some get away. Each animal likes one of the eight lures you cook; the first hunt with a lure tells you whether it likes it, and the one it likes makes a catch far likelier. The tiers run down the left and open with your Hunting level.',towards:'Catches bring meat, hides, feathers, horn and antler for Cooking, Crafting and Beastmastery’s capture kit. Fieldwork lays wooden traps for a region’s materials.',goal:'Cook grain mash from bread (Cooking → Lures), then hunt a Beginner animal.',art:['skill','hunting']},
+ exploration:{title:'Exploration',text:'Survey a town to make its field chart, then walk its observations for Exploration XP.',towards:'A town’s chart opens its observation walks, and the walks bring back that town’s materials.',goal:'Look at the next region on the map and check what you need to open the road.',art:['skill','exploration']},
+ herbalism:{title:'Herbalism',text:'Steep plants into bait, blends and draughts. Pick a recipe and bring its ingredients; a few stronger ones are studied in Scholarship first.',towards:'Each one helps for a while: more fish on the line, traps that break less, calmer beasts in training.',goal:'Start with reed bait, from an onion and bread.',art:['skill','herbalism']},
  enchanting:{title:'Enchanting',text:'Choose an item you own, then use runes and a suitable gem to enchant it. Each rank adds to the item’s equipment bonuses.',towards:'Enchanting improves equipment you want to keep using, rather than replacing it with a different item.',goal:'Start with an item you use regularly and check the cost of its next enchantment.',art:['skill','enchanting']},
  carpentry:{title:'Carpentry',text:'Saw logs into planks, then use those planks to make useful things. Recipes become available as your Carpentry level grows.',towards:'Planks are needed for house fittings, village projects, traps and the ships you build at Saltmere.',goal:'To begin Sailing, build a skiff on the ship screen at Saltmere: twelve ordinary planks and four lengths of string.',art:['skill','carpentry']},
  sailing:{title:'Sailing',text:'Build your ship part by part on the ship screen, then send it on a voyage. It comes back with supplies and repeats the route while you leave it running. Bigger ships reach farther islands.',towards:'Voyages can supply cloth, gems, seeds and ore. Developing Sailing also improves your Fishing speed.',goal:'A skiff can reach Gull Rock. Try that route first and see what comes back.',art:['skill','sailing']},
  athletics:{title:'Athleticism',text:'The gauntlet has three courses. The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Pick a station and run laps; harder stations open as your Athleticism level grows.',towards:'Speed makes your attacks quicker, Dodge gives a chance to shrug off a boss\u2019s special attack, and Recovery shortens the rest after a defeat. Each lap also gets a time, and your best at each station is kept.',goal:'Run a few laps of each course, then stay on the one whose stat you want most.',art:['skill','athletics']},
- beastmastery:{title:'Beastmastery',text:'Capture mythical beasts and keep them at your ranch, or hatch the eggs you find while you work and fight. Each beast needs Beastmastery at its level, the trap, net or halter that suits it and a bait from Cooking. A beast starts wary: each try you read it and answer Calm, Call or Feed. A good read brings it closer, a bad one sets it back, and it never runs off. One beast goes with you as your companion.',towards:'Captures pay Beastmastery XP; the higher your level, the better your reads. Each species wants one answer when wary and one when curious; you learn them by trying, and your standing instruction is used while you are away. Your companion gains bond XP when you win fights, and feeding and training grow the bond.',goal:'Cook seed cake, carry a wooden trap and catch a thimblefox from Beastmastery → Capture.',art:['skill','beastmastery']}
+ beastmastery:{title:'Beastmastery',text:'Capture mythical beasts and keep them at your ranch, or hatch the eggs you find while you work and fight. Each beast needs Beastmastery at its level, the trap, net or halter that suits it and a bait from Cooking. A beast starts wary: each try you read it and answer Calm, Call or Feed. A good read brings it closer, a bad one sets it back, and it never runs off. One beast goes with you as your companion.',towards:'Captures pay Beastmastery XP; the higher your level, the better your reads. Each species wants one answer when wary and one when curious; you learn them by trying, and your standing instruction is used while you are away. Your companion gains bond XP when you win fights, and drills at the ranch grow the bond.',goal:'Cook seed cake, carry a wooden trap and catch a thimblefox from Beastmastery → Capture.',art:['skill','beastmastery']}
 });
 Object.assign(lessons,{
- house:{towards:'Your home provides lasting benefits and a place to display things you’ve earned.',title:'Your home',text:'Buy a home, then add rooms and fittings as you gather the materials. Each fitting shows its cost and the bonus it gives you. Decor is only for looks.',goal:'A storage chest is a useful early improvement if you need more backpack space.',art:['skill','woodcutting']},
+ house:{towards:'Your cottage gives lasting bonuses and somewhere to show off what you’ve earned.',title:'Your cottage',text:'Buy the cottage, then add rooms and fittings as you gather the materials. Each fitting shows its cost and the bonus it gives you. Decor is only for looks.',goal:'A storage chest is a useful early improvement if you need more backpack space.',art:['skill','woodcutting']},
  hirelings:{towards:'A finite job can collect a quantity you need and stop when it’s finished, without spending the output for you.',title:'Workers',text:'Hire a worker and assign a job. Workers gather supplies while you do other things, but they need wages to keep working.',goal:'Choose a material you’re short of, check the wage and assign a worker to gather it.',art:['skill','farming']},
  research:{towards:'Completed studies can unlock recipes or give lasting improvements. Each project explains what changes before you commit the supplies.',title:'Scholarship',text:'Choose a research project and provide its cost to begin studying it. Available research slots limit how many projects can run at once.',goal:'Start with a useful study you can afford, then carry on with another activity while it progresses.',art:['item','rune']},
  museum:{title:'The museum',text:'Every creature you meet, beast you raise, relic you find and trophy you earn gets a spot here, once, by itself. You do not hand anything in.',towards:'Fill a whole wing and the curator gives you a small permanent bonus. The empty plinths are the hint.',goal:'Look for the wing closest to full and see what it is missing.'},
  collection:{title:'Your collection',text:'The real odds of eggs, rare boss drops and lucky finds, and how many tries you have had so far. Nothing here changes the odds; it just stops you guessing.',towards:'Useful when you are deciding whether one more fight is worth it.',goal:'Pick a rare drop and see how close you are to the usual number of tries.'},
  achievements:{title:'Achievements',text:'Milestones you reach just by playing: catches, kills, restorations and odder things. They tick themselves off.',towards:'Some come with a title you can wear.',goal:'Find the one closest to done.'},
- bestiary:{towards:'Research reveals weaknesses, loot, behaviour and creature stories, so it can help you prepare for later encounters.',title:'Your field guide',text:'Every victory helps you learn about the creature you fought. Select its field-guide entry to see what you know and what the next research stage will reveal.',goal:'Choose a creature you’ve met and check how close you are to its next entry.',art:['creature','lanternmoth']}
+ bestiary:{towards:'Each entry fills in a weakness, a drop, a habit or a story, so you know what you are walking into.',title:'Your field guide',text:'Every victory helps you learn about the creature you fought. Select its field-guide entry to see what you know and what its next entry will show.',goal:'Choose a creature you’ve met and check how close you are to its next entry.',art:['creature','lanternmoth']}
 });
 /* the first visit is three pictures and three short lines (owner, 6 Dec 2026: "Make the screen you're shown when you
    first go onto a new skill a lot easier to understand. Make it more visual and simple"): what you do, what it gives
@@ -34876,7 +34879,7 @@ const TIPS={
   carpentry:{tips:[[CARD,'Pick a recipe'],[GO,'Saws until you stop']]},
   magic:{tips:[['#view .spell.on','Ready one spell'],['#view .btn.primary[data-do="go"]','It casts by itself in fights']]},
   hunting:{tips:[[CARD,'Pick an animal'],[GO,'Hunts until you stop']]},
-  exploration:{tips:[[CARD,'Pick a walk'],[GO,'Walks until you stop']]},
+  exploration:{tips:[[CARD,'Pick a survey or walk'],[GO,'Works until it’s done']]},
   herbalism:{tips:[[CARD,'Pick a brew'],[GO,'Brews until you stop']]},
   enchanting:{tips:[['#view .ench-card[aria-pressed="true"],#view .ench-card','Pick what to do'],['#view .task-primary[data-do="enchant"]','Spends runes and a gem']]},
   sailing:{tips:[['#view .yard-hull.on','Build this ship'],['#view .need-link','Where each part’s materials come from','right']]},
@@ -35265,7 +35268,7 @@ const nextHtml = list => list.length ? `<section class="panel guide-next" aria-l
 const pageOf = e => { const nextI = e.ladder.findIndex(l => !l.done), sq = e.quest;
   const rows = e.ladder.map((l, i) => `<li class="${l.done ? 'done' : i === nextI ? 'next' : 'later'}"><span class="gl-dot" aria-hidden="true">${l.done ? '✓' : i + 1}</span><div><b>${l.done || i === nextI ? esc(l.name) : '???'}</b>${l.done || i === nextI ? `<small>${esc(l.text)}</small>` : ''}${i === nextI && e.known ? `<span class="gl-prog"><span class="bar"><i style="width:${e.pct}%"></i></span><em class="mono">${fmt(e.n)} / ${fmt(l.at)}</em></span>` : ''}</div>${l.done || (i === nextI && e.known) ? '' : `<em class="gl-at mono">${fmt(l.at)}</em>`}</li>`).join('');
   const act = e.kind === 'creature' ? (`<button class="btn primary" data-do="guide" data-a="${e.key}">${sq ? `Read it for ${esc(sq.giver)}` : 'Read the full page'}</button>${e.m && e.m.hl ? `<button class="btn" data-do="guidemat" data-a="creature" data-b="${esc(e.key)}">Hunt it</button>` : ''}${e.locked ? `<span class="tag">${ico('lock')} ${esc(e.need)}</span>` : ''}`) : e.locked ? `<span class="tag">${ico('lock')} ${esc(e.need)}</span>` : `<button class="btn primary" data-do="guidemat" data-a="${e.kind}" data-b="${esc(e.key)}">${esc((Q.guideRoute(e.kind, e.key) || {}).label || 'Go there')}</button>`;
-  const discovery=Q.studyDiscovery?.(e.kind,e.key),discoveryHtml=discovery&&e.known?`<p class="guide-discovery">${ico('book')} ${esc(discovery.text)} · ${fmt(discovery.left)} more Guide progress</p>`:'';
+  const discovery=Q.studyDiscovery?.(e.kind,e.key),discoveryHtml=discovery&&e.known?`<p class="guide-discovery">${ico('book')} ${esc(discovery.text)} · ${fmt(discovery.left)} more field-guide progress</p>`:'';
   return `<section class="panel guide-page ${e.filled >= e.total ? 'full' : ''}"><div class="gp-head"><span class="gp-art" data-kind="${e.kind}" data-key="${esc(e.key)}" data-locked="${e.locked || (e.kind === 'creature' && !e.known) ? 1 : 0}">${e.art(96)}</span><div><span class="k">${e.filled} of ${e.total} entries</span><h2>${esc(e.name)}</h2><small>${esc(e.sub)}</small></div></div>${sq ? `<p class="study-tag">${ico('quest')}${esc(sq.giver)} asks you to read this</p>` : ''}${discoveryHtml}${Q.ui.rareProgressHtml && e.known ? Q.ui.rareProgressHtml(e.kind, e.key) : ''}<ol class="guide-ladder">${rows}</ol><div class="btnrow">${act}</div></section>`; };
 const page0 = UI.V.bestiary;
 UI.guideSel = {};
@@ -35784,14 +35787,14 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
   const bossEntry = b => {
     const level = DQ.combatLvl(), required = b.boss.req, prep = DQ.openingCombatNeed?.(), supply = DQ.fightSupplyNeed?.();
     const done = !!S().towns?.[b.town]?.boss, available = level >= required && !prep && !supply;
-    const status = available ? (done ? 'Can rechallenge' : 'Can challenge') : 'Locked';
+    const status = available ? (done ? 'Can rematch' : 'Can challenge') : 'Locked';
     const line = (ok, text) => `<span class="bf-check ${ok ? 'met' : 'unmet'}"><span aria-hidden="true">${ok ? '&#10003;' : '&#8226;'}</span><span>${esc(text)}</span></span>`;
-    const checks = line(level >= required, `Combat ${required} required - yours ${level}`) + (prep ? line(false, prep.title || prep.detail) : '') + (supply ? line(false, supply.reason) : '');
+    const checks = line(level >= required, `Combat ${required} required · yours ${level}`) + (prep ? line(false, prep.title || prep.detail) : '') + (supply ? line(false, supply.reason) : '');
     const types = DQ.weakKnown?.(b) ? DQ.weakOf(b) : { weak: [], resist: [] }, names = xs => xs.map(k => D.DTYPES[k]?.name || k).join(' / ');
     const mine = DQ.myDtype?.(), weapon = b.id === 'hollowking' ? 'Weak spot changes each phase' : types.weak.includes(mine) ? 'Weapon matches weakness' : types.weak.length ? `Weak to ${names(types.weak)}` : 'No known weakness';
-    const heal = foodHeal(), target = Math.round(DQ.maxHp() * 2.5), food = `${DQ.fmt(heal)} / ${DQ.fmt(target)} healing advised${S().settings.autoEat ? '' : ' - auto-eat off'}`;
+    const heal = foodHeal(), target = Math.round(DQ.maxHp() * 2.5), food = `${DQ.fmt(heal)} / ${DQ.fmt(target)} healing advised${S().settings.autoEat ? '' : ' · auto-eat off'}`;
     const sp = b.boss.special, special = sp ? `${sp.name}: every ${sp.every} attacks` : 'No regular special attack';
-    const t = D.TOWN[b.town], next = D.TOWNS[t.idx + 1], payoff = done ? 'Defeated - rematch for loot' : next ? (DQ.townUnlocked(next.id) ? `${next.name} road already open` : `Victory opens ${next.name}`) : 'Victory completes the final town boss';
+    const t = D.TOWN[b.town], next = D.TOWNS[t.idx + 1], payoff = done ? 'Defeated · rematch for loot' : next ? (DQ.townUnlocked(next.id) ? `${next.name} road already open` : `Victory opens ${next.name}`) : 'Victory completes the final town boss';
     const tip = `${weapon}. ${food}. ${special}. Preparation is advice, not an entry requirement. ${payoff}.`;
     const advice = `<span class="bf-advice"><span class="bf-section-label">Preparation advice</span><span class="bf-prep-line">${ico('attack')}<span>${esc(weapon)}</span></span><span class="bf-prep-line">${ico('food')}<span>${esc(food)}</span></span><span class="bf-expanded bf-prep-line">${ico('clock')}<span>${esc(special)}</span></span></span>`;
     return { available, html: `<span class="bf-main"><span class="bf-portrait" aria-hidden="true">${DQ.monSprite(b, 56)}</span><span class="bf-copy"><span class="bf-heading"><b>${esc(b.boss.short || b.name)}</b><span class="bf-status ${available ? 'met' : 'unmet'}">${status}</span></span><span class="bf-checklist">${checks}</span><span class="bf-expanded bf-boss-stats">Boss Lv ${b.cl} - ${b.hp} HP - max hit ${b.max}</span></span></span>${advice}<span class="bf-payoff">${ico('map')}<span>${esc(payoff)}</span></span><span class="bf-compact-note" data-tip="text:${esc(tip)}">Preparation and payoff in details</span><span class="bf-detail">View boss details${done ? ' - defeated' : ''}</span>` };
@@ -59439,12 +59442,12 @@ Q.resumeAfterLoad=()=>{ensure();if(S().act?.kind==='train'&&!String(S().act.id).
 const set0=Q.setPet;Q.setPet=id=>{if(id&&(!D.PET[id]||!S().pets.owned[id]))return;set0(id);if(Q.fight){Q.fight.beastClock=0;Q.fight.beastId=id;}if(UI.view==='beastmastery')UI.render(false);};
 for(const [id,p]of Object.entries(D.BEAST_SPECIES))D.PET[id].text=`+${p.base*100}% ${({crit:'critical-hit chance',coin:'coin find',xpAll:'XP gain',boss:'boss damage'})[p.passive]}; bond milestones add up to 3 percentage points.`;
 const abilities0=Q.creatureAbilities;
-Q.creatureAbilities=id=>D.BOND_MILESTONES.map(lv=>({lv,name:lv===10?'Evolution':'Deepening bond',text:lv===10?`${Q.beastSpec(id)?.evolution} · final passive upgrade`:'Passive grows by 0.6 percentage points (named beasts grow gently).',open:Q.petLevel(id)>=lv}));
+Q.creatureAbilities=id=>D.BOND_MILESTONES.map(lv=>({lv,name:lv===10?'Evolution':'Deepening bond',text:lv===10?`${Q.beastSpec(id)?.evolution} · its bonus grows`:'Its bonus grows.',open:Q.petLevel(id)>=lv}));
 const petSprite0=Q.petSprite;
 Q.petSprite=(p,size=48,cls='')=>S().pets.owned[p.id]?.evolved&&Q.pixelArt?.hasCreature('evolved:'+p.id)?Q.artImage('creature','evolved:'+p.id,size,cls,Q.beastSpec(p.id).evolution):petSprite0(p,size,cls);
 const return0=UI.returnExtras;
 UI.returnExtras=sum=>{const rows=Object.entries(sum.beasts||{}).map(([id,b])=>`<li>${esc(D.PET[id]?.name||id)}: +${fmt(b.xp)} bond XP${b.to>b.from?` · bond ${b.from} → ${b.to}`:''}</li>`),events=(sum.beastEvents||[]).filter(e=>['capture','return','evolution','milestone'].includes(e.kind));return (return0?return0(sum):'')+((rows.length||events.length)?`<section class="beast-return"><h3>Your beasts grew too</h3><ul>${rows.join('')}${events.map(e=>`<li>${esc(e.text)}</li>`).join('')}</ul></section>`:'');};
-const activeCard=id=>{const p=D.PET[id],o=S().pets.owned[id],lv=Q.petLevel(id),next=D.BOND_XP[lv]||D.BOND_XP[MAX-1],xp=finite(o.bondXp),base=D.BOND_XP[lv-1],pct=lv===MAX?100:Math.min(100,100*(xp-base)/(next-base)),t=Q.beastTraining(id);return `<section class="panel beast-focus"><div class="beast-portrait">${Q.petSprite(p,96)}</div><div><span class="k">${S().pets.active===id?'Companion':'In its pen'} · Bond ${lv}/${MAX}</span><h2>${esc(o.evolved?Q.beastSpec(id).evolution:p.name)}</h2><p><b>Passive:</b> ${esc(Q.beastPassiveText(id))}</p><div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><small>${lv===MAX?'Bond complete':`${fmt(xp)} / ${fmt(next)} bond XP`}</small><div class="beast-milestones">${D.BOND_MILESTONES.map(n=>`<span class="tag ${lv>=n?'ok':''}" data-tip="text:Bond ${n}: ${n===10?'evolves · final upgrade':'passive upgrade'}">${lv>=n?'✓':'◇'} ${n}</span>`).join('')}</div><p class="sm dim">Wins share 25% of your earned combat XP. A drill takes 10 minutes and 1 ${esc(D.ITEMS[t.food]?.name||'cooked food')}; up to three queued.</p><div class="btnrow wrap">${S().pets.active!==id?`<button class="btn" data-do="setpet" data-a="${id}">Make companion</button>`:''}<button class="btn primary" data-do="beasttrain" data-a="${id}" ${t.ok?'':'disabled'}>${t.ok?`Queue a drill · +${t.xp} bond XP`:esc(t.reason)}</button></div></div></section>`;};
+const activeCard=id=>{const p=D.PET[id],o=S().pets.owned[id],lv=Q.petLevel(id),next=D.BOND_XP[lv]||D.BOND_XP[MAX-1],xp=finite(o.bondXp),base=D.BOND_XP[lv-1],pct=lv===MAX?100:Math.min(100,100*(xp-base)/(next-base)),t=Q.beastTraining(id);return `<section class="panel beast-focus"><div class="beast-portrait">${Q.petSprite(p,96)}</div><div><span class="k">${S().pets.active===id?'Companion':'In its pen'} · Bond ${lv}/${MAX}</span><h2>${esc(o.evolved?Q.beastSpec(id).evolution:p.name)}</h2><p><b>Passive:</b> ${esc(Q.beastPassiveText(id))}</p><div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><small>${lv===MAX?'Bond complete':`${fmt(xp)} / ${fmt(next)} bond XP`}</small><div class="beast-milestones">${D.BOND_MILESTONES.map(n=>`<span class="tag ${lv>=n?'ok':''}" data-tip="text:Bond ${n}: ${n===10?'evolves · its bonus grows':'its bonus grows'}">${lv>=n?'✓':'◇'} ${n}</span>`).join('')}</div><p class="sm dim">Wins share 25% of your earned combat XP. A drill takes 10 minutes and 1 ${esc(D.ITEMS[t.food]?.name||'cooked food')}; up to three queued.</p><div class="btnrow wrap">${S().pets.active!==id?`<button class="btn" data-do="setpet" data-a="${id}">Make companion</button>`:''}<button class="btn primary" data-do="beasttrain" data-a="${id}" ${t.ok?'':'disabled'}>${t.ok?`Queue a drill · +${t.xp} bond XP`:esc(t.reason)}</button></div></div></section>`;};
 UI.beastMode='beasts';UI.beastOwnedPage=0;UI.beastTargetPage=0;
 const oldPage=UI.V.beastmastery;
 UI.V.beastmastery=()=>{ensure();if(!Q.skillUnlocked('beastmastery'))return oldPage();const owned=D.PETS.filter(p=>S().pets.owned[p.id]),selected=owned.find(p=>p.id===UI.beastSelected)||owned.find(p=>p.id===S().pets.active)||owned[0],j=S().pets.expedition,tier=UI.beastTier||'basic',targets=Q.beastTargets(),sel=targets.find(p=>p.id===UI.beastTarget)||targets.find(p=>!S().pets.owned[p.id])||targets[0];
@@ -59495,7 +59498,7 @@ UI.V.farming=()=>{
  const cnt=(n,t)=>n?`<em class="est-count" aria-label="${n} ${t}">${n}<i>${t}</i></em>`:'';
  const routeCrop=D.CROP[UI.farmRoute],routeSeed=routeCrop&&!Q.have('seed_'+routeCrop.id)?`<div class="estate-route-target" data-farm-target="${routeCrop.id}">${Q.itemIco(D.ITEMS['crop_'+routeCrop.id])}<b>${esc(routeCrop.name)}</b><small>Farming ${routeCrop.lvl} · needs seeds before planting</small><button class="btn" data-do="route" data-a="seed_${routeCrop.id}">Get ${esc(routeCrop.name.toLowerCase())} seeds</button></div>`:'';
  const bg=A?A.url('farm-estate',A.farmEstateSprite):'';
- return `<div class="farm-estate" data-section="${UI.estateSection}"><section class="panel estate-controls"><div class="phead"><h2>Your farm</h2></div><div class="estate-section-tabs btnrow"><button class="btn ${['fields','seeds'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="fields" aria-pressed="${['fields','seeds'].includes(UI.estateSection)}">${Q.itemIco(D.ITEMS.crop_wheat)}<span><b>Crops & fields</b></span>${cnt(nRipe,'ripe')}</button><button class="btn ${['pens','animals'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="pens" aria-pressed="${['pens','animals'].includes(UI.estateSection)}">${Q.animalSprite(D.ANIMAL.cow,32)}<span><b>Livestock & pasture</b></span>${cnt(nProd,'to collect')}</button></div><div class="estate-mobile-tabs btnrow">${['fields','pens','seeds','animals'].map(k=>`<button class="btn sm ${UI.estateSection===k?'on':''}" data-do="estatesection" data-a="${k}" aria-pressed="${UI.estateSection===k}">${k==='animals'?Q.animalSprite(D.ANIMAL.cow,32):ico(({fields:'crop',pens:'barn',seeds:'seed'})[k])}${({fields:'Fields',pens:'Pens',seeds:'Seeds',animals:'Livestock'})[k]}${k==='fields'&&nRipe||k==='pens'&&nProd?`<em class="est-count">${k==='fields'?nRipe:nProd}</em>`:''}</button>`).join('')}</div><div class="estate-actions">${headerActions}</div></section><div class="estate-layout"><section class="panel estate-land"><div class="estate-scenery" style="background-image:url('${bg}')" role="img" aria-label="Farmhouse, pond, tilled fields and fenced pasture"></div><div class="estate-zones"><div class="estate-fields"><h3><span>Fields · ${Q.S.farm.plots.length} plots</span>${pager('fields',fp.p,fp.pages)}${buyPlot?.outerHTML||''}${buyPlot&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('plot'),{compact:true})}</span>`:''}</h3>${plots.outerHTML}</div><div class="estate-pasture"><h3><span>Pasture · ${Q.penCount()} of ${D.PEN_CAP.length} pens</span>${pager('pens',pp.p,pp.pages)}${buyPen?.outerHTML||''}${buyPen&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('pen'),{compact:true})}</span>`:''}</h3>${animals.querySelector('.pen-tabs')?.outerHTML||''}${pens.outerHTML}${animals.querySelector('.pen-expansion')?.outerHTML||''}</div></div></section><section class="panel estate-supplies">${UI.estateTab!=='seeds'&&!UI.farmMarket&&UI.farmSelHtml?UI.farmSelHtml():''}<h3 class="estate-supply-title">${UI.estateTab==='seeds'?'Seeds & planting':UI.farmMarket?'Livestock market':'Animal care'}</h3><div class="btnrow estate-supply-tabs"><button class="btn ${UI.estateTab==='seeds'?'on':''}" data-do="estatetab" data-a="seeds">Seeds & planting</button><button class="btn ${UI.estateTab==='animals'?'on':''}" data-do="estatetab" data-a="animals">Livestock</button></div>${UI.estateTab==='seeds'?`${routeSeed}${seeds&&seeds.children.length?seeds.outerHTML:'<div class="seeds-none"><p>No seeds yet. Shops in each town sell them.</p><button class="btn estate-buy-seeds" data-do="shopseeds">Buy seeds</button></div>'}${desktop&&UI.plotPickHtml?UI.plotPickHtml():''}${fieldActions}${settings?.outerHTML||''}${seeds&&seeds.children.length?'<button class="btn estate-buy-seeds" data-do="shopseeds">Buy seeds</button>':''}`:`${UI.farmMarket?`<button class="btn skill-route" data-do="farmcare">${Q.artImage('skill','farming',32)}<span>Back to animal care</span></button>${market?.outerHTML||''}${pager('market',mp,Math.ceil(marketItems.length/(innerWidth<=860?3:6)))}`:`${Q.S.farm.animals.length?'':'<p>Select an animal or visit the market to fill your pen.</p>'}<button class="btn skill-route" data-do="farmmarket">${Q.artImage('skill','farming',32)}<span>Livestock market</span></button>`}`}</section></div></div>`;
+ return `<div class="farm-estate" data-section="${UI.estateSection}"><section class="panel estate-controls"><div class="phead"><h2>Your farm</h2></div><div class="estate-section-tabs btnrow"><button class="btn ${['fields','seeds'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="fields" aria-pressed="${['fields','seeds'].includes(UI.estateSection)}">${Q.itemIco(D.ITEMS.crop_wheat)}<span><b>Crops & fields</b></span>${cnt(nRipe,'ripe')}</button><button class="btn ${['pens','animals'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="pens" aria-pressed="${['pens','animals'].includes(UI.estateSection)}">${Q.animalSprite(D.ANIMAL.cow,32)}<span><b>Livestock & pens</b></span>${cnt(nProd,'to collect')}</button></div><div class="estate-mobile-tabs btnrow">${['fields','pens','seeds','animals'].map(k=>`<button class="btn sm ${UI.estateSection===k?'on':''}" data-do="estatesection" data-a="${k}" aria-pressed="${UI.estateSection===k}">${k==='animals'?Q.animalSprite(D.ANIMAL.cow,32):ico(({fields:'crop',pens:'barn',seeds:'seed'})[k])}${({fields:'Fields',pens:'Pens',seeds:'Seeds',animals:'Livestock'})[k]}${k==='fields'&&nRipe||k==='pens'&&nProd?`<em class="est-count">${k==='fields'?nRipe:nProd}</em>`:''}</button>`).join('')}</div><div class="estate-actions">${headerActions}</div></section><div class="estate-layout"><section class="panel estate-land"><div class="estate-scenery" style="background-image:url('${bg}')" role="img" aria-label="Farmhouse, pond, tilled fields and fenced pasture"></div><div class="estate-zones"><div class="estate-fields"><h3><span>Fields · ${Q.S.farm.plots.length} plots</span>${pager('fields',fp.p,fp.pages)}${buyPlot?.outerHTML||''}${buyPlot&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('plot'),{compact:true})}</span>`:''}</h3>${plots.outerHTML}</div><div class="estate-pasture"><h3><span>Pasture · ${Q.penCount()} of ${D.PEN_CAP.length} pens</span>${pager('pens',pp.p,pp.pages)}${buyPen?.outerHTML||''}${buyPen&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('pen'),{compact:true})}</span>`:''}</h3>${animals.querySelector('.pen-tabs')?.outerHTML||''}${pens.outerHTML}${animals.querySelector('.pen-expansion')?.outerHTML||''}</div></div></section><section class="panel estate-supplies">${UI.estateTab!=='seeds'&&!UI.farmMarket&&UI.farmSelHtml?UI.farmSelHtml():''}<h3 class="estate-supply-title">${UI.estateTab==='seeds'?'Seeds & planting':UI.farmMarket?'Livestock market':'Animal care'}</h3><div class="btnrow estate-supply-tabs"><button class="btn ${UI.estateTab==='seeds'?'on':''}" data-do="estatetab" data-a="seeds">Seeds & planting</button><button class="btn ${UI.estateTab==='animals'?'on':''}" data-do="estatetab" data-a="animals">Livestock</button></div>${UI.estateTab==='seeds'?`${routeSeed}${seeds&&seeds.children.length?seeds.outerHTML:'<div class="seeds-none"><p>No seeds yet. Shops in each town sell them.</p><button class="btn estate-buy-seeds" data-do="shopseeds">Buy seeds</button></div>'}${desktop&&UI.plotPickHtml?UI.plotPickHtml():''}${fieldActions}${settings?.outerHTML||''}${seeds&&seeds.children.length?'<button class="btn estate-buy-seeds" data-do="shopseeds">Buy seeds</button>':''}`:`${UI.farmMarket?`<button class="btn skill-route" data-do="farmcare">${Q.artImage('skill','farming',32)}<span>Back to animal care</span></button>${market?.outerHTML||''}${pager('market',mp,Math.ceil(marketItems.length/(innerWidth<=860?3:6)))}`:`${Q.S.farm.animals.length?'':'<p>Select an animal or visit the market to fill your pen.</p>'}<button class="btn skill-route" data-do="farmmarket">${Q.artImage('skill','farming',32)}<span>Livestock market</span></button>`}`}</section></div></div>`;
 };
 /* Only the changing workspace transitions; task progress and the surrounding HUD keep running. */
 const switchSection=a=>{
@@ -60419,7 +60422,7 @@ const sheet = id => { const p = D.PET[id], o = S().pets.owned[id], lv = Q.petLev
     <p class="rs-passive">${trick ? '<strong>' + esc(trick.name) + '</strong> · ' + esc(trick.text) + '<br>' : ''}${esc(remaining)}</p>
     <div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
     <small class="rs-xp">${lv >= MAX ? 'Bond complete' : `${fmt(o.bondXp)} / ${fmt(next)} bond XP`}</small>
-    <div class="beast-milestones">${D.BOND_MILESTONES.map(n => `<span class="tag ${lv >= n ? 'ok' : ''}" data-tip="text:Bond ${n}: ${n === 10 ? 'evolves · final upgrade' : 'passive upgrade'}">${lv >= n ? '✓' : '◇'} ${n}</span>`).join('')}</div>
+    <div class="beast-milestones">${D.BOND_MILESTONES.map(n => `<span class="tag ${lv >= n ? 'ok' : ''}" data-tip="text:Bond ${n}: ${n === 10 ? 'evolves · its bonus grows' : 'its bonus grows'}">${lv >= n ? '✓' : '◇'} ${n}</span>`).join('')}</div>
     ${penRow(id)}
     <p class="sm dim rs-cost">${lv >= MAX ? 'This bond is complete.' : `1 ${esc(foodName)} a drill → +${t.xp} bond XP · 10 min each`}</p>
     ${lv >= MAX ? '' : drillRow(id)}
@@ -60491,7 +60494,7 @@ const ranchLR = () => {
     <div class="ranch-info">${UI.beastJourney ? UI.beastJourney(id) : ''}<p class="rs-passive">${trick ? '<strong>' + esc(trick.name) + '</strong> · ' + esc(trick.text) + '<br>' : ''}${esc(remaining)}</p>
     <div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
     <small class="rs-xp">${lv >= MAX ? 'Bond complete' : `${fmt(o.bondXp)} / ${fmt(next)} bond XP`}</small>
-    <div class="beast-milestones">${D.BOND_MILESTONES.map(n => `<span class="tag ${lv >= n ? 'ok' : ''}" data-tip="text:Bond ${n}: ${n === 10 ? 'evolves · final upgrade' : 'passive upgrade'}">${lv >= n ? '✓' : '◇'} ${n}</span>`).join('')}</div></div></div></div></section>`;
+    <div class="beast-milestones">${D.BOND_MILESTONES.map(n => `<span class="tag ${lv >= n ? 'ok' : ''}" data-tip="text:Bond ${n}: ${n === 10 ? 'evolves · its bonus grows' : 'its bonus grows'}">${lv >= n ? '✓' : '◇'} ${n}</span>`).join('')}</div></div></div></div></section>`;
   /* the list keeps its place across redraws (the page is rebuilt), and is brought round once to a newly picked beast (from a quest's Continue, say), never the page */
   const was = document.querySelector('#view .ranch-pens .pen-grid'), pend = ranchFix;
   ranchFix = { keep: was ? was.scrollTop : pend ? pend.keep : 0, reveal: (pend && pend.reveal) || UI.ranchShown !== id ? id : null }; UI.ranchShown = id;
@@ -60616,7 +60619,7 @@ if (page0) UI.V.beastmastery = () => { const h = page0(); const eggs = UI.hatche
   return h.includes('class="ranch-side">') ? h.replace('class="ranch-side">', 'class="ranch-side">' + eggs) : h; };
 /* one plain explanation of the three ways, as a pop-up (reference, not an action) and above the two finding pages */
 /* captures replaced the Trapper (owner, 26 Nov 2026, beast_capture.js) */
-const WAYS = [['Lucky finds', 'Rare egg from any skill or fight: 0.05% chance each action, 0.2% each victory. Odds: Guide → Collection.'], ['Capture', 'Catch a mythical beast in Beastmastery → Capture with the trap, net or halter that suits it and its bait. No egg: it goes straight to your pens.'], ['Fieldwork and fights', 'Each region’s wild beast can leave an egg in a wooden trap or after a victory.']];
+const WAYS = [['Lucky finds', 'Rare egg from any skill or fight: 0.05% chance each action, 0.2% each victory. Odds: Journal → Collection.'], ['Capture', 'Catch a mythical beast in Beastmastery → Capture with the trap, net or halter that suits it and its bait. No egg: it goes straight to your pens.'], ['Fieldwork and fights', 'Each region’s wild beast can leave an egg in a wooden trap or after a victory.']];
 UI.DO.eggways = () => Q.modal({ title: 'Where beasts come from', body:`<div class="egg-ways">${WAYS.map(([t, d], i) => `<div class="egg-way"><b>${i + 1}. ${t}</b><p>${d}</p></div>`).join('')}<p class="sm dim">Hatch times: wild 10 min · speckled 30 min · royal 1 hour.</p></div>`, actions: [{ label: 'Open the collection log', fn: () => { UI.colTab = 'eggs'; Q.go('collection'); } }, { label: 'Close', primary: true }] });
 /* the rail count for Beastmastery never counted eggs before; a waiting egg is not an action, so it still does not */
 })();
@@ -60788,7 +60791,7 @@ D.WORLD_EVENTS = [
       { id: 'no', label: 'Go the long way', run: () => 'A longer walk, and nothing lost. They are still out there.' }] },
   /* a raid: hold the town and one restored building is reinforced for good; the watch can always see it off */
   { id: 'raid', title: 'Something is coming', ic: 'attack', col: '#e0564f', auto: 'watch', ok: () => restored().length > 0 && !!topCreature() && !quiet(),
-    make: () => { const kind = topCreature().name.toLowerCase(), m = foe('ev_raider', `Rampaging ${kind}`, 2.2, 1.2), open = restored().map(([id]) => id).filter(id => !DQ.fortified(id)), site = open.length ? pick(open) : null;
+    make: () => { const kind = topCreature().name.toLowerCase(), m = foe('ev_raider', `Rampaging ${kind}`, 2.2, 1.2), open = restored().map(([id]) => id).filter(id => !DQ.fortified(id) && D.PROJECTS[id] && D.PROJECTS[id].fx), /* only a building whose bonus the reinforcement can raise (the well and inn keep theirs elsewhere) */ site = open.length ? pick(open) : null;
       return { mon: m.id, site, text: `A ${kind}, bigger than it has any right to be, is heading for ${D.TOWN[S().town].name}. The watch has a bell and a strong opinion about running.` }; },
     choices: ev => [{ id: 'fight', fight: true, label: 'Defend the town', can: ready, why: readyWhy(), sub: `Lv ${D.MON[ev.mon].cl}${ev.site ? ` · win: ${short(ev.site)} reinforced for good (its bonus +50%)` : ''}`, run: e => ({ fight: e.mon, start: 'You grab your gear and head for the gate.',
         won: () => { const c = scale(120, e.town); DQ.addCoins(c); DQ.museumCurio && DQ.museumCurio('raid'); if (e.site && S().projects[e.site]) { kept().fort[e.site] = townOf(e.town); delete (S().damaged || {})[e.site]; DQ.fxDirty && DQ.fxDirty(); return `You drove it off. They reinforced ${short(e.site)} in your honour, and paid ${fmt(c)} coins.`; } return `You drove it off. The town paid ${fmt(c)} coins.`; },
@@ -60800,7 +60803,7 @@ D.WORLD_EVENTS = [
       const offer = r ? { kind: 'recipe', id: r.id, cost: scale(250) } : egg ? { kind: 'egg', id: egg, cost: scale(500) } : (g => ({ kind: 'gem', id: g, cost: Math.round(D.ITEMS[g].val * 1.2) }))(DQ.weighted(D.GEM_WEIGHTS));
       if (offer.kind === 'recipe' && DQ.hearRecipe) DQ.hearRecipe(offer.id);
       return { offer, text: 'A merchant has stopped to water her mule. She has one thing you will not find in any shop, and a mule who bites.' }; },
-    choices: ev => { const o = ev.offer || {}, nm = o.kind === 'recipe' ? `the ${(D.ITEMS[o.id] || {}).name || 'secret'} recipe` : o.kind === 'egg' ? `a ${DQ.eggKind ? DQ.eggKind(o.id).name.toLowerCase() : 'beast egg'}` : `a ${(D.ITEMS[o.id] || {}).name.toLowerCase()}`;
+    choices: ev => { const o = ev.offer || {}, nm = o.kind === 'recipe' ? `the ${(D.ITEMS[o.id] || {}).name || 'secret'} recipe` : o.kind === 'egg' ? DQ.aN(DQ.eggKind ? DQ.eggKind(o.id).name.toLowerCase() : 'beast egg') : DQ.aN(((D.ITEMS[o.id] || {}).name || '').toLowerCase());
       return [{ id: 'buy', label: `Buy ${nm}`, sub: `${fmt(o.cost)} coins · ${o.kind === 'recipe' ? 'yours to make for good' : o.kind === 'egg' ? 'hatches at your ranch' : 'for jewellery'}`, can: () => S().coins >= o.cost, why: coinsWhy(o.cost),
         run: e => { const x = e.offer; if (x.kind === 'recipe' && DQ.recipeKnown(x.id)) return 'You already know that one. She sells you the paper anyway, for nothing.'; pay(x.cost);
           if (x.kind === 'recipe') DQ.learnRecipe(x.id); else if (x.kind === 'egg') DQ.awardPet(x.id); else DQ.give(x.id, 1); DQ.museumCurio && DQ.museumCurio('merchant'); return `Bought ${nm}. The mule bit you anyway.`; } },
@@ -61249,7 +61252,7 @@ UI.V.hirelings=()=>{
  const req=UI.workerRequest,src=req&&Q.workerSource(w,req.item),need=req&&(req.type==='project'?Q.projectNeed(req.id)[req.item]:(D.RECIPES[req.id]?.in[req.item]||0)*(UI.workerBatches||1)),missing=Math.max(0,(need||0)-(req?Q.have(req.item):0));
  const request=req?`<div class="worker-request">${req.type==='recipe'?`<div class="btnrow"><span>Recipe batches</span>${[1,5,10].map(n=>`<button class="btn sm ${(UI.workerBatches||1)===n?'on':''}" data-do="workerbatches" data-a="${n}">${n}</button>`).join('')}</div>`:''}<b>${esc(Q.itemDiscovered(req.item)?D.ITEMS[req.item]?.name:'Undiscovered ingredient')} · ${missing} more needed</b><small>${esc(req.type==='project'?D.PROJECTS[req.id]?.name:D.RECIPES[req.id]?.name)}</small>${src&&missing?`<button class="btn primary" data-do="workerfill" data-a="${w.id}" data-b="${req.type}|${req.id}|${req.item}">Gather ${missing} more</button>`:`<span>${missing?'Choose a worker who can gather this material.':'You already have enough.'}</span>`}</div>`:'';
  const job=w.job||w.jobComplete,status=job?`<p data-b="workerjob:${w.id}" class="worker-job-status ${w.jobComplete?'ok':''}" role="status">${w.jobComplete?'✓ Complete · wages stopped':'Finite job'}: ${fmt(job.done)} / ${fmt(job.target)} ${esc(D.ITEMS[job.item].name)}${job.label?` · ${esc(job.label)}`:''}</p>`:'';
- const controls=w.skill==='farming'?'<small class="worker-guide-rate">Farmhands earn ¼ Guide progress from harvests and produce; personal Farming XP is unchanged.</small>':`<div class="worker-job-controls"><label for="worker-quantity">Additional quantity</label><input id="worker-quantity" type="number" min="1" max="1000000" step="1" value="${UI.workerQuantity||25}" aria-label="Additional worker quantity"><button class="btn" data-do="workerfinite" data-a="${w.id}" ${w.task?'':'disabled'}>Gather this much, then rest</button>${w.job?`<button class="btn sm" data-do="workerendless" data-a="${w.id}">Switch to unrestricted</button>`:''}</div><small>Choose an assignment, then set a fixed extra quantity. Bonus output counts; later spending does not extend it. Output goes to the bank.</small>`;
+ const controls=w.skill==='farming'?'<small class="worker-guide-rate">Farmhands earn ¼ field-guide progress from harvests and produce; personal Farming XP is unchanged.</small>':`<div class="worker-job-controls"><label for="worker-quantity">Additional quantity</label><input id="worker-quantity" type="number" min="1" max="1000000" step="1" value="${UI.workerQuantity||25}" aria-label="Additional worker quantity"><button class="btn" data-do="workerfinite" data-a="${w.id}" ${w.task?'':'disabled'}>Gather this much, then rest</button>${w.job?`<button class="btn sm" data-do="workerendless" data-a="${w.id}">Switch to unrestricted</button>`:''}</div><small>Choose an assignment, then set a fixed extra quantity. Bonus output counts; later spending does not extend it. Output goes to the bank.</small>`;
  const box=document.createElement('template');box.innerHTML=h;
  if(innerWidth>860){const board=box.content.querySelector('.worker-board'),support=document.createElement('div');support.className='worker-support';support.innerHTML=`<section class="panel worker-planner"><h3>${esc(w.name)} · job target</h3>${status}${request}${controls}</section>`;if(board){board.before(support);support.appendChild(board);}}
  else box.content.querySelector('.worker')?.insertAdjacentHTML('beforeend',status+request+controls);
@@ -61387,7 +61390,7 @@ UI.V.settings=()=>{
  const backupHtml=backupList?.outerHTML||UI.emptyState('chest', 'The chest is empty and suspiciously tidy.', 'No automatic backups yet. Your recent backups on this device will appear here.', 'sm');backupList?.remove();
  const autosave=save?.querySelector('.phead small')?.textContent||'';
  const saveCards=[card('Backup & transfer',`<p class="sm dim">${esc(autosave)}</p>`+body(save)+'<div class="btnrow wrap"><button class="btn" data-do="copystring">Copy save string</button><button class="btn" data-do="pastestring">Import save string</button></div>'),card('Automatic backups',backupHtml),card('Start over','<p>Make a backup before starting a new hero.</p>'+danger,'settings-danger')];
- const shortcuts=get('Shortcuts');shortcuts?.querySelector('.keys')?.insertAdjacentHTML('beforeend','<dt><kbd>Enter</kbd> or <kbd>Esc</kbd></dt><dd>Continue from Welcome Back</dd><dt><kbd>V</kbd> / <kbd>G</kbd></dt><dd>Village / Guide</dd>');
+ const shortcuts=get('Shortcuts');shortcuts?.querySelector('.keys')?.insertAdjacentHTML('beforeend','<dt><kbd>Enter</kbd> or <kbd>Esc</kbd></dt><dd>Continue from Welcome Back</dd><dt><kbd>V</kbd> / <kbd>G</kbd></dt><dd>Town projects / Field guide</dd>');
  const tools=card('Testing & artwork',body(get('Playtest'))+body(get('Art showcase'))+dev);
  const helpCards=[card('Keyboard shortcuts',body(shortcuts)),card('About Idlewick',body(about)),tools];
  for(const[name,p]of panels)if(!used.has(name))helpCards.push(card(esc(name),body(p)));
@@ -62246,7 +62249,7 @@ const homeGlance = () => {
  /* a checklist step (boss_checklist.js): its first open item is the main action, then Skip; the list sits in the card */
  const todo = next.checklist && next.checklist.items.find(i => !i.done && i.action);
  const button = next.checklist ? `${todo ? `<button class="btn primary" data-do="${todo.action.do}" data-a="${esc(todo.action.a)}">${esc(todo.key === 'armour' || todo.key === 'ability' ? todo.label : todo.action.text)}</button>` : ''}<button class="btn" data-do="bossprepskip" data-a="${esc(next.a || '')}">Skip checks</button>`
-   : `<button class="btn primary" data-do="${next.action}" data-a="${esc(next.a || '')}" data-b="${esc(next.b || '')}">${next.action === 'qstart' ? DQ.acceptLabel(next.a) /* every acceptance says Accept quest (27 Nov 2026 audit) */ : esc(next.title)}</button>`;
+   : `<button class="btn primary" data-do="${next.action}" data-a="${esc(next.a || '')}" data-b="${esc(next.b || '')}">${next.action === 'qstart' ? DQ.acceptLabel(next.a) /* every acceptance says Accept quest (27 Nov 2026 audit) */ : esc(next.label || next.title)}</button>`;
  const count = S().inbox?.length || 0;
  const local = (town.id !== 'willowbrook' || S().q.goblin_menace?.s === 'done') && Q.closestRestoration();
  /* decisions waiting: one sign on Home that opens the first (Q.homeDecisionsHtml) */
@@ -62562,13 +62565,13 @@ Q.combatSupplyStep=()=>{
   if(state==='ready')return {title:'Collect your mining pick',detail:'Mine copper for your own Magic supplies.',action:'qclaim',a:q.id};
   if(state==='active'){const o=q.obj.find((o,i)=>Q.objProg(q,S().q[q.id],i)<o.n);
    if(o?.ev==='chop')return {title:o.label,detail:'Earn your pickaxe, then mine copper for Magic.',action:'journeytask',a:'wood',b:o.key};
-   if(o?.ev==='kill'&&held>=20)return {title:o.label,detail:'You have casting supplies for the mine. Earn your pickaxe, then make runes in Magic.',action:'huntquest',a:o.key};
+   if(o?.ev==='kill'&&held>=20)return {title:o.label,detail:'You have runes to spare. Earn your pickaxe, then make more in Magic.',action:'huntquest',a:o.key};
   }
  }
  if(held>=20)return null;
  if(style==='ranged'&&!(D.SHOPS[S().town]||[]).includes(id)){
   const local=(D.SHOPS[S().town]||[]).find(k=>D.ITEMS[k]?.slot==='ammo'&&Q.canEquip(k).ok);
-  if(local){id=local;held=Q.have(id);}else return {title:'Find '+D.ITEMS[id].name.toLowerCase(),detail:'The source route shows where these arrows are available and keeps a return link.',action:'route',a:id};
+  if(local){id=local;held=Q.have(id);}else return {title:((Q.findVerb&&Q.findVerb(id))||'Find')+' '+D.ITEMS[id].name.toLowerCase(),detail:'Here’s where to get them.',action:'route',a:id};
  }
  const recipe=Object.values(D.RECIPES).filter(r=>r.out[id]).sort((a,b)=>b.out[id]/b.t-a.out[id]/a.t).find(r=>Q.skillUnlocked(r.skill)&&Q.lvl(r.skill)>=r.lvl&&!Q.recipeGate?.(r)&&Q.recipeDiscovered(r)&&Q.canMake(r));
  if(recipe)return {title:'Make '+D.ITEMS[id].name.toLowerCase(),detail:Q.fmt(held)+' left. You have the supplies to make another batch.',action:'journeytask',a:'recipe',b:recipe.id};
@@ -62578,7 +62581,7 @@ Q.combatSupplyStep=()=>{
    if(src?.id&&src.skill&&Q.skillUnlocked(src.skill)&&Q.lvl(src.skill)>=(src.lvl||1))return {title:'Gather '+D.ITEMS[missing[0]].name.toLowerCase()+' for runes',detail:Q.have(missing[0])+' / '+missing[1]+'. Inscribe a batch in Magic instead of buying casting supplies.',action:'journeytask',a:src.kind,b:src.id};
    if(src?.skill==='mining'&&!Q.skillUnlocked('mining')){
     const q=D.QM.miners_pick,state=Q.questState(q);
-    if(state==='new'||state==='ready')return {title:state==='new'?'Learn to mine your rune materials':'Collect your mining pick',detail:'A pickaxe opens copper for your first player-made runes.',action:state==='new'?'qstart':'qclaim',a:q.id};
+    if(state==='new'||state==='ready')return {title:state==='new'?'Learn to mine your rune materials':'Collect your mining pick',detail:'A pickaxe gets you copper, and copper makes runes.',action:state==='new'?'qstart':'qclaim',a:q.id};
    }
   }
  }
@@ -65689,7 +65692,7 @@ UI.fightSupplyEntry = () => {
   const need = DQ.fightSupplyNeed();
   if (!need) return '';
   const name = D.ITEMS[need.item].name;
-  return `<div class="fight-supply" role="status"><span>${esc(need.reason)}</span><button type="button" class="btn sm" data-do="${need.equip ? 'combatequip' : 'route'}" data-a="${need.item}">${need.equip ? 'Equip ' + esc(name.toLowerCase()) : 'Find ' + (need.item === 'rune' ? 'runes' : 'arrows')}</button></div>`;
+  return `<div class="fight-supply" role="status"><span>${esc(need.reason)}</span><button type="button" class="btn sm" data-do="${need.equip ? 'combatequip' : 'route'}" data-a="${need.item}">${need.equip ? 'Equip ' + esc(name.toLowerCase()) : ((DQ.findVerb && DQ.findVerb(need.item)) || 'Find') + ' ' + (need.item === 'rune' ? 'runes' : 'arrows')}</button></div>`;
 };
 UI.DO.routefight = id => {
   const route = UI.routeSource, m = D.MON[id];
@@ -66666,7 +66669,7 @@ Q.KIND_EXT.capture = {
       Q.take(K.tool, 1);
       Q.awardPet(pid(m.id), { hatched: true, quiet: true, via: 'caught' }); if (S().pets.owned[pid(m.id)]) S().pets.owned[pid(m.id)].caught = Date.now(); if (Q.migrateBeasts) Q.migrateBeasts(S());
       C.kept = (C.kept || 0) + 1; S().stats.captures = (S().stats.captures || 0) + 1; Q.qev('capture', m.id);
-      const p = D.PET[pid(m.id)], text = `You caught a ${m.name.toLowerCase()} alive in your ${D.ITEMS[K.tool].name.toLowerCase()}. It is in your pens.`;
+      const p = D.PET[pid(m.id)], text = `You caught ${DQ.aN(m.name.toLowerCase())} alive in your ${D.ITEMS[K.tool].name.toLowerCase()}. It is in your pens.`;
       event('capture', pid(m.id), text);
       if (!Q.sim.on) { Q.log(text, 'quest'); Q.sfx && Q.sfx('gem');
         Q.notify({ kind: 'unlock', key: 'capture:' + m.id, art: { kind: 'creature', id: m.id }, icon: 'paw', col: p ? p.col : '#d08a5a', title: `Caught: ${m.name}`, text: `In your pens. As your companion, ${p ? p.text.charAt(0).toLowerCase() + p.text.slice(1) : 'it gives a small bonus'}.`, sound: false, burst: true, ttl: 9000,
@@ -69224,7 +69227,7 @@ D.DEPTH_METHODS = {
   research: [M('close', 'Close reading', 40, -.20, 0, 1.2, 1, 'Every footnote, twice.'), M('skim', 'Skimming', 50, .25, 0, .8, 1, 'Chapter headings and the index.'), M('crossref', 'Cross-referencing', 90, -.10, .12, 1, 1, 'Slower, and now and then a study counts twice.')],
   sailing: [M('cargo', 'Cargo runs', 20, -.15, .10, .9, 1, 'A full hold sails slower.'), M('trawl', 'Deep-sea trawl', 70, 0, .08, .85, .8, 'Drag a net behind you all the way.'), M('stars', 'Sail by the stars', 80, -.15, 0, 1.1, 2.5, 'The long way round, at night.')],
   exploration: [M('digs', 'Digs', 30, -.15, .05, 1, 2, 'Bring a spade and dig where it looks odd.'), M('paths', 'Hidden paths', 50, .15, 0, .85, .6, 'Short cuts. You see less.'), M('carto', 'Cartographer’s walk', 80, -.10, 0, 1.15, 1.5, 'Measure every step.')],
-  beastmastery: [M('gentle', 'Gentle training', 10, -.15, 0, 1.15, 1, 'Short words, warm hands.'), M('coax', 'Patient coaxing', 70, -.10, .10, 1, 1, 'Wait it out. Now and then a session counts twice.')],
+  beastmastery: [M('gentle', 'Gentle training', 10, -.15, 0, 1.15, 1, 'Short words, warm hands.'), M('coax', 'Patient coaxing', 70, -.10, .10, 1, 1, 'Wait it out. Now and then a capture try counts twice.')],
   melee: [M('footwork', 'Footwork drills', 10, .15, 0, .85, 1, 'Light and quick on the yard.', 'drill'), M('heavy', 'Heavy drills', 20, -.15, 0, 1.15, 1, 'A weighted practice blade.', 'drill')],
   ranged: [M('quick_nock', 'Quick nocks', 10, .15, 0, .85, 1, 'Loose as fast as you can draw.', 'drill'), M('long_draw', 'Long draws', 20, -.15, 0, 1.15, 1, 'Hold at full draw and breathe.', 'drill')],
   magic: [M('careful_alch', 'Careful transmuting', 20, -.15, 0, 1.15, 1, 'Mind every word of the formula.', 'alch'), M('quick_alch', 'Quick transmuting', 50, .15, 0, .85, 1, 'Gabble it and hope.', 'alch')],
@@ -69439,15 +69442,15 @@ D.DEPTH = {
     st(90, 'Legend sites', 'legend', 'Digging in a region’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your name on the map', 'own', 'Pick your region: there you find rare things twice as often and are 10% more likely to get double finds.')],
   beastmastery: [
-    st(10, 'Training choices', 'method', 'Gentle training: 15% more XP from training and captures, but 15% slower.', 'gentle'),
+    st(10, 'Training choices', 'method', 'Gentle training: 15% more XP from capture tries, but 15% slower.', 'gentle'),
     st(20, 'Capture by weather', 'cond', 'Each beast comes out in one weather or hour. Then: double XP +15%.'),
     st(30, 'Stronger bonds', 'have', 'Your beasts\' bonuses are 15% stronger.', { unl: 'Beast bonuses +15%' }),
     st(40, 'Skilled beasts', 'have', 'Skilled beasts can be caught.', { unl: 'Skilled beasts' }),
-    st(50, 'Wild gatherings', 'event', 'Beasts gather: double XP for a few sessions and a small gift.'),
-    st(60, 'Beast jobs', 'commission', 'A job from someone you know: a number of training sessions or capture tries.'),
-    st(70, 'Patient coaxing', 'method', 'Patient coaxing: 10% slower, but each session has a 10% chance to pay its XP twice.', 'coax'),
+    st(50, 'Wild gatherings', 'event', 'Beasts gather: double XP for a few capture tries and a small gift.'),
+    st(60, 'Beast jobs', 'commission', 'A job from someone you know: a number of capture tries.'),
+    st(70, 'Patient coaxing', 'method', 'Patient coaxing: 10% slower, but each capture try has a 10% chance to pay its XP twice.', 'coax'),
     st(80, 'Master beasts', 'have', 'Master beasts can be caught.', { unl: 'Master beasts' }),
-    st(90, 'Sanctuary records', 'record', 'How many sessions and tries you have put into each beast.'),
+    st(90, 'Sanctuary records', 'record', 'How many capture tries you have put into each beast.'),
     st(99, 'Your bloodline', 'own', 'Pick one beast: with it you are 10% more likely to get double XP.')],
   /* Athleticism (js/athletics_data.js): every step is something the gauntlet already opens at that level */
   athletics: [
@@ -69504,7 +69507,7 @@ D.DEPTH_SKILL_NAME = sk => (D.SK[sk] || {}).name || sk;
    "Doubles your catch for 6 more casts") */
 D.DEPTH_WORDS = { fishing: ['catch', 'casts'], woodcutting: ['logs', 'swings'], mining: ['ore', 'swings'], thieving: ['coins', 'lifts'], farming: ['harvest', 'harvests'], hunting: ['drops', 'catches'],
   cooking: ['dishes', 'batches'], smithing: ['pieces', 'heats'], crafting: ['pieces', 'pieces'], carpentry: ['pieces', 'jobs'], herbalism: ['brews', 'batches'], enchanting: ['pieces', 'workings'],
-  research: ['XP', 'studies'], sailing: ['loot', 'voyages'], exploration: ['finds', 'walks'], beastmastery: ['XP', 'sessions'], athletics: ['XP', 'laps'], melee: ['XP', 'drills'], ranged: ['XP', 'drills'], magic: ['XP', 'casts'] };
+  research: ['XP', 'studies'], sailing: ['loot', 'voyages'], exploration: ['finds', 'walks'], beastmastery: ['XP', 'capture tries'], athletics: ['XP', 'laps'], melee: ['XP', 'drills'], ranged: ['XP', 'drills'], magic: ['XP', 'casts'] };
 const words = sk => D.DEPTH_WORDS[sk] || ['yield', 'actions'];
 const rarePhrase = sk => MAKERS_SET.has(sk) ? 'Chance of a masterwork' : 'Chance of finding a rare';
 const A_DOUBLE = new Set(['catch', 'harvest']);
@@ -69887,7 +69890,7 @@ const killablesFor = sk => { const own = killables(sk); if (own.length) return o
 DQ.depthKillables = killables;
 const countJob = sk => sk === 'thieving' ? { what: 'clean lifts', n: 25 + Math.floor(lvl(sk) / 3), xpEach: Math.max(8, ...((D.NODES.thieve || []).filter(n => n.lvl <= lvl(sk)).map(n => n.xp))) * .6 }
   : sk === 'research' ? { what: 'studies finished', n: 3 + Math.floor(lvl(sk) / 30), xpEach: (DQ.researchXp && D.TECH && D.TECH.field_notes ? DQ.researchXp(D.TECH.field_notes) : 60) * .6 }
-  : { what: 'training sessions or capture tries', n: 12 + Math.floor(lvl(sk) / 5), xpEach: 6 * (5 + lvl(sk) * .35) * .6 };
+  : { what: 'capture tries', n: 12 + Math.floor(lvl(sk) / 5), xpEach: 6 * (5 + lvl(sk) * .35) * .6 };
 /* a new order, chosen without dice: the next one in turn from what you can do now */
 const makeOrder = sk => { const c = CFG[sk]; if (!c || !c.comm) return null; const f = giverFor(sk); if (!f) return null; const z = Z(), done = z.orders[sk] || 0, L = lvl(sk);
   const base = { giver: f.n, at: GT(), done: 0 };
@@ -72583,7 +72586,7 @@ if (DQ.depthCycle) { const c0 = DQ.depthCycle; DQ.depthCycle = (a, made, extra) 
 (DQ.killHooks = DQ.killHooks || []).push(() => { const st = DQ.weaponStyle ? DQ.weaponStyle() : 'melee'; if (BY[st]) DQ.legend7Tick(st); DQ.legend7Tick('veteran'); });
 /* the level that opens each is announced like any unlock */
 const unl = (sk, text) => { if (!D.UNL || !D.SK[sk]) return; ((D.UNL[sk] = D.UNL[sk] || {})[D.LEGEND7.lvl] = D.UNL[sk][D.LEGEND7.lvl] || []).push(text); };
-const PER = { study: 'study', session: 'session or capture try', win: 'win', lap: 'lap' };
+const PER = { study: 'study', session: 'capture try', win: 'win', lap: 'lap' };
 const WITH = { melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' };
 for (const x of D.LEGENDS7) for (const sk of x.skills) unl(sk, x.key === 'veteran' ? 'A legendary find: every win is a 0.05% chance once Defence and Health reach 80' : `A legendary find: every ${PER[x.per]}${WITH[x.key] ? ` with ${WITH[x.key]}` : ''} is a 0.05% chance`);
 /* the count you can see: a chip on the skill's page, and the old fighter's on the board sheet */
@@ -72920,7 +72923,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
     case 'thieving':
       return Q.lvl(skill) < 20 ? lead('A watched mark grows wary. Switch to another while attention cools, and compare the success chance on each card.') : '';
     case 'melee':
-      return kind === 'drill' && Q.lvl(skill) < 15 ? lead('Try a counter on a creature you have met. Compare damage types in the Field Guide.', action('Read Field Guide', 'go', 'bestiary')) : '';
+      return kind === 'drill' && Q.lvl(skill) < 15 ? lead('Try a counter on a creature you have met. Compare damage types in the field guide.', action('Read field guide', 'go', 'bestiary')) : '';
     case 'ranged':
       return kind === 'drill' && Q.lvl(skill) < 15 ? lead('Use the range to learn a shot without spending arrows. Equip your quiver when you head into a fight.', action('Open equipment', 'go', 'character')) : '';
     case 'farming':
@@ -72930,7 +72933,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
     case 'mining':
       if (id !== 'copper') return '';
       return lead('Smelt copper into bronze for gear, or turn it into casting supplies in Magic.',
-        recipe('Smelt a bronze bar', Object.values(D.RECIPES).find(r => r.ev === 'smelt' && r.out.bar_bronze)?.id), recipe('Make copper runes', 'craft_runes'));
+        recipe('Smelt a bronze bar', Object.values(D.RECIPES).find(r => r.ev === 'smelt' && r.out.bar_bronze)?.id), recipe('Make Arcane runes', 'craft_runes'));
     case 'smithing':
       if (D.RECIPES[id]?.out.bar_steel) return lead('Shared heat casts 3 steel bars from 3 iron ore and 4 coal, saving 2 coal per batch. Each fine input adds 3 percentage points to the masterwork roll and each prize input adds 8, up to 20 points.',
         id === 'smelt_shared_heat' ? '' : recipe('View shared-heat steel', 'smelt_shared_heat'));
@@ -73256,7 +73259,7 @@ UI.DO.voyagefit = fit => {
     const price = quote && quote.sell>quote.buy ?
       `Buy cloth at ${Q.esc(quote.source.name)} for ${quote.buy} coins per bale. Sell here for ${quote.sell}. Load up to ${quote.bales}.` :
       'No profitable cloth run here yet. Your purse stays safe.';
-    const info = mode==='trade' ? price : mode==='explore' ? 'Look for wildlife, local accounts and lost cooking recipes. Finds go into your Field Guide, Journal or recipe book.' : 'Bring home local materials. A rare local find can also turn up.';
+    const info = mode==='trade' ? price : mode==='explore' ? 'Look for wildlife, local accounts and lost cooking recipes. Finds go into your field guide, Journal or recipe book.' : 'Bring home local materials. A rare local find can also turn up.';
     const buttons = Object.entries(modes).map(([key,label])=>`<button class="btn sm ${key===mode?'on':''}" aria-pressed="${key===mode}" data-do="voyagemode" data-a="${id}" data-b="${key}" ${Q.act?.kind==='sail'&&Q.act.id===id?'disabled':''}>${label}</button>`).join('');
     return `<div><p>${Q.esc(chart[coast(id)]?.[0] || choice.name)} · ${Q.esc(hull()?.[1] || 'Skiff')}</p><nav class="btnrow">${buttons}</nav><p>${info}</p></div>`+extra;
   };
@@ -73288,7 +73291,7 @@ UI.DO.voyagefit = fit => {
       const recipe = D.SECRET_RECIPES.find(r=>r.skill==='cooking' && r.event && r.lvl<=Q.lvl('cooking') && !Q.recipeKnown(r.id));
       const notes = Q.S.shoreNotes ||= {};
       const choices = [];
-      if (animal) choices.push(()=>{ seen[animal.id]=true; Q.journal('discovery', 'Spotted '+animal.name+' ashore at '+v.name+'. Its sighting is in the Field Guide.', 'paw'); });
+      if (animal) choices.push(()=>{ seen[animal.id]=true; Q.journal('discovery', 'Spotted '+animal.name+' ashore at '+v.name+'. Its sighting is in the field guide.', 'paw'); });
       if (recipe) choices.push(()=>Q.learnRecipe(recipe.id));
       if (!notes[v.id]) choices.push(()=>{ notes[v.id]=true; Q.journal('discovery',v.name+' · '+v.blurb,'book'); });
       if (choices.length) Q.pick(choices)();

@@ -249,7 +249,7 @@ DQ.prepAdvice = (monId, fc) => {
       if (spells.length && !(readied && weak.includes(D.SPELL_EL[readied.id]))) {
         const known = spells.filter(x => DQ.lvl('magic') >= x.lvl).sort((a, b) => b.lvl - a.lvl)[0], sp = known || spells.slice().sort((a, b) => a.lvl - b.lvl)[0];
         const el = D.DTYPES[D.SPELL_EL[sp.id]].name.toLowerCase(), runes = DQ.have('rune'), enough = runes >= sp.runes * 30;
-        spellFix = !known ? { key: 'weak', title: `Train Magic to ${sp.lvl} for a ${el} spell`, text: `${who} is weak to ${el}. Magic ${DQ.lvl('magic')} / ${sp.lvl}.`, action: 'go', a: 'magic' }
+        spellFix = !known ? { key: 'weak', title: `Train Magic to ${sp.lvl} for ${DQ.aN(el)} spell`, text: `${who} is weak to ${el}. Magic ${DQ.lvl('magic')} / ${sp.lvl}.`, action: 'go', a: 'magic' }
           : { key: 'weak', title: `Ready ${sp.name}`, text: `${who} is weak to ${el}. Your spell casts beside any weapon. ${enough ? `You have ${fmt(runes)} runes (${sp.runes} a cast).` : `You have ${fmt(runes)} runes; a long fight can use ${fmt(sp.runes * 30)} or more. The shop sells Arcane runes.`}`, action: enough ? 'boardspell' : 'go', a: enough ? sp.id : 'shop' };
       }
       if (have) out.push({ key: 'weak', title: `Switch to your ${D.ITEMS[have].name.toLowerCase()}`, text: `${who} is weak to ${name}: ${pctUp(DQ.typeMult(m, 'weak'))} damage per hit.${arrowsFor(have)}`, action: DQ.have(have) ? 'equip' : 'go', a: DQ.have(have) ? have : 'bank' });

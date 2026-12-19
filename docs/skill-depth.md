@@ -423,8 +423,8 @@ Reward checkpoints in unlock order: 10 Surveys by weather · 20 Finds in stages 
 | 1 | Match a trick to the job | Skill decision | Take the one whose trick helps what you’re about to do. |
 | 20 | Capture by weather | Shared | Each beast comes out in one weather or hour. Then: double XP +15%. |
 | 30 | Stronger bonds | Shared | Your beasts' bonuses are 15% stronger. |
-| 50 | Wild gatherings | Shared | Beasts gather: double XP for a few sessions and a small gift. |
-| 60 | Beast jobs | Shared | A job from someone you know: a number of training sessions or capture tries. |
+| 50 | Wild gatherings | Shared | Beasts gather: double XP for a few capture tries and a small gift. |
+| 60 | Beast jobs | Shared | A job from someone you know: a number of capture tries. |
 | 75 | Choose a second companion | Skill decision | A second companion’s trick counts too. Pick two that suit the work. |
 | 99 | Your bloodline | Shared | Pick one beast: with it you are 10% more likely to get double XP. |
 

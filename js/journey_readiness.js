@@ -33,13 +33,13 @@ Q.combatSupplyStep=()=>{
   if(state==='ready')return {title:'Collect your mining pick',detail:'Mine copper for your own Magic supplies.',action:'qclaim',a:q.id};
   if(state==='active'){const o=q.obj.find((o,i)=>Q.objProg(q,S().q[q.id],i)<o.n);
    if(o?.ev==='chop')return {title:o.label,detail:'Earn your pickaxe, then mine copper for Magic.',action:'journeytask',a:'wood',b:o.key};
-   if(o?.ev==='kill'&&held>=20)return {title:o.label,detail:'You have casting supplies for the mine. Earn your pickaxe, then make runes in Magic.',action:'huntquest',a:o.key};
+   if(o?.ev==='kill'&&held>=20)return {title:o.label,detail:'You have runes to spare. Earn your pickaxe, then make more in Magic.',action:'huntquest',a:o.key};
   }
  }
  if(held>=20)return null;
  if(style==='ranged'&&!(D.SHOPS[S().town]||[]).includes(id)){
   const local=(D.SHOPS[S().town]||[]).find(k=>D.ITEMS[k]?.slot==='ammo'&&Q.canEquip(k).ok);
-  if(local){id=local;held=Q.have(id);}else return {title:'Find '+D.ITEMS[id].name.toLowerCase(),detail:'The source route shows where these arrows are available and keeps a return link.',action:'route',a:id};
+  if(local){id=local;held=Q.have(id);}else return {title:((Q.findVerb&&Q.findVerb(id))||'Find')+' '+D.ITEMS[id].name.toLowerCase(),detail:'Here’s where to get them.',action:'route',a:id};
  }
  const recipe=Object.values(D.RECIPES).filter(r=>r.out[id]).sort((a,b)=>b.out[id]/b.t-a.out[id]/a.t).find(r=>Q.skillUnlocked(r.skill)&&Q.lvl(r.skill)>=r.lvl&&!Q.recipeGate?.(r)&&Q.recipeDiscovered(r)&&Q.canMake(r));
  if(recipe)return {title:'Make '+D.ITEMS[id].name.toLowerCase(),detail:Q.fmt(held)+' left. You have the supplies to make another batch.',action:'journeytask',a:'recipe',b:recipe.id};
@@ -49,7 +49,7 @@ Q.combatSupplyStep=()=>{
    if(src?.id&&src.skill&&Q.skillUnlocked(src.skill)&&Q.lvl(src.skill)>=(src.lvl||1))return {title:'Gather '+D.ITEMS[missing[0]].name.toLowerCase()+' for runes',detail:Q.have(missing[0])+' / '+missing[1]+'. Inscribe a batch in Magic instead of buying casting supplies.',action:'journeytask',a:src.kind,b:src.id};
    if(src?.skill==='mining'&&!Q.skillUnlocked('mining')){
     const q=D.QM.miners_pick,state=Q.questState(q);
-    if(state==='new'||state==='ready')return {title:state==='new'?'Learn to mine your rune materials':'Collect your mining pick',detail:'A pickaxe opens copper for your first player-made runes.',action:state==='new'?'qstart':'qclaim',a:q.id};
+    if(state==='new'||state==='ready')return {title:state==='new'?'Learn to mine your rune materials':'Collect your mining pick',detail:'A pickaxe gets you copper, and copper makes runes.',action:state==='new'?'qstart':'qclaim',a:q.id};
    }
   }
  }

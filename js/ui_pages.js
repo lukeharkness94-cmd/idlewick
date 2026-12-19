@@ -281,7 +281,7 @@ UI.V.settings = () => {
     <section class="panel"><div class="phead"><h2>Gameplay</h2></div><div class="stack">${tog('autoEat', 'Eat automatically in combat', `Eats at ${s.eatAt}% health. Change it on the Combat page.`)}${tog('autoRestock', 'Restock once when away or starting a queued task', 'Buys only required supplies stocked in your current town, using your coins.') }<p class="sm dim">You can close the game at any time. Your current task, your crops, animals and workers keep going while you are away, and you get a summary when you come back. ${DQ.offlinePolicy()}</p></div></section>
     <section class="panel"><div class="phead"><h2>Save data</h2><small class="mono">Autosaves every 10s</small></div><div class="stack"><div class="btnrow wrap"><button class="btn" data-do="export">${ico('save')}Export save</button><button class="btn" data-do="import">Import save</button><button class="btn" data-do="savenow">Save now</button></div>
       <button class="btn danger" data-do="newgame">Erase and start a new game</button></div></section>
-    <section class="panel"><div class="phead"><h2>Shortcuts</h2></div><dl class="keys">${[['Space', 'Stop or resume your task'], ['M', 'Mute or unmute'], ['1 – 9, 0', 'Home, Fishing … Combat'], ['T', 'Map'], ['S', 'Shop'], ['Q', 'Quests'], ['F', 'Farm'], ['H', 'House'], ['C', 'Inventory'], ['B', 'Bank'], ['Esc', 'Close dialogs']].map(([k, d]) => `<dt><kbd>${k}</kbd></dt><dd>${d}</dd>`).join('')}</dl></section>
+    <section class="panel"><div class="phead"><h2>Shortcuts</h2></div><dl class="keys">${[['Space', 'Stop or resume your task'], ['M', 'Mute or unmute'], ['1 – 9, 0', 'Home, Fishing … Combat'], ['T', 'Map'], ['S', 'Shop'], ['Q', 'Quests'], ['F', 'Farm'], ['H', 'Cottage'], ['C', 'Backpack'], ['B', 'Bank'], ['Esc', 'Close dialogs']].map(([k, d]) => `<dt><kbd>${k}</kbd></dt><dd>${d}</dd>`).join('')}</dl></section>
     <section class="panel"><div class="phead"><h2>About</h2></div><p class="sm">Idlewick, a single-player idle adventure. Everything is a dashboard: pick a task, watch the numbers climb, and push on to the next town.</p><p class="sm dim">Version 0.4 · All sounds and music are generated live.</p></section></div>`;
 };
 
@@ -381,7 +381,7 @@ const DO = {
     const from = el && el.dataset.from, store = from === 'pack' ? S().inv : from === 'bank' ? S().bank : null;
     const available = store ? store[a] || 0 : DQ.have(a), n = Math.min(b === 'all' ? available : b === 'keep1' ? Math.max(0, available - 1) : +b, available); /* keep1: Sell all but 1 (owner, 26 Nov) */
     const coins = DQ.sell(a, n, from, b === 'all' || b === 'keep1');
-    if (coins !== undefined) DQ.log(`You sell ${n}× ${D.ITEMS[a].name.toLowerCase()} for ${fmt(coins)} coins.`, 'good');
+    if (coins !== undefined) DQ.log(`You sell ${n}× ${D.ITEMS[a].name.toLowerCase()} for ${DQ.nOf(fmt(coins), 'coin')}.`, 'good');
     if (!(store ? store[a] : DQ.have(a)) && UI.sel === a) UI.sel = null;
     UI.render(false);
   },
@@ -396,11 +396,11 @@ const DO = {
         return false;
       }
       const coins = DQ.sellJunk();
-      DQ.log(`You sell your junk for ${fmt(coins)} coins.`, 'good');
+      DQ.log(`You sell your junk for ${DQ.nOf(fmt(coins), 'coin')}.`, 'good');
       UI.render(false);
     };
-    DQ.modal({ title: 'Sell junk', body: `<p>Sell ${fmt(quote.quantity)} items for ${fmt(quote.coins)} coins.</p>`, actions: [
-      { label: 'Cancel' }, { label: `Sell ${fmt(quote.quantity)} items for ${fmt(quote.coins)} coins`, fn: sale, primary: true }
+    DQ.modal({ title: 'Sell junk', body: `<p>Sell ${DQ.nOf(fmt(quote.quantity), 'item')} for ${DQ.nOf(fmt(quote.coins), 'coin')}.</p>`, actions: [
+      { label: 'Cancel' }, { label: `Sell ${DQ.nOf(fmt(quote.quantity), 'item')} for ${DQ.nOf(fmt(quote.coins), 'coin')}`, fn: sale, primary: true }
     ] });
   },
   sel: (a, b) => { UI.sel = a; UI.selFrom = b || 'pack'; DQ.sfx('tab'); $$('.slot.sel').forEach(e => e.classList.remove('sel')); const el = $(`.slot[data-a="${a}"][data-b="${UI.selFrom}"]`); if (el) el.classList.add('sel'); const d = $('#detailbox'); if (d) d.innerHTML = UI.detail(a, UI.selFrom); },

@@ -258,7 +258,7 @@ DQ.chooseDiscovery = (id, choice) => {
   if (c.needItem) { if (DQ.have(c.needItem) < 1) { DQ.toast(`You need ${D.ITEMS[c.needItem].name.toLowerCase()} for that`, true); return false; } DQ.take(c.needItem, 1); }
   if (c.need) {
     const foods = DQ.foods().filter(f => DQ.have(f) > 0).sort((a, b) => DQ.have(b) - DQ.have(a));
-    if (foods.reduce((n, f) => n + DQ.have(f), 0) < c.need) { DQ.toast(`You need ${c.need} cooked meals to share`, true); return false; }
+    if (foods.reduce((n, f) => n + DQ.have(f), 0) < c.need) { DQ.toast(`You need ${DQ.nOf(c.need, 'cooked meal')} to share`, true); return false; }
     let left = c.need; for (const f of foods) { const t = Math.min(left, DQ.have(f)); DQ.take(f, t); left -= t; if (!left) break; }
   }
   rec.choice = choice; give(c.reward); DQ.emit('discovery', id); DQ.save(); return true;
