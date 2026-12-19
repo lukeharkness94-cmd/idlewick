@@ -46,8 +46,9 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 2. **The rest of the five-part desktop review** (started 15 Dec):
    - Requirements: done 19 Dec (every page and tab swept; the capture kit and commission orders brought onto the
      shared need tiles and routes).
-   - Motion: watch active cycles by eye, especially rarer activities, Reduce effects and coming back to a running
-     task. The tests check frames, not how it looks.
+   - Motion: done 19 Dec (every activity watched; Reduce effects now turns transitions off, which fixes the chopped
+     tree drawn as a sapling; the idle bar keeps its space on recipe and Magic pages so Start never jumps; every work
+     scene is 360 px, burglary and heist roofs cropped, the practice yard given its own sky).
    - Layout: rerun `audit-wrap` and `audit-shadows` on the current build (buffer and overflow were clean on 16 Dec,
      the 4 px Deliver gap included), and look for blank space by eye.
    - Next decisions: for each skill, fresh and progressed, can the player see the next meaningful choice, what it

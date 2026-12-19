@@ -161,7 +161,7 @@
 :root #view .magic-decision{display:flex;flex-direction:column;gap:10px;margin:8px 0 14px}
 :root #view .magic-decision .activity-metrics{margin:0!important}
 :root #view .magic-task .activity-controls{flex:none!important}
-:root #view .magic-task .activity-progress.idle{display:none!important}
+:root #view .magic-task .activity-progress.idle{display:block!important;visibility:hidden!important}
 }}
 /* 16 Dec: every interactive family, including specialised combat tiles and overlays, uses the same roles.
    World/slot art keeps its geometry, but not an unrelated action font. */
@@ -5930,7 +5930,9 @@ html #view .scene-yield.yield-tray .yield-text{font-size:var(--fs-label)!importa
   .view.enter>*,.view.enter .goal,.note,.m-card,.m-act .btn,.lvlban,.toast,.fig-img,.h-tic .ic,.carrot.ready .btn.primary,.tabchip.new,.popnow,.stab.pop .ic,.hub.pop .ic{animation:none!important}
   .btn,.tab,.stab,.hub,.iconb,.card,.tile,.goal,.slot,.plot{transform:none!important}
 }
-html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
+/* transitions are off, not merely short (owner, 19 Dec 2026): a 0.01 ms transition still starts on every size change,
+   and a picture measured mid-change was snapped at the wrong scale (the chopped tree drew as a sapling) */
+html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important}
 html.calm .btn,html.calm .tab,html.calm .stab,html.calm .hub,html.calm .iconb,html.calm .card,html.calm .tile,html.calm .goal,html.calm .slot,html.calm .plot{transform:none!important}
 
 /* the side menu and the tab strips never scroll sideways, whatever hovers inside them */
@@ -10310,7 +10312,16 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
 /* 16 December: small desktop composition adjustments, not replacement screens. */
 @layer refinements {
 @media(min-width:861px){
- :root:root:root #view .activity-stage>.activity-scene:is(.wood,.mine,.fish,.recipe,.cook,.smith,.craft,.saw,.herb,.alch){height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;min-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;max-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;flex:0 0 auto!important}
+  /* 19 Dec 2026: every work scene is the one 360 px height, thieving, hunting, fieldwork, capture, athletics and the
+    practice yards included (a taller house crops at its roof) */
+ :root:root:root #view .activity-stage>.activity-scene:is(.wood,.mine,.fish,.recipe,.cook,.smith,.craft,.saw,.herb,.alch,.thieve,.hunt,.train,.capture,.course,.drill){height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;min-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;max-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;flex:0 0 auto!important}
+ /* the practice yard sits outside the left-to-right flow, so its taller frame continues the yard's own sky and its
+    sides the yard mirrored, as the other scenes do (css/shape.css) */
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill{background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),linear-gradient(color-mix(in srgb,var(--sky,#94aa76) 78%,#141a30),var(--sky,#94aa76) 70%)!important;background-size:720px 300px,100% 100%!important;background-position:center bottom,0 0!important;background-repeat:no-repeat!important;overflow:hidden!important;isolation:isolate}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::before,
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:var(--landscape) 0 0/720px 300px no-repeat;image-rendering:pixelated;transform:scaleX(-1);z-index:-1;pointer-events:none}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::before{right:calc(50% + 360px)}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::after{left:calc(50% + 360px)}
  :root:root:root #view .village-projects{grid-template-columns:minmax(0,1fr) minmax(340px,440px)!important;gap:16px!important}
  :root:root:root .village-scene .site-spot .sm-t{display:inline!important}
  /* 19 Dec 2026: Needs keeps no backing (AGENTS, Village signs); Give and Finish are rounded boxes, not pills, so the
@@ -10331,7 +10342,7 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
 }
 }
 @layer refinements{@media(min-width:861px){
- :root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:has(>.activity-scene:is(.wood,.mine,.fish)){grid-template-rows:clamp(240px,calc(var(--vh,1vh) * 34),360px) max-content!important}
+ :root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:has(>.activity-scene:is(.wood,.mine,.fish,.thieve,.hunt,.train,.capture,.course,.drill)){grid-template-rows:clamp(240px,calc(var(--vh,1vh) * 34),360px) max-content!important}
 }}
 @layer refinements{@media(min-width:861px){
  :root:root:root #view .project-card .proj-lines{display:flex!important;flex-direction:column!important;gap:10px!important}
@@ -10376,7 +10387,8 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
  :root:root:root #view .recipe-workbench .recipe-decision>.activity-metrics{margin:0!important}
  :root:root:root #view .recipe-workbench .recipe-ingredients{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:10px!important;margin:0!important}
  :root:root:root #view .recipe-workbench .activity-actions{margin:0!important;gap:10px!important;max-width:760px;width:100%}
- :root:root:root #view .recipe-workbench .activity-progress.idle{display:none!important}
+ /* starting work never moves the button (owner, 11 Dec 2026): the idle bar keeps its space, as on the gathering pages */
+ :root:root:root #view .recipe-workbench .activity-progress.idle{display:block!important;visibility:hidden!important}
  :root:root:root #view .farm-estate .estate-controls{display:flex!important;align-items:center!important;flex-wrap:wrap;gap:10px 18px!important}
  :root:root:root #view .farm-estate .estate-controls>.phead{margin:0!important;flex:none}
  :root:root:root #view .farm-estate .estate-section-tabs{margin:0!important;gap:10px!important}
