@@ -506,7 +506,7 @@ dated line to the history file.
 - **Shell** (five places, owner 27 Nov; docs/navigation-review.md): the desktop top bar holds the page menu, Home,
   Quests, Town (projects, shop, house, workers, map), Shop, Backpack (owner, 5 Dec: the Hero page's backpack, with the
   pack's count; gained items fly to it; it replaces the HUD's backpack chip on desktop) and Journal, four places (owner, 29 Nov: Field guide; Museum with
-  Collection; Story; Records, the skill levels with the mastery guilds and Achievements; a group's second pages are small
+  Collection; Story; Records, the skill levels (each card names only its next unlock, the rest in its tooltip; owner, 19 Dec 2026) with the mastery guilds and Achievements; a group's second pages are small
   tabs beside their main one, shown on every Journal page (owner, 18 Dec 2026); every boss win shows once, in the Museum's Trophy Hall, and the hearth's trophies open it); Skills is not in it on desktop because the left rail lists every skill (owner, 28 Nov: "we
   don't need skills at the top on desktop, we do need shop though"); phones keep Home, Skills, Quests, Town, Journal
   in the bottom bar. On desktop the six sit centred in a slim top bar (64 design px; owner, 7 Dec 2026: the top menu stays at the
@@ -615,7 +615,9 @@ dated line to the history file.
   axe", "Level 25", "Needs coins"). On desktop Shop is its own place in the top bar, so it shows no Town tabs and Town's
   tabs leave it out. Keep the selected benefit and cost together. Nothing is bought in one click from outside its own
   page (no "Ready now" strip, no Upgrade shortcut on skill pages). A purchase button is green exactly when it will buy and
-  flat when it can't (`UI.markHolds`, js/ui_feel.js). Purchases fly to the backpack; double clicks are guarded
+  flat when it can't (`UI.markHolds`, js/ui_feel.js). A tool's button names it ("Buy silver axe") and, when it can't buy, the
+  first thing missing sits on one line above it ("Needs 2 more copper ore", "Get the iron axe first"; `UI.toolShortfall`,
+  owner, 19 Dec 2026, Pass 4). Purchases fly to the backpack; double clicks are guarded
   (`js/usability.js`). **Hold to confirm only past half your coins** (owner, 11 Dec 2026: "Only when the purchase would
   get rid of more than half of their money do they need to hold down to buy something (make this a rule across the
   whole game)"): any buy or build costing more than half the coins you hold (`DQ.bigSpend`) needs a 0.6 s

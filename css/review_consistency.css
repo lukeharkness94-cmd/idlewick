@@ -279,3 +279,10 @@ html.calm #view .forge-rig.strike{animation:none}
   :root:root #view:has(>.arts-page)>.skillhero.compact>:is(.sh-next,.depth.in-hero){flex:none;margin:0;padding:0;background:none;border:0;grid-column:auto}
   :root:root #view:has(>.arts-page)>.skillhero.compact>.depth.in-hero>*{margin:0;padding:0;background:none;border:0}
 }
+/* Pass 4: the head-only commission's button keeps its label on one line */
+#view .tc-buy>.btn{flex:1 0 auto;white-space:nowrap;justify-content:center}
+/* Pass 4: a tool's shortfall sits on its own line above its Buy button */
+#view .shop-detail-actions .shop-action:has(>.shop-short){flex-wrap:wrap}
+#view .shop-action>.shop-short{flex:1 0 100%;font-size:var(--fs-body);color:#8a2c22;font-weight:600}
+#view .shop-detail-actions:has(.shop-short) .shop-quantity-slot:empty{display:none}
+#view .shop-detail-actions .shop-action:has(>.shop-short){height:auto!important;min-height:0!important;row-gap:6px}
