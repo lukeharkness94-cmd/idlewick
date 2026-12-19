@@ -1312,10 +1312,12 @@ dated line to the history file.
 - **Guidance**: Next step never sends a hero to train with less food than their health (`DQ.foodStep`); the Before
   <boss> checklist (armour, ability, food) is skippable; follow-up restorations appear after 30 minutes without a reward;
   regional challenges are offered at ≥ 35% forecast (`D.CHALLENGE_FORECAST`). docs/first-hour.md.
-- **First-visit guides and unlock moments** are on by default. A skill or feature page shows its guide once: three
-  numbered picture cards, what you do, what it gives you and one thing to try (owner, 6 Dec 2026: "more visual and
-  simple"; `STEPS` in js/onboarding.js, the full text stays in Help), on the page under its main action, never over it,
-  until Got it tucks it away (owner, 18 Dec 2026: the action being taught is usable at once; `S.tut.inline`). **A routine unlock has one home** (owner, 18 Dec 2026, replacing 15 Dec): a new fish, rock, recipe, crop, spell,
+- **First-visit guides and unlock moments** are on by default. A skill or feature page's first visit points
+  at its key controls with two or three small arrows of a few words each (owner, 19 Dec 2026: "use arrows or something to
+  point to what the player needs to know"; `TIPS` in js/onboarding.js, `S.tut.inline`): the pick, the main button and
+  where its output goes, never a card on the page and never over a fight's stage; Combat's wait for the first fight
+  (Areas, Food, Retreat). They take no clicks, wait while a pop-up or big moment is up, and any click, key or leaving
+  the page puts them away for good; Help keeps the three picture steps and the full text (`STEPS`). **A routine unlock has one home** (owner, 18 Dec 2026, replacing 15 Dec): a new fish, rock, recipe, crop, spell,
   art or ability gets no pop-up, side card or panel: the level's toast names what opened (with no button when you are
   already on its page), the bell keeps it, and one readable "New" label in a quiet slate outline sits in the top-right of
   its row (`.unlock-new-badge`; never a yellow dot, brown or the blue of selection) until that row is explicitly selected

@@ -18,10 +18,10 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8877/Play%20Idlewick.h
       await opener.click(); await p.locator(`[data-do=openingpick][data-a=${route}]`).click(); await p.waitForTimeout(900);
       assert.equal(await p.evaluate(() => DQ.ui.view), route === 'kitchen' ? 'fishing' : 'woodcutting');
       assert.equal(await overlay(), false, 'no pop-up covers the page after the choice');
-      assert.equal(await p.locator('#view .fv-inline').count(), 1, 'the skill guide is on the page');
+      assert.ok(await p.locator('.fv-tips .fv-tip').count() >= 2, 'arrows point at the skill page controls');
       const act = p.locator('#view [data-do=act]').first();
-      const [g, a] = await Promise.all([p.locator('#view .fv-inline').boundingBox(), act.boundingBox()]);
-      assert.ok(g.y >= a.y + a.height, 'the guide sits below the action it teaches');
+      const [g, a] = await Promise.all([p.locator('.fv-tip', { hasText: /until you stop/ }).boundingBox(), act.boundingBox()]);
+      assert.ok(g.y >= a.y + a.height, 'its arrow sits below the action it points at, not over it');
       await act.click({ timeout: 3000 }); assert.ok(await p.evaluate(() => !!DQ.act), 'the taught action starts with nothing dismissed');
       const rb = p.locator('#pagebar .returnbar [data-do=routeback]');
       assert.equal((await rb.innerText()).trim(), 'Back to First Steps');

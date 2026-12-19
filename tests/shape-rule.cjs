@@ -51,7 +51,7 @@ const FRAMED = '.panel,.sidebar,#hud,#tip,#pagebar,.page-ribbon,.style-page-tabs
   '.combat-targets';
 /* later approved pieces drawn with their own one-line border, checked inside as usual: the persistent quest row
    (16 Dec 2026), Scholarship's active-slot desk (16 Dec 2026) and the inline first-visit guide (18 Dec 2026) */
-const OWN_FRAME = '#quest-strip,.study-slots,.fv-inline';
+const OWN_FRAME = '#quest-strip,.study-slots,.fv-tip';
 /* the rail's Now card buttons are rail rows: they sit on the oak frame without chrome */
 const STRIP = '.now-go,.now-plan,.now-stop,.style-page-tabs>.btn,.cross-tabs>.btn,.hunt-mode-tabs>.btn,.ranch-tabs>.btn,.sail-tabs>.btn,.thief-tabs>.btn';
 

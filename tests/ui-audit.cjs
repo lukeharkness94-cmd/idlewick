@@ -40,9 +40,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.match(await p.locator('.modal.unlock-moment').innerText(),/New skill[\s\S]*Hunting/);
  await p.locator('.modal.unlock-moment').getByText('Later').click();
  await p.waitForFunction(()=>!document.querySelector('.modal'),null,{timeout:5000});
- /* the first visit's guide sits on the page under its main action, never over it (owner, 18 Dec 2026) */
- await p.locator('#view .fv-inline').waitFor({timeout:5000});
- assert.match(await p.locator('#view .fv-inline').innerText(),/New to Hunting/i);
+ /* the first visit points at the page's controls with arrows once the moment has gone (owner, 19 Dec 2026) */
+ await p.locator('.fv-tips .fv-tip').first().waitFor({timeout:5000});
+ assert.match(await p.locator('.fv-tips').innerText(),/Pick an animal/);
  /* Help opens the full guide whenever the player wants it */
  await p.locator('[data-do="pagehelp"]').click();
  assert.match(await p.locator('.modal').innerText(),/Hunting help/);

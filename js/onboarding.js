@@ -98,31 +98,61 @@ const intro=()=>`<section class="panel first-play-guide"><div class="first-play-
    something to point to what the player needs to know"), never a card over the page; any click puts them away, and
    Help keeps the full guide. Each tip is [selector, words, preferred side]; `need` is a control that must be on screen before any
    arrow shows (combat waits for the first fight), and the tips go when it goes. `avoid` is never covered. */
-const TIPS={
-  combat:{need:'#view .cx-go[data-do="stop"]',avoid:'#view .cx-stage,#view .combat-stage,#view .cx-arena',tips:[
+const CARD='#view .illustrated-choices .illustrated-card[aria-pressed="true"],#view .illustrated-card.selected',GO='#view [data-do="act"].task-primary';
+const RAIL=sk=>`#skilldock [data-do="go"][data-a="${sk}"]`;
+const FIGHT={need:'#view .cx-go[data-do="stop"]',avoid:'#view .cx-stage',tips:[
     ['#view .cwj-where[data-do="cwpeek"]','Pick where to fight'],
     ['#view .combat-food .food-tile,#view .combat-food','Eats when you’re hurt'],
-    ['#view .cx-go[data-do="stop"]','Leave the fight']]},
-  fishing:{tips:[
-    ['#view .illustrated-choices .illustrated-card[aria-pressed="true"]','Pick a fish'],
-    ['#view [data-do="act"].task-primary','Fishes until you stop'],
-    ['#skilldock [data-do="go"][data-a="cooking"]','Cook your catch here','right']]},
-  woodcutting:{tips:[
-    ['#view .illustrated-choices .illustrated-card[aria-pressed="true"]','Pick a tree'],
-    ['#view [data-do="act"].task-primary','Chops until you stop']]}
+    ['#view .cx-go[data-do="stop"]','Leave the fight']]};
+const TIPS={
+  combat:FIGHT,ranged:FIGHT,
+  fishing:{tips:[[CARD,'Pick a fish'],[GO,'Fishes until you stop'],[RAIL('cooking'),'Cook your catch here','right']]},
+  woodcutting:{tips:[[CARD,'Pick a tree'],[GO,'Chops until you stop']]},
+  mining:{tips:[[CARD,'Pick a rock'],[GO,'Mines until you stop'],[RAIL('smithing'),'Smelt your ore here','right']]},
+  thieving:{tips:[[CARD,'Pick a mark'],[GO,'Steals until you stop'],['#view [data-do="thiefway"]','How you go about it']]},
+  farming:{tips:[['#view .plot[data-do="plotpick"]','Pick a plot'],['#view .task-primary[data-do="plot"]','Plant a seed here']]},
+  cooking:{tips:[[CARD,'Pick a recipe'],[GO,'Cooks while you have food'],[RAIL('combat'),'Food heals you in fights','right']]},
+  smithing:{tips:[[CARD,'Pick a recipe'],[GO,'Works until you stop']]},
+  crafting:{tips:[[CARD,'Pick a recipe'],[GO,'Works until you stop']]},
+  carpentry:{tips:[[CARD,'Pick a recipe'],[GO,'Saws until you stop']]},
+  magic:{tips:[['#view .spell.on','Ready one spell'],['#view .btn.primary[data-do="go"]','It casts by itself in fights']]},
+  hunting:{tips:[[CARD,'Pick an animal'],[GO,'Hunts until you stop']]},
+  exploration:{tips:[[CARD,'Pick a walk'],[GO,'Walks until you stop']]},
+  herbalism:{tips:[[CARD,'Pick a brew'],[GO,'Brews until you stop']]},
+  enchanting:{tips:[['#view .ench-card[aria-pressed="true"],#view .ench-card','Pick what to do'],['#view .task-primary[data-do="enchant"]','Spends runes and a gem']]},
+  sailing:{tips:[['#view .yard-hull.on','Build this ship'],['#view .need-link','Where each part’s materials come from','right']]},
+  athletics:{tips:[[CARD,'Pick a station'],[GO,'Runs laps until you stop']]},
+  beastmastery:{tips:[['#view .btn.primary[data-do="beastmode"]','Catch your first beast'],['#view .ranch-eggs-link','Or hatch an egg']]},
+  house:{tips:[['#view [data-do="buyhouse"]','Buy your home first']]},
+  hirelings:{tips:[['#view [data-do="hire"]','Hire someone'],['#view [data-do="refreshboard"]','New faces, for a fee']]},
+  research:{tips:[['#view .study-card[aria-pressed="true"],#view .study-card.selected,#view .study-card','Pick a study'],['#view [data-do="rstart"]','Runs by itself']]},
+  museum:{tips:[['#view .mu-t.next','Things you could add next']]},
+  collection:{tips:[['#view [data-do="coltab"].on','The real odds, by kind']]},
+  achievements:{tips:[['#view [data-do="achfilter"].on','Closest to done']]},
+  bestiary:{tips:[['#view .gi.on','Chapters'],['#view .gt.on','Fills in as you play']]}
 };
 let tipBox=null,tipLesson=null,tipSig='';
 const visible=e=>{if(!e)return null;const r=e.getBoundingClientRect();return r.width>2&&r.height>2&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth?r:null;};
 const firstVisible=sel=>{for(const e of document.querySelectorAll(sel)){const r=visible(e);if(r)return r;}return null;};
+/* while arrows are up, or waiting out a pop-up, one light check a quarter-second keeps them in place; it lets go with them */
+let watching=false,lastCheck=0;
+const watch=()=>{if(watching||!DQ.frame)return;watching=true;DQ.frame.add((dt,now)=>{
+  if(!tipLesson){watching=false;return false;}
+  if(now-lastCheck<250)return true;lastCheck=now;
+  const id=S().tut&&S().tut.inline;if(!id||id!==tipLesson||pageLesson(UI.view)!==id){dropTips(!!tipBox);watching=false;return false;}
+  const T=TIPS[id];if(tipBox&&T.need&&!firstVisible(T.need)){dropTips(true);watching=false;return false;}
+  placeTips(id);return true;});};
 function dropTips(done){tipSig='';if(tipBox){tipBox.remove();tipBox=null;}if(done&&tipLesson&&S().tut.inline===tipLesson){delete S().tut.inline;DQ.save();}tipLesson=null;}
 DQ.dropFirstTips=()=>dropTips(true);
 function placeTips(id){const T=TIPS[id];
+  /* they wait while a pop-up or a big moment is up, so its own click never sweeps them away unseen */
+  if(document.querySelector('.modal,#intro,.unlock-moment,.chest-moment')){if(tipBox){tipBox.remove();tipBox=null;tipSig='';}tipLesson=id;watch();return;}
   if(T.need&&!firstVisible(T.need)){if(tipLesson===id)dropTips(true);else dropTips(false);return;}
   const z=DQ.toPage||(v=>v),W=z(innerWidth),H=z(innerHeight),pg=r=>({l:z(r.left),t:z(r.top),r:z(r.right),b:z(r.bottom)});
   const layer=document.getElementById('toastlayer');if(!layer)return;
   if(!tipBox){tipBox=document.createElement('div');tipBox.className='fv-tips';tipBox.setAttribute('role','note');tipBox.setAttribute('aria-label',`${lessons[id]?lessons[id].title:'Page'} tips`);layer.appendChild(tipBox);}
   /* rebuilt only when a target moved (the page settles after a redraw) */
-  const sig=T.tips.map(([sel])=>{const r=firstVisible(sel);return r?[r.left,r.top,r.width,r.height].map(Math.round).join(','):'-';}).join('|')+'|'+innerWidth+'x'+innerHeight;
+  const sig=T.tips.map(([sel])=>{const r=firstVisible(sel);return r?[r.left,r.top,r.width,r.height].map(v=>Math.round(v/4)).join(','):'-';}).join('|')+'|'+innerWidth+'x'+innerHeight;
   if(tipLesson===id&&sig===tipSig&&tipBox.childElementCount)return;
   tipLesson=id;tipSig=sig;tipBox.textContent='';
   const avoid=[];if(T.avoid)for(const e of document.querySelectorAll(T.avoid)){const r=visible(e);if(r)avoid.push(pg(r));}
@@ -140,11 +170,12 @@ function placeTips(id){const T=TIPS[id];
     if(best.side==='below'||best.side==='above')tip.style.setProperty('--ax',Math.max(14,Math.min(w-14,cx-best.x))+'px');
     else tip.style.setProperty('--ay',Math.max(12,Math.min(h-12,cy-best.y))+'px');
     avoid.push(best.box);}
+  watch();
 }
 document.addEventListener('pointerdown',()=>{if(tipBox)dropTips(true);},true);
 document.addEventListener('keydown',e=>{if(tipBox&&(e.key==='Escape'||e.key==='Enter'||e.key===' '))dropTips(true);},true);
 addEventListener('resize',()=>{if(tipBox&&tipLesson)placeTips(tipLesson);});
-DQ.on&&DQ.on('ui',()=>{const id=S()&&S().tut&&S().tut.inline;if(!id||pageLesson(UI.view)!==id||!TIPS[id]){if(tipLesson)dropTips(false);return;}const T=TIPS[id];if(tipBox&&T.need&&!firstVisible(T.need))return dropTips(true);placeTips(id);});
+DQ.on&&DQ.on('ui',()=>{const id=S()&&S().tut&&S().tut.inline;if(!id||pageLesson(UI.view)!==id||!TIPS[id]){if(tipLesson)dropTips(!!tipBox);return;}const T=TIPS[id];if(tipBox&&T.need&&!firstVisible(T.need))return dropTips(true);placeTips(id);});
 const render=UI.render;
 UI.render=fresh=>{
   DQ.initGuides();
@@ -156,19 +187,13 @@ UI.render=fresh=>{
      content as Help; seen once, then only on Help. Settings → Help & learning can switch guides off. */
   if(fresh!==false&&UI.view!==firstSeenView){firstSeenView=UI.view;const L=DQ.lessonForPage(UI.view);
     if(L&&DQ.unlockRevealsOn&&DQ.unlockRevealsOn()&&DQ.allowAutomaticReveal&&DQ.allowAutomaticReveal()){DQ.acknowledgeLesson(L.id);S().tut.inline=L.id;DQ.save();}}
-  /* the guide sits on the page under its main action, never over it (owner, 18 Dec 2026: "teach Fishing alongside the
-     Shrimp action instead of covering it with a modal"), until Got it tucks it away; Help keeps the full text */
   const open=S().tut.inline;
   if(open&&open===pageLesson(UI.view)&&TIPS[open]){placeTips(open);return;}
-  dropTips(false);
-  if(open&&open===pageLesson(UI.view)&&lessons[open]&&!view.querySelector('.fv-inline')){const L=lessons[open];
-    const html=`<section class="fv-inline" aria-label="${DQ.esc(L.title)} guide"><div class="fv-inline-head"><span class="fv-inline-k">New to ${DQ.esc(L.title)}</span><button class="btn sm" data-do="tuckguide" data-a="${open}">Got it</button></div>${L.steps?DQ.lessonSteps(L):`<p class="fv-inline-p">${DQ.esc([L.text,L.goal&&'Try this: '+L.goal].filter(Boolean).join(' '))}</p>`}</section>`;
-    const act=view.querySelector('.activity-actions [data-do="act"],[data-do="act"].task-primary,[data-do="act"]'),after=act&&(act.closest('.activity-actions')||act),home=view.querySelector('.panel');
-    if(after)after.insertAdjacentHTML('afterend',html);else if(home)home.insertAdjacentHTML('beforeend',html);else view.insertAdjacentHTML('beforeend',html);}
+  dropTips(!!tipBox);
 };
 let firstSeenView=null;
 Object.assign(UI.DO,{
-  tuckguide:()=>{delete S().tut.inline;DQ.save();document.querySelector('#view .fv-inline')?.remove();},
+  tuckguide:()=>dropTips(true),
   introskip:()=>{S().tut.done.intro=true;DQ.save();UI.render(false);},
   introstart:()=>{S().tut.done.intro=true;DQ.save();if(DQ.questState(D.QM.first_steps)==='new')DQ.startQuest('first_steps');if(!DQ.openingChoiceRequired?.())DQ.go('fishing');},
   resetguides:()=>{S().tut={...S().tut,done:{},hidden:false,version:1,restarted:true};DQ.save();DQ.go('overview');UI.render(false);},
