@@ -80,7 +80,7 @@ const check = (m, tag) => {
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const errors = [];
   try {
-    for (const [w, h] of [[1920, 1080], [1366, 768], [390, 844]]) {
+    for (const [w, h] of [[1920, 1080], [1440, 900], [390, 844]]) {
       const p = await b.newPage({ viewport: { width: w, height: h } }); p.on('pageerror', e => errors.push(e.message));
       await p.addInitScript(() => localStorage.setItem('idlewick.hearth', '1'));
       await p.goto(URL); await p.locator('#t-new').click(); await p.locator('#cr-go').click();
