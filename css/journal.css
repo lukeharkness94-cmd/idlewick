@@ -452,7 +452,7 @@
 :root #view .gb2 .guide-entry-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(196px,1fr))!important;gap:12px!important;padding:3px 3px 6px}
 :root #view .gb2 .guide-entry-list .gt{width:100%!important;height:auto!important;min-height:0!important;display:flex!important;flex-direction:column;align-items:center;gap:3px;padding:6px 6px 6px!important;text-align:center}
 :root #view .gb2 .guide-entry-list .gt-art{width:64px!important;height:64px!important;display:grid;place-items:center}
-:root:root:root #view .gb2 .guide-entry-list .gt>b{width:100%;white-space:normal!important;overflow:visible;overflow-wrap:break-word;text-overflow:clip;font:400 var(--fs-label)/1.15 var(--f-body)!important;align-self:auto}
+:root:root:root #view .gb2 .guide-entry-list .gt>b{width:100%;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font:400 var(--fs-label)/1.15 var(--f-body)!important;align-self:auto}
 :root #view .gb2 .gt-pips{display:flex;gap:3px}
 :root #view .gb2 .gt-pips i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;opacity:.55}
 :root #view .gb2 .gt-pips i.on{background:var(--brass);border-color:var(--brass);opacity:1}
