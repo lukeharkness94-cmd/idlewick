@@ -92,7 +92,7 @@ const foeHtml = id => {
   if (w.resist.length) types.push(`<span class="cw-chip"><span class="cw-chip-k">Resists</span>${w.resist.map(dt).join('')}</span>`);
   const how = [chip('clock', ((m.attackMs || 2000) / 1000).toFixed(1) + 's', 'Time between its attacks'), chip('attack', 'Hits up to ' + m.max, 'Its biggest possible hit')];
   const dropRow = drops.length ? `<span class="cw-drops" aria-label="Drops">${known.map(id => `<span class="cw-drop" data-tip="item:${id}">${DQ.itemIco(D.ITEMS[id])}</span>`).join('')}${unknown ? `<span class="cw-drop unknown cw-drop-words" data-tip="text:${unknown} drop${unknown > 1 ? 's' : ''} not found yet">${unknown} to find</span>` : ''}</span>` : '';
-  return `<section class="cw-foe" aria-label="How the ${esc(m.name)} fights"><div class="cw-ft-row">${types.join('')}</div><div class="cw-ft-row">${how.join('')}${dropRow}${tracking}</div>${UI.wantedFoeRow ? UI.wantedFoeRow(m.id) : ''}${UI.cwWeakHint ? UI.cwWeakHint(m) : ''}</section>`;
+  return `<section class="cw-foe" tabindex="0" aria-label="How the ${esc(m.name)} fights"><div class="cw-ft-row">${types.join('')}</div><div class="cw-ft-row">${how.join('')}${dropRow}${tracking}</div>${UI.wantedFoeRow ? UI.wantedFoeRow(m.id) : ''}${UI.cwWeakHint ? UI.cwWeakHint(m) : ''}</section>`;
 };
 /* the card's own creature: while the stage still shows a beaten one, it reads 0, not the next creature's full health */
 const cardHp = e => { const id = e.closest('.cw-foe')?.dataset.sig?.split(':')[0], f = DQ.fight, m = D.MON[id || (f && f.id)];

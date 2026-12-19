@@ -9391,6 +9391,12 @@ html.calm .fv-tips{animation:none}
 @media (prefers-reduced-motion:reduce){.fv-tips{animation:none}}
 /* unfound drops say so in words (owner, 19 Dec 2026: "?7" read as nothing) */
 :root #view .cw-drop.unknown.cw-drop-words{width:auto!important;min-width:0!important;padding:0 8px!important;font:600 var(--fs-tag)/1 var(--f-body)!important;color:#21160b!important;white-space:nowrap}
+/* on the fight stage the foe card folds to its first row so the sky under the bar stays clear for fliers; hover or
+   keyboard focus opens the rest in place (owner, 19 Dec 2026: "this screen covers the monster!") */
+#view .combat-d .encounter-arena>.side>.cw-foe:not(:hover):not(:focus-within)>:not(:first-child):not(.cw-weak){display:none!important}
+#view .combat-d .encounter-arena>.side>.cw-foe>.cw-ft-row:first-child::after{content:"";flex:none;align-self:center;margin-left:auto;width:0;height:0;border:6px solid transparent;border-top-color:#5a4a30;border-bottom:0}
+#view .combat-d .encounter-arena>.side>.cw-foe:is(:hover,:focus-within)>.cw-ft-row:first-child::after{border-top:0;border-bottom:6px solid #5a4a30}
+#view .combat-d .encounter-arena>.side>.cw-foe:focus-visible{outline:2px solid #284a63;outline-offset:0}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -65727,7 +65733,7 @@ const foeHtml = id => {
   if (w.resist.length) types.push(`<span class="cw-chip"><span class="cw-chip-k">Resists</span>${w.resist.map(dt).join('')}</span>`);
   const how = [chip('clock', ((m.attackMs || 2000) / 1000).toFixed(1) + 's', 'Time between its attacks'), chip('attack', 'Hits up to ' + m.max, 'Its biggest possible hit')];
   const dropRow = drops.length ? `<span class="cw-drops" aria-label="Drops">${known.map(id => `<span class="cw-drop" data-tip="item:${id}">${DQ.itemIco(D.ITEMS[id])}</span>`).join('')}${unknown ? `<span class="cw-drop unknown cw-drop-words" data-tip="text:${unknown} drop${unknown > 1 ? 's' : ''} not found yet">${unknown} to find</span>` : ''}</span>` : '';
-  return `<section class="cw-foe" aria-label="How the ${esc(m.name)} fights"><div class="cw-ft-row">${types.join('')}</div><div class="cw-ft-row">${how.join('')}${dropRow}${tracking}</div>${UI.wantedFoeRow ? UI.wantedFoeRow(m.id) : ''}${UI.cwWeakHint ? UI.cwWeakHint(m) : ''}</section>`;
+  return `<section class="cw-foe" tabindex="0" aria-label="How the ${esc(m.name)} fights"><div class="cw-ft-row">${types.join('')}</div><div class="cw-ft-row">${how.join('')}${dropRow}${tracking}</div>${UI.wantedFoeRow ? UI.wantedFoeRow(m.id) : ''}${UI.cwWeakHint ? UI.cwWeakHint(m) : ''}</section>`;
 };
 /* the card's own creature: while the stage still shows a beaten one, it reads 0, not the next creature's full health */
 const cardHp = e => { const id = e.closest('.cw-foe')?.dataset.sig?.split(':')[0], f = DQ.fight, m = D.MON[id || (f && f.id)];
