@@ -122,7 +122,7 @@ D.DEPTH_METHODS = {
   research: [M('close', 'Close reading', 40, -.20, 0, 1.2, 1, 'Every footnote, twice.'), M('skim', 'Skimming', 50, .25, 0, .8, 1, 'Chapter headings and the index.'), M('crossref', 'Cross-referencing', 90, -.10, .12, 1, 1, 'Slower, and now and then a study counts twice.')],
   sailing: [M('cargo', 'Cargo runs', 20, -.15, .10, .9, 1, 'A full hold sails slower.'), M('trawl', 'Deep-sea trawl', 70, 0, .08, .85, .8, 'Drag a net behind you all the way.'), M('stars', 'Sail by the stars', 80, -.15, 0, 1.1, 2.5, 'The long way round, at night.')],
   exploration: [M('digs', 'Digs', 30, -.15, .05, 1, 2, 'Bring a spade and dig where it looks odd.'), M('paths', 'Hidden paths', 50, .15, 0, .85, .6, 'Short cuts. You see less.'), M('carto', 'Cartographer’s walk', 80, -.10, 0, 1.15, 1.5, 'Measure every step.')],
-  beastmastery: [M('gentle', 'Gentle training', 10, -.15, 0, 1.15, 1, 'Short words, warm hands.'), M('coax', 'Patient coaxing', 70, -.10, .10, 1, 1, 'Wait it out. Now and then a session counts twice.')],
+  beastmastery: [M('gentle', 'Gentle training', 10, -.15, 0, 1.15, 1, 'Short words, warm hands.'), M('coax', 'Patient coaxing', 70, -.10, .10, 1, 1, 'Wait it out. Now and then a capture try counts twice.')],
   melee: [M('footwork', 'Footwork drills', 10, .15, 0, .85, 1, 'Light and quick on the yard.', 'drill'), M('heavy', 'Heavy drills', 20, -.15, 0, 1.15, 1, 'A weighted practice blade.', 'drill')],
   ranged: [M('quick_nock', 'Quick nocks', 10, .15, 0, .85, 1, 'Loose as fast as you can draw.', 'drill'), M('long_draw', 'Long draws', 20, -.15, 0, 1.15, 1, 'Hold at full draw and breathe.', 'drill')],
   magic: [M('careful_alch', 'Careful transmuting', 20, -.15, 0, 1.15, 1, 'Mind every word of the formula.', 'alch'), M('quick_alch', 'Quick transmuting', 50, .15, 0, .85, 1, 'Gabble it and hope.', 'alch')],
@@ -337,15 +337,15 @@ D.DEPTH = {
     st(90, 'Legend sites', 'legend', 'Digging in a region’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your name on the map', 'own', 'Pick your region: there you find rare things twice as often and are 10% more likely to get double finds.')],
   beastmastery: [
-    st(10, 'Training choices', 'method', 'Gentle training: 15% more XP from training and captures, but 15% slower.', 'gentle'),
+    st(10, 'Training choices', 'method', 'Gentle training: 15% more XP from capture tries, but 15% slower.', 'gentle'),
     st(20, 'Capture by weather', 'cond', 'Each beast comes out in one weather or hour. Then: double XP +15%.'),
     st(30, 'Stronger bonds', 'have', 'Your beasts\' bonuses are 15% stronger.', { unl: 'Beast bonuses +15%' }),
     st(40, 'Skilled beasts', 'have', 'Skilled beasts can be caught.', { unl: 'Skilled beasts' }),
-    st(50, 'Wild gatherings', 'event', 'Beasts gather: double XP for a few sessions and a small gift.'),
-    st(60, 'Beast jobs', 'commission', 'A job from someone you know: a number of training sessions or capture tries.'),
-    st(70, 'Patient coaxing', 'method', 'Patient coaxing: 10% slower, but each session has a 10% chance to pay its XP twice.', 'coax'),
+    st(50, 'Wild gatherings', 'event', 'Beasts gather: double XP for a few capture tries and a small gift.'),
+    st(60, 'Beast jobs', 'commission', 'A job from someone you know: a number of capture tries.'),
+    st(70, 'Patient coaxing', 'method', 'Patient coaxing: 10% slower, but each capture try has a 10% chance to pay its XP twice.', 'coax'),
     st(80, 'Master beasts', 'have', 'Master beasts can be caught.', { unl: 'Master beasts' }),
-    st(90, 'Sanctuary records', 'record', 'How many sessions and tries you have put into each beast.'),
+    st(90, 'Sanctuary records', 'record', 'How many capture tries you have put into each beast.'),
     st(99, 'Your bloodline', 'own', 'Pick one beast: with it you are 10% more likely to get double XP.')],
   /* Athleticism (js/athletics_data.js): every step is something the gauntlet already opens at that level */
   athletics: [
@@ -402,7 +402,7 @@ D.DEPTH_SKILL_NAME = sk => (D.SK[sk] || {}).name || sk;
    "Doubles your catch for 6 more casts") */
 D.DEPTH_WORDS = { fishing: ['catch', 'casts'], woodcutting: ['logs', 'swings'], mining: ['ore', 'swings'], thieving: ['coins', 'lifts'], farming: ['harvest', 'harvests'], hunting: ['drops', 'catches'],
   cooking: ['dishes', 'batches'], smithing: ['pieces', 'heats'], crafting: ['pieces', 'pieces'], carpentry: ['pieces', 'jobs'], herbalism: ['brews', 'batches'], enchanting: ['pieces', 'workings'],
-  research: ['XP', 'studies'], sailing: ['loot', 'voyages'], exploration: ['finds', 'walks'], beastmastery: ['XP', 'sessions'], athletics: ['XP', 'laps'], melee: ['XP', 'drills'], ranged: ['XP', 'drills'], magic: ['XP', 'casts'] };
+  research: ['XP', 'studies'], sailing: ['loot', 'voyages'], exploration: ['finds', 'walks'], beastmastery: ['XP', 'capture tries'], athletics: ['XP', 'laps'], melee: ['XP', 'drills'], ranged: ['XP', 'drills'], magic: ['XP', 'casts'] };
 const words = sk => D.DEPTH_WORDS[sk] || ['yield', 'actions'];
 const rarePhrase = sk => MAKERS_SET.has(sk) ? 'Chance of a masterwork' : 'Chance of finding a rare';
 const A_DOUBLE = new Set(['catch', 'harvest']);
@@ -785,7 +785,7 @@ const killablesFor = sk => { const own = killables(sk); if (own.length) return o
 DQ.depthKillables = killables;
 const countJob = sk => sk === 'thieving' ? { what: 'clean lifts', n: 25 + Math.floor(lvl(sk) / 3), xpEach: Math.max(8, ...((D.NODES.thieve || []).filter(n => n.lvl <= lvl(sk)).map(n => n.xp))) * .6 }
   : sk === 'research' ? { what: 'studies finished', n: 3 + Math.floor(lvl(sk) / 30), xpEach: (DQ.researchXp && D.TECH && D.TECH.field_notes ? DQ.researchXp(D.TECH.field_notes) : 60) * .6 }
-  : { what: 'training sessions or capture tries', n: 12 + Math.floor(lvl(sk) / 5), xpEach: 6 * (5 + lvl(sk) * .35) * .6 };
+  : { what: 'capture tries', n: 12 + Math.floor(lvl(sk) / 5), xpEach: 6 * (5 + lvl(sk) * .35) * .6 };
 /* a new order, chosen without dice: the next one in turn from what you can do now */
 const makeOrder = sk => { const c = CFG[sk]; if (!c || !c.comm) return null; const f = giverFor(sk); if (!f) return null; const z = Z(), done = z.orders[sk] || 0, L = lvl(sk);
   const base = { giver: f.n, at: GT(), done: 0 };

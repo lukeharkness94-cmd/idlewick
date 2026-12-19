@@ -12,10 +12,10 @@ DQ.researchXp = t => t.mins * 30 * t.tier;
 
 /* ---------- Potions: made in the Brewery, drunk from your backpack ---------- */
 const potion = (id, name, col, val, drink) => { D.ITEMS[id] = Object.assign({ id, name, col, val, ic: 'bottle', type: 'potion', drink }, {}); };
-potion('potion_heal', 'Healing draught', '#e2574c', 40, { heal: .4, text: 'Heals 40% of your health. Drunk for you once a fight, when the food’s gone and you’re under 25%' });
+potion('potion_heal', 'Healing draught', '#e2574c', 40, { heal: .4, text: 'Heals 40% of your health. With Eat automatically on, drunk for you once a fight when the food’s gone and you’re under 25%' });
 potion('potion_haste', 'Potion of Haste', '#5fd0ff', 120, { buff: 'slow', mult: .85, mins: 20, name: 'Haste', text: 'Tasks are 15% faster for 20 minutes' });
 potion('potion_might', 'Potion of Might', '#ff8a3a', 150, { buff: 'weak', mult: 1.15, mins: 20, name: 'Might', text: 'You hit 15% harder for 20 minutes' });
-potion('potion_fortune', 'Potion of Fortune', '#5cc08a', 400, { buff: 'luck', mult: 1.5, mins: 60, name: 'Fortune', text: 'Chance of a rare drop +50% for 60 minutes' });
+potion('potion_fortune', 'Potion of Fortune', '#5cc08a', 400, { buff: 'luck', mult: 1.5, mins: 60, name: 'Fortune', text: 'Drop chances ×1.5 for 60 minutes' });
 potion('potion_scholar', "Scholar's tonic", '#c07aff', 600, { buff: 'xp', mult: 1.1, mins: 20, name: 'Scholar', text: '+10% XP from everything for 20 minutes' });
 D.POTION_RECIPES = [
   { id: 'potion_heal', tech: 'herbalism', in: { crop_onion: 2, crop_cabbage: 1 }, coins: 30 },
@@ -46,9 +46,9 @@ D.TECHS = [
 
   T('medicine', 'combat', 1, 'Field Medicine', 'Food heals 10% more.', { heal: .1 }, { coins: 600, bread: 20 }, 10),
   T('drills1', 'combat', 2, 'Weapon Drills I', 'You deal 2% more damage.', { dmg: .02 }, { coins: 5000, bar_bronze: 20 }, 45),
-  T('study1', 'combat', 2, 'Field Guide Studies I', 'Creature entries unlock 25% sooner.', { study: .25 }, { coins: 4500, feather: 10 }, 40),
+  T('study1', 'combat', 2, 'Field guide studies I', 'Creature entries unlock 25% sooner.', { study: .25 }, { coins: 4500, feather: 10 }, 40),
   T('drills2', 'combat', 3, 'Weapon Drills II', 'You deal 3% more damage again.', { dmg: .03 }, { coins: 50000, bar_steel: 20 }, 120, ['drills1']),
-  T('study2', 'combat', 3, 'Field Guide Studies II', 'Creature entries unlock another 35% sooner.', { study: .35 }, { coins: 40000, gem_emerald: 3 }, 120, ['study1']),
+  T('study2', 'combat', 3, 'Field guide studies II', 'Creature entries unlock another 35% sooner.', { study: .35 }, { coins: 40000, gem_emerald: 3 }, 120, ['study1']),
   T('tactics', 'combat', 3, 'Battle Plans', 'Creatures deal 3% less damage.', { dr: .03 }, { coins: 45000, bar_steel: 15 }, 120, ['medicine']),
 
   T('herbalism', 'alch', 1, 'Healing draughts', 'Unlocks the Healing draught in the Brewery.', {}, { coins: 900, crop_onion: 10 }, 15),

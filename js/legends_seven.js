@@ -50,7 +50,7 @@ if (DQ.depthCycle) { const c0 = DQ.depthCycle; DQ.depthCycle = (a, made, extra) 
 (DQ.killHooks = DQ.killHooks || []).push(() => { const st = DQ.weaponStyle ? DQ.weaponStyle() : 'melee'; if (BY[st]) DQ.legend7Tick(st); DQ.legend7Tick('veteran'); });
 /* the level that opens each is announced like any unlock */
 const unl = (sk, text) => { if (!D.UNL || !D.SK[sk]) return; ((D.UNL[sk] = D.UNL[sk] || {})[D.LEGEND7.lvl] = D.UNL[sk][D.LEGEND7.lvl] || []).push(text); };
-const PER = { study: 'study', session: 'session or capture try', win: 'win', lap: 'lap' };
+const PER = { study: 'study', session: 'capture try', win: 'win', lap: 'lap' };
 const WITH = { melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' };
 for (const x of D.LEGENDS7) for (const sk of x.skills) unl(sk, x.key === 'veteran' ? 'A legendary find: every win is a 0.05% chance once Defence and Health reach 80' : `A legendary find: every ${PER[x.per]}${WITH[x.key] ? ` with ${WITH[x.key]}` : ''} is a 0.05% chance`);
 /* the count you can see: a chip on the skill's page, and the old fighter's on the board sheet */

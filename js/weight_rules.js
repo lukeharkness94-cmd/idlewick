@@ -41,7 +41,7 @@ const levelMoment = list => {
 };
 
 /* ---------- finds ---------- */
-const bands = () => (D.RARITY && D.RARITY.length ? D.RARITY : [['common', 'Common', '#c9c3b3', .1], ['uncommon', 'Uncommon', '#5cc08a', .02], ['rare', 'Rare', '#5f9bff', .005], ['epic', 'Epic', '#c07aff', 0]]);
+const bands = () => (D.RARITY && D.RARITY.length ? D.RARITY : [['common', 'Common', '#c9c3b3', .1], ['uncommon', 'Uncommon', '#5cc08a', .02], ['rare', 'Rare', '#5f9bff', .005], ['epic', 'Elite', '#c07aff', 0]]);
 /* a find's weight from its own chance, by the D.RARITY bands (the same bands as the labels): common keeps today's
    flight; uncommon and up glint and chime longer; rare and up light the scene */
 const findTier = (chance, o = {}) => {

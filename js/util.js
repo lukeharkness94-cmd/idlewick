@@ -6,6 +6,9 @@ DQ.$ = (s, r = document) => r.querySelector(s);
 DQ.$$ = (s, r = document) => [...r.querySelectorAll(s)];
 /* the label on a quest's accept button; muse_opening.js names the first job's choice (owner, 18 Dec 2026) */
 DQ.acceptLabel = () => 'Accept quest';
+/* 'a' or 'an' before a word, and a count with its noun in the singular at one (19 Dec 2026 polish pass) */
+DQ.aN = w => (/^(hour|honest|heir)/i.test(w) ? 'an' : /^(uni|use|eu|one)/i.test(w) ? 'a' : /^[aeiou]/i.test(w) ? 'an' : 'a') + ' ' + w;
+DQ.nOf = (n, one, many) => `${n} ${+String(n).replace(/,/g, '') === 1 ? one : (many || one + 's')}`;
 DQ.fmt = n => Math.floor(n).toLocaleString('en-US');
 /* a chance as players read it (Words rule: never odds like "1 in 2,000"): 0.05%, 0.11%, 2.5%, 25% */
 DQ.chancePct = p => p >= 1 ? '100%' : `${+(Math.max(0, p) * 100).toPrecision(p >= .1 ? 3 : 2)}%`;

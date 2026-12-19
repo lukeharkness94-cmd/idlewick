@@ -79,7 +79,7 @@ UI.rarePage = () => {
     ...offers.gear.map(g => ({ ...g, key: 'gear:' + g.id, name: D.ITEMS[g.id].name, owned: DQ.rareSold(g.id), text: g.trophy ? 'A replacement boss trophy. Defeat the town boss to unlock it.' : 'Local masterwork · one of each', count: 1 })),
     ...offers.mats.map(m => ({ ...m, key: 'mat:' + m.id, name: D.ITEMS[m.id].name, count: qty })),
     ...offers.caches.map(c => ({ key: 'cache:' + c.k, name: c.name, price: c.price, locked: !c.open, text: c.open ? 'Contains coins, gems and a chance of local gear. Contents vary.' : 'Sold in ' + c.need, count: 1 })),
-    { key: 'tonic:luck', name: 'Fortune tonic', price: offers.tonic.price, locked: !offers.tonic.open, text: offers.tonic.open ? 'Emergency supply: +50% drops for 30 minutes, one purchase per 6 game hours across all towns. Brew Potion of Fortune for sustained supply.' : offers.tonic.need, count: 1 }
+    { key: 'tonic:luck', name: 'Fortune tonic', price: offers.tonic.price, locked: !offers.tonic.open, text: offers.tonic.open ? 'Emergency supply: drop chances ×1.5 for 30 minutes, one purchase per 6 game hours across all towns. Brew Potion of Fortune for sustained supply.' : offers.tonic.need, count: 1 }
   ];
   const selected = choices.find(c => c.key === UI.tab.rareChoice) || choices[0];
   const cost = selected.price * selected.count, affordable = S().coins >= cost;

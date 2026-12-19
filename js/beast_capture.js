@@ -124,7 +124,7 @@ Q.KIND_EXT.capture = {
       Q.take(K.tool, 1);
       Q.awardPet(pid(m.id), { hatched: true, quiet: true, via: 'caught' }); if (S().pets.owned[pid(m.id)]) S().pets.owned[pid(m.id)].caught = Date.now(); if (Q.migrateBeasts) Q.migrateBeasts(S());
       C.kept = (C.kept || 0) + 1; S().stats.captures = (S().stats.captures || 0) + 1; Q.qev('capture', m.id);
-      const p = D.PET[pid(m.id)], text = `You caught a ${m.name.toLowerCase()} alive in your ${D.ITEMS[K.tool].name.toLowerCase()}. It is in your pens.`;
+      const p = D.PET[pid(m.id)], text = `You caught ${DQ.aN(m.name.toLowerCase())} alive in your ${D.ITEMS[K.tool].name.toLowerCase()}. It is in your pens.`;
       event('capture', pid(m.id), text);
       if (!Q.sim.on) { Q.log(text, 'quest'); Q.sfx && Q.sfx('gem');
         Q.notify({ kind: 'unlock', key: 'capture:' + m.id, art: { kind: 'creature', id: m.id }, icon: 'paw', col: p ? p.col : '#d08a5a', title: `Caught: ${m.name}`, text: `In your pens. As your companion, ${p ? p.text.charAt(0).toLowerCase() + p.text.slice(1) : 'it gives a small bonus'}.`, sound: false, burst: true, ttl: 9000,

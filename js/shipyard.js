@@ -184,7 +184,7 @@
     const price = quote && quote.sell>quote.buy ?
       `Buy cloth at ${Q.esc(quote.source.name)} for ${quote.buy} coins per bale. Sell here for ${quote.sell}. Load up to ${quote.bales}.` :
       'No profitable cloth run here yet. Your purse stays safe.';
-    const info = mode==='trade' ? price : mode==='explore' ? 'Look for wildlife, local accounts and lost cooking recipes. Finds go into your Field Guide, Journal or recipe book.' : 'Bring home local materials. A rare local find can also turn up.';
+    const info = mode==='trade' ? price : mode==='explore' ? 'Look for wildlife, local accounts and lost cooking recipes. Finds go into your field guide, Journal or recipe book.' : 'Bring home local materials. A rare local find can also turn up.';
     const buttons = Object.entries(modes).map(([key,label])=>`<button class="btn sm ${key===mode?'on':''}" aria-pressed="${key===mode}" data-do="voyagemode" data-a="${id}" data-b="${key}" ${Q.act?.kind==='sail'&&Q.act.id===id?'disabled':''}>${label}</button>`).join('');
     return `<div><p>${Q.esc(chart[coast(id)]?.[0] || choice.name)} · ${Q.esc(hull()?.[1] || 'Skiff')}</p><nav class="btnrow">${buttons}</nav><p>${info}</p></div>`+extra;
   };
@@ -216,7 +216,7 @@
       const recipe = D.SECRET_RECIPES.find(r=>r.skill==='cooking' && r.event && r.lvl<=Q.lvl('cooking') && !Q.recipeKnown(r.id));
       const notes = Q.S.shoreNotes ||= {};
       const choices = [];
-      if (animal) choices.push(()=>{ seen[animal.id]=true; Q.journal('discovery', 'Spotted '+animal.name+' ashore at '+v.name+'. Its sighting is in the Field Guide.', 'paw'); });
+      if (animal) choices.push(()=>{ seen[animal.id]=true; Q.journal('discovery', 'Spotted '+animal.name+' ashore at '+v.name+'. Its sighting is in the field guide.', 'paw'); });
       if (recipe) choices.push(()=>Q.learnRecipe(recipe.id));
       if (!notes[v.id]) choices.push(()=>{ notes[v.id]=true; Q.journal('discovery',v.name+' · '+v.blurb,'book'); });
       if (choices.length) Q.pick(choices)();
