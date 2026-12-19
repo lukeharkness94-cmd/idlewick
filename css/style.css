@@ -1142,7 +1142,9 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 .equipment-stats,.equipment-appearance{ margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .equipment-stats > summary,.equipment-appearance > summary{ font-size: var(--fs-meta); }
 .equipment-stats > summary .mono { margin-left: 8px; color: var(--mute); font-size: var(--fs-tag); }
-.character-layout .bonuses { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.character-layout .bonuses { grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 6px; } /* one column when a stat and its figure would not fit side by side (Pass 3 review, 19 Dec 2026) */
+.character-layout .bonuses:has(>div:only-child),.character-layout .stats-side .bonuses{gap:4px}
+.character-layout .stats-side .bonuses>div{padding-block:3px}
 .equipment-appearance .fig-marks { justify-content: flex-start; margin-top: 10px; }
 .equipment-appearance .btn { margin-top: 10px; }
 @media (max-width: 860px) {
