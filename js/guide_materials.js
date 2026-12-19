@@ -151,7 +151,7 @@ const ROUTE = {
   crop: id => ({ label: 'Go there', page: 'farming', key: 'seed', id, go: () => { UI.seed = id; UI.farmRoute = id; UI.estateTab = 'seeds'; UI.estateSection = 'seeds'; UI.tab.farmSection = 'crops';
     UI.estateSeedPage = farmPage(D.CROPS.filter(c => Q.have('seed_' + c.id)), id, innerWidth <= 860 ? 4 : 6); open('farming'); if (UI.estateSection !== 'seeds') { UI.estateSection = 'seeds'; UI.render(false); } } }),
   /* livestock is bought and kept on the farm: the pens and their livestock market */
-  animal: id => ({ label: 'Go there', page: 'farming', key: 'farmAnimal', id, go: () => { UI.farmAnimal = id; UI.estateTab = 'animals'; UI.estateSection = 'animals'; UI.tab.farmSection = 'livestock';
+  animal: id => ({ label: 'Go there', page: 'farming', key: 'farmAnimal', id, go: () => { UI.farmAnimal = id; UI.estateTab = 'animals'; UI.farmMarket = !!(DQ.townUnlocked && DQ.townUnlocked('mossbarrow')); UI.estateSection = 'animals'; UI.tab.farmSection = 'livestock';
     UI.estateMarketPage = farmPage(D.ANIMALS, id, innerWidth <= 860 ? 3 : 6); open('farming'); if (UI.estateSection !== 'animals') { UI.estateSection = 'animals'; UI.render(false); } } }),
   brew: id => ({ label: 'Go there', page: 'brewery', key: 'potion', id, go: () => { UI.tab['cross:brewery'] = 'potions'; open('brewery'); } }),
   sail: id => ({ label: 'Go there', page: 'sailing', key: 'sailing', id, go: () => { UI.tab.sailingDock = 'depart'; UI.taskChoice.sailing = id; open('sailing'); } }),

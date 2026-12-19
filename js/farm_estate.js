@@ -60,4 +60,4 @@ Object.assign(UI.DO,{
 });
 })();
 
-{const Q=window.DQ,UI=Q.ui;const go0=Q.go;Q.go=(v,...r)=>{if(v==='farming'&&UI.view!=='farming'&&Q.skillUnlocked&&Q.skillUnlocked('farming')){const F=Q.S.farm,ripe=F.plots.filter(Q.plotRipe).length,prod=F.animals.filter(a=>a&&a.stored>0).length,inPens=['pens','animals'].includes(UI.estateSection);if(inPens&&!prod&&ripe)UI.estateSection='fields';else if(!inPens&&!ripe&&prod)UI.estateSection='pens';}return go0(v,...r);};}
+{const Q=window.DQ,UI=Q.ui;const go0=Q.go;Q.go=(v,...r)=>{if(v==='farming'&&UI.view!=='farming'&&Q.skillUnlocked&&Q.skillUnlocked('farming')){const F=Q.S.farm,ripe=F.plots.filter(Q.plotRipe).length,prod=F.animals.filter(a=>a&&a.stored>0).length,inPens=['pens','animals'].includes(UI.estateSection);if(inPens&&!prod&&ripe){UI.estateSection='fields';UI.estateTab='seeds';}else if(!inPens&&!ripe&&prod){UI.estateSection='pens';UI.estateTab='animals';}}return go0(v,...r);};}

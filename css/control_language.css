@@ -220,4 +220,6 @@
 :root .qt-objective.qt-now .qt-objective-line>span{font-weight:600;color:#14181c}
 /* a ship part that routes to its source reads as its row, not as a button label (Pass 3 review, 19 Dec 2026) */
 :root:root .yard-part>button.need-link{font:400 var(--fs-label)/1.3 var(--f-body)!important}
+/* a field guide tile is a card: its name is Rubik 16 on one line (Logical type), not the control's 18 */
+:root:root [data-ui-role].gt>b{font-size:var(--fs-label)!important}
 }
