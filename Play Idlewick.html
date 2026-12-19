@@ -9354,7 +9354,7 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
    page and the goal is a note pinned over its top right (the running task and any decision waiting under it); Step
    outside moves to the room's top left. Phones keep the cards under the room. */
 @media (min-width:861px){
- #view .home-glance{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:calc(var(--vh100,100vh) - 190px);min-height:420px}
+ #view .home-glance{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%;min-height:420px} /* the page's own height, so the shell above (quest row, tabs) never pushes the room off the window */
  #view .home-glance>.home-scene{grid-column:1;grid-row:1;height:100%;align-self:stretch}
  #view .home-glance>.home-pins.home-pins:nth-child(n){grid-column:1;grid-row:1;justify-self:end;align-self:start;z-index:7;width:min(460px,40%);margin:16px 18px 0 0;display:grid;gap:10px;padding:10px 8px 14px}
  #view .home-pins>.home-next{position:relative;background:#f6ecd2!important;color:#3a2a18;box-shadow:0 0 0 2px #2a1c0e,0 3px 0 2px rgba(20,10,0,.55),0 14px 22px -10px rgba(0,0,0,.6)!important}
@@ -9376,6 +9376,10 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
  #view .home-next.is-board>.home-sugg{display:grid;gap:6px;min-width:0;align-content:start}
  #view .home-next.is-board>.home-sugg>h3{margin:0}
  #view .home-next.is-board>.home-board-tracks{grid-template-columns:1fr;gap:6px}
+ /* laptop-width rooms (owner, 19 Dec 2026: "One column"): the note stacks into one narrower column at the top right so
+    the tools over the window stay in view; it runs down over the plate shelf instead */
+ html.lw-1800 #view .home-glance>.home-pins.is-board.is-board:nth-child(n){width:360px}
+ html.lw-1800 #view .home-next.is-board{grid-template-columns:minmax(0,1fr)}
 }
 
 /* Screen-pixel sharpness (owner, 18 Dec 2026, Pass 3: "Old icons, kept sharp"; js/icon_sharp.js): the top bar's and
@@ -65751,7 +65755,7 @@ const foeHtml = id => {
   if (w.resist.length) types.push(`<span class="cw-chip"><span class="cw-chip-k">Resists</span>${w.resist.map(dt).join('')}</span>`);
   const how = [chip('clock', ((m.attackMs || 2000) / 1000).toFixed(1) + 's', 'Time between its attacks'), chip('attack', 'Hits up to ' + m.max, 'Its biggest possible hit')];
   const dropRow = drops.length ? `<span class="cw-drops" aria-label="Drops">${known.map(id => `<span class="cw-drop" data-tip="item:${id}">${DQ.itemIco(D.ITEMS[id])}</span>`).join('')}${unknown ? `<span class="cw-drop unknown cw-drop-words" data-tip="text:${unknown} drop${unknown > 1 ? 's' : ''} not found yet">${unknown} to find</span>` : ''}</span>` : '';
-  return `<section class="cw-foe" tabindex="0" aria-label="How the ${esc(m.name)} fights"><div class="cw-ft-row">${types.join('')}</div><div class="cw-ft-row">${how.join('')}${dropRow}${tracking}</div>${UI.wantedFoeRow ? UI.wantedFoeRow(m.id) : ''}${UI.cwWeakHint ? UI.cwWeakHint(m) : ''}</section>`;
+  return `<section class="cw-foe" tabindex="0" aria-label="How the ${esc(m.name)} fights"><div class="cw-ft-row">${types.join('')}${tracking}</div><div class="cw-ft-row">${how.join('')}${dropRow}</div>${UI.wantedFoeRow ? UI.wantedFoeRow(m.id) : ''}${UI.cwWeakHint ? UI.cwWeakHint(m) : ''}</section>`;
 };
 /* the card's own creature: while the stage still shows a beaten one, it reads 0, not the next creature's full health */
 const cardHp = e => { const id = e.closest('.cw-foe')?.dataset.sig?.split(':')[0], f = DQ.fight, m = D.MON[id || (f && f.id)];

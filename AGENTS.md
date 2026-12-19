@@ -748,7 +748,7 @@ dated line to the history file.
   of vegetables; it opens Cooking), coat pegs, a fern and a bed nook with a patchwork quilt; where the window is
   narrower than the room the nook side is cropped, never the bookshelf; the goal card is a note pinned over the room's
   top right (the Goal Board's note in two columns, suggestion beside the pinned and long-term tracks, so it stays above
-  the pegs, nook and kitchen shelves), the running task and any decision waiting sit in a tray beside Step outside at its top left, and neither
+  the pegs, nook and kitchen shelves; on laptop-width rooms one 360px column, so the tools over the window stay in view), the running task and any decision waiting sit in a tray beside Step outside at its top left, and neither
   covers a way in (`tests/hearth-overlap.cjs`); the notice board opens Quests; the hero lives in the room (stage 9, owner 29 Nov: "have our character move around in their
   house"; js/hearth_walk.js `DQ.HEARTH_WALK`, `tests/hearth-walk.cjs`): they walk between the fire, the bookshelf, the
   desk, the chest and the kitchen worktop in the side-on walk cycle, linger at each facing it and come back to their spot by the fire every
