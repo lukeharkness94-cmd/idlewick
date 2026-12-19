@@ -3322,3 +3322,18 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
    rail's icons are a layer over their box, painted at whole screen pixels; the box keeps its size */
 .ic.pxi.ug-crisp{position:relative;background-image:none!important;overflow:visible}
 .ug-crisp::after{content:'';position:absolute;left:var(--ug-x);top:var(--ug-y);width:var(--ug-s);height:var(--ug-s);background:var(--ug-img) 0 0/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none}
+/* first-visit arrows (owner, 19 Dec 2026): a few words beside a control with an arrow pointing at it, over nothing that moves */
+.fv-tips{position:absolute;inset:0;pointer-events:none;z-index:2}
+.fv-tip{position:absolute;max-width:260px;padding:7px 12px;border-radius:8px;background:#f6f6f3;color:#1d2830;border:2px solid #284a63;box-shadow:0 3px 0 #0d1a2440;font:600 var(--fs-body)/1.25 var(--f-body);white-space:nowrap;animation:fv-tip-in .25s ease-out both}
+.fv-tip::before,.fv-tip::after{content:"";position:absolute;width:0;height:0;border:13px solid transparent}
+.fv-tip.to-below::before{left:var(--ax,50%);bottom:100%;margin-left:-13px;border-bottom-color:#284a63}
+.fv-tip.to-below::after{left:var(--ax,50%);bottom:100%;margin-left:-10px;margin-bottom:-4px;border-width:10px;border-bottom-color:#f6f6f3}
+.fv-tip.to-above::before{left:var(--ax,50%);top:100%;margin-left:-13px;border-top-color:#284a63}
+.fv-tip.to-above::after{left:var(--ax,50%);top:100%;margin-left:-10px;margin-top:-4px;border-width:10px;border-top-color:#f6f6f3}
+.fv-tip.to-right::before{top:var(--ay,50%);right:100%;margin-top:-13px;border-right-color:#284a63}
+.fv-tip.to-right::after{top:var(--ay,50%);right:100%;margin-top:-10px;margin-right:-4px;border-width:10px;border-right-color:#f6f6f3}
+.fv-tip.to-left::before{top:var(--ay,50%);left:100%;margin-top:-13px;border-left-color:#284a63}
+.fv-tip.to-left::after{top:var(--ay,50%);left:100%;margin-top:-10px;margin-left:-4px;border-width:10px;border-left-color:#f6f6f3}
+@keyframes fv-tip-in{from{opacity:0}to{opacity:1}}
+html.calm .fv-tip{animation:none}
+@media (prefers-reduced-motion:reduce){.fv-tip{animation:none}}

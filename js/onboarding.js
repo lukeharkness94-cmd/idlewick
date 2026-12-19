@@ -94,6 +94,57 @@ DQ.lessonForPage=page=>{
 DQ.lessonInfo=id=>{DQ.initGuides();return lessons[id]||null;};
 DQ.acknowledgeLesson=id=>{DQ.initGuides();if(!lessons[id])return false;S().tut.done['lesson:'+id]=true;delete S().seen['tutorial:'+id];DQ.save();return true;};
 const intro=()=>`<section class="panel first-play-guide"><div class="first-play-art">${DQ.monSprite(D.MON.mudling||D.MON.chicken,96)}</div><div><span class="k">A short introduction</span><h2>Welcome to Willowbrook</h2><p>Gather supplies, turn them into useful things, and help your village grow. Pick one task at a time; it keeps working while you explore or close the game.</p><div class="first-play-path"><span>Gather</span> → <span>Make &amp; equip</span> → <span>Fight &amp; restore</span></div><div class="btnrow wrap"><button class="btn primary" data-do="introstart">${S().q.first_steps?.s==='done'?'Explore activities':'Start First Steps'}</button><button class="btn sm" data-do="introskip">Skip introduction</button></div></div></section>`;
+/* a first visit points at the page's key controls with small arrows and a few words (owner, 19 Dec 2026: "use arrows or
+   something to point to what the player needs to know"), never a card over the page; any click puts them away, and
+   Help keeps the full guide. Each tip is [selector, words, preferred side]; `need` is a control that must be on screen before any
+   arrow shows (combat waits for the first fight), and the tips go when it goes. `avoid` is never covered. */
+const TIPS={
+  combat:{need:'#view .cx-go[data-do="stop"]',avoid:'#view .cx-stage,#view .combat-stage,#view .cx-arena',tips:[
+    ['#view .cwj-where[data-do="cwpeek"]','Pick where to fight'],
+    ['#view .combat-food .food-tile,#view .combat-food','Eats when you’re hurt'],
+    ['#view .cx-go[data-do="stop"]','Leave the fight']]},
+  fishing:{tips:[
+    ['#view .illustrated-choices .illustrated-card[aria-pressed="true"]','Pick a fish'],
+    ['#view [data-do="act"].task-primary','Fishes until you stop'],
+    ['#skilldock [data-do="go"][data-a="cooking"]','Cook your catch here','right']]},
+  woodcutting:{tips:[
+    ['#view .illustrated-choices .illustrated-card[aria-pressed="true"]','Pick a tree'],
+    ['#view [data-do="act"].task-primary','Chops until you stop']]}
+};
+let tipBox=null,tipLesson=null,tipSig='';
+const visible=e=>{if(!e)return null;const r=e.getBoundingClientRect();return r.width>2&&r.height>2&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth?r:null;};
+const firstVisible=sel=>{for(const e of document.querySelectorAll(sel)){const r=visible(e);if(r)return r;}return null;};
+function dropTips(done){tipSig='';if(tipBox){tipBox.remove();tipBox=null;}if(done&&tipLesson&&S().tut.inline===tipLesson){delete S().tut.inline;DQ.save();}tipLesson=null;}
+DQ.dropFirstTips=()=>dropTips(true);
+function placeTips(id){const T=TIPS[id];
+  if(T.need&&!firstVisible(T.need)){if(tipLesson===id)dropTips(true);else dropTips(false);return;}
+  const z=DQ.toPage||(v=>v),W=z(innerWidth),H=z(innerHeight),pg=r=>({l:z(r.left),t:z(r.top),r:z(r.right),b:z(r.bottom)});
+  const layer=document.getElementById('toastlayer');if(!layer)return;
+  if(!tipBox){tipBox=document.createElement('div');tipBox.className='fv-tips';tipBox.setAttribute('role','note');tipBox.setAttribute('aria-label',`${lessons[id]?lessons[id].title:'Page'} tips`);layer.appendChild(tipBox);}
+  /* rebuilt only when a target moved (the page settles after a redraw) */
+  const sig=T.tips.map(([sel])=>{const r=firstVisible(sel);return r?[r.left,r.top,r.width,r.height].map(Math.round).join(','):'-';}).join('|')+'|'+innerWidth+'x'+innerHeight;
+  if(tipLesson===id&&sig===tipSig&&tipBox.childElementCount)return;
+  tipLesson=id;tipSig=sig;tipBox.textContent='';
+  const avoid=[];if(T.avoid)for(const e of document.querySelectorAll(T.avoid)){const r=visible(e);if(r)avoid.push(pg(r));}
+  const hit=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t,gap=14;
+  for(const[sel,words,prefer]of T.tips){const r0=firstVisible(sel);if(!r0)continue;const r=pg(r0);
+    const tip=document.createElement('div');tip.className='fv-tip';tip.textContent=words;tipBox.appendChild(tip);
+    const w=tip.offsetWidth,h=tip.offsetHeight,cx=(r.l+r.r)/2,cy=(r.t+r.b)/2;
+    const spots=[['below',cx-w/2,r.b+gap],['above',cx-w/2,r.t-gap-h],['right',r.r+gap,cy-h/2],['left',r.l-gap-w,cy-h/2]];
+    if(prefer)spots.sort((a,b)=>(b[0]===prefer)-(a[0]===prefer));
+    let best=null;for(const[side,x0,y0]of spots){const x=Math.max(8,Math.min(W-w-8,x0)),y=Math.max(8,Math.min(H-h-8,y0)),box={l:x,t:y,r:x+w,b:y+h};
+      if(hit(box,r)||avoid.some(a=>hit(box,a)))continue;best={side,x,y,box};break;}
+    if(!best){tip.remove();continue;}
+    tip.classList.add('to-'+best.side);tip.style.left=best.x+'px';tip.style.top=best.y+'px';
+    /* the arrow points at the control's middle, wherever the label had to slide to */
+    if(best.side==='below'||best.side==='above')tip.style.setProperty('--ax',Math.max(14,Math.min(w-14,cx-best.x))+'px');
+    else tip.style.setProperty('--ay',Math.max(12,Math.min(h-12,cy-best.y))+'px');
+    avoid.push(best.box);}
+}
+document.addEventListener('pointerdown',()=>{if(tipBox)dropTips(true);},true);
+document.addEventListener('keydown',e=>{if(tipBox&&(e.key==='Escape'||e.key==='Enter'||e.key===' '))dropTips(true);},true);
+addEventListener('resize',()=>{if(tipBox&&tipLesson)placeTips(tipLesson);});
+DQ.on&&DQ.on('ui',()=>{const id=S()&&S().tut&&S().tut.inline;if(!id||pageLesson(UI.view)!==id||!TIPS[id]){if(tipLesson)dropTips(false);return;}const T=TIPS[id];if(tipBox&&T.need&&!firstVisible(T.need))return dropTips(true);placeTips(id);});
 const render=UI.render;
 UI.render=fresh=>{
   DQ.initGuides();
@@ -108,6 +159,8 @@ UI.render=fresh=>{
   /* the guide sits on the page under its main action, never over it (owner, 18 Dec 2026: "teach Fishing alongside the
      Shrimp action instead of covering it with a modal"), until Got it tucks it away; Help keeps the full text */
   const open=S().tut.inline;
+  if(open&&open===pageLesson(UI.view)&&TIPS[open]){placeTips(open);return;}
+  dropTips(false);
   if(open&&open===pageLesson(UI.view)&&lessons[open]&&!view.querySelector('.fv-inline')){const L=lessons[open];
     const html=`<section class="fv-inline" aria-label="${DQ.esc(L.title)} guide"><div class="fv-inline-head"><span class="fv-inline-k">New to ${DQ.esc(L.title)}</span><button class="btn sm" data-do="tuckguide" data-a="${open}">Got it</button></div>${L.steps?DQ.lessonSteps(L):`<p class="fv-inline-p">${DQ.esc([L.text,L.goal&&'Try this: '+L.goal].filter(Boolean).join(' '))}</p>`}</section>`;
     const act=view.querySelector('.activity-actions [data-do="act"],[data-do="act"].task-primary,[data-do="act"]'),after=act&&(act.closest('.activity-actions')||act),home=view.querySelector('.panel');
