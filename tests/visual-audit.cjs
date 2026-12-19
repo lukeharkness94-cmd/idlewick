@@ -1,4 +1,4 @@
-/* Regression checks for the 27 Nov 2026 visual audit (docs/visual-audit-2026-11-27.md): the fixed bugs stay fixed.
+/* Regression checks for the 27 Nov 2026 visual audit (docs/handoff-archive.md (visual-audit-2026-11-27)): the fixed bugs stay fixed.
    1 no townsfolk standing in activity scenes, even once a town is restored
    2 the backpack's "a restoration needs this" badge is a corner mark, not a slot-sized house over the item
    3 every skill has a real icon (no placeholder dot for Hunting, Exploration, Herbalism...)

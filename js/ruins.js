@@ -28,7 +28,7 @@
     if (!Q.skillUnlocked('exploration')) return 'Learn Exploration first.';
     const gate = Q.recipeGate(r);
     if (gate) return gate;
-    if (!Q.recipeLvlOk(r)) return 'Requires Exploration '+r.lvl+'.';
+    if (!Q.recipeLvlOk(r)) return 'Needs Exploration '+r.lvl+'.';
     if (!Q.canMake(r)) return 'Bring one bread for the observation walk.';
     return '';
   };

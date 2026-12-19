@@ -27,7 +27,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     const r1 = await p.evaluate(() => { const S = DQ.S, C = DQ.KIND_EXT.capture; delete S.inv.wooden_trap; delete S.inv.seed_cake; const a = C.check('thimblefox'); S.inv.wooden_trap = 2; const b = C.check('thimblefox'); S.inv.seed_cake = 3; const c = C.check('thimblefox');
       const high = C.check('eclipse_roc'); S.unlocked.beastmastery = false; const d = C.check('thimblefox'); S.unlocked.beastmastery = true;
       return { a, b, c, d, high, valid: C.valid('thimblefox'), animal: C.valid('chicken'), invalid: C.valid('goblin'), kit: DQ.captureKit('griffin').tool, net: DQ.captureKit('firebird').tool, halter: DQ.captureKit('kirin').tool }; });
-    assert.match(r1.a, /Wooden trap/); assert.match(r1.b, /Seed cake/); assert.equal(r1.c, ''); assert.match(r1.d, /Learn Beastmastery/); assert.match(r1.high, /Requires Beastmastery 95/);
+    assert.match(r1.a, /Wooden trap/); assert.match(r1.b, /Seed cake/); assert.equal(r1.c, ''); assert.match(r1.d, /Learn Beastmastery/); assert.match(r1.high, /Needs Beastmastery 95/);
     assert.equal(r1.valid, true); assert.equal(r1.animal, false); assert.equal(r1.invalid, false); assert.deepEqual([r1.kit, r1.net, r1.halter], ['ironjaw_cage', 'starwoven_net', 'rope_halter']);
     /* 2. the long-run odds a try with the right answers (two good reads in a row): 55% + 2.5% per Beastmastery level above the beast, kept between 35% and 90% */
     const r2 = await p.evaluate(() => { const S = DQ.S, D = DQ.data, at = (l, id) => { S.xp.beastmastery = D.XPF[l]; return +DQ.captureChance(id).toFixed(3); };

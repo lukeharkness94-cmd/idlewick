@@ -82,7 +82,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       S.town = 'hollow'; const pheasantHollow = DQ.KIND_EXT.hunt.check('pheasant'); S.town = 'willowbrook';
       return { grounds, tiers, cards, pheasant, far, off, pheasantHollow }; });
     assert.equal(r11.grounds, 0); assert.equal(r11.tiers, 5); assert.equal(r11.cards, 8); assert.equal(r11.pheasant, ''); assert.equal(r11.pheasantHollow, '');
-    assert.match(r11.far, /^Requires Hunting 98/); assert.equal(r11.off, 'Choose an animal');
+    assert.match(r11.far, /^Needs Hunting 98/); assert.equal(r11.off, 'Choose an animal');
     /* 12. lures (owner, 28 Nov 2026): no lure, no hunt; the first hunt with a lure says whether the animal likes it, which is
        remembered and lifts the odds; a picked lure that runs out stops the hunt; a quest's animal needs no lure */
     const r12 = await p.evaluate(() => { const S = DQ.S, D = DQ.data; S.xp.hunting = D.XPF[20]; for (const l of D.HUNT_LURES) delete S.inv[l.id]; delete S.hunt.lures; delete S.hunt.lureSel; DQ.stopAct(true);

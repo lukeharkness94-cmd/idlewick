@@ -57,7 +57,7 @@ Q.KIND_EXT.course = {
   skill: 'athletics', page: 'athletics', skillFor: () => 'athletics', pageFor: () => 'athletics',
   label: a => { const r = row(a.id); return r ? `${D.ATH[r.course].verb} the ${r.name.toLowerCase()}` : 'Running the gauntlet'; },
   dur: id => (row(id) || { t: 4400 }).t,
-  check: id => { const r = row(id); if (!r) return 'Choose a station'; if (!Q.skillUnlocked('athletics')) return `${Q.unlockHow('athletics')} to learn Athleticism`; if (Q.lvl('athletics') < r.lvl) return `Requires Athleticism ${r.lvl}`; return ''; },
+  check: id => { const r = row(id); if (!r) return 'Choose a station'; if (!Q.skillUnlocked('athletics')) return `${Q.unlockHow('athletics')} to learn Athleticism`; if (Q.lvl('athletics') < r.lvl) return `Needs Athleticism ${r.lvl}`; return ''; },
   done: a => { const r = row(a.id); if (!r) return; a.count = (a.count || 0) + 1;
     const got = Q.addXp('athletics', r.xp) || 0; train(r.course, got);
     if (Q.lvl('athletics') >= D.ATH_CROSS.lvl) { const low = lowest(); if (low !== r.course) train(low, got * D.ATH_CROSS.share); }
@@ -107,7 +107,7 @@ UI.V.athletics = () => {
   const nav = `<nav class="lr-cats panel ath-tabs" role="tablist" aria-label="Courses"><div class="phead"><h2>Gauntlet</h2></div>${STATS.map(k => { const K = D.ATH[k];
     return `<button type="button" class="lr-cat ${k === tab ? 'on' : ''}" role="tab" aria-selected="${k === tab}" data-do="athtab" data-a="${k}"><span class="lr-c-name">${esc(K.name)}${here(k) ? '<i class="lr-dot" aria-label="Running here"></i>' : ''}</span>${statRow(k, tab)}</button>`; }).join('')}</nav>`;
   const choices = C.rows.map(r => { const locked = L < r.lvl, best = Q.athBest(r.id);
-    return { id: r.id, name: r.name, artKind: 'course', artId: r.id, yieldId: null, locked, blocked: locked, reason: locked ? `Requires Athleticism ${r.lvl}` : '', short: locked ? 'Lv ' + r.lvl : '',
+    return { id: r.id, name: r.name, artKind: 'course', artId: r.id, yieldId: null, locked, blocked: locked, reason: locked ? `Needs Athleticism ${r.lvl}` : '', short: locked ? 'Lv ' + r.lvl : '',
       caption: best ? `Course record ${secs(best)}` : `Lv ${r.lvl} · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s`,
       /* the XP a lap pays sits in the selected station's detail: a row shows its picture, name and one caption (Open journal, 7 Dec 2026) */
       /* a locked station says nothing about itself (AGENTS.md section 4): only its level */

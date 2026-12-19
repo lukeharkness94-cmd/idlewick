@@ -20,7 +20,7 @@ DQ.KIND_EXT.sail = {
   skill: 'sailing', page: 'sailing',
   label: a => `Sailing to ${D.VOYAGE[a.id].name}`,
   dur: id => D.VOYAGE[id].t,
-  check: id => { const v = D.VOYAGE[id]; if (!v) return 'There is no such island'; if (DQ.lvl('sailing') < v.lvl) return `Requires Sailing ${v.lvl}`; if (DQ.boatTier() < v.boat) return `Needs a ${boatName(v.boat).toLowerCase()} or larger (build one on the ship screen)`; return ''; },
+  check: id => { const v = D.VOYAGE[id]; if (!v) return 'There is no such island'; if (DQ.lvl('sailing') < v.lvl) return `Needs Sailing ${v.lvl}`; if (DQ.boatTier() < v.boat) return `Needs a ${boatName(v.boat).toLowerCase()} or larger (build one on the ship screen)`; return ''; },
   done: a => {
     const v = D.VOYAGE[a.id]; if (!v) return DQ.stopAct(true);
     if (DQ.act) DQ.act.count++;
@@ -40,7 +40,7 @@ DQ.lureLvl = town => (D.TOWN[town] ? D.TOWN[town].idx : 0) * 10 || 1;
 DQ.befriendChance = town => Math.min(.25, .03 + DQ.lvl('beastmastery') * .0015 + Math.max(0, DQ.lvl('beastmastery') - DQ.lureLvl(town)) * .002);
 const lureLoot = town => { const out = []; for (const m of D.MONLIST.filter(m => m.town === town && !m.boss && !m.mini)) for (const [k] of m.drops || []) { const it = D.ITEMS[k]; if (it && !it.slot && it.type !== 'container' && !it.unique && !out.includes(k)) out.push(k); } return out.length ? out : ['feather']; };
 const trainCheck = id => {
-  if (String(id).startsWith('lure:')) { const town = id.slice(5); if (!D.TOWN[town]) return 'There is no such region'; if (!DQ.townUnlocked(town)) return `Reach ${D.TOWN[town].name} first`; if (DQ.lvl('beastmastery') < DQ.lureLvl(town)) return `Requires Beastmastery ${DQ.lureLvl(town)}`; if (DQ.have('wooden_trap') < 1) return 'You need a wooden trap (Crafting makes them)'; return ''; }
+  if (String(id).startsWith('lure:')) { const town = id.slice(5); if (!D.TOWN[town]) return 'There is no such region'; if (!DQ.townUnlocked(town)) return `Reach ${D.TOWN[town].name} first`; if (DQ.lvl('beastmastery') < DQ.lureLvl(town)) return `Needs Beastmastery ${DQ.lureLvl(town)}`; if (DQ.have('wooden_trap') < 1) return 'You need a wooden trap (Crafting makes them)'; return ''; }
   return !D.PET[id] ? 'There is no such beast' : !S().pets.owned[id] ? 'You have not hatched that beast yet' : '';
 };
 DQ.KIND_EXT.train = {
@@ -80,7 +80,7 @@ UI.V.carpentry = () => UI.V.recipes('carpentry');
 UI.V.sailing = () => {
   const tier = DQ.boatTier(), L = DQ.lvl('sailing');
   const choices = D.VOYAGES.map(v => { const lvlLock = L < v.lvl, boatLock = DQ.canReachIsland ? !DQ.canReachIsland(v) : tier < v.boat, chartLock=!!v.chart&&!DQ.itemDiscovered(v.chart);
-    return { id: v.id, name: v.name, artKind: 'island', locked: lvlLock||chartLock, blocked: lvlLock || boatLock||chartLock, reason: [chartLock?'Complete '+D.ITEMS[v.chart].name+' in Exploration':'',lvlLock ? `Requires Sailing ${v.lvl}` : '', boatLock ? `Needs a ${boatName(v.boat).toLowerCase()} or larger` : ''].filter(Boolean).join(' · '),
+    return { id: v.id, name: v.name, artKind: 'island', locked: lvlLock||chartLock, blocked: lvlLock || boatLock||chartLock, reason: [chartLock?'Complete '+D.ITEMS[v.chart].name+' in Exploration':'',lvlLock ? `Needs Sailing ${v.lvl}` : '', boatLock ? `Needs a ${boatName(v.boat).toLowerCase()} or larger` : ''].filter(Boolean).join(' · '),
       short: chartLock?'Survey chart needed':lvlLock ? `Lv ${v.lvl}` : boatLock ? boatName(v.boat) : '', caption: `Level ${v.lvl} · ${boatName(v.boat)}`, stateText: boatLock && !lvlLock ? `Needs a ${boatName(v.boat).toLowerCase()}` : '',
       info: `${v.chart?`<p>${chartLock?'Survey needed: ':'Chart recorded: '}${esc(D.ITEMS[v.chart].name)} <button class="btn route-icon" data-do="crossrecipe" data-a="survey_${v.chart.slice(6)}" aria-label="Open the required survey">${UI.activityIcon('exploration')}</button></p>`:''}<p>${esc(v.blurb)}</p><p class="sm dim">${tier ? `Selected ship: ${esc(DQ.sailingHullName?.() || boatName(tier))}.` : 'No boat yet.'} Bigger ships, built on the ship screen, reach farther islands.</p>${(DQ.shallowRefitApplies ? DQ.shallowRefitApplies(v.id) : v.boat === 1 && DQ.itemDiscovered('shallow_refit')) ? '<p class="sm ok">Shallow-water refit active · 15% shorter base voyage</p>' : ''}<p>${(v.xp * DQ.xpMult('sailing')).toFixed(0)} XP · ${(DQ.durFor('sail', v.id) / 1000).toFixed(0)}s voyage · ${fmt(v.coins[0])}–${fmt(v.coins[1])} coins${UI.floLine ? UI.floLine('sailing') : ''}</p>${UI.goalLine ? UI.goalLine('sailing') : ''}<div class="voy-loot">${(DQ.voyageLoot?.(v.id) || v.loot).map(([k, , p]) => `<span class="voy-item" data-tip="item:${k}">${DQ.itemIco(D.ITEMS[k])}<small>${Math.round(p * 100)}%</small></span>`).join('')}</div>` }; });
   return UI.taskPanel('sailing', 'Sailing', 'sail', choices, 'Sail to');
@@ -92,7 +92,7 @@ UI.V.beastmastery = () => {
   /* trap lines: one card per region, its signature companion as the picture (silhouette until befriended) */
   const lures = D.TOWNS.map(t => { const sig = DQ.signatureOf(t.id), lvl = DQ.lureLvl(t.id), seen = S().towns[t.id] && S().towns[t.id].visited, lvlLock = L < lvl, got = sig && S().pets.owned[sig.id];
     return { id: 'lure:' + t.id, name: seen ? `Lay traps · ${t.name}` : '???', artKind: 'creature', artId: sig ? (A && A.hasCreature(sig.id) ? sig.id : sig.mon) : 'chicken', locked: lvlLock || !seen, blackout: !seen, blocked: lvlLock || !seen || !traps,
-      reason: [!seen ? `Reach ${t.name}` : '', lvlLock ? `Requires Beastmastery ${lvl}` : '', !traps ? 'Needs a wooden trap' : ''].filter(Boolean).join(' · '),
+      reason: [!seen ? `Reach ${t.name}` : '', lvlLock ? `Needs Beastmastery ${lvl}` : '', !traps ? 'Needs a wooden trap' : ''].filter(Boolean).join(' · '),
       short: !seen ? `Reach ${t.name}` : lvlLock ? `Lv ${lvl}` : '', caption: got ? `${esc(sig.name)} hatched` : `${sig ? esc(sig.name) : 'Wild'} egg`, stateText: got ? '✓ Hatched · loot only' : `${(DQ.befriendChance(t.id) * 100).toFixed(1)}% per trap`,
       info: `${got ? companionBtn(sig) : ''}<p>Lay traps around ${esc(t.name)}. ${got ? 'You have this region’s wild beast. Traps now bring loot only.' : `Each trap has a ${(DQ.befriendChance(t.id) * 100).toFixed(1)}% chance of <b>${sig ? esc(sig.name) : 'the wild beast'}</b>’s egg; otherwise loot.`}</p><p>${traps} wooden trap${traps === 1 ? '' : 's'} · about 1 in 4 breaks · 8s per trap</p>` }; });
   return UI.taskPanel('beastmastery', 'Fieldwork', 'train', lures, '');

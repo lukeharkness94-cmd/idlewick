@@ -79,7 +79,7 @@ Q.KIND_EXT.hunt = {
   check: id => { const m = animal(id); if (!m) return 'Choose an animal'; if (!Q.skillUnlocked('hunting')) return 'Learn Hunting first';
     /* one hunting ground for every town (owner, 26 Nov 2026): no travelling, only the Hunting level and a lure */
     const wanted = Q.questWantsAnimal(id); if (!m.ground && !wanted) return 'Not on the hunting ground';
-    if (Q.huntLevel() < m.hl && !wanted && !(Q.canHunt && Q.canHunt(m) && Q.questHuntTarget && Q.questHuntTarget() === id)) return `Requires Hunting ${m.hl}`;
+    if (Q.huntLevel() < m.hl && !wanted && !(Q.canHunt && Q.canHunt(m) && Q.questHuntTarget && Q.questHuntTarget() === id)) return `Needs Hunting ${m.hl}`;
     return Q.huntKitNeed(id); },
   done: a => { const m = animal(a.id); if (!m) return Q.stopAct(false, 'That animal is not here.');
     const h = H(), lure = Q.huntLure(a.id), liked = !!lure && lure === m.lure, caught = Q.chance(Q.huntCatch(a.id, lure));
@@ -208,7 +208,7 @@ const groundPage = () => {
   const ttabs = UI.huntTierTabs(UI.huntTier, 'hunttier', L);
   const choices = Q.groundTier(UI.huntTier).map(m => { const id = m.id, known = (S().beast.kills[id] || 0) > 0, wanted = Q.questWantsAnimal(id), open = L >= m.hl || wanted, need = open ? Q.huntKitNeed(id) : '', lay = Q.huntLure(id), fav = Q.huntFavourite(id), k = lay ? Q.lureKnown(id, lay) : false, pct = Math.round(Q.huntCatch(id, lay) * 100);
     const drops = (m.drops || []).map(d => d[0]).filter((x, i, a) => D.ITEMS[x] && a.indexOf(x) === i && Q.itemDiscovered(x));
-    const why = !open ? `Requires Hunting ${m.hl}` : need;
+    const why = !open ? `Needs Hunting ${m.hl}` : need;
     const state = !open ? 'Locked' : need ? (need === 'Needs a lure' ? 'No lure' : need.replace(/^Needs /, 'No ')) : k === undefined ? 'Try this lure' : fav && lay === fav ? `${pct}% · liked lure` : `${pct}% catch`;
     /* an animal you have not caught yet stays ??? (UI rules: unmet creatures are never named) */
     return { id, name: known ? m.name : '???', artKind: 'creature', artId: id, yieldId: null, locked: !open, revealed: false, blocked: !open || !!need, reason: why, short: !open ? 'Lv ' + m.hl : '',

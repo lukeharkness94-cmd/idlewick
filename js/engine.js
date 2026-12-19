@@ -358,7 +358,7 @@ DQ.startAct = (kind, id, o = {}) => {
   let restocked = false;
   if (kind === 'recipe') {
     const r = D.RECIPES[id]; if(!r)return bad('Unknown recipe');const gate=DQ.recipeGate&&DQ.recipeGate(r);if(gate)return bad(gate);if (!DQ.skillUnlocked(r.skill)) return bad(`${D.SK[r.skill].name} is not unlocked yet`);
-    if (!DQ.recipeLvlOk(r)) return bad(`Requires ${D.SK[r.skill].name} ${r.lvl}`);
+    if (!DQ.recipeLvlOk(r)) return bad(`Needs ${D.SK[r.skill].name} ${r.lvl}`);
     if (DQ.recipeUsable && !DQ.recipeUsable(r)) return bad('You have not found this recipe');
     const discovery=DQ.recipeDiscovery(r);if(discovery)return bad(discovery.reason);
     if (!DQ.canMake(r) && !(o.queued && (restocked = recipeRestock(r)))) return bad('You are missing materials');
@@ -386,7 +386,7 @@ DQ.startAct = (kind, id, o = {}) => {
     if (!n) return bad('Unknown activity');
     if (!DQ.nodeHere(n)) return bad(DQ.nodeRegional(n) ? `That is only found in ${D.TOWN[n.town].name}` : `Reach ${D.TOWN[n.town].name} once to discover it`);
     if (!DQ.skillUnlocked(n.skill)) return bad(`${D.SK[n.skill].name} is not unlocked yet`);
-    if (DQ.lvl(n.skill) < n.lvl) return bad(`Requires ${D.SK[n.skill].name} ${n.lvl}`);
+    if (DQ.lvl(n.skill) < n.lvl) return bad(`Needs ${D.SK[n.skill].name} ${n.lvl}`);
   }
   if (DQ.act) { DQ.act = null; DQ.fight = kind === 'fight' ? DQ.fight : null; }
   const pace = o.pace || S().defPace || 'steady', rule = o.rule || 'none';

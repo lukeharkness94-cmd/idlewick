@@ -43,7 +43,7 @@ Q.KIND_EXT.drill = {
   skillFor: id => (drill(id) || {}).st || 'melee', pageFor: id => (drill(id) || {}).st || 'melee', skill: 'melee', page: 'melee',
   label: a => { const x = drill(a.id); return x ? `Practising at the ${x.row.name.toLowerCase()}` : 'Practising'; },
   dur: id => Math.round(3000 * (1 - (Q.mastSpeed ? Q.mastSpeed('drill', id) : 0))),
-  check: id => { const x = drill(id); if (!x) return 'Choose a practice target'; if (Q.lvl(x.st) < x.row.lvl) return `Requires ${D.SK[x.st].name} ${x.row.lvl}`; if (!holdsPracticeWeapon(x.st)) return `Equip ${STYLE_WORD[x.st]} to practise`; return ''; },
+  check: id => { const x = drill(id); if (!x) return 'Choose a practice target'; if (Q.lvl(x.st) < x.row.lvl) return `Needs ${D.SK[x.st].name} ${x.row.lvl}`; if (!holdsPracticeWeapon(x.st)) return `Equip ${STYLE_WORD[x.st]} to practise`; return ''; },
   done: a => { const x = drill(a.id); if (!x) return; if (!holdsPracticeWeapon(x.st)) return Q.stopAct(false, `You put down ${STYLE_WORD[x.st]}, so practice stopped.`);
     if (Q.act) Q.act.count++; Q.addXp(x.st, Q.drillXp(a.id)); const st = S().stats; st.drills = (st.drills || 0) + 1; }
 };
@@ -59,7 +59,7 @@ const page = st => () => {
   if (t === 'trial' && Q.trialPanel) return `${hero}${nav}${Q.trialPanel(st)}`;
   if (t === 'bounty' && UI.styleBountyPanel) return `${hero}${nav}${UI.styleBountyPanel(st)}`;
   const L = Q.lvl(st), holding = holdsPracticeWeapon(st);
-  const choices = D.DRILLS[st].map(r => { const id = `${st}:${r.id}`, locked = L < r.lvl; return { id, name: r.name, artKind: 'drill', artId: id, yieldId: null, locked, blocked: locked || !holding, reason: locked ? `Requires ${D.SK[st].name} ${r.lvl}` : !holding ? `Equip ${STYLE_WORD[st]} to practise` : '', short: locked ? 'Lv ' + r.lvl : '', caption: `Lv ${r.lvl}`, stateText: locked ? 'Locked' : `${Q.drillXp(id)} XP · ${(Q.durFor('drill',id)/1000).toFixed(1)}s`, info: `${!holding ? '<p><button class="btn sm" data-do="go" data-a="character">Open equipment</button></p>' : ''}<p data-tip="text:${D.SK[st].name} XP only: no Health XP, loot or coins.${st === 'ranged' ? ' Practice needs a bow and uses no arrows.' : ''} Fights level you faster.">${esc(r.text)}</p>` }; });
+  const choices = D.DRILLS[st].map(r => { const id = `${st}:${r.id}`, locked = L < r.lvl; return { id, name: r.name, artKind: 'drill', artId: id, yieldId: null, locked, blocked: locked || !holding, reason: locked ? `Needs ${D.SK[st].name} ${r.lvl}` : !holding ? `Equip ${STYLE_WORD[st]} to practise` : '', short: locked ? 'Lv ' + r.lvl : '', caption: `Lv ${r.lvl}`, stateText: locked ? 'Locked' : `${Q.drillXp(id)} XP · ${(Q.durFor('drill',id)/1000).toFixed(1)}s`, info: `${!holding ? '<p><button class="btn sm" data-do="go" data-a="character">Open equipment</button></p>' : ''}<p data-tip="text:${D.SK[st].name} XP only: no Health XP, loot or coins.${st === 'ranged' ? ' Practice needs a bow and uses no arrows.' : ''} Fights level you faster.">${esc(r.text)}</p>` }; });
   const h = UI.taskPanel(st, st === 'melee' ? 'Training yard' : 'Archery range', 'drill', choices, 'Practise');
   return `${hero}${nav}${h}`;
 };

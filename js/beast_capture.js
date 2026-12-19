@@ -87,7 +87,7 @@ Q.captureStep = (a = Q.act) => { if (!a || a.kind !== 'capture') return null; co
   let acc = 0; for (const s of D.CAPTURE_STEPS) { acc += s[1]; if (p < acc) return s; } return D.CAPTURE_STEPS[D.CAPTURE_STEPS.length - 1]; };
 /* what stands between you and a capture, as one short reason, or '' */
 Q.captureNeed = id => { const m = myth(id); if (!m) return 'Choose a beast';
-  if (Q.lvl('beastmastery') < m.bl) return `Requires Beastmastery ${m.bl}`;
+  if (Q.lvl('beastmastery') < m.bl) return `Needs Beastmastery ${m.bl}`;
   const K = Q.captureKit(id); if (!Q.have(K.tool)) return `Needs ${D.ITEMS[K.tool].name}`; if (!Q.have(K.bait)) return `Needs ${D.ITEMS[K.bait].name}`; return ''; };
 const named = id => Q.mythSeen(id) ? myth(id).name.toLowerCase() : 'beast';
 const event = (kind, id, text) => { if (Q.forecasting) return; const p = S().pets; p.events = Array.isArray(p.events) ? p.events : []; p.events.push({ kind, id, text, t: Date.now() }); if (p.events.length > 40) p.events.splice(0, p.events.length - 40); if (Q.journal) Q.journal('beast', text, 'paw'); };
@@ -249,7 +249,7 @@ UI.captureView = () => {
       <small class="mono">Lv ${t.lo}–${t.hi}</small><small class="lr-c-count" data-tip="text:${kept} of ${ms.length} kept">${kept}/${ms.length}</small><span class="bar"><i style="width:${ms.length ? Math.round(kept / ms.length * 100) : 0}%"></i></span></button>`; }).join('')}<span class="lr-push"></span><div class="capture-head lr-sum">${sum}</div></nav>`;
   const head = '';
   const choices = tierList(UI.captureTier).map(m => { const id = m.id, open = L >= m.bl, seen = Q.mythSeen(id), mineNow = owned(id), need = open ? Q.captureNeed(id) : '', trust = D.TRUST[Q.captureTrust(id)], p = D.PET[pid(id)], K = Q.captureKit(id), learned = seen ? Q.captureReadLine(id) : '';
-    return { id, name: seen ? m.name : '???', artKind: 'creature', artId: id, yieldId: null, locked: !open, revealed: false, blocked: !open || !!need, reason: open ? need : `Requires Beastmastery ${m.bl}`, short: open ? '' : `Lv ${m.bl}`,
+    return { id, name: seen ? m.name : '???', artKind: 'creature', artId: id, yieldId: null, locked: !open, revealed: false, blocked: !open || !!need, reason: open ? need : `Needs Beastmastery ${m.bl}`, short: open ? '' : `Lv ${m.bl}`,
       caption: mineNow ? 'In your pens' : `${D.CAPTURE_KINDS[m.kind]} · Lv ${m.bl}`, stateText: need ? need.replace(/^Needs /, 'No ') : mineNow ? `${trust} · tag & release` : trust,
       tip: learned ? `${m.name} · ${learned}` : '',
       info: `${kitLine(K)}${trustChips(id)}${open ? planBlock(id) : ''}<p class="dim">Each try you approach, read it and answer. A good read brings it a stage closer; a bad one sets it back a stage, and it stays. At Trusting the ${esc(D.ITEMS[K.tool].name.toLowerCase())} springs. ${Q.captureXpShown(id, true)} Beastmastery XP a capture, ${Q.captureXpShown(id, false)} for a try that does not end in one.</p>${learned ? `<p class="capture-learned">${ico('book')}${esc(learned)}</p>` : ''}${seen ? `<p class="capture-note">${esc(m.note)}</p>` : ''}<p class="capture-gives">${mineNow ? `${ico('paw')} Already yours: a capture is let go again, for the XP.` : `${ico('paw')} Keep it as a beast. As your companion, ${esc(p ? p.text.charAt(0).toLowerCase() + p.text.slice(1) : 'it gives a small bonus')}.`}</p>` }; });
