@@ -39,9 +39,10 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root .rw-btn:focus-visible,.rw-search input:focus{outline:2px solid #70a9d8!important}
 :root .rw-btn *{pointer-events:none}
 :root .rw-pix{image-rendering:pixelated;object-fit:contain;flex:none}
-:root .rw-search{display:flex;align-items:stretch;gap:5px;flex:none;margin:0 0 3px}
-:root .rw-search input{font:400 16px Rubik!important;min-width:0!important;flex:1;color:#263540!important;border:1px solid #aab9c6!important;border-radius:6px!important;padding:7px 9px!important;background:white!important;height:39px!important}
-:root .rw-search .rw-btn{padding:6px 8px!important;color:#344c5d!important;background:#d7dfe5!important;font-size:var(--fs-body)!important}
+:root .rw-search{display:flex;flex-wrap:wrap;align-items:stretch;gap:5px;flex:none;margin:0 0 3px}
+:root .rw-search input{font:400 16px Rubik!important;min-width:min(100%,var(--rw-min,9.4em))!important;flex:1 1 var(--rw-min,9.4em);color:#263540!important;border:1px solid #aab9c6!important;border-radius:6px!important;padding:7px 9px!important;background:white!important;height:39px!important}
+:root .rw-search .rw-acts{display:flex;gap:inherit;flex:none;margin-left:auto}
+:root .rw-search .rw-btn{flex:none;padding:6px 8px!important;color:#344c5d!important;background:#d7dfe5!important;font-size:var(--fs-body)!important}
 :root .rw-search .rw-btn[aria-pressed=true]{background:#395a73!important;color:white!important}
 :root .rw-empty{padding:12px;color:#263a48}
 :root .rw-empty button{color:#365e83!important;text-decoration:underline}

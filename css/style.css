@@ -4270,6 +4270,7 @@ html.op-playing #app{visibility:hidden}
  #view:has(>.tower-cutaway){display:flex;flex-direction:column;overflow:hidden}
  #view>.tower-cutaway{flex:1;min-height:0}
  .tc-encounter{overflow-y:auto;scrollbar-width:thin;padding-right:6px}
+ .tc-interior{grid-template-rows:minmax(0,1fr)} /* the encounter scrolls, so Enter floor stays on a laptop's short window (Pass 3 review, 19 Dec 2026) */
  html.short .tc-header{padding:12px 20px}.tc-header .tag{font-size:var(--fs-meta)}
  html.short .tc-header h2{font-size:var(--fs-h2)}
  html.short .tc-interior{padding:18px 24px 14px;gap:26px}

@@ -374,9 +374,10 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root .rw-btn:focus-visible,.rw-search input:focus{outline:2px solid #70a9d8!important}
 :root .rw-btn *{pointer-events:none}
 :root .rw-pix{image-rendering:pixelated;object-fit:contain;flex:none}
-:root .rw-search{display:flex;align-items:stretch;gap:5px;flex:none;margin:0 0 3px}
-:root .rw-search input{font:400 16px Rubik!important;min-width:0!important;flex:1;color:#263540!important;border:1px solid #aab9c6!important;border-radius:6px!important;padding:7px 9px!important;background:white!important;height:39px!important}
-:root .rw-search .rw-btn{padding:6px 8px!important;color:#344c5d!important;background:#d7dfe5!important;font-size:var(--fs-body)!important}
+:root .rw-search{display:flex;flex-wrap:wrap;align-items:stretch;gap:5px;flex:none;margin:0 0 3px}
+:root .rw-search input{font:400 16px Rubik!important;min-width:min(100%,var(--rw-min,9.4em))!important;flex:1 1 var(--rw-min,9.4em);color:#263540!important;border:1px solid #aab9c6!important;border-radius:6px!important;padding:7px 9px!important;background:white!important;height:39px!important}
+:root .rw-search .rw-acts{display:flex;gap:inherit;flex:none;margin-left:auto}
+:root .rw-search .rw-btn{flex:none;padding:6px 8px!important;color:#344c5d!important;background:#d7dfe5!important;font-size:var(--fs-body)!important}
 :root .rw-search .rw-btn[aria-pressed=true]{background:#395a73!important;color:white!important}
 :root .rw-empty{padding:12px;color:#263a48}
 :root .rw-empty button{color:#365e83!important;text-decoration:underline}
@@ -5635,6 +5636,7 @@ html.op-playing #app{visibility:hidden}
  #view:has(>.tower-cutaway){display:flex;flex-direction:column;overflow:hidden}
  #view>.tower-cutaway{flex:1;min-height:0}
  .tc-encounter{overflow-y:auto;scrollbar-width:thin;padding-right:6px}
+ .tc-interior{grid-template-rows:minmax(0,1fr)} /* the encounter scrolls, so Enter floor stays on a laptop's short window (Pass 3 review, 19 Dec 2026) */
  html.short .tc-header{padding:12px 20px}.tc-header .tag{font-size:var(--fs-meta)}
  html.short .tc-header h2{font-size:var(--fs-h2)}
  html.short .tc-interior{padding:18px 24px 14px;gap:26px}
@@ -10002,7 +10004,7 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
   :root:root #app>main>#view>:nth-last-child(1 of :not(.page-help,[hidden],.character-mobile-tabs)){flex:1 0 auto}
   /* pages that lock to the window and scroll only their list keep to the window's height (playtest 12 Dec 2026: the
      Quests list could not scroll and the Shop's buy button sat below the fold) */
-  :root:root:root:root #app>main>#view>:is(.qlayout,.shop-shell,.farm-estate){flex:1 1 0;min-height:0}
+  :root:root:root:root #app>main>#view>:is(.qlayout,.shop-shell,.farm-estate,.tower-cutaway){flex:1 1 0;min-height:0}
   :root:root #view>:is(.chargrid,.worker-panels,.settings-workspace,.setgrid,.ranch-layout,.home-activity-details){align-items:stretch!important}
   :root:root #view>.chargrid:not(.character-layout)>.col,:root:root #view>.settings-workspace>.settings-col{display:flex!important;flex-direction:column;gap:var(--sp-3)}
   :root:root #view>.chargrid:not(.character-layout)>.col>:last-child,:root:root #view>.settings-workspace>.settings-col>:last-child{flex:1 0 auto}
@@ -78098,9 +78100,9 @@ const listOf = () => $('#view .lr-flow .activity-choices');
 const tipsOf = list => $$(':scope > .depth.in-list', list);
 /* the box names what it searches (desktop polish Pass 2, 18 Dec 2026: "Search fish", "Search ore"), short enough for a
    laptop's narrow column; recipe pages search recipes */
-const NOUN = { fishing: 'fish', mining: 'ore', woodcutting: 'trees', thieving: 'targets', hunting: 'animals', exploration: 'surveys', sailing: 'voyages', athletics: 'courses' };
+const NOUN = { fishing: 'fish', mining: 'ore', woodcutting: 'trees', thieving: 'targets', hunting: 'animals', exploration: 'surveys', sailing: 'voyages', athletics: 'courses', research: 'studies' };
 const searchLabel = () => `Search ${NOUN[UI.view] || 'recipes'}`;
-const searchHtml = list => `<div class="rw-search" role="search"><input type="search" placeholder="${searchLabel()}" aria-label="${searchLabel()}" autocomplete="off" spellcheck="false" value="${esc(UI.tab[key('q')] || '')}"><button type="button" class="rw-btn rw-filter" data-do="rwunlocked" aria-pressed="${unlockedOnly()}">Unlocked</button>${tipsOf(list).length ? `<button type="button" class="rw-btn rw-tip" data-do="rwtips" aria-pressed="${tipsShown()}" aria-label="Tips" data-tip="text:${tipsShown() ? 'Hide tips' : 'Show tips'}"><img alt="" class="rw-pix" src="${tipUrl()}" style="width:23px;height:23px" draggable="false"></button>` : ''}</div>`;
+const searchHtml = list => `<div class="rw-search" role="search"><input type="search" placeholder="${searchLabel()}" style="--rw-min:${(searchLabel().length * 0.52 + 2.4).toFixed(1)}em" aria-label="${searchLabel()}" autocomplete="off" spellcheck="false" value="${esc(UI.tab[key('q')] || '')}"><span class="rw-acts"><button type="button" class="rw-btn rw-filter" data-do="rwunlocked" aria-pressed="${unlockedOnly()}">Unlocked</button>${tipsOf(list).length ? `<button type="button" class="rw-btn rw-tip" data-do="rwtips" aria-pressed="${tipsShown()}" aria-label="Tips" data-tip="text:${tipsShown() ? 'Hide tips' : 'Show tips'}"><img alt="" class="rw-pix" src="${tipUrl()}" style="width:23px;height:23px" draggable="false"></button>` : ''}</span></div>`;
 const applyFilter = () => {
   const list = listOf(); if (!list) return; const grid = $('.illustrated-choices', list); if (!grid) return;
   const q = query(), unl = unlockedOnly(); let shown = 0;
