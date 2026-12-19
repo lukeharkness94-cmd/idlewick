@@ -186,8 +186,6 @@ Q.groundTier = i => (D.HUNT_GROUND || []).filter(id => D.MON[id] && D.MON[id].ti
 UI.DO.hunttier = i => { UI.huntTier = Math.max(0, Math.min(4, +i || 0)); UI.render(false); };
 UI.DO.huntkit = id => { const r = D.RECIPES['craft_' + id] || D.RECIPES['cook_' + id] || D.RECIPES['smith_' + id]; if (!r) return; const bm = UI.view === 'beastmastery'; UI.returnTo = { page: bm ? 'beastmastery' : 'hunting', label: bm ? 'Beastmastery' : 'Hunting' }; UI.focusTask(r.skill, r.id, r.tab, r.skill); };
 /* kit counts update live while you hunt (owner, 26 Nov 2026: "need to be able to see how many traps I have left") */
-const part = id => { const n = Q.have(id), it = D.ITEMS[id]; return `<button type="button" class="hunt-kit-item ${n ? 'ok' : 'miss'}" data-do="huntkit" data-a="${id}" data-tip="item:${id}" aria-label="${esc(it.name)}: ${n} held, make more">${Q.itemIco(it)}<span>${esc(it.name)}</span><b class="mono" data-b="count:${id}">${n}</b></button>`; };
-UI.huntKitPart = part;
 /* the five tier tabs, shared with Beastmastery's Capture tab (beast_capture.js) */
 UI.huntTierTabs = (cur, action, level) => `<nav class="hunt-tiers btnrow" role="tablist" aria-label="Tiers">${D.HUNT_TIERS.map((t, i) => { const on = i === cur, open = level >= t.lo;
   return `<button type="button" class="btn sm ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-do="${action}" data-a="${i}">${open ? '' : ico('lock')}${esc(t.name)}<small class="mono">${t.lo}–${t.hi}</small></button>`; }).join('')}</nav>`;
