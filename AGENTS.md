@@ -680,7 +680,9 @@ dated line to the history file.
   takes `DQ.TRACK_MS` (4 s) with no attacks and the VS bar shows tracking progress. Both are seen on the screen (owner, 4 Dec): tracking shows a trail ahead of the crouched hero and the seconds left; a boss scout shows the hero watching the boss in the Where to fight window with the seconds left (`UI.scoutScene`). On desktop **the foe card** is a
   parchment tag hung under the creature's health bar on the stage (owner, 6 Dec 2026: "nice and simple ... nearer the
   creature itself"): two rows, "You deal <type>" with weaknesses and resistances, then its attack speed, biggest hit and
-  drops found (name, level and health are on the bar already); phones keep it in the row below. **Weak spots are shown
+  drops found (name, level and health are on the bar already); during a fight it shows only the first row and the
+  weak-spot button, and the rest opens on hover or keyboard focus, so it never covers the creature (owner, 19 Dec 2026:
+  "this screen covers the monster!"); phones keep it in the row below. **Weak spots are shown
   where they can be used** (owner, 7 Dec 2026): every weapon kind of a tier has the same stats, so when the hero does
   not hit the creature's weak spot the foe card offers one button: wear the owned weapon that would hit hardest there
   ("Use Bronze sword · ×1.5 damage"), else ready a known spell of that element, else name the kind that deals it with a
