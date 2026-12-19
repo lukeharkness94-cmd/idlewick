@@ -130,4 +130,50 @@ real game. Decisions are recorded at the end as they come in.
 
 ## Decisions
 
-(Recorded as the owner answers each poll.)
+Owner's answers, 19 Dec 2026 (all polls, recommended option chosen each time unless noted). Nothing here is built yet.
+Items marked *concept* get a concept picture from the real game before they are built.
+
+| # | Decision |
+|---|---|
+| 1 | Title: no card, a big pale pixel title with a candle glow over a vignetted Willowbrook, green New game / Continue (concept B). |
+| 3 | Rail: learned skills, the two nearest locked ones, then "+ N skills to discover"; each new skill slides in when it unlocks. |
+| 2 | Wren at the well: a storybook conversation screen (large portrait on the scene, name plate, lines in a slate box along the bottom third, green "Enter Willowbrook"). *Concept.* |
+| 10 | Skip shows from the first frame once any hero has seen the opening on this machine. |
+| 4 | Dead zone: keep Old Tusk at Combat 18; Home steps through Mossbarrow's two mini-bosses (about Combat 12 and 15), a restoration and a quest so something new lands every 5 to 10 minutes. |
+| 6 | Mining opens around minute 8 to 15 (pickaxe from a short quest); "Smith a bronze helm" is first on Grubnash's preparation list, ahead of buying armour. |
+| 7 | Full-screen moments only for new skills and roads; Task planning, Trial tower, Housing and Workers become toasts; unlocks that land together queue at least 3 minutes apart. |
+| 8 | Level toasts only for levels that unlock something and milestones (the rest go to the bell and the rail bar's pop); "Task stopped" becomes one line on the Now card with the reason and a restart. |
+| 5 | Home always shows one concrete action (a verb, a target, why it matters); the Goal Board's tracks sit beneath it. |
+| 9 | Small perks are no longer announced; the skill shows one running perk line; level-up notes name only new things to do, make or catch. |
+| 19 | The Field guide counts only reached towns; the Shop shows the next three tiers, then "+ N more as you grow". |
+| 11 | The long-term goal shows from Goblin Menace ("Restore Willowbrook 0 / 6"). |
+| 12 | Deeper desk (about #cfd3d4) with choice cards lifted by a 3px bottom edge and a soft shadow; locked rows stay flat. *Concept (after the CSS consolidation).* |
+| 13 | One restrained gold for rewards only (coins, rare-or-better finds, milestones, boss wins, reward cards), never on controls. *Concept.* |
+| 14 | CSS consolidated first: one token file and one component sheet, dead and phone rules deleted, proven pixel-identical by before/after screenshots of every page. |
+| 15, 17, 20, 21 | Quick fixes approved: rail labels and muted frame text to AA; map off Pixelify Sans and unused fonts dropped, one set of line-heights and weights; Vibration setting removed and toggles drawn as switches; the bread-loaf empty plot and the toast over the Food panel. |
+| 18 | Sparse pages filled with the game's own art, page by page. *Concepts.* |
+| 16 | One motion scale (fast 120 ms, base 200 ms, slow 350 ms, moment 600 ms+, three easings); retired motion deleted; done inside the consolidation. |
+| — | First-visit arrows audited on every page, with a screenshot of each. |
+| — | One tooltip template for items, skills, creatures, perks and buildings; before/after sheet for approval. |
+| 22 | XP curve flattened after 60 so a focused skill reaches 99 in about 150 to 250 hours; economy and boss sims re-run. |
+| 23 | Repeatable coin sinks: scaling festivals and town upgrades, higher masterwork and inscription tiers, house upgrades that raise rent. |
+| 24 | One home per question: Field guide (met and mastered), Museum (found; absorbs Lucky finds; the Hall of Creatures wants donated drops), Achievements (feats only). |
+| 25 | One Notice Board with tabs (Today, Commissions, Wanted with Rook's story and champions, Challenges), opened by the hearth's board. |
+| 26 | A repeatable Bell Raids gauntlet: scaling floors, a weekly modifier, coin entry fees, museum-only exhibit drops. *Design note and concept first.* |
+| 27 | One unique output per island skill (heist blueprints, island-only late materials, charts raising curio odds, Athleticism on travel and recovery); each polled before building. |
+| 28 | Last four gates respaced after the curve change (for example 70 / 80 / 88 / 95), with more quests in Skyreach and the Hollow Crown; boss sims re-run. |
+| 29 | Guilds fixed and deepened: real game for Hunting, one Old fighter's guild for Defence and Health, a guild for Athleticism, tasks built on each skill's late systems. |
+| 30 | Grip and masterwork merged into one Finish step; refits shown only once there is a better piece to move enchantments to. |
+| 31 | Questmaster pays 25,000 coins for the 73 tiered quests, as the rules say (verify the code first). |
+
+**Order of work:**
+
+1. Rail, title, Skip and the quick fixes.
+2. Toasts, unlock pacing, Home's concrete step and the early goals.
+3. Mining and Smithing before Grubnash, and the mid-goals.
+4. The CSS consolidation with the motion scale.
+5. Surfaces, gold, the storybook dialogue and the empty-page concepts.
+6. The tooltip and first-visit audits.
+7. The long game, each piece with a design note.
+
+AGENTS.md rules are updated as each piece lands, with a line in docs/rules-history.md.
