@@ -101,7 +101,7 @@ UI.mapSVG = sel => {
       <image href="${spr}" x="-24" y="-34" width="48" height="48" class="pxsvg ${open ? '' : 'dimmed'}"/>
       ${open ? '' : `<g style="color:#f3e6c0"><use href="#i-lock" x="-9" y="-6" width="18" height="18"/></g>`}
       <text y="44" text-anchor="middle" class="ml">${open ? esc(t.name) : '???'}</text>
-      ${open ? `<text y="62" text-anchor="middle" class="ms">${boss ? '★ Boss defeated' : 'Boss awaits'}</text>` : ''}
+      ${open ? `<text y="62" text-anchor="middle" class="ms">${boss ? '★ Boss defeated' : 'Boss waiting'}</text>` : ''}
       ${isCur ? `<rect x="-24" y="20" width="48" height="4" fill="#f3d58a" class="curbar"/>` : ''}</g>`;
   }).join('');
   const hero = DQ.heroUrl(L, eq.body ? I[eq.body].col : L.tunic, eq.head ? I[eq.head].col : undefined);

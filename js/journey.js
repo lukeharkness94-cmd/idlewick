@@ -261,7 +261,7 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
   const bossQuest = D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === 'grubnash'));
   if (bossQuest && DQ.questState(bossQuest) === 'ready') return step('Claim your victory reward', `${bossQuest.giver} is waiting to thank you.`, 'qclaim', bossQuest.id);
   if (S().towns.willowbrook.boss) return DQ.regionNext();
-  if (S().town !== 'willowbrook') return step('Return to Willowbrook', 'Grubnash awaits outside the village.', 'journeytravel', 'willowbrook');
+  if (S().town !== 'willowbrook') return step('Return to Willowbrook', 'Grubnash is still out past the last fence.', 'journeytravel', 'willowbrook');
   const first = D.QM.first_steps, firstState = DQ.questState(first);
   if (firstState === 'new') return step('Meet Elder Wren', 'Goblins broke the well. Elder Wren needs food and timber.', 'qstart', first.id);
   if (firstState === 'ready') return step('Claim First Steps', 'Collect your XP and coins from Elder Wren. Her broken well is waiting on timber, and Grubnash on you.', 'qclaim', first.id);
@@ -305,7 +305,7 @@ DQ.countName = (n, name) => n > 1 && !/(ore|flax|wool|down|timber|cloth|leather|
 DQ.plural = n => /(ch|sh|x|ss)$/i.test(n) ? n + 'es' : /wolf$/i.test(n) ? n.slice(0, -1) + 'ves' : /[^aeiou]y$/i.test(n) ? n.slice(0, -1) + 'ies' : /s$/.test(n) ? n : n + 's';
 DQ.regionBoss = () => { for (const t of D.TOWNS) { const b = D.MON[t.boss]; if (b && !(S().towns[t.id] && S().towns[t.id].boss)) return b; } return null; };
 DQ.regionNext = () => {
-  const b = DQ.regionBoss(); if (!b) return Object.assign(step('The realm is at peace', 'Every boss is defeated. Chase a collection, a title or a trophy, or restore what is left.', 'go', 'bestiary'), { label: 'Open the field guide' });
+  const b = DQ.regionBoss(); if (!b) return Object.assign(step('Every boss is beaten', 'Put the kettle on. Then fill the field guide, chase a title or restore what is left.', 'go', 'bestiary'), { label: 'Open the field guide' });
   const town = D.TOWN[b.town], short = b.boss.short || b.name, bq = D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === b.id));
   if (S().town !== b.town) return step(`Travel to ${town.name}`, `${short} is the next challenge on the road.`, 'journeytravel', b.town);
   if (bq && DQ.questState(bq) === 'ready') return step('Claim your victory reward', `${bq.giver} is waiting to thank you.`, 'qclaim', bq.id);
@@ -423,7 +423,7 @@ UI.journeyPanel = () => {
     /* the chosen goal is finished: say so, offer the natural next goal and a way to choose another */
     const t = goal === 'boss' ? DQ.goalTarget() : null, nextTown = t && D.TOWNS[D.TOWN[t.town].idx + 1], bq = t && D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === t.id)), claim = bq && DQ.questState(bq) === 'ready';
     const nb = DQ.regionBoss(), detail = goal === 'boss' ? `${t.name} is defeated.${nextTown ? ` ${nextTown.name} is now open.` : ''}` : goal === 'house' ? 'Your cottage is yours. Rooms and fittings add lasting bonuses.' : goal === 'village' ? 'Every Willowbrook project is complete. Their benefits are permanent.' : `${D.PROJECTS[goal].name} is complete. ${D.PROJECTS[goal].reward}`;
-    const primary = claim ? `<button class="btn primary" data-do="qclaim" data-a="${bq.id}">Claim ${esc(bq.giver)}’s reward</button>` : goal === 'boss' && nb ? `<button class="btn primary" data-do="destination" data-a="boss">Next goal: defeat ${esc(nb.boss.short || nb.name)}</button>` : '';
+    const primary = claim ? `<button class="btn primary" data-do="qclaim" data-a="${bq.id}">Claim reward</button>` : goal === 'boss' && nb ? `<button class="btn primary" data-do="destination" data-a="boss">Next goal: defeat ${esc(nb.boss.short || nb.name)}</button>` : '';
     return `<section class="panel journey goal-done"><div class="phead"><div><span class="k">Goal complete</span><h2>${ico('check')} ${esc(label)}</h2></div></div>
       <p class="journey-why">${esc(detail)}</p>
       <div class="btnrow wrap">${primary}${nextTown && !claim && S().town !== nextTown.id ? `<button class="btn" data-do="journeytravel" data-a="${nextTown.id}">Travel to ${esc(nextTown.name)}</button>` : ''}<button class="btn" data-do="choosegoal">Choose another goal</button></div>

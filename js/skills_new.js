@@ -66,7 +66,7 @@ DQ.KIND_EXT.train = {
     o.xp += 2 + L / 15;
     const x = DQ.addXp('beastmastery', Math.round(6 * (5 + L * .35) + before * 4)); S().stats.train = (S().stats.train || 0) + 1; DQ.qev('train', a.id);
     const after = DQ.petLevel(a.id);
-    if (after > before) { DQ.fxDirty(); if (!DQ.sim.on) DQ.notify({ kind: 'unlock', key: 'creature:' + a.id, title: `${p.name} reached level ${after}!`, text: 'Beast bonuses are stronger.', icon: 'paw', col: p.col, sound: 'perk', burst: true }); DQ.emit('pets'); }
+    if (after > before) { DQ.fxDirty(); if (!DQ.sim.on) DQ.notify({ kind: 'unlock', key: 'creature:' + a.id, title: `${p.name} reached level ${after}!`, text: 'Its bonus grows.', icon: 'paw', col: p.col, sound: 'perk', burst: true }); DQ.emit('pets'); }
     if (!DQ.sim.on) floatAt(`+${fmt(Math.round(x))} XP · ♥`, '#d08a5a');
   }
 };

@@ -79,7 +79,7 @@ Q.regionNext=()=>{
  if(!quest||quest.obj.some(o=>o.ev==='boss'&&o.key===boss.id))return regional();
  const state=Q.questState(quest);
  if(state==='new')return {title:'Accept “'+quest.name+'”',detail:quest.giver+' needs your help before the '+(boss.boss.short||boss.name)+' hunt.',action:'qstart',a:quest.id};
- if(state==='ready')return {title:'Claim “'+quest.name+'”',detail:'Collect your reward and continue the regional story.',action:'qclaim',a:quest.id};
+ if(state==='ready')return {title:'Claim “'+quest.name+'”',detail:quest.giver+' has your reward.',action:'qclaim',a:quest.id};
  if(state==='active'){
   const obj=quest.obj.find((o,i)=>Q.objProg(quest,S().q[quest.id],i)<o.n);
   if(obj?.ev==='kill'&&D.MON[obj.key]&&!D.MON[obj.key].boss){const food=Q.foodStep?.('Prepare food for “'+quest.name+'”.');if(food)return food;
