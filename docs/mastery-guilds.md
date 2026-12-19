@@ -1,6 +1,6 @@
 # Mastery guilds — 16 November 2026
 
-Each of the 21 skills, including combat skills, now has a level-99 guild under Hero → Mastery. Existing mastery ranks/titles remain under Ranks & titles. Guilds reuse the ordinary quest journal, character portraits, skill artwork, pins and contextual activity routes. They do not introduce a currency, separate task tracker or reputation meter.
+Every skill, including the combat skills, has a level-99 guild (21 in all) under Hero → Mastery. Existing mastery ranks/titles remain under Ranks & titles. Guilds reuse the ordinary quest journal, character portraits, skill artwork, pins and contextual activity routes. They do not introduce a currency, separate task tracker or reputation meter.
 
 ## Journey
 

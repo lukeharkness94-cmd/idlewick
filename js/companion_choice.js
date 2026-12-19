@@ -1,8 +1,6 @@
-/* Choosing a companion for what it does for you (Nov 2026). Before capture the screen led with rarity, odds and timers.
-   Now the selected beast is previewed by job (striker, provider, scholar, bossbreaker): what it gives at Bond 1 and at
-   Bond 10, whether it fits how you play, how it compares with the companion with you, and how fieldwork differs from
-   expeditions. When an expedition brings a beast home, a pop-up compares it with your current companion and offers
-   "Bring along". Numbers come straight from the beast data. */
+/* Choosing a companion for what it does for you (Nov 2026): the selected beast is previewed by job (striker, provider,
+   scholar, bossbreaker): what it gives at Bond 1 and at Bond 10, whether it fits how you play and how it compares with
+   the companion with you. Numbers come straight from the beast data. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q;
 if (!D.BEAST_SPECIES) return;
@@ -27,13 +25,12 @@ const previewHtml = id => { const g = gives(id), got = !!S().pets.owned[id]; if 
     <p class="bp-line"><b>${pct(g.now)} ${esc(g.job.what)}</b> at Bond 1, growing to <b>${pct(g.max)}</b> at Bond 10${g.sp.evolution ? `, when it evolves into the ${esc(g.sp.evolution)}` : ''}.</p>
     <p class="bp-fit">${esc(g.job.fit)}</p><p class="bp-cmp">${Q.beastCompare(id)}</p>
     <p class="sm dim">Found around ${esc(D.TOWN[g.sp.town].name)} from Hero ${g.sp.hero}${got ? '' : ` · ${tr}/5 tracks toward a certain capture`}.</p></section>`; };
-const howto = `<p class="beast-howto-line"><b>Expeditions</b> run for hours while you do something else. <b>Fieldwork</b> lays wooden traps as your own task and finds each region's signature companion.</p>`;
 const page0 = UI.V.beastmastery;
 UI.V.beastmastery = () => { let h = page0(); if (!Q.skillUnlocked('beastmastery') || UI.beastMode === 'field' || UI.beastMode === 'collection') return h;
   const targets = Q.beastTargets(), sel = targets.find(p => p.id === UI.beastTarget) || targets.find(p => !S().pets.owned[p.id]) || targets[0];
   /* on phones the preview goes after the lists so every control stays within the first screen */
   if (sel) h = innerWidth <= 860 ? h + previewHtml(sel.id) : h.replace('<section class="panel beast-expedition">', `${previewHtml(sel.id)}<section class="panel beast-expedition">`);
-  return h.replace('<div class="beast-workspace"', `${howto}<div class="beast-workspace"`); };
+  return h; };
 /* target cards say what the beast does, not just rarity */
 const r0 = UI.render;
 UI.render = function (...a) { const r = r0.apply(this, a);

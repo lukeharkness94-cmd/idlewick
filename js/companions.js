@@ -1,4 +1,4 @@
-/* Idlewick: companion signature tricks (approved Nov 2026, docs/companion-effects.md).
+/* Idlewick: companion signature tricks (approved Nov 2026, docs/beastmastery.md; the first proposal is in docs/handoff-archive.md).
    Each curated companion keeps half of its old passive and gains one visible trick. The engine asks DQ.trick(key) at
    the moment a trick can fire; tricks run in live play, offline catch-up and forecasts alike (so forecasts stay honest),
    but only live play shows their floating text. Loaded after bestiary.js, before pixel_runtime.js. */

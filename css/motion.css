@@ -27,8 +27,8 @@
 
 /* ---------- Pages arrive with a spring, children one after another ---------- */
 @keyframes springIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
-.view.enter>*{animation:springIn .65s var(--spring) backwards;animation-delay:calc(var(--i,0)*50ms)}
-.view.enter .goal{animation:springIn .6s var(--spring) backwards;animation-delay:calc(var(--i,0)*45ms + 120ms)}
+
+
 
 /* the tab you just chose pops */
 @keyframes icoPop{0%{transform:scale(.55) rotate(-14deg)}100%{transform:none}}
@@ -65,7 +65,7 @@
 
 /* ---------- Calm mode: no bounce for people who asked for less ---------- */
 @media (prefers-reduced-motion:reduce){
-  .view.enter>*,.view.enter .goal,.note,.m-card,.m-act .btn,.lvlban,.toast,.fig-img,.h-tic .ic,.carrot.ready .btn.primary,.tabchip.new,.popnow,.stab.pop .ic,.hub.pop .ic{animation:none!important}
+  .note,.m-card,.m-act .btn,.lvlban,.toast,.fig-img,.h-tic .ic,.carrot.ready .btn.primary,.tabchip.new,.popnow,.stab.pop .ic,.hub.pop .ic{animation:none!important}
   .btn,.tab,.stab,.hub,.iconb,.card,.tile,.goal,.slot,.plot{transform:none!important}
 }
 /* transitions are off, not merely short (owner, 19 Dec 2026): a 0.01 ms transition still starts on every size change,

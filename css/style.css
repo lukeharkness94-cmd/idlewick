@@ -63,7 +63,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:14px}
 .phead h2::before{content:"";width:7px;height:7px;background:var(--brass);transform:rotate(45deg);flex:none}
 .col{display:flex;flex-direction:column;gap:14px;min-width:0}
 .view{display:flex;flex-direction:column;gap:14px}
-.view.enter>*{animation:enter .5s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
+
 
 .hud{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:8px 16px;background:#141c21f0;backdrop-filter:blur(8px)}
 
@@ -703,7 +703,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .upnext .phead small{display:block;margin-top:2px}
 .goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 .goal{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;padding:12px;border-radius:12px;background:var(--ground);border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));color:var(--ink);transition:transform .15s,border-color .2s,box-shadow .2s}
-.view.enter .goal{animation:enter .4s backwards;animation-delay:calc(var(--i,0)*40ms)}
+
 .goal:hover{transform:translateY(-2px);border-color:var(--c);box-shadow:0 8px 20px -10px var(--c)}
 .goal.ready{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 20px -8px var(--c)}
 .g-ic{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
@@ -3879,24 +3879,6 @@ button.sk-goal:hover b,.sh-next-btn:hover b{color:var(--brass);text-decoration:u
 *::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brass) 40%,var(--line2));border-radius:8px;border:2px solid transparent;background-clip:padding-box}
 *::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--brass) 70%,var(--line2));background-clip:padding-box}
 
-/* pages arrive */
-@keyframes finIn{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
-#view.fin-enter [style*="--fin-i"]{animation:finIn .34s var(--ease-out) both;animation-delay:calc(var(--fin-i) * 45ms)}
-
-/* page turns (js/finish.js): only the main view moves, ~200 ms, transform and opacity on the browser's snapshots;
-   the view's box snaps to the new page (no size morph), so nothing stretches or shifts */
-html.page-turning #view{view-transition-name:idw-page}
-::view-transition-group(idw-page){animation:none}
-::view-transition-old(idw-page){animation:idwPageOut 170ms cubic-bezier(.4,0,.9,.6) both}
-::view-transition-new(idw-page){animation:idwPageIn 210ms cubic-bezier(.2,.7,.3,1) both}
-html[data-page-turn="back"]::view-transition-old(idw-page){animation-name:idwPageOutBack}
-html[data-page-turn="back"]::view-transition-new(idw-page){animation-name:idwPageInBack}
-@keyframes idwPageOut{to{opacity:0;translate:-14px 0}}
-@keyframes idwPageIn{from{opacity:0;translate:18px 0}}
-@keyframes idwPageOutBack{to{opacity:0;translate:14px 0}}
-@keyframes idwPageInBack{from{opacity:0;translate:-18px 0}}
-html.calm::view-transition-old(idw-page),html.calm::view-transition-new(idw-page){animation:none}
-@media(prefers-reduced-motion:reduce){::view-transition-old(idw-page),::view-transition-new(idw-page){animation:none}}
 
 /* the sliding ink under the top menu and the page tabs */
 #topnav,#subnav .subnav{position:relative}
@@ -3952,10 +3934,10 @@ html.calm::view-transition-old(idw-page),html.calm::view-transition-new(idw-page
 /* (27 Nov 2026: the training skill's breathing shadow is gone; the shape layer's !important outline already hid it, so it
    only cost a style pass every frame) */
 
-html.calm #view.fin-enter [style*="--fin-i"],html.calm .illustrated-card.selected,html.calm .bar.prog>i,html.calm .bar.prog>i::after,html.calm .modal .m-card,html.calm .dk{animation:none!important}
+html.calm .illustrated-card.selected,html.calm .bar.prog>i,html.calm .bar.prog>i::after,html.calm .modal .m-card,html.calm .dk{animation:none!important}
 html.calm .fin-ink{transition:none}
 @media (prefers-reduced-motion:reduce){
-  #view.fin-enter [style*="--fin-i"],.illustrated-card.selected,.bar.prog>i,.bar.prog>i::after,.modal .m-card,.dk{animation:none!important}
+  .illustrated-card.selected,.bar.prog>i,.bar.prog>i::after,.modal .m-card,.dk{animation:none!important}
   .fin-ink,.illustrated-card,.illustrated-card .choice-art img,.btn.primary::after,.tnav .ic,.dk{transition:none!important}
   .illustrated-card:hover,.btn:hover,.dk:hover,.tnav:hover .ic,.tnav.on .ic,.illustrated-card:hover .choice-art img{translate:none!important}
 }
@@ -3992,8 +3974,8 @@ html.calm .logo p,html.calm .tmenu,html.calm .tbtn.primary{animation:none}
 .fin-ink{max-width:100%}
 @media (min-width:861px){#topnav,#subnav .subnav{overflow-x:clip;overflow-clip-margin:6px}}
 /* one entrance, not two: the staggered finish replaces the older whole-block rise */
-#view.enter>*{animation:none}
-html.calm #view.enter>*{animation:none}
+
+
 
 /* ===================== The opening (js/intro.js) =====================
    Owner, 28 Nov 2026: redone as a living scene. Every picture is placed by script at a whole-number multiple of its

@@ -26,8 +26,6 @@ UI.huntingStageStrip=html;
 const update=()=>document.querySelectorAll('[data-hunt-stages]').forEach(el=>{
  const mode=el.dataset.huntStages,s=Q.huntingStageState(mode);el.querySelectorAll('[data-stage]').forEach((li,i)=>{const done=s.done||s.current>i,current=s.current===i;li.classList.toggle('done',done);li.classList.toggle('current',current);if(li.dataset.glyph!==s.icons[i]){li.querySelector('.stage-glyph').innerHTML=D.ITEMS[s.icons[i]]?Q.itemIco(D.ITEMS[s.icons[i]]):ico(s.icons[i]);li.dataset.glyph=s.icons[i];}li.querySelector('.stage-label').textContent=s.labels[i];li.querySelector('.stage-check').innerHTML=done?ico('check'):'';li.querySelector('.stage-track i').style.transform=`scaleX(${done?1:current?s.progress:0})`;li.setAttribute('aria-label',s.labels[i]+': '+(done?'complete':current?'in progress':'pending'));li.dataset.tip='text:'+explain[mode][i];});
 });
-const hunting0=UI.V.hunting;
-UI.V.hunting=()=>{const h=hunting0();return !Q.skillUnlocked('hunting')?h:h.replace('<div class="btnrow"><button class="btn primary" data-do="huntgo"',html('hunt')+'<div class="btnrow"><button class="btn primary" data-do="huntgo"');};
 const beasts0=UI.V.beastmastery;
 UI.V.beastmastery=()=>{const h=beasts0();if(!Q.skillUnlocked('beastmastery'))return h;if(UI.beastMode==='field')return h.replace('<div class="activity-actions">',html('field')+'<div class="activity-actions">');return h.replace('<section class="panel beast-expedition"><h3>Send a trap for an egg</h3>','<section class="panel beast-expedition"><h3>Send a trap for an egg</h3>'+html('expedition'));};
 const render0=UI.render;

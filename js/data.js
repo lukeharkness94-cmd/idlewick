@@ -600,7 +600,7 @@ D.QUESTS = [
     [{ ev: 'harvest', key: 'potato', n: 5, label: 'Harvest 5 potatoes' }], { xp: { farming: 300 }, coins: 200, items: { seed_onion: 6, feed: 20 } }),
   Q('egg_hunt', 'mossbarrow', 'Egg Hunt', 'Granny Bramble', 11, 'seeds_of_hope', 'The hens are laying well, dear. Would you collect the eggs for market and give the animals some fuss? Duchess behaves better when she feels important.',
     [{ ev: 'collect', key: 'egg', n: 5, label: 'Collect 5 eggs' }, { ev: 'pet', key: '*', n: 3, label: 'Pet your animals 3 times' }], { xp: { farming: 600 }, coins: 400 }),
-  /* inside the Herbalism gap (owner, 13 Dec 2026, docs/proposals.md §1): an errand paid in brewing crops, two of them
+  /* inside the Herbalism gap (owner, 13 Dec 2026, docs/handoff-archive.md (proposals) §1): an errand paid in brewing crops, two of them
      sunbloom, enough for one Potion of Might once War Brewing is studied */
   ({ ...Q('mb_stillroom', 'mossbarrow', 'The Stillroom Shelf', 'Granny Bramble', 14, 'seeds_of_hope', 'My stillroom shelf is down to one jar, dear, and it’s pickled onions. Pull me some onions and blend a little reed bait for the pond. I’ll pay you in what I grow, including the sunbloom I keep for emergencies. You may count as one.',
     [{ ev: 'harvest', key: 'onion', n: 2, label: 'Harvest 2 onion plots' }, { ev: 'brew', key: 'reed_bait', n: 2, label: 'Blend 2 batches of reed bait' }],

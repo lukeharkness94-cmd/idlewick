@@ -26,7 +26,6 @@ UI.emptyState = (pic, line, sub = '', size = '') => `<div class="empty-state ${s
 /* Every button choice carries the same pixel icon the menus use, so options read at a glance. */
 UI.choiceIcon = (kind, id, a, text) => {
   const t = String(text || '').toLowerCase();
-  if (kind === 'training-focus') return { accurate: 'attack', aggressive: 'strength', defensive: 'defence', offense: a === 'magic' ? 'magic' : 'ranged' }[id];
   if (kind === 'eat-threshold') return 'heart';
   if (kind === 'combat-spell') { const el = D.SPELL_EL && D.DTYPES[D.SPELL_EL[id]]; return el ? el.ic : 'magic'; }
   if (kind === 'qrule') return /^time/.test(id) ? 'clock' : /^count/.test(id) ? 'check' : id === 'level' ? 'star' : 'arrow';
@@ -44,7 +43,7 @@ UI.choiceButtons = html => {
   const template = document.createElement('template'); template.innerHTML = html;
   const source = template.content.querySelector('select');
   const kind = source.dataset.in;
-  const labels = { page: 'Pages', 'training-focus': 'Training focus', 'eat-threshold': 'Eat below', 'combat-spell': 'Combat spell', qrule: 'Stop rule', qpace: 'Pace', itemfilter: 'Item category' };
+  const labels = { page: 'Pages', 'eat-threshold': 'Eat below', 'combat-spell': 'Combat spell', qrule: 'Stop rule', qpace: 'Pace', itemfilter: 'Item category' };
   const label = source.getAttribute('aria-label') || labels[kind] || DQ.cap(kind.replace(/-/g, ' '));
   const attrs = [...source.attributes].filter(a => a.name.startsWith('data-')).map(a => `${a.name}="${esc(a.value)}"`).join(' ');
   return `<span class="choice-buttons" role="group" aria-label="${esc(label)}" ${source.id ? `id="${esc(source.id)}"` : ''}>${[...source.options].map(option => {
