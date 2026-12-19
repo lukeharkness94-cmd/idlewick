@@ -1,9 +1,9 @@
-/* Idlewick pixel art: the small pictures for empty pages and the quill pointer (27 Nov 2026, owner: "I love the subtle
+/* Idlewick pixel art: the small pictures for empty pages and the pointing-hand pointer (27 Nov 2026, owner: "I love the subtle
    things that make games feel more polished"). House style (docs/pixel-art-style.md): top-left light from the shared
    ramps, selective outlines, whole-number scales only.
    - DQ.emptyArt(kind, box): a 24 x 24 picture for an empty state (UI.emptyState in ui_core.js), shown at the largest
      whole multiple that fits the box (3x on desktop, 2x where space is short).
-   - DQ.cursorArt(kind, scale): the quill (default pointer) and the pointing hand (over controls), 16 x 16 drawn here and
+   - DQ.cursorArt('hand', scale): the pointing hand (owner, 28 Nov 2026: the pointer everywhere), drawn here and
      scaled by whole numbers to a PNG data URL for a CSS cursor (js/ui_feel.js sets them). */
 (() => {
 const DQ = window.DQ, A = DQ.pixelArt; if (!A) return;
@@ -67,21 +67,14 @@ DQ.emptyArt = (kind, box = 72, alt = '') => { if (!ART[kind]) return ''; const k
 
 /* ---------- the pointer ---------- */
 const CUR = {
-  /* a quill, nib at the top left (the hotspot) and the feather trailing down to the right */
-  quill() { const s = Spr(16, 16), shaft = '#c8a060';
-    s.poly([[5.5, 3], [10, 5], [14.5, 10], [15, 15], [10, 14.5], [5, 10], [3, 5.5]], R.feather);
-    s.dot(2, 2, R.iron); s.dot(3, 3, R.iron); s.dot(2, 3, R.iron); s.dot(3, 2, R.iron); s.dot(4, 4, R.iron); s.fix(1, 1, INK);
-    for (let i = 5; i <= 14; i++) s.fix(i, i, shaft);
-    s.fix(9, 6, R.feather.lo); s.fix(6, 9, R.feather.lo); s.fix(12, 9, R.feather.lo); s.fix(9, 12, R.feather.lo);
-    return s; },
   /* a pointing hand with a brown cuff, fingertip at the top (the hotspot) */
   hand() { const s = Spr(16, 16), sk = SKIN[0];
     s.grid(['', '......ss', '......ss', '......ss', '......ss', '......ssss', '......sssssss', '..ss..sssssssss', '..sss.sssssssss', '...ssssssssssss', '...ssssssssssss',
       '....ssssssssss', '.....ssssssss', '.....cccccccc', '.....cccccccc'], { s: sk, c: R.leather });
     for (const x of [8, 10, 12]) s.fix(x, 6, sk.lo); return s; }
 };
-/* hotspots in sprite pixels: the quill's nib and the hand's fingertip */
-DQ.CURSOR_HOT = { quill: [1, 1], hand: [6, 1] };
+/* hotspot in sprite pixels: the hand's fingertip */
+DQ.CURSOR_HOT = { hand: [6, 1] };
 /* one pixel size (owner, 5 Dec 2026): the pointing hand is drawn at the size it is shown (29 px, and 58 px for 2x
    screens), its shapes laid out on the 16-unit plan above and rasterised afresh at that size, so it is never a 16 px
    drawing stretched by 1.8. Same skin and cuff, the fingertip still the hotspot; a one-pixel outline at its own size */

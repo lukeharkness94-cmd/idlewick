@@ -14,4 +14,4 @@ Reproduce the catalogue evidence with `node scripts/audit-quest-progression.cjs`
 
 The new whole-game UI directions are separate interactive concepts in /workspace/idlewick-concepts/whole-game-directions.html. They cover Home, activities, quests, combat, equipment, village, travel and shop; no concept's visual redesign has been applied to the live game. Their shared ethos is one clear next action, honest unlocks, work continuing through navigation, readable text and stable control placement. The directions are Hearthside journal (story-led), Wayfinder (task-led) and Village commons (world-led).
 
-19 November: delivery objectives and production inputs also participate in new-offer readiness through player_feedback.js. The original accepted quest state is preserved. See experience-review-2026-11-19.md for the early Smithing and Magic inscription changes.
+19 November: delivery objectives and production inputs also participate in new-offer readiness through player_feedback.js. The original accepted quest state is preserved. See docs/handoff-archive.md (experience-review-2026-11-19) for the early Smithing and Magic inscription changes.

@@ -1,4 +1,4 @@
-/* Idlewick: carved village signs (owner, 4 Dec 2026: docs/carpentry-core-proposal.md approved as written). In the
+/* Idlewick: carved village signs (owner, 4 Dec 2026: docs/handoff-archive.md (carpentry-core-proposal) approved as written). In the
    Carpentry workshop you choose a restored building and a motif that suits what happens there; the carved sign then
    hangs outside it in the town scene (js/town_scene.js draws `extras.signs`, js/pixel_runtime.js keys the scene on
    them). Appearance only: no bonus, no XP. A carving takes two planks; carving again replaces the sign. Saved in

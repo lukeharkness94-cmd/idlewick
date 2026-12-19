@@ -96,7 +96,7 @@ const pageOf = e => { const nextI = e.ladder.findIndex(l => !l.done), sq = e.que
   return `<section class="panel guide-page ${e.filled >= e.total ? 'full' : ''}"><div class="gp-head"><span class="gp-art" data-kind="${e.kind}" data-key="${esc(e.key)}" data-locked="${e.locked || (e.kind === 'creature' && !e.known) ? 1 : 0}">${e.art(96)}</span><div><span class="k">${e.filled} of ${e.total} entries</span><h2>${esc(e.name)}</h2><small>${esc(e.sub)}</small></div></div>${sq ? `<p class="study-tag">${ico('quest')}${esc(sq.giver)} asks you to read this</p>` : ''}${discoveryHtml}${Q.ui.rareProgressHtml && e.known ? Q.ui.rareProgressHtml(e.kind, e.key) : ''}<ol class="guide-ladder">${rows}</ol><div class="btnrow">${act}</div></section>`; };
 const page0 = UI.V.bestiary;
 UI.guideSel = {};
-UI.V.bestiary = () => { if (UI.beastTab === 'pets') return page0();
+UI.V.bestiary = () => {
   const T = topics(), al = ALIAS(UI.guideTopic); if (al.region && al.topic === 'creatures') filt('creatures').region = al.region;
   let topic = T.find(t => t.id === al.topic) || T[0]; if (!topic) return page0();
   if (UI.guideTopic !== topic.id) { const old = UI.guideTopic; UI.guideTopic = topic.id; if (old && UI.guideSel[old] && !UI.guideSel[topic.id]) UI.guideSel[topic.id] = UI.guideSel[old]; }

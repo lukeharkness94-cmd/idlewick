@@ -452,7 +452,6 @@ document.addEventListener('change', e => {
   if (input === 'shop-quantity') UI.DO.shopqty(t.value);
   if (input === 'rare-choice') { UI.tab.rareChoice = t.value; UI.render(false); }
   if (input === 'task-choice') { UI.taskChoice[t.dataset.a] = t.value; UI.render(false); }
-  if (input === 'training-focus') UI.DO.style(t.dataset.a, t.value);
   if (input === 'eat-threshold') UI.DO.eatat(t.value);
   if (input === 'town-project') { UI.tab.projectChoice = t.value; UI.render(false); }
   if (input === 'combat-spell') UI.DO.spell(t.value);
@@ -515,7 +514,7 @@ UI.render = fresh => {
     else if (['cooking', 'smithing', 'crafting'].includes(id)) html = UI.V.recipes(id);
     else html = UI.V[id]();
   } catch (e) { console.error(e); html = `<section class="panel"><h2>Something went wrong</h2><p class="dim">This page could not be drawn. Your progress is safe.</p></section>`; }
-  const v = $('#view'); v.innerHTML = html; UI.renderPageNotice(); if (fresh && UI.pageEntrance) { v.classList.add('enter'); clearTimeout(UI._et); UI._et = setTimeout(() => v.classList.remove('enter'), 800); }
+  const v = $('#view'); v.innerHTML = html; UI.renderPageNotice();
   [...v.children].forEach((el, i) => el.style.setProperty('--i', i));
   UI.collectProg(); UI.renderLog(); UI.upd(); if (id === 'activity') UI.chart();
   $$('.nav').forEach(n => n.classList.toggle('on', n.dataset.a === id));

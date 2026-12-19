@@ -1,7 +1,7 @@
 /* The Beastmastery ranch (Nov 2026). Your beasts live in pens. Pick a food from the shelf and feed a beast: that
    queues a drill (13 Dec 2026: up to three a beast, ten minutes of game time each, one cooked food each; the old
    45-minute nap is gone), shown as the food flying to the bowl and the beast hopping the hurdle; the bond XP comes
-   as each drill ends, live or away. The companion with you flies a flag, and so does a second companion. Capturing moves to the Trapper's shed and wooden-trap fieldwork keeps its own page, so the
+   as each drill ends, live or away. The companion with you flies a flag, and so does a second companion. Capture has its own tab and wooden-trap fieldwork its own page, so the
    ranch is only about owning and caring for your beasts. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, A = Q.pixelArt, { esc, ico, fmt } = Q;
@@ -84,8 +84,7 @@ const sheet = id => { const p = D.PET[id], o = S().pets.owned[id], lv = Q.petLev
 const shedTeaser = () => { const j = S().pets.expedition;
   /* captures replaced the Trapper (26 Nov 2026); an expedition sent before then still comes back by itself */
   /* the Capture tab and the empty pens already offer Capture; the card keeps only what is out and the eggs (Keep it short, 6 Dec 2026) */
-  if (UI.captureView) return `<section class="panel ranch-shedcard"><span class="k">Eggs</span>${j && D.PET[j.species] ? `<p><b>An old trap is out:</b> ${esc(D.PET[j.species].name)} · <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span> left</p>` : ''}<button class="linkish ranch-eggs-link" data-do="eggways">Where do eggs come from?</button></section>`;
-  return `<section class="panel ranch-shedcard"><span class="k">Trapper</span><p>${j ? `<b>Trap out:</b> ${esc(D.PET[j.species].name)} · <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span> left` : 'No trap is out. Send one and it brings back an egg.'}</p><button class="btn" data-do="beastmode" data-a="shed">Open the shed</button><button class="linkish ranch-eggs-link" data-do="eggways">Where do eggs come from?</button></section>`; };
+  return `<section class="panel ranch-shedcard"><span class="k">Eggs</span>${j && D.PET[j.species] ? `<p><b>An old trap is out:</b> ${esc(D.PET[j.species].name)} · <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span> left</p>` : ''}<button class="linkish ranch-eggs-link" data-do="eggways">Where do eggs come from?</button></section>`; };
 const ranch = () => {
   /* a beast that arrived without its bond record (a hatch outside the usual path) gets one before it is drawn, never NaN */
   if (Q.migrateBeasts && Object.values(S().pets.owned).some(o => !Number.isFinite(o.bondXp))) Q.migrateBeasts(S());

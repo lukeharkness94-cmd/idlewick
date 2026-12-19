@@ -1,4 +1,4 @@
-# Motion performance: one clock, a cheaper snapper, page turns (27 Nov 2026)
+# Motion performance: one clock and a cheaper snapper (27 Nov 2026)
 
 Owner: "smoother and higher FPS animations, more logical flow". What changed is in HANDOFF.md ("One animation clock,
 a cheaper snapper and page turns"); the rule is in AGENTS.md (Motion).
@@ -44,11 +44,8 @@ Other evidence from CPU profiles during a fight (8 s, 0.1 ms sampling):
 
 ## Page turns
 
-Changing page from the top menu, page tabs, rail or a route chip cross-fades and slides `#view` only (170 ms out, 210 ms
-in) with the View Transitions API. `tests/motion-clock.cjs` checks that it runs only with the API and the
-`idlewick.transitions` flag in automated browsers, never under Reduce effects or reduced motion, that the top bar and
-rail never move and that `#view` keeps its box. It adds one frame between the click and the new page (the click is
-replayed inside the transition so state and DOM still change together).
+Removed 11 Dec 2026 (owner: "remove screen-change animations"): pages change at once. `UI.pageTurnsOn()` stays
+and returns false; `tests/motion-clock.cjs` checks that navigation is immediate with no entrance.
 
 ## What these numbers cannot tell you
 

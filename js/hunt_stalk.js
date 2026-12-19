@@ -142,7 +142,6 @@ const huntAnimal = id => { if (!animal(id) || !Q.skillUnlocked('hunting')) retur
 UI.DO.huntground = id => { if (!Q.skillUnlocked('hunting')) return Q.go('hunting'); UI.huntMode = 'ground'; if (id && animal(id)) pick(id); openHunting(); };
 const track0 = UI.DO.hunttrack; UI.DO.hunttrack = id => huntAnimal(id) || track0(id);
 const hq0 = UI.DO.huntquest; if (hq0) UI.DO.huntquest = id => huntAnimal(id) || hq0(id);
-const hg0 = UI.DO.huntgo; if (hg0) UI.DO.huntgo = a => { const id = String(a).split('|')[1]; return huntAnimal(id) || hg0(a); };
 /* pick the lure to lay for this animal (a visible button per lure; no dropdown). Picking it again lets the game choose. */
 UI.DO.huntlure = arg => { const [id, lure] = String(arg).split('|'); if (!animal(id) || !LURES().includes(lure)) return; const h = H(), before = h.lureSel[id];
   if (before === lure) delete h.lureSel[id]; else h.lureSel[id] = lure;
@@ -237,7 +236,6 @@ const groundsNav = L => `<nav class="hunt-tiers lr-cats panel" role="tablist" ar
     <small class="mono">Lv ${t.lo}–${t.hi}</small><small class="lr-c-count" data-tip="text:${caught} of ${ms.length} caught">${caught}/${ms.length}</small><span class="bar"><i style="width:${ms.length ? Math.round(caught / ms.length * 100) : 0}%"></i></span></button>`; }).join('')}</nav>`;
 UI.V.hunting = () => {
   if (!Q.skillUnlocked('hunting')) return UI.lockedPage('hunting');
-  if (UI.huntMode === 'quarry') UI.huntMode = 'ground';
   if (UI.huntMode === 'field') { const h = field0(); return h.replace(/<nav class="hunt-mode-tabs[\s\S]*?<\/nav>/, tabs()); }
   return tabs() + groundPage() + `<section data-reference="true" class="panel reference-panel" id="hunting-progress">${UI.skillHero('hunting')}</section>`;
 };

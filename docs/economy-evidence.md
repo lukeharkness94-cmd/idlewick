@@ -5,7 +5,7 @@ Re-run: `node scripts/sim-economy.cjs 24` (current tuning) and `node scripts/sim
 on the best node in its town, sells everything every 30 minutes, never spends, and reaches new towns at Hero-level
 checkpoints standing in for combat progress (combat itself is not simulated). It measures supply, not fun.
 `node scripts/sim-economy.cjs 24 --herb` adds the Herbalism gap: War Brewing studies and a farm of three plots picked
-every `FARM_EVERY` minutes (default 15), up to the first Potion of Might; docs/proposals.md §1 has its numbers.
+every `FARM_EVERY` minutes (default 15), up to the first Potion of Might; docs/handoff-archive.md (proposals) §1 has its numbers.
 
 ## Coins in the purse (24 hours of active play)
 
@@ -87,7 +87,7 @@ Before: 100% for every boss with counters, and up to 0% without them. Old Tusk s
 
 ## Preparation choices (Nov 2026 review)
 
-`COMPARE=1 PARTS=1 node scripts/sim-bosses.cjs` compares, for each boss at its requirement: no abilities, a general build, each preparation on its own, the field-guide counter, all alternative preparations together, and +5 levels. The results table and reading are in `docs/experience-assessment.md` (Review response). The earlier "plain melee 0%" column used no abilities and should not be read as "melee cannot win".
+`COMPARE=1 PARTS=1 node scripts/sim-bosses.cjs` compares, for each boss at its requirement: no abilities, a general build, each preparation on its own, the field-guide counter, all alternative preparations together, and +5 levels. The results table and reading are in `docs/handoff-archive.md (experience-assessment)` (Review response). The earlier "plain melee 0%" column used no abilities and should not be read as "melee cannot win".
 
 ## Style parity and the Hollow King (Nov 2026)
 
