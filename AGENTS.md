@@ -1079,7 +1079,7 @@ dated line to the history file.
   pepper vines (Farming 3), oats (6) and flax (8) are crops; the farm's third tab, Processing (locked until Farming 3),
   is Farming's own recipe list read left to right, paying Farming XP: dry pepper berries to peppercorns and grind them,
   roll oats, thresh flax to flaxseed and fibre, press the seed to linseed oil. Porridge is cooked on Cooking's list.
-  Pepper seasoning is +8% Cooking XP and never burns, and each dish uses one ground pepper; with none held the dish
+  Pepper seasoning is +8% Cooking XP with no extra burn chance (food still burns at its usual rate), and each dish uses one ground pepper; with none held the dish
   cooks plain. Carpentry oils a plain plank with linseed oil; an oiled plank counts as willow planks
   (`D.SUBSTITUTE`) for the hearth, the boathouse and the Cog, and is asked for nowhere else.
 - **Pens** (owner, 11 Dec 2026; js/farm_pens.js, `tests/farm-pens.cjs`): three pens, each its own fenced yard drawn in

@@ -278,7 +278,7 @@ Reward checkpoints in unlock order: 10 Richer soil · 20 Rain and sun · 30 Crop
 | 70 | Commissions | Shared | Orders for meat, hides and the like from people you know. |
 | 99 | Master hunter | Shared | Pick one animal: when you hunt it you find rare things twice as often and are 10% more likely to get double drops. |
 
-Reward checkpoints in unlock order: 10 Trail freshness · 20 Dawn and dusk game · 30 Blinds · 40 Trophy grades · 50 Herds · 60 Sinew · 70 Commissions · 80 Legendary animals · 90 Trophy hall · 99 Master hunter.
+Reward checkpoints in unlock order: 10 Trail freshness · 20 Dawn and dusk game · 30 Blinds · 40 Trophy grades · 50 Herds · 60 Sinew · 70 Commissions · 80 Legendary animals · 90 Record board · 99 Master hunter.
 
 ### Cooking
 

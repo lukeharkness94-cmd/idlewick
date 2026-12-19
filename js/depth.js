@@ -235,7 +235,7 @@ D.DEPTH = {
     st(60, 'Sinew', 'byproduct', 'Animals from level 50 sometimes give sinew, which Crafting twists into string.'),
     st(70, 'Commissions', 'commission', 'Orders for meat, hides and the like from people you know.'),
     st(80, 'Legendary animals', 'legend', 'From a blind, at an animal’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(90, 'Trophy hall', 'record', 'Your fine and prize catches are kept per animal.'),
+    st(90, 'Record board', 'record', 'Your fine and prize catches are kept per animal.'),
     st(99, 'Master hunter', 'own', 'Pick one animal: when you hunt it you find rare things twice as often and are 10% more likely to get double drops.')],
   cooking: [
     st(10, 'Herb seasoning', 'signature', 'Herbs: the food heals a little more, but takes longer to cook.', { id: 'seasoning', line: 'herbs for more healing with slower cooking' }),
