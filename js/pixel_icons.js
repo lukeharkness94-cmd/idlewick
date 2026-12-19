@@ -151,6 +151,15 @@ const I = {
   levels: s => { s.rect(1, 14, 14, 1, M.dark); s.rect(2, 10, 3, 4, M.bronze); s.rect(6, 7, 3, 7, M.steel); s.rect(10, 3, 3, 11, M.gold); fixes(s, [[2, 10], [6, 7], [10, 3]], SHINE); s.poly([[13, 1], [15, 3], [13, 3]], M.green); },
   medal: s => { s.poly([[3, 1], [7, 1], [9, 6], [6, 7]], M.blue); s.poly([[13, 1], [9, 1], [7, 6], [10, 7]], M.red); s.ell(8, 10.3, 4.1, 4.1, M.gold); s.ell(8, 10.3, 2.7, 2.7, M.bronze);
     const p = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 1.1 : 2.6, a = -Math.PI / 2 + i * Math.PI / 5; p.push([8 + Math.cos(a) * r, 10.4 + Math.sin(a) * r]); } s.poly(p, M.white, { flat: true }); s.fix(6, 8, SHINE); },
+  /* Thieving's three page tabs (Pass 3 review, owner 19 Dec 2026: "Add drawn icons"): a purse lifted by two fingers,
+     a cottage window pried with a crowbar, a strongbox with its dial */
+  pickpocket: s => { s.poly([[3, 14], [2, 11], [4, 8], [11, 8], [13, 11], [12, 14]], M.leather); s.rect(5, 7, 5, 2, rp('#7a4e30')); s.line(4, 10, 11, 10, null, '#5a3820');
+    s.rect(7, 11, 2, 2, M.gold); s.fix(7, 11, SHINE); s.line(7, 6, 7, 5, null, '#5a3820'); s.line(8, 6, 8, 5, null, '#5a3820');
+    s.poly([[11, 1], [14, 1], [14, 4], [12, 5]], M.cloth); s.rect(6, 2, 5, 3, M.skin); s.rect(6, 4, 1, 2, M.skin); s.rect(8, 4, 1, 2, M.skin); s.fix(7, 2, '#ffd0a8'); s.fix(9, 2, '#ffd0a8'); },
+  burglary: s => { s.rect(2, 1, 12, 12, M.stone); s.rect(4, 3, 8, 9, M.dark); s.rect(5, 4, 3, 3, M.water); s.rect(9, 4, 2, 3, M.water); s.rect(5, 8, 3, 3, M.water); s.rect(9, 8, 2, 3, M.water);
+    s.fix(5, 4, '#bfe4ff'); s.fix(9, 4, '#bfe4ff'); s.rect(3, 12, 10, 2, M.pale); ln(s, 2, 14, 12, 6, M.red, 1); s.rect(11, 5, 2, 2, M.red); s.fix(12, 5, SHINE); },
+  heist: s => { s.rect(2, 2, 12, 12, M.iron); s.rect(3, 3, 10, 10, M.slate); s.ell(8, 8, 3.4, 3.4, M.steel); s.ell(8, 8, 1.6, 1.6, M.dark, { flat: true }); s.fix(8, 5, M.gold.base);
+    s.rect(12, 6, 1, 4, M.brass); s.rect(3, 14, 2, 1, M.dark); s.rect(11, 14, 2, 1, M.dark); s.fix(3, 3, SHINE); s.fix(7, 6, SHINE); },
   /* the barber (13 Dec 2026): open shears, steel blades crossed at a brass pivot over red finger rings */
   barber: s => { ln(s, 4, 10, 13, 1, M.steel); ln(s, 11, 10, 2, 1, M.steel);
     for (const x of [4, 11]) { s.ell(x, 12.5, 2.6, 2.4, M.red); s.erase(x, 12); s.erase(x, 13); }
@@ -163,7 +172,7 @@ const I = {
 /* the Skills hub had the generic star; the approved mockup shows the crossed pick and axe */
 if (Q.ICONS && !('skills' in Q.ICONS)) Q.ICONS.skills = Q.ICONS.mining;
 /* the Journal's own pictures: registered so the page builds their .pxi rules (the SVG fallback reuses near shapes) */
-if (Q.ICONS) for (const [id, near] of [['guide', 'book'], ['story', 'quest'], ['chest', 'bag'], ['levels', 'star'], ['medal', 'trophy'], ['frost', 'star'], ['storm', 'magic'], ['barber', 'shop'], ['tailor', 'shop']]) if (!(id in Q.ICONS)) Q.ICONS[id] = Q.ICONS[near];
+if (Q.ICONS) for (const [id, near] of [['guide', 'book'], ['story', 'quest'], ['chest', 'bag'], ['levels', 'star'], ['medal', 'trophy'], ['frost', 'star'], ['storm', 'magic'], ['barber', 'shop'], ['tailor', 'shop'], ['pickpocket', 'thieving'], ['burglary', 'house'], ['heist', 'lock']]) if (!(id in Q.ICONS)) Q.ICONS[id] = Q.ICONS[near];
 const ALIAS = { scroll: 'quest', compass: 'exploration', sword: 'attack', melee: 'attack', rod: 'fishing', glove: 'thieving', hoe: 'farming', bottle: 'herbalism', rune: 'enchanting', health: 'hitpoints', heart: 'hitpoints', defense: 'defence' };
 const iconMine = id => { const f = I[id] || I[ALIAS[id]]; if (!f) return null; const s = prep(Spr(16, 16)); f(s); return done(s); };
 

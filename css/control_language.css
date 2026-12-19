@@ -218,4 +218,6 @@
 /* the quest row marks the objective to do now; finished ones step back */
 :root .qt-objective.met{opacity:.62}
 :root .qt-objective.qt-now .qt-objective-line>span{font-weight:600;color:#14181c}
+/* a ship part that routes to its source reads as its row, not as a button label (Pass 3 review, 19 Dec 2026) */
+:root:root .yard-part>button.need-link{font:400 var(--fs-label)/1.3 var(--f-body)!important}
 }
