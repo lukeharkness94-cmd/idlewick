@@ -5,7 +5,7 @@
    --houses (13 Dec 2026, js/houses.js): the bot also buys each reached town's house as soon as the purse covers its
    coins and the market value of its materials (bought in at their sale value, a stand-in for gathering them), and
    collects the rent every 30 minutes; the rows then show houses owned and rent an hour.
-   --herb (13 Dec 2026, docs/proposals.md §1): the Herbalism gap, the time from the Herbalism unlock to the first
+   --herb (13 Dec 2026, docs/handoff-archive.md (proposals) §1): the Herbalism gap, the time from the Herbalism unlock to the first
    Potion of Might. Scholarship and Herbalism count as open from Hero HERB_AT (default 12, Scholarship's own Hero gate;
    Herbalism's Farming 10 is assumed reached by then). From then the bot keeps its study slots busy on the way to War
    Brewing: Healing draughts first, then the Tier I study with the most XP it can pay for (field notes when none), then

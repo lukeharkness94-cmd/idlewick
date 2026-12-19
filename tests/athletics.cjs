@@ -78,7 +78,7 @@ const { chromium } = require('playwright');
     assert.ok(r.combatSame, 'Athleticism and its stats never count towards Combat level');
     assert.equal(r.courses, 'speed,dodge,recovery'); assert.equal(r.levels, Array(3).fill('1,15,30,45,60,80').join('|'));
     assert.deepEqual([r.names, r.art, r.cards], [18, 18, 18], 'eighteen stations, each its own name and drawing'); assert.ok(r.texts); assert.equal(r.specs, 'jab,duck,lift', 'each course has its work spec');
-    assert.equal(r.lockedStation, 'Requires Athleticism 15');
+    assert.equal(r.lockedStation, 'Needs Athleticism 15');
     assert.ok(r.started && r.dur > 3000, 'a lap is an ordinary task: ' + r.dur); assert.equal(r.label, 'Punching the flour sack');
     assert.equal(r.count, 12); assert.equal(r.laps, 12); assert.equal(r.guide, 12, 'the field guide counts laps');
     assert.ok(r.xp > 0 && Math.abs(r.xp - r.speedXp) < 1e-6, `a lap pays the same into Speed: ${r.xp} / ${r.speedXp}`); assert.ok(r.speedLvl > 1 && r.speedLvl === r.lvl, 'Speed levels on the skills\' curve'); assert.equal(r.others, 0, 'only its own stat below Athleticism 5');
@@ -111,7 +111,7 @@ const { chromium } = require('playwright');
     await p.locator('#view .illustrated-card.locked').first().click({ force: true }); /* aria-disabled, yet it can be looked at */
     await p.waitForFunction(() => document.querySelector('#view .illustrated-card.locked.selected'), null, { timeout: 5000 }).catch(() => {}); /* the redraw lands after the click */
     const sel = await p.evaluate(() => document.querySelector('#view .activity-stage').textContent.replace(/\s+/g, ' '));
-    assert.ok(!/Twin bags|Two bags/.test(sel) && /Requires Athleticism 45/.test(sel), 'the selected locked station stays unnamed: ' + sel.slice(0, 200));
+    assert.ok(!/Twin bags|Two bags/.test(sel) && /Needs Athleticism 45/.test(sel), 'the selected locked station stays unnamed: ' + sel.slice(0, 200));
     /* each course runs in the page with its own rig; the Haul's best shows on its card */
     for (const [tab, id, spec] of [['dodge', 'dodge:1', 'duck'], ['recovery', 'recovery:15', 'lift'], ['speed', 'speed:30', 'jab']]) {
       await p.evaluate(([tab, id]) => { DQ.stopAct(true); DQ.ui.focusCourse(id); DQ.startAct('course', id, { quiet: true }); DQ.ui.render(true); }, [tab, id]);

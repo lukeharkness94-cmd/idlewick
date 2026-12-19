@@ -90,7 +90,7 @@ DQ.plotPct = p => p.crop ? clamp((GT() - p.at) / p.dur, 0, 1) : 0;
 DQ.plant = (i, cid, o = {}) => {
   const F = S().farm, p = F.plots[i], c = D.CROP[cid]; if (!p || p.crop || !c) return false;
   if (!DQ.skillUnlocked('farming')) return o.quiet ? false : DQ.toast('Farming is not unlocked yet', true);
-  if (DQ.lvl('farming') < c.lvl) return o.quiet ? false : DQ.toast(`Requires Farming ${c.lvl}`, true);
+  if (DQ.lvl('farming') < c.lvl) return o.quiet ? false : DQ.toast(`Needs Farming ${c.lvl}`, true);
   if (!DQ.take('seed_' + cid, 1)) return o.quiet ? false : DQ.toast(`You have no ${c.name.toLowerCase()} seeds. The shop sells them.`, true);
   Object.assign(p, { crop: cid, at: GT(), dur: DQ.growDur(c) });
   if (!o.by) { DQ.addXp('farming', c.pxp); DQ.sfx('wood'); }
@@ -142,7 +142,7 @@ DQ.animalPeriod = a => D.ANIMAL[a.id].secs * 1000 * (1 - DQ.fx().animal) * DQ.sp
 DQ.buyAnimal = id => {
   const F = S().farm, a = D.ANIMAL[id];
   if (!DQ.townUnlocked('mossbarrow')) return DQ.toast('The livestock trader is in Mossbarrow', true);
-  if (DQ.lvl('farming') < a.lvl) return DQ.toast(`Requires Farming ${a.lvl}`, true);
+  if (DQ.lvl('farming') < a.lvl) return DQ.toast(`Needs Farming ${a.lvl}`, true);
   if (F.animals.length >= DQ.penSlots()) return DQ.toast('All your pens are full. Build another pen first.', true);
   if (S().coins < a.price) return DQ.toast('Not enough coins', true);
   S().coins -= a.price; F.animals.push({ id, pen: DQ.penWithRoom(), t: 0, stored: 0, happy: 0, name: DQ.pick(['Clover', 'Daisy', 'Pickle', 'Muffin', 'Bramble', 'Nutmeg', 'Turnip', 'Poppy', 'Sprout', 'Hazel', 'Beans', 'Fern']) });

@@ -21,7 +21,7 @@ test('gather catalogue exposes future regions while keeping their actions gated'
   q.ui.lockedOpen={};q.ui.taskChoice.fishing='voideel';html=q.ui.V.gather('fishing');
   assert.ok(html.includes('data-b="voideel"'),'a selected locked fish is always listed');
   assert.match(html,/data-do="act" data-a="fish" data-b="voideel" disabled/);
-  assert.match(html,/Requires Fishing 95/);assert.match(html,/to open The Hollow Crown/);
+  assert.match(html,/Needs Fishing 95/);assert.match(html,/to open The Hollow Crown/);
   assert.equal(JSON.stringify(q.S),before,'Previewing must not change progression');
   q.ui.taskChoice.fishing='shrimp';html=q.ui.V.gather('fishing');
   assert.doesNotMatch(html,/data-do="act" data-a="fish" data-b="shrimp" disabled/);
