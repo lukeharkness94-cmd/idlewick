@@ -339,6 +339,10 @@
 /* 19 Dec 2026 (owner): a focused choice card or row is marked by a tight 2px dark steel-blue ring on its own corners,
    no gap, so it reads with the selection edge; other controls keep the standing-off focus ring */
 @layer controls{:root :is(.qrow,.illustrated-card,.catalogue-card,.shop-card,.gt,.guild-row)[data-ui-role]:focus-visible{outline:2px solid #284a63!important;outline-offset:0!important}}
+/* the bell's unread count: dark ink on its pale blue plate, never pale on pale (WCAG AA; owner, 19 Dec 2026) */
+@layer controls{:root .belldot{color:#13202b!important;-webkit-text-stroke:0!important;text-shadow:none!important;font-weight:600!important}}
+/* the quest row's accent edge is painted inside its outline so the rounded corners join cleanly (owner, 19 Dec 2026) */
+@layer controls{:root #quest-strip{border-left:1px solid #9aafba!important;box-shadow:inset 4px 0 #547c99,inset 0 1px #ffffffb3,0 2px 0 #142b3a24!important;padding-left:13px!important}}
 </style>
 <style>/* Project Tracker (owner, 14 Dec 2026: the approved Project Tracker; js/project_tracker.js). Loaded first so its layer,
    declared before every other, wins the important rules. html[data-project-tracker] is set throughout, pinned or not. */
