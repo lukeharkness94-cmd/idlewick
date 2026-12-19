@@ -10489,6 +10489,13 @@ html.calm #view .forge-rig.strike{animation:none}
   :root:root #view:has(>.arts-page)>.skillhero.compact>:is(.sh-next,.depth.in-hero){flex:none;margin:0;padding:0;background:none;border:0;grid-column:auto}
   :root:root #view:has(>.arts-page)>.skillhero.compact>.depth.in-hero>*{margin:0;padding:0;background:none;border:0}
 }
+/* Pass 4: the head-only commission's button keeps its label on one line */
+#view .tc-buy>.btn{flex:1 0 auto;white-space:nowrap;justify-content:center}
+/* Pass 4: a tool's shortfall sits on its own line above its Buy button */
+#view .shop-detail-actions .shop-action:has(>.shop-short){flex-wrap:wrap}
+#view .shop-action>.shop-short{flex:1 0 100%;font-size:var(--fs-body);color:#8a2c22;font-weight:600}
+#view .shop-detail-actions:has(.shop-short) .shop-quantity-slot:empty{display:none}
+#view .shop-detail-actions .shop-action:has(>.shop-short){height:auto!important;min-height:0!important;row-gap:6px}
 </style>
 <style>/* Feedback where it belongs (owner, 18 Dec 2026, Pass 1 of the desktop interaction and copy review).
    One New: a readable label in the row's top-right slot, a quiet slate outline on the row's own white (never brass,
@@ -31765,12 +31772,14 @@ UI.unlockShort = nx => { if (!nx) return ''; const all = String(nx.what).split(/
 UI.unlockStat = nx => UI.unlockShort(nx).split(' · ').map(x => (x.match(/\(([^()]+)\)$/) || [, x])[1]).join(' · ');
 /* one line for a "Next" preview (polish audit, 30 Nov 2026): the first unlock's effect, or its name when the effect is
    long (a method's trade-off), then "+N more"; the whole list stays in the tooltip (UI.unlockShort) */
-UI.unlockBrief = nx => { const all = UI.unlockShort(nx).split(' · ').filter(Boolean); if (!all.length) return '';
+UI.unlockBrief = (nx, one) => { const all = UI.unlockShort(nx).split(' · ').filter(Boolean); if (!all.length) return '';
   /* a new way of working (a skill-depth step or method) leads over a small perk */
   const fresh = new Set([...((D.DEPTH_REWARDS || D.DEPTH || {})[nx.sk] || []).map(x => x.name), ...((D.DEPTH_METHODS || {})[nx.sk] || []).map(x => x.name)]);
   all.sort((a, b) => fresh.has(b.replace(/ \(.*$/, '')) - fresh.has(a.replace(/ \(.*$/, '')));
   const methods = new Set(((D.DEPTH_METHODS || {})[nx.sk] || []).map(x => x.name));
   const m = all[0].match(/^(.*) \(([^()]+)\)$/) || [, all[0], all[0]], first = methods.has(m[1]) ? `New method: ${m[1]}` : m[2] === 'New combat art' ? `New art: ${m[1]}` : m[2].length > 34 ? m[1] : m[2];
+  /* Records' cards (owner, Pass 4): the next unlock alone, its name without the "New method:" lead; the rest stays in the tooltip */
+  if (one) return methods.has(m[1]) || m[2] === 'New combat art' ? m[1] : first;
   return first + (all.length > 1 ? ` · +${all.length - 1} more` : ''); };
 UI.nextUnlock = sk => { const L = DQ.lvl(sk), u = D.UNL && D.UNL[sk]; if (!u) return null; const lvl = Object.keys(u).map(Number).filter(l => l > L).sort((a, b) => a - b)[0]; return lvl ? { lvl, what: [].concat(u[lvl]).join(', '), sk } : null; };
 // Stable progression order: starter activities, early making, then linked and regional unlocks.
@@ -31916,7 +31925,7 @@ UI.V.overview = () => {
 };
 const skillSummaryRows = skills => skills.map(skill => {
   const locked = !DQ.skillUnlocked(skill.id);
-  return `<button class="skrow ${locked ? 'locked' : ''}" data-do="go" data-a="${skill.page}" style="--c:${skill.col}">${locked ? ico('lock') : DQ.artImage('skill',skill.id,32,'skill-emblem',skill.name)}<span>${skill.name}</span>${locked ? `<small>${esc(DQ.unlockHow(skill.id))}</small>` : `<b class="mono" data-b="lvl:${skill.id}"></b><span class="bar"><i data-b="xpbar:${skill.id}"></i></span>${(nx => nx && UI.unlockBrief(nx) ? `<small class="sk-next"${UI.unlockShort(nx) ? ` data-tip="text:${esc(UI.unlockShort(nx))}"` : ''}>Lv ${nx.lvl} · ${esc(UI.unlockBrief(nx))}</small>` : '')(UI.nextUnlock && UI.nextUnlock(skill.id))}`}</button>`;
+  return `<button class="skrow ${locked ? 'locked' : ''}" data-do="go" data-a="${skill.page}" style="--c:${skill.col}">${locked ? ico('lock') : DQ.artImage('skill',skill.id,32,'skill-emblem',skill.name)}<span>${skill.name}</span>${locked ? `<small>${esc(DQ.unlockHow(skill.id))}</small>` : `<b class="mono" data-b="lvl:${skill.id}"></b><span class="bar"><i data-b="xpbar:${skill.id}"></i></span>${(nx => nx && UI.unlockBrief(nx, 1) ? `<small class="sk-next"${UI.unlockShort(nx) ? ` data-tip="text:${esc(UI.unlockShort(nx))}"` : ''}>Lv ${nx.lvl} · ${esc(UI.unlockBrief(nx, 1))}</small>` : '')(UI.nextUnlock && UI.nextUnlock(skill.id))}`}</button>`;
 }).join('');
 UI.V.skillsummary = () => {
   /* Defence and Health are attributes (shown on the Combat page), not skills with a row of their own */
@@ -61653,6 +61662,11 @@ Q.shopUpgradeState=id=>{
  const it=D.ITEMS[id],prev=it?.type==='tool'?Q.toolPrevTier(id):null,prevOwned=!prev||Q.toolUpgradeOwned(prev),cost=Q.shopMaterialCost(id),region=Q.toolShopRegion(id),owned=it?.type==='tool'&&Q.toolUpgradeOwned(id),lock=Q.lockedSkillFor(id)||(it?.toolSkill&&!Q.skillUnlocked(it.toolSkill)?it.toolSkill:null),reachable=!region||Q.townUnlocked(region),materials=Object.entries(cost).every(([k,n])=>Q.have(k)>=n),gold=S().coins>=Q.buyPrice(id);
  return {cost,region,owned,materials,gold,reachable,lock,prev,prevOwned,ready:!!it&&!owned&&!lock&&reachable&&prevOwned&&materials&&gold};
 };
+/* the first thing between the hero and a tool, said once beside its Buy button (Pass 4) */
+UI.toolShortfall=(id,st=Q.shopUpgradeState(id))=>{const low=n=>n.charAt(0).toLowerCase()+n.slice(1);
+ if(!st.prevOwned)return 'Get the '+low(D.ITEMS[st.prev].name)+' first';if(st.lock)return 'Learn '+D.SK[st.lock].name+' first';if(!st.reachable)return 'Reach '+D.TOWN[st.region].name+' first';
+ const m=Object.entries(st.cost).find(([k,n])=>Q.have(k)<n);if(m)return 'Needs '+Q.fmt(m[1]-Q.have(m[0]))+' more '+low(D.ITEMS[m[0]].name);
+ if(!st.gold)return 'Needs '+Q.fmt(Q.buyPrice(id)-S().coins)+' more coins';return '';};
 Q.shopMaterialsAffordable=(id,qty=1)=>Number.isSafeInteger(qty)&&qty>0&&Object.entries(Q.shopMaterialCost(id)).every(([k,n])=>Q.have(k)>=n*qty);
 const buy0=Q.buy;
 Q.buy=(id,qty=1)=>{
@@ -61739,7 +61753,7 @@ UI.V.shop=()=>{
     selection onto the next tier under a "Bought" label); a route to a tool keeps that tool on the shelf even with
     Available only on, until the player picks another card or flips the switch */
  owned=Q.toolUpgradeOwned,all=F.ids.filter(id=>D.ITEMS[id]&&!owned(id)),had=F.ids.filter(owned),ids=UI.shopHideLocked()?all.filter(id=>open(id)||id===UI.shopPinned):all,selected=ids.includes(UI.shopSelected.buy)?UI.shopSelected.buy:ids[0];UI.shopSelected.buy=selected;
- const detail=selected&&owned(selected)?(()=>{const it=D.ITEMS[selected];return `<div class="phead"><h2>${esc(it.name)}</h2></div>${UI.shopPreview(selected)}<p class="upgrade-purpose">${esc(it.purpose||'')}</p><p class="ok">✓ Owned. ${Q.toolTier(it.toolSkill)>it.tier?'A better tier has replaced it.':'This is the tool you work with now.'}</p><div class="shop-action"><button class="btn primary" disabled>Owned</button></div>`;})():selected?(()=>{const it=D.ITEMS[selected],state=Q.shopUpgradeState(selected);return `<div class="phead"><h2>${esc(it.name)}</h2></div>${UI.shopPreview(selected)}${UI.shopUpgradeCost({coins:Q.buyPrice(selected),...state.cost})}<p class="upgrade-purpose">${esc(it.purpose||'')}</p>${state.lock||!state.reachable||!state.prevOwned?`<p class="dim">${state.lock?'Learn '+esc(D.SK[state.lock].name)+' first.':!state.reachable?'Reach '+esc(D.TOWN[state.region].name)+' first.':'Get the '+esc(D.ITEMS[state.prev].name)+' first.'}</p>`:''}<div class="shop-action"><button class="btn primary" data-do="buyupgrade" data-a="${selected}" ${state.ready?'':'disabled'}>Upgrade</button></div>`;})():all.length?'<h2>Nothing you can buy yet</h2>':'<h2>Every upgrade bought</h2><p>Your best tool is already in use.</p>';
+ const detail=selected&&owned(selected)?(()=>{const it=D.ITEMS[selected];return `<div class="phead"><h2>${esc(it.name)}</h2></div>${UI.shopPreview(selected)}<p class="upgrade-purpose">${esc(it.purpose||'')}</p><p class="ok">✓ Owned. ${Q.toolTier(it.toolSkill)>it.tier?'A better tier has replaced it.':'This is the tool you work with now.'}</p><div class="shop-action"><button class="btn primary" disabled>Owned</button></div>`;})():selected?(()=>{const it=D.ITEMS[selected],state=Q.shopUpgradeState(selected);return `<div class="phead"><h2>${esc(it.name)}</h2></div>${UI.shopPreview(selected)}${UI.shopUpgradeCost({coins:Q.buyPrice(selected),...state.cost})}<p class="upgrade-purpose">${esc(it.purpose||'')}</p><div class="shop-action">${state.ready?'':`<span class="shop-short">${esc(UI.toolShortfall(selected,state))}</span>`}<button class="btn primary" data-do="buyupgrade" data-a="${selected}" ${state.ready?'':'disabled'}>Buy ${esc(it.name.charAt(0).toLowerCase()+it.name.slice(1))}</button></div>`;})():all.length?'<h2>Nothing you can buy yet</h2>':'<h2>Every upgrade bought</h2><p>Your best tool is already in use.</p>';
  const toggle=all.length?UI.hideLockedToggle():'';
  return stableShop(`<div class="visual-shop shop-tools"><section class="panel shop-stock">${all.length||had.length?toggle:''}<div class="illustrated-choices">${ids.map(id=>{const it=D.ITEMS[id],state=Q.shopUpgradeState(id),have=owned(id);return `<button class="illustrated-card ${id===selected?'selected':''} ${have?'owned':''} ${state.ready?'can-buy':''}" data-tool="${id}" data-do="shopselect" data-a="${id}" aria-pressed="${id===selected}"><span class="choice-art">${Q.itemIco(it)}</span><b>${esc(it.name)}</b><small>${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster</small><span class="stock-price">${have?'':UI.shopCardCost(id)}</span><span class="choice-state ${state.ready?'ok':''}">${UI.toolStateText(id,state)}</span></button>`;}).join('')||(all.length?UI.emptyState('shelf','A shelf, dusted and waiting.','Nothing here you can buy yet. Turn off Only what I can buy to see the rest.','sm'):UI.emptyState('shelf','Every hook on this shelf is taken.','You have bought every upgrade here.','sm'))}</div></section><section class="panel shop-task">${detail}</section></div>`);
 };
