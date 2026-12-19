@@ -1,4 +1,4 @@
-/* Idlewick: town expeditions, weighted encounters and collectible creatures. */
+/* Idlewick: fighting areas, weighted encounters and collectible creatures. */
 (() => {
 const DQ=window.DQ,D=DQ.data,UI=DQ.ui,{esc,fmt,chance}=DQ,S=()=>DQ.S;
 const names={

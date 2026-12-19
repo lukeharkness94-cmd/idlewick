@@ -289,8 +289,6 @@ UI.discoveriesPanel = () => {
     ${left ? `<p class="hint">${left} more ${left === 1 ? 'secret waits' : 'secrets wait'} somewhere out there.</p>` : '<p class="ok">Every secret found.</p>'}
     ${advs.length ? `<h3>Adventures</h3><div class="adv-list">${advs.map(x => `<div class="adv-row"><b>${esc(x.a.name)}</b><span class="bar"><i style="width:${Math.round(x.done / x.a.stages * 100)}%"></i></span><small>${x.done} / ${x.a.stages} chapters</small></div>`).join('')}</div>` : ''}</section>`;
 };
-const explore0 = UI.V.exploration;
-if (explore0) UI.V.exploration = () => explore0() + UI.discoveriesPanel();
 /* discoveries can happen before Exploration unlocks, so its locked page lists them too */
 const locked0 = UI.lockedPage;
 if (locked0) UI.lockedPage = id => locked0(id) + (id === 'exploration' && Object.keys(D.DISCOVERIES).some(DQ.discovered) ? UI.discoveriesPanel() : '');

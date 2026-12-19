@@ -1446,7 +1446,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:14px}
 .phead h2::before{content:"";width:7px;height:7px;background:var(--brass);transform:rotate(45deg);flex:none}
 .col{display:flex;flex-direction:column;gap:14px;min-width:0}
 .view{display:flex;flex-direction:column;gap:14px}
-.view.enter>*{animation:enter .5s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
+
 
 .hud{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:8px 16px;background:#141c21f0;backdrop-filter:blur(8px)}
 
@@ -2086,7 +2086,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .upnext .phead small{display:block;margin-top:2px}
 .goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 .goal{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;padding:12px;border-radius:12px;background:var(--ground);border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));color:var(--ink);transition:transform .15s,border-color .2s,box-shadow .2s}
-.view.enter .goal{animation:enter .4s backwards;animation-delay:calc(var(--i,0)*40ms)}
+
 .goal:hover{transform:translateY(-2px);border-color:var(--c);box-shadow:0 8px 20px -10px var(--c)}
 .goal.ready{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 20px -8px var(--c)}
 .g-ic{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
@@ -5262,24 +5262,6 @@ button.sk-goal:hover b,.sh-next-btn:hover b{color:var(--brass);text-decoration:u
 *::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brass) 40%,var(--line2));border-radius:8px;border:2px solid transparent;background-clip:padding-box}
 *::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--brass) 70%,var(--line2));background-clip:padding-box}
 
-/* pages arrive */
-@keyframes finIn{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
-#view.fin-enter [style*="--fin-i"]{animation:finIn .34s var(--ease-out) both;animation-delay:calc(var(--fin-i) * 45ms)}
-
-/* page turns (js/finish.js): only the main view moves, ~200 ms, transform and opacity on the browser's snapshots;
-   the view's box snaps to the new page (no size morph), so nothing stretches or shifts */
-html.page-turning #view{view-transition-name:idw-page}
-::view-transition-group(idw-page){animation:none}
-::view-transition-old(idw-page){animation:idwPageOut 170ms cubic-bezier(.4,0,.9,.6) both}
-::view-transition-new(idw-page){animation:idwPageIn 210ms cubic-bezier(.2,.7,.3,1) both}
-html[data-page-turn="back"]::view-transition-old(idw-page){animation-name:idwPageOutBack}
-html[data-page-turn="back"]::view-transition-new(idw-page){animation-name:idwPageInBack}
-@keyframes idwPageOut{to{opacity:0;translate:-14px 0}}
-@keyframes idwPageIn{from{opacity:0;translate:18px 0}}
-@keyframes idwPageOutBack{to{opacity:0;translate:14px 0}}
-@keyframes idwPageInBack{from{opacity:0;translate:-18px 0}}
-html.calm::view-transition-old(idw-page),html.calm::view-transition-new(idw-page){animation:none}
-@media(prefers-reduced-motion:reduce){::view-transition-old(idw-page),::view-transition-new(idw-page){animation:none}}
 
 /* the sliding ink under the top menu and the page tabs */
 #topnav,#subnav .subnav{position:relative}
@@ -5335,10 +5317,10 @@ html.calm::view-transition-old(idw-page),html.calm::view-transition-new(idw-page
 /* (27 Nov 2026: the training skill's breathing shadow is gone; the shape layer's !important outline already hid it, so it
    only cost a style pass every frame) */
 
-html.calm #view.fin-enter [style*="--fin-i"],html.calm .illustrated-card.selected,html.calm .bar.prog>i,html.calm .bar.prog>i::after,html.calm .modal .m-card,html.calm .dk{animation:none!important}
+html.calm .illustrated-card.selected,html.calm .bar.prog>i,html.calm .bar.prog>i::after,html.calm .modal .m-card,html.calm .dk{animation:none!important}
 html.calm .fin-ink{transition:none}
 @media (prefers-reduced-motion:reduce){
-  #view.fin-enter [style*="--fin-i"],.illustrated-card.selected,.bar.prog>i,.bar.prog>i::after,.modal .m-card,.dk{animation:none!important}
+  .illustrated-card.selected,.bar.prog>i,.bar.prog>i::after,.modal .m-card,.dk{animation:none!important}
   .fin-ink,.illustrated-card,.illustrated-card .choice-art img,.btn.primary::after,.tnav .ic,.dk{transition:none!important}
   .illustrated-card:hover,.btn:hover,.dk:hover,.tnav:hover .ic,.tnav.on .ic,.illustrated-card:hover .choice-art img{translate:none!important}
 }
@@ -5375,8 +5357,8 @@ html.calm .logo p,html.calm .tmenu,html.calm .tbtn.primary{animation:none}
 .fin-ink{max-width:100%}
 @media (min-width:861px){#topnav,#subnav .subnav{overflow-x:clip;overflow-clip-margin:6px}}
 /* one entrance, not two: the staggered finish replaces the older whole-block rise */
-#view.enter>*{animation:none}
-html.calm #view.enter>*{animation:none}
+
+
 
 /* ===================== The opening (js/intro.js) =====================
    Owner, 28 Nov 2026: redone as a living scene. Every picture is placed by script at a whole-number multiple of its
@@ -5889,8 +5871,8 @@ html #view .scene-yield.yield-tray .yield-text{font-size:var(--fs-label)!importa
 
 /* ---------- Pages arrive with a spring, children one after another ---------- */
 @keyframes springIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
-.view.enter>*{animation:springIn .65s var(--spring) backwards;animation-delay:calc(var(--i,0)*50ms)}
-.view.enter .goal{animation:springIn .6s var(--spring) backwards;animation-delay:calc(var(--i,0)*45ms + 120ms)}
+
+
 
 /* the tab you just chose pops */
 @keyframes icoPop{0%{transform:scale(.55) rotate(-14deg)}100%{transform:none}}
@@ -5927,7 +5909,7 @@ html #view .scene-yield.yield-tray .yield-text{font-size:var(--fs-label)!importa
 
 /* ---------- Calm mode: no bounce for people who asked for less ---------- */
 @media (prefers-reduced-motion:reduce){
-  .view.enter>*,.view.enter .goal,.note,.m-card,.m-act .btn,.lvlban,.toast,.fig-img,.h-tic .ic,.carrot.ready .btn.primary,.tabchip.new,.popnow,.stab.pop .ic,.hub.pop .ic{animation:none!important}
+  .note,.m-card,.m-act .btn,.lvlban,.toast,.fig-img,.h-tic .ic,.carrot.ready .btn.primary,.tabchip.new,.popnow,.stab.pop .ic,.hub.pop .ic{animation:none!important}
   .btn,.tab,.stab,.hub,.iconb,.card,.tile,.goal,.slot,.plot{transform:none!important}
 }
 /* transitions are off, not merely short (owner, 19 Dec 2026): a 0.01 ms transition still starts on every size change,
@@ -11483,7 +11465,7 @@ D.QUESTS = [
     [{ ev: 'harvest', key: 'potato', n: 5, label: 'Harvest 5 potatoes' }], { xp: { farming: 300 }, coins: 200, items: { seed_onion: 6, feed: 20 } }),
   Q('egg_hunt', 'mossbarrow', 'Egg Hunt', 'Granny Bramble', 11, 'seeds_of_hope', 'The hens are laying well, dear. Would you collect the eggs for market and give the animals some fuss? Duchess behaves better when she feels important.',
     [{ ev: 'collect', key: 'egg', n: 5, label: 'Collect 5 eggs' }, { ev: 'pet', key: '*', n: 3, label: 'Pet your animals 3 times' }], { xp: { farming: 600 }, coins: 400 }),
-  /* inside the Herbalism gap (owner, 13 Dec 2026, docs/proposals.md §1): an errand paid in brewing crops, two of them
+  /* inside the Herbalism gap (owner, 13 Dec 2026, docs/handoff-archive.md (proposals) §1): an errand paid in brewing crops, two of them
      sunbloom, enough for one Potion of Might once War Brewing is studied */
   ({ ...Q('mb_stillroom', 'mossbarrow', 'The Stillroom Shelf', 'Granny Bramble', 14, 'seeds_of_hope', 'My stillroom shelf is down to one jar, dear, and it’s pickled onions. Pull me some onions and blend a little reed bait for the pond. I’ll pay you in what I grow, including the sunbloom I keep for emergencies. You may count as one.',
     [{ ev: 'harvest', key: 'onion', n: 2, label: 'Harvest 2 onion plots' }, { ev: 'brew', key: 'reed_bait', n: 2, label: 'Blend 2 batches of reed bait' }],
@@ -19034,12 +19016,12 @@ Object.assign(A, { workerSprite, treeSprite, rockSprite, piece, sceneFor, landma
 
 </script>
 <script>
-/* Idlewick pixel art: the small pictures for empty pages and the quill pointer (27 Nov 2026, owner: "I love the subtle
+/* Idlewick pixel art: the small pictures for empty pages and the pointing-hand pointer (27 Nov 2026, owner: "I love the subtle
    things that make games feel more polished"). House style (docs/pixel-art-style.md): top-left light from the shared
    ramps, selective outlines, whole-number scales only.
    - DQ.emptyArt(kind, box): a 24 x 24 picture for an empty state (UI.emptyState in ui_core.js), shown at the largest
      whole multiple that fits the box (3x on desktop, 2x where space is short).
-   - DQ.cursorArt(kind, scale): the quill (default pointer) and the pointing hand (over controls), 16 x 16 drawn here and
+   - DQ.cursorArt('hand', scale): the pointing hand (owner, 28 Nov 2026: the pointer everywhere), drawn here and
      scaled by whole numbers to a PNG data URL for a CSS cursor (js/ui_feel.js sets them). */
 (() => {
 const DQ = window.DQ, A = DQ.pixelArt; if (!A) return;
@@ -19103,21 +19085,14 @@ DQ.emptyArt = (kind, box = 72, alt = '') => { if (!ART[kind]) return ''; const k
 
 /* ---------- the pointer ---------- */
 const CUR = {
-  /* a quill, nib at the top left (the hotspot) and the feather trailing down to the right */
-  quill() { const s = Spr(16, 16), shaft = '#c8a060';
-    s.poly([[5.5, 3], [10, 5], [14.5, 10], [15, 15], [10, 14.5], [5, 10], [3, 5.5]], R.feather);
-    s.dot(2, 2, R.iron); s.dot(3, 3, R.iron); s.dot(2, 3, R.iron); s.dot(3, 2, R.iron); s.dot(4, 4, R.iron); s.fix(1, 1, INK);
-    for (let i = 5; i <= 14; i++) s.fix(i, i, shaft);
-    s.fix(9, 6, R.feather.lo); s.fix(6, 9, R.feather.lo); s.fix(12, 9, R.feather.lo); s.fix(9, 12, R.feather.lo);
-    return s; },
   /* a pointing hand with a brown cuff, fingertip at the top (the hotspot) */
   hand() { const s = Spr(16, 16), sk = SKIN[0];
     s.grid(['', '......ss', '......ss', '......ss', '......ss', '......ssss', '......sssssss', '..ss..sssssssss', '..sss.sssssssss', '...ssssssssssss', '...ssssssssssss',
       '....ssssssssss', '.....ssssssss', '.....cccccccc', '.....cccccccc'], { s: sk, c: R.leather });
     for (const x of [8, 10, 12]) s.fix(x, 6, sk.lo); return s; }
 };
-/* hotspots in sprite pixels: the quill's nib and the hand's fingertip */
-DQ.CURSOR_HOT = { quill: [1, 1], hand: [6, 1] };
+/* hotspot in sprite pixels: the hand's fingertip */
+DQ.CURSOR_HOT = { hand: [6, 1] };
 /* one pixel size (owner, 5 Dec 2026): the pointing hand is drawn at the size it is shown (29 px, and 58 px for 2x
    screens), its shapes laid out on the 16-unit plan above and rasterised afresh at that size, so it is never a 16 px
    drawing stretched by 1.8. Same skin and cuff, the fingertip still the hotspot; a one-pixel outline at its own size */
@@ -21627,7 +21602,7 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
     q: {}, ach: {}, seen: {}, unlocked: {}, toolUpgrades: {}, skillUpgrades: {},
     unlockRules: 2,
     stats: { carve: 0, voyage: 0, train: 0, harvest: 0, collect: 0, pets: 0, furnish: 0, hired: 0, catch: 0, chop: 0, mine: 0, thieve: 0, cook: 0, burn: 0, smelt: 0, smith: 0, craft: 0, alch: 0, brew: 0, enchant: 0, kill: 0, earned: 0, deaths: 0, bought: 0, sold: 0, equipped: 0, tools: 0, rare: 0 },
-    settings: { masterVol: 1, ambience: true, ambVol: .45, lettering: 'hearthside', snd: { ui: true, combat: true, rewards: true, room: true }, haptics: true, dev: false, sfx: true, music: true, muted: false, vol: .7, musicVol: .4, taskSounds: 'varied', notify: true, unlockReveals: undefined, digest: { loot: true, levels: true, discoveries: true, achievements: true, folk: true }, storyScenes: true, reduceFx: false, autoEat: true, autoRestock: true, eatAt: 50, tips: true },
+    settings: { masterVol: 1, ambience: true, ambVol: .45, lettering: 'hearthside', snd: { ui: true, combat: true, rewards: true, room: true }, haptics: true, dev: false, sfx: true, music: true, muted: false, vol: .7, musicVol: .4, taskSounds: 'varied', notify: true, unlockReveals: undefined, storyScenes: true, reduceFx: false, autoEat: true, autoRestock: true, eatAt: 50, tips: true },
     style: { melee: 'aggressive', ranged: 'offense', magic: 'offense' }, spell: 'spark', spellOn: true,
     act: null, recoveryLeft: 0, lastTaskStop: null, log: [], tut: { done: {}, hidden: false },
     gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 1, feed: 0, autoReplant: true, last: 'potato', next: null },
@@ -25087,7 +25062,6 @@ DQ.restoreBell = () => {
   if (load0) DQ.load = (...a) => { const ok = load0(...a); if (ok) DQ.restoreBell(); return ok; };
   if (import0) DQ.importSave = (...a) => { const ok = import0(...a); if (ok) DQ.restoreBell(); return ok; }; }
 /* kept as no-ops for older callers: gained items are not listed (they fly to the backpack) */
-DQ.flushItemDigest = () => {};
 DQ.noteItemGain = () => {};
 let openingReveals = 0, revealHero;
 /* New skills and first-time features (the museum, the field guide, ...) open their celebration pop-up again by default
@@ -25289,7 +25263,8 @@ function inferActions(o) {
   if (k.startsWith('rare:') || k.startsWith('drop:') || k.startsWith('discovery:') || k === 'chest' || k.startsWith('pet:')) { const id = k.split(':')[1], it = id && D.ITEMS[id]; if (!it) return [{ label: 'Open inventory', fn: go('character') }]; return [{ label: it.slot ? 'See it and equip' : 'See it', fn: () => DQ.ui.showItem(id) }]; }
   if (k === 'overflow') return [{ label: 'Open bank', fn: go('bank') }, { label: 'Backpack', fn: go('character') }];
   if (k === 'taskdone' || k === 'qnext' || k === 'qskip' || k === 'offline') return [{ label: 'Open plan', fn: () => DQ.ui.openPlan() }];
-  if (k.startsWith('beast:') || k === 'bond') return [{ label: 'Open Field guide', fn: go('bestiary', () => { DQ.ui.beastTab = k === 'bond' ? 'pets' : 'monsters'; }) }];
+  if (k === 'bond') return [{ label: 'Open Beastmastery', fn: go('beastmastery') }];
+  if (k.startsWith('beast:')) return [{ label: 'Open Field guide', fn: go('bestiary', () => { DQ.ui.beastTab = null; }) }];
   if (k === 'house' || k.startsWith('furn:')) return [{ label: 'Open house', fn: go('house') }];
   if (k.startsWith('w:') || k === 'unpaid') return [{ label: 'Open workers', fn: go('hirelings') }];
   if (k.startsWith('boss:')) return [{ label: 'Open map', fn: go('map') }];
@@ -27952,7 +27927,6 @@ UI.emptyState = (pic, line, sub = '', size = '') => `<div class="empty-state ${s
 /* Every button choice carries the same pixel icon the menus use, so options read at a glance. */
 UI.choiceIcon = (kind, id, a, text) => {
   const t = String(text || '').toLowerCase();
-  if (kind === 'training-focus') return { accurate: 'attack', aggressive: 'strength', defensive: 'defence', offense: a === 'magic' ? 'magic' : 'ranged' }[id];
   if (kind === 'eat-threshold') return 'heart';
   if (kind === 'combat-spell') { const el = D.SPELL_EL && D.DTYPES[D.SPELL_EL[id]]; return el ? el.ic : 'magic'; }
   if (kind === 'qrule') return /^time/.test(id) ? 'clock' : /^count/.test(id) ? 'check' : id === 'level' ? 'star' : 'arrow';
@@ -27970,7 +27944,7 @@ UI.choiceButtons = html => {
   const template = document.createElement('template'); template.innerHTML = html;
   const source = template.content.querySelector('select');
   const kind = source.dataset.in;
-  const labels = { page: 'Pages', 'training-focus': 'Training focus', 'eat-threshold': 'Eat below', 'combat-spell': 'Combat spell', qrule: 'Stop rule', qpace: 'Pace', itemfilter: 'Item category' };
+  const labels = { page: 'Pages', 'eat-threshold': 'Eat below', 'combat-spell': 'Combat spell', qrule: 'Stop rule', qpace: 'Pace', itemfilter: 'Item category' };
   const label = source.getAttribute('aria-label') || labels[kind] || DQ.cap(kind.replace(/-/g, ' '));
   const attrs = [...source.attributes].filter(a => a.name.startsWith('data-')).map(a => `${a.name}="${esc(a.value)}"`).join(' ');
   return `<span class="choice-buttons" role="group" aria-label="${esc(label)}" ${source.id ? `id="${esc(source.id)}"` : ''}>${[...source.options].map(option => {
@@ -28949,7 +28923,6 @@ document.addEventListener('change', e => {
   if (input === 'shop-quantity') UI.DO.shopqty(t.value);
   if (input === 'rare-choice') { UI.tab.rareChoice = t.value; UI.render(false); }
   if (input === 'task-choice') { UI.taskChoice[t.dataset.a] = t.value; UI.render(false); }
-  if (input === 'training-focus') UI.DO.style(t.dataset.a, t.value);
   if (input === 'eat-threshold') UI.DO.eatat(t.value);
   if (input === 'town-project') { UI.tab.projectChoice = t.value; UI.render(false); }
   if (input === 'combat-spell') UI.DO.spell(t.value);
@@ -29012,7 +28985,7 @@ UI.render = fresh => {
     else if (['cooking', 'smithing', 'crafting'].includes(id)) html = UI.V.recipes(id);
     else html = UI.V[id]();
   } catch (e) { console.error(e); html = `<section class="panel"><h2>Something went wrong</h2><p class="dim">This page could not be drawn. Your progress is safe.</p></section>`; }
-  const v = $('#view'); v.innerHTML = html; UI.renderPageNotice(); if (fresh && UI.pageEntrance) { v.classList.add('enter'); clearTimeout(UI._et); UI._et = setTimeout(() => v.classList.remove('enter'), 800); }
+  const v = $('#view'); v.innerHTML = html; UI.renderPageNotice();
   [...v.children].forEach((el, i) => el.style.setProperty('--i', i));
   UI.collectProg(); UI.renderLog(); UI.upd(); if (id === 'activity') UI.chart();
   $$('.nav').forEach(n => n.classList.toggle('on', n.dataset.a === id));
@@ -29091,7 +29064,7 @@ DQ.on('itemfound',()=>{if(['cooking','smithing','crafting','carpentry','brewery'
 
 </script>
 <script>
-/* Idlewick: town expeditions, weighted encounters and collectible creatures. */
+/* Idlewick: fighting areas, weighted encounters and collectible creatures. */
 (() => {
 const DQ=window.DQ,D=DQ.data,UI=DQ.ui,{esc,fmt,chance}=DQ,S=()=>DQ.S;
 const names={
@@ -30095,7 +30068,7 @@ UI.V.sailing = () => {
       info: `${v.chart?`<p>${chartLock?'Survey needed: ':'Chart recorded: '}${esc(D.ITEMS[v.chart].name)} <button class="btn route-icon" data-do="crossrecipe" data-a="survey_${v.chart.slice(6)}" aria-label="Open the required survey">${UI.activityIcon('exploration')}</button></p>`:''}<p>${esc(v.blurb)}</p><p class="sm dim">${tier ? `Selected ship: ${esc(DQ.sailingHullName?.() || boatName(tier))}.` : 'No boat yet.'} Bigger ships, built on the ship screen, reach farther islands.</p>${(DQ.shallowRefitApplies ? DQ.shallowRefitApplies(v.id) : v.boat === 1 && DQ.itemDiscovered('shallow_refit')) ? '<p class="sm ok">Shallow-water refit active · 15% shorter base voyage</p>' : ''}<p>${(v.xp * DQ.xpMult('sailing')).toFixed(0)} XP · ${(DQ.durFor('sail', v.id) / 1000).toFixed(0)}s voyage · ${fmt(v.coins[0])}–${fmt(v.coins[1])} coins${UI.floLine ? UI.floLine('sailing') : ''}</p>${UI.goalLine ? UI.goalLine('sailing') : ''}<div class="voy-loot">${(DQ.voyageLoot?.(v.id) || v.loot).map(([k, , p]) => `<span class="voy-item" data-tip="item:${k}">${DQ.itemIco(D.ITEMS[k])}<small>${Math.round(p * 100)}%</small></span>`).join('')}</div>` }; });
   return UI.taskPanel('sailing', 'Sailing', 'sail', choices, 'Sail to');
 };
-/* one clear way to choose who comes with you: only one companion at a time gives its bonus */
+/* one clear way to choose who comes with you (a second companion counts from Beastmastery 75, js/beastmastery.js) */
 const companionBtn = p => S().pets.active === p.id ? `<p class="comp-on">★ ${esc(p.name)} is your companion.</p>` : `<div class="btnrow"><button class="btn primary" data-do="setpet" data-a="${p.id}">Make companion</button></div><p class="sm dim">Only your companion gives its bonus${S().pets.active && D.PET[S().pets.active] ? ` (now ${esc(D.PET[S().pets.active].name)})` : ''}.</p>`;
 UI.V.beastmastery = () => {
   const L = DQ.lvl('beastmastery'), traps = DQ.have('wooden_trap');
@@ -33054,17 +33027,12 @@ DQ.on('lvl',()=>DQ.checkActionUnlocks());DQ.on('quests',()=>DQ.checkActionUnlock
 {const r0=UI.render;UI.render=f=>{try{DQ.checkActionUnlocks();}catch(e){}return r0(f);};}
 
 const hero=sk=>UI.skillHero?UI.skillHero(sk):`<section class="panel"><h2>${D.SK[sk].name}</h2></section>`;
-UI.V.hunting=()=>`${hero('hunting')}${UI.areaPanel(S().town)}`;
 DQ.explorationSummary=town=>{
  /* animals live on the one hunting ground now, not in a town (26 Nov 2026): DQ.huntingSummary counts them */
  const creatures=D.MONLIST.filter(m=>m.town===town&&!m.hl),found=creatures.filter(m=>(S().beast.kills[m.id]||0)>0);
  const quests=D.QUESTS.filter(q=>q.town===town),completed=quests.filter(q=>S().q[q.id]?.s==='done');
  return {creatures,found,quests,completed,visited:!!S().towns[town]?.visited,boss:!!S().towns[town]?.boss};
 };
-UI.V.exploration=()=>`${hero('exploration')}<section class="panel"><div class="phead"><h2>Towns</h2><small>${D.TOWNS.filter(t=>S().towns[t.id]?.visited).length}/${D.TOWNS.length} towns visited</small></div><p>Discoveries are recorded from your first victory against each creature. Visit towns and discover creatures to earn Exploration XP.</p><div class="area-grid">${D.TOWNS.map(t=>{
- const r=DQ.explorationSummary(t.id);
- return `<article class="area-card ${r.visited?'selected':''}"><h3>${esc(t.name)}</h3><small>${r.visited?'Visited':'Not visited'} · ${r.boss?'Boss defeated':'Boss undefeated'}</small><p>${r.found.length}/${r.creatures.length} creatures discovered · ${r.completed.length}/${r.quests.length} quests completed</p><div class="bar"><i style="width:${r.found.length/r.creatures.length*100}%"></i></div><div class="discovery-creatures">${r.creatures.map(m=>`<span class="discovery-entry">${DQ.monSprite(m,40,r.found.includes(m)?'':'sil')}<small>${r.found.includes(m)?esc(m.name):'Undiscovered'}</small></span>`).join('')}</div>${(D.AREAS?.[t.id]||[]).map(a=>`<p class="sm">${esc(a.name)} · ${a.monsters.filter(m=>(S().beast.kills[m.id]||0)>0).length}/${a.monsters.length} creatures discovered</p>`).join('')}</article>`;
- }).join('')}</div><div class="btnrow"><button class="btn primary" data-do="go" data-a="map">Open world map</button><button class="btn" data-do="go" data-a="combat">Find creatures</button></div></section>`;
 const gems=['gem_sapphire','gem_emerald','gem_ruby','gem_diamond','gem_diamond'];
 DQ.enchant=id=>{const rank=S().enchants[id]||0,need=gems[rank];if(!DQ.skillUnlocked('enchanting')||rank>=5)return false;if(!Object.values(S().equip).includes(id))return DQ.toast('Equip the item first',true);if(DQ.have('rune')<5*(rank+1)||!DQ.have(need))return DQ.toast(`Needs ${5*(rank+1)} runes and 1 ${(D.ITEMS[need]?.name||need).toLowerCase()}.`,true);DQ.take('rune',5*(rank+1));DQ.take(need,1);S().enchants[id]=rank+1;S().stats.enchant++;DQ.addXp('enchanting',20*(rank+1));DQ.sfx('unlock');DQ.toast(`${D.ITEMS[id].name} is now enchanted to +${rank+1}.`);DQ.emit('lvl');return true;};
 const baseBonus=DQ.bonus;
@@ -34645,8 +34613,6 @@ UI.discoveriesPanel = () => {
     ${left ? `<p class="hint">${left} more ${left === 1 ? 'secret waits' : 'secrets wait'} somewhere out there.</p>` : '<p class="ok">Every secret found.</p>'}
     ${advs.length ? `<h3>Adventures</h3><div class="adv-list">${advs.map(x => `<div class="adv-row"><b>${esc(x.a.name)}</b><span class="bar"><i style="width:${Math.round(x.done / x.a.stages * 100)}%"></i></span><small>${x.done} / ${x.a.stages} chapters</small></div>`).join('')}</div>` : ''}</section>`;
 };
-const explore0 = UI.V.exploration;
-if (explore0) UI.V.exploration = () => explore0() + UI.discoveriesPanel();
 /* discoveries can happen before Exploration unlocks, so its locked page lists them too */
 const locked0 = UI.lockedPage;
 if (locked0) UI.lockedPage = id => locked0(id) + (id === 'exploration' && Object.keys(D.DISCOVERIES).some(DQ.discovered) ? UI.discoveriesPanel() : '');
@@ -35272,7 +35238,7 @@ const pageOf = e => { const nextI = e.ladder.findIndex(l => !l.done), sq = e.que
   return `<section class="panel guide-page ${e.filled >= e.total ? 'full' : ''}"><div class="gp-head"><span class="gp-art" data-kind="${e.kind}" data-key="${esc(e.key)}" data-locked="${e.locked || (e.kind === 'creature' && !e.known) ? 1 : 0}">${e.art(96)}</span><div><span class="k">${e.filled} of ${e.total} entries</span><h2>${esc(e.name)}</h2><small>${esc(e.sub)}</small></div></div>${sq ? `<p class="study-tag">${ico('quest')}${esc(sq.giver)} asks you to read this</p>` : ''}${discoveryHtml}${Q.ui.rareProgressHtml && e.known ? Q.ui.rareProgressHtml(e.kind, e.key) : ''}<ol class="guide-ladder">${rows}</ol><div class="btnrow">${act}</div></section>`; };
 const page0 = UI.V.bestiary;
 UI.guideSel = {};
-UI.V.bestiary = () => { if (UI.beastTab === 'pets') return page0();
+UI.V.bestiary = () => {
   const T = topics(), al = ALIAS(UI.guideTopic); if (al.region && al.topic === 'creatures') filt('creatures').region = al.region;
   let topic = T.find(t => t.id === al.topic) || T[0]; if (!topic) return page0();
   if (UI.guideTopic !== topic.id) { const old = UI.guideTopic; UI.guideTopic = topic.id; if (old && UI.guideSel[old] && !UI.guideSel[topic.id]) UI.guideSel[topic.id] = UI.guideSel[old]; }
@@ -35539,7 +35505,7 @@ UI.V.character = () => { const h = char0(), lo = UI.loadoutPanel(), i = h.lastIn
 
 </script>
 <script>
-/* Idlewick: companion signature tricks (approved Nov 2026, docs/companion-effects.md).
+/* Idlewick: companion signature tricks (approved Nov 2026, docs/beastmastery.md; the first proposal is in docs/handoff-archive.md).
    Each curated companion keeps half of its old passive and gains one visible trick. The engine asks DQ.trick(key) at
    the moment a trick can fire; tricks run in live play, offline catch-up and forecasts alike (so forecasts stay honest),
    but only live play shows their floating text. Loaded after bestiary.js, before pixel_runtime.js. */
@@ -60135,51 +60101,11 @@ UI.render = function (...a) { const r = render0.apply(this, a);
 
 </script>
 <script>
-/* Hunting and Exploration with roles of their own (Nov 2026). Combat is where you fight now. Hunting now leads with one
-   quarry and its habitat, chosen from your real save (a quest target, a creature whose drops you need, how close its
-   next field-guide entry is, a creature you have not met) and lets you start that exact hunt. Exploration leads with
-   the most worthwhile reachable discovery (an adventure chapter under way, an unvisited town, creatures still to be
-   found nearby) and keeps the town table as short reference with the duplicate creature art removed. */
+/* Exploration leads with the most worthwhile reachable discovery (an adventure chapter under way, an unvisited town,
+   creatures still to be found nearby) and keeps the town table as short reference. Hunting is js/hunt_stalk.js. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q;
 const hero = sk => UI.skillHero ? UI.skillHero(sk) : `<section class="panel"><h2>${D.SK[sk].name}</h2></section>`;
-const met = m => (S().beast.kills[m.id] || 0) > 0 || (Q.act && Q.act.kind === 'fight' && Q.act.id === m.id);
-const areaOf = m => (D.AREAS[S().town] || []).find(a => a.monsters.some(e => e.id === m.id));
-/* every creature you can hunt here, with the reasons it is worth hunting, best first */
-Q.huntCandidates = () => {
-  const out = [], qt = Q.questHuntTarget && Q.questHuntTarget();
-  for (const m of D.MONLIST.filter(m => m.town === S().town && !m.boss)) {
-    const area = (Q.huntGround && Q.huntGround(S().town) && Q.huntGround(S().town).monsters.some(e => e.id === m.id)) ? Q.huntGround(S().town) : areaOf(m); if (!area) continue; const why = []; let score = 0, r = Q.research(m);
-    if (area.hunt && Q.canHunt && !Q.canHunt(m)) { out.push({ m, area, why: [{ t: `Hunting ${m.hl}`, k: 'lock' }], score: -1000 + -m.cl, seen: met(m), locked: true, pct: (Q.encounterOdds(area).find(e => e.id === m.id) || {}).pct || 0, danger: null }); continue; }
-    if (qt === m.id) { why.push({ t: 'Your active quest needs it', k: 'quest' }); score += 100; }
-    const seen = met(m);
-    if (!seen) { why.push({ t: 'Not met yet: your first sighting starts its field-guide entry', k: 'new' }); score += 45; }
-    const drop = seen || r.rank > 3 ? (m.drops || []).map(d => ({ id: d[0], u: Q.usesOf ? Q.usesOf(d[0]) : [] })).find(d => d.u.length) : null;
-    if (drop) { why.push({ t: `Drops ${D.ITEMS[drop.id].name.toLowerCase()}: ${drop.u[0].text.charAt(0).toLowerCase() + drop.u[0].text.slice(1)}`, k: 'drop' }); score += 60; }
-    if (seen && r.next != null && r.need > 0) { why.push({ t: `${fmt(r.need)} more ${r.need > 1 ? 'defeats' : 'defeat'} for its next field-guide entry`, k: 'research' }); score += Math.max(10, 40 - r.need * 2); }
-    if (!why.length) { why.push({ t: 'Good steady training for your level', k: 'train' }); }
-    const odds = Q.encounterOdds(area).find(e => e.id === m.id);
-    out.push({ m, area, why, score, seen, pct: odds ? odds.pct : 0, danger: Q.dangerOf ? Q.dangerOf(m) : null });
-  }
-  /* a town with a hunting ground (villains.js, area.hunt) hunts its animals; combat keeps the villains (20 Nov) */
-  const game = out.filter(c => c.area.hunt);
-  return (game.length ? game : out).sort((a, b) => b.score - a.score || a.m.cl - b.m.cl);
-};
-const dangerChip = d => d ? `<span class="chip-d tone-${d.key === 'easy' ? 'ok' : d.key === 'fair' ? 'warn' : 'bad'}">${esc(d.label)}</span>` : '';
-const huntinging = c => Q.act && Q.act.kind === 'fight' && Q.act.id === c.m.id;
-UI.V.hunting = () => {
-  const candidates=Q.huntCandidates(),ground=candidates.some(c=>c.area.hunt),active=Q.act?.kind==='fight'&&Q.act.area&&candidates.find(c=>c.m.id===Q.act.id),list=active?[active,...candidates.filter(c=>c!==active)]:candidates, top = list[0], known = list.slice(1).filter(c => c.seen || c.score > 45), unmet = list.slice(1).filter(c => !(c.seen || c.score > 45)), rest = ground ? list.slice(1) : known.slice(0, 5).concat(unmet.slice(0, 1)), moreUnmet = ground ? 0 : unmet.length - Math.min(1, unmet.length);
-  if (!top) return `${hero('hunting')}<section class="panel"><p>Nothing to hunt around ${esc(D.TOWN[S().town].name)} yet. Travel on from the world map.</p><div class="btnrow"><button class="btn primary" data-do="go" data-a="map">World map</button></div></section>`;
-  const nm = c => c.seen ? esc(c.m.name) : 'Unknown creature';
-  const lead = `<section class="panel hunt-lead"><div class="hl-art ${top.seen ? '' : 'blackout'}">${Q.monSprite(top.m, 96, top.seen ? 'bob' : 'sil')}</div>
-    <div class="hl-body"><span class="k">Today's hunt</span><h2>${nm(top)}</h2>
-      <p class="hl-habitat">${ico('map')} <b>${esc(top.area.name)}</b> · ${esc(D.TOWN[S().town].name)} · level ${top.m.cl} · you meet it <b>${top.pct}%</b> of the time ${dangerChip(top.danger)}</p>
-      <ul class="hl-why">${top.why.slice(0, 3).map(w => `<li class="w-${w.k}">${esc(w.t)}</li>`).join('')}</ul>
-      <div class="btnrow">${top.locked ? `<button class="btn primary" disabled>${ico('lock')}Hunting ${top.m.hl}</button>` : `<button class="btn primary" data-do="huntgo" data-a="${esc(top.area.id)}|${esc(top.m.id)}">${huntinging(top) ? 'Stop hunting' : `Hunt ${nm(top)}`}</button>`}<button class="btn" data-do="go" data-a="combat">Prepare in Combat</button>${top.seen ? `<button class="btn" data-do="guide" data-a="${esc(top.m.id)}">Field guide</button>` : ''}</div></div></section>`;
-  const others = rest.length ? `<section class="panel hunt-others"><div class="phead"><h2>Other quarry</h2><small>${esc(D.TOWN[S().town].name)}</small></div><div class="hunt-rows">${rest.map(c => `<div class="hunt-row"><span class="hr-art ${c.seen ? '' : 'blackout'}">${Q.monSprite(c.m, 48, c.seen ? '' : 'sil')}</span><span class="hr-t"><b>${nm(c)}</b><small>${c.locked ? esc(c.area.name) : `${esc(c.why[0].t)} · ${esc(c.area.name)} · ${c.pct}%`}</small></span>${dangerChip(c.danger)}${c.locked ? `<button class="btn sm" disabled aria-label="Needs Hunting ${c.m.hl}">${ico('lock')}Hunting ${c.m.hl}</button>` : `<button class="btn sm" data-do="huntgo" data-a="${esc(c.area.id)}|${esc(c.m.id)}">${huntinging(c) ? 'Stop' : 'Hunt'}</button>`}</div>`).join('')}</div>${moreUnmet > 0 ? `<p class="sm dim">${moreUnmet} more ${moreUnmet > 1 ? 'creatures' : 'creature'} around here you have not met. Hunt in the other habitat to find them.</p>` : ''}</section>` : '';
-  return `${hero('hunting')}<div class="hunt-page">${lead}${others}</div>`;
-};
-UI.DO.huntgo = a => { const [area, id] = String(a).split('|'); if (Q.act && Q.act.kind === 'fight' && Q.act.id === id) Q.stopAct(); else Q.startHunt(area, id); UI.render(false); };
 
 /* ---------- Exploration ---------- */
 const discoveriesLeft = t => { const r = Q.explorationSummary(t); return r.creatures.length - r.found.length; };
@@ -60208,7 +60134,6 @@ const split = r => { const fight = r.creatures.filter(m => !m.hl && !m.tower), g
 Q.huntingSummary = () => { const list = D.MONLIST.filter(m => m.hl && (Q.animalListed ? Q.animalListed(m) : true)), found = list.filter(m => (S().beast.kills[m.id] || 0) > 0); return { list, found }; };
 const huntRow = () => { if (!Q.skillUnlocked('hunting') && !Q.huntingSummary().found.length) return ''; const h = Q.huntingSummary(), pct = h.list.length ? h.found.length / h.list.length * 100 : 0;
   return `<div class="explore-row hunt-ground-row"><b>Hunting ground</b><span class="er-bar"><span class="bar"><i style="width:${pct}%"></i></span></span><small>Hunted ${h.found.length}/${h.list.length} · all tiers</small></div>`; };
-const explore0 = UI.V.exploration;
 UI.V.exploration = () => {
   const lead = Q.exploreLead(), visited = D.TOWNS.filter(t => S().towns[t.id]?.visited).length;
   const leadHtml = `<section class="panel explore-lead"><div class="el-art">${lead.art}</div><div class="el-body"><span class="k">Next worthwhile discovery</span><h2>${esc(lead.title)}</h2><p>${esc(lead.text)}</p><div class="btnrow"><button class="btn primary" data-do="${lead.btn[0]}" data-a="${esc(lead.btn[1])}">${esc(lead.btn[2])}</button></div></div></section>`;
@@ -60221,11 +60146,9 @@ UI.V.exploration = () => {
 
 </script>
 <script>
-/* Choosing a companion for what it does for you (Nov 2026). Before capture the screen led with rarity, odds and timers.
-   Now the selected beast is previewed by job (striker, provider, scholar, bossbreaker): what it gives at Bond 1 and at
-   Bond 10, whether it fits how you play, how it compares with the companion with you, and how fieldwork differs from
-   expeditions. When an expedition brings a beast home, a pop-up compares it with your current companion and offers
-   "Bring along". Numbers come straight from the beast data. */
+/* Choosing a companion for what it does for you (Nov 2026): the selected beast is previewed by job (striker, provider,
+   scholar, bossbreaker): what it gives at Bond 1 and at Bond 10, whether it fits how you play and how it compares with
+   the companion with you. Numbers come straight from the beast data. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q;
 if (!D.BEAST_SPECIES) return;
@@ -60250,13 +60173,12 @@ const previewHtml = id => { const g = gives(id), got = !!S().pets.owned[id]; if 
     <p class="bp-line"><b>${pct(g.now)} ${esc(g.job.what)}</b> at Bond 1, growing to <b>${pct(g.max)}</b> at Bond 10${g.sp.evolution ? `, when it evolves into the ${esc(g.sp.evolution)}` : ''}.</p>
     <p class="bp-fit">${esc(g.job.fit)}</p><p class="bp-cmp">${Q.beastCompare(id)}</p>
     <p class="sm dim">Found around ${esc(D.TOWN[g.sp.town].name)} from Hero ${g.sp.hero}${got ? '' : ` · ${tr}/5 tracks toward a certain capture`}.</p></section>`; };
-const howto = `<p class="beast-howto-line"><b>Expeditions</b> run for hours while you do something else. <b>Fieldwork</b> lays wooden traps as your own task and finds each region's signature companion.</p>`;
 const page0 = UI.V.beastmastery;
 UI.V.beastmastery = () => { let h = page0(); if (!Q.skillUnlocked('beastmastery') || UI.beastMode === 'field' || UI.beastMode === 'collection') return h;
   const targets = Q.beastTargets(), sel = targets.find(p => p.id === UI.beastTarget) || targets.find(p => !S().pets.owned[p.id]) || targets[0];
   /* on phones the preview goes after the lists so every control stays within the first screen */
   if (sel) h = innerWidth <= 860 ? h + previewHtml(sel.id) : h.replace('<section class="panel beast-expedition">', `${previewHtml(sel.id)}<section class="panel beast-expedition">`);
-  return h.replace('<div class="beast-workspace"', `${howto}<div class="beast-workspace"`); };
+  return h; };
 /* target cards say what the beast does, not just rarity */
 const r0 = UI.render;
 UI.render = function (...a) { const r = r0.apply(this, a);
@@ -60347,7 +60269,7 @@ A.PEN_W = PW; A.PEN_H = PH;
 /* The Beastmastery ranch (Nov 2026). Your beasts live in pens. Pick a food from the shelf and feed a beast: that
    queues a drill (13 Dec 2026: up to three a beast, ten minutes of game time each, one cooked food each; the old
    45-minute nap is gone), shown as the food flying to the bowl and the beast hopping the hurdle; the bond XP comes
-   as each drill ends, live or away. The companion with you flies a flag, and so does a second companion. Capturing moves to the Trapper's shed and wooden-trap fieldwork keeps its own page, so the
+   as each drill ends, live or away. The companion with you flies a flag, and so does a second companion. Capture has its own tab and wooden-trap fieldwork its own page, so the
    ranch is only about owning and caring for your beasts. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, A = Q.pixelArt, { esc, ico, fmt } = Q;
@@ -60430,8 +60352,7 @@ const sheet = id => { const p = D.PET[id], o = S().pets.owned[id], lv = Q.petLev
 const shedTeaser = () => { const j = S().pets.expedition;
   /* captures replaced the Trapper (26 Nov 2026); an expedition sent before then still comes back by itself */
   /* the Capture tab and the empty pens already offer Capture; the card keeps only what is out and the eggs (Keep it short, 6 Dec 2026) */
-  if (UI.captureView) return `<section class="panel ranch-shedcard"><span class="k">Eggs</span>${j && D.PET[j.species] ? `<p><b>An old trap is out:</b> ${esc(D.PET[j.species].name)} · <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span> left</p>` : ''}<button class="linkish ranch-eggs-link" data-do="eggways">Where do eggs come from?</button></section>`;
-  return `<section class="panel ranch-shedcard"><span class="k">Trapper</span><p>${j ? `<b>Trap out:</b> ${esc(D.PET[j.species].name)} · <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span> left` : 'No trap is out. Send one and it brings back an egg.'}</p><button class="btn" data-do="beastmode" data-a="shed">Open the shed</button><button class="linkish ranch-eggs-link" data-do="eggways">Where do eggs come from?</button></section>`; };
+  return `<section class="panel ranch-shedcard"><span class="k">Eggs</span>${j && D.PET[j.species] ? `<p><b>An old trap is out:</b> ${esc(D.PET[j.species].name)} · <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span> left</p>` : ''}<button class="linkish ranch-eggs-link" data-do="eggways">Where do eggs come from?</button></section>`; };
 const ranch = () => {
   /* a beast that arrived without its bond record (a hatch outside the usual path) gets one before it is drawn, never NaN */
   if (Q.migrateBeasts && Object.values(S().pets.owned).some(o => !Number.isFinite(o.bondXp))) Q.migrateBeasts(S());
@@ -60642,7 +60563,6 @@ Q.petOdds = id => { const p = D.PET[id], s = p.src || {}, spec = (D.BEAST_SPECIE
   if (s.type === 'boss') return { where: D.MON[s.mon].name, p: s.chance, per: 'victory', tries: S().beast.kills[s.mon] || 0, unit: 'victories', go: 'combat' };
   if (s.type === 'shop') return { where: `Shop · ${D.TOWN[s.town].name}`, price: s.price, go: 'bestiary' };
   if (s.type === 'hunt') { const m = D.MON[s.mon]; return { where: `${(n => n === 'Unknown creature' ? '' : n + ' · ')(DQ.monName ? DQ.monName(m) : m.name)}${D.TOWN[m.town].name} or traps`, p: Math.max(.008, .05 - m.cl * .00035), per: 'defeat', tries: S().beast.kills[m.id] || 0, unit: 'defeated', go: 'combat' }; }
-  if (spec) return { where: `Trapper · Hero ${spec.hero}`, trap: true, tracks: (S().pets.tracks || {})[id] || 0, go: 'beastmastery' };
   return { where: 'Unknown' }; };
 const meter = (tries, p) => { const exp = Math.max(1, Math.round(1 / p)), pct = Math.min(100, Math.round(tries / exp * 100)); return `<span class="col-meter ${tries > exp ? 'over' : ''}" data-tip="text:Your tries against the average needed"><span class="bar"><i style="width:${pct}%"></i></span></span>`; };
 const petRow = p => { const own = S().pets.owned[p.id], egg = Q.eggOf && Q.eggOf(p.id), o = Q.petOdds(p.id), kind = Q.eggKind ? Q.eggKind(p.id) : { name: 'Egg' };
@@ -60973,16 +60893,6 @@ UI.V.museum = () => { if (!Q.museumProgress) return ''; Q.museumScan({ quiet: tr
     : `<aside class="panel mu-card"><span class="k">Museum · ${tot} of ${all}</span><h2>Next to find</h2>${next.length ? `<div class="mu-next">${next.map(n => `<button class="mu-next-row" data-do="museumpick" data-a="${esc(n.e.key)}"><span class="mu-next-art">${art(n.e, false)}</span><span><b>${esc(shownName(n.e, n.p.wing, false))}</b><small>${esc(n.how)}</small></span></button>`).join('')}</div>` : `<p>Keep exploring: new things turn up as you go.</p>`}</aside>`;
   return `<div class="museum"><section class="panel mu-main">${wings}</section>${card}</div>`; };
 UI.DO.museumpick = a => { UI.museumSel = UI.museumSel === a ? null : a; UI.render(false); };
-/* ---------- Trial tower: the floors as a ladder, the boss and its prize at the top ---------- */
-UI.V.tower = () => { const town = S().town, T = (D.TOWERS || {})[town]; if (!T) return `<section class="panel"><h2>No tower here</h2></section>`;
-  const cleared = Q.towerFloor(town), next = Q.towerNext(town), boss = D.MON[T.floors[T.floors.length - 1]], prize = D.ITEMS[T.prize], cl = Q.combatLvl(), fighting = Q.act && Q.act.kind === 'fight' && D.MON[Q.act.id] && D.MON[Q.act.id].tower;
-  const tone = cl >= T.rec ? 'ok' : cl >= T.rec - 6 ? 'warn' : 'bad';
-  const rows = T.floors.map((id, i) => { const m = D.MON[id], done = i < cleared, cur = i === cleared, top = i === T.floors.length - 1;
-    return `<li class="tw-floor ${done ? 'done' : cur ? 'next' : 'later'} ${top ? 'top' : ''}"><span class="tw-n">${done ? '✓' : i + 1}</span><span class="tw-art">${Q.monSprite(m, 48, done || cur ? '' : 'sil')}</span><div><b>${done || cur ? esc(m.name) : '???'}</b><small>Lv ${m.cl}${top ? ' · boss' : ''}</small></div>${cur ? `<button class="btn primary" data-do="towerfight" data-a="${id}">${fighting && Q.act.id === id ? 'Fighting…' : top ? 'Challenge' : 'Climb'}</button>` : done ? `<button class="btn sm" data-do="towerfight" data-a="${id}">Again</button>` : ''}</li>`; }).reverse().join('');
-  return `<div class="tower-page"><section class="panel tw-main"><div class="phead"><div><span class="k">Trial tower · ${esc(D.TOWN[town].name)}</span><h2>${esc(T.name)}</h2></div><span class="tag ${tone}" data-tip="text:Optional. Recommended Combat ${T.rec}; yours is ${cl}.">${DQ.ico('sword')} ${T.rec} · you ${cl}</span></div><ol class="tw-ladder">${rows}</ol><p class="hint">Optional · progress is kept</p></section>
-    <aside class="panel tw-side"><span class="k">At the top</span><span class="tw-boss">${Q.monSprite(boss, 96, cleared >= T.floors.length - 1 ? '' : 'sil')}</span><h3>${cleared >= T.floors.length - 1 ? esc(boss.name) : '???'}</h3>
-      <div class="tw-prize ${Q.towerDone(town) ? 'got' : ''}" data-tip="item:${T.prize}"><span class="activity-item-art" style="--art-size:48px">${Q.itemIco(prize)}</span><div><b>${esc(prize.name)}</b><small>${esc(prize.unique.text)}</small><small class="dim">${Q.towerDone(town) ? '✓ Won' : 'First victory'}</small></div></div>
-      <div class="tw-all">${Object.values(D.TOWERS).map(x => `<span class="tw-dot ${Q.towerDone(x.town) ? 'on' : Q.towerFloor(x.town) ? 'part' : ''}" data-tip="text:${esc(D.TOWN[x.town].name)}: ${Q.towerFloor(x.town)}/${x.floors.length}"></span>`).join('')}</div></aside></div>`; };
 /* ---------- world events (owner, 26 Nov 2026): a new event opens full-screen in the away-encounter scene
    (player_feedback.js, UI.DO.openevent); Decide later or Escape leaves it waiting in Activity. Under #worldcard only
    an event under way (a fight or ore to mine) shows as a pill, then its outcome, and damaged buildings on Village. ---------- */
@@ -61230,7 +61140,6 @@ for(const [id,r]of Object.entries(D.BEAST_ROLES)){
 }
 const job0=Q.beastJob;if(job0)Q.beastJob=id=>D.BEAST_ROLES[id]?{...job0(id),role:D.BEAST_ROLES[id].role,fit:D.BEAST_ROLES[id].text}:job0(id);
 const text0=Q.beastPassiveText;if(text0)Q.beastPassiveText=id=>text0(id)+(D.BEAST_ROLES[id]?' · '+D.BEAST_ROLES[id].text:'');
-const page0=UI.V.tower;UI.V.tower=()=>{const h=page0(),T=D.TOWERS[Q.S.town];return T?h.replace('<ol class="tw-ladder">',`<div class="tower-preparation"><b>${esc(T.threat)}</b><p>${esc(T.preparation)}</p></div><ol class="tw-ladder">`):h;};
 })();
 
 </script>
@@ -61732,8 +61641,6 @@ UI.huntingStageStrip=html;
 const update=()=>document.querySelectorAll('[data-hunt-stages]').forEach(el=>{
  const mode=el.dataset.huntStages,s=Q.huntingStageState(mode);el.querySelectorAll('[data-stage]').forEach((li,i)=>{const done=s.done||s.current>i,current=s.current===i;li.classList.toggle('done',done);li.classList.toggle('current',current);if(li.dataset.glyph!==s.icons[i]){li.querySelector('.stage-glyph').innerHTML=D.ITEMS[s.icons[i]]?Q.itemIco(D.ITEMS[s.icons[i]]):ico(s.icons[i]);li.dataset.glyph=s.icons[i];}li.querySelector('.stage-label').textContent=s.labels[i];li.querySelector('.stage-check').innerHTML=done?ico('check'):'';li.querySelector('.stage-track i').style.transform=`scaleX(${done?1:current?s.progress:0})`;li.setAttribute('aria-label',s.labels[i]+': '+(done?'complete':current?'in progress':'pending'));li.dataset.tip='text:'+explain[mode][i];});
 });
-const hunting0=UI.V.hunting;
-UI.V.hunting=()=>{const h=hunting0();return !Q.skillUnlocked('hunting')?h:h.replace('<div class="btnrow"><button class="btn primary" data-do="huntgo"',html('hunt')+'<div class="btnrow"><button class="btn primary" data-do="huntgo"');};
 const beasts0=UI.V.beastmastery;
 UI.V.beastmastery=()=>{const h=beasts0();if(!Q.skillUnlocked('beastmastery'))return h;if(UI.beastMode==='field')return h.replace('<div class="activity-actions">',html('field')+'<div class="activity-actions">');return h.replace('<section class="panel beast-expedition"><h3>Send a trap for an egg</h3>','<section class="panel beast-expedition"><h3>Send a trap for an egg</h3>'+html('expedition'));};
 const render0=UI.render;
@@ -61778,14 +61685,11 @@ if(Q.usesOf){const uses0=Q.usesOf;Q.usesOf=id=>{const trap=D.FIELD_TRAPS.find(t=
 // Existing active fieldwork resumes with its original kind/id; earlier Beastmastery XP is untouched.
 const resume0=Q.resumeAfterLoad;
 Q.resumeAfterLoad=()=>{if(Q.isFieldHunt(S().act)&&S().unlocked.beastmastery)S().unlocked.hunting=true;return resume0();};
-const quarry0=UI.V.hunting;
-UI.DO.huntmode=mode=>{UI.huntMode=mode==='quarry'?'quarry':'field';UI.render(false);};
 UI.DO.fieldfocus=item=>{const town=String(UI.taskChoice.hunting||'lure:'+S().town).slice(5);if(item&&(!Q.fieldTrap()?.focus||!Q.fieldMaterials(town).includes(item)||!Q.itemDiscovered(item)))return;const before=S().hunt.fieldFocus;S().hunt.fieldFocus=item||null;if(!Q.save())S().hunt.fieldFocus=before;UI.render(false);};
 UI.DO.fieldcraft=id=>{const r=D.RECIPES['craft_'+id]||(id==='wooden_trap'?D.RECIPES.craft_trap:null);if(!r)return;UI.returnTo={page:'hunting',label:'Hunting'};UI.focusTask('crafting',r.id,r.tab,'crafting');};
 UI.V.hunting=()=>{
  if(!Q.skillUnlocked('hunting'))return UI.lockedPage('hunting');
  const tabs=`<nav class="hunt-mode-tabs btnrow"><button class="btn ${UI.huntMode!=='quarry'?'on':''}" data-do="huntmode" data-a="field">${ico('paw')}Fieldwork</button><button class="btn" data-do="huntground" data-tip="text:Hunt animals in your town's hunting ground, on the combat page">${ico('attack')}Hunting ground</button></nav>`;
- if(UI.huntMode==='quarry'){UI.huntMode='field';setTimeout(()=>UI.DO.huntground&&UI.DO.huntground(),0);}
  const trap=Q.fieldTrap(),L=Q.fieldAccessLevel();
  const choices=D.TOWNS.map(t=>{const lvl=Q.lureLvl(t.id),locked=L<lvl||!Q.townUnlocked(t.id),sig=Q.signatureOf(t.id),focus=Q.fieldFocus(t.id);return {id:'lure:'+t.id,name:t.name+' fieldwork',artKind:'item',artId:trap?.id||'wooden_trap',yieldId:null,locked,blocked:locked||!trap,reason:!Q.townUnlocked(t.id)||!S().towns[t.id]?.visited?'Visit '+t.name+' first':L<lvl?'Requires Hunting '+lvl:!trap?'Craft a wooden field trap first':'',short:L<lvl?'Lv '+lvl:!S().towns[t.id]?.visited?'Reach '+t.name:'',caption:'Hunting '+lvl,stateText:locked?'Locked':focus?'Material focus':'Materials & discoveries',info:`<div class="field-gear">${D.FIELD_TRAPS.map(x=>`<span class="field-tool ${trap?.id===x.id?'on':''}" data-tip="text:${esc(D.ITEMS[x.id].name)} · Hunting ${x.lvl} · ${Math.round(x.break*100)}% break chance">${Q.itemIco(D.ITEMS[x.id])}<small data-b="count:${x.id}">${Q.have(x.id)}</small></span>`).join('')}<button class="btn route-icon" data-do="fieldcraft" data-a="${trap?.id==='wooden_trap'?'reinforced_trap':trap?.id==='reinforced_trap'||trap?.id==='precision_trap'?'precision_trap':'wooden_trap'}" aria-label="Craft field traps" data-tip="text:Craft field traps">${UI.activityIcon('crafting')}</button></div><p class="sm">${trap?esc(D.ITEMS[trap.id].name)+' · <b class="mono" data-b="count:'+trap.id+'">'+Q.have(trap.id)+'</b> left · '+Math.round(trap.break*100)+'% break chance':'Craft a trap, then start. Fieldwork repeats while you do other things.'}</p>${trap?.focus?`<div class="field-focus"><button class="btn sm ${!focus?'on':''}" data-do="fieldfocus" data-a="">Mixed haul</button>${Q.fieldLootOdds(t.id).filter(o=>Q.itemDiscovered(o.id)).map(o=>`<button class="btn route-icon ${focus===o.id?'on':''}" data-do="fieldfocus" data-a="${o.id}" aria-label="Favour ${esc(D.ITEMS[o.id].name)}" data-tip="text:${esc(D.ITEMS[o.id].name)} · ${o.pct.toFixed(0)}% of material hauls">${Q.itemIco(D.ITEMS[o.id])}</button>`).join('')}</div>`:''}<p class="sm dim">${sig&&!S().pets.owned[sig.id]&&Q.skillUnlocked('beastmastery')?'An occasional egg can start a new bond at your ranch.':'Hauls supply crafting and other practical work.'}</p>`};});
  let h=UI.taskPanel('hunting','Fieldwork','train',choices,'Start');if(UI.huntingStageStrip)h=h.replace('<div class="activity-actions">',UI.huntingStageStrip('field')+'<div class="activity-actions">');return tabs+h+`<section data-reference="true" class="panel reference-panel" id="hunting-progress">${UI.skillHero('hunting')}</section>`;
@@ -62835,7 +62739,6 @@ let lastPanView = null;
 </script>
 <script>
 /* Idlewick: the finish layer (Nov 2026). Small, consistent motion that makes the whole game feel made with care:
-   - pages arrive: their panels fade and rise in turn, whenever the page is freshly drawn (never on a live refresh)
    - a brass ink slides under the top menu and the page tabs to the page you chose
    Everything is transform and opacity on top of the existing layout (nothing moves the page around), uses the
    browser's own timeline, and is off under Settings > Reduce effects and the device's reduced-motion setting.
@@ -62843,23 +62746,6 @@ let lastPanView = null;
 (() => {
 const DQ = window.DQ, UI = DQ.ui;
 const calm = () => document.documentElement.classList.contains('calm') || (DQ.S && DQ.S.settings && DQ.S.settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
-let lastView = null, enterTimer = 0;
-
-/* pages arrive: stagger the visible blocks of the new page */
-const blocks = view => {
-  let list = [...view.children].filter(e => e.offsetParent !== null && !e.matches('.page-help'));
-  if (list.length < 3) { const inner = list.flatMap(e => [...e.children].filter(c => c.offsetParent !== null)); if (inner.length >= list.length) list = inner.length > 8 ? list : inner; }
-  return list.slice(0, 7);
-};
-const enter = () => {
-  const view = document.getElementById('view'); if (!view) return;
-  if (!UI.pageEntrance) return; /* page entrances are off (owner, 11 Dec 2026) */
-  clearTimeout(enterTimer); view.classList.remove('fin-enter');
-  if (calm()) return;
-  blocks(view).forEach((el, i) => el.style.setProperty('--fin-i', i));
-  void view.offsetWidth; view.classList.add('fin-enter');
-  enterTimer = setTimeout(() => view.classList.remove('fin-enter'), 900);
-};
 
 /* the ink: one brass bar per menu that slides to the active entry */
 const memory = new Map();
@@ -62903,61 +62789,15 @@ const render0 = UI.render;
 UI.render = (...a) => {
   const r = render0(...a);
   try {
-    /* the page's own fresh render (ui_pages.js adds .enter) now arrives panel by panel instead of as one block */
-    const v = document.getElementById('view');
-    // An encounter or HUD refresh is not navigation. Never replay a page entrance during combat.
-    if (v && UI.view !== lastView) { if (lastView !== null) enter(); lastView = UI.view; }
-    else if (v) { clearTimeout(enterTimer); v.classList.remove('fin-enter'); }
     inks();
   } catch (e) {}
   return r;
 };
 addEventListener('resize', () => { try { inks(); } catch (e) {} });
 
-/* page turns (27 Nov 2026, owner: "more logical flow"): changing page from the top menu, the page tabs, the rail or a
-   route chip turns the main view like a page of the journal. The old page fades and slides away, the new one comes in
-   from the side you moved towards (about 200 ms; the View Transitions API, so it is the browser's own snapshot and
-   timeline). Only #view moves: the top bar, rail and pop-ups change at once, and nothing in the layout shifts.
-   The browser animates only after it has painted the old page, so the click itself is replayed one frame later inside
-   the transition (state and DOM still change together, synchronously, for every listener). A click that turns out
-   not to change page skips the animation. Off where the API is missing, under Reduce effects (html.calm) and the
-   device's reduced-motion setting, and in automated browsers (the tests measure layout straight after navigating)
-   unless localStorage['idlewick.transitions'] is '1'. */
-const NAV = new Set(['go', 'hub', 'route', 'routeback', 'openquest', 'openproject', 'nowactivity']);
-/* Owner, 11 Dec 2026: "remove screen-change animations": pages change at once; the code below stays switched off. */
+/* Pages change at once (owner, 11 Dec 2026: "remove screen-change animations"); tests read this. */
 UI.pageTurnsOn = () => false;
-UI.pageTurnsWere = () => {
-  if (typeof document.startViewTransition !== 'function' || calm() || document.hidden) return false;
-  if (navigator.webdriver) { try { return localStorage.getItem('idlewick.transitions') === '1'; } catch (e) { return false; } }
-  return true;
-};
-/* towards the right of the menu, tab row or rail (or a route onward) the page comes in from the right; back from the left */
-const dirOf = t => {
-  if (t.dataset.do === 'routeback') return 'back';
-  const row = t.closest('#topnav, #subnav, #rail, #dock'), on = row && [...row.querySelectorAll('.on')].find(x => x !== t);
-  return on && (on.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_PRECEDING) ? 'back' : 'fwd';
-};
-let replaying = false, turning = null;
-const replay = (t, e) => {
-  replaying = true;
-  try {
-    if (t.isConnected) t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, button: e.button }));
-    else { DQ.audioInit && DQ.audioInit(); const f = UI.DO[t.dataset.do]; if (f) f(t.dataset.a, t.dataset.b, t); } /* redrawn meanwhile: the same action */
-  } catch (err) { console.error(err); } finally { replaying = false; }
-};
-document.addEventListener('click', e => {
-  if (replaying || e.defaultPrevented) return;
-  const t = e.target.closest && e.target.closest('[data-do]');
-  if (!t || t.disabled || !NAV.has(t.dataset.do) || (t.dataset.do === 'go' && t.dataset.a === UI.view) || !UI.pageTurnsOn()) return;
-  e.stopImmediatePropagation(); e.preventDefault();
-  const root = document.documentElement, from = UI.view;
-  root.dataset.pageTurn = dirOf(t); root.classList.add('page-turning');
-  const vt = document.startViewTransition(() => { replay(t, e); if (UI.view === from) vt.skipTransition(); });
-  turning = vt;
-  const done = () => { if (turning !== vt) return; turning = null; root.classList.remove('page-turning'); delete root.dataset.pageTurn; };
-  vt.finished.then(done, done); vt.ready.catch(() => {}); vt.updateCallbackDone.catch(() => {});
-}, true);
-UI.pageTurning = () => !!turning;
+
 })();
 
 </script>
@@ -66385,7 +66225,6 @@ const huntAnimal = id => { if (!animal(id) || !Q.skillUnlocked('hunting')) retur
 UI.DO.huntground = id => { if (!Q.skillUnlocked('hunting')) return Q.go('hunting'); UI.huntMode = 'ground'; if (id && animal(id)) pick(id); openHunting(); };
 const track0 = UI.DO.hunttrack; UI.DO.hunttrack = id => huntAnimal(id) || track0(id);
 const hq0 = UI.DO.huntquest; if (hq0) UI.DO.huntquest = id => huntAnimal(id) || hq0(id);
-const hg0 = UI.DO.huntgo; if (hg0) UI.DO.huntgo = a => { const id = String(a).split('|')[1]; return huntAnimal(id) || hg0(a); };
 /* pick the lure to lay for this animal (a visible button per lure; no dropdown). Picking it again lets the game choose. */
 UI.DO.huntlure = arg => { const [id, lure] = String(arg).split('|'); if (!animal(id) || !LURES().includes(lure)) return; const h = H(), before = h.lureSel[id];
   if (before === lure) delete h.lureSel[id]; else h.lureSel[id] = lure;
@@ -66480,7 +66319,6 @@ const groundsNav = L => `<nav class="hunt-tiers lr-cats panel" role="tablist" ar
     <small class="mono">Lv ${t.lo}–${t.hi}</small><small class="lr-c-count" data-tip="text:${caught} of ${ms.length} caught">${caught}/${ms.length}</small><span class="bar"><i style="width:${ms.length ? Math.round(caught / ms.length * 100) : 0}%"></i></span></button>`; }).join('')}</nav>`;
 UI.V.hunting = () => {
   if (!Q.skillUnlocked('hunting')) return UI.lockedPage('hunting');
-  if (UI.huntMode === 'quarry') UI.huntMode = 'ground';
   if (UI.huntMode === 'field') { const h = field0(); return h.replace(/<nav class="hunt-mode-tabs[\s\S]*?<\/nav>/, tabs()); }
   return tabs() + groundPage() + `<section data-reference="true" class="panel reference-panel" id="hunting-progress">${UI.skillHero('hunting')}</section>`;
 };
@@ -73347,7 +73185,7 @@ UI.DO.voyagefit = fit => {
 
 </script>
 <script>
-/* Idlewick: carved village signs (owner, 4 Dec 2026: docs/carpentry-core-proposal.md approved as written). In the
+/* Idlewick: carved village signs (owner, 4 Dec 2026: docs/handoff-archive.md (carpentry-core-proposal) approved as written). In the
    Carpentry workshop you choose a restored building and a motif that suits what happens there; the carved sign then
    hangs outside it in the town scene (js/town_scene.js draws `extras.signs`, js/pixel_runtime.js keys the scene on
    them). Appearance only: no bonus, no XP. A carving takes two planks; carving again replaces the sign. Saved in
@@ -79718,7 +79556,7 @@ U.updateQuestTracker=update;
 (()=>{
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
-const commit=sets('forgego commissionhead poke resetguides combatequip housebuy yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight huntgo farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
+const commit=sets('forgego commissionhead poke resetguides combatequip housebuy yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
 const select=sets('forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab voyagemode coltab achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
 const nav=sets('tuckguide farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore collectiontitle dailyroute dailyerrands planfoodfish folk guidemore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips sailingdock guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';

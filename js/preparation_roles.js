@@ -31,5 +31,4 @@ for(const [id,r]of Object.entries(D.BEAST_ROLES)){
 }
 const job0=Q.beastJob;if(job0)Q.beastJob=id=>D.BEAST_ROLES[id]?{...job0(id),role:D.BEAST_ROLES[id].role,fit:D.BEAST_ROLES[id].text}:job0(id);
 const text0=Q.beastPassiveText;if(text0)Q.beastPassiveText=id=>text0(id)+(D.BEAST_ROLES[id]?' · '+D.BEAST_ROLES[id].text:'');
-const page0=UI.V.tower;UI.V.tower=()=>{const h=page0(),T=D.TOWERS[Q.S.town];return T?h.replace('<ol class="tw-ladder">',`<div class="tower-preparation"><b>${esc(T.threat)}</b><p>${esc(T.preparation)}</p></div><ol class="tw-ladder">`):h;};
 })();

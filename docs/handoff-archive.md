@@ -2291,3 +2291,2286 @@ Owner: "Fix all three" (docs/redundancy-matrix.md). Speed was more accuracy and 
   notes say "Next time: ..." and a defeat keeps its recovery sentence. The board's presets say "Attack abilities".
 - Spell hits shown on the Magic page and the combat-arts book are the real `DQ.spellMax`, not the base.
 - `tests/ability-lines.cjs` (Node) pins these rules.
+
+# Retired documents
+
+Plans, reviews, audits and proposals that are finished or superseded, moved here word for word on 19 Dec 2026
+(owner: "clean up all of the files removing any old and out of date information"). History, not instructions:
+AGENTS.md and HANDOFF.md are the current state. Their headings are one level down.
+
+## docs/branch-consolidation.md
+
+### Branch consolidation — 18 November 2026
+
+The owner authorised consolidation into main. Starting main: 5f9fcc1 (14 November). Latest playable work: 155b424 (18 November).
+
+#### Integration decisions
+
+- codex/hearthside-journal-20261118 supplies the latest source, generated standalone and tests. Its five commits carry the approved progression, equipment, quest, shop and Hearthside changes.
+- codex/wip at 0b6c218 is explicitly an older-copy snapshot from 12 November, based on bc6d491. Its changes delete 5,023 lines and add 1,469, including temporary diagnostic tests. The audio patch removes the ambience gain bus, master-volume control, sound reverb and richer effects. Restoring that snapshot would regress the current main and owner-approved work. Its history is retained as a merge parent, while the current source and maintained regression suites take precedence. The old diagnostic scripts remain retrievable from that commit, rather than being installed as current tests.
+- chatgpt/export at 5471b44 is a 12 November nested project/export snapshot, also based on bc6d491. All 155 files beneath its idlewick-steam-source directory have corresponding files in the latest root: 75 are byte-identical, 80 have changed in subsequent development. The current root already contains its Beastmastery, farming, story/restoration, settings and source-route systems. Its history is retained without reintroducing a second project directory, .DS_Store or ZIP archive.
+- The other eleven side branches were already ancestors of main. No branch deletion is part of this operation.
+
+Historical snapshots are merged with the current source winning intentionally, not by blindly accepting old file replacements. Both original commit trees remain accessible through the merged history. No new audio composition or sound-engine update is claimed by this consolidation.
+
+Required gate: rebuild Play Idlewick.html; regression, ui-fit and ui-current pass on the consolidated tree before pushing main. Also exercise shop/source navigation, rank prerequisites, art coverage and desktop storage. No human-playtest or native/Steam readiness claim.
+
+Verification completed: rebuilt standalone; 122 regression checks, 8 artwork checks, desktop storage, sequential shop purchase rules, eight-layout shop journeys, passive tooltip/source navigation, full ui-fit and full ui-current pass. Working source matches the approved 155b424 build; consolidation adds documentation and history only.
+
+## docs/claude-part-c-brief.md
+
+### Idlewick Part C · Original brief
+
+The original Part C instructions below cover Tasks 17–26. Reproduce each finding against current main before editing. The evidence described below comes from the historical scripted run.
+
+PART C - FINAL LIVE PLAYTHROUGH FINDINGS (DO AFTER PART B)
+======================================================================
+
+HOW PART C WAS PRODUCED - READ THIS BEFORE STARTING PART C
+WHERE TASKS 17-26 COME FROM - THE EVIDENCE BASE
+A final live playthrough was completed after the Part B
+research and the first live playthrough.
+Method, so you do not over-claim from it: the game was played in
+real Chromium (headless, via Playwright) against the repo's own
+preview server, from a scratch copy, with a fresh browser profile
+and a fresh Sword hero ("Playtest"), following the Home screen's
+"Next step" guidance and closing pop-ups as a player would.
+In-game time was fast-forwarded with the repo's own
+`DQ.advanceTime` harness (as in `scripts/play-first-hour.cjs`),
+so every timing below is a SIMULATED in-game minute in a real
+browser, NOT a real minute of wall-clock play.
+Coverage: the full first hour live; a phone-width pass at 390px;
+a welcome-back return after a simulated 6-hour absence on a
+throwaway profile; and a fixture-loaded mid-game look (all skills
+set to 60,000 XP, 8,000 coins, town set to Saltmere, Hero 52 /
+Combat 29) used ONLY to observe Map / Combat / Quests / Projects
+at that stage - that fixture state was not earned in play.
+NOT covered, so do not claim findings about them: hours 2-5 of
+earned play, Bow and Staff starters, real-time unaccelerated
+session feel, audio, the Steam desktop build.
+Zero page errors and zero console errors were observed in every
+pass. Any scripted run you add must report errors the same way,
+and any new error is a failure of that task.
+
+======================================================================
+TASK 17 - Fix the first-hour harness: it cannot click the patrol
+(Final report Finding 1 - MAJOR. Do this task first.)
+======================================================================
+WHAT WAS FOUND, EXACTLY:
+`scripts/play-first-hour.cjs` only clicks journey buttons whose
+`data-do` value is in this allow-list:
+  ['journeytask', 'qstart', 'qclaim', 'act', 'huntarea',
+   'journeyfight', 'journeytrain', 'equip', 'abil']
+The real guided path at about 6.5 simulated minutes presents a
+Next step called "Patrol the east farms" whose button is
+`data-do="huntquest"`. `huntquest` is NOT in the allow-list.
+So the script never clicks it. It stays on Mudlings for the rest
+of the hour and never challenges Grubnash.
+CONSEQUENCE YOU MUST STATE IN YOUR PR: because the repo's own
+script cannot play the guided path past about 6 minutes, the
+claim in `docs/first-hour.md` that Grubnash is defeated first try
+at about 30 minutes is CURRENTLY UNVERIFIED. It is not confirmed
+and it is not disproved. Do not repeat it as a fact anywhere.
+THIS IS A HARNESS BUG, NOT A GAME BLOCK. PROOF FROM A SEPARATE
+TARGETED RE-CHECK RUN: clicking "Patrol the east farms"
+(`data-do="huntquest"`, target goblin) manually switched the
+current fight from Mudling to Goblin; Goblin Menace then
+completed 6/6 and was claimed by about 7 minutes; a
+"Train Defence for Grubnash" step (`data-do="journeytrain"`)
+appeared at about 7.5 minutes; a new quest, Chief's End, was
+accepted at about 10.5 minutes; Combat 8 was reached at about
+15.5 minutes. That re-check run ended at Hero 7, Combat 8,
+1,798 coins, with Goblin Menace done and Chief's End active.
+DO EXACTLY THIS:
+1. Add `huntquest` to the allow-list in
+   `scripts/play-first-hour.cjs`.
+2. Do NOT stop there. Audit the whole game for every other
+   journey / Next-step `data-do` value that a guided-path button
+   can carry, and compare that full list against the harness
+   allow-list. Add any other missing value that the Home
+   Next-step guidance can present in the first hour, and list
+   every value you added, with the button text that carries it.
+   If you find a `data-do` value that is deliberately not part
+   of the guided path, name it and say why you left it out -
+   do not add values blindly just to make the list longer.
+3. Re-run the fixed harness for a full simulated first hour.
+4. In the PR, report the re-run's end state in the same shape as
+   the broken run's end state, so they can be compared:
+   broken run was Hero 10, Combat 11, 4,562 coins, 17 inventory
+   items, First Steps done, The Hungry Cook done, Goblin Menace
+   still active at 0/6, Grubnash never challenged, 1,278 Mudlings
+   defeated. Your re-run must state, explicitly: did Goblin
+   Menace complete, at what simulated minute was Grubnash first
+   challengeable, was Grubnash actually challenged, and was he
+   defeated - and at what simulated minute.
+5. Update `docs/first-hour.md`: replace the unverified
+   "about 30 minutes" wording with whatever the fixed re-run
+   actually shows, labelled as a scripted simulated-time result,
+   or, if Grubnash was still not reached, leave the claim marked
+   UNVERIFIED with the reason. Do not soften this.
+DO NOT: change any game balance, quest requirement, or combat
+number to make the re-run reach Grubnash. This task fixes the
+measuring instrument, not the game. If the fixed harness shows
+a genuine game-side problem, report it as a finding and stop.
+TESTS / PROOF: the harness run itself is the proof. Attach its
+log. Zero page / console errors. Full test suite passes.
+
+======================================================================
+TASK 18 - Build the "Before Grubnash" checklist step
+(Final report Finding 4 - MAJOR. Entirely new: no earlier task
+specifies a pre-boss gear / ability / food checklist step.)
+======================================================================
+WHAT WAS OBSERVED AT 60 SIMULATED MINUTES, FOLLOWING NEXT STEP:
+- Equipment: 1 of 7 slots filled - the starting weapon only.
+  No armour was ever equipped in the whole hour.
+- Ability slots: 0 of 2 filled. Power Strike, which unlocks at
+  Melee 8 and was therefore available from about 19 minutes,
+  was never slotted. On the Combat page the two slots read
+  "Empty - Choose an ability", with only a small "Manage" link
+  and no nudge anywhere.
+- Coins: 4,562, accumulated from a 25-coin start, never spent.
+- Boss: Grubnash's card on the Combat page read "Ready" and he
+  was never challenged.
+- For reference, the Combat page at that point showed about
+  2.43 DPS, 86% hit chance, max hit 10, and "Food lasts
+  approx. 60 min" - the information exists; the guidance to
+  act on it before the boss does not.
+WHY THIS HAPPENS: the game never spends the player's money and
+never changes the player's loadout for them, which is polite -
+but the result is a player arriving at the first boss
+under-geared without ever having been told to gear up.
+DO EXACTLY THIS:
+1. Add ONE new guided step to the existing journey / Next-step
+   system, shown once the player is on the Grubnash path and
+   Combat 8 is reached (or at whatever point the fixed Task 17
+   re-run shows Grubnash becoming challengeable - use that
+   trigger, and state which trigger you used). Title it in the
+   game's own voice, on the pattern of "Before Grubnash".
+   Build it INSIDE the existing Next-step system. Do not build
+   a new tutorial system, a new screen, or a new quest type.
+2. The step is a short checklist with three items, and each
+   item must ACT DIRECTLY from the step itself, in the same
+   way the existing equip / slot Next steps already act -
+   a button that does the thing, not a button that merely
+   opens a page where the thing could be done:
+   a) ARMOUR: if any armour slot is empty AND the player owns
+      a wearable piece for it, the button equips it. If the
+      player owns nothing wearable, the button takes them to
+      the specific shop stock that fills an empty slot, with
+      the cheapest suitable piece identified - it must NOT
+      buy anything automatically and must NOT spend coins
+      without the player's own click on the purchase.
+   b) ABILITY: if an ability slot is empty AND an ability is
+      unlocked (Power Strike is the expected case), the button
+      slots it. If more than one ability is unlocked, slot the
+      first unlocked one and let the player change it via the
+      existing Manage route.
+   c) FOOD: show how much healing food the player is carrying
+      and whether auto-eat is on, in the same terms the Combat
+      page already uses ("Food lasts approx. X min"). If they
+      carry no food, the button points at cooking or buying
+      food - again, no automatic purchase.
+3. Each checklist item shows a live done / not-done state and
+   ticks itself off when satisfied, including when the player
+   satisfies it by any other route (equipping armour from the
+   inventory screen must tick item (a) without revisiting the
+   step).
+4. The step must be SKIPPABLE in one click, and skipping it
+   must never block the boss. A player who wants to fight
+   Grubnash in a bronze sword and no armour may do so.
+5. Once the checklist is done or skipped AND Combat 8 is
+   reached, the Home Next step must become the Grubnash
+   challenge itself - not another patrol or training loop.
+   (In the broken-harness run the Next step was still
+   "Patrol the east farms" at 60 minutes. Task 17 explains
+   part of that; this item covers the game-side guidance
+   once the patrol is genuinely complete.)
+DO NOT: auto-buy equipment, auto-spend coins, force the
+checklist, change Grubnash's stats, or change any drop rate.
+This task changes guidance, not difficulty.
+TESTS / PROOF: (1) a scripted state with empty armour slots, an
+owned wearable piece, an empty ability slot and Power Strike
+unlocked shows the step with (a) and (b) unticked, and using
+its buttons ticks both; (2) equipping via the inventory screen
+ticks (a) too; (3) skip dismisses the step and the boss stays
+challengeable; (4) with Combat 8 reached and the step done or
+skipped, Home's Next step is the Grubnash challenge; (5) no
+coins are spent by any checklist button - assert the coin
+total is unchanged after using buttons (a) and (b).
+
+======================================================================
+TASK 19 - Fix the rarity words: "Epic" drops are commoner than
+"Rare" drops (Final report Finding 2 - MAJOR, residual slice)
+======================================================================
+SCOPE LINE - READ CAREFULLY: Task 12 in this prompt already specifies the
+notification digest, loot batching, and the ban on unnamed
+"Rare drop!" / "Epic drop!" notes. Do NOT redo any of that.
+This task is ONLY about the rarity tiers themselves: their
+names, their order, and their actual frequencies. No earlier
+task audits the drop tables or the tier definitions.
+WHAT WAS OBSERVED IN 60 SIMULATED MINUTES - 272 notes / modals
+in total, of which the loot notes were:
+  - 91 x "Epic drop!"
+  - 87 x "Rare drop!"
+  - 5 x "Treasure chest!"
+That is 183 loot notes. "Epic" fired MORE often than "Rare".
+A tier called Epic that is the most common special drop in the
+game makes both words meaningless, and no amount of digest
+batching fixes that, because the batched summary would still
+be labelling routine loot as epic.
+DO EXACTLY THIS:
+1. Audit the actual drop / rarity definitions in the code:
+   for every rarity tier, list its name, what qualifies for
+   it, and its real probability or frequency, per source if
+   it varies by source. Put that table in the PR. Do not
+   work from the note counts alone - the counts are the
+   symptom, the definitions are the cause. Note in particular
+   whether "Epic" and "Rare" are rolled independently (so
+   both can fire often) or are bands of one roll.
+2. Fix the inversion, choosing ONE of these two routes and
+   justifying the choice in the PR from the audit table:
+   ROUTE A - REBALANCE THE FREQUENCIES: change the tier
+   thresholds / probabilities so the tiers are strictly
+   ordered by rarity - every higher-named tier is genuinely
+   rarer than the one below it, and the top tier is rare in
+   absolute terms across a normal first hour (single-digit
+   occurrences, not dozens).
+   ROUTE B - RENAME THE TIERS: if the frequencies are the
+   intended design, rename / reorder the tier labels so the
+   words match the frequencies - the commonest special tier
+   gets an ordinary word, and "Epic" (or its replacement) is
+   reserved for the rarest band.
+   Whichever route you pick, the end state must satisfy this
+   rule: reading the tier names in order, each name implies
+   "rarer than the previous one", and the observed frequencies
+   agree with that order. Do not pick a route that leaves the
+   names and the frequencies disagreeing.
+3. "Treasure chest!" (5 occurrences) was the only one of the
+   three that behaved like a rare event. Keep its relative
+   rarity in whichever route you choose, unless the audit
+   shows it belongs to a different system entirely - if so,
+   say so and leave it alone.
+DO NOT: change total loot value, total item counts dropped,
+or XP. If Route A changes WHICH items drop (not just which
+label they carry), stop and report that before proceeding -
+reclassifying a label is in scope, rebalancing the economy
+is not. Coordinate with Task 12's identical-totals proof if
+that task has already landed: the totals it protects are
+item totals, and this task must not break them.
+TESTS / PROOF: (1) a test or sim over a scripted first hour
+(or an equivalent fixed-seed drop sample, state which) that
+counts occurrences per tier and asserts the strict ordering;
+(2) the audit table from step 1, before and after; (3) item
+drop totals unchanged, shown numerically.
+
+======================================================================
+TASK 20 - Cap offline gains to the player's actual progress
+(Final report Finding 3 - MAJOR, residual slice)
+======================================================================
+SCOPE LINE - READ CAREFULLY: Task 10 in this prompt already decides the
+offline MODEL - the stated cap at full rate, the single
+Welcome Back panel, per-activity cards, stop reasons, and
+Continue auto-resuming. Do NOT re-open that decision, do NOT
+reintroduce a taper, and do NOT redo the Welcome Back layout.
+This task adds a SECOND, independent limiter that Task 10 does
+not contain: a ceiling based on how far the player has
+actually progressed through the game's content.
+WHAT WAS OBSERVED, EXACTLY: a hero with TWO minutes of play
+was returned after a simulated 6-hour absence (counted as
+4 hours of work under the then-current model). That hero came
+back as Hero 26, with Fishing 29, +91,400 Fishing XP, +728
+coins and 9,132 raw shrimp - while the First Steps quest was
+still sitting at "Chop five logs 0/5". For comparison, a full
+hour of ACTIVE play reached only Hero 10. Absence out-levelled
+active play by 16 hero levels and left the returner
+over-levelled for every piece of content and every quest,
+with nothing left that matched their level.
+THE PROBLEM IS NOT THE RATE AND NOT THE CAP. It is that
+offline progress is decoupled from story / region progress:
+the game keeps paying out on the one activity a brand-new
+player happened to leave running, at unlimited depth, into
+content the player has never unlocked or seen.
+DO EXACTLY THIS:
+1. First, write down the current rule precisely: what decides
+   how much XP and how many items an offline activity earns,
+   and confirm there is currently no progress-based ceiling.
+   Cite the code. This is your before-state.
+2. Design a PROGRESSION-RELATIVE CEILING with this shape:
+   - Offline earnings for a skill stop (that skill pauses;
+     the absence is not deleted and other skills are not
+     affected) when that skill reaches the highest level
+     requirement of the content the player has actually
+     UNLOCKED - where "content" means the bosses beaten or
+     challengeable, the regions unlocked, and the main-quest
+     stage reached, using whichever of those gates the code
+     already tracks for that skill.
+   - Items from that activity stop accumulating at the same
+     moment its XP stops. Do not cap XP and keep paying
+     items, or the 9,132-shrimp half of the problem survives.
+   - The ceiling applies per skill, not globally: a player
+     who has genuinely unlocked deep Fishing content keeps
+     earning deep Fishing progress offline. This must only
+     bite a player whose levels are running ahead of their
+     unlocked content.
+3. APPROVAL GATE: if the code has no existing gate that maps
+   cleanly onto a skill (step 2's "whichever gates the code
+   already tracks" comes up empty for some skill), do NOT
+   invent an arbitrary XP number or level number for it.
+   Implement the ceiling for the skills where a real gate
+   exists, list the unmapped skills in the PR, and leave
+   those for my decision with your proposed formula.
+4. The Welcome Back screen must SAY when the ceiling bit, in
+   the same plain style as its stop reasons - on the pattern
+   of "Fishing stopped at level X - that is as far as your
+   current quests and regions reach. Beat a boss or unlock a
+   region to push it further." Naming the way to raise the
+   ceiling is required, not optional: a silent stop reads as
+   a bug, a named gate reads as a goal. (This is one added
+   line inside Task 10's screen, not a redesign of it.)
+5. Add the explicit playtest scenario the report asks for,
+   as an automated fixture, not just a note: "close after
+   the tutorial, return tomorrow" - a hero with about
+   2 minutes of play, First Steps incomplete, left fishing
+   shrimp, returning after a simulated 6 hours and after a
+   simulated 24 hours. Assert what that hero comes back as.
+DO NOT: change the offline rate, the stated cap from Task 10,
+active-play XP rates, or any quest requirement. Do not punish
+absence in wording anywhere - the ceiling is a gate, not a
+penalty, and no earned progress is ever removed by it.
+TESTS / PROOF: (1) the step-5 fixture, before and after: the
+after-state must NOT be Hero 26 / Fishing 29 / 9,132 shrimp
+from a 2-minute-old save - report the actual after numbers;
+(2) a counter-fixture proving a player who HAS unlocked the
+relevant content still earns offline progress past the point
+where the new player stopped; (3) the ceiling line appears
+on Welcome Back exactly when, and only when, a skill hit it;
+(4) Task 10's counted-time tests (1h, 6h, 12h, beyond cap)
+still pass - the two limiters compose, counted-time first,
+progression ceiling second.
+
+======================================================================
+TASK 21 - Live notes must auto-dismiss and must never cover
+actionable combat UI (Final report Finding 5 - MINOR,
+residual slice)
+======================================================================
+SCOPE LINE: Task 12 in this prompt already routes routine events to a
+quiet digest and bans routine modals. Do NOT redo the digest,
+the categories, or the settings. This task covers what Task 12
+does not mention: the LIFETIME and the SCREEN POSITION of the
+live notes that remain - they currently never go away on their
+own, and they sit on top of panels the player needs to use.
+WHAT WAS OBSERVED, EXACTLY:
+- The "Hero level 9!" note, created at 37.6 simulated minutes,
+  was STILL on screen at 61 minutes - sitting over the Food
+  panel on the Combat page, and later over the Shop detail
+  panel. It survived for more than 23 minutes.
+- A "Woodcutting levels 2-3!" note covered the "Unlocks ahead"
+  panel at 5 minutes.
+- Notes rise from the bottom-right of the screen and stay
+  until the player closes each one manually.
+DO EXACTLY THIS:
+1. Every live note that is not a decision the player must make
+   auto-dismisses after a few seconds (pick a value between
+   4 and 8 seconds, use ONE value consistently, state it in
+   the PR). Dismissal removes the overlay only - the entry
+   stays in the bell / history / digest exactly as it does
+   today. Nothing is lost by auto-dismissing.
+2. Notes must never render over the Combat page's Food panel
+   or ability slots while the player is in combat. Implement
+   this as a placement rule, in whichever way the existing
+   layout makes cleanest: move the note stack to a screen
+   area that holds no actionable controls on that page,
+   shrink / restack it, or suppress the overlay (but not the
+   history entry) while the Combat page is open. State which
+   you chose. The test that matters is the observed one: a
+   level-up note firing during combat leaves the Food panel
+   fully visible and clickable.
+3. Cap how many live notes can be visible at once (a small
+   number - 3 is a sensible default; if you pick another,
+   justify it). Notes beyond the cap go straight to history
+   without ever overlaying. A burst of simultaneous events
+   must not produce a tower of overlays.
+4. Notes that ARE decisions or story beats are exempt from
+   auto-dismiss - but those should already be modals under
+   the existing rules, not notes. If you find a note type
+   that genuinely needs the player's input, list it in the
+   PR instead of silently exempting it.
+DO NOT: delete history entries, change what events generate
+notes, or change note wording (Task 19 covers rarity words).
+TESTS / PROOF: (1) a note created in a test is gone from the
+overlay after the chosen timeout and still present in
+history; (2) the combat occlusion check from step 2 - a
+screenshot or DOM-geometry assertion that the note stack and
+the Food panel do not overlap on the Combat page; (3) firing
+10 notes at once never shows more than the cap on screen.
+
+======================================================================
+TASK 22 - Put a live progress counter on the patrol Next-step
+card itself (Final report Finding 10 - MINOR, residual slice)
+======================================================================
+SCOPE LINE: Task 9 in this prompt already requires the one main quest's
+numeric progress to be visible on Home. Do NOT redo the quest
+log or the tracker. This task is about ONE specific card that
+Task 9 does not name: the Next-step ACTION card for
+"Patrol the east farms" - the card the player actually clicks
+and watches while doing the patrol.
+WHAT WAS OBSERVED, EXACTLY: the patrol card shows NO x/y
+counter and NO progress bar, on desktop OR on the 390px phone
+layout - while other steps do show counters (First Steps
+showed "Catch 5 shrimp 5/5" and "Chop 5 logs 0/5" on its card).
+So while fighting goblins, the player cannot tell how close
+the patrol is to done. In the main run the underlying quest,
+Goblin Menace, sat at 0/6 the whole hour; in the Task 17
+re-check it completed at 6/6 - the target is 6.
+DO EXACTLY THIS:
+1. Add the same live counter style the First Steps card
+   already uses to the patrol Next-step card: current /
+   target, updating as each goblin is defeated, without the
+   player leaving the page or opening the quest log.
+2. Drive the counter from the SAME quest-progress value the
+   quest log uses for Goblin Menace - one source of truth.
+   Do not add a second counter that can disagree with it.
+3. Audit the other Next-step action cards of the same kind
+   (hunt / patrol / journey steps in the first two hours)
+   for the same gap: any card whose underlying objective is
+   a countable number of kills, catches, crafts or deliveries
+   gets the same counter treatment. List every card you
+   changed and every countable card you found already correct.
+   Cards whose objective is genuinely not countable (reach a
+   place, talk to a person) are exempt - name them as exempt.
+DO NOT: change the patrol's target (6), its rewards, or which
+quest it advances.
+TESTS / PROOF: (1) counter reads 0/6 before the patrol starts,
+increments per goblin, and reads 6/6 at completion, matching
+the quest log at every step; (2) the same check at 390px
+width; (3) zero horizontal overflow at 390px, as before.
+
+======================================================================
+TASK 23 - Shop: stop showing a new hero all ten tool tiers
+(Final report Finding 8 - MINOR, residual slice)
+======================================================================
+SCOPE LINE: Task 14 in this prompt already specifies Buy 1 / Buy 10 /
+Buy Max inline, lock reasons on buttons, inventory search,
+tabs and bulk-sell. Do NOT redo any of that. This task is
+ONLY about which stock is VISIBLE by default - a question
+Task 14 never asks.
+WHAT WAS OBSERVED, EXACTLY: a brand-new hero opening the
+Shop's tool stock sees all ten tiers at once - Copper through
+Adamant axes, with more below the fold - most of them labelled
+"Region required" and unbuyable. A control called
+"Available only" exists, but it is small, sits top-left, and
+defaults to OFF, so the new player never benefits from it.
+DO EXACTLY THIS - THE DEFAULT HAS ALREADY BEEN CHOSEN, do
+not substitute the alternative without arguing it in the PR:
+1. Default "Available only" to ON for any hero who does not
+   yet own an item from the family being browsed (tools are
+   the observed case; apply the rule per family, not just to
+   axes). Once the player owns something in that family, keep
+   whatever the player last set the toggle to.
+2. The toggle itself must remain, must be visibly labelled,
+   and turning it OFF must restore the full tier list exactly
+   as today - nothing is hidden permanently and no stock is
+   removed. A player planning ahead must still be able to
+   browse future tiers, including their requirements.
+3. Remember the player's toggle choice per family within the
+   session at minimum; if the save format makes persisting
+   it across sessions trivial, persist it and say so.
+4. While the filter is ON, show a one-line count of what is
+   hidden, on the pattern of "8 higher tiers hidden - turn
+   off Available only to preview them", so the filtered view
+   never reads as "the shop only sells two axes".
+DO NOT: remove tiers, change prices, change region
+requirements, or change the lock-reason labelling from
+Task 14.
+TESTS / PROOF: (1) a fresh hero opening the tool family sees
+the filter ON and only available stock, plus the hidden-count
+line; (2) toggling OFF shows all ten tiers; (3) a hero who
+owns a tool in the family is not forced back to ON against a
+choice they already made; (4) 390px Shop check, no overflow.
+
+======================================================================
+TASK 24 - Readability sweep: floating combat text, and the
+truncated labels (Final report Findings 7, 6 and 13 - MINOR.
+Three separate fixes; do all three, report each separately.)
+======================================================================
+FIX A - FLOATING LOOT TEXT IN THE ARENA (Finding 7).
+Observed: strings like "1 coins - 2 ..." and "+4 XP" float
+over the green arena backdrop, in small low-contrast text,
+overlapping the foe's sprite. They are effectively unreadable
+at the moment they are meant to reward the player.
+Do: EITHER give all floating combat text a dark outline /
+shadow strong enough to read against the arena backdrop, OR
+move loot / XP floats to a fixed loot line directly under
+the arena. Pick one, apply it to ALL floating combat text
+(coins, items, XP - not just the two observed strings), and
+state which you picked. The foe sprite must not be overlapped
+by the text under either option. Check the result against
+the lightest and the darkest arena backdrop the game uses,
+not just the green one observed.
+FIX B - NOW CARD ACTIVITY LABEL TRUNCATES (Finding 6).
+Observed at 1440px desktop width: the Now card's activity
+label truncates to "Fighting Mu..." (for Fighting Mudling),
+and the same label on the welcome-back screen truncates to
+"Fishing shri...". The card is not giving the label its full
+width. Do: widen the Now card's label area OR shorten the
+label format so the full activity reads - "Fighting Mudling"
+and "Fishing shrimp" must both display in full at 1440px.
+If you shorten labels, the shortened form must still name
+the target (a label like just "Fighting" is not a fix).
+Do not fix this by shrinking the font below its current size.
+FIX C - LEFT RAIL SKILL NAME TRUNCATES (Finding 13).
+Observed at 1440px: the skill named "Scholarship" renders as
+"Scholars..." in the left skill rail, including when shown
+with its level badge. Do: EITHER shorten the displayed label
+(keeping the full name in the skill's own page heading and
+in any tooltip) OR widen the rail by the few pixels needed.
+Then audit every other skill name in the rail at 1440px and
+at 390px and fix any name that truncates the same way - list
+which names you checked. A name that only fits by removing
+its level badge is not fixed.
+DO NOT, for any of the three fixes: rename skills in the
+game's data, change combat numbers, or change what loot is
+awarded. These are presentation fixes only.
+TESTS / PROOF: screenshot or DOM checks for each fix - the
+arena text legible / relocated with no sprite overlap; both
+Now-card labels in full at 1440px; every rail skill name in
+full at 1440px and 390px; zero new horizontal overflow.
+
+======================================================================
+TASK 25 - Viewport fit at 1440x900: Home's right column, and
+the Welcome Back modal (Final report Findings 9 and 11 -
+MINOR, residual slices)
+======================================================================
+SCOPE LINE: Task 13 in this prompt decides WHAT Home shows above the fold
+and Task 10 in this prompt decides WHAT the Welcome Back panel contains.
+Do NOT re-decide either. This task is ONLY about whether
+those screens FIT a very common laptop viewport - 1440x900 -
+without cutting panels in half or pushing the dismissal
+control off-screen. Neither earlier task names this viewport.
+FINDING 9 - HOME: at 1440x900 the right column overflows the
+bottom of the viewport: the "Unlocks ahead" panel runs past
+the fold and its Mining row is cut in half. The Shop tool
+grid likewise extends below the fold. A half-cut panel is the
+bug - a panel that is wholly below the fold inside a column
+that clearly scrolls is not.
+Do: make Home at 1440x900 behave in ONE deliberate way -
+either everything fits, or the right column scrolls as a
+column with no panel ever rendered half-cut at rest. State
+which behaviour you implemented. If Task 13 has already moved
+"Unlocks ahead" off Home by the time you do this task, apply
+the same no-half-cut rule to whatever replaced it in that
+column and say so - do not re-add the panel to fix this.
+FINDING 11 - WELCOME BACK: at 1440x900 the modal is taller
+than the viewport. Its "While you were away" tiles are cut
+off at the bottom, the modal has to be scrolled to reach
+them, and its close / Continue control sits below the fold -
+the one button a returning player needs is the one they
+cannot see. Separately: the observed return stacked THREE
+away-encounters, each demanding its own decision, before the
+player could reach the game: "Mabel's taste test", "A tune
+with a missing ending", and "A letter at the gate".
+Do, for the modal:
+1. Give the modal a maximum height that fits 1440x900 with
+   margin, an internal scroll area for its content, and a
+   STICKY footer: the Continue / close control stays visible
+   at the bottom of the modal at all times, without scrolling.
+   Verify the same at 390px phone height as well as width.
+2. Add ONE "Decide later" action that defers ALL pending
+   away-encounters at once. (Task 10 already moves encounters
+   behind a count on the return screen; if that has landed,
+   this action belongs wherever those encounters are now
+   listed, and one press must defer every one of them - the
+   player must never have to dismiss three decisions one by
+   one.) Deferred encounters must not expire, must not be
+   counted as missed anywhere, and must remain reachable
+   from wherever encounter prompts normally live.
+DO NOT: remove any Welcome Back content, shorten the gains
+summary, or change what Continue does (it auto-resumes -
+that is Task 10's decision and it stands).
+TESTS / PROOF: at 1440x900 - Home screenshot / DOM check with
+no half-cut panel; Welcome Back opened on the 6-hour returner
+fixture with the Continue control visible without scrolling
+and all content reachable by the modal's internal scroll;
+"Decide later" clears all three named encounters in one
+action and all three are still openable afterwards.
+
+======================================================================
+TASK 26 - Remove the placeholder text "next: Something new"
+and audit for its siblings (Final report Finding 12 - MINOR.
+This is the smallest task in this prompt. Do it exactly as
+written and do not expand it into a copy rewrite.)
+======================================================================
+WHAT WAS OBSERVED, EXACTLY: the Welcome Back screen's
+"More to do" row read: "Fishing 30 is close - 78% of the way
+there; next: Something new." "Something new" is a placeholder.
+It tells the player nothing about what Fishing 30 actually
+gives them, on a screen whose whole job is motivating the
+next goal.
+DO EXACTLY THIS:
+1. Find what Fishing 30 actually unlocks or grants in the
+   game's data (a perk, a field-guide entry, a new action -
+   whatever is really there). Then EITHER replace
+   "Something new" with that thing's real name, OR, if
+   Fishing 30 genuinely grants nothing specific, delete the
+   "; next: ..." clause from that row entirely. A true named
+   reward or no clause - those are the only two outcomes.
+   Do not write a vaguer replacement ("a new perk", "a
+   surprise") - that is the same bug with different words.
+2. Audit every string of the same generated shape - any
+   "next:" preview, "unlocks:" preview, or milestone teaser
+   anywhere in Home, Welcome Back, and the skill pages -
+   for the same defect: generic or placeholder text standing
+   in for a specific reward. Fix each one by the same rule
+   (real name, or remove the clause) and list every string
+   you changed, with its before and after text. If the audit
+   finds none beyond Fishing 30, say so explicitly.
+3. Add a test, or extend an existing text / content test,
+   that fails if a "next:" / milestone preview renders with
+   an empty value or with the literal string "Something new"
+   (and any other placeholder literal your audit uncovers).
+DO NOT: invent a new Fishing 30 reward to give the text
+something to say, change what any milestone grants, or
+rewrite flavour text that is specific and correct.
+TESTS / PROOF: the before / after string list from step 2;
+the new placeholder test passing; the Fishing row on the
+returner fixture now naming a real reward or carrying no
+"next:" clause.
+
+## docs/handoff-trim-plan.md
+
+### HANDOFF.md trim plan (done 18 Dec 2026: owner chose A; the whole old file went to docs/handoff-archive.md word for word and HANDOFF.md was rewritten as the current state)
+
+Nothing has been trimmed. This is the plan the owner asked to see first (v4, Task 5: "Show me the plan BEFORE doing a
+large rewrite"). Measured on 13 Dec 2026 at `origin/main` f5578ed.
+
+#### Why
+
+HANDOFF.md is 295 KB in 1,914 lines and 137 sections. It was about 185 KB when the trim was first asked for. Most of
+it is a session log from November: each section says what one session built, often with rules that later changed.
+The rules in force now live in AGENTS.md (edited in place), their history in docs/rules-history.md, and most systems
+have their own file in docs/. So a reader of HANDOFF.md has to read 295 KB to find the parts still true, and an agent
+loading it spends a large share of its context on history.
+
+Nothing in tests/, scripts/ or js/ reads HANDOFF.md (checked with grep), so moving text cannot break a build or a test.
+docs/rules-history.md says "see HANDOFF.md" in four places; those links would point at the archive instead.
+
+#### What stays in HANDOFF.md
+
+About 62 KB today, and the plan trims that to roughly 35 KB:
+
+| Section | Now | After | What happens |
+| --- | --- | --- | --- |
+| Start here (4 Dec handoff) | 13.9 KB | about 4 KB | Rewritten as "Current state": what is open (the defaults-only completion run, the Steam checks), how to start a session, how to verify. The 4 Dec triage and Old Tusk notes move to the archive. |
+| December review build | 0.4 KB | 0.4 KB | Kept. |
+| Product direction | 5.5 KB | about 3 KB | Kept, with lines AGENTS.md now states word for word replaced by a pointer to the AGENTS.md section. |
+| Run and verify, Architecture, State and transfer | 3.7 KB | 3.7 KB | Kept; checked against today's scripts and files when trimmed. |
+| Steam target and latest layout/motion work | 5.6 KB | about 1 KB | The Steam paragraph stays (it points at desktop/STEAM.md); the November layout and motion notes move. |
+| December sessions (1 Dec to 13 Dec: Wren's letter, skill first visits, combat rework steps, quest rewrite, play notes 3, farm pens, Thieving, beasts, skill-depth staging, loose ends, lore, Step outside) | 30 KB | about 20 KB | Kept as a "Recent sessions" log; each section shortened to what it changed, its files and its tests (the full text goes to the archive). Sections older than four weeks move to the archive at each later trim. |
+| Skill depth, Muse and site-hosting notes from 30 Nov | 2.9 KB | 2.9 KB | Kept until the next trim. |
+
+#### What moves to docs/handoff-archive.md
+
+About 233 KB of whole sections, unchanged and in their current order, with one line at the top saying it is history and that AGENTS.md
+holds the rules in force:
+
+- The November session logs: the polish passes 1 to 7, the pixel rebuild, towns from above, the one-screen overhaul,
+  the Hearthside Journal implementation (24 KB on its own), the 16 to 22 November reviews, Living World, the opening
+  redone, the combat layout passes, fighting styles, music and room sound, and the rest (107 sections).
+- The parts of "Start here" and "Steam target..." named above, and the full text of the December sections that are
+  shortened.
+
+Nothing is deleted. `git log` keeps the old file too.
+
+#### The result
+
+| File | Now | After |
+| --- | --- | --- |
+| HANDOFF.md | 295 KB | about 35 KB |
+| docs/handoff-archive.md | none | about 260 KB |
+
+#### How it would be done
+
+1. Move the archive sections with a script that copies them byte for byte, so nothing is rewritten by accident, and
+   check that the two files together hold every line of the old one.
+2. Rewrite only "Current state" and the shortened sections by hand, checking each claim against the code.
+3. Point docs/rules-history.md's four "see HANDOFF.md" lines at the archive.
+4. Add one rule line to AGENTS.md §1: HANDOFF.md keeps the current state and the last four weeks of sessions; older
+   sessions move to docs/handoff-archive.md.
+
+#### Decision for the owner
+
+- **A. Trim as above** (recommended): HANDOFF.md becomes about 35 KB, everything older in the archive.
+- B. Archive only, no rewriting: move the 107 November sections and leave the kept ones as they are (about 62 KB).
+- C. Leave HANDOFF.md as it is.
+
+## docs/carpentry-core-proposal.md
+
+### Carpentry proposal: carved village signs (approved and built, 4 December 2026)
+
+Luke approved this as written. It is built in `js/carved_signs.js` (two planks a carving, motifs by building, appearance only).
+
+Carve a sign for a restored building by choosing a motif based on what happens there, then see your sign hanging outside when you return.
+
+Use the existing Carpentry workshop to choose the building and preview the carving. The existing village scene can display it. A player who skips carving sees the ordinary restored building. Choosing a different carving later would replace the sign.
+
+This gives Carpentry a visible piece of work the player can recognise in town. Voyage speed and cargo belong to Sailing and its fittings. A matching pair of items already earns Crafting’s jewellery bonus. Smithing’s shared-heat batch already rewards combining inputs to save coal. Choosing a sign changes the appearance of one building and has no effect on any of those mechanics. The existing shallow-water refit remains the current Carpentry benefit while this proposal awaits approval.
+
+## docs/desktop-ui-review-2026-12-01.md
+
+### Idlewick desktop interface review · 1 December 2026
+
+Idlewick's desktop layout has a useful foundation. The skill rail gives every skill a direct route, the Now card shows what is running, and the quest journal keeps the list and selected story side by side. The review starts with what happens when a player enters a screen at a short laptop height, then checks how the same screen uses extra desktop width.
+
+#### Priorities
+
+| Priority | Area | What happens now | Recommended desktop change |
+| --- | --- | --- | --- |
+| 1 | Work scenes and primary controls | A short scene can hide the top of a tool swing. On dense making pages, extra preparation and requirement text can also push Cook, Make or Stop down inside the panel. | Reserve room for the original work pose. Give the selected task, its immediate requirement and its primary button fixed positions. Put long explanations and route details in the existing caption area. Use additional width to show more catalogue choices. |
+| 2 | Shop | The Skill upgrades shelf starts with a wall of skill buttons above the catalogue. The Shop shortcut is already one click away, but comparing next upgrades across skills takes several more clicks. | Show a short list of skills with an available upgrade first. Keep all skill families a single selection away. Keep the selected upgrade, what changes and a single cost row visible together. |
+| 2 | Combat | The location picker displays many individual Track buttons at once. When starting out, this competes with the quest target and the action for the current area. | Give the selected area one main action and the selected creature one secondary Track action. Keep the creature’s icon clickable for its Field Guide entry. Place Retreat and Auto-eat in stable positions during a fight. |
+| 2 | Town Projects and travel | The map’s repeated “Needs” pills compete with the buildings themselves. Several destinations repeat their map state in a separate button list. | Put the strongest marker on sites where the player can deliver something now. Give other sites a quieter marker and put the next needed material in the selected project panel. Keep one clear travel action beside the selected destination. |
+| 3 | Museum and Field Guide | The Museum’s empty slots cover most of the page even when only a few entries are found. In the Field Guide, the next milestone can compete with lower-priority completion data. | Start each wing with its featured find and next donation. Keep the full collection grid available within that wing. Give an open Field Guide entry one clear next milestone and keep its combat or gathering route visible. |
+| 3 | Quests | The desktop list and detail work well together. For an accepted quest, the next objective can still sit below a substantial block of dialogue. | Put the tracked objective and its exact activity link above the story for active quests. Keep the villager's writing and the full chapter available in the same detail panel. |
+| 3 | Wide and high-density displays | Extra width is most useful for catalogues, equipment comparisons and maps. Text and controls still need to work when the player chooses a larger interface setting. | Let catalogues gain columns while keeping readable line lengths in dialogue and help. Check normal and enlarged interface size, keyboard focus, and crisp sprites after resize. |
+
+The Larger interface setting currently has no effect at 1280 × 720 or 1366 × 768 because every setting hits the same 85% scale floor. At 1440 × 900, Larger increases the displayed size by about 1.5%. Apply the preference to the fitted size, then let secondary panels reflow so laptop players can enlarge labels and controls without hiding primary actions. Check this with both standard and Retina pixel densities. A Retina screen can still have a narrow layout because its physical pixel count and browser viewport width are separate.
+
+#### What changed during this pass
+
+The workbench provides a deeper visible area on desktop. Fishing reserves extra height for the backswing, and Sailing reserves height for the rigging. Woodcutting keeps Claude's original raised axe, contact pose and timed hit sound. The active scene follows the actual gathering target or recipe when a task changes. The Now card routes an Herbalism recipe to the Herbalism workspace. Game timing, yields and reduced-motion preferences retain their existing behaviour.
+
+The earlier phone observations remain in the original visual audit for a separate phone build.
+
+#### Verification scope
+
+The browser review compares 1280 × 720 and 1920 × 1080 layouts with fresh and granted-progress profiles. The wider sweep covers 1366 × 768, 2560 × 1080, 2560 × 1440, 3440 × 1440 and 3840 × 2160, plus 1440 × 900, 1512 × 982 and 1728 × 1117 at 2× device pixel density. These are browser viewports measured in CSS pixels. The Retina-style cases check high-density rendering in Chromium. Native macOS and Safari remain separate validation targets.
+
+The screenshot fixtures grant levels, items and early-town progress to expose controls. They are separate from the normal Chop and Resume regression paths.
+
+## docs/experience-assessment.md
+
+### Experience assessment: enthusiasts and genre sceptics (Nov 2026)
+
+Baseline commit `f8197ac`. Two design perspectives, not real players: **Player A** knows idle and RuneScape-style games and wants depth, efficient routes and mastery. **Player B** doubts idle games and needs a clear reason to care, early agency and rewards that feel earned. No feedback was collected for this document. Everything marked *evidence* comes from the deterministic simulators in `scripts/`.
+
+#### Prioritised findings
+
+| # | Problem | Who it hurts | Status |
+| - | ------- | ------------ | ------ |
+| 1 | **The first boss could not be beaten at its gate.** A purposeful beginner reached combat 10 in 28 minutes, then the game's own forecast gave 0 wins in 96 fights; even full bronze armour, a warhammer and 15 cooked shrimp only reached 25%. Grubnash had four times the health and hit of anything else in Willowbrook. Every later boss is 1.3 to 2.7 times its region's health and about 1 times its hit. | Both. B quits at a wall that looks fair, and A finds the opening's pacing broken. | **Fixed** (tuned, evidence below). |
+| 2 | **Preparation was a list of facts, not a decision.** The boss card showed health, food, weaknesses and counters, but never said which step would help most or whether the player could afford it. | B could not tell what to do. A had to work it out by hand. | **Fixed**: preparation steps from the real save. |
+| 3 | **Every Hero level was a sticky full-screen modal.** About 7 interruptions in the first 15 minutes. Several Hero levels from an absence each queued their own reveal, and only the last kept its unlock list. | B (interruptions), and relaxed play generally. | **Fixed**: full reveal only for unlocks and every fifth level, a compact card otherwise, and combined offline cards. |
+| 4 | **The opening had tasks but no reason.** First Steps was "catch shrimp, chop logs". Finished quests went to the bell, so nobody acknowledged the work. The earliest discovery needed Woodcutting 10 and up to 1,500 chops. | Mostly B. | **Improved**: villager motive, thanks lines, an early discovery with a choice. |
+| 5 | **The return summary said what happened but offered one path.** | Both. | **Improved**: "Other good options" with real costs. |
+| 6 | **About half the interface icons were unfinished line glyphs** (close, lock, check, info, item categories…). Button choices had text only. | Both (polish and readability). | **Fixed**: all 83 icons are pixel art (enforced by test), and choices carry icons. |
+| 7 | **The late bosses depend on counters.** With region melee gear at the requirement, the win rate falls from 46% (Frostmaw) to 17% (Morwenna), 4% (Pyrrhax) and 0% (Zephyrion, Hollow King). These fights are designed around elemental, ranged and phase counters. The simulator does not use counters, so this is **not proof of a spike**. | A (late game). | **Measured**: with counters, not a spike (see below). |
+| 8 | **Bestiary mastery and companions have no visible goals.** Slayer stars (+4% damage at 10, 50 and 250 defeats) and the six research stamps exist but are not framed as objectives. | A. | **Proposal only** (mechanical rewards need approval). |
+
+#### Improvements in detail
+
+Each change below covers the current experience, why it hurts, how the change helps each player, the existing systems it builds on, and how it was verified.
+
+##### 1. First boss rebalance (authorised by the lead brief)
+- **Before:** the gate (combat 10) took 28 minutes, with 0% wins on arrival and 25% when fully prepared. The quick early quests then led to a long, unwinnable grind.
+- **Change:** Grubnash now opens at combat 8, is shown as level 12 (was 16), and has 20 health (was 28), a maximum hit of 3 (was 4), attack 7 (was 10) and defence 6 (was 8). His War cry, his enrage below half health and his crush weakness are unchanged, and so are his drops. `js/data.js` and the quest text.
+- **A:** preparation still matters (18% unprepared, 92% prepared), so efficient play is rewarded. **B:** a wall becomes a goal reachable in one session.
+- **Systems:** the existing `mon()` scaling, `DQ.forecast` and the boss gate. No progress is removed: a defeated Grubnash stays defeated and nothing is reset.
+- **Verification:** `node scripts/sim-opening.cjs` (96 forecast fights per row). The new regression check covers the gate and the stat ceiling.
+
+| At the gate (simulated beginner) | Before (combat 10) | After (combat 8) |
+| --- | --- | --- |
+| Minutes to reach the gate (fighting) | 28 (20) | **21 (13)** |
+| As reached | 0% | 18% |
+| + 15 cooked shrimp | 0% | 26% |
+| Bronze helm, body, legs and shield + 15 shrimp | 1% | 68% |
+| **Follows the new advice** (set + bronze warhammer + 15 shrimp) | 25% | **92%** |
+| Full bronze + 15 shrimp + 3 levels | 8% | 79% |
+
+Old Tusk stays the next step up: 42% at his gate with Willowbrook gear, 96% with three more levels (`scripts/sim-bosses.cjs`).
+
+##### 2. Preparation steps (presentation of existing mechanics)
+- **Before:** "Health 5 / 11 · 52 health of food", weakness chips and a forecast that read only "Dangerous".
+- **Change:** `DQ.prepAdvice(monId, forecast)` gives up to three concrete steps, in order of usual impact. It reads only the real save: rest to full (with the real recovery time), equip owned armour, buy shop armour for empty slots (only called affordable when it is, otherwise "Save for armour" with the gap), switch to or buy a weapon matching the weakness, train Magic or get a staff for an elemental weakness, and bring more food. The forecast result now reads "Estimate: … Most useful next step: … Not a guarantee." The boss special is spelled out: when it lands, roughly how hard, and which abilities stop it at which level. The Home objective uses the same advice.
+- **A:** a fast, honest checklist that stays in step with the simulator. **B:** "Buy armour for your empty slots (185 coins). You have 579" is something you can act on.
+- **Midgame example (Frostmaw, combat 46):** "Rest to full health first: Health 24 / 40. You recover about 48s outside combat", then "Train Magic to 35 for Fire Surge: Frostmaw is weak to fire. Magic 30 / 35." It never suggests an unlearned skill: without Magic unlocked, only the rest step appears.
+- **Verification:** a regression check confirms low health comes first, an unaffordable set is never called affordable, the advice names the weakness and the save is unchanged. Browser screenshots at 1440 (dark) and 390 (light).
+
+##### 3. Calmer level-ups (AGENTS rule kept: always visible, unlocks explained)
+- **Change:** `DQ.heroRevealWorthy`. The full Hero reveal appears for levels that unlock something and every fifth level. Other Hero levels show a compact card that appears even with notifications off. Offline Hero levels merge into one "Hero levels 4–9!" card listing every unlock. Skill level cards were already merged.
+- **A:** no change in information. **B:** from Hero 2 to 11 (the first ~28 minutes in the simulator), full-screen reveals drop from 10 to 4 (Cooking at 3, 5, Mining at 6, Farming and 10).
+
+##### 4. Opening arc (words and one small discovery)
+1. **Personal reason:** First Steps now explains that goblins smashed the well's winch and Elder Wren needs timber.
+2. **Purposeful gathering:** the logs feed the well project (20 logs and 25 coins already).
+3. **Decision:** Wren's thanks names the trade-off: the well (faster resting) or coins for armour. The goblin satchel discovery (1 in 3 per goblin, guaranteed by the fourth) offers *+60 Attack and Defence XP* or *+40 coins*.
+4. **Short challenge:** Goblin Menace, then Grubnash at about 21 minutes.
+5. **Visible consequence and acknowledgement:** villager thanks lines on First Steps, Goblin Menace, The Hungry Cook and The Chief's Last Stand appear as a card, not in the bell.
+6. **Curiosity:** the satchel note foreshadows the War cry. Orrin's victory line points at whatever is trampling Mossbarrow's fields (Old Tusk).
+
+##### 5. Return summary trade-offs
+- `DQ.returnChoices()` adds up to two options under the existing next step. One is a restoration you can afford now, naming the coins it would take from gear, or else the closest one with exactly what is missing. The other is a skill at least 50% of the way to a level that unlocks something, with what it unlocks. There are no streaks, timers or expiring offers, and the offline cap is unchanged.
+
+##### 6. Icons and choices
+- All 83 interface icons are pixel art (`js/pixel_world.js`). Item-type icons reuse the item sprite, and glyphs (close, lock, check, info, skull, sun and moon, save, flag, town, barn, candle, fire, nest…) are drawn in the shared palette with top-left light. `tests/art-pixel.cjs` now fails if any icon is missing.
+- The action bar shows the task's own item art without a tinted tile, and its stop button uses the new pixel close icon.
+- Every button choice (training focus, eat threshold, stop rule, pace, spells, item categories, settings, travel, projects, rooms, workers, skills) carries its menu icon.
+
+#### Skill audit (unlock → first action → next levels → why return → supports)
+
+| Skill | Unlock | First action | Next goals | Why return | Supports |
+| --- | --- | --- | --- | --- | --- |
+| Hunting | 10 combat victories (shown on Home's unlock roadmap) | Explore a hunting area | Encounter tiers and companions | Bonded companions and their perks | Combat (beast bonus), collections |
+| Exploration | 25 fish and 25 logs | Chart a road or habitat | Discoveries (+120 XP each) | Secrets and regional rewards | Adventures, discoveries |
+| Herbalism | 20 crops harvested, then the Scholarship research | Brew a first remedy | Potion tiers | Buffs for hard fights and gathering | Combat preparation, farming demand |
+| Enchanting | 30 crafts and 20 smithing actions | Bind a rune to gear | Gem tiers | Strengthen gear you already own | Every combat style |
+
+Weakness: Herbalism and Enchanting arrive with no named first target, and the preparation advice does not yet suggest potions or enchantments. That is a sensible next extension (presentation only).
+
+#### Proposals that need approval (not implemented)
+
+1. **Bestiary mastery objectives:** three goals per creature (10, 50 and 250 defeats already give slayer stars), with the reward shown before you start. A new reward, such as a trophy furnishing or a cosmetic title, is a new effect, so it needs approval.
+2. **Companion distinctness:** give each curated companion one unique, readable effect in place of the shared small percentage bonuses. This is a mechanical change.
+3. **Counters may be too strong (measured, not changed):** see "Late bosses with counters" below. A possible retune would make counters a big advantage rather than a near-guarantee. That's a balance change, so it awaits your call after playtesting.
+4. **Keep or remove the satchel rewards:** +60 Attack and Defence XP, or +40 coins. Both are tiny and removable in one line.
+
+#### Remaining weak stretches
+- Mossbarrow to Saltmere (Hero 18–30) has the fewest stories. The Bramble Mill adventure is the only thread.
+- Hero 46+ (late Ironpeak) was flagged as thin earlier and is unchanged.
+- Herbalism and Enchanting first steps need named targets.
+- Counter play makes the bosses before the Hollow King near-certain wins. Whether that feels rewarding or too easy is a playtest question.
+
+#### Late bosses with counters (`COUNTER=1 node scripts/sim-bosses.cjs`)
+
+The simulated hero stands at each boss's requirement and follows the field guide: the matching spell (with staff), a bow and arrows against pierce, or the matching melee weapon. Gear comes only from that region and the one before, plus 15 of the best cookable food. The counter skill is set to keep combat level at the requirement. Abilities slotted: Focus and Ward, Pin, Aimed and Keep Distance, or Power, Bash and Brace.
+
+| Boss | Counter used | Win at requirement | Food per win | +3 levels |
+| --- | --- | --- | --- | --- |
+| Grubnash | Bronze warhammer | 100% | 1.7 | 100% |
+| Old Tusk | Oak bow, iron arrows | 100% | 1.4 | 100% |
+| Barnacle | Oak staff (Spark, storm) | 100% | 8.1 | 100% |
+| Frostmaw | Willow staff, Fire Surge | 100% | 1.5 | 100% |
+| Morwenna | Maple bow, adamant arrows | 100% | 2.5 | 100% |
+| Pyrrhax | Yew bow, rune arrows | 100% | 3.8 | 100% |
+| Zephyrion | Magic bow, astral arrows | 100% | 2.7 | 100% |
+| Hollow King | Elder staff, Aether Blast | 67% | 13.3 | 79% |
+
+**Reading:** with plain melee the later bosses look like walls (0–46%). With the field guide's counter they are near-certain wins. The design intent (bosses as counter checks) works, but the gap is very wide. One caveat: this assumes the player has trained the counter style as far as their melee, which a melee-only player will not have done.
+
+
+#### Review response (from build 438b1e1, provisional 7.5/10)
+
+No newer commits existed beyond two cosmetic ones (badd31b, 37c0acf) when this pass began. None of the numbers below come from players; they come from the real page in a browser or the deterministic simulators.
+
+##### Confirmed problems and their causes
+1. **Gale (Storm feather) did nothing.** `skill_expansion.js` loads after `engine.js` and redefined `DQ.combatInterval` without the Gale multiplier. The earlier regression passed because its harness never loaded that file. Fixed by keeping one definition in `engine.js`. `tests/ui-effects.cjs` now drives the real page in the shipped script order, and it fails when the old override is restored ("Gale: 1520ms → 1520ms").
+2. **An audit of every unique effect and companion trick** in live play, offline catch-up and forecasts, plus removal, swaps and save/reload. 19 effects (18 exercised in fights, plus Gale's interval) and 16 of 17 tricks are exercised in the browser. Night study was checked by reading the code only (it scales research progress inside `DQ.researchTick`). Gale was the only effect that never applied. Five descriptions understated or hid their numbers (Venom, Ember arrows, Twin cut, Frostbite, Riposte), and four companion texts were vague or inaccurate (Fetch, Night study, Heckle; Early riser was already right). Each now states its magnitude, frequency and condition. Effects now show when they happen: green "+N" splats for healing, poison ticks, Twin cut and Arc labels, thorns and riposte numbers, and "Stunned" over the enemy.
+3. **Boss advice described the old multipliers** ("+50%", "half damage") after bosses moved to ×1.3 / 70%. All guidance (field guide, matchup lines, preparation steps, study notes, the Elemental Focus description) now reads from one table, `D.TYPE_RULES`, which the engine also uses.
+4. **Preparation advice had blind spots.**
+   - It never suggested a bow against a pierce weakness (it read a weapon-type field that bows lack).
+   - It could recommend a bow without arrows, or a spell without enough runes.
+   - It only knew about raw shrimp.
+   - It never mentioned ability slots, which turned out to matter more than anything else (below).
+5. **The earlier "plain melee 0%" evidence was misleading:** those runs slotted no abilities at all.
+
+##### Boss preparation: is it a real choice? (`COMPARE=1 PARTS=1 node scripts/sim-bosses.cjs`)
+The simulator now loads the same gameplay systems as the page (field guide, enchantments, adventures, companion tricks). Each row is 96 forecast fights at the boss's requirement, with region gear.
+
+| Boss | No abilities | General (abilities, 15 food) | +25 food | +Might/Haste | +3 enchants | Counter | All alternatives | +5 levels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Frostmaw | 0% | 25% | 86% | 78% | 41% | 94% | 100% | 68% |
+| Morwenna | 0% | 59% | 90% | 88% | 64% | 88% | 100% | 83% |
+| Pyrrhax | 0% | 27% | 81% | 64% | 34% | 98% | 100% | 59% |
+| Zephyrion | 0% | 26% | 79% | 67% | 41% | 85% | 100% | 49% |
+| Hollow King | 14% | 100% | 100% | 100% | 100% | 89% | 100% | 100% |
+
+Preparation costs, from the game's own numbers:
+- **Counter:** train a second style to the requirement level from scratch (372k XP at Frostmaw, 27M at Zephyrion), plus the gear.
+- **Potions:** 270 coins of Might and Haste, but Herbalism needs Scholarship research first.
+- **+3 enchants:** two each of sapphires, emeralds and rubies, plus runes.
+- **More food:** ten more cooked fish.
+- **+5 levels:** 0.97M XP (Frostmaw) to 68M XP (Zephyrion).
+
+Reading:
+- **No style is mandatory.** A melee player who slots their abilities and brings more food wins about 80–90%. The counter's advantage is efficiency: fewer supplies per win.
+- **Abilities were the trap:** with none slotted, the later bosses are unwinnable. The preparation advice now raises empty slots, abilities that don't work with the current weapon, and specials nothing answers.
+- **Failure now teaches:** a boss defeat names the most useful change.
+- **Early bosses** (Old Tusk, Barnacle) are won by every level-appropriate build; the counter only saves food.
+- **The final boss is the easiest of the late bosses** for a melee player in region (astral) gear, and the magic counter is weaker than melee there. This points to late-game magic falling behind (see proposals).
+
+##### Proposals awaiting approval (not implemented)
+1. **Hollow King retune.** Candidates (general / magic counter / all alternatives): today 100% / 89% / 100%; health 560 & max 38 → 77% / 33% / 100%; health 620 & max 40 → 63% / 5% / 100%. Because magic collapses at these values, I recommend looking at proposal 2 first.
+2. **Late magic investigation.** Elder staff plus Aether Blast at Magic 92 trails astral melee badly. This needs a style-parity check before any boss retune.
+3. **Stacking every preparation guarantees victory** (100% for every boss). Accept it, since preparing is the point, or ask for a small tax (for example, potion durations that cover one fight rather than twenty minutes).
+4. **Healing draught as an emergency drink in combat** (auto-drunk below about 25% health, after food runs out). Today it is manual only, which makes Herbalism's first potion weak.
+5. **Bestiary understanding objectives** (one per entry, optional, each with a fair alternative):
+   - **Regular creatures:** "Defeat it 10 times using its weak point" or "reach 50 defeats". Reward: the Field notes research stage early, paying the existing per-stage coins.
+   - **Bosses:** "Answer its special 5 times (Brace, Shield Bash, Arcane Ward or Frostling)" or "defeat it 3 times". Reward: the Legend stage early and a gold rim on its trophy.
+   - **Avoided:** full-health and no-food conditions (punitive and easy to miss).
+   - **Tracking:** two counters per creature in `S().beast` (save-compatible).
+
+##### What changed for the player
+- **Home:** one "Next step" card with what to do, why (Elder Wren's broken well), how you'll know it's done ("0/5 shrimp and 0/5 logs") and a sentence on stopping. The destination sits below as smaller buttons. The separate welcome panel is gone, and "Explore other suggestions" waits until First Steps is done.
+- **Herbalism:** a three-step first-goals panel (research, Healing draught with materials and where to get them, then Potion of Might and when it's worth it).
+- **Enchanting:** each worn item shows what the next rank adds, its share of the item's bonus, materials held, and the best first item.
+- **Advice:** owned potions, a ready enchantment or a brewable Might are offered only for a boss you're likely to lose to.
+
+##### Remaining weak stretches
+- Herbalism's first useful potion is still a long way off (Scholarship at Hero 16, then Tier II research).
+- Hero 46+ (late Ironpeak) is still thin, and late magic may be underpowered.
+- Companion tricks are small (Gobbo's heckle barely moves a boss fight). That's by design for now.
+
+
+##### Decisions implemented (owner approval, Nov 2026)
+1. **Healing draught as an emergency drink:** drunk automatically once food runs out and health drops below 25%, at most once per fight. It applies in forecasts and offline, shows a "Draught +N" splat, and the item text says so.
+2. **Late magic: the gap was a simulator artefact.** `PARITY=1 node scripts/sim-bosses.cjs` compares the three styles at the same combat level (the combat formula counts Ranged and Magic at 1.5×, so a mage has a higher Magic level than a fighter's Attack). Against each boss with its weaknesses removed, ranged and magic match or beat melee at every boss (table in `docs/economy-evidence.md`), so no change was made to magic.
+   - **Real defect found:** a pure ranged or pure magic hero can only reach combat 97, while melee reaches 113, so the Hollow King's old requirement of 105 locked pure archers and mages out of the final boss. It is now 97 for every style, and a regression enforces it.
+   - **New finding (not changed, needs a decision):** at the same combat level, melee is the weakest style at most bosses (general melee 23–75% against 98–100% for ranged and magic).
+3. **Hollow King retune:** requirement 105 → 97, health 434 → 580, max hit 32 → 36. Melee general build: 100% → 50%; +5 levels: 81%; all preparations: 100%; ranged and magic: 100%. His phase weaknesses are unchanged.
+4. **Stacking preparations:** accepted as is. Each preparation on its own still leaves real risk.
+5. **Bestiary understanding:** one optional objective per creature in the field guide, with the reward shown up front.
+   - **Ordinary creatures:** 10 wins whose finishing blow used a weak point, or 25 more defeats after its weak point is known.
+   - **Bosses:** answer the special 5 times (Brace, Shield Bash, Arcane Ward, or survive it), or defeat it 3 times.
+   - **Reward:** the next research stage early (with its usual coins); bosses also get a gold-rimmed trophy and a journal line.
+   - **Tracking:** `S().beast.weakWins` and `S().beast.answered` (older saves start at zero).
+
+#### Experimentation, goals and the combat page (Nov 2026)
+
+What has improved, and how far the evidence goes:
+- **Trying a different setup costs one click.** Saved preparations apply owned items, take them from the bank, show what is missing or locked, and can be undone. Tests prove that items are never lost or duplicated; whether players come back to them is unknown.
+- **A rare find suggests a next step** ("Good for …", Inspect, its source and the first-copy guarantee). This is a presentation change only: drop rates are untouched.
+- **Later regions always name a next step**, and up to three optional goals sit beside it. This covers the thin Ironpeak stretch in presentation only. New content is a proposal (docs/proposals.md).
+- **Melee is no longer the weak style** (simulated; see economy-evidence). Frostmaw remains the exception at 80%.
+- **The combat page answers "how strong am I in this style?" in one place**, and each combat skill appears once. This is verified in the real page at 390, 1440, 2560 and 3440 wide in both themes (ui-current, ui-audit). Whether people read the split as intended is untested.
+- **The opening is slower** (Fishing level 4 at 4 minutes instead of 7). That responds to one playtester's report. The right pace still has to be found through play.
+
+What still needs to be earned through play: whether experimentation and optional goals give people reasons to return, and whether the slower opening keeps both impatient and patient players. No sessions have been run for this build.
+
+## docs/experience-review-2026-11-19.md
+
+### Connected experience review — 19 November 2026
+
+Baseline: main `10dc23c`, committed 19 November 2026 at 07:04:47 GMT. Scope: all 21 skills, 133 quests, 463 item definitions, the eight-region journey, preparation, shops, restoration, discoveries, collections, offline return and save continuity. The subsequent player notes are part of this same review.
+
+This is a code, browser and scripted-progression review, not a human playtest. Rendering a late-game fixture does not demonstrate earning it, and a scripted journey does not establish enjoyment or retention.
+
+#### Findings and changes
+
+| Player-facing problem | Result |
+|---|---|
+| Bronze-bar information could be clipped beneath its scene | The selected activity reserves space for its caption; actual ingredients lead the detail before secondary use notes. Original art and readable type remain. |
+| Locked field charts replaced their entire detail with a lock | Locked previews retain named inputs, counts and source routes. Unknown outputs remain concealed. |
+| Delivery quests could conceal another skill requirement | New quest eligibility includes the actual production/gathering prerequisites behind missing deliveries and recipe inputs. Teacher quests remain exempt from requiring their own taught skill. Accepted quest progress is preserved. |
+| Found recipes were hard to find and looked like level unlocks | Discovered recipes have their own shelf and book marker. Known patterns retain their identity while missing materials/levels still block production. Found patterns are removed from ordinary level-unlock announcements. First discovery queues a short original-art reveal with an exact recipe route; quiet/offline discoveries and notification settings remain quiet. |
+| Staff supplies depended on repeated purchases or Crafting 8 / quartz | **Magic → Runes** offers a Magic 1 copper batch: 2 copper ore + 2 logs → 16 runes, 6 base XP, 4 seconds. Magic 10 introduces 3 quartz + 4 logs → 40 runes. Existing `craft_runes` ID and completion event remain, so older mastery and quest targets still work. Advanced Enchanting/Scholarship batches remain optional. |
+| Exhausted arrows/runes left Home saying to train | Supply guidance equips owned ammunition, selects real affordable stock, or follows the mining introduction and gathers rune inputs. Navigation alone never buys or spends. Useful larger batches are preferred; low-money reminders do not trap players in one-item purchases. Later-region ammunition advice checks local stock. |
+| Random opportunities felt like small administrative cards | Opening an opportunity presents a full scene with explicit choices. The real atomic outcome replaces the choice in that scene. Pending opportunities can still wait; closing does not choose, lose or expire them. Return summaries route into the scene rather than offering a competing inline decision UI. |
+| Combat showed neither DPS nor a clear damage-growth explanation | The training area shows estimated ordinary DPS, hit chance and maximum hit against the selected creature. Its tooltip states exclusions. Relevant level notices show equipped accuracy/max-hit before and after, including when rounding prevents an immediate max-hit increase. |
+| Shop shortcuts floated within skill information | Shortcuts occupy consistent header positions; they do not float among descriptive paragraphs. |
+| Early Farming felt slow | Potato, onion, cabbage and wheat planting/harvest XP receive a 25% increase (rounded per action). Timers, yields, seed prices, workers and later crop rewards are unchanged. No retroactive XP grant. |
+| Tempered/fine bronze weapons shared identical material requirements | Fine bridge weapons now require more of their tier's bar than the tempered bridge. Shop equipment is ordered by required level, then price/name within that level. Different styles and sidegrades still require comparison. |
+| Early material upgrades depended on Smithing's Hero 12 introduction | **The Cold Forge moves to Hero 4**, after the existing free-pickaxe quest. Copper, tin and timber still have to be earned; the quest, material costs and crafting actions remain. Existing unlocked Smithing is retained. |
+| Each encounter/level tick rebuilt the combat page and restarted bars | Encounter, quest and level refreshes update the foe/header/progress in place. Training bars, the arena and equipped-gear controls retain their DOM identity. Deferred refreshes also check the current page, preventing a prior activity's timer from rebuilding Combat. |
+| Magic kills appeared before projectiles arrived | Visual health/encounter changes and the death exit wait for the existing attack-impact time. Simulation timing, rewards, damage and offline outcomes are unchanged; reduced motion skips the delay. |
+| Melee level notices appeared while using Magic | Ordinary Magic attacks were verified to award Magic, not Melee. Quest rewards can independently award Melee; those level notices now identify the quest rather than implying the current staff trained it. |
+| Some creatures faced away | The revised chicken is drawn facing right, but an old exception treated it as left-facing. Battle rendering now mirrors the canonical sprite consistently, including unknown previews, without revealing their names. An explicit art-facing override is available for future left-facing drawings. |
+| Standing was repeated on individual buildings | One standing bar lives in the village map header. Building cards retain their actual supply benefit and costs; repeated standing badges are removed. |
+| Activity Guide bars stopped appearing/updating | Guide fills exist from the first action and update their percentages, pips and accessible descriptions in place. They no longer depend on a later page rebuild. |
+| Town projects lacked an introduction | First entry offers a brief, once-only explanation of contributions, restoration, standing and pinning, through the existing tutorial settings/reset behavior. |
+| Feathers pointed back to observations needing a feather-funded chart | Direct obtainable sources take priority over incidental observation outputs. Ingredient hints use the same resolver as their actual route. Crop/livestock hints retain their true levels. |
+| Preparation said a weapon was affordable using only its coin price | Advice totals coins and actual shop materials, checks every missing material route, and keeps usable owned counters ahead of blocked purchases. |
+| Later boss guidance skipped the quest introducing it | The selected boss goal follows the existing prerequisite quest chain: accept, prepare, complete objectives, claim, then the boss quest. A blocked skill routes to its actual introduction/activity. Ready boss rewards remain claimable after the region opens. |
+| An inn contribution could be requested twice | Advice uses the remaining contribution, rather than asking for the original twelve shrimp after some were delivered. |
+
+#### System connections reviewed
+
+| Skill/system | First purpose and ongoing connection | Review conclusion |
+|---|---|---|
+| Fishing | Starter food → Cooking; surveys, suppers and voyage supplies later | Strong early purpose. Repeated food preparation can still dominate a combat-only journey. |
+| Woodcutting | Timber for restoration; flax for string; later woodwork, traps and tools | Verified an earned flax → string → traps branch. No extra material needed. |
+| Mining | Free pickaxe route → copper/tin → bars and early runes | Bootstrap remains ore-free. Earlier Smithing makes the output useful promptly. |
+| Cooking | First caught species → meals for preparation; found recipes and farm dishes | Requirements, discovery and recipe identity are now distinguishable. Burn probabilities still need human pacing feedback. |
+| Smithing | Hero 4 introduction → bronze bars, tools, weapons and armour | Corrected the early supply gate. Later bars remain tied to mining progression. |
+| Crafting | Hettie's Willowbrook flax introduction → string, traps, equipment | Existing introduction can be earned before the first boss; no Mossbarrow dependence. |
+| Magic | Starting staff, spells and now early rune inscription; later Alchemy | Self-supply now belongs on the skill page. Higher-tier spell costs remain meaningful and need sustained-play validation. |
+| Melee | Starting sword, armour/food preparation, weapon families and counters | Gear costs and counter advice are truthful; damage growth is visible. |
+| Ranged | Starting bow/arrows, crafted arrows, local shop stock, counters | Supply interruption now has an exact route rather than a false training instruction. |
+| Defence | Shared defensive training, damage reduction and abilities | Training controls stay stable; detailed stats remain secondary. |
+| Health | Progress from fights, food capacity and sustainability | Combat-only tests distinguish this from the selected offensive skill. |
+| Farming | Seeds and crop choice, food/feed, Herbalism, restoration | Modest early XP change; field/pen layout, tending and bounded pages retained. |
+| Thieving | Regional teacher, materials/coins and optional plans | Delivery prerequisites now participate in quest readiness. Non-theft alternatives for optional plans remain. |
+| Hunting | Three crafted traps plus Combat 8 → field materials; later trap grades | Existing trap wear/material focus and offline integration tests retained. No additional clicking minigame. |
+| Beastmastery | Crafted preparation plus Combat 10 → curated companions, bonds/jobs | Existing roster, deliberate training and assigned-only bonuses remain. No mass generic-creature collecting system introduced. |
+| Exploration | Gathering and Mossbarrow → regional charts, observations and routes | Survey inputs are visible; feather self-reference removed. One-time charts continue to count from acquisition history. |
+| Scholarship | Hero 12 and studied creatures → deliberate research and advanced recipes | Existing family/rank structure retained. Not every long research wait has been validated for enjoyment. |
+| Herbalism | Harvest/Farming milestones → bait, scent, calming preparations and wards | Cross-skill uses remain real rather than new passive counters. Resource prerequisites participate in new quest offers. |
+| Enchanting | Craft/smith action milestones → equipment effects, refits and study batches | Existing study/commission distinction retained; not renamed into a separate Runework skill. |
+| Carpentry | Owned bronze handsaw → frames, fittings and boats | Smithing availability improves the first saw's supply chain; no alternate scheduling system. |
+| Sailing | Saltmere + skiff → charted routes, cargo, useful provisions | Existing return times, cargo rules and crafted preparation retained. Late voyage pacing is fixture/integration coverage, not an earned two-hour journey. |
+| Village/restoration | Earned inputs → visible repairs, standing and supply access | First-use explanation and one village-level standing display; existing scenes/voices retained. |
+| Quests/story | Main conversations, side stories, objectives and rewards | No new blanket cutscenes. Offer readiness now considers input chains; regional next steps follow existing story prerequisites. |
+| Field guide/towers | Optional understanding, counters, collections and exclusive prizes | Existing rewards and earned-only recovery preserved. No boss-exclusive items added to ordinary shops. |
+| Shop/inventory/bank | Stable shelves, real costs, comparisons and exact destinations | Ordered equipment, distinct bridge costs and actual material-aware guidance. Existing conservation/save-failure tests retained. |
+| Offline/returns/saves | Actual work, optional persistent opportunities and atomic decisions | Existing cap/schema/storage bridge retained. Event presentation changes do not invent rewards or expire choices. |
+
+#### Evidence and reproducibility
+
+- `scripts/review-opening.cjs` loads the complete standalone browser build for fresh Sword/Bow/Staff heroes, follows Home guidance for up to 120 simulated minutes, uses real resource costs and uncached battle forecasts, and sells junk only. It excludes reading/navigation time, disables tutorial/story interruptions for the harness and grants no XP/items/unlocks. The seed is reset immediately before the synchronous simulation. Forecast draws and changed routes affect subsequent randomness, so these are illustrative policy runs, not statistically controlled balance estimates.
+- A baseline can be supplied through `BASELINE=/path/to/original-standalone.html EVIDENCE=/tmp/before.json`. This is an isolated test artifact, never another delivery checkout. The pre-change bow/staff policy runs exhausted ammunition/runes and kept receiving training advice at Combat 6. That is a guidance failure, not proof players could not find a shop themselves.
+- `scripts/review-preparation.cjs` takes a fresh Sword hero through First Steps, Hettie's flax/string introduction, three crafted traps, the well restoration and the earned mining pick. Seed 23; no granted progression. The initial review run completed that branch in about seven minutes of simulated work, excluding reading time. It does not claim Hunting itself is unlocked: its Combat 8 requirement remains.
+- `tests/opening-routes-ui.cjs` scans all 463 item sources at fresh and advanced fixture states, checks concrete restocking/material advice and follows the regional quest chain. Advanced fixtures are explicitly granted test progress.
+- `tests/player-feedback-ui.cjs` reproduces the player-reported requirement, recipe, rune, combat, Guide, village and encounter problems in the rebuilt game. It checks DOM identity/position after page-entry motion settles. Screenshots from this suite use granted system-specific progress and are presentation fixtures, not normal progression evidence.
+- `scripts/sim-economy.cjs 24` remains a supply/coin model that grants region access at Hero checkpoints and sells without spending. Its reported 24-hour purse is not a forecast of a normal combat playthrough. It does not measure Farming enjoyment or the new rune route by itself.
+
+#### What still needs to be earned in playtesting
+
+1. The stretch between Grubnash and Old Tusk remains much more repetitive for a player who follows only the boss objective. The regional story now gives that work context and rewards, but it is not evidence that the entire stretch is fun. Observe whether players discover useful preparation/side pursuits voluntarily before adding more systems or blanket XP acceleration.
+2. Test the complete staff loop with real players: does gathering and batching runes feel like preparation, or a recurring chore? The shop is a fallback, not the intended only source. Do not make late spell costs trivial based on a single short run.
+3. Compare the modest crop XP change against an unchanged build with a farmer who tends multiple plots and a casual player who checks in occasionally. Later Farming levels have not been declared solved.
+4. Full-screen opportunities are explicitly requested, but test whether frequent returns create too many interruptions. Keep the ability to defer, preserve pending choices and avoid risk before an explicit decision.
+5. Test whether DPS/accuracy explanations help players choose gear without implying one universal best weapon. Special properties, counters and abilities deliberately remain outside the ordinary-DPS estimate.
+6. Validate narrative memory, character attachment, meaningful stopping points, keyboard/touch use and longer-term fatigue with human enthusiasts and sceptics. No participants, quotes, enjoyment scores or retention results were fabricated.
+
+No Steam Cloud activation or native Windows/macOS readiness is claimed by this browser review.
+
+##### Recorded opening results
+
+Illustrative Home-guided runs, not target completion promises; see `opening-review-evidence.json` for the compact source data. First-boss minutes include actual simulated preparation but exclude reading/menu time.
+
+| Starter | Before | After | State after 120 simulated minutes |
+|---|---|---|---|
+| Sword | First boss reward at 25.5 minutes | 23.5 minutes | Hero 20, Combat 14; regional prerequisite completed and Old Tusk quest accepted |
+| Bow | Stopped following guidance at 20 minutes with no arrows | First boss reward at 21 minutes; continued | Hero 20, Combat 16; regional prerequisite completed and Old Tusk quest accepted |
+| Staff | Stopped following guidance at 22 minutes with no runes | First boss reward at 33.5 minutes; earned pickaxe and made runes | Hero 17, Combat 14; 193 mining actions, 89 crafting events; regional prerequisite completed |
+
+The staff opening remains longer than the earlier 15–25 minute aspiration. This pass makes the route functional and self-supplied; it does not declare that pacing ideal. All three final policy runs reached two simulated hours without the original guidance stall. The staff policy bought 101 items, rather than relying on repeated purchases throughout the run. Regional guidance also points at usable, already-owned improvements before more grinding; it does not automatically change equipment or switch the chosen offensive style.
+
+##### Economy and validation notes
+
+The basic rune batch has base input value 10 and output value 16; quartz has input value 20 and output value 40. Neither ore nor logs are ordinary shop inputs, so these are earned gathering/production routes rather than an immediate buy-input/sell-output loop. Their four-second inscription time also excludes gathering. The first two-hour staff run consumed real inputs and costs. These checks support a functional early alternative to buying every rune; they do not prove the optimal long-term sell/craft strategy.
+
+Final checks: regression (122), quest progression (7 groups/all 133 definitions), crosslinks (19), connected systems (15), hunting/crafting/shop (16), desktop storage, pixel art (8), full ui-fit/ui-current/ui-rules, crosslinks browser interactions (32 layout/theme cases), all-source opening routes and the 12 player-feedback scenario groups. The latter includes an actual discovered-recipe reveal, live projectile-before-exit observation and the Magic Runes workspace at 1280×720 and 390×844 in both themes. Current screenshots were inspected; their granted fixture progress is not opening-pacing evidence.
+
+## docs/muse-december-build.md
+
+### December review build
+
+Baseline for this pass is `dc1da4e` on the desktop line, with `d120c14` as its upstream December review baseline. Existing item, quest, activity and equipment IDs remain valid.
+
+#### Implemented
+
+- The elapsed bands for an absence are 2 hours at 100%, 6 at 50% and 16 at 25%, for up to 9 hours of credited work. A six-hour absence credits four hours. Hero tasks and the village work clock share this budget. Conditions are evaluated at the original wall-clock time as the replay progresses. The 30 November regional-ceiling compatibility stub has been removed.
+- Stops record which task ended, why and when. A live defeat schedules five minutes at the hearth, persists through reload and advances the queue once the hero recovers. Unattended fighters withdraw before lethal damage. The three pace floors are 40%, 25% and 15%.
+- One restock per activity uses exact, affordable local stock for recipes, arrows or runes. The Gameplay setting can turn it off. The return summary shows each purchase and stop. Recovery never buys a material-gated shop upgrade, accepts a quest, or pays for a story option.
+- After First Steps, unanswered modal story, encounter and optional side-job decisions close after 60 seconds. Their existing journal, quest or inbox record remains available. The tutorial stays player-paced. The current reviewed choices are deferrable. A future required decision should only supply an automatic choice when its default is explicitly authored, reversible, and costs nothing.
+- New First Steps saves get distinct food and timber objectives. Mabel's cooked shrimp count toward the inn. Wren's logs count toward the well. Accepted earlier quest records retain their original route and counters. The timber route uses five gathered logs to make a stool with Brannoc at the well. The quest action needs no unlocked making skill. Earlier accepted timber quests still ask the player to deliver logs.
+- Home retains one next step until First Steps and Grubnash are complete. The Goal Board then combines a dismissible current suggestion, the existing project or quest pin, and a long-term track the player picks (13 Dec 2026: Trophy Hall by default, or Achievements, Museum wings, Beasts kept or Creatures met through a Long-term dropdown, saved in `S.goalLong`; the slot shows the track's live count and opens its page).
+
+#### Opening and Mossbarrow follow-up
+
+- The fresh-hero road now reaches Willowbrook in about five seconds of walking. The original road and scenes are still available from the Journal replay. The first arrival reply remains player-paced.
+- Hunter Wynn rewards the existing `Tusks and Trouble` patrol with an Iron sword, Oak shortbow or Oak staff according to the style equipped when the hero claims the quest. The reward preview uses that choice and the quest records the awarded style. A quest already claimed on an older build keeps its original reward history.
+- Mossbarrow stew turns a cooked sardine and a loaf into 14 health at Cooking 5. Home offers it when low on food and the ingredients are already in the pack. Old Tusk's training suggestions use creatures at or below the player's Combat level, capped at level 16 in Mossbarrow.
+- Home tracks the quest that matches its current suggestion. Travel can now stand on its own even if the player has a different active quest or pin.
+
+#### Evidence and remaining work
+
+The earlier seeded six-hour shrimp fixture yielded 14,021 raw shrimp at Hero 30 and Fishing 33. Applying four credited hours to that baseline yielded 9,161 at Hero 26 and Fishing 29. These figures show the effect of time alone. The old 500-shrimp fixture depended on a regional level ceiling. Use a dedicated economy simulation before changing resource yields.
+
+Four fresh-hero replays used the existing Home-guided policy, seed 19 and 30-second work steps without granted progression. They include the new weapon reward, stew and training guidance. The timber replay started before the hands-on stool action was added. None entered Old Tusk's fight by 90 minutes.
+
+| Route | Grubnash before | Grubnash after | Combat at 90 min before → after |
+| --- | ---: | ---: | ---: |
+| Sword, kitchen | 23 min | 22.5 min | 15 → 17 |
+| Bow, kitchen | 24 min | 25 min | 14 → 15 |
+| Staff, kitchen | 32.5 min | 32 min | 12 → 12 |
+| Sword, timber | 20 min | 19 min | 15 → 17 |
+
+All four runs are still below Combat 18. The staff run spent repeated intervals gathering and making runes, cooking and returning to combat. The recorded runs obtained none of the new stew under the scripted policy. The boss's own damage and health cannot explain this particular delay because the replays had yet to start its fight. The new recipe and reward are verified separately with browser fixtures.
+
+Two Herbalism recipes already make Trail scent blend, at levels 15 and 20. Goodtrail uses that ingredient. Honey cake was missing from the Hunting guide's recipe table and is now listed. The recipe check resolves every declared input/output against the item registry. The six overlapping combat entries occur across neighbouring areas with different weights. Keep each activity's route valid while auditing encounter distribution and migrating old fixed targets. The existing gathering commission selector filters material sources by eligibility, reach, and discovery before choosing an order.
+
+Continue in this order:
+
+1. Complete the opening's branch-specific rewards with alternate later sources. Keep Wren's letter ahead of the reply and preserve the equipped starter and supplies. Use the four 90-minute fresh-hero paths to decide whether Old Tusk's readiness gate, preparation route or stats need a further pass. The forecast threshold for regional challenges belongs to the mini-bosses.
+2. Add depth in the existing systems. Extend Combat tactics with optional triggers while retaining the viable automatic preset. Add Sailing rigs with Storm as the safe default. Separate hunting for materials from capture and trust. Add queued Beastmastery drills without reopening retired expeditions. Maintain all 210 depth milestones and preserve legend leads and their guarantees.
+3. Reconcile the quest rewrite against the exact December list of 63 intended quests. The runtime has 148 quests, including 22 marked main and 14 legend leads. The list is needed to identify the intended scope without discarding live content. Finish the lore, decorating, scaled restoration routes, first-use guidance, heists, spot events and notification work around that pass.
+
+## docs/noncombat-pass-acceptance.md
+
+### Non-combat skill pass
+
+The baseline is the packaged game at 126188b. The compatibility check starts that build and the candidate in separate browsers. It compares individual recipe IDs, their order, levels, inputs and outputs, registered rare-find spots, legend IDs and the full reward records for all sixteen skills. It also checks that every old unlock is still listed at its old level and every old item and quest ID exists.
+
+#### Which decisions overlap?
+
+| Skill | What makes it worth playing | Where it meets another system |
+|---|---|---|
+| Fishing | Learn which bait a fish likes, set pots and chase a heavier catch at a favourite spot. | Hunting also rewards learning preferences. Pots yield fish on a timer and each fishing spot tracks weight. Hunting remembers the quarry’s response to a lure. |
+| Woodcutting | Coppice trees when you need straight poles for field equipment. | Crafting consumes the poles to make pots and traps. Carpentry uses timber to build fittings. Neither produces the raw poles. The ancient tree and Mining’s shaft already share a long-goal structure. |
+| Mining | Shore up a seam when faster swings are worth the chance of having to clear a collapse. | Smithing consumes the ore. Shoring changes extraction risk, whereas shared heat changes coal use in the furnace. |
+| Thieving | Decide when to leave a suspicious mark and when to turn the haul over to a fence. | Sailing trades ordinary cargo. Fences accept stolen goods and mark alertness changes with repeated theft. |
+| Farming | Plan neighbouring crops for hybrid seed and choose livestock for traits their young can inherit. | Beastmastery chooses a companion for the trick it brings to work. Cooking consumes crops and Herbalism uses plants, while Farming owns the plot and its growing history. |
+| Hunting | Try a lure on a quarry and use its remembered verdict when you hunt there again. | Beast capture and Hunting both use staged encounters, but capture yields a companion while Hunting records lure knowledge and yields materials. This pass preserves the existing encounter implementations. |
+| Cooking | Season a batch for healing or practice and choose the travel meal worth taking with you. | Cooking and Herbalism both make consumables. Seasoning changes the planned batch, while a brewer’s level sets draught strength. |
+| Smithing | Choose a shared heat when one batch of steel will save coal. | Crafting makes the paired jewellery, Smithing forges gear and Enchanting marks an individual finished copy. |
+| Crafting | Work towards a matching gem ring and amulet and decide when their set bonus beats a mixed pair. | The bonus depends on two worn pieces. An inscription belongs to a single copy and survives an equipment change. |
+| Carpentry | Build a permanent skiff refit when the time it saves is worth the materials. | Sailing chooses the destination and orders for each voyage. Both can affect journey time, but buying the permanent fitting is a separate decision from sending the ship out. The refit remains a one-time decision. |
+| Herbalism | Decide which draught to brew with the strength your Herbalism level gives the batch. | Goodtrail benefits Hunting and Beastmastery. Neither beneficiary determines its potency. Draughts are consumed and inscriptions stay on gear. |
+| Enchanting | Choose which individual piece deserves an inscription that changes how you handle that copy. | Smithing and Crafting make equipment. Matching gems change a worn set bonus. Herbalism changes consumable strength. None provides Homeward or Merchant’s ward on one copy. |
+| Scholarship | Notice a name or clue in a finished study and choose whether to follow it through the journal. | The ordinary quest system handles acceptance, objectives and rewards. Ignoring the clue leaves study progression open. Leads reuse existing people, places and items. |
+| Sailing | Choose what your ship will do at a harbour and how to fit it for the destinations ahead. | Carpentry builds a permanent refit. Exploration uncovers local observation shortcuts. Those shortcuts never replace a sea voyage. |
+| Exploration | Revisit a charted ruin to uncover its next stage and shorten future observation walks there. | Ordinary town travel and Sailing still take their original routes. Ruins remember a place, Hunting remembers a lure verdict and the creature guide records an encounter. |
+| Beastmastery | Pick a companion whose individual trick suits the job you are about to do. | A captured companion can help another skill. Hunting yields quarry materials, while Farming’s livestock produce and breed on the farm. |
+
+Materials, commissions, rare finds, weather and field-guide presentation are shared across skills by design. They do not by themselves supply a skill’s distinct decision. Several gold rows describe different uses of a decision available at the same level. They do not introduce additional progression gates.
+
+#### Reproduce the comparison
+
+Run `node scripts/check-depth-pass.cjs "/path/to/Task 0 build.html" "/path/to/evidence"` after rebuilding the game. The JSON lists each skill’s before/after milestone order and reward checkpoints. The screenshot comes from an actual imported hero. On this build the old save resumed Fishing and produced two additional shrimp. All 763 item IDs survived. The two additional quest IDs are the optional Scholarship leads.
+
+The five combat ladders and second wind await the separate combat brief.
+
+#### Defaults-only results
+
+Two fresh sword heroes followed the Home recommendations with the same random seed and ordinary supplies. The online run used the foreground activity clock. The away run used the offline simulator in 30-second intervals. Neither selected a voyage rig, configured tactics, followed a Scholarship lead, entered a tracked ruin or inscribed equipment. These are accelerated Home-guided runs, not human playtests.
+
+Both cleared Willowbrook, reached Mossbarrow and finished six quests. The online run reached Hero 19 at 122 simulated minutes, when the policy stopped making progress. The away run reached Hero 36 at the 600-minute limit. Both ended with Home recommending “Remove Power Strike”. This establishes a dead end for the tested policy, not a proof that every alternative route is blocked. Full defaults-only completion is unverified. The owner’s completion criterion for the two optional Scholarship leads is availability in the journal. Their acceptance and rewards are optional. An isolated browser fixture finished both studies, reloaded, and opened each named lead in the journal’s Current list. Both displayed Accept quest with no quest state recorded. The fixture also verified the first lead could subsequently be claimed exactly once.
+
+#### Build and presentation
+
+The packaged game contains all 228 source scripts in index order. The engine regression reported 129 passes. At 1440 × 900 the browser checked eight milestones, three highlighted decisions and a fully visible Close button on all sixteen non-combat panels. The larger panel draws additional columns where the display allows. This change applies only when a non-combat milestone list is present.
+
+
+#### Final regression result
+
+The runner exercised 129 test files. It reported 107 first-run passes, 15 passes on retry and seven persistent failures. The two layout retries (UI rules and the all-screen audit) followed shipyard fixes; each also passed independently. The other thirteen retries passed without an associated fix. The original Task 0 suite had 124 first-run passes, one retry pass and eight failures across 133 files. The scopes differ because the current run omits dedicated combat checks and includes newly added coverage.
+
+All seven persistent failures also failed at Task 0: creature-roster, item-navigation-ui, play-feedback-ui, skill-first-steps, ui-effects, ui-journeys and writing-navigation-stability-ui. The eighth baseline failure was the deferred combat close-up check. The review branch is available for testing. Universal defaults-only completion remains unverified.
+
+## docs/part-b-baseline.md
+
+### Part B baseline — Task 7
+
+25 November 2026 · clean main `036ecef` · packaged browser build. These measurements came from scripts using isolated browser profiles. They are automated evidence. The original observation's save and random seed were unavailable.
+
+#### First hour
+
+Run `MIN=60.5 EVIDENCE=first-hour.json node scripts/play-first-hour.cjs` against the preview. The optional JSON contains starting and ending states, 5/15/30/45/60 minute snapshots, action transitions, event counts by type and time window, and JavaScript errors. The walkthrough uses the existing Home click policy. It advances task time in 30-second blocks. Its choices still depend on the state at each block and on queued events.
+
+The unchanged walkthrough reproduced the reported blocked route. It started at Hero 1, Combat 3, 25 coins and 10/10 HP. First Steps was claimed at 1 minute, Mabel's quest at 3.5. Mudling fighting began at 1.5 minutes and resumed after cooking. At 6 minutes Home changed to **Patrol the east farms**. The hero ended at Hero 10 and Combat 11, with 4,254 coins, Fishing 2, Woodcutting 3, Cooking 4, Melee 13 and Health 13. Goblin Menace was still active. The original observation ended with 4,562 coins. Both runs reproduced the progression and stall, while loot and exact timings varied.
+
+The enhanced logging run found a second outcome. Patrol appeared at 6.5 minutes and remained unclicked while the Mudling fight ran. Food ran short, and the guidance routed back through fishing and cooking. At 11.5 minutes, between activities, the script clicked **Patrol the east farms**. Goblin Menace then reached 6/6 and was claimed at minute 12. The first boss was defeated before minute 19 and the script proceeded to Mossbarrow. The path the script samples can therefore recover if a separate stop or supply step intervenes.
+
+| Minute | Original Hero / Combat / coins | Enhanced run Hero / Combat / coins |
+| --- | --- | --- |
+| 5 | 4 / 4 / 971 | 3 / 4 / 898 |
+| 15 | 6 / 7 / 1,703 | 6 / 7 / 1,901 |
+| 30 | 8 / 9 / 2,490 | 10 / 10 / 4,645 |
+| 45 | 9 / 10 / 3,676 | 12 / 11 / 6,515 |
+| 60 | 10 / 11 / 4,562 | 13 / 12 / 7,471 |
+| 60.5 | 10 / 11 / 4,562 | 13 / 12 / 7,813 |
+
+The enhanced run ended at 9/13 HP with 31 inventory entries. The observed run ended at 11/13 with 17. These are different routes and cannot be used to infer any balance change.
+
+**Cause.** `js/story.js` emits `huntquest: goblin` when Orrin's quest is active and the hero has enough food. `scripts/play-first-hour.cjs` skips that action while any activity is running. The `js/hunting.js` handler starts a targeted Goblin fight when clicked. `js/data.js` requires six kills with the exact Goblin ID and `js/engine.js` reports the actual defeated ID. Mudling kills give no patrol credit. The tracker itself counted the Goblins as soon as the script acted on the correct guidance. Task 17 still owns the change to the legacy script's click policy.
+
+#### Notifications
+
+| Event | Original observation | Reproduced stall | Enhanced run after route recovered |
+| --- | ---: | ---: | ---: |
+| Loot | 183 | 169 | 57 |
+| Skill levels | 20 | 20 | 41 |
+| Discoveries | 16 | 16 | 33 |
+| Information | 11 | 12 | 65 |
+| Modal openings | 9 | 9 | 15 |
+| Hero levels | 9 | 9 | 12 |
+| Quests | 8 | 8 | 18 |
+| Achievements | 7 | 5 | 10 |
+| Unlocks | 5 | 5 | 9 |
+| Folk | 4 | 4 | 8 |
+| Boss | 0 | 0 | 1 |
+| **Total** | **272** | **257** | **269** |
+
+| Minute window | Original total / loot | Reproduced stall total / loot | Enhanced total / loot |
+| --- | --- | --- | --- |
+| 0–5 | 55 / 7 | 53 / 6 | 48 / 5 |
+| 5–15 | 49 / 30 | 45 / 27 | 73 / 20 |
+| 15–30 | 57 / 46 | 53 / 44 | 75 / 14 |
+| 30–60.5 | 111 / 100 | 106 / 92 | 73 / 18 |
+
+In the stalled run, the modal sequence matched the original: Fishing guide, The broken bucket, Woodcutting guide, Cooking unlock, A place to start, Combat guide, Hero level, Farming unlock, Hero level. Six opened in the first five minutes. The two Hero reveals appeared at 8.1 and 49.1 minutes.
+
+- `DQ.heroRevealWorthy` in `js/fx.js` promotes Hero levels with an unlock and every fifth level to the full reveal. Other Hero levels use the compact card. A reveal can open just after the level was earned when a dialog delayed it.
+- `js/engine.js` emits one note per eligible rolled loot entry, plus notes for chest and rare-item finds. Ordinary rare/epic-tier rolls generate these individually and the bell records them before filtering. The note key may replace a visible or queued card, but it does not batch those events across kills. Long repeated fights therefore dominate the digest.
+
+#### Six-hour return and layout
+
+Run `EVIDENCE=return-layout.json SHOT_DIR=/tmp/idlewick-shots node scripts/review-return-layout.cjs`. It creates a seeded save with active First Steps at 5 catches and 0 logs, starts shrimp fishing, backdates the save by six hours, reloads, and uses the real Continue action. It then inspects the rendered return card and its live guidance.
+
+The fixture started at Hero 26 and Fishing 20. After returning it showed Hero 33 and Fishing 31, about 103,000 Fishing XP, 734 coins, 9,266 raw shrimp, three emeralds and three sapphires. It displayed three encounter choices. The original save’s exact XP, policies, and encounter history are unavailable, so the fixture does not reproduce its exact rewards. The returner counted six hours away as four hours of work. Fishing was still running. “Chop five logs” appeared because First Steps was actually active and unfinished in this fixture. `js/welcome.js` calls the live `DQ.journeyNext()` that Home uses. In the controlled comparison, marking that quest complete immediately changed the result to “Speak to Sergeant Orrin.” This reproduces the reported mismatch from a high-level save that never finished the quest. It cannot confirm the quest state stored in the original observation.
+
+Current display order: hero/elapsed time/status, pending decisions, What next (claim if ready, running task or last task, current quest), More to do, completed research if present, earnings tiles, and Since you left with a journal link. The rate explanation after the earnings is conditional on exceeding the cap, which is why six hours shows the reduced total without the reason.
+
+Fresh phone Combat, Shop, Fishing and Quests each measured 390px document width at 390px. Seeded Hero 52 / Combat 29 Saltmere Map, Combat, Quests and Projects measured 1440px at 1440px. Both the first-hour and return/layout runs recorded zero JavaScript page errors.
+
+#### Starter comparison
+
+Run `EVIDENCE=starter-runs.json node scripts/review-opening.cjs`. This seeded policy uses real starter kits, Home's guidance, 30-second work blocks, uncached forecasts, actual costs and junk-only sales. It can execute `huntquest` directly, so its timings describe a different policy from the legacy click-only walk. No progression was granted.
+
+| Starter | First Grubnash challenge | Travel to Mossbarrow | Hero / Combat at 120 min | Deaths by 120 min |
+| --- | ---: | ---: | --- | ---: |
+| Sword | 20.5 min | 22.5 min | 21 / 14 | 0 |
+| Bow | 22.5 min | 23.5 min | 20 / 16 | 3 |
+| Staff | 29 min | 32 min | 17 / 14 | 2 |
+
+Staff was slowest to reach and clear the first boss in this seed. All three cleared Grubnash, reached Mossbarrow and had yet to challenge Old Tusk at 120 minutes. These timings are evidence for this policy and seed, not a balance change or a claim about human pacing.
+
+## docs/part-b-hours-3-to-5.md
+
+### Part B · Hours three to five pacing map
+
+This is a design map for approval. The 30-minute bands are intended reward windows, with route alternatives determined by the player's actual progress. They are not measured player milestones or extra campaign requirements. Task 7 reached Mossbarrow at 22.5 to 32 minutes across three fresh starter runs, and none of those policies challenged Old Tusk by minute 120. [Opening baseline](part-b-baseline.md)
+
+#### Proposed beats
+
+| Elapsed session | Capability or payoff | Road gate | Existing restoration piece | Skills to combine |
+| --- | --- | --- | --- | --- |
+| 2:00–2:30 | Feed and equip the Mossbarrow patrol, with clear credit against Tusks and Trouble | Grubnash | Repair the market shelter | Woodcutting supplies timber, Farming supplies potatoes, Cooking supplies the patrol. |
+| 2:30–3:00 | Pick one practical Old Tusk preparation and earn an intermediate quarry, challenge or Field guide result | Grubnash | Continue the market shelter, or clear the mill pond when its inputs are reachable | Combat tests the loadout, Cooking keeps it supplied, and Crafting gives a route to traps or spare bow components. |
+| 3:00–3:30 | See Old Tusk's counter, current max hit and food check. Attempt him when ready, or finish a regional reward first | Old Tusk opens the next road | Finish the first affordable Mossbarrow project | Combat, Cooking and the player's chosen supply skill, such as Fishing or Crafting. |
+| 3:30–4:00 | Arriving in Saltmere opens the jetty and a harbour task. If still in Mossbarrow, keep the local payoff available | Old Tusk for Saltmere | Rebuild the fishing jetty if the needed fish and oak are reachable | Fishing supplies the catch, Woodcutting supplies the timber, Cooking helps prepare the harbour patrol. |
+| 4:00–4:30 | Shore work and a Field guide counter lead into the next boss preparation | Old Tusk | Complete the jetty or contribute to the drying nets | Fishing, Crafting and Combat. |
+| 4:30–5:00 | Choose a harbour preparation or equipment improvement. Barnacle is an optional stage-ending attempt when ready | Barnacle opens Ironpeak | Mend the drying nets, or contribute to the smokehouse if the supplies are available | Woodcutting, Cooking and the chosen equipment or supply skill. |
+
+#### Gaps to decide on
+
+1. **Mossbarrow between its first patrol and Old Tusk.** The existing Home path gives the boss, food and training most of the attention. The market, optional creature research and the side quests are available through their own pages. Bring one affordable off-ramp into the current journey and make it easy to return to the main track. The map proposes starting with the market and a food-and-gear preparation involving multiple skills.
+2. **Saltmere entry and the next useful goal.** Existing projects already change the scenery and improve production. A fresh arrival should get one realistic action toward the jetty or an accessible alternative based on actual unlocks and inventory. Keep higher-tier landmark projects for later.
+3. **Boss preparation.** Give each boss a concise counter, effective max hit and carried healing readout, with an estimated food warning using existing forecast logic. Keep boss stats unchanged.
+
+The gap threshold in the brief is over 10 minutes without affordable progress for a genuine main-path wall and over 60 minutes between meaningful reward beats. Count those separately. A long period of fighting with affordable side routes is a pacing gap. A repeatable route that cannot make progress with earned gear and supplies requires a reachability fix.
+
+#### Approved work and control run
+
+In a five-hour no-grant Sword run (seed 19), Grubnash fell at 21½ minutes, the Mossbarrow patrol finished at 27½ minutes and Scholarship unlocked at 46½ minutes. On reaching Combat 18 at roughly 106 minutes the route equipped a bow and bought arrows. From minute 107 until the five-hour cut-off, the primary Home recommendation sent the hero to the same combat page to read an incompatible ability warning. The hero had no mission change or later reward beat, and Old Tusk was never attempted. A warning about an optional ability is now shown in preparation details while Home chooses a route that can change the player's state.
+
+The approved market project uses 12 logs, 6 flax and 100 coins. Saltmere's jetty uses 16 logs, 12 raw sardines and 200 coins. Crops and oak previously delivered to those projects transfer to the new ingredient at equivalent progress, rounded up within the new limit. The existing regional patrols combine Woodcutting and Combat, with Cooking also included for Wynn. Boss preparation shows the counter type, current effective max hit and a rough carried-food check. The detailed forecast remains available for a tailored estimate.
+
+#### No-grant browser replay
+
+| Milestone | Control | Revised route with optional restoration |
+| --- | ---: | ---: |
+| First Steps turned in | 2 min | 2 min |
+| Grubnash defeated | 21½ min | 21½ min |
+| Tusks and Trouble turned in | 27½ min | 28 min |
+| Market shelter restored | — | 29 min |
+| Scholarship unlocked | 46½ min | 50½ min |
+| Old Tusk defeated | Not attempted within five hours | 133 min |
+| Saltmere jetty restored | — | 135 min |
+
+The replay explicitly took the available restoration detours and did not grant resources, levels, unlocks or bosses. The stretch from Scholarship to Old Tusk still took 82½ minutes on this policy. It fell outside the requested 60-minute reward window. The revised hero reached four crab victories before running out of bronze arrows. Saltmere now sells the same standard bronze arrows as the first two towns. The focused patrol test checks the exact resupply route.
+
+Reproduce the restoration policy with `RESTORE=1 MIN=240 KITS=sword EVIDENCE=/tmp/idlewick-regional.json node scripts/review-opening.cjs` against the packaged build. Progression times exclude menu reading and are neither a player average nor a promise.
+
+The later 180-minute replay with standard arrows in Saltmere and training guidance based on the next Combat level reached Grubnash at 19½ minutes, restored the market at 28½, unlocked Scholarship at 49, defeated Old Tusk at 131½, restored the jetty at 133 and turned in Crab Cull at 139. It was training for Barnacle when the run ended. The 82½-minute reward gap persists and remains the priority for the next pacing pass.
+
+#### Reward gap fix and three-kit replay (Claude, 26 Nov 2026)
+
+**The fix** (`js/boss_checklist.js`, `Q.regionalChallengeStep`). While a hero trains for a region boss, Home offers one of the region's two existing challenge mini-bosses. It does so once that challenge's Combat requirement is met and the battle forecast wins at least 60% of the time. The step accepts the challenge's quest, studies the creature in the Field Guide, then challenges it.
+
+- **Mossbarrow:** Roots in the Orchard pays 400 coins and the Rookmother pays 650, each with a first-victory iron piece.
+- **No changes:** nothing new was added and no boss stats or XP changed.
+- **Claiming:** a won challenge's reward is offered first on Home. The first replay of this change left both quests unclaimed until that was fixed.
+
+**The replay.** `RESTORE=1 MIN=300 KITS=<kit> node scripts/review-opening.cjs` against the packaged build, seed 19, with no granted progress. Times are simulated minutes, not player averages.
+
+| Milestone | Sword | Bow | Staff |
+| --- | ---: | ---: | ---: |
+| Grubnash defeated | 20 | 23½ | 31½ |
+| Market shelter restored | 29 | 32 | 42½ |
+| Scholarship unlocked | 50 | 50½ | 61½ |
+| Gnarlroot (Roots in the Orchard) | 52 | 65½ | 104 |
+| Rookmother | ≈72¹ | 109 | 160 |
+| Old Tusk defeated | 115½ | 139½ | 222½ |
+| Saltmere jetty restored | 117 | 141 | 225 |
+| Crab Cull | 123½ | 146 | 231½ |
+| Saltmere challenges | not attempted² | 237, 241½ | not reached |
+| Barnacle defeated | — | 262 | — |
+| **Longest gap, Scholarship to Old Tusk** | **43½** | **43½** | **62½** |
+
+¹ The Rookmother quest was still locked when the Sword hero beat her at Combat 16. The victory and its iron platebody counted, but the quest did not.
+
+² The Sword hero accepted and studied the Brinemaw, but its forecast never reached 60% before minute 300. It trained for Barnacle from minute 123½ to 300 with no further reward beat.
+
+**Before this change,** the Scholarship-to-Old-Tusk gap was 82½ minutes for Sword. It is now within 60 minutes for Sword and Bow. Staff is 2½ minutes over, between the Rookmother and Old Tusk.
+
+**Still open (hours three to five):** after Crab Cull, the Sword and Staff routes have no reward beat until the five-hour cut-off. That is 176 minutes for Sword and 68½ or more for Staff. The Saltmere challenges are offered, but they wait for a 60% forecast. Lowering that threshold, or offering a Saltmere project or Field Guide step in this stretch, is a design decision. Boss stats and XP curves are unchanged.
+
+##### Final replay, after the follow-up restorations (26 Nov 2026)
+
+Changes since the replay above:
+
+- **Follow-up restoration:** after 30 minutes of game time without a reward, Home offers one of the town's existing restorations, if every material can be had now and the whole cost is affordable. Supply-shelf items are routed to, never bought by the route, and carry-limited items go in rounds. This step comes ahead of another try at a challenge.
+- **Saltmere challenges:** offered from a 50% forecast.
+- **Ability step:** an unusable ability is now swapped from Home.
+
+| Milestone | Sword | Bow | Staff |
+| --- | ---: | ---: | ---: |
+| Grubnash defeated | 19½ | 23½ | 34½ |
+| Scholarship unlocked | 47 | 51 | 58 |
+| Windmill restored (follow-up) | 60 | 64½ | 77 |
+| Granary restored (follow-up) | — | — | 110 |
+| Gnarlroot | ≈52³ | 69 | 116½ |
+| Rookmother | 79 | 111½ | 156½ |
+| Old Tusk defeated | 111½ | 142 | 168½ |
+| Crab Cull | 118½ | 148½ | 175½ |
+| Saltmere challenges | 214, 217½ | 187, 209½ | — |
+| Barnacle defeated | 257 | 241½ | — |
+| **Longest gap before Old Tusk** | **32½** | **42½** | **40** |
+| Longest gap overall | 95½ (Crab Cull → Brinemaw) | 42½ | 124½ after Crab Cull (run ends) |
+
+³ Gnarlroot does not appear as a milestone in this Sword run. It was beaten before its quest was taken.
+
+**Still open after Old Tusk.** The Sword route's Saltmere stretch depends on winning the Brinemaw at a 50% forecast. Across runs it measured 41, 59, 92, 95½ and 107 minutes. None of Saltmere's restorations can be offered to that hero, because the smokehouse needs palm logs at Woodcutting 27 and the Sword hero is at 8. Ask before changing boss or challenge stats.
+
+## docs/part-b-quest-guide.md
+
+### Part B · Quest-led guidance
+
+- Home shares the current main chapter with the quest journal and shows its actual counts. Optional Mabel objectives keep their own label. Preparation is still explained when the selected quest involves a boss or the player lacks food.
+- The existing campaign chain is derived from the road bosses' quest prerequisites, with First Steps first. Main skill-teaching quests use the same active-quest limit. Existing saves with several accepted main quests retain their objective counts. The later quests wait and resume in order as each chapter is claimed.
+- The opening's patrol action now selects Goblins explicitly, even if a Mudling fight is running. The selected action changes before a new target is started. General Continue keeps the existing exact objective routes.
+- Campaign rewards retain existing contents. A next delivery receives up to three of its required item, a next harvest receives seeds where available, a crafting objective receives flax for string and a fight receives bread. That gives the next chapter part of its material cost.
+- Skill teaching is available through the existing **How to use** button on the relevant page. Unlock reveals and story scenes can still appear as before, with the lesson available when the player asks.
+
+The focused browser check exercises the two actual First Steps actions, single active main-quest acceptance, the patrol switch with a running fight and the preserved progress from an older multi-quest save. It also checks on-demand Help and four 390px layouts. The longer boss and regional pacing walkthrough remains a separate check.
+
+## docs/part-b-skill-unlocks.md
+
+### Part B · Starter skills and requirements
+
+The default desktop skill rail and phone picker show learned activities. Fishing, Woodcutting and Cooking are usable immediately. Cooking recipes still need their ingredients discovered and held. The Combat area is separate. The **Locked skills** button opens the separate Skills screen with one visible requirements group. Settings → Gameplay → Story & learning → **Hide the introduction** skips guidance while still requiring earned skill access. This follows the owner's instruction to keep collapsed menus out of the game.
+
+| Skill or activity | How it becomes usable | What it teaches |
+| --- | --- | --- |
+| Fishing | Starter activity | Catch the first ingredient for Cooking. |
+| Woodcutting | Starter activity | Collect timber for construction and equipment. |
+| Cooking | Starter activity, with discovered ingredients required per recipe | Turn Fishing output into useful healing. |
+| Combat styles, Defence and Health | The style areas and starter kit stay available. Before a fresh hero's first fight, use one log to finish the equipped starter weapon and cook a serving. | Prepare a weapon and food before starting the patrol. |
+| Mining | Chop 10 logs and own a pickaxe. A pickaxe is available from Brannoc's quest or the shop. | Build from the first gatherable material towards metal equipment. |
+| Farming | Hero 5, chop 15 logs, and spend 5 potato seeds. | Use timber and seeds to establish a crop patch. |
+| Crafting | Complete Needle and Thread. Deliver 10 flax fibres and 5 logs. | Turn Woodcutting supplies into cord and crafted gear. |
+| Smithing | Complete The Cold Forge. Mine 10 copper and 10 tin, and deliver 20 logs after Brannoc's pickaxe quest. | Combine Mining and Woodcutting inputs into metalwork. |
+| Hunting | Chop 20 logs, hold 3 wooden traps, and reach Combat 8. The traps are kept. | Turn crafted equipment into field supplies. |
+| Carpentry | Make 5 crafted items and keep a handsaw. | Use manufactured tools to turn raw wood into planks. |
+| Beastmastery | Hunting 3, 3 held wooden traps and Combat 10. | Use experience in trapping before raising companions. |
+| Exploration | Catch 25 fish, chop 25 logs and visit Mossbarrow. | Use the early skills and follow the first opened road. |
+| Thieving | Complete The Light-Fingered Stranger. Visit Mossbarrow, deliver 5 cooked herring and defeat 3 haunted scarecrows. | Bring a meal and prove readiness for riskier activities. |
+| Scholarship | Hero 12 and 8 distinct creatures studied. | Apply discoveries made through encounters. |
+| Herbalism | Farming 10 and 20 harvests. | Develop crop production before brewing. |
+| Enchanting | 30 crafting actions and 20 smithing actions. | Improve an item after learning the two equipment disciplines. |
+| Sailing | Visit Saltmere and keep a skiff. | Build the skiff on the ship screen from Carpentry's planks, then start voyages. |
+
+The opening assembly uses the selected kit without creating an extra tradeable weapon or changing its stats. Existing saves retain effective unlocks and resume their existing activities. An earned skill with positive XP is retained during validation even when its threshold changes. The starting preparation rule is stamped only when a player creates a new hero through the title screen.
+
+`tests/opening-skill-gates.cjs` checks the real title screen, exact first unlock, weapon and food preparation, legacy skill XP, the navigation setting and 390px layout. `tests/regression.cjs` checks the prerequisite graph and save handling.
+
+## docs/part-b-verification.md
+
+### Idlewick Part B
+
+Part B started from main commit `036ecef`. The work was developed in pull request #7 and prepared as a main-branch handoff. All gameplay observations below came from automated runs and controlled fixtures. Human playtesting follows this implementation pass.
+
+| Task | Changes | Main source and evidence |
+| --- | --- | --- |
+| 7 · Baseline | Recorded the opening, all three starter choices and the return flow before changing them. The legacy walker could stay in a Mudling fight when its next objective required Goblins. | `scripts/play-first-hour.cjs`, `scripts/review-return-layout.cjs`, [baseline evidence](part-b-baseline.md) |
+| 8 · Skill unlocks | Fishing, Woodcutting and Cooking are open on a fresh hero. The skill summary keeps locked skills and their exact requirements visible. Older heroes keep trained skills. A fresh hero finishes their chosen starter weapon and cooks a meal before combat. | `js/opening_preparation.js`, `js/shell.js`, `js/state.js`, `tests/opening-skill-gates.cjs`, [skill rules](part-b-skill-unlocks.md) |
+| 9 · Guide | One active main chapter, one current objective and exact combat/quest routes. Quick help opens on request. Existing progressed chapters queued by the migration retain their counts. | `js/campaign.js`, `js/experience.js`, `tests/campaign-opening.cjs`, [quest guide](part-b-quest-guide.md) |
+| 10 · Return | One Welcome Back digest lists gains, rates and stop reasons. Its decision count opens Activity. Full-speed offline progression counts up to 24 hours. | `js/ui_pages.js`, `js/ui_plan.js`, `js/engine.js`, `tests/offline-digest.cjs`, [offline report](part-b-offline.md) |
+| 11 · First regions | Approved market and jetty routes use reachable supplies, and the patrols mix gathering/preparation with fighting. Boss previews show counter, current max hit and carried healing. Campaign suggestions now route directly to usable recipes and account for arrows or runes. Boss stats are unchanged. | `js/campaign.js`, `js/journey.js`, `js/ui_plan.js`, `tests/regional-preparation.cjs`, [pacing map](part-b-hours-3-to-5.md) |
+| 12 · Rewards | Routine activity goes into the bell with per-category settings. Item gains use a named count summary, at most one per minute of game time. Genuine unlock reveals are opt-in and automatic reveals leave an open dialog alone. Reach Level X is available while an activity is running. | `js/fx.js`, `js/engine.js`, `js/story.js`, `tests/progress-digest.cjs` |
+| 13 · Home | The village, running or stopped task, one goal, coins and up to one flag are on Home. Activity & goals keeps detailed journey, suggestions, lock requirements and return notes. Guide leads to Field Guide and Museum, Combat leads to Trial Tower, and the toolbar opens Settings. | `js/hearthside.js`, `js/ui_core.js`, `css/hearthside.css`, `tests/part-b-systems.cjs` |
+| 14 · Buying and selling | Visible stat deltas on gear and inline quantities for regular Buy stock. Backpack and bank keep search, tabs and automatic ordering. Sell junk quotes the count and total in one confirmation, then rechecks for protected items. Permanent upgrades and recovered rare loot retain their one-purchase controls. Regular consumable stacks can overflow to the bank. Explicit stack limits constrain Buy Max. | `js/engine.js`, `js/meta.js`, `js/ui_pages.js`, `js/ui_extra.js`, `tests/part-b-systems.cjs` |
+| 15 · Restoration | The scene changes permanently when every named bundle for its site is delivered. A completed bundle pays one loaf. Well timber accepts plain or oak logs, inn supper shrimp or sardines, and market canvas flax or wool. Supply labels appear in inventory, stock and loot. A restored village accrues one coin per five minutes with no stored cap. | `js/journey.js`, `js/state.js`, `tests/part-b-systems.cjs` |
+| 16 · Return and accessibility | Three optional errands draw from separate skills. Each pays independently, and an unfinished day rolls over silently. The existing Museum keeps its permanent set bonuses. There is no streak and no outside-game notification sender. Browser saves retain the last verified copy and allow copy/paste transfer. Desktop keeps its existing atomic file writer. | `js/daily.js`, `js/state.js`, `js/settings_layout.js`, `tests/part-b-systems.cjs`, `tests/desktop-storage.cjs` |
+
+#### Verification boundaries
+
+- The notification-only 60-minute controlled run used seed 7, with 12 minutes fishing, five cutting logs, eight cooking and 35 fighting goblins. The two end-state records matched for all item counts, coins, experience, kills and stats after restoring the sunken-chest roll. This checks the notification change independently of the campaign and balance changes.
+- The 390px test checks the Home information units, Home controls, Home text scaling and panel contrast in both themes, plus horizontal fit in Shop. Several compact legacy controls still fall below the proposed global minimum, including the skill rail. Seventeen 48px rows cannot fit in a short desktop window alongside its header and Combat while keeping every row visible. The whole-game contrast and scaling audit remains open.
+- Main remains the delivery branch. Steam Deck, native macOS and Windows behavior and Steam Cloud remain outside the verified scope.
+
+#### Measured sample
+
+The scripted browser opening recorded 259 events in its first 60 in-game minutes, including 60 named loot summaries and four story dialogs. Two of those dialogs opened in the first five minutes. Routine levels opened zero dialogs. The development brief's earlier baseline recorded 272 events, 183 loot notes and nine dialogs, six in the first five minutes. The separate seeded engine comparison is the controlled reward-parity test.
+
+The 390px Home audit measured 18px body text, 36px in the doubled-text test, no horizontal overflow, and no undersized Home buttons. Panel text contrast measured 12.5:1 in light and 10.9:1 in dark. These measurements cover the scoped surfaces described above.
+
+The main regression suite has 122 checks. The standalone artwork and desktop-save checks passed. Browser walkthroughs passed for starter unlocks, exact quest routing, regional preparation, four offline durations, quiet routine rewards, exact level stops and the combined Home, Shop, restoration and save-string checks. The wider browser suite still has failures in older fixtures and layouts. Treat this as a development checkpoint and triage those failures before a release. The hours-three-to-five map records the remaining reward gap and the automated route from a fresh hero to Saltmere.
+
+## docs/part-b-offline.md
+
+### Part B · Offline progress and return digest
+
+Away time counts at full speed up to 24 hours. Counted time and the cap are shown in the Task plan, Gameplay settings and the return digest. Continue dismisses the digest and leaves a surviving task running. A task that stopped for lack of materials gives its actual stop time and missing ingredient.
+
+The return digest shows combined XP and coins first, then actual task-level gains, earned levels and XP per hour. Quest progress comes from the same helper as Home. Pending encounters remain in Activity and appear as one count link. The Task plan estimates XP, output and supply duration where the current task has stable rates. For variable encounters it describes the uncertainty.
+
+The included browser test creates independent fresh fixtures, reloads through the actual Continue button and asserts both the rendered digest and the resumed or stopped state. A 32-hour absence counted as 24 hours. The six-hour cooking fixture ran out of raw shrimp and stayed stopped. None showed a separate decision card. All matched current quest state and fit their viewport.
+
+| Absence | Counted | Local time to rendered digest |
+| ---: | ---: | ---: |
+| 1 hour | 1 hour | 1.7 s |
+| 6 hours, limited cooking supplies | 6 hours | 0.6 s |
+| 12 hours | 12 hours | 3.9 s |
+| 32 hours | 24 hours | 6.4 s |
+
+The durations above are from one local headless Chromium run and include the browser's navigation and rendering overhead. Core regression checks also passed. Target hardware performance and a human return session remain unmeasured.
+
+## docs/skill-connections-review.md
+
+### Skill and system connections — 17 November 2026
+
+**Implementation follow-up:** the approved connections are now implemented; see [cross-skill-update.md](cross-skill-update.md) for shipped rules, examples and evidence. The assessment below preserves the pre-change baseline, not the current catalogue.
+
+Design review of the current base game, including the implemented tool/weapon ladder. Recommendations below are **not new live rules**. This supersedes stale baseline statements in skill-minigames-proposal.md (fieldwork has already moved to Hunting, crafted traps exist, guilds are optional quests, and finite workers already work).
+
+#### Findings from the current implementation
+
+- The 21 skills already have a strong resource spine: Mining → Smithing → tools/weapons; Woodcutting → Carpentry → furniture/boats; Fishing/Farming → Cooking → combat and companion training; Crafting → traps → Hunting/Beastmastery. Preserve these.
+- The live recipe catalogue has **no recipe outputting runes or animal feed**. These are gaps in player-made supply, not claims that the items are unobtainable: shops, drops and existing local supplies provide alternatives. Arrows already have metal-backed batch recipes; do not invent that link again.
+- Exploration currently earns XP for first creature victories and first town visits and presents a regional completion summary. It has no comparable active production/preparation loop. First-kill XP also ties creature discovery to fighting rather than observation.
+- Herbalism's five current potions are unlocked by Scholarship research; successful brewing grants a flat 12 Herbalism XP. Its own levels currently have less influence over which useful preparation the player can make than its research prerequisites do. It should not become a second compulsory research grind.
+- Secondary woods are thinly used. For example, birch has no ordinary recipe consumer in the loaded catalogue, although it has quest/project uses. Ash and gloomwood each feed one shield recipe and no ordinary project. These are targeted examples, not proof the materials are completely useless. A low recipe count is not inherently bad: copper's single smelting route fans out into many bronze products.
+- Many fish feed their own cooked version. That remains a legitimate useful chain; every fish does not need five direct recipe consumers. Extend meal roles where that creates a reason to choose, rather than padding recipes.
+- Enchantments are attached to item IDs; the more frequent weapon ladder makes investment in a soon-replaced weapon a concern. Any reclaim/refit feature must respect this existing storage model and remove the source enchantment before giving transfer value.
+- Existing connections that must not be pitched as new: charcoal from wood Guide progress; shrimp healing broth; wheat-and-milk bread batches; cooked-food companion training; farmhand Guide credit; finite worker targets; restored-building supply shelves; role-specific companions and distinct tower counters.
+
+#### Every skill: useful next connection
+
+| Skill | Existing role | Recommended addition or refinement |
+|---|---|---|
+| Fishing | Fish for meals; Guide discoveries; Sailing speed support | A few optional bait recipes use common farm produce or herbs to bias known catches. Default fishing remains productive and reliable. No constant bait swapping. |
+| Woodcutting | Logs for handles, shields, charcoal, planks and restoration | Give underused woods identifiable jobs: birch for light frames/tackle, ash for handles/bow components, selected late woods for specialist fittings. Reuse outputs before creating resin/bark inventories. |
+| Mining | Metals for equipment; minerals for skill charms; gems | Existing quartz can support rune production; selected existing minerals can support a small number of workbench/ward recipes. No extra ore tiers required. |
+| Thieving | Coins plus target-specific extra loot | Optional stolen plans, route notes or supply caches can reveal alternative recipes or shortcuts. Provide legitimate Exploration/Scholarship alternatives; do not force theft to restore the village. |
+| Farming | Crops, livestock, ingredients and Guide progress | Make batch animal feed from existing grain/vegetables. Add permanent irrigation/feed-storage improvements using Carpentry and Smithing, rather than daily maintenance. |
+| Cooking | Healing food, discovered buff recipes, companion training | Extend existing meal/buff infrastructure with a small selection of journey rations and useful specialist meals. Fish, crops and livestock should combine. Keep ordinary healing meals viable. |
+| Smithing | All tool families and ordinary melee equipment | Forge durable hinges, reels, springs and reinforced fittings for farm/workshop/boat improvements where a real new capability needs them. Avoid mandatory component chains on every existing recipe. |
+| Crafting | Traps, ammunition, jewellery, ranged/magic assembly | Produce batch bait, field kits and basic rune supplies using existing materials. Keep metal-backed arrows and crafted traps; do not create parallel ammunition or trap systems. |
+| Magic | Staff combat and alchemy | Give players a self-made rune supply, shared with Enchanting, alongside the reliable shop. Start with the existing generic rune, not six new elemental currencies. |
+| Scholarship | Permanent studies, potion knowledge and repeatable notes | Optional practical studies can use existing Guide records plus samples to reveal bait, fitting or ration recipes. Guide evidence is a requirement, not a new spendable research-token inventory. |
+| Melee | Automatic weapon-family combat/counters | Let existing crafted weapons, meals, known weaknesses and companion roles produce clearly explained alternatives. No extra melee crafting screen or repeated attack prompts. |
+| Defence | Mitigation and protective abilities | Connect optional wards/remedies to the existing readable enemy specials; preserve equipment, food and ability alternatives. No mandatory ward for each boss. |
+| Ranged | Bows and metal-backed arrows | Strengthen production planning: exact arrow batch targets and a clear reserve estimate before long fights. Special arrows can wait until ordinary supply is comfortable and existing counters prove insufficient. |
+| Health | Endurance and recovery | Cooking/remedies should cover different situations through existing food/auto-eat/emergency-heal rules. Do not turn Health into a separate management minigame. |
+| Hunting | Automatic field traps, optional known-material focus, quarry | Optional bait can affect haul composition or trap durability, rather than add a second capture gamble. Already-crafted precision/padded/Rune traps are the foundation. |
+| Exploration | Regional visits/first discoveries | Add finite survey projects: select an eligible place, prepare once, observe one real task and record a chart. Charts open optional fishing spots, fieldwork leads, Sailing destinations or story discoveries. They do not replace boss road gates. |
+| Herbalism | Five potions plus existing healing/haste/might/fortune/scholar effects | Add optional bait blends, calming preparations or wards using crops and known wild ingredients. Make several recipes respond to Herbalism levels themselves; keep Scholarship as advanced knowledge rather than a duplicate gate for every bottle. |
+| Enchanting | Five rune/gem ranks on equipment | Offer a carefully costed refit/reclaim when replacing gear. Later optional patterns can trade an offensive benefit for protection or utility; avoid stacking them on top of every current bonus. |
+| Carpentry | Planks, boats, furniture and some tool/trap inputs | Build permanent farm irrigation/feed storage, a useful field-kit frame and workshop fittings. Each should provide a visible lasting function, not another generic percentage. |
+| Sailing | Five boat tiers and nine voyages with mixed cargo | Add optional chart-led destinations and a small set of durable cargo/provision choices. Reuse existing voyages and boats; supplies should improve a run, not be required before every departure. |
+| Beastmastery | Egg expeditions, cooked-food training, combat bonds and assigned roles | Let crafted training equipment or optional calming preparations offer noncombat ways to develop companions. Respect the existing curated roster, 10-level bonds, no decay and guaranteed capture-track fallback. |
+
+#### Recommended order
+
+1. **Complete player-made supplies:** rune production and farm feed, using existing resources/skills. Keep shops as fallback. Model starter stock duration, consumption, output per batch and gold/time costs together; never make a material-backed rune recipe cost runes to unlock itself.
+2. **Give Exploration an output:** a finite regional survey → practical chart/lead → a new optional activity using the current task/quest/journal infrastructure. Pair the first example with an existing Willowbrook/Mossbarrow thread. Chart access must not depend on a destination that requires that same chart.
+3. **Give Herbalism its own useful progression:** a few level-earned preparation recipes with distinct purposes. Clarify the Herb skill versus the Scholarship research also named Herbalism. Avoid requiring a potion before the player can unlock its own production.
+4. **Make Farming/Carpentry a lasting loop:** grain → batch feed; timber/metal → permanent irrigation or storage; output → Cooking/training. No crop spoilage, animal neglect penalty or repair chore.
+5. **Protect investment in equipment:** refit/reclaim under Enchanting before adding many more temporary gear sinks. Test duplicate copies, source removal, same-ID items, sell/rebuy, save failure and offline state; no value duplication or automatic spending.
+6. **Add selective depth:** known-target bait, mixed meals, optional Thieving plans and tower/museum/guild leads after the first five prove useful. Do not introduce everything at once.
+
+#### Other systems
+
+- **Village restoration:** keep supplies/standing and visible scene changes. A forge, kitchen or boathouse can offer a themed optional commission or permanent facility upgrade. Essential crafting must not require repairing a building that needs its own locked product.
+- **Housing:** workshop/farm improvements can live in existing furniture/project interfaces. Do not introduce a second town-building system or another workstation currency.
+- **Workers:** keep finite output targets. A rune/arrow/feed plan may calculate missing gatherable inputs and link to eligible workers; it must not silently auto-smelt/craft or spend their output.
+- **Bestiary/Guide:** let understanding reveal optional practical recipes and preparation advice. Reward records already earned; never require rare encounter completion before ordinary advancement.
+- **Museum/collections:** exhibit completion can reveal a rumour, variant recipe or cosmetic. Preserve optional status; no mandatory museum power for combat.
+- **Towers:** memorable specialist prizes and optional recipe leads are appropriate. Core rune supply, stronger basic traps, regional roads and normal equipment must remain obtainable without tower completion.
+- **Mastery guilds:** optional signature projects can combine a mastered skill with one or two neighbours. Titles/cosmetics and a convenient alternative recipe are safer than exclusive essential power at level 99.
+- **Quests/story:** introduce each connection through a short practical request and visible result, using existing characters and objective routes. Side requests stay in-card; only main quests receive conversations. Every accept action remains “Accept quest”.
+- **Interface:** use existing contextual source/use routes, requirement tiles, worker targets and journey pins. Show the output's useful destination and actual missing ingredient. No new global tracker or notification stream.
+
+#### Integration rules for a first slice
+
+Implement one complete chain at a time. Trace fresh unlocks and sources, real consumption/output, shops, quests, Guide, workers, online/offline, forecasts and saves together. Keep common supplies available across ordinary play; region-specific materials should mark a meaningful rare opportunity. Preparation happens before a run, runs automatically and has a clear result. No mandatory timed clicks, spoilage, durability maintenance on all gear, daily streaks or per-skill currencies.
+
+This review uses source inspection and a loaded-catalogue consumer scan, not human playtesting. The scan counts direct recipe/project/research consumers; it does not count every quest, dynamic drop, sale, museum entry or transitive use. No balance or gameplay changes were made by the review.
+
+## docs/skill-minigames-proposal.md
+
+### Skill identities and later progression — design proposal, 16 November 2026
+
+Status: recommendations requested by the player, not implemented gameplay changes. Icon-led navigation and visual hunting stages are already implemented separately. New trap odds, recipes, specialisations and skill loops below need a coherent design/balance pass before implementation.
+
+#### Baseline findings
+
+- Wooden-trap fieldwork currently belongs to Beastmastery, while Hunting primarily recommends quarry and starts ordinary combat. Their identities overlap.
+- Companion expedition traps already have three tiers: Basic (40 coins, 1 hour, 40% common/10% rare), Iron (120 coins, 2 hours, 60%/30%) and Rune (boss-drop item, 4 hours, 80%/60%). Five misses guarantee the next attempt. Higher per-attempt odds plus a longer duration are not automatically better progression; compare expected captures/tracks per real hour including that guarantee, input costs and check-in frequency.
+- Rune traps are currently rare boss drops; the higher trap tiers are weakly connected to crafting. Crafting/Smithing/Carpentry should provide meaningful equipment choices for this loop.
+- Sailing already has five boat tiers opening different voyages: preserve this useful capability progression.
+- Enchanting has five gem/rune ranks; later choices should alter equipment function or role, with clear costs and reversible decisions.
+- Scholarship already has permanent studies and repeatable field notes. Evidence-driven projects should improve what the player can understand or attempt.
+- New guilds currently provide finite practical quests, personal titles and seals. They need optional specialist projects/recipes to become a deeper endgame, while preserving the value and accessibility of ordinary progression.
+- Workers already support finite jobs and stop wages at completion; extend that planning interface rather than creating a second automation menu.
+
+#### Shared model
+
+Prepare → choose an approach → visible stages → useful result → new capability. Decisions happen before a run; saved plans and automation keep the game relaxed. Avoid mandatory repeated timing clicks, expiring windows, resource spoilage, an extra currency per activity and requiring every skill for every recipe. Existing tasks continue during navigation. Each skill should draw on two or three useful neighbours.
+
+#### Skill identities
+
+| Skill | Proposed decision/loop and later capabilities | Useful neighbours |
+|---|---|---|
+| Fishing | Read water signs, select depth and bait, run a fishing plan. New equipment opens water layers, shoals and selective catches. | Crafting tackle; Herbalism bait; Cooking outputs. |
+| Woodcutting | Inspect growth, plan a cut and choose useful parts to retain. Ordinary trees complete through reliable hits; later tools support bark, resin and precision timber. | Smithing axes; Carpentry timber; Herbalism resin. |
+| Mining | Inspect a seam, choose an extraction path and sort the haul. Reliable baseline extraction; later tools open branching veins and selective mineral recovery. | Smithing picks/supports; Enchanting detection; Scholarship surveys. |
+| Thieving | Observe a route, choose distraction/entry/escape, save the plan. Later jobs use social access, disguises and specialised targets. | Crafting disguises; Exploration leads; Herbalism preparation. |
+| Farming | Arrange a bounded farm, rotate crops and choose feed/companion planting. Later progression opens new sustainable farm layouts and useful outputs. | Carpentry irrigation/pens; Herbalism soil treatments; Cooking feed/products. |
+| Cooking | Choose preparation and method for an intended meal role. Better kitchens/techniques open meals for healing, voyages or specialist commissions. | Fishing/Farming ingredients; Herbalism seasoning; Carpentry equipment. |
+| Smithing | Complete a commission through material, shape and temper decisions. Later work creates useful hardware and equipment roles. | Mining metals; Carpentry handles; Crafting fittings. |
+| Crafting | Assemble modular designs: frame, cord, trigger or lining. Later recipes create precision, durability or specialist access. | Smithing mechanisms; Carpentry frames; Herbalism bait. |
+| Scholarship | Combine actual field-guide evidence, compare a hypothesis and conduct a repeatable study. Unlock recipes, readable weaknesses and expedition opportunities. | Hunting observations; Mining samples; Exploration history. |
+| Hunting | Survey signs, track behaviour, select a field trap/bait and recover wild materials. New equipment opens creature behaviours and habitats. Keep this identity distinct from fighting and companion care. | Crafting traps; Herbalism lures; Exploration habitats. |
+| Exploration | Plan a route with supplies, choose an investigation and retain discoveries on a persistent map. Open shortcuts, rare habitats and story leads. | Carpentry field kit; Sailing coasts; Scholarship interpretation. |
+| Herbalism | Identify useful properties and choose a blend for a situation. Later work supports lures, remedies and specialised preparation. | Farming herbs; Exploration rare plants; Cooking processing. |
+| Enchanting | Arrange a small set of runes within clear constraints. Later choices alter an item's function: interrupt, protection, detection or specialist utility. | Smithing/Crafting bases; Mining gems; Scholarship patterns. |
+| Carpentry | Assemble functional blueprints and choose a useful configuration. New construction opens workshops, farm equipment, trap frames and boats. | Woodcutting timber; Smithing joints; Crafting fabric/cord. |
+| Sailing | Choose destination, cargo purpose, supplies and route. Boat upgrades open routes and cargo options; expeditions return useful discoveries or supplies. | Carpentry vessels; Exploration charts; Cooking provisions. |
+| Beastmastery | Read each creature's preferences and choose care/training suited to its role. Deep bonds unlock abilities and specialisations with distinct uses. | Hunting tracking; Farming feed; Herbalism calming preparation. |
+| Melee | Read the opponent, choose a weapon/stance and execute a saved opening plan. Later weapons change reach/rhythm/counters. | Smithing weapons; Enchanting effects; Scholarship enemy knowledge. |
+| Defence | Choose guard, interrupt or counter priorities against readable telegraphs. Later progression opens defensive strategies rather than only mitigation. | Smithing shields; Herbalism protection; Beastmastery support. |
+| Ranged | Choose distance, ammunition and target priority. Later bows/arrows support armour penetration, pinning and mobile opponents. | Crafting ammunition; Woodcutting bows; Hunting target knowledge. |
+| Magic | Build a short automatic spell sequence around known enemy conditions. Later spells allow useful combinations and support roles. | Enchanting runes; Herbalism preparation; Scholarship discoveries. |
+| Health | Prepare food, recovery and retreat policy for a planned encounter or expedition. Later progression improves endurance and recovery options. Keep it integrated with combat, not an extra screen. | Cooking meals; Herbalism remedies; Farming supply. |
+
+#### First complete slice
+
+Prioritise Crafting/Smithing/Carpentry trap components → Hunting signs and bait → clear set/wait/check/recover feedback → useful materials or companion lead → Beastmastery care and training. Preserve existing companions and earned trap stock.
+
+Suggested equipment roles: wooden snare for common fieldwork; reinforced trap for durability and larger quarry; padded live trap for companion expeditions; precision spring trap for selective targets; runic trap for late specialist behaviour. These are design roles, not approved final recipes/percentages. Existing boss-drop Rune traps can remain ready-made rewards if a crafting route is added.
+
+After that, strengthen Exploration/Sailing as an expedition loop, then production commissions and evidence-driven Scholarship, then guild capstone projects. Guild rewards should express a skill's identity through optional signature work, while essential functionality remains reachable before level 99.
+
+Acceptance: the player can explain the decision they made, observe their present stage, explain a later capability they are pursuing, and name another skill whose output helps. Human testing is still required; no engagement or retention results are claimed.
+
+## docs/story-and-restoration.md
+
+### Story, restoration and distinct farm workspaces
+
+#### Story delivery
+
+`js/story_data.js` defines scenes using existing quests, discoveries, villagers, town art and project states. `js/story.js` presents player-paced storyboards: animated town framing, the hero, character portraits, dialogue and visible decision buttons. All art reuses the original code-drawn pixel system. No video/image packs, AI artwork, new currency or parallel quest tracker were added.
+
+The opening connects Elder Wren's broken well, Mabel's supper, Orrin's patrol, the goblin satchel and Grubnash. Authored conversations and acknowledgements extend to later regional arrivals, boss aftermath and the existing adventure chains, including Silent Bells. Scenes remain short; extra history stays in the existing quests/People/Journal.
+
+A new event may offer an automatic scene. It waits for other dialogs and in-card quest reward reveals; it never pauses the main task. Only one pending scene is retained, with an unanswered priority decision protected from replacement by a routine conversation. Loading an advanced hero does not enqueue an old-scene backlog. Offline/forecast work never opens scenes. Story so far in Home → Journal provides paginated access to eligible scenes, replay and deferred decisions. Automatic playback can be disabled there.
+
+Space/Enter advance dialogue; Tab stays within its controls, and gameplay hotkeys cannot navigate or pause the task behind the scene. Skip, Escape and backdrop dismissal do not select a default decision. Completed scenes are recorded in the existing `S.seen`; decisions use existing `S.choices`. No save-version change. Older saves keep their progress, rewards and choices. A completed legacy decision quest with no recorded outcome cannot be claimed or rewritten from the archive.
+
+#### Decisions and consequences
+
+- After First Steps: explicitly choose the well/village or the goblin threat as the next Home goal. Both remain playable; normal destination controls still let the player change priorities.
+- After Grubnash: choose whether to stay and restore Willowbrook or make the next region the goal. This never automatically starts travel or work.
+- Discovery scenes delegate to `DQ.chooseDiscovery`, retaining their existing costs and rewards. The satchel's Attack/Defence XP versus coins, the traveller's meals and the anvil's ember core are real outcomes, not decorative buttons.
+- The ledger delegates to the original quest-choice system: Ilsa/warden's greathelm or Mother Silt/smuggler's knot, with the existing later dialogue. Claiming still uses the in-card reward reveal. Opening a ready quest decision from the Journal selects the quest first.
+- Replaying a decision shows its canonical response without spending supplies, changing the choice or granting rewards again. New priority decisions roll back on failed persistence and show an inline retry message.
+
+Home now offers the relevant goblin quest before further boss training, Mabel's cooking quest when available, and the tracked patrol once prepared. It never accepts a quest or changes the selected destination without a player action.
+
+#### Restoration feedback
+
+Every village/regional/relic project has an eligible scene after completion. The scene displays the actual code-drawn ruined and restored building side by side, the villager's acknowledgement and the project's existing permanent benefit. The town image uses the real updated project state. A local completion summary identifies the restored site and benefit, offers See what changed, and highlights its map marker. Reduced motion removes camera, reveal and marker animation. Older restored projects can be revisited from the Journal without paying again.
+
+#### Farm workspaces
+
+Desktop Farming has separate Crops & fields and Livestock & pasture workspaces, with distinct wheat/cow emblems and warm field/green pasture styling. Changes use a scoped native slide/crossfade, with a continuous-motion fallback and an immediate switch for reduced motion. Each shows only its own actions and matching supply panel; phones retain Fields/Pens/Seeds/Livestock section buttons. Crop tiles are capped at 120px height (100px on phones), and pen tiles at 150px (110px on phones). The current three-plot farm therefore no longer creates giant cards stretched to fill the screen.
+
+Owned plots/pens are paged independently of their purchase buttons. Pages use fixed Prev/current/Next controls, so future capacity cannot create an endless row of page numbers. Desktop capacity per page: 12 plots/6 pens, reduced to 6/4 at laptop widths; phones show 4/2. All owned seeds share a wider two-column palette without pagination; livestock market stock remains bounded separately. No new farming simulation, resource prices or capacity unlocks were introduced.
+
+#### Verification and evidence
+
+- `node tests/story.cjs`: 10 story checks for remembered goals, eligibility, failed-save rollback, save round-trip, existing discovery rewards, ledger branches, every project's scene/benefit, opening guidance, offline suppression and legacy completed decisions.
+- `node tests/story-ui.cjs`: actual default opening scene, task progress during dialogue, keyboard advance/navigation isolation and Escape, skip/replay, priority choice, in-card reward reveal, real well restoration with distinct before/after town and building art, ledger choice, anvil cost/reward, and reduced motion.
+- The browser matrix covers both themes at 1280×720, 1440×900, 1920×1080 and 390×844 with the current full farm. Explicit future-capacity fixtures also cover 32 plots/16 pens and multiple pages at laptop, desktop and phone widths. These fixtures do not change the real capacity/economy or represent normal progression.
+- Existing suites: 104 engine regressions; 25 Beastmastery checks; eight pixel-art checks; desktop storage; desktop/ultrawide fit; current UI interactions; first-use, bestiary, returning and older-save journeys. Focused older journey suites opt out of automatic story playback; story-ui exercises the default playback itself.
+- A real-browser, accelerated road-focused opening with no granted resources completed First Steps, Mabel's supper, Goblin Menace and the chief's quest within approximately 30 simulated minutes, encountering the satchel and post-victory decisions. Grubnash fell at approximately 18 minutes. The prior guidance-only run completed only First Steps across its hour. The bot was extended to interact with story controls and the existing tracked-patrol action; these are guidance checks, not a human playtest or a claim of enjoyment/retention.
+
+Human checks remain: story frequency versus relaxed play, whether players notice restoration changes, whether the priority decisions feel useful, and whether villagers/choices are remembered later. Windows/macOS packaging and real Steam Cloud validation remain separate release work.
+
+## docs/tower-view-concepts.md
+
+### Tower view alternatives — 16 November 2026
+
+Concepts only; the shipped tower view and mechanics are unchanged. All options retain the current five floors, sequential access, saved highest floor, replay and signature reward.
+
+- **The cutaway (recommended):** a compact cross-section of the local building. Cleared rooms light up; the next room is highlighted; unknown occupants remain silhouettes. A fixed encounter panel holds the next opponent, preparation and Enter. Strongest sense of place without adding menus.
+- **The expedition map:** five connected room stops, with a selected encounter below and the final reward beside it. Emphasises the short journey and reason to finish. Particularly suited to locations that do not look like literal towers.
+- **The encounter theatre:** large current opponent in a local interior, small floor strip and preparation beside the action. Gives combat art the most space and makes the next encounter immediate.
+
+Use existing code-drawn art and no AI imagery. Future implementation should connect the choice to live tower state rather than introduce branching routes, entry fees, random modifiers or a second progression system. The three interactive design previews live outside game source under /workspace/idlewick-concepts/tower-concepts.html.
+
+#### Selection and implementation
+
+The player approved The cutaway on 16 November 2026. It is now the game view in js/tower_cutaway.js, with subtle asynchronous whole-sprite idle breathing. The other alternatives remain concepts. Tower mechanics are unchanged.
+
+## docs/upgrade-expansion-proposal.md
+
+### Tool and weapon expansion — 17 November 2026
+
+Status: **historical proposal, superseded by the implemented base-game changes in [base-game-equipment.md](base-game-equipment.md)**. The tables below document the prior model; consult the new document and live recipes for final names, quantities, production levels and costs. This is base-game work, not an expansion or DLC.
+
+#### Decision
+
+Double the choices by inserting optional improvements between existing milestones, keeping the current strongest items and level-60 weapon milestone. Do not double the time required or make players buy every intermediate item. Keep commissions material-backed, hide acquired tools and use the existing permanent ownership ledger.
+
+The audit found one immediate progression problem: reinforced tools required iron from a later town. The live build now uses **25 copper ore** for the first commission, except the starter pickaxe, which remains coin-only so mining can begin. This is the only balance change from this proposal applied to the game.
+
+#### Proposed tool ladder
+
+Each row is optional. Prices are model candidates; percentages are total speed bonuses. Every family uses these same metal milestones. Names say what the tool is: for example **Mithril pickaxe**, **Steel fishing rod** or **Reinforced adamant axe**. Preserve existing item IDs and ownership when renaming or inserting tiers.
+
+| Speed | Gold | Material/grade | Smelted input |
+|---|---:|---|---|
+| 4% | 60 | Bronze | Bronze bar: copper + tin |
+| 8% | 120 | Reinforced bronze | Bronze bar: copper + tin |
+| 12% | 290 | Iron | Iron bar: iron ore |
+| 16% | 700 | Steel | Steel bar: iron + coal |
+| 20.5% | 1,600 | Reinforced steel | Steel bar: iron + coal |
+| 25% | 3,500 | Mithril | Mithril bar: mithril ore + coal |
+| 30% | 7,500 | Reinforced mithril | Mithril bar: mithril ore + coal |
+| 35% | 16,000 | Adamant | Adamant bar: adamant ore + coal |
+| 40% | 32,500 | Reinforced adamant | Adamant bar: adamant ore + coal |
+| 45% | 65,000 | Runic | Rune bar: runite ore + coal |
+
+All five families need a complete **Smithing recipe**, including rods and thief gloves. Forge hooks, reels, tool heads, buckles and other fittings from bars. Wood, string and leather can remain supporting inputs; no upgraded tool may bypass its mined-metal ancestry. Existing Crafting assembly recipes can remain alternative routes, but must include the corresponding forged metal and must not replace the required Smithing route. Use the current recipe system, discovery rules and acquisition ledger.
+
+A plain starter pickaxe must remain available before mining. Treat it as starter equipment outside the material-gated upgrade ladder, with a Smithing replacement route; do not require ore before the player can collect ore. Resolve the old free first-commission ID carefully when integrating, without removing earned bonuses.
+
+NPC commissions and self-production create the same item. Derive the metal requirement from one shared tier definition. A commission can accept the corresponding mined ores plus its service fee; a player Smithing recipe uses the bars they smelted. Never charge both the full ore equivalent and the same bars. Calculate raw ore equivalents through existing smelting recipes, including copper/tin and coal; the former flat 25-ore rule must be rebalanced against actual bar quantities and metal availability before enabling this ladder.
+
+#### Proposed ordinary weapon bridges
+
+Seven additions per family give fourteen ordinary bands at 1/3/5/10/15/20/25/30/35/40/45/50/55/60. Existing top-tier combat stats stay unchanged. Ordinary purchases, Smithing outputs and Crafting outputs use **material + grade + weapon type**, not unique legendary names.
+
+| Inserted style level | Material/grade | Bar input |
+|---|---|---|
+| 3 | Tempered bronze | Bronze |
+| 5 | Fine bronze | Bronze |
+| 15 | Fine iron | Iron |
+| 25 | Fine steel | Steel |
+| 35 | Fine mithril | Mithril |
+| 45 | Fine adamant | Adamant |
+| 55 | Fine rune | Rune |
+
+Examples: **Fine iron longsword**, **Fine steel dagger**, **Fine mithril warhammer**. Ordinary bows and staves retain wood/string and their current skill roles, with forged fittings/bands made from the corresponding bars. Their labels should make both function and metal tier clear; the model uses “Fine iron fitted bow” and “Fine iron banded staff” as working names. Modelled weapon bonuses/prices remain interpolated between existing neighbours. Exact values and required metal IDs appear in upgrade-expansion-model.json; recipe quantities and gates remain to be integrated.
+
+#### Rare weapons have earned identities
+
+Reserve names such as **Brinesong**, **Quiet Lantern**, **Last Toll** and **Ash Canticle** for special tower prizes, boss drops, rare loot or comparable earned rewards. These are a name bank, not newly granted rewards. Preserve existing named rare items and their sources. Do not add ordinary purchase, Smithing or Crafting routes to these weapons or quietly replace their drop tables. A named rare weapon can still depict metal construction without becoming generically forgeable. Ordinary crafted weapons remain a viable preparation route, not inferior filler that forces a rare drop.
+
+#### Evidence and limits
+
+Reproduce with `EVIDENCE=docs/upgrade-expansion-model.json node scripts/model-upgrade-expansion.cjs`. This is an isolated engine model: it does not add items to the shipped catalogue.
+
+At controlled Fishing 20, shrimp cycles move from 1,840 ms at the proposed 4% tool to 1,020 ms at the unchanged 45% cap. The model retains existing perks and speed floors. These are granted test states, not a new-player timing claim.
+
+Boss comparisons use 24 seeded forecasts per configuration, granted recommended combat skills, appropriate existing armour and abundant bread. Only the sword family was forecast. Grubnash averages 27.67 → 27.33 seconds; Old Tusk 58.5 → 53.5; Barnacle 50.33 → 47.83. The current top-tier encounters remain unchanged. Frostmaw is a warning against assuming stronger automatically means validated: average successful fights shorten, but the small sample changes from 24/24 to 23/24 wins as attack timing changes. Repeat larger samples and test food sustainability before enabling.
+
+Not yet established: natural resource and gold affordability, complete first-hour pacing, ranged/magic balance, all weapon weaknesses, crafting recipe placement, drop value, artwork differentiation or player enjoyment. A larger catalogue should be enabled only after those checks. The live copper correction already resolves a concrete reachability issue without importing this unfinished ladder.
+
+#### Implementation requirements
+
+Use an ordered catalogue rather than hard-coded five-tier loops. Preserve existing item IDs and permanent ownership when inserting rungs. Audit shop readiness, auto-tool selection, tool comparisons, saves, workers, recipes, discovery, field-guide perks, art and all simulations together. Every proposed item needs distinct code-drawn art and a real source/use before release. Do not sell placeholder clones or claim this model is the finished doubling.
+
+## docs/upgrade-purpose-audit.md
+
+### Upgrade purpose audit — 19 November 2026
+
+Owner rule: the thing being upgraded must provide a believable reason for its actual benefit. A physical speed upgrade, a teaching aid and a magical effect must not be described interchangeably.
+
+This pass covers all 21 shop skill/tool families (50 graded tools and 16 three-rank workshop families), their shared item information, and Scholarship upgrade names. Checked the skill-related house improvements too: reference books support learning, a workbench/anvil support production speed, organised tool storage supports fieldwork, and compost/feeding facilities support crop/animal production. No new mechanical effects, changed numbers, recipes, resource costs, gates or save IDs are introduced.
+
+#### Physical tools
+
+Every grade inherits its family's explanation, shown in selected shop details and item tooltips. Existing grade/material names and artwork remain.
+
+| Family | Actual effect | Physical explanation |
+| --- | --- | --- |
+| Fishing rods | Shorter catch interval | Balanced fittings and controlled line retrieval help land each catch. |
+| Axes | Shorter cutting interval | Cutting edge and secure handle remove wood with less wasted effort. |
+| Pickaxes | Shorter mining interval | Durable point and balanced head break ore-bearing rock efficiently. |
+| Thief gloves | Shorter thieving interval | Fitted fingers and reinforced cuffs improve control over pockets and locks; no claim of increased success chance. |
+| Hoes | Shorter crop-growing time | Improved soil preparation gives roots better access to air and water. Explicitly about growing time, not fictitious planting/harvesting timers. |
+
+#### Workshop ranks
+
+These retain their actual +3%, +6% and +9% skill XP effects at levels 5/25/50. The explanation describes learning through ordinary existing activities; no extra practice activity or minigame is implied. Timber, forged fittings and the existing metal inputs support these physical structures and guides.
+
+| Skill | Purchase | Why it improves learning |
+| --- | --- | --- |
+| Cooking | Practice cookware | Measures and even heating help teach temperature control. |
+| Smithing | Smithing patterns | Engraved patterns provide a reference for correct forging. |
+| Crafting | Pattern bench | Measured guides make accurate cuts and mistakes easier to recognise. |
+| Magic | Spell study stand | A steady focus and casting guides support learning from spells. |
+| Hunting | Track study kit | Casts and measuring guides teach recognition of animal signs. |
+| Beastmastery | Handling pen | A controlled space supports learning companion handling. |
+| Exploration | Survey kit | Calibrated measuring guides support learning through surveys. |
+| Scholarship | Study desk | Notes and references can be compared in one organised place. |
+| Herbalism | Herbal study bench | Labelled preparation guides support plant recognition and preparation. |
+| Enchanting | Enchanting bench | Etched guides and clamps support study of inscriptions. No separate Runework skill. |
+| Carpentry | Joinery templates | Measured templates help recognise mistakes in woodwork. |
+| Sailing | Navigation table | Charts and plotting instruments support learning from voyages. |
+| Melee | Melee dummy | Striking zones support positioning and control. |
+| Ranged | Archery targets | Aiming marks support learning from shots. |
+| Defence | Guard dummy | Marked angles support guard-position training. |
+| Health | Conditioning frame | Supported exercises develop conditioning through Health training. |
+
+Descriptions live with `D.SKILL_COMMISSIONS`; the shop uses the same purpose for every rank. Required previous ranks also use the updated names. Existing saved rank ownership is keyed by skill ID and continues unchanged.
+
+#### Scholarship corrections
+
+- Sharper Tools I–III → Efficient Fieldwork I–III. Its gathering-speed effect includes activities that do not involve a cutting edge; handling and work routines fit the real scope.
+- Better Bellows → Forge Heat Studies. The existing effect is Smithing XP, so studying heat fits it better than a hardware upgrade implying speed.
+- Spice Lore → Heat Control. The existing benefit reduces burnt meals, so the subject is temperature rather than seasoning.
+- Waste Not → Productive Methods. It grants occasional double output, not ingredient preservation. The description now says useful extra output explicitly.
+
+Other studies retain their names where their effects fit: packs add capacity, recognition studies reveal information/finds, weapon drills increase damage, battle plans reduce damage, and practical studies unlock their named recipes. Stable research IDs and prerequisite links remain unchanged.
+
+#### Boundaries and verification
+
+The earlier proposed selectable enchantments and material-preservation purchases are not enabled by this naming pass. Do not advertise them as shipped. No rebalance is necessary because engine effects and values have not changed.
+
+Use shop-skill-updates.cjs and its browser suite to exercise real purchases, saved ranks and rollback; regression plus ui-fit/ui-current are the delivery gates. Catalogue checks retain long-name, phone and both-theme coverage. The visual audit additionally opens all 21 families at 1280×720, 1920×1080 and 390×844 in both themes, verifies full labels and visible actions, and captures representative tool and workshop details. Screenshots grant level-35 test progress; they are not normal progression evidence.
+
+## docs/accessibility-audit.md
+
+### Accessibility audit (Part B, finished 26 Nov 2026)
+
+Run it with `EVIDENCE=out.json node scripts/audit-a11y.cjs` while the preview is running.
+
+#### What was checked
+
+- **Pages:** 13 core pages: Home, Activity, Quests, Map, Village, Hero, Guide, Shop, Combat, Fishing, Cooking, Skill levels and Settings.
+- **Viewports:** 390 × 844 (phone) and 1280 × 720 (short desktop).
+- **Zoom:** both viewports again at 200% browser zoom. The CSS viewport halves, giving 195 × 422 and 640 × 360.
+- **Themes:** both themes.
+- **Fixture:** a fresh hero.
+
+#### Results
+
+| Check | Result |
+| --- | --- |
+| Horizontal overflow at 390 × 844 and 1280 × 720 | None, in both themes |
+| Horizontal overflow at 200% zoom on the short desktop (640 × 360) | None |
+| Horizontal overflow at 200% zoom on the phone (195 CSS px) | 10–88 px on most pages (worst: Combat and Skill levels) |
+| Targets under 24 × 24 CSS px, before | 15 kinds |
+| Targets under 24 × 24 CSS px, after | 3 kinds |
+
+The phone-at-200% case is narrower than the 320 CSS px that WCAG 1.4.10 asks content to reflow to, so it is recorded here rather than fixed.
+
+#### Fixed
+
+- **Top bar icon buttons** (Home link, bell, mute) were 18 × 28 on phones. They are now at least 24 × 24.
+- **"Next · Lv" skill-page buttons** (`.sh-next-btn`) were 21 px tall. They are now 24.
+- **Other controls** were 20–23 px tall. On desktop they are now 28 design px, so they stay at least 24 CSS px at the 85% zoom floor. This covers:
+  - text links styled as links (`button.linkish`);
+  - settings switches (`button.tog`);
+  - theme buttons.
+- **Now card label at 1280 × 720:** its line height was tightened so a wrapped label no longer pushes the left column 2 px past the window.
+
+#### Open (recorded, not fixed)
+
+- **Map town markers** (SVG `g.mt`) are 16–17 × 14–28. Enlarging them changes the map art's scale. Each marker also has a full-size town button in the map's side list.
+- **Skill-page "Next · Lv" goal button** (`.sk-goal`) is 20 CSS px tall at the 85% desktop zoom floor. It sits in a fixed-height activity panel that `tests/ui-fit.cjs` keeps from scrolling, and Skill levels offers the same detail.
+- **Skill rail rows** are 34–35 design px each (29 CSS px at 85% zoom) on short windows, so all 17 rows stay visible as the owner requires. They pass 24 px. The owner's rule keeps every skill visible, so rows cannot grow to 48 px on a 720 px window.
+- **Contrast candidates.** The audit reads the nearest opaque background colour. It cannot see gradients, images or the town scenes behind text, so most results below 2:1 are text on gradient buttons or on pixel scenes. These need a visual check, not a colour change:
+  - primary buttons;
+  - town names on the map;
+  - the coin price chip.
+
+  Candidates near 3.4–3.9:1:
+  - `span.h-lv`, the top bar level badge;
+  - `i.hubdot.num`, the menu count dot;
+  - `span.choice-state`;
+  - `small.warn`.
+
+  (The light theme was removed on 28 Nov 2026; the game is dark only.)
+
+## docs/visual-audit-2026-11-27.md
+
+### Visual audit, 27 Nov 2026
+
+Three report-only browser audits of `main` (ae79f1e) covered every page and state the game reaches from a fresh hero and
+a mid-game fixture (every skill 30, three towns cleared, coins and materials), at 1440×900, 1280×720 and 390×844, in
+light and dark, with reduced motion and Settings → Reduce effects. Together they reported 84 bugs and 32 suggestions.
+This file records what was fixed on `claude/visual-audit`, what is still open, and the decisions that belong to the
+owner. Screenshots and simulations are evidence, not human playtests: sound, real-time feel and long sessions still
+need a person.
+
+#### Fixed
+
+Shop, skills and Hero
+- Backpack: the "a restoration needs this" house was drawn at the slot's full 48px over the item, hiding half the pack.
+  It is now a 20px corner badge (an ID-level pack rule had been overriding the badge size).
+- Shop → Sell: the same marker pushed "25 held" out of the fixed 170px card. On cards it is a corner badge with the
+  restoration's name in the tooltip.
+- Activity scenes: villagers stood in the mine, at the forge, on the hunting ground and on open sea once a town was
+  restored. Removed: backdrops have no bystanders, and townsfolk walk the Home and Village scenes instead.
+- Now card: "then <next task>" was hidden on desktop. It now shows on short windows and on the task's own page, where
+  it replaces "on this page".
+- Activity details at 1280×720 were cut off mid-line (a locked survey's reason, Smithing's stats). The scene gives up
+  its height first, then the details scroll inside the panel.
+- A fresh hero's route to the copper pickaxe landed on an empty shelf ("Available only" hid it). A route now pins its
+  tool on the shelf until the player picks another card or flips the switch.
+- Buy back drew its own header and moved the category row. It now uses the shared shop header.
+- Tool shelf: owned tiers disappeared after a purchase, so the selection jumped to the next tier under a "Bought"
+  label. Every tier stays on the shelf; owned ones read "✓ Owned" and stay selected after buying.
+- Work scenes: the hero's body rotated 2–5° while working, smearing its pixels. It now moves in position only; tools
+  still swing.
+- The target inside a work scene had an outlined route box around it. Scene pictures are no longer route controls.
+- Scholarship, Melee, Hunting, Exploration, Herbalism and Enchanting showed a placeholder dot as their icon in page
+  headers, the field guide and route chips. Every skill's pixel icon is now registered.
+- A disabled Queue next to a disabled primary looked usable. Disabled secondary controls fade their outline.
+- Recipe category tabs showed "Steel Lv 30" greyed out at Smithing 30. Tabs now say what actually locks them
+  ("Find Steel bar" or "Lv 50"), with the full reason in the tooltip.
+- "Restore Rekindle the village…": project names are already verbs, so the gate reads "Rekindle the village forge
+  first". The same fix applies to local supplies.
+- The hunting action read "Hunt ???" for unnamed animals. It now reads "Hunt".
+- The next-perk chip ran past the panel edge. It wraps.
+- Farming: "Harvest ripe crops" was the main action on an empty field. It leads only while something is ripe (live),
+  and planting leads when plots are empty and a seed is chosen.
+- Starter weapons are written in sentence case like the armour (Bronze sword, Wooden staff…).
+- Local supplies said "Requirements unmet". They now name the step.
+- Hero → Tools showed the undiscounted price. It now shows the shop's price after the Thieving discount.
+- The phone bottom bar used 12px labels and 11px counts. Both are now 13px.
+
+Combat
+- At 1280×720 the doll was cut at the waist and the Legs, Ammo and Weapon slots couldn't be clicked. The doll keeps its
+  own height; the two training buttons share a row, and on short windows the "Slot 3 · Combat 40" line moves into the
+  Abilities heading's tooltip. All eight slots are verified clickable.
+- The sixth creature in an area wrapped onto a clipped row and lost its Track button. The list of places now scrolls.
+- The killing blow and its "slain" flash landed on the next creature on a busy frame. The next creature now waits
+  until the blow has visibly landed and the fade has played; fight timing is unchanged.
+- The death fade copied the whole foe card into the toast layer, where it grew 2–3× and covered the Food panel and
+  pop-ups. It now copies only the sprite, at its drawn size, inside the stage, and is skipped while a pop-up is open.
+- Challenge in the Boss pop-up left the pop-up covering the whole fight. Starting any fight now closes the pop-up.
+- Phantom "hurt" sounds: forecasts scheduled them and they played for real. Fixed.
+- Trial tower floors used hunting-ground animals (a Lv 107 bear on Mossbarrow floor 1). Floors are the town's own
+  fighting creatures again. `TOWERS=1 node scripts/sim-bosses.cjs` gives identical results before and after: the sim
+  never loads the hunting roster, so it was always tuning these creature floors, and the game now matches it.
+- On phones the foe was drawn at 6× next to a 4× hero and spilled out of its frame. It is now 4×.
+- XP floats appeared while the arrow or spell was still in flight. They now wait for the impact.
+- The fighter stood tilted 2° at rest, which jagged its pixels. It now stands upright.
+- Unlock pop-ups opened over a fight you were watching, including bosses. They wait, and the bell keeps them.
+- With no food, defeat advice said "remove Second Wind". Food advice now comes first, and removing a heal is never the
+  headline tip.
+- Hover lifts on pack slots and pens used `transform`. They now use `translate`.
+- "1 stories completed" now reads "1 story completed".
+
+Home, Quests, Village, World
+- After time away, a long stop reason pushed rail rows under their 34px floor and Sailing off the window. The reason is
+  now two lines at most, with the full text in its tooltip.
+- Level-ups read "Experience bonus is now +-66%." The figure now matches the skill's own "+N% XP" chip, and nothing is
+  shown when there is no bonus.
+- Home's town scene was at 2.36×, 1.78× and 0.56×. It is now a whole-number scale (2× desktop, 1× phone) cropped by
+  its card, with the scene's own sky above it; the walkers follow.
+- Quest pictures not yet earned were invisible in the dark theme. They are now a light ghost.
+- The phone top bar cropped the hero portrait to its hair. It now shows the whole 48px face.
+- Story dialogue text touched its outline. It has padding now.
+- Home's accept button said "Meet Elder Wren". It now says "Accept quest", and the toast names the Current tab, not
+  "Active".
+- Requirement rows ("What you need") now have padding off their outline.
+- Title-screen fireflies ignored reduced motion. They hold still now.
+- The planning unlock pop-up said "Tap" on desktop. The wording now works on any device.
+
+Lines around things (owner, 27 Nov: "I despise seeing physical lines around things")
+- Nothing you can't click draws a border, ring or outline any more, and nothing inside a button does either: combat
+  chips, drops and the foe's damage tags, the box round the creature on the stage, the unlock pop-up's ring and ripples,
+  Welcome back's boxes, the bell's rows, the hero level badge, ringed menu dots, technique dots, quest-row portraits,
+  boss faces on the map, field-guide numbers, the ranch board's frame. Tints and soft glows show state instead.
+- Dark theme: locked silhouettes are pale shapes instead of black ones with a drawn edge.
+
+#### Still open (bugs)
+
+- Farming: the "Empty plot" label overlaps the soil sprite on short windows. The livestock icons look washed out.
+- Shop → Equipment: Bronze sword has no stat line, lock icons in cost rows are twice the size of the other cost
+  icons, and "Buy —" is disabled with no reason. Rare wares offers 1/10/100 for one-of-a-kind items. Cost rows need
+  gaps between the amounts.
+- Sailing: Gull Rock floats at the top of the sea scene, and survey-chart cards have no picture.
+- Enchanting has an unlabelled "0" tab. Carpentry's boat route points to the page you're on.
+- Smithing's anvil is drawn at 4× beside the 3× hero.
+- The item detail repeats the stat block, and its title is pale in the light theme.
+- The Now card grows by about 13px when a task starts, which shifts the rail.
+- Phones: the "Combat" card and an empty panel sit above the header on several pages; the Now card text is cut off.
+- Dark theme: tab icons are hard to see on dark green.
+- Combat: sounds play at the round tick rather than at the visible impact (`strike_sync.js` covers work only);
+  leftover "+XP" floats after a defeat; truncated ability names ("Second …"); the world-event pill covers the ability
+  slots; the boss victory scene repeats Wren's line and still shows "Grubnash · Ready"; the practice yard swings the
+  bow like an axe and draws the hay-bale butts as an arrow; drill pages have two tab rows; the "Your fighter" column
+  arrives about 80 ms after the page; `snapAll` rescans the whole page on every DOM change (a likely jank source).
+- Combat: in a town whose boss is already beaten, the Next boss panel is an empty box.
+- Village: after a delivery, the button under the pointer becomes a route chip; "Deliver 12" shows what you hold
+  rather than what's needed; "Collect proceeds · 0 coins" is enabled with nothing to collect; "Complete project" is
+  7px below the window at 1280×720.
+- The Settings segmented buttons use 13px text.
+- World events: after choosing, the only exit is still "Decide later"; "Track it · Lv 14" is enabled for a level-1
+  hero; unaffordable choices read "150 coins · Need 150 coins".
+- Bell history: the buttons for "Waiting in Activity" and "Items gained" open Home.
+- Quests: the page notice covers the tab row for 9 seconds; Daily errands hides the tab row.
+- Notes appear under a pop-up's dimmed backdrop. Coins jump in the top bar before the claim animation counts up.
+- The world map at 1280 shows region labels about 5px tall.
+- Quest-reward icons are 16px inside large discs.
+
+#### Owner decisions (27 Nov 2026)
+
+1. **Weapon names: decided.** Anything you can craft, buy, upgrade or get from a quest is named for its alloy or wood
+   (Iron sword, Runite dagger, Oak shortbow, Fine steel longsword). Named weapons exist only as rare drops. The 33
+   crafted and sold weapons that had fantasy names (Soldier's Blade, Starsunder…) now use their alloy names; the
+   named uniques were already drop-only. `tests/weapon-names.cjs` holds both halves.
+2. **Animals at your Hunting level: decided, no change.** They stay ??? until the first catch, even a chicken.
+
+#### Suggestions
+
+- Give Melee and Ranged technique cards real pictures instead of a 10px dot; make Magic spells picture-first cards.
+- Exploration, the training yard, Herbalism and Capture prep reuse the workshop interior; each deserves its own district.
+- Keep the stage column width steady across Spellbook, Runes and Alchemy.
+- "Max ×13,736" can spend 54,944 coins in one click: add a confirm or a cap.
+- The fresh-hero shop shows nothing to buy; show the next tier as a goal.
+- Achievements' "Show all 93" works like a collapsed disclosure; give the list its own scroll area.
+- Decisions waiting: six identical primary buttons; order them or make one primary.
+- Settings → Saves offers copy/paste save text twice; merge them.
+- Add a heal number on the hero when eating; say "Miss" instead of a blue 0; keep damage numbers above heads.
+- On phones, put the fight stage first on Combat, and drop the sticky header that covers it.
+- Event art: "three bandits" shows one oversized goblin brute.
+
+## docs/visual-audit-2026-12-01.md
+
+### Idlewick screen audit · 1 December 2026
+
+The audit covers 44 registered game screens at 1280 × 720 and 390 × 844, each with a fresh hero and a separate progressed fixture. The fixture grants skill level 40, materials, coins, early-town access and a few defeats to expose later controls. Captures include the title, Wren’s incoming letter, the reply, all three Magic workspaces, both farm views, the Shop categories, Quest states, Field Guide entries, Settings groups, a return summary and representative dialogs. The viewport sweep used the active Hearthside theme and reduced motion to keep the captures still.
+
+The screenshot bundle contains the original audit frames, the measurements and corrected screenshots for the confirmed overlaps. The audit checks viewport bounds and uses a hit test at each visible control’s centre. Scrollable content below the fold, intentionally protruding level badges and map markers are reviewed as layout evidence rather than counted as broken clicks.
+
+#### Corrected during the audit
+
+| Screen | Finding | Change |
+| --- | --- | --- |
+| Cooking and other preparation menus | The list faded in over the Cook and Queue row. Underlying controls showed through during the transition. The trigger tooltip could cover the same list. | Keep the menu opaque during entry, dismiss the trigger tooltip, fit the list to available space, and hide the workbench action row while the menu is open. The row keeps its original position when the menu closes. |
+| Magic | At 1280 × 720, the Help button and the final locked Spellbook card intersected. | Place Help in the common Magic header beside Perks and upgrades. |
+
+#### Remaining layout priorities
+
+| Priority | Screens | What the screenshots show | Target improvement |
+| --- | --- | --- | --- |
+| 1 | Fishing, Cooking, Carpentry, Mining, Smithing, Thieving, Hunting, Exploration and Magic on a phone | The HUD, page tabs, skill readout and scene use most of the first screen. On Fishing the first bread-paste step reaches the bottom bar. On Cooking and Carpentry the primary action starts below it. Magic’s equip and combat controls sit at the same fold. | Keep the selected task, one relevant prerequisite or preparation control, and its primary action visible on entry. Move the detailed XP, perks and upgrade readouts into the existing progress area. Keep the scene visible when working. |
+| 1 | Combat on a phone | The area list and creature controls arrive before the stage, training and food. The tracked target and the control for starting or leaving a fight need a single predictable position. | Use the existing readiness strip for the selected fight, with Track, Explore or Retreat beside it. Keep Food and Auto-eat reachable from the active fight view. |
+| 2 | Field Guide, Museum, Collection | On the phone, the Field Guide topic chooser can take the screen before the entry, and the Museum leads into a large grid of empty slots. On desktop the Museum grid makes unfinished rooms look more similar than they are. | Open the selected entry or wing first. Keep an index one tap away and show the next discovery or donation at the top of its own section. |
+| 2 | Town projects and Map | Repeated “Needs” pills compete with the artwork and tell little about which site can take a contribution. The destination buttons and map each repeat the same access state. | Give ready projects the strongest marker. Use a quieter icon for an unavailable site and show the actual missing material on selection. Keep the map and its destination action together. |
+| 2 | Shop, Backpack, Bank and Tools on a phone | Several rows of mode, category and filter buttons land above the items. On the Shop capture, the first upgrade is only partly visible before the fold. | Give the primary categories one row. Keep filters close to their catalogue and hold the selected item's action in a predictable place. The direct Backpack entry is already visible in the HUD. |
+| 2 | Quests, Journal, Records, Achievements and Mastery | The phone stacks hub tabs, status choices and chapter lists before the selected story or progress record. “Upcoming” and locked entries take space while the current task sits lower down. | Keep the current objective or selected story visible and use the existing list to switch entries. Retain the full journal and archive navigation. |
+| 3 | Settings and Help | The panel groups are distinct. Some phone layouts still place the first save control or a secondary toggle below the fold. The two rows of header controls add to this. | Give Save now and backups first position in Saves. Keep a short category row and let the individual controls use the reading width. |
+
+At these two sizes, the registered-page sweep reported no document-wide horizontal overflow or uncaught page errors. The audit does not measure every item, save state or animation timing. Numerical control reports retain the unfiltered evidence.
+
+## docs/visual-rollout-approval.md
+
+### Visual rollout approval - 16 December 2026
+
+Owner approved the visual audit concepts and implementation in recommended order: shared redundant-title/navigation cleanup; larger focused Farm pen tabs with live ready counts and separate care/market; Scholarship tier imagery and active slots; sparse Magic, Melee/Ranged and Enchanting workspaces; adaptive display density. Preserve original art, green actions/blue selection, requirements, costs, progression and saves. Verify actual-game before/after at desktop/laptop/Retina sizes. Ask only for genuinely new visible choices.
+
+## docs/whole-game-qa.md
+
+### Idlewick skill playthrough and QA
+
+The skill sweep exercised all 21 skills in the rebuilt browser game, with an entry, middle and late checkpoint for each. Each checkpoint verified that its activity completed and granted XP or advanced the relevant system. Four separate fresh-save opening runs followed Home guidance with real costs and no granted progression.
+
+The skill checkpoints used isolated saves with granted levels, access and some materials, then advanced the real game clock. Middle and late typically mean skill levels 45 and 98. Combat XP checks used a controlled opponent at each tier. Separate encounter tests covered boss and special-attack behaviour. These results cover sampled paths through all skills, not every recipe, weather combination, skill level or hardware configuration.
+
+| Skill | Entry | Middle | Late |
+|---|---|---|---|
+| Fishing | Shrimp | Arctic char | Ghostfin |
+| Woodcutting | Tree | Maple tree | Wraithbark tree |
+| Mining | Copper rock | Gold rock | Voidstone rock |
+| Thieving | Villager | Dwarven miner | Royal vault |
+| Farming | Potato | Goldleaf herb | Starfruit |
+| Cooking | Shrimp | Swordfish | Ghostfin |
+| Smithing | Bronze bar | Fine steel warhammer | Astral platelegs |
+| Crafting | Flax string | Diamond ring | Elder staff |
+| Magic | Copper rune batch | Quartz rune batch | Quartz rune batch |
+| Scholarship | Efficient Fieldwork I | Field notes | Field notes |
+| Melee | Mudling | Goblin | Goblin |
+| Defence | Mudling | Goblin | Goblin |
+| Ranged | Mudling | Goblin | Goblin |
+| Health | Mudling | Goblin | Goblin |
+| Hunting | Chicken | Red deer | Polar bear |
+| Exploration | Willowbrook field chart | Emberfall Citadel observations | The Hollow Crown observations |
+| Herbalism | Reed bait | Field ward | Sap-sweetened draught |
+| Enchanting | Bronze sword | Arcane rune | Starmetal-bound bow |
+| Carpentry | Planks | Sloop | Galleon |
+| Sailing | Gull Rock | Reed Inlet | World’s Edge |
+| Beastmastery | Thimblefox | Mirelight stag | Eclipse roc |
+
+Magic also earned XP in a real Goblin fight with a staff and consumed runes. The Sailing checkpoint earned the Saltmere field chart before launching Reed Inlet. The midgame Enchanting checkpoint completed Practical rune patterns and then made its own inscription batches. Beastmastery awarded XP during the Eclipse roc attempts. That seeded set did not capture the roc, so the late result verifies the activity and XP path.
+
+#### Fresh saves
+
+| Opening and kit | Grubnash defeated | Run length |
+|---|---:|---:|
+| Kitchen, sword | 24.5 minutes | 90 minutes |
+| Kitchen, bow | 26 minutes | 90 minutes |
+| Kitchen, staff | 32.5 minutes | 90 minutes |
+| Timber, sword | 21 minutes | 45 minutes |
+
+Times are simulated game time under a guided policy. The three 90-minute runs entered Mossbarrow and completed the market restoration. None defeated Old Tusk within that budget. Staff took longest to clear Grubnash and returned to rune preparation in Mossbarrow. Check whether that feels like choosing a mage build or repeatedly interrupting it for supplies before changing rune costs.
+
+#### Weakest active skill: Sailing
+
+Its dependencies and rewards already work. A chart earned in Exploration opens Reed Inlet, where eight trips yielded quartz, birch and cloth. World’s Edge gave rarer cargo, but used the same loop: take the largest available boat, select an island and let the timer repeat. Weather, methods and the shallow-water refit change rates. The destination rarely changes what the player decides to do.
+
+Start with one route, Reed Inlet. Offer two preparations on the same voyage card: a shallow-water rig for steady quartz and birch, or a cargo fit for greater cloth yield with a longer return. Give each choice a specific existing use and show expected cargo and trip time together. Let either run unattended and keep the fit saved per route. The player should be able to make a useful choice before clicking Sail and tell, on return, what that choice did.
+
+Only expand to later islands if that choice is worth revisiting. Use the existing Exploration chart, Carpentry refit, cargo order and return-summary systems. Scholarship is the next candidate to review: Field notes remained useful for repeatable XP at both checkpoints, but a late scholar would benefit more from a short research project that changes a route or unlocks a practical technique.
+
+#### Validation and limits
+
+The 128-file suite reported 125 first-pass successes and three passes on isolated retry (companion effects, scene life and time effects). The overflow sweep at 1440×900, 1280×720 and 390×844 reported zero findings in its midgame fixture. The existing page audit passed. The run found and fixed mid-scout save recovery and Enchanting recipe navigation. The ingredient review also fixed missing source links for Resin, Sap, Fish Oil, Ore Dust and Sinew. The last change passed the Muse, cross-skill, opening-route, item-navigation and skill-depth browser checks. The unlock-animation assertion samples the first animation frame with the live loop paused so a refresh cannot replace the node before measurement.
+
+Tests used Chromium and isolated saves. They did not measure enjoyment, verify native builds or reproduce an unassisted human playthrough to maximum level.
+
+## docs/writing-review.md
+
+### Writing and navigation review — 17 November 2026
+
+The player asked for natural speech rather than cryptic shorthand, actual ingredient names, stable controls and meaningful notification destinations. This pass changes presentation and authored text directly in the existing systems.
+
+#### Writing
+
+Reviewed all 90 ordinary quest requests, all 42 mastery-guild requests, 27 character voice profiles, 22 first-use lessons, story scenes and related journey/People/lore copy. Ordinary requests now use the giver’s voice, with a concrete problem and understandable request. The journal prints each request once. Existing quest IDs, targets, quantities, rewards, branching choices and gates remain intact.
+
+Orrin’s former “One notch for every raid. I have nearly run out of gate” was a compressed joke about tally marks. It now reads:
+
+> See the marks on this gatepost? I cut a notch every time the goblins raid a farm, and I’m running out of room. This week they’ve stolen grain, two hens and somebody’s washing. Their chief, Grubnash, calls himself a king. As far as I can tell, his kingdom consists of our missing laundry.
+
+Other corrections include Frostmaw consistently being an ice troll, Whisper asking for the actual cooked-herring payment, a communal supper explaining Brunn’s lobster request, and a missing cod delivery explaining why Piers accepts a mixed catch. Consequence and restoration descriptions use a narrator where a villager would otherwise recite UI mechanics. Character personalities, hesitancy, warmth, dry humour and history-dependent responses remain distinct.
+
+All acceptance actions keep the explicit **Accept quest** label. The request for less text applies to repeated guidance, not replacing a clear quest action with “I’ll help” or an icon.
+
+#### Required items and discovery
+
+The latest player instruction explicitly names required inputs. A requirement now says **Potato ×1** or **Raw sardine ×3**, with its acquisition source and source level secondary. Shared requirements, route labels, project materials and recipe-lock reasons agree. This supersedes the older rule that hid even required input names. Undiscovered recipe outputs still show ??? and cannot be produced simply by having a high production level. Sources remain directly selectable without starting work.
+
+#### Stable interaction and meaningful counts
+
+Shop navigation lives outside the changing item details. Tools, Equipment and Supplies share the same panel and footer geometry; long explanations scroll inside the details body. The purchase/upgrade action stays anchored. Combat no longer replays page-entry motion on same-page renders or shakes the entire arena for a boss special; fighter motion and hit feedback remain.
+
+`DQ.actionTargets(page)` supplies both counts and destinations. Numbered menus select the exact ready quest, project, research topic, farm subsection/page or affordable tool commission. Ready quest claims take priority over new offers. Ordinary navigation without actions retains its remembered destination. Navigation never starts, claims or spends automatically. Home/Activity history creates no count, so a past quest notification cannot leave Home permanently showing “1”.
+
+The tool audit also corrected the first reinforced commission to 25 copper, while the starter pickaxe stays coin-only. The proposed doubled catalogue is separately documented in [upgrade-expansion-proposal.md](upgrade-expansion-proposal.md); it is not enabled by this writing/UI pass.
+
+#### Validation scope
+
+Meaningful checks cover quest voices and duplicate removal, named undiscovered inputs, exact badge destinations, stationary shop geometry across themes/sizes, combat container bounds across special/hit/render events, conversation continuity, journal actions and responsive layouts. Regression, discovery, shop atomicity, Hunting integration, artwork and desktop storage checks remain applicable. Automated fixtures demonstrate behavior and fit; they are not human comprehension, humour, enjoyment or real 120 Hz performance evidence.
+
+## docs/hunting-crafting-loop.md
+
+### Hunting, Crafting and Beastmastery — 16 November 2026
+
+> 26 November 2026: egg expeditions are retired. Beastmastery now captures animals you have hunted (Beastmastery → Capture), and Hunting has one ground with tier tabs. See docs/beastmastery.md, "Captures and lucky eggs". The expedition text below is history.
+
+Implemented the approved first slice. Further skill minigame designs remain proposals. Decisions happen before a run; no reaction tests, mandatory bait rotation, extra currency or repeated stage clicks were added.
+
+- **Hunting:** Fieldwork is the default, with Set → Wait → Check reflecting the real repeating action. Existing Quarry recommendations/combat remain available. Fieldwork supplies the existing regional material pool and can discover a signature egg once Beastmastery is open. It earns Hunting XP; old `train:lure:<town>` action/Guide/quest IDs are retained. Known material focus is optional and only available with a usable precision trap (weight 3 versus 1 for each other material, not a guaranteed drop).
+- **Crafting:** Wooden trap remains Crafting 2 (2 logs + string). Reinforced field trap: Crafting 12, 2 oak planks + 2 iron bars + string; usable at Hunting 15, 8% break chance. Precision field trap: Crafting 35, 2 maple planks + 2 steel bars + 2 string; usable at Hunting 35, 2% break chance and focus. Wooden traps retain their 25% break chance. The strongest qualifying owned trap is chosen automatically; spare stock can be in the bank. Exhaustion stops safely, and a lower qualifying trap is used when available.
+- **Beastmastery:** Egg expeditions, hatching, assigned companions and deliberate training remain here. Padded live trap: Crafting 20, 2 oak planks + 2 cloth + 2 string, consumed on dispatch; 1 real hour, 55% common/20% rare, 10-coin miss return. Rune traps gain a Crafting 55 route (2 magic planks, rune bar, sapphire, 10 runes); boss drops remain. Original Basic/Iron/Rune costs, odds, deadlines and five-track guarantee are unchanged. Requirement icons route directly to the crafted trap. Existing bond XP is unchanged; assigned-companion victories now give Beastmastery base XP equal to 25% of recorded combat XP, then apply normal skill multipliers. Kindred ranks now improve Beastmastery XP instead of increasing a repeating-training flourish chance that no longer had a live activity. Fieldwork retains the existing occasional XP-flourish behaviour under Hunting.
+
+Fresh heroes retain the existing multifaceted Hunting gate: 20 logs chopped, 3 held wooden traps and Combat 8. Beastmastery still needs 3 held traps and Combat 10. These requirements keep the traps. Crafting opens through Hettie's existing main quest. New recipes use the shared ingredient-discovery rules and direct-source navigation. Higher traps don't bypass habitat levels or roads.
+
+#### Shop and scenery follow-ups
+
+Shop Buy has Tools, Equipment and Supplies. Tool families show all remaining tiers, with existing increasing coin prices plus 25 relevant ore (Steel-tipped also uses 10 coal). The first reinforced pickaxe is coin-only to avoid requiring Mining to unlock Mining; the free pickaxe quest remains. Ordinary metal equipment purchases also require the corresponding materials, multiplied by quantity. Rare wares retain their existing separate rules. Tool commissions become available when their original region opens; buying does not require another trip there. Acquired/obsolete tool tiers disappear and cannot be repurchased. A permanent acquisition ledger preserves tool effectiveness, recognises older owned/banked tools and records crafted/reward tools too. Transactions recheck costs and roll back on failed saves. Green category/family cues count fully available upgrades; amber means materials are ready but coins are short.
+
+17 November correction: the first reinforced commissions use 25 **copper** ore, available before later-town iron; the starter pickaxe remains coin-only. Higher tool and ordinary equipment material costs stay as described above. All shelves now share anchored navigation and a purchase footer, with changing details inside the body. Numbered shop/family menus select an affordable commission rather than returning to an unrelated remembered item.
+
+Seventeen original code-drawn skill workplaces now follow the viewed page. Combat retains its area scenery; general pages retain the chosen hills/forest setting. Scenery is cached and quiet under both theme washes. No image generation or external art was used.
+
+#### Integration evidence and limits
+
+- `tests/hunting-loop.cjs`: 16 checks for recipe references, fresh gates, actual crafting, trap selection/bank fallback, skill/Guide/quest events, exhaustion, concealed/invalid focus, online/offline parity, legacy save resume, save validation, absolute-time dispatch/once-only returns, forecast/failed-save safety, shop conservation/duplicates/bootstrap and companion XP. Harness loads expansion data in production order and includes skill perks.
+- `tests/hunting-loop-ui.cjs`: real start/navigation/stage updates, exact crafting and padded-trap requirement routes, 17 different cached backdrops, live readiness/owned-tool removal, and 40 cases across five viewport sizes and both themes. Laptop checks include field setup and expedition action bounds. Uses isolated saves; the mature fixture explicitly grants levels and supplies.
+- Candidate checks passed before enabling: 122 regression checks, 25 existing Beastmastery checks with the candidate loaded, 8 artwork checks including new items, existing desktop storage, 15 connected-system checks, targeted UI rules and the existing full UI-fit suite. Final packaged verification is recorded in HANDOFF.md.
+- (Retired 29 Nov 2026 with the trap and expedition loop it measured; Hunting is now the lure ground, docs/hunting.md.) Was `scripts/sim-hunting-loop.cjs` / `hunting-loop-evidence.json`: a new-state route gathers, cooks, fights, defeats the first boss, visits Hettie, completes her actual quest, makes string/traps and starts fieldwork without grants, direct XP edits or unlock overrides. The fixed intervals deliberately overprepare (about 67.7 simulated minutes); this proves reachability, **not** an optimal opening or target pacing. The harness covers the affected rules, not every optional world event.
+- Controlled durability fixtures hold Hunting 35 and Guide progress fixed, disable companions and grant abundant trap stock. Across 1,000 cycles: 241 wooden, 73 reinforced and 23 precision traps break; each produces 2,018 material units. Durability changes resupply burden, not baseline haul size. These are seeded samples, not guaranteed results.
+- A separately granted level-25 iron-equipped combat fixture with a bond-1 Hearthwolf advances Beastmastery from 1 to 12 over one hour of goblins; previously victories granted no Beastmastery skill XP. Bond rules remain unchanged. This does not establish balance across every enemy/build.
+- The existing 24-hour economy supply simulation remains unchanged. It does not buy tools, so its unchanged output does not validate the new material costs; explicit commission costs and bootstrap/conservation checks supplement it.
+
+Human testing is still needed for material usefulness, resupply frequency, the value of focus, companion-skill pacing and the clarity of Fieldwork versus Quarry versus expeditions. No human enjoyment results or real 120 Hz/platform/Steam Cloud validation are claimed. No reset is required by the tested migrations. Fresh-start design takes priority; future unavoidable resets must be explicit, never silent.
+
+## docs/hearthside-journal.md
+
+### Hearthside Journal — 18 November 2026
+
+The owner selected Hearthside Journal from three whole-game concepts and authorised its implementation. The live game now applies that direction, superseding the earlier concepts-only status.
+
+#### Shared presentation
+
+- Warm parchment, ink, forest-green status colours and brass actions. Dark mode uses the same hierarchy on warm forest surfaces. Panels are opaque and mostly flat; scenery stays in the illustrated activity/village/combat views rather than competing with text.
+- Cinzel headings and Alegreya Sans body/control text form the new Hearthside lettering option. The bundled fonts work offline in the standalone build. Fresh heroes default to light parchment and Hearthside; explicit saved dark/auto themes and other lettering choices remain valid.
+- The 180px skill rail, Combat above Skills, original pixel icons, top-level navigation and mobile navigation remain. Rows are quieter; selected locations have one clear accent. The dock remeasures after task-card/font changes and reserves a few pixels to prevent a laptop-only overflow.
+- Buttons, selected/disabled states, equipment cells, tooltips, dialogs, notifications, task choices, recipes, quest rows, shop families and settings share the same material/colour language. Unknown outputs still use silhouettes and honest requirements; locked choice captions remain readable.
+- Routine acknowledgements appear at the bottom rather than at a stale control position after redraw. Existing notification settings and reduced-motion behaviour remain.
+
+#### Home and quest flow
+
+Home leads with the actual selected journey's next step. When that step belongs to a quest, it shows the real giver, chapter and live objective counts. It does not change the selected goal, invent rewards or silently start a task. The main action uses the existing quest/task handlers; active work links back to the running task. Ingredient shortcuts remain icon-first, while the main quest Continue action names its destination objective.
+
+The village preview is a contained image beside the chapter, with a visible village action and actual restored-site count. Nearest skill unlocks are lower-priority reference, not a second primary objective. Existing suggestions remain available through goals, skills and the corresponding systems. Home's finished-target hint no longer uses a misleading green completion tick; quest checklists carry progress directly.
+
+`js/hearthside.js` extends existing journey/Home rendering and route controls. `css/hearthside.css`, loaded after the existing styles, contains the visual standard. Existing activity, combat, farm, project, recipe, research, inventory, bank and save systems are preserved. No balance or save-schema change belongs to this redesign.
+
+#### Verification
+
+- Regression: 122 checks; artwork: 8; desktop storage; quest progression: 7.
+- Existing one-screen fit and current UI journeys, including laptop/phone/ultrawide layouts and both themes.
+- Full UI rules across the page catalogue: discovery masking, readability, supported fonts, pixel scales, no dropdowns/disclosures and wording.
+- New Hearthside browser journey: default style; one real chapter action; exact objective routing without auto-start; activity and goal preservation; eight viewport/theme cases; contained village preview; saved theme/font/quest preferences.
+- Quest journal: ten layout/theme cases and same-card reward reveal; combat loadout: eight layout/theme cases and actual swaps/ammo; writing/navigation: six stable shop geometry combinations, exact badge routes and stationary combat containers.
+
+These are automated checks plus visual inspection, not human usability sessions, retention evidence or a review score. Native Windows/Mac and Steam Cloud validation are separate work.
+
+18 November shop/source follow-up: tool families are named for their skill. All other skills have three permanent workshop equipment ranks at skill levels 5/25/50, costing 250/2,000/10,000 coins, 25 bronze/iron/steel bars and 10/20/30 logs. These add 3/6/9% skill XP (maximum), preserving combat speeds, crop timers and expedition deadlines; existing tools keep their speed ladder. Shared skill headers link directly to their upgrade shelf. Material requirements are optional investments, not new unlock gates. At equal base XP these ranks require approximately 97.1/94.3/91.7% as many actions; these are arithmetic comparisons, not player pacing measurements.
+
+Boss/tower/unique equipment is excluded from normal stock, rare stock and cache equipment. Buy back offers only previously acquired rare gear absent from pack, bank and equipped slots, one replacement at four times base value; transactions save atomically. Crafting's Hettie introduction is now in Willowbrook at Hero 3: deliver 10 flax fibres (Woodcutting 2) and 5 logs. Flax string is Crafting 1, 2 flax → 3 string; existing leather-string and trap recipes remain. Earned skill unlocks stay intact. Creature portraits in combat now open the existing field-entry popup without changing the encounter. Farm Buy seeds filters the shop to seeds. Choice-list padding contains hover surrounds and tooltips stay above menus.
+
+Requirements follow-up: shared material tiles now show a named input and a single `held / needed` count, including unknown inputs and sufficient supplies. Removed duplicate quantity badges, ticks, “held”, “need more” and missing-count prose. Item names/counts do not wrap within a tile; whole tiles reflow on narrow screens. Workshop unlock counters use the same concise form. Shortened workshop copy to its actual XP benefit.
+
+Item navigation follow-up: every item tooltip has How to get it and Where it’s used sections containing icon buttons. Routes are derived from actual nodes, recipes, shops, creatures, towers, quests, projects, research, farm and equipment definitions; unavailable direct sources are honestly indicated. Recipe outputs remain discovery-gated. Recipe/source shortcuts select the target without starting work; shops never buy/sell automatically. Pointer tooltips stay still and allow crossing into their buttons; focus + ArrowDown enters routes, Escape dismisses, and existing touch-hold behavior remains. Icon names are available through accessible labels and native titles. Exact item names, stats and exceptional effects remain above these sections.
+
+Latest owner direction supersedes interactive hover cards: tooltip source/use icons are passive, borderless images; page source buttons remain actionable. Requirement counts and unlock counters are plain, left-aligned information without surrounding pills. Passive upgrade ranks also lose their button-like frames. Shop header hierarchy is category → shelf actions → skill, with the individual-skill row absent outside Skill upgrades. Primary category contrast uses the shared theme action-ink token. Regression, fit, passive-tooltip and shop journey checks pass; current UI verification follows.
+
+## docs/proposals.md
+
+### Proposals awaiting approval (Nov 2026)
+
+Nothing here is built. Each one needs new rewards, unlocks or quests, or a balance decision.
+
+#### 1. Herbalism: an earlier first strong potion — APPROVED AND BUILT (13 Dec 2026)
+- **Problem**: Potion of Might needed Tier II research, so the stretch between unlocking Herbalism and brewing something that changes a fight was long. The approved emergency draught auto-drink helps, but only as a safety net.
+- **Built**: War Brewing (Might) moved to Tier I (Scholarship 1), cost unchanged (6,000 coins, 10 iron bars, 45 min; js/research.js). Halving the cost was measured and left alone: Scholarship 10 (Tier II) was the binding gate, not the coins, so half price changed nothing. Granny Bramble's errand The Stillroom Shelf (Mossbarrow, Hero 14, after Seeds of Hope: harvest 2 onion plots, blend 2 batches of reed bait) pays Herbalism materials: 6 onions, 4 cabbages and 2 sunbloom, enough for one early Might potion.
+- **Evidence** (`node scripts/sim-economy.cjs 24 --herb`, Herbalism opened at Hero 12 at 0.6 h): War Brewing researched 4.0 h before (3.4 h after the unlock), 2.3 h after the change (1.6 h after the unlock); half price at Tier II 4.0 h. The first Might potion moves little (9.0 h before, 9.2 h after in the sim's other noise) because sunbloom, not research, is the gate: it needs Farming 50 and seeds sold only from Gloomfen (reached at 8.5 to 8.8 h). The Stillroom Shelf's two sunbloom are the only earlier route; a lasting fix would need an owner decision on sunbloom seeds or the recipe. Bosses: `COUNTER=1` and `AUTO=1 node scripts/sim-bosses.cjs` unchanged within run-to-run noise (they do not read research); `COMPARE=1` already showed Might + Haste at the early gates as 100% wins with less food (Oldtusk 11.7 to 9.3 food a win), not a trivial fight. `node scripts/sim-economy.cjs 24` unchanged.
+- **Sunbloom seeds in Mossbarrow** (owner, 13 Dec 2026): Mossbarrow's shop sells sunbloom seeds at 300 coins (Gloomfen and Emberfall keep 200; `D.TOWN_PRICE` in js/data.js), and sunbloom grows from Farming 14 (free on the crop ladder between cabbage 10 and wheat 15; its XP moved to that rung, its sale worth and Gloomfen price kept). The `--herb` sim now farms (three plots, best crop whose seeds a reached town sells, picked every 15 minutes) and counts the first two sunbloom picked, so the Farming level counts too. Before: Farming 32 after 24 h, so a Farming 50 sunbloom and the first Might potion by farming came after 24 h (the earlier 9.0 h figure ignored the Farming level). After: sunbloom plantable 3.5 h, first pair picked and first Might 4.0 h (3.4 h after the Herbalism unlock); picking every 30 minutes 7.5 h, hourly 15.0 h. Bosses (`COUNTER=1`, `AUTO=1`, and `PARTS=1 COMPARE=1` with a new Might-only row): win rates at the early gates are unchanged (Grubnash, Oldtusk and Barnacle 100% counter, AUTO 100/97/100, plain melee 94-100%); Might alone trims food a win (Oldtusk 12.0 to 10.5, Barnacle 6.2 to 5.6, Frostmaw 10.9 to 8.8). The plain hero already wins well above the 70% target at these gates; Might does not change that.
+
+#### 2. Ironpeak midgame chapter (Hero 32 to 45) — APPROVED AND BUILT, see HANDOFF "Town quests"
+- **Problem**: every Ironpeak quest unlocks at Hero 32 or below, and Gloomfen's quests start at 50 behind Frostmaw (requirement 45). Players near Hero 46 have no new story; the Next step card now points to training and Frostmaw, which fixes the presentation only.
+- **Proposal**: three quests for an existing Ironpeak giver at Hero 36, 40 and 44 (mining, smithing a named piece, and a Frostmaw preparation step), reusing existing items and creatures. Rewards: XP and coins in line with neighbouring quests, with no new gear.
+
+#### 3. Bosses after melee parity
+- **Decision**: melee now wins 80 to 100% against bosses at their requirement (see economy-evidence). Should the later bosses get harder again so that counters matter more, or stay as they are?
+- **Option A**: leave as is (recommended until playtests say fights are too easy).
+- **Option B**: raise Frostmaw onwards by about 10% health. Re-run COMPARE and PARITY before choosing.
+
+## docs/claude-handoff.md
+
+### Idlewick handoff for Claude
+
+#### Start here
+
+- Repository: `lukeharkness94-cmd/idlewick`. Start from the current GitHub `main`. The Part B integration starts from the former main tip `036ecef` and includes the commits from draft PR #7. Use `git pull --ff-only origin main` and record `git rev-parse HEAD` before changing files.
+- Read `AGENTS.md`, the final Part B section of `HANDOFF.md`, [the verification report](part-b-verification.md), and [the hours-three-to-five pacing map](part-b-hours-3-to-5.md). Historical handoff entries describe earlier interfaces.
+- The browser entry is `index.html`. The distributable is `Play Idlewick.html`. Edit the sources in `js/` and `css/` and rebuild with `python3 scripts/package-game.py`. Preserve the script order in `index.html`.
+- Work on scoped, reversible changes and make small commits. Ask the owner only when the decision materially changes progression, economy, save compatibility or another approved design. The owner asked to defer human playtesting until the amendments are finished. Do not claim observations from human players.
+
+#### Owner decisions to preserve
+
+- Combat sits above the desktop skills rail. Keep the skill menu fully expanded. Keep original code-drawn pixel art and existing responsive layouts.
+- Quick guides open on request, with contextual routes from the page being used. Routine progress belongs in the bell. Only a genuine unlock, main story scene or real decision can take over the screen. Unlock reveals are opt-in. Keep the Welcome Back summary first and use its decision count to open pending choices in Activity.
+- Keep Fishing, Woodcutting and Cooking accessible at the start. Show other unlocks with actual requirements, preserve existing skill and quest progress when old saves load, and keep exact objective destinations. Ingredient links navigate and retain a return route without starting an activity.
+- Preserve the 24-hour offline cap at full speed, all eight regions, ordinary quest gates, current boss stats, and the distinct Combat and Hunting activities. Preserve one main chapter at a time with side stories available.
+- Use one currency. Preserve permanent restoration, optional daily errands without streak pressure, and the existing Museum. Apply the no-collapse rail requirement when addressing smaller targets. Keep a short layout accessible without hiding or duplicating skills.
+- Steam Cloud and native macOS/Windows are unverified. Keep this explicit. Protect the original save and preserve the current save key, backward compatibility, recovery slot and export string. Use separate browser contexts and throwaway saves in QA.
+
+#### Work to pick up, in order
+
+1. **Triage the full browser suite before changing design.** Compare failures on the current main tip and `036ecef` or the prior Part B test snapshot, ideally in separate clean worktrees. The first full Part B pass flagged `combat-loadout-ui`, `crosslinks-ui`, `hearthside-ui`, `hunt-stalk`, `player-feedback-ui`, `regional-preparation`, `tower-cutaway-ui`, `ui-current`, `ui-adventure`, `ui-fit`, `ui-journeys`, `ui-audit`, `ux-roles`, `ux-update`, `writing-navigation-stability-ui` and `ui-rules`. The latest focused reruns passed `combat-loadout-ui`, `regional-preparation` and `part-b-systems`. Some fixtures were updated to use a legitimately prepared hero. Verify the rest individually. Fix genuine issues. Update an old assertion only when a documented owner decision intentionally changed its behavior.
+2. **Finish the pacing proof and investigate the remaining gap.** The final 180-minute no-grant Sword run restored the Mossbarrow market at 28½ minutes, unlocked Scholarship at 49, defeated Old Tusk at 131½, restored the Saltmere jetty at 133 and completed Crab Cull at 139. The 82½-minute interval from Scholarship to Old Tusk exceeds the target of no more than 60 minutes between meaningful rewards. The run reached real training for Barnacle. Capture bow and staff as well, then walk the rest of hours three to five. Prefer making an existing attainable non-boss reward easy to discover during that stretch, such as a regional side story, follow-up restoration, or a Field Guide milestone. Ask before changing boss stats or XP curves.
+3. **Finish the accessibility audit.** The combined check verifies four basic Home units with an optional fifth flag, Home contrast in both themes, the scoped Home button dimensions and 18px to 36px type scaling at 390px, and Shop horizontal fit. Audit real browser zoom/text scaling on the full core-page matrix at 390px and a short desktop. Record actual legacy target-size and contrast failures with their selectors and fix reachable cases. Keep all rail skills visible. Seventeen 48px skill rows alone exceed 720px, so flag this exception and use an accessible design that preserves the owner's navigation requirement.
+4. **Implement Part C after Part B is stable.** Follow [the original Part C brief](claude-part-c-brief.md). Start with Task 17 and recheck each finding on current main. Reuse the Part B digest, Home guidance and Welcome Back layout. If a change already meets a task, show the evidence and finish any missing coverage. Verify separate branches against main before applying their work.
+
+#### Part C · Tasks 17–26
+
+| Task | Deliverable |
+| --- | --- |
+| 17 · First-hour harness | Audit the Home action allow-list, including the exact Goblin patrol. Run the full scripted hour, capture both page and console errors, report the end state and boss timings, and correct the unverified Grubnash claim in `docs/first-hour.md`. Keep this change in the harness. |
+| 18 · Before Grubnash | Add a skippable, live armour, ability and food checklist to the existing journey guidance. Link the cheapest applicable shop stock when needed. Equipment and ability actions spend no coins. Completion or skip leads straight to the challenge when eligible. |
+| 19 · Rarity | Audit definitions, independent rolls and frequencies per source. Correct the rarity order or labels, show counts from a seeded run, and prove item totals, loot value and XP still match. Seek approval before changing which items drop. |
+| 20 · Offline progression ceiling | Use existing content gates to cap offline XP and items together per skill. Preserve the 24-hour full-speed time cap, active rates and current return layout. Explain a stopped skill and how to raise its ceiling. Report unmapped skills for owner approval. Test the fresh 6- and 24-hour returns and an advanced counter-fixture. |
+| 21 · Remaining live notes | Pick one 4–8-second timeout, keep history, cap concurrent overlays, and prevent notes covering Combat Food or abilities. Test dismissal and a burst of ten notes. |
+| 22 · Patrol progress | Show the live Goblin Menace count from the quest's own progress, including 0/6 and 6/6 at 390px. Audit other countable action cards in the first two hours. |
+| 23 · Tool shelf visibility | Default Available only to on for unowned tool families. Preserve each family's setting, show the hidden tier count, and let players preview the entire catalogue. |
+| 24 · Readability | Make arena rewards readable clear of the foe, show full Now and return activity labels, and audit rail skill names with their badges at 1440px and 390px. |
+| 25 · Viewport fit and away choices | Prevent half-cut Home panels at 1440×900. Verify sticky Continue and internal scrolling on laptop and phone. Add one Decide later action for every pending away encounter and keep them accessible without expiry. |
+| 26 · Milestone copy | Show a real milestone reward or omit its preview clause. Audit Home, Welcome Back and skill pages. Preserve intentional discovery concealment while removing placeholder previews. |
+
+Report simulated in-game timings separately from actual elapsed time. Mark granted fixtures as fixtures. Keep human playtesting deferred, and leave Part D and the Steam audit for a separate instruction.
+
+#### Reproduction
+
+```sh
+python3 scripts/package-game.py
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+In a separate shell:
+
+```sh
+export IDLEWICK_URL=http://127.0.0.1:8765/Play%20Idlewick.html
+node tests/regression.cjs
+node tests/art-pixel.cjs
+node tests/desktop-storage.cjs
+node tests/opening-skill-gates.cjs
+node tests/campaign-opening.cjs
+node tests/offline-digest.cjs
+node tests/regional-preparation.cjs
+node tests/progress-digest.cjs
+node tests/part-b-systems.cjs
+RESTORE=1 MIN=300 KITS=sword,bow,staff EVIDENCE=/tmp/idlewick-first-five-hours.json node scripts/review-opening.cjs
+MIN=60 EVIDENCE=/tmp/idlewick-first-hour.json node scripts/play-first-hour.cjs
+```
+
+The browser tests require Playwright and Chromium. Set `CHROMIUM_PATH` only when using a system browser. For screenshots, set `SHOT_DIR` to an existing writable directory. Run the whole suite before marking release-ready. For the final report, give the commit, the actual script results, the remaining exceptions and screenshots from the rebuilt standalone.
+
+## docs/companion-effects.md
+
+### Companion effects (approved and built, Nov 2026)
+
+**Now:** you have one active companion at a time. Each gives a small passive bonus (+2% to +8% to XP, coins, damage, damage taken or speed), and many companions share the same kind of bonus, so they feel interchangeable.
+
+**Proposal:** every curated companion keeps a *smaller* passive (roughly half of today's) and gains one **signature trick**: a visible moment you can see happen, with its own floating text in the scene or arena. The tricks are tuned to be roughly as strong as today's bonus over an hour, so overall power barely changes. Each trick lists the existing engine hook it would use.
+
+| Companion | How you get it | Today | Signature trick (proposed) | Hook |
+| --- | --- | --- | --- | --- |
+| Biscuit (farm dog) | Mossbarrow shop | +2% XP | **Fetch**: every few minutes of gathering, brings back a bonus resource from the current task. "Biscuit fetched a log!" | gatherDone |
+| Toast (chick) | Harvesting | +6% Farming XP | **Early riser**: crops ripen 10% sooner. | crop timers |
+| Bubbles (goldfish) | Fishing | +6% Fishing XP | **School spotter**: 1 in 12 catches is doubled, with a splash. | gatherDone (double catch) |
+| Acorn (squirrel) | Woodcutting | +6% Woodcutting XP | **Nut stash**: bird's nests are twice as common. | woodNestChance |
+| Nugget (mole) | Mining | +6% Mining XP | **Seam sense**: gems from mining are twice as common. | mineGemChance |
+| Whiskers (alley cat) | Thieving | +6% coins | **Light paws**: the first failed pickpocket each minute is shrugged off with no damage. | thieveDone |
+| Cinder (fire sprite) | Smithing | +6% Smithing XP | **Bellows**: 1 in 10 smelts makes a second bar. | recipeDone |
+| Quill (owl) | Crafting | +6% Crafting and Magic XP | **Night study**: research finishes 10% sooner. | research timers |
+| Pudding (piglet) | Cooking | Food heals 10% more | **Taster**: never burns the first item of each cooking session, and burns are 25% rarer. | burnChance |
+| Gobbo (goblin whelp) | Grubnash | +3% damage | **Heckle**: once per fight, makes the enemy miss its next attack ("Oi!"). | monsterAttack |
+| Tusky (boarlet) | Old Tusk | 3% less damage taken | **Charge**: opens each fight with a free hit for half your max hit. | combatRound (first round) |
+| Barnacle Bill (hermit crab) | Barnacle | +8% coins | **Beachcomber**: coin pouches from fishing and fighting are 50% larger. | coin pouch drops |
+| Frostling (ice troll pup) | Frostmaw | +5% damage | **Cold shoulder**: boss specials hit 20% softer. | monsterAttack (special) |
+| Bogwisp (marsh light) | Morwenna | +5% XP | **Will-o'-wisp**: reveals one unknown bestiary entry stage early for each creature. | research ranks |
+| Wyrmling (baby wyrm) | Pyrrhax | +7% damage, 3% less taken | **Ember breath**: every 6th attack adds a small fire hit (good against frost-weak foes). | combatRound |
+| Stormchick (roc hatchling) | Zephyrion | Every task 5% faster | **Tailwind**: the first 10 actions of each non-combat task are 25% faster. | actDur |
+| Hollowling (crowned shade) | Hollow King | +8% XP and coins | **Echo**: 1 in 20 task completions repeats itself for free. | task completion |
+
+The eight signature wild companions from Hunting would keep their current simple bonuses for now. They could get tricks in a second pass.
+
+**Rules:** tricks apply in live play, offline catch-up and battle forecasts alike, so forecasts stay honest. Only live play shows their floating text. Each companion card shows its trick in one sentence. No companion trick depends on a timer you have to watch.
+
+**Status:** approved by the owner as listed and built in `js/companions.js`, with hooks in `js/engine.js`. Simulated: an hour of fishing with Bubbles gives about 8% more shrimp and about 3% less Fishing XP than the old passive. Gobbo, Tusky and Frostling show no measurable change at the first boss, where prepared players already win about 100%.
