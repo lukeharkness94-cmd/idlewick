@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
     const fresh = await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.go('bestiary'); DQ.ui.DO.guidetopic('recipe:cooking');
       return { rail: [...document.querySelectorAll('#view .guide-index .gi em')].map(e => e.textContent), count: document.querySelector('#view .ga-count').textContent }; });
     assert.ok(fresh.rail.every(t => /^\d+\/\d+$/.test(t) && +t.split('/')[1] < 200), 'the rail counts things, not entries: ' + fresh.rail);
-    assert.match(fresh.count, /of 91 met · \d+ of 455 entries/, 'a chapter shows both counts');
+    assert.match(fresh.count, /of 92 met · \d+ of 460 entries/, 'a chapter shows both counts');
     const r = await p.evaluate(() => { const Q = DQ, D = Q.data, S = Q.S, SEC = Q.GUIDE_SECTIONS;
       for (const s of D.SKILLS) { S.unlocked[s.id] = true; S.xp[s.id] = D.XPF[60]; } for (const t of D.TOWNS) { S.towns[t.id] = S.towns[t.id] || {}; S.towns[t.id].visited = true; }
       const noRow = D.MONLIST.filter(m => !m.tower && !SEC.FAM[m.id]).map(m => m.id);
