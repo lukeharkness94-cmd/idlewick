@@ -128,7 +128,8 @@
  :root:root:root #view .recipe-workbench .recipe-decision>.activity-metrics{margin:0!important}
  :root:root:root #view .recipe-workbench .recipe-ingredients{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:10px!important;margin:0!important}
  :root:root:root #view .recipe-workbench .activity-actions{margin:0!important;gap:10px!important;max-width:760px;width:100%}
- :root:root:root #view .recipe-workbench .activity-progress.idle{display:none!important}
+ /* starting work never moves the button (owner, 11 Dec 2026): the idle bar keeps its space, as on the gathering pages */
+ :root:root:root #view .recipe-workbench .activity-progress.idle{display:block!important;visibility:hidden!important}
  :root:root:root #view .farm-estate .estate-controls{display:flex!important;align-items:center!important;flex-wrap:wrap;gap:10px 18px!important}
  :root:root:root #view .farm-estate .estate-controls>.phead{margin:0!important;flex:none}
  :root:root:root #view .farm-estate .estate-section-tabs{margin:0!important;gap:10px!important}

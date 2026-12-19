@@ -68,7 +68,9 @@
   .view.enter>*,.view.enter .goal,.note,.m-card,.m-act .btn,.lvlban,.toast,.fig-img,.h-tic .ic,.carrot.ready .btn.primary,.tabchip.new,.popnow,.stab.pop .ic,.hub.pop .ic{animation:none!important}
   .btn,.tab,.stab,.hub,.iconb,.card,.tile,.goal,.slot,.plot{transform:none!important}
 }
-html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
+/* transitions are off, not merely short (owner, 19 Dec 2026): a 0.01 ms transition still starts on every size change,
+   and a picture measured mid-change was snapped at the wrong scale (the chopped tree drew as a sapling) */
+html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important}
 html.calm .btn,html.calm .tab,html.calm .stab,html.calm .hub,html.calm .iconb,html.calm .card,html.calm .tile,html.calm .goal,html.calm .slot,html.calm .plot{transform:none!important}
 
 /* the side menu and the tab strips never scroll sideways, whatever hovers inside them */
