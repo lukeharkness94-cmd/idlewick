@@ -29,10 +29,18 @@ UI.V.settings=()=>{
  const audioCards=[card('Volume',volume),card('Music & effects',layers+taskHtml),card('Sound filters',(filters?.outerHTML||'')+'')];
  const lessons=get('Help & learning');const lessonText=lessons?.querySelector('p');if(lessonText)lessonText.textContent='Quick guides explain each skill when you first open it. Revisit them whenever you need.';
  const gameCards=[card('Combat & offline progress',body(game)),card('Your hero',name),card('Story & learning',body(lessons)),card('Play time',body(get('Time')))];
- const danger=take(save,'[data-do="newgame"]'),backupList=save?.querySelector('.bklist')?.parentElement;
- const backupHtml=backupList?.outerHTML||UI.emptyState('chest', 'The chest is empty and suspiciously tidy.', 'No automatic backups yet. Your recent backups on this device will appear here.', 'sm');backupList?.remove();
- const autosave=save?.querySelector('.phead small')?.textContent||'';
- const saveCards=[card('Backup & transfer',`<p class="sm dim">${esc(autosave)}</p>`+body(save)+'<div class="btnrow wrap"><button class="btn" data-do="copystring">Copy save string</button><button class="btn" data-do="pastestring">Import save string</button></div>'),card('Automatic backups',backupHtml),card('Start over','<p>Make a backup before starting a new hero.</p>'+danger,'settings-danger')];
+ /* Saves (owner, 20 Dec 2026: "make the whole saving and load a save settings simpler"): one card for the save with
+    its two jobs, Save to file and Load from file, text copy as two small links, and Save and exit; the earlier saves
+    the game keeps (three at most) to go back to; Start over. */
+ const danger=take(save,'[data-do="newgame"]');
+ const S0=Q.S,ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?`${m} min ago`:m<2880?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`;};
+ const why={auto:'Automatic','before erase':'Before you started over','before restore':'Before you went back','before import':'Before you loaded a save','before new hero':'Before a new hero'};
+ const status=Q.saveHealth?`<p class="save-status bad" role="alert">${esc(Q.saveHealth)}</p>`:`<p class="save-status">Saves itself every few seconds · last saved <b>${S0?.lastSeen?ago(S0.lastSeen):'just now'}</b></p>`;
+ const fileLine=`<p class="sm dim save-file-line">${S0?.exportedAt?`Last saved to a file ${ago(S0.exportedAt)}.`:'Not saved to a file yet. A file keeps your hero safe and moves them to another device.'}</p>`;
+ const yourSave=card('Your save',status+fileLine+`<div class="btnrow wrap"><button class="btn primary" data-do="dlsave">${ico('save')}Save to file</button><button class="btn" data-do="ulsave">Load from file</button><input type="file" id="impfile" accept=".txt,.idlewick,text/plain" hidden></div><div class="save-text-links"><button class="linkish" data-do="copystring">Copy as text</button><button class="linkish" data-do="pastestring">Paste text</button></div><div class="save-exit"><button class="btn" data-do="saveexit">Save and exit</button><small class="dim">Your hero keeps working while you're away.</small></div>`,'save-card');
+ const L=Q.backups?Q.backups():[];
+ const earlier=card('Go back to an earlier save',L.length?`<div class="bklist">${L.map((b,i)=>`<div class="bkrow"><span><b>${esc(ago(b.t))}</b><small>${esc(why[b.reason]||b.reason)} · ${esc(b.name||'Hero')}, Hero ${b.hero}</small></span><button class="btn sm" data-do="bkrestore" data-a="${i}">Restore</button></div>`).join('')}</div>`:UI.emptyState('chest','The chest is empty and suspiciously tidy.','Earlier saves appear here as you play.','sm'));
+ const saveCards=[yourSave,earlier,card('Start over',danger,'settings-danger')];
  const shortcuts=get('Shortcuts');shortcuts?.querySelector('.keys')?.insertAdjacentHTML('beforeend','<dt><kbd>Enter</kbd> or <kbd>Esc</kbd></dt><dd>Continue from Welcome Back</dd><dt><kbd>V</kbd> / <kbd>G</kbd></dt><dd>Town projects / Field guide</dd>');
  const tools=card('Testing & artwork',body(get('Playtest'))+body(get('Art showcase'))+dev);
  const helpCards=[card('Keyboard shortcuts',body(shortcuts)),card('About Idlewick',body(about)),tools];
@@ -52,19 +60,24 @@ UI.DO.numbernotation = id => {
 };
 UI.DO.copystring = () => {
  const value = Q.exportSave();
- Q.modal({ title: 'Copy save string', body: `<label for="save-string">Save string</label><textarea id="save-string" readonly rows="6">${esc(value)}</textarea>`,
+ Q.modal({ title: 'Copy as text', body: `<p>Keep this text somewhere safe. Paste it on any device to load this hero.</p><label for="save-string">Your save</label><textarea id="save-string" readonly rows="6">${esc(value)}</textarea>`,
    actions: [{ label: 'Done' }, { label: 'Copy', primary: true, fn: () => {
      const field = document.querySelector('#save-string');
      field.focus(); field.select();
-     navigator.clipboard?.writeText(value).then(() => Q.toast('Save string copied.'), () => Q.toast('Use your device’s Copy command.'));
+     navigator.clipboard?.writeText(value).then(() => Q.toast('Save copied.'), () => Q.toast('Use your device’s Copy command.'));
      return false;
    } }] });
 };
+/* Save and exit: save, then back to the title, where Continue picks the hero up again with the time away counted */
+UI.DO.saveexit = () => {
+ if (!Q.save()) { Q.toast(Q.saveHealth || 'The game could not be saved. Save to file first.', true); UI.render(false); return; }
+ location.reload();
+};
 UI.DO.pastestring = () => {
- Q.modal({ title: 'Import save string', body: '<p>This replaces the hero on this device.</p><label for="save-string">Paste the save string</label><textarea id="save-string" rows="6"></textarea>',
-   actions: [{ label: 'Cancel' }, { label: 'Replace and reload', primary: true, fn: () => {
+ Q.modal({ title: 'Paste text', body: '<p>This replaces the hero on this device. Your current hero is kept as an earlier save first.</p><label for="save-string">Paste your save</label><textarea id="save-string" rows="6"></textarea>',
+   actions: [{ label: 'Cancel' }, { label: 'Load this save', primary: true, fn: () => {
      const value = document.querySelector('#save-string').value.trim();
-     if (!Q.importSave(value)) { Q.fieldError(document.querySelector('#save-string'), 'This isn’t a valid Idlewick save string. Paste the whole string and try again. Your current game hasn’t changed.'); return false; }
+     if (!Q.importSave(value)) { Q.fieldError(document.querySelector('#save-string'), 'This isn’t an Idlewick save. Paste the whole text and try again. Your current game hasn’t changed.'); return false; }
      location.reload();
    } }] });
 };

@@ -618,7 +618,7 @@ let healthText = '';
 setInterval(() => {
   if (healthText === DQ.saveHealth) return;
   healthText = DQ.saveHealth; health.hidden = !healthText;
-  health.innerHTML = healthText ? `<strong>${esc(healthText)}</strong><div class="btnrow wrap"><button class="btn" id="save-export">Download backup</button><button class="btn" id="save-reload">Reload latest save</button></div>` : '';
+  health.innerHTML = healthText ? `<strong>${esc(healthText)}</strong><div class="btnrow wrap"><button class="btn" id="save-export">Save to file</button><button class="btn" id="save-reload">Reload latest save</button></div>` : '';
   if (healthText) {
     health.querySelector('#save-export').onclick = () => DQ.downloadSave();
     health.querySelector('#save-reload').onclick = () => location.reload();

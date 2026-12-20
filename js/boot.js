@@ -37,17 +37,28 @@ function titleHtml(has) {
   const S = DQ.S, url = DQ.sceneUrl ? 'data:,' : ''; /* the picture is drawn by sceneFit at the scale it is shown at */
   return `<div class="title-scene" aria-hidden="true">${url ? `<img class="pxa" src="${url}" alt="" draggable="false">` : ''}</div><div class="title-wash"></div><canvas id="tcv"></canvas>
     <div class="title-in"><div class="title-card"><div class="logo">${ico('candle')}<h1>Idlewick</h1><p>A cosy idle adventure. Mend the towns, find the missing bells, put the kettle on.</p></div>
-    ${DQ.saveHealth ? `<p role="alert">${esc(DQ.saveHealth)}</p>` : ''}<div class="tmenu" id="tmenu">${has ? `<button class="tbtn primary" id="t-cont"><span>Continue</span><small>${esc(S.name)} · Hero ${DQ.advLvl()} · ${DQ.fmtTime(S.playtime)} played</small>${(() => { let a = ''; try { a = S.act ? DQ.actLabel(S.act) : ''; } catch (e) { a = ''; } const t = D.TOWN[S.town] ? D.TOWN[S.town].name : ''; return `<small class="t-last">${a ? `Last time: ${esc(a.charAt(0).toLowerCase() + a.slice(1))} in ${esc(t)}` : `Resting in ${esc(t)}`}</small>`; })()}</button>` : ''}<button class="tbtn ${has ? '' : 'primary'}" id="t-new"><span>New game</span></button></div></div></div>
+    ${DQ.saveHealth ? `<p role="alert">${esc(DQ.saveHealth)}</p>` : ''}<div class="tmenu" id="tmenu">${has ? `<button class="tbtn primary" id="t-cont"><span>Continue</span><small>${esc(S.name)} · Hero ${DQ.advLvl()} · ${DQ.fmtTime(S.playtime)} played</small>${(() => { let a = ''; try { a = S.act ? DQ.actLabel(S.act) : ''; } catch (e) { a = ''; } const t = D.TOWN[S.town] ? D.TOWN[S.town].name : ''; return `<small class="t-last">${a ? `Last time: ${esc(a.charAt(0).toLowerCase() + a.slice(1))} in ${esc(t)}` : `Resting in ${esc(t)}`}</small>`; })()}</button>` : ''}<button class="tbtn ${has ? '' : 'primary'}" id="t-new"><span>New game</span></button><button class="t-load" id="t-load">Load a save</button></div></div></div>
     <button class="iconb tmute" id="t-mute" aria-label="Mute">${ico('sound')}</button><small class="ver">Version 0.4 · Close the game any time: your hero keeps working while you are away</small>`;
 }
 
 addEventListener('resize', () => { if (!$('#title').hidden) sceneFit(); });
+/* Load a save (owner, 20 Dec 2026): from the title or Settings, a hero saved to a file or copied as text replaces the
+   one on this device (kept first as an earlier save when there is one), and the game opens on the title with Continue. */
+DQ.loadSaveDialog = () => {
+  const done = () => { DQ.act = null; location.reload(); };
+  DQ.modal({ title: 'Load a save', body: `<p>This replaces the hero on this device.</p><div class="btnrow"><button class="btn" id="ls-file">Load from file</button><input type="file" id="ls-pick" accept=".txt,.idlewick,text/plain" hidden></div><label for="save-string">Or paste your save</label><textarea id="save-string" rows="5"></textarea>`,
+    actions: [{ label: 'Cancel' }, { label: 'Load this save', primary: true, fn: () => { const f = $('#save-string'); if (DQ.importSave(f.value)) return done(); DQ.fieldError(f, 'This isn’t an Idlewick save. Paste the whole text and try again. Nothing has changed.'); return false; } }] });
+  const pick = $('#ls-pick'); $('#ls-file').onclick = () => pick.click();
+  pick.onchange = () => { const f = pick.files && pick.files[0]; if (!f) return; const r = new FileReader();
+    r.onload = () => { if (DQ.importSave(String(r.result))) done(); else DQ.fieldError($('#ls-file'), 'That file isn’t an Idlewick save. Nothing has changed.'); }; r.readAsText(f); };
+};
 function showTitle() {
   const has = DQ.load(), t = $('#title'); DQ.applyTheme(); t.hidden = false; t.innerHTML = titleHtml(has); sceneFit(); fireflies($('#tcv'));
   const go = () => { DQ.audioInit(); DQ.musicMode('title'); DQ.musicStart(); };
   $('#t-mute').onclick = () => { go(); DQ.setMuted(!DQ.S.settings.muted); $('#t-mute').innerHTML = ico(DQ.S.settings.muted ? 'mute' : 'sound'); };
   if (has) { $('#t-cont').onclick = () => { go(); start(false); }; $('#t-cont').focus(); }
   $('#t-new').onclick = () => { go(); DQ.sfx('click'); newHero(); };
+  $('#t-load').onclick = () => { go(); DQ.loadSaveDialog(); };
   if (!has) $('#t-new').focus({ preventScroll: true, focusVisible: false });
 }
 

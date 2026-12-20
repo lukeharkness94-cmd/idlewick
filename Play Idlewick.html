@@ -1310,6 +1310,24 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
   :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tbtn:hover{translate:0 -2px}
   :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tbtn:focus-visible{outline:3px solid #f6f6f3!important;outline-offset:3px!important}
 }
+/* the title's Load a save and the save card's text links read as plain links; in the controls layer, whose
+   important rules outrank the journal's */
+@layer controls{
+  /* Load a save: a quiet text link under the way in (owner, 20 Dec 2026) */
+  :root #title .t-load{align-self:center;margin-top:2px;padding:6px 12px!important;min-height:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:8px!important;color:#eef0f2!important;font:var(--fw-regular) var(--fs-read)/var(--lh-snug) var(--f-body)!important;text-decoration:underline;text-underline-offset:4px;text-shadow:0 2px 6px #000;cursor:pointer}
+  :root #title .t-load:hover{color:#fff!important;background:#ffffff1a!important}
+  :root #title .t-load:focus-visible{outline:3px solid #f6f6f3;outline-offset:2px}
+  :root .save-card .save-text-links [data-ui-role]{min-height:0!important;padding:4px 6px!important;background:none!important;border-color:transparent!important;box-shadow:none!important;color:#2e5877!important;--ink:#2e5877!important;font-size:var(--fs-label)!important;font-weight:var(--fw-regular)!important;text-decoration:underline!important;text-underline-offset:3px}
+  :root .save-card .save-text-links [data-ui-role]:hover{background:#d5e3ee!important;box-shadow:none!important}
+}
+/* Saves & backups (owner, 20 Dec 2026): one card for the save, text copy as two small links, Save and exit apart */
+@layer journal{
+  :root .save-card .save-status{margin:0;font-size:var(--fs-label);line-height:var(--lh-body)}
+  :root .save-card .save-status.bad{color:#8b3028;font-weight:var(--fw-strong)}
+  :root .save-card .save-file-line{margin:0}
+  :root .save-card .save-text-links{display:flex;gap:16px;flex-wrap:wrap}
+  :root .save-card .save-exit{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;padding-top:14px;border-top:1px solid #b9c2c8}
+}
 
 /* The quest nudge (owner, 20 Dec 2026): a met objective under the running task, the next one as its button, and a
    steel-blue ring on that objective in the quest row */
@@ -21125,7 +21143,7 @@ DQ.save = () => {
     const current = store.getItem(SAVE_KEY);
     if (observedSave !== undefined && current !== observedSave) {
       DQ.paused = true;
-      DQ.saveHealth = 'Another tab changed this hero. This tab is paused. Export a backup, then reload to continue the latest save.';
+      DQ.saveHealth = 'Another tab changed this hero. This tab is paused. Save to file, then reload to continue the latest save.';
       return false;
     }
     const next = JSON.stringify({ ...DQ.S, lastSeen: DQ.backgroundSince ?? Date.now() });
@@ -21133,7 +21151,7 @@ DQ.save = () => {
     observedSave = next; DQ.S.lastSeen = JSON.parse(next).lastSeen; DQ.saveHealth = '';
     return true;
   } catch (e) {
-    DQ.saveHealth = 'Progress could not be saved on this device. Download a backup before closing.';
+    DQ.saveHealth = 'Progress could not be saved on this device. Save to file before closing.';
     return false;
   }
 };
@@ -21154,7 +21172,7 @@ addEventListener('storage', e => {
   if (window.idlewickDesktop) return;
   if (e.key === SAVE_KEY && e.newValue !== observedSave) {
     DQ.paused = true;
-    DQ.saveHealth = 'Another tab changed this hero. Export a backup from this tab, then reload to continue the latest save.';
+    DQ.saveHealth = 'Another tab changed this hero. Save to file from this tab, then reload to continue the latest save.';
   }
 });
 
@@ -28171,7 +28189,7 @@ const DO = {
   hidetut: () => { S().tut.hidden = true; UI.render(false); },
   set: a => { const s = S().settings; if (a === 'unlockReveals') { const on = !(s[a] === false && s.unlockRevealsChosen); s[a] = !on; s.unlockRevealsChosen = true; } else s[a] = !s[a]; DQ.audioApply(); DQ.musicRefresh(); UI.renderHud(); UI.render(false); },
   tasksound: a => { S().settings.taskSounds = a; DQ.audioInit(); UI.render(false); },
-  savenow: () => { const ok = DQ.save(); DQ.toast(ok ? (DQ.saveLocation() === 'desktop' ? 'Saved on this device' : 'Saved in this browser location') : (DQ.saveHealth || 'Save failed. Download a backup before closing.'), !ok); },
+  savenow: () => { const ok = DQ.save(); DQ.toast(ok ? (DQ.saveLocation() === 'desktop' ? 'Saved on this device' : 'Saved in this browser location') : (DQ.saveHealth || 'Save failed. Save to file before closing.'), !ok); },
   export: () => DQ.modal({ title: 'Export save', wide: true, body: `<p class="sm dim">Copy this text somewhere safe. You can paste it into Import save on any device.</p><textarea id="expta" readonly rows="6">${DQ.exportSave()}</textarea>`, actions: [{ label: 'Copy', primary: true, fn: () => { const t = $('#expta'); t.select(); try { navigator.clipboard.writeText(t.value).then(() => DQ.toast('Copied to clipboard')).catch(() => DQ.toast('Press Ctrl+C to copy')); } catch (e) { DQ.toast('Press Ctrl+C to copy'); } return false; } }, { label: 'Close' }] }),
   import: () => DQ.modal({ title: 'Import save', wide: true, body: `<p class="sm dim">Paste an exported save below. This replaces your current game.</p><textarea id="impta" rows="6" placeholder="Paste save text here"></textarea>`, actions: [{ label: 'Load save', primary: true, fn: () => { if (DQ.importSave($('#impta').value)) { DQ.act = null; location.reload(); } else { DQ.fieldError($('#impta'), 'This isn’t a valid Idlewick save. Paste the whole exported save and try again. Your current game hasn’t changed.'); return false; } } }, { label: 'Cancel' }] }),
   newgame: () => DQ.modal({ title: 'Erase everything?', body: '<p>This permanently deletes your hero, items and progress and returns you to the title screen. Export your save first if you might want it back.</p>', actions: [{ label: 'Erase and restart', primary: true, fn: () => { DQ.act = null; DQ.eraseSave(); DQ.paused = true; location.reload(); } }, { label: 'Keep playing' }] }),
@@ -32446,23 +32464,15 @@ DQ.downloadSave = () => {
   try {
     const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' })), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
-  } catch (e) { return DQ.toast('Could not create a file here. Use Copy save text instead.', true); }
-  S().exportedAt = Date.now(); DQ.save(); DQ.toast('Backup file saved'); UI.render(false);
+  } catch (e) { return DQ.toast('Could not make a file here. Use Copy as text instead.', true); }
+  S().exportedAt = Date.now(); DQ.save(); DQ.toast('Saved to file'); UI.render(false);
 };
 document.addEventListener('change', e => {
   if (!e.target || e.target.id !== 'impfile') return; const f = e.target.files && e.target.files[0]; if (!f) return;
   const r = new FileReader(); r.onload = () => { if (DQ.importSave(String(r.result))) { DQ.act = null; location.reload(); } else DQ.toast('That file is not a valid Idlewick save', true); }; r.readAsText(f);
 });
-const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
-const savePanel = () => {
-  const last = S().exportedAt, L = DQ.backups(), desktop = DQ.saveLocation() === 'desktop';
-  return `<section class="panel"><div class="phead"><h2>Save data</h2><small class="mono">Autosaves every 10s</small></div><div class="stack">
-    <p class="sm dim" style="margin:0">${desktop ? 'Your game saves to this device’s Idlewick profile.' : 'Your game saves only in this browser location. Embedded previews may use temporary or separate storage when reopened or rebuilt. Saves are not shared between browsers or devices.'} ${last ? `Last backup file: <b>${ago(last)}</b>.` : '<b>You have not made a backup file yet.</b>'} A file keeps your hero safe if you clear browser data or change device.</p>
-    <div class="btnrow wrap"><button class="btn primary" data-do="dlsave">${ico('save')}Download backup file</button><button class="btn" data-do="ulsave">Load from file</button><input type="file" id="impfile" accept=".txt,.idlewick,text/plain" hidden></div>
-    <div class="btnrow wrap"><button class="btn sm" data-do="export">Copy save text</button><button class="btn sm" data-do="import">Paste save text</button><button class="btn sm" data-do="savenow">Save now</button></div>
-    ${L.length ? `<div><div class="k" style="margin-bottom:6px">Automatic backups in this save location</div><p class="sm dim">${desktop ? 'Download a file to transfer your hero to another device.' : 'These share the same browser storage. Download a file before changing previews, browsers or devices.'}</p><div class="bklist">${L.map((b, i) => `<div class="bkrow"><span><b>${esc(b.name || 'Hero')}</b> · Hero ${b.hero}<small>${ago(b.t)} · ${b.reason}</small></span><button class="btn sm" data-do="bkrestore" data-a="${i}">Restore</button></div>`).join('')}</div></div>` : ''}
-    <button class="btn danger" data-do="newgame">Erase and start a new game</button></div></section>`;
-};
+/* the old Save data panel now only carries Start over; Settings → Saves & backups builds the rest (js/settings_layout.js) */
+const savePanel = () => `<section class="panel"><div class="phead"><h2>Save data</h2></div><div class="stack"><button class="btn danger" data-do="newgame">Erase and start a new game</button></div></section>`;
 
 /* ---------- Settings: sound groups, tuning, safer save panel ---------- */
 const origSet = UI.V.settings;
@@ -32514,7 +32524,7 @@ const awayCard = () => {
 const bkCard = () => {
   if (DQ.advLvl() < 10 || Date.now() < (S().snoozeBk || 0)) return '';
   const last = S().exportedAt || S().created; if (Date.now() - last < 7 * 864e5) return '';
-  return `<section class="panel carrot" style="--c:#8fc7ff"><span class="cr-ic">${ico('save')}</span><div class="cr-b"><span class="k">Keep your hero safe</span><b>${S().exportedAt ? 'It has been a while since your last backup' : 'Your game is only stored in this browser'}</b><small>Download a backup file. It takes a second and works on any device.</small></div><div class="cr-act"><button class="btn primary sm" data-do="dlsave">Download backup</button><button class="btn sm" data-do="bklater">Later</button></div></section>`;
+  return `<section class="panel carrot" style="--c:#8fc7ff"><span class="cr-ic">${ico('save')}</span><div class="cr-b"><span class="k">Keep your hero safe</span><b>${S().exportedAt ? 'It has been a while since you saved to a file' : 'Your game is only stored in this browser'}</b><small>Save to a file. It takes a second and works on any device.</small></div><div class="cr-act"><button class="btn primary sm" data-do="dlsave">Save to file</button><button class="btn sm" data-do="bklater">Later</button></div></section>`;
 };
 
 UI.homeNotices = () => awayCard() + bkCard();
@@ -33406,7 +33416,7 @@ let healthText = '';
 setInterval(() => {
   if (healthText === DQ.saveHealth) return;
   healthText = DQ.saveHealth; health.hidden = !healthText;
-  health.innerHTML = healthText ? `<strong>${esc(healthText)}</strong><div class="btnrow wrap"><button class="btn" id="save-export">Download backup</button><button class="btn" id="save-reload">Reload latest save</button></div>` : '';
+  health.innerHTML = healthText ? `<strong>${esc(healthText)}</strong><div class="btnrow wrap"><button class="btn" id="save-export">Save to file</button><button class="btn" id="save-reload">Reload latest save</button></div>` : '';
   if (healthText) {
     health.querySelector('#save-export').onclick = () => DQ.downloadSave();
     health.querySelector('#save-reload').onclick = () => location.reload();
@@ -60662,10 +60672,18 @@ UI.V.settings=()=>{
  const audioCards=[card('Volume',volume),card('Music & effects',layers+taskHtml),card('Sound filters',(filters?.outerHTML||'')+'')];
  const lessons=get('Help & learning');const lessonText=lessons?.querySelector('p');if(lessonText)lessonText.textContent='Quick guides explain each skill when you first open it. Revisit them whenever you need.';
  const gameCards=[card('Combat & offline progress',body(game)),card('Your hero',name),card('Story & learning',body(lessons)),card('Play time',body(get('Time')))];
- const danger=take(save,'[data-do="newgame"]'),backupList=save?.querySelector('.bklist')?.parentElement;
- const backupHtml=backupList?.outerHTML||UI.emptyState('chest', 'The chest is empty and suspiciously tidy.', 'No automatic backups yet. Your recent backups on this device will appear here.', 'sm');backupList?.remove();
- const autosave=save?.querySelector('.phead small')?.textContent||'';
- const saveCards=[card('Backup & transfer',`<p class="sm dim">${esc(autosave)}</p>`+body(save)+'<div class="btnrow wrap"><button class="btn" data-do="copystring">Copy save string</button><button class="btn" data-do="pastestring">Import save string</button></div>'),card('Automatic backups',backupHtml),card('Start over','<p>Make a backup before starting a new hero.</p>'+danger,'settings-danger')];
+ /* Saves (owner, 20 Dec 2026: "make the whole saving and load a save settings simpler"): one card for the save with
+    its two jobs, Save to file and Load from file, text copy as two small links, and Save and exit; the earlier saves
+    the game keeps (three at most) to go back to; Start over. */
+ const danger=take(save,'[data-do="newgame"]');
+ const S0=Q.S,ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?`${m} min ago`:m<2880?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`;};
+ const why={auto:'Automatic','before erase':'Before you started over','before restore':'Before you went back','before import':'Before you loaded a save','before new hero':'Before a new hero'};
+ const status=Q.saveHealth?`<p class="save-status bad" role="alert">${esc(Q.saveHealth)}</p>`:`<p class="save-status">Saves itself every few seconds · last saved <b>${S0?.lastSeen?ago(S0.lastSeen):'just now'}</b></p>`;
+ const fileLine=`<p class="sm dim save-file-line">${S0?.exportedAt?`Last saved to a file ${ago(S0.exportedAt)}.`:'Not saved to a file yet. A file keeps your hero safe and moves them to another device.'}</p>`;
+ const yourSave=card('Your save',status+fileLine+`<div class="btnrow wrap"><button class="btn primary" data-do="dlsave">${ico('save')}Save to file</button><button class="btn" data-do="ulsave">Load from file</button><input type="file" id="impfile" accept=".txt,.idlewick,text/plain" hidden></div><div class="save-text-links"><button class="linkish" data-do="copystring">Copy as text</button><button class="linkish" data-do="pastestring">Paste text</button></div><div class="save-exit"><button class="btn" data-do="saveexit">Save and exit</button><small class="dim">Your hero keeps working while you're away.</small></div>`,'save-card');
+ const L=Q.backups?Q.backups():[];
+ const earlier=card('Go back to an earlier save',L.length?`<div class="bklist">${L.map((b,i)=>`<div class="bkrow"><span><b>${esc(ago(b.t))}</b><small>${esc(why[b.reason]||b.reason)} · ${esc(b.name||'Hero')}, Hero ${b.hero}</small></span><button class="btn sm" data-do="bkrestore" data-a="${i}">Restore</button></div>`).join('')}</div>`:UI.emptyState('chest','The chest is empty and suspiciously tidy.','Earlier saves appear here as you play.','sm'));
+ const saveCards=[yourSave,earlier,card('Start over',danger,'settings-danger')];
  const shortcuts=get('Shortcuts');shortcuts?.querySelector('.keys')?.insertAdjacentHTML('beforeend','<dt><kbd>Enter</kbd> or <kbd>Esc</kbd></dt><dd>Continue from Welcome Back</dd><dt><kbd>V</kbd> / <kbd>G</kbd></dt><dd>Town projects / Field guide</dd>');
  const tools=card('Testing & artwork',body(get('Playtest'))+body(get('Art showcase'))+dev);
  const helpCards=[card('Keyboard shortcuts',body(shortcuts)),card('About Idlewick',body(about)),tools];
@@ -60685,19 +60703,24 @@ UI.DO.numbernotation = id => {
 };
 UI.DO.copystring = () => {
  const value = Q.exportSave();
- Q.modal({ title: 'Copy save string', body: `<label for="save-string">Save string</label><textarea id="save-string" readonly rows="6">${esc(value)}</textarea>`,
+ Q.modal({ title: 'Copy as text', body: `<p>Keep this text somewhere safe. Paste it on any device to load this hero.</p><label for="save-string">Your save</label><textarea id="save-string" readonly rows="6">${esc(value)}</textarea>`,
    actions: [{ label: 'Done' }, { label: 'Copy', primary: true, fn: () => {
      const field = document.querySelector('#save-string');
      field.focus(); field.select();
-     navigator.clipboard?.writeText(value).then(() => Q.toast('Save string copied.'), () => Q.toast('Use your device’s Copy command.'));
+     navigator.clipboard?.writeText(value).then(() => Q.toast('Save copied.'), () => Q.toast('Use your device’s Copy command.'));
      return false;
    } }] });
 };
+/* Save and exit: save, then back to the title, where Continue picks the hero up again with the time away counted */
+UI.DO.saveexit = () => {
+ if (!Q.save()) { Q.toast(Q.saveHealth || 'The game could not be saved. Save to file first.', true); UI.render(false); return; }
+ location.reload();
+};
 UI.DO.pastestring = () => {
- Q.modal({ title: 'Import save string', body: '<p>This replaces the hero on this device.</p><label for="save-string">Paste the save string</label><textarea id="save-string" rows="6"></textarea>',
-   actions: [{ label: 'Cancel' }, { label: 'Replace and reload', primary: true, fn: () => {
+ Q.modal({ title: 'Paste text', body: '<p>This replaces the hero on this device. Your current hero is kept as an earlier save first.</p><label for="save-string">Paste your save</label><textarea id="save-string" rows="6"></textarea>',
+   actions: [{ label: 'Cancel' }, { label: 'Load this save', primary: true, fn: () => {
      const value = document.querySelector('#save-string').value.trim();
-     if (!Q.importSave(value)) { Q.fieldError(document.querySelector('#save-string'), 'This isn’t a valid Idlewick save string. Paste the whole string and try again. Your current game hasn’t changed.'); return false; }
+     if (!Q.importSave(value)) { Q.fieldError(document.querySelector('#save-string'), 'This isn’t an Idlewick save. Paste the whole text and try again. Your current game hasn’t changed.'); return false; }
      location.reload();
    } }] });
 };
@@ -79075,7 +79098,7 @@ const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
 const commit=sets('forgego commissionhead poke resetguides combatequip housebuy yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
 const select=sets('forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode coltab achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('tuckguide farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore collectiontitle dailyroute dailyerrands planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const nav=sets('tuckguide farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore collectiontitle dailyroute dailyerrands planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';
@@ -79154,17 +79177,28 @@ function titleHtml(has) {
   const S = DQ.S, url = DQ.sceneUrl ? 'data:,' : ''; /* the picture is drawn by sceneFit at the scale it is shown at */
   return `<div class="title-scene" aria-hidden="true">${url ? `<img class="pxa" src="${url}" alt="" draggable="false">` : ''}</div><div class="title-wash"></div><canvas id="tcv"></canvas>
     <div class="title-in"><div class="title-card"><div class="logo">${ico('candle')}<h1>Idlewick</h1><p>A cosy idle adventure. Mend the towns, find the missing bells, put the kettle on.</p></div>
-    ${DQ.saveHealth ? `<p role="alert">${esc(DQ.saveHealth)}</p>` : ''}<div class="tmenu" id="tmenu">${has ? `<button class="tbtn primary" id="t-cont"><span>Continue</span><small>${esc(S.name)} · Hero ${DQ.advLvl()} · ${DQ.fmtTime(S.playtime)} played</small>${(() => { let a = ''; try { a = S.act ? DQ.actLabel(S.act) : ''; } catch (e) { a = ''; } const t = D.TOWN[S.town] ? D.TOWN[S.town].name : ''; return `<small class="t-last">${a ? `Last time: ${esc(a.charAt(0).toLowerCase() + a.slice(1))} in ${esc(t)}` : `Resting in ${esc(t)}`}</small>`; })()}</button>` : ''}<button class="tbtn ${has ? '' : 'primary'}" id="t-new"><span>New game</span></button></div></div></div>
+    ${DQ.saveHealth ? `<p role="alert">${esc(DQ.saveHealth)}</p>` : ''}<div class="tmenu" id="tmenu">${has ? `<button class="tbtn primary" id="t-cont"><span>Continue</span><small>${esc(S.name)} · Hero ${DQ.advLvl()} · ${DQ.fmtTime(S.playtime)} played</small>${(() => { let a = ''; try { a = S.act ? DQ.actLabel(S.act) : ''; } catch (e) { a = ''; } const t = D.TOWN[S.town] ? D.TOWN[S.town].name : ''; return `<small class="t-last">${a ? `Last time: ${esc(a.charAt(0).toLowerCase() + a.slice(1))} in ${esc(t)}` : `Resting in ${esc(t)}`}</small>`; })()}</button>` : ''}<button class="tbtn ${has ? '' : 'primary'}" id="t-new"><span>New game</span></button><button class="t-load" id="t-load">Load a save</button></div></div></div>
     <button class="iconb tmute" id="t-mute" aria-label="Mute">${ico('sound')}</button><small class="ver">Version 0.4 · Close the game any time: your hero keeps working while you are away</small>`;
 }
 
 addEventListener('resize', () => { if (!$('#title').hidden) sceneFit(); });
+/* Load a save (owner, 20 Dec 2026): from the title or Settings, a hero saved to a file or copied as text replaces the
+   one on this device (kept first as an earlier save when there is one), and the game opens on the title with Continue. */
+DQ.loadSaveDialog = () => {
+  const done = () => { DQ.act = null; location.reload(); };
+  DQ.modal({ title: 'Load a save', body: `<p>This replaces the hero on this device.</p><div class="btnrow"><button class="btn" id="ls-file">Load from file</button><input type="file" id="ls-pick" accept=".txt,.idlewick,text/plain" hidden></div><label for="save-string">Or paste your save</label><textarea id="save-string" rows="5"></textarea>`,
+    actions: [{ label: 'Cancel' }, { label: 'Load this save', primary: true, fn: () => { const f = $('#save-string'); if (DQ.importSave(f.value)) return done(); DQ.fieldError(f, 'This isn’t an Idlewick save. Paste the whole text and try again. Nothing has changed.'); return false; } }] });
+  const pick = $('#ls-pick'); $('#ls-file').onclick = () => pick.click();
+  pick.onchange = () => { const f = pick.files && pick.files[0]; if (!f) return; const r = new FileReader();
+    r.onload = () => { if (DQ.importSave(String(r.result))) done(); else DQ.fieldError($('#ls-file'), 'That file isn’t an Idlewick save. Nothing has changed.'); }; r.readAsText(f); };
+};
 function showTitle() {
   const has = DQ.load(), t = $('#title'); DQ.applyTheme(); t.hidden = false; t.innerHTML = titleHtml(has); sceneFit(); fireflies($('#tcv'));
   const go = () => { DQ.audioInit(); DQ.musicMode('title'); DQ.musicStart(); };
   $('#t-mute').onclick = () => { go(); DQ.setMuted(!DQ.S.settings.muted); $('#t-mute').innerHTML = ico(DQ.S.settings.muted ? 'mute' : 'sound'); };
   if (has) { $('#t-cont').onclick = () => { go(); start(false); }; $('#t-cont').focus(); }
   $('#t-new').onclick = () => { go(); DQ.sfx('click'); newHero(); };
+  $('#t-load').onclick = () => { go(); DQ.loadSaveDialog(); };
   if (!has) $('#t-new').focus({ preventScroll: true, focusVisible: false });
 }
 
