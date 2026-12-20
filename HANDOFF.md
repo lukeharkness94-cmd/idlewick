@@ -51,9 +51,9 @@ session adds its entry under "Recent sessions" and moves entries older than abou
      scene is 360 px, burglary and heist roofs cropped, the practice yard given its own sky).
    - Layout: done 20 Dec (`audit-wrap` and `audit-shadows` clean at 1920 × 1080 and 1440 × 900; every page
      looked over by eye on a level-45 save; Magic → Runes' Craft button pinned in view at 1440 × 900).
-   - Next decisions: for each skill, fresh and progressed, can the player see the next meaningful choice, what it
-     does and how to reach it? Defence and Health have no page of their own; Sailing and combat techniques have
-     spare space. Don't add systems to fill space.
+   - Next decisions: done 20 Dec (every skill page shows its next step on a new hero; Sailing's ship parts became
+     shared need tiles with routes, and Spellbook lists the next five locked spells, "Lv 6 · 5 to go", the rest behind a
+     button). The skiff card's "Sailing 8" reads as a gate though building it is open from Sailing 1: worth a look.
 3. **Writing pass** (owner: the whole game, area by area, each sent for approval): areas 1–4 (items, skills, towns,
    abilities) are merged; the remaining areas are not yet named or started.
 
@@ -101,7 +101,7 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
   removed; unlock dots and waiting system moments; Farming → Processing; weapons made your own (grips, masterworks,
   `tests/custom-weapons.cjs`). Step 6 (modular axes and pickaxes) waits for the owner's "next".
 - 20 Dec — Tests with no window size open at 1920 × 1080; thieving-jobs knock-out fixed; Runes' Craft button kept in
-  view at 1440 × 900; desktop layout review done.
+  view at 1440 × 900; desktop review finished (layout and next decisions).
 - 18 Dec — Rules reconciled with the 16 Dec work; this handoff trimmed and the history moved to the archive.
 - 16 Dec — Approved visual audit rollout; adaptive boss information; boss portrait and entry checklist; illustrated
   quest strip; global controls and the permanent quest row; shared action language; farming and crafting grouping;
