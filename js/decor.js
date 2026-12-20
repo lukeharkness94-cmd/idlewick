@@ -192,7 +192,7 @@ A.decorRoomUrl = (id, k = 1) => { const L = ROOM_LOOK[id]; if (!L || !A.mix) ret
   return (rooms[ck] = u); };
 /* the scale the room picture is shown at (css/hearthside.css .room-scene --rk): 2 on phones, 4 on the Fittings tab and on
    short or narrower windows, else 6 */
-const sceneK = decorTab => { const m = window.matchMedia; if (m && m('(max-width:860px)').matches) return 2; const h = document.documentElement.classList; return !decorTab || h.contains('short') || h.contains('lw-1600') ? 4 : 6; };
+const sceneK = decorTab => { const m = window.matchMedia; const h = document.documentElement.classList; return !decorTab || h.contains('short') || h.contains('lw-1600') ? 4 : 6; };
 DQ.decorSceneK = sceneK;
 
 /* ---------- the save ---------- */

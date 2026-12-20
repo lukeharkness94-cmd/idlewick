@@ -510,7 +510,7 @@ dated line to the history file.
   720 tops out at Larger). A step that would look the same as its neighbour on the window is greyed out with a one-line reason (`DQ.zoomFor`). Every step holds there without two-line labels, clipping or overflow
   (`UISCALE=1.3 node scripts/audit-overflow.cjs`, `audit-wrap.cjs`). The workspace and rail adapt
   with `html.lw-1600` / `html.lw-1300` / `html.short` (page height under 1000) / `html.mid-h` (1000–1060) instead of smaller text. Use `--vh`/`--vh100`/`--vw100`, never raw
-  vh/vw, and `DQ.toPage()` for screen-to-page coordinates. The CSS has no phone layout (polish sweep step 4).
+  vh/vw, and `DQ.toPage()` for screen-to-page coordinates. Neither the CSS nor the scripts have a phone layout (polish sweep step 4; the scripts' 860 px branches went 20 Dec 2026), so a note elsewhere that phones keep something describes behaviour that is gone.
 - **Title screen** (owner, 19 Dec 2026, polish sweep concept B; css/journal.css): no card. The game's name, pale
   and large with a glowing candle, stands over the darkened, vignetted town with the line under it; Continue is the green
   way in when there is a save (New game a pale outline beside it), otherwise New game is green. The title's buttons are

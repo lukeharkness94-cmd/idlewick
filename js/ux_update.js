@@ -14,8 +14,8 @@ UI.lockedPage=sk=>{const h=locked0(sk),r=UI.routePreview;if(!r||r.skill!==sk||r.
  return h+`<section class="panel routed-locked" data-routed-task="${r.id}"><h3>${esc(name)}</h3>${art}<p>${esc(hidden?Q.recipeDiscovery(recipe).reason:Q.unlockHow(sk))}</p><button class="btn" disabled>${esc(name)} · learn ${D.SK[sk].name} first</button></section>`;};
 UI.DO.route=id=>{const src=Q.sourceOf(id);if(!src)return;if(UI.view!==src.page)UI.returnTo={page:UI.view,label:({projects:'Town projects',quests:'Quests',character:'Inventory'})[UI.view]||D.SK[UI.view]?.name||'previous task'};
  if(src.kind==='shop'){UI.shopSelected.buy=id;UI.shopTab='buy';UI.sel=id;UI.routeShopItem=id;}
- if(src.kind==='farm'){UI.seed=id.replace(/^crop_|^seed_/,'');UI.farmRoute=UI.seed;UI.estateTab='seeds';UI.estateSection='seeds';const seeds=D.CROPS.filter(c=>Q.have('seed_'+c.id));UI.estateSeedPage=Math.max(0,Math.floor(seeds.findIndex(c=>c.id===UI.seed)/(innerWidth<=860?4:6)));}
- if(src.kind==='animal'){UI.farmAnimal=D.ANIMALS.find(a=>a.prod===id)?.id;UI.estateTab='animals';UI.estateSection='animals';UI.estateMarketPage=Math.max(0,Math.floor(D.ANIMALS.findIndex(a=>a.id===UI.farmAnimal)/(innerWidth<=860?3:4)));}
+ if(src.kind==='farm'){UI.seed=id.replace(/^crop_|^seed_/,'');UI.farmRoute=UI.seed;UI.estateTab='seeds';UI.estateSection='seeds';const seeds=D.CROPS.filter(c=>Q.have('seed_'+c.id));UI.estateSeedPage=Math.max(0,Math.floor(seeds.findIndex(c=>c.id===UI.seed)/(6)));}
+ if(src.kind==='animal'){UI.farmAnimal=D.ANIMALS.find(a=>a.prod===id)?.id;UI.estateTab='animals';UI.estateSection='animals';UI.estateMarketPage=Math.max(0,Math.floor(D.ANIMALS.findIndex(a=>a.id===UI.farmAnimal)/(4)));}
  if (document.querySelector('.modal[data-more]')) Q.closeModal();
  UI.routeSource={...src,item:id};
  if(src.kind==='hunt')UI.DO.huntground(src.id);
@@ -45,11 +45,9 @@ Q.on('foedefeated',m=>{const show=()=>{if(UI.view!=='combat'||Q.sim.on)return;co
  /* the next creature fades in when it is drawn (UI.updateEncounter, after the hold) */
 };UI.afterImpact(show);
 });
-UI.DO.skillpicker=()=>Q.modal({title:'Choose a skill',body:`<div class="phone-skill-picker">${UI.skillDockVisible().map(s=>`<button class="btn" data-do="pickphoneskill" data-a="${s.page}">${Q.artImage('skill',s.id,32)}<span>${esc(s.name)}</span></button>`).join('')}${UI.lockedSkillsLink('pickphoneskill')}</div>`,actions:[{label:'Close'}]});UI.DO.pickphoneskill=page=>{Q.closeModal();Q.go(page);};
 /* Existing item requirement chips become direct routes, not dead text. */
 const render0=UI.render;
-UI.render=fresh=>{render0(fresh);document.documentElement.classList.toggle('compact-skill-navigation',innerWidth<=860&&UI.hubOf(UI.view).id==='skills');document.documentElement.classList.toggle('compact-hud',innerWidth<=860);const view=document.getElementById('view');if(!view)return;
- if(innerWidth<=860&&UI.hubOf(UI.view).id==='skills'){const bar=document.getElementById('routebar')||view;const btn=document.createElement('button');btn.className='btn sm mobile-skill-switch';btn.dataset.do='skillpicker';btn.textContent='Choose skill';bar.appendChild(btn);const combat=document.createElement('button');combat.className='btn sm mobile-combat-switch';combat.dataset.do='go';combat.dataset.a='combat';combat.textContent='Combat';bar.appendChild(combat);}
+UI.render=fresh=>{render0(fresh);const view=document.getElementById('view');if(!view)return;
  const yieldBox=view.querySelector('.scene-yield');if(yieldBox){yieldBox.closest('.activity-stage')?.appendChild(yieldBox);yieldBox.classList.add('yield-tray');}
  if(UI.view==='combat'&&Q.beastActive()){const arena=view.querySelector('.encounter-arena');if(arena&&!arena.querySelector('.battle-companion')){const el=document.createElement('span'),id=Q.beastActive();el.className='battle-companion';el.innerHTML=Q.petSprite(D.PET[id],128)+`<small>${esc(D.PET[id].name)} · Bond ${Q.petLevel(id)}</small>`;arena.appendChild(el);}
   /* the companion stands beside the hero at the fighters' own pixel scale (Nov 2026, from the player: "why is my companion so

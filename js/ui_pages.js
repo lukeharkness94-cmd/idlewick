@@ -264,7 +264,7 @@ UI.V.bank = () => `<section class="panel shophead"><div><h2>Bank</h2><small clas
 UI.V.achievements = () => {
   const f = UI.achFilter || 'todo', done = D.ACH.filter(a => S().ach[a.id]).length;
   const list = D.ACH.filter(a => f === 'all' || (f === 'done' ? S().ach[a.id] : !S().ach[a.id])).sort((a, b) => (!!S().ach[b.id] - !!S().ach[a.id]) || (Math.min(1, b.val() / b.goal) - Math.min(1, a.val() / a.goal)));
-  const cut = f === 'todo' && !UI.achAll && innerWidth <= 860 && list.length > 12, shown = cut ? list.slice(0, 12) : list;
+  const cut = false, shown = cut ? list.slice(0, 12) : list;
   return `<section class="panel shophead"><div><h2>${done} of ${D.ACH.length} earned</h2></div><div class="tabs">${[['all', 'All'], ['todo', 'In progress'], ['done', 'Earned']].map(([k, n]) => `<button class="tab ${f === k ? 'on' : ''}" data-do="achfilter" data-a="${k}">${n}</button>`).join('')}</div></section>
     <div class="achgrid">${shown.map(a => { const v = Math.min(a.goal, a.val() || 0), ok = !!S().ach[a.id]; return `<div class="ach ${ok ? 'ok' : ''}"><span class="ai">${ico(ok ? a.ic : a.ic)}</span><div><b>${a.name}</b><small>${a.desc}</small><span class="bar"><i style="width:${v / a.goal * 100}%"></i></span><small class="mono">${ok ? 'Earned' : `${fmtK(v)} / ${fmtK(a.goal)}`} · ${ico('coin')}${fmt(a.coins)}</small></div></div>`; }).join('') || (f === 'done' ? UI.emptyState('shelf', 'A shelf, dusted and waiting.', 'Achievements you earn will sit here.') : UI.emptyState('shelf', 'Nothing left to chase. The shelf is starting to sag.', 'Every achievement is earned.'))}</div>${cut ? `<div class="btnrow" style="justify-content:center;margin-top:12px"><button class="btn" data-do="achall">Show all ${list.length} in progress</button></div>` : ''}`;
 };
@@ -364,8 +364,8 @@ const DO = {
   },
   mapsel: a => { UI.mapSel = a; DQ.sfx('tab'); UI.render(false); },
   travel: a => UI.travelAnim(a),
-  shopselect: a => { UI.shopPinned = null; UI.shopSelected[UI.shopTab] = a; UI.render(false); if (innerWidth <= 860) document.querySelector('.shop-task')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
-  rareselect: a => { UI.tab.rareChoice = a; UI.render(false); if (innerWidth <= 860) document.querySelector('.shop-task')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
+  shopselect: a => { UI.shopPinned = null; UI.shopSelected[UI.shopTab] = a; UI.render(false); },
+  rareselect: a => { UI.tab.rareChoice = a; UI.render(false); },
   shoptab: a => { UI.shopTab = a; UI.render(false); }, shopqty: a => { UI.shopQty = +a; UI.render(false); },
   buy: (id, quantity) => {
     const count = +quantity || UI.shopQty;
@@ -424,7 +424,7 @@ const DO = {
   newgame: () => DQ.modal({ title: 'Erase everything?', body: '<p>This permanently deletes your hero, items and progress and returns you to the title screen. Export your save first if you might want it back.</p>', actions: [{ label: 'Erase and restart', primary: true, fn: () => { DQ.act = null; DQ.eraseSave(); DQ.paused = true; location.reload(); } }, { label: 'Keep playing' }] }),
 };
 UI.DO = DO;
-UI.DO.qselect = a => { UI.tab.questSelected = a; UI.render(false); if (innerWidth <= 860) document.querySelector('.qdetail')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+UI.DO.qselect = a => { UI.tab.questSelected = a; UI.render(false); };
 DO.choose = (a, b, button) => {
   const group = button.closest('.choice-buttons');
   group.querySelectorAll('button').forEach(el => { el.classList.toggle('on', el === button); el.setAttribute('aria-pressed', String(el === button)); });
@@ -525,7 +525,7 @@ UI.render = fresh => {
     const replacement = [...v.querySelectorAll('[data-do]')].find(el => el.dataset.do === focusKey.do && el.dataset.a === focusKey.a && el.dataset.b === focusKey.b);
     if (replacement) replacement.focus({ preventScroll: true });
   }
-  scrollTo(0, fresh || innerWidth > 860 ? 0 : y);
+  scrollTo(0, 0);
 };
 DQ.go = id => {
   if (!UI.V[id] && !D.SK[id]) return; if (id === UI.view) return;

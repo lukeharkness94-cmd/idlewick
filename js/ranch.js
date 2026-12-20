@@ -7,8 +7,7 @@
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, A = Q.pixelArt, { esc, ico, fmt } = Q;
 if (!D.BEAST_SPECIES || !A || !A.penBackUrl) return;
 const MAX = 10, page0 = UI.V.beastmastery;
-const phone = () => innerWidth <= 860, tight = () => /\b(short|lw-1600)\b/.test(document.documentElement.className) && !phone();
-const K = () => phone() ? 2 : (innerHeight / (Q.zoom || 1) >= 900 ? 3 : 2), PER = () => phone() ? 1 : 6; /* whole-number pen scale: 3x when the window is tall enough for two rows, else 2x */
+const PER = () => 6;
 UI.beastPenPage = 0; UI.beastFood = null;
 /* two tabs since 26 Nov 2026: the ranch, and Capture (beast_capture.js), which replaced the Trapper's expeditions */
 const view = () => UI.beastMode === 'field' ? 'field' : (UI.beastMode === 'capture' || UI.beastMode === 'shed') ? (UI.captureView ? 'capture' : 'shed') : 'ranch';
@@ -52,9 +51,6 @@ Q.collectPen = id => { const n = Q.penReady(id), y = Q.penYieldOf(id); if (!n ||
   o.penAt = n >= Q.PEN_CAP ? Date.now() : o.penAt + n * Q.PEN_MS; Q.give(y.item, n * y.n); if (Q.save && !Q.save()) { Q.S = before; return 0; } Q.sfx && Q.sfx('gem'); return n * y.n; };
 UI.DO.pencollect = id => { const got = Q.collectPen(id); if (got) { UI.beastStatus = `Collected ${got} ${D.ITEMS[Q.penYieldOf(id).item].name.toLowerCase()}`; UI.render(false); } };
 const plural = (n, name) => n > 1 && !/(wool|down)$/.test(name) ? name + 's' : name;
-const penRow = id => { const y = Q.penYieldOf(id); if (!y) return ''; const it = D.ITEMS[y.item], nm = plural(y.n, it.name.toLowerCase());
-  if (S().pets.active === id || (Q.secondPet && Q.secondPet() === id)) return `<p class="sm dim rs-pen">In its pen it makes ${y.n} ${esc(nm)} every 30 min.</p>`;
-  const n = Q.penReady(id); return `<p class="sm rs-pen">${Q.artImage ? Q.artImage('item', y.item, 20) : ''} Pen: ${y.n} ${esc(nm)} every 30 min · ${n} of ${Q.PEN_CAP} ready <button class="btn sm" data-do="pencollect" data-a="${id}" ${n ? '' : 'disabled'}>Collect ${n ? n * y.n : ''}</button></p>`; };
 UI.DO.returnpet = id => {
   if (S().pets.active !== id) return;
   Q.setPet(null);
@@ -65,43 +61,10 @@ UI.DO.returnpet = id => {
 /* the drill queue: three pips (a drill running, queued, or a free place) and the time left on the one running */
 const drillRow = id => { const q = Q.beastDrills ? Q.beastDrills(id) : [], max = Q.DRILL ? Q.DRILL.max : 3;
   return `<p class="sm rs-drills" aria-label="${q.length} of ${max} drills queued"><span class="rs-pips" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i === 0 && q.length ? 'run' : i < q.length ? 'on' : ''}"></i>`).join('')}</span>${q.length ? `Drill done in <span data-drill-end="${q[0].ends}">${Q.fmtTime(Math.max(0, q[0].ends - GT()))}</span>` : 'No drills queued'}</p>`; };
-const sheet = id => { const p = D.PET[id], o = S().pets.owned[id], lv = Q.petLevel(id), st = stateOf(id), t = st.t, job = Q.beastJob && Q.beastJob(id), active = S().pets.active === id, food = chosenFood();
-  const next = D.BOND_XP[lv] || D.BOND_XP[MAX - 1], base = D.BOND_XP[lv - 1], pct = lv >= MAX ? 100 : Math.min(100, 100 * (o.bondXp - base) / (next - base));
-  const passive = Q.beastPassiveText(id);
-  const trick = p.trick;
-  const remaining = trick ? passive.replace(trick.name + ': ' + trick.text + ' · ', '') : passive;
-  const foodName = food ? D.ITEMS[food].name.toLowerCase() : 'cooked food';
-  return `<section class="panel ranch-sheet"><div class="rs-head"><button class="rs-art hearth-spot lw-poke" data-poke="beast" data-do="poke" data-a="beast" data-b="${id}" aria-label="Pat ${esc(p.name)}" data-tip="text:${esc('Pat ' + p.name + (p.lore ? ' · ' + p.lore : ''))}">${Q.petSprite(p, 96)}</button><div><span class="k">${active ? 'Companion' : Q.secondPet && Q.secondPet() === id ? 'Second companion' : 'In its pen'}${job ? ' · ' + esc(job.role) : ''} · Bond ${lv}/${MAX}</span><h2>${esc(o.evolved && Q.beastSpec(id) ? Q.beastSpec(id).evolution : p.name)}</h2></div></div>
-    ${UI.beastJourney ? UI.beastJourney(id) : ''}
-    <p class="rs-passive">${trick ? '<strong>' + esc(trick.name) + '</strong> · ' + esc(trick.text) + '<br>' : ''}${esc(remaining)}</p>
-    <div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-    <small class="rs-xp">${lv >= MAX ? 'Bond complete' : `${fmt(o.bondXp)} / ${fmt(next)} bond XP`}</small>
-    <div class="beast-milestones">${D.BOND_MILESTONES.map(n => `<span class="tag ${lv >= n ? 'ok' : ''}" data-tip="text:Bond ${n}: ${n === 10 ? 'evolves · its bonus grows' : 'its bonus grows'}">${lv >= n ? '✓' : '◇'} ${n}</span>`).join('')}</div>
-    ${penRow(id)}
-    <p class="sm dim rs-cost">${lv >= MAX ? 'This bond is complete.' : `1 ${esc(foodName)} a drill → +${t.xp} bond XP · 10 min each`}</p>
-    ${lv >= MAX ? '' : drillRow(id)}
-    <div class="btnrow wrap"><button class="btn primary" data-do="beastfeed" data-a="${id}" ${t.ok ? '' : 'disabled'}>${t.ok ? `Queue a drill · +${t.xp} bond XP` : esc(t.reason)}</button>${active ? `<button class="btn" data-do="returnpet" data-a="${id}">Return to pen</button>` : `<button class="btn" data-do="setpet" data-a="${id}">Work alongside me</button>`}${!active && Q.secondSlotOpen && Q.secondSlotOpen() ? (Q.secondPet() === id ? `<span class="rs-with">☆ Second companion</span>` : `<button class="btn" data-do="setpet2" data-a="${id}" title="From Beastmastery ${Q.SECOND_SLOT_LVL}: a second companion's bonus counts too">Second companion</button>`) : ''}</div></section>`; };
-const shedTeaser = () => { const j = S().pets.expedition;
-  /* captures replaced the Trapper (26 Nov 2026); an expedition sent before then still comes back by itself */
-  /* the Capture tab and the empty pens already offer Capture; the card keeps only what is out and the eggs (Keep it short, 6 Dec 2026) */
-  return `<section class="panel ranch-shedcard"><span class="k">Eggs</span>${j && D.PET[j.species] ? `<p><b>An old trap is out:</b> ${esc(D.PET[j.species].name)} · <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span> left</p>` : ''}<button class="linkish ranch-eggs-link" data-do="eggways">Where do eggs come from?</button></section>`; };
-const ranch = () => {
-  /* a beast that arrived without its bond record (a hatch outside the usual path) gets one before it is drawn, never NaN */
-  if (Q.migrateBeasts && Object.values(S().pets.owned).some(o => !Number.isFinite(o.bondXp))) Q.migrateBeasts(S());
-  const list = owned(), k = K(), per = PER(), pages = Math.max(1, Math.ceil(list.length / per)); UI.beastPenPage = Math.min(UI.beastPenPage, pages - 1);
-  const sel = list.find(p => p.id === UI.beastSelected) || list.find(p => p.id === S().pets.active) || list[0];
-  const slice = list.slice(UI.beastPenPage * per, UI.beastPenPage * per + per);
-  const cells = slice.map(p => penHtml(p, k, sel && p.id === sel.id)).join('') + (phone() ? '' : Array.from({ length: Math.max(0, per - slice.length) }, () => emptyPen(k)).join('') /* the how-to is the pen's tooltip (wrap sweep, 12 Dec 2026) */);
-  const nav = pages > 1 ? `<div class="pen-pages" role="group" aria-label="Pens">${Array.from({ length: pages }, (_, i) => `<button class="btn sm ${i === UI.beastPenPage ? 'on' : ''}" data-do="beastpenpage" data-a="${i}">${phone() ? (i + 1) + ' of ' + pages : i + 1}</button>`).join('')}</div>` : '';
-  const board = `<section class="ranch-board" style="--k:${k}"><div class="ranch-strip" style="background-image:url(${A.ranchStripUrl()});--k:${k}" role="img" aria-label="Your ranch"><h2 class="ranch-sign">Your ranch</h2></div>
-    ${list.length ? `<div class="pen-grid">${cells}</div>${nav}` : UI.captureView ? `<div class="ranch-empty"><p><b>The pens are empty.</b> Catch a mythical beast in Capture, or find an egg while you work and fight.</p><span class="btnrow"><button class="btn primary" data-do="beastmode" data-a="capture">Capture a beast</button><button class="btn" data-do="eggways">Where do eggs come from?</button></span></div>${phone() ? '' : `<div class="pen-grid">${cells}</div>`}` : `<div class="ranch-empty"><p><b>The pens are empty.</b> Every beast starts as an egg. Send a trap from the shed to bring home your first.</p><button class="btn primary" data-do="beastmode" data-a="shed">Open the Trapper's shed</button></div>`}${list.length ? shelf() : ''}</section>`;
-  /* with no beast to show, the empty pens fill the page and the eggs question sits under the message (owner, 12 Dec 2026) */
-  const side = sel ? sheet(sel.id) + shedTeaser() : (UI.captureView && !S().pets.expedition ? '' : shedTeaser());
-  return `<div class="ranch-layout ${side ? '' : 'no-side'}"><div class="ranch-main">${board}</div>${side ? `<div class="ranch-side">${side}</div>` : ''}</div>`; };
 /* left to right on desktop (owner, 11 Dec 2026: Hunting's left-to-right ethos on every skill; 13 Dec 2026): your beasts in
    their pens on the left (a pen pixel is still a hero pixel, at 2x), the picked beast's care in the middle (a drill, going
    along as a companion or the second one, its pen's yield), and on the right the picked one with its needs and its one
-   button. Phones keep the ranch board above the sheet. */
+   button. */
 const itemArt = id => A.hasItemBig && A.hasItemBig(id) ? Q.artImage('item', id, 64) : `<span class="activity-item-art" style="--art-size:64px">${Q.itemIco(D.ITEMS[id])}</span>`;
 UI.ranchChoice = null; let ranchFix = null;
 const careOf = id => { const p = D.PET[id], lv = Q.petLevel(id), st = stateOf(id), t = st.t, food = chosenFood(), q = Q.beastDrills ? Q.beastDrills(id) : [], max = Q.DRILL ? Q.DRILL.max : 3;
@@ -159,7 +122,7 @@ UI.DO.ranchpick = a => { UI.ranchChoice = a; Q.sfx && Q.sfx('tab'); UI.render(fa
 UI.V.beastmastery = () => {
   if (!Q.skillUnlocked('beastmastery')) return page0();
   const v = view(); let h;
-  if (v === 'ranch') h = phone() ? ranch() : ranchLR();
+  if (v === 'ranch') h = ranchLR();
   /* the capture workspace sits directly in the view, like Hunting's, so only its list of animals scrolls */
   else if (v === 'capture') h = UI.captureView();
   else { const keep = UI.beastMode; UI.beastMode = v === 'shed' ? 'beasts' : 'field'; try { h = page0(); } finally { UI.beastMode = keep; } h = `<div class="beast-subpage mode-${v}">${h.replace(/<div class="beast-tabs[^>]*>[\s\S]*?<\/div>/, '')}</div>`; }

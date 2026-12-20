@@ -99,10 +99,10 @@ const subnav = () => {
     const html = ['bestiary', 'museum', 'journal', 'skillsummary'].map((p, i) => tab(p, (p === main ? 'group-on ' : '') + (i ? 'stab-group' : '')) + Object.keys(GROUP).filter(k => GROUP[k] === p).map(k => tab(k, 'stab-sub')).join('')).join('');
     el.innerHTML = `<nav class="subnav journal" aria-label="Journal pages">${html}</nav>`; return;
   }
-  const pages = h.pages.filter(p => p !== 'arts' && ((innerWidth<=860 || !(D.SK[p] || p === 'brewery') || p === 'exploration') && p !== 'balance' || S().settings.dev || UI.view === 'balance'));
-  if(h.id==='skills'&&innerWidth>860){el.innerHTML='';return;}
+  const pages = h.pages.filter(p => p !== 'arts' && ((!(D.SK[p] || p === 'brewery') || p === 'exploration') && p !== 'balance' || S().settings.dev || UI.view === 'balance'));
+  if(h.id==='skills'){el.innerHTML='';return;}
   /* desktop: Shop has its own place in the top bar, so it is not also a Town tab and shows no Town tabs (owner, 4 Dec) */
-  if(h.id==='town'&&innerWidth>860){if(UI.view==='shop'){el.innerHTML='';return;}pages.splice(pages.indexOf('shop'),1);}
+  if(h.id==='town'){if(UI.view==='shop'){el.innerHTML='';return;}pages.splice(pages.indexOf('shop'),1);}
   const tabs = pages.map(p => p === 'tower' && DQ.towerOpen && !DQ.towerOpen()
     ? `<button class="stab" disabled data-a="tower" data-tip="text:Trial tower unlocks at Combat ${D.TOWER_MIN}">${ico('lock')}<span>Trial tower · Combat ${D.TOWER_MIN}</span></button>`
     : `<button class="stab ${p === UI.view ? 'on' : ''}" data-do="go" data-a="${p}" ${p === UI.view ? 'aria-current="page"' : ''}>${ico(TAB[p]?.[1] || D.SK[p]?.id || 'gear')}<span>${TAB[p]?.[0] || D.SK[p]?.name || DQ.cap(p)}</span><span class="notice-badge" data-b="notice:${p}" hidden></span></button>`).join('');
@@ -117,7 +117,7 @@ UI.openMenuAction = target => {
   if(target.page==='projects')UI.tab.projectChoice=target.id;
   if(target.page==='research')UI.tab.researchChoice=target.id;
   if(target.page==='shop'&&target.kind==='tool'){UI.shopTab='buy';UI.shopCategory='tools';UI.shopToolFamily=target.family;UI.shopSelected.buy=target.id;}
-  if(target.page==='farming'){const animal=target.kind==='animal';UI.estateSection=animal?'pens':'fields';UI.estateTab=animal?'animals':'seeds';UI.tab.farmSection=animal?'livestock':'crops';if(animal){UI.farmSel=target.id;UI.estatePenPage=0;}else UI.estateFieldPage=Math.floor(target.id/(innerWidth<=860?4:innerWidth<=1440?6:12));}
+  if(target.page==='farming'){const animal=target.kind==='animal';UI.estateSection=animal?'pens':'fields';UI.estateTab=animal?'animals':'seeds';UI.tab.farmSection=animal?'livestock':'crops';if(animal){UI.farmSel=target.id;UI.estatePenPage=0;}else UI.estateFieldPage=Math.floor(target.id/(innerWidth<=1440?6:12));}
   DQ.go(target.page);return true;
 };
 const menuTarget=pages=>pages.flatMap(page=>DQ.actionTargets?.(page)||[])[0];
@@ -128,7 +128,7 @@ const prevRender = UI.render;
    page's own tabs (Surveys / Atlas, Ranch / Capture, a style's book and yard...) join the page bar after any group tabs,
    with the pinned quest on the right, and nothing behind them */
 const PAGE_TABS = '.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs,.thief-tabs';
-const hoistTabs = () => { if (innerWidth <= 860) return; const el = $('#subnav'), t = el && $('#view') && $('#view').querySelector(PAGE_TABS); if (!t) return;
+const hoistTabs = () => { const el = $('#subnav'), t = el && $('#view') && $('#view').querySelector(PAGE_TABS); if (!t) return;
   /* a page tab that only opens a page the group tabs already offer (the style pages' Fight) is said once */
   const have = new Set($$('.subnav [data-do="go"]', el).map(b => b.dataset.a)); $$('[data-do="go"]', t).forEach(b => { if (have.has(b.dataset.a)) b.remove(); });
   t.classList.add('page-tabs'); el.appendChild(t); };
@@ -376,7 +376,7 @@ DQ.on('act', () => UI.packWarn(true));
 (() => {
   const DQ = window.DQ, UI = DQ.ui;
   const fit = () => {
-    const el = document.getElementById('skilldock'); if (!el || innerWidth <= 860) { if (el) el.style.removeProperty('--dk-h'); document.documentElement.classList.remove('dock-fit'); return; }
+    const el = document.getElementById('skilldock'); if (!el) { if (el) el.style.removeProperty('--dk-h'); document.documentElement.classList.remove('dock-fit'); return; }
     const rows = el.querySelectorAll('.dk'); if (!rows.length) return;
     /* the group headings go first when the rows would not fit at their smallest (Larger on a 1280 x 720 laptop, 7 Dec 2026):
        the skills keep their size and every row stays on screen */
@@ -424,7 +424,7 @@ DQ.on('act', () => UI.packWarn(true));
   UI.fitDock = fit;
 })();
 /* Inventory on desktop: Appearance & sharing sits under Preparations in the right column, so the equipment column fits short windows */
-(() => { const UI = window.DQ.ui; const r0 = UI.render; UI.render = (...a) => { const r = r0(...a); try { if (UI.view === 'character' && innerWidth > 860) { const ap = document.getElementById('equipment-appearance'), col = document.querySelector('#view .character-layout>.col'); if (ap && col && ap.parentElement !== col) { ap.classList.add('panel', 'appearance-side'); col.appendChild(ap); }
+(() => { const UI = window.DQ.ui; const r0 = UI.render; UI.render = (...a) => { const r = r0(...a); try { if (UI.view === 'character') { const ap = document.getElementById('equipment-appearance'), col = document.querySelector('#view .character-layout>.col'); if (ap && col && ap.parentElement !== col) { ap.classList.add('panel', 'appearance-side'); col.appendChild(ap); }
       /* short windows: the doll and slots get the column's height; Gear bonuses, Preparations and Appearance share one place under three small tabs (owner, 18 Dec 2026, Pass 3 review) */
       const lo = col && col.querySelector(':scope>.loadouts'), st = document.getElementById('equipment-stats'), short = /\b(short|mid-h)\b/.test(document.documentElement.className);
       col?.querySelector(':scope>.char-side-tabs')?.remove(); for (const e of [lo, ap, st]) e?.classList.remove('cst-off');

@@ -1023,7 +1023,7 @@ UI.styleBountyPanel = sk => { const open = UI.styleBountyOpen(sk), o = open && D
 /* the farm: on desktop the block moves under the fields, leaving the seed column and the farm scene their room */
 const soilPips = () => { try { if (UI.view !== 'farming' || !DQ.skillUnlocked('farming')) return; for (const el of document.querySelectorAll('#view .plot[data-i]')) { const i = +el.dataset.i, v = soilOf(i); el.querySelector('.dp-soilpips')?.remove();
     el.insertAdjacentHTML('beforeend', `<span class="dp-soilpips" data-tip="text:${v ? `Rich soil: ${v} extra crop${v > 1 ? 's' : ''} at the next harvest` : 'Plain soil'}" aria-label="Soil ${v} of ${SOIL_MAX}">${[0, 1, 2].map(k => `<i class="${k < v ? 'on' : ''}"></i>`).join('')}</span>`); } } catch (e) {} };
-const farmPlace = () => { try { if (UI.view !== 'farming' || typeof document === 'undefined' || innerWidth <= 860) return; const f = document.querySelector('#view .dp-farm'), land = document.querySelector('#view .estate-land'); if (f && land && f.parentElement !== land) land.appendChild(f); } catch (e) {} };
+const farmPlace = () => { try { if (UI.view !== 'farming' || typeof document === 'undefined') return; const f = document.querySelector('#view .dp-farm'), land = document.querySelector('#view .estate-land'); if (f && land && f.parentElement !== land) land.appendChild(f); } catch (e) {} };
 if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); farmPlace(); soilPips(); unlockMoment(); return r; }; }
 
 /* the backpack: a rare thing can go to the museum */

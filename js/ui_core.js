@@ -20,7 +20,7 @@ UI.money = amount => `<span class="money" data-coins="${Math.round(+amount || 0)
 /* An empty page or list (27 Nov 2026, owner: polish): a small pixel picture drawn in code (js/pixel_feel.js), a dry
    one-liner in the game's voice and, when it helps, the plain line saying what fills it. Not clickable: no outline.
    size 'sm' uses the 2x picture where space is short; 'row' puts that picture beside the words in a tight panel. */
-UI.emptyState = (pic, line, sub = '', size = '') => `<div class="empty-state ${size === 'sm' || size === 'row' ? size : ''}" style="grid-column:1/-1">${DQ.emptyArt ? DQ.emptyArt(pic, size ? 48 : innerWidth > 860 ? 144 : 72) : ''}<span class="es-words"><span class="es-line">${line}</span>${sub ? `<small class="es-sub">${sub}</small>` : ''}</span></div>`;
+UI.emptyState = (pic, line, sub = '', size = '') => `<div class="empty-state ${size === 'sm' || size === 'row' ? size : ''}" style="grid-column:1/-1">${DQ.emptyArt ? DQ.emptyArt(pic, size ? 48 : 144) : ''}<span class="es-words"><span class="es-line">${line}</span>${sub ? `<small class="es-sub">${sub}</small>` : ''}</span></div>`;
 /* Render existing choice definitions as visible buttons, never native dropdowns.
    The select is parsed in an inert template only; it never enters the page. */
 /* Every button choice carries the same pixel icon the menus use, so options read at a glance. */
@@ -295,7 +295,7 @@ UI.V.gather = sk => {
 UI.revealCard = el => {
   if(!el)return;
   const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches||S().settings.reduceFx?'auto':'smooth';
-  if(innerWidth<=860){el.scrollIntoView({block:'center',behavior});return;}
+  
   // Desktop is a fixed workspace: reveal the target inside its own catalogue, never scroll the shell.
   for(let box=el.parentElement;box&&box!==document.body;box=box.parentElement){
     if(box.id==='view')break;
@@ -383,7 +383,7 @@ UI.V.recipes = sk => {
     const layout=document.createElement('template');layout.innerHTML=h;
     const controls=layout.content.querySelector('.activity-controls'),head=controls?.querySelector('.phead'),summary=layout.content.querySelector('.task-summary');
     if(head){head.classList.add('lr-named');head.insertAdjacentHTML('afterbegin',portrait);}
-    if(innerWidth>860&&controls&&summary){const decision=document.createElement('div');decision.className='recipe-decision';
+    if(controls&&summary){const decision=document.createElement('div');decision.className='recipe-decision';
       for(const el of [summary.querySelector('.activity-metrics'),summary.querySelector('.recipe-ingredients')])if(el)decision.append(el);
       controls.querySelector('.activity-actions')?.before(decision);
     }

@@ -216,7 +216,7 @@ A.houseFrontUrl = (town, owned) => { const key = town + (owned ? ':own' : ':sale
 const reached = t => !!(Q.townUnlocked ? Q.townUnlocked(t) : (S().towns || {})[t]);
 const pickTown = () => { const ids = D.TOWNS.map(t => t.id); if (!ids.includes(UI.tab.houseTown)) UI.tab.houseTown = ids.find(Q.houseFull) || (ids.includes(S().town) ? S().town : ids[0]); return UI.tab.houseTown; };
 /* the room's scale: 6 (one hand-drawn 72 x 96 hero art pixel every 2 page px), 3 on short or narrower windows */
-const sceneK = () => { const m = window.matchMedia, h = document.documentElement.classList; if (m && m('(max-width:860px)').matches) return 3; return h.contains('short') || h.contains('lw-1600') ? 3 : 6; };
+const sceneK = () => { const m = window.matchMedia, h = document.documentElement.classList; return h.contains('short') || h.contains('lw-1600') ? 3 : 6; };
 Q.houseSceneK = sceneK;
 const look = () => (S() && S().look) || {};
 UI.houseScene = town => { const rk = sceneK(), f = rk / 3, M = A.fineK ? A.fineK(f) : 1, owned = Q.houseOwned(town), lvl = owned ? Q.houseBoxLevel(town) : 0;

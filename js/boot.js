@@ -82,7 +82,7 @@ function readWrenLetter(reply, back = showTitle) {
   menu.innerHTML = `<article class="letter-paper lw-sheet" aria-label="Wren’s letter">${DQ.wrenLetterHtml()}</article>
     <div class="lw-actions on"><button type="button" class="btn" id="letter-back">Back</button>
       <button type="button" class="btn primary" id="letter-reply">${ico('quest')}<span>Write back</span></button></div>`;
-  menu.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); DQ.paintLetterSeal && DQ.paintLetterSeal(menu, innerWidth <= 860 ? 2 : 3);
+  menu.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); DQ.paintLetterSeal && DQ.paintLetterSeal(menu, 3);
   const leave = next => { menu.className = 'tmenu'; menu.onclick = null; menu.onkeydown = null; title.scrollTop = 0; next(); };
   menu.onclick = e => {
     const id = e.target.closest('button')?.id;

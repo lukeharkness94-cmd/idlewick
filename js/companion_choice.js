@@ -29,7 +29,7 @@ const page0 = UI.V.beastmastery;
 UI.V.beastmastery = () => { let h = page0(); if (!Q.skillUnlocked('beastmastery') || UI.beastMode === 'field' || UI.beastMode === 'collection') return h;
   const targets = Q.beastTargets(), sel = targets.find(p => p.id === UI.beastTarget) || targets.find(p => !S().pets.owned[p.id]) || targets[0];
   /* on phones the preview goes after the lists so every control stays within the first screen */
-  if (sel) h = innerWidth <= 860 ? h + previewHtml(sel.id) : h.replace('<section class="panel beast-expedition">', `${previewHtml(sel.id)}<section class="panel beast-expedition">`);
+  if (sel) h = h.replace('<section class="panel beast-expedition">', `${previewHtml(sel.id)}<section class="panel beast-expedition">`);
   return h; };
 /* target cards say what the beast does, not just rarity */
 const r0 = UI.render;

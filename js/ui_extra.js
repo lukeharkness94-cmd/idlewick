@@ -10,7 +10,7 @@ const plotLabel = (p, st) => { const c = p.crop && D.CROP[p.crop]; return !c ? '
 /* what clicking a plot does, said on the plot itself (owner, 26 Nov 2026: "the farm to be clearer as harvesting, planting
    etc in their buttons"). On desktop a click picks the plot and its action waits on the right (owner, 13 Dec 2026: the
    farm reads left to right), so the plot says its state instead */
-const lrFarm = () => innerWidth > 860;
+const lrFarm = () => true;
 const plotAction = (p, st) => { const c = p.crop && D.CROP[p.crop];
   if (!c) { const sd = UI.seed && D.CROP[UI.seed]; return lrFarm() ? ['none', 'Empty'] : sd ? ['plant', `Plant ${sd.name}`] : ['none', 'Pick a seed']; }
   return st === 3 ? ['harvest', lrFarm() ? 'Ripe' : 'Harvest'] : ['grow', `Growing · ${left(p.at + p.dur - GT())}`]; };

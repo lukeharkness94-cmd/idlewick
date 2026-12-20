@@ -502,7 +502,7 @@ function inferActions(o) {
 /* toasts rise at the bottom right; on Combat they rise above the tray under the stage so they never cover Food,
    Auto-eat or the boss card (polish sweep, 20 Dec 2026) */
 const placeNotes = () => { if (!notesEl) return;
-  const tray = DQ.ui && DQ.ui.view === 'combat' && innerWidth > 860 && document.querySelector('#view .combat-hud, #view .combat-food, #view .combat-supplies'), r = tray && tray.getBoundingClientRect();
+  const tray = DQ.ui && DQ.ui.view === 'combat' && document.querySelector('#view .combat-hud, #view .combat-food, #view .combat-supplies'), r = tray && tray.getBoundingClientRect();
   if (r && r.height) notesEl.style.setProperty('bottom', Math.round((DQ.toPage ? DQ.toPage(innerHeight - r.top) : innerHeight - r.top) + 12) + 'px', 'important');
   else notesEl.style.removeProperty('bottom'); };
 DQ.placeNotes = placeNotes;

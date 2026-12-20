@@ -197,7 +197,7 @@ const fitVillage = (centre) => { const sc = document.querySelector('.village-sce
      using"): the whole town fits the panel's width and the window's height at whatever scale that takes, drawn at the
      detail the screen can show (window zoom and device pixels) and smoothed down to it, so nothing pans. Phones keep
      the whole-number scale and pan sideways. */
-  const desk = !(window.matchMedia && matchMedia('(max-width:860px)').matches), town = img.dataset.town;
+  const desk = true, town = img.dataset.town;
   let k, w, h;
   if (desk) { pan.style.height = '0px'; const z = (pan.getBoundingClientRect().width / pan.offsetWidth) || 1, pr = pan.getBoundingClientRect(), box = pan.closest('.panel');
     /* what sits under the map in its panel (the legend, the panel's own padding) keeps its room */

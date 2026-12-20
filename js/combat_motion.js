@@ -320,7 +320,7 @@ const bindFoe = (el, arena) => {
 const sizeFoe = f => {
   const src = f.src, { x0, y0, x1, y1 } = src.bb, W = x1 - x0 + 1, HH = y1 - y0 + 1, k = kOf(f.arena), Z = Q.zoom || 1;
   const arH = f.arena.getBoundingClientRect().height / Z || 500;
-  const maxPx = arH * (innerWidth <= 860 ? .95 : 1.06), exact = !!(A.FINE && A.fineUrl && CM.exactTier(f.m));
+  const maxPx = arH * (1.06), exact = !!(A.FINE && A.fineUrl && CM.exactTier(f.m));
   f.s = Q.stageScale({ real: f.size.h, len: f.size.l, drawn: HH, drawnW: W, heroDrawn: 31, heroK: k, maxPx, min: f.close ? k * CM.CLOSE.floor : 0, exact });
   const unit = A.FINE ? CM.pixelUnit(k) : 1; let Fd, rows = 0, tk = '';
   /* the measure that sets its size: its height, or its length for a long, low creature (DQ.stageScale's rule) */

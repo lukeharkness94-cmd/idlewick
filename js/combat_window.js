@@ -143,7 +143,7 @@ const shape = () => {
     if (where) where.remove();
     /* on desktop the foe card hangs under the creature's health bar on the stage; on phones it stays in the row below */
     const shown = UI.shownFoeId(), old = x.querySelector('.cw-foe'), html = foeHtml(shown), sig = [shown, !!act.track, S().equip.weapon, DQ.spellOn() && S().spell, Object.keys(S().inv || {}).length, UI.wantedSig ? UI.wantedSig() : ''].join(':');
-    const sides = arena ? arena.querySelectorAll(':scope>.side') : [], home = (innerWidth > 860 && x.closest('.combat-d') && sides.length > 1 ? sides[sides.length - 1] : null) || body;
+    const sides = arena ? arena.querySelectorAll(':scope>.side') : [], home = (x.closest('.combat-d') && sides.length > 1 ? sides[sides.length - 1] : null) || body;
     if (!old || old.dataset.sig !== sig || !home || !home.contains(old)) { if (old) old.remove(); if (html && home) { home.insertAdjacentHTML(home === body ? 'afterbegin' : 'beforeend', html); const n = home.querySelector('.cw-foe'); if (n) n.dataset.sig = sig; } }
     const route = routedFight(), previousRoute = body?.querySelector('.cw-route-fight');
     if (route && route.m.id !== act.id && route.m.town === S().town) {

@@ -20,7 +20,7 @@
   DQ.zoom = 1;
   DQ.toPage = v => v / DQ.zoom;
   /* the zoom a given Interface size step gives on this window (Settings greys out a step that changes nothing) */
-  const zoomFor = pref => { if (innerWidth <= 860) return 1;
+  const zoomFor = pref => {
     /* Beyond115% devote pixels to information instead of repeatedly enlarging1080p. */
     const fit = Math.max(MIN_ZOOM, Math.min(1.15, innerWidth / BASE, Math.max(1, innerHeight / BASE_H)));
     const room = Math.max(fit, Math.min(innerWidth / MIN_PAGE_W, innerHeight / MIN_PAGE_H));
@@ -30,7 +30,7 @@
     /* Fit laptops, cap default enlargement at115%, then respect Interface size.
        Larger windows expose useful additional layout space instead of only increasing zoom. */
     const pref = DQ.S && DQ.S.settings && +DQ.S.settings.uiScale || 1;
-    const desk = innerWidth > 860;
+    const desk = true;
     const z = zoomFor(pref);
     DQ.zoom = z; root.style.zoom = z === 1 ? '' : String(z);
     const h = innerHeight / z, w = innerWidth / z;

@@ -16,7 +16,7 @@ const TABS = [['gear', 'Gear', 'bag'], ['tactics', 'Tactics', 'shield'], ['stats
 UI.cwjTab = UI.cwjTab || 'gear';
 UI.cwjOpen = false;
 /* Keep the existing journal as an edge drawer on desktop: the fight owns the space. */
-const sliding = () => innerWidth > 860;
+const sliding = () => true;
 
 /* ---------- weak spots ---------- */
 const kindDt = it => it && it.slot === 'weapon' ? (D.WTYPES[D.weaponKindOf(it)] || {}).dtype : null;
