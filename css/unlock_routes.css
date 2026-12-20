@@ -1,4 +1,0 @@
-/* Project alternatives keep the shared control buffer. */
-.project-card .proj-line{row-gap:var(--ctl-gap,8px)}
-/* one home for an unlock (owner, 18 Dec 2026): a small yellow dot on the row, its category tab and its rail row */
-.unlock-new-badge{display:inline-block;width:10px;height:10px;padding:0;margin:0 6px;border-radius:50%;background:#f2c94c;box-shadow:0 0 0 1.5px #2a1c10;flex:none;align-self:center;vertical-align:middle}

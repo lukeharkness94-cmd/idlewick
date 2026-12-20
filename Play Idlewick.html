@@ -8623,8 +8623,9 @@ html.calm .fv-tips{animation:none}
 #view .combat-d .encounter-arena>.side>.cw-foe>.cw-ft-row:first-child::after{content:"";flex:none;align-self:center;margin-left:auto;width:0;height:0;border:6px solid transparent;border-top-color:#5a4a30;border-bottom:0}
 #view .combat-d .encounter-arena>.side>.cw-foe:is(:hover,:focus-within)>.cw-ft-row:first-child::after{border-top:0;border-bottom:6px solid #5a4a30}
 #view .combat-d .encounter-arena>.side>.cw-foe:focus-visible{outline:2px solid #284a63;outline-offset:0}
-</style>
-<style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
+
+/* ---- formerly css/world_events.css ---- */
+/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
    the "it waited for you" label and the unavailable-choice reason. Motion is opacity/translate only, off when calm. */
 .modal.event-fullscreen.world-moment{padding:0}
@@ -8641,8 +8642,9 @@ html:not(.calm) .world-moment .we-art{animation:we-arrive var(--t-moment) var(--
 @keyframes we-arrive{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){html .world-moment .we-art{animation:none}}
 .world-moment .we-art{padding:14px 28px;border-radius:50%;background:radial-gradient(closest-side,#f4ead2e6 55%,#f4ead200)}
-</style>
-<style>/* Beastmastery → Capture (js/beast_capture.js, 26 Nov 2026). The page is laid out like Hunting → Hunting ground: the
+
+/* ---- formerly css/beasts.css ---- */
+/* Beastmastery → Capture (js/beast_capture.js, 26 Nov 2026). The page is laid out like Hunting → Hunting ground: the
    workspace is a direct child of the view, so the activity-page rules keep the window still and scroll only the list
    of animals. The stage reuses the hunt's step strip, trap and scene classes from hearthside.css (the capture scene
    also carries .hunt); this file adds the one row above the workspace (tier tabs, then the counts) and a kept animal
@@ -8680,8 +8682,9 @@ html.calm .activity-scene.capture .scene-target{animation:none!important}
 @media (prefers-reduced-motion:reduce){.activity-scene.capture .scene-target{animation:none!important}}
 /* the same proportions as the Hunting ground's workspace (style.css, .skill-hunting) */
 #view>.activity-workspace:has(.skill-beastmastery){grid-template-columns:minmax(360px,480px) minmax(0,1fr)}#view>.activity-workspace:has(.skill-beastmastery) .activity-caption{padding:12px}#view>.activity-workspace:has(.skill-beastmastery) .task-summary p{margin:6px 0}html.short #view>.activity-workspace:has(.skill-beastmastery) .activity-scene{height:160px}
-</style>
-<style>/* Idlewick: the work rig (js/work_rig.js; skill realism, owner 27 Nov 2026; docs/skill-realism.md).
+
+/* ---- formerly css/work_rig.css ---- */
+/* Idlewick: the work rig (js/work_rig.js; skill realism, owner 27 Nov 2026; docs/skill-realism.md).
    The hero stands side-on at the job: the far arm behind the body, the side-view body (whose frames js/personality.js
    swaps for blinks and the brow wipe), the tool and near arm in front, all at the hero's 3x. The station (anvil,
    trestles, tripod...) is drawn at the same scale on the ground line, with the piece being made on it. Frames step;
@@ -9408,12 +9411,14 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
 :root .recipe-gear .gc.same{font-weight:var(--fw-regular);color:var(--mute);background:none;padding-left:0}
 }
 </style>
-<style>/* Project alternatives keep the shared control buffer. */
+<style>/* ---- formerly css/unlock_routes.css ---- */
+/* Project alternatives keep the shared control buffer. */
 .project-card .proj-line{row-gap:var(--ctl-gap,8px)}
 /* one home for an unlock (owner, 18 Dec 2026): a small yellow dot on the row, its category tab and its rail row */
 .unlock-new-badge{display:inline-block;width:10px;height:10px;padding:0;margin:0 6px;border-radius:50%;background:#f2c94c;box-shadow:0 0 0 1.5px #2a1c10;flex:none;align-self:center;vertical-align:middle}
-</style>
-<style>@layer refinements{
+
+/* ---- css/review_consistency.css ---- */
+@layer refinements{
 /* Desktop consistency review: readable ink on every light material, with breathing room for real actions. */
 :root:root:root .gear-verdict.up{color:#24551e!important}
 :root:root:root .gear-verdict.down{color:#8b251b!important}
@@ -9731,8 +9736,9 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .yard-gate{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;background:#f3e3d6;color:#7a2a1e;font:var(--fw-regular) var(--fs-label)/var(--lh-snug) var(--f-body)}
 #view .yard-gate .bar{flex:0 0 200px}
 #view .yard-opens{margin:0;font-size:var(--fs-body)}
-</style>
-<style>/* Feedback where it belongs (owner, 18 Dec 2026, Pass 1 of the desktop interaction and copy review).
+
+/* ---- formerly css/feedback.css ---- */
+/* Feedback where it belongs (owner, 18 Dec 2026, Pass 1 of the desktop interaction and copy review).
    One New: a readable label in the row's top-right slot, a quiet slate outline on the row's own white (never brass,
    selection blue or a yellow dot). Where the row is out of sight, one quiet ring on the nearest closed tab or the
    skill's rail row, in the colour of the lettering around it. */

@@ -6,7 +6,7 @@ how that skill would take place in real life."
 
 This page records how each skill is really done by hand in a pre-industrial setting, what the work scene showed before
 this pass, and what it shows now. The code is `js/work_rig.js` (poses, tools, stations), `js/strike_sync.js` (the
-clock and the sounds), `js/pixelart.js` `heroSide` (the side-view working figure) and `css/work_rig.css`.
+clock and the sounds), `js/pixelart.js` `heroSide` (the side-view working figure) and the work rig section of `css/hearthside.css`.
 `tests/skill-realism.cjs` holds the rules below.
 
 ## What changed for every skill
