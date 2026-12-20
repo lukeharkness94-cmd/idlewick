@@ -666,7 +666,6 @@
 :root:root :is(.tech-ranks,.hunt-lure-row,.hunt-lures,.h-btns){column-gap:var(--ctl-gap)!important;row-gap:var(--ctl-gap)!important}
 :root:root .lr-cats.panel{padding:var(--ctl-gap)!important}
 :root:root .guide-index.panel{padding:12px 12px 16px!important}
-:root:root .yard-part>span{display:inline-flex;align-items:center;gap:var(--ctl-gap)}
 :root:root .activity-item-art{margin-right:var(--ctl-gap)}
 :root:root :is(h2,h3,h4,.k)+:is(.btnrow,.tabs){margin-top:var(--ctl-gap)!important}
 :root:root .inscription-panel>.btnrow{margin-bottom:var(--ctl-gap)!important}

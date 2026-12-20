@@ -57,10 +57,10 @@
      should feel stylised"): the top menu and the HUD buttons, page tabs, tab rows and the skill rail have no outline;
      a raised fill and soft shadow like every control, lifting on hover; the page you're on is a warm brass button
      with a soft glow. ---------- */
-  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(img,.site-spot,.tc-room,.hearth-spot,svg *){
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *){
     border-radius:var(--r-act)!important;border-width:var(--act-w)!important;border-style:solid!important;border-color:transparent!important;
     outline-color:transparent!important;box-shadow:var(--act-lift)!important}
-  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(img,.site-spot,.tc-room,.hearth-spot,svg *,.on,.selected,.active,.current,.here,[aria-selected=true],[aria-pressed=true],[aria-current=page]){background-color:var(--act-fill)}
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *,.on,.selected,.active,.current,.here,[aria-selected=true],[aria-pressed=true],[aria-current=page]){background-color:var(--act-fill)}
   :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(:disabled,.locked):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
   html.calm :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):hover{translate:none}
   :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):is(.on,.selected,.active,.current,.here,[aria-selected=true],[aria-pressed=true],[aria-current=page]){
@@ -72,14 +72,14 @@
      on --act-fill (a plain layer declaration, so any background the control already has wins); hovering lifts it;
      selected, ready, warning and danger change its fill, never add a line. Zero-specificity selectors (:where) so any
      more specific rule below, such as a ripe plot's glow, still wins. */
-  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,svg *)){
+  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *)){
     border-radius:var(--r-act)!important;border-width:var(--act-w)!important;border-style:solid!important;border-color:transparent!important;
     outline-color:transparent!important;box-shadow:var(--act-lift)!important;background-color:var(--act-fill)}
-  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,svg *,:disabled,.disabled)):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
+  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *,:disabled,.disabled)):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
   html.calm :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):hover{translate:none}
   @media (prefers-reduced-motion:reduce){:where(button,[data-do],[role=button],[role=switch],a.btn,.btn):hover{translate:none}}
   /* selected, current and pressed: a brass-tinted fill and a soft brass glow */
-  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):where(.on,.selected,.active,.current,.here,.sel,[aria-selected=true],[aria-pressed=true],[aria-current=page]):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary,.task-primary,[role=switch],.tog,.site-spot,.tc-room,.hearth-spot,svg *)){
+  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):where(.on,.selected,.active,.current,.here,.sel,[aria-selected=true],[aria-pressed=true],[aria-current=page]):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary,.task-primary,[role=switch],.tog,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *)){
     background-color:var(--act-fill-on)!important;box-shadow:var(--act-lift),0 0 16px -5px var(--act-glow)!important}
   /* status tones tint the fill */
   :where(button,[data-do],[role=button]):where(.ready,.deliver-ready,.ok,.enough,.can):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary,.site-spot)){background-color:color-mix(in srgb,var(--good) 15%,var(--panel))!important}
@@ -200,7 +200,7 @@
   /* dark theme: a locked silhouette is a pale shape, not a black one with a drawn edge */
   :root[data-theme="dark"] :is(.sil,img.sil){filter:brightness(0) invert(.9) opacity(.34)!important}
   /* on parchment (controls, guide cards, choice cards) a pale shape vanishes: there it is a soft ink silhouette */
-  :root[data-theme="dark"] :is(button,[role=button],a.btn,.btn,[data-do],.gt,.illustrated-card,.catalogue-card,.journal-reading,.detail-info):not(#av-foe,#av-foe *,.hearth-spot,.site-spot,.tc-room) :is(.sil,img.sil){filter:brightness(0) opacity(.3)!important}
+  :root[data-theme="dark"] :is(button,[role=button],a.btn,.btn,[data-do],.gt,.illustrated-card,.catalogue-card,.journal-reading,.detail-info):not(#av-foe,#av-foe *,.hearth-spot,.ys-hit,.site-spot,.tc-room) :is(.sil,img.sil){filter:brightness(0) opacity(.3)!important}
 
   /* things whose outline was all they had now sit on a soft tint */
   :is(.wb-activity,.wb-totals>b,.gl-dot,.tw-floor:not(.done) .tw-n,.tw-dot:not(.part,.on),.boss-checklist li:not(.done) .bc-mark,.need-tile:not(button),.tw-prize){background-color:var(--info-fill)!important}
@@ -219,13 +219,13 @@
 :root{--act-press:0 0 1px rgba(0,0,0,.32),0 1px 2px -1px rgba(0,0,0,.5);--press-spring:cubic-bezier(.34,1.9,.6,1)}
 @layer shape {
   :is(.btn,.tab,.stab,.chip,.n-act,.iconb,.packchip,.hub,.seg button,.dg-row,.pinchip,.slot,.abil,.card,.tile,.goal,.beast,.plot,.skrow,.nav,.spell,button.eq,.tbtn,.illustrated-card):active{transform:none!important}
-  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,img).lw-press.lw-press{
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img).lw-press.lw-press{
     translate:0 1px!important;box-shadow:var(--act-press)!important;
     transition:translate 70ms ease-out,box-shadow 70ms ease-out,background-color .15s,color .15s!important}
-  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,img).lw-release.lw-release{
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img).lw-release.lw-release{
     transition:translate .32s var(--press-spring),box-shadow .26s ease-out,background-color .15s,color .15s!important}
-  html.calm :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}
-  @media (prefers-reduced-motion:reduce){:is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}}
+  html.calm :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}
+  @media (prefers-reduced-motion:reduce){:is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}}
 
   /* hold to confirm (js/ui_feel.js): the button's own background fills from the left while you hold; a fill, never a
      ring or a line. The fill is information (how long is left), so it shows under Reduce effects too. */
@@ -296,13 +296,13 @@
    The main action (green), danger (red), selected and current (brass) set their own ink; scene hotspots keep the
    scene's look. */
 @layer shape {
-  :root[data-theme="dark"] :where(button,[data-do],[role=button],[role=tab],[role=switch],a.btn,.btn,.tab,.stab):not(:where(.primary,.danger,.task-primary,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *)){
+  :root[data-theme="dark"] :where(button,[data-do],[role=button],[role=tab],[role=switch],a.btn,.btn,.tab,.stab):not(:where(.primary,.danger,.task-primary,.hearth-spot,.ys-hit,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *)){
     --ink:var(--ctl-ink);--mute:var(--ctl-mute);--brass:#2f5f8a;--good:#2f6a26;--bad:#9a2f22;color:var(--ctl-ink)!important;text-shadow:none!important}
   /* every control wears the parchment paint, whatever wood its older rule gave it; selected and current wear brass;
      the ones whose colour means something keep it (item slots, the main action, danger, HUD icons, toggles' tracks) */
-  :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):not(:where(.primary,.danger,.task-primary,.slot,.eq,.need-tile,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.bellb,.pinchip,.ps-ready,.food-tile.low,.tog-track,.swatch,.portrait,.qp-cell,.map-pin,[style*="--cat"],.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true],:disabled)){
+  :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):not(:where(.primary,.danger,.task-primary,.slot,.eq,.need-tile,.hearth-spot,.ys-hit,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.bellb,.pinchip,.ps-ready,.food-tile.low,.tog-track,.swatch,.portrait,.qp-cell,.map-pin,[style*="--cat"],.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true],:disabled)){
     background-color:var(--act-fill)!important;background-image:none!important}
-  :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):where(.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true]):not(:where(.primary,.danger,.task-primary,.slot,.eq,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,svg *,#title *,#hud .iconb,#hud .h-hero,[role=switch],.tog)){
+  :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):where(.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true]):not(:where(.primary,.danger,.task-primary,.slot,.eq,.hearth-spot,.ys-hit,.site-spot,.tc-room,.lw-poke,#av-foe,svg *,#title *,#hud .iconb,#hud .h-hero,[role=switch],.tog)){
     background-color:var(--nav-on)!important;background-image:none!important;--ink:var(--nav-ink);--mute:#3a4450;color:var(--nav-ink)!important}
   /* a chosen card stays white inside a steel-blue ring (a whole card in blue was too loud) */
   :root[data-theme="dark"] :is(.illustrated-card,.catalogue-card,.shop-card,.gt,.qrow,.guild-row):is(.selected,.sel,.on,.active,[aria-pressed=true],[aria-current=true]){
@@ -322,7 +322,7 @@
   /* level figures in a skill's own colour: ink on parchment controls, cream on the oak */
   :root[data-theme="dark"] :is(button,[data-do]) b.mono[style*="color"],:root[data-theme="dark"] :is(.skrow,.ss-cl) :is(b,.mono){color:var(--ctl-ink)!important}
   :root[data-theme="dark"] .sk-lv,:root[data-theme="dark"] .towninfo h2{color:var(--ink)!important}
-  :root[data-theme="dark"] :where(button,[data-do],.btn):where(:not(.primary,.danger)):hover:not(:disabled,.on,.selected,.active,.sel,.slot,.eq,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.tog,.filter-toggle,[role=switch],.portrait,.qp-cell,.map-pin){background-color:#ffffff!important}
+  :root[data-theme="dark"] :where(button,[data-do],.btn):where(:not(.primary,.danger)):hover:not(:disabled,.on,.selected,.active,.sel,.slot,.eq,.hearth-spot,.ys-hit,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.tog,.filter-toggle,[role=switch],.portrait,.qp-cell,.map-pin){background-color:#ffffff!important}
 }
 
 /* Locked rows (the shop's skill shelf, Records' locked skills): flat, a shade dimmer than parchment, with full-strength
@@ -550,19 +550,8 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
   :root:root #view>.toolsp .toolrow>.btn,:root:root #view>.toolsp .toolrow>.max{margin-top:var(--sp-3)!important;align-self:center;min-width:200px}
   :root:root #view>.toolsp .toolrow .tool-next{color:var(--mute);font-size:var(--fs-meta)}
 }
-/* Sailing's shipyard: full width, the hulls as picture cards, the chosen hull's parts beneath with their Fit buttons. */
+/* the ranch on desktop */
 @media (min-width:861px){
-  :root:root #view>.shipyard{inline-size:auto!important;display:flex;flex-direction:column;gap:var(--sp-4)}
-  :root:root #view>.shipyard>.yard-fleet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-3)}
-  :root:root #view>.shipyard .yard-hull{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:170px;padding:var(--sp-3)}
-  :root:root #view>.shipyard .yard-hull img{image-rendering:pixelated;margin-bottom:var(--sp-2)}
-  :root:root #view>.shipyard .yard-hull>b{font:400 var(--fs-ctl) var(--f-px)}
-  :root:root #view>.shipyard .yard-hull>small{font:var(--fs-meta) var(--f-body);color:var(--ctl-ink,var(--ink));opacity:.8}
-  :root:root #view>.shipyard>.yard-details{grid-template-columns:minmax(0,1fr)!important;margin:0}
-  :root:root #view>.shipyard>.yard-details>figure{display:none}
-  :root:root #view>.shipyard .yard-part{padding:var(--sp-2) 0;border-bottom:1px solid var(--line)}
-  :root:root #view>.shipyard .yard-part>span{font-size:var(--fs-label)}
-  :root:root #view>.shipyard>.btn[data-do="perktrack"]{align-self:flex-start;margin-top:auto}
   :root:root #view>.ranch-layout.no-side{grid-template-columns:minmax(0,1fr)!important}
   :root:root #view>.ranch-layout>.ranch-main,:root:root #view>.ranch-layout>.ranch-main>.ranch-board{display:flex;flex-direction:column;flex:1 0 auto}
   :root:root #view>.ranch-layout .ranch-empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)}

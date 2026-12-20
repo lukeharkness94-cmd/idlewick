@@ -2414,17 +2414,6 @@ html.calm .lw-dd-list{animation:none}
   .wb-digest .wb-restoration { margin-block: 0; }
 }
 
-/* a size container has no content width of its own, so fit-content collapsed it to a sliver: give it a real width */
-.shipyard { inline-size: min(100%, 64rem); }
-.yard-details { display: grid; grid-template-columns: minmax(8rem, auto) minmax(20rem, 34rem); align-items: center; gap: 1rem; margin-block-start: .8rem; }
-.shipyard { container-type: inline-size; }
-@container (max-width: 31rem) {
-  .yard-details { grid-template-columns: minmax(0, 1fr); }
-  .yard-part { flex-wrap: wrap; }
-}
-.yard-details figure { margin: 0; text-align: center; }
-.yard-details figure img { image-rendering: pixelated; max-width: 100%; object-fit: contain; }
-.yard-part { gap: 1rem; min-height: 2.5rem; }
 
 .skill-depth-path{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.5rem;padding:0;list-style:none}
 .skill-depth-path li{padding:.45rem .65rem;border-inline-start:3px solid var(--line)}

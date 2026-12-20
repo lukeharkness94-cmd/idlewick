@@ -27,16 +27,19 @@ const { chromium } = require('playwright');
       const rigged = q.fitShipPart(id, 2);
       const duplicate = q.fitShipPart(id, 2);
       q.give('plank_oak', 5);
+      /* each hull's parts need its Sailing level (owner, 20 Dec 2026): the cog's is 25 */
+      const cogLocked = !q.fitShipPart('boat_cog', 0) && q.have('plank_oak') === 5;
+      q.S.xp.sailing = Math.max(q.S.xp.sailing || 0, q.data.XPF[25]);
       q.fitShipPart('boat_cog', 0);
       /* ships come only from the ship screen (owner, 13 Dec 2026): no Carpentry recipe builds a hull */
       const boatRecipes = Object.values(q.data.RECIPES).filter(r => q.data.BOATS.some(([b]) => r.out[b])).length;
       const carpentryTabs = [...new Set(q.data.RLIST.carpentry.map(r => r.tab))];
       const src = q.sourceOf('boat_cog');
       q.give('boat_cog', 1);
-      return { reloaded, rejected, before, rigged, duplicate, hulls:q.have(id), idle:!q.act,
+      return { reloaded, rejected, cogLocked, before, rigged, duplicate, hulls:q.have(id), idle:!q.act,
         yardOak:q.S.shipyard?.boat_cog?.[0] || 0, harbour:q.boatTier(), boatRecipes, boatsTab:carpentryTabs.includes('Boats'), route:src && src.page+':'+src.kind };
     });
-    assert.deepEqual(results,{reloaded:true,rejected:true,before:0,rigged:true,duplicate:false,hulls:1,idle:true,yardOak:5,harbour:2,boatRecipes:0,boatsTab:false,route:'sailing:ship'});
+    assert.deepEqual(results,{reloaded:true,rejected:true,cogLocked:true,before:0,rigged:true,duplicate:false,hulls:1,idle:true,yardOak:5,harbour:2,boatRecipes:0,boatsTab:false,route:'sailing:ship'});
     /* the default order: before any, a trading run to the nearest island, shown selected on Departures */
     const defaults = await page.evaluate(() => {
       const q = DQ; q.S.unlocked.sailing = true; q.fxDirty(); delete q.ui.taskChoice.sailing;
@@ -52,6 +55,15 @@ const { chromium } = require('playwright');
       DQ.give('plank_maple', 10); DQ.fitShipPart('boat_sloop',0); DQ.ui.render(false);
       for (let i = 0; i < 6; i++) DQ.closeModal();
     });
+    /* the ship screen reads like the forge: the hull list names each level, a part is picked on the slipway */
+    const screen = await page.evaluate(() => {
+      const t = s => document.querySelector(s)?.textContent.replace(/\s+/g, ' ').trim() || '';
+      const galleon = t('[data-do="yardhull"][data-a="boat_galleon"]');
+      document.querySelector('.ys-hit[data-do="yardpart"]:not(.on)')?.click();
+      return { slip: !!document.querySelector('.yard-slip .ys-pic'), galleon: /Needs Sailing 85/.test(galleon),
+        picked: !!document.querySelector('.ys-hit.on'), fit: !!document.querySelector('[data-do="yardfit"]') };
+    });
+    assert.deepEqual(screen, { slip:true, galleon:true, picked:true, fit:true });
     if (process.env.SHOT_DIR) await page.screenshot({path:require('node:path').join(process.env.SHOT_DIR,'sailing-shipyard.png')});
     const trips = await page.evaluate(() => {
       const q = DQ, d = q.data, s = q.S;

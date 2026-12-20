@@ -332,7 +332,6 @@
 :root .qt-objective.met{opacity:.62}
 :root .qt-objective.qt-now .qt-objective-line>span{font-weight:600;color:#14181c}
 /* a ship part that routes to its source reads as its row, not as a button label (Pass 3 review, 19 Dec 2026) */
-:root:root .yard-part>button.need-link{font:400 var(--fs-label)/1.3 var(--f-body)!important}
 /* a field guide tile is a card: its name is Rubik 16 on one line (Logical type), not the control's 18 */
 :root:root [data-ui-role].gt>b{font-size:var(--fs-label)!important}
 }
@@ -1171,7 +1170,6 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
 :root:root :is(.tech-ranks,.hunt-lure-row,.hunt-lures,.h-btns){column-gap:var(--ctl-gap)!important;row-gap:var(--ctl-gap)!important}
 :root:root .lr-cats.panel{padding:var(--ctl-gap)!important}
 :root:root .guide-index.panel{padding:12px 12px 16px!important}
-:root:root .yard-part>span{display:inline-flex;align-items:center;gap:var(--ctl-gap)}
 :root:root .activity-item-art{margin-right:var(--ctl-gap)}
 :root:root :is(h2,h3,h4,.k)+:is(.btnrow,.tabs){margin-top:var(--ctl-gap)!important}
 :root:root .inscription-panel>.btnrow{margin-bottom:var(--ctl-gap)!important}
@@ -8413,17 +8411,6 @@ html.calm .lw-dd-list{animation:none}
   .wb-digest .wb-restoration { margin-block: 0; }
 }
 
-/* a size container has no content width of its own, so fit-content collapsed it to a sliver: give it a real width */
-.shipyard { inline-size: min(100%, 64rem); }
-.yard-details { display: grid; grid-template-columns: minmax(8rem, auto) minmax(20rem, 34rem); align-items: center; gap: 1rem; margin-block-start: .8rem; }
-.shipyard { container-type: inline-size; }
-@container (max-width: 31rem) {
-  .yard-details { grid-template-columns: minmax(0, 1fr); }
-  .yard-part { flex-wrap: wrap; }
-}
-.yard-details figure { margin: 0; text-align: center; }
-.yard-details figure img { image-rendering: pixelated; max-width: 100%; object-fit: contain; }
-.yard-part { gap: 1rem; min-height: 2.5rem; }
 
 .skill-depth-path{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.5rem;padding:0;list-style:none}
 .skill-depth-path li{padding:.45rem .65rem;border-inline-start:3px solid var(--line)}
@@ -9595,10 +9582,10 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
      should feel stylised"): the top menu and the HUD buttons, page tabs, tab rows and the skill rail have no outline;
      a raised fill and soft shadow like every control, lifting on hover; the page you're on is a warm brass button
      with a soft glow. ---------- */
-  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(img,.site-spot,.tc-room,.hearth-spot,svg *){
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *){
     border-radius:var(--r-act)!important;border-width:var(--act-w)!important;border-style:solid!important;border-color:transparent!important;
     outline-color:transparent!important;box-shadow:var(--act-lift)!important}
-  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(img,.site-spot,.tc-room,.hearth-spot,svg *,.on,.selected,.active,.current,.here,[aria-selected=true],[aria-pressed=true],[aria-current=page]){background-color:var(--act-fill)}
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *,.on,.selected,.active,.current,.here,[aria-selected=true],[aria-pressed=true],[aria-current=page]){background-color:var(--act-fill)}
   :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(:disabled,.locked):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
   html.calm :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):hover{translate:none}
   :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):is(.on,.selected,.active,.current,.here,[aria-selected=true],[aria-pressed=true],[aria-current=page]){
@@ -9610,14 +9597,14 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
      on --act-fill (a plain layer declaration, so any background the control already has wins); hovering lifts it;
      selected, ready, warning and danger change its fill, never add a line. Zero-specificity selectors (:where) so any
      more specific rule below, such as a ripe plot's glow, still wins. */
-  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,svg *)){
+  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *)){
     border-radius:var(--r-act)!important;border-width:var(--act-w)!important;border-style:solid!important;border-color:transparent!important;
     outline-color:transparent!important;box-shadow:var(--act-lift)!important;background-color:var(--act-fill)}
-  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,svg *,:disabled,.disabled)):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
+  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *,:disabled,.disabled)):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
   html.calm :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):hover{translate:none}
   @media (prefers-reduced-motion:reduce){:where(button,[data-do],[role=button],[role=switch],a.btn,.btn):hover{translate:none}}
   /* selected, current and pressed: a brass-tinted fill and a soft brass glow */
-  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):where(.on,.selected,.active,.current,.here,.sel,[aria-selected=true],[aria-pressed=true],[aria-current=page]):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary,.task-primary,[role=switch],.tog,.site-spot,.tc-room,.hearth-spot,svg *)){
+  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):where(.on,.selected,.active,.current,.here,.sel,[aria-selected=true],[aria-pressed=true],[aria-current=page]):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary,.task-primary,[role=switch],.tog,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *)){
     background-color:var(--act-fill-on)!important;box-shadow:var(--act-lift),0 0 16px -5px var(--act-glow)!important}
   /* status tones tint the fill */
   :where(button,[data-do],[role=button]):where(.ready,.deliver-ready,.ok,.enough,.can):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary,.site-spot)){background-color:color-mix(in srgb,var(--good) 15%,var(--panel))!important}
@@ -9738,7 +9725,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   /* dark theme: a locked silhouette is a pale shape, not a black one with a drawn edge */
   :root[data-theme="dark"] :is(.sil,img.sil){filter:brightness(0) invert(.9) opacity(.34)!important}
   /* on parchment (controls, guide cards, choice cards) a pale shape vanishes: there it is a soft ink silhouette */
-  :root[data-theme="dark"] :is(button,[role=button],a.btn,.btn,[data-do],.gt,.illustrated-card,.catalogue-card,.journal-reading,.detail-info):not(#av-foe,#av-foe *,.hearth-spot,.site-spot,.tc-room) :is(.sil,img.sil){filter:brightness(0) opacity(.3)!important}
+  :root[data-theme="dark"] :is(button,[role=button],a.btn,.btn,[data-do],.gt,.illustrated-card,.catalogue-card,.journal-reading,.detail-info):not(#av-foe,#av-foe *,.hearth-spot,.ys-hit,.site-spot,.tc-room) :is(.sil,img.sil){filter:brightness(0) opacity(.3)!important}
 
   /* things whose outline was all they had now sit on a soft tint */
   :is(.wb-activity,.wb-totals>b,.gl-dot,.tw-floor:not(.done) .tw-n,.tw-dot:not(.part,.on),.boss-checklist li:not(.done) .bc-mark,.need-tile:not(button),.tw-prize){background-color:var(--info-fill)!important}
@@ -9757,13 +9744,13 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 :root{--act-press:0 0 1px rgba(0,0,0,.32),0 1px 2px -1px rgba(0,0,0,.5);--press-spring:cubic-bezier(.34,1.9,.6,1)}
 @layer shape {
   :is(.btn,.tab,.stab,.chip,.n-act,.iconb,.packchip,.hub,.seg button,.dg-row,.pinchip,.slot,.abil,.card,.tile,.goal,.beast,.plot,.skrow,.nav,.spell,button.eq,.tbtn,.illustrated-card):active{transform:none!important}
-  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,img).lw-press.lw-press{
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img).lw-press.lw-press{
     translate:0 1px!important;box-shadow:var(--act-press)!important;
     transition:translate 70ms ease-out,box-shadow 70ms ease-out,background-color .15s,color .15s!important}
-  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,img).lw-release.lw-release{
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img).lw-release.lw-release{
     transition:translate .32s var(--press-spring),box-shadow .26s ease-out,background-color .15s,color .15s!important}
-  html.calm :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}
-  @media (prefers-reduced-motion:reduce){:is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}}
+  html.calm :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}
+  @media (prefers-reduced-motion:reduce){:is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}}
 
   /* hold to confirm (js/ui_feel.js): the button's own background fills from the left while you hold; a fill, never a
      ring or a line. The fill is information (how long is left), so it shows under Reduce effects too. */
@@ -9834,13 +9821,13 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
    The main action (green), danger (red), selected and current (brass) set their own ink; scene hotspots keep the
    scene's look. */
 @layer shape {
-  :root[data-theme="dark"] :where(button,[data-do],[role=button],[role=tab],[role=switch],a.btn,.btn,.tab,.stab):not(:where(.primary,.danger,.task-primary,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *)){
+  :root[data-theme="dark"] :where(button,[data-do],[role=button],[role=tab],[role=switch],a.btn,.btn,.tab,.stab):not(:where(.primary,.danger,.task-primary,.hearth-spot,.ys-hit,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *)){
     --ink:var(--ctl-ink);--mute:var(--ctl-mute);--brass:#2f5f8a;--good:#2f6a26;--bad:#9a2f22;color:var(--ctl-ink)!important;text-shadow:none!important}
   /* every control wears the parchment paint, whatever wood its older rule gave it; selected and current wear brass;
      the ones whose colour means something keep it (item slots, the main action, danger, HUD icons, toggles' tracks) */
-  :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):not(:where(.primary,.danger,.task-primary,.slot,.eq,.need-tile,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.bellb,.pinchip,.ps-ready,.food-tile.low,.tog-track,.swatch,.portrait,.qp-cell,.map-pin,[style*="--cat"],.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true],:disabled)){
+  :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):not(:where(.primary,.danger,.task-primary,.slot,.eq,.need-tile,.hearth-spot,.ys-hit,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.bellb,.pinchip,.ps-ready,.food-tile.low,.tog-track,.swatch,.portrait,.qp-cell,.map-pin,[style*="--cat"],.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true],:disabled)){
     background-color:var(--act-fill)!important;background-image:none!important}
-  :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):where(.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true]):not(:where(.primary,.danger,.task-primary,.slot,.eq,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,svg *,#title *,#hud .iconb,#hud .h-hero,[role=switch],.tog)){
+  :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):where(.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true]):not(:where(.primary,.danger,.task-primary,.slot,.eq,.hearth-spot,.ys-hit,.site-spot,.tc-room,.lw-poke,#av-foe,svg *,#title *,#hud .iconb,#hud .h-hero,[role=switch],.tog)){
     background-color:var(--nav-on)!important;background-image:none!important;--ink:var(--nav-ink);--mute:#3a4450;color:var(--nav-ink)!important}
   /* a chosen card stays white inside a steel-blue ring (a whole card in blue was too loud) */
   :root[data-theme="dark"] :is(.illustrated-card,.catalogue-card,.shop-card,.gt,.qrow,.guild-row):is(.selected,.sel,.on,.active,[aria-pressed=true],[aria-current=true]){
@@ -9860,7 +9847,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   /* level figures in a skill's own colour: ink on parchment controls, cream on the oak */
   :root[data-theme="dark"] :is(button,[data-do]) b.mono[style*="color"],:root[data-theme="dark"] :is(.skrow,.ss-cl) :is(b,.mono){color:var(--ctl-ink)!important}
   :root[data-theme="dark"] .sk-lv,:root[data-theme="dark"] .towninfo h2{color:var(--ink)!important}
-  :root[data-theme="dark"] :where(button,[data-do],.btn):where(:not(.primary,.danger)):hover:not(:disabled,.on,.selected,.active,.sel,.slot,.eq,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.tog,.filter-toggle,[role=switch],.portrait,.qp-cell,.map-pin){background-color:#ffffff!important}
+  :root[data-theme="dark"] :where(button,[data-do],.btn):where(:not(.primary,.danger)):hover:not(:disabled,.on,.selected,.active,.sel,.slot,.eq,.hearth-spot,.ys-hit,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.tog,.filter-toggle,[role=switch],.portrait,.qp-cell,.map-pin){background-color:#ffffff!important}
 }
 
 /* Locked rows (the shop's skill shelf, Records' locked skills): flat, a shade dimmer than parchment, with full-strength
@@ -10088,19 +10075,8 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
   :root:root #view>.toolsp .toolrow>.btn,:root:root #view>.toolsp .toolrow>.max{margin-top:var(--sp-3)!important;align-self:center;min-width:200px}
   :root:root #view>.toolsp .toolrow .tool-next{color:var(--mute);font-size:var(--fs-meta)}
 }
-/* Sailing's shipyard: full width, the hulls as picture cards, the chosen hull's parts beneath with their Fit buttons. */
+/* the ranch on desktop */
 @media (min-width:861px){
-  :root:root #view>.shipyard{inline-size:auto!important;display:flex;flex-direction:column;gap:var(--sp-4)}
-  :root:root #view>.shipyard>.yard-fleet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-3)}
-  :root:root #view>.shipyard .yard-hull{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:170px;padding:var(--sp-3)}
-  :root:root #view>.shipyard .yard-hull img{image-rendering:pixelated;margin-bottom:var(--sp-2)}
-  :root:root #view>.shipyard .yard-hull>b{font:400 var(--fs-ctl) var(--f-px)}
-  :root:root #view>.shipyard .yard-hull>small{font:var(--fs-meta) var(--f-body);color:var(--ctl-ink,var(--ink));opacity:.8}
-  :root:root #view>.shipyard>.yard-details{grid-template-columns:minmax(0,1fr)!important;margin:0}
-  :root:root #view>.shipyard>.yard-details>figure{display:none}
-  :root:root #view>.shipyard .yard-part{padding:var(--sp-2) 0;border-bottom:1px solid var(--line)}
-  :root:root #view>.shipyard .yard-part>span{font-size:var(--fs-label)}
-  :root:root #view>.shipyard>.btn[data-do="perktrack"]{align-self:flex-start;margin-top:auto}
   :root:root #view>.ranch-layout.no-side{grid-template-columns:minmax(0,1fr)!important}
   :root:root #view>.ranch-layout>.ranch-main,:root:root #view>.ranch-layout>.ranch-main>.ranch-board{display:flex;flex-direction:column;flex:1 0 auto}
   :root:root #view>.ranch-layout .ranch-empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)}
@@ -10224,9 +10200,7 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
 :root:root:root [data-do="huntground"],:root:root:root [data-do="journeytask"]{color:#23272c!important;background:#f6f6f3!important}
 :root:root:root .starter-weapon{color:#f6f6f3}
 :root:root:root .yard-cost{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-:root:root:root .yard-part{align-items:center;gap:12px;flex-wrap:wrap}
-:root:root:root .yard-part>span:first-child{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-:root:root:root .yard-part .btnrow,:root:root:root .bundle-option .btnrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+:root:root:root .bundle-option .btnrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 :root:root:root .bundle-option>span:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 :root:root:root .bundle-option small{font-family:var(--f-body);color:var(--mute)}
 :root:root:root .btnrow{gap:8px}
@@ -10296,10 +10270,6 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
  :root:root:root .village-scene .site-spot:is(:hover,:focus-visible){outline:2px solid #f5efd9!important;outline-offset:2px!important;background:#e6d59e22!important}
  :root:root:root #view .project-card .project-detail{flex:0 1 auto!important}
  :root:root:root #view .project-card .project-actions{margin-top:16px!important;padding-top:12px!important;border-top:1px solid #b8bfc3}
- :root:root:root #view .shipyard .yard-fleet{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px!important;max-height:230px}
- :root:root:root #view .shipyard .yard-hull{padding:12px!important;min-height:0!important}
- :root:root:root #view .shipyard .yard-hull img{max-height:100px!important;object-fit:contain}
- :root:root:root #view .shipyard .yard-part{padding:12px 0!important;border-bottom:1px solid #b8bfc3}
  /* 19 Dec 2026, layout audits: the details under a scene scroll, so they keep a gutter for their links' drop; the
     ranch's eggs link stays on one line */
  :root:root:root #view .activity-stage>.activity-under{padding-bottom:4px!important}
@@ -10493,8 +10463,6 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .tc-buy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 }
 /* the ship's part rows read at one size whether the part is a route to its source or not (Pass 3 review, 19 Dec 2026) */
-:root:root:root .yard-part>.need-link small,:root:root:root .yard-part>span small{font-size:var(--fs-meta)}
-:root:root:root .yard-part>button.need-link{--fs-label:initial;--fs-meta:initial}
 /* Melee's and Ranged's book pages: the skill's header is one row (ribbon, level, XP bar and what is next, the method
    at its right end), so more of the book shows on a laptop; the XP bonus lives in the level's tooltip (Pass 3 review,
    owner 19 Dec 2026: "One compact row") */
@@ -10525,10 +10493,39 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .activity-caption>.activity-controls>.activity-actions{position:sticky;bottom:0;z-index:2;background:var(--panel);border-radius:8px;padding-block:8px 2px;margin-block:0}
 #view .magic-task .magic-decision{margin:2px 0 0}
 #view .magic-task .magic-decision .recipe-ingredients{margin-top:4px}
-/* Ship parts (owner, 20 Dec 2026, next-decisions check): the part's name, then its material tile beside it in one
-   column down the rows, the Fit button at the row's end */
-:root:root:root .yard-part>span:first-child{min-width:10.5rem}
-:root:root:root .yard-part>.need-tile{margin-inline-end:auto}
+/* The ship screen, laid out like the forge (owner, 20 Dec 2026, js/shipyard.js): the hulls in a column, the chosen ship
+   large on its slipway with each part a shadow until fitted, the picked part's materials and Fit beside it */
+:root:root:root:root #view>.activity-workspace.yard-flow{display:grid!important;grid-template-columns:260px minmax(0,1fr)!important;gap:12px;align-items:stretch!important;height:100%!important;min-height:0!important}
+:root:root:root:root:root #view:has(.yard-flow){overflow:hidden!important}
+#view .yard-flow>.yard-ships{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+#view .yard-ships .forge-kind-list{overflow:auto;padding:4px 7px 10px 4px;display:flex;flex-direction:column;gap:8px}
+#view .yard-ships .yard-miles{margin-top:auto;align-self:flex-start}
+#view .yard-hull .forge-kind-pic img{image-rendering:pixelated}
+#view .yard-hull small.ok{color:#245a1e}
+#view .yard-hull small.no{color:#8a2a1e}
+#view .yard-hull.locked .forge-kind-pic img{filter:grayscale(1) opacity(.65)}
+#view .yard-flow>.yard-bench{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow:auto}
+#view .yard-bench .forge-main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;align-items:start}
+#view .yard-slip{display:grid;place-items:center;min-height:480px;padding:12px;border-radius:12px;background:#d6d9d6;box-shadow:inset 0 0 0 1px #b9bdc2;overflow:hidden}
+#view .ys-pic{position:relative;max-width:100%}
+#view .ys-pic>img{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#view .ys-shadow{filter:brightness(0);opacity:.2}
+:root:root:root:root:root #view .ys-hit{position:absolute!important;display:grid!important;place-items:end center!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;translate:none!important;transform:none!important;cursor:var(--cur-hand,pointer)}
+:root:root:root:root:root #view .ys-hit>span{opacity:0;padding:2px 8px;border-radius:8px;background:#f6f6f3;color:var(--ink);font:500 var(--fs-tag)/1.3 var(--f-body);translate:0 50%}
+:root:root:root:root:root #view .ys-hit:is(:hover,:focus-visible)>span,:root:root:root:root:root #view .ys-hit.on>span{opacity:1}
+:root:root:root:root:root #view .ys-hit.on{box-shadow:inset 0 0 0 2px #4d7394!important;background:rgb(169 200 226 / .16)!important}
+:root:root:root:root:root #view .ys-hit:hover:not(.on){box-shadow:inset 0 0 0 2px rgb(77 115 148 / .45)!important}
+#view .yard-picker .forge-tabs{flex-wrap:wrap}
+#view .yard-picker .forge-tab{flex:1 1 auto;white-space:nowrap}
+#view .yard-picker .forge-opts{display:flex;flex-direction:column;gap:8px}
+#view .yard-picker .forge-opt-pic img{width:48px;height:48px}
+#view .yard-picker .forge-opt-txt b small{font-weight:400;color:var(--mute)}
+#view .yard-count{margin:0;font-size:var(--fs-label)}
+#view .yard-fit{display:flex;justify-content:flex-end}
+#view .yard-done{font:500 var(--fs-label)/1.3 var(--f-body);color:#245a1e}
+#view .yard-gate{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;background:#f3e3d6;color:#7a2a1e;font:500 var(--fs-label)/1.3 var(--f-body)}
+#view .yard-gate .bar{flex:0 0 200px}
+#view .yard-opens{margin:0;font-size:var(--fs-body)}
 </style>
 <style>/* Feedback where it belongs (owner, 18 Dec 2026, Pass 1 of the desktop interaction and copy review).
    One New: a readable label in the row's top-right slot, a quiet slate outline on the row's own white (never brass,
@@ -12727,9 +12724,9 @@ for (const [w, name, lvl, xp] of WOODS) {
 }
 /* boats: tier sets which islands you can reach; owned boats are moored, not carried (like tools). A ship is built
    only on the ship screen (js/shipyard.js), part by part from these materials (owner, 13 Dec 2026: no Carpentry recipe
-   makes a whole boat). [id, name, tier, suggested Sailing level, -, materials, colour] */
+   makes a whole boat). [id, name, tier, the Sailing level its parts need (js/shipyard.js), -, materials, colour] */
 D.BOATS = [
-  ['boat_skiff', 'Skiff', 1, 8, 120, { plank_normal: 12, string: 4 }, '#a07a4f'],
+  ['boat_skiff', 'Skiff', 1, 1, 120, { plank_normal: 12, string: 4 }, '#a07a4f'],
   ['boat_cog', 'Cog', 2, 25, 450, { plank_oak: 20, plank_willow: 10, cloth: 4, bar_iron: 6 }, '#b58a52'],
   ['boat_sloop', 'Sloop', 3, 45, 1200, { plank_maple: 25, cloth: 8, bar_steel: 8 }, '#c9703f'],
   ['boat_caravel', 'Caravel', 4, 65, 3000, { plank_yew: 30, cloth: 12, bar_mithril: 8 }, '#5f9a5a'],
@@ -20125,6 +20122,76 @@ function sceneAt(town, stages, extras) {
 A.townAt = (k, make) => { const was = TK; TK = A.fineK ? A.fineK(k) : 1; try { return make(); } finally { TK = was; } };
 const stageCanvas = (kind, stage, k = 2) => { const was = TK; TK = A.fineK ? A.fineK(k) : 1; try { return memo(`sitec:${kind}:${stage}`, () => stagePiece(kind, stage).canvas()); } finally { TK = was; } };
 Object.assign(A, { sceneFor, stagePiece, stageCanvas, siteLayout, housePlot, houseLook, siteArt, TOWN_TD: TD, townBuilding: bld, townTree: treeArt, townPx: { Spr, ramp, mix, fixed, seeded, memo, hash2, pick, GLASS, DARK_GLASS, LW, LH, tree: treeArt, rock: rockArt, barrel: barrelArt, crate: crateArt, lamp: lampArt, bush: bushArt, reed: reedArt, hay: hayArt, grave: graveArt, stump: stumpArt, shroom: shroomArt, fence: fenceH, landmark: landmarkArt, folk: drawFolk, look: folkLook }, townWalks, townBell, townClear, townPlanOf: planOf, townBoat: boatArt, SCENE_W: W, SCENE_H: H });
+})();
+
+</script>
+<script>
+/* Idlewick: the ships on the slipway (owner, 20 Dec 2026: "make the sailing/ship building aspect more like the forge ...
+   The ship build is large"). Each hull is drawn large on a slipway's cradle in the town painter's outlined material
+   style (js/town_scene.js), one layer a buildable part, so the ship screen (js/shipyard.js) can show a part as a shadow
+   until it is fitted and fill it in as it goes on:
+     hull      the planked hull (and, when the ship has no separate deck part, its deck and masts)
+     deck      the deck, its rails and the masts (a second kind of plank)
+     oars      the skiff's two oars
+     rigging   the skiff's short mast, its stays and the furled sail
+     sails     the sails on their yards and the rigging lines
+     fittings  the metal: hull bands, the anchor, a stern lantern and, on the big ships, the gun ports
+   plus the cradle and the ground, always shown. Every layer shares one canvas size (A.shipSize), drawn at the detail of
+   the scale it is shown at (A.townAt). Original pixel art drawn in code; nothing here is saved. */
+(() => {
+const A = window.DQ && window.DQ.pixelArt; if (!A || !A.townPx || !A.townAt) return;
+const { Spr, fixed } = A.townPx;
+/* length and mast height by tier: the skiff a rowing boat, the galleon two tall masts */
+const DIM = { 1: { L: 58, mh: 24 }, 2: { L: 84, mh: 46 }, 3: { L: 100, mh: 54 }, 4: { L: 116, mh: 62 }, 5: { L: 132, mh: 70 } };
+const geo = tier => { const d = DIM[tier] || DIM[1], L = d.L, dk = 4 + (tier >> 1), hh = 10 + 2 * tier, by = d.mh + 6;
+  return { L, dk, hh, by, bx: 8, W: L + 16, H: by + dk + hh + 12, masts: tier === 1 ? [] : tier >= 4 ? [.34, .66] : [.5] }; };
+A.shipSize = tier => { const g = geo(tier); return { w: g.W, h: g.H }; };
+
+function paint(s, tier, col, layer, withDeck) {
+  const g = geo(tier), { L, dk, hh, by, bx } = g, keel = by + dk + hh;
+  const wood = s.mat(col), deckM = s.mat('#b08a5a'), seam = s.mat(fixed('#3a2616')), mast = s.mat('#5a3e26'), sail = s.mat('#ece4cc', { cool: '#3a4a7a' });
+  const rope = s.mat(fixed('#8a6a3e')), iron = s.mat('#5e646c'), brass = s.mat('#c89a3c'), ground = s.mat('#4a4236'), trestle = s.mat('#7a5634'), red = s.mat('#b0402e');
+  const stern = bx, bow = bx + L, mid = x => Math.round(bx + L * x);
+  const deck = () => { s.poly([[stern, by], [bow - 8, by], [bow, by + dk / 2], [bow - 8, by + dk], [stern, by + dk]], deckM);
+    for (let q = stern + 4; q < bow - 8; q += 5) s.line(q, by, q, by + dk, deckM, 1);
+    s.line(stern + 1, by - 2, bow - 9, by - 2, wood, 3); for (let q = stern + 2; q < bow - 9; q += 7) s.line(q, by - 2, q, by, wood, 2); };
+  const masts = () => g.masts.forEach((m, i) => { const x = mid(m), top = 2 + (i ? 4 : 0); s.rect(x, top, 2, by - top, mast, { flat: 2 }); s.line(x, top, x, by, mast, 3); });
+  if (layer === 'cradle') {
+    s.rect(0, g.H - 3, g.W, 3, ground, { flat: 2 }); s.line(0, g.H - 3, g.W - 1, g.H - 3, ground, 3);
+    for (const x of [mid(.22), mid(.5), mid(.76)]) { s.poly([[x - 5, g.H - 3], [x - 1, keel - 1], [x + 1, keel - 1], [x + 5, g.H - 3]], trestle); s.line(x - 3, keel + 4, x + 3, keel + 4, trestle, 1); }
+    s.edges(trestle); }
+  if (layer === 'hull') {
+    s.poly([[stern, by + dk], [bow - 8, by + dk], [bow, by + dk / 2], [bow - 3, keel], [stern + 5, keel]], wood); s.edges(wood);
+    /* the strakes: one seam every three rows, staggered butts */
+    for (let y = by + dk + 3, r = 0; y < keel - 1; y += 3, r++) { s.line(stern + 2, y, bow - 4 - Math.round((y - by - dk) * .25), y, seam, 1); for (let x = stern + 6 + (r % 2) * 6; x < bow - 10; x += 12) s.dot(x, y - 1, seam, 1); }
+    s.line(stern + 4, keel, bow - 4, keel, seam, 1);
+    if (!withDeck) { deck(); masts(); }
+    s.grain(wood, tier * 7, .06); }
+  if (layer === 'deck') { deck(); masts(); s.grain(deckM, tier * 11, .05); }
+  if (layer === 'oars') { /* two oars resting in their locks, blades down past the hull */
+    for (const [x0, x1] of [[mid(.3), mid(.18)], [mid(.62), mid(.5)]]) { s.line(x0, by - 3, x1, keel + 3, mast, 3); s.line(x0 + 1, by - 3, x1 + 1, keel + 3, mast, 2); s.poly([[x1 - 2, keel], [x1 + 3, keel], [x1 + 2, keel + 6], [x1 - 1, keel + 6]], mast); s.dot(x0, by, iron, 3); } }
+  if (layer === 'rigging') { /* the skiff's short mast, two leather stays and the sail furled on its yard */
+    const x = mid(.46), top = 4; s.rect(x, top, 2, by - top, mast, { flat: 2 }); s.line(x, top, stern + 3, by - 2, rope, 2); s.line(x + 1, top, bow - 6, by - 1, rope, 2);
+    s.rect(x - 12, top + 5, 26, 2, mast, { flat: 2 }); s.ell(x + 1, top + 8, 11, 2.5, sail); for (let q = x - 8; q <= x + 10; q += 6) s.line(q, top + 6, q, top + 10, rope, 1); }
+  if (layer === 'sails') g.masts.forEach((m, i) => { const x = mid(m), top = 2 + (i ? 4 : 0), sw = tier === 2 ? 30 : 22 + 2 * tier, sh = Math.round((by - top) * .74);
+    s.rect(x - sw / 2 - 1, top + 3, sw + 4, 2, mast, { flat: 2 });
+    s.poly([[x - sw / 2, top + 5], [x + sw / 2, top + 5], [x + sw / 2 + 3, top + sh], [x - sw / 2 + 3, top + sh]], sail); s.edges(sail);
+    for (let q = top + 10; q < top + sh - 2; q += 6) s.line(x - sw / 2 + 1, q, x + sw / 2 + 1, q, sail, 1);
+    if (tier === 2) s.rect(x - sw / 2 + 2, top + 13, sw, 3, red, { flat: 2 }); if (tier === 5 && i) s.rect(x + 2, top - 2, 9, 3, red, { flat: 3 });
+    s.line(x + 1, top, i === g.masts.length - 1 ? bow - 2 : mid(g.masts[i + 1]), i === g.masts.length - 1 ? by + 1 : top + 4, rope, 2); if (!i) s.line(x, top, stern + 2, by - 2, rope, 2); });
+  if (layer === 'fittings') {
+    for (const x of [mid(.2), mid(.45), mid(.7)]) s.line(x, by + dk, x - 1, keel - 1, iron, 3);
+    s.line(bow - 4, by + dk + 1, bow - 2, by + dk + 8, iron, 2); s.ell(bow - 2, by + dk + 10, 2.2, 2.2, iron); s.line(bow - 4, by + dk + 12, bow, by + dk + 12, iron, 2);
+    s.rect(stern + 1, by - 8, 2, 6, iron, { flat: 2 }); s.ell(stern + 2, by - 9, 2, 2, brass);
+    if (tier >= 4) for (let x = stern + 12; x < bow - 14; x += 10) s.rect(x, by + dk + 3, 3, 2, s.mat(fixed('#1e1c22')), { flat: 2 });
+    g.masts.forEach(m => s.rect(mid(m) - 1, 2, 4, 2, brass, { flat: 3 })); }
+  s.outline(); return s;
+}
+const cache = new Map();
+/* one layer's canvas at k times the detail (logical size A.shipSize(tier)); withDeck: the ship has a separate deck part */
+A.shipLayer = (tier, col, layer, withDeck, k = 1) => { const key = [tier, col, layer, withDeck ? 1 : 0, k].join(':');
+  if (!cache.has(key)) { const g = geo(tier); cache.set(key, A.townAt(k, () => paint(new Spr(g.W, g.H), tier, col, layer, withDeck).canvas())); }
+  return cache.get(key); };
 })();
 
 </script>
@@ -73003,14 +73070,22 @@ UI.DO.voyagefit = fit => {
       { name: 'Oars', item: 'plank_normal', count: 4 },
       { name: 'Rigging', item: 'string', count: 4 }
     ];
+    let planks = 0;
     return Object.entries(boatFor(id)[5]).map(([item, count]) => ({
-      name: item.startsWith('plank_') ? 'Timbers' : item === 'cloth' ? 'Sails' : 'Metal fittings',
+      name: item.startsWith('plank_') ? (planks++ ? 'Deck' : 'Hull') : item === 'cloth' ? 'Sails' : 'Metal fittings',
       item, count
     }));
   }
+  /* each part's layer in the slipway drawing (js/pixel_ships.js) */
+  const layerOf = (id, i) => { const p = partsFor(id)[i]; return id === 'boat_skiff' ? ['hull', 'oars', 'rigging'][i] : { Hull: 'hull', Deck: 'deck', Sails: 'sails', 'Metal fittings': 'fittings' }[p.name]; };
+  /* the Sailing level a hull needs before its parts can be fitted (owner, 20 Dec 2026: a real requirement, shown
+     wherever the ship is; the skiff needs Sailing 1, since finishing it is how Sailing is learned) */
+  const needLvl = id => (boatFor(id) || [])[3] || 1;
+  Q.shipLevel = needLvl;
 
   Q.fitShipPart = (id, index) => {
     if (!dockOpen() || !boatFor(id) || Q.have(id) || Q.forecasting || Q.sim.on || !Number.isInteger(index)) return false;
+    if (Q.lvl('sailing') < needLvl(id)) return false;
     const parts = partsFor(id), part = parts[index];
     if (!part) return false;
     const counts = Q.S.shipyard?.[id] || [];
@@ -73214,28 +73289,90 @@ UI.DO.voyagefit = fit => {
     return result;
   };
 
-  function shipyard() {
-    const selected = boatFor(UI.tab.shipyardHull) || D.BOATS.find(([id]) => !Q.have(id)) || D.BOATS[0];
-    const [id, name] = selected;
-    /* the five hulls are picture cards across the top, the chosen one's parts below (owner, 12 Dec 2026: use the
-       page's height; what you click is the biggest thing) */
-    const fleet = D.BOATS.map(([boat, label, tier, lvl, , , col]) => { const pic = Q.pixelArt.townBoat(tier, col), own = Q.have(boat), started = (Q.S.shipyard?.[boat] || []).some(n => n > 0);
-      /* the level is a suggestion, never a lock: it lives in the tooltip (owner, 20 Dec 2026) */
-      return `<button class="yard-hull ${id === boat ? 'on' : ''}" aria-pressed="${id === boat}" data-do="yardhull" data-a="${boat}" data-tip="text:${Q.esc(label)}: suits Sailing ${lvl}"><img src="${pic.toDataURL()}" width="${pic.width * 3}" height="${pic.height * 3}" alt=""><b>${Q.esc(label)}</b><small>${own ? 'Moored ✓' : started ? 'Under construction' : 'Not started'}</small></button>`; }).join('');
-    const rows = partsFor(id).map(({ item, name: part, count }, i) => {
-      const fitted = Q.have(id) ? count : Q.S.shipyard?.[id]?.[i] || 0;
-      const available = Math.min(count - fitted, held(item));
-      /* the part's material is a shared requirement tile: held / still to fit, the route to its source (owner, 20 Dec
-         2026, next-decisions check) */
-      return `<div class="phead yard-part"><span>${Q.esc(part)}: ${fitted} / ${count} fitted</span>${fitted < count ? UI.needTile(item, count - fitted) : ''}<span class="btnrow">${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
-    }).join('');
-    const drawing = Q.pixelArt.townBoat(selected[2], selected[6]);
-    const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');
-    return `<section class="panel shipyard"><nav class="yard-fleet" aria-label="Ships">${fleet}</nav>
-      <div class="yard-details"><figure><img src="${drawing.toDataURL()}" width="${drawing.width * 3}" height="${drawing.height * 3}" alt="${Q.esc(name)}"></figure>
-      <div><h2 class="sr-only">${Q.esc(name)}</h2>${rows}
-      <p class="sm">Voyages for this hull: ${destinations}</p>${harbourServices(id)}</div></div><button class="btn" data-do="perktrack" data-a="sailing">Sailing milestones</button></section>`;
+  /* ---------- the ship screen, laid out like the forge (owner, 20 Dec 2026): the hulls in a column; the chosen ship large
+     on its slipway, each part a shadow until fitted and a button to pick it; beside it the picked part's materials,
+     each the route to its source, and one Fit button; under them what the ship needs and opens ---------- */
+  const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const fittedOf = (id, i) => Q.have(id) ? partsFor(id)[i].count : Q.S.shipyard?.[id]?.[i] || 0;
+  const pctOf = (id, i) => fittedOf(id, i) / partsFor(id)[i].count;
+  const hullName = id => (boatFor(id) || [])[1] || 'Ship';
+  const lvlLine = id => { const need = needLvl(id), now = Q.lvl('sailing');
+    return now >= need ? null : `Needs Sailing ${need} · ${need - now} to go`; };
+  const stateOf = id => { if (Q.have(id)) return { text: 'Moored at Saltmere', ok: true };
+    const lock = lvlLine(id); if (lock) return { text: lock, ok: false, lock: true };
+    const n = partsFor(id).filter((p, i) => fittedOf(id, i) >= p.count).length, started = (Q.S.shipyard?.[id] || []).some(v => v > 0);
+    return { text: started ? `${n} of ${partsFor(id).length} parts fitted` : 'Not started' }; };
+  const scaleFor = tier => { const z = Q.pixelArt.shipSize ? Q.pixelArt.shipSize(tier) : { w: 60, h: 40 }; return Math.max(2, Math.min(8, Math.floor(Math.min(760 / z.w, 440 / z.h)))); };
+  /* the layer's box in the drawing, for its button and its fill (fraction of the whole picture) */
+  const boxCache = new Map();
+  const boxOf = (cv, key) => { if (boxCache.has(key)) return boxCache.get(key); const x = cv.getContext('2d'), { width: w, height: h } = cv, d = x.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) if (d[(y * w + i) * 4 + 3]) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const b = x1 < 0 ? { x: 0, y: 0, w: 1, h: 1 } : { x: x0 / w, y: y0 / h, w: (x1 - x0 + 1) / w, h: (y1 - y0 + 1) / h }; boxCache.set(key, b); return b; };
+  const UP = { hull: 1, deck: 1, sails: 1 };
+  const clipFor = (layer, b, f) => f >= 1 ? 'none' : f <= 0 ? 'inset(0 0 100% 0)' : UP[layer]
+    ? `inset(${((b.y + b.h * (1 - f)) * 100).toFixed(2)}% 0 0 0)` : `inset(0 ${((1 - (b.x + b.w * f)) * 100).toFixed(2)}% 0 0)`;
+  const shadowUrl = new Map();
+  function slipway(id) {
+    const [, name, tier, , , , col] = boatFor(id), A = Q.pixelArt, k = scaleFor(tier), parts = partsFor(id), withDeck = parts.some(p => p.name === 'Deck');
+    if (!A.shipLayer) { const pic = A.townBoat(tier, col); return `<figure class="yard-slip"><img src="${pic.toDataURL()}" width="${pic.width * 3}" height="${pic.height * 3}" alt="${Q.esc(name)}"></figure>`; }
+    const z = A.shipSize(tier), W = z.w * k, H = z.h * k, sel = UI.tab.shipyardPart || 0, b = UI.yardBuild && UI.yardBuild.id === id ? UI.yardBuild : null;
+    const layers = parts.map((p, i) => ({ i, p, layer: layerOf(id, i), cv: A.shipLayer(tier, col, layerOf(id, i), withDeck, k) }));
+    const skey = `${tier}:${col}:${withDeck}:${k}`;
+    if (!shadowUrl.has(skey)) { const c = document.createElement('canvas'); c.width = layers[0].cv.width; c.height = layers[0].cv.height; const x = c.getContext('2d'); for (const L of layers) x.drawImage(L.cv, 0, 0); shadowUrl.set(skey, c.toDataURL()); }
+    const cradle = A.shipLayer(tier, col, 'cradle', withDeck, k);
+    const img = (src, cls, extra = '') => `<img class="px ${cls}" src="${src}" width="${W}" height="${H}" alt="" draggable="false" ${extra}>`;
+    const pics = layers.map(L => { const bx = boxOf(L.cv, skey + L.layer), f = b && b.i === L.i ? b.from : pctOf(id, L.i);
+      return img(L.cv.toDataURL(), 'ys-layer', `data-layer="${L.layer}" data-part="${L.i}" style="clip-path:${clipFor(L.layer, bx, f)}"`); }).join('');
+    /* bigger parts first, so a small part (oars, rigging) sits on top and keeps its own click */
+    const hits = layers.map(L => ({ L, bx: boxOf(L.cv, skey + L.layer) })).sort((x, y) => y.bx.w * y.bx.h - x.bx.w * x.bx.h).map(({ L, bx }) => {
+      const p = L.p, f = fittedOf(id, L.i);
+      return `<button type="button" class="ys-hit ${sel === L.i ? 'on' : ''}" data-do="yardpart" data-a="${L.i}" aria-pressed="${sel === L.i}" aria-label="${Q.esc(`${p.name}: ${f} of ${p.count} fitted`)}"
+        style="left:${(bx.x * 100).toFixed(2)}%;top:${(bx.y * 100).toFixed(2)}%;width:${(bx.w * 100).toFixed(2)}%;height:${(bx.h * 100).toFixed(2)}%"><span>${Q.esc(p.name)}</span></button>`; }).join('');
+    return `<div class="yard-slip" ${b ? 'data-build="1"' : ''}><div class="ys-pic" style="width:${W}px;height:${H}px">${img(cradle.toDataURL(), 'ys-cradle')}${img(shadowUrl.get(skey), 'ys-shadow')}${pics}${b ? '' : hits}</div></div>`;
   }
+  function partCard(id) {
+    const parts = partsFor(id), sel = Math.min(UI.tab.shipyardPart || 0, parts.length - 1), lock = lvlLine(id), own = Q.have(id);
+    const tabs = parts.map((p, i) => { const done = fittedOf(id, i) >= p.count;
+      return `<button type="button" role="tab" class="forge-tab ${sel === i ? 'on' : ''}" aria-selected="${sel === i}" data-do="yardpart" data-a="${i}">${Q.esc(p.name)}${done ? ' ✓' : ''}</button>`; }).join('');
+    const p = parts[sel], fitted = fittedOf(id, sel), left = p.count - fitted;
+    const rows = options(p.item).map((o, j) => { const it = D.ITEMS[o]; if (!it) return ''; const have = Q.have(o), reach = Q.sourceReach ? Q.sourceReach(o) : null;
+      if (j && !have && !Q.itemDiscovered?.(o)) return '';
+      const st = !left ? { ok: true, text: 'All fitted' } : have >= left ? { ok: true, text: `You have enough (${Q.fmt(have)})` } : { ok: false, text: `Need ${Q.fmt(left - have)} more${have ? ` (${Q.fmt(have)} held)` : ''}` };
+      const pic = `<span class="forge-opt-pic">${Q.itemIco(it)}</span>`, txt = `<span class="forge-opt-txt"><b>${Q.esc(it.name)}${j ? ' <small>counts too</small>' : ''}</b><small class="${st.ok ? 'ok' : 'no'}">${Q.esc(st.text)}</small>${left && have < left && reach && !reach.ok ? `<small>${Q.esc(reach.lock)}</small>` : ''}</span>`;
+      const line = reach ? `${it.name}: ${reach.ok ? reach.how + '. Click to go there.' : reach.lock + '.'}` : it.name;
+      return left && reach && reach.ok ? `<button type="button" class="forge-opt nt-go" data-do="route" data-a="${o}" data-tip="text:${Q.esc(line)}" aria-label="${Q.esc(line)}">${pic}${txt}</button>`
+        : `<span class="forge-opt" data-tip="text:${Q.esc(line)}">${pic}${txt}</span>`; }).join('');
+    const avail = own || lock ? 0 : Math.min(left, held(p.item)), unit = (Q.plural || (n => n))(D.ITEMS[p.item].name).toLowerCase();
+    const go = own ? `<span class="yard-done">Moored at Saltmere</span>` : !left ? `<span class="yard-done">${Q.esc(p.name)} fitted</span>`
+      : `<button type="button" class="btn ${avail ? 'primary' : ''} forge-go" data-do="yardfit" data-a="${id}" data-b="${sel}" ${avail ? '' : 'aria-disabled="true"'}>${lock ? Q.esc(`Needs Sailing ${needLvl(id)}`) : avail ? `Fit ${avail} ${Q.esc(avail === 1 ? D.ITEMS[p.item].name.toLowerCase() : unit)}` : `Fit ${Q.esc(p.name.toLowerCase())}`}</button>`;
+    return `<aside class="forge-picker yard-picker" aria-label="Parts"><div class="forge-tabs" role="tablist">${tabs}</div>
+      <p class="yard-count"><b>${Q.esc(p.name)}</b> ${fitted} / ${p.count} fitted</p><div class="forge-opts">${rows}</div><div class="yard-fit">${go}</div></aside>`;
+  }
+  function shipyard() {
+    const selected = boatFor(UI.tab.shipyardHull) || D.BOATS.find(([id]) => !Q.have(id)) || D.BOATS[0], id = selected[0], name = selected[1];
+    const list = D.BOATS.map(([boat, label, tier, , , , col]) => { const pic = Q.pixelArt.townBoat(tier, col), st = stateOf(boat), sc = Math.max(1, Math.floor(56 / Math.max(pic.width, pic.height)));
+      return `<button type="button" class="forge-kind yard-hull ${id === boat ? 'on' : ''} ${st.lock ? 'locked' : ''}" aria-pressed="${id === boat}" data-do="yardhull" data-a="${boat}">
+        <span class="forge-kind-pic"><img class="px" src="${pic.toDataURL()}" width="${pic.width * sc}" height="${pic.height * sc}" alt=""></span>
+        <span><b>${st.lock ? `${Q.ico ? Q.ico('lock') : ''} ` : ''}${Q.esc(label)}</b><small class="${st.ok ? 'ok' : st.lock ? 'no' : ''}">${Q.esc(st.text)}</small></span></button>`; }).join('');
+    const lock = lvlLine(id), need = needLvl(id), now = Q.lvl('sailing');
+    const gate = lock ? `<div class="yard-gate"><span>${Q.ico ? Q.ico('lock') : ''} ${Q.esc(lock)}</span><span class="bar"><i style="width:${Math.round(Math.min(1, now / need) * 100)}%"></i></span></div>` : '';
+    const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');
+    return `<div class="activity-workspace yard-flow"><section class="panel forge-kinds yard-ships" aria-label="Ships"><div class="phead"><h2>Ships</h2></div><div class="forge-kind-list">${list}</div>
+        <button class="btn yard-miles" data-do="perktrack" data-a="sailing">Sailing milestones</button></section>
+      <section class="panel forge-bench yard-bench" aria-label="Slipway"><div class="phead"><h2>${Q.esc(name)}</h2></div>${gate}
+        <div class="forge-main">${slipway(id)}${partCard(id)}</div>
+        <p class="yard-opens">${Q.have(id) ? 'Sails to' : 'Opens voyages to'}: ${destinations}</p>${harbourServices(id)}</section></div>`;
+  }
+  /* the build: the game saves first, then the fitted part fills in over about 3 s with its work sound; a click hurries
+     it; calm and reduced motion show it fitted at once. Nothing here is saved. */
+  const BUILD_MS = 3000, SOUND = { hull: 'wood', deck: 'wood', oars: 'wood', rigging: 'stitch', sails: 'stitch', fittings: 'anvil' };
+  const startBuild = (id, i, from) => { if (calm()) { UI.yardBuild = null; return; }
+    const tier = boatFor(id)[2], b = UI.yardBuild = { id, i, from, to: pctOf(id, i), t0: performance.now(), hits: 0, layer: layerOf(id, i), tier };
+    Q.frame && Q.frame.add(() => { if (UI.yardBuild !== b) return false; const t = Math.min(1, (performance.now() - b.t0) / BUILD_MS), f = b.from + (b.to - b.from) * t;
+      const el = document.querySelector(`.yard-slip .ys-layer[data-part="${i}"]`);
+      if (el) { const key = [...boxCache.keys()].find(k => k.endsWith(b.layer) && k.startsWith(tier + ':')); el.style.clipPath = clipFor(b.layer, boxCache.get(key) || { x: 0, y: 0, w: 1, h: 1 }, f); }
+      const step = Math.floor(t * 5); if (step > b.hits && t < 1) { b.hits = step; Q.sfx && Q.sfx(SOUND[b.layer] || 'wood'); }
+      if (t >= 1) { UI.yardBuild = null; UI.render(false); return false; } return true; }); };
   /* a voyage started by hand, from the queue or on load is the ship's latest order */
   const start0 = Q.startAct;
   Q.startAct = (kind, id, o) => { const r = start0(kind, id, o); if (r && kind === 'sail') remember(id); return r; };
@@ -73250,16 +73387,19 @@ UI.DO.voyagefit = fit => {
   const locked = UI.lockedPage;
   UI.lockedPage = sk => sk === 'sailing' && dockOpen() ? shipyard() : locked(sk);
   UI.DO.sailingdock = key => { UI.tab.sailingDock = key; UI.render(false); };
-  UI.DO.yardhull = id => { UI.tab.shipyardHull = id; UI.render(false); };
+  UI.DO.yardhull = id => { if (UI.yardBuild) UI.yardBuild = null; UI.tab.shipyardHull = id; UI.tab.shipyardPart = 0; Q.sfx && Q.sfx('tab'); UI.render(false); };
+  UI.DO.yardpart = i => { if (UI.yardBuild) { UI.yardBuild.t0 = performance.now() - BUILD_MS; return; } UI.tab.shipyardPart = Number(i) || 0; Q.sfx && Q.sfx('tab'); UI.render(false); };
   /* every route to a ship (a quest, a first step, an item's uses, the Sailing unlock) opens its hull here */
   UI.DO.shipyardopen = id => { UI.tab.sailingDock = 'yard'; if (boatFor(id)) UI.tab.shipyardHull = id; if (UI.view === 'sailing') UI.render(false); else Q.go('sailing'); };
   const source0 = Q.sourceOf;
   if (source0) Q.sourceOf = id => boatFor(id) ? { kind: 'ship', id, page: 'sailing', skill: 'sailing', lvl: 1, town: 'saltmere', name: 'the ship screen' } : source0(id);
   const sources0 = Q.sourcesOf;
-  if (sources0) Q.sourcesOf = id => boatFor(id) ? [{ pic: Q.ico('boat'), text: 'Build: the ship screen at Saltmere', note: 'Fit its parts as the materials arrive', ok: dockOpen() }] : sources0(id);
+  if (sources0) Q.sourcesOf = id => boatFor(id) ? [{ pic: Q.ico('boat'), text: 'Build: the ship screen at Saltmere', note: lvlLine(id) || 'Fit its parts as the materials arrive', ok: dockOpen() && !lvlLine(id) }] : sources0(id);
   const verb0 = Q.findVerb;
   if (verb0) Q.findVerb = id => boatFor(id) ? 'Build' : verb0(id);
-  UI.DO.yardfit = (id, index) => { if (Q.fitShipPart(id, Number(index))) { UI.tab.sailingDock = 'yard'; UI.tab.shipyardHull = id; UI.render(false); } };
+  UI.DO.yardfit = (id, index) => { if (UI.yardBuild) { UI.yardBuild.t0 = performance.now() - BUILD_MS; return; } const i = Number(index), lock = lvlLine(id), from = boatFor(id) ? pctOf(id, i) : 0;
+    if (lock) { Q.toast && Q.toast(lock, true); return; }
+    if (Q.fitShipPart(id, i)) { UI.tab.sailingDock = 'yard'; UI.tab.shipyardHull = id; UI.tab.shipyardPart = i; startBuild(id, i, from); UI.render(false); } };
 })();
 
 </script>
@@ -79646,7 +79786,7 @@ const select=sets('forgepart forgekind forgemetal forgewood forgefinish forgeoil
 const nav=sets('tuckguide farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore collectiontitle dailyroute dailyerrands planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips sailingdock guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
- if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';
+ if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';
  if(e.classList.contains('danger')||['newgame','lodelete','sellanimal'].includes(act))return'danger';
  if(act==='stop'||act==='act'&&Q.act?.kind===e.dataset.a&&Q.act?.id===e.dataset.b)return'running';
  /* A selected empty plot's action is the only prominent planting button; bulk work stays secondary. */
