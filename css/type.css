@@ -35,3 +35,19 @@
    or caps .08em for small capital section labels. */
 :root{--lh-tight:1.1;--lh-snug:1.25;--lh-body:1.4;--lh-read:1.5;--fw-regular:400;--fw-strong:600;--fw-heading:700;--ls-caps:.08em}
 b,strong{font-weight:var(--fw-strong)}
+
+/* The one motion scale (moved here from css/motion.css, 20 Dec 2026: the type and motion tokens live together). */
+:root{
+  /* One motion scale (owner, 20 Dec 2026, polish sweep step 4): every one-shot transition and animation in css/ takes
+     one of these four lengths (anything a moment or longer may run past 600ms) and one of three easings. Settle (a
+     quick start, a soft landing) for things appearing, fading and changing colour; glide (smooth in and out) for things
+     moving; spring (a small overshoot) only for rewards: coins and items arriving, level-ups, unlocks, loot, quest
+     rewards. Looping ambient motion (breathing, shimmer, glints) and the work rig's strike phases keep their own. */
+  --t-fast:120ms; --t-base:200ms; --t-slow:350ms; --t-moment:600ms;
+  --ease-settle:cubic-bezier(.2,.8,.2,1);
+  --ease-glide:cubic-bezier(.45,0,.25,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+@supports (transition-timing-function:linear(0,1)){
+  :root{--ease-spring:linear(0, 0.0234, 0.0862, 0.1776, 0.2877, 0.4078, 0.5304, 0.6495, 0.7604, 0.8598, 0.9455, 1.0164, 1.0723, 1.1136, 1.1415, 1.1574, 1.163, 1.1601, 1.1505, 1.1361, 1.1184, 1.099, 1.079, 1.0595, 1.0412, 1.0247, 1.0105, 0.9986, 0.9892, 0.9822, 0.9774, 0.9746, 0.9735, 0.9738, 0.9752, 0.9775, 0.9803, 0.9835, 0.9867, 0.9899, 1)}
+}

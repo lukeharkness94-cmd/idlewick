@@ -2,7 +2,7 @@
    - a brass ink slides under the top menu and the page tabs to the page you chose
    Everything is transform and opacity on top of the existing layout (nothing moves the page around), uses the
    browser's own timeline, and is off under Settings > Reduce effects and the device's reduced-motion setting.
-   The look itself (cards, buttons, bars, pop-ups) is the "Finish layer" block in css/style.css. */
+   The look itself (cards, buttons, bars, pop-ups) is the "Finish layer" block in css/hearthside.css. */
 (() => {
 const DQ = window.DQ, UI = DQ.ui;
 const calm = () => document.documentElement.classList.contains('calm') || (DQ.S && DQ.S.settings && DQ.S.settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1394,8 +1394,25 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
    or caps .08em for small capital section labels. */
 :root{--lh-tight:1.1;--lh-snug:1.25;--lh-body:1.4;--lh-read:1.5;--fw-regular:400;--fw-strong:600;--fw-heading:700;--ls-caps:.08em}
 b,strong{font-weight:var(--fw-strong)}
+
+/* The one motion scale (moved here from css/motion.css, 20 Dec 2026: the type and motion tokens live together). */
+:root{
+  /* One motion scale (owner, 20 Dec 2026, polish sweep step 4): every one-shot transition and animation in css/ takes
+     one of these four lengths (anything a moment or longer may run past 600ms) and one of three easings. Settle (a
+     quick start, a soft landing) for things appearing, fading and changing colour; glide (smooth in and out) for things
+     moving; spring (a small overshoot) only for rewards: coins and items arriving, level-ups, unlocks, loot, quest
+     rewards. Looping ambient motion (breathing, shimmer, glints) and the work rig's strike phases keep their own. */
+  --t-fast:120ms; --t-base:200ms; --t-slow:350ms; --t-moment:600ms;
+  --ease-settle:cubic-bezier(.2,.8,.2,1);
+  --ease-glide:cubic-bezier(.45,0,.25,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+@supports (transition-timing-function:linear(0,1)){
+  :root{--ease-spring:linear(0, 0.0234, 0.0862, 0.1776, 0.2877, 0.4078, 0.5304, 0.6495, 0.7604, 0.8598, 0.9455, 1.0164, 1.0723, 1.1136, 1.1415, 1.1574, 1.163, 1.1601, 1.1505, 1.1361, 1.1184, 1.099, 1.079, 1.0595, 1.0412, 1.0247, 1.0105, 0.9986, 0.9892, 0.9822, 0.9774, 0.9746, 0.9735, 0.9738, 0.9752, 0.9775, 0.9803, 0.9835, 0.9867, 0.9899, 1)}
+}
 </style>
-<style>/* Idlewick. Layout: sticky HUD over a left rail and a bento page grid.
+<style>/* ---- formerly css/style.css ---- */
+/* Idlewick. Layout: sticky HUD over a left rail and a bento page grid.
    Look: a dark cartographer's table, brass fittings, parchment tooltips. One committed theme. */
 :root{
   --f-display:'Jersey 15',monospace;
@@ -5376,24 +5393,10 @@ html.calm .stage-track i{transition:none}@media(prefers-reduced-motion:reduce){.
   .village-pan.fit .village-scene>img.scene,.village-pan.fit .village-scene>canvas{image-rendering:auto}
 /* the Produces tray names what the work makes beside its picture; the picture is not a control (owner, 12 Dec 2026) */
 html #view .scene-yield.yield-tray .yield-text{font-size:var(--fs-label)!important;font-weight:var(--fw-regular)!important;color:var(--ink);white-space:nowrap}html #view .scene-yield.yield-tray .yield-text b{font-weight:var(--fw-strong)!important}
-</style>
-<style>/* Idlewick motion: the one motion scale and its uses.
-   Everything here is cosmetic. It is switched off by the device's "reduce motion" setting and by Settings > Reduce effects (html.calm). */
-:root{
-  /* One motion scale (owner, 20 Dec 2026, polish sweep step 4): every one-shot transition and animation in css/ takes
-     one of these four lengths (anything a moment or longer may run past 600ms) and one of three easings. Settle (a
-     quick start, a soft landing) for things appearing, fading and changing colour; glide (smooth in and out) for things
-     moving; spring (a small overshoot) only for rewards: coins and items arriving, level-ups, unlocks, loot, quest
-     rewards. Looping ambient motion (breathing, shimmer, glints) and the work rig's strike phases keep their own. */
-  --t-fast:120ms; --t-base:200ms; --t-slow:350ms; --t-moment:600ms;
-  --ease-settle:cubic-bezier(.2,.8,.2,1);
-  --ease-glide:cubic-bezier(.45,0,.25,1);
-  --ease-spring:cubic-bezier(.34,1.56,.64,1);
-}
-@supports (transition-timing-function:linear(0,1)){
-  :root{--ease-spring:linear(0, 0.0234, 0.0862, 0.1776, 0.2877, 0.4078, 0.5304, 0.6495, 0.7604, 0.8598, 0.9455, 1.0164, 1.0723, 1.1136, 1.1415, 1.1574, 1.163, 1.1601, 1.1505, 1.1361, 1.1184, 1.099, 1.079, 1.0595, 1.0412, 1.0247, 1.0105, 0.9986, 0.9892, 0.9822, 0.9774, 0.9746, 0.9735, 0.9738, 0.9752, 0.9775, 0.9803, 0.9835, 0.9867, 0.9899, 1)}
-}
 
+/* ---- formerly css/motion.css ---- */
+/* Idlewick motion: the uses of the one motion scale (its tokens are at the end of css/type.css).
+   Everything here is cosmetic. It is switched off by the device's "reduce motion" setting and by Settings > Reduce effects (html.calm). */
 /* ---------- Press and hover: a held control sinks 1px (css/shape.css, js/ui_feel.js), never shrinks ---------- */
 .btn,.tab,.stab,.hub,.iconb,.packchip,.seg button,.chip,.n-act,.dg-row,.pinchip,.goal,.card,.tile,.skrow,.beast,.slot,.plot,.abil,.tog,.aslot,.tech,.mapnode{
   transition:transform var(--t-base) var(--ease-glide),background-color var(--t-base) var(--ease-settle),border-color var(--t-base) var(--ease-settle),box-shadow var(--t-base) var(--ease-settle),color var(--t-base) var(--ease-settle),opacity var(--t-base) var(--ease-settle),filter var(--t-base) var(--ease-settle)}
@@ -5576,8 +5579,9 @@ html.calm .lw-zzz { display:none; }
  .fig-stage .fig-img,.fig-pet img,.scene-pet img,.battle-companion img,.lw-zzz .lw-z{ animation:none!important; }
  .lw-zzz { display:none; }
 }
-</style>
-<style>/* Hearthside Journal: one material language and clear action hierarchy across the existing game. */
+
+/* ---- css/hearthside.css ---- */
+/* Hearthside Journal: one material language and clear action hierarchy across the existing game. */
 :root.type-hearthside{--f-display:'Jersey 15','Silkscreen',monospace;--f-body:'Rubik',system-ui,sans-serif;--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace;--f-count:var(--f-body)}
 /* reading text uses Rubik; labels stay pixel */
 
@@ -57584,7 +57588,7 @@ Q.battleHero = () => `<span class="battle-rig hero-rig px-hero encounter-hero" r
    explicit artFacing metadata supports any future left-facing drawing. */
 // Current code-drawn creatures, including the revised chicken, face right.
 Q.creatureFacing=id=>D.MON[id]?.artFacing||'right';
-/* the stage's foe box is 192 px, 128 px on laptops, 96 px on short windows (css/style.css): the 64 x 64 boss drawing
+/* the stage's foe box is 192 px, 128 px on laptops, 96 px on short windows (css/hearthside.css): the 64 x 64 boss drawing
    fits the first two at 3x and 2x; on short windows the 32 x 32 one is shown at 3x */
 /* the stage always asks for the large drawing so bosses keep their 64 x 64 art; CSS sets the on-screen scale */
 const foeBox = () => 192;
@@ -62171,7 +62175,7 @@ let lastPanView = null;
    - a brass ink slides under the top menu and the page tabs to the page you chose
    Everything is transform and opacity on top of the existing layout (nothing moves the page around), uses the
    browser's own timeline, and is off under Settings > Reduce effects and the device's reduced-motion setting.
-   The look itself (cards, buttons, bars, pop-ups) is the "Finish layer" block in css/style.css. */
+   The look itself (cards, buttons, bars, pop-ups) is the "Finish layer" block in css/hearthside.css. */
 (() => {
 const DQ = window.DQ, UI = DQ.ui;
 const calm = () => document.documentElement.classList.contains('calm') || (DQ.S && DQ.S.settings && DQ.S.settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -75671,7 +75675,7 @@ Q.forkKeptHtml = () => Q.forkGifts().map(g => `<span class="chip" data-tip="text
    so the game feels cosy and alive). Presentation only: no timer, chance, reward or save changes.
 
    The hero, wherever they stand (the Hero page and Combat paper doll, the combat stage, a work scene), breathes (CSS,
-   css/motion.css), blinks every few seconds and, once nothing has run for a while (IDLE_MS), stretches, yawns or checks
+   css/hearthside.css), blinks every few seconds and, once nothing has run for a while (IDLE_MS), stretches, yawns or checks
    their belt pouch on the paper doll. In a work scene they wipe their brow every few swings, in the swing's recovery
    (after the tool has landed), so js/strike_sync.js keeps every strike and its sound exactly where it was.
    Expressions are sprite frames drawn in code (js/pixelart.js `expr`, DQ.heroFrameUrl) swapped onto the same <img>:

@@ -2,7 +2,7 @@
    so the game feels cosy and alive). Presentation only: no timer, chance, reward or save changes.
 
    The hero, wherever they stand (the Hero page and Combat paper doll, the combat stage, a work scene), breathes (CSS,
-   css/motion.css), blinks every few seconds and, once nothing has run for a while (IDLE_MS), stretches, yawns or checks
+   css/hearthside.css), blinks every few seconds and, once nothing has run for a while (IDLE_MS), stretches, yawns or checks
    their belt pouch on the paper doll. In a work scene they wipe their brow every few swings, in the swing's recovery
    (after the tool has landed), so js/strike_sync.js keeps every strike and its sound exactly where it was.
    Expressions are sprite frames drawn in code (js/pixelart.js `expr`, DQ.heroFrameUrl) swapped onto the same <img>:

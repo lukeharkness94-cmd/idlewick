@@ -186,7 +186,7 @@ Q.battleHero = () => `<span class="battle-rig hero-rig px-hero encounter-hero" r
    explicit artFacing metadata supports any future left-facing drawing. */
 // Current code-drawn creatures, including the revised chicken, face right.
 Q.creatureFacing=id=>D.MON[id]?.artFacing||'right';
-/* the stage's foe box is 192 px, 128 px on laptops, 96 px on short windows (css/style.css): the 64 x 64 boss drawing
+/* the stage's foe box is 192 px, 128 px on laptops, 96 px on short windows (css/hearthside.css): the 64 x 64 boss drawing
    fits the first two at 3x and 2x; on short windows the 32 x 32 one is shown at 3x */
 /* the stage always asks for the large drawing so bosses keep their 64 x 64 art; CSS sets the on-screen scale */
 const foeBox = () => 192;
