@@ -17,9 +17,11 @@
 :root [data-ui-role]:focus-visible{outline:3px solid var(--ui-focus)!important;outline-offset:3px!important}
 :root [data-ui-role] :is(small,.sm,.mono,.choice-state){font-family:var(--f-body)!important;font-size:var(--fs-label)!important;line-height:var(--lh-snug)!important}
 :root [data-ui-role] :is(b,.lr-c-name,.rc-title){font-family:var(--f-body)!important;letter-spacing:normal!important}
-/* Frame tabs keep a transparent rest state; chosen always uses the same blue, never green. */
-:root #pagebar [data-ui-role]:not([data-ui-selected=true]){background:transparent!important;color:#f4f5f6!important;--ink:#f4f5f6!important;--ctl-ink:#f4f5f6!important;border-color:transparent!important;box-shadow:none!important}
-:root #pagebar [data-ui-role]:hover:not([data-ui-selected=true]){background:#ffffff18!important}
+/* Frame tabs keep a transparent rest state; the current one (chosen or the page you are on) is the steel chip in
+   journal.css, never green (owner, 20 Dec 2026: dark ink on the chip). */
+:root #pagebar [data-ui-role]:not([data-ui-selected=true],.on,[aria-current=page],[aria-selected=true]){background:transparent!important;color:#f4f5f6!important;--ink:#f4f5f6!important;--ctl-ink:#f4f5f6!important;border-color:transparent!important;box-shadow:none!important}
+:root #pagebar [data-ui-role]:is([data-ui-selected=true],.on,[aria-current=page],[aria-selected=true]){background:#d6e4f0!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important;border-color:transparent!important;box-shadow:none!important}
+:root #pagebar [data-ui-role]:hover:not([data-ui-selected=true],.on,[aria-current=page],[aria-selected=true]){background:#ffffff18!important}
 /* Passive requirements are not buttons; source icons remain distinct neutral navigation controls. */
 :root .need-tile{font-size:var(--fs-label)!important}
 :root .activity-metrics,:root .locked-why,:root .study-benefit,:root .ench-gains{font-size:var(--fs-ctl)!important;line-height:var(--lh-body)!important}

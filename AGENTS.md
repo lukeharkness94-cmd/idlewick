@@ -543,7 +543,7 @@ dated line to the history file.
   share one `#pagebar` row (owner, 12 Dec 2026: "this doesn't need to be on two different levels. We
   need to make this top menu area a lot cleaner"): on desktop a page's own tabs (Surveys / Atlas, a style's book and
   yard...) join it after the group tabs, a tab that repeats a group tab is dropped, and nothing is drawn behind the
-  row; the current tab is the pale steel chip (`hoistTabs`, js/shell.js). Accepted quests are no longer pinned in this
+  row; the current tab, the page you are on included, is the pale steel chip in dark ink (`hoistTabs`, js/shell.js; owner, 20 Dec 2026). Accepted quests are no longer pinned in this
   row: they live in the permanent quest row above it (`#quest-strip`, js/quest_tracker.js; owner, 16 Dec 2026). `tests/ui-fit.cjs` checks it at 1440 × 900.
 - **The project tracker** (owner, 14 Dec 2026: the approved Project Tracker, built to its reference screens;
   `js/project_tracker.js`, `css/project_tracker.css`, `js/activity_refine.js`): the pinned restoration
