@@ -30,7 +30,7 @@
 .capture-answer{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .capture-answer[hidden]{display:none}
 .capture-answer .k{margin:0}
-.activity-scene.capture[data-result="kept"] .scene-target{animation:capture-kept 1.2s ease-out both}
+.activity-scene.capture[data-result="kept"] .scene-target{animation:capture-kept 1.2s var(--ease-settle) both}
 @keyframes capture-kept{0%{translate:0 0}30%{translate:20px -8px}60%{translate:40px 0}100%{translate:40px 2px}}
 html.calm .activity-scene.capture .scene-target{animation:none!important}
 @media (prefers-reduced-motion:reduce){.activity-scene.capture .scene-target{animation:none!important}}

@@ -200,11 +200,11 @@
 /* ---- combat: the three abilities sit in one row so none is cut off ---- */
 :root .combat-abils .ab-slots{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 /* ---- feel: choices lift on hover (translate only), a sweep crosses the main button when its action starts ---- */
-:root .illustrated-card:not(.locked),:root .qrow{transition:translate .12s ease-out!important}
+:root .illustrated-card:not(.locked),:root .qrow{transition:translate var(--t-fast) var(--ease-glide)!important}
 :root .illustrated-card:not(.locked):hover,:root .qrow:hover{translate:0 -2px!important}
 :root.calm .illustrated-card:hover,:root.calm .qrow:hover{translate:none!important}
 :root .lw-sweep{position:fixed!important;z-index:60!important;pointer-events:none!important;border-radius:8px!important;overflow:hidden!important}
-:root .lw-sweep::before{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)!important;transform:translateX(-100%)!important;animation:lw-sweep .32s ease-out forwards!important}
+:root .lw-sweep::before{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)!important;transform:translateX(-100%)!important;animation:lw-sweep var(--t-slow) var(--ease-settle) forwards!important}
 /* ---- tooltips: the name first, the rest a moment later (Shift shows it all at once) ---- */
 :root #tip.brief>*:not(:first-child){display:none!important}
 /* ---- things that sit over a picture or the backdrop ---- */
@@ -718,7 +718,7 @@
 #notes .skill-arrival .n-b > strong { color: #ffdb85; font: 600 var(--fs-label) Rubik,sans-serif }
 #notes .skill-arrival .n-b > :is(b,span:not(.n-acts)) { color: #fff7e6 }
 @media(prefers-reduced-motion:no-preference) {
-  html:not(.calm) #notes .note.skill-arrival:not(.out) { animation:skill-arrival .32s ease-out both!important }
+  html:not(.calm) #notes .note.skill-arrival:not(.out) { animation:skill-arrival var(--t-slow) var(--ease-settle) both!important }
 }
 
 /* Requirement labels can inherit the pixel face from a surrounding farm control.
@@ -735,7 +735,7 @@
   :root #skilldock .dk-discover:hover{background:#ffffff14!important;border-style:solid!important}
   :root #skilldock .dk-discover:focus-visible{outline:2px solid #f6f6f3!important;outline-offset:2px!important}
   @keyframes dk-arrive{from{translate:-16px 0;opacity:0}to{translate:0 0;opacity:1}}
-  @media(prefers-reduced-motion:no-preference){html:not(.calm) #skilldock .dk.dk-arrive{animation:dk-arrive .35s cubic-bezier(.2,.8,.2,1) both!important}}
+  @media(prefers-reduced-motion:no-preference){html:not(.calm) #skilldock .dk.dk-arrive{animation:dk-arrive var(--t-slow) var(--ease-settle) both!important}}
 }
 
 /* The title screen (owner, 19 Dec 2026, polish sweep concept B): no card. The game's name, large and pale with a candle

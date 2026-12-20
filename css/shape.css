@@ -216,14 +216,14 @@
    sinks one pixel and its shadow softens; released, it springs back with a little overshoot. The older shrink-on-press
    (scale .93 in motion.css and style.css) is retired so the press is one consistent sink. translate only; under Reduce
    effects and reduced motion the shadow still softens but nothing moves. */
-:root{--act-press:0 0 1px rgba(0,0,0,.32),0 1px 2px -1px rgba(0,0,0,.5);--press-spring:cubic-bezier(.34,1.9,.6,1)}
+:root{--act-press:0 0 1px rgba(0,0,0,.32),0 1px 2px -1px rgba(0,0,0,.5)}
 @layer shape {
   :is(.btn,.tab,.stab,.chip,.n-act,.iconb,.packchip,.hub,.seg button,.dg-row,.pinchip,.slot,.abil,.card,.tile,.goal,.beast,.plot,.skrow,.nav,.spell,button.eq,.tbtn,.illustrated-card):active{transform:none!important}
   :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img).lw-press.lw-press{
     translate:0 1px!important;box-shadow:var(--act-press)!important;
-    transition:translate 70ms ease-out,box-shadow 70ms ease-out,background-color .15s,color .15s!important}
+    transition:translate var(--t-fast) var(--ease-glide),box-shadow var(--t-fast) var(--ease-settle),background-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle)!important}
   :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img).lw-release.lw-release{
-    transition:translate .32s var(--press-spring),box-shadow .26s ease-out,background-color .15s,color .15s!important}
+    transition:translate var(--t-slow) var(--ease-glide),box-shadow var(--t-base) var(--ease-settle),background-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle)!important}
   html.calm :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}
   @media (prefers-reduced-motion:reduce){:is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}}
 
@@ -231,7 +231,7 @@
      ring or a line. The fill is information (how long is left), so it shows under Reduce effects too. */
   .hold-confirm{position:relative!important;isolation:isolate;overflow:hidden}
   .hold-confirm::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border:0!important;
-    background:color-mix(in srgb,var(--brass) 52%,transparent);transform-origin:0 50%;scale:0 1;transition:scale .18s ease-out}
+    background:color-mix(in srgb,var(--brass) 52%,transparent);transform-origin:0 50%;scale:0 1;transition:scale var(--t-base) var(--ease-glide)}
   .hold-confirm.holding::before{scale:1 1;transition:scale .6s linear}
   .hold-confirm.hold-done::before{scale:1 1;background:color-mix(in srgb,var(--good,#4a8a4a) 45%,transparent);transition:none}
 }

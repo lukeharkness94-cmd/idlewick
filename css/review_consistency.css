@@ -203,7 +203,7 @@
 :root:root:root:root:root #view .forge-at-crafting .forge-piece[data-stage="b1"] .fp-sh{opacity:.85;filter:brightness(0) invert(.6) sepia(.9) saturate(1.6)!important}
 :root:root:root:root:root #view .forge-at-crafting .forge-piece[data-stage="b2"] .fp-head,:root:root:root:root:root #view .forge-at-crafting .forge-piece[data-stage="b3"] .fp-whole{filter:drop-shadow(0 0 6px #f0e0b0)!important}
 @keyframes forge-strike{0%{translate:0 0}25%{translate:0 3px}100%{translate:0 0}}
-#view .forge-rig.strike{animation:forge-strike .18s ease-out}
+#view .forge-rig.strike{animation:forge-strike var(--t-base) var(--ease-settle)}
 html.calm #view .forge-rig.strike{animation:none}
 @media (prefers-reduced-motion:reduce){#view .forge-rig.strike{animation:none}}
 /* the card of choices */
