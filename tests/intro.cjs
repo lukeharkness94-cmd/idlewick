@@ -18,7 +18,7 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
 (async () => {
   const b = await chromium.launch({ executablePath:process.env.CHROMIUM_PATH || undefined });
   const make = async (force, o = {}) => {
-    const ctx = await b.newContext({ viewport: o.viewport || { width: 1440, height: 810 }, reducedMotion: o.reduce ? 'reduce' : 'no-preference' });
+    const ctx = await b.newContext({ viewport: o.viewport || { width: 1920, height: 1080 }, reducedMotion: o.reduce ? 'reduce' : 'no-preference' });
     if (force) await ctx.addInitScript(() => { try { localStorage.setItem('idlewick.intro', '1'); } catch (e) {} });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL); await p.locator('#t-new').click();

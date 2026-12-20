@@ -4,7 +4,7 @@
    several entries of the same band on one creature add up. Usage: node scripts/audit-rarity.cjs (preview running). */
 const { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const p = await b.newPage();
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await p.waitForFunction(() => window.DQ && DQ.data && DQ.data.MONLIST);
   const out = await p.evaluate(() => {
     const D = DQ.data, R = D.RARITY, tierOf = (m, d) => (m.boss && m.boss.first === d[0]) || (m.mini && m.mini.first === d[0]) ? (D.FIRST_FIND ? D.FIRST_FIND : null) : D.rarityOf(d[2]);

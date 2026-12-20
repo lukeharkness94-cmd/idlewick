@@ -9,7 +9,7 @@ const KILLS = { goblin: 6, brambleback: 2, mudling: 361, grubnash: 1, boar: 10, 
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const errors = [];
   try {
-    const p = await b.newPage(); p.on('pageerror', e => errors.push(e.message));
+    const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); p.on('pageerror', e => errors.push(e.message));
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
     await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);

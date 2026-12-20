@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const errors = [];
   try {
-    const p = await b.newPage(); p.on('pageerror', e => errors.push(e.message));
+    const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); p.on('pageerror', e => errors.push(e.message));
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
     await p.waitForFunction(() => window.DQ && DQ.data && DQ.data.ITEMS);
     const r = await p.evaluate(() => { const D = DQ.data, used = new Set();

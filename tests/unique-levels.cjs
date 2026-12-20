@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   try {
-    const p = await b.newPage(); await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
+    const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
     await p.waitForFunction(() => window.DQ && DQ.data && DQ.data.LEVEL_SPREAD);
     const r = await p.evaluate(() => { const D = DQ.data, dup = [];
       const check = (label, list) => { const by = {}; for (const x of list) (by[x.lvl] = by[x.lvl] || []).push(x.name); for (const [l, n] of Object.entries(by)) if (n.length > 1) dup.push(`${label} Lv ${l}: ${n.join(', ')}`); };
