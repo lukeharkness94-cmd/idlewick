@@ -89,7 +89,7 @@ DQ.plotRipe = p => !!p.crop && GT() >= p.at + p.dur;
 DQ.plotPct = p => p.crop ? clamp((GT() - p.at) / p.dur, 0, 1) : 0;
 DQ.plant = (i, cid, o = {}) => {
   const F = S().farm, p = F.plots[i], c = D.CROP[cid]; if (!p || p.crop || !c) return false;
-  if (!DQ.skillUnlocked('farming')) return o.quiet ? false : DQ.toast('Farming is not unlocked yet', true);
+  if (!DQ.skillUnlocked('farming')) return o.quiet ? false : DQ.toast('Learn Farming first.', true);
   if (DQ.lvl('farming') < c.lvl) return o.quiet ? false : DQ.toast(`Needs Farming ${c.lvl}`, true);
   if (!DQ.take('seed_' + cid, 1)) return o.quiet ? false : DQ.toast(`You have no ${c.name.toLowerCase()} seeds. The shop sells them.`, true);
   Object.assign(p, { crop: cid, at: GT(), dur: DQ.growDur(c) });
@@ -141,7 +141,7 @@ const settle = F => { const n = DQ.penCount(); DQ.penLayout().forEach((l, k) => 
 DQ.animalPeriod = a => D.ANIMAL[a.id].secs * 1000 * (1 - DQ.fx().animal) * DQ.speedMult('farming');
 DQ.buyAnimal = id => {
   const F = S().farm, a = D.ANIMAL[id];
-  if (!DQ.townUnlocked('mossbarrow')) return DQ.toast('The livestock trader is in Mossbarrow', true);
+  if (!DQ.townUnlocked('mossbarrow')) return DQ.toast(`The livestock trader is in Mossbarrow. Beat ${D.MON.grubnash.boss.short} or finish restoring Willowbrook to get there.`, true);
   if (DQ.lvl('farming') < a.lvl) return DQ.toast(`Needs Farming ${a.lvl}`, true);
   if (F.animals.length >= DQ.penSlots()) return DQ.toast('All your pens are full. Build another pen first.', true);
   if (S().coins < a.price) return DQ.toast('Not enough coins', true);
@@ -179,7 +179,7 @@ DQ.buyHouse = () => {
   if (DQ.advLvl() < D.HOUSE.adv) return DQ.toast(`You can buy a house at Hero level ${D.HOUSE.adv}`, true);
   if (S().coins < D.HOUSE.price) return DQ.toast('Not enough coins', true);
   S().coins -= D.HOUSE.price; H.owned = true; H.rooms = { parlour: true }; DQ.sfx('quest');
-  DQ.notify({ kind: 'quest', key: 'house', icon: 'house', col: '#d8a64a', title: 'You own a house!', text: `${D.HOUSE.where[0].toUpperCase() + D.HOUSE.where.slice(1)}. Its fittings give permanent bonuses; decor is just for looks.`, sound: false, burst: true });
+  DQ.notify({ kind: 'quest', key: 'house', icon: 'house', col: '#d8a64a', title: 'You own a cottage!', text: `${D.HOUSE.where[0].toUpperCase() + D.HOUSE.where.slice(1)}. Fittings give lasting bonuses; decor is just for looks.`, sound: false, burst: true });
   DQ.achDirty = true; DQ.emit('house');
 };
 DQ.buildRoom = id => {

@@ -3,7 +3,7 @@
 const Q=window.DQ,D=Q.data,UI=Q.ui,S=()=>Q.S,{esc,ico}=Q;
 Q.exclusiveLoot=id=>{const it=D.ITEMS[id];return !!it?.slot&&(!!it.rare||!!it.unique||Object.values(D.TOWN_TROPHY).includes(id)||Object.values(D.TOWERS||{}).some(t=>t.prize===id));};
 for(const stock of Object.values(D.SHOPS))for(let i=stock.length-1;i>=0;i--)if(Q.exclusiveLoot(stock[i]))stock.splice(i,1);
-const buy=Q.buy;Q.buy=(id,n=1)=>Q.exclusiveLoot(id)?(Q.toast('Earn this loot in the field. Previously found pieces can be recovered under Buy back.',true),false):buy(id,n);
+const buy=Q.buy;Q.buy=(id,n=1)=>Q.exclusiveLoot(id)?(Q.toast('Found in the field, never sold here. Lost one? Look under Buy back.',true),false):buy(id,n);
 Q.recoveryOffers=()=>Object.keys(D.ITEMS).filter(id=>Q.exclusiveLoot(id)&&!Q.owns(id)&&!!S().seen.items?.[id]);
 Q.recoverLoot=id=>{
  if(Q.forecasting||Q.sim.on||!Q.recoveryOffers().includes(id))return false;

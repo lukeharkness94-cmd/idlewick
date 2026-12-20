@@ -24897,7 +24897,7 @@ function announceQuests() {
   if (!fresh.length) return;
   fresh.forEach(q => S().seen['q:' + q.id] = 1);
   if (DQ.firstRun) return;
-  fresh.filter(q => q.main && D.SK[q.unlocks]).forEach(q => { const s = D.SK[q.unlocks]; DQ.notify({ kind: 'unlock', key: 'mq:' + q.id, icon: q.unlocks, col: s.col, title: `Main quest: ${q.name}`, text: `Learn ${s.name}. Speak to ${q.giver} in ${D.TOWN[q.town].name}.`, action: { label: 'View quest', fn: () => { DQ.ui.questTab = 'available'; DQ.go('quests'); } }, sound: 'unlock', ttl: 14000, burst: true }); });
+  fresh.filter(q => q.main && D.SK[q.unlocks]).forEach(q => { const s = D.SK[q.unlocks]; DQ.notify({ kind: 'unlock', key: 'mq:' + q.id, icon: q.unlocks, col: s.col, title: `Main quest: ${q.name}`, text: !DQ.skillUnlocked(q.unlocks) ? `${q.giver} in ${D.TOWN[q.town].name} can teach you ${s.name}.` : `From ${q.giver} in ${D.TOWN[q.town].name}.`, action: { label: 'View quest', fn: () => { DQ.ui.questTab = 'available'; DQ.go('quests'); } }, sound: 'unlock', ttl: 14000, burst: true }); });
   fresh = fresh.filter(q => !q.main); if (!fresh.length) { DQ.emit('quests'); return; }
   DQ.notify({ kind: 'quest', key: 'qnew', icon: 'quest', col: '#d8a64a', title: fresh.length === 1 ? 'New quest available' : `${fresh.length} new quests available`, text: fresh.length === 1 ? `${fresh[0].name}, from ${fresh[0].giver}.` : fresh.slice(0, 2).map(q => q.name).join(', ') + (fresh.length > 2 ? '…' : ''), action: { label: 'View quests', fn: () => DQ.go('quests') }, sound: 'notify', ttl: 10000 });
   DQ.emit('quests');
@@ -25676,7 +25676,7 @@ function kill(m) {
       const t = S().towns[m.town] || (S().towns[m.town] = { visited: true, boss: false }); t.boss = true; const next = D.TOWNS[D.TOWN[m.town].idx + 1];
       if (next && !S().towns[next.id]) S().towns[next.id] = { visited: false, boss: false };
       DQ.sfx('boss');
-      DQ.notify({ kind: 'boss', key: 'boss:' + m.id, icon: 'skull', art: { kind: 'creature', id: m.id }, col: '#f3d58a', title: `${m.boss.short} is defeated`, text: (next ? `The road to ${next.name} is open.` : 'The realm is safe. For now.') + (D.BOSS_VOICES && D.BOSS_VOICES[m.id] ? ` ${D.BOSS_VOICES[m.id][0]}: “${D.BOSS_VOICES[m.id][1]}”` : ''), action: next ? { label: 'Open the map', fn: () => DQ.go('map') } : null, sound: false, burst: true, ttl: 15000 });
+      DQ.notify({ kind: 'boss', key: 'boss:' + m.id, icon: 'skull', art: { kind: 'creature', id: m.id }, col: '#f3d58a', title: `${m.boss.short} is defeated`, text: (next ? `The road to ${next.name} is open.` : 'The valley is safe. For now.') + (D.BOSS_VOICES && D.BOSS_VOICES[m.id] ? ` ${D.BOSS_VOICES[m.id][0]}: “${D.BOSS_VOICES[m.id][1]}”` : ''), action: next ? { label: 'Open the map', fn: () => DQ.go('map') } : null, sound: false, burst: true, ttl: 15000 });
       DQ.log(`${m.name} falls. ${next ? 'The road to ' + next.name + ' opens.' : ''}`, 'quest');
       DQ.achDirty = true; DQ.fxDirty(); DQ.emit('travelunlock');
       /* a first victory ends the fight: no instant rematch at whatever health is left (repeat fights for loot continue) */
@@ -25736,7 +25736,7 @@ function complete() {
 
 /* ---------- Travel ---------- */
 DQ.travel = id => {
-  if (!DQ.townUnlocked(id)) return DQ.toast('That road is not open yet', true);
+  if (!DQ.townUnlocked(id)) { const t = D.TOWN[id], prev = t && D.TOWNS[t.idx - 1], boss = prev && D.MON[prev.boss]; return DQ.toast(boss ? `That road is not open yet. Beat ${boss.boss.short} or finish restoring ${prev.name}.` : 'That road is not open yet.', true); }
   if (S().town === id) return DQ.toast('You are already here');
   const from = S().town; DQ.stopAct(true); S().town = id; S().towns[id].visited = true;
   DQ.sfx('travel'); DQ.log(`You travel to ${D.TOWN[id].name}.`); DQ.musicMode(id); DQ.achDirty = true; announceQuests(); DQ.emit('travel', from, id);
@@ -25774,7 +25774,7 @@ DQ.sell = (id, qty, from, bulk = false) => {
   if (!DQ.sellable(id)) { if (DQ.toast) DQ.toast(`${it.name} is a keepsake and cannot be sold`, true); return; }
   qty = Math.min(Math.floor(qty), store ? store[id] || 0 : DQ.have(id));
   if (!qty) return;
-  if (DQ.wardedSale?.(id,qty,from,bulk)) { DQ.toast('Merchant’s ward protects this piece. Sell copies individually.',true); return; }
+  if (DQ.wardedSale?.(id,qty,from,bulk)) { DQ.toast('A ward inscription keeps this piece out of bulk sales. Sell it on its own.',true); return; }
   if (store) { DQ.moveInscriptions?.(id,from,null,qty); store[id] -= qty; if (!store[id]) delete store[id]; DQ.invDirty = true; }
   else DQ.take(id, qty);
   const coins = DQ.sellPrice(id) * qty;
@@ -26103,7 +26103,7 @@ DQ.plotRipe = p => !!p.crop && GT() >= p.at + p.dur;
 DQ.plotPct = p => p.crop ? clamp((GT() - p.at) / p.dur, 0, 1) : 0;
 DQ.plant = (i, cid, o = {}) => {
   const F = S().farm, p = F.plots[i], c = D.CROP[cid]; if (!p || p.crop || !c) return false;
-  if (!DQ.skillUnlocked('farming')) return o.quiet ? false : DQ.toast('Farming is not unlocked yet', true);
+  if (!DQ.skillUnlocked('farming')) return o.quiet ? false : DQ.toast('Learn Farming first.', true);
   if (DQ.lvl('farming') < c.lvl) return o.quiet ? false : DQ.toast(`Needs Farming ${c.lvl}`, true);
   if (!DQ.take('seed_' + cid, 1)) return o.quiet ? false : DQ.toast(`You have no ${c.name.toLowerCase()} seeds. The shop sells them.`, true);
   Object.assign(p, { crop: cid, at: GT(), dur: DQ.growDur(c) });
@@ -26155,7 +26155,7 @@ const settle = F => { const n = DQ.penCount(); DQ.penLayout().forEach((l, k) => 
 DQ.animalPeriod = a => D.ANIMAL[a.id].secs * 1000 * (1 - DQ.fx().animal) * DQ.speedMult('farming');
 DQ.buyAnimal = id => {
   const F = S().farm, a = D.ANIMAL[id];
-  if (!DQ.townUnlocked('mossbarrow')) return DQ.toast('The livestock trader is in Mossbarrow', true);
+  if (!DQ.townUnlocked('mossbarrow')) return DQ.toast(`The livestock trader is in Mossbarrow. Beat ${D.MON.grubnash.boss.short} or finish restoring Willowbrook to get there.`, true);
   if (DQ.lvl('farming') < a.lvl) return DQ.toast(`Needs Farming ${a.lvl}`, true);
   if (F.animals.length >= DQ.penSlots()) return DQ.toast('All your pens are full. Build another pen first.', true);
   if (S().coins < a.price) return DQ.toast('Not enough coins', true);
@@ -26193,7 +26193,7 @@ DQ.buyHouse = () => {
   if (DQ.advLvl() < D.HOUSE.adv) return DQ.toast(`You can buy a house at Hero level ${D.HOUSE.adv}`, true);
   if (S().coins < D.HOUSE.price) return DQ.toast('Not enough coins', true);
   S().coins -= D.HOUSE.price; H.owned = true; H.rooms = { parlour: true }; DQ.sfx('quest');
-  DQ.notify({ kind: 'quest', key: 'house', icon: 'house', col: '#d8a64a', title: 'You own a house!', text: `${D.HOUSE.where[0].toUpperCase() + D.HOUSE.where.slice(1)}. Its fittings give permanent bonuses; decor is just for looks.`, sound: false, burst: true });
+  DQ.notify({ kind: 'quest', key: 'house', icon: 'house', col: '#d8a64a', title: 'You own a cottage!', text: `${D.HOUSE.where[0].toUpperCase() + D.HOUSE.where.slice(1)}. Fittings give lasting bonuses; decor is just for looks.`, sound: false, burst: true });
   DQ.achDirty = true; DQ.emit('house');
 };
 DQ.buildRoom = id => {
@@ -27960,7 +27960,7 @@ UI.V.quests = () => {
   /* a quest just handed in keeps its card for the reward reveal, but leaves the Current list at once */
   const rows=list.filter(q=>groups[tab](q));
   const sections=[['Main story',rows.filter(q=>q.main)],['Side stories',rows.filter(q=>!q.main)]].filter(([,qs])=>qs.length).map(([label,qs])=>`<h3 class="journal-section">${label} <small>${qs.length}</small></h3>${qs.map(rowOf).join('')}`).join('');
-  return `<section class="panel shophead journal-header"><div><h2>Your stories</h2></div><nav class="tabs" aria-label="Quest status">${Object.entries(names).map(([k,n])=>`<button class="tab ${tab===k?'on':''}" data-do="qtab" data-a="${k}" aria-pressed="${tab===k}">${n} <b class="mono">${D.QUESTS.filter(groups[k]).length}</b></button>`).join('')}</nav></section>${list.length?`<div class="qlayout quest-journal-layout"><nav class="qlist" aria-label="${names[tab]} quests">${sections}</nav><div class="qdetail">${cards}</div></div>`:`<section class="panel journal-empty">${DQ.emptyArt ? DQ.emptyArt('scroll', 72) : ''}<h2>${{current:'Nothing on your plate',active:'No stories underway',available:'No new requests here',upcoming:'No upcoming requests',done:'Your story is just beginning'}[tab]}</h2><p class="es-line">${{current:'Nobody needs anything. Enjoy it while it lasts.',active:'Nobody needs anything. Enjoy it while it lasts.',available:'Nobody needs anything. Enjoy it while it lasts.',upcoming:'Nobody has mentioned anything. Yet.',done:'Nothing finished yet. Everyone starts here, usually holding a fishing rod.'}[tab]}</p><p>${{current:'New requests turn up as you level up and visit new places.',active:'Choose an available story and someone to help.',available:'Check Upcoming to see what opens the next story.',upcoming:'Explore the realm and meet its people.',done:'Completed stories and their acknowledgements will stay here.'}[tab]}</p><button class="btn" data-do="qtab" data-a="${tab==='upcoming'?'current':'upcoming'}">${tab==='upcoming'?'Back to current stories':'See upcoming stories'}</button></section>`}`;
+  return `<section class="panel shophead journal-header"><div><h2>Your stories</h2></div><nav class="tabs" aria-label="Quest status">${Object.entries(names).map(([k,n])=>`<button class="tab ${tab===k?'on':''}" data-do="qtab" data-a="${k}" aria-pressed="${tab===k}">${n} <b class="mono">${D.QUESTS.filter(groups[k]).length}</b></button>`).join('')}</nav></section>${list.length?`<div class="qlayout quest-journal-layout"><nav class="qlist" aria-label="${names[tab]} quests">${sections}</nav><div class="qdetail">${cards}</div></div>`:`<section class="panel journal-empty">${DQ.emptyArt ? DQ.emptyArt('scroll', 72) : ''}<h2>${{current:'Nothing on your plate',active:'No stories underway',available:'No new requests here',upcoming:'No upcoming requests',done:'Your story is just beginning'}[tab]}</h2><p class="es-line">${{current:'Nobody needs anything. Enjoy it while it lasts.',active:'Nobody needs anything. Enjoy it while it lasts.',available:'Nobody needs anything. Enjoy it while it lasts.',upcoming:'Nobody has mentioned anything. Yet.',done:'Nothing finished yet. Everyone starts here, usually holding a fishing rod.'}[tab]}</p><p>${{current:'New requests turn up as you level up and visit new places.',active:'Choose an available story and someone to help.',available:'Check Upcoming to see what opens the next story.',upcoming:'Explore the valley and meet its people.',done:'Completed stories and their acknowledgements will stay here.'}[tab]}</p><button class="btn" data-do="qtab" data-a="${tab==='upcoming'?'current':'upcoming'}">${tab==='upcoming'?'Back to current stories':'See upcoming stories'}</button></section>`}`;
 };
 
 /* ---------- Character ---------- */
@@ -28440,7 +28440,7 @@ DQ.creatureAbilities=(id)=>{const p=D.PET[id],lv=DQ.petLevel(id);return [
 ].map(a=>({...a,open:lv>=a.lv,creature:p}));};
 DQ.creatureGainXp=m=>{const id=S().pets.active,o=id&&S().pets.owned[id],p=id&&D.PET[id];if(!o||!p)return;
   const before=DQ.petLevel(id);if(!Number.isFinite(o.xp))o.xp=D.CREATURE_LEVELS[Math.max(0,before-1)]||0;o.xp+=Math.max(1,1+m.cl/8);const after=DQ.petLevel(id);
-  if(after>before){DQ.fxDirty();const unlocked=DQ.creatureAbilities(id).filter(a=>a.lv===after)[0];DQ.notify({kind:'unlock',key:'creature:'+id,title:`${p.name} reached level ${after}!`,text:unlocked?`Ability unlocked: ${unlocked.name} — ${unlocked.text}`:'Beast bonuses are stronger.',icon:'paw',col:p.col,sound:'perk',burst:true});DQ.emit('pets');}
+  if(after>before){DQ.fxDirty();const unlocked=DQ.creatureAbilities(id).filter(a=>a.lv===after)[0];DQ.notify({kind:'unlock',key:'creature:'+id,title:`Bond with ${p.name}: level ${after}`,text:unlocked?`New: ${unlocked.name}. ${unlocked.text}`:'Its bonus grows.',icon:'paw',col:p.col,sound:'perk',burst:true});DQ.emit('pets');}
 };
 
 UI.areaPanel=town=>{
@@ -29349,7 +29349,7 @@ DQ.KIND_EXT.train = {
     o.xp += 2 + L / 15;
     const x = DQ.addXp('beastmastery', Math.round(6 * (5 + L * .35) + before * 4)); S().stats.train = (S().stats.train || 0) + 1; DQ.qev('train', a.id);
     const after = DQ.petLevel(a.id);
-    if (after > before) { DQ.fxDirty(); if (!DQ.sim.on) DQ.notify({ kind: 'unlock', key: 'creature:' + a.id, title: `${p.name} reached level ${after}!`, text: 'Its bonus grows.', icon: 'paw', col: p.col, sound: 'perk', burst: true }); DQ.emit('pets'); }
+    if (after > before) { DQ.fxDirty(); if (!DQ.sim.on) DQ.notify({ kind: 'unlock', key: 'creature:' + a.id, title: `Bond with ${p.name}: level ${after}`, text: 'Its bonus grows.', icon: 'paw', col: p.col, sound: 'perk', burst: true }); DQ.emit('pets'); }
     if (!DQ.sim.on) floatAt(`+${fmt(Math.round(x))} XP · ♥`, '#d08a5a');
   }
 };
@@ -29569,7 +29569,7 @@ UI.V.bestiary = () => {
 const R = () => UI.render(false);
 Object.assign(UI.DO, {
   seed: a => { UI.seed = a; if (D.CROP[a]) S().farm.next = a; DQ.sfx('tab'); R(); },
-  farmmarket: a => { if (!DQ.townUnlocked('mossbarrow')) return DQ.toast('The livestock trader is in Mossbarrow, past Grubnash', true); const row = document.getElementById('buy-' + (a || 'hen')) || document.getElementById('livestock-market'); if (!row) return; row.scrollIntoView({ behavior: S().settings.reduceFx ? 'auto' : 'smooth', block: 'center' }); row.classList.remove('spotlight'); void row.offsetWidth; row.classList.add('spotlight'); const b = row.querySelector('button:not([disabled])'); if (b) b.focus({ preventScroll: true }); },
+  farmmarket: a => { if (!DQ.townUnlocked('mossbarrow')) return DQ.toast(`The livestock trader is in Mossbarrow. Beat ${D.MON.grubnash.boss.short} or finish restoring Willowbrook to get there.`, true); const row = document.getElementById('buy-' + (a || 'hen')) || document.getElementById('livestock-market'); if (!row) return; row.scrollIntoView({ behavior: S().settings.reduceFx ? 'auto' : 'smooth', block: 'center' }); row.classList.remove('spotlight'); void row.offsetWidth; row.classList.add('spotlight'); const b = row.querySelector('button:not([disabled])'); if (b) b.focus({ preventScroll: true }); },
   openquest: a => { const st = DQ.questState(D.QM[a]); UI.questTab = st === 'new' ? 'available' : st === 'done' ? 'done' : st === 'locked' ? 'upcoming' : 'active'; UI.tab.questSelected = a; if (UI.view === 'quests') UI.render(false); else DQ.go('quests'); },
   plotpick: a => { if (!lrFarm()) return UI.DO.plot(a); UI.farmPlot = +a; DQ.sfx('tab'); R(); },
   plot: a => { const p = S().farm.plots[a]; if (DQ.plotRipe(p)) DQ.harvest(+a); else if (!p.crop) { if (!UI.seed) return DQ.toast('Pick a seed to plant first. The shop sells them.', true); DQ.plant(+a, UI.seed); } else DQ.toast(`${D.CROP[p.crop].name} is still growing`); },
@@ -31453,7 +31453,7 @@ UI.render = fresh => {
 DQ.on('ui', () => {
   const st = S(); if (!DQ.started || !st || !st.seenTabs || st.seenTabs.plan || !DQ.planUnlocked()) return;
   st.seenTabs.plan = 1;
-  DQ.notify({ kind: 'unlock', key: 'plan', icon: 'clock', col: '#8fc7ff', title: 'Task planning unlocked', text: 'Choose a pace, set stop rules and queue the next task. Open it from the count on the Now card (top left), or the arrow on any card.', action: { label: 'Open plan', fn: () => UI.openPlan() }, sound: 'unlock', ttl: 14000 });
+  DQ.notify({ kind: 'unlock', key: 'plan', icon: 'clock', col: '#8fc7ff', title: 'Task planning unlocked', text: 'Choose a pace, set when to stop and queue the next task. Open it from the Now card at the top left.', action: { label: 'Open plan', fn: () => UI.openPlan() }, sound: 'unlock', ttl: 14000 });
 });
 
 
@@ -33912,7 +33912,7 @@ DQ.makeDiscovery = (id, o = {}) => {
   if (away) (DQ.awayFinds = DQ.awayFinds || []).push(id);
   else if (!DQ.forecasting) {
     DQ.sfx('discover');
-    DQ.notify({ kind: 'unlock', key: 'feature:discovery-' + id, icon: 'star', col: '#bfe8ff', title: `Discovery: ${d.name}`, text: d.quest ? 'It could be the start of an adventure.' : d.choices ? 'Someone needs your help.' : 'A small piece of the realm’s history.', action: { label: 'Read it', fn: () => UI.openDiscovery(id) }, sound: false, burst: true, ttl: 14000 });
+    DQ.notify({ kind: 'unlock', key: 'feature:discovery-' + id, icon: 'star', col: '#bfe8ff', title: `Discovery: ${d.name}`, text: d.quest ? 'It could be the start of an adventure.' : d.choices ? 'Someone needs your help.' : 'A small piece of local history.', action: { label: 'Read it', fn: () => UI.openDiscovery(id) }, sound: false, burst: true, ttl: 14000 });
   }
   DQ.emit('discovery', id); DQ.emit('quests');
   return true;
@@ -33964,7 +33964,7 @@ UI.discoveriesPanel = () => {
   const found = Object.keys(D.DISCOVERIES).filter(DQ.discovered), left = total() - found.length;
   const advs = Object.entries(ADVENTURES).map(([k, a]) => { const qs = D.QUESTS.filter(q => q.adventure === k), done = qs.filter(q => DQ.questState(q) === 'done').length; return { k, a, qs, done, started: qs.some(q => S().q[q.id]) || DQ.discovered(qs[0].secret) }; }).filter(x => x.started);
   return `<section class="panel discoveries"><div class="phead"><div><h2>Discoveries</h2></div><small>${found.length} of ${total()} found</small></div>
-    ${found.length ? `<div class="disc-list">${found.map(id => { const d = D.DISCOVERIES[id]; return `<button class="disc-card" data-do="discovery" data-a="${id}"><span class="disc-ic">${DQ.ico('star')}</span><span><b>${esc(d.name)}</b><small>${esc(D.TOWN[d.place].name)}${disc()[id].away ? ' · found while you were away' : ''}</small></span></button>`; }).join('')}</div>` : UI.emptyState('map', 'The map is mostly blank bits. That’s the fun part.', 'Rare finds turn up while you gather and fight around the realm.')}
+    ${found.length ? `<div class="disc-list">${found.map(id => { const d = D.DISCOVERIES[id]; return `<button class="disc-card" data-do="discovery" data-a="${id}"><span class="disc-ic">${DQ.ico('star')}</span><span><b>${esc(d.name)}</b><small>${esc(D.TOWN[d.place].name)}${disc()[id].away ? ' · found while you were away' : ''}</small></span></button>`; }).join('')}</div>` : UI.emptyState('map', 'The map is mostly blank bits. That’s the fun part.', 'Rare finds turn up while you gather and fight around the valley.')}
     ${left ? `<p class="hint">${left} more ${left === 1 ? 'secret waits' : 'secrets wait'} somewhere out there.</p>` : '<p class="ok">Every secret found.</p>'}
     ${advs.length ? `<h3>Adventures</h3><div class="adv-list">${advs.map(x => `<div class="adv-row"><b>${esc(x.a.name)}</b><span class="bar"><i style="width:${Math.round(x.done / x.a.stages * 100)}%"></i></span><small>${x.done} / ${x.a.stages} chapters</small></div>`).join('')}</div>` : ''}</section>`;
 };
@@ -58591,7 +58591,7 @@ const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== 'quests') { reveal = null; U
       }
       return Object.fromEntries(Object.entries(map).filter(([, n]) => n > .01));
     };
-    return { label: 'Village and other progress', xp: residual('xp'), items: residual('items'), levels: {} };
+    return { label: 'Town and other progress', xp: residual('xp'), items: residual('items'), levels: {} };
   }
 
   /* a few lines from the hero's diary (owner, 27 Nov 2026: a journal-style Welcome back), written from the real report:
@@ -58600,7 +58600,7 @@ const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== 'quests') { reveal = null; U
     const town = Q.S.town, tn = D.TOWN[town] ? D.TOWN[town].name : 'town', h = Q.townHour ? Q.townHour() : new Date().getHours();
     const phase = Q.townLight ? Q.townLight(h).phase : 'day', when = phase === 'night' ? 'Late' : phase === 'dawn' ? 'Early morning' : phase === 'dusk' ? 'Evening' : h < 12 ? 'Morning' : 'Afternoon';
     const wx = Q.townWeather ? Q.townWeather(town) : 'clear', weather = { rain: ', and raining', snow: ', and snowing', mist: ', and misty', cloud: ', under a low cloud' }[wx] || '';
-    const top = activities.filter(a => a.label !== 'Village and other progress').sort((a, b) => total(b.xp) - total(a.xp))[0];
+    const top = activities.filter(a => a.label !== 'Town and other progress').sort((a, b) => total(b.xp) - total(a.xp))[0];
     const item = top && Object.entries(top.items).sort((a, b) => b[1] - a[1])[0];
     const lv = top && Object.entries(top.levels).find(([, l]) => l.to > l.from);
     const did = top ? `Kept at ${esc(top.label.charAt(0).toLowerCase() + top.label.slice(1))}${item && D.ITEMS[item[0]] ? `: ${fmt(item[1])} ${esc(Q.countName ? Q.countName(item[1], D.ITEMS[item[0]].name.toLowerCase()) : D.ITEMS[item[0]].name.toLowerCase())}` : ''}${lv ? `, and ${esc(D.SK[lv[0]].name)} went from ${lv[1].from} to ${lv[1].to}` : ''}.` : 'Nothing much got done, which is its own kind of holiday.';
@@ -58856,7 +58856,7 @@ const switchSection=a=>{
  render();document.querySelector('.estate-layout')?.animate([{opacity:0,transform:'translateX('+(a==='pens'||a==='animals'?16:-16)+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:300,easing:'cubic-bezier(.2,.7,.3,1)'});
 };
 Object.assign(UI.DO,{
- farmmarket:a=>{if(!Q.townUnlocked('mossbarrow'))return Q.toast('The livestock trader is in Mossbarrow, past Grubnash',true);UI.farmMarket=true;UI.estateMarketPage=Math.max(0,Math.floor(D.ANIMALS.findIndex(v=>v.id===(a||'hen'))/(innerWidth<=860?3:6)));return switchSection('animals');},
+ farmmarket:a=>{if(!Q.townUnlocked('mossbarrow'))return Q.toast(`The livestock trader is in Mossbarrow. Beat ${D.MON.grubnash.boss.short} or finish restoring Willowbrook to get there.`,true);UI.farmMarket=true;UI.estateMarketPage=Math.max(0,Math.floor(D.ANIMALS.findIndex(v=>v.id===(a||'hen'))/(innerWidth<=860?3:6)));return switchSection('animals');},
  farmcare:()=>{UI.farmMarket=false;UI.render(false);},
  estatesection:a=>{UI.farmMarket=false;return switchSection(a);},estatetab:a=>switchSection(a==='animals'?'pens':'fields'),
  estatepage:(a,b)=>{const key={fields:'estateFieldPage',pens:'estatePenPage',market:'estateMarketPage'}[a];if(key)UI[key]=+b;UI.render(false);}
@@ -58980,14 +58980,14 @@ const build = (cost, apply) => {
 Q.buyPlot = () => { const F = S().farm, cost = Q.buildCost('plot'); if (!cost) return Q.toast('No more land to buy', true);
   if (!build(cost, () => { F.plotsBought++; Q.syncPlots(); })) return false;
   Q.sfx('buy'); Q.log(`You fence and dig a new plot.`); Q.emit('farm'); return true; };
-Q.buyPen = () => { const F = S().farm, cost = Q.buildCost('pen'); if (!cost) return Q.toast('Your barn is as big as it gets', true);
+Q.buyPen = () => { const F = S().farm, cost = Q.buildCost('pen'); if (!cost) return Q.toast('You have every pen there is.', true);
   if (!build(cost, () => { F.pensBought++; })) return false;
   Q.sfx('buy'); Q.log(`You build the ${(D.PEN_KIND && D.PEN_KIND[F.pensBought - 1] || { name: 'new pen' }).name.toLowerCase()}.`); Q.emit('farm'); return true; };
 Q.buyHouse = () => { const H = S().house; if (H.owned) return false;
   if (Q.advLvl() < D.HOUSE.adv) return Q.toast(`You can buy a house at Hero level ${D.HOUSE.adv}`, true);
   if (!build(Q.buildCost('house'), () => { H.owned = true; H.rooms = { parlour: true }; })) return false;
   Q.sfx('quest');
-  Q.notify({ kind: 'quest', key: 'house', icon: 'house', col: '#d8a64a', title: 'You own a house!', text: `${D.HOUSE.where[0].toUpperCase() + D.HOUSE.where.slice(1)}. Its fittings give permanent bonuses; decor is just for looks.`, sound: false, burst: true });
+  Q.notify({ kind: 'quest', key: 'house', icon: 'house', col: '#d8a64a', title: 'You own a cottage!', text: `${D.HOUSE.where[0].toUpperCase() + D.HOUSE.where.slice(1)}. Fittings give lasting bonuses; decor is just for looks.`, sound: false, burst: true });
   Q.achDirty = true; Q.emit('house'); return true; };
 Q.buildRoom = id => { const H = S().house, r = D.ROOMS.find(x => x.id === id); if (!r || !H.owned || H.rooms[id]) return false;
   if (!build(Q.buildCost('room', id), () => { H.rooms[id] = true; })) return false;
@@ -61124,7 +61124,7 @@ Q.buy=(id,qty=1)=>{
  const it=D.ITEMS[id];if(!it||!Number.isSafeInteger(qty)||qty<1)return false;
  const cost=Q.shopMaterialCost(id),tool=it.type==='tool'&&it.toolSkill;
  if(!tool&&!Object.keys(cost).length)return buy0(id,qty);
- const state=Q.shopUpgradeState(id);if(tool&&state.owned)return Q.toast('That tool upgrade is already acquired',true),false;
+ const state=Q.shopUpgradeState(id);if(tool&&state.owned)return Q.toast('You already have that tool.',true),false;
  if(state.lock)return Q.toast('Learn '+D.SK[state.lock].name+' first',true),false;
  if(tool&&!state.reachable)return Q.toast('Reach '+D.TOWN[state.region].name+' first',true),false;
  if(tool&&!state.prevOwned)return Q.toast('Get the '+D.ITEMS[state.prev].name+' first',true),false;
@@ -61646,7 +61646,7 @@ U.render=(...args)=>{const result=render0(...args);if(U.view==='quests'){
 const Q=window.DQ,D=Q.data,UI=Q.ui,S=()=>Q.S,{esc,ico}=Q;
 Q.exclusiveLoot=id=>{const it=D.ITEMS[id];return !!it?.slot&&(!!it.rare||!!it.unique||Object.values(D.TOWN_TROPHY).includes(id)||Object.values(D.TOWERS||{}).some(t=>t.prize===id));};
 for(const stock of Object.values(D.SHOPS))for(let i=stock.length-1;i>=0;i--)if(Q.exclusiveLoot(stock[i]))stock.splice(i,1);
-const buy=Q.buy;Q.buy=(id,n=1)=>Q.exclusiveLoot(id)?(Q.toast('Earn this loot in the field. Previously found pieces can be recovered under Buy back.',true),false):buy(id,n);
+const buy=Q.buy;Q.buy=(id,n=1)=>Q.exclusiveLoot(id)?(Q.toast('Found in the field, never sold here. Lost one? Look under Buy back.',true),false):buy(id,n);
 Q.recoveryOffers=()=>Object.keys(D.ITEMS).filter(id=>Q.exclusiveLoot(id)&&!Q.owns(id)&&!!S().seen.items?.[id]);
 Q.recoverLoot=id=>{
  if(Q.forecasting||Q.sim.on||!Q.recoveryOffers().includes(id))return false;

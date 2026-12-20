@@ -26,7 +26,7 @@ Q.buy=(id,qty=1)=>{
  const it=D.ITEMS[id];if(!it||!Number.isSafeInteger(qty)||qty<1)return false;
  const cost=Q.shopMaterialCost(id),tool=it.type==='tool'&&it.toolSkill;
  if(!tool&&!Object.keys(cost).length)return buy0(id,qty);
- const state=Q.shopUpgradeState(id);if(tool&&state.owned)return Q.toast('That tool upgrade is already acquired',true),false;
+ const state=Q.shopUpgradeState(id);if(tool&&state.owned)return Q.toast('You already have that tool.',true),false;
  if(state.lock)return Q.toast('Learn '+D.SK[state.lock].name+' first',true),false;
  if(tool&&!state.reachable)return Q.toast('Reach '+D.TOWN[state.region].name+' first',true),false;
  if(tool&&!state.prevOwned)return Q.toast('Get the '+D.ITEMS[state.prev].name+' first',true),false;

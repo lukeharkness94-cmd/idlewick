@@ -23,7 +23,7 @@
       }
       return Object.fromEntries(Object.entries(map).filter(([, n]) => n > .01));
     };
-    return { label: 'Village and other progress', xp: residual('xp'), items: residual('items'), levels: {} };
+    return { label: 'Town and other progress', xp: residual('xp'), items: residual('items'), levels: {} };
   }
 
   /* a few lines from the hero's diary (owner, 27 Nov 2026: a journal-style Welcome back), written from the real report:
@@ -32,7 +32,7 @@
     const town = Q.S.town, tn = D.TOWN[town] ? D.TOWN[town].name : 'town', h = Q.townHour ? Q.townHour() : new Date().getHours();
     const phase = Q.townLight ? Q.townLight(h).phase : 'day', when = phase === 'night' ? 'Late' : phase === 'dawn' ? 'Early morning' : phase === 'dusk' ? 'Evening' : h < 12 ? 'Morning' : 'Afternoon';
     const wx = Q.townWeather ? Q.townWeather(town) : 'clear', weather = { rain: ', and raining', snow: ', and snowing', mist: ', and misty', cloud: ', under a low cloud' }[wx] || '';
-    const top = activities.filter(a => a.label !== 'Village and other progress').sort((a, b) => total(b.xp) - total(a.xp))[0];
+    const top = activities.filter(a => a.label !== 'Town and other progress').sort((a, b) => total(b.xp) - total(a.xp))[0];
     const item = top && Object.entries(top.items).sort((a, b) => b[1] - a[1])[0];
     const lv = top && Object.entries(top.levels).find(([, l]) => l.to > l.from);
     const did = top ? `Kept at ${esc(top.label.charAt(0).toLowerCase() + top.label.slice(1))}${item && D.ITEMS[item[0]] ? `: ${fmt(item[1])} ${esc(Q.countName ? Q.countName(item[1], D.ITEMS[item[0]].name.toLowerCase()) : D.ITEMS[item[0]].name.toLowerCase())}` : ''}${lv ? `, and ${esc(D.SK[lv[0]].name)} went from ${lv[1].from} to ${lv[1].to}` : ''}.` : 'Nothing much got done, which is its own kind of holiday.';

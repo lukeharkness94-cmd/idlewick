@@ -189,7 +189,7 @@ function announceQuests() {
   if (!fresh.length) return;
   fresh.forEach(q => S().seen['q:' + q.id] = 1);
   if (DQ.firstRun) return;
-  fresh.filter(q => q.main && D.SK[q.unlocks]).forEach(q => { const s = D.SK[q.unlocks]; DQ.notify({ kind: 'unlock', key: 'mq:' + q.id, icon: q.unlocks, col: s.col, title: `Main quest: ${q.name}`, text: `Learn ${s.name}. Speak to ${q.giver} in ${D.TOWN[q.town].name}.`, action: { label: 'View quest', fn: () => { DQ.ui.questTab = 'available'; DQ.go('quests'); } }, sound: 'unlock', ttl: 14000, burst: true }); });
+  fresh.filter(q => q.main && D.SK[q.unlocks]).forEach(q => { const s = D.SK[q.unlocks]; DQ.notify({ kind: 'unlock', key: 'mq:' + q.id, icon: q.unlocks, col: s.col, title: `Main quest: ${q.name}`, text: !DQ.skillUnlocked(q.unlocks) ? `${q.giver} in ${D.TOWN[q.town].name} can teach you ${s.name}.` : `From ${q.giver} in ${D.TOWN[q.town].name}.`, action: { label: 'View quest', fn: () => { DQ.ui.questTab = 'available'; DQ.go('quests'); } }, sound: 'unlock', ttl: 14000, burst: true }); });
   fresh = fresh.filter(q => !q.main); if (!fresh.length) { DQ.emit('quests'); return; }
   DQ.notify({ kind: 'quest', key: 'qnew', icon: 'quest', col: '#d8a64a', title: fresh.length === 1 ? 'New quest available' : `${fresh.length} new quests available`, text: fresh.length === 1 ? `${fresh[0].name}, from ${fresh[0].giver}.` : fresh.slice(0, 2).map(q => q.name).join(', ') + (fresh.length > 2 ? '…' : ''), action: { label: 'View quests', fn: () => DQ.go('quests') }, sound: 'notify', ttl: 10000 });
   DQ.emit('quests');
@@ -968,7 +968,7 @@ function kill(m) {
       const t = S().towns[m.town] || (S().towns[m.town] = { visited: true, boss: false }); t.boss = true; const next = D.TOWNS[D.TOWN[m.town].idx + 1];
       if (next && !S().towns[next.id]) S().towns[next.id] = { visited: false, boss: false };
       DQ.sfx('boss');
-      DQ.notify({ kind: 'boss', key: 'boss:' + m.id, icon: 'skull', art: { kind: 'creature', id: m.id }, col: '#f3d58a', title: `${m.boss.short} is defeated`, text: (next ? `The road to ${next.name} is open.` : 'The realm is safe. For now.') + (D.BOSS_VOICES && D.BOSS_VOICES[m.id] ? ` ${D.BOSS_VOICES[m.id][0]}: “${D.BOSS_VOICES[m.id][1]}”` : ''), action: next ? { label: 'Open the map', fn: () => DQ.go('map') } : null, sound: false, burst: true, ttl: 15000 });
+      DQ.notify({ kind: 'boss', key: 'boss:' + m.id, icon: 'skull', art: { kind: 'creature', id: m.id }, col: '#f3d58a', title: `${m.boss.short} is defeated`, text: (next ? `The road to ${next.name} is open.` : 'The valley is safe. For now.') + (D.BOSS_VOICES && D.BOSS_VOICES[m.id] ? ` ${D.BOSS_VOICES[m.id][0]}: “${D.BOSS_VOICES[m.id][1]}”` : ''), action: next ? { label: 'Open the map', fn: () => DQ.go('map') } : null, sound: false, burst: true, ttl: 15000 });
       DQ.log(`${m.name} falls. ${next ? 'The road to ' + next.name + ' opens.' : ''}`, 'quest');
       DQ.achDirty = true; DQ.fxDirty(); DQ.emit('travelunlock');
       /* a first victory ends the fight: no instant rematch at whatever health is left (repeat fights for loot continue) */
@@ -1028,7 +1028,7 @@ function complete() {
 
 /* ---------- Travel ---------- */
 DQ.travel = id => {
-  if (!DQ.townUnlocked(id)) return DQ.toast('That road is not open yet', true);
+  if (!DQ.townUnlocked(id)) { const t = D.TOWN[id], prev = t && D.TOWNS[t.idx - 1], boss = prev && D.MON[prev.boss]; return DQ.toast(boss ? `That road is not open yet. Beat ${boss.boss.short} or finish restoring ${prev.name}.` : 'That road is not open yet.', true); }
   if (S().town === id) return DQ.toast('You are already here');
   const from = S().town; DQ.stopAct(true); S().town = id; S().towns[id].visited = true;
   DQ.sfx('travel'); DQ.log(`You travel to ${D.TOWN[id].name}.`); DQ.musicMode(id); DQ.achDirty = true; announceQuests(); DQ.emit('travel', from, id);
@@ -1066,7 +1066,7 @@ DQ.sell = (id, qty, from, bulk = false) => {
   if (!DQ.sellable(id)) { if (DQ.toast) DQ.toast(`${it.name} is a keepsake and cannot be sold`, true); return; }
   qty = Math.min(Math.floor(qty), store ? store[id] || 0 : DQ.have(id));
   if (!qty) return;
-  if (DQ.wardedSale?.(id,qty,from,bulk)) { DQ.toast('Merchant’s ward protects this piece. Sell copies individually.',true); return; }
+  if (DQ.wardedSale?.(id,qty,from,bulk)) { DQ.toast('A ward inscription keeps this piece out of bulk sales. Sell it on its own.',true); return; }
   if (store) { DQ.moveInscriptions?.(id,from,null,qty); store[id] -= qty; if (!store[id]) delete store[id]; DQ.invDirty = true; }
   else DQ.take(id, qty);
   const coins = DQ.sellPrice(id) * qty;
