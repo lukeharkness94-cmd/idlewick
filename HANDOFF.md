@@ -67,6 +67,9 @@ session adds its entry under "Recent sessions" and moves entries older than abou
   Fixed the same day with `rarity-tiers`: the sound-peak measurement is seeded (the cloth sound sat near the -40 dBFS floor,
   and was raised 6 dB to -29.6 on the owner's go-ahead), the work-scene weather checks wait for the change, and the rarity sample pins `new Date()`.
 
+- Full suite on main after the writing pass, 20 Dec evening (0a9eb2e, `--jobs 4`): 218 passed, 3 flaky
+  (`real-scale` timed out at 10 minutes alongside others, `visual-audit`, `catch-redraw`; each passed alone), 0
+  failed. `catch-redraw` was flaky the run before too (with `beast-capture` and `tap-feedback`): fix their timing next.
 None of these was hidden by changing game logic. Never report the suite green from partial reruns.
 
 ## Run and verify
