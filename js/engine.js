@@ -978,7 +978,7 @@ function kill(m) {
   /* a mini-boss: the first victory is recorded and noted, and ends the fight like a boss's */
   if (firstMini) {
     S().minis = S().minis || {}; S().minis[m.id] = true;
-    if (!DQ.sim.on && !DQ.forecasting) { DQ.sfx('boss'); DQ.notify({ kind: 'boss', key: 'mini:' + m.id, icon: 'skull', col: '#f3d58a', title: `${m.mini.short} is defeated`, text: m.mini.won || `${D.TOWN[m.town].name} breathes a little easier.`, burst: true }); DQ.log(`${m.name} falls.`, 'quest'); }
+    if (!DQ.sim.on && !DQ.forecasting) { DQ.sfx('boss'); DQ.notify({ kind: 'boss', key: 'mini:' + m.id, icon: 'skull', col: '#f3d58a', title: `${m.mini.short.charAt(0).toUpperCase() + m.mini.short.slice(1)} is defeated`, text: m.mini.won || `${D.TOWN[m.town].name} breathes a little easier.`, burst: true }); DQ.log(`${m.name} falls.`, 'quest'); }
     DQ.achDirty = true;
     if (!DQ.forecasting) { if (DQ.creatureGainXp) DQ.creatureGainXp(m); if (DQ.holdForBoss) DQ.holdForBoss(m.id); DQ.stopAct(true, `Defeated ${m.name}.`, true); return; }
   }
