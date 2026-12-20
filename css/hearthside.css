@@ -1,5 +1,4 @@
 /* Hearthside Journal: one material language and clear action hierarchy across the existing game. */
-:root{--ground:#18251f;--panel:#23352b;--panel2:#2c4034;--line:#425a4a;--line2:#61745f;--ink:#f1ebdf;--mute:#c0cbbb;--brass:#d7b16a;--brass-hi:#f4d69e;--brass-lo:#946638;--good:#8ac8a3;--bad:#f29286;--warn:#e8c27d;--hs-action-ink:#211b12;--hs-paper-shadow:rgba(0,0,0,.13);--backdrop-wash:rgba(24,37,31,.94)}
 :root.type-hearthside{--f-display:'Jersey 15','Silkscreen',monospace;--f-body:'Rubik',system-ui,sans-serif;--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace;--f-count:var(--f-body)}
 /* reading text uses Rubik; labels stay pixel */
 
@@ -1156,10 +1155,6 @@ html.calm :is(.packchip.pack-gulp,.tnav-pack.pack-gulp,.h-hero.pack-bounce){anim
    losing its drop. The shape layer (css/shape.css) reads these tokens, so every control takes the shape without listing
    them. Lettering stays: Jersey 15 labels, Rubik sentences. */
 :root[data-theme="dark"]{
-  --page:#16202f;--ground:#2c3036;--panel:#4b5058;--panel2:#5a6068;--line:#94704a;--line2:#a8845c;--ink:#f8eed6;--mute:#f0e0bf;
-  --brass:#f2c35c;--brass-hi:#f6d47a;--brass-lo:#8a6224;--good:#9ee08a;--bad:#ffb2a2;--warn:#f6d47a;--hs-action-ink:#2a1a0e;
-  --backdrop-wash:rgba(12,18,30,.88);
-  --px-rim:#2a1a0e;--px-hi:var(--panel);--px-hi2:var(--panel);--px-lo:var(--panel);--px-well:#eadcb8;--px-well-hi:#c9ab78;
   --paper-grain:repeating-linear-gradient(90deg,transparent 0 46px,rgba(42,26,14,.16) 46px 48px),repeating-linear-gradient(180deg,transparent 0 5px,rgba(255,226,170,.035) 5px 6px);
   --paper-mottle:none;
   --paper-edge:inset 0 0 0 0 transparent;
@@ -1167,19 +1162,14 @@ html.calm :is(.packchip.pack-gulp,.tnav-pack.pack-gulp,.h-hero.pack-bounce){anim
   --px-pin:none;
   --r-act:10px;--r-panel:14px;--r-info:8px;
   /* controls: parchment-painted with dark ink in an inked outline, a solid drop (no bevel); they read --ctl-ink */
-  --ctl-ink:#2a1a0e;--ctl-mute:#5a4630;
-  --act-fill:#eadcb8;--act-fill-on:#e8b44e;
   --act-lift:0 0 0 2px var(--px-rim),0 3px 0 2px var(--px-rim);
   --act-lift-hi:0 0 0 2px var(--px-rim),0 5px 0 2px var(--px-rim);
   --act-press:0 0 0 2px var(--px-rim),0 1px 0 2px var(--px-rim);
-  --act-glow:rgba(246,212,122,.0);
-  --nav-on:#e8b44e;--nav-on-hi:#f2c870;--nav-ink:#2a1a0e;
   /* selected and current: the same shape in brass (was a lit and shaded bevel) */
   --sel-ring:0 0 0 2px var(--px-rim),0 4px 0 2px var(--px-rim);
   --sel-bevel:0 0 0 3px var(--px-rim),0 5px 0 3px var(--px-rim);
   /* the main action */
-  --go:#79ad66;--go-hi:#86ba72;--go-ink:#13220e;
-  --info-fill:rgba(42,26,14,.28);--pip-off:#5e4630}
+}
 html[data-theme="dark"] body{background-color:var(--page);background-image:radial-gradient(ellipse at 50% -10%,#2a3a58,transparent 70%)}
 /* panels: oak boards in a thick ink outline */
 :root[data-theme="dark"] .panel:not(.panel .panel,.home-scene,.farm-work),:root[data-theme="dark"] :is(.sidebar,#hud){
@@ -1464,25 +1454,13 @@ html.calm .lw-spark{display:none}
      red for danger; all raised bevels in box-shadow with --r-act, pressed the same way (css/shape.css, end)
    - stat rows alternate faint bands; gains are green chips and losses red */
 :root[data-theme="dark"]{
-  /* parchment (contrast on the cream: ink 13.6:1, secondary ink 6.0:1, link ink 6.6:1; WCAG AA is 4.5:1) */
-  --parch:#efe2c2;--parch-ink:#2e2216;--parch-mute:#6a5440;--parch-link:#7a4a12;--parch-good:#2f6a26;--parch-bad:#9a2f22;
   --parch-grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .16  0 0 0 .55 -.22'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
   --parch-sink:inset 2px 2px 0 #b59c70,inset -2px -2px 0 #fff7e2,inset 0 0 18px -6px rgba(120,80,30,.35);
-  /* slot cells: tan with a lit top edge and a dark lip */
-  --slot:#aa8559;--slot-hi:#d2ab7a;--slot-lo:#6a4a2c;--slot-ink:#21160b;--doll-well:#17100b;
   /* stone: everyday secondary buttons, painted flat in the same inked shape as every control */
-  --stone:#a9b8c2;--stone-hi:#a9b8c2;--stone-lo:#a9b8c2;--stone-rim:#2a1a0e;--stone-ink:#16202a;
   --stone-lift:var(--act-lift);--stone-lift-hi:var(--act-lift-hi);--stone-press:var(--act-press);
-  /* the top signboard: parchment segments joined by ink dividers, the page you're on brass */
-  --sign-fill:#eadcb8;--sign-fill-hi:#f6ead0;--sign-ink:#2a1a0e;--sign-lift:0 0 0 2px var(--px-rim),0 4px 0 2px var(--px-rim);
-  /* danger: a red bevel */
-  --danger:#c25443;--danger-hi:#c25443;--danger-lo:#c25443;--danger-ink:#1e0806;
-  /* category frames (js/item_category.js) */
-  --cat-weapon:#e8823a;--cat-armour:#e0b93e;--cat-jewel:#b07ae6;--cat-tool:#5f9be0;--cat-food:#6fbf5a;--cat-potion:#3fc2b4;--cat-material:#97897a;
-  /* hub title tabs: cream lettering (--tab-ink) on each */
-  --tab-ink:#fbf1d6;
-  --tab-home:#8a5e1c;--tab-skills:#4a6e2e;--tab-combat:#8e2c24;--tab-quests:#2e4f86;--tab-town:#2c6466;--tab-journal:#6b3a70;--tab-hero:#8f4f1f;
-  --hub-tab:var(--tab-home)}
+  /* the top signboard's drop */
+  --sign-lift:0 0 0 2px var(--px-rim),0 4px 0 2px var(--px-rim);
+}
 body[data-hub="skills"]{--hub-tab:var(--tab-skills)}body[data-hub="combat"]{--hub-tab:var(--tab-combat)}body[data-hub="quests"]{--hub-tab:var(--tab-quests)}
 body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-tab:var(--tab-journal)}body[data-hub="hero"],body[data-hub="settings"]{--hub-tab:var(--tab-hero)}
 
@@ -1535,7 +1513,6 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
 :root[data-theme="dark"] [data-cat="potion"]{--c-cat:var(--cat-potion)}
 :root[data-theme="dark"] [data-cat="material"]{--c-cat:var(--cat-material)}
 /* the frame is the item's rarity (owner, 4 Dec): none for common, then green, blue, purple, yellow, and a glow for mythical */
-:root{--rar-uncommon:#4fae6a;--rar-rare:#4f8fe8;--rar-elite:#a866e0;--rar-legendary:#f2c838;--rar-mythical:#ffe9a0}
 :root[data-theme="dark"] [data-rar="uncommon"]{--c-frame:var(--rar-uncommon);--c-frame-w:3px}
 :root[data-theme="dark"] [data-rar="rare"]{--c-frame:var(--rar-rare);--c-frame-w:3px}
 :root[data-theme="dark"] [data-rar="elite"]{--c-frame:var(--rar-elite);--c-frame-w:3px}

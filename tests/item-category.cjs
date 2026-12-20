@@ -26,5 +26,6 @@ const potion = Object.keys(D.ITEMS).find(id => D.ITEMS[id].type === 'potion'); i
 assert.equal(q.itemCat('not_an_item'), '');
 /* 3 */
 const css = fs.readFileSync(path.join(__dirname, '../css/hearthside.css'), 'utf8');
-for (const c of CATS) { assert.match(css, new RegExp(`--cat-${c}:#[0-9a-f]{6}`), `--cat-${c} token`); assert.match(css, new RegExp(`\\[data-cat="${c}"\\]`), `[data-cat="${c}"] rule`); }
+const colours = fs.readFileSync(path.join(__dirname, '../css/colours.css'), 'utf8'); /* every colour token lives there (polish sweep step 4) */
+for (const c of CATS) { assert.match(colours, new RegExp(`--cat-${c}:#[0-9a-f]{6}`), `--cat-${c} token`); assert.match(css, new RegExp(`\\[data-cat="${c}"\\]`), `[data-cat="${c}"] rule`); }
 console.log('item-category: ' + Object.keys(D.ITEMS).length + ' items in ' + CATS.length + ' categories (' + CATS.map(c => c + ' ' + (count[c] || 0)).join(', ') + '); ok');

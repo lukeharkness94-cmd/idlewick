@@ -22,6 +22,7 @@ const curio = Object.values(D.DEPTH_RARE || {}).find(r => !r.legend); if (curio)
 for (const part of ['helm', 'body', 'legs', 'shield']) { let last = 0; for (const m of ['bronze', 'iron', 'steel', 'mithril', 'adamant', 'rune', 'astral']) { const id = m + '_' + part; if (!D.ITEMS[id]) continue; const t = q.itemRarityTier(id); assert.ok(t >= last, id + ' is less rare than the tier below'); last = t; } }
 assert.equal(q.itemRarityTier('not_an_item'), 0);
 const css = fs.readFileSync(path.join(__dirname, '../css/hearthside.css'), 'utf8');
-for (const r of NAMES.slice(1)) { assert.match(css, new RegExp(`--rar-${r}:#[0-9a-f]{6}`), `--rar-${r} token`); assert.match(css, new RegExp(`\\[data-rar="${r}"\\]`), `[data-rar="${r}"] rule`); }
+const colours = fs.readFileSync(path.join(__dirname, '../css/colours.css'), 'utf8'); /* every colour token lives there (polish sweep step 4) */
+for (const r of NAMES.slice(1)) { assert.match(colours, new RegExp(`--rar-${r}:#[0-9a-f]{6}`), `--rar-${r} token`); assert.match(css, new RegExp(`\\[data-rar="${r}"\\]`), `[data-rar="${r}"] rule`); }
 assert.doesNotMatch(css, /\[data-rar="common"\]/, 'common has no frame of its own');
 console.log('item-rarity: ' + Object.keys(D.ITEMS).length + ' items (' + NAMES.map(n => n + ' ' + (count[n] || 0)).join(', ') + '); ok');

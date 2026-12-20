@@ -287,8 +287,10 @@ dated line to the history file.
   A panel names its thing once.
 - **Open journal** (owner, 7 Dec 2026, chosen from three styles on the Workbench layout: "I prefer open journal"; it
   replaces the 29 Nov oak boards with parchment controls): an oak frame around parchment pages. `css/journal.css` is
-  the top presentation layer (loaded first, in `@layer journal`, so it outranks every other sheet); the colour jobs,
-  button tiers and Workbench layout live there, never in per-page skins. **Each colour has one job**: the frame is
+  the top presentation layer (loaded first, in `@layer journal`, so it outranks every other sheet); the button tiers
+  and Workbench layout live there, never in per-page skins. **Every colour token is set once, on the root, in
+  `css/colours.css`** (owner, 20 Dec 2026, polish sweep step 4); a sheet re-points a token only inside its own scope (a
+  dark board, a reading pane), never on the root. **Each colour has one job**: the frame is
   slate grey (#646b74, owner 7 Dec 2026: "use a grey instead of a brown", "maybe a lighter grey": the top bar, the skill rail, the sub-tab strip
   and the dark boards such as Where to fight, cream lettering); the desk is a cool off-white
   (`--panel` #e3e4e2: every page panel, dark ink); white (#f6f6f3) is for things you choose (rows, cards, quest
@@ -297,8 +299,8 @@ dated line to the history file.
   that" curved yellow bar); sage green (`--go`) starts or commits a decision; slate is Stop/running; red is danger and health; slate blue (#3e5a73) is the page-title ribbon. The page under the panels stays
   night blue. Surfaces are flat fills with no texture (owner, 7 Dec: "I don't like the odd lines", then "remove the texture"). No cream,
   parchment, brass or oak tone is left in the interface (owner, 11 Dec 2026: "there's still cream/beige elements"):
-  the older tokens (`--act-fill`, `--parch-*`, the parchment insets' `--line`) are re-pointed to these colours in
-  journal.css; warm colours stay only where they mean something (warning amber, danger red, a note's own tint).
+  the older tokens (`--act-fill`, `--parch-*`, the parchment insets' `--line`) are set to these colours in
+  colours.css; warm colours stay only where they mean something (warning amber, danger red, a note's own tint).
   **Persistent quest row** (owner, 16 Dec 2026): immediately below the top menu, show a dropdown of accepted
   active/ready quests and their live objectives. Keep it across pages, save selection through existing pins, never
   auto-accept or auto-claim. Use existing objective art (unmet creatures silhouetted), progress tracks and counts;

@@ -15,11 +15,6 @@
    scene's own look; images that act float on a backdrop instead of taking a border, so their art keeps its scale.
    tests/shape-rule.cjs checks the main pages in both themes. */
 :root{--r-act:8px;--r-panel:12px;--r-info:4px;--act-w:2px;
-  --act-line:#71856e;--act-line-hi:#a7b39a;--act-on:var(--brass);--act-strong:var(--brass-hi);
-  --info-fill:color-mix(in srgb,var(--mute) 14%,transparent);--pip-off:color-mix(in srgb,var(--mute) 30%,var(--panel));
-  --act-fill:color-mix(in srgb,#ffffff 7%,var(--panel));--act-fill-on:color-mix(in srgb,var(--brass) 26%,var(--panel));
-  --act-glow:color-mix(in srgb,var(--brass) 80%,transparent);
-  --nav-on:color-mix(in srgb,var(--brass) 46%,var(--panel));--nav-on-hi:color-mix(in srgb,var(--brass) 30%,var(--panel));
   --act-lift:0 1px 2px rgba(0,0,0,.35),0 4px 10px -6px rgba(0,0,0,.65);--act-lift-hi:0 2px 4px rgba(0,0,0,.4),0 9px 18px -8px rgba(0,0,0,.7)}
 
 @layer shape {

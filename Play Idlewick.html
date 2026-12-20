@@ -5,6 +5,97 @@
 <title>Idlewick</title>
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style>/* Idlewick colours: the one place every colour token is set (polish sweep step 4, slice 4).
+ * Each token is set once, on the root. The colour jobs are in AGENTS.md (Open journal):
+ * slate frame, off-white desk, white for what you choose and read, steel blue for where you are,
+ * sage green to start, red for danger. Scoped re-points (a dark board, a parchment reading pane)
+ * stay beside the rules they belong to. */
+:root{
+  --ui-action:#83bd81;
+  --ui-action-hover:#90c98d;
+  --ui-selection:#a9c8e2;
+  --ui-control:#f3f4f2;
+  --ui-ink:#22262b;
+  --ui-control-line:#82939f;
+  --ui-focus:#9b6200;
+  --nav-on:#a9c8e2;
+  --act-fill:#f6f6f3;
+  --parch-ink:#23272c;
+  --parch-mute:#454b51;
+  --parch-link:#2f5f8a;
+  --px-well-hi:#c6c9ca;
+  --act-fill-on:#a9c8e2;
+  --ctl-ink:#23272c;
+  --ctl-mute:#454b51;
+  --panel:#e3e4e2;
+  --panel2:#d5d7d6;
+  --line:#b4b8ba;
+  --line2:#9aa0a4;
+  --ground:#c6c9ca;
+  --ink:#23272c;
+  --mute:#454b51;
+  --brass:#2f5f8a;
+  --brass-hi:#28577e;
+  --brass-lo:#8fb0cc;
+  --good:#24551e;
+  --bad:#8b251b;
+  --warn:#8a5a12;
+  --px-rim:#22262b;
+  --px-well:#f6f6f3;
+  --parch:#f6f6f3;
+  --sign-fill:transparent;
+  --sign-ink:#f4f5f6;
+  --stone:rgba(34,38,43,.05);
+  --stone-ink:#22262b;
+  --backdrop-wash:rgba(12,18,30,.84);
+  --info-fill:rgba(60,70,80,.13);
+  --pip-off:#b4b8ba;
+  --slot:#c6c9ca;
+  --slot-lo:#8c9296;
+  --slot-hi:#e5e6e4;
+  --town:#82b957;
+  --button-top:color-mix(in srgb,var(--panel2) 87%,var(--brass));
+  --button-edge:color-mix(in srgb,var(--line2) 72%,var(--brass));
+  --button-shadow:#0005;
+  --glow:color-mix(in srgb,var(--brass) 55%,transparent);
+  --hs-action-ink:#2a1a0e;
+  --hs-paper-shadow:rgba(0,0,0,.13);
+  --page:#16202f;
+  --act-glow:rgba(246,212,122,.0);
+  --nav-ink:#2a1a0e;
+  --go:#79ad66;
+  --go-hi:#86ba72;
+  --go-ink:#13220e;
+  --parch-good:#24551e;
+  --parch-bad:#8b251b;
+  --slot-ink:#21160b;
+  --doll-well:#17100b;
+  --sign-fill-hi:#f6ead0;
+  --danger:#c25443;
+  --danger-ink:#1e0806;
+  --cat-weapon:#e8823a;
+  --cat-armour:#e0b93e;
+  --cat-jewel:#b07ae6;
+  --cat-tool:#5f9be0;
+  --cat-food:#6fbf5a;
+  --cat-potion:#3fc2b4;
+  --cat-material:#97897a;
+  --tab-ink:#fbf1d6;
+  --tab-home:#8a5e1c;
+  --tab-skills:#4a6e2e;
+  --tab-combat:#8e2c24;
+  --tab-quests:#2e4f86;
+  --tab-town:#2c6466;
+  --tab-journal:#6b3a70;
+  --tab-hero:#8f4f1f;
+  --hub-tab:var(--tab-home);
+  --rar-uncommon:#4fae6a;
+  --rar-rare:#4f8fe8;
+  --rar-elite:#a866e0;
+  --rar-legendary:#f2c838;
+  --rar-mythical:#ffe9a0;
+}
+</style>
 <style>@layer rollout, controls;
 @layer controls {
 /* Approved visual audit rollout, 16 Dec 2026. Presentation only. */
@@ -100,7 +191,7 @@
 <style>/* Semantic controls own their appearance across all skill layouts. Loaded before other layers so these important
    role rules win over old per-page skins; no gameplay or phone-layout rules live here. */
 @layer controls{
-:root{--ui-action:#83bd81;--ui-action-hover:#90c98d;--ui-selection:#a9c8e2;--ui-control:#f3f4f2;--ui-ink:#22262b;--ui-control-line:#82939f;--ui-focus:#9b6200;--ui-regular:48px;--ui-compact:40px}
+:root{--ui-regular:48px;--ui-compact:40px}
 :root [data-ui-role]{font-family:var(--f-body)!important;font-size:var(--fs-ctl)!important;font-weight:var(--fw-strong)!important;line-height:var(--lh-snug)!important;letter-spacing:normal!important;text-transform:none!important;color:var(--ui-ink)!important;--ink:var(--ui-ink)!important;--ctl-ink:var(--ui-ink)!important;--mute:#454b51!important;border:1px solid var(--ui-control-line)!important;border-radius:8px!important;background:var(--ui-control)!important;box-shadow:0 2px 0 #b6bfc4!important;text-shadow:none!important;opacity:1!important;transition:background-color var(--t-fast) var(--ease-settle),box-shadow var(--t-fast) var(--ease-settle)!important}
 :root [data-ui-role][data-ui-size=regular]{min-height:var(--ui-regular)!important;height:auto!important;padding:10px 16px!important}
 :root [data-ui-role][data-ui-size=compact]:is(.btn,.linkish,.chip,.route-chip,.route-icon,.choice-button,.tog,.filter-toggle,.tab,.stab){min-height:var(--ui-compact)!important;height:auto!important;padding:7px 10px!important}
@@ -477,7 +568,7 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
    Button tiers: primary (green, the only full ink ring and drop), choice (cream), secondary (outline), navigation
    (no chrome; the current one brass). Locked choices are one sunk line. Two radii: 12 panel, 8 control. */
 @layer journal{
-:root{--nav-on:#a9c8e2!important;--act-fill:#f6f6f3!important;--parch-ink:#23272c!important;--parch-mute:#575d64!important;--parch-link:#2f5f8a!important;--px-well-hi:#c6c9ca!important;--parch-grain:none!important;--nav-on-hi:#b7d0e7!important;--act-fill-on:#a9c8e2!important;--ctl-ink:#23272c!important;--ctl-mute:#575d64!important;--r-act:8px!important;--r-panel:12px!important;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--panel:#e3e4e2!important;--panel2:#d5d7d6!important;--line:#b4b8ba!important;--line2:#9aa0a4!important;--ground:#c6c9ca!important;--ink:#23272c!important;--mute:#575d64!important;--brass:#2f5f8a!important;--brass-hi:#3b6f9c!important;--brass-lo:#8fb0cc!important;--good:#2f6a26!important;--bad:#9a2f22!important;--warn:#8a5a12!important;--px-rim:#22262b!important;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--px-well:#f6f6f3!important;--parch:#f6f6f3!important;--parch-sink:inset 0 0 0 2px #c6c9ca!important;--sign-fill:transparent!important;--sign-lift:none!important;--sign-ink:#f4f5f6!important;--stone:rgba(34,38,43,.05)!important;--stone-ink:#22262b!important;--backdrop-wash:rgba(12,18,30,.84)!important;--info-fill:rgba(60,70,80,.13)!important;--pip-off:#b4b8ba!important;--slot:#c6c9ca!important;--slot-lo:#8c9296!important;--slot-hi:#e5e6e4!important;}
+:root{--parch-grain:none!important;--r-act:8px!important;--r-panel:12px!important;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--parch-sink:inset 0 0 0 2px #c6c9ca!important;--sign-lift:none!important;}
 :root .panel:not(.panel .panel),:root aside.sidebar,:root #hud{background-color:#e3e4e2!important;border:0!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;border-radius:12px!important;}
 :root aside.sidebar,:root #hud{background-color:#646b74!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--ink:#f4f5f6!important;--mute:#e4e7ea!important;color:#f4f5f6!important;--brass:#b7d0e7!important}
 :root .now{background:rgba(0,0,0,.18)!important;box-shadow:none!important;border-radius:8px!important}
@@ -486,7 +577,6 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
 :root .dk.on,:root .cg-tile.on,:root .hub.combat-entry.on,:root .tnav.on,:root .stab.on,:root .tab.on,:root .now-go.on,:root .now-plan.on,:root .now-stop.on,:root .iconb.on,:root .stab[aria-selected=true],:root .tab[aria-selected=true]{background:#a9c8e2!important;color:#22262b!important;--ink:#22262b!important;--mute:#22262b!important;--ctl-ink:#22262b!important;box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b!important;}
 :root .dk,:root .cg-tile,:root .hub.combat-entry,:root .tnav,:root .stab,:root .tab,:root .now-go,:root .now-plan,:root .now-stop,:root .iconb *{color:inherit!important}
 :root .dk .bar,:root .cg-tile .bar,:root .combat-entry .bar{background:rgba(34,38,43,.28)!important;box-shadow:none!important;height:4px!important;border-radius:2px!important}
-:root .topnav{}
 :root .illustrated-card,:root .qrow,:root .spell,:root .mu-t,:root .cw-creature-choice,:root .cw-area-choice,:root .food-tile,:root .ab-tile,:root .ss-weapon,:root .ss-cl,:root .cw-mon-art{background:#f6f6f3!important;color:#22262b!important;--ink:#22262b!important;--mute:#4b5157!important;--ctl-ink:#22262b!important;--ctl-mute:#4b5157!important;box-shadow:0 0 0 2px #22262b,0 2px 0 2px #22262b!important;border-radius:8px!important;}
 :root .illustrated-card:hover,:root .qrow:hover,:root .spell:hover,:root .mu-t:hover,:root .cw-creature-choice:hover,:root .cw-area-choice:hover,:root .food-tile:hover,:root .ab-tile:hover,:root .ss-weapon:hover,:root .ss-cl:hover,:root .cw-mon-art:hover{background:#fbfbf9!important}
 :root .illustrated-card.locked,:root .qrow.locked,:root .spell.locked,:root .mu-t.locked,:root .cw-creature-choice.locked,:root .cw-area-choice.locked,:root .food-tile.locked,:root .ab-tile.locked,:root .ss-weapon.locked,:root .ss-cl.locked,:root .cw-mon-art.locked,:root .ab-tile.empty{background:rgba(60,70,80,.10)!important;box-shadow:inset 0 0 0 2px rgba(60,70,80,.16)!important;color:#4f555c!important;--ink:#4f555c!important;--mute:#4f555c!important;--ctl-ink:#4f555c!important;--ctl-mute:#4f555c!important;}
@@ -1277,9 +1367,6 @@ b,strong{font-weight:var(--fw-strong)}
 <style>/* Idlewick. Layout: sticky HUD over a left rail and a bento page grid.
    Look: a dark cartographer's table, brass fittings, parchment tooltips. One committed theme. */
 :root{
-  --ground:#0d1215; --panel:#141c21; --panel2:#1b262c; --line:#28373e; --line2:#364a52;
-  --ink:#e9e4d5; --mute:#a0b0ae; --brass:#d8a64a; --brass-hi:#f3d58a; --brass-lo:#8a6a2e;
-  --good:#5cc08a; --bad:#ec695e; --warn:#e5b04a; --town:#82b957;
   --f-display:'Jersey 15',monospace;
   --f-body:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
   --f-mono:'Rubik',system-ui,sans-serif;
@@ -2608,7 +2695,6 @@ body[data-page="quests"] .quest.ready { animation:none; }
 .subnav.skills .stab span { white-space:normal; overflow:visible; }
 
 /* Small brass fittings and bevels bring the controls back into the RPG. */
-:root { --button-top:color-mix(in srgb,var(--panel2) 87%,var(--brass)); --button-edge:color-mix(in srgb,var(--line2) 72%,var(--brass)); --button-shadow:#0005; }
 .btn,.choice-button,.stab,.tab,.seed-choice{
   border-radius:5px; border:1px solid var(--button-edge);
   background:linear-gradient(180deg,var(--button-top),var(--panel2));
@@ -3654,7 +3740,6 @@ html:is(.short,.rail-tight){
 #view>.combat-dashboard>.combat-side,#view>.combat-dashboard>.combat-live>.combat-col{display:none!important}
 /* Backdrops (js/backdrop.js): a code-drawn pixel scene behind the game under a theme wash; panels are slightly
    see-through so the scene shows around and beneath them. */
-:root{--backdrop-wash:rgba(8,12,16,.32)}
 html.has-backdrop,html.has-backdrop body{background:linear-gradient(var(--backdrop-wash),var(--backdrop-wash)),var(--backdrop) center bottom/var(--backdrop-size,cover) fixed no-repeat,var(--ground,#0f1418)!important;image-rendering:pixelated}
 /* over the page backdrop the oak boards are a touch see-through; what sits inside them (parchment wells, rail rows,
    controls) keeps its own paint (owner, 29 Nov 2026: oak and parchment) */
@@ -4766,7 +4851,6 @@ button.sk-goal:hover b,.sh-next-btn:hover b{color:var(--brass);text-decoration:u
 /* ===================== Finish layer (Nov 2026, js/finish.js) =====================
    One consistent set of motion and material details. Transform and opacity only, so nothing shifts the layout;
    all of it is off under html.calm (Settings > Reduce effects) and prefers-reduced-motion. */
-:root{--glow:color-mix(in srgb,var(--brass) 55%,transparent)}
 ::selection{background:color-mix(in srgb,var(--brass) 45%,transparent);color:var(--ink)}
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--brass) 45%,var(--line2)) transparent}
 *::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-track{background:transparent}
@@ -5463,7 +5547,6 @@ html.calm .lw-zzz { display:none; }
 }
 </style>
 <style>/* Hearthside Journal: one material language and clear action hierarchy across the existing game. */
-:root{--ground:#18251f;--panel:#23352b;--panel2:#2c4034;--line:#425a4a;--line2:#61745f;--ink:#f1ebdf;--mute:#c0cbbb;--brass:#d7b16a;--brass-hi:#f4d69e;--brass-lo:#946638;--good:#8ac8a3;--bad:#f29286;--warn:#e8c27d;--hs-action-ink:#211b12;--hs-paper-shadow:rgba(0,0,0,.13);--backdrop-wash:rgba(24,37,31,.94)}
 :root.type-hearthside{--f-display:'Jersey 15','Silkscreen',monospace;--f-body:'Rubik',system-ui,sans-serif;--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace;--f-count:var(--f-body)}
 /* reading text uses Rubik; labels stay pixel */
 
@@ -6620,10 +6703,6 @@ html.calm :is(.packchip.pack-gulp,.tnav-pack.pack-gulp,.h-hero.pack-bounce){anim
    losing its drop. The shape layer (css/shape.css) reads these tokens, so every control takes the shape without listing
    them. Lettering stays: Jersey 15 labels, Rubik sentences. */
 :root[data-theme="dark"]{
-  --page:#16202f;--ground:#2c3036;--panel:#4b5058;--panel2:#5a6068;--line:#94704a;--line2:#a8845c;--ink:#f8eed6;--mute:#f0e0bf;
-  --brass:#f2c35c;--brass-hi:#f6d47a;--brass-lo:#8a6224;--good:#9ee08a;--bad:#ffb2a2;--warn:#f6d47a;--hs-action-ink:#2a1a0e;
-  --backdrop-wash:rgba(12,18,30,.88);
-  --px-rim:#2a1a0e;--px-hi:var(--panel);--px-hi2:var(--panel);--px-lo:var(--panel);--px-well:#eadcb8;--px-well-hi:#c9ab78;
   --paper-grain:repeating-linear-gradient(90deg,transparent 0 46px,rgba(42,26,14,.16) 46px 48px),repeating-linear-gradient(180deg,transparent 0 5px,rgba(255,226,170,.035) 5px 6px);
   --paper-mottle:none;
   --paper-edge:inset 0 0 0 0 transparent;
@@ -6631,19 +6710,14 @@ html.calm :is(.packchip.pack-gulp,.tnav-pack.pack-gulp,.h-hero.pack-bounce){anim
   --px-pin:none;
   --r-act:10px;--r-panel:14px;--r-info:8px;
   /* controls: parchment-painted with dark ink in an inked outline, a solid drop (no bevel); they read --ctl-ink */
-  --ctl-ink:#2a1a0e;--ctl-mute:#5a4630;
-  --act-fill:#eadcb8;--act-fill-on:#e8b44e;
   --act-lift:0 0 0 2px var(--px-rim),0 3px 0 2px var(--px-rim);
   --act-lift-hi:0 0 0 2px var(--px-rim),0 5px 0 2px var(--px-rim);
   --act-press:0 0 0 2px var(--px-rim),0 1px 0 2px var(--px-rim);
-  --act-glow:rgba(246,212,122,.0);
-  --nav-on:#e8b44e;--nav-on-hi:#f2c870;--nav-ink:#2a1a0e;
   /* selected and current: the same shape in brass (was a lit and shaded bevel) */
   --sel-ring:0 0 0 2px var(--px-rim),0 4px 0 2px var(--px-rim);
   --sel-bevel:0 0 0 3px var(--px-rim),0 5px 0 3px var(--px-rim);
   /* the main action */
-  --go:#79ad66;--go-hi:#86ba72;--go-ink:#13220e;
-  --info-fill:rgba(42,26,14,.28);--pip-off:#5e4630}
+}
 html[data-theme="dark"] body{background-color:var(--page);background-image:radial-gradient(ellipse at 50% -10%,#2a3a58,transparent 70%)}
 /* panels: oak boards in a thick ink outline */
 :root[data-theme="dark"] .panel:not(.panel .panel,.home-scene,.farm-work),:root[data-theme="dark"] :is(.sidebar,#hud){
@@ -6928,25 +7002,13 @@ html.calm .lw-spark{display:none}
      red for danger; all raised bevels in box-shadow with --r-act, pressed the same way (css/shape.css, end)
    - stat rows alternate faint bands; gains are green chips and losses red */
 :root[data-theme="dark"]{
-  /* parchment (contrast on the cream: ink 13.6:1, secondary ink 6.0:1, link ink 6.6:1; WCAG AA is 4.5:1) */
-  --parch:#efe2c2;--parch-ink:#2e2216;--parch-mute:#6a5440;--parch-link:#7a4a12;--parch-good:#2f6a26;--parch-bad:#9a2f22;
   --parch-grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .16  0 0 0 .55 -.22'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
   --parch-sink:inset 2px 2px 0 #b59c70,inset -2px -2px 0 #fff7e2,inset 0 0 18px -6px rgba(120,80,30,.35);
-  /* slot cells: tan with a lit top edge and a dark lip */
-  --slot:#aa8559;--slot-hi:#d2ab7a;--slot-lo:#6a4a2c;--slot-ink:#21160b;--doll-well:#17100b;
   /* stone: everyday secondary buttons, painted flat in the same inked shape as every control */
-  --stone:#a9b8c2;--stone-hi:#a9b8c2;--stone-lo:#a9b8c2;--stone-rim:#2a1a0e;--stone-ink:#16202a;
   --stone-lift:var(--act-lift);--stone-lift-hi:var(--act-lift-hi);--stone-press:var(--act-press);
-  /* the top signboard: parchment segments joined by ink dividers, the page you're on brass */
-  --sign-fill:#eadcb8;--sign-fill-hi:#f6ead0;--sign-ink:#2a1a0e;--sign-lift:0 0 0 2px var(--px-rim),0 4px 0 2px var(--px-rim);
-  /* danger: a red bevel */
-  --danger:#c25443;--danger-hi:#c25443;--danger-lo:#c25443;--danger-ink:#1e0806;
-  /* category frames (js/item_category.js) */
-  --cat-weapon:#e8823a;--cat-armour:#e0b93e;--cat-jewel:#b07ae6;--cat-tool:#5f9be0;--cat-food:#6fbf5a;--cat-potion:#3fc2b4;--cat-material:#97897a;
-  /* hub title tabs: cream lettering (--tab-ink) on each */
-  --tab-ink:#fbf1d6;
-  --tab-home:#8a5e1c;--tab-skills:#4a6e2e;--tab-combat:#8e2c24;--tab-quests:#2e4f86;--tab-town:#2c6466;--tab-journal:#6b3a70;--tab-hero:#8f4f1f;
-  --hub-tab:var(--tab-home)}
+  /* the top signboard's drop */
+  --sign-lift:0 0 0 2px var(--px-rim),0 4px 0 2px var(--px-rim);
+}
 body[data-hub="skills"]{--hub-tab:var(--tab-skills)}body[data-hub="combat"]{--hub-tab:var(--tab-combat)}body[data-hub="quests"]{--hub-tab:var(--tab-quests)}
 body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-tab:var(--tab-journal)}body[data-hub="hero"],body[data-hub="settings"]{--hub-tab:var(--tab-hero)}
 
@@ -6999,7 +7061,6 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
 :root[data-theme="dark"] [data-cat="potion"]{--c-cat:var(--cat-potion)}
 :root[data-theme="dark"] [data-cat="material"]{--c-cat:var(--cat-material)}
 /* the frame is the item's rarity (owner, 4 Dec): none for common, then green, blue, purple, yellow, and a glow for mythical */
-:root{--rar-uncommon:#4fae6a;--rar-rare:#4f8fe8;--rar-elite:#a866e0;--rar-legendary:#f2c838;--rar-mythical:#ffe9a0}
 :root[data-theme="dark"] [data-rar="uncommon"]{--c-frame:var(--rar-uncommon);--c-frame-w:3px}
 :root[data-theme="dark"] [data-rar="rare"]{--c-frame:var(--rar-rare);--c-frame-w:3px}
 :root[data-theme="dark"] [data-rar="elite"]{--c-frame:var(--rar-elite);--c-frame-w:3px}
@@ -8712,11 +8773,6 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
    scene's own look; images that act float on a backdrop instead of taking a border, so their art keeps its scale.
    tests/shape-rule.cjs checks the main pages in both themes. */
 :root{--r-act:8px;--r-panel:12px;--r-info:4px;--act-w:2px;
-  --act-line:#71856e;--act-line-hi:#a7b39a;--act-on:var(--brass);--act-strong:var(--brass-hi);
-  --info-fill:color-mix(in srgb,var(--mute) 14%,transparent);--pip-off:color-mix(in srgb,var(--mute) 30%,var(--panel));
-  --act-fill:color-mix(in srgb,#ffffff 7%,var(--panel));--act-fill-on:color-mix(in srgb,var(--brass) 26%,var(--panel));
-  --act-glow:color-mix(in srgb,var(--brass) 80%,transparent);
-  --nav-on:color-mix(in srgb,var(--brass) 46%,var(--panel));--nav-on-hi:color-mix(in srgb,var(--brass) 30%,var(--panel));
   --act-lift:0 1px 2px rgba(0,0,0,.35),0 4px 10px -6px rgba(0,0,0,.65);--act-lift-hi:0 2px 4px rgba(0,0,0,.4),0 9px 18px -8px rgba(0,0,0,.7)}
 
 @layer shape {
@@ -9328,7 +9384,6 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
 </style>
 <style>@layer refinements{
 /* Desktop consistency review: readable ink on every light material, with breathing room for real actions. */
-:root{--parch-mute:#454b51!important;--ctl-mute:#454b51!important;--mute:#454b51!important;--good:#24551e!important;--parch-good:#24551e!important;--bad:#8b251b!important;--parch-bad:#8b251b!important;--brass-hi:#28577e!important}
 :root:root:root .gear-verdict.up{color:#24551e!important}
 :root:root:root .gear-verdict.down{color:#8b251b!important}
 :root:root:root .gear-cmp em{color:#23272c!important}

@@ -204,3 +204,10 @@ and letter-spacing (`--lh-*`, `--fw-*`, `--ls-caps` in css/type.css; 330 line-he
 letter-spacings rewritten). Medium-weight text, mostly already rendering at 400, became 400; the rail's skill names and
 the top bar's labels became 600 with the other controls. Wrap and shadow sweeps report nothing; the overflow sweep's
 one find (the ship screen's "Hull" label, 8px) predates these slices.
+
+
+Step 4, slice 4 (20 Dec 2026): one colour file. Every colour token (83 of them) is set once, on the root, in
+css/colours.css, loaded first; the 176 root-level colour definitions across hearthside, journal, style, shape,
+control_language and review_consistency are deleted (13 tokens nothing read went with them). Scoped re-points stay
+beside their rules. The every-page sweep (181 screenshots) differs from main only by run-to-run noise (at most 14/255).
+Flaky timing fixed in the same change: polish-weight, ui-feel and wanted.

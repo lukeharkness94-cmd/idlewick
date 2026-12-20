@@ -71,9 +71,12 @@ const assert = require('node:assert/strict');
       S.xp.defence = D.XPF[70]; S.inv.lantern_shield = 1; DQ.equipItem('lantern_shield'); DQ.fxDirty(); DQ.effectHits = {};
       /* a test fixture: one Willowbrook creature made to hit for 60% of the hero's health, restored afterwards */
       S.tut.prepareCombat = false; const ogre = D.MONLIST.filter(m => m.town === 'willowbrook' && !m.boss && !m.mini && !m.tower && !m.hl && !m.huntKind && !m.ground).sort((a, b) => b.max - a.max)[0], max0 = ogre.max;
-      ogre.max = Math.ceil(DQ.maxHp() * .6); S.inv.shark = 500; S.settings.autoEat = true; const started = DQ.startAct('fight', ogre.id, { quiet: true });
-      for (let i = 0; i < 400 && DQ.act; i++) DQ.advanceTime(1000, 1000, DQ.act ? DQ.act.progress || 0 : 0); DQ.stopAct(true); ogre.max = max0;
-      out.steady = started && (DQ.effectHits.steady || 0) > 0;
+      ogre.max = Math.ceil(DQ.maxHp() * .6); S.inv.shark = 500; S.settings.autoEat = true; let started = false, tries = 0;
+      /* a fight can end before a big enough blow lands (rolls), so fight again, up to three times, until one does */
+      while (tries < 3 && !(DQ.effectHits.steady > 0)) { tries++; S.hp = DQ.maxHp(); started = DQ.startAct('fight', ogre.id, { quiet: true });
+        for (let i = 0; i < 400 && DQ.act; i++) DQ.advanceTime(1000, 1000, DQ.act ? DQ.act.progress || 0 : 0); DQ.stopAct(true); }
+      ogre.max = max0;
+      out.steady = started && (DQ.effectHits.steady || 0) > 0 ? true : { started: !!started, tries, hits: DQ.effectHits, act: DQ.act && DQ.act.kind, rest: DQ.defeatRest ? DQ.defeatRest() : null, hp: S.hp, max: DQ.maxHp(), kills: S.beast.kills[ogre.id], ogre: ogre.id, lastLog: (S.log || []).slice(-3) };
       DQ.unequip && DQ.unequip('shield'); DQ.unequip && DQ.unequip('head');
       /* the award: the last Willowbrook warrant brings the Tally ring, once; a failed save gives nothing */
       const wb = D.WARRANTS.filter(w => w.town === 'willowbrook'), last = wb[wb.length - 1]; S.wanted.pieces = {}; S.wanted.done = {}; for (const w of wb.slice(0, -1)) S.wanted.done[w.id] = 1;

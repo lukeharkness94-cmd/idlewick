@@ -1,6 +1,5 @@
 @layer refinements{
 /* Desktop consistency review: readable ink on every light material, with breathing room for real actions. */
-:root{--parch-mute:#454b51!important;--ctl-mute:#454b51!important;--mute:#454b51!important;--good:#24551e!important;--parch-good:#24551e!important;--bad:#8b251b!important;--parch-bad:#8b251b!important;--brass-hi:#28577e!important}
 :root:root:root .gear-verdict.up{color:#24551e!important}
 :root:root:root .gear-verdict.down{color:#8b251b!important}
 :root:root:root .gear-cmp em{color:#23272c!important}

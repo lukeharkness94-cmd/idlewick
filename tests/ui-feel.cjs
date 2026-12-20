@@ -50,7 +50,8 @@ const fresh = async (b, opts = {}) => {
     /* ---------- 2 and 3. flights and XP flow ---------- */
     await p.evaluate(() => { DQ.paused = false; window.__fly = []; new MutationObserver(m => { for (const r of m) for (const n of r.addedNodes) if (n.nodeType === 1 && (n.classList.contains('gain-fly') || n.classList.contains('xp-flow'))) window.__fly.push(n.className); }).observe(document.body, { childList: true, subtree: true });
       DQ.go('fishing'); DQ.startAct('fish', 'shrimp'); DQ.ui.render(true); });
-    await p.waitForFunction(() => DQ.feel.flights > 0 && DQ.feel.flows > 0, null, { timeout: 15000 });
+    /* a flow is counted when it is planned and drawn a moment later (after the strike lands), so wait for the drawing */
+    await p.waitForFunction(() => DQ.feel.flights > 0 && DQ.feel.flows > 0 && window.__fly.some(c => c.includes('xp-flow')), null, { timeout: 15000 });
     const seen = await p.evaluate(() => window.__fly.slice());
     assert.ok(seen.includes('gain-fly'), 'a caught shrimp flies to the backpack');
     assert.ok(seen.some(c => c.includes('xp-flow')), 'its XP drifts to the rail');

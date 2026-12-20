@@ -159,8 +159,9 @@ const WEIGHTED = [AUDIO.findIndex(l => l.startsWith('function weighted()')) + 1,
     const c0 = await p.evaluate(() => DQ.S.coins);
     await p.locator('#view button[data-do="sell"][data-b="1"]:visible').first().click();
     const c1 = await p.evaluate(() => DQ.S.coins); assert.ok(c1 > c0, 'the sale is made on the click');
-    /* the coins spawn on the next frame, which can be late on a busy machine: wait for them, then read the planned drop */
-    await p.waitForFunction(() => document.querySelectorAll('.lw-coin').length >= 1, null, { timeout: 3000 });
+    /* the coins spawn on the next frame, which can be late on a busy machine, and may land before a poll sees them:
+       wait for the count of coins dropped, then read the planned drop */
+    await p.waitForFunction(n => DQ.weight.stats.coins > n, s0.coins, { timeout: 5000 });
     const coins1 = await p.evaluate(() => DQ.weight.log.filter(x => x.type === 'sale').pop().drop);
     w = await W(); assert.equal(w.stats.sales - s0.sales, 1); assert.ok(coins1 >= 1 && coins1 <= 3, 'a small sale drops a coin or three: ' + coins1);
     const snapSale = await p.evaluate(() => window.__snap()); await settle(1000);
@@ -173,9 +174,16 @@ const WEIGHTED = [AUDIO.findIndex(l => l.startsWith('function weighted()')) + 1,
     await p.waitForFunction(n => DQ.weight.log.filter(x => x.type === 'sale').length > n, nSales, { timeout: 5000 });
     w = await W(); const last = await p.evaluate(() => DQ.weight.log.filter(x => x.type === 'sale').pop());
     assert.equal(last.band, 3, 'a big sale is the top band: ' + JSON.stringify(last)); assert.equal(last.drop, 8, 'eight coins');
-    await p.waitForFunction(() => document.querySelectorAll('.lw-coin').length >= 1, null, { timeout: 3000 }).catch(() => { throw new Error('coins in the air'); });
     const before2 = await p.evaluate(() => DQ.S.coins);
-    await p.locator('#view button[data-do="sell"][data-b="1"]:visible').first().click();
+    /* press the second sale in the same tick as the check that the coins are still falling, so a busy machine
+       cannot let them land between the two (a real click's pointerdown is what hurries them) */
+    const airborne = await p.evaluate(() => new Promise(done => { const t0 = performance.now();
+      const look = () => { const n = document.querySelectorAll('.lw-coin').length;
+        if (!n && performance.now() - t0 < 5000) return requestAnimationFrame(look);
+        const b = [...document.querySelectorAll('#view button[data-do="sell"][data-b="1"]')].find(e => e.offsetParent);
+        b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true })); b.click(); done(n); };
+      look(); }));
+    assert.ok(airborne >= 1, 'the coins were still falling at the second click');
     const after2 = await p.evaluate(() => [DQ.S.coins, DQ.weight.log.filter(x => x.type === 'sale').length]);
     assert.ok(after2[0] > before2, 'a second sale mid-effect sells at once');
     assert.ok(await p.evaluate(() => DQ.weight.stats.hurried) > w.stats.hurried, 'and the click finished the falling coins');
