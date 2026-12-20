@@ -4477,7 +4477,7 @@ html.calm .events .ev-result{animation:none}
 .combat-dps{display:block;font-size:var(--fs-meta);font-weight:var(--fw-strong);white-space:nowrap;font-variant-numeric:tabular-nums;margin:4px 0 8px;color:var(--text)}
 .village-standing{display:grid;grid-template-columns:auto minmax(120px,240px) 1fr;align-items:center;gap:12px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line2);flex:none;grid-column:1/-1}
 .village-standing .bar{height:8px}.village-standing small{font-size:var(--fs-meta)}
-.event-fullscreen{padding:20px;background:#07101aea}.event-fullscreen>.m-card.wide{width:min(1200px,100%);max-width:none;height:calc(100dvh - 40px);display:flex;flex-direction:column}.event-fullscreen .m-body{flex:1;min-height:0;display:flex}.encounter-moment{display:flex;flex-direction:column;flex:1;min-width:0}.event-panorama{background-image:linear-gradient(transparent,#101a2470),var(--event-scene);background-size:100% 100%,1280px 720px;background-repeat:no-repeat;background-position:center 65%;image-rendering:pixelated;min-height:120px;flex:1;max-height:45vh;border-radius:8px}.encounter-moment .events{flex:none;padding-top:12px}.encounter-moment .event,.encounter-moment .ev-result{margin:0}.encounter-moment .ev-t{font-size:var(--fs-h2)}.encounter-moment .ev-b>p{font-size:var(--fs-h3);max-width:75ch}.encounter-moment .ev-opts{display:flex;flex-wrap:wrap;gap:12px}.encounter-moment .ev-opt{flex:1;min-width:180px;min-height:64px}.event-fullscreen .m-act{margin-top:12px}
+.event-fullscreen{padding:20px;background:#07101aea}.event-fullscreen>.m-card.wide{width:min(1200px,100%);max-width:none;height:calc(var(--vh100,100dvh) - 40px);display:flex;flex-direction:column}.event-fullscreen .m-body{flex:1;min-height:0;display:flex}.encounter-moment{display:flex;flex-direction:column;flex:1;min-width:0}.event-panorama{background-image:linear-gradient(transparent,#101a2470),var(--event-scene);background-size:100% 100%,1280px 720px;background-repeat:no-repeat;background-position:center 65%;image-rendering:pixelated;min-height:120px;flex:1;max-height:calc(var(--vh,1vh) * 45);border-radius:8px}.encounter-moment .events{flex:none;padding-top:12px}.encounter-moment .event,.encounter-moment .ev-result{margin:0}.encounter-moment .ev-t{font-size:var(--fs-h2)}.encounter-moment .ev-b>p{font-size:var(--fs-h3);max-width:75ch}.encounter-moment .ev-opts{display:flex;flex-wrap:wrap;gap:12px}.encounter-moment .ev-opt{flex:1;min-width:180px;min-height:64px}.event-fullscreen .m-act{margin-top:12px}
  .workspace-focus>.activity-stage{display:flex;flex-direction:column;min-height:0;max-height:100%;position:static}
  .workspace-focus>.activity-stage>.activity-scene{height:168px;min-height:168px;flex:0 0 168px}
  .workspace-focus>.activity-stage>.activity-scene.fish{height:208px;min-height:208px;flex-basis:208px}
@@ -4500,7 +4500,7 @@ html.calm .events .ev-result{animation:none}
  .magic-runes .activity-stage{display:flex;flex-direction:column;padding:0;min-height:0;height:100%;max-height:100%;overflow:hidden}
  /* the Runes scene is as tall as every other work scene (28 Nov 2026: it was squeezed to a thin strip under a tall
     caption, cutting the hero's head off); the caption scrolls inside instead, as on the other activity pages */
- .magic-runes .activity-scene{flex:0 0 auto;height:clamp(110px,22vh,220px)!important;min-height:100px!important}
+ .magic-runes .activity-scene{flex:0 0 auto;height:clamp(110px,calc(var(--vh,1vh) * 22),220px)!important;min-height:100px!important}
  .magic-runes .activity-caption{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px}
 @media (max-height:800px) {
  .magic-runes .activity-scene{height:168px!important;min-height:168px!important}
@@ -6185,7 +6185,7 @@ html.short .combat-equipped h3{justify-content:flex-start;gap:6px}html.short .mu
 #view .magic-spell-choices .spell:disabled small{color:var(--ink)}
 
 /* Keep Wren's decision in the scene, with room to read even on a short phone. */
-.modal.op-arrival .m-card{width:min(1140px,100%);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+.modal.op-arrival .m-card{width:min(1140px,100%);max-height:calc(var(--vh100,100dvh) - 24px);overflow:auto;overscroll-behavior:contain}
 .modal.op-arrival :is(.story-choice,.story-controls .btn){min-height:44px}
 .modal.op-arrival .story-conversation .story-line{font-size:var(--fs-read);line-height:var(--lh-body)}
 
@@ -6199,7 +6199,7 @@ html.short .combat-equipped h3{justify-content:flex-start;gap:6px}html.short .mu
 #view .illustrated-card[data-a="fish"] .choice-art{position:relative}
 #view .illustrated-card[data-a="fish"] .choice-art img{position:absolute;inset:50% auto auto 50%;translate:-50% -50%}
 
-.lw-dd-list{max-width:calc(100vw - 12px);overflow:auto;overscroll-behavior:contain}
+.lw-dd-list{max-width:calc(var(--vw100,100vw) - 12px);overflow:auto;overscroll-behavior:contain}
 .lw-dd-opt span{min-width:0}
 .lw-dd-opt :is(b,small){overflow-wrap:anywhere}
 
@@ -6321,9 +6321,9 @@ html.short .combat-equipped h3{justify-content:flex-start;gap:6px}html.short .mu
 .skill-depth-path .skill-decision{border-inline-start-color:#cd9b32}
 .skill-depth-path b,.skill-depth-path span{display:block}
 .modal .m-card.wide:has(.skill-depth-path) {
-  width: min(68rem, 94vw);
-  max-width: 94vw;
-  max-height: 94vh;
+  width: min(68rem, calc(var(--vw100,100vw) * .94));
+  max-width: calc(var(--vw100,100vw) * .94);
+  max-height: calc(var(--vh100,100vh) * .94);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
@@ -7220,7 +7220,7 @@ html.calm .fv-tips{animation:none}
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
    the "it waited for you" label and the unavailable-choice reason. Motion is opacity/translate only, off when calm. */
 .modal.event-fullscreen.world-moment{padding:0}
-.modal.event-fullscreen.world-moment>.m-card.wide{width:100%;height:var(--vh100,100dvh);max-height:none;border-radius:0;border:0;padding:20px clamp(16px,4vw,56px)}
+.modal.event-fullscreen.world-moment>.m-card.wide{width:100%;height:var(--vh100,100dvh);max-height:none;border-radius:0;border:0;padding:20px clamp(16px,calc(var(--vw100,100vw) * .04),56px)}
 .world-moment .event-panorama{max-height:none;min-height:180px}
 .world-moment .encounter-moment .events{max-width:1200px;width:100%;margin:0 auto}
 .world-moment .m-act{max-width:1200px;width:100%;margin-left:auto;margin-right:auto}

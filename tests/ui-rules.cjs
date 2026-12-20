@@ -9,7 +9,7 @@
    R5  no visible text under 14px in the 1920 design (desktop; raised from 13 on 5 Dec 2026, legible lettering)
    R6  sprites at whole-number scales (the Village town scene is the one exception)
    R7  wording: no "Bring along", no reputation, no Strength skill
-   Static: R8 no raw vh/vw lengths in css/hearthside.css outside phone rules. */
+   Static: R8 no raw vh/vw lengths in any stylesheet outside phone rules. */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/index.html';
@@ -18,17 +18,12 @@ const FACES = /cinzel|alegreya|vollkorn|medievalsharp|silkscreen|jersey|pixelify
 const problems = [];
 const bad = (rule, where, what) => problems.push(`${rule} ${where}: ${what}`);
 
-/* R8: static CSS check */
-{
-  const css = fs.readFileSync(path.join(__dirname, '../css/hearthside.css'), 'utf8');
-  /* the check covers what was css/style.css before the sheets were folded together (20 Dec 2026), as it always has */
-  const all = css.split('\n'), from = all.findIndex(l => l.includes('formerly css/style.css')), to = all.findIndex(l => l.includes('formerly css/motion.css'));
-  let depth = 0, phone = 0; const lines = all.slice(0, to);
-  lines.forEach((ln, i) => { if (i < from) return;
-    if (/@media[^{]*max-width:\s*(860|600|480|420|390)px/.test(ln)) phone = depth + 1;
+/* R8: static CSS check: no raw vh/vw lengths in any sheet (the page is zoomed, so they come from --vh/--vh100/--vw100) */
+for (const f of fs.readdirSync(path.join(__dirname, '../css')).filter(f => f.endsWith('.css'))) {
+  const lines = fs.readFileSync(path.join(__dirname, '../css', f), 'utf8').split('\n');
+  lines.forEach((ln, i) => {
     const hits = ln.replace(/var\([^)]*\)/g, '').match(/[\d.]+(vh|vw|dvh|svh)\b/g);
-    if (hits && !phone) bad('R8', `css/hearthside.css:${i + 1}`, hits.join(' '));
-    for (const ch of ln) { if (ch === '{') depth++; else if (ch === '}') { depth--; if (phone && depth < phone) phone = 0; } }
+    if (hits) bad('R8', `css/${f}:${i + 1}`, hits.join(' '));
   });
 }
 
