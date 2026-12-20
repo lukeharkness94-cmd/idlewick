@@ -161,7 +161,7 @@
 #view .forge-kind{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:8px;border:1px solid #9aa0a6;background:#f6f6f3;text-align:left;color:var(--ink)}
 #view .forge-kind.on{background:var(--nav-on);box-shadow:inset 0 0 0 2px #4d7394}
 #view .forge-kind>span:last-child{display:flex;flex-direction:column;min-width:0}
-#view .forge-kind b{font:600 var(--fs-label)/1.25 var(--f-body)}
+#view .forge-kind b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
 #view .forge-kind small{font-size:var(--fs-meta);color:var(--mute)}
 #view .forge-kind-pic{flex:none;width:76px;height:76px;display:grid;place-items:center;border-radius:8px;background:var(--ground)}
 #view .forge-kind-pic img{width:64px;height:64px;image-rendering:pixelated}
@@ -194,7 +194,7 @@
 :root:root:root:root:root #view .forge-hit-bot{top:50%!important}
 #view .forge-hit span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #view .forge-hit:focus-visible{outline:3px solid #a9c8e2;outline-offset:2px}
-#view .forge-name{color:#ecebe6;font:600 var(--fs-read)/1.25 var(--f-body);text-align:center;text-shadow:0 1px 0 #000}
+#view .forge-name{color:#ecebe6;font:var(--fw-strong) var(--fs-read)/var(--lh-snug) var(--f-body);text-align:center;text-shadow:0 1px 0 #000}
 /* the build: the blank glows, the head is beaten out, the handle and finish go on; each strike jolts the anvil */
 :root:root:root:root #view .forge-piece[data-stage="b1"] .fp-sh{opacity:1;filter:brightness(0) invert(.55) sepia(1) saturate(6) hue-rotate(-12deg) drop-shadow(0 0 10px #f08030)!important}
 :root:root:root:root #view .forge-piece[data-stage="b2"] .fp-sh-bot{opacity:.5}
@@ -209,7 +209,7 @@ html.calm #view .forge-rig.strike{animation:none}
 /* the card of choices */
 #view .forge-picker{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;padding:12px;border-radius:12px;background:#ececea;box-shadow:inset 0 0 0 1px #b9bdc2}
 #view .forge-tabs{display:flex;gap:8px;flex:none}
-#view .forge-tab{flex:1;padding:6px 10px;border-radius:8px;border:1px solid #9aa0a6;background:#f6f6f3;color:var(--ink);font:500 var(--fs-ctl)/1.2 var(--f-body)}
+#view .forge-tab{flex:1;padding:6px 10px;border-radius:8px;border:1px solid #9aa0a6;background:#f6f6f3;color:var(--ink);font:var(--fw-regular) var(--fs-ctl)/var(--lh-snug) var(--f-body)}
 #view .forge-tab.on{background:var(--nav-on);box-shadow:inset 0 0 0 2px #4d7394}
 #view .forge-opts{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding:8px;margin:-8px}
 #view .forge-opt{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:8px;border:1px solid #9aa0a6;background:#f6f6f3;color:var(--ink);text-align:left;flex:none}
@@ -217,25 +217,25 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .forge-opt-pic{flex:none;width:60px;height:60px;display:grid;place-items:center;border-radius:8px;background:var(--ground)}
 #view .forge-opt-pic img{width:48px;height:48px;image-rendering:pixelated}
 #view .forge-opt-txt{display:flex;flex-direction:column;min-width:0}
-#view .forge-opt-txt b{font:600 var(--fs-label)/1.25 var(--f-body)}
+#view .forge-opt-txt b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
 #view .forge-opt-txt small{font-size:var(--fs-meta);color:var(--mute)}
 #view .forge-opt-txt small.ok{color:#245a1e}
 #view .forge-opt-txt small.no{color:#8a2a1e}
 :root:root:root:root #view .forge-opt.locked{background:var(--ground)!important;box-shadow:none!important;border-style:dashed!important;color:#5d646b!important;cursor:default}
 :root:root:root:root #view .forge-opt.locked img{filter:grayscale(1)!important;opacity:.65}
-#view .forge-sub{margin:4px 0 0;font:600 var(--fs-tag)/1.2 var(--f-body);text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
-#view .forge-note{text-transform:none;letter-spacing:0;font-weight:400;font-size:var(--fs-body)}
+#view .forge-sub{margin:4px 0 0;font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-body);text-transform:uppercase;letter-spacing:var(--ls-caps);color:var(--mute)}
+#view .forge-note{text-transform:none;letter-spacing:0;font-weight:var(--fw-regular);font-size:var(--fs-body)}
 #view .forge-numbers{list-style:none;margin:2px 0 0;padding:8px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:4px 16px;border-radius:8px;background:var(--ground)}
 #view .forge-numbers li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:var(--fs-body)}
 #view .forge-numbers li span{color:var(--mute)}
 #view .forge-numbers li span::after{content:":"}
-#view .forge-numbers li b{font-weight:600}
+#view .forge-numbers li b{font-weight:var(--fw-strong)}
 #view .forge-numbers em{font-style:normal;font-size:var(--fs-meta);padding:0 6px;border-radius:4px}
 #view .forge-numbers em.up{background:#d6ecd0;color:#245a1e}
 #view .forge-numbers em.down{background:#f3d6d2;color:#7a2219}
 /* Pass 2: the best comparison and the wield level in one line, the rest behind Compare all stats */
 #view .forge-sum{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:2px 0 0}
-#view .forge-best{margin:0;font-size:var(--fs-body);font-weight:600;color:#245a1e}
+#view .forge-best{margin:0;font-size:var(--fs-body);font-weight:var(--fw-strong);color:#245a1e}
 #view .forge-best.down{color:#7a2219}
 #view .forge-cmp{gap:6px}
 #view .forge-cmp .td-caret{font-size:var(--fs-tag)}
@@ -273,7 +273,7 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .tc-buy>.btn{flex:1 0 auto;white-space:nowrap;justify-content:center}
 /* Pass 4: a tool's shortfall sits on its own line above its Buy button */
 #view .shop-detail-actions .shop-action:has(>.shop-short){flex-wrap:wrap}
-#view .shop-action>.shop-short{flex:1 0 100%;font-size:var(--fs-body);color:#8a2c22;font-weight:600}
+#view .shop-action>.shop-short{flex:1 0 100%;font-size:var(--fs-body);color:#8a2c22;font-weight:var(--fw-strong)}
 #view .shop-detail-actions:has(.shop-short) .shop-quantity-slot:empty{display:none}
 #view .shop-detail-actions .shop-action:has(>.shop-short){height:auto!important;min-height:0!important;row-gap:6px}
 /* the field guide's tiles are cards: the name is Rubik 16 on one line (Logical type), not the control's 18 */
@@ -302,7 +302,7 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .ys-pic>img{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 #view .ys-shadow{filter:brightness(0);opacity:.2}
 :root:root:root:root:root #view .ys-hit{position:absolute!important;display:grid!important;place-items:end center!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;translate:none!important;transform:none!important;cursor:var(--cur-hand,pointer)}
-:root:root:root:root:root #view .ys-hit>span{opacity:0;padding:2px 8px;border-radius:8px;background:#f6f6f3;color:var(--ink);font:500 var(--fs-tag)/1.3 var(--f-body);translate:0 50%}
+:root:root:root:root:root #view .ys-hit>span{opacity:0;padding:2px 8px;border-radius:8px;background:#f6f6f3;color:var(--ink);font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-body);translate:0 50%}
 :root:root:root:root:root #view .ys-hit:is(:hover,:focus-visible)>span,:root:root:root:root:root #view .ys-hit.on>span{opacity:1}
 :root:root:root:root:root #view .ys-hit.on{box-shadow:inset 0 0 0 2px #4d7394!important;background:rgb(169 200 226 / .16)!important}
 :root:root:root:root:root #view .ys-hit:hover:not(.on){box-shadow:inset 0 0 0 2px rgb(77 115 148 / .45)!important}
@@ -310,10 +310,10 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .yard-picker .forge-tab{flex:1 1 auto;white-space:nowrap}
 #view .yard-picker .forge-opts{display:flex;flex-direction:column;gap:8px}
 #view .yard-picker .forge-opt-pic img{width:48px;height:48px}
-#view .yard-picker .forge-opt-txt b small{font-weight:400;color:var(--mute)}
+#view .yard-picker .forge-opt-txt b small{font-weight:var(--fw-regular);color:var(--mute)}
 #view .yard-count{margin:0;font-size:var(--fs-label)}
 #view .yard-fit{display:flex;justify-content:flex-end}
-#view .yard-done{font:500 var(--fs-label)/1.3 var(--f-body);color:#245a1e}
-#view .yard-gate{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;background:#f3e3d6;color:#7a2a1e;font:500 var(--fs-label)/1.3 var(--f-body)}
+#view .yard-done{font:var(--fw-regular) var(--fs-label)/var(--lh-snug) var(--f-body);color:#245a1e}
+#view .yard-gate{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;background:#f3e3d6;color:#7a2a1e;font:var(--fw-regular) var(--fs-label)/var(--lh-snug) var(--f-body)}
 #view .yard-gate .bar{flex:0 0 200px}
 #view .yard-opens{margin:0;font-size:var(--fs-body)}

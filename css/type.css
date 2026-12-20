@@ -26,3 +26,12 @@
 @property --fs-label{syntax:'<length>';inherits:false;initial-value:16px}
 @property --fs-body{syntax:'<length>';inherits:false;initial-value:16px}
 :root{--fs-tag:14px;--fs-meta:14px;--fs-label:16px;--fs-body:16px;--fs-ctl:18px;--fs-read:18px;--fs-h3:20px;--fs-h2:24px;--fs-h1:32px;--fs-display:32px;--fs-hero:40px;--fs-big:48px;--fs-title:76px;--fs-title-phone:52px}
+
+/* One set of line-heights, weights and letter-spacing (owner, 20 Dec 2026, polish sweep step 4: "4 line-heights, 3
+   weights"). Line-heights: tight 1.1 (headings, chips, counts), snug 1.25 (controls, labels), body 1.4 (sentences,
+   tooltips), read 1.5 (stories, letters); 0 stays for boxes that hold only a picture, and a few pixel heights that line a
+   box up with its picture stay as they are. Weights: regular 400; strong 600 (counts, emphasis, card names, controls);
+   700 only for Jersey-style headings (Jersey 15 has one face, so nothing in css/ asks for it today). Letter-spacing: none,
+   or caps .08em for small capital section labels. */
+:root{--lh-tight:1.1;--lh-snug:1.25;--lh-body:1.4;--lh-read:1.5;--fw-regular:400;--fw-strong:600;--fw-heading:700;--ls-caps:.08em}
+b,strong{font-weight:var(--fw-strong)}

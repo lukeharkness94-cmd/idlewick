@@ -4,13 +4,13 @@
 @layer rollout{
 /* the return button on the slate page bar (owner, 18 Dec 2026): a pale outlined navigation chip, readable at rest,
    on hover, pressed and with a keyboard ring that shows on the slate */
-:root #pagebar .returnbar [data-do="routeback"]{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px 4px 8px!important;background:#f6f6f3!important;color:#22262b!important;border:1px solid #5b6774!important;border-radius:8px!important;box-shadow:0 2px 0 rgba(20,24,28,.35)!important;font:500 var(--fs-body)/1.1 var(--f-body)!important;opacity:1!important}
+:root #pagebar .returnbar [data-do="routeback"]{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px 4px 8px!important;background:#f6f6f3!important;color:#22262b!important;border:1px solid #5b6774!important;border-radius:8px!important;box-shadow:0 2px 0 rgba(20,24,28,.35)!important;font:var(--fw-regular) var(--fs-body)/var(--lh-tight) var(--f-body)!important;opacity:1!important}
 :root #pagebar .returnbar [data-do="routeback"] span{color:inherit!important}
 :root #pagebar .returnbar [data-do="routeback"]:hover{background:#dfe9f2!important;border-color:#3e5a73!important}
 :root #pagebar .returnbar [data-do="routeback"]:active{background:#cddcea!important;box-shadow:0 1px 0 rgba(20,24,28,.35)!important}
 :root #pagebar .returnbar [data-do="routeback"]:focus-visible{outline:3px solid #f3d58a!important;outline-offset:2px!important}
 :root:root .skill-route[data-ui-role],:root:root .skill-route{display:inline-flex!important;align-items:center!important;gap:8px!important;max-width:100%!important;width:auto!important;min-width:40px!important;min-height:40px!important;padding:5px 7px!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#315c78!important;white-space:normal!important}
-:root:root .skill-route .route-label{display:inline!important;font-size:var(--fs-tag)!important;line-height:1.2!important}
+:root:root .skill-route .route-label{display:inline!important;font-size:var(--fs-tag)!important;line-height:var(--lh-snug)!important}
 :root:root .skill-route :is(img,.ic){flex:none!important;filter:drop-shadow(0 2px 1px #172b3b66)}
 :root:root .skill-route:hover:not(:disabled){background:#bcd5e255!important;box-shadow:none!important}
 :root:root .skill-route:focus-visible{outline:3px solid var(--ui-focus)!important;outline-offset:2px!important}
@@ -41,7 +41,7 @@
 :root:root #view .lr-study>.lr-cats>.lr-cat{position:relative;padding-left:58px!important;min-height:86px!important}
 :root:root #view .tier-emblem{position:absolute;left:8px;top:14px;width:40px;height:40px}
 :root:root #view .tier-emblem img{width:40px;height:40px;image-rendering:pixelated}
-:root:root #view .tier-emblem b{position:absolute;right:-2px;bottom:-6px;padding:0 3px;font:var(--fs-tag)/1.3 var(--f-body);color:#fff;background:#3a5968;border-radius:3px}
+:root:root #view .tier-emblem b{position:absolute;right:-2px;bottom:-6px;padding:0 3px;font:var(--fs-tag)/var(--lh-snug) var(--f-body);color:#fff;background:#3a5968;border-radius:3px}
 :root.lw-1600 #view .lr-study>.study-desk,:root.ui-enlarged #view .lr-study>.study-desk{grid-template-columns:minmax(0,1fr)}
 :root.lw-1600 #view .study-desk>.study-slots,:root.ui-enlarged #view .study-desk>.study-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px!important}
 :root.lw-1600 #view .study-desk>.study-slots>.lr-label,:root.ui-enlarged #view .study-desk>.study-slots>.lr-label{grid-column:1/-1}

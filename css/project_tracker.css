@@ -4,8 +4,8 @@
 @layer refinements{
 :root[data-project-tracker][data-project-tracker] :is(aside.sidebar,#hud,#pagebar:not(:empty)){
 background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!important;border-radius:10px!important}
-:root[data-project-tracker][data-project-tracker] :is(#hud,.sidebar) :is(.dk-n,.now-go b,.tnav>span,.h-name b,.combat-entry span,.dk-group){font-family:Rubik,sans-serif!important;letter-spacing:0!important;font-weight:500!important}
-:root[data-project-tracker][data-project-tracker] .sidebar .dk-group{letter-spacing:1.7px!important;color:#d3dee9!important;opacity:1!important;font-size:14px!important}
+:root[data-project-tracker][data-project-tracker] :is(#hud,.sidebar) :is(.dk-n,.now-go b,.tnav>span,.h-name b,.combat-entry span,.dk-group){font-family:Rubik,sans-serif!important;letter-spacing:0!important;font-weight:var(--fw-regular)!important}
+:root[data-project-tracker][data-project-tracker] .sidebar .dk-group{letter-spacing:var(--ls-caps)!important;color:#d3dee9!important;opacity:1!important;font-size:14px!important}
 :root[data-project-tracker][data-project-tracker] .sidebar :is(.dk-n,.combat-entry span){font-size:var(--fs-read)!important}
 :root[data-project-tracker][data-project-tracker] .sidebar :is(.dk,.combat-entry) .bar{height:3px!important;background:#202f4070!important;border:0!important;box-shadow:none!important}
 :root[data-project-tracker][data-project-tracker] .sidebar .dk.locked{opacity:.75!important}
@@ -13,15 +13,15 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root[data-project-tracker][data-project-tracker] .sidebar .dk.working{box-shadow:inset 4px 0 #72b380!important}
 :root[data-project-tracker][data-project-tracker] .now{background:#273745!important;box-shadow:inset 0 0 0 1px #8095a861!important}
 :root[data-project-tracker][data-project-tracker] #view :is(.activity-choices,.lr-cats,.activity-stage){background:#e9edf0!important;box-shadow:none!important;border-radius:11px!important}
-:root[data-project-tracker][data-project-tracker] .lr-flow .page-ribbon{font:650 23px Rubik!important;background:transparent!important;box-shadow:none!important;color:#253646!important;padding:0!important;border:0!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .page-ribbon{font:var(--fw-strong) 23px Rubik!important;background:transparent!important;box-shadow:none!important;color:#253646!important;padding:0!important;border:0!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-choices{gap:7px!important;padding:3px 2px 10px!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card{background:#fcfcfa!important;box-shadow:inset 0 0 0 1px #bdc8cf,0 2px #26354118!important;outline:0!important;border-radius:8px!important;border:0!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.selected{box-shadow:inset 0 0 0 2px #426888,inset 6px 0 0 #426888!important;background:#d8eafb!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.active{box-shadow:inset 0 0 0 2px #528664,inset 6px 0 #528664!important;background:#e3f1e3!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card:hover{box-shadow:inset 0 0 0 2px #6689a3!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.locked{background:#dde3e7!important;box-shadow:none!important}
-:root[data-project-tracker][data-project-tracker] .lr-flow .activity-controls h2{font:bold 27px Rubik!important}
-:root[data-project-tracker][data-project-tracker] .lr-flow .activity-actions .btn{font:550 18px Rubik!important;border:0!important;box-shadow:inset 0 0 0 1px #93a2ab,0 2px #293d4b26!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .activity-controls h2{font:var(--fw-strong) 27px Rubik!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .activity-actions .btn{font:var(--fw-strong) 18px Rubik!important;border:0!important;box-shadow:inset 0 0 0 1px #93a2ab,0 2px #293d4b26!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-actions .btn.primary{background:#83bd81!important;box-shadow:inset 0 0 0 1px #386c47,0 3px #426947!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-stage.working .task-primary{background:#354d60!important;color:white!important;box-shadow:0 3px #1e303f!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-stage.working .task-primary:before{content:'';width:10px;height:10px;border-radius:2px;background:#e4eaf0;margin-right:5px}
@@ -30,41 +30,41 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-choices .muse-idle-note{order:9!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-stage>.activity-under{gap:12px!important;max-height:100%!important;overflow:auto!important;scrollbar-width:thin}
 :root[data-project-tracker][data-project-tracker] .lr-list .rw-uses{display:flex!important;flex-direction:column;align-items:stretch!important;background:#fafbfb!important;border:1px solid #ccd5db!important;border-radius:9px!important;padding:14px 16px!important;gap:8px!important}
-:root[data-project-tracker][data-project-tracker] .lr-list .rw-uses:before{content:'Uses';color:#283e50;font:600 18px Rubik}
+:root[data-project-tracker][data-project-tracker] .lr-list .rw-uses:before{content:'Uses';color:#283e50;font:var(--fw-strong) 18px Rubik}
 :root[data-project-tracker][data-project-tracker] .rw-uses li{align-items:center!important}
-:root[data-project-tracker][data-project-tracker] .rw-uses .linkish{background:#e6eef5!important;box-shadow:none!important;color:#254761!important;font:550 16px Rubik!important;padding:5px 12px!important}
+:root[data-project-tracker][data-project-tracker] .rw-uses .linkish{background:#e6eef5!important;box-shadow:none!important;color:#254761!important;font:var(--fw-strong) 16px Rubik!important;padding:5px 12px!important}
 .rw-hide,#rw-strip[hidden]{display:none!important}
-:root .rw-btn{display:inline-flex!important;gap:8px!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:6px!important;font:500 16px Rubik,sans-serif!important;padding:7px 9px!important;color:inherit!important;text-align:left!important;white-space:nowrap!important;flex:none!important;min-width:0!important;min-height:0!important;height:auto!important;letter-spacing:0!important}
+:root .rw-btn{display:inline-flex!important;gap:8px!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:6px!important;font:var(--fw-regular) 16px Rubik,sans-serif!important;padding:7px 9px!important;color:inherit!important;text-align:left!important;white-space:nowrap!important;flex:none!important;min-width:0!important;min-height:0!important;height:auto!important;letter-spacing:0!important}
 :root .rw-btn:hover,:root .rw-btn:focus-visible{background:#b6cde54d!important;box-shadow:inset 0 0 0 1px #8cabc3!important}
 :root .rw-btn:focus-visible,.rw-search input:focus{outline:2px solid #70a9d8!important}
 :root .rw-btn *{pointer-events:none}
 :root .rw-pix{image-rendering:pixelated;object-fit:contain;flex:none}
 :root .rw-search{display:flex;flex-wrap:wrap;align-items:stretch;gap:5px;flex:none;margin:0 0 3px}
-:root .rw-search input{font:400 16px Rubik!important;min-width:min(100%,var(--rw-min,9.4em))!important;flex:1 1 var(--rw-min,9.4em);color:#263540!important;border:1px solid #aab9c6!important;border-radius:6px!important;padding:7px 9px!important;background:white!important;height:39px!important}
+:root .rw-search input{font:var(--fw-regular) 16px Rubik!important;min-width:min(100%,var(--rw-min,9.4em))!important;flex:1 1 var(--rw-min,9.4em);color:#263540!important;border:1px solid #aab9c6!important;border-radius:6px!important;padding:7px 9px!important;background:white!important;height:39px!important}
 :root .rw-search .rw-acts{display:flex;gap:inherit;flex:none;margin-left:auto}
 :root .rw-search .rw-btn{flex:none;padding:6px 8px!important;color:#344c5d!important;background:#d7dfe5!important;font-size:var(--fs-body)!important}
 :root .rw-search .rw-btn[aria-pressed=true]{background:#395a73!important;color:white!important}
 :root .rw-empty{padding:12px;color:#263a48}
 :root .rw-empty button{color:#365e83!important;text-decoration:underline}
-:root .rw-progress{background:#fff!important;box-shadow:inset 0 0 0 1px #ccd5db!important;border-radius:9px;padding:12px 17px 15px;flex:none;color:#243d50;font:400 16px Rubik}
+:root .rw-progress{background:#fff!important;box-shadow:inset 0 0 0 1px #ccd5db!important;border-radius:9px;padding:12px 17px 15px;flex:none;color:#243d50;font:var(--fw-regular) 16px Rubik}
 .rw-skillname,.rw-xptxt{display:flex;align-items:center;gap:10px}
-:root .rw-skillname strong{font:600 20px Rubik!important}
-:root .rw-skillname strong b{font:500 16px Rubik;color:#486a83;margin-left:5px}
+:root .rw-skillname strong{font:var(--fw-strong) 20px Rubik!important}
+:root .rw-skillname strong b{font:var(--fw-regular) 16px Rubik;color:#486a83;margin-left:5px}
 :root .rw-skillname button{margin-left:auto;color:#315f83!important}
 .rw-track{height:9px;background:#d8e2ec;border-radius:6px;margin:9px 0;overflow:hidden}
 .rw-track i{background:#497fa7;height:100%;display:block}
 .rw-xptxt{justify-content:space-between;color:#415871}
-.rw-perkline{display:block;margin-top:6px;color:#415871;font-size:var(--fs-meta);line-height:1.35}
+.rw-perkline{display:block;margin-top:6px;color:#415871;font-size:var(--fs-meta);line-height:var(--lh-body)}
 .rw-perkline[hidden]{display:none}
-:root #rw-strip{display:flex;gap:12px;align-items:center;flex:0 0 auto;min-width:0;position:relative;z-index:25;background:#edf1f3;color:#273d4c;border-radius:9px;padding:6px 14px;font:400 16px Rubik;box-shadow:0 1px 3px #10243842}
+:root #rw-strip{display:flex;gap:12px;align-items:center;flex:0 0 auto;min-width:0;position:relative;z-index:25;background:#edf1f3;color:#273d4c;border-radius:9px;padding:6px 14px;font:var(--fw-regular) 16px Rubik;box-shadow:0 1px 3px #10243842}
 :root .rw-open{background:#375774!important;color:white!important;padding:11px 16px!important;margin-left:auto!important}
 :root .rw-open:hover{background:#2e4861!important}
 :root .rw-open.green{background:#39684c!important}
 .rw-projectselect{position:relative;flex:none}
 :root .rw-title{padding:3px 8px!important;gap:13px!important}
 .rw-title span{display:flex;flex-direction:column;gap:1px}
-:root .rw-title small{font:500 14px Rubik!important;color:#496683!important}
-.rw-title b{font:600 18px Rubik}
+:root .rw-title small{font:var(--fw-regular) 14px Rubik!important;color:#496683!important}
+.rw-title b{font:var(--fw-strong) 18px Rubik}
 .rw-title em{font-style:normal;color:#5d7183}
 :root .rw-need{display:flex;align-items:center;flex:1 1 auto;gap:8px;max-width:340px;padding:6px 8px;border-radius:6px;background:#dfe7ed}
 :root .rw-btn.rw-source{width:34px!important;height:34px!important;padding:3px!important;background:#fff9!important;box-shadow:inset 0 0 0 1px #92a7b5!important}
@@ -72,7 +72,7 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 .rw-source :is(img,.ic,.pxi){width:24px!important;height:24px!important}
 .rw-stack{flex:1 1 auto;display:block;min-width:0}
 .rw-stack>span{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:16px}
-.rw-stack b{font-weight:550;font-variant-numeric:tabular-nums}
+.rw-stack b{font-weight:var(--fw-strong);font-variant-numeric:tabular-nums}
 .rw-stack i{display:block;height:5px;background:#becdd8;margin-top:6px;border-radius:8px;overflow:hidden}
 .rw-stack u{display:block;height:100%;background:#487ca3}
 :root .rw-need.met{background:#dcebdd!important;color:#275437!important}
@@ -92,9 +92,9 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 }
 :root[data-project-tracker][data-project-tracker] #view .rw-search input{outline-offset:0!important;box-shadow:none!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.active:not(.selected){background:#f5faf4!important;box-shadow:inset 4px 0 #51845d,inset 0 0 0 1px #95b69b!important}
-:root[data-project-tracker][data-project-tracker] .lr-list .rw-uses li>span{line-height:1.35!important}
-:root .rw-btn > b,:root .rw-title b{font-weight:600!important}
-:root .rw-need > .rw-stack > span{font-weight:500!important}
+:root[data-project-tracker][data-project-tracker] .lr-list .rw-uses li>span{line-height:var(--lh-body)!important}
+:root .rw-btn > b,:root .rw-title b{font-weight:var(--fw-strong)!important}
+:root .rw-need > .rw-stack > span{font-weight:var(--fw-regular)!important}
 }
 
 /* Measured from the approved screens (reference/*.json) and not in the supplied sheet: the top bar's places sit
@@ -102,7 +102,7 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 @layer refinements{
 @media(min-width:1301px){
 :root[data-project-tracker][data-project-tracker] #hud #topnav{gap:4px!important;justify-content:flex-start!important;align-self:center!important}
-:root[data-project-tracker][data-project-tracker] #hud #topnav>.tnav{height:46px!important;min-height:46px!important;letter-spacing:.01em!important}
+:root[data-project-tracker][data-project-tracker] #hud #topnav>.tnav{height:46px!important;min-height:46px!important;letter-spacing:0!important}
 }
 @media(min-width:1551px){:root[data-project-tracker][data-project-tracker] #hud #topnav>.tnav{gap:8px!important}}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-choices .page-ribbon{translate:none!important;gap:10px!important}

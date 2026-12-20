@@ -90,7 +90,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 .lock-pips{display:inline-flex;gap:3px;vertical-align:middle;margin-inline:4px}
 .lock-pips i{width:10px;height:10px;border-radius:2px;background:var(--ground);box-shadow:0 0 0 1px var(--ink)}
 .lock-pips i.on{background:var(--brass)}
-.thief-tabs .tab-lock{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-family:var(--f-body);font-size:var(--fs-tag);line-height:1;opacity:.85}
+.thief-tabs .tab-lock{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-family:var(--f-body);font-size:var(--fs-tag);line-height:var(--lh-tight);opacity:.85}
 
 /* The selected catch keeps its own art, from below the surface to the lift. */
 .activity-scene.fish .scene-target {

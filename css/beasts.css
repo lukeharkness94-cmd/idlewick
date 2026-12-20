@@ -17,7 +17,7 @@
 #view .capture-plan-row{display:grid;grid-template-columns:92px repeat(3,minmax(0,1fr));align-items:center;gap:4px;width:100%}
 #view .capture-plan-row .cp-stage{font-size:var(--fs-meta)}
 #view .capture-plan .capture-ans{min-width:0;justify-content:space-between}
-#view .capture-plan .capture-ans>i{font-weight:700;opacity:1}
+#view .capture-plan .capture-ans>i{font-weight:var(--fw-strong);opacity:1}
 #view .capture-plan .capture-ans.lk-yes>i{color:#2f6b2f}
 #view .capture-plan .capture-ans.lk-no>i{color:#9a3324}
 #view .capture-plan .capture-ans.lk-unk>i{color:inherit;opacity:.6}
