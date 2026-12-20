@@ -619,7 +619,7 @@ dated line to the history file.
   Supplies, Local supplies, Rare wares; Sell: Sell, Buy back), and on Skill upgrades a second column lists every skill
   that sells something in the rail's groups and order, with "N ready" or a lock (levels stay on the rail); then the
   shelf and its detail, where only the cards scroll. A skill not learned yet shows a lock and sells nothing, its tools
-  included. Every upgrade not yet bought is on its shelf in tier order; **bought upgrades leave the shelf**, and **each
+  included. Every upgrade not yet bought is on its shelf in tier order, the next three shown and the rest behind "+ N more as you grow" (`UI.SHOP_TIERS_SHOWN`; a tier you were sent to stays listed; owner, 19 Dec 2026); **bought upgrades leave the shelf**, and **each
   tier needs the one before it** (tools, workshop ranks, anvils and hammers: "need the previous upgrade to buy the
   next"; `DQ.toolPrevTier`). One switch, **Only what I can buy** (`settings.shopHideLocked`, off by default), hides what
   can't be bought yet. A card is green only when it can be bought, and otherwise says why in a few words ("Needs Bronze
@@ -653,14 +653,19 @@ dated line to the history file.
 - **Pop-ups** open at their top (`DQ.modal` focuses with `preventScroll`). **One notification hierarchy** (owner, 7 Dec
   2026: "Big moments get full pop-ups; everyday things get small side toasts; never a notification bar"; js/fx.js
   `DQ.NOTE_TIERS`, `tests/note-tiers.cjs`): every note has exactly one tier, the first row of the table its key matches.
-  **Big** is a closed list, one full-screen moment at a time (js/new_moment.js, showing the thing's own drawing): a skill
-  opens; a system opens (a feature, task planning, a Stage 2 system arriving with its level); the first time you meet a
+  **Big** is a closed list, one full-screen moment at a time (js/new_moment.js, showing the thing's own drawing), and
+  unlock moments that land together wait at least three minutes after the last one began (`DQ.MOMENT_GAP_MS`; a road
+  or a moment you walked to never waits; owner, 19 Dec 2026): a skill
+  opens; a system opens (a feature, a Stage 2 system arriving with its level; Task planning, the Trial tower, Housing and
+  Workers are toasts, owner 19 Dec 2026); the first time you meet a
   system (the field guide's first entry); a road opens (a boss beaten, a grand opening); a main or town-closing quest
   finished (a main quest's story scene is its moment); every quest done; a legend, a named weapon or a rare curio found
-  for the first time; a companion gained (caught or hatched). **Toast**: everyday news rises at the side (levels,
-  milestones included, quests ready, new and done, mini-bosses, defeats, a stopped task, achievements, field-guide ranks,
+  for the first time; a companion gained (caught or hatched). **Toast**: everyday news rises at the side (a level that opens something to do, make or catch, and milestones 10, 25,
+  50, 75, 90 and 99; any other level goes to the bell and the rail bar's pop, and a skill's small perks are never
+  announced, the progress card above Uses showing one running "Perks so far" line instead; owner, 19 Dec 2026; quests ready, new and done, mini-bosses, defeats, a stopped task, achievements, field-guide ranks,
   finds, eggs, world events, spot events): one on screen, at most three per burst, each gone after `DQ.NOTE_TTL`, none
-  over the Combat page in a fight, and on Combat they rise above the tray under the stage, never over Food (`tests/live-notes.cjs`; owner, 19 Dec 2026). **Log**: the bell only (worker jobs, furniture, rumours, bait
+  over the Combat page in a fight, and on Combat they rise above the tray under the stage, never over Food (`tests/live-notes.cjs`; owner, 19 Dec 2026). **Log**: the bell only (a stopped task, whose reason sits on the Now card as "Stopped" with Resume or a route to what
+  is missing; worker jobs, furniture, rumours, bait
   and read hints, museum entries, loot). One act is one treatment (`DQ.foldNotes`): a quest hand-in that teaches a
   skill, levels it and finishes the quest shows its biggest note (or its story scene) and the rest go quietly to the
   bell. Time away raises nothing on screen: every note goes to the bell, Welcome Back lists them (`sum.awayNotes`), and
@@ -790,9 +795,12 @@ dated line to the history file.
   quest giver leaves one on the desk in their voice (`D.FOLK_LETTERS`), a tip true for the save when written or
   gossip; none in the first 20 minutes of play, then at most one per 45–90 minutes of visible play, at most three
   waiting; opened on parchment, kept under Letters in the Journal. "Nearly there" once every skill is open, and the Before <boss>
-  checklist when it applies. After First Steps and Grubnash, Home's Goal Board holds the suggestion, the pin and a
-  long-term track the player picks (owner, 13 Dec 2026, review A4) with the Long-term dropdown: Trophy Hall (the
-  default), Achievements, Museum wings, Beasts kept or Creatures met, each its live count from the save and a button to
+  checklist when it applies. Home always shows one concrete step (owner, 19 Dec 2026, polish sweep): "Next step", the step, one line on why it
+  matters, its green button and, where there is another way forward, "Something else", which swaps between the road's
+  step and the town's restoration (`S.homeAlt`), never to nothing. From First Steps' hand-in the board's tracks sit
+  beneath it: the pin and a long-term track the player picks (owner, 13 Dec 2026, review A4) with the Long-term
+  dropdown: Restore <town> (the default until the town you stand in is restored), Trophy Hall (the default after
+  that), Achievements, Museum wings, Beasts kept or Creatures met, each its live count from the save and a button to
   its page, saved in `S.goalLong` (`js/hearthside.js`); a new track needs a real count. **Village**: town scene with always-visible site signs, each its colour and one word (a click on a sign picks its site, and the Needs, Give, Finish and Restored counts under the scene show the next site in that state): Finish (green, site
   glows), Give (blue, the item you can hand in), Needs (no backing: the missing item greyed with a dark outline, a lock if never found),
   Restored (a plain label on a finished site; owner, 16 Dec 2026); standing appears once in the map header.
@@ -1069,7 +1077,7 @@ dated line to the history file.
   capstone, written into `D.UNL`; effects go only through `DQ.extraXp`, `DQ.extraSpeed`, `DQ.dblChance`, `DQ.fx`,
   `DQ.researchRate`, `DQ.brew`. Flourishes (`D.FLOURISH`) repeat an action's XP and output, never in forecasts or for
   burnt food. `NO_PERKS=1` boss sims must match the default.
-- **Field guide** (`js/guide_materials.js`, `js/mastery.js`; chapters and sections owner 7 Dec 2026, `js/guide_sections.js`, docs/field-guide-plan.md, `tests/guide-sections.cjs`): the rail lists chapters only (Creatures as one chapter, regions as chips inside it and the gathering chapters); each chapter has one kind of section (creatures by family with Legends for bosses and challengers, fish by habitat, trees by tier, rocks by kind, recipes by use as on the skill's page, practice by style or course), every entry in exactly one; chapters, sections and region chips count things met (the bar) and entries filled; a section's undiscovered fold into one "N still to discover here" row led by the next one or two you can meet now; near its next entry is a brass ring, not words; filters are only the region chips, Near completion, Undiscovered and a search that never matches an unmet name, and Clear resets them; a Next up strip of at most five things you can do now leads to the activity, with no pop-up or badge. a creature's full page shows it large and by itself on the
+- **Field guide** (`js/guide_materials.js`, `js/mastery.js`; chapters and sections owner 7 Dec 2026, `js/guide_sections.js`, docs/field-guide-plan.md, `tests/guide-sections.cjs`): the rail lists chapters only (Creatures as one chapter, regions as chips inside it and the gathering chapters); each chapter has one kind of section (creatures by family with Legends for bosses and challengers, fish by habitat, trees by tier, rocks by kind, recipes by use as on the skill's page, practice by style or course), every entry in exactly one; chapters, sections and region chips count things met (the bar) and entries filled, counting only what the hero can reach: an entry once met, once its town is reached, or with no town once it is open (owner, 19 Dec 2026, polish sweep); a section's undiscovered fold into one "N still to discover here" row led by the next one or two you can meet now; near its next entry is a brass ring, not words; filters are only the region chips, Near completion, Undiscovered and a search that never matches an unmet name, and Clear resets them; a Next up strip of at most five things you can do now leads to the activity, with no pop-up or badge. a creature's full page shows it large and by itself on the
   page like a drawn plate, no frame or box (owner, 29 Nov: "a much larger view", then "I don't want them in a portrait. I
   want them by themselves like someone's taken a photo or drawn them"; 192 px on desktop, 128 px on phones, a
   whole-number scale of its drawing, a soft ground shadow; `tests/guide-portrait.cjs`); creatures have six entries. Every

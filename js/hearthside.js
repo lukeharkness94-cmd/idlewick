@@ -44,13 +44,16 @@ const homeRate = () => {
  const rate = xp && skill && act.kind !== 'thieve' && !recipe?.burn ? `${Q.fmt(xp * Q.xpMult(skill) * 3600000 / Q.actDur(act))} XP/hour estimated` : 'Earnings vary';
  return `${Q.actLabel()} · Running · ${rate}`;
 };
-const goalBoardUnlocked = () => S().q.first_steps?.s === 'done' && !!S().towns.willowbrook.boss;
+/* the board's tracks sit under Home's step from First Steps' hand-in, when Goblin Menace is offered (owner, 19 Dec 2026,
+   polish sweep; it waited for Grubnash) */
+const goalBoardUnlocked = () => S().q.first_steps?.s === 'done';
 const suggestionKey = next => [next.action, next.a, next.b].join('|');
-U.DO.homesuggestion = key => {
- if (!goalBoardUnlocked()) return;
- const state = S(), old = state.homeDismissedSuggestion;
- state.homeDismissedSuggestion = old === key ? '' : key;
- if (!Q.save()) state.homeDismissedSuggestion = old;
+/* Home always shows one concrete step (owner, 19 Dec 2026, polish sweep): "Something else" swaps between the road's
+   step and the town's restoration, never to nothing; the choice is saved in S.homeAlt */
+U.DO.homesuggestion = () => {
+ const state = S(), old = state.homeAlt;
+ state.homeAlt = !old; delete state.homeDismissedSuggestion;
+ if (!Q.save()) state.homeAlt = old;
  U.render(false);
 };
 const boardTracks = () => {
@@ -63,12 +66,14 @@ const boardTracks = () => {
  const id = Q.goalLong(), t = LONG[id], c = t.count();
  const pick = U.dropdown ? U.dropdown({ id: 'goal-long', label: 'Long-term', value: id, act: { do: 'goallong', a: '' },
    options: Object.entries(LONG).map(([k, x]) => { const n = x.count(); return { value: k, label: x.label, icon: ico(x.ic), note: `${Q.fmt(n.have)} / ${Q.fmt(n.need)}` }; }) }) : `<b>Long-term</b>`;
- return `<div class="home-board-tracks"><div><b>Pinned</b>${pin}</div><div class="home-long">${pick}<button class="btn sm" data-do="go" data-a="${t.page}" aria-label="Open ${esc(t.label)}">${ico(t.ic)}${Q.fmt(c.have)} / ${Q.fmt(c.need)}</button></div></div>`;
+ return `<div class="home-board-tracks"><div><b>Pinned</b>${pin}</div><div class="home-long"><b>Long-term</b>${pick}<button class="btn sm" data-do="go" data-a="${t.page}" aria-label="Open ${esc(t.label)}">${ico(t.ic)}${Q.fmt(c.have)} / ${Q.fmt(c.need)}</button></div></div>`;
 };
 /* the Goal Board's long-term slot (owner, review A4, 13 Dec 2026: "an achievement or collection track the player picks"):
    each track is a real count read from the save and opens its own page; the pick is saved in S.goalLong, Trophy Hall
    until the player chooses */
 const LONG = {
+ /* the town you stand in, restored (owner, 19 Dec 2026): the default until it is done */
+ restore: { get label() { return 'Restore ' + D.TOWN[S().town].name; }, ic: 'house', page: 'projects', count: () => { const all = Q.projectsForTown(S().town).filter(([, p]) => !p.relic); return { have: all.filter(([id]) => S().projects[id]).length, need: all.length }; } },
  trophies: { label: 'Trophy Hall', ic: 'trophy', page: 'museum', count: () => ({ have: Object.keys(S().museum?.got || {}).filter(key => key.startsWith('t:')).length, need: D.MONLIST.filter(m => (m.boss || m.mini) && !m.champ).length }) },
  achievements: { label: 'Achievements', ic: 'medal', page: 'achievements', count: () => ({ have: D.ACH.filter(a => S().ach?.[a.id]).length, need: D.ACH.length }) },
  wings: { label: 'Museum wings', ic: 'museum', page: 'museum', count: () => { const w = Q.museumProgress ? Q.museumProgress() : []; return { have: w.filter(x => x.done).length, need: w.length || (D.WINGS || []).length }; } },
@@ -76,7 +81,7 @@ const LONG = {
  guide: { label: 'Creatures met', ic: 'book', page: 'bestiary', count: () => { const all = D.MONLIST.filter(m => !m.tower && !(Q.isAnimal && Q.isAnimal(m.id))); return { have: all.filter(m => (S().beast.kills[m.id] || 0) > 0).length, need: all.length }; } }
 };
 Q.goalLongTracks = LONG;
-Q.goalLong = () => Object.hasOwn(LONG, S().goalLong || '') ? S().goalLong : 'trophies';
+Q.goalLong = () => { if (Object.hasOwn(LONG, S().goalLong || '')) return S().goalLong; const c = LONG.restore.count(); return c.need && c.have < c.need ? 'restore' : 'trophies'; };
 U.DO.goallong = (_, value) => {
  if (!Object.hasOwn(LONG, value) || !goalBoardUnlocked()) return;
  const state = S(), old = state.goalLong;
@@ -87,10 +92,16 @@ U.DO.goallong = (_, value) => {
 const homeGlance = () => {
  const town = D.TOWN[S().town], main = Q.mainQuestProgress?.(), board = goalBoardUnlocked();
  const journey = board && S().journey === S().pinnedProject ? 'boss' : S().journey;
- const project = [journey, !board && S().pinnedProject, !main && Q.closestRestoration()]
+ let project = [journey, !board && S().pinnedProject, !main && Q.closestRestoration()]
    .find(id => D.PROJECTS[id]?.town === town.id && !S().projects[id] && (!board || id !== S().pinnedProject));
- const next = Q.journeyNext(project || journey), key = suggestionKey(next);
- const show = !board || S().homeDismissedSuggestion !== key;
+ let next = Q.journeyNext(project || journey);
+ /* the other way forward: the town's restoration when the step is the road's, the road when it is a restoration */
+ const altProject = !project && board && Q.closestRestoration ? Q.closestRestoration() : null;
+ const alt = board ? (project ? Q.journeyNext('boss') : altProject ? Q.journeyNext(altProject) : null) : null;
+ const hasAlt = !!(alt && alt.title !== next.title);
+ const firstTitle = next.title, swapped = hasAlt && !!S().homeAlt;
+ if (swapped) { next = alt; project = project ? null : altProject; }
+ const key = suggestionKey(next), show = true;
  const goal = project ? { name: D.PROJECTS[project].name, label: 'Bundles complete',
    have: Object.keys(D.PROJECTS[project].cost).length - Object.keys(Q.projectNeed(project)).length,
    need: Object.keys(D.PROJECTS[project].cost).length } : board && main && next.a !== main.id ? null : main;
@@ -99,6 +110,7 @@ const homeGlance = () => {
  const todo = next.checklist && next.checklist.items.find(i => !i.done && i.action);
  const button = next.checklist ? `${todo ? `<button class="btn primary" data-do="${todo.action.do}" data-a="${esc(todo.action.a)}">${esc(todo.key === 'armour' || todo.key === 'ability' ? todo.label : todo.action.text)}</button>` : ''}<button class="btn" data-do="bossprepskip" data-a="${esc(next.a || '')}">Skip checks</button>`
    : `<button class="btn primary" data-do="${next.action}" data-a="${esc(next.a || '')}" data-b="${esc(next.b || '')}">${next.action === 'qstart' ? DQ.acceptLabel(next.a) /* every acceptance says Accept quest (27 Nov 2026 audit) */ : esc(next.action === 'qclaim' ? 'Claim reward' : next.label || next.title)}</button>`;
+ const buttonText = (() => { const t = document.createElement('template'); t.innerHTML = button; const b = t.content.querySelector('.btn.primary'); return b ? b.textContent.trim() : ''; })();
  const count = S().inbox?.length || 0;
  const local = (town.id !== 'willowbrook' || S().q.goblin_menace?.s === 'done') && Q.closestRestoration();
  /* decisions waiting: one sign on Home that opens the first (Q.homeDecisionsHtml) */
@@ -113,12 +125,14 @@ const homeGlance = () => {
   <section class="panel home-scene is-hearth" data-home-unit="scene">${U.hearth ? U.hearth() : ''}<button class="btn home-viewswap" data-do="hub" data-a="town">${ico('map')}Step outside</button>${U.marketTag ? U.marketTag() : ''}${U.festivalTag ? U.festivalTag() : ''}</section>
   <div class="home-pins${board ? ' is-board' : ''}">
   <section class="panel journey home-next${board ? ' is-board' : ''}" data-home-unit="goal">
-  ${board ? '<h2>Goal Board</h2><div class="home-sugg">' : ''}
-  ${show ? `${board ? '<b>Suggested</b>' : ''}<${board ? 'h3' : 'h2'}>${esc(goal?.name || (board ? next.title : 'Your next step'))}</${board ? 'h3' : 'h2'}>
+  ${board ? '<div class="home-sugg">' : ''}
+  ${show ? `<span class="home-k">Next step</span>${(() => { const head = goal?.name || next.title || 'Your next step';
+    /* nothing said twice (owner, 6 Dec 2026): a heading the button already reads is left out, and the why line leads */
+    return head === buttonText ? '' : `<h2>${esc(head)}</h2>`; })()}${next.detail ? `<p class="home-why">${esc(next.detail)}</p>` : ''}
   ${goal && next.action !== 'qstart' /* a quest not yet accepted has no progress to show (polish run, 12 Dec 2026) */ ? `<span>${esc(goal.label)} <b>${goal.have} / ${goal.need}</b></span><progress value="${goal.have}" max="${goal.need}" aria-label="${esc(goal.label)}"></progress>` : ''}
   ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
   ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(' · ')}</span>` : ''}` : ''}
-  <div class="btnrow">${show ? button : ''}${board ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}">${show ? 'Dismiss suggestion' : 'Show suggestion'}</button>` : ''}</div>
+  <div class="btnrow">${show ? button : ''}${hasAlt ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-tip="text:${esc(swapped ? 'Back to: ' + firstTitle : 'Instead: ' + alt.title)}">Something else</button>` : ''}</div>
   ${board ? `</div>${boardTracks()}` : ''}</section>
 </div>
   ${Q.act || flag ? `<div class="home-tray">

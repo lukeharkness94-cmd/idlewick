@@ -417,6 +417,8 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 .rw-track{height:9px;background:#d8e2ec;border-radius:6px;margin:9px 0;overflow:hidden}
 .rw-track i{background:#497fa7;height:100%;display:block}
 .rw-xptxt{justify-content:space-between;color:#415871}
+.rw-perkline{display:block;margin-top:6px;color:#415871;font-size:var(--fs-meta);line-height:1.35}
+.rw-perkline[hidden]{display:none}
 :root #rw-strip{display:flex;gap:12px;align-items:center;flex:0 0 auto;min-width:0;position:relative;z-index:25;background:#edf1f3;color:#273d4c;border-radius:9px;padding:6px 14px;font:400 16px Rubik;box-shadow:0 1px 3px #10243842}
 :root .rw-open{background:#375774!important;color:white!important;padding:11px 16px!important;margin-left:auto!important}
 :root .rw-open:hover{background:#2e4861!important}
@@ -9317,6 +9319,28 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
     the tools over the window stay in view; it runs down over the plate shelf instead */
  html.lw-1800 #view .home-glance>.home-pins.is-board.is-board:nth-child(n){width:360px}
  html.lw-1800 #view .home-next.is-board{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Home's one concrete step (owner, 19 Dec 2026, polish sweep): a label, the step, one line on why it matters, then the
+   action and "Something else" */
+#view .home-next .home-k{display:block;font:600 var(--fs-tag) 'Rubik',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6a5236}
+#view .home-next .home-sugg>h2,#view .home-next>h2{margin:0}
+#view .home-next .home-why{margin:2px 0 4px;font:400 var(--fs-read)/1.35 'Rubik',sans-serif;color:#3a2a18}
+#view .home-next .home-sugg>.btnrow .btn{white-space:nowrap}
+/* the board's tracks sit beneath the step (owner, 19 Dec 2026), side by side where the note is wide */
+@media (min-width:861px){
+ #view .home-next.is-board.is-board{grid-template-columns:minmax(0,1fr)}
+ #view .home-next.is-board>.home-board-tracks.home-board-tracks{grid-template-columns:minmax(0,1fr);border-top:1px solid #d9c9a6;padding-top:8px}
+ #view .home-next.is-board>.home-board-tracks>div{display:flex;align-items:center;gap:8px}
+ #view .home-next.is-board>.home-board-tracks>div>b{flex:none;min-width:4.5em}
+ /* laptop-width notes keep every track on one line: the long-term row drops its word, the dropdown names it */
+ html.lw-1800 #view .home-next.is-board>.home-board-tracks>.home-long>b{display:none}
+ html.lw-1800 #view .home-next.is-board>.home-board-tracks>.home-long{flex-wrap:wrap}
+ html.lw-1800 #view .home-next.is-board .home-long .lw-dropdown{flex:1 1 100%;min-width:0}
+ html.lw-1800 #view .home-next.is-board .home-long .lw-dd-btn{width:100%;white-space:nowrap}
+ #view .home-next.is-board .home-long .lw-dd-k{display:none}
+ html.lw-1800 #view .home-next .home-sugg>.btnrow{flex-wrap:wrap}
+ html:not(.lw-1800) #view .home-next.is-board>.home-board-tracks .btn{flex:none;white-space:nowrap}
 }
 
 /* Screen-pixel sharpness (owner, 18 Dec 2026, Pass 3: "Old icons, kept sharp"; js/icon_sharp.js): the top bar's and
@@ -24922,6 +24946,8 @@ DQ.NOTE_TIERS = [
   T_(TOAST, /^feature:discovery-/),
   /* Ordinary catalogue unlocks are small notices, even on their own skill page. */
   T_(TOAST, /^feature:[^:]+:\d+:/),
+  /* full-screen moments are for new skills and roads (owner, 19 Dec 2026, polish sweep): these features are toasts */
+  T_(TOAST, /^(feature:(house|hirelings|tower)|plan)$/),
   T_(BIG, /^(feature:|plan$)/, 'New feature'),
   T_(BIG, /^(boss:|grand:)/, 'The road is open'),
   T_(BIG, /^(depthlegend:|dplong:)/, 'Legendary find'),
@@ -24933,11 +24959,14 @@ DQ.NOTE_TIERS = [
   /* toast: everyday news */
   T_(TOAST, /^(lvl:|adv$|perk:|mastery$|creature:)/),
   T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$|warrant:)/),
-  T_(TOAST, /^(mini:|death$|stopped$|qskip$|unpaid$|firstarmour$|overflow$)/),
+  /* a stopped task says why on the Now card, with a restart (owner, 19 Dec 2026, polish sweep); the bell keeps it */
+  T_(LOG, /^stopped$/),
+  T_(TOAST, /^(mini:|death$|qskip$|unpaid$|firstarmour$|overflow$)/),
   T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:)/),
   T_(TOAST, /^(discovery:|depthrare:|dpcross:|research:|recipe:|tech:|beast:|mast:|egg:|folk:|letter:|relics:)/),
   T_(TOAST, /^(world:|depthevent$)/),
   /* log: the bell keeps them */
+  T_(LOG, /^lvlq:/),
   T_(LOG, /^(worldaway:|worker-done:|w:|furn:|museum$|rumour:|lure:|read:|dpbait:|dpline:|offline$|qnext$|taskdone$|chest$|drop:|rare:)/),
 ];
 const NOTE_KIND = { level: TOAST, adv: TOAST, perk: TOAST, quest: TOAST, boss: TOAST, death: TOAST, warn: TOAST, ach: TOAST, folk: TOAST, discovery: TOAST, event: TOAST, unlock: TOAST, loot: LOG, info: LOG };
@@ -24947,7 +24976,12 @@ const NOTE_KIND = { level: TOAST, adv: TOAST, perk: TOAST, quest: TOAST, boss: T
 const sysIdOf = x => (x.sys && x.sys.id) || (x.kind === 'signature' && x.arg && x.arg.id) || null;
 const sysOpened = o => { if (o.kind !== 'level' || !o.skill || !Number.isFinite(o.to)) return null; const R = DQ.data.DEPTH_REWARDS && DQ.data.DEPTH_REWARDS[o.skill];
   return (R || []).find(x => sysIdOf(x) && x.lvl > (o.from || 0) && x.lvl <= o.to && (!DQ.depthSysOpen || DQ.depthSysOpen(o.skill, sysIdOf(x)))) || null; };
-const keyOf = o => { const k = o.key || ''; if (sysOpened(o)) return 'lvlsys:' + o.skill; if (k.startsWith('qd:') && DQ.data.QM && (DQ.data.QM[k.slice(3)] || {}).cosy) return 'qd:cosy:' + k.slice(3);
+/* a level toasts only when it opens something new or is a milestone (owner, 19 Dec 2026, polish sweep); the rest go to
+   the bell, and the rail's bar still fills. A note that does not say (o.news undefined) keeps its toast. */
+DQ.LEVEL_MARKS = [10, 25, 50, 75, 90, 99];
+const quietLevel = o => (o.kind === 'level' || o.kind === 'adv') && o.news === false && Number.isFinite(o.to)
+  && !DQ.LEVEL_MARKS.some(m => m > (o.from || 0) && m <= o.to);
+const keyOf = o => { const k = o.key || ''; if (sysOpened(o)) return 'lvlsys:' + o.skill; if (quietLevel(o)) return 'lvlq:' + (o.skill || 'hero'); if (k.startsWith('qd:') && DQ.data.QM && (DQ.data.QM[k.slice(3)] || {}).cosy) return 'qd:cosy:' + k.slice(3);
   if (k.startsWith('depthrare:') && o.first) return 'depthrare1:' + k.slice(10); return k; };
 DQ.noteRow = o => { const k = keyOf(o); return k ? DQ.NOTE_TIERS.find(r => r.re.test(k)) || null : null; };
 DQ.noteTier = o => { const r = DQ.noteRow(o); return r ? r.tier : NOTE_KIND[o.kind] || LOG; };
@@ -25070,16 +25104,30 @@ DQ.waitingUnlocks = () => waitHero === DQ.S ? waiting.map(w => w.o.key) : [];
 addEventListener('load', () => { const r0 = DQ.ui && DQ.ui.render; if (!r0) return; DQ.ui.render = (...a) => { const r = r0(...a); setTimeout(arrive, 0); return r; }; });
 const unlockBlocked = o => !!(modalEl || document.querySelector('#intro,.quest-reveal,body>.modal') || document.hidden || (DQ.unlockMomentOpen && DQ.unlockMomentOpen())
   || (!o.localUnlock && DQ.act && DQ.act.kind === 'fight' && DQ.ui && DQ.ui.view === 'combat') || (!o.localUnlock && DQ.ui && DQ.ui.view === 'combat' && (DQ.ui.stageOutroUntil || 0) > performance.now()) || !DQ.started);
+/* moments that land together are spaced out (owner, 19 Dec 2026, polish sweep): an unlock moment waits until
+   DQ.MOMENT_GAP_MS after the last one began. A road (a boss beaten, a grand opening) and a moment you walked to (its
+   page) never wait; they still count as the last moment. Automated browsers use no gap unless
+   localStorage['idlewick.momentGap'] = '1'. */
+DQ.MOMENT_GAP_MS = 180000;
+const gapMs = () => navigator.webdriver && localStorage.getItem('idlewick.momentGap') !== '1' ? 0 : DQ.MOMENT_GAP_MS;
+const noGap = o => !!o.localUnlock || /^(boss:|grand:)/.test(o.key || '');
+let lastMoment = -Infinity;
+DQ.momentWait = () => Math.max(0, lastMoment + gapMs() - performance.now());
 const pumpUnlocks = () => {
   unlockTimer = 0; if (pendingHero !== DQ.S) { pendingUnlocks.length = 0; return; }
   if (!pendingUnlocks.length) return;
+  /* a road or a moment you walked to goes ahead of unlocks still waiting out the gap */
+  const j = pendingUnlocks.findIndex(noGap); if (j > 0) pendingUnlocks.unshift(...pendingUnlocks.splice(j, 1));
   if (unlockBlocked(pendingUnlocks[0])) { unlockTimer = setTimeout(pumpUnlocks, 1200); return; }
+  const wait = noGap(pendingUnlocks[0]) ? 0 : DQ.momentWait();
+  if (wait > 0) { unlockTimer = setTimeout(pumpUnlocks, Math.min(wait + 50, 30000)); return; }
+  lastMoment = performance.now();
   const o = pendingUnlocks.shift(), action = inferActions(o)[0], boss = /^boss:/.test(o.key || '');
   const shown = DQ.unlockMoment ? DQ.unlockMoment(o, action, () => { if (boss && DQ.releaseBossHold) DQ.releaseBossHold(); if (pendingUnlocks.length && !unlockTimer) unlockTimer = setTimeout(pumpUnlocks, 400); }) : false;
   if (!shown) { showUnlockDialog(o, boss); if (pendingUnlocks.length) unlockTimer = setTimeout(pumpUnlocks, 1200); }
 };
 const showUnlock = o => {
-  if (pendingHero !== DQ.S) { pendingHero = DQ.S; pendingUnlocks.length = 0; }
+  if (pendingHero !== DQ.S) { pendingHero = DQ.S; pendingUnlocks.length = 0; lastMoment = -Infinity; }
   const i = pendingUnlocks.findIndex(q => q.key === o.key); if (i >= 0) pendingUnlocks.splice(i, 1);
 
   pendingUnlocks.push(o);
@@ -25438,8 +25486,11 @@ DQ.addXp = (sk, base, o = {}) => {
   const advA = DQ.advLvl(); if (advA > advB) onAdv(advB, advA);
   return amt;
 };
+/* only new things to do, make or catch (owner, 19 Dec 2026): a skill's small perks are left out (DQ.isPerkUnlock).
+   DQ.unlockNews(sk) is the skill's unlock book without them: { level: [names] }, levels with only perks dropped */
+DQ.unlockNews = sk => { const out = {}; for (const [l, names] of Object.entries(D.UNL[sk] || {})) { const n = names.filter(x => !(DQ.isPerkUnlock && DQ.isPerkUnlock(sk, +l, x))); if (n.length) out[l] = n; } return out; };
 function unlockText(sk, from, to) {
-  const list = []; for (let l = from + 1; l <= to; l++) ((D.UNL[sk] || {})[l] || []).forEach(n => list.push(n));
+  const list = []; for (let l = from + 1; l <= to; l++) ((D.UNL[sk] || {})[l] || []).forEach(n => { if (!(DQ.isPerkUnlock && DQ.isPerkUnlock(sk, l, n))) list.push(n); });
   if (!list.length) return '';
   /* in plain sentences (owner, 12 Dec 2026): "You can now catch Trout. Nets: you fish 10% faster …" (js/plain_words.js) */
   return DQ.unlockSay ? DQ.unlockSay(sk, list) : 'Unlocked: ' + list.join(', ') + '.';
@@ -25455,22 +25506,22 @@ function levelAction(sk, from, to) {
 function onLevel(sk, from, to) {
   const sd = D.SK[sk];
   if (sk === 'hitpoints') S().hp += to - from;
-  const perks = D.PERKS.filter(p => p.lvl > from && p.lvl <= to);
-  const details = [unlockText(sk, from, to), ...perks.map(p => `${p.name}: ${p.speed ? `you work ${Math.round(p.speed * 100)}% faster` : `you are ${Math.round(p.dbl * 100)}% more likely to get a double yield`}.`) ].filter(Boolean);
+  const news = unlockText(sk, from, to);
+  const details = [news].filter(Boolean);
   if(DQ.xpSource)details.unshift(DQ.xpSource+'.');
   const growth=DQ.combatGrowth?.(sk,from);if(growth)details.push(growth);
   const unlockedDetails = details.slice();
   if (!details.length) {
-    const next = Object.keys(D.UNL[sk] || {}).map(Number).filter(level => level > to).sort((a,b) => a-b)[0];
+    const book = DQ.unlockNews(sk), next = Object.keys(book).map(Number).filter(level => level > to).sort((a,b) => a-b)[0];
     /* the same figure as the skill's "+N% XP" chip: the opening's slower pace is not a penalty to report (27 Nov 2026
        audit: a fresh hero read "Experience bonus is now +-66%") */
     const bon = Math.round(((DQ.xpBonusBase ? DQ.xpBonusBase(sk) : DQ.xpMult(sk)) / (DQ.earlyPace ? DQ.earlyPace(sk) : 1) - 1) * 100);
     if (bon > 0) details.push(`You now earn ${bon}% extra ${sd.name} XP.`);
-    if (next) { const short = DQ.ui && DQ.ui.unlockShort ? DQ.ui.unlockShort({ what: D.UNL[sk][next].join(', ') }) : ''; if (short) { const names = short.split(' · ').map(x => x.replace(/ \([^()]*\)$/, '')); details.push(`At level ${next} you unlock ${names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]}.`); } }
+    if (next) { const short = DQ.ui && DQ.ui.unlockShort ? DQ.ui.unlockShort({ what: book[next].join(', ') }) : ''; if (short) { const names = short.split(' · ').map(x => x.replace(/ \([^()]*\)$/, '')); details.push(`At level ${next} you unlock ${names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]}.`); } }
   }
   if (DQ.sim.on) DQ.sim.levels.push([sk, to]);
   else { DQ.log(`${sd.name} level ${to} reached.`, 'quest'); DQ.emit('levelup', sk, to); }
-  DQ.notify({ kind: 'level', key: 'lvl:' + sk, page: sd.page, skill: sk, from, to, unlocks: unlockedDetails, icon: sk, col: sd.col, title: `${sd.name} level ${to}!`, text: details.join(' '), action: levelAction(sk, from, to), sound: 'level', ttl: 14000, burst: true });
+  DQ.notify({ kind: 'level', key: 'lvl:' + sk, page: sd.page, skill: sk, from, to, news: !!news, unlocks: unlockedDetails, icon: sk, col: sd.col, title: `${sd.name} level ${to}!`, text: details.join(' '), action: levelAction(sk, from, to), sound: 'level', ttl: 14000, burst: true });
   DQ.achDirty = true; checkQuests(); DQ.emit('lvl');
 }
 function onAdv(from, to) {
@@ -25489,7 +25540,7 @@ function onAdv(from, to) {
   if (!DQ.sim.on) {
     DQ.log(`Hero level ${to} reached.`, 'quest'); DQ.emit('herolevel', from, to); /* live play only: js/weight.js answers it */
   }
-  DQ.notify({ kind: 'adv', key: 'adv', icon: 'star', col: '#d8a64a', title: `Hero level ${to}!`, text: (gains.length ? `You've unlocked ${gains.length > 1 ? gains.slice(0, -1).join(', ') + ' and ' + gains[gains.length - 1] : gains[0]}. ` : '') + `You now earn ${((to - 1) * .25).toFixed(1).replace(".0", "")}% more XP in every skill.`, sound: 'level', ttl: 14000, burst: true, from, to, gains: gains.slice() });
+  DQ.notify({ kind: 'adv', key: 'adv', news: gains.length > 0, icon: 'star', col: '#d8a64a', title: `Hero level ${to}!`, text: (gains.length ? `You've unlocked ${gains.length > 1 ? gains.slice(0, -1).join(', ') + ' and ' + gains[gains.length - 1] : gains[0]}. ` : '') + `You now earn ${((to - 1) * .25).toFixed(1).replace(".0", "")}% more XP in every skill.`, sound: 'level', ttl: 14000, burst: true, from, to, gains: gains.slice() });
   DQ.achDirty = true; checkQuests(); DQ.emit('lvl');
 }
 DQ.addCoins = (n, o = {}) => {
@@ -27407,7 +27458,7 @@ DQ.goals = () => {
   /* 1. Next unlock in each skill you can train */
   D.SKILLS.forEach(s => {
     if (!DQ.skillUnlocked(s.id) || s.group === 'combat') return;
-    const L = DQ.lvl(s.id), U = D.UNL[s.id] || {}, next = Object.keys(U).map(Number).filter(l => l > L).sort((a, b) => a - b)[0];
+    const L = DQ.lvl(s.id), U = (DQ.unlockNews ? DQ.unlockNews(s.id) : D.UNL[s.id]) || {}, next = Object.keys(U).map(Number).filter(l => l > L).sort((a, b) => a - b)[0];
     if (next) {
       const p = lvlProg(s.id, next), names = U[next], node = Object.values(D.NODE).find(n => n.skill === s.id && n.lvl === next);
       add({ id: 'unl:' + s.id, cat: 'Skills', icon: s.id, col: s.col, title: (DQ.ui && DQ.ui.unlockShort && DQ.ui.unlockShort({ what: names.join(', ') })) || `${s.name} ${next}`, sub: `${s.name} ${L} → ${next}${where(node)}`, pct: p.pct, eta: etaXp(s.id, p.need), go: s.page, big: true, hint: `Train ${s.name} to see how long` });
@@ -31782,7 +31833,7 @@ UI.unlockBrief = (nx, one) => { const all = UI.unlockShort(nx).split(' · ').fil
   /* Records' cards (owner, Pass 4): the next unlock alone, its name without the "New method:" lead; the rest stays in the tooltip */
   if (one) return methods.has(m[1]) || m[2] === 'New combat art' ? m[1] : first;
   return first + (all.length > 1 ? ` · +${all.length - 1} more` : ''); };
-UI.nextUnlock = sk => { const L = DQ.lvl(sk), u = D.UNL && D.UNL[sk]; if (!u) return null; const lvl = Object.keys(u).map(Number).filter(l => l > L).sort((a, b) => a - b)[0]; return lvl ? { lvl, what: [].concat(u[lvl]).join(', '), sk } : null; };
+UI.nextUnlock = sk => { const L = DQ.lvl(sk), u = D.UNL && D.UNL[sk] && (DQ.unlockNews ? DQ.unlockNews(sk) : D.UNL[sk]); if (!u) return null; const lvl = Object.keys(u).map(Number).filter(l => l > L).sort((a, b) => a - b)[0]; return lvl ? { lvl, what: [].concat(u[lvl]).join(', '), sk } : null; };
 // Stable progression order: starter activities, early making, then linked and regional unlocks.
 const dockOrder=['fishing','woodcutting','cooking','mining','farming','crafting','smithing','hunting','athletics','carpentry','beastmastery','exploration','thieving','research','herbalism','magic','enchanting','sailing'];
 UI.skillDockOrder=()=>D.SKILLS.filter(s=>s.group!=='combat').sort((a,b)=>{
@@ -31874,7 +31925,7 @@ UI.renderHud = () => {
       <button class="now-go" data-do="nowactivity" data-tip="text:Go to this activity"><span class="now-ic">${taskArt}</span><b>${esc(label)}</b></button>
       <span class="bar prog" role="img" aria-label="This action"><i data-prog="@"></i></span>
       <span class="now-f"><button class="now-plan" data-do="plan" data-tip="text:Pace, stop rule and queue"><span data-b="hud:count"></span><span class="hq hb" data-b="hudbuff" hidden></span></button><button class="now-stop" data-do="stop" aria-label="${fight ? 'Retreat' : 'Stop this task'}" data-tip="text:${fight ? 'Retreat' : 'Stop this task'} (Space)"><i class="stop-sq" aria-hidden="true"></i><span class="now-sl">${fight ? 'Retreat' : 'Stop'}</span></button></span></div>`
-    : `<div class="now idle"><span class="now-k">Now</span><b class="now-idle">Nothing running</b>${S().lastPlannedStop ? `<small class="now-why" data-tip="text:${esc(S().lastPlannedStop)}">${esc(S().lastPlannedStop)}</small>` : ''}${S().lastAct ? resumeBtn() : `<small>Pick a skill below to start</small>`}</div>`;
+    : `<div class="now idle${S().lastPlannedStop ? ' stopped' : ''}"><span class="now-k">Now</span><b class="now-idle">${S().lastPlannedStop ? 'Stopped' : 'Nothing running'}</b>${S().lastPlannedStop ? `<small class="now-why" data-tip="text:${esc(S().lastPlannedStop)}">${esc(S().lastPlannedStop)}</small>` : ''}${S().lastAct ? resumeBtn() : `<small>Pick a skill below to start</small>`}</div>`;
   $('#hud').innerHTML = `<button class="h-hero" data-do="go" data-a="character" data-tip="text:Your inventory">${UI.portrait(48)}<span class="h-lv mono" data-b="adv"></span></button>
     <div class="h-name"><b>${esc(S().name)}</b><span class="bar" role="img" aria-label="Hero level progress"><i data-b="advbar"></i></span><small>${DQ.heroTitle() ? `<i class="h-title">${esc(DQ.heroTitle())}</i>` : `Hero level <span data-b="adv"></span> · <span data-b="advline"></span>`}</small><div class="hp h-hp" data-tip="text:Health"><span class="bar" role="img" aria-label="Health"><i data-b="hpbar"></i></span><small class="mono" data-b="hptxt"></small></div></div>
     ${UI.petBadge ? UI.petBadge() : ''}${topNav()}${task}
@@ -33974,7 +34025,7 @@ DQ.returnChoices = () => {
     out.push({ title: project.name, text: shortfall.length ? `Still to gather: ${lists(shortfall)}.` :
       `Ready to deliver: ${lists(need)}. ${project.reward}`, action: 'openproject', a: id, art: 'project:' + id });
   }
-  const near = D.SKILLS.filter(sk => DQ.skillUnlocked(sk.id) && D.UNL[sk.id]).map(sk => { const L = DQ.lvl(sk.id), nextLvl = Object.keys(D.UNL[sk.id]).map(Number).find(l => l > L); return nextLvl === L + 1 ? { sk, nextLvl, pct: DQ.pctNext(sk.id), what: D.UNL[sk.id][nextLvl] } : null; }).filter(Boolean).sort((a, b) => b.pct - a.pct)[0];
+  const near = D.SKILLS.filter(sk => DQ.skillUnlocked(sk.id) && D.UNL[sk.id]).map(sk => { const L = DQ.lvl(sk.id), U = DQ.unlockNews ? DQ.unlockNews(sk.id) : D.UNL[sk.id], nextLvl = Object.keys(U).map(Number).find(l => l > L); return nextLvl === L + 1 ? { sk, nextLvl, pct: DQ.pctNext(sk.id), what: U[nextLvl] } : null; }).filter(Boolean).sort((a, b) => b.pct - a.pct)[0];
   if (near && near.pct >= 50) out.push({ title: `${near.sk.name} ${near.nextLvl} is close`, text: (short => `${Math.round(near.pct)}% of the way there${short ? `; next: ${short}` : ''}.`)(UI.unlockShort ? UI.unlockShort({ what: [].concat(near.what).join(', ') }) : ''), action: 'go', a: near.sk.page, art: 'skill:' + near.sk.id });
   return out;
 };
@@ -35169,7 +35220,11 @@ const ALIAS = id => { id = String(id || ''); if (id.startsWith('c:')) return { t
   if (id.startsWith('drill:')) return { topic: 'drill' }; if (id.startsWith('course:')) return { topic: 'course' }; return { topic: id }; };
 Q.guideAlias = ALIAS;
 /* ---------- counts: things met (the bar) and entries filled (the completionist layer) ---------- */
-const count = list => ({ met: list.filter(e => e.met).length, n: list.length, filled: list.reduce((a, e) => a + e.filled, 0), total: list.reduce((a, e) => a + e.total, 0) });
+/* the counts cover what you can reach (owner, 19 Dec 2026, polish sweep: a new hero read "0 of 146 met"): an entry counts
+   once met, or once its town is reached (the hunting ground's by Hunting level), or, with no town, once it is open */
+const reached = e => e.met || (e.town === 'hunt' ? !e.locked : e.town ? !!(S().towns[e.town] && S().towns[e.town].visited) : !e.locked);
+Q.guideCounts = reached;
+const count = all => { const list = all.filter(reached); return { met: list.filter(e => e.met).length, n: list.length, filled: list.reduce((a, e) => a + e.filled, 0), total: list.reduce((a, e) => a + e.total, 0) }; };
 const countLine = c => `${fmt(c.met)} of ${fmt(c.n)} met · ${fmt(c.filled)} of ${fmt(c.total)} entries`;
 Q.guideCount = count;
 /* near its next entry: met, not full, at least three quarters of the way */
@@ -60986,6 +61041,10 @@ unl('research', 20, 'Second study slot');
 
 /* place each skill's ranks so no stretch is longer than GAP levels, then a capstone at 99 */
 D.SKILL_PERKS = {};
+/* small perks are not announced (owner, 19 Dec 2026, polish sweep): the level note names only new things to do, make or
+   catch; DQ.isPerkUnlock tells the two apart */
+const PERK_UNL = D.PERK_UNL = new Set();
+DQ.isPerkUnlock = (sk, lvl, name) => PERK_UNL.has(`${sk}:${lvl}:${name}`);
 const STYLES = ['melee', 'ranged', 'magic'], levelsOf = k => new Set(Object.keys(D.UNL[k] || {}).map(Number));
 const STYLE_BASE = new Set([...levelsOf('melee')].filter(l => STYLES.every(k => levelsOf(k).has(l))));
 for (const [sk, lines] of Object.entries(LINES)) {
@@ -61000,7 +61059,7 @@ for (const [sk, lines] of Object.entries(LINES)) {
   const cap = {}; Object.entries(lines[0][1]).forEach(([k, v]) => cap[k] = v * 3);
   list.push({ lvl: 99, line: 0, name: `${D.SK[sk].name} mastery`, fx: cap, cap: true });
   D.SKILL_PERKS[sk] = list;
-  list.forEach(p => unl(sk, p.lvl, `${p.name} (${DQ.perkText(p.fx, sk)})`));
+  list.forEach(p => { const name = `${p.name} (${DQ.perkText(p.fx, sk)})`; unl(sk, p.lvl, name); PERK_UNL.add(`${sk}:${p.lvl}:${name}`); });
 }
 
 /* the sum of a skill's perks at its current level; cached by level */
@@ -61763,6 +61822,7 @@ UI.DO.shopskillpick=(a,key)=>{const f=families.find(f=>f.key===key),sk=f?f.sk:ke
    hides what can't be bought yet ("option to hide unbuyable") */
 UI.showOwned=()=>false;
 UI.shopHideLocked=()=>!!Q.S.settings.shopHideLocked;
+UI.SHOP_TIERS_SHOWN=3;
 UI.hideLockedToggle=()=>{const on=UI.shopHideLocked();return `<button class="filter-toggle shop-hide-locked ${on?'on':''}" role="switch" aria-checked="${on}" data-do="shophidelocked"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Only what I can buy</span></button>`;};
 UI.DO.shophidelocked=()=>{Q.S.settings.shopHideLocked=!UI.shopHideLocked();Q.save&&Q.save();UI.render(false);document.querySelector('[data-do="shophidelocked"]')?.focus({preventScroll:true});};
 /* why the next tier can't be bought yet, in a few words */
@@ -61795,10 +61855,16 @@ UI.V.shop=()=>{
  const F=families.find(f=>f.key===UI.shopToolFamily)||families[0],open=id=>Q.shopUpgradeState(id).ready,/* 27 Nov 2026 audit: owned tiers stay on the shelf marked Owned (they used to vanish, so a purchase moved the
     selection onto the next tier under a "Bought" label); a route to a tool keeps that tool on the shelf even with
     Available only on, until the player picks another card or flips the switch */
- owned=Q.toolUpgradeOwned,all=F.ids.filter(id=>D.ITEMS[id]&&!owned(id)),had=F.ids.filter(owned),ids=UI.shopHideLocked()?all.filter(id=>open(id)||id===UI.shopPinned):all,selected=ids.includes(UI.shopSelected.buy)?UI.shopSelected.buy:ids[0];UI.shopSelected.buy=selected;
+ owned=Q.toolUpgradeOwned,all=F.ids.filter(id=>D.ITEMS[id]&&!owned(id)),had=F.ids.filter(owned),ids0=UI.shopHideLocked()?all.filter(id=>open(id)||id===UI.shopPinned):all,
+ /* the next three tiers, then "+ N more as you grow" (owner, 19 Dec 2026, polish sweep: a new hero saw every axe up to
+    Runic); a tier you were sent to or picked stays listed */
+ grow=!(UI.shopToolMore||{})[F.key],cut=grow?ids0.slice(0,UI.SHOP_TIERS_SHOWN):ids0,keep=[UI.shopPinned,UI.shopSelected.buy].filter(id=>id&&ids0.includes(id)&&!cut.includes(id)),
+ ids=ids0.filter(id=>cut.includes(id)||keep.includes(id)),moreN=ids0.length-ids.length,
+ selected=ids.includes(UI.shopSelected.buy)?UI.shopSelected.buy:ids[0];UI.shopSelected.buy=selected;
+ const moreBtn=moreN>0||!grow&&ids0.length>UI.SHOP_TIERS_SHOWN?`<button class="btn sm locked-more shop-grow" data-do="shoptoolmore" data-a="${F.key}">${grow?`+ ${moreN} more as you grow`:'Show fewer'}</button>`:'';
  const detail=selected&&owned(selected)?(()=>{const it=D.ITEMS[selected];return `<div class="phead"><h2>${esc(it.name)}</h2></div>${UI.shopPreview(selected)}<p class="upgrade-purpose">${esc(it.purpose||'')}</p><p class="ok">✓ Owned. ${Q.toolTier(it.toolSkill)>it.tier?'A better tier has replaced it.':'This is the tool you work with now.'}</p><div class="shop-action"><button class="btn primary" disabled>Owned</button></div>`;})():selected?(()=>{const it=D.ITEMS[selected],state=Q.shopUpgradeState(selected);return `<div class="phead"><h2>${esc(it.name)}</h2></div>${UI.shopPreview(selected)}${UI.shopUpgradeCost({coins:Q.buyPrice(selected),...state.cost})}<p class="upgrade-purpose">${esc(it.purpose||'')}</p><div class="shop-action">${state.ready?'':`<span class="shop-short">${esc(UI.toolShortfall(selected,state))}</span>`}<button class="btn primary" data-do="buyupgrade" data-a="${selected}" ${state.ready?'':'disabled'}>Buy ${esc(it.name.charAt(0).toLowerCase()+it.name.slice(1))}</button></div>`;})():all.length?'<h2>Nothing you can buy yet</h2>':'<h2>Every upgrade bought</h2><p>Your best tool is already in use.</p>';
  const toggle=all.length?UI.hideLockedToggle():'';
- return stableShop(`<div class="visual-shop shop-tools"><section class="panel shop-stock">${all.length||had.length?toggle:''}<div class="illustrated-choices">${ids.map(id=>{const it=D.ITEMS[id],state=Q.shopUpgradeState(id),have=owned(id);return `<button class="illustrated-card ${id===selected?'selected':''} ${have?'owned':''} ${state.ready?'can-buy':''}" data-tool="${id}" data-do="shopselect" data-a="${id}" aria-pressed="${id===selected}"><span class="choice-art">${Q.itemIco(it)}</span><b>${esc(it.name)}</b><small>${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster</small><span class="stock-price">${have?'':UI.shopCardCost(id)}</span><span class="choice-state ${state.ready?'ok':''}">${UI.toolStateText(id,state)}</span></button>`;}).join('')||(all.length?UI.emptyState('shelf','A shelf, dusted and waiting.','Nothing here you can buy yet. Turn off Only what I can buy to see the rest.','sm'):UI.emptyState('shelf','Every hook on this shelf is taken.','You have bought every upgrade here.','sm'))}</div></section><section class="panel shop-task">${detail}</section></div>`);
+ return stableShop(`<div class="visual-shop shop-tools"><section class="panel shop-stock">${all.length||had.length?toggle:''}<div class="illustrated-choices">${ids.map(id=>{const it=D.ITEMS[id],state=Q.shopUpgradeState(id),have=owned(id);return `<button class="illustrated-card ${id===selected?'selected':''} ${have?'owned':''} ${state.ready?'can-buy':''}" data-tool="${id}" data-do="shopselect" data-a="${id}" aria-pressed="${id===selected}"><span class="choice-art">${Q.itemIco(it)}</span><b>${esc(it.name)}</b><small>${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster</small><span class="stock-price">${have?'':UI.shopCardCost(id)}</span><span class="choice-state ${state.ready?'ok':''}">${UI.toolStateText(id,state)}</span></button>`;}).join('')+moreBtn||(all.length?UI.emptyState('shelf','A shelf, dusted and waiting.','Nothing here you can buy yet. Turn off Only what I can buy to see the rest.','sm'):UI.emptyState('shelf','Every hook on this shelf is taken.','You have bought every upgrade here.','sm'))}</div></section><section class="panel shop-task">${detail}</section></div>`);
 };
 /* "Available only" per shelf family (Part C Task 23): ON by default until the hero owns something from that family, then
    whatever the player last chose; the choice is kept in settings.availOnly, so it lasts between sessions. */
@@ -61809,6 +61875,7 @@ Object.assign(UI.DO,{
  shopcategory:id=>{if(!['tools','equipment','food','supplies'].includes(id))return;UI.shopTab='buy';UI.shopCategory=id;UI.shopSelected.buy=null;if(id==='tools'){const f=families.find(f=>f.ids.some(id=>Q.shopUpgradeState(id).ready));if(f){UI.shopToolFamily=f.key;selectReadyTool(f.key);}else{const skill=UI.shopSkillExtraNav().find(f=>f.ready);if(skill)return UI.DO.skillcommission(skill.key);}}UI.render(false);},
  shopshowowned:()=>{Q.S.settings.showOwned=!Q.S.settings.showOwned;Q.save&&Q.save();UI.render(false);document.querySelector('[data-do="shopshowowned"]')?.focus({preventScroll:true});},
  shopavailonly:(fam,now)=>{UI.shopPinned=null;if(fam){UI.setAvailOnly(fam,now!=="1");}else UI.shopAvailableOnly=!UI.shopAvailableOnly;UI.render(false);},
+ shoptoolmore:fam=>{(UI.shopToolMore=UI.shopToolMore||{})[fam]=!(UI.shopToolMore||{})[fam];UI.render(false);document.querySelector('[data-do="shoptoolmore"]')?.focus({preventScroll:true});},
  toolfamily:id=>{if(!families.some(f=>f.key===id))return;UI.shopTab='buy';UI.shopCategory='tools';UI.shopToolFamily=id;selectReadyTool(id);UI.render(false);},
  toolshop:id=>{const it=D.ITEMS[id];UI.shopTab='buy';UI.shopCategory='tools';UI.shopToolFamily=Q.toolKey(it?.toolSkill)||'axe';UI.shopSelected.buy=id;if(UI.view==='shop')UI.render(false);else Q.go('shop');},
  buyupgrade:id=>{if(!Q.buy(id,1)&&Q.saveHealth)Q.toast(Q.saveHealth,true);UI.renderHud();UI.renderRail();UI.render(false);}
@@ -62081,13 +62148,16 @@ const homeRate = () => {
  const rate = xp && skill && act.kind !== 'thieve' && !recipe?.burn ? `${Q.fmt(xp * Q.xpMult(skill) * 3600000 / Q.actDur(act))} XP/hour estimated` : 'Earnings vary';
  return `${Q.actLabel()} · Running · ${rate}`;
 };
-const goalBoardUnlocked = () => S().q.first_steps?.s === 'done' && !!S().towns.willowbrook.boss;
+/* the board's tracks sit under Home's step from First Steps' hand-in, when Goblin Menace is offered (owner, 19 Dec 2026,
+   polish sweep; it waited for Grubnash) */
+const goalBoardUnlocked = () => S().q.first_steps?.s === 'done';
 const suggestionKey = next => [next.action, next.a, next.b].join('|');
-U.DO.homesuggestion = key => {
- if (!goalBoardUnlocked()) return;
- const state = S(), old = state.homeDismissedSuggestion;
- state.homeDismissedSuggestion = old === key ? '' : key;
- if (!Q.save()) state.homeDismissedSuggestion = old;
+/* Home always shows one concrete step (owner, 19 Dec 2026, polish sweep): "Something else" swaps between the road's
+   step and the town's restoration, never to nothing; the choice is saved in S.homeAlt */
+U.DO.homesuggestion = () => {
+ const state = S(), old = state.homeAlt;
+ state.homeAlt = !old; delete state.homeDismissedSuggestion;
+ if (!Q.save()) state.homeAlt = old;
  U.render(false);
 };
 const boardTracks = () => {
@@ -62100,12 +62170,14 @@ const boardTracks = () => {
  const id = Q.goalLong(), t = LONG[id], c = t.count();
  const pick = U.dropdown ? U.dropdown({ id: 'goal-long', label: 'Long-term', value: id, act: { do: 'goallong', a: '' },
    options: Object.entries(LONG).map(([k, x]) => { const n = x.count(); return { value: k, label: x.label, icon: ico(x.ic), note: `${Q.fmt(n.have)} / ${Q.fmt(n.need)}` }; }) }) : `<b>Long-term</b>`;
- return `<div class="home-board-tracks"><div><b>Pinned</b>${pin}</div><div class="home-long">${pick}<button class="btn sm" data-do="go" data-a="${t.page}" aria-label="Open ${esc(t.label)}">${ico(t.ic)}${Q.fmt(c.have)} / ${Q.fmt(c.need)}</button></div></div>`;
+ return `<div class="home-board-tracks"><div><b>Pinned</b>${pin}</div><div class="home-long"><b>Long-term</b>${pick}<button class="btn sm" data-do="go" data-a="${t.page}" aria-label="Open ${esc(t.label)}">${ico(t.ic)}${Q.fmt(c.have)} / ${Q.fmt(c.need)}</button></div></div>`;
 };
 /* the Goal Board's long-term slot (owner, review A4, 13 Dec 2026: "an achievement or collection track the player picks"):
    each track is a real count read from the save and opens its own page; the pick is saved in S.goalLong, Trophy Hall
    until the player chooses */
 const LONG = {
+ /* the town you stand in, restored (owner, 19 Dec 2026): the default until it is done */
+ restore: { get label() { return 'Restore ' + D.TOWN[S().town].name; }, ic: 'house', page: 'projects', count: () => { const all = Q.projectsForTown(S().town).filter(([, p]) => !p.relic); return { have: all.filter(([id]) => S().projects[id]).length, need: all.length }; } },
  trophies: { label: 'Trophy Hall', ic: 'trophy', page: 'museum', count: () => ({ have: Object.keys(S().museum?.got || {}).filter(key => key.startsWith('t:')).length, need: D.MONLIST.filter(m => (m.boss || m.mini) && !m.champ).length }) },
  achievements: { label: 'Achievements', ic: 'medal', page: 'achievements', count: () => ({ have: D.ACH.filter(a => S().ach?.[a.id]).length, need: D.ACH.length }) },
  wings: { label: 'Museum wings', ic: 'museum', page: 'museum', count: () => { const w = Q.museumProgress ? Q.museumProgress() : []; return { have: w.filter(x => x.done).length, need: w.length || (D.WINGS || []).length }; } },
@@ -62113,7 +62185,7 @@ const LONG = {
  guide: { label: 'Creatures met', ic: 'book', page: 'bestiary', count: () => { const all = D.MONLIST.filter(m => !m.tower && !(Q.isAnimal && Q.isAnimal(m.id))); return { have: all.filter(m => (S().beast.kills[m.id] || 0) > 0).length, need: all.length }; } }
 };
 Q.goalLongTracks = LONG;
-Q.goalLong = () => Object.hasOwn(LONG, S().goalLong || '') ? S().goalLong : 'trophies';
+Q.goalLong = () => { if (Object.hasOwn(LONG, S().goalLong || '')) return S().goalLong; const c = LONG.restore.count(); return c.need && c.have < c.need ? 'restore' : 'trophies'; };
 U.DO.goallong = (_, value) => {
  if (!Object.hasOwn(LONG, value) || !goalBoardUnlocked()) return;
  const state = S(), old = state.goalLong;
@@ -62124,10 +62196,16 @@ U.DO.goallong = (_, value) => {
 const homeGlance = () => {
  const town = D.TOWN[S().town], main = Q.mainQuestProgress?.(), board = goalBoardUnlocked();
  const journey = board && S().journey === S().pinnedProject ? 'boss' : S().journey;
- const project = [journey, !board && S().pinnedProject, !main && Q.closestRestoration()]
+ let project = [journey, !board && S().pinnedProject, !main && Q.closestRestoration()]
    .find(id => D.PROJECTS[id]?.town === town.id && !S().projects[id] && (!board || id !== S().pinnedProject));
- const next = Q.journeyNext(project || journey), key = suggestionKey(next);
- const show = !board || S().homeDismissedSuggestion !== key;
+ let next = Q.journeyNext(project || journey);
+ /* the other way forward: the town's restoration when the step is the road's, the road when it is a restoration */
+ const altProject = !project && board && Q.closestRestoration ? Q.closestRestoration() : null;
+ const alt = board ? (project ? Q.journeyNext('boss') : altProject ? Q.journeyNext(altProject) : null) : null;
+ const hasAlt = !!(alt && alt.title !== next.title);
+ const firstTitle = next.title, swapped = hasAlt && !!S().homeAlt;
+ if (swapped) { next = alt; project = project ? null : altProject; }
+ const key = suggestionKey(next), show = true;
  const goal = project ? { name: D.PROJECTS[project].name, label: 'Bundles complete',
    have: Object.keys(D.PROJECTS[project].cost).length - Object.keys(Q.projectNeed(project)).length,
    need: Object.keys(D.PROJECTS[project].cost).length } : board && main && next.a !== main.id ? null : main;
@@ -62136,6 +62214,7 @@ const homeGlance = () => {
  const todo = next.checklist && next.checklist.items.find(i => !i.done && i.action);
  const button = next.checklist ? `${todo ? `<button class="btn primary" data-do="${todo.action.do}" data-a="${esc(todo.action.a)}">${esc(todo.key === 'armour' || todo.key === 'ability' ? todo.label : todo.action.text)}</button>` : ''}<button class="btn" data-do="bossprepskip" data-a="${esc(next.a || '')}">Skip checks</button>`
    : `<button class="btn primary" data-do="${next.action}" data-a="${esc(next.a || '')}" data-b="${esc(next.b || '')}">${next.action === 'qstart' ? DQ.acceptLabel(next.a) /* every acceptance says Accept quest (27 Nov 2026 audit) */ : esc(next.action === 'qclaim' ? 'Claim reward' : next.label || next.title)}</button>`;
+ const buttonText = (() => { const t = document.createElement('template'); t.innerHTML = button; const b = t.content.querySelector('.btn.primary'); return b ? b.textContent.trim() : ''; })();
  const count = S().inbox?.length || 0;
  const local = (town.id !== 'willowbrook' || S().q.goblin_menace?.s === 'done') && Q.closestRestoration();
  /* decisions waiting: one sign on Home that opens the first (Q.homeDecisionsHtml) */
@@ -62150,12 +62229,14 @@ const homeGlance = () => {
   <section class="panel home-scene is-hearth" data-home-unit="scene">${U.hearth ? U.hearth() : ''}<button class="btn home-viewswap" data-do="hub" data-a="town">${ico('map')}Step outside</button>${U.marketTag ? U.marketTag() : ''}${U.festivalTag ? U.festivalTag() : ''}</section>
   <div class="home-pins${board ? ' is-board' : ''}">
   <section class="panel journey home-next${board ? ' is-board' : ''}" data-home-unit="goal">
-  ${board ? '<h2>Goal Board</h2><div class="home-sugg">' : ''}
-  ${show ? `${board ? '<b>Suggested</b>' : ''}<${board ? 'h3' : 'h2'}>${esc(goal?.name || (board ? next.title : 'Your next step'))}</${board ? 'h3' : 'h2'}>
+  ${board ? '<div class="home-sugg">' : ''}
+  ${show ? `<span class="home-k">Next step</span>${(() => { const head = goal?.name || next.title || 'Your next step';
+    /* nothing said twice (owner, 6 Dec 2026): a heading the button already reads is left out, and the why line leads */
+    return head === buttonText ? '' : `<h2>${esc(head)}</h2>`; })()}${next.detail ? `<p class="home-why">${esc(next.detail)}</p>` : ''}
   ${goal && next.action !== 'qstart' /* a quest not yet accepted has no progress to show (polish run, 12 Dec 2026) */ ? `<span>${esc(goal.label)} <b>${goal.have} / ${goal.need}</b></span><progress value="${goal.have}" max="${goal.need}" aria-label="${esc(goal.label)}"></progress>` : ''}
   ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
   ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(' · ')}</span>` : ''}` : ''}
-  <div class="btnrow">${show ? button : ''}${board ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}">${show ? 'Dismiss suggestion' : 'Show suggestion'}</button>` : ''}</div>
+  <div class="btnrow">${show ? button : ''}${hasAlt ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-tip="text:${esc(swapped ? 'Back to: ' + firstTitle : 'Instead: ' + alt.title)}">Something else</button>` : ''}</div>
   ${board ? `</div>${boardTracks()}` : ''}</section>
 </div>
   ${Q.act || flag ? `<div class="home-tray">
@@ -78158,7 +78239,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.m
 
 /* ---------- The progress card above Uses ---------- */
 const skillOfPage = () => { const hero = $('#view .skillhero[id$="-progress"]'); const sk = hero && hero.id.replace(/-progress$/, ''); return sk && D.SK[sk] ? sk : null; };
-const progressHtml = sk => `<section class="rw-progress" aria-label="${esc(D.SK[sk].name)} progress"><div class="rw-skillname">${A && A.emblemUrl && A.emblemUrl(sk) ? `<img alt="" class="rw-pix" src="${A.emblemUrl(sk)}" style="width:40px;height:40px" draggable="false">` : Q.ico(sk)}<strong>${esc(D.SK[sk].name)} <b data-b="rwlv:${sk}"></b></strong><button type="button" class="rw-btn" data-do="perktrack" data-a="${sk}">Perks ›</button></div><div class="rw-track"><i data-b="xpbar:${sk}"></i></div><div class="rw-xptxt"><span data-b="rwxp:${sk}"></span><span data-b="rwpct:${sk}"></span></div></section>`;
+const progressHtml = sk => `<section class="rw-progress" aria-label="${esc(D.SK[sk].name)} progress"><div class="rw-skillname">${A && A.emblemUrl && A.emblemUrl(sk) ? `<img alt="" class="rw-pix" src="${A.emblemUrl(sk)}" style="width:40px;height:40px" draggable="false">` : Q.ico(sk)}<strong>${esc(D.SK[sk].name)} <b data-b="rwlv:${sk}"></b></strong><button type="button" class="rw-btn" data-do="perktrack" data-a="${sk}">Perks ›</button></div><div class="rw-track"><i data-b="xpbar:${sk}"></i></div><div class="rw-xptxt"><span data-b="rwxp:${sk}"></span><span data-b="rwpct:${sk}"></span></div><small class="rw-perkline" data-b="rwperk:${sk}"></small></section>`;
 const addProgress = () => {
   const sk = skillOfPage(), under = $('#view .lr-flow .activity-stage > .activity-under'); if (!sk || !under) return;
   if (!$('.rw-progress', under)) under.insertAdjacentHTML('afterbegin', progressHtml(sk));
@@ -78167,6 +78248,12 @@ const addProgress = () => {
 const maxed = sk => Q.lvl(sk) >= 99;
 UI.B.rwlv = (e, sk) => { const t = 'Lv ' + Q.lvl(sk); if (e.textContent !== t) e.textContent = t; };
 UI.B.rwxp = (e, sk) => { const l = Q.lvl(sk), t = maxed(sk) ? `Level ${l} · maxed` : `${fmt(D.XPF[l + 1] - S().xp[sk])} XP to level ${l + 1}`; if (e.textContent !== t) e.textContent = t; };
+/* one running perk line (owner, 19 Dec 2026, polish sweep): small perks are not announced one by one; the skill says
+   what they add up to now */
+UI.perkLine = sk => { const fx = { ...(Q.skillPerkFx ? Q.skillPerkFx(sk) : {}) }, sp = Q.perkSpeed ? Q.perkSpeed(sk) : 0;
+  if (sp) fx.speed = (fx.speed || 0) + sp; if (D.PERKS && D.GATHER_SKILLS && D.GATHER_SKILLS.includes(sk) && Q.lvl(sk) >= 99) { const c = D.PERKS.find(p => p.lvl === 99 && p.dbl); if (c) fx.dbl = (fx.dbl || 0) + c.dbl; }
+  return Object.keys(fx).length && Q.perkText ? 'Perks so far: ' + Q.perkText(fx, sk) : ''; };
+UI.B.rwperk = (e, sk) => { const t = UI.perkLine(sk); if (e.textContent !== t) { e.textContent = t; e.hidden = !t; } };
 UI.B.rwpct = (e, sk) => { const t = maxed(sk) ? '100%' : Math.floor(Q.pctNext(sk)) + '%'; if (e.textContent !== t) e.textContent = t; };
 
 /* ---------- After each draw ---------- */
@@ -79543,7 +79630,7 @@ const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
 const commit=sets('forgego commissionhead poke resetguides combatequip housebuy yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
 const select=sets('forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab voyagemode coltab achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('tuckguide farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore collectiontitle dailyroute dailyerrands planfoodfish folk guidemore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips sailingdock guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const nav=sets('tuckguide farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore collectiontitle dailyroute dailyerrands planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips sailingdock guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';

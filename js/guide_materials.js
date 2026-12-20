@@ -57,7 +57,11 @@ const ALIAS = id => { id = String(id || ''); if (id.startsWith('c:')) return { t
   if (id.startsWith('drill:')) return { topic: 'drill' }; if (id.startsWith('course:')) return { topic: 'course' }; return { topic: id }; };
 Q.guideAlias = ALIAS;
 /* ---------- counts: things met (the bar) and entries filled (the completionist layer) ---------- */
-const count = list => ({ met: list.filter(e => e.met).length, n: list.length, filled: list.reduce((a, e) => a + e.filled, 0), total: list.reduce((a, e) => a + e.total, 0) });
+/* the counts cover what you can reach (owner, 19 Dec 2026, polish sweep: a new hero read "0 of 146 met"): an entry counts
+   once met, or once its town is reached (the hunting ground's by Hunting level), or, with no town, once it is open */
+const reached = e => e.met || (e.town === 'hunt' ? !e.locked : e.town ? !!(S().towns[e.town] && S().towns[e.town].visited) : !e.locked);
+Q.guideCounts = reached;
+const count = all => { const list = all.filter(reached); return { met: list.filter(e => e.met).length, n: list.length, filled: list.reduce((a, e) => a + e.filled, 0), total: list.reduce((a, e) => a + e.total, 0) }; };
 const countLine = c => `${fmt(c.met)} of ${fmt(c.n)} met · ${fmt(c.filled)} of ${fmt(c.total)} entries`;
 Q.guideCount = count;
 /* near its next entry: met, not full, at least three quarters of the way */

@@ -52,7 +52,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.m
 
 /* ---------- The progress card above Uses ---------- */
 const skillOfPage = () => { const hero = $('#view .skillhero[id$="-progress"]'); const sk = hero && hero.id.replace(/-progress$/, ''); return sk && D.SK[sk] ? sk : null; };
-const progressHtml = sk => `<section class="rw-progress" aria-label="${esc(D.SK[sk].name)} progress"><div class="rw-skillname">${A && A.emblemUrl && A.emblemUrl(sk) ? `<img alt="" class="rw-pix" src="${A.emblemUrl(sk)}" style="width:40px;height:40px" draggable="false">` : Q.ico(sk)}<strong>${esc(D.SK[sk].name)} <b data-b="rwlv:${sk}"></b></strong><button type="button" class="rw-btn" data-do="perktrack" data-a="${sk}">Perks ›</button></div><div class="rw-track"><i data-b="xpbar:${sk}"></i></div><div class="rw-xptxt"><span data-b="rwxp:${sk}"></span><span data-b="rwpct:${sk}"></span></div></section>`;
+const progressHtml = sk => `<section class="rw-progress" aria-label="${esc(D.SK[sk].name)} progress"><div class="rw-skillname">${A && A.emblemUrl && A.emblemUrl(sk) ? `<img alt="" class="rw-pix" src="${A.emblemUrl(sk)}" style="width:40px;height:40px" draggable="false">` : Q.ico(sk)}<strong>${esc(D.SK[sk].name)} <b data-b="rwlv:${sk}"></b></strong><button type="button" class="rw-btn" data-do="perktrack" data-a="${sk}">Perks ›</button></div><div class="rw-track"><i data-b="xpbar:${sk}"></i></div><div class="rw-xptxt"><span data-b="rwxp:${sk}"></span><span data-b="rwpct:${sk}"></span></div><small class="rw-perkline" data-b="rwperk:${sk}"></small></section>`;
 const addProgress = () => {
   const sk = skillOfPage(), under = $('#view .lr-flow .activity-stage > .activity-under'); if (!sk || !under) return;
   if (!$('.rw-progress', under)) under.insertAdjacentHTML('afterbegin', progressHtml(sk));
@@ -61,6 +61,12 @@ const addProgress = () => {
 const maxed = sk => Q.lvl(sk) >= 99;
 UI.B.rwlv = (e, sk) => { const t = 'Lv ' + Q.lvl(sk); if (e.textContent !== t) e.textContent = t; };
 UI.B.rwxp = (e, sk) => { const l = Q.lvl(sk), t = maxed(sk) ? `Level ${l} · maxed` : `${fmt(D.XPF[l + 1] - S().xp[sk])} XP to level ${l + 1}`; if (e.textContent !== t) e.textContent = t; };
+/* one running perk line (owner, 19 Dec 2026, polish sweep): small perks are not announced one by one; the skill says
+   what they add up to now */
+UI.perkLine = sk => { const fx = { ...(Q.skillPerkFx ? Q.skillPerkFx(sk) : {}) }, sp = Q.perkSpeed ? Q.perkSpeed(sk) : 0;
+  if (sp) fx.speed = (fx.speed || 0) + sp; if (D.PERKS && D.GATHER_SKILLS && D.GATHER_SKILLS.includes(sk) && Q.lvl(sk) >= 99) { const c = D.PERKS.find(p => p.lvl === 99 && p.dbl); if (c) fx.dbl = (fx.dbl || 0) + c.dbl; }
+  return Object.keys(fx).length && Q.perkText ? 'Perks so far: ' + Q.perkText(fx, sk) : ''; };
+UI.B.rwperk = (e, sk) => { const t = UI.perkLine(sk); if (e.textContent !== t) { e.textContent = t; e.hidden = !t; } };
 UI.B.rwpct = (e, sk) => { const t = maxed(sk) ? '100%' : Math.floor(Q.pctNext(sk)) + '%'; if (e.textContent !== t) e.textContent = t; };
 
 /* ---------- After each draw ---------- */

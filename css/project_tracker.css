@@ -54,6 +54,8 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 .rw-track{height:9px;background:#d8e2ec;border-radius:6px;margin:9px 0;overflow:hidden}
 .rw-track i{background:#497fa7;height:100%;display:block}
 .rw-xptxt{justify-content:space-between;color:#415871}
+.rw-perkline{display:block;margin-top:6px;color:#415871;font-size:var(--fs-meta);line-height:1.35}
+.rw-perkline[hidden]{display:none}
 :root #rw-strip{display:flex;gap:12px;align-items:center;flex:0 0 auto;min-width:0;position:relative;z-index:25;background:#edf1f3;color:#273d4c;border-radius:9px;padding:6px 14px;font:400 16px Rubik;box-shadow:0 1px 3px #10243842}
 :root .rw-open{background:#375774!important;color:white!important;padding:11px 16px!important;margin-left:auto!important}
 :root .rw-open:hover{background:#2e4861!important}

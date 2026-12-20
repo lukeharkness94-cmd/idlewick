@@ -29,6 +29,7 @@ const noRetry = args.includes('--no-retry'); if (noRetry) args.splice(args.index
 const cores = os.cpus().length || 2;
 const jobs = Math.max(1, +flag('--jobs', Math.min(4, Math.max(2, Math.floor(cores / 2)))));
 const timeoutS = +flag('--timeout', 600);
+const SLOW = new Set(['ui-effects.cjs', 'polish-purity.cjs']);
 const words = args.filter(a => !a.startsWith('--'));
 const python = process.platform === 'win32' ? 'py' : 'python3';
 
@@ -87,7 +88,8 @@ process.on('SIGINT', () => { cleanup(); process.exit(130); }); process.on('SIGTE
     const start = Date.now(), out = fs.openSync(path.join(logDir, file + '.txt'), 'w');
     const env = { ...process.env, IDLEWICK_URL: base, SHOT_DIR: shotDir };
     const child = spawn(process.execPath, [path.join('tests', file)], { cwd: ROOT, env, stdio: ['ignore', out, out] }); running.add(child);
-    let timedOut = false; const timer = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, timeoutS * 1000);
+    /* files that run long alone get twice the limit (ui-effects ran 11 min alone on 20 Dec 2026) */
+    let timedOut = false; const timer = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, timeoutS * (SLOW.has(file) ? 2 : 1) * 1000);
     child.on('exit', code => { clearTimeout(timer); running.delete(child); fs.closeSync(out); const ms = Date.now() - start; times[file] = ms;
       const ok = code === 0 && !timedOut; results.push({ file, ok, ms, timedOut, code });
       console.log(`${ok ? 'pass' : 'FAIL'}  ${file.padEnd(40)} ${fmt(ms).padStart(8)}${timedOut ? '  (timed out)' : ''}   [${results.length}/${picked.length}]`); res(); });

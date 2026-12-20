@@ -34,13 +34,15 @@ test('every notify call site has one tier', () => {
 });
 
 test('the closed list of big moments', () => {
-  const big = ['unlock:mining', 'feature:guide-first', 'feature:museum', 'plan', 'boss:grubnash', 'grand:willowbrook', 'depthlegend:x', 'dplong:mining',
+  const big = ['unlock:mining', 'feature:guide-first', 'feature:museum', 'boss:grubnash', 'grand:willowbrook', 'depthlegend:x', 'dplong:mining',
     'unique:blade', 'capture:kirin', 'pet:bond_fox', 'questmaster'];
   for (const key of big) assert.equal(q.noteTier({ kind: 'unlock', key }), 'big', key);
-  const toast = ['lvl:mining', 'adv', 'qr:x', 'qnew', 'qd:first_steps', 'mq:x', 'mini:x', 'death', 'stopped', 'ach:x', 'slayer:x', 'wing:x', 'mast:x', 'egg:x',
-    'creature:x', 'discovery:x', 'feature:discovery-x', 'world:x', 'depthevent', 'depthrare:x', 'project:x'];
+  const toast = ['lvl:mining', 'adv', 'qr:x', 'qnew', 'qd:first_steps', 'mq:x', 'mini:x', 'death', 'ach:x', 'slayer:x', 'wing:x', 'mast:x', 'egg:x',
+    'creature:x', 'discovery:x', 'feature:discovery-x', 'world:x', 'depthevent', 'depthrare:x', 'project:x',
+    /* full-screen moments are for new skills and roads (owner, 19 Dec 2026): these features are toasts */
+    'plan', 'feature:house', 'feature:hirelings', 'feature:tower'];
   for (const key of toast) assert.equal(q.noteTier({ kind: 'unlock', key }), 'toast', key);
-  for (const key of ['worker-done:x', 'w:x', 'furn:x', 'museum', 'rumour:x', 'lure:x', 'offline', 'qnext']) assert.equal(q.noteTier({ kind: 'info', key }), 'log', key);
+  for (const key of ['stopped', 'lvlq:mining', 'worker-done:x', 'w:x', 'furn:x', 'museum', 'rumour:x', 'lure:x', 'offline', 'qnext']) assert.equal(q.noteTier({ kind: 'info', key }), 'log', key);
   assert.equal(q.noteTier({ kind: 'discovery', key: 'depthrare:x', first: true }), 'big', 'a rare curio found for the first time');
   const cosy = q.data.QUESTS.find(x => x.cosy); if (cosy) assert.equal(q.noteTier({ kind: 'quest', key: 'qd:' + cosy.id }), 'big', 'a town-closing quest done');
   const sk = Object.keys(q.data.DEPTH_REWARDS || {}).find(k => q.data.DEPTH_REWARDS[k].some(x => x.sys));

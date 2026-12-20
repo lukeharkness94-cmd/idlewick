@@ -177,3 +177,8 @@ Items marked *concept* get a concept picture from the real game before they are 
 7. The long game, each piece with a design note.
 
 AGENTS.md rules are updated as each piece lands, with a line in docs/rules-history.md.
+
+**Progress:** step 1 merged 19 Dec 2026. Step 2 merged 20 Dec 2026 (owner's follow-up answers: "Something else" replaces
+Dismiss suggestion, Restore <town> is the default long-term track until the town is restored, the board's tracks show
+from First Steps' hand-in). Not yet done from step 2: nothing; the Mossbarrow mini-boss steps of decision 4 belong to
+step 3.

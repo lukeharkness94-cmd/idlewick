@@ -63,8 +63,11 @@ DQ.addXp = (sk, base, o = {}) => {
   const advA = DQ.advLvl(); if (advA > advB) onAdv(advB, advA);
   return amt;
 };
+/* only new things to do, make or catch (owner, 19 Dec 2026): a skill's small perks are left out (DQ.isPerkUnlock).
+   DQ.unlockNews(sk) is the skill's unlock book without them: { level: [names] }, levels with only perks dropped */
+DQ.unlockNews = sk => { const out = {}; for (const [l, names] of Object.entries(D.UNL[sk] || {})) { const n = names.filter(x => !(DQ.isPerkUnlock && DQ.isPerkUnlock(sk, +l, x))); if (n.length) out[l] = n; } return out; };
 function unlockText(sk, from, to) {
-  const list = []; for (let l = from + 1; l <= to; l++) ((D.UNL[sk] || {})[l] || []).forEach(n => list.push(n));
+  const list = []; for (let l = from + 1; l <= to; l++) ((D.UNL[sk] || {})[l] || []).forEach(n => { if (!(DQ.isPerkUnlock && DQ.isPerkUnlock(sk, l, n))) list.push(n); });
   if (!list.length) return '';
   /* in plain sentences (owner, 12 Dec 2026): "You can now catch Trout. Nets: you fish 10% faster …" (js/plain_words.js) */
   return DQ.unlockSay ? DQ.unlockSay(sk, list) : 'Unlocked: ' + list.join(', ') + '.';
@@ -80,22 +83,22 @@ function levelAction(sk, from, to) {
 function onLevel(sk, from, to) {
   const sd = D.SK[sk];
   if (sk === 'hitpoints') S().hp += to - from;
-  const perks = D.PERKS.filter(p => p.lvl > from && p.lvl <= to);
-  const details = [unlockText(sk, from, to), ...perks.map(p => `${p.name}: ${p.speed ? `you work ${Math.round(p.speed * 100)}% faster` : `you are ${Math.round(p.dbl * 100)}% more likely to get a double yield`}.`) ].filter(Boolean);
+  const news = unlockText(sk, from, to);
+  const details = [news].filter(Boolean);
   if(DQ.xpSource)details.unshift(DQ.xpSource+'.');
   const growth=DQ.combatGrowth?.(sk,from);if(growth)details.push(growth);
   const unlockedDetails = details.slice();
   if (!details.length) {
-    const next = Object.keys(D.UNL[sk] || {}).map(Number).filter(level => level > to).sort((a,b) => a-b)[0];
+    const book = DQ.unlockNews(sk), next = Object.keys(book).map(Number).filter(level => level > to).sort((a,b) => a-b)[0];
     /* the same figure as the skill's "+N% XP" chip: the opening's slower pace is not a penalty to report (27 Nov 2026
        audit: a fresh hero read "Experience bonus is now +-66%") */
     const bon = Math.round(((DQ.xpBonusBase ? DQ.xpBonusBase(sk) : DQ.xpMult(sk)) / (DQ.earlyPace ? DQ.earlyPace(sk) : 1) - 1) * 100);
     if (bon > 0) details.push(`You now earn ${bon}% extra ${sd.name} XP.`);
-    if (next) { const short = DQ.ui && DQ.ui.unlockShort ? DQ.ui.unlockShort({ what: D.UNL[sk][next].join(', ') }) : ''; if (short) { const names = short.split(' · ').map(x => x.replace(/ \([^()]*\)$/, '')); details.push(`At level ${next} you unlock ${names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]}.`); } }
+    if (next) { const short = DQ.ui && DQ.ui.unlockShort ? DQ.ui.unlockShort({ what: book[next].join(', ') }) : ''; if (short) { const names = short.split(' · ').map(x => x.replace(/ \([^()]*\)$/, '')); details.push(`At level ${next} you unlock ${names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]}.`); } }
   }
   if (DQ.sim.on) DQ.sim.levels.push([sk, to]);
   else { DQ.log(`${sd.name} level ${to} reached.`, 'quest'); DQ.emit('levelup', sk, to); }
-  DQ.notify({ kind: 'level', key: 'lvl:' + sk, page: sd.page, skill: sk, from, to, unlocks: unlockedDetails, icon: sk, col: sd.col, title: `${sd.name} level ${to}!`, text: details.join(' '), action: levelAction(sk, from, to), sound: 'level', ttl: 14000, burst: true });
+  DQ.notify({ kind: 'level', key: 'lvl:' + sk, page: sd.page, skill: sk, from, to, news: !!news, unlocks: unlockedDetails, icon: sk, col: sd.col, title: `${sd.name} level ${to}!`, text: details.join(' '), action: levelAction(sk, from, to), sound: 'level', ttl: 14000, burst: true });
   DQ.achDirty = true; checkQuests(); DQ.emit('lvl');
 }
 function onAdv(from, to) {
@@ -114,7 +117,7 @@ function onAdv(from, to) {
   if (!DQ.sim.on) {
     DQ.log(`Hero level ${to} reached.`, 'quest'); DQ.emit('herolevel', from, to); /* live play only: js/weight.js answers it */
   }
-  DQ.notify({ kind: 'adv', key: 'adv', icon: 'star', col: '#d8a64a', title: `Hero level ${to}!`, text: (gains.length ? `You've unlocked ${gains.length > 1 ? gains.slice(0, -1).join(', ') + ' and ' + gains[gains.length - 1] : gains[0]}. ` : '') + `You now earn ${((to - 1) * .25).toFixed(1).replace(".0", "")}% more XP in every skill.`, sound: 'level', ttl: 14000, burst: true, from, to, gains: gains.slice() });
+  DQ.notify({ kind: 'adv', key: 'adv', news: gains.length > 0, icon: 'star', col: '#d8a64a', title: `Hero level ${to}!`, text: (gains.length ? `You've unlocked ${gains.length > 1 ? gains.slice(0, -1).join(', ') + ' and ' + gains[gains.length - 1] : gains[0]}. ` : '') + `You now earn ${((to - 1) * .25).toFixed(1).replace(".0", "")}% more XP in every skill.`, sound: 'level', ttl: 14000, burst: true, from, to, gains: gains.slice() });
   DQ.achDirty = true; checkQuests(); DQ.emit('lvl');
 }
 DQ.addCoins = (n, o = {}) => {

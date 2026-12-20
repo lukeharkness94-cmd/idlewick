@@ -80,9 +80,10 @@ const { chromium } = require('playwright');
     /* (6) small life moves */
     assert.ok(await start('recipe', ids.cook, 'cooking')); await until(() => DQ.workScenes.live().spec === 'cook' && DQ.workScenes.live().mounted);
     await p.waitForTimeout(2500);
-    /* watched for up to 4 s, not one 700 ms look: a busy machine can hold a frame */
+    /* watched for up to 10 s, not one 700 ms look: a busy machine can hold frames (it failed at 4 s alongside other
+       tests on 20 Dec 2026 and passed alone) */
     const moving = await p.evaluate(async () => { const c = document.querySelector('#view canvas.work-life'), snap = () => c.toDataURL(), a = snap(); let changed = false;
-      for (let i = 0; i < 14 && !changed; i++) { await new Promise(r => setTimeout(r, 300)); changed = snap() !== a; } return { ink: DQ.workScenes.live().lifeInk, changed }; });
+      for (let i = 0; i < 34 && !changed; i++) { await new Promise(r => setTimeout(r, 300)); changed = snap() !== a; } return { ink: DQ.workScenes.live().lifeInk, changed }; });
     assert.ok(moving.ink > 20 && moving.changed, 'steam, bubbles and the cat by the hearth ' + JSON.stringify(moving));
 
     /* (7) calm and reduced motion: nothing moves, no weather; the marks and the hour stay */

@@ -37,7 +37,7 @@ const { chromium } = require('playwright');
       const id = Object.keys(D.ITEMS).find(k => /^tool_axe_/.test(k) && DQ.shopUpgradeState(k) && DQ.shopUpgradeState(k).ready && !DQ.toolUpgradeOwned(k)); const before = document.querySelectorAll('[data-tool]').length;
       DQ.ui.DO.shopselect(id); DQ.ui.DO.buyupgrade(id); DQ.ui.render(true); const card = document.querySelector(`[data-tool="${id}"]`);
       return { id, before, after: document.querySelectorAll('[data-tool]').length, owned: card && /Owned/.test(card.innerText), selected: DQ.ui.shopSelected.buy === id }; });
-    /* 11 Dec 2026: a bought tier leaves the shelf (owner: bought upgrades no longer show) */ assert.equal(shelf.after, shelf.before - 1, 'the bought tier leaves the shelf: ' + JSON.stringify(shelf)); assert.ok(shelf.owned === null, 'no card for the bought tier: ' + JSON.stringify(shelf));
+    /* 11 Dec 2026: a bought tier leaves the shelf (owner: bought upgrades no longer show); 19 Dec 2026: the shelf shows the next three tiers, so the next one moves up */ assert.equal(shelf.after, Math.min(shelf.before, 3), 'the bought tier leaves the shelf: ' + JSON.stringify(shelf)); assert.ok(shelf.owned === null, 'no card for the bought tier: ' + JSON.stringify(shelf));
     /* 5 */
     await p.setViewportSize({ width: 1440, height: 900 });
     // Wait for the equipment panel to finish entering before checking every hit target.

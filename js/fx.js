@@ -171,6 +171,8 @@ DQ.NOTE_TIERS = [
   T_(TOAST, /^feature:discovery-/),
   /* Ordinary catalogue unlocks are small notices, even on their own skill page. */
   T_(TOAST, /^feature:[^:]+:\d+:/),
+  /* full-screen moments are for new skills and roads (owner, 19 Dec 2026, polish sweep): these features are toasts */
+  T_(TOAST, /^(feature:(house|hirelings|tower)|plan)$/),
   T_(BIG, /^(feature:|plan$)/, 'New feature'),
   T_(BIG, /^(boss:|grand:)/, 'The road is open'),
   T_(BIG, /^(depthlegend:|dplong:)/, 'Legendary find'),
@@ -182,11 +184,14 @@ DQ.NOTE_TIERS = [
   /* toast: everyday news */
   T_(TOAST, /^(lvl:|adv$|perk:|mastery$|creature:)/),
   T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$|warrant:)/),
-  T_(TOAST, /^(mini:|death$|stopped$|qskip$|unpaid$|firstarmour$|overflow$)/),
+  /* a stopped task says why on the Now card, with a restart (owner, 19 Dec 2026, polish sweep); the bell keeps it */
+  T_(LOG, /^stopped$/),
+  T_(TOAST, /^(mini:|death$|qskip$|unpaid$|firstarmour$|overflow$)/),
   T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:)/),
   T_(TOAST, /^(discovery:|depthrare:|dpcross:|research:|recipe:|tech:|beast:|mast:|egg:|folk:|letter:|relics:)/),
   T_(TOAST, /^(world:|depthevent$)/),
   /* log: the bell keeps them */
+  T_(LOG, /^lvlq:/),
   T_(LOG, /^(worldaway:|worker-done:|w:|furn:|museum$|rumour:|lure:|read:|dpbait:|dpline:|offline$|qnext$|taskdone$|chest$|drop:|rare:)/),
 ];
 const NOTE_KIND = { level: TOAST, adv: TOAST, perk: TOAST, quest: TOAST, boss: TOAST, death: TOAST, warn: TOAST, ach: TOAST, folk: TOAST, discovery: TOAST, event: TOAST, unlock: TOAST, loot: LOG, info: LOG };
@@ -196,7 +201,12 @@ const NOTE_KIND = { level: TOAST, adv: TOAST, perk: TOAST, quest: TOAST, boss: T
 const sysIdOf = x => (x.sys && x.sys.id) || (x.kind === 'signature' && x.arg && x.arg.id) || null;
 const sysOpened = o => { if (o.kind !== 'level' || !o.skill || !Number.isFinite(o.to)) return null; const R = DQ.data.DEPTH_REWARDS && DQ.data.DEPTH_REWARDS[o.skill];
   return (R || []).find(x => sysIdOf(x) && x.lvl > (o.from || 0) && x.lvl <= o.to && (!DQ.depthSysOpen || DQ.depthSysOpen(o.skill, sysIdOf(x)))) || null; };
-const keyOf = o => { const k = o.key || ''; if (sysOpened(o)) return 'lvlsys:' + o.skill; if (k.startsWith('qd:') && DQ.data.QM && (DQ.data.QM[k.slice(3)] || {}).cosy) return 'qd:cosy:' + k.slice(3);
+/* a level toasts only when it opens something new or is a milestone (owner, 19 Dec 2026, polish sweep); the rest go to
+   the bell, and the rail's bar still fills. A note that does not say (o.news undefined) keeps its toast. */
+DQ.LEVEL_MARKS = [10, 25, 50, 75, 90, 99];
+const quietLevel = o => (o.kind === 'level' || o.kind === 'adv') && o.news === false && Number.isFinite(o.to)
+  && !DQ.LEVEL_MARKS.some(m => m > (o.from || 0) && m <= o.to);
+const keyOf = o => { const k = o.key || ''; if (sysOpened(o)) return 'lvlsys:' + o.skill; if (quietLevel(o)) return 'lvlq:' + (o.skill || 'hero'); if (k.startsWith('qd:') && DQ.data.QM && (DQ.data.QM[k.slice(3)] || {}).cosy) return 'qd:cosy:' + k.slice(3);
   if (k.startsWith('depthrare:') && o.first) return 'depthrare1:' + k.slice(10); return k; };
 DQ.noteRow = o => { const k = keyOf(o); return k ? DQ.NOTE_TIERS.find(r => r.re.test(k)) || null : null; };
 DQ.noteTier = o => { const r = DQ.noteRow(o); return r ? r.tier : NOTE_KIND[o.kind] || LOG; };
@@ -319,16 +329,30 @@ DQ.waitingUnlocks = () => waitHero === DQ.S ? waiting.map(w => w.o.key) : [];
 addEventListener('load', () => { const r0 = DQ.ui && DQ.ui.render; if (!r0) return; DQ.ui.render = (...a) => { const r = r0(...a); setTimeout(arrive, 0); return r; }; });
 const unlockBlocked = o => !!(modalEl || document.querySelector('#intro,.quest-reveal,body>.modal') || document.hidden || (DQ.unlockMomentOpen && DQ.unlockMomentOpen())
   || (!o.localUnlock && DQ.act && DQ.act.kind === 'fight' && DQ.ui && DQ.ui.view === 'combat') || (!o.localUnlock && DQ.ui && DQ.ui.view === 'combat' && (DQ.ui.stageOutroUntil || 0) > performance.now()) || !DQ.started);
+/* moments that land together are spaced out (owner, 19 Dec 2026, polish sweep): an unlock moment waits until
+   DQ.MOMENT_GAP_MS after the last one began. A road (a boss beaten, a grand opening) and a moment you walked to (its
+   page) never wait; they still count as the last moment. Automated browsers use no gap unless
+   localStorage['idlewick.momentGap'] = '1'. */
+DQ.MOMENT_GAP_MS = 180000;
+const gapMs = () => navigator.webdriver && localStorage.getItem('idlewick.momentGap') !== '1' ? 0 : DQ.MOMENT_GAP_MS;
+const noGap = o => !!o.localUnlock || /^(boss:|grand:)/.test(o.key || '');
+let lastMoment = -Infinity;
+DQ.momentWait = () => Math.max(0, lastMoment + gapMs() - performance.now());
 const pumpUnlocks = () => {
   unlockTimer = 0; if (pendingHero !== DQ.S) { pendingUnlocks.length = 0; return; }
   if (!pendingUnlocks.length) return;
+  /* a road or a moment you walked to goes ahead of unlocks still waiting out the gap */
+  const j = pendingUnlocks.findIndex(noGap); if (j > 0) pendingUnlocks.unshift(...pendingUnlocks.splice(j, 1));
   if (unlockBlocked(pendingUnlocks[0])) { unlockTimer = setTimeout(pumpUnlocks, 1200); return; }
+  const wait = noGap(pendingUnlocks[0]) ? 0 : DQ.momentWait();
+  if (wait > 0) { unlockTimer = setTimeout(pumpUnlocks, Math.min(wait + 50, 30000)); return; }
+  lastMoment = performance.now();
   const o = pendingUnlocks.shift(), action = inferActions(o)[0], boss = /^boss:/.test(o.key || '');
   const shown = DQ.unlockMoment ? DQ.unlockMoment(o, action, () => { if (boss && DQ.releaseBossHold) DQ.releaseBossHold(); if (pendingUnlocks.length && !unlockTimer) unlockTimer = setTimeout(pumpUnlocks, 400); }) : false;
   if (!shown) { showUnlockDialog(o, boss); if (pendingUnlocks.length) unlockTimer = setTimeout(pumpUnlocks, 1200); }
 };
 const showUnlock = o => {
-  if (pendingHero !== DQ.S) { pendingHero = DQ.S; pendingUnlocks.length = 0; }
+  if (pendingHero !== DQ.S) { pendingHero = DQ.S; pendingUnlocks.length = 0; lastMoment = -Infinity; }
   const i = pendingUnlocks.findIndex(q => q.key === o.key); if (i >= 0) pendingUnlocks.splice(i, 1);
 
   pendingUnlocks.push(o);

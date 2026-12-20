@@ -153,7 +153,7 @@ test('level-up notifications include new content, farming unlocks and milestone 
   const {q}=harness(), notes=[];q.notify=o=>notes.push(o);
   q.S.xp.fishing=q.data.XPF[10]-1;q.addXp('fishing',1,{raw:true});
   const fishing=notes.find(n=>n.key==='lvl:fishing');
-  assert.equal(fishing.kind,'level');assert.match(fishing.text,/Herring/);assert.match(fishing.text,/Steady Hands/);
+  assert.equal(fishing.kind,'level');assert.match(fishing.text,/Herring/);/* small perks are not announced (owner, 19 Dec 2026): the level note names only new things */assert.doesNotMatch(fishing.text,/Steady Hands/);
   q.S.xp.attack=300000;q.S.unlocked.farming=true;q.S.xp.farming=q.data.XPF[5]-1;q.addXp('farming',1,{raw:true});
   assert.match(notes.find(n=>n.key==='lvl:farming').text,/Grow Onion/);
 });
@@ -191,8 +191,10 @@ test('project and research badges disappear when resources or slots are unavaila
 });
 test('same-page warnings become inline status and critical alerts retain priority', () => {
   const {q,load}=harness();load('fx');q.ui.view='mining';let rendered=0;q.ui.renderPageNotice=()=>rendered++;
-  q.notify({kind:'warn',key:'stopped',page:'mining',title:'Task stopped',text:'Missing supplies'});
+  q.notify({kind:'warn',key:'overflow',page:'mining',title:'Backpack full',text:'Missing supplies'});
   assert.equal(rendered,1);assert.equal(q.ui.pageNotice.text,'Missing supplies');assert.equal(q.unreadNotes,0);
+  /* a stopped task says why on the Now card (owner, 19 Dec 2026): its note goes to the bell */
+  assert.equal(q.noteTier({kind:'warn',key:'stopped'}),'log');
   for(const kind of ['death','warn','boss'])assert.equal(q.noteTier({kind}),'toast');
 });
 test('equipping the only copy removes it from the backpack and unequipping returns it', () => {

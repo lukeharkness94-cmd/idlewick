@@ -19,7 +19,11 @@ const { chromium } = require('playwright');
         wrong: btns.filter(b => b.classList.contains('primary') === b.disabled).map(b => b.dataset.do + ':' + b.textContent.trim()), enabled: btns.filter(b => !b.disabled).length, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }, [fam, coins]);
     const poor = await open(0);
     assert.equal(poor.toggle, false, 'no Available only switch'); assert.equal(poor.strip, false, 'no one-click strip');
-    assert.equal(poor.cards, 10, 'every tier shows'); assert.deepEqual(poor.wrong, [], 'a buy button is green exactly when it will buy');
+    /* the next three tiers, then "+ N more as you grow" (owner, 19 Dec 2026, polish sweep) */
+    assert.equal(poor.cards, 3, 'the next three tiers show');
+    const more = await p.evaluate(() => { const b = document.querySelector('#view [data-do="shoptoolmore"]'); const t = b && b.textContent.trim(); b && b.click(); return { t, all: document.querySelectorAll('.shop-tools [data-tool]').length, back: document.querySelector('#view [data-do="shoptoolmore"]')?.textContent.trim() }; });
+    assert.equal(more.t, '+ 7 more as you grow'); assert.equal(more.all, 10, 'every tier shows when asked'); assert.equal(more.back, 'Show fewer');
+    await p.evaluate(() => document.querySelector('#view [data-do="shoptoolmore"]').click()); assert.deepEqual(poor.wrong, [], 'a buy button is green exactly when it will buy');
     for (const cat of ['equipment', 'supplies']) {
       const r = await p.evaluate(c => { DQ.S.coins = 1e6; DQ.ui.shopCategory = c; DQ.ui.render(true); const b = [...document.querySelectorAll('#view button[data-do]')].filter(b => /^buy|buy$/.test(b.dataset.do));
         return { wrong: b.filter(x => x.classList.contains('primary') === x.disabled).length, green: b.filter(x => x.classList.contains('primary')).length }; }, cat);

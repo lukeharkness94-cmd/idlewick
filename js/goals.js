@@ -25,7 +25,7 @@ DQ.goals = () => {
   /* 1. Next unlock in each skill you can train */
   D.SKILLS.forEach(s => {
     if (!DQ.skillUnlocked(s.id) || s.group === 'combat') return;
-    const L = DQ.lvl(s.id), U = D.UNL[s.id] || {}, next = Object.keys(U).map(Number).filter(l => l > L).sort((a, b) => a - b)[0];
+    const L = DQ.lvl(s.id), U = (DQ.unlockNews ? DQ.unlockNews(s.id) : D.UNL[s.id]) || {}, next = Object.keys(U).map(Number).filter(l => l > L).sort((a, b) => a - b)[0];
     if (next) {
       const p = lvlProg(s.id, next), names = U[next], node = Object.values(D.NODE).find(n => n.skill === s.id && n.lvl === next);
       add({ id: 'unl:' + s.id, cat: 'Skills', icon: s.id, col: s.col, title: (DQ.ui && DQ.ui.unlockShort && DQ.ui.unlockShort({ what: names.join(', ') })) || `${s.name} ${next}`, sub: `${s.name} ${L} → ${next}${where(node)}`, pct: p.pct, eta: etaXp(s.id, p.need), go: s.page, big: true, hint: `Train ${s.name} to see how long` });

@@ -53,6 +53,10 @@ unl('research', 20, 'Second study slot');
 
 /* place each skill's ranks so no stretch is longer than GAP levels, then a capstone at 99 */
 D.SKILL_PERKS = {};
+/* small perks are not announced (owner, 19 Dec 2026, polish sweep): the level note names only new things to do, make or
+   catch; DQ.isPerkUnlock tells the two apart */
+const PERK_UNL = D.PERK_UNL = new Set();
+DQ.isPerkUnlock = (sk, lvl, name) => PERK_UNL.has(`${sk}:${lvl}:${name}`);
 const STYLES = ['melee', 'ranged', 'magic'], levelsOf = k => new Set(Object.keys(D.UNL[k] || {}).map(Number));
 const STYLE_BASE = new Set([...levelsOf('melee')].filter(l => STYLES.every(k => levelsOf(k).has(l))));
 for (const [sk, lines] of Object.entries(LINES)) {
@@ -67,7 +71,7 @@ for (const [sk, lines] of Object.entries(LINES)) {
   const cap = {}; Object.entries(lines[0][1]).forEach(([k, v]) => cap[k] = v * 3);
   list.push({ lvl: 99, line: 0, name: `${D.SK[sk].name} mastery`, fx: cap, cap: true });
   D.SKILL_PERKS[sk] = list;
-  list.forEach(p => unl(sk, p.lvl, `${p.name} (${DQ.perkText(p.fx, sk)})`));
+  list.forEach(p => { const name = `${p.name} (${DQ.perkText(p.fx, sk)})`; unl(sk, p.lvl, name); PERK_UNL.add(`${sk}:${p.lvl}:${name}`); });
 }
 
 /* the sum of a skill's perks at its current level; cached by level */
