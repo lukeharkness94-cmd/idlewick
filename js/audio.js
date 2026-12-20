@@ -154,7 +154,7 @@ const SFX = {
   mat_leather: () => { noise(.09, { type: 'lowpass', f: 320, v: .15 }); tone(jit(95), .1, { v: .06, to: 70 }); tone(jit(150), .15, { type: 'sawtooth', v: .03, at: .03, to: 190, filt: ['bandpass', 900, 3] }); },
   /* cloth: a soft rustle, coarse-grained paper noise (9 ms grains) band-passed low and sweeping 1.5 kHz down to 800 Hz,
      with a fainter brush above it */
-  mat_cloth: () => { paper(.17, { f: 1500, to: 800, q: .6, v: .045, grain: 9 }); paper(.12, { f: 2600, to: 1800, q: .8, v: .016, at: .05, grain: 6 }); },
+  mat_cloth: () => { paper(.17, { f: 1500, to: 800, q: .6, v: .09, grain: 9 }); paper(.12, { f: 2600, to: 1800, q: .8, v: .032, at: .05, grain: 6 }); },
   /* wood: a dull knock, a triangle at 210 Hz falling to 150, a 520 Hz body tone and a narrow 900 Hz click */
   mat_wood: () => { tone(jit(210), .09, { type: 'triangle', v: .1, to: 150 }); tone(jit(520), .05, { v: .03, to: 430 }); noise(.035, { f: 900, q: 4, v: .07 }); },
   /* paper and books: a page slipping, fine-grained paper noise sliding 3.6 kHz down to 2.4 kHz with a soft low swish */
@@ -363,7 +363,9 @@ DQ.sfxPeak = async (name, { vol = 1, master: mv = 1, seconds = 3.5 } = {}) => {
   const len = off.sampleRate * 2.6, buf = off.createBuffer(2, len, off.sampleRate); let s = 7;
   for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) { s = (s * 16807) % 2147483647; d[i] = ((s / 2147483647) * 2 - 1) * Math.pow(1 - i / len, 2.4); } }
   const cv = off.createConvolver(); cv.buffer = buf; const cg = off.createGain(); cg.gain.value = .32; cv.connect(cg); cg.connect(g);
-  try { ctx = off; master = m; sfxG = g; sverb = cv; SFX[name](); } finally { [ctx, master, sfxG, sverb] = keep; }
+  /* The sound's grain and jitter come from a fixed generator here, so the same sound measures the same every time. */
+  const R0 = Math.random; let q = 4242; Math.random = () => (q = (q * 16807) % 2147483647) / 2147483647;
+  try { ctx = off; master = m; sfxG = g; sverb = cv; SFX[name](); } finally { [ctx, master, sfxG, sverb] = keep; Math.random = R0; }
   const out = await off.startRendering(); let pk = 0, sq = 0, n = 0;
   for (let c = 0; c < out.numberOfChannels; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; sq += x * x; n++; } }
   return { peak: pk, dbfs: pk > 0 ? 20 * Math.log10(pk) : -Infinity, rms: Math.sqrt(sq / n) };

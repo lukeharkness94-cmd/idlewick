@@ -62,7 +62,9 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 - Full suite on main, 20 Dec (`--jobs 2`, the owner's long sims excluded): 212 passed, 1 failed (`thieving-jobs`, a
   knock-out mid-test; fixed the same day).
-- Flaky: `rarity-tiers` ("the sample repeats exactly" under load; passes alone). Fix its timing when next in that area.
+- Full suite on main, 20 Dec afternoon (`--jobs 3`): 212 passed, 2 flaky (`polish-peaks`, `work-scenes`), 0 failed.
+  Fixed the same day with `rarity-tiers`: the sound-peak measurement is seeded (the cloth sound sat near the -40 dBFS floor,
+  and was raised 6 dB to -29.6 on the owner's go-ahead), the work-scene weather checks wait for the change, and the rarity sample pins `new Date()`.
 
 None of these was hidden by changing game logic. Never report the suite green from partial reruns.
 
@@ -98,6 +100,9 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 20 Dec (feel sweep) — Misses read Miss; the defeat line no longer covers "Next creature approaching"; a met
+  objective nudges on the Now card (Next: …) and rings in the quest row; a new hero is pointed at First Steps; the hero
+  stands ready at the work spot before Start.
 - 18 Dec — ChatGPT's six-step prompt, one step a check-in: First Steps fixed; quest choices that changed nothing
   removed; unlock dots and waiting system moments; Farming → Processing; weapons made your own (grips, masterworks,
   `tests/custom-weapons.cjs`). Step 6 (modular axes and pickaxes) waits for the owner's "next".

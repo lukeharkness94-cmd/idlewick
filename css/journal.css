@@ -756,3 +756,14 @@
   :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tbtn:hover{translate:0 -2px}
   :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tbtn:focus-visible{outline:3px solid #f6f6f3!important;outline-offset:3px!important}
 }
+
+/* The quest nudge (owner, 20 Dec 2026): a met objective under the running task, the next one as its button, and a
+   steel-blue ring on that objective in the quest row */
+@layer journal{
+  :root #nowcard .now-nudge{grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:4px;padding-top:6px;border-top:1px solid rgba(246,246,243,.25)}
+  :root #nowcard .now-nudge small{display:flex;align-items:center;gap:6px;color:#f6f6f3;font-size:var(--fs-meta);line-height:var(--lh-snug)}
+  :root #nowcard .now-nudge small svg{width:16px;height:16px;flex:0 0 auto}
+  :root #nowcard .now-nudge .btn{white-space:normal;text-align:left;justify-content:flex-start}
+  :root #quest-strip .qt-first{margin-left:auto}
+  :root #quest-strip.qt-nudge .qt-objective.qt-now{box-shadow:0 0 0 2px #3e5a73;border-radius:8px}
+}

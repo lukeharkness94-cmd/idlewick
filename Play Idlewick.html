@@ -1310,6 +1310,17 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
   :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tbtn:hover{translate:0 -2px}
   :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tbtn:focus-visible{outline:3px solid #f6f6f3!important;outline-offset:3px!important}
 }
+
+/* The quest nudge (owner, 20 Dec 2026): a met objective under the running task, the next one as its button, and a
+   steel-blue ring on that objective in the quest row */
+@layer journal{
+  :root #nowcard .now-nudge{grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:4px;padding-top:6px;border-top:1px solid rgba(246,246,243,.25)}
+  :root #nowcard .now-nudge small{display:flex;align-items:center;gap:6px;color:#f6f6f3;font-size:var(--fs-meta);line-height:var(--lh-snug)}
+  :root #nowcard .now-nudge small svg{width:16px;height:16px;flex:0 0 auto}
+  :root #nowcard .now-nudge .btn{white-space:normal;text-align:left;justify-content:flex-start}
+  :root #quest-strip .qt-first{margin-left:auto}
+  :root #quest-strip.qt-nudge .qt-objective.qt-now{box-shadow:0 0 0 2px #3e5a73;border-radius:8px}
+}
 </style>
 <style>/* The game's three faces (SIL Open Font License, Latin subsets). Unused faces removed 20 Dec 2026 (polish sweep).
    Rubik: the reading face and semantic control labels (owner, 6 Dec 2026: one variable file, weights 300 to 700). */
@@ -23097,7 +23108,7 @@ const SFX = {
   mat_leather: () => { noise(.09, { type: 'lowpass', f: 320, v: .15 }); tone(jit(95), .1, { v: .06, to: 70 }); tone(jit(150), .15, { type: 'sawtooth', v: .03, at: .03, to: 190, filt: ['bandpass', 900, 3] }); },
   /* cloth: a soft rustle, coarse-grained paper noise (9 ms grains) band-passed low and sweeping 1.5 kHz down to 800 Hz,
      with a fainter brush above it */
-  mat_cloth: () => { paper(.17, { f: 1500, to: 800, q: .6, v: .045, grain: 9 }); paper(.12, { f: 2600, to: 1800, q: .8, v: .016, at: .05, grain: 6 }); },
+  mat_cloth: () => { paper(.17, { f: 1500, to: 800, q: .6, v: .09, grain: 9 }); paper(.12, { f: 2600, to: 1800, q: .8, v: .032, at: .05, grain: 6 }); },
   /* wood: a dull knock, a triangle at 210 Hz falling to 150, a 520 Hz body tone and a narrow 900 Hz click */
   mat_wood: () => { tone(jit(210), .09, { type: 'triangle', v: .1, to: 150 }); tone(jit(520), .05, { v: .03, to: 430 }); noise(.035, { f: 900, q: 4, v: .07 }); },
   /* paper and books: a page slipping, fine-grained paper noise sliding 3.6 kHz down to 2.4 kHz with a soft low swish */
@@ -23306,7 +23317,9 @@ DQ.sfxPeak = async (name, { vol = 1, master: mv = 1, seconds = 3.5 } = {}) => {
   const len = off.sampleRate * 2.6, buf = off.createBuffer(2, len, off.sampleRate); let s = 7;
   for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) { s = (s * 16807) % 2147483647; d[i] = ((s / 2147483647) * 2 - 1) * Math.pow(1 - i / len, 2.4); } }
   const cv = off.createConvolver(); cv.buffer = buf; const cg = off.createGain(); cg.gain.value = .32; cv.connect(cg); cg.connect(g);
-  try { ctx = off; master = m; sfxG = g; sverb = cv; SFX[name](); } finally { [ctx, master, sfxG, sverb] = keep; }
+  /* The sound's grain and jitter come from a fixed generator here, so the same sound measures the same every time. */
+  const R0 = Math.random; let q = 4242; Math.random = () => (q = (q * 16807) % 2147483647) / 2147483647;
+  try { ctx = off; master = m; sfxG = g; sverb = cv; SFX[name](); } finally { [ctx, master, sfxG, sverb] = keep; Math.random = R0; }
   const out = await off.startRendering(); let pk = 0, sq = 0, n = 0;
   for (let c = 0; c < out.numberOfChannels; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; sq += x * x; n++; } }
   return { peak: pk, dbfs: pk > 0 ? 20 * Math.log10(pk) : -Infinity, rms: Math.sqrt(sq / n) };
@@ -24831,6 +24844,7 @@ function objDone(q, st, i) {
   if (DQ.sim.on || DQ.forecasting) return;
   const next = q.obj.findIndex((o, j) => j !== i && DQ.objProg(q, st, j) < o.n);
   if (next < 0) return; /* whole quest done: the 'ready to claim' notice covers it */
+  if (DQ.emit) DQ.emit('objdone', q.id, i, next);
   /* the quest row already shows the next objective for the quest it tracks, so no toast for it (owner, 18 Dec 2026) */
   if (DQ.ui && DQ.ui.trackedQuestId && DQ.ui.trackedQuestId() === q.id) return;
   const o = q.obj[next], kind = OBJ_KIND[o.ev], node = kind && D.NODE[kind + ':' + o.key];
@@ -27416,7 +27430,7 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
       <span class="choice-art">${art(c,96)}</span>${c.secret?'<span class="recipe-origin" title="Learned from a discovered recipe">'+ico('book')+' Found recipe</span>':''}${!c.locked && DQ.mastBadge ? DQ.mastBadge(kind, c.id) : ''}${!c.locked && DQ.gearMark ? (g => g && D.ITEMS[g] && D.ITEMS[g].slot ? DQ.gearMark(g) : '')(c.yieldId || (c.artKind === 'item' ? c.artId || c.id : null)) : ''}<b>${c.locked&&!c.revealed?'???':esc(key==='exploration'?c.name.replace(/ field chart$/,''):c.name) /* a survey card is its town: the list is headed Surveys (wrap sweep, 12 Dec 2026) */}</b><small>${c.locked?`${ico('lock')}<span>${esc(requirementLabel)}</span>`:c.caption||esc(c.reason||'')}</small>${c.locked?'':`<span class="choice-state">${working?'● Working':c.stateText?c.stateText:c.locked?'Locked':c.away?'Travel required':''}</span>`}${working?`<span class="bar prog"><i data-prog="${kind}:${c.id}"></i></span>`:''}</button>`;
   }).join('') + more || UI.emptyState('lens', 'Not a recipe in sight.', 'No recipes match. Try another category.')}</div></section>`;
   if(kind==='fight')return `<section class="panel encounter-controls"><div class="phead"><h2>${esc(choice.name)}</h2><small>Combat <b data-b="combat"></b></small></div>${action}<div class="task-summary">${choice.info||''}</div></section>${cards}`;
-  const stage = `<section class="panel activity-stage ${running?'working':''}" style="--c:${D.SK[key]?.col||'var(--brass)'};--work-beat:${Math.max(900,Math.min(1700,(DQ.act?.dur||3600)/3))}ms"><div class="activity-scene ${kind} skill-${key}" data-kind="${kind}" data-task="${choice.id}" style="${(land => `--landscape:url('${land}')${DQ.districtSky && DQ.districtSky(land) ? `;--sky:${DQ.districtSky(land)}` : ''}`)(DQ.districtUrl ? DQ.districtUrl(S().town, kind, key, choice) : DQ.sceneUrl ? DQ.sceneUrl(S().town) : '')}"><span class="scene-target">${art(choice, choice.artKind==='item' ? 48 : kind==='wood' ? 144 : kind==='train' ? 64 : 96, 'side')}</span>${choice.yieldId&&kind!=='fish'?`<span class="scene-yield"><span class="yield-text">Produces${!choice.locked&&!choice.blackout&&choice.name!=='???'&&D.ITEMS[choice.yieldId]?`: <b>${esc(D.ITEMS[choice.yieldId].name)}</b>`:''}</span>${DQ.itemIco(D.ITEMS[choice.yieldId])}</span>`:''}${running?`<span class="scene-worker" aria-hidden="true"><img class="px" src="${DQ.heroWorkFigureUrl?DQ.heroWorkFigureUrl(S().look):DQ.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span><span class="action-tool" aria-hidden="true">${(t => t ? DQ.itemIco(D.ITEMS[t]) : ico({wood:'woodcutting',mine:'mining',fish:'rod',thieve:'glove',recipe:{cooking:'cooking',smithing:'hammer',crafting:'crafting'}[key],alch:'staff'}[kind]||key))((k => { const n = k && DQ.toolTier(key); return n && D.ITEMS[`tool_${k}_${n}`] ? `tool_${k}_${n}` : null; })(DQ.toolKey && DQ.toolKey(key)))}</span><span class="work-atmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`:''}</div>
+  const stage = `<section class="panel activity-stage ${running?'working':''}" style="--c:${D.SK[key]?.col||'var(--brass)'};--work-beat:${Math.max(900,Math.min(1700,(DQ.act?.dur||3600)/3))}ms"><div class="activity-scene ${kind} skill-${key}" data-kind="${kind}" data-task="${choice.id}" style="${(land => `--landscape:url('${land}')${DQ.districtSky && DQ.districtSky(land) ? `;--sky:${DQ.districtSky(land)}` : ''}`)(DQ.districtUrl ? DQ.districtUrl(S().town, kind, key, choice) : DQ.sceneUrl ? DQ.sceneUrl(S().town) : '')}"><span class="scene-target">${art(choice, choice.artKind==='item' ? 48 : kind==='wood' ? 144 : kind==='train' ? 64 : 96, 'side')}</span>${choice.yieldId&&kind!=='fish'?`<span class="scene-yield"><span class="yield-text">Produces${!choice.locked&&!choice.blackout&&choice.name!=='???'&&D.ITEMS[choice.yieldId]?`: <b>${esc(D.ITEMS[choice.yieldId].name)}</b>`:''}</span>${DQ.itemIco(D.ITEMS[choice.yieldId])}</span>`:''}${running?`<span class="scene-worker" aria-hidden="true"><img class="px" src="${DQ.heroWorkFigureUrl?DQ.heroWorkFigureUrl(S().look):DQ.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span><span class="action-tool" aria-hidden="true">${(t => t ? DQ.itemIco(D.ITEMS[t]) : ico({wood:'woodcutting',mine:'mining',fish:'rod',thieve:'glove',recipe:{cooking:'cooking',smithing:'hammer',crafting:'crafting'}[key],alch:'staff'}[kind]||key))((k => { const n = k && DQ.toolTier(key); return n && D.ITEMS[`tool_${k}_${n}`] ? `tool_${k}_${n}` : null; })(DQ.toolKey && DQ.toolKey(key)))}</span><span class="work-atmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`:!choice.locked&&!choice.blackout&&DQ.workRig&&(()=>{try{return DQ.workRig.specFor({kind,id:choice.id});}catch(e){return null;}})()?`<span class="scene-worker ready wr-rest" aria-hidden="true"><img class="px" src="${DQ.heroWorkFigureUrl?DQ.heroWorkFigureUrl(S().look):DQ.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span>` /* before Start the hero stands ready at the spot, tool lowered (owner, 20 Dec 2026; js/strike_sync.js places them) */:''}</div>
     <div class="activity-caption"><div class="activity-controls"><div class="phead"><h2>${esc(choice.name)}</h2>${choice.lead&&!choice.blackout?`<p class="task-lead">${esc(choice.lead)}</p>`:''}</div><span class="bar prog activity-progress${running?'':' idle'}" ${running?'role="img" aria-label="Current action progress"':'aria-hidden="true"'}><i ${running?'data-prog="@"':''}></i></span>${action}</div><div class="activity-detail${UI.taskMore&&UI.taskMore(kind)?` td-fold${UI.taskMoreOpen(kind)?' td-open':''}`:''}">${!choice.locked && UI.activityPreparation ? UI.activityPreparation(key, kind, choice) : ''}<div class="task-summary">${choice.info||''}${choice.blocked&&!running&&!choice.blackout?`<p class="${choice.done?'good':'bad'}">${esc(choice.reason)}</p>`:''}</div>${UI.taskMore&&!choice.locked?UI.taskMore(kind):''}${!choice.blackout && DQ.mastLine ? DQ.mastLine(kind, choice.id) : ''}</div></div></section>`;
   /* a choice that comes before the list (Smithing's Smelting, Bronze, Iron...) runs along the top of the page, above
      the list and the scene (owner, 7 Dec 2026: "should be either along the top or in an additional left-hand field") */
@@ -28322,7 +28336,7 @@ UI.init = () => {
   DQ.on('welcome', welcome);
   DQ.on('splat', (side, text, kind, delay) => {
     const box = $(side === 'you' ? '#sp-you' : '#sp-foe'); if (!box || document.hidden) return;
-    const impact=Math.max(0,(delay||0)-180)+(DQ.battleTiming?.impact||390),show=()=>{if(!box.isConnected||document.hidden)return;const el=document.createElement('div');el.className='splat '+kind;el.textContent=text;box.appendChild(el);setTimeout(()=>el.remove(),1400);};if(side==='foe')UI.afterImpact(show,impact);else setTimeout(show,impact);
+    const impact=Math.max(0,(delay||0)-180)+(DQ.battleTiming?.impact||390),show=()=>{if(!box.isConnected||document.hidden)return;const el=document.createElement('div');/* a blow that lands nothing reads Miss, not a 0 (owner, 20 Dec 2026) */el.className='splat '+kind;el.textContent=/miss/.test(kind||'')&&/^0!?$/.test(String(text))?'Miss':text;box.appendChild(el);setTimeout(()=>el.remove(),1400);};if(side==='foe')UI.afterImpact(show,impact);else setTimeout(show,impact);
   });
   DQ.on('slain', () => { const foe=$('#av-foe');UI.afterImpact(()=>{if(foe?.isConnected&&!foe.classList.contains('cm-on'))DQ.flash(foe,'slain');},DQ.battleTiming?.impact||390); });
   THEME(); UI.renderHud(); UI.renderRail(); UI.render(true); DQ.frame.add(UI.frame);
@@ -31153,6 +31167,8 @@ UI.DO.nowactivity = () => {
   UI.focusTask(page, a.id);
 };
 /* ---------- Top bar ---------- */
+/* the running task's quest objective is met: a line under it names the next one (js/quest_tracker.js; '' until it loads) */
+UI.nowNudge = UI.nowNudge || (() => '');
 UI.renderHud = () => {
   /* a task that stopped for want of an input is not offered as Resume (it would only say materials are missing): the
      main action is the route to the missing item, named with the verb that gets it ("Catch Raw shrimp") */
@@ -31178,8 +31194,8 @@ UI.renderHud = () => {
       <span class="now-k">Now<i> · on this page</i>${(S().queue || []).length ? `<em class="now-next"> · then ${esc(DQ.actLabel(S().queue[0]).replace(/ rock$/, ''))}${S().queue.length > 1 ? ` +${S().queue.length - 1}` : ''}</em>` : ''}</span>
       <button class="now-go" data-do="nowactivity" data-tip="text:Go to this activity"><span class="now-ic">${taskArt}</span><b>${esc(label)}</b></button>
       <span class="bar prog" role="img" aria-label="This action"><i data-prog="@"></i></span>
-      <span class="now-f"><button class="now-plan" data-do="plan" data-tip="text:Pace, stop rule and queue"><span data-b="hud:count"></span><span class="hq hb" data-b="hudbuff" hidden></span></button><button class="now-stop" data-do="stop" aria-label="${fight ? 'Retreat' : 'Stop this task'}" data-tip="text:${fight ? 'Retreat' : 'Stop this task'} (Space)"><i class="stop-sq" aria-hidden="true"></i><span class="now-sl">${fight ? 'Retreat' : 'Stop'}</span></button></span></div>`
-    : `<div class="now idle${S().lastPlannedStop ? ' stopped' : ''}"><span class="now-k">Now</span><b class="now-idle">${S().lastPlannedStop ? 'Stopped' : 'Nothing running'}</b>${S().lastPlannedStop ? `<small class="now-why" data-tip="text:${esc(S().lastPlannedStop)}">${esc(S().lastPlannedStop)}</small>` : ''}${S().lastAct ? resumeBtn() : `<small>Pick a skill below to start</small>`}</div>`;
+      ${UI.nowNudge()}<span class="now-f"><button class="now-plan" data-do="plan" data-tip="text:Pace, stop rule and queue"><span data-b="hud:count"></span><span class="hq hb" data-b="hudbuff" hidden></span></button><button class="now-stop" data-do="stop" aria-label="${fight ? 'Retreat' : 'Stop this task'}" data-tip="text:${fight ? 'Retreat' : 'Stop this task'} (Space)"><i class="stop-sq" aria-hidden="true"></i><span class="now-sl">${fight ? 'Retreat' : 'Stop'}</span></button></span></div>`
+    : `<div class="now idle${S().lastPlannedStop ? ' stopped' : ''}"><span class="now-k">Now</span><b class="now-idle">${S().lastPlannedStop ? 'Stopped' : 'Nothing running'}</b>${S().lastPlannedStop ? `<small class="now-why" data-tip="text:${esc(S().lastPlannedStop)}">${esc(S().lastPlannedStop)}</small>` : ''}${S().lastAct ? resumeBtn() : `<small>${DQ.data.QM.first_steps && DQ.questState(DQ.data.QM.first_steps) === 'new' ? 'Start with Home\u2019s next step' : 'Pick a skill below to start'}</small>`}</div>`;
   $('#hud').innerHTML = `<button class="h-hero" data-do="go" data-a="character" data-tip="text:Your inventory">${UI.portrait(48)}<span class="h-lv mono" data-b="adv"></span></button>
     <div class="h-name"><b>${esc(S().name)}</b><span class="bar" role="img" aria-label="Hero level progress"><i data-b="advbar"></i></span><small>${DQ.heroTitle() ? `<i class="h-title">${esc(DQ.heroTitle())}</i>` : `Hero level <span data-b="adv"></span> · <span data-b="advline"></span>`}</small><div class="hp h-hp" data-tip="text:Health"><span class="bar" role="img" aria-label="Health"><i data-b="hpbar"></i></span><small class="mono" data-b="hptxt"></small></div></div>
     ${UI.petBadge ? UI.petBadge() : ''}${topNav()}${task}
@@ -59017,7 +59033,9 @@ UI.DO.taskmap=town=>{const page=UI.view,id=UI.taskChoice[page],node=Object.value
 /* A defeated creature has a short exit before the next silhouette arrives; no combat timing changes. */
 Q.on('beaststrike',()=>{const el=document.querySelector('.battle-companion');if(el&&!calm())el.animate([{transform:'translateX(0)'},{transform:'translateX(12px)',offset:.4},{transform:'translateX(0)'}],{duration:400});});
 Q.on('foedefeated',m=>{const show=()=>{if(UI.view!=='combat'||Q.sim.on)return;const foe=document.getElementById('av-foe');if(!foe)return;const rect=foe.getBoundingClientRect(),layer=document.getElementById('toastlayer')||document.body;
- const label=document.createElement('div');label.className='defeat-caption';label.textContent=m.name+' defeated';label.setAttribute('role','status');label.style.left=pagePx(rect.left+rect.width/2)+'px';label.style.top=pagePx(Math.max(120,rect.top-24))+'px';layer.appendChild(label);setTimeout(()=>label.remove(),1100);
+ const label=document.createElement('div');label.className='defeat-caption';label.textContent=m.name+' defeated';label.setAttribute('role','status');label.style.left=pagePx(rect.left+rect.width/2)+'px';label.style.top=pagePx(Math.max(120,rect.top-24))+'px';layer.appendChild(label);
+ /* it stands clear above the stage's "vs" line, which reads "Next creature approaching" during the same breath (20 Dec 2026: the two were drawn on top of each other) */
+ const vs=document.querySelector('#view .encounter-arena .mid .vs'),vr=vs&&vs.getBoundingClientRect();if(vr&&vr.height){const lr=label.getBoundingClientRect();if(lr.bottom>vr.top-6&&lr.top<vr.bottom+6)label.style.top=pagePx(Math.max(0,vr.top-6-lr.height))+'px';}setTimeout(()=>label.remove(),1100);
  /* the fade copies only the creature's picture at its drawn size and stays inside the fight stage (27 Nov 2026 audit:
     a copy of the whole card in the toast layer lost the stage's sprite sizing, grew 2-3x and covered the Food panel
     and pop-ups); the original hides while it plays, until the next creature is drawn */
@@ -63644,6 +63662,16 @@ DQ.strikesDone = (act = DQ.act, now = Date.now()) => { const rig = DQ.workRig, s
 /* the sound each kind of work used to play once per finished task, kept quiet while its strike sound runs */
 const TASK_SOUND = { wood: 'wood', mine: 'mine', fish: 'fish', thieve: 'thieve', alch: 'cast' };
 let lastStage = null;
+/* before Start (owner, 20 Dec 2026: "Stand ready at the spot"): the selected task's scene shows the hero at the spot in
+   the rig's rest pose, tool lowered, placed once and drawn still (personality.js breathes and blinks them); no clock,
+   no strikes, no sound. Start replaces the stage with the working one, which runs from the same pose. */
+const ready = rig => {
+  const v = document.getElementById('view'), w = v && v.querySelector('.activity-stage:not(.working) .scene-worker.ready'); if (!w) return;
+  const sc = w.closest('.activity-scene'), stage = sc && sc.closest('.activity-stage'); if (!stage || stage._rig && stage._rig.worker === w && stage._rig.sc === sc) return;
+  try { const act = { kind: sc.dataset.kind, id: sc.dataset.task, t0: 0, dur: 1, ready: true }, spec = rig.specFor(act); if (!spec) { stage._rig = { worker: w, sc }; return; }
+    const r = rig.mount(stage, act, spec); if (!r) return; w.classList.add('ready', 'wr-rest'); r.ready = true; r.catchSprite = null; /* the catch stays in the water until a cast */ rig.show(r, spec.rest || 0);
+  } catch (e) { stage._rig = { worker: w, sc }; }
+};
 const loop = () => {
   let act = DQ.act, stage = act && findStage(); const rig = R();
   /* no working stage in view: the farm's hoeing, while something grows and the Farming page is open (js/farm_scene.js) */
@@ -63651,6 +63679,7 @@ const loop = () => {
   if (!stage && DQ.forgeWork) { const fw = DQ.forgeWork(); if (fw) { act = fw.act; stage = fw.stage; } }
   if (!stage && DQ.farmWork) { const fw = DQ.farmWork(); if (fw) { act = fw.act; stage = fw.stage; } }
   const spec = rig && act && act.dur && rig.specFor(act);
+  if ((!spec || !stage) && rig && !document.hidden) ready(rig);
   if (!spec || !stage || document.hidden) { DQ.strikeLive = null; if (rig) rig.live = null; lastStage = null; return; }
   let r = stage._rig;
   if (!r || r.act !== act || r.spec.id !== spec.id || !r.worker.isConnected || !r.sc.isConnected) { /* a burglary's next room may want another reach */ r = rig.mount(stage, act, spec); if (!r) { DQ.strikeLive = null; rig.live = null; return; } r.last = {}; }
@@ -79008,8 +79037,10 @@ const shown=()=>{const qs=accepted(),pins=Q.S?.pins||[];return qs.find(q=>pins[0
 U.trackedQuestId=()=>Q.S?shown()?.id||null:null;
 const accepted=()=>D.QUESTS.filter(q=>['active','ready'].includes(Q.questState(q)));
 function update(){const box=document.getElementById('quest-strip');if(!box||!Q.S)return;const qs=accepted(),pins=Q.S.pins||[],q=qs.find(q=>pins[0]===q.id)||qs.find(q=>pins.includes(q.id))||qs[0];
- const sig=JSON.stringify([qs.map(x=>[x.id,Q.questState(x)]),q?.id]);
- if(sig!==signature||!box.firstChild){signature=sig;const focused=box.contains(document.activeElement);box.innerHTML=qs.length?`<div class="qt-choice"><span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span>${qs.length>1&&U.dropdown?U.dropdown({id:'questrow',label:'Quest',value:q.id,act:{do:'qtpick',a:'row'},options:qs.map(x=>({value:x.id,label:x.name,note:Q.questState(x)==='ready'?'Ready to return':''}))}):`<b class="qt-name">${Q.esc(q.name)}</b>`}</div><div class="qt-objectives" aria-live="off"></div><button class="btn qt-act" data-do="questcontinue" data-a="${Q.esc(q.id)}">Next step</button><button class="btn" data-do="openquest" data-a="${Q.esc(q.id)}" aria-label="Open tracked quest details">Details</button>`:`<span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span><span class="qt-empty">Your next chapter</span><span class="qt-hint">Accept a quest to track your next steps here.</span><button class="btn" data-do="go" data-a="quests">Find a quest</button>`;if(focused)box.querySelector('.lw-dd-btn,button')?.focus({preventScroll:true});}
+ /* a new hero's first instruction is First Steps here too, as on Home (owner, 20 Dec 2026) */
+ const first=!qs.length&&D.QM.first_steps&&Q.questState(D.QM.first_steps)==='new';
+ const sig=JSON.stringify([qs.map(x=>[x.id,Q.questState(x)]),q?.id,first]);
+ if(sig!==signature||!box.firstChild){signature=sig;const focused=box.contains(document.activeElement);box.innerHTML=qs.length?`<div class="qt-choice"><span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span>${qs.length>1&&U.dropdown?U.dropdown({id:'questrow',label:'Quest',value:q.id,act:{do:'qtpick',a:'row'},options:qs.map(x=>({value:x.id,label:x.name,note:Q.questState(x)==='ready'?'Ready to return':''}))}):`<b class="qt-name">${Q.esc(q.name)}</b>`}</div><div class="qt-objectives" aria-live="off"></div><button class="btn qt-act" data-do="questcontinue" data-a="${Q.esc(q.id)}">Next step</button><button class="btn" data-do="openquest" data-a="${Q.esc(q.id)}" aria-label="Open tracked quest details">Details</button>`:first?`<span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span><span class="qt-empty">${Q.esc(D.QM.first_steps.name)}</span><button class="btn qt-first" data-do="qstart" data-a="first_steps">Choose your first job</button>`:`<span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span><span class="qt-empty">Your next chapter</span><span class="qt-hint">Accept a quest to track your next steps here.</span><button class="btn" data-do="go" data-a="quests">Find a quest</button>`;if(focused)box.querySelector('.lw-dd-btn,button')?.focus({preventScroll:true});}
  if(!q)box.classList.remove('qt-complete');
  if(q){const progress=U.questProgress(q),target=box.querySelector('.qt-objectives'),ready=progress.state==='ready';const html=ready?`<span class="qt-ready"><span class="qt-ready-icon" aria-hidden="true">${Q.ico('check')}</span><span><b>Quest complete</b><small>Return to ${Q.esc(q.giver)}</small></span></span>`:(()=>{const now=q.obj.findIndex((o,j)=>progress.values[j]<o.n);return q.obj.map((o,j)=>{const n=progress.values[j],met=n>=o.n,pct=Math.min(100,n/o.n*100);return `<span class="qt-objective${met?' met':''}${j===now?' qt-now':''}"${j===now?' aria-current="step"':''} title="${Q.esc(o.label)} - ${Q.fmt(n)}/${Q.fmt(o.n)}">${art(o)}<span class="qt-objective-copy"><span class="qt-objective-line"><span>${Q.esc(o.label)}</span><b>${met?'&#10003; ':''}${Q.fmt(n)}<em>/${Q.fmt(o.n)}</em></b></span><span class="qt-meter" role="progressbar" aria-label="${Q.esc(o.label)}" aria-valuemin="0" aria-valuemax="${o.n}" aria-valuenow="${n}"><i style="width:${pct}%"></i></span></span></span>`;}).join('');})();box.classList.toggle('qt-complete',ready);if(target.innerHTML!==html)target.innerHTML=html;const action=box.querySelector('.qt-act');const text=ready?'Claim reward':'Next step';action.dataset.do=ready?'qclaim':'questcontinue';if(action.textContent!==text)action.textContent=text;}
  U.prepareControlLanguage?.();}
@@ -79020,6 +79051,18 @@ U.DO.qtpick=(a,id)=>{if(!accepted().some(q=>q.id===id))return;Q.S.pins=[id,...(Q
 Q.on('ui',update);Q.on('quests',()=>{signature='';update();});
 const render=U.render;U.render=(...a)=>{const r=render(...a);update();return r;};
 U.updateQuestTracker=update;
+/* A quest objective the running task served is met while the task keeps going (owner, 20 Dec 2026: "Nudge, keep
+   working"): the Now card says so and offers the next objective, which a click selects without starting; the quest
+   row rings that objective. Held in memory only; it goes when the task changes or the quest moves on. */
+let nudge=null;const actKey=()=>Q.act?Q.act.kind+':'+Q.act.id:'';
+Q.on('objdone',(qid,i,next)=>{if(Q.sim?.on||Q.forecasting||!actKey())return;nudge={q:qid,i,next,act:actKey()};U.renderHud?.();signature='';update();});
+const live=()=>{if(!nudge||!Q.S)return null;const q=D.QM[nudge.q],st=q&&Q.S.q[q.id];
+ if(!st||Q.questState(q)!=='active'||actKey()!==nudge.act||Q.objProg(q,st,nudge.next)>=q.obj[nudge.next].n){nudge=null;return null;}return nudge;};
+U.nowNudge=()=>{const n=live();if(!n)return '';const q=D.QM[n.q],o=q.obj[n.i],nx=q.obj[n.next];
+ return `<span class="now-nudge" role="status"><small>${Q.ico('check')}${Q.esc(o.label)}</small><button class="btn sm" data-do="questcontinue" data-a="${Q.esc(q.id)}" data-tip="text:${Q.esc(q.name)}: select the next part. Your task keeps running until you start it.">Next: ${Q.esc(nx.label)}</button></span>`;};
+const ring=()=>{const box=document.getElementById('quest-strip');if(!box)return;const n=live(),on=!!n&&n.q===U.trackedQuestId();if(box.classList.contains('qt-nudge')!==on)box.classList.toggle('qt-nudge',on);
+ if(!n&&document.querySelector('#nowcard .now-nudge'))U.renderHud?.();};
+Q.on('ui',ring);
 })();
 
 </script>

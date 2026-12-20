@@ -239,7 +239,7 @@ const { chromium } = require('playwright');
     assert.ok(Object.keys(bg.keys).filter(k => k.startsWith('skill:')).length >= 17, 'and the skill pages\' ' + Object.keys(bg.keys).length);
     for (const [k, [w, h, f]] of Object.entries(bg.keys)) assert.ok(w === 1920 && h === 1080 && f > .2, k + ': 480 x 270 painted at 4x, finer than its blocks ' + JSON.stringify([w, h, f]));
     await p.evaluate(() => { DQ.go('fishing'); DQ.ui.render(true); });
-    await p.waitForFunction(() => document.documentElement.dataset.backdropK, null, { timeout: 8000 });
+    await p.waitForFunction(() => +document.documentElement.dataset.backdropK > 0, null, { timeout: 8000 });
     const bdShown = await p.evaluate(() => { const cs = getComputedStyle(document.documentElement); return { k: +document.documentElement.dataset.backdropK, size: cs.backgroundSize, pos: cs.backgroundPosition }; });
     assert.equal(bdShown.k, 4, 'the page backdrop at 4x on a 1920 x 1080 window');
     assert.ok(bdShown.size.includes('1920px 1080px') && !bdShown.size.includes('cover') && bdShown.pos.includes('50% 100%'), 'a whole number of its size, anchored at the bottom: ' + JSON.stringify(bdShown));
