@@ -11,6 +11,6 @@ const sparks=await p.evaluate(()=>{document.querySelectorAll('.tap-fx').forEach(
 await p.evaluate(()=>{document.querySelectorAll('.tap-fx').forEach(n=>n.remove());DQ.S.settings.reduceFx=true;});await p.mouse.click(200,300);assert.equal(await p.locator('.tap-fx').count(),0);
 await p.evaluate(()=>{DQ.S.settings.reduceFx=false;});await p.emulateMedia({reducedMotion:'reduce'}); // OS preference is read at initialization.
 await p.reload();await p.waitForFunction(()=>!!window.DQ?.fxInit);await p.mouse.click(200,300);assert.equal(await p.locator('.tap-fx').count(),0);
-await p.emulateMedia({reducedMotion:'no-preference'});await p.reload();await p.waitForFunction(()=>!!window.DQ?.fxInit);await p.mouse.click(200,300);await p.waitForTimeout(700);assert.equal(await p.locator('.tap-fx').count(),0,'effects are cleaned up');
+await p.emulateMedia({reducedMotion:'no-preference'});await p.reload();await p.waitForFunction(()=>!!window.DQ?.fxInit);await p.mouse.click(200,300);/* wait for the effect to end rather than a fixed 700 ms: a busy machine runs its finish late */await p.waitForFunction(()=>!document.querySelector('.tap-fx'),null,{timeout:5000}).catch(()=>{});assert.equal(await p.locator('.tap-fx').count(),0,'effects are cleaned up');
 console.log(`PASS ${cases} tap alignment/continuous interpolation cases, reduced-effects/OS motion preferences, and cleanup.`);
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1);});

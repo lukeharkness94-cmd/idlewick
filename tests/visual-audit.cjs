@@ -61,7 +61,7 @@ const { chromium } = require('playwright');
     /* 8 after a kill, the next creature of the same kind is visible (the death fade hid the shared sprite, 27 Nov 2026) */
     await p.setViewportSize({ width: 1440, height: 900 });
     await p.evaluate(() => { const S = DQ.S, D = DQ.data; for (const k of Object.keys(S.xp)) S.xp[k] = D.XPF[99]; S.settings.reduceFx = false; S.equip = {}; for (const g of ['rune_sword', 'rune_helm', 'rune_body', 'rune_legs']) { DQ.give(g, 1); DQ.equipItem(g); } DQ.fxDirty(); S.hp = DQ.maxHp(); S.town = 'willowbrook'; DQ.paused = false; DQ.go('combat'); DQ.startAct('fight', 'goblin', { quiet: true }); DQ.ui.render(true); window.__k0 = S.stats.kill; });
-    await p.waitForFunction(() => DQ.S.stats.kill >= window.__k0 + 2, null, { timeout: 30000 });
+    await p.waitForFunction(() => DQ.S.stats.kill >= window.__k0 + 2, null, { timeout: 90000 });
     /* a level-99 hero in rune kills each creature at once, so the gap between one coming in and the next kill is a few
        frames; pause the fight there (the stage keeps playing) so the check is whether the next creature shows after a
        kill, not whether a frame happened to land in that gap on a slow test machine */

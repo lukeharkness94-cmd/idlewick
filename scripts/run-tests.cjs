@@ -29,7 +29,7 @@ const noRetry = args.includes('--no-retry'); if (noRetry) args.splice(args.index
 const cores = os.cpus().length || 2;
 const jobs = Math.max(1, +flag('--jobs', Math.min(4, Math.max(2, Math.floor(cores / 2)))));
 const timeoutS = +flag('--timeout', 600);
-const SLOW = new Set(['ui-effects.cjs', 'polish-purity.cjs']);
+const SLOW = new Set(['ui-effects.cjs', 'polish-purity.cjs', 'real-scale.cjs']); // about 5 minutes alone, over 10 under a full run
 const words = args.filter(a => !a.startsWith('--'));
 const python = process.platform === 'win32' ? 'py' : 'python3';
 

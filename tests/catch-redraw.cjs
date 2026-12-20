@@ -11,15 +11,20 @@ const { chromium } = require('playwright');
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
     await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
+    /* The redraw is timed from the catch itself and the leap is read in the same task as the redraw, so a busy
+       machine whose timers slip only skips catches that came too late (the leap lasts 600 ms), never fails one. */
     const log = await p.evaluate(async () => { for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.go('fishing'); DQ.startAct('fish', 'shrimp'); DQ.ui.render(true); const log = [];
-      DQ.on('workcycle', () => setTimeout(() => { const before = document.querySelector('.activity-scene'); DQ.ui.render(true); const after = document.querySelector('.activity-scene');
+      DQ.on('workcycle', () => { const caught = performance.now(); setTimeout(() => { const before = document.querySelector('.activity-scene'), age = performance.now() - caught; DQ.ui.render(true); const after = document.querySelector('.activity-scene');
+        const leap = after.querySelector('.scene-target').getAnimations().some(a => a.effect.getTiming().delay < 0 && a.effect.getKeyframes().some(k => k.translate?.includes('-18px')));
         setTimeout(() => { const fx = after.querySelector('.work-result'), top = fx ? fx.getBoundingClientRect().top - after.getBoundingClientRect().top : null;
-          log.push({ replaced: before !== after, fly: after.querySelectorAll('.work-result').length, leap: after.querySelector('.scene-target').getAnimations().some(a =>
-            a.effect.getTiming().delay < 0 && a.effect.getKeyframes().some(k => k.translate?.includes('-18px'))), top }); }, 60); }, 200));
-      await new Promise(r => setTimeout(r, 4600)); return log; });
+          log.push({ replaced: before !== after, fly: after.querySelectorAll('.work-result').length, leap, age: Math.round(age), top }); }, 60); }, 200); });
+      const end = performance.now() + 15000; await new Promise(r => setTimeout(r, 4600));
+      while (!log.some(l => l.age < 550) && performance.now() < end) await new Promise(r => setTimeout(r, 250));
+      return log; });
     assert.ok(log.length >= 1, 'at least one catch');
-    /* The rig draws the swim now. Check the resumed leap by its keyframes and elapsed delay. The leap is short: on a busy machine the check can come after it ends, so at least one catch must show it carrying on */
-    assert.ok(log.some(l => l.leap), 'the leap carried on: ' + JSON.stringify(log.map(l => l.leap)));
+    const timely = log.filter(l => l.age < 550);
+    assert.ok(timely.length >= 1, 'a redraw came while the leap was still playing: ' + JSON.stringify(log.map(l => l.age)));
+    for (const l of timely) assert.ok(l.leap, 'the leap carried on: ' + JSON.stringify(log));
     for (const l of log) { assert.ok(l.replaced, 'the scene was redrawn'); assert.ok(l.fly >= 1, 'the rising catch carried on (a slow machine can have the next one rising too): ' + l.fly); assert.ok(l.top >= 0, 'inside the scene'); }
     assert.deepEqual(errors, []);
     console.log('PASS catch animation survives a redraw and stays inside the scene');

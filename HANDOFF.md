@@ -69,7 +69,11 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 - Full suite on main after the writing pass, 20 Dec evening (0a9eb2e, `--jobs 4`): 218 passed, 3 flaky
   (`real-scale` timed out at 10 minutes alongside others, `visual-audit`, `catch-redraw`; each passed alone), 0
-  failed. `catch-redraw` was flaky the run before too (with `beast-capture` and `tap-feedback`): fix their timing next.
+  failed. `catch-redraw` was flaky the run before too (with `beast-capture` and `tap-feedback`). Fixed the same night,
+  timing only: `catch-redraw` reads the leap in the same task as the redraw and judges only redraws that came while it
+  played; `visual-audit` waits up to 90 s for two kills; `beast-capture` reads the result strip at once and then for as
+  long as the game shows it; `tap-feedback` waits for the effect to end; `real-scale` (about 5 minutes alone) is on the
+  runner's slow list, so it gets 20. All five passed together with every core busy.
 None of these was hidden by changing game logic. Never report the suite green from partial reruns.
 
 ## Run and verify
