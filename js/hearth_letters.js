@@ -30,7 +30,7 @@ const tips = () => { const out = [], st = S();
   const g = Q.homeGoalNow, gq = g && D.QM && D.QM[g.id];
   if (g && gq) { const who = giverOf(gq.giver);
     if (g.state === 'ready') out.push({ kind: 'goal', top: true, who: [who], page: 'quests', go: 'Open Quests', text: `“${g.name}” is done, as far as I can tell. Come and hand it in when you are passing.` });
-    else if (g.state === 'active' && g.need > 1 && g.have > 0 && g.have < g.need) out.push({ kind: 'goal', who: [who], page: 'quests', go: 'Open Quests', text: `${g.label}: ${g.have} of ${g.need} so far, for “${g.name}”. ${g.need - g.have} to go.` }); }
+    else if (g.state === 'active' && g.need > 1 && g.have > 0 && g.have < g.need) out.push({ kind: 'goal', who: [who], page: 'quests', go: 'Open Quests', text: `${g.label} for “${g.name}”: ${g.have} of ${g.need} so far.` }); }
   /* a skill one to three levels short of a named perk: the whole unlock book, perks included (UI.nextUnlock leaves
      perks out since 20 Dec 2026, so a letter is now the one place a coming perk is mentioned) */
   const nextPerk = sk => { const L = Q.lvl(sk), u = (D.UNL || {})[sk]; if (!u) return null;
@@ -45,8 +45,8 @@ const tips = () => { const out = [], st = S();
     else if (ps === 'can' && Q.contributionText) out.push({ kind: 'project', who, page: 'projects', go: 'Open Town projects', text: `You could hand ${Q.contributionText(id)} to ${place} in ${town} today.` }); }
   /* the next boss: ready, or nearly */
   const b = Q.regionBoss && Q.regionBoss(); if (b && b.boss && Q.townUnlocked && Q.townUnlocked(b.town)) { const cl = Q.combatLvl(), req = b.boss.req, nm = b.boss.short || b.name, who = ['orrin', 'hrod', 'ignis', 'wynn', 'vess'].concat(D.FOLK.filter(f => f.town === b.town).map(f => f.id));
-    if (cl >= req) out.push({ kind: 'boss', top: true, who, page: 'combat', go: 'Open Fight', text: `${nm} wants combat level ${req}. You are ${cl}. I am only saying.` });
-    else if (req - cl <= 4) out.push({ kind: 'boss', who, page: 'combat', go: 'Open Fight', text: `${lvls(req - cl).replace(/^./, c => c.toUpperCase())} of combat and you could take on ${nm}. ${D.TOWN[b.town].name} would sleep better.` }); }
+    if (cl >= req) out.push({ kind: 'boss', top: true, who, page: 'combat', go: 'Open Combat', text: `${nm} wants combat level ${req}. You are ${cl}. I am only saying.` });
+    else if (req - cl <= 4) out.push({ kind: 'boss', who, page: 'combat', go: 'Open Combat', text: `${lvls(req - cl).replace(/^./, c => c.toUpperCase())} of combat and you could take on ${nm}. ${D.TOWN[b.town].name} would sleep better.` }); }
   return out; };
 
 /* ---------- writing one ---------- */
