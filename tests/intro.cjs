@@ -29,7 +29,8 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
       await p.waitForFunction(() => DQ.introState()?.beat === 'road');
       await p.keyboard.press('Escape');
       await p.locator('#intro').waitFor({ state: 'detached' });
-      await p.evaluate(() => { DQ.go('journal'); DQ.ui.DO.introreplay(); });
+      /* skipping the walk home counts as having seen it on this machine; most checks watch as a first-time player */
+      await p.evaluate(keep => { if (!keep) localStorage.removeItem('idlewick.introSeenHere'); DQ.go('journal'); DQ.ui.DO.introreplay(); }, !!o.seenHere);
     }
     return { ctx, p, errs };
   };
@@ -41,6 +42,10 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
 
   /* an automated browser without the flag: no opening */
   { const { ctx, p } = await make(false); await p.waitForTimeout(800); assert.equal(await p.locator('#intro').count(), 0, 'automation skips the opening by default'); await ctx.close(); }
+
+  /* once any hero has seen it on this machine, Skip shows from the first frame */
+  { const { ctx, p } = await make(true, { seenHere: true }); await p.waitForSelector('#intro');
+    assert.equal(await p.locator('.op-skip').isVisible(), true, 'Skip from the first frame once seen on this machine'); await ctx.close(); }
 
   /* a new hero, watching */
   const { ctx, p, errs } = await make(true);

@@ -256,12 +256,24 @@ const flax = {
     loose(s => { soilBits(s); for (let i = 0; i < 8; i++) if (i % 3 !== 1) { const x = 14 + i * (36 / 7) + (i % 2 ? 1 : -1), y = 10 + (i % 3) * 4; s.fix(x, y - 2, '#f8e880'); } })) };
 Object.assign(PLANT, { pepper, oats, flax });
 const STAGE = { 0: () => layers(soil, loose(s => { soilBits(s); sown(s); })), 1: sprout };
+/* an empty plot: a raised garden bed seen from a little above, plank edging round dark raked soil, the furrows running
+   across it, so it reads as a bed waiting for seed rather than a loaf (polish sweep, 20 Dec 2026) */
+const emptyBed = () => layers(s => {
+  const wood = rp('#9a6c40'), dirt = rp('#5e4230'), inside = (x, y, m) => { const t = (y - 36) / 22, half = 22 + t * 7 - m; return y >= 36 + m && y <= 58 - m && Math.abs(x + .5 - 32) <= half; };
+  each((x, y) => { if (!inside(x, y, 0)) return;
+    if (!inside(x, y, 3)) { const front = y > 54, plankSeam = (x % 12 === 0 && front); s.tone(x, y, wood, plankSeam ? 1 : front ? (y === 55 ? 3 : 2) : y < 39 ? 3 : 2); return; }
+    const row = (y - 39) % 4, lv = row === 0 ? 3 : row === 3 ? 1 : 2; s.tone(x, y, dirt, Math.max(0, lv - (hash(x, y, 5) % 13 === 0 ? 1 : 0))); });
+}, loose(s => {
+  for (const [x, y] of [[16, 44], [27, 49], [38, 42], [45, 51], [22, 52]]) { s.fix(x, y, '#7e5e44'); s.fix(x + 1, y, '#3e2a1c'); }
+  for (const [x, y] of [[33, 46]]) { s.fix(x, y, '#a8a098'); s.fix(x + 1, y, '#8a8278'); s.fix(x, y + 1, '#6e6862'); s.fix(x + 1, y + 1, '#6e6862'); }
+  for (const x of [11, 53]) for (let y = 37; y <= 39; y++) s.fix(x, y, '#5a3e22');
+}));
 A.PLANT_BIG = PLANT;
 /* null where the crop has no big drawing yet: the plot then shows its small one */
 A.plantBigUrl = (stage, crop) => {
   const st = Math.max(0, Math.min(3, stage | 0)), k = crop && PLANT[crop];
-  const make = !crop ? STAGE[0] : st <= 1 ? (k ? STAGE[st] : null) : k ? (st === 2 ? k.young : k.ripe) : null;
+  const make = !crop ? emptyBed : st <= 1 ? (k ? STAGE[st] : null) : k ? (st === 2 ? k.young : k.ripe) : null;
   if (!make) return null;
-  return A.url('plantbig:' + st + ':' + (crop || ''), () => { const cols = make(), fin = A.finishCols ? A.finishCols(cols, N, N, 0) : cols, s = Spr(N, N); s.render = () => fin.slice(); return s; });
+  return A.url('plantbig:' + st + ':' + (crop || 'empty'), () => { const cols = make(), fin = A.finishCols ? A.finishCols(cols, N, N, 0) : cols, s = Spr(N, N); s.render = () => fin.slice(); return s; });
 };
 })();

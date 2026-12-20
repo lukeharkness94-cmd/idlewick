@@ -3,14 +3,14 @@
    - Estate (house + workers), Progress (achievements + mastery) and Settings (+ tuning) share a tab each
    - a calmer Home: the away summary and save reminder live there, nothing else shouts
    - save safety: download / load a file, rolling backups
-   - sound and vibration by category
+   - sound by category (vibration removed 20 Dec 2026: the game is for desktop and laptop)
    - a balance sheet (hidden behind a setting) for tuning from real play */
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, { $, $$, ico, fmt, esc } = DQ;
 const S = () => DQ.S;
 const SAVE_KEY = 'dashboard-quest-save-v2', BK_KEY = 'dashboard-quest-backups';
 
-/* ---------- Sound by category, and vibration on touch devices ---------- */
+/* ---------- Sound by category ---------- */
 const CAT = { tab: 'ui', page: 'ui', quill: 'ui', click: 'ui', error: 'ui', equip: 'ui', mat_metal: 'ui', mat_leather: 'ui', mat_cloth: 'ui', mat_wood: 'ui', mat_paper: 'ui', mat_gem: 'ui', mat_food: 'ui', mat_potion: 'ui', buy: 'ui', sell: 'ui', coin: 'ui', start: 'ui', stop: 'ui', travel: 'ui',
   hit: 'combat', miss: 'combat', hurt: 'combat', eat: 'combat', boss: 'combat', death: 'combat',
   level: 'rewards', perk: 'rewards', ach: 'rewards', quest: 'rewards', unlock: 'rewards', gem: 'rewards', notify: 'rewards' };
@@ -22,11 +22,9 @@ CAT.crit = 'combat'; CAT.killblow = 'combat';
 for (const n of DQ.sfxNames ? DQ.sfxNames() : []) if (/^poke_/.test(n)) CAT[n] = 'room';
 /* a first arrival's sting (time_region_<town>, js/adventures.js) is a reward */
 for (const n of DQ.sfxNames ? DQ.sfxNames() : []) if (/^time_region_/.test(n)) CAT[n] = 'rewards';
-const BUZZ = { level: [18, 40, 18], perk: [14, 30, 14], ach: [18, 40, 18], quest: [18, 40, 18], unlock: [12, 30, 12], gem: [14], boss: [40], death: [90] };
 const sfx0 = DQ.sfx;
 DQ.sfx = name => {
   const st = S().settings;
-  if (!DQ.sim.on && st.haptics !== false && BUZZ[name] && !document.hidden && navigator.vibrate) { try { navigator.vibrate(BUZZ[name]); } catch (e) {} }
   const c = CAT[name]; if (c && st.snd && st.snd[c] === false) return;
   sfx0(name);
 };
@@ -75,7 +73,7 @@ const savePanel = () => {
     <button class="btn danger" data-do="newgame">Erase and start a new game</button></div></section>`;
 };
 
-/* ---------- Settings: sound groups, vibration, tuning, safer save panel ---------- */
+/* ---------- Settings: sound groups, tuning, safer save panel ---------- */
 const origSet = UI.V.settings;
 const togBtn = (on, act, arg, label, sub) => `<button class="tog ${on ? 'on' : ''}" data-do="${act}" data-a="${arg}"><span class="sw"></span><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
 UI.V.settings = () => {
@@ -83,14 +81,12 @@ UI.V.settings = () => {
   let h = origSet();
   const cats = `<div><div class="k" style="margin-bottom:6px">Which sounds</div><div class="stack tight">${togBtn(snd.ui !== false, 'sndcat', 'ui', 'Interface', 'Clicks, page turns, quests accepted, buying, coins, gear and items by what they are made of')}${togBtn(snd.combat !== false, 'sndcat', 'combat', 'Combat', 'Hits, damage, eating, bosses')}${togBtn(snd.rewards !== false, 'sndcat', 'rewards', 'Rewards', 'Level-ups, quests, achievements, unlocks')}${togBtn(snd.room !== false, 'sndcat', 'room', 'Room', 'The hearth on Home, market murmur, crickets at night, rain, town bells on the hour')}</div></div>`;
   h = h.replace('Sounds are always varied so they do not repeat exactly.</small></div>', 'Sounds are always varied so they do not repeat exactly.</small></div>' + cats);
-  if (navigator.vibrate) h = h.replace(/(<section class="panel"><div class="phead"><h2>Interface<\/h2><\/div><div class="stack">)/, `$1${togBtn(st.haptics !== false, 'hapt', 'x', 'Vibration', 'A short buzz for level-ups and boss fights on phones')}`);
   h = h.replace(/<section class="panel"><div class="phead"><h2>Save data<\/h2>[\s\S]*?<\/section>/, savePanel());
   h = h.replace('<section class="panel"><div class="phead"><h2>About</h2></div>', `<section class="panel"><div class="phead"><h2>About</h2></div><div style="margin-bottom:10px">${togBtn(!!st.dev, 'devtog', 'x', 'Show tuning tools', 'Adds a balance sheet beside Settings. Useful while testing how progress feels')}</div>`);
   return h;
 };
 Object.assign(UI.DO, {
   sndcat: a => { const st = S().settings; st.snd = st.snd || {}; st.snd[a] = st.snd[a] === false; UI.render(false); if (st.snd[a]) DQ.sfx('tab'); if (a === 'room') DQ.roomRefresh && DQ.roomRefresh(); },
-  hapt: () => { const st = S().settings; st.haptics = st.haptics === false; if (st.haptics && navigator.vibrate) try { navigator.vibrate(20); } catch (e) {} UI.render(false); },
   devtog: () => { const st = S().settings; st.dev = !st.dev; UI.render(false); },
   dlsave: () => DQ.downloadSave(),
   ulsave: () => { const f = $('#impfile'); if (f) f.click(); },

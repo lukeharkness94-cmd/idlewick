@@ -312,7 +312,7 @@ dated line to the history file.
   outrank old skins. Never classify transactions from their wording or `.primary` alone. Distinct Combat/Town/Farm
   layouts, world hotspots and inventory rarity borders remain. Shared regular/compact controls use the same 18px
   readable Rubik action labels; compact changes padding, not label size. Decorative headings retain Jersey.
-  Selected options use blue plus an edge, keyboard focus has a separate visible ring (on a choice card or row a tight 2px dark steel-blue ring on its own corners, with no gap; owner, 19 Dec 2026), unavailable actions stay readable
+  Selected options use blue plus an edge (a setting's switch is not a selection: its row stays plain on or off and the switch itself is a grey track off, green on, with a white knob; owner, 19 Dec 2026), keyboard focus has a separate visible ring (on a choice card or row a tight 2px dark steel-blue ring on its own corners, with no gap; owner, 19 Dec 2026), unavailable actions stay readable
   with their existing reason/source route. Do not turn selection or navigation into auto-start/spending. Header/rail
   chrome stays separate, with transparent frame navigation. Every button family, including active-combat abilities,
   food, quest/project controls and late-mounted overlays, is covered; art slots retain geometry but share readable type. Controls retain 8px and panels 12px corners.
@@ -660,7 +660,7 @@ dated line to the history file.
   for the first time; a companion gained (caught or hatched). **Toast**: everyday news rises at the side (levels,
   milestones included, quests ready, new and done, mini-bosses, defeats, a stopped task, achievements, field-guide ranks,
   finds, eggs, world events, spot events): one on screen, at most three per burst, each gone after `DQ.NOTE_TTL`, none
-  over the Combat page in a fight (`tests/live-notes.cjs`). **Log**: the bell only (worker jobs, furniture, rumours, bait
+  over the Combat page in a fight, and on Combat they rise above the tray under the stage, never over Food (`tests/live-notes.cjs`; owner, 19 Dec 2026). **Log**: the bell only (worker jobs, furniture, rumours, bait
   and read hints, museum entries, loot). One act is one treatment (`DQ.foldNotes`): a quest hand-in that teaches a
   skill, levels it and finishes the quest shows its biggest note (or its story scene) and the rest go quietly to the
   bell. Time away raises nothing on screen: every note goes to the bell, Welcome Back lists them (`sum.awayNotes`), and
@@ -1299,7 +1299,7 @@ dated line to the history file.
   pack in its P.S., signed in hand, beside an oak mirror of the hero with colour swatches; Seal and send), then the
   walk home plays. The letters are one folded sheet with a broken seal (`.letter-paper`, `.lw-sheet`, shared with the
   hearth letters). It plays once for a new hero, moves on by itself (under two minutes), a click/Space/Enter hurries
-  it, Skip shows after the first input, Escape skips (to the letter in the first half); it grants nothing, saves nothing
+  it, Skip shows after the first input (from the first frame once any hero has seen the opening on this machine, `idlewick.introSeenHere`; owner, 19 Dec 2026), Escape skips (to the letter in the first half); it grants nothing, saves nothing
   before Seal and send and records `S.seen.intro`; under calm and reduced motion each beat is one still frame. Replay from the Journal; automated browsers skip it unless
   `localStorage['idlewick.intro'] = '1'` (`tests/intro.cjs`).
 - **Restoration** shows what changed (ruined and restored art, the benefit, a villager's thanks). Every restored building gives its own small effect (its `fx`; owner, 29 Nov: switched back on for every
