@@ -6,7 +6,7 @@ const fs=require('node:fs');
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
  try {
-  const page=await browser.newPage(), errors=[];
+  const page=await browser.newPage({ viewport: { width: 1920, height: 1080 } }), errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/');
   await page.locator('#t-new').click();

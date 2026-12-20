@@ -32,7 +32,8 @@ dated line to the history file.
   Failures are rerun once by themselves; a test that only passes alone is reported as **flaky**: say so when you
   report results, and fix its timing when you next touch that area rather than ignoring it. Browser
   tests read `IDLEWICK_URL` and `SHOT_DIR`, use Playwright's bundled Chromium unless `CHROMIUM_PATH` is set, and never
-  hard-code a machine's browser path, port or folder. A failing test written for an older rule is updated to the
+  hard-code a machine's browser path, port or folder. A browser test with no size of its own opens at 1920 × 1080
+  (owner, 20 Dec 2026), never Playwright's 1280 × 720 default. A failing test written for an older rule is updated to the
   current rule in the same change, with the reason in the commit.
 - **Scripts fail safe** (owner, 13 Dec 2026: fix all the removals that broke the maths): every hook the engine or a
   later script calls has a safe default in `js/util.js` or the core file that calls it (a no-op, a multiplier of 1, an

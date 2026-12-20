@@ -2,7 +2,7 @@
    and boss fights switch to their own, themes differ in tempo/key/mode/instrument, and levels stay sane. */
 const{chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required'],headless:true});try{
-const p=await b.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.stack));
+const p=await b.newPage({ viewport: { width: 1920, height: 1080 } }),errors=[];p.on('pageerror',e=>errors.push(e.stack));
 await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/index.html');await p.locator('#t-new').click();await p.locator('#cr-go').click();await p.waitForTimeout(900);
 const data=await p.evaluate(()=>{const M=DQ.data.MUSIC,towns=DQ.data.TOWNS.map(t=>t.id);return {missing:towns.filter(t=>!M[t]),sigs:towns.map(t=>[M[t].bpm,M[t].root,M[t].mode,M[t].lead,M[t].steps,M[t].acc].join('|')),has:['title','combat','boss'].filter(k=>M[k])};});
 assert.deepEqual(data.missing,[],'every region has a theme');assert.equal(new Set(data.sigs).size,data.sigs.length,'no two regions share a theme signature');assert.deepEqual(data.has,['title','combat','boss']);

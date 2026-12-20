@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
  try{
-  const p=await b.newPage();await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/');
+  const p=await b.newPage({ viewport: { width: 1920, height: 1080 } });await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/');
   await p.locator('#t-new').click();await p.locator('#cr-go').click();await p.waitForFunction(()=>DQ.started);
   const result=await p.evaluate(()=>{
    const Q=DQ;Q.paused=true;Q.S.settings.notify=false;Q.S.settings.muted=true;
