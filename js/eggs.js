@@ -33,7 +33,7 @@ Q.awardPet = (id, options = {}) => {
 const stamp = e => { const o = S().pets.owned[e.id]; if (o) o.egg = { found: e.found, hatched: Date.now() }; };
 UI.beastJourney = id => { const o = S().pets.owned[id]; if (!o) return ''; const lv = Q.petLevel ? Q.petLevel(id) : 1, spec = Q.beastSpec && Q.beastSpec(id), kind = Q.eggKind(id);
   const day = t => t > 1e11 ? new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
-  const steps = [[true, Q.eggImg(id, 16), kind.name, Q.eggSource(id) + (o.egg && day(o.egg.found) ? ' · ' + day(o.egg.found) : '')], [true, ico('paw'), 'Hatched', day((o.egg && o.egg.hatched) || o.found)], [lv >= 2, ico('heart'), `Bond ${lv}/10`, 'Feed, train and win fights together'], [!!o.evolved, ico('star'), spec && o.evolved ? spec.evolution : 'Evolves', 'At Bond 10']];
+  const steps = [[true, Q.eggImg(id, 16), kind.name, Q.eggSource(id) + (o.egg && day(o.egg.found) ? ' · ' + day(o.egg.found) : '')], [true, ico('paw'), 'Hatched', day((o.egg && o.egg.hatched) || o.found)], [lv >= 2, ico('heart'), `Bond ${lv}/10`, 'Drills and fights together'], [!!o.evolved, ico('star'), spec && o.evolved ? spec.evolution : 'Evolves', 'At Bond 10']];
   return `<ol class="beast-journey" aria-label="Its journey">${steps.map(([on, ic, t, tip]) => `<li class="${on ? 'on' : ''}" data-tip="text:${esc(tip || t)}"><span class="bj-ic">${ic}</span><small>${esc(t)}</small></li>`).join('')}</ol>`; };
 /* hatching: once an egg's time has passed, the original award runs (pop-up, pen, first companion goes with you) */
 Q.hatchDue = () => {
