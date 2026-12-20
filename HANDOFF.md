@@ -62,7 +62,9 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 - Full suite on main, 20 Dec (`--jobs 2`, the owner's long sims excluded): 212 passed, 1 failed (`thieving-jobs`, a
   knock-out mid-test; fixed the same day).
-- Flaky: `rarity-tiers` ("the sample repeats exactly" under load; passes alone). Fix its timing when next in that area.
+- Full suite on main, 20 Dec afternoon (`--jobs 3`): 212 passed, 2 flaky (`polish-peaks`, `work-scenes`), 0 failed.
+  Fixed the same day with `rarity-tiers`: the cloth sound's measurement is seeded (it sits near the -40 dBFS floor,
+  -35 to -40), the work-scene weather checks wait for the change, and the rarity sample pins `new Date()`.
 
 None of these was hidden by changing game logic. Never report the suite green from partial reruns.
 

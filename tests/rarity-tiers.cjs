@@ -26,10 +26,12 @@ const KILLS = { goblin: 6, brambleback: 2, mudling: 361, grubnash: 1, boar: 10, 
         const keep = D.RARITY.map(x => x[3]); th.forEach((v, i) => { D.RARITY[i][3] = v; });
         Q.S = JSON.parse(snap); Q.act = null; Q.fight = null;
         let s = 12345; const rnd0 = Math.random, now0 = Date.now, perf0 = performance.now; let clock = 1.9e12, pc = 0; Math.random = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); Date.now = () => clock; performance.now = () => pc;
+        /* new Date() with no argument reads the real clock (town hour, weekday); pin it too, so a slow run that crosses an hour or a day repeats exactly */
+        const Date0 = window.Date; window.Date = class extends Date0 { constructor(...a) { if (a.length) super(...a); else super(clock); } static now() { return clock; } };
         const tiers = {}, items = {}; let coins0 = Q.S.coins;
         const inv0 = { ...Q.S.inv };
         try { Q.startAct('fight', 'mudling', { quiet: true }); const sum = Q.simulate(3600000, 3600000, { report: true }); Object.assign(items, sum.items); }
-        finally { Math.random = rnd0; Date.now = now0; performance.now = perf0; keep.forEach((v, i) => { D.RARITY[i][3] = v; }); }
+        finally { window.Date = Date0; Math.random = rnd0; Date.now = now0; performance.now = perf0; keep.forEach((v, i) => { D.RARITY[i][3] = v; }); }
         const gained = {}; for (const id in Q.S.inv) if ((Q.S.inv[id] || 0) !== (inv0[id] || 0)) gained[id] = Q.S.inv[id] - (inv0[id] || 0);
         /* tiers per item, as labelled: the label of each gained item's drop entry under these bands */
         const m = D.MON.mudling;
