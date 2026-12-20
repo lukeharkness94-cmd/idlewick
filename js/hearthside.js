@@ -162,9 +162,16 @@ Q.on('ui', () => {
  /* under the pointer or keyboard focus the card is not swapped (it would steal the click), but its count and bar still
     move, so a patrol reads 3 / 6 while you watch it (Part C Task 22) */
  if (goal.contains(document.activeElement) || goal.matches(':hover')) {
-  const same = replacement && replacement.querySelector('h3,h2')?.textContent === goal.querySelector('h3,h2')?.textContent && replacement.querySelector('h3')?.textContent === goal.querySelector('h3')?.textContent;
-  if (same) { const b0 = goal.querySelector(':scope > span > b'), b1 = replacement.querySelector(':scope > span > b'), p0 = goal.querySelector('progress'), p1 = replacement.querySelector('progress');
-   if (b0 && b1) b0.textContent = b1.textContent; if (p0 && p1) { p0.value = p1.value; p0.max = p1.max; } }
+  /* the same card if its headings match once counts are set aside (a step's heading can carry its own count, "Goblin
+     Menace · 2 / 6"); its heading, count and bar are then copied across */
+  const num = e => (e?.textContent || '').replace(/\d+/g, '#'), h0 = goal.querySelector('h3,h2'), h1 = replacement && replacement.querySelector('h3,h2');
+  const same = replacement && num(h1) === num(h0) && num(replacement.querySelector('h3')) === num(goal.querySelector('h3'));
+  if (same) { if (h0 && h1 && h0.textContent !== h1.textContent) h0.textContent = h1.textContent; const C = ':scope > span > b, :scope > .home-sugg > span > b' /* the count sits in .home-sugg once the board shows */, b0 = goal.querySelector(C), b1 = replacement.querySelector(C), p0 = goal.querySelector('progress'), p1 = replacement.querySelector('progress');
+   if (b0 && b1) b0.textContent = b1.textContent; if (p0 && p1) { p0.value = p1.value; p0.max = p1.max; }
+   /* the why line and the main button can carry the count too ("Goblin Menace · 2 / 6"): the same action keeps its place, its words follow */
+   const w0 = goal.querySelector('.home-why'), w1 = replacement.querySelector('.home-why'); if (w0 && w1 && w0.textContent !== w1.textContent) w0.textContent = w1.textContent;
+   const k0 = goal.querySelector('.btn.primary'), k1 = replacement.querySelector('.btn.primary');
+   if (k0 && k1 && k0.dataset.do === k1.dataset.do && k0.dataset.a === k1.dataset.a && k0.textContent !== k1.textContent) k0.textContent = k1.textContent; }
   return;
  }
  lastHomeHtml = html;

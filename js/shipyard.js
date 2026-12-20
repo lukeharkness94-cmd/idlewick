@@ -281,16 +281,16 @@
     const p = parts[sel], fitted = fittedOf(id, sel), left = p.count - fitted;
     const rows = options(p.item).map((o, j) => { const it = D.ITEMS[o]; if (!it) return ''; const have = Q.have(o), reach = Q.sourceReach ? Q.sourceReach(o) : null;
       if (j && !have && !Q.itemDiscovered?.(o)) return '';
-      const st = !left ? { ok: true, text: 'All fitted' } : have >= left ? { ok: true, text: `You have enough (${Q.fmt(have)})` } : { ok: false, text: `Need ${Q.fmt(left - have)} more${have ? ` (${Q.fmt(have)} held)` : ''}` };
-      const pic = `<span class="forge-opt-pic">${Q.itemIco(it)}</span>`, txt = `<span class="forge-opt-txt"><b>${Q.esc(it.name)}${j ? ' <small>counts too</small>' : ''}</b><small class="${st.ok ? 'ok' : 'no'}">${Q.esc(st.text)}</small>${left && have < left && reach && !reach.ok ? `<small>${Q.esc(reach.lock)}</small>` : ''}</span>`;
+      const st = !left ? { ok: true, text: '' } : have >= left ? { ok: true, text: `You have enough (${Q.fmt(have)})` } : { ok: false, text: `Need ${Q.fmt(left - have)} more${have ? ` (${Q.fmt(have)} held)` : ''}` };
+      const pic = `<span class="forge-opt-pic">${Q.itemIco(it)}</span>`, txt = `<span class="forge-opt-txt"><b>${Q.esc(it.name)}${j ? ' <small>counts too</small>' : ''}</b>${st.text ? `<small class="${st.ok ? 'ok' : 'no'}">${Q.esc(st.text)}</small>` : ''}${left && have < left && reach && !reach.ok ? `<small>${Q.esc(reach.lock)}</small>` : ''}</span>`;
       const line = reach ? `${it.name}: ${reach.ok ? reach.how + '. Click to go there.' : reach.lock + '.'}` : it.name;
       return left && reach && reach.ok ? `<button type="button" class="forge-opt nt-go" data-do="route" data-a="${o}" data-tip="text:${Q.esc(line)}" aria-label="${Q.esc(line)}">${pic}${txt}</button>`
         : `<span class="forge-opt" data-tip="text:${Q.esc(line)}">${pic}${txt}</span>`; }).join('');
     const avail = own || lock ? 0 : Math.min(left, held(p.item)), unit = (Q.plural || (n => n))(D.ITEMS[p.item].name).toLowerCase();
-    const go = own ? `<span class="yard-done">Moored at Saltmere</span>` : !left ? `<span class="yard-done">${Q.esc(p.name)} fitted</span>`
+    const go = own ? `<span class="yard-done">Moored at Saltmere</span>` : !left ? ''
       : `<button type="button" class="btn ${avail ? 'primary' : ''} forge-go" data-do="yardfit" data-a="${id}" data-b="${sel}" ${avail ? '' : 'aria-disabled="true"'}>${lock ? Q.esc(`Needs Sailing ${needLvl(id)}`) : avail ? `Fit ${avail} ${Q.esc(avail === 1 ? D.ITEMS[p.item].name.toLowerCase() : unit)}` : `Fit ${Q.esc(p.name.toLowerCase())}`}</button>`;
     return `<aside class="forge-picker yard-picker" aria-label="Parts"><div class="forge-tabs" role="tablist">${tabs}</div>
-      <p class="yard-count"><b>${Q.esc(p.name)}</b> ${fitted} / ${p.count} fitted</p><div class="forge-opts">${rows}</div><div class="yard-fit">${go}</div></aside>`;
+      <p class="yard-count"><b>${Q.esc(p.name)}</b> ${fitted} / ${p.count} fitted</p><div class="forge-opts">${rows}</div>${go ? `<div class="yard-fit">${go}</div>` : ''}</aside>`;
   }
   function shipyard() {
     const selected = boatFor(UI.tab.shipyardHull) || D.BOATS.find(([id]) => !Q.have(id)) || D.BOATS[0], id = selected[0], name = selected[1];
@@ -300,7 +300,7 @@
         <span><b>${st.lock ? `${Q.ico ? Q.ico('lock') : ''} ` : ''}${Q.esc(label)}</b><small class="${st.ok ? 'ok' : st.lock ? 'no' : ''}">${Q.esc(st.text)}</small></span></button>`; }).join('');
     const lock = lvlLine(id), need = needLvl(id), now = Q.lvl('sailing');
     const gate = lock ? `<div class="yard-gate"><span>${Q.ico ? Q.ico('lock') : ''} ${Q.esc(lock)}</span><span class="bar"><i style="width:${Math.round(Math.min(1, now / need) * 100)}%"></i></span></div>` : '';
-    const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');
+    const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => `<b>${Q.esc(v.name)}</b>`).join(' · ');
     return `<div class="activity-workspace yard-flow"><section class="panel forge-kinds yard-ships" aria-label="Ships"><div class="phead"><h2>Ships</h2></div><div class="forge-kind-list">${list}</div>
         <button class="btn yard-miles" data-do="perktrack" data-a="sailing">Sailing milestones</button></section>
       <section class="panel forge-bench yard-bench" aria-label="Slipway"><div class="phead"><h2>${Q.esc(name)}</h2></div>${gate}
@@ -325,7 +325,7 @@
     const yard = !Q.boatTier() || UI.tab.sailingDock === 'yard' || !Q.skillUnlocked('sailing');
     if (!yard && !UI.taskChoice.sailing && !(Q.act?.kind === 'sail')) UI.taskChoice.sailing = Q.voyageDefault().id;
     const tabs = [['yard', 'Shipyard'], ['depart', 'Departures']].map(([key, name]) =>
-      `<button class="btn ${yard === (key === 'yard') ? 'on' : ''}" data-do="sailingdock" data-a="${key}" ${key === 'depart' && !Q.skillUnlocked('sailing') ? 'disabled title="Finish the skiff to sail"' : ''}>${name}</button>`).join('');
+      `<button class="btn ${yard === (key === 'yard') ? 'on' : ''}" role="tab" aria-selected="${yard === (key === 'yard')}" data-do="sailingdock" data-a="${key}" ${key === 'depart' && !Q.skillUnlocked('sailing') ? 'disabled title="Finish the skiff to sail"' : ''}>${name}</button>`).join('');
     return `<nav class="btnrow sail-tabs" role="tablist" aria-label="Sailing">${tabs}</nav>` + (yard ? shipyard() : sailing());
   };
   const locked = UI.lockedPage;
