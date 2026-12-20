@@ -196,3 +196,11 @@ shot before and after at 1920 × 1080 and 1440 × 900 (fixed clock, seeded rolls
 towns, 25,000 coins): 181 pictures, none differing by more than anti-aliasing noise (at most 15 of 255 on a channel,
 the same noise two runs of the old build show). The JavaScript's own phone branches (`innerWidth <= 860`) are left for
 a later slice.
+
+Step 4, slices 2 and 3 (20 Dec 2026): one motion scale (`--t-fast/base/slow/moment` and settle, glide and spring, at
+the top of css/motion.css; 216 durations and 282 easings rewritten, 14 shrink-on-press rules deleted, loops, the work
+rig and the dropdown untouched; resting screens unchanged in the every-page sweep) and one set of line-heights, weights
+and letter-spacing (`--lh-*`, `--fw-*`, `--ls-caps` in css/type.css; 330 line-heights, 537 weights and 84
+letter-spacings rewritten). Medium-weight text, mostly already rendering at 400, became 400; the rail's skill names and
+the top bar's labels became 600 with the other controls. Wrap and shadow sweeps report nothing; the overflow sweep's
+one find (the ship screen's "Hull" label, 8px) predates these slices.

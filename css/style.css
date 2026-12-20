@@ -39,7 +39,7 @@ small{color:var(--mute);font-size:var(--fs-tag)}
 .brand svg{width:30px;height:30px;color:var(--brass);flex:none}
 .brand b{font:var(--fw-strong) var(--fs-h3)/var(--lh-tight) var(--f-display);letter-spacing:var(--ls-caps)}
 
-.nav{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:9px;background:none;border:0;color:var(--mute);font-weight:var(--fw-regular);font-size:var(--fs-body);text-align:left;position:relative;transition:background var(--t-base) var(--ease-settle),color var(--t-base) var(--ease-settle),transform var(--t-fast) var(--ease-glide)}
+.nav{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:9px;background:none;border:0;color:var(--mute);font-weight:var(--fw-strong);font-size:var(--fs-body);text-align:left;position:relative;transition:background var(--t-base) var(--ease-settle),color var(--t-base) var(--ease-settle),transform var(--t-fast) var(--ease-glide)}
 .nav:hover{background:var(--panel);color:var(--ink)}
 
 .nav.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}

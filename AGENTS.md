@@ -265,7 +265,7 @@ dated line to the history file.
   and the small labels that are not a control's own name (badges, counts, level chips, captions, secondary lines,
   stat labels), including the captions and counts inside a control. `--f-ui` remains the book face; approved semantic controls use Rubik through the control layer,
   with 18px action labels and 16px supporting captions. Older unannotated shell controls retain their pixel-face
-  scheme. Keep labels in their own case. Reserve semibold for count figures and emphasis within
+  scheme. Keep labels in their own case. **One set of line-heights, weights and spacing** (owner, 20 Dec 2026; tokens in css/type.css): line-height `--lh-tight` 1.1 (headings, chips, counts), `--lh-snug` 1.25 (controls, labels), `--lh-body` 1.4 (sentences, tooltips), `--lh-read` 1.5 (stories, letters); weight `--fw-regular` 400 or `--fw-strong` 600, 700 only for Jersey-style headings; letter-spacing none or `--ls-caps` .08em for small capital labels. Reserve semibold for count figures and emphasis within
   a sentence. Use the theme font variables and the shared type scale. Keep a quest-ready seal and preserve the existing
   icon, lock and progress indicators. Jersey lands on whole pixels at multiples of 13.5 CSS px on 2x displays (27 on
   1x); 18px is chosen for legibility and room, not the grid, so it can blur slightly at 1x.
@@ -342,7 +342,7 @@ dated line to the history file.
   `localStorage['idlewick.sweep'] = '1'`).
   Controls press (owner, 27 Nov): held by pointer, Enter or Space they sink 1px with a softer shadow and spring back on
   release (`.lw-press`/`.lw-release`, js/ui_feel.js); a drag or scroll lets go; no shrink-on-press.
-- **Motion** (`js/finish.js`, Finish layer in css/style.css): browser timelines at native refresh, elapsed-time motion,
+- **Motion** (`js/finish.js`, Finish layer in css/style.css): **one motion scale** (owner, 20 Dec 2026, polish sweep step 4; tokens at the top of css/motion.css): every one-shot CSS transition and animation lasts `--t-fast` 120 ms, `--t-base` 200 ms, `--t-slow` 350 ms or `--t-moment` 600 ms (a moment may run longer) and eases by settle (appearing, fading, colour), glide (moving) or spring (only rewards: items into the pack, level-ups, unlocks, loot, quest rewards); looping ambient motion, the work rig's strike phases and the dropdown's own timings keep theirs. Browser timelines at native refresh, elapsed-time motion,
   no stepped easing or 60 Hz loops; hover lifts use `translate`, not `transform`; everything transform/opacity only and
   off under `html.calm` and `prefers-reduced-motion`. Continuous script animation subscribes to the one clock
   `DQ.frame.add(fn)` (js/util.js; `fn(dt, now)`, return false to stop; paused while hidden, no catch-up), never its own
