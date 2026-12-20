@@ -8,7 +8,7 @@ const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'Play Id
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
     await page.route('http://idlewick.test/', route => route.fulfill({ contentType: 'text/html', body: fs.readFileSync(file) }));
     await page.goto('http://idlewick.test/');
     await page.waitForFunction(() => window.DQ && DQ.data && DQ.data.QUESTS && DQ.questRewardProblems, null, { timeout: 30000 });

@@ -284,7 +284,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     assert.equal(await p.evaluate(() => window.__snap()), save0, 'measuring changes nothing');
 
     /* automated browsers keep the plain music unless forced */
-    const p2 = await b.newPage(); const err2 = []; p2.on('pageerror', e => err2.push(e.message));
+    const p2 = await b.newPage({ viewport: { width: 1920, height: 1080 } }); const err2 = []; p2.on('pageerror', e => err2.push(e.message));
     await p2.goto(URL); await p2.locator('#t-new').click(); await p2.locator('#cr-go').click(); await p2.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     const plain = await p2.evaluate(async () => { for (let i = 0; i < 12; i++) DQ.closeModal(); Object.assign(DQ.S.settings, { music: true, musicVol: 1 }); DQ.paused = true; DQ.townTimeOverride = 22; DQ.musicStart();
       await new Promise(r => setTimeout(r, 700)); return DQ.musicNow(); });

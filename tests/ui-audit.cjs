@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 (async()=>{
  const b=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
  try{
- const p=await b.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const p=await b.newPage({ viewport: { width: 1920, height: 1080 } }),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/');await p.locator('#t-new').click();await p.locator('#crname').fill('Audit');await p.locator('#cr-go').click();
  await p.evaluate(()=>{DQ.paused=true;DQ.S.settings.muted=true;DQ.S.tut.hidden=true;});
  const pages=await p.evaluate(()=>[...new Set([...Object.keys(DQ.ui.V).filter(k=>!['gather','recipes','balance'].includes(k)),...DQ.data.SKILLS.map(s=>s.page)])]);

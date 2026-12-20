@@ -3,7 +3,7 @@
    Run after `python3 scripts/package-game.py`: node scripts/document-quest-pictures.cjs */
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 (async () => { const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ['--no-sandbox'] });
-  try { const page = await browser.newPage();
+  try { const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
     await page.route('http://idlewick.test/', route => route.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(root, 'Play Idlewick.html')) })); await page.goto('http://idlewick.test/');
     const rows = await page.evaluate(() => { const D = DQ.data, MOOD = { willowbrook: 'homely, early evening', mossbarrow: 'harvest gold, a little mischief', saltmere: 'salt wind, working harbour', ironpeak: 'cold and stubborn, firelit', gloomfen: 'mist and lantern light, gentle', emberfall: 'forge glow, dry humour', skyreach: 'thin air, quiet and bright', hollow: 'grey stone, one warm colour' };
       const group = q => q.main ? 0 : q.rtype === 'lasting' && !q.wick ? 1 : q.wick ? 2 : q.rtype === 'relic' ? 3 : q.tier === 'story' ? 0 : q.tier === 'working' ? 4 : 5;
