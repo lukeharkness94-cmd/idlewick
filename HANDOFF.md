@@ -55,8 +55,8 @@ session adds its entry under "Recent sessions" and moves entries older than abou
      shared need tiles with routes, and Spellbook lists the next five locked spells, "Lv 6 · 5 to go", the rest behind a
      button). The ship screen was then rebuilt like the forge (20 Dec): every hull needs its Sailing level, shown with
      a lock and "N to go", the ship drawn large on its slipway (js/pixel_ships.js) with parts in shadow until fitted.
-3. **Writing pass** (owner: the whole game, area by area, each sent for approval): areas 1–5 (items, skills, towns,
-   abilities, notes and messages) are merged. Still to do, the owner picking the order: creatures and fights, home and
+3. **Writing pass** (owner: the whole game, area by area, each sent for approval): areas 1–6 (items, skills, towns,
+   abilities, notes and messages, creatures and fights) are merged. Still to do, the owner picking the order: home and
    town screens, beasts and farm, people and letters, help and first visits.
 
 ## Known test problems (last seen 20 Dec 2026)
