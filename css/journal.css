@@ -15,7 +15,7 @@
    (no chrome; the current one brass). Locked choices are one sunk line. Two radii: 12 panel, 8 control. */
 @layer journal{
 :root{--parch-grain:none!important;--r-act:8px!important;--r-panel:12px!important;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--parch-sink:inset 0 0 0 2px #c6c9ca!important;--sign-lift:none!important;}
-:root .panel:not(.panel .panel),:root aside.sidebar,:root #hud{background-color:#e3e4e2!important;border:0!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;border-radius:12px!important;}
+:root .panel:not(.panel .panel),:root aside.sidebar,:root #hud{background-color:var(--panel)!important;border:0!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;border-radius:12px!important;}
 :root aside.sidebar,:root #hud{background-color:#646b74!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--ink:#f4f5f6!important;--mute:#e4e7ea!important;color:#f4f5f6!important;--brass:#b7d0e7!important}
 :root .now{background:rgba(0,0,0,.18)!important;box-shadow:none!important;border-radius:8px!important}
 :root .dk,:root .cg-tile,:root .hub.combat-entry,:root .tnav,:root .stab,:root .tab,:root .now-go,:root .now-plan,:root .now-stop,:root .iconb{background:transparent!important;box-shadow:none!important;color:#22262b!important;--ink:#22262b!important;--mute:#4b5157!important;--ctl-ink:#22262b!important;border-radius:8px!important;}
@@ -191,11 +191,11 @@
 :root #view .sh-next-btn{display:inline-flex!important;align-items:baseline!important;gap:var(--sp-2)!important;background:transparent!important;box-shadow:inset 0 0 0 1.5px rgba(34,38,43,.5)!important;border-radius:8px!important;padding:var(--sp-1) var(--sp-3)!important;flex-wrap:wrap!important;max-width:100%!important}
 :root #view .sh-next-btn:hover{background:rgba(34,38,43,.08)!important}
 /* the ranch's board under its picture is part of the page: the desk, dark ink (it was an oak board inside the page) */
-:root #view .ranch-board{background:#e3e4e2!important;background-image:none!important;color:#22262b!important;--ink:#22262b!important;--mute:#4b5157!important;border:0!important;box-shadow:inset 0 0 0 2px #c6c9ca!important}
+:root #view .ranch-board{background:var(--panel)!important;background-image:none!important;color:#22262b!important;--ink:#22262b!important;--mute:#4b5157!important;border:0!important;box-shadow:inset 0 0 0 2px #c6c9ca!important}
 :root #view .ranch-board::before{display:none!important}
 :root #view .ranch-board .ranch-empty{color:#22262b!important}
 /* a choice made before the list (Hunting's tiers) is a strip on the desk along the top, like a recipe category strip */
-:root #view>.hunt-tiers{background-color:#e3e4e2!important;border-radius:12px!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;padding:var(--sp-2) var(--sp-4)!important;gap:var(--sp-2)!important;margin:0!important}
+:root #view>.hunt-tiers{background-color:var(--panel)!important;border-radius:12px!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;padding:var(--sp-2) var(--sp-4)!important;gap:var(--sp-2)!important;margin:0!important}
 /* ---- combat: the three abilities sit in one row so none is cut off ---- */
 :root .combat-abils .ab-slots{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 /* ---- feel: choices lift on hover (translate only), a sweep crosses the main button when its action starts ---- */

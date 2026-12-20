@@ -1,9 +1,18 @@
 /* Idlewick colours: the one place every colour token is set (polish sweep step 4, slice 4).
  * Each token is set once, on the root. The colour jobs are in AGENTS.md (Open journal):
  * slate frame, off-white desk, white for what you choose and read, steel blue for where you are,
- * sage green to start, red for danger. Scoped re-points (a dark board, a parchment reading pane)
+ * sage green to start, red for danger, one restrained gold for rewards only (owner, 20 Dec 2026). Scoped re-points (a dark board, a parchment reading pane)
  * stay beside the rules they belong to. */
 :root{
+  /* choice cards stand off the deeper desk (owner, 20 Dec 2026, polish sweep step 5) */
+  --card:#fbfbf9;
+  --card-edge:#8f9ba3;
+  --card-soft:0 2px 4px -3px #00000073;
+  /* rewards only, never a control: reward chips and the coin count (owner, 20 Dec 2026) */
+  --gold-fill:#f6ebcb;
+  --gold-ink:#3b2a08;
+  --gold-label:#7a5a12;
+  --gold-coin:#f3cf6a;
   --ui-action:#83bd81;
   --ui-action-hover:#90c98d;
   --ui-selection:#a9c8e2;
@@ -20,7 +29,7 @@
   --act-fill-on:#a9c8e2;
   --ctl-ink:#23272c;
   --ctl-mute:#454b51;
-  --panel:#e3e4e2;
+  --panel:#cfd3d4;
   --panel2:#d5d7d6;
   --line:#b4b8ba;
   --line2:#9aa0a4;

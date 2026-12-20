@@ -295,15 +295,18 @@ dated line to the history file.
   `css/colours.css`** (owner, 20 Dec 2026, polish sweep step 4); a sheet re-points a token only inside its own scope (a
   dark board, a reading pane), never on the root. **Each colour has one job**: the frame is
   slate grey (#646b74, owner 7 Dec 2026: "use a grey instead of a brown", "maybe a lighter grey": the top bar, the skill rail, the sub-tab strip
-  and the dark boards such as Where to fight, cream lettering); the desk is a cool off-white
-  (`--panel` #e3e4e2: every page panel, dark ink); white (#f6f6f3) is for things you choose (rows, cards, quest
-  entries) and things you read (stories, item detail, tooltips), one step lighter than the desk in an ink outline; steel
+  and the dark boards such as Where to fight, cream lettering); the desk is a cool grey
+  (`--panel` #cfd3d4: every page panel, dark ink; owner, 20 Dec 2026, polish sweep step 5: "Deeper desk + lifted
+  cards"); white is for things you choose and things you read (stories, item detail, tooltips): a card you can pick
+  (`.illustrated-card`, quest rows, guide tiles, the other picking cards listed in css/control_language.css, end) is
+  near-white (`--card` #fbfbf9) and stands off the desk on a 3px bottom edge (`--card-edge`) with a soft shadow that
+  stays inside it (`--card-soft`), a selected one keeps its blue and the same lift, and a locked one stays flat; steel
   blue (`--nav-on` #a9c8e2) is where you are and what is selected, a flat chip with no underline (owner, 7 Dec 2026: "remove
   that" curved yellow bar); sage green (`--go`) starts or commits a decision; slate is Stop/running; red is danger and health; slate blue (#3e5a73) is the page-title ribbon. The page under the panels stays
   night blue. Surfaces are flat fills with no texture (owner, 7 Dec: "I don't like the odd lines", then "remove the texture"). No cream,
   parchment, brass or oak tone is left in the interface (owner, 11 Dec 2026: "there's still cream/beige elements"):
   the older tokens (`--act-fill`, `--parch-*`, the parchment insets' `--line`) are set to these colours in
-  colours.css; warm colours stay only where they mean something (warning amber, danger red, a note's own tint).
+  colours.css; warm colours stay only where they mean something (warning amber, danger red, a note's own tint, and one restrained gold for rewards only: quest reward chips, the coin row in the loot list and the top bar's coin count, flat fills like every chip and never on a control; `--gold-*`, owner, 20 Dec 2026).
   **Persistent quest row** (owner, 16 Dec 2026): immediately below the top menu, show a dropdown of accepted
   active/ready quests and their live objectives. Keep it across pages, save selection through existing pins, never
   auto-accept or auto-claim. Use existing objective art (unmet creatures silhouetted), progress tracks and counts;

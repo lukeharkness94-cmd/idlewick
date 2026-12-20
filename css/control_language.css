@@ -320,3 +320,16 @@
 :root .tog.on .sw{background:#4f8a3e!important}
 :root .tog.on .sw::after{transform:translateX(20px)!important}
 }
+
+/* Choice cards stand off the desk (owner, 20 Dec 2026, polish sweep step 5: "Deeper desk + lifted cards"): a card you can
+   pick is near-white with a 3px bottom edge and a soft shadow; the selected one keeps its blue and edge; locked ones stay
+   flat. One restrained gold for rewards only ("Reward chips and coins"): quest reward chips, the coin row in the loot
+   list and the top bar's coin count, flat fills with no outline like every chip; never a control. */
+@layer controls{
+:root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row,.pen):not(.locked,[disabled],[aria-disabled=true]){box-shadow:0 3px 0 var(--card-edge),var(--card-soft)!important}
+:root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row,.pen):not(.locked,[disabled],[aria-disabled=true],[data-ui-selected=true],.selected,.on){background:var(--card)!important}
+:root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row,.pen):is([data-ui-selected=true],.selected,.on):not(.locked,[disabled],[aria-disabled=true]){box-shadow:inset 0 0 0 1px #385a73,0 3px 0 #6d8799,var(--card-soft)!important}
+:root:root .rewards>.k{color:var(--gold-label)!important}
+:root:root .rewards .rw,:root:root .lootrow.coins{background:var(--gold-fill)!important;color:var(--gold-ink)!important}
+:root:root .h-coin b{color:var(--gold-coin)!important}
+}

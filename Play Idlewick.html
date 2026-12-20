@@ -8,9 +8,18 @@
 <style>/* Idlewick colours: the one place every colour token is set (polish sweep step 4, slice 4).
  * Each token is set once, on the root. The colour jobs are in AGENTS.md (Open journal):
  * slate frame, off-white desk, white for what you choose and read, steel blue for where you are,
- * sage green to start, red for danger. Scoped re-points (a dark board, a parchment reading pane)
+ * sage green to start, red for danger, one restrained gold for rewards only (owner, 20 Dec 2026). Scoped re-points (a dark board, a parchment reading pane)
  * stay beside the rules they belong to. */
 :root{
+  /* choice cards stand off the deeper desk (owner, 20 Dec 2026, polish sweep step 5) */
+  --card:#fbfbf9;
+  --card-edge:#8f9ba3;
+  --card-soft:0 2px 4px -3px #00000073;
+  /* rewards only, never a control: reward chips and the coin count (owner, 20 Dec 2026) */
+  --gold-fill:#f6ebcb;
+  --gold-ink:#3b2a08;
+  --gold-label:#7a5a12;
+  --gold-coin:#f3cf6a;
   --ui-action:#83bd81;
   --ui-action-hover:#90c98d;
   --ui-selection:#a9c8e2;
@@ -27,7 +36,7 @@
   --act-fill-on:#a9c8e2;
   --ctl-ink:#23272c;
   --ctl-mute:#454b51;
-  --panel:#e3e4e2;
+  --panel:#cfd3d4;
   --panel2:#d5d7d6;
   --line:#b4b8ba;
   --line2:#9aa0a4;
@@ -418,6 +427,19 @@
 :root .tog.on .sw{background:#4f8a3e!important}
 :root .tog.on .sw::after{transform:translateX(20px)!important}
 }
+
+/* Choice cards stand off the desk (owner, 20 Dec 2026, polish sweep step 5: "Deeper desk + lifted cards"): a card you can
+   pick is near-white with a 3px bottom edge and a soft shadow; the selected one keeps its blue and edge; locked ones stay
+   flat. One restrained gold for rewards only ("Reward chips and coins"): quest reward chips, the coin row in the loot
+   list and the top bar's coin count, flat fills with no outline like every chip; never a control. */
+@layer controls{
+:root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row,.pen):not(.locked,[disabled],[aria-disabled=true]){box-shadow:0 3px 0 var(--card-edge),var(--card-soft)!important}
+:root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row,.pen):not(.locked,[disabled],[aria-disabled=true],[data-ui-selected=true],.selected,.on){background:var(--card)!important}
+:root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row,.pen):is([data-ui-selected=true],.selected,.on):not(.locked,[disabled],[aria-disabled=true]){box-shadow:inset 0 0 0 1px #385a73,0 3px 0 #6d8799,var(--card-soft)!important}
+:root:root .rewards>.k{color:var(--gold-label)!important}
+:root:root .rewards .rw,:root:root .lootrow.coins{background:var(--gold-fill)!important;color:var(--gold-ink)!important}
+:root:root .h-coin b{color:var(--gold-coin)!important}
+}
 </style>
 <style>/* Project Tracker (owner, 14 Dec 2026: the approved Project Tracker; js/project_tracker.js). Loaded first so its layer,
    declared before every other, wins the important rules. html[data-project-tracker] is set throughout, pinned or not. */
@@ -573,7 +595,7 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
    (no chrome; the current one brass). Locked choices are one sunk line. Two radii: 12 panel, 8 control. */
 @layer journal{
 :root{--parch-grain:none!important;--r-act:8px!important;--r-panel:12px!important;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--parch-sink:inset 0 0 0 2px #c6c9ca!important;--sign-lift:none!important;}
-:root .panel:not(.panel .panel),:root aside.sidebar,:root #hud{background-color:#e3e4e2!important;border:0!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;border-radius:12px!important;}
+:root .panel:not(.panel .panel),:root aside.sidebar,:root #hud{background-color:var(--panel)!important;border:0!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;border-radius:12px!important;}
 :root aside.sidebar,:root #hud{background-color:#646b74!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--ink:#f4f5f6!important;--mute:#e4e7ea!important;color:#f4f5f6!important;--brass:#b7d0e7!important}
 :root .now{background:rgba(0,0,0,.18)!important;box-shadow:none!important;border-radius:8px!important}
 :root .dk,:root .cg-tile,:root .hub.combat-entry,:root .tnav,:root .stab,:root .tab,:root .now-go,:root .now-plan,:root .now-stop,:root .iconb{background:transparent!important;box-shadow:none!important;color:#22262b!important;--ink:#22262b!important;--mute:#4b5157!important;--ctl-ink:#22262b!important;border-radius:8px!important;}
@@ -749,11 +771,11 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
 :root #view .sh-next-btn{display:inline-flex!important;align-items:baseline!important;gap:var(--sp-2)!important;background:transparent!important;box-shadow:inset 0 0 0 1.5px rgba(34,38,43,.5)!important;border-radius:8px!important;padding:var(--sp-1) var(--sp-3)!important;flex-wrap:wrap!important;max-width:100%!important}
 :root #view .sh-next-btn:hover{background:rgba(34,38,43,.08)!important}
 /* the ranch's board under its picture is part of the page: the desk, dark ink (it was an oak board inside the page) */
-:root #view .ranch-board{background:#e3e4e2!important;background-image:none!important;color:#22262b!important;--ink:#22262b!important;--mute:#4b5157!important;border:0!important;box-shadow:inset 0 0 0 2px #c6c9ca!important}
+:root #view .ranch-board{background:var(--panel)!important;background-image:none!important;color:#22262b!important;--ink:#22262b!important;--mute:#4b5157!important;border:0!important;box-shadow:inset 0 0 0 2px #c6c9ca!important}
 :root #view .ranch-board::before{display:none!important}
 :root #view .ranch-board .ranch-empty{color:#22262b!important}
 /* a choice made before the list (Hunting's tiers) is a strip on the desk along the top, like a recipe category strip */
-:root #view>.hunt-tiers{background-color:#e3e4e2!important;border-radius:12px!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;padding:var(--sp-2) var(--sp-4)!important;gap:var(--sp-2)!important;margin:0!important}
+:root #view>.hunt-tiers{background-color:var(--panel)!important;border-radius:12px!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;padding:var(--sp-2) var(--sp-4)!important;gap:var(--sp-2)!important;margin:0!important}
 /* ---- combat: the three abilities sit in one row so none is cut off ---- */
 :root .combat-abils .ab-slots{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 /* ---- feel: choices lift on hover (translate only), a sweep crosses the main button when its action starts ---- */
@@ -29619,7 +29641,7 @@ DQ.on('act', () => {
 
 /* ---------- Combat loot: session log, flying loot and loot-table tooltips ---------- */
 DQ.lootLog = []; DQ.lootSum = { kills: 0, coins: 0, items: 0 };
-const lootRow = e => { const it = D.ITEMS[e.id], where = e.coins ? 'Coins' : e.where || 'Backpack'; return `<div class="lootrow" style="--c:${e.rar[2]}" ${e.coins ? '' : `data-do="showitem" data-a="${e.id}" data-tip="text:Open it in your ${where.toLowerCase()}"`}><span class="itm sm" style="--c:${it.col}" data-tip="item:${e.id}">${DQ.itemIco(it)}</span><span class="ln">${e.coins ? `${it.name} <b class="mono">${fmt(e.n)} coins</b>` : `${e.n > 1 ? `<b class="mono">${fmtK(e.n)}×</b> ` : ''}${it.name}${DQ.itemBonusHtml(e.id)}${UI.bundleLinks?.(e.id)||''}`}</span><span class="rar">${e.rar[1]}<small class="where ${where === 'Bank' ? 'bank' : ''}">${where === 'Bank' ? '→ Bank (backpack full)' : where === 'Coins' ? '' : '→ ' + where}</small></span></div>`; };
+const lootRow = e => { const it = D.ITEMS[e.id], where = e.coins ? 'Coins' : e.where || 'Backpack'; return `<div class="lootrow${e.coins ? ' coins' : ''}" style="--c:${e.rar[2]}" ${e.coins ? '' : `data-do="showitem" data-a="${e.id}" data-tip="text:Open it in your ${where.toLowerCase()}"`}><span class="itm sm" style="--c:${it.col}" data-tip="item:${e.id}">${DQ.itemIco(it)}</span><span class="ln">${e.coins ? `${it.name} <b class="mono">${fmt(e.n)} coins</b>` : `${e.n > 1 ? `<b class="mono">${fmtK(e.n)}×</b> ` : ''}${it.name}${DQ.itemBonusHtml(e.id)}${UI.bundleLinks?.(e.id)||''}`}</span><span class="rar">${e.rar[1]}<small class="where ${where === 'Bank' ? 'bank' : ''}">${where === 'Bank' ? '→ Bank (backpack full)' : where === 'Coins' ? '' : '→ ' + where}</small></span></div>`; };
 UI.lootPanel = () => `<section class="panel lootp"><div class="phead"><h2>Loot</h2><small class="mono" id="lootsum">${DQ.lootSum.kills} defeated · ${fmt(DQ.lootSum.coins)} coins · ${DQ.lootSum.items} items this session</small></div><div class="lootlist" id="lootbox">${DQ.lootLog.length ? DQ.lootLog.slice(0, 8).map(lootRow).join('') : '<p class="dim sm" style="margin:0">Monsters drop coins, gear, gems, seeds and the odd treasure chest. Hover one to see its drops.</p>'}</div></section>`;
 DQ.on('loot', (m, drops, c) => {
   DQ.lootSum.kills++; DQ.lootSum.coins += c + drops.filter(d => d.coins).reduce((a, d) => a + d.n, 0); DQ.lootSum.items += drops.filter(d => !d.coins).length;
