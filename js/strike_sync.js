@@ -40,6 +40,16 @@ DQ.strikesDone = (act = DQ.act, now = Date.now()) => { const rig = DQ.workRig, s
 /* the sound each kind of work used to play once per finished task, kept quiet while its strike sound runs */
 const TASK_SOUND = { wood: 'wood', mine: 'mine', fish: 'fish', thieve: 'thieve', alch: 'cast' };
 let lastStage = null;
+/* before Start (owner, 20 Dec 2026: "Stand ready at the spot"): the selected task's scene shows the hero at the spot in
+   the rig's rest pose, tool lowered, placed once and drawn still (personality.js breathes and blinks them); no clock,
+   no strikes, no sound. Start replaces the stage with the working one, which runs from the same pose. */
+const ready = rig => {
+  const v = document.getElementById('view'), w = v && v.querySelector('.activity-stage:not(.working) .scene-worker.ready'); if (!w) return;
+  const sc = w.closest('.activity-scene'), stage = sc && sc.closest('.activity-stage'); if (!stage || stage._rig && stage._rig.worker === w && stage._rig.sc === sc) return;
+  try { const act = { kind: sc.dataset.kind, id: sc.dataset.task, t0: 0, dur: 1, ready: true }, spec = rig.specFor(act); if (!spec) { stage._rig = { worker: w, sc }; return; }
+    const r = rig.mount(stage, act, spec); if (!r) return; w.classList.add('ready', 'wr-rest'); r.ready = true; r.catchSprite = null; /* the catch stays in the water until a cast */ rig.show(r, spec.rest || 0);
+  } catch (e) { stage._rig = { worker: w, sc }; }
+};
 const loop = () => {
   let act = DQ.act, stage = act && findStage(); const rig = R();
   /* no working stage in view: the farm's hoeing, while something grows and the Farming page is open (js/farm_scene.js) */
@@ -47,6 +57,7 @@ const loop = () => {
   if (!stage && DQ.forgeWork) { const fw = DQ.forgeWork(); if (fw) { act = fw.act; stage = fw.stage; } }
   if (!stage && DQ.farmWork) { const fw = DQ.farmWork(); if (fw) { act = fw.act; stage = fw.stage; } }
   const spec = rig && act && act.dur && rig.specFor(act);
+  if ((!spec || !stage) && rig && !document.hidden) ready(rig);
   if (!spec || !stage || document.hidden) { DQ.strikeLive = null; if (rig) rig.live = null; lastStage = null; return; }
   let r = stage._rig;
   if (!r || r.act !== act || r.spec.id !== spec.id || !r.worker.isConnected || !r.sc.isConnected) { /* a burglary's next room may want another reach */ r = rig.mount(stage, act, spec); if (!r) { DQ.strikeLive = null; rig.live = null; return; } r.last = {}; }

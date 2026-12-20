@@ -232,7 +232,9 @@ dated line to the history file.
   district mirrored and the frame above it the district's own sky, nothing redrawn or scaled (css/shape.css, end); the 17 skill workplaces are in skill_backdrops.js. Any new activity kind or
   recipe skill needs a district. Districts and backdrops pass through the one dusk grade (`A.dusk`, pixelart.js) so
   the scenery sits under the dark frames; heroes, targets and creatures are never graded. **Skill realism** (owner, 27 Nov; `js/work_rig.js`, docs/skill-realism.md): at work
-  the hero stands side-on facing the job and the rig draws their arms and the tool in the right hand(s) (right-handed:
+  (and before Start, standing ready at the spot in the rig's rest pose, tool lowered, breathing and blinking, still and
+  silent, placed where the work will be done so Start runs on from that pose; owner, 20 Dec 2026; `ready` in
+  js/strike_sync.js) the hero stands side-on facing the job and the rig draws their arms and the tool in the right hand(s) (right-handed:
   dominant hand behind the body), tools at real size for the hero (1 px ≈ 5.3 to 5.9 cm), working heights at the
   figure's joints (anvil at the knuckles, trestle and table at the belt), placed so the tool meets the target's edge;
   the motion follows the real phases and every work sound plays on its own frame (`js/strike_sync.js`). A new
@@ -302,7 +304,7 @@ dated line to the history file.
   **Persistent quest row** (owner, 16 Dec 2026): immediately below the top menu, show a dropdown of accepted
   active/ready quests and their live objectives. Keep it across pages, save selection through existing pins, never
   auto-accept or auto-claim. Use existing objective art (unmet creatures silhouetted), progress tracks and counts;
-  retain 48px logical height and a green ready-to-return state. The objective to do now is marked (`qt-now`), finished ones fade, and finishing one raises no toast for the quest the row shows (owner, 18 Dec 2026). Keep icon columns separate from text in compact
+  retain 48px logical height and a green ready-to-return state. The objective to do now is marked (`qt-now`), finished ones fade, and finishing one raises no toast for the quest the row shows (owner, 18 Dec 2026). When a running task meets its objective, work carries on: the Now card adds the met objective and a "Next: <objective>" button that selects the next part without starting it, and the row rings that objective in steel blue until it is picked or met (owner, 20 Dec 2026; `U.nowNudge`, js/quest_tracker.js). Until First Steps is accepted the row reads "First Steps" with Choose your first job, and the idle Now card says "Start with Home's next step" (owner, 20 Dec 2026). Keep icon columns separate from text in compact
   controls, especially spell/food/ability tiles. Compact existing page tabs and shell gaps rather than pushing active controls offscreen.
   Magic charging uses a labelled progress bar and a cast flash, respecting calm/reduced-motion settings.
   **Semantic action hierarchy** (owner, 16 Dec 2026, approved interactive proposal): green starts/commits the current
@@ -353,7 +355,7 @@ dated line to the history file.
   companion breathes, flicks, hops on wins and sleeps when nothing runs; creatures on the fight stage move by archetype
   (`js/combat_motion.js`, Combat page rule). Expressions are drawn frames on the same sprite; impacts and hit numbers keep `UI.afterImpact`.
   **Text over pictures has no chip** (owner, 6 Dec 2026: "get rid of the faded circles/squircles around text"): floating
-  numbers, XP, coins, the defeat line, tracking and "Next creature approaching" are bold Rubik in a two-pixel ink outline
+  numbers (a blow that lands nothing reads "Miss" in pale blue, never 0; owner, 20 Dec 2026), XP, coins, the defeat line (above "Next creature approaching", never on it), tracking and "Next creature approaching" are bold Rubik in a two-pixel ink outline
   with a soft drop (`--glyph-ring`, css/hearthside.css), coloured by kind, never on a rounded or faded backing
   (`tests/readability-sweep.cjs`).
   Feedback that travels (owner, 27 Nov; js/ui_feel.js, `tests/ui-feel.cjs`): items a work action yields fly from the

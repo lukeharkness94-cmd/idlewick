@@ -100,6 +100,9 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 20 Dec (feel sweep) — Misses read Miss; the defeat line no longer covers "Next creature approaching"; a met
+  objective nudges on the Now card (Next: …) and rings in the quest row; a new hero is pointed at First Steps; the hero
+  stands ready at the work spot before Start.
 - 18 Dec — ChatGPT's six-step prompt, one step a check-in: First Steps fixed; quest choices that changed nothing
   removed; unlock dots and waiting system moments; Farming → Processing; weapons made your own (grips, masterworks,
   `tests/custom-weapons.cjs`). Step 6 (modular axes and pickaxes) waits for the owner's "next".
