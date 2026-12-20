@@ -583,7 +583,7 @@ UI.init = () => {
   DQ.on('welcome', welcome);
   DQ.on('splat', (side, text, kind, delay) => {
     const box = $(side === 'you' ? '#sp-you' : '#sp-foe'); if (!box || document.hidden) return;
-    const impact=Math.max(0,(delay||0)-180)+(DQ.battleTiming?.impact||390),show=()=>{if(!box.isConnected||document.hidden)return;const el=document.createElement('div');el.className='splat '+kind;el.textContent=text;box.appendChild(el);setTimeout(()=>el.remove(),1400);};if(side==='foe')UI.afterImpact(show,impact);else setTimeout(show,impact);
+    const impact=Math.max(0,(delay||0)-180)+(DQ.battleTiming?.impact||390),show=()=>{if(!box.isConnected||document.hidden)return;const el=document.createElement('div');/* a blow that lands nothing reads Miss, not a 0 (owner, 20 Dec 2026) */el.className='splat '+kind;el.textContent=/miss/.test(kind||'')&&/^0!?$/.test(String(text))?'Miss':text;box.appendChild(el);setTimeout(()=>el.remove(),1400);};if(side==='foe')UI.afterImpact(show,impact);else setTimeout(show,impact);
   });
   DQ.on('slain', () => { const foe=$('#av-foe');UI.afterImpact(()=>{if(foe?.isConnected&&!foe.classList.contains('cm-on'))DQ.flash(foe,'slain');},DQ.battleTiming?.impact||390); });
   THEME(); UI.renderHud(); UI.renderRail(); UI.render(true); DQ.frame.add(UI.frame);
