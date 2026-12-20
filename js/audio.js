@@ -363,7 +363,9 @@ DQ.sfxPeak = async (name, { vol = 1, master: mv = 1, seconds = 3.5 } = {}) => {
   const len = off.sampleRate * 2.6, buf = off.createBuffer(2, len, off.sampleRate); let s = 7;
   for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) { s = (s * 16807) % 2147483647; d[i] = ((s / 2147483647) * 2 - 1) * Math.pow(1 - i / len, 2.4); } }
   const cv = off.createConvolver(); cv.buffer = buf; const cg = off.createGain(); cg.gain.value = .32; cv.connect(cg); cg.connect(g);
-  try { ctx = off; master = m; sfxG = g; sverb = cv; SFX[name](); } finally { [ctx, master, sfxG, sverb] = keep; }
+  /* The sound's grain and jitter come from a fixed generator here, so the same sound measures the same every time. */
+  const R0 = Math.random; let q = 4242; Math.random = () => (q = (q * 16807) % 2147483647) / 2147483647;
+  try { ctx = off; master = m; sfxG = g; sverb = cv; SFX[name](); } finally { [ctx, master, sfxG, sverb] = keep; Math.random = R0; }
   const out = await off.startRendering(); let pk = 0, sq = 0, n = 0;
   for (let c = 0; c < out.numberOfChannels; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; sq += x * x; n++; } }
   return { peak: pk, dbfs: pk > 0 ? 20 * Math.log10(pk) : -Infinity, rms: Math.sqrt(sq / n) };

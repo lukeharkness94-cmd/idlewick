@@ -61,11 +61,11 @@ const { chromium } = require('playwright');
     l = await live(); assert.ok(l.pile === l.yields && l.yields <= 2, 'back at the tree, the old log pile has gone (only its own new logs) ' + JSON.stringify(l));
 
     /* (4) weather follows the town */
-    await p.evaluate(() => { DQ.townWeatherOverride = 'rain'; }); await p.waitForTimeout(1500); l = await live();
+    await p.evaluate(() => { DQ.townWeatherOverride = 'rain'; }); await until(() => { const w = DQ.workScenes.live(); return w.weather === 'rain' && w.drops > 10; }, null, 10000); l = await live();
     assert.ok(l.outdoor && l.weather === 'rain' && l.drops > 10 && l.skyInk > 30, 'rain falls on the woodcutter ' + JSON.stringify(l));
-    await p.evaluate(() => { DQ.townWeatherOverride = 'snow'; }); await p.waitForTimeout(1500); l = await live(); assert.ok(l.weather === 'snow' && l.drops > 10, 'snow ' + JSON.stringify(l));
-    await p.evaluate(() => { DQ.townWeatherOverride = 'mist'; }); await p.waitForTimeout(1500); l = await live(); assert.ok(l.weather === 'mist' && l.skyInk > 100, 'sea mist drifts ' + JSON.stringify(l));
-    await p.evaluate(() => { DQ.townWeatherOverride = undefined; DQ.S.settings.townWeather = false; }); await p.waitForTimeout(800); l = await live();
+    await p.evaluate(() => { DQ.townWeatherOverride = 'snow'; }); await until(() => { const w = DQ.workScenes.live(); return w.weather === 'snow' && w.drops > 10; }, null, 10000); l = await live(); assert.ok(l.weather === 'snow' && l.drops > 10, 'snow ' + JSON.stringify(l));
+    await p.evaluate(() => { DQ.townWeatherOverride = 'mist'; }); await until(() => { const w = DQ.workScenes.live(); return w.weather === 'mist' && w.skyInk > 100; }, null, 10000); l = await live(); assert.ok(l.weather === 'mist' && l.skyInk > 100, 'sea mist drifts ' + JSON.stringify(l));
+    await p.evaluate(() => { DQ.townWeatherOverride = undefined; DQ.S.settings.townWeather = false; }); await until(() => DQ.workScenes.live().weather === 'clear', null, 10000).catch(() => {}); l = await live();
     assert.equal(l.weather, 'clear', 'Settings → Town life → Weather off turns it off in work scenes too');
     await p.evaluate(() => { DQ.S.settings.townWeather = true; DQ.townWeatherOverride = 'rain'; });
     assert.ok(await start('recipe', ids.forge, 'smithing')); await until(() => DQ.workScenes.live().spec === 'forge' && DQ.workScenes.live().mounted); await p.waitForTimeout(1200); l = await live();
