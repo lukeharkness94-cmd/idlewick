@@ -96,7 +96,8 @@
   --rar-mythical:#ffe9a0;
 }
 </style>
-<style>@layer rollout, controls;
+<style>/* ---- formerly css/visual_rollout.css ---- */
+@layer rollout, controls;
 @layer controls {
 /* Approved visual audit rollout, 16 Dec 2026. Presentation only. */
 @layer rollout{
@@ -187,8 +188,9 @@
 :root:root:root:root #view>.lr-study .lr-cat>small.mono{grid-area:level!important;position:static!important;display:block!important}
 :root:root:root:root #view>.lr-study .lr-cat>.lr-c-count{grid-area:count!important;position:static!important;display:block!important}
 :root:root:root:root #view>.lr-study .lr-cat>.bar{grid-area:progress!important;width:100%!important}}
-</style>
-<style>/* Semantic controls own their appearance across all skill layouts. Loaded before other layers so these important
+
+/* ---- css/control_language.css ---- */
+/* Semantic controls own their appearance across all skill layouts. Loaded before other layers so these important
    role rules win over old per-page skins; no gameplay or phone-layout rules live here. */
 @layer controls{
 :root{--ui-regular:48px;--ui-compact:40px}

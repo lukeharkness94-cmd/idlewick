@@ -211,3 +211,14 @@ css/colours.css, loaded first; the 176 root-level colour definitions across hear
 control_language and review_consistency are deleted (13 tokens nothing read went with them). Scoped re-points stay
 beside their rules. The every-page sweep (181 screenshots) differs from main only by run-to-run noise (at most 14/255).
 Flaky timing fixed in the same change: polish-weight, ui-feel and wanted.
+Step 4, slice 5 (20 Dec 2026; owner: fold the sheets a few at a time, and "Don't run a full suite after every change.
+Only when I say so"): 17 stylesheet links become 7, each batch appended in its load order so the built CSS stays the
+same text. Batch 1: world_events, beasts and work_rig join hearthside.css; unlock_routes and feedback wrap
+review_consistency.css. Batch 2: shape and review_consistency join hearthside.css. Batch 3: style.css and motion.css
+join it too (at style.css's place), and the motion scale's tokens move to the end of type.css beside the type tokens.
+Batch 4: visual_rollout joins control_language.css. Left: colours.css (colour tokens), control_language.css,
+project_tracker.css (the approved tracker's own sheet, exempt from the type scale), journal.css, fonts/fonts.css,
+type.css (type and motion tokens) and hearthside.css (everything else). Each batch's every-page sweep differs from
+before only by run-to-run noise (at most 15/255, and the hiring board's random workers). ui-rules' raw vh/vw check
+keeps its old scope; 8 raw vh/vw lengths in the old hearthside and shape sections were never checked and are left for
+a poll.

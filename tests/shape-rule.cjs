@@ -32,7 +32,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
 /* the approved Project Tracker (owner, 14 Dec 2026) draws these to its own reference sheet (css/project_tracker.css):
    6px flat list controls, muted locked rows, the Now card's ring and the skill progress and Uses cards */
 /* - .skill-route: source and return navigation is shadowed skill art with its destination's label, no frame (approved
-     visual rollout, 16 Dec 2026; css/visual_rollout.css)
+     visual rollout, 16 Dec 2026; css/control_language.css, its first section)
    - .need-link: a requirement's own name is its route, read inline in its row (owner, 18 Dec 2026; js/needs.js)
    - .ys-hit: the ship screen's parts are hotspots on the drawn ship that glow when picked (owner, 20 Dec 2026) */
 const ALLOW_CLICK = ['.site-spot', '.tc-room', '.hearth-spot', 'svg', '.encounter-arena #av-foe', '.task-summary .sk-goal', '.rw-search', '.rw-skillname', '.lr-flow .illustrated-card.locked', '.rw-uses', '.skill-route', '.need-link', '.ys-hit'];
