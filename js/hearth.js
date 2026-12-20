@@ -34,11 +34,11 @@ Q.season = (d = new Date()) => (Q.seasonOverride || ['winter', 'winter', 'spring
 const SPOTS = {
   window: { x: 206, y: 46, w: 96, h: 72, label: 'Step outside', act: ['hub', 'town'] },
   board: { x: 152, y: 52, w: 46, h: 62, label: 'Notice board: Quests', act: ['go', 'quests'] },
-  shelf: { x: 6, y: 62, w: 40, h: 114, label: 'Bookshelf: the Guide', act: ['go', 'bestiary'] },
-  map: { x: 6, y: 20, w: 40, h: 36, label: 'Map of the world', act: ['go', 'map'] },
+  shelf: { x: 6, y: 62, w: 40, h: 114, label: 'Bookshelf: Field guide', act: ['go', 'bestiary'] },
+  map: { x: 6, y: 20, w: 40, h: 36, label: 'Map', act: ['go', 'map'] },
   chest: { x: 162, y: 182, w: 38, h: 26, label: 'Chest: your backpack', act: ['go', 'character'] },
-  desk: { x: 208, y: 146, w: 92, h: 40, label: 'Desk: activity and goals', act: ['go', 'activity'] },
-  pet: { x: 92, y: 196, w: 40, h: 26, label: 'Your companion', act: ['go', 'beastmastery'] },
+  desk: { x: 208, y: 146, w: 92, h: 40, label: 'Desk: Activity', act: ['go', 'activity'] },
+  pet: { x: 92, y: 196, w: 40, h: 26, label: 'Your companion: Beastmastery', act: ['go', 'beastmastery'] },
   kitchen: { x: 326, y: 104, w: 88, h: 72, label: 'Kitchen: Cooking', act: ['go', 'cooking'] }
 };
 /* where letters wait: on the desk, right of the inkpot (js/hearth_letters.js) */

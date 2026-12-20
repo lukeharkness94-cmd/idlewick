@@ -102,7 +102,7 @@ const homeGlance = () => {
  const firstTitle = next.title, swapped = hasAlt && !!S().homeAlt;
  if (swapped) { next = alt; project = project ? null : altProject; }
  const key = suggestionKey(next), show = true;
- const goal = project ? { name: D.PROJECTS[project].name, label: 'Bundles complete',
+ const goal = project ? { name: D.PROJECTS[project].name, label: 'Needs met',
    have: Object.keys(D.PROJECTS[project].cost).length - Object.keys(Q.projectNeed(project)).length,
    need: Object.keys(D.PROJECTS[project].cost).length } : board && main && next.a !== main.id ? null : main;
  Q.homeGoalNow = goal; /* the hearth's notice board pins the same goal (js/hearth.js) */
