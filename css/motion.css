@@ -136,7 +136,6 @@ html.calm .btn,html.calm .tab,html.calm .stab,html.calm .hub,html.calm .iconb,ht
 .work-result { width:40px; height:40px; }
 .work-result img,.work-result .ic{ width:32px; height:32px; image-rendering:pixelated; }
 .scene-paused .activity-scene *,.scene-paused .encounter-arena *{ animation-play-state:paused!important; }
-@media(max-width:600px) { .scene-worker{left:5%} .activity-stage.working .action-tool{left:calc(5% + 44px)} }
 @media(prefers-reduced-motion:reduce) {
  .scene-worker,.scene-worker img,.action-tool,.work-atmosphere i,.activity-stage.working .fish .scene-target,.encounter-arena #av-foe img.bob,.encounter-arena #av-you > img{ animation:none!important; }
  .work-atmosphere,.scene-effect{ display:none!important; }
@@ -169,7 +168,6 @@ html.calm .btn,html.calm .tab,html.calm .stab,html.calm .hub,html.calm .iconb,ht
 .rig-magic[data-action="magic"] .rig-hand-anchor::before { content:""; position:absolute; left:calc(-4 * var(--rig-unit)); top:calc(-4 * var(--rig-unit)); width:calc(9 * var(--rig-unit)); height:calc(9 * var(--rig-unit)); background:#c9b4ea; box-shadow:0 0 10px #c9b4ea99; animation:spell-gather 720ms ease-out both; }
 @keyframes spell-gather { 0%{opacity:0;transform:scale(.1)} 28%{opacity:.9;transform:scale(1)} 55%,100%{opacity:0;transform:scale(.3)} }
 [data-prog]:not([data-ring]) { transform-origin:left; transition:none!important; }
-@media(max-width:700px) { .hero-rig{--rig-unit:2px} .foe-rig{--rig-unit:3px} }
 @media(prefers-reduced-motion:reduce) {
  .battle-rig,.battle-bone,.rig-hand-anchor::before{ animation:none!important; }
  .rig-hand-anchor::before { display:none!important; }

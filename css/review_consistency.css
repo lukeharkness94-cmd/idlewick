@@ -59,7 +59,6 @@
 }
 /* 16 December: small desktop composition adjustments, not replacement screens. */
 @layer refinements {
-@media(min-width:861px){
   /* 19 Dec 2026: every work scene is the one 360 px height, thieving, hunting, fieldwork, capture, athletics and the
     practice yards included (a taller house crops at its roof) */
  :root:root:root #view .activity-stage>.activity-scene:is(.wood,.mine,.fish,.recipe,.cook,.smith,.craft,.saw,.herb,.alch,.thieve,.hunt,.train,.capture,.course,.drill){height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;min-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;max-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;flex:0 0 auto!important}
@@ -84,22 +83,16 @@
  :root:root:root #view .activity-stage>.activity-under{padding-bottom:4px!important}
  :root:root:root #view .ranch-eggs-link{white-space:nowrap!important}
 }
-}
-@layer refinements{@media(min-width:861px){
- :root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:has(>.activity-scene:is(.wood,.mine,.fish,.thieve,.hunt,.train,.capture,.course,.drill)){grid-template-rows:clamp(240px,calc(var(--vh,1vh) * 34),360px) max-content!important}
-}}
-@layer refinements{@media(min-width:861px){
- :root:root:root #view .project-card .proj-lines{display:flex!important;flex-direction:column!important;gap:10px!important}
+@layer refinements{ :root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:has(>.activity-scene:is(.wood,.mine,.fish,.thieve,.hunt,.train,.capture,.course,.drill)){grid-template-rows:clamp(240px,calc(var(--vh,1vh) * 34),360px) max-content!important}}
+@layer refinements{ :root:root:root #view .project-card .proj-lines{display:flex!important;flex-direction:column!important;gap:10px!important}
  :root:root:root #view .project-card .project-bundle{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:12px!important;min-height:0!important}
  :root:root:root #view .project-card .proj-t{display:block!important;flex:none!important;font-size:var(--fs-meta)}
  :root:root:root #view .project-card .bundle-option{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-width:0!important}
  :root:root:root #view .project-card .bundle-option>span:first-child{flex:1;min-width:0}
  :root:root:root #view .project-card .bundle-option .btnrow{flex:none}
- :root:root:root #view .project-card .bundle-option small{flex-basis:100%}
-}}
+ :root:root:root #view .project-card .bundle-option small{flex-basis:100%}}
 /* Scholarship and the first-companion state: reuse the same controls, in a closer reading order. */
-@layer refinements{@media(min-width:861px){
- :root:root:root #view .study-stage>.activity-caption{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:10px!important}
+@layer refinements{ :root:root:root #view .study-stage>.activity-caption{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:10px!important}
  :root:root:root #view .study-stage .activity-controls{flex:none!important}
  :root:root:root #view .study-stage .activity-detail{flex:0 0 auto!important;max-width:78ch}
  :root:root:root #view .study-stage .task-summary{margin:0!important;display:flex;flex-direction:column;gap:10px}
@@ -114,18 +107,14 @@
  :root:root:root #view .ranch-first-art img{width:80px!important;height:80px!important;image-rendering:pixelated}
  :root:root:root #view .ranch-first-copy{display:flex;flex-direction:column;gap:14px;min-width:0}
  :root:root:root #view .ranch-first-copy p{margin:0;max-width:64ch}
- :root:root:root #view .ranch-first-copy .btnrow{flex-wrap:wrap;gap:10px}
-}}
+ :root:root:root #view .ranch-first-copy .btnrow{flex-wrap:wrap;gap:10px}}
 
-@layer refinements{@media(min-width:861px){
- :root:root:root #view .study-stage .study-benefit{order:-3!important}
+@layer refinements{ :root:root:root #view .study-stage .study-benefit{order:-3!important}
  :root:root:root #view .study-stage .task-summary>.activity-metrics{order:-2!important}
  :root:root:root #view .study-stage .task-summary>.recipe-ingredients{order:-1!important}
- :root:root:root #view .ranch-first-panel{align-self:start!important;height:auto!important;min-height:0!important;flex:none!important}
-}}
+ :root:root:root #view .ranch-first-panel{align-self:start!important;height:auto!important;min-height:0!important;flex:none!important}}
 /* 16 Dec: keep the existing farm and crafting workspaces, bring their decisions together. */
-@layer refinements{@media(min-width:861px){
- :root:root:root #view .recipe-workbench .activity-controls{display:flex!important;flex-direction:column!important;gap:12px!important}
+@layer refinements{ :root:root:root #view .recipe-workbench .activity-controls{display:flex!important;flex-direction:column!important;gap:12px!important}
  :root:root:root #view .recipe-workbench .activity-controls>.phead{margin:0!important}
  :root:root:root #view .recipe-workbench .recipe-decision{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
  :root:root:root #view .recipe-workbench .recipe-decision>.activity-metrics{margin:0!important}
@@ -148,20 +137,15 @@
  :root:root:root #view .farm-estate .estate-supplies>.seeds-none{display:flex;align-items:center;gap:var(--ctl-gap,8px);flex-wrap:wrap;margin:0}
  :root:root:root #view .farm-estate .seeds-none>p{margin:0;font-size:var(--fs-body)}
  :root:root:root #view .farm-estate .estate-supplies>.farm-work{min-height:168px!important;max-height:240px!important;flex:0 0 auto!important}
- :root:root:root #view .farm-estate .farm-work>.activity-scene{height:clamp(168px,calc(var(--vh,1vh) * 24),240px)!important;min-height:168px!important;max-height:240px!important}
-}}
-@layer refinements{@media(min-width:861px){
- :root:root:root #view .recipe-workbench .activity-stage:has(>.activity-scene) .phead>.lr-portrait{display:flex!important}
-}}
-@layer refinements{@media(min-width:861px){
- :root:root:root #view .ench-stage>.activity-caption{display:flex!important;flex-direction:column!important;gap:12px!important;justify-content:flex-start!important}
+ :root:root:root #view .farm-estate .farm-work>.activity-scene{height:clamp(168px,calc(var(--vh,1vh) * 24),240px)!important;min-height:168px!important;max-height:240px!important}}
+@layer refinements{ :root:root:root #view .recipe-workbench .activity-stage:has(>.activity-scene) .phead>.lr-portrait{display:flex!important}}
+@layer refinements{ :root:root:root #view .ench-stage>.activity-caption{display:flex!important;flex-direction:column!important;gap:12px!important;justify-content:flex-start!important}
  :root:root:root #view .ench-stage .activity-controls{flex:none!important}
  :root:root:root #view .ench-stage .activity-detail{flex:0 0 auto!important}
  :root:root:root #view .ench-stage .task-summary{display:flex;flex-direction:column;gap:12px;margin:0!important}
  :root:root:root #view .ench-stage .task-summary>p{margin:0!important}
  :root:root:root #view .ench-stage .recipe-ingredients{margin:0!important;gap:10px!important}
- :root:root:root #view .ench-stage .activity-actions{margin-top:14px!important;max-width:760px}
-}}
+ :root:root:root #view .ench-stage .activity-actions{margin-top:14px!important;max-width:760px}}
 /* The farm's Processing tab (18 Dec 2026): the farm header sits above the bench's left-to-right workspace */
 :root:root:root #view>.farm-estate.farm-processing{flex:none!important;height:auto!important;min-height:0!important;margin-bottom:10px}
 /* the forge (js/forge.js, owner 18 Dec 2026): Smithing's own section. The categories, the kinds, then the bench: the
@@ -275,7 +259,6 @@ html.calm #view .forge-rig.strike{animation:none}
 /* Melee's and Ranged's book pages: the skill's header is one row (ribbon, level, XP bar and what is next, the method
    at its right end), so more of the book shows on a laptop; the XP bonus lives in the level's tooltip (Pass 3 review,
    owner 19 Dec 2026: "One compact row") */
-@media (min-width:861px){
   :root:root #view:has(>.arts-page)>.skillhero.compact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px}
   :root:root #view:has(>.arts-page)>.skillhero.compact>.big.sm{flex:none}
   :root:root #view:has(>.arts-page)>.skillhero.compact>.sk-main{flex:1 1 360px;min-width:0;display:flex;flex-direction:row;align-items:center;gap:8px 14px}
@@ -286,7 +269,6 @@ html.calm #view .forge-rig.strike{animation:none}
   :root:root #view:has(>.arts-page)>.skillhero.compact>.sk-side:empty,:root:root #view:has(>.arts-page)>.skillhero.compact>.sh-next:empty{display:none}
   :root:root #view:has(>.arts-page)>.skillhero.compact>:is(.sh-next,.depth.in-hero){flex:none;margin:0;padding:0;background:none;border:0;grid-column:auto}
   :root:root #view:has(>.arts-page)>.skillhero.compact>.depth.in-hero>*{margin:0;padding:0;background:none;border:0}
-}
 /* Pass 4: the head-only commission's button keeps its label on one line */
 #view .tc-buy>.btn{flex:1 0 auto;white-space:nowrap;justify-content:center}
 /* Pass 4: a tool's shortfall sits on its own line above its Buy button */

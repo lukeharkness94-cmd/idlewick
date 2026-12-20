@@ -35,4 +35,4 @@
 html.calm .activity-scene.capture .scene-target{animation:none!important}
 @media (prefers-reduced-motion:reduce){.activity-scene.capture .scene-target{animation:none!important}}
 /* the same proportions as the Hunting ground's workspace (style.css, .skill-hunting) */
-@media(min-width:861px){#view>.activity-workspace:has(.skill-beastmastery){grid-template-columns:minmax(360px,480px) minmax(0,1fr)}#view>.activity-workspace:has(.skill-beastmastery) .activity-caption{padding:12px}#view>.activity-workspace:has(.skill-beastmastery) .task-summary p{margin:6px 0}html.short #view>.activity-workspace:has(.skill-beastmastery) .activity-scene{height:160px}}
+#view>.activity-workspace:has(.skill-beastmastery){grid-template-columns:minmax(360px,480px) minmax(0,1fr)}#view>.activity-workspace:has(.skill-beastmastery) .activity-caption{padding:12px}#view>.activity-workspace:has(.skill-beastmastery) .task-summary p{margin:6px 0}html.short #view>.activity-workspace:has(.skill-beastmastery) .activity-scene{height:160px}

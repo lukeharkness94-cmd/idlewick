@@ -76,7 +76,6 @@
 :root .tag,:root .dp-chip{background:rgba(60,70,80,.13)!important;color:#3a3f46!important}
 :root .arena :is(.tag,.dp-chip){color:inherit!important}
 
-@media (min-width:861px){
 /* ---- shell: slim top bar, grouped rail ---- */
 :root #app{grid-template-columns:236px minmax(0,1fr)!important;gap:14px!important;padding-block:12px!important}
 :root aside.sidebar{width:236px!important;padding:10px 10px 8px!important;backdrop-filter:none!important}
@@ -102,13 +101,11 @@
 :root #pagebar{--ink:#f4f5f6!important;--mute:#e4e7ea!important}
 /* one row under the top bar, with nothing behind it (owner, 12 Dec 2026): group tabs, then the page's own tabs, then the
    pinned quest on the right, straight on the page; the current tab is the pale steel chip */
-@media (min-width:861px){
   :root #pagebar{flex-wrap:nowrap!important}
   :root #pagebar>#subnav{flex:none!important}
   :root #pagebar>#pins{flex:0 1 auto!important;min-width:220px!important}
   :root #pagebar .pinstrip{min-width:0!important;flex:0 1 auto!important;overflow:visible!important}
   :root #pagebar .pinchip{min-width:0!important;max-width:100%!important;flex:0 1 auto!important}
-}
 :root #pagebar>#subnav:has(.page-tabs){display:flex!important;align-items:center!important;flex-wrap:nowrap!important;min-width:0!important}
 :root #pagebar>#subnav>.subnav{flex-wrap:nowrap!important}
 :root #pagebar .page-tabs{display:flex!important;flex-wrap:nowrap!important;gap:var(--ctl-gap)!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
@@ -256,8 +253,6 @@
 :root.lw-1600 .activity-scene{width:420px!important;height:240px!important}
 :root.lw-1600 .activity-scene canvas.work-layer{left:-150px!important;top:-60px!important}
 
-}
-
 /* ---- the big moment: the thing's own drawing at 2x; Later is a cream choice button, readable on the dark screen ---- */
 :root .unlock-moment .um-art{width:128px!important;height:128px!important}
 :root .unlock-moment .um-later{background:#f6f6f3!important;color:#22262b!important;box-shadow:0 0 0 2px #22262b,0 2px 0 2px #22262b!important}
@@ -362,7 +357,6 @@
 
 /* short windows (Larger size on a 1280 × 720 laptop): the warrant shares the Explore / Track row so the creatures above keep
    their names; its quote and small print go to the tooltip-free minimum (the count names the creature) */
-@media (min-width:861px){
   html.short #view .combat-x .cw-window:has(>.wanted-strip){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:12px}
   html.short #view .combat-x .cw-window:has(>.wanted-strip)>*{grid-column:1/-1}
   html.short #view .combat-x .cw-window:has(>.wanted-strip)>.cw-head{grid-row:1}
@@ -374,22 +368,12 @@
   html.short .wanted-strip .wt-acts .btn{white-space:nowrap}
   html.short .wanted-strip :is(.wt-mid,.wt-pin){display:none!important}
   html.short .wanted-strip :is(.wt-who,.wt-pay,.wt-count) small{display:none}
-}
 /* the Abilities heading carries the spell, the board and Manage: let Manage drop to a second line rather than be cut */
 #view .combat-abils>.kit-head{flex-wrap:wrap!important;row-gap:6px}
 /* a quest row's objective may take a second line at the larger interface sizes rather than lose its end */
 :root #view .quest-journal-layout .qrow .qr-objective{white-space:normal;overflow:hidden;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-width:0}
 :root #view .quest-journal-layout .qrow .qr-t{min-width:0}
 /* phones: the warrant stacks (poster and count, then the quote, then the reward beside the buttons) */
-@media (max-width:860px){
-  :root .wanted-strip{grid-template-columns:auto minmax(0,1fr);gap:8px 10px;rotate:none}
-  :root .wanted-strip .wt-giver{grid-column:1;grid-row:1}
-  :root .wanted-strip .wt-count{grid-column:2;grid-row:1;justify-self:end}
-  :root .wanted-strip .wt-mid{grid-column:1/-1;grid-row:2}
-  :root .wanted-strip .wt-pay{grid-column:1;grid-row:3;justify-items:start}
-  :root .wanted-strip .wt-acts{grid-column:1/-1;grid-row:3;justify-self:end;justify-content:flex-end;flex-wrap:wrap}
-  :root #view .wanted-strip .wt-acts .btn{white-space:nowrap!important}
-}
 /* First Steps fork: two cards side by side with "or" between them; each card is a panel with its own Accept quest */
 :root .m-card .muse-fork{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:14px}
 :root .m-card .muse-fork .muse-choice{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:var(--r-panel);background:var(--parch,#eadcb8);color:var(--ink-dark,#2a2116);box-shadow:0 0 0 2px #22262b,0 3px 0 #22262b}
@@ -402,7 +386,6 @@
 :root .m-card .muse-fork .mc-foot .btn{margin-left:auto}
 :root .m-card .muse-or{align-self:center;font-family:var(--f-px);font-size:var(--fs-h3);color:var(--mute)}
 :root .muse-fork-lead{margin:0 0 12px}
-@media (max-width:860px){:root .m-card .muse-fork{grid-template-columns:1fr}:root .m-card .muse-or{justify-self:center}}
 :root .m-card:has(.muse-fork){width:min(1040px,calc(var(--vw100,100vw) - 48px));max-width:none}
 /* why you need an item (DQ.usesHtml): plain lines with their route button, like the other "what it is for" rows, no tinted
    box or arrow (owner, 7 Dec 2026: "the box around this text just looks a little odd") */
@@ -428,12 +411,10 @@
 :root #view .item-uses li>.linkish,:root #view .item-uses li .linkish{font-family:var(--f-px)!important;font-size:var(--fs-ctl)!important;min-height:36px;padding:2px 12px!important;background:var(--stone,#d9d4c7)!important;color:var(--ctl-ink,#2b1d10)!important;border-radius:var(--r-act)!important;box-shadow:0 0 0 2px var(--ink-line,#2b1d10),0 3px 0 var(--ink-line,#2b1d10)!important;white-space:nowrap}
 }
 /* ---------- Field guide by chapters and sections (owner, 7 Dec 2026; docs/field-guide-plan.md) ---------- */
-@media (min-width:861px){
   :root #view .guide-book.gb2{grid-template-columns:230px minmax(0,1fr) 390px;grid-template-rows:auto minmax(0,1fr);height:calc(var(--vh100,100vh) - 190px)}
   html.lw-1600 #view .guide-book.gb2{grid-template-columns:200px minmax(0,1fr) 340px}
   :root #view .gb2>.guide-next{grid-column:1/-1;grid-row:1}
   :root #view .gb2>:is(.guide-index,.guide-album,.guide-page){grid-row:2;max-height:100%}
-}
 :root #view .gb2 .guide-album{display:flex;flex-direction:column;overflow:hidden}
 :root #view .gb2 .guide-album>.ga-body{flex:1 1 auto;min-height:0;overflow:auto;padding:2px 4px 8px;margin-inline:-4px}
 :root #view .gb2 .ga-count{margin:2px 0 8px;font-size:var(--fs-meta);color:var(--mute)}
@@ -473,7 +454,6 @@
 :root #view .gb2 .gn-art{grid-row:1/3;width:32px;height:32px;display:grid;place-items:center}
 :root #view .gb2 .gn b{font:400 var(--fs-ctl)/1 var(--f-px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root #view .gb2 .gn small{font:400 var(--fs-tag)/1.1 var(--f-body);white-space:nowrap}
-@media (max-width:860px){:root #view .gb2 .gn-row{flex-wrap:wrap}:root #view .gb2 .guide-next{flex-wrap:wrap}:root #view .gb2 .guide-album>.ga-body{overflow:visible}}
 :root #view .gb2 .gn-art{overflow:hidden}
 :root #view .gb2 .gn-art :is(img,canvas,svg){max-width:32px;max-height:32px}
 :root #view .gb2 .gs-head>h3{font:400 var(--fs-h3)/1.1 var(--f-px)!important;text-transform:none!important;letter-spacing:0!important;color:var(--ink)!important}
@@ -483,7 +463,6 @@
 /* ---- Hunting, left to right (owner, 8 Dec 2026: "redo hunting like this", Melvor's flow): the tiers, that tier's
    animals, the one you picked, and the hunt itself, which only takes a column while it runs (js/hunt_stalk.js) ---- */
 @layer journal{
-@media (min-width:861px){
 :root:root:root #view>.activity-workspace.lr-flow{grid-template-columns:220px 320px minmax(0,1fr)!important;align-items:stretch!important}
 :root:root.lw-1600 #view>.activity-workspace.lr-flow{grid-template-columns:204px 276px minmax(0,1fr)!important}
 :root:root:root #view .lr-flow>.lr-cats{grid-column:1!important;grid-row:1!important;width:auto!important;justify-self:stretch!important;max-width:none!important;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) var(--sp-3) var(--sp-4);margin:0;min-height:0;overflow-y:auto;align-self:start}
@@ -518,7 +497,6 @@
 :root:root:root #view .lr-flow .activity-choices .illustrated-card:not(.locked)>b{grid-column:2!important;grid-row:1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root:root:root #view .lr-flow .activity-choices .illustrated-card:not(.locked)>small{grid-column:2!important;grid-row:2!important;display:flex!important;align-items:center;gap:4px;white-space:nowrap}
 :root:root:root #view .lr-flow .activity-choices .illustrated-card:not(.locked)>.choice-state{grid-column:2!important;grid-row:3!important;justify-self:start!important;text-align:left!important;position:static!important}
-}
 /* Smithing and Crafting (owner, 11 Dec 2026): the types under the chosen category, the section labels, Ready to make at
    the foot; the item's uses and gear comparison stay under the picked recipe until it is being made */
 :root:root:root #view .lr-recipes>.lr-cats{align-self:stretch;max-height:100%}
@@ -553,7 +531,6 @@
 :root:root:root #view .lr-recipes .activity-choices>.lr-subtabs{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:flex-start!important;gap:6px!important;padding:0 var(--sp-2) var(--sp-2)}
 :root:root:root #view .lr-recipes .activity-choices>.lr-subtabs>.rc-chip{flex:0 0 auto!important;width:auto!important;margin:0!important}
 :root:root:root #view .lr-recipes .activity-choices .illustrated-card:not(.locked)>b{white-space:normal!important;overflow:visible!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
-@media (max-width:860px){:root:root:root #view .lr-cats{display:flex;flex-wrap:wrap;gap:8px;padding:10px}:root:root:root #view .lr-cats>.phead{flex-basis:100%}:root:root:root #view .lr-cat{flex:1 1 140px;display:grid;text-align:left;padding:6px 10px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift)}:root:root:root #view .lr-cat.on{background:var(--nav-on)}:root:root:root #view .lr-flow .lr-portrait{display:none}}
 }
 /* Room for shadows (owner, 11 Dec 2026: "Check the shadows of all buttons across the entire interface in every scenario
    to ensure there's no clipping"). A list that scrolls or clips keeps a gutter as wide as its controls' reach: the 2px
@@ -576,22 +553,19 @@
    the list in the first column, the picked thing to its right as a large picture with its detail and actions, the
    work scene beside that only while it runs */
 @layer journal{
-@media (min-width:861px){
 :root:root:root #view>.activity-workspace.lr-flow.lr-list{grid-template-columns:340px minmax(0,1fr)!important}
 :root:root.lw-1600 #view>.activity-workspace.lr-flow.lr-list{grid-template-columns:320px minmax(0,1fr)!important}
 :root:root:root #view .lr-flow.lr-list>.workspace-options{grid-column:1!important}
 :root:root:root #view .lr-flow.lr-list>.workspace-focus{grid-column:2!important}
 }
-}
 /* a locked row's requirement wraps rather than being cut off in the narrower left-to-right lists (owner, 11 Dec 2026) */
-@layer journal{@media (min-width:861px){:root:root:root #view .lr-flow .illustrated-card.locked>small,:root:root:root #view .lr-flow .illustrated-card.locked>small>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:left}:root:root:root #view .lr-flow .illustrated-card.locked{height:auto!important;min-height:40px!important;max-height:none!important}}}
+@layer journal{:root:root:root #view .lr-flow .illustrated-card.locked>small,:root:root:root #view .lr-flow .illustrated-card.locked>small>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:left}:root:root:root #view .lr-flow .illustrated-card.locked{height:auto!important;min-height:40px!important;max-height:none!important}}
 /* a long recipe name ("Iron throwing knives") wraps to two lines: the card grows to hold it rather than clipping it
    (11 Dec 2026) */
 @layer journal{:root:root:root:root #view .activity-choices .illustrated-card:not(.locked){height:auto!important;min-height:80px!important;max-height:none!important;grid-template-rows:max-content max-content max-content!important}}
 /* the shop's frame (owner, 11 Dec 2026): categories down the left, on Skill upgrades the skills beside them, then the
    shelf and its detail; only the shelf's cards scroll (js/shop_shell.js) */
-@layer journal{@media (min-width:861px){
-:root:root #view:has(> .shop-shell)>*{flex:none;margin:0}
+@layer journal{:root:root #view:has(> .shop-shell)>*{flex:none;margin:0}
 :root:root #view>.shop-shell{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr);gap:8px;align-items:stretch}
 :root:root #view>.shop-shell.with-skills{grid-template-columns:232px 220px minmax(0,1fr)}
 :root:root.lw-1600 #view>.shop-shell{grid-template-columns:224px minmax(0,1fr)}
@@ -617,7 +591,6 @@
 :root:root #view .shop-main>.visual-shop>.shop-stock>.illustrated-choices{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;align-content:start;padding:2px;grid-auto-rows:max-content!important;grid-template-rows:none!important}
 :root:root #view .shop-main>.visual-shop>.shop-task{min-height:0;overflow-y:auto;align-self:start!important;max-height:100%}
 :root:root #view .shop-main>.recovery-shelf{min-height:0;overflow-y:auto}
-}
 /* green only when it can be bought (owner, 11 Dec 2026) */
 :root:root:root #view .illustrated-card.can-buy{background:color-mix(in srgb,var(--go) 30%,#f6f6f3)!important}
 :root:root:root #view .illustrated-card.can-buy .choice-state{color:#1f5a2a!important}
@@ -686,8 +659,7 @@
 /* Scholarship and Enchanting read left to right too (owner, 13 Dec 2026, "a left-to-right ethos of clicking"): the
    tiers or the worn gear in the first column with their level, count and bar as Hunting's grounds, that column's
    list, then the picked study or enchantment with its action (js/research.js studyPage, js/skill_expansion.js) */
-@layer journal{@media (min-width:861px){
-:root:root:root:root #view :is(.lr-study,.lr-enchant) .lr-cat{grid-template-areas:"n n" "lv c" "b b";grid-template-columns:minmax(0,1fr) auto;padding:7px 12px 9px;gap:2px 8px}
+@layer journal{:root:root:root:root #view :is(.lr-study,.lr-enchant) .lr-cat{grid-template-areas:"n n" "lv c" "b b";grid-template-columns:minmax(0,1fr) auto;padding:7px 12px 9px;gap:2px 8px}
 :root:root:root:root #view :is(.lr-study,.lr-enchant) .lr-cat .lr-c-count{padding-left:0}
 :root:root:root:root #view .lr-enchant .lr-cat .lr-c-name{white-space:normal;align-items:flex-start;line-height:1.05}
 :root:root:root #view .lr-study .study-slots,:root:root:root #view .lr-study .study-leads{display:flex;flex-direction:column;gap:6px}
@@ -697,12 +669,10 @@
 :root:root:root #view .lr-study .study-slot>small{grid-area:t;font:400 var(--fs-tag)/1.2 var(--f-body);white-space:nowrap}
 :root:root:root #view .lr-study .study-slot.empty{display:block;cursor:default;background:transparent;box-shadow:none;padding:2px 10px;color:var(--mute);font:400 var(--fs-meta)/1.2 var(--f-body)}
 :root:root:root #view .lr-study .study-leads>.btn{justify-content:flex-start;text-align:left;white-space:normal}
-:root:root:root #view :is(.lr-study,.lr-enchant) .activity-stage .study-left{display:block;margin-top:2px;font:400 var(--fs-meta)/1.2 var(--f-body)}
-}}
+:root:root:root #view :is(.lr-study,.lr-enchant) .activity-stage .study-left{display:block;margin-top:2px;font:400 var(--fs-meta)/1.2 var(--f-body)}}
 /* the farm's plots (owner, 13 Dec 2026): a click picks a plot, which stays bright inside the chosen card's ring, and its
    picture, state and one action head the right-hand column under the farm scene (js/ui_extra.js UI.plotPickHtml) */
-@layer journal{@media (min-width:861px){
-:root:root:root[data-theme] #view .plots .plot.selected{background-color:#f6f6f3!important;color:var(--ctl-ink)!important;box-shadow:0 0 0 2px var(--px-rim),0 0 0 6px var(--nav-on),0 0 0 8px var(--px-rim)!important;z-index:1}
+@layer journal{:root:root:root[data-theme] #view .plots .plot.selected{background-color:#f6f6f3!important;color:var(--ctl-ink)!important;box-shadow:0 0 0 2px var(--px-rim),0 0 0 6px var(--nav-on),0 0 0 8px var(--px-rim)!important;z-index:1}
 :root:root:root #view .estate-supplies>.plot-pick{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"h h a" "b b b";align-items:center;gap:6px 12px;margin:var(--sp-2) 0 0}
 :root:root:root #view .plot-pick>.phead{grid-area:h;display:flex;align-items:center;justify-content:flex-start!important;gap:var(--sp-3);margin:0!important;padding:0!important;min-width:0}
 :root:root:root #view .plot-pick .lr-portrait{flex:none;display:grid;place-items:end center;width:72px;height:72px;padding:4px;border-radius:var(--r-act);background:var(--slot);box-shadow:inset 0 0 0 2px var(--ink-line,rgb(0 0 0/.35))}
@@ -710,8 +680,7 @@
 :root:root:root #view .plot-pick .pp-name{min-width:0;text-align:left}:root:root:root #view .plot-pick .pp-name>b{display:block;font:600 var(--fs-label)/1.2 var(--f-body)}
 :root:root:root #view .plot-pick .pp-name>small{display:block;font:400 var(--fs-meta)/1.2 var(--f-body);color:var(--mute)}
 :root:root:root #view .plot-pick>.activity-actions{grid-area:a;margin:0}
-:root:root:root #view .plot-pick>.pbar{grid-area:b;height:6px}
-}}
+:root:root:root #view .plot-pick>.pbar{grid-area:b;height:6px}}
 /* the ranch reads left to right on desktop (13 Dec 2026; js/ranch.js ranchLR): the pens in the first column at 2x, a
    pen (192 px) and its frame fit; the care cards; the picked beast with its one button */
 @layer journal{

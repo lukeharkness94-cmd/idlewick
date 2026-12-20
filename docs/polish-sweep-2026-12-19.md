@@ -188,3 +188,11 @@ sooner, and The Cold Forge paying Smithing XP): Home's forge detour (A Miner's P
 smithed bronze helm, about 4 minutes), the Before <boss> checklist's "Smith a …" armour line, and Mossbarrow's 10-minute
 restoration gap. Mossbarrow's two mini-bosses were already offered by the existing regional challenges (Gnarlroot from
 Combat 13, the Rookmother from 16), so decision 4 needed only the restoration gap.
+
+Step 4, slice 1 (20 Dec 2026; owner's answers: safe slices merged one by one, settle/glide/spring easings, four
+line-heights and three weights): every phone rule in css/ (`@media` max-width 900 px and under, 216 blocks, about 60
+KB) deleted and the 261 always-true `min-width: 861px` wrappers unwrapped. Every page and its first eight tabs were
+shot before and after at 1920 × 1080 and 1440 × 900 (fixed clock, seeded rolls, calm; skills at level 30, three
+towns, 25,000 coins): 181 pictures, none differing by more than anti-aliasing noise (at most 15 of 255 on a channel,
+the same noise two runs of the old build show). The JavaScript's own phone branches (`innerWidth <= 860`) are left for
+a later slice.

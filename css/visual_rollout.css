@@ -2,7 +2,6 @@
 @layer controls {
 /* Approved visual audit rollout, 16 Dec 2026. Presentation only. */
 @layer rollout{
-@media(min-width:861px){
 /* the return button on the slate page bar (owner, 18 Dec 2026): a pale outlined navigation chip, readable at rest,
    on hover, pressed and with a keyboard ring that shows on the slate */
 :root #pagebar .returnbar [data-do="routeback"]{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px 4px 8px!important;background:#f6f6f3!important;color:#22262b!important;border:1px solid #5b6774!important;border-radius:8px!important;box-shadow:0 2px 0 rgba(20,24,28,.35)!important;font:500 var(--fs-body)/1.1 var(--f-body)!important;opacity:1!important}
@@ -18,14 +17,10 @@
 :root:root .cx-head .cx-title[hidden]{display:none!important}
 :root:root .cx-head:has(.cx-title[hidden]){justify-content:flex-start!important;gap:12px!important}
 :root:root .cx-head:has(.cx-title[hidden]) .cx-tools{margin-left:auto!important}
-:root:root .estate-controls>.phead{display:none!important}
-}}
+:root:root .estate-controls>.phead{display:none!important}}
 
-@layer rollout{@media(min-width:861px){
-:root:root .farm-an[data-ui-role],:root:root .farm-an[data-ui-role]:is(:hover,:active,:focus,[aria-pressed]){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;min-height:0!important;border-radius:0!important}
-:root:root .farm-an[data-ui-role]:focus-visible{outline:3px solid var(--ui-focus)!important}
-}}
-@media(min-width:861px){
+@layer rollout{:root:root .farm-an[data-ui-role],:root:root .farm-an[data-ui-role]:is(:hover,:active,:focus,[aria-pressed]){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;min-height:0!important;border-radius:0!important}
+:root:root .farm-an[data-ui-role]:focus-visible{outline:3px solid var(--ui-focus)!important}}
 :root:root #view .farm-estate:has(.farm-pens) .estate-scenery{display:none!important}
 :root:root #view .farm-estate[data-section=fields] .estate-scenery{display:block!important}
 :root:root #view .estate-pasture{display:flex;flex-direction:column;gap:12px;overflow:auto}
@@ -39,9 +34,7 @@
 :root:root #view .estate-supplies{overflow:auto!important}
 :root:root #view .estate-supplies:has(.farm-sel)>.estate-supply-title{display:none}
 :root:root #view .estate-supplies .farm-sel{margin-top:12px}
-}
 
-@media(min-width:861px){
 :root:root #view .lr-study>.study-desk{grid-column:3;grid-row:1;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:14px;align-content:start;overflow:auto;height:100%}
 :root:root #view .study-desk>.study-stage{width:100%!important;min-height:0!important;height:auto!important;align-self:start!important}
 :root:root #view .study-desk>.study-slots{margin:0!important;padding:18px!important;background:var(--panel);border:1px solid var(--line2);border-radius:10px;align-self:start;display:flex;flex-direction:column;gap:10px}
@@ -52,9 +45,7 @@
 :root.lw-1600 #view .lr-study>.study-desk,:root.ui-enlarged #view .lr-study>.study-desk{grid-template-columns:minmax(0,1fr)}
 :root.lw-1600 #view .study-desk>.study-slots,:root.ui-enlarged #view .study-desk>.study-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px!important}
 :root.lw-1600 #view .study-desk>.study-slots>.lr-label,:root.ui-enlarged #view .study-desk>.study-slots>.lr-label{grid-column:1/-1}
-}
 
-@media(min-width:861px){
 /* Fill real workspaces with selected art and already-known decisions, not decorative scenes. */
 :root:root:root:root #view :is(.arts-page,.magic-spellbook){grid-template-columns:minmax(320px,.8fr) minmax(440px,1.5fr)!important;justify-content:stretch!important;width:100%!important;max-width:none!important;align-items:start!important}
 :root:root:root #view :is(.arts-focus,.magic-spell-focus){width:100%!important;max-width:none!important;padding:24px!important;min-height:360px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
@@ -78,12 +69,10 @@
 :root.density-expansive:root:root #view :is(.arts-grid,.magic-spell-choices .spells){grid-template-columns:repeat(3,minmax(0,1fr))!important}
 :root.density-roomy:root:root #view>.activity-workspace.lr-flow{grid-template-columns:240px 390px minmax(0,1fr)!important}
 :root.density-roomy:root:root #view .study-desk{grid-template-columns:minmax(0,1fr) 240px}
-}
 
 }
 
-@layer rollout{@media(min-width:861px){
-:root:root:root:root #view>.lr-study{grid-template-columns:220px 320px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;height:100%!important;min-height:0!important}
+@layer rollout{:root:root:root:root #view>.lr-study{grid-template-columns:220px 320px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;height:100%!important;min-height:0!important}
 :root:root:root:root #view>.lr-study>.lr-cats{grid-column:1!important;grid-row:1!important;align-self:stretch!important}
 :root:root:root:root #view>.lr-study>.activity-choices{grid-column:2!important;grid-row:1!important;min-height:0!important;height:100%!important;overflow:auto!important}
 :root:root:root:root #view>.lr-study>.study-desk{grid-column:3!important;grid-row:1!important;min-height:0!important;height:100%!important;overflow:auto!important}
@@ -93,13 +82,10 @@
 :root:root:root:root #view>.lr-study .lr-c-name{grid-column:2/4!important}
 :root:root:root:root #view>.lr-study .lr-cat>.bar{grid-column:2/4!important}
 :root:root:root:root #view:has(>.lr-study)>#research-progress{display:none!important}
-:root.lw-1600:root:root #view>.lr-study{grid-template-columns:190px 260px minmax(0,1fr)!important}
-}}
-@layer rollout{@media(min-width:861px){
-:root:root:root:root #view>.lr-study>.lr-cats>.lr-cat{grid-template-areas:"art name name" "art level count" "art progress progress"!important;grid-template-columns:40px minmax(0,1fr) auto!important;min-height:90px!important;text-align:left!important;align-items:center!important}
+:root.lw-1600:root:root #view>.lr-study{grid-template-columns:190px 260px minmax(0,1fr)!important}}
+@layer rollout{:root:root:root:root #view>.lr-study>.lr-cats>.lr-cat{grid-template-areas:"art name name" "art level count" "art progress progress"!important;grid-template-columns:40px minmax(0,1fr) auto!important;min-height:90px!important;text-align:left!important;align-items:center!important}
 :root:root:root:root #view>.lr-study .tier-emblem{grid-area:art!important}
 :root:root:root:root #view>.lr-study .lr-c-name{grid-area:name!important;justify-content:flex-start!important}
 :root:root:root:root #view>.lr-study .lr-cat>small.mono{grid-area:level!important;position:static!important;display:block!important}
 :root:root:root:root #view>.lr-study .lr-cat>.lr-c-count{grid-area:count!important;position:static!important;display:block!important}
-:root:root:root:root #view>.lr-study .lr-cat>.bar{grid-area:progress!important;width:100%!important}
-}}
+:root:root:root:root #view>.lr-study .lr-cat>.bar{grid-area:progress!important;width:100%!important}}

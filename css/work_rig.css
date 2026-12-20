@@ -76,8 +76,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 /* your livestock in the pasture behind the plot, each at its real size (js/real_scale.js sets the size and stands its feet on the line) */
 .farm-work .farm-stock{position:absolute;inset:0;z-index:0;pointer-events:none}
 .farm-work .farm-animal{position:absolute;transform:translateX(-50%);max-width:none;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #0004)}
-@media(min-width:861px){.farm-estate .estate-land .estate-scenery{display:none}}
-@media(max-width:860px){.farm-work{display:none}}
+.farm-estate .estate-land .estate-scenery{display:none}
 
 /* the rest while a new tree or rock arrives (js/strike_sync.js): no lean */
 .activity-scene.rigged .scene-worker.wr-rest{animation:none!important}

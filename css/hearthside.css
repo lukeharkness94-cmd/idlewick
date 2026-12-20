@@ -103,7 +103,6 @@ body{background-color:var(--page,var(--ground))}
 .hs-home .also-goals{margin:0}
 .hs-home .also-goals ul{margin:4px 0 0}
 .hs-home .also-goals li:nth-child(n+3){display:none}
-@media(min-width:861px){
  #view:has(>.hs-home){overflow:hidden!important}
  .hs-home{grid-template-rows:auto minmax(0,1fr)}
  html.short .hs-home{gap:10px;grid-template-columns:minmax(0,1.5fr) minmax(230px,1fr)}
@@ -115,17 +114,6 @@ body{background-color:var(--page,var(--ground))}
  html.short .hs-town-card .pxscene{height:132px}
  html.short .hs-town-caption{padding:10px}
  .hs-home-reference .upnext{display:none}
-}
-@media(max-width:860px){
- .hs-home{display:flex;flex-direction:column;gap:14px}
- .hs-home-heading{align-items:flex-start}
- .hs-home-heading h1{font-size:var(--fs-h2)}
- .hs-home-heading>small{display:none}
- .hs-home-reference{overflow:visible}
- .hs-home-side{gap:14px}
- .hs-home-primary>.journey{flex:none}
- #skilldock .dk{background:var(--panel)!important}
-}
 @media(pointer:coarse){.hs-home .btn{min-height:44px}}
 /* The candle-lit entrance keeps its night sky, with the same readable paper controls as the game. */
 #title .create{background:var(--panel);border-color:var(--line2);backdrop-filter:none}
@@ -135,7 +123,7 @@ body{background-color:var(--page,var(--ground))}
 #title .tbtn.primary small{color:inherit}
 .hs-home-reference .unlock-grid{grid-template-columns:1fr}
 .hs-town-card .pxscene{position:static;inset:auto;height:188px!important;aspect-ratio:auto;object-fit:cover}
-@media(min-width:861px){html.short .hs-town-card .pxscene{height:132px!important}}
+html.short .hs-town-card .pxscene{height:132px!important}
 .quest-actions .hs-continue{width:auto!important;height:auto!important;min-height:44px;max-width:100%;padding:9px 15px!important;gap:9px;white-space:normal}
 .quest-actions .hs-continue span{font-family:var(--f-ui);font-size:var(--fs-body)}
 .hs-home-primary .journey .hs-completion-hint{color:var(--mute)}
@@ -155,7 +143,6 @@ body{background-color:var(--page,var(--ground))}
 .tool-families .btn{padding:5px!important;min-height:34px;min-width:0;font-size:var(--fs-meta);white-space:normal}
 .tool-families .btn img{width:24px!important;height:24px!important}
 .recovery-shelf{overflow-y:auto}
-@media(max-width:860px){.tool-families{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 /* Requirement text stays on one line; only whole tiles reflow on narrow screens. */
 .need-tile,.need-tile.compact{grid-template-columns:auto auto auto;gap:6px;max-width:100%;padding:4px 7px}
 .need-tile .nt-t{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;line-height:1.25}
@@ -189,9 +176,8 @@ body{background-color:var(--page,var(--ground))}
 .skill-commission-locks>span{border:0;background:none;padding:4px 0;margin-right:12px;border-radius:0}
 #tip,#tip.on{pointer-events:none!important}
 .item-route-icons .item-route-icon{display:inline-grid;place-items:center;width:32px;height:32px;border:0;border-radius:0;background:none;box-shadow:none}
-@media(max-width:860px){.shop-upgrade-header .shop-categories .btn{font-size:var(--fs-body);padding:7px;min-height:44px}.shop-upgrade-header .shop-categories{gap:5px}}
 .shop-upgrade-header .shop-categories .btn{width:100%}
-@media (min-width:861px){.shop-upgrade-header .shop-categories .btn{font-size:var(--fs-h3)!important}}
+.shop-upgrade-header .shop-categories .btn{font-size:var(--fs-h3)!important}
 .shop-upgrade-header .shop-categories .btn.on{background:var(--brass)!important;color:var(--hs-action-ink)!important}
 /* Upgrade ranks describe progression; only the purchase control is a button. */
 .shop-stock article.illustrated-card,.recovery-shelf article.illustrated-card{border:0!important;background:transparent!important;box-shadow:none!important;translate:none!important;cursor:default}
@@ -207,8 +193,7 @@ body{background-color:var(--page,var(--ground))}
 .commission-prerequisites :is(img,.ic){width:32px!important;height:32px!important}
 .commission-prerequisites b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .commission-requirements-title{margin-top:18px;font-size:var(--fs-read)}
-@media(max-width:860px){.visual-shop .shop-stock .commission-ranks{grid-template-columns:1fr!important}}
-@media(min-width:861px){.activity-choices .illustrated-choices{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}}
+.activity-choices .illustrated-choices{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
 
 /* Production choices share readable typography and a compact height. */
 :root{--catalogue-card-width:300px;--catalogue-card-height:180px}
@@ -218,13 +203,11 @@ body{background-color:var(--page,var(--ground))}
 #view .illustrated-choices .illustrated-card>.choice-art{height:64px!important;min-height:64px!important;width:100%!important;flex:none}
 #view .illustrated-choices .illustrated-card>b{font-size:var(--fs-read)!important;line-height:1.3}
 #view .illustrated-choices .illustrated-card>small,#view .illustrated-choices .illustrated-card>.choice-state{font-size:var(--fs-label)!important;line-height:1.3}
-@media(max-width:380px){.shop-upgrade-header .shop-categories{grid-template-columns:1fr!important}.shop-upgrade-header .tool-families{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:380px){.visual-shop>.shop-stock{padding:6px!important}#view .illustrated-choices{padding:2px!important}#view .illustrated-choices .illustrated-card{padding:8px!important}}
 /* A 260px minimum preserves labels; row remainder is shared between columns. */
 :root{--catalogue-card-width:260px}
 #view .illustrated-choices{max-width:1088px;width:100%}
 #view .illustrated-choices .illustrated-card{padding-left:6px!important;padding-right:6px!important}
-@media(min-width:861px){.visual-shop{grid-template-columns:minmax(0,1fr) 300px!important}}
+.visual-shop{grid-template-columns:minmax(0,1fr) 300px!important}
 /* Shared packing: available width determines the column count, never a hard cap. */
 #view .illustrated-choices{max-width:none}
 #view :is(.beast-cards,.guide-cards,.hfurn-grid,.scholarship-grid,.techgrid,.skl,.tool-upgrade-grid,.magic-spell-choices .spells){--packed-card-width:260px;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--packed-card-width)),1fr))!important;gap:12px;justify-content:start;align-content:start;min-width:0}
@@ -239,12 +222,10 @@ body{background-color:var(--page,var(--ground))}
 #view .seed-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),140px))!important;justify-content:start}
 #view .seed-choice>span,#view .plot>b,#view .pen-t>b{white-space:nowrap!important}
 #view .pen-grid{grid-template-columns:repeat(auto-fill,calc(96px * var(--k)));justify-content:start}
-@media(max-width:860px){#view .guide-cards .beast{grid-template-columns:1fr;justify-items:center}#view .guide-cards .beast>span{width:100%;min-width:0}}
 #view :is(.achgrid,.unlock-grid,.col-list){--packed-card-width:360px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--packed-card-width)),1fr));justify-content:start;align-content:start;gap:12px;min-width:0}
 #view .col-list{--packed-card-width:520px}
 #view .skl{--packed-card-width:360px}
 #view .hfurn>b,#view .ach h3,#view .col-t>b{white-space:nowrap;word-break:normal;overflow-wrap:normal}
-@media(max-width:860px){#view .col-row{grid-template-columns:1fr;justify-items:start}#view .col-row .col-t,#view .col-row .col-o{grid-column:1;width:100%}}
 #view .ach>div>b{white-space:nowrap}
 #view .mu-tiles{grid-template-columns:repeat(auto-fill,48px);justify-content:start}
 #view .skrow small.sk-next{overflow:visible;text-overflow:clip}
@@ -273,7 +254,6 @@ body{background-color:var(--page,var(--ground))}
 .hs-home{flex:0 1 auto;align-content:start;gap:12px}
 .hs-home-primary>.journey{flex:none}
 .hs-home-primary .journey .destination-line{margin-top:4px}
-@media(min-width:861px){
  .hs-home{grid-template-rows:auto auto;align-items:start}
  .shop-upgrade-header{padding:12px!important;gap:6px!important}
  .shop-upgrade-header .phead{margin-bottom:4px}
@@ -298,7 +278,6 @@ body{background-color:var(--page,var(--ground))}
  .farm-estate :is(.estate-fields,.estate-pasture){height:auto;min-height:0;flex:none}
  .farm-estate .estate-supplies{height:auto;max-height:100%;align-self:start;flex:none}
  .farm-estate .estate-fields>.plots{height:auto!important;flex:none}
-}
 
 .shop-quantity-slot{min-height:44px}
 
@@ -317,7 +296,6 @@ html.calm .events .ev-result{animation:none}
 .events .evr-tile.gain b{color:var(--good)}
 .events .evr-tile.loss b{color:var(--bad)}
 
-@media(max-width:600px){#view .shop-stock .tool-families{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 
 /* Requirements, skill-header routes and player feedback share the reading hierarchy. */
 #tip .tt-k{font-size:var(--fs-meta)}
@@ -331,7 +309,6 @@ html.calm .events .ev-result{animation:none}
 .village-standing{display:grid;grid-template-columns:auto minmax(120px,240px) 1fr;align-items:center;gap:12px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line2);flex:none;grid-column:1/-1}
 .village-standing .bar{height:8px}.village-standing small{font-size:var(--fs-meta)}
 .event-fullscreen{padding:20px;background:#07101aea}.event-fullscreen>.m-card.wide{width:min(1200px,100%);max-width:none;height:calc(100dvh - 40px);display:flex;flex-direction:column}.event-fullscreen .m-body{flex:1;min-height:0;display:flex}.encounter-moment{display:flex;flex-direction:column;flex:1;min-width:0}.event-panorama{background-image:linear-gradient(transparent,#101a2470),var(--event-scene);background-size:100% 100%,1280px 720px;background-repeat:no-repeat;background-position:center 65%;image-rendering:pixelated;min-height:120px;flex:1;max-height:45vh;border-radius:8px}.encounter-moment .events{flex:none;padding-top:12px}.encounter-moment .event,.encounter-moment .ev-result{margin:0}.encounter-moment .ev-t{font-size:var(--fs-h2)}.encounter-moment .ev-b>p{font-size:var(--fs-h3);max-width:75ch}.encounter-moment .ev-opts{display:flex;flex-wrap:wrap;gap:12px}.encounter-moment .ev-opt{flex:1;min-width:180px;min-height:64px}.event-fullscreen .m-act{margin-top:12px}
-@media(min-width:861px){
  .workspace-focus>.activity-stage{display:flex;flex-direction:column;min-height:0;max-height:100%;position:static}
  .workspace-focus>.activity-stage>.activity-scene{height:168px;min-height:168px;flex:0 0 168px}
  .workspace-focus>.activity-stage>.activity-scene.fish{height:208px;min-height:208px;flex-basis:208px}
@@ -342,8 +319,6 @@ html.calm .events .ev-result{animation:none}
  .activity-caption .activity-actions{margin:8px 0}
  .magic-runes .magic-body>.activity-workspace{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.5fr);gap:16px}
  .magic-runes .activity-stage{align-self:start;max-height:100%}
-}
-@media(max-width:860px){.village-standing{grid-template-columns:1fr}.village-standing .bar{max-width:100%}.event-fullscreen{padding:8px}.event-fullscreen>.m-card.wide{height:calc(100dvh - 16px)}.event-panorama{min-height:100px;max-height:28vh}.encounter-moment .ev-b>p{font-size:var(--fs-read)}}
 @media(prefers-reduced-motion:reduce){.recipe-reveal .recipe-reveal-art{animation:none}}
 .calm .recipe-reveal .recipe-reveal-art{animation:none}
 .skillhero .sh-main>.skill-shop-link{position:absolute;right:12px;top:12px;margin:0}
@@ -352,26 +327,19 @@ html.calm .events .ev-result{animation:none}
 .village-map>.phead .village-standing{grid-template-columns:auto minmax(100px,180px);gap:8px;padding:0;background:none;border:0;flex:0 1 auto}
 .village-map>.phead .village-standing small{display:none}
 .village-map>.phead .village-standing .bar{min-width:100px}
-@media(max-width:860px){.village-map>.phead{flex-wrap:wrap}.village-map>.phead .village-standing{flex-basis:100%;justify-content:start}}
 .event-panorama{position:relative;display:grid;place-items:center}.event-subject .ic{width:112px;height:112px;filter:drop-shadow(0 10px 8px #0007)}
-@media(min-width:861px){
  .magic-runes .activity-stage{display:flex;flex-direction:column;padding:0;min-height:0;height:100%;max-height:100%;overflow:hidden}
  /* the Runes scene is as tall as every other work scene (28 Nov 2026: it was squeezed to a thin strip under a tall
     caption, cutting the hero's head off); the caption scrolls inside instead, as on the other activity pages */
  .magic-runes .activity-scene{flex:0 0 auto;height:clamp(110px,22vh,220px)!important;min-height:100px!important}
  .magic-runes .activity-caption{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px}
-}
-@media(min-width:861px) and (max-height:800px){
+@media (max-height:800px) {
  .magic-runes .activity-scene{height:168px!important;min-height:168px!important}
 }
 .recipe-reveal-art :is(img,svg,.ic),.event-subject :is(img,svg,.ic){width:128px!important;height:128px!important;max-width:none;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 12px #b6934a60)}
 .magic-runes .activity-choices .skill-shop-link{display:none}
 /* Phone shop categories (review 20 Nov): three columns of ~105px could not hold icon + label side by side, so
    "Skill upgrades" and "Equipment" were cut off. Stack the icon above a centred label instead. */
-@media (max-width:860px){
-  .shop-upgrade-header .shop-categories>.btn{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px;padding:8px 4px;min-height:72px;font-size:var(--fs-body);line-height:1.15;white-space:normal;text-align:center;overflow:visible}
-  .shop-upgrade-header .shop-categories>.btn .ic,.shop-upgrade-header .shop-categories>.btn img{margin:0}
-}
 
 /* ---------- Title (20 Nov 2026): the player's town behind a parchment card, in the player's theme ---------- */
 #title{background:var(--page,var(--ground))}
@@ -392,14 +360,12 @@ html.calm .events .ev-result{animation:none}
 #title .ver{color:var(--ink);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:3px 10px;border-radius:999px}
 #title .tmenu{width:min(380px,100%)}
 #title .tmute{background:var(--panel);border-color:var(--line2)}
-@media (max-width:600px){#title .title-card{padding:22px 16px;gap:18px;border-radius:12px}}
 #title .logo h1{text-shadow:0 2px 0 color-mix(in srgb,var(--brass) 30%,transparent)}
 :root[data-theme="dark"] #title .logo h1{color:var(--brass-hi);text-shadow:0 3px 20px #0008}
 #title .ver{left:50%;right:auto;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);text-align:center}
 #title:has(.create) .ver{display:none}
 #title .title-card{width:min(660px,100%)}
 #title .logo p{max-width:500px;text-wrap:balance}
-@media (max-width:600px){#title .title-in{padding:64px 12px 72px}#title .title-card:has(.create){padding:18px 14px}}
 
 /* Wren’s letter and the hero’s reply (owner, 6 Dec 2026: "a complete redraw. It should be more like a letter"): one
    folded sheet of paper over the town, no card around it. The reply has a mirror beside it (an oak panel with the hero
@@ -464,15 +430,6 @@ html.calm .events .ev-result{animation:none}
 .lw-sheet .lw-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;vertical-align:middle}
 .lw-sheet .letter-ps{line-height:2}
 .lw-sheet .lw-item :is(img,.ic){width:32px!important;height:32px!important;image-rendering:pixelated;vertical-align:middle}
-@media (max-width:860px){
- #title:has(.lw-reading,.cr-reply){align-items:safe center}
- #title:has(.lw-reading,.cr-reply) .title-in{padding:50px 8px 12px}
- #title .create.cr-reply{grid-template-columns:1fr;gap:12px}
- #title .cr-form{grid-row:1}
- #title .cr-mirror-in{grid-template-columns:1fr}
- #title .cr-mirror .cr-port{width:120px;height:120px}
- #title .cr-mirror .cr-port img{width:72px;height:96px}
-}
 
 /* Shop footer (20 Nov): "Quantity" sits beside its buttons so the row fits its 44px and never runs into Buy */
 .visual-shop .shop-quantity-slot .shop-controls{display:flex;align-items:center;height:100%;margin:0}
@@ -507,7 +464,6 @@ html.calm .illustrated-card.just-unlocked .choice-art img{animation:none}
 .wb-do-k{font:700 var(--fs-tag) var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--brass)}
 .wb-do b{display:block;font-size:var(--fs-read)}.wb-do small{display:block;color:var(--mute);font-size:var(--fs-meta)}
 .wb-do .btn{white-space:nowrap}
-@media (max-width:600px){.wb-do{grid-template-columns:1fr;gap:6px}}
 
 /* ---------- Combat window (20 Nov): where to fight out of combat, the foe in combat ---------- */
 #view .combat-x .encounter-arena{position:relative}
@@ -553,7 +509,6 @@ html.short .cw-foe{gap:5px;padding:7px!important}html.short .cw-foe-h img{width:
 /* tracking: the foe waits in the long grass */
 .encounter-arena.cw-tracking #av-foe{opacity:.25;transition:opacity .4s}
 .cw-trackmsg{position:absolute;left:50%;top:14px;translate:-50% 0;z-index:2;display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line2);font:600 var(--fs-label) var(--f-body);color:var(--ink)}
-@media (max-width:860px){#view .combat-x .cw-window{position:static;inset:auto}#view .combat-x.cw-idle .encounter-arena{min-height:0;padding:0;background-image:none!important}#view .combat-x.cw-idle .encounter-arena>:not(.cw-window){display:none}.cw-areas{grid-template-columns:1fr}}
 #view .combat-x .cw-window{container-type:size}
 @container (min-height:330px){.cw-mon-art img{width:64px!important;height:64px!important}.cw-mons{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.cw-mon b{font-size:var(--fs-meta)}}
 /* Field guide line under the action button (22 Nov 2026): labelled, with what to do next */
@@ -585,7 +540,6 @@ html.short .cw-foe{gap:5px;padding:7px!important}html.short .cw-foe-h img{width:
 .arts-focus h2{margin:4px 0}
 .arts-focus>.k{display:block;margin-top:2px} /* "In use" on its own line under the lifted title ribbon (audit 5 Dec 2026) */
 .arts-next{color:var(--mute);font-size:var(--fs-meta)}
-@media (max-width:860px){.arts-page{grid-template-columns:1fr}}
 .hud-train .kit-head .cx-art{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-tag);margin-left:6px;white-space:nowrap}
 .hud-train .kit-head .cx-art .ic{width:16px!important;height:16px!important}
 .hud-train .cx-art{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-tag);margin:0 0 0 8px;white-space:nowrap;vertical-align:middle}
@@ -594,7 +548,6 @@ html.short .cw-foe{gap:5px;padding:7px!important}html.short .cw-foe-h img{width:
 .hud-train .cx-dpsrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .skrow .sk-next{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* ---------- Combat, regrouped (22 Nov 2026): Your fighter | Where to fight / the fight | This fight ---------- */
-@media (min-width:861px){
 #view .combat-x.cw-reorg .combat-targets{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
 #view .combat-x.cw-reorg .combat-targets>.step-h{flex:none}
 /* the doll never gives up its own height: its slots are controls (27 Nov 2026 audit: at 1280x720 Legs, Ammo and the
@@ -615,7 +568,6 @@ html.short #view .combat-x.cw-reorg .combat-targets .cx-stats>*{min-height:0!imp
 #view .combat-x.cw-reorg .combat-targets .cx-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #view .combat-x.cw-reorg .combat-targets .ab-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #view .combat-x.cw-reorg .combat-hud{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)!important}
-}
 .cw-next .kit-head{margin-bottom:6px}
 .cw-next-body{display:flex;gap:10px;align-items:stretch;min-width:0}
 .cw-next-body>.where{flex:1 1 auto;min-width:0;margin:0;padding:0;border:0;background:none;box-shadow:none}
@@ -625,11 +577,8 @@ html.short #view .combat-x.cw-reorg .combat-targets .cx-stats>*{min-height:0!imp
 .cw-next-body>.cw-foe>.cw-foe-h,.cw-next-body>.cw-foe>.cw-hp{grid-column:1}
 .cw-next-body>.cw-foe>.cw-stats,.cw-next-body>.cw-foe>.cw-drops,.cw-next-body>.cw-foe>.cw-trackline{grid-column:2}
 .cw-next-body>.cw-foe>.cw-stats{grid-row:1/3}
-@media (max-width:860px){.cw-next-body{flex-direction:column}.cw-next-body>.boss-foot{flex:none}.cw-next-body>.cw-foe{grid-template-columns:1fr}.cw-next-body>.cw-foe>*{grid-column:1!important;grid-row:auto!important}}
 .cw-next-body>.cw-foe>.cw-drops{grid-column:1!important}
 .cw-next-body>.cw-foe>.cw-stats{grid-row:1/4}
-@media (max-width:860px){#view .combat-x.cw-idle .encounter-arena{display:block!important;height:auto!important;min-height:0!important}#view .combat-x .cw-window{width:100%;box-sizing:border-box}}
-@media (max-width:860px){#view .combat-x .cw-window{container-type:normal}}
 /* Combat group in the left menu (22 Nov 2026): the five fighting skills as small tiles under Combat */
 #combatnav .cg-tiles{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}
 #combatnav .cg-tile{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:5px;row-gap:2px;min-width:0;padding:5px 6px 4px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--ink);text-align:left;cursor:pointer}
@@ -644,7 +593,6 @@ html.short #view .combat-x.cw-reorg .combat-targets .cx-stats>*{min-height:0!imp
 #combatnav .cg-tile.working{border-color:color-mix(in srgb,var(--c) 60%,var(--line))}
 #combatnav .cg-tile:hover{border-color:var(--c)}
 html.rail-tight #combatnav .cg-tile{padding:3px 5px 3px}
-@media(max-width:860px){#combatnav .cg-tiles{display:none}}
 #combatnav .cg-tiles{grid-template-columns:1fr;gap:3px}
 #combatnav .cg-tile{grid-template-columns:20px minmax(0,1fr);padding:3px 8px 3px 6px;row-gap:1px;border-radius:6px}
 #combatnav .cg-tile:last-child:nth-child(odd){grid-column:auto}
@@ -656,7 +604,7 @@ html.rail-tight #combatnav .cg-tile{padding:3px 5px 3px}
 .cw-hunt .cw-area-h small{color:var(--mute)}
 #view .chargrid:not(.bank-layout):has(> .panel.empty:last-child){grid-template-columns:minmax(0,1fr)!important}
 /* Bank: the item column is always there on desktop, so selecting an item never resizes or reflows the grid (owner, 11 Dec) */
-@media (min-width:861px){#view .chargrid.bank-layout{grid-template-columns:minmax(0,1fr) 340px!important}html.lw-1600 #view .chargrid.bank-layout{grid-template-columns:minmax(0,1fr) 300px!important}}
+#view .chargrid.bank-layout{grid-template-columns:minmax(0,1fr) 340px!important}html.lw-1600 #view .chargrid.bank-layout{grid-template-columns:minmax(0,1fr) 300px!important}
 /* short windows: the five combat skills as one row of icons with their levels (names in the tooltip and label) */
 html.rail-tight #combatnav .cg-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:4px}
 html.rail-tight #combatnav .cg-tile{grid-template-columns:1fr;grid-template-rows:auto auto auto;justify-items:center;padding:3px 0 2px;row-gap:1px}
@@ -678,7 +626,6 @@ html.rail-tight #combatnav .cg-tile .bar{width:80%}
 #view .ath-stat .bar { min-width: 0; }
 #view .ath-stat .bar i { background: var(--c); }
 #view .ath-stat .ath-gives { grid-column: 1 / -1; font-size: var(--fs-meta); overflow-wrap: anywhere; }
-@media (max-width: 860px) { #view .ath-stats { grid-template-columns: minmax(0, 1fr); } }
 
 /* Night on the fight stage (owner, 23 Nov): the time-of-day tint colours the landscape only. The fighters, their
    names, health and hit numbers sit above it at full strength, and night is a gentle wash, not a blackout. */
@@ -725,7 +672,6 @@ html.short .cw-foe-pic{width:56px;height:56px}html.short .cw-foe-pic img{width:4
 .hunt-steps>span .ic{width:18px;height:18px}
 .hunt-steps>i{font-style:normal;color:var(--mute)}
 .hunt-drops{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-@media (max-width:860px){.cw-next-body>.boss-foot,.cw-fighting .cw-next-body>.boss-foot{flex:none;align-self:stretch}}
 
 /* Hunting grounds and tiers (owner, 23 Nov: every ground visible from any town; Beginner to Master) */
 .hunt-grounds,.hunt-tiers{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
@@ -783,28 +729,14 @@ html.calm .activity-scene.hunt .scene-target,html.calm .activity-scene.hunt .hun
 
 /* Keep fight readiness and hunt selectors readable at narrow widths. */
 .fight-supply{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;color:var(--bad);font-size:var(--fs-meta)}
-@media(max-width:860px){
- #subnav .subnav.combat{flex-wrap:wrap;overflow:visible}
- .cw-mon .btn.sm[data-do="hunttrack"]{min-height:44px;padding-inline:4px}
- .hunt-grounds,.hunt-tiers{gap:4px}
- .hunt-grounds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
- .hunt-grounds .btn,.hunt-tiers .btn{padding:5px 7px;min-width:0;white-space:normal}
- .hunt-grounds .btn{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;align-content:center;text-align:left}
- .hunt-grounds .btn.locked{grid-template-columns:auto minmax(0,1fr);gap:1px 4px}
- .hunt-grounds .btn.locked small{grid-column:2;margin:0}
- .hunt-kit,.hunt-steps{flex-wrap:wrap}
- .hunt-track-steps li{gap:3px;padding:5px 4px}
-}
 .h-task button.h-tic{border:0;padding:0;cursor:pointer}
 
 #skilldock .dk-requirements{width:100%;margin-block:2px;white-space:normal}
 .phone-skill-picker .dk-requirements{grid-column:1/-1}
 .skill-requirement-group{margin-top:16px}
 .skill-requirement-group h3{margin:0 0 8px}
-@media(min-width:861px){
  #view>.skill-summary{min-height:0;max-height:100%;display:flex;flex-direction:column}
  .skill-summary-scroll{min-height:0;overflow-y:auto;scrollbar-width:thin}
-}
 
 .wb-totals,.wb-activities{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
 .wb-totals>b,.wb-activity{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
@@ -826,7 +758,6 @@ html.calm .activity-scene.hunt .scene-target,html.calm .activity-scene.hunt .hun
 .home-next progress{width:100%;accent-color:var(--brass)}
 .home-activity-details{display:grid;gap:12px;margin-block:12px}
 html:has(.home-glance) #hud .h-stats,html:has(.home-glance) #hud .h-task,html:has(.home-glance) #view>#nowcard{display:none}
-@media(max-width:520px){.home-glance-row{grid-template-columns:minmax(0,1fr)}.home-next .btnrow{flex-wrap:wrap}}
 .activity-caption:has(.activity-progress:not(.idle)){border-inline-start:4px solid var(--brass);padding-inline-start:12px}
 #view .shop-stock .illustrated-choices:has(.stock-item){grid-auto-rows:auto!important;align-items:stretch}
 .stock-item{min-width:0;display:grid;align-content:start;gap:5px}
@@ -885,34 +816,6 @@ html.short .errand-card .errand-art,html.mid-h .errand-card .errand-art{width:96
 .home-glance,.daily-errands,.welcome-digest .m-body,.bell-list,.project-bundle{font-size:var(--fs-read);line-height:1.4}
 .home-glance :is(button,.home-coins),.daily-errands button,.project-bundle button,.inline-buy button,.digest-settings button,.welcome-digest button,.bell-list button{min-height:48px;min-inline-size:min(48px,100%)}
 .home-glance .primary,.welcome-digest .primary,.daily-errands .primary{min-height:56px}
-@media(max-width:430px){
- .home-glance,.daily-errands,.welcome-digest,.bell-list,.project-bundle{overflow-wrap:anywhere}
- .home-glance .btnrow,.project-bundle,.daily-list{grid-template-columns:minmax(0,1fr)}
- .home-glance .btnrow>*{white-space:normal}
-}
-@media(max-width:520px){
- .home-glance-row{grid-template-columns:minmax(0,1fr) auto;gap:7px}
- .home-glance{gap:8px}
- .home-glance :is(.home-state,.home-coins,.home-next){padding:9px}
- .home-glance .btnrow .btn{min-height:48px!important}
- .home-glance .btnrow .primary{min-height:56px!important}
-}
-@media(max-width:860px){
- .visual-shop:has(.stock-item)>.shop-task{grid-row:auto}
- .visual-shop:has(.stock-item) .shop-detail-actions:has(.shop-quantity-slot:only-child){display:none}
-}
-@media(max-width:860px){
- #view .shop-stock .stock-item .illustrated-card{
-  display:grid!important;grid-template-columns:52px minmax(0,1fr) auto;justify-items:start;text-align:start;
-  height:auto!important;min-height:70px!important;max-height:none!important;
- }
- #view .stock-item .illustrated-card>.choice-art{grid-row:1/span 2;height:48px!important;min-height:48px!important}
- /* the name gets the card's full width and may take two lines; the price sits under it (it used to share the first
-    row, which clipped long names at both ends: "ine bronze fitted bo") */
- #view .stock-item .illustrated-card>b{grid-column:2/-1;display:block;min-width:0;max-width:100%;min-height:0;white-space:normal!important;overflow:visible;text-align:start;overflow-wrap:anywhere}
- #view .stock-item :is(.item-deltas,.bundle-indicator,.req-chips){grid-column:2/-1;justify-content:start}
- #view .stock-item .stock-price{grid-column:2/-1;grid-row:auto;justify-self:start}
-}
 
 /* locked rail rows: a quiet bar showing how close the skill is to being learned */
 #skilldock .dk.locked .bar.dk-req{display:block;opacity:.85}
@@ -920,13 +823,11 @@ html.short .errand-card .errand-art,html.mid-h .errand-card .errand-art{width:96
 
 /* Home fits the window on desktop (review 26 Nov): the room on the left, the running task, coins, the goal and any
    flag on the right; nothing below the fold at 1440x900 or 1280x720. The picture is cropped, never stretched. */
-@media (min-width:861px){
  #view .home-glance{grid-template-columns:minmax(0,1fr) minmax(340px,440px);grid-template-rows:auto auto 1fr;align-items:start;height:calc(var(--vh100,100vh) - 190px);min-height:420px}
  #view .home-glance>.home-scene{grid-column:1;grid-row:1/-1;height:100%;align-self:stretch}
  #view .home-glance>:not(.home-scene){grid-column:2}
  #view .home-glance>.home-glance-row{grid-template-columns:minmax(0,1fr) auto}
  #view .home-glance>[data-home-unit="flag"]{align-self:start;min-height:0;overflow:hidden}
-}
 /* the top bar keeps its coin count on Home too, like every other page */
 html:has(.home-glance) #hud .h-stats{display:revert}
 /* inline buy buttons: one line of label, one of price */
@@ -964,7 +865,7 @@ body:has(.modal) #toastlayer .toast{top:calc(14px + env(safe-area-inset-top,0px)
 button.linkish{display:inline-flex;align-items:center}
 /* on desktop the page can be zoomed to 85% (js/scale.js), so controls outside the fixed-height activity panels are 28
    design px to stay at least 24 CSS px */
-@media (min-width:861px){button.tog,button[data-do="theme"],button.linkish{min-height:28px}}
+button.tog,button[data-do="theme"],button.linkish{min-height:28px}
 
 /* the bell's unread count meets the 13px text floor (ui-rules R5) */
 .belldot{font-size:var(--fs-tag)!important;line-height:18px!important;min-width:18px!important;height:18px!important;border-radius:9px!important}
@@ -1027,7 +928,6 @@ html.calm .town-tint{transition:none}
 .quest-build figcaption{font:600 var(--fs-meta) var(--f-ui);color:var(--muted,#7a6a50);text-align:center}
 html.calm .obj-pic .qp-cell.pop{animation:none}
 @media (prefers-reduced-motion:reduce){.obj-pic .qp-cell.pop{animation:none}.obj-pic .qp-cell img{transition:none}}
-@media (max-width:860px){.quest-obj-build{grid-template-columns:1fr}.quest-build{order:-1}}
 
 /* Village site markers, option A (owner, 26 Nov 2026): always-visible signs, one look per state */
 .village-scene .site-spot .sm-t{display:inline}
@@ -1043,7 +943,6 @@ html.calm .obj-pic .qp-cell.pop{animation:none}
 .village-scene .site-spot.ps-needs .site-mark .sm-item,.village-scene .site-spot.ps-needs .site-mark .ic{filter:grayscale(1) opacity(.55)}
 .village-scene .site-spot.on .site-mark{outline:3px solid var(--brass,#c8a04a);outline-offset:2px}
 html.calm .village-scene .site-spot.ps-ready{animation:none}
-@media (max-width:860px){.village-scene .site-spot .site-mark{font-size:var(--fs-meta)}}
 .site-legend .sl{gap:7px;background:var(--panel2);border-color:var(--line2,#c8b896)}
 .site-legend .sl b{color:var(--ink);font-size:var(--fs-label)}
 .site-legend .sl-sign{display:inline-block;font:700 var(--fs-meta) var(--f-ui);line-height:1;padding:4px 9px;border-radius:999px}
@@ -1078,13 +977,11 @@ html.calm .petted,html.calm .petted img{animation:none}
 #view .illustrated-choices .illustrated-card.card-scaled.active>small{display:none!important}
 #view .illustrated-choices .illustrated-card.card-scaled.active>.bar.prog{position:absolute;left:12px;right:12px;bottom:6px;margin:0}
 /* phone bottom bar: labels and counts at the 13px floor (27 Nov 2026 audit measured 12px labels and 11px counts) */
-@media(max-width:860px){.hub>span{font-size:var(--fs-tag)!important;letter-spacing:-.01em}.hub .hubdot.num{font-size:var(--fs-tag)!important;line-height:16px}}
 /* why the last task stopped: two lines at most in the rail, the whole sentence in its tooltip (27 Nov 2026 audit: a
    long stop reason pushed rail rows under their 34px floor and Sailing off the window) */
 .now.idle .now-why{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .modal .bc-btn~.progw{display:none}/* the fight-progress strip belongs to the page card, not the pop-up copy (27 Nov 2026 audit) */
 /* phones: the foe at the hero's 4x (32px art -> 128px), not 6x in a 143px box (27 Nov 2026 audit) */
-@media(max-width:860px){#view .encounter-arena #av-foe img.pxa{width:128px!important;height:128px!important}}
 /* ---------- 27 Nov 2026 visual audit: small fixes ---------- */
 /* quest pictures not yet earned: a light ghost on the dark theme (black at 16% vanished on dark panels) */
 :root[data-theme="dark"] .obj-pic .qp-cell img{filter:brightness(0) invert(1) opacity(.22)}
@@ -1098,7 +995,6 @@ html.calm .petted,html.calm .petted img{animation:none}
 .slot:not(.blank):hover{transform:none;translate:0 -2px}.slot:not(.blank):active{transform:none;scale:.96}
 .pen:hover{transform:none;translate:0 -2px}
 /* phones: the hero portrait in the top bar shows the whole 48px face, not its top-left corner */
-@media(max-width:860px){#hud .portrait.px-portrait{width:48px!important;height:48px!important}}
 /* the queued task wraps rather than being cut off ("Now · then Fishing s…"), in normal case */
 .now .now-k:has(.now-next){white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 .now .now-next{text-transform:none;letter-spacing:0}
@@ -1154,11 +1050,6 @@ html.calm .petted,html.calm .petted img{animation:none}
 .hearth-note:hover{translate:0 -1px}
 .home-scene>.home-viewswap{left:auto;right:12px;bottom:auto;top:12px;z-index:6}
 html.calm .hearth>.hearth-dim{transition:none}
-@media (max-width:860px){.hearth-note{font-size:var(--fs-tag);padding:5px 7px}.hearth-note b{font-size:var(--fs-tag)}.home-scene>.home-viewswap{top:auto;bottom:10px;left:12px;right:auto}
- /* phones: the room keeps its floor (baskets, rug); Step outside (and a market tag) sit in a strip of paper below it */
- .home-scene.is-hearth{background-color:var(--panel)!important;min-height:340px}
- .home-scene.is-hearth>.hearth{bottom:62px;background:#3a2a1e;border-radius:12px 12px 0 0}
- .home-scene.is-hearth>.btn{bottom:10px}}
 /* the room fills up (js/hearth.js keepsakes, js/hearth_letters.js): "+N" on a full row is a flat label, not a frame */
 .hearth-spot .hearth-more{position:absolute;right:-4px;bottom:-4px;padding:1px 5px;border-radius:var(--r-info,4px);font:700 var(--fs-tag)/1.2 var(--f-ui);color:#3a2a18;background:#f4dc8a;pointer-events:none}
 .hearth-spot.hearth-letter:not(:hover):not(:focus-visible){box-shadow:0 0 14px 1px rgba(255,214,140,.28)!important}
@@ -1211,7 +1102,6 @@ canvas.lw-poke-layer{position:absolute;pointer-events:none;image-rendering:pixel
 /* five places (27 Nov 2026): the map pin's job is Town → Map now; on phones the header card is the portrait, coins
    and the bell, and the backpack, settings and mute are in the Hero page the portrait opens (Settings is its tab) */
 #hud .iconb[data-a="map"]{display:none!important}
-@media (max-width:860px){#hud :is(.iconb[data-a="settings"],.iconb[data-do="mute"]){display:none!important}}
 /* the phone bar's dot: something to do now, never a number */
 #rail .hub{position:relative}
 #rail .hub .hubdot.todo{display:block;position:absolute;top:5px;right:9px;width:10px;height:10px;min-width:0;padding:0;border-radius:50%;background:#e2572c;font-size:0;line-height:0}
@@ -1313,7 +1203,7 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 /* on the oak itself (not inside parchment) a locked picture stays a pale shape */
 :root[data-theme="dark"] :is(.sidebar,#hud) .blackout :is(img,.ic,.gico,canvas){filter:brightness(0) invert(.9) opacity(.3)!important}
 /* pixel lettering is wider: the rail grows so every skill name shows whole ("never shrink text to fit") */
-@media(min-width:861px){#app{grid-template-columns:212px minmax(0,1fr)}#view .visual-shop{gap:8px}}
+#app{grid-template-columns:212px minmax(0,1fr)}#view .visual-shop{gap:8px}
 /* the capital pixel face on everything that is a label (owner, 28 Nov 2026: "go with the capital pixelated font on more
    places too"): buttons, menus, tabs, the rail, card and quest names, numbers, tags and badges; sentences are
    Rubik so they read easily */
@@ -1327,13 +1217,8 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 :root.type-hearthside:not(.type-classic) :is(.illustrated-card>b,.qrow b,.area-card b,.need-tile b){font-size:var(--fs-meta)}
 :root.type-hearthside:not(.type-classic) :is(.tag,.chipx,.state,.lvchip,.k,.phead>small,.phead small:not(.dim),.est-count,.rw,.req-chip,.eq small,.dk-h,.activity-caption small,.mast-line,.stat){font-size:var(--fs-tag)}
 /* phones: a row of four or more tabs in the pixel face sits two by two so every label shows whole */
-@media(max-width:860px){:root.type-hearthside:not(.type-classic) #view .tabs:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 :root.type-hearthside:not(.type-classic) .gt b{font-family:var(--f-body)!important;font-size:var(--fs-label)!important;letter-spacing:0!important}
 /* phones: a long pixel label wraps inside its button rather than pushing past the screen */
-@media(max-width:860px){:root.type-hearthside:not(.type-classic) #view :is(.btn,button){max-width:100%;white-space:normal;overflow-wrap:normal;word-break:normal}
- /* the farm's four section tabs fit one row without their small pictures; the two field actions sit side by side */
- :root.type-hearthside:not(.type-classic) .estate-mobile-tabs .btn>:is(img,.ic,svg){display:none!important}
- :root.type-hearthside:not(.type-classic) .estate-mobile-tabs .btn,:root.type-hearthside:not(.type-classic) .estate-actions .btn{font-size:var(--fs-tag)!important;letter-spacing:0!important}}
 /* the fighting-style tiles: the pixel face at its label size, whole words only */
 :root.type-hearthside:not(.type-classic) :is(.cx-styles .ss-btn,.cx-stats>button,.cx-stats>[data-do],.cx-stats>div){font-size:var(--fs-tag)!important}
 :root.type-hearthside:not(.type-classic) :is(.cx-styles .ss-btn,.cx-stats>*) *{overflow-wrap:normal!important;word-break:normal!important}
@@ -1348,16 +1233,9 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 /* the companion flag sits at the foot of the pen picture so it never covers the bond badge */
 :root.type-hearthside:not(.type-classic) .pen-flag{top:auto!important;bottom:8px;font-size:var(--fs-tag)!important}
 /* short windows: the Capture card keeps its button, the sentence under its title goes (the button says the same) */
-@media(min-width:861px){html.short .ranch-side .panel:last-child>p{display:none}}
-@media(min-width:861px){html.short .ranch-side{gap:8px!important}html.short .ranch-side>.panel{padding-block:9px!important}}
+html.short .ranch-side .panel:last-child>p{display:none}
+html.short .ranch-side{gap:8px!important}html.short .ranch-side>.panel{padding-block:9px!important}
 /* phones: the fitted farm and Scholarship pages keep their controls above the bottom bar  in the pixel face */
-@media(max-width:860px){
- :root.type-hearthside:not(.type-classic) .farm-estate .estate-scenery{display:none!important}
- :root.type-hearthside:not(.type-classic) .pen .pen-collect{font-family:var(--f-body)!important;letter-spacing:0!important}
- :root.type-hearthside:not(.type-classic) .tech-ranks .btn{font-size:var(--fs-tag)!important;letter-spacing:0!important;padding-inline:7px!important}}
-@media(max-width:860px){:root.type-hearthside:not(.type-classic) :is(.beast-tabs,.capture-bar) .btn{font-size:var(--fs-tag)!important;letter-spacing:0!important;padding-inline:7px!important}}
-@media(max-width:860px){:root.type-hearthside:not(.type-classic) #view .beast-tabs{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}:root.type-hearthside:not(.type-classic) #view .beast-tabs .btn{max-width:none}}
-@media(max-width:860px){:root.type-hearthside:not(.type-classic) #view .btnrow{flex-wrap:wrap!important}}
 /* idle combat: the Where to fight window covers the stage; no scenery shows round its edge as a stray border */
 #view .combat-x.cw-idle .encounter-arena{background-image:none!important;background-color:var(--panel)!important}
 
@@ -1365,7 +1243,6 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
    Every fighter is shown at the same whole-number multiple of the size it was drawn: hero 24 x 32, creatures 32 x 32,
    bosses, mini-bosses and tower bosses 64 x 64, so a boss towers over the hero and a rat stays rat-sized. Each stands
    on a hard-edged ground shadow. Replaces the older rules that forced every sprite to 128 px tall. */
-@media (min-width:861px){
   #view .combat-d .encounter-arena{--k:5}
   html.lw-1600 #view .combat-d .encounter-arena{--k:4}
   html.short #view .combat-d .encounter-arena{--k:3}
@@ -1385,25 +1262,12 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
   #view .combat-d .encounter-arena .avatar::before{content:'';position:absolute;left:50%;bottom:calc(-1px * var(--k));width:calc(18px * var(--k));height:calc(4px * var(--k));translate:-50% 0;background:radial-gradient(closest-side,rgba(6,5,8,.62) 97%,transparent 100%);z-index:0;pointer-events:none}
   html.short #view .combat-d .encounter-arena.cx-stage{padding-top:12px!important}
   #view .combat-d .encounter-arena .avatar:has(img.px-big)::before{width:calc(40px * var(--k));height:calc(6px * var(--k))}
-}
 /* phones: the same one-scale stage at 3x (bosses at 2x so two fighters fit 390 px side by side, still a head taller) */
-@media (max-width:860px){
-  #view .combat-d .encounter-arena{--k:3}
-  #view .combat-d .encounter-arena.cx-close{--k:4}
-  #view .combat-d .encounter-arena .avatar{position:relative;height:auto!important;min-height:calc(32px * var(--k));display:flex!important;align-items:flex-end!important;justify-content:center!important;overflow:visible!important}
-  #view .combat-d .encounter-arena .avatar .battle-rig,#view .combat-d .encounter-arena .avatar .rig-torso,#view .combat-d .encounter-arena .avatar .foe-torso,#view .combat-d .encounter-arena .avatar .foe-face{width:auto!important;height:auto!important;display:block;line-height:0;position:relative;z-index:1}
-  #view .combat-d .encounter-arena .avatar .hero-rig img{width:calc(24px * var(--k))!important;height:calc(32px * var(--k))!important;max-width:none!important}
-  #view .combat-d .encounter-arena .avatar .foe-rig img{width:calc(32px * var(--k))!important;height:calc(32px * var(--k))!important;max-width:none!important}
-  #view .combat-d .encounter-arena .avatar .foe-rig img.px-big{width:128px!important;height:128px!important}
-  #view .combat-d .encounter-arena .avatar::before{content:'';position:absolute;left:50%;bottom:-3px;width:54px;height:12px;translate:-50% 0;background:radial-gradient(closest-side,rgba(6,5,8,.62) 97%,transparent 100%);z-index:0;pointer-events:none}
-  #view .combat-d .encounter-arena .avatar:has(img.px-big)::before{width:80px;height:12px}
-}
 
 /* Fight stage HUD (owner, 28 Nov 2026: match the pixel mockup): each fighter's name, level and health sit in a framed
    wooden bar in its top corner (hero left, foe right), the fighters stand on the scene's ground line below, and hit
    numbers are big outlined pixel numbers over the head instead of coloured circles. Desktop only; phones keep the
    stacked labels under each fighter. The elements stay where updateEncounter expects them; only their place changes. */
-@media (min-width:861px){
   #view .combat-d:not(.cw-idle) .encounter-arena.cx-stage{padding-top:86px!important}
   html.short #view .combat-d:not(.cw-idle) .encounter-arena.cx-stage{padding-top:60px!important}
   #view .combat-d .encounter-arena>.side{position:relative;align-self:stretch!important;display:flex!important;flex-direction:column;justify-content:flex-end;align-items:center;justify-self:stretch!important;flex:1 1 0!important;width:auto!important;min-width:0;--hud-w:min(480px,100%)}
@@ -1432,14 +1296,13 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
   #view .combat-d .encounter-arena .splat.poison{color:#b8e04a}
   #view .combat-d .encounter-arena .splat.weak{color:#ffb03a}
   #view .combat-d .encounter-arena .splat.power{color:#ff8a2a;font-size:calc(9px * var(--k) + 6px)!important}
-}
 /* field guide index: topic names in the sentence face so "Willowbrook", "Woodcutting" and "Hunting ground" show whole
    in the narrow column (the capital pixel face clipped them) */
 #view .guide-index .gi b{font:400 var(--fs-body)/1.2 var(--f-body)!important;text-transform:none!important;letter-spacing:0!important}
 #view .guide-index .gi{grid-template-columns:24px minmax(0,1fr)!important;grid-template-rows:auto auto;row-gap:0!important}
 #view .guide-index .gi>:is(svg,img,.ic){grid-row:1/3;align-self:center}
 #view .guide-index .gi em{grid-column:2;grid-row:2;line-height:1.1}
-@media (min-width:861px){#view .guide-book{grid-template-columns:248px minmax(0,1fr) 390px}}
+#view .guide-book{grid-template-columns:248px minmax(0,1fr) 390px}
 /* clipped labels (owner, 28 Nov 2026: "fix those three"): the capital pixel face is too wide for these narrow controls,
    so they take the sentence face. Shop quantity buttons, farm plot actions (Plant / Growing · time / Harvest), the
    Fighting style weapon (full row width, the weapon's whole name), the paper doll's slot labels and the stat tiles. */
@@ -1473,7 +1336,6 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 #view .pen .pen-acts{grid-column:1/-1;display:flex;gap:6px;min-width:0}
 #view .pen .pen-acts .btn{flex:1 1 0;min-width:0!important;justify-content:center}
 :root.type-hearthside:not(.type-classic) #view .seed-choices{grid-template-columns:repeat(auto-fill,minmax(186px,1fr))!important}
-@media(max-width:860px){:root.type-hearthside:not(.type-classic) #view .estate-supplies .seed-choices{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 :root.type-hearthside:not(.type-classic):is(.lw-1600,.short) #view .ss-btn{padding-left:3px!important;padding-right:3px!important;gap:3px!important}
 :root.type-hearthside:not(.type-classic):is(.lw-1600,.short) #view .combat-x .ss-btn :is(svg,img,.ic){width:16px!important;height:16px!important}
 @layer shape { :root.type-hearthside:not(.type-classic):is(.lw-1600,.short) #view .combat-x .ss-btn{padding-left:4px!important;padding-right:4px!important} }
@@ -1502,23 +1364,6 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 #view .hunt-lure.miss{opacity:.62}
 /* phones: the chips stay small and share the title's row, so the plots and pens below keep their room above the
    bottom bar */
-@media (max-width:860px){
-  #view .estate-zones h3{gap:4px 6px}
-  /* the phone tab already says Fields or Pens, so while a build is offered its title is read out but not drawn: the
-     material chips take its row and the build button the next, as title and button did before */
-  #view .estate-zones h3:has(.build-needs)>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  #view .estate-zones h3 .build-needs{order:1}
-  #view .estate-zones h3 .estate-expand{order:2}
-  #view .estate-zones h3 .estate-pages{order:3}
-  #view .estate-expand{padding:3px 6px}
-  #view .estate-zones h3 .build-needs{flex-wrap:nowrap;gap:3px}
-  #view .build-needs .need-tile{padding:0 3px;gap:2px;min-height:0}
-  #view .build-needs .need-tile .nt-art img,#view .build-needs .need-tile .nt-art .item-art{width:20px;height:20px}
-  #view .build-needs .route-chip{width:26px;height:26px;min-width:26px;min-height:26px;padding:0}
-  #view .build-needs .route-chip img,#view .build-needs .route-chip .pxi{width:18px;height:18px}
-  #view .estate-zones h3{margin-bottom:4px}
-  #view .estate-expand{min-height:28px}
-}
 
 /* ---------- Weighted moments (polish stage 1, 28 Nov 2026; js/weight.js, timings in js/weight_rules.js) ----------
    Finds glint on their flying picture and light the scene they
@@ -1554,25 +1399,14 @@ html.calm .h-coin.lw-take{animation:none}
 /* a chosen ability shows its picture and whole name; its note (In use, Melee only, Needs a shield) is in its tooltip
    and a dashed edge marks one that can't fire now, so the panel stays inside the window on 864-high laptops */
 :root.type-hearthside:not(.type-classic) #view .ab-slots .ab-tile:is(.on,.empty)>small{display:none}
-@media(min-width:861px){
  html.mid-h #view .combat-x .combat-equipped>.combat-equipped-grid{min-height:168px}
  html.mid-h #view .combat-x .combat-equipped .paper-doll{grid-template-rows:repeat(4,minmax(40px,1fr))}
  html.mid-h #view .combat-x .combat-equipped .paper-doll .combat-equipped-slot small{display:none}
-}
 /* phones: portrait left, words right as everywhere, but the portrait column narrows (72px, a 64px face) and the place tag
    hides, so the dialogue gets most of the width instead of a narrow strip */
-@media(max-width:860px){
- .story-modal .story-conversation{grid-template-columns:72px minmax(0,1fr)!important;gap:8px;min-height:0}
- .story-modal .story-conversation .story-speaker{padding:2px;gap:6px}
- .story-modal .story-talker,.story-modal .story-talker :is(img,.portrait){width:64px!important;height:64px!important}
- .story-modal .story-conversation .story-location{display:none}
- .story-modal .story-conversation .story-line{min-height:120px}
-}
-@media(min-width:861px){
  html.short #view .ab-slots .ab-tile{grid-template-columns:20px minmax(0,1fr);column-gap:6px;padding:4px 6px}
  html.short #view .ab-slots .ab-tile>.ic{width:16px;height:16px}
  :root.type-hearthside:not(.type-classic).short #view .ab-slots .ab-tile>b{font-size:var(--fs-label)!important;line-height:1.05}
-}
 /* field guide index: a long name ("Emberfall Citadel observations") wraps to two lines inside the 86px card, never cut */
 #view .guide-entry-list .gt{grid-template-rows:auto auto 4px}
 :root.type-hearthside:not(.type-classic) #view .guide-entry-list .gt>b{white-space:normal!important;line-height:1.08;overflow-wrap:normal}
@@ -1762,10 +1596,8 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
 #view .encounter-arena .cm-fighter.cm-gone{opacity:0;transition:opacity .25s}
 #view .encounter-arena>.side>.avatar,#view .encounter-arena>.side>.splats{translate:var(--cm-x, 0px) 0}
 #view .encounter-arena>.cm-fx{position:absolute;left:0;top:0;z-index:2;pointer-events:none;image-rendering:pixelated}
-@media (min-width:861px){
   #view .combat-d .encounter-arena>.side>.splats{bottom:calc(var(--cm-top, 160px) + 8px)!important}
   #view .combat-d .encounter-arena>.side:has(img.px-big)>.splats{bottom:calc(var(--cm-top, 160px) + 8px)!important}
-}
 html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 #view .encounter-arena .avatar.cm-on.slain,#view .encounter-arena .avatar.cm-on.hit{animation:none!important}
 
@@ -1781,16 +1613,12 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 
 /* phones: each fighter stands on its own name-and-health card, so the cards keep one height and both stand on one ground
    line (stage 10: a boss's health wrapped to two lines and lifted it 27 px above the hero) */
-@media (max-width:860px){
-  #view .encounter-arena .side>.mono{white-space:nowrap;line-height:1.2;min-height:0}
-  #view .encounter-arena .side>.nm{white-space:normal;height:43px;overflow:hidden}
-}
 
 /* ===== Text fit (owner, 29 Nov 2026: "Check everywhere where text might drop onto two lines and either make it smaller
    or readjust the whole area to fit better. Also use visuals where they can be used instead of wording").
    scripts/audit-wrap.cjs finds short labels that break onto a second line; each area is refitted here. ===== */
 /* quests: a wider list, and the state badge in the row's corner so the objective has the row's whole width */
-@media (min-width:861px){ .quest-journal-layout{grid-template-columns:minmax(300px,430px) minmax(0,1fr)} }
+ .quest-journal-layout{grid-template-columns:minmax(300px,430px) minmax(0,1fr)} 
 .quest-journal-layout .qrow{position:relative;grid-template-columns:40px minmax(0,1fr)}
 .quest-journal-layout .qrow>.state{position:absolute;top:8px;right:8px}
 .quest-journal-layout .qrow .qr-t>b{padding-right:58px}
@@ -1802,40 +1630,28 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 #view .settings-workspace>.settings-col{display:grid;gap:12px;align-content:start;min-width:0}
 #view .settings-workspace>.settings-col>.panel{margin:0;padding:14px;min-width:0}
 /* mastery guilds: a wider list so each guild's name keeps one line */
-@media (min-width:861px){ #view .guild-layout{grid-template-columns:380px minmax(0,1fr)} }
+ #view .guild-layout{grid-template-columns:380px minmax(0,1fr)} 
 /* collection: a lucky egg's two odds, each with its picture (a tool for any skilling action, a sword for a victory) */
 #view .col-o .col-odds{display:flex;align-items:center;justify-content:flex-end;gap:4px;font:600 var(--fs-meta) var(--f-ui);white-space:nowrap}
 #view .col-o .col-odds .ic{width:18px;height:18px}
 /* journal → story: one chapter a row on phones, so its name and line each fit */
-@media (max-width:860px){ #view .story-chapters{grid-template-columns:minmax(0,1fr)!important} #view .story-chapter b,#view .story-chapter small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} }
 /* museum wings on phones: name and count, then the bar and the wing's bonus */
 #view .mu-head h3,#view .mu-head .tag{white-space:nowrap}
-@media (max-width:860px){ #view .mu-head{grid-template-columns:minmax(0,1fr) auto} #view .mu-head .bar{grid-column:1} }
 /* trial tower header on phones: the name across the top, the standing below it */
-@media (max-width:860px){ #view .tc-header{flex-direction:column;align-items:stretch;gap:6px} #view .tc-standing{flex-direction:row;justify-content:space-between;align-items:center} #view .tc-standing .tag{white-space:nowrap} }
 /* worker beds on phones: the picture beside the words, the button across the bottom */
-@media (max-width:860px){ #view .worker-beds .wb-next{grid-template-columns:56px minmax(0,1fr)} #view .worker-beds .wb-next img{width:56px;height:auto} #view .worker-beds .wb-next>.btn{grid-column:1/-1;justify-self:stretch} }
 /* shop categories on phones: "Upgrades" under the pickaxe, so all three fit one line each */
 #view .shop-categories .sc-short{display:none}
-@media (max-width:860px){ #view .shop-categories .sc-long{display:none} #view .shop-categories .sc-short{display:inline} }
 /* an activity's main button keeps its words on one line: it takes the row it needs and Queue moves under it */
 #view .activity-actions .task-primary{flex:1 1 auto;white-space:nowrap}
 #view .activity-actions{flex-wrap:wrap}
 /* short labels beside other things keep one line: also-worth-doing tags, the fighting-style label, standing */
 #view .also-goals li small,#view .hud-train .k,#view .village-standing>b,#view .towninfo b{white-space:nowrap}
-@media (max-width:860px){ #view .village-standing{grid-template-columns:auto minmax(0,1fr)} #view .village-standing>:not(b):not(.bar){grid-column:1/-1} }
 /* skills summary: wider cards so a level and its stat keep one line */
 #view .skill-summary .skl.skl{--packed-card-width:340px}
 /* tower: the cleared count and the prize's effect each keep their own line */
 #view .tc-standing>b{white-space:nowrap}
 #view .prize-fx{display:block;font-size:var(--fs-meta);color:var(--mute)}
 /* phones: the hiring button under the candidate; quest rows with a slimmer portrait and objective at 13px */
-@media (max-width:860px){
-  #view .cand{grid-template-columns:auto minmax(0,1fr)} #view .cand>.btn{grid-column:1/-1}
-  .quest-journal-layout .qrow{grid-template-columns:32px minmax(0,1fr);gap:6px}
-  .quest-journal-layout .qrow .qr-face{width:32px;height:32px}
-  .quest-journal-layout .qr-objective{font-size:var(--fs-tag)}
-}
 /* what an item is for: the use keeps one line and its link moves under it when the row is narrow */
 #view .item-uses li{flex-wrap:wrap}
 /* the sentence wraps and its route button drops under it when short of room (owner, 29 Nov 2026: a one-line "Needed for
@@ -1850,14 +1666,12 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 /* the food panel's heading and total on one line */
 #view .combat-food .kit-head .k,#view .combat-food .phead :is(h2,h3,.k){white-space:nowrap}
 /* short windows: the abilities as a row of pictures (each name in its tooltip and label), so the column fits */
-@media (min-width:861px){
   html:is(.short,.lw-1300) #view .combat-x.cw-reorg .combat-targets .ab-slots{grid-template-columns:repeat(4,minmax(0,1fr))}
   :root.type-hearthside:is(.short,.lw-1300) #view .ab-slots .ab-tile.ab-tile>b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   :root.type-hearthside:is(.short,.lw-1300) #view .ab-slots .ab-tile.ab-tile{padding:6px 2px;position:relative}
   :root.type-hearthside:is(.short,.lw-1300) #view .ab-slots .ab-tile.ab-tile>.ic{width:32px;height:32px}
-}
 /* the fight's nameplates: the health reads as numbers beside its bar, so the name keeps more of the plate */
-@media (min-width:861px){ #view .combat-d .encounter-arena>.side>.nm{max-width:calc(var(--hud-w) - 120px)} }
+ #view .combat-d .encounter-arena>.side>.nm{max-width:calc(var(--hud-w) - 120px)} 
 /* where to fight: a creature tile's level and share on one line, tight */
 #view .cw-mon small{white-space:nowrap;letter-spacing:-.02em}
 /* ===== Text fit in pop-ups (scripts/audit-wrap.cjs now opens them too) ===== */
@@ -1871,19 +1685,6 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 /* combat equipment: the item's picture beside its words, the button across the bottom on phones; stat gains on one line */
 .modal .combat-gear-item :is(.up,.down){white-space:nowrap}
 .modal .combat-gear-slots .btn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:860px){
-  .modal .combat-gear-item{display:grid!important;grid-template-columns:48px minmax(0,1fr);gap:6px 10px;align-items:start}
-  .modal .combat-gear-item>div{min-width:0!important}
-  .modal .combat-gear-item>.btn{grid-column:1/-1;max-width:none;justify-self:stretch}
-  .modal .combat-gear-item :is(b,small,.cmpline,.gear-purpose){white-space:normal}
-  .modal .ghead{flex-wrap:wrap}
-  .modal .ev-opts{display:grid!important;grid-template-columns:minmax(0,1fr)!important} .modal .btn.ev-opt{max-width:none;width:100%}
-  .modal .ghead small{white-space:normal}
-  .modal .event{grid-template-columns:minmax(0,1fr)} .modal .event>.ev-ic{display:none}
-  .modal .ghead .gtitle{min-width:100%}
-  .modal .bell-row{grid-template-columns:auto minmax(0,1fr)} .modal .bell-row>.btn{grid-column:1/-1;justify-self:start}
-  .modal .bell-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-}
 
 /* Journal: four places, a group's second page as a smaller tab beside it (js/shell.js, owner 29 Nov 2026) */
 #subnav .subnav.journal .stab-sub{font-size:var(--fs-tag)!important;padding:5px 10px!important;min-height:0!important;align-self:center}
@@ -1893,7 +1694,6 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 .village-map>.phead .town-reward b{font:400 var(--fs-meta)/1.1 var(--f-ui);color:var(--brass);white-space:nowrap}
 .village-map>.phead .town-reward.done b{color:var(--good)}
 .village-map>.phead .town-reward :is(.ic,img,svg){width:16px;height:16px;flex:none}
-@media(max-width:860px){.village-map>.phead .town-reward{flex-basis:100%}}
 
 /* ---------- the chest moment (js/chest_moment.js; owner, 29 Nov 2026) ----------
    full screen over everything; the picture is one pixelated canvas, the words sit on it in the label face */
@@ -1909,7 +1709,6 @@ body>.modal.chest-moment{display:block;padding:0;z-index:260;background:radial-g
 .chest-moment .cm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 .chest-moment .cm-hint{position:absolute;right:20px;bottom:14px;margin:0;font:400 var(--fs-tag)/1 var(--f-ui);color:#a89070}
 .chest-moment.cm-over .cm-hint{display:none}
-@media (max-width:860px){.chest-moment .cm-title{font-size:var(--fs-h2)}.chest-moment .cm-coins b{font-size:var(--fs-display)}.chest-moment .cm-find{font-size:var(--fs-tag)}}
 html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:none}
 /* a new skill or feature (js/new_moment.js, owner 6 Dec 2026): the screen goes dark, the emblem drops in under turning
    rays and confetti, a ribbon, the name in big letters, one line and two buttons rise under it */
@@ -1936,7 +1735,6 @@ body>.modal.unlock-moment{display:grid;place-items:center;padding:0;z-index:262;
 .unlock-moment.um-end .um-in>*,.unlock-moment.um-end .um-flash,.unlock-moment.um-still{animation:none!important}
 html.calm .unlock-moment .um-in>*,html.calm .unlock-moment .um-flash,html.calm body>.modal.unlock-moment{animation:none!important}
 @media (prefers-reduced-motion:reduce){.unlock-moment .um-in>*,.unlock-moment .um-flash,body>.modal.unlock-moment{animation:none!important}}
-@media (max-width:860px){.unlock-moment .um-name{font-size:var(--fs-big)!important}.unlock-moment .um-stage{width:144px;height:144px}}
 
 /* ---------- skill depth (js/depth.js; owner, 29 Nov 2026): each skill's own mechanics as small pictures with a few
    words, shown once they open; the next one within reach as a dim locked slot. Raised buttons for what you press
@@ -1989,15 +1787,14 @@ html.calm :is(.depth,.activity-preparation) .just-unlocked{animation:none;box-sh
 /* the farm: under the fields on desktop (js/depth.js moves it), so the farm scene keeps its height */
 .dp-farm{margin:6px 0 4px}
 .dp-farm .depth{margin:0}
-@media (min-width:861px){.estate-land>.dp-farm{flex:none;margin:8px 0 0}.dp-farm .depth{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}}
+.estate-land>.dp-farm{flex:none;margin:8px 0 0}.dp-farm .depth{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}
 /* the block is the chosen crop's (method, compost, its rare find and weather), so it stands with the fields only, as on a
    phone: under the pasture its second row of chips pushed the land past a 1280 x 720 window, whose yards keep their
    3x pictures and cannot give the height back (12 Dec 2026) */
-@media (min-width:861px){.farm-estate:is([data-section="pens"],[data-section="animals"]) .dp-farm{display:none}}
+.farm-estate:is([data-section="pens"],[data-section="animals"]) .dp-farm{display:none}
 /* the farm on a phone fits one screen: the method buttons only, on one line */
-@media (max-width:860px){.dp-farm{margin:2px 0 4px}.dp-farm .depth{padding:3px 8px}.dp-farm .depth>:not(.dp-methods){display:none}.dp-farm .dp-methods{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.dp-farm .dp-methods .dp-m{flex:none}}
 /* the left column of an activity page fills its height: the details panel takes the room under the scene */
-@media (min-width:861px){.workspace-focus>.activity-stage{height:100%}.workspace-focus>.activity-stage>.activity-scene{flex-grow:0}.workspace-focus>.activity-stage>.activity-caption{flex-grow:1}}
+.workspace-focus>.activity-stage{height:100%}.workspace-focus>.activity-stage>.activity-scene{flex-grow:0}.workspace-focus>.activity-stage>.activity-caption{flex-grow:1}
 /* skill depth stage 2 (js/depth_gather.js): the gathering skills' own systems in the same band */
 .dp-tools{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px 8px}
 .dp-tools>.dp-methods{flex:none}
@@ -2040,14 +1837,12 @@ html.short .dp-heist .dp-hn{display:none}
 .dp-gpip{position:absolute;top:-4px;left:-4px;min-width:17px;padding:0 3px;border-radius:8px;background:var(--brass);color:#2a1c10;font:400 var(--fs-tag)/1.15 var(--f-count,var(--f-ui));font-style:normal;text-align:center;pointer-events:none}
 .dp-gline{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px;color:var(--brass)}
 .dp-gline small{flex-basis:100%;color:var(--mute);font-size:var(--fs-tag)}
-@media (max-width:860px){.dp-lt{min-width:96px}.dp-heist .dp-hn{white-space:normal}}
 /* in a skill header the methods sit on one short line: name and its effect side by side */
 .skillhero .depth.in-hero .dp-m{min-height:30px;padding:2px 9px 2px 6px}
 .skillhero .depth.in-hero .dp-m>span{flex-direction:row;align-items:baseline;gap:6px}
 .skillhero .depth.in-hero .dp-chip,.skillhero .depth.in-hero .dp-order{min-height:30px;padding-top:0;padding-bottom:0}
 .skillhero .depth.in-hero .dp-order .dp-face,.skillhero .depth.in-hero .dp-order .dp-ipic,.skillhero .depth.in-hero .dp-order .dp-ipic img{width:24px;height:24px}
 /* on a phone the farm shows its methods with the fields only, as one short button */
-@media (max-width:860px){.farm-estate:not([data-section="fields"]) .dp-farm{display:none}.dp-farm .lw-dd-btn small{display:none}.dp-farm .lw-dd-btn{min-height:32px}}
 /* ---------- the game's dropdown (js/dropdown.js; owner, 29 Nov 2026): a bevel button and a pixel-framed list ---------- */
 .lw-dropdown{position:relative;display:inline-flex}
 .lw-dd-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 8px 3px 7px;text-align:left}
@@ -2067,13 +1862,11 @@ html.short .dp-heist .dp-hn{display:none}
 html.calm .lw-dd-list{animation:none}
 @media (prefers-reduced-motion:reduce){.lw-dd-list{animation:none}.lw-dropdown.open .lw-dd-caret{rotate:none}}
 .dp-order .dp-otxt{display:inline-flex;gap:6px;align-items:baseline;min-width:0}
-@media (max-width:860px){.dp-order{flex-wrap:wrap}}
 .lw-dd-opt.on small{color:inherit;opacity:.85}
-@media (max-width:860px){.dp-farm .dp-m small{display:none}.dp-farm .dp-m{min-height:32px}}
 /* breathing room at the top of a page (owner, 29 Nov 2026: "shop badge is right on top of the area, bit tight. Could be
    slightly less buffer around the menu items at the top"): the panel's heading tab sits inside its frame (above), the
    page buttons are a little slimmer and the row sits closer to the page */
-@media(min-width:861px){#pagebar #subnav .stab{padding-block:3px}#pagebar{margin-bottom:8px}}
+#pagebar #subnav .stab{padding-block:3px}#pagebar{margin-bottom:8px}
 
 /* Smithing's category bar in labelled rows (js/ui_core.js): Smelting / Alloys / Other */
 .recipe-categories.rc-clustered{display:grid!important;grid-template-columns:auto;gap:6px}
@@ -2081,7 +1874,6 @@ html.calm .lw-dd-list{animation:none}
 .rc-clustered .rc-label{font:400 var(--fs-tag)/1 var(--f-ui);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .rc-clustered .rc-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
 .rc-clustered .rc-push{flex:1}
-@media(max-width:860px){.rc-clustered .rc-row{grid-template-columns:1fr;gap:4px}}
 .lw-dd-btn .lw-dd-k{opacity:.75}
 /* each skill's own pieces: a fish's weight, a mark's wariness, rubble, compost and the soil on each plot */
 .dp-pips{display:inline-flex;gap:2px}
@@ -2101,7 +1893,6 @@ html.calm .lw-dd-list{animation:none}
 /* the seed list scrolls inside its own box once there are more seeds than fit (stage 2 hybrids made it long), so the
    farm scene above it and the Replant / Buy seeds controls below never move off screen */
 #view .estate-supplies .seed-choices{max-height:224px;overflow-y:auto;overscroll-behavior:contain;align-content:start}
-@media(max-width:860px){#view .estate-supplies .seed-choices{max-height:max(150px,calc(var(--vh100,100vh) - 600px))}}
 #view .estate-controls .phead>.page-help.in-head{position:static!important;margin:0 0 0 12px!important;display:inline-flex}
 #view .estate-controls .phead:has(>.page-help.in-head)>small{margin-left:auto}
 
@@ -2112,7 +1903,7 @@ html.calm .lw-dd-list{animation:none}
 .combat-equipped h3 { display:flex;align-items:center;justify-content:space-between;gap:8px; }
 .muse-tactic { display:inline-flex;flex:none; }
 .muse-tactic .btn { margin:0;white-space:nowrap; }
-@media(min-width:861px){html.short .combat-equipped h3{justify-content:flex-start;gap:6px}html.short .muse-tactic-label{display:none}html.short .muse-tactic .btn{padding:4px;min-width:30px}}
+html.short .combat-equipped h3{justify-content:flex-start;gap:6px}html.short .muse-tactic-label{display:none}html.short .muse-tactic .btn{padding:4px;min-width:30px}
 
 .muse-companion-row { display:flex; align-items:center; gap:12px; }
 .muse-companion-row p { margin:4px 0; }
@@ -2157,17 +1948,7 @@ html.calm .lw-dd-list{animation:none}
 .first-action .btn{font-size:var(--fs-body)}
 .first-study{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:6px}
 .first-study .btn{min-height:44px}
-@media (max-width:860px){
-  #view .activity-stage>.activity-scene:has(+ .activity-caption .activity-preparation){
-    height:128px;
-    min-height:128px;
-  }
-  #view .activity-caption:has(.activity-preparation){padding-block:8px}
-}
 .dp-farm .first-action{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px}
-@media (max-width:860px){
-  .dp-farm .first-action{margin-block:6px}
-}
 
 .phone-skill-picker button[data-do=pickphoneskill] span{font-size:var(--fs-read)}
 
@@ -2212,10 +1993,6 @@ html.calm .lw-dd-list{animation:none}
 .modal .fguide .gladder li{min-width:0;flex-wrap:wrap;column-gap:6px;row-gap:0}
 .modal .fguide .gladder li small{white-space:normal}
 .modal .fguide .gsec.locked,.modal .fguide .gsec.locked .dim{opacity:1;color:var(--ink)}
-@media (max-width:860px){
-  .modal>.m-card:has(.fguide){width:100%;padding:12px;max-height:calc(var(--vh100,100dvh) - 32px)}
-  .modal>.m-card:has(.fguide)>.m-act{gap:5px}
-}
 
 /* Keep the weapon, training action and XP progress aligned down the fighter column. */
 :root.type-hearthside:not(.type-classic) #view .combat-x .ss-weapon :is(b,small){
@@ -2246,20 +2023,12 @@ html.calm .lw-dd-list{animation:none}
 .magic-heading .magic-tabs,.magic-shortcuts{display:flex;flex-wrap:wrap;gap:6px}
 .magic-heading .magic-tabs .tab{white-space:nowrap;min-height:40px}
 .magic-shortcuts .skill-shop-link{position:static}
-@media(min-width:861px){
   #view .magic-task .magic-body>.activity-workspace{display:grid;grid-template-columns:minmax(285px,.9fr) minmax(0,1.4fr);gap:12px}
   #view .magic-task .activity-stage{display:flex;flex-direction:column;position:static;align-self:start;height:auto;max-height:100%;min-height:0;overflow:hidden}
   #view .magic-task .activity-scene{flex:none;height:168px!important;min-height:168px!important}
   #view .magic-task .activity-caption{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px}
   #view .magic-task .activity-choices{display:flex;flex-direction:column;align-self:start;max-height:100%;min-height:0;overflow:hidden}
   #view .magic-task .activity-choices .illustrated-choices{min-height:0;overflow-y:auto;overscroll-behavior:contain}
-}
-@media(max-width:860px){
-  #view .magic-heading{gap:6px}
-  .magic-heading .magic-tabs{order:1;flex-basis:100%}
-  .magic-heading .magic-tabs .tab{flex:1;justify-content:center;padding-inline:5px}
-  #view .magic-task .activity-scene{height:128px;min-height:128px}
-}
 
 #view .magic-spell-choices .spell>b{font:400 var(--fs-body)/1.12 var(--f-ui)}
 #view .magic-spell-choices .spell:disabled{
@@ -2274,10 +2043,6 @@ html.calm .lw-dd-list{animation:none}
 .modal.op-arrival .story-conversation .story-line{font-size:var(--fs-read);line-height:1.45}
 
 #hud .packchip .pack-label{font:400 var(--fs-meta)/1 var(--f-ui)}
-@media(max-width:860px){
- #hud .packchip{min-height:44px;padding-inline:6px;white-space:nowrap}
- #hud .packchip [data-b="packchip"]{display:none}
-}
 #view .illustrated-card[data-a="fish"] .choice-art{overflow:hidden;align-items:center}
 #view .illustrated-card[data-a="fish"] .choice-art > span{display:grid;place-items:center;height:100%;min-height:0}
 #view .illustrated-card[data-a="fish"] .choice-art img{position:relative;inset:auto}
@@ -2304,7 +2069,6 @@ html.calm .lw-dd-list{animation:none}
 .project-next-material.site-now{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .project-next-material>div{flex:1;min-width:0}
 .project-next-material .route-chip{flex:none}
-@media(min-width:861px){
   #view .activity-stage>.activity-caption{display:flex;flex-direction:column;overflow:hidden;padding:8px 12px}
   .activity-controls{flex:none;display:flex;flex-direction:column}
   .activity-controls>.hunt-track,.activity-controls>.hunt-steps{order:1}
@@ -2387,16 +2151,6 @@ html.calm .lw-dd-list{animation:none}
   .village-scene .site-spot.ps-needs:not(.on) .sm-t{display:none}
   .village-scene .site-spot.ps-needs:is(:hover,:focus-visible) .site-mark{opacity:1}
   .village-scene .site-spot:is(.ps-can,.ps-ready) .site-mark{box-shadow:0 1px 6px #0009}
-}
-@media(max-width:860px){
-  .activity-caption,.activity-controls,.activity-detail{display:flex;flex-direction:column}
-  .activity-controls,.activity-detail{display:contents}
-  .activity-caption>.activity-controls>.activity-actions{order:1}
-  .activity-caption>.activity-detail>:is(.task-summary,.mast-line){order:2}
-  .quest-active-actions{order:1}
-  .project-card:has(>.project-actions){display:flex;flex-direction:column}
-  .project-card>.project-actions{order:1}
-}
 
 
 /* Home's post-Grubnash goals use the current quest and collection records. */
@@ -2405,7 +2159,7 @@ html.calm .lw-dd-list{animation:none}
 .home-board-tracks .btn { justify-content:flex-start; min-width:0; white-space:normal; }
 .decision-deadline { align-self:center; margin-inline-end:auto; font-variant-numeric:tabular-nums; }
 
-@media (min-width: 861px) and (max-height: 780px) {
+@media (max-height: 780px) {
   .wb-digest { gap: 8px; }
   .wb-digest .wb-banner { grid-template-columns: minmax(0,1fr) minmax(0,12rem); gap: 8px 14px; }
   .wb-digest .wb-banner > .wb-status { justify-self: end; }
@@ -2430,8 +2184,8 @@ html.calm .lw-dd-list{animation:none}
 /* compact requirement tiles: the art box matches the 32px picture inside it (the 30px box let it spill by a pixel each side; 4 Dec 2026) */
 .need-tile.compact .nt-art{width:32px;height:32px}
 /* the selected upgrade's cost: named counts, one to a row (requirements are plain named counts; 4 Dec 2026) */
-@media (min-width:861px){#view .shop-task .shop-upgrade-cost .need-tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;width:100%}
-  #view .shop-task .shop-upgrade-cost .need-tile{margin-right:0}}
+#view .shop-task .shop-upgrade-cost .need-tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;width:100%}
+  #view .shop-task .shop-upgrade-cost .need-tile{margin-right:0}
 /* a price on a parchment card reads in the card's ink (gold figures were 1.4:1 on parchment; 4 Dec 2026) */
 :root[data-theme="dark"] #view .illustrated-card .money{color:var(--ctl-ink,#2e1f08)!important}
 /* carved signs (js/carved_signs.js): the workshop's sheet */
@@ -2465,7 +2219,6 @@ html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-
 .cb-auto{justify-self:start}
 .cb-spell b{display:inline-flex;align-items:center;gap:6px}
 #view .combat-abils .cx-art-line.cx-spell.off{opacity:.75}
-@media(max-width:860px){.cb-row{grid-template-columns:1fr}}
 /* the three ladders (js/combat_trials.js): rank cards beside the chosen rank, a warm-up bar, the result's pips */
 .tr-card{min-height:118px}.tr-card .tr-rank{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-tag);color:var(--mute)}.tr-card .tr-teach{color:var(--brass)}
 .tr-card.won .tr-rank{color:var(--good)}.tr-card.locked{filter:grayscale(1);opacity:.7}
@@ -2565,17 +2318,14 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 .decor-card:not(.placed) .hf-art img{opacity:.92}
 .decor-card.here{box-shadow:inset 0 0 0 3px var(--brass)}
 .decor-gap{display:block;width:44px;height:44px;border:3px dashed color-mix(in srgb,currentColor 45%,transparent);border-radius:6px}
-@media (min-width:861px){
   #view>.house-layout>.house-room{display:flex;flex-direction:column;min-height:0;max-height:100%}
   #view:has(.decor-grid)>.house-layout>.house-room{grid-row:1 / 3}
   .room-scene.rs-fittings{--rk:4}
   html:is(.short,.mid-h) .room-scene.rs-fittings{display:none} /* short windows: the fittings' buttons keep the room; the picture is on the Decor tab */
   .house-room>.hfurn-grid{flex:0 1 auto;min-height:0;overflow-y:auto}
   .house-room>.decor-grid{flex:1 1 auto;min-height:0;overflow-y:auto;align-content:start;padding:4px 6px 8px 4px;margin-top:0}
-}
-@media (max-width:860px){.room-scene{--rk:2}}
 /* on the Decor tab the catalogue has the column: the trophy wall waits on the Fittings tab */
-@media (min-width:861px){#view:has(.decor-grid)>:not(.house-layout){display:none!important}}
+#view:has(.decor-grid)>:not(.house-layout){display:none!important}
 .col-sub{margin:14px 0 8px;font-size:var(--fs-h3);font-family:var(--f-head,inherit);font-weight:400}
 /* market day on Home: a tag on the room's picture (js/market_day.js) */
 .home-scene>.market-tag{position:absolute;right:12px;bottom:12px;min-height:32px}
@@ -2585,7 +2335,6 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 /* This fight's foe card fits its row (audit, 5 Dec 2026: the chips and drops were cut off at 1920 x 1080 and
    1366 x 768): who it is on the left, how it fights and what it drops beside it. On narrower or short windows the
    next boss leaves the row while a fight runs (it is back as soon as the fight ends). */
-@media (min-width:861px){
 #view .cw-fighting .cw-next-body>.cw-foe{display:grid!important;grid-template-columns:minmax(190px,.8fr) minmax(0,1.2fr);grid-template-rows:auto auto 1fr;column-gap:12px;row-gap:6px;align-content:start}
 #view .cw-fighting .cw-next-body>.cw-foe>.cw-foe-h{grid-column:1!important;grid-row:1/4!important;align-self:start}
 #view .cw-fighting .cw-next-body>.cw-foe>.cw-chips{grid-column:2!important;grid-row:1!important;gap:4px}
@@ -2595,7 +2344,6 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 /* (the boss card stays in the fight row on smaller windows: the foe card now sits on the stage, 6 Dec 2026) */
 #view .combat-x.cw-fighting .combat-hud>.cw-next{padding:8px 12px!important;gap:4px!important}
 #view .combat-x.cw-fighting .combat-hud>.cw-next .kit-head{min-height:24px}
-}
 #view .cw-fighting .cw-foe .cw-chip .ic{width:16px!important;height:16px!important}
 /* the foe card sits on parchment: its chips are a faint ink tint with dark ink labels, unknown drops a tan slot cell
    with dark ink (the oak-toned fills left the labels at 2.2:1 and the "?" at 1.1:1) */
@@ -2608,21 +2356,14 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
    goes, phones keep it */
 #topnav .tnav-pack .tnav-n{font:600 var(--fs-tag)/1 var(--f-body);opacity:.85;margin-left:2px}
 #topnav .tnav-pack.full .tnav-n,#topnav .tnav-pack.near .tnav-n{color:var(--bad);opacity:1}
-@media(min-width:861px){#hud .h-btns .packchip{display:none}}
+#hud .h-btns .packchip{display:none}
 
 /* Beastmastery on desktop: the help button sits at the right end of the Ranch / Capture tab row, so the taller
    companion panel (5 Dec 2026, larger control lettering) never pushes it below a 720px window */
-@media (min-width:861px){
   #view:has(>.ranch-layout){position:relative}
   #view:has(>.ranch-layout)>.page-help{position:absolute;top:0;right:0;margin:0;z-index:2}
-}
 /* phones: an empty pen lays its picture beside its words (it was a tall card of mostly air), so the pasture keeps its
    last pen inside the panel with the larger control lettering (5 Dec 2026) */
-@media(max-width:860px){
-  #view .estate-pasture .pen.emptypen{display:grid!important;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;min-height:0!important;height:auto!important;text-align:left;grid-column:1/-1;max-height:none!important}
-  #view .estate-pasture>.pens{grid-auto-rows:auto!important}
-  #view .estate-pasture .pen.emptypen>:first-child{grid-row:1/3}
-}
 
 /* The restoration card, kept short (owner, 6 Dec 2026): place and state, a line of story, the benefit, a row per
    thing it needs with its count and Deliver, then the actions, which never scroll away. */
@@ -2673,7 +2414,6 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 .fv-step p{margin:0;font:400 var(--fs-read)/1.35 var(--f-body);color:#2a1a0c}
 .fv-step.fv-try{background:#d9ecc8}
 .fv-step.fv-try .fv-n{background:#2f5a24}
-@media (max-width:860px){.fv-steps{grid-template-columns:1fr}.fv-step{grid-template-columns:76px 1fr;justify-items:start;text-align:left;padding:12px 12px 12px 44px}}
 
 /* the foe card on the stage (owner, 6 Dec 2026: "nice and simple ... nearer the creature itself"): a parchment tag hung
    under the creature's health bar, two rows: how its damage meets yours, then its speed, biggest hit and drops */
@@ -2725,7 +2465,6 @@ html.short #view .combat-d .encounter-arena>.side>.cw-foe{top:-6px;padding:6px 8
 /* ---------- Combat: the fighter's journal (owner, 7 Dec 2026, option 3): docked beside the fight on wide pages, sliding
    out over the stage on laptops (js/combat_journal.js); abilities, food and the next fight under the stage; the area's
    creatures across the header in a fight; weak spots shown where they can be used ---------- */
-@media (min-width:861px){
 #view .combat-x.cwj{position:relative}
 #view .combat-x.cwj>.combat-targets{gap:8px}
 #view .combat-x.cwj .cwj-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
@@ -2788,16 +2527,12 @@ html.calm #view .combat-x.cwj.cwj-slide>.combat-targets{transition:none}
 .cw-foe .cw-weak{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
 .cw-foe .cw-weak>span{font-size:var(--fs-meta)}
 .cw-peek-close{margin-left:auto}
-}
-@media (min-width:861px){
 #view .combat-x.cwj:not(.cwj-slide){grid-template-columns:300px minmax(0,1fr)!important}
 .cwj-wpn-n{overflow:hidden}
 #view .combat-x.cwj .cx-head>.cx-title{flex:none}
 #view .combat-x.cwj .cx-head:has(.cwj-strip)>.cx-title .lvchip{display:none}
 #view .combat-x.cwj .cw-next .kit-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #view .combat-x.cwj .combat-hud>.combat-abils .kit-head>.linkish:not(.cx-art){margin-left:auto}
-}
-@media (min-width:861px){
 /* laptops: the stage has the page's width, so the header stays one row; the reference buttons show their icons */
 html #view .combat-x.cwj.cwj-slide.cw-fighting .cx-head,html #view .combat-x.cwj.cwj-slide .cx-head{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px!important;row-gap:0!important}
 #view .combat-x.cwj.cwj-slide .cx-head>*{grid-column:auto!important;grid-row:auto!important}
@@ -2809,9 +2544,7 @@ html #view .combat-x.cwj.cwj-slide.cw-fighting .cx-head,html #view .combat-x.cwj
 #view .combat-x.cwj.cwj-slide .cx-title{min-width:0}
 #view .combat-x.cwj.cwj-slide .cx-head:has(.cwj-strip)>.cx-title{max-width:200px}
 #view .combat-x.cwj.cwj-slide .cx-title small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-}
-@media (min-width:861px){html.short #view .combat-x.cwj .combat-abils .cb-open .muse-tactic-label{display:inline}}
-@media (min-width:861px){
+html.short #view .combat-x.cwj .combat-abils .cb-open .muse-tactic-label{display:inline}
 /* in the journal the doll has its own tab, so it keeps its full size at every window height */
 html #view .combat-x.cwj .cwj-pane .combat-equipped{padding:10px!important;height:auto!important;overflow:visible}
 html #view .combat-x.cwj .cwj-pane .combat-equipped>.combat-equipped-grid{min-height:0}
@@ -2825,14 +2558,10 @@ html #view .combat-x.cwj .cwj-pane .combat-equipped-totals{position:static!impor
 /* a header that cannot fit the creature strip shows its reference buttons as icons */
 html #view .combat-x.cwj.cwj-tight .cx-tools .btn:not(.cwj-toggle) .cx-tl{display:none}
 html #view .combat-x.cwj.cwj-tight .cx-tools .btn:not(.cwj-toggle){padding-inline:8px;min-width:44px;justify-content:center}
-}
-@media (min-width:861px){html #view .combat-x.cwj .cwj-pane .combat-equipped>.combat-equipped-grid{height:auto!important;flex:none!important;display:block!important;container-type:normal!important}}
-@media (min-width:861px){
+html #view .combat-x.cwj .cwj-pane .combat-equipped>.combat-equipped-grid{height:auto!important;flex:none!important;display:block!important;container-type:normal!important}
 html #view .combat-x.cwj .cwj-pane .combat-equipped-totals i{display:inline!important}
 .cwj-mon.cwj-where .ic{width:32px!important;height:32px!important}
 .cwj-mon.cwj-where{background:var(--stone,#cfc8b8)}
-}
-@media (min-width:861px){
 /* step 2 and 3 of fitting the strip: the small "Fighting · area" line goes (the strip is the area), then the strip
    takes a row of its own */
 html #view .combat-x.cwj.cwj-tight2 .cx-head:has(.cwj-strip)>.cx-title small{display:none}html #view .combat-x.cwj.cwj-tight2 .cx-head:has(.cwj-strip)>.cx-title .cx-area{display:none}
@@ -2841,12 +2570,9 @@ html #view .combat-x.cwj.cwj-wrap .cwj-strip{order:9;flex:1 0 100%}
 /* Where to fight over a running fight: the fight's own words and fighters stay under it */
 #view .encounter-arena.cw-peeking>.cw-window{z-index:40;background:var(--panel);inset:0}
 #view .encounter-arena.cw-peeking>:not(.cw-window){visibility:hidden}
-}
-@media (min-width:861px){
 html #view .combat-x.cwj .cwj-pane>.style-strip{flex:none!important;height:auto!important;min-height:0!important;justify-content:flex-start!important;margin:0!important}
 html #view .combat-x.cwj .cwj-pane>.style-strip>.cx-stats{margin:0!important}
 html #view .combat-x.cwj .cwj-pane>.style-strip .ss-hp{min-height:0!important}
-}
 /* the livestock market scrolls inside its panel on short windows (Rubik's wider captions made its rows taller) */
 #view .estate-supplies>#livestock-market{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 /* Visual sweep (7 Dec 2026): in the Hero page's narrow Equipment column the four gear bonuses lost the ends of their
@@ -2862,7 +2588,7 @@ html #view .combat-x.cwj .cwj-pane>.style-strip .ss-hp{min-height:0!important}
 #view .plots .plot .pspr{flex:none;height:64px!important;display:grid;place-items:end center;overflow:visible}
 /* the plot shows its crop at the one card picture size, 64 px (owner, 11 Dec 2026: the potato was still the small drawing) */
 html:root #view .plots .plot .pspr img{width:64px!important;height:64px!important;max-width:none!important;max-height:none!important}
-@media(min-width:861px){html:root #view .estate-fields>.plots{grid-auto-rows:150px!important}html:root #view .estate-fields>.plots .plot{height:auto!important;min-height:0!important;max-height:none!important}}
+html:root #view .estate-fields>.plots{grid-auto-rows:150px!important}html:root #view .estate-fields>.plots .plot{height:auto!important;min-height:0!important;max-height:none!important}
 #view .plots .plot.empty{opacity:1}
 #view .plots .plot.empty>:is(b,.pbar){display:none}
 #view .plots .plot .plot-act.plant{background:var(--go);border-color:var(--go);color:var(--go-ink)}
@@ -2880,7 +2606,6 @@ html:root #view .plots .plot .pspr img{width:64px!important;height:64px!importan
 #view .choice-art img.card-fill{image-rendering:pixelated;flex-shrink:0;max-width:none;max-height:none}
 /* Home on desktop (owner, 7 Dec 2026: "tighten those spaces or make others bigger"): the room is a fixed picture with
    hotspots to its edges, so the cards keep their own column beside it, stacked from the top in their own order */
-@media (min-width:861px){
  #view .home-glance{grid-template-columns:minmax(0,1fr) minmax(340px,420px);grid-template-rows:repeat(6,auto) 1fr;row-gap:10px;column-gap:12px}
  #view .home-glance>.home-scene{grid-column:1;grid-row:1/-1}
  #view .home-glance>:not(.home-scene){grid-column:2}
@@ -2890,7 +2615,6 @@ html:root #view .plots .plot .pspr img{width:64px!important;height:64px!importan
  #view .home-glance>:not(.home-scene):nth-child(5){grid-row:4}
  #view .home-glance>:not(.home-scene):nth-child(6){grid-row:5}
  #view .home-glance>:not(.home-scene):nth-child(7){grid-row:6}
-}
 /* Where to fight (owner, 7 Dec 2026: "tighten those spaces or make others bigger"): where the stage has the height,
    each place's creatures sit three to a row at 96 px (3x their drawing) and fill the stage, in place of one row of
    64 px portraits over an empty band. Short windows keep the compact rows. */
@@ -2992,23 +2716,19 @@ html.calm #view .combat-abils .cx-spell.cx-cast{box-shadow:0 0 0 2px #22262b,0 3
 /* the animals are pictures that answer a click, not painted buttons: in the journal layer, whose important rules
    paint every button (css/journal.css is declared first, so its !important wins over unlayered ones) */
 @layer journal{html:root:root:root:root body #view .yard .yard-scene button.farm-an[data-i],html:root:root:root:root body #view .yard .yard-scene button.farm-an[data-i]:is(:hover,:active,:focus,[aria-pressed]){position:absolute;outline-offset:2px;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;min-width:0!important;min-height:0!important;cursor:pointer;line-height:0;z-index:30;translate:none!important}}
-@media (max-width:860px){#view .yard{padding:6px;gap:4px}#view .yard-foot{gap:4px 8px}}
 /* at the enlarged interface sizes the top bar's groups sit 6px apart and the name block narrows, so the centred signboard
    keeps its room beside the help button; under 1300 page px (a small laptop at Larger or Largest) the name block goes
    and the portrait stands for the hero (wrap sweep, 12 Dec 2026: Home was cut to "ome" at Largest on a 1366 x 768 laptop) */
-@media (min-width:861px){
   html.ui-enlarged body #hud.hud{column-gap:6px!important}
   html.ui-enlarged body #hud .h-name{width:128px!important;flex:0 0 128px!important}
   html.ui-enlarged.lw-1300 body #hud .h-name{display:none!important}
-}
 /* the shop's one switch keeps its words on one line (wrap sweep, 12 Dec 2026) */
-@media (min-width:861px){#view .filter-toggle.shop-hide-locked{white-space:nowrap;flex:none}}
+#view .filter-toggle.shop-hide-locked{white-space:nowrap;flex:none}
 /* the slide-out's Your fighter button keeps a gap between its bag and its words (wrap sweep, 12 Dec 2026) */
 html #view .combat-x .cx-tools .btn.cwj-toggle{gap:6px}
 /* short windows at the enlarged Interface sizes: the challenges panel packs its mini-bosses into rows (picture, name and
    level, the button) and the boss card and page heading tighten, so the stage above keeps room for every creature in
    Where to fight (owner, 12 Dec 2026: the portraits were cut off at Largest on a 1366 x 768 laptop) */
-@media (min-width:861px){
   html.short.ui-enlarged #view .combat-x:not(.cw-fighting) .wh-minis{grid-template-columns:minmax(0,1fr);gap:4px}
   html.short.ui-enlarged #view .combat-x:not(.cw-fighting) .wh-mini{grid-template-columns:32px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:8px;row-gap:0;padding:4px 6px;align-items:center;justify-items:start;text-align:left}
   html.short.ui-enlarged #view .combat-x:not(.cw-fighting) .wh-mini .wh-mini-art{grid-column:1;grid-row:1/3}
@@ -3036,15 +2756,12 @@ html #view .combat-x .cx-tools .btn.cwj-toggle{gap:6px}
   html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply)>.cw-selection{grid-row:3}
   html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply):has(>.wanted-strip)>.cw-selection{grid-column:1}
   html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply)>.wanted-strip{grid-row:3;grid-column:2/4}
-}
 /* the practice yards on short windows at Largest lay out like Fishing: the details take the wide column and the scene the
    side one, cropped at its own pixel size (owner, 12 Dec 2026: the Practise button was cut off on 1366 x 768 and
    1280 x 800 laptops); in the journal layer, whose !important rules set these columns */
-@layer journal{@media (min-width:861px){
-  html.short.ui-largest #view .task-panel:not(.lr-flow) .activity-stage:has(>.activity-scene.drill){grid-template-columns:minmax(0,1fr) minmax(0,min(300px,38%))!important}
+@layer journal{  html.short.ui-largest #view .task-panel:not(.lr-flow) .activity-stage:has(>.activity-scene.drill){grid-template-columns:minmax(0,1fr) minmax(0,min(300px,38%))!important}
   html.short.ui-largest #view .task-panel:not(.lr-flow) .activity-stage:has(>.activity-scene.drill)>.activity-caption{grid-column:1!important;grid-row:1/-1!important}
-  html.short.ui-largest #view .task-panel:not(.lr-flow) .activity-stage:has(>.activity-scene.drill)>.activity-scene{grid-column:2!important;grid-row:1!important;width:100%!important;max-width:300px!important}
-}}
+  html.short.ui-largest #view .task-panel:not(.lr-flow) .activity-stage:has(>.activity-scene.drill)>.activity-scene{grid-column:2!important;grid-row:1!important;width:100%!important;max-width:300px!important}}
 /* a chip that reads as a sentence, its picture after the words: "Rare find: Petrified old-tree heart [picture]" (owner, 12 Dec 2026) */
 :root .dp-chip:has(>.dp-text){padding:2px 4px 2px 8px}
 :root .dp-chip .dp-text{white-space:nowrap;color:var(--ink)}
@@ -3111,11 +2828,8 @@ html:is(.short,.lw-1600) .house-scene{--hk:3}
 .house-card .btnrow{align-items:center;gap:12px}
 .hc-why{color:var(--mute);font-size:var(--fs-meta)}
 .village-scene .house-spot.full{box-shadow:0 0 18px 3px color-mix(in srgb,var(--brass,#c8a04a) 55%,transparent)}
-@media (min-width:861px){
   #app>main>#view:has(> .houses-layout){display:grid!important;grid-template-rows:minmax(0,1fr)}
   #view>.houses-layout{height:100%}
-}
-@media (max-width:860px){.houses-layout{grid-template-columns:minmax(0,1fr)}}
 /* skill depth: an open system's first-use guide and the one waiting on it (js/depth_stages.js, 13 Dec 2026) */
 .dp-guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex:1 1 100%;min-width:0;padding:6px 10px;margin-bottom:6px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 16%,rgba(0,0,0,.22));color:var(--ink)}
 .dp-guide .dp-face{width:32px;height:32px;flex:none;image-rendering:pixelated}
@@ -3179,7 +2893,6 @@ html.calm #view .rm-drawer{transition:none}
 .rm-flash{outline:3px solid var(--nav-on)!important;outline-offset:2px}
 html:not(.calm) .rm-flash{animation:rm-flash .5s ease-out 3}
 @keyframes rm-flash{50%{outline-color:transparent}}
-@media (max-width:860px){#view .rm-drawer{position:fixed;inset:8px;overflow:auto}.rm-body{grid-template-columns:1fr}.rm-road{grid-template-columns:1fr!important}.rm-road>*{grid-row:auto!important;grid-column:auto!important}.rm-path{display:none}}
 /* Champions (13 Dec 2026; js/champions.js): a button on its area's card in Where to fight, a medal on the road map,
    a keepsake on its field guide page */
 #view .cw-area-h>.cw-area-choice{flex:1 1 auto;width:auto}
@@ -3282,7 +2995,6 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
 /* Home on desktop (owner, 18 Dec 2026: "expand the space making it fit the full-width of the space"): the room spans the
    page and the goal is a note pinned over its top right (the running task and any decision waiting under it); Step
    outside moves to the room's top left. Phones keep the cards under the room. */
-@media (min-width:861px){
  #view .home-glance{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%;min-height:420px} /* the page's own height, so the shell above (quest row, tabs) never pushes the room off the window */
  #view .home-glance>.home-scene{grid-column:1;grid-row:1;height:100%;align-self:stretch}
  #view .home-glance>.home-pins.home-pins:nth-child(n){grid-column:1;grid-row:1;justify-self:end;align-self:start;z-index:7;width:min(460px,40%);margin:16px 18px 0 0;display:grid;gap:10px;padding:10px 8px 14px}
@@ -3292,13 +3004,11 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
  #view .home-glance>.home-tray.home-tray:nth-child(n){grid-column:1;grid-row:1;justify-self:start;align-self:start;z-index:7;margin:12px 0 0 214px;display:flex;gap:10px;align-items:start;max-width:calc(60% - 214px)}
  #view .home-tray>*{min-width:0}
  #view .home-tray .home-state{min-height:48px;padding:6px 12px}
-}
 /* the room is a whole-number picture: where the window leaves a margin round it, the margin is the room's own dark */
 .home-scene>.hearth{background:#241a12;border-radius:inherit}
 
 /* the Goal Board note is compact (owner, 18 Dec 2026): the suggestion on the left, the pinned and long-term tracks on
    the right, so the note sits above the coat pegs, the nook and the kitchen shelves instead of over them */
-@media (min-width:861px){
  #view .home-glance>.home-pins.is-board.is-board:nth-child(n){width:min(660px,52%)}
  #view .home-next.is-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:6px;align-items:start}
  #view .home-next.is-board>h2{grid-column:1/-1;justify-self:start;margin:0}
@@ -3309,7 +3019,6 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
     the tools over the window stay in view; it runs down over the plate shelf instead */
  html.lw-1800 #view .home-glance>.home-pins.is-board.is-board:nth-child(n){width:360px}
  html.lw-1800 #view .home-next.is-board{grid-template-columns:minmax(0,1fr)}
-}
 
 /* Home's one concrete step (owner, 19 Dec 2026, polish sweep): a label, the step, one line on why it matters, then the
    action and "Something else" */
@@ -3318,7 +3027,6 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
 #view .home-next .home-why{margin:2px 0 4px;font:400 var(--fs-read)/1.35 'Rubik',sans-serif;color:#3a2a18}
 #view .home-next .home-sugg>.btnrow .btn{white-space:nowrap}
 /* the board's tracks sit beneath the step (owner, 19 Dec 2026), side by side where the note is wide */
-@media (min-width:861px){
  #view .home-next.is-board.is-board{grid-template-columns:minmax(0,1fr)}
  #view .home-next.is-board>.home-board-tracks.home-board-tracks{grid-template-columns:minmax(0,1fr);border-top:1px solid #d9c9a6;padding-top:8px}
  #view .home-next.is-board>.home-board-tracks>div{display:flex;align-items:center;gap:8px}
@@ -3331,7 +3039,6 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
  #view .home-next.is-board .home-long .lw-dd-k{display:none}
  html.lw-1800 #view .home-next .home-sugg>.btnrow{flex-wrap:wrap}
  html:not(.lw-1800) #view .home-next.is-board>.home-board-tracks .btn{flex:none;white-space:nowrap}
-}
 
 /* Screen-pixel sharpness (owner, 18 Dec 2026, Pass 3: "Old icons, kept sharp"; js/icon_sharp.js): the top bar's and
    rail's icons are a layer over their box, painted at whole screen pixels; the box keeps its size */

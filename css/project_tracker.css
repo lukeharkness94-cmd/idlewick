@@ -111,11 +111,6 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root[data-project-tracker][data-project-tracker] #pagebar:not(:empty){padding:6px!important}
 :root[data-project-tracker][data-project-tracker] .rw-search{gap:var(--ctl-gap,8px)!important}
 /* Phones (not in the reference): the strip wraps so its materials keep their names and the action stays on screen. */
-@media(max-width:860px){
-:root[data-project-tracker][data-project-tracker] #rw-strip{flex-wrap:wrap;row-gap:6px}
-:root[data-project-tracker][data-project-tracker] #rw-strip .rw-need{flex:1 1 40%!important;max-width:none}
-:root[data-project-tracker][data-project-tracker] #rw-strip .rw-open{flex:1 1 100%!important;justify-content:center;margin-left:0!important}
-}
 }
 
 /* the need itself is the route (18 Dec 2026): same tile as before, a hover ring says it can be clicked */

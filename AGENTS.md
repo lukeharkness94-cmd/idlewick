@@ -47,7 +47,7 @@ dated line to the history file.
   playtests (docs/playtest-plan.md); say which you ran and what they can't tell you.
 - **Visual changes are delivered with before-and-after screenshots** of the actual game at matching viewports and fixtures (owner, 16 Dec 2026). Inspect both yourself, naming any
   test fixture (granted levels, coins, items). Design the game for desktop and laptop only (owner, 11 Dec 2026:
-  "STOP adjusting for phones. We're no longer working for mobile phones"): make no phone adjustments or phone rules, visual checks use desktop and laptop sizes, and a test's failing phone-size check is removed
+  "STOP adjusting for phones. We're no longer working for mobile phones"): make no phone adjustments or phone rules (the stylesheets have no rules for windows 900 px wide or narrower, and none wrapped in `min-width: 861px`; owner, 20 Dec 2026), visual checks use desktop and laptop sizes, and a test's failing phone-size check is removed
   rather than fixed. Design and check first at 1920 × 1080 and larger (owner, 12 Dec 2026: "We should be prioritising
   1920x1080 and above screens. They're the most common"), then QHD 2560 × 1440; laptop windows only need to stay
   usable, with nothing you act on cut off, down to a Retina Mac's 1440 × 900. 1280 × 720 is no longer a target (owner, 19 Dec
@@ -505,7 +505,7 @@ dated line to the history file.
   720 tops out at Larger). A step that would look the same as its neighbour on the window is greyed out with a one-line reason (`DQ.zoomFor`). Every step holds there without two-line labels, clipping or overflow
   (`UISCALE=1.3 node scripts/audit-overflow.cjs`, `audit-wrap.cjs`). The workspace and rail adapt
   with `html.lw-1600` / `html.lw-1300` / `html.short` (page height under 1000) / `html.mid-h` (1000–1060) instead of smaller text. Use `--vh`/`--vh100`/`--vw100`, never raw
-  vh/vw, and `DQ.toPage()` for screen-to-page coordinates. Phones (≤ 860px) stay responsive at 100%.
+  vh/vw, and `DQ.toPage()` for screen-to-page coordinates. The CSS has no phone layout (polish sweep step 4).
 - **Title screen** (owner, 19 Dec 2026, polish sweep concept B; css/journal.css): no card. The game's name, pale
   and large with a glowing candle, stands over the darkened, vignetted town with the line under it; Continue is the green
   way in when there is a save (New game a pale outline beside it), otherwise New game is green. The title's buttons are
