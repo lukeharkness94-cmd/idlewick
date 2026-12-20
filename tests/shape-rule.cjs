@@ -38,7 +38,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
 const ALLOW_CLICK = ['.site-spot', '.tc-room', '.hearth-spot', 'svg', '.encounter-arena #av-foe', '.task-summary .sk-goal', '.rw-search', '.rw-skillname', '.lr-flow .illustrated-card.locked', '.rw-uses', '.skill-route', '.need-link', '.ys-hit'];
 /* - .bar: progress bars are drawn pixel GUI pieces (a trough with brass end caps, owner's reference GUI, 28 Nov 2026) */
 const ALLOW_FLAT = ['.bar', 'svg', '.tc-room', '.pen-bowl', '.pen-flag', '.pen-sign', '.work-atmosphere', '.tower-cutaway', '.combat-projectile', '#title', '#nowcard .now', '.rw-progress', '.rw-uses'];
-/* the menus you navigate with keep their outline (css/shape.css lists the same) */
+/* the menus you navigate with keep their outline (css/hearthside.css lists the same) */
 const NAV = '#topnav .tnav,#pagebar button,#pagebar [data-do],#combatnav button,#combatnav [data-do],#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,#hud .packchip,#hud .h-hero,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]';
 const problems = [];
 /* panels carry the pixel frame (a rim and bevel in box-shadow) */

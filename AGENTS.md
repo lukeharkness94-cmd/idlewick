@@ -230,7 +230,7 @@ dated line to the history file.
 - **Activity backdrops**: each activity shows a close-up district (`districtFor`, 240 × 100) at 3× with the 3× hero
   (72 × 96) and target on one ground line; on windows with the height for it (owner, 12 Dec 2026: "Do the rearrange with the scene full-width on
   top") the scene runs the chosen task's panel's full width above its details, the district in the middle, its sides the
-  district mirrored and the frame above it the district's own sky, nothing redrawn or scaled (css/shape.css, end); the 17 skill workplaces are in skill_backdrops.js. Any new activity kind or
+  district mirrored and the frame above it the district's own sky, nothing redrawn or scaled (css/hearthside.css, end of the former shape.css); the 17 skill workplaces are in skill_backdrops.js. Any new activity kind or
   recipe skill needs a district. Districts and backdrops pass through the one dusk grade (`A.dusk`, pixelart.js) so
   the scenery sits under the dark frames; heroes, targets and creatures are never graded. **Skill realism** (owner, 27 Nov; `js/work_rig.js`, docs/skill-realism.md): at work
   (and before Start, standing ready at the spot in the rig's rest pose, tool lowered, breathing and blinking, still and
@@ -283,7 +283,7 @@ dated line to the history file.
   visible under 14px and nothing in Jersey 15 under 18px; no literal px font size in css/; drawn lettering (canvas) and
   window-scaled sizes (clamp, calc) sit outside it (`tests/type-scale.cjs`).
   **One size per kind of text** (owner, 12 Dec 2026: "apply a more logical font sizing to everything. Some look large,
-  some look small"; css/shape.css, Logical type): the page ribbon is Jersey 20; a panel heading, and the selected
+  some look small"; css/hearthside.css, Logical type): the page ribbon is Jersey 20; a panel heading, and the selected
   thing's name heading its detail panel, Jersey 24 in its own case, never capitals; a section label is Rubik 14 in
   capitals, on its own line (one that goes with the ribbon sits above it, never against it); a card's name is Rubik 16
   semibold and its caption 14; facts about the selected thing (what it gives and takes, how far along it is) are 16.
@@ -523,7 +523,7 @@ dated line to the history file.
   don't need skills at the top on desktop, we do need shop though"); phones keep Home, Skills, Quests, Town, Journal
   in the bottom bar. On desktop the six sit centred in a slim top bar (64 design px; owner, 7 Dec 2026: the top menu stays at the
   top): plain icon-and-word links with no chrome, 32px icons, the page you're on marked by a brass underline; the HUD's other parts keep their
-  places (css/shape.css, Materials by role). Every Journal tab has its own icon (guide, chest, trophy, museum, levels, medal, story); `js/shell.js` `HUBS`/`TOP`/`TOP_DESK`, with old ids (world, village, shop, guide) redirected. Hero is the
+  places (css/hearthside.css, Materials by role). Every Journal tab has its own icon (guide, chest, trophy, museum, levels, medal, story); `js/shell.js` `HUBS`/`TOP`/`TOP_DESK`, with old ids (world, village, shop, guide) redirected. Hero is the
   portrait: backpack and equipment, tools, bank, settings. Exploration sits with the skills. A menu shows a dot only for
   something to do now (a quest to hand in, a site to finish, a crop to pick, a decision waiting), never a number. Phones
   use the same five in the bottom bar and a header of portrait, coins and bell. The 236px left rail holds the Now card (current task, Stop/Retreat, "then …" for the
@@ -597,7 +597,7 @@ dated line to the history file.
   thing to do in it), then the thing happening with its options. An activity page is a list of rows beside one panel
   that holds the scene (one height for every work scene, gathering, recipe, thieving, hunting, capture, athletics and the practice yards alike,
   about 360 px at 1920 × 1080, at its existing pixel scale on the ground line, a taller building cropped at its roof;
-  css/review_consistency.css, owner 16 and 19 Dec 2026), what it produces, and to its right the name,
+  css/hearthside.css, owner 16 and 19 Dec 2026), what it produces, and to its right the name,
   progress, the main action and the selected task's numbers, method, field guide and uses. Panels stop after their
   contents so the live backdrop shows below; no empty column. Shop, Quests and Backpack keep their cards and grids.
 - **Choice rows** on activity pages show the picture, the name, one short caption and one state. A card says what its thing does before you have ever made or caught it (owner, 4 Dec): food shows "+N HP", a raw catch "Cooked: +N HP" (`UI.effectShort`). On every activity page, choices you can use
@@ -1164,7 +1164,7 @@ dated line to the history file.
   together or not at all. A grip heals in ordinary fights (`D.GRIPS`: oak 1 HP every 5 wins up to elder 3 every 3,
   never above full, `S.grip`); the finish is +5% combat XP in ordinary fights. Neither adds damage or works against a
   boss, mini-boss, tower or champion. A shop's weapon links to its recipe.
-- **The forge** (owner, 18 Dec 2026; `js/forge.js`, the forge block in css/review_consistency.css): Smithing's first
+- **The forge** (owner, 18 Dec 2026; `js/forge.js`, the forge block in css/hearthside.css): Smithing's first
   column has a Forge category ("Your own") beside the plain recipes, which stay for batches. Its list picks the kind
   (sword, dagger, warhammer, knives, axe, pickaxe); the bench is a big anvil, no hero, at a whole-number scale with the
   piece's shadow on it: the top half picks the blade's or head's metal, the bottom half the handle's wood. The card

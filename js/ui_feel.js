@@ -2,7 +2,7 @@
    that make games feel more polished ... Let's do all 15"). Presentation only: nothing here changes a rule, a price, a
    reward or a save other than the one Settings switch it adds (settings.quillCursor).
    1. Buttons that press: a control sinks a pixel and its shadow softens while held, then springs back. A drag or a
-      scroll lets go of it at once. Enter and Space press too. (css/shape.css, "press")
+      scroll lets go of it at once. Enter and Space press too. (css/hearthside.css, "press")
    2. Gathered items fly to the backpack: work that yields items (logs, ore, fish, crafted output, hunting catches)
       sends a small copy of the item from the work scene to the backpack chip (the Hero portrait on phones), which gulps.
       At most one flight every 0.6 s; a burst merges into the next flight. Never in simulations or forecasts.

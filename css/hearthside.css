@@ -3210,3 +3210,988 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 .rig-fish .float-down::before,.rig-fish .float-down::after {content:"";position:absolute}
 .rig-fish .float-down::before {left:1px;top:-17px;width:1px;height:21px;background:#f4f0e0}
 .rig-fish .float-down::after {left:-1px;top:calc(-5px + var(--dip));width:5px;height:5px;background:#df4638;border-bottom:3px solid #fff6d4}
+
+/* ---- formerly css/shape.css ---- */
+/* ===================== Shape rule (owner, 26 Nov 2026) =====================
+   One shape for everything you can click; a line only round the menus you navigate with.
+   - Navigation (top-menu entries and the HUD buttons beside them, page tabs, tab rows, rail rows) floats like every
+     control; the page you're on is a warm brass button (--nav-on) with a soft glow.
+   - Every other control (buttons, choice cards, item tiles, slots, quest rows, clickable portraits, chips that act, a
+     toggle's outer button): the same 8px rectangle with no outline, floating on a raised fill (--act-fill) with a soft
+     shadow (--act-lift) that lifts on hover; states change the fill (selected brass, ready green, warning, danger).
+   - Not clickable: panels are soft fills with a 12px corner (--r-panel) and no border; labels, chips, badges, counts,
+     tags and status pills are flat tinted fills with a 4px corner (--r-info) and no border.
+   - Circles only for round things you don't click: progress pips and dots, notification dots. Bars keep 2-3px.
+   Linked last (after hearthside.css). Everything sits in one cascade layer: an !important declaration in a layer beats
+   every unlayered !important, so the rule holds whatever the older sheets set, without enumerating their selectors.
+   Inside the layer every declaration must be !important: a plain one loses to any unlayered rule.
+   Exceptions: hotspots drawn on the pixel scenes (village site spots, the tower cutaway's rooms, the SVG map) keep the
+   scene's own look; images that act float on a backdrop instead of taking a border, so their art keeps its scale.
+   tests/shape-rule.cjs checks the main pages in both themes. */
+:root{--r-act:8px;--r-panel:12px;--r-info:4px;--act-w:2px;
+  --act-lift:0 1px 2px rgba(0,0,0,.35),0 4px 10px -6px rgba(0,0,0,.65);--act-lift-hi:0 2px 4px rgba(0,0,0,.4),0 9px 18px -8px rgba(0,0,0,.7)}
+
+@layer shape {
+  /* ---------- not clickable: panels are soft fills, 12px, no border ---------- */
+  :is(.panel,.sidebar,.hud,.m-card,.now,.now-card,.now-empty,.qlayout,.ach,.col-row,.tech,.tech-family,.cw-area,.cw-window,
+      .toolrow,.mast-line,.item-uses,.estate-fields,.proj-line,.ranch-board,.bossrow,.explore-left,.ench-row,.cmp,.ready-line,
+      .tc-building,.bonuses>div,.aslot,.seg,.guide-ladder>li,.hunt-steps>span){
+    border-color:transparent!important}
+  :where(#tip){border-color:transparent!important}
+  :is(.panel,.sidebar,.m-card,.now,.qlayout,.ach,.col-row,.tech,.tech-family,.cw-area,.cw-window,.estate-fields,.proj-line,
+      .ranch-board,.explore-left,.ench-row,.aslot){border-radius:var(--r-panel)!important}
+  #hud.panel{border-radius:var(--r-panel)!important}
+  /* a panel you can click is a control: the 8px corner */
+  :is(button,[data-do]).panel{border-radius:var(--r-act)!important}
+  /* empty equipment places on Hero are not clickable: a flat tinted place, no dashed outline */
+  .eq.empty:not(button,[data-do]){border-color:transparent!important;background:var(--info-fill)!important;border-radius:var(--r-act)!important}
+
+  /* ---------- not clickable: labels, chips, badges, counts, tags, status pills: flat, 4px ---------- */
+  :is(.tag,.chipx,.perk,.thief-perk,.ench-gain,.rw,.sl,.lvchip,.state,.notice-badge,.ss-hp,.big,.avatar.boss,.ranch-sign,
+      span.chip,span.rl-i,span.qrec,.qrec:not(button),.need-tile:not(button)):not(button,[data-do],[role=button],[role=tab]){
+    border-color:transparent!important;border-radius:var(--r-info)!important}
+  :is(.tag,.chipx,.perk,.thief-perk,.ench-gain,.rw,.sl,.hunt-steps>span,span.rl-i):not(button,[data-do]){background-color:var(--info-fill)!important}
+  .notice-badge{border-radius:var(--r-info)!important}
+  /* rail rows: a dot, never a number (the count stays in its label); a number clipped "Scholarship" to "Scholars…" */
+  :is(#skilldock,#dock) .dk .notice-badge:not([hidden]){width:8px!important;min-width:8px!important;height:8px!important;padding:0!important;border-radius:50%!important;align-self:center}
+
+  /* ---------- round things you don't click: pips and dots, no outline ---------- */
+  .pips i{border-color:transparent!important;background-color:var(--pip-off)!important}
+  .pips i.on{background-color:var(--c,var(--brass))!important}
+  .hfurn .pips i.on{background-color:var(--brass)!important}
+  .ench-pips i{border-color:transparent!important;border-radius:50%!important;transform:none!important;width:9px!important;height:9px!important;background-color:color-mix(in srgb,#9d7ce8 30%,transparent)!important}
+  .ench-pips i.on{background-color:#b48cff!important}
+
+  /* ---------- navigation floats too (owner, 27 Nov 2026: "get rid of all the borders around the menu items ... They
+     should feel stylised"): the top menu and the HUD buttons, page tabs, tab rows and the skill rail have no outline;
+     a raised fill and soft shadow like every control, lifting on hover; the page you're on is a warm brass button
+     with a soft glow. ---------- */
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *){
+    border-radius:var(--r-act)!important;border-width:var(--act-w)!important;border-style:solid!important;border-color:transparent!important;
+    outline-color:transparent!important;box-shadow:var(--act-lift)!important}
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *,.on,.selected,.active,.current,.here,[aria-selected=true],[aria-pressed=true],[aria-current=page]){background-color:var(--act-fill)}
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(:disabled,.locked):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
+  html.calm :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):hover{translate:none}
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):is(.on,.selected,.active,.current,.here,[aria-selected=true],[aria-pressed=true],[aria-current=page]){
+    background:var(--nav-on)!important;color:var(--nav-ink,var(--ink))!important;box-shadow:var(--sel-ring)!important}
+
+  /* ---------- every other control floats: no outline, a raised fill and a soft shadow ----------
+     (owner, 27 Nov 2026: "we can just either make it float on over or have a slight backdrop so its obvious it's
+     clickable"). The border keeps its width, transparent, so nothing moves. A control without its own background sits
+     on --act-fill (a plain layer declaration, so any background the control already has wins); hovering lifts it;
+     selected, ready, warning and danger change its fill, never add a line. Zero-specificity selectors (:where) so any
+     more specific rule below, such as a ripe plot's glow, still wins. */
+  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *)){
+    border-radius:var(--r-act)!important;border-width:var(--act-w)!important;border-style:solid!important;border-color:transparent!important;
+    outline-color:transparent!important;box-shadow:var(--act-lift)!important;background-color:var(--act-fill)}
+  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *,:disabled,.disabled)):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
+  html.calm :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):hover{translate:none}
+  @media (prefers-reduced-motion:reduce){:where(button,[data-do],[role=button],[role=switch],a.btn,.btn):hover{translate:none}}
+  /* selected, current and pressed: a brass-tinted fill and a soft brass glow */
+  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):where(.on,.selected,.active,.current,.here,.sel,[aria-selected=true],[aria-pressed=true],[aria-current=page]):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary,.task-primary,[role=switch],.tog,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *)){
+    background-color:var(--act-fill-on)!important;box-shadow:var(--act-lift),0 0 16px -5px var(--act-glow)!important}
+  /* status tones tint the fill */
+  :where(button,[data-do],[role=button]):where(.ready,.deliver-ready,.ok,.enough,.can):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary,.site-spot)){background-color:color-mix(in srgb,var(--good) 15%,var(--panel))!important}
+  :where(button,[data-do],[role=button]):where(.warn,.short,.low):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary)){background-color:color-mix(in srgb,var(--warn) 16%,var(--panel))!important}
+  :where(button,[data-do],.btn).danger{background-color:color-mix(in srgb,var(--bad) 14%,var(--panel))!important}
+  :where(button,[data-do],.btn):where(.on,.selected).danger{background-color:color-mix(in srgb,var(--bad) 26%,var(--panel))!important}
+  /* a control you can't use right now sits flat and faded: no lift, so it doesn't read as clickable */
+  :is(button,.btn):disabled:not(.primary,.task-primary,.illustrated-card,.locked){box-shadow:none!important;opacity:.55}
+  :is(button,.btn):disabled:is(.primary,.task-primary){box-shadow:none!important}
+  /* fields you type into: a sunken fill, a brass glow while typing */
+  :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=hidden]),textarea){
+    border-radius:var(--r-act)!important;border:var(--act-w) solid transparent!important;background-color:var(--act-fill)!important;
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.16)!important}
+  :is(input,textarea):focus{box-shadow:inset 0 1px 3px rgba(0,0,0,.16),0 0 14px -4px var(--act-glow)!important}
+
+  /* text-only controls become small raised buttons instead of underlined words */
+  button:is(.linkish,.tog,.sk-goal,.sh-next-btn,.now-go,.now-plan,.gi,.ss-weapon,.cw-mon-art,.voy-item){padding-inline:8px!important}
+  button.linkish{text-decoration:none!important}
+  /* portrait buttons: the picture fills the button (the art keeps its size) */
+  button:is(.h-hero,.quest-face){padding:0!important;box-sizing:content-box!important}
+  /* the Now card's task button takes its border room from the card's padding, not the rail's height */
+  #nowcard .now:has(.now-go){padding-block:4px!important}
+  .tool-families .btn{padding-inline:7px!important}
+  button.tog{padding-block:3px!important}
+  /* the switch's track stays a pill inside its button */
+  .tog .sw,.filter-toggle .ft-track{border-radius:999px!important}
+
+  .voy-item{display:inline-flex!important;align-items:center!important;gap:7px!important;margin-right:6px!important}
+  /* images that act float like any control: a backdrop and a soft shadow, never a border (the art keeps its scale) */
+  img:is([data-do],[role=button]){border:0!important;outline:0!important;border-radius:var(--r-act)!important;background-color:var(--act-fill)!important;box-shadow:var(--act-lift)!important}
+  img:is([data-do],[role=button]):hover{box-shadow:var(--act-lift-hi)!important}
+  /* a control inside a control: the outer one carries the lift */
+  :is(button,[data-do],[role=button]) img:is([data-do],[role=button]){box-shadow:none!important;background-color:transparent!important}
+
+  /* keyboard focus keeps its own ring (keyboard only; a pointer click never shows it) */
+  :is(button,[data-do],[role=button],[role=tab],[role=switch],.btn):focus-visible{outline:2px solid var(--brass-hi)!important;outline-offset:2px!important}
+  /* rail rows float like every control; no border, so the 180px rail keeps its full width for
+     names like Scholarship beside a badge and the level */
+  #skilldock .dk,#dock .dk{border-width:0!important}
+}
+
+/* ===================== No lines around things you can't click (owner, 27 Nov 2026) =====================
+   "Get rid of them unless it's a button. Either use a slightly different colour or something, I despise seeing physical
+   lines around things." Every rule below that drew a border, ring or outline around something you can't click keeps its
+   size (the border stays, transparent, so nothing moves) and loses the line; a tint or a soft glow carries the meaning.
+   The guard keeps every control's own 8px outline. Lines inside a control (a ring round a dot, a frame round a
+   portrait, a dashed label inside a plot) go too: the control's outline is the only line. Pixel-scene art keeps its
+   drawn outlines (Village signs, the pens' plaques and bowls, the tower cutaway, scene bubbles).
+   tests/shape-rule.cjs (S2, S3) checks borders, rings, outlines and ::before/::after on every page and the pop-ups. */
+@layer shape {
+  :is(#combatnav .cg-tile,#combatnav .combat-entry,#fx .fl,#hud .h-stop,#title .cr-greet,#title .cr-letter,#title .cr-slot,
+    #title .title-card,#view .combat-x .boss-foot,#view .combat-x .combat-equipped,
+    #view .combat-x .cw-window,#view .combat-x .cx-head,#view .combat-x .cx-stats > *,#view .skrow,.ab-add,.ab-tile,
+    .ab-tile.empty,.ab-tile.on.idle,.abil,.abil-slot,.abil-slot.full,.abil.idle,.ach,.activity-scene.hunt .hunt-steptag,
+    .area-card,.arena-ctl,.aslot,.aslot.empty,.avatar,.bd-opt,.beast,.beast-choice,.bell-row,.bj-ic,.bkrow,.bonuses div,
+    .boss-checklist .bc-mark,.boss-checklist li,.boss-foot,.bossrow,.cache,.cand,.card,.chip,.chip-d,.chipx,.cl-num,
+    .close-card,.cmp,.combat-equipped-slot,.combat-gear-item,.copy-box,.create,.creature-ability,.ct-btn,.cw-area,
+    .cw-chip,.cw-drop,.cw-dt,.cw-foe-pic,.cw-quest,.cw-trackmsg,.cw-plan,.defeat-caption,.dg-row,.dg-row.more,.disc-card,.else,
+    .ench-gain,.ench-pips i,.ench-row,.est-count,.estate-fields,.estate-fields .plot,.estate-pasture,.estate-pasture .pen,
+    .estate-route-target,.ev-deal,.ev-result,.event,.evr-tile,.explore-left,.field-tool,.fig-mark,.filter-toggle,
+    .filter-toggle.on,.first-animal,.flyloot,.folk-card,.folk-head .folk-face.big,.food-tile,.furn,.gbtn,.gl-dot,
+    .gladder li,.goal,.goal-choice,.gsprite,.gt,.gt.unk,.guild-row,.guild-seal,.h-lv,.h-stop,.h-task,.hfurn,
+    .hfurn .pips i,.homestats div,.hq,.hroom,.hunt-kit-item,.hunt-recent i.fail,.hunt-steps > span,.hunt-track-steps li,
+    .iconb,.ingredient,.intel,.item-uses,.itm,.kit-abil,.kit-abil.empty,.kit-abil.on.idle,.kit-add,
+    .lad,.letter-opt,.lo-card,.lvchip,.lvlban,.m-card,.mini-card,.mq-box,.msk,.mtitle,.mu-t,.mu-t.on,.need-tile,.note,
+    .now,.now-stop,.nt-n,.pack-plus,.packbar,.packchip,.painted-portrait,.pen,.pen.buypen,.perk,.petc,.pinbtn,.pinchip,
+    .pips i,.pk,.plot,.plot-act,.plot-act.none,.plot.buyplot,.proj-done-tag,.proj-line,.qadd,.qitem,.qr-face,.qrec,
+    .qrv-face,.qrv-tile,.quest-face,.quest-hunt,.quest-journal-layout,.ranch-board,.ranch-shedcard,.ranch-sheet,
+    .ranch-shelf,.ranch-sign,.rare-teaser,.ready-line,.region-row,.req-chip,.restoration-feedback,
+    .restoration-feedback.rf-card,.return-choices > div,.route-chip,.route-travel,.rpips i,.rw.short,.save-health,
+    .scene-yield,.search,.seed-choice,.seg,.selbar,.sh-level,.shelf-food,.skill-coach,.skill-commission-locks > span,
+    .spell,.srow,.ss-cl,.ss-hp,.ss-weapon,.stab,.stage-glyph,.story-location,.story-restoration,.story-stage,
+    .story-stage-person img,.study-note,.swatch,.tab,.tabchip,.tag,.tbtn,.tech,.tech-family,.thief-perk,.thief-perk.off,
+    .tile,.tile.locked,.tm-c,.toast,.tog .sw,.toolrow,.trophy,.tw-dot,.tw-floor,.tw-floor.later,.tw-n,.tw-prize,
+    .understanding,.understanding.done,.unlock-grid > article,.wb-activity,.wb-banner,.wb-beds .bed,.wb-chip,.wb-decide,
+    .wb-do,.wb-face .portrait,.wb-next,.wb-opt,.wb-status,.wb-tile,.wb-totals > b,.wc,.wc-pill,.wh-mini,.wh-quest):not(button,[data-do],[role=button],[role=tab],[role=switch],a[href],input,textarea,select,.btn,.site-spot,.tc-room,.hearth-spot){
+    border-color:transparent!important;outline-color:transparent!important}
+  .fancy::before,.fancy::after{border-color:transparent!important}
+
+  /* rings drawn with box-shadow: the line goes, any soft glow stays */
+  :is(.swatch,.swatch.on,.beast.quest-study,.now.here,.cw-dt,.cw-dt.mine,#topnav .tnav .hubdot){
+    box-shadow:none!important}
+  /* a selected control keeps its pixel bevel, in brass (owner, 28 Nov 2026: bevelled frames) */
+  :is(.nav.on,.hub.on,.goal-choice.on,.region-row.on,.ss-btn.on,.bd-opt.on,.mini-card.on,.letter-opt.on,.beast-choice.on,.gt.on,.mu-t.sel){
+    box-shadow:var(--sel-bevel)!important}
+  .pen.sel{outline:0!important}
+  .avatar.boss{box-shadow:0 0 28px -4px var(--c)!important}
+  .plot.ripe{box-shadow:0 0 22px -6px var(--c)!important}
+  :is(.pin.ready,.pinchip.ready){box-shadow:0 0 18px -6px var(--brass)!important}
+  .goal.ready{box-shadow:0 0 20px -8px var(--c)!important}
+  .carrot.ready{box-shadow:0 0 22px -8px var(--brass)!important}
+  #detailbox{box-shadow:inset 3px 0 0 var(--brass)!important}
+  /* the phone detail sheet floats over the page: solid, so nothing behind it shows through */
+  
+  .srow.spotlight{box-shadow:0 -12px 34px -8px rgba(0,0,0,.55)!important}
+  .ranch-board{box-shadow:inset 0 2px 0 #96724a,0 10px 30px -12px #000!important}
+  /* selected and current states of things you can't click read as a stronger tint instead of a ring */
+  .now.here{background-color:color-mix(in srgb,var(--brass) 12%,var(--panel))!important}
+
+  /* the unlock pop-up: a tinted disc with a soft glow, no ring and no rippling circles */
+  .lr-v2 .level-emblem{border-color:transparent!important;box-shadow:0 0 40px -6px color-mix(in srgb,var(--c) 55%,transparent)!important;
+    background:color-mix(in srgb,var(--c) 16%,var(--panel))!important}
+  .lr-v2 .lr-ripple{display:none!important}
+
+  /* Village signs are colour only (Finish green with a glow, Give blue, Needs a pale tag with the item greyed); the
+     finished site glows instead of being boxed; the chosen site's sign glows brass */
+  :is(.site-spot .site-mark,.site-legend .sl-sign){border-color:transparent!important;outline:0!important}
+  .village-scene .site-spot.ps-ready .site-mark{box-shadow:0 0 16px 2px #9ad37599,0 3px 10px #0008!important}
+  .site-spot{outline:0!important;border-color:transparent!important}
+  .site-spot:is(:hover,:focus-visible){background-color:color-mix(in srgb,var(--brass) 16%,transparent)!important}
+  .site-spot.on{background-color:color-mix(in srgb,var(--brass) 18%,transparent)!important;box-shadow:0 0 20px 2px color-mix(in srgb,var(--brass) 45%,transparent)!important}
+  .village-scene .site-spot.on .site-mark{box-shadow:0 0 16px 3px color-mix(in srgb,var(--brass,#c8a04a) 85%,transparent),0 3px 10px #0008!important}
+
+  /* the creature on the combat stage is a scene hotspot: no box round it; hovering brightens it instead */
+  .encounter-arena #av-foe.foe-guide{border-color:transparent!important;background:none!important;box-shadow:none!important}
+  .encounter-arena #av-foe.foe-guide:hover{filter:brightness(1.08)}
+
+  /* dark theme: a locked silhouette is a pale shape, not a black one with a drawn edge */
+  :root[data-theme="dark"] :is(.sil,img.sil){filter:brightness(0) invert(.9) opacity(.34)!important}
+  /* on parchment (controls, guide cards, choice cards) a pale shape vanishes: there it is a soft ink silhouette */
+  :root[data-theme="dark"] :is(button,[role=button],a.btn,.btn,[data-do],.gt,.illustrated-card,.catalogue-card,.journal-reading,.detail-info):not(#av-foe,#av-foe *,.hearth-spot,.ys-hit,.site-spot,.tc-room) :is(.sil,img.sil){filter:brightness(0) opacity(.3)!important}
+
+  /* things whose outline was all they had now sit on a soft tint */
+  :is(.wb-activity,.wb-totals>b,.gl-dot,.tw-floor:not(.done) .tw-n,.tw-dot:not(.part,.on),.boss-checklist li:not(.done) .bc-mark,.need-tile:not(button),.tw-prize){background-color:var(--info-fill)!important}
+  .boss-checklist li.done .bc-mark{background-color:color-mix(in srgb,var(--good,#4a8a4a) 22%,transparent)!important}
+  .tw-prize.got{background-color:color-mix(in srgb,var(--brass) 14%,transparent)!important}
+  .hunt-recent i.fail{background-color:color-mix(in srgb,var(--bad,#b04a3a) 55%,transparent)!important}
+  .tog .sw{border-color:transparent!important}
+}
+
+/* ===================== Buttons that press (owner, 27 Nov 2026: polish) =====================
+   js/ui_feel.js puts .lw-press on a control while the pointer (or Enter/Space) holds it, and swaps it for .lw-release
+   when it lets go; a drag or a scroll lets go at once, so a list never sinks under a swiping finger. Held, the control
+   sinks one pixel and its shadow softens; released, it springs back with a little overshoot. The older shrink-on-press
+   (scale .93 in motion.css and style.css) is retired so the press is one consistent sink. translate only; under Reduce
+   effects and reduced motion the shadow still softens but nothing moves. */
+:root{--act-press:0 0 1px rgba(0,0,0,.32),0 1px 2px -1px rgba(0,0,0,.5)}
+@layer shape {
+  :is(.btn,.tab,.stab,.chip,.n-act,.iconb,.packchip,.hub,.seg button,.dg-row,.pinchip,.slot,.abil,.card,.tile,.goal,.beast,.plot,.skrow,.nav,.spell,button.eq,.tbtn,.illustrated-card):active{transform:none!important}
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img).lw-press.lw-press{
+    translate:0 1px!important;box-shadow:var(--act-press)!important;
+    transition:translate var(--t-fast) var(--ease-glide),box-shadow var(--t-fast) var(--ease-settle),background-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle)!important}
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img).lw-release.lw-release{
+    transition:translate var(--t-slow) var(--ease-glide),box-shadow var(--t-base) var(--ease-settle),background-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle)!important}
+  html.calm :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}
+  @media (prefers-reduced-motion:reduce){:is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}}
+
+  /* hold to confirm (js/ui_feel.js): the button's own background fills from the left while you hold; a fill, never a
+     ring or a line. The fill is information (how long is left), so it shows under Reduce effects too. */
+  .hold-confirm{position:relative!important;isolation:isolate;overflow:hidden}
+  .hold-confirm::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border:0!important;
+    background:color-mix(in srgb,var(--brass) 52%,transparent);transform-origin:0 50%;scale:0 1;transition:scale var(--t-base) var(--ease-glide)}
+  .hold-confirm.holding::before{scale:1 1;transition:scale .6s linear}
+  .hold-confirm.hold-done::before{scale:1 1;background:color-mix(in srgb,var(--good,#4a8a4a) 45%,transparent);transition:none}
+}
+
+/* ===================== Materials by role (owner, 28 Nov 2026: "a lot of the SAME brown across the UI - use the
+   examples I've given"; tokens and the reading, slot and tab materials in css/hearthside.css, Materials by role) =====
+   Four button materials by role instead of one brown, each a raised bevel in box-shadow with the --r-act corner: the
+   main action green (.primary), everyday secondary actions pale stone (.btn), selected and current brass, danger red.
+   A material is a set of tokens re-pointed on the control (--act-fill, --act-lift, --act-lift-hi), so the shape rule
+   above draws it and the press feedback still sinks it; wood stays for navigation, cards and tiles. */
+@layer shape {
+  /* stone: Queue, Manage, Sell 1, Bank all, filters and the in-panel tab rows (reference d) */
+  :root[data-theme="dark"] :is(.btn,.tabs>button,.tabs>[role=tab]):not(#hud *,#pagebar *,#skilldock *,#dock *,#rail *,#title *,[data-do=shopcategory],[data-do=toolfamily],.tool-families>*,.shop-categories>*,.primary,.task-primary,.danger,.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page]){
+    --act-fill:var(--stone);--mute:#1f2a33;--ink:var(--stone-ink);color:var(--stone-ink)!important;text-shadow:0 1px 0 rgba(255,255,255,.28)!important;
+    --act-lift:var(--stone-lift);--act-lift-hi:var(--stone-lift-hi);--act-press:var(--stone-press);
+    background:var(--stone)!important}
+  :root[data-theme="dark"] :is(.btn,.tabs>button,.tabs>[role=tab]):not(#hud *,#pagebar *,#skilldock *,#dock *,#rail *,#title *,[data-do=shopcategory],[data-do=toolfamily],.tool-families>*,.shop-categories>*,.primary,.task-primary,.danger,.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page]):disabled{background:#56606a!important;color:#e8ecef!important;text-shadow:none!important}
+  :root[data-theme="dark"] :is(.btn,.tabs>button,.tabs>[role=tab]):not(#hud *,#pagebar *,#skilldock *,#dock *,#rail *,#title *,[data-do=shopcategory],[data-do=toolfamily],.tool-families>*,.shop-categories>*,.primary,.task-primary,.danger,.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page]) :is(.ic,.pxi,img){filter:drop-shadow(0 1px 0 rgba(255,255,255,.25))}
+  /* selected and current: brass, dark lettering (as the page you're on) */
+  :root[data-theme="dark"] .btn:is(.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true]):not(#hud *,#skilldock *,#dock *,.primary,.task-primary,.danger,[role=switch],.tog){
+    --mute:#2e1f08;--ink:var(--nav-ink);background:var(--nav-on)!important;color:var(--nav-ink)!important;text-shadow:0 1px 0 rgba(255,230,160,.35)!important;
+    box-shadow:var(--sel-ring)!important}
+  /* danger: a red bevel */
+  :root[data-theme="dark"] :is(.btn,button).danger:not(:disabled){background:var(--danger)!important;color:var(--danger-ink)!important;text-shadow:0 1px 0 rgba(0,0,0,.4)!important;
+    box-shadow:var(--act-lift)!important}
+
+  /* slot cells (css/hearthside.css): a selected slot keeps its tan and its category frame under a brass bevel */
+  :root[data-theme="dark"] :is(button.slot,button.eq):is(.sel,.on,.selected){background-color:var(--slot)!important;
+    box-shadow:0 0 0 2px #2a1a06,inset 0 0 0 3px var(--brass-hi),inset 0 0 0 5px var(--c-frame),0 0 14px -2px rgba(246,212,122,.7)!important}
+  /* recipe and requirement tiles you can't click: the tan cell with a category lip, no ring */
+  :root[data-theme="dark"] :is(.need-tile,.ingredient,.qrv-tile):not(button,[data-do]){background-color:var(--slot)!important;color:var(--slot-ink)!important;
+    box-shadow:inset 0 2px 0 var(--slot-hi),inset 0 -3px 0 var(--c-frame)!important}
+  :root[data-theme="dark"] :is(.need-tile,.ingredient,.qrv-tile):not(button,[data-do]) :is(b,small,span,.mono){color:var(--slot-ink)!important}
+  :root[data-theme="dark"] .eq.empty:not(button,[data-do]){background-color:var(--slot-empty,#5e4630)!important;box-shadow:inset 2px 2px 0 #3a2a1c,inset -2px -2px 0 #7a5e40!important}
+
+  /* ---------- the top bar: one joined signboard (owner's choice, style A) ----------
+     On desktop the five pages are centred in one wooden sign: segments touch, a dark divider between each, 32px icons (2x),
+     about 52px tall, the outer ends rounded 4px; the page you're on is brass. The HUD's other parts keep their places. */
+      :root[data-theme="dark"] #hud .topnav{justify-content:center!important;gap:0!important}
+    :root[data-theme="dark"] #hud .topnav>.tnav{border-radius:0!important;margin:0!important;padding:0 var(--sign-pad,24px)!important;height:52px!important;min-height:52px!important;
+      font-size:var(--fs-label)!important;letter-spacing:var(--ls-caps)!important;gap:9px!important;background-color:var(--sign-fill);color:var(--sign-ink)!important;
+      background-image:none!important;box-shadow:var(--sign-lift),inset -2px 0 0 var(--px-rim)!important}
+    :root[data-theme="dark"] #hud .topnav>.tnav:first-child{border-radius:var(--r-act) 0 0 var(--r-act)!important}
+    :root[data-theme="dark"] #hud .topnav>.tnav:last-child{border-radius:0 var(--r-act) var(--r-act) 0!important;box-shadow:var(--sign-lift)!important}
+    :root[data-theme="dark"] #hud .topnav>.tnav:not(.on,.lw-press):hover{background-color:var(--sign-fill-hi);translate:none!important}
+    :root[data-theme="dark"] #hud .topnav>.tnav.on{background-color:var(--nav-on)!important;background-image:none!important;color:var(--nav-ink)!important;
+      box-shadow:var(--sign-lift),inset -2px 0 0 var(--px-rim)!important}
+    :root[data-theme="dark"] #hud .topnav>.tnav.on:not(.lw-press){translate:none!important}
+    :root[data-theme="dark"] #hud .topnav>.tnav .ic{width:32px!important;height:32px!important} /* the 16px icons at 2x (a whole multiple) */
+    :root[data-theme="dark"] #hud .topnav>.tnav.lw-press.lw-press{translate:0 1px!important} /* the sign's segments never lift on hover; held, they sink like every control */
+    html.lw-1600 #hud .topnav>.tnav{--sign-pad:16px}
+    /* below 1600 the label stacks under its icon (style.css): the segment grows to hold both, lettering at meta size */
+    html.lw-1600:root[data-theme="dark"] #hud .topnav>.tnav{height:64px!important;min-height:64px!important;gap:2px!important;font-size:var(--fs-meta)!important;letter-spacing:var(--ls-caps)!important}
+    html.lw-1300 #hud .topnav>.tnav{--sign-pad:11px}
+  
+}
+
+/* ===================== Oak and parchment, storybook shapes (owner, 29 Nov 2026; tokens in css/hearthside.css) =====
+   Controls are painted parchment (--act-fill) in an inked outline with a solid drop, so their lettering is dark ink:
+   the colour tokens are re-pointed on the control (--ctl-ink), and what sits inside it (counts, small labels) follows.
+   The main action (green), danger (red), selected and current (brass) set their own ink; scene hotspots keep the
+   scene's look. */
+@layer shape {
+  :root[data-theme="dark"] :where(button,[data-do],[role=button],[role=tab],[role=switch],a.btn,.btn,.tab,.stab):not(:where(.primary,.danger,.task-primary,.hearth-spot,.ys-hit,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *)){
+    --ink:var(--ctl-ink);--mute:var(--ctl-mute);--brass:#2f5f8a;--good:#2f6a26;--bad:#9a2f22;color:var(--ctl-ink)!important;text-shadow:none!important}
+  /* every control wears the parchment paint, whatever wood its older rule gave it; selected and current wear brass;
+     the ones whose colour means something keep it (item slots, the main action, danger, HUD icons, toggles' tracks) */
+  :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):not(:where(.primary,.danger,.task-primary,.slot,.eq,.need-tile,.hearth-spot,.ys-hit,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.bellb,.pinchip,.ps-ready,.food-tile.low,.tog-track,.swatch,.portrait,.qp-cell,.map-pin,[style*="--cat"],.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true],:disabled)){
+    background-color:var(--act-fill)!important;background-image:none!important}
+  :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):where(.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true]):not(:where(.primary,.danger,.task-primary,.slot,.eq,.hearth-spot,.ys-hit,.site-spot,.tc-room,.lw-poke,#av-foe,svg *,#title *,#hud .iconb,#hud .h-hero,[role=switch],.tog)){
+    background-color:var(--nav-on)!important;background-image:none!important;--ink:var(--nav-ink);--mute:#3a4450;color:var(--nav-ink)!important}
+  /* a chosen card stays white inside a steel-blue ring (a whole card in blue was too loud) */
+  :root[data-theme="dark"] :is(.illustrated-card,.catalogue-card,.shop-card,.gt,.qrow,.guild-row):is(.selected,.sel,.on,.active,[aria-pressed=true],[aria-current=true]){
+    background-color:#f6f6f3!important;--ink:var(--ctl-ink);--mute:var(--ctl-mute);--good:#2f6a26;color:var(--ctl-ink)!important;
+    box-shadow:0 0 0 2px var(--px-rim),0 0 0 6px var(--nav-on),0 0 0 8px var(--px-rim),0 6px 0 6px var(--px-rim)!important}
+  /* text fields are white with dark ink */
+  :root[data-theme="dark"] :is(input[type=text],input[type=search],input:not([type]),textarea,.search){background-color:#f6f6f3!important;color:var(--ctl-ink)!important;caret-color:var(--ctl-ink)}
+  :root[data-theme="dark"] :is(input[type=text],input[type=search],input:not([type]),textarea,.search)::placeholder{color:#6b7178}
+  /* toggles are controls, not choices: parchment even when on (the track shows the state) */
+  :root[data-theme="dark"] :is(.tog,.filter-toggle,[role=switch]):not(:disabled){background-color:var(--act-fill)!important;background-image:none!important;--ink:var(--ctl-ink);--mute:var(--ctl-mute);--good:#2f6a26;color:var(--ctl-ink)!important}
+  /* small badges on the HUD and tabs: brass with dark ink */
+  :root[data-theme="dark"] :is(#hud .h-lv,.belldot,.notice-badge,.state.new,.bundle-indicator){background-color:var(--nav-on)!important;color:var(--nav-ink)!important;text-shadow:none!important}
+  /* stack counts on tan item slots: dark ink with a light lip (cream on tan was 3:1) */
+  :root[data-theme="dark"] :is(.slot,.eq) .n{color:var(--slot-ink)!important;text-shadow:0 1px 0 rgba(255,240,210,.55)!important}
+  /* on brass, green reads as a deep green */
+  :root[data-theme="dark"] :where(.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-current=page]){--good:#1d4716}
+  /* level figures in a skill's own colour: ink on parchment controls, cream on the oak */
+  :root[data-theme="dark"] :is(button,[data-do]) b.mono[style*="color"],:root[data-theme="dark"] :is(.skrow,.ss-cl) :is(b,.mono){color:var(--ctl-ink)!important}
+  :root[data-theme="dark"] .sk-lv,:root[data-theme="dark"] .towninfo h2{color:var(--ink)!important}
+  :root[data-theme="dark"] :where(button,[data-do],.btn):where(:not(.primary,.danger)):hover:not(:disabled,.on,.selected,.active,.sel,.slot,.eq,.hearth-spot,.ys-hit,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.tog,.filter-toggle,[role=switch],.portrait,.qp-cell,.map-pin){background-color:#ffffff!important}
+}
+
+/* Locked rows (the shop's skill shelf, Records' locked skills): flat, a shade dimmer than parchment, with full-strength
+   ink. Fading the whole row left its name at 1.1:1 on oak and 3:1 on parchment; the lock icon says it is locked. */
+@layer shape {
+  :root[data-theme="dark"] #view :is(.tool-families>.btn.locked,.skrow.locked){opacity:1!important;filter:none!important;
+    background-color:color-mix(in srgb,var(--act-fill) 80%,var(--panel))!important;background-image:none!important;box-shadow:0 0 0 2px var(--px-rim)!important;
+    --ink:var(--ctl-ink);--mute:var(--ctl-mute);color:var(--ctl-ink)!important;text-shadow:none!important}
+  :root[data-theme="dark"] #view .skrow.locked :is(small,.ic){color:var(--ctl-mute)!important}
+}
+
+/* ===================== Legible lettering (owner, 5 Dec 2026: "Yes to the pixel font too") =====================
+   Jersey 15 is drawn small for its size (cap height 0.56 em), so it is never set under 18px (--fs-ctl). It stays the
+   lettering of every control ("I like the pixel font being on the buttons too though as it adds style"): buttons, tabs,
+   top-bar segments, rail skill names, choice-card and quest names, and headings. Everything else that used the pixel
+   face for small labels (badges, counts, level chips, captions, secondary lines) is Rubik: --f-ui is the book
+   face by default and a control points it back at the pixel face for itself only. A control's own small size tokens are
+   raised to --fs-ctl; the type tokens do not inherit (css/type.css), so the captions and counts inside a control keep
+   their own sizes in Rubik. Text links that are buttons (.linkish) read as words in a sentence and keep the book
+   face at their own size, as do the combat head's readiness chips (.rl-i) and switches (.tog), whose labels were never
+   in the pixel face. tests/type-scale.cjs checks both rules on every page. */
+:root.type-hearthside,:root.type-hearthside:not(.type-classic){--f-px:'Jersey 15','Silkscreen',monospace;--f-ui:var(--f-body);--f-mono:var(--f-body)}
+:root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog):not(.linkish,.rl-i,.tog){--f-ui:var(--f-px);
+  --fs-tag:var(--fs-ctl);--fs-meta:var(--fs-ctl);--fs-label:var(--fs-ctl);--fs-body:var(--fs-ctl)}
+/* the pixel face sits in a tight line box: 18px lettering does not make a compact button taller than its minimum */
+:root.type-hearthside :is(.btn.sm,#view .cw-window .btn){line-height:var(--lh-tight)}
+/* short windows: Where to fight's rows sit a little closer so every creature's level button stays whole */
+html.short #view .combat-x .cw-window{gap:3px;padding-block:6px}
+  html.short #view .combat-x .cw-selection .btn{min-height:40px!important;padding-block:4px!important}
+  html.short #view .combat-x .cw-area{padding-block:2px!important}
+  html.short #view .combat-x .cw-window .btn.sm{min-height:30px!important;padding-block:3px!important}
+  /* the readiness chips keep one line beside the title and the 18px tool buttons */
+  #view .cx-head .cx-chips{flex-shrink:0}
+:root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog) *{--f-ui:var(--f-body)}
+/* a caption inside a control is a caption: Rubik at its own size */
+:root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog) :is(small,sub,sup){font-family:var(--f-body)}
+/* headings in the pixel face that sat under 18px in dense panels */
+:root.type-hearthside #view :is(.combat-equipped h3,.journal-section,.combat-x .step-h,.settings-field h3){font-size:var(--fs-read)!important}
+/* Combat's Equipped heading holds the board button: a little less padding so both fit the fighter column */
+:root.type-hearthside #view .combat-equipped h3{gap:6px}
+:root.type-hearthside #view .combat-equipped h3 .cb-open{padding-inline:8px!important;gap:5px!important;letter-spacing:0!important}
+/* short windows: the fighter column's two lower panels give up a little padding for the 18px weapon and style labels */
+html.short #view .combat-targets>:is(.hud-train,.combat-abils){padding-block:6px!important}
+/* a control's own label, set in a child of the control, stays in the pixel face at the control size: the rail's skill
+   names, choice-card, quest and spell names, the fighting-style and Combat tiles, plots, lures and the Now card's task */
+:root.type-hearthside :is(.dk-n,.illustrated-card>b,.combat-entry>span:not(.bar),.ss-weapon>span>b,.region-row>span>b,.qr-t>b,button.spell>b,.ss-title,.ss-cl>span,.hl-name,button.plot>b,.now-go>b){
+  --f-ui:var(--f-px);--f-mono:var(--f-px);--fs-tag:var(--fs-ctl);--fs-meta:var(--fs-ctl);--fs-label:var(--fs-ctl);--fs-body:var(--fs-ctl);
+  font-family:var(--f-px)!important;font-size:var(--fs-ctl)!important;font-weight:var(--fw-regular)!important;letter-spacing:0}
+/* a tooltip's title stays a pixel-face heading at 18px; the other small names that borrowed the heading face (the
+   hearth's note, letters, pens, pinned quests, map labels, loot and level ribbons) are Rubik at their size */
+#tip :is(b:not(.tt-list b),.tt-head b){font-size:var(--fs-read)!important}
+:root.type-hearthside :is(.hearth-note b,.letter-row b,.pen-name b,.pen-sign,.pin-t b,.ml,.mq-ribbon,.lootrow .rar,.lvlban small){font-family:var(--f-body)!important}
+/* the game's name on the title card and a heading's own words stay in the pixel face */
+:root.type-hearthside :is(.logo h1,#title .logo h1){font-family:var(--f-px)!important}
+:root.type-hearthside :is(h1,h2,h3){--f-ui:var(--f-px)}
+:root.type-hearthside :is(h1,h2,h3) :is(small,small *){--f-ui:var(--f-body);font-family:var(--f-body)!important}
+/* the top signboard at the control size: tighter tracking and a little less padding so the six segments still sit in
+   one row on a 1366 laptop at the 85% floor */
+  :root[data-theme="dark"] #hud .topnav>.tnav{letter-spacing:0!important}
+  #hud .topnav>.tnav{--sign-pad:14px}
+  html.lw-1600 #hud .topnav>.tnav{--sign-pad:12px}
+  html.lw-1300 #hud .topnav>.tnav{--sign-pad:6px}
+  /* under 1300 page px (a laptop at a large Interface size) the name block gives the signboard its width; the portrait
+     keeps the hero's level and the name ellipsises */
+  html.lw-1300 #hud .h-name{width:104px!important;flex:0 0 104px!important}
+  html.lw-1300 #hud .h-name>small{display:none}
+  /* stacked under its icon (below 1600 page px) the backpack's count sits in the segment's corner, not on a third line */
+  html.lw-1600 #hud .topnav>.tnav-pack .tnav-n{position:absolute;top:4px;right:6px;margin:0;line-height:var(--lh-tight)}
+
+/* Icons keep clear of their frame (owner, 6 Dec 2026: "I don't want icons to be touching the area around them"):
+   a picture inside a filled or outlined frame leaves at least 6px of the frame showing on every side. The frame
+   grows; the picture keeps its whole-number size (pixel_runtime.js sizes a picture-button by its content box). */
+img:is([data-do],[role=button]){box-sizing:content-box!important;padding:6px!important}
+:is(button,[data-do],[role=button]) img:is([data-do],[role=button]){padding:0!important}
+.route-chip.route-icon,.route-icon{padding:6px!important}
+#hud .iconb,#topnav .iconb{width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;padding:6px!important}
+.paper-doll .eq{padding:6px 3px!important;gap:1px!important;justify-content:center!important}
+.paper-doll .eq small{line-height:var(--lh-tight)!important}
+/* rows of 52px have no room for a label below a 32px picture with a margin: the picture alone, the slot named in its tooltip */
+html.short #view .paper-doll .eq small,.combat-equipped .paper-doll .eq small{display:none!important}
+html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!important}
+.slot .bundle-indicator{width:24px;height:24px;left:4px;bottom:4px}
+#view .illustrated-card>.bundle-indicator{width:28px;height:28px}
+/* Needs signs in the town have no backing (owner, 6 Dec 2026: "Remove the white circles around items needed"): the
+   greyed item or lock stands on its own with a dark outline; the word shows on the chosen site */
+.village-scene .site-spot.ps-needs .site-mark{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;opacity:1!important;color:#f3ead4;text-shadow:0 1px 0 #000,0 0 3px #000,1px 0 0 #000,-1px 0 0 #000}
+.village-scene .site-spot.ps-needs .site-mark :is(.sm-item,.ic){filter:grayscale(1) brightness(1.15) drop-shadow(1px 0 0 #1a120a) drop-shadow(-1px 0 0 #1a120a) drop-shadow(0 1px 0 #1a120a) drop-shadow(0 -1px 0 #1a120a) drop-shadow(0 2px 3px #000a)!important}
+.village-scene .site-spot.ps-needs.on .site-mark{box-shadow:none!important}
+.village-scene .site-spot.ps-needs.on .site-mark :is(.sm-item,.ic){filter:grayscale(.3) drop-shadow(1px 0 0 #e7c36a) drop-shadow(-1px 0 0 #e7c36a) drop-shadow(0 1px 0 #e7c36a) drop-shadow(0 -1px 0 #e7c36a) drop-shadow(0 0 6px #e7c36aaa)!important}
+.village-scene .site-spot.ps-can .site-mark{padding:5px 12px 5px 9px!important}
+.village-scene .site-spot.ps-ready .site-mark{padding:6px 12px 6px 9px!important}
+/* backpack and bank tiles leave a 10px margin round their 48px picture */
+#packgrid,.slots{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))!important}
+#packgrid .slot,.slots .slot{min-height:72px}
+.cw-mon-art{padding:6px!important}
+/* Counts on pictures are easy to read (owner, 6 Dec 2026: "the number isn't easy to see"): every stack count on a
+   tile or slot is dark ink, semibold, on an opaque pale plate, clear of the frame's corner */
+:root[data-theme="dark"] :is(.slot,button.slot,button.eq,.eq,.need-tile,.ingredient,.qrv-tile)>:is(b.mono,.n,.n.mono){background:#f6ebcd!important;color:#1d1309!important;font-weight:var(--fw-strong)!important;text-shadow:none!important;padding:1px 5px!important;border-radius:5px!important;line-height:var(--lh-tight)!important;box-shadow:none!important;top:5px!important;left:5px!important;opacity:1!important}
+/* the town's count chips: the number in dark ink on the chip's parchment */
+.site-legend button.sl b{color:#1d1309!important}
+.village-scene .site-spot.ps-ready .site-mark,.site-legend .ps-ready .sl-sign{background:#25723a!important}
+/* the rail's "New" tag */
+.dk-new{background:#f2c94c!important;color:#1d1309!important}
+/* the shop's skill shelf: the picture clear of the button's edge and of its name */
+#shop-skill-families .btn{padding-left:10px!important;padding-right:10px!important;column-gap:8px!important;gap:8px!important}
+.nt-art:has(>img:is([data-do],[role=button])){width:auto!important;height:auto!important;min-width:34px;min-height:34px}
+
+/* ===== Logical type (owner, 12 Dec 2026: "apply a more logical font sizing to everything. Some look large, some look
+   small"). One size per kind of text, whatever page it is on:
+     page title      the page ribbon, Jersey 20
+     panel heading   Jersey 24, in its own case (never capitals)
+     the selected    its name heads its detail panel in Jersey 24; nothing repeats it underneath
+     section label   Rubik 14 capitals (.k, Smelting, Rewards, Main story)
+     card name       Rubik 16 semibold; a card's caption 14
+     detail facts    Rubik 16: what the selected thing gives, takes and how far along it is
+   ===== */
+:root:root #view :is(.step-h,.combat-x .step-h,.wt-title){text-transform:none!important;letter-spacing:normal!important}
+:root:root #view .combat-x .step-h{font:var(--fw-regular) var(--fs-h2) var(--f-px)!important}
+:root:root.type-hearthside #view .journal-section{font:var(--fw-strong) var(--fs-tag) var(--f-body)!important;letter-spacing:var(--ls-caps)!important;text-transform:uppercase}
+:root:root.type-hearthside #view .journal-section small{font:var(--fw-regular) var(--fs-tag) var(--f-body)!important;letter-spacing:normal}
+:root:root #view .activity-detail .task-summary :is(p,p *:not(.dp-chip,.dp-chip *),.sk-goal,.sk-goal *),
+:root:root #view .activity-detail .mast-line :is(.mast-k,.mast-k b){font-size:var(--fs-label)!important}
+/* the line under it is a caption (wrap sweep, 12 Dec 2026: "Practise 25 more · 2% faster" took two lines at Largest) */
+:root:root #view .activity-detail .mast-line .mast-next{font-size:var(--fs-meta)!important;white-space:nowrap}
+:root:root #view .tech .th>b{font-size:var(--fs-label)!important;font-weight:var(--fw-strong)}
+:root:root #view .tech>p{font-size:var(--fs-label)!important}
+:root:root #view .sh-next-btn>b{font-size:var(--fs-label)!important}
+/* the tool's own name heads the shop's upgrade panel, so the preview does not say it again */
+:root:root #view .shop-tools .shop-item-preview h3{display:none}
+/* a drop's framed picture sets its own size: a fixed box let it spill over the line below (Hunting, 12 Dec 2026) */
+:root:root #view .hunt-drops .cw-drop{width:auto!important;height:auto!important;border:0!important;background:none!important}
+/* a small label that goes with the page ribbon sits on its own line above it, never against it (Tower, 12 Dec 2026) */
+:root:root #view .tc-header>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+/* the cottage's line stands clear of its ribbon */
+:root:root #view .housebuy h2+p,:root:root #view .housebuy .phead+p{margin-top:10px!important}
+/* the compact top bar: the pack's count is a small plate at the icon's corner, not lettering over the picture */
+html.lw-1600 #hud .topnav>.tnav-pack .tnav-n{top:2px!important;right:2px!important;padding:1px 4px;border-radius:6px;background:#f6f6f3;color:#23272c;opacity:1!important}
+html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
+
+/* ── Pages fill the window (owner, 12 Dec 2026: "Check that there's no unnecessary blank space anywhere ... the vertical
+   space is taken up where possible"; designed first at 1920 × 1080). On desktop the page's last block reaches the
+   bottom of the window, side-by-side panels share that height, and a column's last panel takes what is left. What
+   the panel holds then uses the height (bigger pictures, more of the grid, a centred empty page), page by page below. */
+  :root:root #app>main>#view:not(:has(> .scholarship-grid)){display:flex;flex-direction:column}
+  :root:root #app>main>#view>:nth-last-child(1 of :not(.page-help,[hidden],.character-mobile-tabs)){flex:1 0 auto}
+  /* pages that lock to the window and scroll only their list keep to the window's height (playtest 12 Dec 2026: the
+     Quests list could not scroll and the Shop's buy button sat below the fold) */
+  :root:root:root:root #app>main>#view>:is(.qlayout,.shop-shell,.farm-estate,.tower-cutaway){flex:1 1 0;min-height:0}
+  :root:root #view>:is(.chargrid,.worker-panels,.settings-workspace,.setgrid,.ranch-layout,.home-activity-details){align-items:stretch!important}
+  :root:root #view>.chargrid:not(.character-layout)>.col,:root:root #view>.settings-workspace>.settings-col{display:flex!important;flex-direction:column;gap:var(--sp-3)}
+  :root:root #view>.chargrid:not(.character-layout)>.col>:last-child,:root:root #view>.settings-workspace>.settings-col>:last-child{flex:1 0 auto}
+  /* a panel whose only content is an empty page shows it centred, at twice its size */
+  :root:root #view .panel:has(> .empty-state){display:flex;flex-direction:column}
+  :root:root #view .panel>.empty-state{flex:1 0 auto;justify-content:center}
+/* Hero page (owner, 12 Dec 2026): three columns that reach the bottom. Equipment, then preparations and appearance
+   (both about what you wear) down the left; the backpack in the middle with every slot shown at the 64 px picture
+   size; the selected item's details and its buttons (equip, eat, sell) the full height of the right. */
+  :root:root #view>.character-layout{grid-template-columns:330px max-content minmax(400px,1fr)!important;grid-template-rows:minmax(0,1fr) auto auto!important;align-items:stretch!important}
+  html.lw-1600:root #view>.character-layout{grid-template-columns:300px max-content minmax(300px,1fr)!important}
+  :root:root #view>.character-layout>.col{display:contents!important}
+  :root:root #view>.character-layout>.paper{grid-column:1!important;grid-row:1!important}
+  :root:root #view>.character-layout>.col>.loadouts{grid-column:1!important;grid-row:2!important;margin:0!important}
+  :root:root #view>.character-layout>.col>.appearance-side{grid-column:1!important;grid-row:3!important}
+  /* short windows: the doll takes the height; Preparations and Appearance share row 3 under two tabs (js/shell.js, Pass 3 review) */
+  html:is(.short,.mid-h):root #view>.character-layout>.col>.char-side-tabs{grid-column:1!important;grid-row:2!important;margin:0!important;flex-wrap:nowrap!important}
+  html:is(.short,.mid-h):root #view>.character-layout>.col>.char-side-tabs>.btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  html:is(.short,.mid-h):root #view>.character-layout>.col>.char-side-tabs>.btn>.ic{width:32px;height:32px;flex:none}
+  html:is(.short,.mid-h):root #view>.character-layout>.col>:is(.loadouts,.appearance-side,.stats-side){grid-column:1!important;grid-row:3!important;margin:0!important}
+  html:is(.short,.mid-h):root #view>.character-layout>.col>.cst-off{display:none!important}
+  html:is(.short,.mid-h):root #view>.character-layout:has(>.col>.char-side-tabs){grid-template-rows:auto auto minmax(0,1fr)!important}
+  html:is(.short,.mid-h):root #view>.character-layout>.col>:is(.loadouts,.appearance-side,.stats-side){min-height:0!important;overflow-y:auto!important;align-self:stretch!important}
+  /* the tab names the panel, so its own heading steps aside (the count stays) */
+  html:is(.short,.mid-h):root #view>.character-layout:has(>.col>.char-side-tabs)>.col>.loadouts>.phead>h2,html:is(.short,.mid-h):root #view>.character-layout:has(>.col>.char-side-tabs)>.col>:is(.appearance-side,.stats-side)>h3{display:none!important}
+  :root:root #view>.character-layout>.col>section:first-child{grid-column:2!important;grid-row:1 / -1!important;min-height:0;overflow-y:auto}
+  :root:root #view>.character-layout>.col>#detailbox{grid-column:3!important;grid-row:1 / -1!important;position:static!important;min-height:0;overflow-y:auto}
+  /* six columns of 88 px slots, each item at three times its 16 x 16 sprite (owner, 12 Dec 2026: "the items in the
+     backpack all seem a little large ... six columns"); the item's details take the width left over */
+  :root:root #view #packgrid{grid-template-columns:repeat(6,88px)!important;grid-auto-rows:88px!important;gap:8px!important;justify-content:start!important}
+  :root:root #view #packgrid>.slot{min-height:0!important;width:88px!important;height:88px!important}
+  :root:root #view #packgrid>.slot>:first-child{width:48px!important;height:48px!important}
+  :root:root #view #packgrid>.slot-free{aspect-ratio:1;border-radius:8px;background:rgb(0 0 0/.06);box-shadow:inset 0 0 0 2px rgb(0 0 0/.08)}
+  :root:root #view #detailbox:has(> .detail-empty){display:flex!important;flex-direction:column}
+  :root:root #view #detailbox>.detail-empty{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+  /* a team, hiring board or similar two-panel row: the empty side's picture sits centred in its full height */
+  :root:root #view .worker-panels>.panel{display:flex;flex-direction:column}
+  :root:root #view .worker-panels>.panel>.empty-state{flex:1 0 auto;justify-content:center}
+  :root:root #view .worker-panels>.worker-team{display:flex;flex-direction:column;gap:var(--sp-3)}
+  :root:root #view .worker-panels>.worker-team>.panel:last-child{flex:1 0 auto;display:flex;flex-direction:column}
+  :root:root #view .worker-panels>.worker-team>.panel:last-child>.empty-state{flex:1 0 auto;justify-content:center}
+  :root:root #view .worker-board .cands{gap:var(--sp-3)}
+  :root:root #view .worker-board .cand{padding:var(--sp-3) var(--sp-4);gap:var(--sp-4)}
+  :root:root #view .worker-board .cand .w-ic{width:80px;height:80px;border-radius:var(--r-act)}
+  :root:root #view .worker-board .cand .w-ic img{width:64px!important;height:64px!important}
+  :root:root #view .worker-board .cand>div>b{font-size:var(--fs-h3)}
+/* Tools: each tool is a tall card (its 64 px picture, name, speed, the ten upgrade pips, then a full-width Upgrade
+   button); the two panels share the page's height. House before it is bought: the cottage large, its needs and
+   the Buy button under it. */
+  :root:root #view>.toolsp{flex:1 0 auto!important;display:flex;flex-direction:column}
+  :root:root #view>.toolsp>.toolrows{flex:1 0 auto;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;grid-auto-rows:1fr;gap:var(--sp-3)!important}
+  :root:root #view>.toolsp .toolrow{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--sp-2);padding:var(--sp-4) var(--sp-3)!important}
+  :root:root #view>.toolsp .toolrow>.ti{width:auto!important;height:auto!important;padding:6px;background:none!important}
+  :root:root #view>.toolsp .toolrow>.ti img{width:64px!important;height:64px!important}
+  :root:root #view>.toolsp .toolrow>.ti .ti-next{opacity:.45}
+  :root:root #view>.toolsp .toolrow>.ti>.ic,:root:root #view>.toolsp .toolrow>.ti>.pxi{width:64px!important;height:64px!important}
+  :root:root #view>.toolsp .toolrow>.tb{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none!important}
+  :root:root #view>.toolsp .toolrow>.tb>b{font-size:var(--fs-h3)}
+  :root:root #view>.toolsp .toolrow>.btn,:root:root #view>.toolsp .toolrow>.max{margin-top:var(--sp-2);align-self:stretch;justify-content:center}
+  :root:root #view>.housebuy{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--sp-4)}
+  :root:root #view>.housebuy>div{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2)}
+  :root:root #view>.housebuy .btnrow,:root:root #view>.housebuy .needs{justify-content:center}
+  :root:root #view>.toolsp .toolrow{justify-content:center!important}
+  :root:root #view>.toolsp .toolrow>.btn,:root:root #view>.toolsp .toolrow>.max{margin-top:var(--sp-3)!important;align-self:center;min-width:200px}
+  :root:root #view>.toolsp .toolrow .tool-next{color:var(--mute);font-size:var(--fs-meta)}
+/* the ranch on desktop */
+  :root:root #view>.ranch-layout.no-side{grid-template-columns:minmax(0,1fr)!important}
+  :root:root #view>.ranch-layout>.ranch-main,:root:root #view>.ranch-layout>.ranch-main>.ranch-board{display:flex;flex-direction:column;flex:1 0 auto}
+  :root:root #view>.ranch-layout .ranch-empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)}
+  :root:root #view>.ranch-layout.no-side .pen-grid{grid-template-columns:repeat(3,max-content)!important;justify-content:center}
+/* Recipe pages: the list of choices runs to the bottom of the window beside the detail. Farming: the fields board
+   and the seeds column reach the bottom. Records: the skill cards share the page's height. Achievements: every card
+   is listed and only the grid scrolls, under its filter tabs. Settings: both columns reach the bottom. Village: the
+   chosen site's card runs the panel's height. */
+  :root:root #view>.activity-workspace.task-panel .workspace-options>.activity-choices{flex:1 1 0!important;min-height:0!important}
+  :root:root #view>.farm-estate .estate-layout{flex:1 1 auto!important;align-items:stretch!important;max-height:none!important}
+  :root:root #view>.farm-estate .estate-land{flex:1 1 auto!important;max-height:none!important}
+  :root:root #view>.farm-estate .estate-land>.estate-fields,:root:root #view>.farm-estate .estate-land>.estate-zones{flex:1 1 auto}
+  :root:root #view>.farm-estate .estate-fields>.plots{align-content:start}
+  :root:root #view>.skill-summary{display:flex;flex-direction:column}
+  :root:root #view>.skill-summary>.skill-summary-scroll{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  :root:root #view>.skill-summary .skl{flex:1 0 auto;grid-auto-rows:1fr;align-content:stretch}
+  :root:root #view>.skill-summary .skl>*{align-content:center}
+  :root:root #view>.achgrid{flex:1 1 0!important;min-height:0;overflow-y:auto;align-content:start;scrollbar-width:thin;padding-bottom:var(--sp-2)}
+  :root:root #view>.settings-workspace{align-content:stretch!important;grid-template-rows:minmax(0,1fr)!important}
+  :root:root #view>.settings-workspace>.settings-col>.settings-card:last-child{flex:1 0 auto}
+  :root:root #view>.village-projects{align-items:stretch!important}
+  :root:root #view>.village-projects>.project-card>.project-detail{flex:1 0 auto}
+  :root:root #view>.farm-estate .estate-zones{flex:1 1 auto!important;grid-auto-rows:minmax(0,1fr);align-content:stretch}
+  :root:root #view>.farm-estate .estate-supplies{align-self:stretch!important;max-height:none!important;height:auto!important}
+  :root:root #view>.farm-estate .estate-supplies>.btn:last-child{margin-top:auto}
+  /* the farm keeps to the window too (12 Dec 2026): its two columns share one row of the window's height, the livestock
+     market scrolls inside its column, and the farm picture above it crops its sky (never its ground) when the column is
+     short, at its own 3x, down to the fence, the animals and the hero */
+  :root:root #view>.farm-estate .estate-layout{min-height:0!important;grid-template-rows:minmax(0,1fr)}
+  :root:root #view>.farm-estate .estate-supplies{min-height:0}
+  :root:root #view>.farm-estate .estate-supplies>.farm-work{flex:0 1 auto;min-height:168px;display:flex;flex-direction:column;justify-content:flex-end}
+  :root:root #view>.farm-estate .estate-supplies>.farm-work>.activity-scene{flex:none}
+  :root:root #view>.activity-workspace.task-panel>.workspace-focus>.activity-stage{flex:1 1 auto}
+  :root:root #view>.farm-estate .estate-fields .plot-wild{background:rgba(40,24,12,.18)!important;border:2px dashed rgba(240,214,160,.28)!important;box-shadow:none!important;min-height:152px;border-radius:var(--r-act);pointer-events:none}
+  /* plot cards are the catalogue's production-card height (180 px, 152 at the least) and the rest of the field shows below them; when a guide takes the room, the field scrolls inside its frame (13 Dec 2026) */
+  :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(152px,180px)!important;align-content:start!important;gap:var(--sp-2)!important;flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;scrollbar-width:thin;padding:8px!important;height:auto!important;max-height:none!important}
+  :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots>.plot{height:auto!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center!important;gap:var(--sp-3)}
+  :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots>.plot>*{flex:none!important;margin-top:0!important;margin-bottom:0!important}
+/* Every left-to-right activity page (gathering, hunting, the gauntlet, recipes): the category column, the chosen
+   task's panel and the list all run to the bottom of the window. */
+@layer journal{  :root:root:root:root #view>.lr-flow>.lr-cats{align-self:stretch!important}
+  :root:root:root:root #view>.lr-flow>.workspace-focus{align-self:stretch!important;max-height:none!important}
+  :root:root:root:root #view>.lr-flow>.workspace-focus>.activity-stage{flex:1 1 auto!important;max-height:none!important}}
+  :root:root #view>.character-layout{flex:1 1 0!important;min-height:0!important}
+  :root:root #view>.character-layout>.paper{min-height:0;overflow-y:auto}
+/* The chosen task's panel on windows with the height for it (owner, 12 Dec 2026: "Do the rearrange with the scene
+   full-width on top"): the work scene runs across the top of the panel at its own 3x, the name, actions and numbers
+   below it on the left and what the work produces on the right. The district stays 720 x 300 in the middle on the
+   ground line; its sides continue as the district mirrored and the frame above it continues the district's own sky
+   (--sky, sampled from its top row by DQ.districtSky), so nothing is redrawn or scaled. The weather layer is as wide
+   as the frame (js/work_scenes.js). Short windows keep the side-by-side stage. Recipe pages already stack the scene over the task; there it runs the full
+   width too. */
+@layer journal{  :root:root:root:root:not(.short) #view>.lr-flow:not(.lr-recipes){flex:1 1 0!important;min-height:0!important}
+  :root:root:root:root #view .lr-flow .activity-scene canvas.work-layer{left:calc(50% - var(--sky-w,720px) / 2)!important;top:auto!important;bottom:0!important}
+  :root:root:root:root #view .lr-flow .activity-scene canvas.work-sky{width:var(--sky-w,720px)!important;height:var(--sky-h,300px)!important}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:has(>.activity-scene){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(300px,480px) max-content!important;align-content:start!important}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene{grid-column:1/-1!important;grid-row:1!important;align-self:stretch!important;width:auto!important;max-width:none!important;height:auto!important;min-height:300px!important;max-height:none!important;
+    background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),linear-gradient(color-mix(in srgb,var(--sky,#94aa76) 78%,#141a30),var(--sky,#94aa76) 70%)!important;background-size:720px 300px,100% 100%!important;background-position:center bottom,0 0!important;background-repeat:no-repeat!important}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::before,
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:var(--landscape) 0 0/720px 300px no-repeat;image-rendering:pixelated;transform:scaleX(-1);z-index:-1;pointer-events:none}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::before{right:calc(50% + 360px)}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::after{left:calc(50% + 360px)}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-caption{grid-column:1!important;grid-row:2!important}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-under{grid-column:2!important;grid-row:2!important;min-height:0!important;overflow-y:auto!important;align-self:start!important;max-height:100%!important}
+  /* nothing produced to show beside it (hunting, thieving, the gauntlet): the task's parts flow down two balanced
+     columns across the full width, in their own order (name and actions, preparation, numbers, field guide) */
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:not(:has(>.activity-under))>.activity-caption{grid-column:1/-1!important;display:block!important;columns:2!important;column-gap:var(--sp-5)!important;column-fill:balance!important;overflow-y:auto!important}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:not(:has(>.activity-under))>.activity-caption>.activity-detail{display:contents!important}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:not(:has(>.activity-under))>.activity-caption :is(.activity-controls,.activity-detail>*){break-inside:avoid!important;margin:0 0 var(--sp-3)!important}
+  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene{align-self:stretch!important;width:auto!important;max-width:none!important;flex:1 0 300px!important;height:auto!important;min-height:300px!important;max-height:480px!important;
+    background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),linear-gradient(color-mix(in srgb,var(--sky,#94aa76) 78%,#141a30),var(--sky,#94aa76) 70%)!important;background-size:720px 300px,100% 100%!important;background-position:center bottom,0 0!important;background-repeat:no-repeat!important}
+  :root:root:root:root.short #view .lr-recipes .activity-stage>.activity-scene{flex:none!important;height:300px!important;max-height:300px!important}
+  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::before,
+  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:var(--landscape) 0 0/720px 300px no-repeat;image-rendering:pixelated;transform:scaleX(-1);z-index:-1;pointer-events:none}
+  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::before{right:calc(50% + 360px)}
+  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::after{left:calc(50% + 360px)}}
+
+/* Crafted gear on a skill page shows only what it changes, as chips (owner, 12 Dec 2026: "The items just need to show
+   +1 health or something"): flat tinted labels, green gain, red loss, the special effect in brass */
+@layer journal{
+:root .recipe-gear .gear-change{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+:root .recipe-gear .gc{font:var(--fw-strong) var(--fs-label) var(--f-body);padding:2px 10px;border-radius:var(--r-info,8px);color:var(--ink);background:color-mix(in srgb,var(--mute) 16%,transparent)}
+:root .recipe-gear .gc.up{background:color-mix(in srgb,var(--good) 24%,transparent)}
+:root .recipe-gear .gc.down{background:color-mix(in srgb,var(--bad) 22%,transparent)}
+:root .recipe-gear .gc.fx{background:color-mix(in srgb,var(--brass) 28%,transparent)}
+:root .recipe-gear .gc.same{font-weight:var(--fw-regular);color:var(--mute);background:none;padding-left:0}
+}
+
+/* ---- formerly css/review_consistency.css ---- */
+/* ---- formerly css/unlock_routes.css ---- */
+/* Project alternatives keep the shared control buffer. */
+.project-card .proj-line{row-gap:var(--ctl-gap,8px)}
+/* one home for an unlock (owner, 18 Dec 2026): a small yellow dot on the row, its category tab and its rail row */
+.unlock-new-badge{display:inline-block;width:10px;height:10px;padding:0;margin:0 6px;border-radius:50%;background:#f2c94c;box-shadow:0 0 0 1.5px #2a1c10;flex:none;align-self:center;vertical-align:middle}
+
+/* ---- css/review_consistency.css ---- */
+@layer refinements{
+/* Desktop consistency review: readable ink on every light material, with breathing room for real actions. */
+:root:root:root .gear-verdict.up{color:#24551e!important}
+:root:root:root .gear-verdict.down{color:#8b251b!important}
+:root:root:root .gear-cmp em{color:#23272c!important}
+:root:root:root .choice-state,:root:root:root .lr-cats .lr-c-count,:root:root:root .lr-cats small.mono{color:#454b51!important;opacity:1}
+:root:root:root #combatnav .combat-menu-level{background:transparent!important;color:#23272c!important;opacity:1}
+:root:root:root [data-do="huntground"],:root:root:root [data-do="journeytask"]{color:#23272c!important;background:#f6f6f3!important}
+:root:root:root .starter-weapon{color:#f6f6f3}
+:root:root:root .yard-cost{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+:root:root:root .bundle-option .btnrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+:root:root:root .bundle-option>span:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+:root:root:root .bundle-option small{font-family:var(--f-body);color:var(--mute)}
+:root:root:root .btnrow{gap:8px}
+
+}
+@layer refinements{
+:root:root:root .fight-supply{background:#3c4a59!important;color:#fff!important}
+:root:root:root .fight-supply>span{color:#fff!important}
+}
+@layer refinements{:root:root:root .dp-on{color:#234a6b!important}}
+@layer refinements{
+:root:root:root #combatnav .combat-menu-level{color:#fff!important}
+:root:root:root .gl-at,:root:root:root .hl-name,:root:root:root .lr-cats small{opacity:1!important;color:#454b51!important}
+:root:root:root .tc-foundation{color:#23272c!important}
+:root:root:root .ath-k{color:#234a6b!important}
+}
+@layer refinements{:root:root:root .illustrated-card.missing .choice-state{color:#723324!important}:root:root:root .hunt-lure.miss{opacity:1!important}}
+@layer refinements{
+:root:root:root #combatnav .combat-entry.on .combat-menu-level{color:#23272c!important}
+:root:root:root #view .lr-cat.locked{opacity:1!important}
+:root:root:root .gl-step{opacity:1!important}
+}
+@layer refinements{:root:root:root .guide-ladder li.later{opacity:1!important}}
+@layer refinements{:root:root:root .dp-gnext{color:#23272c!important;opacity:1!important}}
+@layer refinements{
+:root:root:root .barber-cut.locked,:root:root:root .tr-card.locked{opacity:1!important}
+:root:root:root .item-deltas em{color:#23272c!important}
+:root:root:root .capture-trust .now{color:#fff!important}
+:root:root:root .activity-detail .linkish+.linkish{margin-left:4px}
+}
+@layer refinements{:root:root:root .cmprow em{color:#23272c!important}}
+@layer refinements{:root:root:root .unlock-list .linkish+.linkish,:root:root:root li.u-project .linkish+.linkish,:root:root:root li.u-capture .linkish+.linkish{margin-left:8px!important}}
+@layer refinements{
+:root:root:root .barber-cut.locked *,:root:root:root .tr-card.locked *{color:#454b51!important}
+}
+@layer refinements{
+:root:root:root #view .item-uses li{column-gap:12px!important;row-gap:12px!important}
+:root:root:root #view .item-uses li .linkish{margin-inline:4px!important}
+:root:root:root #hud .h-btns{margin-left:12px!important}
+}
+@layer refinements{:root:root:root #view .item-uses{gap:12px!important}}
+@layer refinements{:root:root:root .tailor-piece.locked *{color:#454b51!important}}
+@layer refinements{
+:root:root:root .packbar{background:#f6f6f3!important;color:#23272c!important}
+:root:root:root .packbar .pk-t,:root:root:root .packbar .pk-t small{color:#454b51!important}
+:root:root:root .packbar .btn:not(.primary){color:#23272c!important}
+}
+/* 16 December: small desktop composition adjustments, not replacement screens. */
+@layer refinements {
+  /* 19 Dec 2026: every work scene is the one 360 px height, thieving, hunting, fieldwork, capture, athletics and the
+    practice yards included (a taller house crops at its roof) */
+ :root:root:root #view .activity-stage>.activity-scene:is(.wood,.mine,.fish,.recipe,.cook,.smith,.craft,.saw,.herb,.alch,.thieve,.hunt,.train,.capture,.course,.drill){height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;min-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;max-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;flex:0 0 auto!important}
+ /* the practice yard sits outside the left-to-right flow, so its taller frame continues the yard's own sky and its
+    sides the yard mirrored, as the other scenes do (css/shape.css) */
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill{background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),linear-gradient(color-mix(in srgb,var(--sky,#94aa76) 78%,#141a30),var(--sky,#94aa76) 70%)!important;background-size:720px 300px,100% 100%!important;background-position:center bottom,0 0!important;background-repeat:no-repeat!important;overflow:hidden!important;isolation:isolate}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::before,
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:var(--landscape) 0 0/720px 300px no-repeat;image-rendering:pixelated;transform:scaleX(-1);z-index:-1;pointer-events:none}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::before{right:calc(50% + 360px)}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::after{left:calc(50% + 360px)}
+ :root:root:root #view .village-projects{grid-template-columns:minmax(0,1fr) minmax(340px,440px)!important;gap:16px!important}
+ :root:root:root .village-scene .site-spot .sm-t{display:inline!important}
+ /* 19 Dec 2026: Needs keeps no backing (AGENTS, Village signs); Give and Finish are rounded boxes, not pills, so the
+    item clears the frame by 6px on every side */
+ :root:root:root .village-scene .site-spot:is(.ps-can,.ps-ready) .site-mark{border-radius:10px!important;padding:6px 12px 6px 6px!important}
+ :root:root:root .village-scene .site-spot.ps-done .site-mark{background:#dce9cf!important;color:#244921!important;border:2px solid #638356!important;padding:4px 8px!important}
+ :root:root:root .village-scene .site-spot:is(:hover,:focus-visible){outline:2px solid #f5efd9!important;outline-offset:2px!important;background:#e6d59e22!important}
+ :root:root:root #view .project-card .project-detail{flex:0 1 auto!important}
+ :root:root:root #view .project-card .project-actions{margin-top:16px!important;padding-top:12px!important;border-top:1px solid #b8bfc3}
+ /* 19 Dec 2026, layout audits: the details under a scene scroll, so they keep a gutter for their links' drop; the
+    ranch's eggs link stays on one line */
+ :root:root:root #view .activity-stage>.activity-under{padding-bottom:4px!important}
+ :root:root:root #view .ranch-eggs-link{white-space:nowrap!important}
+}
+@layer refinements{ :root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:has(>.activity-scene:is(.wood,.mine,.fish,.thieve,.hunt,.train,.capture,.course,.drill)){grid-template-rows:clamp(240px,calc(var(--vh,1vh) * 34),360px) max-content!important}}
+@layer refinements{ :root:root:root #view .project-card .proj-lines{display:flex!important;flex-direction:column!important;gap:10px!important}
+ :root:root:root #view .project-card .project-bundle{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:12px!important;min-height:0!important}
+ :root:root:root #view .project-card .proj-t{display:block!important;flex:none!important;font-size:var(--fs-meta)}
+ :root:root:root #view .project-card .bundle-option{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-width:0!important}
+ :root:root:root #view .project-card .bundle-option>span:first-child{flex:1;min-width:0}
+ :root:root:root #view .project-card .bundle-option .btnrow{flex:none}
+ :root:root:root #view .project-card .bundle-option small{flex-basis:100%}}
+/* Scholarship and the first-companion state: reuse the same controls, in a closer reading order. */
+@layer refinements{ :root:root:root #view .study-stage>.activity-caption{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:10px!important}
+ :root:root:root #view .study-stage .activity-controls{flex:none!important}
+ :root:root:root #view .study-stage .activity-detail{flex:0 0 auto!important;max-width:78ch}
+ :root:root:root #view .study-stage .task-summary{margin:0!important;display:flex;flex-direction:column;gap:10px}
+ :root:root:root #view .study-stage .task-summary>p{margin:0!important}
+ :root:root:root #view .study-stage .recipe-ingredients{margin:2px 0!important;gap:10px!important}
+ :root:root:root #view .study-stage .activity-actions{margin:14px 0 0!important;max-width:580px}
+ :root:root:root #view .study-stage .activity-progress{margin-top:12px}
+ :root:root:root #view>.lr-ranch.ranch-first{grid-template-columns:232px minmax(0,1fr)!important}
+ :root:root:root #view .ranch-first-panel{grid-column:2!important;grid-row:1!important;justify-content:flex-start!important}
+ :root:root:root #view .ranch-first-content{display:flex;align-items:flex-start;gap:22px;padding:20px 12px;max-width:850px}
+ :root:root:root #view .ranch-first-art{flex:none;padding:12px;background:var(--act-fill);border-radius:var(--r-panel)}
+ :root:root:root #view .ranch-first-art img{width:80px!important;height:80px!important;image-rendering:pixelated}
+ :root:root:root #view .ranch-first-copy{display:flex;flex-direction:column;gap:14px;min-width:0}
+ :root:root:root #view .ranch-first-copy p{margin:0;max-width:64ch}
+ :root:root:root #view .ranch-first-copy .btnrow{flex-wrap:wrap;gap:10px}}
+
+@layer refinements{ :root:root:root #view .study-stage .study-benefit{order:-3!important}
+ :root:root:root #view .study-stage .task-summary>.activity-metrics{order:-2!important}
+ :root:root:root #view .study-stage .task-summary>.recipe-ingredients{order:-1!important}
+ :root:root:root #view .ranch-first-panel{align-self:start!important;height:auto!important;min-height:0!important;flex:none!important}}
+/* 16 Dec: keep the existing farm and crafting workspaces, bring their decisions together. */
+@layer refinements{ :root:root:root #view .recipe-workbench .activity-controls{display:flex!important;flex-direction:column!important;gap:12px!important}
+ :root:root:root #view .recipe-workbench .activity-controls>.phead{margin:0!important}
+ :root:root:root #view .recipe-workbench .recipe-decision{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+ :root:root:root #view .recipe-workbench .recipe-decision>.activity-metrics{margin:0!important}
+ :root:root:root #view .recipe-workbench .recipe-ingredients{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:10px!important;margin:0!important}
+ :root:root:root #view .recipe-workbench .activity-actions{margin:0!important;gap:10px!important;max-width:760px;width:100%}
+ /* starting work never moves the button (owner, 11 Dec 2026): the idle bar keeps its space, as on the gathering pages */
+ :root:root:root #view .recipe-workbench .activity-progress.idle{display:block!important;visibility:hidden!important}
+ :root:root:root #view .farm-estate .estate-controls{display:flex!important;align-items:center!important;flex-wrap:wrap;gap:10px 18px!important}
+ :root:root:root #view .farm-estate .estate-controls>.phead{margin:0!important;flex:none}
+ :root:root:root #view .farm-estate .estate-section-tabs{margin:0!important;gap:10px!important}
+ :root:root:root #view .farm-estate .estate-actions:empty{display:none!important}
+ :root:root:root #view .farm-estate .estate-supplies{gap:10px!important;overflow-y:auto!important;overscroll-behavior:contain}
+ :root:root:root #view .farm-estate .estate-supply-title{margin:2px 0!important}
+ :root:root:root #view .farm-estate .estate-supplies>.seed-choices{margin:0!important;flex:none;max-height:160px!important}
+ :root:root:root #view .farm-estate .estate-supplies>.plot-pick{margin:2px 0 0!important;padding:12px 0 0;border-top:1px solid var(--line)}
+ :root:root:root #view .farm-estate .estate-field-actions .farm-actions{display:flex;flex-wrap:wrap;gap:10px!important;margin:0!important}
+ :root:root:root #view .farm-estate .estate-field-actions{flex:none}
+ :root:root:root #view .farm-estate .estate-supplies>.estate-buy-seeds{margin-top:0!important;align-self:flex-start}
+ /* no seeds held: one line and the way to get some, where the seeds would be (Pass 3 review) */
+ :root:root:root #view .farm-estate .estate-supplies>.seeds-none{display:flex;align-items:center;gap:var(--ctl-gap,8px);flex-wrap:wrap;margin:0}
+ :root:root:root #view .farm-estate .seeds-none>p{margin:0;font-size:var(--fs-body)}
+ :root:root:root #view .farm-estate .estate-supplies>.farm-work{min-height:168px!important;max-height:240px!important;flex:0 0 auto!important}
+ :root:root:root #view .farm-estate .farm-work>.activity-scene{height:clamp(168px,calc(var(--vh,1vh) * 24),240px)!important;min-height:168px!important;max-height:240px!important}}
+@layer refinements{ :root:root:root #view .recipe-workbench .activity-stage:has(>.activity-scene) .phead>.lr-portrait{display:flex!important}}
+@layer refinements{ :root:root:root #view .ench-stage>.activity-caption{display:flex!important;flex-direction:column!important;gap:12px!important;justify-content:flex-start!important}
+ :root:root:root #view .ench-stage .activity-controls{flex:none!important}
+ :root:root:root #view .ench-stage .activity-detail{flex:0 0 auto!important}
+ :root:root:root #view .ench-stage .task-summary{display:flex;flex-direction:column;gap:12px;margin:0!important}
+ :root:root:root #view .ench-stage .task-summary>p{margin:0!important}
+ :root:root:root #view .ench-stage .recipe-ingredients{margin:0!important;gap:10px!important}
+ :root:root:root #view .ench-stage .activity-actions{margin-top:14px!important;max-width:760px}}
+/* The farm's Processing tab (18 Dec 2026): the farm header sits above the bench's left-to-right workspace */
+:root:root:root #view>.farm-estate.farm-processing{flex:none!important;height:auto!important;min-height:0!important;margin-bottom:10px}
+/* the forge (js/forge.js, owner 18 Dec 2026): Smithing's own section. The categories, the kinds, then the bench: the
+   anvil large with the piece on it, the card of choices beside it, the numbers and one button at the foot. Only the
+   choices scroll; the anvil, the piece and the button stay put. */
+@layer journal{
+:root:root:root:root #view>.activity-workspace.forge-flow{grid-template-columns:220px 260px minmax(0,1fr)!important;align-items:stretch!important;height:100%!important;min-height:0!important}
+:root:root:root:root.lw-1600 #view>.activity-workspace.forge-flow{grid-template-columns:204px 232px minmax(0,1fr)!important}
+:root:root:root:root:root #view:has(.forge-flow){overflow:hidden!important}
+:root:root:root:root #view .forge-flow>.forge-kinds{grid-column:2!important;grid-row:1!important;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+:root:root:root:root #view .forge-flow>.forge-bench{grid-column:3!important;grid-row:1!important;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+#view .forge-kind-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:8px;margin:-8px;min-height:0}
+#view .forge-kind{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:8px;border:1px solid #9aa0a6;background:#f6f6f3;text-align:left;color:var(--ink)}
+#view .forge-kind.on{background:var(--nav-on);box-shadow:inset 0 0 0 2px #4d7394}
+#view .forge-kind>span:last-child{display:flex;flex-direction:column;min-width:0}
+#view .forge-kind b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
+#view .forge-kind small{font-size:var(--fs-meta);color:var(--mute)}
+#view .forge-kind-pic{flex:none;width:76px;height:76px;display:grid;place-items:center;border-radius:8px;background:var(--ground)}
+#view .forge-kind-pic img{width:64px;height:64px;image-rendering:pixelated}
+:root:root:root:root #view .forge-kind-pic.shadow img{filter:brightness(0)!important;opacity:.5}
+/* the bench: the anvil large in the middle with the piece on it, the card of choices beside it, the numbers and the
+   one button under them (owner, 18 Dec 2026: "the actual anvil/weapon to be the largest, central part of that screen";
+   no figure). The piece and the anvil share one whole-number scale, --fk: 5 at 1920, smaller on smaller pages. */
+:root{--fk:5}
+:root.lw-1600{--fk:4}
+:root.short,:root.lw-1300{--fk:3}
+#view .forge-main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;flex:1 1 auto;min-height:0}
+:root.lw-1300 #view .forge-main{grid-template-columns:minmax(0,1fr) 300px}
+#view .forge-stage{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;border-radius:12px;overflow:hidden;
+  background:radial-gradient(ellipse 70% 45% at 50% 92%,#6a3a1c 0%,#3a2a26 45%,#26282e 100%);box-shadow:inset 0 2px 10px #000a}
+#view .forge-rig{position:relative;flex:none;width:calc(64px * var(--fk));height:calc(104px * var(--fk))}
+#view .forge-rig img{position:absolute;left:0;width:calc(64px * var(--fk));height:calc(64px * var(--fk));image-rendering:pixelated}
+#view .forge-anvil{bottom:0}
+#view .forge-piece{position:absolute;left:0;top:0;width:calc(64px * var(--fk));height:calc(64px * var(--fk));z-index:1}
+#view .forge-piece img{top:0;opacity:0}
+:root:root:root:root #view .forge-piece .fp-sh{filter:brightness(0) invert(.8)!important}
+#view .forge-piece[data-stage="shadow"] .fp-sh{opacity:.32}
+#view .forge-piece[data-stage="whole"] .fp-whole{opacity:1}
+/* the half you are choosing for, and the half under the pointer, light up */
+:root:root:root:root #view .forge-piece[data-stage="shadow"][data-part="metal"] .fp-sh-top,:root:root:root:root #view .forge-piece[data-stage="shadow"][data-part="wood"] .fp-sh-bot,
+:root:root:root:root #view .forge-piece[data-stage="shadow"]:has(.forge-hit-top:hover) .fp-sh-top,:root:root:root:root #view .forge-piece[data-stage="shadow"]:has(.forge-hit-bot:hover) .fp-sh-bot{opacity:.7;filter:brightness(0) invert(.9) drop-shadow(0 0 6px #a9c8e2)!important}
+:root:root:root:root #view .forge-piece[data-stage="whole"][data-part="metal"] .fp-head,:root:root:root:root #view .forge-piece[data-stage="whole"][data-part="wood"] .fp-grip,
+:root:root:root:root #view .forge-piece[data-stage="whole"]:has(.forge-hit-top:hover) .fp-head,:root:root:root:root #view .forge-piece[data-stage="whole"]:has(.forge-hit-bot:hover) .fp-grip{opacity:1;filter:drop-shadow(0 0 3px #d8ecff) drop-shadow(0 0 8px #7fb0e0)!important}
+:root:root:root:root:root #view .forge-hit{position:absolute!important;left:0!important;width:100%!important;height:50%!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;cursor:var(--cur-hand,pointer);border-radius:12px!important;z-index:2;translate:none!important;transform:none!important}
+:root:root:root:root:root #view .forge-hit-top{top:0!important}
+:root:root:root:root:root #view .forge-hit-bot{top:50%!important}
+#view .forge-hit span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#view .forge-hit:focus-visible{outline:3px solid #a9c8e2;outline-offset:2px}
+#view .forge-name{color:#ecebe6;font:var(--fw-strong) var(--fs-read)/var(--lh-snug) var(--f-body);text-align:center;text-shadow:0 1px 0 #000}
+/* the build: the blank glows, the head is beaten out, the handle and finish go on; each strike jolts the anvil */
+:root:root:root:root #view .forge-piece[data-stage="b1"] .fp-sh{opacity:1;filter:brightness(0) invert(.55) sepia(1) saturate(6) hue-rotate(-12deg) drop-shadow(0 0 10px #f08030)!important}
+:root:root:root:root #view .forge-piece[data-stage="b2"] .fp-sh-bot{opacity:.5}
+:root:root:root:root #view .forge-piece[data-stage="b2"] .fp-head{opacity:1;filter:drop-shadow(0 0 8px #f0a040)!important}
+:root:root:root:root #view .forge-piece[data-stage="b3"] .fp-whole{opacity:1;filter:drop-shadow(0 0 6px #f8d070)!important}
+:root:root:root:root:root #view .forge-at-crafting .forge-piece[data-stage="b1"] .fp-sh{opacity:.85;filter:brightness(0) invert(.6) sepia(.9) saturate(1.6)!important}
+:root:root:root:root:root #view .forge-at-crafting .forge-piece[data-stage="b2"] .fp-head,:root:root:root:root:root #view .forge-at-crafting .forge-piece[data-stage="b3"] .fp-whole{filter:drop-shadow(0 0 6px #f0e0b0)!important}
+@keyframes forge-strike{0%{translate:0 0}25%{translate:0 3px}100%{translate:0 0}}
+#view .forge-rig.strike{animation:forge-strike var(--t-base) var(--ease-settle)}
+html.calm #view .forge-rig.strike{animation:none}
+@media (prefers-reduced-motion:reduce){#view .forge-rig.strike{animation:none}}
+/* the card of choices */
+#view .forge-picker{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;padding:12px;border-radius:12px;background:#ececea;box-shadow:inset 0 0 0 1px #b9bdc2}
+#view .forge-tabs{display:flex;gap:8px;flex:none}
+#view .forge-tab{flex:1;padding:6px 10px;border-radius:8px;border:1px solid #9aa0a6;background:#f6f6f3;color:var(--ink);font:var(--fw-regular) var(--fs-ctl)/var(--lh-snug) var(--f-body)}
+#view .forge-tab.on{background:var(--nav-on);box-shadow:inset 0 0 0 2px #4d7394}
+#view .forge-opts{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding:8px;margin:-8px}
+#view .forge-opt{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:8px;border:1px solid #9aa0a6;background:#f6f6f3;color:var(--ink);text-align:left;flex:none}
+#view .forge-opt.on{background:var(--nav-on);box-shadow:inset 0 0 0 2px #4d7394}
+#view .forge-opt-pic{flex:none;width:60px;height:60px;display:grid;place-items:center;border-radius:8px;background:var(--ground)}
+#view .forge-opt-pic img{width:48px;height:48px;image-rendering:pixelated}
+#view .forge-opt-txt{display:flex;flex-direction:column;min-width:0}
+#view .forge-opt-txt b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
+#view .forge-opt-txt small{font-size:var(--fs-meta);color:var(--mute)}
+#view .forge-opt-txt small.ok{color:#245a1e}
+#view .forge-opt-txt small.no{color:#8a2a1e}
+:root:root:root:root #view .forge-opt.locked{background:var(--ground)!important;box-shadow:none!important;border-style:dashed!important;color:#5d646b!important;cursor:default}
+:root:root:root:root #view .forge-opt.locked img{filter:grayscale(1)!important;opacity:.65}
+#view .forge-sub{margin:4px 0 0;font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-body);text-transform:uppercase;letter-spacing:var(--ls-caps);color:var(--mute)}
+#view .forge-note{text-transform:none;letter-spacing:0;font-weight:var(--fw-regular);font-size:var(--fs-body)}
+#view .forge-numbers{list-style:none;margin:2px 0 0;padding:8px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:4px 16px;border-radius:8px;background:var(--ground)}
+#view .forge-numbers li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:var(--fs-body)}
+#view .forge-numbers li span{color:var(--mute)}
+#view .forge-numbers li span::after{content:":"}
+#view .forge-numbers li b{font-weight:var(--fw-strong)}
+#view .forge-numbers em{font-style:normal;font-size:var(--fs-meta);padding:0 6px;border-radius:4px}
+#view .forge-numbers em.up{background:#d6ecd0;color:#245a1e}
+#view .forge-numbers em.down{background:#f3d6d2;color:#7a2219}
+/* Pass 2: the best comparison and the wield level in one line, the rest behind Compare all stats */
+#view .forge-sum{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:2px 0 0}
+#view .forge-best{margin:0;font-size:var(--fs-body);font-weight:var(--fw-strong);color:#245a1e}
+#view .forge-best.down{color:#7a2219}
+#view .forge-cmp{gap:6px}
+#view .forge-cmp .td-caret{font-size:var(--fs-tag)}
+#view .forge-hint,#view .forge-why,#view .forge-save{margin:0;font-size:var(--fs-body)}
+#view .forge-why{color:#7a2219}
+#view .forge-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;padding-top:10px;border-top:1px solid #c8cbcf}
+#view .forge-cost{display:flex;flex-direction:column;gap:6px;min-width:0}
+#view .forge-go{flex:none;min-width:180px}
+/* the skill page's line for an axe or pickaxe's handle (js/modular_tools.js) */
+#view .tool-kit-line{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 10px;border-radius:8px;background:var(--ground)}
+#view .tool-kit-line img{width:32px;height:32px;image-rendering:pixelated;flex:none}
+#view .tool-kit-line>span{display:flex;flex-direction:column;min-width:0;flex:1}
+#view .tool-kit-line small{font-size:var(--fs-meta);color:var(--mute)}
+/* the shop's head-only commission */
+#view .tool-commission{margin-top:12px;padding:10px 12px;border-radius:8px;background:#f6f6f3;border:1px solid #9aa0a6}
+#view .tool-commission h3{margin:0 0 4px}
+#view .tool-commission p{margin:0 0 8px;font-size:var(--fs-body)}
+#view .tc-buy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+}
+/* the ship's part rows read at one size whether the part is a route to its source or not (Pass 3 review, 19 Dec 2026) */
+/* Melee's and Ranged's book pages: the skill's header is one row (ribbon, level, XP bar and what is next, the method
+   at its right end), so more of the book shows on a laptop; the XP bonus lives in the level's tooltip (Pass 3 review,
+   owner 19 Dec 2026: "One compact row") */
+  :root:root #view:has(>.arts-page)>.skillhero.compact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px}
+  :root:root #view:has(>.arts-page)>.skillhero.compact>.big.sm{flex:none}
+  :root:root #view:has(>.arts-page)>.skillhero.compact>.sk-main{flex:1 1 360px;min-width:0;display:flex;flex-direction:row;align-items:center;gap:8px 14px}
+  :root:root #view:has(>.arts-page)>.skillhero.compact .sk-top{flex:none;flex-wrap:nowrap;align-items:center}
+  :root:root #view:has(>.arts-page)>.skillhero.compact .sk-top .chipx{display:none}
+  :root:root #view:has(>.arts-page)>.skillhero.compact .sk-main>.bar{flex:1 1 80px;width:auto;height:9px;align-self:center}
+  :root:root #view:has(>.arts-page)>.skillhero.compact .sk-main>.sh-line{flex:none;white-space:nowrap}
+  :root:root #view:has(>.arts-page)>.skillhero.compact>.sk-side:empty,:root:root #view:has(>.arts-page)>.skillhero.compact>.sh-next:empty{display:none}
+  :root:root #view:has(>.arts-page)>.skillhero.compact>:is(.sh-next,.depth.in-hero){flex:none;margin:0;padding:0;background:none;border:0;grid-column:auto}
+  :root:root #view:has(>.arts-page)>.skillhero.compact>.depth.in-hero>*{margin:0;padding:0;background:none;border:0}
+/* Pass 4: the head-only commission's button keeps its label on one line */
+#view .tc-buy>.btn{flex:1 0 auto;white-space:nowrap;justify-content:center}
+/* Pass 4: a tool's shortfall sits on its own line above its Buy button */
+#view .shop-detail-actions .shop-action:has(>.shop-short){flex-wrap:wrap}
+#view .shop-action>.shop-short{flex:1 0 100%;font-size:var(--fs-body);color:#8a2c22;font-weight:var(--fw-strong)}
+#view .shop-detail-actions:has(.shop-short) .shop-quantity-slot:empty{display:none}
+#view .shop-detail-actions .shop-action:has(>.shop-short){height:auto!important;min-height:0!important;row-gap:6px}
+/* the field guide's tiles are cards: the name is Rubik 16 on one line (Logical type), not the control's 18 */
+:root:root:root #view .gb2 .guide-entry-list .gt>b{--fs-label:initial}
+/* Start stays in view (Screen layout: "keep the task identity and Start or Stop within the workbench when details
+   scroll"): where the details box is short (Magic's extra tab rows plus the backpack-full bar at 1440 x 900), the
+   button row is pinned to the foot of the box that scrolls instead of scrolling out of it */
+#view .activity-caption>.activity-controls>.activity-actions{position:sticky;bottom:0;z-index:2;background:var(--panel);border-radius:8px;padding-block:8px 2px;margin-block:0}
+#view .magic-task .magic-decision{margin:2px 0 0}
+#view .magic-task .magic-decision .recipe-ingredients{margin-top:4px}
+/* The ship screen, laid out like the forge (owner, 20 Dec 2026, js/shipyard.js): the hulls in a column, the chosen ship
+   large on its slipway with each part a shadow until fitted, the picked part's materials and Fit beside it */
+:root:root:root:root #view>.activity-workspace.yard-flow{display:grid!important;grid-template-columns:260px minmax(0,1fr)!important;gap:12px;align-items:stretch!important;height:100%!important;min-height:0!important}
+:root:root:root:root:root #view:has(.yard-flow){overflow:hidden!important}
+#view .yard-flow>.yard-ships{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+#view .yard-ships .forge-kind-list{overflow:auto;padding:4px 7px 10px 4px;display:flex;flex-direction:column;gap:8px}
+#view .yard-ships .yard-miles{margin-top:auto;align-self:flex-start}
+#view .yard-hull .forge-kind-pic img{image-rendering:pixelated}
+#view .yard-hull small.ok{color:#245a1e}
+#view .yard-hull small.no{color:#8a2a1e}
+#view .yard-hull.locked .forge-kind-pic img{filter:grayscale(1) opacity(.65)}
+#view .yard-flow>.yard-bench{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow:auto}
+#view .yard-bench .forge-main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;align-items:start}
+#view .yard-slip{display:grid;place-items:center;min-height:480px;padding:12px;border-radius:12px;background:#d6d9d6;box-shadow:inset 0 0 0 1px #b9bdc2;overflow:hidden}
+#view .ys-pic{position:relative;max-width:100%}
+#view .ys-pic>img{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#view .ys-shadow{filter:brightness(0);opacity:.2}
+:root:root:root:root:root #view .ys-hit{position:absolute!important;display:grid!important;place-items:end center!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;translate:none!important;transform:none!important;cursor:var(--cur-hand,pointer)}
+:root:root:root:root:root #view .ys-hit>span{opacity:0;padding:2px 8px;border-radius:8px;background:#f6f6f3;color:var(--ink);font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-body);margin:0 6px 6px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* the name sits inside its part's box (owner, 20 Dec 2026: the button holds its label) */
+:root:root:root:root:root #view .ys-hit:is(:hover,:focus-visible)>span,:root:root:root:root:root #view .ys-hit.on>span{opacity:1}
+:root:root:root:root:root #view .ys-hit.on{box-shadow:inset 0 0 0 2px #4d7394!important;background:rgb(169 200 226 / .16)!important}
+:root:root:root:root:root #view .ys-hit:hover:not(.on){box-shadow:inset 0 0 0 2px rgb(77 115 148 / .45)!important}
+#view .yard-picker .forge-tabs{flex-wrap:wrap}
+#view .yard-picker .forge-tab{flex:1 1 auto;white-space:nowrap}
+#view .yard-picker .forge-opts{display:flex;flex-direction:column;gap:8px}
+#view .yard-picker .forge-opt-pic img{width:48px;height:48px}
+#view .yard-picker .forge-opt-txt b small{font-weight:var(--fw-regular);color:var(--mute)}
+#view .yard-count{margin:0;font-size:var(--fs-label)}
+#view .yard-fit{display:flex;justify-content:flex-end}
+#view .yard-done{font:var(--fw-regular) var(--fs-label)/var(--lh-snug) var(--f-body);color:#245a1e}
+#view .yard-gate{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;background:#f3e3d6;color:#7a2a1e;font:var(--fw-regular) var(--fs-label)/var(--lh-snug) var(--f-body)}
+#view .yard-gate .bar{flex:0 0 200px}
+#view .yard-opens{margin:0;font-size:var(--fs-body)}
+
+/* ---- formerly css/feedback.css ---- */
+/* Feedback where it belongs (owner, 18 Dec 2026, Pass 1 of the desktop interaction and copy review).
+   One New: a readable label in the row's top-right slot, a quiet slate outline on the row's own white (never brass,
+   selection blue or a yellow dot). Where the row is out of sight, one quiet ring on the nearest closed tab or the
+   skill's rail row, in the colour of the lettering around it. */
+.unlock-new-badge{display:inline-flex;align-items:center;flex:none;align-self:center;margin:0 0 0 8px;padding:0 7px;min-height:20px;
+  border-radius:6px;background:#f6f6f3;color:#2f3b47;box-shadow:inset 0 0 0 1.5px #646b74;
+  font:var(--fw-strong) var(--fs-tag)/var(--lh-tight) var(--f-body,Rubik,sans-serif);letter-spacing:0;white-space:nowrap;pointer-events:none}
+/* on a choice card: the fixed slot, top right, clear of the picture and the name */
+.illustrated-card>.unlock-new-badge{width:max-content;left:auto;max-width:none;position:absolute;top:8px;right:8px;margin:0;z-index:2}
+/* the quiet cue on a closed tab, a method's dropdown or a skill's rail row: a small ring, no word */
+.unlock-new-badge.nl-cue{min-height:0;width:10px;height:10px;padding:0;margin:0 6px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 2px currentColor;font-size:0;opacity:.9}
+
+/* A reason a press could not be done, beside the control (not a passing toast): kept until the player moves on */
+.lw-blocked{position:absolute;max-width:min(360px,calc(100% - 24px));padding:9px 12px 9px 14px;border-radius:8px;
+  background:#f7e4e1;color:#6e1d14;box-shadow:inset 4px 0 0 #b2392c,0 4px 14px #0b131c55;
+  font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-body,Rubik,sans-serif);pointer-events:none;z-index:310}
+.lw-blocked.up{transform:translateY(-100%)}
+/* a field's own error, under the field */
+.field-error{margin:8px 0 0;padding:8px 12px 8px 14px;border-radius:8px;background:#f7e4e1;color:#6e1d14;box-shadow:inset 4px 0 0 #b2392c;
+  font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-body,Rubik,sans-serif)}
+[aria-invalid="true"]{box-shadow:0 0 0 2px #b2392c!important}
+
+/* Low health is said, not flashed: the figure reads "Low health" in warning colours, still under Reduce effects */
+.hp.low [data-b="hptxt"]{color:#ffd9a0;font-weight:var(--fw-strong)}
+.hp.low .bar{animation:none!important;outline:2px solid #e8b44a;outline-offset:1px}
+
+/* Pass 1 motion: one entrance per dialog (the backdrop's short fade), not a fade plus a rising, growing card. */
+.modal .m-card{animation:none}
+/* A skill level-up confirms on its own rail row once: the row's glow stays, the light sweep and the
+   jumping number go. Under Reduce effects and reduced motion the row simply shows its new level. */
+.dk.lvl-pop::after,#combatnav .combat-entry.lvl-pop::after{content:none}
+.dk.lvl-pop [data-b^="lvl:"],#combatnav .combat-entry.lvl-pop .combat-menu-level{animation:none}
+html.calm .dk.lvl-pop,html.calm #combatnav .combat-entry.lvl-pop{animation:none}
+@media (prefers-reduced-motion:reduce){.dk.lvl-pop,#combatnav .combat-entry.lvl-pop{animation:none}}

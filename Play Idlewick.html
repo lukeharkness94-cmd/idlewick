@@ -8789,8 +8789,9 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 .rig-fish .float-down::before,.rig-fish .float-down::after {content:"";position:absolute}
 .rig-fish .float-down::before {left:1px;top:-17px;width:1px;height:21px;background:#f4f0e0}
 .rig-fish .float-down::after {left:-1px;top:calc(-5px + var(--dip));width:5px;height:5px;background:#df4638;border-bottom:3px solid #fff6d4}
-</style>
-<style>/* ===================== Shape rule (owner, 26 Nov 2026) =====================
+
+/* ---- formerly css/shape.css ---- */
+/* ===================== Shape rule (owner, 26 Nov 2026) =====================
    One shape for everything you can click; a line only round the menus you navigate with.
    - Navigation (top-menu entries and the HUD buttons beside them, page tabs, tab rows, rail rows) floats like every
      control; the page you're on is a warm brass button (--nav-on) with a soft glow.
@@ -9410,8 +9411,9 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
 :root .recipe-gear .gc.fx{background:color-mix(in srgb,var(--brass) 28%,transparent)}
 :root .recipe-gear .gc.same{font-weight:var(--fw-regular);color:var(--mute);background:none;padding-left:0}
 }
-</style>
-<style>/* ---- formerly css/unlock_routes.css ---- */
+
+/* ---- formerly css/review_consistency.css ---- */
+/* ---- formerly css/unlock_routes.css ---- */
 /* Project alternatives keep the shared control buffer. */
 .project-card .proj-line{row-gap:var(--ctl-gap,8px)}
 /* one home for an unlock (owner, 18 Dec 2026): a small yellow dot on the row, its category tab and its rail row */
@@ -77079,7 +77081,7 @@ Q.pokes = { stats, log, T, cost: () => ({ ms: +cost.ms.toFixed(2), frames: cost.
    that make games feel more polished ... Let's do all 15"). Presentation only: nothing here changes a rule, a price, a
    reward or a save other than the one Settings switch it adds (settings.quillCursor).
    1. Buttons that press: a control sinks a pixel and its shadow softens while held, then springs back. A drag or a
-      scroll lets go of it at once. Enter and Space press too. (css/shape.css, "press")
+      scroll lets go of it at once. Enter and Space press too. (css/hearthside.css, "press")
    2. Gathered items fly to the backpack: work that yields items (logs, ore, fish, crafted output, hunting catches)
       sends a small copy of the item from the work scene to the backpack chip (the Hero portrait on phones), which gulps.
       At most one flight every 0.6 s; a burst merges into the next flight. Never in simulations or forecasts.
