@@ -20,7 +20,7 @@
              (js/story.js, scene opening_home in js/story_data.js), ending on the plain goal and one reply (S.choices).
    8 title   the view pulls back over the town; Idlewick; Begin.
    Everything moves on by itself (about two minutes if you only watch); a click, Space or Enter hurries the beat; Skip
-   appears after the first input and Escape skips at any time. Begin and Skip both end in the game with S.seen.intro
+   appears after the first input (from the first frame once any hero has seen it on this machine) and Escape skips at any time. Begin and Skip both end in the game with S.seen.intro
    recorded, and nothing else changed: the opening grants nothing. Under Reduce effects, html.calm and reduced motion
    nothing moves: each beat is one still frame with its words, and it can still be skipped. Motion runs on the one
    clock (DQ.frame) with transforms and opacity; every picture is shown at a whole-number multiple of its drawn size,
@@ -90,6 +90,7 @@ const folk = n => DQ.folkOf ? DQ.folkOf(n) : null;
 
 let R = null; /* the opening while it plays */
 DQ.introLive = () => !!R;
+DQ.introSeenHere = () => { try { return localStorage.getItem('idlewick.introSeenHere') === '1'; } catch (e) { return false; } };
 DQ.introSeen = () => !!(S() && S().seen && S().seen.intro);
 
 /* ---------- shots: a layer each, dipped in and out ---------- */
@@ -412,6 +413,8 @@ DQ.playIntro = (opts = {}) => {
   setTimeout(() => { if (document.getElementById('intro') === box && !box.classList.contains('out')) root.classList.add('op-playing'); }, 950);
   R = { el: box, stage: box.querySelector('.op-stage'), sayEl: box.querySelector('.op-say'), skip: box.querySelector('.op-skip'), still: calm(), bi: -1, bt: 0, clock: 0, wait: false, beat: null, fired: new Set(), shots: new Set(), bubbles: [], said: [], reached: [], hour: 12, weather: 'clear', touched: false, holding: false, hurried: false, ended: false, opts };
   if (R.still) box.classList.add('op-still');
+  /* once any hero has seen the whole opening on this machine, Skip shows from the first frame (owner, 19 Dec 2026) */
+  if (DQ.introSeenHere()) { R.skip.hidden = false; R.skip.classList.add('on'); }
   measure();
   /* the beats in order; a beat with no length waits for its own end (the road's last step, the conversation, Begin) */
   R.next = () => { if (R.ended) return; const prev = R.beat; if (prev && prev.leave) prev.leave(); R.bi++; R.bt = 0; R.wait = false; R.fired = new Set(); const b = beats[R.bi]; R.beat = b || null; if (!b) return finish(); R.reached.push(b.id); b.enter(); };
@@ -430,7 +433,7 @@ DQ.playIntro = (opts = {}) => {
   const touch = () => { if (R.touched) return; R.touched = true; R.skip.hidden = false; requestAnimationFrame(() => R.skip.classList.add('on')); if (DQ.audioInit) DQ.audioInit(); };
   const finish = result => { if (!R || R.ended) return; const r = R; r.ended = true;
     if (DQ.storyActive && DQ.storyActive() && DQ.storyActive().id === 'opening_home') DQ.closeModal();
-    if (!opts.prelude) { S().seen = S().seen || {}; S().seen.intro = 1; if (DQ.save) DQ.save(); } /* a new hero's prelude saves nothing: there is no hero yet */
+    if (!opts.prelude) { S().seen = S().seen || {}; S().seen.intro = 1; if (DQ.save) DQ.save(); try { localStorage.setItem('idlewick.introSeenHere', '1'); } catch (e) {} } /* a new hero's prelude saves nothing: there is no hero yet */
     DQ.musicMode && DQ.musicMode('game'); DQ.musicDim && DQ.musicDim(1);
     document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); removeEventListener('resize', onResize);
     for (const s of [...r.shots]) s.remove && s.remove(); r.bubbles.forEach(B => B.b.remove());

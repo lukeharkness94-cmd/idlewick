@@ -475,6 +475,14 @@ function inferActions(o) {
   if (o.art && o.art.kind === 'item' && D.ITEMS[o.art.id]) return [{ label: 'See it', fn: () => DQ.ui.showItem(o.art.id) }];
   return [{ label: 'Open Home', fn: go('overview') }];
 }
+/* toasts rise at the bottom right; on Combat they rise above the tray under the stage so they never cover Food,
+   Auto-eat or the boss card (polish sweep, 20 Dec 2026) */
+const placeNotes = () => { if (!notesEl) return;
+  const tray = DQ.ui && DQ.ui.view === 'combat' && innerWidth > 860 && document.querySelector('#view .combat-hud, #view .combat-food, #view .combat-supplies'), r = tray && tray.getBoundingClientRect();
+  if (r && r.height) notesEl.style.setProperty('bottom', Math.round((DQ.toPage ? DQ.toPage(innerHeight - r.top) : innerHeight - r.top) + 12) + 'px', 'important');
+  else notesEl.style.removeProperty('bottom'); };
+DQ.placeNotes = placeNotes;
+addEventListener('resize', () => placeNotes());
 function showNote(o) {
   if (!notesEl) return; /* no notification area yet (before start-up, or headless tests) */
   if (DQ.ui && DQ.ui.view === DQ.notificationPage(o) && !['unlock','level','adv'].includes(o.kind)) return;
@@ -484,7 +492,7 @@ function showNote(o) {
   const el = document.createElement('div'); el.className = 'note ' + (o.kind || ''); el.style.setProperty('--c', o.col || '#d8a64a'); if (o.key) el.dataset.key = o.key;
   el.setAttribute('role', 'status'); el.dataset.page = DQ.notificationPage(o); el.dataset.kind = o.kind || ''; el._notification = o;
   el.innerHTML = `<span class="n-ic">${ico(o.icon || 'star')}</span><div class="n-b"><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.text)}</span>` : ''}${acts.length ? `<span class="n-acts">${acts.map((a, i) => `<button class="n-act" data-i="${i}">${esc(a.label)}</button>`).join('')}</span>` : ''}</div><button class="n-x" aria-label="Dismiss">${ico('close')}</button><i class="n-t"></i>`;
-  notesEl.appendChild(el);
+  placeNotes(); notesEl.appendChild(el);
   if (o.sideUnlock) {
     el.classList.add('skill-arrival');
     const tag = document.createElement('strong');

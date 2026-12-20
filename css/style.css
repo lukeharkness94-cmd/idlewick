@@ -4,10 +4,10 @@
   --ground:#0d1215; --panel:#141c21; --panel2:#1b262c; --line:#28373e; --line2:#364a52;
   --ink:#e9e4d5; --mute:#a0b0ae; --brass:#d8a64a; --brass-hi:#f3d58a; --brass-lo:#8a6a2e;
   --good:#5cc08a; --bad:#ec695e; --warn:#e5b04a; --town:#82b957;
-  --f-display:'Alegreya SC',Georgia,'Times New Roman',serif;
+  --f-display:'Jersey 15',monospace;
   --f-body:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
-  --f-ui:'Pixelify Sans','Rubik',system-ui,sans-serif;
+  --f-mono:'Rubik',system-ui,sans-serif;
+  --f-ui:'Rubik',system-ui,sans-serif;
   color-scheme:dark;
 }
 body[data-town=willowbrook]{--town:#82b957} body[data-town=saltmere]{--town:#4fb3c8} body[data-town=ironpeak]{--town:#a7b4c0} body[data-town=gloomfen]{--town:#9b87e0} body[data-town=emberfall]{--town:#e8703a}
@@ -513,7 +513,6 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 @media (min-width:861px) and (max-width:860px){.advw{display:none}}
 
 /* ---------- Pixel interface ---------- */
-/* Pixelify Sans draws C almost closed (Cowhide read as Oowhide) and 5 like S, so names, numbers and headings use Alegreya SC; Pixelify stays only on large map labels (.ml). */
 .pxi{display:inline-block;background-color:currentColor;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;image-rendering:pixelated}
 .portrait.pxport{display:grid;place-items:end center;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2c4350,#111a1f);box-shadow:inset 0 0 0 2px #d8a64a,0 0 0 1px #0008;flex:none}
 .avatar.you .portrait.pxport{width:100%!important;height:100%!important;box-shadow:none}
@@ -521,7 +520,7 @@ img.pxscene{image-rendering:pixelated;object-fit:cover;width:100%;height:100%}
 .towninfo img.pxscene{height:150px;display:block}
 h1,h2,h3,.brand b,.logo h1,.tbtn,.nm{letter-spacing:.01em}
 .t-lv,.skillhero .lv,.hero .lv{font-family:var(--f-display);font-weight:600}
-.ml{font-family:'Pixelify Sans',serif}
+.ml{font-family:var(--f-px,'Jersey 15'),monospace}
 .logo .ic{width:72px;height:72px;color:var(--brass-hi);filter:drop-shadow(0 0 18px #f3d58a99)}
 .brand .ic{width:32px;height:32px;color:var(--brass-hi)}
 /* Main quests */
@@ -545,8 +544,8 @@ h1,h2,h3,.brand b,.logo h1,.tbtn,.nm{letter-spacing:.01em}
 svg.pxmap{image-rendering:pixelated;background:#123440}
 .pxsvg{image-rendering:pixelated;image-rendering:crisp-edges}
 .pxsvg.dimmed{opacity:.75}
-.pxmap .ml{font:600 var(--fs-h3) 'Pixelify Sans',sans-serif;fill:#f6edd2;stroke:#1c1410;stroke-width:4px;paint-order:stroke;stroke-linejoin:miter}
-.pxmap .ms{font:500 var(--fs-meta) 'Pixelify Sans',sans-serif;fill:#e8d8a8;stroke:#1c1410;stroke-width:3px;paint-order:stroke}
+.pxmap .ml{font:400 var(--fs-h3) 'Jersey 15',monospace;letter-spacing:.02em;fill:#f6edd2;stroke:#1c1410;stroke-width:4px;paint-order:stroke;stroke-linejoin:miter}
+.pxmap .ms{font:600 var(--fs-meta) 'Rubik',sans-serif;fill:#e8d8a8;stroke:#1c1410;stroke-width:3px;paint-order:stroke}
 .pxmap .mt.locked .ml{fill:#9aa3ad}
 .pxmap .selbr{animation:blink 1s ease-in-out infinite}
 .pxmap .curbar{animation:blink 1.4s ease-in-out infinite}

@@ -5,7 +5,7 @@
 :root[data-project-tracker][data-project-tracker] :is(aside.sidebar,#hud,#pagebar:not(:empty)){
 background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!important;border-radius:10px!important}
 :root[data-project-tracker][data-project-tracker] :is(#hud,.sidebar) :is(.dk-n,.now-go b,.tnav>span,.h-name b,.combat-entry span,.dk-group){font-family:Rubik,sans-serif!important;letter-spacing:0!important;font-weight:500!important}
-:root[data-project-tracker][data-project-tracker] .sidebar .dk-group{letter-spacing:1.7px!important;color:#bbcddd!important;font-size:14px!important}
+:root[data-project-tracker][data-project-tracker] .sidebar .dk-group{letter-spacing:1.7px!important;color:#d3dee9!important;opacity:1!important;font-size:14px!important}
 :root[data-project-tracker][data-project-tracker] .sidebar :is(.dk-n,.combat-entry span){font-size:var(--fs-read)!important}
 :root[data-project-tracker][data-project-tracker] .sidebar :is(.dk,.combat-entry) .bar{height:3px!important;background:#202f4070!important;border:0!important;box-shadow:none!important}
 :root[data-project-tracker][data-project-tracker] .sidebar .dk.locked{opacity:.75!important}
