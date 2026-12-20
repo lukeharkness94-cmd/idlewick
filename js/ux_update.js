@@ -34,7 +34,9 @@ UI.DO.taskmap=town=>{const page=UI.view,id=UI.taskChoice[page],node=Object.value
 /* A defeated creature has a short exit before the next silhouette arrives; no combat timing changes. */
 Q.on('beaststrike',()=>{const el=document.querySelector('.battle-companion');if(el&&!calm())el.animate([{transform:'translateX(0)'},{transform:'translateX(12px)',offset:.4},{transform:'translateX(0)'}],{duration:400});});
 Q.on('foedefeated',m=>{const show=()=>{if(UI.view!=='combat'||Q.sim.on)return;const foe=document.getElementById('av-foe');if(!foe)return;const rect=foe.getBoundingClientRect(),layer=document.getElementById('toastlayer')||document.body;
- const label=document.createElement('div');label.className='defeat-caption';label.textContent=m.name+' defeated';label.setAttribute('role','status');label.style.left=pagePx(rect.left+rect.width/2)+'px';label.style.top=pagePx(Math.max(120,rect.top-24))+'px';layer.appendChild(label);setTimeout(()=>label.remove(),1100);
+ const label=document.createElement('div');label.className='defeat-caption';label.textContent=m.name+' defeated';label.setAttribute('role','status');label.style.left=pagePx(rect.left+rect.width/2)+'px';label.style.top=pagePx(Math.max(120,rect.top-24))+'px';layer.appendChild(label);
+ /* it stands clear above the stage's "vs" line, which reads "Next creature approaching" during the same breath (20 Dec 2026: the two were drawn on top of each other) */
+ const vs=document.querySelector('#view .encounter-arena .mid .vs'),vr=vs&&vs.getBoundingClientRect();if(vr&&vr.height){const lr=label.getBoundingClientRect();if(lr.bottom>vr.top-6&&lr.top<vr.bottom+6)label.style.top=pagePx(Math.max(0,vr.top-6-lr.height))+'px';}setTimeout(()=>label.remove(),1100);
  /* the fade copies only the creature's picture at its drawn size and stays inside the fight stage (27 Nov 2026 audit:
     a copy of the whole card in the toast layer lost the stage's sprite sizing, grew 2-3x and covered the Food panel
     and pop-ups); the original hides while it plays, until the next creature is drawn */
