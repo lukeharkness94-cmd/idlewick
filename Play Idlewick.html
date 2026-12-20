@@ -10495,6 +10495,12 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .shop-detail-actions .shop-action:has(>.shop-short){height:auto!important;min-height:0!important;row-gap:6px}
 /* the field guide's tiles are cards: the name is Rubik 16 on one line (Logical type), not the control's 18 */
 :root:root:root #view .gb2 .guide-entry-list .gt>b{--fs-label:initial}
+/* Start stays in view (Screen layout: "keep the task identity and Start or Stop within the workbench when details
+   scroll"): where the details box is short (Magic's extra tab rows plus the backpack-full bar at 1440 x 900), the
+   button row is pinned to the foot of the box that scrolls instead of scrolling out of it */
+#view .activity-caption>.activity-controls>.activity-actions{position:sticky;bottom:0;z-index:2;background:var(--panel);border-radius:8px;padding-block:8px 2px;margin-block:0}
+#view .magic-task .magic-decision{margin:2px 0 0}
+#view .magic-task .magic-decision .recipe-ingredients{margin-top:4px}
 </style>
 <style>/* Feedback where it belongs (owner, 18 Dec 2026, Pass 1 of the desktop interaction and copy review).
    One New: a readable label in the row's top-right slot, a quiet slate outline on the row's own white (never brass,
