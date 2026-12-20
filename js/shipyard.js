@@ -235,7 +235,9 @@
     const rows = partsFor(id).map(({ item, name: part, count }, i) => {
       const fitted = Q.have(id) ? count : Q.S.shipyard?.[id]?.[i] || 0;
       const available = Math.min(count - fitted, held(item));
-      return `<div class="phead yard-part">${(lab => fitted < count && UI.needLink ? UI.needLink(item, lab, { count: `${held(item)} / ${count - fitted}` }) : `<span>${lab}</span>`)(`${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)}: ${fitted} / ${count} ${Q.esc((count === 1 ? D.ITEMS[item].name : (Q.plural || (n => n))(D.ITEMS[item].name)).toLowerCase())} fitted${fitted < count ? ` <small>· ${Q.fmt ? Q.fmt(held(item)) : held(item)} held</small>` : ''}`)}<span class="btnrow">${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
+      /* the part's material is a shared requirement tile: held / still to fit, the route to its source (owner, 20 Dec
+         2026, next-decisions check) */
+      return `<div class="phead yard-part"><span>${Q.esc(part)}: ${fitted} / ${count} fitted</span>${fitted < count ? UI.needTile(item, count - fitted) : ''}<span class="btnrow">${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
     }).join('');
     const drawing = Q.pixelArt.townBoat(selected[2], selected[6]);
     const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');
