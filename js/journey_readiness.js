@@ -68,7 +68,7 @@ Q.journeyNext=(id=S().journey||'boss')=>{
 const regional=Q.regionNext;
 Q.regionNext=()=>{
  const ready=D.QUESTS.find(q=>!q.guild&&q.obj.some(o=>o.ev==='boss')&&Q.questState(q)==='ready');
- if(ready)return {title:'Claim your victory reward',detail:ready.giver+' is waiting to thank you.',action:'qclaim',a:ready.id};
+ if(ready)return {title:'Claim your reward',detail:ready.giver+' is waiting to thank you.',action:'qclaim',a:ready.id};
  const boss=Q.regionBoss();if(!boss||S().town!==boss.town)return regional();
  if(Q.combatLvl()<boss.boss.req){
   const owned=Q.prepAdvice(boss.id).find(x=>x.action==='equip'&&(x.key.startsWith('equip:')||x.key==='upgrade')&&(D.ITEMS[x.a]?.slot!=='weapon'||D.ITEMS[x.a]?.style===Q.weaponStyle()));
