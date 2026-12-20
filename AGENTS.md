@@ -22,10 +22,11 @@ dated line to the history file.
 - **Regression checks after every major change.** Before handing off a build with major changes, run `node
   tests/regression.cjs` and the browser or integration tests for affected systems and the player journeys that use them.
   Rerun the affected checks after fixes and report the results and any outstanding failures with the build.
-- **Merge early, then run the whole suite** (owner, 7 Dec 2026: "make commits and merge earlier too as the tests take
-  a long time before I can test the game"). Commit each finished piece; merge it to `main` once `node
-  tests/regression.cjs` and the tests for the systems it touches pass, then run the whole suite on `main` and fix
-  anything it finds in the next change, reporting it. `node scripts/run-tests.cjs` builds the game once, serves
+- **Merge early; the whole suite only when the owner asks** (owner, 7 Dec 2026: "make commits and merge earlier too as
+  the tests take a long time before I can test the game"; 20 Dec 2026: "Don't run a full suite after every change. Only
+  when I say so"). Commit each finished piece; merge it to `main` once `node tests/regression.cjs` and the tests for the
+  systems it touches pass. Run the whole suite only when the owner asks, and fix anything it finds in the next change,
+  reporting it. `node scripts/run-tests.cjs` builds the game once, serves
   it as built from its own server on a free port (no rebuild per request), runs every file in `tests/` several at a time (half the CPU cores, 2 to 4;
   `--jobs N` to change) and prints a summary;
   `node scripts/run-tests.cjs ui- shop` runs only matching files. Two runs on one machine no longer collide.
