@@ -282,10 +282,17 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
     const want = { melee: 'aggressive', defence: 'defensive' }[low];
     if (top - lv >= 3 && S().style.melee !== want) return step(`Train ${D.SK[low].name} for Grubnash`, `Combat ${DQ.combatLvl()} / ${req}. ${D.SK[low].name} ${lv} trails ${D.SK[sk[sk.length - 1][0]].name} ${top}: ${low === 'defence' ? 'more damage taken' : 'more misses, smaller hits'}. Switches focus and fights mudlings.`, 'journeytrain', want, 'mudling');
   }
+  /* the forge detour (owner, 20 Dec 2026, polish sweep step 3): from Combat 5, before more mudlings, Brannoc's pickaxe,
+     The Cold Forge, enough smelting for Smithing 3 and a bronze helm the hero made, worn before the first try */
+  const forge = DQ.combatLvl() < req && DQ.forgeStep(req);
+  if (forge) return forge;
   if (DQ.combatLvl() < req) return task('Train for Grubnash', 'Combat ' + DQ.combatLvl() + ' / ' + req + '. Train '+D.SK[DQ.weaponStyle()].name+' and Defence.' + (food < DQ.maxHp() ? ' Cook a little food on the way.' : ''), 'fight', 'mudling');
   /* Ready by level: let the battle forecast decide what, if anything, is missing. */
   const f = DQ.bossForecast ? DQ.bossForecast('grubnash') : null;
   if (f && f.winRate >= .75) return task('Challenge Grubnash', `The battle forecast wins ${Math.round(f.winRate * 100)}% of fights with your current gear and food.`, 'fight', 'grubnash');
+  /* not ready yet: the helm the hero can make comes before anything to buy */
+  const forgeLate = DQ.forgeStep(req);
+  if (forgeLate) return forgeLate;
   /* the most useful concrete step from the real save: rest, armour you own or can afford, his weakness, food */
   const prep = DQ.prepAdvice ? DQ.prepAdvice('grubnash', f).filter(x => x.key !== 'food' && x.key !== 'level' && x.actionable!==false && !autoSets(x)) : [];
   if (prep.length && (prep[0].preparing || prep[0].afford !== false)) return step(prep[0].title, `${f ? `Forecast: ${Math.round(f.winRate * 100)}% wins (an estimate). ` : ''}${prep[0].text}`, prep[0].action || 'go', prep[0].a || 'combat');
@@ -296,6 +303,53 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
     return task('Cook your provisions', msg, 'recipe', 'cook_shrimp');
   }
   return task('Grow a little stronger', `${f ? `Forecast: ${Math.round(f.winRate * 100)}% wins. ` : ''}Food is fine; a few more combat levels or better gear will tip the odds. Check the forecast on the Combat page.`, 'fight', 'mudling');
+};
+/* The forge detour before Grubnash: nothing new, only the quests and recipes already there, in order. Done for good
+   once The Cold Forge is done and something is worn on the head (a dropped helm ends the smithing part early); a hero
+   who skips it can still buy a helm (the Before checklist). */
+DQ.FORGE_FROM = 5;
+DQ.forgeStep = req => {
+  if (DQ.combatLvl() < Math.min(DQ.FORGE_FROM, req)) return null;
+  const pick = D.QM.miners_pick, forge = D.QM.mq_smithing, helm = 'bronze_helm', r = D.RECIPES.smith_bronze_helm;
+  if (!pick || !forge || !r || !D.ITEMS[helm]) return null;
+  if (S().equip.head && DQ.questState(forge) === 'done') return null;
+  if (!S().equip.head && DQ.have(helm) > 0) return step('Wear your bronze helm', 'Put it on before Grubnash.', 'equip', helm);
+  const ps = DQ.questState(pick);
+  if (ps === 'new' && !DQ.questUnlocked(pick)) return null;
+  if (ps === 'new') return step(`Accept “${pick.name}”`, `${pick.giver}’s spare pickaxe opens Mining, and bronze armour for Grubnash starts there.`, 'qstart', pick.id);
+  const objStep = (q, why) => {
+    const st = S().q[q.id], i = q.obj.findIndex((o, k) => DQ.objProg(q, st, k) < o.n);
+    if (i < 0) return step(`Claim “${q.name}”`, `${q.giver} has your reward.`, 'qclaim', q.id); /* ready on the engine's next quest check */
+    const o = q.obj[i], left = o.n - DQ.objProg(q, st, i), more = `${left} more. ${why}`;
+    if (o.ev === 'chop' || (o.ev === 'deliver' && o.key === 'log_normal')) return task(o.label, more, 'wood', 'normal');
+    if (o.ev === 'mine') return task(o.label, more, 'mine', o.key);
+    if (o.ev === 'kill') return step(o.label, more, 'huntquest', o.key);
+    return step(`Continue “${q.name}”`, o.label, 'questcontinue', q.id);
+  };
+  if (ps === 'active') return objStep(pick, `${pick.giver}’s spare pickaxe is yours for it.`);
+  if (ps === 'ready') return step('Collect your pickaxe', `${pick.giver} has it ready. Mining opens with it.`, 'qclaim', pick.id);
+  const fs = DQ.questState(forge);
+  if (fs === 'new' && DQ.questUnlocked(forge)) return step(`Accept “${forge.name}”`, `${forge.giver} will show you the furnace. Bronze bars make a helm for Grubnash.`, 'qstart', forge.id);
+  if (fs !== 'done' && !DQ.questUnlocked(forge) && DQ.skillUnlocked('mining')) {
+    const need = (DQ.questPreparation ? DQ.questPreparation(forge) : []).find(x => x.sk === 'mining');
+    if (need) return task('Mine copper ore', `Mining ${DQ.lvl('mining')} / ${need.lvl} for “${forge.name}”, where you learn to smelt bronze.`, 'mine', 'copper');
+  }
+  if (fs === 'active') return objStep(forge, 'Then the furnace is yours.');
+  if (fs === 'ready') return step(`Claim “${forge.name}”`, `${forge.giver} has five bronze bars for you.`, 'qclaim', forge.id);
+  if (S().equip.head || !DQ.skillUnlocked('smithing') || !DQ.skillUnlocked('mining')) return null;
+  const bars = DQ.have('bar_bronze'), pairs = Math.min(DQ.have('ore_copper'), DQ.have('ore_tin')), lv = DQ.lvl('smithing');
+  /* one ore at a time up to the count wanted (copper, then tin), so the step does not flip with every swing */
+  const mineLow = (why, want = 1) => { const k = DQ.have('ore_copper') < Math.max(want, DQ.have('ore_tin') + 1) ? 'copper' : 'tin';
+    return task(`Mine ${k} ore`, why, 'mine', k); };
+  if (lv < r.lvl) {
+    const xpTo = Math.max(0, D.XPF[r.lvl] - (S().xp.smithing || 0)), smelts = Math.ceil(xpTo / (D.RECIPES.smelt_bronze.xp || 6));
+    if (pairs >= smelts || (pairs > 0 && DQ.act && DQ.act.kind === 'recipe' && DQ.act.id === 'smelt_bronze'))
+      return task('Smelt bronze bars', `Smithing ${lv} / ${r.lvl} for the helm. Every bar counts towards it.`, 'recipe', 'smelt_bronze');
+    return mineLow(`${smelts - pairs} more of each to smelt your way to Smithing ${r.lvl} for the helm.`, smelts);
+  }
+  if (bars >= (r.in.bar_bronze || 2)) return task('Smith a bronze helm', `${D.ITEMS[helm].name}: +${(D.ITEMS[helm].b || {}).def || 1} Defence for Grubnash.`, 'recipe', r.id);
+  if (pairs > 0) return task('Smelt bronze bars', `${bars} / ${r.in.bar_bronze || 2} bars for the helm.`, 'recipe', 'smelt_bronze');
+  return mineLow('Copper and tin make bronze.');
 };
 /* After Grubnash the boss destination follows the next region boss: travel, its quest, training, then the most useful
    preparation from the real save (DQ.prepAdvice) until the forecast favours you. */

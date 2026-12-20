@@ -242,5 +242,8 @@ for(const [id,e] of Object.entries(D.BOSS_EDGE)){const m=D.MON[id];if(!m||m.edge
 })();
 /* A quest that teaches a skill pays its XP to the work it asked for, not the skill it teaches, so the new skill
    opens at level 1 (owner, 7 Dec 2026: "crafting seems to start at level 2"). */
-(() => {const D=window.DQ.data, move={mq_crafting:'woodcutting', mq_smithing:'mining', mq_thieving:'fishing'};
-for (const [id, to] of Object.entries(move)) { const q=D.QM[id], x=q&&q.reward&&q.reward.xp; if (!x || !x[q.teaches]) continue; x[to]=(x[to]||0)+x[q.teaches]; delete x[q.teaches]; }})();
+(() => {const D=window.DQ.data, move={mq_crafting:'woodcutting', mq_thieving:'fishing'};
+for (const [id, to] of Object.entries(move)) { const q=D.QM[id], x=q&&q.reward&&q.reward.xp; if (!x || !x[q.teaches]) continue; x[to]=(x[to]||0)+x[q.teaches]; delete x[q.teaches]; }
+/* The Cold Forge pays Smithing to level 3, so its five bars make the bronze helm for Grubnash at once (owner, 20 Dec
+   2026, polish sweep step 3; it paid 150 Mining XP). Smithing is open by then: the quest's ore opens it. */
+{ const q=D.QM.mq_smithing; if (q && q.reward) q.reward.xp={smithing:D.XPF[3]+1}; }})();

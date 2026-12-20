@@ -12549,8 +12549,11 @@ for(const [id,e] of Object.entries(D.BOSS_EDGE)){const m=D.MON[id];if(!m||m.edge
 })();
 /* A quest that teaches a skill pays its XP to the work it asked for, not the skill it teaches, so the new skill
    opens at level 1 (owner, 7 Dec 2026: "crafting seems to start at level 2"). */
-(() => {const D=window.DQ.data, move={mq_crafting:'woodcutting', mq_smithing:'mining', mq_thieving:'fishing'};
-for (const [id, to] of Object.entries(move)) { const q=D.QM[id], x=q&&q.reward&&q.reward.xp; if (!x || !x[q.teaches]) continue; x[to]=(x[to]||0)+x[q.teaches]; delete x[q.teaches]; }})();
+(() => {const D=window.DQ.data, move={mq_crafting:'woodcutting', mq_thieving:'fishing'};
+for (const [id, to] of Object.entries(move)) { const q=D.QM[id], x=q&&q.reward&&q.reward.xp; if (!x || !x[q.teaches]) continue; x[to]=(x[to]||0)+x[q.teaches]; delete x[q.teaches]; }
+/* The Cold Forge pays Smithing to level 3, so its five bars make the bronze helm for Grubnash at once (owner, 20 Dec
+   2026, polish sweep step 3; it paid 150 Mining XP). Smithing is open by then: the quest's ore opens it. */
+{ const q=D.QM.mq_smithing; if (q && q.reward) q.reward.xp={smithing:D.XPF[3]+1}; }})();
 
 </script>
 <script>
@@ -33806,10 +33809,17 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
     const want = { melee: 'aggressive', defence: 'defensive' }[low];
     if (top - lv >= 3 && S().style.melee !== want) return step(`Train ${D.SK[low].name} for Grubnash`, `Combat ${DQ.combatLvl()} / ${req}. ${D.SK[low].name} ${lv} trails ${D.SK[sk[sk.length - 1][0]].name} ${top}: ${low === 'defence' ? 'more damage taken' : 'more misses, smaller hits'}. Switches focus and fights mudlings.`, 'journeytrain', want, 'mudling');
   }
+  /* the forge detour (owner, 20 Dec 2026, polish sweep step 3): from Combat 5, before more mudlings, Brannoc's pickaxe,
+     The Cold Forge, enough smelting for Smithing 3 and a bronze helm the hero made, worn before the first try */
+  const forge = DQ.combatLvl() < req && DQ.forgeStep(req);
+  if (forge) return forge;
   if (DQ.combatLvl() < req) return task('Train for Grubnash', 'Combat ' + DQ.combatLvl() + ' / ' + req + '. Train '+D.SK[DQ.weaponStyle()].name+' and Defence.' + (food < DQ.maxHp() ? ' Cook a little food on the way.' : ''), 'fight', 'mudling');
   /* Ready by level: let the battle forecast decide what, if anything, is missing. */
   const f = DQ.bossForecast ? DQ.bossForecast('grubnash') : null;
   if (f && f.winRate >= .75) return task('Challenge Grubnash', `The battle forecast wins ${Math.round(f.winRate * 100)}% of fights with your current gear and food.`, 'fight', 'grubnash');
+  /* not ready yet: the helm the hero can make comes before anything to buy */
+  const forgeLate = DQ.forgeStep(req);
+  if (forgeLate) return forgeLate;
   /* the most useful concrete step from the real save: rest, armour you own or can afford, his weakness, food */
   const prep = DQ.prepAdvice ? DQ.prepAdvice('grubnash', f).filter(x => x.key !== 'food' && x.key !== 'level' && x.actionable!==false && !autoSets(x)) : [];
   if (prep.length && (prep[0].preparing || prep[0].afford !== false)) return step(prep[0].title, `${f ? `Forecast: ${Math.round(f.winRate * 100)}% wins (an estimate). ` : ''}${prep[0].text}`, prep[0].action || 'go', prep[0].a || 'combat');
@@ -33820,6 +33830,53 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
     return task('Cook your provisions', msg, 'recipe', 'cook_shrimp');
   }
   return task('Grow a little stronger', `${f ? `Forecast: ${Math.round(f.winRate * 100)}% wins. ` : ''}Food is fine; a few more combat levels or better gear will tip the odds. Check the forecast on the Combat page.`, 'fight', 'mudling');
+};
+/* The forge detour before Grubnash: nothing new, only the quests and recipes already there, in order. Done for good
+   once The Cold Forge is done and something is worn on the head (a dropped helm ends the smithing part early); a hero
+   who skips it can still buy a helm (the Before checklist). */
+DQ.FORGE_FROM = 5;
+DQ.forgeStep = req => {
+  if (DQ.combatLvl() < Math.min(DQ.FORGE_FROM, req)) return null;
+  const pick = D.QM.miners_pick, forge = D.QM.mq_smithing, helm = 'bronze_helm', r = D.RECIPES.smith_bronze_helm;
+  if (!pick || !forge || !r || !D.ITEMS[helm]) return null;
+  if (S().equip.head && DQ.questState(forge) === 'done') return null;
+  if (!S().equip.head && DQ.have(helm) > 0) return step('Wear your bronze helm', 'Put it on before Grubnash.', 'equip', helm);
+  const ps = DQ.questState(pick);
+  if (ps === 'new' && !DQ.questUnlocked(pick)) return null;
+  if (ps === 'new') return step(`Accept “${pick.name}”`, `${pick.giver}’s spare pickaxe opens Mining, and bronze armour for Grubnash starts there.`, 'qstart', pick.id);
+  const objStep = (q, why) => {
+    const st = S().q[q.id], i = q.obj.findIndex((o, k) => DQ.objProg(q, st, k) < o.n);
+    if (i < 0) return step(`Claim “${q.name}”`, `${q.giver} has your reward.`, 'qclaim', q.id); /* ready on the engine's next quest check */
+    const o = q.obj[i], left = o.n - DQ.objProg(q, st, i), more = `${left} more. ${why}`;
+    if (o.ev === 'chop' || (o.ev === 'deliver' && o.key === 'log_normal')) return task(o.label, more, 'wood', 'normal');
+    if (o.ev === 'mine') return task(o.label, more, 'mine', o.key);
+    if (o.ev === 'kill') return step(o.label, more, 'huntquest', o.key);
+    return step(`Continue “${q.name}”`, o.label, 'questcontinue', q.id);
+  };
+  if (ps === 'active') return objStep(pick, `${pick.giver}’s spare pickaxe is yours for it.`);
+  if (ps === 'ready') return step('Collect your pickaxe', `${pick.giver} has it ready. Mining opens with it.`, 'qclaim', pick.id);
+  const fs = DQ.questState(forge);
+  if (fs === 'new' && DQ.questUnlocked(forge)) return step(`Accept “${forge.name}”`, `${forge.giver} will show you the furnace. Bronze bars make a helm for Grubnash.`, 'qstart', forge.id);
+  if (fs !== 'done' && !DQ.questUnlocked(forge) && DQ.skillUnlocked('mining')) {
+    const need = (DQ.questPreparation ? DQ.questPreparation(forge) : []).find(x => x.sk === 'mining');
+    if (need) return task('Mine copper ore', `Mining ${DQ.lvl('mining')} / ${need.lvl} for “${forge.name}”, where you learn to smelt bronze.`, 'mine', 'copper');
+  }
+  if (fs === 'active') return objStep(forge, 'Then the furnace is yours.');
+  if (fs === 'ready') return step(`Claim “${forge.name}”`, `${forge.giver} has five bronze bars for you.`, 'qclaim', forge.id);
+  if (S().equip.head || !DQ.skillUnlocked('smithing') || !DQ.skillUnlocked('mining')) return null;
+  const bars = DQ.have('bar_bronze'), pairs = Math.min(DQ.have('ore_copper'), DQ.have('ore_tin')), lv = DQ.lvl('smithing');
+  /* one ore at a time up to the count wanted (copper, then tin), so the step does not flip with every swing */
+  const mineLow = (why, want = 1) => { const k = DQ.have('ore_copper') < Math.max(want, DQ.have('ore_tin') + 1) ? 'copper' : 'tin';
+    return task(`Mine ${k} ore`, why, 'mine', k); };
+  if (lv < r.lvl) {
+    const xpTo = Math.max(0, D.XPF[r.lvl] - (S().xp.smithing || 0)), smelts = Math.ceil(xpTo / (D.RECIPES.smelt_bronze.xp || 6));
+    if (pairs >= smelts || (pairs > 0 && DQ.act && DQ.act.kind === 'recipe' && DQ.act.id === 'smelt_bronze'))
+      return task('Smelt bronze bars', `Smithing ${lv} / ${r.lvl} for the helm. Every bar counts towards it.`, 'recipe', 'smelt_bronze');
+    return mineLow(`${smelts - pairs} more of each to smelt your way to Smithing ${r.lvl} for the helm.`, smelts);
+  }
+  if (bars >= (r.in.bar_bronze || 2)) return task('Smith a bronze helm', `${D.ITEMS[helm].name}: +${(D.ITEMS[helm].b || {}).def || 1} Defence for Grubnash.`, 'recipe', r.id);
+  if (pairs > 0) return task('Smelt bronze bars', `${bars} / ${r.in.bar_bronze || 2} bars for the helm.`, 'recipe', 'smelt_bronze');
+  return mineLow('Copper and tin make bronze.');
 };
 /* After Grubnash the boss destination follows the next region boss: travel, its quest, training, then the most useful
    preparation from the real save (DQ.prepAdvice) until the forecast favours you. */
@@ -67024,6 +67081,10 @@ Q.bossArmour = () => {
   const owned = Object.keys(S().inv).filter(id => S().inv[id] > 0 && wearable(id) && empty.includes(D.ITEMS[id].slot))
     .sort((a, b) => ((D.ITEMS[b].b || {}).def || 0) - ((D.ITEMS[a].b || {}).def || 0))[0];
   if (owned) return { done: false, own: owned, slot: D.ITEMS[owned].slot };
+  /* a piece the hero can smith now comes before buying one (owner, 20 Dec 2026, polish sweep step 3) */
+  const smith = Q.skillUnlocked && Q.skillUnlocked('smithing') ? Object.values(D.RECIPES).filter(r => r.skill === 'smithing' && Q.lvl('smithing') >= r.lvl && Object.keys(r.out).some(id => wearable(id) && empty.includes(D.ITEMS[id].slot)) && (!Q.recipeDiscovered || Q.recipeDiscovered(r)) && Q.canMake && Q.canMake(r))
+    .sort((a, b) => b.lvl - a.lvl)[0] : null;
+  if (smith) { const out = Object.keys(smith.out).find(id => wearable(id) && empty.includes(D.ITEMS[id].slot)); return { done: false, smith: smith.id, item: out, slot: D.ITEMS[out].slot }; }
   const stock = (D.SHOPS[S().town] || []).filter(id => D.ITEMS[id] && empty.includes(D.ITEMS[id].slot) && !(Q.itemReqs && Q.itemReqs(id).some(r => !r.ok)))
     .sort((a, b) => (Q.buyPrice ? Q.buyPrice(a) - Q.buyPrice(b) : 0))[0];
   return { done: false, shop: stock || null, slot: empty[0] };
@@ -67046,8 +67107,8 @@ Q.bossChecklist = () => {
   const b = boss(); if (!b) return null;
   const a = Q.bossArmour(), ab = Q.bossAbility(), f = Q.bossFood();
   return { boss: b, items: [
-    { key: 'armour', done: a.done, label: a.done ? 'Armour on' : a.own ? `Wear your ${D.ITEMS[a.own].name.toLowerCase()}` : a.shop ? `Armour: ${D.ITEMS[a.shop].name} is the cheapest piece for your ${Q.SLOT_NAMES[a.slot].toLowerCase()}` : 'Armour: nothing to buy here yet',
-      action: a.own ? { do: 'equip', a: a.own, text: 'Equip' } : a.shop ? { do: 'bossshop', a: a.shop, text: 'See it in the shop' } : null },
+    { key: 'armour', done: a.done, label: a.done ? 'Armour on' : a.own ? `Wear your ${D.ITEMS[a.own].name.toLowerCase()}` : a.smith ? `Smith a ${D.ITEMS[a.item].name.toLowerCase()} for your ${Q.SLOT_NAMES[a.slot].toLowerCase()}` : a.shop ? `Armour: ${D.ITEMS[a.shop].name} is the cheapest piece for your ${Q.SLOT_NAMES[a.slot].toLowerCase()}` : 'Armour: nothing to buy here yet',
+      action: a.own ? { do: 'equip', a: a.own, text: 'Equip' } : a.smith ? { do: 'skillrecipe', a: a.smith, text: 'Go to the forge' } : a.shop ? { do: 'bossshop', a: a.shop, text: 'See it in the shop' } : null },
     { key: 'ability', done: ab.done, label: ab.done ? (ab.none ? 'No abilities learned yet' : 'Ability slots filled') : `Slot ${D.AB[ab.id].name}`,
       action: ab.done ? null : { do: 'bossabil', a: ab.id, text: 'Slot it' } },
     { key: 'food', done: f.done, label: f.have ? `${Q.fmt(f.have)} food · ${f.lasts ? f.lasts.replace(/^Food lasts/, 'lasts') : 'healing ready'} · auto-eat ${f.auto ? 'on' : 'off'}` : 'No food in your pack',
@@ -67116,12 +67177,14 @@ Q.restorationPlan = (town = S().town) => Object.entries(D.PROJECTS).filter(([id,
   return { id, ok: !!plan(id), coins: S().coins, need, missing: why }; });
 /* the last reward beat, in game time: a claimed quest or a restored building (offline catch-up counts too) */
 Q.BEAT_GAP_MS = 30 * 60e3;
+/* Mossbarrow's gap is shorter (owner, 20 Dec 2026, polish sweep step 3): its market fills the wait for Old Tusk */
+Q.BEAT_GAP_TOWN = { mossbarrow: 10 * 60e3 };
 const beat = () => { if (!Q.forecasting) S().lastBeatAt = S().gameTime || 0; };
 for (const f of ['claimQuest', 'finishProject']) { const f0 = Q[f]; if (f0) Q[f] = (...a) => { const r = f0(...a); beat(); return r; }; }
 Q.followupRestorationStep = () => {
   const b = boss(); if (!b || S().town !== b.town) return null;
   /* only once half an hour of play has passed without a reward (that gate spaces them out; no fixed cap) */
-  if ((S().gameTime || 0) - (S().lastBeatAt ?? (S().gameTime || 0)) < Q.BEAT_GAP_MS) return null;
+  if ((S().gameTime || 0) - (S().lastBeatAt ?? (S().gameTime || 0)) < (Q.BEAT_GAP_TOWN[b.town] ?? Q.BEAT_GAP_MS)) return null;
   const list = Object.entries(D.PROJECTS).filter(([, p]) => p.town === b.town && !p.relic);
   const open = list.find(([id]) => !S().projects[id] && plan(id));
   if (!open) return null;

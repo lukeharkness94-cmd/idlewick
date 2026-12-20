@@ -1330,8 +1330,13 @@ dated line to the history file.
   of the fight with no recovery time, and says so once ("You got away with one health. Some armour would help.").
   Forecasts and simulations keep the ordinary defeat: a protected knock-out is still a lost fight.
 - **Guidance**: Next step never sends a hero to train with less food than their health (`DQ.foodStep`); the Before
-  <boss> checklist (armour, ability, food) is skippable; follow-up restorations appear after 30 minutes without a reward;
-  regional challenges are offered at ≥ 35% forecast (`D.CHALLENGE_FORECAST`). docs/first-hour.md.
+  <boss> checklist (armour, ability, food) is skippable, and its armour line offers a piece the hero can smith now before
+  anything to buy; follow-up restorations appear after 30 minutes without a reward (10 in Mossbarrow, `Q.BEAT_GAP_TOWN`);
+  regional challenges are offered at ≥ 35% forecast (`D.CHALLENGE_FORECAST`). docs/first-hour.md. **The forge detour**
+  (owner, 20 Dec 2026, polish sweep step 3; `DQ.forgeStep` in js/journey.js, `tests/forge-detour.cjs`): from Combat 5
+  on the way to Grubnash, Home steps through A Miner's Pick, Mining 2, The Cold Forge (which pays Smithing to level 3)
+  and a bronze helm smithed from its five bars and worn, before more training; it ends once The Cold Forge is done and
+  something is worn on the head (a dropped helm ends only the smithing part).
 - **First-visit guides and unlock moments** are on by default. A skill or feature page's first visit points
   at its key controls with two or three small arrows of a few words each (owner, 19 Dec 2026: "use arrows or something to
   point to what the player needs to know"; `TIPS` in js/onboarding.js, `S.tut.inline`): the pick, the main button and

@@ -31,6 +31,10 @@ Q.bossArmour = () => {
   const owned = Object.keys(S().inv).filter(id => S().inv[id] > 0 && wearable(id) && empty.includes(D.ITEMS[id].slot))
     .sort((a, b) => ((D.ITEMS[b].b || {}).def || 0) - ((D.ITEMS[a].b || {}).def || 0))[0];
   if (owned) return { done: false, own: owned, slot: D.ITEMS[owned].slot };
+  /* a piece the hero can smith now comes before buying one (owner, 20 Dec 2026, polish sweep step 3) */
+  const smith = Q.skillUnlocked && Q.skillUnlocked('smithing') ? Object.values(D.RECIPES).filter(r => r.skill === 'smithing' && Q.lvl('smithing') >= r.lvl && Object.keys(r.out).some(id => wearable(id) && empty.includes(D.ITEMS[id].slot)) && (!Q.recipeDiscovered || Q.recipeDiscovered(r)) && Q.canMake && Q.canMake(r))
+    .sort((a, b) => b.lvl - a.lvl)[0] : null;
+  if (smith) { const out = Object.keys(smith.out).find(id => wearable(id) && empty.includes(D.ITEMS[id].slot)); return { done: false, smith: smith.id, item: out, slot: D.ITEMS[out].slot }; }
   const stock = (D.SHOPS[S().town] || []).filter(id => D.ITEMS[id] && empty.includes(D.ITEMS[id].slot) && !(Q.itemReqs && Q.itemReqs(id).some(r => !r.ok)))
     .sort((a, b) => (Q.buyPrice ? Q.buyPrice(a) - Q.buyPrice(b) : 0))[0];
   return { done: false, shop: stock || null, slot: empty[0] };
@@ -53,8 +57,8 @@ Q.bossChecklist = () => {
   const b = boss(); if (!b) return null;
   const a = Q.bossArmour(), ab = Q.bossAbility(), f = Q.bossFood();
   return { boss: b, items: [
-    { key: 'armour', done: a.done, label: a.done ? 'Armour on' : a.own ? `Wear your ${D.ITEMS[a.own].name.toLowerCase()}` : a.shop ? `Armour: ${D.ITEMS[a.shop].name} is the cheapest piece for your ${Q.SLOT_NAMES[a.slot].toLowerCase()}` : 'Armour: nothing to buy here yet',
-      action: a.own ? { do: 'equip', a: a.own, text: 'Equip' } : a.shop ? { do: 'bossshop', a: a.shop, text: 'See it in the shop' } : null },
+    { key: 'armour', done: a.done, label: a.done ? 'Armour on' : a.own ? `Wear your ${D.ITEMS[a.own].name.toLowerCase()}` : a.smith ? `Smith a ${D.ITEMS[a.item].name.toLowerCase()} for your ${Q.SLOT_NAMES[a.slot].toLowerCase()}` : a.shop ? `Armour: ${D.ITEMS[a.shop].name} is the cheapest piece for your ${Q.SLOT_NAMES[a.slot].toLowerCase()}` : 'Armour: nothing to buy here yet',
+      action: a.own ? { do: 'equip', a: a.own, text: 'Equip' } : a.smith ? { do: 'skillrecipe', a: a.smith, text: 'Go to the forge' } : a.shop ? { do: 'bossshop', a: a.shop, text: 'See it in the shop' } : null },
     { key: 'ability', done: ab.done, label: ab.done ? (ab.none ? 'No abilities learned yet' : 'Ability slots filled') : `Slot ${D.AB[ab.id].name}`,
       action: ab.done ? null : { do: 'bossabil', a: ab.id, text: 'Slot it' } },
     { key: 'food', done: f.done, label: f.have ? `${Q.fmt(f.have)} food · ${f.lasts ? f.lasts.replace(/^Food lasts/, 'lasts') : 'healing ready'} · auto-eat ${f.auto ? 'on' : 'off'}` : 'No food in your pack',
@@ -123,12 +127,14 @@ Q.restorationPlan = (town = S().town) => Object.entries(D.PROJECTS).filter(([id,
   return { id, ok: !!plan(id), coins: S().coins, need, missing: why }; });
 /* the last reward beat, in game time: a claimed quest or a restored building (offline catch-up counts too) */
 Q.BEAT_GAP_MS = 30 * 60e3;
+/* Mossbarrow's gap is shorter (owner, 20 Dec 2026, polish sweep step 3): its market fills the wait for Old Tusk */
+Q.BEAT_GAP_TOWN = { mossbarrow: 10 * 60e3 };
 const beat = () => { if (!Q.forecasting) S().lastBeatAt = S().gameTime || 0; };
 for (const f of ['claimQuest', 'finishProject']) { const f0 = Q[f]; if (f0) Q[f] = (...a) => { const r = f0(...a); beat(); return r; }; }
 Q.followupRestorationStep = () => {
   const b = boss(); if (!b || S().town !== b.town) return null;
   /* only once half an hour of play has passed without a reward (that gate spaces them out; no fixed cap) */
-  if ((S().gameTime || 0) - (S().lastBeatAt ?? (S().gameTime || 0)) < Q.BEAT_GAP_MS) return null;
+  if ((S().gameTime || 0) - (S().lastBeatAt ?? (S().gameTime || 0)) < (Q.BEAT_GAP_TOWN[b.town] ?? Q.BEAT_GAP_MS)) return null;
   const list = Object.entries(D.PROJECTS).filter(([, p]) => p.town === b.town && !p.relic);
   const open = list.find(([id]) => !S().projects[id] && plan(id));
   if (!open) return null;

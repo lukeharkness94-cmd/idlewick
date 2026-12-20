@@ -182,3 +182,9 @@ AGENTS.md rules are updated as each piece lands, with a line in docs/rules-histo
 Dismiss suggestion, Restore <town> is the default long-term track until the town is restored, the board's tracks show
 from First Steps' hand-in). Not yet done from step 2: nothing; the Mossbarrow mini-boss steps of decision 4 belong to
 step 3.
+
+Step 3 (20 Dec 2026; owner's answers: the detour midway at Combat 5, through The Cold Forge, Mossbarrow's market
+sooner, and The Cold Forge paying Smithing XP): Home's forge detour (A Miner's Pick, Mining 2, The Cold Forge, a
+smithed bronze helm, about 4 minutes), the Before <boss> checklist's "Smith a …" armour line, and Mossbarrow's 10-minute
+restoration gap. Mossbarrow's two mini-bosses were already offered by the existing regional challenges (Gnarlroot from
+Combat 13, the Rookmother from 16), so decision 4 needed only the restoration gap.
