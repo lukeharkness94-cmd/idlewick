@@ -100,6 +100,9 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 20 Dec (simpler saves) — Settings → Saves & backups is one save card (Save to file, Load from file, text links, Save
+  and exit), the earlier saves and Start over; Save now and the duplicate text buttons are gone; the title has Load a
+  save (`DQ.loadSaveDialog`). Checked by tests/save-preview-ui.cjs.
 - 20 Dec (feel sweep) — Misses read Miss; the defeat line no longer covers "Next creature approaching"; a met
   objective nudges on the Now card (Next: …) and rings in the quest row; a new hero is pointed at First Steps; the hero
   stands ready at the work spot before Start.

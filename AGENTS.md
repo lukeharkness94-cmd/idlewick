@@ -809,6 +809,14 @@ dated line to the history file.
   Restored (a plain label on a finished site; owner, 16 Dec 2026); standing appears once in the map header.
 - **Settings** are composed by `js/settings_layout.js` into five groups (Display, Audio, Gameplay, Saves & backups,
   Help & extras); add new controls to a group, reuse existing option keys.
+- **Saves are simple** (owner, 20 Dec 2026: "make the whole saving and load a save settings simpler"): Saves & backups
+  is three cards. Your save: one status line ("Saves itself every few seconds · last saved …", red with what to do when a
+  save fails), when it was last saved to a file, the green Save to file and Load from file, Copy as text and Paste text
+  as two plain links, and Save and exit (saves, then the title with Continue; the hero keeps working while away). There
+  is no Save now. Go back to an earlier save lists the backups the game keeps (three at most), each with when, why and
+  Restore. Start over holds the erase. The title offers a quiet Load a save link under its buttons
+  (`DQ.loadSaveDialog`, js/boot.js: a file or pasted text). Every save word says "Save to file", never "download a
+  backup" or "save string" (`tests/save-preview-ui.cjs`).
 
 ## 4. Words
 

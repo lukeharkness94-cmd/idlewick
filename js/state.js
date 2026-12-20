@@ -310,7 +310,7 @@ DQ.save = () => {
     const current = store.getItem(SAVE_KEY);
     if (observedSave !== undefined && current !== observedSave) {
       DQ.paused = true;
-      DQ.saveHealth = 'Another tab changed this hero. This tab is paused. Export a backup, then reload to continue the latest save.';
+      DQ.saveHealth = 'Another tab changed this hero. This tab is paused. Save to file, then reload to continue the latest save.';
       return false;
     }
     const next = JSON.stringify({ ...DQ.S, lastSeen: DQ.backgroundSince ?? Date.now() });
@@ -318,7 +318,7 @@ DQ.save = () => {
     observedSave = next; DQ.S.lastSeen = JSON.parse(next).lastSeen; DQ.saveHealth = '';
     return true;
   } catch (e) {
-    DQ.saveHealth = 'Progress could not be saved on this device. Download a backup before closing.';
+    DQ.saveHealth = 'Progress could not be saved on this device. Save to file before closing.';
     return false;
   }
 };
@@ -339,7 +339,7 @@ addEventListener('storage', e => {
   if (window.idlewickDesktop) return;
   if (e.key === SAVE_KEY && e.newValue !== observedSave) {
     DQ.paused = true;
-    DQ.saveHealth = 'Another tab changed this hero. Export a backup from this tab, then reload to continue the latest save.';
+    DQ.saveHealth = 'Another tab changed this hero. Save to file from this tab, then reload to continue the latest save.';
   }
 });
 

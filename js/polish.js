@@ -55,23 +55,15 @@ DQ.downloadSave = () => {
   try {
     const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' })), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
-  } catch (e) { return DQ.toast('Could not create a file here. Use Copy save text instead.', true); }
-  S().exportedAt = Date.now(); DQ.save(); DQ.toast('Backup file saved'); UI.render(false);
+  } catch (e) { return DQ.toast('Could not make a file here. Use Copy as text instead.', true); }
+  S().exportedAt = Date.now(); DQ.save(); DQ.toast('Saved to file'); UI.render(false);
 };
 document.addEventListener('change', e => {
   if (!e.target || e.target.id !== 'impfile') return; const f = e.target.files && e.target.files[0]; if (!f) return;
   const r = new FileReader(); r.onload = () => { if (DQ.importSave(String(r.result))) { DQ.act = null; location.reload(); } else DQ.toast('That file is not a valid Idlewick save', true); }; r.readAsText(f);
 });
-const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
-const savePanel = () => {
-  const last = S().exportedAt, L = DQ.backups(), desktop = DQ.saveLocation() === 'desktop';
-  return `<section class="panel"><div class="phead"><h2>Save data</h2><small class="mono">Autosaves every 10s</small></div><div class="stack">
-    <p class="sm dim" style="margin:0">${desktop ? 'Your game saves to this device’s Idlewick profile.' : 'Your game saves only in this browser location. Embedded previews may use temporary or separate storage when reopened or rebuilt. Saves are not shared between browsers or devices.'} ${last ? `Last backup file: <b>${ago(last)}</b>.` : '<b>You have not made a backup file yet.</b>'} A file keeps your hero safe if you clear browser data or change device.</p>
-    <div class="btnrow wrap"><button class="btn primary" data-do="dlsave">${ico('save')}Download backup file</button><button class="btn" data-do="ulsave">Load from file</button><input type="file" id="impfile" accept=".txt,.idlewick,text/plain" hidden></div>
-    <div class="btnrow wrap"><button class="btn sm" data-do="export">Copy save text</button><button class="btn sm" data-do="import">Paste save text</button><button class="btn sm" data-do="savenow">Save now</button></div>
-    ${L.length ? `<div><div class="k" style="margin-bottom:6px">Automatic backups in this save location</div><p class="sm dim">${desktop ? 'Download a file to transfer your hero to another device.' : 'These share the same browser storage. Download a file before changing previews, browsers or devices.'}</p><div class="bklist">${L.map((b, i) => `<div class="bkrow"><span><b>${esc(b.name || 'Hero')}</b> · Hero ${b.hero}<small>${ago(b.t)} · ${b.reason}</small></span><button class="btn sm" data-do="bkrestore" data-a="${i}">Restore</button></div>`).join('')}</div></div>` : ''}
-    <button class="btn danger" data-do="newgame">Erase and start a new game</button></div></section>`;
-};
+/* the old Save data panel now only carries Start over; Settings → Saves & backups builds the rest (js/settings_layout.js) */
+const savePanel = () => `<section class="panel"><div class="phead"><h2>Save data</h2></div><div class="stack"><button class="btn danger" data-do="newgame">Erase and start a new game</button></div></section>`;
 
 /* ---------- Settings: sound groups, tuning, safer save panel ---------- */
 const origSet = UI.V.settings;
@@ -123,7 +115,7 @@ const awayCard = () => {
 const bkCard = () => {
   if (DQ.advLvl() < 10 || Date.now() < (S().snoozeBk || 0)) return '';
   const last = S().exportedAt || S().created; if (Date.now() - last < 7 * 864e5) return '';
-  return `<section class="panel carrot" style="--c:#8fc7ff"><span class="cr-ic">${ico('save')}</span><div class="cr-b"><span class="k">Keep your hero safe</span><b>${S().exportedAt ? 'It has been a while since your last backup' : 'Your game is only stored in this browser'}</b><small>Download a backup file. It takes a second and works on any device.</small></div><div class="cr-act"><button class="btn primary sm" data-do="dlsave">Download backup</button><button class="btn sm" data-do="bklater">Later</button></div></section>`;
+  return `<section class="panel carrot" style="--c:#8fc7ff"><span class="cr-ic">${ico('save')}</span><div class="cr-b"><span class="k">Keep your hero safe</span><b>${S().exportedAt ? 'It has been a while since you saved to a file' : 'Your game is only stored in this browser'}</b><small>Save to a file. It takes a second and works on any device.</small></div><div class="cr-act"><button class="btn primary sm" data-do="dlsave">Save to file</button><button class="btn sm" data-do="bklater">Later</button></div></section>`;
 };
 
 UI.homeNotices = () => awayCard() + bkCard();
