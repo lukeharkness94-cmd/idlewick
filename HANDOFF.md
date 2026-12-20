@@ -42,31 +42,26 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Open work, in order
 
-1. **A suite that can come back green** (see Known test problems).
+1. **Keep the suite green** (see Known test problems).
 2. **The rest of the five-part desktop review** (started 15 Dec):
    - Requirements: done 19 Dec (every page and tab swept; the capture kit and commission orders brought onto the
      shared need tiles and routes).
    - Motion: done 19 Dec (every activity watched; Reduce effects now turns transitions off, which fixes the chopped
      tree drawn as a sapling; the idle bar keeps its space on recipe and Magic pages so Start never jumps; every work
      scene is 360 px, burglary and heist roofs cropped, the practice yard given its own sky).
-   - Layout: rerun `audit-wrap` and `audit-shadows` on the current build (buffer and overflow were clean on 16 Dec,
-     the 4 px Deliver gap included), and look for blank space by eye.
+   - Layout: done 20 Dec (`audit-wrap` and `audit-shadows` clean at 1920 × 1080 and 1440 × 900; every page
+     looked over by eye on a level-45 save; Magic → Runes' Craft button pinned in view at 1440 × 900).
    - Next decisions: for each skill, fresh and progressed, can the player see the next meaningful choice, what it
      does and how to reach it? Defence and Health have no page of their own; Sailing and combat techniques have
      spare space. Don't add systems to fill space.
 3. **Writing pass** (owner: the whole game, area by area, each sent for approval): areas 1–4 (items, skills, towns,
    abilities) are merged; the remaining areas are not yet named or started.
 
-## Known test problems (last seen 16 Dec 2026)
+## Known test problems (last seen 20 Dec 2026)
 
-- `script-removal`: workers die or time out on a full run; its targeted removals pass.
-- `ui-effects`: fails now and then on a different effect each time (holdline offline, keen forecast); unexplained.
-- `polish-life`: keeper-nod timing. `ui-fit`: top menu against the hero at 1000 px wide.
-- `combat-roadmap`: the 0.9 heading-size assertion fails on this build and the one before it.
-- `shape-rule`: one ring on the Combat journal drawer. `type-scale`: the literal font sizes above.
-- `polish-purity`: the browser half exceeded 180 s in a focused run; the Node half passes.
-- `combat-journal` (18 Dec, on unchanged main too): "the header holds everything in its row".
-- Flaky: `desktop-actions`, `polish-travel`.
+- Full suite on main, 20 Dec (`--jobs 2`, the owner's long sims excluded): 212 passed, 1 failed (`thieving-jobs`, a
+  knock-out mid-test; fixed the same day).
+- Flaky: `rarity-tiers` ("the sample repeats exactly" under load; passes alone). Fix its timing when next in that area.
 
 None of these was hidden by changing game logic. Never report the suite green from partial reruns.
 
@@ -105,6 +100,8 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
 - 18 Dec — ChatGPT's six-step prompt, one step a check-in: First Steps fixed; quest choices that changed nothing
   removed; unlock dots and waiting system moments; Farming → Processing; weapons made your own (grips, masterworks,
   `tests/custom-weapons.cjs`). Step 6 (modular axes and pickaxes) waits for the owner's "next".
+- 20 Dec — Tests with no window size open at 1920 × 1080; thieving-jobs knock-out fixed; Runes' Craft button kept in
+  view at 1440 × 900; desktop layout review done.
 - 18 Dec — Rules reconciled with the 16 Dec work; this handoff trimmed and the history moved to the archive.
 - 16 Dec — Approved visual audit rollout; adaptive boss information; boss portrait and entry checklist; illustrated
   quest strip; global controls and the permanent quest row; shared action language; farming and crafting grouping;
