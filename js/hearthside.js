@@ -164,7 +164,8 @@ Q.on('ui', () => {
  if (goal.contains(document.activeElement) || goal.matches(':hover')) {
   const same = replacement && replacement.querySelector('h3,h2')?.textContent === goal.querySelector('h3,h2')?.textContent && replacement.querySelector('h3')?.textContent === goal.querySelector('h3')?.textContent;
   if (same) { const b0 = goal.querySelector(':scope > span > b'), b1 = replacement.querySelector(':scope > span > b'), p0 = goal.querySelector('progress'), p1 = replacement.querySelector('progress');
-   if (b0 && b1) b0.textContent = b1.textContent; if (p0 && p1) { p0.value = p1.value; p0.max = p1.max; } }
+   if (b0 && b1) b0.textContent = b1.textContent; if (p0 && p1) { p0.value = p1.value; p0.max = p1.max; }
+   const w0 = goal.querySelector('.home-why'), w1 = replacement.querySelector('.home-why'); if (w0 && w1 && w0.textContent !== w1.textContent) w0.textContent = w1.textContent; }
   return;
  }
  lastHomeHtml = html;

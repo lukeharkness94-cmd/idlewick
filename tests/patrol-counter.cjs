@@ -20,7 +20,8 @@ const path = require('node:path');
         S.tut.weaponFinished = true; S.tut.prepareCombat = false; Q.give('bread', 30);
         for (const sk of ['melee', 'defence', 'hitpoints']) for (let i = 0; i < 10; i++) Q.addXp(sk, 100, { quiet: true });
         Q.go('overview'); Q.ui.render(true); });
-      const read = () => p.evaluate(() => { const t = (document.querySelector('.home-next') || {}).innerText || ''; const m = t.match(/(\d+)\s*\/\s*6/); const q = DQ.data.QM.goblin_menace, st = DQ.S.q.goblin_menace;
+      const read = () => p.evaluate(() => { const card = document.querySelector('.home-next'), copy = card && card.cloneNode(true); /* the board's tracks count other things (Restore Willowbrook 1 / 6) */
+        if (copy) copy.querySelectorAll('.home-board-tracks, .home-long').forEach(n => n.remove()); document.body.append(copy || ''); const t = copy ? copy.innerText : ''; if (copy) copy.remove(); const m = t.match(/(\d+)\s*\/\s*6/); const q = DQ.data.QM.goblin_menace, st = DQ.S.q.goblin_menace;
         return { card: m ? +m[1] : null, log: st.s === 'active' ? DQ.objProg(q, st, 0) : 6, state: st.s }; });
       const r0 = await read(); assert.deepEqual([r0.card, r0.log], [0, 0], `${w}: 0/6 before the patrol`);
       /* start it from the card, then come back to Home and let the fight run */

@@ -31,8 +31,13 @@ const tips = () => { const out = [], st = S();
   if (g && gq) { const who = giverOf(gq.giver);
     if (g.state === 'ready') out.push({ kind: 'goal', top: true, who: [who], page: 'quests', go: 'Open Quests', text: `“${g.name}” is done, as far as I can tell. Come and hand it in when you are passing.` });
     else if (g.state === 'active' && g.need > 1 && g.have > 0 && g.have < g.need) out.push({ kind: 'goal', who: [who], page: 'quests', go: 'Open Quests', text: `${g.label}: ${g.have} of ${g.need} so far, for “${g.name}”. ${g.need - g.have} to go.` }); }
-  /* a skill one to three levels short of a named perk */
-  for (const s of D.SKILLS || []) { if (!Q.skillUnlocked || !Q.skillUnlocked(s.id) || !UI.nextUnlock || !UI.unlockShort) continue; const nx = UI.nextUnlock(s.id), perks = nx && UI.unlockShort(nx); if (!perks) continue;
+  /* a skill one to three levels short of a named perk: the whole unlock book, perks included (UI.nextUnlock leaves
+     perks out since 20 Dec 2026, so a letter is now the one place a coming perk is mentioned) */
+  const nextPerk = sk => { const L = Q.lvl(sk), u = (D.UNL || {})[sk]; if (!u) return null;
+    for (const lvl of Object.keys(u).map(Number).filter(l => l > L).sort((a, b) => a - b)) { const o = { lvl, what: [].concat(u[lvl]).join(', '), sk }; if (UI.unlockShort(o)) return o; }
+    return null; };
+
+  for (const s of D.SKILLS || []) { if (!Q.skillUnlocked || !Q.skillUnlocked(s.id) || !UI.nextUnlock || !UI.unlockShort) continue; const nx = nextPerk(s.id), perks = nx && UI.unlockShort(nx); if (!perks) continue;
     const gap = nx.lvl - Q.lvl(s.id); if (gap >= 1 && gap <= 3) out.push({ kind: 'perk', who: BY_SKILL[s.id] || [], page: s.page, go: `Open ${s.name}`, text: `Your ${s.name} is ${lvls(gap)} off ${nx.lvl}. At ${nx.lvl} you get ${perks}.` }); }
   /* a restoration you could finish, or hand something to */
   for (const [id, p] of Object.entries(D.PROJECTS || {})) { if (p.relic || st.projects[id] || !(Q.townUnlocked && Q.townUnlocked(p.town)) || !Q.projectState) continue; const ps = Q.projectState(id), place = p.name.replace(/^.*? the /, 'the '), town = D.TOWN[p.town].name, who = [giverOf((D.PROJECT_VOICES || {})[id] && D.PROJECT_VOICES[id][0])].concat(D.FOLK.filter(f => f.town === p.town).map(f => f.id));
