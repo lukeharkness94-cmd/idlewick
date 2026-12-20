@@ -1071,7 +1071,13 @@ dated line to the history file.
 - **Sailing ships are built on the ship screen** (owner, 13 Dec 2026: "there is no completed ship to simply sail";
   `js/shipyard.js`, `tests/shipyard.cjs`): each of the five hulls is built bit by bit on Sailing's one ship screen, its
   named parts taking the materials other skills make (`D.BOATS`: planks, string, cloth, bars); no Carpentry recipe makes
-  a whole boat and every route to a boat opens its hull there. A voyage's default is the ship's last order, type and
+  a whole boat and every route to a boat opens its hull there. **The ship screen reads like the forge** (owner, 20 Dec
+  2026): the hulls in a column, each saying its Sailing level with a lock and "N to go" until reached (skiff 1, cog 25,
+  sloop 45, caravel 65, galleon 85; `D.BOATS` index 3, `DQ.shipLevel`), and no part is fitted before it; the chosen
+  ship drawn large on its slipway (`js/pixel_ships.js`), each part a shadow until fitted and filling in as its pieces
+  go on; a click on a part picks it, a card beside it lists its materials (green enough, red short, each the route to
+  its source) and one Fit button. Fitting saves first, then the part builds over about 3 s with its sound (a click
+  hurries it; finished at once under calm and reduced motion). A voyage's default is the ship's last order, type and
   destination (`S.shipLast`, `DQ.voyageDefault`); before any, a trading run to the nearest island. Departures, the queue
   and time away use it, and a hero with only the skiff who always takes the default still levels Sailing to 99.
 - **Perks and flourishes** (`js/skill_perks.js`): every skill gets something new at least every five levels plus a 99

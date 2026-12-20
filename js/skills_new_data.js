@@ -28,9 +28,9 @@ for (const [w, name, lvl, xp] of WOODS) {
 }
 /* boats: tier sets which islands you can reach; owned boats are moored, not carried (like tools). A ship is built
    only on the ship screen (js/shipyard.js), part by part from these materials (owner, 13 Dec 2026: no Carpentry recipe
-   makes a whole boat). [id, name, tier, suggested Sailing level, -, materials, colour] */
+   makes a whole boat). [id, name, tier, the Sailing level its parts need (js/shipyard.js), -, materials, colour] */
 D.BOATS = [
-  ['boat_skiff', 'Skiff', 1, 8, 120, { plank_normal: 12, string: 4 }, '#a07a4f'],
+  ['boat_skiff', 'Skiff', 1, 1, 120, { plank_normal: 12, string: 4 }, '#a07a4f'],
   ['boat_cog', 'Cog', 2, 25, 450, { plank_oak: 20, plank_willow: 10, cloth: 4, bar_iron: 6 }, '#b58a52'],
   ['boat_sloop', 'Sloop', 3, 45, 1200, { plank_maple: 25, cloth: 8, bar_steel: 8 }, '#c9703f'],
   ['boat_caravel', 'Caravel', 4, 65, 3000, { plank_yew: 30, cloth: 12, bar_mithril: 8 }, '#5f9a5a'],

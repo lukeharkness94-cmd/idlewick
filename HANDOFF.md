@@ -53,7 +53,8 @@ session adds its entry under "Recent sessions" and moves entries older than abou
      looked over by eye on a level-45 save; Magic → Runes' Craft button pinned in view at 1440 × 900).
    - Next decisions: done 20 Dec (every skill page shows its next step on a new hero; Sailing's ship parts became
      shared need tiles with routes, and Spellbook lists the next five locked spells, "Lv 6 · 5 to go", the rest behind a
-     button). The skiff card's "Sailing 8" reads as a gate though building it is open from Sailing 1: worth a look.
+     button). The ship screen was then rebuilt like the forge (20 Dec): every hull needs its Sailing level, shown with
+     a lock and "N to go", the ship drawn large on its slipway (js/pixel_ships.js) with parts in shadow until fitted.
 3. **Writing pass** (owner: the whole game, area by area, each sent for approval): areas 1–4 (items, skills, towns,
    abilities) are merged; the remaining areas are not yet named or started.
 

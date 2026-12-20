@@ -33,8 +33,9 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
    6px flat list controls, muted locked rows, the Now card's ring and the skill progress and Uses cards */
 /* - .skill-route: source and return navigation is shadowed skill art with its destination's label, no frame (approved
      visual rollout, 16 Dec 2026; css/visual_rollout.css)
-   - .need-link: a requirement's own name is its route, read inline in its row (owner, 18 Dec 2026; js/needs.js) */
-const ALLOW_CLICK = ['.site-spot', '.tc-room', '.hearth-spot', 'svg', '.encounter-arena #av-foe', '.task-summary .sk-goal', '.rw-search', '.rw-skillname', '.lr-flow .illustrated-card.locked', '.rw-uses', '.skill-route', '.need-link'];
+   - .need-link: a requirement's own name is its route, read inline in its row (owner, 18 Dec 2026; js/needs.js)
+   - .ys-hit: the ship screen's parts are hotspots on the drawn ship that glow when picked (owner, 20 Dec 2026) */
+const ALLOW_CLICK = ['.site-spot', '.tc-room', '.hearth-spot', 'svg', '.encounter-arena #av-foe', '.task-summary .sk-goal', '.rw-search', '.rw-skillname', '.lr-flow .illustrated-card.locked', '.rw-uses', '.skill-route', '.need-link', '.ys-hit'];
 /* - .bar: progress bars are drawn pixel GUI pieces (a trough with brass end caps, owner's reference GUI, 28 Nov 2026) */
 const ALLOW_FLAT = ['.bar', 'svg', '.tc-room', '.pen-bowl', '.pen-flag', '.pen-sign', '.work-atmosphere', '.tower-cutaway', '.combat-projectile', '#title', '#nowcard .now', '.rw-progress', '.rw-uses'];
 /* the menus you navigate with keep their outline (css/shape.css lists the same) */
@@ -50,8 +51,9 @@ const FRAMED = '.panel,.sidebar,#hud,#tip,#pagebar,.page-ribbon,.style-page-tabs
   /* the fighter's edge drawer (16 Dec 2026) is a panel over the stage */
   '.combat-targets';
 /* later approved pieces drawn with their own one-line border, checked inside as usual: the persistent quest row
-   (16 Dec 2026), Scholarship's active-slot desk (16 Dec 2026) and the inline first-visit guide (18 Dec 2026) */
-const OWN_FRAME = '#quest-strip,.study-slots,.fv-tip';
+   (16 Dec 2026), Scholarship's active-slot desk (16 Dec 2026), the inline first-visit guide (18 Dec 2026) and the ship
+   screen's slipway and part card, drawn like the forge's (owner, 20 Dec 2026) */
+const OWN_FRAME = '#quest-strip,.study-slots,.fv-tip,.yard-slip,.yard-picker';
 /* the rail's Now card buttons are rail rows: they sit on the oak frame without chrome */
 const STRIP = '.now-go,.now-plan,.now-stop,.style-page-tabs>.btn,.cross-tabs>.btn,.hunt-mode-tabs>.btn,.ranch-tabs>.btn,.sail-tabs>.btn,.thief-tabs>.btn';
 

@@ -51,6 +51,7 @@ const assert = require('node:assert/strict');
       S.town = D.PROJECTS.hearth.town; DQ.give('plank_oiled', 30); const before = DQ.have('plank_oiled'); DQ.projectGive('hearth', 'plank_oiled'); out.gave = before - DQ.have('plank_oiled');
       const row = D.BOATS.find(b => b[0] === 'boat_cog'), idx = Object.keys(row[5]).indexOf('plank_willow');
       S.unlocked.sailing = true; DQ.addXp('sailing', 90000); S.towns.saltmere = true; S.town = 'saltmere'; DQ.give('plank_oiled', 20); const c0 = DQ.have('plank_oiled');
+      DQ.S.xp.sailing = Math.max(DQ.S.xp.sailing || 0, D.XPF[25]); /* the cog's parts need Sailing 25 (owner, 20 Dec 2026) */
       out.cog = [DQ.fitShipPart('boat_cog', idx), c0 - DQ.have('plank_oiled')];
       out.elsewhere = Object.entries(D.PROJECTS).filter(([id, p]) => p.cost.plank_willow).map(([id]) => id).sort();
       return out; });

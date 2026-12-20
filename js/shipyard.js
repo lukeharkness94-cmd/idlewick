@@ -14,14 +14,22 @@
       { name: 'Oars', item: 'plank_normal', count: 4 },
       { name: 'Rigging', item: 'string', count: 4 }
     ];
+    let planks = 0;
     return Object.entries(boatFor(id)[5]).map(([item, count]) => ({
-      name: item.startsWith('plank_') ? 'Timbers' : item === 'cloth' ? 'Sails' : 'Metal fittings',
+      name: item.startsWith('plank_') ? (planks++ ? 'Deck' : 'Hull') : item === 'cloth' ? 'Sails' : 'Metal fittings',
       item, count
     }));
   }
+  /* each part's layer in the slipway drawing (js/pixel_ships.js) */
+  const layerOf = (id, i) => { const p = partsFor(id)[i]; return id === 'boat_skiff' ? ['hull', 'oars', 'rigging'][i] : { Hull: 'hull', Deck: 'deck', Sails: 'sails', 'Metal fittings': 'fittings' }[p.name]; };
+  /* the Sailing level a hull needs before its parts can be fitted (owner, 20 Dec 2026: a real requirement, shown
+     wherever the ship is; the skiff needs Sailing 1, since finishing it is how Sailing is learned) */
+  const needLvl = id => (boatFor(id) || [])[3] || 1;
+  Q.shipLevel = needLvl;
 
   Q.fitShipPart = (id, index) => {
     if (!dockOpen() || !boatFor(id) || Q.have(id) || Q.forecasting || Q.sim.on || !Number.isInteger(index)) return false;
+    if (Q.lvl('sailing') < needLvl(id)) return false;
     const parts = partsFor(id), part = parts[index];
     if (!part) return false;
     const counts = Q.S.shipyard?.[id] || [];
@@ -225,27 +233,90 @@
     return result;
   };
 
-  function shipyard() {
-    const selected = boatFor(UI.tab.shipyardHull) || D.BOATS.find(([id]) => !Q.have(id)) || D.BOATS[0];
-    const [id, name] = selected;
-    /* the five hulls are picture cards across the top, the chosen one's parts below (owner, 12 Dec 2026: use the
-       page's height; what you click is the biggest thing) */
-    const fleet = D.BOATS.map(([boat, label, tier, lvl, , , col]) => { const pic = Q.pixelArt.townBoat(tier, col), own = Q.have(boat), started = (Q.S.shipyard?.[boat] || []).some(n => n > 0);
-      return `<button class="yard-hull ${id === boat ? 'on' : ''}" aria-pressed="${id === boat}" data-do="yardhull" data-a="${boat}"><img src="${pic.toDataURL()}" width="${pic.width * 3}" height="${pic.height * 3}" alt=""><b>${Q.esc(label)}</b><small>${own ? 'Moored ✓' : started ? 'Under construction' : Q.lvl('sailing') >= lvl ? 'Not started' : `Sailing ${lvl}`}</small></button>`; }).join('');
-    const rows = partsFor(id).map(({ item, name: part, count }, i) => {
-      const fitted = Q.have(id) ? count : Q.S.shipyard?.[id]?.[i] || 0;
-      const available = Math.min(count - fitted, held(item));
-      /* the part's material is a shared requirement tile: held / still to fit, the route to its source (owner, 20 Dec
-         2026, next-decisions check) */
-      return `<div class="phead yard-part"><span>${Q.esc(part)}: ${fitted} / ${count} fitted</span>${fitted < count ? UI.needTile(item, count - fitted) : ''}<span class="btnrow">${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : ''}</span></div>`;
-    }).join('');
-    const drawing = Q.pixelArt.townBoat(selected[2], selected[6]);
-    const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');
-    return `<section class="panel shipyard"><nav class="yard-fleet" aria-label="Ships">${fleet}</nav>
-      <div class="yard-details"><figure><img src="${drawing.toDataURL()}" width="${drawing.width * 3}" height="${drawing.height * 3}" alt="${Q.esc(name)}"></figure>
-      <div><h2 class="sr-only">${Q.esc(name)}</h2>${rows}
-      <p class="sm">Voyages for this hull: ${destinations}</p>${harbourServices(id)}</div></div><button class="btn" data-do="perktrack" data-a="sailing">Sailing milestones</button></section>`;
+  /* ---------- the ship screen, laid out like the forge (owner, 20 Dec 2026): the hulls in a column; the chosen ship large
+     on its slipway, each part a shadow until fitted and a button to pick it; beside it the picked part's materials,
+     each the route to its source, and one Fit button; under them what the ship needs and opens ---------- */
+  const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const fittedOf = (id, i) => Q.have(id) ? partsFor(id)[i].count : Q.S.shipyard?.[id]?.[i] || 0;
+  const pctOf = (id, i) => fittedOf(id, i) / partsFor(id)[i].count;
+  const hullName = id => (boatFor(id) || [])[1] || 'Ship';
+  const lvlLine = id => { const need = needLvl(id), now = Q.lvl('sailing');
+    return now >= need ? null : `Needs Sailing ${need} · ${need - now} to go`; };
+  const stateOf = id => { if (Q.have(id)) return { text: 'Moored at Saltmere', ok: true };
+    const lock = lvlLine(id); if (lock) return { text: lock, ok: false, lock: true };
+    const n = partsFor(id).filter((p, i) => fittedOf(id, i) >= p.count).length, started = (Q.S.shipyard?.[id] || []).some(v => v > 0);
+    return { text: started ? `${n} of ${partsFor(id).length} parts fitted` : 'Not started' }; };
+  const scaleFor = tier => { const z = Q.pixelArt.shipSize ? Q.pixelArt.shipSize(tier) : { w: 60, h: 40 }; return Math.max(2, Math.min(8, Math.floor(Math.min(760 / z.w, 440 / z.h)))); };
+  /* the layer's box in the drawing, for its button and its fill (fraction of the whole picture) */
+  const boxCache = new Map();
+  const boxOf = (cv, key) => { if (boxCache.has(key)) return boxCache.get(key); const x = cv.getContext('2d'), { width: w, height: h } = cv, d = x.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) if (d[(y * w + i) * 4 + 3]) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const b = x1 < 0 ? { x: 0, y: 0, w: 1, h: 1 } : { x: x0 / w, y: y0 / h, w: (x1 - x0 + 1) / w, h: (y1 - y0 + 1) / h }; boxCache.set(key, b); return b; };
+  const UP = { hull: 1, deck: 1, sails: 1 };
+  const clipFor = (layer, b, f) => f >= 1 ? 'none' : f <= 0 ? 'inset(0 0 100% 0)' : UP[layer]
+    ? `inset(${((b.y + b.h * (1 - f)) * 100).toFixed(2)}% 0 0 0)` : `inset(0 ${((1 - (b.x + b.w * f)) * 100).toFixed(2)}% 0 0)`;
+  const shadowUrl = new Map();
+  function slipway(id) {
+    const [, name, tier, , , , col] = boatFor(id), A = Q.pixelArt, k = scaleFor(tier), parts = partsFor(id), withDeck = parts.some(p => p.name === 'Deck');
+    if (!A.shipLayer) { const pic = A.townBoat(tier, col); return `<figure class="yard-slip"><img src="${pic.toDataURL()}" width="${pic.width * 3}" height="${pic.height * 3}" alt="${Q.esc(name)}"></figure>`; }
+    const z = A.shipSize(tier), W = z.w * k, H = z.h * k, sel = UI.tab.shipyardPart || 0, b = UI.yardBuild && UI.yardBuild.id === id ? UI.yardBuild : null;
+    const layers = parts.map((p, i) => ({ i, p, layer: layerOf(id, i), cv: A.shipLayer(tier, col, layerOf(id, i), withDeck, k) }));
+    const skey = `${tier}:${col}:${withDeck}:${k}`;
+    if (!shadowUrl.has(skey)) { const c = document.createElement('canvas'); c.width = layers[0].cv.width; c.height = layers[0].cv.height; const x = c.getContext('2d'); for (const L of layers) x.drawImage(L.cv, 0, 0); shadowUrl.set(skey, c.toDataURL()); }
+    const cradle = A.shipLayer(tier, col, 'cradle', withDeck, k);
+    const img = (src, cls, extra = '') => `<img class="px ${cls}" src="${src}" width="${W}" height="${H}" alt="" draggable="false" ${extra}>`;
+    const pics = layers.map(L => { const bx = boxOf(L.cv, skey + L.layer), f = b && b.i === L.i ? b.from : pctOf(id, L.i);
+      return img(L.cv.toDataURL(), 'ys-layer', `data-layer="${L.layer}" data-part="${L.i}" style="clip-path:${clipFor(L.layer, bx, f)}"`); }).join('');
+    /* bigger parts first, so a small part (oars, rigging) sits on top and keeps its own click */
+    const hits = layers.map(L => ({ L, bx: boxOf(L.cv, skey + L.layer) })).sort((x, y) => y.bx.w * y.bx.h - x.bx.w * x.bx.h).map(({ L, bx }) => {
+      const p = L.p, f = fittedOf(id, L.i);
+      return `<button type="button" class="ys-hit ${sel === L.i ? 'on' : ''}" data-do="yardpart" data-a="${L.i}" aria-pressed="${sel === L.i}" aria-label="${Q.esc(`${p.name}: ${f} of ${p.count} fitted`)}"
+        style="left:${(bx.x * 100).toFixed(2)}%;top:${(bx.y * 100).toFixed(2)}%;width:${(bx.w * 100).toFixed(2)}%;height:${(bx.h * 100).toFixed(2)}%"><span>${Q.esc(p.name)}</span></button>`; }).join('');
+    return `<div class="yard-slip" ${b ? 'data-build="1"' : ''}><div class="ys-pic" style="width:${W}px;height:${H}px">${img(cradle.toDataURL(), 'ys-cradle')}${img(shadowUrl.get(skey), 'ys-shadow')}${pics}${b ? '' : hits}</div></div>`;
   }
+  function partCard(id) {
+    const parts = partsFor(id), sel = Math.min(UI.tab.shipyardPart || 0, parts.length - 1), lock = lvlLine(id), own = Q.have(id);
+    const tabs = parts.map((p, i) => { const done = fittedOf(id, i) >= p.count;
+      return `<button type="button" role="tab" class="forge-tab ${sel === i ? 'on' : ''}" aria-selected="${sel === i}" data-do="yardpart" data-a="${i}">${Q.esc(p.name)}${done ? ' ✓' : ''}</button>`; }).join('');
+    const p = parts[sel], fitted = fittedOf(id, sel), left = p.count - fitted;
+    const rows = options(p.item).map((o, j) => { const it = D.ITEMS[o]; if (!it) return ''; const have = Q.have(o), reach = Q.sourceReach ? Q.sourceReach(o) : null;
+      if (j && !have && !Q.itemDiscovered?.(o)) return '';
+      const st = !left ? { ok: true, text: 'All fitted' } : have >= left ? { ok: true, text: `You have enough (${Q.fmt(have)})` } : { ok: false, text: `Need ${Q.fmt(left - have)} more${have ? ` (${Q.fmt(have)} held)` : ''}` };
+      const pic = `<span class="forge-opt-pic">${Q.itemIco(it)}</span>`, txt = `<span class="forge-opt-txt"><b>${Q.esc(it.name)}${j ? ' <small>counts too</small>' : ''}</b><small class="${st.ok ? 'ok' : 'no'}">${Q.esc(st.text)}</small>${left && have < left && reach && !reach.ok ? `<small>${Q.esc(reach.lock)}</small>` : ''}</span>`;
+      const line = reach ? `${it.name}: ${reach.ok ? reach.how + '. Click to go there.' : reach.lock + '.'}` : it.name;
+      return left && reach && reach.ok ? `<button type="button" class="forge-opt nt-go" data-do="route" data-a="${o}" data-tip="text:${Q.esc(line)}" aria-label="${Q.esc(line)}">${pic}${txt}</button>`
+        : `<span class="forge-opt" data-tip="text:${Q.esc(line)}">${pic}${txt}</span>`; }).join('');
+    const avail = own || lock ? 0 : Math.min(left, held(p.item)), unit = (Q.plural || (n => n))(D.ITEMS[p.item].name).toLowerCase();
+    const go = own ? `<span class="yard-done">Moored at Saltmere</span>` : !left ? `<span class="yard-done">${Q.esc(p.name)} fitted</span>`
+      : `<button type="button" class="btn ${avail ? 'primary' : ''} forge-go" data-do="yardfit" data-a="${id}" data-b="${sel}" ${avail ? '' : 'aria-disabled="true"'}>${lock ? Q.esc(`Needs Sailing ${needLvl(id)}`) : avail ? `Fit ${avail} ${Q.esc(avail === 1 ? D.ITEMS[p.item].name.toLowerCase() : unit)}` : `Fit ${Q.esc(p.name.toLowerCase())}`}</button>`;
+    return `<aside class="forge-picker yard-picker" aria-label="Parts"><div class="forge-tabs" role="tablist">${tabs}</div>
+      <p class="yard-count"><b>${Q.esc(p.name)}</b> ${fitted} / ${p.count} fitted</p><div class="forge-opts">${rows}</div><div class="yard-fit">${go}</div></aside>`;
+  }
+  function shipyard() {
+    const selected = boatFor(UI.tab.shipyardHull) || D.BOATS.find(([id]) => !Q.have(id)) || D.BOATS[0], id = selected[0], name = selected[1];
+    const list = D.BOATS.map(([boat, label, tier, , , , col]) => { const pic = Q.pixelArt.townBoat(tier, col), st = stateOf(boat), sc = Math.max(1, Math.floor(56 / Math.max(pic.width, pic.height)));
+      return `<button type="button" class="forge-kind yard-hull ${id === boat ? 'on' : ''} ${st.lock ? 'locked' : ''}" aria-pressed="${id === boat}" data-do="yardhull" data-a="${boat}">
+        <span class="forge-kind-pic"><img class="px" src="${pic.toDataURL()}" width="${pic.width * sc}" height="${pic.height * sc}" alt=""></span>
+        <span><b>${st.lock ? `${Q.ico ? Q.ico('lock') : ''} ` : ''}${Q.esc(label)}</b><small class="${st.ok ? 'ok' : st.lock ? 'no' : ''}">${Q.esc(st.text)}</small></span></button>`; }).join('');
+    const lock = lvlLine(id), need = needLvl(id), now = Q.lvl('sailing');
+    const gate = lock ? `<div class="yard-gate"><span>${Q.ico ? Q.ico('lock') : ''} ${Q.esc(lock)}</span><span class="bar"><i style="width:${Math.round(Math.min(1, now / need) * 100)}%"></i></span></div>` : '';
+    const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');
+    return `<div class="activity-workspace yard-flow"><section class="panel forge-kinds yard-ships" aria-label="Ships"><div class="phead"><h2>Ships</h2></div><div class="forge-kind-list">${list}</div>
+        <button class="btn yard-miles" data-do="perktrack" data-a="sailing">Sailing milestones</button></section>
+      <section class="panel forge-bench yard-bench" aria-label="Slipway"><div class="phead"><h2>${Q.esc(name)}</h2></div>${gate}
+        <div class="forge-main">${slipway(id)}${partCard(id)}</div>
+        <p class="yard-opens">${Q.have(id) ? 'Sails to' : 'Opens voyages to'}: ${destinations}</p>${harbourServices(id)}</section></div>`;
+  }
+  /* the build: the game saves first, then the fitted part fills in over about 3 s with its work sound; a click hurries
+     it; calm and reduced motion show it fitted at once. Nothing here is saved. */
+  const BUILD_MS = 3000, SOUND = { hull: 'wood', deck: 'wood', oars: 'wood', rigging: 'stitch', sails: 'stitch', fittings: 'anvil' };
+  const startBuild = (id, i, from) => { if (calm()) { UI.yardBuild = null; return; }
+    const tier = boatFor(id)[2], b = UI.yardBuild = { id, i, from, to: pctOf(id, i), t0: performance.now(), hits: 0, layer: layerOf(id, i), tier };
+    Q.frame && Q.frame.add(() => { if (UI.yardBuild !== b) return false; const t = Math.min(1, (performance.now() - b.t0) / BUILD_MS), f = b.from + (b.to - b.from) * t;
+      const el = document.querySelector(`.yard-slip .ys-layer[data-part="${i}"]`);
+      if (el) { const key = [...boxCache.keys()].find(k => k.endsWith(b.layer) && k.startsWith(tier + ':')); el.style.clipPath = clipFor(b.layer, boxCache.get(key) || { x: 0, y: 0, w: 1, h: 1 }, f); }
+      const step = Math.floor(t * 5); if (step > b.hits && t < 1) { b.hits = step; Q.sfx && Q.sfx(SOUND[b.layer] || 'wood'); }
+      if (t >= 1) { UI.yardBuild = null; UI.render(false); return false; } return true; }); };
   /* a voyage started by hand, from the queue or on load is the ship's latest order */
   const start0 = Q.startAct;
   Q.startAct = (kind, id, o) => { const r = start0(kind, id, o); if (r && kind === 'sail') remember(id); return r; };
@@ -260,14 +331,17 @@
   const locked = UI.lockedPage;
   UI.lockedPage = sk => sk === 'sailing' && dockOpen() ? shipyard() : locked(sk);
   UI.DO.sailingdock = key => { UI.tab.sailingDock = key; UI.render(false); };
-  UI.DO.yardhull = id => { UI.tab.shipyardHull = id; UI.render(false); };
+  UI.DO.yardhull = id => { if (UI.yardBuild) UI.yardBuild = null; UI.tab.shipyardHull = id; UI.tab.shipyardPart = 0; Q.sfx && Q.sfx('tab'); UI.render(false); };
+  UI.DO.yardpart = i => { if (UI.yardBuild) { UI.yardBuild.t0 = performance.now() - BUILD_MS; return; } UI.tab.shipyardPart = Number(i) || 0; Q.sfx && Q.sfx('tab'); UI.render(false); };
   /* every route to a ship (a quest, a first step, an item's uses, the Sailing unlock) opens its hull here */
   UI.DO.shipyardopen = id => { UI.tab.sailingDock = 'yard'; if (boatFor(id)) UI.tab.shipyardHull = id; if (UI.view === 'sailing') UI.render(false); else Q.go('sailing'); };
   const source0 = Q.sourceOf;
   if (source0) Q.sourceOf = id => boatFor(id) ? { kind: 'ship', id, page: 'sailing', skill: 'sailing', lvl: 1, town: 'saltmere', name: 'the ship screen' } : source0(id);
   const sources0 = Q.sourcesOf;
-  if (sources0) Q.sourcesOf = id => boatFor(id) ? [{ pic: Q.ico('boat'), text: 'Build: the ship screen at Saltmere', note: 'Fit its parts as the materials arrive', ok: dockOpen() }] : sources0(id);
+  if (sources0) Q.sourcesOf = id => boatFor(id) ? [{ pic: Q.ico('boat'), text: 'Build: the ship screen at Saltmere', note: lvlLine(id) || 'Fit its parts as the materials arrive', ok: dockOpen() && !lvlLine(id) }] : sources0(id);
   const verb0 = Q.findVerb;
   if (verb0) Q.findVerb = id => boatFor(id) ? 'Build' : verb0(id);
-  UI.DO.yardfit = (id, index) => { if (Q.fitShipPart(id, Number(index))) { UI.tab.sailingDock = 'yard'; UI.tab.shipyardHull = id; UI.render(false); } };
+  UI.DO.yardfit = (id, index) => { if (UI.yardBuild) { UI.yardBuild.t0 = performance.now() - BUILD_MS; return; } const i = Number(index), lock = lvlLine(id), from = boatFor(id) ? pctOf(id, i) : 0;
+    if (lock) { Q.toast && Q.toast(lock, true); return; }
+    if (Q.fitShipPart(id, i)) { UI.tab.sailingDock = 'yard'; UI.tab.shipyardHull = id; UI.tab.shipyardPart = i; startBuild(id, i, from); UI.render(false); } };
 })();
