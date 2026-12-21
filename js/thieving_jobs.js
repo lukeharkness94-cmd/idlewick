@@ -161,7 +161,7 @@ Q.thiefDone = (n, ok) => { if (Q.forecasting) return; const job = jobOf(n), t = 
   if (job === 'burgle') { const b = t.burgle && t.burgle.id === n.id ? t.burgle : (resetBurgle(n.id), t.burgle), N = Q.burgleRooms(n.id).length;
     if (!ok) { resetBurgle(n.id); return; }
     b.done.push(b.room); b.room++; if (b.room >= N) resetBurgle(n.id); return; }
-  if (job === 'heist' && ok) { const L = Q.lockInfo(n.id); if (!L || L.open) return; const k = Math.min(L.T, L.known + learnN(n, L));
+  if (job === 'heist' && ok) { const L = Q.lockInfo(n.id); if (L && (L.open || L.known + learnN(n, L) >= L.T)) Q.qev && Q.qev('heisthaul', n.id); if (!L || L.open) return; const k = Math.min(L.T, L.known + learnN(n, L));
     if (k >= L.T) { t.open[n.id] = true; delete t.locks[n.id]; } else t.locks[n.id] = k;
     if (!(Q.sim && Q.sim.on) && Q.emit) Q.emit('tumbler', n.id, k); } };
 

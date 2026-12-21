@@ -655,11 +655,11 @@ const quality = (sk, key, y, r) => {
   const kind = key.slice(0, key.indexOf(':'));
   if (kind === 'recipe') { if (!reached(sk, 'quality')) return; const rc = D.RECIPES[key.slice(7)]; if (!rc || rc.once) return;
     if (chance(D.DEPTH_MASTER * rareMult(sk, key) + (DQ.depthGradeBonus ? DQ.depthGradeBonus() : 0))) { const [id] = y.items[0]; give(id, rc.out[id] || 1);
-      const b = best(key); b.master = (b.master || 0) + 1; if (!b.first) b.first = Date.now(); say(`Masterwork! One extra ${(rc.out[id] || 1) > 1 ? 'batch of ' : ''}${nm(id).toLowerCase()}.`); }
+      const b = best(key); b.master = (b.master || 0) + 1; DQ.qev('masterwork', key.slice(7)); DQ.qev('masterworkskill', sk); if (!b.first) b.first = Date.now(); say(`Masterwork! One extra ${(rc.out[id] || 1) > 1 ? 'batch of ' : ''}${nm(id).toLowerCase()}.`); }
     return; }
   if (!reached(sk, 'quality')) return;
   const main = (y.items && y.items[0]) ? y.items[0][0] : null, [fineW, prizeW] = gradeWords(sk); let grade = 0;
-  if (chance(D.DEPTH_PRIZE)) { grade = 2; if (main && DQ.depthGradeAdd && GRADED.has(kind)) DQ.depthGradeAdd(main, 2); if (main) give(main, 2); else if (y.coins) coins(y.coins * 2); xp(sk, (r ? r.xp : 0) * .5); const b = best(key); b.prize++; if (!b.first) b.first = Date.now(); say(`A ${prizeW} ${main ? nm(main).toLowerCase() : 'lift'}! Two extra.`); }
+  if (chance(D.DEPTH_PRIZE)) { grade = 2; if (main && DQ.depthGradeAdd && GRADED.has(kind)) DQ.depthGradeAdd(main, 2); if (main) give(main, 2); else if (y.coins) coins(y.coins * 2); xp(sk, (r ? r.xp : 0) * .5); const b = best(key); b.prize++; DQ.qev('prize', key); DQ.qev('prizeskill', sk); if (!b.first) b.first = Date.now(); say(`A ${prizeW} ${main ? nm(main).toLowerCase() : 'lift'}! Two extra.`); }
   else if (chance(D.DEPTH_FINE / (1 - D.DEPTH_PRIZE))) { grade = 1; if (main && DQ.depthGradeAdd && GRADED.has(kind)) DQ.depthGradeAdd(main, 1); if (main) give(main, 1); else if (y.coins) coins(y.coins); best(key).fine++; }
   /* a fish or a vegetable has a size: every one is weighed, and your heaviest is kept */
   if (kind === 'fish' || kind === 'crop') { const sp = SPOT[key], base = kind === 'fish' ? .03 * Math.pow(1.1, sp.lvl) : .15 * Math.pow(1.035, sp.lvl), kg = base * (DQ.rnd ? DQ.rnd(70, 130) : 100) / 100 * (grade === 2 ? 2.2 : grade === 1 ? 1.5 : 1), b = best(key);
@@ -825,7 +825,7 @@ DQ.depthDeliver = sk => { if (DQ.forecasting || !S()) return false; const z = Z(
   paying = true;
   try { if (o.type === 'deliver') { if (!DQ.take(o.item, o.n)) { paying = false; return false; } }
     DQ.addCoins(o.coins); DQ.addXp(sk, o.xp, { raw: true });
-    z.orders[sk] = (z.orders[sk] || 0) + 1; delete z.comm[sk];
+    z.orders[sk] = (z.orders[sk] || 0) + 1; delete z.comm[sk]; DQ.qev('order', sk);
   } finally { paying = false; }
   if (DQ.save && !DQ.save()) { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; DQ.toast && DQ.toast('Could not save. Nothing was handed over; please try again.', true); return false; }
   say(`${o.giver} pays ${fmt(o.coins)} coins for the order.`, 'quest'); DQ.sfx && DQ.sfx('coin');

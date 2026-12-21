@@ -121,7 +121,7 @@ DQ.potCanSet = spot => { if (!potsOn() || !D.POT_SPOTS.includes(spot)) return fa
 DQ.potSet = spot => atomic(() => { if (!DQ.potCanSet(spot)) return false; DQ.take('fish_pot', 1); Z().pots.push({ spot, at: GT() }); say(`You set a pot at ${lc(D.NODE['fish:' + spot].name)}.`, ''); return true; });
 /* collect what is in it (fish and half the Fishing XP of catching them); lift brings the pot home too */
 DQ.potCollect = (i, lift) => atomic(() => { const z = Z(), p = z.pots[i]; if (!p) return false; const n = DQ.potReady(p), node = potNode(p); if (!n && !lift) return false;
-  if (n && node) { DQ.grant(node.item, n); DQ.addXp('fishing', node.xp * D.POT.xp * n); }
+  if (n && node) { DQ.grant(node.item, n); DQ.addXp('fishing', node.xp * D.POT.xp * n); DQ.qev && DQ.qev('potfish', '*', n); }
   p.at = n >= D.POT.cap ? GT() : p.at + n * D.POT.every;
   if (lift) { z.pots.splice(i, 1); DQ.give('fish_pot', 1); }
   say(lift ? `You lift the pot${n ? ` with ${n} ${lc(nm(node.item))}` : ''}.` : `${n} ${lc(nm(node.item))} from your pot.`, ''); return n || true; });
@@ -150,7 +150,7 @@ const longTick = (sk, key, made) => { if (!made || !longOn(sk)) return; const L 
   const g = DQ.depthLong(sk); if (!g) return; g.prog++; if (g.prog < g.need) return;
   /* done: the haul, the heirloom the first time, the record; a bigger one grows back */
   const haul = Math.round(g.need * .06), first = !g.n; DQ.grant(top.item, haul); for (const id of L.by) if (D.ITEMS[id]) DQ.grant(id, 5);
-  if (first) DQ.grant(L.heir, 1); g.n++; g.best = Math.max(g.best || 0, g.size); g.last = Date.now(); g.size++; g.prog = 0; g.need = swingsFor(sk, top, g.size);
+  if (first) DQ.grant(L.heir, 1); g.n++; DQ.qev && DQ.qev('longdone', sk); g.best = Math.max(g.best || 0, g.size); g.last = Date.now(); g.size++; g.prog = 0; g.need = swingsFor(sk, top, g.size);
   const what = L.what(top); say(`${sk === 'mining' ? 'You break through the' : 'You fell the'} ${lc(what)}: ${fmt(haul)} ${lc(nm(top.item))}${first ? ` and ${lc(nm(L.heir))}` : ''}!`, 'quest');
   note({ key: 'dplong:' + sk, kind: 'unlock', icon: sk === 'mining' ? 'mining' : 'woodcutting', col: '#f3d58a', title: sk === 'mining' ? 'Broke through!' : 'Timber!', text: `${what}: ${fmt(haul)} ${lc(nm(top.item))}${first ? `, and ${nm(L.heir)} for the museum` : ''}. A bigger one waits.`, ttl: 12000, burst: true }); };
 
@@ -201,7 +201,7 @@ const linesOn = () => sys('farming', 'lines');
 if (DQ.collect) { const c0 = DQ.collect; DQ.collect = (i, o = {}) => { const a = S().farm.animals[i], n = c0(i, o); if (!n || !a || DQ.forecasting) return n;
   const A = D.ANIMAL[a.id]; let got = n;
   if (a.dpTrait === 'productive' && linesOn()) { DQ.grant(A.prod, 1); got++; }
-  if (linesOn()) { a.dpCol = (a.dpCol || 0) + n; if (a.dpCol >= D.LINE.young) { a.dpCol -= D.LINE.young; a.dpGen = (a.dpGen || 1) + 1;
+  if (linesOn()) { a.dpCol = (a.dpCol || 0) + n; if (a.dpCol >= D.LINE.young) { a.dpCol -= D.LINE.young; a.dpGen = (a.dpGen || 1) + 1; DQ.qev && DQ.qev('generation', '*');
     if (!a.dpTrait) a.dpTrait = DQ.pick(Object.keys(D.LINE.traits));
     say(`${a.name} raised young: generation ${a.dpGen}, ${lc(D.LINE.traits[a.dpTrait].name)} like the last.`, 'good');
     note({ key: 'dpline:' + i, icon: 'paw', col: A.col, title: `${a.name}’s line: generation ${a.dpGen}`, text: `${D.LINE.traits[a.dpTrait].name}: ${lc(D.LINE.traits[a.dpTrait].text)}.` }); } }

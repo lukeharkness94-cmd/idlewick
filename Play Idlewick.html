@@ -25727,13 +25727,13 @@ function monsterAttack(f, m, ps, sty) {
   if (f.stun) { f.stun = 0; DQ.splat('foe', 'Stunned', 'miss', 600); return; }
   if (U.roar && !f.roared) { f.roared = 1; fxHit('roar'); DQ.splat('you', 'Roar!', 'miss', 600); return; }
   const bm = m.boss || m.mini; let special = bm && bm.special && f.ma % bm.special.every === 0; const sp = special && bm.special;
-  if (special && A('bash') && f.ma - (f.lastBash || -99) >= 8 && (!DQ.answerNow || DQ.answerNow('bash'))) { f.lastBash = f.ma; if (!DQ.forecasting) beastNote('answered', m.id); DQ.splat('you', 'Bash!', 'miss', 600); if (!DQ.sim.on) DQ.log(`Your shield bash interrupts ${sp.name}!`, 'good'); return; }
-  if (special && A('ward') && f.ma - (f.lastWard || -99) >= 6 && (!DQ.answerNow || DQ.answerNow('ward'))) { f.lastWard = f.ma; if (!DQ.forecasting) beastNote('answered', m.id); DQ.splat('you', 'Ward', 'miss', 600); if (!DQ.sim.on) DQ.log(`Your ward absorbs ${sp.name}.`, 'good'); return; }
+  if (special && A('bash') && f.ma - (f.lastBash || -99) >= 8 && (!DQ.answerNow || DQ.answerNow('bash'))) { f.lastBash = f.ma; if (!DQ.forecasting) beastNote('answered', m.id); DQ.qev('special', '*'); DQ.splat('you', 'Bash!', 'miss', 600); if (!DQ.sim.on) DQ.log(`Your shield bash interrupts ${sp.name}!`, 'good'); return; }
+  if (special && A('ward') && f.ma - (f.lastWard || -99) >= 6 && (!DQ.answerNow || DQ.answerNow('ward'))) { f.lastWard = f.ma; if (!DQ.forecasting) beastNote('answered', m.id); DQ.qev('special', '*'); DQ.splat('you', 'Ward', 'miss', 600); if (!DQ.sim.on) DQ.log(`Your ward absorbs ${sp.name}.`, 'good'); return; }
   /* Athleticism's Dodge (js/athletics.js): a chance to shrug the special off, so it lands as an ordinary blow (it can
      miss, it hits for an ordinary amount and leaves no freeze or hex). No roll at Dodge 1, so an untrained hero's dice
      run as before; live, away and in forecasts alike. The label is not a 'miss' splat, so the stage reads it as riding
      on the blow that follows (js/combat_motion_rules.js plan) and plays one ordinary attack. */
-  if (special) { const sh = DQ.athShrug ? DQ.athShrug() : 0; if (sh > 0 && chance(sh)) { special = false; fxHit('shrug'); DQ.splat('you', 'Shrugged off', 'resist', 600); if (!DQ.sim.on && !DQ.forecasting) DQ.log(`You duck under ${sp.name}. It lands as an ordinary blow.`, 'good'); } }
+  if (special) { const sh = DQ.athShrug ? DQ.athShrug() : 0; if (sh > 0 && chance(sh)) { special = false; DQ.qev('special', '*'); fxHit('shrug'); DQ.splat('you', 'Shrugged off', 'resist', 600); if (!DQ.sim.on && !DQ.forecasting) DQ.log(`You duck under ${sp.name}. It lands as an ordinary blow.`, 'good'); } }
   if (DQ.trick && DQ.trick('heckle') && !f.heckled && f.ma >= 2) { f.heckled = 1; fxHit('heckle'); DQ.splat('you', 'Oi!', 'miss', 600); if (!DQ.sim.on) DQ.trickNote('heckled it into missing!', document.getElementById('av-foe')); return; }
   if (!special && rx('parry') && chance(RX.p)) { fxHit(RX.key); DQ.splat('you', RX.name, 'miss', 600); return; }
   let acc = hitChance((m.att + 8) * (64 + m.att), ps.defRoll); if (f.pinned > 0) { acc *= .75; f.pinned--; } const acc0 = acc; if (U.keen) acc *= 1 - U.keen.miss;
@@ -25745,7 +25745,7 @@ function monsterAttack(f, m, ps, sty) {
       taken *= DQ.buffMult('specialGuard');
       if (m.id === 'oldtusk' && sty === 'ranged') taken *= .5;
       if (m.id === 'pyrrhax' && f.lastEl === 'frost') taken *= .5;
-      if (A('brace')) { taken *= .5; DQ.planned && DQ.planned('brace', 'tell'); }
+      if (A('brace')) { taken *= .5; DQ.planned && DQ.planned('brace', 'tell'); DQ.qev('special', '*'); }
       if (stagger) taken *= 1 - DQ.TRIG_T.stagger;
       if (ps.tech && ps.tech.special) taken *= 1 - ps.tech.special;
       if (U.bulwark) { taken *= .65; fxHit('bulwark'); } else if (U.sovereign) { taken *= .8; fxHit('sovereign'); }
@@ -25797,7 +25797,7 @@ function kill(m) {
   if (!DQ.sim.on && !DQ.forecasting) DQ.emit('foedefeated', m);
   if (f && !DQ.forecasting) { const wr = DQ.weakOf(m, f); if (f.lastEl && wr.weak.includes(f.lastEl)) beastNote('weakWins', m.id); } S().stats.kill++; if (DQ.act) DQ.act.count++;
   /* kill achievements count only creatures near your level (owner, 5 Dec 2026); the ordinary counts above are untouched */
-  if (DQ.fairKill(m)) { const F = S().fairKills || (S().fairKills = { n: 0, by: {} }); F.by = F.by || {}; F.n = (F.n || 0) + 1; F.by[m.id] = (F.by[m.id] || 0) + 1; }
+  if (DQ.fairKill(m)) { const F = S().fairKills || (S().fairKills = { n: 0, by: {} }); F.by = F.by || {}; F.n = (F.n || 0) + 1; F.by[m.id] = (F.by[m.id] || 0) + 1; DQ.qev('fairkill', '*'); }
   const RX = DQ.rareFx(), rx = k => RX && RX.fx === k;
   const U = DQ.uniqueFx();
   const c = Math.round(rnd(m.coins[0], m.coins[1]) * DQ.coinMult() * (rx('steal') ? 1 + RX.coin : 1) * (U.wpurse ? 1 + U.wpurse.coin : 1)); DQ.addCoins(c); if (rx('steal') && c) fxHit(RX.key); if (U.wpurse && c) fxHit('wpurse');
@@ -58504,6 +58504,8 @@ const render0 = UI.render; UI.render = (...a) => { apply(); return render0(...a)
       notes: [['meet', 'Fletches every arrow for the shooting match and marks the gold herself. Keeps a feather behind one ear and forgets which.'], ['ladder_ranged', 'Has never entered the match. Says somebody has to be trusted with the scores, and it might as well be the one who could win.']] },
     { n: 'Examiner Pell', id: 'pell', town: 'saltmere', role: 'Examiner', look: { skin: 'pale', hair: ['#b8b0a4', 'bun'], clothes: '#3a3a5a', glasses: '#c8c8d0', ink: 1, old: 1 },
       notes: [['meet', 'Sets the papers for the Examination and has failed three archmages, two of them twice.'], ['ladder_magic', 'Keeps every candidate’s first paper in a drawer. Yours has a scorch mark she has decided not to mention.']] },
+    { n: 'Coach Marro', id: 'marro', town: 'ironpeak', role: 'Coach', look: { skin: 'brown', hair: ['#3a2a1e', 'short'], beard: ['#3a2a1e', 'stubble'], hat: ['wool', '#c8503a'], clothes: '#3e5a6a', grin: 1 },
+      notes: [['meet', 'Runs the gauntlet’s top stations and times every lap on a sand-glass she swears is honest. It is a little slow.'], ['guild_athletics_welcome', 'Ran the pass road every morning for forty years. She still does, and still claims it is downhill both ways.'], ['guild_athletics_specialist', 'Wrote your best times on the wall of the hut, under her own, and then moved hers down a line.']] },
   ];
   /* Rook (owner, 7 Dec 2026): the one man behind every Wanted warrant, met on the board, never in a town. He tells his
      story a piece at a time, one piece for each region whose warrants you start serving (DQ.rookBeat, js/wanted.js). */
@@ -60913,6 +60915,7 @@ D.FOLK_VOICES={
  hettie:add('hettie','Precise and gently theatrical; speaks in sewing metaphors.','A village is held together by small repairs nobody applauds.','Clothes that last','Collecting odd buttons',['Hold still, dear. I cannot mend the world while it keeps fidgeting.','People notice a fine coat. I notice who darned the lining.'],'A tidy finish. Come closer; I want to see how you did it.'),
  wynn:add('wynn','Few words, pauses in company; fluent and exact about the woods.','The forest is a neighbour, not a store cupboard.','Reading animal tracks','Carving tiny birds',['I had a speech. Practised it. Gone now. Look at these tracks instead.','Quiet. Not because of the beasts. I am trying to think what to say.'],'Good. Clean work. The woods will know the difference.'),
  merrow:add('merrow','Elegant, expansive, happily lost in a parenthesis.','The sea connects lost histories rather than separating towns.','Recovering drowned books','Unfashionable sea ballads',['A missing word can change a spell. A wet missing word can change the furniture.','Imagine what is still out there: whole libraries under the tide, waiting for someone with a towel.'],'You have returned a little of the world to itself. Let me dry the evidence.'),
+ marro:add('marro','Brisk, loud and fond; counts out loud and never lets anyone stop on an even number.','Anyone can get fitter. Most people just stop at the bit where it hurts.','Timing laps','Mending sand-glasses',['Again. No, the whole lap. Feet, not opinions.','You are slower than yesterday. Good. That means you came back.'],'Under the line. Write it down before you forget it was you.'),
  corwen:add('corwen','Clipped and exact; counts everything, compliments included.','A fight is a conversation, and most people shout.','Keeping the circuit honest','Chalking the ring',['Feet first. The sword is only where your feet have agreed to put it.','You will lose a few. I recommend losing them politely; it unsettles people.'],'A touch is a touch. That was several. Good.'),
  sibbie:add('sibbie','Quick and teasing; goes quiet when an arrow is in the air.','Anyone can hit a thing. Hitting it on purpose is the trick.','Running the shooting match','Losing feathers behind her ear',['Don’t aim at the gold. Aim at the middle of the gold. It’s smaller, so you miss by less.','The pie stall judges half the match. Shoot well or buy a pie; both work.'],'That’s in the book now, in ink. I don’t use ink for just anyone.'),
  pell:add('pell','Dry, precise and unhurried; marks in red and speaks the same way.','Magic is only careful work done where people can see it.','Setting fair papers','Sharpening pencils she never uses',['Read the question. Then read it again, because the first time you read the one you wanted.','Nobody has ever failed for going slowly. Several have failed on fire.'],'A pass. I have written “adequate”, which from me is a bouquet.'),
@@ -60950,6 +60953,7 @@ D.FOLK_LETTERS={
  hettie:letter('Dear,','Mend as you go, dear.',['Orrin brought me his helmet strap to stitch. Third time this month. I think he mostly comes for the tea.','I found one of your buttons in my tin. I am keeping it. That is how the tin works.']),
  wynn:letter('Wrote this three times.','Quiet feet.',['Saw a fox take a whole loaf off Mabel’s sill. Didn’t stop it. Looked like it had a family.','Carved you a little bird. Then a better one. Kept both. Next time.']),
  merrow:letter('My dear friend (and I do mean that, not merely as a way of starting),','Yours, slightly damp,',['A page dried overnight and now reads as a recipe for soup. I am told it is quite good soup.','Someone returned a book to the archive that we never owned. I have catalogued it anyway. It is about cheese.']),
+ marro:letter('Coach here.','Keep moving.',['A goat ran the runed ram faster than the garrison. I have offered it a place on the wall.','Somebody asked if there is a rest day. I said yes, it is tomorrow. It is always tomorrow.']),
  corwen:letter('To the candidate.','Feet first.',['The yard hand challenged the gate sergeant and lasted nine exchanges. He is telling people twelve. I have let it stand.','Somebody rubbed out a quarter of my ring to play marbles. The marbles were well placed, so I have said nothing.']),
  sibbie:letter('Oi, you.','Mind the wind.',['A goose walked across the range mid-round and nobody loosed. Best discipline I’ve seen all year.','The pie stall has a new pie. The scores were dreadful all afternoon.']),
  pell:letter('Candidate,','Read the question.',['A second-year warded a sheet of paper so thoroughly that we cannot now mark it. Full marks, reluctantly.','It rained indoors again. That is on the syllabus; the frogs were not.']),
@@ -61069,29 +61073,43 @@ const task=(ev,key,n,label,page)=>({ev,key,n,label,...(page?{guildPage:page}:{})
 const work=(ev,key,n,label)=>task(ev,key,n,label);
 const combat=(sk,key,n,label)=>task('guildfight',sk+':'+key,n,label,'combat');
 const g=(name,master,town,title,offer,trial,pursuit,advanced)=>({name,master,town,title,offer,trial,pursuit,advanced});
+/* Rewritten 21 Dec 2026 (polish sweep step 7, docs/guilds-99.md): joining asks for the skill's best content, the
+   specialist trial for one of its late systems used for real. Every objective counts work done after the quest is
+   accepted (they are events, so nothing earlier counts); a few are things you have to have (a galleon, a matched set,
+   a full bond). Counts are sized to about one to two hours at level 99. */
+const page=(o,p)=>({...o,guildPage:p});
+const court=(sk,n,label)=>page(task('guildfight',sk+':court',n,label),'combat');
+const proof=(key,label,p)=>page(task('gproof',key,1,label),p);
 D.MASTERY_GUILDS={
- fishing:g('The Patient Tide','Chef Piers','saltmere','Keeper of Three Waters','River trout and harbour mackerel for the tasting table, so I know you can find both. I’ll cook. Then we argue about which is better.',[work('catch','trout',5,'Catch 5 trout for the river tasting'),work('catch','mackerel',5,'Catch 5 mackerel for the harbour tasting')],'One Net, Three Waters',[work('catch','skyfin',3,'Catch 3 skyfin'),work('catch','voideel',3,'Catch 3 void eels')]),
- woodcutting:g('The Sound Timber Circle','Foreman Dunmore','ironpeak','Keeper of the Last Beam','Nobody down a mine admires a fashionable beam. They admire the one still holding the ceiling up.',[work('chop','oak',8,'Cut 8 oak logs for the crosspieces'),work('chop','willow',8,'Cut 8 willow logs for the bend test')],'The Beam That Holds',[work('chop','elder',5,'Cut 5 elder logs'),work('chop','gloomwood',5,'Cut 5 gloomwood logs')]),
- mining:g('The Deep Lamp','Old Brannoc','willowbrook','Reader of the Deep','The ordinary seams first: copper, tin and iron, cleanly done. We’ll talk about the deep ones after. A master miner still checks the supports.',[work('mine','copper',6,'Mine 6 copper ore'),work('mine','tin',6,'Mine 6 tin ore'),work('mine','iron',6,'Mine 6 iron ore')],'What the Dark Keeps',[work('mine','astralite',3,'Mine 3 astralite'),work('mine','voidstone',3,'Mine 3 voidstone')]),
- thieving:g('The Empty Pocket','Whisper','mossbarrow','The Unnoticed Guest','No grand heist. Anybody can make a scene. Our entrance examination is to remain entirely uninteresting.',[work('thieve','market',5,'Lift 5 purses at the market'),work('thieve','farmhand',5,'Make 5 clean farmhand lifts')],'An Invitation Nobody Sent',[work('thieve','monk',3,'Make 3 clean wandering monk lifts'),work('thieve','vault',3,'Make 3 clean royal vault lifts')]),
- farming:g('The Good Earth Table','Granny Bramble','mossbarrow','Keeper of the Turning Year','A prize pumpkin is lovely, dear. A farm that feeds people when pumpkins are out of season is lovelier.',[work('harvest','potato',3,'Harvest 3 potato plots'),work('harvest','wheat',3,'Harvest 3 wheat plots')],'A Table in Every Season',[work('harvest','moonmelon',2,'Harvest 2 moonmelon plots'),work('harvest','starfruit',2,'Harvest 2 starfruit plots'),work('collect','milk',5,'Collect 5 milk')]),
- cooking:g('The Extra Place','Mabel the Cook','willowbrook','The Welcome at Every Table','There is no silver hat. There is supper for somebody who needs it. Start there, love.',[work('cook','shrimp',8,'Cook 8 shrimp for the first table'),work('cook','bread',4,'Bake 4 loaves of bread')],'A Supper Worth Coming Home For',[work('cook','lobster',5,'Cook 5 lobster'),work('cook','shark',5,'Cook 5 shark')]),
- smithing:g('The True Ring','Smith Grotta','ironpeak','The Ring of Sound Steel','Smelt good steel, then a helmet and shield that look like they belong together. I’ll know it when I see it. Speeches are not my trade.',[work('smelt','bar_steel',6,'Smelt 6 steel bars'),work('smith','steel_shield',1,'Smith a steel shield'),work('smith','steel_helm',1,'Smith a steel helm')],'The Set That Comes Home',[work('smith','rune_shield',1,'Smith a runite shield'),work('smith','rune_body',1,'Smith runite body armour'),work('smith','rune_helm',1,'Smith a runite helm')]),
- crafting:g('The Hidden Stitch','Seamstress Hettie','mossbarrow','The Hand Behind the Finish','String and traps, dear, and I’ll be looking at the knots you tucked out of sight. Those decide whether a thing lasts.',[work('craft','string',8,'Craft 8 lengths of string'),work('craft','wooden_trap',3,'Craft 3 wooden traps')],'The Unseen Work',[work('craft','staff_elder',1,'Craft an elder staff'),work('craft','drake_vest',1,'Craft drakehide body armour'),work('deliver','gem_diamond',1,'Bring Hettie a diamond for her inspection')]),
- magic:g('The Open Page','Archivist Merrow','saltmere','Reader of the Living Spell','A spell is not understood merely because it has exploded. Admittedly, that is often a useful first indication.',[combat('magic','goblin',4,'Defeat 4 goblins using Magic'),combat('magic','troll',2,'Defeat 2 trolls using Magic')],'Words That Answer Back',[combat('magic','wyvern',4,'Defeat 4 wyverns using Magic')]),
- research:g('The Listening Room','Abbot Seren','skyreach','The Question Kept Open','Bring a question you can test, and an observation that might prove you wrong.',[task('study','field_notes',1,'Complete one Field notes study','research'),work('guide','goblin',1,'Read and report on the goblin field guide')],'A Question for the Road',[task('study','field_notes',2,'Complete two further Field notes studies','research'),work('guide','wyvern',1,'Read and report on the wyvern field guide')]),
- melee:g('The Kept Promise','Captain Hrod','ironpeak','The Blade That Brings Us Home','We do not award membership for a grand last stand. We prefer you to return and explain what worked.',[combat('melee','goblin',5,'Defeat 5 goblins using Melee'),combat('melee','troll',2,'Defeat 2 trolls using Melee')],'No Glorious Last Stand',[combat('melee','wyvern',4,'Defeat 4 wyverns using Melee')]),
- defence:g('The Standing Watch','Warden Ignis','emberfall','The Last Light on the Wall','Fight goblins and come home from every one. Being afraid is sensible. Letting it make every decision is what we train out of you.',[combat('defence','goblin',5,'Defeat 5 goblins and walk away from each')],'The Watch That Holds',[combat('defence','troll',4,'Defeat 4 trolls and walk away from each')]),
- ranged:g('The Quiet Mark','Hunter Wynn','mossbarrow','The Arrow After the Wind','Goblins and wolves, with the bow. Different creatures, different habits. Show me you can read both.',[combat('ranged','goblin',4,'Defeat 4 goblins using Ranged'),combat('ranged','wolf',3,'Defeat 3 wolves using Ranged')],'A Mark Beyond the Trees',[combat('ranged','wyvern',4,'Defeat 4 wyverns using Ranged')]),
- hitpoints:g('The Warm Hearth','Hearthkeeper Brunn','ironpeak','The Hearth Carried Far','Knowing when to eat is not less heroic than knowing when to hit. I have been explaining this for years.',[task('guildheal','food',40,'Restore 40 missing health with food','combat')],'Warmth Beyond the Door',[task('guildheal','food',120,'Restore 120 further missing health with food','combat'),work('cook','bread',6,'Bake 6 loaves for the next traveller')]),
- hunting:g('The Trailwardens','Sergeant Orrin','willowbrook','The Patient Tracker','Read the ground before you charge at it. The ground has not attacked anybody yet.',[work('kill','rat',6,'Track and defeat 6 giant rats'),work('kill','wolf',4,'Track and defeat 4 wolves')],'The Shape of a Trail',[work('kill','troll',3,'Track and defeat 3 trolls'),work('kill','wyvern',3,'Track and defeat 3 wyverns')]),
- exploration:g('The Unfinished Map','Brother Aldous','skyreach','Guest of Every Horizon','We have no final map. That is rather the point. There are excellent places to stop for biscuits, though.',[work('visit','mossbarrow',1,'Bring a chart of Mossbarrow'),work('visit','saltmere',1,'Bring a chart of Saltmere'),work('guide','goblin',1,'Compare a local creature with its field guide')],'A Map with Room Left',[work('visit','hollow',1,'Chart the Hollow Crown'),work('guide','wyvern',1,'Report on the wyvern field guide')]),
- herbalism:g('The Useful Weed','Mother Alder','gloomfen','The Remedy on the Road','Healing draughts and an onion harvest. I want to see you know the plant as well as the bottle. Ignore the frogs; they object to every test.',[task('brew','potion_heal',2,'Brew 2 healing potion batches','brewery'),work('harvest','onion',2,'Harvest 2 onion plots')],'The Remedy and the Journey',[task('brew','potion_haste',2,'Brew 2 haste potion batches','brewery'),task('brew','potion_scholar',2,'Brew 2 scholar potion batches','brewery')]),
- enchanting:g('The Remembered Spark','The Last Herald','hollow','The Name Within the Light','An enchanted piece and runes for the inscription. Show me what you know before we try anything stronger. I will try to start at the beginning this time.',[task('guildproof','enchant',1,'Present equipment enchanted to at least +1','enchanting'),work('deliver','rune',10,'Bring 10 runes for the inscription')],'A Name Worth Keeping',[task('guildproof','enchant',4,'Present equipment enchanted to at least +4','enchanting'),work('deliver','gem_sapphire',1,'Bring a sapphire for the final inscription')]),
- carpentry:g('The Lasting Joint','Boatwright Sorrel','gloomfen','The Joint Beneath the Journey','Planks from ordinary timber and oak, sound cuts only, before we talk about boats. I had a speech. The bench says it better.',[work('carve','plank_normal',6,'Saw 6 ordinary planks'),work('carve','plank_oak',6,'Saw 6 oak planks')],'Something That Can Leave Harbour',[work('carve','plank_elder',4,'Saw 4 elder planks'),task('guildproof','boat',1,'Present a boat you own','carpentry')]),
- sailing:g('The Safe Return','Harbourmaster Ilsa','saltmere','The Harbour Beyond the Map','A voyage is not finished when you arrive somewhere impressive. It is finished when your crew comes home.',[work('sail','gull_rock',1,'Return from Gull Rock'),work('sail','kelp_isle',1,'Return from Kelp Isle')],'The Far Side of Home',[work('sail','storm_spire',1,'Return from Storm Spire'),work('sail','worlds_edge',1,'Return from World’s Edge')]),
- beastmastery:g('The Gentle Hand','Elder Wren','willowbrook','The Trust That Walks Beside You','Show me how you’re looking after your chimera, pet. Time training together tells me plenty, and a full bond tells me the rest.',[work('train','bond_wolf',2,'Train the Hearthwolf twice (or present a completed bond)')],'Two Different Kinds of Trust',[work('train','bond_owl',2,'Train the owl twice (or present a completed bond)'),work('train','bond_boar',2,'Train the boar twice (or present a completed bond)')])
+ fishing:g('The Patient Tide','Chef Piers','saltmere','Keeper of Three Waters','Ghostfin and void eels, from the deep cold water. I’ll cook. Then we argue about which is better.',[work('catch','ghostfin',1000,'Catch 1,000 ghostfin'),work('catch','voideel',1000,'Catch 1,000 void eels')],'One Net, Three Waters',[page(task('prize','fish:ghostfin',6,'Land 6 specimen ghostfin'),'fishing'),page(task('potfish','*',36,'Take 36 fish from your fish pots'),'fishing')]),
+ woodcutting:g('The Sound Timber Circle','Foreman Dunmore','ironpeak','Keeper of the Last Beam','Wraithbark and gloomwood, the stubborn stuff. Nobody down a mine admires a fashionable beam.',[work('chop','wraithbark',650,'Cut 650 wraithbark logs'),work('chop','gloomwood',650,'Cut 650 gloomwood logs')],'The Beam That Holds',[page(task('longdone','woodcutting',1,'Fell an ancient tree'),'woodcutting')]),
+ mining:g('The Deep Lamp','Old Brannoc','willowbrook','Reader of the Deep','Nullite and voidstone, cleanly done. A master miner still checks the supports.',[work('mine','nullite',520,'Mine 520 nullite'),work('mine','voidstone',520,'Mine 520 voidstone')],'What the Dark Keeps',[page(task('longdone','mining',1,'Dig a deep shaft to the bottom'),'mining')]),
+ thieving:g('The Empty Pocket','Whisper','mossbarrow','The Unnoticed Guest','The steward’s purse and the royal vault, a room at a time. Our entrance examination is to remain entirely uninteresting.',[work('thieve','steward',1000,'Make 1,000 clean lifts from the steward'),work('thieve','vault',400,'Empty 400 rooms of the royal vault')],'An Invitation Nobody Sent',[page(task('heisthaul','lastvault',3,'Crack the castle’s last vault 3 times'),'thieving')]),
+ farming:g('The Good Earth Table','Granny Bramble','mossbarrow','Keeper of the Turning Year','Starfruit and moonmelon, dear. Then something nobody has grown before.',[work('harvest','starfruit',6,'Harvest 6 starfruit plots'),work('harvest','moonmelon',6,'Harvest 6 moonmelon plots')],'A Table in Every Season',[page(task('hybrid','*',3,'Harvest 3 plots of a cross-bred crop'),'farming'),page(task('generation','*',1,'Raise a new generation of livestock'),'farming')]),
+ cooking:g('The Extra Place','Mabel the Cook','willowbrook','The Welcome at Every Table','There is no silver hat. There is supper for somebody who needs it. Ghostfin suppers, love, and plenty.',[work('cook','ghostfin_supper',1200,'Cook 1,200 ghostfin suppers')],'A Supper Worth Coming Home For',[page(task('masterwork','cook_ghostfin_supper',5,'Cook 5 masterwork ghostfin suppers'),'cooking'),page(work('cook','watchman_supper',100,'Cook 100 watchman’s suppers'),'cooking'),page(work('cook','trail_lunch',100,'Cook 100 trail lunches'),'cooking')]),
+ smithing:g('The True Ring','Smith Grotta','ironpeak','The Ring of Sound Steel','Astral body, legs and shield, made to belong together. I’ll know it when I see it. Speeches are not my trade.',[work('smith','astral_body',12,'Smith 12 astral bodies'),work('smith','astral_legs',12,'Smith 12 astral legs'),work('smith','astral_shield',12,'Smith 12 astral shields')],'The Set That Comes Home',[page(task('masterworkset','astral',1,'Smith a masterwork astral piece'),'smithing'),page(task('did','recipe:smelt_shared_heat',150,'Smelt 150 batches of steel on shared heat'),'smithing')]),
+ crafting:g('The Hidden Stitch','Seamstress Hettie','mossbarrow','The Hand Behind the Finish','Wraithbark shields and nullite charms, dear, and I’ll be looking at the knots you tucked out of sight.',[work('craft','wraithbark_shield',80,'Craft 80 wraithbark shields'),work('craft','nullite_charm',80,'Craft 80 nullite charms')],'The Unseen Work',[page(task('masterworkskill','crafting',3,'Craft 3 masterwork pieces'),'crafting'),proof('ringset','Wear a matched ring and amulet','crafting')]),
+ magic:g('The Open Page','Archivist Merrow','saltmere','Reader of the Living Spell','The Shadow Court, with a staff or wand. A spell is not understood merely because it has exploded.',[court('magic',150,'Defeat 150 Shadow Court creatures with a staff or wand')],'Words That Answer Back',[page(task('trialtop','magic',1,'Win the Examination’s fifth rank'),'magic')]),
+ research:g('The Listening Room','Abbot Seren','skyreach','The Question Kept Open','Bring a question you can test, and an observation that might prove you wrong.',[page(task('study','field_notes',12,'Complete 12 Field notes studies'),'research')],'A Question for the Road',[page(task('order','research',2,'Fill 2 library orders'),'research')]),
+ melee:g('The Kept Promise','Captain Hrod','ironpeak','The Blade That Brings Us Home','The Shadow Court, close up. We prefer you to return and explain what worked.',[court('melee',150,'Defeat 150 Shadow Court creatures with a melee weapon')],'No Glorious Last Stand',[page(task('trialtop','melee',1,'Win the Duelling circuit’s fifth rank'),'melee'),page(task('boss','hollowking',1,'Beat the Hollow King'),'combat')]),
+ defence:g('The Standing Watch','Warden Ignis','emberfall','The Last Light on the Wall','Fight creatures your own size and come home from every one. Being afraid is sensible. Letting it decide is what we train out of you.',[page(task('fairkill','*',250,'Win 250 fights against creatures near your level'),'combat')],'The Watch That Holds',[page(task('special','*',20,'Come through 20 boss specials: answer them, brace or shrug them off'),'combat')]),
+ ranged:g('The Quiet Mark','Hunter Wynn','mossbarrow','The Arrow After the Wind','The Shadow Court, from a distance. Different creatures, different habits. Show me you can read them.',[court('ranged',150,'Defeat 150 Shadow Court creatures with a ranged weapon')],'A Mark Beyond the Trees',[page(task('trialtop','ranged',1,'Win the Shooting match’s fifth rank'),'ranged'),page(task('boss','hollowking',1,'Beat the Hollow King'),'combat')]),
+ hunting:g('The Trailwardens','Sergeant Orrin','willowbrook','The Patient Tracker','Polar bears and gaur. Read the ground before you charge at it. The ground has not attacked anybody yet.',[page(work('kill','polar_bear',300,'Hunt 300 polar bears'),'hunting'),page(work('kill','gaur',300,'Hunt 300 gaur'),'hunting')],'The Shape of a Trail',[page(task('prizeskill','hunting',6,'Take 6 trophy catches'),'hunting')]),
+ exploration:g('The Unfinished Map','Brother Aldous','skyreach','Guest of Every Horizon','The Hollow Crown, walked and written down. There are excellent places to stop for biscuits, though.',[page(task('did','recipe:observe_hollow',300,'Make 300 observation walks at the Hollow Crown'),'exploration')],'A Map with Room Left',[page(task('prize','survey:hollow',3,'Turn up 3 remarkable finds on the Hollow survey'),'exploration'),page(task('order','exploration',2,'Fill 2 scholars’ expedition orders'),'exploration')]),
+ herbalism:g('The Useful Weed','Mother Alder','gloomfen','The Remedy on the Road','Scholar’s draughts and fortune draughts. Ignore the frogs; they object to every test.',[task('brew','potion_scholar',8,'Brew 8 scholar potion batches','brewery'),task('brew','potion_fortune',8,'Brew 8 fortune potion batches','brewery')],'The Remedy and the Journey',[page(work('brew','trail_decoction',200,'Brew 200 Goodtrail decoctions'),'herbalism')]),
+ enchanting:g('The Remembered Spark','The Last Herald','hollow','The Name Within the Light','Starmetal, infused at the table. I will try to start at the beginning this time.',[page(work('craft','starmetal_staff',2,'Infuse 2 starmetal staves'),'enchanting'),page(work('craft','starmetal_bow',2,'Infuse 2 starmetal bows'),'enchanting')],'A Name Worth Keeping',[page(task('enchanttop','*',1,'Raise a worn piece to its top rank'),'enchanting')]),
+ carpentry:g('The Lasting Joint','Boatwright Sorrel','gloomfen','The Joint Beneath the Journey','Elder planks, sound cuts only, before we talk about boats. I had a speech. The bench says it better.',[work('carve','plank_elder',800,'Saw 800 elder planks')],'Something That Can Leave Harbour',[page(task('masterwork','saw_elder',5,'Saw 5 masterwork batches of elder planks'),'carpentry'),proof('galleon','Have a galleon on the water','sailing')]),
+ sailing:g('The Safe Return','Harbourmaster Ilsa','saltmere','The Harbour Beyond the Map','A voyage is not finished when you arrive somewhere impressive. It is finished when your crew comes home.',[work('sail','worlds_edge',35,'Return from World’s Edge 35 times'),work('sail','sunken_crown',35,'Return from the Sunken Crown 35 times')],'The Far Side of Home',[page(task('prize','sail:worlds_edge',1,'Bring home a rich haul from World’s Edge'),'sailing')]),
+ beastmastery:g('The Gentle Hand','Elder Wren','willowbrook','The Trust That Walks Beside You','The eclipse roc and the celestial unicorn, pet. Earn the trap, every time.',[page(task('trapspring','eclipse_roc',25,'Spring the trap on 25 eclipse rocs'),'beastmastery'),page(task('trapspring','celestial_unicorn',25,'Spring the trap on 25 celestial unicorns'),'beastmastery')],'Two Different Kinds of Trust',[page(task('train','*',24,'Finish 24 drills at the ranch'),'beastmastery'),proof('bondfull','Have a beast at a full bond','beastmastery'),page(task('pet2','second',1,'Take a second companion along'),'beastmastery')]),
+ athletics:g('The Long Lap','Coach Marro','ironpeak','The Last One Still Running','The runed stations. All three. Nobody gets fitter watching.',[page(task('lap','speed:80',200,'Run 200 laps of the runed bag'),'athletics'),page(task('lap','dodge:80',200,'Run 200 laps of the runed ram'),'athletics'),page(task('lap','recovery:80',200,'Run 200 laps of the runed block'),'athletics')],'Under the Line',[page(task('parlap','speed:80',100,'Beat par 100 times on the runed bag'),'athletics'),page(task('parlap','dodge:80',100,'Beat par 100 times on the runed ram'),'athletics'),page(task('parlap','recovery:80',100,'Beat par 100 times on the runed block'),'athletics')])
 };
+/* the Old fighter's guild is Defence's and Health's: invited at both 99 (owner, 21 Dec 2026) */
+D.MASTERY_GUILDS.defence.also=['hitpoints'];
+/* Hearthkeeper Brunn's Health guild was folded in; a title already earned there is kept */
+D.GUILD_RETIRED={hitpoints:{title:'The Hearth Carried Far',quest:'guild_hitpoints_specialist'}};
+D.GUILD_COURT=(D.ROSTER?.hollow?.areas?.[1]?.[1])||['void_stalker','horror','threadsaint','hollow_wight','nullbloom'];
+D.GUILD_SETS={astral:['smith_astral_body','smith_astral_legs','smith_astral_shield']};
+D.GUILD_HYBRIDS=['honeyberry','rosehead','butterspud'];
 const id=(sk,tier)=>'guild_'+sk+'_'+tier;
 for(const[sk,G]of Object.entries(D.MASTERY_GUILDS)){
  if(!D.SK[sk])continue;G.skill=sk;G.init=id(sk,'welcome');G.specialist=id(sk,'specialist');
@@ -61103,32 +61121,55 @@ for(const[sk,G]of Object.entries(D.MASTERY_GUILDS)){
  }
 }
 const unlocked0=Q.questUnlocked,blockers0=Q.questBlockers,hidden0=Q.questHidden;
-Q.questUnlocked=q=>q?.guild?Q.lvl(q.guild)>=99&&Q.skillUnlocked(q.guild)&&unlocked0(q):unlocked0(q);
-Q.questBlockers=q=>q.guild?[...(Q.lvl(q.guild)<99?[`${D.SK[q.guild].name} level 99 (you: ${Q.lvl(q.guild)})`]:[]),...blockers0(q)]:blockers0(q);
-Q.questHidden=q=>!!(q.guild&&Q.lvl(q.guild)<99&&!S().q[q.id])||!!hidden0?.(q);
+const needs=sk=>[sk,...(D.MASTERY_GUILDS[sk]?.also||[])].filter(k=>D.SK[k]);
+const invitedTo=sk=>needs(sk).every(k=>Q.lvl(k)>=99&&Q.skillUnlocked(k));
+Q.guildNeeds=needs;
+Q.questUnlocked=q=>q?.guild?invitedTo(q.guild)&&unlocked0(q):unlocked0(q);
+Q.questBlockers=q=>q.guild?[...needs(q.guild).filter(k=>Q.lvl(k)<99).map(k=>`${D.SK[k].name} level 99 (you: ${Q.lvl(k)})`),...blockers0(q)]:blockers0(q);
+Q.questHidden=q=>!!(q.guild&&!invitedTo(q.guild)&&!S().q[q.id])||!!hidden0?.(q);
 const obj0=Q.objProg;
-Q.objProg=(q,st,i)=>{const o=q.obj[i];if(q.guild&&o.ev==='train'&&st&&Q.petLevel(o.key)>=10)return o.n;if(o.ev==='guildproof')return !st?0:o.key==='enchant'?Math.min(o.n,Math.max(0,...Object.entries(S().enchants||{}).filter(([item])=>Q.have(item)>0||Object.values(S().equip||{}).includes(item)).map(([,rank])=>rank))):o.key==='boat'?(['boat_skiff','boat_cog','boat_sloop','boat_caravel','boat_galleon'].some(k=>Q.have(k)>0)?1:0):0;return obj0(q,st,i);};
-Q.guildState=sk=>{const g=D.MASTERY_GUILDS[sk];return !g?'unknown':S().q[g.specialist]?.s==='done'?'specialist':S().q[g.init]?.s==='done'?'member':Q.lvl(sk)>=99&&Q.skillUnlocked(sk)?'invited':'locked';};
+/* things a guild asks you to have, read from the save while the quest is open */
+const SET_GEMS=['sapphire','emerald','ruby','diamond'];
+const PROOF={
+ ringset:()=>{const e=S().equip||{};return SET_GEMS.some(g=>e.ring==='ring_'+g&&e.amulet==='amulet_'+g);},
+ galleon:()=>Q.have('boat_galleon')>0,
+ bondfull:()=>Object.keys(S().pets?.owned||{}).some(id=>Q.petLevel&&Q.petLevel(id)>=10)
+};
+Q.guildProof=PROOF;
+Q.objProg=(q,st,i)=>{const o=q.obj[i];if(o.ev==='gproof')return st&&PROOF[o.key]?.()?1:0;if(o.ev==='guildproof')return !st?0:o.key==='enchant'?Math.min(o.n,Math.max(0,...Object.entries(S().enchants||{}).filter(([item])=>Q.have(item)>0||Object.values(S().equip||{}).includes(item)).map(([,rank])=>rank))):o.key==='boat'?(['boat_skiff','boat_cog','boat_sloop','boat_caravel','boat_galleon'].some(k=>Q.have(k)>0)?1:0):0;return obj0(q,st,i);};
+Q.guildState=sk=>{const g=D.MASTERY_GUILDS[sk],r=D.GUILD_RETIRED[sk];if(!g)return r&&S().q[r.quest]?.s==='done'?'specialist':'unknown';return S().q[g.specialist]?.s==='done'?'specialist':S().q[g.init]?.s==='done'?'member':invitedTo(sk)?'invited':'locked';};
+Q.guildTitle=sk=>(D.MASTERY_GUILDS[sk]||D.GUILD_RETIRED[sk]||{}).title||'';
 const start0=Q.startQuest,claim0=Q.claimQuest;
-Q.startQuest=qid=>{if(D.QM[qid]?.guild&&(Q.forecasting||Q.sim?.on))return false;return start0(qid);};
+/* a quest taken on the rewritten tasks is marked, so an older one can be told apart (g: 2) */
+Q.startQuest=qid=>{if(D.QM[qid]?.guild&&(Q.forecasting||Q.sim?.on))return false;const r=start0(qid);if(D.QM[qid]?.guild&&S().q[qid]&&!S().q[qid].g)S().q[qid].g=2;return r;};
+/* a guild quest begun on the old tasks: one that was ready keeps its claim; one still open starts again on the new
+   tasks, since its counts were for other work (21 Dec 2026) */
+(Q.saveChecks=Q.saveChecks||[]).push(st=>{for(const[qid,x]of Object.entries(st?.q||{})){const q=D.QM[qid];if(!q?.guild||!x||x.g)continue;if(x.s==='active'){x.p=q.obj.map(()=>0);x.g=2;}}});
 Q.claimQuest=(qid,...args)=>{
  if(!D.QM[qid]?.guild)return claim0(qid,...args);
  if(Q.forecasting||Q.sim?.on)return false;
- const quest=D.QM[qid];if(S().q[qid]?.s==='ready'&&!quest.obj.every((o,i)=>Q.objProg(quest,S().q[qid],i)>=o.n)){S().q[qid].s='active';Q.emit('quests');return false;}
+ const quest=D.QM[qid];if(S().q[qid]?.s==='ready'&&S().q[qid].g&&!quest.obj.every((o,i)=>Q.objProg(quest,S().q[qid],i)>=o.n)){S().q[qid].s='active';Q.emit('quests');return false;}
  const before=JSON.parse(JSON.stringify(S())),ready=S().q[qid]?.s==='ready',result=claim0(qid,...args);
  if(ready&&S().q[qid]?.s==='done'&&!Q.save()){Q.S=before;Q.xpAliases(Q.S);Q.fxDirty();return false;}
  return result;
 };
 /* Extra evidence events use actual successful work, and are repeatable when older content is already complete. */
 const qev0=Q.qev;
-Q.qev=(ev,key,n=1)=>{qev0(ev,key,n);if(ev!=='kill')return;const style=Q.weaponStyle();qev0('guildfight',style+':'+key,n);/* every fight trains Defence now (4 Dec 2026), so every win counts for its guild */qev0('guildfight','defence:'+key,n);};
-const eat0=Q.eat;
-Q.eat=(...args)=>{const hp=S().hp,result=eat0(...args),healed=Math.max(0,S().hp-hp);if(result&&healed)Q.qev('guildheal','food',healed);return result;};
+Q.qev=(ev,key,n=1)=>{qev0(ev,key,n);
+ if(ev==='kill'&&D.GUILD_COURT.includes(key))qev0('guildfight',Q.weaponStyle()+':court',n);
+ else if(ev==='harvest'&&D.GUILD_HYBRIDS.includes(key))qev0('hybrid','*',n);
+ else if(ev==='masterwork'){for(const[set,ids]of Object.entries(D.GUILD_SETS))if(ids.includes(key))qev0('masterworkset',set,n);}};
+/* one finished action of any kind, by the field guide's own key (recipe:observe_hollow, course:speed:80 ...) */
+const tick0=Q.mastTick;
+if(tick0)Q.mastTick=(a,n=1,...r)=>{const out=tick0(a,n,...r);if(a&&a.kind&&a.kind!=='fight')qev0('did',a.kind+':'+a.id,n>=1?n:0);return out;};
+/* a worn piece raised to its top rank */
+const enchant0=Q.enchant;
+if(enchant0)Q.enchant=(id,...args)=>{const was=S().enchants?.[id]||0,ok=enchant0(id,...args);if(ok&&was<5&&(S().enchants?.[id]||0)>=5)Q.qev('enchanttop','*');return ok;};
 const brew0=Q.brew;
 Q.brew=(p,...args)=>{const ok=brew0(p,...args);if(ok)Q.qev('brew',p);return ok;};
 const title0=Q.setTitle,heroTitle0=Q.heroTitle;
 Q.setTitle=t=>{if(typeof t==='string'&&t.startsWith('guild:')){const sk=t.slice(6);if(Q.guildState(sk)!=='specialist')return false;S().title=t;Q.emit('title');return true;}return title0(t);};
-Q.heroTitle=()=>{const t=S().title;return typeof t==='string'&&t.startsWith('guild:')&&Q.guildState(t.slice(6))==='specialist'?D.MASTERY_GUILDS[t.slice(6)].title:heroTitle0();};
+Q.heroTitle=()=>{const t=S().title;return typeof t==='string'&&t.startsWith('guild:')&&Q.guildState(t.slice(6))==='specialist'?Q.guildTitle(t.slice(6)):heroTitle0();};
 const rewards0=UI.rewards;
 UI.rewards=r=>r.guild?`<span class="rw">${ico(r.guild)}${r.guildTier==='welcome'?'Guild membership seal':esc(D.MASTERY_GUILDS[r.guild].title)+' · title & specialist seal'}</span>`:rewards0(r);
 const rewardText0=Q.rewardText;
@@ -61145,13 +61186,13 @@ UI.V.mastery=()=>{
  const head=`<section class="panel guild-header"><div><span class="k">Mastery</span><h2>${mode==='guilds'?'A place among the masters':'Ranks & titles'}</h2></div><div class="tabs"><button class="tab ${mode==='guilds'?'on':''}" data-do="guildmode" data-a="guilds">Mastery guilds</button><button class="tab ${mode==='ranks'?'on':''}" data-do="guildmode" data-a="ranks">Ranks & titles</button></div></section>`;
  if(mode==='ranks')return head+mastery0();
  const keys=Object.keys(D.MASTERY_GUILDS),sk=keys.includes(UI.tab.guildSkill)?UI.tab.guildSkill:keys.find(k=>Q.guildState(k)==='invited')||keys[0];UI.tab.guildSkill=sk;
- const G=D.MASTERY_GUILDS[sk],state=Q.guildState(sk),member=['member','specialist'].includes(state),q=D.QM[member?G.specialist:G.init],status=Q.questState(q),level=Q.lvl(sk),eligible=Q.skillUnlocked(sk)&&level>=99;
+ const G=D.MASTERY_GUILDS[sk],state=Q.guildState(sk),member=['member','specialist'].includes(state),q=D.QM[member?G.specialist:G.init],status=Q.questState(q),eligible=invitedTo(sk),skName=k=>needs(k).map(x=>D.SK[x].name).join(' and ');
  const labels={locked:'Lv 99',invited:'Invitation',member:'Member',specialist:'Specialist'};
- const rows=keys.map(k=>{const g=D.MASTERY_GUILDS[k],s=Q.guildState(k);return `<button class="guild-row ${k===sk?'on':''}" data-do="guildselect" data-a="${k}" aria-pressed="${k===sk}">${Q.artImage('skill',k,32,'',D.SK[k].name)}<span><b>${esc(g.name)}</b><small>${esc(D.SK[k].name)} guild</small></span><small>${labels[s]}</small></button>`;}).join('');
+ const rows=keys.map(k=>{const g=D.MASTERY_GUILDS[k],s=Q.guildState(k);return `<button class="guild-row ${k===sk?'on':''}" data-do="guildselect" data-a="${k}" aria-pressed="${k===sk}">${Q.artImage('skill',k,32,'',D.SK[k].name)}<span><b>${esc(g.name)}</b><small>${esc(skName(k))} guild</small></span><small>${labels[s]}</small></button>`;}).join('');
  const next=state==='specialist'?`<button class="btn primary" data-do="guildwear" data-a="${sk}">${S().title==='guild:'+sk?'Title worn':'Wear “'+esc(G.title)+'”'}</button>`:eligible&&status!=='locked'?`<button class="btn primary" data-do="guildquest" data-a="${q.id}">${{new:member?'Read the specialist pursuit':'Read the invitation',active:'Continue the challenge',ready:'Return to '+esc(G.master),done:'Read your story'}[status]}</button>`:eligible?`<button class="btn" data-do="go" data-a="map">Open the map</button>`:'';
- const req=state==='locked'?`<p class="guild-gate">Guild admission: <b>${esc(D.SK[sk].name)} 99</b> · you: ${level}</p>`:status==='locked'?`<div class="guild-gate">${Q.questBlockers(q).map(b=>`<p>${esc(b)}</p>`).join('')}</div>`:'';
+ const req=state==='locked'?`<p class="guild-gate">Guild admission: ${needs(sk).map(k=>`<b>${esc(D.SK[k].name)} 99</b> · you: ${Q.lvl(k)}`).join('; ')}</p>`:status==='locked'?`<div class="guild-gate">${Q.questBlockers(q).map(b=>`<p>${esc(b)}</p>`).join('')}</div>`:'';
  const objectives=state==='locked'?'':state==='specialist'?`<div class="guild-seal">${Q.artImage('skill',sk,64,'',D.SK[sk].name)}<div><span class="k">Specialist seal earned</span><h3>${esc(G.title)}</h3><p>${esc(G.master)} has recorded your work in the guild book.</p></div></div>`:`<div class="guild-objectives"><span class="k">${member?'Your specialist pursuit': 'Your initiation'}</span><h3>${esc(q.name)}</h3>${q.obj.map((o,i)=>`<div class="obj"><span>${esc(o.label)}</span><span class="mono" ${S().q[q.id]?`data-b="qtxt:${q.id}:${i}"`:''}>${Q.objProg(q,S().q[q.id],i)} / ${o.n}</span><span class="bar"><i ${S().q[q.id]?`data-b="qbar:${q.id}:${i}"`:''}></i></span></div>`).join('')}<p class="sm dim">${member?'Earn a personal title and specialist seal.':'Earn membership, then take on “'+esc(G.pursuit)+'”.'}</p></div>`;
- return head+`<div class="guild-layout"><nav class="panel guild-list" aria-label="Skill mastery guilds">${rows}</nav><section class="panel guild-detail"><div class="journal-kicker"><span class="k" data-tip="text:Reach level 99, finish the initiation, then the specialist pursuit. Optional stories, tracked in your quest journal.">${esc(D.SK[sk].name)} guild · ${esc(D.TOWN[G.town].name)}</span><span class="state">${labels[state]}</span></div><h2>${esc(G.name)}</h2><div class="journal-giver">${Q.folkPortrait(G.master,96)}<div><b>${esc(G.master)}</b><small>Guildmaster</small></div></div><div class="guild-reading"><blockquote class="quest-voice">“${esc(G.offer)}”</blockquote>${req}${objectives}</div><div class="guild-actions">${next}</div></section></div>`;
+ return head+`<div class="guild-layout"><nav class="panel guild-list" aria-label="Skill mastery guilds">${rows}</nav><section class="panel guild-detail"><div class="journal-kicker"><span class="k" data-tip="text:Reach level 99, finish the initiation, then the specialist pursuit. Optional stories, tracked in your quest journal.">${esc(skName(sk))} guild · ${esc(D.TOWN[G.town].name)}</span><span class="state">${labels[state]}</span></div><h2>${esc(G.name)}</h2><div class="journal-giver">${Q.folkPortrait(G.master,96)}<div><b>${esc(G.master)}</b><small>Guildmaster</small></div></div><div class="guild-reading">${state==='locked'?'':`<blockquote class="quest-voice">“${esc(G.offer)}”</blockquote>`}${req}${objectives}</div><div class="guild-actions">${next}</div></section></div>`;
 };
 /* Direct objective routes retain the guild's journal page without starting work or spending supplies. */
 const continue0=UI.DO.questcontinue,page0=Q.objPage;
@@ -61159,18 +61200,20 @@ Q.objPage=(q,o)=>o.guildPage||page0(q,o);
 UI.DO.questcontinue=qid=>{
  const q=D.QM[qid],o=q?.guild&&q.obj.find((o,i)=>Q.objProg(q,S().q[qid],i)<o.n);if(!o)return continue0(qid);
  UI.returnTo={page:'quests',label:q.name};
- if(o.ev==='guildfight'){const[style,mon]=o.key.split(':');UI.taskChoice.combat=mon;Q.go('combat');Q.toast(style==='defence'?'Any win counts for this challenge.':'Use '+D.SK[style].name+' for this challenge.');return;}
- if(o.ev==='guildheal'){Q.go('combat');Q.toast('Food only counts when it restores missing health.');return;}
+ if(o.ev==='guildfight'){const[style,mon]=o.key.split(':');UI.taskChoice.combat=mon==='court'?D.GUILD_COURT[0]:mon;Q.go('combat');Q.toast('Use a '+D.SK[style].name.toLowerCase()+' weapon for this challenge.');return;}
+ if(o.ev==='kill'&&(D.HUNT_GROUND||[]).includes(o.key)){UI.huntMode='ground';UI.taskChoice.hunting=o.key;Q.go('hunting');return;}
  if(o.ev==='study'){UI.tab.researchChoice=o.key;Q.go('research');return;}
- if(o.ev==='brew'){const r=D.POTION_RECIPES.find(r=>r.id===o.key);if(r&&!Q.canBrew(r)){UI.tab.researchChoice=r.tech;Q.go('research');Q.toast('Research '+D.TECH[r.tech].name+' to brew this potion.');return;}UI.tab.potionChoice=o.key;Q.go('brewery');return;}
+ if(o.ev==='brew'&&D.POTION_RECIPES.some(r=>r.id===o.key)){const r=D.POTION_RECIPES.find(r=>r.id===o.key);if(r&&!Q.canBrew(r)){UI.tab.researchChoice=r.tech;Q.go('research');Q.toast('Research '+D.TECH[r.tech].name+' to brew this potion.');return;}UI.tab.potionChoice=o.key;Q.go('brewery');return;}
  if(o.ev==='guildproof'){if(o.key==='boat'&&UI.DO.shipyardopen)return UI.DO.shipyardopen('boat_skiff');Q.go(o.key==='enchant'?'enchanting':'carpentry');return;}
  if(o.ev==='carve'){const r=Object.values(D.RECIPES).find(r=>r.out[o.key]);if(r)return UI.focusTask('carpentry',r.id,r.tab,'carpentry');}
  if(o.ev==='sail'){UI.tab.sailing=o.key;UI.taskChoice.sailing=o.key;return UI.focusTask('sailing',o.key,null,'sailing');}
- if(o.ev==='train'){UI.beastSelected=o.key;UI.beastTarget=o.key;UI.beastMode=S().pets.owned[o.key]?'beasts':'shed';Q.go('beastmastery');return;}
+ if(o.ev==='train'&&o.key!=='*'){UI.beastSelected=o.key;UI.beastTarget=o.key;UI.beastMode=S().pets.owned[o.key]?'beasts':'shed';Q.go('beastmastery');return;}
  if(o.ev==='collect'&&D.ITEMS[o.key])return UI.DO.route(o.key);
+ if(o.ev==='lap'||o.ev==='parlap'){UI.taskChoice.athletics=o.key;return Q.go('athletics');}
+ if(o.guildPage&&!['catch','chop','mine','thieve','cook','smelt','smith','craft','carve','harvest','sail','brew'].includes(o.ev)){const pg=D.SK[o.guildPage]?.page||o.guildPage;return Q.go(pg);}
  return continue0(qid);
 };
-Q.on('levelup',(sk,lvl)=>{if(lvl!==99||!D.MASTERY_GUILDS[sk]||Q.forecasting||Q.sim?.on)return;Q.notify({kind:'unlock',key:'guildinvite:'+sk,icon:sk,title:'A guild invitation',text:D.MASTERY_GUILDS[sk].master+' invites you to '+D.MASTERY_GUILDS[sk].name+'.',page:'mastery',action:{label:'Read invitation',fn:()=>UI.openGuild(sk)},sound:'unlock',ttl:12000});});
+Q.on('levelup',(sk,lvl)=>{if(lvl!==99||Q.forecasting||Q.sim?.on)return;sk=Object.keys(D.MASTERY_GUILDS).find(k=>needs(k).includes(sk));if(!sk||!invitedTo(sk))return;Q.notify({kind:'unlock',key:'guildinvite:'+sk,icon:sk,title:'A guild invitation',text:D.MASTERY_GUILDS[sk].master+' invites you to '+D.MASTERY_GUILDS[sk].name+'.',page:'mastery',action:{label:'Read invitation',fn:()=>UI.openGuild(sk)},sound:'unlock',ttl:12000});});
 })();
 
 </script>
@@ -65639,7 +65682,9 @@ Q.KIND_EXT.course = {
     if (Q.lvl('athletics') >= D.ATH_CROSS.lvl) { const low = lowest(); if (low !== r.course) train(low, got * D.ATH_CROSS.share); }
     const st = S().stats; st.laps = (st.laps || 0) + 1;
     if (Q.forecasting) return;
+    Q.qev && Q.qev('lap', a.id);
     const t = Q.athLapTime(a.id), z = Z(), old = z.best[a.id];
+    if (t < r.par) Q.qev && Q.qev('parlap', a.id);
     if (!old || t < old) { z.best[a.id] = t; if (old && !Q.sim.on) Q.log(`${r.name}: a new best, ${secs(t)} (was ${secs(old)}).`, 'good'); }
     if (Q.eggDrop) Q.eggDrop('action'); }
 };
@@ -66120,7 +66165,7 @@ Q.KIND_EXT.capture = {
     if (!ok) { if (!good) C.escaped = (C.escaped || 0) + 1;
       if (!Q.sim.on && !Q.forecasting) Q.log(good ? `The ${named(m.id)} comes closer. Curious now.` : `The ${named(m.id)} ${st ? 'backs off. Wary again' : 'shies and stays wary'}. It has not gone anywhere.`);
       stopIfOut(); return; }
-    a.count++;
+    a.count++; Q.qev('trapspring', m.id);
     if (keep) {
       Q.take(K.tool, 1);
       Q.awardPet(pid(m.id), { hatched: true, quiet: true, via: 'caught' }); if (S().pets.owned[pid(m.id)]) S().pets.owned[pid(m.id)].caught = Date.now(); if (Q.migrateBeasts) Q.migrateBeasts(S());
@@ -69227,11 +69272,11 @@ const quality = (sk, key, y, r) => {
   const kind = key.slice(0, key.indexOf(':'));
   if (kind === 'recipe') { if (!reached(sk, 'quality')) return; const rc = D.RECIPES[key.slice(7)]; if (!rc || rc.once) return;
     if (chance(D.DEPTH_MASTER * rareMult(sk, key) + (DQ.depthGradeBonus ? DQ.depthGradeBonus() : 0))) { const [id] = y.items[0]; give(id, rc.out[id] || 1);
-      const b = best(key); b.master = (b.master || 0) + 1; if (!b.first) b.first = Date.now(); say(`Masterwork! One extra ${(rc.out[id] || 1) > 1 ? 'batch of ' : ''}${nm(id).toLowerCase()}.`); }
+      const b = best(key); b.master = (b.master || 0) + 1; DQ.qev('masterwork', key.slice(7)); DQ.qev('masterworkskill', sk); if (!b.first) b.first = Date.now(); say(`Masterwork! One extra ${(rc.out[id] || 1) > 1 ? 'batch of ' : ''}${nm(id).toLowerCase()}.`); }
     return; }
   if (!reached(sk, 'quality')) return;
   const main = (y.items && y.items[0]) ? y.items[0][0] : null, [fineW, prizeW] = gradeWords(sk); let grade = 0;
-  if (chance(D.DEPTH_PRIZE)) { grade = 2; if (main && DQ.depthGradeAdd && GRADED.has(kind)) DQ.depthGradeAdd(main, 2); if (main) give(main, 2); else if (y.coins) coins(y.coins * 2); xp(sk, (r ? r.xp : 0) * .5); const b = best(key); b.prize++; if (!b.first) b.first = Date.now(); say(`A ${prizeW} ${main ? nm(main).toLowerCase() : 'lift'}! Two extra.`); }
+  if (chance(D.DEPTH_PRIZE)) { grade = 2; if (main && DQ.depthGradeAdd && GRADED.has(kind)) DQ.depthGradeAdd(main, 2); if (main) give(main, 2); else if (y.coins) coins(y.coins * 2); xp(sk, (r ? r.xp : 0) * .5); const b = best(key); b.prize++; DQ.qev('prize', key); DQ.qev('prizeskill', sk); if (!b.first) b.first = Date.now(); say(`A ${prizeW} ${main ? nm(main).toLowerCase() : 'lift'}! Two extra.`); }
   else if (chance(D.DEPTH_FINE / (1 - D.DEPTH_PRIZE))) { grade = 1; if (main && DQ.depthGradeAdd && GRADED.has(kind)) DQ.depthGradeAdd(main, 1); if (main) give(main, 1); else if (y.coins) coins(y.coins); best(key).fine++; }
   /* a fish or a vegetable has a size: every one is weighed, and your heaviest is kept */
   if (kind === 'fish' || kind === 'crop') { const sp = SPOT[key], base = kind === 'fish' ? .03 * Math.pow(1.1, sp.lvl) : .15 * Math.pow(1.035, sp.lvl), kg = base * (DQ.rnd ? DQ.rnd(70, 130) : 100) / 100 * (grade === 2 ? 2.2 : grade === 1 ? 1.5 : 1), b = best(key);
@@ -69397,7 +69442,7 @@ DQ.depthDeliver = sk => { if (DQ.forecasting || !S()) return false; const z = Z(
   paying = true;
   try { if (o.type === 'deliver') { if (!DQ.take(o.item, o.n)) { paying = false; return false; } }
     DQ.addCoins(o.coins); DQ.addXp(sk, o.xp, { raw: true });
-    z.orders[sk] = (z.orders[sk] || 0) + 1; delete z.comm[sk];
+    z.orders[sk] = (z.orders[sk] || 0) + 1; delete z.comm[sk]; DQ.qev('order', sk);
   } finally { paying = false; }
   if (DQ.save && !DQ.save()) { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; DQ.toast && DQ.toast('Could not save. Nothing was handed over; please try again.', true); return false; }
   say(`${o.giver} pays ${fmt(o.coins)} coins for the order.`, 'quest'); DQ.sfx && DQ.sfx('coin');
@@ -69836,7 +69881,7 @@ DQ.potCanSet = spot => { if (!potsOn() || !D.POT_SPOTS.includes(spot)) return fa
 DQ.potSet = spot => atomic(() => { if (!DQ.potCanSet(spot)) return false; DQ.take('fish_pot', 1); Z().pots.push({ spot, at: GT() }); say(`You set a pot at ${lc(D.NODE['fish:' + spot].name)}.`, ''); return true; });
 /* collect what is in it (fish and half the Fishing XP of catching them); lift brings the pot home too */
 DQ.potCollect = (i, lift) => atomic(() => { const z = Z(), p = z.pots[i]; if (!p) return false; const n = DQ.potReady(p), node = potNode(p); if (!n && !lift) return false;
-  if (n && node) { DQ.grant(node.item, n); DQ.addXp('fishing', node.xp * D.POT.xp * n); }
+  if (n && node) { DQ.grant(node.item, n); DQ.addXp('fishing', node.xp * D.POT.xp * n); DQ.qev && DQ.qev('potfish', '*', n); }
   p.at = n >= D.POT.cap ? GT() : p.at + n * D.POT.every;
   if (lift) { z.pots.splice(i, 1); DQ.give('fish_pot', 1); }
   say(lift ? `You lift the pot${n ? ` with ${n} ${lc(nm(node.item))}` : ''}.` : `${n} ${lc(nm(node.item))} from your pot.`, ''); return n || true; });
@@ -69865,7 +69910,7 @@ const longTick = (sk, key, made) => { if (!made || !longOn(sk)) return; const L 
   const g = DQ.depthLong(sk); if (!g) return; g.prog++; if (g.prog < g.need) return;
   /* done: the haul, the heirloom the first time, the record; a bigger one grows back */
   const haul = Math.round(g.need * .06), first = !g.n; DQ.grant(top.item, haul); for (const id of L.by) if (D.ITEMS[id]) DQ.grant(id, 5);
-  if (first) DQ.grant(L.heir, 1); g.n++; g.best = Math.max(g.best || 0, g.size); g.last = Date.now(); g.size++; g.prog = 0; g.need = swingsFor(sk, top, g.size);
+  if (first) DQ.grant(L.heir, 1); g.n++; DQ.qev && DQ.qev('longdone', sk); g.best = Math.max(g.best || 0, g.size); g.last = Date.now(); g.size++; g.prog = 0; g.need = swingsFor(sk, top, g.size);
   const what = L.what(top); say(`${sk === 'mining' ? 'You break through the' : 'You fell the'} ${lc(what)}: ${fmt(haul)} ${lc(nm(top.item))}${first ? ` and ${lc(nm(L.heir))}` : ''}!`, 'quest');
   note({ key: 'dplong:' + sk, kind: 'unlock', icon: sk === 'mining' ? 'mining' : 'woodcutting', col: '#f3d58a', title: sk === 'mining' ? 'Broke through!' : 'Timber!', text: `${what}: ${fmt(haul)} ${lc(nm(top.item))}${first ? `, and ${nm(L.heir)} for the museum` : ''}. A bigger one waits.`, ttl: 12000, burst: true }); };
 
@@ -69916,7 +69961,7 @@ const linesOn = () => sys('farming', 'lines');
 if (DQ.collect) { const c0 = DQ.collect; DQ.collect = (i, o = {}) => { const a = S().farm.animals[i], n = c0(i, o); if (!n || !a || DQ.forecasting) return n;
   const A = D.ANIMAL[a.id]; let got = n;
   if (a.dpTrait === 'productive' && linesOn()) { DQ.grant(A.prod, 1); got++; }
-  if (linesOn()) { a.dpCol = (a.dpCol || 0) + n; if (a.dpCol >= D.LINE.young) { a.dpCol -= D.LINE.young; a.dpGen = (a.dpGen || 1) + 1;
+  if (linesOn()) { a.dpCol = (a.dpCol || 0) + n; if (a.dpCol >= D.LINE.young) { a.dpCol -= D.LINE.young; a.dpGen = (a.dpGen || 1) + 1; DQ.qev && DQ.qev('generation', '*');
     if (!a.dpTrait) a.dpTrait = DQ.pick(Object.keys(D.LINE.traits));
     say(`${a.name} raised young: generation ${a.dpGen}, ${lc(D.LINE.traits[a.dpTrait].name)} like the last.`, 'good');
     note({ key: 'dpline:' + i, icon: 'paw', col: A.col, title: `${a.name}’s line: generation ${a.dpGen}`, text: `${D.LINE.traits[a.dpTrait].name}: ${lc(D.LINE.traits[a.dpTrait].text)}.` }); } }
@@ -70225,7 +70270,7 @@ Q.thiefDone = (n, ok) => { if (Q.forecasting) return; const job = jobOf(n), t = 
   if (job === 'burgle') { const b = t.burgle && t.burgle.id === n.id ? t.burgle : (resetBurgle(n.id), t.burgle), N = Q.burgleRooms(n.id).length;
     if (!ok) { resetBurgle(n.id); return; }
     b.done.push(b.room); b.room++; if (b.room >= N) resetBurgle(n.id); return; }
-  if (job === 'heist' && ok) { const L = Q.lockInfo(n.id); if (!L || L.open) return; const k = Math.min(L.T, L.known + learnN(n, L));
+  if (job === 'heist' && ok) { const L = Q.lockInfo(n.id); if (L && (L.open || L.known + learnN(n, L) >= L.T)) Q.qev && Q.qev('heisthaul', n.id); if (!L || L.open) return; const k = Math.min(L.T, L.known + learnN(n, L));
     if (k >= L.T) { t.open[n.id] = true; delete t.locks[n.id]; } else t.locks[n.id] = k;
     if (!(Q.sim && Q.sim.on) && Q.emit) Q.emit('tumbler', n.id, k); } };
 
@@ -72155,7 +72200,7 @@ Q.trialGo = (sk, rank, roll) => { if (Q.trialWhy(sk, rank)) return null; const z
   let xp = 0; const learned = [];
   if (first) { z.rank = rank; xp = Q.trialXp(rank); Q.addXp(sk, xp, { raw: true }); for (const ab of D.TRIAL_ABIL) if (ab.trial[0] === sk && ab.trial[1] === rank) learned.push(ab); }
   if (Q.save && Q.save() === false) { Q.S = before; Q.fxDirty && Q.fxDirty(); Q.toast && Q.toast('Could not save, so that go did not count.', true); return null; }
-  if (won) { try { Q.qev && Q.qev('trialwin', sk, 1); } catch (e) {} }
+  if (won) { try { Q.qev && Q.qev('trialwin', sk, 1); if (rank === 5) Q.qev('trialtop', sk, 1); } catch (e) {} }
   if (Q.log) Q.log(`${D.TRIALS[sk].name}, ${D.TRIALS[sk].ranks[rank - 1].name}: ${won ? 'won' : 'lost'} ${sk === 'melee' ? `${a} touches to ${b}` : `${a} of ${n}`}.${learned.length ? ' You learn ' + learned.map(x => x.name).join(' and ') + '.' : ''}`, won ? 'good' : '');
   return { sk, rank, mine, theirs, a, b, won, first, xp, learned: learned.map(x => x.id) }; };
 /* ---------- the page ---------- */

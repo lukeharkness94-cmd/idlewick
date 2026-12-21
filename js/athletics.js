@@ -63,7 +63,9 @@ Q.KIND_EXT.course = {
     if (Q.lvl('athletics') >= D.ATH_CROSS.lvl) { const low = lowest(); if (low !== r.course) train(low, got * D.ATH_CROSS.share); }
     const st = S().stats; st.laps = (st.laps || 0) + 1;
     if (Q.forecasting) return;
+    Q.qev && Q.qev('lap', a.id);
     const t = Q.athLapTime(a.id), z = Z(), old = z.best[a.id];
+    if (t < r.par) Q.qev && Q.qev('parlap', a.id);
     if (!old || t < old) { z.best[a.id] = t; if (old && !Q.sim.on) Q.log(`${r.name}: a new best, ${secs(t)} (was ${secs(old)}).`, 'good'); }
     if (Q.eggDrop) Q.eggDrop('action'); }
 };

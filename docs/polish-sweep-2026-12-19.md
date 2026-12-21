@@ -222,3 +222,10 @@ type.css (type and motion tokens) and hearthside.css (everything else). Each bat
 before only by run-to-run noise (at most 15/255, and the hiring board's random workers). ui-rules' raw vh/vw check
 keeps its old scope; 8 raw vh/vw lengths in the old hearthside and shape sections were never checked and are left for
 a poll.
+
+Step 7 (21 Dec 2026; owner's answers: quick fixes first, Questmaster pays 25,000, guilds "Top tier + a late system",
+"One Old fighter's guild", "Beat par on the top course", "Build as written"): Questmaster's coins paid in full
+(decision 31); the guilds rewritten to docs/guilds-99.md (decision 29), with the new counters (fish from pots, boss
+specials come through, top-rank trial wins, laps and par laps, trap springs, heist hauls, prize and masterwork finds,
+orders, the ancient tree and deep shaft, livestock generations) raised by the files that own them. Left in step 7:
+decisions 22-28 and 30, each with a design note and a poll first.

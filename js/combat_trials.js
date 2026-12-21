@@ -84,7 +84,7 @@ Q.trialGo = (sk, rank, roll) => { if (Q.trialWhy(sk, rank)) return null; const z
   let xp = 0; const learned = [];
   if (first) { z.rank = rank; xp = Q.trialXp(rank); Q.addXp(sk, xp, { raw: true }); for (const ab of D.TRIAL_ABIL) if (ab.trial[0] === sk && ab.trial[1] === rank) learned.push(ab); }
   if (Q.save && Q.save() === false) { Q.S = before; Q.fxDirty && Q.fxDirty(); Q.toast && Q.toast('Could not save, so that go did not count.', true); return null; }
-  if (won) { try { Q.qev && Q.qev('trialwin', sk, 1); } catch (e) {} }
+  if (won) { try { Q.qev && Q.qev('trialwin', sk, 1); if (rank === 5) Q.qev('trialtop', sk, 1); } catch (e) {} }
   if (Q.log) Q.log(`${D.TRIALS[sk].name}, ${D.TRIALS[sk].ranks[rank - 1].name}: ${won ? 'won' : 'lost'} ${sk === 'melee' ? `${a} touches to ${b}` : `${a} of ${n}`}.${learned.length ? ' You learn ' + learned.map(x => x.name).join(' and ') + '.' : ''}`, won ? 'good' : '');
   return { sk, rank, mine, theirs, a, b, won, first, xp, learned: learned.map(x => x.id) }; };
 /* ---------- the page ---------- */

@@ -69,6 +69,8 @@
       notes: [['meet', 'Fletches every arrow for the shooting match and marks the gold herself. Keeps a feather behind one ear and forgets which.'], ['ladder_ranged', 'Has never entered the match. Says somebody has to be trusted with the scores, and it might as well be the one who could win.']] },
     { n: 'Examiner Pell', id: 'pell', town: 'saltmere', role: 'Examiner', look: { skin: 'pale', hair: ['#b8b0a4', 'bun'], clothes: '#3a3a5a', glasses: '#c8c8d0', ink: 1, old: 1 },
       notes: [['meet', 'Sets the papers for the Examination and has failed three archmages, two of them twice.'], ['ladder_magic', 'Keeps every candidate’s first paper in a drawer. Yours has a scorch mark she has decided not to mention.']] },
+    { n: 'Coach Marro', id: 'marro', town: 'ironpeak', role: 'Coach', look: { skin: 'brown', hair: ['#3a2a1e', 'short'], beard: ['#3a2a1e', 'stubble'], hat: ['wool', '#c8503a'], clothes: '#3e5a6a', grin: 1 },
+      notes: [['meet', 'Runs the gauntlet’s top stations and times every lap on a sand-glass she swears is honest. It is a little slow.'], ['guild_athletics_welcome', 'Ran the pass road every morning for forty years. She still does, and still claims it is downhill both ways.'], ['guild_athletics_specialist', 'Wrote your best times on the wall of the hut, under her own, and then moved hers down a line.']] },
   ];
   /* Rook (owner, 7 Dec 2026): the one man behind every Wanted warrant, met on the board, never in a town. He tells his
      story a piece at a time, one piece for each region whose warrants you start serving (DQ.rookBeat, js/wanted.js). */

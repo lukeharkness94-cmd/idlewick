@@ -1504,7 +1504,15 @@ dated line to the history file.
   capture try, a lap, a win with that kind of weapon; any win for the old fighter's) is a 1 in 2,000 chance, and the
   count shown on the skill's page guarantees it by 2,500. No method, weather or lead quest. Each is a `D.DEPTH_RARE`
   legend: its own art, found once, taken by the museum's Rare finds wing. Never in a forecast.
-- **Mastery guilds** (`js/mastery_guilds.js`) extend all skills at 99 through side quests; never reset earned ranks.
+- **Mastery guilds** (`js/mastery_guilds.js`, owner, 21 Dec 2026; docs/guilds-99.md, `tests/mastery-guilds.cjs`): 21 optional
+  guilds, two quests each, invited at the skill's 99. Joining asks for the skill's best content, the specialist trial for
+  one of its late systems used for real (prize catches, fish pots, the ancient tree and deep shaft, the last vault,
+  hybrids and livestock lines, masterworks, the top trial ranks, orders, captures, drills, par laps, boss specials),
+  each sized to about one to two hours at 99. Objectives are events, so only work after accepting counts; a few are
+  things to have (a matched ring and amulet, a galleon, a full bond, a second companion). Defence and Health share the
+  Old fighter's guild (Warden Ignis, invited at both 99); Athleticism's is Coach Marro's in Ironpeak. Titles already
+  earned are kept (Health's included); a guild quest begun on older tasks keeps a ready claim and otherwise starts
+  again on the new ones. Never reset earned ranks.
 - **Skill depth** (owner, 29 Nov; `js/depth.js`, docs/skill-depth.md): each skill has its own depth, a new mechanic
   at 10, 20 ... 90 and 99 (`D.DEPTH`, internal data; each step is a real layer or something the game already unlocks
   then, `have`, checked against `D.UNL`). The sixteen non-combat skills and the fighting skills (Melee, Ranged, Magic, Athleticism; 4 Dec) also show eight milestones in the perk reference, five shared and three gold-edged decisions. Individual reward gates stay in D.DEPTH_REWARDS. Each mechanic appears on its

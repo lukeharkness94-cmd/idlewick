@@ -119,7 +119,7 @@ Q.KIND_EXT.capture = {
     if (!ok) { if (!good) C.escaped = (C.escaped || 0) + 1;
       if (!Q.sim.on && !Q.forecasting) Q.log(good ? `The ${named(m.id)} comes closer. Curious now.` : `The ${named(m.id)} ${st ? 'backs off. Wary again' : 'shies and stays wary'}. It has not gone anywhere.`);
       stopIfOut(); return; }
-    a.count++;
+    a.count++; Q.qev('trapspring', m.id);
     if (keep) {
       Q.take(K.tool, 1);
       Q.awardPet(pid(m.id), { hatched: true, quiet: true, via: 'caught' }); if (S().pets.owned[pid(m.id)]) S().pets.owned[pid(m.id)].caught = Date.now(); if (Q.migrateBeasts) Q.migrateBeasts(S());
