@@ -119,4 +119,13 @@ D.ROSTER = {
   hollow: { areas: [['Ruined Causeway', ['voidknight', 'echohusk', 'shade', 'paleorbit']], ['Shadow Court', ['void_stalker', 'horror', 'threadsaint', 'hollow_wight', 'nullbloom']]], hunt: ['Starfall glade', ['moon_hare', 'star_stag', 'shadow_lynx', 'eclipse_roc']] }
 };
 D.ROSTER_WEIGHTS = [30, 24, 18, 13, 9, 6];
+/* The late gates were respaced (owner, 21 Dec 2026, polish sweep decision 28: Pyrrhax 80, Zephyrion 90), so the towns
+   they open come down with them: each combat creature of Skyreach and the Hollow Crown is drawn N levels lower, its
+   stats moved along the same level table as every other creature (D.shiftFoe, also used for their mini-bosses). */
+D.LATE_SHIFT = { skyreach: 5, hollow: 5 };
+D.shiftFoe = (m, by) => { if (!m || !by || m.shifted) return; const a = at(m.cl), b = at(m.cl - by), r = k => a[k] ? b[k] / a[k] : 1;
+  m.shifted = by; m.cl -= by; m.hp = Math.max(1, Math.round(m.hp * r(0))); m.max = Math.max(1, Math.round(m.max * r(1)));
+  m.att = Math.max(1, Math.round(m.att * r(2))); m.def = Math.max(1, Math.round(m.def * r(3)));
+  if (Array.isArray(m.coins)) m.coins = [Math.round(m.coins[0] * r(4)), Math.round(m.coins[1] * r(5))]; };
+for (const [town, by] of Object.entries(D.LATE_SHIFT)) for (const [, ids] of D.ROSTER[town].areas) for (const id of ids) D.shiftFoe(D.MON[id], by);
 })();

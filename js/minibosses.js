@@ -63,10 +63,12 @@ mini('ashmatriarch', 'The Ashen Matriarch', 'emberfall', 90, 520, 30, 84, 78, [1
   { short: 'the Matriarch', req: 78, first: 'rune_shield', special: { every: 4, mult: 1.6, name: 'Ashfall' }, won: 'The drakes scatter without their mother. The ridge road is yours.' });
 mini('stormram', 'The Stormcrown Ram', 'skyreach', 100, 640, 47, 94, 90, [1600, 2600], '#e8e4d0',
   [['coin_pouch', [3, 5], .7], ['astral_helm', [1, 1], .04], ['treasure_chest', [1, 1], .18]],
-  { short: 'the Stormcrown Ram', req: 88, first: 'astral_helm', special: { every: 4, mult: 1.5, name: 'Thunder charge' }, won: 'The ram bows its crowned head and climbs out of sight. The stair is open.' });
+  { short: 'the Stormcrown Ram', req: 83, first: 'astral_helm', special: { every: 4, mult: 1.5, name: 'Thunder charge' }, won: 'The ram bows its crowned head and climbs out of sight. The stair is open.' });
 mini('cloudbreaker', 'Cloudbreaker', 'skyreach', 106, 555, 44, 98, 90, [2000, 3200], '#7aa0d8',
   [['coin_pouch', [4, 5], .7], ['rune', [60, 120], .5], ['astral_shield', [1, 1], .04], ['treasure_chest', [1, 1], .2]],
-  { short: 'Cloudbreaker', req: 92, first: 'astral_shield', special: { every: 3, mult: 1.4, name: 'Breaching dive' }, won: 'The great shape sinks back into the cloud sea. The bells of Skyreach ring it out.' });
+  { short: 'Cloudbreaker', req: 87, first: 'astral_shield', special: { every: 3, mult: 1.4, name: 'Breaching dive' }, won: 'The great shape sinks back into the cloud sea. The bells of Skyreach ring it out.' });
+/* Skyreach's mini-bosses come down with its creatures (creature_roster.js, D.LATE_SHIFT) */
+for (const id of ['stormram', 'cloudbreaker']) (D.shiftFoe || (() => {}))(D.MON[id], (D.LATE_SHIFT || {}).skyreach || 0);
 Object.assign(D.WEAK, {
   brinemaw: { weak: ['crush', 'storm'], resist: ['slash', 'pierce'] }, lanternjack: { weak: ['stab', 'aether'], resist: ['storm'] },
   hoarfang: { weak: ['fire', 'slash'], resist: ['frost'] }, cairnwarden: { weak: ['crush', 'aether'], resist: ['slash', 'pierce'] },
