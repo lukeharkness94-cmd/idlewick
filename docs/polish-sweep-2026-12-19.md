@@ -1,5 +1,7 @@
 
 **Step 7, decision 27 (21 Dec 2026).** Late rewards for four skills. Thieving: a town’s first heist opening keeps its house-safe blueprint; fitted, the strongbox holds 12 more hours. Exploration: 300 observations in a town double its spots’ rare-curio odds. Athleticism: full-speed time away grows from 2 hours to 3 at 99. Sailing: the four late voyages each bring one island material found nowhere else, asked for by Masterwork II and III and by the fountain and market roof. Tests: house-safes, chart-odds, athletics, island-mats.
+
+**Step 7, decision 30 (21 Dec 2026; owner's answers: "One Finish tab, two rows", "Same slot, better piece").** A weapon's forge card has Blade and Finish: Finish holds the handle's woods (those not yet usable after the next folded into one line) and then the Masterwork tiers, so both fit at 1440 × 900; tools keep Head, Handle and Oil. Enchanting offers a refit only onto a worn piece for the same slot that needs a higher level. `tests/finish-step.cjs`. Left in step 7: the extra Skyreach and Hollow Crown quests.
 # Polish sweep, 19 Dec 2026
 
 The owner asked for a whole-game pass with one aim: make Idlewick feel as if a seasoned studio built it. The first two

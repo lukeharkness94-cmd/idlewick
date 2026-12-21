@@ -1214,7 +1214,7 @@ dated line to the history file.
   column has a Forge category ("Your own") beside the plain recipes, which stay for batches. Its list picks the kind
   (sword, dagger, warhammer, knives, axe, pickaxe); the bench is a big anvil, no hero, at a whole-number scale with the
   piece's shadow on it: the top half picks the blade's or head's metal, the bottom half the handle's wood. The card
-  beside it shows the choices for the part clicked (Blade or Head, Handle, Finish or Oil): each row its picture, name
+  beside it shows the choices for the part clicked (a tool's Head, Handle or Oil; a weapon's Blade or Finish, the Finish tab holding the handle's woods, the ones not yet usable after the next folded into one line, then the Masterwork tiers, and opened by the anvil's lower half; owner, 21 Dec 2026, polish sweep decision 30: "One Finish tab, two rows"): each row its picture, name
   and one green or red line (you have enough, need N more, or the Mining, Carpentry or Smithing level that gets it),
   usable rows first and undiscovered ones as ???; the bonuses are not repeated on the rows. The bench is titled with
   the piece (Iron sword) and its button names it (Forge iron sword, Make oak shortbow, Rework iron sword); a weapon
@@ -1476,7 +1476,7 @@ dated line to the history file.
   (owner, 13 Dec 2026), and Granny Bramble's errand The Stillroom Shelf pays Herbalism materials, two sunbloom among them;
   sunbloom (the Might potion's crop) grows from Farming 14, and its seeds are sold in Mossbarrow at 300 coins as well as
   Gloomfen and Emberfall at 200 (`D.TOWN_PRICE`; owner, 13 Dec 2026); refits cost 75 coins + 5 runes per rank and consume the
-  source enchantments; each tower has its own preparation profile (`js/preparation_roles.js`); secret recipes may output
+  source enchantments, and are offered only onto a worn piece for the same slot that needs a higher level (owner, 21 Dec 2026, decision 30: "Same slot, better piece"; `Q.refitBetter`); each tower has its own preparation profile (`js/preparation_roles.js`); secret recipes may output
   existing items and `DQ.migrateDiscoveries` grants ones earned by mastery; plots keep a saved next crop. Purchases,
   brewing, claims and choices save atomically and roll back on a failed save; forecasts never change anything.
 - **Hunting stage strips** (js/hunting_stages.js) show only real progress (fight health, the trap cycle, the running
@@ -1633,6 +1633,6 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
 `study-ranch-polish`, `visual-rollout`. `ls tests` is the full list.

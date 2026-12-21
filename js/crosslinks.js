@@ -54,7 +54,10 @@ if(U.render){const render0=U.render;U.render=function(...args){const out=render0
 // Quick feed no longer consumes the entire pantry. Normal recipes support larger planned batches.
 Q.makeFeed=()=>{const id=['crop_potato','crop_onion','crop_cabbage','crop_wheat'].find(k=>Q.have(k)>0);if(!id)return Q.toast('Gather potatoes, onions, cabbages or wheat first',true);const n=Math.min(5,Q.have(id)),before=JSON.parse(JSON.stringify(S()));Q.take(id,n);S().farm.feed+=n*3;if(!Q.save()){Q.S=before;Q.xpAliases?.(Q.S);Q.fxDirty();return false;}Q.toast(`Added ${n*3} feed using ${n} ${D.ITEMS[id].name.toLowerCase()}.`);Q.emit('farm');return true;};
 // Refit consumes a source rank once; item IDs (including spare copies) share that rank in existing saves.
-Q.refitOptions=()=>Object.entries(S().enchants||{}).filter(([id,rank])=>rank>0&&(Q.have(id)>0||Object.values(S().equip).includes(id))).flatMap(([from,rank])=>Object.values(S().equip).filter(to=>to!==from&&D.ITEMS[to]?.type==='gear'&&(S().enchants[to]||0)<rank).map(to=>({from,to,rank,cost:{coins:rank*75,rune:rank*5}})));
+/* decision 30 (owner, 21 Dec 2026: "Same slot, better piece"): a refit is offered only onto a worn piece for the same slot that needs a higher level */
+const gearLv=id=>Math.max(0,...Object.values((D.ITEMS[id]||{}).req||{}).filter(n=>typeof n==='number'));
+Q.refitBetter=(from,to)=>!!(D.ITEMS[from]&&D.ITEMS[to]&&D.ITEMS[from].slot===D.ITEMS[to].slot&&gearLv(to)>gearLv(from));
+Q.refitOptions=()=>Object.entries(S().enchants||{}).filter(([id,rank])=>rank>0&&(Q.have(id)>0||Object.values(S().equip).includes(id))).flatMap(([from,rank])=>Object.values(S().equip).filter(to=>to!==from&&D.ITEMS[to]?.type==='gear'&&(S().enchants[to]||0)<rank&&Q.refitBetter(from,to)).map(to=>({from,to,rank,cost:{coins:rank*75,rune:rank*5}})));
 Q.refitEnchantment=(from,to)=>{if(Q.forecasting||!Q.skillUnlocked('enchanting'))return false;const o=Q.refitOptions().find(o=>o.from===from&&o.to===to);if(!o||!Q.canAfford(o.cost))return false;const before=JSON.parse(JSON.stringify(S()));S().coins-=o.cost.coins;Q.take('rune',o.cost.rune);delete S().enchants[from];S().enchants[to]=o.rank;Q.fxDirty();if(!Q.save()){Q.S=before;Q.xpAliases?.(Q.S);Q.fxDirty();return false;}Q.emit('shop');return true;};
 
 // Keep preparatory resources visible in the ordinary inventory use hints.

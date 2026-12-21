@@ -172,10 +172,10 @@ const shadowLayers = () => { const K = kindOf(F.kind), id = K.tool ? Q.toolIdAt(
   const oak = Q.buildId(id, 'oak', false); Q.ensureBuild(oak); return { top: big(oak, 'blade'), bot: big(oak, 'grip') }; };
 const stageHtml = p => { const K = kindOf(F.kind), L = pieceLayers(p), sh = shadowLayers(), b = F.build;
   const stage = b ? 'building' : p.id ? 'whole' : 'shadow', top = K.tool ? 'head' : ST.top === 'body' ? K.name.toLowerCase() : 'blade', part = K.tool ? 'handle' : (p.id || p.base || (weaponBases(F.kind)[0] || {}).id ? Q.gripPart(p.id || p.base || weaponBases(F.kind)[0].id) : 'handle');
-  const hit = (which, label) => `<button type="button" class="forge-hit forge-hit-${which} ${F.part === (which === 'top' ? 'metal' : 'wood') ? 'on' : ''}" data-do="forgepart" data-a="${which === 'top' ? 'metal' : 'wood'}" aria-label="${esc(label)}"><span>${esc(label)}</span></button>`;
-  const piece = `<div class="forge-piece" data-stage="${stage}" data-part="${esc(F.part || '')}" ${b ? 'data-build="1"' : ''}>
+  const botPart = K.tool ? 'wood' : 'finish', hit = (which, label) => `<button type="button" class="forge-hit forge-hit-${which} ${F.part === (which === 'top' ? 'metal' : botPart) || (which === 'bot' && !K.tool && F.part === 'wood') ? 'on' : ''}" data-do="forgepart" data-a="${which === 'top' ? 'metal' : botPart}" aria-label="${esc(label)}"><span>${esc(label)}</span></button>`;
+  const piece = `<div class="forge-piece" data-stage="${stage}" data-part="${esc(F.part === 'finish' ? 'wood' : F.part || '')}" ${b ? 'data-build="1"' : ''}>
     ${img(sh.top, 'fp-sh fp-sh-top', 64)}${img(sh.bot, 'fp-sh fp-sh-bot', 64)}${img(L.head, 'fp-head', 64)}${img(L.grip, 'fp-grip', 64)}${img(L.whole, 'fp-whole', 64)}
-    ${b ? '' : hit('top', ST.top === 'body' ? `Choose what the ${top} is made of` : `Choose the ${top}'s metal`) + hit('bot', `Choose the ${part}'s wood`)}</div>`;
+    ${b ? '' : hit('top', ST.top === 'body' ? `Choose what the ${top} is made of` : `Choose the ${top}'s metal`) + hit('bot', K.tool ? `Choose the ${part}'s wood` : `Choose the ${part}'s wood and the finish`)}</div>`;
   const anvil = `<img class="px forge-anvil" src="${stationUrl()}" width="64" height="64" alt="" draggable="false">`;
   const name = p.id ? D.ITEMS[p.id].name : ST.top === 'body' ? `Choose what the ${top} is made of` : `Choose a metal for the ${top}`;
   /* the panel's title names the piece; the caption stays only when it says more (a handle, the finish) */
@@ -186,9 +186,11 @@ const stageHtml = p => { const K = kindOf(F.kind), L = pieceLayers(p), sh = shad
 const optRow = (act, val, on, pic, name, st, opts = {}) => `<button type="button" class="forge-opt ${on ? 'on' : ''} ${opts.locked ? 'locked' : ''}" data-do="${act}" data-a="${esc(String(val))}" aria-pressed="${on}"${opts.locked ? ' aria-disabled="true"' : ''}>
   <span class="forge-opt-pic">${pic || ''}</span><span class="forge-opt-txt"><b>${esc(name)}</b>${st ? `<small class="${st.ok ? 'ok' : st.ok === false ? 'no' : ''}">${esc(st.text)}</small>` : ''}</span></button>`;
 const icoBig = id => id ? img(big(id), '', 48) : '';
-const pickerHtml = p => { const K = kindOf(F.kind), part = F.part || 'metal', cur = K.tool ? toolTier(F.kind) : 0, fromB = !K.tool && copySel() && Q.buildOf(copySel().id);
+const pickerHtml = p => { const K = kindOf(F.kind), part = K.tool ? F.part || 'metal' : F.part === 'wood' || F.part === 'finish' ? 'finish' : 'metal', cur = K.tool ? toolTier(F.kind) : 0, fromB = !K.tool && copySel() && Q.buildOf(copySel().id);
   const gp = K.tool ? 'handle' : (p.id || p.base || (weaponBases(F.kind)[0] || {}).id ? Q.gripPart(p.id || p.base || weaponBases(F.kind)[0].id) : 'handle');
-  const tabs = [['metal', K.tool ? 'Head' : ST.topTab], ['wood', gp.charAt(0).toUpperCase() + gp.slice(1)], K.tool ? ['oil', 'Oil'] : ['finish', 'Finish']];
+  const tabs = [['metal', K.tool ? 'Head' : ST.topTab], ['wood', gp.charAt(0).toUpperCase() + gp.slice(1)], K.tool ? ['oil', 'Oil'] : null].filter(Boolean);
+  /* decision 30 (owner, 21 Dec 2026: "One Finish tab, two rows"): a weapon's handle and masterwork are one Finish step */
+  if (!K.tool) tabs.splice(1, 2, ['finish', 'Finish']);
   const head = `<div class="forge-tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="forge-tab ${part === k ? 'on' : ''}" aria-selected="${part === k}" data-do="forgepart" data-a="${k}">${esc(n)}</button>`).join('')}</div>`;
   let rows = '';
   if (part === 'metal') {
@@ -203,15 +205,19 @@ const pickerHtml = p => { const K = kindOf(F.kind), part = F.part || 'metal', cu
       const cost = K.tool ? (mine ? {} : Q.toolPlan(F.kind, { tier: m.tier, wood: F.wood, oil: false }).cost) : Q.forgeCost(m.id, null, false);
       const st = mine ? { ok: true, text: 'Your head now' } : status(K.tool ? Q.headMetal(m.id) : cost, m.open ? 0 : (m.r ? m.r.lvl : 0));
       rows += optRow('forgemetal', m.key, F.metal === m.key && !fromB, icoBig(m.id), m.label, st, { locked: !m.open && !mine || !!fromB }); } }
-  else if (part === 'wood') { const k = K.tool ? kitNow(F.kind) : null, curW = K.tool ? k.handle : fromB ? fromB.grip : null;
+  if (part === 'wood' || (!K.tool && part === 'finish')) { if (!K.tool) rows += `<p class="forge-sub">${esc(gp.charAt(0).toUpperCase() + gp.slice(1))}</p>`; const k = K.tool ? kitNow(F.kind) : null, curW = K.tool ? k.handle : fromB ? fromB.grip : null;
     rows += optRow('forgewood', 'basic', !F.wood, '', K.tool ? 'Basic' : 'Plain', { ok: true, text: curW ? 'Free' : K.tool ? 'The one it has' : 'No planks' });
-    for (const w of WOODS()) { const pl = 'plank_' + w, owned = curW === w;
-      rows += optRow('forgewood', w, F.wood === w, icoBig(pl), WN(w), owned ? { ok: true, text: K.tool ? 'The one it has' : 'The one it has' } : status({ [pl]: K.tool ? D.MODULAR_TOOL.planks : D.CUSTOM_WEAPON.planks })); } }
-  else if (part === 'oil') { const k = kitNow(F.kind);
+    /* on a weapon's Finish tab the woods you can't use yet fold after the next one, so Masterwork stays in view */
+    let shut = 0, hidden = 0;
+    for (const w of WOODS()) { const pl = 'plank_' + w, owned = curW === w, st = owned ? { ok: true, text: 'The one it has' } : status({ [pl]: K.tool ? D.MODULAR_TOOL.planks : D.CUSTOM_WEAPON.planks });
+      if (!K.tool && !owned && !st.ok && F.wood !== w && shut++ >= 1) { hidden++; continue; }
+      rows += optRow('forgewood', w, F.wood === w, icoBig(pl), WN(w), st); }
+    if (hidden) rows += `<p class="forge-sub forge-note">+${hidden} more ${hidden === 1 ? 'wood' : 'woods'} as Carpentry grows</p>`; }
+  if (part === 'oil') { const k = kitNow(F.kind);
     rows += optRow('forgeoil', 0, !F.oil, '', 'None', null, { locked: k.oiled });
     rows += optRow('forgeoil', 1, F.oil, icoBig(D.MODULAR_TOOL.oil), 'Linseed oil', k.oiled ? { ok: true, text: 'Already in the wood' } : status(Q.oilCost()));
     rows += `<p class="forge-sub forge-note">Oiled once, for good: the extra comes 20% sooner.</p>`; }
-  else { const anv = (S().smithGear || {}).anvil || 0, baseId = p.base || (p.from && Q.baseOf(p.from.id)), needA = baseId ? Q.mwAnvil(baseId) : 1, hasMw = fromB && fromB.mw;
+  if (!K.tool && part === 'finish') { rows += `<p class="forge-sub">Masterwork</p>`; const anv = (S().smithGear || {}).anvil || 0, baseId = p.base || (p.from && Q.baseOf(p.from.id)), needA = baseId ? Q.mwAnvil(baseId) : 1, hasMw = fromB && fromB.mw;
     /* Masterwork I, II and III, each laid on the one before: a new weapon can take the first, a copy you hold the next */
     const has = hasMw | 0, sel = Math.max(has, F.mw | 0);
     rows += optRow('forgefinish', 0, !sel, '', 'Plain', null, { locked: has > 0 });
