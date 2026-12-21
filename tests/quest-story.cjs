@@ -46,7 +46,7 @@ const assert = require('node:assert/strict');
       const st = JSON.parse(JSON.stringify(S)); st.q.ef_furnace = { s: 'done', p: [15, 10, 10] }; st.q.sr_hermit = { s: 'ready', p: [10, 20, 40] }; if (st.recipes) delete st.recipes.known.furnace_heart; delete st.q.ip_longnight.kept; st.inv.watch_lamp = 0;
       for (const f of DQ.saveChecks) f(st); out.old = [!!st.recipes.known.furnace_heart, st.inv.watch_lamp, st.q.sr_hermit.s, st.q.sr_hermit.p.length];
       /* Questmaster and the last chain */
-      out.goal = DQ.questmasterGoal(); out.wickLocked = DQ.questState(D.QM.wick_supper); out.blocker = DQ.questBlockers(D.QM.wick_supper)[0];
+      out.goal = DQ.questmasterGoal(); out.qmCoins = D.ACH.find(a => a.name === 'Questmaster').coins; out.wickLocked = DQ.questState(D.QM.wick_supper); out.blocker = DQ.questBlockers(D.QM.wick_supper)[0];
       for (const qq of D.QUESTS) if (qq.tier && !qq.wick) S.q[qq.id] = Object.assign({ p: qq.obj.map(() => 1) }, S.q[qq.id], { s: 'done' });
       out.master = DQ.questmaster(); out.wickOpen = DQ.questState(D.QM.wick_supper); out.ach = D.ACH.find(a => a.name === 'Questmaster').val() >= D.ACH.find(a => a.name === 'Questmaster').goal;
       DQ.setTitle('quest:questmaster'); out.mTitle = DQ.heroTitle(); out.cup = DQ.questFittings().some(f => f.id === 'questmaster');
@@ -67,7 +67,7 @@ const assert = require('node:assert/strict');
     assert.equal(r.lamp, 1); assert.equal(r.lampWorn, 'amulet', 'the watch-lamp is worn');
     assert.deepEqual(r.trick, [true, 10], 'the wraithlight adds 1% XP only with a companion at your side');
     assert.deepEqual(r.old, [true, 1, 'active', 2], 'an older hero gets the recipe and the lamp; a closer in progress starts its new objectives');
-    assert.equal(r.goal, 73, 'the Questmaster counts the 64 and the nine relic chapters'); assert.equal(r.wickLocked, 'locked'); assert.match(r.blocker, /Finish every other quest/);
+    assert.equal(r.goal, 73, 'the Questmaster counts the 64 and the nine relic chapters'); assert.equal(r.qmCoins, 25000, 'the Questmaster pays its 25,000 coins in full (owner, 21 Dec 2026)'); assert.equal(r.wickLocked, 'locked'); assert.match(r.blocker, /Finish every other quest/);
     assert.ok(r.master && r.wickOpen === 'new' && r.ach && r.cup, 'every quest done opens The Wick at Rest, fills the achievement and sets the cup on the shelf');
     assert.equal(r.mTitle, 'Questmaster of Idlewick');
     assert.deepEqual(r.chain, [['', 'plain', 'Elder Wren'], ['wick_supper', 'plain', 'Mabel the Cook'], ['wick_table', 'lasting', 'Elder Wren']]);
