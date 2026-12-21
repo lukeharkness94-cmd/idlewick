@@ -1557,7 +1557,7 @@ dated line to the history file.
   five improvements, each named for the town (`D.TOWN_IMPROVE`): new paving on its streets (fresh planks at Gloomfen),
   more lamps between its own, a fountain or well, flower boxes or banners on its lit homes and a roof over its market.
   Each is bought once for coins (10,000 to 70,000 at Willowbrook, times the town's step to 18 at the Hollow Crown, about
-  10.3M in all) and its house's materials (the fountain also storm glass and the market roof cloud silk, two at Willowbrook rising to five at the Hollow Crown), spent and saved together or not at all (big ones hold to confirm), and gives
+  10.3M in all) and its house's materials (from Saltmere on the fountain also takes storm glass and the market roof cloud silk, two rising to five at the Hollow Crown), spent and saved together or not at all (big ones hold to confirm), and gives
   +1% XP to every skill while you stand in that town (+5% with all five), paused like the town's reward while a
   building there is damaged. They dress what is already there: nothing in a town's plan moves; the fountain and the
   roof stand where `D.TOWN_IMPROVE.at` puts them, clear of the sites, the house plot, the landmark and the bell, and a

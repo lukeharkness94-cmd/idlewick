@@ -75595,14 +75595,14 @@ for (const m of D.ISLAND_MATS) {
   const v = D.VOYAGE && D.VOYAGE[m.voyage]; if (v && !v.loot.some(x => x[0] === m.id)) v.loot.push([m.id, [...D.ISLAND_MAT_DROP.n], D.ISLAND_MAT_DROP.chance]);
 }
 /* what each asks for: Masterwork II and III by tier, the fountain and the market roof by the town's place on the map */
-D.ISLAND_COST = { mw: { 2: { crown_coral: 2 }, 3: { edge_pearl: 2 } }, imp: { well: 'storm_glass', hall: 'cloud_silk' }, impN: i => 2 + Math.floor(i / 2) };
+D.ISLAND_COST = { mw: { 2: { crown_coral: 2 }, 3: { edge_pearl: 2 } }, imp: { well: 'storm_glass', hall: 'cloud_silk' }, impN: i => i < 2 ? 0 : 2 + Math.round((i - 2) * 3 / 5) }; /* owner, 21 Dec 2026: "Only from Saltmere on" */
 const townIndex = t => Math.max(0, (D.TOWNS || []).findIndex(x => x.id === t));
 const add = (c, more) => { if (!c) return c; const out = { ...c }; for (const [k, n] of Object.entries(more)) out[k] = (out[k] || 0) + n; return out; };
 if (Q.mwCost) { const m0 = Q.mwCost; Q.mwCost = (id, n = 1) => { const c = m0(id, n), t = Math.max(1, Math.min(3, n | 0)); return D.ISLAND_COST.mw[t] ? add(c, D.ISLAND_COST.mw[t]) : c; }; }
-if (Q.townImpCost) { const t0 = Q.townImpCost; Q.townImpCost = (town, kind) => { const c = t0(town, kind), id = D.ISLAND_COST.imp[kind]; return c && id ? add(c, { [id]: D.ISLAND_COST.impN(townIndex(town)) }) : c; }; }
+if (Q.townImpCost) { const t0 = Q.townImpCost; Q.townImpCost = (town, kind) => { const c = t0(town, kind), id = D.ISLAND_COST.imp[kind]; const n = id ? D.ISLAND_COST.impN(townIndex(town)) : 0; return c && n ? add(c, { [id]: n }) : c; }; }
 /* the item says where it comes from and what wants it (the every-item-has-a-use rule; tests/item-uses.cjs reads D.DEPTH_USES) */
 if (D.DEPTH_USES) D.DEPTH_USES.island = { crown_coral: 2, edge_pearl: 2, storm_glass: 2, cloud_silk: 2 };
-const USE_TEXT = { crown_coral: 'Masterwork II on a weapon: two a weapon', edge_pearl: 'Masterwork III on a weapon: two a weapon', storm_glass: 'A town’s fountain or well', cloud_silk: 'A town’s market roof' };
+const USE_TEXT = { crown_coral: 'Masterwork II on a weapon: two a weapon', edge_pearl: 'Masterwork III on a weapon: two a weapon', storm_glass: 'A town’s fountain or well, from Saltmere on', cloud_silk: 'A town’s market roof, from Saltmere on' };
 if (Q.usesOf) { const u0 = Q.usesOf; Q.usesOf = id => { const out = u0(id); if (USE_TEXT[id] && !out.some(x => x.k === 'island')) out.unshift({ k: 'island', text: USE_TEXT[id] }); return out.slice(0, 3); }; }
 /* the route to one: its voyage on the Sailing page */
 if (Q.sourceOf) { const s0 = Q.sourceOf; Q.sourceOf = id => { const it = D.ITEMS[id], v = it && it.island && D.VOYAGE && D.VOYAGE[it.island];
