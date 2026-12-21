@@ -8,6 +8,15 @@
    (ps.dtype) and DQ.artHit; nothing else about combat changes. Page: Combat → Combat arts. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico } = Q;
+/* a technique's trade-off as chips and one line on when it helps, read from its numbers (owner, 21 Dec 2026) */
+const pctChip = (v, n) => `<span class="arts-chip ${v > 0 ? 'up' : 'down'}">${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}% ${n}</span>`;
+const artChips = a => [a.dtype ? `<span class="arts-chip">${esc(D.DTYPES[a.dtype] ? D.DTYPES[a.dtype].name : a.dtype)} damage</span>` : '', a.bleed ? '<span class="arts-chip">Hits make it bleed</span>' : '', a.pin ? '<span class="arts-chip">Hits pin it</span>' : '',
+  a.twice ? `<span class="arts-chip">Every ${a.twice}th attack hits twice</span>` : '', a.animals ? pctChip(a.animals, 'Damage to animals') : '', a.others ? pctChip(a.others, 'Damage to others') : '',
+  a.acc ? pctChip(a.acc, 'Accuracy') : '', a.dmg ? pctChip(a.dmg, 'Damage') : '', a.dr ? pctChip(-a.dr, 'Damage taken').replace('down', 'up') : ''].join('');
+const artWhen = a => a.animals ? 'Good for hunting animals; weaker against everything else.' : a.bleed ? 'Good in long fights, where the bleeding adds up.'
+  : a.pin ? 'Good against creatures that hit hard: a pinned foe misses more.' : a.dr ? 'Good when fights are hurting you more than you would like.'
+  : a.twice ? 'Good for steady damage once you land most blows.' : a.dtype && !a.acc ? 'Use it on creatures weak to it; the foe card in a fight says which.'
+  : a.acc > 0 && a.dmg > 0 ? 'Better at everything, with nothing to give up.' : a.acc > 0 ? 'Good when you miss a lot.' : a.dmg > 0 ? 'Good once you land most of your blows.' : '';
 /* ---------- the books ---------- */
 const ART = (id, name, lvl, text, fx) => ({ id, name, lvl, text, ...fx });
 D.ARTS = {
@@ -84,10 +93,14 @@ Q.artsBook = style => {
     const cur = Q.artFor(tab); portrait=Q.movePic(tab,cur.id,cur.name);
     cards = D.ARTS[tab].map(a => { const ok = open(a), el = a.dtype && D.DTYPES[a.dtype];
       return `<button type="button" class="illustrated-card art-card ${ok ? '' : 'locked'} ${a === cur ? 'selected' : ''}" data-do="${ok ? 'artpick' : ''}" data-a="${tab}" data-b="${a.id}" ${ok ? '' : 'disabled'} aria-pressed="${a === cur}">${Q.movePic(tab, a.id, ok ? a.name : 'Unknown technique')}<b>${ok ? esc(a.name) : '???'}</b><small>${ok ? esc(a.text) : `${ico('lock')}${UI.toGo(`Lv ${a.lvl}`, tab)}`}</small></button>`; }).join('');
-    focus = `<h2>${esc(cur.name)}</h2><p>${esc(cur.text)}</p>${st === tab ? '' : `<p class="dim">Used with ${tab === 'melee' ? 'a melee weapon' : 'a ranged weapon'}. You are holding ${st === 'magic' ? 'a staff or wand' : st === 'ranged' ? 'a ranged weapon' : 'a melee weapon'}.</p>`}`;
+    focus = `<h2>${esc(cur.name)}</h2><div class="arts-chips">${artChips(cur)}</div><p class="arts-when">${esc(artWhen(cur))}</p>${st === tab ? '' : `<p class="dim">Used with ${tab === 'melee' ? 'a melee weapon' : 'a ranged weapon'}. You are holding ${st === 'magic' ? 'a staff or wand' : st === 'ranged' ? 'a ranged weapon' : 'a melee weapon'}.</p>`}`;
   }
-  const next = (tab === 'magic' ? D.SPELLS : D.ARTS[tab]).find(x => Q.lvl(tab) < x.lvl);
-  return `<div class="arts-page"><section class="panel arts-focus"><div class="arts-portrait" aria-hidden="true">${portrait||''}</div>${focus.includes('</h2>') ? focus.replace('</h2>', '</h2><span class="k">In use</span>') : '<span class="k">In use</span>' + focus}<div class="arts-context"><p>${next?`Next ${tab==='ranged'?'shot':'technique'} at ${esc(D.SK[tab].name)} ${next.lvl}`:'All techniques available at your level.'}</p><button class="btn skill-route" data-do="go" data-a="combat">${Q.artImage('skill',tab,32)}<span>Open Combat</span></button></div></section>
+  const next = (tab === 'magic' ? D.SPELLS : D.ARTS[tab]).find(x => Q.lvl(tab) < x.lvl), what = tab === 'magic' ? 'spell' : tab === 'ranged' ? 'shot' : 'technique';
+  /* the move's own 64 x 64 drawing at 2x beside its name, its trade-off as chips, when it helps, and the next one as a
+     silhouette (owner, 21 Dec 2026, polish sweep step 5) */
+  const big = portrait ? portrait.replace(/width="\d+" height="\d+"/, 'width="128" height="128"') : '', head = focus.replace('<h2>', '<span class="k">In use</span><h2>');
+  const nextPic = next ? (Q.movePic(tab, next.id, '') || '').replace('class="', 'class="arts-sil ') : '';
+  return `<div class="arts-page"><section class="panel arts-focus"><div class="arts-top"><div class="arts-portrait" aria-hidden="true">${big}</div><div class="arts-txt">${head}</div></div><div class="arts-context">${next ? `<span class="arts-next-pic" aria-hidden="true">${nextPic}</span><p><span class="k">Next ${what}</span>??? · ${esc(D.SK[tab].name)} ${next.lvl} · ${next.lvl - Q.lvl(tab)} to go</p>` : `<p>All ${what}s learned.</p>`}<button class="btn skill-route" data-do="go" data-a="combat">${Q.artImage('skill',tab,32)}<span>Open Combat</span></button></div></section>
   <section class="panel arts-book"><div class="illustrated-choices arts-grid">${cards}</div></section></div>`;
 };
 /* the old Combat arts tab now opens the book of the style you fight with */

@@ -163,7 +163,8 @@ dated line to the history file.
   bands pulled apart with a little more colour, a shaded band inside the bottom-right edge and a lit rim inside the
   top-left, white glints on the brightest metal, gem and glass, and one sparkle on shiny things (`DQ.itemMaterial`
   decides). The combat moves (owner, 12 Dec 2026: "Are the melee techniques genuinely just coloured dots??!") each have a
-  64 × 64 drawing of the move on their book card (`js/pixel_items_big_arts.js`, `A.artBigUrl`, `DQ.movePic`): the
+  64 × 64 drawing of the move on their book card (and at 2× in the technique's detail beside its trade-off as green and
+  red chips, one line on when it helps and the next one as a silhouette; owner, 21 Dec 2026) (`js/pixel_items_big_arts.js`, `A.artBigUrl`, `DQ.movePic`): the
   technique or shot on its tier's weapon, a spell as the magic itself, its edges softened to its own colour with a faint
   glow ("soften some of the magic art a bit"). New drawings are made for it: draw the design, let the pass add the finish; gold trim and painted details
   belong in the drawing. **The finish reaches every family** (owner, 12 Dec 2026, from a before/after survey of each:
@@ -1243,7 +1244,7 @@ dated line to the history file.
   coins) is offered at 75 and is done by having a second companion along. The second shows beside the first in the
   HUD, on Hero's paper doll, on its ranch pen and Collection card, and in the first basket by the hearth's rug (the rug
   holds one); work scenes and the fight stage keep the first only. A mythical beast kept in its pen makes its
-  kind's material every 30 minutes, up to 12 batches (`D.PEN_YIELD`, js/ranch.js). Eggs hatch the four bond beasts first,
+  kind's material every 30 minutes, up to 12 batches (`D.PEN_YIELD`, js/ranch.js). Before the first beast the Ranch shows the newest beasts you can try for now (picture, kind, level, what is missing; ??? until tried), each a route that picks it in Capture without starting a try (owner, 21 Dec 2026). Eggs hatch the four bond beasts first,
   then mythical beasts you could already catch. No bond XP from captures. **Drills** (owner, 13 Dec 2026: "the
   45-minute deliberate-training cooldown is deleted; training becomes queued drills"): feeding a beast at the ranch
   queues a drill, up to three a beast (`DQ.DRILL`, `S.pets.drills[id] = [{ ends, food, xp }]`), each ten minutes of
@@ -1444,7 +1445,7 @@ dated line to the history file.
   out on short windows so the fittings' buttons stay on screen). A spot is a real button with a name ("Shelf, left:
   Mantel clock") and the scene glow; picking one opens the Decor tab, where visible cards (Empty first, then owned
   pieces, then the rest with their prices) fill it; the catalogue is the only part that scrolls and the trophy wall
-  waits on the Fittings tab. Saved in `S.decor` ({ owned, rooms: { roomId: [id or null × 6] } }); the save check drops
+  waits on the Fittings tab. Before the cottage is bought its page is the buy card beside every room it can grow (owner, 21 Dec 2026): the room's drawn picture at 2×, what adding it costs and each fitting's first bonus, only that list scrolling; Buy is green only when it will buy, the first thing missing on a line above it. Saved in `S.decor` ({ owned, rooms: { roomId: [id or null × 6] } }); the save check drops
   unknown ids and second copies. Nothing in a forecast or simulation. The Home hearth room is a separate picture and
   takes no decor. A new piece needs its drawing and a line; a new room needs six spots and a room picture.
 - **The barber** (owner, 13 Dec 2026; `js/barber.js`, the cuts in `js/pixel_hero_fine.js` `CUTS`, `tests/barber.cjs`):

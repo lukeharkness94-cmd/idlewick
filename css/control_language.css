@@ -49,12 +49,25 @@
 
 /* Fill real workspaces with selected art and already-known decisions, not decorative scenes. */
 :root:root:root:root #view :is(.arts-page,.magic-spellbook){grid-template-columns:minmax(320px,.8fr) minmax(440px,1.5fr)!important;justify-content:stretch!important;width:100%!important;max-width:none!important;align-items:start!important}
-:root:root:root #view :is(.arts-focus,.magic-spell-focus){width:100%!important;max-width:none!important;padding:24px!important;min-height:360px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+:root:root:root #view .magic-spell-focus{width:100%!important;max-width:none!important;padding:24px!important;min-height:360px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+:root:root:root #view .arts-focus{width:100%!important;max-width:none!important;padding:24px!important;display:flex;flex-direction:column;align-items:stretch;gap:0}
 :root:root:root #view .arts-focus :is(h2,p){margin:0}
-:root:root:root #view .arts-portrait{display:flex;align-items:center;justify-content:center;width:100%;min-height:116px;border-bottom:1px solid var(--line2);padding-bottom:16px}
-:root:root:root #view .arts-portrait img{width:96px;height:96px;object-fit:contain;image-rendering:pixelated}
-:root:root:root #view .arts-context{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line2);padding-top:16px;margin-top:10px;width:100%;flex-wrap:wrap}
-:root:root:root #view .arts-context p{font-size:var(--fs-meta)}
+/* the move's drawing at 2x beside its name and chips (owner, 21 Dec 2026, polish sweep step 5) */
+:root:root:root #view .arts-top{display:flex;align-items:center;gap:24px}
+:root:root:root #view .arts-portrait{flex:none;display:grid;place-items:center;width:152px;height:152px;border-radius:12px;background:var(--slot,#b9c0c3)}
+:root:root:root #view .arts-portrait img{width:128px;height:128px;image-rendering:pixelated}
+:root:root:root #view .arts-txt{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+:root:root:root #view .arts-chips{display:flex;flex-wrap:wrap;gap:8px}
+:root:root:root #view .arts-chip{padding:4px 10px;border-radius:8px;background:var(--ground);color:var(--ink-dark,#22262b);font:var(--fw-strong) var(--fs-body)/var(--lh-snug) var(--f-body)}
+:root:root:root #view .arts-chip.up{background:#d4ead0;color:#1f4d1b}
+:root:root:root #view .arts-chip.down{background:#f1d3cf;color:#6b1f17}
+:root:root:root #view .arts-when{font-size:var(--fs-body)}
+:root:root:root #view .arts-next-pic{flex:none;width:64px;height:64px}
+:root:root:root #view .arts-next-pic img{width:64px;height:64px;filter:brightness(0) opacity(.35);image-rendering:pixelated}
+:root:root:root #view .arts-context>p{margin-right:auto!important}
+:root:root:root #view .arts-context .k{display:block;margin-bottom:4px}
+:root:root:root #view .arts-context{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line2);padding-top:18px;margin-top:22px;width:100%;flex-wrap:wrap}
+:root:root:root #view .arts-context p{font-size:var(--fs-body)}
 :root:root:root #view .magic-spell-focus .magic-emblem{display:flex!important;width:100%!important;height:112px!important;align-items:center;justify-content:center;border-bottom:1px solid var(--line2);padding-bottom:16px}
 :root:root:root #view .magic-spell-focus .magic-emblem img{width:96px!important;height:96px!important;image-rendering:pixelated}
 :root:root:root #view .ench-stage .lr-named{display:flex;align-items:center;gap:18px}
@@ -63,9 +76,8 @@
 :root:root:root #view .ench-gains{display:flex;flex-wrap:wrap;gap:12px}
 :root:root:root #view .ench-gain{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:12px;background:#cbded455;border-radius:6px}
 :root:root:root #view .ench-gain small{grid-column:1/-1}
-:root.short:root:root #view :is(.arts-focus,.magic-spell-focus){padding:16px!important;gap:10px;min-height:0}
-:root.short:root:root #view .arts-portrait{min-height:76px}
-:root.short:root:root #view .arts-portrait img{width:64px;height:64px}
+:root.short:root:root #view :is(.arts-focus,.magic-spell-focus){padding:16px!important;min-height:0}
+:root.short:root:root #view .magic-spell-focus{gap:10px}
 :root.density-roomy:root:root #view :is(.arts-grid,.magic-spell-choices .spells){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
 :root.density-expansive:root:root #view :is(.arts-grid,.magic-spell-choices .spells){grid-template-columns:repeat(3,minmax(0,1fr))!important}
 :root.density-roomy:root:root #view>.activity-workspace.lr-flow{grid-template-columns:240px 390px minmax(0,1fr)!important}

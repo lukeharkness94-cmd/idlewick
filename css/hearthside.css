@@ -7894,8 +7894,20 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
   :root:root #view>.toolsp .toolrow>.tb{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none!important}
   :root:root #view>.toolsp .toolrow>.tb>b{font-size:var(--fs-h3)}
   :root:root #view>.toolsp .toolrow>.btn,:root:root #view>.toolsp .toolrow>.max{margin-top:var(--sp-2);align-self:stretch;justify-content:center}
-  :root:root #view>.housebuy{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--sp-4)}
-  :root:root #view>.housebuy>div{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2)}
+  /* the buy card on the left, the rooms it can grow on the right; only the rooms scroll (owner, 21 Dec 2026) */
+  :root:root #view>.housebuy{display:grid!important;grid-template-columns:minmax(0,500px) minmax(0,1fr);grid-template-rows:auto auto 1fr;align-content:stretch;column-gap:28px;row-gap:var(--sp-4);text-align:center;min-height:0;overflow:hidden}
+  :root:root #view>.housebuy>:not(.cottage-rooms){grid-column:1;justify-self:center;align-self:start}
+  :root:root #view>.housebuy>div:not(.cottage-rooms){display:flex;flex-direction:column;align-items:center;gap:var(--sp-2)}
+  :root:root #view>.housebuy .quick{display:flex;flex-direction:column;align-items:center;gap:6px}
+  :root:root #view>.housebuy .hc-why{font-size:var(--fs-meta);color:var(--bad,#9a2f24)}
+  :root:root #view>.housebuy>.cottage-rooms{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;gap:10px;min-height:0;max-height:100%;overflow:auto;padding:4px 10px 12px 4px;text-align:left}
+  :root:root #view .cottage-rooms>.k{font:var(--fw-strong) var(--fs-tag)/var(--lh-tight) var(--f-body);letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--mute)}
+  :root:root #view .cottage-room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(312px,1fr));gap:12px}
+  :root:root #view .cottage-room{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:8px;background:var(--card);box-shadow:0 3px 0 var(--card-edge),var(--card-soft)}
+  :root:root #view .cottage-room-pic{width:288px;height:96px;margin-bottom:6px;border-radius:6px;image-rendering:pixelated}
+  :root:root #view .cottage-room b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
+  :root:root #view .cottage-room small{font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:var(--mute)}
+  :root:root #view .cottage-room ul{margin:4px 0 0;padding-left:18px;font:var(--fw-regular) var(--fs-meta)/var(--lh-body) var(--f-body)}
   :root:root #view>.housebuy .btnrow,:root:root #view>.housebuy .needs{justify-content:center}
   :root:root #view>.toolsp .toolrow{justify-content:center!important}
   :root:root #view>.toolsp .toolrow>.btn,:root:root #view>.toolsp .toolrow>.max{margin-top:var(--sp-3)!important;align-self:center;min-width:200px}
@@ -8111,6 +8123,15 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
  :root:root:root #view .study-stage .task-summary>.activity-metrics{order:-2!important}
  :root:root:root #view .study-stage .task-summary>.recipe-ingredients{order:-1!important}
  :root:root:root #view .ranch-first-panel{align-self:start!important;height:auto!important;min-height:0!important;flex:none!important}}
+/* before the first beast: the beasts you can try for now (owner, 21 Dec 2026, polish sweep step 5) */
+@layer refinements{ :root:root:root #view .ranch-first-tries{display:flex;flex-direction:column;gap:10px;padding:4px 12px 0}
+ :root:root:root #view .ranch-first-tries>.k{font:var(--fw-strong) var(--fs-tag)/var(--lh-tight) var(--f-body);letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--mute)}
+ :root:root:root #view .ranch-first-cards{display:grid;grid-template-columns:repeat(auto-fill,200px);gap:12px;padding:0 0 8px}
+ :root:root:root #view .ranch-try.btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:12px 10px;height:auto;min-height:0;text-align:center;white-space:normal}
+ :root:root:root #view .ranch-try img{width:64px!important;height:64px!important;image-rendering:pixelated}
+ :root:root:root #view .ranch-try b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
+ :root:root:root #view .ranch-try small{font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:var(--mute)}
+ :root:root:root #view .ranch-first-egg{margin:12px 12px 4px}}
 /* 16 Dec: keep the existing farm and crafting workspaces, bring their decisions together. */
 @layer refinements{ :root:root:root #view .recipe-workbench .activity-controls{display:flex!important;flex-direction:column!important;gap:12px!important}
  :root:root:root #view .recipe-workbench .activity-controls>.phead{margin:0!important}

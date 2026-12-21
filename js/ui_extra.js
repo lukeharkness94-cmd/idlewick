@@ -99,12 +99,20 @@ UI.V.farming = () => {
 
 /* ---------- House ---------- */
 const houseArt = () => `<svg class="houseart" viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#2a4a5a"/><circle cx="270" cy="32" r="14" fill="#f3e6b0"/><path d="M0 120q80-30 160-10t160-6v46H0z" fill="#3f6a3a"/><rect x="110" y="70" width="100" height="58" fill="#d9c9a0"/><path d="M100 72l60-40 60 40z" fill="#8a3f30"/><rect x="150" y="96" width="20" height="32" fill="#6a4a30"/><rect x="122" y="86" width="18" height="16" fill="#f3d58a"/><rect x="180" y="86" width="18" height="16" fill="#f3d58a"/><rect x="188" y="40" width="10" height="22" fill="#5a3a2a"/></svg>`;
+/* before the cottage is bought: every room it can grow, its drawn room, what it costs to add and each fitting's first
+   bonus, so you see what it is for before you pay (owner, 21 Dec 2026, polish sweep step 5) */
+const cottageRooms = () => { const A = DQ.pixelArt;
+  return `<div class="cottage-rooms"><span class="k">Rooms you can fit out</span><div class="cottage-room-grid">${D.ROOMS.map(r => { const u = A && A.decorRoomUrl ? A.decorRoomUrl(r.id, 2) : '', c = DQ.buildCost('room', r.id);
+    return `<div class="cottage-room">${u ? A.img(u, 144, 48, 288, 'cottage-room-pic', '') : ''}<b>${esc(r.name)}</b><small>${r.price ? `Add later: ${DQ.fmt((c && c.coins) || r.price)} coins and materials` : 'Comes with the cottage'}</small><ul>${r.furn.map(f => { const k = Object.keys(f.fx)[0]; return `<li>${esc(f.name)}: ${esc(f.label(f.fx[k][0]))}</li>`; }).join('')}</ul></div>`; }).join('')}</div></div>`; };
 UI.V.house = () => {
   const H = S().house;
   if (!H.owned) {
     const ok = DQ.advLvl() >= D.HOUSE.adv;
     return `<section class="panel housebuy fancy">${(DQ.cottageArt && DQ.cottageArt()) || houseArt()}<div><h2>A cottage of your own</h2><p data-tip="text:Faster regeneration, more XP, extra pack space, more farm plots and beds for workers.">${DQ.cap(D.HOUSE.where)}. Fit it out for bonuses that last forever.</p>
-      ${ok ? '' : `<div class="bc-req bad">✗ Hero level ${D.HOUSE.adv} <span class="mono">(you: ${DQ.advLvl()})</span></div>`}${UI.buildMats ? `<div class="build-needs"><span class="k">Materials</span>${UI.buildMats(DQ.buildCost('house'))}</div>` : ''}<div class="quick"><button class="btn primary" data-do="buyhouse" ${ok ? '' : 'disabled'}>Buy for ${UI.money(D.HOUSE.price)}</button></div></div></section>`;
+      ${ok ? '' : `<div class="bc-req bad">✗ Hero level ${D.HOUSE.adv} <span class="mono">(you: ${DQ.advLvl()})</span></div>`}${UI.buildMats ? `<div class="build-needs"><span class="k">Materials</span>${UI.buildMats(DQ.buildCost('house'))}</div>` : ''}${(() => { const short = ok && DQ.buildShort ? DQ.buildShort(DQ.buildCost('house')) : [], x = short[0];
+        /* green only when it will buy; otherwise the first thing missing on one line above it (owner, 21 Dec 2026) */
+        const why = x ? `Needs ${DQ.fmt(x.need)} more ${x.id === 'coins' ? 'coins' : (D.ITEMS[x.id] ? D.ITEMS[x.id].name : x.id).toLowerCase()}` : '';
+        return `<div class="quick">${why ? `<small class="hc-why">${esc(why)}</small>` : ''}<button class="btn primary" data-do="buyhouse" ${ok && !why ? '' : 'disabled'}>Buy for ${UI.money(D.HOUSE.price)}</button></div>`; })()}</div>${cottageRooms()}</section>`;
   }
   const f = DQ.fx(), sum = [['xpAll', v => `+${Math.round(v * 100)}% XP`], ['coin', v => `+${Math.round(v * 100)}% coins`], ['regen', v => `+${Math.round(v * 100)}% regeneration`], ['pack', v => `+${v} backpack slots`], ['dr', v => `${Math.round(v * 100)}% less damage`], ['plots', v => `+${v} plots`], ['workers', v => `+${v} worker beds`], ['dmg', v => `+${Math.round(v * 100)}% damage`]].filter(([k, fn]) => f[k] && !/^\+?0%? /.test(fn(f[k]))).map(([k, fn]) => `<span class="rw" style="--c:#f3d58a">${fn(f[k])}</span>`).join('');
   /* One screen: the cottage, your bonuses and the rooms on the left; the chosen room on the right: its picture with
