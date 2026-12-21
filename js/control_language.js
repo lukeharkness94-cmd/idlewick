@@ -14,6 +14,8 @@ function role(e){const act=e.dataset.do;
  if(act==='stop'||act==='act'&&Q.act?.kind===e.dataset.a&&Q.act?.id===e.dataset.b)return'running';
  /* A selected empty plot's action is the only prominent planting button; bulk work stays secondary. */
  if(act==='plantall'||act==='harvestall')return'secondary';
+ /* Wren at the well: the one way on from the opening's conversation is its green way in (owner, 21 Dec 2026). */
+ if(act==='storynext'&&e.closest('.op-talk'))return'commit';
  if(nav.has(act))return'navigation';
  if(act==='huntarea')return Q.act?.kind==='fight'&&Q.act.area===e.dataset.a?'running':'commit';
  if(act==='projectnext'){const p=Q.data.PROJECTS[e.dataset.a];if(p){const next=Q.journeyNext(e.dataset.a);return ['projectgive','projectfinish','projectwork','travel','journeytravel','journeytask'].includes(next.action)?'commit':'navigation';}}

@@ -1318,7 +1318,9 @@ dated line to the history file.
   restorations) is a quiet chapter in Journal → Story so far, read when the player picks it, with no decision. A boss
   win keeps its win pop-up and a hand-in its reward card; a quest's decision is made on its Quests card. The screen is
   one screen (owner, 29 Nov): portrait left, every line at once, the reply underneath, one button (or Enter) back to
-  the game; work continues behind it; no replays on load. Decisions in `S.choices`, history in `S.seen`. **The opening** (owner, 28 Nov;
+  the game; Wren at the well is a storybook box (owner, 21 Dec 2026): a slate box along the bottom third with her
+  portrait large on its left, her name on a slate-blue plate, no title ribbon and a green Enter Willowbrook, the well
+  and the two of them in view above it (css/journal.css, end); work continues behind it; no replays on load. Decisions in `S.choices`, history in `S.seen`. **The opening** (owner, 28 Nov;
   `js/intro.js`, art in `js/opening_art.js`) is a living scene, never a slideshow, built from the game's own systems:
   Willowbrook at noon with its walkers and town life and the bell rung in its belfry; night, the bell taken, the rope at
   dawn; the town emptying; the hero breathing in their lodging until Wren's letter slides under the door (seal, parchment,

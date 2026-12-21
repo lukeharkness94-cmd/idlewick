@@ -13,6 +13,8 @@
   --gold-ink:#3b2a08;
   --gold-label:#7a5a12;
   --gold-coin:#f3cf6a;
+  /* Wren at the well: the storybook box (owner, 21 Dec 2026) */
+  --talk-box:#2b3238; --talk-edge:#171c21; --talk-ink:#eef0ee;
   --ui-action:#83bd81;
   --ui-action-hover:#90c98d;
   --ui-selection:#a9c8e2;

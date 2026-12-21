@@ -3667,18 +3667,7 @@ html.op-playing #app{visibility:hidden}
 .op-fx{z-index:4}
 .op-hint{position:absolute;right:22px;bottom:22px;z-index:6;padding:6px 12px;border-radius:3px;background:rgba(10,8,12,.8);font:var(--fw-regular) var(--fs-meta) var(--f-ui);color:#d8ccb0;opacity:0;transition:opacity var(--t-moment) var(--ease-settle)}
 .op-hint.on{opacity:.9}
-/* home: the conversation sits low, so the town and the two of them stay in view above it */
-.modal.op-talk{z-index:450;place-items:end center;padding:0 12px 20px;background:linear-gradient(180deg,transparent 35%,rgba(5,9,11,.72));backdrop-filter:none}
-.op-talk .m-card{width:min(1100px,calc(100% - 24px));padding:14px 18px}
-.op-talk .m-card>h2{font-size:var(--fs-h3);margin:0 0 8px}
-.op-talk .story-conversation{grid-template-columns:168px minmax(0,1fr);gap:16px;min-height:0}
-.op-talk .story-conversation .story-speaker{gap:10px;padding:10px}
-.op-talk .story-talker,.op-talk .story-talker :is(img,.portrait){width:128px!important;height:128px!important}
-.op-talk .story-conversation .story-dialogue{padding:14px}
-.op-talk .story-conversation .story-line{min-height:84px;font-size:var(--fs-h2)}
-/* the reply sits in one row, so the panel stays low and the well stays in view above it */
-.op-talk .story-conversation .story-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.op-talk .story-choice.btn{padding:9px 10px}
+/* home: Wren at the well is a storybook box in css/journal.css (end), so the town and the two of them stay in view above it */
 /* the title, over the town pulled back */
 .op-title{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 50%,rgba(5,6,10,.25),rgba(5,6,10,.82) 78%);opacity:0;transition:opacity 1.2s var(--ease-settle)}
 .op-title.on{opacity:1}
@@ -3970,7 +3959,6 @@ html.calm .stage-track i{transition:none}@media(prefers-reduced-motion:reduce){.
 .story-one .story-who{display:flex;flex-direction:column;align-items:center;gap:2px;font:var(--fw-regular) var(--fs-tag)/var(--lh-tight) var(--f-ui);color:var(--brass);text-align:center;max-width:76px}
 .story-one .story-who img,.story-one .story-who canvas,.story-one .story-who svg{width:48px;height:48px;image-rendering:pixelated}
 .story-one .story-controls{justify-content:space-between}
-.op-talk .story-one .story-line{font-size:var(--fs-h3)}
 /* an item's 64 x 64 drawing on a production card, at 1x (js/pixel_items_big.js) */
 .activity-choices .illustrated-card .choice-art .activity-item-art.item-big{--art-size:64px!important;width:64px!important;height:64px!important}
 .activity-choices .illustrated-card .choice-art .activity-item-art.item-big img{width:64px!important;height:64px!important;max-height:64px!important}
@@ -6185,9 +6173,7 @@ html.short .combat-equipped h3{justify-content:flex-start;gap:6px}html.short .mu
 #view .magic-spell-choices .spell:disabled small{color:var(--ink)}
 
 /* Keep Wren's decision in the scene, with room to read even on a short phone. */
-.modal.op-arrival .m-card{width:min(1140px,100%);max-height:calc(var(--vh100,100dvh) - 24px);overflow:auto;overscroll-behavior:contain}
 .modal.op-arrival :is(.story-choice,.story-controls .btn){min-height:44px}
-.modal.op-arrival .story-conversation .story-line{font-size:var(--fs-read);line-height:var(--lh-body)}
 
 #hud .packchip .pack-label{font:var(--fw-regular) var(--fs-meta)/var(--lh-tight) var(--f-ui)}
 #view .illustrated-card[data-a="fish"] .choice-art{overflow:hidden;align-items:center}

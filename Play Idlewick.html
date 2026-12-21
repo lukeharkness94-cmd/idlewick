@@ -20,6 +20,8 @@
   --gold-ink:#3b2a08;
   --gold-label:#7a5a12;
   --gold-coin:#f3cf6a;
+  /* Wren at the well: the storybook box (owner, 21 Dec 2026) */
+  --talk-box:#2b3238; --talk-edge:#171c21; --talk-ink:#eef0ee;
   --ui-action:#83bd81;
   --ui-action-hover:#90c98d;
   --ui-selection:#a9c8e2;
@@ -1364,6 +1366,27 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
   :root #nowcard .now-nudge .btn{white-space:normal;text-align:left;justify-content:flex-start}
   :root #quest-strip .qt-first{margin-left:auto}
   :root #quest-strip.qt-nudge .qt-objective.qt-now{box-shadow:0 0 0 2px #3e5a73;border-radius:8px}
+}
+
+/* Wren at the well, a storybook box (owner, 21 Dec 2026, polish sweep step 5, option A): a slate box along the bottom
+   third with Wren large on its left, her name on the ribbon's slate-blue plate and the green way in; no title ribbon
+   (the title stays for screen readers), so the well, the hero and Wren stay in view above it. */
+@layer journal{
+:root .modal.op-talk{z-index:450!important;place-items:end center!important;padding:0 0 36px!important;background:linear-gradient(180deg,transparent 50%,rgba(5,9,11,.6))!important;backdrop-filter:none!important}
+:root .op-talk .m-card{width:1280px!important;max-width:calc(100% - 64px)!important;max-height:none!important;background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;overflow:visible!important}
+:root .op-talk .m-card>h2{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;margin:0!important;padding:0!important}
+:root .op-talk .m-body{overflow:visible!important;padding:0!important}
+:root .op-talk .story-conversation{display:grid!important;grid-template-columns:232px minmax(0,1fr)!important;gap:0 8px!important;position:relative!important;min-height:0!important;padding:34px 32px 22px 0!important;border-radius:12px!important;background:var(--talk-box)!important;border:2px solid var(--talk-edge)!important;box-shadow:0 12px 32px #000a,inset 0 1px 0 #ffffff1a!important;color:var(--talk-ink)!important}
+:root .op-talk .story-conversation .story-speaker{display:block!important;position:relative!important;background:none!important;border:0!important;padding:0!important}
+:root .op-talk .story-location{display:none!important}
+:root .op-talk .story-talker{position:absolute!important;left:20px!important;bottom:-22px!important}
+:root .op-talk .story-talker,:root .op-talk .story-talker :is(img,.portrait){width:192px!important;height:192px!important}
+:root .op-talk .story-conversation .story-dialogue{background:none!important;border:0!important;padding:0!important}
+:root .op-talk .story-speaker-name{position:absolute!important;top:-20px!important;left:232px!important;margin:0!important;padding:4px 18px 6px!important;border-radius:8px!important;background:#3e5a73!important;color:#f8f8f5!important;font:var(--fw-regular) var(--fs-h2)/var(--lh-tight) var(--f-display)!important;letter-spacing:0!important;text-transform:none!important;box-shadow:0 2px 0 #22262b!important}
+:root .op-talk .story-conversation .story-line{min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--talk-ink)!important;font:var(--fw-regular) var(--fs-read)/var(--lh-read) var(--f-body)!important}
+:root .op-talk .story-conversation .story-line:focus-visible{outline:2px solid #a9c8e2!important;outline-offset:4px!important}
+:root .op-talk .story-para{margin:0 0 8px!important}
+:root .op-talk .story-conversation .story-controls{grid-column:2!important;justify-content:flex-end!important;min-height:0!important;margin-top:6px!important}
 }
 </style>
 <style>/* The game's three faces (SIL Open Font License, Latin subsets). Unused faces removed 20 Dec 2026 (polish sweep).
@@ -5104,18 +5127,7 @@ html.op-playing #app{visibility:hidden}
 .op-fx{z-index:4}
 .op-hint{position:absolute;right:22px;bottom:22px;z-index:6;padding:6px 12px;border-radius:3px;background:rgba(10,8,12,.8);font:var(--fw-regular) var(--fs-meta) var(--f-ui);color:#d8ccb0;opacity:0;transition:opacity var(--t-moment) var(--ease-settle)}
 .op-hint.on{opacity:.9}
-/* home: the conversation sits low, so the town and the two of them stay in view above it */
-.modal.op-talk{z-index:450;place-items:end center;padding:0 12px 20px;background:linear-gradient(180deg,transparent 35%,rgba(5,9,11,.72));backdrop-filter:none}
-.op-talk .m-card{width:min(1100px,calc(100% - 24px));padding:14px 18px}
-.op-talk .m-card>h2{font-size:var(--fs-h3);margin:0 0 8px}
-.op-talk .story-conversation{grid-template-columns:168px minmax(0,1fr);gap:16px;min-height:0}
-.op-talk .story-conversation .story-speaker{gap:10px;padding:10px}
-.op-talk .story-talker,.op-talk .story-talker :is(img,.portrait){width:128px!important;height:128px!important}
-.op-talk .story-conversation .story-dialogue{padding:14px}
-.op-talk .story-conversation .story-line{min-height:84px;font-size:var(--fs-h2)}
-/* the reply sits in one row, so the panel stays low and the well stays in view above it */
-.op-talk .story-conversation .story-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.op-talk .story-choice.btn{padding:9px 10px}
+/* home: Wren at the well is a storybook box in css/journal.css (end), so the town and the two of them stay in view above it */
 /* the title, over the town pulled back */
 .op-title{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 50%,rgba(5,6,10,.25),rgba(5,6,10,.82) 78%);opacity:0;transition:opacity 1.2s var(--ease-settle)}
 .op-title.on{opacity:1}
@@ -5407,7 +5419,6 @@ html.calm .stage-track i{transition:none}@media(prefers-reduced-motion:reduce){.
 .story-one .story-who{display:flex;flex-direction:column;align-items:center;gap:2px;font:var(--fw-regular) var(--fs-tag)/var(--lh-tight) var(--f-ui);color:var(--brass);text-align:center;max-width:76px}
 .story-one .story-who img,.story-one .story-who canvas,.story-one .story-who svg{width:48px;height:48px;image-rendering:pixelated}
 .story-one .story-controls{justify-content:space-between}
-.op-talk .story-one .story-line{font-size:var(--fs-h3)}
 /* an item's 64 x 64 drawing on a production card, at 1x (js/pixel_items_big.js) */
 .activity-choices .illustrated-card .choice-art .activity-item-art.item-big{--art-size:64px!important;width:64px!important;height:64px!important}
 .activity-choices .illustrated-card .choice-art .activity-item-art.item-big img{width:64px!important;height:64px!important;max-height:64px!important}
@@ -7622,9 +7633,7 @@ html.short .combat-equipped h3{justify-content:flex-start;gap:6px}html.short .mu
 #view .magic-spell-choices .spell:disabled small{color:var(--ink)}
 
 /* Keep Wren's decision in the scene, with room to read even on a short phone. */
-.modal.op-arrival .m-card{width:min(1140px,100%);max-height:calc(var(--vh100,100dvh) - 24px);overflow:auto;overscroll-behavior:contain}
 .modal.op-arrival :is(.story-choice,.story-controls .btn){min-height:44px}
-.modal.op-arrival .story-conversation .story-line{font-size:var(--fs-read);line-height:var(--lh-body)}
 
 #hud .packchip .pack-label{font:var(--fw-regular) var(--fs-meta)/var(--lh-tight) var(--f-ui)}
 #view .illustrated-card[data-a="fish"] .choice-art{overflow:hidden;align-items:center}
@@ -79104,6 +79113,8 @@ function role(e){const act=e.dataset.do;
  if(act==='stop'||act==='act'&&Q.act?.kind===e.dataset.a&&Q.act?.id===e.dataset.b)return'running';
  /* A selected empty plot's action is the only prominent planting button; bulk work stays secondary. */
  if(act==='plantall'||act==='harvestall')return'secondary';
+ /* Wren at the well: the one way on from the opening's conversation is its green way in (owner, 21 Dec 2026). */
+ if(act==='storynext'&&e.closest('.op-talk'))return'commit';
  if(nav.has(act))return'navigation';
  if(act==='huntarea')return Q.act?.kind==='fight'&&Q.act.area===e.dataset.a?'running':'commit';
  if(act==='projectnext'){const p=Q.data.PROJECTS[e.dataset.a];if(p){const next=Q.journeyNext(e.dataset.a);return ['projectgive','projectfinish','projectwork','travel','journeytravel','journeytask'].includes(next.action)?'commit':'navigation';}}
