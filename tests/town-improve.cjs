@@ -38,7 +38,7 @@ const assert = require('node:assert/strict');
       S2.town = 'mossbarrow'; out.xpAway = +(DQ.extraXp('mining') - xp0).toFixed(4); S2.town = 'willowbrook';
       const site = Object.keys(D.PROJECTS).find(k => D.PROJECTS[k].town === 'willowbrook' && !D.PROJECTS[k].relic);
       S2.damaged = { [site]: true }; out.xpDamaged = DQ.townImpXp('willowbrook'); delete S2.damaged[site];
-      S2.coins += 200000; DQ.give('log_normal', 200); DQ.give('bar_bronze', 60); for (const k of ['lamps', 'well', 'flowers', 'hall']) DQ.townImpBuild('willowbrook', k);
+      S2.coins += 200000; DQ.give('log_normal', 200); DQ.give('bar_bronze', 60); DQ.give('storm_glass', 9); DQ.give('cloud_silk', 9); for (const k of ['lamps', 'well', 'flowers', 'hall']) DQ.townImpBuild('willowbrook', k);
       out.all = DQ.townImps('willowbrook').join(','); out.xpAll = DQ.townImpXp('willowbrook');
       /* the fountain and the roof touch no site, the house plot, the landmark or the bell, and stay in the picture */
       const hit = (a, c) => a[0] < c[0] + c[2] && c[0] < a[0] + a[2] && a[1] < c[1] + c[3] && c[1] < a[1] + a[3]; out.clash = [];

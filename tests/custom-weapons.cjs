@@ -50,7 +50,7 @@ const assert = require('node:assert/strict');
       const fin = DQ.finishWeapon('iron_sword__oak', 'pack');
       out.finish = [fin.ok, fin.id, DQ.pack('iron_sword__oak__mw'), DQ.pack('iron_sword__oak'), coins0 - S().coins === cost.coins, bars0 - DQ.have('bar_iron') === 2, cost.coins === 5 * D.ITEMS.iron_sword.buy];
       /* Masterwork II and III: each laid on the one before, three times the coins and twice the bars; no fourth */
-      S().coins = 1e7; DQ.give('bar_iron', 20); const c2 = DQ.mwCost('iron_sword__oak__mw', 2), c3 = DQ.mwCost('iron_sword__oak__mw', 3);
+      S().coins = 1e7; DQ.give('bar_iron', 20); DQ.give('crown_coral', 2); DQ.give('edge_pearl', 2); const c2 = DQ.mwCost('iron_sword__oak__mw', 2), c3 = DQ.mwCost('iron_sword__oak__mw', 3);
       const f2 = DQ.finishWeapon('iron_sword__oak__mw', 'pack'), f3 = DQ.finishWeapon('iron_sword__oak__mw2', 'pack'), f4 = DQ.finishWeapon('iron_sword__oak__mw3', 'pack');
       out.higher = [c2.coins === 3 * cost.coins, c3.coins === 9 * cost.coins, c2.bar_iron, c3.bar_iron, f2.id, f3.id, f4.ok, D.ITEMS.iron_sword__oak__mw3.name, DQ.pack('iron_sword__oak__mw3')];
       DQ.take('iron_sword__oak__mw3', 1); DQ.ensureBuild('iron_sword__oak__mw'); DQ.give('iron_sword__oak__mw', 1); S().coins = 0;
