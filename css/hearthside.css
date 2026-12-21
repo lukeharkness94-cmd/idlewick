@@ -7737,7 +7737,7 @@ html.short #view .combat-targets>:is(.hud-train,.combat-abils){padding-block:6px
   font-family:var(--f-px)!important;font-size:var(--fs-ctl)!important;font-weight:var(--fw-regular)!important;letter-spacing:0}
 /* a tooltip's title stays a pixel-face heading at 18px; the other small names that borrowed the heading face (the
    hearth's note, letters, pens, pinned quests, map labels, loot and level ribbons) are Rubik at their size */
-#tip :is(b:not(.tt-list b),.tt-head b){font-size:var(--fs-read)!important}
+#tip :is(b:not(.tt-list b,.tc-f b),.tt-head b){font-size:var(--fs-read)!important}
 :root.type-hearthside :is(.hearth-note b,.letter-row b,.pen-name b,.pen-sign,.pin-t b,.ml,.mq-ribbon,.lootrow .rar,.lvlban small){font-family:var(--f-body)!important}
 /* the game's name on the title card and a heading's own words stay in the pixel face */
 :root.type-hearthside :is(.logo h1,#title .logo h1){font-family:var(--f-px)!important}
@@ -8405,3 +8405,30 @@ html.calm .dk.lvl-pop,html.calm #combatnav .combat-entry.lvl-pop{animation:none}
 #view .mu-rest-strip>span{display:grid;place-items:center;width:40px;height:40px;overflow:hidden}
 #view .mu-rest-txt{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 #view .mu-rest-txt b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body);color:#2b3238}
+
+/* One tooltip card (owner, 21 Dec 2026, polish sweep step 6, concept A; js/tip_card.js): the thing's picture beside its
+   name and a grey kind line, one line of what it does, striped facts, one status line, a quiet footer */
+#tip:has(>.tc-head){max-width:340px;min-width:260px;padding:12px 14px}
+#tip .tc-head{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center}
+#tip .tc-head:not(:has(.tc-pic)){grid-template-columns:1fr}
+#tip .tc-pic{width:44px;height:44px;border-radius:8px;background:#dde1e3;display:grid;place-items:center}
+#tip .tc-pic img{width:32px!important;height:32px!important;image-rendering:pixelated}
+#tip .tc-pic.sil img{filter:brightness(0);opacity:.45}
+#tip .tc-id{min-width:0}
+#tip b.tc-name{display:block;font:var(--fw-strong) var(--fs-label)/var(--lh-tight) var(--f-ui)!important;color:#1d232a!important}
+#tip .tc-kind{display:block;font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-ui);color:#545b63;margin-top:3px}
+#tip .tc-line{font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-ui);color:#2a3038;margin:10px 0 0}
+#tip .tc-flav{font:italic var(--fw-regular) var(--fs-tag)/var(--lh-body) var(--f-ui);color:#545b63;margin:4px 0 0}
+#tip .tc-facts{margin:10px 0 0;display:grid;gap:2px}
+#tip .tc-f{display:flex;justify-content:space-between;gap:12px;font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-ui);color:#3a424b;padding:4px 8px;border-radius:4px}
+#tip .tc-f:nth-child(odd){background:#e2e6e8}
+#tip .tc-f b{display:inline!important;font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-ui)!important;color:#1d232a}
+#tip .tc-f .up{color:#2a6e3e;font-weight:var(--fw-strong);margin-left:6px}#tip .tc-f .dn{color:#a3352a;font-weight:var(--fw-strong);margin-left:6px}
+#tip .tc-st{margin:10px 0 0;font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-ui)}
+#tip .tc-st.ok{color:#2a6e3e}#tip .tc-st.no{color:#8a4f0e}#tip .tc-st.nx{color:#34506a}
+#tip .tc-notes{margin:8px 0 0;font-size:var(--fs-tag);color:#3a424b}
+#tip .tc-head~.tt-xp,#tip .tc-head~.tt-k{margin-top:10px}
+#tip .tc-foot{margin:10px 0 0;padding-top:8px;border-top:1px solid #cfd4d7;font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-ui);color:#545b63;display:grid;gap:6px}
+#tip .tc-icons{display:flex;align-items:center;gap:6px}#tip .tc-icons>span:first-child{min-width:62px}
+#tip .tc-icons .item-route-icons{display:flex;flex-wrap:wrap;gap:4px}
+#tip .tc-foot .item-origin,#tip .tc-foot .uses{color:#545b63}

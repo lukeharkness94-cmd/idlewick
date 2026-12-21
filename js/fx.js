@@ -592,6 +592,8 @@ addEventListener('keydown', e => {
 
 /* ---------- tooltips ---------- */
 DQ.tips = {};
+/* js/tip_card.js arranges each tooltip into the one card; without it the builders' own HTML shows */
+DQ.tipCard = DQ.tipCard || ((kind, arg, html) => html);
 let tipEl, tipTimer, tipTarget, tipLeaveTimer, tipFullTimer, shiftHeld = false;
 DQ.TIP_NAME_MS = 150; DQ.TIP_FULL_MS = 500;
 addEventListener('keydown', e => { if (e.key === 'Shift') { shiftHeld = true; if (tipEl && tipEl.classList.contains('brief')) tipEl.classList.remove('brief'); } });
@@ -603,7 +605,7 @@ function initTips() {
     if (t.matches('.lw-dd-btn[aria-expanded="true"]')) return;
     if(t.closest('.blackout,.sil'))return hide();
     const v = t.dataset.tip; const i = v.indexOf(':'), kind = v.slice(0, i), arg = v.slice(i + 1);
-    let html = kind === 'text' ? esc(arg) : (DQ.tips[kind] ? DQ.tips[kind](arg, t) : ''); if (!html) return hide();
+    let html = kind === 'text' ? esc(arg) : (DQ.tips[kind] ? DQ.tips[kind](arg, t) : ''); html = DQ.tipCard(kind, arg, html, t); if (!html) return hide();
     clearTimeout(tipLeaveTimer);tipEl.setAttribute('role','tooltip');
     tipEl.innerHTML = html; tipEl.hidden = false; tipEl.classList.add('on'); t.setAttribute('aria-describedby', [t.getAttribute('aria-describedby'), 'tip'].filter(Boolean).join(' '));
     /* two speeds (owner, 7 Dec 2026): a card with more than its name shows the name first and the rest a moment later;

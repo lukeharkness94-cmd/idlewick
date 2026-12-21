@@ -652,7 +652,7 @@ dated line to the history file.
   touch; Settings → Display → Pixel pointer (`settings.quillCursor`) turns it off. The hand uses 29px and 58px images at
   1× and 2× density with the hotspot on the fingertip. Pointer rules read `--cur-hand`/`--cur-quill`.
 - **Tooltips have two speeds** (owner, 7 Dec 2026): the name shows after `DQ.TIP_NAME_MS` (150 ms) and the rest of the
-  card after `DQ.TIP_FULL_MS` (500 ms); holding Shift, or reaching it by keyboard, shows it all at once. Cards carry a
+  card after `DQ.TIP_FULL_MS` (500 ms); holding Shift, or reaching it by keyboard, shows it all at once. **One tooltip card** (owner, 21 Dec 2026, polish sweep concept A; `js/tip_card.js` `DQ.tipCard`): item, skill, creature, perk and building tooltips lead with the thing's picture beside its name and a grey kind line ("Common · Weapon · Melee", "Perk · Fishing 30", "Restoration · Willowbrook"), then one line of what it does, striped fact rows (a change against what is worn in green or red), one status line (green done or usable, blue next, amber short) and a quiet footer for where it comes from, what uses it and its worth. The older builders still write their parts and the card arranges them, so a new line added to a tooltip is kept; the head stays first so the name shows alone at the first speed. Cards carry a
   picture, a name and one state; chances, uses, sources and lore live in the tooltip or the selected detail.
 - **Tooltips are passive**: never clickable; source/use icons inside them have no handlers or tab stops; Escape
   dismisses and touch-hold works. Requirements are plain named counts (`held / required`, green enough, red short), and

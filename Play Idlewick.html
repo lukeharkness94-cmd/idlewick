@@ -928,7 +928,7 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
 :root .mu-next-row b{display:block;font-size:var(--fs-label)}:root .mu-next-row small{display:block;font-family:var(--f-book,inherit);font-size:var(--fs-meta);color:#4d545c}
 :root .mu-next-art{display:grid;place-items:center;width:56px;height:56px}
 /* rarity named in the item tooltip's header (check-in plan item 6), coloured like the slot frames */
-#tip .tip-rar{font-weight:var(--fw-strong)}
+#tip .tip-rar{font-weight:var(--fw-strong)}:root #tip .tip-rar[data-rar]{box-shadow:none!important;filter:none!important}
 #tip .tip-rar[data-rar=uncommon]{color:#2e7d32}#tip .tip-rar[data-rar=rare]{color:#1f5fa8}#tip .tip-rar[data-rar=elite]{color:#7a3ccf}#tip .tip-rar[data-rar=legendary]{color:#7a5200}#tip .tip-rar[data-rar=mythical]{color:#6e4a00}
 /* Activity: the XP chart sits under the log (check-in plan item 7) */
 :root #loglist+#chart{margin-top:16px;padding-top:12px;border-top:1px solid #c9ccd0}
@@ -9234,7 +9234,7 @@ html.short #view .combat-targets>:is(.hud-train,.combat-abils){padding-block:6px
   font-family:var(--f-px)!important;font-size:var(--fs-ctl)!important;font-weight:var(--fw-regular)!important;letter-spacing:0}
 /* a tooltip's title stays a pixel-face heading at 18px; the other small names that borrowed the heading face (the
    hearth's note, letters, pens, pinned quests, map labels, loot and level ribbons) are Rubik at their size */
-#tip :is(b:not(.tt-list b),.tt-head b){font-size:var(--fs-read)!important}
+#tip :is(b:not(.tt-list b,.tc-f b),.tt-head b){font-size:var(--fs-read)!important}
 :root.type-hearthside :is(.hearth-note b,.letter-row b,.pen-name b,.pen-sign,.pin-t b,.ml,.mq-ribbon,.lootrow .rar,.lvlban small){font-family:var(--f-body)!important}
 /* the game's name on the title card and a heading's own words stay in the pixel face */
 :root.type-hearthside :is(.logo h1,#title .logo h1){font-family:var(--f-px)!important}
@@ -9902,6 +9902,33 @@ html.calm .dk.lvl-pop,html.calm #combatnav .combat-entry.lvl-pop{animation:none}
 #view .mu-rest-strip>span{display:grid;place-items:center;width:40px;height:40px;overflow:hidden}
 #view .mu-rest-txt{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 #view .mu-rest-txt b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body);color:#2b3238}
+
+/* One tooltip card (owner, 21 Dec 2026, polish sweep step 6, concept A; js/tip_card.js): the thing's picture beside its
+   name and a grey kind line, one line of what it does, striped facts, one status line, a quiet footer */
+#tip:has(>.tc-head){max-width:340px;min-width:260px;padding:12px 14px}
+#tip .tc-head{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center}
+#tip .tc-head:not(:has(.tc-pic)){grid-template-columns:1fr}
+#tip .tc-pic{width:44px;height:44px;border-radius:8px;background:#dde1e3;display:grid;place-items:center}
+#tip .tc-pic img{width:32px!important;height:32px!important;image-rendering:pixelated}
+#tip .tc-pic.sil img{filter:brightness(0);opacity:.45}
+#tip .tc-id{min-width:0}
+#tip b.tc-name{display:block;font:var(--fw-strong) var(--fs-label)/var(--lh-tight) var(--f-ui)!important;color:#1d232a!important}
+#tip .tc-kind{display:block;font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-ui);color:#545b63;margin-top:3px}
+#tip .tc-line{font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-ui);color:#2a3038;margin:10px 0 0}
+#tip .tc-flav{font:italic var(--fw-regular) var(--fs-tag)/var(--lh-body) var(--f-ui);color:#545b63;margin:4px 0 0}
+#tip .tc-facts{margin:10px 0 0;display:grid;gap:2px}
+#tip .tc-f{display:flex;justify-content:space-between;gap:12px;font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-ui);color:#3a424b;padding:4px 8px;border-radius:4px}
+#tip .tc-f:nth-child(odd){background:#e2e6e8}
+#tip .tc-f b{display:inline!important;font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-ui)!important;color:#1d232a}
+#tip .tc-f .up{color:#2a6e3e;font-weight:var(--fw-strong);margin-left:6px}#tip .tc-f .dn{color:#a3352a;font-weight:var(--fw-strong);margin-left:6px}
+#tip .tc-st{margin:10px 0 0;font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-ui)}
+#tip .tc-st.ok{color:#2a6e3e}#tip .tc-st.no{color:#8a4f0e}#tip .tc-st.nx{color:#34506a}
+#tip .tc-notes{margin:8px 0 0;font-size:var(--fs-tag);color:#3a424b}
+#tip .tc-head~.tt-xp,#tip .tc-head~.tt-k{margin-top:10px}
+#tip .tc-foot{margin:10px 0 0;padding-top:8px;border-top:1px solid #cfd4d7;font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-ui);color:#545b63;display:grid;gap:6px}
+#tip .tc-icons{display:flex;align-items:center;gap:6px}#tip .tc-icons>span:first-child{min-width:62px}
+#tip .tc-icons .item-route-icons{display:flex;flex-wrap:wrap;gap:4px}
+#tip .tc-foot .item-origin,#tip .tc-foot .uses{color:#545b63}
 </style>
 
 </head>
@@ -24790,6 +24817,8 @@ addEventListener('keydown', e => {
 
 /* ---------- tooltips ---------- */
 DQ.tips = {};
+/* js/tip_card.js arranges each tooltip into the one card; without it the builders' own HTML shows */
+DQ.tipCard = DQ.tipCard || ((kind, arg, html) => html);
 let tipEl, tipTimer, tipTarget, tipLeaveTimer, tipFullTimer, shiftHeld = false;
 DQ.TIP_NAME_MS = 150; DQ.TIP_FULL_MS = 500;
 addEventListener('keydown', e => { if (e.key === 'Shift') { shiftHeld = true; if (tipEl && tipEl.classList.contains('brief')) tipEl.classList.remove('brief'); } });
@@ -24801,7 +24830,7 @@ function initTips() {
     if (t.matches('.lw-dd-btn[aria-expanded="true"]')) return;
     if(t.closest('.blackout,.sil'))return hide();
     const v = t.dataset.tip; const i = v.indexOf(':'), kind = v.slice(0, i), arg = v.slice(i + 1);
-    let html = kind === 'text' ? esc(arg) : (DQ.tips[kind] ? DQ.tips[kind](arg, t) : ''); if (!html) return hide();
+    let html = kind === 'text' ? esc(arg) : (DQ.tips[kind] ? DQ.tips[kind](arg, t) : ''); html = DQ.tipCard(kind, arg, html, t); if (!html) return hide();
     clearTimeout(tipLeaveTimer);tipEl.setAttribute('role','tooltip');
     tipEl.innerHTML = html; tipEl.hidden = false; tipEl.classList.add('on'); t.setAttribute('aria-describedby', [t.getAttribute('aria-describedby'), 'tip'].filter(Boolean).join(' '));
     /* two speeds (owner, 7 Dec 2026): a card with more than its name shows the name first and the rest a moment later;
@@ -27517,7 +27546,7 @@ DQ.tips.skill = sk => {
 
 /* ---------- Page chrome ---------- */
 UI.skillHero = (sk, extra = '') => {
-  const s = D.SK[sk], l = DQ.lvl(sk), perks = D.GATHER_SKILLS.includes(sk) ? `<div class="perks"><span class="k">Perks</span>${D.PERKS.map(p => `<span class="perk ${l >= p.lvl ? 'on' : ''}" data-tip="text:${p.name} at ${s.name} ${p.lvl}: ${p.speed ? Math.round(p.speed * 100) + '% faster' : Math.round(p.dbl * 100) + '% chance of a double'}">${p.lvl}</span>`).join('')}</div>` : '';
+  const s = D.SK[sk], l = DQ.lvl(sk), perks = D.GATHER_SKILLS.includes(sk) ? `<div class="perks"><span class="k">Perks</span>${D.PERKS.map(p => `<span class="perk ${l >= p.lvl ? 'on' : ''}" data-tipcard="perk:${sk}:${p.lvl}" data-tip="text:${p.name} at ${s.name} ${p.lvl}: ${p.speed ? Math.round(p.speed * 100) + '% faster' : Math.round(p.dbl * 100) + '% chance of a double'}">${p.lvl}</span>`).join('')}</div>` : '';
   return `<section class="panel skillhero fancy" style="--c:${s.col}"><div class="big">${ico(sk)}</div><div class="sh-main"><h2>${s.name}</h2><p>${s.blurb}</p><span class="bar"><i data-b="xpbar:${sk}"></i></span><div class="sh-line mono"><span data-b="xpline:${sk}"></span><span data-b="toNext:${sk}"></span></div>${perks}</div>
     <div class="sh-side"><div class="lv mono" data-b="lvl:${sk}"></div><span class="chipx" data-tip="skill:${sk}"><span data-b="bonus:${sk}"></span></span></div>${extra}</section>`;
 };
@@ -31709,7 +31738,7 @@ DQ.on('equip', () => {});
    Skill pages: a compact header, then the spots/recipes you came to use, then the "about this skill" guide. */
 UI.skillHero = (sk, extra = '') => {
   const s = D.SK[sk], l = DQ.lvl(sk);
-  const perks = D.GATHER_SKILLS.includes(sk) ? `<div class="perks"><span class="k">Perks</span>${D.PERKS.map(p => `<span class="perk ${l >= p.lvl ? 'on' : ''}" data-tip="text:${p.name} at ${s.name} ${p.lvl}: ${p.speed ? Math.round(p.speed * 100) + '% faster' : Math.round(p.dbl * 100) + '% chance of a double'}">${p.lvl}</span>`).join('')}</div>` : '';
+  const perks = D.GATHER_SKILLS.includes(sk) ? `<div class="perks"><span class="k">Perks</span>${D.PERKS.map(p => `<span class="perk ${l >= p.lvl ? 'on' : ''}" data-tipcard="perk:${sk}:${p.lvl}" data-tip="text:${p.name} at ${s.name} ${p.lvl}: ${p.speed ? Math.round(p.speed * 100) + '% faster' : Math.round(p.dbl * 100) + '% chance of a double'}">${p.lvl}</span>`).join('')}</div>` : '';
   return `<section class="panel skillhero compact" style="--c:${s.col};--sc:${s.col}"><div class="big sm">${(DQ.artImage && DQ.artImage('skill', sk, 32, '', '')) || ico(sk)}</div>
     <div class="sk-main"><div class="sk-top"><h2>${s.name}</h2><b class="mono sk-lv" data-b="lvl:${sk}" data-tip="skill:${sk}"></b><span class="chipx" data-tip="skill:${sk}"><span data-b="bonus:${sk}"></span></span></div>
       <span class="bar big"><i data-b="xpbar:${sk}"></i></span><div class="sh-line mono"><span data-b="toNext:${sk}"></span><span data-b="eta:${sk}"></span></div></div>
@@ -33457,7 +33486,7 @@ UI.projectsPanel = () => {
   const canGive = !done && DQ.projectContribution(id).length > 0, voice = D.PROJECT_VOICES[id];
   const A = DQ.pixelArt, W = (A && A.SCENE_W) || 320, H = (A && A.SCENE_H) || 180, shown = new Set(entries.map(([k]) => k));
   const spots = A && A.siteLayout ? A.siteLayout(town).filter(sp => shown.has(sp.id)).map(sp => { const st = DQ.projectStage(sp.id), p = D.PROJECTS[sp.id], ps = DQ.projectState(sp.id), [lab, ic] = DQ.PROJECT_STATE[ps], give = DQ.contributionText(sp.id);
-    return `<button class="site-spot ps-${ps} ${ps === 'ready' ? 'deliver-ready' : ''} st${st} ${sp.id === id ? 'on' : ''}" style="left:${((sp.X - 5) / W * 100).toFixed(3)}%;top:${((sp.Y - 6) / H * 100).toFixed(3)}%;width:${(42 / W * 100).toFixed(3)}%;height:${(42 / H * 100).toFixed(3)}%" data-do="projectpick" data-a="${sp.id}" aria-pressed="${sp.id === id}" aria-label="${esc(p.name)}: ${esc(lab)}${give && ps !== 'done' ? '. You can give ' + esc(give) : ''}" data-tip="text:${esc(p.name)} · ${esc(lab)}${give && ps !== 'done' ? ': you can give ' + esc(give) : ''}"><span class="site-mark">${siteMarkArt(sp.id, ps, ic)}<span class="sm-t">${esc(SITE_WORD[ps] || lab)}</span></span></button>`; }).join('') : '';
+    return `<button class="site-spot ps-${ps} ${ps === 'ready' ? 'deliver-ready' : ''} st${st} ${sp.id === id ? 'on' : ''}" style="left:${((sp.X - 5) / W * 100).toFixed(3)}%;top:${((sp.Y - 6) / H * 100).toFixed(3)}%;width:${(42 / W * 100).toFixed(3)}%;height:${(42 / H * 100).toFixed(3)}%" data-do="projectpick" data-a="${sp.id}" aria-pressed="${sp.id === id}" aria-label="${esc(p.name)}: ${esc(lab)}${give && ps !== 'done' ? '. You can give ' + esc(give) : ''}" data-tipcard="site:${sp.id}" data-tip="text:${esc(p.name)} · ${esc(lab)}${give && ps !== 'done' ? ': you can give ' + esc(give) : ''}"><span class="site-mark">${siteMarkArt(sp.id, ps, ic)}<span class="sm-t">${esc(SITE_WORD[ps] || lab)}</span></span></button>`; }).join('') : '';
   const states = ['needs', 'can', 'ready', 'done'].map(k => ({ k, n: entries.filter(([key]) => DQ.projectState(key) === k).length }));
   /* each count is a button (owner, 6 Dec 2026: "the needs and finished areas should be clickable"): it selects the
      next site in that state after the one shown, so repeated clicks walk through them */
@@ -79254,6 +79283,138 @@ U.nowNudge=()=>{const n=live();if(!n)return '';const q=D.QM[n.q],o=q.obj[n.i],nx
 const ring=()=>{const box=document.getElementById('quest-strip');if(!box)return;const n=live(),on=!!n&&n.q===U.trackedQuestId();if(box.classList.contains('qt-nudge')!==on)box.classList.toggle('qt-nudge',on);
  if(!n&&document.querySelector('#nowcard .now-nudge'))U.renderHud?.();};
 Q.on('ui',ring);
+})();
+
+</script>
+<script>
+/* One tooltip card (owner, 21 Dec 2026, polish sweep step 6, concept A "Picture card"): items, skills, creatures,
+   perks and buildings share one layout. The thing's picture beside its name, a grey kind line under the name, one line
+   of what it does, striped fact rows, one status line, and a quiet footer for where it comes from, what uses it and
+   what it is worth. The older tooltip builders still write their pieces (each file adds its own line); this last pass
+   arranges whatever they wrote into the card, so nothing they say is lost. Leaving this file out leaves the older
+   tooltips (DQ.tipCard's default in js/fx.js passes them through). */
+(() => {
+const Q = DQ, D = Q.data, esc = Q.esc, S = () => Q.S, fmt = n => (Q.fmt ? Q.fmt(n) : String(n));
+const frag = h => { const d = document.createElement('div'); d.innerHTML = h; return d; };
+const take = (f, sel) => { const e = f.querySelector(sel); if (e) e.remove(); return e; };
+const html = e => (e ? e.innerHTML : '');
+const head = (pic, name, kind, sil) => `<div class="tc-head">${pic ? `<span class="tc-pic${sil ? ' sil' : ''}">${pic}</span>` : ''}<span class="tc-id"><b class="tc-name">${name}</b>${kind ? `<span class="tc-kind">${kind}</span>` : ''}</span></div>`;
+const facts = rows => rows.length ? `<div class="tc-facts">${rows.map(([l, v, d]) => `<div class="tc-f"><span>${l}</span><span><b>${v}</b>${d || ''}</span></div>`).join('')}</div>` : '';
+const status = (cls, words) => words ? `<div class="tc-st ${cls}">${words}</div>` : '';
+const line = words => words ? `<p class="tc-line">${words}</p>` : '';
+const notes = list => list.length ? `<div class="tc-notes">${list.join('')}</div>` : '';
+const foot = list => list.length ? `<div class="tc-foot">${list.join('')}</div>` : '';
+const rest = f => [...f.childNodes].map(n => n.nodeType === 1 ? n.outerHTML : (n.textContent.trim() ? `<div>${esc(n.textContent)}</div>` : '')).filter(Boolean);
+/* the parts stay siblings so the tooltip's first speed shows the head alone (journal.css #tip.brief) */
+const card = (kind, body) => body.replace('<div class="tc-head">', `<div class="tc-head" data-tc="${kind}">`);
+const art = (k, id) => { try { return Q.artImage ? Q.artImage(k, id, 32, '', '') : ''; } catch (e) { return ''; } };
+
+/* ---------- items ---------- */
+const verbFor = it => it.type === 'tool' ? 'use' : it.slot === 'weapon' || it.slot === 'ammo' ? 'wield' : it.slot ? 'wear' : 'use';
+const item = (id, h) => {
+  const it = D.ITEMS[id]; if (!it || !h) return h;
+  const f = frag(h);
+  const name = take(f, ':scope > b'), em = take(f, ':scope > em'), gp = take(f, '.gear-purpose'), flav = take(f, '.flav'), purpose = take(f, '.item-purpose');
+  const stat = take(f, '.stat-l'), cmp = take(f, '.cmpline');
+  const worth = [...f.querySelectorAll(':scope > .dim')].find(e => /^Worth/.test(e.textContent.trim())); if (worth) worth.remove();
+  const routes = [...f.querySelectorAll('.item-route-section')]; routes.forEach(e => e.remove());
+  const tail = [...f.querySelectorAll('.item-origin, .uses')]; tail.forEach(e => e.remove());
+  /* stat rows, each with its change against what is worn */
+  const delta = {};
+  if (cmp) for (const s of cmp.querySelectorAll('span:not(.gear-cmp)')) { const m = s.textContent.trim().match(/^(.+?) ([+−-][\d.,]+%?)$/); if (m) delta[m[1]] = [m[2], /^[−-]/.test(m[2]) ? 'dn' : 'up']; }
+  const rows = [];
+  if (stat) for (const part of stat.textContent.split(' · ')) { const m = part.trim().match(/^(.+?) ([+−-]?[\d.,]+%?)$/); if (!m) continue; const d = delta[m[1]]; rows.push([esc(m[1]), esc(m[2]), d ? `<span class="${d[1]}">${esc(d[0])}</span>` : '']); }
+  let lead = '';
+  if (gp) { const t = gp.textContent, m = t.match(/([\d.]+)s base attack(?: · ([\w ]+))?/); if (m) rows.push(['Speed', `${(+m[1]).toFixed(1)} s${m[2] ? ' · ' + esc(m[2].trim()) : ''}`]); lead = esc(t.split(' · ')[0]); if (m && t.indexOf(m[0]) === 0) lead = ''; }
+  /* requirements become one status line; a food's healing a fact */
+  const reqs = [], bad = [];
+  for (const e of [...f.querySelectorAll(':scope > .ok, :scope > .bad')]) {
+    const t = e.textContent.trim(), r = t.match(/^([✓✗])\s*(.+? \d+)$/);
+    if (r) { (r[1] === '✓' ? reqs : bad).push(esc(r[2])); e.remove(); continue; }
+    const hp = t.match(/^\+(\d+) HP$/); if (hp) { rows.unshift(['Heals', `+${hp[1]} HP`]); e.remove(); }
+  }
+  const st = bad.length ? status('no', `Needs ${bad.join(' and ')}`) : reqs.length ? status('ok', `✓ You can ${verbFor(it)} it (${reqs.join(', ')})`) : '';
+  const say = html(purpose) || html(flav) || lead, more = purpose && flav ? `<p class="tc-flav">${html(flav)}</p>` : '';
+  const footer = [...routes.map(s => { const k = s.querySelector('.tt-k'), label = /where/i.test(k ? k.textContent : '') ? 'Used in' : 'Get it'; const icons = s.querySelector('.item-route-icons'); return `<div class="tc-icons"><span>${label}</span>${icons ? icons.outerHTML : ''}</div>`; }),
+    ...tail.map(e => e.outerHTML), worth ? `<div class="tc-worth">${html(worth)}</div>` : ''].filter(Boolean);
+  return card('item', head(art('item', id), name ? html(name) : esc(it.name), html(em)) + line(say) + more + facts(rows) + st + notes(rest(f)) + foot(footer));
+};
+
+/* ---------- creatures ---------- */
+const mon = (id, h) => {
+  if (!h) return h;
+  const m = D.MON[id], f = frag(h);
+  const name = take(f, ':scope > b'), em = take(f, ':scope > em');
+  const emT = em ? em.textContent : '', defeated = emT.split(' · ')[0], coins = (emT.match(/drops coins \(([^)]*)\)/) || [])[1];
+  const rows = []; if (coins) rows.push(['Drops', `coins (${esc(coins.replace('-', '–'))})`]);
+  let found = 0, unfound = 0;
+  for (const e of [...f.querySelectorAll(':scope > div')]) {
+    const t = e.textContent.trim();
+    const r = t.match(/^(Common|Uncommon|Rare|Elite|Legendary|Mythical|Very rare): (.*)$/);
+    if (r) { const u = r[2].match(/(\d+) undiscovered/); unfound += u ? +u[1] : 0; found += r[2].replace(/,?\s*\d+ undiscovered/, '').split(',').filter(s => s.trim()).length; e.remove(); continue; }
+    if (/^Research it to see every drop/.test(t)) { e.remove(); continue; }
+    const w = t.match(/^(Weak|Resists): (.*)$/); if (w) { rows.push([w[1] === 'Weak' ? 'Weak to' : 'Resists', esc(w[2])]); e.remove(); }
+  }
+  if (found) rows.push(['Drops found', fmt(found)]);
+  if (unfound) rows.push(['Still to find', `${fmt(unfound)} drop${unfound === 1 ? '' : 's'}`]);
+  let st = '', footer = [];
+  for (const e of [...f.querySelectorAll(':scope > .dim')]) {
+    const t = e.textContent.trim();
+    const g = t.match(/^Research (\d+\/6)(.*)$/); if (g) { st = status('nx', `Field guide ${esc(g[1])}${esc(g[2])}`); e.remove(); continue; }
+    const k = t.match(/^(\d+) defeats reveal weaknesses\.?$/); if (k) { footer.push(`<div>${k[1]} defeats show its weak spots</div>`); e.remove(); }
+  }
+  const town = m && D.TOWN && D.TOWN[m.town] ? D.TOWN[m.town].name : '';
+  const kind = m ? `Creature${m.cl ? ' · Level ' + m.cl : ''}${town ? ' · ' + esc(town) : ''}` : 'Animal';
+  return card('mon', head(art('creature', id), name ? html(name) : esc(Q.monName && m ? Q.monName(m) : id), kind) + line(esc(defeated ? defeated.replace(/^Not yet defeated$/, 'Not defeated yet.').replace(/defeated$/, 'defeated.') : '')) + facts(rows) + st + notes(rest(f)) + foot(footer));
+};
+
+/* ---------- skills (the rail's tooltip and the older skill one) ---------- */
+const groupOf = sk => { if (['melee', 'ranged', 'magic', 'attack', 'strength', 'defence', 'hitpoints'].includes(sk)) return 'Combat'; const g = (Q.ui && Q.ui.DOCK_GROUPS || []).find(([, list]) => list.includes(sk)); return g ? g[0] : ''; };
+const skill = (sk, h) => {
+  const s = D.SK[sk]; if (!s || !h) return h;
+  const f = frag(h), th = take(f, '.tt-head');
+  /* the older skill tooltip ends on a short blurb of its own: the card's line says it instead */
+  const blurbEl = [...f.querySelectorAll(':scope > .dim')].pop(); if (blurbEl && blurbEl === f.lastElementChild) blurbEl.remove(); const blurb = s.blurb || (blurbEl ? blurbEl.textContent.trim() : '');
+  const learned = Q.skillUnlocked ? Q.skillUnlocked(sk) : true, g = groupOf(sk);
+  const kind = `${g ? g + ' skill' : 'Skill'} · ${learned ? 'Level ' + Q.lvl(sk) : 'Not learned yet'}`;
+  if (th) { const old = th.querySelector('small'); if (old && !learned && !/Not learned/.test(old.textContent)) f.prepend(Object.assign(document.createElement('div'), { className: 'tc-st no', textContent: old.textContent })); }
+  return card('skill', head(art('skill', sk), esc(s.name), kind) + line(esc(blurb || '')) + rest(f).join(''));
+};
+
+/* ---------- perks (the skill page's perk chips) ---------- */
+Q.tips.perk = a => {
+  const [sk, lv] = String(a).split(':'), s = D.SK[sk], p = (D.PERKS || []).find(x => String(x.lvl) === lv); if (!s || !p) return '';
+  const VERB = { fishing: 'fish', woodcutting: 'chop', mining: 'mine', farming: 'farm', hunting: 'hunt', thieving: 'steal', cooking: 'cook', smithing: 'smith', crafting: 'craft', magic: 'cast' };
+  const own = Q.lvl(sk) >= p.lvl, does = p.speed ? (VERB[sk] ? `You ${VERB[sk]} ${Math.round(p.speed * 100)}% faster.` : `${s.name} is ${Math.round(p.speed * 100)}% faster.`) : `${Math.round(p.dbl * 100)}% chance of a double.`;
+  return card('perk', head(art('skill', sk), esc(p.name), `Perk · ${esc(s.name)} ${p.lvl}`) + line(esc(does)) + (own ? status('ok', '✓ Yours') : status('nx', `At ${esc(s.name)} ${p.lvl} · ${fmt(p.lvl - Q.lvl(sk))} to go`)));
+};
+
+/* ---------- buildings (restoration sites) ---------- */
+Q.tips.site = id => {
+  const p = D.PROJECTS && D.PROJECTS[id]; if (!p) return '';
+  const ps = Q.projectState ? Q.projectState(id) : '', lab = Q.PROJECT_STATE && Q.PROJECT_STATE[ps] ? Q.PROJECT_STATE[ps][0] : '';
+  const given = (S().projectGiven || {})[id] || {}, done = !!S().projects[id];
+  const short = Object.fromEntries(Q.projectShortfall ? Q.projectShortfall(id) : []);
+  /* what is held counts the things a site takes in its place (oak logs for the well's logs), as the site does */
+  const rows = done ? [] : Object.entries(p.cost || {}).map(([k, need]) => { const n = need - (short[k] || 0), ok = !short[k], nm = k === 'coins' ? 'Coins' : (Q.itemDiscovered && !Q.itemDiscovered(k) ? '???' : (D.ITEMS[k] ? D.ITEMS[k].name : k)); return [esc(nm), `${fmt(n)} / ${fmt(need)}`, ok ? '<span class="up">✓</span>' : '']; });
+  let pic = ''; try { const A = Q.pixelArt, c = A && A.stageCanvas && A.stageCanvas(p.art || id, Q.projectStage ? Q.projectStage(id) : 4, 2); const u = c && (c.toDataURL ? c.toDataURL() : c.src); if (u) pic = `<img class="px" src="${u}" width="32" height="32" alt="">`; } catch (e) {}
+  const town = D.TOWN && D.TOWN[p.town] ? D.TOWN[p.town].name : '';
+  const cls = ps === 'ready' || done ? 'ok' : ps === 'can' ? 'nx' : 'no';
+  return card('site', head(pic, esc(p.name), `Restoration${town ? ' · ' + esc(town) : ''}`) + line(esc(p.reward || '')) + facts(rows) + status(cls, done ? '✓ Restored' : (cls === 'ok' ? '✓ ' : '') + esc(lab)));
+};
+
+/* the last pass: every older builder's tooltip arranged into the card */
+Q.tipCard = (kind, arg, h, t) => {
+  try {
+    /* perk chips and site signs keep a plain text tip for when this file is left out, and name their card here */
+    const own = t && t.dataset && t.dataset.tipcard; if (own) { const i = own.indexOf(':'), k = own.slice(0, i), a = own.slice(i + 1); const c = Q.tips[k] && Q.tips[k](a, t); if (c) return c; }
+    if (!h || /class="tc-head/.test(h)) return h;
+    if (kind === 'item') return item(arg, h);
+    if (kind === 'mon') return mon(arg, h);
+    if (kind === 'rail' || kind === 'skill') return skill(arg, h);
+  } catch (e) { console.warn('tip card', kind, e); }
+  return h;
+};
 })();
 
 </script>

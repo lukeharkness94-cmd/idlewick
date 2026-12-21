@@ -309,7 +309,7 @@
 :root .mu-next-row b{display:block;font-size:var(--fs-label)}:root .mu-next-row small{display:block;font-family:var(--f-book,inherit);font-size:var(--fs-meta);color:#4d545c}
 :root .mu-next-art{display:grid;place-items:center;width:56px;height:56px}
 /* rarity named in the item tooltip's header (check-in plan item 6), coloured like the slot frames */
-#tip .tip-rar{font-weight:var(--fw-strong)}
+#tip .tip-rar{font-weight:var(--fw-strong)}:root #tip .tip-rar[data-rar]{box-shadow:none!important;filter:none!important}
 #tip .tip-rar[data-rar=uncommon]{color:#2e7d32}#tip .tip-rar[data-rar=rare]{color:#1f5fa8}#tip .tip-rar[data-rar=elite]{color:#7a3ccf}#tip .tip-rar[data-rar=legendary]{color:#7a5200}#tip .tip-rar[data-rar=mythical]{color:#6e4a00}
 /* Activity: the XP chart sits under the log (check-in plan item 7) */
 :root #loglist+#chart{margin-top:16px;padding-top:12px;border-top:1px solid #c9ccd0}
