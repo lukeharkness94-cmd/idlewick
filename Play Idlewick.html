@@ -10710,11 +10710,11 @@ mon('imp', 'Fire imp', 'emberfall', 64, 90, 15, 62, 56, [80, 200], '#ff8a4a', [[
 mon('hound', 'Lava hound', 'emberfall', 72, 130, 20, 72, 66, [120, 300], '#e0573f', [['ember_core', [1, 1], .03]]);
 mon('drake', 'Ember drake', 'emberfall', 80, 170, 25, 82, 78, [200, 480], '#58c27e', [['drakehide', [1, 1], .85], ['gem_diamond', [1, 1], .04]]);
 mon('emberlord', 'Cinder knight', 'emberfall', 86, 220, 30, 88, 84, [300, 650], '#c88a5a', [['ember_core', [1, 1], .06], ['gem_diamond', [1, 1], .05]]);
-mon('pyrrhax', 'Pyrrhax the Ember Wyrm', 'emberfall', 98, 709, 35, 82, 78, [6000, 9000], '#ff6a3a', [['wyrm_scale', [1, 1], 1], ['ember_core', [2, 4], 1], ['emberfang_bow', [1, 1], .1]], { req: 85, first: 'emberfang_bow', special: { every: 4, mult: 1.7, name: 'Wyrmfire' }, short: 'Pyrrhax' });
+mon('pyrrhax', 'Pyrrhax the Ember Wyrm', 'emberfall', 98, 709, 35, 82, 78, [6000, 9000], '#ff6a3a', [['wyrm_scale', [1, 1], 1], ['ember_core', [2, 4], 1], ['emberfang_bow', [1, 1], .1]], { req: 80, first: 'emberfang_bow', special: { every: 4, mult: 1.7, name: 'Wyrmfire' }, short: 'Pyrrhax' });
 mon('hawk', 'Storm hawk', 'skyreach', 88, 200, 28, 90, 80, [300, 700], '#9fd8ff', [['feather', [10, 30], .8], ['gem_diamond', [1, 1], .05]]);
 mon('golem', 'Sky golem', 'skyreach', 94, 260, 32, 96, 100, [400, 900], '#c8c0a8', [['ore_astralite', [1, 2], .3]]);
 mon('wyvern', 'Cloud wyvern', 'skyreach', 100, 300, 36, 100, 95, [500, 1100], '#e2d4ff', [['drakehide', [1, 2], .6], ['ember_core', [1, 1], .08]]);
-mon('zephyrion', 'Zephyrion the Storm Roc', 'skyreach', 110, 613, 54, 92, 88, [10000, 15000], '#bfe8ff', [['ore_astralite', [3, 6], 1], ['storm_feather', [1, 1], .1]], { req: 95, first: 'storm_feather', special: { every: 4, mult: 1.6, name: 'Thunder dive' }, short: 'Zephyrion' });
+mon('zephyrion', 'Zephyrion the Storm Roc', 'skyreach', 110, 613, 54, 92, 88, [10000, 15000], '#bfe8ff', [['ore_astralite', [3, 6], 1], ['storm_feather', [1, 1], .1]], { req: 90, first: 'storm_feather', special: { every: 4, mult: 1.6, name: 'Thunder dive' }, short: 'Zephyrion' });
 mon('voidknight', 'Void knight', 'hollow', 104, 320, 38, 104, 104, [700, 1500], '#6a4aa8', [['ore_voidstone', [1, 1], .3]]);
 mon('shade', 'Hollow shade', 'hollow', 108, 340, 40, 110, 100, [800, 1700], '#3a2a5a', [['rune', [20, 40], .5]]);
 mon('horror', 'Abyssal horror', 'hollow', 112, 380, 42, 112, 108, [1000, 2000], '#8a3a6a', [['gem_diamond', [1, 2], .2], ['wyrm_scale', [1, 1], .03]]);
@@ -10876,7 +10876,7 @@ D.QUESTS = [
     [{ ev: 'kill', key: 'drake', n: 25, label: 'Defeat 25 ember drakes' }, { ev: 'craft', key: '*', n: 10, label: 'Craft 10 items' }], { xp: { ranged: 80000, crafting: 40000 }, coins: 15000 }),
   Q('cloud_harvest', 'skyreach', 'Cloud Harvest', 'Brother Aldous', 78, null, 'Could you help with the terrace harvest? Starfruit for picking, skyfin for the kitchens. Watch the path with a full basket. The view will still be there.',
     [{ ev: 'harvest', key: 'starfruit', n: 15, label: 'Harvest 15 starfruit' }, { ev: 'catch', key: 'skyfin', n: 20, label: 'Catch 20 skyfin' }], { xp: { farming: 150000, fishing: 100000 }, coins: 30000 }),
-  Q('storm_breaker', 'skyreach', 'Stormbreaker', 'Abbot Seren', 82, 'cloud_harvest', 'Zephyrion tears at the bridges between the peaks; we mend one and by morning another’s gone. The storms come from the Hollow side now. So does the quiet. You need combat level 95 to face him. No hurry is worth falling for.',
+  Q('storm_breaker', 'skyreach', 'Stormbreaker', 'Abbot Seren', 82, 'cloud_harvest', 'Zephyrion tears at the bridges between the peaks; we mend one and by morning another’s gone. The storms come from the Hollow side now. So does the quiet. You need combat level 90 to face him. No hurry is worth falling for.',
     [{ ev: 'boss', key: 'zephyrion', n: 1, label: 'Defeat Zephyrion the Storm Roc' }], { xp: { melee: 400000, defence: 200000 }, coins: 80000 }),
   Q('crownfall', 'hollow', 'Crownfall', 'The Last Herald', 88, 'storm_breaker', 'The Hollow King keeps the missing bells in his flooded throne room, behind his void knights. You need combat level 97 for the King. People are waiting to hear them.',
     [{ ev: 'kill', key: 'voidknight', n: 20, label: 'Defeat 20 void knights' }, { ev: 'boss', key: 'hollowking', n: 1, label: 'Defeat the Hollow King' }], { xp: { melee: 800000, defence: 400000, hitpoints: 200000 }, coins: 250000 }),
@@ -11255,6 +11255,15 @@ D.ROSTER = {
   hollow: { areas: [['Ruined Causeway', ['voidknight', 'echohusk', 'shade', 'paleorbit']], ['Shadow Court', ['void_stalker', 'horror', 'threadsaint', 'hollow_wight', 'nullbloom']]], hunt: ['Starfall glade', ['moon_hare', 'star_stag', 'shadow_lynx', 'eclipse_roc']] }
 };
 D.ROSTER_WEIGHTS = [30, 24, 18, 13, 9, 6];
+/* The late gates were respaced (owner, 21 Dec 2026, polish sweep decision 28: Pyrrhax 80, Zephyrion 90), so the towns
+   they open come down with them: each combat creature of Skyreach and the Hollow Crown is drawn N levels lower, its
+   stats moved along the same level table as every other creature (D.shiftFoe, also used for their mini-bosses). */
+D.LATE_SHIFT = { skyreach: 5, hollow: 5 };
+D.shiftFoe = (m, by) => { if (!m || !by || m.shifted) return; const a = at(m.cl), b = at(m.cl - by), r = k => a[k] ? b[k] / a[k] : 1;
+  m.shifted = by; m.cl -= by; m.hp = Math.max(1, Math.round(m.hp * r(0))); m.max = Math.max(1, Math.round(m.max * r(1)));
+  m.att = Math.max(1, Math.round(m.att * r(2))); m.def = Math.max(1, Math.round(m.def * r(3)));
+  if (Array.isArray(m.coins)) m.coins = [Math.round(m.coins[0] * r(4)), Math.round(m.coins[1] * r(5))]; };
+for (const [town, by] of Object.entries(D.LATE_SHIFT)) for (const [, ids] of D.ROSTER[town].areas) for (const id of ids) D.shiftFoe(D.MON[id], by);
 })();
 
 </script>
@@ -11918,7 +11927,9 @@ D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[
    Before-boss checklist matters. Each main boss scales its health (hp) and its hits (hit); on 13 Dec only health moved,
    since the strict food ladder had lifted every gate to 91-100%. Evidence: node scripts/sim-bosses.cjs, COUNTER=1 and
    COMPARE=1 (docs/combat-balance.md). Mini-bosses and towers are unchanged (towers scale from the unedged numbers). */
-D.BOSS_EDGE={grubnash:{hp:3.5,hit:1},oldtusk:{hp:2.3,hit:1.25},barnacle:{hp:1.3,hit:1.5},frostmaw:{hp:1.07,hit:1.05},morwenna:{hp:1.9,hit:1.28},pyrrhax:{hp:1.2,hit:1.3},zephyrion:{hp:1.55,hit:1.25},hollowking:{hp:1.14,hit:1.06}};
+D.BOSS_EDGE={grubnash:{hp:3.5,hit:1},oldtusk:{hp:2.3,hit:1.25},barnacle:{hp:1.3,hit:1.5},frostmaw:{hp:1.07,hit:1.05},morwenna:{hp:1.9,hit:1.28},pyrrhax:{hp:1.05,hit:1.25},zephyrion:{hp:1.4,hit:1.18},hollowking:{hp:1.14,hit:1.06}};
+/* Zephyrion comes down with Skyreach (creature_roster.js D.LATE_SHIFT, 21 Dec 2026) before its edge is applied */
+(D.shiftFoe||(()=>{}))(D.MON.zephyrion,(D.LATE_SHIFT||{}).skyreach||0);
 for(const [id,e] of Object.entries(D.BOSS_EDGE)){const m=D.MON[id];if(!m||m.edged)continue;m.edged=true;m.unedged={hp:m.hp,max:m.max};/* towers scale from these, so the edge stays on the road boss */m.hp=Math.round(m.hp*e.hp);m.max=Math.max(1,Math.round(m.max*e.hit));}
 })();
 /* A quest that teaches a skill pays its XP to the work it asked for, not the skill it teaches, so the new skill
@@ -28869,10 +28880,12 @@ mini('ashmatriarch', 'The Ashen Matriarch', 'emberfall', 90, 520, 30, 84, 78, [1
   { short: 'the Matriarch', req: 78, first: 'rune_shield', special: { every: 4, mult: 1.6, name: 'Ashfall' }, won: 'The drakes scatter without their mother. The ridge road is yours.' });
 mini('stormram', 'The Stormcrown Ram', 'skyreach', 100, 640, 47, 94, 90, [1600, 2600], '#e8e4d0',
   [['coin_pouch', [3, 5], .7], ['astral_helm', [1, 1], .04], ['treasure_chest', [1, 1], .18]],
-  { short: 'the Stormcrown Ram', req: 88, first: 'astral_helm', special: { every: 4, mult: 1.5, name: 'Thunder charge' }, won: 'The ram bows its crowned head and climbs out of sight. The stair is open.' });
+  { short: 'the Stormcrown Ram', req: 83, first: 'astral_helm', special: { every: 4, mult: 1.5, name: 'Thunder charge' }, won: 'The ram bows its crowned head and climbs out of sight. The stair is open.' });
 mini('cloudbreaker', 'Cloudbreaker', 'skyreach', 106, 555, 44, 98, 90, [2000, 3200], '#7aa0d8',
   [['coin_pouch', [4, 5], .7], ['rune', [60, 120], .5], ['astral_shield', [1, 1], .04], ['treasure_chest', [1, 1], .2]],
-  { short: 'Cloudbreaker', req: 92, first: 'astral_shield', special: { every: 3, mult: 1.4, name: 'Breaching dive' }, won: 'The great shape sinks back into the cloud sea. The bells of Skyreach ring it out.' });
+  { short: 'Cloudbreaker', req: 87, first: 'astral_shield', special: { every: 3, mult: 1.4, name: 'Breaching dive' }, won: 'The great shape sinks back into the cloud sea. The bells of Skyreach ring it out.' });
+/* Skyreach's mini-bosses come down with its creatures (creature_roster.js, D.LATE_SHIFT) */
+for (const id of ['stormram', 'cloudbreaker']) (D.shiftFoe || (() => {}))(D.MON[id], (D.LATE_SHIFT || {}).skyreach || 0);
 Object.assign(D.WEAK, {
   brinemaw: { weak: ['crush', 'storm'], resist: ['slash', 'pierce'] }, lanternjack: { weak: ['stab', 'aether'], resist: ['storm'] },
   hoarfang: { weak: ['fire', 'slash'], resist: ['frost'] }, cairnwarden: { weak: ['crush', 'aether'], resist: ['slash', 'pierce'] },
