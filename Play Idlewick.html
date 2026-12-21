@@ -11110,6 +11110,16 @@ D.QUESTS.push(
   TQ('sr_hermit', 'skyreach', 'The Hermit’s Riddle', 'Abbot Seren', 95, 'sr_golems', 'The gale hermits know a route into Zephyrion’s eyrie. They expect you to prove yourself before they’ll share it, and gifts of starfruit and skyfin will help. Meet their challenge and gather the gifts. Listen carefully when they answer. Their directions are useful; their jokes are less so.',
     [k('galehermit', 10, 'Win the answers of 10 gale hermits'), act('harvest', 'starfruit', 20, 'Bring 20 starfruit as gifts'), act('catch', 'skyfin', 40, 'Catch 40 skyfin as gifts')], { xp: { farming: 220000, fishing: 220000 }, coins: 52000 },
     'The hermits have answered. Up, they say, and into the wind. It has been waiting for someone to argue with.'),
+  /* Skyreach's trades (owner, 21 Dec 2026, polish sweep decision 28: "Town trades"): the teahouse, the apiary and the flags */
+  TQ('sr_tea', 'skyreach', 'Tea for the Long Stair', 'Brother Aldous', 86, null, 'The teahouse keeps a pot on for anyone climbing the stair, and the pot has run dry. Bring moonmelons for the cold tea and brew a few draughts for the shelf. I offered to help. I have been asked to carry things instead.',
+    [act('harvest', 'moonmelon', 10, 'Bring in 10 moonmelons for the teahouse'), act('brew', '*', 4, 'Brew 4 draughts for the shelf')], { xp: { herbalism: 120000, farming: 90000 }, coins: 32000 },
+    'The pot’s on again. Three pilgrims came up the stair this morning and not one of them fell over at the top. Progress.'),
+  TQ('sr_apiary', 'skyreach', 'The Apiary Roof', 'Abbot Seren', 89, null, 'The wind took the apiary roof in the night, and the bees have opinions about it. Saw planks for new covers and bring adamant bars for the hive bands. Hum while you work. They prefer it.',
+    [act('carve', 'plank_magic', 20, 'Saw 20 magic planks for the hive covers'), act('deliver', 'bar_adamant', 10, 'Bring 10 adamant bars for the hive bands')], { xp: { carpentry: 200000, smithing: 140000 }, coins: 42000 },
+    'Listen. That is the sound of two hundred thousand bees forgiving us. We shall have honey by spring.'),
+  TQ('sr_silk', 'skyreach', 'Silk for the Flags', 'Brother Aldous', 92, 'sr_feathers', 'The new flags are up, and they are already fraying. Cloud silk would outlast the wind, and the only place to get it is out on Cloud Shoal. Sail out for it. I will hold the boat. Metaphorically. I get seasick.',
+    [act('sail', 'cloud_shoal', 3, 'Sail to Cloud Shoal 3 times')] /* js/island_mats.js adds the silk and its twist */, { xp: { sailing: 260000, crafting: 160000 }, coins: 48000 },
+    'Silk flags. The wind has been tugging at them all morning and getting nowhere. I almost feel sorry for it.'),
 
   /* The Hollow Crown: Hero 90 to 98, towards the Hollow King */
   TQ('hc_echoes', 'hollow', 'Echoes in the Dark', 'The Last Herald', 90, null, 'Echohusks repeat the voices of those the King silenced, and shades gather to them. Quiet them, and I will have written down the names. They will not be only echoes.',
@@ -11124,6 +11134,19 @@ D.QUESTS.push(
   TQ('hc_bloom', 'hollow', 'The Last Bloom', 'The Last Herald', 98, 'hc_threads', 'Nullblooms are opening where the King’s creatures pass. Nothing grows around them afterwards. Drive off the horrors and close the blooms. There used to be gardens here. I would like to leave the ground a chance to remember them.',
     [k('horror', 15, 'Defeat 15 horrors'), k('nullbloom', 10, 'Close 10 nullblooms')], { xp: { melee: 500000, hitpoints: 300000 }, coins: 130000 },
     'Look. Where the last bloom closed, something green is coming up through the stone. I had forgotten that things could grow here.'),
+  /* The one lit inn (owner, 21 Dec 2026, polish sweep decision 28: "The one lit inn", "Hester, the innkeeper") */
+  TQ('hc_soup', 'hollow', 'Firewood and Soup', 'Hester', 90, null, 'I keep a fire in and a pot on for whoever comes next. Nobody has come next in eleven years, but that is no reason to let the fire go out. Gloomwood for the grate and something hot for the pot, please.',
+    [act('chop', 'gloomwood', 12, 'Chop 12 gloomwood logs for the grate'), act('cook', '*', 15, 'Cook 15 hot suppers for the pot')], { xp: { woodcutting: 180000, cooking: 180000 }, coins: 70000 },
+    'There. A fire, a full pot and a customer. You count. I am writing it in the book.'),
+  TQ('hc_rooms', 'hollow', 'Rooms for the Road', 'Hester', 92, 'hc_soup', 'Eleven rooms upstairs and not one bed worth the name. When the road opens, people will want to sleep. Saw me elder planks for frames, and smith the hinges and latches. I have the blankets. I have always had the blankets.',
+    [act('carve', 'plank_elder', 15, 'Saw 15 elder planks for bed frames'), act('smith', '*', 10, 'Smith 10 pieces of hardware for the doors')], { xp: { carpentry: 260000, smithing: 220000 }, coins: 85000 },
+    'Eleven rooms, eleven beds, and every door shuts. The dog has already chosen number four.'),
+  TQ('hc_ledgers', 'hollow', 'The King’s Ledgers', 'Hester', 94, 'hc_rooms', 'The King’s stewards kept a ledger of everything taken from the towns, down to the spoons. It is somewhere in the royal vault. Bring it out, and a couple of diamonds from the same shelves. Someone should start paying it back.',
+    [act('thieve', 'vault', 8, 'Search 8 rooms of the royal vault for the ledgers'), act('deliver', 'gem_diamond', 2, 'Bring 2 diamonds to start the repayments')], { xp: { thieving: 320000, crafting: 160000 }, coins: 100000 },
+    'Every spoon, every bell. It is all written down. I have made a start on the list of who gets what back. It is a long list. I like long lists.'),
+  TQ('hc_lamps', 'hollow', 'A Lamp in Every Window', 'Hester', 97, 'hc_ledgers', 'I have kept one lamp lit for eleven years. I would like, for one evening, to sit by somebody else’s. Cook something good, and have me round to your hearth. I shall bring the lamp.',
+    [act('cook', '*', 5, 'Cook 5 suppers for the evening'), { ev: 'host', key: 'Hester', n: 1, label: 'Have Hester round to your hearth' }], { xp: { cooking: 300000, herbalism: 200000 }, coins: 120000 },
+    'I left the lamp in your window. Somebody walking the road at night will see it and think there is somewhere to go. There is.'),
 );
 D.QM = Object.fromEntries(D.QUESTS.map(q => [q.id, q]));
 D.SKILLS.forEach(s => { if (s.quest) s.questName = D.QM[s.quest].name; });
@@ -58786,6 +58809,8 @@ const render0 = UI.render; UI.render = (...a) => { apply(); return render0(...a)
       notes: [['meet', 'Speaks softly and expects to be heard.'], ['sr_astral', 'The cracked bells were cast in her first year as abbot. She wanted star iron so the new ones would outlast her.'], ['sr_hermit', 'Was a gale hermit herself, before the monastery. The riddles are hers.'], ['storm_breaker', 'Rebuilt the first sky bridge with her own hands, and walked it first.']] },
     { n: 'The Last Herald', id: 'herald', town: 'hollow', role: 'Herald', look: { skin: 'pale', hair: ['#2a2234', 'long'], hat: ['circlet', '#c8c8d8'], clothes: '#3a2a4a', glow: '#b88af8' },
       notes: [['meet', 'Carries a list of names and adds to it every night.'], ['hc_echoes', 'Recognised one of the echoes, and would not say whose voice it was.'], ['hc_threads', 'Was a herald of the Hollow King’s court, before the court went hollow.'], ['crownfall', 'Read every name on the list aloud at the drowned throne, then set the list down for good.']] },
+    { n: 'Hester', id: 'hester', town: 'hollow', role: 'Innkeeper', look: { skin: 'tan', hair: ['#8a8a86', 'bun'], hat: ['kerchief', '#7a3a2a'], clothes: '#5a4a3a', apron: '#d8d0c0', old: 1 },
+      notes: [['meet', 'Has kept the one lit inn in the Hollow Crown for eleven years, for whoever comes next.'], ['hc_soup', 'Writes every customer in a book. You are the first entry in eleven years.'], ['hc_ledgers', 'Was the King’s cook once, and remembers which town every spoon came from.'], ['hc_lamps', 'Left her lamp in your window, and lit a new one in the inn’s.']] },
     { n: 'Warden Ignis', id: 'ignis', town: 'emberfall', role: 'Warden', look: { skin: 'tan', hair: ['#c83a1a', 'long'], hat: ['plume', '#b8803a'], clothes: '#7a2a1a' },
       notes: [['meet', 'Leads the wardens of Emberfall, and has remade every banner Pyrrhax burned.'], ['ef_hounds', 'Knows the hounds’ pack calls, and can answer them.'], ['wyrm_slayer', 'Sewed a new banner the night Pyrrhax fell, with your name stitched small in one corner.']] },
     { n: 'Foreman Dunmore', id: 'dunmore', town: 'ironpeak', role: 'Mine foreman', look: { skin: 'dwarf', hair: ['#6a4a2a', 'short'], beard: ['#6a4a2a', 'full'], hat: ['minecap', '#d8b040'], clothes: '#4a4a3a' },
@@ -61247,6 +61272,7 @@ D.FOLK_VOICES={
  vess:add('vess','Rapid lists and exact inventories; anxiety made useful.','The world is enormous, so someone must count the blankets.','Keeping supplies dependable','Organising other people’s shelves',['Food, bandages, spare straps. Yes, spare spare straps. People always laugh before they need them.','I am perfectly calm. This is my calm list. The other one has columns.'],'Accounted for. And… yes. Thank you. I do not put that on the forms often enough.'),
  aldous:add('aldous','Merry, conversational, punctures his own grand statements.','A wide world is best understood by walking through it.','Walking and meeting strangers','Baking biscuits badly',['I came up here for enlightenment. Mostly I have acquired excellent calves.','There is wisdom in the journey. There are also biscuits, if you choose your route well.'],'Splendid! I shall describe this as a triumph of patience and omit the part where I worried.'),
  seren:add('seren','Beautifully composed, patient questions and musical imagery.','A single bell can matter to people beyond its hearing.','Listening and teaching','Studying cloud shapes',['What do you hear when the bell stops? Take your time. Silence is not an examination.','A bridge is a promise that another shore exists. We must keep that promise well.'],'Thank you. People will be able to reach the monastery again, and we’ll be glad to hear how they’ve been getting on.'),
+ hester:add('hester','Dry, practical, warm underneath; counts things that matter.','An inn is a promise that someone will come back.','Keeping the inn ready','Feeding the stray dog',['The fire is in, the pot is on, and the dog is pretending not to want the bone. Everything as it should be.','People ask why I stayed. Somebody had to have the kettle on.'],'That will do nicely. I shall put it in the book.'),
  herald:add('herald','Strangely ordered tenses; ceremonial, startlingly intimate.','Past and future sit beside each other; ordinary kindness still surprises them.','Preserving names','Learning ordinary greetings',['You will have arrived. Forgive me. You are here. I am glad.','I know the ending of an old song. I would rather hear how your morning began.'],'Thank you. I keep putting my memories in the wrong order, but I know you helped us. I will remember that.'),
  ignis:add('ignis','Firm, direct, controlled; confidence includes admitting fear.','The city is worth defending because ordinary life continues inside it.','Keeping Emberfall standing','Mending old banners',['Yes, I am afraid. It keeps me careful. It does not get to give the orders.','We mend the banner again. Let the dragon learn which of us gets tired first.'],'Another day for this city. There is no small version of that victory.'),
  dunmore:add('dunmore','Careful, halting around personal matters; precise on safety.','The mine is a place of work and a place of unfinished grief.','Safe lamps and sound shifts','Repairing his father’s lens',['I checked the lamp. Twice. My father used to… never mind. Let us check yours.','It is only a little light. That does not mean it is a little thing.'],'He would have liked that. I mean… I do. Thank you.'),
@@ -61285,6 +61311,7 @@ D.FOLK_LETTERS={
  vess:letter('Item one: hello.','Item last: rest.',['Someone has filed a request for more spare straps. I have never been prouder.','Counted the blankets twice. One extra. I am choosing not to ask.']),
  aldous:letter('Greetings from somewhere rather high up!','Your friend with excellent calves,',['Baked biscuits for the abbot. She said they had “character”. I am choosing to take that well.','Walked to the lower bridge before breakfast. Met a goat. We both pretended not to have seen each other.']),
  seren:letter('A few lines, between bells.','Listen for the quiet after.',['A cloud this morning looked exactly like a teapot. Brother Aldous saw a dragon. We are both right, I think.','The novices rang the noon bell at eleven. Nobody minded. Lunch came earlier.']),
+ hester:letter('From the inn with the lamp on:','The kettle’s on.',['Two travellers came through yesterday. Real ones, with luggage. I charged them half and then felt bad about it.','The dog has taken to sleeping in room four. I have started charging him rent in bones.']),
  herald:letter('You will have opened this. Good. Hello.','Until before.',['I said “good morning” to the baker today, and she said it back. I have written it down.','An echo in the east hall laughed today. I believe it was remembering something pleasant.']),
  ignis:letter('Briefly:','Emberfall stands.',['Mended the banner again, a little stronger at the corners, where the wind pulls.','The hounds ran the walls tonight and answered when I called. We are on speaking terms.']),
  dunmore:letter('I checked this letter twice before sending it.','Keep your lamp trimmed.',['Lit the lens at the usual hour. A miner I didn’t know stopped and took his cap off. I nodded. I didn’t know what else to do.','Someone put a fresh wick in every lamp on the rack before I got in. I suspect Dagna. She denies it very quickly.']),
@@ -75611,6 +75638,8 @@ if (Q.usesOf) { const u0 = Q.usesOf; Q.usesOf = id => { const out = u0(id); if (
 if (Q.sourceOf) { const s0 = Q.sourceOf; Q.sourceOf = id => { const it = D.ITEMS[id], v = it && it.island && D.VOYAGE && D.VOYAGE[it.island];
   return v ? { kind: 'sail', id: v.id, page: 'sailing', skill: 'sailing', lvl: v.lvl, name: v.name } : s0(id); }; }
 if (Q.findVerb) { const f0 = Q.findVerb; Q.findVerb = id => D.ITEMS[id] && D.ITEMS[id].island ? 'Sail for' : f0(id); }
+/* Silk for the Flags (Skyreach, polish sweep decision 28) asks for the silk; its twist (storm glass) is in js/quest_choices.js */
+{ const q = D.QM && D.QM.sr_silk; if (q && !q.obj.some(o => o.key === 'cloud_silk')) { q.obj.push({ ev: 'deliver', key: 'cloud_silk', n: 4, label: 'Bring 4 cloud silk for the flags' });} }
 })();
 
 </script>
@@ -76193,8 +76222,8 @@ Q.forgeWork = () => null;
 /* Idlewick: quest tiers and declared reward types (owner, 4 Dec 2026, the quest rewrite, stage 1 of 3).
    Every quest record declares what kind of reward it pays (`rtype`), and the build fails if one does not or if its
    reward does not match what it declares (scripts/check-quest-rewards.cjs, run by scripts/package-game.py).
-   The 64 base quests of js/data.js sit in three tiers: 15 Story, 24 Working, 25 Errands (the 25th, mb_stillroom, added
-   13 Dec 2026 inside the Herbalism gap); the nine relic-chain quests
+   The 71 base quests of js/data.js sit in three tiers: 16 Story, 28 Working, 27 Errands (mb_stillroom added 13 Dec 2026
+   inside the Herbalism gap; three in Skyreach and four in the Hollow Crown, 21 Dec 2026, polish sweep decision 28); the nine relic-chain quests
    are Story. Errands are quick jobs: their targets are half what they were (written into js/data.js) and each pays a
    little of its town's own material on top of its XP and coins.
    Stage 2 (js/quest_choices.js) gives the Working quests their twist and a choice of two rewards; stage 3 the Story quests, the town closers'
@@ -76209,14 +76238,15 @@ D.QUEST_TIERS = { story: 'Story', working: 'Working', errand: 'Errand' };
 const list = s => s.trim().split(/\s+/);
 const TIER = {
   story: list(`mq_smithing mq_thieving mq_crafting mq_ranged mq_magic first_steps crownfall
-    wb_granary mb_bellhares sm_fleet ip_longnight gf_wraithlight ef_furnace sr_hermit hc_bloom
+    wb_granary mb_bellhares sm_fleet ip_longnight gf_wraithlight ef_furnace sr_hermit hc_bloom hc_lamps
     am_map am_mill am_box al_lantern al_gallery al_rest af_star af_fall af_home`),
   working: list(`hungry_cook miners_pick goblin_menace boar_hunt crab_cull trollbane bone_collector drakehide_deal cloud_harvest
     chiefs_end king_of_the_wood captains_bane frostmaw_hunt witchs_bane wyrm_slayer storm_breaker
-    ip_frostpelt gf_lanterns ef_glass sr_feathers sr_golems sr_thunder hc_foundations hc_threads`),
+    ip_frostpelt gf_lanterns ef_glass sr_feathers sr_golems sr_thunder hc_foundations hc_threads
+    sr_apiary sr_silk hc_rooms hc_ledgers`),
   errand: list(`seeds_of_hope egg_hunt quick_fingers salt_cod forged_in_salt deep_vein frozen_catch dwarven_steel yew_planks swamp_supper
     forge_of_embers shark_feast wb_tattercaps mb_silver sm_wreckers ip_chimes ip_gold ip_raiders gf_rivets gf_reeds ef_hounds ef_anglers sr_astral hc_echoes
-    mb_stillroom`)
+    mb_stillroom sr_tea hc_soup`)
 };
 /* the base quests that pay XP, coins and a town material: every errand, and six plain-spoken early and late ones */
 const MATERIAL = new Set([...TIER.errand, ...list('first_steps crownfall hungry_cook miners_pick goblin_menace chiefs_end')]);
@@ -76255,7 +76285,7 @@ DQ.questRewardProblems = () => { const bad = [];
     if ((q.rtype === 'plain' || q.rtype === 'bounty') && items.some(gearLike)) bad.push(`${q.id}: declares XP and coins but also pays gear`);
   }
   const base = D.QUESTS.filter(q => q.tier && !q.wick && !/^(am_|al_|af_)/.test(q.id)), n = t => base.filter(q => q.tier === t).length;
-  if (n('story') !== 15 || n('working') !== 24 || n('errand') !== 25) bad.push(`tiers are ${n('story')} Story, ${n('working')} Working, ${n('errand')} Errands, not 15, 24 and 25`);
+  if (n('story') !== 16 || n('working') !== 28 || n('errand') !== 27) bad.push(`tiers are ${n('story')} Story, ${n('working')} Working, ${n('errand')} Errands, not 16, 28 and 27`);
   if (D.QUEST_LASTING) { const kinds = Object.keys(D.QUEST_LASTING).filter(id => id !== 'wick_rest').map(id => D.QUEST_LASTING[id].kind).sort().join(' '); if (kinds !== 'fitting item project recipe recipe title title trick') bad.push(`the town closers keep “${kinds}”, not two titles, two recipes, a project, an item, a trick and a fitting`); }
   return bad; };
 })();
@@ -76312,13 +76342,17 @@ D.QUEST_TWISTS = {
   sr_golems: who('The golem cores: who is trusted with them?', 'Seren, for the abbey vault', 'They’re in the vault, stacked like loaves. Quiet at last. I have missed quiet.', 'Aldous, for garden weights', 'Aldous has them holding down his cloches. Twenty old terrors keeping frost off lettuces.'),
   sr_thunder: alt(1, 'What do you bring down after the looms?', 'Cloud wyverns', 'kill', 'harpy', 20, 'Drive off 20 harpies', 'Harpies: more of them, less of each'),
   hc_foundations: alt(1, 'Which timber goes under the stone?', 'Gloomwood', 'chop', 'wraithbark', 18, 'Chop 18 wraithbark logs', 'Wraithbark: fewer beams, harder to fell'),
+  sr_apiary: alt(0, 'Which planks for the hive covers?', 'Magic', 'carve', 'plank_yew', 30, 'Saw 30 yew planks for the hive covers', 'Yew: more of them, easier to saw'),
+  sr_silk: alt(1, 'What keeps the flags from fraying?', 'Cloud silk', 'deliver', 'storm_glass', 4, 'Bring 4 storm glass to weight the hems', 'Storm glass: beads to weight the hems'),
+  hc_rooms: alt(0, 'Which planks for the bed frames?', 'Elder', 'carve', 'plank_magic', 25, 'Saw 25 magic planks for bed frames', 'Magic: more of them, lighter work'),
+  hc_ledgers: alt(1, 'What starts the repayments?', 'Diamonds', 'deliver', 'gem_ruby', 4, 'Bring 4 rubies to start the repayments', 'Rubies: more of them, easier found'),
   hc_threads: alt(2, 'Which catch for the long watch?', 'Void eels', 'catch', 'ghostfin', 22, 'Catch 22 ghostfin for the long watch', 'Ghostfin: fewer, and deeper')
 };
 const TW = D.QUEST_TWISTS;
 /* a Story quest's choice of who (js/quest_story.js) joins the same table */
 DQ.questTwistAdd = (id, t) => { if (D.QM[id] && t && t.kind === 'who') { TW[id] = t; D.QM[id].twist = 'who'; } };
 DQ.questWho = who;
-for (const id of Object.keys(TW)) if (!D.QM[id]) delete TW[id];
+for (const id of Object.keys(TW)) if (!D.QM[id] || (TW[id].kind === 'alt' && !D.QM[id].obj[TW[id].i]) || (TW[id].b && TW[id].b.obj && TW[id].b.obj.key && TW[id].b.obj.ev === 'deliver' && !D.ITEMS[TW[id].b.obj.key])) delete TW[id]; /* a twist whose objective or item a left-out script took away goes too */
 const rec = id => (S() && S().q && S().q[id]) || null;
 DQ.questTwist = id => TW[id] || null;
 DQ.questTwistPick = id => { const r = rec(id); return (TW[id] && r && r.tw && (r.tw.pick === 'a' || r.tw.pick === 'b')) ? r.tw.pick : null; };
@@ -76521,6 +76555,9 @@ for (const [id, c] of Object.entries(CLOSERS)) { const q = D.QM[id]; if (!q) { d
   if (c.host && !D.ITEMS[c.host.item]) { c.obj = c.obj.filter(o => o.ev !== 'host'); delete c.host; }
   q.thanks = c.thanks; q.cosy = true; if (c.routed) continue;
   q.obj = c.obj; q.blurb = c.blurb; if (c.host) q.host = c.host; }
+
+/* Hester's story (owner, 21 Dec 2026, polish sweep decision 28): not a closer, but cosy all the same */
+if (D.QM.hc_lamps && D.ITEMS.cinder_roast) Object.assign(D.QM.hc_lamps, { cosy: true, host: { item: 'cinder_roast', n: 1, lines: ['Hester arrives with her lamp in one hand and a cloth over the other, in case your table wants wiping. It does not. She wipes it anyway.', '“Eleven years I have sat up for whoever comes next. It is strange, being the one who came.”', 'She eats the roast slowly, and when she goes she leaves the lamp in your window, turned low.'] } });
 
 /* ---------- what each leaves behind ---------- */
 D.QUEST_LASTING = {

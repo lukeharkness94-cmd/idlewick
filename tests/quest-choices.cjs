@@ -1,5 +1,5 @@
 /* The Working quests' twist and their choice of two rewards (owner, 4 Dec 2026, quest rewrite stage 2;
-   js/quest_choices.js): all 24 Working quests have a twist whose second way is real (a tree, rock, fish or creature
+   js/quest_choices.js): all 28 Working quests have a twist whose second way is real (a tree, rock, fish or creature
    that exists); an unanswered twist picks itself after 60 seconds of game time and never the way the hero cannot do;
    answering swaps the objective and starts it from nothing; a 'who' twist changes the giver's closing words; the 20
    mid-tier quests pay one of two rewards, the quest is done before the choice is made, the choice waits in the inbox
@@ -16,9 +16,9 @@ const assert = require('node:assert/strict');
     for (let i = 0; i < 8 && !(await p.evaluate(() => window.DQ && DQ.started)); i++) { const g = p.locator('#cr-go'); if (await g.count() && await g.isVisible()) await g.click(); await p.waitForTimeout(300); }
     const r = await p.evaluate(() => { const S = DQ.S, D = DQ.data, out = {}; DQ.paused = true; S.tut.hidden = true; S.settings.notify = false; for (let i = 0; i < 12; i++) DQ.closeModal();
       const TW = D.QUEST_TWISTS, PAY = D.QUEST_PAY_ITEM, working = D.QUESTS.filter(q => q.tier === 'working');
-      out.twists = working.every(q => TW[q.id]) && working.length === 24; /* Story quests carry a who-twist too (stage 3) */
+      out.twists = working.every(q => TW[q.id]) && working.length === 28; /* 21 Dec 2026: four Working quests added in Skyreach and the Hollow Crown */ /* Story quests carry a who-twist too (stage 3) */
       out.pays = Object.keys(PAY).length; out.payWorking = Object.keys(PAY).every(id => D.QM[id].tier === 'working' && D.QM[id].rtype === 'choice');
-      const real = o => o.ev === 'chop' ? !!D.NODE['wood:' + o.key] : o.ev === 'mine' ? !!D.NODE['mine:' + o.key] : o.ev === 'catch' ? !!D.NODE['fish:' + o.key] : o.ev === 'kill' ? !!D.MON[o.key] : false;
+      const real = o => o.ev === 'chop' ? !!D.NODE['wood:' + o.key] : o.ev === 'mine' ? !!D.NODE['mine:' + o.key] : o.ev === 'catch' ? !!D.NODE['fish:' + o.key] : o.ev === 'kill' ? !!D.MON[o.key] : o.ev === 'carve' ? Object.values(D.RECIPES).some(r => r.ev === 'carve' && r.out && r.out[o.key]) : o.ev === 'deliver' ? !!D.ITEMS[o.key] : false; /* planks and real items too (21 Dec 2026: the late quests' twists) */
       out.altsReal = Object.values(TW).filter(t => t.kind === 'alt').every(t => real(t.b.obj) && t.b.obj.n > 0 && /\d/.test(t.b.obj.label) && t.b.obj.label.includes(String(t.b.obj.n)));
       out.whoSay = Object.values(TW).filter(t => t.kind === 'who').every(t => t.a.thanks && t.b.thanks && t.a.thanks !== t.b.thanks);
       out.itemsReal = Object.values(PAY).every(([id, n]) => D.ITEMS[id] && n > 0);
@@ -59,9 +59,9 @@ const assert = require('node:assert/strict');
       S.q.frostmaw_hunt = { s: 'done', p: [1], owed: true }; S.inbox.push({ id: 'qp_nothing', type: 'questpay', q: 'nothing', opts: [] });
       for (const f of DQ.saveChecks) f(S); out.mended = S.inbox.filter(e => e.type === 'questpay').map(e => e.q);
       DQ.save = save0; return out; });
-    assert.ok(r.twists, 'all 24 Working quests have a twist');
+    assert.ok(r.twists, 'all 28 Working quests have a twist');
     assert.equal(r.pays, 20, 'twenty quests offer two rewards'); assert.ok(r.payWorking, 'and they are Working quests that declare a choice');
-    assert.ok(r.altsReal, 'every second way is a real tree, rock, fish or creature with its number in the label');
+    assert.ok(r.altsReal, 'every second way is a real tree, rock, fish, creature, plank or item with its number in the label');
     assert.ok(r.whoSay, 'every recipient has their own closing words'); assert.ok(r.itemsReal, 'every reward item exists');
     assert.deepEqual(r.problems, [], 'the reward check passes');
     assert.ok(r.asked, 'an alt twist is asked on acceptance'); assert.equal(r.firstWay, 'normal', 'and counts the first way meanwhile');

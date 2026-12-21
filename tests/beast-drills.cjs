@@ -51,12 +51,12 @@ const assert = require('node:assert/strict');
       out.slot = DQ.setPet2('wild_cockatrice'); out.questDone = (S.q[id] || {}).s || 'untouched';
       DQ.startQuest(id); out.ready = DQ.questState(Q);
       const bm = S.xp.beastmastery, c = S.coins; DQ.claimQuest(id); out.paid = [S.xp.beastmastery - bm >= 100000, S.coins - c]; out.done = DQ.questState(Q);
-      out.goal = DQ.questmasterGoal ? DQ.questmasterGoal() : 73;
+      out.goal = DQ.questmasterGoal ? DQ.questmasterGoal() : 80;
       return out; });
     assert.deepEqual(q.shape, [true, 'Granny Bramble', 'mossbarrow', true, 'plain'], 'an untiered side quest with a plain reward'); assert.deepEqual(q.problems, []); assert.equal(q.folk, true);
     assert.equal(q.locked, 'locked'); assert.match(q.why, /Beastmastery level 75/); assert.equal(q.slotShut, false, 'no second slot before 75');
     assert.equal(q.open, 'new'); assert.equal(q.slot, true, 'the slot opens by level, not by the quest'); assert.equal(q.questDone, 'untouched');
-    assert.equal(q.ready, 'ready', 'a second companion already along counts'); assert.deepEqual(q.paid, [true, 2500]); assert.equal(q.done, 'done'); assert.equal(q.goal, 73, 'Questmaster still counts 73');
+    assert.equal(q.ready, 'ready', 'a second companion already along counts'); assert.deepEqual(q.paid, [true, 2500]); assert.equal(q.done, 'done'); assert.equal(q.goal, 80, 'Questmaster still counts 80');
     /* Continue on a fresh copy of the quest opens the ranch and starts nothing */
     const c = await p.evaluate(() => { const S = DQ.S, id = 'room_for_one_more'; S.q[id] = { s: 'active', p: [0] }; DQ.setPet2(null); const act = JSON.stringify(S.act || null); DQ.ui.DO.questcontinue(id); return { view: DQ.ui.view, started: JSON.stringify(S.act || null) !== act, prog: DQ.objProg(DQ.data.QM[id], S.q[id], 0) }; });
     assert.equal(c.view, 'beastmastery'); assert.equal(c.started, false); assert.equal(c.prog, 0, 'no second companion, no progress');

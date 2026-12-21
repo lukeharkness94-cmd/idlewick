@@ -48,13 +48,17 @@ D.QUEST_TWISTS = {
   sr_golems: who('The golem cores: who is trusted with them?', 'Seren, for the abbey vault', 'They’re in the vault, stacked like loaves. Quiet at last. I have missed quiet.', 'Aldous, for garden weights', 'Aldous has them holding down his cloches. Twenty old terrors keeping frost off lettuces.'),
   sr_thunder: alt(1, 'What do you bring down after the looms?', 'Cloud wyverns', 'kill', 'harpy', 20, 'Drive off 20 harpies', 'Harpies: more of them, less of each'),
   hc_foundations: alt(1, 'Which timber goes under the stone?', 'Gloomwood', 'chop', 'wraithbark', 18, 'Chop 18 wraithbark logs', 'Wraithbark: fewer beams, harder to fell'),
+  sr_apiary: alt(0, 'Which planks for the hive covers?', 'Magic', 'carve', 'plank_yew', 30, 'Saw 30 yew planks for the hive covers', 'Yew: more of them, easier to saw'),
+  sr_silk: alt(1, 'What keeps the flags from fraying?', 'Cloud silk', 'deliver', 'storm_glass', 4, 'Bring 4 storm glass to weight the hems', 'Storm glass: beads to weight the hems'),
+  hc_rooms: alt(0, 'Which planks for the bed frames?', 'Elder', 'carve', 'plank_magic', 25, 'Saw 25 magic planks for bed frames', 'Magic: more of them, lighter work'),
+  hc_ledgers: alt(1, 'What starts the repayments?', 'Diamonds', 'deliver', 'gem_ruby', 4, 'Bring 4 rubies to start the repayments', 'Rubies: more of them, easier found'),
   hc_threads: alt(2, 'Which catch for the long watch?', 'Void eels', 'catch', 'ghostfin', 22, 'Catch 22 ghostfin for the long watch', 'Ghostfin: fewer, and deeper')
 };
 const TW = D.QUEST_TWISTS;
 /* a Story quest's choice of who (js/quest_story.js) joins the same table */
 DQ.questTwistAdd = (id, t) => { if (D.QM[id] && t && t.kind === 'who') { TW[id] = t; D.QM[id].twist = 'who'; } };
 DQ.questWho = who;
-for (const id of Object.keys(TW)) if (!D.QM[id]) delete TW[id];
+for (const id of Object.keys(TW)) if (!D.QM[id] || (TW[id].kind === 'alt' && !D.QM[id].obj[TW[id].i]) || (TW[id].b && TW[id].b.obj && TW[id].b.obj.key && TW[id].b.obj.ev === 'deliver' && !D.ITEMS[TW[id].b.obj.key])) delete TW[id]; /* a twist whose objective or item a left-out script took away goes too */
 const rec = id => (S() && S().q && S().q[id]) || null;
 DQ.questTwist = id => TW[id] || null;
 DQ.questTwistPick = id => { const r = rec(id); return (TW[id] && r && r.tw && (r.tw.pick === 'a' || r.tw.pick === 'b')) ? r.tw.pick : null; };

@@ -32,4 +32,6 @@ if (Q.usesOf) { const u0 = Q.usesOf; Q.usesOf = id => { const out = u0(id); if (
 if (Q.sourceOf) { const s0 = Q.sourceOf; Q.sourceOf = id => { const it = D.ITEMS[id], v = it && it.island && D.VOYAGE && D.VOYAGE[it.island];
   return v ? { kind: 'sail', id: v.id, page: 'sailing', skill: 'sailing', lvl: v.lvl, name: v.name } : s0(id); }; }
 if (Q.findVerb) { const f0 = Q.findVerb; Q.findVerb = id => D.ITEMS[id] && D.ITEMS[id].island ? 'Sail for' : f0(id); }
+/* Silk for the Flags (Skyreach, polish sweep decision 28) asks for the silk; its twist (storm glass) is in js/quest_choices.js */
+{ const q = D.QM && D.QM.sr_silk; if (q && !q.obj.some(o => o.key === 'cloud_silk')) { q.obj.push({ ev: 'deliver', key: 'cloud_silk', n: 4, label: 'Bring 4 cloud silk for the flags' });} }
 })();

@@ -2,7 +2,7 @@
 
 The audit of 4 December 2026 (quest rewrite). One line a quest: the picture it needs (subject), who gives it and the mood. “Own picture” means `D.QUEST_PICTURES`, the reward-choice item or the main quest’s skill emblem supplies it (`DQ.questPicture`, js/quest_pictures.js); “objective rows” means the generic system still draws it from its objectives, which is the fallback. Coverage lands in order of visibility: main quests and town closers first, then Working quests, with Errands last. Every objective row uses the thing it counts (a restoration shows a house, a visit to the hearth the meal it takes). Regenerate with `node scripts/document-quest-pictures.cjs`.
 
-## Main story (17 of 21 with their own picture)
+## Main story (17 of 22 with their own picture)
 
 | Quest | Subject | Giver | Mood | Picture |
 |---|---|---|---|---|
@@ -27,6 +27,7 @@ The audit of 4 December 2026 (quest rewrite). One line a quest: the picture it n
 | Stormbreaker | Diamond | Abbot Seren, Skyreach | thin air, quiet and bright | Own picture |
 | Crownfall | Defeat 20 void knights; Defeat the Hollow King | The Last Herald, The Hollow Crown | grey stone, one warm colour | Objective rows |
 | Wyrmslayer | Ruby | Warden Ignis, Emberfall Citadel | forge glow, dry humour | Own picture |
+| A Lamp in Every Window | Cook 5 suppers for the evening; Have Hester round to your hearth | Hester, The Hollow Crown | grey stone, one warm colour | Objective rows |
 
 ## Town closing quests (8 of 8 with their own picture)
 
@@ -63,7 +64,7 @@ The audit of 4 December 2026 (quest rewrite). One line a quest: the picture it n
 | Where the Star Fell | Study the shade in your field guide; Drive 15 shades from the crater | The Last Warden, The Hollow Crown | grey stone, one warm colour | Objective rows |
 | Starlight Returned | Smith 10 pieces for a worthy setting; Return the star shard to its heart | The Last Warden, The Hollow Crown | grey stone, one warm colour | Objective rows |
 
-## Working quests (8 of 10 with their own picture)
+## Working quests (8 of 14 with their own picture)
 
 | Quest | Subject | Giver | Mood | Picture |
 |---|---|---|---|---|
@@ -75,15 +76,20 @@ The audit of 4 December 2026 (quest rewrite). One line a quest: the picture it n
 | Feathers of the Gale | Runite arrows | Brother Aldous, Skyreach | thin air, quiet and bright | Own picture |
 | Golems of the Stair | Potion of Might | Abbot Seren, Skyreach | thin air, quiet and bright | Own picture |
 | Thunder in the Loom | Storm ray skewers | Brother Aldous, Skyreach | thin air, quiet and bright | Own picture |
+| The Apiary Roof | Saw 20 magic planks for the hive covers; Bring 10 adamant bars for the hive bands | Abbot Seren, Skyreach | thin air, quiet and bright | Objective rows |
+| Silk for the Flags | Sail to Cloud Shoal 3 times; Bring 4 cloud silk for the flags | Brother Aldous, Skyreach | thin air, quiet and bright | Objective rows |
 | Voidstone Foundations | Treasure chest | The Last Herald, The Hollow Crown | grey stone, one warm colour | Own picture |
 | Threads of the Saint | Ghostfin supper | The Last Herald, The Hollow Crown | grey stone, one warm colour | Own picture |
+| Rooms for the Road | Saw 15 elder planks for bed frames; Smith 10 pieces of hardware for the doors | Hester, The Hollow Crown | grey stone, one warm colour | Objective rows |
+| The King’s Ledgers | Search 8 rooms of the royal vault for the ledgers; Bring 2 diamonds to start the repayments | Hester, The Hollow Crown | grey stone, one warm colour | Objective rows |
 
-## Errands (0 of 24 with their own picture)
+## Errands (0 of 27 with their own picture)
 
 | Quest | Subject | Giver | Mood | Picture |
 |---|---|---|---|---|
 | Seeds of Hope | Harvest 5 potatoes | Granny Bramble, Mossbarrow | harvest gold, a little mischief | Objective rows |
 | Egg Hunt | Collect 5 eggs; Pet your animals 3 times | Granny Bramble, Mossbarrow | harvest gold, a little mischief | Objective rows |
+| The Stillroom Shelf | Harvest 2 onion plots; Blend 2 batches of reed bait | Granny Bramble, Mossbarrow | harvest gold, a little mischief | Objective rows |
 | Quick Fingers | Steal successfully 8 times | Whisper, Saltmere | salt wind, working harbour | Objective rows |
 | The Salt Cod Supper | Cook 10 fish | Chef Piers, Saltmere | salt wind, working harbour | Objective rows |
 | Forged in Salt | Smelt 8 bars; Smith 4 items | Smith Tolla, Saltmere | salt wind, working harbour | Objective rows |
@@ -105,4 +111,6 @@ The audit of 4 December 2026 (quest rewrite). One line a quest: the picture it n
 | Hounds of the Caldera | Break up 12 hounds; Unravel 6 cinderlooms | Warden Ignis, Emberfall Citadel | forge glow, dry humour | Objective rows |
 | The Angler’s Lantern | Catch 15 anglerfish; Cook 15 anglerfish | Quartermaster Vess, Emberfall Citadel | forge glow, dry humour | Objective rows |
 | Star Iron | Mine 12 astralite; Smelt 5 astral bars | Abbot Seren, Skyreach | thin air, quiet and bright | Objective rows |
+| Tea for the Long Stair | Bring in 10 moonmelons for the teahouse; Brew 4 draughts for the shelf | Brother Aldous, Skyreach | thin air, quiet and bright | Objective rows |
 | Echoes in the Dark | Silence 10 echohusks; Disperse 8 shades | The Last Herald, The Hollow Crown | grey stone, one warm colour | Objective rows |
+| Firewood and Soup | Chop 12 gloomwood logs for the grate; Cook 15 hot suppers for the pot | Hester, The Hollow Crown | grey stone, one warm colour | Objective rows |

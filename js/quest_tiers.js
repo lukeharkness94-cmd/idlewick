@@ -1,8 +1,8 @@
 /* Idlewick: quest tiers and declared reward types (owner, 4 Dec 2026, the quest rewrite, stage 1 of 3).
    Every quest record declares what kind of reward it pays (`rtype`), and the build fails if one does not or if its
    reward does not match what it declares (scripts/check-quest-rewards.cjs, run by scripts/package-game.py).
-   The 64 base quests of js/data.js sit in three tiers: 15 Story, 24 Working, 25 Errands (the 25th, mb_stillroom, added
-   13 Dec 2026 inside the Herbalism gap); the nine relic-chain quests
+   The 71 base quests of js/data.js sit in three tiers: 16 Story, 28 Working, 27 Errands (mb_stillroom added 13 Dec 2026
+   inside the Herbalism gap; three in Skyreach and four in the Hollow Crown, 21 Dec 2026, polish sweep decision 28); the nine relic-chain quests
    are Story. Errands are quick jobs: their targets are half what they were (written into js/data.js) and each pays a
    little of its town's own material on top of its XP and coins.
    Stage 2 (js/quest_choices.js) gives the Working quests their twist and a choice of two rewards; stage 3 the Story quests, the town closers'
@@ -17,14 +17,15 @@ D.QUEST_TIERS = { story: 'Story', working: 'Working', errand: 'Errand' };
 const list = s => s.trim().split(/\s+/);
 const TIER = {
   story: list(`mq_smithing mq_thieving mq_crafting mq_ranged mq_magic first_steps crownfall
-    wb_granary mb_bellhares sm_fleet ip_longnight gf_wraithlight ef_furnace sr_hermit hc_bloom
+    wb_granary mb_bellhares sm_fleet ip_longnight gf_wraithlight ef_furnace sr_hermit hc_bloom hc_lamps
     am_map am_mill am_box al_lantern al_gallery al_rest af_star af_fall af_home`),
   working: list(`hungry_cook miners_pick goblin_menace boar_hunt crab_cull trollbane bone_collector drakehide_deal cloud_harvest
     chiefs_end king_of_the_wood captains_bane frostmaw_hunt witchs_bane wyrm_slayer storm_breaker
-    ip_frostpelt gf_lanterns ef_glass sr_feathers sr_golems sr_thunder hc_foundations hc_threads`),
+    ip_frostpelt gf_lanterns ef_glass sr_feathers sr_golems sr_thunder hc_foundations hc_threads
+    sr_apiary sr_silk hc_rooms hc_ledgers`),
   errand: list(`seeds_of_hope egg_hunt quick_fingers salt_cod forged_in_salt deep_vein frozen_catch dwarven_steel yew_planks swamp_supper
     forge_of_embers shark_feast wb_tattercaps mb_silver sm_wreckers ip_chimes ip_gold ip_raiders gf_rivets gf_reeds ef_hounds ef_anglers sr_astral hc_echoes
-    mb_stillroom`)
+    mb_stillroom sr_tea hc_soup`)
 };
 /* the base quests that pay XP, coins and a town material: every errand, and six plain-spoken early and late ones */
 const MATERIAL = new Set([...TIER.errand, ...list('first_steps crownfall hungry_cook miners_pick goblin_menace chiefs_end')]);
@@ -63,7 +64,7 @@ DQ.questRewardProblems = () => { const bad = [];
     if ((q.rtype === 'plain' || q.rtype === 'bounty') && items.some(gearLike)) bad.push(`${q.id}: declares XP and coins but also pays gear`);
   }
   const base = D.QUESTS.filter(q => q.tier && !q.wick && !/^(am_|al_|af_)/.test(q.id)), n = t => base.filter(q => q.tier === t).length;
-  if (n('story') !== 15 || n('working') !== 24 || n('errand') !== 25) bad.push(`tiers are ${n('story')} Story, ${n('working')} Working, ${n('errand')} Errands, not 15, 24 and 25`);
+  if (n('story') !== 16 || n('working') !== 28 || n('errand') !== 27) bad.push(`tiers are ${n('story')} Story, ${n('working')} Working, ${n('errand')} Errands, not 16, 28 and 27`);
   if (D.QUEST_LASTING) { const kinds = Object.keys(D.QUEST_LASTING).filter(id => id !== 'wick_rest').map(id => D.QUEST_LASTING[id].kind).sort().join(' '); if (kinds !== 'fitting item project recipe recipe title title trick') bad.push(`the town closers keep “${kinds}”, not two titles, two recipes, a project, an item, a trick and a fitting`); }
   return bad; };
 })();

@@ -67,7 +67,7 @@ const assert = require('node:assert/strict');
     assert.equal(r.lamp, 1); assert.equal(r.lampWorn, 'amulet', 'the watch-lamp is worn');
     assert.deepEqual(r.trick, [true, 10], 'the wraithlight adds 1% XP only with a companion at your side');
     assert.deepEqual(r.old, [true, 1, 'active', 2], 'an older hero gets the recipe and the lamp; a closer in progress starts its new objectives');
-    assert.equal(r.goal, 73, 'the Questmaster counts the 64 and the nine relic chapters'); assert.equal(r.qmCoins, 25000, 'the Questmaster pays its 25,000 coins in full (owner, 21 Dec 2026)'); assert.equal(r.wickLocked, 'locked'); assert.match(r.blocker, /Finish every other quest/);
+    assert.equal(r.goal, 80, 'the Questmaster counts the 71 and the nine relic chapters (seven late quests added 21 Dec 2026)'); assert.equal(r.qmCoins, 25000, 'the Questmaster pays its 25,000 coins in full (owner, 21 Dec 2026)'); assert.equal(r.wickLocked, 'locked'); assert.match(r.blocker, /Finish every other quest/);
     assert.ok(r.master && r.wickOpen === 'new' && r.ach && r.cup, 'every quest done opens The Wick at Rest, fills the achievement and sets the cup on the shelf');
     assert.equal(r.mTitle, 'Questmaster of Idlewick');
     assert.deepEqual(r.chain, [['', 'plain', 'Elder Wren'], ['wick_supper', 'plain', 'Mabel the Cook'], ['wick_table', 'lasting', 'Elder Wren']]);

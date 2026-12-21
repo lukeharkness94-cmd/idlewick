@@ -59,6 +59,9 @@ for (const [id, c] of Object.entries(CLOSERS)) { const q = D.QM[id]; if (!q) { d
   q.thanks = c.thanks; q.cosy = true; if (c.routed) continue;
   q.obj = c.obj; q.blurb = c.blurb; if (c.host) q.host = c.host; }
 
+/* Hester's story (owner, 21 Dec 2026, polish sweep decision 28): not a closer, but cosy all the same */
+if (D.QM.hc_lamps && D.ITEMS.cinder_roast) Object.assign(D.QM.hc_lamps, { cosy: true, host: { item: 'cinder_roast', n: 1, lines: ['Hester arrives with her lamp in one hand and a cloth over the other, in case your table wants wiping. It does not. She wipes it anyway.', '“Eleven years I have sat up for whoever comes next. It is strange, being the one who came.”', 'She eats the roast slowly, and when she goes she leaves the lamp in your window, turned low.'] } });
+
 /* ---------- what each leaves behind ---------- */
 D.QUEST_LASTING = {
   wb_granary: { kind: 'title', name: 'Keeper of the Granary', text: 'A title to wear' },

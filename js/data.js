@@ -780,6 +780,16 @@ D.QUESTS.push(
   TQ('sr_hermit', 'skyreach', 'The Hermit’s Riddle', 'Abbot Seren', 95, 'sr_golems', 'The gale hermits know a route into Zephyrion’s eyrie. They expect you to prove yourself before they’ll share it, and gifts of starfruit and skyfin will help. Meet their challenge and gather the gifts. Listen carefully when they answer. Their directions are useful; their jokes are less so.',
     [k('galehermit', 10, 'Win the answers of 10 gale hermits'), act('harvest', 'starfruit', 20, 'Bring 20 starfruit as gifts'), act('catch', 'skyfin', 40, 'Catch 40 skyfin as gifts')], { xp: { farming: 220000, fishing: 220000 }, coins: 52000 },
     'The hermits have answered. Up, they say, and into the wind. It has been waiting for someone to argue with.'),
+  /* Skyreach's trades (owner, 21 Dec 2026, polish sweep decision 28: "Town trades"): the teahouse, the apiary and the flags */
+  TQ('sr_tea', 'skyreach', 'Tea for the Long Stair', 'Brother Aldous', 86, null, 'The teahouse keeps a pot on for anyone climbing the stair, and the pot has run dry. Bring moonmelons for the cold tea and brew a few draughts for the shelf. I offered to help. I have been asked to carry things instead.',
+    [act('harvest', 'moonmelon', 10, 'Bring in 10 moonmelons for the teahouse'), act('brew', '*', 4, 'Brew 4 draughts for the shelf')], { xp: { herbalism: 120000, farming: 90000 }, coins: 32000 },
+    'The pot’s on again. Three pilgrims came up the stair this morning and not one of them fell over at the top. Progress.'),
+  TQ('sr_apiary', 'skyreach', 'The Apiary Roof', 'Abbot Seren', 89, null, 'The wind took the apiary roof in the night, and the bees have opinions about it. Saw planks for new covers and bring adamant bars for the hive bands. Hum while you work. They prefer it.',
+    [act('carve', 'plank_magic', 20, 'Saw 20 magic planks for the hive covers'), act('deliver', 'bar_adamant', 10, 'Bring 10 adamant bars for the hive bands')], { xp: { carpentry: 200000, smithing: 140000 }, coins: 42000 },
+    'Listen. That is the sound of two hundred thousand bees forgiving us. We shall have honey by spring.'),
+  TQ('sr_silk', 'skyreach', 'Silk for the Flags', 'Brother Aldous', 92, 'sr_feathers', 'The new flags are up, and they are already fraying. Cloud silk would outlast the wind, and the only place to get it is out on Cloud Shoal. Sail out for it. I will hold the boat. Metaphorically. I get seasick.',
+    [act('sail', 'cloud_shoal', 3, 'Sail to Cloud Shoal 3 times')] /* js/island_mats.js adds the silk and its twist */, { xp: { sailing: 260000, crafting: 160000 }, coins: 48000 },
+    'Silk flags. The wind has been tugging at them all morning and getting nowhere. I almost feel sorry for it.'),
 
   /* The Hollow Crown: Hero 90 to 98, towards the Hollow King */
   TQ('hc_echoes', 'hollow', 'Echoes in the Dark', 'The Last Herald', 90, null, 'Echohusks repeat the voices of those the King silenced, and shades gather to them. Quiet them, and I will have written down the names. They will not be only echoes.',
@@ -794,6 +804,19 @@ D.QUESTS.push(
   TQ('hc_bloom', 'hollow', 'The Last Bloom', 'The Last Herald', 98, 'hc_threads', 'Nullblooms are opening where the King’s creatures pass. Nothing grows around them afterwards. Drive off the horrors and close the blooms. There used to be gardens here. I would like to leave the ground a chance to remember them.',
     [k('horror', 15, 'Defeat 15 horrors'), k('nullbloom', 10, 'Close 10 nullblooms')], { xp: { melee: 500000, hitpoints: 300000 }, coins: 130000 },
     'Look. Where the last bloom closed, something green is coming up through the stone. I had forgotten that things could grow here.'),
+  /* The one lit inn (owner, 21 Dec 2026, polish sweep decision 28: "The one lit inn", "Hester, the innkeeper") */
+  TQ('hc_soup', 'hollow', 'Firewood and Soup', 'Hester', 90, null, 'I keep a fire in and a pot on for whoever comes next. Nobody has come next in eleven years, but that is no reason to let the fire go out. Gloomwood for the grate and something hot for the pot, please.',
+    [act('chop', 'gloomwood', 12, 'Chop 12 gloomwood logs for the grate'), act('cook', '*', 15, 'Cook 15 hot suppers for the pot')], { xp: { woodcutting: 180000, cooking: 180000 }, coins: 70000 },
+    'There. A fire, a full pot and a customer. You count. I am writing it in the book.'),
+  TQ('hc_rooms', 'hollow', 'Rooms for the Road', 'Hester', 92, 'hc_soup', 'Eleven rooms upstairs and not one bed worth the name. When the road opens, people will want to sleep. Saw me elder planks for frames, and smith the hinges and latches. I have the blankets. I have always had the blankets.',
+    [act('carve', 'plank_elder', 15, 'Saw 15 elder planks for bed frames'), act('smith', '*', 10, 'Smith 10 pieces of hardware for the doors')], { xp: { carpentry: 260000, smithing: 220000 }, coins: 85000 },
+    'Eleven rooms, eleven beds, and every door shuts. The dog has already chosen number four.'),
+  TQ('hc_ledgers', 'hollow', 'The King’s Ledgers', 'Hester', 94, 'hc_rooms', 'The King’s stewards kept a ledger of everything taken from the towns, down to the spoons. It is somewhere in the royal vault. Bring it out, and a couple of diamonds from the same shelves. Someone should start paying it back.',
+    [act('thieve', 'vault', 8, 'Search 8 rooms of the royal vault for the ledgers'), act('deliver', 'gem_diamond', 2, 'Bring 2 diamonds to start the repayments')], { xp: { thieving: 320000, crafting: 160000 }, coins: 100000 },
+    'Every spoon, every bell. It is all written down. I have made a start on the list of who gets what back. It is a long list. I like long lists.'),
+  TQ('hc_lamps', 'hollow', 'A Lamp in Every Window', 'Hester', 97, 'hc_ledgers', 'I have kept one lamp lit for eleven years. I would like, for one evening, to sit by somebody else’s. Cook something good, and have me round to your hearth. I shall bring the lamp.',
+    [act('cook', '*', 5, 'Cook 5 suppers for the evening'), { ev: 'host', key: 'Hester', n: 1, label: 'Have Hester round to your hearth' }], { xp: { cooking: 300000, herbalism: 200000 }, coins: 120000 },
+    'I left the lamp in your window. Somebody walking the road at night will see it and think there is somewhere to go. There is.'),
 );
 D.QM = Object.fromEntries(D.QUESTS.map(q => [q.id, q]));
 D.SKILLS.forEach(s => { if (s.quest) s.questName = D.QM[s.quest].name; });

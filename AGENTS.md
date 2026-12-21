@@ -1316,7 +1316,7 @@ dated line to the history file.
 - **Quests**: any number of main quests may be accepted at once (owner, 6 Dec 2026; Home shows the first active one in
   story order). One Current list (ready first, then active, then new), story index with Main/Side grouping, live counts
   and same-card rewards (`docs/quest-journal.md`). **Tiers and reward types** (owner, 4 Dec 2026; `js/quest_tiers.js`,
-  `tests/quest-tiers.cjs`): the 64 base quests are 15 Story, 24 Working and 25 Errands, and the nine relic quests are
+  `tests/quest-tiers.cjs`): the 71 base quests are 16 Story, 28 Working and 27 Errands, and the nine relic quests are
   Story. Errands are quick: half the old targets, paying XP, coins and a little of their town's material
   (`D.QUEST_TOWN_MAT`). Every quest record declares its reward type (`rtype`, one of `D.QUEST_RTYPES`) and
   `python3 scripts/package-game.py` refuses to build when one is missing or does not match what the quest pays
@@ -1345,7 +1345,7 @@ dated line to the history file.
   opening to Crownfall. Each boss quest of the main line ends its closing words with its bell clue (`D.QUEST_CLUES`,
   js/adventures.js): after a `who` twist's first ending (or an older save's pick) the clue follows it, on the hand-in and
   the finished card, and the Journal keeps the whole clue (`tests/story-thread.cjs`). A new town's boss quest gets a
-  clue there. **Questmaster**: all 73 tiered quests done pays the achievement's 25,000 coins, the title "Questmaster of
+  clue there. **The late quests** (owner, 21 Dec 2026, polish sweep decision 28: "Skyreach 3, Hollow 4", "Town trades", "The one lit inn", "Hester, the innkeeper"; `tests/late-quests.cjs`): Skyreach's teahouse, apiary and flags (Tea for the Long Stair, The Apiary Roof, Silk for the Flags, whose cloud silk js/island_mats.js adds) and the Hollow Crown's one lit inn, kept by Hester for whoever comes next (Firewood and Soup, Rooms for the Road, The King's Ledgers, and A Lamp in Every Window, where she comes round to your hearth); tiered like the rest. **Questmaster**: all 80 tiered quests done pays the achievement's 25,000 coins, the title "Questmaster of
   Idlewick" and a cup on the hearth's shelf, and opens The Wick at Rest (three quests from Wren and Mabel, the last
   earning "Keeper of the Wick"). **Quest pictures**: `D.QUEST_PICTURES` and the reward-choice item give a quest its
   own picture, the objective rows remain the fallback, and docs/quest-pictures.md is the audit
@@ -1633,6 +1633,6 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
 `study-ranch-polish`, `visual-rollout`. `ls tests` is the full list.
