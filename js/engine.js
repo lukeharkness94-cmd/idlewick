@@ -1114,10 +1114,11 @@ DQ.shopBuyLock = id => {
 
 /* ---------- Offline and catch-up simulation ---------- */
 const HOUR = 3600000;
-const AWAY_BANDS = [[2 * HOUR, 1], [6 * HOUR, .5], [16 * HOUR, .25]];
+/* the full-speed band grows with Athleticism's stamina (polish sweep decision 27: up to an hour more at 99) */
+const awayFull = () => 2 * HOUR + Math.max(0, Math.min(HOUR, +(DQ.awayStamina ? DQ.awayStamina() : 0) || 0));
 const awayBands = gap => {
   let remaining = Math.min(Math.max(0, gap), OFFLINE_CAP);
-  return AWAY_BANDS.map(([duration, rate]) => {
+  return [[awayFull(), 1], [6 * HOUR, .5], [16 * HOUR, .25]].map(([duration, rate]) => {
     const real = Math.min(remaining, duration);
     remaining -= real;
     return { real, worked: real * rate };
@@ -1125,7 +1126,8 @@ const awayBands = gap => {
 };
 DQ.OFFLINE_CAP = OFFLINE_CAP;
 DQ.offlineEff = gap => awayBands(gap).reduce((sum, band) => sum + band.worked, 0);
-DQ.offlinePolicy = () => 'First 2 hours at full speed, next 6 at half speed, then a quarter speed through 24 hours. Prepared tasks continue while supplies and requirements allow.';
+DQ.awayFullText = () => { const m = Math.round(awayFull() / 60000); return m % 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m / 60} hours`; };
+DQ.offlinePolicy = () => `First ${DQ.awayFullText()} at full speed, next 6 hours at half speed, then a quarter speed. Prepared tasks continue while supplies and requirements allow.`;
 const activitySummary = a => {
   const key = a.kind + ':' + (a.area || a.id);
   if (!DQ.sim.activities[key]) {

@@ -8535,3 +8535,5 @@ html.calm .dk.lvl-pop,html.calm #combatnav .combat-entry.lvl-pop{animation:none}
 #view>.br-page .br-bar{height:12px;border-radius:6px;background:var(--ground);overflow:hidden}
 #view>.br-page .br-bar i{display:block;height:100%;background:var(--bad,#c8403a);border-radius:6px}
 }
+/* Athleticism's stamina line under the courses (polish sweep decision 27) */
+@layer journal{:root .ath-stamina{display:flex;align-items:center;gap:8px;margin:12px 4px 4px;font-size:var(--fs-meta);line-height:var(--lh-snug)}:root .ath-stamina .ic{width:16px;height:16px;flex:none}}

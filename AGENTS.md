@@ -950,7 +950,7 @@ dated line to the history file.
   ordinary blow, which can miss and leaves no freeze or hex; no roll at Dodge 1) and the Haul builds Recovery (recovering from a defeat, five minutes, 0.8% shorter a level; while recovering the hero
   can't fight, drill or scout but every other task runs at half speed and queued skills carry on: `DQ.restBars`,
   `DQ.REST_SLOW`, owner 4 Dec 2026;
-  `DQ.defeatRest`). Each course has six stations at Athleticism 1, 15, 30, 45, 60 and 80 (`D.ATH`, kind `course`),
+  `DQ.defeatRest`). **Stamina** (owner, 21 Dec 2026, polish sweep decision 27: "Longer full-speed time away"): the first stretch of time away that runs at full speed grows from 2 hours at Athleticism 1 to 3 at 99 (`DQ.awayStamina`, default 0 in util.js), shown under the courses; nothing else of the skill reaches outside fights. Each course has six stations at Athleticism 1, 15, 30, 45, 60 and 80 (`D.ATH`, kind `course`),
   each with its own name, line and drawing; a lap pays Athleticism XP and the same into its stat (`S.ath.xp`, levelled
   on `D.XPF`), and from Athleticism 5 a tenth more into the lowest stat. Each lap rolls a time around the station's par
   (quicker with the stat) and the best per station is kept (`S.ath.best`) and shown on its card. The stats reach the
@@ -1234,7 +1234,7 @@ dated line to the history file.
   selling, each item is worn, eaten, planted, opened or hatched, or is an input to a recipe, building, furniture,
   restoration, quest, lure, capture tool or bait, boat or trap. New depth (rare finds, new materials) must feed something
   elsewhere; an item nothing gives any more is removed, with its recipes and art. `tests/item-uses.cjs` lists the tables that count.
-- **Offline** (December review): first 2 hours at full speed, next 6 at half speed, next 16 at quarter speed (9 hours
+- **Offline** (December review): first 2 hours at full speed (up to 3 with Athleticism's stamina, below), next 6 at half speed, next 16 at quarter speed (9 hours
   credited maximum per absence). Prepared activities continue while their normal
   requirements and supplies allow. Regional level ceilings no longer stop legal activities. Queue stop rules and
   combat retreats still apply. Only a closed game opens Welcome Back (owner, 7 Dec 2026): time the game spent open but

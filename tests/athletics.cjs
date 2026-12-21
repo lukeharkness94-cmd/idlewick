@@ -6,6 +6,7 @@
        2026: neither touches accuracy or the defence roll any more), Recovery shortens the rest after a real defeat;
    (5) the best lap at each station is kept, shown on its card, and survives a save;
    (6) a forecast changes nothing;
+   (8) stamina (polish sweep decision 27): full-speed time away is 2 hours at Athleticism 1 and 3 at 99, shown on the page;
    (7) the page shows the three courses and the three stats, locked stations say only their level, nothing is clipped. */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -121,6 +122,13 @@ const { chromium } = require('playwright');
     await p.evaluate(() => { DQ.advanceTime(DQ.act.dur); DQ.ui.render(true); });
     const card = await p.evaluate(() => document.querySelector('#view .illustrated-card.active').textContent.replace(/\s+/g, ' '));
     assert.match(card, /Course record \d+\.\d s/, 'the best time is on the card: ' + card);
+    const st = await p.evaluate(() => { const Q = DQ, D = Q.data, S = Q.S, xp0 = S.xp.athletics, out = {};
+      S.xp.athletics = 0; out.low = Q.offlineEff(48 * 3600e3) / 3600e3; out.lowText = Q.offlinePolicy();
+      S.xp.athletics = D.XPF[99]; out.high = Q.offlineEff(48 * 3600e3) / 3600e3; out.full = Q.offlineEff(3 * 3600e3) / 3600e3; out.highText = Q.offlinePolicy();
+      Q.ui.render(true); out.line = (document.querySelector('#view .ath-stamina') || {}).textContent || ''; S.xp.athletics = xp0; Q.ui.render(true); return out; });
+    assert.equal(st.low, 9, 'Athleticism 1: nine hours credited'); assert.match(st.lowText, /First 2 hours at full speed/);
+    assert.equal(st.high, 9.75, 'Athleticism 99: an hour more at full speed, out of the quarter-speed tail of a 24-hour absence'); assert.equal(st.full, 3, 'three hours away at 99 all count in full');
+    assert.match(st.highText, /First 3 hours at full speed/); assert.match(st.line, /Time away at full speed: 3 hours/, 'the page says so: ' + st.line);
     if (process.env.SHOT_DIR) await p.screenshot({ path: require('path').join(process.env.SHOT_DIR, 'athletics-1440x900.png') });
     assert.deepEqual(errors, []); console.log('PASS athletics');
   } finally { await b.close(); } })().catch(e => { console.error(e); process.exit(1); });

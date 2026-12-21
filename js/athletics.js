@@ -98,6 +98,9 @@ UI.B.athgives = (e, a) => set(e, Q.athShort(a));
 UI.B.athbest = (e, a) => set(e, Q.athBest(a) ? 'Course record ' + secs(Q.athBest(a)) : 'No lap yet');
 const statRow = (k, cur) => { const C = D.ATH[k];
   return `<span class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? `Attack speed +${Math.round((FX().speed || 0) * 1000) / 10}% a level.` : `Chance to shrug off a boss special +${Math.round((FX().dodge || 0) * 1000) / 10}% a level (mini-bosses and tower bosses too). It lands as an ordinary blow.`}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></span>`; };
+/* stamina (polish sweep decision 27, owner, 21 Dec 2026: "Longer full-speed time away"): the first stretch of time away
+   that runs at full speed grows from 2 hours to 3 by Athleticism 99 */
+Q.awayStamina = () => Q.skillUnlocked && Q.skillUnlocked('athletics') ? Math.round((Math.max(1, Math.min(99, Q.lvl('athletics'))) - 1) / 98 * 60) * 60000 : 0;
 UI.V.athletics = () => {
   if (!Q.skillUnlocked('athletics')) return UI.lockedPage('athletics');
   const act = Q.act && Q.act.kind === 'course' && row(Q.act.id);
@@ -107,7 +110,7 @@ UI.V.athletics = () => {
      stations, then the picked station; the scene only while a lap runs */
   const here = k => act && act.course === k;
   const nav = `<nav class="lr-cats panel ath-tabs" role="tablist" aria-label="Courses"><div class="phead"><h2>Gauntlet</h2></div>${STATS.map(k => { const K = D.ATH[k];
-    return `<button type="button" class="lr-cat ${k === tab ? 'on' : ''}" role="tab" aria-selected="${k === tab}" data-do="athtab" data-a="${k}"><span class="lr-c-name">${esc(K.name)}${here(k) ? '<i class="lr-dot" aria-label="Running here"></i>' : ''}</span>${statRow(k, tab)}</button>`; }).join('')}</nav>`;
+    return `<button type="button" class="lr-cat ${k === tab ? 'on' : ''}" role="tab" aria-selected="${k === tab}" data-do="athtab" data-a="${k}"><span class="lr-c-name">${esc(K.name)}${here(k) ? '<i class="lr-dot" aria-label="Running here"></i>' : ''}</span>${statRow(k, tab)}</button>`; }).join('')}<p class="ath-stamina" data-tip="text:Stamina grows with Athleticism: the first stretch of time away runs at full speed for 2 hours at level 1 and 3 hours at 99, then half speed and a quarter as before.">${ico('clock')}<span>Time away at full speed: <b>${esc(Q.awayFullText ? Q.awayFullText() : '2 hours')}</b></span></p></nav>`;
   const choices = C.rows.map(r => { const locked = L < r.lvl, best = Q.athBest(r.id);
     return { id: r.id, name: r.name, artKind: 'course', artId: r.id, yieldId: null, locked, blocked: locked, reason: locked ? `Needs Athleticism ${r.lvl}` : '', short: locked ? 'Lv ' + r.lvl : '',
       caption: best ? `Course record ${secs(best)}` : `Lv ${r.lvl} · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s`,
