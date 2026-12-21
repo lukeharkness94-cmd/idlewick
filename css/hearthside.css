@@ -8537,3 +8537,7 @@ html.calm .dk.lvl-pop,html.calm #combatnav .combat-entry.lvl-pop{animation:none}
 }
 /* Athleticism's stamina line under the courses (polish sweep decision 27) */
 @layer journal{:root .ath-stamina{display:flex;align-items:center;gap:8px;margin:12px 4px 4px;font-size:var(--fs-meta);line-height:var(--lh-snug)}:root .ath-stamina .ic{width:16px;height:16px;flex:none}}
+/* house safes (polish sweep decision 27): the safe beside the strongbox, and its line under the upgrades */
+.house-scene .hs-safe{left:calc(var(--x)*var(--hk)*1px);top:calc(var(--y)*var(--hk)*1px);width:calc(16px*var(--hk))!important;height:calc(16px*var(--hk))!important;z-index:1}
+@layer journal{:root .house-safe{margin-top:12px;padding-top:10px;border-top:1px solid rgba(40,48,56,.18)}:root .house-safe p{margin:4px 0 8px;font-size:var(--fs-body);line-height:var(--lh-body)}:root .house-safe.dim p,:root .house-safe.done p{margin-bottom:0}:root .house-safe.dim p{color:#4a525c}}
+@layer journal{:root .thief-bp{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:var(--fs-meta);line-height:var(--lh-snug)}:root .thief-bp .ic{width:16px;height:16px;flex:none}}
