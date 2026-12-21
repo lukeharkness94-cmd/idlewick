@@ -11927,7 +11927,7 @@ D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[
    Before-boss checklist matters. Each main boss scales its health (hp) and its hits (hit); on 13 Dec only health moved,
    since the strict food ladder had lifted every gate to 91-100%. Evidence: node scripts/sim-bosses.cjs, COUNTER=1 and
    COMPARE=1 (docs/combat-balance.md). Mini-bosses and towers are unchanged (towers scale from the unedged numbers). */
-D.BOSS_EDGE={grubnash:{hp:3.5,hit:1},oldtusk:{hp:2.3,hit:1.25},barnacle:{hp:1.3,hit:1.5},frostmaw:{hp:1.07,hit:1.05},morwenna:{hp:1.9,hit:1.28},pyrrhax:{hp:1.05,hit:1.25},zephyrion:{hp:1.4,hit:1.18},hollowking:{hp:1.14,hit:1.06}};
+D.BOSS_EDGE={grubnash:{hp:3.5,hit:1},oldtusk:{hp:2.3,hit:1.25},barnacle:{hp:1.3,hit:1.5},frostmaw:{hp:1.07,hit:1.05},morwenna:{hp:1.9,hit:1.28},pyrrhax:{hp:1.075,hit:1.25},zephyrion:{hp:1.37,hit:1.18},hollowking:{hp:1.14,hit:1.06}};
 /* Zephyrion comes down with Skyreach (creature_roster.js D.LATE_SHIFT, 21 Dec 2026) before its edge is applied */
 (D.shiftFoe||(()=>{}))(D.MON.zephyrion,(D.LATE_SHIFT||{}).skyreach||0);
 for(const [id,e] of Object.entries(D.BOSS_EDGE)){const m=D.MON[id];if(!m||m.edged)continue;m.edged=true;m.unedged={hp:m.hp,max:m.max};/* towers scale from these, so the edge stays on the road boss */m.hp=Math.round(m.hp*e.hp);m.max=Math.max(1,Math.round(m.max*e.hit));}

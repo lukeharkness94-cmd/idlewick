@@ -32,8 +32,8 @@ the sim's Grubnash hero combat 11.
 **Late gates respaced (21 Dec 2026, polish sweep decision 28).** Pyrrhax's gate is 80 (was 85) and Zephyrion's 90
 (was 95); the Hollow King stays at 97. Skyreach's and the Hollow Crown's creatures, Skyreach's two mini-bosses and
 Zephyrion are drawn 5 levels lower (`D.LATE_SHIFT`, `D.shiftFoe` in js/creature_roster.js), their stats moved along
-the roster's level table. Edges retuned at the new gates with `REPS=16` (384 fights): Pyrrhax 1.05 / 1.25, Zephyrion
-1.4 / 1.18. Plain hero at the gate: Pyrrhax and Zephyrion about 70%, the Hollow King 71%, Morwenna (unchanged) 66%.
+the roster's level table. Edges retuned at the new gates with `REPS=16` (384 fights): Pyrrhax 1.075 / 1.25, Zephyrion
+1.37 / 1.18. Plain hero at the gate over the last two runs: Pyrrhax 70% and 66%, Zephyrion 64% (at 1.4) and 71%, the Hollow King 69% and 70%, Morwenna (unchanged) 72% and 69%.
 The table below is the earlier tuning.
 
 | Boss | Edge before (hp × / hit ×) | Edge after |
