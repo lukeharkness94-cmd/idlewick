@@ -1,3 +1,5 @@
+
+**Step 7, decision 27 (21 Dec 2026).** Late rewards for four skills. Thieving: a town’s first heist opening keeps its house-safe blueprint; fitted, the strongbox holds 12 more hours. Exploration: 300 observations in a town double its spots’ rare-curio odds. Athleticism: full-speed time away grows from 2 hours to 3 at 99. Sailing: the four late voyages each bring one island material found nowhere else, asked for by Masterwork II and III and by the fountain and market roof. Tests: house-safes, chart-odds, athletics, island-mats.
 # Polish sweep, 19 Dec 2026
 
 The owner asked for a whole-game pass with one aim: make Idlewick feel as if a seasoned studio built it. The first two
