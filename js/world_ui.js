@@ -5,6 +5,7 @@ const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q
 /* ---------- Museum: wings as rows of picture tiles; a finished wing shows its bonus as earned ---------- */
 const art = (e, known) => { try { if (e.mon) return Q.monSprite(D.MON[e.mon], 48, known ? '' : 'sil'); if (e.pet) return known ? (e.evolved && Q.pixelArt && Q.pixelArt.hasCreature('evolved:' + e.pet) ? Q.artImage('creature', 'evolved:' + e.pet, 48, '', e.name) : Q.petSprite(D.PET[e.pet], 48)) : `<span class="col-unk">${Q.eggImg ? Q.eggImg(e.pet, 48) : ''}</span>`; if (e.item) return `<span class="activity-item-art ${known ? '' : 'blackout'}" style="--art-size:32px">${Q.itemIco(D.ITEMS[e.item])}</span>`; } catch (x) {} return `<span class="mu-ic ${known ? '' : 'unk'}">${ico(e.ic || 'star')}</span>`; };
 UI.museumSel = null;
+UI.museumAll = new Set();
 /* what you could add next and how (check-in plan item 5, 7 Dec 2026): read from the save, never naming a creature you
    have not met; d is how far off it is, so the nearest three lead. Curiosities come only from events, so they never do. */
 const nextHow = (e, w) => { try {
@@ -26,10 +27,17 @@ UI.V.museum = () => { if (!Q.museumProgress) return ''; Q.museumScan({ quiet: tr
   const rank = e => Q.museumHas(e.key) ? 0 : nextKey.has(e.key) ? 1 : 2;
   let sel = null; for (const p of P) for (const e of p.list) if (e.key === UI.museumSel) sel = { e, p };
   const wings = P.map(p => `<section class="mu-wing ${p.done ? 'done' : ''}"><div class="mu-head"><h3>${esc(p.wing.name)}</h3><span class="mono">${p.got} / ${p.total}</span><span class="bar"><i style="width:${p.total ? p.got / p.total * 100 : 0}%"></i></span><span class="tag ${p.done ? 'ok' : ''}" data-tip="text:Permanent bonus for completing this wing">${p.done ? '✓ ' : ''}${esc(p.wing.gives)}</span></div>
-    <div class="mu-tiles">${p.list.map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([e]) => { const k = Q.museumHas(e.key), n = nextKey.get(e.key); return `<button class="mu-t ${k ? 'on' : ''} ${n ? 'next' : ''} ${sel && sel.e.key === e.key ? 'sel' : ''}" data-do="museumpick" data-a="${esc(e.key)}" aria-label="${k ? esc(e.name) : n ? esc('Next: ' + n.how) : 'Not found yet'}"${n ? ` data-tip="text:${esc(n.how)}"` : ''}>${art(e, k)}</button>`; }).join('')}</div></section>`).join('');
+    <div class="mu-tiles">${(() => { const all = UI.museumAll.has(p.wing.id), sorted = p.list.map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([e]) => e);
+      const shown = all ? sorted : sorted.filter(e => rank(e) < 2 || sel && sel.e.key === e.key), rest = sorted.filter(e => !shown.includes(e));
+      const tile = e => { const k = Q.museumHas(e.key), n = nextKey.get(e.key); return `<button class="mu-t ${k ? 'on' : ''} ${n ? 'next' : ''} ${sel && sel.e.key === e.key ? 'sel' : ''}" data-do="museumpick" data-a="${esc(e.key)}" aria-label="${k ? esc(e.name) : n ? esc('Next: ' + n.how) : 'Not found yet'}"${n ? ` data-tip="text:${esc(n.how)}"` : ''}>${art(e, k)}</button>`; };
+      /* what is still to find folds into one strip (owner, 21 Dec 2026, polish sweep: "Fold the unfound") */
+      const strip = rest.length ? `<div class="mu-rest"><span class="mu-rest-strip" aria-hidden="true">${rest.slice(0, 10).map(e => `<span>${art(e, false)}</span>`).join('')}</span><span class="mu-rest-txt"><b>${fmt(rest.length)} still to find</b><button type="button" class="mu-rest-more" data-do="museumall" data-a="${esc(p.wing.id)}">Show all</button></span></div>`
+        : all && p.total - p.got > 0 ? `<button type="button" class="mu-rest-more mu-rest-less" data-do="museumall" data-a="${esc(p.wing.id)}">Show fewer</button>` : '';
+      return shown.map(tile).join('') + strip; })()}</div></section>`).join('');
   const card = sel ? (() => { const k = Q.museumHas(sel.e.key), when = (S().museum.got || {})[sel.e.key], h = !k && nextHow(sel.e, sel.p.wing); return `<aside class="panel mu-card"><span class="mu-big">${art(sel.e, k)}</span><span class="k">${esc(sel.p.wing.name)}</span><h2>${esc(shownName(sel.e, sel.p.wing, k))}</h2><p>${k ? esc(sel.e.text || '') : h ? esc(h.how) : 'Not found yet.'}</p>${k && when > 1e11 ? `<small class="dim">Added ${new Date(when).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>` : ''}</aside>`; })()
     : `<aside class="panel mu-card"><span class="k">Museum · ${tot} of ${all}</span><h2>Next to find</h2>${next.length ? `<div class="mu-next">${next.map(n => `<button class="mu-next-row" data-do="museumpick" data-a="${esc(n.e.key)}"><span class="mu-next-art">${art(n.e, false)}</span><span><b>${esc(shownName(n.e, n.p.wing, false))}</b><small>${esc(n.how)}</small></span></button>`).join('')}</div>` : `<p>Keep exploring: new things turn up as you go.</p>`}</aside>`;
   return `<div class="museum"><section class="panel mu-main">${wings}</section>${card}</div>`; };
+UI.DO.museumall = w => { if (UI.museumAll.has(w)) UI.museumAll.delete(w); else UI.museumAll.add(w); UI.render(false); };
 UI.DO.museumpick = a => { UI.museumSel = UI.museumSel === a ? null : a; UI.render(false); };
 /* ---------- world events (owner, 26 Nov 2026): a new event opens full-screen in the away-encounter scene
    (player_feedback.js, UI.DO.openevent); Decide later or Escape leaves it waiting in Activity. Under #worldcard only

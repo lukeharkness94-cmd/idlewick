@@ -272,25 +272,38 @@
       const p = L.p, f = fittedOf(id, L.i);
       return `<button type="button" class="ys-hit ${sel === L.i ? 'on' : ''}" data-do="yardpart" data-a="${L.i}" aria-pressed="${sel === L.i}" aria-label="${Q.esc(`${p.name}: ${f} of ${p.count} fitted`)}"
         style="left:${(bx.x * 100).toFixed(2)}%;top:${(bx.y * 100).toFixed(2)}%;width:${(bx.w * 100).toFixed(2)}%;height:${(bx.h * 100).toFixed(2)}%"><span>${Q.esc(p.name)}</span></button>`; }).join('');
-    return `<div class="yard-slip" ${b ? 'data-build="1"' : ''}><div class="ys-pic" style="width:${W}px;height:${H}px">${img(cradle.toDataURL(), 'ys-cradle')}${img(shadowUrl.get(skey), 'ys-shadow')}${pics}${b ? '' : hits}</div></div>`;
+    const land = Q.districtUrl ? Q.districtUrl('saltmere', 'sail', 'sailing') : '';
+    return `<div class="yard-slip ${land ? 'harbour' : ''}" ${b ? 'data-build="1"' : ''}${land ? ` style="--harbour:url('${land}')"` : ''}><div class="ys-pic" style="width:${W}px;height:${H}px">${img(cradle.toDataURL(), 'ys-cradle')}${img(shadowUrl.get(skey), 'ys-shadow')}${pics}${b ? '' : hits}</div></div>`;
   }
+  /* the parts card (owner, 21 Dec 2026, polish sweep: "Harbour + checklist"): every part listed at once with its
+     material and how much is fitted, the picked one's materials (each the route to its source) and one Fit button */
   function partCard(id) {
-    const parts = partsFor(id), sel = Math.min(UI.tab.shipyardPart || 0, parts.length - 1), lock = lvlLine(id), own = Q.have(id);
-    const tabs = parts.map((p, i) => { const done = fittedOf(id, i) >= p.count;
-      return `<button type="button" role="tab" class="forge-tab ${sel === i ? 'on' : ''}" aria-selected="${sel === i}" data-do="yardpart" data-a="${i}">${Q.esc(p.name)}${done ? ' ✓' : ''}</button>`; }).join('');
+    const parts = partsFor(id), sel = Math.min(UI.tab.shipyardPart || 0, parts.length - 1), lock = lvlLine(id), own = Q.have(id), name = boatFor(id)[1];
+    const nDone = parts.filter((p, i) => fittedOf(id, i) >= p.count).length;
+    const list = parts.map((p, i) => { const f = fittedOf(id, i), done = f >= p.count, it = D.ITEMS[p.item];
+      return `<button type="button" class="yard-part ${sel === i ? 'on' : ''} ${done ? 'done' : ''}" data-do="yardpart" data-a="${i}" aria-pressed="${sel === i}">
+        <span class="yard-part-pic">${Q.itemIco(it)}</span><span class="yard-part-txt"><b>${Q.esc(p.name)}${done ? ` ${Q.ico ? Q.ico('check') : '✓'}` : ''}</b><small>${p.count} ${Q.esc(p.count === 1 ? it.name.toLowerCase() : (Q.plural || (n => n))(it.name).toLowerCase())} · ${f} / ${p.count} fitted</small></span><span class="bar"><i style="width:${Math.round(f / p.count * 100)}%"></i></span></button>`; }).join('');
     const p = parts[sel], fitted = fittedOf(id, sel), left = p.count - fitted;
-    const rows = options(p.item).map((o, j) => { const it = D.ITEMS[o]; if (!it) return ''; const have = Q.have(o), reach = Q.sourceReach ? Q.sourceReach(o) : null;
+    const rows = left ? options(p.item).map((o, j) => { const it = D.ITEMS[o]; if (!it) return ''; const have = Q.have(o), reach = Q.sourceReach ? Q.sourceReach(o) : null;
       if (j && !have && !Q.itemDiscovered?.(o)) return '';
-      const st = !left ? { ok: true, text: '' } : have >= left ? { ok: true, text: `You have enough (${Q.fmt(have)})` } : { ok: false, text: `Need ${Q.fmt(left - have)} more${have ? ` (${Q.fmt(have)} held)` : ''}` };
-      const pic = `<span class="forge-opt-pic">${Q.itemIco(it)}</span>`, txt = `<span class="forge-opt-txt"><b>${Q.esc(it.name)}${j ? ' <small>counts too</small>' : ''}</b>${st.text ? `<small class="${st.ok ? 'ok' : 'no'}">${Q.esc(st.text)}</small>` : ''}${left && have < left && reach && !reach.ok ? `<small>${Q.esc(reach.lock)}</small>` : ''}</span>`;
+      const st = have >= left ? { ok: true, text: `You have enough (${Q.fmt(have)})` } : { ok: false, text: `Need ${Q.fmt(left - have)} more${have ? ` (${Q.fmt(have)} held)` : ''}` };
+      const pic = `<span class="forge-opt-pic">${Q.itemIco(it)}</span>`, txt = `<span class="forge-opt-txt"><b>${Q.esc(it.name)}${j ? ' <small>counts too</small>' : ''}</b><small class="${st.ok ? 'ok' : 'no'}">${Q.esc(st.text)}</small>${have < left && reach && !reach.ok ? `<small>${Q.esc(reach.lock)}</small>` : ''}</span>`;
       const line = reach ? `${it.name}: ${reach.ok ? reach.how + '. Click to go there.' : reach.lock + '.'}` : it.name;
-      return left && reach && reach.ok ? `<button type="button" class="forge-opt nt-go" data-do="route" data-a="${o}" data-tip="text:${Q.esc(line)}" aria-label="${Q.esc(line)}">${pic}${txt}</button>`
-        : `<span class="forge-opt" data-tip="text:${Q.esc(line)}">${pic}${txt}</span>`; }).join('');
+      return reach && reach.ok ? `<button type="button" class="forge-opt nt-go" data-do="route" data-a="${o}" data-tip="text:${Q.esc(line)}" aria-label="${Q.esc(line)}">${pic}${txt}</button>`
+        : `<span class="forge-opt" data-tip="text:${Q.esc(line)}">${pic}${txt}</span>`; }).join('') : '';
     const avail = own || lock ? 0 : Math.min(left, held(p.item)), unit = (Q.plural || (n => n))(D.ITEMS[p.item].name).toLowerCase();
     const go = own ? `<span class="yard-done">Moored at Saltmere</span>` : !left ? ''
       : `<button type="button" class="btn ${avail ? 'primary' : ''} forge-go" data-do="yardfit" data-a="${id}" data-b="${sel}" ${avail ? '' : 'aria-disabled="true"'}>${lock ? Q.esc(`Needs Sailing ${needLvl(id)}`) : avail ? `Fit ${avail} ${Q.esc(avail === 1 ? D.ITEMS[p.item].name.toLowerCase() : unit)}` : `Fit ${Q.esc(p.name.toLowerCase())}`}</button>`;
-    return `<aside class="forge-picker yard-picker" aria-label="Parts"><div class="forge-tabs" role="tablist">${tabs}</div>
-      <p class="yard-count"><b>${Q.esc(p.name)}</b> ${fitted} / ${p.count} fitted</p><div class="forge-opts">${rows}</div>${go ? `<div class="yard-fit">${go}</div>` : ''}</aside>`;
+    return `<aside class="forge-picker yard-picker" aria-label="Parts"><p class="yard-k">The ${Q.esc(name.toLowerCase())} · ${nDone} of ${parts.length} parts fitted</p><div class="yard-parts">${list}</div>
+      ${rows ? `<p class="yard-k">${Q.esc(p.name)}: what it takes</p><div class="forge-opts">${rows}</div>` : ''}${go ? `<div class="yard-fit">${go}</div>` : ''}</aside>`;
+  }
+  /* where the picked ship sails: each voyage's level, time, a line and its haul (a haul not found yet stays ?) */
+  function voyages(sel) {
+    const own = Q.have(sel[0]), list = D.VOYAGES.filter(v => v.boat === sel[2]);
+    const sec = ms => { const s = Math.round(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)}m${s % 60 ? ' ' + (s % 60) + 's' : ''}` : `${s}s`; };
+    const cards = list.map(v => `<div class="yard-voy"><span class="yard-voy-txt"><b>${Q.esc(v.name)}</b><small>Sailing ${v.lvl} · ${sec(v.t)}</small></span><span class="yard-loot">${v.loot.map(([k]) => { const it = D.ITEMS[k], seen = !Q.itemDiscovered || Q.itemDiscovered(k);
+        return seen ? `<span class="yard-li">${Q.itemIco(it)}</span>` : `<span class="yard-li unk" data-tip="text:Not found yet" aria-label="Not found yet">?</span>`; }).join('')}</span><small class="yard-voy-line">${Q.esc(v.blurb)}</small></div>`).join('');
+    return `<section class="yard-where" aria-label="${own ? 'Sails to' : 'Where it sails'}"><p class="yard-k">${own ? 'Sails to' : 'Where it sails'}</p><div class="yard-voys">${cards}</div></section>`;
   }
   function shipyard() {
     const selected = boatFor(UI.tab.shipyardHull) || D.BOATS.find(([id]) => !Q.have(id)) || D.BOATS[0], id = selected[0], name = selected[1];
@@ -300,12 +313,11 @@
         <span><b>${st.lock ? `${Q.ico ? Q.ico('lock') : ''} ` : ''}${Q.esc(label)}</b><small class="${st.ok ? 'ok' : st.lock ? 'no' : ''}">${Q.esc(st.text)}</small></span></button>`; }).join('');
     const lock = lvlLine(id), need = needLvl(id), now = Q.lvl('sailing');
     const gate = lock ? `<div class="yard-gate"><span>${Q.ico ? Q.ico('lock') : ''} ${Q.esc(lock)}</span><span class="bar"><i style="width:${Math.round(Math.min(1, now / need) * 100)}%"></i></span></div>` : '';
-    const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => `<b>${Q.esc(v.name)}</b>`).join(' · ');
     return `<div class="activity-workspace yard-flow"><section class="panel forge-kinds yard-ships" aria-label="Ships"><div class="phead"><h2>Ships</h2></div><div class="forge-kind-list">${list}</div>
         <button class="btn yard-miles" data-do="perktrack" data-a="sailing">Sailing milestones</button></section>
       <section class="panel forge-bench yard-bench" aria-label="Slipway"><div class="phead"><h2>${Q.esc(name)}</h2></div>${gate}
         <div class="forge-main">${slipway(id)}${partCard(id)}</div>
-        <p class="yard-opens">${Q.have(id) ? 'Sails to' : 'Opens voyages to'}: ${destinations}</p>${harbourServices(id)}</section></div>`;
+        ${voyages(selected)}${harbourServices(id)}</section></div>`;
   }
   /* the build: the game saves first, then the fitted part fills in over about 3 s with its work sound; a click hurries
      it; calm and reduced motion show it fitted at once. Nothing here is saved. */

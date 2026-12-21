@@ -435,7 +435,7 @@ dated line to the history file.
   blinks, polishes a mug or glances, nods at a purchase and waves at a sale. Quest givers' portraits (`img[data-folk]`,
   frames from `DQ.folkFrameUrl`) blink and breathe, and look expectant while a quest of theirs is ready. The field
   guide's selected entry: a met creature breathes and hops, a fish sways, a tree rustles, ore glints; a locked entry
-  never moves (`LIFE.guideLife`). The Collection and the Museum: one found thing at a time glints. The Museum lists found things first, then the next three you could add (tinted, with how, in the side panel), then silhouettes; Collection rows go nearest completion first (check-in plan, 7 Dec 2026). Skill levels: maxed
+  never moves (`LIFE.guideLife`). The Collection and the Museum: one found thing at a time glints. The Museum lists found things first, then the next three you could add (tinted, with how, in the side panel), then one strip per wing of a few dark silhouettes, "N still to find" and Show all (owner, 21 Dec 2026); Collection rows go nearest completion first (check-in plan, 7 Dec 2026). Skill levels: maxed
   bars shimmer (CSS). There is no sound. Everything runs on one `DQ.frame` subscriber that lets go when nothing lives,
   looks the page over after a redraw and every `T.rescan` seconds (never every frame), skips what is off screen
   (IntersectionObserver) and stops while hidden; its own seeded hash, never Math.random or the save; calm and reduced
@@ -588,7 +588,7 @@ dated line to the history file.
   fourth column only while that recipe is being made. Every skill page reads the same way (owner, 11 Dec 2026: "a
   left-to-right ethos of clicking. Things only open on the right-hand side as you select them"; 13 Dec: the last pages):
   the gathering lists (`UI.LR_LIST`), the recipe skills with Enchanting's Inscribe & infuse (`LR_RECIPES`), Scholarship
-  (tiers with the study slots under them, that tier's studies, the picked study's detail and Start; js/research.js),
+  (tiers, that tier's studies, then the picked study's detail with its emblem at 2×, Start and what it leads to (??? while locked), and the study slots as a row of cards under it; owner, 21 Dec 2026; js/research.js),
   Enchanting's equipment (the worn gear, the picked piece's next rank, inscriptions and refits, the picked one's cost
   and button; js/skill_expansion.js) and the farm (a click picks a plot, which says its state; its picture, state and
   one action head the right-hand column under the farm scene, above the seeds; phones keep a click that acts;
@@ -1091,9 +1091,9 @@ dated line to the history file.
   a whole boat and every route to a boat opens its hull there. **The ship screen reads like the forge** (owner, 20 Dec
   2026): the hulls in a column, each saying its Sailing level with a lock and "N to go" until reached (skiff 1, cog 25,
   sloop 45, caravel 65, galleon 85; `D.BOATS` index 3, `DQ.shipLevel`), and no part is fitted before it; the chosen
-  ship drawn large on its slipway (`js/pixel_ships.js`), each part a shadow until fitted and filling in as its pieces
-  go on; a click on a part picks it, a card beside it lists its materials (green enough, red short, each the route to
-  its source) and one Fit button. Fitting saves first, then the part builds over about 3 s with its sound (a click
+  ship drawn large on its slipway against Saltmere's harbour (`js/pixel_ships.js`), each part a pale ghost until fitted and filling in as its pieces
+  go on; beside it every part is listed with its material and how much is fitted, a click on a part (there or on the ship) picks it, the picked part's materials follow (green enough, red short, each the route to
+  its source) and one Fit button; under it, where the ship sails: each voyage's level, time, line and haul (? until found; owner, 21 Dec 2026). Fitting saves first, then the part builds over about 3 s with its sound (a click
   hurries it; finished at once under calm and reduced motion). A voyage's default is the ship's last order, type and
   destination (`S.shipLast`, `DQ.voyageDefault`); before any, a trading run to the nearest island. Departures, the queue
   and time away use it, and a hero with only the skiff who always takes the default still levels Sailing to 99.

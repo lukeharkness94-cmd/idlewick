@@ -454,6 +454,31 @@
 :root:root .rewards .rw,:root:root .lootrow.coins{background:var(--gold-fill)!important;color:var(--gold-ink)!important}
 :root:root .h-coin b{color:var(--gold-coin)!important}
 }
+/* Scholarship's desk (owner, 21 Dec 2026, polish sweep: "Big emblem, leads to, slot desk"): the picked study with its
+   emblem at 2x and what it leads to, then the study slots as a full-width row of cards under it */
+@layer rollout{:root:root:root:root #view>.lr-study>.study-desk{display:flex!important;flex-direction:column!important;gap:12px!important;align-content:normal!important}
+:root:root:root:root #view>.lr-study .study-desk>.study-stage{flex:0 0 auto!important}
+:root:root:root:root #view .lr-study .study-portrait{width:152px!important;height:152px!important;flex:0 0 152px!important;display:grid!important;place-items:center!important;border-radius:12px!important;background:var(--slot)!important}
+:root:root:root:root #view .lr-study .study-portrait img{width:128px!important;height:128px!important;max-width:none!important}
+:root:root:root:root #view .lr-study .study-next{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+:root:root:root:root #view .lr-study .study-next-row{display:flex;flex-wrap:wrap;gap:12px;padding:0 4px 6px}
+:root:root:root:root #view .lr-study .study-next-card{display:flex!important;align-items:center!important;gap:12px!important;padding:8px 14px 8px 8px!important;min-height:0!important;text-align:left!important;border:0!important;border-radius:8px!important;background:var(--card)!important;color:var(--ink)!important;box-shadow:0 3px 0 var(--card-edge),var(--card-soft)!important}
+:root:root:root:root #view .lr-study .study-next-card.locked{background:#e3e6e8!important;box-shadow:inset 0 0 0 1px #b9bfc5!important}
+:root:root:root:root #view .lr-study .study-next-pic img{width:64px;height:64px}
+:root:root:root:root #view .lr-study .study-next-card b{display:block;font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
+:root:root:root:root #view .lr-study .study-next-card small{display:block;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:#4a5560}
+:root:root:root:root #view .study-desk>.study-slots{display:flex!important;flex-direction:column!important;gap:10px!important;padding:16px 18px!important;align-self:stretch!important}
+:root:root:root:root #view .study-desk .study-slot-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+:root:root:root:root #view .lr-study .study-slot{display:grid!important;grid-template-columns:64px minmax(0,1fr) auto!important;grid-template-areas:"p n n" "p b t"!important;gap:4px 12px!important;align-items:center!important;padding:10px 12px!important;min-height:84px!important}
+:root:root:root:root #view .lr-study .study-slot>.study-slot-pic{grid-area:p}
+:root:root:root:root #view .lr-study .study-slot-pic img{width:64px;height:64px}
+:root:root:root:root #view .lr-study .study-slot.empty{display:grid!important;grid-template-areas:"p n" "p t"!important;grid-template-columns:64px minmax(0,1fr)!important;border:0!important;background:var(--ground)!important;box-shadow:none!important;color:var(--ink)!important}
+:root:root:root:root #view .lr-study .study-slot.empty .study-slot-pic img{filter:grayscale(1);opacity:.4}
+:root:root:root:root #view .lr-study .study-slot.empty>b{grid-area:n;font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
+:root:root:root:root #view .lr-study .study-slot.empty>small{grid-area:t;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:#4a5560}}
+/* the Museum's strip of things still to find: dark silhouettes only, never their colours */
+@layer rollout{:root:root:root:root #view .mu-rest-strip :is(img,canvas,svg,.item-art){width:36px!important;height:36px!important;filter:brightness(0)!important;opacity:.5!important}
+:root:root:root:root #view .mu-rest-strip .mu-ic{opacity:1!important;filter:brightness(0) opacity(.5)!important}}
 </style>
 <style>/* Project Tracker (owner, 14 Dec 2026: the approved Project Tracker; js/project_tracker.js). Loaded first so its layer,
    declared before every other, wins the important rules. html[data-project-tracker] is set throughout, pinned or not. */
@@ -9807,7 +9832,32 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .yard-done{font:var(--fw-regular) var(--fs-label)/var(--lh-snug) var(--f-body);color:#245a1e}
 #view .yard-gate{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;background:#f3e3d6;color:#7a2a1e;font:var(--fw-regular) var(--fs-label)/var(--lh-snug) var(--f-body)}
 #view .yard-gate .bar{flex:0 0 200px}
-#view .yard-opens{margin:0;font-size:var(--fs-body)}
+/* the ship screen fills out (owner, 21 Dec 2026, polish sweep: "Harbour + checklist"): the slipway stands on Saltmere's
+   harbour with the unbuilt ship a pale ghost, every part listed beside it, and where the ship sails under it */
+#view .yard-slip.harbour{background:var(--harbour) center bottom/cover no-repeat;image-rendering:pixelated;box-shadow:inset 0 0 0 1px #8a9098}
+#view .yard-slip.harbour .ys-shadow{filter:brightness(0) invert(1);opacity:.55}
+#view .yard-k{margin:0;font:var(--fw-strong) var(--fs-tag)/var(--lh-tight) var(--f-body);letter-spacing:var(--ls-caps);text-transform:uppercase;color:#4a5560}
+#view .yard-picker{display:flex;flex-direction:column;gap:10px}
+#view .yard-parts{display:flex;flex-direction:column;gap:8px;padding:0 4px 6px}
+#view .yard-part{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto 8px;gap:4px 12px;align-items:center;width:100%;padding:8px 12px 10px 8px;text-align:left;border:0;border-radius:8px;background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--card-edge),var(--card-soft);cursor:var(--cur-hand,pointer)}
+#view .yard-part.on{background:var(--nav-on);box-shadow:inset 0 0 0 2px #3e5a73,0 3px 0 var(--card-edge)}
+#view .yard-part-pic{grid-row:1/3;display:grid;place-items:center;width:64px;height:64px;border-radius:8px;background:var(--slot)}
+#view .yard-part-pic img{width:48px;height:48px}
+#view .yard-part-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+#view .yard-part-txt b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
+#view .yard-part-txt small{font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:#3d4650}
+#view .yard-part .bar{height:8px}
+#view .yard-part.done .yard-part-txt b{color:#245a1e}
+#view .yard-where{display:flex;flex-direction:column;gap:10px}
+#view .yard-voys{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;padding:0 4px 6px}
+#view .yard-voy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:12px 14px;border-radius:8px;background:var(--card);box-shadow:0 3px 0 var(--card-edge),var(--card-soft)}
+#view .yard-voy-txt{display:flex;flex-direction:column;gap:2px}
+#view .yard-voy-txt b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
+#view .yard-voy small{font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:#3d4650}
+#view .yard-voy-line{grid-column:1/3}
+#view .yard-loot{display:flex;gap:6px}
+#view .yard-li{display:grid;place-items:center;width:40px;height:40px;border-radius:6px;background:var(--slot);font:var(--fw-strong) var(--fs-label)/1 var(--f-body);color:#5d666f}
+#view .yard-li img{width:32px;height:32px}
 
 /* ---- formerly css/feedback.css ---- */
 /* Feedback where it belongs (owner, 18 Dec 2026, Pass 1 of the desktop interaction and copy review).
@@ -9844,6 +9894,14 @@ html.calm #view .forge-rig.strike{animation:none}
 .dk.lvl-pop [data-b^="lvl:"],#combatnav .combat-entry.lvl-pop .combat-menu-level{animation:none}
 html.calm .dk.lvl-pop,html.calm #combatnav .combat-entry.lvl-pop{animation:none}
 @media (prefers-reduced-motion:reduce){.dk.lvl-pop,#combatnav .combat-entry.lvl-pop{animation:none}}
+/* the Museum folds what is still to find (owner, 21 Dec 2026, polish sweep: "Fold the unfound"): found things and the
+   next few you could add, then one strip of silhouettes with the count and Show all */
+#view .mu-tiles{display:flex;flex-wrap:wrap;align-items:center}
+#view .mu-rest{display:flex;align-items:center;gap:14px;padding:6px 14px 6px 8px;border-radius:8px;background:#c3c8cc}
+#view .mu-rest-strip{display:flex;gap:2px}
+#view .mu-rest-strip>span{display:grid;place-items:center;width:40px;height:40px;overflow:hidden}
+#view .mu-rest-txt{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#view .mu-rest-txt b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body);color:#2b3238}
 </style>
 
 </head>
@@ -32295,12 +32353,20 @@ const studyDetail = t => {
   const label = st === 'done' ? 'Studied' : st === 'active' ? 'Studying' : st === 'locked' ? 'Locked' : `Start · ${dur(t.mins)}`;
   const note = st === 'locked' ? `<p class="locked-why">${ico('lock')} ${esc(why)}</p>` : st === 'open' && !slotFree() ? '<p class="bad">Every study slot is busy.</p>' : '';
   const bar = st === 'active' ? `<span class="bar prog activity-progress"><i data-b="rbar:${t.id}"></i></span><small class="mono study-left" data-b="rleft:${t.id}"></small>` : '';
-  return `<section class="panel activity-stage study-stage" style="--c:${BR[t.br][1]}"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="lr-portrait ${why ? 'blackout' : ''}" aria-hidden="true">${studyArt(t)}</div><h2>${why ? '???' : esc(t.name)}</h2></div></div><div class="activity-detail"><div class="task-summary">${why ? '' : `<p class="study-benefit">${esc(t.desc)}</p>`}<p class="activity-metrics">+${fmt(Math.round(DQ.researchXp(t) * DQ.xpMult('research')))} Scholarship XP · ${dur(t.mins)}</p>${st === 'done' || st === 'active' ? '' : `<div class="recipe-ingredients">${Object.entries(t.cost).map(([k, n]) => UI.needTile(k, n, { live: true })).join('')}</div>`}${note}</div>${bar}<div class="activity-actions"><button class="btn primary task-primary" data-do="rstart" data-a="${t.id}" ${can ? '' : 'disabled'}>${label}</button></div></div></div></section>`;
+  return `<section class="panel activity-stage study-stage" style="--c:${BR[t.br][1]}"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="lr-portrait study-portrait ${why ? 'blackout' : ''}" aria-hidden="true">${DQ.artImage('skill', BR_ART[t.br] || 'research', 128)}</div><h2>${why ? '???' : esc(t.name)}</h2></div></div><div class="activity-detail"><div class="task-summary">${why ? '' : `<p class="study-benefit">${esc(t.desc)}</p>`}<p class="activity-metrics">+${fmt(Math.round(DQ.researchXp(t) * DQ.xpMult('research')))} Scholarship XP · ${dur(t.mins)}</p>${st === 'done' || st === 'active' ? '' : `<div class="recipe-ingredients">${Object.entries(t.cost).map(([k, n]) => UI.needTile(k, n, { live: true })).join('')}</div>`}${note}</div>${bar}<div class="activity-actions"><button class="btn primary task-primary" data-do="rstart" data-a="${t.id}" ${can ? '' : 'disabled'}>${label}</button></div>${why ? '' : studyLeads(t)}</div></div></section>`;
+};
+/* what the picked study leads to (owner, 21 Dec 2026, polish sweep): the studies that need it, ??? while still locked */
+const studyLeads = t => {
+  const leads = D.TECHS.filter(x => (x.req || []).includes(t.id));
+  if (!leads.length) return '';
+  return `<div class="study-next"><span class="lr-label">Leads to</span><div class="study-next-row">${leads.map(x => { const lock = studyState(x) === 'locked';
+    return `<button type="button" class="study-next-card ${lock ? 'locked' : ''}" data-do="researchpick" data-a="${x.id}"${lock ? ` data-tip="text:${esc(DQ.techReason(x))}"` : ''}><span class="study-next-pic ${lock ? 'blackout' : ''}" aria-hidden="true">${studyArt(x)}</span><span><b>${lock ? '???' : esc(x.name)}</b><small>Tier ${ROMAN[x.tier]} · Scholarship ${D.SCHOLAR_TIER[x.tier]}</small></span></button>`; }).join('')}</div></div>`;
 };
 const studySlots = () => {
   const slots = DQ.researchSlots(), A = R().active;
-  return `<div class="lr-sum study-slots" id="active-research"><span class="lr-label">Study slots · ${A.length} / ${slots}</span>${Array.from({ length: slots }, (_, i) => { const a = A[i], t = a && D.TECH[a.id];
-    return t ? `<button type="button" class="study-slot" data-do="researchpick" data-a="${t.id}" style="--c:${BR[t.br][1]}"><b>${esc(t.name)}</b><span class="bar"><i data-b="rbar:${t.id}"></i></span><small class="mono" data-b="rleft:${t.id}"></small></button>` : `<span class="study-slot empty">Free</span>`; }).join('')}</div>`;
+  /* the desk under the picked study (owner, 21 Dec 2026, polish sweep): one card a slot, a study's picture and its time left */
+  return `<div class="lr-sum study-slots" id="active-research"><span class="lr-label">Study slots · ${A.length} of ${slots} in use</span><div class="study-slot-row">${Array.from({ length: slots }, (_, i) => { const a = A[i], t = a && D.TECH[a.id];
+    return t ? `<button type="button" class="study-slot" data-do="researchpick" data-a="${t.id}" style="--c:${BR[t.br][1]}"><span class="study-slot-pic">${studyArt(t)}</span><b>${esc(t.name)}</b><span class="bar"><i data-b="rbar:${t.id}"></i></span><small class="mono" data-b="rleft:${t.id}"></small></button>` : `<span class="study-slot empty"><span class="study-slot-pic">${DQ.artImage('skill', 'research', 64)}</span><b>Free slot</b><small>Pick a study and press Start</small></span>`; }).join('')}</div></div>`;
 };
 const studyPage = () => {
   const picked = D.TECH[UI.tab.researchChoice];
@@ -60296,6 +60362,7 @@ const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q
 /* ---------- Museum: wings as rows of picture tiles; a finished wing shows its bonus as earned ---------- */
 const art = (e, known) => { try { if (e.mon) return Q.monSprite(D.MON[e.mon], 48, known ? '' : 'sil'); if (e.pet) return known ? (e.evolved && Q.pixelArt && Q.pixelArt.hasCreature('evolved:' + e.pet) ? Q.artImage('creature', 'evolved:' + e.pet, 48, '', e.name) : Q.petSprite(D.PET[e.pet], 48)) : `<span class="col-unk">${Q.eggImg ? Q.eggImg(e.pet, 48) : ''}</span>`; if (e.item) return `<span class="activity-item-art ${known ? '' : 'blackout'}" style="--art-size:32px">${Q.itemIco(D.ITEMS[e.item])}</span>`; } catch (x) {} return `<span class="mu-ic ${known ? '' : 'unk'}">${ico(e.ic || 'star')}</span>`; };
 UI.museumSel = null;
+UI.museumAll = new Set();
 /* what you could add next and how (check-in plan item 5, 7 Dec 2026): read from the save, never naming a creature you
    have not met; d is how far off it is, so the nearest three lead. Curiosities come only from events, so they never do. */
 const nextHow = (e, w) => { try {
@@ -60317,10 +60384,17 @@ UI.V.museum = () => { if (!Q.museumProgress) return ''; Q.museumScan({ quiet: tr
   const rank = e => Q.museumHas(e.key) ? 0 : nextKey.has(e.key) ? 1 : 2;
   let sel = null; for (const p of P) for (const e of p.list) if (e.key === UI.museumSel) sel = { e, p };
   const wings = P.map(p => `<section class="mu-wing ${p.done ? 'done' : ''}"><div class="mu-head"><h3>${esc(p.wing.name)}</h3><span class="mono">${p.got} / ${p.total}</span><span class="bar"><i style="width:${p.total ? p.got / p.total * 100 : 0}%"></i></span><span class="tag ${p.done ? 'ok' : ''}" data-tip="text:Permanent bonus for completing this wing">${p.done ? '✓ ' : ''}${esc(p.wing.gives)}</span></div>
-    <div class="mu-tiles">${p.list.map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([e]) => { const k = Q.museumHas(e.key), n = nextKey.get(e.key); return `<button class="mu-t ${k ? 'on' : ''} ${n ? 'next' : ''} ${sel && sel.e.key === e.key ? 'sel' : ''}" data-do="museumpick" data-a="${esc(e.key)}" aria-label="${k ? esc(e.name) : n ? esc('Next: ' + n.how) : 'Not found yet'}"${n ? ` data-tip="text:${esc(n.how)}"` : ''}>${art(e, k)}</button>`; }).join('')}</div></section>`).join('');
+    <div class="mu-tiles">${(() => { const all = UI.museumAll.has(p.wing.id), sorted = p.list.map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([e]) => e);
+      const shown = all ? sorted : sorted.filter(e => rank(e) < 2 || sel && sel.e.key === e.key), rest = sorted.filter(e => !shown.includes(e));
+      const tile = e => { const k = Q.museumHas(e.key), n = nextKey.get(e.key); return `<button class="mu-t ${k ? 'on' : ''} ${n ? 'next' : ''} ${sel && sel.e.key === e.key ? 'sel' : ''}" data-do="museumpick" data-a="${esc(e.key)}" aria-label="${k ? esc(e.name) : n ? esc('Next: ' + n.how) : 'Not found yet'}"${n ? ` data-tip="text:${esc(n.how)}"` : ''}>${art(e, k)}</button>`; };
+      /* what is still to find folds into one strip (owner, 21 Dec 2026, polish sweep: "Fold the unfound") */
+      const strip = rest.length ? `<div class="mu-rest"><span class="mu-rest-strip" aria-hidden="true">${rest.slice(0, 10).map(e => `<span>${art(e, false)}</span>`).join('')}</span><span class="mu-rest-txt"><b>${fmt(rest.length)} still to find</b><button type="button" class="mu-rest-more" data-do="museumall" data-a="${esc(p.wing.id)}">Show all</button></span></div>`
+        : all && p.total - p.got > 0 ? `<button type="button" class="mu-rest-more mu-rest-less" data-do="museumall" data-a="${esc(p.wing.id)}">Show fewer</button>` : '';
+      return shown.map(tile).join('') + strip; })()}</div></section>`).join('');
   const card = sel ? (() => { const k = Q.museumHas(sel.e.key), when = (S().museum.got || {})[sel.e.key], h = !k && nextHow(sel.e, sel.p.wing); return `<aside class="panel mu-card"><span class="mu-big">${art(sel.e, k)}</span><span class="k">${esc(sel.p.wing.name)}</span><h2>${esc(shownName(sel.e, sel.p.wing, k))}</h2><p>${k ? esc(sel.e.text || '') : h ? esc(h.how) : 'Not found yet.'}</p>${k && when > 1e11 ? `<small class="dim">Added ${new Date(when).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>` : ''}</aside>`; })()
     : `<aside class="panel mu-card"><span class="k">Museum · ${tot} of ${all}</span><h2>Next to find</h2>${next.length ? `<div class="mu-next">${next.map(n => `<button class="mu-next-row" data-do="museumpick" data-a="${esc(n.e.key)}"><span class="mu-next-art">${art(n.e, false)}</span><span><b>${esc(shownName(n.e, n.p.wing, false))}</b><small>${esc(n.how)}</small></span></button>`).join('')}</div>` : `<p>Keep exploring: new things turn up as you go.</p>`}</aside>`;
   return `<div class="museum"><section class="panel mu-main">${wings}</section>${card}</div>`; };
+UI.DO.museumall = w => { if (UI.museumAll.has(w)) UI.museumAll.delete(w); else UI.museumAll.add(w); UI.render(false); };
 UI.DO.museumpick = a => { UI.museumSel = UI.museumSel === a ? null : a; UI.render(false); };
 /* ---------- world events (owner, 26 Nov 2026): a new event opens full-screen in the away-encounter scene
    (player_feedback.js, UI.DO.openevent); Decide later or Escape leaves it waiting in Activity. Under #worldcard only
@@ -72697,25 +72771,38 @@ UI.DO.voyagefit = fit => {
       const p = L.p, f = fittedOf(id, L.i);
       return `<button type="button" class="ys-hit ${sel === L.i ? 'on' : ''}" data-do="yardpart" data-a="${L.i}" aria-pressed="${sel === L.i}" aria-label="${Q.esc(`${p.name}: ${f} of ${p.count} fitted`)}"
         style="left:${(bx.x * 100).toFixed(2)}%;top:${(bx.y * 100).toFixed(2)}%;width:${(bx.w * 100).toFixed(2)}%;height:${(bx.h * 100).toFixed(2)}%"><span>${Q.esc(p.name)}</span></button>`; }).join('');
-    return `<div class="yard-slip" ${b ? 'data-build="1"' : ''}><div class="ys-pic" style="width:${W}px;height:${H}px">${img(cradle.toDataURL(), 'ys-cradle')}${img(shadowUrl.get(skey), 'ys-shadow')}${pics}${b ? '' : hits}</div></div>`;
+    const land = Q.districtUrl ? Q.districtUrl('saltmere', 'sail', 'sailing') : '';
+    return `<div class="yard-slip ${land ? 'harbour' : ''}" ${b ? 'data-build="1"' : ''}${land ? ` style="--harbour:url('${land}')"` : ''}><div class="ys-pic" style="width:${W}px;height:${H}px">${img(cradle.toDataURL(), 'ys-cradle')}${img(shadowUrl.get(skey), 'ys-shadow')}${pics}${b ? '' : hits}</div></div>`;
   }
+  /* the parts card (owner, 21 Dec 2026, polish sweep: "Harbour + checklist"): every part listed at once with its
+     material and how much is fitted, the picked one's materials (each the route to its source) and one Fit button */
   function partCard(id) {
-    const parts = partsFor(id), sel = Math.min(UI.tab.shipyardPart || 0, parts.length - 1), lock = lvlLine(id), own = Q.have(id);
-    const tabs = parts.map((p, i) => { const done = fittedOf(id, i) >= p.count;
-      return `<button type="button" role="tab" class="forge-tab ${sel === i ? 'on' : ''}" aria-selected="${sel === i}" data-do="yardpart" data-a="${i}">${Q.esc(p.name)}${done ? ' ✓' : ''}</button>`; }).join('');
+    const parts = partsFor(id), sel = Math.min(UI.tab.shipyardPart || 0, parts.length - 1), lock = lvlLine(id), own = Q.have(id), name = boatFor(id)[1];
+    const nDone = parts.filter((p, i) => fittedOf(id, i) >= p.count).length;
+    const list = parts.map((p, i) => { const f = fittedOf(id, i), done = f >= p.count, it = D.ITEMS[p.item];
+      return `<button type="button" class="yard-part ${sel === i ? 'on' : ''} ${done ? 'done' : ''}" data-do="yardpart" data-a="${i}" aria-pressed="${sel === i}">
+        <span class="yard-part-pic">${Q.itemIco(it)}</span><span class="yard-part-txt"><b>${Q.esc(p.name)}${done ? ` ${Q.ico ? Q.ico('check') : '✓'}` : ''}</b><small>${p.count} ${Q.esc(p.count === 1 ? it.name.toLowerCase() : (Q.plural || (n => n))(it.name).toLowerCase())} · ${f} / ${p.count} fitted</small></span><span class="bar"><i style="width:${Math.round(f / p.count * 100)}%"></i></span></button>`; }).join('');
     const p = parts[sel], fitted = fittedOf(id, sel), left = p.count - fitted;
-    const rows = options(p.item).map((o, j) => { const it = D.ITEMS[o]; if (!it) return ''; const have = Q.have(o), reach = Q.sourceReach ? Q.sourceReach(o) : null;
+    const rows = left ? options(p.item).map((o, j) => { const it = D.ITEMS[o]; if (!it) return ''; const have = Q.have(o), reach = Q.sourceReach ? Q.sourceReach(o) : null;
       if (j && !have && !Q.itemDiscovered?.(o)) return '';
-      const st = !left ? { ok: true, text: '' } : have >= left ? { ok: true, text: `You have enough (${Q.fmt(have)})` } : { ok: false, text: `Need ${Q.fmt(left - have)} more${have ? ` (${Q.fmt(have)} held)` : ''}` };
-      const pic = `<span class="forge-opt-pic">${Q.itemIco(it)}</span>`, txt = `<span class="forge-opt-txt"><b>${Q.esc(it.name)}${j ? ' <small>counts too</small>' : ''}</b>${st.text ? `<small class="${st.ok ? 'ok' : 'no'}">${Q.esc(st.text)}</small>` : ''}${left && have < left && reach && !reach.ok ? `<small>${Q.esc(reach.lock)}</small>` : ''}</span>`;
+      const st = have >= left ? { ok: true, text: `You have enough (${Q.fmt(have)})` } : { ok: false, text: `Need ${Q.fmt(left - have)} more${have ? ` (${Q.fmt(have)} held)` : ''}` };
+      const pic = `<span class="forge-opt-pic">${Q.itemIco(it)}</span>`, txt = `<span class="forge-opt-txt"><b>${Q.esc(it.name)}${j ? ' <small>counts too</small>' : ''}</b><small class="${st.ok ? 'ok' : 'no'}">${Q.esc(st.text)}</small>${have < left && reach && !reach.ok ? `<small>${Q.esc(reach.lock)}</small>` : ''}</span>`;
       const line = reach ? `${it.name}: ${reach.ok ? reach.how + '. Click to go there.' : reach.lock + '.'}` : it.name;
-      return left && reach && reach.ok ? `<button type="button" class="forge-opt nt-go" data-do="route" data-a="${o}" data-tip="text:${Q.esc(line)}" aria-label="${Q.esc(line)}">${pic}${txt}</button>`
-        : `<span class="forge-opt" data-tip="text:${Q.esc(line)}">${pic}${txt}</span>`; }).join('');
+      return reach && reach.ok ? `<button type="button" class="forge-opt nt-go" data-do="route" data-a="${o}" data-tip="text:${Q.esc(line)}" aria-label="${Q.esc(line)}">${pic}${txt}</button>`
+        : `<span class="forge-opt" data-tip="text:${Q.esc(line)}">${pic}${txt}</span>`; }).join('') : '';
     const avail = own || lock ? 0 : Math.min(left, held(p.item)), unit = (Q.plural || (n => n))(D.ITEMS[p.item].name).toLowerCase();
     const go = own ? `<span class="yard-done">Moored at Saltmere</span>` : !left ? ''
       : `<button type="button" class="btn ${avail ? 'primary' : ''} forge-go" data-do="yardfit" data-a="${id}" data-b="${sel}" ${avail ? '' : 'aria-disabled="true"'}>${lock ? Q.esc(`Needs Sailing ${needLvl(id)}`) : avail ? `Fit ${avail} ${Q.esc(avail === 1 ? D.ITEMS[p.item].name.toLowerCase() : unit)}` : `Fit ${Q.esc(p.name.toLowerCase())}`}</button>`;
-    return `<aside class="forge-picker yard-picker" aria-label="Parts"><div class="forge-tabs" role="tablist">${tabs}</div>
-      <p class="yard-count"><b>${Q.esc(p.name)}</b> ${fitted} / ${p.count} fitted</p><div class="forge-opts">${rows}</div>${go ? `<div class="yard-fit">${go}</div>` : ''}</aside>`;
+    return `<aside class="forge-picker yard-picker" aria-label="Parts"><p class="yard-k">The ${Q.esc(name.toLowerCase())} · ${nDone} of ${parts.length} parts fitted</p><div class="yard-parts">${list}</div>
+      ${rows ? `<p class="yard-k">${Q.esc(p.name)}: what it takes</p><div class="forge-opts">${rows}</div>` : ''}${go ? `<div class="yard-fit">${go}</div>` : ''}</aside>`;
+  }
+  /* where the picked ship sails: each voyage's level, time, a line and its haul (a haul not found yet stays ?) */
+  function voyages(sel) {
+    const own = Q.have(sel[0]), list = D.VOYAGES.filter(v => v.boat === sel[2]);
+    const sec = ms => { const s = Math.round(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)}m${s % 60 ? ' ' + (s % 60) + 's' : ''}` : `${s}s`; };
+    const cards = list.map(v => `<div class="yard-voy"><span class="yard-voy-txt"><b>${Q.esc(v.name)}</b><small>Sailing ${v.lvl} · ${sec(v.t)}</small></span><span class="yard-loot">${v.loot.map(([k]) => { const it = D.ITEMS[k], seen = !Q.itemDiscovered || Q.itemDiscovered(k);
+        return seen ? `<span class="yard-li">${Q.itemIco(it)}</span>` : `<span class="yard-li unk" data-tip="text:Not found yet" aria-label="Not found yet">?</span>`; }).join('')}</span><small class="yard-voy-line">${Q.esc(v.blurb)}</small></div>`).join('');
+    return `<section class="yard-where" aria-label="${own ? 'Sails to' : 'Where it sails'}"><p class="yard-k">${own ? 'Sails to' : 'Where it sails'}</p><div class="yard-voys">${cards}</div></section>`;
   }
   function shipyard() {
     const selected = boatFor(UI.tab.shipyardHull) || D.BOATS.find(([id]) => !Q.have(id)) || D.BOATS[0], id = selected[0], name = selected[1];
@@ -72725,12 +72812,11 @@ UI.DO.voyagefit = fit => {
         <span><b>${st.lock ? `${Q.ico ? Q.ico('lock') : ''} ` : ''}${Q.esc(label)}</b><small class="${st.ok ? 'ok' : st.lock ? 'no' : ''}">${Q.esc(st.text)}</small></span></button>`; }).join('');
     const lock = lvlLine(id), need = needLvl(id), now = Q.lvl('sailing');
     const gate = lock ? `<div class="yard-gate"><span>${Q.ico ? Q.ico('lock') : ''} ${Q.esc(lock)}</span><span class="bar"><i style="width:${Math.round(Math.min(1, now / need) * 100)}%"></i></span></div>` : '';
-    const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => `<b>${Q.esc(v.name)}</b>`).join(' · ');
     return `<div class="activity-workspace yard-flow"><section class="panel forge-kinds yard-ships" aria-label="Ships"><div class="phead"><h2>Ships</h2></div><div class="forge-kind-list">${list}</div>
         <button class="btn yard-miles" data-do="perktrack" data-a="sailing">Sailing milestones</button></section>
       <section class="panel forge-bench yard-bench" aria-label="Slipway"><div class="phead"><h2>${Q.esc(name)}</h2></div>${gate}
         <div class="forge-main">${slipway(id)}${partCard(id)}</div>
-        <p class="yard-opens">${Q.have(id) ? 'Sails to' : 'Opens voyages to'}: ${destinations}</p>${harbourServices(id)}</section></div>`;
+        ${voyages(selected)}${harbourServices(id)}</section></div>`;
   }
   /* the build: the game saves first, then the fitted part fills in over about 3 s with its work sound; a click hurries
      it; calm and reduced motion show it fitted at once. Nothing here is saved. */
@@ -79165,8 +79251,8 @@ Q.on('ui',ring);
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
 const commit=sets('forgego commissionhead poke resetguides combatequip housebuy yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
-const select=sets('forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode coltab achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('tuckguide farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute dailyerrands planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const select=sets('forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode coltab achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
+const nav=sets('tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute dailyerrands planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';

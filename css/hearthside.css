@@ -8335,7 +8335,32 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .yard-done{font:var(--fw-regular) var(--fs-label)/var(--lh-snug) var(--f-body);color:#245a1e}
 #view .yard-gate{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;background:#f3e3d6;color:#7a2a1e;font:var(--fw-regular) var(--fs-label)/var(--lh-snug) var(--f-body)}
 #view .yard-gate .bar{flex:0 0 200px}
-#view .yard-opens{margin:0;font-size:var(--fs-body)}
+/* the ship screen fills out (owner, 21 Dec 2026, polish sweep: "Harbour + checklist"): the slipway stands on Saltmere's
+   harbour with the unbuilt ship a pale ghost, every part listed beside it, and where the ship sails under it */
+#view .yard-slip.harbour{background:var(--harbour) center bottom/cover no-repeat;image-rendering:pixelated;box-shadow:inset 0 0 0 1px #8a9098}
+#view .yard-slip.harbour .ys-shadow{filter:brightness(0) invert(1);opacity:.55}
+#view .yard-k{margin:0;font:var(--fw-strong) var(--fs-tag)/var(--lh-tight) var(--f-body);letter-spacing:var(--ls-caps);text-transform:uppercase;color:#4a5560}
+#view .yard-picker{display:flex;flex-direction:column;gap:10px}
+#view .yard-parts{display:flex;flex-direction:column;gap:8px;padding:0 4px 6px}
+#view .yard-part{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto 8px;gap:4px 12px;align-items:center;width:100%;padding:8px 12px 10px 8px;text-align:left;border:0;border-radius:8px;background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--card-edge),var(--card-soft);cursor:var(--cur-hand,pointer)}
+#view .yard-part.on{background:var(--nav-on);box-shadow:inset 0 0 0 2px #3e5a73,0 3px 0 var(--card-edge)}
+#view .yard-part-pic{grid-row:1/3;display:grid;place-items:center;width:64px;height:64px;border-radius:8px;background:var(--slot)}
+#view .yard-part-pic img{width:48px;height:48px}
+#view .yard-part-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+#view .yard-part-txt b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
+#view .yard-part-txt small{font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:#3d4650}
+#view .yard-part .bar{height:8px}
+#view .yard-part.done .yard-part-txt b{color:#245a1e}
+#view .yard-where{display:flex;flex-direction:column;gap:10px}
+#view .yard-voys{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;padding:0 4px 6px}
+#view .yard-voy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:12px 14px;border-radius:8px;background:var(--card);box-shadow:0 3px 0 var(--card-edge),var(--card-soft)}
+#view .yard-voy-txt{display:flex;flex-direction:column;gap:2px}
+#view .yard-voy-txt b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
+#view .yard-voy small{font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:#3d4650}
+#view .yard-voy-line{grid-column:1/3}
+#view .yard-loot{display:flex;gap:6px}
+#view .yard-li{display:grid;place-items:center;width:40px;height:40px;border-radius:6px;background:var(--slot);font:var(--fw-strong) var(--fs-label)/1 var(--f-body);color:#5d666f}
+#view .yard-li img{width:32px;height:32px}
 
 /* ---- formerly css/feedback.css ---- */
 /* Feedback where it belongs (owner, 18 Dec 2026, Pass 1 of the desktop interaction and copy review).
@@ -8372,3 +8397,11 @@ html.calm #view .forge-rig.strike{animation:none}
 .dk.lvl-pop [data-b^="lvl:"],#combatnav .combat-entry.lvl-pop .combat-menu-level{animation:none}
 html.calm .dk.lvl-pop,html.calm #combatnav .combat-entry.lvl-pop{animation:none}
 @media (prefers-reduced-motion:reduce){.dk.lvl-pop,#combatnav .combat-entry.lvl-pop{animation:none}}
+/* the Museum folds what is still to find (owner, 21 Dec 2026, polish sweep: "Fold the unfound"): found things and the
+   next few you could add, then one strip of silhouettes with the count and Show all */
+#view .mu-tiles{display:flex;flex-wrap:wrap;align-items:center}
+#view .mu-rest{display:flex;align-items:center;gap:14px;padding:6px 14px 6px 8px;border-radius:8px;background:#c3c8cc}
+#view .mu-rest-strip{display:flex;gap:2px}
+#view .mu-rest-strip>span{display:grid;place-items:center;width:40px;height:40px;overflow:hidden}
+#view .mu-rest-txt{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#view .mu-rest-txt b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body);color:#2b3238}
