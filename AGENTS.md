@@ -1182,7 +1182,7 @@ dated line to the history file.
   banked (two planks; back to plain is free); the finish is paid once (5× the weapon's shop price and two of its
   metal's bars) and needs the anvil for its tier (`D.CUSTOM_WEAPON.anvil`); both keep the copy's inscription and save
   together or not at all. A grip heals in ordinary fights (`D.GRIPS`: oak 1 HP every 5 wins up to elder 3 every 3,
-  never above full, `S.grip`); the finish is +5% combat XP in ordinary fights. Neither adds damage or works against a
+  never above full, `S.grip`); the finish is +5% combat XP in ordinary fights. **Masterwork II and III** (owner, 21 Dec 2026, polish sweep decision 23: "Higher masterwork tiers") are laid on the finish before, on a copy held, for three times its coins and twice its bars (astral sword: 360,000, then 1.1M, then 3.2M coins), and raise it to +7% and +10%; each shows on the weapon (a thin gold inlay down the blade, then a broad bright one; a bow's tips, then its limbs) and is its own id (`__mw2`, `__mw3`). Neither adds damage or works against a
   boss, mini-boss, tower or champion. A shop's weapon links to its recipe.
 - **The forge** (owner, 18 Dec 2026; `js/forge.js`, the forge block in css/hearthside.css): Smithing's first
   column has a Forge category ("Your own") beside the plain recipes, which stay for batches. Its list picks the kind

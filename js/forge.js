@@ -75,18 +75,18 @@ const copySel = () => { if (!F.from) return null; const i = F.from.indexOf('|');
 const kitNow = kind => Q.toolKit(kind);
 /* resets the choices to the kind's starting point: nothing for a new weapon, your own tool as it is */
 const resetFor = kind => { F.kind = kind; F.from = null; F.build = null; F.part = 'metal';
-  if (kindOf(kind).tool) { const k = kitNow(kind), t = toolTier(kind); F.metal = t ? String(t) : null; F.wood = k.handle; F.oil = k.oiled; F.mw = false; }
-  else { F.metal = null; F.wood = null; F.mw = false; F.oil = false; } };
+  if (kindOf(kind).tool) { const k = kitNow(kind), t = toolTier(kind); F.metal = t ? String(t) : null; F.wood = k.handle; F.oil = k.oiled; F.mw = 0; }
+  else { F.metal = null; F.wood = null; F.mw = 0; F.oil = false; } };
 /* the plan: what will be made, what it costs, why not (weapons new or reworked, tools through modular_tools.js) */
 const plan = () => { const K = kindOf(F.kind);
   if (K.tool) { const t = F.metal ? +F.metal : 0, p = Q.toolPlan(F.kind, { tier: t, wood: F.wood, oil: F.oil }), id = t ? Q.toolIdAt(F.kind, t) : null;
     const miss = !p.reasons.length && short(p.cost); return { tool: true, id, cost: p.cost, head: p.head, why: p.reasons[0] || (miss ? need(miss) : ''), ready: !p.reasons.length && !miss, changed: !!(p.head || p.handle || p.oil) }; }
   const c = copySel();
   if (c) { const b = Q.buildOf(c.id); if (!b) return { why: 'That copy has moved.' };
-    const to = Q.buildId(b.base, F.wood, F.mw || b.mw); if (to !== b.base) Q.ensureBuild(to);
+    const has = b.mw | 0, lvl = Math.max(has, F.mw | 0), to = Q.buildId(b.base, F.wood, lvl); if (to !== b.base) Q.ensureBuild(to);
     const cost = {}; const add = x => { for (const [k, n] of Object.entries(x || {})) cost[k] = (cost[k] || 0) + n; };
     if ((F.wood || null) !== (b.grip || null)) add(F.wood ? { ['plank_' + F.wood]: D.CUSTOM_WEAPON.planks } : {});
-    const fin = F.mw && !b.mw; if (fin) add(Q.mwCost(c.id));
+    const fin = lvl > has; if (fin) add(Q.mwCost(c.id, has + 1));
     const anvil = (S().smithGear || {}).anvil || 0, needA = Q.mwAnvil(c.id);
     const why = to === c.id ? 'Pick a new handle or the finish.' : fin && anvil < needA ? `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', needA).toLowerCase() : 'anvil'}.` : short(cost) ? need(short(cost)) : '';
     return { rework: true, from: c, id: to, cost, why, ready: !why, base: b.base }; }
@@ -124,7 +124,7 @@ const numbersWeapon = p => { const id = p.id || p.base; if (!id) return '';
   const req = Object.entries(it.req || {})[0]; if (req) rows.push(li('Wield at', `${(D.SK[req[0]] || D.SK.melee).name} ${req[1]}`));
   const b = Q.buildOf(id) || {}, g = b.grip && D.GRIPS[b.grip];
   rows.push(li(b.grip ? `${WN(b.grip)} ${Q.gripPart(id)}` : 'Plain ' + Q.gripPart(id), g ? `Heals ${g.heal} HP every ${g.every} wins` : 'No heal'));
-  if (b.mw) rows.push(li('Masterwork', '+5% combat XP'));
+  if (b.mw) rows.push(li(Q.mwName(b.mw), `+${Math.round(Q.mwXp(b.mw) * 100)}% combat XP`));
   if (p.r) rows.push(li(`${skName()} XP`, String(Math.round(p.r.xp * (Q.xpMult ? Q.xpMult(ST.sk) : 1)))));
   /* Pass 2 (desktop polish): one line keeps the best comparison and the wield level in view; the rest sits behind
      Compare all stats, which only shows or hides (it spends and changes nothing) */
@@ -212,9 +212,13 @@ const pickerHtml = p => { const K = kindOf(F.kind), part = F.part || 'metal', cu
     rows += optRow('forgeoil', 1, F.oil, icoBig(D.MODULAR_TOOL.oil), 'Linseed oil', k.oiled ? { ok: true, text: 'Already in the wood' } : status(Q.oilCost()));
     rows += `<p class="forge-sub forge-note">Oiled once, for good: the extra comes 20% sooner.</p>`; }
   else { const anv = (S().smithGear || {}).anvil || 0, baseId = p.base || (p.from && Q.baseOf(p.from.id)), needA = baseId ? Q.mwAnvil(baseId) : 1, hasMw = fromB && fromB.mw;
-    rows += optRow('forgefinish', 0, !F.mw && !hasMw, '', 'Plain', null, { locked: hasMw });
-    rows += optRow('forgefinish', 1, F.mw || hasMw, Q.ico ? Q.ico('star') : '', 'Masterwork', hasMw ? { ok: true, text: 'Already finished' } : anv < needA ? { ok: false, text: `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', needA).toLowerCase() : 'anvil'}` } : baseId ? status(Q.mwCost(baseId)) : null, { locked: anv < needA });
-    rows += `<p class="forge-sub forge-note">Gilt and a fine edge: +5% combat XP in ordinary fights.</p>`; }
+    /* Masterwork I, II and III, each laid on the one before: a new weapon can take the first, a copy you hold the next */
+    const has = hasMw | 0, sel = Math.max(has, F.mw | 0);
+    rows += optRow('forgefinish', 0, !sel, '', 'Plain', null, { locked: has > 0 });
+    for (let n = 1; n <= Q.mwTop; n++) { const done = n <= has, next = n === has + 1 && (n === 1 || fromB);
+      const st = done ? { ok: true, text: 'Already finished' } : !next ? { ok: false, text: n > 1 && !fromB ? `Forge it, then add ${Q.mwName(n - 1)} first` : `Add ${Q.mwName(n - 1)} first` } : anv < needA ? { ok: false, text: `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', needA).toLowerCase() : 'anvil'}` } : baseId ? status(Q.mwCost(baseId, n)) : null;
+      rows += optRow('forgefinish', n, sel === n, Q.ico ? Q.ico('star') : '', `${Q.mwName(n)} · +${Math.round(Q.mwXp(n) * 100)}% XP`, st, { locked: !done && (!next || anv < needA) }); }
+    rows += `<p class="forge-sub forge-note">Gilt and a fine edge: more combat XP in ordinary fights. Each finish is laid on the one before.</p>`; }
   return `<aside class="forge-picker" aria-label="Choices">${head}<div class="forge-opts">${rows}</div></aside>`; };
 
 /* ---------- the page ---------- */
@@ -265,16 +269,17 @@ const ACTS = {
     if (kindOf(F.kind).tool && toolTier(F.kind) && m.tier < toolTier(F.kind)) return; const first = !F.metal; F.metal = key; if (first && !kindOf(F.kind).tool) F.part = 'wood'; Q.sfx && Q.sfx('tab'); redraw(); },
   forgepart: v => { if (F.build || !['metal', 'wood', 'oil', 'finish'].includes(v)) return; F.part = v; Q.sfx && Q.sfx('tab'); redraw(); },
   forgewood: w => { if (F.build) return; F.wood = WOODS().includes(w) ? w : null; Q.sfx && Q.sfx('tab'); redraw(); },
-  forgefinish: v => { if (F.build) return; const c = copySel(), b = c && Q.buildOf(c.id); if (b && b.mw) return; F.mw = v === '1'; Q.sfx && Q.sfx('tab'); redraw(); },
+  forgefinish: v => { if (F.build) return; const c = copySel(), b = c && Q.buildOf(c.id), has = b ? b.mw | 0 : 0, n = +v | 0;
+    if (n < has || n > has + 1 || (!c && n > 1)) return; F.mw = n; Q.sfx && Q.sfx('tab'); redraw(); },
   forgeoil: v => { if (F.build) return; if (kitNow(F.kind).oiled) return; F.oil = v === '1'; Q.sfx && Q.sfx('tab'); redraw(); },
-  forgefrom: v => { if (F.build) return; if (v === 'new') { resetFor(F.kind); } else { F.from = v; const b = Q.buildOf(copySel().id); F.metal = null; F.wood = b ? b.grip : null; F.mw = !!(b && b.mw); } Q.sfx && Q.sfx('tab'); redraw(); },
+  forgefrom: v => { if (F.build) return; if (v === 'new') { resetFor(F.kind); } else { F.from = v; const b = Q.buildOf(copySel().id); F.metal = null; F.wood = b ? b.grip : null; F.mw = b ? b.mw | 0 : 0; } Q.sfx && Q.sfx('tab'); redraw(); },
   forgego: () => { if (F.build) { hurry(); return; } const p = plan(); if (!p.ready) { if (p.why) Q.toast && Q.toast(p.why, true); return; }
     let res;
     if (p.tool) res = Q.forgeToolKit(F.kind, { tier: +F.metal, wood: F.wood, oil: F.oil });
     else if (p.rework) { const c = p.from, b = Q.buildOf(c.id); res = { ok: true, id: c.id };
       const before = JSON.parse(JSON.stringify(S())), save0 = Q.save; let fail = false; Q.save = () => true;
       try { if ((F.wood || null) !== (b.grip || null)) { res = Q.refitWeapon(c.id, c.place, F.wood); fail = !res.ok; }
-        if (!fail && F.mw && !b.mw) { const r2 = Q.finishWeapon(res.id, c.place); fail = !r2.ok; if (!fail) res = r2; else res = r2; } } finally { Q.save = save0; }
+        if (!fail && (F.mw | 0) > (b.mw | 0)) { const r2 = Q.finishWeapon(res.id, c.place); fail = !r2.ok; if (!fail) res = r2; else res = r2; } } finally { Q.save = save0; }
       if (fail) { Q.S = before; Q.invDirty = true; if (res && res.reason) Q.toast && Q.toast(res.reason, true); return; }
       if (Q.save && Q.save() === false) { Q.S = before; Q.invDirty = true; Q.toast && Q.toast('The forge could not be saved, so nothing changed.', true); return; }
       F.from = c.place + '|' + res.id; }

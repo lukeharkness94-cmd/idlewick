@@ -13,7 +13,7 @@
    (D.GRIPS), never above full health. Any wood fits any metal and a plain grip never stands in the way of a better blade.
    The masterwork: +5% combat XP from ordinary fights, nothing else. Bought once for a chosen copy: five times the
    weapon's shop price and two bars of its metal, at the anvil for its tier (Smithing's workshop, js/smith_workshop.js).
-   No roll, no batch, no second finish; anvil speed and the hammer's double chance are unchanged.
+   No roll, no batch; Masterwork II and III are laid on the one before (Q.mwCost, D.CUSTOM_WEAPON.mwXps); anvil speed and the hammer's double chance are unchanged.
    Forge your own (owner, 18 Dec 2026: the forge as its own section of Smithing, js/forge.js): a new weapon built at the
    anvil from the kind, the metal, the grip's wood and the finish, for the recipe's inputs and two planks for a grip
    (Q.forgeWeapon); the plain recipes stay for batches. Refit: a copy you hold (in the pack, the bank or worn) is
@@ -29,7 +29,14 @@ D.GRIPS = { oak: { every: 5, heal: 1 }, willow: { every: 4, heal: 1 }, maple: { 
 /* prices and gates in one place: planks per grip, the finish's XP, price and bars, the anvil rank by tier
    (bronze and iron at the bronze anvil, then one rank a tier: steel iron, mithril steel, adamant mithril, runite
    adamant, astral runic) */
-D.CUSTOM_WEAPON = { planks: 2, mwXp: .05, mwPrice: 5, mwBars: 2, anvil: [1, 1, 2, 3, 4, 5, 6] };
+D.CUSTOM_WEAPON = { planks: 2, mwXp: .05, mwPrice: 5, mwBars: 2, anvil: [1, 1, 2, 3, 4, 5, 6],
+  /* Masterwork II and III (owner, 21 Dec 2026, polish sweep decision 23: "Higher masterwork tiers"): each finish is laid
+     on the one before for three times its coins and twice its bars; combat XP in ordinary fights +5%, +7%, +10% */
+  mwXps: [0, .05, .07, .10], mwStep: 3, mwBarsAt: [0, 2, 4, 8] };
+const MW = ['mw', 'mw2', 'mw3'], ROMAN = ['', '', ' II', ' III'];
+Q.mwTop = MW.length;
+Q.mwName = n => n ? 'Masterwork' + ROMAN[n] : 'Plain';
+Q.mwXp = n => D.CUSTOM_WEAPON.mwXps[n | 0] || 0;
 const COMBAT = new Set(['melee', 'ranged', 'magic', 'defence', 'hitpoints']);
 
 /* ---------- which weapons, and the build ids ---------- */
@@ -40,12 +47,12 @@ const baseSet = () => { if (bases) return bases; bases = new Set(); const made =
   return bases; };
 Q.customBase = id => baseSet().has(id);
 Q.buildOf = id => { if (typeof id !== 'string') return null; const it = D.ITEMS[id]; if (it && it.build) return it.build;
-  if (baseSet().has(id)) return { base: id, grip: null, mw: false };
+  if (baseSet().has(id)) return { base: id, grip: null, mw: 0 };
   const parts = id.split('__'); if (parts.length < 2 || parts.length > 3 || !baseSet().has(parts[0])) return null;
-  let grip = null, mw = false;
-  for (const p of parts.slice(1)) { if (p === 'mw' && !mw) mw = true; else if (WOODS.includes(p) && !grip && !mw) grip = p; else return null; }
+  let grip = null, mw = 0;
+  for (const p of parts.slice(1)) { if (MW.includes(p) && !mw) mw = MW.indexOf(p) + 1; else if (WOODS.includes(p) && !grip && !mw) grip = p; else return null; }
   return { base: parts[0], grip, mw }; };
-Q.buildId = (base, grip, mw) => base + (grip ? '__' + grip : '') + (mw ? '__mw' : '');
+Q.buildId = (base, grip, mw) => { const n = mw === true ? 1 : Math.max(0, Math.min(MW.length, mw | 0)); return base + (grip ? '__' + grip : '') + (n ? '__' + MW[n - 1] : ''); };
 Q.baseOf = id => { const b = Q.buildOf(id); return b ? b.base : id; };
 const partOf = it => it.style === 'magic' ? 'haft' : it.style === 'ranged' && !/knives/.test(it.id) ? 'stock' : 'handle';
 Q.gripPart = id => { const b = Q.buildOf(id); return b ? partOf(D.ITEMS[b.base]) : 'handle'; };
@@ -55,10 +62,10 @@ Q.gripLine = w => { const g = D.GRIPS[w]; return g ? `Heals ${g.heal} HP every $
 /* make the record for a build id the first time it is needed; false for anything that is not one */
 Q.ensureBuild = id => { if (D.ITEMS[id]) return true; const b = Q.buildOf(id); if (!b || (!b.grip && !b.mw)) return false;
   const base = D.ITEMS[b.base], part = partOf(base);
-  let name = base.name + (b.grip ? ` (${WOOD_NAME[b.grip].toLowerCase()} ${part})` : ''); if (b.mw) name = 'Masterwork ' + lc(name);
-  const line = [b.grip ? `${WOOD_NAME[b.grip]} ${part}: ${lc(Q.gripLine(b.grip))}.` : '', b.mw ? 'Masterwork: +5% combat XP in ordinary fights.' : ''].filter(Boolean).join(' ');
+  let name = base.name + (b.grip ? ` (${WOOD_NAME[b.grip].toLowerCase()} ${part})` : ''); if (b.mw) name = Q.mwName(b.mw) + ' ' + lc(name);
+  const line = [b.grip ? `${WOOD_NAME[b.grip]} ${part}: ${lc(Q.gripLine(b.grip))}.` : '', b.mw ? `${Q.mwName(b.mw)}: +${Math.round(Q.mwXp(b.mw) * 100)}% combat XP in ordinary fights.` : ''].filter(Boolean).join(' ');
   const it = D.ITEMS[id] = { ...base, id, name, build: { ...b }, b: { ...base.b }, flavour: line,
-    val: base.val + (b.grip ? D.CUSTOM_WEAPON.planks * plankVal(b.grip) : 0) + (b.mw ? base.val : 0) };
+    val: base.val + (b.grip ? D.CUSTOM_WEAPON.planks * plankVal(b.grip) : 0) + (b.mw ? base.val * b.mw : 0) };
   if (base.b0) it.b0 = { ...base.b0 }; if (base.req) it.req = { ...base.req }; delete it.artBase;
   if (Q.pixelArt && Q.pixelArt.buildArt) Q.pixelArt.buildArt(id);
   return true; };
@@ -81,7 +88,7 @@ Q.beastVictory = (f, m) => { if (bv0) bv0(f, m); const b = worn(); if (!b || !b.
   if (!Q.sim.on && !Q.forecasting && Q.splat) Q.splat('you', '+' + h, 'heal', 320); };
 const xp0 = Q.extraXp;
 Q.extraXp = sk => { const base = xp0 ? xp0(sk) : 1; if (!COMBAT.has(sk)) return base; const b = worn();
-  if (!b || !b.mw || !Q.act || Q.act.kind !== 'fight' || !Q.fight) return base; return ordinary(D.MON[Q.fight.id]) ? base + D.CUSTOM_WEAPON.mwXp : base; };
+  if (!b || !b.mw || !Q.act || Q.act.kind !== 'fight' || !Q.fight) return base; return ordinary(D.MON[Q.fight.id]) ? base + Q.mwXp(b.mw) : base; };
 
 /* ---------- the forge (js/forge.js): a new weapon built with its grip and finish ----------
    the plain recipes stay for batches and quests; a build is made only at the anvil */
@@ -89,14 +96,16 @@ const recipeBase = r => { if (!r || (r.skill !== 'smithing' && r.skill !== 'craf
 const plankCost = w => w ? { ['plank_' + w]: D.CUSTOM_WEAPON.planks } : {};
 
 /* ---------- the copies you hold, refits and the finish ---------- */
-const family = base => [base, ...WOODS.map(w => Q.buildId(base, w, false)), Q.buildId(base, null, true), ...WOODS.map(w => Q.buildId(base, w, true))];
+const family = base => [base, ...WOODS.map(w => Q.buildId(base, w, 0)), ...MW.flatMap((_, i) => [Q.buildId(base, null, i + 1), ...WOODS.map(w => Q.buildId(base, w, i + 1))])];
 /* one row a held id and place: { id, place: 'worn'|'pack'|'bank', n } */
 Q.weaponCopies = base => { const out = [], st = S();
   for (const id of family(base)) { if (st.equip.weapon === id) out.push({ id, place: 'worn', n: 1 }); if (st.inv[id]) out.push({ id, place: 'pack', n: st.inv[id] }); if (st.bank[id]) out.push({ id, place: 'bank', n: st.bank[id] }); }
   return out; };
 const anvilOwned = () => (S().smithGear || {}).anvil || 0;
 Q.mwAnvil = id => D.CUSTOM_WEAPON.anvil[Math.max(0, Math.min(6, D.ITEMS[Q.baseOf(id)].tier | 0))];
-Q.mwCost = id => { const base = D.ITEMS[Q.baseOf(id)]; return { coins: D.CUSTOM_WEAPON.mwPrice * (base.buy || base.val * 3), ['bar_' + D.TIERS[base.tier].id]: D.CUSTOM_WEAPON.mwBars }; };
+/* the cost of laying finish n (1 to 3) on the one before it */
+Q.mwCost = (id, n = 1) => { const base = D.ITEMS[Q.baseOf(id)], C = D.CUSTOM_WEAPON; n = Math.max(1, Math.min(MW.length, n | 0));
+  return { coins: C.mwPrice * (base.buy || base.val * 3) * Math.pow(C.mwStep, n - 1), ['bar_' + D.TIERS[base.tier].id]: C.mwBarsAt[n] }; };
 Q.refitCost = (id, w) => { const b = Q.buildOf(id); return b && w !== b.grip ? plankCost(w) : null; };
 const short = cost => Object.entries(cost).find(([k, n]) => (k === 'coins' ? S().coins : Q.have(k)) < n);
 const pay = cost => { for (const [k, n] of Object.entries(cost)) k === 'coins' ? (S().coins -= n) : Q.take(k, n); };
@@ -115,10 +124,10 @@ Q.refitWeapon = (id, place, w) => { if (Q.forecasting || (Q.sim && Q.sim.on)) re
   if (!commit(before, 'The refit could not be saved, so nothing changed.')) return { ok: false };
   return { ok: true, id: to }; };
 Q.finishWeapon = (id, place) => { if (Q.forecasting || (Q.sim && Q.sim.on)) return { ok: false };
-  const b = Q.buildOf(id); if (!b) return { ok: false }; if (b.mw) return { ok: false, reason: 'It already has a masterwork finish.' };
+  const b = Q.buildOf(id); if (!b) return { ok: false }; if (b.mw >= MW.length) return { ok: false, reason: 'It has the finest finish already.' }; const n = (b.mw | 0) + 1;
   const need = Q.mwAnvil(id); if (anvilOwned() < need) return { ok: false, reason: `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', need).toLowerCase() : 'anvil'}.` };
-  const cost = Q.mwCost(id), miss = short(cost); if (miss) return { ok: false, reason: miss[0] === 'coins' ? 'Needs coins.' : `You need ${miss[1]} ${D.ITEMS[miss[0]].name.toLowerCase()}.` };
-  const to = Q.buildId(b.base, b.grip, true); Q.ensureBuild(to);
+  const cost = Q.mwCost(id, n), miss = short(cost); if (miss) return { ok: false, reason: miss[0] === 'coins' ? 'Needs coins.' : `You need ${miss[1]} ${D.ITEMS[miss[0]].name.toLowerCase()}.` };
+  const to = Q.buildId(b.base, b.grip, n); Q.ensureBuild(to);
   const before = JSON.parse(JSON.stringify(S())); pay(cost); if (!swap(id, to, place)) { Q.S = before; return { ok: false, reason: 'That copy has moved.' }; }
   if (!commit(before, 'The finish could not be saved, so nothing changed.')) return { ok: false };
   return { ok: true, id: to }; };
@@ -127,9 +136,9 @@ Q.finishWeapon = (id, place) => { if (Q.forecasting || (Q.sim && Q.sim.on)) retu
    bars at the anvil for its tier; one piece, the recipe's XP and its quest event, all saved together or not at all */
 Q.forgeCost = (base, w, mw) => { const r = Q.customRecipeOf(base); if (!r) return null; const c = { ...r.in };
   for (const [k, n] of Object.entries(plankCost(WOODS.includes(w) ? w : null))) c[k] = (c[k] || 0) + n;
-  if (mw) for (const [k, n] of Object.entries(Q.mwCost(base))) c[k] = (c[k] || 0) + n; return c; };
+  if (mw) for (const [k, n] of Object.entries(Q.mwCost(base, 1))) c[k] = (c[k] || 0) + n; return c; };
 Q.forgeWeapon = (base, w, mw) => { if (Q.forecasting || (Q.sim && Q.sim.on)) return { ok: false };
-  const r = Q.customRecipeOf(base); if (!r) return { ok: false }; w = WOODS.includes(w) ? w : null; mw = !!mw;
+  const r = Q.customRecipeOf(base); if (!r) return { ok: false }; w = WOODS.includes(w) ? w : null; mw = mw ? 1 : 0;
   if (!Q.skillUnlocked(r.skill)) return { ok: false, reason: `Learn ${D.SK[r.skill].name} first.` };
   if (!Q.recipeLvlOk(r)) return { ok: false, reason: `Needs ${D.SK[r.skill].name} ${r.lvl}.` };
   if (Q.recipeDiscovery && Q.recipeDiscovery(r)) return { ok: false, reason: Q.recipeDiscovery(r).reason };
