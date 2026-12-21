@@ -46,7 +46,7 @@ const assert = require('node:assert/strict');
       const st = JSON.parse(JSON.stringify(S)); st.wanted = { cur: { id: 'nowhere:0', base: 1 }, done: { [w.id]: 5, 'gone:1': 3 } }; for (const f of DQ.saveChecks) f(st);
       out.cleaned = JSON.stringify(st.wanted) === JSON.stringify({ cur: null, done: { [w.id]: 5 }, pieces: {} });
       return out; });
-    /* style bounties (js/depth.js): Melee, Ranged and Magic count only wins with their weapon, on their own page's tab */
+    /* style bounties (js/depth.js): Melee, Ranged and Magic count only wins with their weapon, on their own page's header */
     const sb = await p.evaluate(() => { const S = DQ.S, D = DQ.data, out = {}; for (const k of ['melee', 'ranged', 'magic', 'hitpoints', 'defence']) S.xp[k] = D.XPF[62];
       for (const q of D.QUESTS.filter(q => q.town === 'willowbrook').slice(0, 3)) S.q[q.id] = { s: 'done' }; S.beast.kills.rat = (S.beast.kills.rat || 0) + 3;
       const o = DQ.depthOrder('melee'); out.order = !!o && o.type === 'kill';
@@ -54,9 +54,9 @@ const assert = require('node:assert/strict');
       hook(m); out.ownStyle = DQ.depthOrderProgress(style, DQ.depthOrder(style)) >= 0; out.counted = DQ.styleWinsFor(style, m.id) === 1;
       const other = ['melee', 'ranged', 'magic'].find(x => x !== style); out.otherNot = DQ.styleWinsFor(other, m.id) === 0;
       DQ.go(style === 'magic' ? 'magic' : style); DQ.ui.render(true);
-      out.tab = style === 'magic' ? [...document.querySelectorAll('.magic-tabs .tab')].some(t => /Bounties/.test(t.textContent)) : !!document.querySelector('[data-do=styletab][data-b=bounty]');
+      out.tab = !!document.querySelector('#view .style-bounty .sb-seal') && !!document.querySelector('#view .style-bounty [data-do=boardopen]') && ![...document.querySelectorAll('#view .tab,#view [role=tab]')].some(t => /Bounties/.test(t.textContent));
       out.notInHeader = !document.querySelector('.dp-cx');
-      out.panel = /Only wins with/.test(DQ.ui.styleBountyPanel(style));
+      out.panel = /only wins with/.test(DQ.ui.styleBountyLine(style));
       return out; });
     /* the region pieces (js/wanted_pieces.js): one per region, a mix, given once when every warrant of the region is served */
     const pc = await p.evaluate(() => { const S = DQ.S, D = DQ.data, out = {}, P = D.WANTED_PIECES || {}, ids = Object.values(P);

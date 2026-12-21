@@ -967,7 +967,7 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
 :root .wt-foe{align-items:center;gap:8px}
 :root .wt-foe b{font-weight:var(--fw-strong)}
 /* style bounties: a tab on Melee, Ranged and Magic under the style's seal (js/depth.js) */
-:root .style-bounty .sb-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}:root .style-bounty .sb-head h2{margin:0}:root .style-bounty .sb-head small{font-size:var(--fs-meta)}
+:root .skillhero .style-bounty,:root .magic-heading .style-bounty{grid-column:1/-1;flex-basis:100%;display:flex;align-items:center;gap:10px;margin-top:8px;min-width:0}:root .style-bounty .nb-line{flex:1;min-width:0}:root .style-bounty .sb-seal{width:32px;height:32px;font-size:var(--fs-h3)}
 :root .sb-seal{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:var(--seal);color:#fff!important;font-family:var(--f-px);font-size:var(--fs-h2);box-shadow:0 0 0 2px #22262b}
 }
 @keyframes lw-sweep{to{transform:translateX(100%)}}
@@ -28005,14 +28005,13 @@ UI.V.recipes = sk => {
 /* ---------- Magic page ---------- */
 UI.V.magic = () => {
   /* opens on the Spellbook (20 Nov): Alchemy only works from Magic 16 */
-  const tab=['Alchemy','Runes','Examination'].includes(UI.tab.magic)&&(UI.tab.magic!=='Examination'||DQ.trialPanel)||UI.tab.magic==='Bounties'&&UI.styleBountyOpen&&UI.styleBountyOpen('magic')?UI.tab.magic:'Spellbook',level=DQ.lvl('magic'),alchemy=DQ.alchSpell();
-  const tabIco=t=>t==='Alchemy'?ico('coin'):t==='Spellbook'?ico('book'):t==='Examination'?ico('trophy'):t==='Bounties'?ico('quest'):DQ.itemIco(D.ITEMS.rune);
+  const tab=['Alchemy','Runes','Examination'].includes(UI.tab.magic)&&(UI.tab.magic!=='Examination'||DQ.trialPanel)?UI.tab.magic:'Spellbook',level=DQ.lvl('magic'),alchemy=DQ.alchSpell();
+  const tabIco=t=>t==='Alchemy'?ico('coin'):t==='Spellbook'?ico('book'):t==='Examination'?ico('trophy'):DQ.itemIco(D.ITEMS.rune);
   const header = `<header class="panel magic-heading">
     <div class="magic-progress">${DQ.artImage('skill','magic',32)}<div><h2>Magic <span data-b="lvl:magic"></span></h2><span class="bar" role="img" aria-label="Magic XP"><i data-b="xpbar:magic"></i></span><small data-b="xpline:magic"></small></div></div>
-    <nav class="tabs magic-tabs" aria-label="Magic workspaces">${['Spellbook','Runes','Alchemy',...(DQ.trialPanel?['Examination']:[]),...(UI.styleBountyOpen&&UI.styleBountyOpen('magic')?['Bounties']:[])].map(t=>`<button type="button" class="tab ${t===tab?'on':''}" aria-pressed="${t===tab}" data-do="tab" data-a="magic" data-b="${t}">${tabIco(t)} ${t}</button>`).join('')}</nav>
+    <nav class="tabs magic-tabs" aria-label="Magic workspaces">${['Spellbook','Runes','Alchemy',...(DQ.trialPanel?['Examination']:[])].map(t=>`<button type="button" class="tab ${t===tab?'on':''}" aria-pressed="${t===tab}" data-do="tab" data-a="magic" data-b="${t}">${tabIco(t)} ${t}</button>`).join('')}</nav>${UI.styleBountyLine?UI.styleBountyLine('magic'):''}
     <div class="magic-shortcuts"><button type="button" class="btn sm" data-do="perktrack" data-a="magic">${ico('star')}Perks</button><button type="button" class="btn sm route-icon" data-do="skillupgrades" data-a="magic" aria-label="Magic upgrades" data-tip="text:Magic upgrades">${ico('shop')}</button></div></header>`;
   if(tab==='Runes')return `<div class="magic-workshop magic-task magic-runes">${header}<div class="magic-body">${UI.V.recipes('magic').replace(/<section data-reference="true"[\s\S]*$/,'')}</div></div>`;
-  if(tab==='Bounties')return `<div class="magic-workshop magic-task magic-bounty">${header}<div class="magic-body">${UI.styleBountyPanel('magic')}</div></div>`;
   if(tab==='Examination')return `<div class="magic-workshop magic-task magic-exam">${header}<div class="magic-body">${DQ.trialPanel('magic')}</div></div>`;
   let body;
   if(tab==='Alchemy'){
@@ -65916,10 +65915,9 @@ const tabs = {};
 UI.inStylePractice = st => tabs[st] === 'drill';
 const page = st => () => {
   const t = tabs[st] || (tabs[st] = 'book'), hero = UI.skillHero ? UI.skillHero(st) : '';
-  const nav = `<nav class="btnrow style-page-tabs" role="tablist"><button class="btn ${t === 'book' ? 'on' : ''}" role="tab" aria-selected="${t === 'book'}" data-do="styletab" data-a="${st}" data-b="book">${ico('book')}${st === 'melee' ? 'Techniques' : 'Shots'}</button><button class="btn ${t === 'drill' ? 'on' : ''}" role="tab" aria-selected="${t === 'drill'}" data-do="styletab" data-a="${st}" data-b="drill">${UI.activityIcon ? UI.activityIcon(st) : ico('attack')}${st === 'melee' ? 'Training yard' : 'Archery range'}</button>${Q.trialPanel ? `<button class="btn ${t === 'trial' ? 'on' : ''}" role="tab" aria-selected="${t === 'trial'}" data-do="styletab" data-a="${st}" data-b="trial">${ico('trophy')}${esc(UI.trialTabName(st))}</button>` : ''}<button class="btn" data-do="go" data-a="combat">${ico('attack')}Fight</button>${UI.styleBountyTab ? UI.styleBountyTab(st, t === 'bounty') : ''}</nav>`;
+  const nav = `<nav class="btnrow style-page-tabs" role="tablist"><button class="btn ${t === 'book' ? 'on' : ''}" role="tab" aria-selected="${t === 'book'}" data-do="styletab" data-a="${st}" data-b="book">${ico('book')}${st === 'melee' ? 'Techniques' : 'Shots'}</button><button class="btn ${t === 'drill' ? 'on' : ''}" role="tab" aria-selected="${t === 'drill'}" data-do="styletab" data-a="${st}" data-b="drill">${UI.activityIcon ? UI.activityIcon(st) : ico('attack')}${st === 'melee' ? 'Training yard' : 'Archery range'}</button>${Q.trialPanel ? `<button class="btn ${t === 'trial' ? 'on' : ''}" role="tab" aria-selected="${t === 'trial'}" data-do="styletab" data-a="${st}" data-b="trial">${ico('trophy')}${esc(UI.trialTabName(st))}</button>` : ''}<button class="btn" data-do="go" data-a="combat">${ico('attack')}Fight</button></nav>`;
   if (t === 'book') return `${hero}${nav}${Q.artsBook(st)}`;
   if (t === 'trial' && Q.trialPanel) return `${hero}${nav}${Q.trialPanel(st)}`;
-  if (t === 'bounty' && UI.styleBountyPanel) return `${hero}${nav}${UI.styleBountyPanel(st)}`;
   const L = Q.lvl(st), holding = holdsPracticeWeapon(st);
   const choices = D.DRILLS[st].map(r => { const id = `${st}:${r.id}`, locked = L < r.lvl; return { id, name: r.name, artKind: 'drill', artId: id, yieldId: null, locked, blocked: locked || !holding, reason: locked ? `Needs ${D.SK[st].name} ${r.lvl}` : !holding ? `Equip ${STYLE_WORD[st]} to practise` : '', short: locked ? 'Lv ' + r.lvl : '', caption: `Lv ${r.lvl}`, stateText: locked ? 'Locked' : `${Q.drillXp(id)} XP · ${(Q.durFor('drill',id)/1000).toFixed(1)}s`, info: `${!holding ? '<p><button class="btn sm" data-do="go" data-a="character">Open equipment</button></p>' : ''}<p data-tip="text:${D.SK[st].name} XP only: no Health XP, loot or coins.${st === 'ranged' ? ' Practice needs a bow and uses no arrows.' : ''} Fights level you faster.">${esc(r.text)}</p>` }; });
   const h = UI.taskPanel(st, st === 'melee' ? 'Training yard' : 'Archery range', 'drill', choices, 'Practise');
@@ -65934,7 +65932,7 @@ UI.focusPractice = (style, id) => {
   UI.focusTask(style, id);
 };
 UI.V.melee = page('melee'); UI.V.ranged = page('ranged');
-UI.DO.styletab = (st, t) => { if (!D.DRILLS[st]) return; tabs[st] = t === 'drill' ? 'drill' : t === 'trial' ? 'trial' : t === 'bounty' ? 'bounty' : 'book'; UI.render(false); };
+UI.DO.styletab = (st, t) => { if (!D.DRILLS[st]) return; tabs[st] = t === 'drill' ? 'drill' : t === 'trial' ? 'trial' : 'book'; UI.render(false); };
 /* ---------- the left menu: a Combat group above the skills ---------- */
 const GROUP = [['melee', 'melee'], ['ranged', 'ranged'], ['magic', 'magic']]; /* Defence and Health are attributes on the Combat page (4 Dec 2026) */
 const SHORT = { hitpoints: 'Health' };
@@ -69970,17 +69968,15 @@ if (UI.taskPanel) { const tp0 = UI.taskPanel; UI.taskPanel = (key, title, kind, 
 const HERO_SKILLS = new Set(['research', 'melee', 'ranged', 'magic']);
 /* a "Next · Lv N" chip that names nothing (the next unlock is still locked content) is left out (owner, 29 Nov 2026) */
 if (UI.goalLine) { const g0 = UI.goalLine; UI.goalLine = sk => { const nx = UI.nextUnlock && UI.nextUnlock(sk); return nx && UI.unlockShort && !UI.unlockShort(nx) ? '' : g0(sk); }; }
-if (UI.skillHero) { const sh0 = UI.skillHero; UI.skillHero = (sk, extra = '') => { let h = sh0(sk, extra).replace(/<button class="sh-next-btn"[^>]*><span class="sh-next-k">Next · Lv \d+<\/span><\/button>/, ''); if (!HERO_SKILLS.has(sk) || !D.DEPTH[sk]) return h; const i = h.lastIndexOf('</section>'); return i < 0 ? h : h.slice(0, i) + UI.depthBlock(sk, null, { cls: 'in-hero', part: UI.inStylePractice?.(sk) ? 'notes' : null }) + h.slice(i); }; }
+if (UI.skillHero) { const sh0 = UI.skillHero; UI.skillHero = (sk, extra = '') => { let h = sh0(sk, extra).replace(/<button class="sh-next-btn"[^>]*><span class="sh-next-k">Next · Lv \d+<\/span><\/button>/, ''); if (!HERO_SKILLS.has(sk) || !D.DEPTH[sk]) return h; const i = h.lastIndexOf('</section>'); return i < 0 ? h : h.slice(0, i) + (UI.styleBountyLine ? UI.styleBountyLine(sk) : '') + UI.depthBlock(sk, null, { cls: 'in-hero', part: UI.inStylePractice?.(sk) ? 'notes' : null }) + h.slice(i); }; }
 /* the farm: the seed you have chosen is the spot */
 const farmKey = () => { const F = S().farm || {}, c = (UI.seed && D.CROP[UI.seed]) ? UI.seed : D.CROP[F.next] ? F.next : D.CROP[F.last] ? F.last : null; return c ? 'crop:' + c : null; };
 if (UI.V && UI.V.farming) { const f0 = UI.V.farming; UI.V.farming = (...a) => { const h = f0(...a); if (!DQ.skillUnlocked || !DQ.skillUnlocked('farming')) return h; const at = h.indexOf('<div class="estate-actions">'); if (at < 0) return h; return h.slice(0, at) + `<div class="dp-farm">${UI.depthBlock('farming', farmKey(), { cls: 'in-farm' })}${UI.skillFirstAction?.('farming', 'crop', {}) || ''}</div>` + h.slice(at); }; }
-/* the style bounties have a tab on their own page, under the style's seal */
+/* the style bounty is one quiet line in the style page's header beside its seal (owner, 21 Dec 2026: "Drop the tab, line
+   in header"); it opens its card on the Notice board, where it is taken and handed in */
 const SEAL = { melee: '#b5453a', ranged: '#4f8a3f', magic: '#3e5a73' };
 UI.styleBountyOpen = sk => !!SEAL[sk] && reached(sk, 'commission');
-UI.styleBountyTab = (sk, on) => UI.styleBountyOpen(sk) ? `<button class="btn ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-do="styletab" data-a="${sk}" data-b="bounty">${ico('quest')}Bounties${Z().comm[sk] && DQ.depthOrderReady(sk) ? '<i class="dp-dot" aria-label="Ready to claim"></i>' : ''}</button>` : '';
-UI.styleBountyPanel = sk => { const open = UI.styleBountyOpen(sk), o = open && DQ.depthOrder(sk);
-  const why = !open ? `Bounties open at ${D.SK[sk].name} 60.` : o ? '' : !met().length ? 'Meet someone in town to get bounties.' : 'Beat a creature in a town you can reach, and a bounty for it turns up here.';
-  return `<section class="panel style-bounty" style="--seal:${SEAL[sk]}"><div class="sb-head"><span class="sb-seal" aria-hidden="true">${esc(D.SK[sk].name[0])}</span><div><h2>${esc(D.SK[sk].name)} bounties</h2><small>Only wins with ${({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk]} count · pays coins and ${esc(D.SK[sk].name)} XP</small></div></div>${o ? orderLine(sk) : `<p class="sb-why">${esc(why)}</p>`}</section>`; };
+UI.styleBountyLine = sk => { if (!UI.styleBountyOpen(sk) || !DQ.depthOrder(sk) || !UI.boardLine) return ''; const l = UI.boardLine('wanted', sk); return l ? `<div class="style-bounty" style="--seal:${SEAL[sk]}"><span class="sb-seal" aria-hidden="true" data-tip="text:${esc(D.SK[sk].name)} bounty: only wins with ${({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk]} count">${esc(D.SK[sk].name[0])}</span>${l}</div>` : ''; };
 /* the farm: on desktop the block moves under the fields, leaving the seed column and the farm scene their room */
 const soilPips = () => { try { if (UI.view !== 'farming' || !DQ.skillUnlocked('farming')) return; for (const el of document.querySelectorAll('#view .plot[data-i]')) { const i = +el.dataset.i, v = soilOf(i); el.querySelector('.dp-soilpips')?.remove();
     el.insertAdjacentHTML('beforeend', `<span class="dp-soilpips" data-tip="text:${v ? `Rich soil: ${v} extra crop${v > 1 ? 's' : ''} at the next harvest` : 'Plain soil'}" aria-label="Soil ${v} of ${SOIL_MAX}">${[0, 1, 2].map(k => `<i class="${k < v ? 'on' : ''}"></i>`).join('')}</span>`); } } catch (e) {} };

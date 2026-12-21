@@ -348,7 +348,7 @@
 :root .wt-foe{align-items:center;gap:8px}
 :root .wt-foe b{font-weight:var(--fw-strong)}
 /* style bounties: a tab on Melee, Ranged and Magic under the style's seal (js/depth.js) */
-:root .style-bounty .sb-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}:root .style-bounty .sb-head h2{margin:0}:root .style-bounty .sb-head small{font-size:var(--fs-meta)}
+:root .skillhero .style-bounty,:root .magic-heading .style-bounty{grid-column:1/-1;flex-basis:100%;display:flex;align-items:center;gap:10px;margin-top:8px;min-width:0}:root .style-bounty .nb-line{flex:1;min-width:0}:root .style-bounty .sb-seal{width:32px;height:32px;font-size:var(--fs-h3)}
 :root .sb-seal{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:var(--seal);color:#fff!important;font-family:var(--f-px);font-size:var(--fs-h2);box-shadow:0 0 0 2px #22262b}
 }
 @keyframes lw-sweep{to{transform:translateX(100%)}}

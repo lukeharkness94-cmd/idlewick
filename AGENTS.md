@@ -1169,7 +1169,7 @@ dated line to the history file.
   pay, Deliver or Claim, the swap); Wanted Rook's warrant, the Melee, Ranged and Magic bounties and the champions;
   Challenges the regions' challenge fights, whose button selects the fight (travelling first) and never starts it. The
   rules stay in their own files and every button is the job's own action. Handing in, taking, dropping and swapping
-  happen only on the board: a skill page, a style's Bounties tab and Where to fight keep one quiet line (face, who,
+  happen only on the board: a skill page, a style page's header (the line beside the style's seal; owner, 21 Dec 2026: "Drop the tab, line in header") and Where to fight keep one quiet line (face, who,
   count, what) that opens its card there (`UI.boardLine`). The Quests menu shows its dot when a board job can be handed
   in (`DQ.boardReady`); the hearth's notice board opens the board. A new job of this kind gets a card here.
 - **Daily errands** (v4 prompt, finished 13 Dec 2026; `js/daily.js` `D.DAILY_ERRANDS`, `tests/part-b-systems.cjs`,
@@ -1596,7 +1596,7 @@ dated line to the history file.
   once with a small note, double for the next six and half the time a by-product or a gem, and Welcome Back names those
   from time away; being there adds one rare roll), quality and
   records, commissions and bounties from met townsfolk (atomic; a swap every 5 minutes of play, the order row
-  saying so while it counts down; the orders and bounties are handled on the Notice board, each page keeping one line; Melee, Ranged and Magic each have a Bounties tab on their own page under their seal, counting
+  saying so while it counts down; the orders and bounties are handled on the Notice board, each page keeping one line; Melee, Ranged and Magic each show theirs as one line in their page's header beside their seal (no Bounties tab), counting
   only wins with that style's weapon, `S.styleWins`), legends, by-products with recipes, and your own spot at 99. Every gathering spot, hunting
   animal, crop, voyage and survey hides a rare curio (`D.DEPTH_RARE`, about 1 in 2,000) with its own art, donated to
   the museum's Lucky finds wing. A skill's legend is a 1 in 2,000 chance per try and certain within 2,500 (`D.DEPTH_LEGEND_CHANCE`,

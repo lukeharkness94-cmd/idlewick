@@ -57,11 +57,11 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
       const out = { line: !!document.querySelector('#view .nb-line[data-a="wanted"]'), acts: !!document.querySelector('#view [data-do="wantedtake"],#view [data-do="wantedhand"],#view [data-do="wanteddrop"]') };
       DQ.ui.boardTab = 'wanted'; DQ.go('noticeboard'); DQ.ui.render(true);
       out.strip = !!document.querySelector('#view .wanted-strip [data-do="wantedtake"]'); out.bounties = document.querySelectorAll('#view .nb-order[data-sk]').length >= 1;
-      DQ.go('melee'); DQ.ui.DO.styletab && DQ.ui.DO.styletab('melee', 'bounty'); DQ.ui.render(true);
-      out.styleLine = !!document.querySelector('#view .style-bounty [data-do="boardopen"]'); out.styleBtn = !!document.querySelector('#view .style-bounty [data-do="depthdeliver"]'); return out; });
+      DQ.go('melee'); DQ.ui.render(true);
+      out.styleLine = !!document.querySelector('#view .skillhero .style-bounty [data-do="boardopen"]') && !document.querySelector('[data-do=styletab][data-b=bounty]'); out.styleBtn = !!document.querySelector('#view .style-bounty [data-do="depthdeliver"]'); return out; });
     assert.ok(w.line && !w.acts, 'Where to fight keeps one line for the warrant: ' + JSON.stringify(w));
     assert.ok(w.strip && w.bounties, 'the Wanted tab holds the warrant and the bounties: ' + JSON.stringify(w));
-    assert.ok(w.styleLine && !w.styleBtn, 'the Bounties tab keeps a line: ' + JSON.stringify(w));
+    assert.ok(w.styleLine && !w.styleBtn, 'the Melee header keeps a line beside its seal, with no Bounties tab: ' + JSON.stringify(w));
 
     /* 5 */
     await open('challenges');
