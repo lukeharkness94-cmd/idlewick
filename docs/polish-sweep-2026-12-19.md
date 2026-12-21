@@ -236,3 +236,9 @@ sims): above 60 the XP multiplier eases by 5% a level, so each level still costs
 191, woodcutting 362 → 140, carpentry 512 → 144, cooking 242 → 71. Late trees lost up to 35% XP and late ores gained up
 to 25%. Herbalism (1,250 → 322) has no brew between 52 and 99, so it got five work draughts at 60 to 95 (21 Dec 2026), bringing it to about 172 hours. Post-99
 mastery ranks keep their old 7M XP. Decision 28 (gates) follows with the boss sims.
+
+Step 7, decision 23 (21 Dec 2026; owner's answers: house upgrades, town improvements and higher masterwork tiers,
+"About 10-20M in all", "Small bonuses + visible", "Houses, Masterwork, then towns", "5 kinds, each town's style",
+"Dress what's there", "Town projects page"): three upgrades a house (about 2M), Masterwork II and III (3× and 9× the
+first finish; an astral sword's three cost 360,000, 1.1M and 3.2M), and five improvements a restored town (about
+10.3M, +1% XP each while there). Left in step 7: decisions 24-27 and 30.
