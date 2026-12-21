@@ -69484,6 +69484,15 @@ DQ.depthOwnHere = ownHere;
 const depthDbl = (sk, key) => { const m = DQ.depthMethod(sk); return (methodLive(sk, m) ? m.dbl : 0) + (condOn(key) ? .15 : 0) + (ownHere(key) ? .10 : 0) + (DQ.depthDblExtra ? DQ.depthDblExtra(sk, key) : 0); };
 const rareMult = (sk, key) => { const m = DQ.depthMethod(sk); return (methodLive(sk, m) ? m.rare : 1) * (condOn(key) ? 3 : 1) * (ownHere(key) ? 2 : 1) * (DQ.depthRareExtra ? DQ.depthRareExtra(sk, key) : 1); };
 DQ.depthDbl = depthDbl; DQ.depthRareMult = rareMult;
+/* field charts (polish sweep decision 27, owner, 21 Dec 2026: "Charts raise curio odds", "After 300 observations
+   there"): once a town's observations reach the field guide's third rank, every rare thing at a spot in that town turns up
+   twice as often; the guarantee count is unchanged */
+D.CHART_ODDS = { at: 300, mult: 2 };
+DQ.chartObs = town => DQ.mastCount ? DQ.mastCount('recipe', 'observe_' + town) : 0;
+DQ.chartOn = town => !!town && !!D.TOWN[town] && DQ.chartObs(town) >= D.CHART_ODDS.at;
+const spotTownOf = key => { const s = SPOT[key]; return s ? (s.kind === 'survey' ? s.id : s.town) || null : null; };
+DQ.chartMult = key => DQ.chartOn(spotTownOf(key)) ? D.CHART_ODDS.mult : 1;
+{ const r0 = DQ.depthRareExtra; DQ.depthRareExtra = (sk, key) => (r0 ? r0(sk, key) : 1) * DQ.chartMult(key); }
 const curKey = () => (DQ.act ? DQ.depthKey(DQ.act) : null);
 let harvestKey = null, paying = false, planting = false;
 /* which spot the skill is working right now: the running activity, or a harvest in progress */
@@ -69660,7 +69669,7 @@ DQ.depthRareInfo = id => { const r = D.DEPTH_RARE[id]; if (!r || !S()) return nu
   if (r.legend) { const L = DQ.depthLegendList().find(l => l.id === id); if (!L) return null;
     return { ...base, legend: true, where: skn + (L.method && L.open ? ` · ${L.method}` : ''), per: 'try', chance: L.chance, pity: L.pity, tries: L.tries, open: L.open, lvl: L.lvl }; }
   const s = SPOT[r.spot] || {}, can = DQ.skillUnlocked && DQ.skillUnlocked(sk) && DQ.lvl(sk) >= (s.lvl || 1) && (!s.town || !DQ.townUnlocked || DQ.townUnlocked(s.town));
-  return { ...base, where: can ? `${skn} · ${s.name}` : `${skn} · a spot at Lv ${s.lvl || 1}`, per: 'action', chance: D.DEPTH_RARE_CHANCE, pity: D.DEPTH_RARE_GUARANTEE, tries: Number((z.rareProgress || {})[id]) || 0, open: !!can, lvl: s.lvl || 1 }; };
+  return { ...base, where: can ? `${skn} · ${s.name}` : `${skn} · a spot at Lv ${s.lvl || 1}`, per: 'action', chance: D.DEPTH_RARE_CHANCE * DQ.chartMult(r.spot), pity: D.DEPTH_RARE_GUARANTEE, tries: Number((z.rareProgress || {})[id]) || 0, open: !!can, lvl: s.lvl || 1 }; };
 DQ.depthLegendOk = (sk, key) => { const L = (CFG[sk] || {}).legend; return !!L && reached(sk, 'legend') && DQ.depthMethod(sk).id === L.method && condOn(key); };
 
 /* ---------- engine hooks that live outside the activity loop ---------- */
@@ -69883,7 +69892,9 @@ const eventHtml = key => { const ev = Z().event; if (!ev || (ev.key !== key && !
 const itemPic = (id, dim) => `<span class="activity-item-art dp-ipic ${dim ? 'blackout' : ''}" style="--art-size:32px">${DQ.itemIco ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '').replace(/ alt="[^"]*"/, dim ? ' alt=""' : '$&') : ''}</span>`; /* a silhouette is never named, alt text included */
 const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid = rareOfKey[key], z = Z(), bits = [], maker = key.startsWith('recipe:');
   if (rid) { const f = z.found[rid]; bits.push(f ? `<span class="dp-chip dp-rare got" data-dpk="rare" data-tip="text:${esc(nm(rid))}, found ${esc(dateTxt(f.t))}${z.donated[rid] ? ' · in the museum' : ''}"><span class="dp-text">Rare find: <b>${esc(nm(rid))}</b></span>${itemPic(rid)}${z.donated[rid] ? ico('museum') : ''}</span>`
-    : `<span class="dp-chip dp-rare" data-dpk="rare" data-tip="text:Something rare hides here. Chance of finding it: about 0.05% a try."><span class="dp-text">Rare find: <b>???</b></span>${itemPic(rid, true)}</span>`); }
+    : `<span class="dp-chip dp-rare" data-dpk="rare" data-tip="text:Something rare hides here. Chance of finding it: about ${DQ.chartMult(key) > 1 ? `0.1% a try, doubled by your ${esc(D.TOWN[spotTownOf(key)].name)} field chart` : '0.05% a try'}."><span class="dp-text">Rare find: <b>???</b></span>${itemPic(rid, true)}</span>`); }
+  if (SPOT[key] && SPOT[key].kind === 'survey') { const t = SPOT[key].id, n = DQ.chartObs(t), on = n >= D.CHART_ODDS.at, tn = esc((D.TOWN[t] || {}).name || t);
+    bits.push(`<span class="dp-chip dp-chart ${on ? 'on' : ''}" data-dpk="chart" data-tip="text:${on ? `Your ${tn} field chart is filled in: rare finds anywhere in ${tn} turn up twice as often.` : `Make ${D.CHART_ODDS.at} observations in ${tn} and rare finds anywhere in ${tn} turn up twice as often.`}"><span class="dp-text">${on ? `Chart: <b>rare finds ×2</b>` : `Chart: <b class="mono">${Math.min(n, D.CHART_ODDS.at)} / ${D.CHART_ODDS.at}</b>`}</span>${ico('map')}</span>`); }
   const [gw1, gw2] = gradeWords(sk);
   if (b && b.kg) bits.push(`<span class="dp-chip dp-kg" data-dpk="size" data-tip="text:${esc(`Your heaviest ${nm(SPOT[key].item).toLowerCase()}: ${kgTxt(b.kg)}`)}"><span class="dp-text">Heaviest: <b>${esc(kgTxt(b.kg))}</b></span>${condImg('scale')}</span>`);
   if (key.startsWith('thieve:') && DQ.skillUnlocked('thieving')) { const v = alertOf(key.slice(7)), n = Math.round(v / 2);
