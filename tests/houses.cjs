@@ -70,6 +70,29 @@ const assert = require('node:assert/strict');
     assert.equal(r.awayRent, 600, 'three hours away bring three hours of rent'); assert.equal(r.welcome, true);
     assert.equal(r.noHouses, '{}'); assert.equal(r.cleaned, 'willowbrook'); assert.equal(r.clash, ''); assert.equal(r.metaSale, false);
 
+    /* upgrades: three in order, each 1, 1.2 and 1.5 times the price, half the rent again and 8 hours more strongbox;
+       the waiting rent is paid at the old rate first; a failed save or a forecast spends nothing; the room changes */
+    const u = await p.evaluate(() => { const S = DQ.S, D = DQ.data, HOUR = 3600000, out = {}, A = DQ.pixelArt;
+      out.costs = [0, 1, 2].map(i => DQ.houseUpCost('willowbrook', i).coins); out.lvl0 = DQ.houseUp('willowbrook'); out.room0 = A.houseRoomUrl('willowbrook', 1);
+      S.coins = 0; out.short = DQ.houseUpWhy('willowbrook'); out.notOwned = DQ.houseUpWhy('mossbarrow');
+      S.coins = 100000; DQ.give('log_normal', 200); DQ.give('bar_bronze', 60); S.gameTime += 3 * HOUR; DQ.houseCollect('willowbrook'); S.gameTime += 2 * HOUR;
+      const save0 = DQ.save; DQ.save = () => false; out.fail = DQ.houseUpgrade('willowbrook'); DQ.save = save0; out.afterFail = [DQ.houseUp('willowbrook'), DQ.S.coins, DQ.houseBox('willowbrook')];
+      DQ.forecasting = true; out.inForecast = DQ.houseUpgrade('willowbrook'); DQ.forecasting = false;
+      const c0 = DQ.S.coins; out.up1 = DQ.houseUpgrade('willowbrook'); out.paid1 = c0 - DQ.S.coins; out.box1 = DQ.houseBox('willowbrook');
+      out.rent1 = DQ.houseRent('willowbrook'); out.cap1 = DQ.houseCap('willowbrook'); out.room1 = A.houseRoomUrl('willowbrook', 1);
+      DQ.houseUpgrade('willowbrook'); DQ.houseUpgrade('willowbrook'); out.lvl3 = DQ.houseUp('willowbrook'); out.rent3 = DQ.houseRent('willowbrook'); out.more = DQ.houseUpgrade('willowbrook');
+      DQ.S.gameTime += 60 * HOUR; out.capped3 = DQ.houseBox('willowbrook');
+      const st = JSON.parse(JSON.stringify(DQ.S)); st.houses.willowbrook.up = 9; for (const f of DQ.saveChecks) f(st); out.clampUp = st.houses.willowbrook.up;
+      out.payback = D.TOWNS.every(t => { const h = D.HOUSES[t.id], add = h.rent * D.HOUSE_UPS.rent; return [0, 1, 2].every(i => { const n = DQ.houseUpCost(t.id, i).coins / add; return n >= 50 && n <= 100; }); });
+      out.names = D.TOWNS.every(t => (D.HOUSE_UPS.names[t.id] || []).length === 3);
+      return out; });
+    assert.deepEqual(u.costs, [6000, 7200, 9000]); assert.equal(u.lvl0, 0); assert.ok(u.short); assert.match(u.notOwned, /Buy the house/);
+    assert.equal(u.fail, false); assert.equal(u.afterFail[0], 0, 'a failed save upgrades nothing'); assert.equal(u.afterFail[2], 400, 'and leaves the rent waiting');
+    assert.equal(u.inForecast, false); assert.equal(u.up1, true); assert.equal(u.paid1, 6000 - 400, 'the waiting rent is paid first'); assert.equal(u.box1, 0);
+    assert.equal(u.rent1, 300); assert.equal(u.cap1, 32); assert.notEqual(u.room1, u.room0, 'the room shows the upgrade');
+    assert.equal(u.lvl3, 3); assert.equal(u.rent3, 500); assert.equal(u.more, false); assert.equal(u.capped3, 48 * 500); assert.equal(u.clampUp, 3);
+    assert.ok(u.payback, 'each upgrade pays back in 50 to 100 hours'); assert.ok(u.names, 'each town names its three upgrades');
+
     /* the page: the Village's hotspot opens the house's card, which shows its interior, hero and strongbox */
     const ui = await p.evaluate(async () => { const S = DQ.S, out = {}; S.town = 'willowbrook'; DQ.go('projects'); DQ.ui.render(true);
       const spot = document.querySelector('#view .village-scene .house-spot'); out.spot = !!spot && spot.tagName === 'BUTTON' && /timber cottage/i.test(spot.getAttribute('aria-label') || '');
@@ -80,16 +103,16 @@ const assert = require('node:assert/strict');
       out.view = DQ.ui.view; const card = document.querySelector('#view .house-card'); out.card = !!card;
       const bg = card && card.querySelector('.house-scene .hs-bg'); out.interior = !!bg && !!bg.getAttribute('src');
       out.hero = !!card.querySelector('.house-scene .hs-hero'); out.box = !!card.querySelector('.house-scene .hs-box');
-      out.collect = !!card.querySelector('[data-do="houserent"]'); out.rows = document.querySelectorAll('#view .houses-row').length;
+      out.collect = !!card.querySelector('[data-do="houserent"]'); out.ups = !!card.querySelector('.house-ups'); out.rows = document.querySelectorAll('#view .houses-row').length;
       const sz = bg.getBoundingClientRect(), k = sz.width / 144; out.whole = Math.abs(k - Math.round(k)) < .02 && Math.abs(sz.height / 48 - k) < .02;
       /* a town not bought yet: price, needs and Buy */
       document.querySelector('#view .houses-row[data-a="mossbarrow"]').click(); await new Promise(res => setTimeout(res, 200));
       out.saleCard = !!document.querySelector('#view .house-card [data-do="housebuy"]') && !!document.querySelector('#view .house-card .build-needs, #view .house-card .need');
       out.noBoxForSale = !document.querySelector('#view .house-card .hs-box');
       return out; });
-    for (const k of ['spot', 'card', 'interior', 'hero', 'box', 'collect', 'whole', 'saleCard', 'noBoxForSale']) assert.ok(ui[k], k);
+    for (const k of ['spot', 'card', 'interior', 'hero', 'box', 'collect', 'ups', 'whole', 'saleCard', 'noBoxForSale']) assert.ok(ui[k], k);
     assert.equal(ui.view, 'houses'); assert.equal(ui.rows, 8); assert.equal(ui.overlaps, 0, 'the house hotspot overlaps no other hotspot');
     assert.deepEqual(errors, []);
-    console.log('PASS houses: bought once and atomically in reached towns, rent by game time capped at 24 h, collected, away rent, old saves, scene and card');
+    console.log('PASS houses: bought once and atomically in reached towns, rent by game time capped at 24 h, collected, away rent, three upgrades, old saves, scene and card');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

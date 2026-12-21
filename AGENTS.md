@@ -1505,8 +1505,13 @@ dated line to the history file.
   (`extras.house`, in the scene's cache key); its hotspot opens the house's card on the Town page's Houses tab: the
   town's own 144 × 48 side-on interior at a whole-number scale with the hero at their real size and the strongbox
   showing how full it is, the rent an hour and Collect, or the price, needs and Buy. Welcome Back says when rent is
-  waiting; the Town menu shows a dot only when a strongbox is full. Nothing else comes with a house: no fittings,
-  decor or unlocks.
+  waiting; the Town menu shows a dot only when a strongbox is full. **Each house takes three upgrades** (owner, 21 Dec
+  2026, polish sweep decision 23: "House upgrades", "Small bonuses + visible"; `D.HOUSE_UPS`), bought in order for 1,
+  1.2 and 1.5 times the house's coins and materials: each adds half the base rent and 8 hours to the strongbox (24, 32,
+  40, 48), paying back in about 60, 72 and 90 hours, and shows in the room (a rug, a picture over the hero, a hanging
+  lamp; each town names its three). The rent waiting is paid at the old rate first, then the upgrade is spent and
+  saved together or not at all (`S.houses[town].up`, clamped 0 to 3 on load). Nothing else comes with a house: no
+  fittings, decor or unlocks.
 - **Workers** take finite jobs through `DQ.assign` (`js/worker_jobs.js`); wages only for time worked; output never spent
   automatically.
 - **Carved signs** (owner, 4 Dec; `js/carved_signs.js`, `tests/carved-signs.cjs`): from the Carpentry page, Carve a

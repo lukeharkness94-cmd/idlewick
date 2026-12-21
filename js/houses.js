@@ -27,6 +27,20 @@ D.HOUSES = {
   hollow: H(210000, { plank_elder: 30, bar_adamant: 20 }, 7000, 'Castle room', 'High ceilings, one draught and possibly a ghost.')
 };
 D.HOUSE_RENT_CAP = CAP;
+/* upgrades (owner, 21 Dec 2026, polish sweep decision 23: "House upgrades", "About 10-20M in all", "Small bonuses +
+   visible"): three a house, bought in order, costing 1, 1.2 and 1.5 times the house's own price in coins and materials.
+   Each adds half the base rent and 8 hours to the strongbox, so they pay back in about 60, 72 and 90 hours of rent, and
+   each shows in the room: a rug, a picture on the wall, a hanging lamp. Saved as S.houses[town].up (0 to 3). */
+D.HOUSE_UPS = { mult: [1, 1.2, 1.5], rent: .5, hours: 8, names: {
+  willowbrook: ['Rag rug', 'Pressed-flower picture', 'Brass lamp'],
+  mossbarrow: ['Woven hay rug', 'Harvest sampler', 'Lantern on a hook'],
+  saltmere: ['Sailcloth rug', 'Painting of a boat', 'Ship\u2019s lamp'],
+  ironpeak: ['Bearskin rug', 'Carved stone plaque', 'Iron chandelier'],
+  gloomfen: ['Reed mat', 'Pressed heron feather', 'Marsh-glass lamp'],
+  emberfall: ['Fireproof rug', 'Banner of the forge', 'Ember lamp'],
+  skyreach: ['Prayer rug', 'Ink painting of the peaks', 'Paper lantern'],
+  hollow: ['Old throne-room rug', 'Portrait of nobody', 'Candle wheel']
+} };
 const GT = () => (S() && +S().gameTime) || 0;
 const off = () => Q.forecasting || (Q.sim && Q.sim.on);
 
@@ -35,19 +49,22 @@ const clean = st => { const z = st.houses, out = {}, gt = Math.max(0, +st.gameTi
   if (z && typeof z === 'object' && !Array.isArray(z)) for (const [t, h] of Object.entries(z)) {
     if (!D.HOUSES[t] || !h || typeof h !== 'object') continue;
     const last = Number.isFinite(+h.last) ? Math.min(gt, Math.max(0, +h.last)) : gt;
-    out[t] = { at: Number.isFinite(+h.at) && +h.at > 0 ? +h.at : Date.now(), last }; }
+    out[t] = { at: Number.isFinite(+h.at) && +h.at > 0 ? +h.at : Date.now(), last };
+    const up = Math.floor(+h.up); if (up > 0) out[t].up = Math.min(D.HOUSE_UPS.mult.length, up); }
   st.houses = out; };
 (Q.saveChecks = Q.saveChecks || []).push(clean);
 const Z = () => { const s = S(); if (!s.houses || typeof s.houses !== 'object' || Array.isArray(s.houses)) s.houses = {}; return s.houses; };
 
 /* ---------- rent ---------- */
 Q.houseOwned = town => !!(S() && Z()[town]);
-Q.houseRent = town => (D.HOUSES[town] || {}).rent || 0;
-Q.houseBoxMax = town => CAP * Q.houseRent(town);
+Q.houseUp = town => (S() && Z()[town] && Z()[town].up) | 0;
+Q.houseRent = town => Math.round(((D.HOUSES[town] || {}).rent || 0) * (1 + D.HOUSE_UPS.rent * Q.houseUp(town)));
+Q.houseCap = town => CAP + D.HOUSE_UPS.hours * Q.houseUp(town);
+Q.houseBoxMax = town => Q.houseCap(town) * Q.houseRent(town);
 /* whole hours of rent waiting, 0 to 24, from game time; never negative */
-Q.houseHours = (town, gt = GT()) => { const h = S() && Z()[town]; if (!h) return 0; return Math.min(CAP, Math.floor(Math.max(0, gt - h.last) / HOUR)); };
+Q.houseHours = (town, gt = GT()) => { const h = S() && Z()[town]; if (!h) return 0; return Math.min(Q.houseCap(town), Math.floor(Math.max(0, gt - h.last) / HOUR)); };
 Q.houseBox = town => Q.houseHours(town) * Q.houseRent(town);
-Q.houseFull = town => Q.houseOwned(town) && Q.houseHours(town) >= CAP;
+Q.houseFull = town => Q.houseOwned(town) && Q.houseHours(town) >= Q.houseCap(town);
 /* game time to the next coin drop (0 when the strongbox is full) */
 Q.houseNextIn = town => { const h = S() && Z()[town]; if (!h || Q.houseFull(town)) return 0; return HOUR - (Math.max(0, GT() - h.last) % HOUR); };
 Q.housesOwned = () => D.TOWNS.map(t => t.id).filter(Q.houseOwned);
@@ -70,9 +87,25 @@ Q.houseBuy = town => { const why = Q.houseWhy(town); if (why) { if (!off() && Q.
 /* pays what the strongbox holds; a part hour carries on, unless the box was full (then the clock starts again now) */
 Q.houseCollect = town => { if (off() || !Q.houseOwned(town)) return 0; const n = Q.houseHours(town), coins = n * Q.houseRent(town); if (!coins) return 0;
   const before = JSON.parse(JSON.stringify(S())), h = Z()[town];
-  h.last = n >= CAP ? GT() : h.last + n * HOUR; if (Q.addCoins) Q.addCoins(coins); else S().coins += coins;
+  h.last = n >= Q.houseCap(town) ? GT() : h.last + n * HOUR; if (Q.addCoins) Q.addCoins(coins); else S().coins += coins;
   if (!commit(before, 'That could not be saved, so the rent stays in the strongbox.')) return 0;
   if (Q.sfx) Q.sfx('coin'); if (Q.emit) Q.emit('house'); return coins; };
+
+/* ---------- upgrades: the rent waiting is paid out first, then the upgrade is spent and saved together ---------- */
+Q.houseUpNext = town => { const n = Q.houseUp(town); return n < D.HOUSE_UPS.mult.length ? n : -1; };
+Q.houseUpName = (town, i) => ((D.HOUSE_UPS.names[town] || [])[i]) || `Upgrade ${i + 1}`;
+Q.houseUpCost = (town, i = Q.houseUpNext(town)) => { const h = D.HOUSES[town]; if (!h || i < 0) return null; const m = D.HOUSE_UPS.mult[i], out = {};
+  for (const [k, n] of Object.entries(h.cost)) out[k] = Math.round(n * m); return out; };
+Q.houseUpWhy = town => { if (off()) return 'Not in a forecast.'; if (!Q.houseOwned(town)) return 'Buy the house first.'; const i = Q.houseUpNext(town); if (i < 0) return 'Every upgrade is done.';
+  const cost = Q.houseUpCost(town, i); return Q.buildReason ? Q.buildReason(cost) : (S().coins < cost.coins ? `You need ${fmt(cost.coins - S().coins)} more coins.` : ''); };
+Q.houseUpgrade = town => { const why = Q.houseUpWhy(town); if (why) { if (!off() && Q.toast) Q.toast(why, true); return false; }
+  const before = JSON.parse(JSON.stringify(S())), h = Z()[town], n = Q.houseHours(town), i = Q.houseUpNext(town), cost = Q.houseUpCost(town, i);
+  if (n) { const paid = n * Q.houseRent(town); h.last = n >= Q.houseCap(town) ? GT() : h.last + n * HOUR; if (Q.addCoins) Q.addCoins(paid); else S().coins += paid; }
+  for (const [k, c] of Object.entries(cost)) { if (!c) continue; if (k === 'coins') S().coins -= c; else Q.take(k, c); }
+  h.up = i + 1;
+  if (!commit(before, 'The upgrade could not be saved, so nothing was spent.')) return false;
+  if (Q.sfx) Q.sfx('quest'); if (Q.log) Q.log(`${Q.houseUpName(town, i)} for the ${D.HOUSES[town].name.toLowerCase()} in ${D.TOWN[town].name}. Rent is now ${fmt(Q.houseRent(town))} an hour.`, 'good');
+  Q.invDirty = true; if (Q.emit) Q.emit('house'); return true; };
 
 /* ---------- the Town menu's dot: a strongbox that is full is something to do now ---------- */
 const targets0 = Q.actionTargets;
@@ -93,7 +126,7 @@ const LOOK = {
   skyreach: { wall: '#8e8a82', floor: '#7a4234', pat: 'plaster', win: 'arch', winX: 80 },
   hollow: { wall: '#433e52', floor: '#38323f', pat: 'blocks', win: 'gothic', winX: 84 }
 };
-A.houseRoomUrl = (town, k = 1) => { const L = LOOK[town]; if (!L || !A.mix) return ''; const K = A.fineK ? A.fineK(k) : 1, ck = town + '@' + K; if (rooms[ck]) return rooms[ck];
+A.houseRoomUrl = (town, k = 1, up = Q.houseUp(town)) => { const L = LOOK[town]; if (!L || !A.mix) return ''; const K = A.fineK ? A.fineK(k) : 1, ck = town + '@' + K + ':' + up; if (rooms[ck]) return rooms[ck];
   const c = K > 1 ? A.fineCanvas(RW, RH, K) : document.createElement('canvas'); if (K === 1) { c.width = RW; c.height = RH; }
   const x = c.getContext('2d'), mix = A.mix, q = 1 / K, f = (col, X, Y, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(X, Y, w, h); };
   let seed = 7; for (const ch of town) seed = (seed * 31 + ch.charCodeAt(0)) | 0; const rnd = () => { seed = (Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x6d2b79f5) | 0; return ((seed ^ (seed >>> 13)) >>> 0) / 4294967296; };
@@ -186,6 +219,14 @@ A.houseRoomUrl = (town, k = 1) => { const L = LOOK[town]; if (!L || !A.mix) retu
   else if (town === 'skyreach') { for (let X = 0; X < RW; X += 8) f(mix(L.floor, '#1a1838', .35), X, 39, K > 1 ? q : 1, 9); f(mix(L.floor, '#1a1838', .35), 0, 43, RW, K > 1 ? q : 1); }
   else for (let X = 7; X < RW; X += 12) f(mix(L.floor, '#1a1838', .35), X, 39, 1, 9);
   f(mix(L.floor, '#1a1838', .4), 0, 47, RW, 1);
+  /* ---- the upgrades: a rug on the floor, a picture over the hero, a lamp hung by the strongbox ---- */
+  const tint = mix(L.wall, '#c84a3a', .55);
+  if (up >= 1) { f(ink, 44, 41, 74, 5); f(tint, 45, 41, 72, 4); f(lt(tint), 45, 41, 72, K > 1 ? q : 1); for (let X = 48; X < 116; X += 6) f(dk(tint), X, 42.5, 3, 1); f(mix(tint, '#e8d8a0', .5), 47, 43.5, 68, K > 1 ? q : 1);
+    for (const X of [44, 117]) for (let Y = 41; Y < 46; Y += 1.5) f('#e8d8a0', X - (X > 100 ? 0 : 1), Y, 1, K > 1 ? q : 1); }
+  if (up >= 2) { const px = 62; f(ink, px, 3, 18, 10); f('#8a6038', px + 1, 4, 16, 8); f('#c8a060', px + 1, 4, 16, K > 1 ? q : 1); f(mix(L.wall, '#3a5a8a', .5), px + 3, 6, 12, 4); f('#6a8a4a', px + 3, 8, 12, 2); f('#e8d8a0', px + 10, 6, 2, 1); }
+  if (up >= 3) { const lx = L.win === 'arch' ? 3 : 0; x.save(); x.translate(lx, 0); for (let r = 16; r > 3; r -= 3) { x.fillStyle = 'rgba(255,200,110,.07)'; x.beginPath(); x.ellipse(111.5, 12, r, r * .9, 0, 0, 7); x.fill(); }
+    f('#2a2228', 111, 2, 1, 5); f(ink, 107, 6, 9, 2); f('#c8963a', 108, 6.5, 7, 1); f(ink, 107, 8, 9, 9); f('#8a6a2a', 108, 8, 7, 8); f('#ffd070', 109, 9, 5, 6); f('#fff2a0', 110, 10, 3, 3);
+    f('#8a6a2a', 111, 8, 1, 8); f(ink, 107, 17, 9, 2); f('#c8963a', 108, 17, 7, 1); f('#e8b850', 108, 6.5, 2, K > 1 ? q : 1); x.restore(); }
   /* a soft shadow where the hero stands and under the strongbox */
   x.fillStyle = 'rgba(6,8,14,.35)'; x.beginPath(); x.ellipse(HERO_X + 12, FEET - .5, 9, 1.6, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(BOX.x + 8, 45, 8, 1.4, 0, 0, 7); x.fill();
   if (A.dusk) A.dusk(c);
@@ -204,7 +245,7 @@ const boxSprite = lvl => { const s = A.Spr(16, 16), rp = c => A.ramp(c), OAK = r
   return s; };
 A.houseBoxUrl = (lvl, k = 1) => { const K = A.fineK ? A.fineK(k) : 1; return K > 1 && A.fineUrl ? A.fineUrl('housebox:' + lvl, K, () => boxSprite(lvl)) : A.url('housebox:' + lvl, () => boxSprite(lvl)); };
 /* how full the strongbox looks: 0 empty, then a quarter at a time */
-Q.houseBoxLevel = town => { const n = Q.houseHours(town); return n <= 0 ? 0 : Math.min(4, Math.ceil(n / CAP * 4)); };
+Q.houseBoxLevel = town => { const n = Q.houseHours(town); return n <= 0 ? 0 : Math.min(4, Math.ceil(n / Q.houseCap(town) * 4)); };
 /* the house from the street, for its 64 px card: the same drawing as the town scene's plot (js/town_scene.js) */
 const fronts = {};
 A.houseFrontUrl = (town, owned) => { const key = town + (owned ? ':own' : ':sale'); if (fronts[key]) return fronts[key]; if (!A.townBuilding || !A.houseLook || !A.townAt) return '';
@@ -227,14 +268,23 @@ UI.houseScene = town => { const rk = sceneK(), f = rk / 3, M = A.fineK ? A.fineK
     ${owned ? `<img class="pxa hs-box" data-lvl="${lvl}" src="${A.houseBoxUrl(lvl, rk)}" style="--x:${BOX.x};--y:${BOX.y}" alt="" draggable="false">` : ''}</div>`; };
 const rowState = t => { if (!reached(t)) return `Reach ${esc(D.TOWN[t].name)}`; if (!Q.houseOwned(t)) return `For sale · ${fmt(D.HOUSES[t].cost.coins)} coins`;
   return Q.houseFull(t) ? 'Strongbox full' : `${fmt(Q.houseRent(t))} coins an hour`; };
+/* the upgrades under the rent: each one done, then the next with its needs and one button */
+const upHtml = t => { const n = Q.houseUp(t), i = Q.houseUpNext(t), all = D.HOUSE_UPS.mult.length, base = (D.HOUSES[t] || {}).rent || 0;
+  const done = Array.from({ length: n }, (_, k) => `<li class="hu-done">${esc(Q.houseUpName(t, k))}</li>`).join('');
+  if (i < 0) return `<div class="house-ups"><small class="k">Upgrades ${n} / ${all}</small><ul class="hu-list">${done}</ul></div>`;
+  const cost = Q.houseUpCost(t, i), why = Q.houseUpWhy(t), add = Math.round(base * D.HOUSE_UPS.rent);
+  return `<div class="house-ups"><small class="k">Upgrades ${n} / ${all}</small>${done ? `<ul class="hu-list">${done}</ul>` : ''}
+    <p class="hu-next"><b>${esc(Q.houseUpName(t, i))}</b>: rent +${fmt(add)} an hour, strongbox +${D.HOUSE_UPS.hours} hours.</p>
+    ${UI.buildMats ? `<div class="build-needs">${UI.buildMats(cost)}</div>` : ''}
+    <div class="btnrow">${why ? `<small class="hc-why">${esc(why)}</small>` : ''}<button class="btn" data-do="houseup" data-a="${t}" ${why ? 'disabled' : ''}>Add ${esc(Q.houseUpName(t, i).toLowerCase())} for ${UI.money ? UI.money(cost.coins) : fmt(cost.coins)}</button></div></div>`; };
 UI.V.houses = () => { const cur = pickTown();
   const rows = D.TOWNS.map(T => { const t = T.id, on = t === cur, own = Q.houseOwned(t), ok = reached(t);
     return `<button class="hroom houses-row ${on ? 'on' : ''} ${own ? 'owned' : ''} ${Q.houseFull(t) ? 'full' : ''}" data-do="housepick" data-a="${t}" aria-pressed="${on}"><span class="hr-art"><img class="pxa ${ok ? '' : 'sil'}" src="${A.houseFrontUrl(t, own)}" width="64" height="64" alt="" draggable="false"></span><b>${esc(T.name)}</b><small>${rowState(t)}</small></button>`; }).join('');
   const h = D.HOUSES[cur], own = Q.houseOwned(cur), ok = reached(cur), why = own ? '' : Q.houseWhy(cur);
-  const tip = `text:The strongbox holds ${CAP} hours of rent. Rent comes in by the hour, also while you are away.`;
-  const body = own ? `<div class="hc-rent"><span class="hc-fig" data-tip="${esc(tip)}">${Q.ico ? Q.ico('coin') : ''}<b>${fmt(h.rent)}</b> coins an hour</span>
+  const tip = `text:The strongbox holds ${Q.houseCap(cur)} hours of rent. Rent comes in by the hour, also while you are away.`;
+  const body = own ? `<div class="hc-rent"><span class="hc-fig" data-tip="${esc(tip)}">${Q.ico ? Q.ico('coin') : ''}<b>${fmt(Q.houseRent(cur))}</b> coins an hour</span>
       <span class="hc-fig" data-tip="${esc(tip)}">Strongbox <b class="mono" data-b="housebox:${cur}">${fmt(Q.houseBox(cur))} / ${fmt(Q.houseBoxMax(cur))}</b></span>
-      <button class="btn primary" data-do="houserent" data-a="${cur}" data-b="houseget:${cur}" ${Q.houseBox(cur) ? '' : 'disabled'}>Collect</button></div>`
+      <button class="btn primary" data-do="houserent" data-a="${cur}" data-b="houseget:${cur}" ${Q.houseBox(cur) ? '' : 'disabled'}>Collect</button></div>${upHtml(cur)}`
     : `<div class="hc-rent"><span class="hc-fig" data-tip="${esc(tip)}">${Q.ico ? Q.ico('coin') : ''}Rent <b>${fmt(h.rent)}</b> coins an hour</span></div>
       ${UI.buildMats ? `<div class="build-needs">${UI.buildMats(h.cost)}</div>` : ''}
       <div class="btnrow"><button class="btn" data-do="housebuy" data-a="${cur}" ${why ? 'disabled' : ''}>Buy for ${UI.money ? UI.money(h.cost.coins) : fmt(h.cost.coins)}</button>${why ? `<small class="hc-why">${esc(why)}</small>` : ''}</div>`;
@@ -249,6 +299,7 @@ UI.B.houseget = (e, t) => { const on = Q.houseBox(t) > 0; if (e.disabled === on)
 UI.DO = UI.DO || {};
 UI.DO.housepick = t => { if (!D.HOUSES[t]) return; UI.tab.houseTown = t; if (Q.sfx) Q.sfx('page'); if (UI.view === 'houses') UI.render(false); else Q.go('houses'); };
 UI.DO.housebuy = t => { if (Q.houseBuy(t)) { if (UI.renderHud) UI.renderHud(); UI.render(false); } };
+UI.DO.houseup = t => { if (Q.houseUpgrade(t)) { if (UI.renderHud) UI.renderHud(); UI.render(false); } };
 UI.DO.houserent = t => { const n = Q.houseCollect(t); if (n) { if (Q.log) Q.log(`You collect ${fmt(n)} coins of rent in ${D.TOWN[t].name}.`, 'good'); if (UI.renderHud) UI.renderHud(); UI.render(false); } };
 /* a menu dot opens the house whose strongbox is full */
 const open0 = UI.openMenuAction; if (open0) UI.openMenuAction = target => { if (target && target.page === 'houses' && D.HOUSES[target.id]) UI.tab.houseTown = target.id; return open0(target); };

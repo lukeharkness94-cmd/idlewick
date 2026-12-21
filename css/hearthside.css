@@ -6960,6 +6960,11 @@ html:is(.short,.lw-1600) .house-scene{--hk:3}
 .house-card .build-needs{margin:0 0 10px}
 .house-card .btnrow{align-items:center;gap:12px}
 .hc-why{color:var(--mute);font-size:var(--fs-meta)}
+.house-ups{margin-top:14px}
+.house-ups .hu-list{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px;padding:0}
+.house-ups .hu-done{padding:2px 10px;border-radius:8px;background:var(--ground);font-size:var(--fs-meta)}
+.house-ups .hu-done::before{content:"\2713  ";color:var(--good,#2e7d32)}
+.house-ups .hu-next{margin:6px 0 8px}
 .village-scene .house-spot.full{box-shadow:0 0 18px 3px color-mix(in srgb,var(--brass,#c8a04a) 55%,transparent)}
   #app>main>#view:has(> .houses-layout){display:grid!important;grid-template-rows:minmax(0,1fr)}
   #view>.houses-layout{height:100%}
