@@ -802,7 +802,11 @@ D.SKILLS.forEach(s => { if (s.quest) s.questName = D.QM[s.quest].name; });
 const A = D.ACH = [];
 const S = () => DQ.S;
 const ach = (id, name, desc, goal, val, coins, ic = 'trophy') => A.push({ id, name, desc, goal, val, coins, ic });
-D.SKILLS.forEach(s => [[10, 'Novice', 50], [30, 'Adept', 300], [60, 'Expert', 2000], [99, 'Master', 15000]].filter(a => s.id !== 'hitpoints' || a[0] > 10).forEach(([l, t, c]) =>
+/* feats only (owner, 21 Dec 2026, polish sweep decision 24: "Retire the repeats", "Keep the 99s only"): levels are
+   Records' to count, so a skill keeps only its 99, the Hero only Paragon; boss wins are the Trophy Hall's, quest counts
+   the Quests page's (Questmaster stays) and the field guide's entries its own (Legend Hunter stays, js/bestiary.js).
+   An achievement retired here keeps its coins in a save that earned it; S.ach keeps the id and nothing reads it. */
+D.SKILLS.forEach(s => [[99, 'Master', 15000]].forEach(([l, t, c]) =>
   ach(`${s.id}_${l}`, `${s.name} ${t}`, `Reach ${s.name} level ${l}.`, l, () => DQ.lvl(s.id), c, s.id)));
 const cnt = (key, label, verb, goals, ic) => goals.forEach((g, i) => ach(`${key}_${g}`, `${label} ${['I', 'II', 'III'][i]}`, `${verb} ${DQ.fmt(g)}.`, g, () => S().stats[key] || 0, [100, 800, 6000][i], ic));
 cnt('catch', 'Angler', 'Catch', [100, 1000, 10000], 'fishing');
@@ -821,10 +825,9 @@ cnt('harvest', 'Green Thumb', 'Harvest crops:', [50, 500, 5000], 'farming');
 cnt('collect', 'Rancher', 'Collect animal produce:', [25, 250, 2500], 'farming');
 cnt('alch', 'Alchemist', 'Cast alchemy', [25, 250, 2500], 'magic');
 [1000, 100000, 10000000].forEach((g, i) => ach(`earn_${g}`, ['Pocket Change', 'Well Off', 'Tycoon'][i], `Earn ${DQ.fmt(g)} coins in total.`, g, () => S().stats.earned, [100, 2000, 50000][i], 'coin'));
-[10, 25, 50, 75, 99].forEach((g, i) => ach(`adv_${g}`, ['Rising Hero', 'Seasoned Hero', 'Veteran', 'Legend', 'Paragon'][i], `Reach Hero level ${g}.`, g, () => DQ.advLvl(), [200, 1000, 6000, 20000, 100000][i], 'star'));
-D.TOWNS.forEach((t, i) => ach(`boss_${t.boss}`, `${D.MON[t.boss].boss.short} Falls`, `Defeat ${D.MON[t.boss].name}.`, 1, () => (S().towns[t.id] && S().towns[t.id].boss) ? 1 : 0, [300, 800, 1500, 6000, 20000, 100000, 200000, 500000][i], 'skull'));
+ach('adv_99', 'Paragon', 'Reach Hero level 99.', 99, () => DQ.advLvl(), 100000, 'star');
 ach('visit_all', 'Well Travelled', 'Visit every town on the road.', D.TOWNS.length, () => Object.values(S().towns).filter(t => t.visited).length, 5000, 'map');
-[1, 5, 10, D.QUESTS.length].forEach((g, i) => ach(`quests_${g}`, ['First Errand', 'Odd Jobs', 'Hired Hand', 'Questmaster'][i], `Complete ${g} quest${g > 1 ? 's' : ''}.`, g, () => Object.values(S().q).filter(q => q.s === 'done').length, [100, 600, 2500, 25000][i], 'quest'));
+ach(`quests_${D.QUESTS.length}`, 'Questmaster', `Complete ${D.QUESTS.length} quests.`, D.QUESTS.length, () => Object.values(S().q).filter(q => q.s === 'done').length, 25000, 'quest');
 ach('first_buy', 'Open for Business', 'Buy something from a shop.', 1, () => S().stats.bought, 50, 'shop');
 ach('first_sell', 'Fair Trade', 'Sell an item.', 1, () => S().stats.sold, 25, 'coin');
 ach('first_equip', 'Dressed for the Part', 'Equip a piece of gear.', 1, () => S().stats.equipped, 50, 'shield');

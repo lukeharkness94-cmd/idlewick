@@ -1,5 +1,6 @@
-/* The skills' legends are listed (owner, 4 Dec 2026): Collection → Lucky finds shows every legend, ??? until found,
-   its count toward the certain find while it is open and its level before that; Welcome Back says what time away did. */
+/* The skills' legends are listed (owner, 4 Dec 2026): every legend has an entry, ??? until found, its count toward the
+   certain find while it is open and its level before that; Welcome Back says what time away did. Since 21 Dec 2026
+   (polish sweep decision 24) the list is the Museum's Lucky finds wing, the odds in its side card. */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const errors = [];
@@ -7,7 +8,7 @@ const { chromium } = require('playwright');
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     const r = await p.evaluate(async () => { for (let i = 0; i < 12; i++) DQ.closeModal(); const Q = DQ, S = Q.S, D = Q.data, out = {};
-      const rows = () => { Q.ui.colTab = 'work'; const d = document.createElement('div'); d.innerHTML = Q.ui.V.collection(); return [...d.querySelectorAll('[data-legend]')].map(e => ({ id: e.dataset.legend, t: e.textContent })); };
+      const rows = () => { const w = D.WINGS.find(x => x.id === 'rarefinds'); return w.entries().filter(e => D.DEPTH_RARE[e.item].legend).map(e => { Q.ui.museumSel = e.key; const d = document.createElement('div'); d.innerHTML = Q.ui.V.museum(); return { id: e.item, t: (d.querySelector('.mu-card h2').textContent + ' ' + d.querySelector('.mu-card').textContent) }; }); };
       const all = Q.depthLegendList().length + D.LEGENDS7.length; let x = rows(); out.count = x.length === all; out.n = x.length;
       out.freshNamed = x.filter(y => !/\?\?\?/.test(y.t)).length; out.freshLv = x.every(y => /Lv \d+/.test(y.t));
       for (const k of Object.keys(D.SK)) { if (S.unlocked) S.unlocked[k] = true; S.xp[k] = D.XPF[95]; } Q.fxDirty && Q.fxDirty();

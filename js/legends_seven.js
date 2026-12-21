@@ -2,7 +2,7 @@
    Melee, Ranged, Magic and Athleticism each hide one, and Defence and Health share the old fighter's. No method, no
    weather and no lead quest: from level 80 every finished action in the skill (a study, a session or capture try, a
    lap, a creature beaten with that kind of weapon; any win for the old fighter's) is a 1 in 2,000 chance, and a count
-   you can see guarantees it by 2,500. Found once; the museum's Rare finds wing takes it like every legend (it is a
+   you can see guarantees it by 2,500. Found once; the museum's Lucky finds wing takes it like every legend (it is a
    D.DEPTH_RARE entry, so its art, its museum entry and its donate button come from js/depth.js). Saved in
    S.depth.legendCount = { id: actions so far }. Never in a forecast. */
 (() => {

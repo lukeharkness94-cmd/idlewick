@@ -320,7 +320,7 @@ const { chromium } = require('playwright');
     await p.waitForFunction(() => /^t\d$/.test(document.documentElement.dataset.backdropK || ''), null, { timeout: 15000 }).catch(() => {});
     const bd = await p.evaluate(() => ({ k: document.documentElement.dataset.backdropK, size: getComputedStyle(document.documentElement).getPropertyValue('--backdrop-size').trim() }));
     if (bd.k) { const tk = +bd.k.slice(1); assert.ok(tk >= 3 && bd.size === `${640 * tk}px ${360 * tk}px`, 'the town behind the page is shown at a whole scale of its drawing, cropped ' + JSON.stringify(bd)); }
-    for (const page of ['museum', 'collection']) {
+    for (const page of ['museum']) {
       await p.evaluate(pg => { DQ.go(pg); DQ.ui.render(true); }, page); await p.waitForTimeout(900);
       const low = await p.evaluate(() => { const z = DQ.zoom || 1, A = DQ.pixelArt, out = [];
         for (const im of document.querySelectorAll('#view img[data-item], #view img.egg-art')) { const r = im.getBoundingClientRect(); if (!r.width || !im.naturalWidth) continue;

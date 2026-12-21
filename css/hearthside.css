@@ -3222,7 +3222,6 @@ html:not(.short) .combat-d .where .wh-heads>.wh-head img{width:40px!important;he
 .gi svg,.gi img{width:22px;height:22px}.gi b{font:var(--fw-regular) var(--fs-body) var(--f-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gi em{font-style:normal;font-size:var(--fs-tag);color:var(--mute)}
 .gi .bar{grid-column:1/-1;height:3px}.gi .bar i{background:var(--brass)}
 .gi:hover{border-color:var(--line)}.gi.on{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 14%,transparent)}
-.gi-eggs{margin-top:12px}
 .ga-k{margin:10px 0 6px}
 .ga-near,.ga-all{display:grid;gap:8px}
 .ga-near{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.ga-all{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
@@ -3278,6 +3277,16 @@ html.lw-1600 .guide-book{grid-template-columns:200px minmax(0,1fr) 340px}
 .mu-t:not(.on) img,.mu-t:not(.on) .item-art{filter:brightness(0) opacity(.45)}
 .mu-ic svg,.mu-ic img{width:28px;height:28px}.mu-ic.unk{opacity:.35}
 .mu-card{display:grid;gap:6px;justify-items:start}.mu-big{display:grid;place-items:center;width:104px;height:104px}.mu-big img{width:96px;height:96px}.mu-card h2{margin:0}.mu-card p{margin:0}
+/* odds and tries for the picked entry (polish sweep decision 24: the Collection folded into the Museum) */
+.museum .mu-card{max-height:calc(var(--vh100,100vh) - 214px);overflow-y:auto;overscroll-behavior:contain}
+.mu-odds{display:grid;gap:6px;width:100%;margin-top:6px}.mu-odds>.k{font-size:var(--fs-tag);letter-spacing:var(--ls-caps);text-transform:uppercase}
+.mu-odds-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 10px;border-radius:8px;background:var(--ground)}
+.mu-odds-row.got{background:color-mix(in srgb,#5cc08a 16%,var(--ground))}
+.mu-odds-art:empty{display:none}.mu-odds-art{display:grid;place-items:center;min-width:40px;min-height:40px}
+.mu-odds-t{display:grid;gap:2px;min-width:0}.mu-odds-t b{font-size:var(--fs-label);font-weight:var(--fw-strong)}.mu-odds-t small{font-size:var(--fs-meta)}
+.mu-odds-o{display:grid;gap:3px;justify-items:end;text-align:right}.mu-odds-o b{font-size:var(--fs-meta);font-weight:var(--fw-strong)}
+.mu-odds-o .col-meter .bar{width:96px}.mu-odds-line{font-size:var(--fs-meta)}.mu-card .btnrow{margin-top:4px}
+
 .tw-ladder{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}
 .tw-floor{display:grid;grid-template-columns:30px 56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .tw-floor.later{opacity:.6;border-style:dashed;background:none}.tw-floor.next{border-color:var(--brass)}.tw-floor.top{background:color-mix(in srgb,var(--brass) 9%,transparent)}

@@ -4719,7 +4719,6 @@ html:not(.short) .combat-d .where .wh-heads>.wh-head img{width:40px!important;he
 .gi svg,.gi img{width:22px;height:22px}.gi b{font:var(--fw-regular) var(--fs-body) var(--f-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gi em{font-style:normal;font-size:var(--fs-tag);color:var(--mute)}
 .gi .bar{grid-column:1/-1;height:3px}.gi .bar i{background:var(--brass)}
 .gi:hover{border-color:var(--line)}.gi.on{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 14%,transparent)}
-.gi-eggs{margin-top:12px}
 .ga-k{margin:10px 0 6px}
 .ga-near,.ga-all{display:grid;gap:8px}
 .ga-near{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.ga-all{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
@@ -4775,6 +4774,16 @@ html.lw-1600 .guide-book{grid-template-columns:200px minmax(0,1fr) 340px}
 .mu-t:not(.on) img,.mu-t:not(.on) .item-art{filter:brightness(0) opacity(.45)}
 .mu-ic svg,.mu-ic img{width:28px;height:28px}.mu-ic.unk{opacity:.35}
 .mu-card{display:grid;gap:6px;justify-items:start}.mu-big{display:grid;place-items:center;width:104px;height:104px}.mu-big img{width:96px;height:96px}.mu-card h2{margin:0}.mu-card p{margin:0}
+/* odds and tries for the picked entry (polish sweep decision 24: the Collection folded into the Museum) */
+.museum .mu-card{max-height:calc(var(--vh100,100vh) - 214px);overflow-y:auto;overscroll-behavior:contain}
+.mu-odds{display:grid;gap:6px;width:100%;margin-top:6px}.mu-odds>.k{font-size:var(--fs-tag);letter-spacing:var(--ls-caps);text-transform:uppercase}
+.mu-odds-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 10px;border-radius:8px;background:var(--ground)}
+.mu-odds-row.got{background:color-mix(in srgb,#5cc08a 16%,var(--ground))}
+.mu-odds-art:empty{display:none}.mu-odds-art{display:grid;place-items:center;min-width:40px;min-height:40px}
+.mu-odds-t{display:grid;gap:2px;min-width:0}.mu-odds-t b{font-size:var(--fs-label);font-weight:var(--fw-strong)}.mu-odds-t small{font-size:var(--fs-meta)}
+.mu-odds-o{display:grid;gap:3px;justify-items:end;text-align:right}.mu-odds-o b{font-size:var(--fs-meta);font-weight:var(--fw-strong)}
+.mu-odds-o .col-meter .bar{width:96px}.mu-odds-line{font-size:var(--fs-meta)}.mu-card .btnrow{margin-top:4px}
+
 .tw-ladder{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}
 .tw-floor{display:grid;grid-template-columns:30px 56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .tw-floor.later{opacity:.6;border-style:dashed;background:none}.tw-floor.next{border-color:var(--brass)}.tw-floor.top{background:color-mix(in srgb,var(--brass) 9%,transparent)}
@@ -11034,7 +11043,11 @@ D.SKILLS.forEach(s => { if (s.quest) s.questName = D.QM[s.quest].name; });
 const A = D.ACH = [];
 const S = () => DQ.S;
 const ach = (id, name, desc, goal, val, coins, ic = 'trophy') => A.push({ id, name, desc, goal, val, coins, ic });
-D.SKILLS.forEach(s => [[10, 'Novice', 50], [30, 'Adept', 300], [60, 'Expert', 2000], [99, 'Master', 15000]].filter(a => s.id !== 'hitpoints' || a[0] > 10).forEach(([l, t, c]) =>
+/* feats only (owner, 21 Dec 2026, polish sweep decision 24: "Retire the repeats", "Keep the 99s only"): levels are
+   Records' to count, so a skill keeps only its 99, the Hero only Paragon; boss wins are the Trophy Hall's, quest counts
+   the Quests page's (Questmaster stays) and the field guide's entries its own (Legend Hunter stays, js/bestiary.js).
+   An achievement retired here keeps its coins in a save that earned it; S.ach keeps the id and nothing reads it. */
+D.SKILLS.forEach(s => [[99, 'Master', 15000]].forEach(([l, t, c]) =>
   ach(`${s.id}_${l}`, `${s.name} ${t}`, `Reach ${s.name} level ${l}.`, l, () => DQ.lvl(s.id), c, s.id)));
 const cnt = (key, label, verb, goals, ic) => goals.forEach((g, i) => ach(`${key}_${g}`, `${label} ${['I', 'II', 'III'][i]}`, `${verb} ${DQ.fmt(g)}.`, g, () => S().stats[key] || 0, [100, 800, 6000][i], ic));
 cnt('catch', 'Angler', 'Catch', [100, 1000, 10000], 'fishing');
@@ -11053,10 +11066,9 @@ cnt('harvest', 'Green Thumb', 'Harvest crops:', [50, 500, 5000], 'farming');
 cnt('collect', 'Rancher', 'Collect animal produce:', [25, 250, 2500], 'farming');
 cnt('alch', 'Alchemist', 'Cast alchemy', [25, 250, 2500], 'magic');
 [1000, 100000, 10000000].forEach((g, i) => ach(`earn_${g}`, ['Pocket Change', 'Well Off', 'Tycoon'][i], `Earn ${DQ.fmt(g)} coins in total.`, g, () => S().stats.earned, [100, 2000, 50000][i], 'coin'));
-[10, 25, 50, 75, 99].forEach((g, i) => ach(`adv_${g}`, ['Rising Hero', 'Seasoned Hero', 'Veteran', 'Legend', 'Paragon'][i], `Reach Hero level ${g}.`, g, () => DQ.advLvl(), [200, 1000, 6000, 20000, 100000][i], 'star'));
-D.TOWNS.forEach((t, i) => ach(`boss_${t.boss}`, `${D.MON[t.boss].boss.short} Falls`, `Defeat ${D.MON[t.boss].name}.`, 1, () => (S().towns[t.id] && S().towns[t.id].boss) ? 1 : 0, [300, 800, 1500, 6000, 20000, 100000, 200000, 500000][i], 'skull'));
+ach('adv_99', 'Paragon', 'Reach Hero level 99.', 99, () => DQ.advLvl(), 100000, 'star');
 ach('visit_all', 'Well Travelled', 'Visit every town on the road.', D.TOWNS.length, () => Object.values(S().towns).filter(t => t.visited).length, 5000, 'map');
-[1, 5, 10, D.QUESTS.length].forEach((g, i) => ach(`quests_${g}`, ['First Errand', 'Odd Jobs', 'Hired Hand', 'Questmaster'][i], `Complete ${g} quest${g > 1 ? 's' : ''}.`, g, () => Object.values(S().q).filter(q => q.s === 'done').length, [100, 600, 2500, 25000][i], 'quest'));
+ach(`quests_${D.QUESTS.length}`, 'Questmaster', `Complete ${D.QUESTS.length} quests.`, D.QUESTS.length, () => Object.values(S().q).filter(q => q.s === 'done').length, 25000, 'quest');
 ach('first_buy', 'Open for Business', 'Buy something from a shop.', 1, () => S().stats.bought, 50, 'shop');
 ach('first_sell', 'Fair Trade', 'Sell an item.', 1, () => S().stats.sold, 25, 'coin');
 ach('first_equip', 'Dressed for the Part', 'Equip a piece of gear.', 1, () => S().stats.equipped, 50, 'shield');
@@ -26372,9 +26384,9 @@ DQ.awardPet = (id, options = {}) => {
   const whence = how === 'hatched' && options.from ? `From an egg ${/^Found /.test(options.from) ? 'you ' + options.from.charAt(0).toLowerCase() + options.from.slice(1) : options.from.charAt(0).toLowerCase() + options.from.slice(1)}. ` : '';
   const bond = DQ.petBondSay ? DQ.petBondSay(p) : '', fxText = `${String(p.text || '').replace(/\.$/, '')}.${bond ? ' ' + bond : ''}`;
   const art = { kind: 'creature', id: DQ.pixelArt && DQ.pixelArt.hasCreature && DQ.pixelArt.hasCreature(id) ? id : p.mon || id };
-  DQ.notify({ kind: 'unlock', key: 'pet:' + id, icon: 'paw', art, col: p.col, title: head, text: `${whence}${fxText}`, action: { label: 'Meet them', fn: () => { DQ.ui.colTab = 'eggs'; DQ.go('collection'); } }, sound: 'gem', burst: true, ttl: 14000,
+  DQ.notify({ kind: 'unlock', key: 'pet:' + id, icon: 'paw', art, col: p.col, title: head, text: `${whence}${fxText}`, action: { label: 'Meet them', fn: () => { DQ.ui.beastMode = 'beasts'; DQ.ui.beastSelected = id; DQ.go('beastmastery'); } }, sound: 'gem', burst: true, ttl: 14000,
     popup: (DQ.sim && DQ.sim.on) || DQ.forecasting ? null : { title: head, body: `<div class="pet-pop" style="--c:${p.col}"><span class="pet-pop-art">${(() => { try { return DQ.petSprite ? DQ.petSprite(p, 128) : ''; } catch (e) { return ''; } })()}</span><p><b>${DQ.esc(p.name)}</b> the ${DQ.esc(p.kind.toLowerCase())} is at your ranch.</p>${whence ? `<p class="sm dim">${DQ.esc(whence.trim())}</p>` : ''}<p class="pet-pop-fx">${DQ.esc(fxText)}</p><p class="sm dim">${active ? 'Your companion now.' : 'Only your companion gives its bonus.'}</p></div>`,
-      actions: [...(active ? [] : [{ label: 'Make companion', primary: true, fn: () => { DQ.setPet(id); DQ.ui.render && DQ.ui.render(false); } }]), { label: 'Meet them', primary: active, fn: () => { DQ.ui.colTab = 'eggs'; DQ.go('collection'); } }, { label: 'Close' }] } });
+      actions: [...(active ? [] : [{ label: 'Make companion', primary: true, fn: () => { DQ.setPet(id); DQ.ui.render && DQ.ui.render(false); } }]), { label: 'Meet them', primary: active, fn: () => { DQ.ui.beastMode = 'beasts'; DQ.ui.beastSelected = id; DQ.go('beastmastery'); } }, { label: 'Close' }] } });
   DQ.log(`${p.name} the ${p.kind.toLowerCase()} ${how === 'joined' ? 'joined you' : how}.`, 'quest'); DQ.emit('pets'); DQ.achDirty = true; return true;
 };
 DQ.petRoll = (type, key) => {
@@ -27451,7 +27463,9 @@ const held = id => DQ.have(id) > 0 || ((S().bank || {})[id] || 0) > 0;
 D.WINGS = [
   { id: 'creatures', name: 'Hall of Creatures', bonus: { xpAll: .01 }, gives: 'XP in every skill +1%',
     /* animals that have left the one hunting ground (26 Nov 2026) only count once you have caught one */
-    entries: () => D.MONLIST.filter(m => !m.boss && !m.mini && (!DQ.animalListed || DQ.animalListed(m))).map(m => ({ key: 'c:' + m.id, name: m.name, text: lore(m.id), mon: m.id, have: () => (S().beast.kills[m.id] || 0) > 0 })) },
+    /* each creature's entry asks for one of its own drops, given from the pack (owner, 21 Dec 2026, polish sweep decision
+       24: "Donate one drop each", "Its most common own drop"); one with no drop of its own fills on the first defeat */
+    entries: () => D.MONLIST.filter(m => !m.boss && !m.mini && (!DQ.animalListed || DQ.animalListed(m))).map(m => ({ key: 'c:' + m.id, name: m.name, text: lore(m.id), mon: m.id, have: () => (S().beast.kills[m.id] || 0) > 0 && (!DQ.hallDrop(m.id) || DQ.hallGiven(m.id)) })) },
   { id: 'beasts', name: 'The Menagerie', bonus: { coin: .02 }, gives: 'Coins +2%',
     entries: () => (DQ.collectiblePets ? DQ.collectiblePets() : D.PETS).flatMap(p => [{ key: 'b:' + p.id, name: p.name, text: p.text, pet: p.id, have: () => !!S().pets.owned[p.id] }]
       .concat((D.BEAST_SPECIES || {})[p.id] ? [{ key: 'e:' + p.id, name: D.BEAST_SPECIES[p.id].evolution, text: `${p.name}, at Bond 10.`, pet: p.id, evolved: true, have: () => !!(S().pets.owned[p.id] && S().pets.owned[p.id].evolved) }] : [])) },
@@ -27472,7 +27486,21 @@ D.CURIOS = [
   { id: 'festival', name: 'Festival ribbon', ic: 'star', text: 'Everybody danced. Even the smith.' },
   { id: 'recipes', name: 'A cook’s secret', ic: 'book', text: 'The first recipe that nobody sold you.' },
 ];
-const M = () => { const st = S(); if (!st.museum || typeof st.museum !== 'object') st.museum = { got: {}, wings: {}, curios: {} }; st.museum.got = st.museum.got || {}; st.museum.wings = st.museum.wings || {}; st.museum.curios = st.museum.curios || {}; return st.museum; };
+/* the Hall of Creatures' wish: the creature's most likely drop that is a material, never coins, a container, gear or a
+   named weapon; one under a 5% chance asks for nothing, so no entry is a long grind */
+const NOT_WANTED = new Set(['coin_pouch', 'treasure_chest', 'coins']);
+const wantCache = {};
+DQ.hallDrop = id => { if (id in wantCache) return wantCache[id]; const m = D.MON[id]; let best = null;
+  for (const [iid, , p] of (m && m.drops) || []) { const it = D.ITEMS[iid]; if (!it || NOT_WANTED.has(iid) || it.slot || it.unique || it.type === 'gear' || it.type === 'ammo' || it.type === 'container' || p < .05) continue;
+    if (!best || p > best.p) best = { id: iid, p }; }
+  return (wantCache[id] = best); };
+DQ.hallGiven = id => !!(M().gifts || {})[id];
+/* give the drop: one from the pack (or the bank), recorded and saved together or not at all */
+DQ.museumGive = id => { const want = DQ.hallDrop(id); if (DQ.forecasting || !want || DQ.hallGiven(id) || !(S().beast.kills[id] > 0) || DQ.have(want.id) < 1) return false;
+  const before = JSON.parse(JSON.stringify(S())); DQ.take(want.id, 1); M().gifts[id] = Date.now(); DQ.museumScan();
+  if (DQ.save && !DQ.save()) { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; return false; }
+  return true; };
+const M = () => { const st = S(); if (!st.museum || typeof st.museum !== 'object') st.museum = { got: {}, wings: {}, curios: {}, gifts: {} }; st.museum.got = st.museum.got || {}; st.museum.wings = st.museum.wings || {}; st.museum.curios = st.museum.curios || {}; if (!st.museum.gifts || typeof st.museum.gifts !== 'object' || Array.isArray(st.museum.gifts)) st.museum.gifts = {}; return st.museum; };
 DQ.museumCurio = id => { if (DQ.forecasting || !(D.CURIOS || []).some(c => c.id === id)) return false; if (M().curios[id]) return false; M().curios[id] = Date.now(); DQ.museumScan(); return true; };
 DQ.museumHas = key => !!M().got[key];
 DQ.museumWing = id => !!M().wings[id];
@@ -31280,7 +31308,7 @@ const HUBS = [
   { id: 'combat', name: 'Combat', ic: 'attack', pages: ['combat', 'tower', 'melee', 'ranged', 'magic'] },
   { id: 'quests', name: 'Quests', ic: 'quest', pages: ['quests', 'people'] },
   { id: 'town', name: 'Town', ic: 'house', pages: ['projects', 'shop', 'house', 'houses', 'hirelings', 'map'] },
-  { id: 'journal', name: 'Journal', ic: 'book', pages: ['bestiary', 'collection', 'achievements', 'museum', 'skillsummary', 'mastery', 'journal'] },
+  { id: 'journal', name: 'Journal', ic: 'book', pages: ['bestiary', 'achievements', 'museum', 'skillsummary', 'mastery', 'journal'] },
   { id: 'hero', name: 'Hero', ic: 'bag', pages: ['character', 'tools', 'bank', 'settings'] },
 ];
 /* the page menu along the top (desktop) and the bottom bar (phones): the same five */
@@ -31296,7 +31324,7 @@ const ALIAS = { world: ['town', 'map'], village: ['town', 'projects'], shop: ['t
 /* a menu entry is "on" for its own pages and, for Skills, Combat's */
 const topOf = id => id === 'combat' ? 'skills' : id;
 const UTILITIES = { id: 'settings', name: 'Settings', pages: ['balance'] };
-const TAB = { journal:['Story','quest'], arts:['Combat arts','book'], melee:['Melee','attack'], ranged:['Ranged','ranged'], museum:['Museum','museum'], tower:['Trial tower','shield'], collection:['Collection','chest'], carpentry:['Carpentry','carpentry'], sailing:['Sailing','sailing'], athletics:['Athleticism','athletics'], beastmastery:['Beastmastery','beastmastery'], hunting:['Hunting','paw'], exploration:['Exploration','map'], enchanting:['Enchanting','rune'], brewery: ['Herbalism', 'bottle'], overview: ['Home', 'home'], skillsummary: ['Records', 'levels'], tools: ['Tools', 'mining'], activity: ['Activity', 'clock'], journal: ['Story', 'story'], projects: ['Town projects', 'hammer'], combat: ['Fight', 'attack'], bestiary: ['Field guide', 'guide'], map: ['Map', 'map'], quests: ['Quests', 'quest'], people: ['People', 'users'], shop: ['Shop', 'shop'], character: ['Inventory & equipment', 'bag'], bank: ['Bank', 'bank'], house: ['Cottage', 'house'], houses: ['Houses', 'town'], hirelings: ['Workers', 'users'], achievements: ['Achievements', 'trophy'], mastery: ['Guilds', 'medal'], research: ['Scholarship', 'book'], settings: ['Settings', 'gear'] };
+const TAB = { journal:['Story','quest'], arts:['Combat arts','book'], melee:['Melee','attack'], ranged:['Ranged','ranged'], museum:['Museum','museum'], tower:['Trial tower','shield'], carpentry:['Carpentry','carpentry'], sailing:['Sailing','sailing'], athletics:['Athleticism','athletics'], beastmastery:['Beastmastery','beastmastery'], hunting:['Hunting','paw'], exploration:['Exploration','map'], enchanting:['Enchanting','rune'], brewery: ['Herbalism', 'bottle'], overview: ['Home', 'home'], skillsummary: ['Records', 'levels'], tools: ['Tools', 'mining'], activity: ['Activity', 'clock'], journal: ['Story', 'story'], projects: ['Town projects', 'hammer'], combat: ['Fight', 'attack'], bestiary: ['Field guide', 'guide'], map: ['Map', 'map'], quests: ['Quests', 'quest'], people: ['People', 'users'], shop: ['Shop', 'shop'], character: ['Inventory & equipment', 'bag'], bank: ['Bank', 'bank'], house: ['Cottage', 'house'], houses: ['Houses', 'town'], hirelings: ['Workers', 'users'], achievements: ['Achievements', 'trophy'], mastery: ['Guilds', 'medal'], research: ['Scholarship', 'book'], settings: ['Settings', 'gear'] };
 UI.hubOf = p => HUBS.find(h => h.pages.includes(p)) || (UTILITIES.pages.includes(p) ? UTILITIES : HUBS[0]);
 const lastIn = {};
 const hubDefault = h => {
@@ -31348,10 +31376,10 @@ UI.B.hubdot = (e, h) => {
   if (e.closest('.tnav')) { e.className = 'hubdot' + (n ? ' todo' : live ? ' live' : ''); UI.set(e, ''); const b = e.closest('.tnav'), base = b.dataset.label || (b.dataset.label = b.getAttribute('aria-label')); b.setAttribute('aria-label', n ? `${base}, ${n} to do` : base); return; }
   e.className = 'hubdot' + (n ? ' todo' : live ? ' live' : ''); UI.set(e, ''); const b = e.closest('.hub'); if (b) { const base = b.dataset.label || (b.dataset.label = b.getAttribute('aria-label')); b.setAttribute('aria-label', n ? `${base}, ${n} to do` : base); }
 };
-/* the Journal is four places (owner, 29 Nov 2026): Field guide, Museum (with Collection), Story and Records (skill
+/* the Journal is four places (owner, 29 Nov 2026): Field guide, Museum (the old Collection folded into it, 21 Dec 2026), Story and Records (skill
    levels, with the mastery guilds and Achievements). Every old page id still opens; a group's second pages show as small tabs
    beside their main one on every Journal page (owner, 18 Dec 2026), and the page bar stays one row. */
-const GROUP = { collection: 'museum', mastery: 'skillsummary', achievements: 'skillsummary' };
+const GROUP = { mastery: 'skillsummary', achievements: 'skillsummary' };
 UI.journalGroupOf = p => GROUP[p] || p;
 DQ.on && DQ.on('toweropen', () => { if (UI.hubOf(UI.view)?.id === 'combat') subnav(); });
 const subnav = () => {
@@ -32203,7 +32231,6 @@ DQ.recordKill = (m, drops) => {
 };
 
 /* ---------- achievements ---------- */
-const cnt = rank => () => DQ.researchTotals().byRank[rank];
 /* Legend Hunter counts only legends uncovered from defeats near your level (owner, 5 Dec 2026): the same research
    ladder, read from the near-level count (S.fairKills.by) instead of every defeat; the field guide itself is unchanged */
 DQ.fairResearchRank = m => {
@@ -32214,10 +32241,8 @@ DQ.fairResearchRank = m => {
   return Math.min(rank, DQ.research(m).rank);
 };
 DQ.fairLegends = () => D.MONLIST.filter(m => DQ.fairResearchRank(m) >= 6).length;
-[['field_notes', 'Field Notes', 'Learn the vitals of 5 creatures.', 5, cnt(3), 400], ['naturalist', 'Naturalist', 'Learn the full drop table of 10 creatures.', 10, cnt(4), 1500],
- ['lorekeeper', 'Lorekeeper', 'Write up the field notes of 10 creatures.', 10, cnt(5), 6000], ['legend_hunter', 'Legend Hunter', 'Uncover the legend of 5 creatures by defeating them near your level.', 5, () => DQ.fairLegends(), 20000],
- /* every creature you can still meet: animals that left the one hunting ground (26 Nov 2026) are not counted */
- ['beast_master', 'Beast Master', 'Uncover the legend of every creature.', D.MONLIST.filter(m => !m.hl || m.ground).length, cnt(6), 150000]]
+/* the field guide counts its own entries (owner, 21 Dec 2026, polish sweep decision 24): only the near-level feat stays */
+[['legend_hunter', 'Legend Hunter', 'Uncover the legend of 5 creatures by defeating them near your level.', 5, () => DQ.fairLegends(), 20000]]
   .forEach(([id, name, desc, goal, val, coins]) => D.ACH.push({ id, name, desc, goal, val, coins, ic: 'book' }));
 
 /* ---------- the monsters page, as a field guide ---------- */
@@ -34428,7 +34453,6 @@ Object.assign(lessons,{
  hirelings:{towards:'A finite job can collect a quantity you need and stop when it’s finished, without spending the output for you.',title:'Workers',text:'Hire a worker and assign a job. Workers gather supplies while you do other things, but they need wages to keep working.',goal:'Choose a material you’re short of, check the wage and assign a worker to gather it.',art:['skill','farming']},
  research:{towards:'A finished study teaches a recipe or keeps something better for good. Each one says what it changes before you pay.',title:'Scholarship',text:'Pick a study and pay its cost to start it. You can run as many at once as you have slots.',goal:'Start with a useful study you can afford, then carry on with another activity while it progresses.',art:['item','rune']},
  museum:{title:'The museum',text:'Every creature you meet, beast you raise, relic you find and trophy you earn gets a spot here, once, by itself. You do not hand anything in.',towards:'Fill a whole wing and the curator gives you a small permanent bonus. The empty plinths are the hint.',goal:'Look for the wing closest to full and see what it is missing.'},
- collection:{title:'Your collection',text:'The real odds of eggs, rare boss drops and lucky finds, and how many tries you have had so far. Nothing here changes the odds; it just stops you guessing.',towards:'Useful when you are deciding whether one more fight is worth it.',goal:'Pick a rare drop and see how close you are to the usual number of tries.'},
  achievements:{title:'Achievements',text:'Milestones you reach just by playing: catches, kills, restorations and odder things. They tick themselves off.',towards:'Some come with a title you can wear.',goal:'Find the one closest to done.'},
  bestiary:{towards:'A creature’s entries tell you its weaknesses, drops, habits and story; the others make that work a little quicker.',title:'Your field guide',text:'Everything you fight, catch, gather and make fills in its page here. Select an entry to see what you know and what its next entry will show.',goal:'Choose something you’ve met and check how close you are to its next entry.',art:['creature','lanternmoth']}
 });
@@ -34459,7 +34483,6 @@ const STEPS={
  hirelings:[[['skill','farming'],'Hire a worker and give them a job.'],[['icon','coin'],'They gather while you do other things, for wages.'],[['icon','quest'],'Try this: a material you’re short of.']],
  research:[[['item','rune'],'Pay for a study and it runs by itself.'],[['icon','book'],'Studies teach recipes and lasting bonuses.'],[['icon','quest'],'Try this: a study you can afford.']],
  museum:[[['icon','museum'],'Everything you find gets a spot here, by itself.'],[['icon','star'],'Fill a wing for a small lasting bonus.'],[['icon','quest'],'Try this: the wing closest to full.']],
- collection:[[['icon','chest'],'The real odds of rare drops and eggs.'],[['icon','clock'],'And how many tries you’ve had.'],[['icon','quest'],'Try this: a rare drop you want.']],
  achievements:[[['icon','trophy'],'Milestones tick themselves off as you play.'],[['icon','star'],'Some give a title to wear.'],[['icon','quest'],'Try this: the one closest to done.']],
  bestiary:[[['icon','book'],'Everything you do fills its page here.'],[['creature','lanternmoth'],'Each new entry tells you more about it.'],[['icon','quest'],'Try this: the page closest to its next entry.']]
 };
@@ -34525,7 +34548,6 @@ const TIPS={
   hirelings:{tips:[['#view [data-do="hire"]','Hire someone'],['#view [data-do="refreshboard"]','New faces, for a fee']]},
   research:{tips:[['#view .study-card[aria-pressed="true"],#view .study-card.selected,#view .study-card','Pick a study'],['#view [data-do="rstart"]','Runs by itself']]},
   museum:{tips:[['#view aside.mu-card','Things you could add next','below']]},
-  collection:{tips:[['#view [data-do="coltab"].on','The real odds, by kind']]},
   achievements:{tips:[['#view [data-do="achfilter"].on','Closest to done']]},
   bestiary:{tips:[['#view .gi.on','Chapters'],['#view .gt.on','Fills in as you play']]}
 };
@@ -34944,7 +34966,7 @@ UI.V.bestiary = () => {
   const tools = `<div class="gf-tools"><button class="gf-chip ${F.near ? 'on' : ''}" data-do="guidefilt" data-a="near" aria-pressed="${!!F.near}">Near completion</button><button class="gf-chip ${F.undisc ? 'on' : ''}" data-do="guidefilt" data-a="undisc" aria-pressed="${!!F.undisc}">Undiscovered</button><input class="gf-search" type="search" placeholder="Search" aria-label="Search ${esc(topic.name)}" value="${esc(UI.guideQ[topic.id] || '')}" data-guide-search="${esc(topic.id)}">${F.region || narrowed ? `<button class="btn sm gf-clear" data-do="guideclear">Clear</button>` : ''}</div>`;
   const c = count(pool), empty = !body ? UI.emptyState('lens', 'Not a sausage.', 'Nothing here matches. Clear the filters to see the whole chapter.', 'sm') : '';
   const all = lists.flatMap(({ t, items: it }) => it.map(e => ({ t, e })));
-  return `<div class="guide-book gb2">${nextHtml(nextUp(all))}<nav class="panel guide-index" aria-label="Field guide chapters">${index}<button class="btn sm gi-eggs" data-do="go" data-a="collection">Beast eggs</button></nav>
+  return `<div class="guide-book gb2">${nextHtml(nextUp(all))}<nav class="panel guide-index" aria-label="Field guide chapters">${index}</nav>
     <section class="panel guide-album"><div class="phead"><h2>${esc(topic.name)}</h2></div><p class="ga-count">${F.region ? `<b>${esc(townName(F.region))}</b> · ` : ''}${countLine(c)}</p><div class="gf-bar">${chips}${tools}</div>
       <div class="ga-body">${body || empty}</div></section>
     ${sel ? pageOf(sel) : ''}</div>`; };
@@ -60263,61 +60285,67 @@ if (page0) UI.V.beastmastery = () => { const h = page0(); const eggs = UI.hatche
 /* one plain explanation of the three ways, as a pop-up (reference, not an action) and above the two finding pages */
 /* captures replaced the Trapper (owner, 26 Nov 2026, beast_capture.js) */
 const WAYS = [['Lucky finds', 'Rare egg from any skill or fight: 0.05% chance each action, 0.2% each victory. Odds: Journal → Collection.'], ['Capture', 'Catch a mythical beast in Beastmastery → Capture with the trap, net or halter that suits it and its bait. No egg: it goes straight to your pens.'], ['Fieldwork and fights', 'Each region’s wild beast can leave an egg in a wooden trap or after a victory.']];
-UI.DO.eggways = () => Q.modal({ title: 'Where beasts come from', body:`<div class="egg-ways">${WAYS.map(([t, d], i) => `<div class="egg-way"><b>${i + 1}. ${t}</b><p>${d}</p></div>`).join('')}<p class="sm dim">Hatch times: wild 10 min · speckled 30 min · royal 1 hour.</p></div>`, actions: [{ label: 'Open the collection log', fn: () => { UI.colTab = 'eggs'; Q.go('collection'); } }, { label: 'Close', primary: true }] });
+UI.DO.eggways = () => Q.modal({ title: 'Where beasts come from', body:`<div class="egg-ways">${WAYS.map(([t, d], i) => `<div class="egg-way"><b>${i + 1}. ${t}</b><p>${d}</p></div>`).join('')}<p class="sm dim">Hatch times: wild 10 min · speckled 30 min · royal 1 hour.</p></div>`, actions: [{ label: 'Open the Ranch', fn: () => { UI.beastMode = 'beasts'; Q.go('beastmastery'); } }, { label: 'Close', primary: true }] });
 /* the rail count for Beastmastery never counted eggs before; a waiting egg is not an action, so it still does not */
 })();
 
 </script>
 <script>
-/* Collection log (Dec 2026): Hero → Collection. Every rare thing in the game with its real odds and how many tries
-   you have had, read from the live save: companion eggs, rare drops from bosses and challenges, and rare finds while
-   working. Nothing here changes any odds. Each try is its own roll; the meter only compares your tries with the
-   average needed, so a long dry streak is visible and honest. */
+/* Odds and tries for the museum (owner, 21 Dec 2026, polish sweep decision 24: "Fold into the Museum"). The old
+   Collection page is gone: each museum wing's side panel shows, for the entry picked, its real odds and how many tries
+   the hero has had, read from the live save: a beast's source in the Menagerie, a boss's rare drops in the Trophy
+   Hall, a lucky find's count in Lucky finds, and the drop a creature's Hall of Creatures entry asks for. Hatching eggs
+   and their countdowns live on the Ranch. Nothing here changes any odds. Each try is its own roll; the meter only
+   compares your tries with the average needed, so a long dry streak is visible and honest. The old page id opens the
+   Museum. */
 (() => {
-const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q;
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, fmt } = Q;
 const SK_STAT = { fishing: ['catch', 'catches'], woodcutting: ['chop', 'logs cut'], mining: ['mine', 'ores mined'], thieving: ['thieve', 'pockets picked'], cooking: ['cook', 'dishes cooked'], crafting: ['craft', 'things crafted'], smithing: [['smelt', 'smith'], 'bars and pieces made'], sailing: ['voyage', 'voyages'], carpentry: ['carve', 'pieces carved'] };
 const stat = k => (Array.isArray(k) ? k : [k]).reduce((n, x) => n + (S().stats[x] || 0), 0);
 const oneIn = p => p >= 1 ? 'Guaranteed' : `${Q.chancePct(p)} chance`;
 /* a companion's source: where, the odds per try, and tries so far */
-Q.petOdds = id => { const p = D.PET[id], s = p.src || {}, spec = (D.BEAST_SPECIES || {})[id];
+Q.petOdds = id => { const p = D.PET[id], s = p.src || {};
   if (s.type === 'skill') { const st = SK_STAT[s.skill] || ['', 'actions']; return { where: D.SK[s.skill].name, p: s.chance, per: 'action', tries: st[0] ? stat(st[0]) : 0, unit: st[1], go: D.SK[s.skill].page || s.skill }; }
   if (s.type === 'harvest') return { where: 'Farming', p: s.chance, per: 'harvest', tries: S().stats.harvest || 0, unit: 'harvests', go: 'farming' };
   if (s.type === 'boss') return { where: D.MON[s.mon].name, p: s.chance, per: 'victory', tries: S().beast.kills[s.mon] || 0, unit: 'victories', go: 'combat' };
   if (s.type === 'shop') return { where: `Shop · ${D.TOWN[s.town].name}`, price: s.price, go: 'bestiary' };
-  if (s.type === 'hunt') { const m = D.MON[s.mon]; return { where: `${(n => n === 'Unknown creature' ? '' : n + ' · ')(DQ.monName ? DQ.monName(m) : m.name)}${D.TOWN[m.town].name} or traps`, p: Math.max(.008, .05 - m.cl * .00035), per: 'defeat', tries: S().beast.kills[m.id] || 0, unit: 'defeated', go: 'combat' }; }
+  if (s.type === 'hunt') { const m = D.MON[s.mon]; return { where: `${(n => n === 'Unknown creature' ? '' : n + ' · ')(Q.monName ? Q.monName(m) : m.name)}${D.TOWN[m.town].name} or traps`, p: Math.max(.008, .05 - m.cl * .00035), per: 'defeat', tries: S().beast.kills[m.id] || 0, unit: 'defeated', go: 'combat' }; }
   return { where: 'Unknown' }; };
 const meter = (tries, p) => { const exp = Math.max(1, Math.round(1 / p)), pct = Math.min(100, Math.round(tries / exp * 100)); return `<span class="col-meter ${tries > exp ? 'over' : ''}" data-tip="text:Your tries against the average needed"><span class="bar"><i style="width:${pct}%"></i></span></span>`; };
-const petRow = p => { const own = S().pets.owned[p.id], egg = Q.eggOf && Q.eggOf(p.id), o = Q.petOdds(p.id), kind = Q.eggKind ? Q.eggKind(p.id) : { name: 'Egg' };
-  const art = own ? Q.petSprite(p, 48) : `<span class="${egg ? 'egg-wobble' : 'col-unk'}">${Q.eggImg ? Q.eggImg(p.id, 48) : ''}</span>`;
-  const state = own ? `<span class="tag ok">✓ ${own.caught ? 'Caught' : 'Hatched'}</span>` : egg ? `<span class="tag warn">In the hatchery · <span data-beast-due="${egg.due}">${Q.fmtTime(Math.max(0, egg.due - Date.now()))}</span></span>` : '';
-  /* a lucky-find egg (beast_capture.js) has two odds, per action and per fight; a capture shows its chance per try */
-  const odds = o.price ? `${fmt(o.price)} coins` : o.luck ? (o.p ? `<span class="col-odds" data-tip="text:${oneIn(o.p)} each skilling action, ${oneIn(o.kill)} each victory or catch">${Q.ico('hammer')}${Q.ico('sword')}Any task</span>` : '') : o.per === 'try' && o.p ? `${Math.round(o.p * 100)}% chance a try` : o.trap ? `${o.tracks}/5 tracks` : o.p ? `${oneIn(o.p)} per ${o.per}` : '';
-  const counted = !own && !egg && o.p && !o.luck && o.per !== 'try';
-  const tries = counted ? `<small class="col-tries">${meter(o.tries, o.p)}</small>` : '';
-  return `<article class="col-row ${own ? 'got' : egg ? 'egg' : ''}" style="--c:${p.col}"><span class="col-art">${art}</span><div class="col-t"><b>${own ? esc(p.name) : esc(kind.name)}</b><small>${own ? esc(p.text) : esc(o.where)}</small></div><div class="col-o">${state || (o.luck ? odds : counted ? `<b data-tip="text:${odds}. ${fmt(o.tries)} ${o.unit} so far"><span class="mono">${fmt(o.tries)}</span> ${o.unit}</b>` : `<b>${odds}</b>`)}${tries}</div></article>`; };
-const dropRows = () => { const out = [];
-  for (const m of D.MONLIST.filter(m => (m.boss || m.mini) && !m.tower && !m.champ).sort((a, b) => a.cl - b.cl)) { const kills = S().beast.kills[m.id] || 0, met = kills > 0 || Q.combatLvl() >= (m.boss || m.mini).req;
-    for (const [id, , p] of m.drops) { const it = D.ITEMS[id]; if (!it || p >= .2 || !(it.slot || it.unique || it.rare)) continue; const found = !!(S().beast.drops || {})[m.id + ':' + id];
-      out.push([found ? 2 : 1 - Math.min(1, kills * p), out.length, `<article class="col-row ${found ? 'got' : ''}" style="--c:${it.col}"><span class="col-art ${found || met ? '' : 'col-unk'}">${Q.itemIco(it)}</span><div class="col-t"><b>${found || met ? esc(it.name) : '???'}</b><small>${met ? esc(m.name) : `A challenge in ${esc(D.TOWN[m.town].name)}`}</small></div><div class="col-o">${found ? `<span class="tag ok">✓ Found</span>` : `<b>${oneIn(p)} per victory</b><small class="col-tries"><b class="mono">${fmt(kills)}</b> victories so far${meter(kills, p)}</small>`}</div></article>`]); } }
-  return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]).join(''); };
-const workRows = () => { const E = D.ECONOMY || {}, rows = [['fishing', 'Sunken chest', 'Coins and a gem', E.fishChestChance, 'catch', 'catches'], ['fishing', 'Sodden coin pouch', 'A handful of coins', E.fishPouchChance, 'catch', 'catches'], ['woodcutting', "Bird's nest", 'Coins or a gem', E.woodNestChance, 'chop', 'logs cut'], ['mining', 'Uncut gem', 'A gem in the rock', E.mineGemChance, 'mine', 'ores mined']];
-  return rows.filter(r => r[3]).map(([sk, name, what, p, st, unit]) => `<article class="col-row" style="--c:${D.SK[sk].col}"><span class="col-art">${ico(sk)}</span><div class="col-t"><b>${name}</b><small>${D.SK[sk].name} · ${what}</small></div><div class="col-o"><b>${oneIn(p)} each action</b><small class="col-tries"><b class="mono">${fmt(S().stats[st] || 0)}</b> ${unit} so far</small></div></article>`).join(''); };
-/* the skills' legends: named once found, a count toward the certain one while it is open, a level before that */
-const legendRows = () => { const rows = (DQ.depthLegendList ? DQ.depthLegendList() : []).map(r => ({ ...r, who: D.SK[r.sk].name, icon: r.sk, per: 'try', need: r.method ? `Use ${r.method}` : '' }));
-  for (const x of D.LEGENDS7 || []) rows.push({ sk: x.art, id: x.id, name: x.name, lvl: D.LEGEND7.lvl, open: DQ.legend7Open(x.key), found: DQ.legend7Found(x.key), tries: DQ.legend7Count(x.key), pity: D.LEGEND7.pity, chance: D.LEGEND7.chance, who: x.skills.map(sk => D.SK[sk].name).join(' and '), icon: x.art, per: x.per, need: '' });
-  const rank = r => (r.found ? 2 : r.open ? 1 - Math.min(1, (r.tries || 0) / (r.pity || 1)) : 1.5);
-  return rows.sort((a, b) => rank(a) - rank(b)).map(r => { const it = D.ITEMS[r.id];
-    return `<article class="col-row ${r.found ? 'got' : ''}" data-legend="${r.id}" style="--c:${D.SK[r.sk].col}"><span class="col-art ${r.found ? '' : 'col-unk'}">${r.found && it ? Q.itemIco(it) : ico(r.icon)}</span><div class="col-t"><b>${r.found ? esc(r.name) : '???'}</b><small>${esc(r.who)} · A legendary find${!r.found && r.open && r.need ? ' · ' + esc(r.need) : ''}</small></div><div class="col-o">${r.found ? `<span class="tag ok">✓ Found</span>` : r.open ? `<b>${oneIn(r.chance)} per ${r.per} · certain by ${fmt(r.pity)}</b><small class="col-tries"><b class="mono">${fmt(r.tries)}</b> of ${fmt(r.pity)} so far${meter(r.tries, 1 / r.pity)}</small>` : `<span class="tag">Lv ${r.lvl}</span>`}</div></article>`; }).join(''); };
-UI.colTab = 'eggs';
-UI.V.collection = () => { const pets = Q.collectiblePets ? Q.collectiblePets() : D.PETS, own = pets.filter(p => S().pets.owned[p.id]).length, tab = UI.colTab;
-  /* nearest completion first (check-in plan item 5): hatching, then the closest by tries, tracks or coins, then the ones you have */
-  const near = p => { if (S().pets.owned[p.id]) return 2; if (Q.eggOf && Q.eggOf(p.id)) return -1; const o = Q.petOdds(p.id);
-    return 1 - Math.min(1, o.price ? S().coins / o.price : o.trap ? o.tracks / 5 : o.p && o.per !== 'try' && !o.luck ? (o.tries || 0) * o.p : 0); };
-  const body = tab === 'eggs' ? `<div class="col-list">${pets.map((p, i) => [p, i, near(p)]).sort((a, b) => a[2] - b[2] || a[1] - b[1]).map(x => petRow(x[0])).join('')}</div>`
-    : tab === 'drops' ? `<div class="col-list">${dropRows()}</div>`
-    : `<div class="col-list">${workRows()}</div><h3 class="col-sub">Legendary finds</h3><div class="col-list">${legendRows()}</div>`;
-  return `<section class="panel shophead col-head"><div><h2>${own} of ${pets.length} beasts at your ranch</h2></div><div class="tabs">${[['eggs', 'Beast eggs'], ['drops', 'Rare drops'], ['work', 'Lucky finds']].map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="coltab" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel col-panel">${body}</section>`; };
-UI.DO.coltab = a => { UI.colTab = a; UI.render(false); };
+const row = (cls, art, name, sub, right) => `<div class="mu-odds-row ${cls}"><span class="mu-odds-art">${art}</span><span class="mu-odds-t"><b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="mu-odds-o">${right}</span></div>`;
+const tries = (n, unit, p) => `<small class="mu-tries">${fmt(n)} ${unit} so far</small>${meter(n, p)}`;
+const itemArt = (id, known) => `<span class="activity-item-art ${known ? '' : 'blackout'}" style="--art-size:32px">${Q.itemIco(D.ITEMS[id])}</span>`;
+/* a beast in the Menagerie: where it comes from, its odds and your tries, or the egg warming on the Ranch */
+const beastOdds = id => { const own = S().pets.owned[id], egg = Q.eggOf && Q.eggOf(id); if (own) return '';
+  if (egg) return `<p class="mu-odds-line">An egg is warming on the Ranch · hatches in <span data-beast-due="${egg.due}">${Q.fmtTime(Math.max(0, egg.due - Date.now()))}</span></p>`;
+  const o = Q.petOdds(id); if (!o || o.where === 'Unknown') return '';
+  const odds = o.price ? `${fmt(o.price)} coins` : o.luck ? (o.p ? `${oneIn(o.p)} each task, ${oneIn(o.kill)} each victory` : '') : o.per === 'try' && o.p ? `${Math.round(o.p * 100)}% chance a try` : o.trap ? `${o.tracks}/5 tracks` : o.p ? `${oneIn(o.p)} per ${o.per}` : '';
+  const counted = o.p && !o.luck && o.per !== 'try' && !o.price;
+  return `<div class="mu-odds"><span class="k">How to get one</span>${row('', '', esc(o.where), '', `<b>${esc(odds)}</b>${counted ? tries(o.tries || 0, o.unit, o.p) : ''}`)}</div>`; };
+/* a boss's or mini-boss's rare drops, in the Trophy Hall */
+UI.bossDropRows = m => { const kills = S().beast.kills[m.id] || 0, met = kills > 0 || (Q.combatLvl && Q.combatLvl() >= (m.boss || m.mini || {}).req);
+  return (m.drops || []).filter(([id, , p]) => { const it = D.ITEMS[id]; return it && p < .2 && (it.slot || it.unique || it.rare); }).map(([id, , p]) => { const found = !!(S().beast.drops || {})[m.id + ':' + id];
+    return row(found ? 'got' : '', itemArt(id, found || met), found || met ? esc(D.ITEMS[id].name) : '???', '', found ? `<span class="tag ok">✓ Found</span>` : `<b>${oneIn(p)} per victory</b>${tries(kills, 'victories', p)}`); }).join(''); };
+const trophyOdds = id => { const m = D.MON[id]; if (!m || m.tower) return ''; const rows = UI.bossDropRows(m); return rows ? `<div class="mu-odds"><span class="k">Rare drops</span>${rows}</div>` : ''; };
+/* a lucky find: its count toward the certain one, or the level that opens it */
+const luckyOdds = id => { const r = Q.depthRareInfo && Q.depthRareInfo(id); if (!r) return '';
+  const give = r.held && !r.donated ? `<div class="btnrow"><button class="btn primary" data-do="depthdonate" data-a="${esc(id)}">Donate to the museum</button></div>` : '';
+  if (r.found) return r.donated ? '' : `<p class="mu-odds-line">Found${r.held ? '' : ', but no longer held'}.</p>${give}`;
+  if (!r.chance) return `<div class="mu-odds"><span class="k">Where it turns up</span>${row('', '', esc(r.where), '', r.open ? '<b>The first time you finish it</b>' : `<span class="tag">Lv ${r.lvl}</span>`)}</div>`;
+  return `<div class="mu-odds"><span class="k">Where it turns up</span>${row('', '', esc(r.where), '', r.open ? `<b>${oneIn(r.chance)} per ${esc(r.per)} · certain by ${fmt(r.pity)}</b><small class="mu-tries">${fmt(r.tries)} of ${fmt(r.pity)} so far</small>${meter(r.tries, 1 / r.pity)}` : `<span class="tag">Lv ${r.lvl}</span>`)}</div>${give}`; };
+/* the drop a creature's Hall of Creatures entry asks for (js/museum.js), once you have met it */
+const hallOdds = id => { const m = D.MON[id], want = Q.hallDrop ? Q.hallDrop(id) : null, kills = S().beast.kills[id] || 0; if (!m || !want || !kills) return '';
+  if (Q.hallGiven(id)) return `<p class="mu-odds-line">Given: ${esc(D.ITEMS[want.id].name)}</p>`;
+  const n = Q.have(want.id), it = D.ITEMS[want.id], verb = m.hl ? 'catch' : 'defeat';
+  return `<div class="mu-odds"><span class="k">The hall would like</span>${row(n ? 'got' : '', itemArt(want.id, true), esc(it.name), `${n ? `${fmt(n)} held` : `None held`}`, `<b>${oneIn(want.p)} per ${verb}</b>`)}${n ? `<div class="btnrow"><button class="btn primary" data-do="museumgive" data-a="${esc(id)}">Give ${esc(it.name.toLowerCase())}</button></div>` : ''}</div>`; };
+UI.museumOdds = (e, w) => { try {
+  if (w.id === 'beasts' && e.pet && !e.evolved) return beastOdds(e.pet);
+  if (w.id === 'trophies' && e.mon) return trophyOdds(e.mon);
+  if (w.id === 'rarefinds' && e.item) return luckyOdds(e.item);
+  if (w.id === 'creatures' && e.mon) return hallOdds(e.mon);
+} catch (x) {} return ''; };
+/* the old page id (links, saved hashes) opens the Museum */
+const go0 = Q.go; Q.go = (id, ...a) => go0(id === 'collection' ? 'museum' : id, ...a);
 })();
 
 </script>
@@ -60594,6 +60622,8 @@ UI.museumAll = new Set();
    have not met; d is how far off it is, so the nearest three lead. Curiosities come only from events, so they never do. */
 const nextHow = (e, w) => { try {
   const cl = Q.combatLvl(), m = e.mon && D.MON[e.mon];
+  if (w.id === 'creatures' && m && (S().beast.kills[m.id] || 0) > 0) { const want = Q.hallDrop && Q.hallDrop(m.id); if (!want) return null; const it = D.ITEMS[want.id];
+    return Q.have(want.id) > 0 ? { how: `Give its ${it.name.toLowerCase()}`, d: 0 } : { how: `${m.hl ? 'Catch' : 'Defeat'} it for its ${it.name.toLowerCase()}`, d: 3 }; }
   if (w.id === 'creatures' && m) { if (m.hl) { const L = Q.huntLevel ? Q.huntLevel() : Q.lvl('hunting'); return Q.skillUnlocked('hunting') && L >= m.hl ? { how: `Hunt one · Lv ${m.hl}`, d: L - m.hl } : null; }
     return Q.townUnlocked(m.town) && m.cl <= cl + 5 ? { how: `Defeat one in ${D.TOWN[m.town].name} · Lv ${m.cl}`, d: Math.abs(m.cl - cl) } : null; }
   if (w.id === 'trophies' && m) return Q.townUnlocked(m.town) && !m.tower ? { how: `Beat ${m.boss ? m.boss.short || m.name : m.mini ? m.mini.short || m.name : m.name} · Lv ${m.cl}`, d: Math.max(0, m.cl - cl) + 2 } : null;
@@ -60603,7 +60633,9 @@ const nextHow = (e, w) => { try {
   if (w.id === 'relics' && e.item) { const pr = Object.values(D.PROJECTS || {}).find(p => p.relic === e.item); return Q.have(e.item) > 0 && pr ? { how: `Use it: ${pr.name}`, d: 0 } : null; }
   if (w.id === 'rarefinds' && e.item) { const r = D.DEPTH_RARE[e.item]; return Q.have(e.item) > 0 && r ? { how: `Donate it from the ${D.SK[r.skill].name} page`, d: 0 } : null; }
 } catch (x) {} return null; };
-const shownName = (e, w, k) => k ? e.name : w.id === 'trophies' || w.id === 'relics' || w.id === 'rarefinds' && Q.have(e.item) > 0 ? e.name : w.id === 'beasts' && Q.eggKind ? Q.eggKind(e.pet).name : '???';
+/* a creature you have met keeps its face and name while its hall entry waits for its drop */
+const met = e => !!(e.mon && (S().beast.kills[e.mon] || 0) > 0);
+const shownName = (e, w, k) => k || met(e) ? e.name : w.id === 'trophies' || w.id === 'relics' || w.id === 'rarefinds' && (Q.have(e.item) > 0 || (Q.depthRareInfo && (Q.depthRareInfo(e.item) || {}).found)) ? e.name : w.id === 'beasts' && Q.eggKind ? Q.eggKind(e.pet).name : '???';
 UI.V.museum = () => { if (!Q.museumProgress) return ''; Q.museumScan({ quiet: true });
   const P = Q.museumProgress(), tot = P.reduce((n, p) => n + p.got, 0), all = P.reduce((n, p) => n + p.total, 0);
   const cand = []; for (const p of P) for (const e of p.list) if (!Q.museumHas(e.key)) { const h = nextHow(e, p.wing); if (h) cand.push({ e, p, ...h }); }
@@ -60613,15 +60645,19 @@ UI.V.museum = () => { if (!Q.museumProgress) return ''; Q.museumScan({ quiet: tr
   const wings = P.map(p => `<section class="mu-wing ${p.done ? 'done' : ''}"><div class="mu-head"><h3>${esc(p.wing.name)}</h3><span class="mono">${p.got} / ${p.total}</span><span class="bar"><i style="width:${p.total ? p.got / p.total * 100 : 0}%"></i></span><span class="tag ${p.done ? 'ok' : ''}" data-tip="text:Permanent bonus for completing this wing">${p.done ? '✓ ' : ''}${esc(p.wing.gives)}</span></div>
     <div class="mu-tiles">${(() => { const all = UI.museumAll.has(p.wing.id), sorted = p.list.map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([e]) => e);
       const shown = all ? sorted : sorted.filter(e => rank(e) < 2 || sel && sel.e.key === e.key), rest = sorted.filter(e => !shown.includes(e));
-      const tile = e => { const k = Q.museumHas(e.key), n = nextKey.get(e.key); return `<button class="mu-t ${k ? 'on' : ''} ${n ? 'next' : ''} ${sel && sel.e.key === e.key ? 'sel' : ''}" data-do="museumpick" data-a="${esc(e.key)}" aria-label="${k ? esc(e.name) : n ? esc('Next: ' + n.how) : 'Not found yet'}"${n ? ` data-tip="text:${esc(n.how)}"` : ''}>${art(e, k)}</button>`; };
+      const tile = e => { const k = Q.museumHas(e.key), n = nextKey.get(e.key); return `<button class="mu-t ${k ? 'on' : ''} ${n ? 'next' : ''} ${sel && sel.e.key === e.key ? 'sel' : ''}" data-do="museumpick" data-a="${esc(e.key)}" aria-label="${k ? esc(e.name) : n ? esc('Next: ' + n.how) : 'Not found yet'}"${n ? ` data-tip="text:${esc(n.how)}"` : ''}>${art(e, k || met(e))}</button>`; };
       /* what is still to find folds into one strip (owner, 21 Dec 2026, polish sweep: "Fold the unfound") */
       const strip = rest.length ? `<div class="mu-rest"><span class="mu-rest-strip" aria-hidden="true">${rest.slice(0, 10).map(e => `<span>${art(e, false)}</span>`).join('')}</span><span class="mu-rest-txt"><b>${fmt(rest.length)} still to find</b><button type="button" class="mu-rest-more" data-do="museumall" data-a="${esc(p.wing.id)}">Show all</button></span></div>`
         : all && p.total - p.got > 0 ? `<button type="button" class="mu-rest-more mu-rest-less" data-do="museumall" data-a="${esc(p.wing.id)}">Show fewer</button>` : '';
       return shown.map(tile).join('') + strip; })()}</div></section>`).join('');
-  const card = sel ? (() => { const k = Q.museumHas(sel.e.key), when = (S().museum.got || {})[sel.e.key], h = !k && nextHow(sel.e, sel.p.wing); return `<aside class="panel mu-card"><span class="mu-big">${art(sel.e, k)}</span><span class="k">${esc(sel.p.wing.name)}</span><h2>${esc(shownName(sel.e, sel.p.wing, k))}</h2><p>${k ? esc(sel.e.text || '') : h ? esc(h.how) : 'Not found yet.'}</p>${k && when > 1e11 ? `<small class="dim">Added ${new Date(when).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>` : ''}</aside>`; })()
-    : `<aside class="panel mu-card"><span class="k">Museum · ${tot} of ${all}</span><h2>Next to find</h2>${next.length ? `<div class="mu-next">${next.map(n => `<button class="mu-next-row" data-do="museumpick" data-a="${esc(n.e.key)}"><span class="mu-next-art">${art(n.e, false)}</span><span><b>${esc(shownName(n.e, n.p.wing, false))}</b><small>${esc(n.how)}</small></span></button>`).join('')}</div>` : `<p>Keep exploring: new things turn up as you go.</p>`}</aside>`;
+  const card = sel ? (() => { const k = Q.museumHas(sel.e.key), when = (S().museum.got || {})[sel.e.key], h = !k && nextHow(sel.e, sel.p.wing), odds = UI.museumOdds ? UI.museumOdds(sel.e, sel.p.wing) : '';
+    /* the odds block says how to get it, so the how line is not said twice (a boss's how stays: its odds are its drops) */
+    const line = k || met(sel.e) ? sel.e.text || '' : odds && sel.p.wing.id !== 'trophies' ? '' : h ? h.how : 'Not found yet.';
+    return `<aside class="panel mu-card"><span class="mu-big">${art(sel.e, k || met(sel.e))}</span><span class="k">${esc(sel.p.wing.name)}</span><h2>${esc(shownName(sel.e, sel.p.wing, k))}</h2>${line ? `<p>${esc(line)}</p>` : ''}${k && when > 1e11 ? `<small class="dim">Added ${new Date(when).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>` : ''}${odds}</aside>`; })()
+    : `<aside class="panel mu-card"><span class="k">Museum · ${tot} of ${all}</span><h2>Next to find</h2>${next.length ? `<div class="mu-next">${next.map(n => `<button class="mu-next-row" data-do="museumpick" data-a="${esc(n.e.key)}"><span class="mu-next-art">${art(n.e, met(n.e))}</span><span><b>${esc(shownName(n.e, n.p.wing, false))}</b><small>${esc(n.how)}</small></span></button>`).join('')}</div>` : `<p>Keep exploring: new things turn up as you go.</p>`}</aside>`;
   return `<div class="museum"><section class="panel mu-main">${wings}</section>${card}</div>`; };
 UI.DO.museumall = w => { if (UI.museumAll.has(w)) UI.museumAll.delete(w); else UI.museumAll.add(w); UI.render(false); };
+UI.DO.museumgive = id => { const want = Q.hallDrop && Q.hallDrop(id); if (Q.museumGive && Q.museumGive(id)) { Q.toast && Q.toast(`${D.MON[id].name}'s ${D.ITEMS[want.id].name.toLowerCase()} is on show in the Hall of Creatures.`); Q.sfx && Q.sfx('perk'); } UI.render(false); };
 UI.DO.museumpick = a => { UI.museumSel = UI.museumSel === a ? null : a; UI.render(false); };
 /* ---------- world events (owner, 26 Nov 2026): a new event opens full-screen in the away-encounter scene
    (player_feedback.js, UI.DO.openevent); Decide later or Escape leaves it waiting in Activity. Under #worldcard only
@@ -61961,7 +61997,7 @@ const LONG = {
  trophies: { label: 'Trophy Hall', ic: 'trophy', page: 'museum', count: () => ({ have: Object.keys(S().museum?.got || {}).filter(key => key.startsWith('t:')).length, need: D.MONLIST.filter(m => (m.boss || m.mini) && !m.champ).length }) },
  achievements: { label: 'Achievements', ic: 'medal', page: 'achievements', count: () => ({ have: D.ACH.filter(a => S().ach?.[a.id]).length, need: D.ACH.length }) },
  wings: { label: 'Museum wings', ic: 'museum', page: 'museum', count: () => { const w = Q.museumProgress ? Q.museumProgress() : []; return { have: w.filter(x => x.done).length, need: w.length || (D.WINGS || []).length }; } },
- beasts: { label: 'Beasts kept', ic: 'paw', page: 'collection', count: () => { const all = Q.collectiblePets ? Q.collectiblePets() : D.PETS.filter(p => p.collectible); return { have: all.filter(p => S().pets.owned[p.id]).length, need: all.length }; } },
+ beasts: { label: 'Beasts kept', ic: 'paw', page: 'beastmastery', count: () => { const all = Q.collectiblePets ? Q.collectiblePets() : D.PETS.filter(p => p.collectible); return { have: all.filter(p => S().pets.owned[p.id]).length, need: all.length }; } },
  guide: { label: 'Creatures met', ic: 'book', page: 'bestiary', count: () => { const all = D.MONLIST.filter(m => !m.tower && !(Q.isAnimal && Q.isAnimal(m.id))); return { have: all.filter(m => (S().beast.kills[m.id] || 0) > 0).length, need: all.length }; } }
 };
 Q.goalLongTracks = LONG;
@@ -68848,7 +68884,7 @@ window.DQ.data.SAILING_LADDER = [
      byproduct  spots from about level 50 sometimes give resin, sap, fish oil, ore dust or sinew, each with a recipe
      own        the 99 capstone: your own spot, rare finds x2 and +10% double there
    Every gathering spot, hunting animal, crop, voyage and survey also hides its own rare thing (about 1 in 2,000), a
-   curio with its own art that the museum's Rare finds wing takes (D.DEPTH_RARE; the every-item-has-a-use rule).
+   curio with its own art that the museum's Lucky finds wing takes (D.DEPTH_RARE; the every-item-has-a-use rule).
    Rules: nothing here runs in a forecast (DQ.forecasting); time away (DQ.sim) rolls like live play; game rolls use
    DQ.chance and DQ.pick, never Math.random in presentation; locked spots and creatures are never named. */
 (() => {
@@ -69536,6 +69572,18 @@ DQ.depthLegendTries = sk => { const L = (CFG[sk] || {}).legend, c = Z().legendCo
 /* every older legend, for the Collection's Lucky finds: its skill, its level, what the hero has done about it */
 DQ.depthLegendList = () => Object.keys(CFG).filter(sk => CFG[sk].legend && D.SK[sk]).map(sk => { const L = CFG[sk].legend, st = stepAt(sk, 'legend'), m = methodsOf(sk).find(x => x.id === L.method);
   return { sk, id: L.id, name: L.name, lvl: st ? st.lvl : 0, open: reached(sk, 'legend'), found: !!(S() && Z().found[L.id]), tries: DQ.depthLegendTries(sk), pity: D.DEPTH_LEGEND_GUARANTEE, chance: D.DEPTH_LEGEND_CHANCE, method: m ? m.name : '' }; });
+/* one lucky find's odds for the museum's Lucky finds wing (owner, 21 Dec 2026, polish sweep decision 24: the Collection
+   folded into the Museum): where it comes from (the spot named only once the hero can work it), its chance a try, the
+   count that makes it certain and how far along that count is */
+DQ.depthRareInfo = id => { const r = D.DEPTH_RARE[id]; if (!r || !S()) return null; const z = Z(), sk = r.skill, skn = (D.SK[sk] || {}).name || sk;
+  const base = { id, skill: sk, found: !!z.found[id], donated: !!z.donated[id], held: DQ.have(id) > 0 };
+  if (r.heir) return { ...base, where: `${skn} · ${sk === 'mining' ? 'the deep shaft' : 'the ancient tree'}`, lvl: 80, open: DQ.lvl(sk) >= 80 };
+  const x = (D.LEGENDS7 || []).find(y => y.id === id);
+  if (x) return { ...base, legend: true, where: x.skills.map(s => (D.SK[s] || {}).name || s).join(' and '), per: x.per, chance: D.LEGEND7.chance, pity: D.LEGEND7.pity, tries: DQ.legend7Count(x.key), open: DQ.legend7Open(x.key), lvl: D.LEGEND7.lvl };
+  if (r.legend) { const L = DQ.depthLegendList().find(l => l.id === id); if (!L) return null;
+    return { ...base, legend: true, where: skn + (L.method && L.open ? ` · ${L.method}` : ''), per: 'try', chance: L.chance, pity: L.pity, tries: L.tries, open: L.open, lvl: L.lvl }; }
+  const s = SPOT[r.spot] || {}, can = DQ.skillUnlocked && DQ.skillUnlocked(sk) && DQ.lvl(sk) >= (s.lvl || 1) && (!s.town || !DQ.townUnlocked || DQ.townUnlocked(s.town));
+  return { ...base, where: can ? `${skn} · ${s.name}` : `${skn} · a spot at Lv ${s.lvl || 1}`, per: 'action', chance: D.DEPTH_RARE_CHANCE, pity: D.DEPTH_RARE_GUARANTEE, tries: Number((z.rareProgress || {})[id]) || 0, open: !!can, lvl: s.lvl || 1 }; };
 DQ.depthLegendOk = (sk, key) => { const L = (CFG[sk] || {}).legend; return !!L && reached(sk, 'legend') && DQ.depthMethod(sk).id === L.method && condOn(key); };
 
 /* ---------- engine hooks that live outside the activity loop ---------- */
@@ -69674,7 +69722,7 @@ DQ.depthDonate = id => { if (DQ.forecasting || !D.DEPTH_RARE[id] || Z().donated[
   if (DQ.save && !DQ.save()) { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; return false; }
   say(`You donate ${nm(id).toLowerCase()} to the museum.`, 'quest'); return true; };
 if (Array.isArray(D.WINGS) && !D.WINGS.some(w => w.id === 'rarefinds'))
-  D.WINGS.push({ id: 'rarefinds', name: 'Rare finds', bonus: { find: .03 }, gives: 'Chance of a lucky find +3%',
+  D.WINGS.push({ id: 'rarefinds', name: 'Lucky finds', bonus: { find: .03 }, gives: 'Chance of a lucky find +3%',
     entries: () => Object.values(D.DEPTH_RARE).map(r => ({ key: 'd:' + r.item, name: nm(r.item), text: (D.ITEMS[r.item] || {}).desc || '', item: r.item, have: () => !!Z().donated[r.item] })) });
 
 /* the find moment (js/weight.js): a rare thing found at work is an epic find, titled the first time */
@@ -69870,7 +69918,7 @@ if (DQ.itemNavigation) { const n0 = DQ.itemNavigation; DQ.itemNavigation = id =>
   return r; }; }
 /* why you need it (js/item_uses.js): rare things go to the museum; by-products feed their recipe */
 if (DQ.usesOf) { const u0 = DQ.usesOf; DQ.usesOf = id => { const out = u0(id);
-  if (D.DEPTH_RARE[id]) out.unshift({ k: 'museum', text: Z().donated[id] ? 'Already in the museum’s Rare finds wing; spare copies only sell' : 'Donate it to the museum’s Rare finds wing', go: { do: 'go', a: 'museum', label: 'Museum' } });
+  if (D.DEPTH_RARE[id]) out.unshift({ k: 'museum', text: Z().donated[id] ? 'Already in the museum’s Lucky finds wing; spare copies only sell' : 'Donate it to the museum’s Lucky finds wing', go: { do: 'go', a: 'museum', label: 'Museum' } });
   else if (D.ITEMS[id] && D.ITEMS[id].depthBy && !out.some(x => x.k === 'recipe')) { const r = Object.values(D.RECIPES).find(r => r.depthBy && r.in[id]); if (r) out.push({ k: 'recipe', text: `${D.DEPTH_SKILL_NAME(r.skill)} ${r.lvl}: ${r.name}`, go: { do: 'go', a: (D.SK[r.skill] || {}).page || r.skill, label: D.DEPTH_SKILL_NAME(r.skill) } }); }
   return out.slice(0, 3); }; }
 
@@ -72266,7 +72314,7 @@ UI.depthBlock = (sk,key,opts) => {
    Melee, Ranged, Magic and Athleticism each hide one, and Defence and Health share the old fighter's. No method, no
    weather and no lead quest: from level 80 every finished action in the skill (a study, a session or capture try, a
    lap, a creature beaten with that kind of weapon; any win for the old fighter's) is a 1 in 2,000 chance, and a count
-   you can see guarantees it by 2,500. Found once; the museum's Rare finds wing takes it like every legend (it is a
+   you can see guarantees it by 2,500. Found once; the museum's Lucky finds wing takes it like every legend (it is a
    D.DEPTH_RARE entry, so its art, its museum entry and its donate button come from js/depth.js). Saved in
    S.depth.legendCount = { id: actions so far }. Never in a forecast. */
 (() => {
@@ -79088,7 +79136,6 @@ const scan = () => {
   for (const p of parts.values()) if (p.kind === 'portrait') p.refresh();
   const g = document.querySelector('#view .guide-page .gp-art[data-kind]'); if (g) add(g, guidePart);
   const mu = document.querySelector('#view .museum'); if (mu) add(mu, shelfPart, '.mu-t.on img', '.mu-card .mu-big img');
-  const col = document.querySelector('#view .col-panel'); if (col) add(col, shelfPart, '.col-row.got .col-art img', null);
   shimmer();
   if (parts.size) wake();
 };
@@ -79881,8 +79928,8 @@ Q.tipCard = (kind, arg, h, t) => {
 (()=>{
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
-const commit=sets('forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
-const select=sets('townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode coltab achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
+const commit=sets('museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
+const select=sets('townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
 const nav=sets('tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute dailyerrands planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;

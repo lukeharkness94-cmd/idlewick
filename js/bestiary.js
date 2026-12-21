@@ -41,7 +41,6 @@ DQ.recordKill = (m, drops) => {
 };
 
 /* ---------- achievements ---------- */
-const cnt = rank => () => DQ.researchTotals().byRank[rank];
 /* Legend Hunter counts only legends uncovered from defeats near your level (owner, 5 Dec 2026): the same research
    ladder, read from the near-level count (S.fairKills.by) instead of every defeat; the field guide itself is unchanged */
 DQ.fairResearchRank = m => {
@@ -52,10 +51,8 @@ DQ.fairResearchRank = m => {
   return Math.min(rank, DQ.research(m).rank);
 };
 DQ.fairLegends = () => D.MONLIST.filter(m => DQ.fairResearchRank(m) >= 6).length;
-[['field_notes', 'Field Notes', 'Learn the vitals of 5 creatures.', 5, cnt(3), 400], ['naturalist', 'Naturalist', 'Learn the full drop table of 10 creatures.', 10, cnt(4), 1500],
- ['lorekeeper', 'Lorekeeper', 'Write up the field notes of 10 creatures.', 10, cnt(5), 6000], ['legend_hunter', 'Legend Hunter', 'Uncover the legend of 5 creatures by defeating them near your level.', 5, () => DQ.fairLegends(), 20000],
- /* every creature you can still meet: animals that left the one hunting ground (26 Nov 2026) are not counted */
- ['beast_master', 'Beast Master', 'Uncover the legend of every creature.', D.MONLIST.filter(m => !m.hl || m.ground).length, cnt(6), 150000]]
+/* the field guide counts its own entries (owner, 21 Dec 2026, polish sweep decision 24): only the near-level feat stays */
+[['legend_hunter', 'Legend Hunter', 'Uncover the legend of 5 creatures by defeating them near your level.', 5, () => DQ.fairLegends(), 20000]]
   .forEach(([id, name, desc, goal, val, coins]) => D.ACH.push({ id, name, desc, goal, val, coins, ic: 'book' }));
 
 /* ---------- the monsters page, as a field guide ---------- */

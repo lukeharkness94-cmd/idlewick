@@ -10,6 +10,8 @@ UI.museumAll = new Set();
    have not met; d is how far off it is, so the nearest three lead. Curiosities come only from events, so they never do. */
 const nextHow = (e, w) => { try {
   const cl = Q.combatLvl(), m = e.mon && D.MON[e.mon];
+  if (w.id === 'creatures' && m && (S().beast.kills[m.id] || 0) > 0) { const want = Q.hallDrop && Q.hallDrop(m.id); if (!want) return null; const it = D.ITEMS[want.id];
+    return Q.have(want.id) > 0 ? { how: `Give its ${it.name.toLowerCase()}`, d: 0 } : { how: `${m.hl ? 'Catch' : 'Defeat'} it for its ${it.name.toLowerCase()}`, d: 3 }; }
   if (w.id === 'creatures' && m) { if (m.hl) { const L = Q.huntLevel ? Q.huntLevel() : Q.lvl('hunting'); return Q.skillUnlocked('hunting') && L >= m.hl ? { how: `Hunt one · Lv ${m.hl}`, d: L - m.hl } : null; }
     return Q.townUnlocked(m.town) && m.cl <= cl + 5 ? { how: `Defeat one in ${D.TOWN[m.town].name} · Lv ${m.cl}`, d: Math.abs(m.cl - cl) } : null; }
   if (w.id === 'trophies' && m) return Q.townUnlocked(m.town) && !m.tower ? { how: `Beat ${m.boss ? m.boss.short || m.name : m.mini ? m.mini.short || m.name : m.name} · Lv ${m.cl}`, d: Math.max(0, m.cl - cl) + 2 } : null;
@@ -19,7 +21,9 @@ const nextHow = (e, w) => { try {
   if (w.id === 'relics' && e.item) { const pr = Object.values(D.PROJECTS || {}).find(p => p.relic === e.item); return Q.have(e.item) > 0 && pr ? { how: `Use it: ${pr.name}`, d: 0 } : null; }
   if (w.id === 'rarefinds' && e.item) { const r = D.DEPTH_RARE[e.item]; return Q.have(e.item) > 0 && r ? { how: `Donate it from the ${D.SK[r.skill].name} page`, d: 0 } : null; }
 } catch (x) {} return null; };
-const shownName = (e, w, k) => k ? e.name : w.id === 'trophies' || w.id === 'relics' || w.id === 'rarefinds' && Q.have(e.item) > 0 ? e.name : w.id === 'beasts' && Q.eggKind ? Q.eggKind(e.pet).name : '???';
+/* a creature you have met keeps its face and name while its hall entry waits for its drop */
+const met = e => !!(e.mon && (S().beast.kills[e.mon] || 0) > 0);
+const shownName = (e, w, k) => k || met(e) ? e.name : w.id === 'trophies' || w.id === 'relics' || w.id === 'rarefinds' && (Q.have(e.item) > 0 || (Q.depthRareInfo && (Q.depthRareInfo(e.item) || {}).found)) ? e.name : w.id === 'beasts' && Q.eggKind ? Q.eggKind(e.pet).name : '???';
 UI.V.museum = () => { if (!Q.museumProgress) return ''; Q.museumScan({ quiet: true });
   const P = Q.museumProgress(), tot = P.reduce((n, p) => n + p.got, 0), all = P.reduce((n, p) => n + p.total, 0);
   const cand = []; for (const p of P) for (const e of p.list) if (!Q.museumHas(e.key)) { const h = nextHow(e, p.wing); if (h) cand.push({ e, p, ...h }); }
@@ -29,15 +33,19 @@ UI.V.museum = () => { if (!Q.museumProgress) return ''; Q.museumScan({ quiet: tr
   const wings = P.map(p => `<section class="mu-wing ${p.done ? 'done' : ''}"><div class="mu-head"><h3>${esc(p.wing.name)}</h3><span class="mono">${p.got} / ${p.total}</span><span class="bar"><i style="width:${p.total ? p.got / p.total * 100 : 0}%"></i></span><span class="tag ${p.done ? 'ok' : ''}" data-tip="text:Permanent bonus for completing this wing">${p.done ? '✓ ' : ''}${esc(p.wing.gives)}</span></div>
     <div class="mu-tiles">${(() => { const all = UI.museumAll.has(p.wing.id), sorted = p.list.map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([e]) => e);
       const shown = all ? sorted : sorted.filter(e => rank(e) < 2 || sel && sel.e.key === e.key), rest = sorted.filter(e => !shown.includes(e));
-      const tile = e => { const k = Q.museumHas(e.key), n = nextKey.get(e.key); return `<button class="mu-t ${k ? 'on' : ''} ${n ? 'next' : ''} ${sel && sel.e.key === e.key ? 'sel' : ''}" data-do="museumpick" data-a="${esc(e.key)}" aria-label="${k ? esc(e.name) : n ? esc('Next: ' + n.how) : 'Not found yet'}"${n ? ` data-tip="text:${esc(n.how)}"` : ''}>${art(e, k)}</button>`; };
+      const tile = e => { const k = Q.museumHas(e.key), n = nextKey.get(e.key); return `<button class="mu-t ${k ? 'on' : ''} ${n ? 'next' : ''} ${sel && sel.e.key === e.key ? 'sel' : ''}" data-do="museumpick" data-a="${esc(e.key)}" aria-label="${k ? esc(e.name) : n ? esc('Next: ' + n.how) : 'Not found yet'}"${n ? ` data-tip="text:${esc(n.how)}"` : ''}>${art(e, k || met(e))}</button>`; };
       /* what is still to find folds into one strip (owner, 21 Dec 2026, polish sweep: "Fold the unfound") */
       const strip = rest.length ? `<div class="mu-rest"><span class="mu-rest-strip" aria-hidden="true">${rest.slice(0, 10).map(e => `<span>${art(e, false)}</span>`).join('')}</span><span class="mu-rest-txt"><b>${fmt(rest.length)} still to find</b><button type="button" class="mu-rest-more" data-do="museumall" data-a="${esc(p.wing.id)}">Show all</button></span></div>`
         : all && p.total - p.got > 0 ? `<button type="button" class="mu-rest-more mu-rest-less" data-do="museumall" data-a="${esc(p.wing.id)}">Show fewer</button>` : '';
       return shown.map(tile).join('') + strip; })()}</div></section>`).join('');
-  const card = sel ? (() => { const k = Q.museumHas(sel.e.key), when = (S().museum.got || {})[sel.e.key], h = !k && nextHow(sel.e, sel.p.wing); return `<aside class="panel mu-card"><span class="mu-big">${art(sel.e, k)}</span><span class="k">${esc(sel.p.wing.name)}</span><h2>${esc(shownName(sel.e, sel.p.wing, k))}</h2><p>${k ? esc(sel.e.text || '') : h ? esc(h.how) : 'Not found yet.'}</p>${k && when > 1e11 ? `<small class="dim">Added ${new Date(when).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>` : ''}</aside>`; })()
-    : `<aside class="panel mu-card"><span class="k">Museum · ${tot} of ${all}</span><h2>Next to find</h2>${next.length ? `<div class="mu-next">${next.map(n => `<button class="mu-next-row" data-do="museumpick" data-a="${esc(n.e.key)}"><span class="mu-next-art">${art(n.e, false)}</span><span><b>${esc(shownName(n.e, n.p.wing, false))}</b><small>${esc(n.how)}</small></span></button>`).join('')}</div>` : `<p>Keep exploring: new things turn up as you go.</p>`}</aside>`;
+  const card = sel ? (() => { const k = Q.museumHas(sel.e.key), when = (S().museum.got || {})[sel.e.key], h = !k && nextHow(sel.e, sel.p.wing), odds = UI.museumOdds ? UI.museumOdds(sel.e, sel.p.wing) : '';
+    /* the odds block says how to get it, so the how line is not said twice (a boss's how stays: its odds are its drops) */
+    const line = k || met(sel.e) ? sel.e.text || '' : odds && sel.p.wing.id !== 'trophies' ? '' : h ? h.how : 'Not found yet.';
+    return `<aside class="panel mu-card"><span class="mu-big">${art(sel.e, k || met(sel.e))}</span><span class="k">${esc(sel.p.wing.name)}</span><h2>${esc(shownName(sel.e, sel.p.wing, k))}</h2>${line ? `<p>${esc(line)}</p>` : ''}${k && when > 1e11 ? `<small class="dim">Added ${new Date(when).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>` : ''}${odds}</aside>`; })()
+    : `<aside class="panel mu-card"><span class="k">Museum · ${tot} of ${all}</span><h2>Next to find</h2>${next.length ? `<div class="mu-next">${next.map(n => `<button class="mu-next-row" data-do="museumpick" data-a="${esc(n.e.key)}"><span class="mu-next-art">${art(n.e, met(n.e))}</span><span><b>${esc(shownName(n.e, n.p.wing, false))}</b><small>${esc(n.how)}</small></span></button>`).join('')}</div>` : `<p>Keep exploring: new things turn up as you go.</p>`}</aside>`;
   return `<div class="museum"><section class="panel mu-main">${wings}</section>${card}</div>`; };
 UI.DO.museumall = w => { if (UI.museumAll.has(w)) UI.museumAll.delete(w); else UI.museumAll.add(w); UI.render(false); };
+UI.DO.museumgive = id => { const want = Q.hallDrop && Q.hallDrop(id); if (Q.museumGive && Q.museumGive(id)) { Q.toast && Q.toast(`${D.MON[id].name}'s ${D.ITEMS[want.id].name.toLowerCase()} is on show in the Hall of Creatures.`); Q.sfx && Q.sfx('perk'); } UI.render(false); };
 UI.DO.museumpick = a => { UI.museumSel = UI.museumSel === a ? null : a; UI.render(false); };
 /* ---------- world events (owner, 26 Nov 2026): a new event opens full-screen in the away-encounter scene
    (player_feedback.js, UI.DO.openevent); Decide later or Escape leaves it waiting in Activity. Under #worldcard only

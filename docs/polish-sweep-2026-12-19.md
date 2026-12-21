@@ -242,3 +242,11 @@ Step 7, decision 23 (21 Dec 2026; owner's answers: house upgrades, town improvem
 "Dress what's there", "Town projects page"): three upgrades a house (about 2M), Masterwork II and III (3× and 9× the
 first finish; an astral sword's three cost 360,000, 1.1M and 3.2M), and five improvements a restored town (about
 10.3M, +1% XP each while there). Left in step 7: decisions 24-27 and 30.
+
+**Step 7, decision 24 (21 Dec 2026).** One home per question. The Collection page is gone: each Museum wing's side card
+shows the picked entry's odds and tries (beasts in the Menagerie, a boss's rare drops in the Trophy Hall, lucky finds and
+legends in the renamed Lucky finds wing), and egg countdowns stay on the Ranch. The Hall of Creatures asks each met
+creature for its most likely material drop, given from the pack. Achievements went from 125 to 65: each skill keeps only
+its 99, the Hero only Paragon; boss wins, quest counts 1/5/10 and four field-guide counts are retired. The sunken chest,
+bird's nest, coin pouch and uncut gem odds lines (not collectibles) are no longer shown anywhere. Left in step 7: 25-27
+and 30, and the Skyreach and Hollow Crown quests.

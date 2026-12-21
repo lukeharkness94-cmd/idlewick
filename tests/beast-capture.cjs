@@ -94,11 +94,10 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       const before = DQ.eggs().length; DQ.petRoll('skill', 'mining'); const fromSkill = DQ.eggs().length - before; const b2 = DQ.eggs().length; for (const h of DQ.killHooks) h(D.MON.goblin); const fromKill = DQ.eggs().length - b2; Math.random = rnd;
       return { rates, pool: pool0.length, none, fc, fromSkill: fromSkill >= 1, fromKill: fromKill >= 1, onlyPool: DQ.eggs().filter(e => !ids0.has(e.id)).every(e => !D.BEAST_SPECIES[e.id] || pool0.includes(e.id)) }; });
     assert.deepEqual(r11.rates, [1 / 2000, 1 / 500]); assert.ok(r11.pool >= 1, 'a beast is in the pool'); assert.equal(r11.none, 0); assert.equal(r11.fc, false); assert.equal(r11.fromSkill, true, r11.dbg); assert.equal(r11.fromKill, true, r11.dbg); assert.equal(r11.onlyPool, true);
-    /* 12. the Collection shows those odds */
-    const r12 = await p.evaluate(() => { DQ.ui.colTab = 'eggs'; DQ.go('collection'); const list = document.querySelector('#view .col-list'); return { text: list.innerText, odds: [...list.querySelectorAll('.col-odds')].map(e => e.dataset.tip || '') }; });
-    /* two odds, a tool and a sword (text fit, 29 Nov 2026), as percentages (5 Dec 2026: never "1 in N"); Keep it short
-       (6 Dec 2026): the row reads "Any task" and both odds sit in its tooltip */
-    assert.match(r12.text, /Lucky find/); assert.ok(r12.odds.some(t => /[\d.]+% chance each skilling action, [\d.]+% chance each victory or catch/.test(t)), JSON.stringify(r12.odds));
+    /* 12. the Museum's Menagerie shows those odds for a beast that hatches from a lucky-find egg (21 Dec 2026, polish sweep
+       decision 24: the Collection folded into the Museum), as percentages (5 Dec 2026: never "1 in N") */
+    const r12 = await p.evaluate(() => { const D = DQ.data, w = D.WINGS.find(x => x.id === 'beasts'), e = w.entries().find(x => !x.evolved && DQ.petOdds(x.pet).luck && DQ.petOdds(x.pet).p && !DQ.S.pets.owned[x.pet] && !(DQ.eggOf && DQ.eggOf(x.pet))); return e ? DQ.ui.museumOdds(e, w).replace(/<[^>]+>/g, ' ') : 'none'; });
+    assert.match(r12, /[\d.]+% chance each task, [\d.]+% chance each victory/, r12);
     /* 13. the Capture tab: tier tabs, six cards, live kit counts, the step strip while running, unmet beasts unnamed */
     const r13 = await p.evaluate(() => new Promise(res => { const S = DQ.S; S.inv.wooden_trap = 3; S.inv.seed_cake = 3; DQ.ui.beastMode = 'capture'; DQ.ui.captureTier = 0; DQ.ui.taskChoice.beastmastery = 'thimblefox'; DQ.go('beastmastery'); DQ.stopAct(true); DQ.startAct('capture', 'thimblefox'); DQ.ui.render(false); DQ.emit('ui');
       const v = document.querySelector('#view'), out = { tabs: document.querySelectorAll('.ranch-tabs button').length, tiers: v.querySelectorAll('.hunt-tiers button').length, cards: v.querySelectorAll('.illustrated-card').length, count: v.querySelector('[data-b="count:wooden_trap"]')?.textContent, strip: !!v.querySelector('.hunt-track'), unknown: [...v.querySelectorAll('.illustrated-card.locked b')].every(b => b.textContent === '???') };

@@ -42,7 +42,7 @@ const r=await p.evaluate(()=>{const S=DQ.S,D=DQ.data;S.settings.notify=false;for
  out.townSummary=D.TOWNS.every(t=>DQ.explorationSummary(t.id).creatures.every(m=>!m.hl));
  /* 28 Nov 2026: the old off-ground animals left the game; every animal is on the ground and listed */out.listed=!D.MON.marmot&&DQ.animalListed(D.MON.chicken)===true;out.listedAfterKill=D.HUNT_GROUND.every(id=>DQ.animalListed(D.MON[id]));
  const wing=D.WINGS.find(w=>w.id==='creatures').entries().map(e=>e.mon);out.wing=!wing.includes('marmot')&&wing.includes('chicken')&&wing.includes('goblin');
- out.ach=D.ACH.find(a=>a.id==='beast_master').goal===D.MONLIST.filter(m=>!m.hl||m.ground).length;
+ /* Beast Master retired 21 Dec 2026 (polish sweep decision 24: the field guide counts its own entries) */out.ach=!D.ACH.some(a=>a.id==='beast_master');
  S.unlocked.exploration=true;DQ.ui.tab['cross:exploration']='atlas';DQ.go('exploration');out.atlasRow=!!document.querySelector('#view .hunt-ground-row');
  return out;});
 for(const k of ['sameEverywhere','onlyGround','townSummary','listed','listedAfterKill','wing','ach','atlasRow'])assert.ok(r[k],k+' '+(r.dbgIds||''));

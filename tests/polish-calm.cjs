@@ -25,7 +25,7 @@ const POLISH_FILES = ['weight', 'pokes', 'travel', 'life', 'mood', 'remember'];
 const POLISH_KEYFRAMES = ['lw-glint', 'lw-take', 'lw-shimmer'];
 const POLISH_EL = '.lw-coin,.lw-find-light,.lw-travel,.lw-keeper,.lw-maplife,.lw-poke-layer,.lw-poke-say,.lw-poke-heart,.lw-spark,.lw-glint-host,.lw-keeper-host,.lw-maplife-host';
 const HUB_PAGES = ['overview', 'activity', 'fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'brewery', 'enchanting', 'research', 'carpentry', 'sailing', 'beastmastery', 'exploration', 'athletics',
-  'combat', 'tower', 'melee', 'ranged', 'magic', 'quests', 'people', 'projects', 'shop', 'house', 'houses', 'hirelings', 'map', 'bestiary', 'collection', 'achievements', 'museum', 'skillsummary', 'mastery', 'journal', 'character', 'tools', 'bank', 'settings'];
+  'combat', 'tower', 'melee', 'ranged', 'magic', 'quests', 'people', 'projects', 'shop', 'house', 'houses', 'hirelings', 'map', 'bestiary', 'achievements', 'museum', 'skillsummary', 'mastery', 'journal', 'character', 'tools', 'bank', 'settings'];
 
 function instrument(cfg) {
   try { for (const k of cfg.opt) localStorage.setItem('idlewick.' + k, '1'); } catch (e) {}

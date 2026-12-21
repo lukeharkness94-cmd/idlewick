@@ -15,7 +15,7 @@
      byproduct  spots from about level 50 sometimes give resin, sap, fish oil, ore dust or sinew, each with a recipe
      own        the 99 capstone: your own spot, rare finds x2 and +10% double there
    Every gathering spot, hunting animal, crop, voyage and survey also hides its own rare thing (about 1 in 2,000), a
-   curio with its own art that the museum's Rare finds wing takes (D.DEPTH_RARE; the every-item-has-a-use rule).
+   curio with its own art that the museum's Lucky finds wing takes (D.DEPTH_RARE; the every-item-has-a-use rule).
    Rules: nothing here runs in a forecast (DQ.forecasting); time away (DQ.sim) rolls like live play; game rolls use
    DQ.chance and DQ.pick, never Math.random in presentation; locked spots and creatures are never named. */
 (() => {
@@ -703,6 +703,18 @@ DQ.depthLegendTries = sk => { const L = (CFG[sk] || {}).legend, c = Z().legendCo
 /* every older legend, for the Collection's Lucky finds: its skill, its level, what the hero has done about it */
 DQ.depthLegendList = () => Object.keys(CFG).filter(sk => CFG[sk].legend && D.SK[sk]).map(sk => { const L = CFG[sk].legend, st = stepAt(sk, 'legend'), m = methodsOf(sk).find(x => x.id === L.method);
   return { sk, id: L.id, name: L.name, lvl: st ? st.lvl : 0, open: reached(sk, 'legend'), found: !!(S() && Z().found[L.id]), tries: DQ.depthLegendTries(sk), pity: D.DEPTH_LEGEND_GUARANTEE, chance: D.DEPTH_LEGEND_CHANCE, method: m ? m.name : '' }; });
+/* one lucky find's odds for the museum's Lucky finds wing (owner, 21 Dec 2026, polish sweep decision 24: the Collection
+   folded into the Museum): where it comes from (the spot named only once the hero can work it), its chance a try, the
+   count that makes it certain and how far along that count is */
+DQ.depthRareInfo = id => { const r = D.DEPTH_RARE[id]; if (!r || !S()) return null; const z = Z(), sk = r.skill, skn = (D.SK[sk] || {}).name || sk;
+  const base = { id, skill: sk, found: !!z.found[id], donated: !!z.donated[id], held: DQ.have(id) > 0 };
+  if (r.heir) return { ...base, where: `${skn} · ${sk === 'mining' ? 'the deep shaft' : 'the ancient tree'}`, lvl: 80, open: DQ.lvl(sk) >= 80 };
+  const x = (D.LEGENDS7 || []).find(y => y.id === id);
+  if (x) return { ...base, legend: true, where: x.skills.map(s => (D.SK[s] || {}).name || s).join(' and '), per: x.per, chance: D.LEGEND7.chance, pity: D.LEGEND7.pity, tries: DQ.legend7Count(x.key), open: DQ.legend7Open(x.key), lvl: D.LEGEND7.lvl };
+  if (r.legend) { const L = DQ.depthLegendList().find(l => l.id === id); if (!L) return null;
+    return { ...base, legend: true, where: skn + (L.method && L.open ? ` · ${L.method}` : ''), per: 'try', chance: L.chance, pity: L.pity, tries: L.tries, open: L.open, lvl: L.lvl }; }
+  const s = SPOT[r.spot] || {}, can = DQ.skillUnlocked && DQ.skillUnlocked(sk) && DQ.lvl(sk) >= (s.lvl || 1) && (!s.town || !DQ.townUnlocked || DQ.townUnlocked(s.town));
+  return { ...base, where: can ? `${skn} · ${s.name}` : `${skn} · a spot at Lv ${s.lvl || 1}`, per: 'action', chance: D.DEPTH_RARE_CHANCE, pity: D.DEPTH_RARE_GUARANTEE, tries: Number((z.rareProgress || {})[id]) || 0, open: !!can, lvl: s.lvl || 1 }; };
 DQ.depthLegendOk = (sk, key) => { const L = (CFG[sk] || {}).legend; return !!L && reached(sk, 'legend') && DQ.depthMethod(sk).id === L.method && condOn(key); };
 
 /* ---------- engine hooks that live outside the activity loop ---------- */
@@ -841,7 +853,7 @@ DQ.depthDonate = id => { if (DQ.forecasting || !D.DEPTH_RARE[id] || Z().donated[
   if (DQ.save && !DQ.save()) { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; return false; }
   say(`You donate ${nm(id).toLowerCase()} to the museum.`, 'quest'); return true; };
 if (Array.isArray(D.WINGS) && !D.WINGS.some(w => w.id === 'rarefinds'))
-  D.WINGS.push({ id: 'rarefinds', name: 'Rare finds', bonus: { find: .03 }, gives: 'Chance of a lucky find +3%',
+  D.WINGS.push({ id: 'rarefinds', name: 'Lucky finds', bonus: { find: .03 }, gives: 'Chance of a lucky find +3%',
     entries: () => Object.values(D.DEPTH_RARE).map(r => ({ key: 'd:' + r.item, name: nm(r.item), text: (D.ITEMS[r.item] || {}).desc || '', item: r.item, have: () => !!Z().donated[r.item] })) });
 
 /* the find moment (js/weight.js): a rare thing found at work is an epic find, titled the first time */
@@ -1037,7 +1049,7 @@ if (DQ.itemNavigation) { const n0 = DQ.itemNavigation; DQ.itemNavigation = id =>
   return r; }; }
 /* why you need it (js/item_uses.js): rare things go to the museum; by-products feed their recipe */
 if (DQ.usesOf) { const u0 = DQ.usesOf; DQ.usesOf = id => { const out = u0(id);
-  if (D.DEPTH_RARE[id]) out.unshift({ k: 'museum', text: Z().donated[id] ? 'Already in the museum’s Rare finds wing; spare copies only sell' : 'Donate it to the museum’s Rare finds wing', go: { do: 'go', a: 'museum', label: 'Museum' } });
+  if (D.DEPTH_RARE[id]) out.unshift({ k: 'museum', text: Z().donated[id] ? 'Already in the museum’s Lucky finds wing; spare copies only sell' : 'Donate it to the museum’s Lucky finds wing', go: { do: 'go', a: 'museum', label: 'Museum' } });
   else if (D.ITEMS[id] && D.ITEMS[id].depthBy && !out.some(x => x.k === 'recipe')) { const r = Object.values(D.RECIPES).find(r => r.depthBy && r.in[id]); if (r) out.push({ k: 'recipe', text: `${D.DEPTH_SKILL_NAME(r.skill)} ${r.lvl}: ${r.name}`, go: { do: 'go', a: (D.SK[r.skill] || {}).page || r.skill, label: D.DEPTH_SKILL_NAME(r.skill) } }); }
   return out.slice(0, 3); }; }
 

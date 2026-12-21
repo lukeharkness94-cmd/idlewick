@@ -27,7 +27,7 @@ date. Everything above them is written by hand.
   the order row says so while it counts down ("Swaps every 5 min · 4m").
 - **Rare finds**: every fishing spot, tree, rock, thieving mark, hunting animal, crop, voyage and survey has its own
   curio (`rare_<kind>_<id>`, 1 in 2,000 an action, x method, x3 in its condition, x2 at your own spot), drawn from the
-  spot's own picture in a new material. The museum's **Rare finds** wing takes them (Donate in the item detail).
+  spot's own picture in a new material. The museum's **Lucky finds** wing takes them (Donate in the item detail).
 - **Legends**: one per skill that has the step, 1 in 2,000 a try and certain within 2,500 tries (the count shows on
   its chip), only with that skill's named method in the spot's own weather or hour; found once.
 - **By-products** (spots from level 50, 5%): fish oil (Cooking: pressed fish-oil bait), resin (Enchanting: resin rune
@@ -65,7 +65,7 @@ with a few words and the detail in its tooltip; the long goals show a dim locked
   long goal of about three hours of swings (1,200 to 6,000, `D.LONG_HOURS`), counted a swing at a time at that spot,
   away too, kept in `S.depth.long` across sessions. Finishing gives about 6% of its swings in that spot's item plus
   by-products (resin and sap, or ore dust), an heirloom the first time (Ancient ring slab, Lamp from the deep: the
-  museum's Rare finds wing takes them), a record (times done, biggest size), and a bigger one (a quarter more swings).
+  museum's Lucky finds wing takes them), a record (times done, biggest size), and a bigger one (a quarter more swings).
 - **Thieving 40, notoriety**: each town remembers when you are caught there (+1, up to 10); it
   cools a point every 4 minutes of game time, away too, and lowers success at that town's marks by 1.5% a point. A
   wanted poster with five pips shows for the chosen mark's town; marks in another town don't know you.

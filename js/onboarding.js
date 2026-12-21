@@ -30,7 +30,6 @@ Object.assign(lessons,{
  hirelings:{towards:'A finite job can collect a quantity you need and stop when it’s finished, without spending the output for you.',title:'Workers',text:'Hire a worker and assign a job. Workers gather supplies while you do other things, but they need wages to keep working.',goal:'Choose a material you’re short of, check the wage and assign a worker to gather it.',art:['skill','farming']},
  research:{towards:'A finished study teaches a recipe or keeps something better for good. Each one says what it changes before you pay.',title:'Scholarship',text:'Pick a study and pay its cost to start it. You can run as many at once as you have slots.',goal:'Start with a useful study you can afford, then carry on with another activity while it progresses.',art:['item','rune']},
  museum:{title:'The museum',text:'Every creature you meet, beast you raise, relic you find and trophy you earn gets a spot here, once, by itself. You do not hand anything in.',towards:'Fill a whole wing and the curator gives you a small permanent bonus. The empty plinths are the hint.',goal:'Look for the wing closest to full and see what it is missing.'},
- collection:{title:'Your collection',text:'The real odds of eggs, rare boss drops and lucky finds, and how many tries you have had so far. Nothing here changes the odds; it just stops you guessing.',towards:'Useful when you are deciding whether one more fight is worth it.',goal:'Pick a rare drop and see how close you are to the usual number of tries.'},
  achievements:{title:'Achievements',text:'Milestones you reach just by playing: catches, kills, restorations and odder things. They tick themselves off.',towards:'Some come with a title you can wear.',goal:'Find the one closest to done.'},
  bestiary:{towards:'A creature’s entries tell you its weaknesses, drops, habits and story; the others make that work a little quicker.',title:'Your field guide',text:'Everything you fight, catch, gather and make fills in its page here. Select an entry to see what you know and what its next entry will show.',goal:'Choose something you’ve met and check how close you are to its next entry.',art:['creature','lanternmoth']}
 });
@@ -61,7 +60,6 @@ const STEPS={
  hirelings:[[['skill','farming'],'Hire a worker and give them a job.'],[['icon','coin'],'They gather while you do other things, for wages.'],[['icon','quest'],'Try this: a material you’re short of.']],
  research:[[['item','rune'],'Pay for a study and it runs by itself.'],[['icon','book'],'Studies teach recipes and lasting bonuses.'],[['icon','quest'],'Try this: a study you can afford.']],
  museum:[[['icon','museum'],'Everything you find gets a spot here, by itself.'],[['icon','star'],'Fill a wing for a small lasting bonus.'],[['icon','quest'],'Try this: the wing closest to full.']],
- collection:[[['icon','chest'],'The real odds of rare drops and eggs.'],[['icon','clock'],'And how many tries you’ve had.'],[['icon','quest'],'Try this: a rare drop you want.']],
  achievements:[[['icon','trophy'],'Milestones tick themselves off as you play.'],[['icon','star'],'Some give a title to wear.'],[['icon','quest'],'Try this: the one closest to done.']],
  bestiary:[[['icon','book'],'Everything you do fills its page here.'],[['creature','lanternmoth'],'Each new entry tells you more about it.'],[['icon','quest'],'Try this: the page closest to its next entry.']]
 };
@@ -127,7 +125,6 @@ const TIPS={
   hirelings:{tips:[['#view [data-do="hire"]','Hire someone'],['#view [data-do="refreshboard"]','New faces, for a fee']]},
   research:{tips:[['#view .study-card[aria-pressed="true"],#view .study-card.selected,#view .study-card','Pick a study'],['#view [data-do="rstart"]','Runs by itself']]},
   museum:{tips:[['#view aside.mu-card','Things you could add next','below']]},
-  collection:{tips:[['#view [data-do="coltab"].on','The real odds, by kind']]},
   achievements:{tips:[['#view [data-do="achfilter"].on','Closest to done']]},
   bestiary:{tips:[['#view .gi.on','Chapters'],['#view .gt.on','Fills in as you play']]}
 };

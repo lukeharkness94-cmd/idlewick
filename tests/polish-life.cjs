@@ -200,9 +200,6 @@ const canvasSum = () => { const c = document.querySelector('.lw-maplife'); if (!
       const v = await sample(p, read, Array.from({ length: 40 }, (_, i) => i * .33)); assert.ok(new Set(v).size >= 2, topic + ' moves ' + [...new Set(v)].slice(0, 4).join(' '));
       await shot(p, 'guide-' + topic + '-1920'); }
 
-    await go(p, 'collection'); await settle(p);
-    const cs = await sample(p, () => [...document.querySelectorAll('#view .col-panel .lw-spark')].map(s => s.style.opacity + '@' + (s.parentElement.closest('.col-row.got') ? 'got' : 'other')).join(), Array.from({ length: 60 }, (_, i) => i * .23));
-    assert.ok(cs.some(x => /0\.[1-9]/.test(x)), 'something found catches the light'); assert.ok(cs.every(x => !/other/.test(x)), 'only what you have found');
     await go(p, 'museum', 'museum'); await settle(p);
     const ms = await sample(p, () => [...document.querySelectorAll('#view .museum .lw-spark')].filter(s => +s.style.opacity > 0).map(s => !!s.closest('.mu-t.on, .mu-card')).join(), Array.from({ length: 60 }, (_, i) => i * .23));
     assert.ok(ms.some(x => x.includes('true')), 'a museum piece glints'); assert.ok(ms.every(x => !x.includes('false')), 'only found pieces');
@@ -242,7 +239,7 @@ const canvasSum = () => { const c = document.querySelector('.lw-maplife'); if (!
     /* the purchase and sales above changed the save (they are the game's); the same fixture without them: */
     /* the pages themselves fill in a few empty records the first time they open (the game's own, idempotent), so a
        first pass opens each with life off; the second lets life run on each */
-    const { p: q } = await start(b, 1440, 900), PAGES = [['map'], ['shop'], ['quests'], ['people'], ['bestiary', 'topic:c:willowbrook'], ['bestiary', 'topic:mine'], ['collection'], ['museum', 'museum'], ['skillsummary'], ['museum', 'museum']];
+    const { p: q } = await start(b, 1440, 900), PAGES = [['map'], ['shop'], ['quests'], ['people'], ['bestiary', 'topic:c:willowbrook'], ['bestiary', 'topic:mine'], ['museum', 'museum'], ['skillsummary'], ['museum', 'museum']];
     await q.evaluate(() => { DQ.life.enabled = false; }); for (const pg of PAGES) await go(q, ...pg);
     await q.evaluate(() => { DQ.life.enabled = true; }); const a0 = await q.evaluate(() => window.__snap());
     for (const pg of PAGES) { await go(q, ...pg); await q.waitForTimeout(500); }

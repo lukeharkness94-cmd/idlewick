@@ -77,7 +77,7 @@ const LONG = {
  trophies: { label: 'Trophy Hall', ic: 'trophy', page: 'museum', count: () => ({ have: Object.keys(S().museum?.got || {}).filter(key => key.startsWith('t:')).length, need: D.MONLIST.filter(m => (m.boss || m.mini) && !m.champ).length }) },
  achievements: { label: 'Achievements', ic: 'medal', page: 'achievements', count: () => ({ have: D.ACH.filter(a => S().ach?.[a.id]).length, need: D.ACH.length }) },
  wings: { label: 'Museum wings', ic: 'museum', page: 'museum', count: () => { const w = Q.museumProgress ? Q.museumProgress() : []; return { have: w.filter(x => x.done).length, need: w.length || (D.WINGS || []).length }; } },
- beasts: { label: 'Beasts kept', ic: 'paw', page: 'collection', count: () => { const all = Q.collectiblePets ? Q.collectiblePets() : D.PETS.filter(p => p.collectible); return { have: all.filter(p => S().pets.owned[p.id]).length, need: all.length }; } },
+ beasts: { label: 'Beasts kept', ic: 'paw', page: 'beastmastery', count: () => { const all = Q.collectiblePets ? Q.collectiblePets() : D.PETS.filter(p => p.collectible); return { have: all.filter(p => S().pets.owned[p.id]).length, need: all.length }; } },
  guide: { label: 'Creatures met', ic: 'book', page: 'bestiary', count: () => { const all = D.MONLIST.filter(m => !m.tower && !(Q.isAnimal && Q.isAnimal(m.id))); return { have: all.filter(m => (S().beast.kills[m.id] || 0) > 0).length, need: all.length }; } }
 };
 Q.goalLongTracks = LONG;

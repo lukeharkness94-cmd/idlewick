@@ -157,7 +157,7 @@ async function buildFixture(b) {
     /* a letter waiting on the desk */
     if (DQ.letterWrite) DQ.letterWrite({ force: true });
     /* every first-visit guide already read, so the reveals opt-in has no guide left to open (it records them in the save) */
-    for (const h of ['overview', 'activity', 'woodcutting', 'fishing', 'mining', 'combat', 'quests', 'people', 'projects', 'shop', 'house', 'map', 'bestiary', 'collection', 'museum', 'character', 'bank', 'tools', 'journal', 'skillsummary', 'mastery', 'achievements']) {
+    for (const h of ['overview', 'activity', 'woodcutting', 'fishing', 'mining', 'combat', 'quests', 'people', 'projects', 'shop', 'house', 'map', 'bestiary', 'museum', 'character', 'bank', 'tools', 'journal', 'skillsummary', 'mastery', 'achievements']) {
       const L = DQ.lessonForPage && DQ.lessonForPage(h); if (L) DQ.acknowledgeLesson(L.id); }
     S.lastSeen = T0; DQ.fxDirty && DQ.fxDirty();
     return JSON.stringify(S);

@@ -435,7 +435,7 @@ dated line to the history file.
   blinks, polishes a mug or glances, nods at a purchase and waves at a sale. Quest givers' portraits (`img[data-folk]`,
   frames from `DQ.folkFrameUrl`) blink and breathe, and look expectant while a quest of theirs is ready. The field
   guide's selected entry: a met creature breathes and hops, a fish sways, a tree rustles, ore glints; a locked entry
-  never moves (`LIFE.guideLife`). The Collection and the Museum: one found thing at a time glints. The Museum lists found things first, then the next three you could add (tinted, with how, in the side panel), then one strip per wing of a few dark silhouettes, "N still to find" and Show all (owner, 21 Dec 2026); Collection rows go nearest completion first (check-in plan, 7 Dec 2026). Skill levels: maxed
+  never moves (`LIFE.guideLife`). The Museum: one found thing at a time glints. The Museum lists found things first, then the next three you could add (tinted, with how, in the side panel), then one strip per wing of a few dark silhouettes, "N still to find" and Show all (owner, 21 Dec 2026). Skill levels: maxed
   bars shimmer (CSS). There is no sound. Everything runs on one `DQ.frame` subscriber that lets go when nothing lives,
   looks the page over after a redraw and every `T.rescan` seconds (never every frame), skips what is off screen
   (IntersectionObserver) and stops while hidden; its own seeded hash, never Math.random or the save; calm and reduced
@@ -521,8 +521,8 @@ dated line to the history file.
   its own art, outside the control roles (`js/control_language.js`). The letter and the reply keep their sheets.
 - **Shell** (five places, owner 27 Nov; docs/navigation-review.md): the desktop top bar holds the page menu, Home,
   Quests, Town (projects, shop, house, workers, map), Shop, Backpack (owner, 5 Dec: the Hero page's backpack, with the
-  pack's count; gained items fly to it; it replaces the HUD's backpack chip on desktop) and Journal, four places (owner, 29 Nov: Field guide; Museum with
-  Collection; Story; Records, the skill levels (each card names only its next unlock, the rest in its tooltip; owner, 19 Dec 2026) with the mastery guilds and Achievements; a group's second pages are small
+  pack's count; gained items fly to it; it replaces the HUD's backpack chip on desktop) and Journal, four places (owner, 29 Nov: Field guide; Museum;
+  Story; Records, the skill levels (each card names only its next unlock, the rest in its tooltip; owner, 19 Dec 2026) with the mastery guilds and Achievements; a group's second pages are small
   tabs beside their main one, shown on every Journal page (owner, 18 Dec 2026); every boss win shows once, in the Museum's Trophy Hall, and the hearth's trophies open it); Skills is not in it on desktop because the left rail lists every skill (owner, 28 Nov: "we
   don't need skills at the top on desktop, we do need shop though"); phones keep Home, Skills, Quests, Town, Journal
   in the bottom bar. On desktop the six sit centred in a slim top bar (64 design px; owner, 7 Dec 2026: the top menu stays at the
@@ -1271,8 +1271,8 @@ dated line to the history file.
   docs/beastmastery.md.
 - **Eggs** are lucky finds: 1 in 2,000 skilling actions and 1 in 500 victories or catches (`D.EGG_DROP`), hatching at the
   ranch after 10/30/60 minutes; all older egg sources stay and hatch only companions that exist. Expeditions are
-  retired: none can be sent; one already out resolves once. Only the assigned companion gives its bonus. Collection
-  (`js/collection.js`) shows real odds.
+  retired: none can be sent; one already out resolves once. Only the assigned companion gives its bonus. A beast's
+  real odds and your tries show in the Museum's Menagerie card (`js/collection.js`); a hatching egg's countdown is on the Ranch.
 
 ### Quests, story and the world
 - **Approved Muse additions** (owner, 30 Nov 2026; docs/muse-implementation.md): Combat has simple saved tactics,
@@ -1407,6 +1407,19 @@ dated line to the history file.
   thing's picture small beside it (owner, 18 Dec 2026); held until First Steps is handed in (`S.seen.guideFirstHeld`; owner, 18 Dec 2026). Calm and reduced motion show the end state still; seeded, never Math.random. Settings can turn
   them off. Automated browsers skip both unless `localStorage['idlewick.reveals'] = '1'`, and see the moment's end state
   at once unless `localStorage['idlewick.unlock'] = '1'`.
+- **One home per question** (owner, 21 Dec 2026, polish sweep decision 24: "Fold into the Museum", "Donate one drop
+  each", "Its most common own drop", "Retire the repeats", "Keep the 99s only", "Ranch, with odds in Museum"): the Field
+  guide is what you have met and mastered, the Museum what you have found, Achievements feats. There is no Collection
+  page (its old id opens the Museum, `js/collection.js`): a museum entry picked shows its odds and your tries in the
+  side card (`UI.museumOdds`): a beast's source in the Menagerie, a boss's rare drops in the Trophy Hall, a lucky find's
+  count toward the certain one in Lucky finds (the old Rare finds wing; `DQ.depthRareInfo`); a hatching egg's
+  countdown is on the Ranch. The Hall of Creatures asks each met creature for its most likely material drop (never
+  coins, containers or gear; one under 5% asks for nothing and fills on the first defeat; `DQ.hallDrop`), given from
+  the pack or bank with the green Give button, spent and saved together or not at all, once (`S.museum.gifts`, never
+  in a forecast); an unmet creature stays unnamed and asks for nothing. Achievements keep only feats: a skill's 99,
+  Paragon (Hero 99), Questmaster, Legend Hunter, Quick Study, the volume counts (Angler, Slayer near level...), firsts,
+  coins earned and Well Travelled; level steps, boss wins, quest counts and field-guide counts are retired, and a save
+  that earned one keeps its coins (`tests/museum-fold.cjs`).
 - **World Life** (all optional, data-driven, nothing in main progression depends on them): museum (`D.WINGS`, one
   permanent bonus per finished wing), hidden recipes (`D.SECRET_RECIPES`, never listed or sold before heard), trial
   towers (visible but locked until Combat 10, including direct fights, `D.TOWERS`, cutaway view `js/tower_cutaway.js`, nothing may require a tower), ambient audio.
@@ -1536,7 +1549,7 @@ dated line to the history file.
   find, and Defence and Health share the old fighter's. From level 80 every finished action (a study, a session or
   capture try, a lap, a win with that kind of weapon; any win for the old fighter's) is a 1 in 2,000 chance, and the
   count shown on the skill's page guarantees it by 2,500. No method, weather or lead quest. Each is a `D.DEPTH_RARE`
-  legend: its own art, found once, taken by the museum's Rare finds wing. Never in a forecast.
+  legend: its own art, found once, taken by the museum's Lucky finds wing. Never in a forecast.
 - **Mastery guilds** (`js/mastery_guilds.js`, owner, 21 Dec 2026; docs/guilds-99.md, `tests/mastery-guilds.cjs`): 21 optional
   guilds, two quests each, invited at the skill's 99. Joining asks for the skill's best content, the specialist trial for
   one of its late systems used for real (prize catches, fish pots, the ancient tree and deep shaft, the last vault,
@@ -1560,8 +1573,8 @@ dated line to the history file.
   saying so while it counts down; Melee, Ranged and Magic each have a Bounties tab on their own page under their seal, counting
   only wins with that style's weapon, `S.styleWins`), legends, by-products with recipes, and your own spot at 99. Every gathering spot, hunting
   animal, crop, voyage and survey hides a rare curio (`D.DEPTH_RARE`, about 1 in 2,000) with its own art, donated to
-  the museum's Rare finds wing. A skill's legend is a 1 in 2,000 chance per try and certain within 2,500 (`D.DEPTH_LEGEND_CHANCE`,
-  `D.DEPTH_LEGEND_GUARANTEE`; the count shows on its chip). Every legend, old and new, has a row under Collection → Lucky finds
+  the museum's Lucky finds wing. A skill's legend is a 1 in 2,000 chance per try and certain within 2,500 (`D.DEPTH_LEGEND_CHANCE`,
+  `D.DEPTH_LEGEND_GUARANTEE`; the count shows on its chip). Every legend, old and new, has an entry in the Museum's Lucky finds wing
   (??? until found, its count while open, its level before that) and Welcome Back says what time away did to a count
   (`DQ.depthLegendList`, `tests/legend-list.cjs`). Each skill's additions are its own (owner: "every skill's new additions to feel unique
   to the skill"): the craft's names, pictures and words, and mechanics of its own where the design calls for them

@@ -282,7 +282,6 @@ const scan = () => {
   for (const p of parts.values()) if (p.kind === 'portrait') p.refresh();
   const g = document.querySelector('#view .guide-page .gp-art[data-kind]'); if (g) add(g, guidePart);
   const mu = document.querySelector('#view .museum'); if (mu) add(mu, shelfPart, '.mu-t.on img', '.mu-card .mu-big img');
-  const col = document.querySelector('#view .col-panel'); if (col) add(col, shelfPart, '.col-row.got .col-art img', null);
   shimmer();
   if (parts.size) wake();
 };

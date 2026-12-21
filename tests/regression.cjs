@@ -1205,9 +1205,13 @@ test('T4 audio state machine: village and tier decide the layers; a fight ducks 
 });
 test('T5 museum: entries unlock exactly once, wing bonuses apply and persist, no duplicates',()=>{
   const {q}=world();const S=q.S,D=q.data;assert.equal(q.museumScan().length,0);
-  S.beast.kills.chicken=1;const f1=q.museumScan();assert.equal(f1.length,1);assert.equal(f1[0].entry.key,'c:chicken');assert.equal(q.museumScan().length,0,'not twice');
-  const when=S.museum.got['c:chicken'];S.beast.kills.chicken=50;q.museumScan();assert.equal(S.museum.got['c:chicken'],when,'the first record stands');
-  const wing=D.WINGS.find(w=>w.id==='creatures'),xp0=q.fx().xpAll;for(const e of wing.entries())S.beast.kills[e.mon]=1;q.museumScan();
+  /* the Hall of Creatures asks for one of the creature's own drops (polish sweep decision 24, 21 Dec 2026) */
+  S.beast.kills.chicken=1;assert.equal(q.museumScan().length,0,'a defeat alone does not fill it');const want=q.hallDrop('chicken').id;assert.ok(D.ITEMS[want],'it asks for a real item');
+  assert.equal(q.museumGive('chicken'),false,'nothing to give');S.inv[want]=2;q.forecasting=true;assert.equal(q.museumGive('chicken'),false,'never in a forecast');q.forecasting=false;
+  assert.equal(q.museumGive('chicken'),true);assert.equal(S.inv[want],1,'one is given');assert.ok(q.museumHas('c:chicken'));assert.equal(q.museumGive('chicken'),false,'once');
+  assert.equal(q.hallDrop('rat'),null,'a creature with no drop of its own fills on the first defeat');S.beast.kills.rat=1;const f1=q.museumScan();assert.equal(f1.length,1);assert.equal(f1[0].entry.key,'c:rat');assert.equal(q.museumScan().length,0,'not twice');
+  const when=S.museum.got['c:rat'];S.beast.kills.rat=50;q.museumScan();assert.equal(S.museum.got['c:rat'],when,'the first record stands');
+  const wing=D.WINGS.find(w=>w.id==='creatures'),xp0=q.fx().xpAll;for(const e of wing.entries()){S.beast.kills[e.mon]=1;S.museum.gifts[e.mon]=1;}q.museumScan();
   assert.ok(q.museumWing('creatures'),'wing complete');q.fxDirty();assert.ok(Math.abs(q.fx().xpAll-xp0-.01)<1e-9,'+1% XP');q.museumScan();q.fxDirty();assert.ok(Math.abs(q.fx().xpAll-xp0-.01)<1e-9,'applied once');
   const snap=q.exportSave();assert.ok(q.importSave(snap));q.fxDirty();assert.ok(q.museumWing('creatures'),'persists');assert.ok(Math.abs(q.fx().xpAll-xp0-.01)<1e-9);
   assert.equal(q.museumCurio('star'),true);assert.equal(q.museumCurio('star'),false,'a curio is added once');

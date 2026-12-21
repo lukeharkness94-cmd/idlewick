@@ -72,7 +72,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     const html = () => document.querySelector('#view').innerHTML;
     if (DQ.minisHere) for (const t of Object.keys(D.TOWNS || {})) for (const m of DQ.minisHere(t) || []) if (ids.has(m.id)) hits.push('minisHere');
     DQ.go('museum'); DQ.ui.render(true); if (/champ_|Big Kettle/.test(html())) hits.push('museum');
-    DQ.go('collection'); DQ.ui.render(true); if (/Big Kettle/.test(html())) hits.push('collection');
+    DQ.go('museum'); DQ.ui.render(true); if (/Big Kettle/.test(html())) hits.push('museum');
     DQ.go('combat'); DQ.ui.render(true); return hits; });
   assert.deepEqual(lists, [], 'not in the mini-boss and trophy lists');
 

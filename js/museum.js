@@ -9,7 +9,9 @@ const held = id => DQ.have(id) > 0 || ((S().bank || {})[id] || 0) > 0;
 D.WINGS = [
   { id: 'creatures', name: 'Hall of Creatures', bonus: { xpAll: .01 }, gives: 'XP in every skill +1%',
     /* animals that have left the one hunting ground (26 Nov 2026) only count once you have caught one */
-    entries: () => D.MONLIST.filter(m => !m.boss && !m.mini && (!DQ.animalListed || DQ.animalListed(m))).map(m => ({ key: 'c:' + m.id, name: m.name, text: lore(m.id), mon: m.id, have: () => (S().beast.kills[m.id] || 0) > 0 })) },
+    /* each creature's entry asks for one of its own drops, given from the pack (owner, 21 Dec 2026, polish sweep decision
+       24: "Donate one drop each", "Its most common own drop"); one with no drop of its own fills on the first defeat */
+    entries: () => D.MONLIST.filter(m => !m.boss && !m.mini && (!DQ.animalListed || DQ.animalListed(m))).map(m => ({ key: 'c:' + m.id, name: m.name, text: lore(m.id), mon: m.id, have: () => (S().beast.kills[m.id] || 0) > 0 && (!DQ.hallDrop(m.id) || DQ.hallGiven(m.id)) })) },
   { id: 'beasts', name: 'The Menagerie', bonus: { coin: .02 }, gives: 'Coins +2%',
     entries: () => (DQ.collectiblePets ? DQ.collectiblePets() : D.PETS).flatMap(p => [{ key: 'b:' + p.id, name: p.name, text: p.text, pet: p.id, have: () => !!S().pets.owned[p.id] }]
       .concat((D.BEAST_SPECIES || {})[p.id] ? [{ key: 'e:' + p.id, name: D.BEAST_SPECIES[p.id].evolution, text: `${p.name}, at Bond 10.`, pet: p.id, evolved: true, have: () => !!(S().pets.owned[p.id] && S().pets.owned[p.id].evolved) }] : [])) },
@@ -30,7 +32,21 @@ D.CURIOS = [
   { id: 'festival', name: 'Festival ribbon', ic: 'star', text: 'Everybody danced. Even the smith.' },
   { id: 'recipes', name: 'A cook’s secret', ic: 'book', text: 'The first recipe that nobody sold you.' },
 ];
-const M = () => { const st = S(); if (!st.museum || typeof st.museum !== 'object') st.museum = { got: {}, wings: {}, curios: {} }; st.museum.got = st.museum.got || {}; st.museum.wings = st.museum.wings || {}; st.museum.curios = st.museum.curios || {}; return st.museum; };
+/* the Hall of Creatures' wish: the creature's most likely drop that is a material, never coins, a container, gear or a
+   named weapon; one under a 5% chance asks for nothing, so no entry is a long grind */
+const NOT_WANTED = new Set(['coin_pouch', 'treasure_chest', 'coins']);
+const wantCache = {};
+DQ.hallDrop = id => { if (id in wantCache) return wantCache[id]; const m = D.MON[id]; let best = null;
+  for (const [iid, , p] of (m && m.drops) || []) { const it = D.ITEMS[iid]; if (!it || NOT_WANTED.has(iid) || it.slot || it.unique || it.type === 'gear' || it.type === 'ammo' || it.type === 'container' || p < .05) continue;
+    if (!best || p > best.p) best = { id: iid, p }; }
+  return (wantCache[id] = best); };
+DQ.hallGiven = id => !!(M().gifts || {})[id];
+/* give the drop: one from the pack (or the bank), recorded and saved together or not at all */
+DQ.museumGive = id => { const want = DQ.hallDrop(id); if (DQ.forecasting || !want || DQ.hallGiven(id) || !(S().beast.kills[id] > 0) || DQ.have(want.id) < 1) return false;
+  const before = JSON.parse(JSON.stringify(S())); DQ.take(want.id, 1); M().gifts[id] = Date.now(); DQ.museumScan();
+  if (DQ.save && !DQ.save()) { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; return false; }
+  return true; };
+const M = () => { const st = S(); if (!st.museum || typeof st.museum !== 'object') st.museum = { got: {}, wings: {}, curios: {}, gifts: {} }; st.museum.got = st.museum.got || {}; st.museum.wings = st.museum.wings || {}; st.museum.curios = st.museum.curios || {}; if (!st.museum.gifts || typeof st.museum.gifts !== 'object' || Array.isArray(st.museum.gifts)) st.museum.gifts = {}; return st.museum; };
 DQ.museumCurio = id => { if (DQ.forecasting || !(D.CURIOS || []).some(c => c.id === id)) return false; if (M().curios[id]) return false; M().curios[id] = Date.now(); DQ.museumScan(); return true; };
 DQ.museumHas = key => !!M().got[key];
 DQ.museumWing = id => !!M().wings[id];

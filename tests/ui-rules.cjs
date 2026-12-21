@@ -13,7 +13,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/index.html';
-const PAGES = (process.env.PAGES || 'overview,activity,journal,quests,people,map,exploration,projects,house,houses,hirelings,character,tools,bank,skillsummary,mastery,bestiary,museum,collection,achievements,shop,settings,combat,tower,fishing,woodcutting,mining,thieving,farming,cooking,smithing,crafting,magic,research,hunting,brewery,enchanting,carpentry,sailing,beastmastery').split(',');
+const PAGES = (process.env.PAGES || 'overview,activity,journal,quests,people,map,exploration,projects,house,houses,hirelings,character,tools,bank,skillsummary,mastery,bestiary,museum,achievements,shop,settings,combat,tower,fishing,woodcutting,mining,thieving,farming,cooking,smithing,crafting,magic,research,hunting,brewery,enchanting,carpentry,sailing,beastmastery').split(',');
 const FACES = /cinzel|alegreya|vollkorn|medievalsharp|silkscreen|jersey|pixelify|tiny5|vt323|system-ui|monospace|sans-serif|serif/i;
 const problems = [];
 const bad = (rule, where, what) => problems.push(`${rule} ${where}: ${what}`);
