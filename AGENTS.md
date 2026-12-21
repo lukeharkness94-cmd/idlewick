@@ -1064,6 +1064,12 @@ dated line to the history file.
   to 35% less XP and late ores up to 25% more to keep the skills together. Hero level keeps the classic table, and a
   post-99 mastery rank keeps its old size (about 7M XP). A new late spot or recipe is sized so its skill stays in that
   band (hours measured on its best action, without tools or perks).
+- **The late gates follow the curve** (owner, 21 Dec 2026, polish sweep decision 28: "65 / 80 / 90 / 97", "Lower them
+  with the gate"): Morwenna's gate is combat 65, Pyrrhax's 80, Zephyrion's 90 and the Hollow King's 97, about 19, 50,
+  78 and 106 hours along a focused combat skill on the new curve. The towns they open come down with them: Skyreach's
+  and the Hollow Crown's combat creatures, Skyreach's mini-bosses and Zephyrion are drawn 5 levels lower, their stats
+  moved along the roster's level table (`D.LATE_SHIFT`, `D.shiftFoe`, js/creature_roster.js), and each boss's edge is
+  tuned so the plain hero still wins about 70% at its gate.
 - **Unique levels** (`js/level_spread.js`, runs last): no two gathering spots of one kind and no two recipes in one
   category/type share a level (tools climb per family); the opening keeps flax string at Crafting 1, the wooden trap at
   Crafting 2, grain mash (Hunting's lure gate) at Cooking 1 and copper at Mining 1 (tin is 2). A quest may push a skill a little further.

@@ -29,6 +29,13 @@ kit's weapon, and the "plain sword hero" of the 4 Dec table below); `WEAPON=hamm
 hero is now combat 8 too: only Health keeps the floor of 10 (Melee and Defence 7), where every skill used to, which made
 the sim's Grubnash hero combat 11.
 
+**Late gates respaced (21 Dec 2026, polish sweep decision 28).** Pyrrhax's gate is 80 (was 85) and Zephyrion's 90
+(was 95); the Hollow King stays at 97. Skyreach's and the Hollow Crown's creatures, Skyreach's two mini-bosses and
+Zephyrion are drawn 5 levels lower (`D.LATE_SHIFT`, `D.shiftFoe` in js/creature_roster.js), their stats moved along
+the roster's level table. Edges retuned at the new gates with `REPS=16` (384 fights): Pyrrhax 1.05 / 1.25, Zephyrion
+1.4 / 1.18. Plain hero at the gate: Pyrrhax and Zephyrion about 70%, the Hollow King 71%, Morwenna (unchanged) 66%.
+The table below is the earlier tuning.
+
 | Boss | Edge before (hp × / hit ×) | Edge after |
 |---|---|---|
 | Grubnash | none | 3.5 / 1 |
