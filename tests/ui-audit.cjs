@@ -35,7 +35,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await earn(true);await p.waitForTimeout(600);
  assert.ok((await p.evaluate(()=>DQ.waitingUnlocks())).includes('unlock:hunting'),'an off-page skill unlock waits for its page');
  assert.equal(await p.locator('.modal').count(),0,'an off-page unlock leaves the current page usable');
- await p.evaluate(()=>DQ.go('hunting'));
+ /* a new hunter opens on the Beginner tier (the progressed pass above left a higher one picked; 21 Dec 2026: arrows never point at a locked tier) */
+ await p.evaluate(()=>{DQ.ui.huntTier=undefined;delete DQ.ui.taskChoice.hunting;DQ.go('hunting');});
  await p.locator('.modal.unlock-moment').waitFor({timeout:5000});
  assert.match(await p.locator('.modal.unlock-moment').innerText(),/New skill[\s\S]*Hunting/);
  await p.locator('.modal.unlock-moment').getByText('Later').click();

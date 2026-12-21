@@ -111,7 +111,7 @@ const TIPS={
   mining:{tips:[[CARD,'Pick a rock'],[GO,'Mines until you stop'],[RAIL('smithing'),'Smelt your ore here','right']]},
   thieving:{tips:[[CARD,'Pick a mark'],[GO,'Steals until you stop'],['#view [data-do="thiefway"]','How you go about it']]},
   farming:{tips:[['#view .plot[data-do="plotpick"]','Pick a plot'],['#view .task-primary[data-do="plot"]','Plant a seed here']]},
-  cooking:{tips:[[CARD,'Pick a recipe'],[GO,'Cooks while you have food'],[RAIL('combat'),'Food heals you in fights','right']]},
+  cooking:{tips:[[CARD,'Pick a recipe'],[GO,'Cooks while you have food'],['#skilldock [data-a="combat"]','Food heals you in fights','right']]},
   smithing:{tips:[[CARD,'Pick a recipe'],[GO,'Works until you stop']]},
   crafting:{tips:[[CARD,'Pick a recipe'],[GO,'Works until you stop']]},
   carpentry:{tips:[[CARD,'Pick a recipe'],[GO,'Saws until you stop']]},
@@ -120,20 +120,30 @@ const TIPS={
   exploration:{tips:[[CARD,'Pick a survey or walk'],[GO,'Works until it’s done']]},
   herbalism:{tips:[[CARD,'Pick a brew'],[GO,'Brews until you stop']]},
   enchanting:{tips:[['#view .ench-card[aria-pressed="true"],#view .ench-card','Pick what to do'],['#view .task-primary[data-do="enchant"]','Spends runes and a gem']]},
-  sailing:{tips:[['#view .yard-hull.on','Build this ship'],['#view .need-link','Where each part’s materials come from','right']]},
+  sailing:{tips:[['#view .yard-hull.on','Build this ship'],['#view .yard-part.on','What each part takes']]},
   athletics:{tips:[[CARD,'Pick a station'],[GO,'Runs laps until you stop']]},
-  beastmastery:{tips:[['#view .btn.primary[data-do="beastmode"]','Catch your first beast'],['#view .ranch-eggs-link','Or hatch an egg']]},
+  beastmastery:{tips:[[['#view .ranch-try','#view [data-do="beastmode"]'],'Catch one in Capture'],['#view .ranch-eggs-link','Or hatch an egg']]},
   house:{tips:[['#view [data-do="buyhouse"]','Buy the cottage first']]},
   hirelings:{tips:[['#view [data-do="hire"]','Hire someone'],['#view [data-do="refreshboard"]','New faces, for a fee']]},
   research:{tips:[['#view .study-card[aria-pressed="true"],#view .study-card.selected,#view .study-card','Pick a study'],['#view [data-do="rstart"]','Runs by itself']]},
-  museum:{tips:[['#view .mu-t.next','Things you could add next']]},
+  museum:{tips:[['#view aside.mu-card','Things you could add next','below']]},
   collection:{tips:[['#view [data-do="coltab"].on','The real odds, by kind']]},
   achievements:{tips:[['#view [data-do="achfilter"].on','Closest to done']]},
   bestiary:{tips:[['#view .gi.on','Chapters'],['#view .gt.on','Fills in as you play']]}
 };
 let tipBox=null,tipLesson=null,tipSig='';
 const visible=e=>{if(!e)return null;const r=e.getBoundingClientRect();return r.width>2&&r.height>2&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth?r:null;};
-const firstVisible=sel=>{for(const e of document.querySelectorAll(sel)){const r=visible(e);if(r)return r;}return null;};
+/* a tip's target: a selector, or a list tried in order; never a disabled or locked control (owner, 21 Dec 2026) */
+const usable=e=>!(e.disabled||e.getAttribute('aria-disabled')==='true'||e.classList.contains('locked'));
+const firstVisible=sel=>{for(const one of [].concat(sel))for(const e of document.querySelectorAll(one)){if(!usable(e))continue;const r=visible(e);if(r)return r;}return null;};
+/* everything a tip may not cover (owner, 21 Dec 2026, polish sweep: "Never over words"): every line of words on
+   screen and every control; pictures and empty space are fair game */
+const wordBoxes=pg=>{const out=[],seen=new Set();
+  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest('.fv-tips,script,style,[hidden],[aria-hidden="true"]')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+  const rg=document.createRange();
+  for(let n=tw.nextNode();n;n=tw.nextNode()){rg.selectNodeContents(n);for(const r of rg.getClientRects())if(r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight)out.push(pg(r));}
+  for(const e of document.querySelectorAll('#view button,#view input,#view [role="button"],#view .lw-dropdown,#skilldock button,#skilldock a')){if(seen.has(e))continue;seen.add(e);const r=visible(e);if(r)out.push(pg(r));}
+  return out;};
 /* while arrows are up, or waiting out a pop-up, one light check a quarter-second keeps them in place; it lets go with them */
 let watching=false,lastCheck=0;
 const watch=()=>{if(watching||!DQ.frame)return;watching=true;DQ.frame.add((dt,now)=>{
@@ -155,15 +165,19 @@ function placeTips(id){const T=TIPS[id];
   const sig=T.tips.map(([sel])=>{const r=firstVisible(sel);return r?[r.left,r.top,r.width,r.height].map(v=>Math.round(v/4)).join(','):'-';}).join('|')+'|'+innerWidth+'x'+innerHeight;
   if(tipLesson===id&&sig===tipSig&&tipBox.childElementCount)return;
   tipLesson=id;tipSig=sig;tipBox.textContent='';
-  const avoid=[];if(T.avoid)for(const e of document.querySelectorAll(T.avoid)){const r=visible(e);if(r)avoid.push(pg(r));}
+  const avoid=wordBoxes(pg);if(T.avoid)for(const e of document.querySelectorAll(T.avoid)){const r=visible(e);if(r)avoid.push(pg(r));}
   const hit=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t,gap=14;
   for(const[sel,words,prefer]of T.tips){const r0=firstVisible(sel);if(!r0)continue;const r=pg(r0);
     const tip=document.createElement('div');tip.className='fv-tip';tip.textContent=words;tipBox.appendChild(tip);
     const w=tip.offsetWidth,h=tip.offsetHeight,cx=(r.l+r.r)/2,cy=(r.t+r.b)/2;
-    const spots=[['below',cx-w/2,r.b+gap],['above',cx-w/2,r.t-gap-h],['right',r.r+gap,cy-h/2],['left',r.l-gap-w,cy-h/2]];
+    /* each side, centred first, then slid along the target's edge, so a label finds clear space if there is any */
+    const xs=[cx-w/2,r.l,r.r-w,r.l-w/2+14,r.r-w/2-14],ys=[cy-h/2,r.t,r.b-h,r.t-h/2+10,r.b-h/2-10];
+    const spots=[...xs.map(x=>['below',x,r.b+gap]),...xs.map(x=>['above',x,r.t-gap-h]),...ys.map(y=>['right',r.r+gap,y]),...ys.map(y=>['left',r.l-gap-w,y])];
     if(prefer)spots.sort((a,b)=>(b[0]===prefer)-(a[0]===prefer));
+    /* the arrow must still meet its target: a label slid past the edge is no good */
+    const meets=(side,x,y)=>side==='below'||side==='above'?x+14<=Math.min(r.r,x+w)-0&&x+w-14>=r.l:y+12<=r.b&&y+h-12>=r.t;
     let best=null;for(const[side,x0,y0]of spots){const x=Math.max(8,Math.min(W-w-8,x0)),y=Math.max(8,Math.min(H-h-8,y0)),box={l:x,t:y,r:x+w,b:y+h};
-      if(hit(box,r)||avoid.some(a=>hit(box,a)))continue;best={side,x,y,box};break;}
+      if(!meets(side,x,y)||hit(box,r)||avoid.some(a=>hit(box,a)))continue;best={side,x,y,box};break;}
     if(!best){tip.remove();continue;}
     tip.classList.add('to-'+best.side);tip.style.left=best.x+'px';tip.style.top=best.y+'px';
     /* the arrow points at the control's middle, wherever the label had to slide to */

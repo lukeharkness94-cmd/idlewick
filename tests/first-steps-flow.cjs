@@ -21,7 +21,8 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8877/Play%20Idlewick.h
       assert.ok(await p.locator('.fv-tips .fv-tip').count() >= 2, 'arrows point at the skill page controls');
       const act = p.locator('#view [data-do=act]').first();
       const [g, a] = await Promise.all([p.locator('.fv-tip', { hasText: /until you stop/ }).boundingBox(), act.boundingBox()]);
-      assert.ok(g.y >= a.y + a.height, 'its arrow sits below the action it points at, not over it');
+      /* never over words or a control (owner, 21 Dec 2026): it sits beside the action, never on it */
+      assert.ok(g.y >= a.y + a.height || g.y + g.height <= a.y || g.x >= a.x + a.width || g.x + g.width <= a.x, 'its arrow sits beside the action it points at, not over it');
       await act.click({ timeout: 3000 }); assert.ok(await p.evaluate(() => !!DQ.act), 'the taught action starts with nothing dismissed');
       const rb = p.locator('#pagebar .returnbar [data-do=routeback]');
       assert.equal((await rb.innerText()).trim(), 'Back to First Steps');

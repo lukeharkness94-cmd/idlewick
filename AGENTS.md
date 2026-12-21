@@ -1365,7 +1365,9 @@ dated line to the history file.
 - **First-visit guides and unlock moments** are on by default. A skill or feature page's first visit points
   at its key controls with two or three small arrows of a few words each (owner, 19 Dec 2026: "use arrows or something to
   point to what the player needs to know"; `TIPS` in js/onboarding.js, `S.tut.inline`): the pick, the main button and
-  where its output goes, never a card on the page and never over a fight's stage; Combat's wait for the first fight
+  where its output goes, never a card on the page and never over a fight's stage, never over words or another
+  control (only empty space or a picture), and never at a disabled or locked control; an arrow with no clear spot on any
+  side is left out (owner, 21 Dec 2026); Combat's wait for the first fight
   (Areas, Food, Retreat). They take no clicks, wait while a pop-up or big moment is up, and any click, key or leaving
   the page puts them away for good; Help keeps the three picture steps and the full text (`STEPS`). **A routine unlock has one home** (owner, 18 Dec 2026, replacing 15 Dec): a new fish, rock, recipe, crop, spell,
   art or ability gets no pop-up, side card or panel: the level's toast names what opened (with no button when you are
