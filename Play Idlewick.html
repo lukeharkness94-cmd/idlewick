@@ -9951,6 +9951,39 @@ html.calm .dk.lvl-pop,html.calm #combatnav .combat-entry.lvl-pop{animation:none}
 #tip .tc-icons{display:flex;align-items:center;gap:6px}#tip .tc-icons>span:first-child{min-width:62px}
 #tip .tc-icons .item-route-icons{display:flex;flex-wrap:wrap;gap:4px}
 #tip .tc-foot .item-origin,#tip .tc-foot .uses{color:#545b63}
+/* the Notice board (polish sweep decision 25): its tabs down the left like the Shop's, the jobs to their right */
+.nb-main{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.nb-body{overflow-y:auto;min-height:0;padding:4px 10px 12px 4px;display:grid;gap:16px;align-content:start}
+.nb-lede{margin:0;font-size:var(--fs-body)}
+.nb-label{margin:0 0 8px;font:var(--fw-strong) var(--fs-tag) var(--f-ui);letter-spacing:var(--ls-caps);text-transform:uppercase}
+.nb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:10px}
+.nb-order{display:grid;grid-template-columns:72px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--card);box-shadow:0 3px 0 var(--card-edge),var(--card-soft)}
+.nb-order.ready{box-shadow:inset 0 0 0 2px #5cc08a,0 3px 0 var(--card-edge),var(--card-soft)}
+.nb-face{display:grid;place-items:center;width:72px;height:72px;border-radius:8px;background:var(--ground)}
+.nb-who{display:flex;align-items:center;gap:6px;font-size:var(--fs-meta)}.nb-who .ic{width:18px;height:18px}
+.nb-prog{display:flex;align-items:center;gap:8px;font-size:var(--fs-meta)}.nb-prog .bar{flex:1;max-width:220px;height:8px}
+.nb-pic{display:grid;place-items:center;min-width:64px}
+.nb-act{display:grid;justify-items:end;gap:6px}.nb-pay{display:flex;align-items:center;gap:8px}.nb-pay small{font-size:var(--fs-meta)}
+.nb-wait{font-size:var(--fs-meta)}.nb-none{margin:0;font-size:var(--fs-meta);color:#454b51}
+.nb-champ{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card);box-shadow:0 3px 0 var(--card-edge),var(--card-soft)}
+.nb-champ.done{background:color-mix(in srgb,#5cc08a 10%,var(--card))}
+.nb-art{display:grid;place-items:center;width:76px;height:76px;border-radius:8px;background:var(--ground)}
+.nb-t{display:grid;gap:3px;min-width:0}.nb-t b{font-size:var(--fs-label);font-weight:var(--fw-strong)}.nb-t small{font-size:var(--fs-meta)}
+.nb-main .daily-list{justify-content:start}
+/* the quiet line a page keeps for a Notice board job (js/notice_board.js UI.boardLine) */
+.nb-line{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 4px;border:1px solid rgba(40,48,56,.28);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:var(--fs-body);line-height:var(--lh-snug);cursor:var(--cur-hand,pointer);text-align:left}
+.nb-line:hover{background:rgba(255,255,255,.35)}
+.nb-line .nb-line-face{width:32px;height:32px;border-radius:6px}
+.nb-line .ic{width:16px;height:16px;opacity:.7}
+.nb-line.ready{border-color:#3f8a5d}.nb-line .nb-line-go{color:#2f6f49;font-weight:var(--fw-strong)}
+.dp-order-line{display:flex;margin:4px 0}
+.cw-window>.nb-line{margin:8px 12px;align-self:flex-start}
+.dp-order-line{width:100%}.dp-order-line .nb-line{width:100%;min-width:0}
+.nb-line>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* on the Notice board the errands are cards like its orders: no frame, lifted on their edge (shape rule S2) */
+.notice-board .errand-card{border:0;background:var(--card);box-shadow:0 3px 0 var(--card-edge),var(--card-soft)}
+.notice-board .errand-card.done{background:color-mix(in srgb,var(--good) 12%,var(--card))}
+.notice-board .errand-card .errand-art{box-shadow:none}
 </style>
 
 </head>
@@ -31306,7 +31339,7 @@ const HUBS = [
   { id: 'home', name: 'Home', ic: 'home', pages: ['overview', 'activity'] },
   { id: 'skills', name: 'Skills', ic: 'skills', pages: ['fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'brewery', 'enchanting', 'research', 'carpentry', 'sailing', 'beastmastery', 'exploration', 'athletics'] },
   { id: 'combat', name: 'Combat', ic: 'attack', pages: ['combat', 'tower', 'melee', 'ranged', 'magic'] },
-  { id: 'quests', name: 'Quests', ic: 'quest', pages: ['quests', 'people'] },
+  { id: 'quests', name: 'Quests', ic: 'quest', pages: ['quests', 'noticeboard', 'people'] },
   { id: 'town', name: 'Town', ic: 'house', pages: ['projects', 'shop', 'house', 'houses', 'hirelings', 'map'] },
   { id: 'journal', name: 'Journal', ic: 'book', pages: ['bestiary', 'achievements', 'museum', 'skillsummary', 'mastery', 'journal'] },
   { id: 'hero', name: 'Hero', ic: 'bag', pages: ['character', 'tools', 'bank', 'settings'] },
@@ -31324,7 +31357,7 @@ const ALIAS = { world: ['town', 'map'], village: ['town', 'projects'], shop: ['t
 /* a menu entry is "on" for its own pages and, for Skills, Combat's */
 const topOf = id => id === 'combat' ? 'skills' : id;
 const UTILITIES = { id: 'settings', name: 'Settings', pages: ['balance'] };
-const TAB = { journal:['Story','quest'], arts:['Combat arts','book'], melee:['Melee','attack'], ranged:['Ranged','ranged'], museum:['Museum','museum'], tower:['Trial tower','shield'], carpentry:['Carpentry','carpentry'], sailing:['Sailing','sailing'], athletics:['Athleticism','athletics'], beastmastery:['Beastmastery','beastmastery'], hunting:['Hunting','paw'], exploration:['Exploration','map'], enchanting:['Enchanting','rune'], brewery: ['Herbalism', 'bottle'], overview: ['Home', 'home'], skillsummary: ['Records', 'levels'], tools: ['Tools', 'mining'], activity: ['Activity', 'clock'], journal: ['Story', 'story'], projects: ['Town projects', 'hammer'], combat: ['Fight', 'attack'], bestiary: ['Field guide', 'guide'], map: ['Map', 'map'], quests: ['Quests', 'quest'], people: ['People', 'users'], shop: ['Shop', 'shop'], character: ['Inventory & equipment', 'bag'], bank: ['Bank', 'bank'], house: ['Cottage', 'house'], houses: ['Houses', 'town'], hirelings: ['Workers', 'users'], achievements: ['Achievements', 'trophy'], mastery: ['Guilds', 'medal'], research: ['Scholarship', 'book'], settings: ['Settings', 'gear'] };
+const TAB = { journal:['Story','quest'], arts:['Combat arts','book'], melee:['Melee','attack'], ranged:['Ranged','ranged'], museum:['Museum','museum'], tower:['Trial tower','shield'], carpentry:['Carpentry','carpentry'], sailing:['Sailing','sailing'], athletics:['Athleticism','athletics'], beastmastery:['Beastmastery','beastmastery'], hunting:['Hunting','paw'], exploration:['Exploration','map'], enchanting:['Enchanting','rune'], brewery: ['Herbalism', 'bottle'], overview: ['Home', 'home'], skillsummary: ['Records', 'levels'], tools: ['Tools', 'mining'], activity: ['Activity', 'clock'], journal: ['Story', 'story'], projects: ['Town projects', 'hammer'], combat: ['Fight', 'attack'], bestiary: ['Field guide', 'guide'], map: ['Map', 'map'], quests: ['Quests', 'quest'], noticeboard: ['Notice board', 'pin'], people: ['People', 'users'], shop: ['Shop', 'shop'], character: ['Inventory & equipment', 'bag'], bank: ['Bank', 'bank'], house: ['Cottage', 'house'], houses: ['Houses', 'town'], hirelings: ['Workers', 'users'], achievements: ['Achievements', 'trophy'], mastery: ['Guilds', 'medal'], research: ['Scholarship', 'book'], settings: ['Settings', 'gear'] };
 UI.hubOf = p => HUBS.find(h => h.pages.includes(p)) || (UTILITIES.pages.includes(p) ? UTILITIES : HUBS[0]);
 const lastIn = {};
 const hubDefault = h => {
@@ -65471,7 +65504,7 @@ const windowHtml = () => {
   /* a champion picked on its area's card (js/champions.js) brings its own Challenge button */
   const champ = UI.champControls ? UI.champControls(area, needsSupply) : '';
   const controls = champ || (selected ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button></div>` : '');
-  return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head">${quest}${wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${UI.wantedStrip ? UI.wantedStrip() : ''}${controls}</div>`;
+  return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head">${quest}${wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${UI.boardLine ? UI.boardLine('wanted') : UI.wantedStrip ? UI.wantedStrip() : ''}${controls}</div>`;
 };
 /* the creature the stage is showing: the engine rolls the next creature at once, but the stage (and its header) keep the
    last one until its fall has played out (UI.updateEncounter waits for the hold), so the foe card and the rail's Now
@@ -67581,7 +67614,7 @@ Q.season = (d = new Date()) => (Q.seasonOverride || ['winter', 'winter', 'spring
 /* where things stand in the room (room pixels); hotspots and the note use the same numbers */
 const SPOTS = {
   window: { x: 206, y: 46, w: 96, h: 72, label: 'Step outside', act: ['hub', 'town'] },
-  board: { x: 152, y: 52, w: 46, h: 62, label: 'Notice board: Quests', act: ['go', 'quests'] },
+  board: { x: 152, y: 52, w: 46, h: 62, label: 'Notice board', act: ['go', 'noticeboard'] },
   shelf: { x: 6, y: 62, w: 40, h: 114, label: 'Bookshelf: Field guide', act: ['go', 'bestiary'] },
   map: { x: 6, y: 20, w: 40, h: 36, label: 'Map', act: ['go', 'map'] },
   chest: { x: 162, y: 182, w: 38, h: 26, label: 'Chest: your backpack', act: ['go', 'character'] },
@@ -67960,7 +67993,7 @@ const st = { key: '', url: '', busy: false, raf: 0, last: 0, t: 0 };
 const lightNow = () => { const town = S().town, h = Q.townHour ? Q.townHour() : 13, L = Q.townLight ? Q.townLight(h) : { dark: 0, warm: 0 };
   const night = [46, 58, 120], sun = [255, 168, 104], tint = [255, 255, 255].map((v, i) => Math.round(v + (sun[i] - v) * L.warm * .62)).map((v, i) => Math.round(v + (night[i] - v) * L.dark * .45 * (1 - L.warm * .45)));
   return { town, dark: L.dark, warm: L.warm, tint, weather: Q.townWeather ? Q.townWeather(town) : 'clear', quarter: Math.floor(h * 4) }; };
-const noteTip = keep => { const done = keep.filter(e => e.row === 'slips' && !e.more).map(e => e.name); return 'Notice board: Quests' + (done.length ? ' · done before: ' + done.join(', ') : ''); };
+const noteTip = keep => { const done = keep.filter(e => e.row === 'slips' && !e.more).map(e => e.name); return 'Notice board' + (done.length ? ' · done before: ' + done.join(', ') : ''); };
 /* the keepsakes and the letters have their own hotspots, placed like the furniture's (st.extra holds this render's) */
 const keepSpot = e => e.noSpot ? '' : `<button class="hearth-spot hearth-keep" data-spot="${esc(e.key)}" data-row="${e.row}" data-do="${e.act[0]}" data-a="${esc(e.act[1])}" aria-label="${esc(e.label)}" data-tip="text:${esc(e.label)}">${e.more ? `<b class="hearth-more">+${e.more}</b>` : ''}</button>`;
 const letterSpot = () => { const n = Q.lettersWaiting ? Q.lettersWaiting().length : 0; if (!n) return ''; const L = Q.lettersWaiting()[0], f = D.FOLK.find(x => x.id === L.from);
@@ -68452,26 +68485,14 @@ if (UI.DO && UI.DO.petpet) { const pp = UI.DO.petpet; UI.DO.petpet = (...a) => {
   };
   const lockedCard = kind => `<article class="errand-card locked" data-kind="${kind}"><small class="errand-kind">${KIND_NAME[kind]}</small>
       <span class="errand-art">${pic('skill', KIND_EMBLEM[kind], '', true)}</span><b class="errand-line">???</b><small class="errand-why">${Q.ico('lock')}<span>${OPENS_SHORT[kind]}</span></small></article>`;
-  const quests = UI.V.quests;
-  UI.V.quests = () => {
-    const daily = UI.tab.dailyErrands;
-    const toggle = `<button class="btn" data-do="dailyerrands">${daily ? 'Quest journal' : 'Daily errands'}</button>`;
-    if (!daily) return quests().replace('<nav class="tabs" aria-label="Quest status">', '<nav class="tabs" aria-label="Quest status">' + toggle);
-    const offers = Q.dailyOffers(), by = Object.fromEntries(offers.map(e => [e.kind, e]));
-    return `<section class="panel daily-errands"><div class="phead"><h2>Daily errands</h2><small class="daily-next">New ones in ${turnsIn()}</small>${toggle}</div>
-      <p class="daily-lede">Three small jobs a day, paid when done.</p><div class="daily-list">${KINDS.map(k => by[k] ? card(by[k]) : lockedCard(k)).join('')}</div></section>`;
-  };
-  UI.DO.dailyerrands = () => { UI.tab.dailyErrands = !UI.tab.dailyErrands; UI.render(false); };
-  const openQuest = UI.DO.openquest;
-  UI.DO.openquest = (...args) => {
-    UI.tab.dailyErrands = false;
-    return openQuest(...args);
-  };
+  /* the Notice board's Today tab (js/notice_board.js) */
+  UI.dailyCardsHtml = () => { const offers = Q.dailyOffers(), by = Object.fromEntries(offers.map(e => [e.kind, e])); return `<div class="daily-list">${KINDS.map(k => by[k] ? card(by[k]) : lockedCard(k)).join('')}</div>`; };
+  UI.dailyTurnsIn = () => turnsIn();
   /* selects the errand's target on its page, never starts it; Back returns to the board */
   UI.DO.dailyroute = id => {
     const e = BY_ID[id];
     if (!e) return;
-    UI.returnTo = { page: 'quests', label: 'Daily errands' };
+    UI.returnTo = { page: 'noticeboard', label: 'Notice board' };
     Q.dailyTarget(e).go();
   };
 })();
@@ -69831,13 +69852,22 @@ const orderHtml = sk => { if (!reached(sk, 'commission')) return ''; const o = D
   const what = o.type === 'deliver' ? `${who} wants ${o.n} ${nm(o.item).toLowerCase()}` : o.type === 'kill' ? `${who} wants ${o.n} ${(DQ.monName ? DQ.monName(m) : m.name).toLowerCase()} beaten${STYLE_SK[sk] ? ' with ' + ({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk] : ''}` : `${who} wants ${o.n} ${o.what}`;
   return `<div class="dp-order ${ready ? 'ready' : ''}" data-dpk="order" data-tip="text:${esc(`${o.giver}${o.type === 'deliver' && DQ.findVerb ? ` · ${DQ.findVerb(o.item)} ${nm(o.item)}` : ''}. Pays ${fmt(o.coins)} coins and ${fmt(o.xp)} ${D.DEPTH_SKILL_NAME(sk)} XP.`)}">${DQ.folkPortrait ? DQ.folkPortrait(o.giver, 32, 'dp-face') : ''}${pic}<span class="dp-otxt">${esc(what)} <span class="mono">${fmt(have)}/${fmt(o.n)}</span></span>${UI.money ? UI.money(o.coins) : ''}
     <button class="btn sm ${ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button>${wait > 0 ? `<span class="dp-wait" data-dpk="orderwait" role="status" data-tip="text:You can swap an order for another once every ${ORDER_WAIT / MIN} minutes of play">Swaps every ${ORDER_WAIT / MIN} min · <b class="mono">${waitTxt(wait)}</b></span>` : `<button class="btn sm dp-new" data-do="depthneworder" data-a="${sk}" aria-label="Swap for another order" data-tip="text:Swap for another order (once every ${ORDER_WAIT / MIN} minutes)">↻</button>`}</div>`; };
+/* the Notice board's Orders and Wanted tabs (js/notice_board.js): every skill whose orders are open, and its order row */
+DQ.depthOrderSkills = () => Object.keys(CFG).filter(sk => D.SK[sk] && reached(sk, 'commission'));
+DQ.depthOrderStyle = sk => !!STYLE_SK[sk];
+/* a page keeps one quiet line for its order (js/notice_board.js); without the board it keeps the full row */
+const orderLine = sk => { if (!reached(sk, 'commission')) return ''; return UI.boardLine ? (DQ.depthOrder(sk) ? `<div class="dp-order-line" data-dpk="order">${UI.boardLine(STYLE_SK[sk] ? 'wanted' : 'orders', sk)}</div>` : '') : orderHtml(sk); };
+/* an order in words for the board's card: who asks, what for, and the piece it is about */
+DQ.depthOrderInfo = sk => { const o = DQ.depthOrder(sk); if (!o) return null; const m = o.type === 'kill' ? D.MON[o.mon] : null;
+  const what = o.type === 'deliver' ? `${o.n} ${nm(o.item).toLowerCase()}` : o.type === 'kill' ? `${o.n} ${(DQ.monName ? DQ.monName(m) : m.name).toLowerCase()} beaten${STYLE_SK[sk] ? ' with ' + ({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk] : ''}` : `${o.n} ${o.what}`;
+  return { o, what, have: DQ.depthOrderProgress(sk, o), ready: DQ.depthOrderProgress(sk, o) >= o.n, wait: DQ.depthOrderWait(sk), mon: m, swapEvery: ORDER_WAIT / MIN, waitTxt: waitTxt(DQ.depthOrderWait(sk)) }; };
 /* the swap's countdown: minutes, then seconds in the last minute */
 const waitTxt = ms => ms >= MIN ? `${Math.ceil(ms / MIN)}m` : `${Math.max(1, Math.ceil(ms / 1000))}s`;
 const ownHtml = (sk, key) => { if (!reached(sk, 'own') || !key) return ''; const mine = Z().own[sk] === key, tip = sk === 'beastmastery' ? `${dblPhrase(sk)} +10%` : `${rarePhrase(sk).toLowerCase()} ×2, ${dblPhrase(sk).toLowerCase()} +10%`;
   return mine ? `<span class="dp-chip dp-own on" data-dpk="own" data-tip="text:Your own spot: ${tip}">${ico('pin')}<b>Yours</b></span>` : `<button class="btn sm dp-own" data-dpk="own" data-do="depthown" data-a="${sk}" data-b="${esc(key)}" data-tip="text:Make this yours: ${tip}${Z().own[sk] ? ` (now ${esc(keyName(Z().own[sk]))})` : ''}">${ico('pin')}Make mine</button>`; };
 /* the parts that change while you watch (the hour, an event, an order's count) */
 const rubbleHtml = key => { const z = Z(); return z.rubble && z.rubble.key === key && DQ.act && DQ.act.depthStall ? `<span class="dp-event dp-rubble" data-dpk="rubble">${condImg('rubble')}<b>The shoring gave way</b><span>Clearing rubble</span></span>` : ''; };
-const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) + rubbleHtml(key) : sk === 'research' ? eventHtml('research') : ''}${STYLE_SK[sk] ? '' : orderHtml(sk)}`;
+const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) + rubbleHtml(key) : sk === 'research' ? eventHtml('research') : ''}${STYLE_SK[sk] ? '' : orderLine(sk)}`;
 /* Cooking's seasoning: its own choice, separate from the method */
 const seasonHtml = sk => { if (sk !== 'cooking' || !DQ.skillUnlocked('cooking') || !UI.dropdown) return ''; const cur = season();
   return `<div class="dp-methods dp-season" data-dpk="season">${UI.dropdown({ id: 'season-cooking', label: 'Seasoning', value: (D.DEPTH_SEASONING.find(x => x.id === Z().season && seasoningOpen(x.id)) || cur).id, act: { do: 'depthseason', a: 'cooking' },
@@ -69900,7 +69930,7 @@ UI.styleBountyOpen = sk => !!SEAL[sk] && reached(sk, 'commission');
 UI.styleBountyTab = (sk, on) => UI.styleBountyOpen(sk) ? `<button class="btn ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-do="styletab" data-a="${sk}" data-b="bounty">${ico('quest')}Bounties${Z().comm[sk] && DQ.depthOrderReady(sk) ? '<i class="dp-dot" aria-label="Ready to claim"></i>' : ''}</button>` : '';
 UI.styleBountyPanel = sk => { const open = UI.styleBountyOpen(sk), o = open && DQ.depthOrder(sk);
   const why = !open ? `Bounties open at ${D.SK[sk].name} 60.` : o ? '' : !met().length ? 'Meet someone in town to get bounties.' : 'Beat a creature in a town you can reach, and a bounty for it turns up here.';
-  return `<section class="panel style-bounty" style="--seal:${SEAL[sk]}"><div class="sb-head"><span class="sb-seal" aria-hidden="true">${esc(D.SK[sk].name[0])}</span><div><h2>${esc(D.SK[sk].name)} bounties</h2><small>Only wins with ${({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk]} count · pays coins and ${esc(D.SK[sk].name)} XP</small></div></div>${o ? orderHtml(sk) : `<p class="sb-why">${esc(why)}</p>`}</section>`; };
+  return `<section class="panel style-bounty" style="--seal:${SEAL[sk]}"><div class="sb-head"><span class="sb-seal" aria-hidden="true">${esc(D.SK[sk].name[0])}</span><div><h2>${esc(D.SK[sk].name)} bounties</h2><small>Only wins with ${({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk]} count · pays coins and ${esc(D.SK[sk].name)} XP</small></div></div>${o ? orderLine(sk) : `<p class="sb-why">${esc(why)}</p>`}</section>`; };
 /* the farm: on desktop the block moves under the fields, leaving the seed column and the farm scene their room */
 const soilPips = () => { try { if (UI.view !== 'farming' || !DQ.skillUnlocked('farming')) return; for (const el of document.querySelectorAll('#view .plot[data-i]')) { const i = +el.dataset.i, v = soilOf(i); el.querySelector('.dp-soilpips')?.remove();
     el.insertAdjacentHTML('beforeend', `<span class="dp-soilpips" data-tip="text:${v ? `Rich soil: ${v} extra crop${v > 1 ? 's' : ''} at the next harvest` : 'Plain soil'}" aria-label="Soil ${v} of ${SOIL_MAX}">${[0, 1, 2].map(k => `<i class="${k < v ? 'on' : ''}"></i>`).join('')}</span>`); } } catch (e) {} };
@@ -72374,6 +72404,80 @@ if (UI.depthBlock) { const b0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {})
   const chips = UI.legend7Chip(sk) + (sk === 'melee' || sk === 'ranged' || sk === 'magic' ? UI.legend7Chip('veteran') : ''); if (!chips) return h;
   const at = h.indexOf('<div class="dp-row">'); if (at >= 0) return h.slice(0, at + 20) + chips + h.slice(at + 20);
   return `<div class="depth ${o.cls || ''}" data-skill="${sk}"><div class="dp-row">${chips}</div></div>`; }; }
+})();
+
+</script>
+<script>
+/* The Notice board (owner, 21 Dec 2026, polish sweep decision 25: "Quests → Notice board", "Board picks, pages show
+   progress", "Today · Orders · Wanted · Challenges"): every "someone wants N of X" job on one page in the Quests group.
+   Today holds the three daily errands (js/daily.js), Orders every skill's commission (js/depth.js), Wanted Rook's
+   warrant (js/wanted.js), the Melee, Ranged and Magic bounties and the champions (js/champions.js), Challenges the
+   regions' challenge fights. The rules stay in their own files; this page only gathers them, and every button on it is
+   the same action the job's own row used. The hearth's notice board opens it. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico } = Q;
+UI.boardTab = 'today';
+const orderSkills = () => (Q.depthOrderSkills ? Q.depthOrderSkills() : []);
+const ready = sk => !!(Q.depthOrderReady && Q.depthOrderReady(sk));
+const champs = () => D.MONLIST.filter(m => m.champ && Q.champOffered && Q.champOffered(m));
+const challenges = () => D.MONLIST.filter(m => m.mini && !m.tower && !m.champ && Q.townUnlocked(m.town)).sort((a, b) => a.cl - b.cl);
+const beaten = m => (S().beast.kills[m.id] || 0) > 0;
+/* how many jobs in a tab can be handed in now */
+const counts = () => { const os = orderSkills();
+  const today = (Q.dailyOffers ? Q.dailyOffers() : []).filter(e => !e.paid && e.have >= e.target).length;
+  const orders = os.filter(sk => !Q.depthOrderStyle(sk) && ready(sk)).length;
+  const p = Q.warrantProgress && Q.warrantProgress(), wanted = (p && p.got >= p.w.n ? 1 : 0) + os.filter(sk => Q.depthOrderStyle(sk) && ready(sk)).length;
+  const chall = challenges().filter(m => !beaten(m) && Q.combatLvl() >= m.mini.req).length;
+  return { today, orders, wanted, chall }; };
+const TABS = [['today', 'Today', 'clock'], ['orders', 'Orders', 'quest'], ['wanted', 'Wanted', 'attack'], ['challenges', 'Challenges', 'skull']];
+const section = (label, body) => body ? `<section class="nb-sec"><h3 class="nb-label">${label}</h3>${body}</section>` : '';
+/* an order: the person asking, what they want with its picture and count, the pay and one button */
+const orderCard = sk => { const r = Q.depthOrderInfo(sk); if (!r) return ''; const o = r.o, it = o.item && D.ITEMS[o.item];
+  const pic = it ? (UI.needLink ? UI.needLink(o.item, Q.itemIco(it), { count: `${Q.fmt(Q.have(o.item))} / ${Q.fmt(o.n)}` }) : Q.itemIco(it)) : r.mon ? Q.monSprite(r.mon, 48) : ico(sk);
+  const swap = r.wait > 0 ? `<span class="nb-wait" data-tip="text:You can swap an order for another once every ${r.swapEvery} minutes of play">New order in <b class="mono">${r.waitTxt}</b></span>` : `<button class="btn sm nb-swap" data-do="depthneworder" data-a="${sk}" data-tip="text:Swap for another order (once every ${r.swapEvery} minutes)">Swap</button>`;
+  return `<article class="nb-order ${r.ready ? 'ready' : ''}" data-sk="${sk}"><span class="nb-face">${Q.folkPortrait ? Q.folkPortrait(o.giver, 64) : ''}</span>
+    <span class="nb-t"><small class="nb-who">${ico(sk)}${esc(o.giver)} · ${esc(D.SK[sk].name)}</small><b>Wants ${esc(r.what)}</b><span class="nb-prog"><span class="bar"><i style="width:${Math.round(100 * r.have / o.n)}%"></i></span><span class="mono">${Q.fmt(r.have)} / ${Q.fmt(o.n)}</span></span></span>
+    <span class="nb-pic">${pic}</span>
+    <span class="nb-act"><span class="nb-pay">${UI.money(o.coins)}<small>${Q.fmt(o.xp)} XP</small></span><button class="btn ${r.ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${r.ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button>${swap}</span></article>`; };
+const champCard = m => { const done = Q.champBeaten(m.id), area = (D.AREAS || []).find(a => a.id === m.champ.area);
+  return `<article class="nb-champ ${done ? 'done' : ''}"><span class="nb-art">${Q.monSprite(m, 64)}</span><span class="nb-t"><b>${esc(m.name)}</b><small>${esc(area ? `${area.name} · ${D.TOWN[m.town].name}` : D.TOWN[m.town].name)} · Level ${m.cl}</small><small>${esc(m.champ.line)}</small></span>
+    ${done ? `<span class="tag ok">✓ Beaten</span>` : `<button class="btn nb-route" data-do="boardfight" data-a="${m.id}">${ico('attack')}Find it</button>`}</article>`; };
+const challengeCard = m => { const done = beaten(m), ok = Q.combatLvl() >= m.mini.req, here = m.town === S().town;
+  return `<article class="nb-champ ${done ? 'done' : ''}"><span class="nb-art">${Q.monSprite(m, 64)}</span><span class="nb-t"><b>${esc(m.name)}</b><small>${esc(D.TOWN[m.town].name)} · Combat ${m.mini.req}</small>${m.mini.line ? `<small>${esc(m.mini.line)}</small>` : ''}</span>
+    ${done ? `<span class="tag ok">✓ Beaten</span>` : ok ? `<button class="btn nb-route" data-do="boardfight" data-a="${m.id}">${ico('attack')}${here ? 'To the fight' : `Travel to ${esc(D.TOWN[m.town].name)}`}</button>` : `<span class="tag">${ico('lock')}Combat ${m.mini.req}</span>`}</article>`; };
+const body = tab => {
+  if (tab === 'today') return `<p class="nb-lede">Three small jobs a day, paid when done. New ones in ${UI.dailyTurnsIn ? UI.dailyTurnsIn() : 'a day'}.</p>${UI.dailyCardsHtml ? UI.dailyCardsHtml() : ''}`;
+  if (tab === 'orders') { const os = orderSkills().filter(sk => !Q.depthOrderStyle(sk));
+    const has = os.filter(sk => Q.depthOrderInfo(sk)), none = os.filter(sk => !has.includes(sk));
+    return os.length ? `<p class="nb-lede">People you have met want things you make and gather, one order a skill at a time.</p><div class="nb-list">${has.sort((a, b) => ready(b) - ready(a)).map(orderCard).join('')}</div>${none.length ? `<p class="nb-none">No order yet for ${none.map(sk => esc(D.SK[sk].name)).join(', ')}. They come as you meet people and open new work.</p>` : ''}`
+      : UI.emptyState('quest', 'Nobody wants anything. Suspicious.', 'Orders open at level 70 of a gathering or making skill.'); }
+  if (tab === 'wanted') { const st = orderSkills().filter(sk => Q.depthOrderStyle(sk)), w = UI.wantedStrip ? UI.wantedStrip() : '', cs = champs();
+    const out = section('Rook’s warrant', w) + section('Bounties', st.length ? `<div class="nb-list">${st.map(orderCard).join('')}</div>` : '') + section('Champions', cs.length ? `<div class="nb-list">${cs.map(champCard).join('')}</div>` : '');
+    return out || UI.emptyState('attack', 'No posters yet. The town is suspiciously law-abiding.', 'Warrants come at Combat 5; bounties at Melee, Ranged or Magic 60; a champion after 25 wins against its kind.'); }
+  const cs = challenges(); return cs.length ? `<p class="nb-lede">The tough ones on the road to each town's boss. Each pays its quest once.</p><div class="nb-list">${cs.map(challengeCard).join('')}</div>` : UI.emptyState('skull', 'Nothing big enough to bother with yet.', 'Challenges appear as you reach new towns.'); };
+UI.V.noticeboard = () => { orderSkills().forEach(sk => Q.depthOrder(sk)); const c = counts(), tab = UI.boardTab, n = { today: c.today, orders: c.orders, wanted: c.wanted, challenges: c.chall };
+  const nav = `<nav class="lr-cats panel shop-cats nb-cats" role="tablist" aria-label="Notice board"><span class="lr-label">Jobs</span>${TABS.map(([k, name, ic]) => `<button class="lr-cat shop-cat ${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-do="boardtab" data-a="${k}"><span class="lr-c-name">${ico(ic)}<span>${name}</span></span>${n[k] ? `<small class="lr-c-count">${n[k]} ready</small>` : ''}</button>`).join('')}</nav>`;
+  return `<div class="shop-shell notice-board">${nav}<section class="panel nb-main"><div class="phead"><h2>${TABS.find(t => t[0] === tab)[1]}</h2></div><div class="nb-body">${body(tab)}</div></section></div>`; };
+/* the quiet line other pages keep for a job (owner, 21 Dec 2026: "One quiet progress line"): who, what and how far,
+   a click opening its card on the board; handing in, taking and dropping happen only there */
+UI.boardLine = (tab, sk) => { let face = '', txt = '', done = false;
+  if (tab === 'wanted' && !sk) { const p = Q.warrantProgress && Q.warrantProgress(), w = p ? p.w : Q.wantedOpen && Q.wantedOpen() && Q.warrantOffer && Q.warrantOffer(); if (!w) return '';
+    const m = D.MON[w.mon]; face = Q.folkPortrait ? Q.folkPortrait(w.giver, 32, 'nb-line-face') : ''; done = !!(p && p.got >= w.n);
+    txt = p ? `Rook’s warrant: <span class="mono">${p.got} / ${w.n}</span> ${esc((Q.monName ? Q.monName(m) : m.name).toLowerCase())}` : `Rook has a warrant for you`; }
+  else { const r = Q.depthOrderInfo && Q.depthOrderInfo(sk); if (!r) return ''; face = Q.folkPortrait ? Q.folkPortrait(r.o.giver, 32, 'nb-line-face') : ''; done = r.ready;
+    const who = String(r.o.giver).split(' ').filter(x => !/^(the|Old|Elder|Sergeant|Seamstress|Hunter|Archivist|Harbourmaster|Mother|Granny|Foreman|Warden|Abbot|Smith|Captain|Coach|Fencing-master|Fletcher|Examiner)$/i.test(x))[0] || r.o.giver;
+    txt = `${esc(who)}: <span class="mono">${Q.fmt(r.have)} / ${Q.fmt(r.o.n)}</span> ${esc(r.what.replace(/^\d+ /, ''))}`; }
+  return `<button type="button" class="nb-line ${done ? 'ready' : ''}" data-do="boardopen" data-a="${tab}"${sk ? ` data-b="${sk}"` : ''} data-tip="text:${done ? 'Ready to hand in on the Notice board' : 'Open it on the Notice board'}">${face}<span>${txt}</span>${done ? '<b class="nb-line-go">Ready</b>' : ''}${ico('pin')}</button>`; };
+UI.DO.boardopen = (tab, sk) => { UI.boardTab = TABS.some(t => t[0] === tab) ? tab : 'today'; UI.boardFocus = sk || null; Q.go('noticeboard');
+  setTimeout(() => { const el = sk ? document.querySelector(`#view .nb-order[data-sk="${sk}"]`) : document.querySelector('#view .wanted-strip'); if (el) { el.scrollIntoView({ block: 'nearest' }); (el.querySelector('.btn:not([disabled])') || el).focus?.({ preventScroll: true }); } }, 0); };
+/* the Quests menu's dot: a board job to hand in now (challenges are fights, never a hand-in) */
+Q.boardReady = () => { const c = counts(); return c.today + c.orders + c.wanted; };
+const now0 = Q.nowCount; if (now0) Q.nowCount = pages => now0(pages) + (pages.includes('noticeboard') ? Q.boardReady() : 0);
+UI.DO.boardtab = a => { if (TABS.some(t => t[0] === a)) { UI.boardTab = a; UI.render(false); } };
+/* a fight on the board: selects it in Where to fight (travelling first if it is elsewhere), never starts it */
+UI.DO.boardfight = id => { const m = D.MON[id]; if (!m) return; if (m.town !== S().town) { if (!Q.townUnlocked(m.town)) return; Q.travel(m.town); }
+  if (m.champ && UI.DO.cwchoose) { Q.go('combat'); UI.DO.cwchoose(m.champ.area, m.id); return; }
+  Q.go('combat'); setTimeout(() => { const b = document.querySelector(`#view .combat-hud .wh-mini-art[data-a="${id}"]`)?.closest('.wh-mini')?.querySelector('.btn'); if (b) { b.scrollIntoView({ block: 'nearest' }); b.focus({ preventScroll: true }); } }, 0); };
 })();
 
 </script>
@@ -79929,8 +80033,8 @@ Q.tipCard = (kind, arg, h, t) => {
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
 const commit=sets('museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
-const select=sets('townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute dailyerrands planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const select=sets('boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
+const nav=sets('boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute boardopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';

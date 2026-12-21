@@ -28,8 +28,11 @@ const assert = require('node:assert/strict');
       S.beast.kills[w.mon] += 3; out.counts = DQ.warrantProgress().got === 3;
       out.notYet = DQ.handInWarrant() === false && S.coins === 0;
       DQ.go('combat'); DQ.ui.render(true);
-      out.strip = !!document.querySelector('#view .wanted-strip') && /3 \/ /.test(document.querySelector('#view .wanted-strip').innerText);
+      /* Where to fight keeps one line; the warrant itself is on the Notice board's Wanted tab (owner, 21 Dec 2026) */
+      out.line = /3 \/ /.test(document.querySelector('#view .nb-line[data-a="wanted"]')?.innerText || '');
       out.tag = !!document.querySelector('#view .wt-tag'); out.stamps = document.querySelectorAll('#view .wt-stamps').length >= 2;
+      DQ.ui.boardTab = 'wanted'; DQ.go('noticeboard'); DQ.ui.render(true);
+      out.strip = !!document.querySelector('#view .wanted-strip') && /3 \/ /.test(document.querySelector('#view .wanted-strip').innerText); DQ.go('combat'); DQ.ui.render(true);
       out.dropped = DQ.dropWarrant() && !S.wanted.cur; DQ.takeWarrant(w.id); out.recount = DQ.warrantProgress().got === 0;
       S.beast.kills[w.mon] += w.n + 3; out.capped = DQ.warrantProgress().got === w.n;
       DQ.forecasting = true; out.noForecastPay = DQ.handInWarrant() === false; DQ.forecasting = false;

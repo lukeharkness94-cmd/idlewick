@@ -772,7 +772,7 @@ dated line to the history file.
   narrower than the room the nook side is cropped, never the bookshelf; the goal card is a note pinned over the room's
   top right (the Goal Board's note in two columns, suggestion beside the pinned and long-term tracks, so it stays above
   the pegs, nook and kitchen shelves; on laptop-width rooms one 360px column, so the tools over the window stay in view), the running task and any decision waiting sit in a tray beside Step outside at its top left, and neither
-  covers a way in (`tests/hearth-overlap.cjs`); the notice board opens Quests; the hero lives in the room (stage 9, owner 29 Nov: "have our character move around in their
+  covers a way in (`tests/hearth-overlap.cjs`); the notice board opens the Notice board; the hero lives in the room (stage 9, owner 29 Nov: "have our character move around in their
   house"; js/hearth_walk.js `DQ.HEARTH_WALK`, `tests/hearth-walk.cjs`): they walk between the fire, the bookshelf, the
   desk, the chest and the kitchen worktop in the side-on walk cycle, linger at each facing it and come back to their spot by the fire every
   few stops (a seeded plan); the room is drawn without them while they walk and they have a layer of their own at the
@@ -1001,7 +1001,7 @@ dated line to the history file.
   the Bell Raids (owner's choice): the King's hired crews took the bells town by town and the towns fought; Rook Harrow's
   parents, Willowbrook's bell-ringers, died holding the belfry door, and he is following the crews to the Hollow King. He
   tells it a piece at a time: the first warrant served in each region brings the next of eight beats (`DQ.rookBeat`) on
-  the hand-in pop-up ("Rook says") and as a note on People; otherwise he says a few dry words. One is pinned at a time, as a parchment strip under the fight areas (`UI.wantedStrip`: giver, line,
+  the hand-in pop-up ("Rook says") and as a note on People; otherwise he says a few dry words. One is pinned at a time, as a parchment strip on the Notice board's Wanted tab, with one line in Where to fight that opens it (`UI.wantedStrip`: giver, line,
   creature, count, tally in fives, coins, Take warrant / Track / Hand in / Drop); the wanted creature wears a Wanted
   tag, the foe card shows the tally in a fight and each area header has a stamp per warrant paid. Every win against the
   creature from when it was taken counts, any weapon, live or away (read from `S.beast.kills`, so a hero who passed an
@@ -1146,10 +1146,21 @@ dated line to the history file.
   at its real size and wanders the yard on `DQ.frame` (a hive stays put; still under calm). A click selects an animal
   for the panel on the right (Pet, Collect, Sell); each yard has its own Collect. An older save keeps every animal.
 - **Queue** unlocks at Hero 3; it asks how long with plain buttons.
+- **The Notice board** (owner, 21 Dec 2026, polish sweep decision 25: "Quests → Notice board", "Board picks, pages
+  show progress", "Today · Orders · Wanted · Challenges", "One quiet progress line", "Yes, dot when ready";
+  `js/notice_board.js`, `tests/notice-board.cjs`): every "someone wants N of X" job is on one page, a tab of Quests,
+  laid out like the Shop: a Jobs column (Today, Orders, Wanted, Challenges, each with "N ready") and that tab's cards.
+  Today holds the daily errands; Orders one card per skill with an order (the giver's face, what they want, a bar, the
+  pay, Deliver or Claim, the swap); Wanted Rook's warrant, the Melee, Ranged and Magic bounties and the champions;
+  Challenges the regions' challenge fights, whose button selects the fight (travelling first) and never starts it. The
+  rules stay in their own files and every button is the job's own action. Handing in, taking, dropping and swapping
+  happen only on the board: a skill page, a style's Bounties tab and Where to fight keep one quiet line (face, who,
+  count, what) that opens its card there (`UI.boardLine`). The Quests menu shows its dot when a board job can be handed
+  in (`DQ.boardReady`); the hearth's notice board opens the board. A new job of this kind gets a card here.
 - **Daily errands** (v4 prompt, finished 13 Dec 2026; `js/daily.js` `D.DAILY_ERRANDS`, `tests/part-b-systems.cjs`,
   `tests/daily-errands.cjs`): one gathering, one making and one fighting or exploring errand a day, each picked from
   what the hero can do that day (`DQ.dailyPick`); a kind with nothing open yet is never filled from another kind, and a
-  kind that opens during the day fills its slot that day. Coins only, no streak. The board (owner, 13 Dec 2026: "the
+  kind that opens during the day fills its slot that day. Coins only, no streak. The Notice board's Today tab (owner, 13 Dec 2026: "the
   titles touch the card edges, there are no pictures, and most of the page is empty") is three cards, gathering,
   making, fighting, in the choice cards' look, centred in the panel: the picture of the errand's target (`DQ.dailyTarget`:
   the hero's best open spot, recipe, creature or animal, from the live save) at 64 px in a well, the errand in one line,
@@ -1570,7 +1581,7 @@ dated line to the history file.
   once with a small note, double for the next six and half the time a by-product or a gem, and Welcome Back names those
   from time away; being there adds one rare roll), quality and
   records, commissions and bounties from met townsfolk (atomic; a swap every 5 minutes of play, the order row
-  saying so while it counts down; Melee, Ranged and Magic each have a Bounties tab on their own page under their seal, counting
+  saying so while it counts down; the orders and bounties are handled on the Notice board, each page keeping one line; Melee, Ranged and Magic each have a Bounties tab on their own page under their seal, counting
   only wins with that style's weapon, `S.styleWins`), legends, by-products with recipes, and your own spot at 99. Every gathering spot, hunting
   animal, crop, voyage and survey hides a rare curio (`D.DEPTH_RARE`, about 1 in 2,000) with its own art, donated to
   the museum's Lucky finds wing. A skill's legend is a 1 in 2,000 chance per try and certain within 2,500 (`D.DEPTH_LEGEND_CHANCE`,
@@ -1607,6 +1618,6 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
 `study-ranch-polish`, `visual-rollout`. `ls tests` is the full list.

@@ -85,12 +85,15 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* 5b. the order row counts its swap down and says why */
     const r6 = await p.evaluate(() => { const S = DQ.S, D = DQ.data, q = D.QUESTS.find(q => q.giver === 'Mabel the Cook'); S.q[q.id] = { s: 'done', p: [] }; S.xp.cooking = D.XPF[70];
       delete DQ.depthState().comm.cooking; const o = DQ.depthOrder('cooking'); DQ.go('cooking'); DQ.ui.render(true);
-      const w = document.querySelector('#view .dp-order .dp-wait'), btn = document.querySelector('#view .dp-order [data-do="depthneworder"]');
-      return { o: !!o, wait: w ? w.textContent.replace(/\s+/g, ' ').trim() : null, btn: !!btn, guide: (document.querySelector('#view .dp-guide') || {}).textContent || '' }; });
-    assert.ok(r6.o, 'an order appears'); assert.match(r6.wait || '', /^Swaps every 5 min · [1-5]m$/); assert.equal(r6.btn, false, 'no swap button while it waits');
+      const guide = (document.querySelector('#view .dp-guide') || {}).textContent || '', line = !!document.querySelector('#view .dp-order-line [data-do="boardopen"][data-b="cooking"]');
+      /* the order itself is handled on the Notice board (owner, 21 Dec 2026); the page keeps one line that opens it */
+      DQ.ui.boardTab = 'orders'; DQ.go('noticeboard'); DQ.ui.render(true);
+      const w = document.querySelector('#view .nb-order[data-sk="cooking"] .nb-wait'), btn = document.querySelector('#view .nb-order[data-sk="cooking"] [data-do="depthneworder"]');
+      return { o: !!o, line, wait: w ? w.textContent.replace(/\s+/g, ' ').trim() : null, btn: !!btn, guide }; });
+    assert.ok(r6.o, 'an order appears'); assert.ok(r6.line, 'the cooking page keeps a line to the board'); assert.match(r6.wait || '', /^New order in [1-5]m$/); assert.equal(r6.btn, false, 'no swap button while it waits');
     assert.match(r6.guide, /Travel meals/, 'the cooking page guides the travel meal');
     if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'depth-stages-cooking-1920.png') });
-    const r7 = await p.evaluate(() => { DQ.S.gameTime += 5 * 60000 + 1000; DQ.ui.render(true); return !!document.querySelector('#view .dp-order [data-do="depthneworder"]'); });
+    const r7 = await p.evaluate(() => { DQ.S.gameTime += 5 * 60000 + 1000; DQ.ui.render(true); return !!document.querySelector('#view .nb-order[data-sk="cooking"] [data-do="depthneworder"]'); });
     assert.ok(r7, 'the swap button returns once the wait is over');
 
     for (const [w, h] of [[1440, 900]]) { await p.setViewportSize({ width: w, height: h });

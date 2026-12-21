@@ -65,7 +65,7 @@ const windowHtml = () => {
   /* a champion picked on its area's card (js/champions.js) brings its own Challenge button */
   const champ = UI.champControls ? UI.champControls(area, needsSupply) : '';
   const controls = champ || (selected ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button></div>` : '');
-  return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head">${quest}${wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${UI.wantedStrip ? UI.wantedStrip() : ''}${controls}</div>`;
+  return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head">${quest}${wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${UI.boardLine ? UI.boardLine('wanted') : UI.wantedStrip ? UI.wantedStrip() : ''}${controls}</div>`;
 };
 /* the creature the stage is showing: the engine rolls the next creature at once, but the stage (and its header) keep the
    last one until its fall has played out (UI.updateEncounter waits for the hold), so the foe card and the rail's Now

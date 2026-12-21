@@ -126,26 +126,14 @@
   };
   const lockedCard = kind => `<article class="errand-card locked" data-kind="${kind}"><small class="errand-kind">${KIND_NAME[kind]}</small>
       <span class="errand-art">${pic('skill', KIND_EMBLEM[kind], '', true)}</span><b class="errand-line">???</b><small class="errand-why">${Q.ico('lock')}<span>${OPENS_SHORT[kind]}</span></small></article>`;
-  const quests = UI.V.quests;
-  UI.V.quests = () => {
-    const daily = UI.tab.dailyErrands;
-    const toggle = `<button class="btn" data-do="dailyerrands">${daily ? 'Quest journal' : 'Daily errands'}</button>`;
-    if (!daily) return quests().replace('<nav class="tabs" aria-label="Quest status">', '<nav class="tabs" aria-label="Quest status">' + toggle);
-    const offers = Q.dailyOffers(), by = Object.fromEntries(offers.map(e => [e.kind, e]));
-    return `<section class="panel daily-errands"><div class="phead"><h2>Daily errands</h2><small class="daily-next">New ones in ${turnsIn()}</small>${toggle}</div>
-      <p class="daily-lede">Three small jobs a day, paid when done.</p><div class="daily-list">${KINDS.map(k => by[k] ? card(by[k]) : lockedCard(k)).join('')}</div></section>`;
-  };
-  UI.DO.dailyerrands = () => { UI.tab.dailyErrands = !UI.tab.dailyErrands; UI.render(false); };
-  const openQuest = UI.DO.openquest;
-  UI.DO.openquest = (...args) => {
-    UI.tab.dailyErrands = false;
-    return openQuest(...args);
-  };
+  /* the Notice board's Today tab (js/notice_board.js) */
+  UI.dailyCardsHtml = () => { const offers = Q.dailyOffers(), by = Object.fromEntries(offers.map(e => [e.kind, e])); return `<div class="daily-list">${KINDS.map(k => by[k] ? card(by[k]) : lockedCard(k)).join('')}</div>`; };
+  UI.dailyTurnsIn = () => turnsIn();
   /* selects the errand's target on its page, never starts it; Back returns to the board */
   UI.DO.dailyroute = id => {
     const e = BY_ID[id];
     if (!e) return;
-    UI.returnTo = { page: 'quests', label: 'Daily errands' };
+    UI.returnTo = { page: 'noticeboard', label: 'Notice board' };
     Q.dailyTarget(e).go();
   };
 })();

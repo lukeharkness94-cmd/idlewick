@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
       const kinds = offers.map(e => e.kind);
       const allOpen = Array.from({ length: 40 }, (_, d) => Q.dailyPick(d, () => true).map(e => e.kind).join(','));
       const varied = new Set(Array.from({ length: 40 }, (_, d) => Q.dailyPick(d, () => true).map(e => e.id).join(','))).size;
-      const page0 = (Q.go('quests'), U.tab.dailyErrands = true, U.render(true), document.querySelector('.daily-errands')?.textContent || ''); U.tab.dailyErrands = false;
+      const page0 = (U.boardTab = 'today', Q.go('noticeboard'), U.render(true), document.querySelector('.notice-board .daily-list')?.textContent || '');
       const coins = S.coins;
       const offer = offers[0];
       Q.qev(offer.event, offer.task, offer.target);

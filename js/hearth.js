@@ -33,7 +33,7 @@ Q.season = (d = new Date()) => (Q.seasonOverride || ['winter', 'winter', 'spring
 /* where things stand in the room (room pixels); hotspots and the note use the same numbers */
 const SPOTS = {
   window: { x: 206, y: 46, w: 96, h: 72, label: 'Step outside', act: ['hub', 'town'] },
-  board: { x: 152, y: 52, w: 46, h: 62, label: 'Notice board: Quests', act: ['go', 'quests'] },
+  board: { x: 152, y: 52, w: 46, h: 62, label: 'Notice board', act: ['go', 'noticeboard'] },
   shelf: { x: 6, y: 62, w: 40, h: 114, label: 'Bookshelf: Field guide', act: ['go', 'bestiary'] },
   map: { x: 6, y: 20, w: 40, h: 36, label: 'Map', act: ['go', 'map'] },
   chest: { x: 162, y: 182, w: 38, h: 26, label: 'Chest: your backpack', act: ['go', 'character'] },
@@ -412,7 +412,7 @@ const st = { key: '', url: '', busy: false, raf: 0, last: 0, t: 0 };
 const lightNow = () => { const town = S().town, h = Q.townHour ? Q.townHour() : 13, L = Q.townLight ? Q.townLight(h) : { dark: 0, warm: 0 };
   const night = [46, 58, 120], sun = [255, 168, 104], tint = [255, 255, 255].map((v, i) => Math.round(v + (sun[i] - v) * L.warm * .62)).map((v, i) => Math.round(v + (night[i] - v) * L.dark * .45 * (1 - L.warm * .45)));
   return { town, dark: L.dark, warm: L.warm, tint, weather: Q.townWeather ? Q.townWeather(town) : 'clear', quarter: Math.floor(h * 4) }; };
-const noteTip = keep => { const done = keep.filter(e => e.row === 'slips' && !e.more).map(e => e.name); return 'Notice board: Quests' + (done.length ? ' · done before: ' + done.join(', ') : ''); };
+const noteTip = keep => { const done = keep.filter(e => e.row === 'slips' && !e.more).map(e => e.name); return 'Notice board' + (done.length ? ' · done before: ' + done.join(', ') : ''); };
 /* the keepsakes and the letters have their own hotspots, placed like the furniture's (st.extra holds this render's) */
 const keepSpot = e => e.noSpot ? '' : `<button class="hearth-spot hearth-keep" data-spot="${esc(e.key)}" data-row="${e.row}" data-do="${e.act[0]}" data-a="${esc(e.act[1])}" aria-label="${esc(e.label)}" data-tip="text:${esc(e.label)}">${e.more ? `<b class="hearth-more">+${e.more}</b>` : ''}</button>`;
 const letterSpot = () => { const n = Q.lettersWaiting ? Q.lettersWaiting().length : 0; if (!n) return ''; const L = Q.lettersWaiting()[0], f = D.FOLK.find(x => x.id === L.from);

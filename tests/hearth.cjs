@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
     /* 2 */
     await p.click('.hearth-spot[data-spot="chest"]'); assert.equal(await p.evaluate(() => DQ.ui.view), 'character', 'the chest opens the backpack');
     await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); }); await p.waitForSelector('.hearth-spot[data-spot="board"]');
-    await p.click('.hearth-spot[data-spot="board"]'); assert.equal(await p.evaluate(() => DQ.ui.view), 'quests', 'the notice board opens Quests');
+    await p.click('.hearth-spot[data-spot="board"]'); assert.equal(await p.evaluate(() => DQ.ui.view), 'noticeboard', 'the notice board opens the Notice board');
     await p.evaluate(() => { DQ.S.settings.homeView = 'town'; DQ.go('overview'); DQ.ui.render(true); }); await p.waitForSelector('.hearth-spot[data-spot="window"]');
     const old = await p.evaluate(() => ({ town: !!document.querySelector('.home-scene img.scene'), hearth: !!document.querySelector('.home-scene .hearth'), saved: 'homeView' in DQ.S.settings, buttons: [...document.querySelectorAll('.home-scene > .btn')].map(b => b.innerText.trim()) }));
     assert.deepEqual(old, { town: false, hearth: true, saved: false, buttons: ['Step outside'] }, "an old save's town view is dropped: Home is the room with one way out");

@@ -250,3 +250,6 @@ creature for its most likely material drop, given from the pack. Achievements we
 its 99, the Hero only Paragon; boss wins, quest counts 1/5/10 and four field-guide counts are retired. The sunken chest,
 bird's nest, coin pouch and uncut gem odds lines (not collectibles) are no longer shown anywhere. Left in step 7: 25-27
 and 30, and the Skyreach and Hollow Crown quests.
+
+
+**Step 7, decision 25 (21 Dec 2026).** The Notice board. Quests gains a Notice board tab laid out like the Shop: Today (the daily errands), Orders (one card a skill: face, what, bar, pay, Deliver, swap), Wanted (Rook's warrant, the style bounties, the champions) and Challenges (selects the fight, never starts it), each with an "N ready" count. Skill pages, the style Bounties tabs and Where to fight keep one quiet line that opens the card; the Quests menu dot lights when a board job can be handed in; the hearth's board opens it; the errands toggle on Quests is gone. Checked with tests/notice-board.cjs and the updated daily-errands, part-b-systems, depth-stages, wanted, hearth and shape-rule tests.

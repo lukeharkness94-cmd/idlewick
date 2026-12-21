@@ -1,4 +1,4 @@
-/* node tests/daily-errands.cjs: the Daily errands board (Quests → Daily errands; owner, 13 Dec 2026: "the titles touch the
+/* node tests/daily-errands.cjs: the Daily errands board (Quests → Notice board → Today, 21 Dec 2026; first Quests → Daily errands; owner, 13 Dec 2026: "the titles touch the
    card edges, there are no pictures, and most of the page is empty"; js/daily.js, css/hearthside.css). Needs the preview
    server (IDLEWICK_URL).
    1 a fresh hero: three slots in order, gathering, making, fighting; the two open ones are cards with the picture of
@@ -19,12 +19,12 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     await p.goto(URL);
     await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden, null, { timeout: 60000 });
-    const board = () => p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.go('quests'); DQ.ui.tab.dailyErrands = true; DQ.ui.render(true); });
+    const board = () => p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.ui.boardTab = 'today'; DQ.go('noticeboard'); DQ.ui.render(true); });
     await p.evaluate(() => { const S = DQ.S; DQ.paused = true; S.settings.notify = false; S.settings.storyScenes = false; S.settings.muted = true; S.tut.hidden = true; });
     await board();
     /* 1 the cards */
     const fresh = await p.evaluate(() => { const box = r => r.getBoundingClientRect();
-      return [...document.querySelectorAll('.daily-errands .errand-card')].map(c => { const art = c.querySelector('.errand-art'), img = art.querySelector('img'), a = box(art), i = img && box(img), card = box(c);
+      return [...document.querySelectorAll('.notice-board .errand-card')].map(c => { const art = c.querySelector('.errand-art'), img = art.querySelector('img'), a = box(art), i = img && box(img), card = box(c);
         const words = [...c.querySelectorAll('.errand-line,.errand-kind,.errand-count,.errand-pay,.errand-route,.errand-why')];
         return { kind: c.dataset.kind, id: c.dataset.errand || null, locked: c.classList.contains('locked'), line: c.querySelector('.errand-line')?.textContent.trim(),
           count: c.querySelector('.errand-count .mono')?.textContent.trim(), pay: +(c.querySelector('.errand-pay .money')?.dataset.coins || 0), routes: c.querySelectorAll('button').length,
@@ -55,7 +55,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
       assert.equal(got.choice, want.id, o.id + ' selects its target'); assert.equal(got.selected, want.id, o.id + ' shows its target selected');
       assert.equal(got.act, false, o.id + ' starts nothing');
       await p.locator('.returnbar [data-do="routeback"]').click();
-      await p.waitForFunction(() => DQ.ui.view === 'quests' && document.querySelector('.daily-errands'), null, { timeout: 30000 });
+      await p.waitForFunction(() => DQ.ui.view === 'noticeboard' && document.querySelector('.notice-board .daily-list'), null, { timeout: 30000 });
     }
 
     /* 3 a done errand looks done */
@@ -67,7 +67,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     /* 4 every errand in the pool, for a hero with everything open */
     const all = await p.evaluate(() => { const Q = DQ, D = Q.data, S = Q.S; for (const s of D.SKILLS) { S.unlocked[s.id] = true; S.xp[s.id] = Math.max(S.xp[s.id] || 0, D.XPF[30]); } S.stats.kill = 1;
       for (const c of D.CROPS.slice(0, 1)) Q.give('seed_' + c.id, 2);
-      return D.DAILY_ERRANDS.map(e => { Q.go('quests'); Q.ui.tab.dailyErrands = true; Q.ui.render(true); const t = Q.dailyTarget(e); Q.ui.DO.dailyroute(e.id);
+      return D.DAILY_ERRANDS.map(e => { Q.ui.boardTab = 'today'; Q.go('noticeboard'); Q.ui.render(true); const t = Q.dailyTarget(e); Q.ui.DO.dailyroute(e.id);
         const unknown = e.id === 'hunt' && !((S.beast.kills[t.id] || 0) > 0);
         return { id: e.id, page: t.page, view: Q.ui.view, picked: t.id == null || t.page === 'farming' ? true : Q.ui.taskChoice[t.page] === t.id, act: !!Q.act, art: /<img/.test(t.art), unknown, hidden: unknown ? /blackout/.test(t.art) && !t.name.includes(D.MON[t.id].name) && !t.art.includes(D.MON[t.id].name) : true }; }); });
     for (const r of all) { assert.equal(r.view, r.page, r.id + ' goes to its page'); assert.ok(r.picked, r.id + ' selects its target'); assert.equal(r.act, false, r.id + ' starts nothing'); assert.ok(r.art, r.id + ' has a picture'); assert.ok(r.hidden, r.id + ': an animal not yet caught stays unnamed'); }
