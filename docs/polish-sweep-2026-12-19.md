@@ -229,3 +229,10 @@ Step 7 (21 Dec 2026; owner's answers: quick fixes first, Questmaster pays 25,000
 specials come through, top-rank trial wins, laps and par laps, trap springs, heist hauls, prize and masterwork finds,
 orders, the ancient tree and deep shaft, livestock generations) raised by the files that own them. Left in step 7:
 decisions 22-28 and 30, each with a design note and a poll first.
+
+Step 7, decision 22 (21 Dec 2026; owner's answers: smooth taper, even out outliers, gates in the same change after the
+sims): above 60 the XP multiplier eases by 5% a level, so each level still costs about 5% more than the last. Hours to
+99 on a skill's best action (no tools or perks), before → after: fishing 752 → 200, mining 995 → 234, thieving 715 →
+191, woodcutting 362 → 140, carpentry 512 → 144, cooking 242 → 71. Late trees lost up to 35% XP and late ores gained up
+to 25%. Herbalism (1,250 → 322) has no brew between 52 and 99, so it needs content, polled separately. Post-99
+mastery ranks keep their old 7M XP. Decision 28 (gates) follows with the boss sims.

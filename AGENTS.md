@@ -1057,6 +1057,13 @@ dated line to the history file.
   feel addictive"): from level 1 to 30 every skill gives something new to do, catch, make or open at least every three
   levels (a target, a recipe, a station, a stage), and its third or fourth new thing arrives inside the first hour of
   that skill. A skill's later content never waits to start until 30: each stage it has opens early and runs on to 99.
+- **The XP curve tapers after 60** (owner, 21 Dec 2026, polish sweep decision 22: "Smooth taper", "Even out
+  outliers"; `D.XPF`, js/data.js): levels to 40 climb to ten times the classic table and hold there to 60; above 60
+  the multiplier eases by 5% a level, so each level still costs about 5% more than the one before and a focused
+  gathering skill reaches 99 in about 150 to 250 hours of its best action (woodcutting about 140). Late trees give up
+  to 35% less XP and late ores up to 25% more to keep the skills together. Hero level keeps the classic table, and a
+  post-99 mastery rank keeps its old size (about 7M XP). A new late spot or recipe is sized so its skill stays in that
+  band (hours measured on its best action, without tools or perks).
 - **Unique levels** (`js/level_spread.js`, runs last): no two gathering spots of one kind and no two recipes in one
   category/type share a level (tools climb per family); the opening keeps flax string at Crafting 1, the wooden trap at
   Crafting 2, grain mash (Hunting's lure gate) at Cooking 1 and copper at Mining 1 (tin is 2). A quest may push a skill a little further.

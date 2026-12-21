@@ -10229,6 +10229,9 @@ const XPF = [0, 0];
    XPF_RAW is the classic table, still used for Hero level. */
 const XPF_RAW = D.XPF_RAW = XPF.slice();
 for (let l = 2; l <= 99; l++) XPF[l] = Math.round(XPF_RAW[l] * (1 + 9 * Math.pow(Math.min(1, Math.max(0, (l - 3) / 37)), 1.25)));
+/* Above 60 the curve tapers (owner, 21 Dec 2026): each level still costs about 5% more than the one before, but the
+   10x multiplier eases by 5% a level, so a focused skill reaches 99 in about 150 to 250 hours, not 400 to 1,000. */
+for (let l = 61; l <= 99; l++) XPF[l] = XPF[l - 1] + Math.round((XPF_RAW[l] - XPF_RAW[l - 1]) * 10 * Math.pow(.95, l - 60));
 D.XPF = XPF;
 D.lvlOf = xp => { let l = 1; while (l < 99 && xp >= XPF[l + 1]) l++; return l; };
 D.ADV_MULT = 10;
@@ -10311,25 +10314,27 @@ const FISH = [
   ['ghostfin', 'Ghostfin', '#d8e0f4', 'hollow', 98, 170, 3900, 97, 300, 31, 608],
   ['voideel', 'Void eel', '#8a5ad8', 'hollow', 95, 160, 3800, 96, 290, 30, 560],
 ];
+/* Late XP evened out with the tapered curve (owner, 21 Dec 2026): trees from 50 give up to 35% less XP and ores from 55
+   up to 25% more, so every gathering skill reaches 99 in about 150 to 250 hours. */
 const WOOD = [
   ['normal', 'Logs', 'Tree', '#a07a4f', 'willowbrook', 1, 18, 2200, 3],
   ['oak', 'Oak logs', 'Oak tree', '#b58a52', 'willowbrook', 15, 38, 2400, 8],
   ['willow', 'Willow logs', 'Willow tree', '#9db86a', 'saltmere', 30, 68, 2600, 18],
   ['maple', 'Maple logs', 'Maple tree', '#c9703f', 'ironpeak', 45, 100, 2800, 40],
-  ['yew', 'Yew logs', 'Yew tree', '#5f9a5a', 'gloomfen', 60, 175, 3200, 90],
-  ['magic', 'Magic logs', 'Magic tree', '#8f7fe0', 'emberfall', 75, 250, 3600, 220],
+  ['yew', 'Yew logs', 'Yew tree', '#5f9a5a', 'gloomfen', 60, 160, 3200, 90],
+  ['magic', 'Magic logs', 'Magic tree', '#8f7fe0', 'emberfall', 75, 195, 3600, 220],
   ['birch', 'Birch logs', 'Birch tree', '#e6dcc4', 'mossbarrow', 8, 30, 2300, 5],
-  ['elder', 'Elder logs', 'Elder tree', '#c9e0a8', 'skyreach', 88, 320, 3800, 360],
-  ['gloomwood', 'Gloomwood logs', 'Gloomwood tree', '#5a4a7a', 'hollow', 95, 380, 4000, 480],
+  ['elder', 'Elder logs', 'Elder tree', '#c9e0a8', 'skyreach', 88, 214, 3800, 360],
+  ['gloomwood', 'Gloomwood logs', 'Gloomwood tree', '#5a4a7a', 'hollow', 95, 247, 4000, 480],
   ['hazel', 'Hazel logs', 'Hazel tree', '#b89a6a', 'willowbrook', 5, 24, 2250, 3],
   ['ash', 'Ash logs', 'Ash tree', '#cfc0a0', 'mossbarrow', 22, 50, 2500, 10],
   ['palm', 'Palm logs', 'Palm tree', '#c8a868', 'saltmere', 27, 60, 2550, 12],
   ['cedar', 'Cedar logs', 'Cedar tree', '#b0603a', 'ironpeak', 40, 88, 2750, 26],
-  ['pine', 'Pine logs', 'Pine tree', '#9a7a52', 'ironpeak', 52, 130, 3000, 48],
-  ['mangrove', 'Mangrove logs', 'Mangrove tree', '#7a5a3a', 'gloomfen', 67, 210, 3400, 120],
-  ['cinderbark', 'Cinderbark logs', 'Cinderbark tree', '#4a3430', 'emberfall', 80, 275, 3700, 224],
-  ['windpine', 'Windpine logs', 'Windpine tree', '#a8b8c8', 'skyreach', 92, 345, 3900, 336],
-  ['wraithbark', 'Wraithbark logs', 'Wraithbark tree', '#c8c8d8', 'hollow', 98, 400, 4100, 448],
+  ['pine', 'Pine logs', 'Pine tree', '#9a7a52', 'ironpeak', 52, 128, 3000, 48],
+  ['mangrove', 'Mangrove logs', 'Mangrove tree', '#7a5a3a', 'gloomfen', 67, 179, 3400, 120],
+  ['cinderbark', 'Cinderbark logs', 'Cinderbark tree', '#4a3430', 'emberfall', 80, 203, 3700, 224],
+  ['windpine', 'Windpine logs', 'Windpine tree', '#a8b8c8', 'skyreach', 92, 224, 3900, 336],
+  ['wraithbark', 'Wraithbark logs', 'Wraithbark tree', '#c8c8d8', 'hollow', 98, 260, 4100, 448],
 ];
 const ORES = [
   ['copper', 'Copper', '#cf8a52', 'willowbrook', 1, 17, 2200, 6],
@@ -10338,11 +10343,11 @@ const ORES = [
   ['coal', 'Coal', '#6a727b', 'saltmere', 30, 50, 2800, 30],
   ['gold', 'Gold', '#f0c75a', 'ironpeak', 40, 65, 3000, 70],
   ['mithril', 'Mithril', '#6c7fe0', 'ironpeak', 55, 80, 3400, 100],
-  ['adamant', 'Adamant', '#4fbf7a', 'gloomfen', 70, 95, 3800, 220],
-  ['runite', 'Runite', '#46c8d8', 'emberfall', 85, 125, 4400, 600],
+  ['adamant', 'Adamant', '#4fbf7a', 'gloomfen', 70, 107, 3800, 220],
+  ['runite', 'Runite', '#46c8d8', 'emberfall', 85, 156, 4400, 600],
   ['silver', 'Silver', '#d6dde4', 'mossbarrow', 20, 40, 2600, 35],
-  ['astralite', 'Astralite', '#e2d4ff', 'skyreach', 90, 150, 4800, 900],
-  ['voidstone', 'Voidstone', '#6a4aa8', 'hollow', 97, 180, 5200, 1300],
+  ['astralite', 'Astralite', '#e2d4ff', 'skyreach', 90, 188, 4800, 900],
+  ['voidstone', 'Voidstone', '#6a4aa8', 'hollow', 97, 225, 5200, 1300],
   /* minerals for skilling charms (Crafting): each strengthens one non-combat skill */
   ['flint', 'Flint', '#8a8a86', 'willowbrook', 4, 15, 2150, 4],
   ['quartz', 'Quartz', '#e8eef4', 'willowbrook', 10, 24, 2300, 7],
@@ -10350,11 +10355,11 @@ const ORES = [
   ['jet', 'Jet', '#2a2a34', 'saltmere', 26, 44, 2700, 21],
   ['jade', 'Jade', '#5ab87a', 'saltmere', 35, 56, 2900, 36],
   ['bloodstone', 'Bloodstone', '#3a6a4a', 'ironpeak', 46, 70, 3100, 60],
-  ['moonstone', 'Moonstone', '#d8e0ff', 'ironpeak', 58, 84, 3400, 96],
-  ['bogiron', 'Bog iron', '#9a5a2a', 'gloomfen', 64, 92, 3600, 128],
-  ['obsidian', 'Obsidian', '#2a2238', 'emberfall', 78, 115, 4100, 304],
-  ['skyglass', 'Skyglass', '#bfe6ff', 'skyreach', 91, 146, 4700, 608],
-  ['nullite', 'Nullite', '#3a2a5a', 'hollow', 99, 185, 5300, 1120],
+  ['moonstone', 'Moonstone', '#d8e0ff', 'ironpeak', 58, 86, 3400, 96],
+  ['bogiron', 'Bog iron', '#9a5a2a', 'gloomfen', 64, 99, 3600, 128],
+  ['obsidian', 'Obsidian', '#2a2238', 'emberfall', 78, 137, 4100, 304],
+  ['skyglass', 'Skyglass', '#bfe6ff', 'skyreach', 91, 182, 4700, 608],
+  ['nullite', 'Nullite', '#3a2a5a', 'hollow', 99, 231, 5300, 1120],
 ];
 /* Thieving (owner, 11 Dec 2026: 29 targets, three kinds of job, something new at least every three levels before 30):
    pickpocket (2.4 s), burglary (7 s, from 6) and heists (40 s, from 15; each needs its kit, spent only when it works).
@@ -26987,7 +26992,9 @@ const DQ = window.DQ, D = DQ.data, S = () => DQ.S, { fmt } = DQ;
 /* ---------- Mastery ---------- */
 const MAX_XP = 2e8, MASTERY_RANKS = 10;
 D.MASTERY_TITLES = ['Adept', 'Veteran', 'Expert', 'Master', 'Grandmaster', 'Champion', 'Paragon', 'Legend', 'Mythic', 'Eternal'];
-DQ.masteryStep = () => (MAX_XP - D.XPF[99]) / MASTERY_RANKS;
+/* each rank keeps the size it had before the curve tapered above 60 (21 Dec 2026): about 7M XP, not a share of 99 */
+const STEP = (MAX_XP - Math.round(D.XPF_RAW[99] * 10)) / MASTERY_RANKS;
+DQ.masteryStep = () => STEP;
 DQ.masteryXp = sk => Math.max(0, (S().xp[sk] || 0) - D.XPF[99]);
 DQ.masteryRank = sk => Math.min(MASTERY_RANKS, Math.floor(DQ.masteryXp(sk) / DQ.masteryStep()));
 DQ.masteryTotal = () => D.SKILLS.reduce((a, s) => a + DQ.masteryRank(s.id), 0);

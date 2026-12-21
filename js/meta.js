@@ -9,7 +9,9 @@ const DQ = window.DQ, D = DQ.data, S = () => DQ.S, { fmt } = DQ;
 /* ---------- Mastery ---------- */
 const MAX_XP = 2e8, MASTERY_RANKS = 10;
 D.MASTERY_TITLES = ['Adept', 'Veteran', 'Expert', 'Master', 'Grandmaster', 'Champion', 'Paragon', 'Legend', 'Mythic', 'Eternal'];
-DQ.masteryStep = () => (MAX_XP - D.XPF[99]) / MASTERY_RANKS;
+/* each rank keeps the size it had before the curve tapered above 60 (21 Dec 2026): about 7M XP, not a share of 99 */
+const STEP = (MAX_XP - Math.round(D.XPF_RAW[99] * 10)) / MASTERY_RANKS;
+DQ.masteryStep = () => STEP;
 DQ.masteryXp = sk => Math.max(0, (S().xp[sk] || 0) - D.XPF[99]);
 DQ.masteryRank = sk => Math.min(MASTERY_RANKS, Math.floor(DQ.masteryXp(sk) / DQ.masteryStep()));
 DQ.masteryTotal = () => D.SKILLS.reduce((a, s) => a + DQ.masteryRank(s.id), 0);
