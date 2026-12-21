@@ -59,7 +59,7 @@ session adds its entry under "Recent sessions" and moves entries older than abou
    towns, abilities, notes and messages, creatures and fights, home and town screens, beasts and farm, people and
    letters, help and first visits) are merged, each kept by its own lines test.
 
-## Known test problems (last seen 20 Dec 2026)
+## Known test problems (last seen 21 Dec 2026)
 
 - Full suite on main, 20 Dec (`--jobs 2`, the owner's long sims excluded): 212 passed, 1 failed (`thieving-jobs`, a
   knock-out mid-test; fixed the same day).
@@ -74,6 +74,15 @@ session adds its entry under "Recent sessions" and moves entries older than abou
   played; `visual-audit` waits up to 90 s for two kills; `beast-capture` reads the result strip at once and then for as
   long as the game shows it; `tap-feedback` waits for the effect to end; `real-scale` (about 5 minutes alone) is on the
   runner's slow list, so it gets 20. All five passed together with every core busy.
+
+- Full suite on main after the polish sweep, 21 Dec (fae999b, `--jobs 2`, 87 minutes): 226 passed, 2 flaky
+  (`combat-motion`, `rarity-tiers`), 5 failed (`polish-mood`, `ability-triggers`, `item-lines`, `note-tiers`,
+  `writing-navigation-stability-ui`). Fixed the same night. In the game: the Opening Move could not be chosen (its list
+  opened outside the fighter drawer, unseen, and the Notice board had taken its action name; `tests/action-names.cjs`
+  now guards the names); the island materials said no kind; a house safe's blueprint raised no toast; a hero who had
+  never raided got an empty raid record in the save. In the tests: 109 ordinary quests, not 102; the battle music's drum
+  hits no longer draw from the game's random rolls, which made seeded runs drift on a busy machine; `combat-motion`
+  allows one long frame between a blow's number and its flinch.
 None of these was hidden by changing game logic. Never report the suite green from partial reruns.
 
 ## Run and verify
@@ -108,6 +117,10 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 21 Dec (polish sweep) — All seven steps and 31 decisions of `docs/polish-sweep-2026-12-19.md` are built and on main:
+  the XP taper and late gates, work draughts, guilds, house and town improvements, Masterwork II and III, the Museum as
+  the one collection, the Notice board, the Bell Raids, house safes, field charts, island materials, the forge's Finish
+  tab and seven late quests. AGENTS.md has each rule. The full suite was then run and its failures fixed.
 - 20 Dec (simpler saves) — Settings → Saves & backups is one save card (Save to file, Load from file, text links, Save
   and exit), the earlier saves and Start over; Save now and the duplicate text buttons are gone; the title has Load a
   save (`DQ.loadSaveDialog`). Checked by tests/save-preview-ui.cjs.

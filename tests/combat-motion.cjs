@@ -95,15 +95,17 @@ const fight = async (p, mon = 'goblin') => { await p.evaluate(mon => { DQ.go('co
       const a = ids(); for (let i = 0; i < 4; i++) { DQ.ui.updateEncounter(); await new Promise(r => setTimeout(r, 60)); } const c = ids(); return { same: a.every((e, i) => e && e === c[i]), arch: document.querySelector('#av-foe .cm-foe').dataset.arch, s: getComputedStyle(document.querySelector('#av-foe .cm-foe')).getPropertyValue('--cm-k') }; });
     assert.ok(kept.same, 'the arena and the fighters survive same-page refreshes'); assert.equal(kept.arch, 'biped');
     /* 2 impacts land with the hit numbers */
-    const sync = await p.evaluate(() => new Promise(res => { const M = DQ.combatMotion, out = {}; const seen = side => new Promise(r => { const box = document.getElementById(side === 'foe' ? 'sp-foe' : 'sp-you'), ob = new MutationObserver(() => { if (box.querySelector('.splat')) { ob.disconnect(); r(performance.now()); } }); ob.observe(box, { childList: true }); });
+    /* the longest frame while it plays: both are shown on a frame, so on a busy machine one can trail the other by a long one (21 Dec 2026) */
+    const sync = await p.evaluate(() => new Promise(res => { const M = DQ.combatMotion, out = {}; let last = performance.now(), run = true; out.frame = 0; const tick = () => { const n = performance.now(); out.frame = Math.max(out.frame, n - last); last = n; if (run) requestAnimationFrame(tick); }; requestAnimationFrame(tick); const seen = side => new Promise(r => { const box = document.getElementById(side === 'foe' ? 'sp-foe' : 'sp-you'), ob = new MutationObserver(() => { if (box.querySelector('.splat')) { ob.disconnect(); r(performance.now()); } }); ob.observe(box, { childList: true }); });
       /* when the stage started the state (its own log, stamped as it happens: a poll would be late on a busy machine) */
       const state = (role, st) => new Promise(r => { const t0 = performance.now(), iv = setInterval(() => { const e = M.log.find(x => x.who === role && x.state === st && x.at >= t0 - 1); if (e) { clearInterval(iv); r(e.at); } else if (performance.now() - t0 > 3000) { clearInterval(iv); r(null); } }, 10); });
       const t0 = performance.now(); const a = seen('foe'), b2 = state('foe', 'flinch'); DQ.splat('foe', 2, 'hit', 0);
       Promise.all([a, b2]).then(([n, f]) => { out.foe = { number: n - t0, flinch: f && f - t0 };
         const t1 = performance.now(), c = seen('you'), d = state('hero', 'flinch'); DQ.splat('you', 2, 'hit', 900);
-        Promise.all([c, d]).then(([n2, f2]) => { out.hero = { number: n2 - t1, flinch: f2 && f2 - t1 }; res(out); }); }); }));
-    assert.ok(sync.foe.flinch !== null && Math.abs(sync.foe.number - sync.foe.flinch) < 50, 'the creature flinches as its hit number shows ' + JSON.stringify(sync));
-    assert.ok(sync.hero.flinch !== null && Math.abs(sync.hero.number - sync.hero.flinch) < 50, 'the hero flinches as the creature\'s number shows ' + JSON.stringify(sync));
+        Promise.all([c, d]).then(([n2, f2]) => { out.hero = { number: n2 - t1, flinch: f2 && f2 - t1 }; run = false; res(out); }); }); }));
+    const within = 50 + Math.min(100, Math.max(0, sync.frame - 17));
+    assert.ok(sync.foe.flinch !== null && Math.abs(sync.foe.number - sync.foe.flinch) < within, 'the creature flinches as its hit number shows ' + JSON.stringify(sync));
+    assert.ok(sync.hero.flinch !== null && Math.abs(sync.hero.number - sync.hero.flinch) < within, 'the hero flinches as the creature\'s number shows ' + JSON.stringify(sync));
     assert.ok(sync.foe.number >= 370, 'never before the blow lands');
     /* 5 no Math.random while it all plays (a swing, a bite, an arrow, a death) */
     await p.waitForTimeout(900);

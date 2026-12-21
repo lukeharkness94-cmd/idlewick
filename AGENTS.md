@@ -1628,7 +1628,7 @@ dated line to the history file.
 ## 6. Tests to know
 
 The runner covers everything; these are the ones to read when you touch an area. Engine and saves:
-`tests/regression.cjs` and `script-removal` (each non-core script left out in turn; Node only). Docs: `skill-depth-doc`. Layout and rules: `ui-fit`, `type-scale`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
+`tests/regression.cjs`, `script-removal` (each non-core script left out in turn; Node only) and `action-names` (one owner per button action; Node only). Docs: `skill-depth-doc`. Layout and rules: `ui-fit`, `type-scale`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups), `scripts/audit-shadows.cjs` (shadows cut off). Art: `art-pixel`, `creature-polish`, `drill-art`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,

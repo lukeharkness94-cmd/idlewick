@@ -85,7 +85,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* 5b. the order row counts its swap down and says why */
     const r6 = await p.evaluate(() => { const S = DQ.S, D = DQ.data, q = D.QUESTS.find(q => q.giver === 'Mabel the Cook'); S.q[q.id] = { s: 'done', p: [] }; S.xp.cooking = D.XPF[70];
       delete DQ.depthState().comm.cooking; const o = DQ.depthOrder('cooking'); DQ.go('cooking'); DQ.ui.render(true);
-      const guide = (document.querySelector('#view .dp-guide') || {}).textContent || '', line = !!document.querySelector('#view .dp-order-line [data-do="boardopen"][data-b="cooking"]');
+      const guide = (document.querySelector('#view .dp-guide') || {}).textContent || '', line = !!document.querySelector('#view .dp-order-line [data-do="noticeopen"][data-b="cooking"]');
       /* the order itself is handled on the Notice board (owner, 21 Dec 2026); the page keeps one line that opens it */
       DQ.ui.boardTab = 'orders'; DQ.go('noticeboard'); DQ.ui.render(true);
       const w = document.querySelector('#view .nb-order[data-sk="cooking"] .nb-wait'), btn = document.querySelector('#view .nb-order[data-sk="cooking"] [data-do="depthneworder"]');

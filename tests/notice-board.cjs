@@ -46,9 +46,9 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
 
     /* 3 */
     const pg = await p.evaluate(() => { DQ.depthState().comm.fishing = null; delete DQ.depthState().comm.fishing; DQ.depthOrder('fishing'); DQ.go('fishing'); DQ.ui.render(true);
-      return { line: !!document.querySelector('#view .dp-order-line [data-do="boardopen"][data-b="fishing"]'), deliver: !!document.querySelector('#view [data-do="depthdeliver"],#view [data-do="depthneworder"]') }; });
+      return { line: !!document.querySelector('#view .dp-order-line [data-do="noticeopen"][data-b="fishing"]'), deliver: !!document.querySelector('#view [data-do="depthdeliver"],#view [data-do="depthneworder"]') }; });
     assert.ok(pg.line, 'the fishing page keeps a line to its order'); assert.equal(pg.deliver, false, 'no Deliver or Swap on the skill page');
-    await p.locator('#view .dp-order-line [data-do="boardopen"]').click();
+    await p.locator('#view .dp-order-line [data-do="noticeopen"]').click();
     const went = await p.evaluate(() => ({ view: DQ.ui.view, tab: DQ.ui.boardTab, card: !!document.querySelector('#view .nb-order[data-sk="fishing"]') }));
     assert.deepEqual(went, { view: 'noticeboard', tab: 'orders', card: true }, 'the line opens its card on the board');
 
@@ -58,7 +58,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
       DQ.ui.boardTab = 'wanted'; DQ.go('noticeboard'); DQ.ui.render(true);
       out.strip = !!document.querySelector('#view .wanted-strip [data-do="wantedtake"]'); out.bounties = document.querySelectorAll('#view .nb-order[data-sk]').length >= 1;
       DQ.go('melee'); DQ.ui.render(true);
-      out.styleLine = !!document.querySelector('#view .skillhero .style-bounty [data-do="boardopen"]') && !document.querySelector('[data-do=styletab][data-b=bounty]'); out.styleBtn = !!document.querySelector('#view .style-bounty [data-do="depthdeliver"]'); return out; });
+      out.styleLine = !!document.querySelector('#view .skillhero .style-bounty [data-do="noticeopen"]') && !document.querySelector('[data-do=styletab][data-b=bounty]'); out.styleBtn = !!document.querySelector('#view .style-bounty [data-do="depthdeliver"]'); return out; });
     assert.ok(w.line && !w.acts, 'Where to fight keeps one line for the warrant: ' + JSON.stringify(w));
     assert.ok(w.strip && w.bounties, 'the Wanted tab holds the warrant and the bounties: ' + JSON.stringify(w));
     assert.ok(w.styleLine && !w.styleBtn, 'the Melee header keeps a line beside its seal, with no Bounties tab: ' + JSON.stringify(w));

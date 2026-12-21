@@ -57,8 +57,8 @@ UI.boardLine = (tab, sk) => { let face = '', txt = '', done = false;
   else { const r = Q.depthOrderInfo && Q.depthOrderInfo(sk); if (!r) return ''; face = Q.folkPortrait ? Q.folkPortrait(r.o.giver, 32, 'nb-line-face') : ''; done = r.ready;
     const who = String(r.o.giver).split(' ').filter(x => !/^(the|Old|Elder|Sergeant|Seamstress|Hunter|Archivist|Harbourmaster|Mother|Granny|Foreman|Warden|Abbot|Smith|Captain|Coach|Fencing-master|Fletcher|Examiner)$/i.test(x))[0] || r.o.giver;
     txt = `${esc(who)}: <span class="mono">${Q.fmt(r.have)} / ${Q.fmt(r.o.n)}</span> ${esc(r.what.replace(/^\d+ /, ''))}`; }
-  return `<button type="button" class="nb-line ${done ? 'ready' : ''}" data-do="boardopen" data-a="${tab}"${sk ? ` data-b="${sk}"` : ''} data-tip="text:${done ? 'Ready to hand in on the Notice board' : 'Open it on the Notice board'}">${face}<span>${txt}</span>${done ? '<b class="nb-line-go">Ready</b>' : ''}${ico('pin')}</button>`; };
-UI.DO.boardopen = (tab, sk) => { UI.boardTab = TABS.some(t => t[0] === tab) ? tab : 'today'; UI.boardFocus = sk || null; Q.go('noticeboard');
+  return `<button type="button" class="nb-line ${done ? 'ready' : ''}" data-do="noticeopen" data-a="${tab}"${sk ? ` data-b="${sk}"` : ''} data-tip="text:${done ? 'Ready to hand in on the Notice board' : 'Open it on the Notice board'}">${face}<span>${txt}</span>${done ? '<b class="nb-line-go">Ready</b>' : ''}${ico('pin')}</button>`; };
+UI.DO.noticeopen = (tab, sk) => { UI.boardTab = TABS.some(t => t[0] === tab) ? tab : 'today'; UI.boardFocus = sk || null; Q.go('noticeboard');
   setTimeout(() => { const el = sk ? document.querySelector(`#view .nb-order[data-sk="${sk}"]`) : document.querySelector('#view .wanted-strip'); if (el) { el.scrollIntoView({ block: 'nearest' }); (el.querySelector('.btn:not([disabled])') || el).focus?.({ preventScroll: true }); } }, 0); };
 /* the Quests menu's dot: a board job to hand in now (challenges are fights, never a hand-in) */
 Q.boardReady = () => { const c = counts(); return c.today + c.orders + c.wanted; };

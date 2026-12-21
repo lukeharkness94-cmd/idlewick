@@ -54,7 +54,7 @@ const assert = require('node:assert/strict');
       hook(m); out.ownStyle = DQ.depthOrderProgress(style, DQ.depthOrder(style)) >= 0; out.counted = DQ.styleWinsFor(style, m.id) === 1;
       const other = ['melee', 'ranged', 'magic'].find(x => x !== style); out.otherNot = DQ.styleWinsFor(other, m.id) === 0;
       DQ.go(style === 'magic' ? 'magic' : style); DQ.ui.render(true);
-      out.tab = !!document.querySelector('#view .style-bounty .sb-seal') && !!document.querySelector('#view .style-bounty [data-do=boardopen]') && ![...document.querySelectorAll('#view .tab,#view [role=tab]')].some(t => /Bounties/.test(t.textContent));
+      out.tab = !!document.querySelector('#view .style-bounty .sb-seal') && !!document.querySelector('#view .style-bounty [data-do=noticeopen]') && ![...document.querySelectorAll('#view .tab,#view [role=tab]')].some(t => /Bounties/.test(t.textContent));
       out.notInHeader = !document.querySelector('.dp-cx');
       out.panel = /only wins with/.test(DQ.ui.styleBountyLine(style));
       return out; });

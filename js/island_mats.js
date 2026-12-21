@@ -15,7 +15,7 @@ D.ISLAND_MATS = [
 ];
 D.ISLAND_MAT_DROP = { chance: .4, n: [1, 2] };
 for (const m of D.ISLAND_MATS) {
-  if (!D.ITEMS[m.id]) D.ITEMS[m.id] = { id: m.id, name: m.name, type: 'material', ic: m.ic, col: m.col, val: m.val, buy: 0, desc: m.desc, island: m.voyage };
+  if (!D.ITEMS[m.id]) D.ITEMS[m.id] = { id: m.id, name: m.name, type: 'resource', ic: m.ic, col: m.col, val: m.val, buy: 0, desc: m.desc, island: m.voyage };
   const v = D.VOYAGE && D.VOYAGE[m.voyage]; if (v && !v.loot.some(x => x[0] === m.id)) v.loot.push([m.id, [...D.ISLAND_MAT_DROP.n], D.ISLAND_MAT_DROP.chance]);
 }
 /* what each asks for: Masterwork II and III by tier, the fountain and the market roof by the town's place on the map */

@@ -8139,7 +8139,8 @@ html.short #view .combat-d .encounter-arena>.side>.cw-foe{top:-6px;padding:6px 8
 #view .combat-x.cwj.cwj-slide{grid-template-columns:minmax(0,1fr)!important}
 #view .combat-x.cwj.cwj-slide>.combat-live{grid-column:1/-1!important}
 #view .combat-x.cwj.cwj-slide>.combat-targets{position:absolute;left:0;top:0;bottom:0;width:312px;z-index:30;padding:12px;border-radius:var(--r-panel);background:linear-gradient(var(--panel),var(--panel)),#4b331e;box-shadow:0 0 0 3px var(--ink-line,#1d1309),6px 6px 0 rgba(0,0,0,.45);translate:calc(-100% - 24px) 0;visibility:hidden;transition:translate var(--t-base) var(--ease-glide),visibility 0s linear .22s}
-#view .combat-x.cwj.cwj-slide.cwj-open>.combat-targets{translate:0 0;visibility:visible;transition:translate var(--t-base) var(--ease-glide),visibility 0s var(--ease-settle)}
+/* none, not 0 0: a translate of any size makes the drawer the box its fixed dropdown lists are placed in and clipped by */
+#view .combat-x.cwj.cwj-slide.cwj-open>.combat-targets{translate:none;visibility:visible;transition:translate var(--t-base) var(--ease-glide),visibility 0s var(--ease-settle)}
 #view .combat-x.cwj.cwj-slide .cwj-close{display:inline-flex}
 html.calm #view .combat-x.cwj.cwj-slide>.combat-targets{transition:none}
 /* under the stage: the next fight, abilities, food */
@@ -23849,8 +23850,11 @@ const INST = {
   pad: (t, m, d, v) => { const g = ctx.createGain(), f = lp(900); f.connect(g); [-6, 6].forEach(c => osc('sawtooth', mtof(m), t, t + d, f, c)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .16, t + d * .35); g.gain.linearRampToValueAtTime(0, t + d); out(g, .8); },
   choir: (t, m, d, v) => { const g = ctx.createGain(), f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 1.4; f.connect(g); [-9, 0, 9].forEach(c => osc('sawtooth', mtof(m), t, t + d, f, c)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .5, t + d * .4); g.gain.linearRampToValueAtTime(0, t + d); out(g, 1); },
 };
-const noiseBuf = (() => { let b = null; return () => { if (b) return b; const n = ctx.sampleRate, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return (b = buf); }; })();
-const hit = (t, type, f, len, v, q = 1) => { const s = ctx.createBufferSource(); s.buffer = noiseBuf(); const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + len); s.connect(b); b.connect(g); out(g, .15); s.start(t, Math.random() * .5); s.stop(t + len + .05); };
+/* the music's own randomness: how many drum hits are scheduled follows the audio clock, so drawing them from Math.random
+   would shift the game's rolls (a seeded run then differed on a busy machine; tests/rarity-tiers.cjs) */
+let noiseSeed = 0x2f6e2b1; const noiseRnd = () => ((noiseSeed = (Math.imul(noiseSeed, 1103515245) + 12345) & 0x7fffffff) / 0x80000000);
+const noiseBuf = (() => { let b = null; return () => { if (b) return b; const n = ctx.sampleRate, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = noiseRnd() * 2 - 1; return (b = buf); }; })();
+const hit = (t, type, f, len, v, q = 1) => { const s = ctx.createBufferSource(); s.buffer = noiseBuf(); const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + len); s.connect(b); b.connect(g); out(g, .15); s.start(t, noiseRnd() * .5); s.stop(t + len + .05); };
 const DRUM = {
   k: (t, v) => { const g = ctx.createGain(), o = osc('sine', 120, t, t + .3, g); o.frequency.exponentialRampToValueAtTime(42, t + .22); g.gain.setValueAtTime(v * .9, t); g.gain.exponentialRampToValueAtTime(.0005, t + .28); out(g, 0); },
   t: (t, v) => { const g = ctx.createGain(), o = osc('sine', 150, t, t + .3, g); o.frequency.exponentialRampToValueAtTime(80, t + .2); g.gain.setValueAtTime(v * .6, t); g.gain.exponentialRampToValueAtTime(.0005, t + .25); out(g, .2); hit(t, 'lowpass', 600, .08, v * .15); },
@@ -24665,7 +24669,7 @@ DQ.NOTE_TIERS = [
   T_(LOG, /^stopped$/),
   T_(TOAST, /^(mini:|death$|qskip$|unpaid$|firstarmour$|overflow$)/),
   T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:)/),
-  T_(TOAST, /^(discovery:|depthrare:|dpcross:|research:|recipe:|tech:|beast:|mast:|egg:|folk:|letter:|relics:)/),
+  T_(TOAST, /^(discovery:|safebp:|depthrare:|dpcross:|research:|recipe:|tech:|beast:|mast:|egg:|folk:|letter:|relics:)/),
   T_(TOAST, /^(world:|depthevent$)/),
   /* log: the bell keeps them */
   T_(LOG, /^lvlq:/),
@@ -72566,8 +72570,8 @@ UI.boardLine = (tab, sk) => { let face = '', txt = '', done = false;
   else { const r = Q.depthOrderInfo && Q.depthOrderInfo(sk); if (!r) return ''; face = Q.folkPortrait ? Q.folkPortrait(r.o.giver, 32, 'nb-line-face') : ''; done = r.ready;
     const who = String(r.o.giver).split(' ').filter(x => !/^(the|Old|Elder|Sergeant|Seamstress|Hunter|Archivist|Harbourmaster|Mother|Granny|Foreman|Warden|Abbot|Smith|Captain|Coach|Fencing-master|Fletcher|Examiner)$/i.test(x))[0] || r.o.giver;
     txt = `${esc(who)}: <span class="mono">${Q.fmt(r.have)} / ${Q.fmt(r.o.n)}</span> ${esc(r.what.replace(/^\d+ /, ''))}`; }
-  return `<button type="button" class="nb-line ${done ? 'ready' : ''}" data-do="boardopen" data-a="${tab}"${sk ? ` data-b="${sk}"` : ''} data-tip="text:${done ? 'Ready to hand in on the Notice board' : 'Open it on the Notice board'}">${face}<span>${txt}</span>${done ? '<b class="nb-line-go">Ready</b>' : ''}${ico('pin')}</button>`; };
-UI.DO.boardopen = (tab, sk) => { UI.boardTab = TABS.some(t => t[0] === tab) ? tab : 'today'; UI.boardFocus = sk || null; Q.go('noticeboard');
+  return `<button type="button" class="nb-line ${done ? 'ready' : ''}" data-do="noticeopen" data-a="${tab}"${sk ? ` data-b="${sk}"` : ''} data-tip="text:${done ? 'Ready to hand in on the Notice board' : 'Open it on the Notice board'}">${face}<span>${txt}</span>${done ? '<b class="nb-line-go">Ready</b>' : ''}${ico('pin')}</button>`; };
+UI.DO.noticeopen = (tab, sk) => { UI.boardTab = TABS.some(t => t[0] === tab) ? tab : 'today'; UI.boardFocus = sk || null; Q.go('noticeboard');
   setTimeout(() => { const el = sk ? document.querySelector(`#view .nb-order[data-sk="${sk}"]`) : document.querySelector('#view .wanted-strip'); if (el) { el.scrollIntoView({ block: 'nearest' }); (el.querySelector('.btn:not([disabled])') || el).focus?.({ preventScroll: true }); } }, 0); };
 /* the Quests menu's dot: a board job to hand in now (challenges are fights, never a hand-in) */
 Q.boardReady = () => { const c = counts(); return c.today + c.orders + c.wanted; };
@@ -73837,7 +73841,9 @@ const st = () => { const s = S(); let r = s.raids; if (!r || typeof r !== 'objec
   return r; };
 Q.raidState = st;
 Q.raidsOpen = () => !!(S() && S().towns && S().towns.hollow && S().towns.hollow.boss);
-Q.raidRunning = () => { const r = S() && st().run; return !!(r && Q.act && Q.act.kind === 'fight' && D.MON[Q.act.id] && D.MON[Q.act.id].raid); };
+/* a run in the save, read without writing: a hero who has never raided has no S.raids (st() makes it when a run starts) */
+const saved = () => { const r = S() && S().raids; return !!(r && r.run); };
+Q.raidRunning = () => { const r = saved() && st().run; return !!(r && Q.act && Q.act.kind === 'fight' && D.MON[Q.act.id] && D.MON[Q.act.id].raid); };
 /* the numbers for floor f of a run: the base kind moved along the roster's level table to the run's level, then the
    week's twist and the captain's weight */
 const restat = (f, run) => { const id = R.foeAt(f), m = D.MON[id], b = D.MON[R.statsOf] || D.MON[m.base]; if (!b) return m;
@@ -73862,11 +73868,11 @@ let starting = false;
 const endRun = why => { const r = st(); if (!r.run) return; const top = r.run.floor - 1; r.run = null;
   if (!Q.forecasting && !(Q.sim && Q.sim.on)) { Q.notify && Q.notify({ kind: 'info', key: 'raids:end', icon: 'shield', title: 'Bell Raids run over', text: top > 0 ? `You cleared ${top} floor${top === 1 ? '' : 's'}${why ? '. ' + why : '.'}` : `No floors cleared${why ? '. ' + why : '.'}` }); Q.emit && Q.emit('raids'); } };
 /* a fight that is not this run's (a Retreat, a defeat, another task) ends the run */
-Q.on && Q.on('act', () => { if (starting || !S()) return; const r = st(); if (!r.run) return; if (Q.act && Q.act.kind === 'fight' && D.MON[Q.act.id] && D.MON[Q.act.id].raid) return; endRun(''); });
+Q.on && Q.on('act', () => { if (starting || !saved()) return; const r = st(); if (!r.run) return; if (Q.act && Q.act.kind === 'fight' && D.MON[Q.act.id] && D.MON[Q.act.id].raid) return; endRun(''); });
 /* a saved run comes back with the save: its creature's numbers are set again before the fight resumes */
 { const load0 = Q.load; if (load0) Q.load = (...a) => { const ok = load0(...a); try { if (ok && S() && S().raids && S().raids.run) { const r = st(); if (r.run) restat(r.run.floor, r.run); } } catch (e) {} return ok; }; }
 /* ---------- a floor cleared ---------- */
-(Q.killHooks = Q.killHooks || []).push(m => { if (!m || !m.raid || Q.forecasting || (Q.sim && Q.sim.on)) return; const r = st(); if (!r.run) return;
+(Q.killHooks = Q.killHooks || []).push(m => { if (!m || !m.raid || Q.forecasting || (Q.sim && Q.sim.on) || !saved()) return; const r = st(); if (!r.run) return;
   const f = r.run.floor; r.best = Math.max(r.best, f); r.wk.best = Math.max(r.wk.best || 0, f);
   const ex = R.byFloor[f]; if (ex && !r.got[ex.id]) { r.got[ex.id] = Date.now(); Q.notify && Q.notify({ kind: 'info', key: 'raids:exhibit', icon: 'museum', title: `Bell Room: ${ex.name}`, text: `Found on floor ${f}. It is on show in the Museum.` }); Q.museumScan && Q.museumScan(); }
   r.run.floor = f + 1; });
@@ -75621,7 +75627,7 @@ D.ISLAND_MATS = [
 ];
 D.ISLAND_MAT_DROP = { chance: .4, n: [1, 2] };
 for (const m of D.ISLAND_MATS) {
-  if (!D.ITEMS[m.id]) D.ITEMS[m.id] = { id: m.id, name: m.name, type: 'material', ic: m.ic, col: m.col, val: m.val, buy: 0, desc: m.desc, island: m.voyage };
+  if (!D.ITEMS[m.id]) D.ITEMS[m.id] = { id: m.id, name: m.name, type: 'resource', ic: m.ic, col: m.col, val: m.val, buy: 0, desc: m.desc, island: m.voyage };
   const v = D.VOYAGE && D.VOYAGE[m.voyage]; if (v && !v.loot.some(x => x[0] === m.id)) v.loot.push([m.id, [...D.ISLAND_MAT_DROP.n], D.ISLAND_MAT_DROP.chance]);
 }
 /* what each asks for: Masterwork II and III by tier, the fountain and the market roof by the town's place on the map */
@@ -80521,7 +80527,7 @@ const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
 const commit=sets('housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
 const select=sets('raidpick boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute boardopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const nav=sets('boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';

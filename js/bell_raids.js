@@ -92,7 +92,9 @@ const st = () => { const s = S(); let r = s.raids; if (!r || typeof r !== 'objec
   return r; };
 Q.raidState = st;
 Q.raidsOpen = () => !!(S() && S().towns && S().towns.hollow && S().towns.hollow.boss);
-Q.raidRunning = () => { const r = S() && st().run; return !!(r && Q.act && Q.act.kind === 'fight' && D.MON[Q.act.id] && D.MON[Q.act.id].raid); };
+/* a run in the save, read without writing: a hero who has never raided has no S.raids (st() makes it when a run starts) */
+const saved = () => { const r = S() && S().raids; return !!(r && r.run); };
+Q.raidRunning = () => { const r = saved() && st().run; return !!(r && Q.act && Q.act.kind === 'fight' && D.MON[Q.act.id] && D.MON[Q.act.id].raid); };
 /* the numbers for floor f of a run: the base kind moved along the roster's level table to the run's level, then the
    week's twist and the captain's weight */
 const restat = (f, run) => { const id = R.foeAt(f), m = D.MON[id], b = D.MON[R.statsOf] || D.MON[m.base]; if (!b) return m;
@@ -117,11 +119,11 @@ let starting = false;
 const endRun = why => { const r = st(); if (!r.run) return; const top = r.run.floor - 1; r.run = null;
   if (!Q.forecasting && !(Q.sim && Q.sim.on)) { Q.notify && Q.notify({ kind: 'info', key: 'raids:end', icon: 'shield', title: 'Bell Raids run over', text: top > 0 ? `You cleared ${top} floor${top === 1 ? '' : 's'}${why ? '. ' + why : '.'}` : `No floors cleared${why ? '. ' + why : '.'}` }); Q.emit && Q.emit('raids'); } };
 /* a fight that is not this run's (a Retreat, a defeat, another task) ends the run */
-Q.on && Q.on('act', () => { if (starting || !S()) return; const r = st(); if (!r.run) return; if (Q.act && Q.act.kind === 'fight' && D.MON[Q.act.id] && D.MON[Q.act.id].raid) return; endRun(''); });
+Q.on && Q.on('act', () => { if (starting || !saved()) return; const r = st(); if (!r.run) return; if (Q.act && Q.act.kind === 'fight' && D.MON[Q.act.id] && D.MON[Q.act.id].raid) return; endRun(''); });
 /* a saved run comes back with the save: its creature's numbers are set again before the fight resumes */
 { const load0 = Q.load; if (load0) Q.load = (...a) => { const ok = load0(...a); try { if (ok && S() && S().raids && S().raids.run) { const r = st(); if (r.run) restat(r.run.floor, r.run); } } catch (e) {} return ok; }; }
 /* ---------- a floor cleared ---------- */
-(Q.killHooks = Q.killHooks || []).push(m => { if (!m || !m.raid || Q.forecasting || (Q.sim && Q.sim.on)) return; const r = st(); if (!r.run) return;
+(Q.killHooks = Q.killHooks || []).push(m => { if (!m || !m.raid || Q.forecasting || (Q.sim && Q.sim.on) || !saved()) return; const r = st(); if (!r.run) return;
   const f = r.run.floor; r.best = Math.max(r.best, f); r.wk.best = Math.max(r.wk.best || 0, f);
   const ex = R.byFloor[f]; if (ex && !r.got[ex.id]) { r.got[ex.id] = Date.now(); Q.notify && Q.notify({ kind: 'info', key: 'raids:exhibit', icon: 'museum', title: `Bell Room: ${ex.name}`, text: `Found on floor ${f}. It is on show in the Museum.` }); Q.museumScan && Q.museumScan(); }
   r.run.floor = f + 1; });
