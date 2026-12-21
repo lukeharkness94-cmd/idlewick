@@ -992,6 +992,21 @@ dated line to the history file.
   nothing and stays out of the mini-boss lists, the Trophy Hall, the boss checklist, the collection and routes. Sized so
   a prepared hero at its level wins most fights (`CHAMPS=1 node scripts/sim-bosses.cjs`); a new champion needs a row in
   each file and the sim.
+- **The Bell Raids** (owner, 21 Dec 2026, polish sweep decision 26: "After the Hollow King, Combat tab", "Climb until
+  you fall", "A new museum wing only", "From your level, 25k fee", "2% less damage, set floors"; `js/bell_raids.js`,
+  docs/bell-raids.md, `tests/bell-raids.cjs`): once the Hollow King is beaten, a third Combat tab after Trial tower
+  (hidden before; `DQ.raidsOpen`, default false in util.js), brought as Rook's last job. A run costs 25,000 coins, paid
+  and saved together, and is one fight up the King's old vaults: floor 1 at the hero's Combat level (at least 97), each
+  floor a level stronger (`D.RAIDS.levelStep`), a crew from a different town on every floor (eight crews, each its
+  town's raiding kind for look, weaknesses and motion, all with the same numbers from the Void knight moved along the
+  roster's level table), a crew captain every 10th floor and the captain who laughed every 50th, both with a special
+  (`m.capt`). Health and food carry: a cleared floor brings the next crew into the same fight through the engine's next
+  encounter; a defeat, Retreat or any other task ends the run. Crews fight anywhere and resume with the save (`S.raids`
+  { best, wk: { w, best }, run: { floor, base, mod }, got }). One twist a week by the calendar (`DQ.raidMod`, nothing
+  saved). The only prize is the Museum's Bell Room: twenty exhibits on set floors (3 to 50), each found the first time
+  its floor is cleared, each its own drawing; finished, damage taken −2%. The page reads left to right: Rook, the week,
+  the best floor and Start; the vault stair; the picked floor and the exhibits. Never in a forecast or simulation. Tuned
+  by whole runs (docs/bell-raids.md): food carries the ordinary floors, the captains are the walls.
 - **The Wanted board** (owner, 7 Dec 2026: "someone wants you to kill 16 goblins ... then he'll give you a unique
   piece of loot", the pinned warrant, "a tiered thing ... one or two creatures from each fight area"; `js/wanted.js`,
   `tests/wanted.cjs`): from Combat 5 each fight area has two warrants (`D.WARRANTS`, built from the area's creatures:
@@ -1618,6 +1633,6 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
 `study-ranch-polish`, `visual-rollout`. `ls tests` is the full list.

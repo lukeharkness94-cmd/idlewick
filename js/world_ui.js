@@ -3,7 +3,7 @@
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q;
 /* ---------- Museum: wings as rows of picture tiles; a finished wing shows its bonus as earned ---------- */
-const art = (e, known) => { try { if (e.mon) return Q.monSprite(D.MON[e.mon], 48, known ? '' : 'sil'); if (e.pet) return known ? (e.evolved && Q.pixelArt && Q.pixelArt.hasCreature('evolved:' + e.pet) ? Q.artImage('creature', 'evolved:' + e.pet, 48, '', e.name) : Q.petSprite(D.PET[e.pet], 48)) : `<span class="col-unk">${Q.eggImg ? Q.eggImg(e.pet, 48) : ''}</span>`; if (e.item) return `<span class="activity-item-art ${known ? '' : 'blackout'}" style="--art-size:32px">${Q.itemIco(D.ITEMS[e.item])}</span>`; } catch (x) {} return `<span class="mu-ic ${known ? '' : 'unk'}">${ico(e.ic || 'star')}</span>`; };
+const art = (e, known, big) => { try { if (e.art) { const u = e.art(big ? 2 : 1); if (u) return `<span class="activity-item-art ${known ? '' : 'blackout'}" style="--art-size:${big ? 64 : 32}px"><img src="${u}" alt="${known ? esc(e.name) : ''}" width="${big ? 64 : 32}" height="${big ? 64 : 32}"></span>`; } if (e.mon) return Q.monSprite(D.MON[e.mon], 48, known ? '' : 'sil'); if (e.pet) return known ? (e.evolved && Q.pixelArt && Q.pixelArt.hasCreature('evolved:' + e.pet) ? Q.artImage('creature', 'evolved:' + e.pet, 48, '', e.name) : Q.petSprite(D.PET[e.pet], 48)) : `<span class="col-unk">${Q.eggImg ? Q.eggImg(e.pet, 48) : ''}</span>`; if (e.item) return `<span class="activity-item-art ${known ? '' : 'blackout'}" style="--art-size:32px">${Q.itemIco(D.ITEMS[e.item])}</span>`; } catch (x) {} return `<span class="mu-ic ${known ? '' : 'unk'}">${ico(e.ic || 'star')}</span>`; };
 UI.museumSel = null;
 UI.museumAll = new Set();
 /* what you could add next and how (check-in plan item 5, 7 Dec 2026): read from the save, never naming a creature you
@@ -19,6 +19,7 @@ const nextHow = (e, w) => { try {
     const o = Q.petOdds ? Q.petOdds(e.pet) : null; if (!o || o.where === 'Unknown') return null;
     return o.price ? { how: `Buy at ${o.where.replace('Shop · ', '')} · ${fmt(o.price)} coins`, d: S().coins >= o.price ? 1 : 8 } : o.trap ? { how: `${o.where} · ${o.tracks}/5 tracks`, d: 5 - o.tracks } : o.p ? { how: `${o.where} · ${Q.chancePct(o.p)} chance per ${o.per}`, d: 12 } : null; }
   if (w.id === 'relics' && e.item) { const pr = Object.values(D.PROJECTS || {}).find(p => p.relic === e.item); return Q.have(e.item) > 0 && pr ? { how: `Use it: ${pr.name}`, d: 0 } : null; }
+  if (w.id === 'bellroom' && e.floor) { if (!Q.raidsOpen || !Q.raidsOpen()) return null; const best = (S().raids || {}).best || 0; return { how: `Clear floor ${e.floor} of the Bell Raids`, d: Math.max(0, e.floor - best) }; }
   if (w.id === 'rarefinds' && e.item) { const r = D.DEPTH_RARE[e.item]; return Q.have(e.item) > 0 && r ? { how: `Donate it from the ${D.SK[r.skill].name} page`, d: 0 } : null; }
 } catch (x) {} return null; };
 /* a creature you have met keeps its face and name while its hall entry waits for its drop */
@@ -41,7 +42,7 @@ UI.V.museum = () => { if (!Q.museumProgress) return ''; Q.museumScan({ quiet: tr
   const card = sel ? (() => { const k = Q.museumHas(sel.e.key), when = (S().museum.got || {})[sel.e.key], h = !k && nextHow(sel.e, sel.p.wing), odds = UI.museumOdds ? UI.museumOdds(sel.e, sel.p.wing) : '';
     /* the odds block says how to get it, so the how line is not said twice (a boss's how stays: its odds are its drops) */
     const line = k || met(sel.e) ? sel.e.text || '' : odds && sel.p.wing.id !== 'trophies' ? '' : h ? h.how : 'Not found yet.';
-    return `<aside class="panel mu-card"><span class="mu-big">${art(sel.e, k || met(sel.e))}</span><span class="k">${esc(sel.p.wing.name)}</span><h2>${esc(shownName(sel.e, sel.p.wing, k))}</h2>${line ? `<p>${esc(line)}</p>` : ''}${k && when > 1e11 ? `<small class="dim">Added ${new Date(when).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>` : ''}${odds}</aside>`; })()
+    return `<aside class="panel mu-card"><span class="mu-big">${art(sel.e, k || met(sel.e), true)}</span><span class="k">${esc(sel.p.wing.name)}</span><h2>${esc(shownName(sel.e, sel.p.wing, k))}</h2>${line ? `<p>${esc(line)}</p>` : ''}${k && when > 1e11 ? `<small class="dim">Added ${new Date(when).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>` : ''}${odds}</aside>`; })()
     : `<aside class="panel mu-card"><span class="k">Museum · ${tot} of ${all}</span><h2>Next to find</h2>${next.length ? `<div class="mu-next">${next.map(n => `<button class="mu-next-row" data-do="museumpick" data-a="${esc(n.e.key)}"><span class="mu-next-art">${art(n.e, met(n.e))}</span><span><b>${esc(shownName(n.e, n.p.wing, false))}</b><small>${esc(n.how)}</small></span></button>`).join('')}</div>` : `<p>Keep exploring: new things turn up as you go.</p>`}</aside>`;
   return `<div class="museum"><section class="panel mu-main">${wings}</section>${card}</div>`; };
 UI.DO.museumall = w => { if (UI.museumAll.has(w)) UI.museumAll.delete(w); else UI.museumAll.add(w); UI.render(false); };
