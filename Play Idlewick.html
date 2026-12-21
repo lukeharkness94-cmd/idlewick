@@ -8462,6 +8462,14 @@ html:is(.short,.lw-1600) .house-scene{--hk:3}
 .house-ups .hu-done{padding:2px 10px;border-radius:8px;background:var(--ground);font-size:var(--fs-meta)}
 .house-ups .hu-done::before{content:"\2713  ";color:var(--good,#2e7d32)}
 .house-ups .hu-next{margin:6px 0 8px}
+/* town improvements (js/town_improve.js): a row of five picks under the scene once the town is restored */
+.town-imps{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 0}
+.town-imps>.k{font-size:var(--fs-tag);letter-spacing:var(--ls-caps);text-transform:uppercase}
+.town-imps .ti-row{display:flex;flex-wrap:wrap;gap:8px}
+.town-imps .ti-pick{display:inline-flex;align-items:center;gap:6px}
+.town-imps .ti-pick .ic{width:16px;height:16px}
+.town-imp-card .project-actions{align-items:center;gap:12px}
+.town-imp-card .build-needs{margin:0 0 10px}
 .village-scene .house-spot.full{box-shadow:0 0 18px 3px color-mix(in srgb,var(--brass,#c8a04a) 55%,transparent)}
   #app>main>#view:has(> .houses-layout){display:grid!important;grid-template-rows:minmax(0,1fr)}
   #view>.houses-layout{height:100%}
@@ -19411,8 +19419,10 @@ function planStage(K, P, extras, drawHouse, drawSites) {
   const ART = A.TOWN_ART, { put, blit, shadow, f, META, T, rnd, lived } = K;
   for (const b of P.bands) ART.ground[b.k](K, b);
   for (const s of P.stairs || []) ART.ground[s.k](K, s);
+  /* the town's improvements, when it has any (js/town_improve.js; painted by js/town_imp_art.js) */
+  const IMP = A.TOWN_IMP_ART, imp = (IMP && extras.imp) || []; if (imp.length) IMP.ground(K, P, imp);
   const place = (o, x0, base) => { const b = bld(o), X = x0 - b.wx, Y = base - b.base;
-    put(base, () => { if (!b.flat) shadow(x0 + o.w / 2 + 3, base, o.w / 2 + 4, 3); blit(b.c, X, Y); });
+    put(base, () => { if (!b.flat) shadow(x0 + o.w / 2 + 3, base, o.w / 2 + 4, 3); blit(b.c, X, Y); if (imp.length) IMP.place(K, b, X, Y, o, imp); });
     for (const [wx, wy, ww, wh] of b.windows) META.windows.push([X + wx, Y + wy, T.glow, ww, wh]); if (b.chimney) META.chimneys.push([X + b.chimney[0], Y + b.chimney[1]]);
     for (const [lx, ly, col] of b.lamps || []) META.lamps.push([X + lx, Y + ly, col]);
     META.homes.push([x0, base, o.w, base - Y, !!o.lit]); };
@@ -19429,6 +19439,7 @@ function planStage(K, P, extras, drawHouse, drawSites) {
     put(L.base, () => { if (L.kind !== 'mineportal') shadow(X + a.w / 2 + 6, L.base - 2, a.w / 2, 6); blit(a.c, X, Y); });
     META.landmark = { kind: L.kind, x: X, y: Y, w: a.w, h: a.h, beam: a.beam ? [X + a.beam[0], Y + a.beam[1]] : null }; for (const [px, py] of a.lamps || []) META.lamps.push([X + px, Y + py, T.lamp]); }
   for (const [lx, ly] of P.lamps || []) { put(ly, () => blit(lampArt(T.lamp), lx - 4, ly - 19)); META.lamps.push([lx + 1, ly - 15, T.lamp]); }
+  if (imp.length) IMP.stand(K, P, imp, siteLayout(K.town));
   drawHouse(); drawSites();
   /* the things you own: boats moored off the quay, traps where you lay them */
   if (P.boats) { let bx = P.boats.x0; const boats = (extras.boats || []).length ? extras.boats : [1];
@@ -19974,6 +19985,102 @@ A.TOWN_PLANS = {
     clear: [[0, 80, W, 30], [0, 162, W, 30], [80, 244, 560, 32], [600, 106, 12, 56], [300, 188, 12, 56], [560, 272, 12, 52], [470, 296, 16, 24], [6, 190, 80, 58]]
   }
 };
+})();
+
+</script>
+<script>
+/* Idlewick: the town improvements in the town scene (owner, 21 Dec 2026: "Dress what's there"; rules in
+   js/town_improve.js). js/town_scene.js calls these while it paints a town whose extras.imp lists what is built:
+   ground(K, P, imp) lays fresh paving on the town's streets (the plan's long clear bands, never over lava or water) or
+   new planks on Gloomfen's boardwalks; place(K, b, X, Y, o, imp) puts flower boxes under a lit home's windows or a
+   pennant beside them; stand(K, P, imp, sites) adds lamps between the town's own lamps where nothing stands, the
+   fountain or well and the market's roof where D.TOWN_IMPROVE.at puts them. Painted with the scene's own kit, so it
+   keeps the scene's fine detail. Nothing here is saved and nothing moves in the plan. */
+(() => {
+const Q = window.DQ, D = Q.data, A = Q.pixelArt; if (!A) return;
+const px = () => A.townPx || {};
+const hit = (a, c) => a[0] < c[0] + c[2] && c[0] < a[0] + a[2] && a[1] < c[1] + c[3] && c[1] < a[1] + a[3];
+const bandBox = (K, b) => [b.x0 || 0, b.y0 || 0, (b.x1 || K.W) - (b.x0 || 0), (b.y1 == null ? K.H : b.y1) - (b.y0 || 0)];
+const PETALS = ['#e0506a', '#f0d050', '#f4f0e8', '#c070d0', '#f08a3a', '#7ab0f0'];
+const PENNANT = { ironpeak: ['#3a5aa0', '#a8302a'], emberfall: ['#a8302a', '#d8a040'], skyreach: ['#c84030', '#e0c040', '#3a7ac0', '#3a9a5a', '#f0f0f0'], hollow: ['#6a3a9a', '#8a2a3a'] };
+
+/* the streets: the plan's long, low clear bands (where the townsfolk walk) */
+const streets = (K, P) => { const hot = (P.bands || []).filter(b => /^(lava|water|sea)$/.test(b.k) && b.y0 != null).map(b => bandBox(K, b));
+  return (P.clear || []).filter(r => r[2] >= 3 * r[3] && r[3] >= 8 && !hot.some(h => hit(r, h))); };
+const ground = (K, P, imp) => { if (!imp.includes('paving')) return; const { f, FQ, TK, T, mix } = K, ART = A.TOWN_ART;
+  for (const [X, Y, w, h] of streets(K, P)) {
+    if (T.fen) { /* new planks: pale fresh wood, nailed */ const wood = '#a8865a', lt = '#c8a676', dk = '#5a4028';
+      for (let q = X; q < X + w; q += 3) { const v = px().hash2 ? px().hash2(q, Y + 7) : .5; f(v > .8 ? '#9a7a50' : wood, q, Y + 1, 2, h - 2); f(lt, q, Y + 1, TK > 1 ? FQ : 1, h - 2); if (TK > 1 && v > .55) { f(dk, q + 1, Y + 2, FQ, FQ); f(dk, q + 1, Y + h - 3, FQ, FQ); } }
+      continue; }
+    const col = mix(T.cob || '#6a6a74', '#c8bea8', .35);
+    if (ART && ART.kit && ART.kit.setts) ART.kit.setts(K, X, Y + 1, w, h - 2, col);
+    f(mix(col, '#0a0a14', .55), X, Y, w, 1); f(mix(col, '#0a0a14', .55), X, Y + h - 1, w, 1); /* kerbs */
+    f(mix(col, '#fff2c8', .3), X, Y + 1, w, TK > 1 ? FQ : 1); } };
+
+/* a lit home dressed: flower boxes under its windows, or a pennant beside the first */
+const place = (K, b, X, Y, o, imp) => { if (!imp.includes('flowers') || !o.lit || !b.windows || !b.windows.length) return; const { f, FQ, TK, town } = K, h2 = px().hash2 || (() => .5);
+  const mode = (D.TOWN_IMPROVE && D.TOWN_IMPROVE.dress[town]) || 'flowers';
+  if (mode === 'banners') { const cols = PENNANT[town] || PENNANT.hollow, [wx, wy, ww] = b.windows[0], c = cols[Math.floor(h2(X, Y) * cols.length)], x0 = X + wx + ww + 1, y0 = Y + wy - 2;
+    f('#1a1008', x0, y0 - 1, 1, 9); f(c, x0 + 1, y0, 3, 6); f(c, x0 + 1, y0 + 6, 1, 1); f(c, x0 + 3, y0 + 6, 1, 1); if (TK > 1) { f('#fff2c8', x0 + 1, y0, 3, FQ); f('#0a0a14', x0 + 4 - FQ, y0, FQ, 6); } return; }
+  for (const [wx, wy, ww, wh] of b.windows.slice(0, 3)) { const bx = X + wx - 1, by = Y + wy + wh + 1, bw = ww + 2;
+    f('#1e140c', bx - FQ, by - FQ, bw + 2 * FQ, 2 + 2 * FQ); f('#7a5232', bx, by, bw, 2); f('#a07448', bx, by, bw, TK > 1 ? FQ : 1);
+    f('#2e5a2a', bx, by - 1, bw, 1); f('#4a8a3e', bx, by - 1, bw, TK > 1 ? FQ : 1);
+    for (let i = 0; i < bw; i++) { const c = PETALS[Math.floor(h2(bx + i, by) * PETALS.length)]; f(c, bx + i, by - 1 - (i % 2), 1, 1); if (TK > 1) f('#fff8e0', bx + i, by - 1 - (i % 2), FQ, FQ); } } };
+
+/* lamps between the town's own, the fountain or well, the market's roof */
+const lampsBetween = (K, P, sites) => { const { META } = K, busy = [];
+  for (const [x0, base, w, h] of META.homes) busy.push([x0 - 3, base - h - 2, w + 6, h + 4]);
+  for (const s of sites) busy.push([s.X - 4, s.Y - 4, 40, 40]);
+  if (A.housePlot) { const hp = A.housePlot(K.town); busy.push([hp.x - 4, hp.y, hp.w + 8, hp.h]); }
+  if (META.landmark) busy.push([META.landmark.x - 3, META.landmark.y, META.landmark.w + 6, META.landmark.h]);
+  if (P.bell) busy.push([P.bell.x - 6, P.bell.y - 4, P.bell.w + 12, P.bell.h + 8]);
+  const at = (D.TOWN_IMPROVE && D.TOWN_IMPROVE.at[K.town]) || {};
+  if (at.well) busy.push([at.well[0] - 17, at.well[1] - 30, 34, 34]); if (at.hall) busy.push([at.hall[0] - 4, at.hall[1] - 36, at.hall[2] + 8, 40]);
+  for (const r of K.streets || []) busy.push(r);
+  const rows = {}; for (const [lx, ly] of P.lamps || []) (rows[ly] = rows[ly] || []).push(lx);
+  const out = []; for (const [y, xs0] of Object.entries(rows)) { const xs = xs0.sort((a, b) => a - b), ly = +y;
+    const cand = []; for (let i = 0; i + 1 < xs.length; i++) cand.push(Math.round((xs[i] + xs[i + 1]) / 2)); if (xs.length === 1) cand.push(xs[0] - 90, xs[0] + 90);
+    for (const lx of cand) { const box = [lx - 4, ly - 19, 10, 20];
+      /* slide a little either way to find clear ground */
+      for (const dx of [0, -8, 8, -16, 16, -24, 24]) { const b2 = [box[0] + dx, box[1], box[2], box[3]]; if (lx + dx < 12 || lx + dx > K.W - 14) continue;
+        if (!busy.some(c => hit(b2, c)) && ![...(P.lamps || []), ...out].some(([ax, ay]) => Math.abs(ax - (lx + dx)) < 26 && Math.abs(ay - ly) < 20)) { out.push([lx + dx, ly]); busy.push(b2); break; } } } }
+  return out; };
+const fountain = (K, cx, base) => { const { f, FQ, TK, T, mix, shadow, put, META } = K, st = mix(T.cob || '#6a6a74', '#d8d0c0', .3), dk = mix(st, '#0a0a14', .5), lt = mix(st, '#fff2c8', .35), wa = '#3a7ab0', wl = '#8ad0f0', hot = T.ash || T.snow;
+  put(base, () => { shadow(cx, base - 1, 15, 3.5, .35);
+    /* the basin: a low stone ring seen from above at a slant, water inside it */
+    f(dk, cx - 14, base - 11, 28, 11); f(st, cx - 13, base - 11, 26, 10); f(lt, cx - 13, base - 11, 26, 1); f(mix(st, '#0a0a14', .2), cx - 13, base - 4, 26, 3); f(dk, cx - 13, base - 4, 26, TK > 1 ? FQ : 1);
+    for (let q = cx - 11; q < cx + 12; q += 5) f(dk, q, base - 4, TK > 1 ? FQ : 1, 3);
+    f(mix(wa, '#0a0a20', .35), cx - 11, base - 10, 22, 5); f(wa, cx - 11, base - 9, 22, 4); if (TK > 1) { f(wl, cx - 8, base - 8, 4, FQ); f(wl, cx + 3, base - 7, 3, FQ); f(wl, cx - 2, base - 6, 2, FQ); }
+    /* the column and its bowl */
+    f(dk, cx - 2, base - 20, 4, 13); f(st, cx - 1, base - 20, 2, 12); f(lt, cx - 1, base - 20, TK > 1 ? FQ : 1, 12);
+    f(dk, cx - 5, base - 22, 10, 3); f(st, cx - 4, base - 22, 8, 2); f(lt, cx - 4, base - 22, 8, TK > 1 ? FQ : 1);
+    if (hot) { f('rgba(240,244,250,.6)', cx - 1, base - 27, 2, 5); f('rgba(240,244,250,.4)', cx + 1, base - 31, 2, 4); f('rgba(240,244,250,.3)', cx - 2, base - 34, 3, 3); f('rgba(240,244,250,.35)', cx - 9, base - 13, 3, 3); f('rgba(240,244,250,.3)', cx + 7, base - 14, 3, 3); }
+    else { f(wl, cx - .5, base - 28, 1, 6); f('#e8f8ff', cx - .5, base - 28, 1, 1); f(wl, cx - 3, base - 26, 1, 3); f(wl, cx + 2, base - 26, 1, 3); f(wl, cx - 5, base - 23, 1, 2); f(wl, cx + 4, base - 23, 1, 2); f(wl, cx - 6, base - 21, 1, 1); f(wl, cx + 5, base - 21, 1, 1); } });
+  META.water.push([cx - 11, base - 9, 22, 4]); };
+const well = (K, cx, base) => { const { f, FQ, TK, shadow, put } = K, wood = '#7a5a3a', dk = '#3a2818', lt = '#a8865a', st = '#6a7078', roof = '#4a6a3a';
+  put(base, () => { /* its own little platform of fresh planks over the water */ shadow(cx, base, 14, 3, .4); f(dk, cx - 13, base - 4, 26, 5); for (let q = cx - 12; q < cx + 12; q += 3) { f(wood, q, base - 3, 2, 3); f(lt, q, base - 3, TK > 1 ? FQ : 1, 3); }
+    f('#1e1a16', cx - 7, base - 11, 14, 8); f(st, cx - 6, base - 11, 12, 7); f('#8a9098', cx - 6, base - 11, 12, 1); f('#0e1418', cx - 5, base - 10, 10, 2);
+    f(dk, cx - 7, base - 22, 2, 12); f(dk, cx + 5, base - 22, 2, 12); f(wood, cx - 6, base - 22, 1, 11); f(wood, cx + 6, base - 22, 1, 11);
+    f(dk, cx - 10, base - 26, 20, 5); f(roof, cx - 9, base - 26, 18, 4); f('#6a8a52', cx - 9, base - 26, 18, 1); f(dk, cx - 6, base - 19, 12, 1); f('#c8a070', cx - .5, base - 19, 1, 5); f(st, cx - 1.5, base - 14, 3, 2); });
+  K.META.water.push([cx - 5, base - 10, 10, 2]); };
+const hall = (K, X, base, w, goods) => { const { f, FQ, TK, T, mix, put } = K, roofCol = ((T.roofs || [])[0] || [0, '#a8463a'])[1], rf = roofCol, rd = mix(rf, '#0a0a14', .5), rl = mix(rf, '#fff2c8', .3), post = '#5a3e26', pl = '#8a6040', H = 30;
+  put(base, () => { /* the shade under the roof falls on what stands there */ f('rgba(6,8,14,.22)', X + 1, base - 18, w - 2, 18);
+    for (const px0 of [X + 1, X + w - 4, X + Math.round(w / 2) - 1]) { if (w < 50 && px0 === X + Math.round(w / 2) - 1) continue; f('#1a1008', px0, base - H + 8, 3, H - 8); f(post, px0 + .5, base - H + 9, 2, H - 9); f(pl, px0 + .5, base - H + 9, TK > 1 ? FQ : 1, H - 9); }
+    /* a pitched roof seen from the front at a slant: back slope, ridge, the near slope and its eave */
+    f(rd, X - 3, base - H, w + 6, 11); f(mix(rf, '#0a0a14', .2), X - 2, base - H + 1, w + 4, 4); f(rl, X - 2, base - H, w + 4, 1);
+    f(rf, X - 3, base - H + 5, w + 6, 5); for (let q = X - 2; q < X + w + 3; q += 3) f(rl, q, base - H + 5, 1, 1); for (let q = X - 1; q < X + w + 3; q += 4) f(rd, q, base - H + 7, FQ * (TK > 1 ? 1 : 2), 3);
+    f(rd, X - 3, base - H + 10, w + 6, 1); f('#1a1008', X - 2, base - H + 11, w + 4, 1);
+    if (goods) { /* where nothing stood before: a trestle of produce and a couple of crates */ const tx = X + Math.round(w / 2) - 9, ty = base - 8;
+      f('#1a1008', tx - 1, ty - 1, 20, 5); f('#8a6040', tx, ty, 18, 2); f('#a87a50', tx, ty, 18, TK > 1 ? FQ : 1); f('#5a3e26', tx + 1, ty + 2, 1, 6); f('#5a3e26', tx + 16, ty + 2, 1, 6);
+      for (let i = 0; i < 6; i++) f(['#c84a3a', '#e0b040', '#6aa04a', '#d87a3a', '#a8c050', '#c84a3a'][i], tx + 1 + i * 3, ty - 1, 2, 1);
+      for (const [cx2, cw] of [[X + 4, 7], [X + w - 11, 7]]) { f('#1a1008', cx2 - 1, base - 7, cw + 2, 7); f('#9a7048', cx2, base - 6, cw, 5); f('#6a4a2c', cx2, base - 4, cw, TK > 1 ? FQ : 1); f('#c8a070', cx2, base - 6, cw, TK > 1 ? FQ : 1); } } });
+  K.META.homes.push([X, base, w, H, false]); };
+const stand = (K, P, imp, sites) => { const at = (D.TOWN_IMPROVE && D.TOWN_IMPROVE.at[K.town]) || {};
+  K.streets = streets(K, P);
+  if (imp.includes('lamps') && px().lamp) for (const [lx, ly] of lampsBetween(K, P, sites)) { K.put(ly, () => K.blit(px().lamp(K.T.lamp), lx - 4, ly - 19)); K.META.lamps.push([lx + 1, ly - 15, K.T.lamp]); }
+  if (imp.includes('well') && at.well) (K.T.fen ? well : fountain)(K, at.well[0], at.well[1]);
+  if (imp.includes('hall') && at.hall) hall(K, at.hall[0], at.hall[1], at.hall[2], !!at.hall[3]); };
+A.TOWN_IMP_ART = { ground, place, stand, streets };
 })();
 
 </script>
@@ -57731,8 +57838,8 @@ Q.sceneUrl = (id, k = 2, peek = false) => { const ids = Object.keys(D.PROJECTS |
   for (const k of ids) stages[k] = Q.projectStage ? Q.projectStage(k) : ((Q.S && Q.S.projects && Q.S.projects[k]) ? 4 : 0);
   /* what else belongs in the town at its own scale: your boats at Saltmere, traps where you lay them, your crops */
   const S = Q.S || {}, un = S.unlocked || {}, extras = { crews: ids.filter(k => S.projectLabour?.[k] && !S.projects[k]), boats: id === 'saltmere' ? (D.BOATS || []).filter(([b]) => Q.have && Q.have(b) > 0).map(r => r[2]) : [],
-    traps: !!((Q.fieldAccessLevel?un.hunting:un.beastmastery) && Q.lvl && Q.lureLvl && (Q.fieldAccessLevel?Q.fieldAccessLevel():Q.lvl('beastmastery')) >= Q.lureLvl(id)), farm: id === 'willowbrook' && !!un.farming, signs: Q.signsShown ? Q.signsShown(id) : {}, house: Q.houseOwned && Q.houseOwned(id) ? 'own' : 'sale' };
-  const key = id + '@' + k + ':' + ids.map(k => stages[k]).join('') + ':' + extras.boats.join('') + (extras.traps ? 't' : '') + (extras.farm ? 'f' : '') + ':' + extras.crews.join(',') + ':' + Object.entries(extras.signs).map(e => e.join('=')).join(',') + ':' + extras.house;
+    traps: !!((Q.fieldAccessLevel?un.hunting:un.beastmastery) && Q.lvl && Q.lureLvl && (Q.fieldAccessLevel?Q.fieldAccessLevel():Q.lvl('beastmastery')) >= Q.lureLvl(id)), farm: id === 'willowbrook' && !!un.farming, signs: Q.signsShown ? Q.signsShown(id) : {}, house: Q.houseOwned && Q.houseOwned(id) ? 'own' : 'sale', imp: Q.townImps ? Q.townImps(id) : [] };
+  const key = id + '@' + k + ':' + ids.map(k => stages[k]).join('') + ':' + extras.boats.join('') + (extras.traps ? 't' : '') + (extras.farm ? 'f' : '') + ':' + extras.crews.join(',') + ':' + Object.entries(extras.signs).map(e => e.join('=')).join(',') + ':' + extras.house + ':' + extras.imp.join(',');
   if (!scenes[key] && peek) return null; /* peek: only what is drawn already (the backdrop draws a big one when idle) */
   if (!scenes[key]) { const c = A.sceneFor(id, stages, extras, k); scenes[key] = (A.scale2x ? A.scale2x(c) : c).toDataURL(); if (c.lw && A.setLogical) A.setLogical(scenes[key], c.lw, c.lh);
     if (k > 2) { bigScenes.push(key); while (bigScenes.length > 2) delete scenes[bigScenes.shift()]; } } return scenes[key]; };
@@ -74373,6 +74480,130 @@ if (wb0) UI.welcomeBody = (...a) => { const html = wb0(...a), n = Q.housesWaitin
 
 </script>
 <script>
+/* Idlewick: town improvements (owner, 21 Dec 2026, polish sweep decision 23: "Town improvements", "About 10-20M in all",
+   "Small bonuses + visible", "5 kinds, each town's style", "Dress what's there", "Town projects page"). Once every
+   building in a town is restored, the town takes five improvements, each bought once with coins and building materials
+   matched to the town's tier (as its house is): new paving on its streets, more lamps along them, a fountain or well,
+   flower boxes or banners on its homes and a roof over its market. Each gives +1% XP to every skill while you stand in
+   that town (+5% with all five), paused like the town's own reward while any of its buildings is damaged. They dress
+   what is already there in the town scene (js/town_imp_art.js paints them; js/pixel_runtime.js keys the scene on
+   extras.imp), so nothing in a town's plan moves.
+   Saved in S.townImp = { townId: [kind, ...] }; unknown towns and kinds are dropped on load. A build spends and saves
+   together or not at all, a big one holds to confirm (js/ui_feel.js), and nothing here runs in a forecast or a
+   simulation. Bought on the Town projects page, in a row under the scene once the town is restored. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui || (Q.ui = {}), S = () => Q.S;
+const esc = Q.esc || (s => String(s)), fmt = Q.fmt || (n => String(n));
+const KINDS = ['paving', 'lamps', 'well', 'flowers', 'hall'];
+D.TOWN_IMPROVE = {
+  kinds: KINDS,
+  /* coins at Willowbrook (180,000 for all five), times the town's step: about 10.3M across the eight towns */
+  coins: [10000, 20000, 30000, 50000, 70000],
+  step: { willowbrook: 1, mossbarrow: 2, saltmere: 3, ironpeak: 5, gloomfen: 7, emberfall: 9, skyreach: 12, hollow: 18 },
+  /* the town house's materials (js/houses.js D.HOUSES), times this for each kind */
+  mats: [.5, .5, .75, 1, 1.5],
+  xp: .01,
+  /* flower boxes, or banners where flowers would not last */
+  dress: { willowbrook: 'flowers', mossbarrow: 'flowers', saltmere: 'flowers', gloomfen: 'flowers', ironpeak: 'banners', emberfall: 'banners', skyreach: 'banners', hollow: 'banners' },
+  names: {
+    willowbrook: ['Cobbled lanes', 'Lane lanterns', 'Village fountain', 'Window boxes', 'Covered market'],
+    mossbarrow: ['Flagged square', 'Square lanterns', 'Market fountain', 'Hanging baskets', 'Market roof'],
+    saltmere: ['Quay setts', 'Harbour lamps', 'Fish fountain', 'Geranium boxes', 'Fish market roof'],
+    ironpeak: ['Ledge flagstones', 'Forge lanterns', 'Hot spring basin', 'Guild banners', 'Ore hall'],
+    gloomfen: ['New boardwalk planks', 'Marsh lanterns', 'Clean well', 'Moss baskets', 'Ferry shelter'],
+    emberfall: ['Basalt paving', 'Brazier lamps', 'Cooling fountain', 'War banners', 'Armourers\u2019 hall'],
+    skyreach: ['Slate paths', 'Paper lanterns', 'Spring basin', 'Pennants', 'Tea pavilion'],
+    hollow: ['Relaid flagstones', 'Candle posts', 'Courtyard fountain', 'Royal banners', 'Market under the arches']
+  },
+  lines: {
+    paving: 'Fresh stone on the streets. The mud has to find somewhere else to be.',
+    lamps: 'More lamps along the streets, so nobody walks into anything after dark.',
+    well: 'Clean water in town, and somewhere to sit beside it.',
+    flowers: 'Something growing under every window. The neighbours start competing.',
+    banners: 'A banner on every house. The neighbours start competing.',
+    hall: 'A roof over the market, so trade goes on in the rain.'
+  },
+  /* where the fountain or well and the market's roof stand in each town's scene: [centre x, base] and [left x, base,
+     width, goods], on ground the plan leaves empty or over the stalls already there (goods: a trestle and crates go under
+     a roof with nothing beneath it) */
+  at: {
+    willowbrook: { well: [285, 330], hall: [494, 300, 44, 1] },
+    mossbarrow: { well: [490, 228], hall: [148, 238, 44] },
+    saltmere: { well: [530, 298], hall: [180, 292, 78] },
+    ironpeak: { well: [330, 312], hall: [384, 318, 44, 1] },
+    gloomfen: { well: [560, 338], hall: [226, 342, 44, 1] },
+    emberfall: { well: [230, 128], hall: [270, 282, 46] },
+    skyreach: { well: [176, 186], hall: [214, 318, 40, 1] },
+    hollow: { well: [380, 258], hall: [196, 352, 46, 1] }
+  }
+};
+const T = D.TOWN_IMPROVE;
+const off = () => Q.forecasting || (Q.sim && Q.sim.on);
+
+/* ---------- the save ---------- */
+const clean = st => { const z = st.townImp, out = {};
+  if (z && typeof z === 'object' && !Array.isArray(z)) for (const [t, list] of Object.entries(z)) {
+    if (!T.step[t] || !Array.isArray(list)) continue; const k = KINDS.filter(x => list.includes(x)); if (k.length) out[t] = k; }
+  st.townImp = out; };
+(Q.saveChecks = Q.saveChecks || []).push(clean);
+const Z = () => { const s = S(); if (!s.townImp || typeof s.townImp !== 'object' || Array.isArray(s.townImp)) s.townImp = {}; return s.townImp; };
+
+/* ---------- the rules ---------- */
+Q.townImps = town => (S() && Array.isArray(Z()[town]) ? KINDS.filter(k => Z()[town].includes(k)) : []);
+Q.townImpHas = (town, kind) => Q.townImps(town).includes(kind);
+Q.townImpName = (town, kind) => ((T.names[town] || T.names.willowbrook)[KINDS.indexOf(kind)]) || kind;
+Q.townImpLine = (town, kind) => T.lines[kind === 'flowers' ? T.dress[town] || 'flowers' : kind] || '';
+Q.townImpCost = (town, kind) => { const i = KINDS.indexOf(kind), m = T.step[town]; if (i < 0 || !m) return null;
+  const out = { coins: T.coins[i] * m }, h = (D.HOUSES || {})[town];
+  for (const [k, n] of Object.entries((h && h.cost) || {})) if (k !== 'coins' && n > 0) out[k] = Math.ceil(n * T.mats[i]);
+  return out; };
+Q.townImpOpen = town => !!(Q.townRestored && Q.townRestored(town));
+Q.townImpWhy = (town, kind) => { if (off()) return 'Not in a forecast.'; if (!T.step[town] || !KINDS.includes(kind)) return 'There is nothing to build there.';
+  if (Q.townImpHas(town, kind)) return 'Built already.';
+  if (!Q.townImpOpen(town)) return `Restore every building in ${D.TOWN[town].name} first.`;
+  const cost = Q.townImpCost(town, kind); return Q.buildReason ? Q.buildReason(cost) : (S().coins < cost.coins ? `You need ${fmt(cost.coins - S().coins)} more coins.` : ''); };
+/* the XP while you are in the town: +1% a finished improvement, paused while a building there is damaged */
+Q.townImpXp = (town = S() && S().town) => { if (!S() || !town || !Q.townImps(town).length) return 0; if (Q.townRewardActive && !Q.townRewardActive(town)) return 0; return Q.townImps(town).length * T.xp; };
+{ const xp0 = Q.extraXp; Q.extraXp = sk => (xp0 ? xp0(sk) : 1) + Q.townImpXp(); }
+
+const commit = (before, msg) => { if (Q.save && Q.save() === false) { Q.S = before; if (Q.xpAliases) Q.xpAliases(Q.S); if (Q.fxDirty) Q.fxDirty(); Q.invDirty = true; if (Q.toast) Q.toast(msg, true); return false; } return true; };
+Q.townImpBuild = (town, kind) => { const why = Q.townImpWhy(town, kind); if (why) { if (!off() && Q.toast) Q.toast(why, true); return false; }
+  const before = JSON.parse(JSON.stringify(S())), cost = Q.townImpCost(town, kind);
+  for (const [k, c] of Object.entries(cost)) { if (!c) continue; if (k === 'coins') S().coins -= c; else Q.take(k, c); }
+  const z = Z(); z[town] = KINDS.filter(k => k === kind || (z[town] || []).includes(k));
+  if (!commit(before, 'The improvement could not be saved, so nothing was spent.')) return false;
+  if (Q.sfx) Q.sfx('quest');
+  if (Q.log) Q.log(`${Q.townImpName(town, kind)} in ${D.TOWN[town].name}: +${Math.round(Q.townImps(town).length * T.xp * 100)}% XP while you are there.`, 'good');
+  Q.invDirty = true; if (Q.emit) Q.emit('townimp'); return true; };
+
+/* ================= the row on the Town projects page and its card ================= */
+const ico = n => (Q.ico ? Q.ico(n) : '');
+const row = town => { const have = Q.townImps(town), cur = UI.tab.townImp;
+  return `<div class="town-imps" role="group" aria-label="Town improvements"><small class="k">Improvements ${have.length} / ${KINDS.length}</small><div class="ti-row">${KINDS.map(k => {
+    const done = have.includes(k), on = k === cur, name = Q.townImpName(town, k);
+    return `<button class="ti-pick ${done ? 'done' : ''} ${on ? 'on' : ''}" data-do="townimppick" data-a="${k}" aria-pressed="${on}" aria-label="${esc(name)}${done ? ': built' : ''}">${done ? ico('check') : ''}<span>${esc(name)}</span></button>`; }).join('')}</div></div>`; };
+const card = (town, kind) => { const done = Q.townImpHas(town, kind), cost = Q.townImpCost(town, kind), why = done ? '' : Q.townImpWhy(town, kind), name = Q.townImpName(town, kind);
+  const now = Q.townImpXp(town), next = Math.round((Q.townImps(town).length + (done ? 0 : 1)) * T.xp * 100);
+  const gain = done ? `Every skill earns ${Math.round(now * 100)}% more XP while you are in ${D.TOWN[town].name}.` : `Every skill would earn ${next}% more XP while you are in ${D.TOWN[town].name}.`;
+  const body = done ? '' : `${UI.buildMats ? `<div class="build-needs">${UI.buildMats(cost)}</div>` : ''}
+    <div class="btnrow project-actions">${why ? `<small class="hc-why">${esc(why)}</small>` : ''}<button class="btn" data-do="townimp" data-a="${town}|${kind}" ${why ? 'disabled' : ''}>Build for ${UI.money ? UI.money(cost.coins) : fmt(cost.coins)}</button></div>`;
+  return `<section class="panel project-card town-imp-card ${done ? 'done' : ''}"><div class="phead"><div><small class="site-now ps-${done ? 'done' : 'needs'}">${esc(D.TOWN[town].name)} · ${done ? 'Built' : 'Improvement'}</small><h2>${esc(name)}</h2></div></div>
+    <div class="project-detail"><p class="proj-story">${esc(Q.townImpLine(town, kind))}</p><p class="proj-benefit">${ico(done ? 'check' : 'star')}${esc(gain)}</p></div>${body}</section>`; };
+const panel0 = UI.projectsPanel;
+if (panel0) UI.projectsPanel = (...a) => { let html = panel0(...a); const town = S().town; if (!T.step[town] || !Q.townImpOpen(town)) return html;
+  const leg = html.indexOf('<div class="site-legend"'); if (leg >= 0) { const end = html.indexOf('</div>', leg) + 6; html = html.slice(0, end) + row(town) + html.slice(end); }
+  const kind = UI.tab.townImp; if (!KINDS.includes(kind)) return html;
+  const at = html.lastIndexOf('<section class="panel project-card'), close = html.lastIndexOf('</section>'); if (at < 0 || close < at) return html;
+  return html.slice(0, at) + card(town, kind) + html.slice(close + '</section>'.length); };
+UI.DO = UI.DO || {};
+UI.DO.townimppick = k => { if (!KINDS.includes(k)) return; UI.tab.townImp = k; if (Q.sfx) Q.sfx('page'); UI.render(false); };
+UI.DO.townimp = a => { const [t, k] = String(a).split('|'); if (Q.townImpBuild(t, k)) { if (UI.renderHud) UI.renderHud(); UI.render(false); } };
+/* picking a restoration site puts the improvement's card away */
+const pick0 = UI.DO.projectpick; if (pick0) UI.DO.projectpick = (...a) => { UI.tab.townImp = null; return pick0(...a); };
+})();
+
+</script>
+<script>
 /* Strong batches share ordinary item IDs. Store only the extra strength and number
    of enhanced doses, so older inventories and ordinary loot use their base effect. */
 (() => {
@@ -77723,7 +77954,7 @@ UI.V.settings = (...a) => {
 matchMedia('(hover: hover) and (pointer: fine)').addEventListener?.('change', () => UI.applyCursor());
 
 /* ================= 15. Hold to confirm big spends ================= */
-const HOLD_MS = 600, SPENDS = new Set(['forgego', 'commissionhead', 'buy', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buyplot', 'buypen', 'buyhouse', 'buildroom', 'grandopen', 'buysmithgear', 'decorbuy', 'buyanimal', 'buypet', 'barberbuy', 'tailorbuy', 'housebuy', 'houseup']);
+const HOLD_MS = 600, SPENDS = new Set(['forgego', 'commissionhead', 'buy', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buyplot', 'buypen', 'buyhouse', 'buildroom', 'grandopen', 'buysmithgear', 'decorbuy', 'buyanimal', 'buypet', 'barberbuy', 'tailorbuy', 'housebuy', 'houseup', 'townimp']);
 const SPEND_SEL = [...SPENDS].map(k => `button[data-do="${k}"]`).join(',');
 DQ.HOLD_MS = HOLD_MS;
 /* only spends hold: a sale adds coins, and Sell spare shows its total before you confirm */
@@ -79650,8 +79881,8 @@ Q.tipCard = (kind, arg, h, t) => {
 (()=>{
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
-const commit=sets('forgego commissionhead poke resetguides combatequip housebuy houseup yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
-const select=sets('forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode coltab achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
+const commit=sets('forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
+const select=sets('townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode coltab achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
 const nav=sets('tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute dailyerrands planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;

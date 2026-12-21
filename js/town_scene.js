@@ -431,8 +431,10 @@ function planStage(K, P, extras, drawHouse, drawSites) {
   const ART = A.TOWN_ART, { put, blit, shadow, f, META, T, rnd, lived } = K;
   for (const b of P.bands) ART.ground[b.k](K, b);
   for (const s of P.stairs || []) ART.ground[s.k](K, s);
+  /* the town's improvements, when it has any (js/town_improve.js; painted by js/town_imp_art.js) */
+  const IMP = A.TOWN_IMP_ART, imp = (IMP && extras.imp) || []; if (imp.length) IMP.ground(K, P, imp);
   const place = (o, x0, base) => { const b = bld(o), X = x0 - b.wx, Y = base - b.base;
-    put(base, () => { if (!b.flat) shadow(x0 + o.w / 2 + 3, base, o.w / 2 + 4, 3); blit(b.c, X, Y); });
+    put(base, () => { if (!b.flat) shadow(x0 + o.w / 2 + 3, base, o.w / 2 + 4, 3); blit(b.c, X, Y); if (imp.length) IMP.place(K, b, X, Y, o, imp); });
     for (const [wx, wy, ww, wh] of b.windows) META.windows.push([X + wx, Y + wy, T.glow, ww, wh]); if (b.chimney) META.chimneys.push([X + b.chimney[0], Y + b.chimney[1]]);
     for (const [lx, ly, col] of b.lamps || []) META.lamps.push([X + lx, Y + ly, col]);
     META.homes.push([x0, base, o.w, base - Y, !!o.lit]); };
@@ -449,6 +451,7 @@ function planStage(K, P, extras, drawHouse, drawSites) {
     put(L.base, () => { if (L.kind !== 'mineportal') shadow(X + a.w / 2 + 6, L.base - 2, a.w / 2, 6); blit(a.c, X, Y); });
     META.landmark = { kind: L.kind, x: X, y: Y, w: a.w, h: a.h, beam: a.beam ? [X + a.beam[0], Y + a.beam[1]] : null }; for (const [px, py] of a.lamps || []) META.lamps.push([X + px, Y + py, T.lamp]); }
   for (const [lx, ly] of P.lamps || []) { put(ly, () => blit(lampArt(T.lamp), lx - 4, ly - 19)); META.lamps.push([lx + 1, ly - 15, T.lamp]); }
+  if (imp.length) IMP.stand(K, P, imp, siteLayout(K.town));
   drawHouse(); drawSites();
   /* the things you own: boats moored off the quay, traps where you lay them */
   if (P.boats) { let bx = P.boats.x0; const boats = (extras.boats || []).length ? extras.boats : [1];

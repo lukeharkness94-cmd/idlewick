@@ -1512,6 +1512,18 @@ dated line to the history file.
   lamp; each town names its three). The rent waiting is paid at the old rate first, then the upgrade is spent and
   saved together or not at all (`S.houses[town].up`, clamped 0 to 3 on load). Nothing else comes with a house: no
   fittings, decor or unlocks.
+- **Town improvements** (owner, 21 Dec 2026, polish sweep decision 23: "Town improvements", "5 kinds, each town's
+  style", "Dress what's there", "Town projects page"; `js/town_improve.js`, art in `js/town_imp_art.js`,
+  `tests/town-improve.cjs`): once every building in a town is restored, a row under its scene on Town projects offers
+  five improvements, each named for the town (`D.TOWN_IMPROVE`): new paving on its streets (fresh planks at Gloomfen),
+  more lamps between its own, a fountain or well, flower boxes or banners on its lit homes and a roof over its market.
+  Each is bought once for coins (10,000 to 70,000 at Willowbrook, times the town's step to 18 at the Hollow Crown, about
+  10.3M in all) and its house's materials, spent and saved together or not at all (big ones hold to confirm), and gives
+  +1% XP to every skill while you stand in that town (+5% with all five), paused like the town's reward while a
+  building there is damaged. They dress what is already there: nothing in a town's plan moves; the fountain and the
+  roof stand where `D.TOWN_IMPROVE.at` puts them, clear of the sites, the house plot, the landmark and the bell, and a
+  roof over empty ground gets a trestle and crates. Saved in `S.townImp` ({ townId: [kind] }; unknown towns and kinds
+  dropped on load); nothing in a forecast or simulation; the scene's cache key carries `extras.imp`.
 - **Workers** take finite jobs through `DQ.assign` (`js/worker_jobs.js`); wages only for time worked; output never spent
   automatically.
 - **Carved signs** (owner, 4 Dec; `js/carved_signs.js`, `tests/carved-signs.cjs`): from the Carpentry page, Carve a
