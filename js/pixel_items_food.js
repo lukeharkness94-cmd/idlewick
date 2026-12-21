@@ -387,11 +387,17 @@ const BOTTLE = {
   potion_fortune: { col: '#3ab870', draw: s => { s.ell(8, 11, 5, 3.8, GLASS); s.ell(8, 5.6, 2.8, 2.4, GLASS); s.rect(7, 1, 3, 2, rp('#e6b84a', { gl: .8 })); }, level: 6, spark: [[6, 5], [5, 10]], gold: [[2, 3], [13, 4], [14, 9], [1, 8]] },
   potion_scholar: { col: '#a858f0', draw: s => { s.poly([[6, 3], [10, 3], [10, 6], [14, 14.4], [2, 14.4], [6, 6]], GLASS); s.rect(6, 1, 4, 2, CORK); }, level: 9, spark: [[6, 7], [5, 10]], bub: [[8, 11], [10, 12], [7, 13]], star: [12, 4] },
   calming_draught: { col: '#9ccaa8', draw: s => { s.ell(8, 10, 6, 4.6, GLASS); s.rect(7, 3, 3, 3, GLASS); s.rect(7, 1, 3, 2, CORK); }, level: 8, spark: [[4, 7], [3, 9]], leaf: true },
-  field_ward: { col: '#9a98e8', draw: s => { s.poly([[3, 5], [13, 5], [13, 10], [8, 15], [3, 10]], GLASS); s.rect(7, 2, 3, 3, GLASS); s.rect(7, 0, 3, 2, CORK); }, level: 7, spark: [[4, 6], [4, 7]], crystal: true }
+  field_ward: { col: '#9a98e8', draw: s => { s.poly([[3, 5], [13, 5], [13, 10], [8, 15], [3, 10]], GLASS); s.rect(7, 2, 3, 3, GLASS); s.rect(7, 0, 3, 2, CORK); }, level: 7, spark: [[4, 6], [4, 7]], crystal: true },
+  /* Herbalism's late work draughts (owner, 21 Dec 2026) */
+  prospector_draught: { col: '#c8a05a', draw: s => { s.rect(3, 5, 10, 10, GLASS); s.erase(3, 5); s.erase(12, 5); s.rect(7, 3, 3, 2, GLASS); s.rect(6, 1, 5, 2, rp('#5a3a2a')); }, level: 7, spark: [[4, 7], [4, 8]], gold: [[13, 2]], pick: true },
+  angler_draught: { col: '#5aa8c8', draw: s => { s.poly([[8, 3], [12.6, 11], [11, 14.6], [5, 14.6], [3.4, 11]], GLASS); s.rect(7, 2, 3, 2, GLASS); s.rect(7, 0, 3, 2, CORK); }, level: 8, spark: [[6, 8], [5, 10]], hook: true },
+  woodsman_draught: { col: '#7a9a48', draw: s => { s.poly([[6, 5], [10, 5], [14, 14.6], [2, 14.6]], GLASS); s.rect(7, 3, 3, 2, GLASS); s.rect(6, 1, 5, 2, rp('#7a5a3a')); }, level: 8, spark: [[6, 7], [5, 9]], leaf: true },
+  hearth_draught: { col: '#d8783a', draw: s => { s.ell(8, 10, 5.4, 4.8, GLASS); s.rect(7, 3, 3, 3, GLASS); s.rect(6, 1, 5, 2, rp('#4a3024')); }, level: 7, spark: [[4, 8], [4, 9]], bub: [[7, 12], [9, 11]], ember: true },
+  wayfarer_draught: { col: '#8ab8e8', draw: s => { s.ell(8, 11, 4, 4, GLASS); s.rect(7, 2, 2, 6, GLASS); s.rect(7, 0, 2, 2, CORK); }, level: 8, spark: [[5, 9], [5, 10]], star: [8, 10] }
 };
 function potion(id) {
   const b = BOTTLE[id], liq = rp(b.col, { gl: .85 });
-  return layers(s => { b.draw(s); liquidIn(s, () => true, liq, b.level); if (b.leaf) { const g = rp('#5aa84a'); s.dot(7, 11, g); s.dot(8, 10, g); s.dot(9, 11, g); s.dot(8, 12, g); } if (b.crystal) { const q = rp('#f4f8ff', { gl: .95 }); s.poly([[8, 7.4], [9.6, 10], [8, 13], [6.4, 10]], q); } if (b.seal) { s.fix(9, 4, '#d84a3a'); s.fix(9, 5, '#b83a2a'); } },
+  return layers(s => { b.draw(s); liquidIn(s, () => true, liq, b.level); if (b.leaf) { const g = rp('#5aa84a'); s.dot(7, 11, g); s.dot(8, 10, g); s.dot(9, 11, g); s.dot(8, 12, g); } if (b.crystal) { const q = rp('#f4f8ff', { gl: .95 }); s.poly([[8, 7.4], [9.6, 10], [8, 13], [6.4, 10]], q); } if (b.seal) { s.fix(9, 4, '#d84a3a'); s.fix(9, 5, '#b83a2a'); } if (b.pick) { s.line(5, 13, 10, 8, null, '#6a4224'); s.line(9, 7, 11, 9, null, '#c8ccd4'); } if (b.hook) { s.fix(11, 3, '#d8d8d0'); s.fix(12, 4, '#d8d8d0'); s.fix(12, 5, '#b8bcc8'); s.fix(11, 6, '#b8bcc8'); } if (b.ember) { s.dot(8, 12, rp('#3a2420')); s.fix(8, 12, '#ffd24a'); } },
     glint(...b.spark.map(([x, y]) => [x, y, '#ffffff']), ...(b.bub || []).map(([x, y]) => [x, y, mix(b.col, '#ffffff', .6)]), ...(b.gold || []).map(([x, y]) => [x, y, '#ffe070']), ...(b.star ? [[b.star[0], b.star[1], '#fff6c0'], [b.star[0] + 1, b.star[1] + 1, '#e8d0ff'], [b.star[0] - 1, b.star[1] + 1, '#e8d0ff'], [b.star[0], b.star[1] + 2, '#e8d0ff']] : [])));
 }
 /* the two blends: a woven reed basket of bait balls, and a stoppered crock of trail scent with a paw on it */

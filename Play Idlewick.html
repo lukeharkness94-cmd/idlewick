@@ -34689,7 +34689,7 @@ const ORDER = {
   'recipe:crafting': ['Tools', 'Weapons', 'Armour', 'Jewellery', 'Supplies & materials'],
   'recipe:smithing': ['Bars', 'Weapons', 'Armour', 'Tools', 'Other'],
   'recipe:carpentry': ['Planks', 'Boat fittings', 'Workshop'], 'recipe:enchanting': ['Gems', 'Infusions'],
-  'recipe:herbalism': ['Decoctions', 'Field supplies'], 'recipe:exploration': ['Surveys', 'Observations'], 'recipe:magic': ['Runes']
+  'recipe:herbalism': ['Decoctions', 'Field supplies', 'Work draughts'], 'recipe:exploration': ['Surveys', 'Observations'], 'recipe:magic': ['Runes']
 };
 /* which section an entry of a chapter goes in; e is the guide's entry (js/guide_materials.js) */
 const of = (topic, e) => {
@@ -37606,11 +37606,17 @@ const BOTTLE = {
   potion_fortune: { col: '#3ab870', draw: s => { s.ell(8, 11, 5, 3.8, GLASS); s.ell(8, 5.6, 2.8, 2.4, GLASS); s.rect(7, 1, 3, 2, rp('#e6b84a', { gl: .8 })); }, level: 6, spark: [[6, 5], [5, 10]], gold: [[2, 3], [13, 4], [14, 9], [1, 8]] },
   potion_scholar: { col: '#a858f0', draw: s => { s.poly([[6, 3], [10, 3], [10, 6], [14, 14.4], [2, 14.4], [6, 6]], GLASS); s.rect(6, 1, 4, 2, CORK); }, level: 9, spark: [[6, 7], [5, 10]], bub: [[8, 11], [10, 12], [7, 13]], star: [12, 4] },
   calming_draught: { col: '#9ccaa8', draw: s => { s.ell(8, 10, 6, 4.6, GLASS); s.rect(7, 3, 3, 3, GLASS); s.rect(7, 1, 3, 2, CORK); }, level: 8, spark: [[4, 7], [3, 9]], leaf: true },
-  field_ward: { col: '#9a98e8', draw: s => { s.poly([[3, 5], [13, 5], [13, 10], [8, 15], [3, 10]], GLASS); s.rect(7, 2, 3, 3, GLASS); s.rect(7, 0, 3, 2, CORK); }, level: 7, spark: [[4, 6], [4, 7]], crystal: true }
+  field_ward: { col: '#9a98e8', draw: s => { s.poly([[3, 5], [13, 5], [13, 10], [8, 15], [3, 10]], GLASS); s.rect(7, 2, 3, 3, GLASS); s.rect(7, 0, 3, 2, CORK); }, level: 7, spark: [[4, 6], [4, 7]], crystal: true },
+  /* Herbalism's late work draughts (owner, 21 Dec 2026) */
+  prospector_draught: { col: '#c8a05a', draw: s => { s.rect(3, 5, 10, 10, GLASS); s.erase(3, 5); s.erase(12, 5); s.rect(7, 3, 3, 2, GLASS); s.rect(6, 1, 5, 2, rp('#5a3a2a')); }, level: 7, spark: [[4, 7], [4, 8]], gold: [[13, 2]], pick: true },
+  angler_draught: { col: '#5aa8c8', draw: s => { s.poly([[8, 3], [12.6, 11], [11, 14.6], [5, 14.6], [3.4, 11]], GLASS); s.rect(7, 2, 3, 2, GLASS); s.rect(7, 0, 3, 2, CORK); }, level: 8, spark: [[6, 8], [5, 10]], hook: true },
+  woodsman_draught: { col: '#7a9a48', draw: s => { s.poly([[6, 5], [10, 5], [14, 14.6], [2, 14.6]], GLASS); s.rect(7, 3, 3, 2, GLASS); s.rect(6, 1, 5, 2, rp('#7a5a3a')); }, level: 8, spark: [[6, 7], [5, 9]], leaf: true },
+  hearth_draught: { col: '#d8783a', draw: s => { s.ell(8, 10, 5.4, 4.8, GLASS); s.rect(7, 3, 3, 3, GLASS); s.rect(6, 1, 5, 2, rp('#4a3024')); }, level: 7, spark: [[4, 8], [4, 9]], bub: [[7, 12], [9, 11]], ember: true },
+  wayfarer_draught: { col: '#8ab8e8', draw: s => { s.ell(8, 11, 4, 4, GLASS); s.rect(7, 2, 2, 6, GLASS); s.rect(7, 0, 2, 2, CORK); }, level: 8, spark: [[5, 9], [5, 10]], star: [8, 10] }
 };
 function potion(id) {
   const b = BOTTLE[id], liq = rp(b.col, { gl: .85 });
-  return layers(s => { b.draw(s); liquidIn(s, () => true, liq, b.level); if (b.leaf) { const g = rp('#5aa84a'); s.dot(7, 11, g); s.dot(8, 10, g); s.dot(9, 11, g); s.dot(8, 12, g); } if (b.crystal) { const q = rp('#f4f8ff', { gl: .95 }); s.poly([[8, 7.4], [9.6, 10], [8, 13], [6.4, 10]], q); } if (b.seal) { s.fix(9, 4, '#d84a3a'); s.fix(9, 5, '#b83a2a'); } },
+  return layers(s => { b.draw(s); liquidIn(s, () => true, liq, b.level); if (b.leaf) { const g = rp('#5aa84a'); s.dot(7, 11, g); s.dot(8, 10, g); s.dot(9, 11, g); s.dot(8, 12, g); } if (b.crystal) { const q = rp('#f4f8ff', { gl: .95 }); s.poly([[8, 7.4], [9.6, 10], [8, 13], [6.4, 10]], q); } if (b.seal) { s.fix(9, 4, '#d84a3a'); s.fix(9, 5, '#b83a2a'); } if (b.pick) { s.line(5, 13, 10, 8, null, '#6a4224'); s.line(9, 7, 11, 9, null, '#c8ccd4'); } if (b.hook) { s.fix(11, 3, '#d8d8d0'); s.fix(12, 4, '#d8d8d0'); s.fix(12, 5, '#b8bcc8'); s.fix(11, 6, '#b8bcc8'); } if (b.ember) { s.dot(8, 12, rp('#3a2420')); s.fix(8, 12, '#ffd24a'); } },
     glint(...b.spark.map(([x, y]) => [x, y, '#ffffff']), ...(b.bub || []).map(([x, y]) => [x, y, mix(b.col, '#ffffff', .6)]), ...(b.gold || []).map(([x, y]) => [x, y, '#ffe070']), ...(b.star ? [[b.star[0], b.star[1], '#fff6c0'], [b.star[0] + 1, b.star[1] + 1, '#e8d0ff'], [b.star[0] - 1, b.star[1] + 1, '#e8d0ff'], [b.star[0], b.star[1] + 2, '#e8d0ff']] : [])));
 }
 /* the two blends: a woven reed basket of bait balls, and a stoppered crock of trail scent with a paw on it */
@@ -54964,7 +54970,51 @@ const ART = {
     behind: s => { const t = rp('#e0cc98'); s.poly([[38, 20], [52, 24], [50, 32], [37, 28]], t); s.line(36, 20, 38, 22, rp('#8a6a3a')); },
     inside: s => { const h = rp('#6a9a3a'); for (const [x, y] of [[24, 54], [30, 56], [36, 55], [41, 52], [27, 51]]) rell(s, x, y, 3, 1.6, (x % 3) * .4, h); },
     shine: [[20, 40], [19, 42], [19, 44], [20, 46], [30, 14], [30, 16], [30, 18], [30, 20]],
-    fx: s => { for (const [x, y] of [[26, 44], [35, 46], [30, 49], [38, 42]]) s.fix(x, y, '#d8e8c0'); curve(s, [[41, 26], [48, 27]], '#8a6a3a'); s.fix(44, 29, '#4e8a3a'); s.fix(45, 28, '#4e8a3a'); } })
+    fx: s => { for (const [x, y] of [[26, 44], [35, 46], [30, 49], [38, 42]]) s.fix(x, y, '#d8e8c0'); curve(s, [[41, 26], [48, 27]], '#8a6a3a'); s.fix(44, 29, '#4e8a3a'); s.fix(45, 28, '#4e8a3a'); } }),
+  /* Herbalism's late work draughts (owner, 21 Dec 2026): each its own bottle and the work it helps drawn on it */
+  /* a prospector's draught: a square miner's flask of amber gold, a little pick tied across its front, a dark wax stopper */
+  prospector_draught: () => flask({ liq: '#c8a05a', level: 32, neck: [28, 36, 14, 24],
+    shape: (x, y) => { if (y < 24 || y > 58 || x < 17 || x > 47) return null; const cx = Math.min(x - 17, 47 - x), cy = Math.min(y - 24, 58 - y); if (cx < 3 && cy < 3 && cx + cy < 3) return null; return [(x - 32) / 15, (y - 41) / 17]; },
+    inner: (x, y) => x > 19 && x < 45 && y < 56,
+    stopper: s => { const w = rp('#5a3a2a'); s.rect(27, 7, 11, 7, w); E(s, 32, 7, 5, 1.6, w); },
+    inside: s => { const g = rp('#e8c878', { gl: .8 }); for (const [x, y] of [[24, 52], [36, 53], [41, 49]]) E(s, x, y, 1.6, 1.2, g); },
+    shine: [[20, 30], [20, 32], [20, 34], [20, 36], [29, 16], [29, 18], [29, 20]],
+    fx: s => { curve(s, [[25, 49], [39, 35]], '#8a5a30'); curve(s, [[26, 49], [40, 35]], '#6a4224'); curve(s, [[33, 31], [38, 33], [43, 39]], '#c8ccd4'); curve(s, [[34, 32], [38, 34], [42, 40]], '#8a909c');
+      curve(s, [[22, 38], [42, 44]], '#d8c4a0'); sparkle(s, 49, 22, '#ffe8a0', true); } }),
+  /* an angler's draught: a tall teardrop flask of sea blue, a small fish turning in it, a hook and line round the neck */
+  angler_draught: () => flask({ liq: '#5aa8c8', round: true, level: 30, neck: [29, 35, 8, 22],
+    shape: (x, y) => { if (y < 20 || y > 60) return null; const t = (y - 20) / 40, r = 3 + 14 * Math.sin(Math.PI * Math.min(1, .15 + t * .75)) ** .9; return Math.abs(x - 32) <= r ? [(x - 32) / 17, (y - 46) / 15] : null; },
+    inner: (x, y) => { const t = (y - 20) / 40, r = 1 + 14 * Math.sin(Math.PI * Math.min(1, .15 + t * .75)) ** .9; return y < 58 && Math.abs(x - 32) <= r; },
+    stopper: cork(29, 2, 7, 6, '#a87a4a'),
+    inside: s => { const f = rp('#e0a860'); E(s, 30, 47, 5, 2.4, f); s.poly([[34, 47], [39, 43], [38, 47], [39, 51]], f); s.fix(27, 46, '#3a2a24'); },
+    shine: [[21, 38], [20, 40], [20, 42], [21, 44], [30, 10], [30, 12], [30, 14]],
+    fx: s => { curve(s, [[36, 16], [44, 18], [48, 24], [48, 30]], '#d8d8d0'); curve(s, [[48, 30], [48, 34], [45, 36], [43, 33]], '#b8bcc8'); s.fix(43, 32, '#ffffff');
+      for (const [x, y] of [[26, 36], [34, 40], [38, 54]]) s.fix(x, y, '#c8ecff'); } }),
+  /* a woodsman's draught: a wide-bottomed green flask stoppered with a twist of bark, wood chips settled in it, a leaf */
+  woodsman_draught: () => flask({ liq: '#7a9a48', level: 36, neck: [28, 36, 12, 26],
+    shape: (x, y) => { if (y < 26 || y > 59) return null; const t = (y - 26) / 33, r = 5 + 15 * t; return Math.abs(x - 32) <= r ? [(x - 32) / (r + 1), (y - 46) / 14] : null; },
+    inner: (x, y) => { const t = (y - 26) / 33, r = 3 + 15 * t; return y < 57 && Math.abs(x - 32) <= r; },
+    stopper: s => { const b = rp('#7a5a3a'); s.rect(27, 5, 11, 8, b); for (const y of [7, 10]) s.line(27, y, 37, y, null, '#5a3a24'); },
+    inside: s => { const w = rp('#d8b078'); for (const [x, y, a] of [[22, 54, .3], [31, 55, -.4], [40, 53, .6], [35, 51, 0]]) rell(s, x, y, 2.6, 1, a, w); },
+    shine: [[24, 34], [22, 38], [21, 40], [19, 44], [29, 14], [29, 16], [29, 18], [29, 20]],
+    fx: s => { leaf(s, 40, 8, -.5, 12, 3, rp('#5a9a3a')); for (const [x, y] of [[30, 44], [36, 41], [27, 48]]) s.fix(x, y, '#c8dca0'); } }),
+  /* a hearth draught: a round-bellied flask of ember orange with a coal glowing in it, a dark wood stopper, heat rising */
+  hearth_draught: () => flask({ liq: '#d8783a', lgl: .9, round: true, level: 34, neck: [28, 36, 14, 28],
+    shape: roundShape(32, 46, 17, 14, 28, 36, 28), inner: innerE(32, 46, 17, 14),
+    stopper: s => { const w = rp('#4a3024'); s.rect(27, 8, 11, 7, w); E(s, 32, 8, 5, 1.4, w); s.fix(32, 6, '#8a6a4a'); },
+    inside: s => { const c = rp('#3a2420'); E(s, 32, 52, 5, 3, c); for (const [x, y] of [[30, 51], [33, 52], [35, 51]]) s.fix(x, y, '#ffd24a'); },
+    shine: [[19, 40], [18, 42], [18, 44], [19, 46], [29, 16], [29, 18], [29, 20]],
+    fx: s => { for (const [x0, ph] of [[24, 0], [32, 1.2], [40, 2.2]]) for (let i = 0; i < 6; i++) s.fix(x0 + Math.round(Math.sin(i / 1.4 + ph)), 6 - i + (x0 === 32 ? -2 : 4), i < 3 ? '#ffb070' : '#f0d0a0');
+      for (const [x, y] of [[26, 42], [38, 40], [35, 46]]) s.fix(x, y, '#ffe0a0'); sparkle(s, 50, 32, '#ffd890'); } }),
+  /* a wayfarer's draught: a slim long-necked flask of sky blue on a leather strap, a compass star painted on it */
+  wayfarer_draught: () => flask({ liq: '#8ab8e8', lgl: .8, round: true, level: 30, neck: [29, 35, 6, 26],
+    shape: roundShape(32, 46, 13, 15, 29, 35, 26), inner: innerE(32, 46, 13, 15),
+    stopper: cork(29, 0, 7, 6, '#c8a070'),
+    behind: s => { const l = rp('#8a5a34'); s.poly([[14, 30], [18, 28], [50, 58], [46, 60]], l); },
+    shine: [[22, 40], [21, 42], [21, 44], [22, 46], [30, 10], [30, 12], [30, 14], [30, 16]],
+    fx: s => { const c = '#f4f0e0'; curve(s, [[32, 38], [32, 54]], c); curve(s, [[24, 46], [40, 46]], c); for (const [x, y] of [[30, 44], [34, 44], [30, 48], [34, 48]]) s.fix(x, y, '#d8e8ff'); s.fix(32, 38, '#d84a3a'); s.fix(32, 37, '#d84a3a');
+      sparkle(s, 48, 20, '#e0ecff', true); } })
+
 };
 for (const id of Object.keys(ART)) A.ITEM_BIG[id] = ART[id];
 A.ITEM_BIG_farm = Object.keys(ART);
@@ -61619,6 +61669,40 @@ if(U.V.recipes){const explorer=U.V.exploration,herbs=U.V.brewery;U.DO.crossview=
  const focus=U.focusTask;U.focusTask=(page,id,...rest)=>{const r=D.RECIPES[id];if(r?.town)U.routeSource={kind:'recipe',id,page,skill:r.skill,town:r.town,name:r.name};if(r){U.selectRecipeWorkspace(r.skill);if(r.skill==='herbalism')U.taskChoice.herbalism=id;}return focus(page,id,...rest);};
  const enchant=U.V.enchanting;U.V.enchanting=()=>{const h=enchant();if(!Q.skillUnlocked('enchanting'))return h;const runes=U.tab['cross:enchanting']==='inscribe',tabs=`<nav class="btnrow cross-tabs"><button class="btn ${!runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="equipment">${ico('shield')}Equipment</button><button class="btn ${runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="inscribe">${ico('gem')}Gems &amp; infusions</button></nav>`;if(runes)return tabs+U.V.recipes('enchanting');return tabs+h;};U.DO.refitenchant=(a,b)=>{if(Q.refitEnchantment(a,b))U.render(false);};
 }
+})();
+
+</script>
+<script>
+/* Herbalism's late draughts (owner, 21 Dec 2026, polish sweep decision 22: "Work draughts", "Late crops + another
+   skill"). Five brews from Herbalism 60 to 95, each helping one kind of work for 20 minutes and nothing in a fight, so
+   the boss gates stay as tuned. Each is two of a late crop and one late material from another skill. Their effects
+   reach the game only through DQ.dblChance, DQ.extraSpeed and DQ.burnChance, so leaving this file out leaves Herbalism
+   ending at 52 and everything else whole. */
+(() => {
+const DQ = window.DQ, D = DQ.data, Q = DQ;
+D.HERB_DRAUGHTS = [
+  { id: 'prospector_draught', name: 'Prospector’s draught', ic: 'bottle', col: '#c8a05a', lvl: 60, buff: 'oreDouble', mult: 1.08, xp: 150,
+    in: { crop_goldleaf: 2, ore_moonstone: 1 }, text: 'Chance of an extra ore +8% while Mining, for 20 minutes' },
+  { id: 'angler_draught', name: 'Angler’s draught', ic: 'bottle', col: '#5aa8c8', lvl: 70, buff: 'catchDouble', mult: 1.08, xp: 185,
+    in: { crop_moonmelon: 2, raw_monkfish: 1 }, text: 'Chance of an extra catch +8% while Fishing, for 20 minutes' },
+  { id: 'woodsman_draught', name: 'Woodsman’s draught', ic: 'bottle', col: '#7a9a48', lvl: 80, buff: 'chopSpeed', mult: 1.08, xp: 220,
+    in: { crop_starfruit: 2, log_magic: 1 }, text: 'You chop 8% faster, for 20 minutes' },
+  { id: 'hearth_draught', name: 'Hearth draught', ic: 'bottle', col: '#d8783a', lvl: 88, buff: 'burnGuard', mult: .5, xp: 255,
+    in: { crop_starfruit: 2, log_cinderbark: 1 }, text: 'Food burns half as often, for 20 minutes' },
+  { id: 'wayfarer_draught', name: 'Wayfarer’s draught', ic: 'bottle', col: '#8ab8e8', lvl: 95, buff: 'roadSpeed', mult: 1.1, xp: 290,
+    in: { crop_moonmelon: 2, ore_skyglass: 1 }, text: 'Voyages and surveys go 10% faster, for 20 minutes' }
+];
+for (const d of D.HERB_DRAUGHTS) {
+  D.ITEMS[d.id] = { id: d.id, name: d.name, ic: d.ic, col: d.col, type: 'potion', val: 1, crossArt: true,
+    drink: { buff: d.buff, mult: d.mult, mins: 20, name: d.name, text: d.text } };
+  const r = { id: 'brew_' + d.id, skill: 'herbalism', lvl: d.lvl, in: d.in, out: { [d.id]: 2 }, name: d.name, tab: 'Work draughts',
+    xp: d.xp, t: 4500, ev: 'brew', cross: true };
+  D.RECIPES[r.id] = r; (D.RLIST.herbalism = D.RLIST.herbalism || []).push(r);
+}
+const B = t => Math.max(0, (Q.buffMult ? Q.buffMult(t) : 1) - 1);
+const dbl0 = Q.dblChance; Q.dblChance = sk => (dbl0 ? dbl0(sk) : 0) + (sk === 'mining' ? B('oreDouble') : sk === 'fishing' ? B('catchDouble') : 0);
+const sp0 = Q.extraSpeed; Q.extraSpeed = sk => (sp0 ? sp0(sk) : 0) + (sk === 'woodcutting' ? B('chopSpeed') : sk === 'sailing' || sk === 'exploration' ? B('roadSpeed') : 0);
+const burn0 = Q.burnChance; if (burn0) Q.burnChance = r => burn0(r) * (Q.buffMult ? Q.buffMult('burnGuard') : 1);
 })();
 
 </script>

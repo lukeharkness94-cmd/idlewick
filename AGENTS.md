@@ -1063,7 +1063,10 @@ dated line to the history file.
   gathering skill reaches 99 in about 150 to 250 hours of its best action (woodcutting about 140). Late trees give up
   to 35% less XP and late ores up to 25% more to keep the skills together. Hero level keeps the classic table, and a
   post-99 mastery rank keeps its old size (about 7M XP). A new late spot or recipe is sized so its skill stays in that
-  band (hours measured on its best action, without tools or perks).
+  band (hours measured on its best action, without tools or perks). Herbalism's late recipes are five work draughts (owner, 21 Dec 2026: "Work draughts", "Late crops + another
+  skill"; `js/herb_draughts.js`): Prospector's, Angler's, Woodsman's, Hearth and Wayfarer's at Herbalism 60, 70, 80, 88
+  and 95, each two of a late crop and one late material from another skill, each helping one kind of work for 20
+  minutes (double ore, double catch, chopping speed, half the burn chance, voyages and surveys) and nothing in a fight.
 - **The late gates follow the curve** (owner, 21 Dec 2026, polish sweep decision 28: "65 / 80 / 90 / 97", "Lower them
   with the gate"): Morwenna's gate is combat 65, Pyrrhax's 80, Zephyrion's 90 and the Hollow King's 97, about 19, 50,
   78 and 106 hours along a focused combat skill on the new curve. The towns they open come down with them: Skyreach's

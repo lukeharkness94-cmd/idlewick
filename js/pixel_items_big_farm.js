@@ -611,7 +611,51 @@ const ART = {
     behind: s => { const t = rp('#e0cc98'); s.poly([[38, 20], [52, 24], [50, 32], [37, 28]], t); s.line(36, 20, 38, 22, rp('#8a6a3a')); },
     inside: s => { const h = rp('#6a9a3a'); for (const [x, y] of [[24, 54], [30, 56], [36, 55], [41, 52], [27, 51]]) rell(s, x, y, 3, 1.6, (x % 3) * .4, h); },
     shine: [[20, 40], [19, 42], [19, 44], [20, 46], [30, 14], [30, 16], [30, 18], [30, 20]],
-    fx: s => { for (const [x, y] of [[26, 44], [35, 46], [30, 49], [38, 42]]) s.fix(x, y, '#d8e8c0'); curve(s, [[41, 26], [48, 27]], '#8a6a3a'); s.fix(44, 29, '#4e8a3a'); s.fix(45, 28, '#4e8a3a'); } })
+    fx: s => { for (const [x, y] of [[26, 44], [35, 46], [30, 49], [38, 42]]) s.fix(x, y, '#d8e8c0'); curve(s, [[41, 26], [48, 27]], '#8a6a3a'); s.fix(44, 29, '#4e8a3a'); s.fix(45, 28, '#4e8a3a'); } }),
+  /* Herbalism's late work draughts (owner, 21 Dec 2026): each its own bottle and the work it helps drawn on it */
+  /* a prospector's draught: a square miner's flask of amber gold, a little pick tied across its front, a dark wax stopper */
+  prospector_draught: () => flask({ liq: '#c8a05a', level: 32, neck: [28, 36, 14, 24],
+    shape: (x, y) => { if (y < 24 || y > 58 || x < 17 || x > 47) return null; const cx = Math.min(x - 17, 47 - x), cy = Math.min(y - 24, 58 - y); if (cx < 3 && cy < 3 && cx + cy < 3) return null; return [(x - 32) / 15, (y - 41) / 17]; },
+    inner: (x, y) => x > 19 && x < 45 && y < 56,
+    stopper: s => { const w = rp('#5a3a2a'); s.rect(27, 7, 11, 7, w); E(s, 32, 7, 5, 1.6, w); },
+    inside: s => { const g = rp('#e8c878', { gl: .8 }); for (const [x, y] of [[24, 52], [36, 53], [41, 49]]) E(s, x, y, 1.6, 1.2, g); },
+    shine: [[20, 30], [20, 32], [20, 34], [20, 36], [29, 16], [29, 18], [29, 20]],
+    fx: s => { curve(s, [[25, 49], [39, 35]], '#8a5a30'); curve(s, [[26, 49], [40, 35]], '#6a4224'); curve(s, [[33, 31], [38, 33], [43, 39]], '#c8ccd4'); curve(s, [[34, 32], [38, 34], [42, 40]], '#8a909c');
+      curve(s, [[22, 38], [42, 44]], '#d8c4a0'); sparkle(s, 49, 22, '#ffe8a0', true); } }),
+  /* an angler's draught: a tall teardrop flask of sea blue, a small fish turning in it, a hook and line round the neck */
+  angler_draught: () => flask({ liq: '#5aa8c8', round: true, level: 30, neck: [29, 35, 8, 22],
+    shape: (x, y) => { if (y < 20 || y > 60) return null; const t = (y - 20) / 40, r = 3 + 14 * Math.sin(Math.PI * Math.min(1, .15 + t * .75)) ** .9; return Math.abs(x - 32) <= r ? [(x - 32) / 17, (y - 46) / 15] : null; },
+    inner: (x, y) => { const t = (y - 20) / 40, r = 1 + 14 * Math.sin(Math.PI * Math.min(1, .15 + t * .75)) ** .9; return y < 58 && Math.abs(x - 32) <= r; },
+    stopper: cork(29, 2, 7, 6, '#a87a4a'),
+    inside: s => { const f = rp('#e0a860'); E(s, 30, 47, 5, 2.4, f); s.poly([[34, 47], [39, 43], [38, 47], [39, 51]], f); s.fix(27, 46, '#3a2a24'); },
+    shine: [[21, 38], [20, 40], [20, 42], [21, 44], [30, 10], [30, 12], [30, 14]],
+    fx: s => { curve(s, [[36, 16], [44, 18], [48, 24], [48, 30]], '#d8d8d0'); curve(s, [[48, 30], [48, 34], [45, 36], [43, 33]], '#b8bcc8'); s.fix(43, 32, '#ffffff');
+      for (const [x, y] of [[26, 36], [34, 40], [38, 54]]) s.fix(x, y, '#c8ecff'); } }),
+  /* a woodsman's draught: a wide-bottomed green flask stoppered with a twist of bark, wood chips settled in it, a leaf */
+  woodsman_draught: () => flask({ liq: '#7a9a48', level: 36, neck: [28, 36, 12, 26],
+    shape: (x, y) => { if (y < 26 || y > 59) return null; const t = (y - 26) / 33, r = 5 + 15 * t; return Math.abs(x - 32) <= r ? [(x - 32) / (r + 1), (y - 46) / 14] : null; },
+    inner: (x, y) => { const t = (y - 26) / 33, r = 3 + 15 * t; return y < 57 && Math.abs(x - 32) <= r; },
+    stopper: s => { const b = rp('#7a5a3a'); s.rect(27, 5, 11, 8, b); for (const y of [7, 10]) s.line(27, y, 37, y, null, '#5a3a24'); },
+    inside: s => { const w = rp('#d8b078'); for (const [x, y, a] of [[22, 54, .3], [31, 55, -.4], [40, 53, .6], [35, 51, 0]]) rell(s, x, y, 2.6, 1, a, w); },
+    shine: [[24, 34], [22, 38], [21, 40], [19, 44], [29, 14], [29, 16], [29, 18], [29, 20]],
+    fx: s => { leaf(s, 40, 8, -.5, 12, 3, rp('#5a9a3a')); for (const [x, y] of [[30, 44], [36, 41], [27, 48]]) s.fix(x, y, '#c8dca0'); } }),
+  /* a hearth draught: a round-bellied flask of ember orange with a coal glowing in it, a dark wood stopper, heat rising */
+  hearth_draught: () => flask({ liq: '#d8783a', lgl: .9, round: true, level: 34, neck: [28, 36, 14, 28],
+    shape: roundShape(32, 46, 17, 14, 28, 36, 28), inner: innerE(32, 46, 17, 14),
+    stopper: s => { const w = rp('#4a3024'); s.rect(27, 8, 11, 7, w); E(s, 32, 8, 5, 1.4, w); s.fix(32, 6, '#8a6a4a'); },
+    inside: s => { const c = rp('#3a2420'); E(s, 32, 52, 5, 3, c); for (const [x, y] of [[30, 51], [33, 52], [35, 51]]) s.fix(x, y, '#ffd24a'); },
+    shine: [[19, 40], [18, 42], [18, 44], [19, 46], [29, 16], [29, 18], [29, 20]],
+    fx: s => { for (const [x0, ph] of [[24, 0], [32, 1.2], [40, 2.2]]) for (let i = 0; i < 6; i++) s.fix(x0 + Math.round(Math.sin(i / 1.4 + ph)), 6 - i + (x0 === 32 ? -2 : 4), i < 3 ? '#ffb070' : '#f0d0a0');
+      for (const [x, y] of [[26, 42], [38, 40], [35, 46]]) s.fix(x, y, '#ffe0a0'); sparkle(s, 50, 32, '#ffd890'); } }),
+  /* a wayfarer's draught: a slim long-necked flask of sky blue on a leather strap, a compass star painted on it */
+  wayfarer_draught: () => flask({ liq: '#8ab8e8', lgl: .8, round: true, level: 30, neck: [29, 35, 6, 26],
+    shape: roundShape(32, 46, 13, 15, 29, 35, 26), inner: innerE(32, 46, 13, 15),
+    stopper: cork(29, 0, 7, 6, '#c8a070'),
+    behind: s => { const l = rp('#8a5a34'); s.poly([[14, 30], [18, 28], [50, 58], [46, 60]], l); },
+    shine: [[22, 40], [21, 42], [21, 44], [22, 46], [30, 10], [30, 12], [30, 14], [30, 16]],
+    fx: s => { const c = '#f4f0e0'; curve(s, [[32, 38], [32, 54]], c); curve(s, [[24, 46], [40, 46]], c); for (const [x, y] of [[30, 44], [34, 44], [30, 48], [34, 48]]) s.fix(x, y, '#d8e8ff'); s.fix(32, 38, '#d84a3a'); s.fix(32, 37, '#d84a3a');
+      sparkle(s, 48, 20, '#e0ecff', true); } })
+
 };
 for (const id of Object.keys(ART)) A.ITEM_BIG[id] = ART[id];
 A.ITEM_BIG_farm = Object.keys(ART);

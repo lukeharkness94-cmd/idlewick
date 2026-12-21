@@ -234,5 +234,5 @@ Step 7, decision 22 (21 Dec 2026; owner's answers: smooth taper, even out outlie
 sims): above 60 the XP multiplier eases by 5% a level, so each level still costs about 5% more than the last. Hours to
 99 on a skill's best action (no tools or perks), before → after: fishing 752 → 200, mining 995 → 234, thieving 715 →
 191, woodcutting 362 → 140, carpentry 512 → 144, cooking 242 → 71. Late trees lost up to 35% XP and late ores gained up
-to 25%. Herbalism (1,250 → 322) has no brew between 52 and 99, so it needs content, polled separately. Post-99
+to 25%. Herbalism (1,250 → 322) has no brew between 52 and 99, so it got five work draughts at 60 to 95 (21 Dec 2026), bringing it to about 172 hours. Post-99
 mastery ranks keep their old 7M XP. Decision 28 (gates) follows with the boss sims.
