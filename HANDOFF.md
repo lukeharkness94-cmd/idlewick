@@ -132,6 +132,9 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
   `tests/skill-tastes.cjs`), one late-game step and three goals on Home once every boss is beaten (`js/late_goals.js`),
   daily errands that grow with the skill (`DQ.dailySize`) and gathering pages that open on the last pick, else the best
   (`S.lastPick`; `tests/late-goals.cjs` covers the three).
+  All five steps are on main (2aab6a2), checked with `tests/regression.cjs` and the tests for the systems each touched;
+  the whole suite has not been run since ef6f232. Timing-flaky, to steady when next touched: `ux-roles`, `polish-calm`,
+  `world-life`, `combat-backtoback`, `player-feedback-ui`.
 - 21 Dec (polish sweep) — All seven steps and 31 decisions of `docs/polish-sweep-2026-12-19.md` are built and on main:
   the XP taper and late gates, work draughts, guilds, house and town improvements, Masterwork II and III, the Museum as
   the one collection, the Notice board, the Bell Raids, house safes, field charts, island materials, the forge's Finish
