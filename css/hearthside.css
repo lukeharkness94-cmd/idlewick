@@ -32,7 +32,6 @@ small{color:var(--mute);font-size:var(--fs-tag)}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a3a41;border-radius:9px;border:2px solid var(--ground)}::-webkit-scrollbar-track{background:transparent}
 
 #app{display:grid;grid-template-columns:208px minmax(0,1fr);gap:22px;min-height:100%;padding-block:14px;max-width:860px;margin:0 auto}
-.rail{position:sticky;top:14px;align-self:start;max-height:calc(var(--vh100,100dvh) - 28px);overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding-right:4px}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 10px 12px}
 .brand svg{width:30px;height:30px;color:var(--brass);flex:none}
 .brand b{font:var(--fw-strong) var(--fs-h3)/var(--lh-tight) var(--f-display);letter-spacing:var(--ls-caps)}
@@ -48,8 +47,6 @@ small{color:var(--mute);font-size:var(--fs-tag)}
 .nav .badge{margin-left:auto;font:var(--fw-strong) var(--fs-tag) var(--f-mono);background:var(--brass);color:#1a1405;border-radius:99px;padding:1px 7px;display:none}
 .nav .badge.show{display:inline-block;animation:pop var(--t-moment) var(--ease-settle)}
 
-
-
 main{min-width:0;display:flex;flex-direction:column;gap:14px}
 .panel{background:linear-gradient(180deg,#18232a,#131b20);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0;box-shadow:inset 0 1px 0 #ffffff0a,0 10px 28px -16px #000d}
 .fancy{position:relative}
@@ -62,13 +59,9 @@ main{min-width:0;display:flex;flex-direction:column;gap:14px}
 .col{display:flex;flex-direction:column;gap:14px;min-width:0}
 .view{display:flex;flex-direction:column;gap:14px}
 
-
 .hud{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:8px 16px;background:#141c21f0;backdrop-filter:blur(8px)}
 
-
-
 .portrait{display:block;border-radius:50%;flex:none}
-
 
 .stat{display:flex;flex-direction:column;gap:0}
 .stat .v{font:var(--fw-strong) var(--fs-h3) var(--f-mono)}
@@ -77,13 +70,6 @@ main{min-width:0;display:flex;flex-direction:column;gap:14px}
 .hp .row{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--fs-tag)}
 .hp .bar{height:9px}.hp .bar i{background:linear-gradient(90deg,#c9456c,#f0607a)}
 .hp.low .bar{animation:warn 1s infinite}
-
-
-
-
-
-
-
 
 .iconb{width:34px;height:34px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;color:var(--brass);transition:border-color var(--t-base) var(--ease-settle),transform var(--t-fast) var(--ease-glide)}
 .iconb:hover{border-color:var(--brass)}
@@ -134,18 +120,10 @@ textarea{width:100%;background:var(--ground);border:1px solid var(--line2);borde
 
 /* Overview */
 
-
-
-
-
-
 .sh-line{display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-tag);color:var(--mute);flex-wrap:wrap}
 
 .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scene.fog{position:static;height:170px;display:grid;place-items:center;background:#0b1013;color:var(--mute);font-size:var(--fs-hero)}
-
-
-
 
 .sgroup+.sgroup{margin-top:14px}.sgroup .k{margin-bottom:8px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -169,11 +147,6 @@ textarea{width:100%;background:var(--ground);border:1px solid var(--line2);borde
 .ring .mid{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--fs-display);color:var(--c,var(--brass))}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 
-
-
-
-
-
 .qrow{display:grid;gap:5px;padding:9px 0;border-top:1px solid var(--line)}
 .qrow:first-of-type{border-top:0;padding-top:0}
 .qrow .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
@@ -184,8 +157,6 @@ textarea{width:100%;background:var(--ground);border:1px solid var(--line2);borde
 .log li time{font:var(--fs-tag) var(--f-mono);color:var(--mute);padding-top:3px}
 .log li.good{color:var(--good)}.log li.bad{color:var(--bad)}.log li.quest{color:var(--brass-hi)}
 .chart{width:100%;height:auto;display:block}.chart text{fill:var(--mute);font:var(--fs-tag) var(--f-mono)}.chart .gl{stroke:#ffffff10;stroke-width:1}
-
-
 
 /* Skill pages */
 .skillhero{display:grid;grid-template-columns:auto 1fr auto;gap:6px 18px;align-items:center}
@@ -427,7 +398,6 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .hud-pet{background:none;border:0;padding:0;margin-left:-14px;margin-right:-4px;align-self:flex-end}
 .hud-pet.hop{animation:hop var(--t-slow) var(--ease-settle)}.hud-pet.hud-pet2{margin-left:-6px}
 
-
 .offline-note{margin:12px 0 0;font-size:var(--fs-meta);color:#a9d4ff;display:flex;gap:8px;align-items:flex-start}
 .homestats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .homestats div{display:grid;grid-template-columns:auto 1fr;gap:0 8px;align-items:center;padding:8px 10px;background:var(--ground);border:1px solid var(--line);border-radius:9px}
@@ -489,7 +459,6 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .qgrid{align-items:start}
 .hud{gap:8px 16px}
 
-
 .hud{flex-wrap:nowrap}.hp{flex:1 1 120px;min-width:110px}.town-chip span{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ---------- Pixel interface ---------- */
@@ -532,7 +501,6 @@ svg.pxmap{image-rendering:pixelated;background:#123440}
 .bobsvg{animation:bob 1.6s ease-in-out infinite}
 @keyframes blink{50%{opacity:.35}}
 /* Plans, queue, decisions, builds */
-
 
 .plan-cur{display:flex;flex-direction:column;gap:8px}
 .plan-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.plan-row>.k{width:44px}
@@ -631,9 +599,6 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 
 /* ================= Shell v2: hubs, tabs, top bar, Up next ================= */
 #app{grid-template-columns:92px minmax(0,1fr);gap:18px}
-.rail{gap:6px;align-items:stretch;padding-right:0}
-.rail .brand{flex-direction:column;gap:4px;padding:4px 0 14px;text-align:center}
-.rail .brand b{font-size:var(--fs-meta)}
 .hub{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:0;border-radius:12px;background:none;color:var(--mute);font:var(--fw-strong) var(--fs-tag) var(--f-body);transition:background var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle),transform var(--t-fast) var(--ease-glide)}
 .hub:hover{background:var(--panel);color:var(--ink)}
 .hub .ic{color:var(--mute)}.hub.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}.hub.on .ic{color:var(--brass-hi)}
@@ -654,14 +619,6 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .h-hero{position:relative;background:none;border:0;padding:0;flex:none}
 .h-lv{position:absolute;right:-4px;bottom:-4px;min-width:20px;height:20px;padding:0 4px;border-radius:99px;background:var(--brass);color:#1b1405;font-size:var(--fs-tag);font-weight:var(--fw-strong);display:grid;place-items:center;border:2px solid var(--panel)}
 .h-name{display:flex;flex-direction:column;gap:3px;width:170px;flex:none}.h-name b{font:var(--fw-strong) var(--fs-body) var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.h-name .bar{height:5px}.h-name small{font-size:var(--fs-tag);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.h-task{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 6px;border-radius:12px;background:var(--ground);border:1px solid color-mix(in srgb,var(--c,#d8a64a) 40%,var(--line))}
-.h-task.idle{border-color:var(--line)}
-.h-tic{width:44px;height:44px;flex:none;border-radius:10px;display:grid;place-items:center;color:var(--c,var(--mute));background:color-mix(in srgb,var(--c,#888) 14%,transparent)}
-.h-tic img.px24{width:48px;height:48px}
-.h-tb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;background:none;border:0;padding:0;text-align:left;color:var(--ink)}
-.h-tb b{font-size:var(--fs-label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.h-tb small{font-size:var(--fs-tag);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.h-tb small b{font-size:var(--fs-tag);color:var(--c)}
-.h-tb .bar{height:5px}.h-tb .bar i{background:var(--c)}
-.h-stop{flex:none;width:34px;height:34px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);color:var(--mute);display:grid;place-items:center}.h-stop:hover{color:#fff;background:var(--bad);border-color:var(--bad)}
 .h-stats{display:flex;flex-direction:column;gap:5px;width:150px;flex:none}
 .h-coin{display:flex;align-items:center;gap:6px;color:var(--brass-hi)}.h-coin b{font-size:var(--fs-body)}
 .h-hp{min-width:0;flex:none}.h-hp .bar{height:8px}.h-hp small{font-size:var(--fs-tag)}
@@ -700,9 +657,6 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .skrow.locked{opacity:.5}.skrow.locked .ic{color:var(--mute)}.skrow small{grid-column:3/5;text-align:right;color:var(--mute)}
 
 /* Backpack chip + full banner */
-.packchip{display:flex;align-items:center;gap:5px;height:34px;padding:0 10px;border-radius:17px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-size:var(--fs-tag);transition:border-color var(--t-base) var(--ease-settle)}
-.packchip:hover{border-color:var(--brass)}.packchip .ic{width:18px;height:18px}
-.packchip.near{border-color:#e5b04a;color:#e5b04a}.packchip.full{border-color:#e2574c;color:#ff9b90;background:rgba(226,87,76,.12)}
 /* The queue arrow only reacts while it is actually visible (hover), so stray clicks never queue things */
 .qadd{pointer-events:none}.card:hover .qadd{pointer-events:auto}
 @media (hover:none){.qadd{pointer-events:auto}}
@@ -786,13 +740,8 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .subnav.fade-l.fade-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
 
 /* Top bar task block: title + live facts, bar, details + quest cue */
-.h-t1,.h-t3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
-.h-t1 b{flex:1;min-width:0}
-.h-meta{display:flex;gap:12px;flex:none;font:var(--fw-strong) var(--fs-tag) var(--f-body);color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
-.h-meta span:first-child:not([hidden]){color:var(--c,var(--mute))}
-.h-t3 small{flex:1;min-width:0}
 .hq{flex:none;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--fw-strong) var(--fs-tag) var(--f-body);letter-spacing:0;padding:1px 9px;border-radius:99px;border:1px solid var(--brass);color:var(--brass-hi);background:rgba(216,166,74,.12)}
-.hq[hidden],.qline[hidden],.h-meta [hidden]{display:none}
+.hq[hidden],.qline[hidden]{display:none}
 .hq.bump{animation:qbump 1s var(--ease-settle)}
 @keyframes qbump{0%{box-shadow:0 0 0 0 rgba(243,213,138,.9);transform:scale(1.12)}60%{box-shadow:0 0 0 9px rgba(243,213,138,0)}100%{transform:scale(1)}}
 .qline{display:block;margin-top:2px;color:var(--brass-hi)!important;font-weight:var(--fw-strong);font-size:var(--fs-tag)}
@@ -813,7 +762,6 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .fig-mark.dim{border-color:var(--line2);background:none;color:var(--mute);font-weight:var(--fw-strong)}
 .fig-hint{max-width:300px;text-align:center;line-height:var(--lh-body)}
 .sharecard{width:100%;height:auto;border-radius:12px;display:block;background:#0d1215}
-
 
 /* Item details: always near the item. On phones they open as a sheet above the tab bar. */
 .slot{touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -897,7 +845,6 @@ h2{font-size:var(--fs-h2)}h3{font-size:var(--fs-read)}
 .gdrop{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 10px;align-items:center;padding:4px 0}.gdrop small{color:var(--dim)}.gdrop .gmark{font-size:var(--fs-tag);color:var(--dim)}.gdrop.got .gmark{color:var(--good)}
 .legend{font-style:italic;line-height:var(--lh-read);border-left:3px solid var(--brass);padding-left:12px;color:var(--ink)}
 .gstars{margin:10px 0 0}.flavour{margin:8px 0 0;font-style:italic;color:var(--dim)}.flav{font-style:italic;color:#d9cfae;margin:3px 0}
-
 
 /* Research */
 .aslots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
@@ -983,22 +930,19 @@ h2{font-size:var(--fs-h2)}h3{font-size:var(--fs-read)}
   .dk.locked{opacity:.5}.dk.locked .ic{color:var(--mute)}
   .dk-live{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 var(--good);animation:ping 2s infinite}
   /* the skills hub no longer needs its own tab strip or rail button here: the menu does that job */
-  .rail .hub[data-a="skills"]{display:none}
   .subnav.skills{display:none}
 /* phones: no sideways scrolling anywhere in the tab strips. Skills become a grid, other tabs wrap. */
-
 
 /* Destinations use the same surfaces and controls in either theme. */
 .journey { border-left: 4px solid var(--brass); }
 .destination-choices,.project-grid{ display: flex; flex-wrap: wrap; gap: 10px; }
 .destination-choices { margin: 12px 0; }
 .destination-choices .chip { white-space: normal; min-height: 44px; }
-.journey p,.town-project p,.return-plan p{ margin: 12px 0; }
+.journey p,.town-project p{ margin: 12px 0; }
 .journey details { margin-top: 14px; }
 .town-project { flex: 1 1 240px; min-width: 0; padding: 12px 0; }
 .town-projects .scene { position: static; inset: auto; display: block; width: 100%; height: 150px; object-fit: cover; border-radius: 8px; }
-.return-plan { margin-bottom: 18px; }
-.save-health { position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 500; padding: 16px; background: var(--panel, #19252d); color: var(--ink); border: 2px solid #d8a64a; max-height: calc(var(--vh,1vh)*40); overflow: auto; }
+.save-health { position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 500; padding: 16px; background: var(--panel, #19252d); color: var(--ink); border: 2px solid var(--danger); max-height: calc(var(--vh,1vh)*40); overflow: auto; }
 .save-health[hidden] { display: none; }
 button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{ outline: 3px solid #63b8e8; outline-offset: 3px; }
 .avatar.idle { opacity: 1; color: var(--ink); background: var(--panel2); }
@@ -1063,8 +1007,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 /* One compact navigation column leaves the working area to the game. */
   #app { grid-template-columns: 156px minmax(0, 1fr); gap: 16px; max-width: 1920px; }
   .sidebar { position: sticky; top: 12px; align-self: start; max-height: calc(var(--vh100,100dvh) - 24px); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; }
-  .sidebar .rail,.sidebar .dock{ position: static; max-height: none; overflow: visible; padding: 0; }
-  .sidebar .rail { gap: 3px; }
+  .sidebar .dock{ position: static; max-height: none; overflow: visible; padding: 0; }
   .sidebar .brand { padding: 4px 8px 8px; }
   .sidebar .brand b { font-size: var(--fs-body); }
   .sidebar .brand .ic { width: 22px; height: 22px; }
@@ -1123,7 +1066,7 @@ body[data-page="quests"] .quest.ready { animation:none; }
   .task-panel .task-controls { max-width: 800px; }
 
 /* Related controls share a row on wide screens; phones show one working panel. */
-  .sidebar .rail,.sidebar .dock{ width: 100%; align-self: stretch; }
+  .sidebar .dock{ width: 100%; align-self: stretch; }
   .sidebar .brand { flex-direction: row; justify-content: flex-start; padding-left: 10px; }
   .sidebar .hubdot { position: static; margin-left: auto; flex: none; }
   .sidebar .hubdot.num { padding: 0 5px; }
@@ -1236,7 +1179,6 @@ body[data-page="quests"] .quest.ready { animation:none; }
 .skill-unlock{position:relative;min-height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;isolation:isolate}.skill-unlock>*:not(.unlock-rays){position:relative;z-index:2}.skill-unlock h2{font-size:var(--fs-hero);margin:10px 0 4px;color:var(--ink)}.skill-unlock p{max-width:520px;font-size:var(--fs-read);color:var(--mute)}.unlock-emblem{width:154px;height:154px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,var(--panel) 38%,color-mix(in srgb,var(--c) 34%,transparent) 40%,transparent 70%);filter:drop-shadow(0 10px 18px color-mix(in srgb,var(--c) 35%,transparent))}.unlock-emblem img{width:128px;height:128px;image-rendering:pixelated}.unlock-ribbon{padding:6px 22px;margin-top:10px;background:var(--cream);color:#241b13;font-family:var(--f-display);font-size:var(--fs-h3);font-weight:var(--fw-strong);clip-path:polygon(4% 0,96% 3%,100% 45%,96% 100%,4% 96%,0 55%)}.unlock-rays{position:absolute;z-index:0;width:520px;height:520px;border-radius:50%;background:repeating-conic-gradient(from 8deg,color-mix(in srgb,var(--c) 66%,transparent) 0 9deg,transparent 9deg 23deg);opacity:.7;animation:unlock-spin 22s linear infinite}.unlock-rays:after{content:"";position:absolute;inset:25%;border-radius:50%;background:color-mix(in srgb,var(--c) 22%,var(--panel));box-shadow:0 0 70px 40px color-mix(in srgb,var(--c) 24%,transparent)}@keyframes unlock-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.unlock-rays{animation:none}}
 .level-reveal{position:relative;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;isolation:isolate}.level-reveal>*:not(.level-rings){position:relative;z-index:2}.level-reveal h2{font-size:var(--fs-hero);margin:8px 0 4px}.level-reveal h2 b{color:var(--c);font-size:1.25em}.level-reveal p{max-width:620px;font-size:var(--fs-read);color:var(--mute)}.level-emblem{width:138px;height:138px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,var(--panel) 42%,color-mix(in srgb,var(--c) 32%,transparent) 44%,transparent 72%);filter:drop-shadow(0 10px 20px color-mix(in srgb,var(--c) 35%,transparent))}.level-emblem img{width:112px;height:112px;image-rendering:pixelated}.level-star .ic{width:88px;height:88px;color:var(--c)}.level-rings{position:absolute;width:370px;height:370px;border-radius:50%;border:3px solid color-mix(in srgb,var(--c) 38%,transparent);box-shadow:0 0 0 28px color-mix(in srgb,var(--c) 8%,transparent),0 0 0 62px color-mix(in srgb,var(--c) 6%,transparent);animation:unlock-spin 18s linear infinite}@media(prefers-reduced-motion:reduce){.level-rings{animation:none}}
-.h-tic > .art-sprite,.h-tic > .item-art,.h-tic > .gico{ width:40px; height:40px; object-fit:contain; }
 .visual-shop { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(280px,.9fr); gap:16px; align-items:start; }
 .shop-stock > .tabs { margin-bottom:14px; }
 .shop-stock .choice-art { height:80px; }
@@ -1361,7 +1303,6 @@ body[data-page="quests"] .quest.ready { animation:none; }
   .btn:active:not(:disabled),.choice-button:active:not(:disabled),.stab:active,.tab:active,.seed-choice:active{ transform:none; }
 }
 /* Skills also contains levels, mastery and the brewery, beyond the quick dock. */
-.rail .hub[data-a="skills"] { display:flex; }
 /* Offline gains can contain several unlocks; keep the whole card reachable. */
 .note .n-b { max-height:min(calc(var(--vh,1vh)*60),440px); overflow-y:auto; overscroll-behavior:contain; padding-right:3px; }
 
@@ -1428,13 +1369,6 @@ body[data-page="quests"] .quest.ready { animation:none; }
   body{padding-bottom:88px}
   #app{grid-template-columns:286px minmax(0,1fr);gap:22px}
   .sidebar{position:sticky;top:12px;align-self:start;display:block;max-height:calc(var(--vh100,100dvh) - 112px);overflow:visible}
-  .sidebar .rail{position:fixed;z-index:120;left:0;right:0;bottom:0;top:auto;display:flex;flex-direction:row;justify-content:center;align-items:stretch;gap:5px;width:100%;max-height:none;overflow:visible;padding:9px max(18px,env(safe-area-inset-left)) calc(9px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--ground) 94%,transparent);border-top:1px solid var(--line2);box-shadow:0 -10px 32px #0007;backdrop-filter:blur(12px)}
-  .sidebar .rail .brand,.sidebar .rail .hub[data-a="skills"]{display:none}
-  .sidebar .rail .hub{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:10px;flex:0 1 160px;min-height:54px;padding:8px 18px;border:1px solid transparent;border-radius:7px;font:var(--fw-strong) var(--fs-read) var(--f-ui);color:var(--mute)}
-  .sidebar .rail .hub>.ic{width:27px;height:27px}
-  .sidebar .rail .hub>span{font-size:var(--fs-read);white-space:nowrap}
-  .sidebar .rail .hub.on{color:var(--ink);border-color:var(--brass);background:color-mix(in srgb,var(--brass) 13%,var(--panel2));box-shadow:inset 0 3px 0 var(--brass)}
-  .sidebar .rail .hubdot{right:7px;top:6px}
   #notes{bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 #app{grid-template-columns:306px minmax(0,1fr)}
 /* Skill and skill-level notices stay compact and never cover play. */
@@ -1471,7 +1405,6 @@ body[data-page="quests"] .quest.ready { animation:none; }
 .guide-total{margin:16px 0;height:9px;--c:var(--good)}.guide-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}.guide-cards .beast{min-height:150px;grid-template-columns:72px minmax(0,1fr);height:100%;color:var(--ink)}.guide-cards .beast>span{display:flex;flex-direction:column;gap:5px}.guide-cards .beast small{font-size:var(--fs-tag);line-height:var(--lh-snug);color:var(--mute)}.guide-cards .beast.complete{border-color:var(--good)}.research-stamps{display:flex;gap:5px;color:var(--mute)}.research-stamps i{font-style:normal}.research-stamps .on{color:var(--brass-hi)}.battle-facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:var(--fs-meta)}.battle-advice{display:grid;gap:5px;margin:10px 0;font-size:var(--fs-label)}.battle-brief .phead{margin-bottom:8px}
 .subnav.skills{display:none}.workspace-focus>.skillhero{display:none}
 
-
 .sidebar{z-index:130}
 .techgrid{grid-auto-rows:1fr;align-items:stretch}
 /* Combat and the skills list share the same horizontal inset. */
@@ -1479,7 +1412,6 @@ body[data-page="quests"] .quest.ready { animation:none; }
 #combatnav .combat-entry{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:40px;padding:6px 10px;color:var(--ink);background:var(--panel2);border:1px solid var(--brass-lo);border-radius:7px;font:var(--fw-strong) var(--fs-read) var(--f-body)}
 #combatnav .combat-entry>.ic{width:26px;height:26px;color:var(--brass-hi)}
 #combatnav .combat-entry.on{border-color:var(--brass);box-shadow:inset 3px 0 var(--brass);background:color-mix(in srgb,var(--brass) 14%,var(--panel2))}
-
 
 /* Compact activity catalogue: width buys more choices, never larger artwork. */
 .activity-choices .illustrated-choices { grid-template-columns:repeat(auto-fill,minmax(172px,1fr)); gap:8px; grid-auto-rows:auto; }
@@ -1535,9 +1467,6 @@ html { scroll-padding-bottom:var(--bottom-navigation-space,110px); }
 h2 { font-size:var(--fs-h3); }
 h3 { font-size:var(--fs-read); }
 .btn { font-size:var(--fs-label); padding:7px 13px; min-height:34px; }
- .sidebar .rail .hub { min-height:46px; padding:7px 14px; font-size:var(--fs-body); }
- .sidebar .rail .hub>span { font-size:var(--fs-body); }
- .sidebar .rail .hub>.ic { width:24px; height:24px; }
 
 /* ---------- Farming: first animal guidance and a gentle spotlight on the market row ---------- */
 .first-animal{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--brass) 55%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--brass) 8%,var(--panel2))}
@@ -1583,7 +1512,6 @@ h3 { font-size:var(--fs-read); }
 #av-foe.foe-guide:focus-visible{outline:2px solid var(--brass);outline-offset:4px;border-radius:12px}
 /* the HUD never runs off the right edge: on mid-width desktops the task card shrinks first, then the buttons wrap below */
   .hud{flex-wrap:wrap;row-gap:8px}
-  .hud .h-task{flex:1 1 220px;min-width:200px}
   .hud .h-btns{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 /* silhouettes for locked or undiscovered characters, painted or pixel */
 .sil,img.sil,img.px.sil,.painted-image.sil,.painted-sprite.sil{filter:brightness(0) opacity(.55)!important}
@@ -1712,7 +1640,6 @@ img.pxscene[src^="blob:"],img.pxscene[src*="art-completion"]{image-rendering:aut
 .combat-dashboard>.combat-live,.combat-dashboard>.combat-side{display:flex;flex-direction:column;gap:10px;min-width:0}
 .combat-dashboard>.combat-live,.combat-dashboard>.combat-side{grid-column:auto!important}
 .combat-dashboard{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)!important}.combat-dashboard>.combat-side{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-#rail{padding-top:4px!important;padding-bottom:4px!important}#rail .hub{min-height:38px;padding-top:4px;padding-bottom:4px}
 
 /* ---------- Pixel art: crisp at whole-number scales ---------- */
 img.pxa{image-rendering:pixelated;image-rendering:crisp-edges;-ms-interpolation-mode:nearest-neighbor}
@@ -1754,14 +1681,7 @@ img.pxscene{width:100%;height:auto!important;aspect-ratio:160/90;object-fit:cont
 .prep-steps li b{grid-column:1}.prep-steps li small{grid-column:1;color:var(--dim)}
 .prep-steps li .btn{grid-column:2;grid-row:1/3;align-self:center}
 .special-line{border-left:3px solid #e5b04a;padding-left:8px}
-.return-choices{display:flex;flex-direction:column;gap:8px}
-.return-choices>div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
-.return-choices small{grid-column:1;color:var(--dim)}.return-choices .btn{grid-column:2;grid-row:1/3}
 /* action bar: the task's own pixel art, no tinted tile behind it; whole-number scale */
-.h-tic{background:none}
-.h-tic img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
-.h-tic img.px24,.h-tic>.art-sprite{width:48px;height:48px}
-.h-stop .ic{width:20px;height:20px}
 /* Slayer goals and the trophy wall */
 .slayer-goals{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .slayer-goals li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center}
@@ -1803,7 +1723,7 @@ img.pxscene{width:100%;height:auto!important;aspect-ratio:160/90;object-fit:cont
 /* Pixel icons only ever at whole-number scales (16 px sprites): 32 px in menus, buttons and the top bar, 16 px beside text.
    A fractional size (24 px = 1.5x, 15 px = 0.94x) smears or drops pixels and reads as low-res. */
 .ic.pxi{width:32px!important;height:32px!important}
-small .ic.pxi,p .ic.pxi,li .ic.pxi,label .ic.pxi,.rw .ic.pxi,.chip .ic.pxi,.btn.sm .ic.pxi,.dk-top .ic.pxi,.packchip .ic.pxi,.tag .ic.pxi,.dchip .ic.pxi,.k .ic.pxi,.mono .ic.pxi,.sb-hint .ic.pxi,.unique-fx .ic.pxi,.cmprow .ic.pxi,.lvchip .ic.pxi,.splat .ic.pxi,.float .ic.pxi,.n-ic .ic.pxi,.g-eta .ic.pxi,.hint .ic.pxi,.ok .ic.pxi,.bad .ic.pxi,td .ic.pxi,th .ic.pxi,h3 .ic.pxi{width:16px!important;height:16px!important}
+small .ic.pxi,p .ic.pxi,li .ic.pxi,label .ic.pxi,.rw .ic.pxi,.chip .ic.pxi,.btn.sm .ic.pxi,.dk-top .ic.pxi,.tag .ic.pxi,.dchip .ic.pxi,.k .ic.pxi,.mono .ic.pxi,.sb-hint .ic.pxi,.unique-fx .ic.pxi,.cmprow .ic.pxi,.lvchip .ic.pxi,.splat .ic.pxi,.float .ic.pxi,.n-ic .ic.pxi,.g-eta .ic.pxi,.hint .ic.pxi,.ok .ic.pxi,.bad .ic.pxi,td .ic.pxi,th .ic.pxi,h3 .ic.pxi{width:16px!important;height:16px!important}
 #skilldock .skill-emblem{width:32px!important;height:32px!important}
 /* ---------- nice little touches (js/touches.js) ---------- */
 .tod-tint{position:absolute;inset:0;pointer-events:none;z-index:3;transition:background 2s var(--ease-settle)}
@@ -1848,8 +1768,10 @@ body[data-tod="night"] .tod-tint{background:linear-gradient(#0a1440a0,#1a2450b0)
 .encounter-arena.shake{animation:none}
 @keyframes arena-shake{0%,100%{transform:translate(0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,-1px)}}
 /* door note and the night-time home */
-.door-note{margin-top:14px;padding:12px 16px;background:#f3e6c4;color:#3a2a1a;border-radius:4px;transform:rotate(-1deg);box-shadow:0 4px 10px #0006;font-style:italic;max-width:420px}
-.door-note p{margin:0 0 4px}.door-note small{color:#6a4a2a}
+/* a neighbour's note, the last thing on Welcome Back: a sheet of the letters' paper */
+.door-note{order:9;justify-self:start;padding:12px 16px;background:#fbfbf9;color:#22262b;border-radius:8px;box-shadow:0 3px 0 var(--card-edge);font-style:italic;max-width:520px}
+.door-note p{margin:0 0 4px}.door-note small{color:#4a545b;font-style:normal}
+.wb-digest .wb-encounter-count{justify-self:start}.wb-cook{order:8;justify-self:start}.wb-noticed .linkish{padding:0 2px}
 .night-home{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:linear-gradient(#0e1838,#182448);border-color:#2a3a6a}
 .night-home p{margin:4px 0 0;color:#d8dcf0}.night-home .k{color:#9ab0ff}
 .nh-art{position:relative;display:block}.nh-art img{width:96px!important;height:80px!important}
@@ -1869,8 +1791,7 @@ body[data-tod="night"] .tod-tint{background:linear-gradient(#0a1440a0,#1a2450b0)
 .ench-row.recommended{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 8%,transparent)}
 /* Home: one clear next step; destination lower */
 .journey h2{font-size:var(--fs-h2)}
-.journey-why{margin:6px 0}.journey-done{margin:4px 0 10px;color:var(--good,#5cc08a);display:flex;gap:6px;align-items:center}
-.journey-pause{margin:10px 0 0;color:var(--dim);font-size:var(--fs-meta)}
+.journey-why{margin:6px 0}.journey>.phead .k{display:block;margin-bottom:4px}
 .journey .destination-picker{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 .journey .destination-picker .k{display:block;margin-bottom:6px}
 .journey .destination-choices .chip.sm{font-size:var(--fs-tag);padding:4px 10px}
@@ -1889,7 +1810,6 @@ body[data-tod="night"] .tod-tint{background:linear-gradient(#0a1440a0,#1a2450b0)
 .also-goals{margin-top:12px}.also-goals ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 .also-goals li{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:baseline}.also-goals small{color:var(--dim);text-transform:uppercase;letter-spacing:var(--ls-caps);font-size:var(--fs-tag)}
 .linkish{background:none;border:0;padding:0;color:var(--ink);text-align:left;font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}.linkish:hover{color:var(--brass)}
-.since-left{margin:0 0 8px;padding-left:18px;font-size:var(--fs-meta)}.since-left li{margin:2px 0}
 
 /* Combat page: your fighter (left) holds combat level, weapon and each combat skill once, beside its training focus. */
 .fighter{display:flex;flex-direction:column;gap:12px;border-color:color-mix(in srgb,var(--brass) 45%,var(--line))}
@@ -1924,7 +1844,6 @@ body[data-tod="night"] .tod-tint{background:linear-gradient(#0a1440a0,#1a2450b0)
 #packfilter-select>.choice-button .ic,#bankfilter-select>.choice-button .ic{width:16px;height:16px}
 #packfilter-select>.choice-button span,#bankfilter-select>.choice-button span{overflow-wrap:normal}
 .logo h1{font-family:var(--f-ui)}
-#hud .h-stop .ic{width:16px!important;height:16px!important;margin:0}
 .dk-new{margin-left:auto;margin-right:6px;padding:1px 6px;border-radius:999px;background:var(--brass);color:#1b1405;font:var(--fw-strong) var(--fs-tag)/var(--lh-body) var(--f-ui);letter-spacing:var(--ls-caps);text-transform:uppercase;flex:none}
 /* Hunting lists: each creature preview at 64px (2x its 32px sprite); wide cards pack rows into columns. */
 .encounter-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
@@ -1984,11 +1903,7 @@ p{font-size:inherit}
 /* comparable cards share a grid; wide screens add columns instead of stretching text across empty space */
 .qgrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:12px;align-items:start}
 /* header: Stop reads as a control, not an error; action progress (thick, gold) and level progress (thin, skill colour) differ */
-#hud .h-stop{width:auto!important;height:34px;padding:0 10px;display:inline-flex!important;align-items:center;gap:6px;color:var(--ink);font:var(--fw-strong) var(--fs-meta) var(--f-ui);background:var(--panel2);border:1px solid var(--line2)}
-#hud .h-stop:hover{background:color-mix(in srgb,var(--brass) 18%,var(--panel2))!important;border-color:var(--brass)!important;color:var(--ink)!important}
 .stop-sq{width:10px;height:10px;border-radius:2px;background:currentColor;display:inline-block}
-.h-task .bar.prog{height:7px}.h-task .bar.prog i{background:var(--brass)}
-.h-task .bar.h-xp{height:3px;margin-top:2px;opacity:.9}.h-task .bar.h-xp i{background:var(--c)}
 #hud .h-name .h-hp{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;margin-top:3px;min-width:0;width:100%;flex:none}
 #hud .h-name .h-hp .bar{flex:1 1 auto;min-width:60px;height:5px;display:block}#hud .h-name .h-hp small{font-size:var(--fs-tag);white-space:nowrap}
 .h-stats{min-width:auto!important;flex:0 0 auto!important}
@@ -2011,7 +1926,6 @@ p{font-size:inherit}
 .eat-step{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.eat-step>span{color:var(--mute);font-size:var(--fs-label)}.eat-step output{min-width:96px;text-align:center;font-size:var(--fs-label)}
 .eat-step .btn{min-width:38px;font-size:var(--fs-read)!important}
 .boss-rematch{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}.boss-rematch b{display:block}.boss-rematch small{color:var(--mute)}
-.destination-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .goal-done h2 .ic{width:20px;height:20px;vertical-align:-3px}
 .goal-choices{display:grid;gap:8px;margin-top:10px}
 .goal-choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
@@ -2093,13 +2007,10 @@ body,#view p,#view li,small,.sm,.hint,.dim,#tip,.m-body{font-weight:var(--fw-reg
 #nowcard:empty{display:none}
 .topnav{display:none}
   #app{padding-bottom:14px!important}
-  .sidebar .rail,#rail{display:none!important}
   .sidebar{gap:8px!important;max-height:calc(var(--vh100,100dvh) - 28px)!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin}
   .sidebar .dock{max-height:none!important;overflow:visible!important}
   #hud .h-stats{width:auto!important;flex:none!important}
-  #hud .h-btns .iconb[data-a="map"]{display:none}
   #hud{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:14px!important}
-  #hud .h-task{display:none!important}
   #hud .h-name{flex:0 0 auto;width:140px}
   #hud .h-stats{margin-left:auto}
   .topnav{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0}
@@ -2137,7 +2048,6 @@ body,#view p,#view li,small,.sm,.hint,.dim,#tip,.m-body{font-weight:var(--fw-reg
   .now-stop:hover{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 18%,var(--panel))}
   .now-idle{font:var(--fw-strong) var(--fs-body) var(--f-ui)}
   .now.idle small{color:var(--mute);font-size:var(--fs-meta)}
-
 
 /* Shorter windows (a MacBook Air browser is ~700–800px tall): the left column keeps every skill on screen without
    scrolling by tightening row height and spacing, never the text size. */
@@ -2431,7 +2341,7 @@ html.has-backdrop .sidebar .dock .dk-h{background:none!important}
    floor nothing renders under 11px; meta text that carries information gets 13.5–14px. */
 #hud .h-lv{font-size:var(--fs-tag)!important;min-width:20px}
 #hud .h-name small,#hud .h-name small *{font-size:var(--fs-tag)!important}
-#hud .hp small,#hud .packchip span{font-size:var(--fs-tag)!important}
+#hud .hp small{font-size:var(--fs-tag)!important}
 .illustrated-card .choice-state,#view .illustrated-card .choice-state{font-size:var(--fs-tag)!important}
 .tech .study-reward,.chip small,.eq small,.ingredient span,.plot small,.plot .ptime,.filter-toggle b,.activity-state,.sh-line span,.chipx span{font-size:var(--fs-tag)!important}
 .now .now-k{font-size:var(--fs-tag)}
@@ -2614,9 +2524,8 @@ html.lw-wide #view>.combat-dashboard{grid-template-columns:minmax(0,1100px) minm
 /* Welcome back, at a glance (Nov 2026): pixel display numbers, picture tiles, one next-step card */
 .wb{display:grid;gap:14px}
 .wb .k{display:block;margin-bottom:6px}
-.wb-num,.wb-time{font-family:var(--f-ui);font-weight:var(--fw-strong);font-variant-numeric:lining-nums tabular-nums;letter-spacing:0}
+.wb-time{font-family:var(--f-ui);font-weight:var(--fw-strong);font-variant-numeric:lining-nums tabular-nums;letter-spacing:0}
 .wb-banner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-radius:14px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--brass) 18%,transparent),transparent 60%),var(--panel2);border:1px solid color-mix(in srgb,var(--brass) 35%,var(--line))}
-.wb-face .portrait{border-radius:12px;border:2px solid var(--brass);overflow:hidden}
 .wb-hello .k{margin:0}
 .wb-time{font-size:var(--fs-display);line-height:var(--lh-tight);color:var(--brass-hi,#f3d58a)}
 .wb-time small{font:var(--fw-strong) var(--fs-label) var(--f-ui);color:var(--mute);margin-left:8px;letter-spacing:0}
@@ -2625,30 +2534,10 @@ html.lw-wide #view>.combat-dashboard{grid-template-columns:minmax(0,1100px) minm
 .wb-status.ok{color:#5cc08a;border-color:color-mix(in srgb,#5cc08a 50%,var(--line))}
 .wb-status.warn{color:#e6a64a;border-color:color-mix(in srgb,#e6a64a 50%,var(--line))}
 .wb-status.bad{color:#e2574c;border-color:color-mix(in srgb,#e2574c 50%,var(--line))}
-.wb-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
-.wb-tile{display:grid;justify-items:center;gap:2px;padding:10px 6px 8px;border-radius:12px;background:color-mix(in srgb,var(--c) 10%,var(--panel2));border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));text-align:center;animation:qrv-pop var(--t-slow) var(--ease-spring) both}
-.wb-tile:nth-child(2){animation-delay:.06s}.wb-tile:nth-child(3){animation-delay:.12s}.wb-tile:nth-child(4){animation-delay:.18s}.wb-tile:nth-child(n+5){animation-delay:.24s}
-.wb-tile.level{box-shadow:0 0 14px color-mix(in srgb,var(--c) 45%,transparent);border-color:var(--c)}
-.wb-tile .wb-num{font-size:var(--fs-h3);color:var(--ink)}
-.wb-tile small{font-size:var(--fs-tag);color:var(--mute);line-height:var(--lh-snug)}
-.wb-art{display:grid;place-items:center;width:64px;height:64px}
-.wb-coin .ic{width:40px;height:40px}
-.wb-empty{display:flex;gap:10px;align-items:center;padding:12px;border-radius:12px;background:var(--panel2);color:var(--mute)}
-.wb-chips{display:flex;flex-wrap:wrap;gap:8px}
-.wb-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--brass) 55%,var(--line));background:color-mix(in srgb,var(--brass) 12%,var(--panel2));color:var(--ink);font:var(--fw-strong) var(--fs-label) var(--f-ui);cursor:pointer}
-.wb-chip .wb-num{color:var(--brass-hi,#f3d58a)}
 .wb-next{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--brass);background:color-mix(in srgb,var(--brass) 10%,var(--panel2))}
-.wb-next-ic{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:color-mix(in srgb,var(--brass) 22%,transparent)}
-.wb-next-ic .ic{width:30px;height:30px}
 .wb-next>div{display:grid;gap:2px;min-width:0}.wb-next .k{margin:0}.wb-next b{font-size:var(--fs-read)}.wb-next small{color:var(--mute);font-size:var(--fs-meta)}
-.wb-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
-.wb-opt{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;padding:8px 12px 8px 8px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);text-align:left;cursor:pointer}
-.wb-opt:hover{border-color:var(--brass)}
-.wb-opt>span:last-child{display:grid;gap:2px}.wb-opt b{font-size:var(--fs-body)}.wb-opt small{font-size:var(--fs-tag);color:var(--mute)}
-.wb-fine{margin:0}
-@media (prefers-reduced-motion:reduce){.wb-tile{animation:none}}
+@media (prefers-reduced-motion:reduce){}
 .m-card.wide:has(.wb){width:min(900px,calc(var(--vw100,100vw) - 32px));max-width:none}
-.wb-tile .wb-num{font-size:var(--fs-h3);white-space:nowrap}
 /* a choice shows its odds under its label instead of in a line of text below */
 .ev-opts{display:flex;flex-wrap:wrap;gap:8px}
 .btn.ev-opt{display:inline-grid;justify-items:start;gap:1px;text-align:left;padding:6px 12px;max-width:240px;height:auto;line-height:var(--lh-snug)}
@@ -2857,7 +2746,7 @@ button.rl-i:hover{border-color:var(--brass-hi)}
 
 /* Beastmastery: deliberate actions on screen; only the companion reference list scrolls. */
 .beast-tabs{margin-bottom:10px}.beast-workspace{display:grid;grid-template-columns:minmax(390px,1fr) minmax(360px,1fr);gap:14px;min-height:0;height:calc(var(--vh100,100vh) - 200px)}
-.beast-main{display:flex;flex-direction:column;gap:12px;min-width:0}.beast-main>.panel{padding:16px}.beast-focus{display:flex;gap:16px;align-items:flex-start}.beast-focus>div:last-child{flex:1;min-width:0}.beast-focus p{margin:8px 0}.beast-focus .bar{width:100%}.beast-portrait{flex:0 0 96px}.beast-milestones{display:flex;gap:6px;margin-top:8px}.beast-list{overflow:auto;min-height:0}.beast-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.beast-choice{display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--panel);color:var(--text);padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit}.beast-choice.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.beast-choice small{font-size:var(--fs-meta)}.beast-trap-status{padding:8px;border-left:3px solid #c8a25a}.beast-return{padding:12px;border-left:3px solid #82b957;margin:12px 0}
+.beast-main{display:flex;flex-direction:column;gap:12px;min-width:0}.beast-main>.panel{padding:16px}.beast-focus{display:flex;gap:16px;align-items:flex-start}.beast-focus>div:last-child{flex:1;min-width:0}.beast-focus p{margin:8px 0}.beast-focus .bar{width:100%}.beast-portrait{flex:0 0 96px}.beast-milestones{display:flex;gap:6px;margin-top:8px}.beast-list{overflow:auto;min-height:0}.beast-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.beast-choice{display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--panel);color:var(--text);padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit}.beast-choice.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.beast-choice small{font-size:var(--fs-meta)}.beast-trap-status{padding:8px;border-left:3px solid #c8a25a}
 html.short .beast-main>.panel{padding:10px}html.short .beast-focus p{margin:5px 0}html.short .beast-focus{gap:10px}html.short .beast-portrait{flex-basis:64px}html.short .beast-portrait img{max-width:64px;max-height:64px}
 /* Working state is a left edge, never a dot covering the level. */
 .dk-live{left:0!important;right:auto!important;top:6px!important;bottom:6px!important;width:3px!important;height:auto!important;border-radius:2px!important;box-shadow:none!important;animation:none!important;background:var(--good)}
@@ -2939,11 +2828,11 @@ html.short .estate-scenery{height:50px;min-height:50px}.estate-mobile-tabs{displ
 .site-spot.on .site-mark,.site-spot:hover .site-mark,.site-spot:focus-visible .site-mark{z-index:3}
 .ps-needs,.sl.ps-needs{--mk:#c9b48a;--mk-bg:#5a4a30;--mk-ink:#fff0d0}
 .ps-can,.sl.ps-can{--mk:#a9d4ff;--mk-bg:#2f6fb0;--mk-ink:#eef6ff}
-.ps-ready,.sl.ps-ready{--mk:#e8ffd3;--mk-bg:#3f9a4a;--mk-ink:#f4fff0}
+.ps-ready,.sl.ps-ready{--mk:#fff3cf;--mk-bg:var(--ui-action);--mk-ink:var(--ui-action-ink)}
 .ps-done{--mk:#2f7a4c;--mk-bg:#3f8a5a;--mk-ink:#f4fff6}
-.site-spot.ps-ready{outline:2px solid #9ad375;border-radius:8px;animation:site-ready 1.8s ease-in-out infinite}
+.site-spot.ps-ready{outline:2px solid var(--ui-action);border-radius:8px;animation:site-ready 1.8s ease-in-out infinite}
 .site-spot.ps-can{outline:2px dashed #7ab4ec;border-radius:8px}
-@keyframes site-ready{0%,100%{box-shadow:0 0 0 0 #9ad37566}50%{box-shadow:0 0 14px 4px #9ad37599}}
+@keyframes site-ready{0%,100%{box-shadow:0 0 0 0 #e9b94966}50%{box-shadow:0 0 14px 4px #e9b94999}}
 .site-legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 2px}
 .site-legend .sl{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--mk);background:color-mix(in srgb,var(--mk-bg) 35%,var(--panel2));color:var(--ink);font-size:var(--fs-meta)}
 .site-legend .sl .ic{width:18px;height:18px}.site-legend .sl b{color:var(--mk)}
@@ -2988,7 +2877,6 @@ html.short .estate-scenery{height:50px;min-height:50px}.estate-mobile-tabs{displ
 .beast-choice .bc-job{display:block;font:var(--fw-strong) var(--fs-tag) var(--f-ui);letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--brass-hi);font-style:normal}
 .beast-arrival{display:flex;gap:16px;align-items:center}.beast-arrival h3{margin:0 0 4px}
 
-
 .beast-targets{grid-auto-rows:auto;align-content:start}.beast-targets .beast-choice{min-height:0;align-content:start}
 .beast-preview{padding:12px 14px!important}.beast-preview p{margin:0}
 html.short .beast-preview .bp-fit,html.short .beast-preview .sm,html.short .beast-howto-line{display:none}
@@ -3016,10 +2904,10 @@ html.short .bp-art{width:56px;height:56px}
 @keyframes pen-drill{0%,100%{transform:translateX(-50%) translate(0,0)}30%{transform:translateX(-50%) translate(calc(-10px * var(--k)),calc(-4px * var(--k)))}50%{transform:translateX(-50%) translate(calc(-14px * var(--k)),0)}80%{transform:translateX(-50%) translate(calc(-4px * var(--k)),calc(-2px * var(--k)))}}
 .pen.training .pen-beast{animation:pen-hop var(--t-moment) var(--ease-settle) 4}
 @keyframes pen-hop{0%,100%{transform:translateX(-50%) translate(0,0)}35%{transform:translateX(-50%) translate(calc(-14px * var(--k)),calc(-9px * var(--k)))}65%{transform:translateX(-50%) translate(calc(-22px * var(--k)),0)}82%{transform:translateX(-50%) translate(calc(-11px * var(--k)),calc(-5px * var(--k)))}}
-.pen-flag{position:absolute;right:8px;top:8px;z-index:3;padding:2px 10px 2px 8px;font:var(--fw-strong) var(--fs-meta) var(--f-ui);color:#22262b;background:#f6f6f3;border:2px solid #22262b;border-radius:8px;box-shadow:0 2px 0 #22262b}
+.pen-flag{position:absolute;right:8px;top:8px;z-index:3;padding:2px 8px;font:var(--fw-strong) var(--fs-meta) var(--f-ui);color:#22262b;background:#f6f6f3;border:2px solid #22262b;border-radius:8px;box-shadow:0 2px 0 #22262b}
 .pen-bond{position:absolute;left:8px;top:8px;z-index:3;display:grid;gap:3px;min-width:70px;padding:3px 8px;color:#f6dc86;font:var(--fw-strong) var(--fs-meta) var(--f-ui);background:#2e2014e0;border-radius:8px;text-align:left}
 .pen-bond .bar{height:5px;background:#0006}
-.pen-bowl{position:absolute;left:34%;bottom:calc(3px * var(--k));transform:translateX(-50%);z-index:3;display:grid;place-items:center;padding:1px 3px 3px;background:#8a6a42;border:2px solid #4a3220;border-radius:50% 50% 40% 40%;line-height:0} /* beside the beast, not over it: a small beast at its real size would hide behind a bowl at its feet (js/real_scale.js) */
+.pen-bowl{position:absolute;left:8px;bottom:8px;z-index:3;display:grid;place-items:center;padding:1px 3px 3px;background:#8a6a42;border:2px solid #4a3220;border-radius:50% 50% 40% 40%;line-height:0} /* beside the beast, not over it: a small beast at its real size would hide behind a bowl at its feet (js/real_scale.js) */
 .pen-bowl .item-art{width:32px;height:32px}
 .pen-want{position:absolute;left:50%;top:calc(14px * var(--k));z-index:3;transform:translateX(-50%);font-size:var(--fs-h2);color:#ff7a9a;text-shadow:0 2px 0 #0006;animation:pen-want 1.4s ease-in-out infinite}
 @keyframes pen-want{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}50%{transform:translateX(-50%) translateY(-5px) scale(1.15)}}
@@ -3051,8 +2939,6 @@ html.short .bp-art{width:56px;height:56px}
 .pen-sign small{color:#575d64}
 
 /* Decisions (Nov 2026): straight after what you earned, equal choices that say what they do, and the deal for offers */
-.wb-decide{padding:12px 14px;border-radius:14px;border:1px solid var(--brass);background:color-mix(in srgb,var(--brass) 8%,var(--panel))}
-.wb-decide-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:10px}.wb-decide-h .k{color:var(--brass-hi,#f3d58a);font-size:var(--fs-meta)}.wb-decide-h small{font-size:var(--fs-meta);color:var(--mute)}
 .event .ev-t{font-size:var(--fs-read)}.event .ev-b p{margin:2px 0 10px;font-size:var(--fs-label)}
 .ev-ic{width:48px;height:48px}
 .ev-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
@@ -3241,7 +3127,6 @@ html:not(.short) .combat-d .where .wh-heads>.wh-head img{width:40px!important;he
 .gl-at{font-style:normal;font-size:var(--fs-tag);color:var(--mute)}
 html.lw-1600 .guide-book{grid-template-columns:200px minmax(0,1fr) 340px}
 
-
 .abils .tech-note{grid-column:1/-1;margin:0 0 4px}
 
 /* nearly there (within 10% of the next entry): the same brass bar breathes; nothing new is added */
@@ -3291,7 +3176,7 @@ html.lw-1600 .guide-book{grid-template-columns:200px minmax(0,1fr) 340px}
 .tw-all{display:flex;gap:5px;margin-top:6px}.tw-dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--line)}.tw-dot.part{background:color-mix(in srgb,var(--brass) 45%,transparent)}.tw-dot.on{background:var(--brass);border-color:var(--brass)}
 
 /* ---------- World events: a card over the page, bottom left; never a modal ---------- */
-#worldcard{position:fixed;left:calc(196px + 16px);bottom:18px;z-index:380;max-width:440px;pointer-events:none}
+#worldcard{position:fixed;left:calc(196px + 16px);bottom:18px;z-index:120; /* under the notes (130) and every pop-up (250) */ max-width:440px;pointer-events:none}
 #worldcard.show{pointer-events:auto}
 .wc{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;padding:14px 16px;border:1px solid var(--c,var(--brass));border-radius:12px;background:var(--panel);box-shadow:0 10px 30px rgba(0,0,0,.45);animation:wc-in var(--t-slow) var(--ease-settle)}
 @keyframes wc-in{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
@@ -3497,7 +3382,6 @@ button.sk-goal:hover b,.sh-next-btn:hover b{color:var(--brass);text-decoration:u
 *::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brass) 40%,var(--line2));border-radius:8px;border:2px solid transparent;background-clip:padding-box}
 *::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--brass) 70%,var(--line2));background-clip:padding-box}
 
-
 /* the sliding ink under the top menu and the page tabs */
 #topnav,#subnav .subnav{position:relative}
 .fin-ink{position:absolute;left:0;top:0;height:3px;border-radius:3px;pointer-events:none;z-index:2;opacity:0;
@@ -3537,7 +3421,6 @@ button.sk-goal:hover b,.sh-next-btn:hover b{color:var(--brass);text-decoration:u
 @keyframes finGlint{from{translate:-93.33% 0}to{translate:326.67% 0}}
 .bar.prog>i{position:relative;background-color:var(--c,var(--brass));background-image:linear-gradient(180deg,#ffffff22,transparent 60%);background-repeat:no-repeat;overflow:hidden}
 .bar.prog>i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:30%;pointer-events:none;background:linear-gradient(90deg,transparent,#ffffff55,transparent);animation:finGlint 1.8s linear infinite}
-
 
 /* pop-ups and tooltips arrive instead of appearing */
 @keyframes finCard{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
@@ -3592,8 +3475,6 @@ html.calm .logo p,html.calm .tmenu,html.calm .tbtn.primary{animation:none}
 .fin-ink{max-width:100%}
 #topnav,#subnav .subnav{overflow-x:clip;overflow-clip-margin:6px}
 /* one entrance, not two: the staggered finish replaces the older whole-block rise */
-
-
 
 /* ===================== The opening (js/intro.js) =====================
    Owner, 28 Nov 2026: redone as a living scene. Every picture is placed by script at a whole-number multiple of its
@@ -3978,14 +3859,15 @@ html #view .scene-yield.yield-tray .yield-text{font-size:var(--fs-label)!importa
 /* Idlewick motion: the uses of the one motion scale (its tokens are at the end of css/type.css).
    Everything here is cosmetic. It is switched off by the device's "reduce motion" setting and by Settings > Reduce effects (html.calm). */
 /* ---------- Press and hover: a held control sinks 1px (css/shape.css, js/ui_feel.js), never shrinks ---------- */
-.btn,.tab,.stab,.hub,.iconb,.packchip,.seg button,.chip,.n-act,.dg-row,.pinchip,.goal,.card,.tile,.skrow,.beast,.slot,.plot,.abil,.tog,.aslot,.tech,.mapnode{
+.btn,.tab,.stab,.hub,.iconb,.seg button,.chip,.n-act,.dg-row,.pinchip,.goal,.card,.tile,.skrow,.beast,.slot,.plot,.abil,.tog,.aslot,.tech,.mapnode{
   transition:transform var(--t-base) var(--ease-glide),background-color var(--t-base) var(--ease-settle),border-color var(--t-base) var(--ease-settle),box-shadow var(--t-base) var(--ease-settle),color var(--t-base) var(--ease-settle),opacity var(--t-base) var(--ease-settle),filter var(--t-base) var(--ease-settle)}
 /* Motion is a reaction to what you do, never to the pointer merely passing over: hover only changes colour */
 @media (hover:hover){
-  .btn:hover,.tab:hover,.stab:hover,.chip:hover,.n-act:hover,.tile:hover,.card:hover,.goal:hover,.beast:hover,.skrow:hover,.plot:hover,.tech:hover,.hub:hover,.iconb:hover,.packchip:hover,.slot:hover,button.eq:hover,.tbtn:hover,.swatch:hover,.dg-row:hover{transform:none}
+  .btn:hover,.tab:hover,.stab:hover,.chip:hover,.n-act:hover,.tile:hover,.card:hover,.goal:hover,.beast:hover,.skrow:hover,.plot:hover,.tech:hover,.hub:hover,.iconb:hover,.slot:hover,button.eq:hover,.tbtn:hover,.swatch:hover,.dg-row:hover{transform:none}
 }
+/* a goal's bar is progress, not something to press: steel blue whatever the goal's own colour (owner, 22 Dec 2026) */
+.goal .bar>i{background:var(--brass)}
 .goal .g-go .ic,.pinchip>.ic:last-child,.dg-row>.ic:last-child,.hub .ic,.stab .ic{transition:transform var(--t-moment) var(--ease-glide)}
-
 
 /* switches: the knob springs across */
 .tog .sw::after{transition:transform var(--t-moment) var(--ease-glide),background var(--t-base) var(--ease-settle)}
@@ -3993,8 +3875,6 @@ html #view .scene-yield.yield-tray .yield-text{font-size:var(--fs-label)!importa
 
 /* ---------- Pages arrive with a spring, children one after another ---------- */
 @keyframes springIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
-
-
 
 /* the tab you just chose pops */
 @keyframes icoPop{0%{transform:scale(.55) rotate(-14deg)}100%{transform:none}}
@@ -4031,7 +3911,7 @@ html #view .scene-yield.yield-tray .yield-text{font-size:var(--fs-label)!importa
 
 /* ---------- Calm mode: no bounce for people who asked for less ---------- */
 @media (prefers-reduced-motion:reduce){
-  .note,.m-card,.m-act .btn,.lvlban,.toast,.fig-img,.h-tic .ic,.carrot.ready .btn.primary,.tabchip.new,.popnow,.stab.pop .ic,.hub.pop .ic{animation:none!important}
+  .note,.m-card,.m-act .btn,.lvlban,.toast,.fig-img,.carrot.ready .btn.primary,.tabchip.new,.popnow,.stab.pop .ic,.hub.pop .ic{animation:none!important}
   .btn,.tab,.stab,.hub,.iconb,.card,.tile,.goal,.slot,.plot{transform:none!important}
 }
 /* transitions are off, not merely short (owner, 19 Dec 2026): a 0.01 ms transition still starts on every size change,
@@ -4040,7 +3920,6 @@ html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!impo
 html.calm .btn,html.calm .tab,html.calm .stab,html.calm .hub,html.calm .iconb,html.calm .card,html.calm .tile,html.calm .goal,html.calm .slot,html.calm .plot{transform:none!important}
 
 /* the side menu and the tab strips never scroll sideways, whatever hovers inside them */
-#rail{overflow-x:hidden}
 .subnav{overflow-y:hidden}
 
 /* Purposeful work poses, with activity-specific atmosphere. */
@@ -4235,32 +4114,12 @@ body{background-color:var(--page,var(--ground))}
 .hs-home-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .hs-home-heading h1{font-size:var(--fs-h1)}
 .hs-home-heading p{margin:4px 0 0;color:var(--mute)}
-.hs-home-primary{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
-.hs-home-primary>.journey{margin:0;border-left:3px solid var(--brass);display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
-.hs-home-primary .journey>.phead{margin:0}
-.hs-home-primary .journey .journey-why{margin:0;font-size:var(--fs-read);line-height:var(--lh-body)}
-.hs-home-primary .journey .journey-done{margin:0;color:var(--good)}
-.hs-home-primary .journey .btnrow{margin:0}
-.hs-home-primary .journey .destination-line{margin-top:auto}
-.hs-home-primary .journey .journey-pause{font-size:var(--fs-meta);line-height:var(--lh-body);color:var(--mute);margin:0}
-.hs-chapter-person{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
-.hs-chapter-person .folk-face{width:64px!important;height:64px!important;flex:none;background:var(--panel2);border-radius:50%}
-.hs-chapter-person small{display:block;font-size:var(--fs-meta)}
-.hs-chapter-person h3{font-size:var(--fs-h3);margin:3px 0}
-.hs-chapter-steps{display:grid;gap:0;margin:0}
-.hs-chapter-step{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
-.hs-chapter-step>span{display:flex;align-items:center;gap:8px}
-.hs-chapter-step .ic{width:16px;height:16px;color:var(--good)}
 .hs-home-side{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0}
 .hs-town-card{margin:0;overflow:hidden;padding:0;flex:none}
 .hs-town-card .pxscene{display:block;max-width:100%;width:100%;height:188px;object-fit:cover;object-position:center 65%}
 .hs-town-caption{padding:14px;display:grid;gap:9px}
 .hs-town-caption h2{font-size:var(--fs-h3)}
 .hs-town-caption p{font-size:var(--fs-body);margin:0;color:var(--mute)}
-.hs-home-reference{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
-.hs-home-reference>.panel{margin:0;flex:none}
-.hs-home-reference .upnext #goalbox{display:flex;flex-direction:column;gap:8px}
-.hs-home-reference .g-card{min-height:0}
 .hs-home .inbox{grid-column:1/-1}
 .hs-home .also-goals{margin:0}
 .hs-home .also-goals ul{margin:4px 0 0}
@@ -4269,13 +4128,8 @@ body{background-color:var(--page,var(--ground))}
  .hs-home{grid-template-rows:auto minmax(0,1fr)}
  html.short .hs-home{gap:10px;grid-template-columns:minmax(0,1.5fr) minmax(230px,1fr)}
  html.short .hs-home-heading h1{font-size:var(--fs-h2)}
- html.short .hs-home-primary>.journey{padding:14px;gap:9px}
- html.short .hs-chapter-person{padding-bottom:8px;gap:8px}
- html.short .hs-chapter-person .folk-face{width:64px!important;height:64px!important}
- html.short .hs-chapter-step{padding:7px 0}
  html.short .hs-town-card .pxscene{height:132px}
  html.short .hs-town-caption{padding:10px}
- .hs-home-reference .upnext{display:none}
 @media(pointer:coarse){.hs-home .btn{min-height:44px}}
 /* The candle-lit entrance keeps its night sky, with the same readable paper controls as the game. */
 #title .create{background:var(--panel);border-color:var(--line2);backdrop-filter:none}
@@ -4283,24 +4137,19 @@ body{background-color:var(--page,var(--ground))}
 #title .tbtn{background:var(--panel2);color:var(--ink);border-color:var(--line2);text-shadow:none}
 #title .tbtn.primary{background:var(--brass);color:var(--hs-action-ink);border-color:var(--brass)}
 #title .tbtn.primary small{color:inherit}
-.hs-home-reference .unlock-grid{grid-template-columns:1fr}
 .hs-town-card .pxscene{position:static;inset:auto;height:188px!important;aspect-ratio:auto;object-fit:cover}
 html.short .hs-town-card .pxscene{height:132px!important}
 .quest-actions .hs-continue{width:auto!important;height:auto!important;min-height:44px;max-width:100%;padding:9px 15px!important;gap:9px;white-space:normal}
 .quest-actions .hs-continue span{font-family:var(--f-ui);font-size:var(--fs-body)}
-.hs-home-primary .journey .hs-completion-hint{color:var(--mute)}
 .illustrated-card.locked,.illustrated-card.blocked{opacity:1}
-.hs-home-reference .unlock-grid{grid-auto-rows:auto;gap:8px}
-.hs-home-reference .unlock-grid>article{height:auto;min-height:0;padding:10px}
-.hs-home-reference .unlock-title{margin-bottom:6px}
-.hs-home-reference .unlock-step{padding:5px 0}
 /* Routine acknowledgements rise at the bottom instead of covering the control that was just redrawn. */
 .hearthside .toast.at-btn{left:50%!important;top:auto!important;bottom:20px;transform:translateX(-50%);animation-name:toast}
 
 /* Raised choice cards retain their surround inside clipped choice lists. */
 .illustrated-choices{padding:6px!important;scroll-padding-top:6px}
 .illustrated-card:hover,.illustrated-card:focus-visible{position:relative;z-index:2;translate:0 0!important}
-#tip{z-index:10000;max-height:calc(var(--vh100,100vh) - 24px);overflow-y:auto}
+/* above the page and its pop-ups (250), under the big moments (260 and up), which put it away as they open */
+#tip{z-index:255;max-height:calc(var(--vh100,100vh) - 24px);overflow-y:auto}
 .tool-families{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px!important}
 .tool-families .btn{padding:5px!important;min-height:34px;min-width:0;font-size:var(--fs-meta);white-space:normal}
 .tool-families .btn img{width:24px!important;height:24px!important}
@@ -4418,8 +4267,6 @@ html.short .hs-town-card .pxscene{height:132px!important}
 #view .beast-targets{flex:none;grid-template-rows:none;grid-auto-rows:max-content!important}
 #view .beast-targets .beast-choice{min-height:140px;justify-content:center;padding:10px}
 .hs-home{flex:0 1 auto;align-content:start;gap:12px}
-.hs-home-primary>.journey{flex:none}
-.hs-home-primary .journey .destination-line{margin-top:4px}
  .hs-home{grid-template-rows:auto auto;align-items:start}
  .shop-upgrade-header{padding:12px!important;gap:6px!important}
  .shop-upgrade-header .phead{margin-bottom:4px}
@@ -4461,7 +4308,6 @@ html.calm .events .ev-result{animation:none}
 
 .events .evr-tile.gain b{color:var(--good)}
 .events .evr-tile.loss b{color:var(--bad)}
-
 
 /* Requirements, skill-header routes and player feedback share the reading hierarchy. */
 #tip .tt-k{font-size:var(--fs-meta)}
@@ -4605,16 +4451,13 @@ html.calm .events .ev-result{animation:none}
 /* Purchases (20 Nov): the item flies to the backpack, the counter pops, Buy reads "Bought" */
 .buy-fly{position:fixed;z-index:9000;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 4px 6px #0005)}
 .btn.just-bought{background:var(--good,#2f7a4c)!important;border-color:var(--good,#2f7a4c)!important;color:#fff!important}
-.packchip{position:relative}
-.packchip.pack-pop{animation:packPop var(--t-moment) var(--ease-spring) .5s both}
 .pack-plus{position:absolute;left:50%;top:-6px;translate:-50% 0;font:var(--fw-strong) var(--fs-meta) var(--f-body);color:var(--good,#2f7a4c);background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:0 6px;pointer-events:none;animation:packPlus 1.1s var(--ease-settle) .45s both}
-@keyframes packPop{0%{scale:1}40%{scale:1.22}100%{scale:1}}
 @keyframes packPlus{0%{opacity:0;translate:-50% 6px}20%{opacity:1;translate:-50% 0}80%{opacity:1}100%{opacity:0;translate:-50% -14px}}
-html.calm .packchip.pack-pop,html.calm .pack-plus{animation:none}
-@media (prefers-reduced-motion:reduce){.packchip.pack-pop,.pack-plus{animation:none}}
+html.calm .pack-plus{animation:none}
+@media (prefers-reduced-motion:reduce){.pack-plus{animation:none}}
 /* Top menu "something to do" dot (20 Nov): a bright dot with a ring, readable on parchment and on the dark theme */
 #topnav .tnav{position:relative}
-#topnav .tnav .hubdot.todo{display:block;position:absolute;top:4px;right:4px;width:11px;height:11px;min-width:0;padding:0;border-radius:50%;background:#e2572c;box-shadow:0 0 0 2px var(--panel);font-size:0}
+#topnav .tnav .hubdot.todo{display:block;position:absolute;top:4px;right:4px;width:11px;height:11px;min-width:0;padding:0;border-radius:50%;background:var(--ui-action);box-shadow:0 0 0 2px #22303c;font-size:0}
 #topnav .tnav .hubdot.num{display:none}
 /* A choice that opens while you watch (20 Nov; 18 Dec 2026 Pass 1: one local confirmation): its picture lifts from silhouette */
 .illustrated-card{position:relative}
@@ -4625,11 +4468,6 @@ html.calm .illustrated-card.just-unlocked .choice-art img{animation:none}
 /* Where you got it (20 Nov): one quiet line in item tooltips and details */
 .item-origin{margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);font-size:var(--fs-meta);font-style:italic;opacity:.85}
 /* Welcome back (20 Nov): clear "what next" rows, each led by its verb */
-.wb-dos{display:flex;flex-direction:column;gap:8px}
-.wb-do{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2)}
-.wb-do-k{font:var(--fw-strong) var(--fs-tag) var(--f-body);letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--brass)}
-.wb-do b{display:block;font-size:var(--fs-read)}.wb-do small{display:block;color:var(--mute);font-size:var(--fs-meta)}
-.wb-do .btn{white-space:nowrap}
 
 /* ---------- Combat window (20 Nov): where to fight out of combat, the foe in combat ---------- */
 #view .combat-x .encounter-arena{position:relative}
@@ -4895,7 +4733,6 @@ html.calm .activity-scene.hunt .scene-target,html.calm .activity-scene.hunt .hun
 
 /* Keep fight readiness and hunt selectors readable at narrow widths. */
 .fight-supply{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;color:var(--bad);font-size:var(--fs-meta)}
-.h-task button.h-tic{border:0;padding:0;cursor:pointer}
 
 #skilldock .dk-requirements{width:100%;margin-block:2px;white-space:normal}
 .phone-skill-picker .dk-requirements{grid-column:1/-1}
@@ -4917,13 +4754,11 @@ html.calm .activity-scene.hunt .scene-target,html.calm .activity-scene.hunt .hun
 .home-glance{display:grid;gap:12px;min-width:0;align-content:start}
 .home-scene{position:relative;padding:0;overflow:hidden}
 .home-scene>.btn{position:absolute;left:12px;bottom:12px}
-.home-glance-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
-.home-state,.home-coins{display:flex;align-items:center;gap:8px;text-align:left}
 .home-next{display:grid;gap:8px;margin:0}
 .home-next h2{margin:0}
 .home-next progress{width:100%;accent-color:var(--brass)}
 .home-activity-details{display:grid;gap:12px;margin-block:12px}
-html:has(.home-glance) #hud .h-stats,html:has(.home-glance) #hud .h-task,html:has(.home-glance) #view>#nowcard{display:none}
+html:has(.home-glance) #hud .h-stats,html:has(.home-glance) #view>#nowcard{display:none}
 .activity-caption:has(.activity-progress:not(.idle)){border-inline-start:4px solid var(--brass);padding-inline-start:12px}
 #view .shop-stock .illustrated-choices:has(.stock-item){grid-auto-rows:auto!important;align-items:stretch}
 .stock-item{min-width:0;display:grid;align-content:start;gap:5px}
@@ -4990,7 +4825,6 @@ html.short .errand-card .errand-art,html.mid-h .errand-card .errand-art{width:96
  #view .home-glance{grid-template-columns:minmax(0,1fr) minmax(340px,440px);grid-template-rows:auto auto 1fr;align-items:start;height:calc(var(--vh100,100vh) - 190px);min-height:420px}
  #view .home-glance>.home-scene{grid-column:1;grid-row:1/-1;height:100%;align-self:stretch}
  #view .home-glance>:not(.home-scene){grid-column:2}
- #view .home-glance>.home-glance-row{grid-template-columns:minmax(0,1fr) auto}
  #view .home-glance>[data-home-unit="flag"]{align-self:start;min-height:0;overflow:hidden}
 /* the top bar keeps its coin count on Home too, like every other page */
 html:has(.home-glance) #hud .h-stats{display:revert}
@@ -5099,8 +4933,8 @@ html.calm .obj-pic .qp-cell.pop{animation:none}
 .village-scene .site-spot .site-mark{top:-10px;translate:0 -100%;gap:6px;font:var(--fw-strong) var(--fs-label) var(--f-ui);line-height:var(--lh-tight)}
 .village-scene .site-spot .site-mark .sm-item{display:block;image-rendering:pixelated;width:32px;height:32px}
 .village-scene .site-spot .site-mark .ic{width:22px;height:22px}
-.village-scene .site-spot.ps-ready{outline:3px solid #9ad375;border-radius:10px;animation:site-ready 1.8s ease-in-out infinite}
-.village-scene .site-spot.ps-ready .site-mark{background:#2f8a3e;color:#fff;border:2px solid #d8ffc0;border-radius:999px;padding:5px 11px 5px 7px;box-shadow:0 0 0 4px #9ad37588,0 3px 10px #0008}
+.village-scene .site-spot.ps-ready{outline:3px solid var(--ui-action);border-radius:10px;animation:site-ready 1.8s ease-in-out infinite}
+.village-scene .site-spot.ps-ready .site-mark{background:var(--ui-action);color:var(--ui-action-ink);border:2px solid #fff3cf;border-radius:999px;padding:5px 11px 5px 7px;box-shadow:0 0 0 4px #e9b94988,0 3px 10px #0008}
 .village-scene .site-spot.ps-can{outline:none}
 .village-scene .site-spot.ps-can .site-mark{background:#2a66b0;color:#fff;border:2px solid #cfe6ff;border-radius:999px;padding:3px 11px 3px 4px;box-shadow:0 3px 10px #0008}
 .village-scene .site-spot.ps-needs .site-mark{background:#f6f6f3;color:#3a4450;border:2px dashed #8c9296;border-radius:999px;padding:2px 9px 2px 4px;font-size:var(--fs-meta);box-shadow:0 2px 6px #0005;opacity:.92}
@@ -5110,7 +4944,7 @@ html.calm .village-scene .site-spot.ps-ready{animation:none}
 .site-legend .sl{gap:7px;background:var(--panel2);border-color:var(--line2,#c8b896)}
 .site-legend .sl b{color:var(--ink);font-size:var(--fs-label)}
 .site-legend .sl-sign{display:inline-block;font:var(--fw-strong) var(--fs-meta) var(--f-ui);line-height:var(--lh-tight);padding:4px 9px;border-radius:999px}
-.site-legend .ps-ready .sl-sign{background:#2f8a3e;color:#fff;border:2px solid #d8ffc0}
+.site-legend .ps-ready .sl-sign{background:var(--ui-action);color:var(--ui-action-ink);border:2px solid #fff3cf}
 .site-legend .ps-can .sl-sign{background:#2a66b0;color:#fff;border:2px solid #cfe6ff}
 .site-legend .ps-needs .sl-sign{background:#f6f6f3;color:#3a4450;border:2px dashed #8c9296}
 
@@ -5265,10 +5099,7 @@ canvas.lw-poke-layer{position:absolute;pointer-events:none;image-rendering:pixel
 
 /* five places (27 Nov 2026): the map pin's job is Town → Map now; on phones the header card is the portrait, coins
    and the bell, and the backpack, settings and mute are in the Hero page the portrait opens (Settings is its tab) */
-#hud .iconb[data-a="map"]{display:none!important}
 /* the phone bar's dot: something to do now, never a number */
-#rail .hub{position:relative}
-#rail .hub .hubdot.todo{display:block;position:absolute;top:5px;right:9px;width:10px;height:10px;min-width:0;padding:0;border-radius:50%;background:#e2572c;font-size:0;line-height:0}
 
 /* ===================== Feel (owner, 27 Nov 2026: polish; js/ui_feel.js) ===================== */
 /* gathered items fly to the backpack, which gulps them (the chip is a control, so it may scale; the phone's Hero
@@ -5278,7 +5109,7 @@ canvas.lw-poke-layer{position:absolute;pointer-events:none;image-rendering:pixel
 .gain-fly b{font:var(--fw-strong) var(--fs-meta) var(--f-body);color:#fff;background:rgba(22,17,12,.82);border-radius:4px;padding:0 5px;margin-left:-6px;align-self:flex-end}
 @keyframes packGulp{0%{scale:1}35%{scale:1.14}70%{scale:.96}100%{scale:1}}
 @keyframes packBounce{0%{translate:0 0}35%{translate:0 -3px}70%{translate:0 1px}100%{translate:0 0}}
-.packchip.pack-gulp,#topnav .tnav-pack.pack-gulp{animation:packGulp var(--t-slow) var(--ease-spring)}
+#topnav .tnav-pack.pack-gulp{animation:packGulp var(--t-slow) var(--ease-spring)}
 .h-hero.pack-bounce{animation:packBounce var(--t-slow) var(--ease-spring)}
 /* XP drifts into its skill's row; the row brightens as it arrives (an overlay fading in and out, no ring) */
 #fx .fl.xp-flow{animation:none;transform:none;white-space:nowrap}
@@ -5286,8 +5117,8 @@ canvas.lw-poke-layer{position:absolute;pointer-events:none;image-rendering:pixel
 .xp-arrive{position:relative}
 .xp-arrive::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;background:color-mix(in srgb,var(--c,var(--brass)) 26%,transparent);animation:xpArrive .6s var(--ease-settle) both}
 html.calm :is(.gain-fly,.xp-flow),html.calm .xp-arrive::before{display:none}
-html.calm :is(.packchip.pack-gulp,.tnav-pack.pack-gulp,.h-hero.pack-bounce){animation:none}
-@media (prefers-reduced-motion:reduce){:is(.gain-fly,.xp-flow),.xp-arrive::before{display:none}:is(.packchip.pack-gulp,.h-hero.pack-bounce){animation:none}}
+html.calm :is(.tnav-pack.pack-gulp,.h-hero.pack-bounce){animation:none}
+@media (prefers-reduced-motion:reduce){:is(.gain-fly,.xp-flow),.xp-arrive::before{display:none}:is(.tnav-pack.pack-gulp,.h-hero.pack-bounce){animation:none}}
 /* empty pages: a small pixel picture and a dry line, centred; nothing drawn round them */
 .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px 12px;color:var(--mute);min-width:0}
 .empty-state .empty-art{display:block;flex:none}
@@ -5346,7 +5177,7 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
   --ink:var(--parch-ink);--mute:var(--parch-mute);--brass:var(--parch-link);--brass-hi:var(--parch-link);--good:var(--parch-good);--bad:var(--parch-bad);
   --info-fill:rgba(60,70,80,.13);--line:#b4b8ba;--line2:#9aa0a4;
   color:var(--parch-ink);background-color:var(--px-well)!important;background-image:none;box-shadow:inset 2px 2px 0 var(--px-well-hi),inset -2px -2px 0 #ffffff}
-/* the main action: a sage-green painted button; danger is red */
+/* the main action: a gold button (owner, 22 Dec 2026); danger is red */
 :root[data-theme="dark"] :is(.btn,button).primary:not(:disabled){background:var(--go);color:var(--go-ink);text-shadow:none;
   box-shadow:var(--act-lift)!important}
 :root[data-theme="dark"] :is(.btn,button).primary:not(:disabled):hover{background:var(--go-hi)}
@@ -5385,8 +5216,8 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 :root.type-hearthside:not(.type-classic) #topnav .tnav{letter-spacing:0!important}
 :root.type-hearthside:not(.type-classic) .cx-head :is(.cx-tools .btn,>.btn){font-size:var(--fs-tag)!important;letter-spacing:0!important;padding-inline:8px!important}
 .cx-head .cx-chips{flex-wrap:wrap!important;row-gap:4px;align-content:center}
-/* the companion flag sits at the foot of the pen picture so it never covers the bond badge */
-:root.type-hearthside:not(.type-classic) .pen-flag{top:auto!important;bottom:8px;font-size:var(--fs-tag)!important}
+/* the companion flag fits beside the bond badge, at the top, so it never covers the beast (owner, 22 Dec 2026) */
+:root.type-hearthside:not(.type-classic) .pen-flag{font-size:var(--fs-tag)!important}
 /* short windows: the Capture card keeps its button, the sentence under its title goes (the button says the same) */
 html.short .ranch-side .panel:last-child>p{display:none}
 html.short .ranch-side{gap:8px!important}html.short .ranch-side>.panel{padding-block:9px!important}
@@ -6187,7 +6018,6 @@ html.short .combat-equipped h3{justify-content:flex-start;gap:6px}html.short .mu
 /* Keep Wren's decision in the scene, with room to read even on a short phone. */
 .modal.op-arrival :is(.story-choice,.story-controls .btn){min-height:44px}
 
-#hud .packchip .pack-label{font:var(--fw-regular) var(--fs-meta)/var(--lh-tight) var(--f-ui)}
 #view .illustrated-card[data-a="fish"] .choice-art{overflow:hidden;align-items:center}
 #view .illustrated-card[data-a="fish"] .choice-art > span{display:grid;place-items:center;height:100%;min-height:0}
 #view .illustrated-card[data-a="fish"] .choice-art img{position:relative;inset:auto}
@@ -6297,7 +6127,6 @@ html.short .combat-equipped h3{justify-content:flex-start;gap:6px}html.short .mu
   .village-scene .site-spot.ps-needs:is(:hover,:focus-visible) .site-mark{opacity:1}
   .village-scene .site-spot:is(.ps-can,.ps-ready) .site-mark{box-shadow:0 1px 6px #0009}
 
-
 /* Home's post-Grubnash goals use the current quest and collection records. */
 .home-board-tracks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:8px; }
 .home-board-tracks > div { display:grid; gap:4px; align-content:start; min-width:0; }
@@ -6312,7 +6141,6 @@ html.short .combat-equipped h3{justify-content:flex-start;gap:6px}html.short .mu
   .wb-digest > .wb-status,
   .wb-digest .wb-restoration { margin-block: 0; }
 }
-
 
 .skill-depth-path{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.5rem;padding:0;list-style:none}
 .skill-depth-path li{padding:.45rem .65rem;border-inline-start:3px solid var(--line)}
@@ -6428,7 +6256,7 @@ html.calm .cw-scout-hero img,html.calm .cw-scout-trail .ic,html.calm .cw-trail .
 .wb-spot{display:flex;align-items:center;gap:6px}
 
 /* First Steps: what each route leaves you with, on the choice (4 Dec 2026) */
-.muse-choice .fork-gift{font-family:var(--f-body);font-size:var(--fs-meta);background:color-mix(in srgb,var(--go) 30%,transparent);border-radius:var(--r-info);padding:2px 8px}
+.muse-choice .fork-gift{font-family:var(--f-body);font-size:var(--fs-meta);background:var(--info-fill);border-radius:var(--r-info);padding:2px 8px}
 .muse-choice .fork-gift b{font-weight:var(--fw-strong)}
 /* A town gate's two routes (js/town_second_key.js): two labelled bars on the map's locked-town panel, the grand
    opening's needs and button under them, and one chip in the Village header. */
@@ -6500,10 +6328,10 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 /* the backpack in the top signboard (owner, 5 Dec 2026): its count sits after the name; on desktop the old HUD chip
    goes, phones keep it */
 #topnav .tnav-pack .tnav-n{font:var(--fw-strong) var(--fs-tag)/var(--lh-tight) var(--f-body);opacity:.85;margin-left:2px}
-/* a full pack is said here and nowhere else (owner, 22 Dec 2026): an amber plate in dark ink; nearly full, amber figures */
-#topnav .tnav-pack.near .tnav-n{color:#f2c766;opacity:1}
-#hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:2px 8px;border-radius:var(--r-info);background:#e9b44c;color:#241a05;opacity:1}
-#hud .h-btns .packchip{display:none}
+/* a full pack is said here and nowhere else (owner, 22 Dec 2026): a burnt-orange plate in dark ink, clear of the action gold;
+   nearly full, pale orange figures */
+#topnav .tnav-pack.near .tnav-n{color:var(--alert-pale);opacity:1}
+#hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:2px 8px;border-radius:var(--r-info);background:var(--alert);color:var(--alert-ink);opacity:1}
 
 /* Beastmastery on desktop: the help button sits at the right end of the Ranch / Capture tab row, so the taller
    companion panel (5 Dec 2026, larger control lettering) never pushes it below a 720px window */
@@ -7164,7 +6992,6 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
  #view .home-scene>.home-viewswap{right:auto;left:12px}
  #view .home-glance>.home-tray.home-tray:nth-child(n){grid-column:1;grid-row:1;justify-self:start;align-self:start;z-index:7;margin:12px 0 0 214px;display:flex;gap:10px;align-items:start;max-width:calc(60% - 214px)}
  #view .home-tray>*{min-width:0}
- #view .home-tray .home-state{min-height:48px;padding:6px 12px}
 /* the room is a whole-number picture: where the window leaves a margin round it, the margin is the room's own dark */
 .home-scene>.hearth{background:#241a12;border-radius:inherit}
 
@@ -7463,13 +7290,13 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
      should feel stylised"): the top menu and the HUD buttons, page tabs, tab rows and the skill rail have no outline;
      a raised fill and soft shadow like every control, lifting on hover; the page you're on is a warm brass button
      with a soft glow. ---------- */
-  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *){
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *){
     border-radius:var(--r-act)!important;border-width:var(--act-w)!important;border-style:solid!important;border-color:transparent!important;
     outline-color:transparent!important;box-shadow:var(--act-lift)!important}
-  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *,.on,.selected,.active,.current,.here,[aria-selected=true],[aria-pressed=true],[aria-current=page]){background-color:var(--act-fill)}
-  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(:disabled,.locked):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
-  html.calm :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):hover{translate:none}
-  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):is(.on,.selected,.active,.current,.here,[aria-selected=true],[aria-pressed=true],[aria-current=page]){
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *,.on,.selected,.active,.current,.here,[aria-selected=true],[aria-pressed=true],[aria-current=page]){background-color:var(--act-fill)}
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(:disabled,.locked):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
+  html.calm :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):hover{translate:none}
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):is(.on,.selected,.active,.current,.here,[aria-selected=true],[aria-pressed=true],[aria-current=page]){
     background:var(--nav-on)!important;color:var(--nav-ink,var(--ink))!important;box-shadow:var(--sel-ring)!important}
 
   /* ---------- every other control floats: no outline, a raised fill and a soft shadow ----------
@@ -7478,18 +7305,18 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
      on --act-fill (a plain layer declaration, so any background the control already has wins); hovering lifts it;
      selected, ready, warning and danger change its fill, never add a line. Zero-specificity selectors (:where) so any
      more specific rule below, such as a ripe plot's glow, still wins. */
-  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *)){
+  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *)){
     border-radius:var(--r-act)!important;border-width:var(--act-w)!important;border-style:solid!important;border-color:transparent!important;
     outline-color:transparent!important;box-shadow:var(--act-lift)!important;background-color:var(--act-fill)}
-  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *,:disabled,.disabled)):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
+  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],img,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *,:disabled,.disabled)):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
   html.calm :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):hover{translate:none}
   @media (prefers-reduced-motion:reduce){:where(button,[data-do],[role=button],[role=switch],a.btn,.btn):hover{translate:none}}
   /* selected, current and pressed: a brass-tinted fill and a soft brass glow */
-  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):where(.on,.selected,.active,.current,.here,.sel,[aria-selected=true],[aria-pressed=true],[aria-current=page]):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary,.task-primary,[role=switch],.tog,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *)){
+  :where(button,[data-do],[role=button],[role=switch],a.btn,.btn):where(.on,.selected,.active,.current,.here,.sel,[aria-selected=true],[aria-pressed=true],[aria-current=page]):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary,.task-primary,[role=switch],.tog,.site-spot,.tc-room,.hearth-spot,.ys-hit,svg *)){
     background-color:var(--act-fill-on)!important;box-shadow:var(--act-lift),0 0 16px -5px var(--act-glow)!important}
   /* status tones tint the fill */
-  :where(button,[data-do],[role=button]):where(.ready,.deliver-ready,.ok,.enough,.can):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary,.site-spot)){background-color:color-mix(in srgb,var(--good) 15%,var(--panel))!important}
-  :where(button,[data-do],[role=button]):where(.warn,.short,.low):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary)){background-color:color-mix(in srgb,var(--warn) 16%,var(--panel))!important}
+  :where(button,[data-do],[role=button]):where(.ready,.deliver-ready,.ok,.enough,.can):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary,.site-spot)){background-color:color-mix(in srgb,var(--good) 15%,var(--panel))!important}
+  :where(button,[data-do],[role=button]):where(.warn,.short,.low):not(:where(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.primary)){background-color:color-mix(in srgb,var(--warn) 16%,var(--panel))!important}
   :where(button,[data-do],.btn).danger{background-color:color-mix(in srgb,var(--bad) 14%,var(--panel))!important}
   :where(button,[data-do],.btn):where(.on,.selected).danger{background-color:color-mix(in srgb,var(--bad) 26%,var(--panel))!important}
   /* a control you can't use right now sits flat and faded: no lift, so it doesn't read as clickable */
@@ -7505,7 +7332,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   button:is(.linkish,.tog,.sk-goal,.sh-next-btn,.now-go,.now-plan,.gi,.ss-weapon,.cw-mon-art,.voy-item){padding-inline:8px!important}
   button.linkish{text-decoration:none!important}
   /* portrait buttons: the picture fills the button (the art keeps its size) */
-  button:is(.h-hero,.quest-face){padding:0!important;box-sizing:content-box!important}
+  button.quest-face{padding:0!important;box-sizing:content-box!important}
   /* the Now card's task button takes its border room from the card's padding, not the rail's height */
   #nowcard .now:has(.now-go){padding-block:4px!important}
   .tool-families .btn{padding-inline:7px!important}
@@ -7593,7 +7420,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   /* Village signs are colour only (Finish green with a glow, Give blue, Needs a pale tag with the item greyed); the
      finished site glows instead of being boxed; the chosen site's sign glows brass */
   :is(.site-spot .site-mark,.site-legend .sl-sign){border-color:transparent!important;outline:0!important}
-  .village-scene .site-spot.ps-ready .site-mark{box-shadow:0 0 16px 2px #9ad37599,0 3px 10px #0008!important}
+  .village-scene .site-spot.ps-ready .site-mark{box-shadow:0 0 16px 2px #e9b94999,0 3px 10px #0008!important}
   .site-spot{outline:0!important;border-color:transparent!important}
   .site-spot:is(:hover,:focus-visible){background-color:color-mix(in srgb,var(--brass) 16%,transparent)!important}
   .site-spot.on{background-color:color-mix(in srgb,var(--brass) 18%,transparent)!important;box-shadow:0 0 20px 2px color-mix(in srgb,var(--brass) 45%,transparent)!important}
@@ -7625,13 +7452,13 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 :root{--act-press:0 0 1px rgba(0,0,0,.32),0 1px 2px -1px rgba(0,0,0,.5)}
 @layer shape {
   :is(.btn,.tab,.stab,.chip,.n-act,.iconb,.packchip,.hub,.seg button,.dg-row,.pinchip,.slot,.abil,.card,.tile,.goal,.beast,.plot,.skrow,.nav,.spell,button.eq,.tbtn,.illustrated-card):active{transform:none!important}
-  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img).lw-press.lw-press{
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud .iconb,button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img).lw-press.lw-press{
     translate:0 1px!important;box-shadow:var(--act-press)!important;
     transition:translate var(--t-fast) var(--ease-glide),box-shadow var(--t-fast) var(--ease-settle),background-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle)!important}
-  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img).lw-release.lw-release{
+  :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud .iconb,button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img).lw-release.lw-release{
     transition:translate var(--t-slow) var(--ease-glide),box-shadow var(--t-base) var(--ease-settle),background-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle)!important}
-  html.calm :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}
-  @media (prefers-reduced-motion:reduce){:is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud :is(.iconb,.packchip,.h-hero),button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}}
+  html.calm :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud .iconb,button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}
+  @media (prefers-reduced-motion:reduce){:is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,#hud .iconb,button,[data-do],[role=button],[role=tab],[role=switch],.btn):not(:disabled,.site-spot,.tc-room,.hearth-spot,.ys-hit,img):is(.lw-press,.lw-release):is(.lw-press,.lw-release){translate:none!important;transition:none!important}}
 
   /* hold to confirm (js/ui_feel.js): the button's own background fills from the left while you hold; a fill, never a
      ring or a line. The fill is information (how long is left), so it shows under Reduce effects too. */
@@ -7828,9 +7655,10 @@ html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!i
 :root[data-theme="dark"] :is(.slot,button.slot,button.eq,.eq,.need-tile,.ingredient,.qrv-tile)>:is(b.mono,.n,.n.mono){background:#f6ebcd!important;color:#1d1309!important;font-weight:var(--fw-strong)!important;text-shadow:none!important;padding:1px 5px!important;border-radius:5px!important;line-height:var(--lh-tight)!important;box-shadow:none!important;top:5px!important;left:5px!important;opacity:1!important}
 /* the town's count chips: the number in dark ink on the chip's parchment */
 .site-legend button.sl b{color:#1d1309!important}
-.village-scene .site-spot.ps-ready .site-mark,.site-legend .ps-ready .sl-sign{background:#25723a!important}
+/* Finish is the act-now sign: gold in dark ink (owner, 22 Dec 2026) */
+.village-scene .site-spot.ps-ready .site-mark,.site-legend .ps-ready .sl-sign{background:var(--ui-action)!important;color:var(--ui-action-ink)!important}
 /* the rail's "New" tag */
-.dk-new{background:#f2c94c!important;color:#1d1309!important}
+.dk-new{background:#dfe9f2!important;color:#22262b!important}
 /* the shop's skill shelf: the picture clear of the button's edge and of its name */
 #shop-skill-families .btn{padding-left:10px!important;padding-right:10px!important;column-gap:8px!important;gap:8px!important}
 .nt-art:has(>img:is([data-do],[role=button])){width:auto!important;height:auto!important;min-width:34px;min-height:34px}
@@ -8432,8 +8260,8 @@ html.calm #view .forge-rig.strike{animation:none}
 [aria-invalid="true"]{box-shadow:0 0 0 2px #b2392c!important}
 
 /* Low health is said, not flashed: the figure reads "Low health" in warning colours, still under Reduce effects */
-.hp.low [data-b="hptxt"]{color:#ffd9a0;font-weight:var(--fw-strong)}
-.hp.low .bar{animation:none!important;outline:2px solid #e8b44a;outline-offset:1px}
+.hp.low [data-b="hptxt"]{color:var(--low-health);font-weight:var(--fw-strong)}
+.hp.low .bar{animation:none!important;outline:2px solid var(--low-health);outline-offset:1px}
 
 /* Pass 1 motion: one entrance per dialog (the backdrop's short fade), not a fade plus a rising, growing card. */
 .modal .m-card{animation:none}

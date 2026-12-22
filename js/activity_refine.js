@@ -19,7 +19,7 @@ const listOf = () => $('#view .lr-flow .activity-choices');
 const tipsOf = list => $$(':scope > .depth.in-list', list);
 /* the box names what it searches (desktop polish Pass 2, 18 Dec 2026: "Search fish", "Search ore"), short enough for a
    laptop's narrow column; recipe pages search recipes */
-const NOUN = { fishing: 'fish', mining: 'ore', woodcutting: 'trees', thieving: 'targets', hunting: 'animals', exploration: 'surveys', sailing: 'voyages', athletics: 'courses', research: 'studies' };
+const NOUN = { fishing: 'fish', mining: 'ore', woodcutting: 'trees', thieving: 'targets', hunting: 'animals', exploration: 'surveys', sailing: 'voyages', athletics: 'courses', research: 'studies', beastmastery: 'beasts' };
 const searchLabel = () => `Search ${NOUN[UI.view] || 'recipes'}`;
 const searchHtml = list => `<div class="rw-search" role="search"><input type="search" placeholder="${searchLabel()}" style="--rw-min:${(searchLabel().length * 0.52 + 2.4).toFixed(1)}em" aria-label="${searchLabel()}" autocomplete="off" spellcheck="false" value="${esc(UI.tab[key('q')] || '')}"><span class="rw-acts"><button type="button" class="rw-btn rw-filter" data-do="rwunlocked" aria-pressed="${unlockedOnly()}">Unlocked</button>${tipsOf(list).length ? `<button type="button" class="rw-btn rw-tip" data-do="rwtips" aria-pressed="${tipsShown()}" aria-label="Tips" data-tip="text:${tipsShown() ? 'Hide tips' : 'Show tips'}"><img alt="" class="rw-pix" src="${tipUrl()}" style="width:23px;height:23px" draggable="false"></button>` : ''}</span></div>`;
 const applyFilter = () => {
@@ -41,6 +41,7 @@ const applyFilter = () => {
 const addSearch = () => {
   const list = listOf(); if (!list || $('.rw-search', list)) return applyFilter();
   const grid = $(':scope > .illustrated-choices', list); if (!grid) return;
+  if (grid.classList.contains('ranch-list')) return; /* a beast's care is two to four cards: nothing to search (owner, 22 Dec 2026) */
   grid.insertAdjacentHTML('beforebegin', searchHtml(list)); applyFilter();
 };
 UI.DO.rwunlocked = (a, b, el) => { UI.tab[key('u')] = !unlockedOnly(); if (el) el.setAttribute('aria-pressed', String(unlockedOnly())); applyFilter(); };

@@ -293,11 +293,10 @@ UI.V.settings = () => {
 function welcome(sum, gap) {
   DQ.holdNotes = true;
   const body = UI.welcomeBody ? UI.welcomeBody(sum, gap) : `<p>${DQ.offlinePolicy()}</p>`;
-  /* every waiting encounter can be put off at once (Part C Task 25): they stay in Activity → Decisions waiting, never expire
-     and are never counted as missed */
-  const waiting = (DQ.S.inbox || []).length;
-  const later = waiting ? [{ label: 'Decide later', fn: () => { DQ.S.decideLater = Date.now(); DQ.save && DQ.save(); DQ.toast && DQ.toast(`${waiting} ${waiting === 1 ? 'decision' : 'decisions'} kept for later · Activity`); } }] : [];
-  const dialog = DQ.modal({ title: 'Welcome back', wide: true, body, actions: [...later, { label: 'Continue', primary: true }] });
+  /* the biggest news is the main button and a pale Carry on stands beside it; with no news Carry on is the way on (owner,
+     22 Dec 2026). Decisions keep: they stay in Activity, never expire and are never counted as missed. */
+  const news = UI.returnNews ? UI.returnNews() : null;
+  const dialog = DQ.modal({ title: 'Welcome back', wide: true, body, actions: news ? [{ label: 'Carry on' }, { label: news.label, primary: true, fn: () => { DQ.closeModal(); news.fn(); } }] : [{ label: 'Carry on', primary: true, role: 'commit' }] });
   dialog.classList.add('welcome-digest');
 }
 
@@ -425,7 +424,7 @@ const DO = {
   savenow: () => { const ok = DQ.save(); DQ.toast(ok ? (DQ.saveLocation() === 'desktop' ? 'Saved on this device' : 'Saved in this browser location') : (DQ.saveHealth || 'Save failed. Save to file before closing.'), !ok); },
   export: () => DQ.modal({ title: 'Export save', wide: true, body: `<p class="sm dim">Copy this text somewhere safe. You can paste it into Import save on any device.</p><textarea id="expta" readonly rows="6">${DQ.exportSave()}</textarea>`, actions: [{ label: 'Copy', primary: true, fn: () => { const t = $('#expta'); t.select(); try { navigator.clipboard.writeText(t.value).then(() => DQ.toast('Copied to clipboard')).catch(() => DQ.toast('Press Ctrl+C to copy')); } catch (e) { DQ.toast('Press Ctrl+C to copy'); } return false; } }, { label: 'Close' }] }),
   import: () => DQ.modal({ title: 'Import save', wide: true, body: `<p class="sm dim">Paste an exported save below. This replaces your current game.</p><textarea id="impta" rows="6" placeholder="Paste save text here"></textarea>`, actions: [{ label: 'Load save', primary: true, fn: () => { if (DQ.importSave($('#impta').value)) { DQ.act = null; location.reload(); } else { DQ.fieldError($('#impta'), 'This isn’t a valid Idlewick save. Paste the whole exported save and try again. Your current game hasn’t changed.'); return false; } } }, { label: 'Cancel' }] }),
-  newgame: () => DQ.modal({ title: 'Erase everything?', body: '<p>This permanently deletes your hero, items and progress and returns you to the title screen. Export your save first if you might want it back.</p>', actions: [{ label: 'Erase and restart', primary: true, fn: () => { DQ.act = null; DQ.eraseSave(); DQ.paused = true; location.reload(); } }, { label: 'Keep playing' }] }),
+  newgame: () => DQ.modal({ title: 'Erase everything?', body: '<p>This permanently deletes your hero, items and progress and returns you to the title screen. Export your save first if you might want it back.</p>', actions: [{ label: 'Erase and restart', primary: true, role: 'danger', fn: () => { DQ.act = null; DQ.eraseSave(); DQ.paused = true; location.reload(); } }, { label: 'Keep playing' }] }),
 };
 UI.DO = DO;
 UI.DO.qselect = a => { UI.tab.questSelected = a; UI.render(false); };

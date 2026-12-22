@@ -16,7 +16,7 @@ let lastView = null;
 const render0 = UI.render;
 UI.render = fresh => {
   render0(fresh); syncCalm();
-  if (fresh && UI.view !== lastView && lastView !== null && !calm()) $$('#rail .hub.on, #subnav .stab.on').forEach(e => { e.classList.add('pop'); setTimeout(() => e.classList.remove('pop'), 900); });
+  if (fresh && UI.view !== lastView && lastView !== null && !calm()) $$('#subnav .stab.on').forEach(e => { e.classList.add('pop'); setTimeout(() => e.classList.remove('pop'), 900); });
   lastView = UI.view;
 };
 

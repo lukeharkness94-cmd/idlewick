@@ -2,7 +2,7 @@
    Combat tab", "Climb until you fall", "A new museum wing only", "From your level, 25k fee", "2% less damage, set
    floors"; js/bell_raids.js). Needs the preview server (IDLEWICK_URL).
    1 before the Hollow King there is no Bell Raids tab; after, a third Combat tab after Trial tower;
-   2 the page: Rook, this week's twist, the best floor, Start (green, 25,000 coins), the vault stair and the picked floor;
+   2 the page: Rook, this week's twist, the best floor, Start (gold, 25,000 coins), the vault stair and the picked floor;
      picking a floor only selects; Start is flat without the coins;
    3 a run costs 25,000, starts the fight on floor 1 at the hero's level, and a cleared floor brings the next crew into
      the same fight (health kept), a level stronger; a captain every 10th floor with its special;
@@ -37,7 +37,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
       return { cols: v.querySelectorAll('.br-page>.br-col').length, rook: !!v.querySelector('.br-rook img'), mod: (v.querySelector('.br-mod') || {}).textContent || '', go: go && { role: go.dataset.uiRole, dis: go.disabled, coins: (go.querySelector('[data-coins]') || {}).dataset?.coins, text: go.textContent },
         floors: v.querySelectorAll('.br-floor').length, sel: (v.querySelector('.br-floor.selected .br-fno') || {}).textContent, exh: v.querySelectorAll('.br-exh').length }; });
     assert.equal(pg.cols, 3, 'three columns'); assert.ok(pg.rook, 'Rook’s face'); assert.ok(/Changes on Monday/.test(pg.mod), 'this week’s twist');
-    assert.ok(pg.go && pg.go.role === 'commit' && !pg.go.dis && pg.go.coins === '25000', 'Start is the green commit with its price: ' + JSON.stringify(pg.go));
+    assert.ok(pg.go && pg.go.role === 'commit' && !pg.go.dis && pg.go.coins === '25000', 'Start is the gold commit with its price: ' + JSON.stringify(pg.go));
     assert.equal(pg.floors, 10); assert.equal(pg.sel, '1', 'floor 1 picked first'); assert.equal(pg.exh, 20, 'twenty exhibits');
     const pick = await p.evaluate(() => { const before = DQ.S.coins; document.querySelector('.br-floor[data-a="5"]').click(); return { sel: document.querySelector('.br-floor.selected .br-fno').textContent, coins: DQ.S.coins === before, act: !DQ.act }; });
     assert.deepEqual(pick, { sel: '5', coins: true, act: true }, 'picking a floor only selects');

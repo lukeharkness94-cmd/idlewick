@@ -1,5 +1,6 @@
-/* Part C Task 22: the patrol's Next-step card counts goblins live (0/6 → 6/6) from the quest's own progress, on Home
-   at 1440 × 900, with no horizontal overflow. Granted fixture: First Steps done, Goblin Menace
+/* Part C Task 22: the patrol counts goblins live (0/6 → 6/6) from the quest's own progress while Home is open, at
+   1440 × 900, with no horizontal overflow. The count has one home, the quest row under the menu, and Home's next step
+   does not repeat it (owner, 22 Dec 2026). Granted fixture: First Steps done, Goblin Menace
    accepted, the starter weapon finished, 30 bread; the fight runs while Home stays open. */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -20,10 +21,11 @@ const path = require('node:path');
         S.tut.weaponFinished = true; S.tut.prepareCombat = false; Q.give('bread', 30);
         for (const sk of ['melee', 'defence', 'hitpoints']) for (let i = 0; i < 10; i++) Q.addXp(sk, 100, { quiet: true });
         Q.go('overview'); Q.ui.render(true); });
-      const read = () => p.evaluate(() => { const card = document.querySelector('.home-next'), copy = card && card.cloneNode(true); /* the board's tracks count other things (Restore Willowbrook 1 / 6) */
-        if (copy) copy.querySelectorAll('.home-board-tracks, .home-long').forEach(n => n.remove()); document.body.append(copy || ''); const t = copy ? copy.innerText : ''; if (copy) copy.remove(); const m = t.match(/(\d+)\s*\/\s*6/); const q = DQ.data.QM.goblin_menace, st = DQ.S.q.goblin_menace;
-        return { card: m ? +m[1] : null, log: st.s === 'active' ? DQ.objProg(q, st, 0) : 6, state: st.s }; });
-      const r0 = await read(); assert.deepEqual([r0.card, r0.log], [0, 0], `${w}: 0/6 before the patrol`);
+      const read = () => p.evaluate(() => { const row = document.querySelector('#quest-strip .qt-objectives'), m = (row ? row.innerText : '').match(/(\d+)\s*\/\s*6/), q = DQ.data.QM.goblin_menace, st = DQ.S.q.goblin_menace;
+        /* the board's own track counts something else (Restore Willowbrook 1 / 6) */
+        const card = document.querySelector('.home-next').cloneNode(true); card.querySelectorAll('.home-board-tracks, .home-long').forEach(n => n.remove());
+        return { card: m ? +m[1] : null, twice: /\d+\s*\/\s*6/.test(card.textContent), log: st.s === 'active' ? DQ.objProg(q, st, 0) : 6, state: st.s }; });
+      const r0 = await read(); assert.deepEqual([r0.card, r0.log], [0, 0], `${w}: 0/6 before the patrol`); assert.equal(r0.twice, false, 'Home does not count the quest again');
       /* start it from the card, then come back to Home and let the fight run */
       /* the card routes to the goblins (routes never start a task by themselves); the fight is started there */
       /* no activity digest (owner, 4 Dec 2026): the fixture's level notes now rise as cards; clear them so none sits over the button */
@@ -38,10 +40,10 @@ const path = require('node:path');
           for (let i = 0; i < 60 && st.s === 'active' && DQ.objProg(q, st, 0) === v; i++) DQ.advanceTime(1000, 1000, DQ.act ? DQ.act.progress || 0 : 0); return DQ.act && DQ.act.kind; });
         if (!moved && (await read()).state === 'active') break;
         await p.evaluate(() => DQ.emit('ui')); await p.waitForTimeout(450); await p.evaluate(() => DQ.emit('ui')); last = await read();
-        if (last.state === 'active') { assert.equal(last.card, last.log, `${w}: card matches the quest log (${last.card} vs ${last.log})`); if (seen[seen.length - 1] !== last.card) seen.push(last.card); }
+        if (last.state === 'active') { assert.equal(last.card, last.log, `${w}: the quest row matches the quest log (${last.card} vs ${last.log})`); if (seen[seen.length - 1] !== last.card) seen.push(last.card); }
       }
       assert.notEqual(last.state, 'active', `${w}: the patrol finished`);
-      /* at completion the card hands over to the claim step; the quest log shows 6/6 */
+      /* at completion the row offers the reward; the quest log shows 6/6 */
       const done = await p.evaluate(() => DQ.objProg(DQ.data.QM.goblin_menace, DQ.S.q.goblin_menace, 0));
       assert.equal(done, 6); seen.push(6);
       for (let i = 1; i < seen.length; i++) assert.ok(seen[i] > seen[i - 1], 'counts up');

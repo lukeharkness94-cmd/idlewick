@@ -57,7 +57,8 @@ const { chromium } = require('playwright');
     await board.getByText('Next step').waitFor();
     await board.getByRole('button', { name: 'Restore the village well' }).waitFor();
     assert.equal(await board.getByText('Restore the village well', { exact: true }).count(), 1);
-    assert.match(await board.innerText(), /Next step.*Pinned.*Restore Willowbrook/is);
+    /* the pinned quest has its own row under the menu, so the board no longer repeats it (owner, 22 Dec 2026) */
+    assert.match(await board.innerText(), /Next step.*Restore Willowbrook/is); assert.doesNotMatch(await board.innerText(), /Pinned/);
     const fit = await board.boundingBox();
     assert.ok(fit.x >= 0 && fit.x + fit.width <= 1440 && fit.y + fit.height <= 900, JSON.stringify(fit));
     if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-goal-board-1440x900.png') });

@@ -7,7 +7,7 @@
      desk       #e3e4e2  page panels
      cream      #f6f6f3  things you choose (rows, cards, quest entries) and things you read
      brass      #a9c8e2  where you are, what is selected
-     green      #79ad66  the one main action in a panel, and "working"
+     gold       #e9b949  the action to take now; green only for done or enough (owner, 22 Dec 2026)
      red        #c25443  danger and health
      leather    #3e5a73  the page-title ribbon, one colour on every page
      outline    no fill  every secondary button
@@ -37,8 +37,8 @@
 :root span.rl-i{box-shadow:none!important;background:var(--info-fill)!important}
 :root .btn:hover,:root .linkish:hover,:root .chip:hover{background:rgba(34,38,43,.11)!important}
 :root .btn.on,:root .chip.on,:root .choice-button.on{background:#a9c8e2!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important;box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b!important}
-:root .btn.primary{background:#79ad66!important;color:#13220e!important;--ink:#13220e!important;--ctl-ink:#13220e!important;box-shadow:0 0 0 2px #22262b,0 4px 0 2px #22262b!important;}
-:root .btn.primary:hover{background:#86ba72!important}
+:root .btn.primary{background:var(--go)!important;color:var(--go-ink)!important;--ink:var(--go-ink)!important;--ctl-ink:var(--go-ink)!important;box-shadow:0 0 0 2px #22262b,0 4px 0 2px #22262b!important;}
+:root .btn.primary:hover{background:var(--go-hi)!important}
 :root .btn:disabled,:root .btn[disabled],:root .btn[aria-disabled=true]{opacity:.45!important;box-shadow:none!important}
 :root .slot,:root .eq,:root .need-tile,:root .ingredient,:root .qrv-tile{background:#c6c9ca!important;border-radius:8px!important;box-shadow:inset 0 0 0 2px #8c9296!important}
 :root .eq.empty{background:rgba(60,70,80,.12)!important;box-shadow:inset 0 0 0 2px rgba(60,70,80,.2)!important;color:#4b5157!important}
@@ -69,7 +69,6 @@
 :root aside.sidebar .dk-h{color:#e4e7ea!important}
 :root aside.sidebar .bar,:root #hud .bar{background:rgba(0,0,0,.35)!important}
 :root .panel .bar{background:rgba(34,38,43,.28)!important;box-shadow:none!important}
-:root .dk.working{box-shadow:inset 4px 0 0 #79ad66!important}
 :root .dk.on.working{box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b!important}
 :root .yield-tray,:root .depth{background:rgba(60,70,80,.12)!important}
 :root .tag,:root .dp-chip{background:rgba(60,70,80,.13)!important;color:#3a3f46!important}
@@ -272,7 +271,7 @@
 :root .village-scene{overflow:hidden}
 :root .work-tint,:root .town-tint,:root .town-glow,:root canvas.town-life{border-radius:inherit!important}
 /* navigation: no square places or tabs; where the signboard's places join, each is still rounded */
-:root :is(#topnav .tnav,#pagebar button,#pagebar [data-do],#combatnav button,#combatnav [data-do],#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,#hud .packchip,#hud .h-hero,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.now-go,.now-plan,.now-stop,.style-page-tabs>.btn,.cross-tabs>.btn,.hunt-mode-tabs>.btn,.ranch-tabs>.btn,.sail-tabs>.btn){border-radius:var(--r-act)!important}
+:root :is(#topnav .tnav,#pagebar button,#pagebar [data-do],#combatnav button,#combatnav [data-do],#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.now-go,.now-plan,.now-stop,.style-page-tabs>.btn,.cross-tabs>.btn,.hunt-mode-tabs>.btn,.ranch-tabs>.btn,.sail-tabs>.btn){border-radius:var(--r-act)!important}
 :root .ranch-strip{border-radius:8px!important}
 :root :is(.dp-pips,.dp-soilpips) i{border-radius:3px!important}
 :root .unique-fx.gear-special{border-radius:8px!important}
@@ -420,6 +419,7 @@
 :root #view .gb2 .ga-count b{color:var(--ink);font-weight:var(--fw-strong)}
 :root #view .gb2 :is(.gf-regions,.gf-tools){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
 :root #view .gb2 .gf-search{flex:1 1 140px;min-width:120px;min-height:40px;padding:4px 10px;border-radius:var(--r-act);border:2px solid var(--ink-line,#2b1d10);background:var(--ground);color:var(--ink);font:var(--fw-regular) var(--fs-body) var(--f-body)}
+:root #view .gb2 .gf-chip{min-height:40px;padding:4px 12px} /* the same height as the search beside them */
 :root #view .gb2 .gf-clear{margin-left:auto}
 /* a section: its name, its two counts and a thin bar for things met */
 :root #view .gb2 .gs{margin:0 0 14px}
@@ -475,7 +475,7 @@
 :root:root:root #view .lr-cat>small.mono{grid-area:lv;white-space:nowrap;font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-body)}
 :root:root:root #view .lr-cat .lr-c-count{grid-area:c;white-space:nowrap;font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-body);color:inherit}
 :root:root:root #view .lr-cat>.bar{grid-area:b;height:6px;margin-top:4px}
-:root:root:root #view .lr-cat .lr-dot{width:9px;height:9px;border-radius:50%;background:var(--go);box-shadow:0 0 0 2px var(--ctl-ink)}
+:root:root:root #view .lr-cat .lr-dot{width:9px;height:9px;border-radius:50%;background:var(--have);box-shadow:0 0 0 2px var(--ctl-ink)}
 :root:root:root #view .lr-cat .lr-quest{display:inline-flex}
 /* the stage (owner, 11 Dec 2026: the action button must not jump when work starts): idle or working, the task and its
    button on the left and the work scene on the right, so starting changes nothing but the scene coming to life */
@@ -591,7 +591,7 @@
 :root:root #view .shop-main>.visual-shop>.shop-task{min-height:0;overflow-y:auto;align-self:start!important;max-height:100%}
 :root:root #view .shop-main>.recovery-shelf{min-height:0;overflow-y:auto}
 /* green only when it can be bought (owner, 11 Dec 2026) */
-:root:root:root #view .illustrated-card.can-buy{background:color-mix(in srgb,var(--go) 30%,#f6f6f3)!important}
+:root:root:root #view .illustrated-card.can-buy{background:color-mix(in srgb,var(--have) 30%,#f6f6f3)!important}
 :root:root:root #view .illustrated-card.can-buy .choice-state{color:#1f5a2a!important}
 :root:root:root #view .shop-hide-locked{align-self:flex-start;margin:0 0 8px}
 }
@@ -738,7 +738,7 @@
 }
 
 /* The title screen (owner, 19 Dec 2026, polish sweep concept B): no card. The game's name, large and pale with a candle
-   glow, stands straight over the darkened, vignetted town, and the one way in is green. The letter and the reply keep
+   glow, stands straight over the darkened, vignetted town, and the one way in is gold. The letter and the reply keep
    their own sheets (the :has guard). */
 @layer journal {
   :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)){width:min(900px,100%)!important;padding:0!important;gap:30px!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
@@ -751,8 +751,8 @@
   :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tmenu{width:min(420px,100%)!important;gap:14px!important}
   :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tbtn{min-height:68px!important;border-radius:10px!important;background:#0000004d!important;color:#f6f6f3!important;border:2px solid #e4e7ea!important;box-shadow:0 10px 26px -10px #000!important}
   :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tbtn>span{font-size:var(--fs-h1)!important;color:inherit!important}
-  :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tbtn.primary{background:var(--go,#79ad66)!important;color:#13200f!important;border-color:#4c7a3d!important;box-shadow:0 4px 0 #3c6330,0 12px 30px -8px #000!important}
-  :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tbtn.primary small{color:#13200f!important;opacity:.85}
+  :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tbtn.primary{background:var(--go)!important;color:var(--go-ink)!important;border-color:var(--ui-action-edge)!important;box-shadow:0 4px 0 var(--ui-action-edge),0 12px 30px -8px #000!important}
+  :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tbtn.primary small{color:var(--go-ink)!important;opacity:.85}
   :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tbtn:hover{translate:0 -2px}
   :root #title .title-card:not(:has(.create,.lw-reading,.cr-reply)) .tbtn:focus-visible{outline:3px solid #f6f6f3!important;outline-offset:3px!important}
 }

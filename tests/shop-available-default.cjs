@@ -1,6 +1,6 @@
 /* Every tier on the shelf (owner, 11 Dec 2026: "I want people to be able to visit every page in the shop and its a
    visual identifier than the button is green and clickable if they can make a purchase"): no Available only switch, no
-   one-click Ready now strip; all ten tiers of a family show for a fresh hero; the selected tier's buy button is green
+   one-click Ready now strip; all ten tiers of a family show for a fresh hero; the selected tier's buy button is gold (gold means act now, owner, 22 Dec 2026)
    only when it will buy. Replaces the Part C Task 23 default-on filter. */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -23,15 +23,15 @@ const { chromium } = require('playwright');
     assert.equal(poor.cards, 3, 'the next three tiers show');
     const more = await p.evaluate(() => { const b = document.querySelector('#view [data-do="shoptoolmore"]'); const t = b && b.textContent.trim(); b && b.click(); return { t, all: document.querySelectorAll('.shop-tools [data-tool]').length, back: document.querySelector('#view [data-do="shoptoolmore"]')?.textContent.trim() }; });
     assert.equal(more.t, '+ 7 more as you grow'); assert.equal(more.all, 10, 'every tier shows when asked'); assert.equal(more.back, 'Show fewer');
-    await p.evaluate(() => document.querySelector('#view [data-do="shoptoolmore"]').click()); assert.deepEqual(poor.wrong, [], 'a buy button is green exactly when it will buy');
+    await p.evaluate(() => document.querySelector('#view [data-do="shoptoolmore"]').click()); assert.deepEqual(poor.wrong, [], 'a buy button is gold exactly when it will buy');
     for (const cat of ['equipment', 'supplies']) {
       const r = await p.evaluate(c => { DQ.S.coins = 1e6; DQ.ui.shopCategory = c; DQ.ui.render(true); const b = [...document.querySelectorAll('#view button[data-do]')].filter(b => /^buy|buy$/.test(b.dataset.do));
         return { wrong: b.filter(x => x.classList.contains('primary') === x.disabled).length, green: b.filter(x => x.classList.contains('primary')).length }; }, cat);
-      assert.equal(r.wrong, 0, cat + ': green exactly when it will buy'); assert.ok(r.green > 0, cat + ': something to buy is green');
+      assert.equal(r.wrong, 0, cat + ': gold exactly when it will buy'); assert.ok(r.green > 0, cat + ': something to buy is gold');
     }
     const rich = await open(5000);
     assert.ok(poor.overflow <= 0 && rich.overflow <= 0 && rich.wrong.length === 0, 'no horizontal overflow');
     assert.deepEqual(errors, []);
-    console.log('shop-available-default: every tier shown, green only when it will buy');
+    console.log('shop-available-default: every tier shown, gold only when it will buy');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

@@ -91,7 +91,8 @@ const fs=require('node:fs');
   assert.equal(await page.evaluate(()=>DQ.act.kind),'fish');
   assert.equal(await page.locator('.encounter-arena [data-prog]').count(),0);
   assert.equal(await page.locator('.encounter-arena .cw-window').count(),1,'another activity running: the stage offers where to fight (20 Nov)');
-  assert.ok(await page.locator('#hud [data-prog="@"]').count());
+  /* the running task has one home, the rail's Now card (owner, 22 Dec 2026) */
+  assert.equal(await page.locator('#nowcard [data-prog="@"]').count(),1);assert.equal(await page.locator('#hud [data-prog="@"]').count(),0);
   await page.evaluate(()=>{DQ.startAct('fight','chicken',{quiet:true});DQ.act.t0=Date.now()-DQ.act.dur/2;DQ.ui.render(false);});
   assert.equal(await page.locator('.encounter-arena [data-prog="fight:chicken"]').count(),1);
   assert.equal(await page.locator('.encounter-arena [data-prog="@"]').count(),0);

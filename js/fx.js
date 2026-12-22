@@ -505,8 +505,16 @@ function inferActions(o) {
 const placeNotes = () => { if (!notesEl) return;
   const tray = DQ.ui && DQ.ui.view === 'combat' && document.querySelector('#view .combat-hud, #view .combat-food, #view .combat-supplies'), r = tray && tray.getBoundingClientRect();
   if (r && r.height) notesEl.style.setProperty('bottom', Math.round((DQ.toPage ? DQ.toPage(innerHeight - r.top) : innerHeight - r.top) + 12) + 'px', 'important');
-  else notesEl.style.removeProperty('bottom'); };
-DQ.placeNotes = placeNotes;
+  else notesEl.style.removeProperty('bottom');
+  clearOfActions(); };
+/* a toast never sits on a gold button (the shop's Buy at the bottom right): it rises above any it would cover, and stays
+   where it was when there is no room above (22 Dec 2026) */
+const clearOfActions = () => { const el = live()[0]; if (!el || !el.offsetHeight) return;
+  const z = DQ.zoom || 1, box = notesEl.getBoundingClientRect(), high = el.offsetHeight * z, gold = $$('#view :is([data-ui-role="commit"],.shop-short)').map(b => b.getBoundingClientRect()).filter(r => r.width && r.top < innerHeight && r.right > box.left && r.left < box.right);
+  let foot = box.bottom, moved = false;
+  for (let i = 0; i < 6; i++) { const r = gold.find(q => q.top < foot + 8 && q.bottom > foot - high - 8); if (!r) break; foot = r.top - 12; moved = true; }
+  if (moved && foot - high > innerHeight * .15) notesEl.style.setProperty('bottom', Math.round((innerHeight - foot) / z) + 'px', 'important'); };
+DQ.placeNotes = () => { if (notesEl && live().length) placeNotes(); }; /* also called as a page's buttons get their roles (js/control_language.js) */
 addEventListener('resize', () => placeNotes());
 function showNote(o) {
   if (!notesEl) return; /* no notification area yet (before start-up, or headless tests) */
@@ -517,7 +525,7 @@ function showNote(o) {
   const el = document.createElement('div'); el.className = 'note ' + (o.kind || ''); el.style.setProperty('--c', o.col || '#d8a64a'); if (o.key) el.dataset.key = o.key;
   el.setAttribute('role', 'status'); el.dataset.page = DQ.notificationPage(o); el.dataset.kind = o.kind || ''; el._notification = o;
   el.innerHTML = `<span class="n-ic">${ico(o.icon || 'star')}</span><div class="n-b"><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.text)}</span>` : ''}${acts.length ? `<span class="n-acts">${acts.map((a, i) => `<button class="n-act" data-i="${i}">${esc(a.label)}</button>`).join('')}</span>` : ''}</div><button class="n-x" aria-label="Dismiss">${ico('close')}</button><i class="n-t"></i>`;
-  placeNotes(); notesEl.appendChild(el);
+  notesEl.appendChild(el); placeNotes();
   if (o.sideUnlock) {
     el.classList.add('skill-arrival');
     const tag = document.createElement('strong');
@@ -542,7 +550,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) pump();
 });
 /* a note already up when a fight starts on the Combat page leaves the screen (its bell entry stays) */
-DQ.on && DQ.on('ui', () => { if (inFight()) live().forEach(dismiss); });
+DQ.on && DQ.on('ui', () => { if (inFight()) live().forEach(dismiss); else if (notesEl && live().length) requestAnimationFrame(placeNotes); });
 function dismiss(el) { if (!el || el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => { el.remove(); pump(); }, 320); }
 
 /* ---------- modal ---------- */
@@ -560,13 +568,15 @@ DQ.closeModal = () => {
 };
 /* Older discovery callers supply a title and a route. Keep those in the digest. */
 DQ.popupQueue = o => DQ.notify({ kind: 'discovery', title: o.title, text: o.text || (o.body ? String(o.body).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220) : ''), action: o.actions?.find(a => a.fn) });
+/* a pop-up's main button is gold when it does something and pale when it only closes; `role` on an action says otherwise
+   ('commit', 'danger' or 'plain'; owner, 22 Dec 2026: gold means act now) */
 DQ.modal = o => {
   DQ.hideTip?.();
   DQ.closeModal(); modalTrigger = document.activeElement;
   const m = document.createElement('div'); m.className = 'modal';
   m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
   m.setAttribute('aria-labelledby', 'active-dialog-title'); m.dataset.sticky = o.sticky ? 'true' : 'false';
-  m.innerHTML = `<div class="m-card ${o.wide ? 'wide' : ''}"><h2 id="active-dialog-title">${esc(o.title)}</h2><div class="m-body">${o.body || ''}</div><div class="m-act">${(o.actions || [{ label: 'Close' }]).map((a, i) => `<button class="btn ${a.primary ? 'primary' : ''}" data-i="${i}">${esc(a.label)}</button>`).join('')}</div></div>`;
+  m.innerHTML = `<div class="m-card ${o.wide ? 'wide' : ''}"><h2 id="active-dialog-title">${esc(o.title)}</h2><div class="m-body">${o.body || ''}</div><div class="m-act">${(o.actions || [{ label: 'Close' }]).map((a, i) => `<button class="btn ${a.primary ? 'primary' : ''}" data-i="${i}" data-ui-act="${a.role || (a.primary && a.fn ? 'commit' : 'plain')}">${esc(a.label)}</button>`).join('')}</div></div>`;
   for (const el of document.body.children) { inertBefore.set(el, el.inert); el.inert = true; }
   document.body.appendChild(m); modalEl = m;
   $$('.m-act .btn', m).forEach(b => b.onclick = () => {

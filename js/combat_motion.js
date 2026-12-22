@@ -290,9 +290,6 @@ const heroHtml = () => { const base = bodyUrl({});
 const foeHtml = (m, known = true) => { const a = CM.archetypeOf(m, D), url = foeUrl(m.id), nm = known ? m.name : 'Unknown creature';
   return `<span class="px-foe cm-fighter cm-foe" role="img" aria-label="${Q.esc(nm)} ready for battle" data-creature="${m.id}" data-arch="${a.arch}" data-tier="${a.tier}"${known ? '' : ' data-sil="1"'}><span class="cm-shadow" aria-hidden="true"></span><span class="cm-root"><canvas class="cm-px" aria-hidden="true"></canvas><img class="pxa cm-fallback ${known ? '' : 'sil'}" src="${url}" alt="${Q.esc(nm)}" draggable="false"></span></span>`; };
 Q.battleHero = heroHtml; Q.battleFoe = foeHtml;
-/* the old pose hooks have nothing left to move: the stage is drawn here */
-Q.poseBattle = () => true;
-
 const setupOut = (f, cw, ch, ox, oy, mirror) => { const cv = f.el.querySelector('canvas.cm-px'); if (!cv) return; if (cv.width !== cw) cv.width = cw; if (cv.height !== ch) cv.height = ch;
   const x = cv.getContext('2d'); f.out = { cv, x, cw, ch, ox, oy, mirror, img: x.createImageData(cw, ch) }; f.out.u32 = new Uint32Array(f.out.img.data.buffer); f.key = ''; };
 const bindHero = (el, arena) => { const f = F.hero; f.el = el; f.arena = arena; f.k = kOf(arena);

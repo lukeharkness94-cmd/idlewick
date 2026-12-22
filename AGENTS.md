@@ -303,26 +303,26 @@ dated line to the history file.
   near-white (`--card` #fbfbf9) and stands off the desk on a 3px bottom edge (`--card-edge`) with a soft shadow that
   stays inside it (`--card-soft`), a selected one keeps its blue and the same lift, and a locked one stays flat; steel
   blue (`--nav-on` #a9c8e2) is where you are and what is selected, a flat chip with no underline (owner, 7 Dec 2026: "remove
-  that" curved yellow bar); sage green (`--go`) starts or commits a decision; slate is Stop/running; red is danger and health; slate blue (#3e5a73) is the page-title ribbon. The page under the panels stays
+  that" curved yellow bar); gold (`--go`, `--ui-action` #e9b949, dark ink) is **act now** (owner, 7 Dec 2026, restored 22 Dec 2026): it starts or commits a decision, small repeated shop buttons included, and marks what waits for you (a menu's dot, the Village's Finish sign), and nothing you can't press is filled with it (`scripts/audit-colours.cjs`, `tests/action-gold.cjs`); green is never on a button and says only done or you have enough; slate is Stop/running; red is danger and health, low health included; slate blue (#3e5a73) is the page-title ribbon. The page under the panels stays
   night blue. Surfaces are flat fills with no texture (owner, 7 Dec: "I don't like the odd lines", then "remove the texture"). No cream,
   parchment, brass or oak tone is left in the interface (owner, 11 Dec 2026: "there's still cream/beige elements"):
   the older tokens (`--act-fill`, `--parch-*`, the parchment insets' `--line`) are set to these colours in
-  colours.css; warm colours stay only where they mean something (warning amber, danger red, a note's own tint, and one restrained gold for rewards only: quest reward chips, the coin row in the loot list and the top bar's coin count, flat fills like every chip and never on a control; `--gold-*`, owner, 20 Dec 2026).
+  colours.css; warm colours stay only where they mean something (a burnt-orange warning such as the full backpack, `--alert`, danger red, a note's own tint). Coins and reward chips are plain grey fills with dark ink (`--reward-*`, owner, 22 Dec 2026).
   **Persistent quest row** (owner, 16 Dec 2026): immediately below the top menu, show a dropdown of accepted
   active/ready quests and their live objectives. Keep it across pages, save selection through existing pins, never
   auto-accept or auto-claim. Use existing objective art (unmet creatures silhouetted), progress tracks and counts;
-  retain 48px logical height and a green ready-to-return state. The objective to do now is marked (`qt-now`), finished ones fade, and finishing one raises no toast for the quest the row shows (owner, 18 Dec 2026). When a running task meets its objective, work carries on: the Now card adds the met objective and a "Next: <objective>" button that selects the next part without starting it, and the row rings that objective in steel blue until it is picked or met (owner, 20 Dec 2026; `U.nowNudge`, js/quest_tracker.js). Until First Steps is accepted the row reads "First Steps" with Choose your first job, and the idle Now card says "Start with Home's next step" (owner, 20 Dec 2026). Keep icon columns separate from text in compact
+  retain 48px logical height and a green ready-to-return state with a gold Claim reward. The objective to do now is marked (`qt-now`), finished ones fade, and finishing one raises no toast for the quest the row shows (owner, 18 Dec 2026). When a running task meets its objective, work carries on: the Now card adds the met objective and a "Next: <objective>" button that selects the next part without starting it, and the row rings that objective in steel blue until it is picked or met (owner, 20 Dec 2026; `U.nowNudge`, js/quest_tracker.js). Until First Steps is accepted the row reads "First Steps" with Choose your first job, and the idle Now card says "Start with Home's next step" (owner, 20 Dec 2026). Keep icon columns separate from text in compact
   controls, especially spell/food/ability tiles. Compact existing page tabs and shell gaps rather than pushing active controls offscreen.
   Magic charging uses a labelled progress bar and a cast flash, respecting calm/reduced-motion settings.
-  **Semantic action hierarchy** (owner, 16 Dec 2026, approved interactive proposal): green starts/commits the current
+  **Semantic action hierarchy** (owner, 16 Dec 2026, approved interactive proposal): gold starts/commits the current
   decision; blue fill and a restrained inset edge identify selection/configuration; neutral pale outlined controls
   support Queue, source routes and navigation; slate Stop remains in the Start position; red is destructive. One
-  dominant action per decision group, not necessarily per whole page. `js/control_language.js` maps existing action
+  dominant action per decision group, not necessarily per whole page. A pop-up's main button is gold when it does something and pale when it only closes (`role` on a `DQ.modal` action says otherwise). `js/control_language.js` maps existing action
   keys to presentation-only `data-ui-role`; `css/control_language.css` is loaded first in `@layer controls` so roles
   outrank old skins. Never classify transactions from their wording or `.primary` alone. Distinct Combat/Town/Farm
   layouts, world hotspots and inventory rarity borders remain. Shared regular/compact controls use the same 18px
   readable Rubik action labels; compact changes padding, not label size. Decorative headings retain Jersey.
-  Selected options use blue plus an edge (a setting's switch is not a selection: its row stays plain on or off and the switch itself is a grey track off, green on, with a white knob; owner, 19 Dec 2026), keyboard focus has a separate visible ring (on a choice card or row a tight 2px dark steel-blue ring on its own corners, with no gap; owner, 19 Dec 2026), unavailable actions stay readable
+  Selected options use blue plus an edge, and any button that can stay pressed is a choice, wherever it leads (a setting's switch is not a selection: its row stays plain on or off and the switch itself is a grey track off, green on, with a white knob; owner, 19 Dec 2026), keyboard focus has a separate visible ring (on a choice card or row a tight 2px dark steel-blue ring on its own corners, with no gap; owner, 19 Dec 2026), unavailable actions stay readable
   with their existing reason/source route. Do not turn selection or navigation into auto-start/spending. Header/rail
   chrome stays separate, with transparent frame navigation. Every button family, including active-combat abilities,
   food, quest/project controls and late-mounted overlays, is covered; art slots retain geometry but share readable type. Controls retain 8px and panels 12px corners.
@@ -513,15 +513,15 @@ dated line to the history file.
 - **Design size 1920 × 1080.** On desktop (> 860px) `js/scale.js` fits innerWidth / 1920 (capped at innerHeight /
   1080 and at 115% when above 1, larger windows gaining layout room instead; owner, 16 Dec 2026; `html.lw-wide` over 2300 page px), floors that fit at 85%, then applies Settings → Interface size
   (Smaller 90%, Standard 100%, Larger 115%, Largest 130%; js/uiscale_setting.js) with the same readability floor and
-  a ceiling: a step never leaves a page smaller than 1176 × 736 design px, the smallest the layout holds (rail, combat
+  a ceiling (the desktop app's window stops shrinking at 1216 × 740, the smallest that cuts nothing off; 22 Dec 2026): a step never leaves a page smaller than 1176 × 736 design px, the smallest the layout holds (rail, combat
   column, top signboard). Largest is the full 130% at 1920 × 1080 and stops at 104% zoom on a 1366 × 768 laptop (1280 ×
   720 tops out at Larger). A step that would look the same as its neighbour on the window is greyed out with a one-line reason (`DQ.zoomFor`). Every step holds there without two-line labels, clipping or overflow
   (`UISCALE=1.3 node scripts/audit-overflow.cjs`, `audit-wrap.cjs`). The workspace and rail adapt
   with `html.lw-1600` / `html.lw-1300` / `html.short` (page height under 1000) / `html.mid-h` (1000–1060) instead of smaller text. Use `--vh`/`--vh100`/`--vw100`, never raw
   vh/vw, and `DQ.toPage()` for screen-to-page coordinates. Neither the CSS nor the scripts have a phone layout (polish sweep step 4; the scripts' 860 px branches went 20 Dec 2026), so a note elsewhere that phones keep something describes behaviour that is gone.
 - **Title screen** (owner, 19 Dec 2026, polish sweep concept B; css/journal.css): no card. The game's name, pale
-  and large with a glowing candle, stands over the darkened, vignetted town with the line under it; Continue is the green
-  way in when there is a save (New game a pale outline beside it), otherwise New game is green. The title's buttons are
+  and large with a glowing candle, stands over the darkened, vignetted town with the line under it; Continue is the gold
+  way in when there is a save (New game a pale outline beside it), otherwise New game is gold. The title's buttons are
   its own art, outside the control roles (`js/control_language.js`). The letter and the reply keep their sheets.
 - **Shell** (five places, owner 27 Nov; docs/navigation-review.md): the desktop top bar holds the page menu, Home,
   Quests, Town (projects, shop, house, workers, map), Shop, Backpack (owner, 5 Dec: the Hero page's backpack, with the
@@ -531,18 +531,18 @@ dated line to the history file.
   don't need skills at the top on desktop, we do need shop though"); phones keep Home, Skills, Quests, Town, Journal
   in the bottom bar. On desktop the six sit centred in a slim top bar (64 design px; owner, 7 Dec 2026: the top menu stays at the
   top): plain icon-and-word links with no chrome, 32px icons, the page you're on marked by a brass underline; the HUD's other parts keep their
-  places (css/hearthside.css, Materials by role). Every Journal tab has its own icon (guide, chest, trophy, museum, levels, medal, story); `js/shell.js` `HUBS`/`TOP`/`TOP_DESK`, with old ids (world, village, shop, guide) redirected. Hero is the
-  portrait: backpack and equipment, tools, bank, settings. Exploration sits with the skills. A menu shows a dot only for
+  places (css/hearthside.css, Materials by role). Every Journal tab has its own icon (guide, chest, trophy, museum, levels, medal, story); `js/shell.js` `HUBS`/`TOP`/`TOP_DESK`, with old ids (world, village, shop, guide) redirected. The top bar's Backpack is the one way to the
+  Hero pages (backpack and equipment, tools, bank); the portrait only shows the hero, their level and health (owner, 22 Dec 2026: one home per thing). Exploration sits with the skills. A menu shows a dot only for
   something to do now (a quest to hand in, a site to finish, a crop to pick, a decision waiting), never a number. Phones
-  use the same five in the bottom bar and a header of portrait, coins and bell. The 236px left rail holds the Now card (current task, Stop/Retreat, "then …" for the
-  queue), then **Combat** with Melee, Ranged and Magic as rows of their own beneath it, then every other skill in
+  use the same five in the bottom bar and a header of portrait, coins and bell. The 236px left rail holds the Now card (the one place the running task shows: its progress, Stop/Retreat, "then …" for the
+  queue, the XP an hour in its tooltip), then **Combat** with Melee, Ranged and Magic as rows of their own beneath it, then every other skill in
   three labelled groups (owner, 7 Dec 2026: "I like the skills being broken down"; `UI.DOCK_GROUPS`, js/shell.js):
   Gathering, Making, Venturing; a new skill joins a group there. The rail lists the skills you have learned and the two
   nearest to learning (most of their requirement met, then rail order), with their lock and requirement bar; the rest
   wait behind a dashed "+ N skills to discover" row that opens Records → skill levels, where every locked skill names
   what learns it (owner, 19 Dec 2026, polish sweep: "Learned + next 2"; `UI.skillDockVisible`, `UI.RAIL_NEXT`). A
   learned skill's row slides in (still under calm and reduced motion); a group with nothing to show has no heading.
-  Rail rows are flat (no button chrome; the current one brass, the working one a green edge),
+  Rail rows are flat (no button chrome; the current one pale steel, the working one a short bar at its left edge, pale on the slate),
   share the window height as if every skill were listed, so no row changes size as skills arrive (`UI.fitDock`, 32–64
   page px, 28 on short windows) and show icon, name, level or lock and one bar; the order inside a group is fixed. Never shrink text or icons to fit. Phones keep the bottom bar.
 - **Nothing you act on scrolls away**, and starting work never moves it (owner, 11 Dec 2026: the Chop button jumped when
@@ -600,7 +600,7 @@ dated line to the history file.
   one action head the right-hand column under the farm scene, above the seeds; phones keep a click that acts;
   js/ui_extra.js `UI.plotPickHtml`; plot cards are at most the production card's 180px and the field scrolls inside
   its frame) and the ranch (your beasts in their pens at 2x in the first column, only that list scrolling; the picked
-  beast's care in the middle: a drill, going along as companion or second companion, its pen's yield; the picked beast
+  beast's care in the middle with no search box: a drill, going along as companion or second companion, its pen's yield; each fact said once, and the pen's tags at the top with its food in the corner, never over the beast (owner, 22 Dec 2026); the picked beast
   with its one button, the drill queue and the food shelf on the right; phones keep the board above the sheet;
   js/ranch.js `ranchLR`). `tests/lr-last-pages.cjs`.
 - **Workbench** (owner, 7 Dec 2026): a page reads left to right: the rail (the menu you click into), the list (the
@@ -640,10 +640,10 @@ dated line to the history file.
   included. Every upgrade not yet bought is on its shelf in tier order, the next three shown and the rest behind "+ N more as you grow" (`UI.SHOP_TIERS_SHOWN`; a tier you were sent to stays listed; owner, 19 Dec 2026); **bought upgrades leave the shelf**, and **each
   tier needs the one before it** (tools, workshop ranks, anvils and hammers: "need the previous upgrade to buy the
   next"; `DQ.toolPrevTier`). One switch, **Only what I can buy** (`settings.shopHideLocked`, off by default), hides what
-  can't be bought yet. A card is green only when it can be bought, and otherwise says why in a few words ("Needs Bronze
+  can't be bought yet. A card's edge is green only when it can be bought, and otherwise says why in a few words ("Needs Bronze
   axe", "Level 25", "Needs coins"). On desktop Shop is its own place in the top bar, so it shows no Town tabs and Town's
   tabs leave it out. Keep the selected benefit and cost together. Nothing is bought in one click from outside its own
-  page (no "Ready now" strip, no Upgrade shortcut on skill pages). A purchase button is green exactly when it will buy and
+  page (no "Ready now" strip, no Upgrade shortcut on skill pages). A purchase button is gold exactly when it will buy and
   flat when it can't (`UI.markHolds`, js/ui_feel.js). The panel is headed with the item's own name, a card's box grows to
   show its last line, and an equipment card that can't be bought says what is missing where its price would be (owner,
   22 Dec 2026; `UI.panelBuy`). A tool's or a piece of gear's button names it ("Buy silver axe") and, when it can't buy, the
@@ -687,7 +687,7 @@ dated line to the history file.
   50, 75, 90 and 99; any other level goes to the bell and the rail bar's pop, and a skill's small perks are never
   announced, the progress card above Uses showing one running "Perks so far" line instead; owner, 19 Dec 2026; quests ready, new and done, mini-bosses, defeats, a stopped task, achievements, field-guide ranks,
   finds, eggs, world events, spot events): one on screen, at most three per burst, each gone after `DQ.NOTE_TTL`, none
-  over the Combat page in a fight, and on Combat they rise above the tray under the stage, never over Food (`tests/live-notes.cjs`; owner, 19 Dec 2026). **Log**: the bell only (a stopped task, whose reason sits on the Now card as "Stopped" with Resume or a route to what
+  over the Combat page in a fight, on Combat they rise above the tray under the stage, never over Food (`tests/live-notes.cjs`; owner, 19 Dec 2026), and anywhere they rise above a gold button they would cover, the shop's Buy included (22 Dec 2026). Layers, low to high: the page, a world event's pill, notes, pop-ups, tooltips, the big moments, which put a tooltip away as they open. **Log**: the bell only (a stopped task, whose reason sits on the Now card as "Stopped" with Resume or a route to what
   is missing; worker jobs, furniture, rumours, bait
   and read hints, museum entries, loot). One act is one treatment (`DQ.foldNotes`): a quest hand-in that teaches a
   skill, levels it and finishes the quest shows its biggest note (or its story scene) and the rest go quietly to the
@@ -783,8 +783,8 @@ dated line to the history file.
   beyond the desk a kitchen corner (drying herbs, plates and jars, pans, a worktop with bread, a barrel, a sack, a basket
   of vegetables; it opens Cooking), coat pegs, a fern and a bed nook with a patchwork quilt; where the window is
   narrower than the room the nook side is cropped, never the bookshelf; the goal card is a note pinned over the room's
-  top right (the Goal Board's note in two columns, suggestion beside the pinned and long-term tracks, so it stays above
-  the pegs, nook and kitchen shelves; on laptop-width rooms one 360px column, so the tools over the window stay in view; where Home's late board reaches the worktop the kitchen's target keeps the cupboard below it, `DQ.hearthPlace`), the running task and any decision waiting sit in a tray beside Step outside at its top left, and neither
+  top right (the Goal Board's note in two columns, the next step beside the long-term track, so it stays above
+  the pegs, nook and kitchen shelves; on laptop-width rooms one 360px column, so the tools over the window stay in view; where Home's late board reaches the worktop the kitchen's target keeps the cupboard below it, `DQ.hearthPlace`), any decision waiting sits in a tray beside Step outside at its top left, and neither
   covers a way in (`tests/hearth-overlap.cjs`); the notice board opens the Notice board; the hero lives in the room (stage 9, owner 29 Nov: "have our character move around in their
   house"; js/hearth_walk.js `DQ.HEARTH_WALK`, `tests/hearth-walk.cjs`): they walk between the fire, the bookshelf, the
   desk, the chest and the kitchen worktop in the side-on walk cycle, linger at each facing it and come back to their spot by the fire every
@@ -819,23 +819,24 @@ dated line to the history file.
   gossip; none in the first 20 minutes of play, then at most one per 45–90 minutes of visible play, at most three
   waiting; opened on parchment, kept under Letters in the Journal. "Nearly there" once every skill is open, and the Before <boss>
   checklist when it applies. Home always shows one concrete step (owner, 19 Dec 2026, polish sweep): "Next step", the step, one line on why it
-  matters, its green button (the title always shows; a button that would only repeat it says the act: "Wear it", "Start fighting"; owner, 22 Dec 2026) and, where there is another way forward, "Something else", which swaps between the road's
-  step and the town's restoration (`S.homeAlt`), never to nothing. From First Steps' hand-in the board's tracks sit
-  beneath it: the pin and a long-term track the player picks (owner, 13 Dec 2026, review A4) with the Long-term
+  matters, its gold button (the title always shows; a button that would only repeat it says the act: "Wear it", "Start fighting"; owner, 22 Dec 2026) and, where there is another way forward, "Something else", which swaps between the road's
+  step and the town's restoration (`S.homeAlt`), never to nothing. A quest's count is never repeated here: quest progress lives in the row under the menu, and pinning
+  picks which quest that row shows (owner, 22 Dec 2026). From First Steps' hand-in one track sits
+  beneath it: a long-term track the player picks (owner, 13 Dec 2026, review A4) with the Long-term
   dropdown: Restore <town> (the default until the town you stand in is restored), Trophy Hall (the default after
   that), Achievements, Museum wings, Beasts kept or Creatures met, each its live count from the save and a button to
   its page, saved in `S.goalLong` (`js/hearthside.js`); a new track needs a real count. **Once every boss is beaten** (owner, 22 Dec
   2026: "One step plus three goals"; `D.LATE_GOALS`, js/late_goals.js, `tests/late-goals.cjs`) the step is one late-game
-  goal with its green button (the Bell Raids, a guild, a town improvement, a museum wing, a restoration, a town house),
+  goal with its gold button (the Bell Raids, a guild, a town improvement, a museum wing, a restoration, a town house),
   Something else moves to the next unfinished one (`S.lateGoal`), and three more sit beneath as white cards with their
-  real counts, each opening its page; a finished goal leaves the board, and a new late-game system gets a row there. **Village**: town scene with always-visible site signs, each its colour and one word (a click on a sign picks its site, and the Needs, Give, Finish and Restored counts under the scene show the next site in that state): Finish (green, site
+  real counts, each opening its page; a finished goal leaves the board, and a new late-game system gets a row there. **Village**: town scene with always-visible site signs, each its colour and one word (a click on a sign picks its site, and the Needs, Give, Finish and Restored counts under the scene show the next site in that state): Finish (gold, site
   glows), Give (blue, the item you can hand in), Needs (no backing: the missing item greyed with a dark outline, a lock if never found),
   Restored (a plain label on a finished site; owner, 16 Dec 2026); standing appears once in the map header.
 - **Settings** are composed by `js/settings_layout.js` into five groups (Display, Audio, Gameplay, Saves & backups,
   Help & extras); add new controls to a group, reuse existing option keys.
 - **Saves are simple** (owner, 20 Dec 2026: "make the whole saving and load a save settings simpler"): Saves & backups
   is three cards. Your save: one status line ("Saves itself every few seconds · last saved …", red with what to do when a
-  save fails), when it was last saved to a file, the green Save to file and Load from file, Copy as text and Paste text
+  save fails), when it was last saved to a file, the gold Save to file and Load from file, Copy as text and Paste text
   as two plain links, and Save and exit (saves, then the title with Continue; the hero keeps working while away). There
   is no Save now. Go back to an earlier save lists the backups the game keeps (three at most, and up to two kept
   from just before an update changed the save), each with when, why and Restore. **A change that converts older saves
@@ -872,7 +873,7 @@ dated line to the history file.
   history and other detail go in tooltips or behind the selected item; no padding sentences ("It has stood like this
   for years"). A restoration card is the place and state, a line of story, the benefit, one row per thing it needs
   (owner, 22 Dec 2026: picture, name, one count of delivered and in hand against the need, and a pale Deliver when some is
-  in hand; a stand-in such as oiled planks shares the row and its count; the name is the route) and its buttons, the green
+  in hand; a stand-in such as oiled planks shares the row and its count; the name is the route) and its buttons, the gold
   one "Deliver what you have", which never scroll away (`tests/tidy-pages.cjs`). An item (owner, 13 Dec 2026, the writing pass)
   is its name, its kind beside its rarity (`DQ.itemKind`: Raw meat, Hunting lure, Capture tool, Curio...), one short
   line of what it is or does (`DQ.purposeOf`: a charm's effect, its `sub` or `desc`, or what a raw catch cooks into;
@@ -1005,7 +1006,7 @@ dated line to the history file.
   region"; `js/champions_data.js`, `js/champions.js`, `js/pixel_champions.js`, `tests/champions.cjs`): eight, one per
   town, each a named elite of an ordinary creature of one fight area (Big Kettle, Old Greymuzzle, Captain Spratt, Old
   Shackles, Sir Rattlesby, Cinderjaw, Old Shriek, the Knight Who Stayed). It stays unnamed and cannot be fought until
-  the hero has beaten its kind 25 times (`D.CHAMPION_RULE.after`); then a gold chip on its area in Where to fight and a
+  the hero has beaten its kind 25 times (`D.CHAMPION_RULE.after`); then a chip on its area in Where to fight and a
   medal on the road map, and choosing it only selects ("Challenge <name>" starts it). Four levels above its kind,
   challenged from its kind's level, mini-boss shaped (a special every few blows, a first win ends the fight, repeats
   allowed), with its kind's archetype and 1.2× its real size, its own front and side drawings built on its kind's,
@@ -1394,7 +1395,7 @@ dated line to the history file.
   win keeps its win pop-up and a hand-in its reward card; a quest's decision is made on its Quests card. The screen is
   one screen (owner, 29 Nov): portrait left, every line at once, the reply underneath, one button (or Enter) back to
   the game; Wren at the well is a storybook box (owner, 21 Dec 2026): a slate box along the bottom third with her
-  portrait large on its left, her name on a slate-blue plate, no title ribbon and a green Enter Willowbrook, the well
+  portrait large on its left, her name on a slate-blue plate, no title ribbon and a gold Enter Willowbrook, the well
   and the two of them in view above it (css/journal.css, end); work continues behind it; no replays on load. Decisions in `S.choices`, history in `S.seen`. **The opening** (owner, 28 Nov;
   `js/intro.js`, art in `js/opening_art.js`) is a living scene, never a slideshow, built from the game's own systems:
   Willowbrook at noon with its walkers and town life and the bell rung in its belfry; night, the bell taken, the rope at
@@ -1478,7 +1479,7 @@ dated line to the history file.
   count toward the certain one in Lucky finds (the old Rare finds wing; `DQ.depthRareInfo`); a hatching egg's
   countdown is on the Ranch. The Hall of Creatures asks each met creature for its most likely material drop (never
   coins, containers or gear; one under 5% asks for nothing and fills on the first defeat; `DQ.hallDrop`), given from
-  the pack or bank with the green Give button, spent and saved together or not at all, once (`S.museum.gifts`, never
+  the pack or bank with the gold Give button, spent and saved together or not at all, once (`S.museum.gifts`, never
   in a forecast); an unmet creature stays unnamed and asks for nothing. Achievements keep only feats: a skill's 99,
   Paragon (Hero 99), Questmaster, Legend Hunter, Quick Study, the volume counts (Angler, Slayer near level...), firsts,
   coins earned and Well Travelled; level steps, boss wins, quest counts and field-guide counts are retired, and a save
@@ -1505,7 +1506,13 @@ dated line to the history file.
   spendable reputation.
 - **Away encounters** (plan.js, 21 types): least-seen first, never discarded at capacity, outcomes replace their slot,
   chosen in a large scene; Welcome Back opens with a two-line diary entry written from the real report (town, hour and
-  weather now, the main task, the level it brought), then offers Decide later and puts totals and quest progress first.
+  weather now, the main task, the level it brought), then one list of what happened (js/welcome.js `UI.awayNews`): the notes,
+  the same news folded into one line with a count, places discovered, finished studies and what the beasts gained; then the
+  totals. **The biggest news is its main button** (owner, 22 Dec 2026: "Biggest news"; `UI.returnNews`): a reward to claim,
+  else a building to finish, else crops or animals to collect, with a pale Carry on beside it; with none, Carry on is the
+  gold one. Decisions keep in Activity without a button to put them off. Raw food brought home offers to cook it next, and
+  after four hours or more there is sometimes a neighbour's note under the door. A new line goes in js/welcome.js or wraps
+  `UI.welcomeBody`; `tests/hook-callers.cjs` fails when a wrapped hook has no caller left in the game.
 - **Seasons** follow the real month (`DQ.season()`): autumn leaves, spring blossom, summer butterflies, winter snow in
   the lowland towns and seasonal touches in the hearth. Visual only; no seasonal recipes or balance without the owner.
 - **Connected systems** (docs/connected-systems.md, docs/cross-skill-update.md, docs/base-game-equipment.md): shop
@@ -1539,7 +1546,7 @@ dated line to the history file.
   out on short windows so the fittings' buttons stay on screen). A spot is a real button with a name ("Shelf, left:
   Mantel clock") and the scene glow; picking one opens the Decor tab, where visible cards (Empty first, then owned
   pieces, then the rest with their prices) fill it; the catalogue is the only part that scrolls and the trophy wall
-  waits on the Fittings tab. Before the cottage is bought its page is the buy card beside every room it can grow (owner, 21 Dec 2026): the room's drawn picture at 2×, what adding it costs and each fitting's first bonus, only that list scrolling; Buy is green only when it will buy, the first thing missing on a line above it. Saved in `S.decor` ({ owned, rooms: { roomId: [id or null × 6] } }); the save check drops
+  waits on the Fittings tab. Before the cottage is bought its page is the buy card beside every room it can grow (owner, 21 Dec 2026): the room's drawn picture at 2×, what adding it costs and each fitting's first bonus, only that list scrolling; Buy is gold only when it will buy, the first thing missing on a line above it. Saved in `S.decor` ({ owned, rooms: { roomId: [id or null × 6] } }); the save check drops
   unknown ids and second copies. Nothing in a forecast or simulation. The Home hearth room is a separate picture and
   takes no decor. A new piece needs its drawing and a line; a new room needs six spots and a room picture.
 - **The barber** (owner, 13 Dec 2026; `js/barber.js`, the cuts in `js/pixel_hero_fine.js` `CUTS`, `tests/barber.cjs`):
@@ -1672,4 +1679,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`. `ls tests` is the full list.

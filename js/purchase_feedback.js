@@ -14,7 +14,7 @@ const artFor = (btn, id) => {
   return scope.querySelector(`[data-tip="item:${id}"] img, .shop-preview img, .dt-h img, img.item-art`) || (btn && btn.closest('.illustrated-card,.shop-task')?.querySelector('img'));
 };
 function celebrate(id, gained, from) {
-  const chip = [...document.querySelectorAll('#hud .tnav-pack, .packchip')].find(e => e.offsetParent) || document.querySelector('.packchip'), pick = () => document.querySelector('#view .shop-detail-actions .btn.primary, #view [data-do="buy"].primary, #view [data-do="buyupgrade"], #view [data-do="localbuy"]');
+  const chip = document.querySelector('#hud .tnav-pack'), pick = () => document.querySelector('#view .shop-detail-actions .btn.primary, #view [data-do="buy"].primary, #view [data-do="buyupgrade"], #view [data-do="localbuy"]');
   /* the shop redraws itself after a purchase, so the "Bought" label follows whichever Buy button is on screen */
   const until = performance.now() + 1100, text = `✓ Bought${gained > 1 ? ' ×' + gained : ''}`, keep = new WeakMap();
   /* on the shared animation clock (util.js); returning false ends it */
@@ -22,7 +22,6 @@ function celebrate(id, gained, from) {
   DQ.frame.add(hold);
   if (chip) {
     const plus = document.createElement('b'); plus.className = 'pack-plus'; plus.textContent = '+' + Math.max(1, gained); chip.appendChild(plus);
-    chip.classList.remove('pack-pop'); void chip.offsetWidth; chip.classList.add('pack-pop');
     setTimeout(() => plus.remove(), 1200);
   }
   if (calm() || !from || !chip) return;

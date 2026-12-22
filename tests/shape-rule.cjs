@@ -39,7 +39,7 @@ const ALLOW_CLICK = ['.site-spot', '.tc-room', '.hearth-spot', 'svg', '.encounte
 /* - .bar: progress bars are drawn pixel GUI pieces (a trough with brass end caps, owner's reference GUI, 28 Nov 2026) */
 const ALLOW_FLAT = ['.bar', 'svg', '.tc-room', '.pen-bowl', '.pen-flag', '.pen-sign', '.work-atmosphere', '.tower-cutaway', '.combat-projectile', '#title', '#nowcard .now', '.rw-progress', '.rw-uses'];
 /* the menus you navigate with keep their outline (css/hearthside.css lists the same) */
-const NAV = '#topnav .tnav,#pagebar button,#pagebar [data-do],#combatnav button,#combatnav [data-do],#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,#hud .packchip,#hud .h-hero,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]';
+const NAV = '#topnav .tnav,#pagebar button,#pagebar [data-do],#combatnav button,#combatnav [data-do],#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]';
 const problems = [];
 /* panels carry the pixel frame (a rim and bevel in box-shadow) */
 /* the tooltip is a parchment card in its own dark rim, framed like a panel (Materials by role, 28 Nov 2026) */

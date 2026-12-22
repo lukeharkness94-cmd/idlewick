@@ -94,17 +94,10 @@ Object.assign(UI.DO, {
 const nd = UI.DO.newgame; if (nd) UI.DO.newgame = (...a) => { DQ.backup('before erase'); return nd(...a); };
 
 /* ---------- Away summary: it stays on Home until you dismiss it ---------- */
-const returnExtras0 = UI.returnExtras;
-UI.returnExtras = sum => {
-  let h = returnExtras0(sum); const bits = [];
-  if ((DQ.awayDone || []).length) bits.push(`Research finished: <b>${DQ.awayDone.map(esc).join(', ')}</b>`);
-  const ready = D.QUESTS.filter(q => DQ.questState(q) === 'ready').length; if (ready) bits.push(`<b>${ready}</b> quest reward${ready > 1 ? 's' : ''} ready to claim`);
-  return h + (bits.length && !UI.welcomeOwnsChips ? `<p class="sm" style="margin:14px 0 0">${bits.join('<br>')}</p>` : '');
-};
 DQ.on('welcome', (sum, gap) => {
   const xp = Object.entries(sum.xp || {}).sort((a, b) => b[1] - a[1]).slice(0, 3), items = Object.entries(sum.items || {}).sort((a, b) => ((D.ITEMS[b[0]] || {}).val || 0) * b[1] - ((D.ITEMS[a[0]] || {}).val || 0) * a[1]).slice(0, 3);
   S().lastAway = { at: Date.now(), gap, eff: DQ.offlineEff(gap), xp, items, coins: sum.coins || 0, kills: sum.kills || 0, levels: (sum.levels || []).length, research: (DQ.awayDone || []).slice(), stopped: !!sum.stopped, died: !!sum.died, label: sum.label || '', gone: false };
-  DQ.awayDone = [];
+  sum.research = DQ.awayDone || []; DQ.awayDone = []; /* Welcome Back lists them (js/welcome.js) */
 });
 const awayCard = () => {
   const a = S().lastAway; if (!a || a.gone || Date.now() - a.at > 12 * 3600e3) return '';

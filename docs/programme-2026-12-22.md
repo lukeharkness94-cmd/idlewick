@@ -1,6 +1,6 @@
 # Idlewick programme plan
 
-22 December 2026, checked against main at 8ea2e9d. **Approved 22 December; steps 0 and 1 are built, step 2 waits for the owner's go-ahead.** We went through every part on 22 December; section 7 holds what you chose, and it wins wherever an earlier section differs. Your brief was written at fae999b, eleven commits earlier, so I checked its claims against the current code first.
+22 December 2026, checked against main at 8ea2e9d. **Approved 22 December; steps 0, 1 and 2 are built, step 3 waits for the owner's go-ahead.** We went through every part on 22 December; section 7 holds what you chose, and it wins wherever an earlier section differs. Your brief was written at fae999b, eleven commits earlier, so I checked its claims against the current code first.
 
 ## Test baseline
 

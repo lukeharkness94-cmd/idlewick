@@ -333,10 +333,6 @@ if (cont0) UI.DO.questcontinue = id => {
   return cont0(id);
 };
 
-/* found while away: listed in the welcome-back summary */
-const extras0 = UI.returnExtras;
-UI.returnExtras = sum => { const h = extras0 ? extras0(sum) : ''; const f = (DQ.awayFinds || []).splice(0); return h + (f.length ? `<div class="k" style="margin:14px 0 6px">Discovered while you were away</div><div class="btnrow wrap">${f.map(id => `<button class="btn sm" data-do="discovery" data-a="${id}">${DQ.ico('star')} ${esc(D.DISCOVERIES[id].name)}</button>`).join('')}</div>` : ''); };
-
 /* milestone flourishes: an adventure's last chapter, and the first arrival in a region (the opening phrase of the
    region's own theme; owner, 7 Dec 2026: no title card) */
 const claim0 = DQ.claimQuest;

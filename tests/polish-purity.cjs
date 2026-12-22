@@ -75,7 +75,7 @@ function nodeSim(withPolish) {
   if (withPolish) POLISH_FILES.filter(f => f.endsWith('_rules')).forEach(load);
   const q = ctx.DQ; q.notify = q.pulse = q.floatAt = q.flash = q.burstAt = q.burstEl = q.toast = q.go = () => {};
   ['engine', 'systems', 'plan', 'meta', 'mastery'].forEach(load);
-  q.ui = { V: {}, DO: {}, B: {}, homeSections: [], render() {}, tabState: () => null }; q.tips = { item: () => '' }; q.goals = () => [];
+  q.ui = { V: {}, DO: {}, B: {}, homeSections: [], render() {} }; q.tips = { item: () => '' }; q.goals = () => [];
   ['research', 'journey', 'local_standing', 'skill_perks', 'build_costs', 'level_spread'].forEach(load);
   q.S = q.newState(); q.fxDirty(); q.S.settings.notify = false;
   const D = q.data, S = q.S, KIND = { fishing: 'fish', woodcutting: 'wood', mining: 'mine' };

@@ -76,13 +76,14 @@ const NOTES = {
   skyreach: [['Abbot Seren', 'The wind chimes rang on their own at dawn. A good sign.']],
   hollow: [['The Last Herald', 'Even here, someone waits for you to come back.']]
 };
-const extras0 = UI.returnExtras;
-UI.returnExtras = sum => {
-  const h = extras0 ? extras0(sum) : '', gap = (sum && sum.real) || 0, b = D.TOWN[S().town] && D.MON[D.TOWN[S().town].boss], won = b && S().towns[S().town] && S().towns[S().town].boss && D.BOSS_VOICES && D.BOSS_VOICES[b.id];
+/* now and then, after four hours or more, a neighbour (or the boss you beat here) has left a word: Welcome Back shows it
+   (js/welcome.js) */
+DQ.doorNote = gap => {
+  const b = D.TOWN[S().town] && D.MON[D.TOWN[S().town].boss], won = b && S().towns[S().town] && S().towns[S().town].boss && D.BOSS_VOICES && D.BOSS_VOICES[b.id];
+  if (!(gap >= 4 * 3600e3) || hash(dayKey() + S().name) > .45) return '';
   const list = (NOTES[S().town] || NOTES.willowbrook).concat(won ? [[D.BOSS_VOICES[b.id][0], D.BOSS_VOICES[b.id][2]]] : []);
-  if (gap < 4 * 3600e3 || hash(dayKey() + S().name) > .45) return h;
   const [who, text] = list[Math.floor(hash(dayKey() + 'note') * list.length)];
-  return h + `<div class="door-note" role="note"><p>${esc(text)}</p><small>— ${esc(who)}</small></div>`;
+  return `<div class="door-note" role="note"><p>${esc(text)}</p><small>— ${esc(who)}, on a note under the door</small></div>`;
 };
 
 /* ---------- 6. small memories in the journal ---------- */

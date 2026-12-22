@@ -179,7 +179,7 @@ DQ.projectContribution = id => Object.entries(DQ.projectNeed(id)).flatMap(([item
 DQ.projectState = id => S().projects[id] ? 'done' : DQ.projectReady(id) ? 'ready' :
   DQ.projectContribution(id).some(([item]) => item !== 'coins') ? 'can' : 'needs';
 DQ.PROJECT_STATE = { needs: ['Needs supplies', 'crafting'], can: ['Can contribute', 'hammer'], ready: ['Ready to finish', 'star'], done: ['Restored', 'check'] };
-/* Village site markers (owner chose option A for every state, 26 Nov 2026): always-visible signs. Finish (green,
+/* Village site markers (owner chose option A for every state, 26 Nov 2026): always-visible signs. Finish (gold,
    the site glows), Give (blue, the item you can hand in now) and Needs (faint dashed parchment, the next missing item
    greyed out; a lock if you have never come across it, so undiscovered materials stay hidden). */
 const SITE_WORD = { ready: 'Finish', can: 'Give', needs: 'Needs', done: 'Restored' };
@@ -452,17 +452,6 @@ UI.B.projectneed = (el, id, item) => {
 };
 UI.B.projectaction = (el, id) => UI.set(el, S().projects[id] ? 'View village' : DQ.journeyNext(id).title);
 /* How you will know the next step is done, and when it is a good moment to stop: shown under the one action that leads Home */
-DQ.journeyDoneWhen = next => {
-  const q = D.QM.first_steps, st = S().q[q.id];
-  if (st && st.s === 'active') return `Done when you have ${q.obj.map((o, i) => `${Math.min(DQ.objProg(q, st, i), o.n)}/${o.n} ${o.label.replace(/^(Catch|Chop) \d+ /, '')}`).join(' and ')}. Then claim it from ${q.giver}.`;
-  if (st === undefined || (st && st.s === 'new') || DQ.questState(q) === 'new') if (next.action === 'qstart' && next.a === q.id) return `First Steps asks for ${q.obj.map(o => o.label.replace(/^(Catch|Chop) /, '').toLowerCase()).join(' and ')}.`;
-  if (next.action === 'qclaim') return 'Done when you claim the reward.';
-  const req = D.MON.grubnash.boss.req;
-  if (/^Train for Grubnash/.test(next.title) && DQ.combatLvl() < req) return `Done when your combat level reaches ${req} (now ${DQ.combatLvl()}).`;
-  const rb = DQ.regionBoss && S().towns.willowbrook.boss && DQ.regionBoss();
-  if (rb && /^Train for /.test(next.title) && DQ.combatLvl() < rb.boss.req) return `Done when your combat level reaches ${rb.boss.req} (now ${DQ.combatLvl()}).`;
-  return '';
-};
 /* the boss destination names the boss you are actually heading for */
 /* The chosen boss goal is fixed when you choose it (S().journeyTarget), so defeating that boss completes the goal
    instead of silently moving it on. Older saves adopt the next undefeated boss the first time this is read. */
@@ -483,13 +472,11 @@ UI.journeyPanel = () => {
       <div class="btnrow wrap">${primary}${nextTown && !claim && S().town !== nextTown.id ? `<button class="btn" data-do="journeytravel" data-a="${nextTown.id}">Travel to ${esc(nextTown.name)}</button>` : ''}<button class="btn" data-do="choosegoal">Choose another goal</button></div>
       ${(g => g.length ? `<div class="also-goals"><span class="k">Also worth doing</span><ul>${g.map(x => `<li><small>${esc(x.span)}</small><button class="linkish" data-do="${x.action}" data-a="${x.a}"${x.tip ? ` data-tip="text:${esc(x.tip)}"` : ''}>${esc(x.text)}</button></li>`).join('')}</ul></div>` : '')(DQ.optionalGoals ? DQ.optionalGoals() : [])}</section>`;
   }
-  const next = DQ.journeyNext(), done = DQ.journeyDoneWhen(next), firstTime = !S().seen.firstTask && DQ.totalXp() === 0;
-  return `<section class="panel journey"><div class="phead"><div><span class="k">Next step</span><h2>${esc(next.title)}</h2></div></div>
-    <p class="journey-why">${esc(next.detail)}</p>${done ? `<p class="journey-done">${ico('check')} ${esc(done)}</p>` : ''}
-    <div class="btnrow wrap">${(() => { const running = next.action === 'journeytask' && DQ.act && DQ.act.kind === next.a && DQ.act.id === next.b; return next.action === 'journeytask' ? `<button class="btn primary" data-do="journeytask" data-a="${next.a}" data-b="${next.b || ''}">${running ? 'Open the task' : 'Start'}</button>` : actionHtml(next); })()}${D.PROJECTS[S().journey] ? pinButton(S().journey) : ''}</div>
-    ${fresh() ? `<p class="journey-pause">${firstTime ? 'Pick one task at a time. It keeps working while you explore other pages or close the game, so any moment is a fine place to stop.' : ''}</p>` : ''}
-    ${fresh() ? '' : (g => g.length ? `<div class="also-goals"><span class="k">Also worth doing</span><ul>${g.map(x => `<li><small>${esc(x.span)}</small><button class="linkish" data-do="${x.action}" data-a="${x.a}"${x.tip ? ` data-tip="text:${esc(x.tip)}"` : ''}>${esc(x.text)}</button></li>`).join('')}</ul></div>` : '')(DQ.optionalGoals())}
-    <div class="destination-line"><span class="k">Your goal: ${esc(label)}</span><button class="btn sm" data-do="choosegoal">Change goal</button></div></section>`;
+  /* the next step is Home's and quest progress is the quest row's (owner, 22 Dec 2026: one home for each thing), so this
+     keeps only the goal you chose, how to change it and what else is worth doing */
+  const also = fresh() ? [] : DQ.optionalGoals();
+  return `<section class="panel journey"><div class="phead"><div><span class="k">Your goal</span><h2>${esc(label)}</h2></div><div class="btnrow">${D.PROJECTS[S().journey] ? pinButton(S().journey) : ''}<button class="btn sm" data-do="choosegoal">Change goal</button></div></div>
+    ${also.length ? `<div class="also-goals"><span class="k">Also worth doing</span><ul>${also.map(x => `<li><small>${esc(x.span)}</small><button class="linkish" data-do="${x.action}" data-a="${x.a}"${x.tip ? ` data-tip="text:${esc(x.tip)}"` : ''}>${esc(x.text)}</button></li>`).join('')}</ul></div>` : ''}</section>`;
 };
 UI.DO.choosegoal = () => DQ.modal({ title: 'Choose a goal', body: `<div class="goal-choices">${Object.keys(destinations).map(id => `<button class="goal-choice ${S().journey === id ? 'on' : ''}" aria-pressed="${S().journey === id}" data-do="destination" data-a="${id}"><b>${esc(id === 'boss' ? (b => b ? `Defeat ${b.boss.short || b.name}` : 'Every boss defeated')(DQ.regionBoss()) : destinations[id])}</b><small>${DQ.goalDone(id) && id !== 'boss' ? 'Complete' : esc(DQ.journeyNext(id).title)}</small></button>`).join('')}</div>`, actions: [{ label: 'Close' }] });
 UI.projectsPanel = () => {
@@ -548,11 +535,6 @@ UI.projectsPanel = () => {
 UI.homeSections.unshift(UI.journeyPanel); /* the one primary objective leads Home */
 UI.V.projects = () => UI.projectsPanel();
 DQ.destLabel = id => destLabel(id);
-UI.returnPlan = sum => {
-  const next = DQ.journeyNext();
-  const status = sum.died ? 'Your hero was defeated. Replenish food and review equipment before resuming combat.' : sum.stopped ? 'Your task finished or stopped. Check the next step before starting another.' : DQ.act ? DQ.actLabel() + ' is still running.' : 'No task is running.';
-  return `<section class="return-plan"><h3>${esc(destLabel(S().journey))}</h3><p>${esc(status)}</p><p>${esc(next.detail)}</p>${actionHtml(next)}</section>${UI.returnChoices()}`;
-};
 /* Other good options after an absence, read from the real save. Each says what it costs, so a choice is a real
    trade-off; nothing is shown as affordable unless it is, and nothing here is timed or expires. */
 DQ.returnChoices = () => {
@@ -569,7 +551,6 @@ DQ.returnChoices = () => {
   if (near && near.pct >= 50) out.push({ title: `${near.sk.name} ${near.nextLvl} is close`, text: (short => `${Math.round(near.pct)}% of the way there${short ? `; next: ${short}` : ''}.`)(UI.unlockShort ? UI.unlockShort({ what: [].concat(near.what).join(', ') }) : ''), action: 'go', a: near.sk.page, art: 'skill:' + near.sk.id });
   return out;
 };
-UI.returnChoices = () => { const L = DQ.returnChoices(); return L.length ? `<div class="k" style="margin:14px 0 6px">Other good options</div><div class="return-choices">${L.map(x => `<div><b>${esc(x.title)}</b><small>${esc(x.text)}</small><button class="btn sm" data-do="returnpick" data-a="${x.action}" data-b="${x.a}">Open</button></div>`).join('')}</div>` : ''; };
 UI.DO.returnpick = (action, a, el) => { DQ.closeModal(); if (UI.DO[action]) UI.DO[action](a, el && el.dataset ? el.dataset.c : undefined); };
 Object.assign(UI.DO, {
   pinproject: id => { if (DQ.pinProject(id)) UI.render(false); },
@@ -607,18 +588,6 @@ Object.assign(UI.DO, {
     if (sum) UI.render(false); },
   safetyexport: () => DQ.downloadSave(),
   safetyreload: () => location.reload()
-});
-let lastJourney = '';
-DQ.on('ui', () => {
-  if (UI.view !== 'overview') return;
-  if (document.querySelector('.home-glance')) return;
-  const next = DQ.journeyNext(), signature = JSON.stringify(next);
-  if (signature === lastJourney) return;
-  lastJourney = signature;
-  const panel = document.querySelector('.journey');
-  if (!panel || panel.contains(document.activeElement) || panel.matches(':hover')) return;
-  const holder = document.createElement('div'); holder.innerHTML = UI.journeyPanel();
-  panel.replaceWith(holder.firstElementChild);
 });
 const health = document.createElement('section');
 health.id = 'save-health'; health.className = 'save-health'; health.hidden = true;

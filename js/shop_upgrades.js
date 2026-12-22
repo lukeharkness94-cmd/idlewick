@@ -64,7 +64,7 @@ const familyNav=()=>{
  const readyNow=[...families.map(f=>{const id=f.ids.find(id=>!Q.toolUpgradeOwned(id));return id&&UI.shelfSkill(f.sk)&&Q.shopUpgradeState(id).ready?{sk:f.sk,html:`<button class="btn primary sm shop-ready-buy" data-do="buyupgrade" data-a="${id}" data-tip="item:${id}">${Q.itemIco(D.ITEMS[id])}<span>${esc(D.ITEMS[id].name)}</span>${UI.money(Q.buyPrice(id))}</button>`}:null;}),
   ...UI.shopSkillExtraNav().filter(f=>f.ready&&UI.shelfSkill(f.sk)).map(f=>{const st=Q.skillCommission(f.sk);return {sk:f.sk,html:`<button class="btn primary sm shop-ready-buy" data-do="buycommission" data-a="${f.sk}" data-tip="text:${esc(D.SKILL_COMMISSIONS[f.sk].name)} ${st.next}: ${esc(f.label)} XP +${3*st.next}%">${UI.activityIcon(f.sk)}<span>${esc(D.SKILL_COMMISSIONS[f.sk].name)} ${st.next}</span>${UI.money(st.cost.coins)}</button>`};})].filter(Boolean).sort((a,b)=>at(a.sk)-at(b.sk));
  /* no one-click strip (owner, 11 Dec 2026: "I don't like the fact you can instantly buy ... I want people to be able to visit
-    every page in the shop"): every upgrade is bought from its own page, whose button is green when you can buy it */
+    every page in the shop"): every upgrade is bought from its own page, whose button is gold when you can buy it */
  return `<div class="shop-skill-browser"><nav id="shop-skill-families" class="tool-families shop-skill-pick" aria-label="Skill upgrades">${UI.dropdown({id:'shopskill',label:'Skill',value:cur&&cur.key,options:opts,act:{do:'shopskillpick',a:''}})}</nav></div>`;
 };
 /* acquired upgrades leave the shelf unless asked for (owner, 4 Dec: "have a tick 'show items already unlocked'") */

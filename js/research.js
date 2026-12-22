@@ -198,8 +198,6 @@ DQ.on('research', () => { if (['research', 'brewery'].includes(UI.view)) UI.refr
 /* locked until the Research hall opens, with a preview */
 const rpage = UI.V.research;
 UI.V.research = () => !DQ.scholarOpen() ? UI.lockedPage('research') : rpage();
-const ts0 = UI.tabState;
-UI.tabState = p => p === 'research' ? (!DQ.scholarOpen() ? { lock: true } : (S().seenTabs && S().seenTabs.research ? null : { fresh: true })) : ts0(p);
 const prevR = UI.render; UI.render = fresh => { prevR(fresh); if (UI.view === 'research' && DQ.scholarOpen()) { S().seenTabs = S().seenTabs || {}; S().seenTabs.research = 1; } };
 
 /* Up next suggests a project when a slot is free */

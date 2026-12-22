@@ -87,10 +87,10 @@ DQ.chestMoment = (got, done) => {
   const counts = got.counts || {}, names = items.map(id => (D.ITEMS[id] ? D.ITEMS[id].name : id) + (counts[id] > 1 ? ` ×${counts[id]}` : ''));
   el.innerHTML = `<canvas class="cm-cv" aria-hidden="true"></canvas><h2 class="cm-title">${got.n > 1 ? `${got.n} treasure chests` : 'Treasure chest'}</h2>
     <div class="cm-coins" aria-live="off"><b class="cm-n">0</b><span>coins</span></div><div class="cm-finds">${items.map((id, i) => `<span class="cm-find" data-i="${i}" style="--c:${(D.ITEMS[id] || {}).col || '#e6c86a'}">${DQ.esc(names[i])}</span>`).join('')}</div>
-    <button class="btn primary cm-done" type="button">Collect</button><p class="cm-hint">Click to skip</p>
+    <button class="btn primary cm-done" data-ui-act="commit" type="button">Collect</button><p class="cm-hint">Click to skip</p>
     <p class="cm-sr">${DQ.esc(`${DQ.fmt(got.coins || 0)} coins${names.length ? ', ' + names.join(', ') : ''}`)}</p>`;
   const inert = new Map(); for (const c of document.body.children) { inert.set(c, c.inert); c.inert = true; }
-  document.body.appendChild(el);
+  DQ.hideTip?.(); document.body.appendChild(el);
   const cv = el.querySelector('.cm-cv'), x = cv.getContext('2d'), lo = document.createElement('canvas'), lx = lo.getContext('2d');
   const coinsEl = el.querySelector('.cm-n'), finds = [...el.querySelectorAll('.cm-find')], doneBtn = el.querySelector('.cm-done'), hint = el.querySelector('.cm-hint');
   /* the coins of the fountain: launched from the chest's mouth just after the lid flies */

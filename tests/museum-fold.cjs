@@ -46,7 +46,7 @@ const assert = require('node:assert/strict');
     assert.ok(r.want, 'the goblin asks for a drop');
     assert.ok(!/Goblin/.test(r.unmet) && !r.unmetGive, 'an unmet creature is not named and asks for nothing: ' + r.unmet);
     assert.match(r.metNoItem, /The hall would like/); assert.match(r.metNoItem, /None held/); assert.ok(!r.metNoItemGive);
-    assert.match(r.btn, /^Give /); assert.equal(r.role, 'commit', 'the give button is green');
+    assert.match(r.btn, /^Give /); assert.equal(r.role, 'commit', 'the give button is gold');
     assert.equal(r.given, 1, 'one is given'); assert.ok(r.has, 'the entry is recorded'); assert.match(r.after, /Given: /); assert.equal(r.again, false, 'once only');
     assert.equal(r.failed, false); assert.ok(r.keptOnFail, 'a failed save gives nothing');
     assert.match(r.trophy, /Rare drops/); assert.match(r.trophy, /chance per victory/); assert.match(r.trophy, /2 victories so far/);

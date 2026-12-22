@@ -110,7 +110,7 @@ UI.V.house = () => {
     const ok = DQ.advLvl() >= D.HOUSE.adv;
     return `<section class="panel housebuy fancy">${(DQ.cottageArt && DQ.cottageArt()) || houseArt()}<div><h2>A cottage of your own</h2><p data-tip="text:Faster regeneration, more XP, extra pack space, more farm plots and beds for workers.">${DQ.cap(D.HOUSE.where)}. Fit it out for bonuses that last forever.</p>
       ${ok ? '' : `<div class="bc-req bad">✗ Hero level ${D.HOUSE.adv} <span class="mono">(you: ${DQ.advLvl()})</span></div>`}${UI.buildMats ? `<div class="build-needs"><span class="k">Materials</span>${UI.buildMats(DQ.buildCost('house'))}</div>` : ''}${(() => { const short = ok && DQ.buildShort ? DQ.buildShort(DQ.buildCost('house')) : [], x = short[0];
-        /* green only when it will buy; otherwise the first thing missing on one line above it (owner, 21 Dec 2026) */
+        /* gold only when it will buy; otherwise the first thing missing on one line above it (owner, 21 Dec 2026) */
         const why = x ? `Needs ${DQ.fmt(x.need)} more ${x.id === 'coins' ? 'coins' : (D.ITEMS[x.id] ? D.ITEMS[x.id].name : x.id).toLowerCase()}` : '';
         return `<div class="quick">${why ? `<small class="hc-why">${esc(why)}</small>` : ''}<button class="btn primary" data-do="buyhouse" ${ok && !why ? '' : 'disabled'}>Buy for ${UI.money(D.HOUSE.price)}</button></div>`; })()}</div>${cottageRooms()}</section>`;
   }
@@ -199,11 +199,11 @@ Object.assign(UI.DO, {
   harvestall: () => DQ.harvestAll(),
   autoreplant: () => { S().farm.autoReplant = !S().farm.autoReplant; R(); },
   buyplot: () => DQ.buyPlot(), buypen: () => DQ.buyPen(), buyanimal: a => DQ.buyAnimal(a),
-  sellanimal: a => { const i = +a, an = S().farm.animals[i]; if (!an) return; const A = D.ANIMAL[an.id]; DQ.modal({ title: `Sell ${an.name}?`, body: `<p>The livestock trader pays <b>${fmt(DQ.animalSellPrice(i))} coins</b> for ${esc(an.name)} the ${esc(A.name.toLowerCase())}${an.stored ? `, and you collect the ${an.stored} ${esc(D.ITEMS[A.prod].name.toLowerCase())} waiting first` : ''}. The pen is then free for another animal.</p>`, actions: [{ label: `Sell for ${fmt(DQ.animalSellPrice(i))}`, primary: true, fn: () => { DQ.sellAnimal(i); UI.render(false); } }, { label: 'Keep' }] }); },
+  sellanimal: a => { const i = +a, an = S().farm.animals[i]; if (!an) return; const A = D.ANIMAL[an.id]; DQ.modal({ title: `Sell ${an.name}?`, body: `<p>The livestock trader pays <b>${fmt(DQ.animalSellPrice(i))} coins</b> for ${esc(an.name)} the ${esc(A.name.toLowerCase())}${an.stored ? `, and you collect the ${an.stored} ${esc(D.ITEMS[A.prod].name.toLowerCase())} waiting first` : ''}. The pen is then free for another animal.</p>`, actions: [{ label: `Sell for ${fmt(DQ.animalSellPrice(i))}`, primary: true, role: 'danger', fn: () => { DQ.sellAnimal(i); UI.render(false); } }, { label: 'Keep' }] }); },
   collect: a => DQ.collect(+a), collectall: () => DQ.collectAll(), petanimal: a => DQ.petAnimal(+a),
   filltrough: () => DQ.fillTrough(), makefeed: () => DQ.makeFeed(),
   buyhouse: () => DQ.buyHouse(), buildroom: a => DQ.buildRoom(a), furnish: a => DQ.furnish(a),
-  hire: a => DQ.hire(+a), dismiss: a => DQ.modal({ title: 'Dismiss this worker?', body: '<p>They will leave and take their experience with them.</p>', actions: [{ label: 'Dismiss', primary: true, fn: () => DQ.dismiss(a) }, { label: 'Keep them' }] }),
+  hire: a => DQ.hire(+a), dismiss: a => DQ.modal({ title: 'Dismiss this worker?', body: '<p>They will leave and take their experience with them.</p>', actions: [{ label: 'Dismiss', primary: true, role: 'danger', fn: () => DQ.dismiss(a) }, { label: 'Keep them' }] }),
   assign: (a, b) => DQ.assign(a, b || null),
   refreshboard: () => DQ.refreshBoard(GT() - S().hire.at < 600000),
   beasttab: a => { UI.beastTab = a; R(); },

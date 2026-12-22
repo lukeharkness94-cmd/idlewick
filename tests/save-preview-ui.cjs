@@ -15,7 +15,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const labels=await p.locator('.settings-workspace button').allInnerTexts();
  for(const want of ['Save to file','Load from file','Copy as text','Paste text','Save and exit','Erase and start a new game'])assert.ok(labels.some(l=>l.trim()===want),'missing '+want+': '+labels.join('|'));
  for(const gone of ['Save now','Copy save string','Import save string','Copy save text','Paste save text','Download backup file'])assert.ok(!labels.some(l=>l.trim()===gone),'still shows '+gone);
- assert.equal(await p.locator('.settings-workspace [data-ui-role="commit"]').count(),1,'one green button');
+ assert.equal(await p.locator('.settings-workspace [data-ui-role="commit"]').count(),1,'one gold button');
  assert.match(await p.locator('.save-card .save-status').innerText(),/Saves itself every few seconds/);
  assert.ok(await p.locator('.bklist .bkrow').count()<=3,'at most three earlier saves');
  // Save and exit lands on the title with Continue, the hero kept

@@ -21,7 +21,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/index.html';
       return { h: Math.round(f.getBoundingClientRect().height), n: t.length, cols: new Set(t.map(e => Math.round(e.getBoundingClientRect().left))).size, role: t[0].dataset.uiRole, fill: getComputedStyle(t[0]).backgroundColor, more: more && more.textContent, last: t.at(-1).getBoundingClientRect().bottom <= box.bottom + 2, cut: t.filter(e => e.scrollHeight > e.clientHeight + 2).length }; });
     const six = await tray(), light = c => c.match(/\d+/g).slice(0, 3).every(v => +v > 235);
     assert.deepEqual([six.n, six.cols, six.more, six.cut], [6, 2, '+ 3 more', 0], `six foods, two across, the rest behind one button ${at}`);
-    assert.ok(light(six.fill) && six.role !== 'commit', `food is a white card, not a green button (${six.fill}) ${at}`);
+    assert.ok(light(six.fill) && six.role !== 'commit', `food is a white card, not a gold button (${six.fill}) ${at}`);
     await p.locator('#view .food-more').click();
     const all = await tray();
     assert.deepEqual([all.n, all.more, all.last, all.cut], [9, 'Show fewer', true, 0], `opened, all nine, with the last ones in view ${at}`);

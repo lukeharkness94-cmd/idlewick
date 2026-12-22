@@ -7,7 +7,6 @@
    At 85% the 18px reading text renders at 15.3px, a control's 18px pixel lettering at 15.3px and the 14px tags at 11.9px
    screen px; Interface size above 100% raises every one of them, up to the smallest page the layout holds (1176 x 736
    design px): Largest is the full 130% at 1920 x 1080 and stops at 104% zoom (1309 x 736) on a 1366 x 768 laptop.
-   Phones and small tablets (≤ 860px) use the responsive layout at 100%.
    CSS zoom does not rescale vh/vw units, so --vh / --vh100 / --vw100 carry the scaled viewport for the stylesheet,
    and DQ.toPage() converts screen coordinates (getBoundingClientRect, mouse events) into page pixels for anything
    placed by script. Classes on <html>: scaled (desktop), short (page height under 1000px), mid-h (1000-1060), lw-1800 / lw-1600 / lw-1300 (page
@@ -30,21 +29,20 @@
     /* Fit laptops, cap default enlargement at115%, then respect Interface size.
        Larger windows expose useful additional layout space instead of only increasing zoom. */
     const pref = DQ.S && DQ.S.settings && +DQ.S.settings.uiScale || 1;
-    const desk = true;
     const z = zoomFor(pref);
     DQ.zoom = z; root.style.zoom = z === 1 ? '' : String(z);
     const h = innerHeight / z, w = innerWidth / z;
     root.style.setProperty('--vh', h / 100 + 'px'); root.style.setProperty('--vh100', h + 'px'); root.style.setProperty('--vw100', w + 'px');
-    root.classList.toggle('density-roomy', desk && w >= 2100 && h >= 1150);
-    root.classList.toggle('density-expansive', desk && w >= 2800 && h >= 1400);
-    root.classList.toggle('scaled', desk); root.classList.toggle('short', desk && h < 1000);
-    root.classList.toggle('ui-enlarged', desk && pref > 1); root.classList.toggle('ui-largest', desk && pref >= 1.3);
+    root.classList.toggle('density-roomy', w >= 2100 && h >= 1150);
+    root.classList.toggle('density-expansive', w >= 2800 && h >= 1400);
+    root.classList.add('scaled'); root.classList.toggle('short', h < 1000);
+    root.classList.toggle('ui-enlarged', pref > 1); root.classList.toggle('ui-largest', pref >= 1.3);
     /* between short and the full 1080 (a 1536 x 864 laptop at the 85% floor, a maximised browser at 1920): the combat
        column's paper doll gives up its slot labels so Abilities stays inside the window */
-    root.classList.toggle('mid-h', desk && h >= 1000 && h < 1060);
+    root.classList.toggle('mid-h', h >= 1000 && h < 1060);
     /* 17 skills: the left column uses its compact rows on any window under 1180 page pixels tall */
-    root.classList.toggle('rail-tight', desk && h < 1180);
-    root.classList.toggle('lw-1800', desk && w < 1800); root.classList.toggle('lw-1600', desk && w < 1600); root.classList.toggle('lw-1300', desk && w < 1300); root.classList.toggle('lw-wide', desk && w > 2300);
+    root.classList.toggle('rail-tight', h < 1180);
+    root.classList.toggle('lw-1800', w < 1800); root.classList.toggle('lw-1600', w < 1600); root.classList.toggle('lw-1300', w < 1300); root.classList.toggle('lw-wide', w > 2300);
   };
   DQ.applyScale = apply;
   apply(); addEventListener('resize', apply);

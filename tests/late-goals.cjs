@@ -15,7 +15,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     /* 1 while a boss is left there is no late board */
     assert.deepEqual(await p.evaluate(() => [DQ.lateGoals().length, DQ.lateStep()]), [0, null], 'a new hero has no late goals');
 
-    /* 2 every boss beaten: one step with one green button, Something else, and three other goals with true counts */
+    /* 2 every boss beaten: one step with one gold button, Something else, and three other goals with true counts */
     await p.evaluate(() => { const S = DQ.S, D = DQ.data; for (const q of D.QUESTS) if (q.main || q.obj.some(o => o.ev === 'boss')) S.q[q.id] = { s: 'done', p: q.obj.map(o => o.n) };
       for (const t of D.TOWNS) { S.towns[t.id] = { ...(S.towns[t.id] || {}), unlocked: true, boss: true }; S.beast.kills[t.boss] = 1; } S.settings.homeView = undefined; for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.go('overview'); DQ.ui.render(true); });
     const read = () => p.evaluate(() => { const g = document.querySelector('.home-next'), card = g.getBoundingClientRect(); return { title: g.querySelector('.home-sugg h2')?.textContent.trim(), why: g.querySelector('.home-why')?.textContent.trim(),
@@ -23,7 +23,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
       cards: [...g.querySelectorAll('.home-late-card')].map(c => { const r = c.getBoundingClientRect(); return { name: c.querySelector('b').textContent, said: c.querySelector('small').textContent, page: c.dataset.a, role: c.dataset.uiRole, inside: r.left >= card.left && r.right <= card.right && r.bottom <= innerHeight && c.scrollWidth <= c.clientWidth + 1 }; }) }; });
     assert.equal(await p.evaluate(() => DQ.regionBoss()), null, 'every boss is beaten');
     const one = await read();
-    assert.ok(one.open.length >= 4, 'several goals are open: ' + one.open); assert.equal(one.green, 1, 'one green button: ' + JSON.stringify(one)); assert.ok(one.title && one.why && one.swap, JSON.stringify(one));
+    assert.ok(one.open.length >= 4, 'several goals are open: ' + one.open); assert.equal(one.green, 1, 'one gold button: ' + JSON.stringify(one)); assert.ok(one.title && one.why && one.swap, JSON.stringify(one));
     assert.equal(one.cards.length, 3, 'three goals beneath: ' + JSON.stringify(one.cards));
     for (const c of one.cards) { assert.match(c.said, /^[\d,]+ of [\d,]+ \w+/); assert.equal(c.role, 'navigation'); assert.ok(c.inside, 'a goal card fits the note: ' + JSON.stringify(c)); }
     assert.ok(!one.cards.some(c => c.name === one.title), 'the step is not repeated below');

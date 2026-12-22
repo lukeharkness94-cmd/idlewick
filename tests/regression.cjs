@@ -622,7 +622,9 @@ test('nice touches: clock-based time of day, one title nod per villager, quiet m
  S.beast.kills.goblin=250;q.setTitle('beast:goblin');assert.match(q.titleNod(D.QM.first_steps),/Goblin Slayer/);assert.equal(q.titleNod(D.QM.first_steps),'','only once per villager');
  S.journal=[];S.beast.kills.rat=99;q.recordKill(D.MON.rat,[]);assert.ok(S.journal.some(e=>e.kind==='memory'&&/100th giant rat/.test(e.text)));
  const n=S.journal.length;q.recordKill(D.MON.rat,[]);assert.equal(S.journal.length,n,'a memory is written once');
- const short=q.ui.returnExtras({real:3600e3,items:{}});assert.ok(!/door-note/.test(short),'no note after a short absence');
+ /* a note under the door: only after four hours or more, and only on some days (js/welcome.js shows it) */
+ assert.equal(q.doorNote(3600e3),'','no note after a short absence');
+ const names=[...Array(200).keys()].map(i=>'abc'+i*97+'xyz'),notes=names.map(n=>{S.name=n;return q.doorNote(6*3600e3);});assert.ok(notes.some(n=>/door-note/.test(n)),'some long absences bring one');assert.ok(notes.some(n=>!n),'and some do not');
 });
 test('combat guidance is derived from the shared damage-type rule and the real save',()=>{
  const {q}=harness();const S=q.S,D=q.data,R=D.TYPE_RULES;
@@ -664,12 +666,12 @@ test('Herbalism and Enchanting: a named first goal, honest materials, and advice
 assert.ok(q.prepAdvice('frostmaw',{winRate:.4,wins:10,foodPerKill:5}).some(x=>x.key==='enchant'),'a ready enchantment is offered');
  assert.ok(!q.prepAdvice('troll').some(x=>x.key==='potion'),'not for ordinary creatures');
 });
-test('Home leads with one next step that says how you will know it is done',()=>{
+test('Home leads with one concrete next step',()=>{
  const {q}=harness();const S=q.S,D=q.data;
- let next=q.journeyNext();assert.equal(next.action,'qstart');assert.match(q.journeyDoneWhen(next),/5 shrimp and 5 logs/);assert.doesNotMatch(q.journeyDoneWhen(next),/combat level/);
- q.startQuest('first_steps');S.q.first_steps.p=[3,0];next=q.journeyNext();assert.match(q.journeyDoneWhen(next),/3\/5 shrimp and 0\/5 logs/);
+ let next=q.journeyNext();assert.equal(next.action,'qstart');assert.equal(next.a,'first_steps');/* its count lives in the quest row (owner, 22 Dec 2026), so there is no separate 'done when' line */
+ q.startQuest('first_steps');S.q.first_steps.p=[3,0];next=q.journeyNext();assert.ok(next.title&&next.action,'a step while the quest is under way');
  S.q.first_steps={s:'done',p:[5,5]};S.unlocked.cooking=true;S.xp.cooking=D.XPF[3];const boss=D.QUESTS.find(x=>x.obj.some(o=>o.ev==='boss'));S.q[boss.id]={s:'active',p:[0]};
- next=q.journeyNext();if(/^Train for Grubnash/.test(next.title))assert.match(q.journeyDoneWhen(next),/combat level reaches 8/);
+ next=q.journeyNext();assert.ok(next.title&&next.action,'a step on the way to the boss');
 });
 test('every boss requirement can be met by any single combat style',()=>{
  const {q}=harness();const S=q.S,D=q.data;
@@ -728,14 +730,14 @@ test('later regions: the destination follows the next boss and optional goals co
  S.town='saltmere';assert.equal(q.journeyNext().a,'ironpeak','travel to the next boss region');
  S.town='ironpeak';S.inv.bread=40;for(const k of ['attack','strength','defence','hitpoints'])S.xp[k]=D.XPF[36];
  const fq=D.QUESTS.find(x=>x.obj.some(o=>o.ev==='boss'&&o.key==='frostmaw'));if(fq)S.q[fq.id]={s:'active',p:[0]};
- const n=q.journeyNext();assert.match(n.title,/Train for Frostmaw/);assert.match(q.journeyDoneWhen(n),/combat level reaches 45/);
+ const n=q.journeyNext();assert.match(n.title,/Train for Frostmaw/);
  S.beast.kills.troll=5;const g=q.optionalGoals();assert.ok(g.length>=1&&g.length<=3);assert.ok(g.some(x=>/Thunderclap maul/.test(x.text)),'a unique to chase, with honest guarantee progress');
 });
 test('return and sharing: what changed while away, a boss victory remembered, a story without save data',()=>{
  const {q,load}=harness();load('adventures');load('lore');load('bestiary');load('journal');load('companions');load('loadouts');load('touches');const S=q.S,D=q.data;
  S.name='Tess';S.coins=123456;S.towns.willowbrook.boss=true;
  for(const id of Object.keys(D.BOSS_VOICES))assert.ok(D.MON[id]&&D.BOSS_VOICES[id].length===3,'voice and later note for '+id);
- S.journal=[];q.journal('boss','Grubnash is defeated.','skull');const h=q.ui.returnExtras({real:6*3600e3,items:{}});assert.match(h,/Since you left/);assert.match(h,/Grubnash is defeated/);
+ S.journal=[];q.journal('boss','Grubnash is defeated.','skull');/* the Journal keeps it; Welcome Back lists what happened while away instead of a second list (owner, 22 Dec 2026) */assert.ok(S.journal.some(e=>/Grubnash is defeated/.test(e.text)));
  const t=q.storyText();assert.match(t,/Tess · Hero level/);assert.match(t,/Bosses defeated: Grubnash/);assert.doesNotMatch(t,/123456|dashboard-quest|"inv"/);
 });
 test('restoration: new Willowbrook projects, regional materials, villager voices and legacy bonuses',()=>{

@@ -1,5 +1,5 @@
 /* Home once every boss is beaten (owner, 22 Dec 2026, second polish sweep: "One step plus three goals"): one late-game
-   step with a green button, "Something else" to swap it for the next, and three more goals under it with their real
+   step with a gold button, "Something else" to swap it for the next, and three more goals under it with their real
    counts, each opening its own page. The step shown is S.lateGoal; everything else is read from the save. A goal that is
    finished, or not open yet, is left out. A new late-game system gets a row here. */
 (() => {

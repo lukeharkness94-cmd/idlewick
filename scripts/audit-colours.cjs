@@ -1,0 +1,43 @@
+/* Colour-job sweep (owner, 22 Dec 2026: gold means act now; green only "done" or "you have enough"). Opens every page
+   (DQ.ui.V), its tabs, a fight, the title and a set of pop-ups with a mid-game sample hero and lists whatever is painted
+   gold or green (fill, edge or ring), split into buttons that act (data-ui-role commit or .primary) and everything else.
+   Fails when an acting button is not gold, when any button is filled green, or when something that is not an acting button
+   (a menu's dot and the Village's Finish sign apart, which are act-now marks) is filled with the action gold.
+   tests/action-gold.cjs runs it. Usage: IDLEWICK_URL=... node scripts/audit-colours.cjs [LIST=1] [PAGES=shop,combat] */
+const { chromium } = require('playwright');
+const { heroes } = require('../tests/heroes-harness.cjs'), { compilePage, loadPage } = require('../tests/page-harness.cjs');
+const SCAN = root => { const out = [];
+  const hsv = c => { const m = c.match(/[\d.]+/g); if (!m) return null; const [r, g, b, a = 1] = m.map(Number); if (/^color/.test(c)) return hsv(`rgb(${r * 255},${g * 255},${b * 255},${a})`); if (a < .35) return null;
+    const M = Math.max(r, g, b), n = Math.min(r, g, b), d = M - n; let h = 0; if (d) h = M === r ? 60 * (((g - b) / d + 6) % 6) : M === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); return [h, M ? d / M : 0, M / 255]; };
+  const kind = c => { const v = hsv(c || ''); if (!v) return ''; const [h, s, l] = v; return h >= 33 && h <= 54 && s > .42 && l > .62 ? 'gold' : h >= 80 && h <= 160 && s > .2 && l > .4 && l < .97 ? 'green' : ''; };
+  for (const e of [root, ...root.querySelectorAll('*')]) { if (e.closest('svg,canvas,.sr-only')) continue; const r = e.getBoundingClientRect(); if (r.width < 6 || r.height < 6) continue; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue;
+    const b = e.closest('button,[role=button],a'), acts = !!b && (b.dataset.uiRole === 'commit' || !b.dataset.uiRole && b.classList.contains('primary')) && !b.disabled && b.getAttribute('aria-disabled') !== 'true';
+    const cols = { fill: cs.backgroundColor, edge: parseFloat(cs.borderTopWidth) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderBottomWidth) > 0 ? (parseFloat(cs.borderLeftWidth) ? cs.borderLeftColor : cs.borderBottomColor) : '', ring: (cs.boxShadow.match(/(rgba?|color)\([^)]*\)/) || [''])[0], grad: (cs.backgroundImage.match(/(rgba?|color)\([^)]*\)/) || [''])[0] };
+    const nm = e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 3).join('.') : ''), self = e === b;
+    if (acts && self && kind(cols.fill) !== 'gold') out.push({ el: nm, how: 'acts-not-gold', col: cols.fill, on: 'act', text: e.textContent.trim().replace(/\s+/g, ' ').slice(0, 30) });
+    for (const [how, c] of Object.entries(cols)) { const k = kind(c); if (k) out.push({ el: nm, how: k + ' ' + how, col: c, on: acts ? 'act' : self ? 'button' : b ? 'in-button' : 'plain', role: b ? b.dataset.uiRole || '' : '', text: e.textContent.trim().replace(/\s+/g, ' ').slice(0, 30) }); } }
+  return out; };
+(async () => {
+  const Q = loadPage(compilePage()).ctx.DQ, H = heroes(Q), want = process.env.HERO, hero = (want && H.find(h => h.name === want)) || H.find(h => /30/.test(h.name)) || H[Math.floor(H.length / 2)];
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }), errors = [], found = new Map(), N = +(process.env.JOBS || 4);
+  const SRC = '(' + SCAN + ')', add = (page, L) => { for (const x of L) { const k = [x.el, x.how, x.col, x.on].join('|'); if (!found.has(k)) found.set(k, { ...x, pages: new Set() }); found.get(k).pages.add(page); } };
+  const only = process.env.PAGES && process.env.PAGES.split(','); let pages = [];
+  const POPS = { welcome: "DQ.emit('welcome', DQ.simulate(36e5, 36e5, { report: true }), 36e5)", sellspare: "DQ.give('bronze_sword', 3); DQ.go('character'); DQ.ui.DO.sellspare()", selljunk: "DQ.go('character'); DQ.ui.DO.sellall()", bell: 'DQ.openBell()', loadsave: 'DQ.loadSaveDialog()', forecast: "DQ.go('combat'); DQ.ui.DO.combatgear()", offer: "DQ.keptAsk && DQ.keptAsk('forkgift'); DQ.go('activity'); DQ.ui.DO.openevent('forkgift')" };
+  /* the pages are shared out between a few windows, each with its own copy of the hero */
+  await Promise.all(Array.from({ length: N }, async (_, w) => {
+    const p = await (await b.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' })).newPage(); p.on('pageerror', e => errors.push(e.message));
+    await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await p.waitForFunction(() => window.DQ && DQ.ui && document.querySelector('#title .tbtn')); if (!w) add('title', await p.evaluate(s => eval(s)(document.querySelector('#title')), SRC));
+    await p.evaluate(s => { localStorage.clear(); localStorage.setItem('idlewick.fine', '0'); /* plain drawings: only the interface's colours are read */ s.lastSeen = Date.now(); localStorage.setItem('dashboard-quest-save-v2', JSON.stringify(s)); }, hero.save); await p.reload(); await p.waitForFunction(() => document.querySelector('#t-cont')); await p.evaluate(() => document.querySelector('#t-cont').click()); await p.waitForFunction(() => DQ.started);
+    const all = await p.evaluate(() => { const Q = DQ, S = Q.S; Q.paused = true; S.settings.notify = false; S.tut.hidden = true; S.coins = Math.max(S.coins, 40000); for (const id of ['bread', 'raw_shrimp', 'log_normal', 'log_oak', 'ore_copper', 'ore_tin', 'bar_bronze', 'rune', 'seed_potato', 'cowhide', 'string', 'bronze_sword', 'troll_bone']) if (Q.data.ITEMS[id]) Q.give(id, 30); for (let i = 0; i < 12; i++) Q.closeModal(); return [...Object.keys(Q.ui.V), 'fight']; }); pages = all;
+    for (const [i, page] of all.entries()) { if (i % N !== w || only && !only.includes(page)) continue;  const t0 = Date.now();
+      const L = await p.evaluate(async ([v, SRC, TABS]) => { const scan = eval(SRC), wait = ms => new Promise(r => setTimeout(r, ms)), out = []; for (let i = 0; i < 6; i++) DQ.closeModal();
+        try { if (v === 'fight') { DQ.openingCombatNeed = DQ.fightSupplyNeed = () => null; DQ.go('combat'); DQ.startAct('fight', 'goblin', { quiet: true }); DQ.ui.render(true); } else if (DQ.ui.view === v) DQ.ui.render(true); else DQ.go(v); } catch (e) { return out; } await wait(40);
+        for (const s of ['#view', '#pagebar', '#quest-strip', '#rw-strip', '#hud', '.sidebar']) { const e = document.querySelector(s); if (e) out.push(...scan(e)); }
+        const sel = '#pagebar [role=tab],#view [role=tablist] [role=tab],#view .lr-cat,#view [data-do=shopcategory]', n = Math.min(TABS, document.querySelectorAll(sel).length); for (let i = 0; i < n; i++) { const t = document.querySelectorAll(sel)[i]; if (!t || t.disabled) continue; try { t.click(); } catch (e) {} for (let k = 0; k < 4; k++) DQ.closeModal(); await wait(20); out.push(...scan(document.querySelector('#view'))); }
+        if (v === 'fight') DQ.stopAct && DQ.stopAct(true); return out; }, [page, SRC, +(process.env.TABS || 2)]); add(page, L); if (process.env.TIME) console.error(page, Date.now() - t0); }
+    if (!only) for (const [i, [n, js]] of Object.entries(POPS).entries()) if (i % N === w) add('pop:' + n, await p.evaluate(async ([js, SRC]) => { for (let i = 0; i < 8; i++) DQ.closeModal(); try { (0, eval)(js); } catch (e) { return []; } await new Promise(r => setTimeout(r, 300)); const m = document.querySelector('.modal'); return m ? eval(SRC)(m) : []; }, [js, SRC])); }));
+  await b.close(); const list = [...found.values()], bad = list.filter(x => !/hubdot|sl-sign/.test(x.el) /* act-now marks: a menu's dot and the Village's Finish sign */ && (x => x.how === 'acts-not-gold' || x.how === 'green fill' && x.on !== 'plain' && x.on !== 'in-button' || x.how === 'gold fill' && x.on !== 'act')(x));
+  if (process.env.LIST) for (const x of list.filter(x => x.on !== 'act' || x.how === 'acts-not-gold').sort((a, b) => a.how < b.how ? -1 : 1)) console.log(`${x.how.padEnd(13)} ${x.on.padEnd(9)} ${x.col.padEnd(22)} ${x.el}  "${x.text}"  ${[...x.pages].slice(0, 5).join(',')}${x.pages.size > 5 ? ' +' + (x.pages.size - 5) : ''}`);
+  console.log(`${hero.name}: ${pages.length} pages; ${bad.length} colour jobs wrong${errors.length ? '; page errors: ' + errors.slice(0, 3).join(' | ') : ''}`); for (const x of process.env.LIST ? [] : bad) console.log(`${x.how} ${x.on} ${x.col} ${x.el} "${x.text}" ${[...x.pages].slice(0, 4).join(',')}`);
+  process.exit(bad.length || errors.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });

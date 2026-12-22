@@ -87,7 +87,7 @@ Q.letterHtml = l => { const f = folk(l.from) || { n: 'A friend' };
     <p class="letter-hi">${esc(l.hi)}</p><p>${esc(l.text)}</p><p class="letter-bye">${esc(l.bye)}</p><p class="letter-sign">${esc(f.n)}</p></div>`; };
 UI.DO.letteropen = id => { const L = box(), l = L.list.find(x => x.id === id) || Q.lettersWaiting()[0]; if (!l) return; const f = folk(l.from) || { n: 'A friend' };
   if (!l.read) { l.read = true; l.readAt = Date.now(); Q.save && Q.save(); }
-  const acts = [{ label: Q.lettersWaiting().length ? 'Next letter' : 'Keep it in the Journal', primary: true, fn: () => { const nx = Q.lettersWaiting()[0]; if (nx) { setTimeout(() => UI.DO.letteropen(nx.id), 0); } } }];
+  const acts = [{ label: Q.lettersWaiting().length ? 'Next letter' : 'Keep it in the Journal', primary: true, role: 'plain', fn: () => { const nx = Q.lettersWaiting()[0]; if (nx) { setTimeout(() => UI.DO.letteropen(nx.id), 0); } } }];
   if (l.page && l.go) acts.unshift({ label: l.go, fn: () => { Q.go(l.page); } });
   Q.modal({ title: `A letter from ${f.n}`, body: Q.letterHtml(l), actions: acts });
   if (UI.view === 'overview' || UI.view === 'journal') UI.render(true); };

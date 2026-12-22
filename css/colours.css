@@ -1,27 +1,39 @@
 /* Idlewick colours: the one place every colour token is set (polish sweep step 4, slice 4).
  * Each token is set once, on the root. The colour jobs are in AGENTS.md (Open journal):
  * slate frame, off-white desk, white for what you choose and read, steel blue for where you are,
- * sage green to start, red for danger, one restrained gold for rewards only (owner, 20 Dec 2026). Scoped re-points (a dark board, a parchment reading pane)
+ * gold for the action to take now, green only for done or enough, red for danger and health (owner, 22 Dec 2026). Scoped re-points (a dark board, a parchment reading pane)
  * stay beside the rules they belong to. */
 :root{
   /* choice cards stand off the deeper desk (owner, 20 Dec 2026, polish sweep step 5) */
   --card:#fbfbf9;
   --card-edge:#8f9ba3;
   --card-soft:0 2px 4px -3px #00000073;
-  /* rewards only, never a control: reward chips and the coin count (owner, 20 Dec 2026) */
-  --gold-fill:#f6ebcb;
-  --gold-ink:#3b2a08;
-  --gold-label:#7a5a12;
-  --gold-coin:#f3cf6a;
+  /* rewards and coins are plain, so nothing but an action is gold (owner, 22 Dec 2026) */
+  --reward-fill:#eef0ef;
+  --reward-ink:#22282c;
+  --reward-label:#4a545b;
+  --coin-ink:#eef0ee;
+  /* a full backpack: burnt orange, well clear of the action gold; low health is the red of health */
+  --alert:#e07b39;
+  --alert-ink:#241105;
+  --alert-pale:#f3b28a;
+  --low-health:#ff9b87;
+  /* work under way: the slate of its Stop button */
+  --run-edge:#3c5668;
+  --run-fill:#e4e9ec;
+  /* done, or you have enough: the only job green has */
+  --have:#79ad66;
   /* Wren at the well: the storybook box (owner, 21 Dec 2026) */
   --talk-box:#2b3238; --talk-edge:#171c21; --talk-ink:#eef0ee;
-  --ui-action:#83bd81;
-  --ui-action-hover:#90c98d;
+  --ui-action:#e9b949;
+  --ui-action-hover:#f2c75c;
+  --ui-action-edge:#94680f;
+  --ui-action-ink:#2b1c02;
   --ui-selection:#a9c8e2;
   --ui-control:#f3f4f2;
   --ui-ink:#22262b;
   --ui-control-line:#82939f;
-  --ui-focus:#9b6200;
+  --ui-focus:#1c4f7a;
   --nav-on:#a9c8e2;
   --act-fill:#f6f6f3;
   --parch-ink:#23272c;
@@ -67,9 +79,9 @@
   --page:#16202f;
   --act-glow:rgba(246,212,122,.0);
   --nav-ink:#2a1a0e;
-  --go:#79ad66;
-  --go-hi:#86ba72;
-  --go-ink:#13220e;
+  --go:#e9b949;
+  --go-hi:#f2c75c;
+  --go-ink:#2b1c02;
   --parch-good:#24551e;
   --parch-bad:#8b251b;
   --slot-ink:#21160b;

@@ -68,11 +68,11 @@ DQ.unlockMoment = (o, action, done) => {
     <h2 class="um-name" id="um-name" ${d('name')}>${DQ.esc(name)}</h2>
     ${lineOf(o) ? `<p class="um-line" ${d('line')}>${DQ.esc(lineOf(o))}</p>` : ''}
     ${o.detail && o.detail.name ? `<p class="um-detail" ${d('line')}>${o.detail.art && DQ.artImage ? DQ.artImage(o.detail.art.kind, o.detail.art.id, 64, 'um-detail-art', '') : ''}<span>${DQ.esc(o.detail.name)}</span></p>` : ''}
-    <div class="um-acts" ${d('acts')}>${action ? `<button class="btn primary um-go" type="button">${DQ.esc(kind === 'skill' ? 'Try it now' : action.label || 'Have a look')}</button>` : ''}<button class="btn um-later" type="button">${action ? 'Later' : 'Got it'}</button></div></div>
+    <div class="um-acts" ${d('acts')}>${action ? `<button class="btn primary um-go" data-ui-act="commit" type="button">${DQ.esc(kind === 'skill' ? 'Try it now' : action.label || 'Have a look')}</button>` : ''}<button class="btn um-later" type="button">${action ? 'Later' : 'Got it'}</button></div></div>
     <p class="um-hint" aria-hidden="true">Click to skip</p>`;
   const inert = new Map(); for (const c of document.body.children) { inert.set(c, c.inert); c.inert = true; }
   const prevFocus = document.activeElement;
-  document.body.appendChild(el);
+  DQ.hideTip?.(); document.body.appendChild(el);
   const cv = el.querySelector('.um-cv'), x = cv.getContext('2d'), lo = document.createElement('canvas'), lx = lo.getContext('2d'), stage = el.querySelector('.um-stage');
   const goBtn = el.querySelector('.um-go'), laterBtn = el.querySelector('.um-later');
   /* the particles, all seeded: a burst of sparks from the emblem, confetti from above, twinkles around the emblem */

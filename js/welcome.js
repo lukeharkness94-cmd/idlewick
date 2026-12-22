@@ -42,17 +42,56 @@
 
   /* who noticed (owner's check-in plan, 7 Dec 2026: diary, then who noticed, then the numbers): the news earned while
      away (sum.awayNotes, js/engine.js), people and places first; levels and finds are already in the cards below */
-  const NEWS_SKIP = /^(lvl:|adv|perk:|mastery|mast:|creature:|drop:|rare:|discovery:|depthrare:)/;
+  const NEWS_SKIP = /^(lvl:|adv|perk:|mastery|mast:|creature:|drop:|rare:|discovery:|depthrare:|tech:)/;
+  const news = (icon, title, html, col) => `<li style="--c:${col}">${Q.ico(icon)}<span><b>${title}</b> ${html}</span></li>`;
+  /* places discovered, finished studies and what the beasts gained (owner, 22 Dec 2026: back in this list, a line each) */
+  function moreNews(sum) {
+    const finds = (Q.awayFinds || []).splice(0).filter(id => D.DISCOVERIES && D.DISCOVERIES[id]), done = sum.research || Q.awayDone || [], out = [];
+    if (finds.length) out.push(news('star', 'Discovered:', finds.map(id => `<button class="linkish" data-do="returnpick" data-a="discovery" data-b="${esc(id)}">${esc(D.DISCOVERIES[id].name)}</button>`).join(' '), '#8fc7ff'));
+    if (done.length) out.push(news('rune', 'Research finished:', done.map(esc).join(', '), '#b9a2e0'));
+    const beasts = Object.entries(sum.beasts || {}).filter(([, b]) => b.xp >= 1).map(([id, b]) => `${esc(D.PET[id]?.name || id)} +${fmt(b.xp)} bond XP${b.to > b.from ? `, bond ${b.from} to ${b.to}` : ''}`);
+    /* an evolution or a bond milestone has its own words; a capture already has its own note */
+    const events = (sum.beastEvents || []).filter(e => ['evolution', 'milestone'].includes(e.kind)).map(e => esc(e.text));
+    if (beasts.length || events.length) out.push(news('paw', 'Your beasts:', [beasts.join(' · '), ...events].filter(Boolean).join('. ') + (events.length ? '' : '.'), '#9cc48a'));
+    return out;
+  }
   function noticed(sum) {
     const L = (sum.awayNotes || []).filter(o => o && o.title && !NEWS_SKIP.test(o.key || '') && Q.noteTier && Q.noteTier(o) !== 'log');
-    if (!L.length) return '';
-    const big = o => Q.noteTier(o) === 'big' ? 0 : 1, rows = L.slice().sort((a, b) => big(a) - big(b)), shown = rows.slice(0, 4);
-    const line = o => `<li style="--c:${esc(o.col || '#d8a64a')}">${o.icon ? Q.ico(o.icon) : ''}<span><b>${esc(String(o.title).replace(/<[^>]+>/g, ''))}</b>${o.text ? ` ${esc(String(o.text).replace(/<[^>]+>/g, ''))}` : ''}</span></li>`;
-    return `<section class="wb-noticed" aria-label="While you were away"><ul>${shown.map(line).join('')}</ul>${rows.length > shown.length ? `<p class="wb-more">${rows.length - shown.length} more in the bell</p>` : ''}</section>`;
+    const more = moreNews(sum);
+    if (!L.length && !more.length) return '';
+    const big = o => Q.noteTier(o) === 'big' ? 0 : 1, same = {}, rows = [];
+    /* three of the same news are one line with a count */
+    for (const o of L.slice().sort((a, b) => big(a) - big(b))) { const k = o.title + '|' + (o.text || ''); if (same[k]) same[k].n++; else rows.push(same[k] = { o, n: 1 }); }
+    const shown = rows.slice(0, 4), hidden = rows.slice(4).reduce((n, r) => n + r.n, 0);
+    const line = ({ o, n }) => `<li style="--c:${esc(o.col || '#d8a64a')}">${o.icon ? Q.ico(o.icon) : ''}<span><b>${esc(String(o.title).replace(/<[^>]+>/g, ''))}</b>${o.text ? ` ${esc(String(o.text).replace(/<[^>]+>/g, ''))}` : ''}${n > 1 ? ` <b>×${n}</b>` : ''}</span></li>`;
+    return `<section class="wb-noticed" aria-label="While you were away"><ul>${shown.map(line).join('')}${more.join('')}</ul>${hidden ? `<p class="wb-more">${hidden} more in the bell</p>` : ''}</section>`;
+  }
+
+  UI.awayNews = noticed;
+
+  /* the biggest news is the way on (owner, 22 Dec 2026): a reward to claim, then a building to finish, then the farm;
+     null when there is none, and Carry on is the main button. Each is the thing's own action or its own page. */
+  UI.returnNews = () => {
+    const ready = D.QUESTS.filter(q => Q.questState(q) === 'ready'), tracked = UI.trackedQuestId && UI.trackedQuestId();
+    const quest = ready.find(q => q.main) || ready.find(q => q.id === tracked) || ready[0];
+    if (quest) return { kind: 'quest', id: quest.id, label: `Claim reward: ${quest.name}`, fn: () => UI.DO.qclaim(quest.id) };
+    const site = (Q.actionTargets('projects') || [])[0], place = site && D.PROJECTS[site.id];
+    if (place) return { kind: 'project', id: site.id, label: `Finish it: ${place.name}`, fn: () => UI.DO.openproject(site.id) };
+    const farm = Q.actionTargets('farming') || [];
+    if (farm.length) return { kind: 'farm', label: farm.some(t => t.kind === 'crop') ? 'Pick your crops' : 'Collect from your animals', fn: () => Q.go('farming') };
+    return null;
+  };
+  /* raw fish and meat brought home can go straight on the fire, after the task that is running */
+  function cookNext(sum) {
+    if (!Q.skillUnlocked('cooking') || Q.act && !(Q.planUnlocked && Q.planUnlocked() && (Q.S.queue || []).length < Q.queueSlots())) return '';
+    const best = Object.keys(sum.items || {}).filter(id => id.startsWith('raw_') && Q.have(id)).sort((a, b) => Q.have(b) - Q.have(a))
+      .map(id => [id, D.RECIPES['cook_' + id.slice(4)]]).find(([, r]) => r && Q.lvl('cooking') >= r.lvl && !(Q.act && Q.act.id === r.id) && !(Q.S.queue || []).some(t => t.id === r.id));
+    if (!best) return '';
+    const what = `${fmt(Q.have(best[0]))} ${esc(D.ITEMS[best[0]].name.toLowerCase())}`;
+    return `<button class="btn sm wb-cook" data-do="qquick" data-a="recipe" data-b="${esc(best[1].id)}">${Q.ico('cooking')}${Q.act ? `Cook ${what} next` : `Cook ${what}`}</button>`;
   }
 
   UI.welcomeBody = (sum, gap) => {
-    UI.welcomeOwnsChips = true;
     const effective = sum.awayStart === undefined ? Q.offlineEff(gap) : sum.ms, quest = Q.mainQuestProgress?.();
     const activities = Object.values(sum.activities || {}).filter(a => total(a.xp) || total(a.items));
     const other = outsideActivities(sum, activities);
@@ -63,8 +102,9 @@
     const purchases = (sum.restocked || []).map(entry => `<p class="wb-status">Restocked ${esc(entry.items)} for ${fmt(entry.cost)} coins.</p>`);
     const recovery = Q.S.recoveryLeft > 0 ? `<p class="wb-status warn">Recovering from a defeat · no fighting for ${Q.fmtTime(Q.S.recoveryLeft)}, other work at half speed.</p>` : '';
     const pending = (Q.S.inbox || []).length;
-    const project = Q.returnChoices?.().find(choice => choice.art?.startsWith('project:'));
-    const next = quest ? `<section class="wb-sec wb-main-quest"><h3>${esc(quest.name)}</h3><p>${esc(quest.label)} · <b>${quest.have} / ${quest.need}</b></p></section>` : '';
+    const lead = UI.returnNews(), project = lead?.kind === 'project' ? null : Q.returnChoices?.().find(choice => choice.art?.startsWith('project:'));
+    /* the button already says it */
+    const next = quest && quest.state !== 'new' && !(lead?.kind === 'quest' && quest.name === D.QM[lead.id].name) ? `<section class="wb-sec wb-main-quest"><h3>${esc(quest.name)}</h3><p>${esc(quest.label)} · <b>${quest.have} / ${quest.need}</b></p></section>` : '';
     return `<div class="wb wb-digest">
       ${diary(sum, activities)}
       ${noticed(sum)}
@@ -75,6 +115,8 @@
       <div class="wb-activities">${activities.map(activityCard).join('')}</div>
       ${project ? `<p class="wb-restoration">${esc(project.title)} · ${esc(project.text)}</p>` : ''}
       ${pending ? `<button class="btn sm wb-encounter-count" data-do="returnpick" data-a="go" data-b="activity">${pending} decision${pending === 1 ? '' : 's'} waiting · View</button>` : ''}
+      ${cookNext(sum)}
+      ${Q.doorNote ? Q.doorNote(gap) : ''}
     </div>`;
   };
 })();

@@ -174,7 +174,7 @@ DQ.hostVisitor = id => { if (DQ.hostWhy(id)) return false; const q = D.QM[id], z
 UI.DO = UI.DO || {};
 UI.DO.qhost = id => { const q = D.QM[id]; if (!DQ.hostVisitor(id)) { const why = DQ.hostWhy(id); if (why && DQ.toast) DQ.toast(why, true); return; }
   const who = q.obj.find(o => o.ev === 'host').key;
-  DQ.modal({ title: 'By your hearth', wide: true, body: `<div class="host-scene">${DQ.folkPortrait ? DQ.folkPortrait(who, 96, 'host-face') : ''}<div class="journal-reading">${q.host.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div></div>`, actions: [{ label: 'Continue', primary: true, fn: () => { DQ.closeModal(); UI.render && UI.render(false); } }] }); };
+  DQ.modal({ title: 'By your hearth', wide: true, body: `<div class="host-scene">${DQ.folkPortrait ? DQ.folkPortrait(who, 96, 'host-face') : ''}<div class="journal-reading">${q.host.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div></div>`, actions: [{ label: 'Continue', primary: true, role: 'plain', fn: () => { DQ.closeModal(); UI.render && UI.render(false); } }] }); };
 UI.DO.qtitle = id => { const t = 'quest:' + id, before = S().title; DQ.setTitle(before === t ? null : t); if (DQ.save && DQ.save() === false) S().title = before; UI.render && UI.render(false); UI.renderHud && UI.renderHud(); };
 { const c0 = DQ.claimQuest; DQ.claimQuest = (id, ...rest) => { const was = rec(id) && rec(id).s, out = c0(id, ...rest); if (was === 'ready' && done(id)) { grant(id);
       if (id === 'wick_rest' || DQ.questmaster()) DQ.achDirty = true;

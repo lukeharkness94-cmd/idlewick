@@ -113,8 +113,8 @@
 :root [data-ui-role][data-ui-size=compact]:is(.btn,.linkish,.chip,.route-chip,.route-icon,.choice-button,.tog,.filter-toggle,.tab,.stab){min-height:var(--ui-compact)!important;height:auto!important;padding:7px 10px!important}
 :root [data-ui-role]:hover:not(:disabled):not([aria-disabled=true]){background:#fff!important;box-shadow:0 2px 0 #8b9eab!important}
 :root [data-ui-role]:active:not(:disabled){box-shadow:inset 0 1px 2px #63758255!important}
-:root [data-ui-role=commit]{background:var(--ui-action)!important;border-color:#386c47!important;box-shadow:0 3px 0 #426947!important}
-:root [data-ui-role=commit]:hover:not(:disabled){background:var(--ui-action-hover)!important;box-shadow:0 3px 0 #426947!important}
+:root [data-ui-role=commit]:not(:disabled,[aria-disabled=true]){background:var(--ui-action)!important;color:var(--ui-action-ink)!important;--ink:var(--ui-action-ink)!important;--ctl-ink:var(--ui-action-ink)!important;border-color:var(--ui-action-edge)!important;box-shadow:0 3px 0 var(--ui-action-edge)!important}
+:root [data-ui-role=commit]:hover:not(:disabled){background:var(--ui-action-hover)!important;box-shadow:0 3px 0 var(--ui-action-edge)!important}
 :root [data-ui-role=running]{background:#3c5668!important;color:#fff!important;--ink:#fff!important;--ctl-ink:#fff!important;border-color:#263f50!important;box-shadow:0 2px 0 #263f50!important}
 :root [data-ui-role=running]:hover:not(:disabled){background:#49677b!important}
 :root [data-ui-role=danger]{background:#f3e3df!important;color:#8b3028!important;--ink:#8b3028!important;--ctl-ink:#8b3028!important;border-color:#a4493e!important;box-shadow:0 2px 0 #c79991!important}
@@ -147,7 +147,7 @@
 :root #view .guild-header>:first-child{display:flex!important;align-items:baseline;gap:12px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){:root [data-ui-role]{transition:none!important}}
 }
-@layer controls{:root [data-ui-role][data-ui-role=commit]:hover:not(:disabled):not([aria-disabled=true]){background:var(--ui-action-hover)!important;box-shadow:0 3px 0 #426947!important}
+@layer controls{:root [data-ui-role][data-ui-role=commit]:hover:not(:disabled):not([aria-disabled=true]){background:var(--ui-action-hover)!important;box-shadow:0 3px 0 var(--ui-action-edge)!important}
 :root [data-ui-role][data-ui-role=running]:hover:not(:disabled):not([aria-disabled=true]){background:#49677b!important}
 :root [data-ui-role][data-ui-role=select][data-ui-selected=true]:hover:not(:disabled):not([aria-disabled=true]){background:#b7d3e8!important}
 :root #view .magic-decision{display:flex;flex-direction:column;gap:10px;margin:8px 0 14px}
@@ -335,15 +335,15 @@
 
 /* Choice cards stand off the desk (owner, 20 Dec 2026, polish sweep step 5: "Deeper desk + lifted cards"): a card you can
    pick is near-white with a 3px bottom edge and a soft shadow; the selected one keeps its blue and edge; locked ones stay
-   flat. One restrained gold for rewards only ("Reward chips and coins"): quest reward chips, the coin row in the loot
-   list and the top bar's coin count, flat fills with no outline like every chip; never a control. */
+   flat. Reward chips and the coin count are plain (owner, 22 Dec 2026: gold is for the action to take
+   now): quest reward chips are flat pale fills with no outline like every chip. */
 @layer controls{
 :root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row,.pen):not(.locked,[disabled],[aria-disabled=true]){box-shadow:0 3px 0 var(--card-edge),var(--card-soft)!important}
 :root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row,.pen):not(.locked,[disabled],[aria-disabled=true],[data-ui-selected=true],.selected,.on){background:var(--card)!important}
 :root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row,.pen):is([data-ui-selected=true],.selected,.on):not(.locked,[disabled],[aria-disabled=true]){box-shadow:inset 0 0 0 1px #385a73,0 3px 0 #6d8799,var(--card-soft)!important}
-:root:root .rewards>.k{color:var(--gold-label)!important}
-:root:root .rewards .rw,:root:root .lootrow.coins{background:var(--gold-fill)!important;color:var(--gold-ink)!important}
-:root:root .h-coin b{color:var(--gold-coin)!important}
+:root:root .rewards>.k{color:var(--reward-label)!important}
+:root:root .rewards .rw{background:var(--reward-fill)!important;color:var(--reward-ink)!important}
+:root:root .h-coin b{color:var(--coin-ink)!important}
 }
 /* Scholarship's desk (owner, 21 Dec 2026, polish sweep: "Big emblem, leads to, slot desk"): the picked study with its
    emblem at 2x and what it leads to, then the study slots as a full-width row of cards under it */

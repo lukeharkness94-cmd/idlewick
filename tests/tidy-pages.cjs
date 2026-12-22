@@ -1,5 +1,5 @@
 /* Step 4 of the 22 Dec 2026 polish sweep (owner: "One row per need", "Shop cards and panel", "Backpack page", "Rail name
-   and buttons"): a restoration card has one row per material with one green button; a shop's equipment card shows every
+   and buttons"): a restoration card has one row per material with one gold button; a shop's equipment card shows every
    line and says what is missing, and its panel is headed with the item's name; the backpack fills its panel; the rail and
    the Equipment panel cut nothing; the main button writes the thing in small letters and a note's button is in Rubik. */
 const assert = require('node:assert/strict');
@@ -26,7 +26,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/index.html';
     assert.ok(c0.rows.length >= 2 && c0.rows.every(r => r.counts === 1 && r.gives <= 1 && !r.cut), `each material has one row, one count and at most one Deliver ${at}: ${JSON.stringify(c0.rows)}`);
     assert.ok(planks && /or Oiled planks/.test(planks.text) && /12 \/ \d+/.test(planks.text) && planks.gives === 1, `planks and their stand-in share a row and a count ${at}: ${planks && planks.text}`);
     assert.ok(c0.rows.filter(r => r.gives).every(r => r.role !== 'commit'), `a row's own Deliver is pale ${at}`);
-    assert.deepEqual(c0.green, ['Deliver what you have'], `the card has one green button ${at}`);
+    assert.deepEqual(c0.green, ['Deliver what you have'], `the card has one gold button ${at}`);
     await p.evaluate(() => [...document.querySelectorAll('.project-card .proj-line')].find(r => /Willow planks/.test(r.innerText)).querySelector('[data-do="projectgive"]').click());
     const c1 = await card(), after = c1.rows.find(r => /Willow planks/.test(r.text));
     assert.ok(/12 \/ \d+/.test(after.text) && !after.gives, `what was handed over still counts and its Deliver is gone ${at}: ${after.text}`);

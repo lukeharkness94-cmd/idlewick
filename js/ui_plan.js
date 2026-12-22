@@ -96,16 +96,7 @@ UI.inboxHtml = () => {
  return DQ.eventDisplayOrder.map(id=>{const r=R.find(e=>String(e.id)===id);return r?UI.eventResultHtml(r):card(L.find(e=>String(e.id)===id));}).join('');
 };
 UI.inboxPanel = () => (S().inbox || []).length || (DQ.eventResults || []).length ? `<section class="panel inboxp fancy"><div class="phead"><h2>Decisions waiting</h2><small>${(S().inbox || []).some(e => e.type === 'world' || (DQ.data.KEPT_OFFERS || []).some(o => o.key === e.type)) ? 'Choose whenever you like; nothing here runs out' : 'From your time away'}</small></div><div class="events" id="inboxbox">${UI.inboxHtml()}</div></section>` : '';
-UI.returnExtras = sum => {
-  const L = S().inbox || [], tips = [];
-  const raw = Object.keys(sum.items || {}).filter(id => id.startsWith('raw_') && DQ.have(id));
-  if (raw.length && DQ.skillUnlocked('cooking')) { const id = raw.sort((a, b) => DQ.have(b) - DQ.have(a))[0], r = D.RECIPES['cook_' + id.slice(4)]; if (r && DQ.lvl('cooking') >= r.lvl) tips.push(`<button class="btn sm" data-do="qquick" data-a="recipe" data-b="${r.id}">${ico('cooking')} Queue cooking ${fmt(DQ.have(id))} ${D.ITEMS[id].name.toLowerCase()}</button>`); }
-  const ore = Object.keys(sum.items || {}).find(id => id.startsWith('ore_')), sr = ore && D.RLIST.smithing.find(r => r.tab === 'Bars' && r.in[ore] && DQ.canMake(r) && DQ.lvl('smithing') >= r.lvl);
-  if (sr && DQ.skillUnlocked('smithing')) tips.push(`<button class="btn sm" data-do="qquick" data-a="recipe" data-b="${sr.id}">${ico('smithing')} Queue smelting ${sr.name.toLowerCase()}</button>`);
-  if (Object.keys({ ...S().inv, ...S().bank }).some(id => D.ITEMS[id].type === 'junk')) tips.push(`<button class="btn sm" data-do="sellall">${ico('coin')} Sell all junk</button>`);
-  return (!UI.welcomeOwnsChips && (L.length || (DQ.eventResults || []).length) ? `<div class="k" style="margin:16px 0 8px">Decisions</div><div class="events" id="inboxbox">${UI.inboxHtml()}</div>` : '') + (tips.length ? `<div class="k" style="margin:16px 0 8px">What next?</div><div class="btnrow wrap">${tips.join('')}</div>` : '');
-};
-DQ.on('inbox', () => { $$('#inboxbox').forEach(b => b.innerHTML = UI.inboxHtml() || '<p class="sm dim" style="margin:0">All settled.</p>'); $$('.wb-decide-h').forEach(h => { const n = (S().inbox || []).length; h.innerHTML = `<span class="k">${n ? `Decide · ${n} still waiting` : 'All decided'}</span>${n ? '<small>Pick one choice for each. Each button says what it does.</small>' : ''}`; }); UI.renderHud(); if (UI.view === 'overview' && !(S().inbox || []).length && !document.querySelector('.modal #inboxbox')) UI.refresh(); });
+DQ.on('inbox', () => { $$('#inboxbox').forEach(b => b.innerHTML = UI.inboxHtml() || '<p class="sm dim" style="margin:0">All settled.</p>'); UI.renderHud(); if (UI.view === 'overview' && !(S().inbox || []).length && !document.querySelector('.modal #inboxbox')) UI.refresh(); });
 /* results stay until you move on: another page, or closing the welcome-back pop-up */
 { const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== UI.view) DQ.eventResults = [], DQ.eventDisplayOrder=[]; return go0(...a); };
   const close0 = DQ.closeModal; DQ.closeModal = (...a) => { if (document.querySelector('.modal #inboxbox')) DQ.eventResults = [], DQ.eventDisplayOrder=[]; return close0(...a); }; }

@@ -27,7 +27,8 @@ session adds its entry under "Recent sessions" and moves entries older than abou
   three tiers with twists and choices, the Wanted board and champions, the Field guide, museum and collection, world
   events, the ranch, the cottage with fittings and decor, the barber, tailor and town houses, and the Steam desktop
   host (App ID not set; see `desktop/STEAM.md`).
-- The 15–16 Dec desktop consistency and visual rollout work is merged: green actions and blue selection
+- The 15–16 Dec desktop consistency and visual rollout work is merged: one colour for the main action (gold since
+  22 Dec) and blue selection
   (`js/control_language.js`), the permanent quest row, small unlock notices with New markers, exact unlock
   destinations (`js/unlock_routes.js`), focused farm pens, Scholarship tiers, adaptive boss detail and a 115% cap on
   large windows.
@@ -119,6 +120,20 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 22 Dec (the programme, step 2) — committed on `claude/confident-darwin-sbnqyu`, not pushed until the owner says so.
+  **Gold is act now** on every button that starts or commits something, small shop buttons included; green is only done
+  or enough, reward chips and coins are plain grey, red is a boss, danger or low health (`css/colours.css`,
+  `js/control_language.js`, `scripts/audit-colours.cjs`, `tests/action-gold.cjs`). **One home per thing**: the portrait is
+  only a picture, the running task is only on the Now card (its XP an hour in the tooltip), a quest's count only in the row
+  under the menu. **Welcome Back** (`js/welcome.js`) lists discoveries, studies and beasts with the notes, its main button
+  goes to the biggest news with a pale Carry on beside it, and the door note and cook-next offer are back; the
+  `returnExtras` chain, "Since you left" and Decide later are gone. `tests/hook-callers.cjs` fails when a wrapped hook
+  has no caller. **Ranch** tidied (each fact once, tags clear of the beast, no search). **Faults**
+  (`tests/small-faults.cjs`): the Field guide's region chips, the order of layers, a toast that covered a gold button,
+  buttons that stay pressed now blue, and the desktop window's minimum raised to 1216 × 740 (set in `desktop/main.cjs`;
+  Electron itself has not been run here).
+  **Also open**: the owner asked for an audit of anything that reads as AI-made (wording, screens, art, names). The
+  findings are with them; nothing changes until they choose. **Next: step 3** (evidence), after the owner's go-ahead.
 - 22 Dec (the programme, steps 0 and 1) — `docs/programme-2026-12-22.md` is the approved plan, one step at a time: each
   step is built, reported and then waits for the owner. **The owner says when anything is pushed**, the branch included,
   which overrides AGENTS.md's merge early for this work. **Step 0** (save protection): the untouched save is kept from
@@ -132,7 +147,6 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
   minutes in a good spell; the old and new game run it at the same speed). For step 2: at 1000 × 640 the top bar cuts off
   Home and Journal and the Ledger's choices run off the page, before and after, so the desktop minimum has to be larger;
   a toast at the bottom right covers the shop's Buy button while it shows.
-  **Next: step 2** (the return moment, one home per hub, gold for act now, the Ranch tidy), not started.
 - 22 Dec (second polish sweep) — `docs/polish-sweep-2026-12-22.md` holds the findings and the owner's twelve answers, in five
   steps. **Step 1 is built** (the bugs and the Full tag): the Wanted tab draws with champions on it; fight call-outs have
   their own places (`placeSplat`, js/ui_pages.js); a full pack is said once, by an amber Full in the top bar, and the bar

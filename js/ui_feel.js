@@ -65,7 +65,7 @@ DQ.grant = (id, n = 1) => {
   }
   return r;
 };
-const packTarget = () => [document.querySelector('#hud .tnav-pack'), document.querySelector('#hud .packchip'), document.querySelector('#hud .h-hero')].find(shown) || null;
+const packTarget = () => [document.querySelector('#hud .tnav-pack'), document.querySelector('#hud .h-hero')].find(shown) || null;
 const sceneSource = ev => {
   const scene = document.querySelector('#view .activity-scene');
   if (scene && (!ev || scene.dataset.kind === ev.kind)) { const t = scene.querySelector('.scene-target'); if (shown(t)) return t; }
@@ -74,7 +74,7 @@ const sceneSource = ev => {
 const spriteOf = id => { const A = DQ.pixelArt, u = A && A.itemUrl && A.itemUrl(id); if (u) return u;
   const t = document.createElement('template'); t.innerHTML = DQ.itemIco ? DQ.itemIco(D.ITEMS[id]) : ''; const img = t.content.querySelector('img'); return img ? img.getAttribute('src') : null; };
 const gulp = target => {
-  if (!target) return; const cls = target.matches('.packchip, .tnav-pack') ? 'pack-gulp' : 'pack-bounce';
+  if (!target) return; const cls = target.matches('.tnav-pack') ? 'pack-gulp' : 'pack-bounce';
   target.classList.remove(cls); void target.offsetWidth; target.classList.add(cls);
   setTimeout(() => target.classList.remove(cls), 460);
 };
@@ -128,7 +128,6 @@ const railRow = sk => {
   const s = D.SK[sk]; if (!s) return null;
   const rows = [document.querySelector(`#combatnav .cg-tile[data-tip="rail:${sk}"]`), document.querySelector(`#skilldock .dk[data-tip="rail:${sk}"]`), document.querySelector(`#skilldock .dk[data-a="${s.page}"]`)];
   if (sk === 'hitpoints' || sk === 'defence') rows.push(document.querySelector('#combatnav .combat-entry'));
-  rows.push(document.querySelector('#rail .hub[data-a="skills"]')); /* phones: the bottom bar's Skills tab */
   return rows.find(shown) || null;
 };
 /* While XP is in the air the rail's bar keeps the width it last showed (a redrawn bar takes that width too) and
@@ -247,7 +246,7 @@ const hint = () => { if (document.getElementById('lw-hold-hint')) return; const 
 const mark = () => {
   const list = document.querySelectorAll(SPEND_SEL); let any = false;
   for (const el of list) {
-    /* a purchase button is green exactly when it will buy (owner, 11 Dec 2026: "a visual identifier that the button is
+    /* a purchase button is gold exactly when it will buy (gold means act now, owner, 22 Dec 2026; 11 Dec 2026: "a visual identifier that the button is
        green and clickable if they can make a purchase"); one you can't use sits flat */
     if (/^buy|buy$/.test(el.dataset.do || '')) el.classList.toggle('primary', !el.disabled);
     const big = !el.disabled && DQ.bigSpend(valueOf(el));

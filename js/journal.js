@@ -75,13 +75,6 @@ UI.V.journal = () => {
     ${J.length > shown.length ? `<button class="btn sm" data-do="journalmore">Show older entries</button>` : ''}</section>`;
 };
 UI.DO.journalmore = () => { UI.journalShown += 60; UI.render(false); };
-/* welcome back: what interestingly changed while you were away, straight from the journal */
-const ret0 = UI.returnExtras;
-UI.returnExtras = sum => {
-  const h = ret0 ? ret0(sum) : '', since = Date.now() - ((sum && sum.real) || 0) - 60000;
-  const J = (S().journal || []).filter(e => e.t >= since && e.kind !== 'rest').slice(-3).reverse();
-  return h + (J.length ? `<div class="k" style="margin:14px 0 6px">Since you left</div><ul class="since-left">${J.map(e => `<li>${esc(e.text)}</li>`).join('')}</ul><button class="btn sm" data-do="returnpick" data-a="go" data-b="journal">Open journal</button>` : '');
-};
 /* Copy my story: a short, voluntary summary to share by hand. The hero's chosen name and accomplishments only. */
 DQ.storyText = () => {
   const st = S(), bosses = D.MONLIST.filter(m => m.boss && st.towns[m.town] && st.towns[m.town].boss).map(m => m.boss.short || m.name);

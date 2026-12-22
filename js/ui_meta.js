@@ -37,13 +37,6 @@ const TEASERS = {
 const origPlan = UI.planHtml;
 UI.planHtml = () => DQ.planUnlocked() ? origPlan() : (UI.levelStopHtml(DQ.act) || '') + UI.teaser({ ic: 'clock', title: 'Advanced task planning', adv: D.PLAN_ADV, col: '#8fc7ff', blurb: 'Tell your hero how to work, and what to do next.', bullets: ['Pace: careful, steady or pushing hard', 'Stop rules: for 30 minutes, until 200 done, until the next level', 'A queue, so the next task starts by itself, even while you are away'] });
 
-/* tabs: lock chip while locked, "New" until visited */
-UI.tabState = p => {
-  const need = p === 'house' ? D.HOUSE.adv : p === 'hirelings' ? D.HIRE.adv : 0;
-  if (!need) return null;
-  if (DQ.advLvl() < need) return { lock: need };
-  return S().seenTabs && S().seenTabs[p] ? null : { fresh: true };
-};
 const prev = UI.render;
 UI.render = fresh => {
   prev(fresh);

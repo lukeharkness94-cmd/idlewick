@@ -1,8 +1,10 @@
-const {app,BrowserWindow,ipcMain,dialog}=require('electron');
+const {app,BrowserWindow,ipcMain,dialog,screen}=require('electron');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {SaveStore}=require('./save-store.cjs');
 const config=require('./steam-config.json');
+// The smallest window that cuts nothing off (tests/small-faults.cjs), frame included; a smaller screen gets its own size.
+const MIN_WIDTH=1216,MIN_HEIGHT=740;
 app.setName('Idlewick');
 let steam,client,window,store,closing=false,awaitingClose=false,closeTimer;
 if(!app.requestSingleInstanceLock()){app.quit();}else{
@@ -29,7 +31,8 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
     const value=store[message.operation](message.key,message.value);event.returnValue={ok:true,value};
    }catch(error){event.returnValue={ok:false,error:error.message};}
   });
-  window=new BrowserWindow({width:1440,height:1000,minWidth:800,minHeight:600,backgroundColor:'#0d1215',autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false}});
+  const room=screen.getPrimaryDisplay().workAreaSize;
+  window=new BrowserWindow({width:Math.min(1440,room.width),height:Math.min(1000,room.height),minWidth:Math.min(MIN_WIDTH,room.width),minHeight:Math.min(MIN_HEIGHT,room.height),backgroundColor:'#0d1215',autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false}});
   const game=app.isPackaged?path.join(process.resourcesPath,'game','Play Idlewick.html'):path.join(__dirname,'..','Play Idlewick.html');
   window.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   window.webContents.on('will-navigate',(event,url)=>{if(url.split('#')[0]!==pathToFileURL(game).href)event.preventDefault();});
