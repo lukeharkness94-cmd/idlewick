@@ -504,6 +504,9 @@ function inferActions(o) {
    Auto-eat or the boss card (polish sweep, 20 Dec 2026) */
 const placeNotes = () => { if (!notesEl) return;
   const tray = DQ.ui && DQ.ui.view === 'combat' && document.querySelector('#view .combat-hud, #view .combat-food, #view .combat-supplies'), r = tray && tray.getBoundingClientRect();
+  /* no glide while it is placed: it is measured from its resting place, never from halfway there (reduced motion gives
+     everything a very short transition, which left it over the button on every second go) */
+  notesEl.style.setProperty('transition', 'none', 'important');
   if (r && r.height) notesEl.style.setProperty('bottom', Math.round((DQ.toPage ? DQ.toPage(innerHeight - r.top) : innerHeight - r.top) + 12) + 'px', 'important');
   else notesEl.style.removeProperty('bottom');
   clearOfActions(); };

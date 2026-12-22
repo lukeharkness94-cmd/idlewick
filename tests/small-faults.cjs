@@ -34,10 +34,13 @@ const over = (a, b) => a.l < b.r - 1 && a.r > b.l + 1 && a.t < b.b - 1 && a.b > 
     /* 3: a toast over the shop's Buy */
     await p.evaluate(() => { DQ.S.coins = 1e6; DQ.S.settings.notify = true; DQ.holdNotes = false; DQ.go('shop'); DQ.ui.render(true); }); await p.waitForTimeout(250);
     const toast = await p.evaluate(async () => { DQ.notify({ kind: 'warn', key: 'qr:toast', title: 'Quest ready', text: 'Return to Wren', icon: 'star', page: 'quests-x' }); await new Promise(r => setTimeout(r, 1500));
+      /* placed again and again it stays put (under reduced motion it used to be measured mid-glide and swap places) */
+      window._spots = []; for (let i = 0; i < 4; i++) { DQ.placeNotes(); await new Promise(r => setTimeout(r, 60)); _spots.push(Math.round(document.querySelector('#notes .note:not(.out)').getBoundingClientRect().top)); }
       const box = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, x: (e.textContent || '').trim().slice(0, 30) }; };
       return { note: [...document.querySelectorAll('#notes .note:not(.out)')].map(box)[0], gold: [...document.querySelectorAll('#view [data-ui-role="commit"]')].filter(e => e.offsetHeight).map(box) }; });
     assert.ok(toast.note, 'the toast shows'); assert.ok(toast.gold.length, 'the shop has a gold button');
     assert.deepEqual(toast.gold.filter(g => over(g, toast.note)).map(g => g.x), [], 'no gold button is under the toast'); assert.ok(toast.note.t > 0, 'and it stays on the page');
+    assert.equal(new Set(await p.evaluate(() => _spots)).size, 1, 'the toast stays where it was put');
     /* 5: the Ranch */
     const ranch = await p.evaluate(async () => { const S = DQ.S; S.settings.notify = false; for (const id of ['bond_wolf', 'bond_boar', 'biscuit']) if (!S.pets.owned[id]) DQ.awardPet(id, { hatched: true }); DQ.closeModal(); DQ.S.unlocked.beastmastery = true; S.inv.bread = 40; DQ.setPet('bond_wolf'); DQ.ui.beastMode = 'beasts'; DQ.go('beastmastery'); DQ.ui.render(true); for (let i = 0; i < 6; i++) DQ.closeModal(); await new Promise(r => setTimeout(r, 200));
       const box = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, x: e.className }; };
