@@ -42,6 +42,7 @@ DQ.itemBonusHtml = () => '';        // meta.js
 DQ.techDone = () => false;          // research.js
 DQ.beastActive = () => null;        // beastmastery.js: the companion at your side
 DQ.raidsOpen = () => false;
+DQ.hearthPlace = () => {};          // hearth.js: sets the room's targets round Home's note
 DQ.lateGoals = () => [];            // late_goals.js: what Home offers once every boss is beaten
 DQ.lateStep = () => null;
 DQ.lateSwap = () => false;

@@ -8699,6 +8699,9 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
  #view .home-late>.home-late-card{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;justify-items:start;align-content:center;text-align:left;min-height:56px;padding:8px 10px;white-space:normal;background:var(--card);color:var(--ink)}
  #view .home-late>.home-late-card>b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
  #view .home-late>.home-late-card>small{font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-body)}
+ /* the late board is the tallest note: on a laptop the long-term count sits beside its dropdown so it stays off the kitchen */
+ html.lw-1800 #view .home-next.is-board:has(.home-late) .home-long{flex-wrap:nowrap}
+ html.lw-1800 #view .home-next.is-board:has(.home-late) .home-long .lw-dropdown{flex:1 1 0}
  html.lw-1800 #view .home-late{grid-template-columns:minmax(0,1fr);gap:6px}
  html.lw-1800 #view .home-late>.home-late-card{grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:40px;padding:4px 10px}
 
@@ -10141,6 +10144,7 @@ DQ.itemBonusHtml = () => '';        // meta.js
 DQ.techDone = () => false;          // research.js
 DQ.beastActive = () => null;        // beastmastery.js: the companion at your side
 DQ.raidsOpen = () => false;
+DQ.hearthPlace = () => {};          // hearth.js: sets the room's targets round Home's note
 DQ.lateGoals = () => [];            // late_goals.js: what Home offers once every boss is beaten
 DQ.lateStep = () => null;
 DQ.lateSwap = () => false;
@@ -27979,7 +27983,7 @@ UI.V.gather = sk => {
   /* the first visit after loading picks what you last worked on here, else the highest-level thing you can do (owner,
      22 Dec 2026: "Last used, else best"; S.lastPick, kept between sessions). Thieving's best is a pocket: a burglary or a
      heist is chosen on purpose */
-  if(!UI.taskChoice[sk]&&!(DQ.act&&DQ.act.kind===kind)){const free=choices.filter(c=>!c.blocked),lvlOf=c=>(D.NODE[kind+':'+c.id]||{}).lvl||0,simple=free.filter(c=>{const j=(D.NODE[kind+':'+c.id]||{}).job;return !j||j==='pick';});
+  if(!UI.taskChoice[sk]&&!(DQ.act&&DQ.act.kind===kind)){const free=choices.filter(c=>!c.blocked&&!c.locked) /* locked too: a town not reached yet */,lvlOf=c=>(D.NODE[kind+':'+c.id]||{}).lvl||0,simple=free.filter(c=>{const j=(D.NODE[kind+':'+c.id]||{}).job;return !j||j==='pick';});
     UI.taskChoice[sk]=(free.find(c=>c.id===(S().lastPick||{})[sk])||(simple.length?simple:free).reduce((a,c)=>!a||lvlOf(c)>=lvlOf(a)?c:a,null))?.id;}
   return UI.taskPanel(sk,D.SK[sk].name,kind,choices,{fish:'Fish',wood:'Chop',mine:'Mine',thieve:'Pickpocket'}[kind])+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress &amp; tools</h3>${UI.skillHero(sk,UI.toolLine(sk))}</section>`;
 };
@@ -62310,7 +62314,7 @@ Q.on('ui', () => {
   return;
  }
  lastHomeHtml = html;
- if (replacement?.outerHTML !== goal.outerHTML) { goal.replaceWith(replacement); Q.journalLayout?.ribbon(); /* the new title keeps the page's ribbon */ }
+ if (replacement?.outerHTML !== goal.outerHTML) { goal.replaceWith(replacement); Q.hearthPlace(); Q.journalLayout?.ribbon(); /* the new title keeps the page's ribbon */ }
 });
 U.V.activity = () => activity0() + `<section class="home-activity-details" aria-label="Goals and opportunities">${home0()}</section>`;
 // The chapter's primary route is labelled; small ingredient/source shortcuts remain icon-first.
@@ -68225,6 +68229,11 @@ const place = () => { const box = document.querySelector('.home-scene'), H = box
   /* the hero walks about the room on a layer that takes no clicks (js/hearth_walk.js), so they hold no share of the
      targets (owner, 29 Nov 2026: the hero 1.5x as tall; the fire behind them still takes its poke) */
   const rects = spots.map(({ b, s }) => Object.assign({ key: b.dataset.spot, poke: true }, pxr(s)));
+  /* a note long enough to reach the kitchen (Home's late board on a laptop, js/late_goals.js) leaves its target the part
+     below, the cupboard, as a big beast does for the fire (owner's rule: the goal covers no way in) */
+  const note = document.querySelector('.home-pins'), kr = rects.find(r => r.key === 'kitchen');
+  if (note && kr) { const n = note.getBoundingClientRect(), hb = H.getBoundingClientRect(), z = hb.width / bw || 1, nb = (n.bottom - hb.top) / z + 4, over = n.left < hb.left + (kr.x + kr.w) * z && n.right > hb.left + kr.x * z;
+    if (over && nb > kr.y && kr.y + kr.h - nb >= 48) { kr.h -= nb - kr.y; kr.y = nb; } }
   const fit = Q.POKE ? Q.POKE.fitTargets(rects, 48) : Object.fromEntries(rects.map(r => { const sw = Math.max(48, r.w), sh = Math.max(48, r.h); return [r.key, { x: r.x - (sw - r.w) / 2, y: r.y - (sh - r.h) / 2, w: sw, h: sh }]; }));
   for (const { b } of spots) { const r = fit[b.dataset.spot], x0 = Math.max(left, r.x), y0 = Math.max(top, r.y), x1 = Math.min(left + w, bw, r.x + r.w), y1 = Math.min(top + h, r.y + r.h);
     Object.assign(b.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(0, x1 - x0) + 'px', height: Math.max(0, y1 - y0) + 'px' }); }
@@ -68288,6 +68297,7 @@ Q.hearthPet = { paint: petPaint, layer: () => (pl.cv && pl.cv.isConnected ? pl.c
 const tick = (dt, now) => { const H = st.H && st.H.isConnected ? st.H : (st.H = document.querySelector('.home-scene .hearth')); if (!H) { st.on = false; return false; } const moving = !still(); if (moving) st.t += dt;
   if (st.cxH !== H) { st.cxH = H; st.cx = H.querySelector('.hearth-lights').getContext('2d'); } lights(st.cx, st.t, st.dark || 0, moving, true);
   const n = now || performance.now(); if (Math.floor(n / 30000) !== st.minute) { st.minute = Math.floor(n / 30000); refresh(); } };
+Q.hearthPlace = place;
 const start = () => { st.H = document.querySelector('.home-scene .hearth'); place(); refresh(); if (!st.on) { st.on = true; if (Q.frame) Q.frame.add(tick); else { const loop = n => { if (tick(1 / 60, n) !== false) requestAnimationFrame(loop); }; requestAnimationFrame(loop); } } };
 Q.hearthRoomKey = () => st.key || ''; /* what the room on screen was drawn with (cheap: remember.js reads it each frame) */
 Q.hearthLive = () => { const H = document.querySelector('.home-scene .hearth'); return H ? { scale: +H.dataset.scale, spots: [...H.querySelectorAll('.hearth-spot')].map(b => b.dataset.spot), key: st.key, note: (document.querySelector('.home-next') || {}).innerText || '', src: !!H.querySelector('.hearth-room').getAttribute('src'), t: st.t } : null; };

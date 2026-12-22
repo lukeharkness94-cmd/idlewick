@@ -182,7 +182,7 @@ Q.on('ui', () => {
   return;
  }
  lastHomeHtml = html;
- if (replacement?.outerHTML !== goal.outerHTML) { goal.replaceWith(replacement); Q.journalLayout?.ribbon(); /* the new title keeps the page's ribbon */ }
+ if (replacement?.outerHTML !== goal.outerHTML) { goal.replaceWith(replacement); Q.hearthPlace(); Q.journalLayout?.ribbon(); /* the new title keeps the page's ribbon */ }
 });
 U.V.activity = () => activity0() + `<section class="home-activity-details" aria-label="Goals and opportunities">${home0()}</section>`;
 // The chapter's primary route is labelled; small ingredient/source shortcuts remain icon-first.

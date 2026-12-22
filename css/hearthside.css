@@ -7206,6 +7206,9 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
  #view .home-late>.home-late-card{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;justify-items:start;align-content:center;text-align:left;min-height:56px;padding:8px 10px;white-space:normal;background:var(--card);color:var(--ink)}
  #view .home-late>.home-late-card>b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
  #view .home-late>.home-late-card>small{font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-body)}
+ /* the late board is the tallest note: on a laptop the long-term count sits beside its dropdown so it stays off the kitchen */
+ html.lw-1800 #view .home-next.is-board:has(.home-late) .home-long{flex-wrap:nowrap}
+ html.lw-1800 #view .home-next.is-board:has(.home-late) .home-long .lw-dropdown{flex:1 1 0}
  html.lw-1800 #view .home-late{grid-template-columns:minmax(0,1fr);gap:6px}
  html.lw-1800 #view .home-late>.home-late-card{grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:40px;padding:4px 10px}
 

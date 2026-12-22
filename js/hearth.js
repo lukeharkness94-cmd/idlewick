@@ -458,6 +458,11 @@ const place = () => { const box = document.querySelector('.home-scene'), H = box
   /* the hero walks about the room on a layer that takes no clicks (js/hearth_walk.js), so they hold no share of the
      targets (owner, 29 Nov 2026: the hero 1.5x as tall; the fire behind them still takes its poke) */
   const rects = spots.map(({ b, s }) => Object.assign({ key: b.dataset.spot, poke: true }, pxr(s)));
+  /* a note long enough to reach the kitchen (Home's late board on a laptop, js/late_goals.js) leaves its target the part
+     below, the cupboard, as a big beast does for the fire (owner's rule: the goal covers no way in) */
+  const note = document.querySelector('.home-pins'), kr = rects.find(r => r.key === 'kitchen');
+  if (note && kr) { const n = note.getBoundingClientRect(), hb = H.getBoundingClientRect(), z = hb.width / bw || 1, nb = (n.bottom - hb.top) / z + 4, over = n.left < hb.left + (kr.x + kr.w) * z && n.right > hb.left + kr.x * z;
+    if (over && nb > kr.y && kr.y + kr.h - nb >= 48) { kr.h -= nb - kr.y; kr.y = nb; } }
   const fit = Q.POKE ? Q.POKE.fitTargets(rects, 48) : Object.fromEntries(rects.map(r => { const sw = Math.max(48, r.w), sh = Math.max(48, r.h); return [r.key, { x: r.x - (sw - r.w) / 2, y: r.y - (sh - r.h) / 2, w: sw, h: sh }]; }));
   for (const { b } of spots) { const r = fit[b.dataset.spot], x0 = Math.max(left, r.x), y0 = Math.max(top, r.y), x1 = Math.min(left + w, bw, r.x + r.w), y1 = Math.min(top + h, r.y + r.h);
     Object.assign(b.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(0, x1 - x0) + 'px', height: Math.max(0, y1 - y0) + 'px' }); }
@@ -521,6 +526,7 @@ Q.hearthPet = { paint: petPaint, layer: () => (pl.cv && pl.cv.isConnected ? pl.c
 const tick = (dt, now) => { const H = st.H && st.H.isConnected ? st.H : (st.H = document.querySelector('.home-scene .hearth')); if (!H) { st.on = false; return false; } const moving = !still(); if (moving) st.t += dt;
   if (st.cxH !== H) { st.cxH = H; st.cx = H.querySelector('.hearth-lights').getContext('2d'); } lights(st.cx, st.t, st.dark || 0, moving, true);
   const n = now || performance.now(); if (Math.floor(n / 30000) !== st.minute) { st.minute = Math.floor(n / 30000); refresh(); } };
+Q.hearthPlace = place;
 const start = () => { st.H = document.querySelector('.home-scene .hearth'); place(); refresh(); if (!st.on) { st.on = true; if (Q.frame) Q.frame.add(tick); else { const loop = n => { if (tick(1 / 60, n) !== false) requestAnimationFrame(loop); }; requestAnimationFrame(loop); } } };
 Q.hearthRoomKey = () => st.key || ''; /* what the room on screen was drawn with (cheap: remember.js reads it each frame) */
 Q.hearthLive = () => { const H = document.querySelector('.home-scene .hearth'); return H ? { scale: +H.dataset.scale, spots: [...H.querySelectorAll('.hearth-spot')].map(b => b.dataset.spot), key: st.key, note: (document.querySelector('.home-next') || {}).innerText || '', src: !!H.querySelector('.hearth-room').getAttribute('src'), t: st.t } : null; };

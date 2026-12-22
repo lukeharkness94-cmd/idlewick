@@ -57,6 +57,10 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
       S.lastPick = {}; DQ.startAct('wood', 'normal', { quiet: true }); out.saved = S.lastPick.woodcutting; DQ.stopAct(true); return out; });
     for (const sk of ['fishing', 'woodcutting', 'mining']) assert.ok(pick[sk].lvl > 30, sk + ' opens on a high spot, not the first: ' + JSON.stringify(pick[sk]));
     assert.equal(pick.last, 'normal'); assert.equal(pick.gone, pick.woodcutting.best, 'an unknown remembered tree falls back to the best'); assert.equal(pick.job, 'pick', 'thieving opens on a pocket'); assert.equal(pick.saved, 'normal', 'starting work is remembered');
+    /* a hero whose level has outrun the road never lands on a spot in a town not reached yet */
+    const home = await p.evaluate(() => { const D = DQ.data, S = DQ.S, U = DQ.ui, towns = S.towns; S.towns = { willowbrook: towns.willowbrook }; S.towns.willowbrook.boss = false; S.lastPick = {}; const out = {};
+      for (const [sk, kind] of [['fishing', 'fish'], ['woodcutting', 'wood'], ['mining', 'mine'], ['thieving', 'thieve']]) { DQ.go('settings'); U.taskChoice[sk] = undefined; DQ.go(D.SK[sk].page); const id = U.taskChoice[sk]; out[sk] = [id, id && DQ.townUnlocked(D.NODE[kind + ':' + id].town)]; } S.towns = towns; S.towns.willowbrook.boss = true; return out; });
+    for (const [sk, [id, open]] of Object.entries(home)) assert.ok(!id || open, sk + ' opens on something in reach: ' + id); assert.ok(home.mining[0] && home.woodcutting[0]);
     assert.deepEqual(errors, []); console.log('PASS the late-game board, errands that grow and remembered picks');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

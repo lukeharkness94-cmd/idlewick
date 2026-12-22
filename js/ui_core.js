@@ -295,7 +295,7 @@ UI.V.gather = sk => {
   /* the first visit after loading picks what you last worked on here, else the highest-level thing you can do (owner,
      22 Dec 2026: "Last used, else best"; S.lastPick, kept between sessions). Thieving's best is a pocket: a burglary or a
      heist is chosen on purpose */
-  if(!UI.taskChoice[sk]&&!(DQ.act&&DQ.act.kind===kind)){const free=choices.filter(c=>!c.blocked),lvlOf=c=>(D.NODE[kind+':'+c.id]||{}).lvl||0,simple=free.filter(c=>{const j=(D.NODE[kind+':'+c.id]||{}).job;return !j||j==='pick';});
+  if(!UI.taskChoice[sk]&&!(DQ.act&&DQ.act.kind===kind)){const free=choices.filter(c=>!c.blocked&&!c.locked) /* locked too: a town not reached yet */,lvlOf=c=>(D.NODE[kind+':'+c.id]||{}).lvl||0,simple=free.filter(c=>{const j=(D.NODE[kind+':'+c.id]||{}).job;return !j||j==='pick';});
     UI.taskChoice[sk]=(free.find(c=>c.id===(S().lastPick||{})[sk])||(simple.length?simple:free).reduce((a,c)=>!a||lvlOf(c)>=lvlOf(a)?c:a,null))?.id;}
   return UI.taskPanel(sk,D.SK[sk].name,kind,choices,{fish:'Fish',wood:'Chop',mine:'Mine',thieve:'Pickpocket'}[kind])+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress &amp; tools</h3>${UI.skillHero(sk,UI.toolLine(sk))}</section>`;
 };
