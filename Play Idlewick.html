@@ -92,14 +92,8 @@
   --cat-potion:#3fc2b4;
   --cat-material:#97897a;
   --tab-ink:#fbf1d6;
-  --tab-home:#8a5e1c;
-  --tab-skills:#4a6e2e;
-  --tab-combat:#8e2c24;
-  --tab-quests:#2e4f86;
-  --tab-town:#2c6466;
-  --tab-journal:#6b3a70;
-  --tab-hero:#8f4f1f;
-  --hub-tab:var(--tab-home);
+  --tab-boss:#8e2c24;
+  --hub-tab:#3e5a73;
   --rar-uncommon:#4fae6a;
   --rar-rare:#4f8fe8;
   --rar-elite:#a866e0;
@@ -494,15 +488,15 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root[data-project-tracker][data-project-tracker] .sidebar .dk.on{background:#c9e2f3!important;box-shadow:inset 4px 0 #7badcf!important;outline:none!important}
 :root[data-project-tracker][data-project-tracker] .sidebar .dk.working{box-shadow:inset 4px 0 #72b380!important}
 :root[data-project-tracker][data-project-tracker] .now{background:#273745!important;box-shadow:inset 0 0 0 1px #8095a861!important}
-:root[data-project-tracker][data-project-tracker] #view :is(.activity-choices,.lr-cats,.activity-stage){background:#e9edf0!important;box-shadow:none!important;border-radius:11px!important}
-:root[data-project-tracker][data-project-tracker] .lr-flow .page-ribbon{font:var(--fw-strong) 23px Rubik!important;background:transparent!important;box-shadow:none!important;color:#253646!important;padding:0!important;border:0!important}
+:root[data-project-tracker][data-project-tracker] #view :is(.activity-choices,.lr-cats,.activity-stage){background:var(--panel)!important;box-shadow:none!important;border-radius:11px!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .page-ribbon{font:var(--fw-regular) var(--fs-h2)/var(--lh-tight) var(--f-px)!important;background:transparent!important;box-shadow:none!important;color:#253646!important;padding:0!important;border:0!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-choices{gap:7px!important;padding:3px 2px 10px!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card{background:#fcfcfa!important;box-shadow:inset 0 0 0 1px #bdc8cf,0 2px #26354118!important;outline:0!important;border-radius:8px!important;border:0!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.selected{box-shadow:inset 0 0 0 2px #426888,inset 6px 0 0 #426888!important;background:#d8eafb!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.active{box-shadow:inset 0 0 0 2px #528664,inset 6px 0 #528664!important;background:#e3f1e3!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card:hover{box-shadow:inset 0 0 0 2px #6689a3!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.locked{background:#dde3e7!important;box-shadow:none!important}
-:root[data-project-tracker][data-project-tracker] .lr-flow .activity-controls h2{font:var(--fw-strong) 27px Rubik!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .activity-controls h2{font:var(--fw-regular) var(--fs-h2)/var(--lh-tight) var(--f-px)!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-actions .btn{font:var(--fw-strong) 18px Rubik!important;border:0!important;box-shadow:inset 0 0 0 1px #93a2ab,0 2px #293d4b26!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-actions .btn.primary{background:#83bd81!important;box-shadow:inset 0 0 0 1px #386c47,0 3px #426947!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-stage.working .task-primary{background:#354d60!important;color:white!important;box-shadow:0 3px #1e303f!important}
@@ -588,6 +582,8 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 }
 @media(min-width:1551px){:root[data-project-tracker][data-project-tracker] #hud #topnav>.tnav{gap:8px!important}}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-choices .page-ribbon{translate:none!important;gap:10px!important}
+/* the ranch's first column is no ribbon page: its heading sits where its neighbours' do, not lifted onto the frame */
+:root[data-project-tracker][data-project-tracker] .lr-ranch .phead>h2{translate:none!important;padding:0!important;margin:4px 0 0!important}
 /* Controls keep their distance (AGENTS §2): the filled tab row keeps its tabs 6px inside its fill, and the list's search,
    Unlocked and tips buttons stand --ctl-gap apart. */
 :root[data-project-tracker][data-project-tracker] #pagebar:not(:empty){padding:6px!important}
@@ -1823,10 +1819,10 @@ button.eq:hover{transform:translateY(-2px);border-color:var(--c)}
 .slot .n{position:absolute;top:3px;left:5px;font-size:var(--fs-tag);color:var(--brass-hi)}
 .detail .dt-h{display:flex;align-items:center;gap:12px;margin-bottom:8px}.detail .dt-h small{display:block}
 .achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.ach{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;opacity:.78}
-.ach.ok{opacity:1;border-color:var(--brass-lo);background:linear-gradient(120deg,#d8a64a12,var(--panel))}
+.ach{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+.ach.ok{background:#e8f2e6;border-color:#8db58c}
 .ach .ai{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:var(--fs-h3);background:var(--ground);color:var(--mute)}
-.ach.ok .ai{color:var(--brass-hi);background:#d8a64a22}
+.achgrid .ach .ai .ic.pxi{width:32px!important;height:32px!important}
 .ach b{display:block;line-height:var(--lh-snug)}.ach small{display:block}.ach .bar{margin:6px 0 4px;height:5px}
 .setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:start}
 .stack{display:flex;flex-direction:column;gap:14px}
@@ -4529,13 +4525,13 @@ html.short .bp-art{width:56px;height:56px}
 .pen-name{display:grid;justify-items:center;text-align:center;color:var(--ink);line-height:var(--lh-snug)} /* theme tokens: the board sits on the panel, whatever its colour (13 Dec 2026: cream on the pale panel could not be read) */.pen-name b{font:var(--fw-strong) var(--fs-body) var(--f-display)}
 .pen-name small{font-size:var(--fs-meta);color:var(--mute)}.pen-name small.ps-ready{color:var(--bad);font-weight:var(--fw-strong)}.pen-name small.ps-drill{color:var(--brass)}.pen-name small.ps-max{color:var(--good)}.pen-name small.ps-wait{color:var(--warn)}
 .pen-pages{display:flex;gap:6px;justify-content:center;margin:4px 0 0}
-.ranch-shelf{position:relative;display:flex;align-items:center;gap:12px;margin:10px 12px 0;padding:8px 12px;border-radius:10px;background:linear-gradient(#3e2a16,#32200f);border:2px solid #20140a;box-shadow:inset 0 2px #5a4026,0 3px 0 #1a1008}
-.shelf-label{font:var(--fw-strong) var(--fs-meta) var(--f-ui);letter-spacing:var(--ls-caps);text-transform:uppercase;color:#d8bb78;white-space:nowrap}
+.ranch-shelf{position:relative;display:flex;align-items:center;gap:12px;margin:10px 12px 0;padding:8px 12px;border-radius:10px;background:var(--ground)}
+.shelf-label{font:var(--fw-strong) var(--fs-meta) var(--f-ui);letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--mute);white-space:nowrap}
 .shelf-items{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
 .shelf-food{display:flex;align-items:center;gap:6px;min-height:44px;padding:3px 12px 3px 6px;border-radius:9px;border:2px solid #22262b;background:#f6f6f3;color:#22262b;font:var(--fw-strong) var(--fs-label) var(--f-ui);text-align:left;cursor:pointer}
 .shelf-food>span{display:grid;line-height:var(--lh-tight)}.shelf-food small{font:var(--fw-regular) var(--fs-tag) var(--f-body);color:#575d64}.shelf-food .item-art{width:32px;height:32px}
-.shelf-food.on{border-color:#fff2b0;box-shadow:0 0 0 2px #f3d58a,0 0 14px #f3d58a88;background:linear-gradient(#fff0b8,#ecc972)}
-.shelf-none{font-size:var(--fs-label);color:#f0dcb0}
+.shelf-food.on{background:var(--nav-on)}
+.shelf-none{font-size:var(--fs-label);color:var(--ink)}
 .ranch-empty{position:relative;display:grid;gap:10px;justify-items:center;padding:28px;color:#f6e6c0;text-align:center}
 .ranch-side{display:grid;gap:12px;min-width:0}
 .ranch-sheet{display:grid;gap:8px}
@@ -7110,7 +7106,7 @@ html.calm .lw-spark{display:none}
    The wood is a step lighter (Pixel frames tokens above) and the page ground stays dark. Each job has its own material,
    from the owner's reference GUIs, read from these tokens so no page carries its own skin:
    - wood: panels and their frames (brass pins), navigation (rail rows, page tabs, the top signboard), choice cards
-   - title tab: a panel's main heading sits on a tab on the frame's top edge, coloured by the hub you are in (--hub-tab)
+   - title tab: a panel's main heading sits on a slate tab on the frame's top edge (--hub-tab; red on a boss card)
    - parchment: places you read sentences (quest story and detail, item details, help and first-visit guides, the
      field guide's entry text, letters, tooltips): cream with a grain, dark ink in the sentence face, a sunk bevel
    - slot cells: item and material grids and the paper doll's slots are lighter tan cells framed in the item's
@@ -7126,8 +7122,8 @@ html.calm .lw-spark{display:none}
   /* the top signboard's drop */
   --sign-lift:0 0 0 2px var(--px-rim),0 4px 0 2px var(--px-rim);
 }
-body[data-hub="skills"]{--hub-tab:var(--tab-skills)}body[data-hub="combat"]{--hub-tab:var(--tab-combat)}body[data-hub="quests"]{--hub-tab:var(--tab-quests)}
-body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-tab:var(--tab-journal)}body[data-hub="hero"],body[data-hub="settings"]{--hub-tab:var(--tab-hero)}
+/* every ribbon and pop-up title is slate blue; red is a boss card's alone (owner, 22 Dec 2026) */
+.modal>.m-card:has(.bosscard){--hub-tab:var(--tab-boss)}
 
 /* ---------- title tabs: the panel's main heading on a coloured tab at the frame's top edge (reference a's green tabs).
    At the top of a panel the tab's box keeps the heading's height (padding and margin cancel) and translate lifts it
@@ -8487,12 +8483,12 @@ html:is(.short,.lw-1600) .house-scene{--hk:3}
   #app>main>#view:has(> .houses-layout){display:grid!important;grid-template-rows:minmax(0,1fr)}
   #view>.houses-layout{height:100%}
 /* skill depth: an open system's first-use guide and the one waiting on it (js/depth_stages.js, 13 Dec 2026) */
-.dp-guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex:1 1 100%;min-width:0;padding:6px 10px;margin-bottom:6px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 16%,rgba(0,0,0,.22));color:var(--ink)}
+.dp-guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex:1 1 100%;min-width:0;padding:6px 10px;margin-bottom:6px;border-radius:var(--r-info,8px);background:var(--card);color:var(--ink)}
 .dp-guide .dp-face{width:32px;height:32px;flex:none;image-rendering:pixelated}
 .dp-guide .dp-gtxt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 160px}
 .dp-guide .dp-gtxt>b{font:var(--fw-strong) var(--fs-label) var(--f-ui)}
-.dp-guide .dp-gsay{font:var(--fw-regular) var(--fs-meta) var(--f-ui)}
-.dp-guide .dp-gnext{font:var(--fw-regular) var(--fs-tag) var(--f-ui);color:var(--mute)}
+.dp-guide .dp-gsay{font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-body)}
+.dp-guide .dp-gnext{font:var(--fw-regular) var(--fs-meta)/var(--lh-body) var(--f-body);color:var(--mute)}
 .dp-guide .dp-gnext b{color:var(--ink);font-weight:var(--fw-strong)}
 .dp-guide .btn{flex:none;margin-left:40px}
 /* Combat: the road map drawer (13 Dec 2026, js/combat_roadmap.js): over the stage and the tray, the towns down the left,
@@ -80545,8 +80541,8 @@ Q.tipCard = (kind, arg, h, t) => {
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
 const commit=sets('housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
-const select=sets('raidpick boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastfood beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const select=sets('beastfood raidpick boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
+const nav=sets('boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';

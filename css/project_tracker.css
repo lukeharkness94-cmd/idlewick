@@ -12,15 +12,15 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root[data-project-tracker][data-project-tracker] .sidebar .dk.on{background:#c9e2f3!important;box-shadow:inset 4px 0 #7badcf!important;outline:none!important}
 :root[data-project-tracker][data-project-tracker] .sidebar .dk.working{box-shadow:inset 4px 0 #72b380!important}
 :root[data-project-tracker][data-project-tracker] .now{background:#273745!important;box-shadow:inset 0 0 0 1px #8095a861!important}
-:root[data-project-tracker][data-project-tracker] #view :is(.activity-choices,.lr-cats,.activity-stage){background:#e9edf0!important;box-shadow:none!important;border-radius:11px!important}
-:root[data-project-tracker][data-project-tracker] .lr-flow .page-ribbon{font:var(--fw-strong) 23px Rubik!important;background:transparent!important;box-shadow:none!important;color:#253646!important;padding:0!important;border:0!important}
+:root[data-project-tracker][data-project-tracker] #view :is(.activity-choices,.lr-cats,.activity-stage){background:var(--panel)!important;box-shadow:none!important;border-radius:11px!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .page-ribbon{font:var(--fw-regular) var(--fs-h2)/var(--lh-tight) var(--f-px)!important;background:transparent!important;box-shadow:none!important;color:#253646!important;padding:0!important;border:0!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-choices{gap:7px!important;padding:3px 2px 10px!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card{background:#fcfcfa!important;box-shadow:inset 0 0 0 1px #bdc8cf,0 2px #26354118!important;outline:0!important;border-radius:8px!important;border:0!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.selected{box-shadow:inset 0 0 0 2px #426888,inset 6px 0 0 #426888!important;background:#d8eafb!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.active{box-shadow:inset 0 0 0 2px #528664,inset 6px 0 #528664!important;background:#e3f1e3!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card:hover{box-shadow:inset 0 0 0 2px #6689a3!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.locked{background:#dde3e7!important;box-shadow:none!important}
-:root[data-project-tracker][data-project-tracker] .lr-flow .activity-controls h2{font:var(--fw-strong) 27px Rubik!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .activity-controls h2{font:var(--fw-regular) var(--fs-h2)/var(--lh-tight) var(--f-px)!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-actions .btn{font:var(--fw-strong) 18px Rubik!important;border:0!important;box-shadow:inset 0 0 0 1px #93a2ab,0 2px #293d4b26!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-actions .btn.primary{background:#83bd81!important;box-shadow:inset 0 0 0 1px #386c47,0 3px #426947!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-stage.working .task-primary{background:#354d60!important;color:white!important;box-shadow:0 3px #1e303f!important}
@@ -106,6 +106,8 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 }
 @media(min-width:1551px){:root[data-project-tracker][data-project-tracker] #hud #topnav>.tnav{gap:8px!important}}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-choices .page-ribbon{translate:none!important;gap:10px!important}
+/* the ranch's first column is no ribbon page: its heading sits where its neighbours' do, not lifted onto the frame */
+:root[data-project-tracker][data-project-tracker] .lr-ranch .phead>h2{translate:none!important;padding:0!important;margin:4px 0 0!important}
 /* Controls keep their distance (AGENTS §2): the filled tab row keeps its tabs 6px inside its fill, and the list's search,
    Unlocked and tips buttons stand --ctl-gap apart. */
 :root[data-project-tracker][data-project-tracker] #pagebar:not(:empty){padding:6px!important}

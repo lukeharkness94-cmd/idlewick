@@ -123,7 +123,9 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
   steps. **Step 1 is built** (the bugs and the Full tag): the Wanted tab draws with champions on it; fight call-outs have
   their own places (`placeSplat`, js/ui_pages.js); a full pack is said once, by an amber Full in the top bar, and the bar
   across the page is gone; the People note opens People; Home's step always shows its title and keeps its ribbon.
-  Still to build, one merge each: 2 the look, 3 Combat, 4 layout and words, 5 the journey.
+  **Step 2 is built** (the look): one desk, one heading face, slate ribbons with red only on boss cards, white first-use
+  guides and achievements (`tests/look-match.cjs`). Still to build, one merge each: 3 Combat, 4 layout and words, 5 the
+  journey.
 - 21 Dec (polish sweep) — All seven steps and 31 decisions of `docs/polish-sweep-2026-12-19.md` are built and on main:
   the XP taper and late gates, work draughts, guilds, house and town improvements, Masterwork II and III, the Museum as
   the one collection, the Notice board, the Bell Raids, house safes, field charts, island materials, the forge's Finish

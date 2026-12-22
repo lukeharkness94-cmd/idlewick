@@ -298,7 +298,7 @@ dated line to the history file.
   slate grey (#646b74, owner 7 Dec 2026: "use a grey instead of a brown", "maybe a lighter grey": the top bar, the skill rail, the sub-tab strip
   and the dark boards such as Where to fight, cream lettering); the desk is a cool grey
   (`--panel` #cfd3d4: every page panel, dark ink; owner, 20 Dec 2026, polish sweep step 5: "Deeper desk + lifted
-  cards"); white is for things you choose and things you read (stories, item detail, tooltips): a card you can pick
+  cards"; the skill pages and the Shop's and Notice board's side columns included, 22 Dec 2026: "Match other pages"); white is for things you choose and things you read (stories, item detail, tooltips, first-use guides, achievements): a card you can pick
   (`.illustrated-card`, quest rows, guide tiles, the other picking cards listed in css/control_language.css, end) is
   near-white (`--card` #fbfbf9) and stands off the desk on a 3px bottom edge (`--card-edge`) with a soft shadow that
   stays inside it (`--card-soft`), a selected one keeps its blue and the same lift, and a locked one stays flat; steel
@@ -327,8 +327,9 @@ dated line to the history file.
   chrome stays separate, with transparent frame navigation. Every button family, including active-combat abilities,
   food, quest/project controls and late-mounted overlays, is covered; art slots retain geometry but share readable type. Controls retain 8px and panels 12px corners.
   **One ribbon a page**: the page's
-  own title (an activity's list heading, the Shop and Quests headers) is a leather ribbon with cream lettering, the
-  same colour on every page; every other panel heading is plain lettering, and small section labels are 14px spaced
+  own title (the Shop and Quests headers, Home's step) is a slate blue ribbon with pale lettering, the same colour on
+  every page and every pop-up; red is a boss card's alone (owner, 22 Dec 2026: "All slate, boss red"). A skill page's
+  headings and every other panel heading are plain Jersey 24 on the shared desk (`tests/look-match.cjs`), and small section labels are 14px spaced
   capitals in Rubik. **Sunken fills**
   (toggle tracks, inputs, small item chips, quest boxes) are pale grey (`--ground`, no longer the page colour).
   **Slot cells**: item and material grids (backpack, bank, shop needs, recipe inputs) and the paper doll's slots are tan
@@ -1640,5 +1641,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
-`boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
+`look-match`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
 `study-ranch-polish`, `visual-rollout`. `ls tests` is the full list.

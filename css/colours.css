@@ -85,14 +85,8 @@
   --cat-potion:#3fc2b4;
   --cat-material:#97897a;
   --tab-ink:#fbf1d6;
-  --tab-home:#8a5e1c;
-  --tab-skills:#4a6e2e;
-  --tab-combat:#8e2c24;
-  --tab-quests:#2e4f86;
-  --tab-town:#2c6466;
-  --tab-journal:#6b3a70;
-  --tab-hero:#8f4f1f;
-  --hub-tab:var(--tab-home);
+  --tab-boss:#8e2c24;
+  --hub-tab:#3e5a73;
   --rar-uncommon:#4fae6a;
   --rar-rare:#4f8fe8;
   --rar-elite:#a866e0;
