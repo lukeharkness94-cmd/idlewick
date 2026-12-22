@@ -138,7 +138,11 @@ DQ.grant = (id, n = 1) => {
   if (it.rare) S().stats.rare++;
   return it;
 };
-DQ.on('overflow', () => DQ.notify({ kind: 'info', key: 'overflow', icon: 'bank', col: '#8fa09e', title: 'Your backpack is full', text: 'New kinds of item now go straight to your bank. Sell or bank things to make room.', sound: 'notify', ttl: 10000 }));
+/* said once each time the last slot goes (owner, 22 Dec 2026), then the top bar's amber Full until there is room again; a
+   slot that empties and fills over and over (cooking the last raw fish) does not say it again within five minutes */
+let packSaid = -Infinity;
+DQ.on('packfull', () => { if (DQ.forecasting) return; const now = Date.now(); if (now - packSaid < 3e5) return; packSaid = now;
+  DQ.notify({ kind: 'info', key: 'overflow', icon: 'bank', col: '#8fa09e', title: 'Your backpack is full', text: 'New kinds of item now go straight to your bank. Sell or bank things to make room.', sound: 'notify', ttl: 10000 }); });
 
 /* ---------- Quests ---------- */
 DQ.townUnlocked = id => !!S().towns[id];

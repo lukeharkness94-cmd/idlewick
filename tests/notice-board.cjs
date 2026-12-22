@@ -63,6 +63,12 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     assert.ok(w.strip && w.bounties, 'the Wanted tab holds the warrant and the bounties: ' + JSON.stringify(w));
     assert.ok(w.styleLine && !w.styleBtn, 'the Melee header keeps a line beside its seal, with no Bounties tab: ' + JSON.stringify(w));
 
+    /* 4b: a champion on the Wanted tab (22 Dec 2026: the area table is keyed by town, and the tab could not be drawn) */
+    const ch = await p.evaluate(() => { const m = DQ.data.MONLIST.find(x => x.champ && x.town === 'willowbrook'); DQ.S.beast.kills[m.base] = 40; DQ.ui.boardTab = 'wanted'; DQ.go('noticeboard'); DQ.ui.render(true);
+      const card = document.querySelector(`#view .nb-champ [data-a="${m.id}"]`)?.closest('.nb-champ'), area = Object.values(DQ.data.AREAS).flat().find(a => a.id === m.champ.area);
+      return { broken: /went wrong/.test(document.querySelector('#view').textContent), name: !!card && card.textContent.includes(m.name), area: !!area && !!card && card.textContent.includes(area.name), strip: !!document.querySelector('#view .wanted-strip') }; });
+    assert.deepEqual(ch, { broken: false, name: true, area: true, strip: true }, 'the Wanted tab draws with a champion on it, named with its area');
+
     /* 5 */
     await open('challenges');
     const c = await p.evaluate(() => { const b = document.querySelector('#view .nb-champ [data-do="boardfight"]'); if (!b) return { none: true }; b.click(); return { view: DQ.ui.view, act: !!DQ.act }; });

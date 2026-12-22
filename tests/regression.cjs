@@ -197,6 +197,15 @@ test('same-page warnings become inline status and critical alerts retain priorit
   assert.equal(q.noteTier({kind:'warn',key:'stopped'}),'log');
   for(const kind of ['death','warn','boss'])assert.equal(q.noteTier({kind}),'toast');
 });
+test('a full backpack is said once, as its last slot goes', () => {
+  const {q}=harness();const said=[];q.notify=o=>{if(o.key==='overflow')said.push(o.title);};
+  const ids=Object.keys(q.data.ITEMS).filter(id=>!q.isTool(id));q.S.inv={};q.S.bank={};
+  const max=q.packMax();for(let i=0;i<max-1;i++)q.give(ids[i],1);assert.equal(said.length,0,'room left, nothing said');
+  q.give(ids[max-1],1);assert.equal(said.length,1,'said as the last slot goes');
+  for(let i=0;i<30;i++)q.give(ids[max+i],1);assert.equal(said.length,1,'thirty items that go to the bank say nothing more');
+  assert.equal(q.S.bank[ids[max]],1,'a new kind of item goes to the bank');
+  delete q.S.inv[ids[0]];q.give(ids[0],1);assert.equal(said.length,1,'a slot that empties and fills again does not nag');
+});
 test('equipping the only copy removes it from the backpack and unequipping returns it', () => {
   const {q}=harness(); q.S.inv={bronze_body:1}; delete q.S.equip.body;
   assert.equal(q.equipItem('bronze_body').ok,true);

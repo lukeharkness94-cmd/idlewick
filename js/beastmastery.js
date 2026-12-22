@@ -74,7 +74,7 @@ Q.beastAttack=(f,m)=>{const id=Q.beastActive();if(!id)return 0;
  const hit=Q.beastDamage(id),maxHit=Q.beastDamage(id,MAX),period=maxHit/(Q.beastHeroDps(m)*.175*(D.BEAST_ROLES?.[id]?.support||1))*1000;
  f.beastClock=(f.beastClock||0)+(Q.act?.dur||Q.combatInterval());let damage=0;
  while(f.beastClock+1e-6>=period){f.beastClock-=period;damage+=hit;}
- if(damage){f.beastDamage=(f.beastDamage||0)+damage;Q.splat('foe',`${D.PET[id].name} ${+damage.toFixed(2)}`,'hit beast-hit',240);if(!Q.sim.on)Q.emit('beaststrike',id);}
+ if(damage){f.beastDamage=(f.beastDamage||0)+damage;Q.splat('foe',`${D.PET[id].name} +${Math.max(1,Math.round(damage))}`,'hit beast-hit',240);if(!Q.sim.on)Q.emit('beaststrike',id);}
  return damage;
 };
 const event=(kind,id,text,now=Date.now())=>{if(Q.forecasting)return;const p=ensure();p.events.push({kind,id,text,t:now});if(p.events.length>40)p.events.splice(0,p.events.length-40);if(Q.journal)Q.journal('beast',text,'paw');};

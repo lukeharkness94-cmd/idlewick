@@ -492,6 +492,7 @@ function inferActions(o) {
   if (k === 'overflow') return [{ label: 'Open bank', fn: go('bank') }, { label: 'Backpack', fn: go('character') }];
   if (k === 'taskdone' || k === 'qnext' || k === 'qskip' || k === 'offline') return [{ label: 'Open plan', fn: () => DQ.ui.openPlan() }];
   if (k === 'bond') return [{ label: 'Open Beastmastery', fn: go('beastmastery') }];
+  if (k.startsWith('folk:')) return [{ label: 'Open People', fn: go('people') }];
   if (k.startsWith('beast:')) return [{ label: 'Open Field guide', fn: go('bestiary', () => { DQ.ui.beastTab = null; }) }];
   if (k === 'house' || k.startsWith('furn:')) return [{ label: 'Open house', fn: go('house') }];
   if (k.startsWith('w:') || k === 'unpaid') return [{ label: 'Open workers', fn: go('hirelings') }];

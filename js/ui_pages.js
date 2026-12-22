@@ -581,9 +581,35 @@ UI.init = () => {
   DQ.on('travel', () => { THEME(); UI.mapSel = S().town; UI.renderHud(); UI.renderRail(); UI.render(true); DQ.burstAt(innerWidth / 2, innerHeight / 3, D.TOWN[S().town].col, 24); });
   DQ.on('settings', () => { UI.renderHud(); if (UI.view === 'settings') UI.render(false); });
   DQ.on('welcome', welcome);
+  /* a number or a call-out finds its own place (owner, 22 Dec 2026). A number belongs to whoever was hit: it rises from their
+     head, or from the creature's body where its card hangs over the head, a second one beside the first. Words (the
+     companion, an ability, a weapon's trick) are the hero's doing: still lines beside the hero, under their plate.
+     Measured once, as each appears. */
+  const RISE = 42, liveSplats = [];
+  const pageRect = (e, k) => { const r = e.getBoundingClientRect(); return { x: r.left / k, y: r.top / k, w: r.width / k, h: r.height / k }; };
+  const placeSplat = (box, el, word) => {
+    const stage = box.closest('.encounter-arena'), k = box.offsetWidth ? box.getBoundingClientRect().width / box.offsetWidth : 0; if (!stage || !k) return;
+    const w = el.offsetWidth, h = el.offsetHeight, gap = 14, st = pageRect(stage, k), at = pageRect(box, k);
+    for (let i = liveSplats.length; i--;) if (!liveSplats[i].el.isConnected) liveSplats.splice(i, 1);
+    if (word) { const you = $('#av-you'), hero = you && you.offsetWidth ? pageRect(you, k) : at, used = liveSplats.filter(o => o.word).map(o => o.lane);
+      let lane = 0; while (lane < 3 && used.includes(lane)) lane++;
+      liveSplats.push({ word, lane, el });
+      el.style.left = `${Math.round(Math.max(16 + w / 2, hero.x - st.x - 8 - w / 2))}px`; el.style.top = `${92 + (lane % 4) * (h + 5)}px`; return; }
+    let x = at.x + at.w / 2 - w / 2, y = at.y;
+    const card = stage.querySelector('.cw-foe'), c = card && card.offsetWidth ? pageRect(card, k) : null;
+    if (c && x < c.x + c.w && x + w > c.x - gap && y - RISE - gap < c.y + c.h) y = Math.min(c.y + c.h + RISE + 8, st.y + st.h - h - 6);
+    const same = liveSplats.filter(o => o.box === box);
+    for (let i = 0, o; i < 3 && (o = same.find(q => x < q.x + q.w + gap && x + w + gap > q.x)); i++) x = box.id === 'sp-foe' ? o.x + o.w + gap : o.x - gap - w; /* away from the other fighter */
+    liveSplats.push({ x, w, box, el });
+    el.style.left = `${Math.round(x + w / 2 - at.x)}px`; el.style.top = `${Math.round(y - at.y)}px`;
+  };
+  /* a critical is said with its number ("46 critical"), not as a second line over it */
+  let crit = '';
   DQ.on('splat', (side, text, kind, delay) => {
     const box = $(side === 'you' ? '#sp-you' : '#sp-foe'); if (!box || document.hidden) return;
-    const impact=Math.max(0,(delay||0)-180)+(DQ.battleTiming?.impact||390),show=()=>{if(!box.isConnected||document.hidden)return;const el=document.createElement('div');/* a blow that lands nothing reads Miss, not a 0 (owner, 20 Dec 2026) */el.className='splat '+kind;el.textContent=/miss/.test(kind||'')&&/^0!?$/.test(String(text))?'Miss':text;box.appendChild(el);setTimeout(()=>el.remove(),1400);};if(side==='foe')UI.afterImpact(show,impact);else setTimeout(show,impact);
+    if (side === 'foe' && /critical$/i.test(String(text))) { crit = String(text).toLowerCase(); setTimeout(() => { crit = ''; }, 0); return; }
+    const said = side === 'foe' && /^\d/.test(String(text)) ? crit : ''; if (said) crit = '';
+    const impact=Math.max(0,(delay||0)-180)+(DQ.battleTiming?.impact||390),show=()=>{if(!box.isConnected||document.hidden)return;const el=document.createElement('div');/* a blow that lands nothing reads Miss, not a 0 (owner, 20 Dec 2026) */el.className='splat '+kind;el.textContent=/miss/.test(kind||'')&&/^0!?$/.test(String(text))?'Miss':text;const word=!/^[\d+]/.test(el.textContent)&&!/miss/.test(kind||''),host=word&&box.closest('.encounter-arena')||box;if(word)el.classList.add('word');if(said){const w=document.createElement('small');w.textContent=' '+said;el.append(w);}host.appendChild(el);placeSplat(box,el,word);setTimeout(()=>el.remove(),1400);};if(side==='foe')UI.afterImpact(show,impact);else setTimeout(show,impact);
   });
   DQ.on('slain', () => { const foe=$('#av-foe');UI.afterImpact(()=>{if(foe?.isConnected&&!foe.classList.contains('cm-on'))DQ.flash(foe,'slain');},DQ.battleTiming?.impact||390); });
   THEME(); UI.renderHud(); UI.renderRail(); UI.render(true); DQ.frame.add(UI.frame);

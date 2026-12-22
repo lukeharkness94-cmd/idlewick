@@ -133,7 +133,7 @@ const hoistTabs = () => { const el = $('#subnav'), t = el && $('#view') && $('#v
   const have = new Set($$('.subnav [data-do="go"]', el).map(b => b.dataset.a)); $$('[data-do="go"]', t).forEach(b => { if (have.has(b.dataset.a)) b.remove(); });
   t.classList.add('page-tabs'); el.appendChild(t); };
 UI.render = fresh => {
-  prevRender(fresh); lastIn[UI.hubOf(UI.view).id] = UI.view; subnav(); hoistTabs(); UI.renderDock(); UI.renderPins(); UI.packWarn(true); UI.upd();
+  prevRender(fresh); lastIn[UI.hubOf(UI.view).id] = UI.view; subnav(); hoistTabs(); UI.renderDock(); UI.renderPins(); UI.upd();
   const cur = topOf(UI.hubOf(UI.view).id); $$('.hub').forEach(b => b.classList.toggle('on', b.dataset.a === cur || (b.dataset.a === 'combat' && UI.hubOf(UI.view).id === 'combat')));
   const topCur = UI.view === 'shop' ? 'shop' : UI.view === 'character' ? 'character' : cur; /* the desktop top bar has its own Shop and Backpack entries */
   $$('#topnav .tnav').forEach(b => { const on = b.dataset.a === topCur; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -351,23 +351,10 @@ UI.refreshGoals = () => {
 DQ.on('ui', () => { if (UI.view !== 'overview') return; if ((gAcc += 1) % 12 === 0) UI.refreshGoals(); });
 DQ.on('act', () => UI.renderPins());
 
-/* ---------- Backpack full: always visible, always with a way out ---------- */
-UI.B.packchip = e => { const n = DQ.packSlots(), m = DQ.packMax(); e.textContent = n + '/' + m; const b = e.parentNode; b.classList.toggle('full', n >= m); b.classList.toggle('near', n < m && n >= m - 3); };
-const junkValue = () => Object.keys(Object.assign({}, S().inv, S().bank)).reduce((c, id) => c + (D.ITEMS[id] && D.ITEMS[id].type === 'junk' ? DQ.have(id) * (D.ITEMS[id].val || 0) : 0), 0);
-let packSig = '';
-UI.packWarn = force => {
-  const el = $('#packwarn'); if (!el) return;
-  const full = DQ.packSlots() >= DQ.packMax() && !['character', 'bank', 'shop'].includes(UI.view);
-  const sig = full + ':' + DQ.packMax(); if (!force && sig === packSig) return; packSig = sig;
-  if (!full) { el.innerHTML = ''; return; }
-  const chest = D.FURN.chest, tier = ((S().house || {}).furn || {}).chest || 0, more = chest && tier < 3;
-  el.innerHTML = `<div class="packbar"><span class="pk-ic">${ico('bag')}</span><div class="pk-t"><b>Your backpack is full (${DQ.packSlots()}/${DQ.packMax()})</b>
-    <small>Your task keeps running. Items you already carry keep stacking, but <b>new kinds of item go straight to your bank</b>. Free some slots to keep loot in your backpack.</small></div>
-    <div class="pk-b"><button class="btn sm primary" data-do="depositall">Bank everything</button>${junkValue() > 0 ? `<button class="btn sm" data-do="sellall">Sell junk (${fmt(junkValue())}c)</button>` : ''}<button class="btn sm" data-do="go" data-a="character">Inventory</button>${more ? `<button class="btn sm" data-do="go" data-a="house" data-tip="text:A Storage chest adds backpack slots">More space: house</button>` : ''}</div></div>`;
-};
-DQ.on('ui', () => UI.packWarn(false));
-DQ.on('overflow', () => UI.packWarn(true));
-DQ.on('act', () => UI.packWarn(true));
+/* ---------- Backpack full: the top bar says so and nothing else does (owner, 22 Dec 2026: "Amber Full tag") ---------- */
+UI.B.packchip = e => { const n = DQ.packSlots(), m = DQ.packMax(), full = n >= m, b = e.parentNode; e.textContent = full ? 'Full' : n + '/' + m;
+  b.classList.toggle('full', full); b.classList.toggle('near', !full && n >= m - 3);
+  if (b.classList.contains('tnav-pack')) b.dataset.tip = full ? `text:Backpack full: ${n} of ${m} slots. New kinds of item go straight to your bank.` : 'text:Open backpack and equipment'; };
 })();
 /* The skill column fills the window (Dec 2026, from the player: "the skills menu down the left doesn't adapt to the
    height of the screen"). Rows share the height from the top of the list to the bottom of the window, between 32 and

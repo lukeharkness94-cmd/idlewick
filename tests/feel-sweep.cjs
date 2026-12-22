@@ -29,6 +29,19 @@ const assert = require('node:assert/strict');
       const t = [...box.querySelectorAll('.splat')].map(e => e.textContent); box.remove(); return t; });
     assert.ok(splats.includes('Miss') && splats.includes('7') && !splats.includes('0'), 'splats: ' + splats.join(','));
 
+    /* 1b: in a fight a critical is said with its number, words stand beside the hero and nothing covers anything (22 Dec 2026) */
+    for (const [w, h] of [[1920, 1080], [1440, 900]]) { await p.setViewportSize({ width: w, height: h });
+      const co = await p.evaluate(async () => { DQ.go('combat'); DQ.startAct('fight', 'goblin', { quiet: true }); DQ.ui.render(true); await new Promise(r => setTimeout(r, 900)); DQ.paused = true; document.querySelectorAll('.splat').forEach(e => e.remove());
+        DQ.splat('foe', 'Hearthfire chimera +6', 'hit beast-hit', 0); DQ.splat('foe', 'Critical', 'hit power', 0); DQ.splat('foe', 46, 'hit power', 0); DQ.splat('foe', 'Glint', 'hit', 0); DQ.splat('foe', 12, 'hit', 0);
+        let all = []; for (let i = 0; i < 40 && all.length < 4; i++) { await new Promise(r => setTimeout(r, 50)); all = [...document.querySelectorAll('.encounter-arena .splat')]; } await new Promise(r => setTimeout(r, 250));
+        const box = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2, over = [];
+        all.forEach((e, i) => all.slice(i + 1).forEach(o => { if (hit(box(e), box(o))) over.push(e.textContent + ' / ' + o.textContent); }));
+        const words = all.filter(e => e.classList.contains('word')).map(e => box(e).right <= box(document.querySelector('#av-foe')).left); const out = { text: all.map(e => e.textContent), over, words };
+        DQ.paused = false; DQ.act = null; DQ.go('overview'); return out; });
+      assert.deepEqual([...co.text].sort(), ['12', '46 critical', 'Glint', 'Hearthfire chimera +6'], w + ': the call-outs: ' + co.text.join(', '));
+      assert.deepEqual(co.over, [], w + ': no call-out covers another'); assert.ok(co.words.every(Boolean), w + ': words stay on the hero’s side'); }
+    await p.setViewportSize({ width: 1920, height: 1080 });
+
     /* 4: standing ready before Start */
     await p.evaluate(() => { const S = DQ.S; S.unlocked.woodcutting = true; DQ.go('woodcutting'); DQ.ui.render(true); });
     await p.waitForTimeout(1200);

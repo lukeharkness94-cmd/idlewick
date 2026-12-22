@@ -29,7 +29,7 @@ const orderCard = sk => { const r = Q.depthOrderInfo(sk); if (!r) return ''; con
     <span class="nb-t"><small class="nb-who">${ico(sk)}${esc(o.giver)} · ${esc(D.SK[sk].name)}</small><b>Wants ${esc(r.what)}</b><span class="nb-prog"><span class="bar"><i style="width:${Math.round(100 * r.have / o.n)}%"></i></span><span class="mono">${Q.fmt(r.have)} / ${Q.fmt(o.n)}</span></span></span>
     <span class="nb-pic">${pic}</span>
     <span class="nb-act"><span class="nb-pay">${UI.money(o.coins)}<small>${Q.fmt(o.xp)} XP</small></span><button class="btn ${r.ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${r.ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button>${swap}</span></article>`; };
-const champCard = m => { const done = Q.champBeaten(m.id), area = (D.AREAS || []).find(a => a.id === m.champ.area);
+const champCard = m => { const done = Q.champBeaten(m.id), area = Object.values(D.AREAS || {}).flat().find(a => a.id === m.champ.area);
   return `<article class="nb-champ ${done ? 'done' : ''}"><span class="nb-art">${Q.monSprite(m, 64)}</span><span class="nb-t"><b>${esc(m.name)}</b><small>${esc(area ? `${area.name} · ${D.TOWN[m.town].name}` : D.TOWN[m.town].name)} · Level ${m.cl}</small><small>${esc(m.champ.line)}</small></span>
     ${done ? `<span class="tag ok">✓ Beaten</span>` : `<button class="btn nb-route" data-do="boardfight" data-a="${m.id}">${ico('attack')}Find it</button>`}</article>`; };
 const challengeCard = m => { const done = beaten(m), ok = Q.combatLvl() >= m.mini.req, here = m.town === S().town;

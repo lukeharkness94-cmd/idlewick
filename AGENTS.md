@@ -365,6 +365,9 @@ dated line to the history file.
   numbers (a blow that lands nothing reads "Miss" in pale blue, never 0; owner, 20 Dec 2026), XP, coins, the defeat line (above "Next creature approaching", never on it), tracking and "Next creature approaching" are bold Rubik in a two-pixel ink outline
   with a soft drop (`--glyph-ring`, css/hearthside.css), coloured by kind, never on a rounded or faded backing
   (`tests/readability-sweep.cjs`).
+  In a fight each has its place (owner, 22 Dec 2026; `placeSplat`, js/ui_pages.js, `tests/feel-sweep.cjs`): a number
+  rises from whoever was hit, below the foe's card and never behind it, a critical is said with its number ("46
+  critical"), and words (the companion's hit as a whole number, an ability, a weapon's trick) are small still lines beside the hero.
   Feedback that travels (owner, 27 Nov; js/ui_feel.js, `tests/ui-feel.cjs`): items a work action yields fly from the
   work scene to the backpack chip (the Hero portrait on phones), which gulps, at most one flight per 0.6 s with bursts
   merged; work and fight XP drifts into its skill's rail row (the phone bar's Skills tab) after `UI.afterImpact`, and the
@@ -645,6 +648,9 @@ dated line to the history file.
   press-and-hold (pointer, Enter or Space) that fills the button from the left; letting go early cancels, a click
   explains, screen readers get `#lw-hold-hint`; anything else is one click. Prices inside
   buttons use `UI.money` (its `data-coins` is what the check reads).
+- **A full backpack** (owner, 22 Dec 2026: "Amber Full tag", "Once each time it fills") is said by the top bar's Backpack
+  and nothing else: an amber "Full" in place of its count, whose tooltip says new kinds of item go to the bank. One note
+  and chime as the last slot goes (`packfull`, js/state.js), never one per item, and never a bar on the page.
 - **Empty pages** (owner, 27 Nov) show `UI.emptyState(picture, line, plain line)`: a small pixel picture from
   `DQ.emptyArt` and a dry one-liner in the game's voice ("Even the spiders moved out."), with the plain sentence saying
   what fills it. A new empty list or page uses it.
@@ -806,7 +812,7 @@ dated line to the history file.
   gossip; none in the first 20 minutes of play, then at most one per 45–90 minutes of visible play, at most three
   waiting; opened on parchment, kept under Letters in the Journal. "Nearly there" once every skill is open, and the Before <boss>
   checklist when it applies. Home always shows one concrete step (owner, 19 Dec 2026, polish sweep): "Next step", the step, one line on why it
-  matters, its green button and, where there is another way forward, "Something else", which swaps between the road's
+  matters, its green button (the title always shows; a button that would only repeat it says the act: "Wear it", "Start fighting"; owner, 22 Dec 2026) and, where there is another way forward, "Something else", which swaps between the road's
   step and the town's restoration (`S.homeAlt`), never to nothing. From First Steps' hand-in the board's tracks sit
   beneath it: the pin and a long-term track the player picks (owner, 13 Dec 2026, review A4) with the Long-term
   dropdown: Restore <town> (the default until the town you stand in is restored), Trophy Hall (the default after

@@ -436,8 +436,8 @@ DQ.give = (id, n = 1) => {
   if(n>0&&DQ.rememberItem)DQ.rememberItem(id);
   const S = DQ.S; if (n <= 0) return;
   if (S.inv[id]) S.inv[id] += n;
-  else if (DQ.packSlots() < DQ.packMax()) S.inv[id] = n;
-  else { S.bank[id] = (S.bank[id] || 0) + n; DQ.emit('overflow', id); }
+  else if (DQ.packSlots() < DQ.packMax()) { S.inv[id] = n; if (DQ.packSlots() >= DQ.packMax()) DQ.emit('packfull', id); }
+  else S.bank[id] = (S.bank[id] || 0) + n;
   DQ.invDirty = true;
 };
 DQ.take = (id, n = 1) => {

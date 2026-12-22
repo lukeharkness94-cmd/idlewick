@@ -47,6 +47,10 @@ const homeRate = () => {
 /* the board's tracks sit under Home's step from First Steps' hand-in, when Goblin Menace is offered (owner, 19 Dec 2026,
    polish sweep; it waited for Grubnash) */
 const goalBoardUnlocked = () => S().q.first_steps?.s === 'done';
+/* the step's title always shows (owner, 22 Dec 2026); a button that would only repeat it says the act instead, so nothing is
+   said twice and the why line below has something to refer to */
+const actLabel = n => n.action === 'equip' ? 'Wear it' : n.action === 'journeytask' && n.a === 'fight' ? (/^Challenge /.test(n.title) ? 'Challenge' : 'Start fighting') :
+ ({ journeytask: 'Start', huntquest: 'Start fighting', journeytrain: 'Start fighting', journeytravel: 'Travel', projectfinish: 'Finish it', finishstarter: 'Finish it', questcontinue: 'Continue' })[n.action] || 'Show me';
 const suggestionKey = next => [next.action, next.a, next.b].join('|');
 /* Home always shows one concrete step (owner, 19 Dec 2026, polish sweep): "Something else" swaps between the road's
    step and the town's restoration, never to nothing; the choice is saved in S.homeAlt */
@@ -109,8 +113,7 @@ const homeGlance = () => {
  /* a checklist step (boss_checklist.js): its first open item is the main action, then Skip; the list sits in the card */
  const todo = next.checklist && next.checklist.items.find(i => !i.done && i.action);
  const button = next.checklist ? `${todo ? `<button class="btn primary" data-do="${todo.action.do}" data-a="${esc(todo.action.a)}">${esc(todo.key === 'armour' || todo.key === 'ability' ? todo.label : todo.action.text)}</button>` : ''}<button class="btn" data-do="bossprepskip" data-a="${esc(next.a || '')}">Skip checks</button>`
-   : `<button class="btn primary" data-do="${next.action}" data-a="${esc(next.a || '')}" data-b="${esc(next.b || '')}">${next.action === 'qstart' ? DQ.acceptLabel(next.a) /* every acceptance says Accept quest (27 Nov 2026 audit) */ : esc(next.action === 'qclaim' ? 'Claim reward' : next.label || next.title)}</button>`;
- const buttonText = (() => { const t = document.createElement('template'); t.innerHTML = button; const b = t.content.querySelector('.btn.primary'); return b ? b.textContent.trim() : ''; })();
+   : `<button class="btn primary" data-do="${next.action}" data-a="${esc(next.a || '')}" data-b="${esc(next.b || '')}">${next.action === 'qstart' ? DQ.acceptLabel(next.a) /* every acceptance says Accept quest (27 Nov 2026 audit) */ : esc(next.action === 'qclaim' ? 'Claim reward' : next.label && next.label !== next.title ? next.label : project ? next.title : actLabel(next))}</button>`;
  const count = S().inbox?.length || 0;
  const local = (town.id !== 'willowbrook' || S().q.goblin_menace?.s === 'done') && Q.closestRestoration();
  /* decisions waiting: one sign on Home that opens the first (Q.homeDecisionsHtml) */
@@ -126,9 +129,7 @@ const homeGlance = () => {
   <div class="home-pins${board ? ' is-board' : ''}">
   <section class="panel journey home-next${board ? ' is-board' : ''}" data-home-unit="goal">
   ${board ? '<div class="home-sugg">' : ''}
-  ${show ? `<span class="home-k">Next step</span>${(() => { const head = goal?.name || next.title || 'Your next step';
-    /* nothing said twice (owner, 6 Dec 2026): a heading the button already reads is left out, and the why line leads */
-    return head === buttonText ? '' : `<h2>${esc(head)}</h2>`; })()}${next.detail ? `<p class="home-why">${esc(next.detail)}</p>` : ''}
+  ${show ? `<span class="home-k">Next step</span><h2>${esc(goal?.name || next.title || 'Your next step')}</h2>${next.detail ? `<p class="home-why">${esc(next.detail)}</p>` : ''}
   ${goal && next.action !== 'qstart' /* a quest not yet accepted has no progress to show (polish run, 12 Dec 2026) */ ? `<span>${esc(goal.label)} <b>${goal.have} / ${goal.need}</b></span><progress value="${goal.have}" max="${goal.need}" aria-label="${esc(goal.label)}"></progress>` : ''}
   ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
   ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(' · ')}</span>` : ''}` : ''}
@@ -175,7 +176,7 @@ Q.on('ui', () => {
   return;
  }
  lastHomeHtml = html;
- if (replacement?.outerHTML !== goal.outerHTML) goal.replaceWith(replacement);
+ if (replacement?.outerHTML !== goal.outerHTML) { goal.replaceWith(replacement); Q.journalLayout?.ribbon(); /* the new title keeps the page's ribbon */ }
 });
 U.V.activity = () => activity0() + `<section class="home-activity-details" aria-label="Goals and opportunities">${home0()}</section>`;
 // The chapter's primary route is labelled; small ingredient/source shortcuts remain icon-first.

@@ -2200,10 +2200,6 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .packchip{display:flex;align-items:center;gap:5px;height:34px;padding:0 10px;border-radius:17px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-size:var(--fs-tag);transition:border-color var(--t-base) var(--ease-settle)}
 .packchip:hover{border-color:var(--brass)}.packchip .ic{width:18px;height:18px}
 .packchip.near{border-color:#e5b04a;color:#e5b04a}.packchip.full{border-color:#e2574c;color:#ff9b90;background:rgba(226,87,76,.12)}
-.packbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;border:1px solid #e2574c;border-radius:12px;background:rgba(226,87,76,.1)}
-.pk-ic{color:#ff9b90;display:grid;place-items:center}.pk-ic .ic{width:32px;height:32px}
-.pk-t{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px}.pk-t small{color:var(--dim);line-height:var(--lh-body)}
-.pk-b{display:flex;gap:6px;flex-wrap:wrap}
 /* The queue arrow only reacts while it is actually visible (hover), so stray clicks never queue things */
 .qadd{pointer-events:none}.card:hover .qadd{pointer-events:auto}
 @media (hover:none){.qadd{pointer-events:auto}}
@@ -2370,7 +2366,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .pinchip{padding:4px 12px}
 
 /* No empty slots in the page column, and a calmer top of page */
-#packwarn:empty,#subnav:empty{display:none}
+#subnav:empty{display:none}
 .shophead>div:first-child{display:flex;flex-direction:column}
 
 /* ---------- Legibility: the pixel face stays for the logo and big numerals; headings and names use the clear body face ---------- */
@@ -3719,7 +3715,7 @@ html:is(.short,.rail-tight){
   #app{height:var(--vh100,100dvh);min-height:0!important;box-sizing:border-box;padding-bottom:14px!important}
   #app>main{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}
   #app #hud{position:relative!important;top:0!important;flex:none}
-  #app>main>:is(#pagebar,#packwarn){flex:none}
+  #app>main>#pagebar{flex:none}
   #app>main>#view{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;padding-right:2px}
   #app>main>#view:has(> .qlayout){overflow:hidden;display:flex;flex-direction:column}
   #view>.qlayout{flex:1 1 auto;min-height:0;align-items:stretch}
@@ -6943,13 +6939,18 @@ html.short .ranch-side{gap:8px!important}html.short .ranch-side>.panel{padding-b
   /* hit numbers over the head, whatever the fighter's height */
   #view .combat-d .encounter-arena>.side>.splats{top:auto!important;bottom:calc(32px * var(--k) + 8px);height:70px}
   #view .combat-d .encounter-arena>.side:has(img.px-big)>.splats{bottom:calc(64px * var(--k) - 24px)}
-  #view .combat-d .encounter-arena .splat{width:auto!important;height:auto!important;margin-left:0!important;translate:-50% 0;border-radius:0!important;background:none!important;display:block;white-space:nowrap;font:var(--fw-regular) calc(7px * var(--k) + 6px)/1 'Silkscreen',var(--f-mono)!important;color:#ffd84a;text-shadow:2px 0 0 #1a0806,-2px 0 0 #1a0806,0 2px 0 #1a0806,0 -2px 0 #1a0806,2px 2px 0 #1a0806,-2px 2px 0 #1a0806,2px -2px 0 #1a0806,-2px -2px 0 #1a0806,0 5px 0 rgba(0,0,0,.45)}
+  /* numbers and call-outs are bold Rubik in an ink outline, like every other floating line; a call-out in words is small, so
+     it never runs across the stage (owner, 22 Dec 2026) */
+  #view .combat-d .encounter-arena .splat{width:auto!important;height:auto!important;margin-left:0!important;translate:-50% 0;border-radius:0!important;background:none!important;display:block;white-space:nowrap;font:var(--fw-strong) calc(5px * var(--k) + 8px)/1 var(--f-body)!important;color:#ffd84a;text-shadow:var(--glyph-ring)}
   #view .combat-d .encounter-arena #sp-you .splat.hit{color:#ff5a46}
-  #view .combat-d .encounter-arena .splat.miss,#view .combat-d .encounter-arena .splat.resist{color:#a8bcd8;font-size:calc(5px * var(--k) + 6px)!important}
+  #view .combat-d .encounter-arena .splat.miss,#view .combat-d .encounter-arena .splat.resist{color:#a8bcd8;font-size:calc(4px * var(--k) + 6px)!important}
   #view .combat-d .encounter-arena .splat.heal{color:#7cf08c}
   #view .combat-d .encounter-arena .splat.poison{color:#b8e04a}
   #view .combat-d .encounter-arena .splat.weak{color:#ffb03a}
-  #view .combat-d .encounter-arena .splat.power{color:#ff8a2a;font-size:calc(9px * var(--k) + 6px)!important}
+  #view .combat-d .encounter-arena .splat.power{color:#ff8a2a;font-size:calc(7px * var(--k) + 6px)!important}
+  #view .combat-d .encounter-arena .splat small{font:inherit;font-size:.55em;color:inherit}
+  #view .combat-d .encounter-arena .splat.word{font-size:var(--fs-h3)!important;animation-name:splatWord}
+  @keyframes splatWord{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
 /* field guide index: topic names in the sentence face so "Willowbrook", "Woodcutting" and "Hunting ground" show whole
    in the narrow column (the capital pixel face clipped them) */
 #view .guide-index .gi b{font:var(--fw-regular) var(--fs-body)/var(--lh-snug) var(--f-body)!important;text-transform:none!important;letter-spacing:0!important}
@@ -7994,7 +7995,9 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 /* the backpack in the top signboard (owner, 5 Dec 2026): its count sits after the name; on desktop the old HUD chip
    goes, phones keep it */
 #topnav .tnav-pack .tnav-n{font:var(--fw-strong) var(--fs-tag)/var(--lh-tight) var(--f-body);opacity:.85;margin-left:2px}
-#topnav .tnav-pack.full .tnav-n,#topnav .tnav-pack.near .tnav-n{color:var(--bad);opacity:1}
+/* a full pack is said here and nowhere else (owner, 22 Dec 2026): an amber plate in dark ink; nearly full, amber figures */
+#topnav .tnav-pack.near .tnav-n{color:#f2c766;opacity:1}
+#hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:2px 8px;border-radius:var(--r-info);background:#e9b44c;color:#241a05;opacity:1}
 #hud .h-btns .packchip{display:none}
 
 /* Beastmastery on desktop: the help button sits at the right end of the Ranch / Capture tab row, so the taller
@@ -9030,7 +9033,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
     .hfurn .pips i,.homestats div,.hq,.hroom,.hunt-kit-item,.hunt-recent i.fail,.hunt-steps > span,.hunt-track-steps li,
     .iconb,.ingredient,.intel,.item-uses,.itm,.kit-abil,.kit-abil.empty,.kit-abil.on.idle,.kit-add,
     .lad,.letter-opt,.lo-card,.lvchip,.lvlban,.m-card,.mini-card,.mq-box,.msk,.mtitle,.mu-t,.mu-t.on,.need-tile,.note,
-    .now,.now-stop,.nt-n,.pack-plus,.packbar,.packchip,.painted-portrait,.pen,.pen.buypen,.perk,.petc,.pinbtn,.pinchip,
+    .now,.now-stop,.nt-n,.pack-plus,.packchip,.painted-portrait,.pen,.pen.buypen,.perk,.petc,.pinbtn,.pinchip,
     .pips i,.pk,.plot,.plot-act,.plot-act.none,.plot.buyplot,.proj-done-tag,.proj-line,.qadd,.qitem,.qr-face,.qrec,
     .qrv-face,.qrv-tile,.quest-face,.quest-hunt,.quest-journal-layout,.ranch-board,.ranch-shedcard,.ranch-sheet,
     .ranch-shelf,.ranch-sign,.rare-teaser,.ready-line,.region-row,.req-chip,.restoration-feedback,
@@ -9344,7 +9347,8 @@ html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!i
 :root:root #view .housebuy h2+p,:root:root #view .housebuy .phead+p{margin-top:10px!important}
 /* the compact top bar: the pack's count is a small plate at the icon's corner, not lettering over the picture */
 html.lw-1600 #hud .topnav>.tnav-pack .tnav-n{top:2px!important;right:2px!important;padding:1px 4px;border-radius:6px;background:#f6f6f3;color:#23272c;opacity:1!important}
-html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
+html.lw-1600 #hud .topnav>.tnav-pack.near .tnav-n{color:#6d4708}
+html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
 
 /* ── Pages fill the window (owner, 12 Dec 2026: "Check that there's no unnecessary blank space anywhere ... the vertical
    space is taken up where possible"; designed first at 1920 × 1080). On desktop the page's last block reaches the
@@ -9583,9 +9587,6 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
 @layer refinements{:root:root:root #view .item-uses{gap:12px!important}}
 @layer refinements{:root:root:root .tailor-piece.locked *{color:#454b51!important}}
 @layer refinements{
-:root:root:root .packbar{background:#f6f6f3!important;color:#23272c!important}
-:root:root:root .packbar .pk-t,:root:root:root .packbar .pk-t small{color:#454b51!important}
-:root:root:root .packbar .btn:not(.primary){color:#23272c!important}
 }
 /* 16 December: small desktop composition adjustments, not replacement screens. */
 @layer refinements {
@@ -10055,7 +10056,6 @@ html.calm .dk.lvl-pop,html.calm #combatnav .combat-entry.lvl-pop{animation:none}
     <section id="quest-strip" aria-label="Tracked quest"></section>
     <div id="rw-strip" role="region" aria-label="Tracked project" hidden></div>
     <div id="pagebar"><div id="subnav"></div><div id="routebar"></div><div id="pins"></div></div>
-    <div id="packwarn"></div>
     <div class="view" id="view"></div>
   </main>
 </div>
@@ -21687,8 +21687,8 @@ DQ.give = (id, n = 1) => {
   if(n>0&&DQ.rememberItem)DQ.rememberItem(id);
   const S = DQ.S; if (n <= 0) return;
   if (S.inv[id]) S.inv[id] += n;
-  else if (DQ.packSlots() < DQ.packMax()) S.inv[id] = n;
-  else { S.bank[id] = (S.bank[id] || 0) + n; DQ.emit('overflow', id); }
+  else if (DQ.packSlots() < DQ.packMax()) { S.inv[id] = n; if (DQ.packSlots() >= DQ.packMax()) DQ.emit('packfull', id); }
+  else S.bank[id] = (S.bank[id] || 0) + n;
   DQ.invDirty = true;
 };
 DQ.take = (id, n = 1) => {
@@ -24973,6 +24973,7 @@ function inferActions(o) {
   if (k === 'overflow') return [{ label: 'Open bank', fn: go('bank') }, { label: 'Backpack', fn: go('character') }];
   if (k === 'taskdone' || k === 'qnext' || k === 'qskip' || k === 'offline') return [{ label: 'Open plan', fn: () => DQ.ui.openPlan() }];
   if (k === 'bond') return [{ label: 'Open Beastmastery', fn: go('beastmastery') }];
+  if (k.startsWith('folk:')) return [{ label: 'Open People', fn: go('people') }];
   if (k.startsWith('beast:')) return [{ label: 'Open Field guide', fn: go('bestiary', () => { DQ.ui.beastTab = null; }) }];
   if (k === 'house' || k.startsWith('furn:')) return [{ label: 'Open house', fn: go('house') }];
   if (k.startsWith('w:') || k === 'unpaid') return [{ label: 'Open workers', fn: go('hirelings') }];
@@ -25269,7 +25270,11 @@ DQ.grant = (id, n = 1) => {
   if (it.rare) S().stats.rare++;
   return it;
 };
-DQ.on('overflow', () => DQ.notify({ kind: 'info', key: 'overflow', icon: 'bank', col: '#8fa09e', title: 'Your backpack is full', text: 'New kinds of item now go straight to your bank. Sell or bank things to make room.', sound: 'notify', ttl: 10000 }));
+/* said once each time the last slot goes (owner, 22 Dec 2026), then the top bar's amber Full until there is room again; a
+   slot that empties and fills over and over (cooking the last raw fish) does not say it again within five minutes */
+let packSaid = -Infinity;
+DQ.on('packfull', () => { if (DQ.forecasting) return; const now = Date.now(); if (now - packSaid < 3e5) return; packSaid = now;
+  DQ.notify({ kind: 'info', key: 'overflow', icon: 'bank', col: '#8fa09e', title: 'Your backpack is full', text: 'New kinds of item now go straight to your bank. Sell or bank things to make room.', sound: 'notify', ttl: 10000 }); });
 
 /* ---------- Quests ---------- */
 DQ.townUnlocked = id => !!S().towns[id];
@@ -28794,9 +28799,35 @@ UI.init = () => {
   DQ.on('travel', () => { THEME(); UI.mapSel = S().town; UI.renderHud(); UI.renderRail(); UI.render(true); DQ.burstAt(innerWidth / 2, innerHeight / 3, D.TOWN[S().town].col, 24); });
   DQ.on('settings', () => { UI.renderHud(); if (UI.view === 'settings') UI.render(false); });
   DQ.on('welcome', welcome);
+  /* a number or a call-out finds its own place (owner, 22 Dec 2026). A number belongs to whoever was hit: it rises from their
+     head, or from the creature's body where its card hangs over the head, a second one beside the first. Words (the
+     companion, an ability, a weapon's trick) are the hero's doing: still lines beside the hero, under their plate.
+     Measured once, as each appears. */
+  const RISE = 42, liveSplats = [];
+  const pageRect = (e, k) => { const r = e.getBoundingClientRect(); return { x: r.left / k, y: r.top / k, w: r.width / k, h: r.height / k }; };
+  const placeSplat = (box, el, word) => {
+    const stage = box.closest('.encounter-arena'), k = box.offsetWidth ? box.getBoundingClientRect().width / box.offsetWidth : 0; if (!stage || !k) return;
+    const w = el.offsetWidth, h = el.offsetHeight, gap = 14, st = pageRect(stage, k), at = pageRect(box, k);
+    for (let i = liveSplats.length; i--;) if (!liveSplats[i].el.isConnected) liveSplats.splice(i, 1);
+    if (word) { const you = $('#av-you'), hero = you && you.offsetWidth ? pageRect(you, k) : at, used = liveSplats.filter(o => o.word).map(o => o.lane);
+      let lane = 0; while (lane < 3 && used.includes(lane)) lane++;
+      liveSplats.push({ word, lane, el });
+      el.style.left = `${Math.round(Math.max(16 + w / 2, hero.x - st.x - 8 - w / 2))}px`; el.style.top = `${92 + (lane % 4) * (h + 5)}px`; return; }
+    let x = at.x + at.w / 2 - w / 2, y = at.y;
+    const card = stage.querySelector('.cw-foe'), c = card && card.offsetWidth ? pageRect(card, k) : null;
+    if (c && x < c.x + c.w && x + w > c.x - gap && y - RISE - gap < c.y + c.h) y = Math.min(c.y + c.h + RISE + 8, st.y + st.h - h - 6);
+    const same = liveSplats.filter(o => o.box === box);
+    for (let i = 0, o; i < 3 && (o = same.find(q => x < q.x + q.w + gap && x + w + gap > q.x)); i++) x = box.id === 'sp-foe' ? o.x + o.w + gap : o.x - gap - w; /* away from the other fighter */
+    liveSplats.push({ x, w, box, el });
+    el.style.left = `${Math.round(x + w / 2 - at.x)}px`; el.style.top = `${Math.round(y - at.y)}px`;
+  };
+  /* a critical is said with its number ("46 critical"), not as a second line over it */
+  let crit = '';
   DQ.on('splat', (side, text, kind, delay) => {
     const box = $(side === 'you' ? '#sp-you' : '#sp-foe'); if (!box || document.hidden) return;
-    const impact=Math.max(0,(delay||0)-180)+(DQ.battleTiming?.impact||390),show=()=>{if(!box.isConnected||document.hidden)return;const el=document.createElement('div');/* a blow that lands nothing reads Miss, not a 0 (owner, 20 Dec 2026) */el.className='splat '+kind;el.textContent=/miss/.test(kind||'')&&/^0!?$/.test(String(text))?'Miss':text;box.appendChild(el);setTimeout(()=>el.remove(),1400);};if(side==='foe')UI.afterImpact(show,impact);else setTimeout(show,impact);
+    if (side === 'foe' && /critical$/i.test(String(text))) { crit = String(text).toLowerCase(); setTimeout(() => { crit = ''; }, 0); return; }
+    const said = side === 'foe' && /^\d/.test(String(text)) ? crit : ''; if (said) crit = '';
+    const impact=Math.max(0,(delay||0)-180)+(DQ.battleTiming?.impact||390),show=()=>{if(!box.isConnected||document.hidden)return;const el=document.createElement('div');/* a blow that lands nothing reads Miss, not a 0 (owner, 20 Dec 2026) */el.className='splat '+kind;el.textContent=/miss/.test(kind||'')&&/^0!?$/.test(String(text))?'Miss':text;const word=!/^[\d+]/.test(el.textContent)&&!/miss/.test(kind||''),host=word&&box.closest('.encounter-arena')||box;if(word)el.classList.add('word');if(said){const w=document.createElement('small');w.textContent=' '+said;el.append(w);}host.appendChild(el);placeSplat(box,el,word);setTimeout(()=>el.remove(),1400);};if(side==='foe')UI.afterImpact(show,impact);else setTimeout(show,impact);
   });
   DQ.on('slain', () => { const foe=$('#av-foe');UI.afterImpact(()=>{if(foe?.isConnected&&!foe.classList.contains('cm-on'))DQ.flash(foe,'slain');},DQ.battleTiming?.impact||390); });
   THEME(); UI.renderHud(); UI.renderRail(); UI.render(true); DQ.frame.add(UI.frame);
@@ -31542,7 +31573,7 @@ const hoistTabs = () => { const el = $('#subnav'), t = el && $('#view') && $('#v
   const have = new Set($$('.subnav [data-do="go"]', el).map(b => b.dataset.a)); $$('[data-do="go"]', t).forEach(b => { if (have.has(b.dataset.a)) b.remove(); });
   t.classList.add('page-tabs'); el.appendChild(t); };
 UI.render = fresh => {
-  prevRender(fresh); lastIn[UI.hubOf(UI.view).id] = UI.view; subnav(); hoistTabs(); UI.renderDock(); UI.renderPins(); UI.packWarn(true); UI.upd();
+  prevRender(fresh); lastIn[UI.hubOf(UI.view).id] = UI.view; subnav(); hoistTabs(); UI.renderDock(); UI.renderPins(); UI.upd();
   const cur = topOf(UI.hubOf(UI.view).id); $$('.hub').forEach(b => b.classList.toggle('on', b.dataset.a === cur || (b.dataset.a === 'combat' && UI.hubOf(UI.view).id === 'combat')));
   const topCur = UI.view === 'shop' ? 'shop' : UI.view === 'character' ? 'character' : cur; /* the desktop top bar has its own Shop and Backpack entries */
   $$('#topnav .tnav').forEach(b => { const on = b.dataset.a === topCur; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -31760,23 +31791,10 @@ UI.refreshGoals = () => {
 DQ.on('ui', () => { if (UI.view !== 'overview') return; if ((gAcc += 1) % 12 === 0) UI.refreshGoals(); });
 DQ.on('act', () => UI.renderPins());
 
-/* ---------- Backpack full: always visible, always with a way out ---------- */
-UI.B.packchip = e => { const n = DQ.packSlots(), m = DQ.packMax(); e.textContent = n + '/' + m; const b = e.parentNode; b.classList.toggle('full', n >= m); b.classList.toggle('near', n < m && n >= m - 3); };
-const junkValue = () => Object.keys(Object.assign({}, S().inv, S().bank)).reduce((c, id) => c + (D.ITEMS[id] && D.ITEMS[id].type === 'junk' ? DQ.have(id) * (D.ITEMS[id].val || 0) : 0), 0);
-let packSig = '';
-UI.packWarn = force => {
-  const el = $('#packwarn'); if (!el) return;
-  const full = DQ.packSlots() >= DQ.packMax() && !['character', 'bank', 'shop'].includes(UI.view);
-  const sig = full + ':' + DQ.packMax(); if (!force && sig === packSig) return; packSig = sig;
-  if (!full) { el.innerHTML = ''; return; }
-  const chest = D.FURN.chest, tier = ((S().house || {}).furn || {}).chest || 0, more = chest && tier < 3;
-  el.innerHTML = `<div class="packbar"><span class="pk-ic">${ico('bag')}</span><div class="pk-t"><b>Your backpack is full (${DQ.packSlots()}/${DQ.packMax()})</b>
-    <small>Your task keeps running. Items you already carry keep stacking, but <b>new kinds of item go straight to your bank</b>. Free some slots to keep loot in your backpack.</small></div>
-    <div class="pk-b"><button class="btn sm primary" data-do="depositall">Bank everything</button>${junkValue() > 0 ? `<button class="btn sm" data-do="sellall">Sell junk (${fmt(junkValue())}c)</button>` : ''}<button class="btn sm" data-do="go" data-a="character">Inventory</button>${more ? `<button class="btn sm" data-do="go" data-a="house" data-tip="text:A Storage chest adds backpack slots">More space: house</button>` : ''}</div></div>`;
-};
-DQ.on('ui', () => UI.packWarn(false));
-DQ.on('overflow', () => UI.packWarn(true));
-DQ.on('act', () => UI.packWarn(true));
+/* ---------- Backpack full: the top bar says so and nothing else does (owner, 22 Dec 2026: "Amber Full tag") ---------- */
+UI.B.packchip = e => { const n = DQ.packSlots(), m = DQ.packMax(), full = n >= m, b = e.parentNode; e.textContent = full ? 'Full' : n + '/' + m;
+  b.classList.toggle('full', full); b.classList.toggle('near', !full && n >= m - 3);
+  if (b.classList.contains('tnav-pack')) b.dataset.tip = full ? `text:Backpack full: ${n} of ${m} slots. New kinds of item go straight to your bank.` : 'text:Open backpack and equipment'; };
 })();
 /* The skill column fills the window (Dec 2026, from the player: "the skills menu down the left doesn't adapt to the
    height of the screen"). Rows share the height from the top of the list to the bottom of the window, between 32 and
@@ -59247,7 +59265,7 @@ Q.beastAttack=(f,m)=>{const id=Q.beastActive();if(!id)return 0;
  const hit=Q.beastDamage(id),maxHit=Q.beastDamage(id,MAX),period=maxHit/(Q.beastHeroDps(m)*.175*(D.BEAST_ROLES?.[id]?.support||1))*1000;
  f.beastClock=(f.beastClock||0)+(Q.act?.dur||Q.combatInterval());let damage=0;
  while(f.beastClock+1e-6>=period){f.beastClock-=period;damage+=hit;}
- if(damage){f.beastDamage=(f.beastDamage||0)+damage;Q.splat('foe',`${D.PET[id].name} ${+damage.toFixed(2)}`,'hit beast-hit',240);if(!Q.sim.on)Q.emit('beaststrike',id);}
+ if(damage){f.beastDamage=(f.beastDamage||0)+damage;Q.splat('foe',`${D.PET[id].name} +${Math.max(1,Math.round(damage))}`,'hit beast-hit',240);if(!Q.sim.on)Q.emit('beaststrike',id);}
  return damage;
 };
 const event=(kind,id,text,now=Date.now())=>{if(Q.forecasting)return;const p=ensure();p.events.push({kind,id,text,t:now});if(p.events.length>40)p.events.splice(0,p.events.length-40);if(Q.journal)Q.journal('beast',text,'paw');};
@@ -62092,6 +62110,10 @@ const homeRate = () => {
 /* the board's tracks sit under Home's step from First Steps' hand-in, when Goblin Menace is offered (owner, 19 Dec 2026,
    polish sweep; it waited for Grubnash) */
 const goalBoardUnlocked = () => S().q.first_steps?.s === 'done';
+/* the step's title always shows (owner, 22 Dec 2026); a button that would only repeat it says the act instead, so nothing is
+   said twice and the why line below has something to refer to */
+const actLabel = n => n.action === 'equip' ? 'Wear it' : n.action === 'journeytask' && n.a === 'fight' ? (/^Challenge /.test(n.title) ? 'Challenge' : 'Start fighting') :
+ ({ journeytask: 'Start', huntquest: 'Start fighting', journeytrain: 'Start fighting', journeytravel: 'Travel', projectfinish: 'Finish it', finishstarter: 'Finish it', questcontinue: 'Continue' })[n.action] || 'Show me';
 const suggestionKey = next => [next.action, next.a, next.b].join('|');
 /* Home always shows one concrete step (owner, 19 Dec 2026, polish sweep): "Something else" swaps between the road's
    step and the town's restoration, never to nothing; the choice is saved in S.homeAlt */
@@ -62154,8 +62176,7 @@ const homeGlance = () => {
  /* a checklist step (boss_checklist.js): its first open item is the main action, then Skip; the list sits in the card */
  const todo = next.checklist && next.checklist.items.find(i => !i.done && i.action);
  const button = next.checklist ? `${todo ? `<button class="btn primary" data-do="${todo.action.do}" data-a="${esc(todo.action.a)}">${esc(todo.key === 'armour' || todo.key === 'ability' ? todo.label : todo.action.text)}</button>` : ''}<button class="btn" data-do="bossprepskip" data-a="${esc(next.a || '')}">Skip checks</button>`
-   : `<button class="btn primary" data-do="${next.action}" data-a="${esc(next.a || '')}" data-b="${esc(next.b || '')}">${next.action === 'qstart' ? DQ.acceptLabel(next.a) /* every acceptance says Accept quest (27 Nov 2026 audit) */ : esc(next.action === 'qclaim' ? 'Claim reward' : next.label || next.title)}</button>`;
- const buttonText = (() => { const t = document.createElement('template'); t.innerHTML = button; const b = t.content.querySelector('.btn.primary'); return b ? b.textContent.trim() : ''; })();
+   : `<button class="btn primary" data-do="${next.action}" data-a="${esc(next.a || '')}" data-b="${esc(next.b || '')}">${next.action === 'qstart' ? DQ.acceptLabel(next.a) /* every acceptance says Accept quest (27 Nov 2026 audit) */ : esc(next.action === 'qclaim' ? 'Claim reward' : next.label && next.label !== next.title ? next.label : project ? next.title : actLabel(next))}</button>`;
  const count = S().inbox?.length || 0;
  const local = (town.id !== 'willowbrook' || S().q.goblin_menace?.s === 'done') && Q.closestRestoration();
  /* decisions waiting: one sign on Home that opens the first (Q.homeDecisionsHtml) */
@@ -62171,9 +62192,7 @@ const homeGlance = () => {
   <div class="home-pins${board ? ' is-board' : ''}">
   <section class="panel journey home-next${board ? ' is-board' : ''}" data-home-unit="goal">
   ${board ? '<div class="home-sugg">' : ''}
-  ${show ? `<span class="home-k">Next step</span>${(() => { const head = goal?.name || next.title || 'Your next step';
-    /* nothing said twice (owner, 6 Dec 2026): a heading the button already reads is left out, and the why line leads */
-    return head === buttonText ? '' : `<h2>${esc(head)}</h2>`; })()}${next.detail ? `<p class="home-why">${esc(next.detail)}</p>` : ''}
+  ${show ? `<span class="home-k">Next step</span><h2>${esc(goal?.name || next.title || 'Your next step')}</h2>${next.detail ? `<p class="home-why">${esc(next.detail)}</p>` : ''}
   ${goal && next.action !== 'qstart' /* a quest not yet accepted has no progress to show (polish run, 12 Dec 2026) */ ? `<span>${esc(goal.label)} <b>${goal.have} / ${goal.need}</b></span><progress value="${goal.have}" max="${goal.need}" aria-label="${esc(goal.label)}"></progress>` : ''}
   ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
   ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(' · ')}</span>` : ''}` : ''}
@@ -62220,7 +62239,7 @@ Q.on('ui', () => {
   return;
  }
  lastHomeHtml = html;
- if (replacement?.outerHTML !== goal.outerHTML) goal.replaceWith(replacement);
+ if (replacement?.outerHTML !== goal.outerHTML) { goal.replaceWith(replacement); Q.journalLayout?.ribbon(); /* the new title keeps the page's ribbon */ }
 });
 U.V.activity = () => activity0() + `<section class="home-activity-details" aria-label="Goals and opportunities">${home0()}</section>`;
 // The chapter's primary route is labelled; small ingredient/source shortcuts remain icon-first.
@@ -72542,7 +72561,7 @@ const orderCard = sk => { const r = Q.depthOrderInfo(sk); if (!r) return ''; con
     <span class="nb-t"><small class="nb-who">${ico(sk)}${esc(o.giver)} · ${esc(D.SK[sk].name)}</small><b>Wants ${esc(r.what)}</b><span class="nb-prog"><span class="bar"><i style="width:${Math.round(100 * r.have / o.n)}%"></i></span><span class="mono">${Q.fmt(r.have)} / ${Q.fmt(o.n)}</span></span></span>
     <span class="nb-pic">${pic}</span>
     <span class="nb-act"><span class="nb-pay">${UI.money(o.coins)}<small>${Q.fmt(o.xp)} XP</small></span><button class="btn ${r.ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${r.ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button>${swap}</span></article>`; };
-const champCard = m => { const done = Q.champBeaten(m.id), area = (D.AREAS || []).find(a => a.id === m.champ.area);
+const champCard = m => { const done = Q.champBeaten(m.id), area = Object.values(D.AREAS || {}).flat().find(a => a.id === m.champ.area);
   return `<article class="nb-champ ${done ? 'done' : ''}"><span class="nb-art">${Q.monSprite(m, 64)}</span><span class="nb-t"><b>${esc(m.name)}</b><small>${esc(area ? `${area.name} · ${D.TOWN[m.town].name}` : D.TOWN[m.town].name)} · Level ${m.cl}</small><small>${esc(m.champ.line)}</small></span>
     ${done ? `<span class="tag ok">✓ Beaten</span>` : `<button class="btn nb-route" data-do="boardfight" data-a="${m.id}">${ico('attack')}Find it</button>`}</article>`; };
 const challengeCard = m => { const done = beaten(m), ok = Q.combatLvl() >= m.mini.req, here = m.town === S().town;

@@ -703,10 +703,6 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .packchip{display:flex;align-items:center;gap:5px;height:34px;padding:0 10px;border-radius:17px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-size:var(--fs-tag);transition:border-color var(--t-base) var(--ease-settle)}
 .packchip:hover{border-color:var(--brass)}.packchip .ic{width:18px;height:18px}
 .packchip.near{border-color:#e5b04a;color:#e5b04a}.packchip.full{border-color:#e2574c;color:#ff9b90;background:rgba(226,87,76,.12)}
-.packbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;border:1px solid #e2574c;border-radius:12px;background:rgba(226,87,76,.1)}
-.pk-ic{color:#ff9b90;display:grid;place-items:center}.pk-ic .ic{width:32px;height:32px}
-.pk-t{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px}.pk-t small{color:var(--dim);line-height:var(--lh-body)}
-.pk-b{display:flex;gap:6px;flex-wrap:wrap}
 /* The queue arrow only reacts while it is actually visible (hover), so stray clicks never queue things */
 .qadd{pointer-events:none}.card:hover .qadd{pointer-events:auto}
 @media (hover:none){.qadd{pointer-events:auto}}
@@ -873,7 +869,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .pinchip{padding:4px 12px}
 
 /* No empty slots in the page column, and a calmer top of page */
-#packwarn:empty,#subnav:empty{display:none}
+#subnav:empty{display:none}
 .shophead>div:first-child{display:flex;flex-direction:column}
 
 /* ---------- Legibility: the pixel face stays for the logo and big numerals; headings and names use the clear body face ---------- */
@@ -2222,7 +2218,7 @@ html:is(.short,.rail-tight){
   #app{height:var(--vh100,100dvh);min-height:0!important;box-sizing:border-box;padding-bottom:14px!important}
   #app>main{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}
   #app #hud{position:relative!important;top:0!important;flex:none}
-  #app>main>:is(#pagebar,#packwarn){flex:none}
+  #app>main>#pagebar{flex:none}
   #app>main>#view{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;padding-right:2px}
   #app>main>#view:has(> .qlayout){overflow:hidden;display:flex;flex-direction:column}
   #view>.qlayout{flex:1 1 auto;min-height:0;align-items:stretch}
@@ -5446,13 +5442,18 @@ html.short .ranch-side{gap:8px!important}html.short .ranch-side>.panel{padding-b
   /* hit numbers over the head, whatever the fighter's height */
   #view .combat-d .encounter-arena>.side>.splats{top:auto!important;bottom:calc(32px * var(--k) + 8px);height:70px}
   #view .combat-d .encounter-arena>.side:has(img.px-big)>.splats{bottom:calc(64px * var(--k) - 24px)}
-  #view .combat-d .encounter-arena .splat{width:auto!important;height:auto!important;margin-left:0!important;translate:-50% 0;border-radius:0!important;background:none!important;display:block;white-space:nowrap;font:var(--fw-regular) calc(7px * var(--k) + 6px)/1 'Silkscreen',var(--f-mono)!important;color:#ffd84a;text-shadow:2px 0 0 #1a0806,-2px 0 0 #1a0806,0 2px 0 #1a0806,0 -2px 0 #1a0806,2px 2px 0 #1a0806,-2px 2px 0 #1a0806,2px -2px 0 #1a0806,-2px -2px 0 #1a0806,0 5px 0 rgba(0,0,0,.45)}
+  /* numbers and call-outs are bold Rubik in an ink outline, like every other floating line; a call-out in words is small, so
+     it never runs across the stage (owner, 22 Dec 2026) */
+  #view .combat-d .encounter-arena .splat{width:auto!important;height:auto!important;margin-left:0!important;translate:-50% 0;border-radius:0!important;background:none!important;display:block;white-space:nowrap;font:var(--fw-strong) calc(5px * var(--k) + 8px)/1 var(--f-body)!important;color:#ffd84a;text-shadow:var(--glyph-ring)}
   #view .combat-d .encounter-arena #sp-you .splat.hit{color:#ff5a46}
-  #view .combat-d .encounter-arena .splat.miss,#view .combat-d .encounter-arena .splat.resist{color:#a8bcd8;font-size:calc(5px * var(--k) + 6px)!important}
+  #view .combat-d .encounter-arena .splat.miss,#view .combat-d .encounter-arena .splat.resist{color:#a8bcd8;font-size:calc(4px * var(--k) + 6px)!important}
   #view .combat-d .encounter-arena .splat.heal{color:#7cf08c}
   #view .combat-d .encounter-arena .splat.poison{color:#b8e04a}
   #view .combat-d .encounter-arena .splat.weak{color:#ffb03a}
-  #view .combat-d .encounter-arena .splat.power{color:#ff8a2a;font-size:calc(9px * var(--k) + 6px)!important}
+  #view .combat-d .encounter-arena .splat.power{color:#ff8a2a;font-size:calc(7px * var(--k) + 6px)!important}
+  #view .combat-d .encounter-arena .splat small{font:inherit;font-size:.55em;color:inherit}
+  #view .combat-d .encounter-arena .splat.word{font-size:var(--fs-h3)!important;animation-name:splatWord}
+  @keyframes splatWord{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
 /* field guide index: topic names in the sentence face so "Willowbrook", "Woodcutting" and "Hunting ground" show whole
    in the narrow column (the capital pixel face clipped them) */
 #view .guide-index .gi b{font:var(--fw-regular) var(--fs-body)/var(--lh-snug) var(--f-body)!important;text-transform:none!important;letter-spacing:0!important}
@@ -6497,7 +6498,9 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 /* the backpack in the top signboard (owner, 5 Dec 2026): its count sits after the name; on desktop the old HUD chip
    goes, phones keep it */
 #topnav .tnav-pack .tnav-n{font:var(--fw-strong) var(--fs-tag)/var(--lh-tight) var(--f-body);opacity:.85;margin-left:2px}
-#topnav .tnav-pack.full .tnav-n,#topnav .tnav-pack.near .tnav-n{color:var(--bad);opacity:1}
+/* a full pack is said here and nowhere else (owner, 22 Dec 2026): an amber plate in dark ink; nearly full, amber figures */
+#topnav .tnav-pack.near .tnav-n{color:#f2c766;opacity:1}
+#hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:2px 8px;border-radius:var(--r-info);background:#e9b44c;color:#241a05;opacity:1}
 #hud .h-btns .packchip{display:none}
 
 /* Beastmastery on desktop: the help button sits at the right end of the Ranch / Capture tab row, so the taller
@@ -7533,7 +7536,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
     .hfurn .pips i,.homestats div,.hq,.hroom,.hunt-kit-item,.hunt-recent i.fail,.hunt-steps > span,.hunt-track-steps li,
     .iconb,.ingredient,.intel,.item-uses,.itm,.kit-abil,.kit-abil.empty,.kit-abil.on.idle,.kit-add,
     .lad,.letter-opt,.lo-card,.lvchip,.lvlban,.m-card,.mini-card,.mq-box,.msk,.mtitle,.mu-t,.mu-t.on,.need-tile,.note,
-    .now,.now-stop,.nt-n,.pack-plus,.packbar,.packchip,.painted-portrait,.pen,.pen.buypen,.perk,.petc,.pinbtn,.pinchip,
+    .now,.now-stop,.nt-n,.pack-plus,.packchip,.painted-portrait,.pen,.pen.buypen,.perk,.petc,.pinbtn,.pinchip,
     .pips i,.pk,.plot,.plot-act,.plot-act.none,.plot.buyplot,.proj-done-tag,.proj-line,.qadd,.qitem,.qr-face,.qrec,
     .qrv-face,.qrv-tile,.quest-face,.quest-hunt,.quest-journal-layout,.ranch-board,.ranch-shedcard,.ranch-sheet,
     .ranch-shelf,.ranch-sign,.rare-teaser,.ready-line,.region-row,.req-chip,.restoration-feedback,
@@ -7847,7 +7850,8 @@ html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!i
 :root:root #view .housebuy h2+p,:root:root #view .housebuy .phead+p{margin-top:10px!important}
 /* the compact top bar: the pack's count is a small plate at the icon's corner, not lettering over the picture */
 html.lw-1600 #hud .topnav>.tnav-pack .tnav-n{top:2px!important;right:2px!important;padding:1px 4px;border-radius:6px;background:#f6f6f3;color:#23272c;opacity:1!important}
-html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
+html.lw-1600 #hud .topnav>.tnav-pack.near .tnav-n{color:#6d4708}
+html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
 
 /* ── Pages fill the window (owner, 12 Dec 2026: "Check that there's no unnecessary blank space anywhere ... the vertical
    space is taken up where possible"; designed first at 1920 × 1080). On desktop the page's last block reaches the
@@ -8086,9 +8090,6 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
 @layer refinements{:root:root:root #view .item-uses{gap:12px!important}}
 @layer refinements{:root:root:root .tailor-piece.locked *{color:#454b51!important}}
 @layer refinements{
-:root:root:root .packbar{background:#f6f6f3!important;color:#23272c!important}
-:root:root:root .packbar .pk-t,:root:root:root .packbar .pk-t small{color:#454b51!important}
-:root:root:root .packbar .btn:not(.primary){color:#23272c!important}
 }
 /* 16 December: small desktop composition adjustments, not replacement screens. */
 @layer refinements {
