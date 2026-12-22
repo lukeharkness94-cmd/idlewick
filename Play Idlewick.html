@@ -6919,7 +6919,7 @@ html.short .ranch-side{gap:8px!important}html.short .ranch-side>.panel{padding-b
   #view .combat-d:not(.cw-idle) .encounter-arena.cx-stage{padding-top:86px!important}
   html.short #view .combat-d:not(.cw-idle) .encounter-arena.cx-stage{padding-top:60px!important}
   #view .combat-d .encounter-arena>.side{position:relative;align-self:stretch!important;display:flex!important;flex-direction:column;justify-content:flex-end;align-items:center;justify-self:stretch!important;flex:1 1 0!important;width:auto!important;min-width:0;--hud-w:min(480px,100%)}
-  #view .combat-d .encounter-arena>.side::after{content:'';position:absolute;top:-76px;left:0;width:var(--hud-w);height:64px;border-radius:var(--r-panel,4px);background:#33404d;box-shadow:inset 0 0 0 1px #5b6d7e,inset 0 2px 0 #ffffff1c;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));z-index:2;pointer-events:none}
+  #view .combat-d .encounter-arena>.side::after{content:'';position:absolute;top:-76px;left:0;width:var(--hud-w);height:64px;border-radius:var(--r-panel,4px);background:#33404d;box-shadow:inset 0 2px 0 #ffffff1c;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));z-index:2;pointer-events:none}
   #view .combat-d .encounter-arena>.side:last-child::after{left:auto;right:0}
   #view .combat-d .encounter-arena>.side>.nm{position:absolute;top:-66px;left:14px;right:auto;z-index:3;margin:0;padding:0!important;background:none!important;font:var(--fw-regular) var(--fs-label)/20px 'Silkscreen',var(--f-ui)!important;letter-spacing:0;max-width:calc(var(--hud-w) - 190px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
   #view .combat-d .encounter-arena>.side>.nm .lvchip{font:var(--fw-regular) var(--fs-meta) 'Silkscreen',var(--f-mono)!important;background:none!important;padding:0 0 0 6px!important;color:var(--brass)}
@@ -8054,7 +8054,7 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 /* the foe card on the stage (owner, 6 Dec 2026: "nice and simple ... nearer the creature itself"; slate like the frame,
    22 Dec 2026): hung under the creature's health bar, two rows: how its damage meets yours, then its speed, biggest hit
    and drops */
-#view .combat-d .encounter-arena>.side>.cw-foe{position:absolute;top:-4px;right:0;left:auto;z-index:3;width:var(--hud-w);box-sizing:border-box;display:flex!important;flex-direction:column;gap:6px;margin:0;padding:8px 10px!important;border:0;border-radius:10px;background:#3c4a59;box-shadow:inset 0 0 0 1px #5b6d7e,0 3px 0 rgba(10,16,24,.5);color:#eef2f4;
+#view .combat-d .encounter-arena>.side>.cw-foe{position:absolute;top:-4px;right:0;left:auto;z-index:3;width:var(--hud-w);box-sizing:border-box;display:flex!important;flex-direction:column;gap:6px;margin:0;padding:8px 10px!important;border:0;border-radius:10px;background:#3c4a59;box-shadow:0 3px 0 rgba(10,16,24,.5);color:#eef2f4;
   --ink:#eef2f4;--mute:#c9d4dd;--good:#a9dba4;--bad:#ffb3a6;translate:none!important}
 html.short #view .combat-d .encounter-arena>.side>.cw-foe{top:-6px;padding:6px 8px!important;gap:4px}
 #view .combat-d .encounter-arena>.side>.cw-foe .cw-ft-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
