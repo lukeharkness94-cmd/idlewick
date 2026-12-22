@@ -46,7 +46,7 @@ macOS machine and no `desktop/node_modules`):
 | 19 | Accounts cannot read each other's profile folders. | Verified (test): `tests/desktop-storage.cjs` (a second Steam ID sees no hero; path tricks and unknown keys are refused). Folder permissions (0700, files 0600) are set in code; on Windows they are Unchecked. |
 | 20 | Windows saves go to `%APPDATA%/Idlewick/saves/<64-bit Steam ID>/`. | Verified (code): `SaveStore` joins Electron's `appData` path with `Idlewick/saves/<id>`. That Electron's `appData` is `%APPDATA%` on Windows is Electron's documented behaviour; Unchecked on a real machine. |
 | 21 | macOS saves go to `~/Library/Application Support/Idlewick/saves/<64-bit Steam ID>/`. | Same as 20: Verified (code), Unchecked on a Mac. |
-| 22 | The two synchronised files are `hero.json` and `backups.json`. | Verified (test): `tests/desktop-storage.cjs` (file name and backup list); `save-store.cjs` maps only those two keys. Whether Steam synchronises them: Unchecked. |
+| 22 | The four synchronised files are `hero.json`, `previous.json` (the save before it), `backups.json` and `before-update.json` (up to two saves kept from before an update converted them). | Verified (test, 22 Dec 2026): `tests/desktop-storage.cjs` and `tests/save-safety.cjs` (file names, a damaged or empty `hero.json` opens `previous.json`, the untouched save survives an update); `save-store.cjs` maps only those four keys. Whether Steam synchronises them: Unchecked. |
 | 23 | Temporary atomic-write files are not synchronised. | Unchecked: they end in `.tmp` and are removed after each write (tested), but keeping them out of Cloud depends on the `*.json` rule below, which is not configured. |
 | 24 | Development-only `local` profiles are never in the Steam Cloud path. | Unchecked: `local` is its own folder (tested), but the Cloud path rule uses `{64BitSteamID}`, which is not configured. |
 | 25 | Browser progress moves to the desktop through the save export and import controls, never automatically. | Verified (code and test): see "The exportable save string" below. |
@@ -67,7 +67,7 @@ imports nothing; the buttons themselves are Verified (code) only.
 None of this is done, and the repository cannot do it: it needs the real App ID in Steamworks. Every line here is
 **Unchecked** until someone with Steamworks access sets it up and the two-machine test below passes.
 
-- Per-user quotas: 64 MiB and 16 files cover the two save files (each is capped at 16 MiB by `save-store.cjs`;
+- Per-user quotas: 64 MiB and 16 files cover the four save files (each is capped at 16 MiB by `save-store.cjs`;
   that cap is Verified (code)).
 - One shared cross-platform Auto-Cloud rule: root `WinAppDataRoaming`, path `Idlewick/saves/{64BitSteamID}`, pattern
   `*.json`, not recursive.

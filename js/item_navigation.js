@@ -11,6 +11,7 @@ Q.itemNavigation=id=>{
  }
  if(Object.values(D.SHOPS).some(s=>s.includes(id)))add(get,'shop','shop','shop',id,'Shop',ico('shop'));
  if(!Q.exclusiveLoot(id)&&(Object.values(D.TOWN_RARE_GEAR).some(s=>s.includes(id))||Object.values(D.TOWN_SPECIALS).some(s=>s.includes(id))))add(get,'rare','shop','rare',id,'Rare wares',ico('shop'));
+ if(Q.keptTownOf(id))add(get,'rare','shop','rare',id,'Rare wares',ico('shop'));
  for(const m of D.MONLIST)if((!m.hl||m.ground)&&(m.first===id||m.drops?.some(d=>d[0]===id))){/* animals off the one hunting ground (26 Nov 2026) are no source */
   const known=(Q.S.beast.kills[m.id]||0)>0,group=m.boss?'boss':m.tower?'tower':'creature';
   add(get,group,'combat','creature',m.id,known?m.name:(m.boss?'Boss reward':'Creature drop'),known?Q.monSprite(m,32):ico(m.boss?'trophy':'paw'));
@@ -55,6 +56,7 @@ U.DO.itemnav=(id,index)=>{
  if(r.kind==='recovery')return U.DO.shoprecovery();
  if(r.kind==='shop'){const towns=Object.keys(D.SHOPS).filter(t=>D.SHOPS[t].includes(id));U.routeSource={kind:'shop',page:'shop',item:id,town:towns.includes(Q.S.town)?Q.S.town:towns[0]};U.skillCommissionSelected=null;U.shopSeedsOnly=false;U.shopTab='buy';U.shopSelected.buy=id;U.routeShopItem=id;return U.view==='shop'?U.render(false):Q.go('shop');}
  if(r.kind==='sell'){U.shopTab='sell';U.shopSelected.sell=id;return U.view==='shop'?U.render(false):Q.go('shop');}
+ const kept=r.kind==='rare'&&Q.keptTownOf(id);if(kept){if(kept.town!==Q.S.town){U.tab.mapTown=kept.town;return Q.go('map');}U.shopTab='rare';U.tab.rareChoice='kept:'+kept.key;return U.view==='shop'?U.render(false):Q.go('shop');}
  if(r.kind==='rare'){const towns=Object.keys(D.TOWN_RARE_GEAR).filter(t=>(D.TOWN_RARE_GEAR[t]||[]).includes(id)||(D.TOWN_SPECIALS[t]||[]).includes(id));if(!towns.includes(Q.S.town)){U.tab.mapTown=towns[0];return Q.go('map');}U.shopTab='rare';U.tab.rareChoice=(Object.values(D.TOWN_RARE_GEAR).some(s=>s.includes(id))?'gear:':'mat:')+id;return U.view==='shop'?U.render(false):Q.go('shop');}
  if(r.kind==='research'){U.tab.researchChoice=r.target;return Q.go('research');}
  if(r.kind==='tower'){if(r.target===Q.S.town)return Q.go('tower');U.tab.mapTown=r.target;return Q.go('map');}

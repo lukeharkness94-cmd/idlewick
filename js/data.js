@@ -661,7 +661,7 @@ D.QUESTS = [
     [{ ev: 'boss', key: 'zephyrion', n: 1, label: 'Defeat Zephyrion the Storm Roc' }], { xp: { melee: 400000, defence: 200000 }, coins: 80000 }),
   Q('crownfall', 'hollow', 'Crownfall', 'The Last Herald', 88, 'storm_breaker', 'The Hollow King keeps the missing bells in his flooded throne room, behind his void knights. You need combat level 97 for the King. People are waiting to hear them.',
     [{ ev: 'kill', key: 'voidknight', n: 20, label: 'Defeat 20 void knights' }, { ev: 'boss', key: 'hollowking', n: 1, label: 'Defeat the Hollow King' }], { xp: { melee: 800000, defence: 400000, hitpoints: 200000 }, coins: 250000 }),
-  Q('wyrm_slayer', 'emberfall', 'Wyrmslayer', 'Warden Ignis', 75, 'drakehide_deal', 'Pyrrhax has burned our homes, stores and banners. He turned up the week after we wouldn’t sell our bells. People deserve more than clearing up after a dragon. You need combat level 85. I can replace a banner. Not you.',
+  Q('wyrm_slayer', 'emberfall', 'Wyrmslayer', 'Warden Ignis', 75, 'drakehide_deal', 'Pyrrhax has burned our homes, stores and banners. He turned up the week after we wouldn’t sell our bells. People deserve more than clearing up after a dragon. You need combat level 80. I can replace a banner. Not you.',
     [{ ev: 'boss', key: 'pyrrhax', n: 1, label: 'Defeat Pyrrhax the Ember Wyrm' }], { xp: { melee: 200000, defence: 100000, hitpoints: 60000 }, coins: 40000 }),
 ];
 /* ---------- Main quests: each one teaches a new skill ---------- */

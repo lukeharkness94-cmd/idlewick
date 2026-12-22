@@ -3,6 +3,11 @@
 const DQ = window.DQ, D = DQ.data, { clamp } = DQ;
 const SAVE_KEY = 'dashboard-quest-save-v2';
 const RECOVERY_KEY = SAVE_KEY + '-previous';
+/* The save's revision: raise it by one in any change that converts older saves (a renamed item, a folded layer, a removed
+   system). The first time a save of another revision is opened, its untouched text is kept under UPDATE_KEY before
+   anything is converted; the rolling backups (js/polish.js) never push it out. A save from before revisions has none. */
+const UPDATE_KEY = 'dashboard-quest-before-update', UPDATE_KEEP = 2;
+DQ.SAVE_REV = 1;
 // Steam desktop supplies durable, account-scoped files through a narrow bridge.
 // Browser builds retain their existing save key and localStorage behavior.
 const store = DQ.storage = window.idlewickDesktop?.storage || {
@@ -22,7 +27,7 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
   D.rescaleFoes && D.rescaleFoes();
   const xp = {}; D.SKILLS.forEach(s => xp[s.id] = 0); xp.hitpoints = D.XPF[10];
   return {
-    restorationVersion: 1, legacyRestoration: {},
+    rev: DQ.SAVE_REV, restorationVersion: 1, legacyRestoration: {},
     journey: 'boss', projects: {}, projectGiven: {}, minis: {}, pinnedProject: null, homeDismissedSuggestion: '', noticeBadges: {},
     v: 2, name, look: look || { skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright', style: 'sides', gender: 'n' },
     created: Date.now(), lastSeen: Date.now(), playtime: 0, awayMs: 0, awayEff: 0, tele: { adv: {}, skill: {}, first: {}, away: [], sessions: 0 }, seenTabs: {}, disc: {}, lastAway: null, exportedAt: 0, snoozeBk: 0, title: null, research: { done: {}, active: [] },
@@ -199,6 +204,7 @@ function candidateState(o) {
   DQ.reconcileMainQuests?.(result);
   /* modules that keep records in shared lists (e.g. waiting world events in inbox) check their own rows */
   for (const check of DQ.saveChecks || []) check(result);
+  result.rev = DQ.SAVE_REV;
   return result;
 }
 /* Combat level of any state (the same formula as DQ.combatLvl, which reads the live hero) */
@@ -231,26 +237,39 @@ function cleanBell(st) {
   st.bell = (Array.isArray(st.bell) ? st.bell : []).filter(record).map(r => DQ.bellRecord(r, r.t, r.silent)).filter(Boolean).slice(0, DQ.BELL_CAP);
 }
 DQ.validateSave = candidateState;
-DQ.hasSave = () => { try { return !!store.getItem(SAVE_KEY); } catch (e) { return false; } };
+DQ.hasSave = () => { try { return (store.getItem(SAVE_KEY) ?? null) !== null; } catch (e) { return false; } };
+/* the saves kept from before an update, newest first: [{ t, rev, hero, name, data }], data the save's own text */
+DQ.savesBeforeUpdate = () => { try { const L = JSON.parse(store.getItem(UPDATE_KEY)); return (Array.isArray(L) ? L : []).filter(b => record(b) && typeof b.data === 'string'); } catch (e) { return []; } };
+/* keeps a save of another revision exactly as it was read. Never stops the game from opening: a full disk or browser
+   store keeps the newest one only, or none. */
+const keepBeforeUpdate = raw => {
+  let o; try { o = JSON.parse(raw); } catch (e) { return; }
+  if (!record(o) || o.v !== 2 || o.rev === DQ.SAVE_REV) return;
+  const L = DQ.savesBeforeUpdate(); if (L.some(b => b.data === raw)) return;
+  let hero = 1; try { const xp = Object.values(o.xp || {}).reduce((a, n) => a + (+n || 0), 0) + (+o.xpLegacy || 0) - D.XPF[10]; while (hero < 99 && xp >= D.advReq(hero + 1)) hero++; } catch (e) {}
+  const row = { t: Number.isFinite(o.lastSeen) && o.lastSeen > 0 ? o.lastSeen : Date.now(), rev: Number.isFinite(o.rev) ? o.rev : 0, hero, name: typeof o.name === 'string' ? o.name : 'Hero', data: raw };
+  for (const keep of [[row, ...L].slice(0, UPDATE_KEEP), [row]]) try { store.setItem(UPDATE_KEY, JSON.stringify(keep)); return; } catch (e) {}
+};
 DQ.load = () => {
   let raw;
   try {
-    raw = store.getItem(SAVE_KEY); if (!raw) return false;
+    raw = store.getItem(SAVE_KEY); if ((raw ?? null) === null) return false; /* an empty file is a damaged save, not a missing one */
+    keepBeforeUpdate(raw);
     const next = candidateState(JSON.parse(raw));
     DQ.S = next; observedSave = raw; return true;
   } catch (e) {
-    if (!window.idlewickDesktop) {
-      try {
-        const previous = store.getItem(RECOVERY_KEY);
-        if (previous) {
-          DQ.S = candidateState(JSON.parse(previous));
-          observedSave = raw;
-          recoveredSave = true;
-          DQ.saveHealth = 'Opened the previous verified save.';
-          return true;
-        }
-      } catch (backupError) {}
-    }
+    /* the same in the browser and on the desktop: a save that can't be opened gives way to the one written before it */
+    try {
+      const previous = store.getItem(RECOVERY_KEY);
+      if (previous) {
+        keepBeforeUpdate(previous);
+        DQ.S = candidateState(JSON.parse(previous));
+        observedSave = raw;
+        recoveredSave = true;
+        DQ.saveHealth = 'Opened the previous verified save.';
+        return true;
+      }
+    } catch (backupError) {}
     DQ.saveHealth = 'The saved hero could not be loaded. Keep a copy before starting again.';
     return false;
   }
@@ -295,10 +314,11 @@ DQ.saveLocation = () => window.idlewickDesktop?.storage ? 'desktop' : window.sel
 let observedSave, recoveredSave = false;
 try { observedSave = store.getItem(SAVE_KEY); } catch (e) {}
 const writeSave = (current, next) => {
-  if (current && !recoveredSave && !window.idlewickDesktop) {
+  if (current && !recoveredSave) {
     try { store.setItem(RECOVERY_KEY, current); } catch (error) {
-      // The browser commits each key atomically. A full recovery slot should not prevent saving.
-      if (error?.name !== 'QuotaExceededError') throw error;
+      // Each key or file is written whole. A full recovery slot should not prevent saving; on the desktop the bridge
+      // gives every failure the same plain error, and the save itself is written and checked just below.
+      if (!window.idlewickDesktop && error?.name !== 'QuotaExceededError') throw error;
     }
   }
   store.setItem(SAVE_KEY, next);
@@ -324,7 +344,7 @@ DQ.save = () => {
   }
 };
 window.idlewickDesktop?.onBeforeClose?.(() => !DQ.started || DQ.save());
-DQ.eraseSave = () => { try { if (!window.idlewickDesktop) store.removeItem(RECOVERY_KEY); store.removeItem(SAVE_KEY); observedSave = null; recoveredSave = false; } catch (e) {} };
+DQ.eraseSave = () => { try { store.removeItem(RECOVERY_KEY); store.removeItem(SAVE_KEY); observedSave = null; recoveredSave = false; } catch (e) {} };
 DQ.exportSave = () => btoa(unescape(encodeURIComponent(JSON.stringify(DQ.S))));
 DQ.importSave = text => {
   try {

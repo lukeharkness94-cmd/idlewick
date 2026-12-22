@@ -1,5 +1,5 @@
 /* Infused gear (owner, 29 Nov 2026: "go with your picks"; the audit found every crafted weapon and armour stopped at
-   wear level 60 while bosses ask for combat 85 to 97). Two tiers past astral, made at the enchanting table because the
+   wear level 60 while bosses ask for combat 80 to 97). Two tiers past astral, made at the enchanting table because the
    Smithing ladder is full at the top (astral already takes Smithing 92 to 99, and no two recipes in a ladder may share
    a level):
      Voidsteel (wear 75): an astral piece infused with voidstone and runes, Enchanting 75 to 84

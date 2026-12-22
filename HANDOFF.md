@@ -119,6 +119,15 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 22 Dec (the programme, steps 0 and 1) — `docs/programme-2026-12-22.md` is the approved plan, one step at a time: each
+  step is built, reported and then waits for the owner. **The owner says when anything is pushed**, the branch included,
+  which overrides AGENTS.md's merge early for this work. **Step 0** (save protection): the untouched save is kept from
+  before an update that converts it (`DQ.SAVE_REV`, js/state.js; raise it by one in any such change), the desktop opens
+  the previous save when the current one is damaged, and `tests/save-safety.cjs` opens nine sample heroes
+  (`tests/heroes-harness.cjs`). **Step 1** (rule breaks): paid offers stay open (`js/kept_offers.js`), Mother Silt's
+  Ledger shows both rewards and sells the other later, the Warden's greathelm grows with Defence
+  (`js/ledger_rewards.js`; docs/combat-balance.md has the boss table), Wyrmslayer says 80 (`tests/rule-breaks.cjs`).
+  **Next: step 2** (the return moment, one home per hub, gold for act now, the Ranch tidy), not started.
 - 22 Dec (second polish sweep) — `docs/polish-sweep-2026-12-22.md` holds the findings and the owner's twelve answers, in five
   steps. **Step 1 is built** (the bugs and the Full tag): the Wanted tab draws with champions on it; fight call-outs have
   their own places (`placeSplat`, js/ui_pages.js); a full pack is said once, by an amber Full in the top bar, and the bar

@@ -15,9 +15,11 @@ const STUB = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive
 const stub = () => STUB;
 const observer = function () { return { observe() {}, unobserve() {}, disconnect() {} }; };
 
-function loadPage(compiled, skip) {
+/* opts.store: a Map standing in for the browser's storage (kept between loads, as a reopened game would find it);
+   opts.desktop: the desktop bridge's storage, { getItem, setItem, removeItem } (desktop/save-store.cjs) */
+function loadPage(compiled, skip, opts = {}) {
   let seed = 7; const math = Object.create(Math); math.random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  const store = new Map([['idlewick.fine', '0']]), quiet = { log() {}, warn() {}, error() {}, info() {}, debug() {} };
+  const store = opts.store || new Map(); store.set('idlewick.fine', '0'); const quiet = { log() {}, warn() {}, error() {}, info() {}, debug() {} };
   const ctx = { console: quiet, Math: math, Date, JSON, performance: { now: () => 0 }, setTimeout: () => 0, setInterval: () => 0, clearTimeout() {}, clearInterval() {},
     requestAnimationFrame: () => 0, cancelAnimationFrame() {}, getComputedStyle: () => stub(), addEventListener() {}, removeEventListener() {}, dispatchEvent() {},
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }), innerWidth: 1920, innerHeight: 1080, devicePixelRatio: 1,
@@ -27,6 +29,7 @@ function loadPage(compiled, skip) {
     Image: function () { return stub(); }, HTMLElement: function () {}, Element: function () {}, Node: function () {}, CustomEvent: function () {}, Event: function () {},
     MutationObserver: observer, IntersectionObserver: observer, ResizeObserver: observer, URLSearchParams, TextEncoder, TextDecoder, structuredClone, queueMicrotask };
   ctx.document = new Proxy(stub(), { get: (t, k) => k === 'fonts' ? { ready: Promise.resolve(), load: () => Promise.resolve() } : k === 'readyState' ? 'loading' : t[k] });
+  if (opts.desktop) ctx.idlewickDesktop = { storage: opts.desktop };
   ctx.window = ctx.self = ctx.globalThis = ctx; vm.createContext(ctx);
   /* as in a browser, a script that throws stops itself and the page carries on with the next */
   const loadErrors = [];

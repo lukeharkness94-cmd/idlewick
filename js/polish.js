@@ -39,9 +39,12 @@ DQ.backup = reason => {
     DQ.storage.setItem(BK_KEY, JSON.stringify(L)); return true;
   } catch (e) { try { const L = readBk().slice(0, 1); DQ.storage.setItem(BK_KEY, JSON.stringify(L)); } catch (e2) {} return false; }
 };
-DQ.backups = () => readBk().map(b => ({ t: b.t, reason: b.reason, hero: b.hero, name: b.name }));
+/* the earlier saves, newest first: the three rolling ones and those kept from before an update (js/state.js), which the
+   rolling ones never push out */
+const allBk = () => [...readBk(), ...(DQ.savesBeforeUpdate ? DQ.savesBeforeUpdate() : []).map(b => ({ ...b, reason: 'before update' }))].sort((a, b) => b.t - a.t);
+DQ.backups = () => allBk().map(b => ({ t: b.t, reason: b.reason, hero: b.hero, name: b.name }));
 DQ.restoreBackup = i => {
-  const b = readBk()[i]; if (!b) return false;
+  const b = allBk()[i]; if (!b) return false;
   DQ.backup('before restore');
   try { const o = DQ.validateSave(JSON.parse(b.data)); if (!DQ.importSave(btoa(unescape(encodeURIComponent(JSON.stringify(o)))))) return false; } catch (e) { return false; }
   return true;
@@ -82,7 +85,7 @@ Object.assign(UI.DO, {
   devtog: () => { const st = S().settings; st.dev = !st.dev; UI.render(false); },
   dlsave: () => DQ.downloadSave(),
   ulsave: () => { const f = $('#impfile'); if (f) f.click(); },
-  bkrestore: a => DQ.modal({ title: 'Restore this backup?', body: '<p>This replaces your current game with the backup. Your current game is saved as a backup first, so you can switch back.</p>', actions: [{ label: 'Restore', primary: true, fn: () => { if (DQ.restoreBackup(+a)) { DQ.act = null; DQ.S = null; location.reload(); } } }, { label: 'Cancel' }] }),
+  bkrestore: a => DQ.modal({ title: 'Restore this backup?', body: '<p>This replaces your current game with the backup. Your current game is saved as a backup first, so you can switch back.</p>', actions: [{ label: 'Restore', primary: true, fn: () => { if (DQ.restoreBackup(+a)) { DQ.act = null; DQ.S = null; location.reload(); } else DQ.toast('That save could not be opened. Nothing has changed.', true); } }, { label: 'Cancel' }] }),
   awaydismiss: () => { if (S().lastAway) S().lastAway.gone = true; UI.render(false); },
   bklater: () => { S().snoozeBk = Date.now() + 3 * 864e5; UI.render(false); },
   guideoff: () => { S().seenTabs.guideOff = 1; UI.render(false); },

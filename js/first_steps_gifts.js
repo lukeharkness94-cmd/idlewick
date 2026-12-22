@@ -2,14 +2,16 @@
    teach two different jobs; each now ends with something kept. Mabel's kitchen route: her apron (Cooking XP +5%) and
    her fish stew (a hidden recipe: three cooked shrimp in one bowl). Wren's timber route: her hand axe (Woodcutting 5%
    faster). Both are shown in full on the choice. They are things kept (S.fork), not pack items, so they cannot be sold
-   or lost. From Mossbarrow the one you did not choose is offered once in Decisions waiting for 2,500 coins. A hero who
-   finished First Steps before this rule gets their route's gift on load. Nothing here runs in a forecast. */
+   or lost. From Mossbarrow the one you did not choose is offered in Decisions waiting for 2,500 coins; Not now leaves it on
+   Mossbarrow's Rare wares shelf until you buy it (owner, 22 Dec 2026; js/kept_offers.js), and a hero who once said No
+   thanks is asked again. A hero who finished First Steps before this rule gets their route's gift on load. Nothing here
+   runs in a forecast. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui || (Q.ui = {}), S = () => Q.S, { esc } = Q;
 D.FORK_GIFTS = {
-  kitchen: { id: 'apron', name: 'Mabel’s apron', giver: 'Mabel the Cook', skill: 'cooking', xp: .05, recipe: 'mabels_stew',
+  kitchen: { id: 'apron', art: 'mabels_apron', name: 'Mabel’s apron', giver: 'Mabel the Cook', skill: 'cooking', xp: .05, recipe: 'mabels_stew',
     text: 'Cooking XP +5%', also: 'Mabel’s fish stew recipe', line: 'It has been washed so often the stripes are a rumour.' },
-  timber: { id: 'axe', name: 'Wren’s hand axe', giver: 'Elder Wren', skill: 'woodcutting', speed: .05,
+  timber: { id: 'axe', art: 'wrens_hand_axe', name: 'Wren’s hand axe', giver: 'Elder Wren', skill: 'woodcutting', speed: .05,
     text: 'Woodcutting 5% faster', line: 'Small, old and sharper than it has any right to be.' }
 };
 D.FORK_PRICE = 2500; D.FORK_TOWN = 'mossbarrow';
@@ -29,28 +31,20 @@ const routeOf = st => { const r = st.q && st.q.first_steps; return r && r.s === 
     if (id === 'first_steps' && was === 'ready' && S().q[id] && S().q[id].s === 'done' && !Q.forecasting) { const g = G[routeOf(S())];
       if (g && !Q.forkHas(g.id)) { grant(g); Q.log && Q.log(`${g.giver} gives you ${g.name}: ${g.text}${g.also ? ', and ' + g.also : ''}.`, 'good'); Q.save && Q.save(); } }
     return out; }; }
-/* the other one, from the second town: one row in Decisions waiting, bought through the inbox's atomic resolver */
-const other = () => { const mine = G[routeOf(S())]; return mine ? Object.values(G).find(g => g !== mine) : null; };
-const ROW = 'forkgift';
-const offer = () => { const s = S(); if (!s || Q.forecasting || (Q.sim && Q.sim.on)) return; const g = other(); if (!g || Q.forkHas(g.id) || Z().declined || !Q.townUnlocked(D.FORK_TOWN)) return;
-  const L = s.inbox || (s.inbox = []); if (L.some(e => e && e.id === ROW)) return;
-  L.push({ id: ROW, type: 'forkgift', at: Date.now(), title: `${g.giver} has something for you`, ic: 'quest', col: '#f3d58a',
-    text: `${g.name}: ${g.text}${g.also ? ', and ' + g.also : ''}. You helped the other one first, so this one is not free, but it is yours if you want it.`,
-    opts: [['buy', `Buy for ${Number(D.FORK_PRICE).toLocaleString('en-GB')} coins`, `${g.text}${g.also ? ' · ' + g.also : ''}`], ['no', 'No thanks', 'The offer ends']] });
-  Q.emit && Q.emit('inbox'); };
-Q.forkOffer = offer;
-(Q.inboxKinds = Q.inboxKinds || {}).forkgift = { resolve: (e, opt) => { const g = other(); if (!g) return 'Already settled.';
-  if (opt === 'no') { Z().declined = true; return `${g.giver} shrugs. No hard feelings.`; }
-  if (Q.forkHas(g.id)) return 'Already yours.';
-  if (S().coins < D.FORK_PRICE) return null;
-  S().coins -= D.FORK_PRICE; grant(g); return `${g.giver} hands it over: ${g.name}. ${g.text}.`; } };
-Q.on && Q.on('ui', offer);
-/* saves: only known gifts; an older hero who finished First Steps keeps their route's gift; a stale row goes */
+/* the other one, from the second town: asked in Decisions waiting, then kept on Mossbarrow's shelf (js/kept_offers.js) */
+const other = st => { const mine = G[routeOf(st)]; const g = mine && Object.values(G).find(x => x !== mine); return g && !(st.fork && st.fork[g.id]) ? g : null; };
+const does = g => `${g.text}${g.also ? ', and ' + g.also : ''}`;
+Q.keptOffer({ key: 'forkgift', town: D.FORK_TOWN, price: D.FORK_PRICE,
+  left: st => { const g = other(st); return g && { id: g.id, name: g.name, giver: g.giver, text: does(g), art: g.art }; },
+  row: x => ({ title: `${x.giver} has something for you`, text: `You helped the other one first, so ${x.name} is not free, but it is yours if you want it.` }),
+  buy: x => { const g = byId[x.id]; grant(g); return `${g.giver} hands it over: ${g.name}. ${g.text}.`; } });
+Q.forkOffer = () => Q.keptAsk('forkgift');
+/* saves: only known gifts; an older hero who finished First Steps keeps their route's gift; the old "No thanks" flag
+   (declined) is dropped, so the offer is asked again */
 (Q.saveChecks = Q.saveChecks || []).push(st => { if (!st) return; const f = st.fork && typeof st.fork === 'object' && !Array.isArray(st.fork) ? st.fork : (st.fork = {});
-  for (const k of Object.keys(f)) if (!(byId[k] || k === 'declined')) delete f[k]; else f[k] = !!f[k];
+  for (const k of Object.keys(f)) if (!byId[k]) delete f[k]; else f[k] = !!f[k];
   const g = G[routeOf(st)]; if (g && !f[g.id]) grant(g, st);
-  for (const x of Object.values(G)) if (f[x.id]) learn(x, st);
-  if (Array.isArray(st.inbox)) st.inbox = st.inbox.filter(e => !e || e.type !== 'forkgift' || (e.id === ROW && Array.isArray(e.opts) && !Object.values(G).every(x => f[x.id]) && !f.declined)); });
+  for (const x of Object.values(G)) if (f[x.id]) learn(x, st); });
 /* the choice shows both rewards in full */
 Q.forkRewardHtml = route => { const g = G[route]; return g ? `<small class="fork-gift">Keeps: <b>${esc(g.name)}</b> (${esc(g.text)})${g.also ? ` and ${esc(g.also)}` : ''}</small>` : ''; };
 /* the gift shows on its skill's page, beside the method */

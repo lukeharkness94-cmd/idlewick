@@ -1,0 +1,33 @@
+/* Sample heroes for save tests (22 Dec 2026): one at each stretch of the game, as plain saves of an older revision, so
+   every change that converts a save proves nothing earned is lost. Each stage of the programme adds what it converts.
+     const { heroes } = require('./heroes-harness.cjs'); heroes(Q) -> [{ name, save }]
+   Not a test of its own (the runner skips files named *harness*). */
+const copy = o => JSON.parse(JSON.stringify(o));
+function heroes(Q) {
+  const D = Q.data, out = [];
+  const make = (name, lvl, towns, fill) => {
+    const s = Q.newState('Sample ' + name); delete s.rev; s.created = 1; s.lastSeen = 1764000000000;
+    for (const k of D.SKILLS) { s.xp[k.id] = Math.max(s.xp[k.id] || 0, D.XPF[Math.max(k.id === 'hitpoints' ? 10 : 1, lvl)] || 0); if (lvl > 1) s.unlocked[k.id] = true; }
+    s.atkXp = D.XPF[lvl] || 0; s.unlockRules = 2; s.towns = {};
+    D.TOWNS.slice(0, towns).forEach((t, i) => { s.towns[t.id] = { visited: true, boss: i < towns - 1 }; }); s.town = D.TOWNS[towns - 1].id;
+    if (fill) fill(s); out.push({ name, save: copy(s) }); };
+  const done = (s, ...ids) => ids.forEach(id => { const q = D.QM[id]; if (!q) throw Error('no quest ' + id); s.q[id] = { s: 'done', p: q.obj.map(o => o.n) }; });
+  const route = (s, r) => { done(s, 'first_steps'); s.q.first_steps.openingRoute = r; s.choices = { ...s.choices, openingPriority: r }; };
+  const BELLS = ['bl_silence', 'bl_road', 'bl_ledger', 'bl_orrin', 'bl_tide'];
+  make('new', 1, 1);
+  make('combat 5, kitchen route', 5, 1, s => { route(s, 'kitchen'); s.coins = 340; s.inv = { shrimp: 12, bread: 3 }; });
+  /* said No thanks to Wren's axe under the old rule */
+  make('combat 12, declined the axe', 12, 2, s => { route(s, 'kitchen'); s.fork = { apron: true, declined: true }; s.coins = 4100; s.inv = { iron_sword: 1, bread: 5 }; });
+  /* the old offer still waiting, in its old words */
+  make('combat 14, offer waiting', 14, 2, s => { route(s, 'timber'); s.fork = { axe: true }; s.coins = 6000; s.inbox = [{ id: 'forkgift', type: 'forkgift', at: 1, title: 'Mabel the Cook has something for you', ic: 'quest', col: '#f3d58a', text: 'x', opts: [['buy', 'Buy for 2,500 coins', ''], ['no', 'No thanks', 'The offer ends']] }]; });
+  make('combat 22, ledger undecided', 22, 3, s => { route(s, 'kitchen'); done(s, 'bl_silence', 'bl_road'); s.q.bl_ledger = { s: 'ready', p: [25, 10] }; s.coins = 9000; });
+  make('combat 30, chose Ilsa', 30, 4, s => { route(s, 'kitchen'); done(s, ...BELLS); s.choices.bl_ledger = 'ilsa'; s.equip.head = 'wardens_greathelm'; s.coins = 12000; s.inv = { mithril_sword: 1, salmon: 30 }; s.bank = { log_oak: 240, ore_iron: 90 }; });
+  make('combat 30, chose Silt', 30, 4, s => { route(s, 'timber'); done(s, ...BELLS); s.choices.bl_ledger = 'silt'; s.equip.ring = 'smugglers_knot'; s.coins = 12000; s.bank = { plank_oak: 60, ember_core: 2 }; });
+  make('mid-game', 48, 5, s => { route(s, 'timber'); done(s, ...BELLS, 'bl_ring'); s.choices.bl_ledger = 'ilsa'; s.coins = 184000; s.inv = { adamant_sword: 1, wardens_greathelm: 1, lobster: 60, rune: 900 }; s.bank = { smugglers_knot: 0, gem_ruby: 7, bar_mithril: 44, wool: 12 };
+    s.enchants = { adamant_sword: 3 }; for (const [id, p] of Object.entries(D.PROJECTS)) if (p.town === 'willowbrook' && !p.relic) s.projects[id] = true; s.trophies = { grubnash: 1, oldtusk: 1 }; });
+  make('late', 99, 8, s => { route(s, 'kitchen'); s.fork = { apron: true, axe: true }; done(s, ...BELLS, 'bl_ring'); s.choices.bl_ledger = 'silt'; s.coins = 9400000; s.equip = { weapon: 'astral_sword', head: 'astral_helm', body: 'astral_body' }; s.inv = { anglerfish: 200, wardens_greathelm: 1 }; s.bank = { smugglers_knot: 1, bar_astral: 60, log_elder: 900 };
+    for (const [id, p] of Object.entries(D.PROJECTS)) if (!p.relic) s.projects[id] = true; for (const t of D.TOWNS) s.towns[t.id].boss = true;
+    s.houses = { willowbrook: { at: 0, last: 0, up: 3 }, hollow: { at: 0, last: 0, up: 1 } }; s.townImp = { willowbrook: [Object.keys(D.TOWN_IMPROVE.kinds || {})[0]].filter(Boolean) }; for (const t of D.TECHS || []) s.research.done[t.id] = true; });
+  return out;
+}
+module.exports = { heroes };

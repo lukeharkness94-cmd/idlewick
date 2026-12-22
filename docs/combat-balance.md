@@ -90,6 +90,12 @@ Things to know:
   Cairnwarden at 36% at its requirement (Ironpeak, resists slash; it was 100% with the hammer) and the Hollow tower's
   top floor at 50% (`TOWERS=1`). Slagmaw is 90%, every other mini-boss 97-100%; tower bosses elsewhere 99-100% at the
   recommended level. Follow-up: decide whether the Cairnwarden should be a gate; they were never tuned to 70%.
+- **The Warden's greathelm** (22 Dec 2026; `HELM=wardens_greathelm`, `HELM_FLAT=6` for the old flat +6): its Defence now
+  follows the hero's Defence level, one step behind the best plain smithed helm (6 to Defence 39, 9 at 40, 13 at 50, 18
+  from 60). Win % at the gate with the region's helm / the old greathelm / the new one, one gate at a time: Barnacle 74 /
+  74 / 75, Frostmaw 74 / 83 / 87, Morwenna 67 / 77 / 81-86, Pyrrhax 68 / 73 / 87, Zephyrion 69 / 80 / 87, Hollow King 72
+  / 71 / 81. It cannot be worn before Defence 25, so Grubnash and Old Tusk are unchanged. Runs differ by about 4 points,
+  the same set-up included: the sim is not seeded between runs.
 - What this cannot tell you: whether a two-minute first boss on 18 fish feels long to a person, or how a hero who
   reaches a gate in the previous region's gear fares. Forecasts, not playtests.
 

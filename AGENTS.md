@@ -837,8 +837,11 @@ dated line to the history file.
   is three cards. Your save: one status line ("Saves itself every few seconds · last saved …", red with what to do when a
   save fails), when it was last saved to a file, the green Save to file and Load from file, Copy as text and Paste text
   as two plain links, and Save and exit (saves, then the title with Continue; the hero keeps working while away). There
-  is no Save now. Go back to an earlier save lists the backups the game keeps (three at most), each with when, why and
-  Restore. Start over holds the erase. The title offers a quiet Load a save link under its buttons
+  is no Save now. Go back to an earlier save lists the backups the game keeps (three at most, and up to two kept
+  from just before an update changed the save), each with when, why and Restore. **A change that converts older saves
+  raises `DQ.SAVE_REV`** (js/state.js) by one, which keeps the untouched save first; a damaged save, an empty file
+  included, opens the one before it, in a browser and on the desktop alike; `tests/save-safety.cjs` opens the nine sample
+  heroes of `tests/heroes-harness.cjs`, which a new kind of saved progress joins. Start over holds the erase. The title offers a quiet Load a save link under its buttons
   (`DQ.loadSaveDialog`, js/boot.js: a file or pasted text). Every save word says "Save to file", never "download a
   backup" or "save string" (`tests/save-preview-ui.cjs`).
 
@@ -1217,7 +1220,9 @@ dated line to the history file.
   `UI.gearChange`; owner, 12 Dec 2026: "far too much information on the skills screens").
   `DQ.give` refuses ids that are not items. Rarity labels (`D.RARITY`) are bands of a drop's own chance; never change a
   chance to fix a label. **Named armour** (owner, 4 Dec): a boss's or mini-boss's helm, shield or body is about the
-  smithed piece of its wear level, never a tier ahead; its worth is the look and the find. **Food is a strict
+  smithed piece of its wear level, never a tier ahead; its worth is the look and the find. The Warden's greathelm (owner, 22 Dec 2026: "Helm keeps
+  pace"; `js/ledger_rewards.js`) is the one that grows: its Defence follows the hero's Defence level one step behind the
+  best plain smithed helm, never under 6. **Food is a strict
   ladder** (owner, 4 Dec): each fish heals one more than the one before it in Cooking order (shrimp 3 to ghostfin 31),
   so a later catch is never worse food than an earlier one; a new food takes its place on the ladder.
 - **Weapons made your own** (owner, 18 Dec 2026; `js/custom_weapons.js`, `js/pixel_custom_weapons.js`,
@@ -1328,7 +1333,10 @@ dated line to the history file.
   offers Mabel's food route or Wren's timber route and teaches basic Cooking at acceptance. Each route
   leaves something kept (owner, 4 Dec 2026; `js/first_steps_gifts.js`, `S.fork`, `tests/first-steps-gifts.cjs`): Mabel's
   apron (Cooking XP +5%) with her fish stew recipe, or Wren's hand axe (Woodcutting 5% faster), both shown on the
-  choice; kept things, not pack items; from Mossbarrow the other is offered once in Decisions waiting for 2,500 coins. Boss estimates begin
+  choice; kept things, not pack items; from Mossbarrow the other is offered in Decisions waiting for 2,500 coins. **A paid offer is never refused for good**
+  (owner, 22 Dec 2026; `js/kept_offers.js` `DQ.keptOffer`, `tests/rule-breaks.cjs`): its buttons are Buy and Not now, and
+  Not now puts it on the Rare wares shelf of its town's shop (`S.shelf`) until it is bought, paid and handed over
+  together; a new offer of this kind registers there. Boss estimates begin
   qualitative, with details earned through a 45-second scout or a real attempt. Unattended methods cause no new
   shoring collapse, pickpocket injury/alertness/notoriety or field-trap breakage. Source work guarantees a first rare
   find by 4,000 successful actions; existing legends also have staged quest leads. Selected side stories offer two
@@ -1347,7 +1355,9 @@ dated line to the history file.
   (`D.QUEST_TWISTS`): a second way to meet one objective (asked on acceptance; the first way counts meanwhile). **No
   choice that changes nothing** (owner, 18 Dec 2026): the `who` twists (who gets the goods, on twelve Working quests, the
   main quests, Crownfall and the closers) are never asked; the giver says the first ending, or the one an older save
-  picked. A twist left alone for 60 seconds of game time picks itself: the option the player
+  picked. **A choice that decides a reward says so** (owner, 22 Dec 2026): Mother Silt's Ledger shows both rewards with
+  their pictures and what they do before you confirm, and once the bells are home the one you turned down can be bought for
+  5,000 coins (`D.LEDGER_PRICE`); no exclusive item is ever without a later way to it. A twist left alone for 60 seconds of game time picks itself: the option the player
   highlighted, else the way the hero can do, the first when there is nothing in it. **Every quest decision picks, then
   confirms** (owner, 11 Dec 2026; `js/pick_confirm.js` `UI.pickConfirm`, `tests/pick-confirm.cjs`): a twist, the choice
   of two rewards (hand-in card and Decisions waiting), a side story's approach, a story scene's decision and a chapter's
@@ -1662,4 +1672,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`. `ls tests` is the full list.

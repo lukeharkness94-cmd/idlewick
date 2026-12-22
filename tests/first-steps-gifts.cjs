@@ -3,7 +3,8 @@
    2  Mabel's route keeps her apron (Cooking XP +5%) and teaches her fish stew; Wren's keeps her hand axe
       (Woodcutting 5% faster); neither is a pack item
    3  from Mossbarrow the other is offered once in Decisions waiting for 2,500 coins, bought atomically; short of
-      coins nothing happens; No thanks ends it
+      coins nothing happens; Not now leaves it on Mossbarrow's Rare wares shelf, where one click buys it (owner, 22 Dec 2026:
+      an offer is never refused for good; it was No thanks, which ended it)
    4  an older hero who finished First Steps gets their route's gift on load; nothing is granted in a forecast
    Start a local server, then: IDLEWICK_URL=http://127.0.0.1:8765/index.html node tests/first-steps-gifts.cjs */
 const { chromium } = require('playwright');
@@ -29,15 +30,21 @@ const assert = require('node:assert/strict');
       out.s1 = Math.round((DQ.extraSpeed('woodcutting') - out.s0) * 100) / 100; DQ.forkOffer(); out.again = (S.inbox || []).filter(e => e.type === 'forkgift').length;
       /* an older save: First Steps done by the timber route, nothing kept yet */
       const old = JSON.parse(JSON.stringify(S)); delete old.fork; old.q.first_steps.openingRoute = 'timber'; old.choices.openingPriority = 'timber'; for (const c of DQ.saveChecks) c(old); out.old = [!!old.fork.axe, !!old.fork.apron];
-      /* No thanks ends the offer */
+      /* Not now: not asked again, and it waits on the shelf */
       delete S.fork.axe; DQ.forkOffer(); out.no = [!!DQ.resolveEvent('forkgift', 'no'), DQ.forkHas('axe')]; DQ.forkOffer(); out.gone = (S.inbox || []).filter(e => e.type === 'forkgift').length;
+      S.town = 'mossbarrow'; S.coins = 9000; DQ.ui.shopTab = 'rare'; DQ.go('shop'); DQ.ui.render(false); await new Promise(r => setTimeout(r, 200));
       return out; });
     assert.equal(r.shown.length, 2); assert.match(r.shown[0], /Mabel’s apron \(Cooking XP \+5%\) and Mabel’s fish stew recipe/); assert.match(r.shown[1], /Wren’s hand axe \(Woodcutting 5% faster\)/);
     assert.equal(r.forecast, false); assert.equal(r.done, 'done'); assert.equal(r.apron, true); assert.equal(r.axe, false); assert.equal(r.items, false);
     assert.equal(r.x1, .05); assert.equal(r.stew, true); assert.equal(r.stewOut, 'market_stew');
     assert.equal(r.early, 0, 'not before Mossbarrow'); assert.equal(r.rows, 1); assert.deepEqual(r.poor, [false, 100, false]); assert.deepEqual(r.buy, [true, 500, true, 0]);
     assert.equal(r.s1, .05); assert.equal(r.again, 0); assert.deepEqual(r.old, [true, false]); assert.deepEqual(r.no, [true, false]); assert.equal(r.gone, 0);
+    /* bought from the shelf by clicking, and gone from it afterwards */
+    const card = p.locator('#view .illustrated-card', { hasText: 'Wren’s hand axe' }); assert.equal(await card.count(), 1, 'on the Rare wares shelf'); assert.match(await card.innerText(), /2,500/); await card.click(); await p.waitForTimeout(150);
+    assert.match(await p.locator('#view').innerText(), /Woodcutting 5% faster/); assert.match(await p.locator('#view').innerText(), /Elder Wren left this here for you/);
+    await p.locator('#view button[data-do="rarebuy"]').first().click(); await p.waitForTimeout(700);
+    assert.deepEqual(await p.evaluate(() => [DQ.S.coins, DQ.forkHas('axe'), document.querySelector('#view').innerText.includes('hand axe')]), [6500, true, false]);
     assert.deepEqual(errors, []);
-    console.log('first-steps-gifts: both rewards shown; apron and stew, or hand axe; the other for 2,500 from Mossbarrow; ok');
+    console.log('first-steps-gifts: both rewards shown; apron and stew, or hand axe; the other for 2,500 from Mossbarrow, now or later off the shelf; ok');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

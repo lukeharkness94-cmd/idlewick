@@ -57,6 +57,11 @@ DQ.weakOf = () => ({ weak: [], resist: [] }); // plan.js: a creature's weak poin
 DQ.fxDirty = () => {};              // systems.js: the effects cache
 DQ.coinMult = () => 1;              // systems.js: house and trophy coin bonuses
 DQ.recipeOut = r => r.out;           // what a recipe makes this time
+DQ.keptOffer = () => {};             // kept_offers.js: paid offers that stay on a town's Rare wares shelf
+DQ.keptAsk = () => {};
+DQ.keptArt = () => '';               // pixel_kept_gifts.js: a kept gift's picture
+DQ.keptOffers = () => [];
+DQ.keptTownOf = () => null;
 DQ.gatherBonus = () => {};           // modular_tools.js: a fitted handle's extra log or ore
 DQ.extraXp = () => 1;               // systems.js: XP bonuses (a multiplier)
 DQ.extraSpeed = () => 0;            // systems.js: speed bonuses (taken off the action time)

@@ -2,7 +2,10 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
-const FILES=Object.freeze({'dashboard-quest-save-v2':'hero.json','dashboard-quest-backups':'backups.json'});
+/* hero.json is the save; previous.json the one written just before it (the game opens it by itself when hero.json is
+   damaged); before-update.json the untouched save from before an update converted it; backups.json the earlier saves */
+const HERO='dashboard-quest-save-v2',PREVIOUS=HERO+'-previous',LISTS=['dashboard-quest-backups','dashboard-quest-before-update'];
+const FILES=Object.freeze({[HERO]:'hero.json',[PREVIOUS]:'previous.json',[LISTS[0]]:'backups.json',[LISTS[1]]:'before-update.json'});
 const MAX_BYTES=16*1024*1024;
 class SaveStore {
  constructor(appData,profile){
@@ -19,8 +22,8 @@ class SaveStore {
  setItem(key,value){
   const file=this.file(key);if(typeof value!=='string'||Buffer.byteLength(value,'utf8')>MAX_BYTES)throw Error('Invalid save size');
   const data=JSON.parse(value);
-  if(key==='dashboard-quest-save-v2'&&(!data||data.v!==2||!data.xp||typeof data.xp!=='object'||Array.isArray(data.xp)))throw Error('Invalid hero save');
-  if(key==='dashboard-quest-backups'&&!Array.isArray(data))throw Error('Invalid backup list');
+  if((key===HERO||key===PREVIOUS)&&(!data||data.v!==2||!data.xp||typeof data.xp!=='object'||Array.isArray(data.xp)))throw Error('Invalid hero save');
+  if(LISTS.includes(key)&&!Array.isArray(data))throw Error('Invalid backup list');
   const temporary=file+'.'+crypto.randomUUID()+'.tmp';let fd;
   try{
    fd=fs.openSync(temporary,'wx',0o600);fs.writeFileSync(fd,value,'utf8');fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;

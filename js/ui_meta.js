@@ -270,8 +270,10 @@ DQ.tips.item = id => { const h = tipUnique(id), it = D.ITEMS[id]; return h && it
 const cmpUnique = UI.compareHtml;
 UI.compareHtml = id => {
   const h = cmpUnique(id), it = D.ITEMS[id]; if (!h || !it || !it.slot) return h;
-  const cur = D.ITEMS[S().equip[it.slot]]; if (!(it.unique || (cur && cur.unique)) || S().equip[it.slot] === id) return h;
-  const rows = `<div class="unique-compare"><div class="k">Effects</div><div><small>Equipped</small>${cur && cur.unique ? UI.uniqueLine(cur) : '<span class="dim">No special effect</span>'}</div><div><small>This item</small>${it.unique ? UI.uniqueLine(it) : '<span class="dim">No special effect</span>'}</div></div>`;
+  /* the item's own effect is already named above the comparison (js/usability.js), so only the one you would take off is
+     said here, and nothing when what you wear has none (owner, 6 Dec 2026: nothing is said twice on one screen) */
+  const cur = D.ITEMS[S().equip[it.slot]]; if (!(cur && cur.unique) || S().equip[it.slot] === id) return h;
+  const rows = `<div class="unique-compare"><div class="k">You would take off</div>${UI.uniqueLine(cur)}</div>`;
   return h.replace(/<\/div>$/, rows + '</div>');
 };
 

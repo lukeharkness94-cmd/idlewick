@@ -10159,6 +10159,11 @@ DQ.weakOf = () => ({ weak: [], resist: [] }); // plan.js: a creature's weak poin
 DQ.fxDirty = () => {};              // systems.js: the effects cache
 DQ.coinMult = () => 1;              // systems.js: house and trophy coin bonuses
 DQ.recipeOut = r => r.out;           // what a recipe makes this time
+DQ.keptOffer = () => {};             // kept_offers.js: paid offers that stay on a town's Rare wares shelf
+DQ.keptAsk = () => {};
+DQ.keptArt = () => '';               // pixel_kept_gifts.js: a kept gift's picture
+DQ.keptOffers = () => [];
+DQ.keptTownOf = () => null;
 DQ.gatherBonus = () => {};           // modular_tools.js: a fitted handle's extra log or ore
 DQ.extraXp = () => 1;               // systems.js: XP bonuses (a multiplier)
 DQ.extraSpeed = () => 0;            // systems.js: speed bonuses (taken off the action time)
@@ -11030,7 +11035,7 @@ D.QUESTS = [
     [{ ev: 'boss', key: 'zephyrion', n: 1, label: 'Defeat Zephyrion the Storm Roc' }], { xp: { melee: 400000, defence: 200000 }, coins: 80000 }),
   Q('crownfall', 'hollow', 'Crownfall', 'The Last Herald', 88, 'storm_breaker', 'The Hollow King keeps the missing bells in his flooded throne room, behind his void knights. You need combat level 97 for the King. People are waiting to hear them.',
     [{ ev: 'kill', key: 'voidknight', n: 20, label: 'Defeat 20 void knights' }, { ev: 'boss', key: 'hollowking', n: 1, label: 'Defeat the Hollow King' }], { xp: { melee: 800000, defence: 400000, hitpoints: 200000 }, coins: 250000 }),
-  Q('wyrm_slayer', 'emberfall', 'Wyrmslayer', 'Warden Ignis', 75, 'drakehide_deal', 'Pyrrhax has burned our homes, stores and banners. He turned up the week after we wouldn’t sell our bells. People deserve more than clearing up after a dragon. You need combat level 85. I can replace a banner. Not you.',
+  Q('wyrm_slayer', 'emberfall', 'Wyrmslayer', 'Warden Ignis', 75, 'drakehide_deal', 'Pyrrhax has burned our homes, stores and banners. He turned up the week after we wouldn’t sell our bells. People deserve more than clearing up after a dragon. You need combat level 80. I can replace a banner. Not you.',
     [{ ev: 'boss', key: 'pyrrhax', n: 1, label: 'Defeat Pyrrhax the Ember Wyrm' }], { xp: { melee: 200000, defence: 100000, hitpoints: 60000 }, coins: 40000 }),
 ];
 /* ---------- Main quests: each one teaches a new skill ---------- */
@@ -12119,7 +12124,7 @@ for (const [id, to] of Object.entries(move)) { const q=D.QM[id], x=q&&q.reward&&
 </script>
 <script>
 /* Infused gear (owner, 29 Nov 2026: "go with your picks"; the audit found every crafted weapon and armour stopped at
-   wear level 60 while bosses ask for combat 85 to 97). Two tiers past astral, made at the enchanting table because the
+   wear level 60 while bosses ask for combat 80 to 97). Two tiers past astral, made at the enchanting table because the
    Smithing ladder is full at the top (astral already takes Smithing 92 to 99, and no two recipes in a ladder may share
    a level):
      Voidsteel (wear 75): an astral piece infused with voidstone and runes, Enchanting 75 to 84
@@ -21292,6 +21297,11 @@ A.trophyFineUrl = (id, gilded, k) => A.fineUrl ? A.fineUrl('trophy2:' + id + (gi
 const DQ = window.DQ, D = DQ.data, { clamp } = DQ;
 const SAVE_KEY = 'dashboard-quest-save-v2';
 const RECOVERY_KEY = SAVE_KEY + '-previous';
+/* The save's revision: raise it by one in any change that converts older saves (a renamed item, a folded layer, a removed
+   system). The first time a save of another revision is opened, its untouched text is kept under UPDATE_KEY before
+   anything is converted; the rolling backups (js/polish.js) never push it out. A save from before revisions has none. */
+const UPDATE_KEY = 'dashboard-quest-before-update', UPDATE_KEEP = 2;
+DQ.SAVE_REV = 1;
 // Steam desktop supplies durable, account-scoped files through a narrow bridge.
 // Browser builds retain their existing save key and localStorage behavior.
 const store = DQ.storage = window.idlewickDesktop?.storage || {
@@ -21311,7 +21321,7 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
   D.rescaleFoes && D.rescaleFoes();
   const xp = {}; D.SKILLS.forEach(s => xp[s.id] = 0); xp.hitpoints = D.XPF[10];
   return {
-    restorationVersion: 1, legacyRestoration: {},
+    rev: DQ.SAVE_REV, restorationVersion: 1, legacyRestoration: {},
     journey: 'boss', projects: {}, projectGiven: {}, minis: {}, pinnedProject: null, homeDismissedSuggestion: '', noticeBadges: {},
     v: 2, name, look: look || { skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright', style: 'sides', gender: 'n' },
     created: Date.now(), lastSeen: Date.now(), playtime: 0, awayMs: 0, awayEff: 0, tele: { adv: {}, skill: {}, first: {}, away: [], sessions: 0 }, seenTabs: {}, disc: {}, lastAway: null, exportedAt: 0, snoozeBk: 0, title: null, research: { done: {}, active: [] },
@@ -21488,6 +21498,7 @@ function candidateState(o) {
   DQ.reconcileMainQuests?.(result);
   /* modules that keep records in shared lists (e.g. waiting world events in inbox) check their own rows */
   for (const check of DQ.saveChecks || []) check(result);
+  result.rev = DQ.SAVE_REV;
   return result;
 }
 /* Combat level of any state (the same formula as DQ.combatLvl, which reads the live hero) */
@@ -21520,26 +21531,39 @@ function cleanBell(st) {
   st.bell = (Array.isArray(st.bell) ? st.bell : []).filter(record).map(r => DQ.bellRecord(r, r.t, r.silent)).filter(Boolean).slice(0, DQ.BELL_CAP);
 }
 DQ.validateSave = candidateState;
-DQ.hasSave = () => { try { return !!store.getItem(SAVE_KEY); } catch (e) { return false; } };
+DQ.hasSave = () => { try { return (store.getItem(SAVE_KEY) ?? null) !== null; } catch (e) { return false; } };
+/* the saves kept from before an update, newest first: [{ t, rev, hero, name, data }], data the save's own text */
+DQ.savesBeforeUpdate = () => { try { const L = JSON.parse(store.getItem(UPDATE_KEY)); return (Array.isArray(L) ? L : []).filter(b => record(b) && typeof b.data === 'string'); } catch (e) { return []; } };
+/* keeps a save of another revision exactly as it was read. Never stops the game from opening: a full disk or browser
+   store keeps the newest one only, or none. */
+const keepBeforeUpdate = raw => {
+  let o; try { o = JSON.parse(raw); } catch (e) { return; }
+  if (!record(o) || o.v !== 2 || o.rev === DQ.SAVE_REV) return;
+  const L = DQ.savesBeforeUpdate(); if (L.some(b => b.data === raw)) return;
+  let hero = 1; try { const xp = Object.values(o.xp || {}).reduce((a, n) => a + (+n || 0), 0) + (+o.xpLegacy || 0) - D.XPF[10]; while (hero < 99 && xp >= D.advReq(hero + 1)) hero++; } catch (e) {}
+  const row = { t: Number.isFinite(o.lastSeen) && o.lastSeen > 0 ? o.lastSeen : Date.now(), rev: Number.isFinite(o.rev) ? o.rev : 0, hero, name: typeof o.name === 'string' ? o.name : 'Hero', data: raw };
+  for (const keep of [[row, ...L].slice(0, UPDATE_KEEP), [row]]) try { store.setItem(UPDATE_KEY, JSON.stringify(keep)); return; } catch (e) {}
+};
 DQ.load = () => {
   let raw;
   try {
-    raw = store.getItem(SAVE_KEY); if (!raw) return false;
+    raw = store.getItem(SAVE_KEY); if ((raw ?? null) === null) return false; /* an empty file is a damaged save, not a missing one */
+    keepBeforeUpdate(raw);
     const next = candidateState(JSON.parse(raw));
     DQ.S = next; observedSave = raw; return true;
   } catch (e) {
-    if (!window.idlewickDesktop) {
-      try {
-        const previous = store.getItem(RECOVERY_KEY);
-        if (previous) {
-          DQ.S = candidateState(JSON.parse(previous));
-          observedSave = raw;
-          recoveredSave = true;
-          DQ.saveHealth = 'Opened the previous verified save.';
-          return true;
-        }
-      } catch (backupError) {}
-    }
+    /* the same in the browser and on the desktop: a save that can't be opened gives way to the one written before it */
+    try {
+      const previous = store.getItem(RECOVERY_KEY);
+      if (previous) {
+        keepBeforeUpdate(previous);
+        DQ.S = candidateState(JSON.parse(previous));
+        observedSave = raw;
+        recoveredSave = true;
+        DQ.saveHealth = 'Opened the previous verified save.';
+        return true;
+      }
+    } catch (backupError) {}
     DQ.saveHealth = 'The saved hero could not be loaded. Keep a copy before starting again.';
     return false;
   }
@@ -21584,10 +21608,11 @@ DQ.saveLocation = () => window.idlewickDesktop?.storage ? 'desktop' : window.sel
 let observedSave, recoveredSave = false;
 try { observedSave = store.getItem(SAVE_KEY); } catch (e) {}
 const writeSave = (current, next) => {
-  if (current && !recoveredSave && !window.idlewickDesktop) {
+  if (current && !recoveredSave) {
     try { store.setItem(RECOVERY_KEY, current); } catch (error) {
-      // The browser commits each key atomically. A full recovery slot should not prevent saving.
-      if (error?.name !== 'QuotaExceededError') throw error;
+      // Each key or file is written whole. A full recovery slot should not prevent saving; on the desktop the bridge
+      // gives every failure the same plain error, and the save itself is written and checked just below.
+      if (!window.idlewickDesktop && error?.name !== 'QuotaExceededError') throw error;
     }
   }
   store.setItem(SAVE_KEY, next);
@@ -21613,7 +21638,7 @@ DQ.save = () => {
   }
 };
 window.idlewickDesktop?.onBeforeClose?.(() => !DQ.started || DQ.save());
-DQ.eraseSave = () => { try { if (!window.idlewickDesktop) store.removeItem(RECOVERY_KEY); store.removeItem(SAVE_KEY); observedSave = null; recoveredSave = false; } catch (e) {} };
+DQ.eraseSave = () => { try { store.removeItem(RECOVERY_KEY); store.removeItem(SAVE_KEY); observedSave = null; recoveredSave = false; } catch (e) {} };
 DQ.exportSave = () => btoa(unescape(encodeURIComponent(JSON.stringify(DQ.S))));
 DQ.importSave = text => {
   try {
@@ -30637,12 +30662,12 @@ const esc = Q.esc || (s => String(s));
 UI.pcSel = UI.pcSel || {};
 /* the highlighted option of a group, if the player picked one */
 UI.pickHint = key => UI.pcSel[key] || null;
-/* o = { key, act, a, opts: [{ id, label, sub, disabled, why }], def, confirm: verb, cls, note: a plain line under the confirm } */
+/* o = { key, act, a, opts: [{ id, label, sub, disabled, why, art: the picture of what it gives, as html }], def, confirm: verb, cls, note: a plain line under the confirm } */
 UI.pickConfirm = o => {
   const ok = o.opts.filter(x => !x.disabled), sel = [UI.pcSel[o.key], o.def].find(id => ok.some(x => x.id === id)) || null, cur = ok.find(x => x.id === sel);
   const verb = o.confirm || 'Confirm', short = l => String(l).split(/: | \(/)[0];
   return `<div class="pick-confirm ${o.cls || ''}" data-pc="${esc(o.key)}" data-act="${esc(o.act)}" data-pa="${esc(o.a)}" data-verb="${esc(verb)}">
-    <div class="pc-opts" role="radiogroup" aria-label="${esc(o.label || 'Choose one')}">${o.opts.map(x => `<button type="button" class="btn pc-opt ${x.id === sel ? 'on' : ''}" role="radio" aria-checked="${x.id === sel}" data-do="pcpick" data-a="${esc(o.key)}" data-pick="${esc(x.id)}" data-label="${esc(short(x.label))}" ${x.disabled ? 'disabled' : ''}><b>${esc(x.label)}</b>${x.sub || x.why ? `<small>${esc(x.disabled && x.why ? x.why : x.sub)}</small>` : ''}</button>`).join('')}</div>
+    <div class="pc-opts" role="radiogroup" aria-label="${esc(o.label || 'Choose one')}">${o.opts.map(x => `<button type="button" class="btn pc-opt ${x.id === sel ? 'on' : ''}" role="radio" aria-checked="${x.id === sel}" data-do="pcpick" data-a="${esc(o.key)}" data-pick="${esc(x.id)}" data-label="${esc(short(x.label))}" ${x.disabled ? 'disabled' : ''}>${x.art ? `<span class="pc-art">${x.art}</span>` : ''}<b>${esc(x.label)}</b>${x.sub || x.why ? `<small>${esc(x.disabled && x.why ? x.why : x.sub)}</small>` : ''}</button>`).join('')}</div>
     <button type="button" class="btn primary pc-go" data-do="pcgo" data-a="${esc(o.key)}" ${cur ? '' : 'disabled'}>${esc(cur ? `${verb}: ${short(cur.label)}` : `Pick one to ${verb.toLowerCase()}`)}</button>${o.note ? `<small class="pc-note">${esc(o.note)}</small>` : ''}</div>`;
 };
 UI.DO = UI.DO || {};
@@ -30653,7 +30678,7 @@ UI.DO.pcpick = (key, _b, el) => {
   UI.pcSel[key] = id;
   for (const box of document.querySelectorAll(`.pick-confirm[data-pc="${CSS.escape(key)}"]`)) {
     let label = '';
-    for (const b of box.querySelectorAll('.pc-opt')) { const on = b.dataset.pick === id; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); if (on) label = b.dataset.label; }
+    for (const b of box.querySelectorAll('.pc-opt')) { const on = b.dataset.pick === id; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); if (b.dataset.uiRole) b.dataset.uiSelected = on; if (on) label = b.dataset.label; }
     const go = box.querySelector('.pc-go'); if (go) { go.disabled = !label; go.textContent = label ? `${box.dataset.verb}: ${label}` : go.textContent; }
   }
   Q.sfx && Q.sfx('page');
@@ -30753,16 +30778,19 @@ const optSub = (e, k, sub) => { const it = D.ITEMS[e.item];
   if (e.type === 'trader' && it && k === 'haggle') return `50%: ${fmt(Math.round(it.val * 2.2 * e.n))} coins · 50%: they leave`;
   if (e.type === 'rare' && k === 'buy') return `Pay ${fmt(e.price)} coins`;
   return sub || (['no', 'pass', 'decline'].includes(k) ? 'Nothing happens' : ''); };
+/* a kept offer (js/kept_offers.js) has one price: drawn as money, so a big spend holds to confirm like any other */
+const priced = (e, k) => k === 'buy' && e.price > 0 && (DQ.data.KEPT_OFFERS || []).some(o => o.key === e.type);
+const short = (e, k) => priced(e, k) && S().coins < e.price ? `Needs ${fmt(e.price - S().coins)} more coins` : '';
 UI.inboxHtml = () => {
  DQ.inboxRefresh?.();
  const L=S().inbox||[],R=DQ.eventResults||[],all=[...L,...R],ids=new Set(all.map(e=>String(e.id)));
  DQ.eventDisplayOrder=(DQ.eventDisplayOrder||[]).filter(id=>ids.has(id));
  for(const e of all)if(!DQ.eventDisplayOrder.includes(String(e.id)))DQ.eventDisplayOrder.push(String(e.id));
  /* a quest's choice of two rewards is picked, then taken (owner, 11 Dec 2026; js/pick_confirm.js) */
- const card=e=>e.type==='questpay'&&UI.pickConfirm?`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${UI.pickConfirm({key:'qpay:'+e.q,act:'decide',a:e.id,confirm:'Take',label:'Choose your reward',cls:'ev-opts',opts:e.opts.map(([k,l,sub,no])=>({id:k,label:l,sub,disabled:!!no,why:no}))})}</div></div>`:`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${dealHtml(e)}<div class="ev-opts" role="group" aria-label="Choose one">${e.opts.map(([k, l, sub, no]) => (sub = optSub(e, k, sub), 0) || `<button class="btn ev-opt ${no ? 'ev-no' : ''}" data-do="decide" data-a="${e.id}" data-b="${k}" ${no ? 'disabled' : ''}><b>${esc(l)}</b><small>${esc(no ? `${sub ? sub + ' · ' : ''}${no}` : sub)}</small></button>`).join('')}</div></div></div>`;
+ const card=e=>e.type==='questpay'&&UI.pickConfirm?`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${UI.pickConfirm({key:'qpay:'+e.q,act:'decide',a:e.id,confirm:'Take',label:'Choose your reward',cls:'ev-opts',opts:e.opts.map(([k,l,sub,no])=>({id:k,label:l,sub,disabled:!!no,why:no}))})}</div></div>`:`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${dealHtml(e)}<div class="ev-opts" role="group" aria-label="Choose one">${e.opts.map(([k, l, sub, no]) => (sub = optSub(e, k, sub), no = no || short(e, k), 0) || `<button class="btn ev-opt ${no ? 'ev-no' : ''}" data-do="decide" data-a="${e.id}" data-b="${k}" ${no ? 'disabled' : ''}><b>${priced(e, k) ? `Buy for ${UI.money(e.price)}` : esc(l)}</b><small>${esc(no ? `${sub ? sub + ' · ' : ''}${no}` : sub)}</small></button>`).join('')}</div></div></div>`;
  return DQ.eventDisplayOrder.map(id=>{const r=R.find(e=>String(e.id)===id);return r?UI.eventResultHtml(r):card(L.find(e=>String(e.id)===id));}).join('');
 };
-UI.inboxPanel = () => (S().inbox || []).length || (DQ.eventResults || []).length ? `<section class="panel inboxp fancy"><div class="phead"><h2>Decisions waiting</h2><small>${(S().inbox || []).some(e => e.type === 'world') ? 'Choose whenever you like; nothing here runs out' : 'From your time away'}</small></div><div class="events" id="inboxbox">${UI.inboxHtml()}</div></section>` : '';
+UI.inboxPanel = () => (S().inbox || []).length || (DQ.eventResults || []).length ? `<section class="panel inboxp fancy"><div class="phead"><h2>Decisions waiting</h2><small>${(S().inbox || []).some(e => e.type === 'world' || (DQ.data.KEPT_OFFERS || []).some(o => o.key === e.type)) ? 'Choose whenever you like; nothing here runs out' : 'From your time away'}</small></div><div class="events" id="inboxbox">${UI.inboxHtml()}</div></section>` : '';
 UI.returnExtras = sum => {
   const L = S().inbox || [], tips = [];
   const raw = Object.keys(sum.items || {}).filter(id => id.startsWith('raw_') && DQ.have(id));
@@ -32190,8 +32218,10 @@ DQ.tips.item = id => { const h = tipUnique(id), it = D.ITEMS[id]; return h && it
 const cmpUnique = UI.compareHtml;
 UI.compareHtml = id => {
   const h = cmpUnique(id), it = D.ITEMS[id]; if (!h || !it || !it.slot) return h;
-  const cur = D.ITEMS[S().equip[it.slot]]; if (!(it.unique || (cur && cur.unique)) || S().equip[it.slot] === id) return h;
-  const rows = `<div class="unique-compare"><div class="k">Effects</div><div><small>Equipped</small>${cur && cur.unique ? UI.uniqueLine(cur) : '<span class="dim">No special effect</span>'}</div><div><small>This item</small>${it.unique ? UI.uniqueLine(it) : '<span class="dim">No special effect</span>'}</div></div>`;
+  /* the item's own effect is already named above the comparison (js/usability.js), so only the one you would take off is
+     said here, and nothing when what you wear has none (owner, 6 Dec 2026: nothing is said twice on one screen) */
+  const cur = D.ITEMS[S().equip[it.slot]]; if (!(cur && cur.unique) || S().equip[it.slot] === id) return h;
+  const rows = `<div class="unique-compare"><div class="k">You would take off</div>${UI.uniqueLine(cur)}</div>`;
   return h.replace(/<\/div>$/, rows + '</div>');
 };
 
@@ -32336,6 +32366,8 @@ const RAR = { rare: '#5f9bff', epic: '#c07aff', uncommon: '#5cc08a' };
 UI.rarePage = () => {
   const offers = DQ.rareOffers(), qty = UI.shopQty;
   const choices = [
+    /* offers put off with Not now wait here, first on the shelf, until they are bought (js/kept_offers.js) */
+    ...DQ.keptOffers().map(o => ({ ...o, key: 'kept:' + o.key, id: o.item, kept: true, text: `${o.giver} left this here for you.`, does: o.text, count: 1 })),
     ...offers.gear.map(g => ({ ...g, key: 'gear:' + g.id, name: D.ITEMS[g.id].name, owned: DQ.rareSold(g.id), text: g.trophy ? 'A replacement boss trophy. Defeat the town boss to unlock it.' : 'Local masterwork · one of each', count: 1 })),
     ...offers.mats.map(m => ({ ...m, key: 'mat:' + m.id, name: D.ITEMS[m.id].name, count: qty })),
     ...offers.caches.map(c => ({ key: 'cache:' + c.k, name: c.name, price: c.price, locked: !c.open, text: c.open ? 'Contains coins, gems and a chance of local gear. Contents vary.' : 'Sold in ' + c.need, count: 1 })),
@@ -32344,8 +32376,8 @@ UI.rarePage = () => {
   const selected = choices.find(c => c.key === UI.tab.rareChoice) || choices[0];
   const cost = selected.price * selected.count, affordable = S().coins >= cost;
   const disabled = selected.locked || selected.owned || !affordable;
-  return `<div class="visual-shop"><section class="panel shop-stock"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small></div>${UI.shopTabs('rare')}<div class="illustrated-choices">${choices.map(c=>`<button class="illustrated-card ${c===selected?'selected':''}" data-do="rareselect" data-a="${c.key}" aria-pressed="${c===selected}"><span class="choice-art">${DQ.itemIco(D.ITEMS[c.id||(c.key.startsWith('cache:')?'treasure_chest':'potion_fortune')])}</span>${c.id && DQ.gearMark ? DQ.gearMark(c.id) : ''}<b>${esc(c.name)}</b>${c.id&&DQ.itemReqs(c.id).length?`<span class="req-chips">${UI.reqChips(c.id)}</span>`:''}<span class="stock-price">${UI.money(c.price)}</span>${c.owned||c.locked?'<small>'+(c.owned?'Owned':'Locked')+'</small>':''}</button>`).join('')}</div></section><section class="panel shop-task"><div class="phead"><h2>${esc(selected.name)}</h2></div>
-    <div class="shop-workspace"><div class="shop-purchase">${selected.id ? UI.shopPreview(selected.id) : ''}<div class="shop-controls"><label for="shop-quantity">Quantity${UI.choiceButtons(`<select id="shop-quantity" data-in="shop-quantity" ${selected.key.startsWith('mat:') ? '' : 'disabled'}>${[1,10,100].map(n => `<option value="${n}" ${selected.count === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}</label></div>
+  return `<div class="visual-shop"><section class="panel shop-stock"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small></div>${UI.shopTabs('rare')}<div class="illustrated-choices">${choices.map(c=>`<button class="illustrated-card ${c===selected?'selected':''}" data-do="rareselect" data-a="${c.key}" aria-pressed="${c===selected}"><span class="choice-art">${c.kept&&!c.id?DQ.keptArt(c.art):DQ.itemIco(D.ITEMS[c.id||(c.key.startsWith('cache:')?'treasure_chest':'potion_fortune')])}</span>${c.id && DQ.gearMark ? DQ.gearMark(c.id) : ''}<b>${esc(c.name)}</b>${c.id&&DQ.itemReqs(c.id).length?`<span class="req-chips">${UI.reqChips(c.id)}</span>`:''}<span class="stock-price">${UI.money(c.price)}</span>${c.owned||c.locked?'<small>'+(c.owned?'Owned':'Locked')+'</small>':''}</button>`).join('')}</div></section><section class="panel shop-task"><div class="phead"><h2>${esc(selected.name)}</h2></div>
+    <div class="shop-workspace"><div class="shop-purchase">${selected.id ? UI.shopPreview(selected.id) : ''}${selected.kept && !selected.id ? `<div class="shop-item-preview"><span class="shop-item-art">${DQ.keptArt(selected.art)}</span><div><p class="item-base-stats">${esc(selected.does)}</p></div></div>` : ''}<div class="shop-controls"><label for="shop-quantity">Quantity${UI.choiceButtons(`<select id="shop-quantity" data-in="shop-quantity" ${selected.key.startsWith('mat:') ? '' : 'disabled'}>${[1,10,100].map(n => `<option value="${n}" ${selected.count === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}</label></div>
     <div class="shop-action"><button class="btn primary" data-do="rarebuy" data-a="${selected.key}" ${disabled ? 'disabled' : ''}>${selected.owned ? 'Owned' : selected.locked ? 'Locked' : selected.key.startsWith('cache:') ? 'Open' : selected.key.startsWith('tonic:') ? 'Drink' : 'Buy'}${selected.key.startsWith('mat:')?' ×'+selected.count:''} ${UI.money(cost)}</button></div>
     ${selected.text ? `<p class="sm">${esc(selected.text)}</p>` : ''}${!affordable ? `<p class="bad sm">Need ${UI.money(cost - S().coins)} more.</p>` : ''}
     </div><div class="shop-comparison">${selected.id ? UI.compareHtml(selected.id) : ''}</div></div></section></div>`;
@@ -32357,6 +32389,7 @@ Object.assign(UI.DO, {
     const [kind, id] = a.split(':');
     if (kind === 'gear') { const o = DQ.rareOffers().gear.find(g => g.id === id); if (!o || DQ.rareSold(id)) return; if (S().coins < o.price) return DQ.toast('Not enough coins', true); S().coins -= o.price; DQ.give(id, 1); S().shopSold = S().shopSold || {}; S().shopSold[id] = 1; S().stats.bought++; DQ.sfx('buy'); DQ.log(`You buy the ${D.ITEMS[id].name.toLowerCase()}, made by local smiths.`); DQ.emit('shop'); }
     else if (kind === 'mat') { const o = DQ.rareOffers().mats.find(m => m.id === id), q = UI.shopQty; if (!o) return; if (S().coins < o.price * q) return DQ.toast('Not enough coins', true); S().coins -= o.price * q; DQ.give(id, q); S().stats.bought += q; DQ.sfx('buy'); DQ.emit('shop'); }
+    else if (kind === 'kept') { if (DQ.keptBuy(id)) { DQ.sfx('buy'); UI.tab.rareChoice = null; } }
     else if (kind === 'tonic') { if (DQ.buyTonic()) DQ.toast('You feel lucky. Rare drops are more likely.'); }
     else if (kind === 'cache') { const r = DQ.openCache(id === 'grand'); if (r) UI.showCache(r); }
     UI.renderHud(); UI.render(false);
@@ -32975,9 +33008,12 @@ DQ.backup = reason => {
     DQ.storage.setItem(BK_KEY, JSON.stringify(L)); return true;
   } catch (e) { try { const L = readBk().slice(0, 1); DQ.storage.setItem(BK_KEY, JSON.stringify(L)); } catch (e2) {} return false; }
 };
-DQ.backups = () => readBk().map(b => ({ t: b.t, reason: b.reason, hero: b.hero, name: b.name }));
+/* the earlier saves, newest first: the three rolling ones and those kept from before an update (js/state.js), which the
+   rolling ones never push out */
+const allBk = () => [...readBk(), ...(DQ.savesBeforeUpdate ? DQ.savesBeforeUpdate() : []).map(b => ({ ...b, reason: 'before update' }))].sort((a, b) => b.t - a.t);
+DQ.backups = () => allBk().map(b => ({ t: b.t, reason: b.reason, hero: b.hero, name: b.name }));
 DQ.restoreBackup = i => {
-  const b = readBk()[i]; if (!b) return false;
+  const b = allBk()[i]; if (!b) return false;
   DQ.backup('before restore');
   try { const o = DQ.validateSave(JSON.parse(b.data)); if (!DQ.importSave(btoa(unescape(encodeURIComponent(JSON.stringify(o)))))) return false; } catch (e) { return false; }
   return true;
@@ -33018,7 +33054,7 @@ Object.assign(UI.DO, {
   devtog: () => { const st = S().settings; st.dev = !st.dev; UI.render(false); },
   dlsave: () => DQ.downloadSave(),
   ulsave: () => { const f = $('#impfile'); if (f) f.click(); },
-  bkrestore: a => DQ.modal({ title: 'Restore this backup?', body: '<p>This replaces your current game with the backup. Your current game is saved as a backup first, so you can switch back.</p>', actions: [{ label: 'Restore', primary: true, fn: () => { if (DQ.restoreBackup(+a)) { DQ.act = null; DQ.S = null; location.reload(); } } }, { label: 'Cancel' }] }),
+  bkrestore: a => DQ.modal({ title: 'Restore this backup?', body: '<p>This replaces your current game with the backup. Your current game is saved as a backup first, so you can switch back.</p>', actions: [{ label: 'Restore', primary: true, fn: () => { if (DQ.restoreBackup(+a)) { DQ.act = null; DQ.S = null; location.reload(); } else DQ.toast('That save could not be opened. Nothing has changed.', true); } }, { label: 'Cancel' }] }),
   awaydismiss: () => { if (S().lastAway) S().lastAway.gone = true; UI.render(false); },
   bklater: () => { S().snoozeBk = Date.now() + 3 * 864e5; UI.render(false); },
   guideoff: () => { S().seenTabs.guideOff = 1; UI.render(false); },
@@ -34310,8 +34346,8 @@ const B = (id, town, name, giver, adv, req, blurb, obj, reward, stage, extra) =>
     [{ ev: 'catch', key: '*', n: 25, label: 'Fish 25 catches at the coves while you watch' }, { ev: 'kill', key: 'smuggler', n: 10, label: 'Take the ledger from the smugglers (10 defeated)' }],
     { xp: { melee: 2000, fishing: 1200 }, coins: 1200 }, 3, {
       choices: [
-        { id: 'ilsa', label: 'Hand the ledger to Harbourmaster Ilsa', text: 'Ilsa reads it by lamplight, jaw tight. “Names, dates, ships. Enough to hang half the coast.” The harbour wardens will move at dawn.' },
-        { id: 'silt', label: 'Return it to Mother Silt, for a favour', text: 'Mother Silt weighs the ledger in one hand and you in the other. “Honest thieves are rare. I owe you, and I pay my debts.” She ties a knot of tarred rope around your finger.' }
+        { id: 'ilsa', label: 'Hand the ledger to Harbourmaster Ilsa', gives: 'wardens_greathelm', text: 'Ilsa reads it by lamplight, jaw tight. “Names, dates, ships. Enough to hang half the coast.” The harbour wardens will move at dawn.' },
+        { id: 'silt', label: 'Return it to Mother Silt, for a favour', gives: 'smugglers_knot', text: 'Mother Silt weighs the ledger in one hand and you in the other. “Honest thieves are rare. I owe you, and I pay my debts.” She ties a knot of tarred rope around your finger.' }
       ] }),
   B('bl_orrin', 'saltmere', 'An Old Friend in Port', 'Sergeant Orrin', 24, 'bl_ledger', '',
     [{ ev: 'kill', key: 'pirate', n: 8, label: 'Defeat 8 pirates crewing the bell ship' }, { ev: 'cook', key: '*', n: 20, label: 'Cook 20 meals for the night watch' }, { ev: 'smith', key: '*', n: 10, label: 'Mend the harbour chain (smith 10 pieces)' }],
@@ -34406,14 +34442,19 @@ DQ.claimQuest = (id, choice) => {
 UI.openQuestChoice = id => {
   const q = D.QM[id];
   /* pick, then confirm (owner, 11 Dec 2026; js/pick_confirm.js) */
-  const pick = UI.pickConfirm ? UI.pickConfirm({ key: 'qend:' + id, act: 'qchoiceend', a: id, confirm: 'Hand in', label: 'Choose how this chapter ends', note: DQ.questChoiceNote(q), opts: q.choices.map(c => ({ id: c.id, label: c.label, sub: c.text })) }) : '';
+  const pick = UI.pickConfirm ? UI.pickConfirm({ key: 'qend:' + id, act: 'qchoiceend', a: id, confirm: 'Hand in', label: 'Choose how this chapter ends', note: DQ.questChoiceNote(q), opts: DQ.questChoiceOpts(q) }) : '';
   DQ.modal({ title: q.name, wide: true, body: `<div class="quest-choice"><p>${esc(q.blurb)}</p><p class="k">A decision that will be remembered</p>${pick}</div>`,
     actions: UI.pickConfirm ? [{ label: 'Not yet' }] : [...q.choices.map((c, i) => ({ label: c.label, primary: i === 0, fn: () => { UI.DO.qchoiceend(id, c.id); return false; } })), { label: 'Not yet' }] });
 };
 UI.DO = UI.DO || {};
 UI.DO.qchoiceend = (id, cid) => { const q = D.QM[id], c = q && q.choices.find(x => x.id === cid); if (!c) return; DQ.closeModal(); DQ.claimQuest(id, c.id); DQ.modal({ title: q.name, body: `<p>${esc(c.text)}</p>`, actions: [{ label: 'Continue', primary: true }] }); };
-/* what a chapter's ending changes: the story only (owner, 11 Dec 2026: quest consequences are story and flavour) */
-DQ.questChoiceNote = q => 'Either way the reward is the same; later quests remember what you chose.';
+/* what a chapter's ending changes, said before it is confirmed (owner, 22 Dec 2026: the ledger used to say its reward was
+   the same either way, and it was not). A choice that `gives` something shows the item, what it does and when it comes;
+   nothing is locked away, so the note says where the other one is (js/ledger_rewards.js). */
+DQ.questChoiceSub = (q, c) => { const it = c.gives && D.ITEMS[c.gives]; if (!it) return c.text;
+  const say = DQ.ledgerSay && DQ.ledgerSay(c.gives); return `${it.name}, once the bells are home. ${say ? say.text + '.' : it.unique ? it.unique.text : ''}`.trim(); };
+DQ.questChoiceOpts = q => q.choices.map(c => ({ id: c.id, label: c.label, sub: DQ.questChoiceSub(q, c), art: c.gives && D.ITEMS[c.gives] && DQ.itemIco ? DQ.itemIco(D.ITEMS[c.gives]) : '' }));
+DQ.questChoiceNote = q => q.choices.some(c => c.gives) ? (D.LEDGER_PRICE ? `You can buy the other one for ${Number(D.LEDGER_PRICE).toLocaleString('en-GB')} coins once the bells are home.` : '') : 'Later quests remember what you chose.';
 
 /* secret quests stay hidden until their discovery is made */
 const unlocked0 = DQ.questUnlocked;
@@ -59871,10 +59912,10 @@ Q.on('project',id=>{if(S().projects[id]){const s=Object.values(defs).find(s=>s.p
 for(const [id,d]of Object.entries(D.DISCOVERIES).filter(([,d])=>d.choices))defs['discovery_'+id]={id:'discovery_'+id,title:d.name,town:d.place,type:'discovery',source:id,eligible:()=>Q.discovered(id),frames:()=>[{speaker:'Narrator',shot:'wide',text:d.text}],choices:d.choices.map(c=>({...c,effect:c.needItem?`Uses one ${D.ITEMS[c.needItem].name}. ${c.label}`:c.need?`Uses ${c.need} cooked meals. ${c.label}`:c.label}))};
 const discovery0=UI.openDiscovery;
 UI.openDiscovery=id=>defs['discovery_'+id]?Q.openStory('discovery_'+id):discovery0(id);
-for(const q of D.QUESTS.filter(q=>q.choices))defs['decision_'+q.id]={id:'decision_'+q.id,title:q.name,town:q.town,type:'quest',source:q.id,choiceKey:q.id,eligible:()=>['ready','done'].includes(Q.questState(q)),frames:()=>[{speaker:q.giver,shot:'wide',text:q.blurb}],choices:q.choices.map(c=>({...c,effect:q.id==='bl_ledger'?(c.id==='ilsa'?'Ilsa becomes your ally. Later: a warden’s greathelm.':'Mother Silt becomes your ally. Later: a smuggler’s knot.'):'Changes the story and its later acknowledgement.'}))};
+for(const q of D.QUESTS.filter(q=>q.choices))defs['decision_'+q.id]={id:'decision_'+q.id,title:q.name,town:q.town,type:'quest',source:q.id,choiceKey:q.id,eligible:()=>['ready','done'].includes(Q.questState(q)),frames:()=>[{speaker:q.giver,shot:'wide',text:q.blurb}],choices:q.choices.map(c=>({...c,get effect(){return c.gives&&Q.questChoiceSub?Q.questChoiceSub(q,c):'Changes the story and its later acknowledgement.';}}))};
 UI.openQuestChoice=id=>{const q=D.QM[id];if(!q)return;UI.questTab='active';UI.tab.questSelected=id;Q.go('quests');};
 const quests0=UI.V.quests;
-UI.V.quests=()=>{const h=quests0(),q=D.QM[UI.tab.questSelected];if(!q||!q.choices||Q.questState(q)!=='ready'||Q.choiceOf(q.id)||h.includes('quest-reveal'))return h;/* pick, then confirm (owner, 11 Dec 2026; js/pick_confirm.js): the hand-in waits for the confirm button */const options=`<section class="inline-decision"><b>Choose how this chapter ends</b>${UI.pickConfirm?UI.pickConfirm({key:'qend:'+q.id,act:'qclaim',a:q.id,confirm:'Hand in',label:'Choose how this chapter ends',note:Q.questChoiceNote?Q.questChoiceNote(q):'',opts:q.choices.map(c=>({id:c.id,label:c.label,sub:c.text}))}):q.choices.map(c=>`<button class="btn" data-do="qclaim" data-a="${q.id}" data-b="${c.id}"><b>${esc(c.label)}</b><small>${esc(c.text)}</small></button>`).join('')}</section>`;return h.replace('<div class="quest-actions">','<div class="quest-actions">'+options);};
+UI.V.quests=()=>{const h=quests0(),q=D.QM[UI.tab.questSelected];if(!q||!q.choices||Q.questState(q)!=='ready'||Q.choiceOf(q.id)||h.includes('quest-reveal'))return h;/* pick, then confirm (owner, 11 Dec 2026; js/pick_confirm.js): the hand-in waits for the confirm button */const options=`<section class="inline-decision"><b>Choose how this chapter ends</b>${UI.pickConfirm?UI.pickConfirm({key:'qend:'+q.id,act:'qclaim',a:q.id,confirm:'Hand in',label:'Choose how this chapter ends',note:Q.questChoiceNote?Q.questChoiceNote(q):'',opts:Q.questChoiceOpts(q)}):q.choices.map(c=>`<button class="btn" data-do="qclaim" data-a="${q.id}" data-b="${c.id}"><b>${esc(c.label)}</b><small>${esc(c.text)}</small></button>`).join('')}</section>`;return h.replace('<div class="quest-actions">','<div class="quest-actions">'+options);};
 /* Home leads through the existing opening quests. It never accepts or changes goals on the player's behalf. */
 const next0=Q.journeyNext;
 Q.journeyNext=(id=S().journey||'boss')=>{
@@ -61276,7 +61317,7 @@ UI.V.settings=()=>{
     the game keeps (three at most) to go back to; Start over. */
  const danger=take(save,'[data-do="newgame"]');
  const S0=Q.S,ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?`${m} min ago`:m<2880?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`;};
- const why={auto:'Automatic','before erase':'Before you started over','before restore':'Before you went back','before import':'Before you loaded a save','before new hero':'Before a new hero'};
+ const why={auto:'Automatic','before erase':'Before you started over','before restore':'Before you went back','before import':'Before you loaded a save','before new hero':'Before a new hero','before update':'Before the game was updated'};
  const status=Q.saveHealth?`<p class="save-status bad" role="alert">${esc(Q.saveHealth)}</p>`:`<p class="save-status">Saves itself every few seconds · last saved <b>${S0?.lastSeen?ago(S0.lastSeen):'just now'}</b></p>`;
  const fileLine=`<p class="sm dim save-file-line">${S0?.exportedAt?`Last saved to a file ${ago(S0.exportedAt)}.`:'Not saved to a file yet. A file keeps your hero safe and moves them to another device.'}</p>`;
  const yourSave=card('Your save',status+fileLine+`<div class="btnrow wrap"><button class="btn primary" data-do="dlsave">${ico('save')}Save to file</button><button class="btn" data-do="ulsave">Load from file</button><input type="file" id="impfile" accept=".txt,.idlewick,text/plain" hidden></div><div class="save-text-links"><button class="linkish" data-do="copystring">Copy as text</button><button class="linkish" data-do="pastestring">Paste text</button></div><div class="save-exit"><button class="btn" data-do="saveexit">Save and exit</button><small class="dim">Your hero keeps working while you're away.</small></div>`,'save-card');
@@ -62729,7 +62770,10 @@ U.render=(...args)=>{const result=render(...args);
 // Rare opportunities get a full scene when opened, with the outcome in exactly the same place.
 const inbox=U.inboxHtml;
 U.eventScene=id=>{const t=document.createElement('template');t.innerHTML=inbox();const card=[...t.content.children].find(e=>e.dataset.eventId===String(id));return card?.outerHTML||'<p>This opportunity has already been settled.</p>';};
-U.DO.openevent=id=>{const event=S().inbox.find(e=>String(e.id)===String(id));if(!event)return;U.activeEvent=String(id);/* world events (world_events.js) bring their own art and town, and close with Decide later: the event keeps waiting */const world=event.type==='world',town=D.TOWN[event.town]?event.town:S().town;const m=Q.modal({title:event.title,wide:true,body:`<section class="encounter-moment" style="--event-scene:url('${Q.sceneUrl(town)}')"><div class="event-panorama" aria-hidden="true"><span class="event-subject">${U.eventArt?.(event)||(event.item&&D.ITEMS[event.item]?Q.itemIco(D.ITEMS[event.item]):event.type==='chest'&&D.ITEMS.treasure_chest?Q.itemIco(D.ITEMS.treasure_chest):ico(event.ic))}</span></div><div class="events" id="inboxbox">${U.eventScene(id)}</div></section>`,actions:[world?{label:'Decide later'}:{label:'Return to the adventure',primary:true}]});m.classList.add('event-fullscreen');m.dataset.eventId=String(id);if(S().q.first_steps?.s==='done')U.deferDecision(m,()=>(S().inbox||[]).some(e=>String(e.id)===String(id)));if(world){m.classList.add('world-moment');m.querySelector('.ev-opt:not([disabled])')?.focus({preventScroll:true});}};
+/* the button on a waiting row: something for sale (js/kept_offers.js) is an offer, not an encounter */
+const kept=id=>{const e=(S().inbox||[]).find(x=>String(x.id)===String(id));return !!e&&(D.KEPT_OFFERS||[]).some(o=>o.key===e.type);};
+const openWord=id=>kept(id)?'See the offer':'Explore this encounter';
+U.DO.openevent=id=>{const event=S().inbox.find(e=>String(e.id)===String(id));if(!event)return;U.activeEvent=String(id);/* world events (world_events.js) bring their own art and town, and close with Decide later: the event keeps waiting */const world=event.type==='world',town=D.TOWN[event.town]?event.town:S().town;const m=Q.modal({title:event.title,wide:true,body:`<section class="encounter-moment" style="--event-scene:url('${Q.sceneUrl(town)}')"><div class="event-panorama" aria-hidden="true"><span class="event-subject">${U.eventArt?.(event)||(event.art&&Q.keptArt(event.art))||(event.item&&D.ITEMS[event.item]?Q.itemIco(D.ITEMS[event.item]):event.type==='chest'&&D.ITEMS.treasure_chest?Q.itemIco(D.ITEMS.treasure_chest):ico(event.ic))}</span></div><div class="events" id="inboxbox">${U.eventScene(id)}</div></section>`,actions:[world?{label:'Decide later'}:{label:'Return to the adventure',primary:true}]});m.classList.add('event-fullscreen');m.dataset.eventId=String(id);if(S().q.first_steps?.s==='done')U.deferDecision(m,()=>(S().inbox||[]).some(e=>String(e.id)===String(id)));if(world){m.classList.add('world-moment');m.querySelector('.ev-opt:not([disabled])')?.focus({preventScroll:true});}};
 /* once a scene's choice is made, it leads on (owner, 29 Nov 2026: "when i chose the action on one, it wasn't easy to get
    back"): the next decision waiting, or back to the page you opened it from, both plain buttons where the old one was */
 const pageName=v=>({overview:'Home',activity:'Activity'})[v]||(D.SK&&D.SK[v]?D.SK[v].name:'the page');
@@ -62739,8 +62783,8 @@ const leadOn=()=>{const m=document.querySelector('.modal.event-fullscreen');if(!
  act.querySelector('[data-lead="back"]').onclick=()=>Q.closeModal();if(next)act.querySelector('[data-lead="next"]').onclick=()=>{Q.closeModal();U.DO.openevent(next.id);};
  (act.querySelector('.primary')||act.querySelector('.btn')).focus({preventScroll:true});};
 Q.on('inbox',()=>setTimeout(leadOn,0));
-U.inboxHtml=()=>{if(document.querySelector('.encounter-moment'))return U.eventScene(U.activeEvent);const t=document.createElement('template');t.innerHTML=inbox();for(const event of t.content.querySelectorAll('.event')){const opts=event.querySelector('.ev-opts')||event.querySelector('.pick-confirm');if(opts){const b=document.createElement('button');b.className='btn primary';b.textContent='Explore this encounter';b.dataset.do='openevent';b.dataset.a=event.dataset.eventId;opts.replaceWith(b);}}return t.innerHTML;};
-const inboxPanel=U.inboxPanel;U.inboxPanel=()=>{const h=inboxPanel(),t=document.createElement('template');t.innerHTML=h;for(const event of t.content.querySelectorAll('.event')){const id=event.dataset.eventId;(event.querySelector('.ev-opts')||event.querySelector('.pick-confirm'))?.replaceWith(Object.assign(document.createElement('button'),{className:'btn primary',textContent:'Explore this encounter'}));const button=event.querySelector('.btn.primary:not([data-do])')||event.querySelector('button');if(button){button.dataset.do='openevent';button.dataset.a=id;}}return t.innerHTML;};
+U.inboxHtml=()=>{if(document.querySelector('.encounter-moment'))return U.eventScene(U.activeEvent);const t=document.createElement('template');t.innerHTML=inbox();for(const event of t.content.querySelectorAll('.event')){const opts=event.querySelector('.ev-opts')||event.querySelector('.pick-confirm');if(opts){const b=document.createElement('button');b.className='btn primary';b.textContent=openWord(event.dataset.eventId);b.dataset.do='openevent';b.dataset.a=event.dataset.eventId;opts.replaceWith(b);}}return t.innerHTML;};
+const inboxPanel=U.inboxPanel;U.inboxPanel=()=>{const h=inboxPanel(),t=document.createElement('template');t.innerHTML=h;for(const event of t.content.querySelectorAll('.event')){const id=event.dataset.eventId;(event.querySelector('.ev-opts')||event.querySelector('.pick-confirm'))?.replaceWith(Object.assign(document.createElement('button'),{className:'btn primary',textContent:openWord(id)}));const button=event.querySelector('.btn.primary:not([data-do])')||event.querySelector('button');if(button){button.dataset.do='openevent';button.dataset.a=id;}}return t.innerHTML;};
 })();
 
 </script>
@@ -62758,6 +62802,7 @@ Q.itemNavigation=id=>{
  }
  if(Object.values(D.SHOPS).some(s=>s.includes(id)))add(get,'shop','shop','shop',id,'Shop',ico('shop'));
  if(!Q.exclusiveLoot(id)&&(Object.values(D.TOWN_RARE_GEAR).some(s=>s.includes(id))||Object.values(D.TOWN_SPECIALS).some(s=>s.includes(id))))add(get,'rare','shop','rare',id,'Rare wares',ico('shop'));
+ if(Q.keptTownOf(id))add(get,'rare','shop','rare',id,'Rare wares',ico('shop'));
  for(const m of D.MONLIST)if((!m.hl||m.ground)&&(m.first===id||m.drops?.some(d=>d[0]===id))){/* animals off the one hunting ground (26 Nov 2026) are no source */
   const known=(Q.S.beast.kills[m.id]||0)>0,group=m.boss?'boss':m.tower?'tower':'creature';
   add(get,group,'combat','creature',m.id,known?m.name:(m.boss?'Boss reward':'Creature drop'),known?Q.monSprite(m,32):ico(m.boss?'trophy':'paw'));
@@ -62802,6 +62847,7 @@ U.DO.itemnav=(id,index)=>{
  if(r.kind==='recovery')return U.DO.shoprecovery();
  if(r.kind==='shop'){const towns=Object.keys(D.SHOPS).filter(t=>D.SHOPS[t].includes(id));U.routeSource={kind:'shop',page:'shop',item:id,town:towns.includes(Q.S.town)?Q.S.town:towns[0]};U.skillCommissionSelected=null;U.shopSeedsOnly=false;U.shopTab='buy';U.shopSelected.buy=id;U.routeShopItem=id;return U.view==='shop'?U.render(false):Q.go('shop');}
  if(r.kind==='sell'){U.shopTab='sell';U.shopSelected.sell=id;return U.view==='shop'?U.render(false):Q.go('shop');}
+ const kept=r.kind==='rare'&&Q.keptTownOf(id);if(kept){if(kept.town!==Q.S.town){U.tab.mapTown=kept.town;return Q.go('map');}U.shopTab='rare';U.tab.rareChoice='kept:'+kept.key;return U.view==='shop'?U.render(false):Q.go('shop');}
  if(r.kind==='rare'){const towns=Object.keys(D.TOWN_RARE_GEAR).filter(t=>(D.TOWN_RARE_GEAR[t]||[]).includes(id)||(D.TOWN_SPECIALS[t]||[]).includes(id));if(!towns.includes(Q.S.town)){U.tab.mapTown=towns[0];return Q.go('map');}U.shopTab='rare';U.tab.rareChoice=(Object.values(D.TOWN_RARE_GEAR).some(s=>s.includes(id))?'gear:':'mat:')+id;return U.view==='shop'?U.render(false):Q.go('shop');}
  if(r.kind==='research'){U.tab.researchChoice=r.target;return Q.go('research');}
  if(r.kind==='tower'){if(r.target===Q.S.town)return Q.go('tower');U.tab.mapTown=r.target;return Q.go('map');}
@@ -75927,6 +75973,60 @@ if (A.ITEM_BIG) for (const id of Object.keys(BIG)) A.ITEM_BIG[id] = BIG[id];
 
 </script>
 <script>
+/* Idlewick pixel art: the two First Steps gifts (js/first_steps_gifts.js), drawn 64 × 64 for the shop's Rare wares shelf
+   and the offer itself (js/kept_offers.js). They are kept things, not items, so they have no 16 × 16 pack sprite. Mabel's
+   apron: a narrow bib on its neck loop, a waistband with the ties hanging loose, faded blue stripes, a pocket with a spoon
+   in it and one stain that never left. Wren's hand axe: a stubby hatchet, its bearded head dark with age and honed bright at
+   the edge, a square poll behind, on a worn haft bound with twine. */
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt; if (!A || !A.Spr || !A.ITEM_BIG) return;
+const { Spr, ramp } = A;
+const LINEN = ramp('#e9dfca'), STRIPE = ramp('#8fa9bd'), BAND = ramp('#7d97ad'), STAIN = ramp('#b48a5c'), WOOD = ramp('#a8763e'),
+  HAFT = ramp('#94683c'), TWINE = ramp('#dcc696'), IRON = ramp('#626a74'), STEEL = ramp('#c9d3da', { gl: .8 });
+const each = f => { for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) f(x, y); };
+const BIG = {
+  mabels_apron: () => { const s = Spr(64, 64), half = y => y < 27 ? 9.5 + Math.max(0, y - 20) ** 1.7 * .16 : 14 + 11 * ((y - 30) / 30) ** .75, hem = x => 59 + Math.round(1.3 * Math.sin(x * .62));
+    /* the neck loop: a thin strap up and over, open in the middle */
+    each((x, y) => { const d = Math.hypot((x + .5 - 32) / 9.4, (y + .5 - 14) / 12); if (y < 15 && d <= 1.02 && d >= .87) s.tone(x, y, BAND, x < 32 ? 3 : 2); });
+    /* the ties, out from the waistband and down in a loose curl */
+    for (const side of [-1, 1]) for (let i = 0; i <= 60; i++) { const k = i / 60, x = 32 + side * (14 + 15 * Math.sin(k * 1.75) + (side > 0 ? 0 : 1.5 * k)), y = 28 + (side > 0 ? 19 : 25) * k ** 1.25; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) s.tone(Math.round(x) + a - 1, Math.round(y) + b, BAND, a ? 1 : 3); }
+    /* bib and skirt: stripes that follow the cloth, and three soft folds below the band */
+    each((x, y) => { if (y < 14 || y > hem(x)) return; const u = x + .5 - 32, h = y >= 27 && y < 30 ? 14 : half(y); if (Math.abs(u) > h) return;
+      const k = u / h; if (y >= 27 && y < 30) return s.tone(x, y, BAND, y === 27 ? 3 : y === 29 ? 1 : 2); if (y < 16 || y > hem(x) - 2) return s.tone(x, y, BAND, k < 0 ? 3 : 2);
+      const skirt = y >= 30, w = skirt ? k * 4.5 : k * 2.5, f = ((w % 1) + 1) % 1, fold = skirt ? Math.sin(k * 8.5 + 1.2) * Math.min(1, (y - 29) / 8) : 0;
+      let lv = k > .72 ? 1 : k < -.55 ? 3 : 2; if (fold < -.72) lv = 1; else if (fold > .8 && lv === 2) lv = 3;
+      s.tone(x, y, f < .24 ? STRIPE : LINEN, lv); });
+    /* the pocket, and the spoon that lives in it */
+    for (let y = 33; y < 43; y++) { s.tone(37, y, WOOD, 3); s.tone(38, y, WOOD, 1); } s.ell(38, 35, 3, 3.6, WOOD);
+    for (let y = 42; y < 53; y++) for (let x = 29; x < 45; x++) { if (y > 50 && (x === 29 || x === 44)) continue; s.tone(x, y, y < 44 ? BAND : LINEN, y < 44 ? 3 : x < 31 ? 3 : x > 42 || y > 51 ? 1 : 2); }
+    for (let x = 29; x < 45; x++) s.tone(x, 53, LINEN, 0); for (let y = 43; y < 53; y++) { s.tone(28, y, LINEN, 0); s.tone(45, y, LINEN, 0); }
+    for (const [x, y] of [[19, 47], [20, 46], [21, 46], [22, 46], [19, 48], [20, 47], [21, 47], [22, 47], [23, 47], [20, 48], [21, 48], [22, 48], [21, 49], [24, 51]]) s.tone(x, y, STAIN, 2);
+    return s; },
+  wrens_hand_axe: () => { const s = Spr(64, 64), c = Math.cos(.62), n = Math.sin(.62);
+    /* its own frame: v runs down the haft, the blade looks to minus u, and the haft leans to the right at the top */
+    const from = (x, y) => { const a = x + .5 - 34, b = y + .5 - 34; return [a * c + b * n, -a * n + b * c]; };
+    const haft = v => 2.7 + (v > 20 ? (v - 20) * .28 : 0), off = v => Math.sin((v + 24) / 48 * 3.1) * 1.4;
+    /* the blade: flat along the top, sweeping down into a deep beard, the edge a shallow curve */
+    const k = u => Math.min(1, Math.max(0, (-3.6 - u) / 20)), blade = (u, v) => u <= -3.4 && u >= -25 + .028 * (v + 14) ** 2 && v >= -23.5 - 5 * k(u) ** 1.4 && v <= -11.5 + 12.5 * k(u) ** 1.5;
+    const socket = (u, v) => Math.abs(u) <= 4.6 && v >= -25 && v <= -10, poll = (u, v) => u > 4.4 && u <= 11 && v >= -23 && v <= -12.5, head = (u, v) => blade(u, v) || socket(u, v) || poll(u, v);
+    each((x, y) => { const [u, v] = from(x, y), w = u - off(v); if (v < -28 || v > 27 || Math.abs(w) > haft(v)) return; const q = w / haft(v), grain = (Math.floor((v + 40) / 5) + Math.floor(q * 2 + 4)) % 4 === 0;
+      s.tone(x, y, HAFT, q < -.4 ? 3 : q > .45 ? 1 : grain ? 1 : 2); });
+    /* the twine grip, wound on the slant */
+    each((x, y) => { const [u, v] = from(x, y), w = u - off(v); if (v < 3 || v > 17 || Math.abs(w) > 3.7) return; const band = (((v + w * .5) % 3.2) + 3.2) % 3.2; s.tone(x, y, TWINE, band < 1 ? 0 : w < -1.4 ? 3 : w > 1.8 ? 1 : 2); });
+    each((x, y) => { const [u, v] = from(x, y); if (!head(u, v)) return;
+      if (blade(u, v) && !blade(u - 4.2, v)) return s.tone(x, y, STEEL, !blade(u - 1.5, v) ? 4 : blade(u - 3, v) ? 1 : 3);
+      const top = !head(u, v - 1.8), low = !head(u, v + 1.8); s.tone(x, y, IRON, top ? 4 : low ? 1 : socket(u, v) ? (u < -2.5 ? 3 : u > 2.8 ? 1 : 2) : poll(u, v) ? (u > 9 ? 1 : 2) : v < -17 ? 3 : 2); });
+    /* hammer marks, two nicks in the honed edge, and the haft showing through the eye */
+    for (const [u, v] of [[-8, -16], [-12, -20], [-14, -12], [-10, -11], [-17, -17]]) each((x, y) => { const [a, b] = from(x, y); if (Math.hypot(a - u, b - v) < 1.1) s.tone(x, y, IRON, 1); });
+    each((x, y) => { const [u, v] = from(x, y); if (Math.abs(u) <= 2.4 && v >= -28 && v < -25) s.tone(x, y, HAFT, u < 0 ? 4 : 3); });
+    return s; }
+};
+for (const id of Object.keys(BIG)) A.ITEM_BIG[id] = BIG[id];
+Q.keptArt = (id, alt = '') => { const u = id && A.itemBigUrl(id); return u ? `<img class="pxa item-art px-big" src="${u}" width="64" height="64" alt="${Q.esc(alt)}" draggable="false">` : ''; };
+})();
+
+</script>
+<script>
 /* Idlewick: axes and pickaxes made of parts (owner, 18 Dec 2026, Step 6, polled: "Oak 10 → elder 5", "2 planks, plain
    free", "Shop: metal + 25% fee", "1 bottle, 20% fewer actions").
    An axe or pickaxe is a head and a handle. The head is the tool's tier (the existing ladder: its speed is the only speed
@@ -77042,18 +77142,67 @@ UI.DO.beastgo = id => { if (S().pets.owned[id]) UI.beastSelected = id; UI.beastM
 
 </script>
 <script>
+/* Idlewick: paid offers that stay open (owner, 22 Dec 2026: "Not now", never "No thanks"). Someone has one thing for you
+   at a price. It is asked once in Decisions waiting; Not now puts it on the Rare wares shelf of that town's shop, where it
+   stays until it is bought. Nothing here ever ends an offer.
+   An offer is registered with DQ.keptOffer({ key, town, price, left(st), row(x), buy(x) }):
+     left(st)  what is still to buy on that save, or null: { id, name, giver, text, art, item }. item is a real item's id
+               (its own picture, comparison and tooltip); a thing that is not a pack item gives art, a 64 × 64 drawing's id
+     row(x)    the decision's words: { title, text }
+     buy(x)    hands it over once the coins are paid and returns the line that says so
+   What was put off is S.shelf ({ [key]: true }). Nothing runs in a forecast or a simulation. */
+(() => {
+const Q = window.DQ, D = Q.data, S = () => Q.S, fmt = n => Number(n).toLocaleString('en-GB');
+const LIST = D.KEPT_OFFERS = [], by = key => LIST.find(o => o.key === key);
+const off = () => !S() || Q.forecasting || (Q.sim && Q.sim.on);
+const put = () => { const s = S(); if (!s.shelf || typeof s.shelf !== 'object' || Array.isArray(s.shelf)) s.shelf = {}; return s.shelf; };
+const townName = o => D.TOWN[o.town].name;
+/* one row in Decisions waiting, until it is bought or put off */
+const ask = o => { if (off() || put()[o.key] || !Q.townUnlocked(o.town)) return; const x = o.left(S()); if (!x) return;
+  const L = S().inbox || (S().inbox = []); if (L.some(e => e && e.id === o.key)) return;
+  L.push({ id: o.key, type: o.key, at: Date.now(), ic: 'quest', col: '#f3d58a', price: o.price, town: o.town, ...(x.art ? { art: x.art } : {}), ...o.row(x),
+    opts: [['buy', `Buy for ${fmt(o.price)} coins`, `${x.name}: ${x.text}`], ['no', 'Not now', `It goes on the Rare wares shelf in ${townName(o)}`]] });
+  Q.emit && Q.emit('inbox'); };
+Q.keptAsk = key => { const o = by(key); if (o) ask(o); };
+Q.keptOffer = o => { LIST.push(o);
+  (Q.inboxKinds = Q.inboxKinds || {})[o.key] = { resolve: (e, opt) => { const x = o.left(S()); if (!x) return 'Already settled.';
+    if (opt === 'no') { put()[o.key] = true; return `${x.giver} leaves it at the shop in ${townName(o)}, on the Rare wares shelf.`; }
+    if (S().coins < o.price) return null;
+    S().coins -= o.price; delete put()[o.key]; return o.buy(x); } }; };
+/* what waits on a town's shelf: [{ key, price, name, giver, text, art, item }] */
+Q.keptOffers = (town = S().town) => LIST.filter(o => o.town === town && put()[o.key]).map(o => { const x = o.left(S()); return x && { ...x, key: o.key, price: o.price }; }).filter(Boolean);
+/* the shelf's town for an item that is waiting on one (its source, js/item_navigation.js) */
+Q.keptTownOf = item => { for (const o of LIST) { const x = S() && put()[o.key] ? o.left(S()) : null; if (x && x.item === item) return { town: o.town, key: o.key }; } return null; };
+/* bought from the shelf: paid, handed over and saved together, or not at all */
+Q.keptBuy = key => { const o = by(key), x = o && !off() && o.left(S()); if (!x || !put()[key]) return false;
+  if (S().coins < o.price) { Q.toast && Q.toast('Not enough coins', true); return false; }
+  const before = JSON.parse(JSON.stringify(S())); S().coins -= o.price; delete put()[key]; const line = o.buy(x); S().stats.bought = (S().stats.bought || 0) + 1;
+  if (!Q.save()) { Q.S = before; Q.fxDirty(); return false; }
+  Q.fxDirty(); Q.log && Q.log(line, 'good'); Q.emit && Q.emit('shop'); return true; };
+Q.on && Q.on('ui', () => LIST.forEach(ask));
+/* saves: only offers the game knows and that are still to buy; a waiting row that is bought, put off or worded by an older
+   version goes, and is asked again in today's words */
+(Q.saveChecks = Q.saveChecks || []).push(st => { if (!st) return; const z = st.shelf && typeof st.shelf === 'object' && !Array.isArray(st.shelf) ? st.shelf : {};
+  st.shelf = Object.fromEntries(LIST.filter(o => z[o.key] === true && o.left(st)).map(o => [o.key, true]));
+  if (Array.isArray(st.inbox)) st.inbox = st.inbox.filter(e => { const o = e && by(e.type); return !o || (e.id === o.key && !st.shelf[o.key] && !!o.left(st) && Array.isArray(e.opts) && e.opts.some(r => r && r[1] === 'Not now')); }); });
+})();
+
+</script>
+<script>
 /* Idlewick: what First Steps leaves you with (owner, 4 Dec 2026: "First Steps fork rewards"). The two routes already
    teach two different jobs; each now ends with something kept. Mabel's kitchen route: her apron (Cooking XP +5%) and
    her fish stew (a hidden recipe: three cooked shrimp in one bowl). Wren's timber route: her hand axe (Woodcutting 5%
    faster). Both are shown in full on the choice. They are things kept (S.fork), not pack items, so they cannot be sold
-   or lost. From Mossbarrow the one you did not choose is offered once in Decisions waiting for 2,500 coins. A hero who
-   finished First Steps before this rule gets their route's gift on load. Nothing here runs in a forecast. */
+   or lost. From Mossbarrow the one you did not choose is offered in Decisions waiting for 2,500 coins; Not now leaves it on
+   Mossbarrow's Rare wares shelf until you buy it (owner, 22 Dec 2026; js/kept_offers.js), and a hero who once said No
+   thanks is asked again. A hero who finished First Steps before this rule gets their route's gift on load. Nothing here
+   runs in a forecast. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui || (Q.ui = {}), S = () => Q.S, { esc } = Q;
 D.FORK_GIFTS = {
-  kitchen: { id: 'apron', name: 'Mabel’s apron', giver: 'Mabel the Cook', skill: 'cooking', xp: .05, recipe: 'mabels_stew',
+  kitchen: { id: 'apron', art: 'mabels_apron', name: 'Mabel’s apron', giver: 'Mabel the Cook', skill: 'cooking', xp: .05, recipe: 'mabels_stew',
     text: 'Cooking XP +5%', also: 'Mabel’s fish stew recipe', line: 'It has been washed so often the stripes are a rumour.' },
-  timber: { id: 'axe', name: 'Wren’s hand axe', giver: 'Elder Wren', skill: 'woodcutting', speed: .05,
+  timber: { id: 'axe', art: 'wrens_hand_axe', name: 'Wren’s hand axe', giver: 'Elder Wren', skill: 'woodcutting', speed: .05,
     text: 'Woodcutting 5% faster', line: 'Small, old and sharper than it has any right to be.' }
 };
 D.FORK_PRICE = 2500; D.FORK_TOWN = 'mossbarrow';
@@ -77073,28 +77222,20 @@ const routeOf = st => { const r = st.q && st.q.first_steps; return r && r.s === 
     if (id === 'first_steps' && was === 'ready' && S().q[id] && S().q[id].s === 'done' && !Q.forecasting) { const g = G[routeOf(S())];
       if (g && !Q.forkHas(g.id)) { grant(g); Q.log && Q.log(`${g.giver} gives you ${g.name}: ${g.text}${g.also ? ', and ' + g.also : ''}.`, 'good'); Q.save && Q.save(); } }
     return out; }; }
-/* the other one, from the second town: one row in Decisions waiting, bought through the inbox's atomic resolver */
-const other = () => { const mine = G[routeOf(S())]; return mine ? Object.values(G).find(g => g !== mine) : null; };
-const ROW = 'forkgift';
-const offer = () => { const s = S(); if (!s || Q.forecasting || (Q.sim && Q.sim.on)) return; const g = other(); if (!g || Q.forkHas(g.id) || Z().declined || !Q.townUnlocked(D.FORK_TOWN)) return;
-  const L = s.inbox || (s.inbox = []); if (L.some(e => e && e.id === ROW)) return;
-  L.push({ id: ROW, type: 'forkgift', at: Date.now(), title: `${g.giver} has something for you`, ic: 'quest', col: '#f3d58a',
-    text: `${g.name}: ${g.text}${g.also ? ', and ' + g.also : ''}. You helped the other one first, so this one is not free, but it is yours if you want it.`,
-    opts: [['buy', `Buy for ${Number(D.FORK_PRICE).toLocaleString('en-GB')} coins`, `${g.text}${g.also ? ' · ' + g.also : ''}`], ['no', 'No thanks', 'The offer ends']] });
-  Q.emit && Q.emit('inbox'); };
-Q.forkOffer = offer;
-(Q.inboxKinds = Q.inboxKinds || {}).forkgift = { resolve: (e, opt) => { const g = other(); if (!g) return 'Already settled.';
-  if (opt === 'no') { Z().declined = true; return `${g.giver} shrugs. No hard feelings.`; }
-  if (Q.forkHas(g.id)) return 'Already yours.';
-  if (S().coins < D.FORK_PRICE) return null;
-  S().coins -= D.FORK_PRICE; grant(g); return `${g.giver} hands it over: ${g.name}. ${g.text}.`; } };
-Q.on && Q.on('ui', offer);
-/* saves: only known gifts; an older hero who finished First Steps keeps their route's gift; a stale row goes */
+/* the other one, from the second town: asked in Decisions waiting, then kept on Mossbarrow's shelf (js/kept_offers.js) */
+const other = st => { const mine = G[routeOf(st)]; const g = mine && Object.values(G).find(x => x !== mine); return g && !(st.fork && st.fork[g.id]) ? g : null; };
+const does = g => `${g.text}${g.also ? ', and ' + g.also : ''}`;
+Q.keptOffer({ key: 'forkgift', town: D.FORK_TOWN, price: D.FORK_PRICE,
+  left: st => { const g = other(st); return g && { id: g.id, name: g.name, giver: g.giver, text: does(g), art: g.art }; },
+  row: x => ({ title: `${x.giver} has something for you`, text: `You helped the other one first, so ${x.name} is not free, but it is yours if you want it.` }),
+  buy: x => { const g = byId[x.id]; grant(g); return `${g.giver} hands it over: ${g.name}. ${g.text}.`; } });
+Q.forkOffer = () => Q.keptAsk('forkgift');
+/* saves: only known gifts; an older hero who finished First Steps keeps their route's gift; the old "No thanks" flag
+   (declined) is dropped, so the offer is asked again */
 (Q.saveChecks = Q.saveChecks || []).push(st => { if (!st) return; const f = st.fork && typeof st.fork === 'object' && !Array.isArray(st.fork) ? st.fork : (st.fork = {});
-  for (const k of Object.keys(f)) if (!(byId[k] || k === 'declined')) delete f[k]; else f[k] = !!f[k];
+  for (const k of Object.keys(f)) if (!byId[k]) delete f[k]; else f[k] = !!f[k];
   const g = G[routeOf(st)]; if (g && !f[g.id]) grant(g, st);
-  for (const x of Object.values(G)) if (f[x.id]) learn(x, st);
-  if (Array.isArray(st.inbox)) st.inbox = st.inbox.filter(e => !e || e.type !== 'forkgift' || (e.id === ROW && Array.isArray(e.opts) && !Object.values(G).every(x => f[x.id]) && !f.declined)); });
+  for (const x of Object.values(G)) if (f[x.id]) learn(x, st); });
 /* the choice shows both rewards in full */
 Q.forkRewardHtml = route => { const g = G[route]; return g ? `<small class="fork-gift">Keeps: <b>${esc(g.name)}</b> (${esc(g.text)})${g.also ? ` and ${esc(g.also)}` : ''}</small>` : ''; };
 /* the gift shows on its skill's page, beside the method */
@@ -77102,6 +77243,43 @@ Q.forkRewardHtml = route => { const g = G[route]; return g ? `<small class="fork
     return g && html ? html + `<span class="muse-idle-note fork-kept" data-tip="text:${esc(g.line)}">${Q.ico(g.id === 'axe' ? 'woodcutting' : 'cooking')}${esc(g.name)} · ${esc(g.text)}</span>` : html; }; }
 /* where kept things are told: the skill page's XP chip tooltip is fed by extraXp already; the Hero page lists them */
 Q.forkKeptHtml = () => Q.forkGifts().map(g => `<span class="chip" data-tip="text:${esc(g.line)} ${esc(g.text)}${g.also ? '. ' + esc(g.also) + '.' : '.'}">${esc(g.name)} · ${esc(g.text)}</span>`).join('');
+})();
+
+</script>
+<script>
+/* Idlewick: Mother Silt's Ledger pays what it says (owner, 22 Dec 2026). The decision shows both rewards and what they do
+   before you confirm (js/adventures.js DQ.questChoiceSub). Once The Bells Below the Tide is handed in, the one you turned
+   down can be bought from the person you turned down, for as long as you like (js/kept_offers.js).
+   The Warden's greathelm keeps pace: its Defence follows the hero's Defence level, one step behind the best helm the anvil
+   makes for that level, and never under the +6 it is given with. The two infused helms past astral are enchanted, not
+   smithed, and stay ahead of it: a step behind those lifted a plain hero 15 to 20 points at the last five bosses. Its evidence is HELM=wardens_greathelm node
+   scripts/sim-bosses.cjs (docs/combat-balance.md). The smuggler's knot is unchanged. */
+(() => {
+const Q = window.DQ, D = Q.data, helm = D.ITEMS.wardens_greathelm, knot = D.ITEMS.smugglers_knot; if (!helm || !knot) return;
+/* ---------- the helm ---------- */
+const BASE = (helm.b && helm.b.def) || 6;
+const RUNGS = Object.values(D.ITEMS).filter(it => it && it.slot === 'head' && it.b && it.b.def && !it.unique && /_helm$/.test(it.id) && Object.values(D.RECIPES).some(r => r.skill === 'smithing' && r.out && r.out[it.id]))
+  .map(it => [(it.req && it.req.defence) || 1, it.b.def]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+Q.greathelmDef = lvl => { const open = RUNGS.filter(r => r[0] <= lvl); return Math.max(BASE, open.length > 1 ? open[open.length - 2][1] : 0); };
+const own = { ...helm.b };
+Object.defineProperty(helm, 'b', { configurable: true, enumerable: true, get: () => ({ ...own, def: Q.S && Q.S.xp ? Q.greathelmDef(Q.lvl('defence')) : BASE }), set: v => { Object.assign(own, v); } });
+if (helm.unique) helm.unique = { ...helm.unique, text: 'Boss specials: −35% damage. Its Defence grows with yours.' };
+/* ---------- the other reward, later ---------- */
+D.LEDGER_PRICE = 5000;
+const SAY = {
+  wardens_greathelm: { giver: 'Harbourmaster Ilsa', text: 'Boss specials do 35% less damage, and its Defence grows with yours', title: 'Ilsa has a helm going spare',
+    line: '“You gave Silt the ledger back. I haven’t forgotten. But the wardens had this made in your size, and the armourer wants paying.”', done: 'Ilsa counts the coins twice and hands you the helm: Warden’s greathelm.' },
+  smugglers_knot: { giver: 'Mother Silt', text: 'Drops are 25% more likely, and you get 5% more coins', title: 'Mother Silt is open to offers',
+    line: '“You gave the harbour my ledger. Cost me a cousin and two good boats. Still, business is business, and I’ve a knot here in your size.”', done: 'Mother Silt pockets the coins and ties it on herself: a smuggler’s knot.' } };
+Q.ledgerSay = id => SAY[id] || null;
+const turnedDown = st => { const q = st.q && st.q.bl_tide; if (!q || q.s !== 'done' || (st.shelfDone && st.shelfDone.ledger)) return null;
+  const id = st.choices && st.choices.bl_ledger === 'silt' ? 'wardens_greathelm' : 'smugglers_knot';
+  const has = (st.inv && st.inv[id] > 0) || (st.bank && st.bank[id] > 0) || Object.values(st.equip || {}).includes(id);
+  return has ? null : { id, item: id, name: D.ITEMS[id].name, giver: SAY[id].giver, text: SAY[id].text }; };
+Q.keptOffer({ key: 'ledgergift', town: 'saltmere', price: D.LEDGER_PRICE, left: turnedDown,
+  row: x => ({ title: SAY[x.id].title, text: SAY[x.id].line, item: x.id }),
+  buy: x => { Q.give(x.id, 1); (Q.S.shelfDone = Q.S.shelfDone || {}).ledger = true; return SAY[x.id].done; } });
+(Q.saveChecks = Q.saveChecks || []).push(st => { if (!st) return; const z = st.shelfDone; if (z === undefined) return; if (z && typeof z === 'object' && z.ledger === true) st.shelfDone = { ledger: true }; else delete st.shelfDone; });
 })();
 
 </script>
@@ -78831,7 +79009,7 @@ UI.V.settings = (...a) => {
 matchMedia('(hover: hover) and (pointer: fine)').addEventListener?.('change', () => UI.applyCursor());
 
 /* ================= 15. Hold to confirm big spends ================= */
-const HOLD_MS = 600, SPENDS = new Set(['forgego', 'commissionhead', 'buy', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buyplot', 'buypen', 'buyhouse', 'buildroom', 'grandopen', 'buysmithgear', 'decorbuy', 'buyanimal', 'buypet', 'barberbuy', 'tailorbuy', 'housebuy', 'houseup', 'townimp']);
+const HOLD_MS = 600, SPENDS = new Set(['decide', 'forgego', 'commissionhead', 'buy', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buyplot', 'buypen', 'buyhouse', 'buildroom', 'grandopen', 'buysmithgear', 'decorbuy', 'buyanimal', 'buypet', 'barberbuy', 'tailorbuy', 'housebuy', 'houseup', 'townimp']);
 const SPEND_SEL = [...SPENDS].map(k => `button[data-do="${k}"]`).join(',');
 DQ.HOLD_MS = HOLD_MS;
 /* only spends hold: a sale adds coins, and Sell spare shows its total before you confirm */
