@@ -2595,7 +2595,6 @@ select { min-width: 0; max-width: 100%; min-height: 40px; border: 1px solid var(
 .shop-action { margin: 12px 0; }
 .shop-item-preview { display: flex; align-items: center; gap: 12px; margin: 18px 0 10px; }
 .shop-item-art { flex: none; }
-.shop-item-preview h3 { color: var(--ink); }
 .item-base-stats { margin: 4px 0; color: var(--ink); font:var(--fw-regular) var(--fs-meta) var(--f-mono); }
 .shop-help { margin-top: 18px; }
 .slot-comparison table { width: 100%; border-collapse: collapse; font-size: var(--fs-tag); }
@@ -2941,7 +2940,7 @@ body[data-page="quests"] .quest.ready { animation:none; }
  .sidebar .dock .dk{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto;align-items:center;justify-items:stretch;flex:none;width:100%;height:auto;min-height:52px;padding:6px 9px;gap:8px;border-radius:7px;overflow:visible}
  .sidebar .dock .dk>.skill-emblem,.sidebar .dock .dk>.ic{grid-column:1;grid-row:1;width:28px;height:28px;align-self:center;justify-self:center}
  .sidebar .dock .dk>.dk-info{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0;width:100%}
- .sidebar .dock .dk .dk-top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;line-height:20px}
+ .sidebar .dock .dk .dk-top{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-width:0;line-height:20px}
  .sidebar .dock .dk .dk-n{max-width:none;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:var(--fw-strong) var(--fs-label)/19px var(--f-body);color:var(--ink)}
  .sidebar .dock .dk .dk-top b{flex:none;font:var(--fw-strong) var(--fs-tag)/20px var(--f-mono)}
  .sidebar .dock .dk small{display:block;font:var(--fs-tag)/13px var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);opacity:1}
@@ -3967,8 +3966,6 @@ html.lw-wide #view>.combat-dashboard{grid-template-columns:minmax(0,1100px) minm
 .proj-lines{display:grid;gap:8px;margin-bottom:10px}
 .proj-line{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .proj-line.ok{border-color:color-mix(in srgb,#5cc08a 40%,var(--line))}
-.proj-line .proj-t{display:grid;gap:2px;min-width:0}
-.proj-line .proj-t small{color:var(--mute);font-size:var(--fs-meta)}
 .proj-line .bar{height:5px}
 .proj-ic{display:grid;place-items:center;width:36px;height:36px}
 
@@ -5903,6 +5900,10 @@ html.short .hs-town-card .pxscene{height:132px!important}
 #view .visual-shop{--catalogue-card-height:170px}
 #view .visual-shop:is(.shop-tools,.local-stock){--catalogue-card-height:210px}
 #view .visual-shop:has(.commission-ranks){--catalogue-card-height:180px}
+/* an equipment card holds a picture, a name, its bonuses, the price and what it asks of you, all of it in view (owner, 22 Dec 2026) */
+#view .visual-shop:has(.stock-item .req-chips){--catalogue-card-height:200px}
+#view .visual-shop .stock-item{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+#view .visual-shop .stock-item>.illustrated-card.illustrated-card{height:auto!important;max-height:none!important;align-self:stretch}
 #view :is(.achgrid,.unlock-grid,.col-list,.hfurn-grid,.scholarship-grid,.techgrid,.skl,.magic-spell-choices .spells){gap:8px}
 #view .col-list{--packed-card-width:440px}
 #view .toolrows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px}
@@ -6419,7 +6420,7 @@ html:has(.home-glance) #hud .h-stats,html:has(.home-glance) #hud .h-task,html:ha
 .activity-caption:has(.activity-progress:not(.idle)){border-inline-start:4px solid var(--brass);padding-inline-start:12px}
 #view .shop-stock .illustrated-choices:has(.stock-item){grid-auto-rows:auto!important;align-items:stretch}
 .stock-item{min-width:0;display:grid;align-content:start;gap:5px}
-.inline-buy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.inline-buy{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,4fr) minmax(0,5fr);gap:4px}/* the Max button's label is the longest */
 .inline-buy .btn{padding:6px 3px;min-width:0;white-space:normal}
 .inline-buy small{display:block}
 .item-deltas{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;line-height:var(--lh-snug);font-size:.79em}
@@ -6427,8 +6428,6 @@ html:has(.home-glance) #hud .h-stats,html:has(.home-glance) #hud .h-task,html:ha
 .slot .item-deltas{grid-column:1/-1}
 .project-bundle{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .project-bundle h3{margin:0}
-.bundle-option{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.bundle-option>span{display:inline-flex;align-items:center;gap:6px}
 .bundle-indicator{font-size:.83em;line-height:var(--lh-snug)}
 .bundle-indicator .ico{animation:bundle-beacon 1.6s var(--ease-glide) 3}
 @keyframes bundle-beacon{50%{opacity:.48}}
@@ -8016,10 +8015,6 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 .project-card .proj-benefit{display:flex;align-items:center;gap:6px;margin:0 0 10px;font:var(--fw-strong) var(--fs-body)/var(--lh-snug) var(--f-body)}
 .project-card .proj-benefit .ic{width:20px;height:20px;flex:none}
 .project-card .proj-lines{gap:6px;margin-bottom:6px}
-.project-card .proj-line{grid-template-columns:64px minmax(0,1fr);gap:4px 10px;padding:6px 10px}
-.project-card .proj-line .proj-t{grid-row:1/span 9;align-self:center;font:var(--fw-strong) var(--fs-label)/var(--lh-tight) var(--f-body)}
-.project-card .proj-line .bundle-option{grid-column:2}
-.project-card .proj-line.ok .proj-t{color:var(--good)}
 .project-card>.project-actions{margin:8px 0 0;flex:none}
 .project-card .local-project-payoff{margin:0 0 8px}
 
@@ -8081,7 +8076,7 @@ html.short #view .combat-d .encounter-arena>.side>.cw-foe{top:-6px;padding:6px 8
 /* a note's buttons sit inside the note's scrolling body: room for their ink ring and drop so nothing is cut off
    (owner, 6 Dec 2026: "this Claim reward looks a bit clipped"), lettered like every control */
 #notes .note .n-acts{padding:3px 3px 6px;margin-top:4px}
-#notes .note .n-act{font-family:var(--f-px,'Jersey 15'),'Silkscreen',monospace!important;font-size:var(--fs-ctl)!important;min-height:36px;padding:4px 14px}
+#notes .note .n-act{font-family:var(--f-body)!important;font-weight:var(--fw-strong)!important;font-size:var(--fs-ctl)!important;min-height:36px;padding:4px 14px}
 /* the next boss chip grows to its name (Rubik is wider than the old face; owner, 6 Dec 2026) */
 .cw-next-body>.boss-foot,.cw-fighting .cw-next-body>.boss-foot{flex:0 0 auto;min-width:220px}
 #view .combat-x .boss-foot{grid-template-columns:36px auto auto}
@@ -9343,7 +9338,7 @@ html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!i
 :root:root #view .tech>p{font-size:var(--fs-label)!important}
 :root:root #view .sh-next-btn>b{font-size:var(--fs-label)!important}
 /* the tool's own name heads the shop's upgrade panel, so the preview does not say it again */
-:root:root #view .shop-tools .shop-item-preview h3{display:none}
+
 /* a drop's framed picture sets its own size: a fixed box let it spill over the line below (Hunting, 12 Dec 2026) */
 :root:root #view .hunt-drops .cw-drop{width:auto!important;height:auto!important;border:0!important;background:none!important}
 /* a small label that goes with the page ribbon sits on its own line above it, never against it (Tower, 12 Dec 2026) */
@@ -9391,12 +9386,17 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
   html:is(.short,.mid-h):root #view>.character-layout:has(>.col>.char-side-tabs)>.col>.loadouts>.phead>h2,html:is(.short,.mid-h):root #view>.character-layout:has(>.col>.char-side-tabs)>.col>:is(.appearance-side,.stats-side)>h3{display:none!important}
   :root:root #view>.character-layout>.col>section:first-child{grid-column:2!important;grid-row:1 / -1!important;min-height:0;overflow-y:auto}
   :root:root #view>.character-layout>.col>#detailbox{grid-column:3!important;grid-row:1 / -1!important;position:static!important;min-height:0;overflow-y:auto}
-  /* six columns of 88 px slots, each item at three times its 16 x 16 sprite (owner, 12 Dec 2026: "the items in the
-     backpack all seem a little large ... six columns"); the item's details take the width left over */
-  :root:root #view #packgrid{grid-template-columns:repeat(6,88px)!important;grid-auto-rows:88px!important;gap:8px!important;justify-content:start!important}
-  :root:root #view #packgrid>.slot{min-height:0!important;width:88px!important;height:88px!important}
+  /* 88 px slots, each item at three times its 16 x 16 sprite (owner, 12 Dec 2026: "the items in the backpack all seem a
+     little large"), as many across as fill the panel (owner, 22 Dec 2026: "Backpack page") */
+  :root:root #view #packgrid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important;grid-auto-rows:88px!important;gap:8px!important}
+  :root:root #view #packgrid>.slot{min-height:0!important;width:auto!important;height:88px!important}
   :root:root #view #packgrid>.slot>:first-child{width:48px!important;height:48px!important}
-  :root:root #view #packgrid>.slot-free{aspect-ratio:1;border-radius:8px;background:rgb(0 0 0/.06);box-shadow:inset 0 0 0 2px rgb(0 0 0/.08)}
+  /* Equipment's last lines share one row with Fight, so nothing in the panel is cut off */
+  :root:root #view>.character-layout>.paper .equipment-stats{margin-top:8px!important}
+  :root:root #view>.character-layout .equip-fightline{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px}
+  :root:root #view>.character-layout .equip-fightline>.nw{grid-column:1}
+  :root:root #view>.character-layout .equip-fightline>.linkish{grid-column:2;grid-row:1/3}
+  :root:root #view #packgrid>.slot-free{border-radius:8px;background:rgb(0 0 0/.06);box-shadow:inset 0 0 0 2px rgb(0 0 0/.08)}
   :root:root #view #detailbox:has(> .detail-empty){display:flex!important;flex-direction:column}
   :root:root #view #detailbox>.detail-empty{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
   /* a team, hiring board or similar two-panel row: the empty side's picture sits centred in its full height */
@@ -9548,9 +9548,6 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
 :root:root:root [data-do="huntground"],:root:root:root [data-do="journeytask"]{color:#23272c!important;background:#f6f6f3!important}
 :root:root:root .starter-weapon{color:#f6f6f3}
 :root:root:root .yard-cost{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-:root:root:root .bundle-option .btnrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-:root:root:root .bundle-option>span:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-:root:root:root .bundle-option small{font-family:var(--f-body);color:var(--mute)}
 :root:root:root .btnrow{gap:8px}
 
 }
@@ -9621,12 +9618,17 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
 }
 @layer refinements{ :root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:has(>.activity-scene:is(.wood,.mine,.fish,.thieve,.hunt,.train,.capture,.course,.drill)){grid-template-rows:clamp(240px,calc(var(--vh,1vh) * 34),360px) max-content!important}}
 @layer refinements{ :root:root:root #view .project-card .proj-lines{display:flex!important;flex-direction:column!important;gap:10px!important}
- :root:root:root #view .project-card .project-bundle{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:12px!important;min-height:0!important}
- :root:root:root #view .project-card .proj-t{display:block!important;flex:none!important;font-size:var(--fs-meta)}
- :root:root:root #view .project-card .bundle-option{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-width:0!important}
- :root:root:root #view .project-card .bundle-option>span:first-child{flex:1;min-width:0}
- :root:root:root #view .project-card .bundle-option .btnrow{flex:none}
- :root:root:root #view .project-card .bundle-option small{flex-basis:100%}}
+ /* one row per need (owner, 22 Dec 2026): picture and name, one count, and a pale Deliver where something is in hand */
+ :root:root:root #view .project-card .project-bundle{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;align-items:center!important;gap:10px!important;min-height:52px!important;padding:6px 10px 6px 12px!important;background:var(--card)!important;border:0!important;border-radius:8px!important;box-shadow:0 3px 0 var(--card-edge)!important}
+ :root:root:root #view .project-card .proj-need{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+ :root:root:root #view .project-card .proj-item{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap;font:var(--fw-regular) var(--fs-body)/var(--lh-snug) var(--f-body)}
+ :root:root:root #view .project-card .proj-item .proj-ic>*{display:block;width:32px;height:32px}
+ :root:root:root #view .project-card .proj-alt{display:inline-flex;align-items:center;gap:8px}
+ :root:root:root #view .project-card .proj-or{color:var(--mute);font-size:var(--fs-meta)}
+ :root:root:root #view .project-card .proj-n{font:var(--fw-strong) var(--fs-body)/var(--lh-snug) var(--f-body);white-space:nowrap}
+ :root:root:root #view .project-card .proj-n.good{color:#2f6a2a}
+ :root:root:root #view .project-card .proj-n.short{color:#9a2e22}
+ :root:root:root #view .project-card .project-bundle>.btn{grid-column:3;min-height:36px!important;min-width:0!important;padding:4px 10px!important}}
 /* Scholarship and the first-companion state: reuse the same controls, in a closer reading order. */
 @layer refinements{ :root:root:root #view .study-stage>.activity-caption{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:10px!important}
  :root:root:root #view .study-stage .activity-controls{flex:none!important}
@@ -27887,6 +27889,10 @@ UI.toGo = (label, sk, have) => { const m = /^Lv (\d+)$/.exec(String(label || '')
   return gap > 0 ? `Lv ${m[1]} · ${gap} to go` : label; };
 /* pages that read list → picked thing (left to right); keyed page/kind so one page's other lists keep their own layout */
 UI.LR_LIST = new Set(['fishing/fish', 'woodcutting/wood', 'mining/mine', 'thieving/thieve', 'sailing/sail', 'beastmastery/train', 'hunting/train', 'beastmastery/capture', 'athletics/course']);
+/* what the main button says: the verb, then the thing in small letters ("Fish shrimp", "Mine iron rock"; owner, 22 Dec 2026).
+   Places and people keep their capital, so does a voyage's destination, and a name with no verb before it. */
+const PROPER = new RegExp(`^(${[...D.TOWNS.map(t => t.name.replace(/^The /, '').split(' ')[0]), 'Cape', 'Mabel', 'Wren'].join('|')})\\b`);
+UI.actWords = (verb, name) => !verb ? name : `${verb} ${verb === 'Sail to' || PROPER.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1)}`;
 UI.taskPanel = (key, title, kind, choices, verb) => {
   /* open choices first, then locked ones, keeping each group's own order (owner, 26 Nov 2026: nothing locked above
      something you can use, on any activity page); Array.prototype.sort is stable */
@@ -27900,7 +27906,7 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
   if (choice.locked && !choice.revealed) choice = Object.assign({}, choice, { name: '???', blackout: true, blocked: true, info: `${choice.info||''}<p class="locked-why">${ico('lock')} ${esc(choice.reason || 'Not unlocked yet')}</p>${choice.discoverItem&&!String(choice.info||'').includes(`data-do="route" data-a="${choice.discoverItem}"`)?`<button class="btn" data-do="route" data-a="${choice.discoverItem}">Find this ingredient</button>`:''}` });
   const running = DQ.act && DQ.act.kind === kind && DQ.act.id === choice.id;
   const art = (c, size=96, view='front') => `<span class="${c.locked && !c.revealed || c.blackout ? 'blackout' : ''}" ${c.locked||c.blackout?'aria-hidden="true"':''}>${c.artKind === 'item' ? (size >= 64 && DQ.pixelArt.hasItemBig && DQ.pixelArt.hasItemBig(c.artId || c.id) ? `<span class="activity-item-art item-big">${DQ.artImage('item', c.artId || c.id, 64, '', c.locked && !c.revealed || c.blackout ? 'Locked' : D.ITEMS[c.artId || c.id].name)}</span>` : `<span class="activity-item-art" style="--art-size:${size}px">${DQ.itemIco(D.ITEMS[c.artId || c.id])}</span>`) : DQ.artImage(c.artKind || (kind==='fight'?'creature':kind),c.artId || c.id,size,c.locked&&['fight','thieve'].includes(kind)?'sil':'',c.locked||c.blackout?'Locked':c.name,view)}</span>`;
-  const action = `<div class="activity-actions">${choice.away?`<button class="btn primary" data-do="taskmap" data-a="${choice.town}">View ${esc(D.TOWN[choice.town].name)}</button>`:''}<button class="btn primary task-primary" data-do="act" data-a="${kind}" data-b="${choice.id}" ${!running && choice.blocked ? 'disabled' : ''}>${running ? kind === 'fight' ? 'Retreat' : 'Stop' : choice.blackout ? 'Locked' : choice.act ? esc(choice.act) : esc(((choice.verb||verb)?(choice.verb||verb)+(choice.name==='???'?'':' '):'')+(choice.name==='???'&&(choice.verb||verb)?'':choice.name.replace(/^(Cook|Bars|Weapons|Armour) · /,'')))}</button>${DQ.planUnlocked && DQ.planUnlocked() ? `<button class="btn" data-do="queueadd" data-a="${kind}" data-b="${choice.id}" ${choice.locked||choice.away ? 'disabled' : ''}>Queue</button>` : ''}</div>`;
+  const action = `<div class="activity-actions">${choice.away?`<button class="btn primary" data-do="taskmap" data-a="${choice.town}">View ${esc(D.TOWN[choice.town].name)}</button>`:''}<button class="btn primary task-primary" data-do="act" data-a="${kind}" data-b="${choice.id}" ${!running && choice.blocked ? 'disabled' : ''}>${running ? kind === 'fight' ? 'Retreat' : 'Stop' : choice.blackout ? 'Locked' : choice.act ? esc(choice.act) : esc(choice.name==='???'&&(choice.verb||verb)?choice.verb||verb:UI.actWords(choice.verb||verb,choice.name.replace(/^(Cook|Bars|Weapons|Armour) · /,'')))}</button>${DQ.planUnlocked && DQ.planUnlocked() ? `<button class="btn" data-do="queueadd" data-a="${kind}" data-b="${choice.id}" ${choice.locked||choice.away ? 'disabled' : ''}>Queue</button>` : ''}</div>`;
   /* the list is about what you can do now (owner, 7 Dec 2026): the next five locked choices show as one-line rows and the
      rest wait behind "+ N more to discover"; the selected one always shows, so a route to a locked card still lands on it */
   const listed = choices.filter(c => c.visible !== false), lockedAll = listed.filter(c => c.locked), openAll = (UI.lockedOpen = UI.lockedOpen || {})[key];
@@ -28351,7 +28357,7 @@ DQ.itemReqs = id => { const it = D.ITEMS[id]; if (!it) return []; const out = Ob
 UI.reqChips = id => DQ.itemReqs(id).map(r => `<span class="req-chip ${r.ok ? 'ok' : 'bad'}">${r.ok ? '' : ico('lock')}${esc(D.SK[r.sk].name)} ${r.l}</span>`).join('');
 UI.shopPreview = id => {
   const it = D.ITEMS[id];
-  return `<div class="shop-item-preview"><span class="shop-item-art">${DQ.itemIco(it)}</span><div><h3>${esc(it.name)}</h3><p class="item-base-stats">${UI.statLine(it.b) || UI.itemSub(it) || esc(DQ.purposeOf ? DQ.purposeOf(id) : '')}</p>${DQ.have(id) || it.slot ? `<small>${[DQ.have(id) ? `${fmt(DQ.have(id))} owned` : '', it.slot ? DQ.SLOT_NAMES[it.slot] : ''].filter(Boolean).join(' · ')}</small>` : ''}${DQ.itemReqs(id).length ? `<p class="shop-req"${DQ.itemReqs(id).some(r => !r.ok) ? ` data-tip="text:${DQ.itemReqs(id).filter(r => !r.ok).map(r => `${D.SK[r.sk].name} ${r.l} (you are ${DQ.lvl(r.sk)})`).join(' and ')}"` : ''}>${DQ.itemReqs(id).every(r => r.ok) ? 'Requires' : 'You need'} ${UI.reqChips(id)}</p>` : ''}</div></div>`;
+  return `<div class="shop-item-preview"><span class="shop-item-art">${DQ.itemIco(it)}</span><div><p class="item-base-stats">${UI.statLine(it.b) || UI.itemSub(it) || esc(DQ.purposeOf ? DQ.purposeOf(id) : '')}</p>${DQ.have(id) || it.slot ? `<small>${[DQ.have(id) ? `${fmt(DQ.have(id))} owned` : '', it.slot ? DQ.SLOT_NAMES[it.slot] : ''].filter(Boolean).join(' · ')}</small>` : ''}${DQ.itemReqs(id).length ? `<p class="shop-req"${DQ.itemReqs(id).some(r => !r.ok) ? ` data-tip="text:${DQ.itemReqs(id).filter(r => !r.ok).map(r => `${D.SK[r.sk].name} ${r.l} (you are ${DQ.lvl(r.sk)})`).join(' and ')}"` : ''}>${DQ.itemReqs(id).every(r => r.ok) ? 'Requires' : 'You need'} ${UI.reqChips(id)}</p>` : ''}</div></div>`;
 };
 UI.inlineBuy = id => {
   const reason = DQ.shopBuyLock(id), max = DQ.buyMax(id), price = DQ.buyPrice(id);
@@ -28359,11 +28365,15 @@ UI.inlineBuy = id => {
   /* short labels so three buttons fit a card without wrapping (review 26 Nov; 27 Nov: Max ×15,000 clipped, so five-figure
      counts read 15k; 28 Nov: four-figure counts too, 7.5k); the full wording is in each button's
      accessible name and tooltip. Gear is bought one at a time, so it gets a single Buy button. */
-  const it = D.ITEMS[id], why = 'Not enough coins or supplies';
-  const purchase = (n, label, full) => { const ok = n > 0 && n <= max; return `<button class="btn" data-do="buy" data-a="${id}" data-b="${n}" ${ok ? '' : 'disabled'} aria-label="${esc(full)}${ok ? '' : ': ' + why}" data-tip="text:${esc(ok ? full : why)}"><b>${label}</b><small>${ok ? UI.money(n * price) : '—'}</small></button>`; };
-  if (it && it.slot && it.type !== 'ammo') return `<div class="inline-buy one" aria-label="Buy ${esc(it.name)}">${purchase(1, 'Buy', 'Buy 1')}</div>`;
+  const it = D.ITEMS[id], gear = !!(it && it.slot && it.type !== 'ammo'), why = UI.toolShortfall && UI.toolShortfall(id) || 'Not enough coins or supplies'; /* a card that can't be bought says the first thing missing (owner, 22 Dec 2026) */
+  const purchase = (n, label, full) => { const ok = n > 0 && n <= max; return `<button class="btn" data-do="buy" data-a="${id}" data-b="${n}" ${ok ? '' : 'disabled'} aria-label="${esc(full)}${ok ? '' : ': ' + why}" data-tip="text:${esc(ok ? full : why)}"><b>${label}</b><small>${gear && !ok ? esc(why) : UI.money(n * price)}</small></button>`; };
+  if (gear) return `<div class="inline-buy one" aria-label="Buy ${esc(it.name)}">${purchase(1, 'Buy', 'Buy 1')}</div>`;
   return `<div class="inline-buy" aria-label="Buy ${esc(D.ITEMS[id].name)}">${purchase(1, '×1', 'Buy 1')}${purchase(10, '×10', 'Buy 10')}${purchase(max, `Max ×${max >= 1000 ? String(Math.floor(max / 100) / 10).replace(/\.0$/, '') + 'k' : fmt(max)}`, `Buy max (${fmt(max)})`)}</div>`;
 };
+/* the panel's own button names the piece, with what is missing on one line above it, as the tools' does */
+UI.panelBuy = id => { const it = D.ITEMS[id]; if (!it || !it.slot || it.type === 'ammo') return UI.inlineBuy(id);
+  const lock = DQ.shopBuyLock(id), ok = !lock && DQ.buyMax(id) > 0, why = ok ? '' : lock || UI.toolShortfall && UI.toolShortfall(id) || 'Not enough coins or supplies';
+  return `<div class="shop-action">${ok ? '' : `<span class="shop-short">${esc(why)}</span>`}<button class="btn primary" data-do="buy" data-a="${id}" data-b="1" ${ok ? '' : 'disabled'}>Buy ${esc(it.name.charAt(0).toLowerCase() + it.name.slice(1))} ${UI.money(DQ.buyPrice(id))}</button></div>`; };
 UI.V.shop = () => {
   const tab = UI.shopTab, buying = tab === 'buy', qty = UI.shopQty;
   const stock = buying ? D.SHOPS[S().town] : [], held = stock.filter(id => DQ.lockedSkillFor(id));
@@ -28375,10 +28385,10 @@ UI.V.shop = () => {
   const owned = it ? DQ.have(id) : 0, tool = it && it.type === 'tool', count = tool ? 1 : qty;
   const cost = it ? (buying ? DQ.buyPrice(id) * count : DQ.sellPrice(id) * Math.min(count, owned)) : 0;
 
-  return `<div class="visual-shop"><section class="panel shop-stock"><div class="phead"><h2>Shop</h2><small>${D.TOWN[S().town].name}</small></div>${UI.shopTabs(tab)}<div class="illustrated-choices">${ids.map(item=>`<div class="stock-item"><button class="illustrated-card ${item===id?'selected':''}" data-do="shopselect" data-a="${item}" aria-pressed="${item===id}"><span class="choice-art">${DQ.itemIco(D.ITEMS[item])}</span>${DQ.gearMark ? DQ.gearMark(item) : ''}<b>${esc(D.ITEMS[item].name)}</b>${DQ.itemBonusHtml(item)}${UI.bundleLabel?.(item)||''}<span class="stock-price">${buying&&UI.shopCardCost?UI.shopCardCost(item):UI.money(buying?DQ.buyPrice(item):DQ.sellPrice(item))}</span>${buying&&DQ.itemReqs(item).length?`<span class="req-chips">${UI.reqChips(item)}</span>`:''}${buying?'':'<small>'+DQ.have(item)+' held</small>'}</button>${buying ? UI.inlineBuy(item) : ''}</div>`).join('')}</div></section><section class="panel shop-task"><div class="phead"><h2>${buying?'Buy':'Sell'} selected item</h2></div>
-    ${it ? `<div class="shop-workspace"><div class="shop-purchase">${UI.shopPreview(id)}${UI.bundleLinks?.(id)||''}${buying&&DQ.shopMaterialCost?UI.needTiles(Object.fromEntries(Object.entries(DQ.shopMaterialCost(id)).map(([k,n])=>[k,n*count]))):''}${buying ? UI.inlineBuy(id) : `<div class="shop-controls"><label for="shop-quantity">Quantity${UI.choiceButtons(`<select id="shop-quantity" data-in="shop-quantity" ${tool ? 'disabled' : ''}>${[1,10,100].map(n=>`<option value="${n}" ${count === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}</label></div>
+  return `<div class="visual-shop"><section class="panel shop-stock"><div class="phead"><h2>Shop</h2><small>${D.TOWN[S().town].name}</small></div>${UI.shopTabs(tab)}<div class="illustrated-choices">${ids.map(item=>`<div class="stock-item"><button class="illustrated-card ${item===id?'selected':''}" data-do="shopselect" data-a="${item}" aria-pressed="${item===id}"><span class="choice-art">${DQ.itemIco(D.ITEMS[item])}</span>${DQ.gearMark ? DQ.gearMark(item) : ''}<b>${esc(D.ITEMS[item].name)}</b>${DQ.itemBonusHtml(item)}${UI.bundleLabel?.(item)||''}<span class="stock-price">${buying&&UI.shopCardCost?UI.shopCardCost(item):UI.money(buying?DQ.buyPrice(item):DQ.sellPrice(item))}</span>${buying&&DQ.itemReqs(item).length?`<span class="req-chips">${UI.reqChips(item)}</span>`:''}${buying?'':'<small>'+DQ.have(item)+' held</small>'}</button>${buying ? UI.inlineBuy(item) : ''}</div>`).join('')}</div></section><section class="panel shop-task"><div class="phead"><h2>${it ? esc(it.name) : buying ? 'Buy' : 'Sell'}</h2></div>
+    ${it ? `<div class="shop-workspace"><div class="shop-purchase">${UI.shopPreview(id)}${UI.bundleLinks?.(id)||''}${buying&&DQ.shopMaterialCost?UI.needTiles(Object.fromEntries(Object.entries(DQ.shopMaterialCost(id)).map(([k,n])=>[k,n*count]))):''}${buying ? UI.panelBuy(id) : `<div class="shop-controls"><label for="shop-quantity">Quantity${UI.choiceButtons(`<select id="shop-quantity" data-in="shop-quantity" ${tool ? 'disabled' : ''}>${[1,10,100].map(n=>`<option value="${n}" ${count === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}</label></div>
       <div class="btnrow wrap shop-action"><button class="btn primary" data-do="${buying ? 'buy' : 'sell'}" data-a="${id}" ${buying ? '' : `data-b="${count}"`} >${tool && owned && buying ? 'Already owned' : (buying ? 'Buy' : 'Sell')+' ×'+(buying?count:Math.min(count,owned))} ${tool && owned && buying ? '' : UI.money(cost)}</button>${!buying ? `<button class="btn" data-do="sell" data-a="${id}" data-b="all">Sell all ${UI.money(DQ.sellPrice(id) * owned)}</button>` : ''}</div>`}
-      ${buying && S().coins < cost ? `<p class="bad">Need ${UI.money(cost - S().coins)} more.</p>` : ''}
+      ${buying && S().coins < cost && (!it.slot || it.type === 'ammo') ? `<p class="bad">Need ${UI.money(cost - S().coins)} more.</p>` : ''}
       </div><div class="shop-comparison">${UI.compareHtml ? UI.compareHtml(id) : ''}</div></div>` : UI.emptyState('crate', 'The trader looks into your empty sack, then at you.', 'Nothing to sell. Gather resources or visit your bank.')}
     ${later}</section></div>`;
 };
@@ -32313,8 +32323,8 @@ UI.rarePage = () => {
   const selected = choices.find(c => c.key === UI.tab.rareChoice) || choices[0];
   const cost = selected.price * selected.count, affordable = S().coins >= cost;
   const disabled = selected.locked || selected.owned || !affordable;
-  return `<div class="visual-shop"><section class="panel shop-stock"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small></div>${UI.shopTabs('rare')}<div class="illustrated-choices">${choices.map(c=>`<button class="illustrated-card ${c===selected?'selected':''}" data-do="rareselect" data-a="${c.key}" aria-pressed="${c===selected}"><span class="choice-art">${DQ.itemIco(D.ITEMS[c.id||(c.key.startsWith('cache:')?'treasure_chest':'potion_fortune')])}</span>${c.id && DQ.gearMark ? DQ.gearMark(c.id) : ''}<b>${esc(c.name)}</b>${c.id&&DQ.itemReqs(c.id).length?`<span class="req-chips">${UI.reqChips(c.id)}</span>`:''}<span class="stock-price">${UI.money(c.price)}</span>${c.owned||c.locked?'<small>'+(c.owned?'Owned':'Locked')+'</small>':''}</button>`).join('')}</div></section><section class="panel shop-task"><div class="phead"><h2>Rare item</h2></div>
-    <div class="shop-workspace"><div class="shop-purchase">${selected.id ? UI.shopPreview(selected.id) : `<h3>${esc(selected.name)}</h3>`}<div class="shop-controls"><label for="shop-quantity">Quantity${UI.choiceButtons(`<select id="shop-quantity" data-in="shop-quantity" ${selected.key.startsWith('mat:') ? '' : 'disabled'}>${[1,10,100].map(n => `<option value="${n}" ${selected.count === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}</label></div>
+  return `<div class="visual-shop"><section class="panel shop-stock"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small></div>${UI.shopTabs('rare')}<div class="illustrated-choices">${choices.map(c=>`<button class="illustrated-card ${c===selected?'selected':''}" data-do="rareselect" data-a="${c.key}" aria-pressed="${c===selected}"><span class="choice-art">${DQ.itemIco(D.ITEMS[c.id||(c.key.startsWith('cache:')?'treasure_chest':'potion_fortune')])}</span>${c.id && DQ.gearMark ? DQ.gearMark(c.id) : ''}<b>${esc(c.name)}</b>${c.id&&DQ.itemReqs(c.id).length?`<span class="req-chips">${UI.reqChips(c.id)}</span>`:''}<span class="stock-price">${UI.money(c.price)}</span>${c.owned||c.locked?'<small>'+(c.owned?'Owned':'Locked')+'</small>':''}</button>`).join('')}</div></section><section class="panel shop-task"><div class="phead"><h2>${esc(selected.name)}</h2></div>
+    <div class="shop-workspace"><div class="shop-purchase">${selected.id ? UI.shopPreview(selected.id) : ''}<div class="shop-controls"><label for="shop-quantity">Quantity${UI.choiceButtons(`<select id="shop-quantity" data-in="shop-quantity" ${selected.key.startsWith('mat:') ? '' : 'disabled'}>${[1,10,100].map(n => `<option value="${n}" ${selected.count === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}</label></div>
     <div class="shop-action"><button class="btn primary" data-do="rarebuy" data-a="${selected.key}" ${disabled ? 'disabled' : ''}>${selected.owned ? 'Owned' : selected.locked ? 'Locked' : selected.key.startsWith('cache:') ? 'Open' : selected.key.startsWith('tonic:') ? 'Drink' : 'Buy'}${selected.key.startsWith('mat:')?' ×'+selected.count:''} ${UI.money(cost)}</button></div>
     ${selected.text ? `<p class="sm">${esc(selected.text)}</p>` : ''}${!affordable ? `<p class="bad sm">Need ${UI.money(cost - S().coins)} more.</p>` : ''}
     </div><div class="shop-comparison">${selected.id ? UI.compareHtml(selected.id) : ''}</div></div></section></div>`;
@@ -33815,17 +33825,21 @@ UI.projectsPanel = () => {
   const story = `<p class="proj-story">${esc(done ? project.story : 'Once restored: ' + project.story.charAt(0).toLowerCase() + project.story.slice(1))}</p>${gain ? `<p class="proj-benefit">${ico(done ? 'check' : 'star')}${esc(gain)}</p>` : ''}${done && voice ? `<p class="villager-line"><b>${esc(voice[0])}:</b> “${esc(voice[1])}”</p>` : ''}`;
   const lines = done ? '' : `<div class="proj-lines" aria-label="What it needs">${Object.entries(project.cost).map(([material, n]) => {
     const got = Math.min(n, g[material] || 0), left = n - got;
-    const options = bundleOptions(id, material).map(item => {
-      const name = item === 'coins' ? 'Coins' : D.ITEMS[item].name;
-      const amount = Math.min(left, Math.floor(held(item)));
-      const art = item === 'coins' ? ico('coin') : DQ.itemDiscovered?.(item) ? DQ.itemIco(D.ITEMS[item]) : ico('lock');
-      const label = `${art}${esc(name)} <small>${fmt(held(item))} / ${fmt(left)}</small>`;
-      return `<div class="bundle-option">${left && item !== 'coins' && UI.needLink ? UI.needLink(item, label, { count: `${fmt(held(item))} / ${fmt(left)}` }) : `<span>${label}</span>`}<span class="btnrow">${left && amount > 0 ? `<button class="btn sm" data-do="projectgive" data-a="${id}|${item}">Deliver ${fmt(amount)} ${esc((amount === 1 ? name : DQ.plural(name)).toLowerCase())}</button>` : ''}</span></div>`;
-    }).join('');
-    const tip = left && !project.relic ? ` data-tip="text:${esc(bundleLabel(id, material))}: the crew give you a loaf when it’s all in"` : '';
-    return `<section class="proj-line project-bundle ${left ? '' : 'ok'}"${tip}><span class="proj-t"><b>${left ? `${fmt(got)} / ${fmt(n)}` : '✓'}</b></span>${options}</section>`;
+    /* one row per need (owner, 22 Dec 2026): its picture and name lead to its source, one count says what is delivered
+       or in hand against what it takes (things that stand in for each other share the row), and a row with something to
+       hand over has its own pale Deliver */
+    const opts = bundleOptions(id, material), have = opts.reduce((t, item) => t + Math.floor(held(item)), 0), n0 = Math.min(n, got + have), count = `${fmt(n0)} / ${fmt(n)}`;
+    const nameOf = item => item === 'coins' ? 'Coins' : D.ITEMS[item].name;
+    const names = opts.map(item => {
+      const art = item === 'coins' ? ico('coin') : DQ.itemDiscovered?.(item) ? DQ.itemIco(D.ITEMS[item]) : ico('lock'), label = `<span class="proj-ic">${art}</span><span>${esc(nameOf(item))}</span>`;
+      return left && item !== 'coins' && UI.needLink ? UI.needLink(item, label, { count, cls: 'proj-item' }) : `<span class="proj-item">${label}</span>`;
+    }).map((h, i) => i ? `<span class="proj-alt"><span class="proj-or">or</span>${h}</span>` : h).join('');
+    const give = left && have && (material !== 'coins' || have >= left) ? opts.find(item => Math.floor(held(item)) > 0) : null, amount = Math.min(left, have);
+    const what = give && `Deliver ${fmt(amount)} ${esc((amount === 1 ? nameOf(give) : give === 'coins' ? 'coins' : DQ.plural(nameOf(give))).toLowerCase())}`;
+    const tip = left ? ` data-tip="text:${got ? `${fmt(got)} delivered, ${fmt(have)} in hand. ` : ''}${project.relic ? '' : `${esc(bundleLabel(id, material))}: the crew give you a loaf when it’s all in`}"` : '';
+    return `<section class="proj-line project-bundle ${left ? '' : 'ok'}"${tip}><span class="proj-need">${names}</span><b class="proj-n ${n0 >= n ? 'good' : 'short'}">${left ? '' : '✓ '}${count}</b>${give ? `<button class="btn sm" data-do="projectgive" data-a="${id}|${give}" data-b="each" aria-label="${what}" data-tip="text:${what}">Deliver</button>` : ''}</section>`;
   }).join('')}</div>`;
-  const actions = done ? '' : `<div class="btnrow project-actions">${canFinish ? `<button class="btn primary" data-do="projectfinish" data-a="${id}">Finish restoration</button>` : canGive ? `<button class="btn primary" data-do="projectgive" data-a="${id}" aria-label="Deliver all I can">Deliver all</button><button class="btn" data-do="projectnext" data-a="${id}">Next step</button>` : `<button class="btn primary" data-do="projectnext" data-a="${id}">Work on this project</button>`}${UI.projectLabourHtml?.(id) || ''}</div>`;
+  const actions = done ? '' : `<div class="btnrow project-actions">${canFinish ? `<button class="btn primary" data-do="projectfinish" data-a="${id}">Finish restoration</button>` : canGive ? `<button class="btn primary" data-do="projectgive" data-a="${id}" aria-label="Deliver what you have">Deliver what you have</button>` : `<button class="btn primary" data-do="projectnext" data-a="${id}">Work on this project</button>`}${UI.projectLabourHtml?.(id) || ''}</div>`;
   return `<div class="village-projects"><section class="panel town-projects village-map"><div class="phead"><h2>${esc(D.TOWN[town].name)}</h2></div>
       <div class="village-pan"><div class="village-scene">${UI.scene(town, '', (DQ.sceneK && DQ.sceneK.village) || 2)}${spots}</div></div>${legend}
       ${S().villageProceedsAt ? `<button class="btn sm" data-do="villageproceeds" ${DQ.villageProceeds() ? '' : 'disabled'}>Collect the town’s takings · ${fmt(DQ.villageProceeds())} coins</button>` : ''}
@@ -33889,7 +33903,12 @@ Object.assign(UI.DO, {
     UI.render(false);
   },
   projectpick: id => { if (!D.PROJECTS[id]) return; UI.tab.projectChoice = id; UI.render(false); },
-  projectgive: arg => { const [id, item] = String(arg).split('|'); if (DQ.projectGive(id, item || null)) UI.render(false); },
+  projectgive: arg => { const [id, item] = String(arg).split('|');
+    if (!item) { if (DQ.projectGive(id, null)) UI.render(false); return; }
+    /* a row's Deliver hands over everything that counts towards it, stand-ins included */
+    const p = D.PROJECTS[id], material = p && Object.keys(p.cost).find(m => bundleOptions(id, m).includes(item));
+    let sum = 0; for (const k of [item, ...(material ? bundleOptions(id, material).filter(x => x !== item) : [])]) sum += DQ.projectGive(id, k);
+    if (sum) UI.render(false); },
   safetyexport: () => DQ.downloadSave(),
   safetyreload: () => location.reload()
 });
@@ -59879,7 +59898,7 @@ const page = v => v / (Q.zoom || 1);
 const snapshot = (arg, finish) => {
   const [id, item] = String(arg).split('|'), lines = [...document.querySelectorAll('.village-projects .proj-line')];
   const src = lines.filter(l => { const b = l.querySelector('[data-do="projectgive"]'); return b && (finish || !item || String(b.dataset.a).split('|')[1] === item); })
-    .map(l => { const b = l.querySelector('[data-do="projectgive"]'), ic = l.querySelector('.proj-ic') || l.querySelector('[data-do="projectgive"] .bundle-option > span') || b; if (!ic) return null; const r = ic.getBoundingClientRect(), id = String(b && b.dataset.a || '').split('|')[1] || null, n = id ? Math.max(0, Q.have(id)) : 0;
+    .map(l => { const b = l.querySelector('[data-do="projectgive"]'), ic = l.querySelector('.proj-ic') || b; if (!ic) return null; const r = ic.getBoundingClientRect(), id = String(b && b.dataset.a || '').split('|')[1] || null, n = id ? Math.max(0, Q.have(id)) : 0;
       return { html: ic.innerHTML, id, n, x: r.left + r.width / 2, y: r.top + r.height / 2, rect: { left: r.left, top: r.top, width: r.width, height: r.height, right: r.right, bottom: r.bottom } }; }).filter(Boolean);
   const img = document.querySelector('.village-scene > img.scene');
   return { id, src, old: img ? img.src : null, was: !!S().projects[id] };
@@ -61718,7 +61737,7 @@ Q.shopUpgradeState=id=>{
 /* the first thing between the hero and a tool, said once beside its Buy button (Pass 4) */
 UI.toolShortfall=(id,st=Q.shopUpgradeState(id))=>{const low=n=>n.charAt(0).toLowerCase()+n.slice(1);
  if(!st.prevOwned)return 'Get the '+low(D.ITEMS[st.prev].name)+' first';if(st.lock)return 'Learn '+D.SK[st.lock].name+' first';if(!st.reachable)return 'Reach '+D.TOWN[st.region].name+' first';
- const m=Object.entries(st.cost).find(([k,n])=>Q.have(k)<n);if(m)return 'Needs '+Q.fmt(m[1]-Q.have(m[0]))+' more '+low(D.ITEMS[m[0]].name);
+ const m=Object.entries(st.cost).find(([k,n])=>Q.have(k)<n);if(m){const n=m[1]-Q.have(m[0]),nm=low(D.ITEMS[m[0]].name);return 'Needs '+Q.fmt(n)+' more '+(n===1?nm.replace(/(log|plank)s$/,'$1'):nm);}
  if(!st.gold)return 'Needs '+Q.fmt(Q.buyPrice(id)-S().coins)+' more coins';return '';};
 Q.shopMaterialsAffordable=(id,qty=1)=>Number.isSafeInteger(qty)&&qty>0&&Object.entries(Q.shopMaterialCost(id)).every(([k,n])=>Q.have(k)>=n*qty);
 const buy0=Q.buy;
@@ -80590,6 +80609,8 @@ function role(e){const act=e.dataset.do;
  /* Wren at the well: the one way on from the opening's conversation is its green way in (owner, 21 Dec 2026). */
  if(act==='storynext'&&e.closest('.op-talk'))return'commit';
  if(nav.has(act))return'navigation';
+ /* a project's row has a pale Deliver: its one green button is Deliver what you have (owner, 22 Dec 2026) */
+ if(act==='projectgive'&&e.dataset.b==='each')return'secondary';
  /* the fight's food is a tray of things to choose from, white like every other card (owner, 22 Dec 2026) */
  if(act==='eat'&&e.classList.contains('food-tile'))return'secondary';
  if(act==='huntarea')return Q.act?.kind==='fight'&&Q.act.area===e.dataset.a?'running':'commit';

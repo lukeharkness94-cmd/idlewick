@@ -521,17 +521,21 @@ UI.projectsPanel = () => {
   const story = `<p class="proj-story">${esc(done ? project.story : 'Once restored: ' + project.story.charAt(0).toLowerCase() + project.story.slice(1))}</p>${gain ? `<p class="proj-benefit">${ico(done ? 'check' : 'star')}${esc(gain)}</p>` : ''}${done && voice ? `<p class="villager-line"><b>${esc(voice[0])}:</b> “${esc(voice[1])}”</p>` : ''}`;
   const lines = done ? '' : `<div class="proj-lines" aria-label="What it needs">${Object.entries(project.cost).map(([material, n]) => {
     const got = Math.min(n, g[material] || 0), left = n - got;
-    const options = bundleOptions(id, material).map(item => {
-      const name = item === 'coins' ? 'Coins' : D.ITEMS[item].name;
-      const amount = Math.min(left, Math.floor(held(item)));
-      const art = item === 'coins' ? ico('coin') : DQ.itemDiscovered?.(item) ? DQ.itemIco(D.ITEMS[item]) : ico('lock');
-      const label = `${art}${esc(name)} <small>${fmt(held(item))} / ${fmt(left)}</small>`;
-      return `<div class="bundle-option">${left && item !== 'coins' && UI.needLink ? UI.needLink(item, label, { count: `${fmt(held(item))} / ${fmt(left)}` }) : `<span>${label}</span>`}<span class="btnrow">${left && amount > 0 ? `<button class="btn sm" data-do="projectgive" data-a="${id}|${item}">Deliver ${fmt(amount)} ${esc((amount === 1 ? name : DQ.plural(name)).toLowerCase())}</button>` : ''}</span></div>`;
-    }).join('');
-    const tip = left && !project.relic ? ` data-tip="text:${esc(bundleLabel(id, material))}: the crew give you a loaf when it’s all in"` : '';
-    return `<section class="proj-line project-bundle ${left ? '' : 'ok'}"${tip}><span class="proj-t"><b>${left ? `${fmt(got)} / ${fmt(n)}` : '✓'}</b></span>${options}</section>`;
+    /* one row per need (owner, 22 Dec 2026): its picture and name lead to its source, one count says what is delivered
+       or in hand against what it takes (things that stand in for each other share the row), and a row with something to
+       hand over has its own pale Deliver */
+    const opts = bundleOptions(id, material), have = opts.reduce((t, item) => t + Math.floor(held(item)), 0), n0 = Math.min(n, got + have), count = `${fmt(n0)} / ${fmt(n)}`;
+    const nameOf = item => item === 'coins' ? 'Coins' : D.ITEMS[item].name;
+    const names = opts.map(item => {
+      const art = item === 'coins' ? ico('coin') : DQ.itemDiscovered?.(item) ? DQ.itemIco(D.ITEMS[item]) : ico('lock'), label = `<span class="proj-ic">${art}</span><span>${esc(nameOf(item))}</span>`;
+      return left && item !== 'coins' && UI.needLink ? UI.needLink(item, label, { count, cls: 'proj-item' }) : `<span class="proj-item">${label}</span>`;
+    }).map((h, i) => i ? `<span class="proj-alt"><span class="proj-or">or</span>${h}</span>` : h).join('');
+    const give = left && have && (material !== 'coins' || have >= left) ? opts.find(item => Math.floor(held(item)) > 0) : null, amount = Math.min(left, have);
+    const what = give && `Deliver ${fmt(amount)} ${esc((amount === 1 ? nameOf(give) : give === 'coins' ? 'coins' : DQ.plural(nameOf(give))).toLowerCase())}`;
+    const tip = left ? ` data-tip="text:${got ? `${fmt(got)} delivered, ${fmt(have)} in hand. ` : ''}${project.relic ? '' : `${esc(bundleLabel(id, material))}: the crew give you a loaf when it’s all in`}"` : '';
+    return `<section class="proj-line project-bundle ${left ? '' : 'ok'}"${tip}><span class="proj-need">${names}</span><b class="proj-n ${n0 >= n ? 'good' : 'short'}">${left ? '' : '✓ '}${count}</b>${give ? `<button class="btn sm" data-do="projectgive" data-a="${id}|${give}" data-b="each" aria-label="${what}" data-tip="text:${what}">Deliver</button>` : ''}</section>`;
   }).join('')}</div>`;
-  const actions = done ? '' : `<div class="btnrow project-actions">${canFinish ? `<button class="btn primary" data-do="projectfinish" data-a="${id}">Finish restoration</button>` : canGive ? `<button class="btn primary" data-do="projectgive" data-a="${id}" aria-label="Deliver all I can">Deliver all</button><button class="btn" data-do="projectnext" data-a="${id}">Next step</button>` : `<button class="btn primary" data-do="projectnext" data-a="${id}">Work on this project</button>`}${UI.projectLabourHtml?.(id) || ''}</div>`;
+  const actions = done ? '' : `<div class="btnrow project-actions">${canFinish ? `<button class="btn primary" data-do="projectfinish" data-a="${id}">Finish restoration</button>` : canGive ? `<button class="btn primary" data-do="projectgive" data-a="${id}" aria-label="Deliver what you have">Deliver what you have</button>` : `<button class="btn primary" data-do="projectnext" data-a="${id}">Work on this project</button>`}${UI.projectLabourHtml?.(id) || ''}</div>`;
   return `<div class="village-projects"><section class="panel town-projects village-map"><div class="phead"><h2>${esc(D.TOWN[town].name)}</h2></div>
       <div class="village-pan"><div class="village-scene">${UI.scene(town, '', (DQ.sceneK && DQ.sceneK.village) || 2)}${spots}</div></div>${legend}
       ${S().villageProceedsAt ? `<button class="btn sm" data-do="villageproceeds" ${DQ.villageProceeds() ? '' : 'disabled'}>Collect the town’s takings · ${fmt(DQ.villageProceeds())} coins</button>` : ''}
@@ -595,7 +599,12 @@ Object.assign(UI.DO, {
     UI.render(false);
   },
   projectpick: id => { if (!D.PROJECTS[id]) return; UI.tab.projectChoice = id; UI.render(false); },
-  projectgive: arg => { const [id, item] = String(arg).split('|'); if (DQ.projectGive(id, item || null)) UI.render(false); },
+  projectgive: arg => { const [id, item] = String(arg).split('|');
+    if (!item) { if (DQ.projectGive(id, null)) UI.render(false); return; }
+    /* a row's Deliver hands over everything that counts towards it, stand-ins included */
+    const p = D.PROJECTS[id], material = p && Object.keys(p.cost).find(m => bundleOptions(id, m).includes(item));
+    let sum = 0; for (const k of [item, ...(material ? bundleOptions(id, material).filter(x => x !== item) : [])]) sum += DQ.projectGive(id, k);
+    if (sum) UI.render(false); },
   safetyexport: () => DQ.downloadSave(),
   safetyreload: () => location.reload()
 });

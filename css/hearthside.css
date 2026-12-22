@@ -1102,7 +1102,6 @@ select { min-width: 0; max-width: 100%; min-height: 40px; border: 1px solid var(
 .shop-action { margin: 12px 0; }
 .shop-item-preview { display: flex; align-items: center; gap: 12px; margin: 18px 0 10px; }
 .shop-item-art { flex: none; }
-.shop-item-preview h3 { color: var(--ink); }
 .item-base-stats { margin: 4px 0; color: var(--ink); font:var(--fw-regular) var(--fs-meta) var(--f-mono); }
 .shop-help { margin-top: 18px; }
 .slot-comparison table { width: 100%; border-collapse: collapse; font-size: var(--fs-tag); }
@@ -1448,7 +1447,7 @@ body[data-page="quests"] .quest.ready { animation:none; }
  .sidebar .dock .dk{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto;align-items:center;justify-items:stretch;flex:none;width:100%;height:auto;min-height:52px;padding:6px 9px;gap:8px;border-radius:7px;overflow:visible}
  .sidebar .dock .dk>.skill-emblem,.sidebar .dock .dk>.ic{grid-column:1;grid-row:1;width:28px;height:28px;align-self:center;justify-self:center}
  .sidebar .dock .dk>.dk-info{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0;width:100%}
- .sidebar .dock .dk .dk-top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;line-height:20px}
+ .sidebar .dock .dk .dk-top{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-width:0;line-height:20px}
  .sidebar .dock .dk .dk-n{max-width:none;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:var(--fw-strong) var(--fs-label)/19px var(--f-body);color:var(--ink)}
  .sidebar .dock .dk .dk-top b{flex:none;font:var(--fw-strong) var(--fs-tag)/20px var(--f-mono)}
  .sidebar .dock .dk small{display:block;font:var(--fs-tag)/13px var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);opacity:1}
@@ -2474,8 +2473,6 @@ html.lw-wide #view>.combat-dashboard{grid-template-columns:minmax(0,1100px) minm
 .proj-lines{display:grid;gap:8px;margin-bottom:10px}
 .proj-line{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .proj-line.ok{border-color:color-mix(in srgb,#5cc08a 40%,var(--line))}
-.proj-line .proj-t{display:grid;gap:2px;min-width:0}
-.proj-line .proj-t small{color:var(--mute);font-size:var(--fs-meta)}
 .proj-line .bar{height:5px}
 .proj-ic{display:grid;place-items:center;width:36px;height:36px}
 
@@ -4410,6 +4407,10 @@ html.short .hs-town-card .pxscene{height:132px!important}
 #view .visual-shop{--catalogue-card-height:170px}
 #view .visual-shop:is(.shop-tools,.local-stock){--catalogue-card-height:210px}
 #view .visual-shop:has(.commission-ranks){--catalogue-card-height:180px}
+/* an equipment card holds a picture, a name, its bonuses, the price and what it asks of you, all of it in view (owner, 22 Dec 2026) */
+#view .visual-shop:has(.stock-item .req-chips){--catalogue-card-height:200px}
+#view .visual-shop .stock-item{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+#view .visual-shop .stock-item>.illustrated-card.illustrated-card{height:auto!important;max-height:none!important;align-self:stretch}
 #view :is(.achgrid,.unlock-grid,.col-list,.hfurn-grid,.scholarship-grid,.techgrid,.skl,.magic-spell-choices .spells){gap:8px}
 #view .col-list{--packed-card-width:440px}
 #view .toolrows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px}
@@ -4926,7 +4927,7 @@ html:has(.home-glance) #hud .h-stats,html:has(.home-glance) #hud .h-task,html:ha
 .activity-caption:has(.activity-progress:not(.idle)){border-inline-start:4px solid var(--brass);padding-inline-start:12px}
 #view .shop-stock .illustrated-choices:has(.stock-item){grid-auto-rows:auto!important;align-items:stretch}
 .stock-item{min-width:0;display:grid;align-content:start;gap:5px}
-.inline-buy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.inline-buy{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,4fr) minmax(0,5fr);gap:4px}/* the Max button's label is the longest */
 .inline-buy .btn{padding:6px 3px;min-width:0;white-space:normal}
 .inline-buy small{display:block}
 .item-deltas{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;line-height:var(--lh-snug);font-size:.79em}
@@ -4934,8 +4935,6 @@ html:has(.home-glance) #hud .h-stats,html:has(.home-glance) #hud .h-task,html:ha
 .slot .item-deltas{grid-column:1/-1}
 .project-bundle{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .project-bundle h3{margin:0}
-.bundle-option{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.bundle-option>span{display:inline-flex;align-items:center;gap:6px}
 .bundle-indicator{font-size:.83em;line-height:var(--lh-snug)}
 .bundle-indicator .ico{animation:bundle-beacon 1.6s var(--ease-glide) 3}
 @keyframes bundle-beacon{50%{opacity:.48}}
@@ -6523,10 +6522,6 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 .project-card .proj-benefit{display:flex;align-items:center;gap:6px;margin:0 0 10px;font:var(--fw-strong) var(--fs-body)/var(--lh-snug) var(--f-body)}
 .project-card .proj-benefit .ic{width:20px;height:20px;flex:none}
 .project-card .proj-lines{gap:6px;margin-bottom:6px}
-.project-card .proj-line{grid-template-columns:64px minmax(0,1fr);gap:4px 10px;padding:6px 10px}
-.project-card .proj-line .proj-t{grid-row:1/span 9;align-self:center;font:var(--fw-strong) var(--fs-label)/var(--lh-tight) var(--f-body)}
-.project-card .proj-line .bundle-option{grid-column:2}
-.project-card .proj-line.ok .proj-t{color:var(--good)}
 .project-card>.project-actions{margin:8px 0 0;flex:none}
 .project-card .local-project-payoff{margin:0 0 8px}
 
@@ -6588,7 +6583,7 @@ html.short #view .combat-d .encounter-arena>.side>.cw-foe{top:-6px;padding:6px 8
 /* a note's buttons sit inside the note's scrolling body: room for their ink ring and drop so nothing is cut off
    (owner, 6 Dec 2026: "this Claim reward looks a bit clipped"), lettered like every control */
 #notes .note .n-acts{padding:3px 3px 6px;margin-top:4px}
-#notes .note .n-act{font-family:var(--f-px,'Jersey 15'),'Silkscreen',monospace!important;font-size:var(--fs-ctl)!important;min-height:36px;padding:4px 14px}
+#notes .note .n-act{font-family:var(--f-body)!important;font-weight:var(--fw-strong)!important;font-size:var(--fs-ctl)!important;min-height:36px;padding:4px 14px}
 /* the next boss chip grows to its name (Rubik is wider than the old face; owner, 6 Dec 2026) */
 .cw-next-body>.boss-foot,.cw-fighting .cw-next-body>.boss-foot{flex:0 0 auto;min-width:220px}
 #view .combat-x .boss-foot{grid-template-columns:36px auto auto}
@@ -7850,7 +7845,7 @@ html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!i
 :root:root #view .tech>p{font-size:var(--fs-label)!important}
 :root:root #view .sh-next-btn>b{font-size:var(--fs-label)!important}
 /* the tool's own name heads the shop's upgrade panel, so the preview does not say it again */
-:root:root #view .shop-tools .shop-item-preview h3{display:none}
+
 /* a drop's framed picture sets its own size: a fixed box let it spill over the line below (Hunting, 12 Dec 2026) */
 :root:root #view .hunt-drops .cw-drop{width:auto!important;height:auto!important;border:0!important;background:none!important}
 /* a small label that goes with the page ribbon sits on its own line above it, never against it (Tower, 12 Dec 2026) */
@@ -7898,12 +7893,17 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
   html:is(.short,.mid-h):root #view>.character-layout:has(>.col>.char-side-tabs)>.col>.loadouts>.phead>h2,html:is(.short,.mid-h):root #view>.character-layout:has(>.col>.char-side-tabs)>.col>:is(.appearance-side,.stats-side)>h3{display:none!important}
   :root:root #view>.character-layout>.col>section:first-child{grid-column:2!important;grid-row:1 / -1!important;min-height:0;overflow-y:auto}
   :root:root #view>.character-layout>.col>#detailbox{grid-column:3!important;grid-row:1 / -1!important;position:static!important;min-height:0;overflow-y:auto}
-  /* six columns of 88 px slots, each item at three times its 16 x 16 sprite (owner, 12 Dec 2026: "the items in the
-     backpack all seem a little large ... six columns"); the item's details take the width left over */
-  :root:root #view #packgrid{grid-template-columns:repeat(6,88px)!important;grid-auto-rows:88px!important;gap:8px!important;justify-content:start!important}
-  :root:root #view #packgrid>.slot{min-height:0!important;width:88px!important;height:88px!important}
+  /* 88 px slots, each item at three times its 16 x 16 sprite (owner, 12 Dec 2026: "the items in the backpack all seem a
+     little large"), as many across as fill the panel (owner, 22 Dec 2026: "Backpack page") */
+  :root:root #view #packgrid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important;grid-auto-rows:88px!important;gap:8px!important}
+  :root:root #view #packgrid>.slot{min-height:0!important;width:auto!important;height:88px!important}
   :root:root #view #packgrid>.slot>:first-child{width:48px!important;height:48px!important}
-  :root:root #view #packgrid>.slot-free{aspect-ratio:1;border-radius:8px;background:rgb(0 0 0/.06);box-shadow:inset 0 0 0 2px rgb(0 0 0/.08)}
+  /* Equipment's last lines share one row with Fight, so nothing in the panel is cut off */
+  :root:root #view>.character-layout>.paper .equipment-stats{margin-top:8px!important}
+  :root:root #view>.character-layout .equip-fightline{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px}
+  :root:root #view>.character-layout .equip-fightline>.nw{grid-column:1}
+  :root:root #view>.character-layout .equip-fightline>.linkish{grid-column:2;grid-row:1/3}
+  :root:root #view #packgrid>.slot-free{border-radius:8px;background:rgb(0 0 0/.06);box-shadow:inset 0 0 0 2px rgb(0 0 0/.08)}
   :root:root #view #detailbox:has(> .detail-empty){display:flex!important;flex-direction:column}
   :root:root #view #detailbox>.detail-empty{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
   /* a team, hiring board or similar two-panel row: the empty side's picture sits centred in its full height */
@@ -8055,9 +8055,6 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
 :root:root:root [data-do="huntground"],:root:root:root [data-do="journeytask"]{color:#23272c!important;background:#f6f6f3!important}
 :root:root:root .starter-weapon{color:#f6f6f3}
 :root:root:root .yard-cost{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-:root:root:root .bundle-option .btnrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-:root:root:root .bundle-option>span:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-:root:root:root .bundle-option small{font-family:var(--f-body);color:var(--mute)}
 :root:root:root .btnrow{gap:8px}
 
 }
@@ -8128,12 +8125,17 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
 }
 @layer refinements{ :root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:has(>.activity-scene:is(.wood,.mine,.fish,.thieve,.hunt,.train,.capture,.course,.drill)){grid-template-rows:clamp(240px,calc(var(--vh,1vh) * 34),360px) max-content!important}}
 @layer refinements{ :root:root:root #view .project-card .proj-lines{display:flex!important;flex-direction:column!important;gap:10px!important}
- :root:root:root #view .project-card .project-bundle{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:12px!important;min-height:0!important}
- :root:root:root #view .project-card .proj-t{display:block!important;flex:none!important;font-size:var(--fs-meta)}
- :root:root:root #view .project-card .bundle-option{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-width:0!important}
- :root:root:root #view .project-card .bundle-option>span:first-child{flex:1;min-width:0}
- :root:root:root #view .project-card .bundle-option .btnrow{flex:none}
- :root:root:root #view .project-card .bundle-option small{flex-basis:100%}}
+ /* one row per need (owner, 22 Dec 2026): picture and name, one count, and a pale Deliver where something is in hand */
+ :root:root:root #view .project-card .project-bundle{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;align-items:center!important;gap:10px!important;min-height:52px!important;padding:6px 10px 6px 12px!important;background:var(--card)!important;border:0!important;border-radius:8px!important;box-shadow:0 3px 0 var(--card-edge)!important}
+ :root:root:root #view .project-card .proj-need{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+ :root:root:root #view .project-card .proj-item{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap;font:var(--fw-regular) var(--fs-body)/var(--lh-snug) var(--f-body)}
+ :root:root:root #view .project-card .proj-item .proj-ic>*{display:block;width:32px;height:32px}
+ :root:root:root #view .project-card .proj-alt{display:inline-flex;align-items:center;gap:8px}
+ :root:root:root #view .project-card .proj-or{color:var(--mute);font-size:var(--fs-meta)}
+ :root:root:root #view .project-card .proj-n{font:var(--fw-strong) var(--fs-body)/var(--lh-snug) var(--f-body);white-space:nowrap}
+ :root:root:root #view .project-card .proj-n.good{color:#2f6a2a}
+ :root:root:root #view .project-card .proj-n.short{color:#9a2e22}
+ :root:root:root #view .project-card .project-bundle>.btn{grid-column:3;min-height:36px!important;min-width:0!important;padding:4px 10px!important}}
 /* Scholarship and the first-companion state: reuse the same controls, in a closer reading order. */
 @layer refinements{ :root:root:root #view .study-stage>.activity-caption{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:10px!important}
  :root:root:root #view .study-stage .activity-controls{flex:none!important}

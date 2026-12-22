@@ -18,7 +18,7 @@ Q.shopUpgradeState=id=>{
 /* the first thing between the hero and a tool, said once beside its Buy button (Pass 4) */
 UI.toolShortfall=(id,st=Q.shopUpgradeState(id))=>{const low=n=>n.charAt(0).toLowerCase()+n.slice(1);
  if(!st.prevOwned)return 'Get the '+low(D.ITEMS[st.prev].name)+' first';if(st.lock)return 'Learn '+D.SK[st.lock].name+' first';if(!st.reachable)return 'Reach '+D.TOWN[st.region].name+' first';
- const m=Object.entries(st.cost).find(([k,n])=>Q.have(k)<n);if(m)return 'Needs '+Q.fmt(m[1]-Q.have(m[0]))+' more '+low(D.ITEMS[m[0]].name);
+ const m=Object.entries(st.cost).find(([k,n])=>Q.have(k)<n);if(m){const n=m[1]-Q.have(m[0]),nm=low(D.ITEMS[m[0]].name);return 'Needs '+Q.fmt(n)+' more '+(n===1?nm.replace(/(log|plank)s$/,'$1'):nm);}
  if(!st.gold)return 'Needs '+Q.fmt(Q.buyPrice(id)-S().coins)+' more coins';return '';};
 Q.shopMaterialsAffordable=(id,qty=1)=>Number.isSafeInteger(qty)&&qty>0&&Object.entries(Q.shopMaterialCost(id)).every(([k,n])=>Q.have(k)>=n*qty);
 const buy0=Q.buy;

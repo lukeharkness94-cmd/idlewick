@@ -122,7 +122,7 @@ const { chromium } = require('playwright');
     });
     const project = page.locator('.project-card');
     /* Keep it short (6 Dec 2026): the card's needs rows carry the count and the route; no separate "Still need" line */
-    assert.match(await project.locator('.proj-line').first().innerText(), /0 \/ \d+[\s\S]*Logs/);
+    assert.match(await project.locator('.proj-line').first().innerText(), /Logs[\s\S]*0 \/ \d+/);
     await position(project.locator('.project-actions .primary'));
     await project.locator('[data-do="route"][data-a="log_normal"]').click();
     assert.deepEqual(await page.evaluate(() => [DQ.ui.view, DQ.ui.taskChoice.woodcutting, DQ.act]), ['woodcutting', 'normal', null]);

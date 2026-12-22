@@ -10,7 +10,7 @@ if (!['kitchen','timber'].includes(OPENING)) throw Error('Invalid OPENING');
    huntquest ("Patrol the east farms" and other exact patrols), questcontinue (a quest's Continue), journeytravel
    ("Travel to Mossbarrow"), journeysupply (buy the arrows/runes/food the next step names), journeysell (sell junk for
    a named purchase), route (go to the source of a named material), projectfinish (finish a ready restoration) and
-   openproject (open a restoration whose bundles can be delivered; the harness then presses Deliver all I can).
+   openproject (open a restoration whose bundles can be delivered; the harness then presses Deliver what you have).
    Deliberately left out: 'go' (plain navigation to a page where the player still has to choose what to buy or do) and
    'guide' (opens a Field Guide page; nothing to act on). */
 const ALLOW_LIST=['journeytask','qstart','qclaim','act','huntarea','journeyfight','journeytrain','finishstarter','equip','abil','huntquest','questcontinue','journeytravel','journeysupply','journeysell','route','projectfinish','openproject','bossabil','bossautoeat','bossprepskip','abilswap','localroute','projectgive'];

@@ -10,7 +10,7 @@ const page = v => v / (Q.zoom || 1);
 const snapshot = (arg, finish) => {
   const [id, item] = String(arg).split('|'), lines = [...document.querySelectorAll('.village-projects .proj-line')];
   const src = lines.filter(l => { const b = l.querySelector('[data-do="projectgive"]'); return b && (finish || !item || String(b.dataset.a).split('|')[1] === item); })
-    .map(l => { const b = l.querySelector('[data-do="projectgive"]'), ic = l.querySelector('.proj-ic') || l.querySelector('[data-do="projectgive"] .bundle-option > span') || b; if (!ic) return null; const r = ic.getBoundingClientRect(), id = String(b && b.dataset.a || '').split('|')[1] || null, n = id ? Math.max(0, Q.have(id)) : 0;
+    .map(l => { const b = l.querySelector('[data-do="projectgive"]'), ic = l.querySelector('.proj-ic') || b; if (!ic) return null; const r = ic.getBoundingClientRect(), id = String(b && b.dataset.a || '').split('|')[1] || null, n = id ? Math.max(0, Q.have(id)) : 0;
       return { html: ic.innerHTML, id, n, x: r.left + r.width / 2, y: r.top + r.height / 2, rect: { left: r.left, top: r.top, width: r.width, height: r.height, right: r.right, bottom: r.bottom } }; }).filter(Boolean);
   const img = document.querySelector('.village-scene > img.scene');
   return { id, src, old: img ? img.src : null, was: !!S().projects[id] };

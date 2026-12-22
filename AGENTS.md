@@ -570,7 +570,9 @@ dated line to the history file.
   count, method, bait, inputs and uses stay in view, and opening it spends or changes nothing. On Cooking and
   Processing the button names the work and what it is done to (owner, 18 Dec 2026: "Verb + input": Cook raw shrimp,
   Dry pepper berries), with one line beside the picture saying what it turns into and, on the farm's bench, the next
-  step once it is known ("Dry pepper berries into peppercorns. Grind them next.").
+  step once it is known ("Dry pepper berries into peppercorns. Grind them next."). Every main button is its verb and the
+  thing in small letters (owner, 22 Dec 2026: "Fish shrimp", "Mine iron rock", "Chop tree"; `UI.actWords`); places and
+  people keep their capital.
 - **No native dropdowns or collapsed disclosures** (no `<select>`, no `<details>`): visible wrapping buttons, tabs and
   illustrated cards. The one exception (owner, 29 Nov 2026: "dropdowns should only be used where there are multiple
   options to take in the category - 'bait' > dropdown 'different types of bait'"): one dropdown per choice category with
@@ -640,7 +642,9 @@ dated line to the history file.
   axe", "Level 25", "Needs coins"). On desktop Shop is its own place in the top bar, so it shows no Town tabs and Town's
   tabs leave it out. Keep the selected benefit and cost together. Nothing is bought in one click from outside its own
   page (no "Ready now" strip, no Upgrade shortcut on skill pages). A purchase button is green exactly when it will buy and
-  flat when it can't (`UI.markHolds`, js/ui_feel.js). A tool's button names it ("Buy silver axe") and, when it can't buy, the
+  flat when it can't (`UI.markHolds`, js/ui_feel.js). The panel is headed with the item's own name, a card's box grows to
+  show its last line, and an equipment card that can't be bought says what is missing where its price would be (owner,
+  22 Dec 2026; `UI.panelBuy`). A tool's or a piece of gear's button names it ("Buy silver axe") and, when it can't buy, the
   first thing missing sits on one line above it ("Needs 2 more copper ore", "Get the iron axe first"; `UI.toolShortfall`,
   owner, 19 Dec 2026, Pass 4). Purchases fly to the backpack; double clicks are guarded
   (`js/usability.js`). **Hold to confirm only past half your coins** (owner, 11 Dec 2026: "Only when the purchase would
@@ -857,8 +861,10 @@ dated line to the history file.
   what it needs and gives its actions; nothing else. Nothing is said twice on one screen: a state a button, bar, sign or
   count already shows is not repeated in words, and one fact has one place. Standing, per-delivery rewards, odds,
   history and other detail go in tooltips or behind the selected item; no padding sentences ("It has stood like this
-  for years"). A restoration card is the place and state, a line of story, the benefit, a row per thing it needs
-  (count, Deliver or a route) and its buttons, which never scroll away. An item (owner, 13 Dec 2026, the writing pass)
+  for years"). A restoration card is the place and state, a line of story, the benefit, one row per thing it needs
+  (owner, 22 Dec 2026: picture, name, one count of delivered and in hand against the need, and a pale Deliver when some is
+  in hand; a stand-in such as oiled planks shares the row and its count; the name is the route) and its buttons, the green
+  one "Deliver what you have", which never scroll away (`tests/tidy-pages.cjs`). An item (owner, 13 Dec 2026, the writing pass)
   is its name, its kind beside its rarity (`DQ.itemKind`: Raw meat, Hunting lure, Capture tool, Curio...), one short
   line of what it is or does (`DQ.purposeOf`: a charm's effect, its `sub` or `desc`, or what a raw catch cooks into;
   gear keeps its `flavour`), its stats and its worth in words (`DQ.worthText`: "1 coin", "Worth nothing to a shop", a
@@ -1189,7 +1195,7 @@ dated line to the history file.
   the count as done / needed, the pay, and one route button named for the target that selects it on its page without
   starting it (Back returns to the board). A done errand turns green with a check and Paid; a kind not open yet is a
   locked card (silhouette, ???, what opens it); unmet creatures and uncaught animals stay silhouettes and unnamed.
-- **Backpack and bank order** (owner, 6 Dec 2026): above the grid a Show dropdown (All, Armour, Weapons… with counts) and a Sort dropdown (Kind, Rarity, Value, Amount, Name; `settings.packSort`, shared by both), through `UI.dropdown`, then the search (`tests/pack-sort.cjs`).
+- **Backpack and bank order** (owner, 6 Dec 2026): above the grid a Show dropdown (All, Armour, Weapons… with counts) and a Sort dropdown (Kind, Rarity, Value, Amount, Name; `settings.packSort`, shared by both), through `UI.dropdown`, then the search (`tests/pack-sort.cjs`). The grid's 88 px slots fill the panel's width, as many across as fit (owner, 22 Dec 2026).
 - **Gear and items**: equipped copies live outside the pack; keep spare-copy labels, conservation through swaps,
   unequips and bank moves, the guard against re-equipping an identical non-ammo item, and selling from both pack and
   bank (Sell 1 / Sell all / Sell all but 1). **Sell spare** (owner, 11 Dec 2026; `js/sell_spare.js` `DQ.spareSale`,
@@ -1641,5 +1647,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
-`look-match`, `fight-tray`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
+`look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
 `study-ranch-polish`, `visual-rollout`. `ls tests` is the full list.

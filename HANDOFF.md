@@ -126,7 +126,9 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
   **Step 2 is built** (the look): one desk, one heading face, slate ribbons with red only on boss cards, white first-use
   guides and achievements (`tests/look-match.cjs`). **Step 3 is built** (Combat): slate foe card
   and health bars, six white food cards with the rest behind + N more, whole creature names in Where to fight at 1440 × 900
-  (`tests/fight-tray.cjs`). Still to build, one merge each: 4 layout and words, 5 the journey.
+  (`tests/fight-tray.cjs`). **Step 4 is built** (layout and words): one row per need on restoration cards, shop gear cards
+  and their panel, the backpack's full width, the rail's names, small letters on main buttons (`tests/tidy-pages.cjs`).
+  Still to build: 5 the journey.
 - 21 Dec (polish sweep) — All seven steps and 31 decisions of `docs/polish-sweep-2026-12-19.md` are built and on main:
   the XP taper and late gates, work draughts, guilds, house and town improvements, Masterwork II and III, the Museum as
   the one collection, the Notice board, the Bell Raids, house safes, field charts, island materials, the forge's Finish
