@@ -127,6 +127,11 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
   (`tests/heroes-harness.cjs`). **Step 1** (rule breaks): paid offers stay open (`js/kept_offers.js`), Mother Silt's
   Ledger shows both rewards and sells the other later, the Warden's greathelm grows with Defence
   (`js/ledger_rewards.js`; docs/combat-balance.md has the boss table), Wyrmslayer says 80 (`tests/rule-breaks.cjs`).
+  Checks: 54 affected test files, 50 passed first time; `readability-sweep`, `polish-purity` and `play-feedback-ui` passed on
+  the retry (timing under load); `ui-effects` hit its 20-minute limit and passed when split into three (it takes 15 to 16
+  minutes in a good spell; the old and new game run it at the same speed). For step 2: at 1000 × 640 the top bar cuts off
+  Home and Journal and the Ledger's choices run off the page, before and after, so the desktop minimum has to be larger;
+  a toast at the bottom right covers the shop's Buy button while it shows.
   **Next: step 2** (the return moment, one home per hub, gold for act now, the Ranch tidy), not started.
 - 22 Dec (second polish sweep) — `docs/polish-sweep-2026-12-22.md` holds the findings and the owner's twelve answers, in five
   steps. **Step 1 is built** (the bugs and the Full tag): the Wanted tab draws with champions on it; fight call-outs have
