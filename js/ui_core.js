@@ -217,6 +217,7 @@ UI.toGo = (label, sk, have) => { const m = /^Lv (\d+)$/.exec(String(label || '')
   return gap > 0 ? `Lv ${m[1]} · ${gap} to go` : label; };
 /* pages that read list → picked thing (left to right); keyed page/kind so one page's other lists keep their own layout */
 UI.LR_LIST = new Set(['fishing/fish', 'woodcutting/wood', 'mining/mine', 'thieving/thieve', 'sailing/sail', 'beastmastery/train', 'hunting/train', 'beastmastery/capture', 'athletics/course']);
+(DQ.saveChecks = DQ.saveChecks || []).push(st => { const p = st.lastPick; if (p === undefined) return; const kinds = { fishing: 'fish', woodcutting: 'wood', mining: 'mine', thieving: 'thieve' }, out = {}; if (p && typeof p === 'object') for (const [sk, k] of Object.entries(kinds)) if (typeof p[sk] === 'string' && D.NODE[k + ':' + p[sk]]) out[sk] = p[sk]; st.lastPick = out; });
 /* what the main button says: the verb, then the thing in small letters ("Fish shrimp", "Mine iron rock"; owner, 22 Dec 2026).
    Places and people keep their capital, so does a voyage's destination, and a name with no verb before it. */
 const PROPER = new RegExp(`^(${[...D.TOWNS.map(t => t.name.replace(/^The /, '').split(' ')[0]), 'Cape', 'Mabel', 'Wren'].join('|')})\\b`);
@@ -291,7 +292,11 @@ UI.V.gather = sk => {
       caption:`Lv ${n.lvl}${kind==='thieve'&&n.job&&n.job!=='pick'&&D.THIEF_JOB?` · ${D.THIEF_JOB[n.job].label}`:''}${regional||!DQ.nodeDiscovered(n)?` · ${esc(town.name)}`:''}${n.item&&UI.effectShort(n.item)?` · ${UI.effectShort(n.item)}`:''}`,
       info:`${kind==='thieve'&&UI.thiefJobHtml?UI.thiefJobHtml(n):''}${kind==='thieve'&&UI.thiefPerks?UI.thiefPerks():''}<p class="activity-metrics">${(n.xp*DQ.xpMult(sk)).toFixed(1)} XP · ${(DQ.durFor(kind,n.id)/1000).toFixed(1)}s${kind==='thieve'?' · '+Math.round(DQ.successChance(kind,n)*100)+'% success':''}${UI.floLine?UI.floLine(sk):''}</p><p class="activity-metrics">${n.item?`<b class="mono" data-b="count:${n.item}"></b> held`:`${n.cmin}–${n.cmax} coins · ${n.dmg} damage if caught`}</p>${UI.goalLine?UI.goalLine(sk):''}`};
   });
-  if(!UI.taskChoice[sk]&&!DQ.act)UI.taskChoice[sk]=choices.find(c=>!c.blocked)?.id;
+  /* the first visit after loading picks what you last worked on here, else the highest-level thing you can do (owner,
+     22 Dec 2026: "Last used, else best"; S.lastPick, kept between sessions). Thieving's best is a pocket: a burglary or a
+     heist is chosen on purpose */
+  if(!UI.taskChoice[sk]&&!(DQ.act&&DQ.act.kind===kind)){const free=choices.filter(c=>!c.blocked),lvlOf=c=>(D.NODE[kind+':'+c.id]||{}).lvl||0,simple=free.filter(c=>{const j=(D.NODE[kind+':'+c.id]||{}).job;return !j||j==='pick';});
+    UI.taskChoice[sk]=(free.find(c=>c.id===(S().lastPick||{})[sk])||(simple.length?simple:free).reduce((a,c)=>!a||lvlOf(c)>=lvlOf(a)?c:a,null))?.id;}
   return UI.taskPanel(sk,D.SK[sk].name,kind,choices,{fish:'Fish',wood:'Chop',mine:'Mine',thieve:'Pickpocket'}[kind])+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress &amp; tools</h3>${UI.skillHero(sk,UI.toolLine(sk))}</section>`;
 };
 

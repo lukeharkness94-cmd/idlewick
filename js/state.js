@@ -120,7 +120,8 @@ function candidateState(o) {
   const errandOf = row => record(row) && (D.DAILY_ERRANDS || []).find(e => e.id === row.id);
   if (daily && (!Number.isSafeInteger(daily.day) || daily.day < 0 || !Array.isArray(daily.rows) || daily.rows.length > 3 ||
     new Set(daily.rows.map(row => errandOf(row)?.kind)).size !== daily.rows.length ||
-    daily.rows.some(row => !errandOf(row) || !Number.isSafeInteger(row.have) || row.have < 0 || row.have > errandOf(row).target ||
+    daily.rows.some(row => !errandOf(row) || !Number.isSafeInteger(row.have) || row.have < 0 || row.have > (row.n || errandOf(row).target) ||
+      (row.n !== undefined && !(Number.isSafeInteger(row.n) && row.n > 0 && row.n <= errandOf(row).top)) || (row.pay !== undefined && !(Number.isSafeInteger(row.pay) && row.pay > 0 && row.pay <= errandOf(row).reward * 400)) ||
       typeof row.paid !== 'boolean'))) delete result.dailyErrands;
   if (!Object.prototype.hasOwnProperty.call(o.xp,'research') && DQ.researchXp) {
     result.xp.research = Object.keys(result.research.done).reduce((sum,id)=>sum+(result.research.done[id]&&D.TECH[id]?DQ.researchXp(D.TECH[id]):0),0);

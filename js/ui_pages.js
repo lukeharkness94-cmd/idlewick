@@ -549,7 +549,7 @@ UI.init = () => {
       if (key !== shownActivity) {
         const node = D.NODE[key];
         const recipe = act.kind === 'recipe' && D.RECIPES[act.id];
-        if (node) UI.taskChoice[node.skill] = act.id;
+        if (node) { UI.taskChoice[node.skill] = act.id; (S().lastPick = S().lastPick || {})[node.skill] = act.id; }
         if (recipe) {
           const group = DQ.recipeGroup(recipe);
           UI.taskChoice[recipe.skill] = act.id;

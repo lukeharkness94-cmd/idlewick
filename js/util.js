@@ -42,6 +42,9 @@ DQ.itemBonusHtml = () => '';        // meta.js
 DQ.techDone = () => false;          // research.js
 DQ.beastActive = () => null;        // beastmastery.js: the companion at your side
 DQ.raidsOpen = () => false;
+DQ.lateGoals = () => [];            // late_goals.js: what Home offers once every boss is beaten
+DQ.lateStep = () => null;
+DQ.lateSwap = () => false;
 DQ.awayStamina = () => 0; /* Athleticism's extra full-speed time away, in ms (js/athletics.js) */     // bell_raids.js: the Bell Raids tab, after the Hollow King
 DQ.nextEncounter = () => null;      // hunting.js: the creature that walks in next
 DQ.beastVictory = () => {};         // beastmastery.js: the companion's share of a win

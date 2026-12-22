@@ -55,6 +55,9 @@ S.inv.bar_bronze = 3; S.inv.bronze_helm = 1;
 n = next(); assert.equal(n.action, 'equip'); assert.equal(n.a, 'bronze_helm');
 S.inv.bronze_helm = 0; S.equip.head = 'bronze_helm';
 assert.equal(Q.forgeStep(D.MON.grubnash.boss.req), null, 'done once the forge quest is done and a helm is worn');
+/* then the road goes on: a first task in a new skill where one is due (owner, 22 Dec 2026, js/skill_tastes.js), else training */
+assert.ok(next().taste, 'the detour over, a taste of the next skill: ' + next().title);
+S.stats.harvest = 3; S.mast = { 'course:speed:1': 10, 'recipe:craft_leather_coif': 3 }; S.q.mq_crafting = { s: 'done', p: [10, 5] };
 assert.match(next().title, /Train for Grubnash/);
 
 /* a dropped helm does not skip the quests; it only ends the smithing part */

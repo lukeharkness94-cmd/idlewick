@@ -7,20 +7,27 @@
   const animal = id => Q.isAnimal ? Q.isAnimal(id) : !!(D.MON[id] && D.MON[id].hl);
   const craftedBy = sk => key => Object.values(D.RECIPES).some(r => r.skill === sk && r.out && r.out[key]);
   const errands = D.DAILY_ERRANDS = [
-    { id: 'fish', kind: 'gather', event: 'catch', skill: 'fishing', task: 'shrimp', label: 'Catch 8 fish', target: 8, reward: 15 },
-    { id: 'chop', kind: 'gather', event: 'chop', skill: 'woodcutting', task: 'normal', label: 'Chop 8 logs', target: 8, reward: 15 },
-    { id: 'mine', kind: 'gather', event: 'mine', skill: 'mining', task: 'copper', label: 'Mine 8 ore', target: 8, reward: 20 },
-    { id: 'steal', kind: 'gather', event: 'thieve', skill: 'thieving', task: null, label: 'Steal 6 times', target: 6, reward: 20 },
-    { id: 'harvest', kind: 'gather', event: 'harvest', skill: 'farming', task: null, label: 'Harvest 2 crops', target: 2, reward: 20 },
-    { id: 'cook', kind: 'make', event: 'cook', skill: 'cooking', task: 'cook_shrimp', label: 'Cook 4 meals', target: 4, reward: 20 },
-    { id: 'smelt', kind: 'make', event: 'smelt', skill: 'smithing', task: null, label: 'Smelt 4 bars', target: 4, reward: 20 },
-    { id: 'smith', kind: 'make', event: 'smith', skill: 'smithing', task: null, label: 'Smith 3 pieces', target: 3, reward: 25 },
-    { id: 'craft', kind: 'make', event: 'craft', skill: 'crafting', task: null, label: 'Craft 3 things', target: 3, reward: 20, match: craftedBy('crafting') },
-    { id: 'carve', kind: 'make', event: 'carve', skill: 'carpentry', task: null, label: 'Carve 3 pieces', target: 3, reward: 25 },
-    { id: 'kill', kind: 'fight', event: 'kill', skill: 'combat', task: null, label: 'Defeat 6 creatures', target: 6, reward: 25, match: key => !animal(key) },
-    { id: 'hunt', kind: 'fight', event: 'kill', skill: 'hunting', task: null, label: 'Hunt 3 animals', target: 3, reward: 25, match: key => animal(key) },
-    { id: 'survey', kind: 'fight', event: 'survey', skill: 'exploration', task: null, label: 'Make 2 surveys', target: 2, reward: 25 },
+    { id: 'fish', kind: 'gather', event: 'catch', skill: 'fishing', task: 'shrimp', label: 'Catch 8 fish', target: 8, top: 40, reward: 15 },
+    { id: 'chop', kind: 'gather', event: 'chop', skill: 'woodcutting', task: 'normal', label: 'Chop 8 logs', target: 8, top: 40, reward: 15 },
+    { id: 'mine', kind: 'gather', event: 'mine', skill: 'mining', task: 'copper', label: 'Mine 8 ore', target: 8, top: 40, reward: 20 },
+    { id: 'steal', kind: 'gather', event: 'thieve', skill: 'thieving', task: null, label: 'Steal 6 times', target: 6, top: 30, reward: 20 },
+    { id: 'harvest', kind: 'gather', event: 'harvest', skill: 'farming', task: null, label: 'Harvest 2 crops', target: 2, top: 8, reward: 20 },
+    { id: 'cook', kind: 'make', event: 'cook', skill: 'cooking', task: 'cook_shrimp', label: 'Cook 4 meals', target: 4, top: 20, reward: 20 },
+    { id: 'smelt', kind: 'make', event: 'smelt', skill: 'smithing', task: null, label: 'Smelt 4 bars', target: 4, top: 20, reward: 20 },
+    { id: 'smith', kind: 'make', event: 'smith', skill: 'smithing', task: null, label: 'Smith 3 pieces', target: 3, top: 12, reward: 25 },
+    { id: 'craft', kind: 'make', event: 'craft', skill: 'crafting', task: null, label: 'Craft 3 things', target: 3, top: 12, reward: 20, match: craftedBy('crafting') },
+    { id: 'carve', kind: 'make', event: 'carve', skill: 'carpentry', task: null, label: 'Carve 3 pieces', target: 3, top: 12, reward: 25 },
+    { id: 'kill', kind: 'fight', event: 'kill', skill: 'combat', task: null, label: 'Defeat 6 creatures', target: 6, top: 25, reward: 25, match: key => !animal(key) },
+    { id: 'hunt', kind: 'fight', event: 'kill', skill: 'hunting', task: null, label: 'Hunt 3 animals', target: 3, top: 9, reward: 25, match: key => animal(key) },
+    { id: 'survey', kind: 'fight', event: 'survey', skill: 'exploration', task: null, label: 'Make 2 surveys', target: 2, top: 5, reward: 25 },
   ];
+  /* an errand grows with you (owner, 22 Dec 2026: "Grow with your level"): `target` and `reward` are level 1's, `top` the
+     amount at 99, and the pay climbs with the square of the level, so a day's three come to about 3 to 6 minutes of
+     what a hero of that level earns (docs/economy-evidence.md). Set when the day's errands are drawn, so a level gained
+     in the afternoon does not move them. */
+  const tidy = n => n < 100 ? Math.round(n / 5) * 5 : n < 1000 ? Math.round(n / 10) * 10 : Math.round(n / 50) * 50;
+  const levelFor = e => Math.max(1, Math.min(99, e.skill === 'combat' ? Q.combatLvl() - 2 /* a new hero is Combat 3 */ : Q.lvl(e.skill)));
+  Q.dailySize = (e, lvl = levelFor(e)) => { const n = e.target + (e.top - e.target) * (lvl - 1) / 98; return { n: n > 20 ? Math.round(n / 5) * 5 : Math.round(n), pay: tidy(e.reward * (1 + ((lvl - 1) / 5.5) ** 2)) }; };
   const KINDS = ['gather', 'make', 'fight'];
   const BY_ID = Object.fromEntries(errands.map(e => [e.id, e]));
   const dayId = now => Math.floor(now / 86400000);
@@ -33,18 +40,20 @@
   const stateFor = now => {
     const day = dayId(now);
     if (!Q.S.dailyErrands || Q.S.dailyErrands.day < day) {
-      Q.S.dailyErrands = { day, rows: Q.dailyPick(day).map(e => ({ id: e.id, have: 0, paid: false })) };
+      Q.S.dailyErrands = { day, rows: Q.dailyPick(day).map(e => ({ id: e.id, have: 0, paid: false, ...Q.dailySize(e) })) };
     } else if (Q.S.dailyErrands.rows.length < KINDS.length) {
       /* a kind that opens during the day fills its slot that day (13 Dec 2026: the board said "Win your first fight"
          after the win), in the kinds' order; the others keep their rows */
       const st = Q.S.dailyErrands, has = new Set(st.rows.map(r => BY_ID[r.id] && BY_ID[r.id].kind)), add = Q.dailyPick(day).filter(e => !has.has(e.kind));
-      if (add.length) st.rows = KINDS.flatMap(k => st.rows.filter(r => BY_ID[r.id] && BY_ID[r.id].kind === k).concat(add.filter(e => e.kind === k).map(e => ({ id: e.id, have: 0, paid: false }))));
+      if (add.length) st.rows = KINDS.flatMap(k => st.rows.filter(r => BY_ID[r.id] && BY_ID[r.id].kind === k).concat(add.filter(e => e.kind === k).map(e => ({ id: e.id, have: 0, paid: false, ...Q.dailySize(e) }))));
     }
     return Q.S.dailyErrands;
   };
   Q.dailyOffers = (now = Date.now()) => stateFor(now).rows.flatMap(row => {
     const errand = BY_ID[row.id];
-    return errand ? [{ ...errand, ...row }] : [];
+    if (!errand) return [];
+    const target = row.n || errand.target, reward = row.pay || errand.reward;
+    return [{ ...errand, ...row, target, reward, label: errand.label.replace(/\d+/, target) }];
   });
   Q.dailyMissing = (now = Date.now()) => { const have = new Set(Q.dailyOffers(now).map(e => e.kind)); return KINDS.filter(k => !have.has(k)); };
 
@@ -56,11 +65,12 @@
       for (const row of stateFor(Date.now()).rows) {
         const errand = BY_ID[row.id];
         if (!errand || row.paid || errand.event !== event || (errand.match && !errand.match(key))) continue;
-        row.have = Math.min(errand.target, row.have + count);
-        if (row.have === errand.target) {
+        const target = row.n || errand.target, reward = row.pay || errand.reward;
+        row.have = Math.min(target, row.have + count);
+        if (row.have === target) {
           row.paid = true;
-          Q.addCoins(errand.reward);
-          Q.log(`Daily errand complete. Earned ${fmt(errand.reward)} coins.`, 'good');
+          Q.addCoins(reward);
+          Q.log(`Daily errand complete. Earned ${fmt(reward)} coins.`, 'good');
         }
       }
     }

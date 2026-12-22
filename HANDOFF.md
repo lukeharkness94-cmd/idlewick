@@ -128,7 +128,10 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
   and health bars, six white food cards with the rest behind + N more, whole creature names in Where to fight at 1440 × 900
   (`tests/fight-tray.cjs`). **Step 4 is built** (layout and words): one row per need on restoration cards, shop gear cards
   and their panel, the backpack's full width, the rail's names, small letters on main buttons (`tests/tidy-pages.cjs`).
-  Still to build: 5 the journey.
+  **Step 5 is built** (the journey): short first tasks in each new skill before Grubnash (`js/skill_tastes.js`,
+  `tests/skill-tastes.cjs`), one late-game step and three goals on Home once every boss is beaten (`js/late_goals.js`),
+  daily errands that grow with the skill (`DQ.dailySize`) and gathering pages that open on the last pick, else the best
+  (`S.lastPick`; `tests/late-goals.cjs` covers the three).
 - 21 Dec (polish sweep) — All seven steps and 31 decisions of `docs/polish-sweep-2026-12-19.md` are built and on main:
   the XP taper and late gates, work draughts, guilds, house and town improvements, Masterwork II and III, the Museum as
   the one collection, the Notice board, the Bell Raids, house safes, field charts, island materials, the forge's Finish

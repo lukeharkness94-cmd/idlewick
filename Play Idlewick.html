@@ -8693,6 +8693,14 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
  #view .home-next.is-board .home-long .lw-dd-k{display:none}
  html.lw-1800 #view .home-next .home-sugg>.btnrow{flex-wrap:wrap}
  html:not(.lw-1800) #view .home-next.is-board>.home-board-tracks .btn{flex:none;white-space:nowrap}
+ /* every boss beaten: three more goals under the step, white cards with their real counts (js/late_goals.js); on the
+    narrower laptop note each is one line */
+ #view .home-late{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+ #view .home-late>.home-late-card{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;justify-items:start;align-content:center;text-align:left;min-height:56px;padding:8px 10px;white-space:normal;background:var(--card);color:var(--ink)}
+ #view .home-late>.home-late-card>b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
+ #view .home-late>.home-late-card>small{font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-body)}
+ html.lw-1800 #view .home-late{grid-template-columns:minmax(0,1fr);gap:6px}
+ html.lw-1800 #view .home-late>.home-late-card{grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:40px;padding:4px 10px}
 
 /* Screen-pixel sharpness (owner, 18 Dec 2026, Pass 3: "Old icons, kept sharp"; js/icon_sharp.js): the top bar's and
    rail's icons are a layer over their box, painted at whole screen pixels; the box keeps its size */
@@ -10133,6 +10141,9 @@ DQ.itemBonusHtml = () => '';        // meta.js
 DQ.techDone = () => false;          // research.js
 DQ.beastActive = () => null;        // beastmastery.js: the companion at your side
 DQ.raidsOpen = () => false;
+DQ.lateGoals = () => [];            // late_goals.js: what Home offers once every boss is beaten
+DQ.lateStep = () => null;
+DQ.lateSwap = () => false;
 DQ.awayStamina = () => 0; /* Athleticism's extra full-speed time away, in ms (js/athletics.js) */     // bell_raids.js: the Bell Raids tab, after the Hollow King
 DQ.nextEncounter = () => null;      // hunting.js: the creature that walks in next
 DQ.beastVictory = () => {};         // beastmastery.js: the companion's share of a win
@@ -21394,7 +21405,8 @@ function candidateState(o) {
   const errandOf = row => record(row) && (D.DAILY_ERRANDS || []).find(e => e.id === row.id);
   if (daily && (!Number.isSafeInteger(daily.day) || daily.day < 0 || !Array.isArray(daily.rows) || daily.rows.length > 3 ||
     new Set(daily.rows.map(row => errandOf(row)?.kind)).size !== daily.rows.length ||
-    daily.rows.some(row => !errandOf(row) || !Number.isSafeInteger(row.have) || row.have < 0 || row.have > errandOf(row).target ||
+    daily.rows.some(row => !errandOf(row) || !Number.isSafeInteger(row.have) || row.have < 0 || row.have > (row.n || errandOf(row).target) ||
+      (row.n !== undefined && !(Number.isSafeInteger(row.n) && row.n > 0 && row.n <= errandOf(row).top)) || (row.pay !== undefined && !(Number.isSafeInteger(row.pay) && row.pay > 0 && row.pay <= errandOf(row).reward * 400)) ||
       typeof row.paid !== 'boolean'))) delete result.dailyErrands;
   if (!Object.prototype.hasOwnProperty.call(o.xp,'research') && DQ.researchXp) {
     result.xp.research = Object.keys(result.research.done).reduce((sum,id)=>sum+(result.research.done[id]&&D.TECH[id]?DQ.researchXp(D.TECH[id]):0),0);
@@ -27889,6 +27901,7 @@ UI.toGo = (label, sk, have) => { const m = /^Lv (\d+)$/.exec(String(label || '')
   return gap > 0 ? `Lv ${m[1]} · ${gap} to go` : label; };
 /* pages that read list → picked thing (left to right); keyed page/kind so one page's other lists keep their own layout */
 UI.LR_LIST = new Set(['fishing/fish', 'woodcutting/wood', 'mining/mine', 'thieving/thieve', 'sailing/sail', 'beastmastery/train', 'hunting/train', 'beastmastery/capture', 'athletics/course']);
+(DQ.saveChecks = DQ.saveChecks || []).push(st => { const p = st.lastPick; if (p === undefined) return; const kinds = { fishing: 'fish', woodcutting: 'wood', mining: 'mine', thieving: 'thieve' }, out = {}; if (p && typeof p === 'object') for (const [sk, k] of Object.entries(kinds)) if (typeof p[sk] === 'string' && D.NODE[k + ':' + p[sk]]) out[sk] = p[sk]; st.lastPick = out; });
 /* what the main button says: the verb, then the thing in small letters ("Fish shrimp", "Mine iron rock"; owner, 22 Dec 2026).
    Places and people keep their capital, so does a voyage's destination, and a name with no verb before it. */
 const PROPER = new RegExp(`^(${[...D.TOWNS.map(t => t.name.replace(/^The /, '').split(' ')[0]), 'Cape', 'Mabel', 'Wren'].join('|')})\\b`);
@@ -27963,7 +27976,11 @@ UI.V.gather = sk => {
       caption:`Lv ${n.lvl}${kind==='thieve'&&n.job&&n.job!=='pick'&&D.THIEF_JOB?` · ${D.THIEF_JOB[n.job].label}`:''}${regional||!DQ.nodeDiscovered(n)?` · ${esc(town.name)}`:''}${n.item&&UI.effectShort(n.item)?` · ${UI.effectShort(n.item)}`:''}`,
       info:`${kind==='thieve'&&UI.thiefJobHtml?UI.thiefJobHtml(n):''}${kind==='thieve'&&UI.thiefPerks?UI.thiefPerks():''}<p class="activity-metrics">${(n.xp*DQ.xpMult(sk)).toFixed(1)} XP · ${(DQ.durFor(kind,n.id)/1000).toFixed(1)}s${kind==='thieve'?' · '+Math.round(DQ.successChance(kind,n)*100)+'% success':''}${UI.floLine?UI.floLine(sk):''}</p><p class="activity-metrics">${n.item?`<b class="mono" data-b="count:${n.item}"></b> held`:`${n.cmin}–${n.cmax} coins · ${n.dmg} damage if caught`}</p>${UI.goalLine?UI.goalLine(sk):''}`};
   });
-  if(!UI.taskChoice[sk]&&!DQ.act)UI.taskChoice[sk]=choices.find(c=>!c.blocked)?.id;
+  /* the first visit after loading picks what you last worked on here, else the highest-level thing you can do (owner,
+     22 Dec 2026: "Last used, else best"; S.lastPick, kept between sessions). Thieving's best is a pocket: a burglary or a
+     heist is chosen on purpose */
+  if(!UI.taskChoice[sk]&&!(DQ.act&&DQ.act.kind===kind)){const free=choices.filter(c=>!c.blocked),lvlOf=c=>(D.NODE[kind+':'+c.id]||{}).lvl||0,simple=free.filter(c=>{const j=(D.NODE[kind+':'+c.id]||{}).job;return !j||j==='pick';});
+    UI.taskChoice[sk]=(free.find(c=>c.id===(S().lastPick||{})[sk])||(simple.length?simple:free).reduce((a,c)=>!a||lvlOf(c)>=lvlOf(a)?c:a,null))?.id;}
   return UI.taskPanel(sk,D.SK[sk].name,kind,choices,{fish:'Fish',wood:'Chop',mine:'Mine',thieve:'Pickpocket'}[kind])+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress &amp; tools</h3>${UI.skillHero(sk,UI.toolLine(sk))}</section>`;
 };
 
@@ -28794,7 +28811,7 @@ UI.init = () => {
       if (key !== shownActivity) {
         const node = D.NODE[key];
         const recipe = act.kind === 'recipe' && D.RECIPES[act.id];
-        if (node) UI.taskChoice[node.skill] = act.id;
+        if (node) { UI.taskChoice[node.skill] = act.id; (S().lastPick = S().lastPick || {})[node.skill] = act.id; }
         if (recipe) {
           const group = DQ.recipeGroup(recipe);
           UI.taskChoice[recipe.skill] = act.id;
@@ -33663,7 +33680,7 @@ DQ.countName = (n, name) => n > 1 && !/(ore|flax|wool|down|timber|cloth|leather|
 DQ.plural = n => /(ch|sh|x|ss)$/i.test(n) ? n + 'es' : /wolf$/i.test(n) ? n.slice(0, -1) + 'ves' : /[^aeiou]y$/i.test(n) ? n.slice(0, -1) + 'ies' : /s$/.test(n) ? n : n + 's';
 DQ.regionBoss = () => { for (const t of D.TOWNS) { const b = D.MON[t.boss]; if (b && !(S().towns[t.id] && S().towns[t.id].boss)) return b; } return null; };
 DQ.regionNext = () => {
-  const b = DQ.regionBoss(); if (!b) return Object.assign(step('Every boss is beaten', 'Put the kettle on. Then fill the field guide, chase a title or restore what is left.', 'go', 'bestiary'), { label: 'Open the field guide' });
+  const b = DQ.regionBoss(); if (!b) return DQ.lateStep() || Object.assign(step('Every boss is beaten', 'Put the kettle on. Then fill the field guide, chase a title or restore what is left.', 'go', 'bestiary'), { label: 'Open the field guide' });
   const town = D.TOWN[b.town], short = b.boss.short || b.name, bq = D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === b.id));
   if (S().town !== b.town) return step(`Travel to ${town.name}`, `${short} is the next challenge on the road.`, 'journeytravel', b.town);
   if (bq && DQ.questState(bq) === 'ready') return step('Claim your reward', `${bq.giver} is waiting to thank you.`, 'qclaim', bq.id);
@@ -62161,11 +62178,13 @@ const goalBoardUnlocked = () => S().q.first_steps?.s === 'done';
 /* the step's title always shows (owner, 22 Dec 2026); a button that would only repeat it says the act instead, so nothing is
    said twice and the why line below has something to refer to */
 const actLabel = n => n.action === 'equip' ? 'Wear it' : n.action === 'journeytask' && n.a === 'fight' ? (/^Challenge /.test(n.title) ? 'Challenge' : 'Start fighting') :
- ({ journeytask: 'Start', huntquest: 'Start fighting', journeytrain: 'Start fighting', journeytravel: 'Travel', projectfinish: 'Finish it', finishstarter: 'Finish it', questcontinue: 'Continue' })[n.action] || 'Show me';
+ ({ journeytask: 'Start', huntquest: 'Start fighting', journeytrain: 'Start fighting', journeytravel: 'Travel', projectfinish: 'Finish it', finishstarter: 'Finish it', questcontinue: 'Continue',
+  makeopeningstool: 'Make it', projectgive: 'Deliver it' /* these two do the thing: never "Show me" */ })[n.action] || 'Show me';
 const suggestionKey = next => [next.action, next.a, next.b].join('|');
 /* Home always shows one concrete step (owner, 19 Dec 2026, polish sweep): "Something else" swaps between the road's
    step and the town's restoration, never to nothing; the choice is saved in S.homeAlt */
-U.DO.homesuggestion = () => {
+U.DO.homesuggestion = (_, how) => {
+ if (how === 'late') { if (Q.lateSwap()) U.render(false); return; } /* js/late_goals.js */
  const state = S(), old = state.homeAlt;
  state.homeAlt = !old; delete state.homeDismissedSuggestion;
  if (!Q.save()) state.homeAlt = old;
@@ -62204,14 +62223,17 @@ U.DO.goallong = (_, value) => {
  if (!Q.save()) state.goalLong = old;
  U.render(false);
 };
+const lateCards = list => list.length ? `<div class="home-late">${list.map(g => { const c = g.count(); return `<button class="btn home-late-card" data-do="go" data-a="${g.page}"><b>${esc(g.name)}</b><small>${Q.fmt(c.have)} of ${Q.fmt(c.need)} ${esc(g.said)}</small></button>`; }).join('')}</div>` : '';
 const homeGlance = () => {
  const town = D.TOWN[S().town], main = Q.mainQuestProgress?.(), board = goalBoardUnlocked();
  const journey = board && S().journey === S().pinnedProject ? 'boss' : S().journey;
- let project = [journey, !board && S().pinnedProject, !main && Q.closestRestoration()]
+ /* every boss beaten: one late-game step, with three goals under it (js/late_goals.js) */
+ const late = board ? Q.lateGoals() : [];
+ let project = late.length ? null : [journey, !board && S().pinnedProject, !main && Q.closestRestoration()]
    .find(id => D.PROJECTS[id]?.town === town.id && !S().projects[id] && (!board || id !== S().pinnedProject));
- let next = Q.journeyNext(project || journey);
+ let next = Q.journeyNext(late.length ? 'boss' : project || journey);
  /* the other way forward: the town's restoration when the step is the road's, the road when it is a restoration */
- const altProject = !project && board && Q.closestRestoration ? Q.closestRestoration() : null;
+ const altProject = !late.length && !project && board && Q.closestRestoration ? Q.closestRestoration() : null;
  const alt = board ? (project ? Q.journeyNext('boss') : altProject ? Q.journeyNext(altProject) : null) : null;
  const hasAlt = !!(alt && alt.title !== next.title);
  const firstTitle = next.title, swapped = hasAlt && !!S().homeAlt;
@@ -62244,7 +62266,8 @@ const homeGlance = () => {
   ${goal && next.action !== 'qstart' /* a quest not yet accepted has no progress to show (polish run, 12 Dec 2026) */ ? `<span>${esc(goal.label)} <b>${goal.have} / ${goal.need}</b></span><progress value="${goal.have}" max="${goal.need}" aria-label="${esc(goal.label)}"></progress>` : ''}
   ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
   ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(' · ')}</span>` : ''}` : ''}
-  <div class="btnrow">${show ? button : ''}${hasAlt ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-tip="text:${esc(swapped ? 'Back to: ' + firstTitle : 'Instead: ' + alt.title)}">Something else</button>` : ''}</div>
+  <div class="btnrow">${show ? button : ''}${hasAlt ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-tip="text:${esc(swapped ? 'Back to: ' + firstTitle : 'Instead: ' + alt.title)}">Something else</button>` : next.late && late.length > 1 ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-b="late" data-tip="text:${esc('Instead: ' + late[1].name)}">Something else</button>` : ''}</div>
+  ${late.length ? lateCards(late.filter(g => g.id !== next.late).slice(0, 3)) : ''}
   ${board ? `</div>${boardTracks()}` : ''}</section>
 </div>
   ${Q.act || flag ? `<div class="home-tray">
@@ -68529,20 +68552,27 @@ if (UI.DO && UI.DO.petpet) { const pp = UI.DO.petpet; UI.DO.petpet = (...a) => {
   const animal = id => Q.isAnimal ? Q.isAnimal(id) : !!(D.MON[id] && D.MON[id].hl);
   const craftedBy = sk => key => Object.values(D.RECIPES).some(r => r.skill === sk && r.out && r.out[key]);
   const errands = D.DAILY_ERRANDS = [
-    { id: 'fish', kind: 'gather', event: 'catch', skill: 'fishing', task: 'shrimp', label: 'Catch 8 fish', target: 8, reward: 15 },
-    { id: 'chop', kind: 'gather', event: 'chop', skill: 'woodcutting', task: 'normal', label: 'Chop 8 logs', target: 8, reward: 15 },
-    { id: 'mine', kind: 'gather', event: 'mine', skill: 'mining', task: 'copper', label: 'Mine 8 ore', target: 8, reward: 20 },
-    { id: 'steal', kind: 'gather', event: 'thieve', skill: 'thieving', task: null, label: 'Steal 6 times', target: 6, reward: 20 },
-    { id: 'harvest', kind: 'gather', event: 'harvest', skill: 'farming', task: null, label: 'Harvest 2 crops', target: 2, reward: 20 },
-    { id: 'cook', kind: 'make', event: 'cook', skill: 'cooking', task: 'cook_shrimp', label: 'Cook 4 meals', target: 4, reward: 20 },
-    { id: 'smelt', kind: 'make', event: 'smelt', skill: 'smithing', task: null, label: 'Smelt 4 bars', target: 4, reward: 20 },
-    { id: 'smith', kind: 'make', event: 'smith', skill: 'smithing', task: null, label: 'Smith 3 pieces', target: 3, reward: 25 },
-    { id: 'craft', kind: 'make', event: 'craft', skill: 'crafting', task: null, label: 'Craft 3 things', target: 3, reward: 20, match: craftedBy('crafting') },
-    { id: 'carve', kind: 'make', event: 'carve', skill: 'carpentry', task: null, label: 'Carve 3 pieces', target: 3, reward: 25 },
-    { id: 'kill', kind: 'fight', event: 'kill', skill: 'combat', task: null, label: 'Defeat 6 creatures', target: 6, reward: 25, match: key => !animal(key) },
-    { id: 'hunt', kind: 'fight', event: 'kill', skill: 'hunting', task: null, label: 'Hunt 3 animals', target: 3, reward: 25, match: key => animal(key) },
-    { id: 'survey', kind: 'fight', event: 'survey', skill: 'exploration', task: null, label: 'Make 2 surveys', target: 2, reward: 25 },
+    { id: 'fish', kind: 'gather', event: 'catch', skill: 'fishing', task: 'shrimp', label: 'Catch 8 fish', target: 8, top: 40, reward: 15 },
+    { id: 'chop', kind: 'gather', event: 'chop', skill: 'woodcutting', task: 'normal', label: 'Chop 8 logs', target: 8, top: 40, reward: 15 },
+    { id: 'mine', kind: 'gather', event: 'mine', skill: 'mining', task: 'copper', label: 'Mine 8 ore', target: 8, top: 40, reward: 20 },
+    { id: 'steal', kind: 'gather', event: 'thieve', skill: 'thieving', task: null, label: 'Steal 6 times', target: 6, top: 30, reward: 20 },
+    { id: 'harvest', kind: 'gather', event: 'harvest', skill: 'farming', task: null, label: 'Harvest 2 crops', target: 2, top: 8, reward: 20 },
+    { id: 'cook', kind: 'make', event: 'cook', skill: 'cooking', task: 'cook_shrimp', label: 'Cook 4 meals', target: 4, top: 20, reward: 20 },
+    { id: 'smelt', kind: 'make', event: 'smelt', skill: 'smithing', task: null, label: 'Smelt 4 bars', target: 4, top: 20, reward: 20 },
+    { id: 'smith', kind: 'make', event: 'smith', skill: 'smithing', task: null, label: 'Smith 3 pieces', target: 3, top: 12, reward: 25 },
+    { id: 'craft', kind: 'make', event: 'craft', skill: 'crafting', task: null, label: 'Craft 3 things', target: 3, top: 12, reward: 20, match: craftedBy('crafting') },
+    { id: 'carve', kind: 'make', event: 'carve', skill: 'carpentry', task: null, label: 'Carve 3 pieces', target: 3, top: 12, reward: 25 },
+    { id: 'kill', kind: 'fight', event: 'kill', skill: 'combat', task: null, label: 'Defeat 6 creatures', target: 6, top: 25, reward: 25, match: key => !animal(key) },
+    { id: 'hunt', kind: 'fight', event: 'kill', skill: 'hunting', task: null, label: 'Hunt 3 animals', target: 3, top: 9, reward: 25, match: key => animal(key) },
+    { id: 'survey', kind: 'fight', event: 'survey', skill: 'exploration', task: null, label: 'Make 2 surveys', target: 2, top: 5, reward: 25 },
   ];
+  /* an errand grows with you (owner, 22 Dec 2026: "Grow with your level"): `target` and `reward` are level 1's, `top` the
+     amount at 99, and the pay climbs with the square of the level, so a day's three come to about 3 to 6 minutes of
+     what a hero of that level earns (docs/economy-evidence.md). Set when the day's errands are drawn, so a level gained
+     in the afternoon does not move them. */
+  const tidy = n => n < 100 ? Math.round(n / 5) * 5 : n < 1000 ? Math.round(n / 10) * 10 : Math.round(n / 50) * 50;
+  const levelFor = e => Math.max(1, Math.min(99, e.skill === 'combat' ? Q.combatLvl() - 2 /* a new hero is Combat 3 */ : Q.lvl(e.skill)));
+  Q.dailySize = (e, lvl = levelFor(e)) => { const n = e.target + (e.top - e.target) * (lvl - 1) / 98; return { n: n > 20 ? Math.round(n / 5) * 5 : Math.round(n), pay: tidy(e.reward * (1 + ((lvl - 1) / 5.5) ** 2)) }; };
   const KINDS = ['gather', 'make', 'fight'];
   const BY_ID = Object.fromEntries(errands.map(e => [e.id, e]));
   const dayId = now => Math.floor(now / 86400000);
@@ -68555,18 +68585,20 @@ if (UI.DO && UI.DO.petpet) { const pp = UI.DO.petpet; UI.DO.petpet = (...a) => {
   const stateFor = now => {
     const day = dayId(now);
     if (!Q.S.dailyErrands || Q.S.dailyErrands.day < day) {
-      Q.S.dailyErrands = { day, rows: Q.dailyPick(day).map(e => ({ id: e.id, have: 0, paid: false })) };
+      Q.S.dailyErrands = { day, rows: Q.dailyPick(day).map(e => ({ id: e.id, have: 0, paid: false, ...Q.dailySize(e) })) };
     } else if (Q.S.dailyErrands.rows.length < KINDS.length) {
       /* a kind that opens during the day fills its slot that day (13 Dec 2026: the board said "Win your first fight"
          after the win), in the kinds' order; the others keep their rows */
       const st = Q.S.dailyErrands, has = new Set(st.rows.map(r => BY_ID[r.id] && BY_ID[r.id].kind)), add = Q.dailyPick(day).filter(e => !has.has(e.kind));
-      if (add.length) st.rows = KINDS.flatMap(k => st.rows.filter(r => BY_ID[r.id] && BY_ID[r.id].kind === k).concat(add.filter(e => e.kind === k).map(e => ({ id: e.id, have: 0, paid: false }))));
+      if (add.length) st.rows = KINDS.flatMap(k => st.rows.filter(r => BY_ID[r.id] && BY_ID[r.id].kind === k).concat(add.filter(e => e.kind === k).map(e => ({ id: e.id, have: 0, paid: false, ...Q.dailySize(e) }))));
     }
     return Q.S.dailyErrands;
   };
   Q.dailyOffers = (now = Date.now()) => stateFor(now).rows.flatMap(row => {
     const errand = BY_ID[row.id];
-    return errand ? [{ ...errand, ...row }] : [];
+    if (!errand) return [];
+    const target = row.n || errand.target, reward = row.pay || errand.reward;
+    return [{ ...errand, ...row, target, reward, label: errand.label.replace(/\d+/, target) }];
   });
   Q.dailyMissing = (now = Date.now()) => { const have = new Set(Q.dailyOffers(now).map(e => e.kind)); return KINDS.filter(k => !have.has(k)); };
 
@@ -68578,11 +68610,12 @@ if (UI.DO && UI.DO.petpet) { const pp = UI.DO.petpet; UI.DO.petpet = (...a) => {
       for (const row of stateFor(Date.now()).rows) {
         const errand = BY_ID[row.id];
         if (!errand || row.paid || errand.event !== event || (errand.match && !errand.match(key))) continue;
-        row.have = Math.min(errand.target, row.have + count);
-        if (row.have === errand.target) {
+        const target = row.n || errand.target, reward = row.pay || errand.reward;
+        row.have = Math.min(target, row.have + count);
+        if (row.have === target) {
           row.paid = true;
-          Q.addCoins(errand.reward);
-          Q.log(`Daily errand complete. Earned ${fmt(errand.reward)} coins.`, 'good');
+          Q.addCoins(reward);
+          Q.log(`Daily errand complete. Earned ${fmt(reward)} coins.`, 'good');
         }
       }
     }
@@ -72373,6 +72406,73 @@ D.STORY_SCENES.willowbrook_welcome.frames = () => {
 
 </script>
 <script>
+/* A taste of each new skill on the way to Grubnash (owner, 22 Dec 2026, second polish sweep: "Taste of new skills").
+   Between Combat levels, where Home used to say "Train for Grubnash" again, it steps through one short first task in the
+   next skill that can open: the farm from Combat 4, the gauntlet from 5 (after the forge detour, js/journey.js), sewing
+   from 6 and the hunting ground from 7. Nothing is locked behind them and Grubnash's level stays; a skill the hero has
+   already tried is passed over. Everything is read from the save, so nothing of its own is stored. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
+const step = (title, detail, action, a, b, label) => ({ title, detail, action, a, b, label, taste: true });
+const task = (title, detail, kind, id) => step(title, detail, 'journeytask', kind, id);
+const known = sk => Q.skillUnlocked(sk) && Q.lvl(sk) >= 3; /* already at home in it */
+const buy = (title, detail, item, n) => S().coins >= Q.buyPrice(item) * n ? step(title, detail, 'journeysupply', item, String(n)) : null;
+const FIRST = { lap: 'speed:1', laps: 10, hunts: 3, coif: 'craft_leather_coif', coifs: 3, seeds: 10 };
+D.TASTES = [
+  { sk: 'farming', from: 4, next() {
+    const plots = (S().farm || {}).plots || [], grown = p => Q.plotRipe(p);
+    if ((S().stats.harvest || 0) > 0 || Q.lvl('farming') >= 5) return null;
+    if (Q.skillUnlocked('farming')) {
+      if (plots.some(grown)) return step('Harvest your potatoes', 'They are ready to dig up, and good to eat once cooked.', 'tasteharvest', undefined, undefined, 'Harvest potatoes');
+      if (plots.some(p => p.crop)) return null; /* growing: back to training until they are ready */
+      if (Q.have('seed_potato') > 0) return step('Plant your first potatoes', 'They grow by themselves while you do other things.', 'tasteplant', 'potato', undefined, 'Plant potatoes');
+      return buy('Buy potato seeds', 'Your plots are empty, and potatoes grow by themselves.', 'seed_potato', 1);
+    }
+    const r = Q.actionProgress('farming');
+    if (r.some(x => x.kind === 'level' && x.have < x.need)) return null;
+    if ((S().stats.chop || 0) < 15) return task('Clear the farm plot', `${S().stats.chop || 0} / 15 logs chopped. Then the farm is yours to plant.`, 'wood', 'normal');
+    return buy(`Buy ${FIRST.seeds} potato seeds`, 'Five teach you Farming and the rest go in the ground.', 'seed_potato', FIRST.seeds);
+  } },
+  { sk: 'athletics', from: 5, next() {
+    if (!Q.skillUnlocked('athletics') || known('athletics')) return null;
+    const n = Q.mastCount ? Q.mastCount('course', FIRST.lap) : 0;
+    return n >= FIRST.laps ? null : task('Try the gauntlet', `Hit the flour sack ten times: ${n} / ${FIRST.laps}. Speed training makes you attack a little faster.`, 'course', FIRST.lap);
+  } },
+  { sk: 'crafting', from: 6, next() {
+    if (known('crafting')) return null;
+    const q = D.QM.mq_crafting, st = q && Q.questState(q);
+    if (st === 'ready') return step(`Claim “${q.name}”`, `${q.giver} has cowhide for you, and will show you how to stitch it.`, 'qclaim', q.id);
+    /* offered even when ten flax have already opened Crafting: Hettie's cowhide is the first thing to sew */
+    if (st === 'new' && Q.questUnlocked(q) && Q.lvl('woodcutting') >= (D.NODE['wood:flax'] || {}).lvl) return step(`Accept “${q.name}”`, `${q.giver} will teach you to sew for a little flax and a few logs.`, 'qstart', q.id);
+    if (st === 'active') { const flax = q.obj.find(o => o.key === 'flax'), logs = q.obj.find(o => o.key === 'log_normal');
+      if (flax && Q.have('flax') < flax.n) return task('Gather flax for Hettie', `${Q.have('flax')} / ${flax.n} flax fibres. It grows wild by the wood.`, 'wood', 'flax');
+      if (logs && Q.have('log_normal') < logs.n) return task('Chop logs for Hettie’s frame', `${Q.have('log_normal')} / ${logs.n} logs.`, 'wood', 'normal'); return null; }
+    const n = Q.mastCount ? Q.mastCount('recipe', FIRST.coif) : 0, r = D.RECIPES[FIRST.coif];
+    return r && n < FIRST.coifs && Q.canMake(r) ? task('Stitch your first coifs', `${n} / ${FIRST.coifs} leather coifs from Hettie’s cowhide. Wear one or sell them.`, 'recipe', FIRST.coif) : null;
+  } },
+  { sk: 'hunting', from: 7, next() {
+    const caught = (D.HUNT_GROUND || []).reduce((n, id) => n + ((S().beast.kills || {})[id] || 0), 0), first = (D.HUNT_GROUND || [])[0];
+    if (!first || caught >= FIRST.hunts || known('hunting')) return null;
+    if (!Q.skillUnlocked('hunting') && (S().stats.chop || 0) < 20) return task('Chop wood for a hunting blind', `${S().stats.chop || 0} / 20 logs chopped.`, 'wood', 'normal');
+    if (Q.have('grain_mash') < (Q.skillUnlocked('hunting') ? 1 : 3)) return Q.have('bread') > 0
+      ? task('Cook grain mash', 'One loaf makes ten lures, and three lures teach you Hunting.', 'recipe', 'cook_grain_mash') : buy('Buy a loaf for lures', 'Bread makes grain mash, and grain mash brings the animals in.', 'bread', 1);
+    return Q.skillUnlocked('hunting') ? task('Go hunting', `Catch three animals on the hunting ground: ${caught} / ${FIRST.hunts}. A hunt brings home meat and feathers.`, 'hunt', first) : null;
+  } }
+];
+/* the first taste that is due at this Combat level, or null */
+Q.tasteStep = () => { const cl = Q.combatLvl(); for (const t of D.TASTES) if (cl >= t.from) { const n = t.next(); if (n) return Object.assign(n, { sk: t.sk }); } return null; };
+/* it stands in only for another round of training before Grubnash: food, gear, quests and the fight itself come first */
+const next0 = Q.journeyNext;
+Q.journeyNext = (...a) => { const n = next0(...a), id = a[0] || S().journey || 'boss';
+  if (id !== 'boss' || !n || n.checklist || !/^Train for Grubnash/.test(n.title || '')) return n;
+  return Q.tasteStep() || n; };
+/* plants every empty plot, then shows the farm */
+UI.DO.tasteplant = id => { Q.closeModal && Q.closeModal(); Q.plantAll(id); Q.go('farming'); };
+UI.DO.tasteharvest = () => { Q.closeModal && Q.closeModal(); Q.go('farming'); Q.harvestAll(); };
+})();
+
+</script>
+<script>
 /* Scouts and attempts unlock details. Forecast calculations remain available to internal guidance. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
@@ -75213,6 +75313,57 @@ UI.DO.townimppick = k => { if (!KINDS.includes(k)) return; UI.tab.townImp = k; i
 UI.DO.townimp = a => { const [t, k] = String(a).split('|'); if (Q.townImpBuild(t, k)) { if (UI.renderHud) UI.renderHud(); UI.render(false); } };
 /* picking a restoration site puts the improvement's card away */
 const pick0 = UI.DO.projectpick; if (pick0) UI.DO.projectpick = (...a) => { UI.tab.townImp = null; return pick0(...a); };
+})();
+
+</script>
+<script>
+/* Home once every boss is beaten (owner, 22 Dec 2026, second polish sweep: "One step plus three goals"): one late-game
+   step with a green button, "Something else" to swap it for the next, and three more goals under it with their real
+   counts, each opening its own page. The step shown is S.lateGoal; everything else is read from the save. A goal that is
+   finished, or not open yet, is left out. A new late-game system gets a row here. */
+(() => {
+const Q = window.DQ, D = Q.data, S = () => Q.S;
+const TOWNS = () => D.TOWNS.map(t => t.id), town = id => D.TOWN[id].name;
+const here = (id, page, label) => S().town === id ? { action: 'go', a: page, label } : { action: 'journeytravel', a: id, label: `Travel to ${town(id)}` };
+const firstTown = ok => ok(S().town) ? S().town : TOWNS().find(ok); /* the town you stand in, then the map's order */
+const sites = id => Q.projectsForTown(id).filter(([, p]) => !p.relic), left = id => sites(id).filter(([k]) => !S().projects[k]).length;
+const guildCount = () => { const all = Object.keys(D.MASTERY_GUILDS || {}); return { have: all.filter(sk => ['member', 'specialist'].includes(Q.guildState(sk))).length, need: all.length }; };
+const GOALS = D.LATE_GOALS = [
+  { id: 'raids', name: 'The Bell Raids', page: 'bellraids', open: () => Q.raidsOpen(), said: 'exhibits found',
+    count: () => ({ have: Object.keys((S().raids || {}).got || {}).length, need: D.RAIDS.exhibits.length }),
+    step: () => { const best = (S().raids || {}).best || 0; return { title: 'The Bell Raids', detail: `Rook has one last job: the crews in the King’s vaults. ${best ? `Best floor ${best}.` : 'No floors cleared yet.'}`, action: 'go', a: 'bellraids', label: 'Open the Bell Raids' }; } },
+  { id: 'guilds', name: 'Guilds', page: 'mastery', open: () => !!Q.guildState, said: 'joined', count: guildCount,
+    step: () => { const G = D.MASTERY_GUILDS, at = sk => Math.min(...(Q.guildNeeds ? Q.guildNeeds(sk) : [sk]).map(Q.lvl)), out = Object.keys(G).filter(sk => !['member', 'specialist'].includes(Q.guildState(sk))).sort((a, b) => at(b) - at(a));
+      const state = sk => (S().q[G[sk].init] || {}).s, sk = out.find(x => state(x) === 'ready') || out.find(x => state(x) === 'active') || out.find(x => Q.guildState(x) === 'invited') || out[0], g = G[sk];
+      if (state(sk) === 'ready') return { title: `Join ${g.name}`, detail: `${g.master} is ready to welcome you.`, action: 'qclaim', a: g.init };
+      if (state(sk) === 'active') return { title: `Join ${g.name}`, detail: `${g.master} is waiting for your work.`, action: 'questcontinue', a: g.init };
+      if (Q.guildState(sk) === 'invited') return { title: `Join ${g.name}`, detail: `${g.master} has sent for you, now ${D.SK[sk].name} is 99.`, action: 'qstart', a: g.init };
+      const low = (Q.guildNeeds ? Q.guildNeeds(sk) : [sk]).find(k => Q.lvl(k) === at(sk)); /* the nearest skill to 99 */
+      return { title: `Master ${D.SK[low].name}`, detail: `Level ${at(sk)} / 99. ${g.name} invites you at 99.`, action: 'go', a: D.SK[low].page, label: `Open ${D.SK[low].name}` }; } },
+  { id: 'improve', name: 'Town improvements', page: 'projects', open: () => !!Q.townImps && TOWNS().some(t => Q.townImpOpen(t)), said: 'built',
+    count: () => ({ have: TOWNS().reduce((n, t) => n + Q.townImps(t).length, 0), need: TOWNS().length * D.TOWN_IMPROVE.kinds.length }),
+    step: () => { const id = firstTown(t => Q.townImpOpen(t) && Q.townImps(t).length < D.TOWN_IMPROVE.kinds.length); if (!id) return null;
+      return { title: `Improve ${town(id)}`, detail: `${Q.townImps(id).length} of ${D.TOWN_IMPROVE.kinds.length} built. Each gives a little more XP while you are in town.`, ...here(id, 'projects', 'Open Town projects') }; } },
+  { id: 'museum', name: 'Museum', page: 'museum', open: () => !!Q.museumProgress, said: 'found',
+    count: () => Q.museumProgress().reduce((n, w) => ({ have: n.have + w.got, need: n.need + w.total }), { have: 0, need: 0 }),
+    step: () => { const w = Q.museumProgress().filter(x => !x.done && x.got < x.total).sort((a, b) => b.got / b.total - a.got / a.total)[0]; if (!w) return null;
+      return { title: `Finish the ${w.wing.name}`.replace('the The ', 'The '), detail: `${w.got} of ${w.total} found. A finished wing gives a lasting bonus.`, action: 'go', a: 'museum', label: 'Open the Museum' }; } },
+  { id: 'restore', name: 'Restorations', page: 'projects', open: () => true, said: 'finished',
+    count: () => TOWNS().reduce((n, t) => ({ have: n.have + sites(t).length - left(t), need: n.need + sites(t).length }), { have: 0, need: 0 }),
+    step: () => { const id = firstTown(t => left(t) > 0); if (!id) return null; const p = S().town === id && Q.closestRestoration && Q.closestRestoration();
+      return p ? { title: D.PROJECTS[p].name, detail: `${left(id)} left to restore in ${town(id)}.`, action: 'openproject', a: p, label: 'See what it needs' } : { title: `Restore ${town(id)}`, detail: `${left(id)} left to restore there.`, ...here(id, 'projects', 'Open Town projects') }; } },
+  { id: 'houses', name: 'Town houses', page: 'houses', open: () => !!Q.housesOwned, said: 'owned', count: () => ({ have: Q.housesOwned().length, need: Object.keys(D.HOUSES).length }),
+    step: () => { const id = firstTown(t => D.HOUSES[t] && !Q.houseOwned(t)); if (!id) return null;
+      return { title: `Buy the house in ${town(id)}`, detail: `It pays ${Q.fmt(Q.houseRent(id))} coins an hour in rent.`, ...here(id, 'houses', 'Open Houses') }; } }
+];
+const open = () => GOALS.filter(g => { try { if (!g.open()) return false; const c = g.count(); return c.need > c.have; } catch (e) { return false; } }); /* a goal whose system is missing is left out */
+/* the step's goal first, then the rest in order after it; [] while a boss is left to beat */
+Q.lateGoals = () => { if (!S() || (Q.regionBoss && Q.regionBoss())) return []; const all = open(), i = Math.max(0, all.findIndex(g => g.id === S().lateGoal)); return all.slice(i).concat(all.slice(0, i)); };
+Q.lateStep = () => { for (const g of Q.lateGoals()) { const s = g.step(); if (s) return { ...s, late: g.id }; } return null; };
+/* "Something else" */
+Q.lateSwap = () => { const l = Q.lateGoals(), cur = Q.lateStep(), i = cur ? l.findIndex(g => g.id === cur.late) : -1, to = l[(i + 1) % l.length]; if (!to || l.length < 2) return false;
+  const old = S().lateGoal; S().lateGoal = to.id; if (!Q.save()) { S().lateGoal = old; return false; } return true; };
+(Q.saveChecks = Q.saveChecks || []).push(st => { if (st.lateGoal !== undefined && !GOALS.some(g => g.id === st.lateGoal)) delete st.lateGoal; });
 })();
 
 </script>
@@ -80596,7 +80747,7 @@ Q.tipCard = (kind, arg, h, t) => {
 (()=>{
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
-const commit=sets('housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
+const commit=sets('tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset depthneworder depthown filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
 const select=sets('beastfood raidpick boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
 const nav=sets('boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide qquick scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
@@ -80608,6 +80759,8 @@ function role(e){const act=e.dataset.do;
  if(act==='plantall'||act==='harvestall')return'secondary';
  /* Wren at the well: the one way on from the opening's conversation is its green way in (owner, 21 Dec 2026). */
  if(act==='storynext'&&e.closest('.op-talk'))return'commit';
+ /* Home's one step is its green button wherever it leads (owner, 19 Dec 2026) */
+ if(e.classList.contains('primary')&&e.closest('.home-next .btnrow'))return'commit';
  if(nav.has(act))return'navigation';
  /* a project's row has a pale Deliver: its one green button is Deliver what you have (owner, 22 Dec 2026) */
  if(act==='projectgive'&&e.dataset.b==='each')return'secondary';

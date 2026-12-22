@@ -216,3 +216,13 @@ By hour 24 the bot has spent 209,790 and collected 65,700, so it is 144,000 behi
 house as soon as it can. `--no-economy` gives the same shape (215,340 spent, 68,700 collected, 6,800 an hour). The
 default run without the flag is unchanged (24 h: 695,772 coins). Time away counts by the offline rules, so a day away
 brings 9 hours of rent (the 9 hours it credits), not 24.
+
+## Daily errands that grow (22 Dec 2026)
+
+`node scripts/sim-economy.cjs 48 --errands` (js/daily.js): amounts and pay now rise with the errand's skill (owner: "Grow
+with your level"), pay with the square of the level. A day's three, averaged over the pool at the bot's mean gathering
+level, against that hour's income: 167 coins at half an hour (2.7 minutes of income), 374 at hour 1 (4.4), 680 at hour 2
+(5.3), 1,114 at hour 4 (6.0), 1,746 at hour 8 (5.3), 2,714 at hour 16 (4.3), 3,136 at hour 24 (4.6), 4,550 at hour 48
+(3.5). Taking one day as two hours of play, 24 days of errands pay 74,876 coins in all, about 3% of the purse at hour 48.
+Before, the three paid about 60 coins at every level: about 6 seconds' income by hour 16. The default run without the flag is
+unchanged (24 h: 682,996 coins). The bot gathers only, so a hero whose making or fighting lags is paid less for those.

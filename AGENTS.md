@@ -617,7 +617,9 @@ dated line to the history file.
   Craft, Brew, Enchant, Hunt, Loot or Buy, "Find" only when nothing says how; owner, 29 Nov). Only the next five
   locked choices are listed (`UI.LOCKED_SHOWN`); the rest wait behind "+ N more to discover" (`lockedmore`, Show
   fewer puts them away), and a selected locked choice is always listed, so a route still lands on it. The full
-  wording lives in the tooltip and the selected detail.
+  wording lives in the tooltip and the selected detail. A gathering page opens on what
+  you last worked on there, kept between sessions (`S.lastPick`), else on the highest-level thing you can do (owner, 22 Dec
+  2026: "Last used, else best"; thieving's best is a pocket, never a job or a lock).
 - **Catalogue sizes**: comparable catalogues use fixed footprints (min width 260 design px), packed as many whole cards
   per row as fit, never stretched or with shrunk/wrapped/clipped labels: an activity's choices are 80px rows (Open journal, 7 Dec 2026), simple shop stock
   170px, tool upgrades 210px, workshop ranks 180px; the field guide uses compact tiles (64 px picture, name, entry pips) packed as many as fit. Sparse panels stop
@@ -822,7 +824,11 @@ dated line to the history file.
   beneath it: the pin and a long-term track the player picks (owner, 13 Dec 2026, review A4) with the Long-term
   dropdown: Restore <town> (the default until the town you stand in is restored), Trophy Hall (the default after
   that), Achievements, Museum wings, Beasts kept or Creatures met, each its live count from the save and a button to
-  its page, saved in `S.goalLong` (`js/hearthside.js`); a new track needs a real count. **Village**: town scene with always-visible site signs, each its colour and one word (a click on a sign picks its site, and the Needs, Give, Finish and Restored counts under the scene show the next site in that state): Finish (green, site
+  its page, saved in `S.goalLong` (`js/hearthside.js`); a new track needs a real count. **Once every boss is beaten** (owner, 22 Dec
+  2026: "One step plus three goals"; `D.LATE_GOALS`, js/late_goals.js, `tests/late-goals.cjs`) the step is one late-game
+  goal with its green button (the Bell Raids, a guild, a town improvement, a museum wing, a restoration, a town house),
+  Something else moves to the next unfinished one (`S.lateGoal`), and three more sit beneath as white cards with their
+  real counts, each opening its page; a finished goal leaves the board, and a new late-game system gets a row there. **Village**: town scene with always-visible site signs, each its colour and one word (a click on a sign picks its site, and the Needs, Give, Finish and Restored counts under the scene show the next site in that state): Finish (green, site
   glows), Give (blue, the item you can hand in), Needs (no backing: the missing item greyed with a dark outline, a lock if never found),
   Restored (a plain label on a finished site; owner, 16 Dec 2026); standing appears once in the map header.
 - **Settings** are composed by `js/settings_layout.js` into five groups (Display, Audio, Gameplay, Saves & backups,
@@ -1188,7 +1194,10 @@ dated line to the history file.
 - **Daily errands** (v4 prompt, finished 13 Dec 2026; `js/daily.js` `D.DAILY_ERRANDS`, `tests/part-b-systems.cjs`,
   `tests/daily-errands.cjs`): one gathering, one making and one fighting or exploring errand a day, each picked from
   what the hero can do that day (`DQ.dailyPick`); a kind with nothing open yet is never filled from another kind, and a
-  kind that opens during the day fills its slot that day. Coins only, no streak. The Notice board's Today tab (owner, 13 Dec 2026: "the
+  kind that opens during the day fills its slot that day. Coins only, no streak. **They grow with you** (owner, 22 Dec
+  2026: "Grow with your level"; `DQ.dailySize`, `top` in the table): the amount and the pay both rise with the errand's
+  skill, from today's numbers at level 1, set when the day's errands are drawn; a day's three come to about 3 to 6
+  minutes of what a hero of that level earns (`node scripts/sim-economy.cjs 48 --errands`). The Notice board's Today tab (owner, 13 Dec 2026: "the
   titles touch the card edges, there are no pictures, and most of the page is empty") is three cards, gathering,
   making, fighting, in the choice cards' look, centred in the panel: the picture of the errand's target (`DQ.dailyTarget`:
   the hero's best open spot, recipe, creature or animal, from the live save) at 64 px in a well, the errand in one line,
@@ -1416,7 +1425,12 @@ dated line to the history file.
   (owner, 20 Dec 2026, polish sweep step 3; `DQ.forgeStep` in js/journey.js, `tests/forge-detour.cjs`): from Combat 5
   on the way to Grubnash, Home steps through A Miner's Pick, Mining 2, The Cold Forge (which pays Smithing to level 3)
   and a bronze helm smithed from its five bars and worn, before more training; it ends once The Cold Forge is done and
-  something is worn on the head (a dropped helm ends only the smithing part).
+  something is worn on the head (a dropped helm ends only the smithing part). **A taste of each new skill** (owner, 22 Dec
+  2026: "Taste of new skills"; `D.TASTES`, js/skill_tastes.js, `tests/skill-tastes.cjs`): where Home would only say Train
+  for Grubnash again it steps through one short first task in the next skill that can open: the farm from Combat 4
+  (clear the plot, buy ten seeds, plant, harvest), ten laps of the flour sack from 5, Hettie's quest and three coifs from
+  6, three animals on the hunting ground from 7. Food, gear, quests and the fight still come first, Grubnash's level
+  stays, a step the hero can't pay for or a skill already tried is passed over, and nothing is saved.
 - **First-visit guides and unlock moments** are on by default. A skill or feature page's first visit points
   at its key controls with two or three small arrows of a few words each (owner, 19 Dec 2026: "use arrows or something to
   point to what the player needs to know"; `TIPS` in js/onboarding.js, `S.tut.inline`): the pick, the main button and
@@ -1648,4 +1662,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. `ls tests` is the full list.

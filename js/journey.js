@@ -359,7 +359,7 @@ DQ.countName = (n, name) => n > 1 && !/(ore|flax|wool|down|timber|cloth|leather|
 DQ.plural = n => /(ch|sh|x|ss)$/i.test(n) ? n + 'es' : /wolf$/i.test(n) ? n.slice(0, -1) + 'ves' : /[^aeiou]y$/i.test(n) ? n.slice(0, -1) + 'ies' : /s$/.test(n) ? n : n + 's';
 DQ.regionBoss = () => { for (const t of D.TOWNS) { const b = D.MON[t.boss]; if (b && !(S().towns[t.id] && S().towns[t.id].boss)) return b; } return null; };
 DQ.regionNext = () => {
-  const b = DQ.regionBoss(); if (!b) return Object.assign(step('Every boss is beaten', 'Put the kettle on. Then fill the field guide, chase a title or restore what is left.', 'go', 'bestiary'), { label: 'Open the field guide' });
+  const b = DQ.regionBoss(); if (!b) return DQ.lateStep() || Object.assign(step('Every boss is beaten', 'Put the kettle on. Then fill the field guide, chase a title or restore what is left.', 'go', 'bestiary'), { label: 'Open the field guide' });
   const town = D.TOWN[b.town], short = b.boss.short || b.name, bq = D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === b.id));
   if (S().town !== b.town) return step(`Travel to ${town.name}`, `${short} is the next challenge on the road.`, 'journeytravel', b.town);
   if (bq && DQ.questState(bq) === 'ready') return step('Claim your reward', `${bq.giver} is waiting to thank you.`, 'qclaim', bq.id);

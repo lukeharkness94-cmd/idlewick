@@ -57,3 +57,13 @@ three away decisions (duel, pedlar, trader), a discovery and journal lines, then
 - Whether a skill level-up card every 90 seconds early on feels rewarding or noisy.
 - Whether the food-before-training step reads as care or as a chore.
 - How players feel about the welcome-back decisions after short versus long absences.
+
+## A taste of each new skill (22 Dec 2026)
+
+`SEED=7 MIN=40 node scripts/play-first-hour.cjs`, the scripted beginner following Home's Next step, on the build before
+(827e2f0) and after js/skill_tastes.js. Before: "Train for Grubnash" on mudlings without a break from 11.5 to 19.5
+minutes. After: potatoes planted at 8.0, the gauntlet at 8.5, the harvest at 10.5, Hettie's quest and the first coifs at
+11.5, lures and three chickens at 15.0; the longest stretch of training is 3 minutes (15.5 to 18.5). Both are ready for
+Grubnash at 19 to 20 minutes, so the road is no longer. In the "before" run the script did not press Home's Buy armour
+button, so its win at 30.5 minutes says nothing about the real wait. One seed, one opening, a script and not a person:
+whether each task feels like a treat or an errand needs a human to say.

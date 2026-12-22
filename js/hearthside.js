@@ -50,11 +50,13 @@ const goalBoardUnlocked = () => S().q.first_steps?.s === 'done';
 /* the step's title always shows (owner, 22 Dec 2026); a button that would only repeat it says the act instead, so nothing is
    said twice and the why line below has something to refer to */
 const actLabel = n => n.action === 'equip' ? 'Wear it' : n.action === 'journeytask' && n.a === 'fight' ? (/^Challenge /.test(n.title) ? 'Challenge' : 'Start fighting') :
- ({ journeytask: 'Start', huntquest: 'Start fighting', journeytrain: 'Start fighting', journeytravel: 'Travel', projectfinish: 'Finish it', finishstarter: 'Finish it', questcontinue: 'Continue' })[n.action] || 'Show me';
+ ({ journeytask: 'Start', huntquest: 'Start fighting', journeytrain: 'Start fighting', journeytravel: 'Travel', projectfinish: 'Finish it', finishstarter: 'Finish it', questcontinue: 'Continue',
+  makeopeningstool: 'Make it', projectgive: 'Deliver it' /* these two do the thing: never "Show me" */ })[n.action] || 'Show me';
 const suggestionKey = next => [next.action, next.a, next.b].join('|');
 /* Home always shows one concrete step (owner, 19 Dec 2026, polish sweep): "Something else" swaps between the road's
    step and the town's restoration, never to nothing; the choice is saved in S.homeAlt */
-U.DO.homesuggestion = () => {
+U.DO.homesuggestion = (_, how) => {
+ if (how === 'late') { if (Q.lateSwap()) U.render(false); return; } /* js/late_goals.js */
  const state = S(), old = state.homeAlt;
  state.homeAlt = !old; delete state.homeDismissedSuggestion;
  if (!Q.save()) state.homeAlt = old;
@@ -93,14 +95,17 @@ U.DO.goallong = (_, value) => {
  if (!Q.save()) state.goalLong = old;
  U.render(false);
 };
+const lateCards = list => list.length ? `<div class="home-late">${list.map(g => { const c = g.count(); return `<button class="btn home-late-card" data-do="go" data-a="${g.page}"><b>${esc(g.name)}</b><small>${Q.fmt(c.have)} of ${Q.fmt(c.need)} ${esc(g.said)}</small></button>`; }).join('')}</div>` : '';
 const homeGlance = () => {
  const town = D.TOWN[S().town], main = Q.mainQuestProgress?.(), board = goalBoardUnlocked();
  const journey = board && S().journey === S().pinnedProject ? 'boss' : S().journey;
- let project = [journey, !board && S().pinnedProject, !main && Q.closestRestoration()]
+ /* every boss beaten: one late-game step, with three goals under it (js/late_goals.js) */
+ const late = board ? Q.lateGoals() : [];
+ let project = late.length ? null : [journey, !board && S().pinnedProject, !main && Q.closestRestoration()]
    .find(id => D.PROJECTS[id]?.town === town.id && !S().projects[id] && (!board || id !== S().pinnedProject));
- let next = Q.journeyNext(project || journey);
+ let next = Q.journeyNext(late.length ? 'boss' : project || journey);
  /* the other way forward: the town's restoration when the step is the road's, the road when it is a restoration */
- const altProject = !project && board && Q.closestRestoration ? Q.closestRestoration() : null;
+ const altProject = !late.length && !project && board && Q.closestRestoration ? Q.closestRestoration() : null;
  const alt = board ? (project ? Q.journeyNext('boss') : altProject ? Q.journeyNext(altProject) : null) : null;
  const hasAlt = !!(alt && alt.title !== next.title);
  const firstTitle = next.title, swapped = hasAlt && !!S().homeAlt;
@@ -133,7 +138,8 @@ const homeGlance = () => {
   ${goal && next.action !== 'qstart' /* a quest not yet accepted has no progress to show (polish run, 12 Dec 2026) */ ? `<span>${esc(goal.label)} <b>${goal.have} / ${goal.need}</b></span><progress value="${goal.have}" max="${goal.need}" aria-label="${esc(goal.label)}"></progress>` : ''}
   ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
   ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(' · ')}</span>` : ''}` : ''}
-  <div class="btnrow">${show ? button : ''}${hasAlt ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-tip="text:${esc(swapped ? 'Back to: ' + firstTitle : 'Instead: ' + alt.title)}">Something else</button>` : ''}</div>
+  <div class="btnrow">${show ? button : ''}${hasAlt ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-tip="text:${esc(swapped ? 'Back to: ' + firstTitle : 'Instead: ' + alt.title)}">Something else</button>` : next.late && late.length > 1 ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-b="late" data-tip="text:${esc('Instead: ' + late[1].name)}">Something else</button>` : ''}</div>
+  ${late.length ? lateCards(late.filter(g => g.id !== next.late).slice(0, 3)) : ''}
   ${board ? `</div>${boardTracks()}` : ''}</section>
 </div>
   ${Q.act || flag ? `<div class="home-tray">
