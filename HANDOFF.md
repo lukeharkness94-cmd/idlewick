@@ -37,6 +37,8 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 - 19 Dec: the 58cc31d full suite's 19 failures were fixed (918c1f7), 1280 × 720 dropped as a target (2901b20), the rare
   pepper, oats and flax finds drawn (fd986c7), and ui-audit, combat-hunting-qa and combat-loadout-ui brought up to the
   current layout (the off-page unlock waits for its page, the quest row, the fighter drawer).
+- 22 Dec: "Your fighter" drawer widened from 312 to 352 px (owner's pick over dropping the icons), so Tactics keeps its
+  icon with 8 px each side; `combat-journal` checks every tab for 6 px.
 - 18 Dec: AGENTS.md was reconciled with that work (quest row, combat drawer, scene height, pens, scale cap, Village
   signs). Every file, test and function AGENTS.md names exists in the code.
 

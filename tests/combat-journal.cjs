@@ -29,6 +29,10 @@ const shown = (p, sel) => p.locator(sel).first().evaluate(e => { const r = e.get
       await p.locator('#view .combat-targets').evaluate(el => Promise.allSettled(el.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished)));
       assert.ok(await shown(p, '#view .combat-targets'), 'the existing journal opens over the stage');
       assert.deepEqual(await p.locator('#view .cwj-tabs [role=tab]').allTextContents(), ['Gear', 'Tactics', 'Stats'], 'three tabs');
+      /* each tab's icon and name keep 6 px clear of its edges (owner, 22 Dec 2026: the drawer was widened for Tactics) */
+      const room = await p.evaluate(() => [...document.querySelectorAll('#view .cwj-tabs [role=tab]')].map(e => { const r = document.createRange(); r.selectNodeContents(e);
+        const c = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return { tab: e.textContent.trim(), icon: !!e.querySelector('img,.ic,svg'), left: c.left - b.left, right: b.right - c.right }; }));
+      assert.ok(room.every(t => t.icon && t.left >= 6 && t.right >= 6), 'every tab keeps its icon and 6 px each side: ' + JSON.stringify(room));
       assert.ok(await shown(p, '#view .cwj-pane[data-k=gear] .combat-equipped'), 'Gear shows what you wear');
       await p.locator('#view .cwj-tabs [data-a=tactics]').click();
       assert.ok(await shown(p, '#view .cwj-pane[data-k=tactics] .cb-auto'), 'Tactics is the board, inline');
