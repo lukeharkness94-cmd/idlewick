@@ -17,6 +17,8 @@ function role(e){const act=e.dataset.do;
  /* Wren at the well: the one way on from the opening's conversation is its green way in (owner, 21 Dec 2026). */
  if(act==='storynext'&&e.closest('.op-talk'))return'commit';
  if(nav.has(act))return'navigation';
+ /* the fight's food is a tray of things to choose from, white like every other card (owner, 22 Dec 2026) */
+ if(act==='eat'&&e.classList.contains('food-tile'))return'secondary';
  if(act==='huntarea')return Q.act?.kind==='fight'&&Q.act.area===e.dataset.a?'running':'commit';
  if(act==='projectnext'){const p=Q.data.PROJECTS[e.dataset.a];if(p){const next=Q.journeyNext(e.dataset.a);return ['projectgive','projectfinish','projectwork','travel','journeytravel','journeytask'].includes(next.action)?'commit':'navigation';}}
  if(commit.has(act))return'commit';

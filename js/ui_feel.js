@@ -163,7 +163,9 @@ DQ.flowXp = (sk, amount, fromEl) => {
     const f = document.createElement('div'); f.className = 'fl xp-flow'; f.style.setProperty('--c', s.col);
     f.innerHTML = `${DQ.ico(sk)}+${DQ.fmt(amount)} XP`; f.setAttribute('aria-hidden', 'true');
     const fighter = fromEl && (fromEl.id === 'av-foe' || fromEl.closest?.('.side'));
-    const x0 = page(a.left + a.width / 2), y0 = page(fighter ? a.top - 30 : a.top + Math.min(a.height / 2, 36));
+    /* a fight's XP rises 18 px before it drifts: it starts low enough to stay off the foe card (22 Dec 2026) */
+    const card = fighter && document.querySelector('#view .encounter-arena .cw-foe'), under = card ? card.getBoundingClientRect().bottom + 38 : 0;
+    const x0 = page(a.left + a.width / 2), y0 = page(fighter ? Math.max(a.top - 30, under) : a.top + Math.min(a.height / 2, 36));
     Object.assign(f.style, { left: x0 + 'px', top: y0 + 'px' }); fx.appendChild(f);
     const x1 = page(b.left + b.width / 2), y1 = page(b.top + b.height / 2), dx = x1 - x0, dy = y1 - y0;
     const anim = f.animate([

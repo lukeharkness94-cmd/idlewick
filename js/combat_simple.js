@@ -131,11 +131,17 @@
     return `<section class="panel combat-abils"><div class="kit-head"><span class="k"${slots < 4 ? ` data-tip="text:Slot ${slots + 1} opens at Combat ${slots < 3 ? 40 : 70}"` : ''}>Abilities <b class="mono">${on.length}/${slots}</b></span><button class="linkish" data-do="combatmore" data-a="abilities">Manage</button></div>
       ${on.length ? `<div class="ab-slots">${slotHtml}</div>` : spare.length ? `<button class="btn sm ab-none" data-do="combatmore" data-a="abilities">${ico('star')}<span>${DQ.boardAuto && DQ.boardAuto() ? 'Auto picks them each fight' : 'Choose abilities'}</span></button>` : ''}${nextSlot}${ready.length ? '' : nxt}</section>`;
   };
+  const FOOD_SHOWN = 6;
+  UI.DO.foodmore = () => { const t = document.querySelector('#view .combat-food .food-tiles'); UI.foodAll = UI.foodAll ? 0 : Math.max(60, t ? t.offsetHeight : 160); UI.render(false);
+    /* opened, it shows the foods that were hidden */
+    const list = UI.foodAll && document.querySelector('#view .combat-food .food-tiles'), next = list && list.children[FOOD_SHOWN]; if (next) list.scrollTop = next.offsetTop - list.children[0].offsetTop; };
   const foodPanel = () => {
     const foods = (DQ.foods ? DQ.foods() : []).filter(id => DQ.have(id) > 0), heal = foodHeal(), at = S().settings.eatAt || 50;
-    const tiles = foods.map(id => { const it = D.ITEMS[id]; return `<button class="food-tile" data-do="eat" data-a="${id}" data-tip="item:${id}">${DQ.itemIco(it)}<span><b>${esc(it.name)} <span class="mono" data-b="count:${id}"></span></b><small>+${it.heal} HP each</small></span></button>`; }).join('');
+    /* six shown, the rest behind + N more, which scrolls in the space the six had: the tray never grows (owner, 22 Dec 2026) */
+    const all = !!UI.foodAll && foods.length > FOOD_SHOWN, hidden = foods.length - FOOD_SHOWN;
+    const tiles = (all ? foods : foods.slice(0, FOOD_SHOWN)).map(id => { const it = D.ITEMS[id]; return `<button class="food-tile" data-do="eat" data-a="${id}" data-tip="item:${id}">${DQ.itemIco(it)}<span><b>${esc(it.name)} <span class="mono" data-b="count:${id}"></span></b><small>+${it.heal} HP each</small></span></button>`; }).join('');
     return `<section class="panel combat-food"><div class="kit-head"><span class="k" data-tip="text:Your food heals ${heal} health in all">Food</span><button class="tog ${S().settings.autoEat ? 'on' : ''}" data-do="autoeat" aria-pressed="${!!S().settings.autoEat}"><span class="sw"></span>Auto-eat</button></div>
-      <div class="food-tiles">${tiles || `<div class="food-none">${UI.emptyState('plate', 'A clean plate and a long day ahead.', 'None carried. Cook fish or buy bread.', 'row')}</div>`}</div>
+      <div class="food-tiles${all ? ' all' : ''}"${all && UI.foodAll > 1 ? ` style="max-height:${UI.foodAll}px"` : ''}>${tiles || `<div class="food-none">${UI.emptyState('plate', 'A clean plate and a long day ahead.', 'None carried. Cook fish or buy bread.', 'row')}</div>`}</div>${hidden > 0 ? `<button type="button" class="btn sm food-more" data-do="foodmore" aria-expanded="${all}">${all ? 'Show fewer' : `+ ${hidden} more`}</button>` : ''}
       <div class="eat-step" role="group" aria-label="Eat below this health"><span>Eat below</span><button type="button" class="btn sm" data-do="eatstep" data-a="-10" aria-label="Eat at lower health">−</button><output class="mono">${at}%</output><button type="button" class="btn sm" data-do="eatstep" data-a="10" aria-label="Eat at higher health">+</button></div></section>`;
   };
   UI.DO.abilswap = id => { const on = S().abilities || []; if (on.length >= DQ.abilSlots()) DQ.toggleAbility(on[on.length - 1]); if (DQ.toggleAbility(id)) DQ.sfx && DQ.sfx('equip'); UI.render(false); };

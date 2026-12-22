@@ -363,7 +363,7 @@ dated line to the history file.
   companion breathes, flicks, hops on wins and sleeps when nothing runs; creatures on the fight stage move by archetype
   (`js/combat_motion.js`, Combat page rule). Expressions are drawn frames on the same sprite; impacts and hit numbers keep `UI.afterImpact`.
   **Text over pictures has no chip** (owner, 6 Dec 2026: "get rid of the faded circles/squircles around text"): floating
-  numbers (a blow that lands nothing reads "Miss" in pale blue, never 0; owner, 20 Dec 2026), XP, coins, the defeat line (above "Next creature approaching", never on it), tracking and "Next creature approaching" are bold Rubik in a two-pixel ink outline
+  numbers (a blow that lands nothing reads "Miss" in pale blue, never 0; owner, 20 Dec 2026), XP, coins, the defeat line (above "Next creature approaching" and clear of the foe card, never on either), tracking and "Next creature approaching" are bold Rubik in a two-pixel ink outline
   with a soft drop (`--glyph-ring`, css/hearthside.css), coloured by kind, never on a rounded or faded backing
   (`tests/readability-sweep.cjs`).
   In a fight each has its place (owner, 22 Dec 2026; `placeSplat`, js/ui_pages.js, `tests/feel-sweep.cjs`): a number
@@ -709,7 +709,7 @@ dated line to the history file.
   carries on; a header that cannot hold the strip shows its reference buttons as icons, then drops the area line, then
   gives the strip its own row. Keep Retreat and Auto-eat anchored during fights. Tracking a creature
   takes `DQ.TRACK_MS` (4 s) with no attacks and the VS bar shows tracking progress. Both are seen on the screen (owner, 4 Dec): tracking shows a trail ahead of the crouched hero and the seconds left; a boss scout shows the hero watching the boss in the Where to fight window with the seconds left (`UI.scoutScene`). On desktop **the foe card** is a
-  parchment tag hung under the creature's health bar on the stage (owner, 6 Dec 2026: "nice and simple ... nearer the
+  slate card, like the health bars above it (22 Dec 2026), hung under the creature's health bar on the stage (owner, 6 Dec 2026: "nice and simple ... nearer the
   creature itself"): two rows, "You deal <type>" with weaknesses and resistances, then its attack speed, biggest hit and
   drops found (name, level and health are on the bar already); during a fight it shows only the first row and the
   weak-spot button, and the rest opens on hover or keyboard focus, so it never covers the creature (owner, 19 Dec 2026:
@@ -720,7 +720,7 @@ dated line to the history file.
   route to one; the worn weapon and Other weapons carry "×1.5 vs <creature>" or "×0.5 vs <creature>" tags for the
   creature in view, and the strip marks met creatures that are weak to (✓) or resist (✗) your hits. Under the stage:
   **This fight** (the next fight or boss, challenges out of a fight), **Abilities** (headed by the spell, the board
-  button, which opens the Tactics tab, and Manage) and **Food** ("+N HP each", auto-eat). **The road map** (owner, 6 Dec 2026: "I like
+  button, which opens the Tactics tab, and Manage) and **Food** ("+N HP each", auto-eat; white cards two across, six shown and the rest behind "+ N more" in the same space, so the tray never grows; owner, 22 Dec 2026: "Slate card, six foods"; `tests/fight-tray.cjs`). **The road map** (owner, 6 Dec 2026: "I like
   B3's road map"; `js/combat_roadmap.js`, `tests/combat-roadmap.cjs`): Road map on This fight's heading opens a drawer
   over the stage and the tray: the eight towns down the left (where you are, boss beaten, road open or closed), and the
   chosen town's stops along a dashed road, three a row: its two areas with their level range and creatures (unmet ones
@@ -1023,7 +1023,7 @@ dated line to the history file.
   the Bell Raids (owner's choice): the King's hired crews took the bells town by town and the towns fought; Rook Harrow's
   parents, Willowbrook's bell-ringers, died holding the belfry door, and he is following the crews to the Hollow King. He
   tells it a piece at a time: the first warrant served in each region brings the next of eight beats (`DQ.rookBeat`) on
-  the hand-in pop-up ("Rook says") and as a note on People; otherwise he says a few dry words. One is pinned at a time, as a parchment strip on the Notice board's Wanted tab, with one line in Where to fight that opens it (`UI.wantedStrip`: giver, line,
+  the hand-in pop-up ("Rook says") and as a note on People; otherwise he says a few dry words. One is pinned at a time, as a parchment strip on the Notice board's Wanted tab, with one line in Where to fight, beside Explore and Track, that opens it (`UI.wantedStrip`: giver, line,
   creature, count, tally in fives, coins, Take warrant / Track / Hand in / Drop); the wanted creature wears a Wanted
   tag, the foe card shows the tally in a fight and each area header has a stamp per warrant paid. Every win against the
   creature from when it was taken counts, any weapon, live or away (read from `S.beast.kills`, so a hero who passed an
@@ -1641,5 +1641,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
-`look-match`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
+`look-match`, `fight-tray`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
 `study-ranch-polish`, `visual-rollout`. `ls tests` is the full list.
