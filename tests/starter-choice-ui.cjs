@@ -23,7 +23,7 @@ const saveKey = 'dashboard-quest-save-v2';
         await page.locator('#intro').waitFor();
         await page.keyboard.press('Escape');
         await page.locator('#letter-reply').waitFor();
-        assert.match(await page.getByRole('article', { name: 'Peg’s letter' }).innerText(), /The well is broken/);
+        assert.match(await page.getByRole('article', { name: 'Peg’s letter' }).innerText(), /The well’s broken/);
         assert.equal(await page.locator('#crname').count(), 0);
         assert.equal(await page.evaluate(key => localStorage.getItem(key), saveKey), null);
         if (width === 1440 && kit === 'bow') {

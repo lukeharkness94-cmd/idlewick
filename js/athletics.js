@@ -75,7 +75,7 @@ if (Q.mastVerb) { const mv0 = Q.mastVerb; Q.mastVerb = (kind, id) => kind === 'c
 
 /* ---------- pictures: each station whole and at rest, a 64 x 64 drawing from the work rig's own painters ---------- */
 const A = Q.pixelArt;
-Q.courseArtUrl = id => { const r = row(id), rig = Q.workRig; if (!r || !A || !rig || !rig.coursePaint) return ''; return A.url('course:' + id, () => { const spr = A.Spr(64, 64); rig.coursePaint(spr, D.ATH[r.course].spec, r.v, 64, 64); return spr; }); };
+Q.courseArtUrl = id => { const r = row(id), rig = Q.workRig; if (!r || !A || !rig || !rig.coursePaint) return ''; return (A.fineUrl ? (key, make) => A.fineUrl(key, 3, make) : A.url)('course:' + id, () => { const spr = A.Spr(64, 64); rig.coursePaint(spr, D.ATH[r.course].spec, r.v, 64, 64); return spr; }); };
 /* the cards and the field guide: a 32 x 32 crop of the same drawing around the thing you hit, duck or haul */
 Q.courseCardUrl = id => { const r = row(id), rig = Q.workRig; if (!r || !A || !rig || !rig.coursePaint) return ''; return A.url('coursecard:' + id, () => { const spec = D.ATH[r.course].spec, [cx, top] = rig.courseCrop(spec), spr = A.Spr(32, 32); rig.coursePaint(spr, spec, r.v, 32 - 2 * cx, -top); return spr; }); };
 Q.installCourseArt = () => { if (!A || !Q.artImage || Q.artImage._course) return; const art0 = Q.artImage;

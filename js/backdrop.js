@@ -60,7 +60,16 @@
         else { q[o] *= .76; q[o + 1] *= .76; q[o + 2] *= .8; } } }
     x.putImageData(im, 0, 0); };
 
+  /* the hand-painted ones (js/scenery.js; owner, 23 Dec 2026): a fight's own painting, 960 x 540; behind a skill page the
+     middle of the painting its work is done in, 640 x 360, the sky or the wall carried on above it. [draw, width, height] */
+  const byHand = key => { const V = DQ.pixelArt && DQ.pixelArt.SCENERY; if (!V) return null;
+    if (V.fights[key]) return [() => V.evening(V.cut(V.fight(key), 0, 960)), 960, 540];
+    const m = /^skill:([a-z]+)$/.exec(key); if (!m) return null; const town = S() && S().town, spec = SKILL_SCENE[m[1]] || ['craft', m[1]], place = spec[2] || (spec[0] === 'farm' || spec[0] === 'sail' ? spec[0] : DQ.pixelArt.districtPlace(...spec)); if (!V.lands[town] || !V.places[place]) return null;
+    return [() => { const g = V.paint(town, spec[0], spec[1], { place }), c = document.createElement('canvas'); c.width = 640; c.height = 360; const x = c.getContext('2d'), n = new Map(); let top = null, most = 0;
+      for (let i = 760; i < 1400; i++) { const v = g.d[i]; if (!v) continue; const k = (n.get(v) || 0) + 1; n.set(v, k); if (k > most) { most = k; top = v; } } x.fillStyle = top || '#94aa76'; x.fillRect(0, 0, 640, 60); x.drawImage(V.cut(g, 760, 640), 0, 60); return V.evening(c); }, 640, 360, town]; };
+  const SKILL_SCENE = { farming: ['farm'], sailing: ['sail'], fishing: ['fish', 'fishing'], woodcutting: ['wood', 'woodcutting'], mining: ['mine', 'mining'], hunting: ['train', 'hunting'], beastmastery: ['train', 'beastmastery'], magic: ['alch', 'magic'], enchanting: ['craft', 'enchanting'], research: ['craft', 'research', 'study'], thieving: ['thieve', 'thieving'], athletics: ['course', 'athletics'] };
   const paint = (key, KS = 4) => {
+    const hand = byHand(key); if (hand) { const A = DQ.pixelArt, t = performance.now(), c = hand[0](), u = c.toDataURL(); A.setLogical?.(u, hand[1], hand[2]); A.fineNote?.({ what: 'fight-bg', key, k: 1, w: c.width, h: c.height, ms: +(performance.now() - t).toFixed(1) }, c); return u; }
     const K = DQ.pixelArt && DQ.pixelArt.fineK ? DQ.pixelArt.fineK(KS) : 1, t0 = performance.now();
     const r = R[key] || R.hills, c = document.createElement('canvas'); c.width = W * K; c.height = H * K;
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false; let s = [...key].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) % 2147483647 || 7;
@@ -123,9 +132,11 @@
   /* painted backdrops: data URLs keyed by recipe and scale, the most recently used dozen kept (a 1920 x 1080 picture is
      a few hundred kB as a PNG; the canvases themselves are dropped once encoded) */
   const cache = new Map(), store = () => cache; /* a Map keeps insertion order: a hit moves to the back, the front goes first */
-  const urlOf = (key, k = 4) => { const ck = key + '@' + k; let u = cache.get(ck); if (u) { cache.delete(ck); cache.set(ck, u); return u; }
+  const handAt = key => { const V = DQ.pixelArt && DQ.pixelArt.SCENERY; if (!V) return ''; if (V.fights[key]) return 'fight'; const h = /^skill:/.test(key) && byHand(key); return h ? h[3] : ''; }; /* the skill pages' paintings change with the town */
+  const cacheKey = (key, k) => { const h = handAt(key); return key + (h ? '#' + h : '@' + k); };
+  const urlOf = (key, k = 4) => { const ck = cacheKey(key, k); let u = cache.get(ck); if (u) { cache.delete(ck); cache.set(ck, u); return u; }
     u = paint(key, k); cache.set(ck, u); while (cache.size > 12) cache.delete(cache.keys().next().value); return u; };
-  DQ.registerBackdrop = (key, recipe) => { R[key] = recipe; for (const ck of [...cache.keys()]) if (ck.startsWith(key + '@')) cache.delete(ck); };
+  DQ.registerBackdrop = (key, recipe) => { R[key] = recipe; for (const ck of [...cache.keys()]) if (ck.startsWith(key + '@') || ck.startsWith(key + '#')) cache.delete(ck); };
   DQ.backdropKeys = () => Object.keys(R);
   DQ.backdropUrl = urlOf;
 
@@ -179,7 +190,7 @@
   const kNow = () => { const z = DQ.zoom || 1, need = Math.max(Math.ceil(innerWidth / z / W - .001), Math.ceil(innerHeight / z / H - .001)); return Math.max(4, Math.min(6, need)); };
   let shown = '', waiting = '';
   /* painted when first shown, after the page has drawn (never at load, never per frame); the old picture stays until then */
-  const later = (key, k) => { const ck = key + '@' + k; if (waiting === ck) return; waiting = ck;
+  const later = (key, k) => { const ck = cacheKey(key, k); if (waiting === ck) return; waiting = ck;
     const run = () => { if (waiting !== ck) return; waiting = ''; urlOf(key, k); apply(); };
     if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 120 }); else setTimeout(run, 16); };
   const apply = () => {
@@ -191,7 +202,8 @@
     townWait = '';
     if (town && lifeOK()) showLive(S().town, town); else dropLive();
     let url = town, size = `${TW * tk}px ${TH * tk}px`;
-    if (!town) { const c = store(), ck = key + '@' + k; url = c.get(ck); if (!url) { later(key, k); return; } waiting = ''; size = `${W * k}px ${H * k}px`; }
+    if (!town) { const c = store(), h = handAt(key), ck = cacheKey(key, k); url = c.get(ck); if (!url) { later(key, k); return; } waiting = '';
+      if (h) { const [w, hh] = h === 'fight' ? [960, 540] : [640, 360], z = DQ.zoom || 1, n = Math.max(Math.ceil(innerWidth / z / w - .001), Math.ceil(innerHeight / z / hh - .001)); size = `${w * n}px ${hh * n}px`; } else size = `${W * k}px ${H * k}px`; }
     if (url === shown) return; shown = url;
     root.style.setProperty('--backdrop', `url('${url}')`); root.style.setProperty('--backdrop-size', size); root.dataset.backdropK = town ? 't' + tk : k;
   };

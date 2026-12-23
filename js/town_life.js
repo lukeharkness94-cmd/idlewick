@@ -90,39 +90,39 @@ const ART = {
    d its cool shadow, b/w its base, l its warm light, h the highlight, e the eye, plus its own parts. */
 const FINE_ART = (() => { const H = .5, put = (x, X, Y, dir, w0) => (c, a, b, w = 1, h = 1) => px(x, c, dir < 0 ? X + w0 * H - (a + w) * H : X + a * H, Y + b * H, w * H, h * H);
   const grid = (p, rows, pal, ox = 0, bottom = 0) => rows.forEach((row, j) => { const b = bottom - (rows.length - 1 - j); for (let i = 0; i < row.length; i++) { const c = pal[row[i]]; if (c) p(c, ox + i, b); } });
-  const HEN = { o: '#6e6254', w: '#f2ede2', l: '#ffffff', h: '#ffffff', d: '#c4baa8', r: '#d83a2a', y: '#e0a030', e: '#141018' };
-  const HEN0 = ['.....rr..', '....olho.', 'o...owey.', 'ol..owr..', 'olowwwwo.', 'owlwwwdo.', '.oddddo..', '..y..y...'];
-  const HEN1 = ['o........', 'ol.......', 'olowwwrr.', 'owlwwolho', '.oddddoey', '..y..y.r.'];
-  const SHEEP = { o: '#7a7068', w: '#ece6d8', l: '#fbf8f0', h: '#ffffff', d: '#bcb6aa', f: '#3a3030', F: '#5e4c4a', e: '#d8d0b8', k: '#2a2222' };
-  const SHEEP0 = ['..oooooooo.....', '.ohlhlwlwwo.oo.', 'ohlwwlwwlwwofFo', 'owwlwwwlwwwofeo', 'owwwwwwwwwdoffo', 'odwwdwwdwwdo.o.', '.oddddddddo....', '..k.k...k.k....', '..k.k...k.k....'];
-  const SHEEP1 = ['..oooooooo.....', '.ohlhlwlwwo....', 'ohlwwlwwlwwo...', 'owwlwwwlwwwooo.', 'owwwwwwwwwdofFo', 'odwwdwwdwwdofeo', '.oddddddddooffo', '..k.k...k.k.oo.', '..k.k...k.k....'];
-  const CAT0 = ['........o.o.', '.......olhlo', 'o......obebo', 'ol.ooooobbbn', '.oolhllbbbbo', '..olbbbbbbo.', '...oddddddo.', '...b.d..b.d.'];
-  const CAT1 = ['........o.o.', '.......olhlo', '.......obebo', '...ooooobbbn', '..olhllbbbbo', 'ooolbbbbbbo.', '...oddddddo.', '...b.d..b.d.'];
-  const DUCK = { o: '#2e261c', b: '#a89878', l: '#cabca0', d: '#6a5a44', c: '#7a3a2a', w: '#f0ece4', g: '#2e6a44', G: '#5aa06a', e: '#101418', y: '#e0b030', k: '#1a1a20' };
-  const DUCK0 = ['......ooo..', '.....oGgo..', '.....ogeyy.', 'k....owwo..', 'kooooccbbo.', 'oblbbbbcco.', 'odbbbbbbbo.', '.odddddddo.'];
+  const HENS = [['#6d6355', '#e4dcca', '#f6f0e2', '#b7ab95'], ['#4a2a1c', '#a8623a', '#cc8a54', '#7a4229'], ['#24222a', '#5a5458', '#837a78', '#3e3a42']].map(([o, w, l, d]) => ({ o, w, l, d, r: '#c23c2c', y: '#d8a03a', e: '#141018' })); /* white, brown and grey hens keep the same yard */
+  const HEN0 = ['......rr..', 'oo...olwo.', 'olo..oweyy', 'olloolwro.', 'olwlwwwwo.', '.owddwwdo.', '..odddoo..', '...y.y....'];
+  const HEN1 = ['oo........', 'olo.oo....', 'ollolwoo..', 'olwlwwwwo.', '.owddwwwrr', '..odddowe.', '...y.y..yy'];
+  const SHEEP = { o: '#6d6355', w: '#d9d0bd', l: '#f1ead9', d: '#aea48f', f: '#3f3534', F: '#5b4d48', e: '#d8d0b8', k: '#2a2222' };
+  const SHEEP0 = ['...ooo.ooo.....', '.oolllollwo....', 'ollllwwllwwokk.', 'olwwwwwwwwwkfFk', 'owwwwwwwwwwofek', 'odwwwdwwwwwokk.', '.oddwddddwdo...', '..ooooooooo....', '..k.k...k.k....', '..k.k...k.k....'];
+  const SHEEP1 = ['...ooo.ooo.....', '.oolllollwo....', 'ollllwwllwwo...', 'olwwwwwwwwwwo..', 'owwwwwwwwwwwkk.', 'odwwwdwwwwdkfFk', '.oddwddddwdofek', '..ooooooooo.ff.', '..k.k...k.k.kk.', '..k..k.k..k....'];
+  const CAT0 = ['.oo.....o..o', 'oblo....blbb', 'obo....olbeb', '.oboooolbbbn', '..obllbbdbo.', '..obbdbbbdo.', '..obdoooobo.', '..bo.d.b.od.'];
+  const CAT1 = ['........o..o', 'oo......blbb', 'obbo...olbeb', '.oboooolbbbn', '..obllbbdbo.', '..obbdbbbdo.', '..bdooooobd.', '.bo.d...d.b.'];
+  const DUCK = { o: '#2e261c', b: '#a08c6c', l: '#c4b291', d: '#6a5a44', c: '#7a4630', w: '#ece6d8', g: '#2e5e42', G: '#4d8a5c', e: '#101418', y: '#dcae3c', k: '#1a1a20' };
+  const DUCK0 = ['......oGo..', '.....oGgeo.', '.....oggyyy', 'k.....www..', 'okoooolcco.', 'olbbbllbcco', 'obddddbbco.', '.oooooooo..'];
   /* a mountain goat (Cold Edge, 13 Dec 2026): a sheep's size, a rough cream coat, black horns swept back and a beard */
-  const GOAT = { o: '#4a3e30', w: '#d8cfbc', l: '#eee8da', h: '#fbf8f0', d: '#a8997e', k: '#2a221c', n: '#3a302a', e: '#141018' };
-  const GOAT0 = ['..........nn...', '...........n...', '..oooooooooo.o.', '.ohllwlwwwwolho', 'ohlwwwwwwwwowwe', 'owwwwwwwwwdoowo', 'odwdwwdwwdo..k.', '.oddddddddo....', '..k.k...k.k....', '..k.k...k.k....'];
-  const GOAT1 = ['...............', '..........nn...', '..oooooooooo.n.', '.ohllwlwwwwo.o.', 'ohlwwwwwwwwoolho', 'owwwwwwwwwdowwe', 'odwdwwdwwdo.owo', '.oddddddddo..k.', '..k.k...k.k....', '..k.k...k.k....'];
+  const GOAT = { o: '#4a3e30', w: '#d2c7b0', l: '#ebe3d0', d: '#a08f72', k: '#3a302a', n: '#4e4034', e: '#141018' };
+  const GOAT0 = ['.........nn....', '........n.noo..', '..........olwo.', 'oo.......olewwo', '.ooooooooollwwo', 'olllllwwwwwdok.', 'owwwwwwwwwdo.k.', 'odwddwwdwwdo...', '.oddoooodddo...', '.w.d....w.d....', '.k.k....k.k....'];
+  const GOAT1 = ['oo.............', '.oooooooooo....', 'olllllwwwwwo.n.', 'owwwwwwwwwwdnon', 'odwddwwdwwdolwo', '.oddoooodddoewo', '.w.d....w.dowwo', '.k..k..k..k.ok.'];
   /* a shore crab (Saltmere's quay): a flat red shell, two claws up when it scuttles */
-  const CRAB = { o: '#4a1410', r: '#c8482a', l: '#e8784a', d: '#8a2a1a', e: '#141018' };
-  const CRAB0 = ['.o......o.', 'ol.e..e.lo', '.orrrrrro.', 'olrlrrrrdo', '.oddddddo.', 'o.o....o.o'];
-  const CRAB1 = ['ol......lo', '.o.e..e.o.', '.orrrrrro.', '.olrrrrdo.', 'ooddddddoo', '.o.o..o.o.'];
+  const CRAB = { o: '#4a1a14', r: '#b84a2e', l: '#dc7a4c', d: '#82301f', e: '#141018' };
+  const CRAB0 = ['.oo....oo.', 'or.e..e.ro', 'oroooooor.', '.orllrrro.', 'oorrrrddoo', 'o.oo..oo.o'];
+  const CRAB1 = ['oo......oo', 'oroe..e.ro', '.oroooorr.', '.orllrrro.', '.orrrrddo.', 'oo.o..o.oo'];
   /* the towns' own animals (13 Dec 2026, docs/town-identities.md): a dog (Withy Green's sheepdog, Mossbarrow's two, Smeltham's
      war hounds, the Hollow's stray) a little taller than a cat; a goose, a duck's size and a neck longer; a frog at the
      townsfolk's ankle; a heron or a crane standing to a chibi's chest */
-  const DOG0 = ['.........oo...', '........olbo..', '........obeboo', 'o.......obbbbk', 'ol.oooooowbbo.', '.oolhllbbwwo..', '..olbbbbbbbo..', '...oddddddo...', '...d.d..d.d...', '...d.d..d.d...'];
-  const DOG1 = ['.........oo...', '........olbo..', '........obeboo', '........obbbbk', '...oooooowbbo.', 'ooolhllbbwwo..', '..olbbbbbbbo..', '...oddddddo...', '..d..d..d..d..', '..d.....d.....'];
-  const GOOSE = { o: '#6a6458', w: '#f2eee6', l: '#ffffff', h: '#ffffff', d: '#c0bab0', e: '#141018', y: '#e08a30' };
-  const GOOSE0 = ['.......ooo..', '......ohweyy', '.......owo..', '.......owo..', 'o......owwo.', 'olooooowwwo.', 'owlwwwwwwdo.', '.odwwwwwddo.', '..oddddddo..', '....y..y....'];
-  const GOOSE1 = ['............', '............', 'o...........', 'olooooooo...', 'owlwwwwwwoo.', 'owwwwwwwwwwo', '.odwwwwwddoey', '..oddddddo.yy', '....y..y....'];
-  const FROG = { o: '#1e3a1a', g: '#4a8a3a', l: '#7ab85a', d: '#2e5a26', e: '#e8e060' };
-  const FROG0 = ['..oo.oo.', '.oeooeo.', 'olllgggo', 'oggggggo', '.oddddo.', 'o.o..o.o'];
-  const FROG1 = ['..oo.oo.', '.oeooeo.', '.olllgo.', 'ogggggggo', '.oddddo..', 'oo....oo.'];
-  const WADER0 = ['....ooo.....', '...okwwo....', 'kk.owweoyyyy', '....owwo....', '.....owo....', '.....owo....', '....owwo....', '..oooggwo...', '.oglgggwo...', 'olgggggwo...', '.oddggggo...', '..oodddo....', '....oyo.....', '....y.y.....', '....y.y.....', '....y.y.....'];
-  const WADER1 = ['............', '............', '............', '....ooo.....', '...okwwo....', 'kk.owweoyyyy', '....owwo....', '..oooggwo...', '.oglgggwo...', 'olgggggwo...', '.oddggggo...', '..oodddo....', '....oyo.....', '....y.y.....', '....y.y.....', '....y.y.....'];
-  const HERON = { o: '#2e3440', w: '#e8ecf0', g: '#8a96a8', l: '#b0bccc', d: '#5e6878', k: '#1a1e28', e: '#141018', y: '#d8b040' };
-  const CRANE = { o: '#3a3e44', w: '#f4f4ee', g: '#e8eae4', l: '#ffffff', d: '#b8bcb6', k: '#c83a2a', e: '#141018', y: '#3a3a40' };
+  const DOG0 = ['..........oo..', '.oo......obbo.', 'obo......bbebk', 'obbo....obbwwk', '.obooooobbwwo.', '..obllbbbbwo..', '..obbbbbbbwo..', '..oboddddbbo..', '..bd.....bd...', '..bo.....bo...'];
+  const DOG1 = ['..........oo..', '.........obbo.', '.........bbebk', 'oo......obbwwk', 'obboooooobwwo.', '.oobllbbbbwo..', '..obbbbbbbwo..', '..obbdddbbbo..', '.bo.d...d.bo..', 'bo...d.d...bo.'];
+  const GOOSE = { o: '#6a6250', w: '#e6e0d0', l: '#f7f3e8', d: '#b8ae9a', e: '#141018', y: '#d8842e' };
+  const GOOSE0 = ['.......oo...', '......owwo..', '......oweyy.', '......olo...', '.......olo..', 'oo.....olwo.', 'olooooolwwo.', '.owllwwwwdo.', '..owddddwo..', '...ooooo....', '....y.y.....'];
+  const GOOSE1 = ['oo...........', 'olooooooo....', '.owllwwwwoooo.', '..owddddwwwweyy', '...oooooooooo.', '....y..y.....'];
+  const FROG = { o: '#22391c', g: '#55883a', l: '#86b454', d: '#365c2a', e: '#e2cf52' };
+  const FROG0 = ['....oo..', '...oeeo.', '.oolllgo', 'ollggggo', 'ogdgglo.', 'oodooogo'];
+  const FROG1 = ['.....oo.', '....oeeo', '..oollgo', '.olggglo', 'oggdoo..', 'oo......'];
+  const WADER0 = ['......oo....', '..kkkowwo...', '.....oweyyyy', '.....owo....', '......owo...', '.......owo..', '.......owo..', '....ooolwo..', '..oolllgwo..', '.olllggggo..', 'olggggddo...', 'okkdddoo....', '.kk.y.y.....', '....y.y.....', '....y..y....', '....y.y.....'];
+  const WADER1 = ['.......oo...', '...kkkowwo..', '......oweyyyy', '....ooolwo..', '..oolllgwo..', '.olllggggo..', 'olggggddo...', 'okkdddoo....', '.kk.y.y.....', '....y.y.....', '....y..y....', '....y.y.....'];
+  const HERON = { o: '#2e3440', w: '#dfe3e4', g: '#7f8b9b', l: '#a5b0bd', d: '#58616f', k: '#23272f', e: '#141018', y: '#c89b3a' };
+  const CRANE = { o: '#4a4a48', w: '#ebe8dc', g: '#dedacb', l: '#f6f3e8', d: '#b0ab9a', k: '#a83a2a', e: '#141018', y: '#4a4440' };
   return {
     dog: (x, X, Y, f, dir, col) => { const r = A.ramp(col || '#2a2628'), pal = { o: r.out, d: r.lo, b: col || '#2a2628', l: r.hi, h: r.gl, e: '#141018', k: '#141018', w: col === '#2a2628' ? '#ece6d8' : r.hi };
       grid(put(x, X, Y, dir, 10), f ? DOG1 : DOG0, pal, -2, -1); },
@@ -132,7 +132,7 @@ const FINE_ART = (() => { const H = .5, put = (x, X, Y, dir, w0) => (c, a, b, w 
     crane: (x, X, Y, f, dir) => grid(put(x, X, Y, dir, 9), f ? WADER1 : WADER0, CRANE, -1, -1),
     goat: (x, X, Y, f, dir) => grid(put(x, X, Y, dir, 12), f ? GOAT1 : GOAT0, GOAT, 0, -1),
     crab: (x, X, Y, f) => grid(put(x, X - 1, Y, 1, 10), f ? CRAB1 : CRAB0, CRAB, 0, 0),
-    chicken: (x, X, Y, f, dir) => grid(put(x, X, Y, dir, 7), f ? HEN1 : HEN0, HEN, -1),
+    chicken: (x, X, Y, f, dir, col) => grid(put(x, X, Y, dir, 7), f ? HEN1 : HEN0, HENS[col | 0] || HENS[0], -1),
     sheep: (x, X, Y, f, dir) => grid(put(x, X, Y, dir, 12), f ? SHEEP1 : SHEEP0, SHEEP, 0, -1),
     cat: (x, X, Y, f, dir, col) => { const r = A.ramp(col), pal = { o: r.out, d: r.lo, b: col, l: r.hi, h: r.gl, e: '#141018', n: '#e88a9a' };
       grid(put(x, X, Y, dir, 8), f ? CAT1 : CAT0, pal, -2, -1); },
@@ -149,7 +149,7 @@ const build = (town, meta, share0) => { const rnd = seeded(hash(town + ':life'))
   for (let i = 0; i < 70; i++) L.stars.push({ x: Math.floor(rnd() * W), y: Math.floor(rnd() * skyMax), p: rnd() * 6.28, big: rnd() < .12 });
   const top = !!meta.topdown, yards = top ? (meta.yards || []) : (st.sea ? [] : [[20, W - 20, 292, 316]]);
   const own = meta.life || null; /* a town with its own plan names its animals (js/town_plans.js life) */
-  if (yards.length && !meta.ruined && town !== 'hollow' && !(own && own.hens === false)) for (let i = 0, n = 3 + Math.round(3 * share); i < n; i++) { const [a, b, y0, y1] = yards[i % yards.length]; L.animals.push({ kind: 'chicken', x: a + 10 + rnd() * (b - a - 20), y: y0 + rnd() * (y1 - y0), x0: a, x1: b, dir: rnd() < .5 ? -1 : 1, pace: 4, mode: 'idle', wait: rnd() * 3, f: 0 }); }
+  if (yards.length && !meta.ruined && town !== 'hollow' && !(own && own.hens === false)) for (let i = 0, n = 3 + Math.round(3 * share); i < n; i++) { const [a, b, y0, y1] = yards[i % yards.length]; L.animals.push({ kind: 'chicken', col: i % 3, x: a + 10 + rnd() * (b - a - 20), y: y0 + rnd() * (y1 - y0), x0: a, x1: b, dir: rnd() < .5 ? -1 : 1, pace: 4, mode: 'idle', wait: rnd() * 3, f: 0 }); }
   /* sheep in the fenced pens at the meadow's edge, and in Mossbarrow's fields */
   const pens = top ? (meta.pens || []).map(([a, b, y]) => [a, b, y]) : (!st.sea && /willowbrook|mossbarrow|skyreach/.test(town) ? [[6, 82, 348], [566, 632, 348]] : []);
   if (!meta.ruined) for (const [a, b, y] of pens) for (let i = 0; i < 1 + Math.round(share); i++) L.animals.push({ kind: 'sheep', x: a + rnd() * (b - a - 8), y: y + rnd() * 6, x0: a, x1: b - 8, dir: rnd() < .5 ? -1 : 1, pace: 2, mode: 'idle', wait: rnd() * 5, f: 0 });

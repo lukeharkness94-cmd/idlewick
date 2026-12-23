@@ -128,8 +128,17 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
   font (`scripts/build-marks-font.py`); a skill's extras sit beside the picked thing, never under the list; Today is a
   list of three jobs; the boss card says "You can take him on now." only when nothing blocks it; a quest says who pays
   ("Orrin will give you"); About is short and the makers' tools need `#tools` or `settings.dev`; the built file carries
-  no notes (`scripts/strip-comments.cjs`). **Waiting for the owner**: a sample of three faces, one Ironpeak street,
-  Willowbrook's words and the ten names. Nothing of those four is in the game until they are approved.
+  no notes (`scripts/strip-comments.cjs`). The owner then approved the samples ("Love all of those
+  from the suggested updates", 23 Dec) and the rest was built. **Names**: Willowbrook is Withy Green, Ironpeak Hold Cold
+  Edge, Gloomfen Mucklefen, Emberfall Citadel Smeltham, Skyreach Highstairs; Elder Wren is Elder Peg, Kael Dob the smith,
+  Seren Abbot Tull, Lysa Nan Poole, Vess Quartermaster Bax. The ids in the code are the old ones on purpose, and older
+  saves are renamed on load (`DQ.renameOld`, `DQ.SAVE_REV` 2). **The writing**: every quest, letter, person, creature,
+  item, restoration and message, to `docs/voices.md`; each quest has its own thanks, and an unfinished restoration says
+  how the place stands now (`D.PROJECT_NOW`, js/journey.js). The second endings of the `who` twists are the only old
+  lines left, because programme step 8 removes them. **The faces**: 34 hand-placed portraits (`js/pixel_faces.js`,
+  `tests/villager-faces.cjs`). **The towns**: each town has many kinds of house of its own (`js/town_homes.js` and one
+  `js/town_homes_<town>.js` each) and the wide work scenes no longer mirror themselves (`js/skill_backdrops.js`,
+  `tests/wide-backdrops.cjs`).
 - 22 Dec (the programme, step 2) — committed on `claude/confident-darwin-sbnqyu`, not pushed until the owner says so.
   **Gold is act now** on every button that starts or commits something, small shop buttons included; green is only done
   or enough, reward chips and coins are plain grey, red is a boss, danger or low health (`css/colours.css`,

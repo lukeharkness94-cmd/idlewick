@@ -94,7 +94,7 @@
 :root #combatnav .cg-tile .bar{grid-column:2!important;width:100%!important}
 :root #skilldock{gap:2px!important}
 :root #skilldock .dk{padding:0 10px!important}
-:root #skilldock .dk-group{margin:0!important;padding:6px 0 1px 8px!important;font-size:var(--fs-label)!important;font-weight:var(--fw-strong)!important;opacity:1!important;color:var(--ink)!important}
+:root #skilldock .dk-group{margin:0!important;padding:5px 0 1px 8px!important;font-size:var(--fs-label)!important;font-weight:var(--fw-strong)!important;opacity:1!important;color:var(--ink)!important}
 /* ---- the page bar: tabs and the pinned quest ---- */
 :root #pagebar{--ink:#f4f5f6!important;--mute:#e4e7ea!important}
 /* one row under the top bar, with nothing behind it (owner, 12 Dec 2026): group tabs, then the page's own tabs, then the

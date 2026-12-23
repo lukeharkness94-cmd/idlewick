@@ -156,7 +156,7 @@ const composite = (P, W) => {
   const q = (v, s) => Math.round(v / s);
   const key = [lookKey(), W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' || W.move === 'wand' ? spellCol() : ''].join('|');
   let c = comps.get(key); if (c) return c;
-  const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = (w, h) => A.fineSpr(w, h, HERO_DETAIL), ramp = A.ramp, look = lookFor(S().look);
+  const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = (w, h) => A.fineSpr(w, h, HERO_DETAIL), ramp = K.ramp || A.ramp, look = lookFor(S().look);
   /* trails and glows go on layers of their own, so the finish that the arms and the weapon take leaves them pale and bright */
   const g = { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)), fxb: layer(Spr(RW, RH)), fxf: layer(Spr(RW, RH)) }, dy = P.crouch >= 2 ? 6 : P.crouch >= 1 ? 3 : 0, H = [P.hx, P.hy], N = [P.nx, P.ny];
   const metal = ramp(W.col || '#cdd5dc', { gl: .75 });
@@ -202,7 +202,7 @@ const composite = (P, W) => {
   const x = scratch.getContext('2d', { willReadFrequently: true });
   x.imageSmoothingEnabled = false;
   x.clearRect(0, 0, scratch.width, scratch.height);
-  const cv = l => A.toCanvas(l.spr.big || l.spr), fin = l => (A.finishCanvas ? A.finishCanvas(cv(l), 1, { keepThin: true }) : cv(l));
+  const cv = l => A.toCanvas(l.spr.big || l.spr), fin = l => (A.finishCanvas && !(A.HANDMADE && A.HANDMADE.HERO) ? A.finishCanvas(cv(l), 1, { keepThin: true }) : cv(l));
   if (P.smear > .5) x.drawImage(cv(g.fxb), 0, 0);
   x.drawImage(fin(g.back), 0, 0);
   x.drawImage(body, OX * HERO_DETAIL, OY * HERO_DETAIL, 24 * HERO_DETAIL, 32 * HERO_DETAIL); /* the body at its own size (a crouch or a kneel is its own drawing) */

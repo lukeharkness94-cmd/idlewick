@@ -1,0 +1,34 @@
+/* Idlewick pixel art: the last word on every hand-drawn picture (owner, 23 Dec 2026). The drawings register as they load
+   (js/hand_kit.js); files that load after them still wrap A.itemSprite or fill A.ITEM_BIG with older art, so this file,
+   the last of the art, puts the hand-drawn ones back on top: the 64 x 64 for cards, and the same drawing halved for the
+   small slots in place of a separate 16 x 16 sprite (32 px is an exact half). It also gives the kinds that have no
+   register of their own (H.pic: decor, fittings, plots, eggs, empty pages) and the tall trees their place. */
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H || !H.made || !A.itemSprite) return; const M = H.made, pics = M.pic || {};
+if (A.ITEM_BIG) for (const id in M.item) A.ITEM_BIG[id] = M.item[id]; if (A.NODE_BIG) for (const k in M.node) A.NODE_BIG[k] = M.node[k];
+/* a drawing at a logical size, made once each */
+const made = new Map(), at = (key, draw, w = 64, h = 64, lw = w, lh = h) => { const k = key + '@' + lw; let f = made.get(k); if (!f) { f = H.spr(draw, w, h, lw, lh); made.set(k, f); } return f; };
+const url = (key, k, f) => (k > 1 && A.fineUrl && (!A.fineK || A.fineK(k) > 1) ? A.fineUrl(key, A.fineK ? A.fineK(k) : k, f) : A.url(key, f));
+
+/* small slots: the 64 x 64 at a logical 16 */
+const item0 = A.itemSprite; A.itemSprite = id => { const f = M.item[id]; return f ? at('item:' + id, f.G, 64, 64, 16, 16)() : item0(id); };
+
+/* trees as tall as they stand, for the woodcutting scene */
+const tall0 = A.treeTallUrl; A.treeTallUrl = id => { const d = H.TALL && H.TALL[id]; return d ? url('treetall:' + id, 3, at('tall:' + id, d, 192, 300, 64, 100)) : tall0 && tall0(id); };
+
+/* the cottage: decor and fittings stand in a 16 x 16 place and are shown at 3x, 4x and 6x */
+const decor0 = A.decorSprite, decorUrl0 = A.decorUrl; if (decor0) {
+  A.decorSprite = id => { const d = pics['decor:' + id]; return d ? at('decor:' + id, d, 64, 64, 16, 16)() : decor0(id); };
+  A.decorUrl = (id, k = 1) => { const d = pics['decor:' + id]; return d ? url('decor:' + id, k, at('decor:' + id, d, 64, 64, 16, 16)) : decorUrl0(id, k); }; }
+const furn0 = A.furnSprite; if (furn0) A.furnSprite = (id, ic) => { const d = pics['furn:' + id]; return d ? at('furn:' + id, d, 64, 64, 16, 16)() : furn0(id, ic); };
+
+/* plots: soil, sprout, young, ready */
+const plant0 = A.plantBigUrl, plantOf = (st, crop) => pics[!crop ? 'plant:empty' : st < 1 ? 'plant:soil' : 'plant:' + crop + ':' + Math.min(3, st | 0)];
+if (plant0) A.plantBigUrl = (st, crop) => { const d = plantOf(st, crop), key = 'plantbig:' + (crop ? Math.max(0, Math.min(3, st | 0)) + ':' + crop : 'empty'); return d ? A.url(key, at(key, d)) : plant0(st, crop); };
+
+/* eggs, one each */
+const egg0 = Q.eggUrl; if (egg0) Q.eggUrl = (id, k = 1) => { const d = pics['egg:' + id]; return d ? url('egg:' + id, k, at('egg:' + id, d, 64, 64, 16, 16)) : egg0(id, k); };
+
+/* empty pages, 72 px in the panel and 144 on a whole page: 24 logical */
+const empty0 = Q.emptyArt; if (empty0) Q.emptyArt = (kind, box = 72, alt = '') => { const d = pics['empty:' + kind]; if (!d) return empty0(kind, box, alt); const k = Math.max(1, Math.floor(box / 24)); return A.img(url('empty:' + kind, k, at('empty:' + kind, d, 64, 64, 24, 24)), 24, 24, box, 'empty-art', alt); };
+})();

@@ -5,14 +5,14 @@
    Quests, the chest your backpack, the bookshelf the Guide, the map the World, the window (and the Step outside
    button) Town projects, the companion its pen. Home is only the room (owner, 13 Dec 2026: "Step outside = Town
    projects"); the town scene with its walking townsfolk lives on the Village.
-   Drawn in code in the house style at 320 x 240 room pixels, shown at a whole-number scale (3x on desktop, 1x on phones)
-   and cropped by its card; the fire, the firelight and the candle move with elapsed time at native refresh; under
+   The room, the fire's frames and the keepsakes are painted by hand in js/hand_rooms_1.js (A.ROOMS.hearth), two art
+   pixels to a room pixel, and shown at a whole-number scale, cropped by the card; this file knows where things stand
+   and what is in the room. The fire, the firelight and the candle move with elapsed time at native refresh; under
    Reduce effects and prefers-reduced-motion they hold still and the room keeps its light. tests/hearth.cjs.
    The room fills up as you play (owner, 27 Nov 2026): boss trophies over the fire, named weapons on a rack, museum
    pieces on a shelf, a basket per beast and letters on the desk (js/hearth_letters.js), each with its own hotspot.
    tests/hearth-life.cjs.
-   28 Nov 2026 (the darker pixel rebuild): the room keeps its layout, hotspots and whole-number scale, redrawn in the
-   darker house palette with an outline and a bevel round every piece, and its window looks onto the top-down town.
+   28 Nov 2026: its window looks onto the top-down town.
    28 Nov 2026 (real sizes; owner: "consider scaling with the animals and also character in the home room - presume the
    main character is around 6 ft tall"): the hero stands at three times the room's scale (HERO_K; owner, 29 Nov 2026: "at least 1.5x as tall"), so the six-foot hero
    stands over the desk and the chest and the fire's opening comes to their chin (1 room px is about 3 cm); the
@@ -22,7 +22,7 @@
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, A = Q.pixelArt, S = () => Q.S, esc = Q.esc;
 if (!A || !A.townPainter) return;
-const RW = 540, RH = 280, OY = 40, mix = A.mix; /* 540 wide (owner, 18 Dec 2026: the room spans Home's full width): the kitchen corner, the coat pegs and the bed nook right of the desk */ /* the room is drawn 240 tall, OY below a strip of upper wall and a hanging lantern */
+const RW = 540, RH = 280, OY = 40; /* 540 wide (owner, 18 Dec 2026: the room spans Home's full width): the kitchen corner, the coat pegs and the bed nook right of the desk */ /* the room is drawn 240 tall, OY below a strip of upper wall and a hanging lantern */
 /* automated browsers see the room held still, as under calm, unless a test asks for the living hearth
    (localStorage['idlewick.hearth'] = '1'): the suite measures Home without the fire and the hero moving */
 const automated = () => { try { return !!navigator.webdriver && localStorage.getItem('idlewick.hearth') !== '1'; } catch (e) { return !!navigator.webdriver; } };
@@ -52,27 +52,13 @@ const WINDOW_VIEW = [132, 178];
 /* a beast's own sprite where it has one, else the creature it came from (the same choice as DQ.petSprite) */
 const petArt = id => { const p = D.PET[id]; if (!p || !A.creatureUrl) return null; const k = String(A.hasCreature && A.hasCreature(p.id) ? p.id : p.mon || p.id).replace(/^wild_/, ''); return A.hasCreature && !A.hasCreature(k) ? null : A.creatureUrl(k); };
 
-/* ---------- one pixel size (owner, 5 Dec 2026): the room is painted at the scale it is shown at ----------
-   The room is 320 x 280 room px, shown at k page px each; it is painted on a canvas k times finer (A.fineCanvas), so
-   one art pixel is one design px: outlines and bevel rims are one fine pixel, curves (the rug, the baskets, the plaques)
-   are stepped on the fine grid, and every surface carries its fine grain (plaster, plank, stone, timber). The painter
-   takes room coordinates and snaps them to the fine grid; at k = 1 it is the town painter, pixel for pixel. */
-const fineP = (x, K = 1) => { if (!(K > 1)) { const P0 = A.townPainter(x, RW, RH); return Object.assign(P0, { K: 1, q: 1 }); }
-  const q = 1 / K, sn = v => Math.round(v * K) / K;
-  const f = (col, a, b, w, h) => { if (!(w > 0) || !(h > 0)) return; x.fillStyle = col; x.fillRect(sn(a), sn(b), Math.max(q, sn(a + w) - sn(a)), Math.max(q, sn(b + h) - sn(b))); };
-  /* an ellipse of the same extent as the town painter's (rows round the centre cy + .5), rasterised row by fine row */
-  const ell = (col, cx, cy, rx, ry) => { x.fillStyle = col; const R2 = ry + .5, c = cy + .5;
-    for (let Y = Math.floor((c - R2) * K); Y < Math.ceil((c + R2) * K); Y++) { const yy = (Y + .5) / K - c, ww = sn(rx * Math.sqrt(Math.max(0, 1 - (yy * yy) / (R2 * R2)))); if (ww > 0) x.fillRect(sn(cx - ww), Y / K, ww * 2, q); } };
-  const tri = (col, cx, top, half, bot) => { for (let Y = top * K; Y <= bot * K; Y++) { const ww = sn(half * (Y / K - top) / Math.max(1, bot - top)); f(col, cx - ww, Y / K, ww * 2 + 1, q); } };
-  return { f, ell, tri, x, K, q }; };
-/* a seeded generator for the grain (never Math.random: the room is the same picture every time) */
-const seeded = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; };
-/* fine grain over a box: n specks a room px (lit and shaded), or streaks along its length (wood) */
-const grain = (P, X, Y, w, h, col, o = {}) => { if (!(P.K > 1)) return; const { f, q } = P, rnd = seeded(o.seed || (X + ',' + Y + ',' + w)), lt = mix(col, '#fff2c8', o.lt || .16), dk = mix(col, '#1a1838', o.dk || .22);
-  const n = Math.round(w * h * (o.n || .35));
-  if (o.wood) { const along = o.wood === 'v'; for (let i = 0; i < n / 3; i++) { const a = rnd(), b = rnd(), len = 2 + rnd() * (along ? h : w) * .25, c2 = rnd() < .55 ? dk : lt;
-      if (along) f(c2, X + q + a * (w - 2 * q), Y + b * Math.max(0, h - len), q, Math.min(len, h)); else f(c2, X + a * Math.max(0, w - len), Y + q + b * (h - 2 * q), Math.min(len, w), q); } return; }
-  for (let i = 0; i < n; i++) f(rnd() < .5 ? lt : dk, X + rnd() * (w - q), Y + rnd() * (h - q), q * (1 + (rnd() * 2 | 0)), q); };
+/* ---------- the paintings (js/hand_rooms_1.js) ----------
+   Each is a sheet with two art pixels to a room pixel. It is enlarged once for the scale k the room is shown at, by the
+   kit's one corner rule, and laid at a room point. Without that file the room is bare: its hotspots still work. */
+const RM = () => (A.ROOMS && A.ROOMS.hearth && A.ROOMS.hearth.back ? A.ROOMS.hearth : null);
+const sheets = new WeakMap(); /* the last scale only: a window seldom has two */
+const lay = (x, k, g, X, Y) => { if (!g) return; let e = sheets.get(g); if (!e || e.k !== k) sheets.set(g, e = { k, c: A.ROOMS.canvas(g, Math.round(g.w * k / 2), Math.round(g.h * k / 2)) });
+  x.imageSmoothingEnabled = false; x.drawImage(e.c, X, Y, g.w / 2, g.h / 2); };
 
 /* ---------- the room fills up as you play (owner, 27 Nov 2026) ----------
    Boss trophies over the fireplace, the named weapons you own on a rack under the rafters, museum pieces on a wall
@@ -91,7 +77,6 @@ const ROWS = {
   shelf: { slots: [[14, -21], [34, -21], [54, -21], [74, -21]], w: 16, h: 16 },
   bed: { slots: [[206, 208], [244, 208], [282, 208]], w: 30, h: 28 }
 };
-const CURIO_ART = { bloom: ['#e8a0c8', '#5a8a4a'], questmaster: ['#f0c850', '#a8782a'], star: ['#f8e070', '#d8a830'], traveller: ['#e8dcb8', '#8a6a4a'], bandits: ['#b08a5a', '#5a3a22'], raid: ['#a8b0b8', '#5a626a'], merchant: ['#e0b048', '#8a6a20'], festival: ['#e0405a', '#4a8ad8'], recipes: ['#b8483a', '#f4ecd8'] };
 Q.hearthKeep = () => { const st = S(), out = [];
   const put = (row, list) => { const R = ROWS[row], n = R.slots.length, over = list.length > n;
     list.slice(0, over ? n - 1 : n).forEach((e, i) => out.push(Object.assign({ row, x: R.slots[i][0], y: R.slots[i][1], w: R.w, h: R.h }, e)));
@@ -131,163 +116,38 @@ const head = img => { const c = document.createElement('canvas'); c.width = img.
 const itemArt = (id, K = 1) => { if (!(K > 1) || !A.fineUrl || !A.itemSprite) return A.itemUrl ? A.itemUrl(id) : null;
   return A.fineUrl('hearthitem:' + id, K, () => { const sp = A.itemSprite(id); if (sp && sp.big && sp.fine > 1 && A.fineFinish) A.fineFinish(sp.big, sp.fine); return sp; }); };
 Q.hearthItemUrl = itemArt;
-const drawKeep = async (x, P, list) => { const { f, ell } = P, wood = '#6a4630', woodDk = '#3e2818', woodLt = '#8a6040', brass = '#c8a050';
-  /* the rack and the shelf under the rafters, drawn whenever they hold something */
-  if (list.some(e => e.row === 'rack')) { f(woodDk, 106, -6, 86, 4); f(woodLt, 106, -6, 86, 1); for (const [sx] of ROWS.rack.slots) { f('#3a2a1a', sx + 3, -9, 2, 3); f('#3a2a1a', sx + 11, -9, 2, 3); } }
-  if (list.some(e => e.row === 'shelf')) { f(woodDk, 12, -5, 82, 3); f(woodLt, 12, -5, 82, 1); f(woodDk, 16, -2, 2, 5); f(woodDk, 88, -2, 2, 5); }
+const drawKeep = async (x, K, list) => { const H = RM(); if (!H) return; const at = (g, X, Y) => lay(x, K, g, X, Y), set = s => at(s.g(), s.x, s.y);
+  /* the rack and the shelf under the rafters, there whenever they hold something */
+  if (list.some(e => e.row === 'rack')) set(H.rack); if (list.some(e => e.row === 'shelf')) set(H.shelf);
   for (const e of list) {
-    if (e.row === 'trophy') { const X = e.x, Y = e.y;
-      /* a shield-shaped plaque: dark rim, lit top-left, a point at the bottom */
-      { const K = P.K || 1, q = 1 / K, rim = K > 1 ? q : 1; /* on a fine room the rim is one fine pixel and the point slopes on the fine grid */
-        for (let J = 0; J < 22 * K; J++) { const j = J / K, inset = K > 1 ? (j < 2 ? 2 - j : j < 14 ? 0 : (j - 14) * 1.3) : j < 15 ? (j === 0 ? 2 : j === 1 ? 1 : 0) : Math.round((j - 14) * 1.3); if (inset * 2 >= 20 - rim) continue;
-          f(woodDk, X + inset, Y + j, 20 - inset * 2, q); if (j >= rim && j < 22 - rim) f(j < 3 ? woodLt : wood, X + inset + rim, Y + j, Math.max(0, 20 - 2 * rim - inset * 2), q); }
-        f(mix(wood, '#ffffff', .2), X + 2, Y + 2, K > 1 ? 2 * q : 1, 10); if (K > 1) { f(mix(wood, '#ffffff', .35), X + 2, Y + 2, q, 6); grain(P, X + 3, Y + 4, 14, 14, wood, { wood: 'v', n: .5, seed: 'plaque' + X + Y }); } }
-      if (e.more) { f(brass, X + 6, Y + 8, 8, 6); f('#f4dc8a', X + 6, Y + 8, 8, 1); continue; }
-      /* the boss's head at the room's own detail (a fine room canvas carries fineK: one art pixel per design px) */
-      const kf = (x.canvas && x.canvas.fineK) || 1, im = await load(kf > 1 && A.creatureFineUrl ? A.creatureFineUrl(e.id, 'front', kf, false) : A.creatureUrl ? A.creatureUrl(e.id) : null), h = im && head(im);
-      if (h) x.drawImage(h.c, h.sx, h.sy, 16 * h.kk, 13 * h.kk, X + 2, Y + 3, 16, 13);
-      f(brass, X + 7, Y + 17, 6, 2); f('#f4dc8a', X + 7, Y + 17, 6, 1); }
-    else if (e.row === 'rack' || (e.row === 'shelf' && !e.medal && !e.curio)) { if (e.more) { f(brass, e.x + 4, e.y + 8, 8, 6); f('#f4dc8a', e.x + 4, e.y + 8, 8, 1); continue; }
-      const im = await load(itemArt(e.id, P.K)); if (im) x.drawImage(im, e.x, e.y, 16, 16); }
-    else if (e.medal) { const X = e.x + 4, Y = e.y + 2, q = P.q || 1; f('#b8483a', X + 2, Y, 2, 6); f('#3a6ac8', X + 4, Y, 2, 6); ell('#8a6a2a', X + 4, Y + 10, 5, 5); ell(brass, X + 4, Y + 10, 4, 4); f('#f4dc8a', X + 2, Y + 8, 2, 1); f('#8a6a2a', X + 3, Y + 10, 3, 1);
-      if (q < 1) { ell('#e8c060', X + 3.5, Y + 9.5, 2.5, 2.5); ell(brass, X + 4, Y + 10, 2, 2); f('#fff4c0', X + 2, Y + 8, q, q); f('#e05a4a', X + 2, Y, q, 6); f('#6a9ae8', X + 4, Y, q, 6); } }
-    else if (e.curio) { const [a, b] = CURIO_ART[e.id] || ['#d8c8a0', '#8a7a5a'], X = e.x + 3, Y = e.y + 4;
-      if (e.id === 'traveller') { f(b, X, Y + 3, 10, 8); f(a, X + 1, Y + 4, 8, 6); f(b, X + 3, Y + 4, 1, 6); f(b, X + 6, Y + 4, 1, 6); f('#c0483a', X + 4, Y + 6, 2, 2); }
-      else if (e.id === 'star') { f('#4a4a5a', X, Y + 9, 10, 3); f(a, X + 4, Y + 2, 2, 7); f(a, X + 1, Y + 5, 8, 2); f('#fff8d0', X + 4, Y + 4, 1, 1); f(b, X + 5, Y + 7, 1, 2); }
-      else if (e.id === 'bandits') { f(b, X + 4, Y + 4, 2, 8); f(b, X, Y + 1, 10, 5); f(a, X + 1, Y + 2, 8, 3); f('#3a2a1a', X + 2, Y + 3, 1, 1); f('#3a2a1a', X + 4, Y + 3, 2, 1); f('#3a2a1a', X + 7, Y + 3, 1, 1); }
-      else if (e.id === 'raid') { f(b, X + 1, Y + 8, 8, 3); f(a, X + 2, Y + 8, 6, 1); f(a, X + 4, Y + 1, 2, 8); f(b, X + 5, Y + 1, 1, 8); f(a, X + 3, Y + 3, 1, 1); }
-      else if (e.id === 'merchant') { f(b, X + 4, Y, 2, 2); f(b, X + 2, Y + 2, 6, 2); f(a, X + 1, Y + 4, 8, 6); f(b, X + 1, Y + 9, 8, 1); f('#fff0b0', X + 2, Y + 5, 2, 2); f('#3a2a1a', X + 4, Y + 10, 2, 2); }
-      else if (e.id === 'festival') { f(a, X + 3, Y, 4, 4); f(b, X + 1, Y + 4, 3, 8); f(a, X + 6, Y + 4, 3, 8); f(mix(a, '#000000', .25), X + 4, Y + 1, 2, 2); }
-      else { f(a, X, Y + 3, 10, 9); f(mix(a, '#000000', .3), X, Y + 11, 10, 1); f(b, X + 1, Y + 4, 8, 6); f(a, X + 5, Y + 3, 1, 8); } }
-    else if (e.row === 'bed') { const X = e.x, base = e.y + 26;
-      /* the sleeper first, then the basket's front rim over its feet */
-      /* the sleeper and the basket's front rim are drawn on the beasts' layer at their real size (bedRim, petPaint);
-         the "+N" basket keeps its blanket here */
-      if (e.more) { ell('#c8b0d0', X + 15, base - 6, 11, 3); ell('#e0cce8', X + 13, base - 7, 6, 2); bedRim(P, X, base); } } }
+    if (e.row === 'trophy') { at(H.plaque(ROWS.trophy.slots.findIndex(([X, Y]) => X === e.x && Y === e.y)), e.x, e.y); if (e.more) { at(H.tag(16, 12), e.x + 6, e.y + 6); continue; }
+      /* the boss's head at the room's own detail */
+      const im = await load(K > 1 && A.creatureFineUrl ? A.creatureFineUrl(e.id, 'front', K, false) : A.creatureUrl ? A.creatureUrl(e.id) : null), h = im && head(im);
+      if (h) x.drawImage(h.c, h.sx, h.sy, 16 * h.kk, 13 * h.kk, e.x + 2, e.y + 3, 16, 13); }
+    else if (e.row === 'rack' || (e.row === 'shelf' && !e.medal && !e.curio)) { if (e.more) { at(H.tag(16, 12), e.x + 4, e.y + 7); continue; }
+      const im = await load(itemArt(e.id, K)); if (im) x.drawImage(im, e.x, e.y, 16, 16); }
+    else if (e.medal) at(H.medal(Math.max(0, (D.WINGS || []).findIndex(w => w.id === e.id))), e.x, e.y);
+    else if (e.curio) at(H.curio(e.id), e.x, e.y);
+    /* a basket's back and its blanket; the sleeper and the woven front are on the beasts' layer (petPaint), but the
+       "+N" basket has nobody in it */
+    else if (e.row === 'bed') { const base = e.y + 26, n = bedOf(e); at(H.basketBack(n), e.x - 1, base - 13); if (e.more) at(H.basketFront(n), e.x - 1, base - 9); } }
   /* what the world remembers (polish stage 7, js/remember.js): the tool rack, the finished guide pages, the done goals'
      slips on the board and the boots */
-  if (Q.hearthKeepDraw) await Q.hearthKeepDraw(x, P, list, load); };
-const bedRim = ({ f, ell, K = 1, q: Q0 = 1 }, X, base) => { ell('#7a5230', X + 15, base - 3, 15, 4); ell('#a87a4a', X + 15, base - 4, 14, 3); for (let q = X + 3; q < X + 28; q += 3) f('#7a5230', q, base - 6, 1, 4); f('#c89a62', X + 2, base - 7, 26, 1); f('#5e3e24', X + 4, base, 22, 1);
-  if (K > 1) { /* the wicker woven on the fine grid: a lit strand over each upright, a shadow under, the rim's top edge catching the fire */
-    for (let r = 0; r < 3; r++) for (let qx = X + 4 + (r % 2) * 1.5; qx < X + 27; qx += 3) { f('#c8945a', qx, base - 5.5 + r * 1.2, 1.5, Q0); f('#5e3e24', qx + .3, base - 5.5 + r * 1.2 + Q0, 1.2, Q0); }
-    f('#f0c88a', X + 3, base - 7, 22, Q0); f('#3e2818', X + 4, base + 1 - Q0, 22, Q0); } };
-
-/* ---------- the house cat asleep on the rug (in room pixels, inside the translated room) ----------
-   base: curled on its side, head up; 'up': it lifts its head with its eyes open (a pat); 'curl': nose tucked into its
-   tail, settling back to sleep */
-const catArt = (x, frame = 'base') => { const K = (x.canvas && x.canvas.fineK) || Math.round(x.getTransform ? x.getTransform().a : 1) || 1, P = fineP(x, A.fineK ? A.fineK(K) : 1), { f, ell } = P, q = P.q, fine = P.K > 1, cat = '#6a6470', INK = '#120a08', X = PET.x, Y = PET.y;
-  const lit = c2 => mix(c2, '#fff2c8', .28), dk = mix(cat, '#000000', .3);
-  if (fine) { ell(INK, X + 14, Y - 4, 9 + q, 4 + q); ell(cat, X + 14, Y - 4, 9, 4); ell(mix(cat, '#1a1838', .25), X + 15, Y - 3, 8, 2.5); ell(cat, X + 13.5, Y - 4.5, 7.5, 3); f(lit(cat), X + 9, Y - 7, 6, q); f(mix(cat, '#fff2c8', .45), X + 10, Y - 7, 3, q);
-    for (let i = 0; i < 4; i++) f(mix(cat, '#1a1838', .35), X + 12 + i * 2.5, Y - 7 + q, q, 1.5); } /* a tabby's stripes across its back */
-  else { ell(INK, X + 14, Y - 4, 10, 5); ell(cat, X + 14, Y - 4, 9, 4); f(lit(cat), X + 9, Y - 7, 6, 1); }
-  if (frame === 'curl') { if (fine) { ell(INK, X + 8, Y - 6, 3.5 + q, 2.5 + q); ell(cat, X + 8, Y - 6, 3.5, 2.5); f(cat, X + 5, Y - 9 + q, 1, 1); f(cat, X + 9, Y - 9 + q, 1, 1); f(INK, X + 5, Y - 9, 1, q); f(INK, X + 9, Y - 9, 1, q); ell(dk, X + 13, Y - 2.5, 8, 1); f(mix(cat, '#fff2c8', .3), X + 6, Y - 7, 2, q); f(INK, X + 6, Y - 5, 1.5, q); f(INK, X + 8.5, Y - 5, 1.5, q); return; }
-    f(INK, X + 4, Y - 9, 8, 6); f(cat, X + 5, Y - 8, 6, 4); f(cat, X + 5, Y - 9, 1, 1); f(cat, X + 9, Y - 9, 1, 1); f(dk, X + 5, Y - 2, 16, 2); f(dk, X + 4, Y - 4, 2, 2); return; }
-  const up = frame === 'up' ? 2 : 0;
-  if (fine) { /* the head round on the fine grid, ears with a pink inside, closed eyes as fine lids or open ones with a slit */
-    ell(INK, X + 7, Y - 7.5 - up, 3 + q, 2.5 + q); ell(cat, X + 7, Y - 7.5 - up, 3, 2.5); P.tri(INK, X + 5, Y - 12 - up, 1 + q, Y - 9 - up); P.tri(INK, X + 9, Y - 12 - up, 1 + q, Y - 9 - up); P.tri(cat, X + 5, Y - 11.5 - up, 1, Y - 9 - up); P.tri(cat, X + 9, Y - 11.5 - up, 1, Y - 9 - up);
-    f('#c8848a', X + 5 + q, Y - 10.5 - up, q, 1); f('#c8848a', X + 9 + q, Y - 10.5 - up, q, 1); f(mix(cat, '#fff2c8', .35), X + 5, Y - 9.5 - up, 2, q); f('#e8b4b0', X + 7, Y - 6 - up, 2 * q, q);
-    if (up) { for (const ex of [5, 8]) { f('#e8d060', X + ex, Y - 8 - up, 1.34, 1); f(INK, X + ex + .34 + q, Y - 8 - up, q, 1); f('#fffbe0', X + ex, Y - 8 - up, q, q); } f(INK, X + 4, Y - 7, 6, q); }
-    else for (const ex of [4.67, 7.67]) f(INK, X + ex, Y - 7.33, 1.67, q);
-    ell(dk, X + 22, Y - 2.5, 4, 1); f(mix(cat, '#fff2c8', .2), X + 20, Y - 3, 3, q); return; }
-  f(INK, X + 3, Y - 12 - up, 8, 7); f(cat, X + 4, Y - 9 - up, 6, 5); f(cat, X + 4, Y - 11 - up, 2, 2); f(cat, X + 8, Y - 11 - up, 2, 2);
-  if (up) { f('#e8d060', X + 5, Y - 8 - up, 1, 1); f('#e8d060', X + 8, Y - 8 - up, 1, 1); f(INK, X + 4, Y - 7, 6, 1); }
-  f(dk, X + 18, Y - 3, 8, 2); };
+  if (Q.hearthKeepDraw) await Q.hearthKeepDraw(x, { K, at }, list, load); };
+const bedOf = e => Math.max(0, ROWS.bed.slots.findIndex(([X]) => X === e.x));
+/* the house cat asleep on the rug. base: curled, one ear up; 'up': it lifts its head and opens its eyes (a pat);
+   'curl': its nose under its tail, settling back to sleep */
+const catArt = (x, k, frame = 'base') => { const H = RM(); if (H) lay(x, k, H.cat(frame), H.CAT.x, H.CAT.y); };
 
 /* ---------- the room itself (redrawn when the quarter hour, weather, season or companion changes) ---------- */
-/* the right of the room, drawn by room(): kitchen, pegs and the bed nook (room px inside the translated room) */
-const cottage = (P, box, c) => { const { f, ell, q } = P, { wood, woodDk, woodLt, INK, lit, shade } = c, fine = P.K > 1;
-  const iron = '#3a3a44', copper = '#b8683a', cream = '#e8dcc0', plate = '#d8d4c8', blue = '#5a7aa8';
-  /* herbs drying from the ceiling beam, heads down: a string, a tie, the stems and a fan of leaves (sage, thyme,
-     lavender) and a string of chillies */
-  [[330, '#6a8a4a'], [343, '#8a9a5a'], [356, '#8a6ab0'], [369, '#b8382e'], [382, '#5a7a3a']].forEach(([bx, col], i) => { const ty = 16 + (i % 2) * 3; f(INK, bx + 2, 12, fine ? q : 1, ty - 12);
-    if (col === '#b8382e') { for (let k = 0; k < 6; k++) { const cx = bx + 2 + (k % 2 ? 1 : -1), cy = ty + 2 + k * 3.5; ell(INK, cx, cy, 1.5, 2.2); ell(col, cx, cy, 1, 1.7); f('#5a7a3a', cx, cy - 2.5, 1, 1); } return; }
-    box(bx, ty, 5, 2, '#a88a5a', { grain: false });
-    for (let k = -2; k <= 2; k++) { const sx = bx + 2.5 + k * 1.2; f('#6a5a3a', sx, ty + 2, fine ? q : 1, 4); }
-    for (let k = 0; k < 9; k++) { const a = (k - 4) * .11, len = 6 + (k % 3) * 2 + (k === 4 ? 3 : 0), lx = bx + 2.5 + Math.sin(a) * len * 1.6, ly = ty + 3 + Math.cos(a) * len;
-      ell(INK, lx, ly, 1.6, 2.6); ell(k % 2 ? col : mix(col, '#1a1838', .18), lx, ly, 1.1, 2.1); if (k % 3 === 0) f(lit(col), lx - .5, ly - 1, fine ? q : 1, 1); } });
-  /* two shelves of plates and jars on brackets */
-  for (const sy of [60, 86]) { box(326, sy, 62, 4, woodLt); for (const bx of [330, 380]) { box(bx, sy + 4, 3, 7, woodDk, { grain: false }); } }
-  for (const [px, r] of [[334, 6], [347, 6], [360, 6], [372, 5]]) { ell(INK, px, 59 - r, r + .5, r + .5); ell(plate, px, 59 - r, r, r); ell(blue, px, 59 - r, r - 1.5, r - 1.5); ell(plate, px, 59 - r, r - 2.5, r - 2.5); f('#ffffff', px - r + 2, 59 - 2 * r + 2, 1, 2); }
-  [[330, 10, '#8aa86a'], [341, 13, '#c8a050'], [352, 9, '#a85a3a'], [362, 12, '#7a9ab8'], [373, 10, '#c8b8a0']].forEach(([jx, h, col]) => { box(jx, 86 - h, 8, h, col, { grain: false }); f(mix(col, '#ffffff', .4), jx + 1, 86 - h + 2, 1, h - 4); box(jx - 1, 86 - h - 2, 10, 2, '#8a6a3a', { grain: false }); });
-  /* pans on a rail by the post */
-  box(392, 46, 22, 2, iron, { grain: false }); for (const hx of [396, 404, 411]) f(INK, hx, 48, fine ? q : 1, 4);
-  f(iron, 395.5, 50, 1.5, 9); ell(INK, 396, 65, 6, 6); ell('#2e2e36', 396, 65, 5, 5); ell('#4a4a56', 395, 64, 3, 3);
-  box(401, 52, 8, 9, copper); f(lit(copper), 402, 53, 2, 6); f(mix(copper, '#ffffff', .5), 402, 53, 1, 2);
-  f('#8a8e9a', 410.5, 52, 1.5, 14); ell(INK, 411, 68, 3, 2.5); ell('#8a8e9a', 411, 68, 2.5, 2);
-  /* the worktop and its cupboard, with bread, a board and knife, and a jug */
-  box(328, 124, 60, 48, wood); box(331, 128, 26, 40, woodDk); box(359, 128, 26, 40, woodDk); f('#c8a050', 353, 146, 2, 3); f('#c8a050', 361, 146, 2, 3);
-  box(324, 118, 68, 6, woodLt);
-  ell(INK, 340, 113, 8, 5); ell('#c8904a', 340, 113, 7, 4); ell('#e0b070', 338, 111, 4, 2); for (const sx of [336, 340, 344]) f('#8a5a2a', sx, 111, 1, 2);
-  box(350, 114, 16, 3, '#a87a4a', { grain: false }); f('#c8ccd4', 353, 112, 9, 1); f('#3e2818', 362, 112, 4, 1); ell('#d84a3a', 358, 113, 1.5, 1);
-  box(374, 103, 9, 15, '#c8b8a0', { grain: false }); f(blue, 374, 108, 9, 2); f(lit('#c8b8a0'), 375, 104, 2, 12); box(383, 106, 3, 7, '#c8b8a0', { grain: false }); f(INK, 373, 101, 3, 2);
-  /* a barrel against the wall and a sack of flour beside it */
-  box(394, 144, 20, 32, '#7a5230', { grain: 'v' }); for (const hy of [148, 166]) { f(iron, 394, hy, 20, 2); f('#6a6a76', 394, hy, 20, 1); } ell('#5a3a22', 404, 144, 9, 1.5);
-  /* (the sack: a full belly, a gathered neck tied with string and the top flopped over) */
-  { const sk = '#d8ccb0'; for (let y = 160; y < 178; y++) { const t = (y - 160) / 18, w = 9 + Math.sin(Math.min(1, t * 1.4) * Math.PI / 2) * 6 - (t > .85 ? (t - .85) * 20 : 0); f(INK, 384 - w / 2 - q, y, w + 2 * q, 1); f(sk, 384 - w / 2, y, w, 1); f(lit(sk), 384 - w / 2, y, 2, 1); f(shade(sk), 384 + w / 2 - 2, y, 2, 1); }
-    f(INK, 380, 156, 8, 4); f(sk, 381, 156, 6, 4); f('#8a6a3a', 380, 159, 8, 1); ell(INK, 386, 154, 4, 2); ell(sk, 386, 154, 3, 1.5); f(shade(sk), 382, 168, 4, 4); f('#f4f0e6', 379, 165, 4, 3); }
-  /* a basket of vegetables on the floor: potatoes, carrots and a cabbage */
-  ell(INK, 346, 196, 13, 7); ell('#8a6a3a', 346, 196, 12, 6); for (let k = 336; k < 357; k += 3) f('#6a4a2a', k, 193, 1, 7);
-  ell('#c8a060', 340, 190, 3, 2.5); ell('#b8904a', 346, 189, 3, 2.5); ell('#5a8a3a', 352, 188, 4.5, 4); ell('#7aaa4a', 351, 187, 2, 2);
-  f('#e07a2a', 341, 184, 2, 6); f('#5a8a3a', 341, 182, 1, 2); f('#e07a2a', 344, 185, 2, 5);
-  /* the coat pegs: a cloak with its hood, a felt hat and a striped scarf, a walking stick against the wall */
-  box(428, 58, 32, 3, woodLt); for (const px of [432, 443, 454]) box(px, 61, 2, 3, woodDk, { grain: false });
-  const cloak = '#4a5a3a'; for (let y = 64; y < 116; y++) { const w = 8 + Math.round((y - 64) * .22); f(INK, 433 - w / 2 - q, y, w + 2 * q, 1); f(cloak, 433 - w / 2, y, w, 1); f(lit(cloak), 433 - w / 2, y, 1, 1); f(shade(cloak), 433 + w / 2 - 2, y, 2, 1); }
-  for (const fx of [430, 436]) f(shade(cloak), fx, 74, fine ? q : 1, 40); ell(INK, 433, 66, 5, 4); ell(shade(cloak), 433, 66, 4, 3);
-  ell(INK, 444, 67, 7, 2.5); ell('#6a4a30', 444, 67, 6, 2); ell(INK, 444, 63, 4, 3.5); ell('#7a5638', 444, 63, 3, 3); f('#b8382e', 441, 64, 6, 1);
-  for (let y = 64; y < 100; y += 2) { f(INK, 453, y, 4, 2); f(((y / 2) | 0) % 2 ? '#c84a3a' : cream, 453.5, y, 3, 2); } f(cream, 453, 100, 1, 3); f(cream, 455, 100, 1, 3);
-  f(INK, 462, 112, 3, 64); f('#8a6040', 462.5, 112, 2, 64); f(INK, 461, 110, 6, 3); f('#8a6040', 462, 110.5, 4, 2);
-  /* a fern in a clay pot */
-  [[-1.15, 20], [-.7, 25], [-.25, 28], [.2, 27], [.65, 24], [1.1, 19], [-1.45, 14], [1.4, 14]].forEach(([a, L], i) => { const col = i % 2 ? '#4a7a3a' : '#5a8a44';
-    for (let t = 0; t <= L; t += .5) { const bend = t / L, X = 446 + Math.sin(a) * t + Math.sign(a) * bend * bend * 6, Y = 159 - Math.cos(a) * t * .9 + bend * bend * 9; f(INK, X - q, Y - q, 1 + 2 * q, 1 + 2 * q); }
-    for (let t = 0; t <= L; t += .5) { const bend = t / L, X = 446 + Math.sin(a) * t + Math.sign(a) * bend * bend * 6, Y = 159 - Math.cos(a) * t * .9 + bend * bend * 9, lf = Math.max(1, 3.4 * (1 - bend));
-      f('#3a5a2a', X, Y, 1, 1); if ((t * 2) % 2 === 0) { f(col, X - lf, Y - .5, lf, 1); f(col, X + 1, Y - .5, lf, 1); f('#8aba5a', X - lf, Y - .5, fine ? q : 1, fine ? q : 1); } } });
-  box(439, 160, 14, 16, '#a8583a', { grain: false }); box(437, 158, 18, 4, '#c06a44', { grain: false }); f(lit('#a8583a'), 440, 162, 2, 12);
-  /* the bed nook: a dark recess, the curtain drawn back, a picture and a niche shelf, a box bed under a patchwork quilt */
-  box(470, 24, 60, 148, '#3a2a1e', { grain: false }); f('rgba(10,8,20,.25)', 471, 25, 58, 6);
-  box(468, 28, 64, 2, iron, { grain: false });
-  for (let y = 30; y < 172; y++) { const w = y < 92 ? 6 + (y - 30) * .1 : y < 100 ? 12 - (y - 92) * .6 : 7 + (y - 100) * .06; f(INK, 470, y, w + q, 1); f('#7a2a26', 470, y, w, 1); for (let k = 2; k < w - 1; k += 3) f(mix('#7a2a26', '#1a1838', .4), 470 + k, y, fine ? q : 1, 1); f(lit('#7a2a26'), 470, y, 1, 1); }
-  box(474, 94, 6, 3, '#c8a050', { grain: false });
-  box(496, 46, 20, 16, woodLt, { grain: false }); f('#8ab0d0', 498, 48, 16, 6); f('#5a8a4a', 498, 54, 16, 6); f('#3e6a3a', 502, 52, 5, 3); f('#e8e0cc', 509, 49, 2, 2);
-  box(488, 84, 36, 3, wood); box(492, 76, 3, 8, '#e0d8c4', { grain: false }); f('#e8b048', 492.5, 73, 2, 3); box(504, 74, 4, 10, '#2e4a6a', { grain: false }); box(508, 76, 4, 8, '#7a2e24', { grain: false }); box(515, 78, 6, 6, '#a8583a', { grain: false });
-  box(520, 112, 9, 64, wood); box(519, 108, 11, 4, woodLt); box(480, 130, 7, 46, wood); box(479, 126, 9, 4, woodLt);
-  box(487, 152, 33, 24, woodDk); f(mix(woodDk, '#000000', .3), 487, 163, 33, 1); f('#c8a050', 502, 157, 3, 2);
-  box(487, 140, 33, 12, '#f0e8d8', { grain: false }); box(506, 134, 13, 6, '#ece4d2', { grain: false }); f(lit('#ece4d2'), 507, 135, 6, 1); f(mix('#ece4d2', '#1a1838', .25), 512, 135, 1, 4);
-  const patch = ['#b8483a', '#e0c070', blue, '#6a8a4a', '#d8a0a8', cream];
-  for (let py = 0; py < 3; py++) for (let px = 0; px < 4; px++) { const col = patch[(px + py * 2 + 1) % patch.length], X = 487 + px * 6, Y = 142 + py * 5; f(col, X, Y, 6, 5); f(lit(col), X, Y, 6, fine ? q : 1); if (fine) { f(shade(col), X + 6 - q, Y, q, 5); f(mix(col, '#fff2c8', .5), X + 2, Y + 2, q, q); } }
-  f(cream, 487, 141, 24, 2); f(lit(cream), 487, 141, 24, fine ? q : 1); f(shade('#b8483a'), 487, 156, 24, 1); for (let px = 0; px < 4; px++) f(patch[(px + 7) % patch.length], 487 + px * 6, 157, 6, 4);
-  /* slippers on a braided rug by the bed */
-  ell(INK, 500, 206, 34, 9); for (const [r, col] of [[33, '#3a4a6a'], [28, cream], [23, blue], [17, cream], [11, '#3a4a6a']]) ell(col, 500, 206, r, r * .25);
-  for (const sx of [484, 494]) { ell(INK, sx, 202, 4.5, 2.5); ell('#7a4a8a', sx, 202, 4, 2); ell('#c8a8d8', sx - 1, 201, 2, 1); }
-};
 const load = src => new Promise(r => { if (!src) return r(null); const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
 const room = async (town, light, weather, season, petId, keep = [], letters = 0, o = {}) => {
   const t0 = performance.now(), K = A.fineK ? A.fineK(o.k || 1) : 1, c = K > 1 ? A.fineCanvas(RW, RH, K) : document.createElement('canvas'); if (K === 1) { c.width = RW; c.height = RH; }
-  const x = c.getContext('2d'), P = fineP(x, K), { f, ell } = P, q = P.q, fine = K > 1;
-  /* the darker house palette (28 Nov 2026): warm lights, cool shadows, and an outline round every piece of furniture */
-  const plaster = '#6e5a44', beam = '#3a2618', beamLt = '#5a3e28', stone = '#5a5660', stoneDk = '#3a3640', stoneLt = '#7a7682', wood = '#6a4630', woodDk = '#3e2818', woodLt = '#8a6040', INK = '#120a08';
-  const lit = c2 => mix(c2, '#fff2c8', .28), shade = c2 => mix(c2, '#1a1838', .34);
-  /* a piece with its outline and a bevel: lit along the top and left, shaded along the bottom and right */
-  /* (fine: the outline is one fine pixel, the bevel keeps its room-pixel band with a brighter and a darker fine edge,
-     and the face carries its grain) */
-  const box = (X, Y, w, h, col, o = {}) => { if (!o.noRim) f(INK, X - q, Y - q, w + 2 * q, h + 2 * q); f(col, X, Y, w, h); if (fine && o.grain !== false) grain(P, X + 1, Y + 1, w - 2, h - 2, col, { wood: o.grain || (h > w ? 'v' : 'h'), n: .6, seed: 'b' + X + ',' + Y });
-    f(lit(col), X, Y, w, 1); f(lit(col), X, Y, 1, h); f(shade(col), X, Y + h - 1, w, 1); f(shade(col), X + w - 1, Y, 1, h);
-    if (fine) { f(lit(lit(col)), X, Y, w - q, q); f(lit(lit(col)), X, Y, q, h - q); f(shade(shade(col)), X + q, Y + h - q, w - q, q); f(shade(shade(col)), X + w - q, Y + q, q, h - q); } };
-  /* the upper wall and the rafters, with a lantern on a chain */
-  f(mix(plaster, '#1a1838', .3), 0, 0, RW, OY); grain(P, 0, 0, RW, OY, mix(plaster, '#1a1838', .3), { n: .4, lt: .08, dk: .14, seed: 'upper' }); for (const bx of [0, 96, 192, 288, 384, 480]) box(bx, 0, 10, OY, beam); box(-1, 6, RW + 2, 6, beam);
-  f(INK, 250, 12, 1, 22); box(245, 34, 11, 2, '#2a2228'); f('#f6c860', 247, 36, 7, 8); f('#fff0c0', 248, 37, 2, 2); f(INK, 246, 36, 1, 8); f(INK, 254, 36, 1, 8); box(245, 44, 11, 2, '#2a2228');
+  const x = c.getContext('2d'), fine = K > 1, q = 1 / K, H = RM(), at = (g, X, Y) => lay(x, K, g, X, Y), f = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+  if (H) at(H.back(), 0, 0); else { f('#6e5a44', 0, 0, RW, 176 + OY); f('#4e3222', 0, 176 + OY, RW, RH); }
   x.save(); x.translate(0, OY);
-  /* wall: plaster between timber, a ceiling beam, a skirting board */
-  f(plaster, 0, 0, RW, 176); for (let i = 0; i < 320; i++) f(mix(plaster, i % 2 ? '#fff2c8' : '#1a1838', .14), (i * 97) % RW, (i * 53) % 172, 2, 1);
-  grain(P, 0, 0, RW, 176, plaster, { n: .45, lt: .1, dk: .14, seed: 'plaster' });
-  box(-1, 0, RW + 2, 12, beam); f(mix(beam, '#000000', .3), 0, 12, RW, 2);
-  for (const bx of [0, 48, 148, 200, 304, 418, 532]) { box(bx, 14, 8, 158, beam); f('rgba(10,8,20,.18)', bx + 8, 14, 3, 158); }
-  box(-1, 172, RW + 2, 4, woodDk);
-  /* floor: planks catching the firelight */
-  for (let y = 176, k = 0; y < RH; y += 8, k++) { f(k % 2 ? '#4e3222' : '#462c1e', 0, y, RW, 8); f(INK, 0, y + 7, RW, 1); f(mix('#4e3222', '#fff2c8', .14), 0, y, RW, 1); grain(P, 0, y + 1, RW, 6, k % 2 ? '#4e3222' : '#462c1e', { wood: 'h', n: .7, seed: 'plank' + k }); if (fine) f(mix('#4e3222', '#fff2c8', .3), 0, y, RW, q);
-    for (let qq = (k * 37) % 60; qq < RW; qq += 60 + (k % 3) * 10) { f(INK, qq, y, fine ? 2 * q : 1, 7); f(mix('#4e3222', '#fff2c8', .2), qq + 1, y + 1, 1, 6); if (fine) f(mix('#4e3222', '#fff2c8', .34), qq + 1, y + 1, q, 6); } }
   /* the window onto the town: the scene's own pixels, in the hour's light and weather */
   const W = SPOTS.window, scene = await load(Q.sceneUrl(town));
-  box(W.x - 4, W.y - 4, W.w + 8, W.h + 8, woodDk);
   const sk = scene && scene.naturalWidth ? scene.naturalWidth / ((A.natOf ? A.natOf(scene)[0] : 0) || A.SCENE_W || 640) : 1; /* a fine town is drawn at sk x the detail of its 640 x 360 grid */
   /* on a fine room the town's own 2x drawing is shown one art pixel to a fine pixel (cropped round the same homes,
      never stretched or shrunk): a K-times room shows K / sk as much of the street as its pixels */
@@ -297,62 +157,22 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
   else if (scene) x.drawImage(scene, WINDOW_VIEW[0] * sk, WINDOW_VIEW[1] * sk, W.w * sk, W.h * sk, W.x, W.y, W.w, W.h); else f('#2a3a4a', W.x, W.y, W.w, W.h);
   if (light) { x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${light.tint.join(',')})`; x.fillRect(W.x, W.y, W.w, W.h); x.restore(); }
   if (weather === 'rain') for (let i = 0; i < 26 * (fine ? 2 : 1); i++) f('rgba(210,224,244,.6)', W.x + (i * 29) % W.w + (i >= 26 ? .5 : 0), W.y + (i * 17) % (W.h - 3), fine ? q : 1, 3);
-  if (weather === 'snow' || season === 'winter') { for (let i = 0; i < 22 * (fine ? 2 : 1); i++) f('rgba(255,255,255,.85)', W.x + (i * 23) % W.w + (i >= 22 ? .5 : 0), W.y + (i * 31) % W.h, fine ? 2 * q : 1, fine ? 2 * q : 1); f('#c8d4e8', W.x, W.y + W.h - 3, W.w, 3); }
-  f('rgba(200,220,255,.10)', W.x + 4, W.y + 2, 10, W.h - 4); /* a cold glint on the glass */
-  box(W.x + W.w / 2 - 1, W.y, 3, W.h, woodDk, { noRim: true }); box(W.x, W.y + W.h / 2 - 1, W.w, 3, woodDk, { noRim: true });
-  for (const cx of [W.x - 10, W.x + W.w + 1]) { box(cx, W.y - 6, 9, W.h + 14, '#7a2a26'); for (let q = 2; q < 9; q += 3) f(mix('#7a2a26', '#1a1838', .4), cx + q, W.y - 5, 1, W.h + 12); }
-  box(W.x - 6, W.y + W.h + 2, W.w + 12, 4, woodLt);
-  /* fireplace: a stone surround, the chimney breast, the mantel, the hearth stone */
-  box(52, 70, 96, 106, stone, { grain: false }); grain(P, 53, 71, 94, 104, stone, { n: .5, seed: 'stone' }); for (let y = 72; y < 174; y += 6) for (let q = 52 + ((y / 6) % 2) * 6; q < 146; q += 12) { f(stoneLt, q + 1, y, 10, 1); f(stoneDk, q + 11, y, 1, 6); f(stoneDk, q, y + 5, 12, 1); }
-  box(54, 14, 92, 56, stoneDk, { grain: false }); grain(P, 55, 15, 90, 54, stoneDk, { n: .5, seed: 'breast' }); for (let y = 16; y < 70; y += 6) for (let q = 54 + ((y / 6) % 2) * 6; q < 144; q += 12) { f(mix(stoneDk, '#000000', .3), q + 11, y, 1, 6); f(mix(stoneDk, '#fff2c8', .1), q + 1, y, 9, 1); }
-  f(INK, FIRE.x - 1, FIRE.y - 1, FIRE.w + 2, FIRE.h + 1); f('#1c120e', FIRE.x, FIRE.y, FIRE.w, FIRE.h); f('#120a08', FIRE.x + 4, FIRE.y + 4, FIRE.w - 8, FIRE.h - 8);
-  box(46, 98, 108, 8, woodDk); f(mix(woodDk, '#000000', .3), 46, 106, 108, 1);
-  box(44, 172, 112, 6, '#4e4e5a');
-  box(FIRE.x + 8, FIRE.y + FIRE.h - 8, 40, 5, '#3e2418'); box(FIRE.x + 12, FIRE.y + FIRE.h - 12, 32, 5, '#5a3622');
-  /* on the mantel: a candle, a jar, a little clock; the season's own touch */
-  box(60, 88, 4, 10, '#e0d8c4'); f('#e8b048', 61, 85, 2, 3); box(120, 90, 8, 8, '#4a6a88'); f('#8ab0d0', 121, 90, 2, 4); box(96, 88, 10, 10, '#b08a40'); f('#e8e0cc', 98, 90, 6, 6);
-  if (fine) { /* the clock's face and its hands at half past three, one fine pixel wide; brass studs at the quarters */ f(mix('#e8e0cc', '#1a1838', .2), 98, 95, 6, q); f(mix('#e8e0cc', '#1a1838', .2), 103, 90, q, 6); for (const [a, b] of [[101, 90.33], [103.33, 93], [101, 95.33], [98.33, 93]]) f('#8a6a2a', a - q / 2, b - q / 2, q, q);
-    f(INK, 101 - q / 2, 93, q, 2.2); for (let i = 0; i <= 5; i++) f('#5a3a20', 101 + i * .3, 93 + i * .12, q, q); f(INK, 101 - q, 93 - q / 2, 2 * q, 2 * q); }
-  else { f(INK, 100, 92, 1, 3); f(INK, 101, 93, 2, 1); }
-  if (season === 'winter') { for (let q = 48; q < 152; q += 4) { f('#1e4a2a', q, 96, 4, 3); f('#2f6a3a', q, 96, 3, 2); if (q % 12 === 0) f('#c8382e', q + 1, 97, 2, 2); } }
-  if (season === 'autumn') { ell(INK, 36, 170, 8, 6); ell('#c06a26', 36, 170, 7, 5); ell('#e8923a', 34, 168, 3, 2); f('#4a6a34', 36, 164, 1, 2); } /* one pumpkin by the hearth; the gourd that sat at the hero's feet is gone */
-  if (season === 'spring' || season === 'summer') { box(280, 136, 6, 8, '#4a6a88'); for (const [dx, col] of [[-2, '#e0607a'], [3, '#f0d060'], [7, '#f4f0f4'], [1, season === 'summer' ? '#f0a030' : '#a07ae0']]) { f('#4a7a3a', 282 + dx / 2, 130, 1, 6); f(INK, 279 + dx, 126, 5, 5); f(col, 280 + dx, 127, 3, 3); } }
-  /* map on the wall, rolled at the edges */
-  const M = SPOTS.map; box(M.x + 2, M.y + 2, M.w - 4, M.h - 4, '#c8b48a'); box(M.x, M.y, 3, M.h, '#a08860'); box(M.x + M.w - 3, M.y, 3, M.h, '#a08860');
-  f('#5a8a4a', M.x + 6, M.y + 8, 14, 10); f('#3e78a8', M.x + 22, M.y + 6, 10, 20); f('#6a6e7a', M.x + 8, M.y + 20, 8, 8); f('#b8382e', M.x + 12, M.y + 12, 2, 2); f('#6a4a2c', M.x + 14, M.y + 14, 10, 1);
-  /* bookshelf */
-  const B = SPOTS.shelf; box(B.x, B.y, B.w, B.h, woodDk); f(mix(woodDk, '#000000', .35), B.x + 2, B.y + 2, B.w - 4, B.h - 4);
-  const books = ['#7a2e24', '#2e4a6a', '#3e6a34', '#8a6a2a', '#4e305e', '#2a4a4a', '#9a4a30'];
-  for (let s = 0; s < 4; s++) { const sy = B.y + 6 + s * 27; box(B.x + 2, sy + 22, B.w - 4, 3, wood, { noRim: true }); for (let q = B.x + 4, k = s; q < B.x + B.w - 6; k++) { const bw = 3 + (k % 3), bh = 14 + ((k * 5) % 7), col = books[k % books.length]; f(INK, q - 1, sy + 21 - bh, bw + 1, bh + 1); f(col, q, sy + 22 - bh, bw - 1, bh); f(lit(col), q, sy + 22 - bh, 1, bh); f('#d8b050', q, sy + 25 - bh, bw - 1, 1); q += bw + 1; } }
-  /* notice board with pins (the goal note itself is a card laid over it) */
-  const N = SPOTS.board; box(N.x, N.y, N.w, N.h, woodDk); f('#8a6a44', N.x + 3, N.y + 3, N.w - 6, N.h - 6); for (let i = 0; i < 40; i++) f('#6e5236', N.x + 4 + (i * 13) % (N.w - 8), N.y + 4 + (i * 7) % (N.h - 8), 1, 1);
-  /* two blank slips, until the goals you have finished take their place (js/remember.js) */
-  if (!keep.some(e => e.row === 'slips')) { box(N.x + 6, N.y + 40, 14, 12, '#d8ccb0'); box(N.x + 26, N.y + 44, 12, 10, '#c8b890'); f('#c8382e', N.x + 12, N.y + 40, 1, 1); f('#3a6ac8', N.x + 31, N.y + 44, 1, 1); }
-  /* desk under the window: candle, inkpot and quill, an open book */
-  const DK = SPOTS.desk; box(DK.x, DK.y + 4, DK.w, 5, wood); box(DK.x + 4, DK.y + 9, 4, 28, woodDk); box(DK.x + DK.w - 8, DK.y + 9, 4, 28, woodDk);
-  box(DK.x + 30, DK.y - 2, 22, 6, '#e0d6bc'); f('#b0a488', DK.x + 41, DK.y - 2, 1, 6); box(DK.x + 60, DK.y, 5, 4, '#2a2a3a'); f('#e8e8e8', DK.x + 63, DK.y - 8, 1, 8); box(DK.x + 10, DK.y - 8, 4, 12, '#e0d8c4');
-  /* chest */
-  const C2 = SPOTS.chest; box(C2.x, C2.y + 6, C2.w, C2.h - 6, wood); box(C2.x - 1, C2.y, C2.w + 2, 8, woodLt); f('#c8a050', C2.x + C2.w / 2 - 2, C2.y + 8, 4, 5); f('#f0d080', C2.x + C2.w / 2 - 2, C2.y + 8, 2, 1); for (const bx of [C2.x + 4, C2.x + C2.w - 7]) { f('#5a5e6a', bx, C2.y, 3, C2.h); f('#8a8e9a', bx, C2.y, 1, C2.h); }
-  /* the rest of the cottage (owner, 18 Dec 2026: "fit the full width ... more lived-in and characteristic"): the kitchen
-     corner (herbs drying from the beam, plates and jars on the shelves, pans on a rail, a worktop with bread, a board and
-     a jug, a barrel and a sack, a basket of vegetables), the coat pegs, a fern in a pot and the bed nook (a box bed under
-     a patchwork quilt, the curtain drawn back, a niche with a candle and books, a picture, slippers on a braided rug) */
-  cottage(P, box, { wood, woodDk, woodLt, beam, INK, lit, shade, season });
-  /* rug in front of the fire */
-  ell(INK, 100, 214, 63, 15); ell('#5a2420', 100, 214, 62, 14); ell('#8a3430', 100, 214, 56, 11); ell('#b8843a', 100, 214, 44, 7); ell('#8a3430', 100, 214, 38, 5); for (let q = 44; q < 158; q += 6) f('#d8b060', q, 214 + Math.round(Math.sin(q) * 1), 2, 1);
+  if (weather === 'snow' || season === 'winter') { for (let i = 0; i < 22 * (fine ? 2 : 1); i++) f('rgba(255,255,255,.85)', W.x + (i * 23) % W.w + (i >= 22 ? .5 : 0), W.y + (i * 31) % W.h, fine ? 2 * q : 1, fine ? 2 * q : 1); if (H) at(H.snowSill(), W.x, W.y + W.h - 8); }
+  if (H) { /* its frame, bars and curtains hang before the view; then the season's own touch (holly along the mantel, a
+       pumpkin by the hearth, field flowers in the milk jug) and, until the goals you have finished take their place
+       (js/remember.js), two blank notes on the board */
+    at(H.front(), H.FRONT.x, H.FRONT.y); const T = H[season]; if (T) at(T.g(), T.x, T.y);
+    if (!keep.some(e => e.row === 'slips')) { at(H.page('lines', true), 160, 92); at(H.page('lines', true), 177, 95); } }
   /* the hero by the fire, the companion (or the house cat) asleep on the rug; Home draws the sleeper on its own layer
      (o.noPet), so a pat can move it (js/pokes.js) */
   const hero = o.noHero ? null : await load(Q.heroFigureUrl && Q.heroFigureUrl(S().look)); if (hero) { x.imageSmoothingEnabled = false; x.drawImage(hero, HERO.x, HERO.y - 32 * HERO_K, 24 * HERO_K, 32 * HERO_K); }
   const pet = o.noPet ? null : await load(petId ? petArt(petId) : null);
   if (pet) x.drawImage(pet, PET.x, PET.y - 32 + 6, 32, 32);
-  else if (!o.noPet) catArt(x, 'base');
+  else if (!o.noPet) catArt(x, K);
   /* what you have gathered over time, and any letters waiting on the desk (envelopes with a red seal, a little stacked) */
-  await drawKeep(x, P, keep);
-  for (let i = 0; i < Math.min(3, letters); i++) { const ex = LETTER.x + 2 + i * 2, ey = LETTER.y + 5 - i * 2; f(INK, ex - 1, ey - 1, 14, 10); f('#c8b890', ex, ey, 13, 8); f('#e8dcc0', ex, ey, 12, 7); f('#b8ac90', ex, ey, 6, 1); f('#b8ac90', ex + 6, ey, 6, 1); f('#b8ac90', ex + 1, ey + 1, 1, 1); f('#b8ac90', ex + 10, ey + 1, 1, 1); f('#b8ac90', ex + 2, ey + 2, 1, 1); f('#b8ac90', ex + 9, ey + 2, 1, 1); f('#b8302a', ex + 5, ey + 2, 3, 3); f('#e86050', ex + 5, ey + 2, 1, 1); }
+  await drawKeep(x, K, keep);
+  if (H) for (let i = 0; i < Math.min(3, letters); i++) at(H.letter(), LETTER.x + 2 + i * 2, LETTER.y + 5 - i * 2);
   x.restore();
-  /* the fine finish (pixel_bosses.js A.fineSmooth): what is still painted in whole room pixels (the keepsakes' little
-     shapes, the boots, the letters) steps along the fine grid instead of in room-pixel stairs */
-  if (fine && A.fineSmooth) { const id = x.getImageData(0, 0, c.width, c.height), u32 = new Uint32Array(id.data.buffer), sm = A.fineSmooth(u32, c.width, c.height, K); u32.set(sm); x.putImageData(id, 0, 0); }
   const u = c.toDataURL(); if (fine) { if (A.setLogical) A.setLogical(u, RW, RH); if (A.fineNote) A.fineNote({ what: 'hearth-room', key: (o.noHero ? 'room:' : 'home:') + town, k: K, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); }
   return u;
 };
@@ -365,15 +185,9 @@ const lights = (x, t, dark, moving, home = false) => { const K = Math.max(1, Mat
   const fx = home ? Q.hearthPokeFx : null, boost = fx ? fx.fire() : 0, lamp = fx ? fx.lamp() : 1;
   if (fx) fx.under(x, t, dark, moving);
   const glow = (cx, cy, rx, ry, a) => { for (let k = 6; k >= 1; k--) { x.fillStyle = `rgba(255,170,80,${(a / k * .5).toFixed(3)})`; const w = rx * k / 6, h = ry * k / 6; x.beginPath(); x.ellipse(cx, cy, w, h, 0, 0, 6.283); x.fill(); } };
-  /* flames: three tongues and a bed of coals, a frame every ~70 ms so they flicker like pixel flame; a stoked fire
-     burns taller */
-  const fr = moving ? Math.floor(t * 14) : 0, base = FIRE.y + FIRE.h - 10;
-  for (let i = 0; i < 7; i++) { const cx = FIRE.x + 12 + i * 5.5, h = Math.round((8 + ((fr * 7 + i * 13) % 9) + (i === 3 ? 6 : 0)) * (1 + .75 * boost)); 
-    if (K > 1) { for (let J = 0; J < h * K; J++) { const j = J / K, w = Math.max(q, sn(3.2 - j * 2.9 / h)); x.fillStyle = j < h * .3 ? '#ffe08a' : j < h * .38 ? '#ffc060' : j < h * .66 ? '#ff9a3a' : j < h * .74 ? '#f0702e' : '#d8482a'; x.fillRect(sn(cx - w / 2 + Math.sin(j * .6 + fr + i) * .8), base + 1 - q - j, w, q);
-        if (j < h * .3 && w > 3 * q) { x.fillStyle = '#fff6d0'; x.fillRect(sn(cx - w / 2 + Math.sin(j * .6 + fr + i) * .8) + q, base + 1 - q - j, q, q); } } continue; } /* a white-hot core on the fine grid */
-    for (let j = 0; j < h; j++) { const w = Math.max(1, Math.round(3 - j * 2.6 / h)); x.fillStyle = j < h * .35 ? '#ffe08a' : j < h * .7 ? '#ff9a3a' : '#d8482a'; x.fillRect(Math.round(cx - w / 2 + Math.sin(j * .6 + fr + i) * .8), base - j, w, 1); } }
-  x.fillStyle = '#ffb04a'; for (let i = 0; i < 10; i++) x.fillRect(FIRE.x + 10 + ((i * 7 + fr) % 36), base + 2 + (i % 2), 2, 1);
-  if (K > 1) { x.fillStyle = '#fff0b0'; for (let i = 0; i < 14; i++) x.fillRect(FIRE.x + 10 + ((i * 11 + fr * 3) % 36) + q, base + 2 + (i % 2) + (i % 3) * q, q * (1 + (i % 2)), q); } /* the coals' glowing cracks */
+  /* the flames: six hand-drawn frames, nine a second and never in a row that reads as a loop; a stoked fire takes the
+     taller ones */
+  const base = FIRE.y + FIRE.h - 10, H = RM(); if (H) { const n = moving ? [0, 3, 1, 4, 2, 5, 1, 3, 0, 4, 5, 2][Math.floor(t * 9) % 12] : 0; lay(x, K, H.fire(n, boost < .2 ? 0 : boost < .65 ? 1 : 2), H.FIRE.x, H.FIRE.y); }
   if (moving) for (let i = 0; i < 4; i++) { const k = ((t * .35 + i * .27) % 1); x.fillStyle = `rgba(255,${180 - k * 80 | 0},80,${(1 - k).toFixed(2)})`; x.fillRect(sn(FIRE.x + 24 + Math.sin(t * 2 + i) * 6), sn(base - 12 - k * 40), K > 1 ? 2 * q : 1, K > 1 ? 2 * q : 1); }
   /* a big beast lying in front of the hearth hides the flames behind it (the light layer is over the beasts' layer) */
   const R1 = home && st.petRect; if (R1 && pl.cv && R1.y < FIRE.y + FIRE.h && R1.x < FIRE.x + FIRE.w && R1.x + R1.w > FIRE.x) { x.save(); x.globalCompositeOperation = 'destination-out'; x.imageSmoothingEnabled = false; x.drawImage(pl.cv, 0, -OY, RW, RH); x.restore(); }
@@ -505,10 +319,10 @@ const drawAt = (x, im, b, s, k, cx, ground, id) => { x.imageSmoothingEnabled = f
 const petPaint = frame => { const cv = pl.cv; if (!cv || !cv.isConnected) return false; const k = Math.max(1, Math.round(cv.width / RW)), x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
   /* the beasts in their baskets, then each basket's front rim over its sleeper */
   for (const { e, im } of pl.beds || []) { const base = e.y + 26, f = im && fitBeast(e.id, im, k, 24, 28); if (f) drawAt(x, im, f.b, f.s, k, e.x + 15, base - 2, e.id);
-    x.save(); x.scale(k, k); x.translate(0, OY); bedRim(fineP(x, A.fineK ? A.fineK(k) : 1), e.x, base); x.restore(); }
+    const H = RM(); if (H) { x.save(); x.scale(k, k); x.translate(0, OY); lay(x, k, H.basketFront(bedOf(e)), e.x - 1, base - 9); x.restore(); } }
   const im = pl.id && pl.im ? (frame && typeof frame === 'object' ? frame : pl.im) : null;
   if (im) { const f = fitBeast(pl.id, pl.im, k, RUG.maxH, RUG.maxW); if (f) drawAt(x, im, f.b, f.s, k, RUG.cx, RUG.ground, im === pl.im ? pl.id : null); }
-  else { x.save(); x.scale(k, k); x.translate(0, OY); catArt(x, typeof frame === 'string' ? frame : 'base'); x.restore(); } /* the house cat (or a companion with no drawing yet, as before) */
+  else { x.save(); x.scale(k, k); x.translate(0, OY); catArt(x, k, typeof frame === 'string' ? frame : 'base'); x.restore(); } /* the house cat (or a companion with no drawing yet, as before) */
   return true; };
 /* the companion's scale on the rug, for tests/real-scale.cjs */
 Q.hearthBeastScale = () => { const k = st.place ? st.place.k : 1, f = pl.id && pl.im ? fitBeast(pl.id, pl.im, k, RUG.maxH, RUG.maxW) : null; return f ? { s: f.s, heroK: HERO_K * k, want: f.r.want, capped: f.r.capped, h: f.b.h * f.s } : null; };

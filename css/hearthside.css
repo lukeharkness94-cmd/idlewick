@@ -3692,6 +3692,31 @@ html.short .magic-workshop{gap:8px}html.short .magic-heading{gap:5px}html.short 
  html.short .tower-cutaway .tw-floor{min-height:48px}
  html.short .tc-focus{gap:10px}html.short .tc-focus h3{font-size:var(--fs-h2)}
  html.short .tc-footer{padding:9px 12px}
+/* the tower drawn (js/hand_places_1.js, 23 Dec 2026): one picture a floor, cropped at its ceiling when the window is short */
+#view .tc-building.drawn{--tc-r:44px;margin:0;border:0!important;border-radius:12px!important;box-shadow:none;overflow:hidden;background:var(--tc-sky)!important;width:100%;max-width:900px;justify-self:end;isolation:isolate}
+.drawn :is(.tc-back,.tc-roof-art,.tc-room-art,.tc-base-art){position:absolute;max-width:none;pointer-events:none;image-rendering:pixelated}
+.drawn .tc-back{right:0;bottom:0;z-index:-1}
+.drawn .tc-roof{position:relative;inset:auto;height:auto;flex:1 1 60px;min-height:34px;background:none;clip-path:none;z-index:1;pointer-events:none}
+.drawn .tc-roof-art{bottom:0;right:calc(var(--tc-r) + 170px - var(--w)/2)}
+.drawn .tc-rooms{flex:0 1 520px;z-index:2}
+#view .drawn .tw-floor,#view .drawn .tw-floor.later{flex:1 1 0;min-height:76px;padding:0;border:0;border-radius:0;background:none;opacity:1}
+#view .drawn .tc-room,#view .drawn .tc-room.selected,#view .drawn .tc-room:hover{padding:0;background:none;overflow:hidden}
+.drawn .tc-room-art{right:var(--tc-r);bottom:0;z-index:-1}
+.drawn .tw-floor.later .tc-room-art{filter:brightness(.5) saturate(.8)}
+#view .drawn .tc-room-label{position:absolute;left:12px;top:50%;translate:0 -50%;padding:6px 10px;border-radius:8px;background:var(--card,#fbfbf9);box-shadow:inset 0 0 0 1px var(--line)}
+#view .drawn .tc-room.selected .tc-room-label{background:var(--nav-on)}
+#view .drawn .tc-room-label b{font-size:var(--fs-label);line-height:var(--lh-tight);white-space:nowrap;color:#23272c}
+#view .drawn .tc-room-label small{color:#454b51;white-space:nowrap}
+#view .drawn .tw-floor.done .tc-room-label b{color:#235c2f}
+.drawn .tc-room-creature,html.short .drawn .tc-room-creature{position:absolute;width:64px;height:64px;right:calc(var(--tc-r) + 308px - var(--stand));bottom:8px}
+html.short .drawn .tc-room-creature img{width:64px!important;height:64px!important}
+.drawn .tw-floor.later .tc-room-creature img{filter:brightness(0)!important;opacity:.62}
+.drawn .tc-room.selected::after{content:"";position:absolute;right:calc(var(--tc-r) + 17px);width:306px;top:3px;bottom:11px;border-radius:6px;box-shadow:inset 0 0 0 3px var(--nav-on);pointer-events:none}
+#view .drawn .tc-room:hover:not(.selected) .tc-room-label{background:#fff}
+#view .drawn .tc-room:focus-visible{outline:none}#view .drawn .tc-room:focus-visible .tc-room-label{outline:2px solid var(--brass-hi);outline-offset:2px}
+.drawn .tc-foundation{position:relative;height:60px;flex:0 1 60px;min-height:36px;padding:0;z-index:1}
+.drawn .tc-base-art{top:0;right:calc(var(--tc-r) - 40px)}
+#view .drawn .tc-foundation span{position:absolute;left:14px;bottom:10px;color:#f4ead0;font:var(--fw-strong) var(--fs-label)/var(--lh-tight) var(--f-body);text-shadow:var(--glyph-ring)}
 html.calm .tc-alive{animation:none;will-change:auto}
 @media(prefers-reduced-motion:reduce){.tc-alive{animation:none!important;will-change:auto}}
 /* Item comparison tooltips share the interface's readable text floor. */
@@ -7816,8 +7841,8 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
 /* The chosen task's panel on windows with the height for it (owner, 12 Dec 2026: "Do the rearrange with the scene
    full-width on top"): the work scene runs across the top of the panel at its own 3x, the name, actions and numbers
    below it on the left and what the work produces on the right. The district stays 720 x 300 in the middle on the
-   ground line; its sides continue as the district mirrored and the frame above it continues the district's own sky
-   (--sky, sampled from its top row by DQ.districtSky), so nothing is redrawn or scaled. The weather layer is as wide
+   ground line; its sides are the district's own two ends (js/skill_backdrops.js, never a mirror) and the frame above it continues the district's own sky
+   (--sky, its commonest colour, DQ.districtSky; --land-t, the whole top row carried up, so a room keeps its ceiling and the yard beside it its sky), so nothing is redrawn or scaled. The weather layer is as wide
    as the frame (js/work_scenes.js). Short windows keep the side-by-side stage. Recipe pages already stack the scene over the task; there it runs the full
    width too. */
 @layer journal{  :root:root:root:root:not(.short) #view>.lr-flow:not(.lr-recipes){flex:1 1 0!important;min-height:0!important}
@@ -7825,11 +7850,11 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
   :root:root:root:root #view .lr-flow .activity-scene canvas.work-sky{width:var(--sky-w,720px)!important;height:var(--sky-h,300px)!important}
   :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:has(>.activity-scene){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(300px,480px) max-content!important;align-content:start!important}
   :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene{grid-column:1/-1!important;grid-row:1!important;align-self:stretch!important;width:auto!important;max-width:none!important;height:auto!important;min-height:300px!important;max-height:none!important;
-    background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),linear-gradient(color-mix(in srgb,var(--sky,#94aa76) 78%,#141a30),var(--sky,#94aa76) 70%)!important;background-size:720px 300px,100% 100%!important;background-position:center bottom,0 0!important;background-repeat:no-repeat!important}
+    background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),var(--land-t,none),linear-gradient(var(--sky,#94aa76),var(--sky,#94aa76))!important;background-size:720px 300px,2160px 100%,100% 100%!important;background-position:center bottom,center 0,0 0!important;background-repeat:no-repeat!important}
   :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::before,
-  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:var(--landscape) 0 0/720px 300px no-repeat;image-rendering:pixelated;transform:scaleX(-1);z-index:-1;pointer-events:none}
-  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::before{right:calc(50% + 360px)}
-  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::after{left:calc(50% + 360px)}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:0 0/720px 300px no-repeat;image-rendering:pixelated;z-index:-1;pointer-events:none}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::before{right:calc(50% + 360px);background-image:var(--land-l,none)!important}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::after{left:calc(50% + 360px);background-image:var(--land-r,none)!important}
   :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-caption{grid-column:1!important;grid-row:2!important}
   :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-under{grid-column:2!important;grid-row:2!important;min-height:0!important;overflow-y:auto!important;align-self:start!important;max-height:100%!important}
   /* nothing produced to show beside it (hunting, thieving, the gauntlet): the task's parts flow down two balanced
@@ -7838,12 +7863,12 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
   :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:not(:has(>.activity-under))>.activity-caption>.activity-detail{display:contents!important}
   :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:not(:has(>.activity-under))>.activity-caption :is(.activity-controls,.activity-detail>*){break-inside:avoid!important;margin:0 0 var(--sp-3)!important}
   :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene{align-self:stretch!important;width:auto!important;max-width:none!important;flex:1 0 300px!important;height:auto!important;min-height:300px!important;max-height:480px!important;
-    background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),linear-gradient(color-mix(in srgb,var(--sky,#94aa76) 78%,#141a30),var(--sky,#94aa76) 70%)!important;background-size:720px 300px,100% 100%!important;background-position:center bottom,0 0!important;background-repeat:no-repeat!important}
+    background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),var(--land-t,none),linear-gradient(var(--sky,#94aa76),var(--sky,#94aa76))!important;background-size:720px 300px,2160px 100%,100% 100%!important;background-position:center bottom,center 0,0 0!important;background-repeat:no-repeat!important}
   :root:root:root:root.short #view .lr-recipes .activity-stage>.activity-scene{flex:none!important;height:300px!important;max-height:300px!important}
   :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::before,
-  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:var(--landscape) 0 0/720px 300px no-repeat;image-rendering:pixelated;transform:scaleX(-1);z-index:-1;pointer-events:none}
-  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::before{right:calc(50% + 360px)}
-  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::after{left:calc(50% + 360px)}}
+  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:0 0/720px 300px no-repeat;image-rendering:pixelated;z-index:-1;pointer-events:none}
+  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::before{right:calc(50% + 360px);background-image:var(--land-l,none)!important}
+  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::after{left:calc(50% + 360px);background-image:var(--land-r,none)!important}}
 
 /* Crafted gear on a skill page shows only what it changes, as chips (owner, 12 Dec 2026: "The items just need to show
    +1 health or something"): flat tinted labels, green gain, red loss, the special effect in brass */
@@ -7922,12 +7947,12 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
     practice yards included (a taller house crops at its roof) */
  :root:root:root #view .activity-stage>.activity-scene:is(.wood,.mine,.fish,.recipe,.cook,.smith,.craft,.saw,.herb,.alch,.thieve,.hunt,.train,.capture,.course,.drill){height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;min-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;max-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;flex:0 0 auto!important}
  /* the practice yard sits outside the left-to-right flow, so its taller frame continues the yard's own sky and its
-    sides the yard mirrored, as the other scenes do (css/shape.css) */
- :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill{background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),linear-gradient(color-mix(in srgb,var(--sky,#94aa76) 78%,#141a30),var(--sky,#94aa76) 70%)!important;background-size:720px 300px,100% 100%!important;background-position:center bottom,0 0!important;background-repeat:no-repeat!important;overflow:hidden!important;isolation:isolate}
+    sides the yard's own two ends, as the other scenes do */
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill{background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),var(--land-t,none),linear-gradient(var(--sky,#94aa76),var(--sky,#94aa76))!important;background-size:720px 300px,2160px 100%,100% 100%!important;background-position:center bottom,center 0,0 0!important;background-repeat:no-repeat!important;overflow:hidden!important;isolation:isolate}
  :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::before,
- :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:var(--landscape) 0 0/720px 300px no-repeat;image-rendering:pixelated;transform:scaleX(-1);z-index:-1;pointer-events:none}
- :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::before{right:calc(50% + 360px)}
- :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::after{left:calc(50% + 360px)}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:0 0/720px 300px no-repeat;image-rendering:pixelated;z-index:-1;pointer-events:none}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::before{right:calc(50% + 360px);background-image:var(--land-l,none)!important}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::after{left:calc(50% + 360px);background-image:var(--land-r,none)!important}
  :root:root:root #view .village-projects{grid-template-columns:minmax(0,1fr) minmax(340px,440px)!important;gap:16px!important}
  :root:root:root .village-scene .site-spot .sm-t{display:inline!important}
  /* 19 Dec 2026: Needs keeps no backing (AGENTS, Village signs); Give and Finish are rounded boxes, not pills, so the

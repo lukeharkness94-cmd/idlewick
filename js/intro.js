@@ -11,12 +11,13 @@
    3 empty   days pass in quick light, rain on the second; people leave one by one with their bundles and the good
              pans, one of them says so, and the town falls into its present, ruined look.
    4 lodging far down the road the hero (the player's look and starter weapon, breathing and blinking: js/personality.js)
-             is in their room (js/hearth.js); a knock, and a letter slides under the door.
+             is in an attic room (js/hand_opening.js); a knock, and a letter slides under the door.
    5 letter  the wax seal breaks and Peg's letter opens on parchment (js/hearth_letters.js's paper, Peg's portrait,
              the hero's name).
    6 road    the walk home, side-on: parallax hills, hedgerow and road in the season, the hero in a real walk cycle
              (js/pixelart.js), past the signpost for Withy Green; holding a key or the pointer walks faster.
-   7 home    the hero walks in to the broken well where Peg is waiting, and they talk in the conversation screen
+   7 home    the hero walks in to the broken well where Peg is waiting; the picture cuts to the two of them side-on on
+             the green (js/hand_opening.js) and they talk in the conversation screen
              (js/story.js, scene opening_home in js/story_data.js), ending on the plain goal and one reply (S.choices).
    8 title   the view pulls back over the town; Idlewick; Begin.
    Everything moves on by itself (about two minutes if you only watch); a click, Space or Enter hurries the beat; Skip
@@ -203,80 +204,87 @@ const pigeonTick = dt => { const pg = R.pigeon; if (!pg || !pg.flying) return; p
 const insetOff = () => { if (R.inset) R.inset.classList.remove('on'); };
 const swingIndex = deg => clamp(Math.round(deg / 13) + 2, 0, 4);
 
-/* ---------- the lodging: the hearth room, borrowed, with the hero standing in it ---------- */
+/* ---------- the lodging: an attic of its own (js/hand_opening.js), with the hero standing in it ---------- */
 function roomShot() {
-  const H0 = DQ.HEARTH_ROOM || { w: 320, h: 280, oy: 40, hero: { x: 140, y: 172 } }, HK = H0.heroK || 1 /* the hero at twice the room's scale, as at home (js/hearth.js) */, shot = addShot('op-room'), world = el('div', 'op-world'), img = new Image(), lights = canvasEl(H0.w, H0.h, 'op-lights');
-  img.className = 'op-scene'; img.alt = ''; img.draggable = false;
-  const fig = el('span', 'fig-stage op-hero'), hero = el('img', 'fig-img'); hero.alt = ''; hero.draggable = false; hero.src = DQ.heroFigureUrl ? DQ.heroFigureUrl(S().look) : ''; fig.appendChild(hero);
-  const env = canvasEl(18, 12, 'op-env');
-  world.append(img, lights, fig, env); shot.appendChild(world);
-  const P = { shot, world, img, lights, lx: lights.getContext('2d'), fig, hero, env, k: 1, tx: 0, ty: 0, t: 0, envAt: null, H0 };
-  P.layout = () => { const { w, h, phone } = R.box, k = P.k = phone ? clamp(Math.floor(h * .8 / H0.h), 1, 3) : Math.max(1, Math.floor(Math.min(w / H0.w, h / 240))), W = H0.w * k, H = H0.h * k;
-    for (const e of [world, img, lights]) size(e, W, H);
-    /* the room, its light, the hero and the envelope at the detail they are shown at */
-    const K = fk(k); if (P.roomK !== K) { P.roomK = K; fit(lights, H0.w, H0.h, K);
-      (DQ.hearthRoomUrl ? DQ.hearthRoomUrl('saltmere', 8.4, 'clear', K) : Promise.resolve('')).then(u => { if (u && P.roomK === K) img.src = u; if (DQ.hearthLightsDraw) DQ.hearthLightsDraw(P.lx, P.t, .1, false); });
-      const hm = fk(HK * k / 3); if (DQ.heroFineUrl && A().FINE) { const u = DQ.heroFineUrl(S().look, 'front', 0, null, hm); if (u) hero.src = u; }
-      const ex = fit(env, 18, 12, K), ea = A().openingEnvelope && A().openingEnvelope('small', false, K); ex.clearRect(0, 0, env.width, env.height); if (ea) ex.drawImage(ea, 0, 0); }
-    for (const [p, v] of Object.entries({ left: H0.hero.x * k + 'px', top: (H0.oy + H0.hero.y - 32 * HK) * k + 'px', width: 24 * HK * k + 'px', height: 32 * HK * k + 'px' })) hero.style.setProperty(p, v, 'important');
-    size(env, 18 * k, 12 * k);
-    /* phones see the door side of the room with the hero in it, so the letter's arrival is in view */
-    P.tx = Math.round(W <= w ? (w - W) / 2 : clamp(w / 2 - (phone ? 98 : H0.hero.x + 12 * HK) * k, w - W, 0)); P.ty = Math.round(H <= h ? (phone ? (h - H) * .3 : (h - H) / 2) : clamp(h / 2 - (H0.oy + 150) * k, h - H, 0)); move(world, P.tx, P.ty); P.placeEnv(); };
-  /* the envelope: under the door at the left, onto the boards by the wall, short of the rug and well above the bottom */
-  const ENV = { from: -20, to: 12, y: H0.oy + 182 };
-  P.placeEnv = () => { const k = P.k, a = P.envAt; if (a == null) { env.style.opacity = '0'; return; } env.style.opacity = '1'; move(env, (ENV.from + (ENV.to - ENV.from) * smooth(a)) * k, ENV.y * k); };
-  P.envScreen = () => [P.tx + (ENV.to + 9) * P.k, P.ty + ENV.y * P.k];
-  P.update = dt => { P.t += dt; if (DQ.hearthLightsDraw) DQ.hearthLightsDraw(P.lx, P.t, .1, !R.still); };
+  const art = A().openingRoom && A().openingRoom(), at = art ? art.at : { w: 760, h: 430, hero: { x: 336, y: 352 }, env: { from: [150, 291], to: [163, 319], floor: 302 }, knock: [147, 172] };
+  const shot = addShot('op-room'), world = el('div', 'op-world'), room = art ? art.canvas : canvasEl(at.w, at.h);
+  room.className = 'op-scene'; room.setAttribute('aria-hidden', 'true');
+  const fig = el('span', 'fig-stage op-hero'), hero = el('img', 'fig-img'); hero.alt = ''; hero.draggable = false; hero.src = (DQ.heroFineUrl && DQ.heroFineUrl(S().look, 'front')) || (DQ.heroFigureUrl ? DQ.heroFigureUrl(S().look) : ''); fig.appendChild(hero);
+  const env = canvasEl(18, 12, 'op-env'), ea = A().openingEnvelope && A().openingEnvelope('small', false, 1); if (ea) env.getContext('2d').drawImage(ea, 0, 0);
+  world.append(room, fig, env); shot.appendChild(world);
+  const P = { shot, world, hero, env, at, k: 1, tx: 0, ty: 0, envAt: null };
+  /* one art pixel of the room, of the hero and of the letter are the same size: the smallest whole scale that fills the
+     window, looking at the middle of the room (the door, the hero, the stove and the foot of the bed) */
+  P.layout = () => { const { w, h } = R.box, k = P.k = Math.max(1, Math.ceil(Math.max(w / at.w, h / at.h) - .02)), W = at.w * k, H = at.h * k;
+    for (const e of [world, room]) size(e, W, H); size(env, 18 * k, 12 * k);
+    for (const [p, v] of Object.entries({ left: at.hero.x * k + 'px', top: (at.hero.y - 96) * k + 'px', width: 72 * k + 'px', height: 96 * k + 'px' })) hero.style.setProperty(p, v, 'important');
+    P.tx = Math.round(W <= w ? (w - W) / 2 : clamp(w / 2 - 380 * k, w - W, 0)); P.ty = Math.round(H <= h ? (h - H) / 2 : clamp(h / 2 - 226 * k, h - H, 0)); move(world, P.tx, P.ty); P.placeEnv(); };
+  /* the letter comes out from under the door: what is still behind the sill is cut off */
+  P.placeEnv = () => { const k = P.k, a = P.envAt, E = at.env; if (a == null) { env.style.opacity = '0'; return; } env.style.opacity = '1'; const t = smooth(a), x = Math.round(E.from[0] + (E.to[0] - E.from[0]) * t), y = Math.round(E.from[1] + (E.to[1] - E.from[1]) * t);
+    env.style.clipPath = `inset(${clamp(E.floor - y, 0, 12) * k}px 0 0 0)`; move(env, x * k, y * k); };
+  P.screen = (x, y) => [P.tx + x * P.k, P.ty + y * P.k];
+  P.envScreen = () => P.screen(at.env.to[0] + 9, at.env.to[1]);
+  P.update = () => {};
   P.remove = () => { R.shots.delete(P); dropShot(shot); };
   R.shots.add(P); P.layout(); return P;
 }
 
 /* ---------- the road home, side-on, in layers ---------- */
+/* a layer of the walk on its own canvas: as many copies of its seamless strip as the window needs, and one more */
+const strip = (cls, art, w, u) => { const n = Math.ceil(w / (art.width * u)) + 1, c = canvasEl(art.width * n, art.height, 'op-layer ' + cls), x = c.getContext('2d'); for (let i = 0; i < n; i++) x.drawImage(art, i * art.width, 0); size(c, c.width * u, c.height * u); c.top = art.top || 0; c.per = art.width * u; return c; };
+/* the hero's own pixel on a window: the smallest whole scale at which the land fills it */
+const landScale = (minW = 0) => Math.max(1, Math.ceil(Math.max(R.box.h / 640, minW ? R.box.w / minW : 0) - .02));
 function roadShot() {
-  const RD = A().OPENING_ROAD || { w: 320, h: 180, ground: 160 }, season = DQ.season ? DQ.season() : 'autumn', L = A().openingRoad ? A().openingRoad(TOWN, season) : null;
-  const shot = addShot('op-road'), layers = {};
-  /* each layer is two copies of its seamless strip side by side; sliding it left by up to one copy always covers the
-     screen, since the strip at its whole-number scale is at least as wide as the screen */
-  for (const [name, f] of [['sky', .03], ['far', .14], ['mid', .5], ['near', 1]]) { const c = canvasEl(RD.w * 2, RD.h, 'op-layer op-' + name); if (L) for (let i = 0; i < 2; i++) c.getContext('2d').drawImage(L[name], i * RD.w, 0); shot.appendChild(c); layers[name] = { c, f }; }
-  /* the layers, the signpost and the falling leaves at the road's own scale (one art pixel per design px) */
-  const paintRoad = k => { const K = fk(k); if (Rd.fineK === K) return; Rd.fineK = K; const LL = A().openingRoad ? A().openingRoad(TOWN, season, K) : null;
-    for (const [name, { c }] of Object.entries(layers)) { const x = fit(c, RD.w * 2, RD.h, K); x.clearRect(0, 0, c.width, c.height); if (LL) for (let i = 0; i < 2; i++) x.drawImage(LL[name], i * RD.w * K, 0); }
-    const sx = fit(sc, 36, 46, K), spk = A().openingSignpost && A().openingSignpost(K); sx.clearRect(0, 0, sc.width, sc.height); if (spk) sx.drawImage(spk, 0, 0); fit(fx, RD.w, RD.h, K).setTransform(K, 0, 0, K, 0, 0); };
-  const tint = el('div', 'op-roadtint'), fx = canvasEl(RD.w, RD.h, 'op-fx'), shadow = el('i', 'op-shadow'), hero = el('img', 'op-walker'), sign = el('div', 'op-sign'), sc = canvasEl(36, 46, 'op-signcv'), name = el('b', 'op-signname', 'Withy Green');
-  hero.alt = ''; hero.draggable = false; const sp = A().openingSignpost && A().openingSignpost(); if (sp) sc.getContext('2d').drawImage(sp, 0, 0); sign.append(name, sc);
-  const hint = el('small', 'op-hint', R.box.phone ? 'Hold the screen to walk faster' : 'Hold Space or the mouse button to walk faster');
+  const RD = A().OPENING_ROAD || { foot: 580, height: 640 }, season = DQ.season ? DQ.season() : 'autumn', L = A().openingRoad ? A().openingRoad(TOWN, season) : null;
+  const shot = addShot('op-road'), SPEED = { sky: .03, far: .14, mid: .5, near: 1 };
+  const tint = el('div', 'op-roadtint'), fx = canvasEl(1, 1, 'op-fx'), shadow = el('i', 'op-shadow'), hero = el('img', 'op-walker'), sign = el('div', 'op-sign'), sc = canvasEl(108, 138, 'op-signcv'), name = el('b', 'op-signname', 'Withy Green');
+  hero.alt = ''; hero.draggable = false; const sp = A().openingSignpost && A().openingSignpost(3); if (sp) sc.getContext('2d').drawImage(sp, 0, 0); sign.append(name, sc);
+  const hint = el('small', 'op-hint', 'Hold Space or the mouse button to walk faster');
   shot.append(sign, tint, shadow, hero, fx, hint); /* the light of the hour falls on the scenery and the signpost, not on the hero */
-  /* the walk cycle at the detail it is shown at: the 72 x 96 drawing at u times its detail when shown at u x (js/pixel_hero_fine.js) */
-  const walkFrames = u => [0, 1, 2, 3].map(i => u > 1 && DQ.heroFineUrl && A().FINE ? DQ.heroFineUrl(S().look, 'walk', i, null, u) : DQ.heroWalkUrl ? DQ.heroWalkUrl(S().look, i) : (DQ.heroFigureUrl ? DQ.heroFigureUrl(S().look) : ''));
-  const frames = walkFrames(1);
+  const frames = [0, 1, 2, 3].map(i => (DQ.heroWalkUrl ? DQ.heroWalkUrl(S().look, i) : DQ.heroFigureUrl ? DQ.heroFigureUrl(S().look) : ''));
   frames.forEach(u => { const im = new Image(); im.src = u; });
-  const Rd = { shot, layers, tint, fx, fxx: fx.getContext('2d'), hero, shadow, sign, name, hint, frames, k: 1, baseX: 0, ty: 0, dist: 0, frame: -1, end: R.opts.arrival ? 144 : 420, signX: 0, hx: 0, season, leaves: [], tintKey: '' };
-  for (let i = 0; i < 26; i++) Rd.leaves.push({ x: Math.random() * RD.w, y: Math.random() * RD.h, s: 8 + Math.random() * 10, p: Math.random() * 6.28 });
-  Rd.layout = () => { const { w, h, phone } = R.box, k = Rd.k = phone ? Math.max(clamp(Math.floor(h * .66 / RD.h), 1, 4), Math.ceil(w / RD.w)) :Math.max(1, Math.ceil(Math.max(w / RD.w, h / RD.h) - .02)), W = RD.w * k, H = RD.h * k;
-    Rd.baseX = Math.round((w - W) / 2); Rd.ty = Math.round(phone ? Math.max(0, (h - H) * .3) : h - H); paintRoad(k);
-    for (const { c } of Object.values(layers)) { size(c, W * 2, H); c.style.left = Rd.baseX + 'px'; c.style.top = Rd.ty + 'px'; }
-    for (const e of [tint, fx]) { size(e, W, H); e.style.left = Rd.baseX + 'px'; e.style.top = Rd.ty + 'px'; }
-    /* the hero is the hand-drawn 72 x 96 figure at a whole 1x or 2x (one art pixel = u page px), feet on the road's
-       ground line and centred where the 24 x 32 walker stood; the road's own scale k need not be a multiple of three */
-    const u = A().FINE ? Math.max(1, Math.round(k / 3)) : 0, hw = u ? 72 * u : 24 * k, hh = u ? 96 * u : 32 * k;
-    if (u && Rd.walkU !== u) { Rd.walkU = u; Rd.frames = walkFrames(u); Rd.frames.forEach(v => { const im = new Image(); im.src = v; }); Rd.frame = -1; }
-    size(hero, hw, hh); const hxs = Math.round(w * (phone ? .42 : .4) - 12 * k); hero.style.left = Math.round(hxs + (24 * k - hw) / 2) + 'px'; hero.style.top = (Rd.ty + RD.ground * k - hh) + 'px';
-    size(shadow, 16 * k, 3 * k); shadow.style.left = (hxs + 4 * k) + 'px'; shadow.style.top = (Rd.ty + (RD.ground - 2) * k) + 'px';
-    size(sc, 36 * k, 46 * k); sign.style.top = (Rd.ty + (151 - 46) * k) + 'px';
-    Rd.hx = (hxs + 12 * k - Rd.baseX) / k; if (!Rd.signX) Rd.signX = Rd.hx + (R.opts.arrival ? 114 : 300); Rd.place(); };
-  Rd.place = () => { const k = Rd.k, W = RD.w * k;
-    for (const { c, f } of Object.values(layers)) { const off = ((Rd.dist * f * k) % W + W) % W; c.style.transform = `translate3d(${-Math.round(off)}px,0,0)`; }
-    move(sign, Rd.baseX + (Rd.signX - Rd.dist - 18) * k, 0);
+  /* distances are in steps of three art pixels (k page px); u is one art pixel, the hero's and the land's alike */
+  const Rd = { shot, layers: {}, tint, fx, fxx: fx.getContext('2d'), hero, shadow, sign, name, hint, frames, u: 1, k: 3, ty: 0, dist: 0, frame: -1, end: R.opts.arrival ? 144 : 420, signX: 0, hx: 0, season, leaves: [], tintKey: '' };
+  for (let i = 0; i < 26; i++) Rd.leaves.push({ x: Math.random(), y: Math.random(), s: 24 + Math.random() * 30, p: Math.random() * 6.28 });
+  Rd.layout = () => { const { w, h } = R.box, u = Rd.u = landScale(), k = Rd.k = 3 * u; Rd.ty = h - RD.height * u;
+    for (const c of Object.values(Rd.layers)) c.remove(); Rd.layers = {};
+    if (L) for (const n of ['sky', 'far', 'mid', 'near']) { const c = Rd.layers[n] = strip('op-' + n, L[n], w, u); c.style.top = Rd.ty + c.top * u + 'px'; shot.insertBefore(c, sign); }
+    size(tint, w, h); fx.width = Math.ceil(w / u); fx.height = Math.ceil(h / u); size(fx, fx.width * u, fx.height * u);
+    size(hero, 72 * u, 96 * u); const hx = Math.round(w * .42), foot = Rd.ty + RD.foot * u; hero.style.left = hx - 36 * u + 'px'; hero.style.top = foot - 96 * u + 'px';
+    size(shadow, 48 * u, 9 * u); shadow.style.left = hx - 24 * u + 'px'; shadow.style.top = foot - 6 * u + 'px';
+    size(sc, 108 * u, 138 * u); sign.style.top = foot - 165 * u + 'px';
+    Rd.hx = hx / k; if (!Rd.signX) Rd.signX = Rd.hx + (R.opts.arrival ? 114 : 300); Rd.place(); };
+  Rd.place = () => { const k = Rd.k;
+    for (const [n, c] of Object.entries(Rd.layers)) c.style.transform = `translate3d(${-Math.round((Rd.dist * SPEED[n] * k) % c.per)}px,0,0)`;
+    move(sign, (Rd.signX - Rd.dist - 18) * k, 0);
     const f = Math.floor(Rd.dist / 7) % 4; if (f !== Rd.frame) { if (!R.still && (f === 0 || f === 2) && Rd.frame >= 0) DQ.sfx && DQ.sfx('step'); Rd.frame = f; hero.src = Rd.frames[f]; }
     const hr = 9 + 8 * clamp(Rd.dist / Rd.end, 0, 1), tc = DQ.townTint ? DQ.townTint(hr) : [255, 255, 255], key = tc.join(','); if (key !== Rd.tintKey) { Rd.tintKey = key; tint.style.backgroundColor = `rgb(${key})`; } };
+  /* what comes down in the season: a leaf folded along its middle, a flake or a petal, in the land's own pixels */
   Rd.update = dt => { const sp = 28 * (R.holding || R.hurried ? 3 : 1); Rd.dist += sp * dt; Rd.place();
-    const x = Rd.fxx, s = Rd.season, q = 1 / (Rd.fineK || 1); x.clearRect(0, 0, RD.w, RD.h); if (s === 'summer') return;
-    const col = s === 'autumn' ? ['#d8782a', '#c8482a', '#e8b040'] : s === 'winter' ? ['#f4f8fc', '#ffffff', '#e8eef6'] : ['#f4c4d0', '#ffffff', '#f8dce4'];
-    Rd.leaves.forEach((l, i) => { l.y += l.s * dt * (s === 'winter' ? .8 : 1); l.x += (Math.sin(R.clock * 1.2 + l.p) * 8 - sp * .6) * dt; if (l.y > RD.h) { l.y = -2; l.x = Math.random() * RD.w; } if (l.x < -4) l.x += RD.w + 8;
-      x.fillStyle = col[i % 3]; const lx = Math.round(l.x / q) * q, ly = Math.round(l.y / q) * q; x.fillRect(lx, ly, s === 'winter' ? 1 : 2, 1);
-      if (q < 1) { x.fillStyle = s === 'winter' ? '#ffffff' : '#5a3418'; x.fillRect(lx, ly + 1 - q, s === 'winter' ? q : 2, q); } }); }; /* a leaf's shaded edge or a flake's sparkle on the fine grid */
+    const x = Rd.fxx, s = Rd.season, W = fx.width, H = fx.height; x.clearRect(0, 0, W, H); if (s === 'summer') return;
+    const col = s === 'autumn' ? [['#c9792f', '#8a4a26'], ['#a8483a', '#6d2c2a'], ['#d9ab48', '#94702c']] : s === 'winter' ? [['#ffffff', '#dfe7ea']] : [['#f0ccd2', '#cf9fae'], ['#fbf4ea', '#d8cbb8']];
+    Rd.leaves.forEach((l, i) => { l.y += l.s * dt * (s === 'winter' ? .8 : 1) / H; l.x += (Math.sin(R.clock * 1.2 + l.p) * 24 - sp * 1.8) * dt / W; if (l.y > 1) { l.y = -.02; l.x = Math.random(); } if (l.x < -.02) l.x += 1.04;
+      const [a, b] = col[i % col.length], X = Math.round(l.x * W), Y = Math.round(l.y * H), t = Math.floor(R.clock * 3 + l.p) % 2; x.fillStyle = a;
+      if (s === 'autumn') { x.fillRect(X, Y, 5, 2); x.fillRect(X + 1, Y - 1, 3, 1); x.fillStyle = b; x.fillRect(X + (t ? 1 : 0), Y + 1, 4, 1); x.fillRect(X + (t ? 5 : -1), Y + 1, 1, 1); } else if (s === 'winter') { x.fillRect(X, Y, 2, 2); if (i % 3) x.fillRect(X - 1, Y, 1, 1); } else { x.fillRect(X, Y, 3, 2); x.fillStyle = b; x.fillRect(X + (t ? 1 : 0), Y + 1, 2, 1); } }); };
   Rd.remove = () => { R.shots.delete(Rd); dropShot(shot); };
   R.shots.add(Rd); Rd.layout(); return Rd;
+}
+
+/* ---------- the green at the end of it: the hero and Peg either side of the broken well, side-on, while they talk ---------- */
+function wellShot() {
+  const season = DQ.season ? DQ.season() : 'autumn', well = A().openingWell && A().openingWell(season), L = A().openingRoad && A().openingRoad(TOWN, season), pegs = A().openingPeg ? { mug: A().openingPeg('mug'), wave: A().openingPeg('wave') } : {}; if (!well || !L || !pegs.mug) return null;
+  const shot = addShot('op-well'), tint = el('div', 'op-roadtint'), hero = el('img', 'op-walker'), peg = canvasEl(72, 96, 'op-walker op-peg'), land = el('div', 'op-layers'); hero.alt = ''; hero.draggable = false;
+  hero.src = (DQ.heroFineUrl && DQ.heroFineUrl(S().look, 'side')) || (DQ.heroWalkUrl ? DQ.heroWalkUrl(S().look, 0) : ''); well.className = 'op-layer op-green'; well.setAttribute('aria-hidden', 'true');
+  const W = { shot, pose: '', t: 0 }, shadows = [0, 0].map(() => el('i', 'op-shadow')); shot.append(land, tint, ...shadows, hero, peg);
+  W.set = pose => { if (pose === W.pose) return; W.pose = pose; const x = peg.getContext('2d'); x.clearRect(0, 0, 72, 96); x.drawImage(pegs[pose] || pegs.mug, 0, 0); };
+  /* the two of them stand clear of the conversation, which has the bottom of the window */
+  W.layout = () => { const { w, h } = R.box, u = landScale(1600), foot = Math.round(Math.max(h * .6, h - 220 * u)), ty = foot - 580 * u, mid = Math.round(w / 2); land.textContent = '';
+    for (const [n, off] of [['sky', 30], ['far', 420], ['mid', 620]]) { const c = strip('op-' + n, L[n], w + off * u, u); c.style.top = ty + c.top * u + 'px'; c.style.left = -off * u + 'px'; land.appendChild(c); }
+    size(well, 1600 * u, 800 * u); well.style.left = mid - 800 * u + 'px'; well.style.top = ty + 'px'; land.appendChild(well); size(tint, w, h); const tc = DQ.townTint ? DQ.townTint(17) : [255, 255, 255]; tint.style.backgroundColor = `rgb(${tc.join(',')})`;
+    [[hero, -128, 0], [peg, 116, 1]].forEach(([e, x, i]) => { size(e, 72 * u, 96 * u); e.style.left = mid + x * u + 'px'; e.style.top = foot - 96 * u + 'px'; size(shadows[i], 46 * u, 8 * u); shadows[i].style.left = mid + (x + 13) * u + 'px'; shadows[i].style.top = foot - 5 * u + 'px'; }); };
+  W.update = dt => { W.t += dt; W.set(!R.still && W.t > .25 && W.t < 1.9 ? 'wave' : 'mug'); };
+  W.remove = () => { R.shots.delete(W); dropShot(shot); };
+  R.shots.add(W); W.set('mug'); W.layout(); return W;
 }
 
 /* ---------- the beats ----------
@@ -315,7 +323,7 @@ const BEATS = [
     update() { R.hour = 6.5 + R.bt / 3.4 * 24; R.weather = R.bt > 3.4 && R.bt < 6.6 ? 'rain' : 'clear'; } },
   { id: 'lodging', len: 9.5, enter() { DQ.musicDim && DQ.musicDim(.75); R.weather = 'clear'; if (R.town) { R.town.remove(); R.town = null; } insetOff(); say(null); R.room = roomShot(); },
     cues: [[.5, () => say(WORDS.far, 'top'), 1], [1.6, () => { const P = DQ.personality; if (P && !R.still) { const now = performance.now(); P.force = 'yawn'; P.idleSince = Math.min(P.idleSince, now - P.IDLE_MS - 1); P.nextFidget = 0; P.tick && P.tick(); } }],
-      [3.6, () => { DQ.storyKnock && DQ.storyKnock(); const P = R.room; bubble(WORDS.knock, () => [P.tx + 14 * P.k, P.ty + (P.H0.oy + 150) * P.k], 2); }, 1],
+      [3.6, () => { DQ.storyKnock && DQ.storyKnock(); const P = R.room; bubble(WORDS.knock, () => P.screen(...P.at.knock), 2); }, 1],
       [4.6, () => { R.envFrom = R.bt; if (R.still && R.room) { R.room.envAt = 1; R.room.placeEnv(); } }],
       [6.2, () => { R.room.envAt = 1; R.room.placeEnv(); openPrompt(); }, 1]],
     update(dt) { if (R.room) { R.room.update(dt); if (R.envFrom != null && R.room.envAt !== 1) { R.room.envAt = clamp((R.bt - R.envFrom) / 1.3, 0, 1); R.room.placeEnv(); } } },
@@ -339,9 +347,9 @@ const BEATS = [
       R.town = townShot({ scene: nowScene, belfry: 'rope', view: 'wide', anchorY: R.box.phone ? .27 : .36, cast: cast.concat([R.wren, R.hero]), focus: [320, 244] }); say(WORDS.home); if (R.still) setTimeout(() => meet(), 1200); },
     cues: [[1.4, () => { const T = R.town; if (T) T.view('close', [R.still ? 334 : clamp(R.hero.x + 60, 0, 640), 240]); }], [9, () => { if (R.met == null && R.hero) { R.hero.x = 322; R.hero.goal = null; R.hero.rest = 1e9; meet(); } }]],
     hurry() { if (R.met == null && R.hero) { R.hero.x = 322; R.hero.goal = null; R.hero.rest = 1e9; R.hero.face = 1; meet(); } return true; },
-    update(dt) { const T = R.town; if (!T) return; if (R.hero && T.mode === 'close') T.want = { x: R.met != null ? 334 : clamp(R.hero.x + 60, 0, 640), y: 240 }; T.update(dt); /* the camera walks in with the hero, then settles on the two of them */
+    update(dt) { if (R.well) return R.well.update(dt); const T = R.town; if (!T) return; if (R.hero && T.mode === 'close') T.want = { x: R.met != null ? 334 : clamp(R.hero.x + 60, 0, 640), y: 240 }; T.update(dt); /* the camera walks in with the hero, then settles on the two of them */
       if (R.wren && R.hero && R.met == null) R.wren.pose = R.hero.x > 240 && Math.floor(R.clock * 2.5) % 2 ? 'cheer' : null; },
-    leave() { if (R.wren) R.wren.pose = null; } },
+    leave() { if (R.wren) R.wren.pose = null; if (R.well) { R.well.remove(); R.well = null; } } },
   { id: 'title', len: null, enter() { R.wait = true; say(null); const old = R.town; R.town = townShot({ scene: nowScene, belfry: 'rope', view: 'far', cast: old ? old.people() : [], focus: [320, 230] }); R.town.want = { x: 320, y: 150 }; if (old) old.remove(); showTitle(); },
     cues: [], hurry() { return true; }, update(dt) { if (R.town) R.town.update(dt * .35); } }
 ];
@@ -350,8 +358,7 @@ BEATS.forEach(b => { b.cues = b.cues || []; });
 /* the lodging's letter: a button by the envelope, and the letter itself */
 const openPrompt = () => { if (R.prompt || !R.room) return; const b = el('button', 'btn primary op-open'), [x, y] = R.room.envScreen();
   b.type = 'button'; b.dataset.op = 'open'; b.innerHTML = `${DQ.ico ? DQ.ico('quest') : ''}<span>Open Peg’s letter</span>`; R.el.appendChild(b);
-  /* beside the envelope on the boards, between the bookshelf and the hearth, clear of the rug and the cat; on a phone,
-     where the room is drawn smaller, just above it against the bookshelf */
+  /* beside the letter on the boards */
   const k = R.room.k, bw = b.offsetWidth, bh = b.offsetHeight;
   if (R.box.phone) { b.style.left = Math.round(clamp(x, bw / 2 + 10, R.box.w - bw / 2 - 10)) + 'px'; b.style.top = Math.round(clamp(y - bh - 10, 10, R.box.h - bh - 10)) + 'px'; }
   else { b.style.translate = '0 0'; b.style.left = Math.round(Math.min(x + 9 * k + 12, R.box.w - bw - 10)) + 'px'; b.style.top = Math.round(y + 6 * k - bh / 2) + 'px'; }
@@ -370,7 +377,7 @@ const letterHtml = (name = '') => {
 DQ.paintLetterSeal = (root, kB = 3) => { if (!root) return; const K = fk(kB);
   root.querySelectorAll('canvas[data-seal]').forEach(c => { const side = c.dataset.seal, a = A().openingSealHalf && A().openingSealHalf(side, K); if (!a) return; fit(c, 7, 12, K).drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); }); };
 DQ.wrenLetterHtml = letterHtml;
-const openLetter = () => { const name = (S().name || '').trim(), /* before the hero has a name she writes "Hello, pet." */ box = el('div', 'op-letterbox'), kB = R.box.phone ? 4 : clamp(Math.floor(R.box.h / 180), 4, 6);
+const openLetter = () => { const name = (S().name || '').trim(), /* before the hero has a name she writes "Hello, pet." */ box = el('div', 'op-letterbox'), kB = R.box.h < 820 ? 3 : 6; /* the drawing is three art pixels to one of these */
   const K = fk(kB), env = canvasEl(48, 46, 'op-bigenv'), draw = open => { const x = fit(env, 48, 46, K); x.clearRect(0, 0, env.width, env.height); const a = A().openingEnvelope && A().openingEnvelope('big', open, K); if (a) x.drawImage(a, 0, open ? 0 : 14 * K); };
   draw(false); size(env, 48 * kB, 46 * kB); R.drawEnv = draw;
   const halves = ['l', 'r'].map(s => { const c = canvasEl(7, 12, 'op-seal op-seal-' + s), a = A().openingSealHalf && A().openingSealHalf(s, K); if (a) fit(c, 7, 12, K).drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); c.style.left = `calc(50% + ${(s === 'l' ? 17 : 24) * kB - 24 * kB}px)`; c.style.top = `calc(50% + ${(14 + 9) * kB - 23 * kB}px)`; return c; });
@@ -389,7 +396,8 @@ const crackSeal = () => { if (!R.letterBox || R.still) return; DQ.sfx && DQ.sfx(
 const showLine = i => { const p = R.paper && R.paper.querySelector(`.op-l[data-i="${i}"]`); if (p) p.classList.add('on'); };
 
 /* home: they meet at the well, and talk */
-const meet = () => { if (!R || R.met != null) return; R.met = R.clock; if (R.hero) { R.hero.face = 1; R.hero.rest = 1e9; } if (R.wren) { R.wren.pose = null; R.wren.face = -1; } };
+/* ...and the picture cuts to the green, side-on, with the two of them at the hero's own size */
+const meet = () => { if (!R || R.met != null) return; R.met = R.clock; say(null); R.well = wellShot(); if (R.hero) { R.hero.face = 1; R.hero.rest = 1e9; } if (R.wren) { R.wren.pose = null; R.wren.face = -1; } };
 const talk = () => { if (R.talked) return; R.talked = true; R.wait = true; say(null);
   const ok = DQ.openStory && DQ.openStory('opening_home', { cls: R.opts.arrival ? 'op-talk op-arrival' : 'op-talk', onDone: () => { if (R && !R.ended && R.beat && R.beat.id === 'home') R.next(); } });
   if (!ok) { R.wait = false; R.next(); } };
@@ -462,7 +470,7 @@ DQ.playIntro = (opts = {}) => {
   document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKeyUp, true); addEventListener('resize', onResize);
   /* draw the pictures it needs ahead of time, a few at once, so no beat waits on a painter */
   { const box = R.box, base = box.phone ? clamp(Math.floor((box.h * .86) / 360), 2, 3) : Math.max(1, Math.ceil(Math.max(box.w / 640, box.h / 360) - .02)), wide = fk(base), close = fk(Math.min(8, base * 2)), far = fk(Math.max(1, base - 1));
-    const jobs = opts.arrival ? [() => nowScene(wide), () => nowScene(close), () => nowScene(far)] : [() => pastScene(close), () => ruinScene(wide), () => A().openingRoad && A().openingRoad(TOWN, DQ.season ? DQ.season() : 'autumn'), () => nowScene(wide), () => nowScene(close), () => nowScene(far)];
+    const jobs = opts.arrival ? [() => A().openingWell && A().openingWell(DQ.season ? DQ.season() : 'autumn'), () => nowScene(wide), () => nowScene(close), () => nowScene(far)] : [() => pastScene(close), () => ruinScene(wide), () => A().openingRoad && A().openingRoad(TOWN, DQ.season ? DQ.season() : 'autumn'), () => A().openingRoom && A().openingRoom(), () => A().openingWell && A().openingWell(DQ.season ? DQ.season() : 'autumn'), () => nowScene(wide), () => nowScene(close), () => nowScene(far)];
     const run = () => { const job = jobs.shift(); if (!job || !R) return; try { job(); } catch (e) { console.error('opening', e); } setTimeout(run, 30); }; setTimeout(run, 0); } /* one at a time, so the beats keep moving */
   R.next(); DQ.frame.add(R.frameFn);
 };

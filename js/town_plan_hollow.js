@@ -58,11 +58,10 @@ for (let x = 14; x < 630; x += 30) { if (Math.abs(x - 320) < 20 || (x > 200 && x
 A.TOWN_PLANS.hollow = {
   bands: [{ k: 'grass', y0: 0, col: '#2e2636' }, { k: 'flags2', y0: 120, y1: 360, col: '#3e3848' }, { k: 'flags2', y0: 146, y1: 168, col: '#4a4456' }, { k: 'flags2', y0: 266, y1: 286, col: '#4a4456' },
     { k: 'flags2', x0: 310, y0: 168, x1: 330, y1: 266, col: '#4a4456' }, { k: 'court', x0: 34, y0: 194, x1: 226, y1: 250 }, { k: 'court', x0: 420, y0: 194, x1: 612, y1: 250 }],
-  rows: [{ t: 'shell', base: 340, x0: 360, x1: 470, w: [28, 34], space: [10, 20] }],
   plots: [{ t: 'palace', x: 8, base: 128, w: 196, lit: true }, { t: 'palace', x: 440, base: 128, w: 192, v: 3, lit: true }, { t: 'hinn', x: 290, base: 336, w: 50 },
-    { t: 'ruintower', x: 570, base: 340, w: 28 }, { t: 'ruintower', x: 520, base: 246, w: 26 }, { t: 'shell', x: 100, base: 338, w: 32, v: 1 }],
+    { t: 'ruintower', x: 520, base: 246, w: 26 }],
   props: [{ t: 'columns', at: COLS }, { t: 'statue', x: 120, y: 236 }, { t: 'graves', at: [[14, 340, 1], [28, 336, 0], [44, 342, 1], [60, 338, 0], [16, 356, 0], [34, 358, 1], [52, 354, 0], [70, 356, 1]] },
-    { t: 'trees', kind: 'dead', at: [[20, 60, 1], [150, 40, 0], [400, 36, 0], [560, 58, 1], [600, 24, 0], [88, 356, 0], [520, 356, 1]] }, { t: 'stumps', at: [[200, 340], [610, 300]] }],
+    { t: 'trees', kind: 'dead', at: [[20, 60, 1], [150, 40, 0], [400, 36, 0], [560, 58, 1], [600, 24, 0], [88, 356, 0], [520, 356, 1]] }, { t: 'stumps', at: [[200, 340], [256, 354]] }],
   landmark: { kind: 'castle', x: 255, base: 126 },
   sites: { hollow_throne: [210, 88], hollow_archive: [400, 88], refuge: [254, 190], hollow_watch: [362, 194], hollow_camp: [156, 292], hollow_garden: [44, 290] }, spare: [[500, 290]],
   house: { x: 480, base: 340, w: 34, look: { style: 'shell', w: 34, v: 2 } },

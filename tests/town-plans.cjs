@@ -3,12 +3,11 @@
    drawn from its own plan; the old shared painter is gone.
    1 the plans: each town's six sites stand inside the picture, low enough for their signs, clear of each other,
      the house, the bell post, the stairs and every walk; the house is clear of the town's clear ground and bell
-   2 each plan builds in its own kinds of building (no cottages), with its own landmark: Withy Green's thatched
-     cottages, bakery, smithy, mill and church; Mossbarrow's jettied houses, inn and seed merchant by the windmill;
-     Saltmere's terraces, fish market, chandler, tavern and net sheds; Cold Edge's rock homes, great forge, brewhouse
-     and mine mouth; Mucklefen's stilt huts, smokehouse, apothecary and the witch's tower; Smeltham's barracks, towers,
-     forge hall and armoury under the citadel; Highstairs' halls and tea house by the monastery; the Hollow's palace
-     wings, empty townhouses, one inn and a fallen tower under the castle
+   2 each plan keeps its trade's one-off buildings and its own landmark, and its streets are ordinary buildings of many
+     kinds (owner, 22 Dec 2026: no town of one house painted again and again; js/town_homes_<town>.js): at least six
+     kinds a town (it was one or two), nothing next door to its own kind, no two of a kind that look alike when drawn at
+     the same width, no kind more than four times, and none standing on or in front of a site, the house, the bell, a
+     lamp's foot, the stairs, a walk or the clear ground, nor over another building
    3 Withy Green keeps the bones the opening plays on (js/intro.js): two walks on rows 162 and 244, the bell post at
      270,166, the house plot and every site where it always stood
    4 on the Village page the walkers keep to the town's walks and move; town life has the town's own animals; the
@@ -47,13 +46,29 @@ const { chromium } = require('playwright');
           walks.forEach((pl, j) => { if (onWalk(pl, bell)) clash.push('bell/walk' + j); });
           A.townClear(t).forEach((r, i) => { if (hit(house, r)) clash.push('house/clear' + i); });
           if (hit(house, bell)) clash.push('house/bell');
-          const kinds = new Set((P.rows || []).map(r => r.t).concat((P.plots || []).map(o => o.t), [P.house.look.style]));
-          out[t] = { plan: true, clash, kinds: [...kinds].sort(), arch: [...kinds].every(k => A.TOWN_ART.arch[k]), landmark: P.landmark.kind, metaPaths: JSON.stringify(m.paths) === JSON.stringify(walks),
+          const kinds = new Set((P.plots || []).map(o => o.t).concat([P.house.look.style])), H = P.homes || [], foot = o => [o.x, o.base - 4, o.w, 4], hitBy = [];
+          /* what a home covers is what is drawn before it: anything with its feet higher up the picture */
+          const sheet = (o, w) => A.atScale(2, () => { const q = A.TOWN_ART.arch[o.t](Object.assign({ v: 0 }, o, { w, lit: true })), c = document.createElement('canvas'); c.width = 260; c.height = 200; c.getContext('2d').drawImage(q.c, 0, 200 - q.c.height); return { h: Math.round(q.base), d: c.getContext('2d').getImageData(0, 0, 260, 200).data }; });
+          const drawn = H.map(o => sheet(o, o.w)), full = H.map((o, i) => [o.x, o.base - drawn[i].h + 4, o.w, drawn[i].h - 4]);
+          H.forEach((o, i) => { const name = o.t + ' ' + o.x + ',' + o.base;
+            if (o.x < 0 || o.x + o.w > 640) hitBy.push(name + ' outside');
+            sites.forEach(s => { if (hit(foot(o), [s.X, s.Y, 32, 32]) || (o.base > s.Y + 32 && hit(full[i], [s.X, s.Y, 32, 32]))) hitBy.push(name + ' over ' + s.id); });
+            if (hit(foot(o), house) || (o.base > h.y + h.h && hit(full[i], house))) hitBy.push(name + ' over the house'); if (hit(foot(o), bell) || (o.base > B.y + B.h && hit(full[i], bell))) hitBy.push(name + ' over the bell');
+            for (const st of P.stairs || []) if (hit(foot(o), [st.x, st.y0, 12, st.y1 - st.y0])) hitBy.push(name + ' on the stairs');
+            for (const [lx, ly] of P.lamps || []) if (hit(foot(o), [lx, ly - 2, 3, 2])) hitBy.push(name + ' on a lamp');
+            walks.forEach((pl, j) => { if (onWalk(pl, foot(o))) hitBy.push(name + ' on walk ' + j); }); A.townClear(t).forEach((r, j) => { if (hit(foot(o), r)) hitBy.push(name + ' on clear ground ' + j); });
+            (P.plots || []).concat(H.slice(i + 1)).forEach(q => { if (q.w && hit(foot(o), foot(q))) hitBy.push(name + ' into ' + q.t + ' ' + q.x); }); });
+          /* next door: the next building along the same ground, trade and homes alike, unless the landmark stands between (the Hollow's two palace wings) */
+          const row = {}; H.concat(P.plots || []).forEach(o => (row[o.base] = row[o.base] || []).push(o)); const next = []; for (const k in row) row[k].sort((a, b) => a.x - b.x).forEach((o, i, L) => { if (i && L[i - 1].t === o.t && !(P.landmark && P.landmark.x > L[i - 1].x && P.landmark.x < o.x)) next.push(o.t + ' beside ' + o.t + ' at ' + o.x + ',' + k); });
+          const twins = []; H.forEach((o, i) => H.slice(i + 1).forEach(q => { if (q.t !== o.t) return; const a = drawn[i].d, b = sheet(q, o.w).d; let n = 0, d = 0; for (let k = 0; k < a.length; k += 4) if (a[k + 3] || b[k + 3]) { n++; if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) + Math.abs(a[k + 3] - b[k + 3]) > 60) d++; } if (d / n < .25) twins.push(o.t + ' ' + o.x + ' and ' + q.x + ': ' + Math.round(d / n * 100) + '% apart'); }));
+          const count = {}; H.forEach(o => count[o.t] = (count[o.t] || 0) + 1); const homes = { kinds: Object.keys(count).length, most: Math.max(0, ...Object.values(count)), hitBy, next, twins, arch: H.every(o => A.TOWN_ART.arch[o.t]) };
+          out[t] = { plan: true, clash, streets: homes, kinds: [...kinds].sort(), arch: [...kinds].every(k => A.TOWN_ART.arch[k]), landmark: P.landmark.kind, metaPaths: JSON.stringify(m.paths) === JSON.stringify(walks),
             homes: m.homes.length, windows: m.windows.length, chimneys: m.chimneys.length, lamps: m.lamps.length, life: m.life, house: !!m.house, sea: !!m.sea };
         } else out[t] = { plan: false, walks: walks.map(pl => pl.map(q => q.join(',')).join(' ')), bell, clear: A.townClear(t).length };
       }
       return out; });
     const TOWNS = ['willowbrook', 'mossbarrow', 'saltmere', 'ironpeak', 'gloomfen', 'emberfall', 'skyreach', 'hollow'];
+    /* the trade's own buildings; the ordinary ones are counted below */
     const KINDS = { willowbrook: ['bakery', 'mill', 'smithy', 'thatch'], mossbarrow: ['inn', 'jetty', 'seeds'], saltmere: ['chandler', 'hall', 'netloft', 'netshed', 'tavern', 'terrace'], ironpeak: ['brew', 'forge', 'rock'],
       gloomfen: ['apothecary', 'smokehut', 'stilt'], emberfall: ['armoury', 'block', 'forgehall', 'tower'], skyreach: ['pagoda', 'teahouse'], hollow: ['hinn', 'palace', 'ruintower', 'shell'] };
     const LANDMARK = { willowbrook: 'church', mossbarrow: 'windmill', saltmere: 'lighthouse', ironpeak: 'mineportal', gloomfen: 'witchtower', emberfall: 'citadel', skyreach: 'monastery', hollow: 'castle' };
@@ -64,6 +79,8 @@ const { chromium } = require('playwright');
       assert.deepEqual(r.clash, [], t + ': sites, house, bell, stairs and walks keep clear of each other');
       assert.ok(r.arch, t + ': every kind of building it uses is its own drawing ' + r.kinds);
       assert.deepEqual(r.kinds, KINDS[t], t + ': its own kinds of building');
+      const s = r.streets; assert.ok(s.kinds >= 6, t + ': at least six kinds of ordinary building, not ' + s.kinds); assert.ok(s.most <= 4, t + ': no kind more than four times'); assert.ok(s.arch, t + ': every kind has its drawing');
+      assert.deepEqual(s.hitBy, [], t + ': no home stands on or hides anything you click, or stands in another'); assert.deepEqual(s.next, [], t + ': nothing next door to its own kind'); assert.deepEqual(s.twins, [], t + ': two of a kind are two different buildings');
       assert.equal(r.landmark, LANDMARK[t], t + ': its landmark');
       assert.ok(r.metaPaths, t + ': the scene records its walks for the walkers');
       assert.ok(r.homes >= m.homes && r.windows >= m.windows && r.chimneys >= m.chimneys && r.lamps >= m.lamps && r.house, t + ': the scene records its homes, windows, chimneys, lamps and house ' + JSON.stringify(r)); }
@@ -107,6 +124,6 @@ const { chromium } = require('playwright');
       assert.ok(bell.size[0] >= 47.5 && bell.size[1] >= 47.5, t + ': a 48 px target ' + bell.size);
     }
     assert.deepEqual(errors, []);
-    console.log('PASS town plans: all eight towns from their own plans (sites, house, bell, walks clear), their own buildings, trade and landmarks, Withy Green\'s bones kept for the opening, walkers on the walks, the towns\' own animals, the bell on its post');
+    console.log('PASS town plans: all eight towns from their own plans (sites, house, bell, walks clear), their own trade and landmarks, streets of at least six kinds with no twins and nothing hidden, Withy Green\'s bones kept for the opening, walkers on the walks, the towns\' own animals, the bell on its post');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

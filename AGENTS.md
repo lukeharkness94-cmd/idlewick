@@ -230,8 +230,8 @@ dated line to the history file.
   life (follow my clock / always daytime, weather). Under Reduce effects nothing moves; the hour's light stays.
 - **Activity backdrops**: each activity shows a close-up district (`districtFor`, 240 × 100) at 3× with the 3× hero
   (72 × 96) and target on one ground line; on windows with the height for it (owner, 12 Dec 2026: "Do the rearrange with the scene full-width on
-  top") the scene runs the chosen task's panel's full width above its details, the district in the middle, its sides the
-  district mirrored and the frame above it the district's own sky, nothing redrawn or scaled (css/hearthside.css, end of the former shape.css); the 17 skill workplaces are in skill_backdrops.js. Any new activity kind or
+  top") the scene runs the chosen task's panel's full width above its details, the district in the middle, its sides
+  the district's own two ends, drawn for it (never a mirror; owner, 23 Dec 2026), and the frame above it the district's own sky, nothing redrawn or scaled (css/hearthside.css, end of the former shape.css); the 17 skill workplaces are in skill_backdrops.js. Any new activity kind or
   recipe skill needs a district. Districts and backdrops pass through the one dusk grade (`A.dusk`, pixelart.js) so
   the scenery sits under the dark frames; heroes, targets and creatures are never graded. **Skill realism** (owner, 27 Nov; `js/work_rig.js`, docs/skill-realism.md): at work
   (and before Start, standing ready at the spot in the rig's rest pose, tool lowered, breathing and blinking, still and
@@ -1398,7 +1398,7 @@ dated line to the history file.
   selected quest's next action (Continue, or the hand-in when it is ready) sits in the strip at its top with Pin, so it
   never scrolls away; only the story and objectives scroll. Recipe objectives match the actual completion event and output; new offers need
   their direct skills and levels, except the skill the quest teaches (docs/quest-accessibility.md). Quest givers have a
-  32 × 32 portrait and notes revealed by finishing their quests (`js/folk.js`); any new giver needs both.
+  portrait of their own, placed by hand with its own head, eyes, nose, age and pose (`js/pixel_faces.js`, `tests/villager-faces.cjs`; owner, 23 Dec 2026: "Faces and houses"), and notes revealed by finishing their quests (`js/folk.js`); any new giver needs both, never one face in a new hat.
 - **Story** (`js/story_data.js`, `js/story.js`): no quest or boss cutscenes (owner, 11 Dec 2026). The opening's talk
   with Peg is the only scene on the conversation screen; every other scene (main quests, boss wins, arrivals,
   restorations) is a quiet chapter in Journal → Story so far, read when the player picks it, with no decision. A boss

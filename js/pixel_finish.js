@@ -78,8 +78,10 @@ A.finishCols = (cols, w, h, shine) => {
   for (let i = 0; i < len; i++) res[i] = S[i] ? hexC([out[i * 4], out[i * 4 + 1], out[i * 4 + 2], out[i * 4 + 3]]) : v[i] ? hexC(v[i]) : cols[i];
   return res;
 };
+/* a hand-drawn sprite (js/hand_kit.js) is finished as it is drawn: the pass leaves it alone */
+const byHand = s => !!(s && (s.hand || (s.big && s.big.hand)));
 const finished = (s, shine) => {
-  if (!s) return s; const b = s.big || s;
+  if (!s || byHand(s)) return s; const b = s.big || s;
   return { w: b.w, h: b.h, render: o => A.finishCols(b.render(o), b.w, b.h, shine) };
 };
 const shineOf = id => { const m = Q.itemMaterial ? Q.itemMaterial(id) : null; return m in SHINE ? SHINE[m] : 0; };
@@ -108,7 +110,7 @@ const FAMILY = [
   [/^(m\d+:)?hero[a-z0-9]*:/, 0],
 ];
 const familyShine = key => { if (typeof key !== 'string') return -1; for (const [re, sh] of FAMILY) if (re.test(key)) return typeof sh === 'function' ? sh(key) : sh; return -1; };
-const finishSpr = (s, shine) => { if (!s) return s; const b = s.big || s, render = o => A.finishCols(b.render(o), b.w, b.h, shine);
+const finishSpr = (s, shine) => { if (!s || byHand(s)) return s; const b = s.big || s, render = o => A.finishCols(b.render(o), b.w, b.h, shine);
   return s.big ? { w: s.w, h: s.h, big: { w: b.w, h: b.h, render } } : { w: b.w, h: b.h, render }; };
 const url0 = A.url, fine0 = A.fineUrl;
 A.finishFamily = familyShine; A.finishSpr = finishSpr;

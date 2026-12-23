@@ -950,13 +950,13 @@ const halve = (px, W, H) => { const w = W >> 1, h = H >> 1, out = new Array(w * 
   return out; };
 const smallCache = new Map();
 A.bossSmall = id => { if (!BIG[id]) return null; const k = Math.max(1, Math.round(A.scaleNow ? A.scaleNow() : 1)), key = id + '@' + k;
-  let px = smallCache.get(key); if (!px) { const r = k % 2 ? k : k / 2, s = A.atScale(r / k, () => A.bigSprite(id)); if (!s) return null; const f = s.render();
+  let px = smallCache.get(key); if (!px) { const r = k % 2 ? k : k / 2, s = A.atScale(r / k, () => A.bigSprite(id)); if (!s) return null; const f = s.render(); byHand.set(key, !!(s.hand || (s.big && s.big.hand)));
     px = s.w === 32 * k ? f : halve(f, s.w, s.h); smallCache.set(key, px); if (smallCache.size > 96) smallCache.delete(smallCache.keys().next().value); }
   /* handed back as an ordinary builder sprite (its pixels fixed colours), so trophies, stamps and outlines that read
      a sprite's pixels work on it; K marks it finished (no second fine finish) */
   const sp = A.Spr(32, 32), t = sp.big || sp; if (t.w !== 32 * k) return null; for (let i = 0; i < px.length; i++) { const c = px[i]; if (!c) continue; let r = rampOf.get(c); if (!r) { r = A.ramp(c); rampOf.set(c, r); } t.px[i] = { r, fix: c }; }
-  sp.K = k; sp.small = true; return sp; };
-const rampOf = new Map();
+  sp.K = k; sp.small = true; if (byHand.get(key)) sp.hand = true; return sp; };
+const rampOf = new Map(), byHand = new Map();
 A.hasBig = id =>!!BIG[id] || !!(Q.data && Q.data.MON[id] && (Q.data.MON[id].mini || (Q.data.MON[id].tower && A.CREATURE_SPECS[id] && A.CREATURE_SPECS[id] !== A.CREATURE_SPECS[Q.data.MON[id].base])));
 A.creatureBigUrl = id => A.hasBig(id) ? A.url('creaturebig:' + id, () => A.bigSprite(id)) : null;
 /* a creature's drawing for a picture shown at k times its size (the field guide's plate, the Trophy Hall, scenes): the

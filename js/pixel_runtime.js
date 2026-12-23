@@ -100,7 +100,7 @@ UI.scene = (id, cls = '', k = 2) => `<img class="scene pxscene ${cls}" data-town
 /* ---------- the hero ---------- */
 const nearest = (list, hex) => { if (!hex) return 0; const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); const a = h(hex); let best = 0, bd = 1e9; list.forEach((c, i) => { const b = h(c), d = a.reduce((s, v, k) => s + (v - b[k]) ** 2, 0); if (d < bd) { bd = d; best = i; } }); return best; };
 const slotSpec = (slot, id) => { const it = id && D.ITEMS[id]; if (!it) return null; const col = it.col || '#999999';
-  if (slot === 'head') return { type: id === 'hollow_crown' ? 'crown' : id === 'chief_helm' ? 'horned' : /robe_/.test(id) ? 'hood' : (it.lth || /coif/.test(id)) ? 'coif' : 'helm', col };
+  if (slot === 'head') return { type: /_crown$/.test(id) ? 'crown' : /tricorn/.test(id) ? 'tricorn' : /_hood$/.test(id) ? 'hood' : id === 'chief_helm' ? 'horned' : /robe_/.test(id) ? 'hood' : (it.lth || /coif/.test(id)) ? 'coif' : 'helm', col };
   if (slot === 'body') return { type: /robe_/.test(id) ? 'robe' : (it.lth || /vest/.test(id)) ? 'vest' : 'plate', col };
   if (slot === 'legs') return { type: /robe_/.test(id) ? 'robe' : (it.lth || /chaps/.test(id)) ? 'chaps' : 'plate', col };
   if (slot === 'shield') return { col };
@@ -154,7 +154,7 @@ Q.heroWalkUrl = (look, frame = 0) => { const o = heroOpts(look);
 Q.heroStrideUrl = (look, frame = 0) => { const o = heroOpts(look);
   return A.heroSideUrl({ face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, ...dress(o), walk: ((frame % 4) + 4) % 4, noArm: true }); };
 /* the colours the work rig dresses the arms in: sleeves of the body armour (or the tunic) and the skin */
-Q.heroRigLook = look => { const o = heroOpts(look); return { skin: o.skin, sleeve: o.body ? o.body.col : o.tunic, sleeveType: o.body ? o.body.type : 'cloth' }; };
+Q.heroRigLook = look => { const o = heroOpts(look); const b = o.body && o.body.type !== 'vest' ? o.body : null; /* a vest has no sleeves: the tunic's show */ return { skin: o.skin, sleeve: b ? b.col : o.tunic, sleeveType: b ? b.type : 'cloth', cuff: !b && o.garb && !o.body ? 'self' : 'linen' }; };
 /* the same figure with an idle-life expression (blink, yawn, stretch, pack, wipe; js/personality.js); no frame is the
    plain figure, so the frame and the figure share one cached drawing. work: true or a posture name for the side view */
 Q.heroFrameUrl = (look, frame, work) => work ? sideUrl(look, { posture: typeof work === 'string' ? work : null, expr: frame || null }) : heroUrl(look, frame ? { expr: frame } : {});

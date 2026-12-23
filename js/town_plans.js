@@ -12,6 +12,7 @@
 (() => {
 const DQ = window.DQ, A = DQ && DQ.pixelArt; if (!A || !A.townPx) return;
 const { Spr, mix, fixed, memo, hash2, GLASS, DARK_GLASS, LW, LH } = A.townPx;
+const memo1 = fn => { const m = new Map(); return c => { if (!m.has(c)) m.set(c, fn(c)); return m.get(c); }; };
 
 /* ======================= buildings (A.TOWN_ART.arch): each returns the town painter's building record ======================= */
 const rec = (s, base, wx, out) => { s.outline(); return Object.assign({ windows: [], chimney: null, door: null }, out, { c: s.canvas(), w: s.lw, h: s.lh, base, wx }); };
@@ -167,44 +168,53 @@ const LANDMARK = {
     s.grain(wood, 5, .1); s.outline(); return { c: s.canvas(), w: LW(s), h: LH(s), lamps: [[9, 17], [71, 17]] }; })
 };
 
-/* ======================= props: the trade and the small things (A.TOWN_ART.props), drawn with the painter's kit ======================= */
+/* ======================= props: the trade and the small things (A.TOWN_ART.props), each drawn by hand (A.townPx ink) ======================= */
+const { P: C, ink, pal, block } = A.townPx;
 const spr = (key, w, h, make) => memo('tp:' + key, () => { const s = new Spr(w, h); make(s); s.outline(); return s.canvas(); });
-const cartArt = ore => spr('cart' + ore, 18, 13, s => { const ir = s.mat('#5a5e6a'), rv = s.mat(fixed('#a8acb8')), wh = s.mat('#26242a'); s.poly([[1, 3], [17, 3], [15, 10], [3, 10]], ir); s.edges(ir); s.line(1, 3, 16, 3, ir, 4);
-  for (const x of [4, 9, 14]) s.set(x, 6, rv, 2); for (const x of [5, 13]) s.ell(x, 11, 1.8, 1.6, wh); if (ore) { const o = s.mat('#6a6a74'); for (const [x, y] of [[5, 2], [8, 1], [11, 2], [14, 2], [7, 3]]) s.ell(x, y, 2, 1.4, o); s.set(9, 1, s.mat(fixed('#e8a860')), 3); s.set(12, 2, s.mat(fixed('#c8e0f0')), 3); } });
-const anvilArt = () => spr('anvil', 14, 10, s => { const ir = s.mat('#4a4e5a'), wd = s.mat('#6a4428'); s.rect(4, 6, 6, 4, wd); s.rect(5, 4, 4, 2, ir); s.rect(1, 1, 11, 3, ir); s.poly([[12, 1], [14, 2], [12, 3]], ir); s.line(1, 1, 11, 1, ir, 4); });
-const troughArt = () => spr('trough', 16, 7, s => { const st = s.mat('#6a6a74'), wa = s.mat('#3a5a7a', { warm: '#c8f0ff' }); s.rect(0, 1, 16, 6, st); s.rect(1, 2, 14, 3, wa, { flat: 2 }); s.line(2, 2, 6, 2, wa, 4); });
-const oreArt = () => spr('orepile', 16, 9, s => { const o = s.mat('#5e6270'); for (const [x, y, r] of [[4, 6, 3], [9, 5, 3.4], [13, 6, 2.6], [7, 3, 2.4], [11, 2.6, 2]]) s.ell(x, y, r, r * .8, o); s.set(8, 4, s.mat(fixed('#e0a050')), 3); s.set(12, 5, s.mat(fixed('#c8e0f0')), 3); });
-const bannerArt = col => spr('banner' + col, 8, 16, s => { const c = s.mat(col), g = s.mat('#d8a840'), p = s.mat('#4a3a2a'); s.rect(0, 0, 8, 1, p); s.poly([[0, 1], [8, 1], [8, 14], [4, 11], [0, 14]], c); s.edges(c); s.ell(4, 6, 2, 2, g); s.set(4, 6, c, 1); });
-const potArt = () => spr('pot', 9, 7, s => { const wk = s.mat('#8a6a42'), rp = s.mat('#c8b890'); s.ell(4.5, 4, 4, 3, wk); s.rect(1, 4, 8, 3, wk); for (let x = 2; x < 8; x += 2) s.line(x, 2, x, 6, wk, 1); s.ell(4.5, 2, 1.4, 1, rp); });
-const stallArt = col => spr('stall' + col, 30, 22, s => { const wd = s.mat('#6a4a2c'), aw = s.mat(col), wh = s.mat('#ece8dc'), ice = s.mat('#c8dcea', { warm: '#ffffff' }), fsh = s.mat('#6a8aa8');
-  s.rect(3, 9, 2, 12, wd); s.rect(25, 9, 2, 12, wd); s.rect(2, 13, 26, 5, wd); s.rect(3, 12, 24, 2, ice); for (let x = 4; x < 26; x += 3) s.ell(x + 1, 12, 1.4, .8, fsh);
-  for (let k = 0; k < 6; k++) s.poly([[1 + k * 5, 2], [6 + k * 5, 2], [6 + k * 5, 9], [1 + k * 5, 9]], k % 2 ? wh : aw); for (let k = 0; k < 6; k++) s.ell(3.5 + k * 5, 9, 2.5, 1.2, k % 2 ? wh : aw); s.line(1, 2, 29, 2, aw, 4); });
-const yardArt = () => spr('yard', 60, 34, s => { const wd = s.mat(['#3a2414', '#5e3c22', '#8a6038', '#a8804e', '#c8a070']), rp = s.mat('#c8b890'), pl = s.mat('#a8804e');
-  s.rect(4, 28, 52, 3, s.mat('#5a5a62')); for (const x of [10, 26, 42]) s.rect(x, 22, 4, 6, wd); s.poly([[6, 22], [54, 22], [50, 14], [12, 14]], wd, { flat: 2 }); for (let x = 14; x < 50; x += 5) { s.line(x, 14, x - 2, 22, wd, 4); s.line(x + 1, 14, x - 1, 22, wd, 1); } s.line(10, 18, 52, 18, pl, 3); /* a hull's ribs on the stocks */
-  s.line(30, 0, 22, 27, wd, 2); s.line(30, 0, 40, 27, wd, 3); s.line(30, 1, 30, 12, rp, 3); s.rect(28, 1, 4, 2, s.mat('#3a3a44')); });
-const washArt = n => spr('wash' + n, Math.max(20, n * 7 + 6), 14, s => { const p = s.mat('#5a4430'), ln = s.mat('#c8c0a8'), W = Math.max(20, n * 7 + 6), cols = ['#f0ece4', '#8ab0d8', '#e8e0c0', '#c85a4a', '#f0ece4', '#a8c890'];
-  s.rect(0, 2, 2, 12, p); s.rect(W - 2, 2, 2, 12, p); for (let x = 1; x < W - 1; x++) s.set(x, 3 + Math.round(Math.sin(x / (W - 2) * Math.PI) * 1.5), ln, 2);
-  for (let i = 0; i < n; i++) { const x = 4 + i * 7, c = s.mat(cols[(i + n) % cols.length]); const y = 4 + Math.round(Math.sin(x / (W - 2) * Math.PI) * 1.5); s.rect(x, y, 5, 4 + (i % 2) * 2, c); s.edges(c); } });
-const bollardArt = () => spr('bollard', 5, 6, s => { const ir = s.mat('#3a3e48'); s.rect(1, 2, 3, 4, ir); s.ell(2, 2, 2, 1.2, ir); s.edges(ir); });
+const cartArt = ore => ink('cart' + ore, 18, 13, g => { const i = C.iron, o = C.slate; if (ore) { for (const [x, y, q] of [[4.5, 3, 2.4], [9, 1.8, 2.8], [13.4, 2.8, 2.2], [7, 3.4, 2]]) { g.poly([[x - q, y + q], [x - q * .8, y - q * .3], [x - q * .1, y - q * .8], [x + q * .8, y - q * .4], [x + q, y + q]], o.m); g.poly([[x - q * .8, y - q * .3], [x - q * .1, y - q * .8], [x + q * .3, y - q * .4], [x - q * .3, y + q * .2]], o.l, o); } g.box(9.5, 1.6, 1, .5, C.copper.l, o); g.box(13, 3, 1, .5, C.copper.l, o); }
+  g.poly([[1, 3.6], [17, 3.6], [15, 10], [3, 10]], i.m); g.poly([[1, 3.6], [4.4, 3.6], [5.4, 10], [3, 10]], i.l, i.m); g.poly([[13.4, 3.6], [17, 3.6], [15, 10], [12.6, 10]], i.d, i.m); g.box(1, 3.4, 16, 1, i.l); g.box(1.5, 6.8, 15, .5, i.d, i); g.poly([[11, 5], [12.6, 5], [12, 8.4], [11, 8]], C.copper.d, i); for (const x of [5, 13]) { g.ell(x, 11, 2, 1.8, i.x); g.ell(x, 11, 1, .9, i.d); } });
+const anvilArt = () => ink('anvil', 14, 10, g => { const i = C.iron, w = C.wood; g.poly([[4, 6.4], [10, 6.4], [10.6, 9.6], [3.4, 9.6]], w.m); g.box(4, 6.4, 1.5, 3.2, w.l, w); g.line([[3.6, 8], [10.4, 8]], i.d); g.poly([[1, 1.6], [11, 1.2], [13.4, 1.8], [11, 3.6], [8.6, 4], [9.4, 6.2], [4.6, 6.2], [5.4, 4], [2, 3.6]], i.m); g.line([[1, 1.5], [12.6, 1.4]], i.h, null, .75); g.poly([[8, 3.8], [8.6, 4], [9.4, 6.2], [7.6, 6.2]], i.d, i); });
+const troughArt = () => ink('trough', 16, 7, g => { const s = C.stone, w = C.water; g.poly([[0.6, 1.6], [15.4, 1.2], [14.8, 6.4], [1.2, 6.4]], s.m); g.poly([[.6, 1.6], [3, 1.6], [3.4, 6.4], [1.2, 6.4]], s.l, s.m); g.poly([[1.6, 1.8], [14.4, 1.5], [13.8, 3], [2.4, 3.2]], w.x); g.poly([[2.2, 2.2], [13.8, 1.9], [13.2, 3], [2.8, 3.1]], w.d); g.line([[4, 2.4], [8, 2.3]], w.l); block(g, 6, 4.2, 3.5, 1.5, s, 1); g.line([[11, 3.6], [11.6, 6]], s.d); });
+const oreArt = () => ink('orepile', 16, 9, g => { const o = C.slate; for (const [x, y, q] of [[8, 2.6, 2.4], [4, 5.6, 2.8], [11.6, 4.8, 3], [7.6, 6, 2.6], [14, 7, 1.6], [1.8, 7.4, 1.4]]) { g.poly([[x - q, y + q * .7], [x - q * .9, y - q * .2], [x - q * .2, y - q * .8], [x + q * .7, y - q * .5], [x + q, y + q * .7]], o.d); g.poly([[x - q, y + q * .5], [x - q * .9, y - q * .2], [x - q * .2, y - q * .8], [x + q * .3, y - q * .2], [x, y + q * .7]], o.m); g.poly([[x - q * .9, y - q * .2], [x - q * .2, y - q * .8], [x + q * .3, y - q * .3], [x - q * .4, y]], o.l, o); } g.dots([[4, 5], [4.5, 5.5], [11, 5.6], [12.4, 4.4]], C.copper.l, o, .75); g.dots([[7.4, 6.6]], C.copper.h, o, .5); });
+/* a banner hung from a pole, its foot split and one corner frayed, a device in thread that nobody has explained */
+const bannerArt = col => ink('banner' + col, 8, 16, g => { const c = pal(mix(col, '#ffe8c8', .36), mix(col, '#ffe8c8', .16), col, mix(col, '#140c24', .34), mix(col, '#0c0814', .66)), o = C.gold; g.box(0, 0, 8, 1.25, C.wood.d); g.line([[0, 0], [7.5, 0]], C.wood.l); g.poly([[.6, 1.2], [7.4, 1.2], [7.2, 8], [7.5, 13.4], [5.6, 12.6], [4.1, 11], [2.6, 13.4], [.8, 14.6], [.4, 8]], c.m); g.poly([[.6, 1.2], [2.4, 1.2], [2.1, 8], [2.4, 13.4], [.8, 14.6], [.4, 8]], c.l, c.m); g.poly([[5.6, 1.2], [7.4, 1.2], [7.2, 8], [7.5, 13.4], [5.9, 12.6], [5.4, 7]], c.d, c.m); g.line([[1, 2.6], [7, 2.6]], o.d, c); g.poly([[4, 4.4], [5.4, 6.4], [4, 8.6], [2.6, 6.4]], o.m); g.line([[2.8, 6.2], [4, 4.6]], o.h, o); g.box(3.6, 6, .8, .9, c.d); });
+/* a lobster pot: withies bent over a flat floor, a coil on top */
+const potArt = (n = 0) => ink('pot' + n, 9, 8, g => { const w = C.wood, d = C.dark; g.soft([[.6, 7.4], [1, 3.6], [3, 1.4], [6, 1.4], [8, 3.6], [8.4, 7.4]], d.d); g.box(.6, 6.6, 7.8, 1, w.m); for (const p of [[[1, 6.6], [1.4, 3.6], [3, 1.8]], [[3.4, 6.6], [3.6, 3.4], [4, 1.6]], [[5.8, 6.6], [5.6, 3.4], [5, 1.6]], [[8, 6.6], [7.6, 3.6], [6, 1.8]]]) g.curve(p, w.l, null, .5); g.line([[1.2, 4.4], [7.8, 4.4]], w.m); g.line([[2.4, 2.4], [6.6, 2.4]], w.m); if (n % 2) { g.ell(4.6, 1.6, 2.2, 1, C.rope.d); g.ell(4.5, 1.3, 1.8, .7, C.rope.m); g.ell(4.5, 1.4, .8, .3, d.d); } else { g.ell(4.5, 5.6, 1.4, 1, d.x); g.ell(6.4, 6, 1, .7, C.red.m); } });
+/* the quay's fish stalls: a striped sheet over a tilted slab of ice; v 1 has it rolled half back and an eel on a hook */
+const stallArt = (col, v = 0) => ink('stall' + col + v, 30, 22, g => { const w = C.wood, c = pal(mix(col, '#fff0d8', .4), mix(col, '#fff0d8', .18), col, mix(col, '#181030', .32), mix(col, '#0c0818', .62)), l = C.linen, ic = C.snow, fs = [C.slate, C.water, C.fur]; for (const [x, y] of [[3, 6], [25.4, 5.6]]) { g.box(x, y, 1.75, 21 - y, w.m); g.box(x, y, .5, 21 - y, w.l); }
+  g.poly([[2, 13.4], [27.6, 13], [28.2, 17.8], [1.6, 18.2]], w.m); g.poly([[2, 13.4], [27.6, 13], [26.6, 10.4], [3.4, 10.8]], ic.m); g.poly([[3.4, 10.8], [14, 10.6], [11, 12.6], [2.4, 13]], ic.l, ic); g.line([[2, 15.6], [28, 15.2]], w.d, w); g.line([[1.8, 13.6], [27.8, 13.2]], w.h, w); g.box(9, 13.8, .5, 4.2, w.d, w); g.box(19, 13.6, .5, 4.2, w.d, w);
+  const fish = (x, y, q, f, d = 1) => { g.poly([[x - q * d, y], [x - q * .3 * d, y - q * .42], [x + q * .6 * d, y - q * .1], [x + q * 1.1 * d, y - q * .45], [x + q * 1.1 * d, y + q * .45], [x + q * .6 * d, y + q * .1], [x - q * .3 * d, y + q * .42]], f.d); g.line([[x - q * .8 * d, y - .3], [x + q * .5 * d, y - .3]], f.h, f); }; fish(6.6, 11.6, 2.4, fs[0]); fish(11.4, 12, 2, fs[1], -1); fish(16, 11.4, 2.6, fs[2]); if (!v) { fish(21, 11.8, 2.2, fs[0], -1); fish(24.6, 12, 1.4, fs[1]); } else { for (const x of [20, 21.8, 23.6]) g.poly([[x - .6, 9.6], [x + .8, 9.6], [x + 1, 12], [x - 1, 12]], C.red.m); g.curve([[24.4, 7], [24, 10], [25, 12.6], [24.2, 14.8]], C.dark.l, null, 1.2, .5); }
+  const x1 = v ? 19 : 29.4, n = v ? 5 : 7; for (let i = 0; i < n; i++) { const a = .8 + i * (x1 - .8) / n, b = .8 + (i + 1) * (x1 - .8) / n, u = 2.6 + (a - .8) / 28.6 * 24.6, t = 2.6 + (b - .8) / 28.6 * 24.6, q = i % 2 ? l : c, dy = [0, .5, .2, .8, .3, 0, .6][i]; g.poly([[u, 1.6], [t, 1.5], [b, 7.4 + dy], [(a + b) / 2, 8.8 + dy], [a, 7.4 + dy]], q.m); g.poly([[u, 1.6], [t, 1.5], [(t + b) / 2 - .3, 3.8], [(u + a) / 2, 3.9]], q.l, q.m); g.line([[a + .3, 7.2 + dy], [b - .3, 7.2 + dy]], q.d, q); } if (v) { g.poly([[19, 2.4], [28, 2], [28.4, 4.4], [19, 5]], c.d); g.line([[19.4, 2.7], [27.8, 2.4]], c.l); } });
+/* the slip: a boat half planked, her ribs still showing for'ard, sheerlegs over her and the steam box going */
+const yardArt = () => ink('yard', 60, 34, g => { const w = C.oak, d = C.wood, k = C.dark; for (const [x, a] of [[14, 31], [29, 31.6], [44, 31]]) { g.box(x - 3, a - 3, 6, 2.6, k.m); g.box(x - 3, a - 3, 6, .75, k.l); } g.poly([[4, 32], [56, 31], [56, 32.6], [4, 33.4]], k.d);
+  g.curve([[6, 14], [10, 23], [18, 28], [42, 28.4], [50, 24], [55, 12]], k.d, null, 1.5); g.poly([[6.4, 15], [54.6, 13], [50, 23.6], [42, 27.8], [18, 27.6], [10.4, 22.6]], C.hole.l); for (const [x, y0, y1] of [[36, 13.2, 27.6], [40, 13, 27.4], [44, 12.6, 26.6], [48, 12.4, 24.6], [51.6, 12.2, 21]]) { g.curve([[x + 1, y0], [x + .6, (y0 + y1) / 2], [x - 1.6, y1]], w.m, null, 1.25); g.curve([[x + .75, y0], [x + .3, (y0 + y1) / 2]], w.h, w); }
+  g.poly([[6.4, 15], [35, 13.8], [33.6, 28], [18, 27.6], [10.4, 22.6]], d.m); g.poly([[6.4, 15], [35, 13.8], [34.8, 16.6], [7.6, 18]], d.l, d.m); for (const [a, b] of [[18, 16.8], [20.8, 20], [23.8, 23]]) g.curve([[7.6 + (a - 18) * .5, a], [20, a + .4], [34.4, b]], d.d, d); g.poly([[33, 24], [42, 24.6], [42, 26.4], [33, 26]], w.l); g.line([[7, 15], [54.4, 12.8]], w.l, null, 1); for (const [x, y] of [[12, 19], [21, 19.6], [29, 19], [16, 22.4], [26, 22.6]]) g.box(x, y, .5, .5, k.d);
+  g.line([[24, 30], [31.6, 1.6]], k.m, null, 1.5); g.line([[23.8, 30], [31.2, 1.6]], k.l); g.line([[39, 30], [31.8, 1.6]], k.d, null, 1.5); g.line([[31.4, 3], [31.4, 11.6]], C.rope.m); g.box(30.4, 2.4, 2.4, 1.8, C.iron.d); g.box(29.4, 11, 4.6, 1.5, w.m); g.box(29.4, 11, 4.6, .5, w.h); g.box(1, 27, 7, 4, d.m); g.box(1, 27, 7, .75, d.l); g.soft([[7, 27], [8.6, 24.6], [8, 22.6], [10, 23.6], [9.4, 26.6]], C.linen.m); });
+/* a washing day: no two lines hold the same things (v), and the wind is in some of it */
+const washArt = (n, v = 0) => { const w = Math.max(20, n * 7 + 6); return ink(`wash${n}:${v}`, w, 14, g => { const p = C.dark; g.line([[1.5, 13.5], [1, 1.6]], p.m, null, 1.25); g.line([[w - 1.8, 13.5], [w - 1.4, 1.6]], p.m, null, 1.25); g.line([[.4, 1.8], [2, 1.4]], p.l); const y = x => 2.4 + Math.sin(x / w * Math.PI) * 1.4; g.curve([[1, 2], [w * .3, y(w * .3)], [w * .7, y(w * .7)], [w - 1.4, 2]], C.rope.d); const K1 = ['sheet', 'shirt', 'sock', 'dress', 'cloth', 'breeches', 'shirt', 'sheet'], CO = [C.linen, C.blue, C.red, C.pink, C.yellow, C.leather, C.white, C.green]; for (let i = 0; i < n; i++) { const x = 3 + i * 7, a = y(x + 2) - .2, k = K1[(i * 3 + v * 2 + n) % 8], c = CO[(i * 5 + v * 3 + n) % 8], s = v % 2 ? .8 : -.4;
+    if (k === 'sheet') { g.poly([[x - .4, a], [x + 5.8, a + .3], [x + 6 + s, a + 6.6], [x + 3, a + 6], [x - .4 + s, a + 7]], c.m); g.poly([[x - .4, a], [x + 1.6, a], [x + 1.4 + s, a + 6.4], [x - .4 + s, a + 7]], c.l); g.line([[x + 4, a + 1], [x + 4 + s, a + 6]], c.d); } else if (k === 'shirt') { g.poly([[x + .8, a], [x + 4.6, a + .1], [x + 6.4 + s, a + 3], [x + 5.2 + s, a + 3.8], [x + 4.4, a + 2.4], [x + 4.6 + s, a + 6], [x + .8 + s, a + 6], [x + 1, a + 2.4], [x + .2 + s, a + 3.8], [x - .9 + s, a + 3]], c.m); g.line([[x + 1.2, a + .6], [x + 1.2 + s, a + 5.6]], c.l, null, .75); g.line([[x + 4, a + 2], [x + 4 + s, a + 5.6]], c.d); }
+    else if (k === 'sock') { for (const d of [0, 3]) { g.poly([[x + d, a], [x + d + 1.7, a], [x + d + 1.7, a + 3], [x + d + 3, a + 4], [x + d + 2.4, a + 5], [x + d, a + 4]], c.m); g.box(x + d, a, 1.7, .8, c.l); } } else if (k === 'dress') { g.poly([[x + 1.4, a], [x + 3.8, a], [x + 3.6, a + 2.4], [x + 5.6 + s, a + 7.4], [x - .2 + s, a + 7.6], [x + 1.6, a + 2.4]], c.m); g.poly([[x + 1.6, a + 2.4], [x + 2.4, a + 2.4], [x + 1.6 + s, a + 7.4], [x - .2 + s, a + 7.6]], c.l); g.line([[x + 1.6, a + 2.4], [x + 3.6, a + 2.4]], c.d); } else if (k === 'breeches') { g.poly([[x + .6, a], [x + 4.6, a], [x + 5 + s, a + 5.6], [x + 3.2 + s, a + 5.6], [x + 2.7, a + 2], [x + 2 + s, a + 5.6], [x + .2 + s, a + 5.6]], c.m); g.line([[x + 1, a + .5], [x + .8 + s, a + 5]], c.l); } else { g.poly([[x + .6, a], [x + 4.4, a], [x + 4.6 + s, a + 3.6], [x + .4 + s, a + 3.8]], c.m); g.line([[x + 1, a + .4], [x + .9 + s, a + 3.2]], c.l, null, .75); g.line([[x + .6, a + 2.4], [x + 4.4, a + 2.4]], c.d); }
+    g.dots([[x + 1, a - .6], [x + 4.2, a - .5]], C.wood.l); } }); };
+const bollardArt = () => ink('bollard', 5, 6, g => { const i = C.iron; g.poly([[1.4, 2], [3.6, 2], [4, 5.6], [1, 5.6]], i.m); g.box(1.4, 2, .75, 3.6, i.l); g.box(3, 2, .75, 3.6, i.d); g.soft([[.6, 1.8], [1, .7], [3.8, .6], [4.4, 1.8], [2.5, 2.5]], i.m); g.line([[1, 1.2], [2.8, 1]], i.h); g.line([[1, 4], [4, 4.4]], C.rope.m); });
 const PROPS = {
-  rails: (K, p) => K.put(p.y + 4, () => { const { f } = K; for (let q = p.x0; q < p.x1; q += 4) { f('#2a1c12', q, p.y - 1, 3, 6); f('#5e3c22', q, p.y - 1, 2, 5); }
-    for (const dy of [0, 3]) { f('#26242c', p.x0, p.y + dy, p.x1 - p.x0, 1); f('#8a8e9a', p.x0, p.y + dy - (K.TK > 1 ? .5 : 1), p.x1 - p.x0, K.TK > 1 ? .5 : 1); } }),
+  /* the mine's rails: sleepers cut by eye, one or two gone, two worn rails that don't quite run true */
+  rails: (K, p) => K.put(p.y + 4, () => { const w = p.x1 - p.x0; K.blit(ink('rails' + w, w + 2, 9, g => { const r = A.townPx.seeded('rails'); for (let x = 1; x < w - 2; x += 5.5 + r() * 2) { if (r() < .08) continue; const t = r() * 1.4 - .7, c = r() < .3 ? C.dark : C.wood; g.poly([[x + t, 1.4], [x + 2.6 + t, 1.2], [x + 2.6, 7.6], [x, 7.8]], c.m); g.line([[x + t, 1.6], [x, 7.6]], c.l); } for (const y of [2.6, 6]) { const q = []; for (let x = 0; x <= w; x += 24) q.push([x, y + (r() - .5) * .6]); g.curve(q, C.iron.d, null, 1); g.curve(q.map(([a, b]) => [a, b - .4]), C.iron.h); } }), p.x0, p.y - 3); }),
   cart: (K, p) => K.put(p.y, () => { const c = cartArt(p.ore ? 1 : 0); K.shadow(p.x + 9, p.y - 1, 8, 2); K.blit(c, p.x, p.y - LH(c)); }),
   anvil: (K, p) => K.put(p.y, () => { const c = anvilArt(); K.shadow(p.x + 7, p.y - 1, 6, 1.5); K.blit(c, p.x, p.y - LH(c)); }),
   trough: (K, p) => K.put(p.y, () => { const c = troughArt(); K.blit(c, p.x, p.y - LH(c)); }),
   ore: (K, p) => K.put(p.y, () => { const c = oreArt(); K.blit(c, p.x, p.y - LH(c)); }),
   banner: (K, p) => K.put(p.y, () => K.blit(bannerArt(p.col || '#8a2a24'), p.x, p.y - 16)),
   /* a steam vent in the rock: iron grate and a puff that rises from it (town_life's smoke) */
-  vent: (K, p) => { K.META.chimneys.push([p.x + 2, p.y - 2]); K.put(p.y, () => { const { f } = K; f('#141018', p.x - 1, p.y - 4, 7, 5); f('#3a3a46', p.x, p.y - 3, 5, 3); for (let i = 0; i < 5; i += 2) f('#6a6e7a', p.x + i, p.y - 3, 1, 3); }); },
-  barrels: (K, p) => K.put(p.y, () => { const b = A.townPx.barrel(); for (let i = 0; i < (p.n || 3); i++) K.blit(b, p.x + i * 9 - (i > 2 ? 22 : 0), p.y - LH(b) - (i > 2 ? 6 : 0)); }),
-  crates: (K, p) => K.put(p.y, () => { const c = A.townPx.crate(); for (let i = 0; i < (p.n || 2); i++) K.blit(c, p.x + i * 11, p.y - LH(c) - (i === 2 ? 8 : 0)); }),
-  pots: (K, p) => K.put(p.y, () => { const c = potArt(); for (let i = 0; i < (p.n || 3); i++) K.blit(c, p.x + (i % 3) * 8 + (i > 2 ? 4 : 0), p.y - LH(c) - (i > 2 ? 5 : 0)); }),
-  stall: (K, p) => K.put(p.y, () => { const c = stallArt(p.col || '#3a6ab0'); K.shadow(p.x + 15, p.y - 1, 14, 2.5); K.blit(c, p.x, p.y - LH(c)); }),
+  vent: (K, p) => { K.META.chimneys.push([p.x + 2, p.y - 2]); K.put(p.y, () => K.blit(ink('vent', 10, 8, g => { const i = C.iron; g.soft([[1, 7], [1.4, 3.6], [4, 2], [7.6, 2.4], [9, 5], [8.6, 7.2]], C.slate.m); g.soft([[1.4, 5.4], [2, 3.6], [4, 2.4], [6, 2.6], [3, 4.6]], C.slate.l, C.slate); g.poly([[2.6, 3.6], [7.4, 3.6], [7.4, 6.4], [2.6, 6.4]], C.hole.d); for (const x of [3.6, 5, 6.4]) g.line([[x, 3.4], [x, 6.6]], i.m); g.line([[2.6, 5], [7.4, 5]], i.l); }), p.x - 3, p.y - 6)); },
+  barrels: (K, p) => K.put(p.y, () => { const v = p.x % 3; for (let i = 0; i < (p.n || 3); i++) { const b = A.townPx.barrel(i > 2 ? 3 : (i + v) % 3); K.blit(b, p.x + i * 9 - (i > 2 ? 22 : 0), p.y - LH(b) - (i > 2 ? 7 : i % 2)); } }),
+  crates: (K, p) => K.put(p.y, () => { for (let i = 0; i < (p.n || 2); i++) { const c = A.townPx.crate(i + p.x % 3); K.blit(c, i === 2 ? p.x + 6 : p.x + i * 11.5, p.y - LH(c) - (i === 2 ? 9 : i)); } }),
+  pots: (K, p) => K.put(p.y, () => { for (let i = 0; i < (p.n || 3); i++) { const c = potArt(i); K.blit(c, p.x + (i % 3) * 8.5 + (i > 2 ? 4 : 0), p.y - LH(c) - (i > 2 ? 5 : i % 2)); } }),
+  stall: (K, p) => K.put(p.y, () => { const c = stallArt(p.col || '#3a6ab0', p.x % 4 ? 0 : 1); K.shadow(p.x + 15, p.y - 1, 14, 2.5); K.blit(c, p.x, p.y - LH(c)); }),
   boatyard: (K, p) => K.put(p.y, () => { const c = yardArt(); K.blit(c, p.x, p.y - LH(c)); }),
-  washline: (K, p) => K.put(p.y, () => { const c = washArt(p.n || 3); K.blit(c, p.x, p.y - LH(c)); }),
+  washline: (K, p) => K.put(p.y, () => { const c = washArt(p.n || 3, p.x % 5); K.blit(c, p.x, p.y - LH(c)); }),
   bollards: (K, p) => K.put(p.y, () => { const c = bollardArt(); for (let x = p.x0; x < p.x1; x += p.step || 48) K.blit(c, x, p.y - LH(c)); }),
-  pines: (K, p) => { for (const [x, b, sz] of p.at) { const t = A.townPx.tree('pine', sz, K.T.leaf); K.put(b, () => { K.shadow(x + LW(t) / 2 + 2, b - 1, LW(t) * .35, 2.5); K.blit(t, x, b - LH(t) + 2); }); } },
-  rocks: (K, p) => { for (const [x, b, v] of p.at) { const r = A.townPx.rock(p.col || '#6a6e7a', v); K.put(b, () => K.blit(r, x, b - LH(r))); } }
+  pines: (K, p) => { for (const [i, [x, b, sz]] of p.at.entries()) { const t = A.townPx.tree('pine', sz, K.T.leaf, i); K.put(b, () => { K.shadow(x + LW(t) / 2 + 2, b - 1, LW(t) * .35, 2.5); K.blit(t, x, b - LH(t) + 2); }); } },
+  rocks: (K, p) => { for (const [i, [x, b, v]] of p.at.entries()) { const r = A.townPx.rock(p.col || '#6a6e7a', v, i); K.put(b, () => K.blit(r, x, b - LH(r))); } }
 };
 
 /* ======================= ground (A.TOWN_ART.ground): bands from the back of the town to the front ======================= */
@@ -291,43 +301,43 @@ const GROUND = {
 /* ground and small things every town may use: grass, a dirt lane, open water and a round pond; trees, bushes, hay,
    fences, reeds, graves, stumps and mushrooms from the town painter's own small pieces */
 const TP = () => A.townPx;
+/* turf and trodden earth from one colour: the lit blade, a paler patch, the ground, a darker one, the deepest shade */
+const turf = memo1((c) => TP().pal(mix(c, '#d6dc84', .42), mix(c, '#b4c468', .17), c, mix(c, '#12223a', .2), mix(c, '#0a1424', .46)));
+const earth = memo1((c) => TP().pal(mix(c, '#f0dca8', .34), mix(c, '#e8cf98', .15), c, mix(c, '#1c1424', .28), mix(c, '#140c18', .54)));
+/* a plot of ground with four edges that wander: nobody ever dug a straight one. a: how far */
+const ragged = (t, x0, x1, y0, y1, a = 1.2) => { const side = (x, p, q) => { const o = [], n = Math.max(1, Math.round(Math.abs(q - p) / 7)); let d = 0; for (let i = 1; i < n; i++) { d = d * .7 + t.rr(-a, a) * 1.25; o.push([x + d, p + (q - p) * i / n]); } return o; }; return t.wander(x0 + t.rr(-a, a), x1 + t.rr(-a, a), y0, a, 9).concat(side(x1, y0, y1), t.wander(x0 + t.rr(-a, a), x1 + t.rr(-a, a), y1, a, 9).reverse(), side(x0, y1, y0)); };
 Object.assign(GROUND, {
-  grass: (K, b) => { const { f, FQ, TK, fg, rnd } = K, [X, Y, w, h] = band(K, b), c = b.col || '#2f5434', lt = mix(c, '#fff2c8', .18), dk = mix(c, '#1a1838', .3); f(c, X, Y, w, h);
-    for (let i = 0; i < w * h / 24; i++) f(rnd() < .5 ? lt : dk, X + rnd() * w, Y + rnd() * h, 2, 1);
-    for (let i = 0; i < w * h / 70; i++) { const a = X + rnd() * w, y = Y + rnd() * h; f(lt, a, y, 1, 2); f(dk, a + 1, y + 2, 2, 1); }
-    if (TK > 1) for (let i = 0, n = w * h / 9; i < n; i++) { const v = fg(); f(v < .55 ? mix(c, '#fff2c8', .24) : mix(c, '#1a1838', .34), X + fg() * w, Y + fg() * h, FQ, FQ * (1 + (v * 3 | 0))); }
-    if (b.flowers) for (let i = 0; i < w * h * b.flowers / 1000; i++) { const a = X + rnd() * w, y = Y + rnd() * h; f(['#c86a8a', '#d8c060', '#e8e0f0', '#8aa8e8'][i % 4], a, y, 1, 1); if (TK > 1) f('#fff6d8', a, y, FQ, FQ); } },
-  dirt: (K, b) => { const { f, FQ, TK, fg } = K, [X, Y, w, h] = band(K, b), c = b.col || '#6a5236', dk = mix(c, '#1a1838', .35), lt = mix(c, '#fff2c8', .18); f(dk, X, Y, w, h); f(c, X, Y + 1, w, h - 2);
-    for (const r of b.ruts || [.3, .7]) { f(dk, X, Y + Math.round(h * r), w, 1); f(lt, X, Y + Math.round(h * r) + 1, w, TK > 1 ? FQ : 1); }
-    if (b.verge) for (let q = X; q < X + w; q += 2) { const v = hash2(q, Y); f(b.verge, q, Y + Math.round(h / 2) - 1 + (v > .5 ? 0 : 1), 2, v > .7 ? 2 : 1); }
-    for (let i = 0; i < w * h / 30; i++) { const a = X + fg() * w, y = Y + 1 + fg() * (h - 2); f(fg() < .5 ? lt : dk, a, y, TK > 1 ? FQ * 2 : 1, TK > 1 ? FQ : 1); }
-    if (b.edge) { for (let q = X; q < X + w; q += FQ * 2) { const v = hash2(Math.round(q * 4), Y); if (v > .55) f(b.edge, q, Y - FQ, FQ * 2, FQ * 2); if (v < .3) f(b.edge, q, Y + h - FQ, FQ * 2, FQ * 2); } } },
+  /* turf: big quiet areas a shade lighter or darker, and tufts only where the plan's own marks put them */
+  grass: (K, b) => { const L = K.land, [X, Y, w, h] = band(K, b), G = turf(b.col || '#2f5434'), t = K.hand('grass' + X + ',' + Y, G), whole = w >= K.W && h > 200;
+    if (whole) L.box(X, Y, w, h, G.m); else if (b.x0 || b.x1 < K.W) { /* a paler plot inside other grass: its edge is only where the mowing stopped */ L.soft(ragged(t, X <= 0 ? -6 : X + 3, X + w >= K.W ? K.W + 6 : X + w - 3, Y + 2, Y + h - 2, 3.4).filter((p, i) => i % 3 === 0), G.m); } else { const top = t.wander(X, X + w, Y + 1, 1, 14), bot = t.wander(X, X + w, Y + h - 1, 1.4, 12); L.poly(top.concat(bot.reverse()), G.m); }
+    const n = Math.round(w * h / 5200); for (let i = 0; i < n; i++) { const px = X + w * ((i * .618 + t.r() * .2) % 1), py = Y + h * t.r(), k = i % 3; t.patch(px, py, t.rr(16, 44), t.rr(3, 7), k ? G.l : G.d, G.m, .34, 10); } },
+  dirt: (K, b) => { const [X, Y, w, h] = band(K, b), c = b.col || '#6a5236', D = earth(c), t = K.hand('dirt' + Y, D), y = Y + h / 2; t.way([[X - 6, y], [X + w * .22, y - .8], [X + w * .5, y + .8], [X + w * .78, y - .5], [X + w + 6, y + .4]], h - 1, D, { rut: true, rough: 1 }); },
   water: (K, b) => { const [X, Y, w, h] = band(K, b); K.water(X, Y, w, h, b.col || '#1e3a4a', b.foam !== false); if (b.meta === false) K.META.water.pop(); }, /* meta false: the plan lists its open water itself */
-  pond: (K, p) => { const { f, FQ, TK } = K, col = p.col || '#24485a', dk = mix(col, '#0a0a20', .3), lt = mix(col, '#c8f0ff', .3), bank = p.bank || '#3e3424';
-    for (let y = -p.ry - 1; y <= p.ry + 1; y += FQ) { const k = 1 - (y * y) / ((p.ry + 1) * (p.ry + 1)); if (k <= 0) continue; const hw = (p.rx + 1) * Math.sqrt(k) + Math.sin(y * 1.3 + p.cx) * .8; f(bank, p.cx - hw, p.cy + y, hw * 2, FQ); }
-    for (let y = -p.ry; y <= p.ry; y += FQ) { const k = 1 - (y * y) / (p.ry * p.ry); if (k <= 0) continue; const hw = p.rx * Math.sqrt(k) + Math.sin(y * 1.3 + p.cx) * .8; f(y < -p.ry + 1.5 ? dk : col, p.cx - hw, p.cy + y, hw * 2, FQ);
-      if (Math.round(y * TK) % (4 * TK) === 0) for (let q = -hw + 3; q < hw - 6; q += 11 + (Math.abs(Math.round(q * 3 + y)) % 7)) f(lt, p.cx + q, p.cy + y, 3, TK > 1 ? FQ : 1); }
-    for (const [lx, ly] of p.lilies || []) { f('#2e5a2a', p.cx + lx - 1, p.cy + ly, 3, 2); f('#4e8a3e', p.cx + lx - 1, p.cy + ly, 2, 1); if (TK > 1) f('#f0e8f0', p.cx + lx + .5, p.cy + ly, FQ * 2, FQ * 2); }
+  /* a pond: trodden mud on the near side, deep at the back, one or two long lights on it, lily pads where they drifted */
+  pond: (K, p) => { const L = K.land, S = TP().P.soil, Q = TP().pal('#a8cfd0', '#4d7f8c', '#2f5e70', '#244a5c', '#142c3a'), t = K.hand('pond' + p.cx, S), ring = (gx, gy, k) => { const o = []; for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7; o.push([p.cx + Math.cos(a) * (p.rx + gx) * (1 + k[i] * .5), p.cy + Math.sin(a) * (p.ry + gy) * (1 + k[i])]); } return o; }, k = Array.from({ length: 14 }, (v, i) => t.rr(-.09, .05) + [.05, .02, -.1, 0, .08, .04, -.05, -.12, .03, .07, 0, -.08, .06, -.02][i]);
+    L.soft(ring(4, 3, k), S.d); L.soft(ring(4, 3, k).map(([x, y]) => [x, y + 1]), S.m, S.d); L.soft(ring(1, .5, k), S.x); L.soft(ring(0, 0, k).map(([x, y]) => [x + .5, y + 1]), Q.d, S.x); L.soft(ring(-3, -3, k).map(([x, y]) => [x + 1, y + 2.5]), Q.m, Q.d);
+    t.patch(p.cx - p.rx * .3, p.cy + p.ry * .35, p.rx * .4, p.ry * .22, Q.l, Q.m, .25); for (const [a, b2, l] of [[-.62, -.28, .3], [-.1, -.5, .42], [.3, .1, .3], [-.35, .15, .2]]) t.ripple(p.cx + a * p.rx, p.cy + b2 * p.ry, l * p.rx, Q.l, Q); t.ripple(p.cx - .5 * p.rx, p.cy + .32 * p.ry, .24 * p.rx, Q.h, Q);
+    const G = TP().P.green; for (const [i, [lx, ly]] of (p.lilies || []).entries()) { const x = p.cx + lx, y = p.cy + ly; for (const [a, b2, q] of [[0, 0, 2.4], [4.5, 1.5, 1.8], [-3.5, 2, 1.6]].slice(0, 2 + i % 2)) { L.ell(x + a, y + b2 + .5, q, q * .55, Q.x, Q); L.ell(x + a, y + b2, q, q * .55, G.m); L.poly([[x + a - q, y + b2 - .5], [x + a - q * .2, y + b2 - q * .55], [x + a, y + b2]], G.l, G.m); L.line([[x + a, y + b2], [x + a + q * .8, y + b2 - .5]], G.d, G); } if (i % 2) { L.box(x - 1, y - 1.5, 2, 1.5, TP().P.pink.l); L.box(x - .5, y - 2, 1, 1, TP().P.pink.h); } }
     K.META.water.push([p.cx - p.rx * .7, p.cy - p.ry * .6, p.rx * 1.4, p.ry * 1.2]); }
 });
 Object.assign(PROPS, {
-  trees: (K, p) => { for (const [x, b, sz] of p.at) { const t = TP().tree(p.kind || 'oak', sz || 0, p.leaf || K.T.leaf); K.put(b, () => { K.shadow(x + LW(t) / 2 + 2, b - 1, LW(t) * .4, 3); K.blit(t, x, b - LH(t) + 2); }); } },
-  bushes: (K, p) => { for (const [x, y, v] of p.at) { const t = TP().bush(p.leaf || K.T.leaf, v || 0); K.put(y, () => K.blit(t, x, y - LH(t))); } },
-  hay: (K, p) => { for (const [x, y] of p.at) K.put(y, () => { const t = TP().hay(); K.shadow(x + 7, y - 1, 6, 2); K.blit(t, x, y - LH(t)); }); },
+  trees: (K, p) => { for (const [i, [x, b, sz]] of p.at.entries()) { const t = TP().tree(p.kind || 'oak', sz || 0, p.leaf || K.T.leaf, i); K.put(b, () => { K.shadow(x + LW(t) / 2 + 2, b - 1, LW(t) * .4, 3); K.blit(t, x, b - LH(t) + 2); }); } },
+  bushes: (K, p) => { for (const [i, [x, y, v]] of p.at.entries()) { const t = TP().bush(p.leaf || K.T.leaf, v ? 1 + i % 2 : 0, i); K.put(y, () => K.blit(t, x, y - LH(t))); } },
+  hay: (K, p) => { for (const [i, [x, y]] of p.at.entries()) K.put(y, () => { const t = TP().hay(i); K.shadow(x + 7, y - 1, 6, 2); K.blit(t, x, y - LH(t)); }); },
   fence: (K, p) => K.put(p.y + 1, () => TP().fence(K.f, p.x0, p.x1, p.y, p.col)),
-  reeds: (K, p) => { for (const [x, y] of p.at) K.put(y, () => K.blit(TP().reed(), x, y - 12)); },
-  graves: (K, p) => { for (const [x, y, v] of p.at) K.put(y, () => K.blit(TP().grave(!!v), x, y - 12)); },
+  reeds: (K, p) => { for (const [i, [x, y]] of p.at.entries()) K.put(y, () => { K.blit(TP().reed(i), x, y - 12); if (i % 3 !== 1) K.blit(TP().reed(i + 1), x + 6, y - 11 + i % 2); }); },
+  graves: (K, p) => { for (const [i, [x, y, v]] of p.at.entries()) K.put(y, () => K.blit(TP().grave(!!v, i), x, y - 12)); },
   stumps: (K, p) => { for (const [x, y] of p.at) K.put(y, () => K.blit(TP().stump(), x, y - 11)); },
-  shrooms: (K, p) => { for (const [x, y] of p.at) K.put(y, () => K.blit(TP().shroom(), x, y - 9)); }
+  shrooms: (K, p) => { for (const [i, [x, y]] of p.at.entries()) K.put(y, () => K.blit(TP().shroom(i), x, y - 9)); }
 });
 /* a picture made of others laid side by side or one above another (a cottage and its garden, a hall and its oven) */
 const glue = (parts, w, h) => { const K = (parts[0] && parts[0][0].fineK) || 1, c = document.createElement('canvas'); c.width = w * K; c.height = h * K; c.lw = w; c.lh = h; c.fineK = K;
   const x = c.getContext('2d'); x.imageSmoothingEnabled = false; for (const [cv, X, Y] of parts) x.drawImage(cv, Math.round(X * K), Math.round(Y * K)); return c; };
 /* an ordinary building from the town painter's own drawing (A.townBuilding) with its record moved by dx, dy */
 const shift = (b, dx, dy) => ({ windows: b.windows.map(([a, c, w, h]) => [a + dx, c + dy, w, h]), chimney: b.chimney ? [b.chimney[0] + dx, b.chimney[1] + dy] : null, door: b.door ? [b.door[0] + dx, b.door[1] + dy] : null, lamps: (b.lamps || []).map(([a, c, col]) => [a + dx, c + dy, col]) });
-A.TOWN_ART = { arch: ARCH, props: PROPS, ground: GROUND, landmark: LANDMARK,
+A.TOWN_ART = { arch: ARCH, props: PROPS, ground: GROUND, landmark: LANDMARK, site: {},
   /* the painters' own tools, for the towns drawn in their own files (js/town_plan_<town>.js) */
-  kit: { glue, shift, rec, sash, door, wallFace, roofEave, roofGable, chimneyAt, spr, band, setts, rubble, shade, cellAt, rockPx, ROCK, washArt, potArt, stallArt, cartArt, anvilArt, troughArt, bannerArt } };
+  kit: { turf, earth, ragged, glue, shift, rec, sash, door, wallFace, roofEave, roofGable, chimneyAt, spr, band, setts, rubble, shade, cellAt, rockPx, ROCK, washArt, potArt, stallArt, cartArt, anvilArt, troughArt, bannerArt } };
 
 /* ======================= the plans ======================= */
 const W = 640;
@@ -339,9 +349,8 @@ A.TOWN_PLANS = {
     bands: [{ k: 'headland', y0: 0, y1: 104 }, { k: 'track', y0: 40, y1: 54 }, { k: 'setts', y0: 104, y1: 121 }, { k: 'seawall', y0: 121, y1: 131 }, { k: 'yard', y0: 131, y1: 186 },
       { k: 'setts', y0: 186, y1: 203 }, { k: 'seawall', y0: 203, y1: 213 }, { k: 'yard', y0: 213, y1: 252 }, { k: 'quay', y0: 252, y1: 306, x1: 584 }, { k: 'sea', y0: 306 }, { k: 'sea', y0: 252, x0: 584, y1: 306 }, { k: 'point', x0: 560, y0: 286, x1: 640, y1: 352 }],
     stairs: [{ k: 'steps', x: 56, y0: 54, y1: 104 }, { k: 'steps', x: 214, y0: 121, y1: 186 }, { k: 'steps', x: 456, y0: 203, y1: 252 }],
-    rows: [{ t: 'terrace', base: 104, x0: 0, x1: W, w: [20, 30], st: [2, 3], gaps: [[48, 76], [96, 142], [540, 586]] }, { t: 'terrace', base: 186, x0: 0, x1: W, w: [20, 30], st: [2, 3], gaps: [[206, 234], [296, 332]] }],
-    plots: [{ t: 'netshed', x: 6, base: 252, w: 40 }, { t: 'chandler', x: 52, base: 252, w: 34 }, { t: 'netshed', x: 98, base: 252, w: 30 }, { t: 'hall', x: 176, base: 252, w: 76 },
-      { t: 'tavern', x: 258, base: 252, w: 48 }, { t: 'netloft', x: 352, base: 252, w: 44 }, { t: 'netshed', x: 404, base: 252, w: 44 }, { t: 'netshed', x: 476, base: 252, w: 36 }, { t: 'terrace', x: 518, base: 252, w: 26, st: 3, v: 21, gable: true }],
+    plots: [{ t: 'netshed', x: 6, base: 252, w: 40 }, { t: 'chandler', x: 52, base: 252, w: 34 }, { t: 'hall', x: 176, base: 252, w: 76 },
+      { t: 'tavern', x: 258, base: 252, w: 48 }, { t: 'netloft', x: 352, base: 252, w: 44 }, { t: 'netshed', x: 404, base: 252, w: 44 }],
     props: [{ t: 'washline', x: 160, y: 34, n: 4 }, { t: 'washline', x: 380, y: 32, n: 3 }, { t: 'washline', x: 250, y: 150, n: 3 }, { t: 'washline', x: 520, y: 148, n: 2 },
       { t: 'stall', x: 186, y: 284, col: '#3a6ab0' }, { t: 'stall', x: 222, y: 286, col: '#b0402e' }, { t: 'boatyard', x: 362, y: 298 }, { t: 'pots', x: 92, y: 296, n: 5 }, { t: 'pots', x: 470, y: 296, n: 3 },
       { t: 'barrels', x: 300, y: 278, n: 3 }, { t: 'crates', x: 150, y: 290, n: 3 }, { t: 'bollards', x0: 60, x1: 580, y: 304, step: 62 }],
@@ -363,9 +372,6 @@ A.TOWN_PLANS = {
     bands: [{ k: 'snowtop', y0: 0, y1: 16 }, { k: 'face', y0: 16, y1: 80, icicles: false }, { k: 'ledge', y0: 80, y1: 110 }, { k: 'face', y0: 110, y1: 162 }, { k: 'ledge', y0: 162, y1: 192 },
       { k: 'face', y0: 192, y1: 244 }, { k: 'ledge', y0: 244, y1: 276 }, { k: 'valley', y0: 276, y1: 360, road: [330, 120, 640] }],
     stairs: [{ k: 'rocksteps', x: 600, y0: 106, y1: 162 }, { k: 'rocksteps', x: 300, y0: 188, y1: 244 }, { k: 'rocksteps', x: 560, y0: 272, y1: 324 }],
-    rows: [{ t: 'rock', base: 80, x0: 4, x1: 636, w: [30, 40], gaps: [[184, 230], [292, 346], [424, 470]] },
-      { t: 'rock', base: 162, x0: 4, x1: 636, w: [30, 40], gaps: [[104, 152], [228, 352], [464, 512], [592, 620]] },
-      { t: 'rock', base: 244, x0: 88, x1: 636, w: [30, 40], gaps: [[88, 134], [290, 322], [374, 440]] }],
     plots: [{ t: 'forge', x: 240, base: 162, w: 96 }, { t: 'brew', x: 378, base: 244, w: 58 }],
     props: [{ t: 'rails', x0: 80, x1: 548, y: 266 }, { t: 'cart', x: 150, y: 270, ore: true }, { t: 'cart', x: 418, y: 270 }, { t: 'anvil', x: 250, y: 186 }, { t: 'anvil', x: 318, y: 186 }, { t: 'trough', x: 284, y: 188 },
       { t: 'ore', x: 196, y: 262 }, { t: 'barrels', x: 440, y: 262, n: 4 }, { t: 'banner', x: 236, y: 134, col: '#8a2a24' }, { t: 'banner', x: 338, y: 134, col: '#2a4a8a' }, { t: 'banner', x: 46, y: 216, col: '#8a2a24' },

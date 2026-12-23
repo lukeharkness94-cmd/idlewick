@@ -174,7 +174,7 @@ if (Q.ICONS && !('skills' in Q.ICONS)) Q.ICONS.skills = Q.ICONS.mining;
 /* the Journal's own pictures: registered so the page builds their .pxi rules (the SVG fallback reuses near shapes) */
 if (Q.ICONS) for (const [id, near] of [['guide', 'book'], ['story', 'quest'], ['chest', 'bag'], ['levels', 'star'], ['medal', 'trophy'], ['frost', 'star'], ['storm', 'magic'], ['barber', 'shop'], ['tailor', 'shop'], ['pickpocket', 'thieving'], ['burglary', 'house'], ['heist', 'lock']]) if (!(id in Q.ICONS)) Q.ICONS[id] = Q.ICONS[near];
 const ALIAS = { scroll: 'quest', compass: 'exploration', sword: 'attack', melee: 'attack', rod: 'fishing', glove: 'thieving', hoe: 'farming', bottle: 'herbalism', rune: 'enchanting', health: 'hitpoints', heart: 'hitpoints', defense: 'defence' };
-const iconMine = id => { const f = I[id] || I[ALIAS[id]]; if (!f) return null; const s = prep(Spr(16, 16)); f(s); return done(s); };
+const iconMine = id => { if (I[id] && I[id].hand) return I[id](); /* drawn by hand (js/hand_kit.js) */ const f = I[id] || I[ALIAS[id]]; if (!f) return null; const s = prep(Spr(16, 16)); f(s); return done(s); };
 
 /* ================= 32 x 32 skill emblems ================= */
 const arc = (s, n, f, r, w = 3) => { const k = fineOf(s); if (k > 1) { /* on the fine grid: sampled k times as often, k fine pixels thick per old pixel */
@@ -281,7 +281,7 @@ const borrowed = id => { const k = A.scaleNow ? A.scaleNow() : 1; if (k === 1) r
 A.iconSprite = id => iconMine(id) || borrowed(id);
 A.iconBorrowed = borrowed;
 A.iconUrl = id => A.url('icon2:' + id, () => A.iconSprite(id));
-A.emblemSprite = id => { const f = E[id] || (id === 'scholarship' ? E.research : id === 'melee' ? E.attack : null); if (f) { const s = prep(Spr(32, 32)); f(s); return done(s); } return baseEmblem ? baseEmblem(id) : null; };
+A.emblemSprite = id => { const f = E[id] || (id === 'scholarship' ? E.research : id === 'melee' ? E.attack : null); if (f && f.hand) return f(); /* drawn by hand (js/hand_kit.js) */ if (f) { const s = prep(Spr(32, 32)); f(s); return done(s); } return baseEmblem ? baseEmblem(id) : null; };
 A.emblemUrl = id => (E[id] || (A.EMBLEM && A.EMBLEM[id]) || id === 'melee') ? A.url('emblem2:' + id, () => A.emblemSprite(id)) : null;
 /* at the detail a box shows them (one art pixel per design px): k = 2 for a 16 px icon in a 32 px box, an emblem at
    64 px, and so on; k = 1 is the drawing itself. The drawing's logical size stays 16 or 32 (A.logicalOf) */
