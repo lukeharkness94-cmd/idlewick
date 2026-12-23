@@ -188,7 +188,7 @@ const rope = (g, a, C = P.rope) => { g.line(a, C.l); g.line(a.map(([x, y]) => [x
 const turf = (g, x0, x1, C = P.soil, V = P.green) => { g.poly([[x0, 62], [x0 + 2, 60], [x0 + (x1 - x0) * .3, 59], [x0 + (x1 - x0) * .6, 60], [x1 - 2, 59.4], [x1, 62]], C.m); if (V) L(g, [[[x0 + 3, 60], [x0 + 2, 57]], [[x0 + 5, 60], [x0 + 6, 58]], [[x1 - 5, 60], [x1 - 4, 57]], [[x1 - 7, 60], [x1 - 8, 58]]], V.m); };
 const course = (id, draw) => node('course:' + id, draw), drill = (id, draw) => node('drill:' + id, draw);
 /* letters nobody has read for a while, cut in and lit from inside: each is only a few strokes */
-const RUNE = [[[0, 0, 2, 2], [2, 2, 4, 0], [0, 4, 2, 6], [2, 6, 4, 4]], [[0, 0, 4, 0], [4, 0, 4, 7], [4, 7, 0, 7], [0, 7, 0, 3], [0, 3, 2, 3], [2, 3, 2, 5]], [[0, 0, 4, 0], [0, 0, 0, 3], [2, 0, 2, 7], [4, 0, 4, 4]], [[0, 2, 1, 0], [1, 0, 3, 2], [3, 2, 4, 0], [0, 6, 1, 4], [1, 4, 3, 6], [3, 6, 4, 4]], [[2, 0, 4, 3], [4, 3, 2, 6], [2, 6, 0, 3], [0, 3, 2, 0], [2, 3, 2, 3], [0, 8, 4, 8]]];
+const RUNE = [[[0, 0, 2, 2], [2, 2, 4, 0], [0, 4, 2, 6], [2, 6, 4, 4]], [[0, 0, 1, 3], [2, 1, 2, 4], [4, 0, 3, 3], [0, 6, 2, 7], [2, 7, 4, 6]], [[0, 1, 2, 0], [2, 0, 4, 1], [0, 5, 2, 7], [2, 7, 4, 5], [2, 3, 2, 4]], [[0, 1, 1, 5], [1, 5, 3, 5], [3, 5, 4, 2], [2, 2, 2, 3], [1, 7, 3, 7]], [[2, 0, 4, 3], [4, 3, 2, 6], [2, 6, 0, 3], [0, 3, 2, 0], [2, 3, 2, 3], [0, 8, 4, 8]]]; /* the practice yard's marks (js/hand_work_2.js), a little smaller */
 /* a few strokes of movement, put on last so they carry no outline */
 const wind = (g, a, c = '#a79a86') => { L(g, a, c); return g; };
 const rune = (g, k, x, y, c, s = 1) => { for (const [a, b, X, Y] of RUNE[k]) g.line([[x + a * s, y + b * s], [x + X * s, y + Y * s]], c); };

@@ -57,8 +57,10 @@ Hunting animals (js/real_size.js `H`, shared with the fight stage): chicken 0.45
 0.5, mallard 0.4, brown hare 0.45, greylag goose 0.75, boar 0.9, red grouse 0.38, roe deer 1.1, sheep 0.9, red fox 0.5,
 capercaillie 0.7, fallow deer 1.3, mountain goat 1.1, beaver 0.45 (1.1 long), turkey 1.0, ibex 1.4, red deer 1.9, lynx
 0.7, black bear 1.0, seal 0.6 (1.9 long), reindeer 1.6, great bustard 1.0, wolverine 0.45, elk 2.3, musk ox 1.5, aurochs
-1.9, moose 2.3, brown bear 1.3, bison 1.9, water buffalo 1.7, argali 1.3, walrus 1.1 (3.2 long), woolly yak 1.9, giant
-eland 1.9, cape buffalo 1.6, elephant seal 1.4 (4.5 long), gaur 2.0, polar bear 1.5.
+2.3, moose 2.3, brown bear 1.3, bison 1.9, water buffalo 1.7, argali 1.3, walrus 1.1 (3.2 long), woolly yak 2.5, giant
+eland 2.4, cape buffalo 2.2, elephant seal 1.4 (4.5 long), gaur 2.3, polar bear 1.5. The drawing is
+measured whole, so an animal with antlers, upright horns, a hat or hay on its head is given its height to the top of that
+(elk, moose, aurochs, yak, eland, cape buffalo, gaur).
 
 Mythical beasts (`MYTH`): thimblefox 0.22 ("no bigger than a teapot"), bellhare 0.38, candletoad 0.12 (0.22 long),
 tideglass skitter 0.14 (0.3), hearth hare 0.42, cockatrice 0.62, prism kite 0.55, will-o'-wisp 0.35, chimehorn 1.0,

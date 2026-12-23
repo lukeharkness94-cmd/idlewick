@@ -188,10 +188,10 @@ const placeOf = sc => { const kind = sc.dataset.kind, key = (sc.className.match(
      middle 720 of the painting as this canvas): none out of doors, none where the painting has no glass */
   const A = Q.pixelArt || {}, panes = !out && A.SCENERY && A.districtPlace && (A.SCENERY.glass || {})[A.districtPlace(kind, key)], windows = (panes || []).map(r => r.map(v => v / PX));
   /* a lantern on a fence post, the mine's own lamp, the mooring post, the quay bollard, a wall bracket, a stake by the trap line: [x, y, the top of what holds it, already painted] */
-  const LAMP = { wood: [163, 63.67, 66], mine: [151, 66, 0, true], fish: [151, 58, 61], sail: [115, 75, 78], thieve: [104, 60, 0], train: [160, 84, 96], farm: [48, 60, 0], course: [64, 59, 62] };
+  const LAMP = { wood: [163, 63.67, 66], mine: [151, 66, 0, true], fish: [151, 58, 61], sail: [115, 75, 78], thieve: [104, 60, 0], train: [184, 84, 96], farm: [48, 60, 0], course: [63.33, 60.67, 62] };
   const SKY = { wood: 50, mine: 34, fish: 52, sail: 50, thieve: 22, train: 48, farm: 50, course: 48 };
   /* the practice yards (outdoors, 12 Dec 2026): a lantern on the training yard's fence post, on the archery range's bow rack */
-  if (dk === 'drill') return { kind, dk, key, out, magic, windows, lamp: key === 'ranged' ? [54, 61, 64] : [66, 55, 58], sky: key === 'ranged' ? 46 : 48 };
+  if (dk === 'drill') return { kind, dk, key, out, magic, windows, lamp: key === 'ranged' ? [54, 63, 64] : [65.33, 56.67, 58], sky: key === 'ranged' ? 46 : 48 };
   const inside = kind === 'thieve' && ((D.BURGLE_PLAN || {})[sc.dataset.task] || (D.HEIST_LOCK || {})[sc.dataset.task]); /* a burglary or a heist draws its own building (js/thieving_scene.js): no street lantern over it */
   return { kind, dk, key, out, magic, windows, lamp: inside ? null : LAMP[dk], sky: SKY[dk] || 0 }; };
 
@@ -364,14 +364,17 @@ const drawLife = (L, g) => { g.x.clearRect(0, 0, DW, DH); for (const c of L.crit
 const drawSky = (L, g) => { const ox = L.ox || 0; g.x.setTransform(1, 0, 0, 1, 0, 0); g.x.clearRect(0, 0, g.x.canvas.width, g.x.canvas.height); g.x.setTransform(FK, 0, 0, FK, ox * FK, (L.oy || 0) * FK); const P = L.P, dk = L.dark;
   if (P.out) {
     /* stars over the skyline after dark */
-    if (dk > .45 && P.sky) for (const s of L.stars) if (s.y < P.sky) g.d(`rgba(255,250,232,${((dk - .45) / .55 * (.5 + .4 * Math.sin(L.t * 1.5 + s.p))).toFixed(2)})`, s.x + U, s.y + U, s.p > 4.5 ? 2 : 1, 1);
+    const T = L.A && L.A.T || [0, 0, 0, 0]; /* none on the tree */
+    if (dk > .45 && P.sky) for (const s of L.stars) if (s.y < P.sky && (s.x < T[0] || s.x > T[2] || s.y < T[1])) g.d(`rgba(255,250,232,${((dk - .45) / .55 * (.5 + .4 * Math.sin(L.t * 1.5 + s.p))).toFixed(2)})`, s.x + U, s.y + U, s.p > 4.5 ? 2 : 1, 1);
+    /* clouds cross the sky, sea mist lies along the ground: behind the tree, which is cut out of them */
+    if (!L.still && (L.weather === 'mist' || L.weather === 'cloud')) { const cl = L.weather === 'cloud', oy = L.oy || 0, n = cl ? 6 : 9, W0 = DW + 2 * ox, low = (P.sky || 44) - 14;
+      g.x.globalAlpha = (cl ? .8 : .4) * (1 - dk * .55); for (let i = 0; i < n; i++) { const span = W0 + 80, off = (L.t * (cl ? 1.6 + i % 3 * .5 : 2.4 + i % 3) + i * span * .382) % span - 75 - ox, y = cl ? -oy + 2 + (i * 5 % n) / n * (low + oy) : 52 + (i * 4 % 9) * 4 + Math.sin(L.t * .2 + i) * 1.5; g.at(cl ? 'cloud' : 'bank', off, y, [0, i]); } g.x.globalAlpha = 1;
+      const im = T[2] - T[0] > 40 && L.sc.querySelector('.scene-target img'); if (im && im.naturalWidth) { g.x.globalCompositeOperation = 'destination-out'; g.x.drawImage(im, T[0], T[1], T[2] - T[0], T[3] - T[1]); g.x.globalCompositeOperation = 'source-over'; } }
     /* the lantern lights at dusk */
     if (P.lamp) { const [lx, ly, pole, painted] = P.lamp, lit = dk > .2;
       if (lit) { const a = clamp((dk - .2) / .6) * .11; for (const [rx, ry] of [[17, 13], [9, 7]]) g.ell(`rgba(255,206,122,${a.toFixed(3)})`, lx + .5, ly, rx, ry); }
       if (!painted) { if (pole - ly > 4) g.put('stand', lx - 1.33, pole - 1); g.put('lantern', lx - 1.33, ly + 1, [0, lit ? 1 : 0]); } }
     if (L.still) return;
-    if (L.weather === 'mist' || L.weather === 'cloud') { const top = L.weather === 'cloud' ? 26 : 56; for (let i = 0; i < 4; i++) { const y = top + i * 10 + Math.sin(L.t * .2 + i) * 2, off = (L.t * (4 + i) + i * 71) % (DW + 2 * ox + 140) - 70 - ox;
-      g.x.fillStyle = L.weather === 'cloud' ? 'rgba(246,251,252,.45)' : 'rgba(228,234,238,.22)'; g.x.fillRect(rd(off), rd(y), 80, 4); g.x.fillRect(rd(off + 10), rd(y - 2), 56, 2); g.x.fillRect(rd(off - 70 + DW / 2), rd(y + 5), 96, 3); } }
     for (const d of L.drops) { if (d.kind === 'rain') { /* a thin slanted streak, brighter at its head */ g.d('rgba(206,222,242,.4)', d.x + 2 * U, d.y - 2, 1, 3); g.d('rgba(206,222,242,.6)', d.x + U, d.y - 1, 1, 3); g.d('rgba(226,236,250,.8)', d.x, d.y, 1, 3); }
       else if (d.big) { g.d('rgba(252,253,255,.95)', d.x + U, d.y, 1, 3); g.d('rgba(252,253,255,.95)', d.x, d.y + U, 3, 1); } else g.d('rgba(252,253,255,.95)', d.x, d.y, 2, 2); }
     return; }

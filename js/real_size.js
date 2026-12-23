@@ -29,15 +29,15 @@ const H = {
   echohusk: 1.6, paleorbit: 1.3, threadsaint: 2.0, nullbloom: 1.6, goblin_slinger: 1.15, thicket_spider: .5, goblin_hexer: 1.15, goblin_brute: 1.6,
   rabbit: .28, pheasant: .4, sheep: .9, poacher: 1.76, mossback_spider: .75, barrow_ghoul: 1.55, grave_robber: 1.74, bramble_witch: 1.7, dire_wolf: 1.0,
   red_deer: 1.9, tide_thief: 1.7, drowned_sailor: 1.78, pirate_bosun: 1.9, sea_hag: 1.6, reef_serpent: [1.6, 5], seal: [.6, 1.9], kobold: 1.0,
-  ice_wight: 1.95, yeti: 2.7, mountain_goat: 1.2, woolly_yak: 1.9, giant_leech: [.2, 1.6], bog_hag: 1.6, fen_ghoul: 1.2, ash_cultist: 1.76, magma_golem: 3.1,
+  ice_wight: 1.95, yeti: 2.7, mountain_goat: 1.2, woolly_yak: 2.5, giant_leech: [.2, 1.6], bog_hag: 1.6, fen_ghoul: 1.2, ash_cultist: 1.76, magma_golem: 3.1,
   ember_wraith: 2.0, harpy: 1.6, sky_pirate: 1.8, storm_elemental: 2.7, cloud_giant: 4.2, void_stalker: 1.5, hollow_wight: 2.0,
   rock_dove: .3, mallard: .4, greylag_goose: .75, red_grouse: .3, capercaillie: .7, turkey: .9, great_bustard: 1.0, brown_hare: .45, roe_deer: 1.0,
   red_fox: .5, fallow_deer: 1.3, beaver: [.35, 1.15], ibex: 1.4, lynx: .7, black_bear: 1.0, reindeer: 1.6, wolverine: .45, elk: 2.3, musk_ox: 1.5,
-  aurochs: 1.9, moose: 2.3, brown_bear: 1.3, bison: 1.9, water_buffalo: 1.7, argali: 1.5, walrus: [1.1, 3.2], giant_eland: 1.9, cape_buffalo: 1.6,
-  elephant_seal: [1.4, 4.5], gaur: 2.0, polar_bear: 1.5,
+  aurochs: 2.3, moose: 2.3, brown_bear: 1.3, bison: 1.9, water_buffalo: 1.7, argali: 1.5, walrus: [1.1, 3.2], giant_eland: 2.4, cape_buffalo: 2.2,
+  elephant_seal: [1.4, 4.5], gaur: 2.3, polar_bear: 1.5,
   mudling: .6, goblin_raider: 1.2, gnarlroot: 3.2, rookmother: 2.4, brinemaw: [1.6, 3.2], lanternjack: 2.6, hoarfang: 2.0, cairnwarden: 3.6, bellringer: 2.6,
   gallowmoth: 1.1, slagmaw: [1.8, 3.2], ashmatriarch: 4.2, stormram: 2.6, cloudbreaker: [3.8, 16],
-  tw_squeak: 1.0, tw_greenknight: 2.4, tw_keeper: 2.3, tw_rimebeard: 2.9, tw_abbot: 2.4, tw_ashka: 2.7, tw_bellringer: 2.5, tw_shadow: 3.4,
+  tw_emberfall_4: .98 /* to the cowl of its chimney */, tw_squeak: 1.0, tw_greenknight: 2.4, tw_keeper: 2.3, tw_rimebeard: 2.9, tw_abbot: 2.4, tw_ashka: 2.7, tw_bellringer: 2.5, tw_shadow: 3.4,
   ev_raider: 1.78, ev_bandits: 1.78
 };
 /* a creature nobody listed: from its name first, then from how its body moves */

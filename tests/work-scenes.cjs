@@ -82,7 +82,7 @@ const { chromium } = require('playwright');
     await p.waitForTimeout(2500);
     /* watched for up to 10 s, not one 700 ms look: a busy machine can hold frames (it failed at 4 s alongside other
        tests on 20 Dec 2026 and passed alone) */
-    const moving = await p.evaluate(async () => { const c = document.querySelector('#view canvas.work-life'), snap = () => c.toDataURL(), a = snap(); let changed = false;
+    const moving = await p.evaluate(async () => { /* looked up afresh each time: a redraw of the page replaces the canvas, and a kept one then stands still for good */ const snap = () => { const c = document.querySelector('#view canvas.work-life'); return c ? c.toDataURL() : a; }; let a = null, changed = false; a = snap();
       for (let i = 0; i < 34 && !changed; i++) { await new Promise(r => setTimeout(r, 300)); changed = snap() !== a; } return { ink: DQ.workScenes.live().lifeInk, changed }; });
     assert.ok(moving.ink > 20 && moving.changed, 'steam, bubbles and the cat by the hearth ' + JSON.stringify(moving));
 
