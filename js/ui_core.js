@@ -220,7 +220,7 @@ UI.LR_LIST = new Set(['fishing/fish', 'woodcutting/wood', 'mining/mine', 'thievi
 (DQ.saveChecks = DQ.saveChecks || []).push(st => { const p = st.lastPick; if (p === undefined) return; const kinds = { fishing: 'fish', woodcutting: 'wood', mining: 'mine', thieving: 'thieve' }, out = {}; if (p && typeof p === 'object') for (const [sk, k] of Object.entries(kinds)) if (typeof p[sk] === 'string' && D.NODE[k + ':' + p[sk]]) out[sk] = p[sk]; st.lastPick = out; });
 /* what the main button says: the verb, then the thing in small letters ("Fish shrimp", "Mine iron rock"; owner, 22 Dec 2026).
    Places and people keep their capital, so does a voyage's destination, and a name with no verb before it. */
-const PROPER = new RegExp(`^(${[...D.TOWNS.map(t => t.name.replace(/^The /, '').split(' ')[0]), 'Cape', 'Mabel', 'Wren'].join('|')})\\b`);
+const PROPER = new RegExp(`^(${[...D.TOWNS.map(t => t.name.replace(/^The /, '').split(' ')[0]), 'Cape', 'Mabel', 'Peg'].join('|')})\\b`);
 UI.actWords = (verb, name) => !verb ? name : `${verb} ${verb === 'Sail to' || PROPER.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1)}`;
 UI.taskPanel = (key, title, kind, choices, verb) => {
   /* open choices first, then locked ones, keeping each group's own order (owner, 26 Nov 2026: nothing locked above
@@ -245,7 +245,7 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
     const working=DQ.act&&DQ.act.kind===kind&&DQ.act.id===c.id;
     const requirementText=c.short?String(c.short).replace(/^Needs /,''):String(c.reason||'Not unlocked yet').replace(/^Requires [A-Za-z ]+? (\d+)/,'Level $1').replace(/^Requires /,'');
     /* a long reason is shortened to what to do, never to a vague "Requirements not met" (owner, 26 Nov 2026: "not
-       obvious why I can't craft Willowbrook field chart"): the missing ingredient, else the reason's first clause */
+       obvious why I can't craft Withy Green field chart"): the missing ingredient, else the reason's first clause */
     const shortReason=t=>{t=t.replace(/^Complete the (.+) first$/,'Make the $1').replace(/^Make the (.+) field chart$/,"Make $1's chart");if(t.length<=34)return t;const r=kind==='recipe'&&D.RECIPES[c.id],d=r&&DQ.recipeDiscovery&&DQ.recipeDiscovery(r);if(d&&d.item&&D.ITEMS[d.item])return UI.actWords(DQ.findVerb(d.item),D.ITEMS[d.item].name);const first=t.split(/, |: |\. /)[0];return first.length<=34?first:first.slice(0,32).replace(/\s+\S*$/,'')+'…';};
     const requirementLabel=UI.toGo(shortReason(requirementText),D.SK[key]?key:null);
     return `<button data-task-id="${c.id}" class="illustrated-card ${working?'active':''} ${choice.id===c.id?'selected':''} ${c.locked?'locked':''} ${c.missing?'missing':''}" data-do="taskselect" data-a="${kind}" data-b="${c.id}" data-page="${key}" aria-pressed="${choice.id===c.id}" ${c.locked?`aria-disabled="true" data-tip="text:${esc(c.reason||'Not unlocked yet')}"`:''}>

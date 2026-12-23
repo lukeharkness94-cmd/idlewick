@@ -11,7 +11,7 @@
       ("Dig out the old archive" is the old archive)
    5  the delivery tooltip tells the truth about the crew's loaf (one when a line is all in, not one per delivery)
    6  the locked town's grand opening says it in one short line, and its button has no stray separator
-   7  houses, occasions and their lines stay short; Gloomfen's occasion is on the boardwalk the town lays */
+   7  houses, occasions and their lines stay short; Mucklefen's occasion is on the boardwalk the town lays */
 const assert = require('node:assert/strict');
 const { compilePage, loadPage } = require('./page-harness.cjs');
 const { ctx, loadErrors } = loadPage(compilePage());
@@ -68,12 +68,12 @@ DQ.S = DQ.newState(); DQ.S.coins = 20000; for (const id of DQ.townSites('willowb
 const gate = UI.gateRoutes('willowbrook'), para = (gate.match(/<p class="sm">([^<]*)<\/p>/) || [])[1] || '';
 assert.ok(para && para.length <= 90, 'the grand opening is one short line: ' + para);
 assert.match(gate, /Hold the grand opening <span|Hold the grand opening [^·]/, 'no stray separator before the price');
-assert.match(gate, /Beat Grubnash/); assert.match(gate, /Finish restoring Willowbrook/);
+assert.match(gate, /Beat Grubnash/); assert.match(gate, /Finish restoring Withy Green/);
 
 /* 7 houses and occasions */
 bad(Object.entries(D.HOUSES).filter(([, h]) => !h.line || h.line.length > 70).map(([t]) => t), 'house lines short');
 bad(Object.entries(D.TOWN_OCCASIONS).flatMap(([t, o]) => o.filter(s => s.length > 105).map(s => `${t}: ${s.length}`)), 'occasion lines at most 105 characters');
-assert.doesNotMatch(D.TOWN_OCCASIONS.gloomfen.join(' '), /reedwalk/, 'Gloomfen lays a boardwalk');
+assert.doesNotMatch(D.TOWN_OCCASIONS.gloomfen.join(' '), /reedwalk/, 'Mucklefen lays a boardwalk');
 assert.doesNotMatch(D.TOWN_OCCASIONS.mossbarrow[1], /wheel/, 'Mossbarrow’s mill is a windmill');
 
 console.log(`town-lines: ${D.TOWNS.length} towns, ${P.length} sites, ${D.LOCAL_SUPPLIES.length} supplies, ${Object.keys(D.HOUSES).length} houses; ok`);

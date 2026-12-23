@@ -7,21 +7,21 @@ const makeRecipe = (id,name,level,input,output,found) => {
   D.SECRET_RECIPES.push(row); D.SECRET[id] = row;
   Q.depthAddRecipe({ id:row.rec, name, skill:'cooking', tab:'Farmhouse', lvl:level, xp:30, in:input, out:{[output]:quantity}, t:3500, ev:'cook', secret:id });
 };
-makeRecipe('wren_supper','Wren’s travelling supper',8,{bread:2,shrimp:2},'watchman_supper','Elder Wren’s thanks for checking her field chart');
+makeRecipe('wren_supper','Peg’s travelling supper',8,{bread:2,shrimp:2},'watchman_supper','Elder Peg’s thanks for checking her field chart');
 makeRecipe('mabel_scraps','Mabel’s feed from kitchen scraps',5,{burnt:2,crop_potato:1},'feed','Mabel’s thanks for clearing the granary');
 const configs = {
   wren_field_notes: {
-    reward:'wren_supper', text:'Wren needs a reliable chart. Decide what evidence to bring with your survey.',
+    reward:'wren_supper', text:'Peg needs a reliable chart. Decide what evidence to bring with your survey.',
     routes:{
-      field:{name:'Check the pond for yourself',text:'Survey Willowbrook and catch five shrimp. Wren compares your field observations with her old map.',obj:[{ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Willowbrook'}, {ev:'catch',key:'shrimp',n:5,label:'Check the pond by catching 5 shrimp'}]},
-      runes:{name:'Trace the old markings',text:'Survey Willowbrook and make a batch of runes to compare their symbols with the map.',obj:[{ev:'craft',key:'rune',n:1,label:'Make one batch of runes'}, {ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Willowbrook'}]}
+      field:{name:'Check the pond for yourself',text:'Survey Withy Green and catch five shrimp. Peg compares your field observations with her old map.',obj:[{ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Withy Green'}, {ev:'catch',key:'shrimp',n:5,label:'Check the pond by catching 5 shrimp'}]},
+      runes:{name:'Trace the old markings',text:'Survey Withy Green and make a batch of runes to compare their symbols with the map.',obj:[{ev:'craft',key:'rune',n:1,label:'Make one batch of runes'}, {ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Withy Green'}]}
     }
   },
   wb_granary: {
     /* a town's closing quest (js/quest_story.js): cosy work either way, no fight */
     reward:'mabel_scraps', text:'Mabel wants the granary used again and the crew fed. Choose your approach.',
     routes:{
-      clear:{name:'Mend, then feed',text:'Finish a restoration in Willowbrook and cook five shrimp. The crew sit down in a village that looks cared for.',obj:[{ev:'restored',key:'willowbrook',n:1,label:'Finish a restoration in Willowbrook'},{ev:'cook',key:'shrimp',n:5,label:'Cook 5 shrimp for the crew’s supper'}]},
+      clear:{name:'Mend, then feed',text:'Finish a restoration in Withy Green and cook five shrimp. The crew sit down in a village that looks cared for.',obj:[{ev:'restored',key:'willowbrook',n:1,label:'Finish a restoration in Withy Green'},{ev:'cook',key:'shrimp',n:5,label:'Cook 5 shrimp for the crew’s supper'}]},
       mend:{name:'Patch the grain bins',text:'Bring five logs for the damaged bins and cook five shrimp. The repairs close the gaps the rats were using.',obj:[{ev:'deliver',key:'log_normal',n:5,label:'Bring 5 logs to patch the grain bins'},{ev:'cook',key:'shrimp',n:5,label:'Cook 5 shrimp for the crew’s supper'}]}
     }
   }

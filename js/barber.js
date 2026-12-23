@@ -14,7 +14,7 @@ const BASE_CUTS = [
   ['sides', 'Short back and sides', 'Tidy at the sides, ambitious on top.'], ['short', 'Short', 'Out of the way and out of the soup.'],
   ['tousled', 'Tousled', 'Like you have just woken up. You may have.'], ['long', 'Long', 'Down to the shoulders and into everything.'],
   ['ponytail', 'Ponytail', 'Tied back for work.'], ['bun', 'Bun', 'Up, out of the way, and good for keeping a pencil.'], ['curly', 'Curly', 'Does what it likes.']];
-/* the town cuts, in map order: a few hundred coins in Willowbrook rising to a few thousand at the Hollow Crown */
+/* the town cuts, in map order: a few hundred coins in Withy Green rising to a few thousand at the Hollow Crown */
 const TOWN_CUTS = [
   ['hathair', 'willowbrook', 'Hat hair', 300, 'Flattened by years under a straw hat. Now it stays that way.'],
   ['crownbraid', 'mossbarrow', 'Crown braid', 500, 'One long plait pinned round the head. Market-day best.'],

@@ -171,7 +171,7 @@ const L = D.HUNT_ANIMALS = [
   ['wolverine', 'Wolverine', 60, 'ironpeak', 'carrion_bait', [['fur_pelt', [2, 3], .85], ['frost_pelt', [1, 1], .4]], 'The size of a dog and the temper of three. Will drag off a carcass twice its weight and then come back for your bag.', ['quad', { fur: '#4a3424', dark: '#2a1c14', short: true, stout: true, ears: 'round', tail: 'bushy', saddle: true }]],
   ['elk', 'Elk', 62, 'hollow', 'berry_mash', [['raw_venison', [2, 3], .9], ['deer_hide', [1, 2], .65], ['antler', [1, 2], .5]], 'A deer the size of a horse that bugles across the valley at dusk. Cannot walk past a fruiting bush without stopping.', ['deer', { fur: '#7a5a3a', antler: '#d8c8a0' }]],
   ['musk_ox', 'Musk ox', 65, 'ironpeak', 'root_mash', [['raw_beef', [1, 2], .85], ['wool', [2, 5], .8], ['horn', [1, 1], .45], ['frost_pelt', [1, 1], .35]], 'Wears a coat that drags on the snow. Forms a circle with the others and stares at you until you leave, or dig.'],
-  ['aurochs', 'Wild ox', 67, 'hollow', 'grain_mash', [['raw_beef', [2, 3], .9], ['cowhide', [1, 2], .8], ['horn', [1, 1], .45], ['tallow', [1, 1], .4]], 'The great-great-grandmother of every cow in Willowbrook, and nothing like as polite. Still comes to a bucket of grain.'],
+  ['aurochs', 'Wild ox', 67, 'hollow', 'grain_mash', [['raw_beef', [2, 3], .9], ['cowhide', [1, 2], .8], ['horn', [1, 1], .45], ['tallow', [1, 1], .4]], 'The great-great-grandmother of every cow in Withy Green, and nothing like as polite. Still comes to a bucket of grain.'],
   ['moose', 'Moose', 70, 'gloomfen', 'salt_lick', [['raw_venison', [2, 4], .9], ['deer_hide', [2, 2], .7], ['antler', [1, 2], .6]], 'Walks through the forest rather than round it. Will cross a river for salt.'],
   ['brown_bear', 'Brown bear', 72, 'hollow', 'honey_cake', [['raw_bear', [2, 3], .9], ['bear_pelt', [1, 1], .6], ['tallow', [1, 2], .6]], 'Stands up to see you better, which does not help anyone. Has opinions about bees and the honey they keep from it.', ['quad', { fur: '#6a4a2e', dark: '#3a2818', ears: 'round', snout: true, snoutCol: '#9a7a5a', big: true, stout: true }]],
   ['bison', 'Bison', 75, 'skyreach', 'salt_lick', [['raw_beef', [2, 4], .9], ['cowhide', [1, 2], .75], ['horn', [1, 1], .5], ['tallow', [1, 2], .5]], 'A ton of shaggy patience. Rolls in the dust, licks the salt, and moves for nobody, not even the weather.', ['quad', { fur: '#5a3e28', dark: '#2e2018', horns: true, hornCol: '#2a2420', big: true, mane: true, stout: true, ears: 'round' }]],
@@ -217,10 +217,10 @@ D.MYTHS = [
   ['hearth_hare', 'Hearth hare', 14, 'small', 'willowbrook', 'Warm to the touch, and the frost never settles where it sleeps. Farmers leave a gap in the wall for it and a bowl of seed cake.', ['hare', { fur: '#d89048' }]],
   ['cockatrice', 'Cockatrice', 17, 'winged', 'willowbrook', 'Half cockerel, half bad idea. Its stare turns milk sour and people stiff with embarrassment, and it crows at midnight out of spite.', ['bird', { plum: '#c8a040', wing: '#4a7a3a', beak: '#e8b030', crest: '#d83a2a', glow: '#ff6a3a' }]],
   /* Intermediate 20-39 */
-  ['prismkite', 'Prism kite', 21, 'winged', 'skyreach', 'A thin bright bird that splits the sunlight into rainbows as it flies. Skyreach washing is very colourful and never quite dry.', null],
+  ['prismkite', 'Prism kite', 21, 'winged', 'skyreach', 'A thin bright bird that splits the sunlight into rainbows as it flies. Highstairs washing is very colourful and never quite dry.', null],
   ['will_o_wisp', 'Will-o’-wisp', 24, 'spirit', 'gloomfen', 'A small cold light that bobs over the fen and leads walkers into the deep water. In a warded snare it sulks like a candle in a draught.', ['wisp', { col: '#9be07a', lantern: true }]],
-  ['chimehorn', 'Chimehorn', 27, 'hoofed', 'ironpeak', 'A goat whose horns ring like chimes when it butts something. Ironpeak always knows when one is annoyed, which is always.', null],
-  ['glassback', 'Glassback', 30, 'small', 'emberfall', 'A lizard whose back has cooled into black glass in the Emberfall heat. Smiths say it is good luck; the lizard says nothing and bites.', null],
+  ['chimehorn', 'Chimehorn', 27, 'hoofed', 'ironpeak', 'A goat whose horns ring like chimes when it butts something. Cold Edge always knows when one is annoyed, which is always.', null],
+  ['glassback', 'Glassback', 30, 'small', 'emberfall', 'A lizard whose back has cooled into black glass in the Smeltham heat. Smiths say it is good luck; the lizard says nothing and bites.', null],
   ['kelpie', 'Kelpie', 33, 'hoofed', 'saltmere', 'A water horse with weed in its mane that offers tired walkers a ride into the sea. Takes a halter badly and a carrot well.', ['quad', { fur: '#2e5a5a', dark: '#1a3a3a', mane: true, ears: 'pointy', tail: 'bushy', big: true, glassy: true, glow: '#7ae8c8', spots: '#4a8a5a' }]],
   ['moon_hare', 'Moon hare', 36, 'small', 'hollow', 'A pale hare that glows faintly and carries a little moonlight in its pouch. Children leave carrots out; in the morning there is moonlight on the step.', null],
   ['moonpearl_seal', 'Selkie', 39, 'small', 'saltmere', 'A seal that is sometimes a girl on the rocks combing her hair, and always a seal when you look properly. Keeps its skin folded very carefully.', ['quad', { fur: '#d8dcf0', short: true, snout: true, snoutCol: '#f0f0ff', glow: '#a8c0f0', glassy: true }]],
@@ -264,7 +264,7 @@ D.FIELD_MATS = {
 /* ---------- the ground: the 40 become the only animals in the game ---------- */
 const AN = [[1, 3, 1], [9, 12, 2], [19, 26, 5], [30, 46, 8], [49, 72, 12], [69, 128, 19], [88, 230, 31], [106, 390, 39], [120, 520, 48]];
 const statAt = cl => { let i = AN.findIndex(r => r[0] >= cl); if (i < 0) i = AN.length - 1; if (i === 0) return AN[0].slice(1); const a = AN[i - 1], b = AN[i], f = (cl - a[0]) / (b[0] - a[0]); return a.slice(1).map((v, k) => v + (b[k + 1] - v) * f); };
-/* the villains of Willowbrook were first cloned from the old farm animals (villains.js); keep those as their template */
+/* the villains of Withy Green were first cloned from the old farm animals (villains.js); keep those as their template */
 D.MON_TEMPLATES = Object.fromEntries(['cow', 'chicken'].filter(id => D.MON[id]).map(id => [id, JSON.parse(JSON.stringify(D.MON[id]))]));
 const keep = new Set(L.map(a => a[0]));
 /* a beast that used to be a creature keeps its colour (its companion, egg and pen tint) */

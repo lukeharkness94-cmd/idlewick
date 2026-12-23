@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
     assert.deepEqual(r.before.map(x => x > 0), [true, true, true]);
     assert.ok(r.countChip, 'the Observations detail shows 0 / 300: ' + r.html0);
     assert.equal(r.at299, false); assert.equal(r.at300, true, 'on at 300 observations');
-    assert.equal(r.after[0], r.before[0] * 2, 'a Saltmere fishing spot doubles'); assert.equal(r.after[1], r.before[1], 'Willowbrook is untouched');
+    assert.equal(r.after[0], r.before[0] * 2, 'a Saltmere fishing spot doubles'); assert.equal(r.after[1], r.before[1], 'Withy Green is untouched');
     assert.equal(r.after[2], r.before[2] * 2, 'the survey walk itself doubles'); assert.ok(r.onChip, 'the chip says rare finds ×2');
     assert.ok(r.museum && r.homeMuseum, 'the museum shows the doubled chance, the guarantee unchanged');
     assert.deepEqual(errors, []); console.log('PASS chart odds');

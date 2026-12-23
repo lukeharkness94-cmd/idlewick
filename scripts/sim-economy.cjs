@@ -134,7 +134,7 @@ if (withHerb) {
   console.log(`  Scholarship and Herbalism open (Hero ${HERB_AT})   ${fmtM(herb.open)}`);
   console.log(`  Healing draughts researched                ${fmtM(herb.heal)}`);
   console.log(`  War Brewing researched                     ${fmtM(herb.warbrew)}   (${herb.open === null || herb.warbrew === null ? '-' : ((herb.warbrew - herb.open) / 60).toFixed(1) + 'h after the unlock'})`);
-  console.log(`  Gloomfen reached                           ${fmtM(herb.gloomfen)}`);
+  console.log(`  Mucklefen reached                           ${fmtM(herb.gloomfen)}`);
   console.log(`  Sunbloom plantable (Farming ${sun.lvl}; seeds: ${shops})   ${fmtM(herb.sunSeed)}   (${grow} min to grow)`);
   console.log(`  First two sunbloom picked                  ${fmtM(herb.sunbloom)}`);
   console.log(`  First Potion of Might                      ${fmtM(might)}   (${might === null || herb.open === null ? '-' : ((might - herb.open) / 60).toFixed(1) + 'h after the unlock'})`);

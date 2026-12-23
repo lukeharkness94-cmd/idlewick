@@ -1,15 +1,15 @@
-/* Player-chosen destinations and two permanent Willowbrook improvements. */
+/* Player-chosen destinations and two permanent Withy Green improvements. */
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui;
 const { esc, fmt, ico } = DQ;
 const S = () => DQ.S;
-/* First Steps says what the chosen route did: Mabel's kitchen route feeds the crew and starts the inn, Wren's timber
+/* First Steps says what the chosen route did: Mabel's kitchen route feeds the crew and starts the inn, Peg's timber
    route restocks the timber and starts the well */
 DQ.questImpact = id => id === 'first_steps'
-  ? ({ kitchen: 'Fed the repair crew and got the inn started.', timber: 'Restocked Willowbrook’s timber for the well.' }[DQ.openingRouteId ? DQ.openingRouteId() : ''] || 'Helped Willowbrook start on the well.')
+  ? ({ kitchen: 'Fed the repair crew and got the inn started.', timber: 'Restocked Withy Green’s timber for the well.' }[DQ.openingRouteId ? DQ.openingRouteId() : ''] || 'Helped Withy Green start on the well.')
   : ({ hungry_cook: 'Brought Mabel’s kitchen back to life.' }[id] || '');
 D.PROJECTS = {
-  well: { town: 'willowbrook', name: 'Restore the village well', cost: { log_normal: 20, coins: 25 }, reward: 'You heal 10% faster outside fights.', story: 'Fresh water flows through Willowbrook again.' },
+  well: { town: 'willowbrook', name: 'Restore the village well', cost: { log_normal: 20, coins: 25 }, reward: 'You heal 10% faster outside fights.', story: 'Fresh water flows through Withy Green again.' },
   inn: { town: 'willowbrook', name: 'Reopen the village inn', cost: { log_normal: 10, shrimp: 12, coins: 50 }, reward: 'Food restores 5% more health.', story: 'The inn sign is back up. Mabel has a kitchen full of guests.' },
   forge: { town: 'willowbrook', name: 'Rekindle the village forge', cost: { bar_bronze: 10, log_oak: 15, coins: 300 }, reward: 'Smithing is 5% faster.', story: 'Smoke curls from the forge chimney and the anvil rings across the green.', fx: { speed_smithing: .05 } },
   garden: { town: 'willowbrook', name: 'Plant the village gardens', cost: { crop_potato: 15, crop_onion: 10, coins: 200 }, reward: 'Crops grow 5% faster.', story: 'Neat rows of vegetables and a riot of flowers fill the old common.', fx: { grow: .05 } },
@@ -18,7 +18,7 @@ D.PROJECTS = {
 };
 /* A villager's reaction when a project is finished. Short, warm and in their own voice. */
 D.PROJECT_VOICES = {
-  well: ['Elder Wren', 'Cold, clear water. And a bucket! An actual bucket!'],
+  well: ['Elder Peg', 'Cold, clear water. And a bucket! An actual bucket!'],
   inn: ['Mabel the Cook', 'Sit, eat. The first bowl is always on the house for whoever fixed my sign.'],
   forge: ['Old Brannoc', 'Hear that? The anvil sings again. Bring me ore whenever you like.'],
   garden: ['Granny Bramble', 'Onions in rows, potatoes in hills. The bees will find us by morning.'],
@@ -26,10 +26,10 @@ D.PROJECT_VOICES = {
   watchtower: ['Captain Hale', 'From up here you can see the goblins coming. Mostly they turn round.'],
   market: ['A Mossbarrow trader', 'A roof over the stalls! Prices are friendlier when nobody is wet.'],
   jetty: ['A Saltmere dockhand', 'Boats tie up properly now. The gulls are furious.'],
-  hearth: ['An Ironpeak miner', 'Warm hands, steady picks. We owe you a pint and a pickaxe.'],
-  lanterns: ['A Gloomfen guide', 'Follow the lights and you will not follow the wisps.'],
-  cistern: ['A fireguard of Emberfall', 'Cool water at last. The courtyard steams like a kettle.'],
-  bridge: ['A Skyreach monk', 'The pilgrims cross singing. Some of them even in tune.'],
+  hearth: ['An Cold Edge miner', 'Warm hands, steady picks. We owe you a pint and a pickaxe.'],
+  lanterns: ['A Mucklefen guide', 'Follow the lights and you will not follow the wisps.'],
+  cistern: ['A fireguard of Smeltham', 'Cool water at last. The courtyard steams like a kettle.'],
+  bridge: ['A Highstairs monk', 'The pilgrims cross singing. Some of them even in tune.'],
   refuge: ['A weary traveller', 'Four walls and a fire, here of all places. Thank you.']
 };
 /* Regional projects use that region's own materials and give a distinct benefit. Every regional project also keeps the
@@ -44,7 +44,7 @@ const regionalProjects = [
  ['hollow','refuge','Rebuild the travellers’ refuge','A warm refuge stands among the ruins of the old court.',{coins:15000,log_elder:25,bar_adamant:12},{xpAll:.03},'XP +3% in every skill, and you heal 2% faster outside fights.']
 ];
 for(const [town,id,name,story,cost,fx,reward] of regionalProjects)D.PROJECTS[id]={town,name,story,cost,reward,fx:Object.assign({regen:.02},fx)};
-/* Every region restores six places, like Willowbrook (Nov 2026). The five below each town's first project use that
+/* Every region restores six places, like Withy Green (Nov 2026). The five below each town's first project use that
    region's own materials and grow in cost; their bonuses are small and mostly skill-specific so that finishing all of
    them across the map adds up to a pleasant edge rather than a new balance curve. art = the restoration piece drawn. */
 const moreProjects = {
@@ -67,7 +67,7 @@ const moreProjects = {
   ['iron_assay','assay','Reopen the assay office','The assayer weighs every find and pays a fair price.',{coins:4000,ore_silver:25,bar_steel:12},{speed_crafting:.03},'Crafting is 3% faster.',['Assayer Brannoc','Bring me your finds. I’ll tell you what they are before you sell them to a fool.']],
   ['iron_gate','gate','Rehang the hold gate','The iron gate swings shut and the wolves stay outside.',{coins:5000,bar_steel:25,ore_jet:20},{dr:.01},'Creatures deal 1% less damage.',['A hold guard','Two tonnes of iron on new hinges. Let them knock.']]],
  gloomfen: [
-  ['fen_boardwalk','boardwalk','Lay the boardwalk','Planks run over the bog, dry underfoot all the way.',{coins:3500,log_mangrove:30,log_maple:30},{gather:.02},'Gathering is 2% faster.',['A Gloomfen guide','Nobody has lost a boot since. Well, one boot.']],
+  ['fen_boardwalk','boardwalk','Lay the boardwalk','Planks run over the bog, dry underfoot all the way.',{coins:3500,log_mangrove:30,log_maple:30},{gather:.02},'Gathering is 2% faster.',['A Mucklefen guide','Nobody has lost a boot since. Well, one boot.']],
   ['fen_herbary','herbary','Reopen the herbary','Bundles of marsh herbs dry beneath the rafters.',{coins:4500,crop_goldleaf:20,log_maple:25},{xp_herbalism:.05},'Herbalism XP +5%.',['Herbwife Mora','Bogmint for fevers, goldleaf for everything else.']],
   ['fen_stilthouse','stilthouse','Raise the stilt houses','Homes stand above the water again, lamps in every window.',{coins:5500,log_mangrove:40,bogscale:10},{heal:.03},'Food restores 3% more health.',['A fen mother','Dry floors! The children can finally sit down.']],
   ['fen_eelweir','eelweir','Mend the eel weir','The woven weir guides the catch into waiting baskets.',{coins:6500,raw_catfish:30,log_maple:30},{speed_fishing:.03},'Fishing is 3% faster.',['Eel-catcher Pip','The fen gives, if you ask it nicely and mend your weir.']],
@@ -75,8 +75,8 @@ const moreProjects = {
  emberfall: [
   ['ember_kiln','kiln','Restore the glass kiln','Molten obsidian is drawn into shining shapes.',{coins:7000,ore_obsidian:20,log_cinderbark:30},{speed_crafting:.03},'Crafting is 3% faster.',['Glassblower Ines','Blow gently, cool slowly, and never sneeze.']],
   ['ember_armoury','armoury','Restock the armoury','Racks of blades and shields stand ready on the walls.',{coins:9000,bar_mithril:15,log_yew:30},{xp_smithing:.05},'Smithing XP +5%.',['Armourer Vass','Blades sharp, straps sound. The next patrol goes out properly dressed for once.']],
-  ['ember_baths','baths','Reopen the hot baths','Steaming pools fed by the mountain soothe tired fighters.',{coins:11000,ore_obsidian:25,bar_mithril:10},{regen:.05},'You heal 5% faster outside fights.',['A fireguard of Emberfall','Ten minutes in there and you forget you were ever stabbed.']],
-  ['ember_ward','ward','Raise the flame wards','Carved wards line the walls and turn the heat aside.',{coins:13000,ember_core:3,bar_mithril:20},{dr:.01},'Creatures deal 1% less damage.',['Warden Kael','Let the fire come. The wards are hungry.']],
+  ['ember_baths','baths','Reopen the hot baths','Steaming pools fed by the mountain soothe tired fighters.',{coins:11000,ore_obsidian:25,bar_mithril:10},{regen:.05},'You heal 5% faster outside fights.',['A fireguard of Smeltham','Ten minutes in there and you forget you were ever stabbed.']],
+  ['ember_ward','ward','Raise the flame wards','Carved wards line the walls and turn the heat aside.',{coins:13000,ember_core:3,bar_mithril:20},{dr:.01},'Creatures deal 1% less damage.',['Warden Dob','Let the fire come. The wards are hungry.']],
   ['ember_forge','greatforge','Relight the dragon forge','The great forge burns with mountain fire again.',{coins:16000,drakehide:6,log_cinderbark:40},{speed_smithing:.03},'Smithing is 3% faster.',['Old Brannoc’s cousin','Hotter than ours back home. Do not tell him I said so.']]],
  skyreach: [
   ['sky_windchimes','chimes','Hang the wind chimes','Chimes of skyglass ring softly over the terraces.',{coins:12000,ore_skyglass:10,log_windpine:30},{xp_research:.05},'Scholarship XP +5%.',['Brother Aldous','The monks study better with a little music.']],
@@ -92,7 +92,7 @@ const moreProjects = {
   ['hollow_throne','throne','Restore the throne hall','Banners hang again in the great hall.',{coins:45000,bar_rune:12,log_elder:40},{coin:.02},'Coins you win or find +2%.',['The last steward','It isn’t a kingdom again. It’s a home. Mind the puddle.']]]
 };
 for (const [town, list] of Object.entries(moreProjects)) for (const [id, art, name, story, cost, fx, reward, voice] of list) { D.PROJECTS[id] = { town, art, name, story, cost, fx, reward }; D.PROJECT_VOICES[id] = voice; }
-/* Carpentry (Nov 2026): from Saltmere on, restoration is built with sawn planks rather than raw logs; Willowbrook and
+/* Carpentry (Nov 2026): from Saltmere on, restoration is built with sawn planks rather than raw logs; Withy Green and
    Mossbarrow keep logs, since Carpentry may not be learned yet. Logs already handed over are converted on load. */
 for (const [id, p] of Object.entries(D.PROJECTS)) { const t = D.TOWN[p.town]; if (!t || t.idx < 2 || p.relic || id === 'jetty') continue;
   for (const k of Object.keys(p.cost)) if (k.startsWith('log_') && D.ITEMS['plank_' + k.slice(4)]) { p.cost['plank_' + k.slice(4)] = p.cost[k]; delete p.cost[k]; } }
@@ -188,7 +188,7 @@ const siteMarkArt = (id, ps, ic) => { const itemArt = k => D.ITEMS[k] && DQ.pixe
   if (ps === 'needs') { const k = Object.keys(DQ.projectNeed(id)).find(i => i !== 'coins'); return k && (!DQ.itemDiscovered || DQ.itemDiscovered(k)) ? itemArt(k) || ico(ic) : ico('lock'); }
   return ico(ic); };
 DQ.contributionText = id => DQ.projectContribution(id).map(([k, n]) => k === 'coins' ? `${fmt(n)} coins` : `${fmt(n)} ${D.ITEMS[k].name.toLowerCase()}`).join(', ');
-/* The opening arc: what each Willowbrook villager says when you finish their job, and what it changed. Shown on
+/* The opening arc: what each Withy Green villager says when you finish their job, and what it changed. Shown on
    the quest-complete card (not the bell), so the first half hour has visible acknowledgement. Words only. */
 Object.entries({
   first_steps: 'Good timber, pet, and supper too. The well wants a new winch, or save your coins for armour. Grubnash won’t wait politely either way.',
@@ -199,16 +199,16 @@ Object.entries({
 /* A boss victory is felt in its town: a villager speaks on the victory card, townsfolk return to the scenes, and a
    later note on the door remembers it (touches.js). [speaker, on the day, a note some time later] */
 D.BOSS_VOICES = {
-  grubnash: ['Elder Wren', 'Listen, pet. No goblins shouting across the farms. We can hear ourselves talk again.', 'Sergeant Orrin hung Grubnash’s war-horn over the tavern door. Nobody is allowed to blow it.'],
+  grubnash: ['Elder Peg', 'Listen, pet. No goblins shouting across the farms. We can hear ourselves talk again.', 'Sergeant Orrin hung Grubnash’s war-horn over the tavern door. Nobody is allowed to blow it.'],
   oldtusk: ['Granny Bramble', 'The farmers can get back to planting without Old Tusk tearing up the fields. I might try pumpkins this year, dear. It’ll be nice to worry about something ordinary.', 'The farmers left a sack of turnips on your step. Old Tusk ate their last ones.'],
   barnacle: ['Harbourmaster Ilsa', 'Every ship in the bay rang its bell when he went down. Did you hear them?', 'The fishing boats sail out at dawn again. The harbour is louder than it has been in years.'],
   frostmaw: ['Captain Hrod', 'The first supply cart has come through the pass. The drivers have put your name on a banner. I told them to thank you in person as well.', 'I’ve sent you a dwarf-forged mug with your name on it. It is very heavy. That’s how you know it’s good.'],
-  morwenna: ['Gravewarden Lysa', 'The dead are sleeping. I might sleep too, for the first time in a month.', 'I planted marsh-lilies over Morwenna’s hut. They are already blooming.'],
-  pyrrhax: ['Warden Ignis', 'The banners can fly again. We will need to sew new ones; he burned all the old ones.', 'Emberfall’s new banners arrived. One of them has a very flattering picture of you.'],
-  zephyrion: ['Abbot Seren', 'The sky bridges hold. The monks are already arguing about who crosses first.', 'The monks finished the first new sky bridge and named it after you, then argued about the spelling.'],
+  morwenna: ['Nan Poole', 'The dead are sleeping. I might sleep too, for the first time in a month.', 'I planted marsh-lilies over Morwenna’s hut. They are already blooming.'],
+  pyrrhax: ['Warden Ignis', 'The banners can fly again. We will need to sew new ones; he burned all the old ones.', 'Smeltham’s new banners arrived. One of them has a very flattering picture of you.'],
+  zephyrion: ['Abbot Tull', 'The sky bridges hold. The monks are already arguing about who crosses first.', 'The monks finished the first new sky bridge and named it after you, then argued about the spelling.'],
   hollowking: ['The Last Herald', 'The crown is empty and the bells are going home. So should you. They will want to hear it from you, probably several times.', 'Every bell on the road rang at noon today. Nobody had to ask why.']
 };
-const destinations = { boss: 'Defeat Grubnash', house: 'Build my first home', well: D.PROJECTS.well.name, inn: D.PROJECTS.inn.name, village: 'Restore Willowbrook' };
+const destinations = { boss: 'Defeat Grubnash', house: 'Build my first home', well: D.PROJECTS.well.name, inn: D.PROJECTS.inn.name, village: 'Restore Withy Green' };
 const nextVillageProject = () => DQ.projectsForTown('willowbrook').map(([id]) => id).find(id => !S().projects[id]);
 DQ.pinProject = id => {
   if (!D.PROJECTS[id]) return false;
@@ -222,7 +222,7 @@ const step = (title, detail, action, a, b) => ({ title, detail, action, a, b });
 const autoSets = x => x.key === 'abil' && !!(DQ.boardAuto && DQ.boardAuto());
 const task = (title, detail, kind, id) => step(title, detail, 'journeytask', kind, id);
 DQ.journeyNext = (id = S().journey || 'boss') => {
-  if (id === 'village') { const v = nextVillageProject(); return v ? DQ.journeyNext(v) : step('Willowbrook is restored', 'Every project here is finished. Their bonuses are yours for good.', 'go', 'projects'); }
+  if (id === 'village') { const v = nextVillageProject(); return v ? DQ.journeyNext(v) : step('Withy Green is restored', 'Every project here is finished. Their bonuses are yours for good.', 'go', 'projects'); }
   if (D.PROJECTS[id]) {
     const project = D.PROJECTS[id];
     if (S().projects[id]) return step('Project complete', project.story + ' ' + project.reward, 'go', 'map');
@@ -261,10 +261,10 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
   const bossQuest = D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === 'grubnash'));
   if (bossQuest && DQ.questState(bossQuest) === 'ready') return step('Claim your reward', `${bossQuest.giver} is waiting to thank you.`, 'qclaim', bossQuest.id);
   if (S().towns.willowbrook.boss) return DQ.regionNext();
-  if (S().town !== 'willowbrook') return step('Return to Willowbrook', 'Grubnash is still out past the last fence.', 'journeytravel', 'willowbrook');
+  if (S().town !== 'willowbrook') return step('Return to Withy Green', 'Grubnash is still out past the last fence.', 'journeytravel', 'willowbrook');
   const first = D.QM.first_steps, firstState = DQ.questState(first);
-  if (firstState === 'new') return step('Meet Elder Wren', 'Goblins broke the well. Elder Wren needs food and timber.', 'qstart', first.id);
-  if (firstState === 'ready') return step('Claim First Steps', 'Collect your XP and coins from Elder Wren. Her broken well is waiting on timber, and Grubnash on you.', 'qclaim', first.id);
+  if (firstState === 'new') return step('Meet Elder Peg', 'Goblins broke the well. Elder Peg needs food and timber.', 'qstart', first.id);
+  if (firstState === 'ready') return step('Claim First Steps', 'Collect your XP and coins from Elder Peg. Her broken well is waiting on timber, and Grubnash on you.', 'qclaim', first.id);
   if (firstState === 'active') {
     const p = S().q[first.id], index = first.obj.findIndex((o, i) => DQ.objProg(first, p, i) < o.n);
     if (index >= 0) return index === 0 ? task('Catch five shrimp', 'First Steps: 5 shrimp and 5 logs.', 'fish', 'shrimp') : task('Chop five logs', 'First Steps: 5 logs for the well.', 'wood', 'normal');
@@ -465,7 +465,7 @@ UI.journeyPanel = () => {
   if (DQ.goalDone(goal)) {
     /* the chosen goal is finished: say so, offer the natural next goal and a way to choose another */
     const t = goal === 'boss' ? DQ.goalTarget() : null, nextTown = t && D.TOWNS[D.TOWN[t.town].idx + 1], bq = t && D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === t.id)), claim = bq && DQ.questState(bq) === 'ready';
-    const nb = DQ.regionBoss(), detail = goal === 'boss' ? `${t.name} is defeated.${nextTown ? ` ${nextTown.name} is now open.` : ''}` : goal === 'house' ? 'Your cottage is yours. Rooms and fittings add lasting bonuses.' : goal === 'village' ? 'Every Willowbrook project is complete. Their benefits are permanent.' : `${D.PROJECTS[goal].name} is complete. ${D.PROJECTS[goal].reward}`;
+    const nb = DQ.regionBoss(), detail = goal === 'boss' ? `${t.name} is defeated.${nextTown ? ` ${nextTown.name} is now open.` : ''}` : goal === 'house' ? 'Your cottage is yours. Rooms and fittings add lasting bonuses.' : goal === 'village' ? 'Every Withy Green project is complete. Their benefits are permanent.' : `${D.PROJECTS[goal].name} is complete. ${D.PROJECTS[goal].reward}`;
     const primary = claim ? `<button class="btn primary" data-do="qclaim" data-a="${bq.id}">Claim reward</button>` : goal === 'boss' && nb ? `<button class="btn primary" data-do="destination" data-a="boss">Next goal: defeat ${esc(nb.boss.short || nb.name)}</button>` : '';
     return `<section class="panel journey goal-done"><div class="phead"><div><span class="k">Goal complete</span><h2>${ico('check')} ${esc(label)}</h2></div></div>
       <p class="journey-why">${esc(detail)}</p>

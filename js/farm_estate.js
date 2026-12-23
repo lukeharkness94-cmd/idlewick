@@ -53,7 +53,7 @@ const switchSection=a=>{
  render();document.querySelector('.estate-layout')?.animate([{opacity:0,transform:'translateX('+(a==='pens'||a==='animals'?16:-16)+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:300,easing:'cubic-bezier(.2,.7,.3,1)'});
 };
 Object.assign(UI.DO,{
- farmmarket:a=>{if(!Q.townUnlocked('mossbarrow'))return Q.toast(`The livestock trader is in Mossbarrow. Beat ${D.MON.grubnash.boss.short} or finish restoring Willowbrook to get there.`,true);UI.farmMarket=true;UI.estateMarketPage=Math.max(0,Math.floor(D.ANIMALS.findIndex(v=>v.id===(a||'hen'))/(6)));return switchSection('animals');},
+ farmmarket:a=>{if(!Q.townUnlocked('mossbarrow'))return Q.toast(`The livestock trader is in Mossbarrow. Beat ${D.MON.grubnash.boss.short} or finish restoring Withy Green to get there.`,true);UI.farmMarket=true;UI.estateMarketPage=Math.max(0,Math.floor(D.ANIMALS.findIndex(v=>v.id===(a||'hen'))/(6)));return switchSection('animals');},
  farmcare:()=>{UI.farmMarket=false;UI.render(false);},
  estatesection:a=>{UI.farmMarket=false;return switchSection(a);},estatetab:a=>switchSection(a==='animals'?'pens':'fields'),
  estatepage:(a,b)=>{const key={fields:'estateFieldPage',pens:'estatePenPage',market:'estateMarketPage'}[a];if(key)UI[key]=+b;UI.render(false);}

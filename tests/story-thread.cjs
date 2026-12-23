@@ -27,7 +27,7 @@ const assert = require('node:assert/strict');
       out.journal = /Witch.s Bane/.test(j) && j.includes('Her hut had a letter sealed with a faceless crown. She wasn’t working alone.');
       /* Wynn points to the bells until the chapel story begins */
       out.pointer = /chapel bell/.test(DQ.questClue(D.QM.king_of_the_wood)); S.q.bl_silence = { s: 'active', p: [0, 0] }; out.pointerGone = DQ.questClue(D.QM.king_of_the_wood) === '';
-      /* the ledger's buyer reaches Ironpeak */
+      /* the ledger's buyer reaches Cold Edge */
       out.hrodBefore = !/Ilsa’s page/.test(D.QM.trollbane.blurb);
       for (const id of ['bl_silence', 'bl_road', 'bl_ledger', 'bl_orrin', 'bl_tide', 'bl_ring']) S.q[id] = { s: 'done', p: [] }; S.choices = S.choices || {}; S.choices.bl_ledger = 'ilsa';
       out.hrodAfter = /Ilsa’s page/.test(D.QM.trollbane.blurb) && /pale buyer/.test(DQ.questClue(D.QM.frostmaw_hunt));
@@ -39,7 +39,7 @@ const assert = require('node:assert/strict');
       return out; });
     assert.equal(r.clues, true, 'each main boss quest ends with its bell clue');
     assert.ok(r.chain.indexOf('mq_crafting') < 0 || r.chain.indexOf('mq_crafting') > r.chain.indexOf('crownfall'), 'Hettie’s lesson is not a chapter between Morwenna and Pyrrhax');
-    assert.ok(r.chain.indexOf('witchs_bane') + 1 === r.chain.indexOf('drakehide_deal'), 'Emberfall follows Gloomfen');
+    assert.ok(r.chain.indexOf('witchs_bane') + 1 === r.chain.indexOf('drakehide_deal'), 'Smeltham follows Mucklefen');
     assert.equal(r.twistThenClue, true, 'the twist line keeps its place and the clue follows it');
     assert.equal(r.journal, true, 'the Journal keeps the whole clue');
     assert.equal(r.pointer, true, 'Wynn points to The Silent Bells'); assert.equal(r.pointerGone, true, 'and stops once it begins');

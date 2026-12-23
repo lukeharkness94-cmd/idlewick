@@ -1,4 +1,4 @@
-/* Idlewick: Skyreach from its own plan (owner, 13 Dec 2026: "Good, do the other six"; docs/town-identities.md).
+/* Idlewick: Highstairs from its own plan (owner, 13 Dec 2026: "Good, do the other six"; docs/town-identities.md).
    The monastery town: a few buildings on separate peaks standing out of a sea of cloud, joined by rope bridges. White
    halls under curved tiled roofs with upturned eaves, prayer flags strung between poles, the library in the
    monastery's tower, the tea house with its paper lanterns, an apiary of hives and terraced herb beds. Bees, cranes and

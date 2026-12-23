@@ -3,13 +3,13 @@
    drawn from its own plan; the old shared painter is gone.
    1 the plans: each town's six sites stand inside the picture, low enough for their signs, clear of each other,
      the house, the bell post, the stairs and every walk; the house is clear of the town's clear ground and bell
-   2 each plan builds in its own kinds of building (no cottages), with its own landmark: Willowbrook's thatched
+   2 each plan builds in its own kinds of building (no cottages), with its own landmark: Withy Green's thatched
      cottages, bakery, smithy, mill and church; Mossbarrow's jettied houses, inn and seed merchant by the windmill;
-     Saltmere's terraces, fish market, chandler, tavern and net sheds; Ironpeak's rock homes, great forge, brewhouse
-     and mine mouth; Gloomfen's stilt huts, smokehouse, apothecary and the witch's tower; Emberfall's barracks, towers,
-     forge hall and armoury under the citadel; Skyreach's halls and tea house by the monastery; the Hollow's palace
+     Saltmere's terraces, fish market, chandler, tavern and net sheds; Cold Edge's rock homes, great forge, brewhouse
+     and mine mouth; Mucklefen's stilt huts, smokehouse, apothecary and the witch's tower; Smeltham's barracks, towers,
+     forge hall and armoury under the citadel; Highstairs' halls and tea house by the monastery; the Hollow's palace
      wings, empty townhouses, one inn and a fallen tower under the castle
-   3 Willowbrook keeps the bones the opening plays on (js/intro.js): two walks on rows 162 and 244, the bell post at
+   3 Withy Green keeps the bones the opening plays on (js/intro.js): two walks on rows 162 and 244, the bell post at
      270,166, the house plot and every site where it always stood
    4 on the Village page the walkers keep to the town's walks and move; town life has the town's own animals; the
      bell's button sits on its post; no page errors */
@@ -71,14 +71,14 @@ const { chromium } = require('playwright');
     assert.equal(plans.saltmere.life.hens, false); assert.ok(plans.saltmere.life.crabs.length && plans.saltmere.life.cats.length);
     assert.equal(plans.ironpeak.life.hens, false); assert.ok(plans.ironpeak.life.goats.length && plans.ironpeak.life.ravens > 0);
     for (const t of ['mossbarrow', 'gloomfen', 'emberfall', 'skyreach', 'hollow']) assert.equal(plans[t].life.hens, false, t + ': no hens');
-    assert.ok(!plans.gloomfen.life.dogs && !plans.skyreach.life.dogs, 'no dogs at Gloomfen or Skyreach');
-    /* 3: the opening's bones at Willowbrook */
+    assert.ok(!plans.gloomfen.life.dogs && !plans.skyreach.life.dogs, 'no dogs at Mucklefen or Highstairs');
+    /* 3: the opening's bones at Withy Green */
     const wb = await p.evaluate(() => { const A = DQ.pixelArt, s = Object.fromEntries(A.siteLayout('willowbrook').map(x => [x.id, [x.X, x.Y]])), h = A.housePlot('willowbrook'), B = A.townBell('willowbrook');
       return { walks: A.townWalks('willowbrook').map(pl => pl.map(q => q.join(',')).join(' ')), bell: [B.x, B.y, B.w, B.h], house: [h.x, h.base], s, roads: 'TOWN_ROADS' in A }; });
-    assert.deepEqual(wb.walks, ['4,162 630,162', '4,244 630,244'], 'Willowbrook: the walks the opening plays on');
-    assert.deepEqual(wb.bell, [270, 166, 16, 24], 'Willowbrook: the bell post at the corner of the green');
-    assert.deepEqual(wb.house, [146, 228], 'Willowbrook: the house plot where it stood');
-    assert.deepEqual([wb.s.bell, wb.s.well, wb.s.inn], [[570, 196], [304, 192], [28, 196]], 'Willowbrook: the belfry, the well and the inn where they stood');
+    assert.deepEqual(wb.walks, ['4,162 630,162', '4,244 630,244'], 'Withy Green: the walks the opening plays on');
+    assert.deepEqual(wb.bell, [270, 166, 16, 24], 'Withy Green: the bell post at the corner of the green');
+    assert.deepEqual(wb.house, [146, 228], 'Withy Green: the house plot where it stood');
+    assert.deepEqual([wb.s.bell, wb.s.well, wb.s.inn], [[570, 196], [304, 192], [28, 196]], 'Withy Green: the belfry, the well and the inn where they stood');
     assert.equal(wb.roads, false, 'the old shared painter is gone');
 
     /* 4: the Village page */
@@ -107,6 +107,6 @@ const { chromium } = require('playwright');
       assert.ok(bell.size[0] >= 47.5 && bell.size[1] >= 47.5, t + ': a 48 px target ' + bell.size);
     }
     assert.deepEqual(errors, []);
-    console.log('PASS town plans: all eight towns from their own plans (sites, house, bell, walks clear), their own buildings, trade and landmarks, Willowbrook\'s bones kept for the opening, walkers on the walks, the towns\' own animals, the bell on its post');
+    console.log('PASS town plans: all eight towns from their own plans (sites, house, bell, walks clear), their own buildings, trade and landmarks, Withy Green\'s bones kept for the opening, walkers on the walks, the towns\' own animals, the bell on its post');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

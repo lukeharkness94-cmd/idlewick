@@ -1,6 +1,6 @@
 /* Opening-journey simulator: node scripts/sim-opening.cjs
    A purposeful beginner, played through the real engine (no granted resources): accepts First Steps and Goblin
-   Menace, fishes and chops for First Steps, cooks the catch for food, then fights the best Willowbrook target
+   Menace, fishes and chops for First Steps, cooks the catch for food, then fights the best Withy Green target
    (switching training style every few minutes like a player using the Train buttons), claiming quests as they become
    ready. Reports the minutes to each combat level and a forecast win rate against Grubnash at each stage, using
    the game's own fight forecast. Deterministic (seeded). Evidence for balancing only. */

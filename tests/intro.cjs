@@ -5,7 +5,7 @@
    - every beat is reached in order: noon, night, empty, lodging, letter, road, home, title
    - the living systems are really there: townsfolk and town life over the town, the bell rung on the effects bus, the
      hero breathing in the lodging, the walk cycle on the road, the conversation screen at the well (music hushed)
-   - Wren's letter names the hero; Wren's talk has no reply to pick (18 Dec 2026); Begin records S.seen.intro and leaves
+   - Peg's letter names the hero; Peg's talk has no reply to pick (18 Dec 2026); Begin records S.seen.intro and leaves
      the game exactly as it was (nothing granted)
    - every picture is at a whole-number multiple of its drawn size
    - Escape ends a replay from the Journal at once
@@ -22,7 +22,7 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
     if (force) await ctx.addInitScript(() => { try { localStorage.setItem('idlewick.intro', '1'); } catch (e) {} });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL); await p.locator('#t-new').click();
-    /* a new hero sees the opening up to Wren's letter; Escape goes straight to the letter, Write back to the reply */
+    /* a new hero sees the opening up to Peg's letter; Escape goes straight to the letter, Write back to the reply */
     if (force) { await p.locator('#intro').waitFor(); await p.keyboard.press('Escape'); await p.locator('#letter-reply').click(); }
     await p.locator('#crname').fill('Tamsin'); await p.locator('#cr-go').click();
     if (force) {
@@ -78,7 +78,7 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
   for (let i = 0; i < 20 && !(await p.locator('[data-op="open"]').count()); i++) { await p.mouse.click(700, 300); await p.waitForTimeout(250); }
   await p.locator('[data-op="open"]').click(); await p.waitForTimeout(2200);
   assert.equal((await state(p)).beat, 'letter');
-  assert.match(await p.locator('.op-letter').innerText(), /Dear Tamsin,/, 'Wren writes to the hero by name');
+  assert.match(await p.locator('.op-letter').innerText(), /Dear Tamsin,/, 'Peg writes to the hero by name');
   await checkScales(p, 'letter');
   await p.mouse.click(700, 300); await p.waitForTimeout(300); await p.mouse.click(700, 300); await p.waitForTimeout(900);
   assert.equal((await state(p)).beat, 'road', 'the letter read, the road home');
@@ -93,13 +93,13 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
   await p.mouse.click(700, 200);
   await p.waitForSelector('.modal.op-talk .story-line', { timeout: 8000 });
   assert.equal((await state(p)).beat, 'home');
-  assert.match(await p.locator('.op-talk .story-speaker-name').innerText(), /wren/i, 'Wren speaks in the conversation screen');
+  assert.match(await p.locator('.op-talk .story-speaker-name').innerText(), /wren/i, 'Peg speaks in the conversation screen');
   assert.equal(await p.evaluate(() => DQ.hushState().on), true, 'the conversation hushes the music');
   await checkScales(p, 'home');
-  /* one screen (owner, 29 Nov 2026): Wren's lines together; no reply to pick (owner, 18 Dec 2026) */
+  /* one screen (owner, 29 Nov 2026): Peg's lines together; no reply to pick (owner, 18 Dec 2026) */
   const lines = [await p.locator('.op-talk .story-line').innerText()];
   assert.equal(await p.locator('.op-talk .pick-confirm').count(), 0, 'there is no reply to pick');
-  assert.match(lines.join(' '), /town back on its feet.*next town opens.*whoever has the bells.*Kettle/is, 'the conversation gives the plain goal, then Wren puts the kettle on');
+  assert.match(lines.join(' '), /town back on its feet.*next town opens.*whoever has the bells.*Kettle/is, 'the conversation gives the plain goal, then Peg puts the kettle on');
   await p.locator('.op-talk [data-do="storynext"]').click();
   await p.waitForSelector('[data-op="begin"]'); await p.waitForTimeout(600);
   st = await state(p);

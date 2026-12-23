@@ -95,7 +95,7 @@ const animalAnswer = (kind, seed = 0) => {
   if (kind === 'sheep') return { how: 'look', sound: 'poke_baa', feathers: false };
   if (kind === 'duck') return { how: 'scatter', sound: 'poke_quack', feathers: false };
   if (kind === 'cat') return { how: 'look', sound: 'poke_mew', feathers: false };
-  if (kind === 'goat') return { how: 'look', sound: 'poke_baa', feathers: false }; /* Ironpeak's and Skyreach's goats bleat like the sheep */
+  if (kind === 'goat') return { how: 'look', sound: 'poke_baa', feathers: false }; /* Cold Edge's and Highstairs' goats bleat like the sheep */
   if (kind === 'goose') return { how: 'scatter', sound: 'poke_quack', feathers: s % 2 === 0 };
   if (kind === 'frog') return { how: 'scatter', sound: 'poke_croak', feathers: false };
   return null;

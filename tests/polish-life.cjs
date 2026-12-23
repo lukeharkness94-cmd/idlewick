@@ -4,8 +4,8 @@
    Node: the table is in seconds; the gate; the seeded hash; the honesty functions (no smoke from a town you have not
          restored, nothing under the fog, locked guide entries never move, only found things glint); the keeper's and
          portraits' frames; the keeper's fit never covers anything; calm gives one resting frame; no Math.random.
-   Browser, fixture a new hero with every skill at 40 (Fishing and Woodcutting 99), four towns open, Willowbrook's
-   restorations finished, two boats, four quests under way (one ready), six Willowbrook creatures met:
+   Browser, fixture a new hero with every skill at 40 (Fishing and Woodcutting 99), four towns open, Withy Green's
+   restorations finished, two boats, four quests under way (one ready), six Withy Green creatures met:
    1  each screen's life starts (the map, the shop's keeper, portraits on Quests and People, the field guide's creature,
       fish, tree and ore, the Collection and the Museum, the maxed skill bars) and its picture changes over time
    2  it pauses while the window is hidden (no frames), and resumes after
@@ -176,7 +176,7 @@ const canvasSum = () => { const c = document.querySelector('.lw-maplife'); if (!
     await p.waitForTimeout(1400);
 
     await go(p, 'quests'); await settle(p);
-    const qp = await p.evaluate(() => DQ.life.debug().portraits); assert.ok(qp.length >= 4, 'portraits on Quests'); assert.ok(qp.some(x => x.folk === 'wren' && x.mood === 'eager'), 'Wren, whose quest is ready, looks expectant'); assert.ok(qp.some(x => x.folk === 'orrin' && x.mood === 'calm'));
+    const qp = await p.evaluate(() => DQ.life.debug().portraits); assert.ok(qp.length >= 4, 'portraits on Quests'); assert.ok(qp.some(x => x.folk === 'wren' && x.mood === 'eager'), 'Peg, whose quest is ready, looks expectant'); assert.ok(qp.some(x => x.folk === 'orrin' && x.mood === 'calm'));
     const qs = await sample(p, () => [...document.querySelectorAll('.journal-giver img[data-folk]')].map(i => i.getAttribute('src').length).join(), Array.from({ length: 50 }, (_, i) => i * .29));
     assert.ok(new Set(qs).size >= 3, 'the giver blinks and breathes ' + new Set(qs).size);
     await shot(p, 'quests-1920');

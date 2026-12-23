@@ -56,4 +56,9 @@ try {
 /* 4 */
 { const store = new Map([[KEY, JSON.stringify(SAMPLES[2].save)]]), bridge = { getItem: k => store.get(k) ?? null, setItem: (k, v) => { if (k !== KEY) throw Error('disk full'); store.set(k, v); }, removeItem: k => store.delete(k) };
   const q = loadPage(pages, null, { desktop: bridge }).ctx.DQ; assert.ok(q.load()); q.S.coins = 42; assert.ok(q.save(), 'the save itself still goes through'); assert.equal(JSON.parse(store.get(KEY)).coins, 42); }
+/* ten towns and people were renamed (owner, 23 Dec 2026): the words an older save kept follow, what a player typed stays */
+{ const old = Q.newState('Wren of Skyreach'); delete old.rev; old.depth = Object.assign({}, old.depth, { orders: { cooking: { giver: 'Elder Wren', type: 'make', n: 5, what: 'dishes', coins: 10 } } });
+  old.bell = [{ t: 1, kind: 'quest', key: 'x', title: 'Skyreach’s bell', text: 'Magmasmith Kael in Emberfall Citadel has work', icon: '', col: '', silent: true }];
+  const a = Q.validateSave(JSON.parse(JSON.stringify(old))); assert.equal(a.name, 'Wren of Skyreach'); assert.equal(a.bell[0].title, 'Highstairs’ bell'); assert.equal(a.bell[0].text, 'Dob the smith in Smeltham has work');
+  if (a.depth.orders && a.depth.orders.cooking) assert.equal(a.depth.orders.cooking.giver, 'Elder Peg'); }
 console.log(`save-safety: ${SAMPLES.length} sample heroes keep everything, the save from before an update is kept, the desktop recovers; ok`);

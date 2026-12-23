@@ -72,7 +72,7 @@ const assert = require('node:assert/strict');
       const t0 = DQ.trackMs(); S.inv.watch_tricorn = 1; for (const k of ['defence']) S.xp[k] = Math.max(S.xp[k], D.XPF[30]); DQ.equipItem('watch_tricorn'); out.tracker = DQ.trackMs() === Math.round(t0 / 2);
       /* Steady light: no ordinary blow takes more than 18% of health */
       S.xp.defence = D.XPF[70]; S.inv.lantern_shield = 1; DQ.equipItem('lantern_shield'); DQ.fxDirty(); DQ.effectHits = {};
-      /* a test fixture: one Willowbrook creature made to hit for 60% of the hero's health, restored afterwards */
+      /* a test fixture: one Withy Green creature made to hit for 60% of the hero's health, restored afterwards */
       S.tut.prepareCombat = false; const ogre = D.MONLIST.filter(m => m.town === 'willowbrook' && !m.boss && !m.mini && !m.tower && !m.hl && !m.huntKind && !m.ground).sort((a, b) => b.max - a.max)[0], max0 = ogre.max;
       ogre.max = Math.ceil(DQ.maxHp() * .6); S.inv.shark = 500; S.settings.autoEat = true; let started = false, tries = 0;
       /* a fight can end before a big enough blow lands (rolls), so fight again, up to three times, until one does */
@@ -81,7 +81,7 @@ const assert = require('node:assert/strict');
       ogre.max = max0;
       out.steady = started && (DQ.effectHits.steady || 0) > 0 ? true : { started: !!started, tries, hits: DQ.effectHits, act: DQ.act && DQ.act.kind, rest: DQ.defeatRest ? DQ.defeatRest() : null, hp: S.hp, max: DQ.maxHp(), kills: S.beast.kills[ogre.id], ogre: ogre.id, lastLog: (S.log || []).slice(-3) };
       DQ.unequip && DQ.unequip('shield'); DQ.unequip && DQ.unequip('head');
-      /* the award: the last Willowbrook warrant brings the Tally ring, once; a failed save gives nothing */
+      /* the award: the last Withy Green warrant brings the Tally ring, once; a failed save gives nothing */
       const wb = D.WARRANTS.filter(w => w.town === 'willowbrook'), last = wb[wb.length - 1]; S.wanted.pieces = {}; S.wanted.done = {}; for (const w of wb.slice(0, -1)) S.wanted.done[w.id] = 1;
       const kills = S.beast.kills, ready = () => { S.wanted.cur = { id: last.id, base: (kills[last.mon] || 0) - last.n }; };
       ready(); const inv0 = DQ.have('tally_ring'), save0 = DQ.save; DQ.save = () => false; const bad = DQ.handInWarrant(); DQ.save = save0;

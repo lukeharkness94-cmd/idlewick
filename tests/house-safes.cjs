@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
       Q.forecasting = true; Q.heistPay(n, 1); Q.forecasting = false; out.forecastNone = !Q.safeBlueprint('willowbrook');
       Q.give('string', 4); Q.give('bread', 2); Q.heistPay(n, .6); out.knownNone = !Q.safeBlueprint('willowbrook');
       Q.heistPay(n, 1); out.firstGives = Q.safeBlueprint('willowbrook');
-      out.noHouse = /Buy the Willowbrook house first/.test(Q.safeWhy('willowbrook')) && Q.safeFit('willowbrook') === false;
+      out.noHouse = /Buy the Withy Green house first/.test(Q.safeWhy('willowbrook')) && Q.safeFit('willowbrook') === false;
       S.houses = { willowbrook: { at: S.gameTime || 0, last: S.gameTime || 0 } }; const cap0 = Q.houseCap('willowbrook');
       const sv = Q.save; Q.save = () => false; out.rollback = Q.safeFit('willowbrook') === false && Q.safeBlueprint('willowbrook') && !Q.safeFitted('willowbrook'); Q.save = sv;
       Q.ui.tab.houseTown = 'willowbrook'; Q.go('houses'); Q.ui.render(true);

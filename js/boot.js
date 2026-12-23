@@ -23,7 +23,7 @@ function fireflies(cv) {
 }
 
 /* The title (20 Nov 2026 redo): it follows the player's theme like the rest of the game. Behind a parchment card,
-   the hero's current town (a new hero's Willowbrook, half-mended or not) at the smallest whole-number scale that
+   the hero's current town (a new hero's Withy Green, half-mended or not) at the smallest whole-number scale that
    covers the window, cropped from the middle and never stretched; dusk under the dark theme. */
 const titleTown = () => { const t = DQ.S && DQ.S.town; return t && D.TOWN && D.TOWN[t] ? t : 'willowbrook'; };
 function sceneFit() {
@@ -63,7 +63,7 @@ function showTitle() {
 }
 
 /* A new hero (owner, 6 Dec 2026: "not sure all of the opening cut scenes are there. It should be a simple set up to the
-   lore"): the opening plays from Willowbrook's noon bell to Wren's letter under your door (js/intro.js, as a prelude),
+   lore"): the opening plays from Withy Green's noon bell to Peg's letter under your door (js/intro.js, as a prelude),
    you write back (character creation, below), and the walk home and the well follow once the hero exists. Skip and
    Escape go to the letter. Without story scenes (or for automated browsers) the letter is read on its own. */
 const DEFAULT_LOOK = () => ({ skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright', style: 'sides', gender: 'n' });
@@ -75,11 +75,11 @@ function newHero() {
   readWrenLetter(reply, back);
 }
 
-/* Wren's letter on its own: the same sheet as in the opening (js/intro.js DQ.wrenLetterHtml) */
+/* Peg's letter on its own: the same sheet as in the opening (js/intro.js DQ.wrenLetterHtml) */
 function readWrenLetter(reply, back = showTitle) {
   const title = $('#title'), menu = $('#tmenu'), still = DQ.S.settings.reduceFx || matchMedia('(prefers-reduced-motion: reduce)').matches;
   menu.className = 'tmenu lw-reading' + (still ? ' still' : '');
-  menu.innerHTML = `<article class="letter-paper lw-sheet" aria-label="Wren’s letter">${DQ.wrenLetterHtml()}</article>
+  menu.innerHTML = `<article class="letter-paper lw-sheet" aria-label="Peg’s letter">${DQ.wrenLetterHtml()}</article>
     <div class="lw-actions on"><button type="button" class="btn" id="letter-back">Back</button>
       <button type="button" class="btn primary" id="letter-reply">${ico('quest')}<span>Write back</span></button></div>`;
   menu.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); DQ.paintLetterSeal && DQ.paintLetterSeal(menu, 3);
@@ -155,7 +155,7 @@ function create(previous = DQ.S) {
       <div class="cr-form">
         <article class="letter-paper lw-sheet cr-reply-paper" aria-labelledby="cr-heading">
           <h1 id="cr-heading" class="letter-date" tabindex="-1">On the road, early spring</h1>
-          <p class="letter-dear">Dear Wren,</p>
+          <p class="letter-dear">Dear Peg,</p>
           <p>It’s <label class="lw-blank"><span class="sr-only">Your name</span><input id="crname" maxlength="20" placeholder="your name" autocomplete="off" spellcheck="false" value="${esc(name)}"></label>. I’m coming home to help. Tell Mabel I still know how to carry a bucket.</p>
           <p>My hair’s <b class="lw-ink" id="cr-hair-word"></b> these days, and my <b class="lw-ink" id="cr-tunic-word"></b> tunic’s seen a fair bit of road.</p>
           <p class="lw-tickline">I’ve packed my <span class="lw-ticks" id="cr-ticks" role="radiogroup" aria-label="Starting weapon"></span> and your letter. I’ll be there as soon as I can.</p>
@@ -165,7 +165,7 @@ function create(previous = DQ.S) {
         <p class="cr-note" id="cr-note"></p>
         <p id="cr-save-status" role="alert" hidden></p>
         <div class="lw-actions on"><button type="button" class="btn" id="cr-back">Back to title</button>
-          <button type="button" class="btn" id="cr-reread">Reread Wren’s letter</button>
+          <button type="button" class="btn" id="cr-reread">Reread Peg’s letter</button>
           <button type="button" class="btn primary" id="cr-go">${ico('quest')}<span>Seal and send</span></button></div></div></div>`;
     $('#cr-signature').textContent = heroName();
     words(); renderKit();
@@ -187,7 +187,7 @@ function create(previous = DQ.S) {
     DQ.S = DQ.newState(heroName(), look, starter);
     DQ.S.settings = draft.settings;
     DQ.S.tut.prepareCombat = true;
-    DQ.S.journal = [{ t: Date.now(), kind: 'begin', icon: 'candle', town: 'willowbrook', text: `You come home to Willowbrook with ${PACK_STORY[starter]}, five loaves and Wren’s letter in your pocket.` }];
+    DQ.S.journal = [{ t: Date.now(), kind: 'begin', icon: 'candle', town: 'willowbrook', text: `You come home to Withy Green with ${PACK_STORY[starter]}, five loaves and Peg’s letter in your pocket.` }];
     if (DQ.noteOrigin) for (const id of [...Object.keys(DQ.S.inv), ...Object.values(DQ.S.equip), DQ.S.ammo?.id]) if (id) DQ.noteOrigin(id, 'In your pack when you came home');
     if (DQ.save()) start(true);
     else { DQ.S = draft; showError(DQ.saveHealth); }
@@ -237,7 +237,7 @@ function start(isNew) {
   S.tele = S.tele || { adv: {}, skill: {}, first: {}, away: [], sessions: 0 }; S.tele.sessions++; DQ.sessMs = 0; DQ.sessStart = Date.now();
   DQ.startLoop(); DQ.checkAch();
   if (isNew) {
-    DQ.log(`Welcome to Willowbrook, ${S.name}. Wren and Mabel could use a hand. Choose a village job to begin.`);
+    DQ.log(`Welcome to Withy Green, ${S.name}. Peg and Mabel could use a hand. Choose a village job to begin.`);
     setTimeout(() => { DQ.firstRun = false; }, 900);
     setTimeout(() => { const q = D.QUESTS.filter(x => DQ.questState(x) === 'new'); q.forEach(x => S.seen['q:' + x.id] = 1); }, 100);
   } else DQ.firstRun = false;

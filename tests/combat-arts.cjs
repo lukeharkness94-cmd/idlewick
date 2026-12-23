@@ -1,5 +1,5 @@
 /* 22 Nov 2026 feedback: combat arts for Melee/Ranged and a 12-spell book, Smithing anvils and hammers, every tool tier
-   needs its metal (copper ore sold in Willowbrook), and the labelled field-guide line with verbs. Isolated fixtures. */
+   needs its metal (copper ore sold in Withy Green), and the labelled field-guide line with verbs. Isolated fixtures. */
 const{chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox'],headless:true});try{
 const p=await b.newPage({viewport:{width:1440,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.stack));
@@ -18,7 +18,7 @@ const r=await p.evaluate(()=>{const S=DQ.S,D=DQ.data,o={};S.settings.notify=fals
  DQ.go('fishing');const line=document.querySelector('#view .mast-line');o.guide=line&&/Field guide/.test(line.textContent)&&/Catch \d+ more/.test(line.textContent);o.verbs=[DQ.mastVerb('mine','copper'),DQ.mastVerb('wood','normal'),DQ.mastVerb('recipe','cook_shrimp')];
  DQ.go('arts');o.page=!!document.querySelector('#view .arts-grid .art-card');return o;});
 assert.deepEqual(r.books,[10,10,12]);assert.ok(r.spellEl);assert.ok(r.lockedRefused,'a locked art cannot be chosen');assert.ok(r.set&&r.heavyUp,'Heavy Swing trades accuracy for damage');assert.ok(r.dtype,'Piercing Thrust stabs');assert.ok(r.saved,'the chosen art is saved');
-assert.ok(r.everyTool,'every tool tier needs ore or bars');assert.ok(r.copperSold,'Willowbrook sells copper ore');
+assert.ok(r.everyTool,'every tool tier needs ore or bars');assert.ok(r.copperSold,'Withy Green sells copper ore');
 assert.ok(r.noBars&&r.anvil&&r.hammer,'anvils and hammers need bars');assert.deepEqual(r.fx,[true,true]);assert.ok(r.ironLocked,'the iron anvil waits for its level and bars');
 assert.ok(r.guide,'the field-guide line is labelled and says what to do');assert.deepEqual(r.verbs,['Mine','Chop','Cook']);assert.ok(r.page);
 assert.deepEqual(errors,[]);console.log('PASS combat arts and spellbook, smithing anvils and hammers, metal on every tool, field-guide verbs');

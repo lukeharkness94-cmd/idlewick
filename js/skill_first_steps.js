@@ -102,7 +102,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
 
 /* A study teaches one practical result; it runs independently of the current activity. */
 const studies = [
-  { id:'goblin_counter', br:'combat', name:'Goblin counter sketches', desc:'Learn the Willowbrook goblin’s weak point from your encounter. Compare a counter with your current weapon.',
+  { id:'goblin_counter', br:'combat', name:'Goblin counter sketches', desc:'Learn the Withy Green goblin’s weak point from your encounter. Compare a counter with your current weapon.',
     cost:{ coins:25, feather:2 } },
   { id:'pond_lunch', br:'craft', name:'Pond provisions', desc:'Learn an early Angler’s lunch recipe. It uses sardine and bread and helps you bring back extra fish.',
     cost:{ coins:25, feather:2 } }
@@ -110,7 +110,7 @@ const studies = [
 D.TECHS.unshift(...studies);
 for (const t of studies) D.TECH[t.id] = t;
 const techReason = Q.techReason;
-Q.techReason = t => techReason(t) || (t.id === 'goblin_counter' && !(S().beast.kills.goblin > 0) ? 'Beat a Willowbrook goblin' : '');
+Q.techReason = t => techReason(t) || (t.id === 'goblin_counter' && !(S().beast.kills.goblin > 0) ? 'Beat a Withy Green goblin' : '');
 
 Q.depthAddRecipe({
   id:'cook_pond_lunch', skill:'cooking', tab:'Travel meals', lvl:8, name:'Pond provisions',

@@ -124,7 +124,7 @@ check('every ordinary creature has a front view and a side view, and the two are
   const right = s => { const r = s.render(); let n = 0; for (let y = 0; y < 32; y++) for (let x = 27; x < 32; x++) if (r[y * 32 + x]) n++; return n; };
   assert.ok(right(A.VIEWS.side.pirate()) > right(A.VIEWS.front.pirate()), 'the pirate turns to face right with the cutlass out front');
 });
-check('the Willowbrook and Mossbarrow creatures are hand-designed in both views, standing on the ground line', () => {
+check('the Withy Green and Mossbarrow creatures are hand-designed in both views, standing on the ground line', () => {
   /* owner, 28 Nov 2026: every creature gets the bosses' level of thought. js/pixel_hand_1.js draws these by hand with the
      bosses' painter; they replace the builder views, and each stands with its feet on row 29 like the rest of the stage
      (a flier may hover). The Mudling and Goblin raider are added by villains.js, which this test does not load. */

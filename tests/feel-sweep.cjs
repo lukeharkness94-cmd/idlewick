@@ -55,7 +55,7 @@ const assert = require('node:assert/strict');
     await p.evaluate(() => { DQ.stopAct(); DQ.ui.render(true); }); await p.waitForTimeout(1200);
     assert.ok(await p.evaluate(() => !!document.querySelector('#view .activity-stage:not(.working) .scene-worker.ready .rig-front')), 'Stop returns the hero to the ready pose');
 
-    /* 3: the nudge (Wren's timber route: chop logs, then the next part) */
+    /* 3: the nudge (Peg's timber route: chop logs, then the next part) */
     const n = await p.evaluate(async () => { const S = DQ.S, D = DQ.data, q = D.QM.first_steps; DQ.ui.DO.openingchoice(); DQ.ui.DO.openingpick('kitchen'); for (let i = 0; i < 12; i++) DQ.closeModal();
       DQ.go('fishing'); DQ.ui.render(true); await new Promise(r => setTimeout(r, 300));
       document.querySelector('#view .task-primary').click(); await new Promise(r => setTimeout(r, 300));

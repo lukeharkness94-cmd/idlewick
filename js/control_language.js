@@ -16,7 +16,7 @@ function role(e){const act=e.dataset.do;
  if(act==='stop'||act==='act'&&Q.act?.kind===e.dataset.a&&Q.act?.id===e.dataset.b)return'running';
  /* A selected empty plot's action is the only prominent planting button; bulk work stays secondary. */
  if(act==='plantall'||act==='harvestall')return'secondary';
- /* Wren at the well: the one way on from the opening's conversation is its gold way in (owner, 21 Dec 2026). */
+ /* Peg at the well: the one way on from the opening's conversation is its gold way in (owner, 21 Dec 2026). */
  if(act==='storynext'&&e.closest('.op-talk'))return'commit';
  /* Home's one step is its gold button wherever it leads (owner, 19 Dec 2026) */
  if(e.classList.contains('primary')&&e.closest('.home-next .btnrow'))return'commit';

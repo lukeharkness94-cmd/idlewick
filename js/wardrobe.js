@@ -1,6 +1,6 @@
 /* Idlewick: the tailor (owner, 13 Dec 2026, polled: "tunics, cloaks and hats" and "a switch to show clothes over
    armour"). A Tailor tab in the shop of the town you are standing in, beside the Barber. Each town's tailor sells three
-   pieces in the town's own character, a hat, a tunic and a cloak, from a couple of hundred coins in Willowbrook to a few
+   pieces in the town's own character, a hat, a tunic and a cloak, from a couple of hundred coins in Withy Green to a few
    thousand at the Hollow Crown. A piece is bought once in its town, spent and saved together or not at all (big spends
    hold to confirm), then worn, swapped or taken off for nothing at any tailor. A piece from a town not reached yet is not
    shown. Looks only: no stat, XP or unlock, never a backpack item, nothing in a forecast or simulation.

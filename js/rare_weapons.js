@@ -33,7 +33,7 @@ const KIND = { sword: { ic: 'sword', wtype: 'sword', style: 'melee', skill: 'att
   hammer: { ic: 'hammer', wtype: 'hammer', style: 'melee', skill: 'attack' }, bow: { ic: 'bow', style: 'ranged', skill: 'ranged' }, staff: { ic: 'staff', style: 'magic', skill: 'magic' } };
 /* [id, name, kind, level, source creature, chance, colour, signature, what it is good for, flavour] */
 const W = [
-  /* Willowbrook */
+  /* Withy Green */
   ['alley_knife', 'Alley Knife', 'dagger', 6, 'goblin_raider', 1 / 120, '#8a7a6a',
     { key: 'pickpocket', name: 'Pickpocket', fx: 'steal', coin: .4, pouch: .08, text: '+40% coins from victories, 8% chance of an extra coin pouch' },
     'emptying pockets mid-fight', 'Every alley has one of these. The notches on the handle are not for goblins.'],
@@ -42,7 +42,7 @@ const W = [
     'levelling faster while the fights are easy', 'A temple apprentice’s practice staff, chewed at one end. The hexer was using it to stir soup.'],
   ['smiths_maul', "Smith's Maul", 'hammer', 9, 'goblin_brute', 1 / 130, '#a86a3a',
     { key: 'truestrike', name: 'True strike', fx: 'floor', f: .4, text: 'Every hit lands for at least 40% of max hit' },
-    'steady damage with no feeble hits', 'Willowbrook’s smith lost it in the spring raid. He would like it back. He will not get it back.'],
+    'steady damage with no feeble hits', 'Withy Green’s smith lost it in the spring raid. He would like it back. He will not get it back.'],
   /* Mossbarrow */
   ['hunters_bow', "Hunter's Bow", 'bow', 11, 'poacher', 1 / 140, '#8a6a3a',
     { key: 'fielddress', name: 'Field dressing', fx: 'feast', heal: .12, text: 'Heal 12% of max health on each victory' },
@@ -72,7 +72,7 @@ const W = [
   ['nightglint', 'Nightglint', 'dagger', 29, 'lanternjack', 1 / 25, '#3a3a6a',
     { key: 'glint', name: 'Glint', fx: 'crit', p: .18, m: 2, text: '18% chance to strike for double damage' },
     'big swings of luck', 'It catches light that isn’t there. Lanternjack kept it in his lamp, where it was very hard to see.'],
-  /* Ironpeak */
+  /* Cold Edge */
   ['glacier_fang', 'Glacier Fang', 'sword', 35, 'icewolf', 1 / 200, '#a8d8f0',
     { key: 'glacialbite', name: 'Glacial bite', fx: 'chill', p: .25, slow: .4, n: 2, text: '25% chance on hit: the enemy’s next 2 attacks come 40% slower' },
     'fast-attacking enemies', 'Ice that will not melt, ground to an edge. Your hand goes numb if you hold it too long, so don’t.'],
@@ -85,7 +85,7 @@ const W = [
   ['avalanche', 'Avalanche', 'hammer', 48, 'tw_rimebeard', 1 / 12, '#e8f0f8',
     { key: 'avalanche', name: 'Avalanche', fx: 'snowball', step: .04, cap: .4, text: 'Each hit: +4% damage for the rest of the fight (up to +40%)' },
     'long fights against big health pools', 'Jarl Rimebeard named his best attack after it. Nobody has ever asked him about it at parties.'],
-  /* Gloomfen */
+  /* Mucklefen */
   ['nightyew_longbow', 'Nightyew Longbow', 'bow', 52, 'reedstalker', 1 / 220, '#3a4a3a',
     { key: 'steadydraw', name: 'Steady draw', fx: 'momentum', step: .06, cap: .3, text: 'Each hit in a row: +6% damage (up to +30%); a miss resets it' },
     'patient, accurate shooting', 'Fen yew, grown in the dark. The reedstalker used it to stand very still. It also shoots.'],
@@ -98,7 +98,7 @@ const W = [
   ['emerald_reaver', 'Emerald Reaver', 'sword', 61, 'wraith', 1 / 240, '#3ac87a',
     { key: 'reave', name: 'Reave', fx: 'drain', p: .25, below: .5, text: 'Against enemies under half health: heal 25% of damage dealt' },
     'fights where food is short', 'A green blade that drinks. The fen wraith had it for centuries and still looked terrible.'],
-  /* Emberfall */
+  /* Smeltham */
   ['autumn_recurve', 'Autumn Recurve', 'bow', 63, 'ashveil', 1 / 240, '#d87a3a',
     { key: 'leafstorm', name: 'Leaf storm', fx: 'volley', every: 3, n: 2, m: .5, text: 'Every 3rd shot looses 2 extra arrows for up to 50% each' },
     'steady damage against anything', 'Maple from the mountain’s last tree, bonfire-red. The ashveil kept it to remember trees by.'],
@@ -108,7 +108,7 @@ const W = [
   ['worldbreaker', 'Worldbreaker', 'hammer', 75, 'slagmaw', 1 / 25, '#ff8a3a',
     { key: 'shatter', name: 'Shatter', fx: 'sunder', step: .06, cap: .36, text: 'Each hit cracks the enemy’s armour: −6% defence (up to −36%)' },
     'bosses and armoured giants', 'Slagmaw swallowed the mountain’s forge hammer and grew round it. Getting it back was messy.'],
-  /* Skyreach */
+  /* Highstairs */
   ['skyforged_saber', 'Skyforged Saber', 'sword', 87, 'sky_pirate', 1 / 250, '#9ad8ff',
     { key: 'skyfire', name: 'Skyfire', fx: 'every', n: 3, m: 1.45, sure: 1, text: 'Every 3rd attack: a sure hit for +45% damage' },
     'reliable damage against evasive enemies', 'Forged in a storm on purpose. Sky pirates stole it from the smith, who was by then very tired.'],

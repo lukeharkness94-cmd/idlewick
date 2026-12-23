@@ -399,7 +399,7 @@ const NAMED = {
   ashkas_hammer: s => { const m = metal('#5a4a48'), hot = ramp('#f08a3a', { gl: .85 }); /* the forge-mother's hammer: one face still glowing */
     hammerOf(s, 'iron', { r: m, box: [4, 2, 12, 5], collar: hot, wrap: LEATHER_D, bands: false });
     for (let y = 2; y <= 5; y++) { T(s, 4, y, hot, y === 2 ? 4 : 3); T(s, 5, y, hot, 2); } T(s, 3, 3, hot, 3); T(s, 3, 4, hot, 2); s.fix(2, 2, '#ffd060'); s.fix(1, 4, '#ffb04a'); s.fix(13, 1, '#ffd060'); },
-  smiths_maul: s => { const k = ramp('#3a3436', { gl: .55, hi: .3 }); /* Willowbrook's forge hammer: a dark iron head, a face still hot from the fire */
+  smiths_maul: s => { const k = ramp('#3a3436', { gl: .55, hi: .3 }); /* Withy Green's forge hammer: a dark iron head, a face still hot from the fire */
     hammerOf(s, 'iron', { r: k, box: [5, 2, 12, 5], collar: rp('#6a4a30'), wrap: LEATHER, bands: false });
     for (let y = 3; y <= 5; y++) s.fix(12, y, y === 4 ? '#ffd060' : '#ff8a3a'); T(s, 13, 3, ramp('#ff8a3a'), 2); T(s, 13, 4, ramp('#ff8a3a'), 1); },
   siegebreaker: s => { const k = metal('#6a7a8a'), B = metal('#3a4450'); /* built to knock in castle doors: a banded ram head with rivets and a spike */
@@ -503,14 +503,14 @@ const NAMED = {
     fill(s, where(pts, (x, y) => Math.abs(x - y) <= 2 && (x - y + 8) % 2 === 0), st, 3, 2); fill(s, where(pts, (x, y) => Math.abs(x - y) <= 2 && (x - y + 8) % 2 === 1), g, 3, 1);
     s.fix(6, 6, '#e0c878'); s.fix(6, 7, '#b89a48');
     T(s, 6, 8, wax, 4); T(s, 7, 8, wax, 3); T(s, 6, 9, wax, 2); T(s, 7, 9, wax, 1); T(s, 6, 10, wax, 1); },
-  /* the Ironpeak bailiff's maul: a squat dark-iron drum, its striking face a stamped seal, on an iron-banded oak haft */
+  /* the Cold Edge bailiff's maul: a squat dark-iron drum, its striking face a stamped seal, on an iron-banded oak haft */
   bailiffs_maul: s => { const k = metal('#4a4a52', { gl: .5, hi: .28 }), f = metal('#8a8a96'), oak = rp('#9a7040'), B = metal('#34343c');
     hammerOf(s, 'iron', { r: k, box: [1, 2, 10, 7], collar: B, cap: B, wood: oak, wrap: false, bands: false });
     for (const y of [10, 12]) { T(s, 6, y, B, 3); T(s, 7, y, B, 3); T(s, 8, y, B, 2); T(s, 9, y, B, 1); }
     for (const x of [4, 7]) for (let y = 2; y <= 7; y++) T(s, x, y, B, y === 2 ? 3 : 1);
     for (let y = 2; y <= 7; y++) { T(s, 11, y, f, y < 4 ? 4 : 3); T(s, 12, y, f, y < 6 ? 2 : 1); } T(s, 13, 3, f, 1); T(s, 13, 4, f, 1); T(s, 13, 5, f, 1); T(s, 13, 6, f, 1);
     s.fix(11, 4, '#3a3a44'); s.fix(12, 3, '#3a3a44'); s.fix(12, 6, '#3a3a44'); s.fix(11, 5, '#d8dce4'); },
-  /* the Emberfall magistrate's brand: a long iron staff ending in a round seal-shaped branding iron, glowing */
+  /* the Smeltham magistrate's brand: a long iron staff ending in a round seal-shaped branding iron, glowing */
   magistrates_brand: s => { const i = metal('#5e5e6a'), e = ramp('#ff8a3a', { gl: .85 });
     haft(s, 14, 7, i); for (const y of [9, 10, 11]) { const a = 15 - y; T(s, a, y, LEATHER_D, y === 9 ? 4 : 3); T(s, a + 1, y, LEATHER_D, 1); }
     T(s, 9, 6, i, 3); T(s, 10, 6, i, 1);

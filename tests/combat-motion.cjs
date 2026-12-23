@@ -6,7 +6,7 @@
    Node: every creature in the game has an archetype and a real size; every archetype has every state; poses are finite
          and the same for the same moment; the timings table is in seconds; the stage scale is a whole number that
          matches the real size; a blow's impact is planned for the moment its hit number shows; no Math.random.
-   Browser (fixture: a new hero, all skills granted to level 40, 50 bread, Willowbrook goblins):
+   Browser (fixture: a new hero, all skills granted to level 40, 50 bread, Withy Green goblins):
    1  the arena, both fighters and their canvases are the same elements across same-page refreshes (UI.updateEncounter)
    2  the creature flinches on the frame its hit number appears, and the hero on the frame the creature's number appears
    3  Reduce effects: an attack is one still pose (not idle), a death shows the body down at once, nothing moves

@@ -40,8 +40,8 @@ open('combat 22, ledger undecided'); Q.keptAsk('ledgergift'); assert.equal(rows(
 open('late'); Q.keptAsk('ledgergift'); assert.equal(rows('ledgergift').length, 0, 'a hero with both has no offer');
 
 /* 3 */
-open('combat 12, declined the axe'); assert.equal('declined' in S().fork, false); Q.forkOffer(); assert.equal(rows('forkgift').length, 1, 'asked again'); assert.match(rows('forkgift')[0].text, /Wren’s hand axe/);
-assert.ok(Q.resolveEvent('forkgift', 'no')); assert.equal(Q.keptOffers('mossbarrow')[0].name, 'Wren’s hand axe'); assert.equal(Q.keptOffers('mossbarrow')[0].item, undefined);
+open('combat 12, declined the axe'); assert.equal('declined' in S().fork, false); Q.forkOffer(); assert.equal(rows('forkgift').length, 1, 'asked again'); assert.match(rows('forkgift')[0].text, /Peg’s hand axe/);
+assert.ok(Q.resolveEvent('forkgift', 'no')); assert.equal(Q.keptOffers('mossbarrow')[0].name, 'Peg’s hand axe'); assert.equal(Q.keptOffers('mossbarrow')[0].item, undefined);
 const speed = Q.extraSpeed('woodcutting'); assert.ok(Q.keptBuy('forkgift')); assert.equal(S().coins, 1600); assert.equal(Q.forkHas('axe'), true); assert.equal(Math.round((Q.extraSpeed('woodcutting') - speed) * 100), 5); assert.equal(Q.keptOffers('mossbarrow').length, 0);
 open('combat 14, offer waiting'); assert.equal(rows('forkgift').length, 0, 'the row in the old words goes'); Q.forkOffer(); assert.deepEqual(copy(rows('forkgift')[0].opts).map(o => o[1]), ['Buy for 2,500 coins', 'Not now']); assert.ok(Q.resolveEvent('forkgift', 'buy')); assert.equal(Q.forkHas('apron'), true); assert.equal(S().coins, 3500);
 

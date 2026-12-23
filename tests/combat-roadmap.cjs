@@ -38,12 +38,12 @@ const fits = async p => { await settled(p); return p.evaluate(() => { const dr =
       assert.equal(await open.getAttribute('aria-expanded'), 'true');
       /* the eight towns, here marked; the town's stretch: two areas, the boss, the tower, the road on */
       const towns = await p.locator('#view .rm-drawer .rm-town').count(); assert.equal(towns, 8, 'eight towns on the road');
-      assert.match(await p.locator('#view .rm-drawer .rm-town.on').innerText(), /Willowbrook[\s\S]*You are here/, 'the town you are in is chosen and marked');
+      assert.match(await p.locator('#view .rm-drawer .rm-town.on').innerText(), /Withy Green[\s\S]*You are here/, 'the town you are in is chosen and marked');
       const stops = await p.evaluate(() => [...document.querySelectorAll('#view .rm-road>[data-i]')].sort((a, b) => a.dataset.i - b.dataset.i).map(e => e.dataset.k));
-      assert.deepEqual(stops, ['area:willowbrook:0', 'area:willowbrook:1', 'foe:grubnash', 'tower:willowbrook', 'end:willowbrook'], 'Willowbrook\'s road in order: ' + stops);
+      assert.deepEqual(stops, ['area:willowbrook:0', 'area:willowbrook:1', 'foe:grubnash', 'tower:willowbrook', 'end:willowbrook'], 'Withy Green\'s road in order: ' + stops);
       assert.ok(await p.evaluate(() => document.querySelector('#view .rm-path path')?.getAttribute('d')?.split(/[LC]/).length >= 5), 'a track joins the stops');
       assert.match(await p.locator('#view .rm-drawer [data-k="area:willowbrook:0"] .rm-pick').innerText(), /Meadow Path\s*Lv \d+–\d+/, 'an area shows its level range');
-      assert.match(await p.locator('#view .rm-drawer [data-k="end:willowbrook"]').innerText(), /Mossbarrow[\s\S]*Beat Grubnash[\s\S]*restore Willowbrook/, 'a closed road names both ways through');
+      assert.match(await p.locator('#view .rm-drawer [data-k="end:willowbrook"]').innerText(), /Mossbarrow[\s\S]*Beat Grubnash[\s\S]*restore Withy Green/, 'a closed road names both ways through');
       /* locked content: unmet creatures are silhouettes with no name */
       const names = await p.evaluate(() => [...document.querySelectorAll('#view .rm-drawer .rm-mon')].map(e => e.getAttribute('aria-label')));
       for (const n of names) assert.ok(/^(Mudling|Goblin|Unknown creature),/.test(n), 'only met creatures are named: ' + n);

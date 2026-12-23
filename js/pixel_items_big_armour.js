@@ -496,7 +496,7 @@ const NAMED = {
       s => { ball(s, cx, 43, 5, 5.6, brass); },
       flat(s => { const ink = '#5a3e14'; for (let y = 40; y <= 46; y++) s.fix(cx, y, ink); for (let x = cx - 2; x <= cx + 2; x++) s.fix(x, 41, ink); for (const [x, y] of [[cx - 3, 45], [cx - 2, 46], [cx - 1, 47], [cx + 1, 47], [cx + 2, 46], [cx + 3, 45]]) s.fix(x, y, ink);
         s.fix(cx, 39, ink); s.fix(cx - 3, 40, '#fff2c8'); s.fix(cx - 2, 40, '#fff2c8'); sparkle(s, 3, 15, '#ffffff', 1, '#ffffff'); })); },
-  /* Gloomfen's lantern shield: round fen-oak planks painted moss green (worn back to the wood in places), an oak rim
+  /* Mucklefen's lantern shield: round fen-oak planks painted moss green (worn back to the wood in places), an oak rim
      studded with iron, and at its boss a little caged lantern glowing green-gold */
   lantern_shield: () => { const oak = hide('#8a6a42'), moss = cloth(colOf('lantern_shield', '#4e6a3a')), iron = metal('#3e3e48'), cx = 32, cy = 32;
     return layers(
@@ -510,7 +510,7 @@ const NAMED = {
         s.poly([[23, 25], [41, 25], [37, 20], [28, 20]], iron); s.rect(23, 40, 18, 3, iron); s.ell(cx, 17, 3, 3, iron); s.erase(31, 17); s.erase(32, 17); s.erase(31, 16); s.erase(32, 16); },
       flat(s => { for (let i = 0; i < 16; i++) { if (i % 2) continue; const u = i / 16 * Math.PI * 2; s.fix(Math.round(31.5 + Math.cos(u) * 16), Math.round(32.5 + Math.sin(u) * 16), '#c8d860'); }
         for (const [x, y] of [[13, 20], [48, 42], [20, 47], [46, 18]]) { s.fix(x, y, '#e8f0a0'); s.fix(x + 1, y, '#a8c040'); } s.fix(28, 28, '#ffffff'); })); },
-  /* Skyreach's cloudwatch coat: a long pale grey-blue greatcoat for standing watch above the clouds, a deep white fur
+  /* Highstairs' cloudwatch coat: a long pale grey-blue greatcoat for standing watch above the clouds, a deep white fur
      collar and fur cuffs, silver toggles on cord loops down the front, a vent at the hem */
   cloudwatch_coat: () => { const c = cloth(colOf('cloudwatch_coat', '#a8b8cc')), d = cloth('#5a6a82'), F = FUR(), sv = metal('#e0e4ec'), cx = 32;
     const hw = y => y < 12 ? 0 : y < 17 ? 11 + (y - 12) * 1.3 : y < 34 ? 17.5 - (y - 17) * .12 : 15.5 + (y - 34) * .3;

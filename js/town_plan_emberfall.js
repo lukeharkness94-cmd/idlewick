@@ -1,4 +1,4 @@
-/* Idlewick: Emberfall Citadel from its own plan (owner, 13 Dec 2026: "Good, do the other six"; docs/town-identities.md).
+/* Idlewick: Smeltham from its own plan (owner, 13 Dec 2026: "Good, do the other six"; docs/town-identities.md).
    The fortress: a walled grid of straight paved streets and no gardens. Square stone barracks and towers with
    battlements and banners, the citadel under the volcano, a lava channel cut across the town with stone bridges at the
    crossings, the forge hall glowing all night, the armoury with its racks, the drill yard with its straw dummies, and the

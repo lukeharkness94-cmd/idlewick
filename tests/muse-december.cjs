@@ -24,9 +24,9 @@ const { chromium } = require('playwright');
     assert.equal(await board.getByText('Goal Board').count(), 0);
     await page.evaluate(() => DQ.ui.DO.openingchoice());
     await page.getByRole('button', { name: /Help Mabel feed/ }).waitFor();
-    await page.getByRole('button', { name: /Help Wren repair/ }).waitFor();
+    await page.getByRole('button', { name: /Help Peg repair/ }).waitFor();
     if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-first-steps-1440x900.png') });
-    await page.getByRole('button', { name: /Help Wren repair/ }).click();
+    await page.getByRole('button', { name: /Help Peg repair/ }).click();
     await page.evaluate(() => {
       const Q = DQ;
       Q.startAct('wood', 'normal', { quiet: true });
@@ -37,7 +37,7 @@ const { chromium } = require('playwright');
     });
     const logs = await page.evaluate(() => DQ.have('log_normal'));
     /* the title names the job and the button says the act (owner, 22 Dec 2026: the step's title always shows) */
-    assert.match(await board.innerText(), /Make Wren’s stool/);
+    assert.match(await board.innerText(), /Make Peg’s stool/);
     await board.getByRole('button', { name: 'Make it' }).click();
     assert.equal(await page.evaluate(() => DQ.have('log_normal')), logs - 5);
     assert.equal(await page.evaluate(() => DQ.S.q.first_steps.s), 'ready');
@@ -58,7 +58,7 @@ const { chromium } = require('playwright');
     await board.getByRole('button', { name: 'Restore the village well' }).waitFor();
     assert.equal(await board.getByText('Restore the village well', { exact: true }).count(), 1);
     /* the pinned quest has its own row under the menu, so the board no longer repeats it (owner, 22 Dec 2026) */
-    assert.match(await board.innerText(), /Next step.*Restore Willowbrook/is); assert.doesNotMatch(await board.innerText(), /Pinned/);
+    assert.match(await board.innerText(), /Next step.*Restore Withy Green/is); assert.doesNotMatch(await board.innerText(), /Pinned/);
     const fit = await board.boundingBox();
     assert.ok(fit.x >= 0 && fit.x + fit.width <= 1440 && fit.y + fit.height <= 900, JSON.stringify(fit));
     if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-goal-board-1440x900.png') });

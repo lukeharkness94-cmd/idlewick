@@ -31,7 +31,7 @@ const L = DQ.skillLessons, steps = [], help = [];
 for (const [k, l] of Object.entries(L)) { for (const s of l.steps || []) if (s[1].length > 60) steps.push(`${k}: ${s[1]}`); help.push(`${k}: ${l.text} ${l.towards || ''} ${l.goal || ''} ${(l.steps || []).map(s => s[1]).join(' ')}`); }
 bad(steps, 'first-visit steps at most 60 characters');
 const all = help.join('\n');
-bad(help.filter(h => /eligible|individual|Elder Wren asks|for Mabel\.|string from cowhide|Arrows are used|matching arrows|Brew potions from recipes/.test(h)), 'Help and first-visit lines tell the truth');
+bad(help.filter(h => /eligible|individual|Elder Peg asks|for Mabel\.|string from cowhide|Arrows are used|matching arrows|Brew potions from recipes/.test(h)), 'Help and first-visit lines tell the truth');
 assert.match(L.ranged.text, /aren’t needed/, 'arrows are a bonus');
 assert.ok(L.herbalism.steps.some(s => /bait/.test(s[1])) && L.exploration.steps.some(s => /chart/i.test(s[1])), 'Herbalism and Exploration steps say what the skill really does');
 

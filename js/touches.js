@@ -67,13 +67,13 @@ DQ.titleNod = q => {
 
 /* ---------- 10. a note left on the door ---------- */
 const NOTES = {
-  willowbrook: [['Mabel', 'Saved you a pie. It is on the sill. Do not tell Orrin.'], ['Elder Wren', 'The well is running sweet today. Thought you would like to know.'], ['Sergeant Orrin', 'Goblins quiet. Too quiet. Come by when you can.']],
+  willowbrook: [['Mabel', 'Saved you a pie. It is on the sill. Do not tell Orrin.'], ['Elder Peg', 'The well is running sweet today. Thought you would like to know.'], ['Sergeant Orrin', 'Goblins quiet. Too quiet. Come by when you can.']],
   mossbarrow: [['Granny Bramble', 'The hens have been laying double since you left. Coincidence, I am sure.'], ['Granny Bramble', 'Your boots were muddy on my step. I cleaned them. You are welcome, dear.']],
   saltmere: [['Harbourmaster Ilsa', 'A gull stole my lunch and I thought of you. No idea why.'], ['Harbourmaster Ilsa', 'Tide charts for the week are pinned by the door. Mind the spring tide.']],
   ironpeak: [['Captain Hrod', 'Snow on the pass again. Bring a scarf.'], ['Foreman Dunmore', 'Found a nice seam of copper. Saved you a bucket.']],
-  gloomfen: [['Gravewarden Lysa', 'The dead stayed put all night. Small mercies.']],
-  emberfall: [['Magmasmith Kael', 'Forge is warm if you want to dry your socks.']],
-  skyreach: [['Abbot Seren', 'The wind chimes rang on their own at dawn. A good sign.']],
+  gloomfen: [['Nan Poole', 'The dead stayed put all night. Small mercies.']],
+  emberfall: [['Dob the smith', 'Forge is warm if you want to dry your socks.']],
+  skyreach: [['Abbot Tull', 'The wind chimes rang on their own at dawn. A good sign.']],
   hollow: [['The Last Herald', 'Even here, someone waits for you to come back.']]
 };
 /* now and then, after four hours or more, a neighbour (or the boss you beat here) has left a word: Welcome Back shows it

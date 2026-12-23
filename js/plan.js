@@ -302,7 +302,7 @@ const moment = (title,ic,text,choices,ok=()=>true) => ({w:2,ok,make:()=>({title,
 const later={id:'later',label:'Leave it for another day',sub:'Nothing spent or lost',result:'You leave them to it. Your usual work is waiting whenever you are ready.'};
 const inWillowbrook=()=>S().town==='willowbrook';
 Object.assign(EVENTS,{
- kitchen:moment('Mabel’s taste test','cooking','Mabel has two batches cooling. “I need an honest opinion. Wren says everything is lovely, even the burnt bits.”',[
+ kitchen:moment('Mabel’s taste test','cooking','Mabel has two batches cooling. “I need an honest opinion. Peg says everything is lovely, even the burnt bits.”',[
   {id:'crisp',label:'Try the crisp batch',sub:'Take 2 bread home',items:{bread:2},result:'“A proper crust! Thank you.” Mabel wraps two rolls for you and writes “less water” on her floury slate.'},
   {id:'soft',label:'Try the soft batch',sub:'Take 2 bread home',items:{bread:2},result:'“Soft enough for Old Brannoc. I should have thought of him.” Mabel sends you away with two rolls.'},later],inWillowbrook),
  gate_letter:moment('A letter at the gate','book',()=>`A letter has arrived for someone in ${D.TOWN[S().town].name}. The address is “the house with the difficult door”. The courier looks defeated.`,[

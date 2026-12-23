@@ -53,7 +53,7 @@ D.PET_LEVELS = [0, 10, 30, 70, 150];   // minutes together to reach each bond le
    Fittings (owner, 4 Dec 2026): the tiered pieces below are the house's fittings, each a permanent stat bonus. Coins
    were cut then: tier 1 totals 41,100 as before, tier 2 140,000 (was 284,500), tier 3 650,000 (was 1,510,000); tier 3
    asks for no mithril or ember cores and half the rune bars and gems. Decor (js/decor.js) is the part that is only for looks. */
-D.HOUSE = { price: 2500, adv: 14, where: 'a cottage on the hill above Willowbrook' };
+D.HOUSE = { price: 2500, adv: 14, where: 'a cottage on the hill above Withy Green' };
 const F = (id, name, ic, fx, label, costs) => ({ id, name, ic, fx, label, costs });
 D.ROOMS = [
   { id: 'parlour', name: 'Parlour', price: 0, blurb: 'Where you put your feet up after a long day.', furn: [
@@ -96,6 +96,6 @@ D.FURN = {}; D.ROOMS.forEach(r => r.furn.forEach(f => { f.room = r.id; D.FURN[f.
 
 /* ---------- Hirelings ---------- */
 D.HIRE = { adv: 22, skills: ['fishing', 'woodcutting', 'mining', 'farming'] };
-D.HIRE_NAMES = ['Ada', 'Bram', 'Cora', 'Dunstan', 'Elsie', 'Finn', 'Greta', 'Hob', 'Ivy', 'Jory', 'Kit', 'Linnet', 'Morrow', 'Nell', 'Oswin', 'Pip', 'Quinn', 'Rook', 'Saffi', 'Tamsin', 'Ulf', 'Vesna', 'Wren', 'Yara', 'Zeb', 'Marigold', 'Thatch', 'Bryony', 'Cobb', 'Hazel'];
+D.HIRE_NAMES = ['Ada', 'Bram', 'Cora', 'Dunstan', 'Elsie', 'Finn', 'Greta', 'Hob', 'Ivy', 'Jory', 'Kit', 'Linnet', 'Morrow', 'Nell', 'Oswin', 'Pip', 'Quinn', 'Rook', 'Saffi', 'Tamsin', 'Ulf', 'Vesna', 'Peg', 'Yara', 'Zeb', 'Marigold', 'Thatch', 'Bryony', 'Cobb', 'Hazel'];
 D.HIRE_TRAITS = [['Tireless', 'wspeed', .1, 'Speed +10%'], ['Lucky', 'dbl', .08, 'Double yields +8%'], ['Frugal', 'wage', .25, 'Wage −25%'], ['Quick study', 'xp', .3, 'XP +30%'], ['Steady', null, 0, 'No bonus']];
 })();

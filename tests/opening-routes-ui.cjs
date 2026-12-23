@@ -7,7 +7,7 @@ await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/Play%20Idlewick.ht
 assert.equal(await p.locator('#intro').count(),0,'automation does not play the opening');
 const snapshot=()=>p.evaluate(()=>JSON.stringify([DQ.S.coins,DQ.S.inv,DQ.S.bank,DQ.S.equip,DQ.S.ammo,DQ.S.xp,DQ.S.q,DQ.S.projects,DQ.S.town]));
 const fresh=await snapshot();await p.evaluate(()=>DQ.playIntro());await p.waitForTimeout(1500);
-assert.equal(await p.evaluate(()=>DQ.introState()&&DQ.introState().beat),'noon','the opening starts in Willowbrook at noon');
+assert.equal(await p.evaluate(()=>DQ.introState()&&DQ.introState().beat),'noon','the opening starts in Withy Green at noon');
 await p.mouse.click(700,300);await p.waitForTimeout(400);await p.locator('.op-skip').click();await p.waitForTimeout(900);
 assert.equal(await p.locator('#intro').count(),0,'Skip ends the opening');assert.equal(await p.evaluate(()=>DQ.S.seen.intro),1,'the opening is recorded as seen');
 assert.equal(await snapshot(),fresh,'the opening grants and changes nothing the routes depend on');

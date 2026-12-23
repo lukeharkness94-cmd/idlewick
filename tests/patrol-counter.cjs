@@ -22,7 +22,7 @@ const path = require('node:path');
         for (const sk of ['melee', 'defence', 'hitpoints']) for (let i = 0; i < 10; i++) Q.addXp(sk, 100, { quiet: true });
         Q.go('overview'); Q.ui.render(true); });
       const read = () => p.evaluate(() => { const row = document.querySelector('#quest-strip .qt-objectives'), m = (row ? row.innerText : '').match(/(\d+)\s*\/\s*6/), q = DQ.data.QM.goblin_menace, st = DQ.S.q.goblin_menace;
-        /* the board's own track counts something else (Restore Willowbrook 1 / 6) */
+        /* the board's own track counts something else (Restore Withy Green 1 / 6) */
         const card = document.querySelector('.home-next').cloneNode(true); card.querySelectorAll('.home-board-tracks, .home-long').forEach(n => n.remove());
         return { card: m ? +m[1] : null, twice: /\d+\s*\/\s*6/.test(card.textContent), log: st.s === 'active' ? DQ.objProg(q, st, 0) : 6, state: st.s }; });
       const r0 = await read(); assert.deepEqual([r0.card, r0.log], [0, 0], `${w}: 0/6 before the patrol`); assert.equal(r0.twice, false, 'Home does not count the quest again');

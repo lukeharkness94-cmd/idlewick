@@ -23,7 +23,7 @@ const ICON = { ring: 'ring', amulet: 'amulet', head: 'helm', body: 'body', shiel
 const P = [
   ['tally_ring', 'Tally ring', 'willowbrook', 'ring', 8, '#b8923a',
     { key: 'wpurse', name: 'Tally', purse: .25, coin: .05, text: 'Warrant purses +25%, coins from victories +5%' },
-    'Wear it while you work through the other towns’ warrants.', 'Five notches, the fifth crossed through. The Willowbrook watch kept count on it for forty years.', { atk: 1, def: 1 }],
+    'Wear it while you work through the other towns’ warrants.', 'Five notches, the fifth crossed through. The Withy Green watch kept count on it for forty years.', { atk: 1, def: 1 }],
   ['reeves_longbow', 'Reeve’s longbow', 'mossbarrow', 'bow', 18, '#6e5a2e',
     { key: 'served', name: 'Served', fx: 'every', n: 5, m: 1.6, sure: 1, text: 'Every 5th shot: a sure hit for +60% damage' },
     'Long fights against things that dodge.', 'The reeve’s seal still hangs from the grip. Mossbarrow takes its warrants seriously.'],

@@ -1,4 +1,4 @@
-/* Idlewick: Gloomfen from its own plan (owner, 13 Dec 2026: "Good, do the other six"; docs/town-identities.md).
+/* Idlewick: Mucklefen from its own plan (owner, 13 Dec 2026: "Good, do the other six"; docs/town-identities.md).
    The marsh town stands on the water: boardwalks instead of cobbles and nothing on dry ground. Huts on stilts along
    three boardwalks joined by crossings; the eel smokehouse with its racks and smoking louvres, the apothecary hung with
    drying herbs, the ferry raft on its rope across the channel, and out on its own islet the witch's crooked tower.

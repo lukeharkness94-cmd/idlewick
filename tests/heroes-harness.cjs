@@ -16,7 +16,7 @@ function heroes(Q) {
   const BELLS = ['bl_silence', 'bl_road', 'bl_ledger', 'bl_orrin', 'bl_tide'];
   make('new', 1, 1);
   make('combat 5, kitchen route', 5, 1, s => { route(s, 'kitchen'); s.coins = 340; s.inv = { shrimp: 12, bread: 3 }; });
-  /* said No thanks to Wren's axe under the old rule */
+  /* said No thanks to Peg's axe under the old rule */
   make('combat 12, declined the axe', 12, 2, s => { route(s, 'kitchen'); s.fork = { apron: true, declined: true }; s.coins = 4100; s.inv = { iron_sword: 1, bread: 5 }; });
   /* the old offer still waiting, in its old words */
   make('combat 14, offer waiting', 14, 2, s => { route(s, 'timber'); s.fork = { axe: true }; s.coins = 6000; s.inbox = [{ id: 'forkgift', type: 'forkgift', at: 1, title: 'Mabel the Cook has something for you', ic: 'quest', col: '#f3d58a', text: 'x', opts: [['buy', 'Buy for 2,500 coins', ''], ['no', 'No thanks', 'The offer ends']] }]; });

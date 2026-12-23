@@ -31,7 +31,7 @@ DQ.WORLD_CAP = CAP; DQ.WORLD_IDLE = IDLE;
 const townOf = t => D.TOWN[t] ? t : S().town;
 const scale = (n, t) => Math.round(n * Math.pow(D.TOWN[townOf(t)].idx + 1, 1.5));
 /* the toughest creature you would actually fight here: not a boss, challenge, tower floor or hunting-ground animal
-   (since the 23 Nov hunting tiers a Master animal of level 121 lived in Willowbrook and made a level-125 bandit) */
+   (since the 23 Nov hunting tiers a Master animal of level 121 lived in Withy Green and made a level-125 bandit) */
 const topCreature = () => D.MONLIST.filter(m => m.town === S().town && !m.boss && !m.mini && !m.tower && !m.event && !m.hl && !m.huntKind).sort((a, b) => b.cl - a.cl)[0];
 const restored = t => Object.entries(D.PROJECTS || {}).filter(([id, p]) => p.town === townOf(t) && S().projects[id] && !(S().damaged || {})[id]);
 const cooked = () => (DQ.foods ? DQ.foods() : []).filter(id => DQ.have(id) > 0);

@@ -7,7 +7,7 @@
    reads a plan is planStage in js/town_scene.js; the kinds a plan names (ground, buildings, props, landmarks) are drawn
    here, in the town painter's engine (A.townPx: materials, top-left light, cool shadows, one-pixel outlines, fine detail
    at the scale shown). The trade is shown only: nothing here changes play.
-   A town with no plan keeps the shared plan of two streets and a square. Saltmere and Ironpeak Hold are the first two.
+   A town with no plan keeps the shared plan of two streets and a square. Saltmere and Cold Edge are the first two.
    Scene: 640 x 360, seen from above at a slant; townsfolk about 12 px, homes two to three times that, sites 32 px. */
 (() => {
 const DQ = window.DQ, A = DQ && DQ.pixelArt; if (!A || !A.townPx) return;
@@ -103,7 +103,7 @@ const ARCH = {
     for (const X of [wx + 4, wx + w - 8]) { const r = sash(s, X, y0 + 13, { lit: o.lit, frame: '#e8e4d8' }); if (r) out.windows.push(r); }
     door(s, cx - 3, y0 + wh - 10, 6, 8, '#2a3a4a', {}); out.door = [cx, y0 + wh]; return rec(s, y0 + wh, wx, out); },
 
-  /* Ironpeak: a home cut into the cliff, only its carved front showing: a squat dwarf-height door in a dressed-stone
+  /* Cold Edge: a home cut into the cliff, only its carved front showing: a squat dwarf-height door in a dressed-stone
      arch, deep windows with snow on the sills, a hooded flue with soot above it; the rock behind is the scene's own */
   rock: o => { const v = o.v || 0, w = o.w, h = 36, s = new Spr(w + 4, h + 2), wx = 2, base = h + 1, out = { windows: [] };
     const sur = s.mat('#a29dab'), hole = s.mat('#0e0c10'), wood = s.mat(['#4a2c1a', '#6a4428', '#7e5432', '#9a6a42', '#b88a5a']), iron = s.mat('#3a3a46'), snow = s.mat('#e4ecf6', { cool: '#5a6a9a' });
@@ -131,7 +131,7 @@ const ARCH = {
     if (v & 16) { const lx = v & 1 ? dx - 4 : dx + dw + 3; s.line(lx, dy, lx + 2, dy, iron, 1); s.rect(lx + 1, dy + 1, 2, 3, s.mat(fixed(o.lit ? '#ffc860' : '#5a4a30')), { flat: 2 }); if (o.lit) out.windows.push([lx + 1, dy + 1, 2, 3]); }
     if (v & 32) { const lg = s.mat('#7a5232'); for (let j = 0; j < 3; j++) for (let i = 0; i < 3 - (j & 1); i++) s.ell((v & 1 ? dx + dw + 5 : dx - 9) + i * 2 + (j & 1), base - 2 - j * 2, 1.1, 1.1, lg); } /* split logs by the door */
     out.door = [dx + 4, base]; out.flat = true; return rec(s, base, wx, out); },
-  /* Ironpeak: the great forge, a carved front round an arch with the furnace roaring in it, bellows and a coal heap */
+  /* Cold Edge: the great forge, a carved front round an arch with the furnace roaring in it, bellows and a coal heap */
   forge: o => { const w = o.w, h = 48, s = new Spr(w + 2, h + 2), wx = 1, base = h + 1, cx = wx + Math.round(w / 2), out = { windows: [], lamps: [] };
     const sur = s.mat('#8a8490'), dk = s.mat('#5e5866'), hole = s.mat('#140c0c'), fire = s.mat(['#7a1e0a', '#c8401e', '#ff7a2a', '#ffb048', '#ffe8a0']), snow = s.mat('#e4ecf6', { cool: '#5a6a9a' }), gold = s.mat('#c89a40');
     for (const px of [wx + 4, wx + w - 14]) { s.rect(px, 6, 10, h - 5, sur); for (let y = 10; y < h; y += 5) s.line(px + 1, y, px + 8, y, dk, 1); s.line(px, 5, px + 9, 5, snow, 4); }
@@ -144,7 +144,7 @@ const ARCH = {
     const coal = s.mat('#1e1c22'); for (let i = 0; i < 6; i++) s.ell(wx + 18 + (i % 3) * 3, base - 2 - (i > 2 ? 2 : 0), 1.6, 1.3, coal);
     s.rect(cx - 4, 0, 8, 3, sur); s.rect(cx - 2, 1, 4, 2, hole, { flat: 0 }); out.chimney = [cx, 0];
     s.grain(sur, 4, .08); out.flat = true; out.door = [cx, base]; return rec(s, base, wx, out); },
-  /* Ironpeak: the brewhouse, a low barrel-vaulted door, two round windows, a tankard on its sign and a copper pipe */
+  /* Cold Edge: the brewhouse, a low barrel-vaulted door, two round windows, a tankard on its sign and a copper pipe */
   brew: o => { const w = o.w, h = 32, s = new Spr(w + 2, h + 2), wx = 1, base = h + 1, cx = wx + Math.round(w / 2), out = { windows: [] };
     const sur = s.mat('#9a96a2'), hole = s.mat('#0e0c10'), wood = s.mat('#7a5232'), snow = s.mat('#e4ecf6', { cool: '#5a6a9a' }), cu = s.mat(['#5a2a10', '#9a5226', '#c8783a', '#e8a060', '#fcd0a0']);
     s.ell(cx - .5, base - 10, 12, 7, sur); s.rect(cx - 12, base - 10, 24, 10, sur); s.ell(cx - .5, base - 10, 9, 5, hole); s.rect(cx - 9, base - 10, 18, 9, hole, { flat: 0 });
@@ -157,7 +157,7 @@ const ARCH = {
 
 /* ======================= landmarks (A.TOWN_ART.landmark) ======================= */
 const LANDMARK = {
-  /* Ironpeak: the mine's mouth in the cliff, timber-framed, its rails running out of the dark, a lamp on each post */
+  /* Cold Edge: the mine's mouth in the cliff, timber-framed, its rails running out of the dark, a lamp on each post */
   mineportal: () => memo('lm:mineportal', () => { const w = 80, h = 58, s = new Spr(w, h), wood = s.mat(['#3a2414', '#5e3c22', '#7a5232', '#9a6e44', '#b88a5a']), hole = s.mat(fixed('#08070a')), deep = s.mat('#1a1820'), iron = s.mat('#6a6e7a'), snow = s.mat('#e4ecf6', { cool: '#5a6a9a' }), g = s.mat(fixed('#ffc060')), sign = s.mat('#c8b890');
     s.rect(14, 12, 52, 46, deep); s.rect(18, 16, 44, 42, hole, { flat: 0 }); for (let k = 0; k < 3; k++) s.rect(22 + k * 4, 20 + k * 4, 36 - k * 8, 38 - k * 4, deep, { flat: 1 + (k & 1) });
     for (const x of [26, 36, 44, 54]) s.line(x, 57, 36 + (x - 40) * .25 + 4, 30, iron, x < 40 ? 3 : 2); for (let y = 34; y < 58; y += 4) s.line(30 - (y - 34) * .3, y, 50 + (y - 34) * .3, y, wood, 1);
@@ -263,7 +263,7 @@ const GROUND = {
   /* stone steps between two levels: lit treads, dark risers, a parapet each side */
   steps: (K, s) => { const { f, TK } = K, X = s.x, w = s.w || 12; f('#2a2a32', X - 2, s.y0, w + 4, s.y1 - s.y0); for (let y = s.y0; y < s.y1; y += 3) { f('#8a8a94', X, y, w, 2); f('#a4a4ae', X, y, w, 1); f('#3e3e48', X, y + 2, w, 1); if (TK > 1) f('#5a5a64', X + w - 1, y, 1, 2); }
     f('#9a9aa4', X - 2, s.y0, 1, s.y1 - s.y0); f('#5a5a64', X + w + 1, s.y0, 1, s.y1 - s.y0); },
-  /* Ironpeak: the snow on the cliff top, its cornice curling over the edge */
+  /* Cold Edge: the snow on the cliff top, its cornice curling over the edge */
   snowtop: (K, b) => { const { f, FQ } = K, [X, Y, w, h] = band(K, b); f('#c8d2e2', X, Y, w, h); for (let q = X; q < X + w; q += FQ) { const e = Y + h - 3 + Math.round(Math.sin(q / 11) * 1.5 + Math.sin(q / 4.3)); f('#e8eef8', q, e, FQ, 2); f('#9aa6bc', q, e + 2, FQ, 1); f('#5a6478', q, e + 3, FQ, Y + h + 2 - e - 3); }
     for (let i = 0; i < w / 5; i++) f(i % 2 ? '#dfe6f2' : '#aab4c8', X + hash2(i, 3) * w, Y + hash2(3, i) * (h - 4), 3, 1); },
   /* a cliff face: natural rock in facets lit from the top left, the shadow under the ledge above, a few icicles and
@@ -356,7 +356,7 @@ A.TOWN_PLANS = {
     life: { hens: false, cats: [[60, 170, 266], [330, 440, 194]], crabs: [[60, 560, 300]], gulls: 5, ravens: 0, goats: [] },
     clear: [[0, 104, W, 17], [0, 186, W, 17], [50, 254, 490, 26], [56, 54, 12, 50], [214, 121, 12, 65], [456, 203, 12, 49], [544, 238, 16, 24]]
   },
-  /* Ironpeak Hold: no houses standing free, the town is a cliff. Three ledges cut across it, joined by rock-cut steps,
+  /* Cold Edge: no houses standing free, the town is a cliff. Three ledges cut across it, joined by rock-cut steps,
      with doors, windows and flues cut into each face; the great forge on the middle ledge, the brewhouse and the mine's
      mouth with its rails on the lowest; the valley road and the hold's gate below. Goats, ravens, steam; no dogs. */
   ironpeak: {

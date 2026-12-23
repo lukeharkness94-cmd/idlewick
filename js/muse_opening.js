@@ -13,7 +13,7 @@ const legacy = {
   kitchen: { name: 'Help Mabel feed the repair crew', giver: 'Mabel the Cook', project: 'inn', item: 'shrimp', n: 3,
     text: 'Catch five shrimp and cook three for Mabel’s repair crew. Then cut five logs for your own equipment and the village. Your supper contribution goes towards the inn.',
     objectives: [{ ev:'catch', key:'shrimp', n:5, label:'Catch 5 shrimp' }, { ev:'cook', key:'shrimp', n:3, label:'Cook 3 shrimp' }, { ev:'deliver', key:'shrimp', n:3, label:'Bring 3 cooked shrimp for the repair crew' }, { ev:'chop', key:'normal', n:5, label:'Cut 5 logs for the next preparations' }] },
-  timber: { name: 'Help Wren repair the well’s winch', giver: 'Elder Wren', project: 'well', item: 'log_normal', n: 3,
+  timber: { name: 'Help Peg repair the well’s winch', giver: 'Elder Peg', project: 'well', item: 'log_normal', n: 3,
     text: 'Cut five logs and set three aside for the well’s winch. Catch five shrimp and cook a serving before facing the goblins. Your timber contribution starts the well restoration.',
     objectives: [{ ev:'chop', key:'normal', n:5, label:'Cut 5 logs' }, { ev:'deliver', key:'log_normal', n:3, label:'Bring 3 logs for the well’s winch' }, { ev:'catch', key:'shrimp', n:5, label:'Catch 5 shrimp' }, { ev:'cook', key:'shrimp', n:1, label:'Cook a shrimp before your first fight' }] }
 };
@@ -22,14 +22,14 @@ const routes = {
     text: 'Catch five shrimp, cook five servings and bring them to Mabel for the repair crew. The meal counts toward reopening the inn.',
     objectives: [{ ev:'catch', key:'shrimp', n:5, label:'Catch 5 shrimp' }, { ev:'cook', key:'shrimp', n:5, label:'Cook 5 shrimp' }, { ev:'deliver', key:'shrimp', n:5, label:'Bring 5 cooked shrimp to Mabel' }] },
   timber: { ...legacy.timber, n: 5,
-    text: 'Cut five logs and bring them to Wren. Brannoc will use your timber for a stool and a replacement winch for the well.',
-    objectives: [{ ev:'chop', key:'normal', n:5, label:'Cut 5 logs' }, { ev:'deliver', key:'log_normal', n:5, label:'Bring 5 logs to Wren' }] }
+    text: 'Cut five logs and bring them to Peg. Brannoc will use your timber for a stool and a replacement winch for the well.',
+    objectives: [{ ev:'chop', key:'normal', n:5, label:'Cut 5 logs' }, { ev:'deliver', key:'log_normal', n:5, label:'Bring 5 logs to Peg' }] }
 };
 const timberLogs = routes.timber;
 routes.timber = { ...timberLogs,
-  text: 'Cut five logs and use them to make a stool with Brannoc. Wren can sit while he fits the new winch.',
+  text: 'Cut five logs and use them to make a stool with Brannoc. Peg can sit while he fits the new winch.',
   objectives: [{ ev: 'chop', key: 'normal', n: 5, label: 'Cut 5 logs' },
-    { ev: 'openingwork', key: 'well_stool', n: 1, label: 'Make Wren’s stool with Brannoc' }]
+    { ev: 'openingwork', key: 'well_stool', n: 1, label: 'Make Peg’s stool with Brannoc' }]
 };
 const selected = () => {
   const record = S()?.q.first_steps, id = S()?.choices?.openingPriority;
@@ -51,11 +51,11 @@ Q.applyOpeningRoute = () => {
 /* the route the hero chose (kitchen or timber), or null before the choice */
 Q.openingRouteId = () => { const id = S()?.choices?.openingPriority; return routes[id] ? id : null; };
 Q.openingChoiceRequired = () => !S().q.first_steps && !routes[S().choices?.openingPriority];
-/* First Steps opens Mabel's and Wren's choice rather than accepting at once, so its button says so (owner, 18 Dec 2026) */
+/* First Steps opens Mabel's and Peg's choice rather than accepting at once, so its button says so (owner, 18 Dec 2026) */
 Q.acceptLabel = id => id === 'first_steps' && S() && Q.openingChoiceRequired() ? 'Choose your first job' : 'Accept quest';
 /* the first fork (owner, 7 Dec 2026: "could use more width on the page and it be more obvious why it's a choice"): two
    cards side by side, one line saying it is one or the other, and each card's own Accept quest */
-UI.DO.openingchoice = () => Q.modal({ wide: true, title:'Where can you help first?', body:`<p class="muse-fork-lead">Wren has timber to replace and Mabel has hungry people to feed. <b>Pick one to start.</b> Each leaves you something to keep.</p><div class="muse-choices muse-fork">${Object.entries(routes).map(([id,r]) => `<div class="muse-choice" data-route="${id}">${Q.folkPortrait(r.giver,64)}<b class="mc-name">${r.name}</b><span class="mc-text">${r.text}</span>${Q.forkRewardHtml ? Q.forkRewardHtml(id) : ''}<span class="mc-foot">${Q.skillUnlocked && Q.skillUnlocked('cooking') ? '' : '<small>Teaches basic Cooking</small>'}<button class="btn primary" data-do="openingpick" data-a="${id}" aria-label="Accept quest: ${Q.esc ? Q.esc(r.name) : r.name}">Accept quest</button></span></div>`).join('<span class="muse-or" aria-hidden="true">or</span>')}</div>` });
+UI.DO.openingchoice = () => Q.modal({ wide: true, title:'Where can you help first?', body:`<p class="muse-fork-lead">Peg has timber to replace and Mabel has hungry people to feed. <b>Pick one to start.</b> Each leaves you something to keep.</p><div class="muse-choices muse-fork">${Object.entries(routes).map(([id,r]) => `<div class="muse-choice" data-route="${id}">${Q.folkPortrait(r.giver,64)}<b class="mc-name">${r.name}</b><span class="mc-text">${r.text}</span>${Q.forkRewardHtml ? Q.forkRewardHtml(id) : ''}<span class="mc-foot">${Q.skillUnlocked && Q.skillUnlocked('cooking') ? '' : '<small>Teaches basic Cooking</small>'}<button class="btn primary" data-do="openingpick" data-a="${id}" aria-label="Accept quest: ${Q.esc ? Q.esc(r.name) : r.name}">Accept quest</button></span></div>`).join('<span class="muse-or" aria-hidden="true">or</span>')}</div>` });
 const start = Q.startQuest;
 Q.startQuest = id => {
   if (id === 'first_steps' && !S().q[id] && !routes[S().choices?.openingPriority]) {
@@ -80,9 +80,9 @@ UI.DO.openingpick = id => {
 const stoolReady = () => S().q.first_steps?.s === 'active' &&
   Q.unfinishedObjective(quest)?.key === 'well_stool' && S().town === 'willowbrook';
 const stoolStep = () => Q.have('log_normal') < 5
-  ? { title: 'Cut timber for Wren’s stool', detail: `You have ${Q.have('log_normal')} of 5 logs in your pack and bank.`,
+  ? { title: 'Cut timber for Peg’s stool', detail: `You have ${Q.have('log_normal')} of 5 logs in your pack and bank.`,
     action: 'journeytask', a: 'wood', b: 'normal' }
-  : { title: 'Make Wren’s stool', detail: 'Work with Brannoc at the well. Uses 5 logs.',
+  : { title: 'Make Peg’s stool', detail: 'Work with Brannoc at the well. Uses 5 logs.',
     action: 'makeopeningstool' };
 UI.DO.makeopeningstool = () => {
   if (Q.forecasting || Q.sim?.on || !stoolReady() || Q.have('log_normal') < 5) return false;
@@ -97,11 +97,11 @@ UI.DO.makeopeningstool = () => {
     return false;
   }
   Q.sfx('wood');
-  Q.log('Brannoc hands the stool to Wren and sets aside the remaining timber for the well.');
+  Q.log('Brannoc hands the stool to Peg and sets aside the remaining timber for the well.');
   UI.render(false);
   return true;
 };
-/* the quest page's Continue button names this step in words: there is no activity icon for making Wren's stool */
+/* the quest page's Continue button names this step in words: there is no activity icon for making Peg's stool */
 Q.openingStoolStep = () => stoolReady() ? stoolStep() : null;
 const journeyNext = Q.journeyNext;
 Q.journeyNext = (goal = S().journey || 'boss') => goal === 'boss' && stoolReady() ? stoolStep() : journeyNext(goal);
@@ -110,7 +110,7 @@ UI.DO.questcontinue = id => {
   if (id !== 'first_steps' || !stoolReady()) return continueQuest(id);
   const next = stoolStep();
   if (next.action === 'journeytask') return UI.DO.journeytask(next.a, next.b);
-  return Q.modal({ title: next.title, body: '<p>Brannoc shows you how to fit the legs. Wren could use a seat while she works on the well.</p>',
+  return Q.modal({ title: next.title, body: '<p>Brannoc shows you how to fit the legs. Peg could use a seat while she works on the well.</p>',
     actions: [{ label: 'Make stool with 5 logs', primary: true, fn: UI.DO.makeopeningstool }, { label: 'Close' }] });
 };
 const claim = Q.claimQuest;

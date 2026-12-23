@@ -513,7 +513,7 @@ const slab = (col, pts, seed) => s => { const st = rp(col); s.poly(pts, st); spe
 const FOS = rp('#d8c098', { hi: .45, gl: .8 });
 const SLAB = [[6, 30], [14, 20], [34, 16], [52, 20], [60, 34], [56, 52], [40, 60], [16, 58], [5, 46]];
 const SURVEY = {
-  /* Willowbrook: a ribbed ammonite in warm sandstone, its spiral picked out in gold */
+  /* Withy Green: a ribbed ammonite in warm sandstone, its spiral picked out in gold */
   willowbrook: () => layers(slab('#b08a5a', SLAB, 1), s => { ball(s, 33, 38, 17, 16, FOS); for (let k = 0; k < 26; k++) { const a = k * .5, r = 16 - k * .55; const x = 33 + Math.cos(a) * r, y = 38 + Math.sin(a) * r; tube(s, [[33 + Math.cos(a) * (r - 3), 38 + Math.sin(a) * (r - 3), 1], [x, y, 1]], FOS); } },
     loose(s => { for (let k = 0; k < 160; k++) { const a = k * .08, r = 15.5 * Math.exp(-a * .17); s.fix(Math.round(32.5 + Math.cos(a) * r), Math.round(37.5 + Math.sin(a) * r), k < 40 ? '#8a6a3a' : '#e2a92a'); } for (let k = 0; k < 28; k++) { const a = k * .3, r1 = 15.5 * Math.exp(-a * .17), r0 = r1 * .7; s.fix(Math.round(32.5 + Math.cos(a) * r0), Math.round(37.5 + Math.sin(a) * r0), '#a88858'); } }), sparks([8, 14, 2], [58, 16, 1])),
   /* Mossbarrow: two ribbed fan shells in grey-green stone with a crust of moss */
@@ -524,20 +524,20 @@ const SURVEY = {
   saltmere: () => layers(slab('#9aa4ac', SLAB, 3), loose(s => { const b = '#f0e4c4', d = '#a89070';
       for (let x = 14; x <= 46; x++) { s.fix(x, 38, b); s.fix(x, 39, d); } for (let x = 17; x <= 44; x += 3) { const h = 9 * Math.sin(Math.PI * (x - 12) / 36); s.line(x, 38, x - 2, 38 - h, null, b); s.line(x, 39, x - 2, 39 + h, null, b); }
       inEll(50, 38, 5, 5, (x, y) => s.fix(x, y, (x + y) % 2 ? b : '#e2c890')); px(s, [[51, 36], [52, 36]], '#5a4a3a'); s.fix(51, 36, '#e2a92a'); s.line(13, 38, 6, 30, null, b); s.line(13, 39, 6, 47, null, b); s.line(6, 30, 6, 47, null, d); s.line(9, 33, 9, 44, null, '#e2a92a'); }), sparks([10, 12, 2], [58, 58, 1])),
-  /* Ironpeak: a trilobite in dark ironstone, its three lobes and segments in relief */
+  /* Cold Edge: a trilobite in dark ironstone, its three lobes and segments in relief */
   ironpeak: () => layers(slab('#5a5a64', SLAB, 4), s => { inEll(C, 24, 15, 10, (x, y, nx, ny) => { if (y < 25) s.tone(x, y, FOS, A.sphere(nx, ny)); }); sides(sd => s.poly(mp([[11, 22], [15, 22], [17, 33]], sd), FOS)); },
     s => { for (let y = 25; y < 47; y++) { const w = 12 - (y - 25) * .22; for (let x = Math.round(C - w); x <= Math.round(C + w) - 1; x++) s.dot(x, y, FOS); } inEll(C, 47, 7, 5, (x, y) => { if (y >= 46) s.dot(x, y, FOS); });
       paint(s, FOS, (x, y) => y > 25 && y < 49 && (y - 26) % 3 === 0, 1); paint(s, FOS, (x, y) => y > 24 && (x === 28 || x === 36), 1); paint(s, FOS, (x, y) => y > 24 && y < 50 && (y - 27) % 3 === 0 && x > 28 && x < 36, 3); },
     loose(s => { px(s, [[25, 20], [26, 19], [27, 19], [38, 19], [39, 19], [40, 20]], '#3a3028'); px(s, [[26, 20], [39, 20]], '#e2a92a'); for (let y = 28; y < 48; y += 3) s.fix(32, y, '#e2a92a'); s.line(31, 15, 33, 15, null, '#fff4d8'); }), sparks([8, 12, 2], [58, 16, 1])),
-  /* Gloomfen: a fern frond pressed into black peat shale */
+  /* Mucklefen: a fern frond pressed into black peat shale */
   gloomfen: () => layers(slab('#3a3a36', SLAB, 5), loose(s => { const f = '#c8b48a', g = '#e2a92a'; for (let k = 0; k <= 36; k++) { const x = Math.round(16 + k * .9), y = Math.round(54 - k * 1.05 + Math.sin(k / 8) * 2); s.fix(x, y, k > 26 ? g : f);
       if (k % 3 === 0 && k < 34) { const len = 9 * Math.sin(Math.PI * (k + 4) / 42); for (let j = 1; j <= len; j++) { s.fix(x - j, y - Math.round(j * .55), f); s.fix(x + j, y + Math.round(j * .1) - 1, f); if (j === Math.floor(len)) { s.fix(x - j, y - Math.round(j * .55) - 1, '#a8946a'); } } } } }), sparks([10, 12, 2], [56, 18, 1])),
-  /* Emberfall: a great serrated tooth set in red volcanic rock */
+  /* Smeltham: a great serrated tooth set in red volcanic rock */
   emberfall: () => layers(slab('#8a3a2a', SLAB, 6), s => { s.poly([[23, 52], [22, 40], [24, 28], [30, 18], [40, 10], [37, 20], [37, 32], [40, 44], [42, 52]], FOS);
       for (let y = 14; y < 50; y += 2) { let r = -1, l = 99; for (let x = 0; x < N; x++) { const p = s.at(x, y); if (p) { r = Math.max(r, x); l = Math.min(l, x); } } if (r > 0) { s.dot(r + 1, y, FOS); s.dot(l - 1, y + 1, FOS); } }
       paint(s, FOS, (x, y) => y > 46, 1); },
     loose(s => { s.line(30, 22, 23, 46, null, '#fff4d8'); s.line(31, 23, 25, 44, null, '#f0e0b8'); px(s, [[21, 51], [25, 52], [29, 53], [33, 53], [37, 52], [41, 51]], '#e2a92a'); for (const [x, y] of [[12, 30], [50, 52], [14, 50], [52, 28], [48, 20]]) { s.fix(x, y, '#ff8a3a'); s.fix(x + 1, y, '#ffc060'); } }), sparks([8, 12, 2], [56, 12, 1])),
-  /* Skyreach: the print of a feathered wing in pale cloud-white limestone */
+  /* Highstairs: the print of a feathered wing in pale cloud-white limestone */
   skyreach: () => layers(slab('#c8c8d0', SLAB, 7), loose(s => { const f = '#6a5c4a', g = '#d89a1a'; for (const o of [0, 1]) { s.line(13, 47 + o, 30, 28 + o, null, f); s.line(30, 28 + o, 48, 23 + o, null, f); }
       for (let i = 0; i < 9; i++) { const x = 17 + i * 3.6, y = 43 - i * 2.2, c = i % 3 === 0 ? g : f; s.line(Math.round(x), Math.round(y), Math.round(x + 9 - i * .3), Math.round(y + 14 - i * .5), null, c); s.line(Math.round(x) + 1, Math.round(y), Math.round(x + 10 - i * .3), Math.round(y + 14 - i * .5), null, i % 3 === 0 ? '#f0c040' : '#8a7a64'); }
       for (const [x, y] of [[48, 22], [49, 23], [50, 22], [12, 48]]) s.fix(x, y, '#4a3c30'); }), sparks([10, 12, 2], [58, 54, 1])),

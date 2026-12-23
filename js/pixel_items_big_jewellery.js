@@ -290,7 +290,7 @@ const BIG = {
         s.tone(x, y, r, Math.max(1, Math.min(4, base - ((vert ? (x % 3 === 0) : (y % 3 === 0)) ? 1 : 0)))); if (vert && b % 2 === 0 && x % 3 === 1) s.tone(x, y, r, Math.max(1, base - 1)); }, 18, 28, 46, 56); },
     flat(s => { for (const [x, y] of [[26, 35], [27, 34]]) s.fix(x, y, '#f0e0b0'); for (const [x, y] of [[6, 58], [56, 60]]) { s.fix(x, y, '#e8d8a8'); s.fix(x, y + 1, '#e8d8a8'); } })),
   /* ---- the Wanted board's region rewards (js/wanted_pieces.js) ---- */
-  /* Willowbrook's tally ring: a plain brass band with a flat top, five tally marks cut into it, the fifth struck through */
+  /* Withy Green's tally ring: a plain brass band with a flat top, five tally marks cut into it, the fifth struck through */
   tally_ring: () => ring('#b8923a', [
     s => { const b = M('#b8923a'); face(s, [[19, 15], [45, 15], [47, 17], [47, 31], [45, 33], [19, 33], [17, 31], [17, 17]], b, 2);
       face(s, [[19, 15], [45, 15], [47, 17], [17, 17]], b, 4); face(s, [[17, 17], [19, 17], [19, 31], [17, 31]], b, 3); face(s, [[45, 17], [47, 17], [47, 31], [45, 31]], b, 1); face(s, [[17, 31], [47, 31], [45, 33], [19, 33]], b, 1); },

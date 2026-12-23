@@ -433,7 +433,7 @@ Object.assign(ART, {
   /* the forge-mother's hammer: dark iron, one face still glowing from the fire, sparks off it */
   ashkas_hammer: () => { const hot = ramp('#f08a3a', { gl: .85 }); return hammerArt({ r: metal('#5a4a48'), box: [16, 12, 50, 27], collar: hot, wrap: LEATHER_D },
     [s => headBox(s, hot, 16, 12, 22, 27, { face: 7, waist: 0 }), loose(s => { px(s, [[12, 14], [10, 18], [13, 22], [8, 12], [11, 25]], '#ffd060'); px(s, [[9, 16], [6, 20], [52, 10]], '#ffb04a'); })]); },
-  /* Willowbrook's forge hammer: a dark iron head, its face still hot, a leather-wrapped haft */
+  /* Withy Green's forge hammer: a dark iron head, its face still hot, a leather-wrapped haft */
   smiths_maul: () => hammerArt({ r: ramp('#3a3436', { gl: .55, hi: .3 }), box: [19, 13, 47, 26], collar: rp('#6a4a30'), wrap: LEATHER, face: 6, waist: 1 },
     loose(s => { for (let y = 15; y <= 24; y++) { s.fix(47, y, y % 3 ? '#ff8a3a' : '#ffd060'); s.fix(46, y, '#c84a2a'); } px(s, [[51, 16], [53, 13], [50, 20]], '#ffd060'); })),
   /* built to knock in castle doors: a banded ram head with rivets, a spike behind */
@@ -547,7 +547,7 @@ Object.assign(ART, {
         s => s.ell(C[0], C[1], 4.2, 4.2, wax),
         loose(s => { const [x, y] = R(C); for (const [i, j] of [[0, -2], [0, -1], [0, 0], [0, 1], [-1, -1], [1, -1], [-2, 0], [2, 0], [-1, 2], [1, 2]]) s.fix(x + i, y + j, '#7a1a14');
           s.fix(x - 2, y - 3, '#ff9a8a'); s.fix(x - 3, y - 2, '#ff9a8a'); px(s, [[x + 3, y + 3]], '#e06050'); })]); },
-  /* the Ironpeak bailiff's maul: a squat dark-iron drum hooped in iron, its striking face a stamped seal turned to you,
+  /* the Cold Edge bailiff's maul: a squat dark-iron drum hooped in iron, its striking face a stamped seal turned to you,
      on an oak haft bound with iron bands and rivets */
   bailiffs_maul: () => { const k = metal('#4a4a52', { gl: .5, hi: .28 }), f = metal('#8a8a96'), oak = rp('#9a7040'), B = metal('#34343c'), cx = 30, y = 21;
     return layers(
@@ -565,7 +565,7 @@ Object.assign(ART, {
         for (const [i, j] of [[-2, -6], [-3, -4]]) s.fix(46 + i, y + j, '#e8eaf0');
         for (const by of [38, 46, 54]) { s.fix(cx - 2, by, '#c8ccd8'); s.fix(cx + 2, by, '#8a8a96'); }
         for (const hx of [15, 37]) for (const yy of [y - 7, y + 6]) s.fix(hx, yy, '#a8aab8'); })); },
-  /* the Emberfall magistrate's brand: a long iron staff, a wrapped grip, and at its head a branding iron shaped like a
+  /* the Smeltham magistrate's brand: a long iron staff, a wrapped grip, and at its head a branding iron shaped like a
      round seal, its face still glowing ember orange, the magistrate's mark standing proud of it */
   magistrates_brand: () => { const i = metal('#5e5e6a'), e = ramp('#ff8a3a', { gl: .85 }), C = at(STAFF_B, 52.5);
     return layers(

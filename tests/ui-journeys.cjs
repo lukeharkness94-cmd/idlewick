@@ -15,7 +15,7 @@ const URL=process.env.IDLEWICK_URL||'http://127.0.0.1:8765/';
   {const {ctx,page,errors}=await fresh();
    /* Part B compact Home (.home-glance): the goal card's heading names the chapter and its primary button names the action */
    assert.match(await page.locator('.home-next h2').innerText(),/First Steps/);/* 27 Nov 2026: every quest acceptance says Accept quest (AGENTS.md words rule), Home included; First Steps opens a choice, so its button says Choose your first job (owner, 18 Dec 2026) */assert.match(await page.locator('.home-next .btn.primary').innerText(),/Choose your first job/);
-   await page.locator('.home-next .btn.primary').click();await page.locator('[data-do="openingpick"][data-a="kitchen"]').click();await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>DQ.S.q.first_steps?.s),'active','Meet Elder Wren accepts First Steps');
+   await page.locator('.home-next .btn.primary').click();await page.locator('[data-do="openingpick"][data-a="kitchen"]').click();await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>DQ.S.q.first_steps?.s),'active','Meet Elder Peg accepts First Steps');
    await page.evaluate(()=>{DQ.go('overview');});/* the count is in the quest row, on every page (owner, 22 Dec 2026: one home for quest progress) */assert.match(await page.locator('#quest-strip').innerText(),/0\s*\/\s*5/);
    await page.evaluate(()=>{DQ.startAct('fish','shrimp',{quiet:true});DQ.simulate(5*60000);DQ.startAct('recipe','cook_shrimp',{quiet:true});DQ.simulate(60000);DQ.startAct('wood','normal',{quiet:true});DQ.simulate(4*60000);DQ.ui.render(true);});
    /* a ready main chapter: the action returns to its giver to claim (js/campaign.js) */

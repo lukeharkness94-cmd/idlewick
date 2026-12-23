@@ -2,8 +2,8 @@
    entire interface ... to take"; towns seen from above in three-quarter view, work and combat scenes stay side-on).
    Every town is a 640 x 360 picture seen from above at a slant, at dusk by default: cobbled streets, cottages with
    tiled, thatched or slate roofs and lit windows, fences, wells, stalls, trees, rocks and water, each town in its own
-   character (Willowbrook's farmland, Mossbarrow's fields and windmill, Saltmere's harbour, Ironpeak's snowy forge town
-   under the cliffs, Gloomfen on stilts over the fen, Emberfall on black rock beside the lava, Skyreach's monastery
+   character (Withy Green's farmland, Mossbarrow's fields and windmill, Saltmere's harbour, Cold Edge's snowy forge town
+   under the cliffs, Mucklefen on stilts over the fen, Smeltham on black rock beside the lava, Highstairs' monastery
    above the clouds, the haunted Hollow). Townsfolk are about 12 px chibis, homes two to three times that, restoration
    sites 32 x 32 among them, landmarks two to three homes tall. The two main streets carry the walking townsfolk with
    their feet on rows 162 and 244 (js/town_walkers.js); the picture records its lit windows, chimneys, lamps, homes,
@@ -404,7 +404,7 @@ const landmarkArt = (kind, T) => memo('lm:' + kind, () => {
 /* Every town is laid out from a plan of its own (owner, 13 Dec 2026: "unique layouts, architecture and specialisms";
    js/town_plans.js and js/town_plan_<town>.js, A.TOWN_PLANS): its ground in bands, its walks and stairs, its rows of
    buildings in its own architecture, its trade, its six sites, its house plot, its bell post and the paths its
-   townsfolk walk. An id with no plan borrows Willowbrook's. */
+   townsfolk walk. An id with no plan borrows Withy Green's. */
 const planOf = town => (A.TOWN_PLANS && A.TOWN_PLANS[town]) || null;
 const planFor = town => planOf(town) || planOf('willowbrook');
 /* restoration sites: 32 x 32, where the plan puts them (or its spare spots); the Village page puts a clickable spot over each one */

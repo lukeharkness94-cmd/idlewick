@@ -42,7 +42,7 @@ Q.objectivePicture = o => { const k = o.key, ev = o.ev; let p = null;
 D.QUEST_PICTURES = {
   wb_granary: ['shrimp', 'The crew’s supper'], mb_bellhares: ['berry_cake', 'Hare Moon cake'], sm_fleet: ['boat_skiff', 'The mended fleet'], ip_longnight: ['watch_lamp', 'The watch-lamp'],
   gf_wraithlight: ['monkfish', 'Supper for the road'], ef_furnace: ['ember_core', 'The furnace’s ember'], sr_hermit: ['honey_roast', 'The riddle’s answer'], hc_bloom: ['crop_rosehead', 'The last bloom'],
-  wick_supper: ['bread', 'Supper for Wren'], wick_table: ['pumpkin_pie', 'The long table'], wick_rest: ['market_stew', 'The last lamp']
+  wick_supper: ['bread', 'Supper for Peg'], wick_table: ['pumpkin_pie', 'The long table'], wick_rest: ['market_stew', 'The last lamp']
 };
 Q.questPicture = q => { const m = q && D.QUEST_PICTURES[q.id], pay = q && D.QUEST_PAY_ITEM && D.QUEST_PAY_ITEM[q.id];
   if (m && item(m[0])) return Object.assign({ name: m[1] }, item(m[0]));

@@ -21,7 +21,7 @@ D.huntLvl = cl => Math.max(1, Math.min(99, Math.round(cl * .82)));
 
 /* [id, name, town, level, colour, body (battle rig and counters), role c = combat | h = hunt, own drops] */
 const R = [
-  /* Willowbrook: a goblin family, then the farm */
+  /* Withy Green: a goblin family, then the farm */
   ['goblin_slinger', 'Goblin slinger', 'willowbrook', 4, '#86b062', 'humanoid', 'c', [['feather', [1, 3], .2], ['arrow_bronze', [3, 8], .12]]],
   ['thicket_spider', 'Thicket spider', 'willowbrook', 6, '#56604a', 'clawed', 'c', [['string', [1, 2], .3]]],
   ['goblin_hexer', 'Goblin hexer', 'willowbrook', 7, '#7aa65a', 'humanoid', 'c', [['rune', [2, 5], .3]]],
@@ -45,7 +45,7 @@ const R = [
   ['reef_serpent', 'Reef serpent', 'saltmere', 26, '#3a8a8a', 'beast', 'c', [['gem_sapphire', [1, 1], .05]]],
   ['gull', 'Herring gull', 'saltmere', 13, '#e8e8e0', 'winged', 'h', [['feather', [2, 6], .9], ['egg', [1, 1], .2]]],
   ['seal', 'Grey seal', 'saltmere', 17, '#8a9098', 'beast', 'h', [['cowhide', [1, 1], .5]]],
-  /* Ironpeak: kobolds, wights and a yeti; goats, yaks and ice elk on the high pastures */
+  /* Cold Edge: kobolds, wights and a yeti; goats, yaks and ice elk on the high pastures */
   ['kobold', 'Kobold miner', 'ironpeak', 33, '#b0643a', 'humanoid', 'c', [['ore_coal', [1, 3], .3]]],
   ['ice_wight', 'Ice wight', 'ironpeak', 40, '#a8c8e0', 'spectral', 'c', [['rune', [4, 10], .3]]],
   ['yeti', 'Yeti', 'ironpeak', 46, '#eef2f4', 'humanoid', 'c', [['frost_pelt', [1, 1], .6]]],
@@ -53,7 +53,7 @@ const R = [
   ['snow_hare', 'Snow hare', 'ironpeak', 34, '#f2f4f6', 'beast', 'h', [['frost_pelt', [1, 1], .4]]],
   ['woolly_yak', 'Woolly yak', 'ironpeak', 39, '#6a5a4a', 'beast', 'h', [['wool', [2, 4], .9], ['frost_pelt', [1, 1], .5]]],
   ['ice_elk', 'Ice elk', 'ironpeak', 44, '#b8d0dc', 'beast', 'h', [['frost_pelt', [1, 2], .8]]],
-  /* Gloomfen: leeches, hags and ghouls; herons, fen boar and a stag that glows */
+  /* Mucklefen: leeches, hags and ghouls; herons, fen boar and a stag that glows */
   ['giant_leech', 'Giant leech', 'gloomfen', 55, '#4a3a3a', 'beast', 'c', [['bogscale', [1, 1], .2]]],
   ['bog_hag', 'Bog hag', 'gloomfen', 60, '#6a7a4a', 'spectral', 'c', [['rune', [5, 12], .3], ['seed_goldleaf', [1, 2], .06]]],
   ['fen_ghoul', 'Fen ghoul', 'gloomfen', 65, '#7a8a6a', 'spectral', 'c', [['old_bone', [1, 3], .6]]],
@@ -61,7 +61,7 @@ const R = [
   ['fen_boar', 'Fen boar', 'gloomfen', 55, '#4a4a3a', 'beast', 'h', [['bogscale', [1, 1], .5]]],
   ['mirelight_stag', 'Mirelight stag', 'gloomfen', 60, '#6a8a6a', 'beast', 'h', [['bogscale', [1, 1], .6], ['seed_goldleaf', [1, 1], .05]]],
   ['moss_tortoise', 'Moss tortoise', 'gloomfen', 67, '#5a6a3a', 'beast', 'h', [['bogscale', [1, 2], .8], ['old_bone', [1, 1], .3]]],
-  /* Emberfall: cultists, a magma golem, a wraith; lizards, stags and a firebird */
+  /* Smeltham: cultists, a magma golem, a wraith; lizards, stags and a firebird */
   ['ash_cultist', 'Ash cultist', 'emberfall', 70, '#8a3a2a', 'humanoid', 'c', [['rune', [6, 14], .4]]],
   ['magma_golem', 'Magma golem', 'emberfall', 78, '#c8602a', 'clawed', 'c', [['ember_core', [1, 1], .05], ['ore_coal', [2, 5], .4]]],
   ['ember_wraith', 'Ember wraith', 'emberfall', 83, '#e07a3a', 'spectral', 'c', [['ember_core', [1, 1], .04]]],
@@ -69,7 +69,7 @@ const R = [
   ['ember_stag', 'Ember stag', 'emberfall', 70, '#b8603a', 'beast', 'h', [['drakehide', [1, 1], .5]]],
   ['ashen_boar', 'Ashen boar', 'emberfall', 74, '#5a524e', 'beast', 'h', [['drakehide', [1, 1], .6]]],
   ['firebird', 'Firebird', 'emberfall', 86, '#e8502a', 'winged', 'h', [['feather', [4, 10], .9], ['storm_feather', [1, 1], .02], ['ember_core', [1, 1], .05]]],
-  /* Skyreach: harpies, sky pirates, a storm elemental, a cloud giant; griffins and sky stags */
+  /* Highstairs: harpies, sky pirates, a storm elemental, a cloud giant; griffins and sky stags */
   ['harpy', 'Harpy', 'skyreach', 90, '#8a6a9a', 'winged', 'c', [['feather', [3, 8], .6]]],
   ['sky_pirate', 'Sky pirate', 'skyreach', 92, '#5a6a8a', 'humanoid', 'c', [['gem_diamond', [1, 1], .03]]],
   ['storm_elemental', 'Storm elemental', 'skyreach', 97, '#7ac8e8', 'spectral', 'c', [['storm_feather', [1, 1], .02], ['rune', [10, 24], .3]]],
@@ -120,7 +120,7 @@ D.ROSTER = {
 };
 D.ROSTER_WEIGHTS = [30, 24, 18, 13, 9, 6];
 /* The late gates were respaced (owner, 21 Dec 2026, polish sweep decision 28: Pyrrhax 80, Zephyrion 90), so the towns
-   they open come down with them: each combat creature of Skyreach and the Hollow Crown is drawn N levels lower, its
+   they open come down with them: each combat creature of Highstairs and the Hollow Crown is drawn N levels lower, its
    stats moved along the same level table as every other creature (D.shiftFoe, also used for their mini-bosses). */
 D.LATE_SHIFT = { skyreach: 5, hollow: 5 };
 D.shiftFoe = (m, by) => { if (!m || !by || m.shifted) return; const a = at(m.cl), b = at(m.cl - by), r = k => a[k] ? b[k] / a[k] : 1;

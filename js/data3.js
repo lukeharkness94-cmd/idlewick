@@ -223,13 +223,13 @@ for(const [family,ids]of Object.entries(families))for(let i=0;i<extra.length;i++
 }
 })();
 
-/* Willowbrook's fibre route: gathering precedes the Crafting lesson. */
+/* Withy Green's fibre route: gathering precedes the Crafting lesson. */
 (() => {const D=window.DQ.data;
 D.ITEMS.flax={id:'flax',name:'Flax fibres',type:'resource',ic:'woodcutting',col:'#78a58b',val:2,sub:'Spins into string. Hold ten and you can learn Crafting.'};
 const n={id:'flax',kind:'wood',name:'Wild flax',town:'willowbrook',skill:'woodcutting',lvl:2,xp:7,t:3000,item:'flax',col:'#78a58b',ic:'woodcutting'};D.NODES.wood.push(n);D.NODE['wood:flax']=n;
 const r={id:'craft_flax_string',name:'Flax string',skill:'crafting',tab:'Leather',lvl:1,xp:6,t:1800,in:{flax:2},out:{string:3},ev:'craft'};D.RECIPES[r.id]=r;D.RLIST.crafting.push(r);
 const q=D.QM.mq_crafting;q.town='willowbrook';q.adv=3;
-q.blurb='I came to mend one coat, dear, and found half of Willowbrook queuing with theirs. Bring flax from the woodland edge and logs for a frame. We’ll start with string.';q.spoken=q.blurb;
+q.blurb='I came to mend one coat, dear, and found half of Withy Green queuing with theirs. Bring flax from the woodland edge and logs for a frame. We’ll start with string.';q.spoken=q.blurb;
 q.obj=[{ev:'deliver',key:'flax',n:10,label:'Bring Hettie 10 flax fibres'},{ev:'deliver',key:'log_normal',n:5,label:'Bring 5 logs for her frame'}];
 D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[1]=[...(D.UNL.crafting[1]||[]),'Flax string'];
 /* boss edge (owner, 29 Nov 2026: "go with your picks"; 13 Dec 2026: "Rebalance to ~70%"): a plain hero at a boss's
@@ -238,7 +238,7 @@ D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[
    since the strict food ladder had lifted every gate to 91-100%. Evidence: node scripts/sim-bosses.cjs, COUNTER=1 and
    COMPARE=1 (docs/combat-balance.md). Mini-bosses and towers are unchanged (towers scale from the unedged numbers). */
 D.BOSS_EDGE={grubnash:{hp:3.5,hit:1},oldtusk:{hp:2.3,hit:1.25},barnacle:{hp:1.3,hit:1.5},frostmaw:{hp:1.07,hit:1.05},morwenna:{hp:1.9,hit:1.28},pyrrhax:{hp:1.075,hit:1.25},zephyrion:{hp:1.37,hit:1.18},hollowking:{hp:1.14,hit:1.06}};
-/* Zephyrion comes down with Skyreach (creature_roster.js D.LATE_SHIFT, 21 Dec 2026) before its edge is applied */
+/* Zephyrion comes down with Highstairs (creature_roster.js D.LATE_SHIFT, 21 Dec 2026) before its edge is applied */
 (D.shiftFoe||(()=>{}))(D.MON.zephyrion,(D.LATE_SHIFT||{}).skyreach||0);
 for(const [id,e] of Object.entries(D.BOSS_EDGE)){const m=D.MON[id];if(!m||m.edged)continue;m.edged=true;m.unedged={hp:m.hp,max:m.max};/* towers scale from these, so the edge stays on the road boss */m.hp=Math.round(m.hp*e.hp);m.max=Math.max(1,Math.round(m.max*e.hit));}
 })();

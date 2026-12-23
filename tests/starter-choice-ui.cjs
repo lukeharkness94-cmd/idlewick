@@ -19,11 +19,11 @@ const saveKey = 'dashboard-quest-save-v2';
         page.on('pageerror', error => errors.push(error.stack));
         await page.goto(url);
         await page.locator('#t-new').click();
-        /* a new hero watches the opening up to Wren's letter (Escape jumps to it) and writes back from there */
+        /* a new hero watches the opening up to Peg's letter (Escape jumps to it) and writes back from there */
         await page.locator('#intro').waitFor();
         await page.keyboard.press('Escape');
         await page.locator('#letter-reply').waitFor();
-        assert.match(await page.getByRole('article', { name: 'Wren’s letter' }).innerText(), /The well is broken/);
+        assert.match(await page.getByRole('article', { name: 'Peg’s letter' }).innerText(), /The well is broken/);
         assert.equal(await page.locator('#crname').count(), 0);
         assert.equal(await page.evaluate(key => localStorage.getItem(key), saveKey), null);
         if (width === 1440 && kit === 'bow') {
@@ -47,7 +47,7 @@ const saveKey = 'dashboard-quest-save-v2';
         assert.ok(await page.locator('.cr-reply').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'reply has no horizontal overflow');
         if (kit === 'bow') {
           await page.screenshot({ path: path.join(shotDir, 'idlewick-wren-reply-' + width + '.png') });
-          await page.getByRole('button', { name: 'Reread Wren’s letter' }).click();
+          await page.getByRole('button', { name: 'Reread Peg’s letter' }).click();
           await page.locator('#letter-reply').click();
           assert.equal(await page.locator('#crname').inputValue(), 'Tamsin');
           assert.equal(await page.locator('.lw-tick[data-kit="bow"]').getAttribute('aria-checked'), 'true');
@@ -60,11 +60,11 @@ const saveKey = 'dashboard-quest-save-v2';
           await page.locator('.op-arrival .story-line').first().waitFor();
           if (width === 1440) {
             await page.waitForTimeout(9500);
-            assert.equal(await page.locator('.op-arrival .story-line').first().isVisible(), true, 'the old timeout has passed and Wren is still talking');
+            assert.equal(await page.locator('.op-arrival .story-line').first().isVisible(), true, 'the old timeout has passed and Peg is still talking');
             await page.screenshot({ path: path.join(shotDir, 'idlewick-wren-arrival.png') });
           }
           assert.equal(await page.locator('.op-arrival .pick-confirm').count(), 0, 'no reply to pick (18 Dec 2026)');
-          await page.getByRole('button', { name: 'Enter Willowbrook' }).click();
+          await page.getByRole('button', { name: 'Enter Withy Green' }).click();
         } else await page.keyboard.press('Escape');
         await page.locator('#intro').waitFor({ state: 'detached' });
         assert.equal(await page.locator('.op-title').count(), 0);
@@ -108,6 +108,6 @@ const saveKey = 'dashboard-quest-save-v2';
         await context.close();
       }
     }
-    console.log('PASS Wren’s letter before creation, inline reply, nine viewport and kit combinations, persistent arrival choices, and save protection');
+    console.log('PASS Peg’s letter before creation, inline reply, nine viewport and kit combinations, persistent arrival choices, and save protection');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

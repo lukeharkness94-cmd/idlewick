@@ -1,5 +1,5 @@
 /* The farm's Processing tab (owner, 18 Dec 2026, Step 4; js/farm_processing_data.js, js/farm_processing.js):
-   1  pepper (Farming 3), oats (6) and flax (8) are crops with seeds in Willowbrook's shop
+   1  pepper (Farming 3), oats (6) and flax (8) are crops with seeds in Withy Green's shop
    2  Processing is a third farm tab, locked with its level before Farming 3, then the bench's left-to-right list
    3  the bench's recipes run on Farming XP: berries dried to peppercorns, ground; oats rolled; flax threshed to
       flaxseed and fibre, the seed pressed to linseed oil; porridge is cooked on Cooking's list

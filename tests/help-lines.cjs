@@ -9,7 +9,7 @@ if (/skillLessons\.(exploration|herbalism)/.test(cross)) bad.push('crosslinks: o
 for (const old of ['walk its observations', 'Look at the next region on the map', 'Buy your home first', 'Buy a home,', 'Every victory helps you learn',
   'Each new entry makes you quicker at it', 'Runes lets you make', 'Speed, Dodge and Recovery help in fights', 'Equip a bow to fight from a distance'])
   if (onb.includes(old)) bad.push(`onboarding: "${old}"`);
-for (const need of ["exploration:{title:'Exploration',text:'Survey a town", "goal:'Survey Willowbrook", "Scholarship teaches the stronger potions", "The Runes tab makes Arcane runes"])
+for (const need of ["exploration:{title:'Exploration',text:'Survey a town", "goal:'Survey Withy Green", "Scholarship teaches the stronger potions", "The Runes tab makes Arcane runes"])
   if (!onb.includes(need)) bad.push(`onboarding: missing "${need}"`);
 if (bad.length) { console.error('FAIL help-lines\n  ' + bad.join('\n  ')); process.exit(1); }
 console.log('PASS help-lines: Help and first visits say what is true, to you');

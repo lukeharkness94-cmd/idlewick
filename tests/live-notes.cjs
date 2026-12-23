@@ -13,7 +13,7 @@ const path = require('node:path');
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.S.settings.notify = true; DQ.holdNotes = false; DQ.go('quests'); });
     /* (1) one note: on screen, gone after the TTL, still in the log */
-    const ttl = await p.evaluate(() => { DQ.notify({ kind: 'warn', key: 'qr:test-one', title: 'Quest ready', text: 'Return to Wren', icon: 'star', page: 'quests-x' }); return DQ.NOTE_TTL; });
+    const ttl = await p.evaluate(() => { DQ.notify({ kind: 'warn', key: 'qr:test-one', title: 'Quest ready', text: 'Return to Peg', icon: 'star', page: 'quests-x' }); return DQ.NOTE_TTL; });
     assert.ok(ttl >= 4000 && ttl <= 8000);
     assert.equal(await p.locator('#notes .note:not(.out)').count(), 1, 'note shown');
     await p.mouse.move(5, 5);
@@ -32,7 +32,7 @@ const path = require('node:path');
     assert.ok(seen.max <= 1, 'one at a time'); assert.ok(seen.shown <= 3, 'at most three overlay in a burst'); assert.equal(seen.logged, 10, 'all ten in history');
     /* (2) a level-up during a fight on the Combat page: no overlay, the Food panel stays clear and clickable */
     await p.evaluate(() => { const Q = DQ; Q.S.tut.weaponFinished = true; Q.S.tut.prepareCombat = false; Q.give('bread', 20); Q.startAct('fight', 'mudling', { quiet: true }); Q.go('combat'); Q.ui.render(true); });
-    await p.evaluate(() => DQ.notify({ kind: 'warn', key: 'qr:combat', title: 'Quest ready', text: 'Return to Wren', icon: 'star', page: 'quests-x' }));
+    await p.evaluate(() => DQ.notify({ kind: 'warn', key: 'qr:combat', title: 'Quest ready', text: 'Return to Peg', icon: 'star', page: 'quests-x' }));
     await p.waitForTimeout(400);
     const geo = await p.evaluate(() => {
       const food = [...document.querySelectorAll('#view .panel')].find(x => x.offsetWidth > 0 && /^\s*Food/i.test(x.innerText));

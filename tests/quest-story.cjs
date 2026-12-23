@@ -70,7 +70,7 @@ const assert = require('node:assert/strict');
     assert.equal(r.goal, 80, 'the Questmaster counts the 71 and the nine relic chapters (seven late quests added 21 Dec 2026)'); assert.equal(r.qmCoins, 25000, 'the Questmaster pays its 25,000 coins in full (owner, 21 Dec 2026)'); assert.equal(r.wickLocked, 'locked'); assert.match(r.blocker, /Finish every other quest/);
     assert.ok(r.master && r.wickOpen === 'new' && r.ach && r.cup, 'every quest done opens The Wick at Rest, fills the achievement and sets the cup on the shelf');
     assert.equal(r.mTitle, 'Questmaster of Idlewick');
-    assert.deepEqual(r.chain, [['', 'plain', 'Elder Wren'], ['wick_supper', 'plain', 'Mabel the Cook'], ['wick_table', 'lasting', 'Elder Wren']]);
+    assert.deepEqual(r.chain, [['', 'plain', 'Elder Peg'], ['wick_supper', 'plain', 'Mabel the Cook'], ['wick_table', 'lasting', 'Elder Peg']]);
     assert.ok(r.wickHost && r.wickReady === 'ready', 'the last chain’s first quest is a supper');
     /* the card: the host button, what you will keep, the title to wear */
     const ui = await p.evaluate(async () => { const S = DQ.S, D = DQ.data, out = {}; S.q.sr_hermit = { s: 'active', p: [10, 0], cosy: 1 }; DQ.give('honey_roast', 1);

@@ -55,7 +55,7 @@ const assert = require('node:assert/strict');
     assert.equal(r.names, true, 'every town names its five and places its fountain and roof');
     assert.ok(r.total >= 9e6 && r.total <= 12e6, 'about 10M coins in all: ' + r.total);
     assert.equal(r.climbs, true, 'later towns cost more'); assert.equal(r.matsReal, true, 'materials are real items');
-    assert.match(r.closed, /Restore every building in Willowbrook/, 'closed until the town is restored');
+    assert.match(r.closed, /Restore every building in Withy Green/, 'closed until the town is restored');
     assert.match(r.short, /coin/i, 'says what is short');
     assert.equal(r.failBuild, false, 'a failed save builds nothing'); assert.deepEqual(r.afterFail, [100000, 200, 60, 0], 'and spends nothing');
     assert.equal(r.inForecast, false, 'nothing in a forecast');

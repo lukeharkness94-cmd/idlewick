@@ -195,25 +195,25 @@ dated line to the history file.
   style. **Each town has its own layout, architecture and trade** (owner, 13 Dec 2026: "I want them to have unique
   layouts, architecture and specialisms"; the trade is only what you see, never a gameplay effect): every town is
   drawn from its own plan (`A.TOWN_PLANS`: `js/town_plans.js` with the shared grounds and props, Saltmere and
-  Ironpeak, and one `js/town_plan_<town>.js` for each of the other six), which is data: its ground and water bands,
+  Cold Edge, and one `js/town_plan_<town>.js` for each of the other six), which is data: its ground and water bands,
   stairs, walks (polylines of the walkers' feet), rows and plots of its own kinds of building, business props,
   landmark, six site spots (below row 56, so their signs fit), the house plot, the bell post, lamps, standing folk, its
   animals (`life`) and the ground nothing may stand on (`clear`), drawn by its own painters (`A.TOWN_ART`: arch, props,
-  ground, landmark), never recoloured cottages. There is no shared layout any more. Willowbrook is a lane through
+  ground, landmark), never recoloured cottages. There is no shared layout any more. Withy Green is a lane through
   fields: low thatched cottages with veg gardens, the bakery's oven, the smithy's lean-to, the mill wheel and the
   church with its empty belfry (hens, ducks on the pond, a sheepdog), and it keeps the opening's bones (walks on rows
   162 and 244, the bell site, the hero's house) so `js/intro.js` plays on it; Mossbarrow a crowded market square of
   leaning half-timber with stalls, the inn and its sign, the seed merchant, a hay wagon, pens and the windmill (geese
   and two dogs); Saltmere climbs to the harbour in tall narrow whitewashed and tarred terraces on two walks joined by
   steps, the quay with the fish market, chandler, tavern, net sheds and boatyard, the lighthouse on its rocks (gulls,
-  harbour cats, crabs, washing lines); Ironpeak is a cliff of three ledges with doors, windows and flues cut into the
+  harbour cats, crabs, washing lines); Cold Edge is a cliff of three ledges with doors, windows and flues cut into the
   rock, the great forge, the brewhouse and the mine mouth with its cart rails, the gong by the valley road (goats,
-  ravens, steam); Gloomfen stilt huts on boardwalks over the water, the smokehouse, the apothecary, the ferry and the
-  witch's crooked tower (frogs, a heron, a black cat); Emberfall a walled grid with gates and battlements, banners,
-  lava channels crossed by bridges, the forge hall, the armoury and the drill yard (war hounds, ravens); Skyreach
+  ravens, steam); Mucklefen stilt huts on boardwalks over the water, the smokehouse, the apothecary, the ferry and the
+  witch's crooked tower (frogs, a heron, a black cat); Smeltham a walled grid with gates and battlements, banners,
+  lava channels crossed by bridges, the forge hall, the armoury and the drill yard (war hounds, ravens); Highstairs
   buildings on separate peaks joined by rope bridges over the cloud, curved roofs, prayer flags, the teahouse, herb
   beds and the apiary (cranes, goats, bees); the Hollow Crown vast and mostly empty palace stone, flooded courtyards,
-  collapsed towers and one lit inn (ravens, bats, wisps and one stray dog). Hens only at Willowbrook
+  collapsed towers and one lit inn (ravens, bats, wisps and one stray dog). Hens only at Withy Green
   (`tests/town-plans.cjs`). One scale: townsfolk ~12px chibis (`A.townFolk`; yard hens and cats 4 px to
   the head, sheep 5), homes two to three times
   that, restoration sites 32px among them (`A.siteLayout`, `A.stagePiece`: ruined, scaffolded, restored), landmarks two
@@ -485,8 +485,8 @@ dated line to the history file.
   day, rain and snow wind with the town weather, on the ambience bus and the Room sounds filter; layers re-level and
   crossfade, never stack. Soft interface sounds: a paper turn for pages and tabs, a quill for Accept quest, one coin
   chime per purchase, debounced and in the Interface filter. Town bells (owner, 27 Nov; `D.TOWN_BELLS`, `DQ.bellTick`):
-  on the hour by the player's clock, on Home and Town pages, each town its own (Willowbrook's church bell counts the
-  hour, Saltmere a foghorn and harbour bell, Ironpeak a gong, Gloomfen a wooden knock, Emberfall a bronze clang, Skyreach
+  on the hour by the player's clock, on Home and Town pages, each town its own (Withy Green's church bell counts the
+  hour, Saltmere a foghorn and harbour bell, Cold Edge a gong, Mucklefen a wooden knock, Smeltham a bronze clang, Highstairs
   chimes, the Hollow a cracked bell, Mossbarrow a farm bell), once per hour, only in its first two minutes, none under
   Always daytime; on the ambience bus and the Room filter. Pop-ups (`DQ.modal`, so the story screen and world events
   too) hush music and ambience by `D.HUSH` (-9 dB and a low-pass, 250 ms down, 600 ms back; one state, never deeper
@@ -617,7 +617,7 @@ dated line to the history file.
   contents so the live backdrop shows below; no empty column. Shop, Quests and Backpack keep their cards and grids.
 - **Choice rows** on activity pages show the picture, the name, one short caption and one state. A card says what its thing does before you have ever made or caught it (owner, 4 Dec): food shows "+N HP", a raw catch "+N HP cooked", and a level reads "Level 26" (`UI.effectShort`). On every activity page, choices you can use
   come before locked ones (`UI.taskPanel`). Locked rows are one sunk line: a lock and what to do in a few words
-  ("Reach Saltmere", "Level 45, 15 to go" for a bare level, `UI.toGo`, "Mine Copper ore", "Make the Willowbrook field chart"; never "Requirements not met"; an item
+  ("Reach Saltmere", "Level 45, 15 to go" for a bare level, `UI.toGo`, "Mine Copper ore", "Make the Withy Green field chart"; never "Requirements not met"; an item
   requirement starts with the action that gets it, `DQ.findVerb`: Mine, Catch, Chop, Steal, Harvest, Farm, Smelt, Smith, Cook,
   Craft, Brew, Enchant, Hunt, Loot or Buy, "Find" only when nothing says how; owner, 29 Nov). Only the next five
   locked choices are listed (`UI.LOCKED_SHOWN`); the rest wait behind "+ N more to discover" (`lockedmore`, Show
@@ -670,7 +670,7 @@ dated line to the history file.
   touch; Settings → Display → Pixel pointer (`settings.quillCursor`) turns it off. The hand uses 29px and 58px images at
   1× and 2× density with the hotspot on the fingertip. Pointer rules read `--cur-hand`/`--cur-quill`.
 - **Tooltips have two speeds** (owner, 7 Dec 2026): the name shows after `DQ.TIP_NAME_MS` (150 ms) and the rest of the
-  card after `DQ.TIP_FULL_MS` (500 ms); holding Shift, or reaching it by keyboard, shows it all at once. **One tooltip card** (owner, 21 Dec 2026, polish sweep concept A; `js/tip_card.js` `DQ.tipCard`): item, skill, creature, perk and building tooltips lead with the thing's picture beside its name and a grey kind line ("Common, Weapon, Melee", "Perk, Fishing 30", "Restoration in Willowbrook"), then one line of what it does, striped fact rows (a change against what is worn in green or red), one status line (green done or usable, blue next, amber short) and a quiet footer for where it comes from, what uses it and its worth. The older builders still write their parts and the card arranges them, so a new line added to a tooltip is kept; the head stays first so the name shows alone at the first speed. Cards carry a
+  card after `DQ.TIP_FULL_MS` (500 ms); holding Shift, or reaching it by keyboard, shows it all at once. **One tooltip card** (owner, 21 Dec 2026, polish sweep concept A; `js/tip_card.js` `DQ.tipCard`): item, skill, creature, perk and building tooltips lead with the thing's picture beside its name and a grey kind line ("Common, Weapon, Melee", "Perk, Fishing 30", "Restoration in Withy Green"), then one line of what it does, striped fact rows (a change against what is worn in green or red), one status line (green done or usable, blue next, amber short) and a quiet footer for where it comes from, what uses it and its worth. The older builders still write their parts and the card arranges them, so a new line added to a tooltip is kept; the head stays first so the name shows alone at the first speed. Cards carry a
   picture, a name and one state; chances, uses, sources and lore live in the tooltip or the selected detail.
 - **Tooltips are passive**: never clickable; source/use icons inside them have no handlers or tab stops; Escape
   dismisses and touch-hold works. Requirements are plain named counts (`held / required`, green enough, red short), and
@@ -868,7 +868,7 @@ dated line to the history file.
   new kind of unlock or stat phrase gets its rule there. Short labels on chips, cards and buttons stay compact ("Next at
   level 30: Nets", "+3 HP", "Lv 15"), and never bare tokens like "rare ×2" or odds like "1 in 2,000". Say only
   what is true (a companion's trick does not grow with the bond; its bonus does). Explain only what the picture doesn't;
-  numbers and detail go in tooltips. All quest acceptance says **Accept quest** and every hand-in **Claim reward** (owner, 19 Dec 2026); First Steps' button, which opens Mabel's and Wren's choice, says **Choose your first job** (owner, 18 Dec 2026). The creature book is the **Field
+  numbers and detail go in tooltips. All quest acceptance says **Accept quest** and every hand-in **Claim reward** (owner, 19 Dec 2026); First Steps' button, which opens Mabel's and Peg's choice, says **Choose your first job** (owner, 18 Dec 2026). The creature book is the **Field
   guide**, never the Bestiary (owner, 7 Dec 2026), and a line says what a thing does, never that it is "used
   automatically" (a trap: "A field trap for fieldwork from Hunting 15. Breaks 8% of the time, not 25%.";
   `tests/ui-rules.cjs` R7).
@@ -899,12 +899,12 @@ dated line to the history file.
   required inputs**: requirements say Potato, Raw sardine, etc. with an exact route; a production level alone never
   reveals a recipe whose ingredients are undiscovered (`DQ.itemDiscovered`, `DQ.recipeDiscovery`); acquisition history
   survives use and sale. Next-unlock previews name real perks or say nothing (`UI.unlockShort`).
-- **A label and its picture read as a sentence** (owner, 12 Dec 2026: "Make it look more like a natural sentence ... apply that rule across every sample like this"): where a small box pairs a label with one thing's picture, it reads "Label: **Name**" in ordinary word spacing with the picture after the words: the Produces tray ("Produces: **Logs**"), the rare find chip ("Rare find: **???**" until found), the best-time chip ("Best time: **Dawn**", "Best weather: **Rain**") and the heaviest-catch chip ("Heaviest: **2.1 kg**"). Item pictures carry passive tooltips. Never turn one into a button just because it references an item. Show requirements with the item name and held / needed counts aligned left; the requirement itself is the route to its source (js/needs.js), never a separate skill button. A silhouette is never named, alt text included. Panel titles carry their place in the title itself ("Where to fight in Willowbrook", "Goblin, Meadow Path"), never a loose caption above it.
+- **A label and its picture read as a sentence** (owner, 12 Dec 2026: "Make it look more like a natural sentence ... apply that rule across every sample like this"): where a small box pairs a label with one thing's picture, it reads "Label: **Name**" in ordinary word spacing with the picture after the words: the Produces tray ("Produces: **Logs**"), the rare find chip ("Rare find: **???**" until found), the best-time chip ("Best time: **Dawn**", "Best weather: **Rain**") and the heaviest-catch chip ("Heaviest: **2.1 kg**"). Item pictures carry passive tooltips. Never turn one into a button just because it references an item. Show requirements with the item name and held / needed counts aligned left; the requirement itself is the route to its source (js/needs.js), never a separate skill button. A silhouette is never named, alt text included. Panel titles carry their place in the title itself ("Where to fight in Withy Green", "Goblin, Meadow Path"), never a loose caption above it.
 - **Icon-first navigation**: recognisable activity/item icons with accessible labels instead of repeated Go/Find/Make
   captions (`UI.activityIcon`, `UI.routeChip`); routes select the exact target (even a locked card, with explicit
   travel and a way back where needed; `UI.revealCard` scrolls only the list) and never start, spend or claim anything.
   A route goes only to a source the hero can work now (town reached, skill and level met); with none it is no route,
-  and the item says "No source you can reach yet" with the nearest unlock ("Mining 50", "Reach Gloomfen"), never the
+  and the item says "No source you can reach yet" with the nearest unlock ("Mining 50", "Reach Mucklefen"), never the
   locked spot's name (13 Dec 2026; by-products: `DQ.depthByproductSource`, `DQ.depthByproductLock`).
   Counts and destinations share `DQ.actionTargets(page)`; filters, tabs and list positions survive redraws.
 - **Beast vocabulary**: a *beast* is any animal you own or could own; your *companion* is the one with you; a
@@ -997,13 +997,13 @@ dated line to the history file.
 - **Quests take any style** (owner, 4 Dec 2026: "Any style + 3 guild stories"; `js/ladder_stories.js`,
   `tests/ladder-stories.cjs`): no ordinary quest asks for one way of fighting or waits on a Melee, Ranged or Magic
   level; a kill counts whatever the hero holds. The only style-bound quests are optional and live with their style: the
-  level-99 mastery guilds and one story per ladder from its keeper (Fencing-master Corwen in Willowbrook, Fletcher
+  level-99 mastery guilds and one story per ladder from its keeper (Fencing-master Corwen in Withy Green, Fletcher
   Sibbie in Mossbarrow, Examiner Pell in Saltmere), offered at that skill 20: warm up 20 times and win a round, for
   that skill's XP and coins; the keeper tells one story across the five ranks, a line on each rank won
   (`D.TRIAL_STORY`, kept on the rank's page). They have no tier, so Questmaster does not count them. The Defence guild counts any win.
 - **Combat extras**: empty ability slots fill at fight start (Brace first) unless the player removed one
   (`settings.autoAbil`); abilities at 70/80/90/95, passive techniques every 5 levels (`D.TECHNIQUES`) and a fourth slot
-  at Combat 70; every region from Mossbarrow to Skyreach has two mini-bosses (`js/minibosses.js`; a new region needs two
+  at Combat 70; every region from Mossbarrow to Highstairs has two mini-bosses (`js/minibosses.js`; a new region needs two
   with art, lore, weaknesses and a quest); combat XP counts damage up to the creature's remaining health; a first boss
   victory ends the fight; damage types show what deals them (`DQ.dtypeSources`). Each town's two fighting areas share
   no creature (owner, 13 Dec 2026: "the overlap is removed"; `D.ROSTER`, the list in docs/hunting.md,
@@ -1043,7 +1043,7 @@ dated line to the history file.
   "one quest giver, exclusive from the people we've already met ... this elusive character"; `js/folk.js` with his portrait,
   notes, voice and letter; met when a first warrant is taken, "On the road" on People, never walking a town). His story is
   the Bell Raids (owner's choice): the King's hired crews took the bells town by town and the towns fought; Rook Harrow's
-  parents, Willowbrook's bell-ringers, died holding the belfry door, and he is following the crews to the Hollow King. He
+  parents, Withy Green's bell-ringers, died holding the belfry door, and he is following the crews to the Hollow King. He
   tells it a piece at a time: the first warrant served in each region brings the next of eight beats (`DQ.rookBeat`) on
   the hand-in pop-up ("Rook says") and as a note on People; otherwise he says a few dry words. One is pinned at a time, as a parchment strip on the Notice board's Wanted tab, with one line in Where to fight, beside Explore and Track, that opens it (`UI.wantedStrip`: giver, line,
   creature, count, tally in fives, coins, Take warrant / Track / Hand in / Drop); the wanted creature wears a Wanted
@@ -1096,7 +1096,7 @@ dated line to the history file.
   tumbler pins light as they are learned and its door swings when it opens. A short scene crops, never shrinks. There
   are no stolen goods and no fence.
 - **Starter kits**: character creation (three steps in the title card, `create()` in js/boot.js) picks Sword, Bow or
-  Staff through the letter to Wren; never a class lock, never re-granted to loaded saves (`D.STARTER_KITS`).
+  Staff through the letter to Peg; never a class lock, never re-granted to loaded saves (`D.STARTER_KITS`).
 - **The first 30 levels of every skill hook you** (owner, 11 Dec 2026: "we want the first 30 level of every skill to
   feel addictive"): from level 1 to 30 every skill gives something new to do, catch, make or open at least every three
   levels (a target, a recipe, a station, a stage), and its third or fourth new thing arrives inside the first hour of
@@ -1113,8 +1113,8 @@ dated line to the history file.
   minutes (double ore, double catch, chopping speed, half the burn chance, voyages and surveys) and nothing in a fight.
 - **The late gates follow the curve** (owner, 21 Dec 2026, polish sweep decision 28: "65 / 80 / 90 / 97", "Lower them
   with the gate"): Morwenna's gate is combat 65, Pyrrhax's 80, Zephyrion's 90 and the Hollow King's 97, about 19, 50,
-  78 and 106 hours along a focused combat skill on the new curve. The towns they open come down with them: Skyreach's
-  and the Hollow Crown's combat creatures, Skyreach's mini-bosses and Zephyrion are drawn 5 levels lower, their stats
+  78 and 106 hours along a focused combat skill on the new curve. The towns they open come down with them: Highstairs'
+  and the Hollow Crown's combat creatures, Highstairs' mini-bosses and Zephyrion are drawn 5 levels lower, their stats
   moved along the roster's level table (`D.LATE_SHIFT`, `D.shiftFoe`, js/creature_roster.js), and each boss's edge is
   tuned so the plain hero still wins about 70% at its gate.
 - **Unique levels** (`js/level_spread.js`, runs last): no two gathering spots of one kind and no two recipes in one
@@ -1124,7 +1124,7 @@ dated line to the history file.
   too), surveys and fieldwork work from any town (`DQ.nodeRegional` is always false). Towns matter for restoration,
   combat, shops, local supplies and discoveries.
 - **Tools**: ten tiers per family in Mining order (copper → runic, `D.TOOL_ORDER`, half steps included), each its own
-  metal and colour, the first pickaxe included (Willowbrook's shop sells copper ore so Mining can start); all 50 tools
+  metal and colour, the first pickaxe included (Withy Green's shop sells copper ore so Mining can start); all 50 tools
   have Smithing routes (rods and gloves also Crafting); acquired tools can't be rebought and a tier is bought only after the one before it. Every purchase explains why
   its effect follows from the item (`D.TOOL_PURPOSE`, `D.SKILL_COMMISSIONS`). Workshop ranks give +3/6/9% XP; Smithing
   has six anvils (speed) and six hammers (double chance), `S.smithGear`. **Axes and pickaxes are built from parts**
@@ -1337,9 +1337,9 @@ dated line to the history file.
 ### Quests, story and the world
 - **Approved Muse additions** (owner, 30 Nov 2026; docs/muse-implementation.md): Combat has simple saved tactics,
   quarry methods and lures are remembered per animal, companion reports record real work and effects, First Steps
-  offers Mabel's food route or Wren's timber route and teaches basic Cooking at acceptance. Each route
+  offers Mabel's food route or Peg's timber route and teaches basic Cooking at acceptance. Each route
   leaves something kept (owner, 4 Dec 2026; `js/first_steps_gifts.js`, `S.fork`, `tests/first-steps-gifts.cjs`): Mabel's
-  apron (Cooking XP +5%) with her fish stew recipe, or Wren's hand axe (Woodcutting 5% faster), both shown on the
+  apron (Cooking XP +5%) with her fish stew recipe, or Peg's hand axe (Woodcutting 5% faster), both shown on the
   choice; kept things, not pack items; from Mossbarrow the other is offered in Decisions waiting for 2,500 coins. **A paid offer is never refused for good**
   (owner, 22 Dec 2026; `js/kept_offers.js` `DQ.keptOffer`, `tests/rule-breaks.cjs`): its buttons are Buy and Not now, and
   Not now puts it on the Rare wares shelf of its town's shop (`S.shelf`) until it is bought, paid and handed over
@@ -1349,7 +1349,7 @@ dated line to the history file.
   find by 4,000 successful actions; existing legends also have staged quest leads. Selected side stories offer two
   approaches and permanent recipes. A restored town's festival, once funded through its world event, returns every week (`D.TOWN_OCCASIONS`). Optional paid salvage crews credit
   up to a quarter of a restoration's timber and appear at the site. Keep ordinary unlocks, consumable use, atomic
-  purchases and existing accepted quest progress consistent. Wren's letter-before-creation proposal is separate.
+  purchases and existing accepted quest progress consistent. Peg's letter-before-creation proposal is separate.
 - **Quests**: any number of main quests may be accepted at once (owner, 6 Dec 2026; Home shows the first active one in
   story order). One Current list (ready first, then active, then new), story index with Main/Side grouping, live counts
   and same-card rewards (`docs/quest-journal.md`). **Tiers and reward types** (owner, 4 Dec 2026; `js/quest_tiers.js`,
@@ -1379,13 +1379,13 @@ dated line to the history file.
   someone round to your hearth (objective `host`: a button on the quest's card takes the meal from the pack, saves, and
   plays a short scene). Each leaves something kept (`D.QUEST_LASTING`, read from the quest being done): two titles
   (worn as `quest:<id>`), two recipes, a Saltmere restoration done by Tolla's crew, the watch-lamp amulet, the
-  companion's +1% XP trick and the last bloom on the hearth's shelf. Willowbrook's closer keeps its two approaches and
+  companion's +1% XP trick and the last bloom on the hearth's shelf. Withy Green's closer keeps its two approaches and
   its recipe (js/muse_side_stories.js). **One story through the main line** (owner, 13 Dec 2026): the bells taken from every town run from the
   opening to Crownfall. Each boss quest of the main line ends its closing words with its bell clue (`D.QUEST_CLUES`,
   js/adventures.js): after a `who` twist's first ending (or an older save's pick) the clue follows it, on the hand-in and
   the finished card, and the Journal keeps the whole clue (`tests/story-thread.cjs`). A new town's boss quest gets a
-  clue there. **The late quests** (owner, 21 Dec 2026, polish sweep decision 28: "Skyreach 3, Hollow 4", "Town trades", "The one lit inn", "Hester, the innkeeper"; `tests/late-quests.cjs`): Skyreach's teahouse, apiary and flags (Tea for the Long Stair, The Apiary Roof, Silk for the Flags, whose cloud silk js/island_mats.js adds) and the Hollow Crown's one lit inn, kept by Hester for whoever comes next (Firewood and Soup, Rooms for the Road, The King's Ledgers, and A Lamp in Every Window, where she comes round to your hearth); tiered like the rest. **Questmaster**: all 80 tiered quests done pays the achievement's 25,000 coins, the title "Questmaster of
-  Idlewick" and a cup on the hearth's shelf, and opens The Wick at Rest (three quests from Wren and Mabel, the last
+  clue there. **The late quests** (owner, 21 Dec 2026, polish sweep decision 28: "Highstairs 3, Hollow 4", "Town trades", "The one lit inn", "Hester, the innkeeper"; `tests/late-quests.cjs`): Highstairs' teahouse, apiary and flags (Tea for the Long Stair, The Apiary Roof, Silk for the Flags, whose cloud silk js/island_mats.js adds) and the Hollow Crown's one lit inn, kept by Hester for whoever comes next (Firewood and Soup, Rooms for the Road, The King's Ledgers, and A Lamp in Every Window, where she comes round to your hearth); tiered like the rest. **Questmaster**: all 80 tiered quests done pays the achievement's 25,000 coins, the title "Questmaster of
+  Idlewick" and a cup on the hearth's shelf, and opens The Wick at Rest (three quests from Peg and Mabel, the last
   earning "Keeper of the Wick"). **Quest pictures**: `D.QUEST_PICTURES` and the reward-choice item give a quest its
   own picture, the objective rows remain the fallback, and docs/quest-pictures.md is the audit
   (`node scripts/document-quest-pictures.cjs`). Continue names and selects the next objective without starting it.
@@ -1396,20 +1396,20 @@ dated line to the history file.
   their direct skills and levels, except the skill the quest teaches (docs/quest-accessibility.md). Quest givers have a
   32 × 32 portrait and notes revealed by finishing their quests (`js/folk.js`); any new giver needs both.
 - **Story** (`js/story_data.js`, `js/story.js`): no quest or boss cutscenes (owner, 11 Dec 2026). The opening's talk
-  with Wren is the only scene on the conversation screen; every other scene (main quests, boss wins, arrivals,
+  with Peg is the only scene on the conversation screen; every other scene (main quests, boss wins, arrivals,
   restorations) is a quiet chapter in Journal → Story so far, read when the player picks it, with no decision. A boss
   win keeps its win pop-up and a hand-in its reward card; a quest's decision is made on its Quests card. The screen is
   one screen (owner, 29 Nov): portrait left, every line at once, the reply underneath, one button (or Enter) back to
-  the game; Wren at the well is a storybook box (owner, 21 Dec 2026): a slate box along the bottom third with her
-  portrait large on its left, her name on a slate-blue plate, no title ribbon and a gold Enter Willowbrook, the well
+  the game; Peg at the well is a storybook box (owner, 21 Dec 2026): a slate box along the bottom third with her
+  portrait large on its left, her name on a slate-blue plate, no title ribbon and a gold Enter Withy Green, the well
   and the two of them in view above it (css/journal.css, end); work continues behind it; no replays on load. Decisions in `S.choices`, history in `S.seen`. **The opening** (owner, 28 Nov;
   `js/intro.js`, art in `js/opening_art.js`) is a living scene, never a slideshow, built from the game's own systems:
-  Willowbrook at noon with its walkers and town life and the bell rung in its belfry; night, the bell taken, the rope at
-  dawn; the town emptying; the hero breathing in their lodging until Wren's letter slides under the door (seal, parchment,
-  their name); the walk home side-on in a walk cycle past the signpost (hold to walk faster); Wren at the broken well in
-  the conversation screen (scene `opening_home`, the plain goal and Wren putting the kettle on, no reply to pick; owner, 18 Dec 2026);
+  Withy Green at noon with its walkers and town life and the bell rung in its belfry; night, the bell taken, the rope at
+  dawn; the town emptying; the hero breathing in their lodging until Peg's letter slides under the door (seal, parchment,
+  their name); the walk home side-on in a walk cycle past the signpost (hold to walk faster); Peg at the broken well in
+  the conversation screen (scene `opening_home`, the plain goal and Peg putting the kettle on, no reply to pick; owner, 18 Dec 2026);
   the title and Begin. A new hero (owner, 6 Dec 2026: "a complete redraw. It should be more like a letter") plays it in
-  two halves: New game runs it up to Wren's letter, which stops on the page with Back to title and Write back; the
+  two halves: New game runs it up to Peg's letter, which stops on the page with Back to title and Write back; the
   reply is a letter too (a folded sheet with a name blank, the hair and tunic written in, the weapon as tick boxes, the
   pack in its P.S., signed in hand, beside an oak mirror of the hero with colour swatches; Seal and send), then the
   walk home plays. The letters are one folded sheet with a broken seal (`.letter-paper`, `.lw-sheet`, shared with the
@@ -1431,7 +1431,7 @@ dated line to the history file.
   locked-town panel shows both routes as two labelled bars (`UI.gateRoutes`: "Beat <boss>" 0 / 1, "Finish restoring
   <town>" n of N then the grand opening, with the opening's needs and button first once it is due); the Village header
   has one chip that opens it. Words about a closed road name both routes ("beat Grubnash or finish restoring
-  Willowbrook"). **First-armour protection**: until the hero has ever worn armour (head, body, legs or shield;
+  Withy Green"). **First-armour protection**: until the hero has ever worn armour (head, body, legs or shield;
   `S.armourWorn`, set for older saves that wear some or have beaten a boss), a knock-out leaves them on 1 health and out
   of the fight with no recovery time, and says so once ("You got away with one health. Some armour would help.").
   Forecasts and simulations keep the ordinary defeat: a protected knock-out is still a lost fight.
@@ -1525,7 +1525,7 @@ dated line to the history file.
   tonic 30 min, one per 6 game hours; brewing 3 bottles × 60 min; War Brewing (Potion of Might) is Tier I research
   (owner, 13 Dec 2026), and Granny Bramble's errand The Stillroom Shelf pays Herbalism materials, two sunbloom among them;
   sunbloom (the Might potion's crop) grows from Farming 14, and its seeds are sold in Mossbarrow at 300 coins as well as
-  Gloomfen and Emberfall at 200 (`D.TOWN_PRICE`; owner, 13 Dec 2026); refits cost 75 coins + 5 runes per rank and consume the
+  Mucklefen and Smeltham at 200 (`D.TOWN_PRICE`; owner, 13 Dec 2026); refits cost 75 coins + 5 runes per rank and consume the
   source enchantments, and are offered only onto a worn piece for the same slot that needs a higher level (owner, 21 Dec 2026, decision 30: "Same slot, better piece"; `Q.refitBetter`); each tower has its own preparation profile (`js/preparation_roles.js`); secret recipes may output
   existing items and `DQ.migrateDiscoveries` grants ones earned by mastery; plots keep a saved next crop. Purchases,
   brewing, claims and choices save atomically and roll back on a failed save; forecasts never change anything.
@@ -1557,7 +1557,7 @@ dated line to the history file.
   takes no decor. A new piece needs its drawing and a line; a new room needs six spots and a room picture.
 - **The barber** (owner, 13 Dec 2026; `js/barber.js`, the cuts in `js/pixel_hero_fine.js` `CUTS`, `tests/barber.cjs`):
   a Barber category in the shop of the town you stand in. Every barber offers the seven starting cuts, free, and its
-  town's own cut (`D.BARBER_CUTS`: one a town, 300 coins in Willowbrook rising to 4,000 at the Hollow Crown); each town
+  town's own cut (`D.BARBER_CUTS`: one a town, 300 coins in Withy Green rising to 4,000 at the Hollow Crown); each town
   also sells one dye (`D.HAIR_DYES`, colours in `D.LOOKS.dyes`, each with its ramp in `A.HAIR`) beside the five
   starting colours. A cut or dye is bought once in its town, spent and saved together or not at all (big spends hold to
   confirm), then free to switch to at any barber. Other towns' cuts and dyes are cards naming their town; a town not
@@ -1569,7 +1569,7 @@ dated line to the history file.
 - **The tailor** (owner, 13 Dec 2026, polled: "tunics, cloaks and hats" and "a switch to show clothes over armour";
   `js/wardrobe.js`, the pieces in `js/pixel_hero_fine.js` `CLOTHES`, `tests/wardrobe.cjs`): a Tailor category in the
   shop beside the Barber. Each town's tailor sells a hat, a tunic and a cloak in the town's own character (`D.WARDROBE`,
-  24 pieces in map order, 200 coins in Willowbrook rising to 4,000 at the Hollow Crown); a piece from a town not reached
+  24 pieces in map order, 200 coins in Withy Green rising to 4,000 at the Hollow Crown); a piece from a town not reached
   yet is not shown. A piece is bought once in its town, spent and saved together or not at all (big spends hold to
   confirm), then worn, swapped or taken off for nothing at any tailor; never a backpack item. Worn is `S.look.wear`
   ({ hat, tunic, cloak }), owned `S.wardrobe.owned`; the save check drops unknown ids and counts a worn piece as owned.
@@ -1585,7 +1585,7 @@ dated line to the history file.
   house for sale in each town, only in a town you have reached, bought with coins and logs, planks and bars matched to
   the town's tier (needs as held / required tiles with a source route, spent and saved together or not at all, held to
   confirm when big). Later towns cost more and pay more; each pays back its coins in 30 hours of rent (6,000 coins for
-  200 an hour at Willowbrook to 210,000 for 7,000 at the Hollow). Rent comes into the house's strongbox every whole hour
+  200 an hour at Withy Green to 210,000 for 7,000 at the Hollow). Rent comes into the house's strongbox every whole hour
   of game time (`S.gameTime`, so time away counts by the offline rules), at most 24 hours; one click collects it and the
   coins fly to the purse. Saved in `S.houses` ({ townId: { at, last } }; rent worked out from elapsed game time, never
   negative; unknown towns dropped on load); never in a forecast or simulation (`sim-economy.cjs --houses` counts them
@@ -1604,9 +1604,9 @@ dated line to the history file.
 - **Town improvements** (owner, 21 Dec 2026, polish sweep decision 23: "Town improvements", "5 kinds, each town's
   style", "Dress what's there", "Town projects page"; `js/town_improve.js`, art in `js/town_imp_art.js`,
   `tests/town-improve.cjs`): once every building in a town is restored, a row under its scene on Town projects offers
-  five improvements, each named for the town (`D.TOWN_IMPROVE`): new paving on its streets (fresh planks at Gloomfen),
+  five improvements, each named for the town (`D.TOWN_IMPROVE`): new paving on its streets (fresh planks at Mucklefen),
   more lamps between its own, a fountain or well, flower boxes or banners on its lit homes and a roof over its market.
-  Each is bought once for coins (10,000 to 70,000 at Willowbrook, times the town's step to 18 at the Hollow Crown, about
+  Each is bought once for coins (10,000 to 70,000 at Withy Green, times the town's step to 18 at the Hollow Crown, about
   10.3M in all) and its house's materials (from Saltmere on the fountain also takes storm glass and the market roof cloud silk, two rising to five at the Hollow Crown), spent and saved together or not at all (big ones hold to confirm), and gives
   +1% XP to every skill while you stand in that town (+5% with all five), paused like the town's reward while a
   building there is damaged. They dress what is already there: nothing in a town's plan moves; the fountain and the
@@ -1632,7 +1632,7 @@ dated line to the history file.
   hybrids and livestock lines, masterworks, the top trial ranks, orders, captures, drills, par laps, boss specials),
   each sized to about one to two hours at 99. Objectives are events, so only work after accepting counts; a few are
   things to have (a matched ring and amulet, a galleon, a full bond, a second companion). Defence and Health share the
-  Old fighter's guild (Warden Ignis, invited at both 99); Athleticism's is Coach Marro's in Ironpeak. Titles already
+  Old fighter's guild (Warden Ignis, invited at both 99); Athleticism's is Coach Marro's in Cold Edge. Titles already
   earned are kept (Health's included); a guild quest begun on older tasks keeps a ready claim and otherwise starts
   again on the new ones. Never reset earned ranks.
 - **Skill depth** (owner, 29 Nov; `js/depth.js`, docs/skill-depth.md): each skill has its own depth, a new mechanic

@@ -101,7 +101,7 @@ const assert = require('node:assert/strict');
     assert.equal(r.elsewhere, 'Sold in Mossbarrow.'); assert.match(r.short, /more coins/);
     assert.equal(r.bought, 'hathair|700|hathair', 'bought once'); assert.equal(r.savedLook, 'hathair|hathair|700', 'and saved'); assert.equal(r.again, 0, 'owned cuts cost nothing');
     assert.ok(r.switch); assert.equal(r.switchCoins, 700, 'switching is free'); assert.ok(r.awayFree, 'owned cuts are free at any barber'); assert.ok(r.ownedState);
-    assert.equal(r.dyeElsewhere, 'Sold in Willowbrook.'); assert.ok(r.dyeBuy); assert.equal(r.dyeState, '#7e2c4e|700|mulberry'); assert.ok(r.dyeSwitch, 'dyes switch for nothing');
+    assert.equal(r.dyeElsewhere, 'Sold in Withy Green.'); assert.ok(r.dyeBuy); assert.equal(r.dyeState, '#7e2c4e|700|mulberry'); assert.ok(r.dyeSwitch, 'dyes switch for nothing');
     assert.equal(r.hold, '1', 'a big spend holds to confirm');
     assert.ok(r.hud, 'the top bar portrait wears the cut'); assert.ok(r.everywhere, 'bust, work scene, fight stage and house all draw the cut and colour');
     assert.ok(r.sameStats, 'cosmetic only');

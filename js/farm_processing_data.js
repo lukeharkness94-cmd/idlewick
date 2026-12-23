@@ -2,7 +2,7 @@
    recipe list for Farming XP like Crafting's. Pepper vine (Farming 3) → peppercorns → ground pepper, which Cooking's
    Pepper seasoning spends one a dish for +8% Cooking XP (js/depth.js). Oats (Farming 6) → rolled oats, cooked into
    porridge on Cooking's Farmhouse list. Flax (Farming 8) → flaxseed and flax fibres → linseed oil, which oils a plain
-   plank (Carpentry) into an oiled plank that counts as willow planks for the Willowbrook hearth, Saltmere's boathouse
+   plank (Carpentry) into an oiled plank that counts as willow planks for the Withy Green hearth, Saltmere's boathouse
    and the Cog (D.SUBSTITUTE, read by js/journey.js and js/shipyard.js). The wild flax at Woodcutting 2 stays. The
    crops themselves are rows of D.CROPS in js/data.js. */
 (() => {

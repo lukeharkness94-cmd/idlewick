@@ -8,7 +8,7 @@
    2  each mood arrangement (DQ.musicPeak, stage 6): every region by day and by night, the title, the season touches
       (winter, spring, summer, autumn), the boss layers 0-3, the victory cadence and an ordinary fight;
    3  the worst-case stack on the whole mixer (DQ.mixPeak): a 99 milestone chord, the biggest sale's clunk, a crit and
-      a bell post's stroke at the same instant on the effects bus, with Willowbrook's noon bell on the ambience bus, then
+      a bell post's stroke at the same instant on the effects bus, with Withy Green's noon bell on the ambience bus, then
       the same over the boss theme at its fullest: the master bus stays below -1 dBFS. If it did not, the test reports
       it with the numbers (the fix would be a limiter on the master bus or lower weighted levels, the owner's choice). */
 const assert = require('node:assert/strict');

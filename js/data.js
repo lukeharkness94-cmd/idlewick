@@ -248,8 +248,8 @@ D.CROPS = [
   ['flax', 'Flax', '#7a96c8', 8, 90, [3, 6], 15, 23, 5, 8],
   ['cabbage', 'Cabbage', '#8fcf6a', 10, 100, [3, 5], 18, 26, 6, 10],
   /* Farming 14 (owner, 13 Dec 2026: sunbloom seeds in Mossbarrow too, so the first Potion of Might comes about 4 to 5
-     hours in; scripts/sim-economy.cjs --herb). Its XP sits on this rung; it keeps its worth and Gloomfen's seed price,
-     so the late uses (spice rack, Skyreach's terraces, field wards) cost what they did. */
+     hours in; scripts/sim-economy.cjs --herb). Its XP sits on this rung; it keeps its worth and Mucklefen's seed price,
+     so the late uses (spice rack, Highstairs' terraces, field wards) cost what they did. */
   ['sunbloom', 'Sunbloom', '#ffd84a', 14, 420, [2, 5], 21, 30, 70, 200],
   ['wheat', 'Wheat', '#e8c860', 15, 130, [4, 8], 22, 32, 5, 14],
   ['strawberry', 'Strawberry', '#e8506a', 22, 180, [4, 8], 30, 45, 10, 25],
@@ -422,7 +422,7 @@ D.RECIPES.craft_pine_shield.in.wolf_pelt = 1; D.RECIPES.craft_wraithbark_shield.
 /* Boss trophies */
 mk('chief_helm', { name: "Grubnash's war-helm", ic: 'helm', col: '#8fbf6a', val: 600, type: 'gear', slot: 'head', req: { defence: 5 }, b: { def: 2, str: 3 }, rare: 1 });
 mk('barnacle_cutlass', { name: "Barnacle's cutlass", ic: 'sword', col: '#6fc7d8', val: 2400, type: 'gear', slot: 'weapon', style: 'melee', req: { attack: 22 }, b: { atk: 26, str: 24 }, rare: 1 });
-/* Captain Hrod's watch-lamp: kept from Ironpeak's closing quest (js/quest_story.js), a little under Frostmaw's pendant */
+/* Captain Hrod's watch-lamp: kept from Cold Edge's closing quest (js/quest_story.js), a little under Frostmaw's pendant */
 mk('watch_lamp', { name: 'Long Night watch-lamp', ic: 'amulet', col: '#f0b848', val: 3000, type: 'gear', slot: 'amulet', b: { atk: 3, str: 3, def: 6, rng: 3, mag: 3 }, rare: 1, flavour: 'Captain Hrod left it on your mantel and pretends he forgot it.' });
 mk('frostmaw_pendant', { name: 'Frostmaw pendant', ic: 'amulet', col: '#bfe6ff', val: 6000, type: 'gear', slot: 'amulet', b: { atk: 7, str: 7, def: 8, rng: 5, mag: 5 }, rare: 1 });
 mk('witch_staff', { name: "Morwenna's bog staff", ic: 'staff', col: '#b79cff', val: 14000, type: 'gear', slot: 'weapon', style: 'magic', req: { magic: 38 }, b: { mag: 58 }, rare: 1 });
@@ -447,13 +447,13 @@ D.ALCH = [{ id: 'low', name: 'Low Alchemy', lvl: 16, mult: 1.5, runes: 2, xp: 31
 
 /* ---------- Towns ---------- */
 D.TOWNS = [
-  { id: 'willowbrook', name: 'Willowbrook', tag: 'Farming hamlet', col: '#82b957', x: 100, y: 400, boss: 'grubnash', blurb: 'Thatched cottages, one lane, a church with no bell and a very loud goblin problem.' },
+  { id: 'willowbrook', name: 'Withy Green', tag: 'Farming hamlet', col: '#82b957', x: 100, y: 400, boss: 'grubnash', blurb: 'Thatched cottages, one lane, a church with no bell and a very loud goblin problem.' },
   { id: 'mossbarrow', name: 'Mossbarrow', tag: 'Market village', col: '#b8864f', x: 215, y: 290, boss: 'oldtusk', blurb: 'Stalls, geese and gossip. Something big is digging up the woods, and it isn’t a badger.' },
   { id: 'saltmere', name: 'Saltmere', tag: 'Harbour town', col: '#4fb3c8', x: 345, y: 200, boss: 'barnacle', blurb: 'Gulls, rope and tar. Smugglers work the docks, and the fish run fat in the cold water.' },
-  { id: 'ironpeak', name: 'Ironpeak Hold', tag: 'Dwarven mountain hold', col: '#a7b4c0', x: 480, y: 325, boss: 'frostmaw', blurb: 'A hold of hammers cut into the mountain. Rich veins, frozen tarns and hungry trolls.' },
-  { id: 'gloomfen', name: 'Gloomfen', tag: 'Haunted marsh', col: '#9b87e0', x: 600, y: 165, boss: 'morwenna', blurb: 'Stilt huts on black water. The dead won’t stay buried, and everyone blames the witch.' },
-  { id: 'emberfall', name: 'Emberfall Citadel', tag: 'Volcanic stronghold', col: '#e8703a', x: 720, y: 335, boss: 'pyrrhax', blurb: 'A walled fort on a live volcano. Its dragon burns everything, the fire brigade included.' },
-  { id: 'skyreach', name: 'Skyreach', tag: 'Monastery in the clouds', col: '#9fd8ff', x: 815, y: 150, boss: 'zephyrion', blurb: 'Monks, bees and rope bridges above the clouds. Return your library books on time.' },
+  { id: 'ironpeak', name: 'Cold Edge', tag: 'Dwarven mountain hold', col: '#a7b4c0', x: 480, y: 325, boss: 'frostmaw', blurb: 'A hold of hammers cut into the mountain. Rich veins, frozen tarns and hungry trolls.' },
+  { id: 'gloomfen', name: 'Mucklefen', tag: 'Haunted marsh', col: '#9b87e0', x: 600, y: 165, boss: 'morwenna', blurb: 'Stilt huts on black water. The dead won’t stay buried, and everyone blames the witch.' },
+  { id: 'emberfall', name: 'Smeltham', tag: 'Volcanic stronghold', col: '#e8703a', x: 720, y: 335, boss: 'pyrrhax', blurb: 'A walled fort on a live volcano. Its dragon burns everything, the fire brigade included.' },
+  { id: 'skyreach', name: 'Highstairs', tag: 'Monastery in the clouds', col: '#9fd8ff', x: 815, y: 150, boss: 'zephyrion', blurb: 'Monks, bees and rope bridges above the clouds. Return your library books on time.' },
   { id: 'hollow', name: 'The Hollow Crown', tag: 'Fallen kingdom', col: '#8a5ad8', x: 905, y: 335, boss: 'hollowking', blurb: 'Flooded palace ruins, a sky the wrong shade of purple. The road ends here. So do the bells.' },
 ];
 D.TOWN = Object.fromEntries(D.TOWNS.map((t, i) => (t.idx = i, [t.id, t])));
@@ -584,13 +584,13 @@ D.SHOPS = {
 };
 Object.values(ITEMS).forEach(it => { if (!it.buy) it.buy = Math.max(1, Math.ceil(it.val * 2.5)); });
 /* a few wares cost more in one town than where they are grown (owner, 13 Dec 2026: Mossbarrow sells sunbloom seeds dearer
-   than Gloomfen); DQ.buyPrice reads it for the town you stand in */
+   than Mucklefen); DQ.buyPrice reads it for the town you stand in */
 D.TOWN_PRICE = { mossbarrow: { seed_sunbloom: 300 } };
 
 /* ---------- Quests ---------- */
 const Q = (id, town, name, giver, adv, req, blurb, obj, reward) => ({ id, town, name, giver, adv, req, blurb, obj, reward });
 D.QUESTS = [
-  Q('first_steps', 'willowbrook', 'First Steps', 'Elder Wren', 1, null, 'Goblins smashed the well’s winch and took the bucket. Heaven knows what they want with a bucket, pet. Catch some shrimp and cut some logs, and we’ll start mending.',
+  Q('first_steps', 'willowbrook', 'First Steps', 'Elder Peg', 1, null, 'Goblins smashed the well’s winch and took the bucket. Heaven knows what they want with a bucket, pet. Catch some shrimp and cut some logs, and we’ll start mending.',
     [{ ev: 'catch', key: 'shrimp', n: 5, label: 'Catch 5 shrimp' }, { ev: 'chop', key: 'normal', n: 5, label: 'Chop 5 logs' }], { xp: { fishing: 80, woodcutting: 80 }, coins: 60 }),
   Q('goblin_menace', 'willowbrook', 'Goblin Menace', 'Sergeant Orrin', 1, null, 'Goblins are raiding the east farms again. This week: grain, two hens and somebody’s washing. Drive them off the fields, and come back in one piece. That’s an order.',
     [{ ev: 'kill', key: 'goblin', n: 6, label: 'Defeat 6 goblins' }], { xp: { melee: 250, hitpoints: 120 }, coins: 120 }),
@@ -642,22 +642,22 @@ D.QUESTS = [
 
   Q('yew_planks', 'gloomfen', 'Lanterns and Yew', 'Boatwright Sorrel', 50, null, 'The fen is rotting the boats faster than I can mend them. Could you cut me some yew? The hull on the slip sinks whenever I look away.',
     [{ ev: 'chop', key: 'yew', n: 12, label: 'Chop 12 yew logs' }], { xp: { woodcutting: 20000 }, coins: 3000 }),
-  Q('bone_collector', 'gloomfen', 'Bone Collector', 'Gravewarden Lysa', 52, null, 'The dead are rising in the marsh again. Some still walk the paths they knew. Please put them to rest before another traveller is hurt. I’ll have the graves ready.',
+  Q('bone_collector', 'gloomfen', 'Bone Collector', 'Nan Poole', 52, null, 'The dead are rising in the marsh again. Some still walk the paths they knew. Please put them to rest before another traveller is hurt. I’ll have the graves ready.',
     [{ ev: 'kill', key: 'zombie', n: 20, label: 'Defeat 20 bog zombies' }, { ev: 'kill', key: 'skeleton', n: 20, label: 'Defeat 20 marsh skeletons' }], { xp: { defence: 15000, hitpoints: 6000 }, coins: 3500 }),
   Q('swamp_supper', 'gloomfen', 'Swamp Supper', 'Mother Alder', 54, null, 'Monkfish makes a fine supper, whatever the children say about its face. Catch and cook some for the folk crossing the fen. A hot meal gives them a fighting chance.',
     [{ ev: 'catch', key: 'monkfish', n: 12, label: 'Catch 12 monkfish' }, { ev: 'cook', key: 'monkfish', n: 12, label: 'Cook 12 monkfish' }], { xp: { fishing: 20000, cooking: 20000 }, coins: 4000 }),
-  Q('witchs_bane', 'gloomfen', "Witch's Bane", 'Gravewarden Lysa', 58, 'bone_collector', 'Morwenna is raising the dead, and asking politely has done no good. You need combat level 65 to challenge her. I don’t want another grave to tend.',
+  Q('witchs_bane', 'gloomfen', "Witch's Bane", 'Nan Poole', 58, 'bone_collector', 'Morwenna is raising the dead, and asking politely has done no good. You need combat level 65 to challenge her. I don’t want another grave to tend.',
     [{ ev: 'boss', key: 'morwenna', n: 1, label: 'Defeat Morwenna the Bog Witch' }], { xp: { melee: 60000, defence: 30000 }, coins: 8000 }),
 
-  Q('forge_of_embers', 'emberfall', 'Forge of Embers', 'Magmasmith Kael', 64, null, 'There’s runite in the lava tubes. The rock burns through careless gloves, so take your time. Good metal is worth waiting for. So is the one carrying it.',
+  Q('forge_of_embers', 'emberfall', 'Forge of Embers', 'Dob the smith', 64, null, 'There’s runite in the lava tubes. The rock burns through careless gloves, so take your time. Good metal is worth waiting for. So is the one carrying it.',
     [{ ev: 'mine', key: 'runite', n: 5, label: 'Mine 5 runite ore' }], { xp: { mining: 60000, smithing: 20000 }, coins: 9000 }),
-  Q('shark_feast', 'emberfall', 'Shark Feast', 'Quartermaster Vess', 66, null, 'I’ve a garrison to feed and a gap on the supper list. Catch and cook sharks for the march. Yes, I’ve counted the portions. Several times.',
+  Q('shark_feast', 'emberfall', 'Shark Feast', 'Quartermaster Bax', 66, null, 'I’ve a garrison to feed and a gap on the supper list. Catch and cook sharks for the march. Yes, I’ve counted the portions. Several times.',
     [{ ev: 'catch', key: 'shark', n: 15, label: 'Catch 15 sharks' }, { ev: 'cook', key: 'shark', n: 15, label: 'Cook 15 sharks' }], { xp: { fishing: 60000, cooking: 60000 }, coins: 12000 }),
-  Q('drakehide_deal', 'emberfall', 'The Drakehide Deal', 'Quartermaster Vess', 70, null, 'The drakes are crowding the supply routes. Drive them back and make equipment for the next patrol. Drakehide makes good ranger armour. I need dependable kit, not impressive mistakes.',
+  Q('drakehide_deal', 'emberfall', 'The Drakehide Deal', 'Quartermaster Bax', 70, null, 'The drakes are crowding the supply routes. Drive them back and make equipment for the next patrol. Drakehide makes good ranger armour. I need dependable kit, not impressive mistakes.',
     [{ ev: 'kill', key: 'drake', n: 25, label: 'Defeat 25 ember drakes' }, { ev: 'craft', key: '*', n: 10, label: 'Craft 10 items' }], { xp: { ranged: 80000, crafting: 40000 }, coins: 15000 }),
   Q('cloud_harvest', 'skyreach', 'Cloud Harvest', 'Brother Aldous', 78, null, 'Could you help with the terrace harvest? Starfruit for picking, skyfin for the kitchens. Watch the path with a full basket. The view will still be there.',
     [{ ev: 'harvest', key: 'starfruit', n: 15, label: 'Harvest 15 starfruit' }, { ev: 'catch', key: 'skyfin', n: 20, label: 'Catch 20 skyfin' }], { xp: { farming: 150000, fishing: 100000 }, coins: 30000 }),
-  Q('storm_breaker', 'skyreach', 'Stormbreaker', 'Abbot Seren', 82, 'cloud_harvest', 'Zephyrion tears at the bridges between the peaks; we mend one and by morning another’s gone. The storms come from the Hollow side now. So does the quiet. You need combat level 90 to face him. No hurry is worth falling for.',
+  Q('storm_breaker', 'skyreach', 'Stormbreaker', 'Abbot Tull', 82, 'cloud_harvest', 'Zephyrion tears at the bridges between the peaks; we mend one and by morning another’s gone. The storms come from the Hollow side now. So does the quiet. You need combat level 90 to face him. No hurry is worth falling for.',
     [{ ev: 'boss', key: 'zephyrion', n: 1, label: 'Defeat Zephyrion the Storm Roc' }], { xp: { melee: 400000, defence: 200000 }, coins: 80000 }),
   Q('crownfall', 'hollow', 'Crownfall', 'The Last Herald', 88, 'storm_breaker', 'The Hollow King keeps the missing bells in his flooded throne room, behind his void knights. You need combat level 97 for the King. People are waiting to hear them.',
     [{ ev: 'kill', key: 'voidknight', n: 20, label: 'Defeat 20 void knights' }, { ev: 'boss', key: 'hollowking', n: 1, label: 'Defeat the Hollow King' }], { xp: { melee: 800000, defence: 400000, hitpoints: 200000 }, coins: 250000 }),
@@ -695,11 +695,11 @@ D.QUESTS.unshift(
 const TQ = (id, town, name, giver, adv, req, blurb, obj, reward, thanks) => ({ ...Q(id, town, name, giver, adv, req, blurb, obj, reward), thanks });
 const k = (key, n, label) => ({ ev: 'kill', key, n, label }), act = (ev, key, n, label) => ({ ev, key, n, label });
 D.QUESTS.push(
-  /* Willowbrook: between the first quests and Grubnash */
+  /* Withy Green: between the first quests and Grubnash */
   TQ('wb_granary', 'willowbrook', 'Supper in the Granary', 'Mabel the Cook', 5, 'hungry_cook', 'The granary’s swept, love, and the rats have taken the hint. Mend something in the village and cook the crew some shrimp. I’ll do the rest. I always do.',
     [k('rat', 12, 'Clear 12 rats from the granary'), act('cook', 'shrimp', 5, 'Cook 5 shrimp for the clean-up crew')], { xp: { melee: 400, cooking: 300 }, coins: 140 },
     'Not one sack lost. You can have the first slice of everything this week.'),
-  TQ('wb_tattercaps', 'willowbrook', 'Tattercaps in the Lane', 'Elder Wren', 8, 'first_steps', 'Tattercaps are pulling washing off the lines and rilljaws are in the reed ponds. Shoo them off for me, pet. I suspect the goblins taught the tattercaps their manners.',
+  TQ('wb_tattercaps', 'willowbrook', 'Tattercaps in the Lane', 'Elder Peg', 8, 'first_steps', 'Tattercaps are pulling washing off the lines and rilljaws are in the reed ponds. Shoo them off for me, pet. I suspect the goblins taught the tattercaps their manners.',
     [k('tattercap', 3, 'Shoo 3 tattercaps out of the lanes'), k('rilljaw', 3, 'Drive 3 rilljaws back into deep water')], { xp: { melee: 600, defence: 400 }, coins: 220 },
     'They always did copy the worst of us. With Grubnash gone, perhaps they’ll copy you instead.'),
 
@@ -711,7 +711,7 @@ D.QUESTS.push(
     [k('brown_hare', 8, 'Hunt 8 brown hares'), k('rootbound', 8, 'Put 8 rootbound back to sleep'), act('harvest', 'strawberry', 10, 'Bring in 10 strawberries before the moon')], { xp: { defence: 2000, farming: 1800 }, coins: 900 },
     'The strawberries are in, and the fields are quiet again. Thank you, dear. My mother used to keep three dogs for nights like this. I’m glad I had you to help instead.'),
 
-  /* Saltmere: past Barnacle, towards Ironpeak */
+  /* Saltmere: past Barnacle, towards Cold Edge */
   TQ('sm_wreckers', 'saltmere', 'The Wreck Divers', 'Harbourmaster Ilsa', 30, 'captains_bane', 'Wrecklings are picking over the old hulks on the harbour floor, and my salvage crew won’t dive with them about. Clear them out and catch salmon for the crew’s mess.',
     [k('wreckling', 5, 'Clear 5 wrecklings from the hulks'), act('catch', 'salmon', 10, 'Catch 10 salmon for the salvage crew')], { xp: { melee: 3500, fishing: 2500 }, coins: 1400 },
     'Half of Saltmere is down there. Now we can go and fetch it back.'),
@@ -719,7 +719,7 @@ D.QUESTS.push(
     [act('smelt', 'bar_iron', 20, 'Smelt 20 iron bars'), act('smith', '*', 15, 'Smith 15 fittings at any anvil'), act('chop', 'willow', 20, 'Chop 20 willow logs for the hulls')], { xp: { smithing: 4000, woodcutting: 2500 }, coins: 1800 },
     'That’s the first new fishing boat we’ve built in ten years. I’m naming her after my mother. She’d have liked to see the slip busy again. Thank you for helping us get here.'),
 
-  /* Ironpeak: Hero 34 to 47, the long climb to Frostmaw */
+  /* Cold Edge: Hero 34 to 47, the long climb to Frostmaw */
   TQ('ip_chimes', 'ironpeak', 'Goats in the Pass', 'Captain Hrod', 34, 'trollbane', 'Goats are knocking stones on to the high pass, and ice wolves are following them down. Drive both back before the next convoy. Nobody stands a watch alone up there.',
     [k('mountain_goat', 6, 'Hunt 6 mountain goats'), k('icewolf', 5, 'Turn back 5 ice wolves')], { xp: { melee: 7000, defence: 5000 }, coins: 2200 },
     'The watch can hear a cart coming now, instead of rocks bouncing down the pass. Frostmaw’s still up there, but the road is safer.'),
@@ -736,55 +736,55 @@ D.QUESTS.push(
     [k('troll', 15, 'Drive back 15 trolls'), k('rimewing', 8, 'Bring down 8 rimewings'), act('deliver', 'swordfish', 10, 'Stock the watch with 10 cooked swordfish')], { xp: { melee: 15000, hitpoints: 8000 }, coins: 5000 },
     'The watch has its supplies, and the smaller creatures have been driven back. You can prepare for Frostmaw without worrying about them now. Read what we know about the troll before you go.'),
 
-  /* Gloomfen: Hero 60 to 68, towards Morwenna */
+  /* Mucklefen: Hero 60 to 68, towards Morwenna */
   TQ('gf_lanterns', 'gloomfen', 'Lanterns over the Bog', 'Boatwright Sorrel', 60, 'yew_planks', 'Beavers keep felling my lantern posts, and murkbells lure travellers off the boat path. Could you clear them and cut yew for new posts? Bravery’s easier when you can see the way.',
     [k('beaver', 15, 'Hunt 15 beavers gnawing the lantern posts'), k('murkbell', 10, 'Silence 10 murkbells'), act('chop', 'yew', 30, 'Chop 30 yew logs for new posts')], { xp: { defence: 30000, woodcutting: 25000 }, coins: 6500 },
     'A light every twenty paces. Nobody drowns on my route again.'),
   TQ('gf_rivets', 'gloomfen', 'Adamant Rivets', 'Boatwright Sorrel', 62, 'gf_lanterns', 'Ordinary nails rust away in this water. My new fitting needs adamant bars. I’d rather find out if it works on the slip than halfway across the marsh.',
     [act('mine', 'adamant', 8, 'Mine 8 adamant ore'), act('smelt', 'bar_adamant', 5, 'Smelt 5 adamant bars')], { xp: { mining: 35000, smithing: 30000 }, coins: 7500 },
     'These will outlast the boat. They might outlast the bog.'),
-  TQ('gf_reeds', 'gloomfen', 'The Reed Stalkers', 'Gravewarden Lysa', 64, 'bone_collector', 'Reedstalkers and bogsnappers have taken the path to Morwenna’s hut. I can guide you through the reeds, but not protect you from what waits in them. Clear it first.',
+  TQ('gf_reeds', 'gloomfen', 'The Reed Stalkers', 'Nan Poole', 64, 'bone_collector', 'Reedstalkers and bogsnappers have taken the path to Morwenna’s hut. I can guide you through the reeds, but not protect you from what waits in them. Clear it first.',
     [k('reedstalker', 8, 'Clear 8 reedstalkers'), k('bogsnapper', 8, 'Drive off 8 bogsnappers')], { xp: { melee: 70000 }, coins: 8500 },
     'The path is open. So is her door. She knows you are coming.'),
   TQ('gf_wraithlight', 'gloomfen', 'Wraithlight', 'Mother Alder', 67, 'swamp_supper', 'There are wraiths around Morwenna’s lanterns, and silt marionettes moving beneath them. Put those poor souls to rest and cut the marionettes’ strings. Then cook monkfish for the folk using the road. They’ve had quite enough cold nights out there.',
     [k('wraith', 15, 'Put 15 wraiths to rest'), k('siltmarionette', 8, 'Cut the strings of 8 silt marionettes'), act('cook', 'monkfish', 30, 'Cook 30 monkfish for the road')], { xp: { hitpoints: 30000, cooking: 30000 }, coins: 9500 },
     'Now you smell of supper, not fear. The wraiths hate that.'),
 
-  /* Emberfall: Hero 77 to 86, towards Pyrrhax */
-  TQ('ef_glass', 'emberfall', 'Ash and Glass', 'Magmasmith Kael', 77, 'forge_of_embers', 'Buffalo are wallowing over the runite seams and trampling ash into the ore. Drive them off and bring me clean runite. I want the anvils ringing true again.',
+  /* Smeltham: Hero 77 to 86, towards Pyrrhax */
+  TQ('ef_glass', 'emberfall', 'Ash and Glass', 'Dob the smith', 77, 'forge_of_embers', 'Buffalo are wallowing over the runite seams and trampling ash into the ore. Drive them off and bring me clean runite. I want the anvils ringing true again.',
     [k('cape_buffalo', 12, 'Hunt 12 cape buffalo'), act('mine', 'runite', 15, 'Mine 15 runite ore')], { xp: { defence: 90000, mining: 70000 }, coins: 16000 },
     'Clean ore at last. Now I can forge you something worthy of the wyrm.'),
   TQ('ef_hounds', 'emberfall', 'Hounds of the Caldera', 'Warden Ignis', 80, 'drakehide_deal', 'Hounds run in packs along the caldera rim, and cinderlooms have built dens across the paths. We can’t reach Pyrrhax while they hold it. Help the wardens clear the rim.',
     [k('hound', 12, 'Break up 12 hounds'), k('cinderloom', 6, 'Unravel 6 cinderlooms')], { xp: { melee: 120000, hitpoints: 60000 }, coins: 19000 },
     'The rim is ours. From up there you can hear the wyrm breathing.'),
-  TQ('ef_anglers', 'emberfall', 'The Angler’s Lantern', 'Quartermaster Vess', 83, 'shark_feast', 'The wardens need food that will last the march. Catch anglerfish and cook them for the packs. A city ringed by fire, and somehow I still organise the hot suppers.',
+  TQ('ef_anglers', 'emberfall', 'The Angler’s Lantern', 'Quartermaster Bax', 83, 'shark_feast', 'The wardens need food that will last the march. Catch anglerfish and cook them for the packs. A city ringed by fire, and somehow I still organise the hot suppers.',
     [act('catch', 'anglerfish', 15, 'Catch 15 anglerfish'), act('cook', 'anglerfish', 15, 'Cook 15 anglerfish')], { xp: { fishing: 110000, cooking: 110000 }, coins: 21000 },
     'Enough for every warden. Nobody faces a dragon on an empty stomach on my watch.'),
   TQ('ef_furnace', 'emberfall', 'The Furnace Heart', 'Warden Ignis', 86, 'ef_hounds', 'The emberlords and furnacemites are tending the furnace below Pyrrhax’s den. Clear them out, then help at the anvils while the furnaces cool. That will give us room to work near the den. The wyrm won’t welcome the interruption, so finish your preparations before you go any farther.',
     [k('emberlord', 15, 'Defeat 15 emberlords'), k('furnacemite', 10, 'Scatter 10 furnacemites'), act('smith', '*', 10, 'Smith 10 pieces at the cooling anvils')], { xp: { melee: 150000, smithing: 90000 }, coins: 24000 },
     'The furnace crews are gone and we can reach the anvils safely. That gives us room to prepare for Pyrrhax. Take the time you need before you confront him.'),
 
-  /* Skyreach: Hero 84 to 95, towards Zephyrion */
+  /* Highstairs: Hero 84 to 95, towards Zephyrion */
   TQ('sr_feathers', 'skyreach', 'Feathers of the Gale', 'Brother Aldous', 84, 'cloud_harvest', 'Our prayer flags are wearing through. Bring bustard feathers and elder wood. I’ve promised to help hang them. Nobody mentioned the last pole is right by the drop.',
     [k('great_bustard', 25, 'Gather feathers from 25 great bustards'), act('chop', 'elder', 25, 'Chop 25 elder logs for flag poles')], { xp: { ranged: 180000, woodcutting: 140000 }, coins: 30000 },
     'The flags fly again. Listen. The wind sounds kinder already.'),
-  TQ('sr_astral', 'skyreach', 'Star Iron', 'Abbot Seren', 87, null, 'Whoever took our great bell left the small ones, and the storm cracked those. Astralite has fallen on the high terraces. Will you mine it and smelt the bars? I would like a clear note across these peaks.',
+  TQ('sr_astral', 'skyreach', 'Star Iron', 'Abbot Tull', 87, null, 'Whoever took our great bell left the small ones, and the storm cracked those. Astralite has fallen on the high terraces. Will you mine it and smelt the bars? I would like a clear note across these peaks.',
     [act('mine', 'astralite', 12, 'Mine 12 astralite'), act('smelt', 'bar_astral', 5, 'Smelt 5 astral bars')], { xp: { mining: 200000, smithing: 160000 }, coins: 34000 },
     'Hear them? High and clear, and the whole mountain listening. Star iron remembers where it fell from.'),
-  TQ('sr_golems', 'skyreach', 'Golems of the Stair', 'Abbot Seren', 90, 'sr_astral', 'The golems on the thousand steps have forgotten the monks, and argali butt anyone higher up. Clear the stair to Zephyrion’s eyrie. We used to stop there to admire the view.',
+  TQ('sr_golems', 'skyreach', 'Golems of the Stair', 'Abbot Tull', 90, 'sr_astral', 'The golems on the thousand steps have forgotten the monks, and argali butt anyone higher up. Clear the stair to Zephyrion’s eyrie. We used to stop there to admire the view.',
     [k('golem', 20, 'Still 20 golems'), k('argali', 12, 'Hunt 12 argali on the terraces')], { xp: { defence: 240000, melee: 200000 }, coins: 40000 },
     'The stair is clear to Zephyrion’s eyrie, and one brother has already stopped halfway up for the view.'),
   TQ('sr_thunder', 'skyreach', 'Thunder in the Loom', 'Brother Aldous', 92, 'sr_feathers', 'Thunderlooms are gathering storms round the peaks, and wyverns use the cover to hit the bridges. Drive both off. I’d hold your coat, but it would be halfway down the mountain.',
     [k('thunderloom', 15, 'Unpick 15 thunderlooms'), k('wyvern', 15, 'Bring down 15 wyverns')], { xp: { melee: 280000, hitpoints: 140000 }, coins: 46000 },
     'Fewer wyverns over the bridges, the monks back on the terraces, and a clearer road to Zephyrion. I’d call that a very good day.'),
-  TQ('sr_hermit', 'skyreach', 'The Hermit’s Riddle', 'Abbot Seren', 95, 'sr_golems', 'The gale hermits know a route into Zephyrion’s eyrie. They expect you to prove yourself before they’ll share it, and gifts of starfruit and skyfin will help. Meet their challenge and gather the gifts. Listen carefully when they answer. Their directions are useful; their jokes are less so.',
+  TQ('sr_hermit', 'skyreach', 'The Hermit’s Riddle', 'Abbot Tull', 95, 'sr_golems', 'The gale hermits know a route into Zephyrion’s eyrie. They expect you to prove yourself before they’ll share it, and gifts of starfruit and skyfin will help. Meet their challenge and gather the gifts. Listen carefully when they answer. Their directions are useful; their jokes are less so.',
     [k('galehermit', 10, 'Win the answers of 10 gale hermits'), act('harvest', 'starfruit', 20, 'Bring 20 starfruit as gifts'), act('catch', 'skyfin', 40, 'Catch 40 skyfin as gifts')], { xp: { farming: 220000, fishing: 220000 }, coins: 52000 },
     'The hermits have answered. Up, they say, and into the wind. It has been waiting for someone to argue with.'),
-  /* Skyreach's trades (owner, 21 Dec 2026, polish sweep decision 28: "Town trades"): the teahouse, the apiary and the flags */
+  /* Highstairs' trades (owner, 21 Dec 2026, polish sweep decision 28: "Town trades"): the teahouse, the apiary and the flags */
   TQ('sr_tea', 'skyreach', 'Tea for the Long Stair', 'Brother Aldous', 86, null, 'The teahouse keeps a pot on for anyone climbing the stair, and the pot has run dry. Bring moonmelons for the cold tea and brew a few draughts for the shelf. I offered to help. I have been asked to carry things instead.',
     [act('harvest', 'moonmelon', 10, 'Bring in 10 moonmelons for the teahouse'), act('brew', '*', 4, 'Brew 4 draughts for the shelf')], { xp: { herbalism: 120000, farming: 90000 }, coins: 32000 },
     'The pot’s on again. Three pilgrims came up the stair this morning and not one of them fell over at the top. Progress.'),
-  TQ('sr_apiary', 'skyreach', 'The Apiary Roof', 'Abbot Seren', 89, null, 'The wind took the apiary roof in the night, and the bees have opinions about it. Saw planks for new covers and bring adamant bars for the hive bands. Hum while you work. They prefer it.',
+  TQ('sr_apiary', 'skyreach', 'The Apiary Roof', 'Abbot Tull', 89, null, 'The wind took the apiary roof in the night, and the bees have opinions about it. Saw planks for new covers and bring adamant bars for the hive bands. Hum while you work. They prefer it.',
     [act('carve', 'plank_magic', 20, 'Saw 20 magic planks for the hive covers'), act('deliver', 'bar_adamant', 10, 'Bring 10 adamant bars for the hive bands')], { xp: { carpentry: 200000, smithing: 140000 }, coins: 42000 },
     'Listen. That is the sound of two hundred thousand bees forgiving us. We shall have honey by spring.'),
   TQ('sr_silk', 'skyreach', 'Silk for the Flags', 'Brother Aldous', 92, 'sr_feathers', 'The new flags are up, and they are already fraying. Cloud silk would outlast the wind, and the only place to get it is out on Cloud Shoal. Sail out for it. I will hold the boat. Metaphorically. I get seasick.',

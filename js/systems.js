@@ -141,7 +141,7 @@ const settle = F => { const n = DQ.penCount(); DQ.penLayout().forEach((l, k) => 
 DQ.animalPeriod = a => D.ANIMAL[a.id].secs * 1000 * (1 - DQ.fx().animal) * DQ.speedMult('farming');
 DQ.buyAnimal = id => {
   const F = S().farm, a = D.ANIMAL[id];
-  if (!DQ.townUnlocked('mossbarrow')) return DQ.toast(`The livestock trader is in Mossbarrow. Beat ${D.MON.grubnash.boss.short} or finish restoring Willowbrook to get there.`, true);
+  if (!DQ.townUnlocked('mossbarrow')) return DQ.toast(`The livestock trader is in Mossbarrow. Beat ${D.MON.grubnash.boss.short} or finish restoring Withy Green to get there.`, true);
   if (DQ.lvl('farming') < a.lvl) return DQ.toast(`Needs Farming ${a.lvl}`, true);
   if (F.animals.length >= DQ.penSlots()) return DQ.toast('All your pens are full. Build another pen first.', true);
   if (S().coins < a.price) return DQ.toast('Not enough coins', true);

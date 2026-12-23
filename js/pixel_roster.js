@@ -10,7 +10,7 @@ const gob = '#7fae5c';
    builder's own one when no view is asked for */
 const V = native => (A.view && A.view()) || native, eye = A.CKIT ? A.CKIT.eye : (s, x, y) => { s.fix(x, y, '#2a1c1f'); s.fix(x, y - 1, '#ffffff'); };
 const S = {
-  /* Willowbrook */
+  /* Withy Green */
   goblin_slinger: () => { const sd = V('front') === 'side', s = humanoid({ skin: '#86b062', cloth: '#6a7a3a', ears: 'goblin', mouth: 'grin', hat: 'bandana', hatCol: '#a04030', reach: sd }); if (sd) { s.line(21, 18, 26, 12, rp('#8a6a44')); s.ell(26, 11, 1.6, 1.6, rp('#9a9488')); } else { s.line(22, 18, 27, 12, rp('#8a6a44')); s.ell(27, 11, 1.6, 1.6, rp('#9a9488')); } return s; },
   thicket_spider: () => { const s = spider({ col: '#56604a', web: true }); if (V('front') === 'side') { s.fix(24, 20, '#e05a4a'); s.fix(20, 19, '#e05a4a'); } else { s.fix(20, 15, '#e05a4a'); s.fix(22, 15, '#e05a4a'); } return s; },
   goblin_hexer: () => humanoid({ skin: '#7aa65a', cloth: '#4a3a6a', robe: true, ears: 'goblin', mouth: 'grin', hat: 'hood', hatCol: '#33284a', weapon: 'staff', weaponCol: '#9be07a', glow: '#9be07a' }),
@@ -34,7 +34,7 @@ const S = {
   reef_serpent: () => { const s = serpent({ col: '#3a8a8a' }); for (const [x, y] of V('side') === 'front' ? [[10, 26], [20, 23], [16, 17], [22, 27]] : [[8, 20], [14, 17], [20, 19]]) s.fix(x, y, '#e8a060'); return s; },
   gull: () => bird({ plum: '#e8e8e0', wing: '#9aa0a8', beak: '#e8c040', small: true }),
   seal: () => { const s = quad({ fur: '#8a9098', dark: '#5a6068', belly: '#c8ccd0', short: true, snout: true, snoutCol: '#5a5a60', tail: 'thin' }); for (const [x, y] of V('side') === 'front' ? [[10, 17], [21, 18], [12, 20]] : [[10, 15], [15, 14], [19, 16]]) s.fix(x, y, '#5a6068'); return s; },
-  /* Ironpeak */
+  /* Cold Edge */
   kobold: () => { const s = stout({ skin: '#b0643a', cloth: '#5a4a3a', helm: '#9aa3ad', beard: '#b0643a', axe: true }); const x = V('front') === 'side' ? 19 : 18; s.fix(x, 6, '#ffe070'); s.fix(x + 1, 6, '#fff2a0'); return s; },
   ice_wight: () => veil({ col: '#a8c8e0' }),
   yeti: () => brute({ skin: '#eef2f4', cloth: '#c8d8e0', ice: true }),
@@ -42,7 +42,7 @@ const S = {
   snow_hare: () => { const s = hare({ fur: '#f2f4f6' }); if (V('side') === 'front') for (const x of [12, 13, 18, 19]) s.fix(x, 3, '#2a2a30'); else { s.fix(16, 3, '#2a2a30'); s.fix(17, 3, '#2a2a30'); s.fix(20, 2, '#2a2a30'); s.fix(21, 2, '#2a2a30'); } return s; },
   woolly_yak: () => quad({ fur: '#6a5a4a', dark: '#3a3028', wool: true, horns: true, hornCol: '#e8e0c8', ears: 'floppy', stout: true, big: true, mane: true }),
   ice_elk: () => { const s = deer({ fur: '#b8d0dc', antler: '#e8f6ff', glassy: true }); for (const x of V('side') === 'front' ? [11, 21] : [23, 29]) s.fix(x, 0, '#7ae8ff'); return s; },
-  /* Gloomfen */
+  /* Mucklefen */
   giant_leech: () => { const s = serpent({ col: '#4a3a3a' }); if (V('side') === 'front') s.ell(16, 10, 2, 1.6, rp('#a05a5a')); else s.ell(27, 9, 2, 2, rp('#a05a5a')); return s; },
   bog_hag: () => floater({ skin: '#8a9a6a', cloth: '#4a5a3a', hood: '#3a4a2a', staff: '#9be07a' }),
   fen_ghoul: () => hunch({ col: '#7a8a6a', echo: true }),
@@ -50,7 +50,7 @@ const S = {
   fen_boar: () => quad({ fur: '#4a4a3a', dark: '#2a2a20', tusks: true, snout: true, snoutCol: '#8a7a6a', ears: 'pointy', mane: true, tail: 'curly', stout: true, thorns: true }),
   mirelight_stag: () => { const s = deer({ fur: '#6a8a6a', antler: '#c8f0a0', bell: true }); for (const [x, y] of V('side') === 'front' ? [[11, 0], [9, 1], [21, 0], [23, 1]] : [[21, -1], [28, -1], [19, 1], [30, 1]]) s.fix(x, Math.max(0, y), '#e8ff9a'); return s; },
   moss_tortoise: () => armoured({ fur: '#5a6a3a', plate: '#7a8a4a', spikes: false }),
-  /* Emberfall */
+  /* Smeltham */
   ash_cultist: () => humanoid({ skin: '#c8a080', cloth: '#8a3a2a', robe: true, hat: 'hood', hatCol: '#3a1a1a', weapon: 'staff', weaponCol: '#ffb04a', glow: '#ffb04a' }),
   magma_golem: () => { const s = golem({ col: '#c8602a', eyes: '#ffe070' }); for (const [x, y] of [[13, 13], [18, 16], [15, 19]]) s.fix(x, y, '#ffd060'); return s; },
   ember_wraith: () => wisp({ col: '#e07a3a', lantern: true }),
@@ -58,7 +58,7 @@ const S = {
   ember_stag: () => { const s = deer({ fur: '#b8603a', antler: '#ffb04a' }); for (const x of V('side') === 'front' ? [11, 21] : [21, 28]) s.fix(x, 0, '#ffe070'); return s; },
   ashen_boar: () => quad({ fur: '#5a524e', dark: '#3a3432', tusks: true, snout: true, snoutCol: '#8a6a5a', ears: 'pointy', mane: true, stout: true, cracks: '#ff8a3a' }),
   firebird: () => { const s = bird({ plum: '#e8502a', wing: '#ffb04a', beak: '#ffe070', spread: true, crest: '#ffe070', glow: '#ffd060' }); if (V('front') === 'side') { s.line(10, 21, 2, 26, rp('#ffb04a')); s.line(11, 22, 4, 29, rp('#e8502a')); } else { s.line(12, 22, 6, 29, rp('#ffb04a')); s.line(16, 23, 16, 30, rp('#e8502a')); } return s; },
-  /* Skyreach */
+  /* Highstairs */
   harpy: () => { const s = bird({ plum: '#8a6a9a', wing: '#5a4a6a', beak: '#d8b898', spread: true }), sk = rp('#d8b898'), hr = rp('#3a2a3a'); if (V('front') === 'side') { s.ell(20, 11, 3.6, 3.4, sk); s.rect(22, 11, 2, 2, sk); s.rect(17, 7, 6, 2, hr); s.rect(16, 8, 2, 6, hr); eye(s, 21, 11); } else { s.ell(16, 10, 3.6, 3.4, sk); s.rect(13, 6, 7, 2, hr); eye(s, 14, 10); eye(s, 18, 10); } return s; },
   sky_pirate: () => humanoid({ skin: '#d8b090', cloth: '#5a6a8a', hat: 'tricorn', hatCol: '#3a4a6a', weapon: 'cutlass', belt: '#c8a050' }),
   storm_elemental: () => { const s = wisp({ col: '#7ac8e8' }); s.line(8, 10, 12, 16, rp('#ffffff')); s.line(12, 16, 10, 20, rp('#ffffff')); return s; },

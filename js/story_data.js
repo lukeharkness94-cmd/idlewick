@@ -4,13 +4,13 @@ const Q=window.DQ,D=Q.data,S=()=>Q.S,scenes=D.STORY_SCENES={};
 const done=id=>S().q[id]?.s==='done',accepted=id=>['active','ready','done'].includes(Q.questState(D.QM[id]));
 const add=(id,o)=>scenes[id]={id,...o};
 add('willowbrook_welcome',{title:'The broken bucket',town:'willowbrook',quest:'first_steps',eligible:()=>accepted('first_steps'),frames:()=>[
- {speaker:'Elder Wren',shot:'well',text:'We used to meet here every morning, pet. Someone would draw water while the rest of us caught up on the village news. Since the goblins broke the well, everyone has had to carry water from the stream.'},
- {speaker:'Elder Wren',shot:'gate',text:'Goblins broke the winch and took the bucket. Orrin wants to chase them. Mabel wants everyone fed first. For once, they are both right.'},
- {speaker:'Elder Wren',shot:'well',text:'Bring five shrimp and five logs. We will start with a meal and sound timber. The full well repair is a village project; this first job gets you ready to help.'}
+ {speaker:'Elder Peg',shot:'well',text:'We used to meet here every morning, pet. Someone would draw water while the rest of us caught up on the village news. Since the goblins broke the well, everyone has had to carry water from the stream.'},
+ {speaker:'Elder Peg',shot:'gate',text:'Goblins broke the winch and took the bucket. Orrin wants to chase them. Mabel wants everyone fed first. For once, they are both right.'},
+ {speaker:'Elder Peg',shot:'well',text:'Bring five shrimp and five logs. We will start with a meal and sound timber. The full well repair is a village project; this first job gets you ready to help.'}
 ]});
 add('willowbrook_promise',{title:'A place to start',town:'willowbrook',quest:'first_steps',eligible:()=>done('first_steps'),frames:()=>[
  {speaker:'Mabel the Cook',shot:'kitchen',text:'That’s more use than another worried meeting, love. Bring your catch to the fire. Even Orrin is easier to reason with once he’s eaten.'},
- {speaker:'Elder Wren',shot:'well',text:S().projects.well?'The well turns again. That’s somewhere to begin.':'It’s a start, not a working well. The builders still want timber and coin, and Orrin wants a word at the east gate. Both will keep until you’re ready.'}
+ {speaker:'Elder Peg',shot:'well',text:S().projects.well?'The well turns again. That’s somewhere to begin.':'It’s a start, not a working well. The builders still want timber and coin, and Orrin wants a word at the east gate. Both will keep until you’re ready.'}
 ]});
 add('mabel_supper',{title:'An extra place at the table',town:'willowbrook',quest:'hungry_cook',eligible:()=>accepted('hungry_cook'),frames:()=>[
  {speaker:'Mabel the Cook',shot:'kitchen',text:'The banquet is for the families whose fields were raided. Nobody is in much of a celebrating mood. That is why we are having it.'},
@@ -25,20 +25,20 @@ add('hillfort_orders',{title:'Before the hill fort',town:'willowbrook',quest:'ch
  {speaker:'Sergeant Orrin',shot:'gate',text:'I fought Grubnash once, years ago. I lost. I’m telling you so you know he’s dangerous, not because I expect you to settle it for me. Come back alive. That matters more to me than revenge.'}
 ]});
 add('well_water',{title:'The sound of water',town:'willowbrook',project:'well',eligible:()=>!!S().projects.well,frames:()=>[
- {speaker:'Elder Wren',shot:'well',text:'Look at that—the first bucket is coming up. I haven’t heard people cheer by this well in months. Thank you, pet. That’s a long walk to the stream we won’t have to make tomorrow.'},
+ {speaker:'Elder Peg',shot:'well',text:'Look at that—the first bucket is coming up. I haven’t heard people cheer by this well in months. Thank you, pet. That’s a long walk to the stream we won’t have to make tomorrow.'},
  {speaker:'Mabel the Cook',shot:'well',text:'Tomorrow I don’t have to send the children down to the stream. They’ll find something else to complain about.'}
 ]});
 add('inn_lights',{title:'A light left on',town:'willowbrook',project:'inn',eligible:()=>!!S().projects.inn,frames:()=>[
  {speaker:'Mabel the Cook',shot:'kitchen',text:'The tables are scrubbed, the fire is lit and the door sticks exactly as it always did. It feels like ours again.'},
- {speaker:'Elder Wren',shot:'wide',text:'A traveller asked whether the village was safe. For the first time in a while, I could offer a room instead of an apology.'}
+ {speaker:'Elder Peg',shot:'wide',text:'A traveller asked whether the village was safe. For the first time in a while, I could offer a room instead of an apology.'}
 ]});
 const regions={
  mossbarrow:['Granny Bramble','The missing sound','You hear the sheep, the wind and a wheel turning somewhere behind the farms. Granny Bramble waits until you notice what is missing.','Our chapel bell used to be heard right out in the wood. Now we have to send someone round the farms whenever there’s news, and Farmer Cobb shouts himself hoarse about it. Help where you can, dear. When you’ve settled in, I’d like to talk to you about the missing bell.'],
  saltmere:['Harbourmaster Ilsa','Everything leaves a wake','Saltmere smells of salt, pitch and dinners eaten in a hurry. Ilsa watches an empty berth while the tide pulls at its ropes.','Bells are heavy cargo. Whoever moved yours needed a cart, a crew and someone looking away. Barnacle has made a business of all three.'],
  ironpeak:['Captain Hrod','What the mountain keeps','The pass narrows until the sky is a strip of white. Hrod taps the ice from his beard and holds the gate for you.','A troll can close a road. A troll being paid to keep it closed is another matter. Get warm first. Your eyebrows have frozen.'],
- gloomfen:['Gravewarden Lysa','Lanterns over the water','Each lantern has a name scratched into its handle. Lysa straightens one that the wind has turned towards the marsh.','People think the dead need silence. They need remembering, and a lid that stays on. Morwenna has forgotten both. Walk carefully, and don’t answer if the water says your name.'],
+ gloomfen:['Nan Poole','Lanterns over the water','Each lantern has a name scratched into its handle. Nan straightens one that the wind has turned towards the marsh.','People think the dead need silence. They need remembering, and a lid that stays on. Morwenna has forgotten both. Walk carefully, and don’t answer if the water says your name.'],
  emberfall:['Warden Ignis','A city still standing','Ash falls on a banner that has been mended so often there is hardly any original cloth left. Ignis brushes it clean.','Somebody offered good voidstone for our citadel bells last spring. We said no. Pyrrhax arrived the week after. I don’t believe in coincidences. I believe in buckets.'],
- skyreach:['Abbot Seren','The bridges between','A bell rope moves in the wind without making a sound. Across the ravine, a bridge waits for its missing middle.','The storms have been changing direction as though something is driving them away from the Hollow Crown. I don’t know what it is yet. Until we do, please take care on the bridges. There are repairs I would rather have finished before welcoming another traveller.'],
+ skyreach:['Abbot Tull','The bridges between','A bell rope moves in the wind without making a sound. Across the ravine, a bridge waits for its missing middle.','The storms have been changing direction as though something is driving them away from the Hollow Crown. I don’t know what it is yet. Until we do, please take care on the bridges. There are repairs I would rather have finished before welcoming another traveller.'],
  hollow:['The Last Herald','Where the bells went','No birds up here. Even your footsteps seem to arrive a moment late, as if they had to think about it. The Herald opens the last gate.','The King could hear the towns’ bells from his court. He could not bear that people beyond these walls were carrying on without him, so he paid to have the bells taken away. Remember the people who sent you here. They’re the ones who need them back.']
 };
 for(const [town,[speaker,title,text,reply]]of Object.entries(regions))add('arrival_'+town,{town,title,arrival:town,eligible:()=>!!S().towns[town]?.visited,frames:()=>[{speaker:'Narrator',shot:'wide',text},{speaker,shot:'gate',text:reply}]});
@@ -54,15 +54,15 @@ for(const [id,p]of Object.entries(D.PROJECTS)){
  if(existing){const frames=existing.frames;existing.frames=()=>[...frames(),{speaker:'Narrator',shot:'wide',text:p.reward}];continue;}
  add('restore_'+id,{title:p.name,town:p.town,project:id,eligible:()=>!!S().projects[id],frames:()=>[{speaker:'Narrator',shot:'wide',text:p.story},...(voice?[{speaker,shot:'wide',text:voice[1]}]:[]),{speaker:'Narrator',shot:'wide',text:p.reward}]});
 }
-/* The opening's last scene (js/intro.js, owner 28 Nov 2026): Wren meets the hero at the broken well. No reply to pick
+/* The opening's last scene (js/intro.js, owner 28 Nov 2026): Peg meets the hero at the broken well. No reply to pick
    (owner, 18 Dec 2026: a choice that changes nothing is gone; an older save's S.choices.story_opening stays, unread); the plain goal comes
-   just before it, and Wren puts the kettle on. It can be replayed from Story so far. */
+   just before it, and Peg puts the kettle on. It can be replayed from Story so far. */
 add('opening_home',{title:'Home again',town:'willowbrook',cinematic:true,doneLabel:'Continue',eligible:()=>!!((Q.introLive&&Q.introLive())||(Q.introSeen&&Q.introSeen())),frames:()=>[
- {speaker:'Elder Wren',shot:'well',text:'There you are, pet. And in boots. I knew you’d read the whole letter.'},
- {speaker:'Elder Wren',shot:'well',text:'That’s the well. Goblins broke the winch, and the bucket went wherever buckets go. Half the green packed up after the bell went.'},
- {speaker:'Elder Wren',shot:'well',text:'Here’s how it works, as far as I can tell. Get a town back on its feet, see off whatever is blocking its road, and the next town opens up.'},
- {speaker:'Elder Wren',shot:'well',text:'Somewhere at the end of that road is whoever has the bells.'},
- {speaker:'Elder Wren',shot:'well',text:'Kettle’s been on since Tuesday, pet. I wasn’t sure which Tuesday you meant. Come in and get warm.'}
+ {speaker:'Elder Peg',shot:'well',text:'There you are, pet. And in boots. I knew you’d read the whole letter.'},
+ {speaker:'Elder Peg',shot:'well',text:'That’s the well. Goblins broke the winch, and the bucket went wherever buckets go. Half the green packed up after the bell went.'},
+ {speaker:'Elder Peg',shot:'well',text:'Here’s how it works, as far as I can tell. Get a town back on its feet, see off whatever is blocking its road, and the next town opens up.'},
+ {speaker:'Elder Peg',shot:'well',text:'Somewhere at the end of that road is whoever has the bells.'},
+ {speaker:'Elder Peg',shot:'well',text:'Kettle’s been on since Tuesday, pet. I wasn’t sure which Tuesday you meant. Come in and get warm.'}
 ]});
 /* Existing authored adventures become voiced storyboards; their objectives, gates and rewards stay authoritative. */
 for(const q of D.QUESTS.filter(q=>q.adventure))add('quest_'+q.id,{title:q.name,town:q.town,quest:q.id,eligible:()=>accepted(q.id),frames:()=>[{speaker:q.giver,shot:'wide',text:q.blurb},{speaker:q.giver,shot:'gate',text:q.choices?'When you’ve finished, we’ll need to decide what to do next. I’ll explain the options before you choose.':'The tasks are written in your quest journal, so you can check what’s left whenever you need to. Come back when you’ve finished, and we’ll take it from there.'}]});

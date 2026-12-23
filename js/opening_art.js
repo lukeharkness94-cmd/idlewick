@@ -8,8 +8,8 @@
      nudged a pixel either way as it swings, or the rope alone;
    - the road home seen side-on (320 x 180, the district's pixel scale, so the 24 x 32 hero walks it at 1.7 m): sky,
      far hills, the hedgerow and trees, and the road and its verge, each layer seamless so it can scroll for parallax;
-     the season's touch on the verge; a signpost for Willowbrook;
-   - Wren's envelope with its red wax seal (small on the lodging floor, large when opened) and the two halves of the
+     the season's touch on the verge; a signpost for Withy Green;
+   - Peg's envelope with its red wax seal (small on the lodging floor, large when opened) and the two halves of the
      seal as it breaks.
    Every scenery layer passes through the one dusk grade (A.dusk); the hero, the bell and the envelope do not. */
 (() => {
@@ -163,7 +163,7 @@ const roadAt = (town, season, K) => { const t0 = performance.now(), q = 1 / K, s
   for (const k of ['sky', 'far', 'mid', 'near']) if (A.dusk) A.dusk(L[k]);
   if (K > 1) note('opening-road', town, K, t0, L.near); return L; };
 
-/* the signpost (32 x 44): a post, one board pointing on to Willowbrook and one pointing back; the place name is lettered
+/* the signpost (32 x 44): a post, one board pointing on to Withy Green and one pointing back; the place name is lettered
    over the long board by the page, in the game's own pixel face */
 A.openingSignpost = (k = 1) => { const K = FK(k); return memo('signpost@' + K, () => at(K, () => { const { Spr } = TP(), s = new Spr(36, 46), wood = s.mat('#8a6040'), dk = s.mat('#5a3e26'), paint = s.mat('#d8c8a0');
   s.rect(16, 6, 4, 40, wood); s.line(16, 6, 16, 45, dk, 1);
@@ -172,7 +172,7 @@ A.openingSignpost = (k = 1) => { const K = FK(k); return memo('signpost@' + K, (
   s.ell(18, 45, 5, 1.2, dk, { flat: 1 }); if (s.grain) { s.grain(wood, 17, .18); s.grain(dk, 19, .12); } s.outline(); const c = s.canvas(); if (A.dusk) A.dusk(c); return c; })); };
 A.OPENING_SIGN_BOARD = [1, 8, 29, 11]; /* the long board's box, for the lettering */
 
-/* ---------- Wren's envelope ---------- */
+/* ---------- Peg's envelope ---------- */
 A.openingEnvelope = (size = 'small', open = false, k = 1) => { const K = FK(k); return memo(`env:${size}:${open}@${K}`, () => at(K, () => { const { Spr } = TP(), big = size === 'big', W = big ? 48 : 18, H = big ? 32 : 12, s = new Spr(W, H + (open && big ? 14 : 0)), oy = open && big ? 14 : 0;
   const paper = s.mat('#e8dcc0', { warm: '#fff8e8' }), fold = s.mat('#c8b890'), wax = s.mat('#b8302a', { warm: '#ff9a7a' });
   s.rect(0, oy, W, H, paper); s.edges(paper);

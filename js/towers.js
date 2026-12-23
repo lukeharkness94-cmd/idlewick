@@ -11,7 +11,7 @@ const TOWER_LEGEND = {
   tw_keeper: 'The Keeper has kept the lamp lit for ninety years without a single day off. He would like one now, please, and is prepared to fight about it.',
   tw_rimebeard: 'Jarl Rimebeard climbed Frostspire to prove a point. Nobody remembers the point. He has refused to come down until someone does.',
   tw_abbot: 'The Drowned Abbot still holds services every evening. Attendance is poor, and the hymns are mostly bubbles.',
-  tw_ashka: 'Forge-Mother Ashka trained every smith in Emberfall and approved of none of them. She would like a word about your posture.',
+  tw_ashka: 'Forge-Mother Ashka trained every smith in Smeltham and approved of none of them. She would like a word about your posture.',
   tw_bellringer: 'The Last Bellringer was told to ring until the storms stopped. The storms stopped years ago. Nobody told him that either.',
   tw_shadow: 'The King’s Shadow does everything the King does, a moment late and slightly better. It has never been invited to dinner.'
 };

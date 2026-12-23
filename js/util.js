@@ -70,10 +70,10 @@ DQ.advanceWorld = () => {};         // systems.js: the farm, the workers and eve
 /* fx.js: the floating numbers, pulses, toasts and tooltips */
 DQ.floatAt = () => {}; DQ.pulse = () => {}; DQ.flash = () => {}; DQ.toast = () => {}; DQ.noteItemGain = () => {}; DQ.awayNotes = () => {}; DQ.tips = {};
 /* a thing's name inside a sentence ("Catch raw shrimp first"): lower case unless it starts with a place or a person */
-DQ.lowItem = name => { const n = String(name || ''), D = DQ.data || {}, own = [...(D.TOWNS || []).map(t => t.name.replace(/^The /, '').split(' ')[0]), 'Cape', 'Mabel', 'Wren'];
+DQ.lowItem = name => { const n = String(name || ''), D = DQ.data || {}, own = [...(D.TOWNS || []).map(t => t.name.replace(/^The /, '')), 'Hollow', 'Cape', 'Mabel', 'Peg'];
   return own.some(w => n === w || n.startsWith(w + ' ') || n.startsWith(w + '’') || n.startsWith(w + "'")) ? n : n.charAt(0).toLowerCase() + n.slice(1); };
 /* what people call them: Seamstress Hettie is Hettie, Mabel the Cook is Mabel, and the Last Herald keeps the title */
-DQ.folkShort = name => { const n = String(name || ''); if (/^The /.test(n)) return n; const w = n.split(' '); return w[1] === 'the' ? w[0] : w[w.length - 1]; };
+DQ.folkShort = name => { const n = String(name || ''); if (/^(The|Granny|Mother) /.test(n)) return n; if (/^Nan /.test(n)) return 'Nan'; const w = n.split(' '); return w[1] === 'the' ? w[0] : w[w.length - 1]; };
 DQ.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 DQ.cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 DQ.fmtTime = ms => {

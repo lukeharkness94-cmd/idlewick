@@ -137,7 +137,7 @@ const stubble = (P, hr, sk, cx, cy, rx, ry, keep) => { const a = mix(sk.base, hr
   for (let Y = Math.floor(cy - ry); Y <= cy + ry; Y++) for (let X = Math.floor(cx - rx); X <= cx + rx; X++) {
     const nx = (X + .5 - cx) / rx, ny = (Y + .5 - cy) / ry; if (nx * nx + ny * ny > 1 || !keep(X, Y)) continue; const h = (((X * 73856093) ^ (Y * 19349663)) >>> 0) % 9; if (h < 3) P.fix(X, Y, nx * -.6 + ny * -.7 > .1 ? a : b); } };
 const CUTS = {
-  /* Willowbrook: hat hair, permanently. A flat top where the hat sat, the band's dent round it, the sides kicked out */
+  /* Withy Green: hat hair, permanently. A flat top where the hat sat, the band's dent round it, the sides kicked out */
   hathair: {
     front(P, hr, sk) { const HV = [36, 20, 24, 19]; P.shade(20, 21, 32, 3, sk, 1);
       P.ell(36, 19, 21.5, 11, hr, { vol: HV, clip: (X, Y) => Y >= 9 }); P.ell(36, 13, 17, 5, hr, { vol: HV, clip: (X, Y) => Y >= 9 });
@@ -176,7 +176,7 @@ const CUTS = {
       grooves(P, hr, [[18, Y(24), 14, Y(40)]], 4); grooves(P, hr, [[20, Y(25), 16, Y(42)]], 1);
       P.ell(17, Y(15.5), 2.8, 2.4, NAVY); P.ell(16.5, Y(21.5), 2.8, 2.4, NAVY); P.ell(19.5, Y(18.5), 2, 2, NAVY); P.fix(16, Y(14.5), NAVY.hi); P.fix(19, Y(18), NAVY.hi); },
     fore(P, hr, sk, Y) { const HV = [34, Y(20), 22, 19]; P.shade(41, Y(16), 9, 3, sk, 1); P.lock(36, Y(11), 48, Y(15.5), 5.5, hr, HV); P.tline(39, Y(11), 46, Y(13), hr, 4); } },
-  /* Ironpeak Hold: the miner's crop. Sides shaved to stubble, a strip on top pulled into a knot clear of the lamp */
+  /* Cold Edge: the miner's crop. Sides shaved to stubble, a strip on top pulled into a knot clear of the lamp */
   topknot: {
     front(P, hr, sk) { const HV = [36, 14, 18, 14];
       P.ell(36, 23, 20, 11.5, sk, { min: 2, clip: (X, Y) => Y <= 28 }); P.shade(20, 22, 32, 2, sk, 1);
@@ -193,7 +193,7 @@ const CUTS = {
       P.ell(32, Y(3.5), 5, 4, hr, { vol: [31, Y(2), 6, 5] }); P.rect(34, Y(4), 2, 5, THONG); P.lock(29, Y(2), 25, Y(-.5), 3, hr, [31, Y(2), 6, 5]);
       grooves(P, hr, [[42, Y(13), 35, Y(8)], [36, Y(13), 33, Y(8)]]); grooves(P, hr, [[40, Y(9), 44, Y(10)]], 4); },
     fore() {} },
-  /* Gloomfen: lank fen hair, long and straight, one heavy lock over an eye */
+  /* Mucklefen: lank fen hair, long and straight, one heavy lock over an eye */
   fenlank: {
     behind(P, hr) { const HV = [36, 26, 26, 32]; P.ell(36, 28, 22, 17, hr, { vol: HV }); P.rect(14, 28, 44, 26, hr);
       for (const [x, y] of [[16, 56], [22, 58], [28, 55.5], [44, 55.5], [50, 58], [56, 56]]) P.cap(x, 50, x, y, 5.5, hr, { vol: HV }); },
@@ -212,7 +212,7 @@ const CUTS = {
     fore(P, hr, sk, Y) { const HV = [44, Y(22), 12, 16]; P.shade(40, Y(18), 12, 3, sk, 1);
       P.lock(38, Y(10), 48.5, Y(35), 10.5, hr, HV); P.lock(43, Y(11), 50.5, Y(27), 6, hr, HV);
       grooves(P, hr, [[41, Y(15), 45.5, Y(30)], [45, Y(15), 48.5, Y(23)]]); P.tline(39, Y(12), 42, Y(20), hr, 4); } },
-  /* Emberfall Citadel: the flame crest. Swept up and back into licks of flame, the tips singed black */
+  /* Smeltham: the flame crest. Swept up and back into licks of flame, the tips singed black */
   flamecrest: {
     front(P, hr, sk) { const HV = [36, 18, 24, 20]; P.shade(20, 20, 32, 3, sk, 1);
       P.ell(36, 18.5, 20.5, 10, hr, { vol: HV }); P.cap(18, 15, 16.5, 26, 5.5, hr, { vol: HV }); P.cap(54, 15, 55.5, 25, 5.5, hr, { vol: HV });
@@ -231,7 +231,7 @@ const CUTS = {
     fore(P, hr, sk, Y) { const HV = [34, Y(18), 22, 20]; P.shade(41, Y(17), 10, 2, sk, 1);
       P.lock(39, Y(16), 48, Y(4), 7, hr, HV); P.lock(45, Y(17), 52.5, Y(9), 4.5, hr, HV); P.dot(48, Y(5), SOOT); P.dot(47, Y(6), SOOT); P.dot(52, Y(10), SOOT);
       grooves(P, hr, [[43, Y(15), 47, Y(7)]]); } },
-  /* Skyreach: the monk's tonsure. The crown shaved and shining, a ring of hair cut level all round */
+  /* Highstairs: the monk's tonsure. The crown shaved and shining, a ring of hair cut level all round */
   tonsure: {
     front(P, hr, sk) { const HV = [36, 20, 24, 14];
       P.ell(36, 22, 19.5, 12, sk, { min: 2 }); P.pts([[28, 12], [29, 12], [30, 12], [28, 13]], sk.hi); P.fix(29, 11, '#fff6e8');
@@ -500,7 +500,7 @@ const collarSide = (P, c, x, clasp) => { const { Y } = x; P.poly([[23.5, Y(41)],
   if (clasp) { P.ell(41, Y(44), 2.2, 2.2, clasp); P.fix(40, Y(43), clasp.gl); } };
 const CLOTHES = {
   /* ===== hats ===== */
-  /* Willowbrook: a straw hat, a round crown and a wide brim, a red band */
+  /* Withy Green: a straw hat, a round crown and a wide brim, a red band */
   straw: { kind: 'hat', press: [15, 14],
     front(P, x) { const s = ramp('#d8b860'), b = ramp('#a83a2a'); P.shade(20, 21, 32, 3, x.sk, 1);
       P.ell(36, 17.5, 28, 5.2, s, { flat: 1 }); P.shade(9, 19, 54, 4, s, 1); for (let X = 11; X < 62; X += 3) P.tone(X, 17 + (X % 2), s, 1);
@@ -529,7 +529,7 @@ const CLOTHES = {
     side(P, x) { const { Y } = x, o = ramp('#e0b028', { gl: .75 }); P.shade(40, Y(17), 12, 3, x.sk, 1);
       P.poly([[13, Y(14)], [55, Y(14)], [58, Y(17)], [44, Y(18)], [24, Y(19)], [12, Y(28)], [9, Y(25)]], o); P.ell(33, Y(9), 14.5, 9.5, o, { clip: (X, Yy) => Yy <= Y(15) });
       P.tline(14, Y(17), 54, Y(16), o, 1); P.tline(19, Y(13), 47, Y(13), o, 1); P.tline(33, Y(0), 33, Y(12), o, 1); P.pts([[25, Y(3)], [26, Y(3)], [24, Y(4)]], o.gl); P.line(41, Y(19), 43, Y(38), '#5a4a2a'); } },
-  /* Ironpeak: a fur-lined hood, oiled leather with a ruff of pale fur round the face */
+  /* Cold Edge: a fur-lined hood, oiled leather with a ruff of pale fur round the face */
   furhood: { kind: 'hat', press: [16, 13], hood: true,
     front(P, x) { const l = ramp('#6a4a30'), f = ramp('#d4c8b2'), face = (X, Y) => ((X + .5 - 36) / 15.5) ** 2 + ((Y + .5 - 32) / 14) ** 2 <= 1;
       P.ell(36, 27, 25, 24, l, { clip: (X, Y) => Y >= 2 && Y <= 48 && !face(X, Y) }); P.tline(36, 4, 36, 14, l, 1); P.tline(20, 8, 14, 30, l, 3); P.tline(52, 8, 58, 30, l, 1);
@@ -539,7 +539,7 @@ const CLOTHES = {
       P.ell(33.5, Y(24.5), 21, 22, l, { clip: (X, Yy) => Yy >= Y(2) && Yy <= Y(45) && !(X >= 40 && Yy >= Y(15) && Yy <= Y(44)) }); P.poly([[15, Y(13)], [5, Y(22)], [15.5, Y(27)]], l);
       P.tline(20, Y(8), 14, Y(30), l, 3); P.tline(24, Y(20), 30, Y(40), l, 1);
       for (let yy = 13; yy <= 44; yy += 2.6) { const X = 40 + Math.sin(yy * .7) * .8 - (yy > 36 ? (yy - 36) * .5 : 0) - (yy < 18 ? (18 - yy) * .6 : 0); P.ell(X, Y(yy), 2.6, 2.2, f, { vol: [36, Y(18), 10, 24] }); } } },
-  /* Gloomfen: a reed hat, a wide woven cone that sheds the fen's drizzle, tied under the chin */
+  /* Mucklefen: a reed hat, a wide woven cone that sheds the fen's drizzle, tied under the chin */
   reedcone: { kind: 'hat', press: [20, 17],
     front(P, x) { const r = ramp('#a8a05a'); P.shade(20, 21, 32, 4, x.sk, 1);
       P.poly([[6, 21], [36, 0], [66, 21], [60, 23], [12, 23]], r); P.shade(36, 3, 30, 20, r, 1); P.tline(6, 21, 66, 21, r, 3);
@@ -548,7 +548,7 @@ const CLOTHES = {
     side(P, x) { const { Y } = x, r = ramp('#a8a05a'); P.shade(38, Y(18), 14, 4, x.sk, 1);
       P.poly([[8, Y(18)], [34, Y(-1)], [61, Y(18)], [55, Y(20)], [14, Y(20)]], r); P.shade(34, Y(2), 28, 18, r, 1); P.tline(8, Y(18), 61, Y(18), r, 3);
       for (const k of [.3, .55, .8]) P.tline(34 - 26 * k, Y(-1 + 19 * k), 34 + 27 * k, Y(-1 + 19 * k), r, 1); for (let X = 14; X < 58; X += 6) P.tline(34, Y(1), X, Y(18), r, 1); P.line(40, Y(20), 41, Y(38), '#5a5030'); } },
-  /* Emberfall: a headscarf, red cloth with ash-pale spots, knotted over the right ear with the tails hanging */
+  /* Smeltham: a headscarf, red cloth with ash-pale spots, knotted over the right ear with the tails hanging */
   emberscarf: { kind: 'hat', press: [15, 13],
     front(P, x) { const c = ramp('#b8462a'); P.shade(20, 21, 32, 3, x.sk, 1);
       P.ell(36, 17, 21, 11.5, c, { clip: (X, Y) => Y <= 21 }); P.tline(16, 20, 56, 20, c, 1); P.tline(20, 21, 52, 21, c, 0);
@@ -558,7 +558,7 @@ const CLOTHES = {
       P.ell(34, Y(15), 17.5, 10.5, c, { clip: (X, Yy) => Yy <= Y(19) }); P.tline(17, Y(18), 50, Y(18), c, 1);
       for (let Yy = Y(6); Yy < Y(18); Yy += 3) for (let X = 20; X < 50; X += 5) P.fix(X + (Yy % 2) * 2, Yy, '#e8c8a0');
       P.ell(18, Y(17), 3.4, 3, c); P.lock(17, Y(19), 12, Y(31), 4.5, c, V(17, Y(19), 12, Y(31), 4.5)); P.lock(18, Y(19), 9, Y(28), 4, c, V(18, Y(19), 9, Y(28), 4)); } },
-  /* Skyreach: a pilgrim's hat, broad grey felt with the front brim turned up and a shell pinned to it */
+  /* Highstairs: a pilgrim's hat, broad grey felt with the front brim turned up and a shell pinned to it */
   pilgrim: { kind: 'hat', press: [15, 14],
     front(P, x) { const f = ramp('#7a6e60'), sh = ramp('#ecdcc0'); P.shade(20, 21, 32, 3, x.sk, 1);
       P.ell(36, 18, 27, 4.4, f, { flat: 1 }); P.shade(10, 19, 52, 3, f, 1); P.ell(36, 9, 13, 6, f, { clip: (X, Y) => Y <= 14 });
@@ -581,7 +581,7 @@ const CLOTHES = {
       P.ell(22, Y(14), 2.4, 2.2, GOLD); P.fix(21, Y(13), GOLD.gl); } },
 
   /* ===== tunics (each its own make; the sleeves in `sleeve`) ===== */
-  /* Willowbrook: a farmhand's smock, loose oatmeal linen to mid-thigh, gathered across the chest, no belt */
+  /* Withy Green: a farmhand's smock, loose oatmeal linen to mid-thigh, gathered across the chest, no belt */
   smock: { kind: 'tunic', main: '#c8b48a', sleeve: '#c8b48a', belt: false,
     front(P, x) { const c = x.br; P.poly([[20, 58], [52, 58], [55, 75], [17, 75]], c); P.shade(46, 58, 10, 17, c, 1); P.tline(17, 75, 55, 75, c, 1);
       P.ell(36, 46, 5.5, 2.4, ramp('#a8946a'), { flat: 1 }); for (let X = 24; X <= 48; X += 2) for (let Y = 49; Y <= 54; Y += 2) P.tone(X + (Y % 4 ? 1 : 0), Y, c, 1);
@@ -604,7 +604,7 @@ const CLOTHES = {
     side(P, x) { const { Y, dy } = x, c = x.br; P.ell(38, Y(42.5), 6, 2.4, c, { flat: 1 }); P.tline(33, Y(42), 43, Y(42), c, 3);
       for (let X = 27; X < 46; X += 2) P.tline(X, Y(53), X, 59 + dy, c, (X % 4) ? 1 : 3);
       for (let X = 26; X < 46; X++) { const t = (X - 26) % 6, d = Math.min(t, 6 - t); P.tone(X, Y(50) - d * .5 | 0, c, 3); P.tone(X, Y(48) + d * .5 | 0, c, 3); } P.tline(26, Y(47), 45, Y(47), c, 1); P.tline(26, Y(52), 46, Y(52), c, 1); } },
-  /* Ironpeak: a miner's jerkin, oiled leather without sleeves over a grey shirt, laced up the front, two pockets */
+  /* Cold Edge: a miner's jerkin, oiled leather without sleeves over a grey shirt, laced up the front, two pockets */
   jerkin: { kind: 'tunic', main: '#76767c', sleeve: '#76767c',
     front(P, x) { const j = ramp('#6a4a30'); P.poly([[23, 45], [49, 45], [51, 49], [51, 66], [21, 66], [21, 49]], j); P.shade(45, 46, 6, 20, j, 1);
       P.poly([[33, 45], [39, 45], [36, 49]], ramp('#58585e')); P.line(36, 49, 36, 65, j.out);
@@ -613,21 +613,21 @@ const CLOTHES = {
       for (const [X, Y] of [[22, 47], [50, 47], [22, 64], [50, 64]]) P.fix(X, Y, '#c8c8cc'); },
     side(P, x) { const { Y, dy } = x, j = ramp('#6a4a30'); P.poly([[24.5, Y(42)], [41, Y(42)], [45.5, Y(54)], [45.5, 66 + dy], [24, 66 + dy]], j); P.shade(24, Y(44), 3, 22, j, 1, true);
       for (let yy = 47; yy < 60; yy += 3) { P.fix(43, Y(yy), CREAM); P.fix(44, Y(yy + 1), CREAM); } P.rect(34, Y(51), 7, 6, j); P.line(34, Y(51), 40, Y(51), j.lo); P.line(34, Y(56), 40, Y(56), j.out); P.fix(37, Y(52), '#c8c8cc'); } },
-  /* Gloomfen: a marsh tunic, moss-dyed and patched, the hem cut ragged, a cord for a belt */
+  /* Mucklefen: a marsh tunic, moss-dyed and patched, the hem cut ragged, a cord for a belt */
   marsh: { kind: 'tunic', main: '#4a5a34', sleeve: '#4a5a34', belt: 'cord',
     front(P, x) { const c = x.br, p = ramp('#6a5a3a'); for (let X = 19; X < 54; X += 3) P.poly([[X, 68], [X + 3, 68], [X + 1.5, 72 + (hsh(X, 1) % 3)]], c);
       P.rect(26, 52, 6, 5, p); P.pts([[26, 52], [28, 52], [31, 52], [26, 56], [31, 56]], p.lo); P.rect(43, 56, 5, 4, ramp('#3a4a2a')); P.line(43, 56, 47, 56, '#8a7a5a');
       for (let Y = 47; Y < 66; Y += 4) P.tone(23 + (Y % 3), Y, c, 3); P.poly([[33, 45], [39, 45], [36, 50]], ramp(c.lo)); },
     side(P, x) { const { Y, dy } = x, c = x.br, p = ramp('#6a5a3a'); for (let X = 22; X < 46; X += 3) P.poly([[X, 68 + dy], [X + 3, 68 + dy], [X + 1.5, Math.min(88, 72 + dy + (hsh(X, 2) % 3))]], c);
       P.rect(33, Y(49), 6, 5, p); P.pts([[33, Y(49)], [38, Y(49)], [33, Y(53)], [38, Y(53)]], p.lo); P.pts([[41, Y(43)], [40, Y(44)]], ramp(c.lo).base); } },
-  /* Emberfall: a smith's apron, scorched leather from the chest to the knee over a charcoal shirt */
+  /* Smeltham: a smith's apron, scorched leather from the chest to the knee over a charcoal shirt */
   apron: { kind: 'tunic', main: '#4a4a50', sleeve: '#4a4a50', belt: false,
     front(P, x) { const a = ramp('#8a5230'); P.poly([[27, 48], [45, 48], [46, 60], [49, 61], [50, 80], [22, 80], [23, 61], [26, 60]], a); P.shade(44, 50, 6, 30, a, 1);
       P.line(27, 48, 31, 45, a.lo); P.line(45, 48, 41, 45, a.lo); P.line(20, 61, 52, 61, ramp('#5a3a22').base); P.rect(30, 64, 12, 6, a); P.line(30, 64, 41, 64, a.lo);
       for (const [X, Y] of [[33, 72], [41, 76], [28, 55], [44, 69], [36, 52]]) { P.fix(X, Y, '#3a2418'); P.fix(X + 1, Y, '#5a3420'); } P.fix(29, 73, '#e8783a'); },
     side(P, x) { const { Y, dy } = x, a = ramp('#8a5230'); P.poly([[40, Y(45)], [45, Y(46)], [47, Y(54)], [47, 61 + dy], [49, Math.min(88, 80 + dy)], [40, Math.min(88, 80 + dy)], [40.5, 61 + dy]], a);
       P.line(40, Y(45), 37, Y(42), a.lo); P.line(24, 61 + dy, 46, 61 + dy, ramp('#5a3a22').base); P.fix(43, 70 + dy, '#3a2418'); P.fix(44, 70 + dy, '#5a3420'); P.fix(44, Y(52), '#3a2418'); } },
-  /* Skyreach: a monk's robe, saffron to the ankles, a darker cloth over one shoulder, a rope at the waist */
+  /* Highstairs: a monk's robe, saffron to the ankles, a darker cloth over one shoulder, a rope at the waist */
   monk: { kind: 'tunic', main: '#c8762a', sleeve: '#c8762a', belt: 'rope', long: true,
     front(P, x) { const c = x.br, d = ramp('#9a4a1e'); P.poly([[21, 45], [51, 45], [56, 87], [16, 87]], c); P.shade(46, 48, 11, 39, c, 1);
       P.poly([[20, 45], [30, 45], [52, 66], [52, 72], [44, 72], [20, 52]], d); P.tline(22, 46, 50, 70, d, 3);
@@ -644,7 +644,7 @@ const CLOTHES = {
       for (const X of [29, 34, 39]) { P.line(X, Y(47), X, Y(56), '#d8b048'); P.line(X + 1, Y(47), X + 1, Y(56), '#a8802a'); } P.line(44, Y(44), 45, Y(58), GOLD.base); P.ell(32, Y(45), 5, 3.5, c); P.ell(39, Y(42.5), 4, 1.8, ramp('#e8e0d0'), { flat: 1 }); } },
 
   /* ===== cloaks ===== */
-  /* Willowbrook: a homespun cloak, green wool, the hood down behind the neck, a wooden toggle */
+  /* Withy Green: a homespun cloak, green wool, the hood down behind the neck, a wooden toggle */
   homespun: { kind: 'cloak', col: '#4a6a3a',
     behind(P) { const c = ramp('#4a6a3a'); cloakFront(P, c, 85); },
     front(P) { const c = ramp('#4a6a3a'); P.ell(36, 44, 14, 3.4, c, { flat: 1 }); collarFront(P, c, null); P.rect(35, 46, 3, 5, WOODC); P.line(35, 46, 37, 46, WOODC.hi); P.line(33, 48, 39, 48, '#3a2a1a'); },
@@ -664,7 +664,7 @@ const CLOTHES = {
     front(P) { const c = ramp('#2e4a3e', { gl: .7 }); collarFront(P, c, ramp('#9aa3ad')); P.tline(22, 45, 30, 45, c, 4); },
     back(P, x) { const { Y } = x, c = ramp('#2e4a3e', { gl: .7 }), { hem, back } = cloakSide(P, c, x, { hem: 88 }); P.tline(21, Y(46), back + 3, hem - 4, c, 4); P.tline(24, Y(50), back + 8, hem - 6, c, 4); },
     fore(P, x) { const c = ramp('#2e4a3e', { gl: .7 }); collarSide(P, c, x, ramp('#9aa3ad')); P.tline(26, x.Y(42), 34, x.Y(42), c, 4); } },
-  /* Ironpeak: a bearskin cloak, heavy fur to the boots, a ruff round the shoulders, the hem left ragged */
+  /* Cold Edge: a bearskin cloak, heavy fur to the boots, a ruff round the shoulders, the hem left ragged */
   bearskin: { kind: 'cloak', col: '#5a4030',
     behind(P) { const c = ramp('#5a4030'); cloakFront(P, c, 83, 1); for (let X = 9; X < 64; X += 3) P.poly([[X, 82], [X + 3, 82], [X + 1.5, 86 + hsh(X, 4) % 3]], c);
       for (let Y = 50; Y < 82; Y += 3) for (const X of [11, 59]) P.tone(X + (hsh(X, Y) % 3), Y, c, (Y % 2) ? 1 : 3); },
@@ -672,14 +672,14 @@ const CLOTHES = {
     back(P, x) { const c = ramp('#5a4030'), { hem, back } = cloakSide(P, c, x, { hem: 85 }); for (let X = back; X < 32; X += 3) P.poly([[X, hem - 1], [X + 3, hem - 1], [X + 1.5, Math.min(95, hem + 2 + hsh(X, 5) % 3)]], c);
       for (let Yy = x.Y(48); Yy < hem; Yy += 3) P.tone(back + 3 + (hsh(Yy, 3) % 4), Yy, c, (Yy % 2) ? 1 : 3); },
     fore(P, x) { const { Y } = x, f = ramp('#6a5040'); for (let X = 22; X <= 40; X += 3.2) P.ell(X, Y(43.5), 3.4, 3.4, f, { vol: [28, Y(38), 18, 12] }); P.ell(20, Y(40), 4, 4, f, { vol: [18, Y(36), 8, 8] }); } },
-  /* Gloomfen: a reed cloak, rushes bound into a thatch that sheds the wet, the ends left loose */
+  /* Mucklefen: a reed cloak, rushes bound into a thatch that sheds the wet, the ends left loose */
   reedcloak: { kind: 'cloak', col: '#7a8a4a',
     behind(P) { const c = ramp('#7a8a4a'); cloakFront(P, c, 82); for (let X = 10; X < 63; X += 2) { P.tline(X, 52 + (X % 4), X - (X < 36 ? 1 : -1), 82, c, (X % 4) ? 1 : 3); P.cap(X, 82, X + (hsh(X, 6) % 3) - 1, 86 + hsh(X, 7) % 3, 1.6, c, 2); }
       P.tline(11, 66, 61, 66, ramp('#5a4a2a'), 2); },
     front(P) { const c = ramp('#7a8a4a'); collarFront(P, c, null); for (let X = 19; X < 54; X += 2) P.tone(X, 48 + (X % 3), c, 1); P.line(30, 49, 36, 52, '#5a4a2a'); P.line(42, 49, 36, 52, '#5a4a2a'); },
     back(P, x) { const c = ramp('#7a8a4a'), { hem, back } = cloakSide(P, c, x, { hem: 84 }); for (let X = back + 1; X < 32; X += 2) { P.tline(X + 6, x.Y(50), X, hem - 1, c, (X % 4) ? 1 : 3); P.cap(X, hem, X - 1, Math.min(95, hem + 2 + hsh(X, 8) % 3), 1.6, c, 2); } },
     fore(P, x) { const c = ramp('#7a8a4a'); collarSide(P, c, x, null); for (let X = 25; X < 41; X += 2) P.tone(X, x.Y(44) + (X % 3), c, 1); } },
-  /* Emberfall: an ashcloth cloak, charcoal outside and ember orange inside, the hem singed with sparks still in it */
+  /* Smeltham: an ashcloth cloak, charcoal outside and ember orange inside, the hem singed with sparks still in it */
   ashcloth: { kind: 'cloak', col: '#3a3434',
     behind(P) { const c = ramp('#3a3434'), l = ramp('#d0602a'); cloakFront(P, c, 86); P.poly([[13, 60], [15, 60], [14, 86], [11, 86]], l); P.poly([[57, 60], [59, 60], [61, 86], [58, 86]], l);
       for (const X of [16, 22, 31, 40, 50, 56]) { P.fix(X, 85, '#e8783a'); P.fix(X + 1, 84, '#ffb860'); } P.tline(10, 86, 62, 86, c, 0); },
@@ -687,7 +687,7 @@ const CLOTHES = {
     back(P, x) { const c = ramp('#3a3434'), l = ramp('#d0602a'), { hem, back } = cloakSide(P, c, x, { hem: 88 }); P.poly([[back, hem - 1], [back + 2, hem - 12], [back + 4, hem - 12], [back + 3, hem - 1]], l);
       for (const X of [back + 6, 20, 27]) { P.fix(X, hem - 1, '#e8783a'); P.fix(X + 1, hem - 2, '#ffb860'); } },
     fore(P, x) { const c = ramp('#3a3434'); collarSide(P, c, x, ramp('#c8602a')); P.line(24, x.Y(41), 40, x.Y(41), '#d0602a'); } },
-  /* Skyreach: a mountain cloak, cloud-white wool with a blue band near the hem, a silver clasp */
+  /* Highstairs: a mountain cloak, cloud-white wool with a blue band near the hem, a silver clasp */
   mountain: { kind: 'cloak', col: '#dcdcd4',
     behind(P) { const c = ramp('#dcdcd4'), b = ramp('#3a5a8a'); cloakFront(P, c, 87); P.poly([[10.5, 79], [61.5, 79], [62, 83], [10, 83]], b); P.tline(10, 80, 62, 80, b, 3); },
     front(P) { const c = ramp('#dcdcd4'); collarFront(P, c, ramp('#c8d0d8')); P.line(18, 50, 54, 50, '#3a5a8a'); },

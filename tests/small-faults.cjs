@@ -33,7 +33,7 @@ const over = (a, b) => a.l < b.r - 1 && a.r > b.l + 1 && a.t < b.b - 1 && a.b > 
     assert.ok(z.world < z.notes && z.notes < z.pop && z.pop < z.tip && z.tip < z.chest && z.tip < z.unlock, 'layers in order: ' + JSON.stringify(z));
     /* 3: a toast over the shop's Buy */
     await p.evaluate(() => { DQ.S.coins = 1e6; DQ.S.settings.notify = true; DQ.holdNotes = false; DQ.go('shop'); DQ.ui.render(true); }); await p.waitForTimeout(250);
-    const toast = await p.evaluate(async () => { DQ.notify({ kind: 'warn', key: 'qr:toast', title: 'Quest ready', text: 'Return to Wren', icon: 'star', page: 'quests-x' }); await new Promise(r => setTimeout(r, 1500));
+    const toast = await p.evaluate(async () => { DQ.notify({ kind: 'warn', key: 'qr:toast', title: 'Quest ready', text: 'Return to Peg', icon: 'star', page: 'quests-x' }); await new Promise(r => setTimeout(r, 1500));
       /* placed again and again it stays put (under reduced motion it used to be measured mid-glide and swap places) */
       window._spots = []; for (let i = 0; i < 4; i++) { DQ.placeNotes(); await new Promise(r => setTimeout(r, 60)); _spots.push(Math.round(document.querySelector('#notes .note:not(.out)').getBoundingClientRect().top)); }
       const box = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, x: (e.textContent || '').trim().slice(0, 30) }; };

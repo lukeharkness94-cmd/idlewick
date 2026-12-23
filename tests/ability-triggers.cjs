@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   try { const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); p.on('pageerror', e => errors.push(e.message));
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
-    /* fixture: Melee, Defence and Health 46, Ironpeak reached, iron sword and a shield, 30 lobster */
+    /* fixture: Melee, Defence and Health 46, Cold Edge reached, iron sword and a shield, 30 lobster */
     const r = await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); const Q = DQ, S = Q.S, D = Q.data, out = {};
       for (const k of ['melee', 'defence', 'hitpoints']) S.xp[k] = D.XPF[46]; S.atkXp = D.XPF[46];
       S.towns.ironpeak = { visited: true, boss: false }; S.town = 'ironpeak'; S.equip.weapon = 'iron_sword'; S.equip.shield = Object.keys(D.ITEMS).find(k => D.ITEMS[k].slot === 'shield'); Q.fxDirty(); S.hp = Q.maxHp(); S.inv.lobster = 30;

@@ -6,7 +6,7 @@ const K = '#1a1310';
 const M = (id, pal, rows) => { SP[id] = { pal: Object.assign({ k: K }, pal), rows }; };
 const Y = (id, pal, half) => M(id, pal, half.map(r => { r = (r + '............').slice(0, 12); return r + [...r].reverse().join(''); }));
 
-/* ---------------- Willowbrook ---------------- */
+/* ---------------- Withy Green ---------------- */
 M('chicken', { w: '#f6f1e6', s: '#cfc4ae', r: '#d8402f', y: '#f0b030', e: '#120c08' }, [
   '........................', '........rr..............', '.......rrrk.............', '......kwwwwk............', '.....kwwwwwwk...........', '....ykwekwwwwk..........',
   '...yyykwwwwwwk..........', '....kkrwwwwwwk.....kk...', '......rkwwwwwwk...kwwk..', '.......kwwwwwwwkkkwwwk..', '......kwwwwwwwwwwwwwsk..', '.....kwwwwswwwwwwwwssk..',
@@ -74,7 +74,7 @@ Y('barnacle', { h: '#1e2a3a', y: '#e8c040', s: '#c89a78', e: '#120c08', w: '#e8e
   '...kssssssss', '...kwwwwwwww', '...kwwkwwwww', '..kkkwwwwwwk', '.kcccccycccc', 'ktckccccyccc', 'kttkctcccycc', 'krrkccccccyc',
   'krrkkcccckcc', '.kk..kcck.kc', '.....ktck.kc', '....kkcck.kc', '....kkkkk.kk', '............', '............', '............']);
 
-/* ---------------- Ironpeak ---------------- */
+/* ---------------- Cold Edge ---------------- */
 Y('bat', { p: '#6a5a7a', d: '#4a3e58', l: '#8a7a9a', e: '#ff4040', w: '#f4efe4', m: '#c8a8d8' }, [
   '............', '............', '............', '............', 'k...........', 'kk.......k.k', 'kpk......kpk', 'kppk....kppp',
   'kpppk..kpppp', 'kppppkkpeppp', 'kpppppppppww', 'kpdpppppppmm', 'kdkdpppppppp', 'k.k.kdppppp.', '......kdppp.', '.......kddd.',
@@ -97,7 +97,7 @@ Y('frostmaw', { w: '#e8f6ff', l: '#bfe6ff', d: '#7aa8cc', e: '#3ab8ff', i: '#9ae
   '..kltlllltll', '.kkllllllkkk', 'klllllllllll', 'klllwllllwll', 'klklllwlllll', 'klklllllllll', 'kik.klllllll', 'kik.klllllll',
   '.k..kddlllkd', '....klllk.kl', '....klllk.kl', '...kllllk.kl', '...kkkkkk.kk', '............', '............', '............']);
 
-/* ---------------- Gloomfen ---------------- */
+/* ---------------- Mucklefen ---------------- */
 Y('zombie', { g: '#8aa07a', d: '#5a7050', e: '#e8f040', c: '#5a4a6a', l: '#7a6a8a', r: '#8a2a2a', b: '#3a3040' }, [
   '............', '.....kkkk...', '....kgggdk..', '...kgggggg..', '...kgegggge.', '...kgggggg..', '...kgrrrrr..', '....kggggg..',
   'kkkkkkcckkkk', 'kgggkcccccl.', 'kgggkcclcccc', '.kkkkcccccc.', '....kccclccc', '....kcccc.cc', '....kbbbbbbb', '....kbbbbbbb',
@@ -120,7 +120,7 @@ Y('morwenna', { r: '#7a2a3a', h: '#2a1a3a', p: '#5a3a8a', l: '#8a6aba', s: '#a8c
   '..gksessssse', '..gkssssssss', '..gksssrrsss', '...kkkssssss', '..kppppppppp', '.kpppplppppp', 'kpspppplpppp', 'kpskppppplpp',
   'kook.pppplpp', 'kook.ppppplp', '.bk..pppppkp', '.bk.kpppppkp', '.bk.kkkkkkkk', '............', '............', '............']);
 
-/* ---------------- Emberfall ---------------- */
+/* ---------------- Smeltham ---------------- */
 Y('imp', { r: '#d84a2a', d: '#a03018', l: '#f08060', e: '#ffe040', h: '#3a2018', w: '#ffb060' }, [
   '............', '...k........', '..khk.......', '..khk.kkkk..', '...kkkrrrrk.', '....krrrrrr.', 'k...krrekrre', 'kk..krrrrrrr',
   'krk..krwwwww', 'krrk..krrrrr', 'krrrkkkrrrrr', 'krrrrrrrlrrr', '.krrrrrrrlrr', '..kkkrrrrrrr', '....krrrrrrr', '....kkrrrkrr',
@@ -145,7 +145,7 @@ M('pyrrhax', { r: '#d8502a', d: '#9a3018', l: '#f0905a', y: '#ffd040', e: '#ffe8
   '.kooyykrrrllrrrrrrk.....', '..kkkkrrryyyyyyrrrrk....', '.....krryyyyyyyyrrrdkk..', '.....krryyyyyyyyrrddddkk', '......krdkkkkkkdrk..kddk', '......krk......krk...kdk',
   '.....krrk.....krrk...kk.', '.....kkkk.....kkkk......', '........................', '........................', '........................', '........................']);
 
-/* ---------------- Skyreach ---------------- */
+/* ---------------- Highstairs ---------------- */
 Y('hawk', { b: '#5a7aa8', d: '#3a5a88', l: '#9fd8ff', w: '#e8f4ff', y: '#f0c030', e: '#120c08' }, [
   '............', '............', '............', 'k...........', 'kbk.........', 'kbbk........', 'kbbbk...kkkk', '.kbbbk.kwwww',
   '.kbbbbkkwekw', '..kbbbbbwwwy', '..kblbbbbwwy', '...kbllbbbwk', '...kbbllbbbw', '....kbbbbbbl', '.....kkbbbbl', '.......kbbbl',

@@ -1,7 +1,7 @@
 /* Idlewick pixel art: the two First Steps gifts (js/first_steps_gifts.js), drawn 64 × 64 for the shop's Rare wares shelf
    and the offer itself (js/kept_offers.js). They are kept things, not items, so they have no 16 × 16 pack sprite. Mabel's
    apron: a narrow bib on its neck loop, a waistband with the ties hanging loose, faded blue stripes, a pocket with a spoon
-   in it and one stain that never left. Wren's hand axe: a stubby hatchet, its bearded head dark with age and honed bright at
+   in it and one stain that never left. Peg's hand axe: a stubby hatchet, its bearded head dark with age and honed bright at
    the edge, a square poll behind, on a worn haft bound with twine. */
 (() => {
 const Q = window.DQ, A = Q && Q.pixelArt; if (!A || !A.Spr || !A.ITEM_BIG) return;

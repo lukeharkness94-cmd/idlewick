@@ -1,5 +1,5 @@
 /* Part C Task 19: the loot rarity audit. For every tier: what qualifies, how many drop-table entries fall in it, and the
-   chance per kill of getting at least one item of that tier from each early creature (Willowbrook and Mossbarrow, the
+   chance per kill of getting at least one item of that tier from each early creature (Withy Green and Mossbarrow, the
    first hour's creatures). Rarity is a band of ONE number per drop entry (its own independent per-kill chance p), so
    several entries of the same band on one creature add up. Usage: node scripts/audit-rarity.cjs (preview running). */
 const { chromium } = require('playwright');

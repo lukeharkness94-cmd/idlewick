@@ -2,7 +2,7 @@
    Every quest record declares what kind of reward it pays (`rtype`), and the build fails if one does not or if its
    reward does not match what it declares (scripts/check-quest-rewards.cjs, run by scripts/package-game.py).
    The 71 base quests of js/data.js sit in three tiers: 16 Story, 28 Working, 27 Errands (mb_stillroom added 13 Dec 2026
-   inside the Herbalism gap; three in Skyreach and four in the Hollow Crown, 21 Dec 2026, polish sweep decision 28); the nine relic-chain quests
+   inside the Herbalism gap; three in Highstairs and four in the Hollow Crown, 21 Dec 2026, polish sweep decision 28); the nine relic-chain quests
    are Story. Errands are quick jobs: their targets are half what they were (written into js/data.js) and each pays a
    little of its town's own material on top of its XP and coins.
    Stage 2 (js/quest_choices.js) gives the Working quests their twist and a choice of two rewards; stage 3 the Story quests, the town closers'

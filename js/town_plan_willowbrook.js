@@ -1,4 +1,4 @@
-/* Idlewick: Willowbrook from its own plan (owner, 13 Dec 2026: "Good, do the other six"; docs/town-identities.md).
+/* Idlewick: Withy Green from its own plan (owner, 13 Dec 2026: "Good, do the other six"; docs/town-identities.md).
    A hamlet, small and spread out: more fields than houses and a dirt lane rather than streets. Low one-storey thatched
    cottages with vegetable gardens behind picket fences, the green with its well, the bakery with its clay oven, a small
    smithy, the mill on its pond and the church with its empty belfry. Hens, ducks on the mill pond, a sheepdog by the

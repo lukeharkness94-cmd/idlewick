@@ -1,6 +1,6 @@
 /* Idlewick: every item remembers where you first got it (20 Nov 2026, owner feedback).
    The first time an item reaches you, one plain line is saved in S.found, e.g. "Dropped by a goblin on the Meadow
-   Path, Willowbrook" or "Bought in the Willowbrook shop", and shown in the item's tooltip and detail panel.
+   Path, Withy Green" or "Bought in the Withy Green shop", and shown in the item's tooltip and detail panel.
    The line comes from an explicit source (shop, quest, farm, starting pack) or, failing that, from what you were
    doing at that moment. Items already owned before this existed simply have no line; nothing is invented.
    Forecasts never write. */

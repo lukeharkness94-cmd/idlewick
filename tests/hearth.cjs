@@ -45,7 +45,7 @@ const { chromium } = require('playwright');
     /* 4 */
     const diary = await p.evaluate(() => { const Q = DQ; Q.startAct('fish', 'shrimp', { quiet: true }); const sum = Q.simulate(2 * 3600e3, 2 * 3600e3, { report: true }); Q.emit('welcome', sum, 2 * 3600e3);
       return new Promise(r => setTimeout(() => { const d = document.querySelector('.wb-diary'); r(d ? d.innerText : null); Q.stopAct(true); for (let i = 0; i < 8; i++) Q.closeModal(); }, 500)); });
-    assert.ok(diary && /in Willowbrook/.test(diary) && /fishing shrimp/i.test(diary) && /Fishing went from 1 to/.test(diary), 'a diary entry from the real report: ' + diary);
+    assert.ok(diary && /in Withy Green/.test(diary) && /fishing shrimp/i.test(diary) && /Fishing went from 1 to/.test(diary), 'a diary entry from the real report: ' + diary);
     /* 5 */
     await p.evaluate(() => { DQ.seasonOverride = 'autumn'; DQ.go('projects'); DQ.ui.render(true); });
     await p.waitForFunction(() => DQ.townLifeLive().length && document.querySelector('.village-scene canvas.town-life-under'), null, { timeout: 8000 }); await p.waitForTimeout(500);

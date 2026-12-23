@@ -46,7 +46,7 @@ const r=await p.evaluate(()=>{const S=DQ.S,D=DQ.data;S.settings.notify=false;for
  S.unlocked.exploration=true;DQ.ui.tab['cross:exploration']='atlas';DQ.go('exploration');out.atlasRow=!!document.querySelector('#view .hunt-ground-row');
  return out;});
 for(const k of ['sameEverywhere','onlyGround','townSummary','listed','listedAfterKill','wing','ach','atlasRow'])assert.ok(r[k],k+' '+(r.dbgIds||''));
-assert.ok(r.cowBlocked,'pheasant needs Hunting 8');assert.ok(r.chickenOk,'chicken huntable at 1');assert.equal(r.picks,1,'only the chicken at Hunting 1');assert.ok(r.picksLater>=5,'six Willowbrook animals at Hunting 30');
+assert.ok(r.cowBlocked,'pheasant needs Hunting 8');assert.ok(r.chickenOk,'chicken huntable at 1');assert.equal(r.picks,1,'only the chicken at Hunting 1');assert.ok(r.picksLater>=5,'six Withy Green animals at Hunting 30');
 assert.deepEqual(r.window,['Meadow Path','Goblin Thicket']);assert.ok(r.locks>=3,'locked animals shown locked');assert.equal(r.huntKind,'hunt','animals are hunted, not fought');assert.ok(r.huntXp>0&&r.huntXp>r.fightXp,'a catch pays Hunting '+r.huntXp+' vs '+r.fightXp);
 assert.deepEqual(errors,[]);console.log('PASS creature roster: hostile combat areas, one hunting ground by tier and Hunting level (same from every town), unlisted animals kept out of quarry/atlas/museum, sources and quests intact');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1);});

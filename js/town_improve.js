@@ -15,7 +15,7 @@ const esc = Q.esc || (s => String(s)), fmt = Q.fmt || (n => String(n));
 const KINDS = ['paving', 'lamps', 'well', 'flowers', 'hall'];
 D.TOWN_IMPROVE = {
   kinds: KINDS,
-  /* coins at Willowbrook (180,000 for all five), times the town's step: about 10.3M across the eight towns */
+  /* coins at Withy Green (180,000 for all five), times the town's step: about 10.3M across the eight towns */
   coins: [10000, 20000, 30000, 50000, 70000],
   step: { willowbrook: 1, mossbarrow: 2, saltmere: 3, ironpeak: 5, gloomfen: 7, emberfall: 9, skyreach: 12, hollow: 18 },
   /* the town house's materials (js/houses.js D.HOUSES), times this for each kind */

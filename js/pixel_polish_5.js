@@ -1572,7 +1572,7 @@ own('horror', horrorF(HORROR), horrorS(HORROR), { big: true });
 own('storm_elemental', stormF(STORM), stormS(STORM), { big: true });
 
 /* ================================ TOWER FLOORS ================================ */
-/* each tower dresses its floors in its own livery (the tower boss's colours, the liveries batch 3 used; Gloomfen's
+/* each tower dresses its floors in its own livery (the tower boss's colours, the liveries batch 3 used; Mucklefen's
    sage, fen teal and lamp gold): the base creature's drawing with its cloth, hide or glow re-coloured */
 const LIVERY = {
   saltmere: { navy: '#2e4a6a', deep: '#1e2a3a', gold: '#f0d870' },

@@ -2,7 +2,7 @@
    new interactive characters, motions etc to make the opening scene far more immersive").
    The full Journal replay, built from the game's own living systems. New heroes read the letter before
    creation, then play only the walk home and welcome:
-   1 noon    Willowbrook from above as it was (js/town_scene.js), its townsfolk walking the streets
+   1 noon    Withy Green from above as it was (js/town_scene.js), its townsfolk walking the streets
              (js/town_walkers.js), smoke, animals and the noon light (js/town_life.js); the bell swings in its belfry,
              drawn close up (js/opening_art.js) and rung with the town's own cast-bell voice (js/audio.js); everyone
              stops and turns towards it.
@@ -12,11 +12,11 @@
              pans, one of them says so, and the town falls into its present, ruined look.
    4 lodging far down the road the hero (the player's look and starter weapon, breathing and blinking: js/personality.js)
              is in their room (js/hearth.js); a knock, and a letter slides under the door.
-   5 letter  the wax seal breaks and Wren's letter opens on parchment (js/hearth_letters.js's paper, Wren's portrait,
+   5 letter  the wax seal breaks and Peg's letter opens on parchment (js/hearth_letters.js's paper, Peg's portrait,
              the hero's name).
    6 road    the walk home, side-on: parallax hills, hedgerow and road in the season, the hero in a real walk cycle
-             (js/pixelart.js), past the signpost for Willowbrook; holding a key or the pointer walks faster.
-   7 home    the hero walks in to the broken well where Wren is waiting, and they talk in the conversation screen
+             (js/pixelart.js), past the signpost for Withy Green; holding a key or the pointer walks faster.
+   7 home    the hero walks in to the broken well where Peg is waiting, and they talk in the conversation screen
              (js/story.js, scene opening_home in js/story_data.js), ending on the plain goal and one reply (S.choices).
    8 title   the view pulls back over the town; Idlewick; Begin.
    Everything moves on by itself (about two minutes if you only watch); a click, Space or Enter hurries the beat; Skip
@@ -51,26 +51,26 @@ const WORDS = {
   traders: 'Without the noon bell, fewer traders came. Then whole market days went by with nobody on the road.',
   pans: 'I’m off to my sister’s. I’m taking the good pans.',
   left: 'People did what people do. They packed up and left.',
-  far: 'Far down the road, someone who grew up in Willowbrook was having a perfectly ordinary week.',
+  far: 'Far down the road, someone who grew up in Withy Green was having a perfectly ordinary week.',
   knock: 'Knock, knock.',
   knight: 'You are not a knight. Nobody chose you. There was no prophecy, just a letter and a very long walk.',
   enough: 'You can fish, cut timber, cook a decent meal and hold your ground when it matters. It turns out that is enough to start.',
-  home: 'Willowbrook. Home, more or less.',
+  home: 'Withy Green. Home, more or less.',
   goal: 'Help a town get back on its feet, then beat the creature blocking its road. That opens the way to the next town.',
   word: 'Somewhere at the end of that road is whoever has the bells. You would like a word.'
 };
 const LETTER = name => [
-  ['date', 'Willowbrook, early spring'],
+  ['date', 'Withy Green, early spring'],
   ['dear', name ? `Dear ${name},` : 'Hello, pet.'],
   ['', 'The well is broken and someone has taken the bucket. Who steals a bucket? Goblins, apparently.'],
   ['', 'The noon bell is gone, too. Half the houses on the green are empty, and Mabel is feeding the rest of us out of sheer stubbornness.'],
   ['', 'I can’t pay much. There is a bed, a rod, an axe, and more work than one person ought to take on. I am told that is what friends are for.'],
   ['', 'You grew up here. Come home. Bring boots.'],
-  ['sign', 'Wren'],
+  ['sign', 'Peg'],
   ['ps', 'P.S. Orrin says hello. He doesn’t, but he would if he were nicer.']
 ];
 
-/* ---------- Willowbrook as it was, and as it is (the belfry is drawn by the opening itself) ---------- */
+/* ---------- Withy Green as it was, and as it is (the belfry is drawn by the opening itself) ---------- */
 const scenes = {};
 const projectIds = () => Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === TOWN);
 const sceneOf = (stages, extras, K = 2) => { const a = A(); if (!a.sceneFor) return null; const keep = a.sceneMeta && a.sceneMeta[TOWN];
@@ -242,7 +242,7 @@ function roadShot() {
   const paintRoad = k => { const K = fk(k); if (Rd.fineK === K) return; Rd.fineK = K; const LL = A().openingRoad ? A().openingRoad(TOWN, season, K) : null;
     for (const [name, { c }] of Object.entries(layers)) { const x = fit(c, RD.w * 2, RD.h, K); x.clearRect(0, 0, c.width, c.height); if (LL) for (let i = 0; i < 2; i++) x.drawImage(LL[name], i * RD.w * K, 0); }
     const sx = fit(sc, 36, 46, K), spk = A().openingSignpost && A().openingSignpost(K); sx.clearRect(0, 0, sc.width, sc.height); if (spk) sx.drawImage(spk, 0, 0); fit(fx, RD.w, RD.h, K).setTransform(K, 0, 0, K, 0, 0); };
-  const tint = el('div', 'op-roadtint'), fx = canvasEl(RD.w, RD.h, 'op-fx'), shadow = el('i', 'op-shadow'), hero = el('img', 'op-walker'), sign = el('div', 'op-sign'), sc = canvasEl(36, 46, 'op-signcv'), name = el('b', 'op-signname', 'Willowbrook');
+  const tint = el('div', 'op-roadtint'), fx = canvasEl(RD.w, RD.h, 'op-fx'), shadow = el('i', 'op-shadow'), hero = el('img', 'op-walker'), sign = el('div', 'op-sign'), sc = canvasEl(36, 46, 'op-signcv'), name = el('b', 'op-signname', 'Withy Green');
   hero.alt = ''; hero.draggable = false; const sp = A().openingSignpost && A().openingSignpost(); if (sp) sc.getContext('2d').drawImage(sp, 0, 0); sign.append(name, sc);
   const hint = el('small', 'op-hint', R.box.phone ? 'Hold the screen to walk faster' : 'Hold Space or the mouse button to walk faster');
   shot.append(sign, tint, shadow, hero, fx, hint); /* the light of the hour falls on the scenery and the signpost, not on the hero */
@@ -281,7 +281,7 @@ function roadShot() {
 
 /* ---------- the beats ----------
    The wide shot (the whole town at the smallest whole scale that covers the screen) establishes each place; the close
-   shot (twice that) frames the belfry, the square and the well, so the townsfolk, the hooded thief and Wren read as
+   shot (twice that) frames the belfry, the square and the well, so the townsfolk, the hooded thief and Peg read as
    people. Every change of framing is a cut through a quick dip, never a zoom. */
 const BELL_SPOT = () => { const s = site0(); return [s.X + 16, s.Y + 26]; };
 /* a few townsfolk about the belfry when the bell goes, on the two streets either side of it */
@@ -331,7 +331,7 @@ const BEATS = [
     update(dt) { const Rd = R.road; if (!Rd) return; Rd.update(dt); if (Rd.dist >= Rd.end) R.next(); },
     leave() { if (R.road) { R.road.remove(); R.road = null; } R.holding = R.hurried = false; } },
   { id: 'home', len: null, enter() { DQ.musicDim && DQ.musicDim(1); R.hour = 18.3; R.weather = 'clear'; R.met = null; R.talked = false;
-      const wren = folk('Elder Wren'), cast = castOf(3, TOWN + ':now');
+      const wren = folk('Elder Peg'), cast = castOf(3, TOWN + ':now');
       R.hero = { x: R.opts.arrival ? 232 : 150, y: 244, dir: 1, pace: 40, walked: 0, rest: 0, script: true, goal: 322, hold: 1e9, face: 1, look: heroChibi(), arrive: () => meet() };
       R.wren = { x: 346, y: 244, dir: -1, pace: 0, walked: 0, rest: 1e9, face: -1, script: true, look: (DQ.townGiverLook && DQ.townGiverLook(wren)) || { skin: '#e8b98e', hair: '#c8c4bc', hs: 'long', cloth: '#5a7a4a' } };
       if (R.still) R.hero.x = 322;
@@ -349,18 +349,18 @@ BEATS.forEach(b => { b.cues = b.cues || []; });
 
 /* the lodging's letter: a button by the envelope, and the letter itself */
 const openPrompt = () => { if (R.prompt || !R.room) return; const b = el('button', 'btn primary op-open'), [x, y] = R.room.envScreen();
-  b.type = 'button'; b.dataset.op = 'open'; b.innerHTML = `${DQ.ico ? DQ.ico('quest') : ''}<span>Open Wren’s letter</span>`; R.el.appendChild(b);
+  b.type = 'button'; b.dataset.op = 'open'; b.innerHTML = `${DQ.ico ? DQ.ico('quest') : ''}<span>Open Peg’s letter</span>`; R.el.appendChild(b);
   /* beside the envelope on the boards, between the bookshelf and the hearth, clear of the rug and the cat; on a phone,
      where the room is drawn smaller, just above it against the bookshelf */
   const k = R.room.k, bw = b.offsetWidth, bh = b.offsetHeight;
   if (R.box.phone) { b.style.left = Math.round(clamp(x, bw / 2 + 10, R.box.w - bw / 2 - 10)) + 'px'; b.style.top = Math.round(clamp(y - bh - 10, 10, R.box.h - bh - 10)) + 'px'; }
   else { b.style.translate = '0 0'; b.style.left = Math.round(Math.min(x + 9 * k + 12, R.box.w - bw - 10)) + 'px'; b.style.top = Math.round(y + 6 * k - bh / 2) + 'px'; }
   R.prompt = b; if (R.still) b.classList.add('on'); else requestAnimationFrame(() => b.classList.add('on')); };
-/* Wren's letter, as a letter (owner, 6 Dec 2026: "It should be more like a letter"): one folded sheet, the broken wax
+/* Peg's letter, as a letter (owner, 6 Dec 2026: "It should be more like a letter"): one folded sheet, the broken wax
    seal at its top fold, the dateline, the lines in her voice, her name signed by hand and the P.S. under it; no portrait
    or card header. The same sheet carries the hero's reply (js/boot.js). */
 const letterHtml = (name = '') => {
-  const w = folk('Elder Wren'), who = `${esc(w ? w.role : 'Village elder')}, Willowbrook`;
+  const w = folk('Elder Peg'), who = `${esc(w ? w.role : 'Village elder')}, Withy Green`;
   return `<div class="lw-seal" aria-hidden="true"><canvas data-seal="l"></canvas><canvas data-seal="r"></canvas></div>`
     + LETTER(name).map(([cls, t], i) => cls === 'sign'
       ? `<p class="op-l letter-sign" data-i="${i}"><span class="lw-hand">${esc(t)}</span><small class="lw-who">${who}</small></p>`
@@ -375,7 +375,7 @@ const openLetter = () => { const name = (S().name || '').trim(), /* before the h
   draw(false); size(env, 48 * kB, 46 * kB); R.drawEnv = draw;
   const halves = ['l', 'r'].map(s => { const c = canvasEl(7, 12, 'op-seal op-seal-' + s), a = A().openingSealHalf && A().openingSealHalf(s, K); if (a) fit(c, 7, 12, K).drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); c.style.left = `calc(50% + ${(s === 'l' ? 17 : 24) * kB - 24 * kB}px)`; c.style.top = `calc(50% + ${(14 + 9) * kB - 23 * kB}px)`; return c; });
   const paper = el('div', 'letter-paper op-letter', letterHtml(name));
-  paper.setAttribute('role', 'article'); paper.setAttribute('aria-label', 'Wren’s letter');
+  paper.setAttribute('role', 'article'); paper.setAttribute('aria-label', 'Peg’s letter');
   box.append(env, ...halves, paper); R.el.appendChild(box); R.letterBox = box; R.paper = paper; R.envCv = env; DQ.paintLetterSeal(paper, R.box.phone ? 2 : 3);
   if (R.still) { box.classList.add('cracked', 'on'); draw(true); paper.classList.add('on'); paper.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); replyBar(); }
   else requestAnimationFrame(() => box.classList.add('on')); };

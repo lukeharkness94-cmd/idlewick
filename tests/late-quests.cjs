@@ -1,5 +1,5 @@
-/* The late quests (owner, 21 Dec 2026, polish sweep decision 28: "Skyreach 3, Hollow 4", "Yes, tiered like the rest",
-   "Town trades", "The one lit inn", "Hester, the innkeeper"): Skyreach's teahouse, apiary and flags and the Hollow
+/* The late quests (owner, 21 Dec 2026, polish sweep decision 28: "Highstairs 3, Hollow 4", "Yes, tiered like the rest",
+   "Town trades", "The one lit inn", "Hester, the innkeeper"): Highstairs' teahouse, apiary and flags and the Hollow
    Crown's inn, all tiered and counted by the Questmaster; Hester has a portrait, notes, a voice and a letter; each
    objective counts from the event its work raises; Hester comes round to your hearth for a cinder roast. */
 const assert = require('node:assert/strict');
@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
       out.twists = ['sr_apiary', 'sr_silk', 'hc_rooms', 'hc_ledgers'].every(id => Q.questTwist(id) && Q.questTwist(id).kind === 'alt');
       out.silk = D.QM.sr_silk.obj.map(o => o.ev + ':' + o.key).join(' ');
       const f = Q.folkOf('Hester'); out.hester = [!!f, f && f.town, !!(f && /^data:image/.test(Q.folkUrl(f))), !!(D.FOLK_LETTERS && D.FOLK_LETTERS.hester), !!(f && f.notes && f.notes.length >= 3)];
-      out.faces = new Set(['Hester', 'The Last Herald', 'Abbot Seren'].map(n => Q.folkUrl(Q.folkOf(n)))).size;
+      out.faces = new Set(['Hester', 'The Last Herald', 'Abbot Tull'].map(n => Q.folkUrl(Q.folkOf(n)))).size;
       /* each objective counts from its own event */
       const go = (id, ev, key, n) => { S.q[id] = { s: 'active', p: D.QM[id].obj.map(() => 0) }; Q.qev(ev, key, n); return Q.objProg(D.QM[id], S.q[id], 0); };
       out.counts = [go('sr_silk', 'sail', 'cloud_shoal', 2), go('hc_ledgers', 'thieve', 'vault', 3), go('sr_apiary', 'carve', 'plank_magic', 5), go('hc_soup', 'chop', 'gloomwood', 4)];

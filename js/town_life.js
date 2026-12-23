@@ -4,11 +4,11 @@
    lanterns, homes, ponds and landmark are (A.sceneMeta[town]). This file lays three things over the Village
    scenes, at the scene's own pixels so they scale with the picture exactly (whole scene pixels, never smoothed):
    - under the light: smoke rising from lived-in chimneys, the weather (rain, snow, sea mist, drifting cloud), animals
-     (chickens pecking, sheep in their pens, a cat by a door, gulls over Saltmere, ducks on Gloomfen's ponds, birds
+     (chickens pecking, sheep in their pens, a cat by a door, gulls over Saltmere, ducks on Mucklefen's ponds, birds
      crossing the sky), glints on the water;
    - the light: a tint for the time of day from the player's own clock (dawn, day, dusk, night), multiplied over the
      scene and the townsfolk walking in it (js/town_walkers.js);
-   - over the light: windows and lanterns that glow at dusk and night, stars, fireflies, Emberfall's embers and the
+   - over the light: windows and lanterns that glow at dusk and night, stars, fireflies, Smeltham's embers and the
      Hollow's motes.
    Since 28 Nov 2026 the towns are seen from above and painted at dusk (js/town_scene.js), so the night tint is
    gentler, there is no sky for stars (the Hollow keeps its motes), and the scene's own record says where the yards,
@@ -100,7 +100,7 @@ const FINE_ART = (() => { const H = .5, put = (x, X, Y, dir, w0) => (c, a, b, w 
   const CAT1 = ['........o.o.', '.......olhlo', '.......obebo', '...ooooobbbn', '..olhllbbbbo', 'ooolbbbbbbo.', '...oddddddo.', '...b.d..b.d.'];
   const DUCK = { o: '#2e261c', b: '#a89878', l: '#cabca0', d: '#6a5a44', c: '#7a3a2a', w: '#f0ece4', g: '#2e6a44', G: '#5aa06a', e: '#101418', y: '#e0b030', k: '#1a1a20' };
   const DUCK0 = ['......ooo..', '.....oGgo..', '.....ogeyy.', 'k....owwo..', 'kooooccbbo.', 'oblbbbbcco.', 'odbbbbbbbo.', '.odddddddo.'];
-  /* a mountain goat (Ironpeak, 13 Dec 2026): a sheep's size, a rough cream coat, black horns swept back and a beard */
+  /* a mountain goat (Cold Edge, 13 Dec 2026): a sheep's size, a rough cream coat, black horns swept back and a beard */
   const GOAT = { o: '#4a3e30', w: '#d8cfbc', l: '#eee8da', h: '#fbf8f0', d: '#a8997e', k: '#2a221c', n: '#3a302a', e: '#141018' };
   const GOAT0 = ['..........nn...', '...........n...', '..oooooooooo.o.', '.ohllwlwwwwolho', 'ohlwwwwwwwwowwe', 'owwwwwwwwwdoowo', 'odwdwwdwwdo..k.', '.oddddddddo....', '..k.k...k.k....', '..k.k...k.k....'];
   const GOAT1 = ['...............', '..........nn...', '..oooooooooo.n.', '.ohllwlwwwwo.o.', 'ohlwwwwwwwwoolho', 'owwwwwwwwwdowwe', 'odwdwwdwwdo.owo', '.oddddddddo..k.', '..k.k...k.k....', '..k.k...k.k....'];
@@ -108,7 +108,7 @@ const FINE_ART = (() => { const H = .5, put = (x, X, Y, dir, w0) => (c, a, b, w 
   const CRAB = { o: '#4a1410', r: '#c8482a', l: '#e8784a', d: '#8a2a1a', e: '#141018' };
   const CRAB0 = ['.o......o.', 'ol.e..e.lo', '.orrrrrro.', 'olrlrrrrdo', '.oddddddo.', 'o.o....o.o'];
   const CRAB1 = ['ol......lo', '.o.e..e.o.', '.orrrrrro.', '.olrrrrdo.', 'ooddddddoo', '.o.o..o.o.'];
-  /* the towns' own animals (13 Dec 2026, docs/town-identities.md): a dog (Willowbrook's sheepdog, Mossbarrow's two, Emberfall's
+  /* the towns' own animals (13 Dec 2026, docs/town-identities.md): a dog (Withy Green's sheepdog, Mossbarrow's two, Smeltham's
      war hounds, the Hollow's stray) a little taller than a cat; a goose, a duck's size and a neck longer; a frog at the
      townsfolk's ankle; a heron or a crane standing to a chibi's chest */
   const DOG0 = ['.........oo...', '........olbo..', '........obeboo', 'o.......obbbbk', 'ol.oooooowbbo.', '.oolhllbbwwo..', '..olbbbbbbbo..', '...oddddddo...', '...d.d..d.d...', '...d.d..d.d...'];
@@ -241,7 +241,7 @@ const drawOver = (L, x, light, moving) => { const { W, H, style: st = {} } = L.m
     const lm = L.meta.landmark; if (lm && lm.kind === 'lighthouse') { const bx = lm.beam ? lm.beam[0] : lm.x + Math.round(lm.w / 2), by = lm.beam ? lm.beam[1] : lm.y + 10; halo(bx - 2, by - 2, 4, 4, '#fff2b0', glow, 5);
       if (moving) { const sw = Math.sin(t * .8); x.fillStyle = `rgba(255,242,176,${(.10 * glow).toFixed(3)})`; for (let i = 1; i < 26; i++) x.fillRect(Math.round(bx + sw * i * 6), by - 1 - Math.floor(i / 9), 6, 2 + Math.floor(i / 9)); } } }
   if (!moving) return;
-  /* fireflies over Gloomfen and the meadows on a summer night; embers over Emberfall; motes in the Hollow */
+  /* fireflies over Mucklefen and the meadows on a summer night; embers over Smeltham; motes in the Hollow */
   if ((/gloomfen|willowbrook|mossbarrow/.test(L.town) && dk > .6) || L.town === 'gloomfen') for (const f of L.flies) { const a = (Math.sin(t * 2.2 * f.s + f.p) + 1) / 2; if (a < .5) continue; spark(x, `rgba(214,255,140,${((a - .5) * 1.6 * Math.max(dk, L.town === 'gloomfen' ? .5 : 0)).toFixed(3)})`, f.x + Math.sin(t * .5 * f.s + f.p) * 10, f.y + Math.cos(t * .4 * f.s + f.p) * 6);  }
   if (st.lava && (L.meta.lava || []).length) for (const [i, f] of L.flies.entries()) { const [lx, ly] = L.meta.lava[i % L.meta.lava.length], k = ((t * f.s * .18 + f.p) % 1); spark(x, `rgba(255,${150 + Math.round(60 * (1 - k))},70,${(.9 * (1 - k)).toFixed(3)})`, lx + (f.x % 60) - 30 + Math.sin(t + f.p) * 4, ly - k * 90);  }
   else if (st.lava) for (const f of L.flies) { const k = ((t * f.s * .18 + f.p) % 1), y = 132 - k * 110 + (f.y - 150) * .1; spark(x, `rgba(255,${150 + Math.round(60 * (1 - k))},70,${(.9 * (1 - k)).toFixed(3)})`, f.x + Math.sin(t + f.p) * 4, y);  }
@@ -268,7 +268,7 @@ const paint = (L, dt) => { FK = L.under.fineK || 1; const moving = !still(); if 
   const sw = light.warm * (1 - light.dark * .5); L.glow.style.background = sw > .02 ? `linear-gradient(to bottom, rgba(255,128,72,${(sw * .85).toFixed(3)}) 0%, rgba(255,176,96,${(sw * .55).toFixed(3)}) 34%, rgba(255,190,120,${(sw * .25).toFixed(3)}) 60%, rgba(255,190,120,0) 85%)` : 'none'; drawUnder(L, L.ux, moving); drawOver(L, L.ox, light, moving); };
 /* the opening (js/intro.js) lays the same life over its own town pictures, with its own clock and weather (o.hour and
    o.weather are functions; o.share is how restored the town looks) and its own scene record (o.meta), since it shows
-   Willowbrook as it was before the bells went. remove() takes it away; repaint() brings a still frame up to the hour
+   Withy Green as it was before the bells went. remove() takes it away; repaint() brings a still frame up to the hour
    (under calm nothing moves, so the opening repaints each still itself). */
 Q.townLifeMount = (img, o = {}) => { const meta = o.meta || (A.sceneMeta && A.sceneMeta[o.town]); if (!meta) return null;
   const K = kOf(img), town = o.town || meta.town, mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); if (tag === 'canvas') sized(e, meta.W, meta.H, K); return e; };

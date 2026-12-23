@@ -30,17 +30,17 @@ const R = D.RAIDS;
 /* ---------- the Bell Room's twenty exhibits, each on its own floor ---------- */
 R.exhibits = [
   ['badge_saltmere', 'Saltmere crew badge', 3, 'A tin bell under a crown, worn inside the collar. Smells of tar.'],
-  ['ledger', 'The raid ledger', 5, 'Every town, every bell, and what each cart was paid. The handwriting gets worse towards Gloomfen.'],
-  ['badge_emberfall', 'Emberfall crew badge', 6, 'Scorched black. Somebody tried to file the crown off.'],
+  ['ledger', 'The raid ledger', 5, 'Every town, every bell, and what each cart was paid. The handwriting gets worse towards Mucklefen.'],
+  ['badge_emberfall', 'Smeltham crew badge', 6, 'Scorched black. Somebody tried to file the crown off.'],
   ['rope', 'A cut bell rope', 8, 'Cut, not frayed. Someone had a very sharp knife and no patience.'],
-  ['badge_willowbrook', 'Willowbrook crew badge', 9, 'Bent double. Its owner sat on it, by the look of things.'],
+  ['badge_willowbrook', 'Withy Green crew badge', 9, 'Bent double. Its owner sat on it, by the look of things.'],
   ['banner', 'A crew banner', 10, 'A bell and a crown on grey cloth. The moths have voted against it.'],
-  ['badge_ironpeak', 'Ironpeak crew badge', 12, 'Riveted to a scrap of mail. Heavier than a badge needs to be.'],
+  ['badge_ironpeak', 'Cold Edge crew badge', 12, 'Riveted to a scrap of mail. Heavier than a badge needs to be.'],
   ['cartpin', 'A cart pin', 13, 'From the axle of a bell cart. It sheared under the weight of something loud.'],
-  ['badge_skyreach', 'Skyreach crew badge', 15, 'Light as a feather and tied on with string, in case of wind.'],
+  ['badge_skyreach', 'Highstairs crew badge', 15, 'Light as a feather and tied on with string, in case of wind.'],
   ['badge_mossbarrow', 'Mossbarrow crew badge', 18, 'Moss has grown through the crown. It looks better for it.'],
   ['seal', 'The King’s seal', 20, 'Pressed into every raid order. The wax is the same grey as the banners.'],
-  ['badge_gloomfen', 'Gloomfen crew badge', 21, 'Green with damp. It still drips if you turn it over.'],
+  ['badge_gloomfen', 'Mucklefen crew badge', 21, 'Green with damp. It still drips if you turn it over.'],
   ['badge_hollow', 'Hollow crew badge', 24, 'Black iron, no pin. It stays where it is put and nobody argues.'],
   ['lantern', 'A raid lantern', 27, 'Shuttered on three sides so the towns would not see it coming.'],
   ['key', 'The vault key', 30, 'It opens the room where the bells were counted. The room is empty now.'],
@@ -54,13 +54,13 @@ R.byFloor = Object.fromEntries(R.exhibits.map(e => [e.floor, e]));
 /* ---------- the crews as creatures: one record each, its numbers set for the floor being fought ---------- */
 const TOWN_NAME = t => (D.TOWN[t] ? D.TOWN[t].name : t), SHORT = t => TOWN_NAME(t).replace(/^The /, '').split(' ')[0];
 const CREW_LORE = {
-  willowbrook: ['Hired in Willowbrook’s own taverns. They knew which door the bell-ringers used.', 'The first crew the King ever paid. They took the noon bell, got lost on the way home and asked a shepherd for directions. The shepherd remembers them. They do not remember the shepherd.'],
+  willowbrook: ['Hired in Withy Green’s own taverns. They knew which door the bell-ringers used.', 'The first crew the King ever paid. They took the noon bell, got lost on the way home and asked a shepherd for directions. The shepherd remembers them. They do not remember the shepherd.'],
   mossbarrow: ['Dug through graves for the old chapel bells. Still have the shovels.', 'Mossbarrow’s crew worked by night and slept by day, which is how the market came to sell them half its stock without noticing. They paid in the market’s own coins.'],
   saltmere: ['Rowed the harbour bell out at low tide. Have not been dry since.', 'They lowered Saltmere’s bell into a boat, and the boat into the harbour, and spent a week fishing it out again. They are still proud of the second part.'],
-  ironpeak: ['Hauled the gong down the mountain on a sledge. Twice.', 'The Ironpeak crew are the only raiders who brought their own bell back. It was the wrong bell. Nobody in Ironpeak has said whose.'],
-  gloomfen: ['Drowned on the road and kept marching. Orders are orders.', 'The Gloomfen crew fell in the fen with the bell on their backs. The bell came out first. The crew followed a while later, and never quite stopped dripping.'],
-  emberfall: ['Melted down the bronze they could not carry. Kept the ash.', 'Emberfall’s crew were cultists before they were raiders, and saw no reason to stop. They sing the old hymns while they work. Not well.'],
-  skyreach: ['Took the wind chimes one by one. It took months.', 'The Skyreach crew sailed up on the clouds and found the chimes too light to steal and too loud to leave. They took them anyway, in sacks, at walking pace.'],
+  ironpeak: ['Hauled the gong down the mountain on a sledge. Twice.', 'The Cold Edge crew are the only raiders who brought their own bell back. It was the wrong bell. Nobody in Cold Edge has said whose.'],
+  gloomfen: ['Drowned on the road and kept marching. Orders are orders.', 'The Mucklefen crew fell in the fen with the bell on their backs. The bell came out first. The crew followed a while later, and never quite stopped dripping.'],
+  emberfall: ['Melted down the bronze they could not carry. Kept the ash.', 'Smeltham’s crew were cultists before they were raiders, and saw no reason to stop. They sing the old hymns while they work. Not well.'],
+  skyreach: ['Took the wind chimes one by one. It took months.', 'The Highstairs crew sailed up on the clouds and found the chimes too light to steal and too loud to leave. They took them anyway, in sacks, at walking pace.'],
   hollow: ['The King’s own guard, lent out for the heavy work.', 'They answered to the King himself and were the last to stop. Nobody has told them he is beaten. They would not believe it anyway.'],
 };
 R.crewId = t => 'br_' + t;
@@ -73,7 +73,7 @@ for (const [t, b] of R.crews) { const m = makeCrew(R.crewId(t), b, `${SHORT(t)} 
 if (makeCrew(CAP, R.captain, 'Crew captain', 'hollow', { capt: { special: { every: 4, mult: 1.5, name: 'Captain’s order' } } }) && D.LORE)
   D.LORE[CAP] = { note: 'Every tenth floor, a captain. Every fourth blow, an order shouted, and a heavy one.', legend: 'The King paid his captains by the bell, so they argued over every one. The arguments are why the raids took ten years. The captains are why the towns lost.' };
 if (makeCrew(LAUGH, R.laugh, 'The captain who laughed', 'hollow', { capt: { special: { every: 3, mult: 1.6, name: 'The laugh' } } }) && D.LORE)
-  D.LORE[LAUGH] = { note: 'He led the raid on Willowbrook. He laughs before every blow he means.', legend: 'Rook heard him from under the belfry floor and has known the sound ever since. The captain does not remember Willowbrook. He remembers every bell, and none of the people.' };
+  D.LORE[LAUGH] = { note: 'He led the raid on Withy Green. He laughs before every blow he means.', legend: 'Rook heard him from under the belfry floor and has known the sound ever since. The captain does not remember Withy Green. He remembers every bell, and none of the people.' };
 const ALL = () => R.crews.map(([t]) => R.crewId(t)).concat([CAP, LAUGH]);
 /* the creature on floor f */
 /* a level a floor (node: the runs in docs/bell-raids.md): food carries an ordinary floor, the captains are the walls */

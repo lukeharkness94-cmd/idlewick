@@ -528,19 +528,19 @@ test('gathering works from any town once its own town is reached; thieving and s
  const {q}=harness();const S=q.S,D=q.data;S.unlocked.fishing=true;
  const herring=D.NODE['fish:herring'],carp=D.NODE['fish:carp'],farmer=D.NODE['thieve:farmer'];
  S.town='mossbarrow';S.towns.mossbarrow={visited:true};S.towns.willowbrook.visited=true;
- assert.ok(q.nodeHere(herring),'Willowbrook herring can be fished from Mossbarrow once discovered');
+ assert.ok(q.nodeHere(herring),'Withy Green herring can be fished from Mossbarrow once discovered');
  S.town='willowbrook';delete S.towns.mossbarrow;assert.ok(!q.nodeHere(carp),'Mossbarrow carp needs one visit first');
  S.towns.mossbarrow={visited:true};assert.ok(q.nodeHere(carp));
- S.town='mossbarrow';assert.ok(q.nodeHere(farmer),'Willowbrook thieving targets work from Mossbarrow');
- S.towns.skyreach={visited:true};assert.ok(q.nodeHere(D.NODE['fish:skyfin']),'the signature fish works from anywhere once Skyreach is reached');
- S.xp.fishing=D.XPF[5];assert.equal(q.startAct('fish','sardine',{quiet:true}),true,'starts a Willowbrook spot from Mossbarrow');q.stopAct&&q.stopAct(true);
+ S.town='mossbarrow';assert.ok(q.nodeHere(farmer),'Withy Green thieving targets work from Mossbarrow');
+ S.towns.skyreach={visited:true};assert.ok(q.nodeHere(D.NODE['fish:skyfin']),'the signature fish works from anywhere once Highstairs is reached');
+ S.xp.fishing=D.XPF[5];assert.equal(q.startAct('fish','sardine',{quiet:true}),true,'starts a Withy Green spot from Mossbarrow');q.stopAct&&q.stopAct(true);
 });
 test('practical skill unlocks: requirements, routes, consumption, no cycles, older saves keep their skills',()=>{
  const {q,load}=harness();load('skill_expansion');const S=q.S,D=q.data;
  assert.equal(q.skillUnlocked('cooking'),true,'Cooking is a starter activity');
  assert.equal(q.recipeDiscovered(D.RECIPES.cook_shrimp),false,'still discover the first ingredient');
  assert.equal(q.skillUnlocked('mining'),false);S.inv.tool_pick_1=1;assert.equal(q.skillUnlocked('mining'),false,'buying alone does not unlock Mining');S.stats.chop=10;assert.equal(q.skillUnlocked('mining'),true,'ten logs and a pickaxe, kept');assert.equal(q.have('tool_pick_1'),1);
- assert.ok(D.SHOPS.willowbrook.includes('tool_pick_1'),'the pickaxe is sold in Willowbrook');assert.ok(!D.QM.miners_pick.obj.some(o=>o.ev==='mine'),'the pickaxe quest does not need Mining');
+ assert.ok(D.SHOPS.willowbrook.includes('tool_pick_1'),'the pickaxe is sold in Withy Green');assert.ok(!D.QM.miners_pick.obj.some(o=>o.ev==='mine'),'the pickaxe quest does not need Mining');
  S.xp.fishing=D.advReq(5);S.stats.chop=15;S.inv.seed_potato=7;assert.equal(q.skillUnlocked('farming'),false,'consumed requirements wait for the learning moment');
  q.checkActionUnlocks();assert.equal(S.unlocked.farming,true);assert.equal(q.have('seed_potato'),2,'five seeds planted');
  assert.ok(D.RECIPES.craft_string.in.cowhide&&D.RECIPES.craft_trap.in.string,'traps need string, string needs a cowhide');
@@ -740,7 +740,7 @@ test('return and sharing: what changed while away, a boss victory remembered, a 
  S.journal=[];q.journal('boss','Grubnash is defeated.','skull');/* the Journal keeps it; Welcome Back lists what happened while away instead of a second list (owner, 22 Dec 2026) */assert.ok(S.journal.some(e=>/Grubnash is defeated/.test(e.text)));
  const t=q.storyText();assert.match(t,/Tess, Hero level/);assert.match(t,/Bosses defeated: Grubnash/);assert.doesNotMatch(t,/123456|dashboard-quest|"inv"/);
 });
-test('restoration: new Willowbrook projects, regional materials, villager voices and legacy bonuses',()=>{
+test('restoration: new Withy Green projects, regional materials, villager voices and legacy bonuses',()=>{
  const {q,load}=harness();load('fx');load('routes');const S=q.S,D=q.data;S.coins=1e6;
  const wb=q.projectsForTown('willowbrook').map(([id])=>id);for(const id of ['well','inn','forge','garden','library','watchtower'])assert.ok(wb.includes(id),id);
  for(const [id,p] of Object.entries(D.PROJECTS)){assert.ok(D.PROJECT_VOICES[id],'voice for '+id);for(const item of Object.keys(p.cost))assert.ok(item==='coins'||D.ITEMS[item],id+' cost item '+item);}
@@ -752,12 +752,12 @@ test('restoration: new Willowbrook projects, regional materials, villager voices
  assert.ok(Math.abs(q.fx().regen-regen0-.02)<1e-9);assert.ok(Math.abs((q.fx().speed.fishing||0)-.05)<1e-9);assert.equal(q.fx().coin,coin0);
  const save=q.exportSave();assert.equal(q.importSave(save),true);assert.equal(q.S.projects.forge,true);assert.equal(q.S.projects.jetty,true);
 });
-test('the Restore Willowbrook destination follows the next unfinished project and routes missing materials',()=>{
+test('the Restore Withy Green destination follows the next unfinished project and routes missing materials',()=>{
  const {q,load}=harness();load('routes');const S=q.S;S.journey='village';S.projects.well=true;S.projects.inn=true;
  const step=q.journeyNext('village');assert.ok(/smithing|bronze/i.test(step.title+step.detail),step.title);
  S.unlocked.smithing=true;S.xp.smithing=q.data.XPF[5];S.xp.fishing=q.data.XPF[40];const s2=q.journeyNext('forge');assert.equal(s2.action,'journeytask');assert.equal(s2.a,'recipe');
  for(const id of Object.keys(q.data.PROJECTS))if(q.data.PROJECTS[id].town==='willowbrook')S.projects[id]=true;
- assert.equal(q.journeyNext('village').title,'Willowbrook is restored');
+ assert.equal(q.journeyNext('village').title,'Withy Green is restored');
 });
 test('discoveries are rare, once only, hidden until found, and never fire in forecasts',()=>{
  const {q,load}=harness();load('routes');load('adventures');const S=q.S,D=q.data;
@@ -891,11 +891,11 @@ test('a legacy save that sold a quest relic loads with it restored, and the rest
   assert.ok(q.projectsForTown('willowbrook').some(([id])=>id==='bell'),'the bell project is visible again');
   const again=q.exportSave();q.S=q.newState();assert.equal(q.importSave(again),true);assert.equal(q.have('star_shard'),1,'import does not duplicate');assert.equal(q.have('millers_bell'),1);
 });
-test('Emberfall has a discovery: the ashen anvil is found by mining there and its choice spends one ember core once',()=>{
+test('Smeltham has a discovery: the ashen anvil is found by mining there and its choice spends one ember core once',()=>{
   const {q,load}=harness();load('routes');load('adventures');const S=q.S,D=q.data;
   assert.equal(D.DISCOVERIES.ashen_anvil.place,'emberfall');
   S.town='emberfall';S.towns.emberfall={visited:true,boss:false};for(let i=0;i<900&&!q.discovered('ashen_anvil');i++)q.qev('mine','runite');
-  assert.ok(q.discovered('ashen_anvil'),'found within its pity limit while mining in Emberfall');
+  assert.ok(q.discovered('ashen_anvil'),'found within its pity limit while mining in Smeltham');
   S.town='willowbrook';assert.equal(q.chooseDiscovery('ashen_anvil','quench'),false,'needs an ember core');
   S.unlocked.smithing=true;S.inv.ember_core=2;const xp=S.xp.smithing;assert.equal(q.chooseDiscovery('ashen_anvil','quench'),true);
   assert.equal(S.inv.ember_core,1,'exactly one core spent');assert.ok(S.xp.smithing>xp);
@@ -1050,12 +1050,12 @@ test('Herbalism gap (13 Dec 2026): War Brewing is Tier I research, and The Still
   S.q.seeds_of_hope={s:'done',p:[]};S.q.mb_stillroom={s:'active',p:[0,0]};
   q.qev('harvest','onion');q.qev('harvest','onion');q.qev('brew','reed_bait');assert.equal(S.q.mb_stillroom.s,'active','not ready until both parts are done');
   q.qev('brew','reed_bait');assert.equal(S.q.mb_stillroom.s,'ready','two onion harvests and two batches of reed bait finish it');
-  /* sunbloom seeds in Mossbarrow too (owner, 13 Dec 2026): dearer there than in Gloomfen, and the crop grows from Farming 14 */
+  /* sunbloom seeds in Mossbarrow too (owner, 13 Dec 2026): dearer there than in Mucklefen, and the crop grows from Farming 14 */
   assert.equal(D.CROP.sunbloom.lvl,14,'sunbloom grows from Farming 14');
   assert.equal(D.CROPS.filter(c=>c.lvl===D.CROP.sunbloom.lvl).length,1,'its level is its own on the crop ladder');
   for(const t of ['mossbarrow','gloomfen'])assert.ok(D.SHOPS[t].includes('seed_sunbloom'),t+' sells sunbloom seeds');
   S.coins=1000;S.town='gloomfen';const glo=q.buyPrice('seed_sunbloom');S.town='mossbarrow';const mos=q.buyPrice('seed_sunbloom');
-  assert.ok(mos>glo,'Mossbarrow asks more ('+mos+') than Gloomfen ('+glo+')');assert.ok(q.buy('seed_sunbloom',1));assert.equal(S.coins,1000-mos,'and charges what it asks');
+  assert.ok(mos>glo,'Mossbarrow asks more ('+mos+') than Mucklefen ('+glo+')');assert.ok(q.buy('seed_sunbloom',1));assert.equal(S.coins,1000-mos,'and charges what it asks');
   S.town='gloomfen';assert.equal(q.buyPrice('seed_potato'),D.ITEMS.seed_potato.buy,'other wares keep one price');
 });
 test('the new skills unlock from things you make, and each has a purpose: planks in projects and furniture, sea legs, befriending with traps', () => {
@@ -1162,7 +1162,7 @@ test('T10 a waiting event survives save and reload, the bandits are three fights
   const snap=q.exportSave();for(const id of band.data.chain)D.MON[id]={id,name:'Something',town:'willowbrook',cl:1,hp:5,max:1,att:1,def:1,coins:[0,0],col:'#888',drops:[],event:true};assert.ok(q.importSave(snap),'the save loads');
   const S2=q.S;assert.equal(S2.inbox.filter(e=>e.type==='world').length,1,'it still waits after reload');
   const toll=q.worldChoicesFor(band.id).find(c=>c.id==='toll');assert.equal(toll.ok,false);assert.match(toll.why,/Need \d+ coins/);const before=JSON.stringify(S2);assert.equal(q.resolveEvent(band.id,'toll'),false);assert.equal(JSON.stringify(S2),before,'nothing changed');
-  const away=D.TOWNS[1].id;S2.town=away;assert.match(q.worldChoicesFor(band.id).find(c=>c.id==='hunt').why,/Back in Willowbrook/);S2.town='willowbrook';
+  const away=D.TOWNS[1].id;S2.town=away;assert.match(q.worldChoicesFor(band.id).find(c=>c.id==='hunt').why,/Back in Withy Green/);S2.town='willowbrook';
   deny(true);assert.equal(q.resolveEvent(band.id,'no'),false);deny(false);assert.ok(q.S.inbox.some(e=>e.id===band.id),'still waiting after a failed save');
   const hunt=q.worldChoicesFor(band.id).find(c=>c.id==='hunt');assert.ok(hunt.ok,hunt.why);
   assert.equal(q.resolveEvent(band.id,'hunt'),true);assert.ok(q.act&&q.act.kind==='fight'&&q.act.id==='ev_lookout','the first fight starts');assert.equal(D.MON.ev_lookout.hp,foes[0].hp,'with the saved creature');

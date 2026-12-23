@@ -50,7 +50,7 @@ await ev(()=>DQ.travel('willowbrook'));await ev(()=>DQ.go('projects'));await p.w
 assert.equal(await ev(()=>DQ.finishProject('bell')),true);assert.equal(await ev(()=>DQ.finishProject('bell')),false,'no double completion');
 
  assert.equal(await ev(()=>DQ.S.q.am_map.s),'done');assert.equal(await ev(()=>DQ.S.q.am_mill.s),'done');assert.equal(await ev(()=>DQ.S.q.am_box.s),'done');
- assert.equal(await ev(()=>DQ.S.projects.bell),true,'the bell hangs in Willowbrook');assert.equal(await ev(()=>DQ.have('millers_bell')),0,'used once');
+ assert.equal(await ev(()=>DQ.S.projects.bell),true,'the bell hangs in Withy Green');assert.equal(await ev(()=>DQ.have('millers_bell')),0,'used once');
  assert.ok(await ev(()=>DQ.weakKnown(DQ.data.MON.scarecrow)),'studying for the adventure revealed its weak points');
  assert.deepEqual(errs,[]);
  console.log('PASS Miller’s Map: discovery, accept, routed objectives, bank delivery, reload, claim, study notes, fights, offline smelting and harvests, relic and village project.');

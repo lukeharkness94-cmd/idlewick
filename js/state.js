@@ -7,7 +7,14 @@ const RECOVERY_KEY = SAVE_KEY + '-previous';
    system). The first time a save of another revision is opened, its untouched text is kept under UPDATE_KEY before
    anything is converted; the rolling backups (js/polish.js) never push it out. A save from before revisions has none. */
 const UPDATE_KEY = 'dashboard-quest-before-update', UPDATE_KEEP = 2;
-DQ.SAVE_REV = 1;
+DQ.SAVE_REV = 2; /* 2: ten towns and people renamed (owner, 23 Dec 2026) */
+/* words a save keeps from the game (an order's giver, the bell, the journal) take the new names; nothing a player typed */
+DQ.OLD_NAMES = [['Ironpeak Hold', 'Cold Edge'], ['Emberfall Citadel', 'Smeltham'], ['Ironpeak', 'Cold Edge'], ['Emberfall', 'Smeltham'], ['Gloomfen', 'Mucklefen'], ['Skyreach', 'Highstairs'], ['Willowbrook', 'Withy Green'],
+  ['Magmasmith Kael', 'Dob the smith'], ['Abbot Seren', 'Abbot Tull'], ['Gravewarden Lysa', 'Nan Poole'], ['Quartermaster Vess', 'Quartermaster Bax'], ['Wren', 'Peg'], ['Kael', 'Dob'], ['Seren', 'Tull'], ['Lysa', 'Nan'], ['Vess', 'Bax']]
+  .map(([a, b]) => [new RegExp('\\b' + a + '\\b', 'g'), b]);
+const NAMED = new Set(['giver', 'title', 'text', 'from', 'who']);
+DQ.renameOld = o => { if (!o || typeof o !== 'object') return o; for (const k of Object.keys(o)) { const v = o[k];
+  if (typeof v === 'string') { if (NAMED.has(k)) o[k] = DQ.OLD_NAMES.reduce((t, [a, b]) => t.replace(a, b), v).replace(/Highstairs([’'])s\b/g, 'Highstairs$1'); } else DQ.renameOld(v); } return o; };
 // Steam desktop supplies durable, account-scoped files through a narrow bridge.
 // Browser builds retain their existing save key and localStorage behavior.
 const store = DQ.storage = window.idlewickDesktop?.storage || {
@@ -204,6 +211,7 @@ function candidateState(o) {
   DQ.reconcileMainQuests?.(result);
   /* modules that keep records in shared lists (e.g. waiting world events in inbox) check their own rows */
   for (const check of DQ.saveChecks || []) check(result);
+  if (!(o.rev >= 2)) DQ.renameOld(result);
   result.rev = DQ.SAVE_REV;
   return result;
 }
@@ -294,7 +302,7 @@ function migrate(S) {
   for (const skill of D.SKILLS) {
     if ((skill.actionReq || skill.quest) && S.xp[skill.id] > 0) S.unlocked[skill.id] = true;
   }
-  /* Mossbarrow was added between Willowbrook and Saltmere: keep later roads open for older saves */
+  /* Mossbarrow was added between Withy Green and Saltmere: keep later roads open for older saves */
   const ids = D.TOWNS.map(t => t.id); let last = -1; ids.forEach((id, i) => { if (S.towns[id]) last = i; });
   for (let i = 0; i < last; i++) if (!S.towns[ids[i]]) S.towns[ids[i]] = { visited: false, boss: false };
   if (!Array.isArray(S.farm.plots)) S.farm.plots = [];

@@ -59,8 +59,8 @@
       [1,'Follow the torn sketch','Finish Goblin counter sketches and Orrin wants a word.'],
       [1,'Follow up when you like','A lead waits in your journal for as long as you leave it.'],10,20,60,80,99],
     exploration: [
-      [1,'Trace the millrace','Chart Willowbrook, then pack food and walk the old millrace.'],
-      [1,'Uncover the towpath','A second walk finds a shortcut, and Willowbrook’s walks stay quicker for good.'],
+      [1,'Trace the millrace','Chart Withy Green, then pack food and walk the old millrace.'],
+      [1,'Uncover the towpath','A second walk finds a shortcut, and Withy Green’s walks stay quicker for good.'],
       [8,'Survey the drovers’ arch','Mossbarrow has a shortcut too, once it’s charted. Each town keeps its own.'],20,40,60,70,99],
     athletics: [
       [1,'Pick a course','The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Run the one you are short of.'],

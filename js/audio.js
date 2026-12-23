@@ -940,7 +940,7 @@ const burst = (dest, t, type, f, len, v, q = 1) => { const s = ctx.createBufferS
 /* [ratio, gain, decay seconds] per partial */
 const CHURCH = [[.5, .55, 5.5], [.5 * 1.0035, .25, 5.5], [1, .5, 4], [1.19, .42, 3.2], [1.5, .2, 2.2], [2, .6, 2.6], [2.5, .16, 1.3], [2.67, .12, 1.1], [4, .08, .8]];
 const BELL = {
-  /* Willowbrook: a village church bell counting the hour, a stroke every 2.4 s. E4 strike (329.6 Hz) with the minor-
+  /* Withy Green: a village church bell counting the hour, a stroke every 2.4 s. E4 strike (329.6 Hz) with the minor-
      third bell spectrum (hum .5, prime, tierce 1.19, quint 1.5, nominal 2, 2.5, 2.67, 4), a doubled hum 0.35% apart
      that beats slowly, every partial a few cents off true, decays from 5.5 s (hum) to 0.8 s, and a clapper tap */
   church: (o, t, p) => { const f = jit(329.6, .01); for (let i = 0; i < p.strokes; i++) { const at = t + i * 2.4, V = .018 * (.9 + Math.random() * .1);
@@ -959,21 +959,21 @@ const BELL = {
       t0 = t + 3.9; }
     const f = jit(1240, .01); for (let i = 0; i < p.strokes; i++) { const at = t0 + Math.floor(i / 2) * 1.15 + (i % 2) * .32, V = .02;
       [[1, .6, 1.6], [2, .3, 1], [2.76, .2, .7], [4.07, .1, .4]].forEach(([m, g, d]) => partial(o, at, f * m, V * g, .003, d, cents())); burst(o, at, 'highpass', 4000, .012, V); } },
-  /* Ironpeak: one deep mine gong, 73.4 Hz with partials 1.52, 2.03, 2.71, 3.39, 4.11 and 5.4 that bloom in after the
+  /* Cold Edge: one deep mine gong, 73.4 Hz with partials 1.52, 2.03, 2.71, 3.39, 4.11 and 5.4 that bloom in after the
      strike (attacks 0.25 to 1.1 s, higher ones later) and hum for up to 7 s, the fundamental sagging 1.5%; a soft
      mallet thump (noise low-passed at 180 Hz) */
   gong: (o, t) => { const f = jit(73.4, .01), V = .03;
     [[1, .6, 7, .005], [1.52, .35, 5.5, .25], [2.03, .3, 4.5, .4], [2.71, .22, 3.5, .6], [3.39, .15, 2.8, .8], [4.11, .1, 2.2, 1], [5.4, .06, 1.6, 1.1]].forEach(([m, g, d, a], i) => {
       const x = partial(o, t, f * m, V * g, a, d, cents()); if (!i) x.frequency.exponentialRampToValueAtTime(f * .985, t + 2.5); }); burst(o, t, 'lowpass', 180, .09, .05); },
-  /* Gloomfen: a hollow wooden knock, knock ... knock (at 0, 0.5 and 1.45 s): a 330 Hz block tone (0.16 s), a 205 Hz
+  /* Mucklefen: a hollow wooden knock, knock ... knock (at 0, 0.5 and 1.45 s): a 330 Hz block tone (0.16 s), a 205 Hz
      cavity under it (0.26 s, the hollow), a faint 760 Hz edge and a narrow 1.4 kHz knuckle click */
   knock: (o, t, p) => { [0, .5, 1.45].slice(0, p.strokes).forEach((dt, i) => { const at = t + dt, V = i === 2 ? .05 : .042;
     partial(o, at, jit(330, .02), V, .002, .16); partial(o, at, jit(205, .02), V * .6, .003, .26); partial(o, at, jit(760, .03), V * .25, .001, .05); burst(o, at, 'bandpass', 1400, .02, V * .9, 6); }); },
-  /* Emberfall: one bronze clang, 196 Hz with bright inharmonic partials (2.32, 3.1, 4.25, 5.6, 6.63, 8.9; 3 s down to
+  /* Smeltham: one bronze clang, 196 Hz with bright inharmonic partials (2.32, 3.1, 4.25, 5.6, 6.63, 8.9; 3 s down to
      0.5 s) and a hard strike (noise high-passed at 3 kHz) */
   clang: (o, t) => { const f = jit(196, .01), V = .028;
     [[1, .4, 3], [2.32, .35, 2.4], [3.1, .25, 1.8], [4.25, .3, 1.4], [5.6, .15, 1], [6.63, .12, .8], [8.9, .08, .5]].forEach(([m, g, d]) => partial(o, t, f * m, V * g, .002, d, cents())); burst(o, t, 'highpass', 3000, .03, .05); },
-  /* Skyreach: high monastery chimes, a five-note run down F6 E6 C6 A5 F5 (Skyreach's Lydian key), one every 0.34 s,
+  /* Highstairs: high monastery chimes, a five-note run down F6 E6 C6 A5 F5 (Highstairs' Lydian key), one every 0.34 s,
      each a small bar chime (partials 2.76, 5.4) ringing about 3 s */
   chimes: (o, t, p) => { [89, 88, 84, 81, 77].slice(0, p.strokes).forEach((m, i) => { const at = t + i * .34, f = mtof(m) * (1 + (Math.random() - .5) * .004), V = .03;
     [[1, .6, 3.2], [2.76, .2, 1.4], [5.4, .08, .7]].forEach(([k, g, d]) => partial(o, at, f * k, V * g, .002, d, cents())); }); },
@@ -1007,7 +1007,7 @@ const ambWatch = () => { if (!ambLoop) ambLoop = setInterval(() => { if (ctx && 
 /* ---------- The opening's sounds (owner, 28 Nov 2026: the opening redone as a living scene, js/intro.js) ----------
    The noon bell is the story's own sound, so it plays on the effects bus (Effects volume and Mute, never hushed) with
    the effects reverb: the same cast bell as the hour bells (BELL above), a few strokes, about twice as present as an
-   hour bell heard from the Home page. The knock at the lodging door is the same wooden knock as Gloomfen's. Both are
+   hour bell heard from the Home page. The knock at the lodging door is the same wooden knock as Mucklefen's. Both are
    quiet in a simulation or forecast, while hidden, before the first click and with effects off. */
 const storyOk = () => { const s = S(); return !!(ctx && ctx.state === 'running' && s.sfx && !s.muted && !quiet() && !(typeof document !== 'undefined' && document.hidden)); };
 DQ.storyBell = (kind = 'church', strokes = 3, k = 2.4) => { if (!storyOk() || !BELL[kind]) return null; const plan = Object.assign(DQ.bellPlan('willowbrook', 12), { kind, strokes });

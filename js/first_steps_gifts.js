@@ -1,6 +1,6 @@
 /* Idlewick: what First Steps leaves you with (owner, 4 Dec 2026: "First Steps fork rewards"). The two routes already
    teach two different jobs; each now ends with something kept. Mabel's kitchen route: her apron (Cooking XP +5%) and
-   her fish stew (a hidden recipe: three cooked shrimp in one bowl). Wren's timber route: her hand axe (Woodcutting 5%
+   her fish stew (a hidden recipe: three cooked shrimp in one bowl). Peg's timber route: her hand axe (Woodcutting 5%
    faster). Both are shown in full on the choice. They are things kept (S.fork), not pack items, so they cannot be sold
    or lost. From Mossbarrow the one you did not choose is offered in Decisions waiting for 2,500 coins; Not now leaves it on
    Mossbarrow's Rare wares shelf until you buy it (owner, 22 Dec 2026; js/kept_offers.js), and a hero who once said No
@@ -11,7 +11,7 @@ const Q = window.DQ, D = Q.data, UI = Q.ui || (Q.ui = {}), S = () => Q.S, { esc 
 D.FORK_GIFTS = {
   kitchen: { id: 'apron', art: 'mabels_apron', name: 'Mabel’s apron', giver: 'Mabel the Cook', skill: 'cooking', xp: .05, recipe: 'mabels_stew',
     text: 'Cooking XP +5%', also: 'Mabel’s fish stew recipe', line: 'It has been washed so often the stripes are a rumour.' },
-  timber: { id: 'axe', art: 'wrens_hand_axe', name: 'Wren’s hand axe', giver: 'Elder Wren', skill: 'woodcutting', speed: .05,
+  timber: { id: 'axe', art: 'wrens_hand_axe', name: 'Peg’s hand axe', giver: 'Elder Peg', skill: 'woodcutting', speed: .05,
     text: 'Woodcutting 5% faster', line: 'Small, old and sharper than it has any right to be.' }
 };
 D.FORK_PRICE = 2500; D.FORK_TOWN = 'mossbarrow';

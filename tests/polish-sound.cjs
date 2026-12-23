@@ -37,13 +37,13 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* ---- town bells ---- */
     const cross = (from, to) => p.evaluate(([from, to]) => { DQ.townTimeOverride = from; DQ.bellTick(); DQ.townTimeOverride = to; return DQ.bellTick(); }, [from, to]);
     const plans = await p.evaluate(() => ({ w0: DQ.bellPlan('willowbrook', 0), w12: DQ.bellPlan('willowbrook', 12.5), w13: DQ.bellPlan('willowbrook', 13), w23: DQ.bellPlan('willowbrook', 23.99), salt: DQ.bellPlan('saltmere', 3), kinds: Object.keys(DQ.data.TOWN_BELLS.towns).map(t => DQ.bellPlan(t, 9).kind), towns: Object.keys(DQ.data.TOWN) }));
-    assert.deepEqual([plans.w0.strokes, plans.w12.strokes, plans.w13.strokes, plans.w23.strokes], [12, 12, 1, 11], 'Willowbrook counts the hour, twelve at most');
+    assert.deepEqual([plans.w0.strokes, plans.w12.strokes, plans.w13.strokes, plans.w23.strokes], [12, 12, 1, 11], 'Withy Green counts the hour, twelve at most');
     assert.ok(plans.salt.horn && plans.salt.strokes === 3 && plans.salt.kind === 'harbour', 'Saltmere: the foghorn, then the harbour bell');
     assert.deepEqual(plans.kinds, ['church', 'farm', 'harbour', 'gong', 'knock', 'clang', 'chimes', 'cracked'], 'every town its own bell');
     for (const t of plans.towns) assert.ok(await p.evaluate(t => !!DQ.data.TOWN_BELLS.towns[t], t), t + ' has a bell');
     await p.evaluate(() => { DQ.ui.view = null; DQ.go('overview'); });
     let d = await diff(() => { DQ.townTimeOverride = 14.99; DQ.bellTick(); DQ.townTimeOverride = 15; DQ.__bell = DQ.bellTick(); });
-    assert.deepEqual(only(d, 'bell'), { 'bell:willowbrook': 1 }, 'Willowbrook rings on the hour on Home: ' + JSON.stringify(d));
+    assert.deepEqual(only(d, 'bell'), { 'bell:willowbrook': 1 }, 'Withy Green rings on the hour on Home: ' + JSON.stringify(d));
     assert.equal(await p.evaluate(() => DQ.__bell.strokes), 3, 'three strokes at three o\'clock');
     assert.equal(await cross(15.5, 15.5), null, 'no bell within the hour');
     assert.equal(await cross(14.99, 15.01), null, 'never twice for the same hour');
@@ -54,7 +54,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     let plan = await cross(18.99, 19); assert.ok(plan && plan.town === 'willowbrook' && plan.strokes === 7, 'the Town pages hear it: ' + JSON.stringify(plan));
     await p.evaluate(() => { DQ.S.town = 'saltmere'; DQ.go('overview'); });
     plan = await cross(19.99, 20); assert.ok(plan && plan.kind === 'harbour' && plan.horn, 'Saltmere sounds its foghorn and harbour bell');
-    await p.evaluate(() => { DQ.S.town = 'ironpeak'; }); plan = await cross(20.99, 21); assert.equal(plan && plan.kind, 'gong', 'Ironpeak a deep gong');
+    await p.evaluate(() => { DQ.S.town = 'ironpeak'; }); plan = await cross(20.99, 21); assert.equal(plan && plan.kind, 'gong', 'Cold Edge a deep gong');
     await p.evaluate(() => { DQ.S.town = 'willowbrook'; });
     /* the switches */
     for (const [label, off, on] of [['Always daytime', 's.townTime = "day"', 's.townTime = "clock"'], ['Mute', 'DQ.setMuted(true)', 'DQ.setMuted(false)'], ['Room filter', 's.snd.room = false', 's.snd.room = true'], ['Nature ambience', 's.ambience = false', 's.ambience = true'],

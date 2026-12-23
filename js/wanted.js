@@ -23,8 +23,8 @@ const LINES = [
 /* his story, a piece for each region whose warrants you start serving (the Bell Raids; notes in js/folk.js) */
 const BEATS = [
   'I grew up round here. Don’t ask which house. It isn’t there any more.',
-  'Is the rope from the noon bell still on Wren’s desk? Good. Somebody should keep it.',
-  'Harrow. That’s my name. The Harrows rang the bell in Willowbrook. Don’t tell Wren yet.',
+  'Is the rope from the noon bell still on Peg’s desk? Good. Somebody should keep it.',
+  'Harrow. That’s my name. The Harrows rang the bell in Withy Green. Don’t tell Peg yet.',
   'They didn’t just take the bells. They came with carts and hired swords, town after town, and the towns fought. People call it the Bell Raids now, like it was weather.',
   'My mother and father held the belfry door. They didn’t come down.',
   'I was under the floor, in the bell pit. I heard their captain laugh. I’d know it anywhere.',

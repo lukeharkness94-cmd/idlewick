@@ -1,7 +1,7 @@
 /* Idlewick: adventures and rare discoveries.
    Discoveries are rare, once-per-save moments in ordinary play (a map in the bark, a lantern in the ore). Three of them
    open a handcrafted adventure: a short chain of ordinary quests that crosses skills and regions and ends with an
-   artefact. Each artefact can be displayed in Willowbrook as a village project with a visible change and a small
+   artefact. Each artefact can be displayed in Withy Green as a village project with a visible change and a small
    lasting benefit. Everything reuses the existing quest, journey, project, notification and save systems. */
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, { esc, fmt } = DQ;
@@ -29,7 +29,7 @@ D.DISCOVERIES = {
   ashen_anvil: { name: 'The ashen anvil', place: 'emberfall', text: 'Your pick strikes iron under a drift of warm ash: a dwarven anvil, older than the citadel, its face still glowing faintly. The runes on its horn ask to be fed fire.', when: (ev) => ev === 'mine' && T() === 'emberfall', rate: 1 / 400, pity: 800,
     choices: [
       { id: 'quench', label: 'Feed an ember core to the anvil', needItem: 'ember_core', text: 'The core sinks into the iron with a sigh. For a moment the anvil rings by itself, and you understand the old smiths a little better.', reward: { xp: { smithing: 6000, mining: 2000 } } },
-      { id: 'citadel', label: 'Leave it to the citadel smiths', text: 'Magmasmith Kael’s apprentices haul it away on rollers and pay you handsomely for the find.', reward: { coins: 1500 } }
+      { id: 'citadel', label: 'Leave it to the citadel smiths', text: 'Dob the smith’s apprentices haul it away on rollers and pay you handsomely for the find.', reward: { coins: 1500 } }
     ] },
   lost_traveller: { name: 'A lost traveller', place: 'saltmere', text: 'A soaked traveller is sitting on the jetty, hopelessly lost and very hungry.', when: (ev) => ev === 'catch' && T() === 'saltmere', rate: 1 / 700, pity: 1500,
     choices: [
@@ -50,12 +50,12 @@ const total = () => Object.keys(D.DISCOVERIES).length;
 const Q = (id, town, name, giver, req, secret, blurb, obj, reward, chain, stage) => ({ id, town, name, giver, adv: 1, req, secret, blurb, obj, reward, adventure: chain, stage });
 const ADVENTURES = {
   mill: { name: 'The Miller’s Map', stages: 3 },
-  lantern: { name: 'The Lantern Under Ironpeak', stages: 3 },
+  lantern: { name: 'The Lantern Under Cold Edge', stages: 3 },
   star: { name: 'The Fallen Star', stages: 3 }
 };
 D.ADVENTURES = ADVENTURES;
 [
-  Q('am_map', 'willowbrook', 'A Map in the Bark', 'Elder Wren', null, 'weathered_map', 'The old Bramble Mill’s on your map, pet. Nobody’s been since the miller vanished. Cut oak for its door, pack shrimp for the road, and ask Bramble. She knew him best.',
+  Q('am_map', 'willowbrook', 'A Map in the Bark', 'Elder Peg', null, 'weathered_map', 'The old Bramble Mill’s on your map, pet. Nobody’s been since the miller vanished. Cut oak for its door, pack shrimp for the road, and ask Bramble. She knew him best.',
     [{ ev: 'chop', key: 'oak', n: 15, label: 'Chop 15 oak logs for the mill door' }, { ev: 'deliver', key: 'shrimp', n: 8, label: 'Pack 8 cooked shrimp for the road' }], { xp: { woodcutting: 400, cooking: 200 }, coins: 120 }, 'mill', 1),
   Q('am_mill', 'mossbarrow', 'The Bramble Mill', 'Granny Bramble', 'am_map', 'weathered_map', 'Scarecrows are walking round the mill at night, dear. They were meant to scare birds, not neighbours. Clear them off, would you? I’d like to see the old place again.',
     [{ ev: 'guide', key: 'scarecrow', n: 1, label: 'Study the scarecrow in your field guide' }, { ev: 'kill', key: 'scarecrow', n: 8, label: 'Drive off 8 scarecrows at the mill' }], { xp: { melee: 1000 }, coins: 250 }, 'mill', 2),
@@ -79,7 +79,7 @@ D.ADVENTURES = ADVENTURES;
 
 /* ---------- The Silent Bells (Hero 18–28): the midgame story ----------
    Not a secret: it begins in Mossbarrow at Hero 18 and crosses to Saltmere. Recurring faces (Granny Bramble from the
-   Miller's Map, Harbourmaster Ilsa, Sergeant Orrin from Willowbrook), one mystery (who is buying up the realm's bells?)
+   Miller's Map, Harbourmaster Ilsa, Sergeant Orrin from Withy Green), one mystery (who is buying up the realm's bells?)
    and one lasting decision (the smugglers' ledger) that changes later dialogue, a quest-giver and the reward. It also
    remembers earlier choices: the goblin satchel, the lost traveller, and whether you finished the Miller's Map. */
 ADVENTURES.bells = { name: 'The Silent Bells', stages: 6 };
@@ -139,7 +139,7 @@ vary('bl_tide', {
   thanks: () => DQ.choiceOf('bl_ledger') === 'silt' ? 'There’s Mossbarrow’s bell, with my compliments. I’ll return the others, for a small handling fee. I said I was on your side, not retired.' : 'The bells are safe and the wardens are taking them home. Take this greathelm. You stood with the harbour; the harbour stands you a helmet.'
 });
 vary('bl_ring', {
-  thanks: () => `Listen to that, dear. The bell’s ringing and every dog in the valley is joining in. One more thing: the ledger names a buyer in Ironpeak, a pale stranger who paid in voidstone and signed with a faceless crown.${DQ.choiceOf('bl_ledger') === 'silt' ? ' Mother Silt says the buyer paid her in voidstone too, and she’s only ever seen that up the mountain.' : ' Ilsa sent the page to Captain Hrod. He’s expecting you.'}`
+  thanks: () => `Listen to that, dear. The bell’s ringing and every dog in the valley is joining in. One more thing: the ledger names a buyer in Cold Edge, a pale stranger who paid in voidstone and signed with a faceless crown.${DQ.choiceOf('bl_ledger') === 'silt' ? ' Mother Silt says the buyer paid her in voidstone too, and she’s only ever seen that up the mountain.' : ' Ilsa sent the page to Captain Hrod. He’s expecting you.'}`
 });
 /* earlier choices echo later */
 vary('chiefs_end', {
@@ -165,14 +165,14 @@ const lateThanks = {
   king_of_the_wood: () => 'Never thought I’d see those tusks this close. The woods will be quieter. Give me a minute. Then we’ll find somewhere to sit.',
   frostmaw_hunt: () => 'The pass is open and the carts are moving.',
   witchs_bane: () => 'The graves are staying shut. I’ve checked twice.',
-  wyrm_slayer: () => `The wardens are coming home, and we can mend roofs without guessing which one burns next.${DQ.choiceOf('ashen_anvil') === 'quench' ? ' That old anvil rang as the wyrm fell. Kael swears he wasn’t touching it.' : DQ.choiceOf('ashen_anvil') === 'citadel' ? ' Kael’s apprentices are fitting a new banner with its scales. Your name’s on it.' : ''}`,
+  wyrm_slayer: () => `The wardens are coming home, and we can mend roofs without guessing which one burns next.${DQ.choiceOf('ashen_anvil') === 'quench' ? ' That old anvil rang as the wyrm fell. Dob swears he wasn’t touching it.' : DQ.choiceOf('ashen_anvil') === 'citadel' ? ' Dob’s apprentices are fitting a new banner with its scales. Your name’s on it.' : ''}`,
   storm_breaker: () => 'The bridges hold and the monks can cross again.',
   crownfall: () => 'The King is gone. There is light in the throne room again. I had forgotten the windows.'
 };
 for (const [id, f] of Object.entries(lateThanks)) vary(id, { thanks: () => [f(), DQ.questClue(D.QM[id])].filter(Boolean).join(' ') });
 /* Hrod got Ilsa's page (bl_ring) */
 { const t0 = D.QM.trollbane && D.QM.trollbane.blurb; if (t0) vary('trollbane', { blurb: () => `${rung() && DQ.choiceOf('bl_ledger') !== 'silt' ? 'Ilsa’s page came up with the post: a pale buyer, paying in voidstone. Carts first, then we talk. ' : ''}${t0}` }); }
-/* the anvil remembers: Kael pays the citadel path, the quenched anvil forges cores */
+/* the anvil remembers: Dob pays the citadel path, the quenched anvil forges cores */
 vary('wyrm_slayer', { reward: (() => { const base = D.QM.wyrm_slayer && JSON.parse(JSON.stringify(D.QM.wyrm_slayer.reward || {})); return () => { const r = JSON.parse(JSON.stringify(base || {})); if (DQ.choiceOf('ashen_anvil') === 'quench') r.items = Object.assign({}, r.items, { ember_core: 3 }); else if (DQ.choiceOf('ashen_anvil') === 'citadel') r.coins = (r.coins || 0) + 15000; return r; }; })() });
 /* claiming a quest that asks for a decision */
 const claimDecide0 = DQ.claimQuest;
@@ -214,12 +214,12 @@ DQ.questHidden = q => !!q.secret && !DQ.discovered(q.secret);
 Object.assign(D.PROJECTS, {
   bell: { town: 'willowbrook', relic: 'millers_bell', name: 'Hang the Miller’s Bell', cost: { millers_bell: 1, coins: 100 }, reward: 'Coins you win or find +3%.', story: 'The Miller’s Bell hangs where the noon bell was. It’ll do until ours comes home.', fx: { coin: .03 } },
   lamps: { town: 'willowbrook', relic: 'lamplighter_lens', name: 'Light the village square', cost: { lamplighter_lens: 1, coins: 500 }, reward: 'Gathering is 2% faster.', story: 'Lamps with the lamplighter’s lens keep the square bright long after dusk.', fx: { gather: .02 } },
-  star: { town: 'willowbrook', relic: 'star_heart', name: 'Raise the Star-heart above the well', cost: { star_heart: 1, coins: 2000 }, reward: 'XP +3% in every skill.', story: 'The Star-heart glows over the well. Nobody in Willowbrook has had a bad dream since.', fx: { xpAll: .03 } }
+  star: { town: 'willowbrook', relic: 'star_heart', name: 'Raise the Star-heart above the well', cost: { star_heart: 1, coins: 2000 }, reward: 'XP +3% in every skill.', story: 'The Star-heart glows over the well. Nobody in Withy Green has had a bad dream since.', fx: { xpAll: .03 } }
 });
 Object.assign(D.PROJECT_VOICES, {
-  bell: ['Elder Wren', 'It rang for the harvest once. Now it rings for you.'],
+  bell: ['Elder Peg', 'It rang for the harvest once. Now it rings for you.'],
   lamps: ['Foreman Dunmore', 'He always said a village should never be dark. Rest easy, old friend.'],
-  star: ['Brother Aldous', 'I walked all the way down from Skyreach to see it. It was worth every step.']
+  star: ['Brother Aldous', 'I walked all the way down from Highstairs to see it. It was worth every step.']
 });
 /* a relic project only appears once you hold its artefact (or have already displayed it) */
 const forTown0 = DQ.projectsForTown;

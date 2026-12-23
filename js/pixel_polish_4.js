@@ -1,7 +1,7 @@
 /* Idlewick pixel art: polished batch 4 (docs/creature-polish.md; owner, 5 Dec 2026: direction A, "go for this style on
    every single animal, creature and animated thing"): the people. The quest givers' portraits (js/folk.js), the
    shopkeepers (js/life.js), the townsfolk chibis and the quest givers walking in town (js/town_scene.js A.townFolk) and
-   the opening's cast (Wren and the townsfolk in js/intro.js, the pigeon in js/opening_art.js) are drawn here, with the
+   the opening's cast (Peg and the townsfolk in js/intro.js, the pigeon in js/opening_art.js) are drawn here, with the
    bosses' painter (A.BossPainter) and the polished kit (A.POLISH), and handed back to those files, which keep their
    sizes, frames, cache keys and behaviour.
 

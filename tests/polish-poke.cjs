@@ -186,7 +186,7 @@ const both = async (p, sel, id, key = 'Enter', label) => {
     await p.waitForFunction(() => DQ.pokes.state().towns.length === 1 && document.querySelector('.village-scene .lw-poke[data-poke="wave"]'), null, { timeout: 20000 });
     await both(p, '.village-scene .lw-poke[data-poke="bell"]', 'bell', 'Enter', /^Ring the bell$/);
     await p.waitForTimeout(150); await shot(p, 'town-bell-1440');
-    assert.ok((await answered(p)).sounds.poke_bell_church >= 2, 'Willowbrook\'s own church bell');
+    assert.ok((await answered(p)).sounds.poke_bell_church >= 2, 'Withy Green\'s own church bell');
     await p.waitForTimeout(1500);
     /* a passer-by: by pointer, then the group's one keyboard stop */
     await p.evaluate(() => DQ.pokes.reset()); s0 = await answered(p);

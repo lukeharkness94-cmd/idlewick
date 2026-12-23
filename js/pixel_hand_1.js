@@ -1,7 +1,7 @@
 /* Idlewick pixel art: hand-designed creatures, batch 1 (owner, 28 Nov 2026: "Have a deeper think about a lot of the
    creatures, some of them still look quite simplistic - the bosses and mini bosses look REALLY good - could we put this
    same amount of effort into the thoughts of every creature, monster, beast and character in the game?").
-   Every ordinary creature whose home is Willowbrook or Mossbarrow is drawn here by hand at 32 x 32 with the bosses'
+   Every ordinary creature whose home is Withy Green or Mossbarrow is drawn here by hand at 32 x 32 with the bosses'
    painter (A.BossPainter, js/pixel_bosses.js): materials as five-step ramps (cool shadows, warm lights), sphere-lit
    masses, tubes lit as cylinders, edge light on flat shapes, the selective outline, then the face on top. Each one has
    its own silhouette, body language, material, a face with an expression and one signature detail, in both views:
@@ -101,7 +101,7 @@ const relief = s => { const K = s.K || 1; if (!s || K < 2 || !s.m) return s; con
   return s; };
 const own1 = (id, front, side, o) => own(id, () => relief(front()), () => relief(side()), o);
 
-/* ================= Giant rat (Willowbrook, Lv 3): grew large on mill grain; never stops chewing ================= */
+/* ================= Giant rat (Withy Green, Lv 3): grew large on mill grain; never stops chewing ================= */
 /* a hunched grey-brown rat, flour on its back, a bitten ear, orange incisors and a long ringed pink tail; signature:
    its nibbled wedge of cheese (the Great Cheese Spill), on the ground under its nose. Drawn on the brown rat's own
    proportions at the Giant rat's size (docs/anatomy/mammals.md, rat; owner, 12 Dec 2026): long and low, head and body
@@ -164,7 +164,7 @@ const ratSide = () => { const s = pane(), m = ratMats(s), F = A.FORM;
   return s; };
 own1('rat', ratFront, ratSide);
 
-/* ================= Mudling (Willowbrook, Lv 1): well mud that got up one night; personally offended by boots ========== */
+/* ================= Mudling (Withy Green, Lv 1): well mud that got up one night; personally offended by boots ========== */
 /* a slumped, dripping heap of wet mud with pebbles in it and a reed sprouting from its crown, scowling brows and a sulky
    mouth; signature: the boot it has half swallowed, sole up and toe in the air, sticking out of its side */
 const mudMats = s => ({ mud: mat(s, '#7a5a3a', { hi: .32, gl: .62 }), mudD: mat(s, '#56402c'), wet: mat(s, '#a8805a'), peb: mat(s, '#a09a90'), reed: mat(s, '#7aa04a'),
@@ -209,7 +209,7 @@ const mudSide = () => { const s = pane(), m = mudMats(s);
   return s; };
 own1('mudling', mudFront, mudSide);
 
-/* ================= Goblin (Willowbrook, Lv 5): steals first, plans later; wealth counted in shiny buttons ============ */
+/* ================= Goblin (Withy Green, Lv 5): steals first, plans later; wealth counted in shiny buttons ============ */
 /* a scrawny green chibi in a ragged jerkin, ears out like jug handles (one nicked), a hook nose and a snaggle-toothed
    grin, barefoot with long toes; signature: a row of stolen buttons, none matching, down its front, and a notched knife */
 const BUTTONS = ['#f0c84a', '#d8e0e8', '#e0884a', '#7ac8f0', '#f0e8d0'];
@@ -289,7 +289,7 @@ const gobSide = () => { const s = pane(), m = gobMats(s), F = A.FORM;
   return s; };
 own1('goblin', gobFront, gobSide);
 
-/* ================= Goblin slinger (Willowbrook, Lv 4): aims for the head, hits the knee, counts it anyway ========== */
+/* ================= Goblin slinger (Withy Green, Lv 4): aims for the head, hits the knee, counts it anyway ========== */
 /* a skinny young goblin in a mustard smock with a strap across it, a hen feather stuck in its headband, one eye
    screwed shut and its tongue out in concentration; signature: the loaded sling cocked back for the throw, the pebble in
    its pouch hanging under the hand, and a bulging pouch of gravel on its hip. The throw is a real one (docs/anatomy/
@@ -343,7 +343,7 @@ const slingSide = () => { const s = pane(), m = slingMats(s), F = A.FORM;
   return s; };
 own1('goblin_slinger', slingFront, slingSide);
 
-/* ================= Goblin hexer (Willowbrook, Lv 7): read half a spellbook; green sparks and confident shouting ===== */
+/* ================= Goblin hexer (Withy Green, Lv 7): read half a spellbook; green sparks and confident shouting ===== */
 /* a goblin in a patched violet robe and a stolen striped stocking for a wizard's hat, flopping back with a bobble; its
    mouth wide open mid-shout, one hand thrust out crackling with green sparks; signature: the half of a spellbook it
    owns, held open, the back pages torn away */
@@ -406,7 +406,7 @@ const hexSide = () => { const s = pane(), m = hexMats(s), F = A.FORM;
   return s; };
 own1('goblin_hexer', hexFront, hexSide);
 
-/* ================= Goblin brute (Willowbrook, Lv 10): the biggest goblin in the Thicket, and it knows it ========== */
+/* ================= Goblin brute (Withy Green, Lv 10): the biggest goblin in the Thicket, and it knows it ========== */
 /* the opposite of a chibi: slabs of muscle (two pecs, a belly, arms like hams) with a small head sunk between its
    shoulders, a jutting underbite and two tusks, tiny eyes under one long brow, a half loaf of bread tucked in its rope
    belt; signature: the broken field gate it carries for a club, slats and brace and hinge, "hits like a falling gate" */
@@ -474,7 +474,7 @@ const bruteSide = () => { const s = pane(), m = bruteMats(s);
   return s; };
 own1('goblin_brute', bruteFront, bruteSide);
 
-/* ================= Goblin raider (Willowbrook, Lv 8): one of Grubnash's farm raiders, ranked by the size of its sack == */
+/* ================= Goblin raider (Withy Green, Lv 8): one of Grubnash's farm raiders, ranked by the size of its sack == */
 /* a goblin in a dark cowl with its ears out through slits, a hen's feather stuck up in the hood as a uniform, a sly
    narrow-eyed smirk, a rust-red smock, creeping with a dagger low; signature: the huge lumpy burlap sack of stolen hides
    slung over its shoulder, patched and roped, a brown-and-white calfskin hanging out of the neck */
@@ -535,7 +535,7 @@ const raidSide = () => { const s = pane(), m = raidMats(s), F = A.FORM;
   return s; };
 own1('goblin_raider', raidFront, raidSide);
 
-/* ================= Brambleback (Willowbrook, Lv 2): a hedgerow urchin that roots in the potato rows ============== */
+/* ================= Brambleback (Withy Green, Lv 2): a hedgerow urchin that roots in the potato rows ============== */
 /* a round little hog-nosed creature, all soft brown face and belly, whose back is a tangle of living bramble: arched
    green canes with red thorns; signature: ripe blackberries and one white bramble flower growing among its spines */
 const bramMats = s => ({ fur: mat(s, '#a07a58'), face: mat(s, '#c8a07a'), cane: mat(s, '#5a8a3a', { lo: .42 }), caneD: mat(s, '#3e6a2c'), thorn: mat(s, '#b05a3a'), berry: mat(s, '#4a2a5a', { hi: .45, gl: .75 }), petal: mat(s, '#f4f0e4'), nose: mat(s, '#3a2626') });
@@ -571,7 +571,7 @@ const bramSide = () => { const s = pane(), m = bramMats(s);
   return s; };
 own1('brambleback', bramFront, bramSide);
 
-/* ================= Lantern moth (Willowbrook, Lv 3): a big dusk moth with a lamp for a tail ===================== */
+/* ================= Lantern moth (Withy Green, Lv 3): a big dusk moth with a lamp for a tail ===================== */
 /* dusty gold wings with dark veins and a ringed eye-spot on each, a fluffy cream collar, feathery antennae and two big
    dark eyes; signature: its abdomen glows like a little lantern, ribbed and amber, throwing a pool of light on the
    ground beneath it */
@@ -620,7 +620,7 @@ const mothSide = () => { const s = pane(), m = mothMats(s);
   return s; };
 own1('lanternmoth', mothFront, mothSide, { flies: true });
 
-/* ================= Rilljaw (Willowbrook, Lv 6): a stream newt that has started coming up into the reed ponds ====== */
+/* ================= Rilljaw (Withy Green, Lv 6): a stream newt that has started coming up into the reed ponds ====== */
 /* a long, low, wet teal newt with dark spots and loose skin folds along its flanks, a low wavy orange crest down its
    back and a finned paddle of a tail, frilly orange gills behind its head; signature: its great wide mouth, a whole
    head across, lined with rows of tiny teeth, with a pink shrimp still hanging out of it. Built as a giant salamander
@@ -674,11 +674,11 @@ const rillSide = () => { const s = pane(), m = rillMats(s), F = A.FORM;
   return s; };
 own1('rilljaw', rillFront, rillSide);
 
-/* ================= Tattercap (Willowbrook, Lv 9): a mushroom imp that pulls washing off the lines ================ */
+/* ================= Tattercap (Withy Green, Lv 9): a mushroom imp that pulls washing off the lines ================ */
 /* a stubby cream stalk under a wide red fly-agaric cap, white gills under the brim, the cap's edge torn into tatters
    with a hole through it and round white warts scattered over it; a wicked grin on the stalk under the brim, the
    mushroom's ring hanging round its neck like a collar and its bulb for hips; signature: a wooden clothes peg clipped
-   to the front of its cap's brim (on its left) and a stolen striped sock it runs off with, trailing like a flag (Wren
+   to the front of its cap's brim (on its left) and a stolen striped sock it runs off with, trailing like a flag (Peg
    sews the ones she catches tiny hats). Built on the fly agaric (docs/anatomy/humanoids.md, tattercap): the cap more
    than twice the stalk's width, gills showing under the rim in profile, the ring, the bulbous base; soft stalk limbs. */
 const tatMats = s => ({ cap: mat(s, '#c83a28', { lo: .45, hi: .3, gl: .5 }), capU: mat(s, '#8a2a20'), gill: mat(s, '#ece2cc'), stalk: mat(s, '#ece0c6', { lo: .3 }), ring: mat(s, '#f4ecd8', { lo: .34 }), peg: mat(s, '#d8b07a'), pegD: mat(s, '#8a9098'), sock: mat(s, '#e8e4dc'), sockR: mat(s, '#5a8ac8') });
@@ -740,7 +740,7 @@ const tatSide = () => { const s = pane(), m = tatMats(s);
   return s; };
 own1('tattercap', tatFront, tatSide);
 
-/* ================= Thicket spider (Willowbrook, Lv 6): the size of a dinner plate and twice as pleased to see you == */
+/* ================= Thicket spider (Withy Green, Lv 6): the size of a dinner plate and twice as pleased to see you == */
 /* a leggy olive spider up on tiptoe, legs banded pale at every joint, a round abdomen marked with a cross of pale
    spots, two big glossy eyes among six small ones over a pair of fangs set in a delighted grin; signature: the line of
    its own good silk, the stuff bowstrings are made of, running from its spinnerets. Built as an orb-weaver (docs/anatomy/

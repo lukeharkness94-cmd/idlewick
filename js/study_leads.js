@@ -12,8 +12,8 @@
     },
     {
       id: 'study_torn_sketch', study: 'goblin_counter', name: 'The missing half', giver: 'Sergeant Orrin',
-      blurb: 'That sketch is mine. The other half went through the wash in my coat. Next time you fight a Willowbrook goblin, watch which foot it puts forward to swing.',
-      obj: [{ ev:'kill', key:'goblin', n:1, label:'Watch a Willowbrook goblin in a fight' }],
+      blurb: 'That sketch is mine. The other half went through the wash in my coat. Next time you fight a Withy Green goblin, watch which foot it puts forward to swing.',
+      obj: [{ ev:'kill', key:'goblin', n:1, label:'Watch a Withy Green goblin in a fight' }],
       thanks: 'Left foot first. I had it backwards. Have my bread while I redraw it. I’d sooner miss lunch than teach it wrong.',
       reward: { items: { bread:1 } }
     }

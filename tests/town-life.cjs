@@ -35,7 +35,7 @@ const { chromium } = require('playwright');
     const a0 = await p.evaluate(() => DQ.townLifeLive()[0].animals.map(a => a.x).join(','));
     await p.waitForTimeout(6000);
     const live = await p.evaluate(() => DQ.townLifeLive()[0]);
-    assert.ok(live.animals.length >= 3, 'animals in Willowbrook: ' + live.animals.length);
+    assert.ok(live.animals.length >= 3, 'animals in Withy Green: ' + live.animals.length);
     assert.notEqual(live.animals.map(a => a.x).join(','), a0, 'animals move');
     assert.ok(live.drops > 20 && live.weather === 'rain', 'rain falls: ' + live.drops);
     /* 4 */

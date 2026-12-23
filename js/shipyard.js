@@ -74,7 +74,7 @@
     sails: { name:'Strong sails', effect:'Reach farther cloth markets and the first harbour of the next hull class.' }
   };
   const crew = {
-    lookout: { town:'willowbrook', name:'Willowbrook lookout', cost:100, effect:'Double the chance to discover a recipe on exploration voyages.' },
+    lookout: { town:'willowbrook', name:'Withy Green lookout', cost:100, effect:'Double the chance to discover a recipe on exploration voyages.' },
     broker: { town:'saltmere', name:'Saltmere broker', cost:150, effect:'Earn one extra coin per bale sold.' }
   };
   const hull = () => boatFor(Q.S.sailingHull) && Q.have(Q.S.sailingHull) ? boatFor(Q.S.sailingHull) : D.BOATS.find(b => b[2] === Q.boatTier());

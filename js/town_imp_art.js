@@ -1,7 +1,7 @@
 /* Idlewick: the town improvements in the town scene (owner, 21 Dec 2026: "Dress what's there"; rules in
    js/town_improve.js). js/town_scene.js calls these while it paints a town whose extras.imp lists what is built:
    ground(K, P, imp) lays fresh paving on the town's streets (the plan's long clear bands, never over lava or water) or
-   new planks on Gloomfen's boardwalks; place(K, b, X, Y, o, imp) puts flower boxes under a lit home's windows or a
+   new planks on Mucklefen's boardwalks; place(K, b, X, Y, o, imp) puts flower boxes under a lit home's windows or a
    pennant beside them; stand(K, P, imp, sites) adds lamps between the town's own lamps where nothing stands, the
    fountain or well and the market's roof where D.TOWN_IMPROVE.at puts them. Painted with the scene's own kit, so it
    keeps the scene's fine detail. Nothing here is saved and nothing moves in the plan. */
