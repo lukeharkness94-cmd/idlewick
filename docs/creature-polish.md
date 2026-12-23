@@ -1,5 +1,7 @@
 # Creature polish: the roster and the batches (history)
 
+**History.** These drawings were all replaced by hand on 23 Dec 2026 (docs/hand-art.md) and batches 0 to 3, 5 and 6 are deleted.
+
 **History since 23 Dec 2026**: every creature is drawn by hand (`docs/hand-art.md`, `js/hand_*.js`). This page says how the
 polished drawings of 5 to 12 Dec were made and stays for the roster.
 

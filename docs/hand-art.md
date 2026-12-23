@@ -128,5 +128,6 @@ compare every drawing with the one before: the picture must be the same to the p
 
 ## The old drawings
 
-These files hold drawings that have all been redrawn. They are still in `js/` but index.html does not load them, and they
-go once the owner agrees: `pixel_big_beasts.js`, `pixel_big_fronts.js`, `pixel_boss_profiles.js`, `pixel_hand_1.js`, `pixel_items_big_armour.js`, `pixel_items_big_curios.js`, `pixel_items_big_dishes.js`, `pixel_items_big_farm.js`, `pixel_items_big_fish.js`, `pixel_items_big_jewellery.js`, `pixel_items_big_materials.js`, `pixel_items_big_misc.js`, `pixel_items_big_nodes.js`, `pixel_items_big_potions.js`, `pixel_items_big_roasts.js`, `pixel_items_big_tools.js`, `pixel_items_big_weapons.js`, `pixel_items_big_weapons2.js`, `pixel_miniboss_profiles.js`, `pixel_polish_0.js`, `pixel_polish_1.js`, `pixel_polish_2.js`, `pixel_polish_3.js`, `pixel_polish_5.js`, `pixel_polish_6.js`.
+The 25 files the hand drawings replaced (the older big creatures, boss profiles, 64 x 64 item batches and polish batches) and
+the five tests that only read them were deleted on 23 Dec 2026, with the owner's yes. They are in the repository's history
+at 3100a1d if one is ever wanted.

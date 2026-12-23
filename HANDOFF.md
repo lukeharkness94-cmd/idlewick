@@ -33,9 +33,7 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 1. **The programme** (docs/programme-2026-12-22.md): step 3, evidence, is next, then 3b to 13 in the approved order. One
    step at a time; each is reported and waits for the owner.
-2. **Old drawing files**: 25 `js/pixel_*` files are no longer loaded (the list is in docs/hand-art.md). They, and the five
-   tests that only read them (`creature-polish`, `-1`, `-3`, `-5`, `-6`), go once the owner agrees.
-3. **Keep the suite green** (see Known test problems).
+2. **Keep the suite green** (see Known test problems).
 
 ## Known test problems (last seen 23 Dec 2026)
 
