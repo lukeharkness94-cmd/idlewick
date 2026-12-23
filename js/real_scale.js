@@ -79,7 +79,9 @@ const fitScene = sc => {
 };
 /* the companion beside the hero in a work scene (js/touches.js) */
 /* the drawing a beast is shown with (Q.petSprite): its own, else the creature it is drawn as */
-const petArtKey = id => { const p = D.PET && D.PET[id]; return p ? (A.hasCreature && A.hasCreature(p.id) ? p.id : p.mon || p.id) : id; };
+const petArtKey = id => { const p = D.PET && D.PET[id], own = S().pets && S().pets.owned && S().pets.owned[id];
+  if (own && own.evolved && A.hasCreature && A.hasCreature('evolved:' + id)) return 'evolved:' + id; /* fully bonded: with its gift, wherever it stands */
+  return p ? (A.hasCreature && A.hasCreature(p.id) ? p.id : p.mon || p.id) : id; };
 Q.petArtKey = petArtKey;
 const fitPet = sc => { const box = sc.querySelector(':scope > .scene-pet'), img = box && box.querySelector('img'), id = S().pets && S().pets.active; if (!img || !id) return;
   const r = Q.realFit(img, { kind: 'beast', id, heroK: HERO_K, maxPx: Math.min(sceneH(sc), 110), maxW: 120, ground: !box.classList.contains('floats'), art: petArtKey(id) });

@@ -50,7 +50,7 @@ const HERO_K = 3, RUG = { cx: 106, ground: 219, maxH: 92, maxW: 120 };
 /* the part of the top-down town (js/town_scene.js) the window looks onto: homes across the lower street */
 const WINDOW_VIEW = [132, 178];
 /* a beast's own sprite where it has one, else the creature it came from (the same choice as DQ.petSprite) */
-const petArt = id => { const p = D.PET[id]; if (!p || !A.creatureUrl) return null; const k = String(A.hasCreature && A.hasCreature(p.id) ? p.id : p.mon || p.id).replace(/^wild_/, ''); return A.hasCreature && !A.hasCreature(k) ? null : A.creatureUrl(k); };
+const petArt = id => { const p = D.PET[id]; if (!p || !A.creatureUrl) return null; const full = Q.petArtKey && Q.petArtKey(id); if (full && full.startsWith('evolved:')) return A.creatureUrl(full); const k = String(A.hasCreature && A.hasCreature(p.id) ? p.id : p.mon || p.id).replace(/^wild_/, ''); return A.hasCreature && !A.hasCreature(k) ? null : A.creatureUrl(k); };
 
 /* ---------- the paintings (js/hand_rooms_1.js) ----------
    Each is a sheet with two art pixels to a room pixel. It is enlarged once for the scale k the room is shown at, by the

@@ -5,7 +5,8 @@ const S = () => DQ.S, set = UI.set;
 Object.assign(UI, { seed: null, beastTab: 'monsters' });
 const GT = () => S().gameTime || 0;
 const left = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`; };
-const plotArt = (p, st) => { const c = p.crop && D.CROP[p.crop]; return c ? DQ.plantSprite(Math.max(0, st), c.col, 64) : DQ.plantSprite(0, '#000', 64); };
+/* one robin a farm: it keeps to the first empty plot, and the others show the spade by itself */
+const plotArt = (p, st) => { const c = p.crop && D.CROP[p.crop]; return c ? DQ.plantSprite(Math.max(0, st), c.col, 64) : DQ.plantSprite(p === S().farm.plots.find(x => !x.crop) ? 0 : -1, '#000', 64); };
 const plotLabel = (p, st) => { const c = p.crop && D.CROP[p.crop]; return !c ? 'Empty plot: plant a seed' : st === 3 ? `${c.name}: ready to harvest` : `${c.name}: growing, ${Math.floor(DQ.plotPct(p) * 100)}%`; };
 /* what clicking a plot does, said on the plot itself (owner, 26 Nov 2026: "the farm to be clearer as harvesting, planting
    etc in their buttons"). On desktop a click picks the plot and its action waits on the right (owner, 13 Dec 2026: the

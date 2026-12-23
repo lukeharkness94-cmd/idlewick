@@ -31,8 +31,8 @@ const decor0 = A.decorSprite, decorUrl0 = A.decorUrl; if (decor0) {
 const furn0 = A.furnSprite; if (furn0) A.furnSprite = (id, ic) => { const d = pics['furn:' + id]; return d ? at('furn:' + id, d, 64, 64, 16, 16)() : furn0(id, ic); };
 
 /* plots: soil, sprout, young, ready */
-const plant0 = A.plantBigUrl, plantOf = (st, crop) => pics[!crop ? 'plant:empty' : st < 1 ? 'plant:soil' : 'plant:' + crop + ':' + Math.min(3, st | 0)];
-if (plant0) A.plantBigUrl = (st, crop) => { const d = plantOf(st, crop), key = 'plantbig:' + (crop ? Math.max(0, Math.min(3, st | 0)) + ':' + crop : 'empty'); return d ? A.url(key, at(key, d)) : plant0(st, crop); };
+const plant0 = A.plantBigUrl, plantOf = (st, crop) => pics[!crop ? (st < 0 && pics['plant:spade'] ? 'plant:spade' : 'plant:empty') : st < 1 ? 'plant:soil' : 'plant:' + crop + ':' + Math.min(3, st | 0)];
+if (plant0) A.plantBigUrl = (st, crop) => { const d = plantOf(st, crop), key = 'plantbig:' + (crop ? Math.max(0, Math.min(3, st | 0)) + ':' + crop : st < 0 ? 'spade' : 'empty'); return d ? A.url(key, at(key, d)) : plant0(st, crop); };
 
 /* eggs, one each */
 const egg0 = Q.eggUrl; if (egg0) Q.eggUrl = (id, k = 1) => { const d = pics['egg:' + id]; return d ? url('egg:' + id, k, at('egg:' + id, d, 64, 64, 16, 16)) : egg0(id, k); };
