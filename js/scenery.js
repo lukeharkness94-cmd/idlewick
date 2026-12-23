@@ -35,7 +35,7 @@ const lands = {}, places = {}, trees = {}, rooms = {}, fights = {}, glass = {};
 const placeOf = (kind, key) => (A.districtPlace ? A.districtPlace(kind, key) : kind);
 const done = new Map(), KEEP = 3;
 const paint = (town, kind, key, o = {}) => { const place = o.place || (kind === 'farm' || kind === 'sail' ? kind : placeOf(kind, key)), land = lands[town], f = places[place]; if (!land || !f) return null;
-  const id = [town, place, key, o.island || '', o.tier || ''].join('|'); if (done.has(id)) { const g = done.get(id); done.delete(id); done.set(id, g); return g; }
+  const id = [town, place, key, o.island || '', o.tier || '', o.yard ? 'yard' : ''].join('|'); if (done.has(id)) { const g = done.get(id); done.delete(id); done.set(id, g); return g; }
   const s = new Scene(town, o); s.key = key; s.kind = kind; f(s, land, trees[town] || {}); done.set(id, s); while (done.size > KEEP) done.delete(done.keys().next().value); return s; };
 /* part of a painting on a canvas */
 const rgb = new Map(), of = c => { let v = rgb.get(c); if (!v) { const n = parseInt(c.slice(1), 16); v = [n >> 16, n >> 8 & 255, n & 255]; rgb.set(c, v); } return v; };

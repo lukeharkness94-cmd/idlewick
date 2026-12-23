@@ -80,8 +80,8 @@ Q.sceneUrl = (id, k = 2, peek = false) => { const ids = Object.keys(D.PROJECTS |
 /* the part of town where a skill happens, at the hero's scale (towns.js districtFor) */
 const districts = {};
 Q.districtUrl = (town, kind, key, choice) => { if (!A.districtFor) return Q.sceneUrl(town);
-  const o = kind === 'sail' ? { island: choice && !choice.locked && !choice.blackout ? choice.id : null, tier: Q.boatTier ? Q.boatTier() : 0 } : {};
-  const k = [town, kind, key, o.island || '', o.tier || ''].join('|');
+  const o = kind === 'sail' ? { island: choice && !choice.locked && !choice.blackout ? choice.id : null, tier: Q.boatTier ? Q.boatTier() : 0, yard: !!(choice && choice.yard) } : {};
+  const k = [town, kind, key, o.island || '', o.tier || '', o.yard ? 'yard' : ''].join('|');
   if (!districts[k]) { const fk = A.fineK ? A.fineK(3) : 1, t0 = performance.now(); /* fine detail: the district at its 3x display scale */
     const raw = fk > 1 ? A.atScale(fk, () => { const c = A.districtFor(town, kind, key, o); return { big: c }; }) : A.districtFor(town, kind, key, o);
     const c = A.dusk ? A.dusk(raw) : raw; districts[k] = (fk === 1 && A.scale2x ? A.scale2x(c) : c).toDataURL(); if (fk > 1 && A.setLogical) A.setLogical(districts[k], Math.round(c.width / fk), Math.round(c.height / fk));

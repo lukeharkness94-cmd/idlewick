@@ -4,20 +4,23 @@ const DQ = window.DQ, D = DQ.data, { $, $$, ico, esc } = DQ;
 DQ.started = false;
 
 function fireflies(cv) {
-  const tint = '243,213,138';
+  /* sixteen of them, low over the grass, in the scene's own square pixels: each climbs a little as it lights, fades, then
+     is dark for a while and turns up somewhere near (until 23 Dec 2026, 46 soft round glows all over the sky) */
+  const PX = 3, LIT = ['#7d7a3c', '#d9cf6a', '#fff3b0'];
   const cx = cv.getContext('2d'); let w, h; const fit = () => { w = cv.width = innerWidth; h = cv.height = innerHeight; }; fit(); addEventListener('resize', fit);
   /* their own seeded randomness (polish stage 4: life never draws from Math.random, the game's rolls) */
   const hsh = DQ.LIFE ? DQ.LIFE.hash : (a, b) => ((Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1 + 1) % 1; let born = 0;
-  const fl = Array.from({ length: 46 }, (_, i) => ({ x: hsh(201, i), y: hsh(202, i), r: .6 + hsh(203, i) * 1.8, p: hsh(204, i) * 6, s: .02 + hsh(205, i) * .05 }));
-  let lastFrame=performance.now();
+  const fl = Array.from({ length: 16 }, (_, i) => ({ x: hsh(201, i), y: .62 + hsh(202, i) * .32, p: hsh(204, i), t: 3.4 + hsh(205, i) * 3.8, n: 0 }));
   /* reduced motion: one still frame of fireflies, no drifting (27 Nov 2026 audit: the loop ignored the setting) */
   const still = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (DQ.S && DQ.S.settings && DQ.S.settings.reduceFx);
   let drawnStill = false;
   const loop = (dt, t) => { /* on the shared animation clock (util.js); returning false ends it */
     if (!cv.isConnected) return false;
     if (still()) { if (drawnStill) return; drawnStill = true; t = 0; } else drawnStill = false;
-    const frames=Math.max(0,Math.min(3,(t-lastFrame)/(1000/60)));lastFrame=t; cx.clearRect(0, 0, w, h);
-    for (const f of fl) { f.x += Math.sin(t / 2400 + f.p) * .0004 * frames; f.y -= f.s * .0006 * frames; if (f.y < -.02) { f.y = 1.02; f.x = hsh(206, born++); } const a = .35 + .65 * Math.abs(Math.sin(t / 900 + f.p)); cx.fillStyle = `rgba(${tint},${a * .85})`; cx.beginPath(); cx.arc(f.x * w, f.y * h, f.r, 0, 6.3); cx.fill(); cx.fillStyle = `rgba(${tint},${a * .12})`; cx.beginPath(); cx.arc(f.x * w, f.y * h, f.r * 6, 0, 6.3); cx.fill(); }
+    cx.clearRect(0, 0, w, h);
+    for (const f of fl) { const u = f.p + t / 1000 / f.t, n = Math.floor(u), k = u - n; if (n !== f.n) { f.n = n; if (!still()) { f.x = (f.x + (hsh(206, born) - .5) * .12 + 1) % 1; f.y = Math.max(.6, Math.min(.95, f.y + (hsh(207, born++) - .5) * .06)); } }
+      if (k > .34 && !still()) continue; /* dark two thirds of the time */ const on = still() ? .17 : k, c = LIT[on < .05 || on > .27 ? 0 : on < .1 || on > .2 ? 1 : 2];
+      const X = Math.round((f.x * w + Math.sin(on * 9 + f.p * 6) * 9) / PX) * PX, Y = Math.round((f.y * h - on * 70) / PX) * PX; cx.fillStyle = c; cx.fillRect(X, Y, PX, PX); }
   };
   DQ.frame.add(loop);
 }

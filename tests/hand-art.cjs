@@ -46,6 +46,8 @@ bad.push(...up); assert(pairs > 240, 'only ' + pairs + ' creatures have two view
 
 /* 6 */
 const S = A.SCENERY; for (const t of Object.keys(D.TOWN)) { if (!S.lands[t]) bad.push('no land for ' + t); for (const i of [0, 1]) if (!S.fights[`${t}:${i}`]) bad.push(`no painting for the fight at ${t}:${i}`); }
+/* and none is a placeholder: a painting uses a good many colours, in every quarter of it */
+for (const id of Object.keys(S.fights)) { const g = S.fight(id), w = g.w, h = g.h, few = []; for (const [qx, qy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = new Set(); for (let y = qy * h / 2; y < (qy + 1) * h / 2; y += 3) for (let x = qx * w / 2; x < (qx + 1) * w / 2; x += 3) c.add(g.d[y * w + x]); if (c.size < 6) few.push(c.size); } if (few.length) bad.push(`the fight at ${id} is not painted (${few.join(', ')} colours in a quarter)`); }
 for (const p of ['wood', 'mine', 'farm', 'fish', 'thieve', 'hunting', 'beastmastery', 'course', 'melee', 'range', 'exploration', 'cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'magic', 'farming', 'study']) if (!S.places[p]) bad.push('no painted place for ' + p);
 
 assert(looked > 200, 'only ' + looked + ' creatures could be looked at'); assert(n > 1500, 'only ' + n + ' pictures were found to check');

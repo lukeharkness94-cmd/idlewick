@@ -272,7 +272,7 @@
       const p = L.p, f = fittedOf(id, L.i);
       return `<button type="button" class="ys-hit ${sel === L.i ? 'on' : ''}" data-do="yardpart" data-a="${L.i}" aria-pressed="${sel === L.i}" aria-label="${Q.esc(`${p.name}: ${f} of ${p.count} fitted`)}"
         style="left:${(bx.x * 100).toFixed(2)}%;top:${(bx.y * 100).toFixed(2)}%;width:${(bx.w * 100).toFixed(2)}%;height:${(bx.h * 100).toFixed(2)}%"><span>${Q.esc(p.name)}</span></button>`; }).join('');
-    const land = Q.districtUrl ? Q.districtUrl('saltmere', 'sail', 'sailing') : '';
+    const land = Q.districtUrl ? Q.districtUrl('saltmere', 'sail', 'sailing', { yard: true }) : '' /* the harbour with its derrick and its own boat left out */;
     return `<div class="yard-slip ${land ? 'harbour' : ''}" ${b ? 'data-build="1"' : ''}${land ? ` style="--harbour:url('${land}')"` : ''}><div class="ys-pic" style="width:${W}px;height:${H}px">${img(cradle.toDataURL(), 'ys-cradle')}${img(shadowUrl.get(skey), 'ys-shadow')}${pics}${b ? '' : hits}</div></div>`;
   }
   /* the parts card (owner, 21 Dec 2026, polish sweep: "Harbour + checklist"): every part listed at once with its

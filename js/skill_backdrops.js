@@ -226,11 +226,12 @@ A.districtSide = (town, kind, key, side, o = {}) => { const left = side < 0, k =
 A.DISTRICT_SIDES = SIDES;
 
 /* the pair for a district picture, painted the first time it is on the page */
+const optOf = s => s[1] === 'sail' ? { island: s[3] || null, tier: s[4] } : {};
 const specOf = {}, sides = {}, du0 = Q.districtUrl;
-Q.districtUrl = (town, kind, key, choice) => { const url = du0(town, kind, key, choice); if (!specOf[url]) specOf[url] = [town, kind, key]; return url; };
-/* the farm and the slipway are never shown wider than themselves; two dozen pairs are kept, the oldest dropped */
-Q.districtSides = url => { const s = specOf[url]; if (!s || s[1] === 'farm' || s[1] === 'sail' || (A.fineK && A.fineK(3) < 2)) return null; const k = s.join('|'), all = Object.keys(sides); if (!sides[k] && all.length >= 24) delete sides[all[0]]; return sides[k] || (sides[k] = [-1, 1].map(d => A.districtSide(s[0], s[1], s[2], d).toDataURL())); };
-const tops = {}, topOf = url => { const s = specOf[url]; if (!s || !A.sceneTop) return null; const k = s.join('|'); return k in tops ? tops[k] : (tops[k] = A.sceneTop(s[0], s[1], s[2])); }; /* the frame above the painting (js/scenery.js) */
+Q.districtUrl = (town, kind, key, choice) => { const url = du0(town, kind, key, choice); if (!specOf[url]) specOf[url] = kind === 'sail' ? [town, kind, key, choice && !choice.locked && !choice.blackout ? choice.id : '', Q.boatTier ? Q.boatTier() : 0] : [town, kind, key]; return url; }; /* a harbour also says which island and which boat */
+/* the farm is never shown wider than itself; two dozen pairs are kept, the oldest dropped */
+Q.districtSides = url => { const s = specOf[url]; if (!s || s[1] === 'farm' || (A.fineK && A.fineK(3) < 2)) return null; const k = s.join('|'), all = Object.keys(sides); if (!sides[k] && all.length >= 24) delete sides[all[0]]; return sides[k] || (sides[k] = [-1, 1].map(d => A.districtSide(s[0], s[1], s[2], d, optOf(s)).toDataURL())); };
+const tops = {}, topOf = url => { const s = specOf[url]; if (!s || !A.sceneTop) return null; const k = s.join('|'); return k in tops ? tops[k] : (tops[k] = A.sceneTop(s[0], s[1], s[2], optOf(s))); }; /* the frame above the painting (js/scenery.js) */
 const dress = sc => { const m = /url\(["']?([^"')]+)/.exec(sc.style.getPropertyValue('--landscape')); if (!m || sc._sides === m[1] ) return; const p = Q.districtSides(m[1]); if (!p) return; sc._sides = m[1]; sc.style.setProperty('--land-l', `url("${p[0]}")`); sc.style.setProperty('--land-r', `url("${p[1]}")`); const t = topOf(m[1]); if (t) sc.style.setProperty('--land-t', `url("${t}")`); else sc.style.removeProperty('--land-t'); };
 if (typeof MutationObserver === 'function') new MutationObserver(ms => { if (ms.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.classList.contains('activity-scene') || n.getElementsByClassName('activity-scene').length)))) for (const sc of document.getElementsByClassName('activity-scene')) dress(sc); }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
 })();

@@ -116,16 +116,17 @@ const { chromium } = require('playwright');
     await p.evaluate(() => { DQ.paused = false; DQ.stopAct(true); });
 
     /* (3c) the work districts, workplaces and the farm (batch DISTRICTS, 5 Dec 2026): every district kind in every town
-       style is drawn at the 3x it is shown at (720 x 300, 240 x 100 logical) with real fine detail (fineness > 0.2: grass
-       blades, mortar and plank seams, slopes at the fine pixel), the page workplaces at their 4x, the work scene's marks,
+       style is drawn at the 3x it is shown at (720 x 300, 240 x 100 logical) with real fine detail (fineness > 0.1; it was
+       0.2 while grass blades and mortar filled every surface, and since 23 Dec 2026 they are painted by hand in flat planes
+       with the detail at the edges, 0.15 to 0.3; a picture enlarged from blocks is 0), the page workplaces at their 4x, the work scene's marks,
        life and weather layers at 3x (one art pixel per design px), and the farm's crops at 3x */
     const dist = await p.evaluate(async () => { const Q = DQ, A = Q.pixelArt, load = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; });
       const fin = async (u, k) => { const i = await load(u), c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); return { nat: [c.width, c.height], logical: A.natOf(i), f: +A.fineness(c, k).toFixed(2) }; };
       const towns = ['willowbrook', 'mossbarrow', 'saltmere', 'ironpeak', 'gloomfen', 'emberfall', 'skyreach', 'hollow'];
       const kinds = [['wood', 'woodcutting'], ['mine', 'mining'], ['fish', 'fishing'], ['sail', 'sailing'], ['thieve', 'thieving'], ['train', 'hunting'], ['course', 'athletics'], ['farm', 'farming'], ['recipe', 'cooking'], ['recipe', 'smithing'], ['recipe', 'carpentry'], ['recipe', 'magic'], ['recipe', 'crafting']];
       const out = { rows: [], bad: [] }; for (const [kd, key] of kinds) for (const t of towns) { const r = await fin(Q.districtUrl(t, kd, key, null), 3); out.rows.push(r);
-        if (r.f <= .2 || r.nat[0] !== 720 || r.nat[1] !== 300 || r.logical[0] !== 240 || r.logical[1] !== 100) out.bad.push([t, kd, key, r]); }
-      out.backdrops = []; for (const k of Q.backdropKeys().filter(k => k.startsWith('skill:'))) { const r = await fin(Q.backdropUrl(k), A.fineK(4)); if (r.f <= .2) out.bad.push([k, r]); out.backdrops.push(k); }
+        if (r.f <= .1 || r.nat[0] !== 720 || r.nat[1] !== 300 || r.logical[0] !== 240 || r.logical[1] !== 100) out.bad.push([t, kd, key, r]); }
+      out.backdrops = []; for (const k of Q.backdropKeys().filter(k => k.startsWith('skill:'))) { const r = await fin(Q.backdropUrl(k), A.fineK(4)); if (r.f <= .1) out.bad.push([k, r]); out.backdrops.push(k); }
       return out; });
     assert.ok(dist.rows.length === 104 && dist.backdrops.length >= 17, 'every district kind in every town and every workplace checked ' + dist.rows.length + '/' + dist.backdrops.length);
     assert.deepEqual(dist.bad, [], 'every district at 720 x 300 (240 x 100 logical) and every one, and every workplace, drawn at the fine detail');

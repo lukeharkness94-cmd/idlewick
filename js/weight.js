@@ -39,25 +39,23 @@ const hurry = () => { if (!live.size) return; stats.hurried++; for (const e of [
 document.addEventListener('pointerdown', hurry, { capture: true, passive: true });
 document.addEventListener('keydown', e => { if (!e.repeat) hurry(); }, { capture: true, passive: true });
 
-/* ---------- pictures drawn once in code: the glint star and the find light (pixel steps, no smooth gradient) ---------- */
+/* ---------- pictures drawn once in code: the find's surprise strokes and the find light (pixel steps, no smooth gradient) ---------- */
 const sprites = {};
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const glintUrl = col => sprites['g' + col] || (sprites['g' + col] = (() => {
-  /* a four-point pixel star, 7 x 7: a white heart, arms in the band's colour lit towards the top-left */
-  const c = canvas(7, 7), x = c.getContext('2d'), [r, g, b] = rgb(col), lite = `rgb(${Math.min(255, r + 70)},${Math.min(255, g + 70)},${Math.min(255, b + 70)})`;
+  /* three short strokes fanned from the corner of the thing, the way you would ink a surprise, 7 x 7: the middle one longest,
+     none the same (a four-point star until 23 Dec 2026, which is everybody's star) */
+  const c = canvas(7, 7), x = c.getContext('2d'), [r, g, b] = rgb(col), lite = `rgb(${Math.min(255, r + 90)},${Math.min(255, g + 90)},${Math.min(255, b + 90)})`;
   const px = (X, Y, f) => { x.fillStyle = f; x.fillRect(X, Y, 1, 1); };
-  for (const [X, Y] of [[3, 0], [0, 3], [6, 3], [3, 6]]) px(X, Y, col);
-  for (const [X, Y] of [[3, 1], [1, 3], [5, 3], [3, 5]]) px(X, Y, lite);
-  for (const [X, Y] of [[2, 3], [4, 3], [3, 2], [3, 4]]) px(X, Y, '#fff7dc'); px(3, 3, '#ffffff');
+  for (const [X, Y] of [[0, 0], [1, 1], [5, 1], [4, 2], [6, 5]]) px(X, Y, lite); for (const [X, Y] of [[1, 2], [3, 3], [2, 4], [5, 5], [4, 6]]) px(X, Y, col); px(6, 0, '#fff7dc');
   return c.toDataURL(); })());
 const glowUrl = col => sprites['l' + col] || (sprites['l' + col] = (() => {
   /* a light on the ground and in the air where the find was made: a 48 x 32 ellipse in four stepped rings, brightest at
-     its heart, with four sparkle pixels; shown at the scene's own whole-number scale */
+     its heart; shown at the scene's own whole-number scale */
   const c = canvas(48, 32), x = c.getContext('2d'), [r, g, b] = rgb(col);
   [[24, 16, .22], [19, 13, .36], [14, 9, .52], [8, 5, .72]].forEach(([rx, ry, a]) => { x.fillStyle = `rgba(${Math.min(255, r + 60)},${Math.min(255, g + 60)},${Math.min(255, b + 60)},${a})`;
     for (let j = -ry; j < ry; j++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - ((j + .5) * (j + .5)) / (ry * ry)))); if (w > 0) x.fillRect(24 - w, 16 + j, w * 2, 1); } });
-  x.fillStyle = '#fff4d0'; for (const [X, Y] of [[24, 15], [23, 16], [10, 9], [37, 21], [31, 6]]) x.fillRect(X, Y, 1, 1);
   return c.toDataURL(); })());
 const glintVars = () => { const B = D.RARITY || []; const root = document.documentElement.style;
   B.forEach((r, i) => { if (i) root.setProperty('--lw-glint-' + i, `url("${glintUrl(r[2])}")`); });

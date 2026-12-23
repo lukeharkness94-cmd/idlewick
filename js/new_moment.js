@@ -75,7 +75,7 @@ DQ.unlockMoment = (o, action, done) => {
   DQ.hideTip?.(); document.body.appendChild(el);
   const cv = el.querySelector('.um-cv'), x = cv.getContext('2d'), lo = document.createElement('canvas'), lx = lo.getContext('2d'), stage = el.querySelector('.um-stage');
   const goBtn = el.querySelector('.um-go'), laterBtn = el.querySelector('.um-later');
-  /* the particles, all seeded: a burst of sparks from the emblem, confetti from above, twinkles around the emblem */
+  /* the particles, all seeded: a burst of sparks from the emblem, confetti from above, dust around the emblem */
   const PAL = [[255, 214, 110], [255, 246, 208], [cr, cg, cb], [150, 220, 150], [140, 190, 255], [240, 140, 120]];
   const sparks = [...Array(46)].map(() => { const a = rnd() * 6.283, v = 70 + rnd() * 150; return { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, c: PAL[(rnd() * 3) | 0], life: .6 + rnd() * .5 }; });
   const confetti = [...Array(90)].map(() => ({ x: rnd(), at: T.land + rnd() * (T.confetti - .9), vy: 40 + rnd() * 50, sway: 6 + rnd() * 14, ph: rnd() * 6.283, spin: 4 + rnd() * 8, c: PAL[(rnd() * PAL.length) | 0] }));
@@ -105,9 +105,9 @@ DQ.unlockMoment = (o, action, done) => {
       /* the confetti: falling, swaying and flipping (wide, then tall) */
       for (const c of confetti) { const v = t - c.at; if (v < 0) continue; const Y = -4 + c.vy * v, X = c.x * lw + Math.sin(c.ph + v * 3) * c.sway; if (Y > lh + 2) continue;
         const flip = Math.floor((c.ph + v * c.spin) / 1.57) % 2; px(X, Y, c.c, .95, flip ? 2 : 1, flip ? 1 : 2); } }
-    /* twinkles around the emblem once it has landed */
-    if (landed) for (const s of twinkles) { const v = still ? .9 : (Math.sin(t * 3 + s.ph) + 1) / 2; if (v < .6) continue; const X = cx + Math.cos(s.a) * er * 1.7 * s.r, Y = cy + Math.sin(s.a) * er * 1.25 * s.r;
-      px(X, Y, [255, 246, 208], 1); if (v > .85) { px(X - 1, Y, [255, 246, 208], .7, 3, 1); px(X, Y - 1, [255, 246, 208], .7, 1, 3); } }
+    /* dust knocked up by the landing, settling round the emblem */
+    if (landed) for (const s of twinkles) { const v = still ? .5 : ((t * .22 + s.ph) % 1), X = cx + Math.cos(s.a) * er * 1.7 * s.r, Y = cy + Math.sin(s.a) * er * 1.25 * s.r + v * 6;
+      px(X, Y, [232, 212, 154], .8 * (1 - v)); }
     x.imageSmoothingEnabled = false; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(lo, 0, 0, lw * U, lh * U);
     if (!st.sounded && t >= T.land - .05) { st.sounded = true; if (!automated()) try { DQ.sfx && DQ.sfx('unlock_big'); } catch (e) {} }
     if (t >= T.end && !st.over) { st.over = true; el.classList.add('um-over'); (goBtn || laterBtn).focus({ preventScroll: true }); } };

@@ -63,7 +63,7 @@ DQ.chestMoment = (got, done) => {
   const el = document.createElement('div'); el.className = 'modal chest-moment'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Treasure chest opened');
   const counts = got.counts || {}, names = items.map(id => (D.ITEMS[id] ? D.ITEMS[id].name : id) + (counts[id] > 1 ? ` ×${counts[id]}` : ''));
   el.innerHTML = `<canvas class="cm-cv" aria-hidden="true"></canvas><h2 class="cm-title">${got.n > 1 ? `${got.n} treasure chests` : 'Treasure chest'}</h2>
-    <div class="cm-coins" aria-live="off"><b class="cm-n">0</b><span>coins</span></div><div class="cm-finds">${items.map((id, i) => `<span class="cm-find" data-i="${i}" style="--c:${(D.ITEMS[id] || {}).col || '#e6c86a'}">${DQ.esc(names[i])}</span>`).join('')}</div>
+    <div class="cm-coins" aria-live="off"><b class="cm-n">0</b><span>coins</span></div><div class="cm-finds">${items.map((id, i) => `<span class="cm-find" data-i="${i}">${DQ.esc(names[i])}</span>`).join('')}</div>
     <button class="btn primary cm-done" data-ui-act="commit" type="button">Collect</button><p class="cm-hint">Click to skip</p>
     <p class="cm-sr">${DQ.esc(`${DQ.fmt(got.coins || 0)} coins${names.length ? ', ' + names.join(', ') : ''}`)}</p>`;
   const inert = new Map(); for (const c of document.body.children) { inert.set(c, c.inert); c.inert = true; }
@@ -102,10 +102,9 @@ DQ.chestMoment = (got, done) => {
       if (a.coins) { /* a coin turning over: four drawings, by how much of its face shows */ const cs = Math.abs(Math.cos(c.spin + u * 9)); lx.drawImage(a.coins[cs > .8 ? 0 : cs > .5 ? 1 : cs > .2 ? 2 : 3], sn(cx + c.vx * u) - 2, sn(cy - 4 + c.vy * u + 230 * u * u) - 2, 4, 4); continue; }
       const w = Math.abs(Math.cos(c.spin + u * 9)) > .4 ? 3 : 1; lx.fillStyle = '#a8761a'; lx.fillRect(px - (w >> 1), py - 1, w, 3); lx.fillStyle = '#ffd34a'; lx.fillRect(px - (w >> 1), py - 1, w, 2); if (w === 3) { lx.fillStyle = '#fff6c0'; lx.fillRect(px - 1, py - 1, 1, 1); } }
     if (opened && !still && t < p.count[1]) { const k = Math.floor((t - p.burst) / .16); if (k >= 0 && k < 6) sound('coin' + k, 'coin'); }
-    /* glints around the open chest */
-    if (opened) for (const s of sparks) { const v = still ? .5 : (Math.sin(t * 4 + s.ph) + 1) / 2; if (v < .55) continue; const sx = Math.round(cx + Math.cos(s.a) * s.r * .8), sy = Math.round(cy - 6 + Math.sin(s.a) * s.r * .45);
-      lx.fillStyle = '#fff6d0'; if (K > 1) { const r = v > .85 ? 1.5 : .67; lx.fillRect(sx, sy, q * 2, q * 2); lx.fillRect(sx - r, sy + q / 2, 2 * r + 2 * q, q); lx.fillRect(sx + q / 2, sy - r, q, 2 * r + 2 * q); continue; } /* a four-point twinkle, thin on the fine grid */
-      lx.fillRect(sx, sy, 1, 1); if (v > .85) { lx.fillRect(sx - 1, sy, 3, 1); lx.fillRect(sx, sy - 1, 1, 3); } }
+    /* the dust that was in there with it, going up in the light */
+    if (opened) for (const s of sparks) { const up = still ? 4 : (t * 7 + s.ph * 4) % 22, sx = cx + Math.cos(s.a) * s.r * .8 + (still ? 0 : Math.sin(t + s.ph) * 1.5), sy = cy + 4 + Math.sin(s.a) * s.r * .45 - up;
+      lx.fillStyle = up > 16 ? '#a98f5c' : '#e8d49a'; const z = K > 1 ? (s.r > 50 ? q : 2 * q) : 1, f = v => K > 1 ? Math.round(v / q) * q : Math.round(v); lx.fillRect(f(sx), f(sy), z, z); }
     /* the finds: each rises out of the chest and settles in a row below it, at twice its drawing */
     const nw = im => (DQ.pixelArt && DQ.pixelArt.natOf ? DQ.pixelArt.natOf(im)[0] : 0) || im.naturalWidth, iw = im => nw(im) >= 64 ? 64 / U : nw(im) * Math.max(1, Math.round(cw / 2 / nw(im))), /* in chest pixels: a 64 x 64 drawing at one art pixel per screen pixel, a 16 x 16 one at half the chest's width */ size = Math.max(4, Math.round(64 / U)), gap = Math.max(size + Math.round(size / 3), Math.ceil((st.labelW + 10) / U));
     /* as many to a row as fit the screen, rows centred under the chest */
