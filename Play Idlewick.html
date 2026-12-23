@@ -54547,20 +54547,20 @@ A.coverage = () => {
 };
 
 const NAT_ICON = 16, SEL = 'img.pxa, i.ic.pxi';
-const unsized = new Set(), listening = new WeakSet(), stats = { flushes: 0, measured: 0, ms: 0 };
+const listening = new WeakSet(), stats = { flushes: 0, measured: 0, ms: 0 };
 let ro = null;
 const watch = (el, fresh) => { if (!ro) return; if (fresh) ro.unobserve(el); ro.observe(el); };
 const onLoad = el => { if (listening.has(el)) return; listening.add(el); el.addEventListener('load', () => { listening.delete(el); watch(el, true); }, { once: true }); };
 const snapEls = els => {
   const plan = [];
   for (const el of els) {
-    const done = () => { unsized.delete(el); if (ro) ro.unobserve(el); };
+    const done = () => { if (ro) ro.unobserve(el); };
     if (!el.isConnected) { done(); continue; }
     if (el.closest('.combat-d .avatar')) { done(); continue; }
     const lg = el.tagName === 'IMG' && el.naturalWidth && A.logicalOf && A.logicalOf(el.currentSrc || el.src), nat = el.tagName === 'IMG' ? (lg ? lg[0] : el.naturalWidth) : NAT_ICON, natH = el.tagName === 'IMG' ? (lg ? lg[1] : el.naturalHeight) : NAT_ICON;
     if (!nat) { done(); if (el.tagName === 'IMG') { el.dataset.snapWait = 1; onLoad(el); } continue; }
     const pad = el.tagName === 'IMG' && (el.dataset.do || el.getAttribute('role') === 'button') ? getComputedStyle(el) : null, padW = pad ? parseFloat(pad.paddingLeft) + parseFloat(pad.paddingRight) : 0, padH = pad ? parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom) : 0;
-    const w = el.offsetWidth - padW; if (w <= 0) { unsized.add(el); continue; }
+    const w = el.offsetWidth - padW; if (w <= 0) continue;
     done();
     const hh = el.offsetHeight - padH, byH = hh && hh / natH < w / nat, ratio = byH ? hh / natH : w / nat, k = nat >= 64 || byH ? Math.max(1, Math.floor(ratio + .001)) : Math.max(1, Math.round(ratio - .01));
     const want = nat * k; if (Math.abs(w - want) < .5 && el.dataset.snapped) continue;
@@ -54586,7 +54586,7 @@ if (typeof MutationObserver === 'function' && typeof ResizeObserver === 'functio
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   addEventListener('resize', () => { document.querySelectorAll('[data-snapped]').forEach(el => { el.style.removeProperty('width'); el.style.removeProperty('height'); delete el.dataset.snapped; }); all(); });
 }
-Q.snapStats = () => ({ flushes: stats.flushes, measured: stats.measured, ms: Math.round(stats.ms * 10) / 10, unsized: unsized.size });
+Q.snapStats = () => ({ flushes: stats.flushes, measured: stats.measured, ms: Math.round(stats.ms * 10) / 10, unsized: [...document.querySelectorAll(SEL)].filter(el => !el.offsetWidth).length });
 Q.snapPixels = snapAll;
 const fineCreatures = () => { if (!A.FINE || !A.creatureFineUrl) return; const z = Q.zoom || 1;
   for (const im of document.querySelectorAll('#view img[data-cre]')) { const lg = (A.natOf && A.natOf(im)[0]) || 32; if (lg !== 32 || !im.naturalWidth) continue; const k = Math.round(im.getBoundingClientRect().width / z / lg);

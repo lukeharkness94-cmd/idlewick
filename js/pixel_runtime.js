@@ -243,7 +243,7 @@ A.coverage = () => {
    is snapped the moment it gets one; a picture that loads late is observed again when it loads; a resize remeasures
    every sprite. The result is the same as the old full rescan. */
 const NAT_ICON = 16, SEL = 'img.pxa, i.ic.pxi';
-const unsized = new Set(), listening = new WeakSet(), stats = { flushes: 0, measured: 0, ms: 0 };
+const listening = new WeakSet(), stats = { flushes: 0, measured: 0, ms: 0 };
 let ro = null;
 const watch = (el, fresh) => { if (!ro) return; if (fresh) ro.unobserve(el); ro.observe(el); };
 /* a picture still loading (or given a new src) is measured once it has its size */
@@ -251,13 +251,13 @@ const onLoad = el => { if (listening.has(el)) return; listening.add(el); el.addE
 const snapEls = els => {
   const plan = [];
   for (const el of els) {
-    const done = () => { unsized.delete(el); if (ro) ro.unobserve(el); };
+    const done = () => { if (ro) ro.unobserve(el); };
     if (!el.isConnected) { done(); continue; }
     if (el.closest('.combat-d .avatar')) { done(); continue; } /* the fight sizes its fighters to whole multiples in CSS by the stage's height */
     const lg = el.tagName === 'IMG' && el.naturalWidth && A.logicalOf && A.logicalOf(el.currentSrc || el.src), nat = el.tagName === 'IMG' ? (lg ? lg[0] : el.naturalWidth) : NAT_ICON, natH = el.tagName === 'IMG' ? (lg ? lg[1] : el.naturalHeight) : NAT_ICON;
     if (!nat) { done(); if (el.tagName === 'IMG') { el.dataset.snapWait = 1; onLoad(el); } continue; }
     const pad = el.tagName === 'IMG' && (el.dataset.do || el.getAttribute('role') === 'button') ? getComputedStyle(el) : null, padW = pad ? parseFloat(pad.paddingLeft) + parseFloat(pad.paddingRight) : 0, padH = pad ? parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom) : 0;
-    const w = el.offsetWidth - padW; if (w <= 0) { unsized.add(el); continue; } /* stays observed: snapped when it is shown; a picture that is a button keeps its margin inside the frame (6 Dec 2026) */
+    const w = el.offsetWidth - padW; if (w <= 0) continue; /* stays observed: snapped when it is shown (never kept in a list: a hidden picture leaves with its page and is told nothing, so a list held every old page, its scene and all, for good; 23 Dec 2026); a picture that is a button keeps its margin inside the frame (6 Dec 2026) */
     done();
     const hh = el.offsetHeight - padH, byH = hh && hh / natH < w / nat, ratio = byH ? hh / natH : w / nat, k = nat >= 64 || byH ? Math.max(1, Math.floor(ratio + .001)) : Math.max(1, Math.round(ratio - .01));
     const want = nat * k; if (Math.abs(w - want) < .5 && el.dataset.snapped) continue;
@@ -285,7 +285,7 @@ if (typeof MutationObserver === 'function' && typeof ResizeObserver === 'functio
   addEventListener('resize', () => { document.querySelectorAll('[data-snapped]').forEach(el => { el.style.removeProperty('width'); el.style.removeProperty('height'); delete el.dataset.snapped; }); all(); });
 }
 /* for tests and docs/motion-performance.md: batches measured, sprites measured, time spent, sprites waiting to be shown */
-Q.snapStats = () => ({ flushes: stats.flushes, measured: stats.measured, ms: Math.round(stats.ms * 10) / 10, unsized: unsized.size });
+Q.snapStats = () => ({ flushes: stats.flushes, measured: stats.measured, ms: Math.round(stats.ms * 10) / 10, unsized: [...document.querySelectorAll(SEL)].filter(el => !el.offsetWidth).length });
 Q.snapPixels = snapAll;
 /* a creature whose box the stylesheet makes larger than the size it was asked for (the Where to fight portraits: 40 in
    markup, 64 where the column is tall enough) is given the drawing at the detail it is shown at once the page is laid
