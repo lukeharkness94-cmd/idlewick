@@ -5,7 +5,7 @@
      you own bobs off Saltmere, a few birds cross now and then, the sea glints, and the hero on their town blinks. One
      canvas at the map's own size laid between the map and its towns, so the towns, names and pin stay on top and
      clickable.
-   - the shop: each town's keeper behind the counter in the shop's header (a hero-style chibi drawn in code, 64 x 40 at
+   - the shop: each town's keeper behind the counter in the shop's header (drawn by hand, js/hand_places_3.js, 64 x 40 at
      a whole-number scale, placed where it covers nothing and left out where nothing is free), who blinks, polishes a
      mug or glances about, nods when you buy and waves when you sell.
    - quest givers' portraits (Quests, People, the conversation screen, letters): they blink, breathe (shoulders up a
@@ -75,17 +75,16 @@ const sparkOver = (sp, img, x, y) => { const nw = natW(img), K = Math.max(1, Mat
   setStyle(sp, 'left', (img.offsetLeft + (x - 2) * k) + 'px'); setStyle(sp, 'top', (img.offsetTop + (y - 2) * k) + 'px'); };
 
 /* ================= the map ================= */
-const CHIMNEYS = [[-9, -31], [9, -29]]; /* from a town's centre, in map units, above its roof */
+/* what moves is drawn by the hand that drew the map (js/hand_map.js, A.HANDMADE.MAP), two map units to an art pixel;
+   where the smoke comes from and where the boats lie are that drawing's too */
+const mapArt = () => A() && A().HANDMADE && A().HANDMADE.MAP, CHIMNEYS = [[-9, -31], [9, -29]]; /* from a town's centre, in map units, above its roof */
+const chimneysOf = id => (mapArt() && mapArt().chimneys[id]) || CHIMNEYS;
 const towns = () => (D.TOWNS || []).map(t => { const P = Object.entries(D.PROJECTS || {}).filter(([, p]) => p.town === t.id), st = S();
   return { id: t.id, x: t.x, y: t.y, open: !!(DQ.townUnlocked && DQ.townUnlocked(t.id)), done: P.filter(([id]) => st.projects && st.projects[id] && !(st.damaged || {})[id]).length, total: P.length }; });
 const ownedBoats = () => (D.BOATS || []).filter(b => DQ.have && DQ.have(b[0]) > 0).map(b => b[2]);
-const cloudArt = new Map();
-const cloudCanvas = i => { if (cloudArt.has(i)) return cloudArt.get(i); const w = 20 + (i * 7) % 9, h = 7 + (i * 3) % 4, cells = L.cloudCells(i * 3 + 1, w, h), c = document.createElement('canvas'); c.width = w * 5; c.height = h * 5;
-  const x = c.getContext('2d'); x.fillStyle = `rgba(6,14,28,${T.map.cloud.alpha})`; for (const [a, b] of cells) x.fillRect(a * 5, b * 5, 5, 5); cloudArt.set(i, c); return c; };
-const boatCanvas = (col, tilt) => { const k = col + tilt; if (cloudArt.has(k)) return cloudArt.get(k); const c = document.createElement('canvas'); c.width = 25; c.height = 20; const x = c.getContext('2d'), P = (i, j, cc) => { x.fillStyle = cc; x.fillRect(i * 5, j * 5, 5, 5); };
-  P(2, 0, '#efe6cf'); P(2, 1, '#efe6cf'); P(1 + tilt, 1, '#d8cbb0'); P(2, 2, '#5a3a22'); [0, 1, 2, 3, 4].forEach(i => P(i, 2, i === 0 || i === 4 ? '#3a2416' : col)); [1, 2, 3].forEach(i => P(i, 3, '#3a2416')); cloudArt.set(k, c); return c; };
-const birdCanvas = (flap, ltr) => { const k = 'bird' + flap + ltr; if (cloudArt.has(k)) return cloudArt.get(k); const c = document.createElement('canvas'); c.width = 15; c.height = 10; const x = c.getContext('2d'); x.fillStyle = '#1c1a24';
-  const rows = flap ? ['x.x', '.x.'] : ['.x.', 'x.x']; rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === 'x') x.fillRect(i * 5, j * 5, 5, 5); })); cloudArt.set(k, c); return c; };
+const mapPics = new Map();
+const mapPic = (key, draw) => { if (mapPics.has(key)) return mapPics.get(key); const M = mapArt(); if (!M || !UI.mapPicture) return null; const a = UI.mapPicture(draw(M)), c = document.createElement('canvas'); c.width = a.width * 2; c.height = a.height * 2; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(a, 0, 0, c.width, c.height); mapPics.set(key, c); return c; };
+const cloudCanvas = i => mapPic('cloud' + i, M => M.cloud(i)), boatCanvas = (tier, tilt) => mapPic('boat' + tier + tilt, M => M.boat(tier, tilt)), birdCanvas = (flap, ltr) => mapPic('bird' + flap + ltr, M => M.bird(flap, ltr)), smokeCanvas = big => mapPic('smoke' + big, M => M.smoke(big));
 
 const mapPart = svg => {
   const base = svg.querySelector(':scope > image'); if (!base) return null;
@@ -99,77 +98,43 @@ const mapPart = svg => {
   place(); const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null; if (ro) ro.observe(svg);
   const T0 = towns(), plan = L.mapPlan({ towns: T0, boats: ownedBoats(), here: S().town }), cells = UI.mapCells || { sea: [], shore: [] };
   const fog = T0.filter(t => !t.open), sea = L.clearSea(cells.sea, fog), salt = D.TOWN && D.TOWN.saltmere, harbour = salt && plan.boats ? L.nearestSea(L.clearSea(cells.shore, fog), salt.x, salt.y) : null;
-  const chimneys = []; for (const s of plan.smoke) { const t = D.TOWN[s.id]; for (let c = 0; c < s.chimneys; c++) chimneys.push({ x: t.x + CHIMNEYS[c][0], y: t.y + CHIMNEYS[c][1], n: chimneys.length }); }
-  const boatCols = (D.BOATS || []).filter(b => DQ.have && DQ.have(b[0]) > 0).slice(-plan.boats).map(b => b[6] || '#a07a4f');
+  const chimneys = []; for (const s of plan.smoke) { const t = D.TOWN[s.id]; for (let c = 0; c < s.chimneys; c++) { const at = chimneysOf(s.id)[c]; chimneys.push({ x: t.x + at[0], y: t.y + at[1], n: chimneys.length }); } }
+  const boatTiers = ownedBoats().slice(-plan.boats || undefined).slice(0, plan.boats), moor = (mapArt() && mapArt().moor) || [];
   const pin = svg.querySelector('#hero-pin image'), look = S().look, pinBase = pin && pin.getAttribute('href'), pinBlink = pin && DQ.heroBustFrameUrl ? DQ.heroBustFrameUrl(look, 'blink') : null;
   if (pinBlink) preload(pinBlink);
   let rested = false, dirty = [[0, 0, 980, 500]];
   /* only what was drawn last frame is cleared (a few small boxes, not the whole map) */
-  const img = (c, X, Y) => { x.drawImage(c, X, Y); next.push([X - 1, Y - 1, c.width + 2, c.height + 2]); }, box = (X, Y, w, h) => { x.fillRect(X, Y, w, h); next.push([X - 1, Y - 1, w + 2, h + 2]); };
+  const img = (c, X, Y, a = 1) => { if (!c) return; X = Math.round(X / 2) * 2; Y = Math.round(Y / 2) * 2; x.globalAlpha = a; x.drawImage(c, X, Y); x.globalAlpha = 1; next.push([X - 1, Y - 1, c.width + 2, c.height + 2]); }, box = (X, Y, w, h) => { x.fillRect(X, Y, w, h); next.push([X - 1, Y - 1, w + 2, h + 2]); };
   let next = [];
   const draw = (t, still) => {
     for (const r of dirty) x.clearRect(r[0], r[1], r[2], r[3]); next = []; writes++;
-    for (let i = 0; i < T.map.cloud.n; i++) { const c = L.cloudAt(i, still ? 40 + i * 30 : t); img(cloudCanvas(i), Math.round(c.x), c.y); }
+    for (let i = 0; i < T.map.cloud.n; i++) { const c = L.cloudAt(i, still ? 40 + i * 30 : t); img(cloudCanvas(i), c.x, c.y, T.map.cloud.alpha); }
     for (const ch of chimneys) for (let j = 0; j < T.map.smoke.puffs; j++) { const p = L.puff(ch.n, j, still ? 1.2 + j * 1.1 : t); if (p.a <= 0) continue;
-      x.fillStyle = `rgba(222,214,200,${p.a})`; const s = p.cells * 5; box(Math.round(ch.x + p.dx - s / 2), Math.round(ch.y + p.dy - s / 2), s, s); }
-    if (harbour) boatCols.forEach((col, i) => { const b = still ? { dy: 0, tilt: 0 } : L.boatBob(t, i); img(boatCanvas(col, b.tilt), harbour[0] * 5 - 10 + i * 24, harbour[1] * 5 - 14 + b.dy); });
-    if (!still) { for (const g of L.glintsAt(t, sea)) { x.fillStyle = `rgba(220,240,255,${g.a})`; const X = g.i * 5, Y = g.j * 5; box(X + 1, Y + 1, 3, 3); if (g.big) { box(X - 2, Y + 2, 9, 1); box(X + 2, Y - 2, 1, 9); } }
+      const s = smokeCanvas(p.cells > 1); if (s) img(s, ch.x + p.dx - s.width / 2, ch.y + p.dy - s.height / 2, Math.min(1, p.a * 1.2)); }
+    if (harbour) boatTiers.forEach((tier, i) => { const b = still ? { dy: 0, tilt: 0 } : L.boatBob(t, i), at = moor[i] || [harbour[0] * 5 - 10 + i * 24, harbour[1] * 5 - 14]; img(boatCanvas(tier, b.tilt), at[0], at[1] + b.dy * 1.4); });
+    if (!still) { for (const g of L.glintsAt(t, sea)) { x.fillStyle = `rgba(243,231,198,${g.a})`; const X = Math.round(g.i * 2.5) * 2, Y = Math.round(g.j * 2.5) * 2; box(X - 4, Y, 6, 2); if (g.big) { box(X + 2, Y - 2, 6, 2); box(X + 8, Y, 4, 2); } }
       const birds = L.birdsAt(t); if (birds) for (const b of birds) img(birdCanvas(b.flap, b.ltr), b.x, b.y); }
     dirty = next;
     if (pin && pinBlink) { const blink = !still && L.inSlot(L.seedOf('pin'), t, T.map.blink.slot, T.map.blink.dur) >= 0, want = blink ? pinBlink : pinBase; if (pin.getAttribute('href') !== want) { pin.setAttribute('href', want); writes++; } }
   };
-  return { kind: 'map', el: svg, plan, chimneys: chimneys.length, boats: harbour ? boatCols.length : 0,
+  return { kind: 'map', el: svg, plan, chimneys: chimneys.length, boats: harbour ? boatTiers.length : 0,
     tick(t, still) { if (still) { if (!rested) { draw(t, true); rested = true; } return; } rested = false; draw(t, false); },
     dispose() { if (ro) ro.disconnect(); cv.remove(); } };
 };
 
 /* ================= the shopkeeper ================= */
-const GOODS = {
-  loaf: ['#c98a48', (s, x, y, r) => { s.ell(x + 2, y + 3, 2.6, 1.6, r); }], jar: ['#7aa0b8', (s, x, y, r) => { s.rect(x + 1, y + 1, 3, 4, r); s.rect(x + 1, y, 3, 1, A().ramp('#c8a060')); }],
-  pot: ['#a86a3a', (s, x, y, r) => { s.ell(x + 2, y + 3, 2, 2, r); }], sack: ['#c8b080', (s, x, y, r) => { s.rect(x, y + 1, 5, 4, r); s.rect(x + 1, y, 3, 1, r); }],
-  wheat: ['#e0c060', (s, x, y, r) => { for (const i of [0, 2, 4]) s.line(x + i, y, x + 2, y + 4, r); }], fish: ['#8ab0c8', (s, x, y, r) => { s.rect(x, y + 2, 4, 2, r); s.fix(x + 4, y + 1, '#6a90a8'); s.fix(x + 4, y + 4, '#6a90a8'); }],
-  rope: ['#c8a870', (s, x, y, r) => { s.ell(x + 2, y + 3, 2.4, 1.8, r); s.fix(x + 2, y + 3, '#7a5a30'); }], bottle: ['#5aa06a', (s, x, y, r) => { s.rect(x + 1, y + 2, 3, 3, r); s.rect(x + 2, y, 1, 2, r); }],
-  lamp: ['#e8b84a', (s, x, y, r) => { s.rect(x + 1, y + 1, 3, 4, A().ramp('#4a4a52')); s.fix(x + 2, y + 2, '#ffe08a'); s.fix(x + 2, y + 3, '#f0b040'); }], ingot: ['#b8c2cc', (s, x, y, r) => { s.rect(x, y + 3, 5, 2, r); }],
-  pick: ['#8a8a92', (s, x, y, r) => { s.line(x, y + 1, x + 4, y, r); s.line(x + 2, y + 1, x + 2, y + 5, A().ramp('#8a5a30')); }], mush: ['#b84a3a', (s, x, y, r) => { s.ell(x + 2, y + 2, 2.4, 1.4, r); s.rect(x + 2, y + 3, 1, 2, A().ramp('#e8dcc0')); }],
-  ember: ['#e8703a', (s, x, y, r) => { s.rect(x, y + 3, 5, 2, r); s.fix(x + 1, y + 3, '#ffd070'); }], scroll: ['#efe2c4', (s, x, y, r) => { s.rect(x, y + 2, 5, 3, r); s.fix(x, y + 2, '#b89a60'); s.fix(x + 4, y + 4, '#b89a60'); }],
-  crystal: ['#9fd8ff', (s, x, y, r) => { s.poly([[x + 2.5, y], [x + 4.5, y + 3], [x + 2.5, y + 5], [x + .5, y + 3]], r); }], candle: ['#efe2c4', (s, x, y, r) => { s.rect(x + 1, y + 2, 2, 3, r); s.fix(x + 1, y + 1, '#ffd070'); s.fix(x + 2, y + 1, '#f09030'); }],
-  skull: ['#e6dccc', (s, x, y, r) => { s.ell(x + 2, y + 2, 2, 1.8, r); s.rect(x + 1, y + 4, 3, 1, r); s.fix(x + 1, y + 2, '#2a1c1f'); s.fix(x + 3, y + 2, '#2a1c1f'); }]
-};
 const keeperArt = new Map();
-/* a keeper in a frame: 64 x 40, the shelf behind, the keeper, the counter in front with a mug and the shop bell; the
-   frames move only the eyes, the arms, the mug and (a nod) the whole figure.
-   Polished (owner, 5 Dec 2026: direction A, docs/creature-polish.md batch 4): the keeper is the quest givers' people
-   painter (js/pixel_polish_4.js A.PEOPLE.bust, narrower shoulders, arms) with their own face, hair, clothes and apron or
-   hood, drawn at the detail the header shows it at, so one art pixel is one design px; the shelf and the counter are
-   drawn at 1x and carried onto the finer grid with their stairs cut into fine diagonals (A.fineSmooth).
-   k: shown at k times (the header's whole scale). */
+/* a keeper in a frame, 64 x 40: the shelf behind, the keeper, the counter in front with a mug and the shop bell; the frames
+   move the eyes, the arms, the mug and (a nod) the head. Drawn by hand, one keeper a town (js/hand_places_3.js,
+   A.HANDMADE.KEEPERS); without that file the quest givers' painter draws their bust alone. k: shown at k times. */
 const KEEPER_POSE = { idle: {}, blink: { blink: true }, down: { gaze: 'down' }, polish1: { gaze: 'down', arms: 'polish' }, polish2: { gaze: 'down', arms: 'polish2' }, side: { gaze: 'side' }, nod: { blink: true, dy: 1 }, wave1: { arms: 'wave1' }, wave2: { arms: 'wave2' } };
-const keeperLayers = new Map();
-/* the shelf (with what the town is known for) and the counter (the mug unless it is being polished, the bell), at 1x */
-const keeperSet = (town, polishing) => { const key = town + (polishing ? ':p' : ''); if (keeperLayers.has(key)) return keeperLayers.get(key); const P = A(), K = L.keeperOf(town), R = P.R;
-  const back = P.Spr(64, 40), shelf = P.ramp('#7a5236'); back.rect(3, 13, 58, 2, shelf); back.rect(5, 15, 2, 3, shelf); back.rect(57, 15, 2, 3, shelf);
-  K.goods.forEach((g, i) => { const G = GOODS[g] || GOODS.jar, X = [4, 13, 42, 49, 56][i]; G[1](back, X, 7, P.ramp(G[0])); });
-  const front = P.Spr(64, 40), top = P.ramp('#b07a48'), fr = P.ramp('#6a4630');
-  front.rect(0, 27, 64, 2, top); front.rect(1, 29, 62, 11, fr); for (const X of [16, 32, 48]) front.line(X, 30, X, 39, null, fr.lo);
-  if (!polishing) { const mug = P.ramp('#d8d0c0'); front.rect(47, 23, 4, 4, mug); front.rect(51, 24, 1, 2, mug); }
-  const brass = R.gold || P.ramp('#e6b84a'); front.ell(9, 25, 2.2, 1.8, brass); front.rect(7, 26, 5, 1, brass); front.fix(9, 22, brass.lo);
-  const out = { back: P.toCanvas(back), front: P.toCanvas(front) }; keeperLayers.set(key, out); return out; };
-const keeperUrl = (town, frame, k = 1) => { const P = A(); if (!P || !P.hero || !P.PEOPLE) return null; const kk = P.fineK ? P.fineK(k) : 1, key = town + ':' + frame + (kk > 1 ? '@' + kk : '');
+const keeperUrl = (town, frame, k = 1) => { const P = A(); if (!P || !P.toCanvas) return null; const kk = P.fineK ? P.fineK(k) : 1, key = town + ':' + frame + (kk > 1 ? '@' + kk : '');
   if (keeperArt.has(key)) return keeperArt.get(key);
-  const pose = KEEPER_POSE[frame] || {}, polishing = /^polish/.test(pose.arms || ''), set = keeperSet(town, polishing);
-  const look = P.PEOPLE.keeperLook(L.keeperOf(town), P.SKIN, P.HAIR), fig = P.toCanvas(P.PEOPLE.bust(look, { blink: pose.blink, gaze: pose.gaze, arms: pose.arms || 'rest' }, kk, { slope: .6 }));
-  const c = document.createElement('canvas'); c.width = 64 * kk; c.height = 40 * kk; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
-  const fine = set['@' + kk] || (set['@' + kk] = { back: fineFrom(set.back, kk), front: fineFrom(set.front, kk) });
-  x.drawImage(fine.back, 0, 0); x.drawImage(fig, 16 * kk, (pose.dy || 0) * kk - 4 * kk); x.drawImage(fine.front, 0, 0);
-  const u = c.toDataURL(); if (kk > 1 && P.setLogical) P.setLogical(u, 64, 40); keeperArt.set(key, u); preload(u); return u; };
-
-/* a 1x layer carried onto a grid k times finer, its stairs cut into fine diagonals (A.fineSmooth) */
-const fineFrom = (raw, k) => { const P = A(); if (k <= 1) return raw; const w = raw.width, h = raw.height, d = raw.getContext('2d').getImageData(0, 0, w, h).data, W = w * k, H = h * k;
-  let C = new Array(W * H); for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = (((Y / k) | 0) * w + ((X / k) | 0)) * 4; C[Y * W + X] = d[i + 3] ? (d[i] << 16 | d[i + 1] << 8 | d[i + 2]) + 1 : 0; }
-  if (P.fineSmooth) C = P.fineSmooth(C, W, H, k);
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H), o = im.data;
-  for (let i = 0; i < C.length; i++) { const v = C[i]; if (!v) continue; const n = v - 1; o[i * 4] = n >> 16; o[i * 4 + 1] = n >> 8 & 255; o[i * 4 + 2] = n & 255; o[i * 4 + 3] = 255; }
-  x.putImageData(im, 0, 0); return c; };
+  const H = P.HANDMADE, own = H && H.KEEPERS && H.KEEPERS[town]; let u;
+  if (own) u = P.fineUrl('keeper:' + town + ':' + frame, kk, () => H.sprOf(own(frame), 64, 40));
+  else { if (!P.PEOPLE) return null; const pose = KEEPER_POSE[frame] || {}, look = P.PEOPLE.keeperLook(L.keeperOf(town), P.SKIN, P.HAIR), fig = P.toCanvas(P.PEOPLE.bust(look, { blink: pose.blink, gaze: pose.gaze, arms: pose.arms || 'rest' }, kk, { slope: .6 }));
+    const c = document.createElement('canvas'); c.width = 64 * kk; c.height = 40 * kk; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(fig, 16 * kk, (pose.dy || 0) * kk - 4 * kk); u = c.toDataURL(); if (kk > 1 && P.setLogical) P.setLogical(u, 64, 40); }
+  keeperArt.set(key, u); preload(u); return u; };
 let react = null; /* the last purchase or sale: { kind, t0 } */
 const KW = 64, KH = 40;
 const keeperPart = head => {

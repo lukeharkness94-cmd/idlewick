@@ -163,10 +163,11 @@ const status = (cost, lvlNeed) => { if (lvlNeed) return { ok: false, text: Q.ski
   return { ok: false, text: `Need ${more} more ${nm}` }; };
 
 /* ---------- the stage: the anvil large, the piece on it, its two halves to click ---------- */
-const stationUrl = () => { const a = A(); if (ST.sk === 'crafting') return a.url && a.workbenchBig ? a.url('craftbench', () => a.workbenchBig()) : '';
-  return anvilUrl(); };
-const anvilUrl = () => { const a = A(), col = Q.smithMetalCol ? Q.smithMetalCol('anvil') : '#6a6e76', i = ((S().smithGear || {}).anvil || 0);
-  return a.url && a.smithGearBig ? a.url(`forgeanvil:${col}:${i}`, () => a.smithGearBig('anvil', Math.max(0, i - 1), col)) : ''; };
+/* the bench at the scale the page shows it (--fk, css/hearthside.css), and the workshop behind it */
+const fk = () => parseInt(getComputedStyle(document.documentElement).getPropertyValue('--fk'), 10) || 5;
+const stationUrl = () => { const a = A(), at = (key, make) => a.fineUrl ? a.fineUrl(key, a.fineK ? a.fineK(fk()) : fk(), make) : a.url(key, make); if (ST.sk === 'crafting') return a.url && a.workbenchBig ? at('craftbench', () => a.workbenchBig()) : '';
+  const i = (S().smithGear || {}).anvil || 0; return a.url && a.forgeAnvilBig ? at('forgeanvil:' + i, () => a.forgeAnvilBig(i)) : ''; };
+const roomHtml = () => { const a = A(), kind = ST.sk === 'crafting' ? 'bench' : 'forge'; return a.workshopUrl && a.HANDMADE && a.HANDMADE.BENCHES ? [['wall', 1100, 900], ['left', 210, 560], ['right', 210, 560]].map(([p, w, h]) => `<img class="px forge-room fr-${p}" src="${a.workshopUrl(kind, p)}" width="${w}" height="${h}" alt="" draggable="false">`).join('') : ''; };
 const shadowLayers = () => { const K = kindOf(F.kind), id = K.tool ? Q.toolIdAt(F.kind, toolTier(F.kind) || D.TOOL_ORDER[0]) : (weaponBases(F.kind)[0] || {}).id;
   if (!id) return {}; if (K.tool) return { top: toolBig(id, null, false, 'head'), bot: toolBig(id, null, false, 'grip') };
   const oak = Q.buildId(id, 'oak', false); Q.ensureBuild(oak); return { top: big(oak, 'blade'), bot: big(oak, 'grip') }; };
@@ -180,7 +181,7 @@ const stageHtml = p => { const K = kindOf(F.kind), L = pieceLayers(p), sh = shad
   const name = p.id ? D.ITEMS[p.id].name : ST.top === 'body' ? `Choose what the ${top} is made of` : `Choose a metal for the ${top}`;
   /* the panel's title names the piece; the caption stays only when it says more (a handle, the finish) */
   const cap = name !== buildName(p) ? `<b class="forge-name">${esc(name)}</b>` : '';
-  return `<div class="forge-stage" aria-label="${ST.place}"><div class="forge-rig">${piece}${anvil}</div>${cap}</div>`; };
+  return `<div class="forge-stage" aria-label="${ST.place}">${roomHtml()}<div class="forge-rig">${piece}${anvil}</div>${cap}</div>`; };
 
 /* ---------- the card beside the anvil: the choices for the part you clicked ---------- */
 const optRow = (act, val, on, pic, name, st, opts = {}) => `<button type="button" class="forge-opt ${on ? 'on' : ''} ${opts.locked ? 'locked' : ''}" data-do="${act}" data-a="${esc(String(val))}" aria-pressed="${on}"${opts.locked ? ' aria-disabled="true"' : ''}>

@@ -394,14 +394,8 @@ const FURNV = {
 /* anything not drawn above keeps its family picture from pixel_world.js */
 function furnitureSprite(id) { const f = FURNV[id]; if (!f) return null; const s = Spr(16, 16); f(s); return s; }
 
-/* ================= Hired workers (32 x 32): dressed for the trade, holding its tool ================= */
-const WORKER = {
-  fishing: { spec: { cloth: '#3f6f9f', hat: 'cap', hatCol: '#e0c060', skin: '#d8a070' }, tool: s => { s.line(23, 26, 30, 2, R.wood); s.line(24, 26, 31, 3, R.woodLight); s.line(30, 2, 31, 14, null, '#e8dcc0'); blob(s, 30.5, 17, 1.6, 2.6, rp('#9fb2c8')); s.fix(31, 15, EYE); } },
-  woodcutting: { spec: { cloth: '#7a5a3a', hat: 'cap', hatCol: '#c8483c', beard: '#6a4a2a', skin: '#e0b088' }, tool: s => { s.line(23, 27, 23, 11, R.wood); s.line(24, 27, 24, 11, R.wood); s.poly([[24, 10], [30, 8], [31, 12], [30, 16], [24, 14]], IRON); s.tone(30, 9, IRON, 4); s.line(31, 11, 31, 14, null, '#e8eef4'); } },
-  mining: { spec: { cloth: '#5e6270', hat: 'helm', hatCol: '#e0b040', skin: '#c88a6a' }, tool: s => { s.line(23, 27, 26, 11, R.wood); s.line(24, 27, 27, 11, R.wood); for (let i = 0; i <= 12; i++) { const t = i / 12, x = 20 + Math.round(11 * t), y = 13 - Math.round(Math.sin(t * Math.PI) * 4); s.dot(x, y, IRON); s.dot(x, y + 1, IRON); } s.fix(31, 13, '#e8eef4'); s.fix(18, 5, '#fff2a0'); } },
-  farming: { spec: { cloth: '#a87a3a', hat: 'straw', skin: '#d8a070' }, tool: s => { s.line(23, 28, 25, 6, R.wood); s.line(24, 28, 26, 6, R.wood); s.poly([[23, 5], [30, 5], [30, 7], [25, 8]], IRON); } }
-};
-function workerFigure(skill) { const w = WORKER[skill]; if (!w || !A.humanoid) return null; const s = A.humanoid(Object.assign({}, w.spec)); w.tool(s); return s; }
+/* ================= Hired workers: drawn by hand at 64 x 64, a logical 32 (js/hand_places_3.js) ================= */
+const workerFigure = skill => { const H = A.HANDMADE, f = H && H.WORKERS && H.WORKERS[skill]; return f ? H.sprOf(f(), 32, 32) : null; };
 
 /* ================= Thieving marks that are things, not people (32 x 32) =================
    The townsfolk marks are chibis from pixel_creatures.js; the stalls, the cauldron, the hoard and the vault are drawn
@@ -581,7 +575,7 @@ A.plantUrl = (stage, crop) => A.url('plant2:' + stage + ':' + crop, () => A.plan
 const baseFurn = A.furnSprite; A.furnSprite = (id, ic) => furnitureSprite(id) || baseFurn(id, ic);
 A.furnUrl = (id, ic) => A.url('furn2:' + id, () => A.furnSprite(id, ic));
 const baseWorker = A.workerSprite; A.workerSprite = sk => workerFigure(sk) || baseWorker(sk);
-A.workerUrl = sk => A.url('worker2:' + sk, () => A.workerSprite(sk));
+A.workerUrl = (sk, k = 2) => (A.fineUrl ? A.fineUrl('worker2:' + sk, k, () => A.workerSprite(sk)) : A.url('worker2:' + sk, () => A.workerSprite(sk)));
 /* the object marks only; every creature, townsperson and boss keeps its own drawing */
 const baseCreature = A.creatureSprite, baseCreatureUrl = A.creatureUrl, isMark = id => MARKS[id] && (D.NODES.thieve || []).some(n => n.id === id);
 if (baseCreature && baseCreatureUrl) { A.creatureSprite = id => (isMark(id) && markSprite(id)) || baseCreature(id); A.creatureUrl = id => isMark(id) ? A.url('mark2:' + id, () => markSprite(id)) : baseCreatureUrl(id); }

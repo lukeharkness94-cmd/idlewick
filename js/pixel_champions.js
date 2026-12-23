@@ -114,22 +114,8 @@ for (const [id, a] of Object.entries(ADD)) { const fF = A.VIEWS.front[a.base], f
   if (A.CREATURE_SPECS) A.CREATURE_SPECS[id] = () => A.VIEWS.front[id]();
   MADE.push(id); }
 
-/* ---------- the keepsakes: 16 x 16 in the items' painter ---------- */
-const { Spr } = A, rp = c => A.ramp(c);
-const KEEP = {
-  champ_kettle: s => { const k = rp('#5c616b'); s.ell(8, 9, 5.6, 4.6, k); s.rect(3, 12, 11, 2, rp('#3a3d44')); s.line(12, 8, 14, 5, k); s.line(14, 5, 15, 4, rp('#3a3d44')); s.line(5, 5, 8, 3, rp('#8a8e98')); s.line(8, 3, 11, 5, rp('#8a8e98')); s.fix(6, 7, '#c8ccd4'); s.fix(9, 10, '#3a3d44'); s.fix(10, 9, '#3a3d44'); s.fix(15, 3, '#e8eef4'); s.fix(15, 1, '#e8eef4'); },
-  champ_greymuzzle: s => { for (const [x, d] of [[4, 0], [8, 1], [12, 0]]) { s.line(x, 15, x + 1, 4 + d, rp('#7a5a3a')); s.fix(x + 1, 3 + d, '#e8e0d0'); s.fix(x, 3 + d, '#e8e0d0'); s.fix(x + 2, 3 + d, '#e8e0d0'); s.fix(x + 1, 5 + d, '#b84a3a'); } s.rect(3, 11, 11, 2, rp('#9a7a4a')); s.fix(8, 11, '#e0c070'); },
-  champ_spratt: s => { const b = rp('#c9a24a'); s.rect(1, 6, 9, 4, b); s.rect(9, 5, 4, 6, b); s.rect(13, 4, 3, 8, rp('#a8822e')); s.line(1, 7, 9, 7, null, '#f0d890'); s.fix(15, 7, '#bfe0f0'); s.fix(15, 8, '#7ab0d0'); s.rect(4, 6, 1, 4, rp('#8a6a20')); s.rect(10, 5, 1, 6, rp('#8a6a20')); },
-  champ_shackles: s => { const i = rp('#7a808a'); s.ell(5, 5, 3.4, 3.4, i, { flat: true }); s.ell(5, 5, 1.6, 1.6, rp('#2a2c32'), { flat: true }); s.rect(7, 7, 8, 2, i); s.rect(12, 9, 2, 3, i); s.rect(10, 9, 1, 2, i); s.fix(3, 3, '#d8dce4'); s.fix(9, 7, '#d8dce4'); },
-  champ_rattlesby: s => { const r = rp('#9a6a44'); s.rect(2, 6, 7, 3, r); s.line(2, 9, 2, 13, r); s.ell(12, 7.5, 3.4, 3.4, rp('#b07a4a'), { flat: true }); s.ell(12, 7.5, 1.2, 1.2, rp('#5a3a22'), { flat: true }); for (const [x, y] of [[12, 3], [15, 7], [12, 12], [8, 7]]) s.fix(x, y, '#c88a50'); s.fix(4, 7, '#d8a878'); },
-  champ_cinderjaw: s => { const l = rp('#3a2a24'); s.ell(8, 8, 6.4, 6.4, l, { flat: true }); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (Math.hypot(x - 8, y - 8) < 4.4) s.erase(x, y);
-    for (const [x, y] of [[8, 0], [14, 4], [15, 10], [8, 15], [2, 11], [1, 5]]) s.fix(x, y, '#d8d4c8'); s.fix(4, 3, '#ffc060'); s.fix(12, 12, '#e05a20'); s.fix(13, 6, '#c9a24a'); },
-  champ_shriek: s => { s.rect(1, 10, 14, 3, rp('#c8ccd4')); for (const x of [2, 5, 8, 11, 14]) { s.line(x, 10, x, 5, rp('#b8bcc6')); s.ell(x, 3.5, 1.2, 1.8, rp('#d8dce4'), { flat: true }); s.fix(x, 3, '#ffffff'); } s.fix(5, 11, '#e0b048'); s.fix(11, 11, '#e0b048'); },
-  champ_stayed: s => { s.line(3, 1, 3, 15, rp('#6a4a30')); s.fix(3, 0, '#c9a24a'); s.poly([[4, 2], [15, 3], [14, 8], [12, 6], [10, 10], [8, 7], [4, 10]], rp('#9a5a5a')); s.line(4, 5, 14, 5, null, '#c8b070'); s.fix(9, 4, '#e8d8a0'); }
-};
-const it0 = A.itemSprite;
-if (it0) A.itemSprite = id => { const k = /^keep_(champ_\w+)$/.exec(String(id || '')); if (!k || !KEEP[k[1]]) return it0(id); const s = Spr(16, 16); KEEP[k[1]](s); return s; };
-/* the keepsake at 64 px for cards and notes: its 16 x 16 drawing at four times the detail */
-A.keepsakeUrl = id => KEEP[id] && A.fineUrl ? A.fineUrl('keepsake:' + id, 4, () => A.itemSprite('keep_' + id)) : null;
-A.CHAMPION_ART = { made: () => MADE.slice(), keeps: () => Object.keys(KEEP) };
+/* ---------- the keepsakes: drawn by hand at 64 x 64 (js/hand_places_3.js), items called keep_<champion> ---------- */
+const KEEPS = ['champ_kettle', 'champ_greymuzzle', 'champ_spratt', 'champ_shackles', 'champ_rattlesby', 'champ_cinderjaw', 'champ_shriek', 'champ_stayed'];
+A.keepsakeUrl = id => { const H = A.HANDMADE, own = H && H.made && H.made.item['keep_' + id]; return own && A.fineUrl ? A.fineUrl('keepsake:' + id, 4, () => A.itemSprite('keep_' + id)) : null; };
+A.CHAMPION_ART = { made: () => MADE.slice(), keeps: () => KEEPS.slice() };
 })();

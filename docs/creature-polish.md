@@ -1,4 +1,7 @@
-# Creature polish: the roster and the batches
+# Creature polish: the roster and the batches (history)
+
+**History since 23 Dec 2026**: every creature is drawn by hand (`docs/hand-art.md`, `js/hand_*.js`). This page says how the
+polished drawings of 5 to 12 Dec were made and stays for the roster.
 
 Owner, 5 Dec 2026: of three directions shown for redrawing the weaker creatures (A "Polished template", B
 "Three-quarter", C "Chibi"), the owner chose **A, Polished**: "go for this style on every single animal, creature and

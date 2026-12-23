@@ -134,55 +134,11 @@ Q.on && Q.on('act', () => { if (starting || !saved()) return; const r = st(); if
   setTimeout(() => { if (!Q.raidsOpen() || (S().seen || {}).raids) return; (S().seen = S().seen || {}).raids = 1;
     Q.notify && Q.notify({ kind: 'unlock', key: 'feature:bellraids', page: 'bellraids', skill: 'combat', icon: 'shield', title: 'Bell Raids unlocked', name: 'Bell Raids', ribbon: 'Rook’s last job',
       text: 'The crews that took the bells never went home. Climb the King’s old vaults and see how high you get.', action: { label: 'Open Bell Raids', fn: () => Q.go('bellraids') } }); }, 0); });
-/* ---------- the exhibits' drawings: each its own 64 x 64 picture ---------- */
-const A = Q.pixelArt;
-const TOWN_COL = { willowbrook: '#b08a48', mossbarrow: '#6a9a4a', saltmere: '#4a7a9a', ironpeak: '#8a9aaa', gloomfen: '#5a8a6a', emberfall: '#c0583a', skyreach: '#c8d8e8', hollow: '#4a3a5a' };
-const DRAW = {
-  /* every crew's badge carries the King's bell and crown on its own town's shape */
-  badge: t => s => { const c = A.ramp(TOWN_COL[t]), tin = A.ramp('#b8bcc0'), dk = A.ramp('#4a4e56');
-    const SHAPE = {
-      willowbrook: () => { s.ell(32, 34, 20, 20, c); s.ell(32, 34, 15, 15, tin); },
-      mossbarrow: () => { s.poly([[32, 8], [50, 24], [50, 42], [32, 58], [14, 42], [14, 24]], c); s.poly([[32, 14], [45, 26], [45, 40], [32, 52], [19, 40], [19, 26]], tin); s.line(32, 56, 32, 62, null, '#4a6a2a'); },
-      saltmere: () => { s.ell(32, 34, 21, 21, c); for (let a = 0; a < 8; a++) s.ell(32 + Math.cos(a * .785) * 24, 34 + Math.sin(a * .785) * 24, 3, 3, c); s.ell(32, 34, 15, 15, tin); },
-      ironpeak: () => { s.poly([[12, 12], [52, 12], [52, 34], [32, 58], [12, 34]], c); s.poly([[17, 17], [47, 17], [47, 33], [32, 51], [17, 33]], tin); for (const x of [15, 49]) s.ell(x, 15, 2, 2, dk); },
-      gloomfen: () => { s.poly([[32, 6], [48, 30], [50, 42], [42, 54], [22, 54], [14, 42], [16, 30]], c); s.poly([[32, 14], [43, 32], [44, 42], [38, 49], [26, 49], [20, 42], [21, 32]], tin); },
-      emberfall: () => { s.poly([[12, 56], [10, 30], [18, 36], [20, 14], [28, 26], [32, 6], [36, 26], [44, 14], [46, 36], [54, 30], [52, 56]], c); s.rect(18, 28, 28, 24, tin); },
-      skyreach: () => { for (const [x, y, r] of [[20, 38, 12], [44, 38, 12], [32, 28, 15], [32, 44, 13]]) s.ell(x, y, r, r * .85, c); s.ell(32, 36, 14, 12, tin); },
-      hollow: () => { s.poly([[32, 6], [58, 34], [32, 62], [6, 34]], c); s.poly([[32, 13], [51, 34], [32, 55], [13, 34]], tin); },
-    };
-    (SHAPE[t] || SHAPE.willowbrook)();
-    s.poly([[24, 42], [40, 42], [38, 31], [35, 26], [29, 26], [26, 31]], dk); s.rect(30, 22, 4, 4, dk); s.ell(32, 43, 3, 2, A.ramp('#e8d880'));
-    s.poly([[24, 22], [27, 17], [30, 21], [32, 15], [34, 21], [37, 17], [40, 22]], A.ramp('#d8b848')); return s; },
-  ledger: () => s => { const cov = A.ramp('#6a3a2a'), pg = A.ramp('#eadcb8'); s.poly([[10, 16], [52, 12], [54, 50], [12, 54]], cov); s.poly([[14, 18], [50, 15], [51, 47], [15, 50]], pg); s.line(32, 16, 33, 48, null, '#8a6a4a');
-    for (let y = 21; y < 46; y += 4) { s.line(17, y, 30, y - .4, null, '#5a4a3a'); s.line(35, y - .6, 48, y - 1, null, '#5a4a3a'); } s.ell(42, 38, 4, 4, A.ramp('#8a8a92')); s.rect(52, 26, 4, 10, A.ramp('#c8a04a')); return s; },
-  rope: () => s => { const r = A.ramp('#b8925a'); for (let i = 0; i < 9; i++) s.ell(14 + i * 4.4, 46 - i * 3.2 + Math.sin(i) * 3, 4, 3.4, r); s.poly([[50, 12], [56, 8], [58, 14], [52, 18]], A.ramp('#d8b88a')); for (const [x, y] of [[54, 6], [58, 8], [60, 12]]) s.line(55, 12, x, y, null, '#e8d0a0'); s.ell(12, 50, 6, 4, r); return s; },
-  banner: () => s => { s.line(10, 6, 10, 58, null, '#6a4a2a'); s.line(11, 6, 11, 58, null, '#8a6a3a'); s.rect(9, 5, 46, 3, A.ramp('#6a4a2a')); const g = A.ramp('#7a7e86');
-    s.poly([[12, 8], [54, 8], [54, 46], [44, 40], [33, 48], [22, 40], [12, 46]], g); s.poly([[26, 30], [40, 30], [38, 20], [35, 16], [31, 16], [28, 20]], A.ramp('#d8d4c8')); s.poly([[27, 14], [29, 10], [33, 13], [37, 10], [39, 14]], A.ramp('#d8b848'));
-    for (const [x, y] of [[18, 24], [47, 34], [20, 38]]) s.ell(x, y, 2, 1.6, A.ramp('#4a4e56')); return s; },
-  cartpin: () => s => { const ir = A.ramp('#6a6e76'); s.rect(28, 6, 8, 46, ir); s.ell(32, 8, 9, 5, ir); s.rect(26, 50, 12, 4, A.ramp('#4a4e56')); s.line(29, 30, 35, 34, null, '#c8ccd4'); s.line(29, 31, 35, 35, null, '#2a2e36'); s.ell(32, 56, 4, 2, A.ramp('#8a5a3a')); return s; },
-  seal: () => s => { const w = A.ramp('#8a8e96'); s.ell(32, 34, 22, 21, w); for (let a = 0; a < 12; a++) { const x = 32 + Math.cos(a * .52) * 22, y = 34 + Math.sin(a * .52) * 21; s.ell(x, y, 3.4, 3, w); }
-    s.ell(32, 34, 15, 14, A.ramp('#6a6e76')); s.poly([[24, 40], [40, 40], [38, 30], [35, 25], [29, 25], [26, 30]], A.ramp('#b8bcc0')); s.poly([[24, 23], [27, 17], [30, 21], [32, 15], [34, 21], [37, 17], [40, 23]], A.ramp('#c8ccd4')); s.rect(40, 4, 6, 14, A.ramp('#c8b890')); return s; },
-  lantern: () => s => { const ir = A.ramp('#3a3e46'), gl = A.ramp('#f4c860'); s.ell(32, 8, 6, 4, ir); s.rect(20, 12, 24, 4, ir); s.rect(21, 16, 22, 32, ir); s.rect(36, 18, 6, 28, gl); s.ell(39, 32, 2, 5, A.ramp('#fff0b0')); s.rect(18, 48, 28, 5, ir); s.line(32, 2, 32, 6, null, '#2a2e36'); return s; },
-  key: () => s => { const ir = A.ramp('#8a7a5a'); s.ell(16, 20, 11, 11, ir); s.ell(16, 20, 5, 5, A.ramp('#2a2420')); s.rect(24, 18, 30, 5, ir); s.rect(44, 23, 4, 9, ir); s.rect(50, 23, 4, 12, ir); s.poly([[8, 10], [12, 6], [16, 10]], A.ramp('#c8a04a')); return s; },
-  tally: () => s => { const w = A.ramp('#a8865a'); s.poly([[6, 40], [54, 18], [58, 24], [10, 46]], w); for (let i = 0; i < 12; i++) { const x = 12 + i * 3.6, y = 41 - i * 1.65; s.line(x, y - 2, x + 1, y + 3, null, '#4a3220'); } s.line(56, 19, 50, 30, null, '#4a3220'); return s; },
-  wheel: () => s => { const w = A.ramp('#7a5a3a'), ir = A.ramp('#5a5e66'); s.ell(32, 32, 26, 26, ir); s.ell(32, 32, 22, 22, w); s.ell(32, 32, 17, 17, A.ramp('#3a2a1a'));
-    for (let a = 0; a < 8; a++) s.line(32, 32, 32 + Math.cos(a * .785) * 18, 32 + Math.sin(a * .785) * 18, null, '#8a6a42'); s.ell(32, 32, 5, 5, ir); s.poly([[8, 46], [20, 54], [14, 58]], ir); return s; },
-  clapper: () => s => { const br = A.ramp('#b8923a'); s.rect(29, 4, 6, 6, A.ramp('#6a6e76')); s.ell(32, 12, 5, 4, A.ramp('#6a6e76')); s.rect(30, 14, 4, 26, br); s.ell(32, 46, 11, 11, br); s.ell(29, 43, 3, 3, A.ramp('#f0d070')); return s; },
-  shard: () => s => { const br = A.ramp('#a8842a'); s.poly([[8, 50], [20, 14], [40, 8], [36, 24], [50, 30], [44, 54]], br); s.line(20, 14, 24, 40, null, '#6a5420'); s.line(36, 24, 30, 48, null, '#6a5420'); s.poly([[12, 46], [22, 20], [26, 40]], A.ramp('#d8b85a'));
-    for (const [x, y] of [[52, 14], [56, 20], [54, 8]]) s.fix(x, y, '#e8f0ff'); return s; },
-  whistle: () => s => { const br = A.ramp('#c8a04a'); s.rect(8, 26, 34, 11, br); s.ell(46, 34, 11, 11, br); s.ell(46, 34, 5, 5, A.ramp('#2a2420')); s.rect(14, 26, 6, 5, A.ramp('#2a2420')); s.line(4, 31, 9, 31, null, '#6a5420');
-    s.line(8, 26, 4, 14, null, '#8a2a2a'); s.line(4, 14, 10, 8, null, '#8a2a2a'); return s; },
-};
-const drawOf = id => (id.startsWith('badge_') ? DRAW.badge(id.slice(6)) : DRAW[id] && DRAW[id]());
-/* designed on a 64 grid and drawn into a 32 x 32 picture, at twice the detail where it is shown at 64 px */
-const half = sp => { const h = v => v / 2, P = Object.create(sp);
-  P.rect = (x, y, w, hh, r) => (sp.rect(h(x), h(y), Math.max(1, Math.round(h(w))), Math.max(1, Math.round(h(hh))), r), P);
-  P.ell = (x, y, rx, ry, r, o) => (sp.ell(h(x), h(y), Math.max(.6, h(rx)), Math.max(.6, h(ry)), r, o), P);
-  P.line = (x0, y0, x1, y1, r, c) => (sp.line(h(x0), h(y0), h(x1), h(y1), r, c), P);
-  P.poly = (pts, r) => (sp.poly(pts.map(([x, y]) => [h(x), h(y)]), r), P);
-  P.fix = (x, y, c) => (sp.fix(Math.round(h(x)), Math.round(h(y)), c), P); return P; };
-Q.raidExhibitUrl = (id, k = 1) => { try { const d = drawOf(id); if (!d || !A || !A.url) return ''; const make = () => { const sp = A.Spr(32, 32); d(half(sp)); return sp; };
-  return k > 1 && A.fineUrl ? A.fineUrl('item:bellex_' + id, k, make) : A.url('item:bellex_' + id, make); } catch (e) { return ''; } };
+/* ---------- the exhibits and the stair, drawn by hand (js/hand_places_3.js): 64 x 64 at a logical 32, and 64 x 740 ---------- */
+const A = Q.pixelArt, hand = () => (A && A.HANDMADE) || {};
+Q.raidExhibitUrl = (id, k = 1) => { const H = hand(), f = H.EXHIBITS && H.EXHIBITS[id]; if (!f || !A.url) return ''; const make = () => H.sprOf(f(), 32, 32);
+  return k > 1 && A.fineUrl ? A.fineUrl('item:bellex_' + id, k, make) : A.url('item:bellex_' + id, make); };
+const stairHtml = () => { const H = hand(); if (!H.STAIR || !A.url) return ''; return `<img class="br-stair px" src="${A.url('place:vaultstair', () => H.sprOf(H.STAIR()))}" width="64" height="740" alt="">`; };
 /* ---------- the museum's Bell Room ---------- */
 if (Array.isArray(D.WINGS) && !D.WINGS.some(w => w.id === 'bellroom'))
   D.WINGS.push({ id: 'bellroom', name: 'The Bell Room', bonus: { dr: .02 }, gives: 'Damage taken −2%',
@@ -210,10 +166,10 @@ UI.V.bellraids = () => {
   const nextEx = R.exhibits.find(e => !r.got[e.id]);
   const detail = `<h3>Floor ${pick}: ${esc(crewLabel(pick))}</h3><div class="br-plate">${Q.monSprite(pm, 192)}</div>
     <div class="br-facts"><div><span>Level</span><b>${lvl(pick)}</b></div><div><span>${cap ? 'Fights' : 'Crew from'}</span><b>${cap ? (pid === LAUGH ? 'Laughs before every third blow, which is the hard one' : 'Shouts an order every fourth blow') : esc(TOWN_NAME(pm.town))}</b></div>${pex ? `<div><span>Exhibit</span><b>${r.got[pex.id] ? esc(pex.name) + ' ✓' : 'One for the Bell Room, the first time it is cleared'}</b></div>` : ''}</div>
-    <div class="br-k">The Bell Room, ${got} / ${R.exhibits.length}</div><div class="br-exs">${R.exhibits.map(e => r.got[e.id] ? `<span class="br-exh have" data-tip="text:${esc(e.name)}, floor ${e.floor}"><img src="${Q.raidExhibitUrl(e.id)}" alt="${esc(e.name)}"></span>` : `<span class="br-exh" data-tip="text:Floor ${e.floor}" aria-label="Not found yet, floor ${e.floor}">${e.floor}</span>`).join('')}</div>
+    <div class="br-k">The Bell Room, ${got} / ${R.exhibits.length}</div><div class="br-exs">${R.exhibits.map(e => r.got[e.id] ? `<span class="br-exh have" data-tip="text:${esc(e.name)}, floor ${e.floor}"><img src="${Q.raidExhibitUrl(e.id, 2)}" alt="${esc(e.name)}" width="64" height="64"></span>` : `<span class="br-exh" data-tip="text:Floor ${e.floor}" aria-label="Not found yet, floor ${e.floor}">${e.floor}</span>`).join('')}</div>
     <div class="br-line quiet">${nextEx ? `Next exhibit: floor ${nextEx.floor}. ` : 'Every exhibit is on show. '}Finished: damage taken −2%.</div>`;
   return `<div class="br-page"><section class="panel br-col br-run"><h2 class="ribbon">Bell Raids</h2><div class="br-rook">${face}<p>“They never went home, the crews. They’re in his vaults, all of them, floor on floor. See how far up you get.” <small>Rook</small></p></div>${runCard}</section>
-  <section class="panel br-col br-ladder"><h3>The vault stair</h3><div class="br-list">${rows}</div><div class="br-line quiet">A crew from a different town on every floor, each a level stronger. A captain every 10th floor.</div></section>
+  <section class="panel br-col br-ladder"><h3>The vault stair</h3><div class="br-list">${stairHtml()}${rows}</div><div class="br-line quiet">A crew from a different town on every floor, each a level stronger. A captain every 10th floor.</div></section>
   <section class="panel br-col br-detail">${detail}</section></div>`;
 };
 UI.DO.raidpick = f => { UI.raidPick = Math.max(1, Math.floor(+f || 1)); UI.render(false); };

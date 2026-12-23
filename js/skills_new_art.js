@@ -38,21 +38,8 @@ A.itemSprite = id => {
 };
 A.itemUrl = id => A.url('item:' + id, () => A.itemSprite(id));
 
-/* islands (32 x 32): a patch of sea and the island's own shape */
-const sea = s => { s.rect(0, 18, 32, 14, rp('#3f7fb0')); for (let i = 0; i < 6; i++) s.line(2 + i * 5, 22 + (i % 3) * 3, 4 + i * 5, 22 + (i % 3) * 3, null, '#9cd0f0'); };
-const ISLAND = {
-  gull_rock: s => { sea(s); s.poly([[10, 22], [14, 6], [20, 8], [23, 22]], R.stone); s.line(14, 8, 18, 9, null, '#ffffff'); [[12, 12], [19, 14], [16, 18]].forEach(([x, y]) => s.fix(x, y, '#f4f4f0')); s.fix(22, 4, '#f4f4f0'); s.fix(23, 3, '#f4f4f0'); },
-  kelp_isle: s => { sea(s); s.ell(16, 21, 11, 4, rp('#d8c890')); s.ell(16, 19, 7, 3, rp('#6a9a4a')); for (const x of [4, 8, 25, 28]) s.line(x, 30, x + 1, 23, rp('#3a7a4a')); s.rect(15, 14, 4, 4, R.wood); s.poly([[14, 14], [17, 11], [20, 14]], R.straw); },
-  smugglers_cay: s => { sea(s); s.poly([[4, 22], [9, 10], [24, 9], [29, 22]], rp('#7a6a5a')); s.ell(16, 18, 4, 4, rp('#1e1a1a')); s.rect(21, 14, 3, 3, R.wood); s.fix(22, 15, '#e6b84a'); },
-  amber_shoals: s => { sea(s); s.ell(16, 22, 13, 3, rp('#e0c070')); for (const [x, y] of [[8, 21], [14, 23], [20, 21], [25, 22]]) s.ell(x, y, 1.4, 1, ramp('#ffb04a', { gl: .9 })); },
-  coral_reach: s => { sea(s); for (const [x, c] of [[6, '#e8705a'], [12, '#f0a0c0'], [18, '#e8705a'], [24, '#f0d060']]) { s.line(x, 26, x, 18, rp(c)); s.line(x, 21, x - 2, 18, rp(c)); s.line(x, 22, x + 2, 19, rp(c)); } },
-  spice_atoll: s => { sea(s); s.ell(16, 21, 12, 4, rp('#d8c890')); s.line(10, 21, 12, 8, R.wood); s.ell(12, 8, 5, 2, R.leafCrop); s.rect(18, 15, 7, 5, rp('#c8483c')); s.rect(18, 14, 7, 1, rp('#f0d060')); },
-  storm_spire: s => { s.rect(0, 0, 32, 18, rp('#3a3a5a')); sea(s); s.poly([[13, 24], [16, 2], [19, 24]], R.stone); s.line(23, 2, 21, 7, null, '#fff2a0'); s.line(21, 7, 24, 9, null, '#fff2a0'); s.line(24, 9, 21, 14, null, '#fff2a0'); },
-  sunken_crown: s => { sea(s); s.rect(8, 16, 16, 6, rp('#8a8aa0')); for (const x of [8, 13, 18, 23]) s.rect(x, 12, 2, 5, rp('#8a8aa0')); s.poly([[12, 12], [16, 8], [20, 12]], R.gold); s.fix(16, 10, '#e0405a'); },
-  worlds_edge: s => { s.rect(0, 0, 32, 18, rp('#1e1a34')); [[4, 3], [12, 6], [22, 2], [28, 8], [18, 10]].forEach(([x, y]) => s.fix(x, y, '#e0d0ff')); sea(s); s.rect(27, 18, 5, 14, rp('#0a0a14')); for (let y = 19; y < 32; y += 3) s.fix(26, y, '#b0c8ff'); }
-};
-A.ISLAND = ISLAND;
-A.islandUrl = id => ISLAND[id] ? A.url('island:' + id, () => { const s = Spr(32, 32); ISLAND[id](s); return s; }) : null;
+/* the islands: hand-drawn 64 x 64 (js/hand_ships.js, A.HANDMADE.ISLANDS), 32 x 32 to the page's layout */
+A.islandUrl = id => { const f = A.HANDMADE && A.HANDMADE.ISLANDS && A.HANDMADE.ISLANDS[id]; if (!f) return null; const u = A.url('island:' + id, () => A.HANDMADE.sprOf(f())); if (A.setLogical) A.setLogical(u, 32, 32); return u; };
 
 /* skill emblems (32 x 32) and icons (16 x 16) */
 const EMB = {

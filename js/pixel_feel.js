@@ -7,7 +7,7 @@
      scaled by whole numbers to a PNG data URL for a CSS cursor (js/ui_feel.js sets them). */
 (() => {
 const DQ = window.DQ, A = DQ.pixelArt; if (!A) return;
-const { Spr, ramp, R, SKIN } = A;
+const { Spr, ramp, R } = A;
 const INK = '#2a1c1f', THREAD = '#b9b09c', GLASS = ramp('#a9cfe0', { gl: .8 }), PEWTER = ramp('#9ba2a8', { gl: .72 });
 
 const ART = {
@@ -66,36 +66,14 @@ DQ.emptyArt = (kind, box = 72, alt = '') => { if (!ART[kind]) return ''; const k
   return A.img(k > 1 && A.fineUrl ? A.fineUrl('empty:' + kind, k, make) : A.url('empty:' + kind, ART[kind]), 24, 24, box, 'empty-art', alt); };
 
 /* ---------- the pointer ---------- */
-const CUR = {
-  /* a pointing hand with a brown cuff, fingertip at the top (the hotspot) */
-  hand() { const s = Spr(16, 16), sk = SKIN[0];
-    s.grid(['', '......ss', '......ss', '......ss', '......ss', '......ssss', '......sssssss', '..ss..sssssssss', '..sss.sssssssss', '...ssssssssssss', '...ssssssssssss',
-      '....ssssssssss', '.....ssssssss', '.....cccccccc', '.....cccccccc'], { s: sk, c: R.leather });
-    for (const x of [8, 10, 12]) s.fix(x, 6, sk.lo); return s; }
-};
 /* hotspot in sprite pixels: the hand's fingertip */
 DQ.CURSOR_HOT = { hand: [6, 1] };
-/* one pixel size (owner, 5 Dec 2026): the pointing hand is drawn at the size it is shown (29 px, and 58 px for 2x
-   screens), its shapes laid out on the 16-unit plan above and rasterised afresh at that size, so it is never a 16 px
-   drawing stretched by 1.8. Same skin and cuff, the fingertip still the hotspot; a one-pixel outline at its own size */
-const VEC = {
-  hand(N) { const u = N / 16, s = Spr(N, N), sk = SKIN[0], P = pts => pts.map(([x, y]) => [x * u, y * u]);
-    s.poly(P([[5, 12.6], [13, 12.6], [13, 15], [5, 15]]), R.leather);
-    s.poly(P([[6, 5], [9, 5.4], [10.4, 6.1], [12.6, 6.3], [14.6, 7.3], [15, 10.6], [13.8, 12.4], [12.8, 13], [5.2, 13], [4, 11.2], [2.3, 8.8], [2, 7.3], [3.2, 6.9], [5.2, 8.4], [6, 8.4]]), sk);
-    s.poly(P([[6, 1.8], [6.5, 1], [7.5, 1], [8, 1.8], [8, 7], [6, 7]]), sk);
-    for (const [x, y] of [[9.6, 6.2], [11.7, 6.6], [13.7, 7.4]]) s.ell(x * u, y * u, 1.15 * u, .9 * u, sk, { flat: true });
-    for (const x of [8.7, 10.7, 12.7]) s.line(Math.round(x * u), Math.round(6.4 * u), Math.round(x * u), Math.round(7.6 * u), null, sk.lo);
-    s.line(Math.round(6.4 * u), Math.round(1.6 * u), Math.round(6.4 * u), Math.round(4 * u), null, sk.hi);
-    return s; }
-};
+/* one pixel size (owner, 5 Dec 2026): the pointing hand is drawn by hand at each size it is shown at, 29 px and 58 px
+   for 2x screens (js/hand_places_3.js), with the fingertip at the hotspot */
 const curCache = new Map();
 DQ.cursorArt = (kind, scale = 2) => {
   const key = kind + ':' + scale; if (curCache.has(key)) return curCache.get(key);
-  if (!CUR[kind] || typeof document === 'undefined' || !document.createElement) return null;
-  const N = Math.round(16 * scale);
-  if (VEC[kind]) { const c = A.toCanvas(VEC[kind](N)), u = c.toDataURL(); curCache.set(key, u); return u; }
-  const src = A.toCanvas(CUR[kind]()), c = document.createElement('canvas'); c.width = src.width * scale; c.height = src.height * scale;
-  const x = c.getContext('2d'); if (!x) return null; x.imageSmoothingEnabled = false; x.drawImage(src, 0, 0, c.width, c.height);
-  const u = c.toDataURL(); curCache.set(key, u); return u;
+  const H = A.HANDMADE; if (kind !== 'hand' || !H || !H.POINTER || typeof document === 'undefined' || !document.createElement) return null;
+  const u = A.toCanvas(H.sprOf(H.POINTER(Math.round(16 * scale)))).toDataURL(); curCache.set(key, u); return u;
 };
 })();

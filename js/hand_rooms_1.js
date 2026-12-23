@@ -243,13 +243,12 @@ const bedRug = s => { put(s, 926, 472, 148, 42, g => { const cx = 74, cy = 20; [
 const lantern = s => { for (let y = 28; y < 66; y += 5) { s.line([[500, y], [500, y + 3]], N.d); s.line([[501, y], [501, y + 3]], N.l); s.px(500, y + 4, N.x).px(501, y + 4, N.x); } put(s, 486, 62, 30, 34, g => { g.ell(15, 5, 4, 3.4, N.m); g.ell(15, 5, 2, 1.6, '#4b3629'); g.poly(q(9, 7, 21, 7, 26, 12, 4, 12), N.m); g.poly(q(9, 7, 15, 7, 11, 12, 4, 12), N.l); box(g, 6, 12, 24, 28, P.fire.l); box(g, 6, 12, 24, 15, P.fire.m); g.poly(q(15, 15, 18, 20, 17, 25, 13, 25, 12, 20), P.fire.h); for (const x of [6, 23]) box(g, x, 12, x + 1, 28, N.d); g.line(q(11, 12, 11, 27), N.d); g.line(q(19, 12, 19, 27), N.d); g.poly(q(4, 28, 26, 28, 24, 32, 6, 32), N.d); g.line(q(4, 28, 25, 28), N.l); }, [N, P.fire], N.x); };
 
 /* ---------- what hangs before the window's glass (js/hearth.js paints the town behind it first) ---------- */
-/* room x 194 to 318, y 36 to 128: the frame, its bars, a cracked pane with a strip of paper over it, red curtains (one
+/* room x 194 to 318, y 36 to 128: the frame, its bars, red curtains (one
    tied with its cord, the other with string), the sill and three stones somebody brought home */
 R.hearth.FRONT = { x: 194, y: 36, w: 124, h: 92 };
 R.hearth.front = once(() => { const g = new G(248, 184), X0 = 388, Y0 = 152, r = (x0, y0, x1, y1, c) => box(g, x0 - X0, y0 - Y0, x1 - X0, y1 - Y0, c);
   r(403, 163, 613, 325, T.x); r(404, 164, 612, 324, T.m); r(404, 164, 612, 167, T.l); r(404, 164, 407, 324, T.l); r(609, 164, 612, 324, T.d); r(409, 169, 607, 319, T.d); r(411, 171, 605, 317, T.x); g.clear(412 - X0, 172 - Y0, 604 - X0, 316 - Y0);
   r(505, 172, 513, 316, T.x); r(506, 172, 512, 316, T.m); r(506, 172, 508, 316, T.l); r(412, 240, 604, 247, T.x); r(412, 241, 604, 246, T.m); r(412, 241, 604, 243, T.l); r(505, 239, 513, 248, T.m); r(505, 239, 513, 241, T.l);
-  const at = (...a) => q(...a).map(([x, y]) => [x - X0, y - Y0]); g.line(at(604, 262, 584, 278, 590, 292, 578, 316), '#c9d2cf'); g.line(at(584, 278, 566, 282), '#c9d2cf'); g.poly(at(579, 270, 584, 268, 594, 296, 589, 298), P.paper.l); g.line(at(589, 298, 594, 296), P.paper.d);
   put(g, 6, 164, 236, 13, d => { d.poly(q(2, 3, 5, 1, 230, 1, 233, 3, 233, 9, 230, 11, 4, 11, 1, 9), T.m); d.poly(q(2, 3, 5, 1, 230, 1, 233, 3, 120, 4, 2, 4), T.h); d.poly(q(4, 11, 1, 9, 233, 8, 230, 11), T.d); d.line(q(40, 6, 84, 7), T.d); }, [T]);
   put(g, 150, 157, 30, 12, d => { d.ell(7, 7, 5, 3.4, P.slate.m); d.ell(6, 6, 2.6, 1.6, P.slate.l); d.ell(16, 7.6, 3.6, 2.8, P.orange.m); d.ell(15.4, 7, 1.8, 1.2, P.orange.l); d.ell(23.5, 7.4, 3.6, 3, C.l); }, [P.slate, P.orange, C]);
   put(g, 0, 0, 246, 10, d => { box(d, 6, 3, 240, 7, T.m); box(d, 6, 3, 240, 4, T.h); d.ell(5, 5, 4, 4, K.m); d.ell(4, 4, 1.8, 1.8, K.l); d.ell(240, 5, 4, 4, K.m); d.ell(239, 4, 1.8, 1.8, K.l); }, [T, K]);

@@ -1496,7 +1496,7 @@ h3 { font-size:var(--fs-read); }
 .painted-image{object-fit:contain;image-rendering:auto}
 .fu-ic .furn-art{width:48px;height:48px}
 .cottage-art{width:192px;max-width:none;height:auto;display:block;margin:0 auto;image-rendering:pixelated}
-.w-ic .worker-art{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.w-ic .worker-art{width:64px;height:64px}
 /* a restored town glows warmly for a moment */
 .just-restored{animation:restoredGlow 2.4s var(--ease-settle)}
 @keyframes restoredGlow{0%{filter:brightness(1)}25%{filter:brightness(1.18) saturate(1.15);box-shadow:0 0 0 2px var(--brass),0 0 28px -4px var(--brass)}100%{filter:none;box-shadow:none}}
@@ -2882,7 +2882,6 @@ html.short .bp-art{width:56px;height:56px}
 .ranch-layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
 .ranch-board{position:relative;overflow:hidden;border-radius:16px;border:3px solid #2e2014;background:linear-gradient(180deg,#6e4e2e,#4e361e);box-shadow:inset 0 2px 0 #96724a,inset 0 0 0 2px #3a2814,0 10px 30px -12px #000}
 .ranch-board::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 44px,#0000002e 44px 46px);mix-blend-mode:multiply}
-.ranch-strip{position:relative;height:calc(30px * var(--k));background-color:#a8d8ec;background-size:auto 100%;background-repeat:repeat-x;background-position:left top;image-rendering:pixelated;border-bottom:4px solid #2e2014}
 .ranch-sign{position:absolute;left:14px;top:10px;margin:0;padding:4px 14px;font:var(--fw-strong) var(--fs-read) var(--f-display);color:#22262b;background:#f6f6f3;border:2px solid #22262b;border-radius:8px;box-shadow:0 3px 0 #22262b}
 .ranch-sign::before,.ranch-sign::after{content:"";position:absolute;top:-8px;width:3px;height:10px;background:#22262b}.ranch-sign::before{left:10px}.ranch-sign::after{right:10px}
 .pen-grid{position:relative;display:grid;grid-template-columns:repeat(3,calc(96px * var(--k)));justify-content:center;gap:12px 22px;padding:14px 14px 4px}
@@ -3199,7 +3198,6 @@ html.lw-1600 .guide-book{grid-template-columns:200px minmax(0,1fr) 340px}
    the middle rather than shrunk to fit; the farm scenery at 4x; the ranch banner at exactly its pen scale */
 .encounter-arena{background-size:cover,1920px 1080px!important;background-position:center,center 66%!important;background-repeat:no-repeat!important}
 .estate-scenery{background-size:960px 540px!important;background-position:-20px -78px!important}
-.ranch-strip{background-size:auto calc(30px * var(--k))!important}
 /* the map's town picture: a 2x window onto the middle of the town */
 .towninfo img.pxscene{width:1280px!important;height:720px!important;max-width:none!important;object-fit:fill!important;margin:-200px 0 -220px calc(50% - 640px)!important;clip-path:inset(200px 0 220px 0)}
 /* the skill column shares the window's height (js/shell.js fit): each row is --dk-h tall, content centred */
@@ -3699,10 +3697,10 @@ html.short .magic-workshop{gap:8px}html.short .magic-heading{gap:5px}html.short 
 .drawn .tc-roof{position:relative;inset:auto;height:auto;flex:1 1 60px;min-height:34px;background:none;clip-path:none;z-index:1;pointer-events:none}
 .drawn .tc-roof-art{bottom:0;right:calc(var(--tc-r) + 170px - var(--w)/2)}
 .drawn .tc-rooms{flex:0 1 520px;z-index:2}
-#view .drawn .tw-floor,#view .drawn .tw-floor.later{flex:1 1 0;min-height:76px;padding:0;border:0;border-radius:0;background:none;opacity:1}
+#view .drawn .tw-floor,#view .drawn .tw-floor.later{align-items:stretch;flex:1 1 0;min-height:76px;padding:0;border:0;border-radius:0;background:none;opacity:1}
 #view .drawn .tc-room,#view .drawn .tc-room.selected,#view .drawn .tc-room:hover{padding:0;background:none;overflow:hidden}
 .drawn .tc-room-art{right:var(--tc-r);bottom:0;z-index:-1}
-.drawn .tw-floor.later .tc-room-art{filter:brightness(.5) saturate(.8)}
+.drawn .tw-floor.later .tc-room-art{filter:brightness(.62) saturate(.8)}
 #view .drawn .tc-room-label{position:absolute;left:12px;top:50%;translate:0 -50%;padding:6px 10px;border-radius:8px;background:var(--card,#fbfbf9);box-shadow:inset 0 0 0 1px var(--line)}
 #view .drawn .tc-room.selected .tc-room-label{background:var(--nav-on)}
 #view .drawn .tc-room-label b{font-size:var(--fs-label);line-height:var(--lh-tight);white-space:nowrap;color:#23272c}
@@ -3710,7 +3708,8 @@ html.short .magic-workshop{gap:8px}html.short .magic-heading{gap:5px}html.short 
 #view .drawn .tw-floor.done .tc-room-label b{color:#235c2f}
 .drawn .tc-room-creature,html.short .drawn .tc-room-creature{position:absolute;width:64px;height:64px;right:calc(var(--tc-r) + 308px - var(--stand));bottom:8px}
 html.short .drawn .tc-room-creature img{width:64px!important;height:64px!important}
-.drawn .tw-floor.later .tc-room-creature img{filter:brightness(0)!important;opacity:.62}
+@layer shape{:root[data-theme="dark"] .drawn .tw-floor.later .tc-room-creature img.sil{filter:brightness(0)!important}}
+.drawn .tw-floor.later .tc-room-creature img{opacity:.72}
 .drawn .tc-room.selected::after{content:"";position:absolute;right:calc(var(--tc-r) + 17px);width:306px;top:3px;bottom:11px;border-radius:6px;box-shadow:inset 0 0 0 3px var(--nav-on);pointer-events:none}
 #view .drawn .tc-room:hover:not(.selected) .tc-room-label{background:#fff}
 #view .drawn .tc-room:focus-visible{outline:none}#view .drawn .tc-room:focus-visible .tc-room-label{outline:2px solid var(--brass-hi);outline-offset:2px}
@@ -7758,8 +7757,8 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
   :root:root #view .worker-panels>.worker-team>.panel:last-child>.empty-state{flex:1 0 auto;justify-content:center}
   :root:root #view .worker-board .cands{gap:var(--sp-3)}
   :root:root #view .worker-board .cand{padding:var(--sp-3) var(--sp-4);gap:var(--sp-4)}
-  :root:root #view .worker-board .cand .w-ic{width:80px;height:80px;border-radius:var(--r-act)}
-  :root:root #view .worker-board .cand .w-ic img{width:64px!important;height:64px!important}
+  :root:root #view .worker-board .cand .w-ic,:root:root #view .worker .w-ic{width:80px;height:80px;border-radius:var(--r-act)}
+  :root:root #view .worker-board .cand .w-ic img,:root:root #view .worker .w-ic img{width:64px!important;height:64px!important}
   :root:root #view .worker-board .cand>div>b{font-size:var(--fs-h3)}
 /* Tools: each tool is a tall card (its 64 px picture, name, speed, the ten upgrade pips, then a full-width Upgrade
    button); the two panels share the page's height. House before it is bought: the cottage large, its needs and
@@ -8072,8 +8071,10 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
 :root.short,:root.lw-1300{--fk:3}
 #view .forge-main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;flex:1 1 auto;min-height:0}
 :root.lw-1300 #view .forge-main{grid-template-columns:minmax(0,1fr) 300px}
-#view .forge-stage{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;border-radius:12px;overflow:hidden;
-  background:radial-gradient(ellipse 70% 45% at 50% 92%,#6a3a1c 0%,#3a2a26 45%,#26282e 100%);box-shadow:inset 0 2px 10px #000a}
+#view .forge-stage{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:16px 16px 54px;border-radius:12px;overflow:hidden;background:#383238;isolation:isolate}
+/* the workshop behind the bench (js/hand_places_2.js): its wall across the stage, its furniture at the two sides */
+#view .forge-room{position:absolute;bottom:0;max-width:none;z-index:-1;pointer-events:none;image-rendering:pixelated}
+#view .fr-wall{left:50%;margin-left:-550px}#view .fr-left{left:0}#view .fr-right{right:0}
 #view .forge-rig{position:relative;flex:none;width:calc(64px * var(--fk));height:calc(104px * var(--fk))}
 #view .forge-rig img{position:absolute;left:0;width:calc(64px * var(--fk));height:calc(64px * var(--fk));image-rendering:pixelated}
 #view .forge-anvil{bottom:0}
@@ -8092,7 +8093,7 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
 :root:root:root:root:root #view .forge-hit-bot{top:50%!important}
 #view .forge-hit span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #view .forge-hit:focus-visible{outline:3px solid #a9c8e2;outline-offset:2px}
-#view .forge-name{color:#ecebe6;font:var(--fw-strong) var(--fs-read)/var(--lh-snug) var(--f-body);text-align:center;text-shadow:0 1px 0 #000}
+#view .forge-name{position:absolute;left:16px;right:16px;bottom:16px;color:#ecebe6;font:var(--fw-strong) var(--fs-read)/var(--lh-snug) var(--f-body);text-align:center;text-shadow:var(--glyph-ring)}
 /* the build: the blank glows, the head is beaten out, the handle and finish go on; each strike jolts the anvil */
 :root:root:root:root #view .forge-piece[data-stage="b1"] .fp-sh{opacity:1;filter:brightness(0) invert(.55) sepia(1) saturate(6) hue-rotate(-12deg) drop-shadow(0 0 10px #f08030)!important}
 :root:root:root:root #view .forge-piece[data-stage="b2"] .fp-sh-bot{opacity:.5}
@@ -8363,7 +8364,7 @@ html.mid-h #view .combat-x .cw-window .cw-mons{row-gap:4px}
 /* ---------- Bell Raids (owner, 21 Dec 2026, polish sweep decision 26; js/bell_raids.js): Rook and the run, the vault
    stair, then the picked floor, read left to right like the Notice board ---------- */
 @layer journal{
-#view>.br-page{display:grid;grid-template-columns:340px 420px minmax(0,1fr);gap:16px;align-items:start;min-height:0}
+#view>.br-page{display:grid;grid-template-columns:340px 496px minmax(0,1fr);gap:16px;align-items:start;min-height:0}
 #view>.br-page .br-col{display:flex;flex-direction:column;gap:12px;padding:18px;min-width:0}
 #view>.br-page .br-k{font-family:var(--f-body);font-size:var(--fs-label);font-weight:var(--fw-strong);line-height:var(--lh-tight);color:var(--ink2,#4a5560);margin-top:4px}
 #view>.br-page .br-big{font-family:var(--f-ui);font-size:var(--fs-h1);line-height:var(--lh-tight);color:var(--ink)}
@@ -8378,7 +8379,7 @@ html.mid-h #view .combat-x .cw-window .cw-mons{row-gap:4px}
 #view>.br-page .br-rook small{display:block;font-style:normal;color:var(--ink2,#4a5560);font-size:var(--fs-meta)}
 #view>.br-page .br-go,#view>.br-page .br-stop{width:100%;min-height:48px}
 #view>.br-page .br-ladder{max-height:calc(var(--vh100,100vh) - 230px)}
-#view>.br-page .br-list{display:flex;flex-direction:column;gap:10px;padding:4px 10px 12px 6px;overflow:auto;min-height:0}
+#view>.br-page .br-list{position:relative;display:flex;flex-direction:column;gap:10px;padding:6px 10px 12px 82px;overflow:auto;min-height:0}
 #view>.br-page .br-floor{display:grid;grid-template-columns:36px 56px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--card);border-radius:10px;border:0;padding:6px 12px 6px 8px;box-shadow:0 3px 0 var(--card-edge),var(--card-soft,none);text-align:left;position:relative;font:inherit;color:var(--ink);min-height:64px}
 #view>.br-page .br-floor.done:not(.selected){opacity:.8}
 #view>.br-page .br-floor.selected{background:var(--nav-on)}
@@ -8400,9 +8401,11 @@ html.mid-h #view .combat-x .cw-window .cw-mons{row-gap:4px}
 #view>.br-page .br-facts span{color:var(--ink2,#4a5560)}
 #view>.br-page .br-facts b{text-align:right;font-weight:var(--fw-strong)}
 #view>.br-page .br-exs{display:flex;gap:8px;flex-wrap:wrap}
-#view>.br-page .br-exh{width:48px;height:48px;border-radius:8px;background:var(--slot);display:grid;place-items:center;font-size:var(--fs-tag);font-weight:var(--fw-strong);color:var(--ink2,#4a5560);box-shadow:inset 0 0 0 2px var(--ink2,#5a5a5a)}
+/* the stair itself, one landing of 74 to a floor (js/hand_places_3.js) */
+#view>.br-page .br-stair{position:absolute;left:6px;top:0;width:64px;height:740px;max-width:none;border-radius:8px;image-rendering:pixelated;pointer-events:none}
+#view>.br-page .br-exh{width:76px;height:76px;border-radius:8px;background:var(--slot);display:grid;place-items:center;font-size:var(--fs-tag);font-weight:var(--fw-strong);color:var(--ink2,#4a5560);box-shadow:inset 0 0 0 2px var(--ink2,#5a5a5a)}
 #view>.br-page .br-exh.have{box-shadow:inset 0 0 0 2px #3a6ab0}
-#view>.br-page .br-exh img{width:32px;height:32px;image-rendering:pixelated}
+#view>.br-page .br-exh img{width:64px;height:64px;image-rendering:pixelated}
 #view>.br-page .br-runlive{display:flex;flex-direction:column;gap:10px}
 #view>.br-page .br-bar{height:12px;border-radius:6px;background:var(--ground);overflow:hidden}
 #view>.br-page .br-bar i{display:block;height:100%;background:var(--bad,#c8403a);border-radius:6px}

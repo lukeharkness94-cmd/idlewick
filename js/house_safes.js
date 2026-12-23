@@ -32,13 +32,10 @@ Q.safeFit = town => { if (Q.forecasting || Q.safeWhy(town)) return false; const 
   const z = Z(); delete z.bp[town]; z.fit[town] = 1;
   if (Q.save && Q.save() === false) { S().safes = before; return false; }
   if (Q.sfx) Q.sfx('craft'); return true; };
-/* the safe in the room: a squat iron safe with a dial and a brass handle, beside the strongbox */
-const SAFE = { x: 80, y: 29 };
-const safeSprite = () => { const s = A.Spr(16, 16), IRON = A.ramp('#5e6670', { gl: .55 }), DARK = A.ramp('#2c3138'), BRASS = A.ramp('#e6b84a', { gl: .78 });
-  s.rect(1, 2, 14, 14, DARK); s.rect(2, 3, 12, 12, IRON); s.rect(3, 4, 10, 10, DARK); s.rect(4, 5, 8, 8, IRON);
-  s.ell(7, 9, 2.6, 2.6, DARK); s.ell(7, 9, 1.6, 1.6, BRASS); s.fix(7, 9, '#2a1c10'); s.rect(11, 7, 1, 5, BRASS);
-  s.rect(2, 15, 2, 1, DARK); s.rect(12, 15, 2, 1, DARK); s.fix(3, 3, '#c8d0d8'); return s; };
-if (A) A.houseSafeUrl = (k = 1) => { const K = A.fineK ? A.fineK(k) : 1; return K > 1 && A.fineUrl ? A.fineUrl('housesafe', K, safeSprite) : A.url('housesafe', safeSprite); };
+/* the safe in the room, beside the strongbox: painted by hand in js/hand_rooms_3.js, 64 art pixels to its 16 */
+const SAFE = { x: 80, y: 29 }, safes = {};
+if (A) A.houseSafeUrl = (k = 1) => { const H3 = A.ROOMS && A.ROOMS.house; if (!H3) return ''; const K = A.fineK ? A.fineK(k) : 1; if (safes[K]) return safes[K];
+  const u = A.ROOMS.canvas(H3.safe(), 16 * K, 16 * K).toDataURL(); if (K > 1 && A.setLogical) A.setLogical(u, 16, 16); return (safes[K] = u); };
 if (UI.houseScene && A && A.houseSafeUrl) { const h0 = UI.houseScene; UI.houseScene = town => { const h = h0(town); if (!Q.safeFitted(town) || !Q.houseOwned(town)) return h; const k = Q.houseSceneK ? Q.houseSceneK() : 6, i = h.lastIndexOf('</div>');
   return h.slice(0, i) + `<img class="pxa hs-safe" src="${A.houseSafeUrl(k)}" style="--x:${SAFE.x};--y:${SAFE.y}" alt="" draggable="false">` + h.slice(i); }; }
 /* the house card: one line for the safe under the upgrades */

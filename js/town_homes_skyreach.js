@@ -5,19 +5,12 @@
      hgoat    the goatherd's: stone, turf, and a goat on the turf    hdye    the dyer's, with the week drying
      hguest   the guest house, hung half over the edge               hmoon   the observatory
      hbask    the basket house: everything here came up in it
-   Painted with js/town_homes.js. Your own house keeps the curved hall in js/town_plan_skyreach.js. */
+   Painted with js/town_homes.js and the joinery (curled roof, framed wall, footing, lantern) in js/town_plan_skyreach.js,
+   which also keeps your own house and the tea house. */
 (() => {
 'use strict';
 const DQ = window.DQ, A = DQ && DQ.pixelArt; if (!A || !A.TOWN_ART || !A.TOWN_ART.kit.home || !A.TOWN_PLANS || !A.TOWN_PLANS.skyreach) return;
-const { hash2 } = A.townPx, { home } = A.TOWN_ART.kit, ARCH = A.TOWN_ART.arch, WHITE = '#e8e4da', BEAM = '#4a2e26', RED = '#b0402e', TEAL = '#3f6e62', SLATE = '#5a6478', GOLD = '#d8a840', ROCK = '#7a7a88', ROBE = '#d87a2a';
-/* a roof with its corners turned up: ribs of round tile, a heavy ridge, gold on the ends */
-const curl = (B, c, hw, y, h, col, tw = hw * .45, lift = 2.6) => { const K = B.K, n = Math.round(hw * K); for (let i = -n; i <= n; i++) { const u = i / n, a = Math.abs(u) * hw, eave = y + lift * Math.pow(Math.abs(u), 5), t = a <= tw ? 1 : 1 - Math.pow((a - tw) / (hw - tw), .55), top = Math.max(eave + 1.5, y + h * t), rib = ((i + 400) % Math.round(2 * K)); for (let j = 0; j <= (top - eave) * K; j++) { const d = j / K; let l = rib === 0 ? 1 : rib === 1 ? 3 : 2; if (u < -.35) l++; if (u > .45) l--; if (d < .5) l = 0; else if (d < 1) l = 3; if (Math.floor(d / 2.5) !== Math.floor((d + 1 / K) / 2.5) && l > 0) l--; if (top - eave - d < 1 / K + .01) l = 4; B.fp(c + i / K, eave + d, col, Math.max(0, Math.min(4, l))); } }
-  B.box(c - tw, y + h + 1, tw * 2, 1.25, col, 3); for (const s of [-1, 1]) { B.fp(c + s * hw, y + lift + 1.5, GOLD, 4); B.fp(c + s * hw, y + lift + 2, GOLD, 3); B.box(c + s * tw - (s > 0 ? 1 : 0), y + h + 2, 1, 1.5, GOLD, 3); } B.shade(c - hw + 2, y, hw * 2 - 4, 1.25); };
-/* a white wall in a timber frame */
-const frame = (B, x, y, w, h, n = 3) => { B.wall(x, y, w, h, WHITE, 'plaster', y); for (let i = 0; i <= n; i++) B.box(x + (w - 1) * i / n, y, 1, h, BEAM, 2); B.box(x, y, w, 1, BEAM, 3); B.box(x, y - h + 1, w, 1, BEAM, 1); };
-const foot = (B, w, h = 2.5) => B.wall(-1.5, h, w + 3, h, ROCK, 'stone', 3);
-const lantern = (B, x, y) => { B.thin(x + 1, y + 1.5, x + 1, y, '#2a2426', 1); B.ell(x + 1.25, y - 1.25, 1.5, 1.7, B.lit ? '#f0583a' : '#8a3a30', 3); B.fp(x + 1, y - 1, B.lit ? '#ffe08a' : '#c86a50', 4); B.thin(x + 1, y - 3, x + 1, y - 4, GOLD, 3); };
-
+const { hash2 } = A.townPx, { home } = A.TOWN_ART.kit, { curl, frame, foot, lantern } = A.TOWN_PLANS.skyreach.joinery, ARCH = A.TOWN_ART.arch, WHITE = '#e8e4da', BEAM = '#4a2e26', RED = '#b0402e', TEAL = '#3f6e62', SLATE = '#5a6478', GOLD = '#d8a840', ROCK = '#7a7a88', ROBE = '#d87a2a';
 /* the pagoda: a hundred and eight steps inside, and he counts them out loud */
 ARCH.hpag = o => home(o, o.w, 62, B => { const w = o.w, c = w / 2; foot(B, w, 4); B.box(c - 5, 3, 10, 3, ROCK, 3); B.box(c - 4, 1.5, 8, 1.5, ROCK, 4); frame(B, 1, 16, w - 2, 12, 4); B.door(c - 3, 13.5, 6, RED, { at: 4, step: 0, frame: BEAM, arch: 1 }); for (const x of [4, w - 8]) B.pane(x, 13, 4, 4.5, { frame: BEAM, n: 2, bar: 0 }); curl(B, c, w / 2 + 4, 15, 7, RED); frame(B, 4, 31, w - 8, 9, 3); for (const x of [c - 6, c - 1.5, c + 3]) B.pane(x, 29, 3, 4, { frame: BEAM, n: 1, bar: 0, sill: 0 }); B.box(2, 23.5, w - 4, 1, BEAM, 3); for (let x = 2; x < w - 2; x += 2) B.box(x, 25.5, .5, 2.5, BEAM, 2); B.thin(2, 25.5, w - 2.5, 25.5, BEAM, 4);
   curl(B, c, w / 2 + 1, 30.5, 6, RED); frame(B, 7, 44, w - 14, 7, 2); B.pane(c - 1.5, 42.5, 3, 3.5, { frame: BEAM, n: 0, sill: 0 }); curl(B, c, w / 2 - 2, 43.5, 7, RED, 2); B.thin(c, 62, c, 51, GOLD, 3); for (const y of [53, 55, 57]) B.box(c - 1.25 + (y - 53) * .15, y, 3 - (y - 53) * .3, .75, GOLD, 4); for (const [s, r, y] of [[-1, w / 2 + 3, 15.5], [1, w / 2 + 3, 15.5], [-1, w / 2, 31], [1, w / 2, 31]]) { B.box(c + s * r - .5, y, 1.25, 1.5, GOLD, 3); } });

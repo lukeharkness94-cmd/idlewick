@@ -22,6 +22,8 @@ const shelf = (s, p, bracket, shade) => { if (shade) shine(s, q(44, 97, 540, 97,
 const plain = p => g => { g.poly(q(7, 1, 15, 1, 15, 5, 12, 9, 12, 13, 7, 13), p.m); g.line(q(7, 1, 7, 12), p.l); g.line(q(14, 2, 14, 5, 11, 9), p.d); };
 const curl = p => g => { g.poly(q(7, 1, 17, 1, 17, 3, 13, 5, 11, 9, 13, 11, 11, 14, 7, 14), p.m); g.line(q(7, 1, 7, 13), p.l); g.ell(12, 10, 1.4, 1.4, p.d); };
 
+Object.assign(R.kit, { shine, boards });
+
 /* ================= the parlour, at sunset ================= */
 C.parlour = once(() => { const s = new G(W, HH), L = { h: '#a06a58', l: '#8b5649', m: '#7d4b42', d: '#6e403a', x: '#4c2a28' }, T = { h: '#a5764a', l: '#8c5f3c', m: '#754c31', d: '#5e3b28', x: '#321f18' }, K = P.old;
   /* the paper: broad stripes, a pinstripe, and a sprig in every other one, hung by somebody who lost count at the end */
@@ -55,7 +57,7 @@ C.kitchen = once(() => { const s = new G(W, HH), L = { h: '#bda884', l: '#ad9874
   /* tiles, set by eye: a flower, a boat and a fish among the plain ones, a crack, and one that came from somewhere else */
   box(s, 0, 104, W, 146, Z.d); for (let r = 0, n = 0; r < 3; r++) for (let i = 0, x = r % 2 ? -10 : -1; x < W; i++, n++) { const w = 18 + (odd(n, 3) > .7 ? 1 : 0), y = 105 + r * 14, c = odd(n, 7) > .55 ? Z.l : Z.m, own1 = r === 1 && i === 24; s.poly([[x + 1, y], [x + w, y], [x + w, y + 12], [x + 1, y + 13]], own1 ? '#9a7a5a' : c); s.line([[x + 2, y + 1], [x + 7 + odd(n, 9) * 8, y + 1]], own1 ? '#b8946e' : Z.h);
     const k = (n * 5) % 13; if (r === 1 && [5, 10, 16, 21, 28].includes(i)) { const X = x + 9, Y = y + 6, t = [5, 10, 16, 21, 28].indexOf(i) % 3; if (t === 0) { for (const [a, b] of q(0, -3, 3, 0, 0, 3, -3, 0)) s.ell(X + a, Y + b, 1.5, 1.5, B.m); s.px(X, Y, B.d); } else if (t === 1) { s.poly([[X - 4, Y + 2], [X + 5, Y + 2], [X + 3, Y + 4], [X - 3, Y + 4]], B.m); s.poly([[X, Y - 4], [X + 4, Y + 1], [X, Y + 1]], B.l); s.line([[X - 1, Y - 4], [X - 1, Y + 1]], B.d); } else { s.ell(X, Y, 3.6, 2.2, B.m); s.poly([[X + 3, Y], [X + 6, Y - 2], [X + 6, Y + 2]], B.d); } }
-    if (n === 40) s.line([[x + 4, y], [x + 8, y + 6], [x + 7, y + 12]], Z.x); x += w + 1; }
+    if (n === 43) s.line([[x + 4, y], [x + 8, y + 6], [x + 7, y + 12]], Z.x); x += w + 1; }
   box(s, 0, 101, W, 105, Z.l); box(s, 0, 101, W, 102, Z.h); box(s, 0, 104, W, 105, Z.x); box(s, 0, 100, W, 101, L.x);
   box(s, 0, 146, W, 153, '#6b6252'); box(s, 0, 146, W, 147, '#857a66'); box(s, 0, 152, W, 153, '#3b352c');
   /* flagstones, worn hollow where the cook stands */
@@ -66,10 +68,10 @@ C.kitchen = once(() => { const s = new G(W, HH), L = { h: '#bda884', l: '#ad9874
   const view = (g, i) => { box(g, 6, 6, 70, 58, '#a9c9d4'); g.poly(q(6, 6, 70, 6, 70, 18, 38, 22, 6, 17), '#c3dade'); g.poly(q(10, 24, 22, 21, 36, 23, 30, 27, 14, 27), '#e2ecea'); g.poly(q(6, 40, 22, 33, 44, 37, 70, 32, 70, 58, 6, 58), '#83a56c'); g.poly(q(6, 46, 30, 43, 70, 46, 70, 58, 6, 58), '#67894f'); g.line(i ? q(6, 32, 38, 30, 70, 22) : q(6, 22, 38, 29, 70, 31), '#5a4a3a');
     if (!i) { g.poly(q(24, 26, 36, 28, 35, 44, 23, 42), '#f1ebda'); g.poly(q(24, 26, 28, 27, 27, 43, 23, 42), '#d5cdb8'); g.poly(q(48, 30, 53, 31, 53, 40, 58, 42, 56, 45, 48, 43), P.red.m); g.line(q(48, 32, 53, 33), P.red.h); } else { g.poly(q(14, 32, 32, 31, 33, 48, 28, 50, 24, 38, 20, 50, 14, 49), '#6a86a6'); g.line(q(14, 33, 32, 32), '#8ba6c2'); g.poly(q(48, 28, 53, 27, 54, 38, 49, 39), '#f1ebda'); } };
   [154, 346].forEach((x, i) => put(s, x, 14, 78, 70, g => { box(g, 2, 2, 75, 62, T.m); box(g, 2, 2, 75, 4, T.l); box(g, 2, 2, 4, 62, T.l); view(g, i); box(g, 36, 6, 40, 58, T.m); box(g, 36, 6, 37, 58, T.l); box(g, 39, 6, 40, 58, T.d); box(g, 6, 29, 70, 32, T.m); box(g, 6, 29, 70, 30, T.l); g.poly(q(1, 61, 76, 61, 77, 67, 0, 67), T.l); box(g, 0, 65, 77, 67, T.d);
-    /* half curtains of blue check, the right one pushed along its wire */
-    const a = i ? 44 : 6, b = 70; box(g, 4, 34, 72, 35, P.iron.m); for (let X = a; X < b; X += 4) for (let Y = 35; Y < 57; Y += 4) box(g, X, Y, Math.min(b, X + 4), Math.min(57, Y + 4), ((X - a) / 4 + (Y - 35) / 4) % 2 ? '#e6e2d2' : ((X - a) / 4) % 2 ? '#7f9ab5' : '#a9bccb'); for (let X = a + 6; X < b; X += i ? 7 : 12) g.line([[X, 36], [X, 56]], '#6c87a5'); }, [T], T.x));
+    /* half curtains of blue check, pushed along their wires so the washing can be watched */
+    const a = i ? 54 : 6, b = i ? 70 : 22; box(g, 4, 34, 72, 35, P.iron.m); for (let X = a; X < b; X += 4) for (let Y = 35; Y < 57; Y += 4) box(g, X, Y, Math.min(b, X + 4), Math.min(57, Y + 4), ((X - a) / 4 + (Y - 35) / 4) % 2 ? '#e6e2d2' : ((X - a) / 4) % 2 ? '#7f9ab5' : '#a9bccb'); for (let X = a + 6; X < b; X += i ? 7 : 12) g.line([[X, 36], [X, 56]], '#6c87a5'); }, [T], T.x));
   shine(s, q(170, 153, 228, 153, 240, 192, 166, 192), ['#8f8676', '#7d7566', '#6a6356', '#857b69', '#736a5a', '#61594b', '#8a8478', '#787268', '#666158', '#847b6b', '#4c463c'], ['#c0b396', '#ab9f84', '#958a72', '#b6a98c', '#a1957a', '#8c8069', '#bbb09a', '#a69c88', '#918876', '#b2a68c', '#6a604f']); shine(s, q(362, 153, 420, 153, 440, 192, 366, 192), ['#8f8676', '#7d7566', '#6a6356', '#857b69', '#736a5a', '#61594b', '#8a8478', '#787268', '#666158', '#4c463c'], ['#c0b396', '#ab9f84', '#958a72', '#b6a98c', '#a1957a', '#8c8069', '#bbb09a', '#a69c88', '#918876', '#6a604f']);
-  shelf(s, P.maple, plain(P.maple), [[L.l, L.m, L.d, '#867354'], [L.d, L.d, '#7a684c', '#6c5b41']]); return s; });
+  shelf(s, P.oak, plain(P.oak), [[L.l, L.m, L.d, '#867354'], [L.d, L.d, '#7a684c', '#6c5b41']]); return s; });
 
 /* ================= the bedroom, by the moon ================= */
 C.bedroom = once(() => { const s = new G(W, HH), L = { h: '#6f7da0', l: '#53628a', m: '#4a587e', d: '#414d70', x: '#262d45' }, T = { h: '#8a684c', l: '#70513c', m: '#5d4232', d: '#4b3529', x: '#271a17' };
@@ -88,7 +90,6 @@ C.bedroom = once(() => { const s = new G(W, HH), L = { h: '#6f7da0', l: '#53628a
     else { g.poly(q(14, 50, 40, 53, 64, 48, 64, 62, 14, 62), '#1a2140'); g.poly(q(20, 56, 27, 32, 34, 56), '#141a34'); g.poly(q(17, 60, 27, 42, 37, 60), '#141a34'); g.poly(q(43, 54, 43, 46, 51, 40, 59, 46, 59, 54), '#141a34'); box(g, 49, 47, 53, 52, '#efbf62'); g.line(q(51, 47, 51, 51), '#141a34'); }
     box(g, 37, 10, 41, 62, F.m); box(g, 37, 10, 38, 62, F.h); box(g, 14, 34, 64, 37, F.m); box(g, 14, 34, 64, 35, F.h); g.poly(q(7, 65, 71, 65, 73, 71, 5, 71), F.l); box(g, 5, 69, 73, 71, F.d); box(g, 3, 3, 75, 5, T.l);
     const U = { h: '#d3dae6', m: '#aeb9ce', d: '#8f9bb5' }; g.poly(q(5, 4, 24, 4, 23, 30, 17, 48, 18, 67, 5, 67), U.m); g.poly(q(5, 4, 9, 4, 10, 40, 9, 67, 5, 67), U.h); g.poly(q(16, 4, 19, 4, 18, 30, 13, 48, 13, 66, 11, 66, 12, 44, 15, 28), U.d); g.poly(q(73, 4, 58, 4, 59, 30, 63, 46, 61, 67, 73, 67), U.m); g.poly(q(70, 4, 73, 4, 73, 67, 69, 67, 70, 40), U.d); g.poly(q(62, 4, 65, 4, 65, 30, 67, 46, 65, 66, 64, 44, 62, 28), U.h); }, null).lay ? 0 : 0);
-  [154, 346].forEach(x => { });
   const lit = [[T.d, T.m, T.l, T.h, T.x], ['#5a6484', '#6b7696', '#808bab', '#9aa5c2', '#39415e']]; shine(s, q(178, 153, 226, 153, 214, 192, 144, 192), ...lit); shine(s, q(370, 153, 418, 153, 428, 192, 358, 192), ...lit);
   /* the marks: how tall, and how tall by the summer */
   const K = T; box(s, 564, 98, W, 153, K.m); box(s, 564, 98, 567, 153, K.l); box(s, 563, 98, 564, 153, K.x); for (const [y, w] of q(146, 5, 139, 5, 134, 7, 126, 5, 121, 5, 118, 8, 109, 6)) s.line([[565, y], [565 + w, y]], '#c9b79a');
@@ -106,7 +107,7 @@ C.workshop = once(() => { const s = new G(W, HH), T = { h: '#93806a', l: '#7f6d5
   s.line(q(136, 60, 214, 34, 218, 44, 220, 52, 142, 68, 136, 60), WH); s.line(q(218, 35, 236, 30, 243, 38, 240, 50, 222, 54), WH); s.line(q(225, 40, 234, 37, 236, 44, 227, 47, 225, 40), WH); for (let i = 0; i < 11; i++) s.dots([[146 + i * 7, 69 - i * 1.5], [147 + i * 7, 70 - i * 1.5]], WH); s.ell(182, 40, 1.6, 1.6, P.iron.l); s.line(q(183, 41, 185, 43), T.x);
   s.line(q(84, 112, 104, 110, 106, 118, 97, 120, 99, 142, 93, 142, 91, 120, 85, 121, 84, 112), WH); s.ell(95, 107, 1.4, 1.4, P.iron.l);
   /* a hot shoe, tried on the wall to see */
-  const br = '#3a2b20'; for (const [a, b] of q(182, 134, 181, 128, 183, 122, 188, 119, 193, 119, 198, 122, 200, 128, 199, 134)) s.ell(a, b, 2.4, 2.4, br); s.dots(q(181, 128, 183, 122, 193, 119, 200, 128), T.l);
+  s.poly(q(181, 139, 178, 130, 180, 122, 186, 117, 194, 117, 200, 122, 202, 130, 199, 139, 195, 139, 197, 130, 195, 124, 192, 121, 188, 121, 185, 124, 183, 130, 185, 139), '#3a2b20'); s.dots(q(181, 134, 181, 128, 184, 121, 195, 121, 199, 128, 199, 134), '#7f6d59');
   beam(s, 0, 0, W, 10, B, 11); box(s, 0, 146, W, 153, B.d); box(s, 0, 146, W, 147, B.m); box(s, 0, 152, W, 153, B.x);
   boards(s, [[153, 163, [70, 220, 334, 500]], [163, 176, [26, 160, 296, 410, 548]], [176, 192, [104, 246, 380, 486]]], { h: '#8a7864', l: '#75644f', m: '#665643', d: '#574939', x: '#30261c' }, 12);
   /* scorches by the anvil, and the sawdust that is always there */
@@ -151,7 +152,7 @@ C.quarters = once(() => { const s = new G(W, HH), L = { h: '#bdb29c', l: '#ab9f8
   for (let n = 0; n < 3; n++) { const x = 372 + n * 9; for (let k = 0; k < (n < 2 ? 4 : 3); k++) s.line([[x + k * 2, 122], [x + k * 2, 130]], '#b8c2ae'); if (n < 2) s.line([[x - 1, 129], [x + 7, 123]], '#b8c2ae'); }
   beam(s, 0, 0, W, 10, P.wood, 14);
   /* four pegs and what four hats have done to the wall */
-  shine(s, q(134, 40, 244, 40, 244, 62, 134, 62), [], []); for (const x of [146, 172, 198, 224]) s.poly([[x - 6, 48], [x + 6, 48], [x + 7, 60], [x + 3, 68], [x - 4, 67], [x - 7, 58]], L.d, [L.m, L.l]); put(s, 132, 32, 108, 18, g => { box(g, 2, 3, 105, 10, T.m); box(g, 2, 3, 105, 5, T.l); box(g, 2, 8, 105, 10, T.d); for (const x of [14, 40, 66, 92]) { g.poly([[x - 1, 5], [x + 3, 5], [x + 3, 12], [x + 2, 14], [x - 1, 14], [x - 2, 12]], P.wood.m); g.line([[x - 1, 6], [x - 1, 12]], P.wood.h); } }, [T, P.wood]);
+  for (const x of [146, 172, 198, 224]) s.poly([[x - 6, 48], [x + 6, 48], [x + 7, 60], [x + 3, 68], [x - 4, 67], [x - 7, 58]], L.d, [L.m, L.l]); put(s, 132, 32, 108, 18, g => { box(g, 2, 3, 105, 10, T.m); box(g, 2, 3, 105, 5, T.l); box(g, 2, 8, 105, 10, T.d); for (const x of [14, 40, 66, 92]) { g.poly([[x - 1, 5], [x + 3, 5], [x + 3, 12], [x + 2, 14], [x - 1, 14], [x - 2, 12]], P.wood.m); g.line([[x - 1, 6], [x - 1, 12]], P.wood.h); } }, [T, P.wood]);
   put(s, 352, 14, 66, 68, g => { const F = V; box(g, 3, 3, 62, 60, F.m); box(g, 3, 3, 62, 5, F.h); box(g, 3, 3, 5, 60, F.l); box(g, 8, 8, 57, 55, '#efc6a2'); g.poly(q(8, 8, 57, 8, 57, 18, 28, 24, 8, 20), '#c9a7b4'); g.poly(q(8, 30, 30, 27, 57, 30, 57, 38, 8, 38), '#f6dcb0'); g.ell(20, 37, 5, 5, '#fbeec8'); g.poly(q(8, 44, 16, 38, 24, 44, 24, 41, 34, 33, 45, 41, 45, 46, 57, 40, 57, 55, 8, 55), '#7a6678'); g.poly(q(8, 50, 20, 47, 40, 51, 57, 48, 57, 55, 8, 55), '#5f5068'); box(g, 38, 30, 41, 37, '#7a6678'); g.line(q(39, 28, 41, 24, 40, 20), '#b69aa8'); box(g, 31, 8, 34, 55, F.m); box(g, 31, 8, 32, 55, F.h); box(g, 8, 27, 57, 30, F.m); box(g, 8, 27, 57, 28, F.h); g.poly(q(0, 59, 65, 59, 65, 65, 1, 65), F.l); box(g, 1, 63, 65, 65, F.d); }, [V], V.x);
   box(s, 0, 147, W, 153, V.d); box(s, 0, 147, W, 148, V.l); box(s, 0, 152, W, 153, V.x);
   boards(s, [[153, 162, [84, 250, 402, 540]], [162, 175, [36, 178, 318, 462]], [175, 192, [120, 262, 366, 520]]], { h: '#c0a482', l: '#a98d6c', m: '#977c5d', d: '#846a4f', x: '#4b3a2b' }, 21); box(s, 262, 176, 366, 191, '#7a5a3f'); s.line(q(263, 176, 364, 176), '#94714f'); s.line(q(280, 182, 320, 183, 350, 182), '#684b35'); s.dots(q(266, 179, 266, 187, 362, 179, 362, 187), '#33251a');
@@ -159,7 +160,7 @@ C.quarters = once(() => { const s = new G(W, HH), L = { h: '#bdb29c', l: '#ab9f8
   shelf(s, P.oak, plain(P.oak), [[L.l, L.m, L.d, L.h, B.m, B.l], [L.d, L.d, '#7a705d', L.d, B.d, B.d]]); return s; });
 
 /* ================= the trophy room, with the sconces lit ================= */
-C.trophy = once(() => { const s = new G(W, HH), L = { h: '#75608a', l: '#5b4970', m: '#4c3c60', d: '#403252', x: '#241b30' }, T = { h: '#9a6a48', l: '#7a5038', m: '#643f2e', d: '#4f3126', x: '#291915' }, K = P.old;
+C.trophy = once(() => { const s = new G(W, HH), L = { h: '#75608a', l: '#5b4970', m: '#4c3c60', d: '#403252', x: '#241b30' }, T = { h: '#9a6a48', l: '#7a5038', m: '#643f2e', d: '#4f3126', x: '#291915' }, K = P.bronze;
   box(s, 0, 0, W, HH, L.m); /* damask, near enough */ for (let i = 0; i * 26 < W + 26; i++) for (let r = 0; r < 4; r++) { const x = i * 26 + (r % 2) * 13 - 2, y = 26 + r * 22; s.poly([[x, y - 8], [x + 5, y - 2], [x + 2, y + 1], [x + 6, y + 6], [x, y + 11], [x - 6, y + 6], [x - 2, y + 1], [x - 5, y - 2]], L.d); s.poly([[x, y - 5], [x + 2, y - 2], [x, y + 1], [x - 2, y - 2]], L.l); s.ell(x, y + 6, 1.6, 1.6, L.m); s.px(x, y + 13, L.l); }
   /* lamplight on the wall, in two flat steps */
   for (const c of [192, 384]) { shine(s, [[c - 62, 58], [c - 46, 24], [c - 12, 12], [c + 24, 13], [c + 52, 30], [c + 62, 62], [c + 50, 96], [c + 30, 112], [c - 34, 112], [c - 52, 92]], [L.d, L.m, L.l], ['#544061', '#66506e', '#7b6280']); shine(s, [[c - 34, 48], [c - 20, 24], [c + 6, 18], [c + 28, 32], [c + 34, 58], [c + 20, 84], [c - 18, 84], [c - 32, 68]], ['#544061', '#66506e', '#7b6280'], ['#75566a', '#8a6876', '#a27c82']); }

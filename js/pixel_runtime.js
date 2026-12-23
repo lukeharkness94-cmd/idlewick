@@ -60,7 +60,7 @@ Q.furnFineUrl = (id, ic, K) => { K = A.fineK ? A.fineK(K) : 1; if (!(K > 1) || !
 Q.furnIco = (id, ic) => img(Q.furnFineUrl(id, ic, 3), 16, 16, 48, 'furn-art', id).replace('<img ', `<img data-furn="${id}" data-furn-ic="${ic || ''}" data-fk="3" `);
 // The cottage is a 48 x 40 drawing shown at 4x (2x on short windows): draw it at that detail, one art pixel a design px.
 Q.cottageArt = (k0) => { const k = k0 || (document.documentElement.classList.contains('short') ? 2 : 4); const u = A.fineUrl ? A.fineUrl('cottage', k, () => A.sprites.cottage()) : A.cottageUrl(); return `<img class="pxa cottage-art" data-fk="${k}" src="${u}" width="${48 * k}" height="${40 * k}" alt="A cottage on the hill" draggable="false">`; };
-Q.workerArt = skill => img(A.workerUrl(skill), 32, 32, 44, 'worker-art', skill + ' worker');
+Q.workerArt = skill => img(A.workerUrl(skill), 32, 32, 64, 'worker-art', skill + ' worker');
 
 /* ---------- town scenes, with every restoration project in its current state ---------- */
 const scenes = {};

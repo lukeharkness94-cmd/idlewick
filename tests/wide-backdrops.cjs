@@ -6,6 +6,8 @@
    2 neither end is the district turned round, nor the other end turned round: below the sky more than a third of the
      pixels differ (a mirror differs by none)
    3 the join does not show: across it, neighbouring columns differ no more than the district's own busiest columns (a timber's edge) do
+     (since 23 Dec 2026 a place is one painting 2160 px long, cut in three: a trunk or a door post may stand right on the cut, so
+     the step there may be as big as the painting's own)
    4 on the page (1920 x 1080 and QHD) the two ends are what is drawn beside the district, unflipped, the same ones after a
      redraw; the farm's scene, never wider than itself, has none */
 const assert = require('node:assert/strict');
@@ -28,10 +30,10 @@ const { chromium } = require('playwright');
         const gap = (A, ax, B, bx, y) => { const i = (y * W + ax) * 4, j = (y * W + bx) * 4; return Math.abs(A.d[i] - B.d[j]) + Math.abs(A.d[i + 1] - B.d[j + 1]) + Math.abs(A.d[i + 2] - B.d[j + 2]); };
         const unlike = (A, B) => { let n = 0, d = 0; for (let y = Math.round(H * .35); y < H; y++) for (let x = 0; x < W; x++) { n++; if (gap(A, x, B, W - 1 - x, y) > 24) d++; } return Math.round(d / n * 100); };
         const col = (A, ax, B, bx) => { let t = 0; for (let y = 0; y < H; y++) t += gap(A, ax, B, bx, y); return t / H; }; const inside = []; for (let x = 0; x < W - 1; x++) inside.push(col(M, x, M, x + 1)); inside.sort((a, b) => a - b);
-        return { size: [L.w, L.h, R.w, R.h].join() === [W, H, W, H].join(), left: unlike(L, M), right: unlike(R, M), ends: unlike(L, R), seams: [col(L, W - 1, M, 0), col(M, W - 1, R, 0)].map(v => +v.toFixed(1)), most: +inside[Math.floor(inside.length * .996)].toFixed(1) }; }, [town, kind, key]);
+        return { size: [L.w, L.h, R.w, R.h].join() === [W, H, W, H].join(), left: unlike(L, M), right: unlike(R, M), ends: unlike(L, R), seams: [col(L, W - 1, M, 0), col(M, W - 1, R, 0)].map(v => +v.toFixed(1)), most: +inside[Math.floor(inside.length * .996)].toFixed(1), drawn: (() => { /* a hand-painted place is one painting cut in three: the step it really has where it is cut */ const S = DQ.pixelArt.SCENERY, g = S && S.paint(town, kind, key); if (!g) return null; const rgb = (x, y) => { const c = g.d[y * g.w + x] || '#000000'; return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); }, step = x => { let t = 0; for (let y = 0; y < g.h; y++) { const a = rgb(x, y), b = rgb(x + 1, y); t += Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]); } return +(t / g.h).toFixed(1); }; return [step(W - 1), step(W * 2 - 1)]; })() }; }, [town, kind, key]);
       const name = town + ' ' + kind + ' ' + key; assert.ok(r && r.size, name + ': both ends, the district\'s own size');
       assert.ok(r.left > 33 && r.right > 33 && r.ends > 33, name + ': neither end is a reflection (% unlike the district, unlike each other) ' + JSON.stringify(r));
-      assert.ok(Math.max(...r.seams) <= Math.max(24, r.most * 1.15), name + ': the joins do not show ' + JSON.stringify(r)); }
+      r.seams.forEach((v, i) => assert.ok(v <= Math.max(24, r.most * 1.15, r.drawn ? r.drawn[i] : 0), name + ': the joins do not show ' + JSON.stringify(r))); }
 
     /* 4: on the page */
     await p.evaluate(() => { DQ.paused = true; for (let i = 0; i < 12; i++) DQ.closeModal(); const S = DQ.S; S.settings.notify = false; for (const k in DQ.data.SK) S.unlocked[k] = true; });

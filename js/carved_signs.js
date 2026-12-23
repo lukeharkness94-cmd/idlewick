@@ -31,11 +31,12 @@ DQ.signMotifsFor = id => { const p = (D.PROJECTS || {})[id]; if (!p) return []; 
 const boards = {};
 A.signBoard = m => { const mo = D.SIGN_MOTIFS[m]; if (!mo) return null; if (boards[m]) return boards[m];
   const c = document.createElement('canvas'); c.width = 11; c.height = 12; const x = c.getContext('2d'), f = (col, X, Y, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(X, Y, w, h); };
-  f('#1a1410', 0, 0, 11, 1); f('#3a3640', 1, 0, 9, 1); f('#1a1410', 2, 1, 1, 2); f('#1a1410', 8, 1, 1, 2);   /* bracket and two hooks */
+  f('#2f323b', 0, 0, 11, 1); f('#7c8085', 1, 0, 9, 1); f('#2f323b', 2, 1, 1, 2); f('#2f323b', 8, 1, 1, 2);   /* bracket and two hooks */
   f('#1a1008', 0, 2, 11, 10); f('#8a6038', 1, 3, 9, 8); f('#a67a48', 1, 3, 9, 1); f('#6e4a2a', 1, 10, 9, 1);     /* the board, lit from the top left */
   mo.rows.forEach((row, r) => [...row].forEach((ch, q) => { if (ch === '#') f('#2e1c0e', 2 + q, 3 + r); else if (ch === 'o') f(mo.col, 2 + q, 3 + r); }));
   return (boards[m] = c); };
-A.signUrl = (m, k = 4) => { const c = A.signBoard(m); if (!c) return ''; const o = document.createElement('canvas'); o.width = 11 * k; o.height = 12 * k; const x = o.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL(); };
+/* on the sheet it is the hand-drawn board, 44 x 48 (js/hand_places_3.js), at 4 to a logical pixel or a whole multiple of that */
+A.signUrl = (m, k = 4) => { const H = A.HANDMADE, f = H && H.SIGNS && H.SIGNS[m], c = f && k % 4 === 0 ? A.toCanvas(H.sprOf(f())) : A.signBoard(m); if (!c) return ''; const o = document.createElement('canvas'); o.width = 11 * k; o.height = 12 * k; const x = o.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL(); };
 /* state */
 const Z = () => { const s = S(); if (!s.signs || typeof s.signs !== 'object' || Array.isArray(s.signs)) s.signs = {}; return s.signs; };
 (DQ.saveChecks = DQ.saveChecks || []).push(st => { const z = st.signs; if (!z || typeof z !== 'object' || Array.isArray(z)) { st.signs = {}; return; }
@@ -61,7 +62,7 @@ const sheet = () => { const sites = DQ.signSites(); if (!sites.includes(pick)) p
   const ms = DQ.signMotifsFor(pick), cur = DQ.signOf(pick); if (!ms.includes(motif)) motif = cur && ms.includes(cur) ? cur : ms[0];
   const towns = [...new Set(sites.map(id => D.PROJECTS[id].town))];
   const siteBtns = towns.map(t => `<div class="sg-town"><small class="k">${esc(D.TOWN[t].name)}</small><div class="sg-row">${sites.filter(id => D.PROJECTS[id].town === t).map(id => `<button class="btn sm ${id === pick ? 'on' : ''}" data-do="signpick" data-a="${id}" aria-pressed="${id === pick}">${esc(placeName(id))}${DQ.signOf(id) ? ' ✓' : ''}</button>`).join('')}</div></div>`).join('');
-  const motifBtns = ms.map(m => `<button class="btn sg-motif ${m === motif ? 'on' : ''}" data-do="signmotif" data-a="${m}" aria-pressed="${m === motif}"><img class="px" src="${A.signUrl(m, 3)}" width="33" height="36" alt=""><span>${esc(D.SIGN_MOTIFS[m].name)}</span></button>`).join('');
+  const motifBtns = ms.map(m => `<button class="btn sg-motif ${m === motif ? 'on' : ''}" data-do="signmotif" data-a="${m}" aria-pressed="${m === motif}"><img class="px" src="${A.signUrl(m, 4)}" width="44" height="48" alt=""><span>${esc(D.SIGN_MOTIFS[m].name)}</span></button>`).join('');
   const why = DQ.signWhy(pick, motif), held = DQ.have ? DQ.have('plank_normal') : 0;
   return `<div class="sg-sheet"><div class="sg-sites">${siteBtns}</div>
     <div class="sg-work"><div class="sg-preview"><img class="px" src="${A.signUrl(motif, 8)}" width="88" height="96" alt="${esc(D.SIGN_MOTIFS[motif].name)} sign"></div>

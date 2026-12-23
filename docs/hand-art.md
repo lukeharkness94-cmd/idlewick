@@ -79,7 +79,40 @@ new hat, text.
 32 x 32, bold and simple: two or three materials, one idea, no small detail. They sit on slate and on near-white, so the
 light and dark both have to hold.
 
+## Marks, signs and people
+
+- **Runes and writing are made up.** Curls, kites, waves, boxed dots: Idlewick's smiths have their own marks
+  (`rune` in js/hand_work_2.js is a set to start from). Never a letter or sign of a real alphabet, faith or country.
+- **Nobody is a type.** Give everyone a trade, a temper and something in their hands. No feature that stands for a people;
+  villains get no darker skin, bigger nose or foreign hat than the baker. If a face makes you hesitate, draw it again.
+
+## Things in the hand
+
+`js/hand_grips.js` has the row for each weapon and tool: where the fist closes, which way up, how long beside the hero. The
+hero, the fight stage and the work rig all use the item's own drawing through it, so a new weapon needs a grip.
+
+## Scenery
+
+`js/scenery.js` explains the two halves of a work painting and its coordinates; read its header first.
+
+- **The land** (`A.SCENERY.lands[town]`): sky, hills, the town itself in the distance (so you can tell where you are with
+  the hero covered up), its ground, its trees. **The place** (`A.SCENERY.places[place]`): what stands about where the work
+  is done, in that town's walls, roofs and wood (`S.props`, `S.rooms`).
+- Big calm shapes: sky, one line of hills, one line of town, the ground. The busy things stand at the sides; behind the
+  hero (x 200 to 520) it stays quiet, so they and the thing they work on read first.
+- Uneven: no two sheds, trees or fence posts alike, nothing at equal spacing, nothing mirrored. The far things are paler
+  and bluer (`air`), without outlines; the near ones have the kit's outline.
+- Everything is placed by hand or from a fixed list. No `Math.random`: the painting is the same every time.
+- The top row runs up the frame on tall windows, so leave plain sky or plain ceiling there.
+- Workshops list their panes in `S.glass[place]`, so rain and snow fall outside them.
+- Fight backgrounds are 960 × 540, the fighters' feet on rows 480 to 500: keep that
+  ground clear and calm from edge to edge.
+- `node scripts/scenery-sheet.cjs <out.png> <town> <kind> [key] [mid]`, or `fight <town>:<0 or 1>`, renders one in a second.
+
 ## Checking
+
+`node tests/hand-art.cjs` fails when a subject has no drawing, or one that is another's in new colours, or a mirrored half.
+
 
 `node scripts/hand-sheet.cjs <out.png> 4 6 <id> <id> ...` draws a contact sheet in under a second (up to 24 on a sheet, so
 you can see them): each at 4x, at 1x and at half size. **Look at every sheet** and redo what fails: What is it? Could two

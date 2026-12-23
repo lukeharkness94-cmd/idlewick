@@ -84,48 +84,30 @@ dated line to the history file.
 
 ## 2. Look and art
 
-- **Original pixel art drawn in code, nothing else.** `js/pixelart.js` (system, palette, hero, `A.dusk`), `js/pixel_items.js`
-  with its redrawn sets `js/pixel_items_weapons.js`, `_armour.js`, `_materials.js`, `_food.js` and `_hunt.js` (each
-  wraps `A.itemSprite`; the later file wins an overlap), `js/pixel_creatures.js`, `js/pixel_world.js` (restoration pieces and
-  the original icons), `js/pixel_icons.js` (the 16 × 16 interface icons, 32 × 32 skill emblems and boss trophies; loaded
-  before pixel_runtime.js), `js/pixel_nodes.js` (trees, ore boulders, fishing-spot fish, crops, furniture, workers,
-  object thieving marks), `js/town_scene.js` (top-down towns, restoration sites, townsfolk), `js/combat_scenes.js` (the
-  sixteen fight backgrounds), `js/pixel_feel.js` (empty-page pictures, the pointer), `js/pixel_bosses.js` (the
-  64 × 64 bosses and tower bosses), `js/pixel_minibosses.js` (the mini-bosses' 64 × 64 drawings), `js/pixel_hand_1.js` (ordinary creatures designed one by one
-  at 32 × 32 with the bosses' painter, front and side; its kit `A.HAND` serves the later batches), `js/pixel_runtime.js`
-  (routes every art hook; loaded last). Chunky and outlined (owner, 28 Nov;
-  docs/pixel-art-style.md): top-left light, five-step ramps with cool shadows and warm lights, sphere-lit round forms,
-  each silhouette outlined in its material's darkest colour; the hero and humanoid creatures are chibis with big heads
-  and two-pixel eyes; bosses have 64 × 64 drawings for the combat stage. **Creatures, animals and people are drawn in
-  the polished front-on style** (owner, 5 Dec 2026, direction A: "go for this style on every single animal, creature
-  and animated thing"): today's front-on pose and proportions with real anatomy, a soft sphere light from the top left
-  (a one-pixel checker where two light steps meet, no hard bands), fur clumps, feather scallops and bars as texture,
-  and a true profile facing right as the side view; each is designed on a 64 × 64 source with the kit `A.POLISH`
-  (`js/pixel_polish.js`) and registered by id with `A.POLISH.own` in its batch's `js/pixel_polish_<n>.js`, keeping
-  ids, real sizes and archetypes. `docs/creature-polish.md` is the roster, the verdicts and the batches;
-  `tests/creature-polish.cjs` checks every polished subject. **Both views are one animal** (owner, 12 Dec 2026: "decide
-  which looks best/most realistic and ensure the opposing view matches it like for like", for "absolutely every single
-  creature, animal etc that has a front and side view", the hero's hair included): the more realistic view sets the
-  pose, and the other matches it like for like, with the same pose, height, proportions, features, markings, held
-  things, colours and detail. **True anatomy** (owner, 12 Dec 2026: "redraw to make them more anatomically accurate -
-  dimensions, sizing, shape, skeletal structure"): every animal and creature is drawn on its real skeleton from the
-  references in `docs/anatomy/` (real animals from zoology, fictional ones from their tradition and the real animals each
-  part borrows, never a copy of a film's or game's design): true length to height, jointed legs that bend the right way,
-  real toplines and tail roots, heads at most about 15% larger than life so faces read; long, low animals sit low and long
-  in the box (the stage still shows them at real size). People and humanoids stay big-head chibis on a real body below
-  the chin (legs 61% of it, elbow at the waist, fingertips at mid-thigh). Bosses and mini-bosses have true profiles. **One pixel size for characters** (owner, 29 Nov:
-  "all creatures, monsters and the main character should use the same pixel count ... I like the count for the
-  creatures"; 5 Dec: the fine look everywhere, below): a figure shown much larger than its drawing gets a bigger drawing
-  rather than bigger pixels. The hero is one hand-drawn 72 × 96 figure (owner, 5 Dec), in the polished style with soft light (owner, 6 Dec: "hair looks odd ... the character design [hasn't] been updated"), six hair styles (short, tousled, long, ponytail, bun, curly) and three figures, Male, Female and Neutral (owner, 6 Dec: "choose different hair styles ... pick between three genders"; `look.style`, `look.gender`, `js/pixel_hero_fine.js`, chosen on the reply's mirror); the hero's face is the storybook face (owner, 18 Dec 2026, style A of a sample sheet: five-wide eyes with whites, a brown iris, a pupil and two catchlights, tapered brows, a lit nose bridge with nostrils, a small smile with a lit lower lip, checker blush), front and profile alike (`FACE_DRAFT.A`), shown at 1× or 2× (the fight
-  stage's scales are chosen so the hero's pixel is 1 or 2 design px and creatures match; a stage between the two goes
-  up to 2× and crops more of the scene, so laptops fight no smaller than before, owner 5 Dec); until the hero batch lands,
-  the 24 × 32 hero and its 48 × 64 finer drawing (`js/pixel_hero_fine.js`) are drawn at the detail of their display
-  scale. Creatures taller or longer than the hero have 64 × 64 side and front drawings (`js/pixel_big_beasts.js` side,
-  `js/pixel_big_fronts.js` front: troll, yeti, cloud giant, golems, drake, wyvern, horror, storm elemental, elephant
-  seal, polar bear, kraken calf, eclipse roc) used by the fight stage and the hunting and capture scenes. Woodcutting's
-  trees are drawn as tall as they stand (64 × 100, `A.treeTallUrl`, js/pixel_nodes.js) and shown at the scene's own 3x
-  with the crown cropped by the frame. No image files, AI-generated, traced or
-  recoloured art, or sprite packs (reference images guide style only). Settings → Art showcase is the living reference.
+- **Hand-drawn pixel art, in code, nothing else** (owner, 23 Dec 2026: hero sample A, then "Do it for every single asset
+  in the game - creatures, heroes, icons, farm assets. Absolutely everything", and "towns to receive the blender treatment
+  too. Everything currently hand-drawn"). Every picture is drawn by hand as code, one function a drawing: a silhouette you
+  could name in black, three or four flat tones a material laid as planes that follow the form, light from the top left, a
+  one-pixel outline in the darkest tone of what it touches, and one thing of its own (a nicked ear, a patched knee). Never
+  computed light, checkers, bands that follow the outline, glints, sparkles, white rims, mirrored halves, or one body in a
+  new hat. `docs/hand-art.md` is the guide and is read before drawing anything. The kit is `js/hand_kit.js`
+  (`A.HANDMADE`: `own` a creature front and side, `item`, `node`, `icon`, `emblem`, `pic`); the drawings are in the numbered
+  `js/hand_<family>_<n>.js` files (wild, beasts, people, bosses, towers, myths, arms, armour, tools, larder, stores, curios,
+  icons, land, marks, home, places, rooms, work, thieving, ships, opening), the villagers in `js/pixel_faces.js`, and
+  `js/hand_route.js`, the last of the art, puts them on top of anything older. `node scripts/hand-sheet.cjs <out.png> 4 6
+  <id> ...` draws a contact sheet: look at every drawing you make, large and at half size. **Marks are invented**: runes,
+  signs, writing and flags are made up for Idlewick, never letters or symbols of a real alphabet, faith or country, and
+  nobody is drawn as a type: people and creatures with faces are somebody in particular.
+  **Both views are one animal** (owner, 12 Dec 2026): the front and the side share pose, height, proportions, marks, held
+  things and mood, and the side faces right. **True anatomy** (owner, 12 Dec 2026): every animal is drawn on its real
+  skeleton from the references in `docs/anatomy/`: true length to height, legs that bend the right way, heads at most about
+  15% larger than life. People and humanoids are storybook people: a big head on a short solid body, hand-placed features.
+  **The hero** (owner, 23 Dec 2026, sample A: "A but they look like they have buck teeth") is one 72 × 96 figure with a
+  closed, crooked smile (`js/hand_hero.js`, dressed by `js/hand_dress.js`), three figures (Male, Female, Neutral), the
+  starting and town cuts, shown at 1× or 2×; the fight stage's scales are chosen so the hero's pixel is 1 or 2 design px and
+  creatures match. Held weapons and tools are their own item drawings, gripped by `js/hand_grips.js`. No image files,
+  AI-generated, traced or recoloured art, or sprite packs (reference images guide style only). Settings → Art showcase is
+  the living reference.
 - **Every sprite is drawn on a 64 × 64 source** (owner, 1 Dec; 5 Dec: "Do a redraw so EVERYTHING is 64x64"): items
   (`A.ITEM_BIG`, js/pixel_items_big*.js) and gathering subjects (`A.NODE_BIG`: trees, ore rocks, thieving marks,
   Athleticism's stations, the practice yards' targets) each have a 64 × 64 drawing in the bosses' style, with real added
@@ -157,24 +139,10 @@ dated line to the history file.
   icons and the rail's padlock keep their own coloured drawings, painted for the screen pixels they land on (the
   drawing at the whole multiple of its 16 grid nearest the box, corner on a whole screen pixel, centred, as a layer
   over an unchanged box), so the page's zoom never resamples them.
-- **Items and gear take the bold finish** (owner, 11 Dec 2026, option 3 of a style comparison: borrow the heroic look for
-  items, icons and gear, keep the chibi characters): every 64 × 64 item drawing and every ore rock goes through one
-  finishing pass (`js/pixel_finish.js`, `A.finishCols`): the outline pushed to a warm near-black, the light and shadow
-  bands pulled apart with a little more colour, a shaded band inside the bottom-right edge and a lit rim inside the
-  top-left, white glints on the brightest metal, gem and glass, and one sparkle on shiny things (`DQ.itemMaterial`
-  decides). The combat moves (owner, 12 Dec 2026: "Are the melee techniques genuinely just coloured dots??!") each have a
-  64 × 64 drawing of the move on their book card (and at 2× in the technique's detail beside its trade-off as green and
-  red chips, one line on when it helps and the next one as a silhouette; owner, 21 Dec 2026) (`js/pixel_items_big_arts.js`, `A.artBigUrl`, `DQ.movePic`): the
-  technique or shot on its tier's weapon, a spell as the magic itself, its edges softened to its own colour with a faint
-  glow ("soften some of the magic art a bit"). New drawings are made for it: draw the design, let the pass add the finish; gold trim and painted details
-  belong in the drawing. **The finish reaches every family** (owner, 12 Dec 2026, from a before/after survey of each:
-  icons, emblems, trophies, world subjects, creatures, bosses, animals, beasts, the hero and townsfolk): `A.url` and
-  `A.fineUrl` pass any drawing whose cache key names one of those families (`A.finishFamily`, the `FAMILY` table in
-  pixel_finish.js) through the same pass, at whatever detail it is drawn. The hero's arms and tools (the work rig's
-  frames, the fight stage's composite) take it too through `A.finishCanvas(c, 1, { keepThin: true })`: one-pixel strokes
-  such as a fishing line or a bowstring keep their colour, and blade trails and spell glows sit on layers of their own,
-  never finished. Scenes (towns, fight backgrounds, work districts) keep their own painting. Pure and seeded by nothing;
-  `localStorage['idlewick.finish'] = '0'` shows the plain drawings.
+- **Nothing is finished by a filter** (owner, 23 Dec 2026; replaces the bold finish of 11 Dec): a hand-drawn picture is
+  shown exactly as drawn. `js/pixel_finish.js` passes them by, and only touches a drawing nobody has redrawn. The combat
+  moves each have a 64 × 64 drawing on their book card, at 2× in the technique's detail beside its trade-off as green and
+  red chips, one line on when it helps and the next one as a silhouette (`A.artBigUrl`, `DQ.movePic`; owner, 21 Dec 2026).
 - **Every item and resource looks different**: no shared tool sprites, fish recolours, identical tree silhouettes or
   metal art on leather gear. `node tests/art-pixel.cjs` enforces it.
 - **Sizes follow real things.** Cards show every picture at 64 px (above). Beside the hero everything is its real size
@@ -228,12 +196,18 @@ dated line to the history file.
   animals potter in the yards, pens and ponds (more as the town is restored); `sceneFor` records windows (with their
   size), chimneys, lamps, homes, yards, pens, ponds, water and lava in `A.sceneMeta` for it. Settings → Display → Town
   life (follow my clock / always daytime, weather). Under Reduce effects nothing moves; the hour's light stays.
-- **Activity backdrops**: each activity shows a close-up district (`districtFor`, 240 × 100) at 3× with the 3× hero
-  (72 × 96) and target on one ground line; on windows with the height for it (owner, 12 Dec 2026: "Do the rearrange with the scene full-width on
-  top") the scene runs the chosen task's panel's full width above its details, the district in the middle, its sides
-  the district's own two ends, drawn for it (never a mirror; owner, 23 Dec 2026), and the frame above it the district's own sky, nothing redrawn or scaled (css/hearthside.css, end of the former shape.css); the 17 skill workplaces are in skill_backdrops.js. Any new activity kind or
-  recipe skill needs a district. Districts and backdrops pass through the one dusk grade (`A.dusk`, pixelart.js) so
-  the scenery sits under the dark frames; heroes, targets and creatures are never graded. **Skill realism** (owner, 27 Nov; `js/work_rig.js`, docs/skill-realism.md): at work
+- **Work places are painted whole** (owner, 23 Dec 2026: "Everything currently hand-drawn"; `js/scenery.js`,
+  `A.SCENERY`, docs/hand-art.md): the place behind a task is one hand-drawn painting 2160 × 300, one art pixel to one
+  design px like the hero (the work scene's 3× of the old 720 × 100 grid). It has two halves: the town's **land**
+  (`js/scenery_<town>.js`: its sky, hills, the town in the distance, ground and trees) and the **place** (`_out*.js` outdoor
+  work, `_rooms.js` and `_shops_*.js` the workshops), the same trade in every town put up in that town's walls, roofs and
+  wood. The hero's feet and the target share the ground line at row 288; the middle 720 is the district, the sides show
+  where the frame is wider (never a mirror), and a taller frame carries on the painting's own top row and the town's sky
+  (`A.sceneTop`, `--land-t`). Each workshop lists its window panes in `A.SCENERY.glass`. The sixteen fight areas are
+  960 × 540 paintings of their own (`js/scenery_fight_*.js`). `node scripts/scenery-sheet.cjs` renders any of them without a
+  browser. On windows with the height for it the scene runs the chosen task's panel's full width above its details
+  (owner, 12 Dec 2026). Any new activity kind or recipe skill needs a place, any new town a land, any new fight area a
+  painting. The evening is laid over scenery by one grade; heroes, targets and creatures are never graded. **Skill realism** (owner, 27 Nov; `js/work_rig.js`, docs/skill-realism.md): at work
   (and before Start, standing ready at the spot in the rig's rest pose, tool lowered, breathing and blinking, still and
   silent, placed where the work will be done so Start runs on from that pose; owner, 20 Dec 2026; `ready` in
   js/strike_sync.js) the hero stands side-on facing the job and the rig draws their arms and the tool in the right hand(s) (right-handed:

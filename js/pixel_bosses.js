@@ -936,7 +936,7 @@ A.BIG = BIG;
 A.BossPainter = P; A.bossRamp = ramp; A.bossMix = mix;
 /* the hand-built bosses' tools, for their profiles (js/pixel_boss_profiles.js) */
 A.bossKit = { tube, grain, column, glint, ink, fineEach };
-A.bigSprite = id => BIG[id] ? finishFine(BIG[id]()) : fine(id); /* the fine finish */
+A.bigSprite = id => BIG[id] ? (BIG[id].hand ? BIG[id]() : finishFine(BIG[id]())) : fine(id); /* the fine finish; a hand-drawn boss is shown as drawn */
 /* the 32 x 32 sprite of a boss, mini-boss or tower boss (lists, cards, the field-guide row, Where to fight): its own
    polished 64 x 64 drawing at half the size, so both sizes are one design with one light. Shown at k x it is painted
    at k times the detail: the drawing at k / 2 when k is even, else drawn at k and halved, each 2 x 2 block taking the

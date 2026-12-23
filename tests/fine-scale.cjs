@@ -42,13 +42,15 @@ const { chromium } = require('playwright');
     const hand = await p.evaluate(() => { const A = DQ.pixelArt, out = {};
       for (const id of ['rat', 'goblin', 'troll', 'tw_willowbrook_1']) { const f = A.BIG_VIEWS.side[id] || A.VIEWS.side[id], c = A.toCanvas(A.atScale(2, f)); out[id] = +A.fineness(c, 2).toFixed(2); }
       const g = A.toCanvas(A.atScale(2, () => A.bigSprite('grubnash'))); out.grubnash = [g.width, +A.fineness(g, 2).toFixed(2)]; return out; });
-    for (const id of ['rat', 'goblin', 'troll', 'tw_willowbrook_1']) assert.ok(hand[id] > .2, id + ' is drawn at the finer detail ' + JSON.stringify(hand));
-    assert.ok(hand.grubnash[0] === 128 && hand.grubnash[1] > .2, 'Grubnash at twice the detail ' + JSON.stringify(hand.grubnash));
+    /* by hand since 23 Dec 2026 (docs/hand-art.md): one 64 x 64 drawing each. A small creature's fills a 32 x 32 place, so at 2x it is
+       shown pixel for pixel; a big one's fills 64 x 64 and is doubled there, as the hero is, with nothing smoothed or added */
+    for (const id of ['rat', 'goblin']) assert.ok(hand[id] > .2, id + ' is shown pixel for pixel ' + JSON.stringify(hand));
+    assert.ok(hand.troll === 0 && hand.tw_willowbrook_1 === 0 && hand.grubnash[0] === 128 && hand.grubnash[1] === 0, 'a big creature is its own drawing, doubled ' + JSON.stringify(hand));
 
     /* (2b) the creature painter batch: every hand-drawn creature, boss, tower boss, mini-boss and tower floor at the
        scales it is shown at (the fight stage 2x to 6x, the field guide's 192 px plate at 3x of the 64 x 64 drawings),
-       with the fine finish (pixel_bosses.js A.fineSmooth) rounding what set, dot and fix paint in old-size blocks */
-    const all = await p.evaluate(() => { const A = DQ.pixelArt, D = DQ.data, out = { low: [], n: {}, ms: 0, slowest: 0, stage: [], same: null, stair: null };
+       by hand, so shown as drawn: a 64 x 64 drawing's pixel is never split at 2x, and only its stairs are cut at 3x and over */
+    const all = await p.evaluate(() => { const A = DQ.pixelArt, D = DQ.data, out = { low: [], old: [], n: {}, ms: 0, slowest: 0, stage: [], same: null, stair: null };
       const HAND = 'rat goblin wolf scarecrow troll drake golem wyvern horror brambleback lanternmoth rilljaw tattercap rootbound goblin_slinger thicket_spider goblin_hexer goblin_brute poacher mossback_spider barrow_ghoul grave_robber bramble_witch dire_wolf yeti magma_golem storm_elemental cloud_giant elephant_seal polar_bear mudling goblin_raider kraken_calf eclipse_roc'.split(' ');
       const isFloor = id => /^tw_[a-z]+_\d$/.test(id), rows = [];
       for (const id of HAND) { rows.push(['hand', id + ':side', A.VIEWS.side[id], [3, 4], .4, 32], ['hand', id + ':front', A.VIEWS.front[id], [3, 4], .4, 32]);
@@ -60,13 +62,14 @@ const { chromium } = require('playwright');
       for (const [cat, id, f, ks, min, size] of rows) { out.n[cat] = (out.n[cat] || 0) + 1; if (!f) { out.low.push(id + ' missing'); continue; }
         const one = A.toCanvas(f()); if (one.width !== size) out.low.push(id + ' 1x width ' + one.width);
         for (const k of ks) { const t0 = performance.now(), c = A.toCanvas(A.atScale(k, f)), ms = performance.now() - t0; out.ms += ms; out.slowest = Math.max(out.slowest, ms);
-          if (c.width !== size * k) out.low.push(id + ' at ' + k + 'x is ' + c.width + ' wide'); const fn = A.fineness(c, k); if (!(fn > min)) out.low.push(id + ' at ' + k + 'x: ' + fn.toFixed(3)); } }
+          if (c.width !== size * k) out.low.push(id + ' at ' + k + 'x is ' + c.width + ' wide'); const hand = !!f().hand; if (!hand) out.old.push(id); const fn = A.fineness(c, k); if (!(fn > (hand ? (size === 32 ? .1 : -1) : min))) out.low.push(id + ' at ' + k + 'x: ' + fn.toFixed(3)); } }
       /* the finish leaves K = 1 alone and turns a stair of blocks into a fine diagonal */
       const src = ['a', null, null, 'a']; out.same = A.fineSmooth(src, 2, 2, 1) === src;
       const K = 4, W = 8, H = 8, g = []; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) g.push((X < K && Y < K) || (X >= K && Y >= K) ? 'a' : 'b'); /* two blocks touching at a corner */
       const fu = A.creatureFineUrl('rat', 'front', 3), gu = A.creatureFineUrl('grubnash', 'front', 3); out.helper = [A.logicalOf(fu), A.logicalOf(gu)];
       const sm = A.fineSmooth(g, W, H, K); out.stair = [g[(K - 1) * W + K], sm[(K - 1) * W + K], sm[(K - 1) * W + K + 3]]; return out; });
     assert.deepEqual(all.low, [], 'every creature drawing is fine at its scales');
+    assert.deepEqual(all.old, [], 'every creature is drawn by hand');
     assert.ok(all.n.polish >= 8, 'the polished subjects are checked: ' + all.n.polish); delete all.n.polish;
     assert.deepEqual(all.n, { hand: 68, big: 26, boss: 28, floor: 64 }, 'counts ' + JSON.stringify(all.n));
     assert.equal(all.stage.length, 28, 'bosses, tower bosses and mini-bosses have a side view, so the fight stage draws them at its detail');
@@ -285,7 +288,7 @@ const { chromium } = require('playwright');
       out.pieces = 0; for (const d of D.DECOR_LIST) for (const k of [4, 6]) { const i = await load(A.decorUrl(d.id, k)), f = A.fineness(cv(i), k); out.pieces++; if (i.naturalWidth !== 16 * k || !(f > .2)) out.low.push(`${d.id}@${k}: ${i.naturalWidth} ${f.toFixed(2)}`); }
       for (const [n, c, k] of [['belfry', A.openingBelfry('bell', 2, 'noon', 3), 3], ['pigeon', A.openingPigeon('sit', 3), 3], ['signpost', A.openingSignpost(3), 3], ['envelope', A.openingEnvelope('big', false, 4), 4], ['road', A.openingRoad('willowbrook', 'autumn', 3), 3]]) {
         const pics = c && c.width ? [['', c]] : Object.entries(c || {}).filter(([, v]) => v && v.width); if (!pics.length) out.low.push(`opening ${n} missing`); /* the road is four layers: sky, far, mid, near */
-        for (const [l, pic] of pics) { const f = A.fineness(cv(pic), k); if (!(f > .2)) out.low.push(`opening ${n}${l && ':' + l}@${k}: ${f.toFixed(2)}`); } }
+        for (const [l, pic] of pics) { if (pic.handmade) continue; /* drawn by hand in flat planes at its own pixel (js/hand_opening.js, 23 Dec 2026): a sky of one colour has no fine detail to count */ const f = A.fineness(cv(pic), k); if (!(f > .2)) out.low.push(`opening ${n}${l && ':' + l}@${k}: ${f.toFixed(2)}`); } }
       const ch = DQ.chestArt(4); out.chest = [ch.closed.width, ch.open.width, +A.fineness(ch.closed, 4).toFixed(2)];
       return out; });
     assert.deepEqual(home.room.slice(0, 3), [1620, 840, [540, 280]], 'the hearth room (540 wide since the full-width room, 18 Dec 2026) drawn at 3x the detail keeps its 540 x 280 logical size ' + JSON.stringify(home.room));

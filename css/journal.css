@@ -272,7 +272,6 @@
 :root .work-tint,:root .town-tint,:root .town-glow,:root canvas.town-life{border-radius:inherit!important}
 /* navigation: no square places or tabs; where the signboard's places join, each is still rounded */
 :root :is(#topnav .tnav,#pagebar button,#pagebar [data-do],#combatnav button,#combatnav [data-do],#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.now-go,.now-plan,.now-stop,.style-page-tabs>.btn,.cross-tabs>.btn,.hunt-mode-tabs>.btn,.ranch-tabs>.btn,.sail-tabs>.btn){border-radius:var(--r-act)!important}
-:root .ranch-strip{border-radius:8px!important}
 :root :is(.dp-pips,.dp-soilpips) i{border-radius:3px!important}
 :root .unique-fx.gear-special{border-radius:8px!important}
 :root .item-route-icon{border-radius:4px!important}

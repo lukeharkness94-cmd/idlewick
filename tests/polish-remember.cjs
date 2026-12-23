@@ -140,7 +140,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     live = await p.evaluate(() => DQ.rememberLive());
     assert.deepEqual(live.slips, ['first_steps'], 'First Steps stays on the board'); assert.equal(live.wear, 2, 'four towns: worn boots');
     assert.ok((await p.evaluate(() => DQ.hearthLive().key)).includes('slip:first_steps'), 'drawn on the board');
-    assert.match(await p.evaluate(() => document.querySelector('.hearth-spot[data-spot="board"]').dataset.tip), /done before: First Steps/);
+    assert.match(await p.evaluate(() => document.querySelector('.hearth-spot[data-spot="board"]').dataset.tip), /done before: First Steps/i);
     assert.ok(!(await spots()).some(k => k.startsWith('slip:')), 'the slips leave the way in to the note');
     assert.match(await tip('boots:2'), /worn, 4 towns of 8/);
 

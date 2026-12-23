@@ -278,9 +278,9 @@ function wellShot() {
   const W = { shot, pose: '', t: 0 }, shadows = [0, 0].map(() => el('i', 'op-shadow')); shot.append(land, tint, ...shadows, hero, peg);
   W.set = pose => { if (pose === W.pose) return; W.pose = pose; const x = peg.getContext('2d'); x.clearRect(0, 0, 72, 96); x.drawImage(pegs[pose] || pegs.mug, 0, 0); };
   /* the two of them stand clear of the conversation, which has the bottom of the window */
-  W.layout = () => { const { w, h } = R.box, u = landScale(1600), foot = Math.round(Math.max(h * .6, h - 220 * u)), ty = foot - 580 * u, mid = Math.round(w / 2); land.textContent = '';
+  W.layout = () => { const { w, h } = R.box, u = landScale(1600), foot = Math.round(Math.max(150 * u, h - 462)), ty = foot - 580 * u, mid = Math.round(w / 2); land.textContent = '';
     for (const [n, off] of [['sky', 30], ['far', 420], ['mid', 620]]) { const c = strip('op-' + n, L[n], w + off * u, u); c.style.top = ty + c.top * u + 'px'; c.style.left = -off * u + 'px'; land.appendChild(c); }
-    size(well, 1600 * u, 800 * u); well.style.left = mid - 800 * u + 'px'; well.style.top = ty + 'px'; land.appendChild(well); size(tint, w, h); const tc = DQ.townTint ? DQ.townTint(17) : [255, 255, 255]; tint.style.backgroundColor = `rgb(${tc.join(',')})`;
+    size(well, 1600 * u, 920 * u); well.style.left = mid - 800 * u + 'px'; well.style.top = ty + 'px'; land.appendChild(well); size(tint, w, h); const tc = DQ.townTint ? DQ.townTint(17) : [255, 255, 255]; tint.style.backgroundColor = `rgb(${tc.join(',')})`;
     [[hero, -128, 0], [peg, 116, 1]].forEach(([e, x, i]) => { size(e, 72 * u, 96 * u); e.style.left = mid + x * u + 'px'; e.style.top = foot - 96 * u + 'px'; size(shadows[i], 46 * u, 8 * u); shadows[i].style.left = mid + (x + 13) * u + 'px'; shadows[i].style.top = foot - 5 * u + 'px'; }); };
   W.update = dt => { W.t += dt; W.set(!R.still && W.t > .25 && W.t < 1.9 ? 'wave' : 'mug'); };
   W.remove = () => { R.shots.delete(W); dropShot(shot); };
@@ -397,7 +397,7 @@ const showLine = i => { const p = R.paper && R.paper.querySelector(`.op-l[data-i
 
 /* home: they meet at the well, and talk */
 /* ...and the picture cuts to the green, side-on, with the two of them at the hero's own size */
-const meet = () => { if (!R || R.met != null) return; R.met = R.clock; say(null); R.well = wellShot(); if (R.hero) { R.hero.face = 1; R.hero.rest = 1e9; } if (R.wren) { R.wren.pose = null; R.wren.face = -1; } };
+const meet = () => { if (!R || R.met != null || !R.beat || R.beat.id !== 'home') return; R.met = R.clock; say(null); R.well = wellShot(); if (R.hero) { R.hero.face = 1; R.hero.rest = 1e9; } if (R.wren) { R.wren.pose = null; R.wren.face = -1; } };
 const talk = () => { if (R.talked) return; R.talked = true; R.wait = true; say(null);
   const ok = DQ.openStory && DQ.openStory('opening_home', { cls: R.opts.arrival ? 'op-talk op-arrival' : 'op-talk', onDone: () => { if (R && !R.ended && R.beat && R.beat.id === 'home') R.next(); } });
   if (!ok) { R.wait = false; R.next(); } };

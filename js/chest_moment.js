@@ -35,35 +35,12 @@ if (typeof document === 'undefined' || !document.createElement) return;
 const A = DQ.pixelArt, UI = DQ.ui, S = () => DQ.S;
 const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const automated = () => { try { return !!navigator.webdriver && localStorage.getItem('idlewick.chest') !== '1'; } catch (e) { return !!navigator.webdriver; } };
-/* the chest, 32 x 32, closed and open: oak boards in iron bands with a brass lock, light from the top left */
-/* drawn at the scale the moment shows it at (K page px per chest pixel; owner 5 Dec 2026: one art pixel per design px):
-   the sprite engine draws on the fine grid inside A.atScale, the boards get a fine grain and the fine finish rounds what
-   is painted in whole pixels; ART[K] caches each detail */
+/* the chest, closed and open, and the coins it throws: drawn by hand at 128 x 128 (js/hand_places_3.js) and brought to the
+   scale the moment shows them at (K page px per chest pixel, 32 to the chest); ART[K] keeps each detail */
 const ART = {};
-/* the wood's grain on the fine grid: streaks that run along the boards (a run of a few fine pixels a row, its start
-   shifted per row), not single specks, so the planks read as wood at the detail the chest is shown at */
-const grainSpr = (s, r, seed, amt = .1) => { const b = s && s.big; if (!b) return; const W = b.w || (s.w * (s.fine || 1)), L = 3 * (s.fine || 1), hs = n => { let h = Math.imul(n + seed * 7919, 2654435761) >>> 0; h ^= h >>> 15; return (h % 1000) / 1000; };
-  for (let i = 0; i < b.px.length; i++) { const p = b.px[i]; if (!p || p.r !== r || p.fix || p.lv != null) continue;
-    const x = i % W, y = (i / W) | 0, seg = ((x + ((hs(y * 131) * L) | 0)) / L) | 0, v = hs(y * 977 + seg * 31), end = hs(i) < .25;
-    if (end) continue; if (v < amt) b.px[i] = { r, fix: null, lv: 1 }; else if (v > 1 - amt * .6) b.px[i] = { r, fix: null, lv: 3 }; } };
-const art = (K = 1) => { K = A && A.fineK ? A.fineK(K) : 1; if (ART[K]) return ART[K]; const t0 = performance.now(); const out = A && A.atScale && K > 1 ? A.atScale(K, () => ({ big: art0(K) })) : art0(1); if (out) ART[K] = out;
-  if (out && K > 1 && A.fineNote) A.fineNote({ what: 'chest', key: 'chest', k: K, w: out.closed.width, h: out.closed.height, ms: +(performance.now() - t0).toFixed(1) }, out.open); return out; };
-const art0 = K => {
-  if (!A || !A.Spr || !A.toCanvas) return null;
-  const { Spr, ramp } = A, wood = ramp('#8a5a32'), lid = ramp('#a87040'), under = ramp('#5a3820'), iron = ramp('#6a6e7a', { gl: .78 }), brass = ramp('#e6b84a', { gl: .85 }), gold = ramp('#ffd060', { gl: .95 });
-  const body = s => { s.rect(3, 17, 26, 13, wood); for (const y of [21, 25]) s.line(4, y, 28, y, null, wood.lo);
-    s.rect(3, 17, 26, 2, iron); s.rect(3, 28, 26, 2, iron); for (const x of [7, 23]) s.rect(x, 17, 2, 13, iron);
-    for (const [x, y] of [[4, 18], [27, 18], [4, 29], [27, 29], [8, 23], [24, 23]]) s.fix(x, y, '#d8dce4'); };
-  const lock = (s, y) => { s.rect(14, y, 4, 5, brass); s.fix(15, y + 2, '#2a1c1f'); s.fix(16, y + 2, '#2a1c1f'); s.fix(15, y + 3, '#2a1c1f'); s.fix(14, y, '#fff2c0'); };
-  const closed = Spr(32, 32); body(closed);
-  closed.poly([[3, 17], [4, 11], [7, 8], [25, 8], [28, 11], [29, 17]], lid); for (const x of [7, 23]) closed.rect(x, 8, 2, 9, iron);
-  closed.line(5, 12, 27, 12, null, lid.lo); closed.fix(9, 9, '#f0c890'); closed.fix(10, 9, '#f0c890'); lock(closed, 15);
-  const open = Spr(32, 32); body(open);
-  open.poly([[4, 13], [6, 2], [26, 2], [28, 13]], under); for (const x of [8, 22]) open.rect(x, 2, 2, 11, iron); open.line(6, 7, 26, 7, null, under.lo);
-  open.rect(4, 13, 24, 4, ramp('#2a1810')); for (let x = 5; x < 27; x += 2) open.dot(x, 14 + (x % 4 ? 0 : 1), gold); open.fix(9, 14, '#ffffff'); open.fix(19, 14, '#fff6c0'); lock(open, 17);
-  if (K > 1) for (const sp of [closed, open]) { grainSpr(sp, wood, 3, .12); grainSpr(sp, lid, 5, .12); grainSpr(sp, under, 7, .1); if (A.fineFinish && sp.big) A.fineFinish(sp.big, K); }
-  return { closed: A.toCanvas(closed), open: A.toCanvas(open), K };
-};
+const art = (K = 1) => { K = A && A.fineK ? A.fineK(K) : 1; if (ART[K]) return ART[K]; const H = A && A.HANDMADE, C = H && H.CHEST; if (!C || !A.toCanvas) return null;
+  const at = (g, w, h) => { const c = document.createElement('canvas'), d = H.enlarge(g.d, g.w, g.h, w, h), x = c.getContext('2d'); c.width = w; c.height = h; for (let i = 0; i < d.length; i++) if (d[i]) { x.fillStyle = d[i]; x.fillRect(i % w, (i / w) | 0, 1, 1); } return c; };
+  return (ART[K] = { closed: at(C.shut(), 32 * K, 32 * K), open: at(C.open(), 32 * K, 32 * K), coins: K > 2 && C.coin ? [0, 1, 2, 3].map(f => at(C.coin(f), 4 * K, 4 * K)) : null, K }); };
 /* a find's own drawing at the moment's detail */
 /* (one pixel size, 5 Dec 2026: a find is its own 64 x 64 drawing, js/pixel_items_big*.js, shown at 64 screen px, one art
    pixel to one; the 16 x 16 sprite at the moment's detail only for a find without one) */
@@ -80,7 +57,7 @@ const cm0 = DQ.closeModal; if (cm0) DQ.closeModal = (...a) => { close(); return 
    (automated browsers, a simulation, a hidden window), so the caller can say it plainly instead */
 DQ.chestArt = art; /* the chest drawn at k times the detail ({ closed, open } canvases): fine-scale.cjs reads it */
 DQ.chestMoment = (got, done) => {
-  if (!got || DQ.forecasting || (DQ.sim && DQ.sim.on) || document.hidden || automated() || !document.body) return false;
+  if (!got || DQ.forecasting || (DQ.sim && DQ.sim.on) || document.hidden || automated() || !document.body || !art(1)) return false;
   close();
   const items = got.items || [], p = plan({ items, coins: got.coins || 0 }), still = calm(), rnd = dice((got.coins || 0) * 31 + items.length * 7 + (got.n || 1));
   const el = document.createElement('div'); el.className = 'modal chest-moment'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Treasure chest opened');
@@ -122,9 +99,7 @@ DQ.chestMoment = (got, done) => {
     lx.drawImage(opened ? a.open : a.closed, cx - Math.round(cw / 2) + dx, cy - Math.round(ch / 2) + dy, cw, ch);
     /* the fountain of coins */
     if (!still) for (const c of coins) { const u = t - c.at; if (u < 0) continue; const px = Math.round(cx + c.vx * u), py = Math.round(cy - 4 + c.vy * u + 230 * u * u); if (py > lh + 4) continue;
-      if (K > 1) { /* a coin on the fine grid: its face narrows as it spins, a rim, a stamped centre and a glint */ const fx = sn(cx + c.vx * u), fy = sn(cy - 4 + c.vy * u + 230 * u * u), cs = Math.abs(Math.cos(c.spin + u * 9)), w = Math.max(q, sn(3 * cs)), x0 = fx - w / 2;
-        lx.fillStyle = '#7a5410'; lx.fillRect(x0 - q, fy - 1.5 - q, w + 2 * q, 3 + 2 * q); lx.fillStyle = '#c8901e'; lx.fillRect(x0, fy - 1.5, w, 3); lx.fillStyle = '#ffd34a'; lx.fillRect(x0, fy - 1.5, w, 2.2);
-        if (w > 1.5) { lx.fillStyle = '#e8b030'; lx.fillRect(fx - q, fy - .5, 2 * q, q); lx.fillStyle = '#fff6c0'; lx.fillRect(x0 + q, fy - 1.5 + q, q, q); } continue; }
+      if (a.coins) { /* a coin turning over: four drawings, by how much of its face shows */ const cs = Math.abs(Math.cos(c.spin + u * 9)); lx.drawImage(a.coins[cs > .8 ? 0 : cs > .5 ? 1 : cs > .2 ? 2 : 3], sn(cx + c.vx * u) - 2, sn(cy - 4 + c.vy * u + 230 * u * u) - 2, 4, 4); continue; }
       const w = Math.abs(Math.cos(c.spin + u * 9)) > .4 ? 3 : 1; lx.fillStyle = '#a8761a'; lx.fillRect(px - (w >> 1), py - 1, w, 3); lx.fillStyle = '#ffd34a'; lx.fillRect(px - (w >> 1), py - 1, w, 2); if (w === 3) { lx.fillStyle = '#fff6c0'; lx.fillRect(px - 1, py - 1, 1, 1); } }
     if (opened && !still && t < p.count[1]) { const k = Math.floor((t - p.burst) / .16); if (k >= 0 && k < 6) sound('coin' + k, 'coin'); }
     /* glints around the open chest */

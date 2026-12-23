@@ -276,7 +276,7 @@ SPEC.butts = { lean: 'none', gap: 24 /* the archer stands a few paces off the bu
     if (drawn) held(g.front, 'arrow', [p.dx + 1, p.dy], 0, 42);
     if (!c.wipe) arm(g.front, 'near', G, c.look, 0); arm(g.back, 'far', Nh, c.look, 0);
     if (c.t >= .65 && c.t < .75) { const k = (c.t - .65) / .10, x0 = p.bx + 2, x1 = c.edgeX != null ? c.edgeX : x0 + 30, x = lerp(x0, x1 - 12, k); held(g.front, 'arrow', [x, 16], 0, 36); }
-    else if (c.t >= .75 && c.edgeX != null) held(g.front, 'arrow', [c.edgeX - 11, 16], 0, 38);
+    else if (c.t >= .75 && c.edgeX != null) held(g.front, 'arrow', [c.edgeX - 11, 16], 0, 40, undefined, true);
     return [c.t >= .75 && c.edgeX != null ? c.edgeX + 1 : p.bx + 14, 16]; } };
 
 /* ---------- Athleticism's gauntlet (js/athletics_data.js): three courses a standing hero can truthfully work at ---------- */
@@ -380,7 +380,7 @@ const paintStage = (w, h, ox, oy, k, draw) => { const W = w * k, H = h * k; if (
   const q = new HM.G(w * PX, h * PX), list = draw(HM.stagePen(q, ox * PX, oy * PX)) || []; q.outline(HM.rim(list)); const cols = HM.enlarge(q.d, q.w, q.h, W, H); return { w: W, h: H, hand: true, render: () => cols }; };
 const drawStation = (f, name, c) => (HM.STATIONS && HM.STATIONS[name] ? HM.STATIONS[name](f, c) : null) || [];
 const stationCanvas = (name, c) => { const key = 'st|' + name + '|' + JSON.stringify(c); const hit = cache.get(key); if (hit) return hit; 
-  /* the practice yards' own drawings (js/pixel_items_big_drills.js, owner 12 Dec 2026): the dummy or the target at the scene's
+  /* the practice yards' own drawings (js/hand_work_2.js, owner 12 Dec 2026): the dummy or the target at the scene's
      own pixel size, centred, its lowest drawn pixel on the ground line; the painted pell and butt below stay for the
      chunky debug drawing */
   const yard = (name === 'pell' || name === 'butt') && FK === PX && c.drill && A.drillScene && A.drillScene((name === 'pell' ? 'melee:' : 'ranged:') + c.drill);

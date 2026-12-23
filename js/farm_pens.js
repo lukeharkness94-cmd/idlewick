@@ -13,63 +13,9 @@ const PH = 60, BAND = [33, 50];              /* yard height; the rows the animal
 const cap = k => D.PEN_CAP[k] || 0;
 const left = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`; };
 
-/* ---------- art: each pen its own yard, drawn like the ranch's pens ---------- */
-const mix = A && A.mix, seeded = A && A.townSeeded;
-const post = (f, x, y0, y1, wood) => { f(mix(wood, '#000000', .35), x, y0, 3, y1 - y0); f(wood, x, y0, 2, y1 - y0); f(mix(wood, '#ffffff', .28), x, y0, 1, y1 - y0); f(mix(wood, '#ffffff', .4), x - 1, y0 - 1, 4, 1); };
-const rail = (f, x0, x1, y, wood) => { f(mix(wood, '#000000', .3), x0, y + 2, x1 - x0, 1); f(wood, x0, y, x1 - x0, 2); f(mix(wood, '#ffffff', .25), x0, y, x1 - x0, 1); };
-/* wattle: hazel stakes with withies woven between them, over and under */
-const wattle = (f, x0, x1, y0, y1, rnd) => { const w = '#9a7a4a', wd = '#6a4e2e', wl = '#bc9a62';
-  for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 8) { const o = ((y - y0) / 2 + x / 8) % 2 ? 0 : 4; f(wd, x + o, y + 1, 5, 1); f(w, x + o, y, 5, 1); f(wl, x + o + 1, y, 2, 1); }
-  for (let x = x0 + 3; x < x1; x += 8) { f(wd, x, y0 - 2, 2, y1 - y0 + 2); f(wl, x, y0 - 2, 1, 1); } };
-const stoneWall = (f, x0, x1, y0, y1) => { const st = '#9a9488';
-  for (let y = y0, r = 0; y < y1; y += 3, r++) for (let x = x0 - (r % 2) * 4; x < x1; x += 8) { const a = Math.max(x0, x), b = Math.min(x1, x + 7); if (b <= a) continue;
-    f(mix(st, '#000000', .38), a, y + 2, b - a, 1); f(r % 3 ? st : mix(st, '#b08a60', .2), a, y, b - a, 2); f(mix(st, '#ffffff', .3), a, y, Math.min(3, b - a), 1); } };
-const bale = (f, x, y, w = 16) => { const hay = '#e6c660'; f(mix(hay, '#000000', .35), x, y + 8, w, 2); f(hay, x, y, w, 8); f(mix(hay, '#ffffff', .3), x, y, w, 2); f(mix(hay, '#000000', .22), x, y + 4, w, 1); f('#8a6a42', x + (w >> 2), y, 1, 8); f('#8a6a42', x + w - (w >> 2) - 1, y, 1, 8); };
-const trough = (f, x, y, w) => { const wood = '#7a5a36'; f(mix(wood, '#000000', .4), x, y + 5, w, 1); f(wood, x, y + 1, w, 4); f(mix(wood, '#ffffff', .25), x, y + 1, w, 1); f('#4a8ab0', x + 1, y, w - 2, 2); f('#8ac8e0', x + 2, y, (w >> 1) - 2, 1); };
-const ground = (P, W, k, rnd) => { const { f, ell } = P, g = '#6aa244', gd = mix(g, '#1e3a14', .3), gl = mix(g, '#ffffff', .22);
-  f(g, 0, 0, W, PH); for (let i = 0; i < W; i++) f(i % 3 ? gd : gl, Math.floor(rnd() * W), 22 + Math.floor(rnd() * (PH - 22)), 1 + (i % 2), 1);
-  const dirt = k === 0 ? '#c8a868' : k === 1 ? '#b49264' : '#a88860';
-  ell(mix(dirt, '#000000', .12), W / 2 + 4, 42, W * .38, 9); ell(dirt, W / 2 + 3, 41, W * .36, 7.5); ell(mix(dirt, '#ffffff', .18), W / 2 - 4, 39, W * .14, 3);
-  for (let i = 0; i < W / 3; i++) f(k === 0 ? '#e6c660' : mix(dirt, '#000000', .2), Math.floor(W * .2 + rnd() * W * .64), 35 + Math.floor(rnd() * 12), 2, 1); };
-const YARD = [
-  /* the coop: a wattle fence, a hen house on legs with its ramp, a dish of grain */
-  (P, W, rnd) => { const { f } = P; wattle(f, 0, W, 6, 20, rnd);
-    const wall = '#c89a5a', roof = '#b04a36';
-    for (const lx of [7, 25]) { f('#5a3e24', lx, 20, 2, 10); f('#7a5a36', lx, 20, 1, 10); }
-    f(mix(wall, '#000000', .35), 4, 20, 26, 1); f(wall, 5, 9, 24, 11); for (let x = 8; x < 29; x += 4) f(mix(wall, '#000000', .18), x, 9, 1, 11); f(mix(wall, '#ffffff', .25), 5, 9, 1, 11);
-    for (let j = 0; j < 7; j++) { const inset = 6 - j; f(mix(roof, '#ffffff', j % 3 === 0 ? .2 : 0), 3 + inset, 2 + j, 28 - inset * 2, 1); } f(mix(roof, '#000000', .4), 3, 9, 28, 1);
-    f('#2a1c12', 20, 14, 4, 6); f(mix(wall, '#000000', .4), 19, 13, 6, 1);
-    for (let s = 0; s < 8; s++) { f('#7a5a36', 22 + s, 20 + s, 3, 1); if (s % 2) f('#5a3e24', 23 + s, 20 + s, 1, 1); }
-    f('#6a7a8a', W - 20, 37, 10, 3); f('#8a9aaa', W - 19, 36, 8, 1); for (let g = 0; g < 4; g++) f('#e6c660', W - 18 + g * 2, 36, 1, 1); },
-  /* the paddock: post and rail, an open timber shed with hay, a hay rack and a water trough */
-  (P, W, rnd) => { const { f } = P, wood = '#8a6a42'; rail(f, 0, W, 9, wood); rail(f, 0, W, 14, wood); for (let px = 1; px < W; px += 16) post(f, px, 5, 21, wood);
-    const wall = '#8a6a42', roof = '#5a4030';
-    f(mix(wall, '#000000', .4), 3, 27, 38, 1); f(wall, 4, 10, 36, 17); for (let x = 7; x < 40; x += 4) f(mix(wall, '#000000', .2), x, 10, 1, 17); f(mix(wall, '#ffffff', .22), 4, 10, 1, 17);
-    f('#2e2218', 9, 14, 26, 13); f('#e6c660', 10, 22, 24, 5); f(mix('#e6c660', '#ffffff', .3), 12, 22, 9, 1);
-    for (let j = 0; j < 7; j++) { const inset = 6 - j; f(mix(roof, '#ffffff', j % 3 === 0 ? .18 : 0), 1 + inset, 3 + j, 42 - inset * 2, 1); } f(mix(roof, '#000000', .45), 1, 10, 42, 1);
-    f('#5a3e24', 52, 12, 2, 14); f('#5a3e24', 68, 12, 2, 14); f('#7a5a36', 52, 12, 18, 2); for (let x = 54; x < 68; x += 3) f('#7a5a36', x, 14, 1, 8); f('#e6c660', 54, 15, 14, 6); f('#f2dc8a', 55, 15, 6, 1); f('#7a5a36', 52, 22, 18, 2);
-    trough(f, W - 28, 28, 22); },
-  /* the barnyard: a red barn's corner, a stone wall with a rail, stacked bales, a trough and a wallow */
-  (P, W, rnd) => { const { f, ell } = P, wood = '#8a6a42'; stoneWall(f, 44, W, 12, 21); rail(f, 44, W, 8, wood); for (let px = 50; px < W; px += 20) post(f, px, 5, 13, wood);
-    const red = '#a8402e', roof = '#4a3a34';
-    f(mix(red, '#000000', .45), 1, 30, 44, 1); f(red, 2, 9, 42, 21); for (let x = 5; x < 44; x += 3) f(mix(red, '#000000', .2), x, 9, 1, 21); f(mix(red, '#ffffff', .2), 2, 9, 1, 21);
-    for (let j = 0; j < 9; j++) { const inset = Math.max(0, 8 - j) * 2; f(mix(roof, '#ffffff', j % 3 === 0 ? .16 : 0), inset, j, 46 - inset * 2, 1); } f(mix(roof, '#000000', .45), 0, 9, 46, 1);
-    f('#1e1612', 18, 2, 10, 6); f('#e8dcc0', 17, 1, 12, 1); f('#e8dcc0', 17, 1, 1, 7); f('#e8dcc0', 28, 1, 1, 7);
-    const dx = 12, dy = 14, dw = 22, dh = 16; f('#6a2418', dx, dy, dw, dh); f('#e8dcc0', dx - 1, dy - 1, dw + 2, 1); f('#e8dcc0', dx - 1, dy - 1, 1, dh + 1); f('#e8dcc0', dx + dw, dy - 1, 1, dh + 1); f('#e8dcc0', dx + (dw >> 1), dy, 1, dh);
-    for (let s = 0; s < dh; s++) { const t = Math.round(s * ((dw >> 1) - 1) / (dh - 1)); f('#e8dcc0', dx + t, dy + s, 1, 1); f('#e8dcc0', dx + (dw >> 1) - 1 - t, dy + s, 1, 1); f('#e8dcc0', dx + (dw >> 1) + 1 + t, dy + s, 1, 1); f('#e8dcc0', dx + dw - 1 - t, dy + s, 1, 1); }
-    bale(f, 50, 20); bale(f, 66, 20); bale(f, 58, 12);
-    ell('#6a4a2e', W - 30, 44, 14, 4); ell('#7e5a38', W - 31, 43, 11, 2.5); f('#9a7650', W - 36, 42, 4, 1);
-    trough(f, W - 32, 26, 24); }];
-const FRONT = [
-  (P, W) => { const { f } = P; const w = '#9a7a4a', wd = '#6a4e2e', wl = '#bc9a62'; for (let y = 53; y < 60; y += 2) for (let x = 0; x < W; x += 8) { const o = ((y - 53) / 2 + x / 8) % 2 ? 0 : 4; f(wd, x + o, y + 1, 5, 1); f(w, x + o, y, 5, 1); f(wl, x + o + 1, y, 2, 1); }
-    for (let x = 3; x < W; x += 8) { f(wd, x, 50, 2, 10); f(wl, x, 50, 1, 1); } f(wd, 0, 8, 2, 52); f(wd, W - 2, 8, 2, 52); },
-  (P, W) => { const { f } = P, wood = '#8a6a42'; rail(f, 0, W, 53, wood); rail(f, 0, W, 57, wood); for (let px = 1; px < W; px += 16) post(f, px, 50, 60, wood); post(f, 0, 6, 53, wood); post(f, W - 3, 6, 53, wood); },
-  (P, W) => { const { f } = P, wood = '#8a6a42'; stoneWall(f, 0, W, 54, 60); rail(f, 0, W, 51, wood); for (let px = 4; px < W; px += 20) post(f, px, 49, 54, wood); post(f, W - 3, 6, 54, wood); }];
-const urls = {};
-const yardUrl = (k, part) => { const key = k + part; if (urls[key]) return urls[key]; if (!A || !A.townMake) return '';
-  const W = D.PEN_KIND[k].w, c = A.townMake(W, PH), x = c.getContext('2d'), P = A.townPainter(x, W, PH), rnd = seeded('yard:' + k);
-  if (part === 'b') { ground(P, W, k, rnd); YARD[k](P, W, rnd); } else FRONT[k](P, W);
-  return urls[key] = c.toDataURL(); };
+/* ---------- art: each pen its own yard, drawn by hand (js/hand_places_2.js, A.HANDMADE.PENS) at four px to a yard px ---------- */
+const yardUrl = (key, part, k = UI.yardK || 3) => { const H = A && A.HANDMADE; if (!H || !H.PENS || !A.url) return '';
+  const make = () => H.sprOf(H.PENS.yard(key, part), D.PEN_KIND[key].w, PH); return k > 1 && A.fineUrl ? A.fineUrl(`yard:${key}${part}`, A.fineK ? A.fineK(k) : k, make) : A.url(`yard:${key}${part}`, make); };
 Q.yardUrl = yardUrl;
 
 /* ---------- the animals in their yards ---------- */
@@ -142,6 +88,8 @@ const fit = () => { const host = document.querySelector('#view .farm-pens'); if 
   const active=pens.find(e=>!e.classList.contains('yard-next')), yw=active?+active.style.getPropertyValue('--yw'):96;
   const K = Math.max(2,Math.min(8,Math.floor((avail-30)/yw),Math.floor((availH-110)/60)));
   host.style.setProperty('--k', K); UI.yardK = K;
+  /* the yard drawn at the scale it is shown */
+  pens.forEach(e => { const k = +e.dataset.pen, L = `${k}:${K}`; if (e.dataset.drawn === L) return; e.dataset.drawn = L; for (const [c, p] of [['yard-back', 'b'], ['yard-front', 'f']]) { const i = e.querySelector('.' + c), u = i && yardUrl(k, p, K); if (u && i.src !== u) i.src = u; } });
   const F = S().farm;
   host.querySelectorAll('.yard:not([hidden]) .farm-an').forEach(el => { const i = +el.dataset.i, a = F.animals[i], img = el.firstElementChild; if (!a || !img) return;
     const yard = el.closest('.yard'), W = D.PEN_KIND[+yard.dataset.pen].w, idx = [...yard.querySelectorAll('.farm-an')].indexOf(el), cnt = yard.querySelectorAll('.farm-an').length;

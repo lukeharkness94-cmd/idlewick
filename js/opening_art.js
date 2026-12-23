@@ -45,7 +45,7 @@ A.openingRoad = (town = 'willowbrook', season = 'autumn') => memo(`road:${season
 A.openingSignpost = (k = 1) => at('sign', k, 36, 46, () => O().sign && O().sign());
 /* where the board's name goes, in the signpost's own pixels: x, y, w, h */
 A.OPENING_SIGN_BOARD = [1, 8, 29, 11];
-/* the green at the end of it, 1600 x 800 over the road's own sky, far and mid, and Peg, 72 x 96, at one art pixel each */
+/* the green at the end of it, 1600 x 920 over the road's own sky, far and mid, and Peg, 72 x 96, at one art pixel each */
 A.openingWell = (season = 'autumn') => memo('well:' + season, () => { const g = O().well && O().well(season); return g ? lit(onto(g)) : null; });
 A.openingPeg = (pose = 'mug') => memo('peg:' + pose, () => { const g = O().peg && O().peg(pose); return g ? onto(g) : null; });
 
