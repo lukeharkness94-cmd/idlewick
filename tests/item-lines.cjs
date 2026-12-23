@@ -39,7 +39,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.equal(r.worth.one, 'Worth 1 coin'); assert.equal(r.worth.none, 'Worth nothing to a shop'); assert.equal(r.worth.keep, 'Can’t be sold');
     assert.equal(r.meat, 'Raw meat'); assert.equal(r.lure, 'Hunting lure');
     assert.match(r.charm, /While worn: Woodcutting \d+% faster/, 'a charm says what it does');
-    assert.doesNotMatch(r.cmp, /<table|Higher total stats/, 'a charm has no empty stat table or verdict');
+    assert.doesNotMatch(r.cmp, /<table|gear-verdict/, 'a charm has no empty stat table or verdict');
     assert.equal(r.cut.all.split(r.flav).length, 2, 'the flavour line appears once in the details');
     assert.equal(r.sword.all.split(r.swordFlav).length - 1 <= 1, true, 'flavour once for an ordinary weapon too');
     assert.ok(!r.cut.info.includes(r.fx), 'the effect is not repeated below the comparison');
