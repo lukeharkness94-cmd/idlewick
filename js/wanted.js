@@ -14,24 +14,24 @@ const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.char
 const GIVER = 'Rook';
 const LINES = [
   (p, n, a) => `${n} ${p} in the ${a}. The road through there needs to be clear.`,
-  (p, n) => `${n} ${p}. Don't ask why. Bring me the number.`,
-  (p, n, a) => `Somebody used to walk the ${a} every week. Make it safe to again: ${n} ${p}.`,
-  (p, n) => `${n} ${p}. I'd do it myself, but they know my face.`,
-  (p, n, a) => `The ${a} first. ${n} ${p}. Then we'll talk.`,
-  (p, n) => `${n} ${p}. Pinned before dawn. I'll be gone by the time you read this.`,
+  (p, n) => `${n} ${p}. Bring me the number.`,
+  (p, n, a) => `There was a woman who walked the ${a} every week with eggs. She’d like to again. That means ${n} ${p}.`,
+  (p, n) => `${n} ${p}. I’d do it myself but they know my face.`,
+  (p, n, a) => `The ${a} first. ${n} ${p}. Then we’ll talk.`,
+  (p, n) => `${n} ${p}. Pinned before it got light.`,
 ];
 /* his story, a piece for each region whose warrants you start serving (the Bell Raids; notes in js/folk.js) */
 const BEATS = [
-  'I grew up round here. Don’t ask which house. It isn’t there any more.',
-  'Is the rope from the noon bell still on Peg’s desk? Good. Somebody should keep it.',
-  'Harrow. That’s my name. The Harrows rang the bell in Withy Green. Don’t tell Peg yet.',
-  'They didn’t just take the bells. They came with carts and hired swords, town after town, and the towns fought. People call it the Bell Raids now, like it was weather.',
-  'My mother and father held the belfry door. They didn’t come down.',
-  'I was under the floor, in the bell pit. I heard their captain laugh. I’d know it anywhere.',
-  'Every warrant I pinned cleared a road the raiders used. You’ve been helping me follow them. Thank you for that.',
-  'They answered to the King. When this is done I’ll go up that hill myself. Don’t follow me. I mean it kindly.',
+  'I grew up round here. The house has gone. There’s a good crop of nettles.',
+  'Is the rope still on Peg’s desk? The one from the noon bell. Good. It used to be my job to keep it off the floor.',
+  'It’s Harrow, my name. The Harrows rang the bell in Withy Green. Don’t tell Peg yet. She taught me to read.',
+  'It wasn’t only bells. They came with carts and hired swords, town after town, and the towns fought. People call it the Bell Raids now, and look at the floor.',
+  'My mother and father held the belfry door shut. There were two of them and it was a cheap door. They’re in the churchyard, on the left.',
+  'I was under the floor, in the bell pit. I was nine. I heard the captain laugh. I’d know it if I heard it through a wall.',
+  'Every one of these clears a road they used. That’s how I pick them. You’ve been walking me after them this whole time, and I should have said.',
+  'They were working for the King. When this is done I’m going up that hill. You’re not to come after me. I’d only worry.',
 ];
-const DRY = ['Counted. Paid. Next one’s pinned.', 'Good. That’s fewer.', 'He counted twice and paid without a word.', 'Here. Don’t spend it on me.'];
+const DRY = ['Counted. Paid. There’s another one up.', 'Good. That’s fewer.', 'He counted it twice and paid without a word.', 'There. Buy some better boots.'];
 /* two warrants per fight area: the middle creature, then the strongest; each creature on one warrant only */
 const build = () => { const out = [], used = new Set();
   for (const town of D.TOWNS) {
@@ -124,7 +124,7 @@ UI.DO.wantedhand = () => { const w = DQ.handInWarrant(); if (!w) return; UI.rend
   if (w.piece) { const it = D.ITEMS[w.piece], town = (D.TOWN[w.town] || {}).name || w.town;
     if (!DQ.forecasting && !(DQ.sim && DQ.sim.on)) DQ.townCheer = { town: w.town, id: 'wanted:' + w.town, at: performance.now() };
     const po = { key: 'wantedpiece:' + w.piece, kind: 'item', ribbon: `${town} thanks you`, title: it.name, col: it.col || '#b5453a', art: { kind: 'item', id: w.piece },
-      text: `The whole town turned out, and had this made for you. ${it.unique.text}.` };
+      text: `The whole town turned out, and they’ve had this made for you. ${it.unique.text}.` };
     if (!(DQ.unlockMoment && DQ.unlockMoment(po, null))) DQ.notify && DQ.notify({ ...po, icon: 'coin', title: it.name, text: po.text }); return; }
   /* a piece of Rook's story with the first warrant served in a region; otherwise a few dry words */
   const said = w.beat ? `“${DQ.rookBeatLine(w.beat)}”` : DRY[hash(w.id) % DRY.length];

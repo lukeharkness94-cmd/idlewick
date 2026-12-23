@@ -23,30 +23,30 @@ D.ATH = {
   speed: { id: 'speed', name: 'The Bags', stat: 'Speed', spec: 'jab', verb: 'Punching', gives: 'Attack speed', col: '#e0703a',
     text: 'Quick fists on a hanging bag. Builds Speed: you attack a little quicker.',
     rows: [
-      ['flour', 'Flour sack', 42, 'An old flour sack on a rope. It leaks a little every time you hit it.'],
-      ['sand', 'Sand bag', 46, 'Canvas packed with river sand. It hits your wrists back.'],
-      ['leather', 'Leather bag', 50, 'Stitched cowhide, stuffed tight. Swings home faster than you would like.'],
-      ['twin', 'Twin bags', 55, 'Two bags on one beam. One of them is always behind your hands.'],
-      ['chain', 'Chain bag', 61, 'Iron links under the leather. Your knuckles will have opinions.'],
-      ['runed', 'Runed bag', 68, 'Somebody cut a rune into it. Now it leans out of the way.']] },
+      ['flour', 'Flour sack', 42, 'An old flour sack on a rope. Some comes out each time you hit it.'],
+      ['sand', 'Sand bag', 46, 'Canvas packed with river sand. Wrap your wrists.'],
+      ['leather', 'Leather bag', 50, 'Stitched cowhide, stuffed tight. It comes back quicker than it went.'],
+      ['twin', 'Twin bags', 55, 'Two bags on one beam. While you’re hitting one the other’s behind you.'],
+      ['chain', 'Chain bag', 61, 'Iron links under the leather. Wear the gloves.'],
+      ['runed', 'Runed bag', 68, 'Somebody cut a rune into it, and now it dodges.']] },
   dodge: { id: 'dodge', name: 'The Pendulum', stat: 'Dodge', spec: 'duck', verb: 'Ducking', gives: 'Shrug off a boss special', col: '#5aa0c8',
     text: 'Guard up, then down and back under a swinging weight. Builds Dodge: a chance to shrug off a boss\u2019s special attack.',
     rows: [
-      ['sack', 'Straw sack', 45, 'A sack of straw on a long rope. Mostly it tickles.'],
-      ['pine', 'Pine log', 49, 'A peeled pine log on two ropes. Slow, polite and still a log.'],
-      ['oak', 'Oak log', 54, 'Heavier, lower and in no hurry to stop.'],
-      ['twin', 'Twin logs', 59, 'Two logs out of step. Duck one and you meet the other.'],
-      ['ram', 'Iron-shod ram', 65, 'An oak beam with an iron cap. Borrowed from a siege and never returned.'],
-      ['runed', 'Runed ram', 72, 'The rune on its nose changes its mind halfway through the swing.']] },
+      ['sack', 'Straw sack', 45, 'A sack of straw on a long rope. You won’t mind if it gets you.'],
+      ['pine', 'Pine log', 49, 'A peeled pine log on two ropes. It’s slow, and it’s a log.'],
+      ['oak', 'Oak log', 54, 'Heavier and lower. It takes a long time to stop.'],
+      ['twin', 'Twin logs', 59, 'Two logs, out of step. Watch the second one.'],
+      ['ram', 'Iron-shod ram', 65, 'An oak beam with an iron cap. It used to knock castle doors in.'],
+      ['runed', 'Runed ram', 72, 'The rune on the nose makes it change direction halfway.']] },
   recovery: { id: 'recovery', name: 'The Haul', stat: 'Recovery', spec: 'lift', verb: 'Hauling', gives: 'Recovery after a defeat', col: '#8fb04a',
     text: 'A weight on a rope, up the gantry hand over hand. Builds Recovery: a shorter rest after a defeat.',
     rows: [
-      ['sack', 'Grain sack', 48, 'A sack of barley on a rope and pulley. The miller wants it back.'],
-      ['stone', 'River stone', 53, 'A boulder in a rope net. Up it goes, and down it comes if you let it.'],
-      ['mill', 'Millstone', 58, 'Cracked, so the mill gave it away. It still weighs what it weighed.'],
-      ['anvil', 'Old anvil', 64, 'Nobody remembers carrying it here. Nobody offers to carry it back.'],
-      ['bell', 'Cracked bell', 71, 'A bell with no clapper. Haul it quietly, at least.'],
-      ['runed', 'Runed block', 79, 'A block of rune-stone that gets heavier the higher it goes.']] }
+      ['sack', 'Grain sack', 48, 'A sack of barley on a rope and pulley. The miller wants it back by Friday.'],
+      ['stone', 'River stone', 53, 'A boulder in a rope net. Don’t let go until it’s down.'],
+      ['mill', 'Millstone', 58, 'The mill gave it away because it’s cracked. It weighs the same.'],
+      ['anvil', 'Old anvil', 64, 'It took nine people to get it up here.'],
+      ['bell', 'Cracked bell', 71, 'A bell with no clapper. It still hums on the way up.'],
+      ['runed', 'Runed block', 79, 'A block of rune stone that gets heavier the higher it goes.']] }
 };
 D.ATH_ORDER = ['speed', 'dodge', 'recovery'];
 D.ATH_STATIONS = {};

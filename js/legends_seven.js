@@ -11,13 +11,13 @@ const esc = DQ.esc || (s => String(s)), fmt = n => Number(n).toLocaleString('en-
 D.LEGEND7 = { chance: 1 / 2000, pity: 2500, lvl: 80 };
 const L = (key, skills, art, id, name, per, text) => ({ key, skills, art, id, name, per, text });
 D.LEGENDS7 = [
-  L('research', ['research'], 'research', 'legend_research', 'The index nobody finished', 'study', 'Volume one of an index to everything. It stops at “Aardvark, see also”.'),
-  L('beastmastery', ['beastmastery'], 'beastmastery', 'legend_beastmastery', 'The first collar', 'session', 'Far too small for anything you have caught. Whatever wore it was loved.'),
-  L('melee', ['melee'], 'melee', 'legend_melee', 'Champion’s knuckle wrap', 'win', 'Stiff with a hundred years of somebody else’s effort. Still smells of the yard.'),
-  L('ranged', ['ranged'], 'ranged', 'legend_ranged', 'The arrow that came back', 'win', 'You loosed it years ago. It was in the target this morning, with moss on.'),
-  L('magic', ['magic'], 'magic', 'legend_magic', 'A spark that would not go out', 'win', 'It has burned in its jar since before the jar. Do not shake it.'),
-  L('athletics', ['athletics'], 'athletics', 'legend_athletics', 'Founder’s lap stone', 'lap', 'The first runner carried it every lap. Nobody knows why, including, apparently, them.'),
-  L('veteran', ['defence', 'hitpoints'], 'defence', 'legend_veteran', 'The dented tankard', 'win', 'It turned a blade once, by accident. Every old fighter claims to own one. This is the one.')
+  L('research', ['research'], 'research', 'legend_research', 'The index nobody finished', 'study', 'Volume one of an index to everything. It goes from “Aardvark” to “Abbot”.'),
+  L('beastmastery', ['beastmastery'], 'beastmastery', 'legend_beastmastery', 'The first collar', 'session', 'Too small for anything you’ve caught. It’s been chewed all the way round, and mended.'),
+  L('melee', ['melee'], 'melee', 'legend_melee', 'Champion’s knuckle wrap', 'win', 'Stiff with a hundred years of somebody else’s sweat. It’ll need a wash.'),
+  L('ranged', ['ranged'], 'ranged', 'legend_ranged', 'The arrow that came back', 'win', 'You shot it years ago and never found it. This morning it was in the middle of the target, with moss on.'),
+  L('magic', ['magic'], 'magic', 'legend_magic', 'A spark that wouldn’t go out', 'win', 'It’s been burning in that jar for longer than anybody has been looking after the jar. Don’t shake it.'),
+  L('athletics', ['athletics'], 'athletics', 'legend_athletics', 'Founder’s lap stone', 'lap', 'The first runner carried it on every lap. It’s a perfectly ordinary pebble with a thumb mark worn in it.'),
+  L('veteran', ['defence', 'hitpoints'], 'defence', 'legend_veteran', 'The dented tankard', 'win', 'It turned a blade once. There are nine of these about, and this is the one with the dent.')
 ].filter(x => x.skills.every(sk => D.SK[sk]));   /* a skill that is not in this build hides nothing */
 const BY = {}; for (const x of D.LEGENDS7) BY[x.key] = x;
 for (const x of D.LEGENDS7) {

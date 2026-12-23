@@ -325,7 +325,7 @@ UI.V.skillsummary = () => {
     ${locked.length ? `<section class="skill-requirement-group"><h3>What locked skills need</h3><div class="skl">${skillSummaryRows(locked)}</div></section>` : ''}</div></section>`;
 };
 /* skipping the introduction lives in Settings → Gameplay → Story & learning (owner, 12 Dec 2026) */
-UI.V.activity = () => `${UI.inboxPanel() || `<section class="panel inbox-empty">${UI.emptyState('table', 'No decisions waiting. The village is coping, somehow.', 'World events you leave for later wait here.', 'row')}</section>`}<section class="panel"><div class="phead"><h2>Activity</h2><small class="mono" id="xph"></small></div><ul class="log" id="loglist"></ul><div id="chart" aria-label="XP an hour"></div></section>`;
+UI.V.activity = () => `${UI.inboxPanel() || `<section class="panel inbox-empty">${UI.emptyState('table', 'Nobody needs a decision from you.', 'World events you leave for later wait here.', 'row')}</section>`}<section class="panel"><div class="phead"><h2>Activity</h2><small class="mono" id="xph"></small></div><ul class="log" id="loglist"></ul><div id="chart" aria-label="XP an hour"></div></section>`;
 let gAcc = 0;
 /* Up next refreshes quietly: if the same goals are showing, only the numbers and bars are updated in place, so nothing flickers or re-animates */
 const syncGoal = (a, b) => {

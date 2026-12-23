@@ -244,14 +244,14 @@ const panel0 = UI.taskPanel; UI.taskPanel = (key, title, kind, choices, verb) =>
 /* the pickpocketing page keeps what Thieving does for you elsewhere; the other tabs say only what is theirs */
 
 /* ---------- a tab opening: the new-feature moment, then its first-visit guide ---------- */
-const GATES = [['burgle', 'burglary', 'Burglary', 'tollhouse', 'Whole buildings, room by room.'], ['heist', 'heists', 'Heists', 'strongbox', 'One lock at a time. Its combination is yours to keep.']];
+const GATES = [['burgle', 'burglary', 'Burglary', 'tollhouse', 'Whole buildings, room by room.'], ['heist', 'heists', 'Heists', 'strongbox', 'One lock at a time, and you keep what you learn about it.']];
 if (Q.notify) { const n0 = Q.notify; Q.notify = o => { n0(o); if (!o || o.kind !== 'level' || o.skill !== 'thieving' || !(o.to > o.from)) return;
   for (const [job, id, title, art, line] of GATES) { const L = D.THIEF_JOB[job].lvl; if (o.from < L && o.to >= L)
     n0({ kind: 'unlock', key: 'feature:' + id, skill: 'thieving', page: 'thieving', icon: 'thieving', col: (D.SK.thieving || {}).col, art: { kind: 'thieve', id: art }, title: `${title} unlocked`, text: line, sound: 'unlock', ttl: 12000,
       action: { label: `Open ${title}`, fn: () => { UI.thiefTab = job; UI.taskChoice.thieving = firstOf(job); UI.thiefPick[job] = UI.taskChoice.thieving; Q.go('thieving'); } } }); } }; }
 /* the guides: the same words in the first-visit guide and in Help */
 const LESSONS = {
-  burglary: { title: 'Burglary', text: 'Pick a building and you work it room by room, taking what each room holds. Caught in a room, you keep what the rooms before it gave and start again at the door.', towards: 'Bigger buildings pay more. The way in trades speed for safety, and it is used while you are away.', goal: 'Start with the tollkeeper’s cottage and watch each room empty.', art: ['thieve', 'tollhouse'],
+  burglary: { title: 'Burglary', text: 'Pick a building and work through it a room at a time, taking what’s there. If you’re caught, you keep what the earlier rooms gave you and start again at the door.', towards: 'Bigger buildings pay more. The way in you choose is used while you’re away as well.', goal: 'Start with the tollkeeper’s cottage.', art: ['thieve', 'tollhouse'],
     steps: [[['thieve', 'tollhouse'], 'Pick a building. Each room is one go.'], [['icon', 'coin'], 'Every room pays. Caught, you start again at the door.'], [['icon', 'quest'], 'Try this: the tollkeeper’s cottage.']] },
   heists: { title: 'Heists', text: 'Each heist is one lock. Every try works at the next tumbler, and what it found is learned after the roll and kept for good. When every tumbler is known the lock opens and pays.', towards: 'An opened lock stays known: later runs are quicker and surer. The kit is spent only when it opens.', goal: 'Bring the kit and start on the miller’s strongbox.', art: ['thieve', 'strongbox'],
     steps: [[['thieve', 'strongbox'], 'One lock, a few tumblers. Each try works at the next one.'], [['icon', 'lock'], 'A learned tumbler is never lost, even when you are caught.'], [['icon', 'quest'], 'Try this: the miller’s strongbox, with its kit.']] },

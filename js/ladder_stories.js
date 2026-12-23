@@ -13,32 +13,32 @@ const L = (sk, id, giver, town, name, blurb, thanks, xp) => { if (D.QM[id]) retu
     reward: { xp: { [sk]: xp }, coins: 400 } };
   D.QUESTS.push(q); D.QM[id] = q; };
 L('melee', 'ladder_melee', 'Fencing-master Corwen', 'willowbrook', 'One Touch Short',
-  'A chalk ring, a yard hand who thinks he is a duellist, and nobody to prove him wrong. Warm up, I shall count. Then win me a round. Any rank.',
-  'He is sweeping the yard again and thinking about it. Good. Your feet were nearly where I would have put them.', 1800);
+  'I have a chalk ring and a yard hand who believes he is a duellist. Nobody has beaten him since Whitsun. Warm up twenty times, and I shall count. Then win a round, at any rank. Watch your left foot.',
+  'Five touches to three. He is sweeping the yard again and I think he is pleased, really. Your left foot was late on the second.', 1800);
 L('ranged', 'ladder_ranged', 'Fletcher Sibbie', 'mossbarrow', 'In the Book, in Ink',
-  'There’s a line in the match book with nobody’s name on it, and it’s bothering me. Warm your arm up, then win a round so I can write somebody down.',
-  'That’s your name in the book, in ink. I blotted it a bit. We’ll call it a flourish.', 1800);
+  'You see this line in the match book? It’s got a score and no name, because I got distracted. It’s been annoying me since March. Get your arm warm, win a round, and I’ll put you in it. I’ve got a penny on you, oh, wait, look, no, she’s missed.',
+  'There, that’s you. In ink. I’ve blotted it, so you look like you’re called something else, but we’ll know.', 1800);
 L('magic', 'ladder_magic', 'Examiner Pell', 'saltmere', 'Show Your Working',
-  'No candidate in a month, so the examiners have started marking each other. Practise, then sit a paper and pass it. Please set fire to nothing I have signed for.',
-  'A pass, and only one scorch mark, on your own paper. The examiners have gone back to ignoring each other. It was getting tense.', 1800);
+  'We have had no candidates for a month, and the examiners have begun marking one another. I gave myself a seven. Practise, then sit a paper and pass it. Read the question. Do not set fire to the desk, it is on loan.',
+  'Pass. Eight. There is a scorch mark in the margin and I have taken one off for it. The other one is for “alot”.', 1800);
 /* one story for each ladder, told a rank at a time by its keeper: a line on each first win, kept on the rank's page */
 D.TRIAL_KEEPER = { melee: 'Fencing-master Corwen', ranged: 'Fletcher Sibbie', magic: 'Examiner Pell' };
 D.TRIAL_STORY = {
-  melee: ['I fought on this circuit once. I will tell you how far I got when you have got further than the yard.',
-    'The gate sergeant beat me my first three tries. On the fourth I stopped trying to be clever. Write that down.',
-    'The harbour champion and I were level on touches at the last exchange. I remember the gulls. I do not remember my feet, which was the trouble.',
-    'I reached the old master’s rank. One touch short. Thirty years I have known exactly which touch.',
-    'So that is what it looks like from the other side. Thank you. I shall stop describing it with my hands now. Mostly.'],
-  ranged: ['First one in the book. I’ll tell you why I don’t shoot when you’ve earned a second line.',
-    'I shot the ring once, when I was small. Clean through. Everyone clapped and I hated it.',
-    'A hundred paces is where my mother stopped. She said past that it isn’t shooting, it’s praying.',
-    'I could do the crosswind. I’ve done it at night with nobody about. Don’t you dare tell the pie stall.',
-    'The leaf. Well. I’ve put my own name under yours, in pencil. Next match I might ink it.'],
-  magic: ['A pass. I shall tell you something about this examination when you have passed more of it.',
-    'I wrote the wards paper myself. It rains indoors because the roof leaked the year I sat it, and it seemed unfair to mend it.',
-    'Nobody ties that knot the same way twice. I keep a drawing of each. Yours looks like a rabbit; that is not a criticism.',
-    'I failed the old tongue. Twice. One of the vowels still does not speak to me.',
-    'The archmages asked what I would have asked. I have retired the red pencil. There is a blue one; it is for you.']
+  melee: ['I fought on this circuit when I was your age. I shall tell you how far I got when you get past the yard.',
+    'The gate sergeant beat me three times. The fourth time I watched his feet instead of his sword. Five touches to four.',
+    'The harbour champion had me at four all. A gull landed on the rope and I looked at it. That was the round.',
+    'I got to the old master, and I lost by one touch. Here, on the wrist. I was thirty-one, and I had told everybody I would win.',
+    'So that is how it goes from the other side. Five to four. I should like to buy you a drink, and then I should like to talk about your left foot.'],
+  ranged: ['That’s one line in the book! Get another and I’ll tell you why I don’t shoot. It’s not a sad story. It’s a bit sad.',
+    'I shot the ring once, when I was eight. Straight through. Everyone cheered, and I had to do it again at every party for about three years.',
+    'A hundred paces is where Mum stopped. She could do it, she just said her eyes were for sewing. I’ve still got her bow. The string’s gone.',
+    'I can do the crosswind one. I’ve done it at night when nobody’s about. That’s between you and me, there’s people who’d want their bets back.',
+    'You did the leaf. You actually did it. I’ve put my name down for the next match, under yours. In pencil. Don’t say anything to anybody.'],
+  magic: ['A pass. Seven and a half. I will tell you something about this examination when you have passed some more of it.',
+    'I set the wards paper. It rains indoors because the roof leaked the year I sat it, and I saw no reason why you should have it easier. Eight.',
+    'There are nineteen ways to tie that knot. I keep a drawing of each. Yours is the twentieth, and it looks like a rabbit. Eight and a half.',
+    'I failed the old tongue. Twice. I had the third vowel wrong, and I practised it wrong for a year. You had it right. Nine.',
+    'The archmages asked you what I would have asked. Ten. I have had to look up how to write it.']
 };
 Q.trialStory = (sk, rank) => { const st = D.TRIAL_STORY[sk]; return st && Q.trialRank && Q.trialRank(sk) >= rank ? st[rank - 1] : ''; };
 Q.trialStoryHtml = (sk, rank) => { const line = Q.trialStory(sk, rank); if (!line) return ''; const who = D.TRIAL_KEEPER[sk];

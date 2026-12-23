@@ -15,16 +15,16 @@ const R = (name, text) => ({ name, text });
 D.TRIALS = {
   melee: { name: 'Duelling circuit', verb: 'Duel', done: 'Circuit', weapon: 'a melee weapon', how: 'Twelve exchanges with blunted steel. Land more touches than the other duellist.',
     warm: 'Practise at the training yard or win fights with a melee weapon.',
-    ranks: [R('The yard hand', 'Sweeps the yard, then fights in it. Keen. Telegraphs everything.'), R('The gate sergeant', 'Twenty years on a gate teaches a person where to stand.'), R('The harbour champion', 'Learned on a moving deck, so the ground holding still feels like cheating.'),
-      R('The mountain duellist', 'Says nothing, bows once, and is already somewhere else.'), R('The old master', 'Has not lost since before your sword was ore.')] },
+    ranks: [R('The yard hand', 'Sweeps the yard and then fights in it. You can see everything coming.'), R('The gate sergeant', 'Has stood on the same gate for twenty years and doesn’t move much.'), R('The harbour champion', 'Learned on the deck of a ship. Leans.'),
+      R('The mountain duellist', 'Bows once and doesn’t say anything. Very quick.'), R('The old master', 'Hasn’t lost for thirty years. She’ll shake your hand first.')] },
   ranged: { name: 'Shooting match', verb: 'Shoot', done: 'Match', weapon: 'a ranged weapon', how: 'Twelve shots at the mark. Seven in the gold wins the round.',
     warm: 'Practise at the archery range or win fights with a ranged weapon.',
-    ranks: [R('Fifty paces', 'A straw boss at fifty paces. The judges are mostly watching the pie stall.'), R('The swinging ring', 'A hoop on a rope. Loose when it is where it will be.'), R('A hundred paces', 'Far enough that the arrow has time to think about it.'),
-      R('The crosswind', 'On the cliff top, in the kind of wind that takes hats.'), R('The falling leaf', 'Somebody shakes the tree. You get one leaf an arrow.')] },
+    ranks: [R('Fifty paces', 'A straw boss at fifty paces. The pie stall’s on the left.'), R('The swinging ring', 'A hoop on a rope. Shoot at where it’s going.'), R('A hundred paces', 'It’s a long way. You’ve time to lower the bow before it lands.'),
+      R('The crosswind', 'On the cliff top. Leave your hat with somebody.'), R('The falling leaf', 'Somebody shakes the tree, and you get one leaf an arrow.')] },
   magic: { name: 'Examination', verb: 'Sit the paper', done: 'Paper', weapon: null, how: 'Twelve workings in front of the examiners. Seven clean ones pass the paper.',
     warm: 'Cast alchemy, or win fights with a staff, a wand or a spell ready.',
-    ranks: [R('First paper: a steady flame', 'Light a candle without lighting the examiner.'), R('Second paper: wards', 'Keep the rain off a sheet of paper. It is raining indoors.'), R('Third paper: bindings', 'Tie a knot in something that is not there.'),
-      R('Fourth paper: the old tongue', 'Recite the long form. Every vowel matters. Two of them bite.'), R('The viva', 'Three archmages, one chair, and no questions you could have revised for.')] }
+    ranks: [R('First paper: a steady flame', 'Light the candle. The examiner sits just behind it.'), R('Second paper: wards', 'Keep the rain off a sheet of paper. They make it rain indoors.'), R('Third paper: bindings', 'Tie a knot in something that isn’t there, and then untie it.'),
+      R('Fourth paper: the old tongue', 'Say the long form out loud, with all of the vowels.'), R('The viva', 'Three archmages and one chair. They stand.')] }
 };
 /* the abilities the ladders teach: ranks 2 and 4 */
 const TA = (id, name, ic, skill, rank, style, text) => ({ id, name, ic, skill, lvl: D.TRIAL.levels[rank - 1], style, text, trial: [skill, rank],
@@ -83,18 +83,18 @@ Q.trialGo = (sk, rank, roll) => { if (Q.trialWhy(sk, rank)) return null; const z
   z.prep = 0; if (!(rank in z.best) || score > z.best[rank]) z.best[rank] = score;
   let xp = 0; const learned = [];
   if (first) { z.rank = rank; xp = Q.trialXp(rank); Q.addXp(sk, xp, { raw: true }); for (const ab of D.TRIAL_ABIL) if (ab.trial[0] === sk && ab.trial[1] === rank) learned.push(ab); }
-  if (Q.save && Q.save() === false) { Q.S = before; Q.fxDirty && Q.fxDirty(); Q.toast && Q.toast('Could not save, so that go did not count.', true); return null; }
+  if (Q.save && Q.save() === false) { Q.S = before; Q.fxDirty && Q.fxDirty(); Q.toast && Q.toast('Could not save, so that go didn’t count.', true); return null; }
   if (won) { try { Q.qev && Q.qev('trialwin', sk, 1); if (rank === 5) Q.qev('trialtop', sk, 1); } catch (e) {} }
   if (Q.log) Q.log(`${D.TRIALS[sk].name}, ${D.TRIALS[sk].ranks[rank - 1].name}: ${won ? 'won' : 'lost'} ${sk === 'melee' ? `${a} touches to ${b}` : `${a} of ${n}`}.${learned.length ? ' You learn ' + learned.map(x => x.name).join(' and ') + '.' : ''}`, won ? 'good' : '');
   return { sk, rank, mine, theirs, a, b, won, first, xp, learned: learned.map(x => x.id) }; };
 /* ---------- the page ---------- */
 let sel = {};
 const pips = (row, cls) => `<span class="tr-pips ${cls}" aria-hidden="true">${row.map(h => `<i class="${h ? 'hit' : ''}"></i>`).join('')}</span>`;
-const LINES = { melee: { win: 'You bow. They bow, slightly later than you would like.', lose: 'They are very gracious about it, which makes it worse.', draw: 'Level on touches. The circuit does not do draws; the rank stays theirs.' },
-  ranged: { win: 'Somebody at the pie stall claps.', lose: 'The straw boss has seen worse. Not today, but it has.' }, magic: { win: 'The examiners write something down and do not sigh.', lose: 'One examiner puts out a small fire on their sleeve and says nothing.' } };
+const LINES = { melee: { win: 'You bow, and so do they, and they say it was closer than last time.', lose: 'They’re very nice about it and show you what you did with your feet.', draw: 'Level on touches. The circuit doesn’t do draws, so the rank stays with them.' },
+  ranged: { win: 'Somebody at the pie stall claps.', lose: 'The straw boss needs a new hat, but it’s still up.' }, magic: { win: 'The examiners write something down and nod.', lose: 'One of the examiners puts out a small fire on their sleeve and moves you to the next question.' } };
 const resultSheet = r => { const t = D.TRIALS[r.sk], rk = t.ranks[r.rank - 1], n = D.TRIAL.tries, draw = r.sk === 'melee' && r.a === r.b;
   const tally = r.sk === 'melee' ? `${r.a} touches to ${r.b}` : `${r.a} of ${n}${r.sk === 'ranged' ? ' in the gold' : ' clean'}`;
-  const got = r.first ? `<div class="tr-got"><span class="chip good">${ico(r.sk)}+${fmt(r.xp)} ${esc(D.SK[r.sk].name)} XP</span>${r.learned.map(id => `<span class="chip good">${ico(D.AB[id].ic)}New ability: ${esc(D.AB[id].name)}</span>`).join('')}</div>${r.learned.map(id => `<p class="sm">${esc(D.AB[id].name)}: ${esc(D.AB[id].text)}. Slot it under Abilities on the Combat page.</p>`).join('')}` : r.won ? '<p class="sm dim">You hold this rank already, so this one was for the record.</p>' : `<p class="sm dim">${esc(t.warm)} Twenty warm-ups earn another go.</p>`;
+  const got = r.first ? `<div class="tr-got"><span class="chip good">${ico(r.sk)}+${fmt(r.xp)} ${esc(D.SK[r.sk].name)} XP</span>${r.learned.map(id => `<span class="chip good">${ico(D.AB[id].ic)}New ability: ${esc(D.AB[id].name)}</span>`).join('')}</div>${r.learned.map(id => `<p class="sm">${esc(D.AB[id].name)}: ${esc(D.AB[id].text)}. Slot it under Abilities on the Combat page.</p>`).join('')}` : r.won ? '<p class="sm dim">You hold this rank already, so this one was for practice.</p>' : `<p class="sm dim">${esc(t.warm)} Twenty warm-ups earn another go.</p>`;
   return `<div class="tr-result ${r.won ? 'won' : 'lost'}"><p class="tr-verdict"><b>${r.won ? 'Won' : draw ? 'Drawn' : 'Lost'}</b>, ${tally}</p>
     <div class="tr-rows"><div><small class="k">You</small>${pips(r.mine, 'me')}</div>${r.theirs ? `<div><small class="k">${esc(rk.name)}</small>${pips(r.theirs, 'them')}</div>` : ''}</div>
     <p>${esc(r.won ? LINES[r.sk].win : draw ? LINES[r.sk].draw : LINES[r.sk].lose)}</p>${got}${r.first && Q.trialStoryHtml ? Q.trialStoryHtml(r.sk, r.rank) : ''}</div>`; };

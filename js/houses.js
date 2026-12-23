@@ -17,14 +17,14 @@ const HOUR = 3600000, CAP = 24;
 /* price (coins and materials) and rent an hour: rent is a thirtieth of the coin price, so each pays back in 30 hours */
 const H = (coins, mats, rent, name, line) => ({ cost: { coins, ...mats }, rent, name, line });
 D.HOUSES = {
-  willowbrook: H(6000, { log_normal: 40, bar_bronze: 10 }, 200, 'Timber cottage', 'Low beams, a good hearth and a door that sticks in the wet.'),
-  mossbarrow: H(9000, { log_oak: 40, bar_bronze: 20 }, 300, 'Farmhouse', 'Smells of bread and hay. The hay is winning.'),
-  saltmere: H(15000, { plank_oak: 30, bar_iron: 15 }, 500, 'Harbour cottage', 'A round window on the boats, and salt on everything.'),
-  ironpeak: H(30000, { plank_willow: 30, bar_steel: 15 }, 1000, 'Hold chamber', 'Cut into the rock. Warm, dry and very quiet.'),
-  gloomfen: H(54000, { plank_maple: 40, bar_steel: 25 }, 1800, 'Stilt house', 'Stands over the fen on six legs. The frogs pay no rent.'),
-  emberfall: H(90000, { plank_yew: 30, bar_mithril: 20 }, 3000, 'Basalt house', 'Black stone and warm floors. The lava does the heating.'),
-  skyreach: H(135000, { plank_magic: 30, bar_mithril: 30 }, 4500, 'Monastery cell', 'A bed, a shelf and the whole sky out of the window.'),
-  hollow: H(210000, { plank_elder: 30, bar_adamant: 20 }, 7000, 'Castle room', 'High ceilings, one draught and possibly a ghost.')
+  willowbrook: H(6000, { log_normal: 40, bar_bronze: 10 }, 200, 'Timber cottage', 'Low beams and a good hearth. The door sticks when it’s wet.'),
+  mossbarrow: H(9000, { log_oak: 40, bar_bronze: 20 }, 300, 'Farmhouse', 'It smells of bread and hay, and mostly hay.'),
+  saltmere: H(15000, { plank_oak: 30, bar_iron: 15 }, 500, 'Harbour cottage', 'A round window facing the boats, and salt on everything.'),
+  ironpeak: H(30000, { plank_willow: 30, bar_steel: 15 }, 1000, 'Hold chamber', 'Cut into the rock. It’s warm and dry, and very quiet.'),
+  gloomfen: H(54000, { plank_maple: 40, bar_steel: 25 }, 1800, 'Stilt house', 'It stands over the fen on six legs. You can hear the frogs.'),
+  emberfall: H(90000, { plank_yew: 30, bar_mithril: 20 }, 3000, 'Basalt house', 'Black stone. The lava keeps the floors warm, so you can go barefoot.'),
+  skyreach: H(135000, { plank_magic: 30, bar_mithril: 30 }, 4500, 'Monastery cell', 'A bed, a shelf and a very big window.'),
+  hollow: H(210000, { plank_elder: 30, bar_adamant: 20 }, 7000, 'Castle room', 'High ceilings, one draught and somebody else’s gloves.')
 };
 D.HOUSE_RENT_CAP = CAP;
 /* upgrades (owner, 21 Dec 2026, polish sweep decision 23: "House upgrades", "About 10-20M in all", "Small bonuses +

@@ -13,8 +13,8 @@ const pctChip = (v, n) => `<span class="arts-chip ${v > 0 ? 'up' : 'down'}">${v 
 const artChips = a => [a.dtype ? `<span class="arts-chip">${esc(D.DTYPES[a.dtype] ? D.DTYPES[a.dtype].name : a.dtype)} damage</span>` : '', a.bleed ? '<span class="arts-chip">Hits make it bleed</span>' : '', a.pin ? '<span class="arts-chip">Hits pin it</span>' : '',
   a.twice ? `<span class="arts-chip">Every ${a.twice}th attack hits twice</span>` : '', a.animals ? pctChip(a.animals, 'Damage to animals') : '', a.others ? pctChip(a.others, 'Damage to others') : '',
   a.acc ? pctChip(a.acc, 'Accuracy') : '', a.dmg ? pctChip(a.dmg, 'Damage') : '', a.dr ? pctChip(-a.dr, 'Damage taken').replace('down', 'up') : ''].join('');
-const artWhen = a => a.animals ? 'Good for hunting animals; weaker against everything else.' : a.bleed ? 'Good in long fights, where the bleeding adds up.'
-  : a.pin ? 'Good against creatures that hit hard: a pinned foe misses more.' : a.dr ? 'Good when fights are hurting you more than you would like.'
+const artWhen = a => a.animals ? 'Good for animals; weaker against everything else.' : a.bleed ? 'Good in long fights, where the bleeding adds up.'
+  : a.pin ? 'Good against creatures that hit hard: a pinned foe misses more.' : a.dr ? 'Good when fights are hurting you more than you’d like.'
   : a.twice ? 'Good for steady damage once you land most blows.' : a.dtype && !a.acc ? 'Use it on creatures weak to it; the foe card in a fight says which.'
   : a.acc > 0 && a.dmg > 0 ? 'Better at everything, with nothing to give up.' : a.acc > 0 ? 'Good when you miss a lot.' : a.dmg > 0 ? 'Good once you land most of your blows.' : '';
 /* ---------- the books ---------- */

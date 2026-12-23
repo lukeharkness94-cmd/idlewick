@@ -93,13 +93,13 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
   await p.mouse.click(700, 200);
   await p.waitForSelector('.modal.op-talk .story-line', { timeout: 8000 });
   assert.equal((await state(p)).beat, 'home');
-  assert.match(await p.locator('.op-talk .story-speaker-name').innerText(), /wren/i, 'Peg speaks in the conversation screen');
+  assert.match(await p.locator('.op-talk .story-speaker-name').innerText(), /Elder Peg/i, 'Peg speaks in the conversation screen');
   assert.equal(await p.evaluate(() => DQ.hushState().on), true, 'the conversation hushes the music');
   await checkScales(p, 'home');
   /* one screen (owner, 29 Nov 2026): Peg's lines together; no reply to pick (owner, 18 Dec 2026) */
   const lines = [await p.locator('.op-talk .story-line').innerText()];
   assert.equal(await p.locator('.op-talk .pick-confirm').count(), 0, 'there is no reply to pick');
-  assert.match(lines.join(' '), /town back on its feet.*next town opens.*whoever has the bells.*Kettle/is, 'the conversation gives the plain goal, then Peg puts the kettle on');
+  assert.match(lines.join(' '), /town back on its feet.*next town opens.*got our bell.*kettle/is, 'the conversation gives the plain goal, then Peg puts the kettle on');
   await p.locator('.op-talk [data-do="storynext"]').click();
   await p.waitForSelector('[data-op="begin"]'); await p.waitForTimeout(600);
   st = await state(p);

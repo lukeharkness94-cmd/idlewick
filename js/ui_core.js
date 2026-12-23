@@ -155,7 +155,7 @@ DQ.itemKind = id => { const it = D.ITEMS[id]; if (!it) return '';
   return { ammo: 'Ammunition', food: 'Food', tool: 'Tool', resource: 'Material', gem: 'Gem', junk: 'Junk', supply: 'Supply', drop: 'Drop', seed: 'Seed', crop: 'Crop', produce: 'Farm produce', container: 'Container', boat: 'Ship', potion: 'Boost', relic: 'Keepsake' }[it.type] || ''; };
 /* what a shop pays, in words: one coin, nothing, or a keepsake that is not for sale */
 DQ.worthText = id => { const it = D.ITEMS[id]; if (!it) return '';
-  if (DQ.sellable && !DQ.sellable(id)) return 'Worth keeping: it can’t be sold';
+  if (DQ.sellable && !DQ.sellable(id)) return 'Can’t be sold';
   return it.val > 0 ? `Worth ${fmt(it.val)} coin${it.val === 1 ? '' : 's'}` : 'Worth nothing to a shop'; };
 const reqLine = it => Object.entries(it.req || {}).map(([sk, l]) => { const ok = DQ.skillUnlocked(sk) && DQ.lvl(sk) >= l; return `<div class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${D.SK[sk].name} ${l}</div>`; }).join('');
 DQ.tips.item = id => {
@@ -429,7 +429,7 @@ UI.V.magic = () => {
 /* ---------- Combat page ---------- */
 UI.foodChips = () => {
   const foods = DQ.foods();
-  return foods.length ? foods.map(id => { const it = D.ITEMS[id]; return `<button class="chip" style="--c:${it.col}" data-do="eat" data-a="${id}" data-tip="item:${id}">${ico(it.ic)}${it.name} <b class="mono" data-b="count:${id}"></b><small class="mono">+${it.heal}</small></button>`; }).join('') : UI.emptyState('plate', 'A clean plate and a long day ahead.', 'No food. Cook fish, or buy bread from the shop.', 'row');
+  return foods.length ? foods.map(id => { const it = D.ITEMS[id]; return `<button class="chip" style="--c:${it.col}" data-do="eat" data-a="${id}" data-tip="item:${id}">${ico(it.ic)}${it.name} <b class="mono" data-b="count:${id}"></b><small class="mono">+${it.heal}</small></button>`; }).join('') : UI.emptyState('plate', 'An empty plate.', 'No food. Cook fish, or buy bread from the shop.', 'row');
 };
 /* One selected encounter for the whole combat page: the creature you are fighting, else the one you last chose,
    else the first ordinary creature here. The arena preview, the preparation brief and the start control all use it. */
@@ -458,7 +458,7 @@ UI.V.combat = () => {
     const t = D.TOWN[town], done = S().towns[town] && S().towns[town].boss, req = boss.boss.req, ok = DQ.combatLvl() >= req, next = D.TOWNS[t.idx + 1], on = f && f.id === boss.id;
     const big = document.documentElement.classList.contains('short') ? 128 : 192;
     bossCard = `<section class="panel bosscard fancy" style="--c:${boss.col}"><div class="bc-hero"><div class="avatar boss foe-guide" style="--c:${boss.col}" data-do="guide" data-a="${boss.id}" role="button" tabindex="0" aria-label="${esc(boss.name)}: open its field guide">${DQ.monSprite(boss, big, 'bob')}</div><h2>${esc(boss.name)}</h2>
-      <p>${next && !DQ.townUnlocked(next.id) ? `Beat it to open the road to <b>${next.name}</b>.` : next ? `The road to <b>${next.name}</b> is open. This one is for the town.` : 'The last one. After this, the kettle.'}</p>
+      <p>${next && !DQ.townUnlocked(next.id) ? `Beat it to open the road to <b>${next.name}</b>.` : next ? `The road to <b>${next.name}</b> is open. This one is for the town.` : 'This is the last one.'}</p>
       <span class="bc-req ${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} Combat ${req} <span class="mono">(you: ${DQ.combatLvl()})</span></span></div>
       ${UI.bossIntel(boss)}
       <div class="bc-acts">${UI.bossActs(boss)}<button class="btn ${ok ? 'primary' : ''} bc-btn" ${ok ? `data-do="act" data-a="fight" data-b="${boss.id}"` : 'disabled'}>${on ? 'Retreat' : ok ? 'Challenge' : `Combat ${req}`}</button></div><span class="progw"><i data-prog="fight:${boss.id}"></i></span></section>`;
@@ -513,7 +513,7 @@ UI.tile = (sk, i = 0) => {
 
 UI.renderLog = () => {
   const el = $('#loglist'); if (!el) return;
-  el.innerHTML = S().log.slice(0, 14).map(l => { const d = new Date(l.t); return `<li class="${esc(l.k || '')}"><time>${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</time><span>${esc(l.m)}</span></li>`; }).join('') || `<li class="log-empty">${UI.emptyState('inkpot', 'Nothing has happened yet. The quill is sharpened and bored.', 'Your adventures will be written here.', 'sm')}</li>`;
+  el.innerHTML = S().log.slice(0, 14).map(l => { const d = new Date(l.t); return `<li class="${esc(l.k || '')}"><time>${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</time><span>${esc(l.m)}</span></li>`; }).join('') || `<li class="log-empty">${UI.emptyState('inkpot', 'Nothing yet.', 'What you do gets written down here.', 'sm')}</li>`;
 };
 UI.chart = () => {
   /* the chart is drawn at its container's own width so its labels keep their size (a fixed 600-wide viewBox blew

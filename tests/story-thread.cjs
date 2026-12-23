@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
       out.twistThenClue = DQ.questThanks(w) === `${TW.witchs_bane.a.thanks} ${DQ.questClue(w)}` && /faceless crown/.test(DQ.questThanks(w));
       /* the Journal keeps the whole clue */
       DQ.claimQuest('witchs_bane'); const j = (S.journal || []).map(e => e.text || e.t || e[1] || '').join('\n');
-      out.journal = /Witch.s Bane/.test(j) && j.includes('Her hut had a letter sealed with a faceless crown. She wasn’t working alone.');
+      out.journal = /Witch.s Bane/.test(j) && j.includes('There was a letter in her hut, sealed with a faceless crown. She wasn’t doing this on her own.');
       /* Wynn points to the bells until the chapel story begins */
       out.pointer = /chapel bell/.test(DQ.questClue(D.QM.king_of_the_wood)); S.q.bl_silence = { s: 'active', p: [0, 0] }; out.pointerGone = DQ.questClue(D.QM.king_of_the_wood) === '';
       /* the ledger's buyer reaches Cold Edge */

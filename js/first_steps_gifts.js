@@ -10,9 +10,9 @@
 const Q = window.DQ, D = Q.data, UI = Q.ui || (Q.ui = {}), S = () => Q.S, { esc } = Q;
 D.FORK_GIFTS = {
   kitchen: { id: 'apron', art: 'mabels_apron', name: 'Mabel’s apron', giver: 'Mabel the Cook', skill: 'cooking', xp: .05, recipe: 'mabels_stew',
-    text: 'Cooking XP +5%', also: 'Mabel’s fish stew recipe', line: 'It has been washed so often the stripes are a rumour.' },
+    text: 'Cooking XP +5%', also: 'Mabel’s fish stew recipe', line: 'The stripes have nearly washed out. There’s a wooden spoon in the pocket.' },
   timber: { id: 'axe', art: 'wrens_hand_axe', name: 'Peg’s hand axe', giver: 'Elder Peg', skill: 'woodcutting', speed: .05,
-    text: 'Woodcutting 5% faster', line: 'Small, old and sharper than it has any right to be.' }
+    text: 'Woodcutting 5% faster', line: 'Small and old, with a new edge on it. Peg did it on the back step.' }
 };
 D.FORK_PRICE = 2500; D.FORK_TOWN = 'mossbarrow';
 const G = D.FORK_GIFTS, byId = Object.fromEntries(Object.values(G).map(g => [g.id, g]));

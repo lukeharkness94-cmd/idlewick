@@ -11,19 +11,19 @@ const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, fmt } = Q;
 
 /* ---------- the catalogue ---------- */
 const BASE_CUTS = [
-  ['sides', 'Short back and sides', 'Tidy at the sides, ambitious on top.'], ['short', 'Short', 'Out of the way and out of the soup.'],
-  ['tousled', 'Tousled', 'Like you have just woken up. You may have.'], ['long', 'Long', 'Down to the shoulders and into everything.'],
-  ['ponytail', 'Ponytail', 'Tied back for work.'], ['bun', 'Bun', 'Up, out of the way, and good for keeping a pencil.'], ['curly', 'Curly', 'Does what it likes.']];
+  ['sides', 'Short back and sides', 'Neat round the ears, with a bit left on top.'], ['short', 'Short', 'Out of your eyes and out of the soup.'],
+  ['tousled', 'Tousled', 'Rub it with a towel and leave it.'], ['long', 'Long', 'Down to your shoulders. Mind the gate.'],
+  ['ponytail', 'Ponytail', 'Tied back for work.'], ['bun', 'Bun', 'Up out of the way. You can keep a pencil in it.'], ['curly', 'Curly', 'Does what it likes.']];
 /* the town cuts, in map order: a few hundred coins in Withy Green rising to a few thousand at the Hollow Crown */
 const TOWN_CUTS = [
-  ['hathair', 'willowbrook', 'Hat hair', 300, 'Flattened by years under a straw hat. Now it stays that way.'],
-  ['crownbraid', 'mossbarrow', 'Crown braid', 500, 'One long plait pinned round the head. Market-day best.'],
-  ['pigtail', 'saltmere', 'Tarred pigtail', 800, 'A sailor’s queue, bound and tarred against the spray.'],
-  ['topknot', 'ironpeak', 'Miner’s topknot', 1200, 'Shaved at the sides and tied up on top, clear of the lamp.'],
-  ['fenlank', 'gloomfen', 'Fen fringe', 1700, 'Long, damp and over one eye. You see half the fen, the better half.'],
-  ['flamecrest', 'emberfall', 'Flame crest', 2300, 'Swept up like a fire. The tips really are singed.'],
-  ['tonsure', 'skyreach', 'Tonsure', 3000, 'Bald on top, level all round. Very restful.'],
-  ['kingswave', 'hollow', 'King’s wave', 4000, 'Parted and waved like the old king’s portraits.']];
+  ['hathair', 'willowbrook', 'Hat hair', 300, 'Flat on top and out at the sides, from years of straw hats.'],
+  ['crownbraid', 'mossbarrow', 'Crown braid', 500, 'One long plait pinned round your head, for market day.'],
+  ['pigtail', 'saltmere', 'Tarred pigtail', 800, 'Tied at the back and tarred, so the spray runs off.'],
+  ['topknot', 'ironpeak', 'Miner’s topknot', 1200, 'Shaved at the sides and tied up on top, out of the way of the lamp.'],
+  ['fenlank', 'gloomfen', 'Fen fringe', 1700, 'Long, damp and over one eye.'],
+  ['flamecrest', 'emberfall', 'Flame crest', 2300, 'Swept straight up. The tips really are singed.'],
+  ['tonsure', 'skyreach', 'Tonsure', 3000, 'Bald on top and level all round. Take a hat.'],
+  ['kingswave', 'hollow', 'King’s wave', 4000, 'Parted and waved, like the portraits in the palace.']];
 D.BARBER_CUTS = [...BASE_CUTS.map(([id, name, line]) => ({ id, name, line, town: null, price: 0 })), ...TOWN_CUTS.map(([id, town, name, price, line]) => ({ id, name, line, town, price }))];
 D.BARBER_CUT = Object.fromEntries(D.BARBER_CUTS.map(c => [c.id, c]));
 const BASE_DYES = ['Dark brown', 'Chestnut', 'Blond', 'Copper', 'Silver'];
@@ -34,10 +34,10 @@ D.HAIR_DYES = [...D.LOOKS.hair.map((col, i) => ({ id: 'hair' + i, name: BASE_DYE
 D.HAIR_DYE = Object.fromEntries(D.HAIR_DYES.map(d => [d.id, d]));
 /* each barber's one dry remark */
 D.BARBER_SAYS = {
-  willowbrook: 'Mostly I take hats off people. Then they put them back on.', mossbarrow: 'Sit still. It’s market day and I’ve had a cow in that chair.',
-  saltmere: 'I learned on rope. Rope doesn’t complain.', ironpeak: 'Lamps catch hair. Ask anyone here with eyebrows.',
-  gloomfen: 'It’ll be damp again by the time you’re home. Everything is.', emberfall: 'The singeing is free. I can’t stop it.',
-  skyreach: 'The monks come in once a month and say nothing. Lovely.', hollow: 'The old king sat in that chair. He didn’t tip either.' };
+  willowbrook: 'What’s it to be? I’ve only got the one bowl.', mossbarrow: 'Sit still. It’s market day and I’ve had a cow in that chair.',
+  saltmere: 'I learned on rope. You’ll be fine.', ironpeak: 'Tie it up or keep it short. A lamp went through mine.',
+  gloomfen: 'It’ll be damp again by the time you’re home.', emberfall: 'There’s no charge for the singeing.',
+  skyreach: 'I do forty monks on the first of the month, and then it’s very quiet.', hollow: 'The old King sat in that chair. He never tipped.' };
 
 /* ---------- the save ---------- */
 const TOWN_CUT_IDS = new Set(TOWN_CUTS.map(c => c[0])), TOWN_DYE_IDS = new Set(TOWN_DYES.map(d => d[0]));

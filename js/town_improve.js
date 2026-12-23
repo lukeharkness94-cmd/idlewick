@@ -34,12 +34,12 @@ D.TOWN_IMPROVE = {
     hollow: ['Relaid flagstones', 'Candle posts', 'Courtyard fountain', 'Royal banners', 'Market under the arches']
   },
   lines: {
-    paving: 'Fresh stone on the streets. The mud has to find somewhere else to be.',
-    lamps: 'More lamps along the streets, so nobody walks into anything after dark.',
-    well: 'Clean water in town, and somewhere to sit beside it.',
-    flowers: 'Something growing under every window. The neighbours start competing.',
-    banners: 'A banner on every house. The neighbours start competing.',
-    hall: 'A roof over the market, so trade goes on in the rain.'
+    paving: 'Fresh stone on the streets, and somewhere for the mud to run off.',
+    lamps: 'More lamps along the streets.',
+    well: 'Clean water in the middle of town, and somewhere to sit beside it.',
+    flowers: 'Something growing under every window.',
+    banners: 'A banner on every house.',
+    hall: 'A roof over the market, so it carries on in the rain.'
   },
   /* where the fountain or well and the market's roof stand in each town's scene: [centre x, base] and [left x, base,
      width, goods], on ground the plan leaves empty or over the stalls already there (goods: a trestle and crates go under

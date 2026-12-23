@@ -11,18 +11,18 @@ makeRecipe('wren_supper','Peg’s travelling supper',8,{bread:2,shrimp:2},'watch
 makeRecipe('mabel_scraps','Mabel’s feed from kitchen scraps',5,{burnt:2,crop_potato:1},'feed','Mabel’s thanks for clearing the granary');
 const configs = {
   wren_field_notes: {
-    reward:'wren_supper', text:'Peg needs a reliable chart. Decide what evidence to bring with your survey.',
+    reward:'wren_supper', text:'Peg wants a chart she can rely on. Survey the village, then choose what to check it against.',
     routes:{
-      field:{name:'Check the pond for yourself',text:'Survey Withy Green and catch five shrimp. Peg compares your field observations with her old map.',obj:[{ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Withy Green'}, {ev:'catch',key:'shrimp',n:5,label:'Check the pond by catching 5 shrimp'}]},
-      runes:{name:'Trace the old markings',text:'Survey Withy Green and make a batch of runes to compare their symbols with the map.',obj:[{ev:'craft',key:'rune',n:1,label:'Make one batch of runes'}, {ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Withy Green'}]}
+      field:{name:'Check the pond for yourself',text:'Survey Withy Green and catch five shrimp, to show where the pond is now. Peg’s old map has it under Mabel’s kitchen.',obj:[{ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Withy Green'}, {ev:'catch',key:'shrimp',n:5,label:'Check the pond by catching 5 shrimp'}]},
+      runes:{name:'Trace the old markings',text:'Survey Withy Green and make a batch of runes. You can then read the marks somebody left round the edge of Peg’s map.',obj:[{ev:'craft',key:'rune',n:1,label:'Make one batch of runes'}, {ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Withy Green'}]}
     }
   },
   wb_granary: {
     /* a town's closing quest (js/quest_story.js): cosy work either way, no fight */
-    reward:'mabel_scraps', text:'Mabel wants the granary used again and the crew fed. Choose your approach.',
+    reward:'mabel_scraps', text:'Mabel wants everybody fed in the granary. Choose how you’ll get it ready.',
     routes:{
-      clear:{name:'Mend, then feed',text:'Finish a restoration in Withy Green and cook five shrimp. The crew sit down in a village that looks cared for.',obj:[{ev:'restored',key:'willowbrook',n:1,label:'Finish a restoration in Withy Green'},{ev:'cook',key:'shrimp',n:5,label:'Cook 5 shrimp for the crew’s supper'}]},
-      mend:{name:'Patch the grain bins',text:'Bring five logs for the damaged bins and cook five shrimp. The repairs close the gaps the rats were using.',obj:[{ev:'deliver',key:'log_normal',n:5,label:'Bring 5 logs to patch the grain bins'},{ev:'cook',key:'shrimp',n:5,label:'Cook 5 shrimp for the crew’s supper'}]}
+      clear:{name:'Mend, then feed',text:'Finish a restoration in Withy Green and cook five shrimp. The people who did the mending come for supper.',obj:[{ev:'restored',key:'willowbrook',n:1,label:'Finish a restoration in Withy Green'},{ev:'cook',key:'shrimp',n:5,label:'Cook 5 shrimp for the crew’s supper'}]},
+      mend:{name:'Patch the grain bins',text:'Bring five logs to patch the grain bins and cook five shrimp. The rats were getting in through the gaps.',obj:[{ev:'deliver',key:'log_normal',n:5,label:'Bring 5 logs to patch the grain bins'},{ev:'cook',key:'shrimp',n:5,label:'Cook 5 shrimp for the crew’s supper'}]}
     }
   }
 };

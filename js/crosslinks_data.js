@@ -13,15 +13,15 @@ potion('trap_blend','Trail scent blend','paw','#b6a66c','trapCare',.8,'Field tra
 potion('calming_draught','Calming draught','bottle','#90bfa5','bondTraining',1.25,'Companion training gives 25% more bond XP for 20 minutes');
 potion('field_ward','Field ward','shield','#a4a8d4','specialGuard',.9,'Boss and tower specials deal 10% less damage for 20 minutes');
 potion('trail_ration','Packed fish supper','food','#c59a65','sailingCargo',1.25,'25% chance of an extra cargo stack from voyages, for 20 minutes');
-recipe('craft_runes','magic',1,{ore_copper:2,log_normal:2},{rune:16},{xp:6,tab:'Runes',name:'Copper rune batch',note:'Inscribe copper over a charcoal fire. Mine copper and cut ordinary timber; no purchased runes or Crafting unlock is needed.'});
-recipe('quartz_runes','magic',10,{ore_quartz:3,log_normal:4},{rune:40},{xp:24,tab:'Runes',name:'Quartz rune batch',note:'Quartz holds more magic than copper, producing a larger batch from each inscription.'});
+recipe('craft_runes','magic',1,{ore_copper:2,log_normal:2},{rune:16},{xp:6,tab:'Runes',name:'Copper rune batch',note:'Inscribe copper over a charcoal fire. It takes copper ore and ordinary logs, with no bought runes and no Crafting level.'});
+recipe('quartz_runes','magic',10,{ore_quartz:3,log_normal:4},{rune:40},{xp:24,tab:'Runes',name:'Quartz rune batch',note:'Quartz holds more magic than copper, so each go makes more runes.'});
 /* arcane runes are made only in Magic, where they are spent (owner, 13 Dec 2026: "Fix all three"); Enchanting's
    workings turn two of a common gem into one of the next, the gems its ranks ask for, and spend Magic's runes */
-recipe('inscribe_runes','enchanting',25,{gem_sapphire:2,ore_quartz:2,rune:10},{gem_emerald:1},{xp:90,tab:'Gems',study:'rune_patterns',name:'Quartz emerald',note:'Two sapphires go in. One emerald comes out. Nobody asks where the blue went.'});
+recipe('inscribe_runes','enchanting',25,{gem_sapphire:2,ore_quartz:2,rune:10},{gem_emerald:1},{xp:90,tab:'Gems',study:'rune_patterns',name:'Quartz emerald',note:'Two sapphires go in and one emerald comes out.'});
 recipe('cook_feed','cooking',1,{crop_potato:2,crop_onion:1},{feed:12},{xp:18});
 recipe('cook_grain_feed','cooking',15,{crop_wheat:2},{feed:12},{xp:30});
 /* bread baked from your own wheat (owner, 29 Nov 2026: "why can't I MAKE bread?"; it went into 21 recipes and could only be bought) */
-recipe('cook_bread','cooking',8,{crop_wheat:2},{bread:3},{xp:20,note:'A plain loaf from your own wheat. Bread goes into lures, bait, surveys and more.'});
+recipe('cook_bread','cooking',8,{crop_wheat:2},{bread:3},{xp:20,note:'A plain loaf from your own wheat. Bread also goes into lures, bait and surveys.'});
 recipe('craft_survey_frame','carpentry',5,{log_birch:6,string:2,bar_bronze:1},{survey_frame:1},{once:true,note:'Kept for good. Surveys finish 25% faster.'});
 recipe('craft_training_frame','carpentry',22,{log_ash:6,string:4,bar_iron:2},{training_frame:1},{once:true,note:'Kept for good. Companion training gives 20% more bond XP.'});
 recipe('craft_irrigation','carpentry',35,{log_cedar:8,bar_steel:3,string:2},{irrigation_frame:1},{once:true,note:'Kept for good. Each plot can keep a planting plan: pick its next crop from the plot’s plan icon.'});
@@ -32,7 +32,7 @@ recipe('brew_calming','herbalism',25,{crop_goldleaf:2,milk:1},{calming_draught:2
 recipe('brew_field_ward','herbalism',35,{crop_sunbloom:2,ore_quartz:1},{field_ward:2},{xp:95});
 recipe('cook_packed_supper','cooking',20,{herring:2,crop_potato:2,milk:1},{trail_ration:2},{xp:80});
 // Stronger known-material fieldwork already exists; this is an alternative precision-trap assembly.
-recipe('fit_precision_trap','crafting',35,{log_gloomwood:1,bar_steel:4,string:4},{precision_trap:4},{name:'Precision trap fitting batch',facility:'workshop_jig',note:'Four traps from one piece of specialist timber. Use the fitting jig or your home’s tool rack; the ordinary precision recipe remains available.'});
+recipe('fit_precision_trap','crafting',35,{log_gloomwood:1,bar_steel:4,string:4},{precision_trap:4},{name:'Precision trap fitting batch',facility:'workshop_jig',note:'Four traps from one piece of specialist timber. You need the fitting jig or your home’s tool rack. The ordinary precision recipe still works.'});
 D.SURVEYS=D.TOWNS.map((t,i)=>{
  const id='chart_'+t.id,lvl=[1,8,15,25,35,45,55,65][i],material=['ore_quartz','log_ash','ore_silver','log_cedar','log_gloomwood','ore_obsidian','ore_skyglass','ore_voidstone'][i];
  item(id,t.name+' field chart','map',t.col||'#b6a579','tool');
@@ -48,8 +48,8 @@ for(const [id,base,town,chart,lvl]of [['reed_inlet','gull_rock','saltmere','char
 }
 recipe('cook_curators_picnic','cooking',20,{sardine:2,crop_onion:1,milk:1},{trail_ration:3},{lead:'museum',name:'Curator’s picnic',note:'Optional alternative: finish any museum wing OR survey three regions.'});
 recipe('cook_tower_provisions','cooking',30,{salmon:2,crop_potato:1},{trail_ration:3},{lead:'tower',name:'Lighthouse provisions',note:'Optional alternative: clear Saltmere tower floor 3 OR complete the coastal survey.'});
-recipe('craft_route_supplies','crafting',15,{log_birch:2,string:1},{wooden_trap:2},{lead:'plans',name:'Birch traps',note:'Birch is light, so one go makes two. Fieldwork goes through them.'});
-recipe('guild_rune_batch','enchanting',99,{gem_ruby:2,ore_moonstone:1,rune:40},{gem_diamond:1},{tab:'Gems',lead:'guild',name:'Guild diamond',note:'The guild’s own working: two rubies and a moonstone, pressed clear.'});
+recipe('craft_route_supplies','crafting',15,{log_birch:2,string:1},{wooden_trap:2},{lead:'plans',name:'Birch traps',note:'Birch is light, so one go makes two. Fieldwork uses them up.'});
+recipe('guild_rune_batch','enchanting',99,{gem_ruby:2,ore_moonstone:1,rune:40},{gem_diamond:1},{tab:'Gems',lead:'guild',name:'Guild diamond',note:'Two rubies and a moonstone, pressed into one clear diamond.'});
 })();
 
 (() => {

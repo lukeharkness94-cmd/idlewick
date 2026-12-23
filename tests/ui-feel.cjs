@@ -132,7 +132,7 @@ const fresh = async (b, opts = {}) => {
       return out;
     });
     for (const k of ['bank', 'pack', 'quests', 'ach', 'journal', 'activity']) { assert.ok(empty[k] && empty[k].art, `${k}: a pixel picture`); assert.ok(empty[k].line.length > 12, `${k}: a one-liner`); }
-    assert.equal(empty.bank.line, 'Even the spiders moved out.');
+    assert.equal(empty.bank.line, 'There’s a spider in the corner. That’s all.');
     assert.equal(empty.questsText, false, 'no "undefined" on an empty quest tab');
     const art = await p.evaluate(() => DQ.EMPTY_ART.map(k => { const d = document.createElement('div'); d.innerHTML = DQ.emptyArt(k, 72); const i = d.querySelector('img'); return [k, +i.width, +i.height]; }));
     for (const [k, w, h] of art) assert.ok(w === 72 && h === 72, `${k} is drawn at a whole-number scale (3 x 24)`);

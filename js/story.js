@@ -54,11 +54,11 @@ function draw(){
  const waiting=!!s.choices?.length&&!chosen&&!legacyDecision;
  const lead=frames[0]?.speaker||'Narrator',said=frames.map(f=>({who:f.speaker||lead,text:text(f.text)}));
  if(s.choices?.length){
-  if(legacyDecision)said.push({who:lead,text:'This chapter was completed before its decision was recorded. Your earned progress and rewards are preserved.'});
+  if(legacyDecision)said.push({who:lead,text:'You finished this chapter before the game kept a note of the choice. Your rewards are safe.'});
   else if(c)said.push({who:s.type==='quest'?D.QM[s.source].giver:lead,text:text(c.response||c.text)});
   else if(s.ask)said.push({who:lead,text:s.ask});
  }
- const choices=waiting?(UI.pickConfirm?UI.pickConfirm({key:'story:'+s.id,act:'storychoose',a:s.id,confirm:'Decide',label:'Your decision',cls:'story-pc',opts:s.choices.map(c=>({id:c.id,label:c.label,sub:text(c.effect)||'Remembered in the story; nothing else changes',disabled:!!missing(c),why:missing(c)}))}):s.choices.map(c=>`<button class="story-choice btn" data-do="storychoose" data-a="${s.id}" data-b="${c.id}" ${missing(c)?'disabled':''}><b>${esc(c.label)}</b><small>${esc(missing(c)||text(c.effect)||'This choice will be remembered.')}</small></button>`).join('')):'';
+ const choices=waiting?(UI.pickConfirm?UI.pickConfirm({key:'story:'+s.id,act:'storychoose',a:s.id,confirm:'Decide',label:'Your decision',cls:'story-pc',opts:s.choices.map(c=>({id:c.id,label:c.label,sub:text(c.effect)||'Only the story remembers this',disabled:!!missing(c),why:missing(c)}))}):s.choices.map(c=>`<button class="story-choice btn" data-do="storychoose" data-a="${s.id}" data-b="${c.id}" ${missing(c)?'disabled':''}><b>${esc(c.label)}</b><small>${esc(missing(c)||text(c.effect)||'The story remembers this.')}</small></button>`).join('')):'';
  const root=active.modal.querySelector('.m-body');
  // Keep the stage and portrait mounted: a decision changes only the dialogue and controls.
  if(!root.querySelector('.story-conversation'))root.innerHTML=`<section class="story-scene story-conversation story-one" data-scene="${s.id}"><div class="story-speaker"><span class="story-location">${esc(D.TOWN[s.town].name)}</span><span class="story-talker"></span></div><div class="story-dialogue"><div class="story-copy"><span class="k story-speaker-name"></span><div class="story-line" role="button" tabindex="0" data-do="storyadvance"></div><div class="story-response"></div><div class="story-options"></div></div></div><div class="story-controls"></div></section>`;
@@ -114,7 +114,7 @@ Q.on('project',id=>{if(S().projects[id]){const s=Object.values(defs).find(s=>s.p
 for(const [id,d]of Object.entries(D.DISCOVERIES).filter(([,d])=>d.choices))defs['discovery_'+id]={id:'discovery_'+id,title:d.name,town:d.place,type:'discovery',source:id,eligible:()=>Q.discovered(id),frames:()=>[{speaker:'Narrator',shot:'wide',text:d.text}],choices:d.choices.map(c=>({...c,effect:c.needItem?`Uses one ${D.ITEMS[c.needItem].name}. ${c.label}`:c.need?`Uses ${c.need} cooked meals. ${c.label}`:c.label}))};
 const discovery0=UI.openDiscovery;
 UI.openDiscovery=id=>defs['discovery_'+id]?Q.openStory('discovery_'+id):discovery0(id);
-for(const q of D.QUESTS.filter(q=>q.choices))defs['decision_'+q.id]={id:'decision_'+q.id,title:q.name,town:q.town,type:'quest',source:q.id,choiceKey:q.id,eligible:()=>['ready','done'].includes(Q.questState(q)),frames:()=>[{speaker:q.giver,shot:'wide',text:q.blurb}],choices:q.choices.map(c=>({...c,get effect(){return c.gives&&Q.questChoiceSub?Q.questChoiceSub(q,c):'Changes the story and its later acknowledgement.';}}))};
+for(const q of D.QUESTS.filter(q=>q.choices))defs['decision_'+q.id]={id:'decision_'+q.id,title:q.name,town:q.town,type:'quest',source:q.id,choiceKey:q.id,eligible:()=>['ready','done'].includes(Q.questState(q)),frames:()=>[{speaker:q.giver,shot:'wide',text:q.blurb}],choices:q.choices.map(c=>({...c,get effect(){return c.gives&&Q.questChoiceSub?Q.questChoiceSub(q,c):'Changes the story and what people say later.';}}))};
 UI.openQuestChoice=id=>{const q=D.QM[id];if(!q)return;UI.questTab='active';UI.tab.questSelected=id;Q.go('quests');};
 const quests0=UI.V.quests;
 UI.V.quests=()=>{const h=quests0(),q=D.QM[UI.tab.questSelected];if(!q||!q.choices||Q.questState(q)!=='ready'||Q.choiceOf(q.id)||h.includes('quest-reveal'))return h;/* pick, then confirm (owner, 11 Dec 2026; js/pick_confirm.js): the hand-in waits for the confirm button */const options=`<section class="inline-decision"><b>Choose how this chapter ends</b>${UI.pickConfirm?UI.pickConfirm({key:'qend:'+q.id,act:'qclaim',a:q.id,confirm:'Hand in',label:'Choose how this chapter ends',note:Q.questChoiceNote?Q.questChoiceNote(q):'',opts:Q.questChoiceOpts(q)}):q.choices.map(c=>`<button class="btn" data-do="qclaim" data-a="${q.id}" data-b="${c.id}"><b>${esc(c.label)}</b><small>${esc(c.text)}</small></button>`).join('')}</section>`;return h.replace('<div class="quest-actions">','<div class="quest-actions">'+options);};
@@ -124,15 +124,15 @@ Q.journeyNext=(id=S().journey||'boss')=>{
  if(id==='boss'&&!S().towns.willowbrook.boss&&S().town==='willowbrook'&&S().q.first_steps?.s==='done'){
   const step=(title,detail,action,a,b)=>({title,detail,action,a,b});
   const gob=D.QM.goblin_menace,mabel=D.QM.hungry_cook;
-  if(Q.questState(gob)==='new')return step('Speak to Sergeant Orrin','The east farms need help. Accept his patrol before fighting so your victories count.','qstart',gob.id);
-  if(Q.questState(gob)==='ready')return step('Report to Sergeant Orrin','The patrol is complete. Hear what he learned about the hill fort and claim your reward.','qclaim',gob.id);
-  if(Q.questState(mabel)==='new')return step('Help Mabel prepare supper','Cook for the raided families, and keep spare meals for your own journey.','qstart',mabel.id);
-  if(Q.questState(mabel)==='ready')return step('Bring supper to Mabel','The kitchen is ready. Collect her thanks and your reward.','qclaim',mabel.id);
+  if(Q.questState(gob)==='new')return step('Speak to Sergeant Orrin','Accept his patrol before you fight, so your goblins count.','qstart',gob.id);
+  if(Q.questState(gob)==='ready')return step('Report to Sergeant Orrin','The six are done. Hear what he knows about the hill fort and collect your reward.','qclaim',gob.id);
+  if(Q.questState(mabel)==='new')return step('Help Mabel prepare supper','Cook for the families that were raided, and keep some for yourself.','qstart',mabel.id);
+  if(Q.questState(mabel)==='ready')return step('Bring supper to Mabel','Your reward is ready.','qclaim',mabel.id);
   if(Q.questState(mabel)==='active'){
-   if(!Q.have('raw_shrimp'))return step('Catch shrimp for Mabel','Your first serving was for the road. Catch more shrimp to finish Mabel’s request.','journeytask','fish','shrimp');
-   return step('Cook Mabel’s supper','Eight successful shrimp meals complete her request. Keep spare meals for the patrol.','journeytask','recipe','cook_shrimp');
+   if(!Q.have('raw_shrimp'))return step('Catch shrimp for Mabel','You kept your first serving for the road. Catch more shrimp for Mabel.','journeytask','fish','shrimp');
+   return step('Cook Mabel’s supper','She needs eight. Keep some for the patrol as well.','journeytask','recipe','cook_shrimp');
   }
-  if(Q.questState(gob)==='active'&&Q.combatLvl()>=5&&Q.foods().reduce((n,k)=>n+Q.have(k)*D.ITEMS[k].heal,0)>=Q.maxHp())return step('Patrol the east farms','Track goblins for Orrin. Their orders may explain what Grubnash is planning.','huntquest','goblin');
+  if(Q.questState(gob)==='active'&&Q.combatLvl()>=5&&Q.foods().reduce((n,k)=>n+Q.have(k)*D.ITEMS[k].heal,0)>=Q.maxHp())return step('Patrol the east farms','Fight goblins for Orrin. One of them may be carrying orders from Grubnash.','huntquest','goblin');
  }
  return next0(id);
 };

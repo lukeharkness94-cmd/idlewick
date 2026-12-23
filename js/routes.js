@@ -197,7 +197,7 @@ DQ.tips.item = id => {
   const p = DQ.purposeOf(id), src = DQ.sourcesOf(id);
   const line = p && !h.includes(esc(p)) ? `<div class="item-purpose">${esc(p)}</div>` : '';
   const add = src.length ? `<div class="tt-k">How to get it</div><ul class="tt-list">${src.map(x => `<li class="${x.ok ? 'ok' : ''}"><span class="tt-pic">${x.pic}</span><span class="tt-l">${esc(x.text)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span></li>`).join('')}</ul>` : '';
-  const withLine = line ? h.replace('<div class="dim">Worth', line + '<div class="dim">Worth') : h;
+  const withLine = line ? h.replace(/<div class="dim">(?=Worth|Can’t be sold)/, m => line + m) : h;
   return add ? withLine.replace(/<\/div>\s*$/, add + '</div>') : withLine;
 };
 })();

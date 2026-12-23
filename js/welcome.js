@@ -35,7 +35,7 @@
     const top = activities.filter(a => a.label !== 'Town and other progress').sort((a, b) => total(b.xp) - total(a.xp))[0];
     const item = top && Object.entries(top.items).sort((a, b) => b[1] - a[1])[0];
     const lv = top && Object.entries(top.levels).find(([, l]) => l.to > l.from);
-    const did = top ? `Kept at ${esc(top.label.charAt(0).toLowerCase() + top.label.slice(1))}${item && D.ITEMS[item[0]] ? `: ${fmt(item[1])} ${esc(Q.countName ? Q.countName(item[1], D.ITEMS[item[0]].name.toLowerCase()) : D.ITEMS[item[0]].name.toLowerCase())}` : ''}${lv ? `, and ${esc(D.SK[lv[0]].name)} went from ${lv[1].from} to ${lv[1].to}` : ''}.` : 'Nothing much got done, which is its own kind of holiday.';
+    const did = top ? `Kept at ${esc(top.label.charAt(0).toLowerCase() + top.label.slice(1))}${item && D.ITEMS[item[0]] ? `: ${fmt(item[1])} ${esc(Q.countName ? Q.countName(item[1], D.ITEMS[item[0]].name.toLowerCase()) : D.ITEMS[item[0]].name.toLowerCase())}` : ''}${lv ? `, and ${esc(D.SK[lv[0]].name)} went from ${lv[1].from} to ${lv[1].to}` : ''}.` : 'Didn’t get much done. Had a sit down.';
     const pet = Q.S.pets && Q.S.pets.active && D.PET[Q.S.pets.active], keeper = pet ? `${esc(pet.name)} kept the fire company the whole time.` : 'The fire was still in when I got back.';
     return `<p class="wb-diary"><span>${when} in ${esc(tn)}${weather}.</span> ${did} ${keeper}</p>`;
   }

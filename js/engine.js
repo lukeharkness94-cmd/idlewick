@@ -367,7 +367,7 @@ DQ.startAct = (kind, id, o = {}) => {
   if (kind === 'recipe') {
     const r = D.RECIPES[id]; if(!r)return bad('Unknown recipe');const gate=DQ.recipeGate&&DQ.recipeGate(r);if(gate)return bad(gate);if (!DQ.skillUnlocked(r.skill)) return bad(`${D.SK[r.skill].name} is not unlocked yet`);
     if (!DQ.recipeLvlOk(r)) return bad(`Needs ${D.SK[r.skill].name} ${r.lvl}`);
-    if (DQ.recipeUsable && !DQ.recipeUsable(r)) return bad('You have not found this recipe');
+    if (DQ.recipeUsable && !DQ.recipeUsable(r)) return bad('You haven’t found this recipe');
     const discovery=DQ.recipeDiscovery(r);if(discovery)return bad(discovery.reason);
     if (!DQ.canMake(r) && !(o.queued && (restocked = recipeRestock(r)))) return bad('You are missing materials');
   } else if (kind === 'alch') {
@@ -732,9 +732,9 @@ function combatRound() {
   }
   const dtype = ps.dtype || W.dtype; f.lastEl = dtype; /* a combat art can change the damage type (combat_arts.js) */
   /* Hollow King changes form */
-  if (m.id === 'hollowking') { const ph = f.hp > mhp * 2 / 3 ? 0 : f.hp > mhp / 3 ? 1 : 2; if (ph !== f.phase) { f.phase = ph; if (!DQ.sim.on) DQ.log(`The Hollow King changes form! Now weak to ${D.HOLLOW_PHASES[ph].weak.join(' and ')}.`, 'bad'); } }
+  if (m.id === 'hollowking') { const ph = f.hp > mhp * 2 / 3 ? 0 : f.hp > mhp / 3 ? 1 : 2; if (ph !== f.phase) { f.phase = ph; if (!DQ.sim.on) DQ.log(`The Hollow King changes! He’s now weak to ${D.HOLLOW_PHASES[ph].weak.join(' and ')}.`, 'bad'); } }
   let dealt = 0, tag = '';
-  if (f.frozen && dtype !== 'fire') { f.frozen = 0; DQ.splat('you', 'Frozen', 'miss', 0); if (!DQ.sim.on) DQ.log('You are frozen solid and lose your attack.', 'bad'); }
+  if (f.frozen && dtype !== 'fire') { f.frozen = 0; DQ.splat('you', 'Frozen', 'miss', 0); if (!DQ.sim.on) DQ.log('You’re frozen and lose your attack.', 'bad'); }
   else {
     f.frozen = 0;
     const wr = DQ.weakOf(m, f), grounded = m.id === 'zephyrion' && f.pinned > 0;
@@ -972,7 +972,7 @@ function kill(m) {
       const t = S().towns[m.town] || (S().towns[m.town] = { visited: true, boss: false }); t.boss = true; const next = D.TOWNS[D.TOWN[m.town].idx + 1];
       if (next && !S().towns[next.id]) S().towns[next.id] = { visited: false, boss: false };
       DQ.sfx('boss');
-      DQ.notify({ kind: 'boss', key: 'boss:' + m.id, icon: 'skull', art: { kind: 'creature', id: m.id }, col: '#f3d58a', title: `${m.boss.short} is defeated`, text: (next ? `The road to ${next.name} is open.` : 'The valley is safe. For now.') + (D.BOSS_VOICES && D.BOSS_VOICES[m.id] ? ` ${D.BOSS_VOICES[m.id][0]}: “${D.BOSS_VOICES[m.id][1]}”` : ''), action: next ? { label: 'Open the map', fn: () => DQ.go('map') } : null, sound: false, burst: true, ttl: 15000 });
+      DQ.notify({ kind: 'boss', key: 'boss:' + m.id, icon: 'skull', art: { kind: 'creature', id: m.id }, col: '#f3d58a', title: `${m.boss.short} is defeated`, text: (next ? `The road to ${next.name} is open.` : 'That’s all eight roads open.') + (D.BOSS_VOICES && D.BOSS_VOICES[m.id] ? ` ${D.BOSS_VOICES[m.id][0]}: “${D.BOSS_VOICES[m.id][1]}”` : ''), action: next ? { label: 'Open the map', fn: () => DQ.go('map') } : null, sound: false, burst: true, ttl: 15000 });
       DQ.log(`${m.name} falls. ${next ? 'The road to ' + next.name + ' opens.' : ''}`, 'quest');
       DQ.achDirty = true; DQ.fxDirty(); DQ.emit('travelunlock');
       /* a first victory ends the fight: no instant rematch at whatever health is left (repeat fights for loot continue) */
@@ -1032,7 +1032,7 @@ function complete() {
 
 /* ---------- Travel ---------- */
 DQ.travel = id => {
-  if (!DQ.townUnlocked(id)) { const t = D.TOWN[id], prev = t && D.TOWNS[t.idx - 1], boss = prev && D.MON[prev.boss]; return DQ.toast(boss ? `That road is not open yet. Beat ${boss.boss.short} or finish restoring ${prev.name}.` : 'That road is not open yet.', true); }
+  if (!DQ.townUnlocked(id)) { const t = D.TOWN[id], prev = t && D.TOWNS[t.idx - 1], boss = prev && D.MON[prev.boss]; return DQ.toast(boss ? `That road isn’t open yet. Beat ${boss.boss.short} or finish restoring ${prev.name}.` : 'That road isn’t open yet.', true); }
   if (S().town === id) return DQ.toast('You are already here');
   const from = S().town; DQ.stopAct(true); S().town = id; S().towns[id].visited = true;
   DQ.sfx('travel'); DQ.log(`You travel to ${D.TOWN[id].name}.`); DQ.musicMode(id); DQ.achDirty = true; announceQuests(); DQ.emit('travel', from, id);
@@ -1063,14 +1063,14 @@ DQ.buy = (id, qty = 1) => {
 };
 /* Keepsakes (adventure relics and anything marked keepsake) belong to a story and can never be sold, from any screen. */
 DQ.sellable = id => { const it = D.ITEMS[id]; return !!it && it.type !== 'relic' && !it.keepsake; };
-DQ.KEEPSAKE_NOTE = 'Keepsake, part of an adventure.';
+DQ.KEEPSAKE_NOTE = 'A keepsake from a quest.';
 DQ.sell = (id, qty, from, bulk = false) => {
   const it = D.ITEMS[id], store = from === 'pack' ? S().inv : from === 'bank' ? S().bank : null;
   if (!it || !Number.isFinite(qty) || qty <= 0) return;
   if (!DQ.sellable(id)) { if (DQ.toast) DQ.toast(`${it.name} is a keepsake and cannot be sold`, true); return; }
   qty = Math.min(Math.floor(qty), store ? store[id] || 0 : DQ.have(id));
   if (!qty) return;
-  if (DQ.wardedSale?.(id,qty,from,bulk)) { DQ.toast('A ward inscription keeps this piece out of bulk sales. Sell it on its own.',true); return; }
+  if (DQ.wardedSale?.(id,qty,from,bulk)) { DQ.toast('A ward inscription keeps this out of bulk sales. Sell it on its own.',true); return; }
   if (store) { DQ.moveInscriptions?.(id,from,null,qty); store[id] -= qty; if (!store[id]) delete store[id]; DQ.invDirty = true; }
   else DQ.take(id, qty);
   const coins = DQ.sellPrice(id) * qty;

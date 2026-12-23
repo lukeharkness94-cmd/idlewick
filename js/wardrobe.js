@@ -14,30 +14,30 @@ const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, fmt } = Q;
 
 /* ---------- the catalogue: [id, kind, town, name, price, sleeve colour (tunics), line] in map order ---------- */
 const PIECES = [
-  ['straw', 'hat', 'willowbrook', 'Straw hat', 200, 'Keeps the sun off and the hens guessing.'],
-  ['smock', 'tunic', 'willowbrook', 'Farmhand’s smock', 250, 'Loose linen, with room for a second breakfast.'],
-  ['homespun', 'cloak', 'willowbrook', 'Homespun cloak', 300, 'Village wool. The hood is for rain and for hiding.'],
-  ['flatcap', 'hat', 'mossbarrow', 'Market cap', 350, 'Worn at the angle of someone who knows the price of turnips.'],
-  ['waistcoat', 'tunic', 'mossbarrow', 'Market waistcoat', 450, 'Brass buttons and a watch chain. There was never a watch.'],
-  ['patchwork', 'cloak', 'mossbarrow', 'Patchwork cloak', 550, 'Mended in every colour the market had that week.'],
-  ['souwester', 'hat', 'saltmere', 'Sou’wester', 550, 'Yellow, so the boats can find you in the fog.'],
-  ['gansey', 'tunic', 'saltmere', 'Fisher’s gansey', 700, 'Every family knits its own pattern. This one is nobody’s yet.'],
-  ['oilskin', 'cloak', 'saltmere', 'Oilskin cloak', 850, 'Waxed until the sea gives up and slides off.'],
-  ['furhood', 'hat', 'ironpeak', 'Fur-lined hood', 800, 'For a mountain that is cold on purpose.'],
-  ['jerkin', 'tunic', 'ironpeak', 'Miner’s jerkin', 1000, 'Pockets for candle ends, chalk and interesting rocks.'],
-  ['bearskin', 'cloak', 'ironpeak', 'Bearskin cloak', 1200, 'The bear had no further use for it. Probably.'],
-  ['reedcone', 'hat', 'gloomfen', 'Reed hat', 1100, 'Sheds the drizzle. The fen has a lot of drizzle.'],
-  ['marsh', 'tunic', 'gloomfen', 'Marsh tunic', 1400, 'Moss-dyed, which saves time. It goes that colour anyway.'],
-  ['reedcloak', 'cloak', 'gloomfen', 'Reed cloak', 1650, 'A thatched roof you can walk about in.'],
-  ['emberscarf', 'hat', 'emberfall', 'Ember headscarf', 1500, 'Keeps the sparks out of your hair. Mostly.'],
-  ['apron', 'tunic', 'emberfall', 'Smith’s apron', 1900, 'Scorched in the right places. Nobody asks about the others.'],
-  ['ashcloth', 'cloak', 'emberfall', 'Ashcloth cloak', 2250, 'Grey outside, glowing inside. Like most smiths.'],
-  ['pilgrim', 'hat', 'skyreach', 'Pilgrim’s hat', 2000, 'The shell says you walked here. So do your feet.'],
-  ['monk', 'tunic', 'skyreach', 'Monk’s robe', 2500, 'Saffron, roomy, and very hard to run in.'],
-  ['mountain', 'cloak', 'skyreach', 'Mountain cloak', 3000, 'White as the snow, so the snow doesn’t notice you.'],
-  ['courthat', 'hat', 'hollow', 'Old court hat', 2700, 'The plume has seen better kings.'],
-  ['doublet', 'tunic', 'hollow', 'Courtier’s doublet', 3400, 'Slashed to show the gold. The moths did the rest.'],
-  ['royal', 'cloak', 'hollow', 'Faded royal cloak', 4000, 'Ermine, velvet and three hundred years of dust.']];
+  ['straw', 'hat', 'willowbrook', 'Straw hat', 200, 'Straw, with a wide brim. The goat has had a bit of the back.'],
+  ['smock', 'tunic', 'willowbrook', 'Farmhand’s smock', 250, 'Loose linen with deep pockets.'],
+  ['homespun', 'cloak', 'willowbrook', 'Homespun cloak', 300, 'Village wool, with a proper hood.'],
+  ['flatcap', 'hat', 'mossbarrow', 'Market cap', 350, 'Tweed. You wear it slightly to the left.'],
+  ['waistcoat', 'tunic', 'mossbarrow', 'Market waistcoat', 450, 'Brass buttons and a watch chain, with no watch on it.'],
+  ['patchwork', 'cloak', 'mossbarrow', 'Patchwork cloak', 550, 'It’s been mended in every colour the market had.'],
+  ['souwester', 'hat', 'saltmere', 'Sou’wester', 550, 'Yellow, so that the boats can find you in fog.'],
+  ['gansey', 'tunic', 'saltmere', 'Fisher’s gansey', 700, 'Navy wool, knitted so tight it stands up by itself.'],
+  ['oilskin', 'cloak', 'saltmere', 'Oilskin cloak', 850, 'Waxed. Water runs off it, and so do cats.'],
+  ['furhood', 'hat', 'ironpeak', 'Fur-lined hood', 800, 'Rabbit fur, with flaps that tie under the chin.'],
+  ['jerkin', 'tunic', 'ironpeak', 'Miner’s jerkin', 1000, 'It has nine pockets. There’s a candle end in one of them.'],
+  ['bearskin', 'cloak', 'ironpeak', 'Bearskin cloak', 1200, 'Very warm and very heavy. It’s best on somebody tall.'],
+  ['reedcone', 'hat', 'gloomfen', 'Reed hat', 1100, 'Woven reed. The rain runs off the back.'],
+  ['marsh', 'tunic', 'gloomfen', 'Marsh tunic', 1400, 'Dyed with moss. Anything you wear here goes that colour in the end.'],
+  ['reedcloak', 'cloak', 'gloomfen', 'Reed cloak', 1650, 'Bundled reeds, like a roof. You can hear yourself coming.'],
+  ['emberscarf', 'hat', 'emberfall', 'Ember headscarf', 1500, 'Red cotton, tied at the back to keep sparks out of your hair.'],
+  ['apron', 'tunic', 'emberfall', 'Smith’s apron', 1900, 'Thick leather, scorched all down the front.'],
+  ['ashcloth', 'cloak', 'emberfall', 'Ashcloth cloak', 2250, 'Grey on the outside. The lining glows a bit.'],
+  ['pilgrim', 'hat', 'skyreach', 'Pilgrim’s hat', 2000, 'Wide felt, with a scallop shell sewn on. It means you walked here.'],
+  ['monk', 'tunic', 'skyreach', 'Monk’s robe', 2500, 'Saffron cotton, and yards of it. Hold it up on the stairs.'],
+  ['mountain', 'cloak', 'skyreach', 'Mountain cloak', 3000, 'White wool, lined. People will lose you in the snow.'],
+  ['courthat', 'hat', 'hollow', 'Old court hat', 2700, 'Black velvet with a long plume. The plume’s been bent.'],
+  ['doublet', 'tunic', 'hollow', 'Courtier’s doublet', 3400, 'Slashed sleeves with gold underneath. Some of the slashes are moth.'],
+  ['royal', 'cloak', 'hollow', 'Faded royal cloak', 4000, 'Ermine and red velvet, three hundred years old. Shake it outside.']];
 /* the tunics' sleeve colours (the work rig and the fight stage draw the arms): the drawing's own cloth */
 const SLEEVE = { smock: '#c8b48a', waistcoat: '#e4dcc4', gansey: '#2e3e6a', jerkin: '#76767c', marsh: '#4a5a34', apron: '#4a4a50', monk: '#c8762a', doublet: '#3e5a6e' };
 D.WARDROBE = PIECES.map(([id, kind, town, name, price, line]) => ({ id, kind, town, name, price, line, sleeve: SLEEVE[id] || null }));
@@ -45,10 +45,10 @@ D.WARDROBE_PIECE = Object.fromEntries(D.WARDROBE.map(p => [p.id, p]));
 D.WARDROBE_KINDS = [['hat', 'Hats', 'Bareheaded'], ['tunic', 'Tunics', 'Your own tunic'], ['cloak', 'Cloaks', 'No cloak']];
 /* each tailor's one dry remark */
 D.TAILOR_SAYS = {
-  willowbrook: 'Arms up. No, the other way. There.', mossbarrow: 'Everything here was the height of fashion once. Here, anyway.',
-  saltmere: 'If it isn’t waterproof, it’s a towel.', ironpeak: 'Thick is warm. Thicker is warmer. That’s the whole trade.',
-  gloomfen: 'It’ll be damp by the time you’re home. Wear it damp.', emberfall: 'The singed ones are cheaper. They’re all singed.',
-  skyreach: 'The monks don’t haggle. Please don’t start.', hollow: 'This was the king’s tailor’s shop. He kept the good thread.' };
+  willowbrook: 'Arms up. Other way. Lovely.', mossbarrow: 'I made that one for a wedding, and he never came to fetch it.',
+  saltmere: 'If it isn’t waterproof I’m not selling it to you.', ironpeak: 'You want it thick. Everybody says they don’t, and then they come back.',
+  gloomfen: 'It’ll be damp by the time you’re home. Wear it damp, it stretches.', emberfall: 'The singed ones are cheaper. That’s most of them.',
+  skyreach: 'The monks don’t haggle, so I’ve got out of the habit.', hollow: 'This was the King’s tailor’s shop. I found the good thread behind the stove.' };
 
 /* ---------- the save ---------- */
 const KINDS = D.WARDROBE_KINDS.map(k => k[0]);

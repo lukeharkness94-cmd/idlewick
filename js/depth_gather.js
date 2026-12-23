@@ -80,9 +80,9 @@ if (UI.needTile) { const nt0 = UI.needTile; UI.needTile = (id, n, o = {}) => { c
   return h.replace('<span class="nt-art">', `<span class="nt-art"><i class="dp-gpip" aria-hidden="true">${fmt(k)}</i>`).replace(/aria-label="([^"]*)"/, (m, a) => `aria-label="${a}, ${esc(DQ.depthGradeText(id))}"`); }; }
 
 /* ================= Fishing: the bait each fish prefers ================= */
-addItem('cut_bait', { name: 'Cut bait', type: 'craft', ic: 'fish', col: '#d8806a', val: 1, desc: 'Minnow, chopped small. The gulls have opinions about it.' });
-addItem('bread_paste', { name: 'Bread paste', type: 'craft', ic: 'bread', col: '#e8d6a0', val: 1, desc: 'Bread worked into a ball with a little water. Carp adore it, for some reason.' });
-addItem('feather_fly', { name: 'Feathered fly', type: 'craft', ic: 'feather', col: '#c87a4a', val: 2, desc: 'A hook dressed in a twist of feather. Looks like lunch, from underneath.' });
+addItem('cut_bait', { name: 'Cut bait', type: 'craft', ic: 'fish', col: '#d8806a', val: 1, desc: 'Minnow, chopped small. Gulls will follow you.' });
+addItem('bread_paste', { name: 'Bread paste', type: 'craft', ic: 'bread', col: '#e8d6a0', val: 1, desc: 'Bread worked into a ball with a little water. Carp like it.' });
+addItem('feather_fly', { name: 'Feathered fly', type: 'craft', ic: 'feather', col: '#c87a4a', val: 2, desc: 'A hook with a twist of feather on it. From underneath it looks like a fly.' });
 addRecipe({ id: 'cook_cut_bait', skill: 'cooking', tab: 'Fishing bait', name: 'Cut bait', lvl: 4, xp: 6, t: 1800, in: { raw_minnow: 2 }, out: { cut_bait: 10 }, ev: 'cook' });
 addRecipe({ id: 'cook_bread_paste', skill: 'cooking', tab: 'Fishing bait', name: 'Bread paste', lvl: 3, xp: 9, t: 1800, in: { bread: 1 }, out: { bread_paste: 10 }, ev: 'cook' });
 addRecipe({ id: 'craft_feather_fly', skill: 'crafting', tab: 'Field supplies', name: 'Feathered fly', lvl: 12, xp: 12, t: 2200, in: { feather: 1, string: 1 }, out: { feather_fly: 10 }, ev: 'craft' });
@@ -110,7 +110,7 @@ const baitAfter = (key, made) => { if (!made || !key.startsWith('fish:')) return
   if (DQ.have(b) < 1) say(`You are out of ${lc(nm(b))}. Fishing on without bait.`, ''); };
 
 /* ================= Fishing: pots, set and collected later ================= */
-addItem('fish_pot', { name: 'Fish pot', type: 'craft', ic: 'basket', col: '#b8904a', val: 12, desc: 'A willow-work pot with a funnel at one end. Fish swim in and cannot work out the way back.' });
+addItem('fish_pot', { name: 'Fish pot', type: 'craft', ic: 'basket', col: '#b8904a', val: 12, desc: 'A willow pot with a funnel at one end. Fish swim in and can’t find the way back.' });
 USES.pots.fish_pot = 1;
 D.POT_SPOTS = ['shrimp', 'minnow', 'sardine', 'perch', 'herring', 'carp', 'bream', 'lobster'].filter(id => D.NODE && D.NODE['fish:' + id]);
 D.POT = { max: 3, cap: 6, every: 10 * MIN, xp: .5 };
@@ -127,14 +127,14 @@ DQ.potCollect = (i, lift) => atomic(() => { const z = Z(), p = z.pots[i]; if (!p
   say(lift ? `You lift the pot${n ? ` with ${n} ${lc(nm(node.item))}` : ''}.` : `${n} ${lc(nm(node.item))} from your pot.`, ''); return n || true; });
 
 /* ================= Woodcutting: coppice poles ================= */
-addItem('coppice_pole', { name: 'Coppice pole', type: 'resource', ic: 'log', col: '#a88a5a', val: 3, desc: 'A straight young pole off a coppiced stool. Bends before it breaks.' });
+addItem('coppice_pole', { name: 'Coppice pole', type: 'resource', ic: 'log', col: '#a88a5a', val: 3, desc: 'A straight young pole off a coppiced stump. It bends a long way.' });
 addRecipe({ id: 'craft_pole_pot', skill: 'crafting', tab: 'Field supplies', name: 'Fish pot', lvl: 30, xp: 30, t: 3000, in: { coppice_pole: 4, string: 2 }, out: { fish_pot: 1 }, ev: 'craft' });
 addRecipe({ id: 'craft_hazel_pot', skill: 'crafting', tab: 'Field supplies', name: 'Hazel fish pot', lvl: 26, xp: 26, t: 3200, in: { log_hazel: 3, string: 2 }, out: { fish_pot: 1 }, ev: 'craft' });
 addRecipe({ id: 'craft_pole_trap', skill: 'crafting', tab: 'Field supplies', name: 'Pole-frame traps', lvl: 33, xp: 18, t: 2600, in: { coppice_pole: 3, string: 1 }, out: { wooden_trap: 2 }, ev: 'craft' });
 
 /* ================= Woodcutting 80 and Mining 80: an ancient tree and a deep shaft ================= */
-addItem('heir_ring_slab', { name: 'Ancient ring slab', type: 'curio', ic: 'log', col: '#c8945a', val: 900, rare: true, desc: 'A slice off the ancient tree. You counted the rings to four hundred and gave up.' });
-addItem('heir_deep_lamp', { name: 'Lamp from the deep', type: 'curio', ic: 'gem', col: '#e8b84a', val: 900, rare: true, desc: 'Found burning at the bottom of the shaft. Nobody will say who lit it.' });
+addItem('heir_ring_slab', { name: 'Ancient ring slab', type: 'curio', ic: 'log', col: '#c8945a', val: 900, rare: true, desc: 'A slice off the ancient tree. You got to four hundred rings and lost count.' });
+addItem('heir_deep_lamp', { name: 'Lamp from the deep', type: 'curio', ic: 'gem', col: '#e8b84a', val: 900, rare: true, desc: 'It was burning at the bottom of the shaft when you got there.' });
 const LONG = {
   woodcutting: { kind: 'wood', sys: 'ancient', heir: 'heir_ring_slab', by: ['resin', 'sap'], what: n => `Ancient ${lc(n.name).replace(/ tree$/, '')}`, verb: 'fell', unit: 'swings' },
   mining: { kind: 'mine', sys: 'shaft', heir: 'heir_deep_lamp', by: ['ore_dust'], what: n => `Deep ${lc(n.name).replace(/ (rock|ore|deposit|vein)$/, '')} shaft`, verb: 'break through', unit: 'swings' } };
@@ -162,13 +162,13 @@ const notoAdd = (town, k) => { if (!town) return; const z = Z(); z.noto[town] = 
 if (DQ.successChance) { const sc0 = DQ.successChance; DQ.successChance = (kind, n) => { const p = sc0(kind, n); return kind === 'thieve' && n && sys('thieving', 'notoriety') ? Math.max(.2, p - D.NOTO.per * DQ.notoOf(n.town)) : p; }; }
 /* a caught lift: notoriety */
 const thieveAfter = (key, made) => { const id = key.slice(7), n = D.NODE['thieve:' + id]; if (!n) return;
-  if (!made) { if (sys('thieving', 'notoriety') && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on)) { const was = DQ.notoOf(n.town); notoAdd(n.town, 1); if (was < 6 && DQ.notoOf(n.town) >= 6) say(`They are putting up posters of you in ${D.TOWN[n.town].name}.`, 'bad'); } return; } };
+  if (!made) { if (sys('thieving', 'notoriety') && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on)) { const was = DQ.notoOf(n.town); notoAdd(n.town, 1); if (was < 6 && DQ.notoOf(n.town) >= 6) say(`There are posters of you up in ${D.TOWN[n.town].name}.`, 'bad'); } return; } };
 
 /* ================= Farming: cross-breeding and livestock lines ================= */
 const HYB = [
-  { id: 'butterspud', name: 'Butterspud', a: 'potato', b: 'pumpkin', col: '#e0a83a', lvl: 53, secs: 450, yld: [3, 6], pxp: 85, hxp: 140, sell: 75, desc: 'A potato that wanted to be a pumpkin. Tastes of both, and butter.' },
-  { id: 'rosehead', name: 'Rosehead cabbage', a: 'cabbage', b: 'strawberry', col: '#d86a8a', lvl: 57, secs: 480, yld: [3, 5], pxp: 95, hxp: 150, sell: 90, desc: 'A pink cabbage that smells faintly of strawberries. The slugs are baffled.' },
-  { id: 'honeyberry', name: 'Honeyberry', a: 'strawberry', b: 'goldleaf', col: '#f0b030', lvl: 61, secs: 510, yld: [3, 6], pxp: 100, hxp: 165, sell: 110, desc: 'Golden berries that taste of honey. The bees think they are theirs.' }];
+  { id: 'butterspud', name: 'Butterspud', a: 'potato', b: 'pumpkin', col: '#e0a83a', lvl: 53, secs: 450, yld: [3, 6], pxp: 85, hxp: 140, sell: 75, desc: 'A potato that’s orange inside. It tastes of pumpkin, and already of butter.' },
+  { id: 'rosehead', name: 'Rosehead cabbage', a: 'cabbage', b: 'strawberry', col: '#d86a8a', lvl: 57, secs: 480, yld: [3, 5], pxp: 95, hxp: 150, sell: 90, desc: 'A pink cabbage that smells of strawberries. The slugs leave it alone.' },
+  { id: 'honeyberry', name: 'Honeyberry', a: 'strawberry', b: 'goldleaf', col: '#f0b030', lvl: 61, secs: 510, yld: [3, 6], pxp: 100, hxp: 165, sell: 110, desc: 'Golden berries that taste of honey. Bees sit on them.' }];
 D.HYBRIDS = HYB;
 for (const h of HYB) { if (D.CROP && D.CROP[h.id]) continue;
   const c = { id: h.id, name: h.name, col: h.col, lvl: h.lvl, secs: h.secs * 4, yld: h.yld, pxp: h.pxp * 6, hxp: h.hxp * 6, hybrid: [h.a, h.b] };
@@ -274,7 +274,7 @@ const notoHtml = key => { if (!sys('thieving', 'notoriety') || !key || !key.star
   return `<span class="dp-chip dp-noto ${v >= 6 ? 'hot' : v >= .5 ? 'on' : ''}" data-dpk="noto" data-tip="text:${esc(tip)}">${pic('wanted')}${pips(Math.ceil(v / 2))}</span>`; };
 /* Farming: what can cross, as one quiet chip */
 const crossHtml = () => { if (!sys('farming', 'cross')) return ''; const known = HYB.filter(h => DQ.itemDiscovered ? DQ.itemDiscovered('seed_' + h.id) : DQ.have('seed_' + h.id));
-  const tip = `Two different crops in neighbouring plots can cross: harvest one when the other is at least half grown. ${known.length ? `Found: ${known.map(h => `${h.name} (${D.CROP[h.a].name} × ${D.CROP[h.b].name})`).join(', ')}. ` : ''}${HYB.length - known.length ? `${HYB.length - known.length} still to find.` : 'You have found them all.'}`;
+  const tip = `Two different crops in neighbouring plots can cross: harvest one when the other is at least half grown. ${known.length ? `Found: ${known.map(h => `${h.name} (${D.CROP[h.a].name} × ${D.CROP[h.b].name})`).join(', ')}. ` : ''}${HYB.length - known.length ? `${HYB.length - known.length} still to find.` : 'You’ve found all three.'}`;
   return `<span class="dp-chip dp-cross" data-dpk="cross" data-tip="text:${esc(tip)}">${pic('cross')}<b>${known.length}/${HYB.length}</b></span>`; };
 /* everything above goes into the skill's band (js/depth.js UI.depthBlock): choices beside the method, the rest in its row */
 if (UI.depthBlock) { const b0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {}) => { let h = b0(sk, key, o); if (!S() || (DQ.skillUnlocked && !DQ.skillUnlocked(sk))) return h;

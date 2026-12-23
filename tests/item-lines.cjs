@@ -36,7 +36,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       return { bad, worth, meat, lure, charm, cmp, cut, sword, flav: D.ITEMS.barnacle_cutlass.flavour, swordFlav: D.ITEMS.bronze_sword.flavour, fx: D.ITEMS.barnacle_cutlass.unique.name, n: Object.keys(D.ITEMS).length };
     });
     for (const [k, list] of Object.entries(r.bad)) assert.deepEqual(list, [], `${k}: ${list.slice(0, 12).join(', ')}`);
-    assert.equal(r.worth.one, 'Worth 1 coin'); assert.equal(r.worth.none, 'Worth nothing to a shop'); assert.match(r.worth.keep, /can’t be sold/);
+    assert.equal(r.worth.one, 'Worth 1 coin'); assert.equal(r.worth.none, 'Worth nothing to a shop'); assert.equal(r.worth.keep, 'Can’t be sold');
     assert.equal(r.meat, 'Raw meat'); assert.equal(r.lure, 'Hunting lure');
     assert.match(r.charm, /While worn: Woodcutting \d+% faster/, 'a charm says what it does');
     assert.doesNotMatch(r.cmp, /<table|Higher total stats/, 'a charm has no empty stat table or verdict');

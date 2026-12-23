@@ -26,8 +26,8 @@ UI.teaser = o => `<section class="panel locked-page teaser fancy" style="--c:${o
   <div class="tz-prog"><div class="tz-row"><span>Hero level <b class="mono" data-b="adv"></b> / ${o.adv}</span></div><span class="bar"><i style="width:${Math.min(100, DQ.totalXp() / Math.max(1, D.advReq(o.adv)) * 100).toFixed(1)}%"></i></span>${heroEta(o.adv) ? `<small class="dim">${heroEta(o.adv)}</small>` : ''}</div>
   <div class="quick"><button class="btn primary" data-do="go" data-a="overview">${ico('arrow')}See what to do next</button></div></section>`;
 const TEASERS = {
-  house: () => ({ ic: 'house', title: 'Your own house', adv: D.HOUSE.adv, col: '#d8a64a', blurb: `Buy ${D.HOUSE.where} and make it yours.`, bullets: ['Build rooms and fit them out with logs, bars and coins', 'Fittings give permanent bonuses: more XP, faster crops, health regeneration', 'A storage chest adds backpack slots, and trophies show off your boss kills'] }),
-  hirelings: () => ({ ic: 'users', title: 'Workers', adv: D.HIRE.adv, col: '#8fc7ff', blurb: 'Hire people who work for you, even while you are away.', bullets: ['Fishers, woodcutters, miners and farmhands', 'They level up as they work and send you their haul', 'Look after them and they work harder. Ignore them and they sulk'] })
+  house: () => ({ ic: 'house', title: 'Your own house', adv: D.HOUSE.adv, col: '#d8a64a', blurb: `Buy ${D.HOUSE.where} and make it yours.`, bullets: ['Build rooms and fit them out with logs, bars and coins', 'Fittings give permanent bonuses: more XP, faster crops, health regeneration', 'A storage chest adds backpack slots, and the trophy room shows your boss kills'] }),
+  hirelings: () => ({ ic: 'users', title: 'Workers', adv: D.HIRE.adv, col: '#8fc7ff', blurb: 'Hire people who work for you, even while you are away.', bullets: ['Fishers, woodcutters, miners and farmhands', 'They level up as they work and send you what they gather', 'Look after them and they work harder. If you don’t, they sulk'] })
 };
 ['house', 'hirelings'].forEach(k => {
   const orig = UI.V[k], need = () => k === 'house' ? D.HOUSE.adv : D.HIRE.adv;
@@ -35,7 +35,7 @@ const TEASERS = {
 });
 /* planning (pace, stop rules, the queue) arrives at Hero level D.PLAN_ADV (8) */
 const origPlan = UI.planHtml;
-UI.planHtml = () => DQ.planUnlocked() ? origPlan() : (UI.levelStopHtml(DQ.act) || '') + UI.teaser({ ic: 'clock', title: 'Advanced task planning', adv: D.PLAN_ADV, col: '#8fc7ff', blurb: 'Tell your hero how to work, and what to do next.', bullets: ['Pace: careful, steady or pushing hard', 'Stop rules: for 30 minutes, until 200 done, until the next level', 'A queue, so the next task starts by itself, even while you are away'] });
+UI.planHtml = () => DQ.planUnlocked() ? origPlan() : (UI.levelStopHtml(DQ.act) || '') + UI.teaser({ ic: 'clock', title: 'Advanced task planning', adv: D.PLAN_ADV, col: '#8fc7ff', blurb: 'Set how your hero works and what comes next.', bullets: ['Pace: careful, steady or pushing hard', 'Stop rules: for 30 minutes, until 200 done, until the next level', 'A queue, so the next task starts by itself, even while you are away'] });
 
 const prev = UI.render;
 UI.render = fresh => {
@@ -206,7 +206,7 @@ const arrow = d => d > 0 ? '\u25B2' : d < 0 ? '\u25BC' : '=';
 UI.compareHtml = id => {
   const c = DQ.compareItem(id); if (!c) return '';
   if (c.same) return `<div class="cmp"><span class="k">Currently equipped, ${esc(DQ.SLOT_NAMES[c.slot])}</span></div>`;
-  if (c.tool) return c.better ? `<div class="cmp"><span class="k">Compared with ${c.cur ? esc(c.cur.name) : 'no tool'}</span>${c.rows.map(r => `<div class="cmprow up"><span>${r.n}</span><b class="mono">${r.a}% \u2192 ${r.b}%</b><em>\u25B2 ${sg(r.d)}%</em></div>`).join('')}</div>` : `<div class="cmp"><span class="k">You already own a better or equal tool</span></div>`;
+  if (c.tool) return c.better ? `<div class="cmp"><span class="k">Compared with ${c.cur ? esc(c.cur.name) : 'no tool'}</span>${c.rows.map(r => `<div class="cmprow up"><span>${r.n}</span><b class="mono">${r.a}% \u2192 ${r.b}%</b><em>\u25B2 ${sg(r.d)}%</em></div>`).join('')}</div>` : `<div class="cmp"><span class="k">You already own one as good or better</span></div>`;
   const combat = c.rows.filter(r => r.key && r.d !== 0);
   /* a charm has no combat stats: no verdict, no empty table (its one line says what it does) */
   if (!c.itemRows.length) return `<div class="cmp slot-comparison"><div class="k">${esc(DQ.SLOT_NAMES[c.slot])}, equipped ${c.cur ? esc(c.cur.name) : 'nothing'}</div></div>`;
@@ -306,7 +306,7 @@ UI.render = fresh => { prevSel(fresh); if (!['character', 'bank'].includes(UI.vi
 
 /* ---------- Playtest report ---------- */
 const copyText = async text => { try { await navigator.clipboard.writeText(text); return true; } catch (e) { const t = $('#reptext'); if (t) { t.select(); try { return document.execCommand('copy'); } catch (x) {} } return false; } };
-UI.playtestPanel = () => `<section class="panel"><div class="phead"><h2>Playtest</h2><small>For testers</small></div><div class="stack"><p class="sm dim">Testing for a few days? This makes a short summary of how you played: time, levels, what you used and where it felt slow. Send it to the person running the test.</p><div class="btnrow"><button class="btn primary" data-do="report">${ico('book')}Copy playtest report</button></div></div></section>`;
+UI.playtestPanel = () => `<section class="panel"><div class="phead"><h2>Playtest</h2><small>For testers</small></div><div class="stack"><p class="sm dim">This makes a short summary of how you’ve played: time, levels, what you used and where it was slow. Send it to whoever’s running the test.</p><div class="btnrow"><button class="btn primary" data-do="report">${ico('book')}Copy playtest report</button></div></div></section>`;
 Object.assign(UI.DO, {
   report: () => {
     const text = DQ.playtestReport();

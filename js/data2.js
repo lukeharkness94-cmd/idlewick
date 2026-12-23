@@ -28,23 +28,23 @@ D.PET = Object.fromEntries(D.PETS.map(p => [p.id, p]));
    NO animals the same in either"): the pets that were ordinary animals became small folk of fable, ids and bonuses
    unchanged. One line of lore each, shown on the ranch. */
 const LORE = {
-  biscuit: 'A hearth brownie who tidies the woodpile at night and brings back whatever you dropped, plus one more for luck. Paid in biscuits.',
-  toast: 'A harvest sprite that wakes before the cockerel and warms the furrows. Gets crumbs everywhere.',
-  bubbles: 'A brook nixie no bigger than a teacup. Knows where every fish in the pool is hiding and tells you, eventually.',
-  acorn: 'A dryad who grew out of a fallen acorn and has opinions about which trees you cut. Keeps the birds’ nests safe.',
-  nugget: 'A pebble golem that hums when it is near a seam. Mostly it hums at gravel.',
-  whiskers: 'A pocket shade that lives in your coat and steps into other people’s. Smudge by name, smudge by nature.',
-  quill: 'An inkling: a blot of ink that got up off the page. Reads over your shoulder and corrects your spelling.',
-  pudding: 'A custard slime who tastes every pot and has never once let a dish burn. Wobbles when pleased.',
-  gobbo: 'A goblin whelp who followed you home from the Thicket and will not say why.',
-  tusky: 'A bramble imp that grew on the Boar King’s back and rode him into every charge. Now it rides you.',
-  bill: 'A sea sprite in a captain’s hat three sizes too big, salvaged from Barnacle’s wreck. Finds coins in the sand.',
-  frostling: 'A troll pup from Frostmaw’s cave. Cold to the touch and warm to everyone else.',
-  bogwisp: 'A marsh light that decided to follow you instead of the other way round.',
-  wyrmling: 'A baby wyrm that thinks it is a lap dog. It is not. It is on fire.',
-  stormchick: 'A roc hatchling already the size of a goose and still growing.',
-  hollowling: 'A shade in a paper crown who copies whatever you do, but quieter.',
-  cinder: 'A fire sprite from the forge that sleeps in the coals and sneezes sparks.'
+  biscuit: 'A brownie who tidies the woodpile at night and brings back things you’ve dropped. You pay it in biscuits.',
+  toast: 'A harvest sprite. It gets up before the cockerel and warms the soil, and leaves crumbs.',
+  bubbles: 'A brook nixie about as big as a teacup. It knows where the fish are and will tell you if you wait.',
+  acorn: 'A dryad that grew out of an acorn. It’ll point at the tree you should cut, and it checks for nests first.',
+  nugget: 'A pebble golem that hums when it’s near a seam. It also hums at gravel.',
+  whiskers: 'A small shade that lives in your coat pocket and goes through other people’s.',
+  quill: 'An ink blot that got up off the page. It reads over your shoulder and underlines things.',
+  pudding: 'A custard slime that tastes everything you cook. It wobbles when it’s done.',
+  gobbo: 'A goblin whelp that followed you home from the Thicket. It has brought its own spoon.',
+  tusky: 'A bramble imp that used to ride on the Boar King’s back. It rides on yours now.',
+  bill: 'A sea sprite in Captain Barnacle’s second-best hat. It finds coins in the sand.',
+  frostling: 'A troll pup from Frostmaw’s cave. It’s cold to the touch and likes to sit on feet.',
+  bogwisp: 'A marsh light that follows you about. It’s supposed to be the other way round.',
+  wyrmling: 'A baby wyrm that thinks it’s a lap dog. Wear an apron.',
+  stormchick: 'A roc chick. It’s as big as a goose already and it’s five weeks old.',
+  hollowling: 'A shade in a paper crown that copies whatever you do, a moment later.',
+  cinder: 'A fire sprite that sleeps in the forge and sneezes sparks.'
 };
 for (const [id, l] of Object.entries(LORE)) if (D.PET[id]) D.PET[id].lore = l;
 D.PET_LEVELS = [0, 10, 30, 70, 150];   // minutes together to reach each bond level
@@ -56,22 +56,22 @@ D.PET_LEVELS = [0, 10, 30, 70, 150];   // minutes together to reach each bond le
 D.HOUSE = { price: 2500, adv: 14, where: 'a cottage on the hill above Withy Green' };
 const F = (id, name, ic, fx, label, costs) => ({ id, name, ic, fx, label, costs });
 D.ROOMS = [
-  { id: 'parlour', name: 'Parlour', price: 0, blurb: 'Where you put your feet up after a long day.', furn: [
+  { id: 'parlour', name: 'Parlour', price: 0, blurb: 'A fireplace, two chairs and somewhere to put your boots.', furn: [
     F('fireplace', 'Fireplace', 'fire', { regen: [.3, .6, 1] }, v => `+${v * 100}% health regeneration`, [{ coins: 200, log_normal: 25 }, { coins: 1200, log_willow: 30, bar_iron: 10 }, { coins: 8600, log_yew: 40 }]),
     F('bookshelf', 'Bookshelf', 'book', { xpAll: [.02, .04, .07] }, v => `+${Math.round(v * 100)}% XP to every skill`, [{ coins: 800, log_oak: 20 }, { coins: 2950, log_maple: 30, cloth: 5 }, { coins: 17200, log_magic: 30, gem_ruby: 2 }]),
     F('rug', 'Rug', 'hide', { coin: [.03, .06, .1] }, v => `+${Math.round(v * 100)}% coins found`, [{ coins: 300, cowhide: 10 }, { coins: 1500, wool: 20 }, { coins: 10800, cloth: 30, gem_emerald: 1 }]),
   ] },
-  { id: 'kitchen', name: 'Kitchen', price: 4000, blurb: 'A proper range, and somewhere to keep the good cheese.', furn: [
+  { id: 'kitchen', name: 'Kitchen', price: 4000, blurb: 'A proper range, with a cold shelf for the cheese.', furn: [
     F('range', 'Iron range', 'cooking', { burn: [.05, .1, .18] }, v => `${Math.round(v * 100)}% less burnt food`, [{ coins: 500, bar_bronze: 10 }, { coins: 1950, bar_iron: 20 }, { coins: 12900, bar_steel: 30 }]),
     F('larder', 'Larder', 'food', { heal: [.1, .2, .3] }, v => `Food heals ${Math.round(v * 100)}% more`, [{ coins: 600, log_normal: 30 }, { coins: 2450, log_willow: 30, bar_iron: 10 }, { coins: 15100, log_yew: 30 }]),
     F('spicerack', 'Spice rack', 'crop', { xp_cooking: [.05, .1, .15] }, v => `+${Math.round(v * 100)}% Cooking XP`, [{ coins: 400, crop_onion: 20 }, { coins: 1950, crop_goldleaf: 10 }, { coins: 12900, crop_sunbloom: 20 }]),
   ] },
-  { id: 'bedroom', name: 'Bedroom', price: 7000, blurb: 'A good night’s sleep and somewhere to stash your things.', furn: [
+  { id: 'bedroom', name: 'Bedroom', price: 7000, blurb: 'A bed, and a chest for your things.', furn: [
     F('bed', 'Bed', 'heart', { regen: [.5, 1, 2] }, v => `+${v * 100}% health regeneration`, [{ coins: 1000, log_oak: 20, wool: 10 }, { coins: 3950, log_maple: 30, cloth: 10 }, { coins: 21500, log_magic: 30, cloth: 30 }]),
     F('chest', 'Storage chest', 'bag', { pack: [4, 8, 12] }, v => `+${v} backpack slots`, [{ coins: 1500, log_oak: 30, bar_bronze: 10 }, { coins: 5900, log_willow: 40, bar_steel: 10 }, { coins: 25800, log_yew: 40, bar_adamant: 10 }]),
     F('wardrobe', 'Armour stand', 'shield', { dr: [.02, .04, .06] }, v => `${Math.round(v * 100)}% less damage taken`, [{ coins: 2000, log_oak: 30 }, { coins: 7400, cloth: 15, bar_iron: 20 }, { coins: 30100, bar_rune: 3, cloth: 30 }]),
   ] },
-  { id: 'workshop', name: 'Workshop', price: 12000, blurb: 'Benches, an anvil and a rack for every tool.', furn: [
+  { id: 'workshop', name: 'Workshop', price: 12000, blurb: 'Benches, an anvil and a rack for the tools.', furn: [
     F('workbench', 'Workbench', 'crafting', { speed_crafting: [.05, .1, .15] }, v => `Crafting ${Math.round(v * 100)}% faster`, [{ coins: 2000, log_oak: 40 }, { coins: 7400, log_maple: 40, bar_steel: 10 }, { coins: 34400, log_magic: 40, bar_adamant: 10 }]),
     F('anvil', 'Home anvil', 'smithing', { speed_smithing: [.05, .1, .15] }, v => `Smithing ${Math.round(v * 100)}% faster`, [{ coins: 2500, bar_iron: 20 }, { coins: 8850, bar_steel: 30 }, { coins: 38700, bar_steel: 40 }]),
     F('toolrack', 'Tool rack', 'hammer', { gather: [.03, .06, .1] }, v => `Gathering ${Math.round(v * 100)}% faster`, [{ coins: 3000, log_oak: 30, bar_iron: 10 }, { coins: 9850, log_maple: 30, bar_steel: 20 }, { coins: 43000, log_yew: 40, bar_rune: 3 }]),
@@ -81,12 +81,12 @@ D.ROOMS = [
     F('trough', 'Feeding trough', 'pouch', { animal: [.1, .2, .3] }, v => `Animals produce ${Math.round(v * 100)}% faster`, [{ coins: 1000, log_normal: 40 }, { coins: 3950, log_willow: 40, bar_iron: 10 }, { coins: 21500, log_yew: 40, bar_steel: 20 }]),
     F('planter', 'Raised beds', 'crop', { plots: [1, 2, 3] }, v => `+${v} farm plot${v > 1 ? 's' : ''}`, [{ coins: 2000, log_oak: 30 }, { coins: 7400, log_maple: 40 }, { coins: 34400, log_magic: 40 }]),
   ] },
-  { id: 'quarters', name: 'Servants’ quarters', price: 20000, blurb: 'Room and board for the people who work for you.', furn: [
+  { id: 'quarters', name: 'Servants’ quarters', price: 20000, blurb: 'Beds and meals for the people who work for you.', furn: [
     F('cot', 'Bunk beds', 'users', { workers: [1, 2, 3] }, v => `+${v} worker bed${v > 1 ? 's' : ''}`, [{ coins: 3000, log_oak: 30, wool: 10 }, { coins: 9850, log_maple: 40, cloth: 15 }, { coins: 43000, log_magic: 40, cloth: 30 }]),
     F('noticeboard', 'Job board', 'scroll', { wspeed: [.1, .2, .3] }, v => `Workers work ${Math.round(v * 100)}% faster`, [{ coins: 2500, log_oak: 20 }, { coins: 8850, log_maple: 30 }, { coins: 38700, log_yew: 40 }]),
     F('strongbox', 'Strongbox', 'coin', { wage: [.15, .3, .45] }, v => `Wages ${Math.round(v * 100)}% cheaper`, [{ coins: 3000, bar_iron: 15 }, { coins: 9850, bar_steel: 25 }, { coins: 43000, bar_adamant: 20 }]),
   ] },
-  { id: 'trophy', name: 'Trophy room', price: 40000, blurb: 'Show visitors what you have beaten. Visitors may not want to see.', furn: [
+  { id: 'trophy', name: 'Trophy room', price: 40000, blurb: 'Somewhere to hang the things you’ve beaten.', furn: [
     F('mounts', 'Boss mounts', 'skull', { trophy: [.01, .015, .02] }, v => `+${(v * 100).toFixed(1)}% damage per boss defeated`, [{ coins: 5000, boar_tusk: 10 }, { coins: 14750, troll_bone: 20 }, { coins: 64700, wyrm_scale: 1 }]),
     F('display', 'Display case', 'gem', { coin: [.03, .06, .1] }, v => `+${Math.round(v * 100)}% coins found`, [{ coins: 5000, gem_sapphire: 3 }, { coins: 14750, gem_ruby: 3 }, { coins: 64700, gem_diamond: 3 }]),
     F('banner', 'Hall banners', 'flag', { xpAll: [.02, .04, .06] }, v => `+${Math.round(v * 100)}% XP to every skill`, [{ coins: 4000, cloth: 10 }, { coins: 12300, cloth: 25, gem_emerald: 2 }, { coins: 51800, cloth: 50 }]),

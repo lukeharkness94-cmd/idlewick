@@ -67,14 +67,14 @@ DQ.titleNod = q => {
 
 /* ---------- 10. a note left on the door ---------- */
 const NOTES = {
-  willowbrook: [['Mabel', 'Saved you a pie. It is on the sill. Do not tell Orrin.'], ['Elder Peg', 'The well is running sweet today. Thought you would like to know.'], ['Sergeant Orrin', 'Goblins quiet. Too quiet. Come by when you can.']],
-  mossbarrow: [['Granny Bramble', 'The hens have been laying double since you left. Coincidence, I am sure.'], ['Granny Bramble', 'Your boots were muddy on my step. I cleaned them. You are welcome, dear.']],
-  saltmere: [['Harbourmaster Ilsa', 'A gull stole my lunch and I thought of you. No idea why.'], ['Harbourmaster Ilsa', 'Tide charts for the week are pinned by the door. Mind the spring tide.']],
-  ironpeak: [['Captain Hrod', 'Snow on the pass again. Bring a scarf.'], ['Foreman Dunmore', 'Found a nice seam of copper. Saved you a bucket.']],
-  gloomfen: [['Nan Poole', 'The dead stayed put all night. Small mercies.']],
-  emberfall: [['Dob the smith', 'Forge is warm if you want to dry your socks.']],
-  skyreach: [['Abbot Tull', 'The wind chimes rang on their own at dawn. A good sign.']],
-  hollow: [['The Last Herald', 'Even here, someone waits for you to come back.']]
+  willowbrook: [['Mabel', 'Saved you a pie, it’s on the sill, eat it tonight. Don’t tell Orrin, he’s had his.'], ['Elder Peg', 'The well’s running lovely today, pet. I thought you’d want to know.'], ['Sergeant Orrin', 'Goblins sighted: none. I do not like it. Call in when convenient.']],
+  mossbarrow: [['Granny Bramble', 'Double yolks three days running, dear. It might not be you.'], ['Granny Bramble', 'You left mud on my step, dear, so I’ve done your boots.']],
+  saltmere: [['Harbourmaster Ilsa', '12.40, gull took my sandwich. Not for the log. I thought you’d laugh.'], ['Harbourmaster Ilsa', 'Tide times are pinned by your door. Spring tide Thursday. Move your boots.']],
+  ironpeak: [['Captain Hrod', 'Snow on the pass, light wind. There is a scarf in the gatehouse for you. It is the grey one.'], ['Foreman Dunmore', 'There’s copper on the lower level. I’ve kept you a bucket. It’s a full one.']],
+  gloomfen: [['Nan Poole', 'A quiet night, love. Everybody stayed where they were.']],
+  emberfall: [['Dob the smith', 'The forge is warm if you want to dry your socks. Don’t put them where I put mine.']],
+  skyreach: [['Abbot Tull', 'The chimes went by themselves at dawn. Did you hear them, all that way off?']],
+  hollow: [['The Last Herald', 'You were here, or you will be. I’ve left the lamp on for whichever it is.']]
 };
 /* now and then, after four hours or more, a neighbour (or the boss you beat here) has left a word: Welcome Back shows it
    (js/welcome.js) */
@@ -83,7 +83,7 @@ DQ.doorNote = gap => {
   if (!(gap >= 4 * 3600e3) || hash(dayKey() + S().name) > .45) return '';
   const list = (NOTES[S().town] || NOTES.willowbrook).concat(won ? [[D.BOSS_VOICES[b.id][0], D.BOSS_VOICES[b.id][2]]] : []);
   const [who, text] = list[Math.floor(hash(dayKey() + 'note') * list.length)];
-  return `<div class="door-note" role="note"><p>${esc(text)}</p><small>— ${esc(who)}, on a note under the door</small></div>`;
+  return `<div class="door-note" role="note"><p>${esc(text)}</p><small>${esc(who)}, on a note under the door</small></div>`;
 };
 
 /* ---------- 6. small memories in the journal ---------- */
@@ -92,14 +92,14 @@ const kill0 = DQ.recordKill;
 DQ.recordKill = (m, drops) => {
   kill0(m, drops); if (DQ.forecasting || !DQ.journal) return;
   const k = S().beast.kills[m.id] || 0;
-  if ((k === 100 || k === 1000) && mem(`kills:${m.id}:${k}`)) DQ.journal('memory', `Your ${fmt(k)}th ${m.name.toLowerCase()}. ${k === 1000 ? 'They tell stories about you now.' : 'You could do it in your sleep.'}`, 'skull');
+  if ((k === 100 || k === 1000) && mem(`kills:${m.id}:${k}`)) DQ.journal('memory', `Your ${fmt(k)}th ${m.name.toLowerCase()}. ${k === 1000 ? 'People you’ve never met know about it.' : 'You could do it in your sleep, and once you nearly did.'}`, 'skull');
 };
 const qev0 = DQ.qev;
 DQ.qev = (ev, key, n) => {
   qev0(ev, key, n); if (DQ.forecasting || !DQ.journal) return;
   if (ev === 'catch') { const node = D.NODE && D.NODE['fish:' + key]; if (node && node.lvl >= 20 && mem('fish:' + key)) DQ.journal('memory', `Landed your first ${node.name.toLowerCase()}.`, 'fish'); }
 };
-DQ.on('welcome', (sum, gap) => { if (gap >= 8 * 3600e3 && DQ.journal && mem('away8')) DQ.journal('memory', 'The longest you have been away: eight hours or more. The village kept your seat warm.', 'moon'); });
+DQ.on('welcome', (sum, gap) => { if (gap >= 8 * 3600e3 && DQ.journal && mem('away8')) DQ.journal('memory', 'The longest you’ve been away: eight hours or more. Mabel kept your chair.', 'moon'); });
 const notify0 = DQ.notify;
-DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ.journal('memory', 'Knocked out for the first time. You woke by the campfire, a little wiser.', 'heart'); return notify0(o); };
+DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ.journal('memory', 'Knocked out for the first time. You woke up by the campfire with somebody’s coat over you.', 'heart'); return notify0(o); };
 })();

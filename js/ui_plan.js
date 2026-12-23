@@ -17,10 +17,10 @@ function awayPreview(action, supplies) {
   const output = recipe ? Object.entries(recipe.out) : node?.item ? [[node.item, 1]] : [];
   const expectedYield = skill ? 1 + DQ.dblChance(skill) + (DQ.mastExtra?.(action.kind, action.id) || 0) : 1;
   const items = output.map(([id, n]) => `${fmt(n * actions * success * expectedYield)} ${D.ITEMS[id].name}`).join(', ');
-  const rates = xp && skill ? `${fmt(xp * actions * success * DQ.xpMult(skill))} XP per hour${items ? ', ' + items + ' per hour' : ''}` : 'XP and item rates vary with encounters and outcomes.';
+  const rates = xp && skill ? `${fmt(xp * actions * success * DQ.xpMult(skill))} XP per hour${items ? ', ' + items + ' per hour' : ''}` : 'XP and items an hour depend on what you meet.';
   const duration = supplies?.ms ? (supplies.ms >= DQ.OFFLINE_CAP ? 'Supplies are estimated to last through the offline cap.' :
     `Supplies may run out after ${DQ.fmtTime(supplies.ms)}.`) :
-    (supplies ? 'Supplies depend on the tasks and encounters ahead.' : 'This activity has no material cost per action.');
+    (supplies ? 'How long supplies last depends on what you meet.' : 'This activity has no material cost per action.');
   return `<div class="plan-away"><h4>While you are away</h4><p>${esc(DQ.offlinePolicy())}</p><p>${esc(rates)}</p><p>${esc(duration)}</p></div>`;
 }
 UI.levelStopHtml = a => {
@@ -36,7 +36,7 @@ UI.planHtml = () => {
       ${UI.levelStopHtml(a)}
       ${prog ? `<div class="sm">Progress: <b class="mono">${fmt(prog[0])} / ${fmt(prog[1])} ${prog[2]}</b></div>` : ''}
       ${sup ? `<div class="sm ${sup.n ? '' : 'bad'}">${ico('bag')} Supplies: ${sup.label}${sup.ms ? ` (about ${DQ.fmtTime(sup.ms)})` : ''}</div>` : ''}${awayPreview(a, sup)}</div>`
-    : UI.emptyState('hourglass', 'Nothing is running. The sand has all settled.', 'Queue a task with the <b>+</b> button on any card, or just click a card to start it.', 'sm');
+    : UI.emptyState('hourglass', 'Nothing is running.', 'Queue a task with the <b>+</b> button on any card, or just click a card to start it.', 'sm');
   const rows = Q.map((t, i) => `<div class="qitem"><span class="qn mono">${i + 1}</span><div class="qbody"><b>${DQ.actLabel(t)}</b>
       <div class="qctl">${UI.choiceButtons(`<select data-in="qrule" data-i="${i}" aria-label="Stop rule">${D.STOP_RULES.filter(r => r[0] !== 'none').map(([k, n]) => `<option value="${k}" ${t.rule === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
       ${UI.choiceButtons(`<select data-in="qpace" data-i="${i}" aria-label="Pace">${Object.entries(D.PACE).map(([k, p]) => `<option value="${k}" ${t.pace === k ? 'selected' : ''}>${p.name}</option>`).join('')}</select>`)}</div></div>
@@ -124,7 +124,7 @@ UI.abilityPanel = () => {
   return `<section class="panel abilp"><div class="phead"><h2>Abilities</h2><small class="mono">${on.length} / ${slots} slots</small></div>
     <div class="abil-slots">${slotRow}</div>
     <div class="tabs abil-tabs" role="tablist"><button class="tab ${tab === 'ready' ? 'on' : ''}" role="tab" aria-selected="${tab === 'ready'}" data-do="tab" data-a="abil" data-b="ready">Ready to use <b class="mono">${ready.length}</b></button><button class="tab ${tab === 'future' ? 'on' : ''}" role="tab" aria-selected="${tab === 'future'}" data-do="tab" data-a="abil" data-b="future">Future <b class="mono">${future.length}</b></button><button class="tab ${tab === 'tech' ? 'on' : ''}" role="tab" aria-selected="${tab === 'tech'}" data-do="tab" data-a="abil" data-b="tech">Techniques <b class="mono">${(D.TECHNIQUES || []).filter(t => DQ.lvl(t.skill) >= t.lvl).length}/${(D.TECHNIQUES || []).length}</b></button></div>
-    <div class="abils">${tab === 'tech' ? `<p class="dim sm tech-note">Techniques are always on once learned. They need no slot.</p>` + (D.TECHNIQUES || []).map(t => { const got = DQ.lvl(t.skill) >= t.lvl; return `<div class="abil tech ${got ? 'on' : 'locked'}">${ico(got ? t.skill : 'lock')}<span><b>${esc(t.name)}</b><small>${esc(t.text)}, ${got ? 'Learned' : `${D.SK[t.skill].name} ${t.lvl}`}</small></span></div>`; }).join('') : list.length ? list.map(card).join('') : `<p class="dim sm">${tab === 'ready' ? 'No abilities yet. Train combat skills: the Future tab shows when each one unlocks.' : 'Every ability is unlocked.'}</p>`}</div>
+    <div class="abils">${tab === 'tech' ? `<p class="dim sm tech-note">Techniques are always on once learned. They need no slot.</p>` + (D.TECHNIQUES || []).map(t => { const got = DQ.lvl(t.skill) >= t.lvl; return `<div class="abil tech ${got ? 'on' : 'locked'}">${ico(got ? t.skill : 'lock')}<span><b>${esc(t.name)}</b><small>${esc(t.text)}, ${got ? 'Learned' : `${D.SK[t.skill].name} ${t.lvl}`}</small></span></div>`; }).join('') : list.length ? list.map(card).join('') : `<p class="dim sm">${tab === 'ready' ? 'No abilities yet. The Future tab shows when each one opens.' : 'Every ability is unlocked.'}</p>`}</div>
     <p class="hint">${slots < 3 ? 'Slot 3: Combat 40' : slots < 4 ? 'Slot 4: Combat 70' : ''}</p></section>`;
 };
 UI.forecastResults = {};
@@ -145,7 +145,7 @@ UI.bossReadiness = (m, fc) => {
   const rows = [];
   { const w = DQ.weakOf(m), dt = DQ.myDtype(), nm = t => D.DTYPES[t] ? D.DTYPES[t].name.toLowerCase() : t, weak = w.weak.map(nm).join(' or ');
     const fix = pick('weak', 'upgrade');
-    if (m.id === 'hollowking') rows.push(row('info', 'Weapon', 'Its weak spot changes each phase', fix));
+    if (m.id === 'hollowking') rows.push(row('info', 'Weapon', 'Its weak spot changes as it gets hurt', fix));
     else if (w.weak.includes(dt)) rows.push(row('ok', 'Weapon', `Your ${nm(dt)} hits its weak spot`, pick('upgrade')));
     else if (w.resist.includes(dt)) rows.push(row('warn', 'Weapon', `It shrugs off ${nm(dt)}${weak ? `, weak to ${weak}` : ''}`, fix));
     else rows.push(row(fix ? 'warn' : 'info', 'Weapon', weak ? `Weak to ${weak}` : `${DQ.cap(nm(dt))} does normal damage`, fix)); }

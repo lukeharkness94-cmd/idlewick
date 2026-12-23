@@ -6,26 +6,26 @@
 (() => {
 /* each tower keeper gets its own legend, in the same dry voice as the field guide */
 const TOWER_LEGEND = {
-  tw_squeak: 'Old Squeak has eaten through three granary doors, two cats and one very confident terrier. The crown is a thimble. Nobody has told him.',
-  tw_greenknight: 'The Green Knight challenges every traveller to a duel, then insists on a rematch. He has never once said where he gets the leaves.',
-  tw_keeper: 'The Keeper has kept the lamp lit for ninety years without a single day off. He would like one now, please, and is prepared to fight about it.',
-  tw_rimebeard: 'Jarl Rimebeard climbed Frostspire to prove a point. Nobody remembers the point. He has refused to come down until someone does.',
-  tw_abbot: 'The Drowned Abbot still holds services every evening. Attendance is poor, and the hymns are mostly bubbles.',
-  tw_ashka: 'Forge-Mother Ashka trained every smith in Smeltham and approved of none of them. She would like a word about your posture.',
-  tw_bellringer: 'The Last Bellringer was told to ring until the storms stopped. The storms stopped years ago. Nobody told him that either.',
-  tw_shadow: 'The King’s Shadow does everything the King does, a moment late and slightly better. It has never been invited to dinner.'
+  tw_squeak: 'A rat with a thimble for a crown. Old Squeak has eaten through three granary doors and won’t come down.',
+  tw_greenknight: 'The Green Knight will fight anybody who comes up the stairs and then ask for a rematch. He’s covered in leaves, and they’re fresh every day.',
+  tw_keeper: 'The Keeper has kept this lamp lit for ninety years without a day off. He’d like one, and thinks he might get it if he loses.',
+  tw_rimebeard: 'Jarl Rimebeard climbed Frostspire after an argument. He’s staying up there until somebody can tell him what it was about.',
+  tw_abbot: 'The Drowned Abbot still holds a service every evening. It’s about eight people and a snapper.',
+  tw_ashka: 'Forge-Mother Ashka trained every smith in Smeltham. She’ll want to look at how you’re holding that.',
+  tw_bellringer: 'The Last Bellringer was told to keep ringing until the storm stopped. It’s a very big storm.',
+  tw_shadow: 'The King’s Shadow does whatever the King does, a moment later. It’s better at it.'
 };
 const DQ = window.DQ, D = DQ.data, S = () => DQ.S;
 const U = (key, name, text) => ({ key, name, text });
 const prize = (id, o) => { D.ITEMS[id] = Object.assign({ id, type: 'gear', rare: 1, tower: 1, val: 0, keepsake: true }, o); };
-prize('squeaks_crown', { name: 'Squeak’s crown', ic: 'helm', col: '#e8c860', slot: 'head', req: { defence: 5 }, b: { def: 2 }, unique: U('fortune', 'Rat king’s luck', '+25% drop chance, +5% coins'), flavour: 'Bent tin and a great deal of confidence.' });
-prize('greenwood_blade', { name: 'Greenwood greataxe', ic: 'woodcutting', col: '#5aa86a', slot: 'weapon', wtype: 'sword', style: 'melee', req: { melee: 20 }, b: { atk: 24, str: 22 }, unique: U('lifesteal', 'Sap', '20% lifesteal'), flavour: 'Cut from the Green Knight’s own tree. It is still growing.' });
-prize('lamplight_staff', { name: 'Lamplight staff', ic: 'staff', col: '#f0d880', slot: 'weapon', wtype: 'staff', style: 'magic', req: { magic: 22 }, b: { mag: 30 }, unique: U('arc', 'Beam', '20% chance: extra hit for half damage'), flavour: 'The lamp at its head has never needed oil.' });
-prize('rimebeards_bulwark', { name: 'Rimebeard’s bulwark', ic: 'shield', col: '#a8d0e8', slot: 'shield', req: { defence: 40 }, b: { def: 20 }, unique: U('thorns', 'Frostbite', 'Reflects 35% of damage taken'), flavour: 'Cold enough to stick to.' });
-prize('abbots_censer', { name: 'Abbot’s censer', ic: 'amulet', col: '#8ab8a0', slot: 'amulet', b: { def: 8, mag: 8 }, unique: U('slow', 'Incense', 'Enemies attack 15% slower'), flavour: 'The smoke goes down, not up.' });
-prize('ashkas_hammer', { name: 'Ashka’s hammer', ic: 'hammer', col: '#f08a3a', slot: 'weapon', wtype: 'hammer', style: 'melee', req: { melee: 50 }, b: { atk: 44, str: 64 }, unique: U('stun', 'Ringing blow', '12% chance on hit: stun (enemy skips an attack)'), flavour: 'She made everything else with it first.' });
-prize('windcaller_bow', { name: 'Windcaller bow', ic: 'bow', col: '#bfe8ff', slot: 'weapon', style: 'ranged', req: { ranged: 55 }, b: { rng: 92 }, unique: U('marked', 'First wind', 'First 3 shots each fight: sure hit, +50% damage'), flavour: 'Strung with a note from the great bell.' });
-prize('shadow_mantle', { name: 'Shadow mantle', ic: 'body', col: '#6a5a9a', slot: 'body', req: { defence: 60 }, b: { def: 59 }, unique: U('laststand', 'Borrowed time', 'Survive one fatal blow per fight on 1 health'), flavour: 'It fits better than it should.' });
+prize('squeaks_crown', { name: 'Squeak’s crown', ic: 'helm', col: '#e8c860', slot: 'head', req: { defence: 5 }, b: { def: 2 }, unique: U('fortune', 'Rat king’s luck', '+25% drop chance, +5% coins'), flavour: 'Bent tin. It’s been sat on.' });
+prize('greenwood_blade', { name: 'Greenwood greataxe', ic: 'woodcutting', col: '#5aa86a', slot: 'weapon', wtype: 'sword', style: 'melee', req: { melee: 20 }, b: { atk: 24, str: 22 }, unique: U('lifesteal', 'Sap', '20% lifesteal'), flavour: 'Cut from the Green Knight’s own tree. It has a leaf on it.' });
+prize('lamplight_staff', { name: 'Lamplight staff', ic: 'staff', col: '#f0d880', slot: 'weapon', wtype: 'staff', style: 'magic', req: { magic: 22 }, b: { mag: 30 }, unique: U('arc', 'Beam', '20% chance: extra hit for half damage'), flavour: 'The lamp at the top has never needed oil.' });
+prize('rimebeards_bulwark', { name: 'Rimebeard’s bulwark', ic: 'shield', col: '#a8d0e8', slot: 'shield', req: { defence: 40 }, b: { def: 20 }, unique: U('thorns', 'Frostbite', 'Reflects 35% of damage taken'), flavour: 'Cold enough to stick to. Wear gloves.' });
+prize('abbots_censer', { name: 'Abbot’s censer', ic: 'amulet', col: '#8ab8a0', slot: 'amulet', b: { def: 8, mag: 8 }, unique: U('slow', 'Incense', 'Enemies attack 15% slower'), flavour: 'The smoke comes off it and goes downwards.' });
+prize('ashkas_hammer', { name: 'Ashka’s hammer', ic: 'hammer', col: '#f08a3a', slot: 'weapon', wtype: 'hammer', style: 'melee', req: { melee: 50 }, b: { atk: 44, str: 64 }, unique: U('stun', 'Ringing blow', '12% chance on hit: stun (enemy skips an attack)'), flavour: 'She made everything else in the forge with this one.' });
+prize('windcaller_bow', { name: 'Windcaller bow', ic: 'bow', col: '#bfe8ff', slot: 'weapon', style: 'ranged', req: { ranged: 55 }, b: { rng: 92 }, unique: U('marked', 'First wind', 'First 3 shots each fight: sure hit, +50% damage'), flavour: 'Strung with wire from the great bell. It hums when you let go.' });
+prize('shadow_mantle', { name: 'Shadow mantle', ic: 'body', col: '#6a5a9a', slot: 'body', req: { defence: 60 }, b: { def: 59 }, unique: U('laststand', 'Borrowed time', 'Survive one fatal blow per fight on 1 health'), flavour: 'You’d think it was made for you.' });
 /* town, the tower, its boss, the prize, a colour for the boss and its special */
 D.TOWERS = {
   willowbrook: { name: 'The Old Granary', boss: ['tw_squeak', 'Old Squeak, King of Rats', '#9a8a70', 'Swarm'], prize: 'squeaks_crown', up: 3 },
@@ -52,7 +52,7 @@ for (const [town, T] of Object.entries(D.TOWERS)) {
   /* scaled from the road boss as it was before its edge (D.BOSS_EDGE, data3.js, 29 Nov 2026): the towers kept their own tuning */
   add(bid, bname, local.length + 1, Object.assign({}, boss, boss.unedged), T.hp || 1.4, T.max || 1.15, 1.1, bcol, { drops: [[T.prize, [1, 1], 0], ['treasure_chest', [1, 1], .5], ['coin_pouch', [2, 4], 1]], mini: { short: bname.replace(/^The /, 'the '), first: T.prize, special: { every: 3, mult: 1.5, name: sp }, won: `${T.name} is yours. ${D.ITEMS[T.prize].name} was waiting at the top.` } });
   D.WEAK[bid] = { weak: [], resist: [] }; local.forEach((b, i) => { D.WEAK[`tw_${town}_${i + 1}`] = D.WEAK[b.id] || { weak: [], resist: [] }; });
-  if (D.LORE) D.LORE[bid] = { note: `Waits at the top of ${T.name}. Every third blow is its ${sp.toLowerCase()}. No weakness that anyone has found.`, legend: TOWER_LEGEND[bid] || `Nobody asked it to guard the place. Nobody has managed to ask it to stop.` };
+  if (D.LORE) D.LORE[bid] = { note: `Waits at the top of ${T.name}. Every third blow is its ${sp.toLowerCase()}. It has no weak spot.`, legend: TOWER_LEGEND[bid] || `It’s been up there a long time, and it fights anybody who gets that far.` };
 }
 /* ---------- rules ---------- */
 D.TOWER_MIN = 10;

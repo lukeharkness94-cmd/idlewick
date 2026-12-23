@@ -664,7 +664,7 @@ dated line to the history file.
   and nothing else: an amber "Full" in place of its count, whose tooltip says new kinds of item go to the bank. One note
   and chime as the last slot goes (`packfull`, js/state.js), never one per item, and never a bar on the page.
 - **Empty pages** (owner, 27 Nov) show `UI.emptyState(picture, line, plain line)`: a small pixel picture from
-  `DQ.emptyArt` and a dry one-liner in the game's voice ("Even the spiders moved out."), with the plain sentence saying
+  `DQ.emptyArt` and a dry one-liner in the game's voice ("There’s a spider in the corner. That’s all."), with the plain sentence saying
   what fills it. A new empty list or page uses it.
 - **Pointer**: a pixel pointing hand everywhere (owner, 28 Nov: no quill), drawn in code for mice and trackpads, never
   touch; Settings → Display → Pixel pointer (`settings.quillCursor`) turns it off. The hand uses 29px and 58px images at
@@ -854,10 +854,14 @@ dated line to the history file.
 
 ## 4. Words
 
-- **Voice**: keep the fantasy names (Mithril, Saltbitten Cutlass, the Ember Wyrm, the Hollow King) but write plain, grounded and
-  comic (no "realm", "awaits" or other epic register in the interface; owner, 19 Dec 2026): specific everyday detail, dry jokes, no epic register; let the heartfelt line land straight. Quest requests
-  sound like a person speaking, with a clear referent and a truthful task, rendered once through `questVoice`. Character
-  voices live in js/folk_personality.js. Boss quests keep their plain requirement sentence ("You need combat level 25.").
+- **Voice** (`docs/voices.md`, read it before writing a line; owner, 23 Dec 2026: "Love all of those from the suggested
+  updates"): keep the fantasy names (Mithril, Saltbitten Cutlass, the Ember Wyrm, the Hollow King) and write plainly about
+  things that happened or that you could see: a number, a name, food, weather, a price. About one line in five has a joke
+  and it comes out of the detail; no clever last sentence, no sayings, no "not X but Y", no epic register ("realm",
+  "awaits"). Each of the 34 people has their own way of talking (the table there): a line that anybody could say is
+  rewritten. Quest requests sound like a person speaking, with a clear referent and a truthful task, rendered once through
+  `questVoice`, and every quest has its own `thanks`. Letters, notes and thanks live in js/folk_personality.js, notes in
+  js/folk.js. Boss quests keep their plain requirement sentence ("You need combat level 25.").
 - **Wording for RPG players**: explanations are short natural sentences that say what a thing does for you (owner, 12
   Dec 2026: "we need to use more natural language when explaining things ... 'You've unlock nets' 'Nets allow you to
   fish faster' ... naturally written but not too wordy"): "You can now fish for Trout.", "Nets: you fish 10% faster and
@@ -877,7 +881,7 @@ dated line to the history file.
   what it needs and gives its actions; nothing else. Nothing is said twice on one screen: a state a button, bar, sign or
   count already shows is not repeated in words, and one fact has one place. Standing, per-delivery rewards, odds,
   history and other detail go in tooltips or behind the selected item; no padding sentences ("It has stood like this
-  for years"). A restoration card is the place and state, a line of story, the benefit, one row per thing it needs
+  for years"). A restoration card is the place and state, a line on how it stands now (`D.PROJECT_NOW`, its story once it is done), the benefit, one row per thing it needs
   (owner, 22 Dec 2026: picture, name, one count of delivered and in hand against the need, and a pale Deliver when some is
   in hand; a stand-in such as oiled planks shares the row and its count; the name is the route) and its buttons, the gold
   one "Deliver what you have", which never scroll away (`tests/tidy-pages.cjs`). An item (owner, 13 Dec 2026, the writing pass)
@@ -1165,8 +1169,8 @@ dated line to the history file.
   page like a drawn plate, no frame or box (owner, 29 Nov: "a much larger view", then "I don't want them in a portrait. I
   want them by themselves like someone's taken a photo or drawn them"; 192 px on desktop, 128 px on phones, a
   whole-number scale of its drawing, a soft ground shadow; `tests/guide-portrait.cjs`); creatures have six entries. Every
-  creature (hunting animals, mini-bosses, bosses and tower floors too) has its own field note of one or two sentences and
-  a legend of three or four, never the note again (owner, 13 Dec 2026; `D.LORE` in js/lore.js, the hunting animals'
+  creature (hunting animals, mini-bosses, bosses and tower floors too) has its own field note of one to three sentences and
+  a legend of two to four, never the note again (owner, 13 Dec 2026; `D.LORE` in js/lore.js, the hunting animals'
   legends in `D.HUNT_LEGENDS`, a tower floor's under the creature it grew from in `D.TOWER_FLOOR_LORE`); until it is
   earned the legend's slot reads Undiscovered; a new creature needs both (`tests/muse-december.cjs`). Every fish, tree, ore, pocket,
   recipe, crop, animal, brew, voyage and training has five (25/100/300/750/1,500: 2% faster each, 5% and 10% double at 3

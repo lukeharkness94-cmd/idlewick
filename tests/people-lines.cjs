@@ -15,7 +15,6 @@ for (const f of D.FOLK) {
   const v = D.FOLK_VOICES[f.id] || {}, L = D.FOLK_LETTERS[f.id] || {};
   for (const t of [].concat(v.offers || [], v.thanks || [], L.hi || [], L.bye || [], L.gossip || [])) if (/—/.test(t)) bad.push(`${f.id}: dash in "${t.slice(0, 40)}"`);
 }
-if (!/who can argue\?/.test(D.FOLK.find(f => f.id === 'alder').notes[0][1])) bad.push('alder: question mark');
 const src = fs.readFileSync(path.join(__dirname, '../js/hearth_letters.js'), 'utf8');
 if (/Open Fight/.test(src)) bad.push('letters: Open Fight');
 if (/to go\.`/.test(src)) bad.push('letters: goal tip says the count twice');

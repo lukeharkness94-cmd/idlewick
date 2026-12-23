@@ -47,7 +47,7 @@ D.TASTES = [
     if (!first || caught >= FIRST.hunts || known('hunting')) return null;
     if (!Q.skillUnlocked('hunting') && (S().stats.chop || 0) < 20) return task('Chop wood for a hunting blind', `${S().stats.chop || 0} / 20 logs chopped.`, 'wood', 'normal');
     if (Q.have('grain_mash') < (Q.skillUnlocked('hunting') ? 1 : 3)) return Q.have('bread') > 0
-      ? task('Cook grain mash', 'One loaf makes ten lures, and three lures teach you Hunting.', 'recipe', 'cook_grain_mash') : buy('Buy a loaf for lures', 'Bread makes grain mash, and grain mash brings the animals in.', 'bread', 1);
+      ? task('Cook grain mash', 'One loaf makes ten lures, and three lures teach you Hunting.', 'recipe', 'cook_grain_mash') : buy('Buy a loaf for lures', 'Bread makes grain mash, and animals come to grain mash.', 'bread', 1);
     return Q.skillUnlocked('hunting') ? task('Go hunting', `Catch three animals on the hunting ground: ${caught} / ${FIRST.hunts}. A hunt brings home meat and feathers.`, 'hunt', first) : null;
   } }
 ];

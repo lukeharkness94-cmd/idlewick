@@ -12,48 +12,48 @@ const esc = DQ.esc || (s => String(s)), fmt = DQ.fmt || (n => String(n));
 /* ---------- the catalogue ---------- */
 const P = (id, room, name, price, line) => ({ id, room, name, price, line });
 D.DECOR_LIST = [
-  P('braided_rug', 'parlour', 'Braided rug', 400, 'Three colours of wool, plaited by someone with a long winter.'),
-  P('mantel_clock', 'parlour', 'Mantel clock', 1800, 'Runs four minutes fast. You get used to it.'),
-  P('fern_pot', 'parlour', 'Potted fern', 300, 'Asks for nothing. Gets it.'),
-  P('hill_painting', 'parlour', 'Painting of a hill', 900, 'The painter says it is Withy Green. The hill has not commented.'),
-  P('reading_lamp', 'parlour', 'Reading lamp', 650, 'Makes any book look more serious than it is.'),
-  P('footstool', 'parlour', 'Footstool', 500, 'A small seat, for feet.'),
-  P('copper_pans', 'kitchen', 'Copper pan rack', 1200, 'Polished weekly. Cooked in never.'),
-  P('bread_bin', 'kitchen', 'Bread bin', 350, 'Holds one heel of bread from an earlier age.'),
-  P('onion_string', 'kitchen', 'String of onions', 250, 'Decorative until the larder runs low.'),
-  P('teapot', 'kitchen', 'Teapot and cosy', 450, 'The cosy was knitted for a bigger pot. Nobody mentions it.'),
-  P('egg_basket', 'kitchen', 'Egg basket', 300, 'Three eggs. One is wooden, for morale.'),
-  P('cheese_dome', 'kitchen', 'Cheese under glass', 1500, 'The good cheese. Look, don’t touch.'),
-  P('cat_bed', 'bedroom', 'Cat bed', 750, 'Comes with a cat. Whose cat is unclear.'),
-  P('washstand', 'bedroom', 'Washstand', 800, 'A jug, a bowl and good intentions.'),
+  P('braided_rug', 'parlour', 'Braided rug', 400, 'Three colours of wool, plaited over a long winter.'),
+  P('mantel_clock', 'parlour', 'Mantel clock', 1800, 'It runs four minutes fast.'),
+  P('fern_pot', 'parlour', 'Potted fern', 300, 'You water it when you remember. It’s doing well on that.'),
+  P('hill_painting', 'parlour', 'Painting of a hill', 900, 'The painter says it’s Withy Green. The church is on the wrong side.'),
+  P('reading_lamp', 'parlour', 'Reading lamp', 650, 'Good for reading by. There’s a scorch mark on the shade.'),
+  P('footstool', 'parlour', 'Footstool', 500, 'For feet. The cat has other ideas.'),
+  P('copper_pans', 'kitchen', 'Copper pan rack', 1200, 'Copper, polished on Saturdays. You use the iron one.'),
+  P('bread_bin', 'kitchen', 'Bread bin', 350, 'There’s half a loaf in there from before you moved in.'),
+  P('onion_string', 'kitchen', 'String of onions', 250, 'Take from the bottom.'),
+  P('teapot', 'kitchen', 'Teapot and cosy', 450, 'The cosy was knitted for a bigger pot.'),
+  P('egg_basket', 'kitchen', 'Egg basket', 300, 'Three eggs. One of them’s wooden.'),
+  P('cheese_dome', 'kitchen', 'Cheese under glass', 1500, 'The good cheese, under a glass lid.'),
+  P('cat_bed', 'bedroom', 'Cat bed', 750, 'It came with a cat in it.'),
+  P('washstand', 'bedroom', 'Washstand', 800, 'A jug and a bowl. The jug has a chip you turn to the wall.'),
   P('patch_quilt', 'bedroom', 'Quilt on a rail', 1100, 'Twelve patches and one sock.'),
-  P('candlestick', 'bedroom', 'Bedside candle', 250, 'Burned down to the good part of the book.'),
-  P('slippers', 'bedroom', 'Pair of slippers', 300, 'The left one is older.'),
-  P('mirror', 'bedroom', 'Standing mirror', 2200, 'Shows you as you are. No refunds.'),
-  P('nail_jars', 'workshop', 'Jars of nails', 350, 'Sorted by size, then unsorted by use.'),
-  P('sawhorse', 'workshop', 'Sawhorse', 500, 'Has never once bolted.'),
-  P('plans', 'workshop', 'Plans on an easel', 600, 'A shed, drawn with confidence and no measurements.'),
-  P('oil_lantern', 'workshop', 'Oil lantern', 700, 'Stands exactly where you will kick it.'),
-  P('wood_stack', 'workshop', 'Offcut pile', 250, 'Too small to use, too good to burn.'),
-  P('grindstone', 'workshop', 'Grindstone', 1600, 'Sharpens anything. Fingers included.'),
-  P('scarecrow', 'garden', 'Little scarecrow', 900, 'Knee-high. The crows find him charming.'),
-  P('watering_can', 'garden', 'Watering can', 300, 'Pours from the spout and, lately, the bottom.'),
-  P('bird_bath', 'garden', 'Bird bath', 1400, 'One sparrow has claimed it and takes no bookings.'),
-  P('sunflower_pot', 'garden', 'Potted sunflower', 450, 'Faces the sun. Judges the turnips.'),
-  P('wheelbarrow', 'garden', 'Wheelbarrow', 800, 'One wheel, one squeak.'),
-  P('garden_gnome', 'garden', 'Stone gnome', 2500, 'Fishing, with no pond in sight. He is patient.'),
+  P('candlestick', 'bedroom', 'Bedside candle', 250, 'Burned down as far as chapter nine.'),
+  P('slippers', 'bedroom', 'Pair of slippers', 300, 'The left one’s been resoled.'),
+  P('mirror', 'bedroom', 'Standing mirror', 2200, 'It has one bad corner. Stand to the left.'),
+  P('nail_jars', 'workshop', 'Jars of nails', 350, 'Sorted by size, by somebody else.'),
+  P('sawhorse', 'workshop', 'Sawhorse', 500, 'A plank goes on it. Usually it’s your coat.'),
+  P('plans', 'workshop', 'Plans on an easel', 600, 'A plan for a shed. There aren’t any measurements on it.'),
+  P('oil_lantern', 'workshop', 'Oil lantern', 700, 'It’s behind the door, where you’ll kick it.'),
+  P('wood_stack', 'workshop', 'Offcut pile', 250, 'Too short to use and too nice to burn.'),
+  P('grindstone', 'workshop', 'Grindstone', 1600, 'A good wide wheel. Keep your fingers up.'),
+  P('scarecrow', 'garden', 'Little scarecrow', 900, 'Knee-high, with a scarf. The crows sit on it.'),
+  P('watering_can', 'garden', 'Watering can', 300, 'It pours from the spout, and since Tuesday from the bottom.'),
+  P('bird_bath', 'garden', 'Bird bath', 1400, 'One sparrow has moved in and won’t share.'),
+  P('sunflower_pot', 'garden', 'Potted sunflower', 450, 'It leans towards the window, so you turn it on Sundays.'),
+  P('wheelbarrow', 'garden', 'Wheelbarrow', 800, 'One wheel. You can hear it from the lane.'),
+  P('garden_gnome', 'garden', 'Stone gnome', 2500, 'He’s fishing. There isn’t a pond.'),
   P('boot_rack', 'quarters', 'Boot rack', 400, 'Two and a half pairs.'),
-  P('card_table', 'quarters', 'Card table', 1000, 'The deck has five aces. House rules.'),
+  P('card_table', 'quarters', 'Card table', 1000, 'There are five aces in the pack, and everybody knows which one it is.'),
   P('laundry_basket', 'quarters', 'Laundry basket', 300, 'Always exactly full.'),
-  P('kettle_brazier', 'quarters', 'Kettle on a brazier', 950, 'Never boils while watched.'),
-  P('coat_pegs', 'quarters', 'Coat pegs', 350, 'A hat, a scarf and a coat nobody claims.'),
-  P('tin_bath', 'quarters', 'Tin bath', 1300, 'Fridays, in order of seniority.'),
-  P('suit_armour', 'trophy', 'Suit of armour', 5000, 'Empty. You checked twice.'),
-  P('globe', 'trophy', 'Globe', 3200, 'Withy Green is rather large on it. The maker was local.'),
-  P('crossed_swords', 'trophy', 'Crossed swords', 2800, 'Blunt. The plaque says “ceremonial”.'),
-  P('velvet_rope', 'trophy', 'Velvet rope', 1200, 'Keeps the visitors back. There are no visitors.'),
+  P('kettle_brazier', 'quarters', 'Kettle on a brazier', 950, 'It takes twenty minutes. Put it on before you need it.'),
+  P('coat_pegs', 'quarters', 'Coat pegs', 350, 'A hat, a scarf and a coat that’s been there since the housewarming.'),
+  P('tin_bath', 'quarters', 'Tin bath', 1300, 'Baths on Fridays, oldest first.'),
+  P('suit_armour', 'trophy', 'Suit of armour', 5000, 'You’ve looked inside.'),
+  P('globe', 'trophy', 'Globe', 3200, 'Withy Green is very big on it. The man who made it is from there.'),
+  P('crossed_swords', 'trophy', 'Crossed swords', 2800, 'Blunt. It’s for parades.'),
+  P('velvet_rope', 'trophy', 'Velvet rope', 1200, 'Two brass posts and a red rope, from an auction.'),
   P('gold_cup', 'trophy', 'Participation cup', 4000, 'Engraved: “Took part.”'),
-  P('mounted_fish', 'trophy', 'Mounted fish', 2000, 'It was bigger at the time.')
+  P('mounted_fish', 'trophy', 'Mounted fish', 2000, 'It was bigger on the day.')
 ];
 D.DECOR = {}; for (const p of D.DECOR_LIST) D.DECOR[p.id] = p;
 
@@ -216,7 +216,7 @@ DQ.decorBuyWhy = id => { const p = D.DECOR[id]; if (off()) return 'Not in a fore
 DQ.decorBuy = id => { const why = DQ.decorBuyWhy(id); if (why) { if (!off() && DQ.toast) DQ.toast(why, true); return false; }
   const p = D.DECOR[id], before = JSON.parse(JSON.stringify(S())); S().coins -= p.price; Z().owned[id] = true;
   if (!commit(before, 'The purchase could not be saved, so nothing was spent.')) return false;
-  if (DQ.sfx) DQ.sfx('buy'); if (DQ.log) DQ.log(`You buy the ${p.name.toLowerCase()}. It does nothing, handsomely.`); if (DQ.emit) DQ.emit('house'); return true; };
+  if (DQ.sfx) DQ.sfx('buy'); if (DQ.log) DQ.log(`You buy the ${p.name.toLowerCase()}. It’s only for looks.`); if (DQ.emit) DQ.emit('house'); return true; };
 DQ.decorPlaceWhy = (room, slot, id) => { if (off()) return 'Not in a forecast.'; const H = S().house || {};
   if (!D.ROOMS.some(r => r.id === room) || !Number.isInteger(slot) || slot < 0 || slot >= NSLOT) return 'No such spot.'; if (!H.owned || !(H.rooms || {})[room]) return 'Build the room first.';
   if (id != null && !D.DECOR[id]) return 'No such piece.'; if (id != null && !Z().owned[id]) return 'Buy it first.'; return ''; };
@@ -247,7 +247,7 @@ const card = (p, room, slot, here) => { const owned = DQ.decorOwned(p.id), where
 UI.decorPanel = room => { const slot = Math.max(0, Math.min(NSLOT - 1, UI.tab.decorSlot | 0)), here = DQ.decorRoom(room.id)[slot], z = Z(), n = Object.keys(z.owned).length;
   const list = [...D.DECOR_LIST].sort((a, b) => (z.owned[b.id] ? 1 : 0) - (z.owned[a.id] ? 1 : 0));
   const spots = D.DECOR_SLOTS.map((p, i) => `<button class="btn sm ${i === slot ? 'on' : ''}" data-do="decorslot" data-a="${i}" aria-pressed="${i === slot}">${esc(p.name)}</button>`).join('');
-  const empty = `<div class="hfurn decor-card decor-none ${here ? '' : 'here'}"><span class="hf-art"><i class="decor-gap" aria-hidden="true"></i></span><b>Empty</b><small class="hf-now">Nothing at all. Very restful.</small>${here ? '' : '<small class="ok">In this spot</small>'}<button class="btn sm" data-do="decorput" data-a="" ${here ? '' : 'disabled'}>Leave empty</button></div>`;
+  const empty = `<div class="hfurn decor-card decor-none ${here ? '' : 'here'}"><span class="hf-art"><i class="decor-gap" aria-hidden="true"></i></span><b>Empty</b><small class="hf-now">Nothing here.</small>${here ? '' : '<small class="ok">In this spot</small>'}<button class="btn sm" data-do="decorput" data-a="" ${here ? '' : 'disabled'}>Leave empty</button></div>`;
   return `<div class="decor-bar"><div class="decor-spots" role="group" aria-label="Spot">${spots}</div><small class="dim">Decor is only for looks: no bonuses. You own ${n} of ${D.DECOR_LIST.length} pieces; moving them is free.</small></div>
     <div class="hfurn-grid decor-grid" aria-label="Decor for ${esc(D.DECOR_SLOTS[slot].name.toLowerCase())}">${empty}${list.map(p => card(p, room, slot, here)).join('')}</div>`; };
 /* the room panel's body (js/ui_extra.js hands over the fittings grid) */

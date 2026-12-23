@@ -47,7 +47,7 @@ Q.grandOpening = town => {
   if (Q.save && Q.save() === false) { Q.S = before; if (Q.xpAliases) Q.xpAliases(Q.S); if (Q.fxDirty) Q.fxDirty(); Q.invDirty = true; Q.toast('The grand opening could not be saved, so nothing was spent.', true); return false; }
   Q.invDirty = true; Q.achDirty = true; if (Q.fxDirty) Q.fxDirty();
   Q.sfx('restore');
-  Q.notify({ kind: 'quest', key: 'grand:' + town, icon: 'map', col: '#d8a64a', title: `${D.TOWN[town].name} is open for business`, text: `Bunting, speeches, one long ribbon. The road to ${next.name} is open, and ${bossName(town)} was not invited.`, action: { label: 'Open the map', fn: () => Q.go('map') }, sound: false, burst: true, ttl: 15000 });
+  Q.notify({ kind: 'quest', key: 'grand:' + town, icon: 'map', col: '#d8a64a', title: `${D.TOWN[town].name} is open for business`, text: `There’s bunting and a speech, and a ribbon to cut. The road to ${next.name} is open, and ${bossName(town)} was not invited.`, action: { label: 'Open the map', fn: () => Q.go('map') }, sound: false, burst: true, ttl: 15000 });
   Q.log(`${D.TOWN[town].name} holds its grand opening. The road to ${next.name} opens.`, 'quest');
   if (Q.journal) Q.journal('travel', `${D.TOWN[town].name} held its grand opening, and the road to ${next.name} opened without a fight.`, 'map');
   Q.emit('travelunlock'); return true; };
@@ -59,7 +59,7 @@ UI.gateRoutes = town => { const g = Q.gateState(town); if (!g || g.open || !Q.to
   const restore = `<div class="gate-route ${g.restored ? 'ok' : ''}"><b>Finish restoring ${esc(t.name)}</b><span class="bar"><i style="width:${(g.done / steps * 100).toFixed(1)}%"></i></span><small>${g.done} of ${g.sites} restored, then the grand opening</small></div>`;
   const fight = `<div class="gate-route"><b>Beat ${esc(bossName(town))}</b><span class="bar"><i style="width:0%"></i></span><small>0 / 1. ${lvl >= m.boss.req ? 'You can challenge them now' : `Combat level ${m.boss.req} to challenge (you: ${lvl})`}</small></div>`;
   const why = g.restored ? Q.grandOpeningWhy(town) : '', mats = Object.fromEntries(Object.entries(g.cost || {}).filter(([k]) => k !== 'coins'));
-  const grand = !g.restored || !g.cost ? '' : `<div class="gate-grand"><span class="k">Grand opening, the last stage</span><p class="sm">${g.damaged ? 'A building here is damaged. Repair it and the town can open properly.' : `A proper opening day for ${esc(t.name)}. The road opens without a fight; ${esc(bossName(town))} stays put.`}</p>
+  const grand = !g.restored || !g.cost ? '' : `<div class="gate-grand"><span class="k">Grand opening, the last stage</span><p class="sm">${g.damaged ? 'A building here is damaged. Mend it and the town can open properly.' : `A proper opening day for ${esc(t.name)}. The road opens without a fight; ${esc(bossName(town))} stays put.`}</p>
     <div class="gate-cost">${UI.needTiles ? UI.needTiles(mats, { live: true }) : ''}<button class="btn primary" data-do="grandopen" data-a="${town}" ${why ? 'disabled' : ''}>Hold the grand opening ${UI.money(g.cost.coins)}</button></div>${why ? `<small class="warn">${esc(why)}</small>` : ''}</div>`;
   return `<div class="gate-routes" role="group" aria-label="Two ways to open the road to ${esc(next.name)}"><span class="k">Two ways to open this road</span>${grand}${fight}${restore}</div>`; };
 UI.DO = UI.DO || {};

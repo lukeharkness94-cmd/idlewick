@@ -50,7 +50,7 @@ DQ.luckLeft = () => { const b = DQ.buffs().find(x => x.type === 'luck'); return 
 DQ.buyTonic = () => {
   const o = DQ.rareOffers().tonic; if (!o.open) return DQ.toast(o.need, true);
   if (S().coins < o.price) return DQ.toast('Not enough coins', true);
-  const left = DQ.luckLeft(); if (left >= TONIC_MAX - 1000) return DQ.toast('You are as fortunate as you can be for now', true);
+  const left = DQ.luckLeft(); if (left >= TONIC_MAX - 1000) return DQ.toast('You’ve had one of those. Wait until it wears off.', true);
   const before=JSON.parse(JSON.stringify(S()));S().coins -= o.price; S().tonicBoughtAt=GT(); const until = GT() + Math.min(TONIC_MAX, left + TONIC_MS);
   S().buffs = DQ.buffs().filter(b => b.type !== 'luck').concat({ type: 'luck', mult: 1.5, until, name: 'Fortune' }); if(!DQ.save()){DQ.S=before;DQ.fxDirty();return false;} DQ.sfx('buy'); DQ.emit('shop'); return true;
 };
@@ -108,7 +108,7 @@ Object.assign(UI.DO, {
 UI.showCache = r => {
   const chips = r.out.map(o => o.coins ? `<span class="rw" style="--c:#f3d58a">${ico('coin')}${fmt(o.coins)} coins</span>` : `<span class="rw" style="--c:${RAR[o.tag] || D.ITEMS[o.id].col}">${ico(D.ITEMS[o.id].ic)}${o.n > 1 ? o.n + '× ' : ''}${esc(D.ITEMS[o.id].name)}</span>`).join('');
   const rare = r.out.some(o => o.tag === 'epic');
-  DQ.modal({ title: `${r.grand ? 'Grand' : 'Fine'} cache opened`, body: `<p class="sm dim">${rare ? 'Someone local made this, and made it well.' : 'The seal cracks open.'}</p><div class="rws">${chips}</div>`, actions: [{ label: 'Lovely', primary: true }] });
+  DQ.modal({ title: `${r.grand ? 'Grand' : 'Fine'} cache opened`, body: `<p class="sm dim">${rare ? 'Made in this town by somebody who’ll ask how you got on with it.' : 'The seal cracks open.'}</p><div class="rws">${chips}</div>`, actions: [{ label: 'Lovely', primary: true }] });
   if (rare) DQ.sfx('gem');
 };
 

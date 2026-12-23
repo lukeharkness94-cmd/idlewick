@@ -63,8 +63,8 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     const ex = await p.evaluate(() => (DQ.paused = true, { got: !!DQ.S.raids.got.badge_saltmere, mus: DQ.museumHas && DQ.museumHas('bell:badge_saltmere'), floor: DQ.S.raids.run && DQ.S.raids.run.floor }));
     assert.ok(ex.got && ex.mus, 'floor 3’s exhibit is found and on show: ' + JSON.stringify(ex)); assert.equal(ex.floor, 4);
     const mu = await p.evaluate(() => { DQ.go('museum'); DQ.ui.render(true); const w = [...document.querySelectorAll('.mu-wing')].find(x => /Bell Room/.test(x.textContent)); const on = w && w.querySelector('.mu-t.on img');
-      return { wing: !!w, count: w && w.querySelector('.mu-head .mono').textContent, pic: !!(on && on.src.startsWith('data:image')), alt: on && on.alt, gives: w && w.querySelector('.mu-head .tag').textContent }; });
-    assert.ok(mu.wing && mu.count === '1 / 20' && mu.pic && mu.alt === 'Saltmere crew badge', 'the Bell Room shows it with its picture: ' + JSON.stringify(mu));
+      return { wing: !!w, count: w && w.querySelector('.mu-head .mu-n').textContent, pic: !!(on && on.src.startsWith('data:image')), alt: on && on.alt, gives: w && w.querySelector('.mu-head .mu-gives').textContent }; });
+    assert.ok(mu.wing && mu.count === '1 of 20 found' && mu.pic && mu.alt === 'Saltmere crew badge', 'the Bell Room shows it with its picture: ' + JSON.stringify(mu));
     assert.ok(/Damage taken −2%/.test(mu.gives), 'the wing’s bonus');
 
     /* 6: the run comes back with the save */

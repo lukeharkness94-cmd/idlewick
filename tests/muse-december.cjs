@@ -55,8 +55,9 @@ const { chromium } = require('playwright');
     });
     /* one concrete step heads the board (owner, 19 Dec 2026): a label, the step, why it matters, then the tracks */
     await board.getByText('Next step').waitFor();
-    await board.getByRole('button', { name: 'Restore the village well' }).waitFor();
-    assert.equal(await board.getByText('Restore the village well', { exact: true }).count(), 1);
+    /* the pinned restoration has its own strip under the quest row (owner, 22 Dec 2026: one home per thing) */
+    await page.locator('#rw-strip').getByText('Restore the village well', { exact: true }).first().waitFor();
+    assert.equal(await board.getByText('Restore the village well', { exact: true }).count(), 0);
     /* the pinned quest has its own row under the menu, so the board no longer repeats it (owner, 22 Dec 2026) */
     assert.match(await board.innerText(), /Next step.*Restore Withy Green/is); assert.doesNotMatch(await board.innerText(), /Pinned/);
     const fit = await board.boundingBox();

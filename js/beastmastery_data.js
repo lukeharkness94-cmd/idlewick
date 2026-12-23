@@ -12,10 +12,10 @@ D.BEAST_SPECIES = {
 };
 /* mythical since 28 Nov 2026 (owner: companions are mythical, no animal in both skills); ids, passives and evolutions kept */
 const BOND_LORE = {
-  bond_wolf: 'A chimera cub with a lion’s mane of embers, a goat’s horns and a tail that answers back. Lies across the hearth and bites at the right moment.',
-  bond_boar: 'A briar fae the size of a gate-post, all thorn and bark, that walks the hedgerows and trips up anyone you dislike.',
-  bond_owl: 'A sylph of the dusk wind that reads over your shoulder and turns the pages for you.',
-  bond_bear: 'A golem of honeycomb and amber that hums like a hive and stands between you and the worst a boss can do.'
+  bond_wolf: 'A chimera cub with a mane of embers, a goat’s horns and a tail that hisses. It lies across the hearth.',
+  bond_boar: 'A briar fae the size of a gatepost, all thorn and bark. It walks the hedges at night and trips people up.',
+  bond_owl: 'A sylph from the evening wind. It reads over your shoulder and turns the page when it’s finished.',
+  bond_bear: 'A golem made of honeycomb and amber that hums like a hive. It stands in front of you in a fight.'
 };
 for (const [id, s] of Object.entries(D.BEAST_SPECIES)) {
   const p = { id, name: s.name, kind: s.kind, col: s.col, collectible: true, bonus: {}, text: 'A bond shaped by your adventures.', lore: BOND_LORE[id], src: { type: 'beasttrap', hero: s.hero, town: s.town } };

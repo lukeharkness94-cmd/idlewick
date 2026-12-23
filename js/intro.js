@@ -43,31 +43,31 @@ const move = (e, x, y) => { e.style.transform = `translate3d(${Math.round(x)}px,
 /* ---------- the words: spoken or shown, a line at a time ---------- */
 const WORDS = {
   bells: 'Every town on the old road had a bell.',
-  noon: 'It rang once, at noon. The market opened, the kettles went on, and somebody always went to the well to complain about the weather.',
+  noon: 'It rang once, at noon. The market opened, the kettles went on, and somebody went to the well to complain about the weather.',
   noonSay: 'Noon already? I’ve done nothing.',
-  work: 'Nobody thought much about the bells. You don’t, with things that work.',
+  work: 'People set their clocks by it and otherwise didn’t think about it.',
   missing: 'Then the bells started to go missing.',
-  rope: 'By breakfast there was just a rope, swinging a bit guiltily. Several people saw nothing, very carefully.',
-  traders: 'Without the noon bell, fewer traders came. Then whole market days went by with nobody on the road.',
+  rope: 'In the morning there was a rope on the belfry floor and cart tracks going out of the gate.',
+  traders: 'Without a noon bell the traders stopped coming, and then there wasn’t a market.',
   pans: 'I’m off to my sister’s. I’m taking the good pans.',
-  left: 'People did what people do. They packed up and left.',
-  far: 'Far down the road, someone who grew up in Withy Green was having a perfectly ordinary week.',
+  left: 'Family by family, people packed up and left.',
+  far: 'Two days down the road, somebody who grew up in Withy Green was having an ordinary week.',
   knock: 'Knock, knock.',
-  knight: 'You are not a knight. Nobody chose you. There was no prophecy, just a letter and a very long walk.',
-  enough: 'You can fish, cut timber, cook a decent meal and hold your ground when it matters. It turns out that is enough to start.',
-  home: 'Withy Green. Home, more or less.',
+  knight: 'You’ve never been a knight or anything like one. You got a letter, and you’ve been walking for two days.',
+  enough: 'You can fish, cut timber, cook a decent supper and look after yourself in a fight.',
+  home: 'Withy Green. You can smell Mabel’s kitchen from the gate.',
   goal: 'Help a town get back on its feet, then beat the creature blocking its road. That opens the way to the next town.',
-  word: 'Somewhere at the end of that road is whoever has the bells. You would like a word.'
+  word: 'Whoever has the bells is at the far end of that road.'
 };
 const LETTER = name => [
   ['date', 'Withy Green, early spring'],
   ['dear', name ? `Dear ${name},` : 'Hello, pet.'],
-  ['', 'The well is broken and someone has taken the bucket. Who steals a bucket? Goblins, apparently.'],
-  ['', 'The noon bell is gone, too. Half the houses on the green are empty, and Mabel is feeding the rest of us out of sheer stubbornness.'],
-  ['', 'I can’t pay much. There is a bed, a rod, an axe, and more work than one person ought to take on. I am told that is what friends are for.'],
-  ['', 'You grew up here. Come home. Bring boots.'],
+  ['', 'The well’s broken and goblins have taken the bucket. The noon bell has gone as well, taken in the night, and we found the rope on the floor in the morning.'],
+  ['', 'Without the bell the traders don’t stop, so half the green is empty. Mabel is feeding whoever’s left, me included.'],
+  ['', 'I can’t pay you much. There’s your old room, a rod and an axe, and plenty wants doing.'],
+  ['', 'Please come. Bring boots, the lane’s terrible.'],
   ['sign', 'Peg'],
-  ['ps', 'P.S. Orrin says hello. He doesn’t, but he would if he were nicer.']
+  ['ps', 'P.S. Orrin says hello. He says it is to be logged as “hello”.']
 ];
 
 /* ---------- Withy Green as it was, and as it is (the belfry is drawn by the opening itself) ---------- */

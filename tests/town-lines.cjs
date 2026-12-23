@@ -61,7 +61,8 @@ bad(P.filter(([id]) => !/^the /.test(DQ.projectPlace(id))).map(([id]) => `${id}:
 UI.tab.projectChoice = 'inn'; const work = UI.projectsPanel();
 assert.doesNotMatch(work, /each delivery also pays/, 'the loaf comes once a line is all in');
 assert.match(work, /a loaf when it’s all in/);
-assert.match(work, /Once restored: the inn sign/, 'an unfinished site says what it will be');
+assert.ok(work.includes(D.PROJECT_NOW.inn) && !work.includes(D.PROJECTS.inn.story), 'an unfinished site says what is wrong with it now');
+bad(P.filter(([id]) => !D.PROJECT_NOW[id] || D.PROJECT_NOW[id].length > 90).map(([id]) => id), 'every site has a line for how it stands now, at most 90 characters');
 
 /* 6 the grand opening */
 DQ.S = DQ.newState(); DQ.S.coins = 20000; for (const id of DQ.townSites('willowbrook')) DQ.S.projects[id] = true;

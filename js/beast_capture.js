@@ -40,10 +40,10 @@ D.READ = Object.fromEntries(D.READS.map(r => [r.id, r]));
 /* what the beast does on the Read, by kind and by what it wants: the same tell means the same thing across a kind */
 D.CAPTURE_TELLS = {
   small: { calm: 'Ears flat, one paw off the ground.', call: 'It sits up and looks straight at you.', feed: 'Its nose is going. It has found the bait.' },
-  winged: { calm: 'Feathers up, wings half open.', call: 'It tilts its head at you, one eye and then the other.', feed: 'It sidles along the branch towards the bait.' },
+  winged: { calm: 'Feathers up, wings half open.', call: 'It tilts its head at you, one eye and then the other.', feed: 'It’s coming along the branch towards the bait, sideways.' },
   hoofed: { calm: 'It paws the ground and blows.', call: 'Ears forward. It takes one step, then waits.', feed: 'It stretches its neck towards the bait and no further.' },
-  fierce: { calm: 'Hackles up, and a low noise you feel in your boots.', call: 'It circles, watching you and not the cage.', feed: 'It licks its chops and eyes the bait.' },
-  spirit: { calm: 'It flickers, and the air goes cold.', call: 'It drifts closer when you move and away when you stop.', feed: 'It hangs over the bait like a moth over a lamp.' } };
+  fierce: { calm: 'Hackles up, and a growl you can feel in your boots.', call: 'It circles, watching you and not the cage.', feed: 'It licks its chops and eyes the bait.' },
+  spirit: { calm: 'It flickers, and the air goes cold.', call: 'It drifts closer when you move and away when you stop.', feed: 'It’s hanging in the air just over the bait.' } };
 /* each species wants one answer when wary and one when curious, fixed by its name */
 { const h = t => { let x = 2166136261; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
   for (const m of D.MYTHS) m.reads = [0, 1].map(st => D.READS[h(m.id + ':' + st) % 3].id); }
@@ -117,7 +117,7 @@ Q.KIND_EXT.capture = {
       Q.log(text, right ? 'good' : 'warn'); Q.notify({ kind: 'info', key: 'read:' + m.id + ':' + st + ':' + ans, icon: 'paw', col: right ? '#9be07a' : '#d9a066', title: right ? `${an} works when ${when}` : `Not ${an.toLowerCase()} when ${when}`, text, sound: false, ttl: 7000 }); }
     Q.eggDrop('action');
     if (!ok) { if (!good) C.escaped = (C.escaped || 0) + 1;
-      if (!Q.sim.on && !Q.forecasting) Q.log(good ? `The ${named(m.id)} comes closer. Curious now.` : `The ${named(m.id)} ${st ? 'backs off. Wary again' : 'shies and stays wary'}. It has not gone anywhere.`);
+      if (!Q.sim.on && !Q.forecasting) Q.log(good ? `The ${named(m.id)} comes closer. Curious now.` : `The ${named(m.id)} ${st ? 'backs off. Wary again' : 'shies and stays wary'}. It’s still there.`);
       stopIfOut(); return; }
     a.count++; Q.qev('trapspring', m.id);
     if (keep) {

@@ -3,14 +3,14 @@
 (() => {
 const Q = window.DQ, D = Q.data;
 const occasions = {
-  willowbrook:['A supper for the repair crew','Mabel has borrowed every table on the lane for the people who mended the village.','The supper runs late. Someone has carved your name under a bench.'],
-  mossbarrow:['Stories at the mill','The miller has stopped the sails for a night of stories. Half of them are about a missing sack of flour.','You leave with flour on your sleeve and a story the miller swears is true.'],
-  saltmere:['Lanterns on the harbour','The crews light lanterns on the quay for the boats still at sea. There’s room for one more.','The lights reach across the water. A returning crew answers with three flashes.'],
-  ironpeak:['The miners’ tune','The miners’ choir meets at the forge. Brannoc says the hammer keeps better time than they do.','They work your name into a verse. Brannoc asks you to ignore the rhyme.'],
-  gloomfen:['Lights along the boardwalk','Neighbours set little lamps along the boardwalk and name the people who kept the paths safe.','The lamps make a winding line through the mist. Nobody has to walk home alone.'],
-  emberfall:['The cooling hearth','The smiths open the forge hall for tiny castings and enormous opinions about metal.','A child proudly shows you a crooked casting. The smith calls it a promising first attempt.'],
-  skyreach:['Kites above the cloudline','The monks fly kites from the courtyard. One novice has made a kite far too big to hold alone.','The kite nearly takes all of you into the clouds. The novice is planning a bigger one.'],
-  hollow:['Names in the quiet garden','Candles in the memorial garden. The keepers trade stories of the town when it was full.','Someone tells you a happy story about a house you thought had always been empty.']
+  willowbrook:['A supper for the repair crew','Mabel has borrowed every table on the lane. It’s for the people who mended the village.','It goes on until one. Somebody has carved your name under a bench, nearly spelled right.'],
+  mossbarrow:['Stories at the mill','The miller has stopped the sails so people can hear. It’s mostly the one about the sack of flour.','You go home with flour on your sleeve, knowing where the sack went.'],
+  saltmere:['Lanterns on the harbour','The crews put lanterns on the quay for the boats that are still out. They’ve kept a space for yours.','You can see them right across the water. After a bit a boat flashes back three times.'],
+  ironpeak:['The miners’ tune','The miners’ choir practises at the forge. Brannoc keeps time on the anvil.','They’ve put your name in the third verse. It’s been rhymed with something it doesn’t rhyme with.'],
+  gloomfen:['Lights along the boardwalk','Everybody puts a lamp out along the boardwalk and says who’s been looking after it this year.','There are lamps all the way to the ferry. People walk home in the middle of the path for once.'],
+  emberfall:['The cooling hearth','The smiths open the forge hall and let people cast something small. They all tell you how.','A girl of about six shows you a spoon with two ends. Dob has asked her where she trained.'],
+  skyreach:['Kites above the cloudline','The monks fly kites from the courtyard. One of the novices has made one that needs four people.','It takes all four of you off the ground for a moment. The novice is already drawing the next one.'],
+  hollow:['Names in the quiet garden','They light candles in the memorial garden and talk about the town when there were people in it.','Somebody tells you about the house with the blue door. There were seven children in it and one bath.']
 };
 D.TOWN_OCCASIONS = occasions;
 })();

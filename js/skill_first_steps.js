@@ -19,7 +19,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
   switch (skill) {
     case 'fishing':
       return !Q.itemDiscovered('bread_paste') && Q.lvl(skill) < 15
-        ? lead('Fish plain to keep your bread for food, or turn it into bait and learn what bites.', recipe('Make bread paste', 'cook_bread_paste')) : '';
+        ? lead('Use bread as food, or turn some of it into bait and see what bites.', recipe('Make bread paste', 'cook_bread_paste')) : '';
     case 'woodcutting':
       if (Q.lvl(skill) >= 30) return lead('Coppicing yields poles for Fishing pots and Hunting traps. Select Coppicing before you cut.');
       if (choice.yieldId === 'flax') return lead('Flax makes string for field kit, or canvas for the Mossbarrow market.',
@@ -32,9 +32,9 @@ UI.skillFirstAction = (skill, kind, choice) => {
       return Q.depthSysUsed && !Q.depthSysUsed('travel_meals') ? '' : lead('Pack a travel meal: eating one gives a 20-minute effect.',
         recipe('View travel meal', 'cook_trail_lunch'));
     case 'thieving':
-      return Q.lvl(skill) < 20 ? lead('A watched mark grows wary. Switch to another while attention cools, and compare the success chance on each card.') : '';
+      return Q.lvl(skill) < 20 ? lead('If you keep picking on one person they get wary. Try somebody else for a while; each card shows your chance.') : '';
     case 'melee':
-      return kind === 'drill' && Q.lvl(skill) < 15 ? lead('Try a counter on a creature you have met. Compare damage types in the field guide.', action('Read field guide', 'go', 'bestiary')) : '';
+      return kind === 'drill' && Q.lvl(skill) < 15 ? lead('Creatures you’ve met have their weak spots in the field guide. Try a weapon that suits.', action('Read field guide', 'go', 'bestiary')) : '';
     case 'ranged':
       return kind === 'drill' && Q.lvl(skill) < 15 ? lead('Use the range to learn a shot without spending arrows. Equip your quiver when you head into a fight.', action('Open equipment', 'go', 'character')) : '';
     case 'farming':
@@ -76,9 +76,9 @@ UI.skillFirstAction = (skill, kind, choice) => {
     case 'hunting':
       if (kind !== 'hunt' || Q.lvl(skill) >= 15) return '';
       return Q.huntFavourite(id)
-        ? lead('Use what you learned on your next hunt. Craft a wooden trap when you want to try material fieldwork or live capture.',
+        ? lead('Use what you learned on your next hunt. A wooden trap will let you try fieldwork or catch something alive.',
           recipe('Make a wooden trap', 'craft_trap'))
-        : lead('The hunt records whether this quarry likes your lure. Save wooden traps for fieldwork and live capture.');
+        : lead('The animal’s card says whether it likes your lure. Save wooden traps for fieldwork and live capture.');
     case 'exploration': {
       const town = D.RECIPES[id]?.town;
       if (!town) return '';
@@ -91,7 +91,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
       return '';
     }
     case 'magic':
-      return id === 'craft_runes' ? lead('These 16 runes supply 16 Spark casts. Check the cost of your spell before heading back.',
+      return id === 'craft_runes' ? lead('These 16 runes are enough for 16 casts of Spark. Check what your spell costs before you go back.',
         action('Open Spellbook', 'tab', 'magic', 'Spellbook')) : '';
     case 'sailing':
       return voyagePreparation(id);
@@ -102,7 +102,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
 
 /* A study teaches one practical result; it runs independently of the current activity. */
 const studies = [
-  { id:'goblin_counter', br:'combat', name:'Goblin counter sketches', desc:'Learn the Withy Green goblin’s weak point from your encounter. Compare a counter with your current weapon.',
+  { id:'goblin_counter', br:'combat', name:'Goblin counter sketches', desc:'Learn the Withy Green goblin’s weak spot by fighting one, then compare weapons.',
     cost:{ coins:25, feather:2 } },
   { id:'pond_lunch', br:'craft', name:'Pond provisions', desc:'Learn an early Angler’s lunch recipe. It uses sardine and bread and helps you bring back extra fish.',
     cost:{ coins:25, feather:2 } }
@@ -126,9 +126,9 @@ UI.DO.skillgoblin = () => UI.openGuide('goblin');
 const patrol = {
   id:'salt_smokers_watch', town:'saltmere', adv:8, req:'crab_cull',
   name:'Supper for the watch', giver:'Harbourmaster Ilsa',
-  blurb:'Marla has the smokehouse lit again. Cook shrimp for the night watch and she’ll pack you two hot suppers. Eat one before you face Barnacle.',
+  blurb:'Marla’s got the smokehouse lit again. Do the night watch some shrimp and she’ll pack you two hot suppers. Have one before you go near Barnacle.',
   spoken:true,
-  thanks:'Your supper, from Marla’s smokehouse. Eat it hot, before you set out. The watch says thank you, with their mouths full.',
+  thanks:'Here, two suppers, still hot. Eat them sitting down. The watch say thank you, or I think that’s what it was, they’d all got their mouths full.',
   obj:[{ev:'cook',key:'shrimp',n:6,label:'Cook 6 shrimp for the watch'}],
   reward:{ coins:70, items:{watchman_supper:2} }
 };
@@ -142,12 +142,12 @@ Q.regionNext = () => {
     const status = Q.questState(patrol);
     const fromReward = (S().gameTime || 0) - (S().lastBeatAt ?? 0);
     if (status === 'ready') return { title:'Collect your watch suppers', detail:'Eat a supper from your pack before facing Barnacle for 5% less damage for 20 minutes.', action:'qclaim', a:patrol.id };
-    if (status === 'new' && fromReward >= 25 * 60000) return { title:'Accept “Supper for the watch”', detail:'Prepare a meal that softens Barnacle’s blows while you train.', action:'qstart', a:patrol.id };
+    if (status === 'new' && fromReward >= 25 * 60000) return { title:'Accept “Supper for the watch”', detail:'Marla’s supper takes the edge off Barnacle’s blows.', action:'qstart', a:patrol.id };
     if (status === 'active') {
       const remain = patrol.obj[0].n - Q.objProg(patrol, S().q[patrol.id], 0);
       const raw = Q.have('raw_shrimp'), cook = Q.recipeDiscovered(D.RECIPES.cook_shrimp) && raw >= remain;
       return {title:cook ? 'Cook for the night watch' : 'Catch shrimp for the night watch',
-        detail:`${remain} more to cook. Ilsa will send you off with two suppers for Barnacle.`,
+        detail:`${remain} more to cook. Marla will give you two suppers for Barnacle.`,
         action:'journeytask', a:cook ? 'recipe' : 'fish', b:cook ? 'cook_shrimp' : 'shrimp'};
     }
   }

@@ -2,14 +2,14 @@
 (() => {
 const Q=window.DQ,D=Q.data,UI=Q.ui,{esc}=Q;
 const profiles={
- willowbrook:{clock:1500,every:5,mult:.9,weak:['crush'],resist:[],threat:'A swarm of quick ordinary bites; the fifth attack calls the swarm.',answer:'Defence, ordinary-hit protection or reflecting damage help. Food and a fast weapon also work.'},
- mossbarrow:{clock:2400,every:4,mult:1.75,weak:['fire','crush'],resist:['stab'],threat:'A slow duel with a heavy cleave every fourth attack.',answer:'Brace, a shield response or special protection soften the cleave. Fire or a hammer shortens the duel.'},
- saltmere:{clock:2100,every:4,mult:1.15,freeze:1,weak:['storm'],resist:['fire'],threat:'Every fourth beam costs you your next attack unless interrupted.',answer:'Shield Bash or Arcane Ward can stop a beam; steady food or storm damage keeps you in the fight.'},
- ironpeak:{clock:2400,every:5,mult:1.8,weak:['fire'],resist:['frost'],threat:'A long build-up, then an avalanche every fifth attack.',answer:'Brace or special protection helps most. Fire, healing and a stronger defence are viable preparations too.'},
- gloomfen:{clock:2300,every:4,mult:1.05,hex:3,weak:['fire','slash'],resist:['aether'],threat:'Every fourth rite leaves three attacks of lingering damage.',answer:'Interrupting or absorbing the rite prevents the curse. Sustained food, healing or a quick finish can carry you through.'},
- emberfall:{clock:1900,every:3,mult:1.35,weak:['frost'],resist:['fire'],threat:'Frequent quenching blows; frost dampens their heat.',answer:'Frost cuts special damage. Brace, a special-guarding companion or sufficient meals are alternatives.',frostMult:.65},
- skyreach:{clock:1900,every:4,mult:1.2,weak:['stab','storm'],resist:['crush'],threat:'Fast ordinary attacks and a great peal every fourth blow.',answer:'Ranged positioning softens the peal; ordinary-hit protection, defence and Brace offer other approaches.',rangedMult:.65},
- hollow:{clock:2000,every:3,mult:1.4,weak:['aether'],resist:['slash'],threat:'A long fight with an eclipse every third blow.',answer:'Sustained healing and special responses matter. Aether, lifesteal or a general-purpose strong build can finish it.'}
+ willowbrook:{clock:1500,every:5,mult:.9,weak:['crush'],resist:[],threat:'It bites fast, and every fifth attack brings the other rats.',answer:'Armour that softens ordinary hits helps, or damage that bounces back. So do food and a fast weapon.'},
+ mossbarrow:{clock:2400,every:4,mult:1.75,weak:['fire','crush'],resist:['stab'],threat:'A slow fight. Every fourth attack is a heavy cleave.',answer:'Brace or a shield softens the cleave. Fire or a warhammer makes the fight shorter.'},
+ saltmere:{clock:2100,every:4,mult:1.15,freeze:1,weak:['storm'],resist:['fire'],threat:'Every fourth beam costs you your next attack unless you stop it.',answer:'Shield Bash or Arcane Ward stops a beam. Otherwise bring food, or storm damage.'},
+ ironpeak:{clock:2400,every:5,mult:1.8,weak:['fire'],resist:['frost'],threat:'Every fifth attack is an avalanche.',answer:'Brace helps most. Fire, healing or more Defence work too.'},
+ gloomfen:{clock:2300,every:4,mult:1.05,hex:3,weak:['fire','slash'],resist:['aether'],threat:'Every fourth rite hurts you for three attacks afterwards.',answer:'Shield Bash or Arcane Ward stops the rite. Otherwise bring plenty of food, or finish it quickly.'},
+ emberfall:{clock:1900,every:3,mult:1.35,weak:['frost'],resist:['fire'],threat:'Frequent heavy blows. Frost takes the heat out of them.',answer:'Frost cuts her special damage. Brace, a guarding companion or plenty of meals also work.',frostMult:.65},
+ skyreach:{clock:1900,every:4,mult:1.2,weak:['stab','storm'],resist:['crush'],threat:'Quick ordinary attacks, and a loud one every fourth blow.',answer:'Fighting at range softens the loud one. Armour, Defence and Brace help too.',rangedMult:.65},
+ hollow:{clock:2000,every:3,mult:1.4,weak:['aether'],resist:['slash'],threat:'A long fight, with an eclipse every third blow.',answer:'Bring something that heals you and something that answers his special. Aether hurts him most.'}
 };
 D.TOWER_PROFILES=profiles;
 for(const [town,p]of Object.entries(profiles)){
@@ -20,10 +20,10 @@ for(const [town,p]of Object.entries(profiles)){
 }
 /* More distinctive support roles trade some direct support damage for an existing signature behaviour. */
 D.BEAST_ROLES={
- bond_wolf:{role:'Striker',key:null,support:1,text:'Critical hits and the strongest direct support. A useful everyday companion.'},
- bond_boar:{role:'Disruptor',key:'heckle',support:.7,text:'Enemy skips its second attack each fight. Keeps its coin bonus; less direct support than the chimera.'},
- bond_owl:{role:'Research partner',key:'night',support:.7,text:'Research runs 10% faster while assigned. Keeps its XP bonus and offers modest combat support.'},
- bond_bear:{role:'Special guard',key:'cold',support:.65,text:'Special attacks deal 20% less damage. Keeps its boss-damage bonus; lower direct support.'}
+ bond_wolf:{role:'Striker',key:null,support:1,text:'Lands more heavy hits and helps most in a fight. Good for every day.'},
+ bond_boar:{role:'Disruptor',key:'heckle',support:.7,text:'The enemy skips its second attack in each fight. Keeps its coin bonus. Helps less than the chimera otherwise.'},
+ bond_owl:{role:'Research partner',key:'night',support:.7,text:'Studies run 10% faster while it’s with you. Keeps its XP bonus and helps a little in a fight.'},
+ bond_bear:{role:'Special guard',key:'cold',support:.65,text:'Special attacks do 20% less damage. Keeps its bonus against bosses. Helps less otherwise.'}
 };
 for(const [id,r]of Object.entries(D.BEAST_ROLES)){
  if(r.key&&D.PET[id])D.TRICKS[id]={key:r.key,name:r.role,text:r.text};

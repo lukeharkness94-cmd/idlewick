@@ -109,7 +109,7 @@ test('older saves: an open quest starts again on the new tasks, a ready one can 
   assert.deepEqual([...q.S.q[G.mining.init].p], [0, 0]); assert.equal(q.S.q[G.mining.init].g, 2);
   assert.equal(q.S.q[G.woodcutting.init].s, 'ready');
   q.claimQuest(G.woodcutting.init); assert.equal(q.S.q[G.woodcutting.init].s, 'done');
-  assert.equal(q.guildState('hitpoints'), 'specialist'); assert.equal(q.heroTitle(), 'The Hearth Carried Far');
+  assert.equal(q.guildState('hitpoints'), 'specialist'); assert.equal(q.heroTitle(), 'Hale and Hearty');
 });
 
 test('titles are earned once; forecasts claim nothing; a failed save rolls a claim back', () => {

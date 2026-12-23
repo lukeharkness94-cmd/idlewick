@@ -9,39 +9,94 @@ DQ.questImpact = id => id === 'first_steps'
   ? ({ kitchen: 'Fed the repair crew and got the inn started.', timber: 'Restocked Withy Green’s timber for the well.' }[DQ.openingRouteId ? DQ.openingRouteId() : ''] || 'Helped Withy Green start on the well.')
   : ({ hungry_cook: 'Brought Mabel’s kitchen back to life.' }[id] || '');
 D.PROJECTS = {
-  well: { town: 'willowbrook', name: 'Restore the village well', cost: { log_normal: 20, coins: 25 }, reward: 'You heal 10% faster outside fights.', story: 'Fresh water flows through Withy Green again.' },
-  inn: { town: 'willowbrook', name: 'Reopen the village inn', cost: { log_normal: 10, shrimp: 12, coins: 50 }, reward: 'Food restores 5% more health.', story: 'The inn sign is back up. Mabel has a kitchen full of guests.' },
-  forge: { town: 'willowbrook', name: 'Rekindle the village forge', cost: { bar_bronze: 10, log_oak: 15, coins: 300 }, reward: 'Smithing is 5% faster.', story: 'Smoke curls from the forge chimney and the anvil rings across the green.', fx: { speed_smithing: .05 } },
-  garden: { town: 'willowbrook', name: 'Plant the village gardens', cost: { crop_potato: 15, crop_onion: 10, coins: 200 }, reward: 'Crops grow 5% faster.', story: 'Neat rows of vegetables and a riot of flowers fill the old common.', fx: { grow: .05 } },
-  library: { town: 'willowbrook', name: 'Reopen the reading room', cost: { log_oak: 25, feather: 20, coins: 800 }, reward: 'XP +2% in every skill.', story: 'Lamps burn late in the reading room, and the shelves are full again.', fx: { xpAll: .02 } },
-  watchtower: { town: 'willowbrook', name: 'Raise the watchtower', cost: { log_oak: 40, bar_iron: 8, coins: 1500 }, reward: 'Creatures deal 2% less damage.', story: 'A sturdy watchtower stands over the road, a lantern burning at the top.', fx: { dr: .02 } }
+  well: { town: 'willowbrook', name: 'Restore the village well', cost: { log_normal: 20, coins: 25 }, reward: 'You heal 10% faster outside fights.', story: 'The winch turns and the new bucket doesn’t leak. There was a queue by seven.' },
+  inn: { town: 'willowbrook', name: 'Reopen the village inn', cost: { log_normal: 10, shrimp: 12, coins: 50 }, reward: 'Food restores 5% more health.', story: 'Four rooms made up and three taken. Mabel has put a pie in the window to get the fourth.' },
+  forge: { town: 'willowbrook', name: 'Rekindle the village forge', cost: { bar_bronze: 10, log_oak: 15, coins: 300 }, reward: 'Smithing is 5% faster.', story: 'The forge has been lit every day this week. Brannoc has moved his stool closer to it.', fx: { speed_smithing: .05 } },
+  garden: { town: 'willowbrook', name: 'Plant the village gardens', cost: { crop_potato: 15, crop_onion: 10, coins: 200 }, reward: 'Crops grow 5% faster.', story: 'Potatoes and onions on the old common, and sweet peas on the fence because Hettie asked.', fx: { grow: .05 } },
+  library: { town: 'willowbrook', name: 'Reopen the reading room', cost: { log_oak: 25, feather: 20, coins: 800 }, reward: 'XP +2% in every skill.', story: 'Open until nine. Most of the books are about sheep.', fx: { xpAll: .02 } },
+  watchtower: { town: 'willowbrook', name: 'Raise the watchtower', cost: { log_oak: 40, bar_iron: 8, coins: 1500 }, reward: 'Creatures deal 2% less damage.', story: 'You can see the hill fort from the top. Orrin has drawn up a rota with one name on it.', fx: { dr: .02 } }
 };
 /* A villager's reaction when a project is finished. Short, warm and in their own voice. */
+/* what each site looks like before anyone has mended it: the line on an unfinished restoration's card (its story is the
+   line once it is done) */
+D.PROJECT_NOW = {
+  well: 'The winch is broken and the bucket has no bottom. It’s a long walk to the river.',
+  inn: 'It’s shut. There’s a hole in the roof over the good room, and birds in it.',
+  forge: 'The bellows have split and the coal’s wet. Brannoc has been mending pans on his doorstep.',
+  garden: 'Nettles up to your waist, and a wheelbarrow in there somewhere.',
+  library: 'The roof came in over the shelves. Hettie has the books in her spare room.',
+  watchtower: 'The stairs stop at the second floor. Orrin has been using a ladder.',
+  market: 'Bare posts. They’ve been selling off the backs of carts, when it isn’t raining.',
+  jetty: 'Half the planks have gone, so the fish come up in a bucket on a rope.',
+  hearth: 'The chimney’s blocked. The night shift eats its dinner in its coats.',
+  lanterns: 'The posts are still there. Most people don’t go out after dark.',
+  cistern: 'It cracked in the cold. They’re carrying snow in to melt.',
+  bridge: 'One rope and about a third of the boards. The post comes the long way round.',
+  refuge: 'Two walls and no roof. People have been sleeping in the lee of it.',
+  moss_windmill: 'Two sails are off and the brake has rusted on. They grind at home, by hand.',
+  moss_granary: 'The floor has rotted through, and the rats come up from underneath.',
+  moss_pond: 'It’s full of weed. The ducks walk across it.',
+  moss_tannery: 'The frames are broken and the vats leak. Hides have been going off in the sheds.',
+  moss_hall: 'The roof beam’s cracked. They hold meetings in the inn, and nothing gets written down.',
+  salt_smokehouse: 'The door’s gone and the racks are down. The fish gets salted or it gets thrown back.',
+  salt_nets: 'The nets are in a heap on the quay, with a family of rats in them.',
+  salt_lighthouse: 'There’s no light. Two boats hit the same rock in March.',
+  salt_saltpans: 'The walls have slumped and the reeds have grown in.',
+  salt_boathouse: 'The slip has gone soft and one wall has fallen on the last boat.',
+  iron_smelter: 'It’s stone cold, and there’s a lump of old iron stuck in the bottom.',
+  iron_lift: 'The cable snapped. It’s four hundred and ten rungs up, with your tools.',
+  iron_furstore: 'The moths got in. There are two good coats left for the whole upper shift.',
+  iron_assay: 'The scales are bent. Finds get guessed at, and there have been fights.',
+  iron_gate: 'It’s off its hinges. They prop it shut with a cart.',
+  fen_boardwalk: 'Every third plank is missing, and it isn’t always the same ones.',
+  fen_herbary: 'The damp got into it. Everything that was hung up to dry has gone furry.',
+  fen_stilthouse: 'Six houses have sunk to the doorstep. The people are sleeping in the loft.',
+  fen_eelweir: 'There’s a gap in it, and the eels have noticed.',
+  fen_shrine: 'The flame went out in the autumn, and the mist comes right up to the houses.',
+  ember_kiln: 'The lining has cracked. All the windows are patched with oiled paper.',
+  ember_armoury: 'The racks have come down, and it’s all in one pile with the sharp end out.',
+  ember_baths: 'The pipes are blocked, so the pools are full of ash.',
+  ember_ward: 'The runes have worn smooth. The outside wall’s too hot to lean on by noon.',
+  ember_forge: 'The vents have closed up, and the big anvil’s been cold for two years.',
+  sky_windchimes: 'They came down in a gale. They’re all in a box, in one knot.',
+  sky_terraces: 'The walls have slipped and most of the soil’s in the valley.',
+  sky_scriptorium: 'There’s a window out. The ink freezes, so they copy in the kitchen.',
+  sky_eyrie: 'The perches have blown away. The birds sit on the kitchen roof and shout.',
+  sky_bell: 'The frame has split, so nobody dares to ring it.',
+  hollow_camp: 'There’s one tent and it’s got a hole in it. People don’t stop here.',
+  hollow_watch: 'The fire baskets have rusted through. It’s dark by four.',
+  hollow_archive: 'The ceiling leaks. The records are in the wet, in heaps.',
+  hollow_garden: 'It’s brambles. You can’t read any of the names.',
+  hollow_throne: 'The doors are stuck and the floor’s under water.',
+  bell: 'There’s an empty hook where the noon bell was.',
+  lamps: 'The big lamp has no lens, so the square’s dark by six.',
+  star: 'There’s a space over the well where a lantern used to hang.'
+};
 D.PROJECT_VOICES = {
-  well: ['Elder Peg', 'Cold, clear water. And a bucket! An actual bucket!'],
-  inn: ['Mabel the Cook', 'Sit, eat. The first bowl is always on the house for whoever fixed my sign.'],
-  forge: ['Old Brannoc', 'Hear that? The anvil sings again. Bring me ore whenever you like.'],
-  garden: ['Granny Bramble', 'Onions in rows, potatoes in hills. The bees will find us by morning.'],
-  library: ['Archivist Pell', 'Every shelf dusted. Every book a little less lonely.'],
-  watchtower: ['Captain Hale', 'From up here you can see the goblins coming. Mostly they turn round.'],
-  market: ['A Mossbarrow trader', 'A roof over the stalls! Prices are friendlier when nobody is wet.'],
-  jetty: ['A Saltmere dockhand', 'Boats tie up properly now. The gulls are furious.'],
-  hearth: ['An Cold Edge miner', 'Warm hands, steady picks. We owe you a pint and a pickaxe.'],
-  lanterns: ['A Mucklefen guide', 'Follow the lights and you will not follow the wisps.'],
-  cistern: ['A fireguard of Smeltham', 'Cool water at last. The courtyard steams like a kettle.'],
-  bridge: ['A Highstairs monk', 'The pilgrims cross singing. Some of them even in tune.'],
-  refuge: ['A weary traveller', 'Four walls and a fire, here of all places. Thank you.']
+  well: ['Elder Peg', 'Look at that, pet, that’s cold, that is. I’d forgotten it was that cold.'],
+  inn: ['Mabel the Cook', 'Sit down, love, eat that. Nobody who’s been up a ladder for my sign pays the first time.'],
+  forge: ['Old Brannoc', 'Good draw on her. Listen. That’s a sound anvil. Come and use it.'],
+  garden: ['Granny Bramble', 'Onions there, potatoes there, and that bit’s for the bees, dear. They’ve been to look.'],
+  library: ['Seamstress Hettie', 'I’ve dusted the lot, dear, and there’s one about buttons I’ve had to take home.'],
+  watchtower: ['Sergeant Orrin', 'Goblins sighted: four. Goblins who saw me and went home: three. I am seeing the fourth.'],
+  market: ['A Mossbarrow trader', 'There’s a roof! I sold more by ten o’clock than I did all last week, and my hair’s dry.'],
+  jetty: ['A Saltmere dockhand', 'You can tie a boat up and it’s still there after dinner. The gulls used to sit on that.'],
+  hearth: ['A Cold Edge miner', 'You come up off a shift and there’s a fire going. I’ve wanted that since about March.'],
+  lanterns: ['A Mucklefen guide', 'Follow the yellow ones. If it’s green and it moves, that isn’t one of ours.'],
+  cistern: ['A fireguard of Smeltham', 'We filled every bucket in the place. Warden Ignis did the last forty herself.'],
+  bridge: ['A Highstairs monk', 'They sing on the way across now. They used to hold their breath.'],
+  refuge: ['A weary traveller', 'Is this for anybody? I’ve been sleeping in a wardrobe.']
 };
 /* Regional projects use that region's own materials and give a distinct benefit. Every regional project also keeps the
    original +2% resting recovery, so players who finished one before this change keep exactly what they had. */
 const regionalProjects = [
- ['mossbarrow','market','Repair the market shelter','The market stalls are sheltered and traders can return.',{coins:100,log_normal:12,flax:6},{coin:.03},'Coins you win or find +3%, and you heal 2% faster outside fights.'],
- ['saltmere','jetty','Rebuild the fishing jetty','Fishing boats can unload safely at the repaired jetty.',{coins:200,log_normal:16,raw_sardine:12},{speed_fishing:.05},'Fishing is 5% faster, and you heal 2% faster outside fights.'],
- ['ironpeak','hearth','Relight the communal hearth','The hold has a warm refuge for returning miners.',{coins:1200,log_willow:30,ore_coal:25},{speed_mining:.05},'Mining is 5% faster, and you heal 2% faster outside fights.'],
- ['gloomfen','lanterns','Restore the marsh lanterns','Lanterns mark a safe path through the marsh.',{coins:2500,log_maple:30,bar_iron:15},{dr:.03},'Creatures deal 3% less damage, and you heal 2% faster outside fights.'],
- ['emberfall','cistern','Repair the cooling cistern','Fresh water reaches the citadel courtyards again.',{coins:5000,log_yew:30,bar_steel:15},{heal:.05},'Food restores 5% more health, and you heal 2% faster outside fights.'],
- ['skyreach','bridge','Repair the monastery bridge','Pilgrims can cross between the monastery peaks.',{coins:9000,log_magic:25,bar_mithril:12},{gather:.03},'Gathering is 3% faster, and you heal 2% faster outside fights.'],
- ['hollow','refuge','Rebuild the travellers’ refuge','A warm refuge stands among the ruins of the old court.',{coins:15000,log_elder:25,bar_adamant:12},{xpAll:.03},'XP +3% in every skill, and you heal 2% faster outside fights.']
+ ['mossbarrow','market','Repair the market shelter','There’s a roof on it now, and forty stalls. The cheese man has the driest corner.',{coins:100,log_normal:12,flax:6},{coin:.03},'Coins you win or find +3%, and you heal 2% faster outside fights.'],
+ ['saltmere','jetty','Rebuild the fishing jetty','Boats unload at the steps again. The fish used to come up in a bucket on a rope.',{coins:200,log_normal:16,raw_sardine:12},{speed_fishing:.05},'Fishing is 5% faster, and you heal 2% faster outside fights.'],
+ ['ironpeak','hearth','Relight the communal hearth','It’s lit day and night. Boots go on the left, socks on the rail.',{coins:1200,log_willow:30,ore_coal:25},{speed_mining:.05},'Mining is 5% faster, and you heal 2% faster outside fights.'],
+ ['gloomfen','lanterns','Restore the marsh lanterns','Sixty lanterns from the ferry to the gate, and somebody goes round with a can at dusk.',{coins:2500,log_maple:30,bar_iron:15},{dr:.03},'Creatures deal 3% less damage, and you heal 2% faster outside fights.'],
+ ['emberfall','cistern','Repair the cooling cistern','The water’s back in all three courtyards. There are ducks in one already.',{coins:5000,log_yew:30,bar_steel:15},{heal:.05},'Food restores 5% more health, and you heal 2% faster outside fights.'],
+ ['skyreach','bridge','Repair the monastery bridge','New rope, new boards and a handrail on both sides. They asked for the handrail in writing.',{coins:9000,log_magic:25,bar_mithril:12},{gather:.03},'Gathering is 3% faster, and you heal 2% faster outside fights.'],
+ ['hollow','refuge','Rebuild the travellers’ refuge','Four walls, a stove and eight beds. Somebody has left a book there for the next person.',{coins:15000,log_elder:25,bar_adamant:12},{xpAll:.03},'XP +3% in every skill, and you heal 2% faster outside fights.']
 ];
 for(const [town,id,name,story,cost,fx,reward] of regionalProjects)D.PROJECTS[id]={town,name,story,cost,reward,fx:Object.assign({regen:.02},fx)};
 /* Every region restores six places, like Withy Green (Nov 2026). The five below each town's first project use that
@@ -49,47 +104,47 @@ for(const [town,id,name,story,cost,fx,reward] of regionalProjects)D.PROJECTS[id]
    them across the map adds up to a pleasant edge rather than a new balance curve. art = the restoration piece drawn. */
 const moreProjects = {
  mossbarrow: [
-  ['moss_windmill','windmill','Mend the windmill sails','The sails turn again and the miller grinds the whole valley’s grain.',{coins:250,log_hazel:30,wool:8},{grow:.03},'Crops grow 3% faster.',['Miller Tansy','Listen to her creak! That is the sound of bread, that is.']],
-  ['moss_granary','granary','Rebuild the granary','Dry grain stores mean seed for every season.',{coins:400,log_birch:40,crop_wheat:20},{xp_farming:.05},'Farming XP +5%.',['Farmer Hobb','No more rats in the seed corn. Plant whatever you like.']],
-  ['moss_pond','pond','Clear the mill pond','The weed is gone and carp rise in the clear pond.',{coins:600,ore_flint:30,raw_carp:20},{speed_fishing:.03},'Fishing is 3% faster.',['A Mossbarrow child','I saw a fish as big as my arm! Well, nearly.']],
-  ['moss_tannery','tannery','Reopen the tannery','Hides hang in rows and the leatherworkers are busy again.',{coins:900,cowhide:20,log_oak:30},{xp_crafting:.05},'Crafting XP +5%.',['Tanner Rook','Smells awful, works beautifully. Bring me hides.']],
-  ['moss_hall','hall','Raise the harvest hall','A long hall for harvest suppers, with a kitchen at one end.',{coins:1200,crop_cabbage:25,bar_bronze:20,milk:15},{heal:.03},'Food restores 3% more health.',['A Mossbarrow trader','The whole village ate together last night. First time in years.']]],
+  ['moss_windmill','windmill','Mend the windmill sails','All four sails go round and none of them squeaks. The miller starts at five.',{coins:250,log_hazel:30,wool:8},{grow:.03},'Crops grow 3% faster.',['Miller Tansy','Hear that creak? That’s a good creak, that is. The bad one was lower.']],
+  ['moss_granary','granary','Rebuild the granary','It’s off the ground on stone feet and it smells of dry barley. There’s a cat on the staff.',{coins:400,log_birch:40,crop_wheat:20},{xp_farming:.05},'Farming XP +5%.',['Farmer Hobb','Not one rat in the seed corn. I counted it bag by bag, then I went and told the wife.']],
+  ['moss_pond','pond','Clear the mill pond','They pulled fourteen carts of weed out of it. There are carp in there, and a hat.',{coins:600,ore_flint:30,raw_carp:20},{speed_fishing:.03},'Fishing is 3% faster.',['A Mossbarrow child','I saw one THIS big. Well, this big. It was a long way down.']],
+  ['moss_tannery','tannery','Reopen the tannery','There are hides on all the frames, and people have started eating their lunch upwind.',{coins:900,cowhide:20,log_oak:30},{xp_crafting:.05},'Crafting XP +5%.',['Tanner Joss','You get used to the smell. My wife hasn’t, but you do. Bring me hides.']],
+  ['moss_hall','hall','Raise the harvest hall','One long room with two fireplaces and forty benches, and a kitchen at the end.',{coins:1200,crop_cabbage:25,bar_bronze:20,milk:15},{heal:.03},'Food restores 3% more health.',['A Mossbarrow trader','Everybody sat down at the same time last night. I didn’t know there were that many of us.']]],
  saltmere: [
-  ['salt_smokehouse','smokehouse','Relight the smokehouse','Fish hang in the sweet smoke and keep for the winter.',{coins:800,log_palm:40,raw_herring:25},{xp_cooking:.05},'Cooking XP +5%.',['Smoker Marla','Herring, mackerel, anything that swims. It all tastes of oak now.']],
-  ['salt_nets','nets','Mend the drying nets','The nets are whole and the boats come home heavy.',{coins:1100,string:30,log_oak:30},{xp_fishing:.05},'Fishing XP +5%.',['A Saltmere dockhand','No holes! The fish are outraged.']],
-  ['salt_lighthouse','beacon','Light the harbour beacon','A brazier burns at the harbour mouth and the reefs are safe at night.',{coins:1500,ore_quartz:40,bar_iron:15},{dr:.01},'Creatures deal 1% less damage.',['Keeper Ansel','The reefs haven’t moved, but at least the crews can see them now.']],
-  ['salt_saltpans','saltpans','Rake the salt pans','White salt dries in neat squares along the shore.',{coins:2000,ore_quartz:30,raw_mackerel:25},{coin:.02},'Coins you win or find +2%.',['Salter Gwen','Salt pays for everything here. Now it pays again.']],
-  ['salt_boathouse','boathouse','Rebuild the boathouse','Hulls are tarred and new boats take shape on the slip.',{coins:2600,log_willow:40,bar_iron:20},{speed_woodcutting:.03},'Woodcutting is 3% faster.',['Shipwright Odo','Boats on the slip again. Bring me sound timber and I’ll stop using driftwood.']]],
+  ['salt_smokehouse','smokehouse','Relight the smokehouse','The racks are full and the whole street smells of oak. The cats have moved in opposite.',{coins:800,log_palm:40,raw_herring:25},{xp_cooking:.05},'Cooking XP +5%.',['Smoker Marla','Herring’s twelve hours, mackerel’s nine. I had a go at an egg. Don’t bother with an egg.']],
+  ['salt_nets','nets','Mend the drying nets','All the holes are done and the nets are up on their poles. There were a lot of holes.',{coins:1100,string:30,log_oak:30},{xp_fishing:.05},'Fishing XP +5%.',['A Saltmere dockhand','First haul, nothing fell out! I kept looking behind the boat for it.']],
+  ['salt_lighthouse','beacon','Light the harbour beacon','There’s a fire at the harbour mouth every night, and a boy with a shed to mind it.',{coins:1500,ore_quartz:40,bar_iron:15},{dr:.01},'Creatures deal 1% less damage.',['Keeper Ansel','The rocks are where they always were. It’s nice to be shown.']],
+  ['salt_saltpans','saltpans','Rake the salt pans','Neat white squares all the way along the shore. Don’t let the dog in.',{coins:2000,ore_quartz:30,raw_mackerel:25},{coin:.02},'Coins you win or find +2%.',['Salter Gwen','My gran raked this one, and then it was reeds for ten years. It’s good salt, taste it.']],
+  ['salt_boathouse','boathouse','Rebuild the boathouse','There’s one on the slip already and a second one drawn in chalk on the floor.',{coins:2600,log_willow:40,bar_iron:20},{speed_woodcutting:.03},'Woodcutting is 3% faster.',['Shipwright Odo','Dry timber! I’ve been using what washes up. My last boat had a pub sign in the bottom.']]],
  ironpeak: [
-  ['iron_smelter','smelter','Fire the great smelter','The great furnace roars and ingots cool in long rows.',{coins:1800,ore_coal:40,ore_iron:40},{speed_smithing:.03},'Smithing is 3% faster.',['Smelter Dagny','Hear her draw? Bring your ore. She’s been hungry for years.']],
-  ['iron_lift','lift','Repair the mine lift','The cage rattles up and down the shaft again.',{coins:2500,bar_iron:25,log_pine:30},{xp_mining:.05},'Mining XP +5%.',['A pit boy','No more ladders! My legs thank you.']],
-  ['iron_furstore','furstore','Stock the fur store','Warm furs for every miner going up the cold slopes.',{coins:3200,frost_pelt:15,log_cedar:30},{regen:.05},'You heal 5% faster outside fights.',['Old Gunnhild','Wrap up. The mountain does not care how brave you are.']],
-  ['iron_assay','assay','Reopen the assay office','The assayer weighs every find and pays a fair price.',{coins:4000,ore_silver:25,bar_steel:12},{speed_crafting:.03},'Crafting is 3% faster.',['Assayer Brannoc','Bring me your finds. I’ll tell you what they are before you sell them to a fool.']],
-  ['iron_gate','gate','Rehang the hold gate','The iron gate swings shut and the wolves stay outside.',{coins:5000,bar_steel:25,ore_jet:20},{dr:.01},'Creatures deal 1% less damage.',['A hold guard','Two tonnes of iron on new hinges. Let them knock.']]],
+  ['iron_smelter','smelter','Fire the great smelter','It took two days to get hot and it hasn’t been out since. The ingots reach the door.',{coins:1800,ore_coal:40,ore_iron:40},{speed_smithing:.03},'Smithing is 3% faster.',['Smelter Dagny','Seven years cold, she was, and she lit first time. Bring your ore. She’s hungry.']],
+  ['iron_lift','lift','Repair the mine lift','The cage goes up and down in about a minute. It used to be four hundred and ten rungs.',{coins:2500,bar_iron:25,log_pine:30},{xp_mining:.05},'Mining XP +5%.',['A pit boy','No more ladders! I’ve been up twice today and I didn’t even need to.']],
+  ['iron_furstore','furstore','Stock the fur store','There’s a coat for everybody on the upper shift, and three sizes of hat.',{coins:3200,frost_pelt:15,log_cedar:30},{regen:.05},'You heal 5% faster outside fights.',['Old Gunnhild','Arms up. Turn round. That’s yours, then, and wear the hat. It’s no good in your bag.']],
+  ['iron_assay','assay','Reopen the assay office','Every find gets weighed on a proper scale, and you get a ticket.',{coins:4000,ore_silver:25,bar_steel:12},{speed_crafting:.03},'Crafting is 3% faster.',['Assayer Thrain','Bring it here before you sell it. A lad last week had a ruby propping his door open.']],
+  ['iron_gate','gate','Rehang the hold gate','Two tonnes, on new hinges. It shuts at eight and opens at five.',{coins:5000,bar_steel:25,ore_jet:20},{dr:.01},'Creatures deal 1% less damage.',['A hold guard','You can shut it with one hand. The wolves came and had a look at it and went away.']]],
  gloomfen: [
-  ['fen_boardwalk','boardwalk','Lay the boardwalk','Planks run over the bog, dry underfoot all the way.',{coins:3500,log_mangrove:30,log_maple:30},{gather:.02},'Gathering is 2% faster.',['A Mucklefen guide','Nobody has lost a boot since. Well, one boot.']],
-  ['fen_herbary','herbary','Reopen the herbary','Bundles of marsh herbs dry beneath the rafters.',{coins:4500,crop_goldleaf:20,log_maple:25},{xp_herbalism:.05},'Herbalism XP +5%.',['Herbwife Mora','Bogmint for fevers, goldleaf for everything else.']],
-  ['fen_stilthouse','stilthouse','Raise the stilt houses','Homes stand above the water again, lamps in every window.',{coins:5500,log_mangrove:40,bogscale:10},{heal:.03},'Food restores 3% more health.',['A fen mother','Dry floors! The children can finally sit down.']],
-  ['fen_eelweir','eelweir','Mend the eel weir','The woven weir guides the catch into waiting baskets.',{coins:6500,raw_catfish:30,log_maple:30},{speed_fishing:.03},'Fishing is 3% faster.',['Eel-catcher Pip','The fen gives, if you ask it nicely and mend your weir.']],
-  ['fen_shrine','shrine','Rekindle the marsh shrine','A small flame burns at the shrine and the mist keeps its distance.',{coins:8000,ore_bogiron:20,bar_steel:20},{xp_magic:.05},'Magic XP +5%.',['Sister Wyn','The wisps used to come right up to the door. Not now.']]],
+  ['fen_boardwalk','boardwalk','Lay the boardwalk','Dry planks from the ferry to the far bank, with a rail on the deep side.',{coins:3500,log_mangrove:30,log_maple:30},{gather:.02},'Gathering is 2% faster.',['A Mucklefen guide','There’s been one boot lost since it opened, and he was dancing.']],
+  ['fen_herbary','herbary','Reopen the herbary','There’s bogmint and goldleaf hung up to dry, and you have to duck.',{coins:4500,crop_goldleaf:20,log_maple:25},{xp_herbalism:.05},'Herbalism XP +5%.',['Herbwife Mora','Bogmint for a fever and goldleaf for a cough. If you’ve got both, you want your bed.']],
+  ['fen_stilthouse','stilthouse','Raise the stilt houses','Six houses up out of the wet, with new ladders. One of them has curtains.',{coins:5500,log_mangrove:40,bogscale:10},{heal:.03},'Food restores 3% more health.',['A fen mother','The baby crawled right across the floor yesterday and came up dry. That’s a first.']],
+  ['fen_eelweir','eelweir','Mend the eel weir','They’ve woven the gap shut with willow, and the baskets fill up overnight.',{coins:6500,raw_catfish:30,log_maple:30},{speed_fishing:.03},'Fishing is 3% faster.',['Eel-catcher Pip','Half for us and half goes through to breed, that’s how Dad did it. Mind your fingers.']],
+  ['fen_shrine','shrine','Rekindle the marsh shrine','There’s one small flame, kept in by a glass, and the mist stops about ten yards short.',{coins:8000,ore_bogiron:20,bar_steel:20},{xp_magic:.05},'Magic XP +5%.',['Sister Wyn','They used to come right up to the window. It’s nice to have the curtain open.']]],
  emberfall: [
-  ['ember_kiln','kiln','Restore the glass kiln','Molten obsidian is drawn into shining shapes.',{coins:7000,ore_obsidian:20,log_cinderbark:30},{speed_crafting:.03},'Crafting is 3% faster.',['Glassblower Ines','Blow gently, cool slowly, and never sneeze.']],
-  ['ember_armoury','armoury','Restock the armoury','Racks of blades and shields stand ready on the walls.',{coins:9000,bar_mithril:15,log_yew:30},{xp_smithing:.05},'Smithing XP +5%.',['Armourer Vass','Blades sharp, straps sound. The next patrol goes out properly dressed for once.']],
-  ['ember_baths','baths','Reopen the hot baths','Steaming pools fed by the mountain soothe tired fighters.',{coins:11000,ore_obsidian:25,bar_mithril:10},{regen:.05},'You heal 5% faster outside fights.',['A fireguard of Smeltham','Ten minutes in there and you forget you were ever stabbed.']],
-  ['ember_ward','ward','Raise the flame wards','Carved wards line the walls and turn the heat aside.',{coins:13000,ember_core:3,bar_mithril:20},{dr:.01},'Creatures deal 1% less damage.',['Warden Dob','Let the fire come. The wards are hungry.']],
-  ['ember_forge','greatforge','Relight the dragon forge','The great forge burns with mountain fire again.',{coins:16000,drakehide:6,log_cinderbark:40},{speed_smithing:.03},'Smithing is 3% faster.',['Old Brannoc’s cousin','Hotter than ours back home. Do not tell him I said so.']]],
+  ['ember_kiln','kiln','Restore the glass kiln','They blow window glass on the early shift. The chapel’s getting the first of it.',{coins:7000,ore_obsidian:20,log_cinderbark:30},{speed_crafting:.03},'Crafting is 3% faster.',['Glassblower Ines','Blow gently, turn it, keep turning it. If you need to sneeze, put it down first. I didn’t.']],
+  ['ember_armoury','armoury','Restock the armoury','Blades on the left, shields on the right, and a list on the door of who’s got what.',{coins:9000,bar_mithril:15,log_yew:30},{xp_smithing:.05},'Smithing XP +5%.',['Armourer Vass','That’s eighty straps replaced. One patrol’s been going out tied together with string.']],
+  ['ember_baths','baths','Reopen the hot baths','Three pools, hot, very hot and one for people who’ve made a mistake.',{coins:11000,ore_obsidian:25,bar_mithril:10},{regen:.05},'You heal 5% faster outside fights.',['A fireguard of Smeltham','I went in at six with a bad shoulder, and by eight I couldn’t tell you which one.']],
+  ['ember_ward','ward','Raise the flame wards','They’re cut into the outside wall every ten feet. The paint’s stopped blistering.',{coins:13000,ember_core:3,bar_mithril:20},{dr:.01},'Creatures deal 1% less damage.',['Warden Ignis','I held my hand against it at noon and it was only warm. We’re keeping the buckets.']],
+  ['ember_forge','greatforge','Relight the dragon forge','The mountain’s own fire comes up through the floor. They’ve had to move the coat hooks.',{coins:16000,drakehide:6,log_cinderbark:40},{speed_smithing:.03},'Smithing is 3% faster.',['Old Brannoc’s cousin','It’s hotter than the one at home. Don’t tell him, he’ll want to come and look at it.']]],
  skyreach: [
-  ['sky_windchimes','chimes','Hang the wind chimes','Chimes of skyglass ring softly over the terraces.',{coins:12000,ore_skyglass:10,log_windpine:30},{xp_research:.05},'Scholarship XP +5%.',['Brother Aldous','The monks study better with a little music.']],
-  ['sky_terraces','terraces','Replant the terraces','Sunbloom grows in steps down the mountainside.',{coins:15000,crop_sunbloom:20,log_magic:20},{grow:.03},'Crops grow 3% faster.',['Gardener Lio','Up here the sun is closer. The flowers know it.']],
-  ['sky_scriptorium','scriptorium','Reopen the scriptorium','Copyists bend over their desks and the ink never dries out.',{coins:18000,log_magic:30,feather:60},{xp_enchanting:.05},'Enchanting XP +5%.',['Scribe Oriel','Every word copied twice, in case the wind takes one.']],
-  ['sky_eyrie','eyrie','Rebuild the eyrie','Messenger birds roost here and carry word between the peaks.',{coins:22000,log_windpine:40,bar_adamant:10},{xp_exploration:.05},'Exploration XP +5%.',['Falconer Brisa','She’s carrying letters between the peaks again. Mind your fingers: she expects a treat.']],
-  ['sky_bell','bigbell','Raise the great bell','A deep bell tolls across the clouds at dawn and dusk.',{coins:26000,bar_mithril:30,ore_skyglass:15},{xpAll:.01},'XP +1% in every skill.',['The Abbot','We had forgotten what the morning sounded like.']]],
+  ['sky_windchimes','chimes','Hang the wind chimes','Thirty-two of them. You can tell which way the wind is with your eyes shut.',{coins:12000,ore_skyglass:10,log_windpine:30},{xp_research:.05},'Scholarship XP +5%.',['Brother Aldous','I sat under them for an hour and I didn’t think of anything! Then I thought of lunch.']],
+  ['sky_terraces','terraces','Replant the terraces','Sunbloom on twelve terraces. The top one gets watered with a jug on a rope.',{coins:15000,crop_sunbloom:20,log_magic:20},{grow:.03},'Crops grow 3% faster.',['Gardener Lio','The plants at the top are twice as tall as the ones at the bottom. So are the slugs.']],
+  ['sky_scriptorium','scriptorium','Reopen the scriptorium','Six desks by the big window and somebody copying at every one. The ink’s stopped freezing.',{coins:18000,log_magic:30,feather:60},{xp_enchanting:.05},'Enchanting XP +5%.',['Scribe Oriel','We do everything twice, in case the wind has one. It had page nine this morning.']],
+  ['sky_eyrie','eyrie','Rebuild the eyrie','There are nineteen birds up there and they all know the way to the next peak.',{coins:22000,log_windpine:40,bar_adamant:10},{xp_exploration:.05},'Exploration XP +5%.',['Falconer Brisa','She’s back on the letters. Hold your hand flat, she’ll want a bit of bacon for it.']],
+  ['sky_bell','bigbell','Raise the great bell','It rings at dawn and at dusk. You can feel it through the floor in the kitchens.',{coins:26000,bar_mithril:30,ore_skyglass:15},{xpAll:.01},'XP +1% in every skill.',['Abbot Tull','Did you hear it? Were you outside? Shall we go and stand under it tomorrow?']]],
  hollow: [
-  ['hollow_camp','camp','Pitch the waystation','Tents and a warm fire for travellers among the ruins.',{coins:20000,log_wraithbark:30,cloth:20},{heal:.03},'Food restores 3% more health.',['A weary traveller','A fire! I could weep.']],
-  ['hollow_watch','watchfire','Light the watchfires','Beacons burn along the old walls through the long night.',{coins:25000,log_elder:30,bar_adamant:15},{dr:.01},'Creatures deal 1% less damage.',['A Hollow scout','We see them coming now. That is half the battle.']],
-  ['hollow_archive','archive','Dig out the old archive','The old court’s records are dried out and read again. Most of them are complaints.',{coins:30000,log_wraithbark:40,ore_nullite:10},{xp_research:.05},'Scholarship XP +5%.',['Archivist Pell','Births, debts, complaints, and a few orders I wish I hadn’t found. At least we know now.']],
-  ['hollow_garden','gravegarden','Tend the memorial garden','Pale flowers grow over the old graves, and nobody walks past in fear.',{coins:36000,crop_moonmelon:15,ore_voidstone:10},{regen:.05},'You heal 5% faster outside fights.',['A mourner','My grandmother is here somewhere. Now she has flowers.']],
-  ['hollow_throne','throne','Restore the throne hall','Banners hang again in the great hall.',{coins:45000,bar_rune:12,log_elder:40},{coin:.02},'Coins you win or find +2%.',['The last steward','It isn’t a kingdom again. It’s a home. Mind the puddle.']]]
+  ['hollow_camp','camp','Pitch the waystation','Tents, a stove and a shelf of tins. It’s written on the wall who brought what.',{coins:20000,log_wraithbark:30,cloth:20},{heal:.03},'Food restores 3% more health.',['A weary traveller','A fire! I could weep.']],
+  ['hollow_watch','watchfire','Light the watchfires','Nine fires along the old wall, lit at dusk. You can count them from the causeway.',{coins:25000,log_elder:30,bar_adamant:15},{dr:.01},'Creatures deal 1% less damage.',['A Hollow scout','We can see them coming now. Last night it was a fox, but we saw it.']],
+  ['hollow_archive','archive','Dig out the old archive','Four hundred years of court records, dried page by page. It’s mostly complaints.',{coins:30000,log_wraithbark:40,ore_nullite:10},{xp_research:.05},'Scholarship XP +5%.',['Archivist Merrow','It’s births, debts, a hedge, and then nine orders for bells (I’ve boxed those separately).']],
+  ['hollow_garden','gravegarden','Tend the memorial garden','White flowers on all the graves. Somebody comes on Fridays and does the edges.',{coins:36000,crop_moonmelon:15,ore_voidstone:10},{regen:.05},'You heal 5% faster outside fights.',['A mourner','She’s in the third row. I’ve put snowdrops in. She’d have said they’re too close.']],
+  ['hollow_throne','throne','Restore the throne hall','They’ve hung the banners up again and swept it, and there’s a table down the middle.',{coins:45000,bar_rune:12,log_elder:40},{coin:.02},'Coins you win or find +2%.',['The last steward','We had supper in here on Tuesday, eighteen of us. Watch the puddle by the throne.']]]
 };
 for (const [town, list] of Object.entries(moreProjects)) for (const [id, art, name, story, cost, fx, reward, voice] of list) { D.PROJECTS[id] = { town, art, name, story, cost, fx, reward }; D.PROJECT_VOICES[id] = voice; }
 /* Carpentry (Nov 2026): from Saltmere on, restoration is built with sawn planks rather than raw logs; Withy Green and
@@ -191,22 +246,22 @@ DQ.contributionText = id => DQ.projectContribution(id).map(([k, n]) => k === 'co
 /* The opening arc: what each Withy Green villager says when you finish their job, and what it changed. Shown on
    the quest-complete card (not the bell), so the first half hour has visible acknowledgement. Words only. */
 Object.entries({
-  first_steps: 'Good timber, pet, and supper too. The well wants a new winch, or save your coins for armour. Grubnash won’t wait politely either way.',
-  goblin_menace: 'Six fewer goblins, and the east road is quiet tonight. Grubnash will have heard. He’s dug in at the hill fort; mind his war cry.',
-  hungry_cook: 'Eight perfect shrimp! Supper’s saved. Take some coins, and some advice: never fight a goblin chief on an empty stomach.',
-  chiefs_end: 'The hill fort is ours. Hear that? Children on the green again. The road to Mossbarrow is open, and something big is trampling their fields.'
+  first_steps: 'Oh, well done, pet. That’s wood for the winch, and supper too. You could put the money towards the well, or get yourself something for your head first, because Grubnash is still up there.',
+  goblin_menace: 'Six. Confirmed, I counted them running past. Grubnash will have heard by now. He’s in the hill fort. Listen for the breath before he shouts.',
+  hungry_cook: 'Eight, and not one of them burnt! Take that, it’s not much. And have something hot before you go up to that fort, love, you can’t fight on a biscuit.',
+  chiefs_end: 'That’s the hill fort done. The children are out on the green already, listen. The road’s open to Mossbarrow, pet, and Bramble says there’s a pig in the barley.'
 }).forEach(([id, line]) => { if (D.QM[id]) D.QM[id].thanks = line; });
 /* A boss victory is felt in its town: a villager speaks on the victory card, townsfolk return to the scenes, and a
    later note on the door remembers it (touches.js). [speaker, on the day, a note some time later] */
 D.BOSS_VOICES = {
-  grubnash: ['Elder Peg', 'Listen, pet. No goblins shouting across the farms. We can hear ourselves talk again.', 'Sergeant Orrin hung Grubnash’s war-horn over the tavern door. Nobody is allowed to blow it.'],
-  oldtusk: ['Granny Bramble', 'The farmers can get back to planting without Old Tusk tearing up the fields. I might try pumpkins this year, dear. It’ll be nice to worry about something ordinary.', 'The farmers left a sack of turnips on your step. Old Tusk ate their last ones.'],
-  barnacle: ['Harbourmaster Ilsa', 'Every ship in the bay rang its bell when he went down. Did you hear them?', 'The fishing boats sail out at dawn again. The harbour is louder than it has been in years.'],
-  frostmaw: ['Captain Hrod', 'The first supply cart has come through the pass. The drivers have put your name on a banner. I told them to thank you in person as well.', 'I’ve sent you a dwarf-forged mug with your name on it. It is very heavy. That’s how you know it’s good.'],
-  morwenna: ['Nan Poole', 'The dead are sleeping. I might sleep too, for the first time in a month.', 'I planted marsh-lilies over Morwenna’s hut. They are already blooming.'],
-  pyrrhax: ['Warden Ignis', 'The banners can fly again. We will need to sew new ones; he burned all the old ones.', 'Smeltham’s new banners arrived. One of them has a very flattering picture of you.'],
-  zephyrion: ['Abbot Tull', 'The sky bridges hold. The monks are already arguing about who crosses first.', 'The monks finished the first new sky bridge and named it after you, then argued about the spelling.'],
-  hollowking: ['The Last Herald', 'The crown is empty and the bells are going home. So should you. They will want to hear it from you, probably several times.', 'Every bell on the road rang at noon today. Nobody had to ask why.']
+  grubnash: ['Elder Peg', 'Listen to that, pet. That’s nobody shouting. I’d forgotten we had sheep.', 'Orrin’s hung the war-horn over the inn door with a card under it. The card says do not blow. It’s been blown nine times.'],
+  oldtusk: ['Granny Bramble', 'They’ve gone straight back out to plant, dear. I’m doing pumpkins. Mrs Cobb says it’s too late for pumpkins, so I’m doing two rows.', 'There’s a sack of turnips on your step, dear. It’s from the farmers. They’re the ones he sat on, but they’re fine if you peel them.'],
+  barnacle: ['Harbourmaster Ilsa', 'Logged at noon: every bell in the bay, six minutes without a break. I didn’t ask them to stop. I normally ask them to stop.', 'Forty-one boats out this morning and forty-one back. It’s so loud down here that I’ve had to do the book in the cupboard.'],
+  frostmaw: ['Captain Hrod', 'Clear, light wind. The first cart is through the pass. The drivers have painted your name on the side of it. I have asked them to stop at the one side.', 'I have sent you a mug. It is dwarf-made. If you find it heavy, that is correct.'],
+  morwenna: ['Nan Poole', 'They’re all quiet, love. I did my round and nobody wanted anything. I didn’t know what to do with myself, so I washed the lamps.', 'I put some marsh-lilies in round her hut. Morwenna’s. They’ve come up already, she’d have been cross about that.'],
+  pyrrhax: ['Warden Ignis', 'We can put banners up again. He’d burned the lot, so I’m sewing. I can’t sew. I’ve asked for more thimbles.', 'The new banners came. One of them’s got you on it, on a horse. Do you ride? I said I wasn’t sure.'],
+  zephyrion: ['Abbot Tull', 'The bridges are holding. Who do you think went over first? It was the cook. Isn’t that good?', 'They’ve named the new bridge after you. There are three ways of spelling you, it turns out. Which one do you like?'],
+  hollowking: ['The Last Herald', 'It’s empty, the chair. I did look. The bells are going home, and you’ve already told them all about it, or you’re about to. They ask you to tell it again.', 'They all rang today, at noon. I counted eight. I was early, so I waited, and then I counted them again.']
 };
 const destinations = { boss: 'Defeat Grubnash', house: 'Build my first home', well: D.PROJECTS.well.name, inn: D.PROJECTS.inn.name, village: 'Restore Withy Green' };
 const nextVillageProject = () => DQ.projectsForTown('willowbrook').map(([id]) => id).find(id => !S().projects[id]);
@@ -359,7 +414,7 @@ DQ.countName = (n, name) => n > 1 && !/(ore|flax|wool|down|timber|cloth|leather|
 DQ.plural = n => /(ch|sh|x|ss)$/i.test(n) ? n + 'es' : /wolf$/i.test(n) ? n.slice(0, -1) + 'ves' : /[^aeiou]y$/i.test(n) ? n.slice(0, -1) + 'ies' : /s$/.test(n) ? n : n + 's';
 DQ.regionBoss = () => { for (const t of D.TOWNS) { const b = D.MON[t.boss]; if (b && !(S().towns[t.id] && S().towns[t.id].boss)) return b; } return null; };
 DQ.regionNext = () => {
-  const b = DQ.regionBoss(); if (!b) return DQ.lateStep() || Object.assign(step('Every boss is beaten', 'Put the kettle on. Then fill the field guide, chase a title or restore what is left.', 'go', 'bestiary'), { label: 'Open the field guide' });
+  const b = DQ.regionBoss(); if (!b) return DQ.lateStep() || Object.assign(step('Every boss is beaten', 'Put the kettle on. There’s still plenty to do.', 'go', 'bestiary'), { label: 'Open the field guide' });
   const town = D.TOWN[b.town], short = b.boss.short || b.name, bq = D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === b.id));
   if (S().town !== b.town) return step(`Travel to ${town.name}`, `${short} is the next challenge on the road.`, 'journeytravel', b.town);
   if (bq && DQ.questState(bq) === 'ready') return step('Claim your reward', `${bq.giver} is waiting to thank you.`, 'qclaim', bq.id);
@@ -505,7 +560,7 @@ UI.projectsPanel = () => {
      needs and that's it"): one line of story, one of benefit, then a row per thing it still needs. */
   const siteNow = `<small class="site-now ps-${done ? 'done' : now}">${esc(D.TOWN[town].name)}: ${esc(DQ.PROJECT_STATE[done ? 'done' : now][0])}</small>`;
   const gain = String(project.reward || '').split(/(?<=\.)\s/)[0];
-  const story = `<p class="proj-story">${esc(done ? project.story : 'Once restored: ' + project.story.charAt(0).toLowerCase() + project.story.slice(1))}</p>${gain ? `<p class="proj-benefit">${ico(done ? 'check' : 'star')}${esc(gain)}</p>` : ''}${done && voice ? `<p class="villager-line"><b>${esc(voice[0])}:</b> “${esc(voice[1])}”</p>` : ''}`;
+  const story = `<p class="proj-story">${esc(done ? project.story : D.PROJECT_NOW[id] || '')}</p>${gain ? `<p class="proj-benefit">${ico(done ? 'check' : 'star')}${esc(gain)}</p>` : ''}${done && voice ? `<p class="villager-line"><b>${esc(voice[0])}:</b> “${esc(voice[1])}”</p>` : ''}`;
   const lines = done ? '' : `<div class="proj-lines" aria-label="What it needs">${Object.entries(project.cost).map(([material, n]) => {
     const got = Math.min(n, g[material] || 0), left = n - got;
     /* one row per need (owner, 22 Dec 2026): its picture and name lead to its source, one count says what is delivered

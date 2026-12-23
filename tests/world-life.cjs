@@ -28,7 +28,7 @@ await p.evaluate(()=>{for(let i=0;i<1800&&DQ.worldState.active;i++){DQ.worldChai
 assert.equal(await p.evaluate(()=>!!DQ.worldState.active),false,'the fight settled the event');assert.ok(await p.evaluate(()=>DQ.S.journal.some(e=>/Bandits on the road/.test(e.text))));
 /* museum and tower pages; a rumoured recipe is ??? and a learned one is makeable */
 await p.evaluate(()=>{DQ.stopAct(true);DQ.worldState.result=null;DQ.go('museum');});await p.waitForTimeout(400);await close();
-assert.ok(await p.locator('.mu-wing').count()>=5,'five wings');assert.ok(await p.locator('.mu-wing .tag').first().innerText(),'wing bonus labelled');
+assert.ok(await p.locator('.mu-wing').count()>=5,'five wings');assert.ok(await p.locator('.mu-wing .mu-gives').first().innerText(),'wing bonus labelled');
 await p.evaluate(()=>DQ.go('tower'));await p.waitForFunction(()=>document.querySelectorAll('.tw-floor').length>=5,null,{timeout:15000}).catch(()=>{});assert.ok(await p.locator('.tw-floor').count()>=5);assert.match(await p.locator('.tw-main .tag').innerText(),/\d+ \(you: \d+\)/i,'recommended strength shown (a sword and the level)');
 await p.locator('.tw-floor.next [data-do="towerselect"]').click();await p.locator('.tc-action [data-do="towerfight"]').click();await p.waitForFunction(()=>DQ.ui.view==='combat'&&DQ.act&&DQ.act.id,null,{timeout:15000});assert.equal(await p.evaluate(()=>DQ.ui.view),'combat');assert.ok(await p.evaluate(()=>DQ.data.MON[DQ.act.id].tower.floor===1));
 await p.evaluate(()=>{DQ.stopAct(true);DQ.hearRecipe('stonebread');DQ.ui.tab.cooking='Discovered recipes';DQ.go('cooking');});await p.waitForTimeout(500);await close();

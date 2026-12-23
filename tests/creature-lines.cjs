@@ -1,5 +1,5 @@
-/* Writing pass, area 6: creatures and fights (owner, 20 Dec 2026). Every creature's field note is one or two
-   sentences and its legend three or four, never the note again (AGENTS.md, Field guide); a mini-boss's or champion's
+/* Writing pass, area 6: creatures and fights (owner, 20 Dec 2026). Every creature's field note is one to three
+   sentences and its legend two to four, never the note again (AGENTS.md, Field guide); a mini-boss's or champion's
    note keeps its special and leaves weak spots to the Weak points entry; no epic register; a first win's title starts
    with a capital. Node only. node tests/creature-lines.cjs */
 const assert = require('node:assert/strict');
@@ -12,8 +12,8 @@ const EPIC = /\b(realm|awaits?|destiny|forsaken|doom|eternal|unleash|behold)\b/i
 const bad = [];
 const check = (where, id, v, needLegend) => {
   const n = sentences(v.note), l = sentences(v.legend);
-  if (n < 1 || n > 2) bad.push(`${where} ${id}: note has ${n} sentences`);
-  if (needLegend && (l < 3 || l > 4)) bad.push(`${where} ${id}: legend has ${l} sentences`);
+  if (n < 1 || n > 3) bad.push(`${where} ${id}: note has ${n} sentences`);
+  if (needLegend && (l < 2 || l > 4)) bad.push(`${where} ${id}: legend has ${l} sentences`);
   if (v.legend && v.legend === v.note) bad.push(`${where} ${id}: legend repeats the note`);
   if (EPIC.test(`${v.note} ${v.legend || ''}`)) bad.push(`${where} ${id}: epic register`);
   if (/[—–]/.test(`${v.note}${v.legend || ''}`)) bad.push(`${where} ${id}: dash`);
