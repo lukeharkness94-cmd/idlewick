@@ -229,12 +229,11 @@
     const sel = ppl.find(f => f.id === UI.tab.folk) || ppl[0]; UI.tab.folk = sel.id;
     const list = ppl.map(f => `<button class="folk-card ${f === sel ? 'on' : ''}" data-do="folk" data-a="${f.id}" aria-pressed="${f === sel}"><img class="px folk-face" data-folk="${f.id}" data-fk="2" src="${DQ.folkUrl(f, 2)}" width="64" height="64" alt=""><b>${esc(f.n)}</b><small>${esc(f.drifter ? 'On the road' : D.TOWN[f.town].name)}</small></button>`).join('');
     const done = qs(sel).filter(q => DQ.questState(q) === 'done');
-    const personality=DQ.folkPersonality?.(sel.n);
     const notes = known(sel).map(([, t]) => `<li>${esc(t)}</li>`).join('');
     return `<div class="folk-layout"><nav class="panel folk-list" aria-label="People you have met"><div class="phead"><h2>People</h2><small>${ppl.length} met</small></div><div class="folk-grid">${list}</div></nav>
-      <section class="panel folk-detail"><div class="folk-head"><img class="px folk-face big" data-folk="${sel.id}" data-fk="4" src="${DQ.folkUrl(sel, 4)}" width="128" height="128" alt="${esc(sel.n)}"><div><h2>${esc(sel.n)}</h2><small>${esc(sel.role)} · ${esc(sel.drifter ? 'On the road' : D.TOWN[sel.town].name)}</small></div></div>
-      ${personality?`<div class="folk-personality"><p>${esc(personality.outlook)}</p><p><b>Mostly talks about</b> ${esc(personality.major[0].toLowerCase()+personality.major.slice(1))}.</p><p><b>Also fond of</b> ${esc(personality.minor[0].toLowerCase()+personality.minor.slice(1))}.</p></div>`:''}<div class="k">What you know</div><ul class="folk-notes">${notes}</ul>
-      ${done.length ? `<div class="k">You have helped with</div><div class="folk-quests">${done.map(q => `<span class="chip">${ico(q.main ? 'star' : 'quest')}${esc(q.name)}</span>`).join('')}</div>` : ''}</section></div>`;
+      <section class="panel folk-detail"><div class="folk-head"><img class="px folk-face big" data-folk="${sel.id}" data-fk="4" src="${DQ.folkUrl(sel, 4)}" width="128" height="128" alt="${esc(sel.n)}"><div><h2>${esc(sel.n)}</h2><small>${esc(sel.role)}, ${esc(sel.drifter ? 'On the road' : D.TOWN[sel.town].name)}</small></div></div>
+      <ul class="folk-notes">${notes}</ul>
+      ${done.length ? `<div class="k">You helped with</div><div class="folk-quests">${done.map(q => `<span class="chip">${ico(q.main ? 'star' : 'quest')}${esc(q.name)}</span>`).join('')}</div>` : ''}</section></div>`;
   };
   UI.DO.folk = id => { UI.tab.folk = id; UI.render(false); };
   UI.DO.folkfrom = giver => { const f = DQ.folkOf(giver); if (!f) return; if (met(f)) { UI.tab.folk = f.id; DQ.go('people'); } else DQ.toast && DQ.toast(`You will get to know ${f.n} as you help them.`); };

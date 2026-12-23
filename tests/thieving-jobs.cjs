@@ -67,7 +67,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.deepEqual(bg.steps, [1, 2], 'each success empties the next room');
     assert.ok(bg.coins.every(c => c > 0), 'each room pays its share: ' + bg.coins);
     assert.deepEqual(bg.done, [0, 1], 'the emptied rooms are kept');
-    assert.ok(/^Room 3 of 4 · /.test(bg.line), 'the room is named plainly: ' + bg.line);
+    assert.ok(/^Room 3 of 4, /.test(bg.line), 'the room is named plainly: ' + bg.line);
     assert.deepEqual(bg.bar[0], [1, 4], 'the bar counts rooms');
     assert.equal(bg.caught.step, 0, 'caught: back to the door'); assert.equal(bg.caught.done, 0, 'and the rooms are full again'); assert.ok(bg.caught.coinsKept, 'what the done rooms paid is kept');
     assert.equal(bg.round, 0, 'the last room starts the next job at the door');

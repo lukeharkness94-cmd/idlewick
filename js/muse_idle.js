@@ -14,6 +14,6 @@ UI.depthBlock = (skill, key, opts) => {
   const html = block(skill, key, opts);
   if (opts?.part === 'choices') return html;
   if (!html || !['mining','thieving','hunting','fishing'].includes(skill)) return html;
-  return html + `<span class="muse-idle-note" data-tip="text:${IDLE_TIP[skill]}">${Q.ico('shield')}Safe to leave running</span>`;
+  return html.replace(/<\/div>$/, '') + `<span class="muse-idle-note" data-tip="text:${IDLE_TIP[skill]}">${Q.ico('shield')}Safe to leave running</span></div>`;
 };
 })();

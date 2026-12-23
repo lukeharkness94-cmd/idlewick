@@ -57,7 +57,7 @@ const { harness } = require('./engine-harness.cjs');
     assert.ok(s && s.length === 6 && s.every(l => l.length === 7) && s.join('').includes('x'), 'a 7 x 6 sketch for ' + k); }
   /* the boots wear with the road */
   eq([0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => R.bootWear(n, 8)), [0, 0, 1, 1, 2, 2, 3, 3, 4]);
-  assert.match(R.bootLabel(1, 8), /new · one town of 8/); assert.match(R.bootLabel(5, 8), /worn · 5 towns of 8/); assert.match(R.bootLabel(8, 8), /worn through/);
+  assert.match(R.bootLabel(1, 8), /new, one town of 8/); assert.match(R.bootLabel(5, 8), /worn, 5 towns of 8/); assert.match(R.bootLabel(8, 8), /worn through/);
   /* the done goals: the last few of the chain, oldest first */
   eq(R.doneSlips(['a', 'b', 'c', 'd', 'e'], { a: 'done', b: 'done', c: 'done', d: 'done', e: 'active' }), ['b', 'c', 'd']);
   eq(R.doneSlips(['a', 'b'], { a: 'active' }), []);
@@ -65,7 +65,7 @@ const { harness } = require('./engine-harness.cjs');
   const P = R.plan({ tools: [{ fam: 'pick', id: 'tool_pick_1', name: 'Bronze pickaxe' }], pages: [{ topic: 'recipe:cooking', key: 'cook_shrimp', name: 'Shrimp', kind: 'recipe' }], slips: [{ id: 'first_steps', name: 'First Steps' }], reached: 3, total: 8 });
   eq(P.map(e => e.key), ['tool:pick', 'page:recipe:cooking|cook_shrimp', 'slip:first_steps', 'boots:1']);
   eq(P[0].act, ['go', 'tools']); eq(P[1].act, ['rememberguide', 'recipe:cooking|cook_shrimp']); assert.equal(P[1].sketch, 'pot'); assert.ok(P[2].noSpot && !P[2].act, 'a slip has no hotspot of its own');
-  eq(P[3].act, ['go', 'map']); assert.match(P[3].label, /scuffed · 3 towns of 8/); assert.match(P[1].label, /Field guide: Shrimp/);
+  eq(P[3].act, ['go', 'map']); assert.match(P[3].label, /scuffed, 3 towns of 8/); assert.match(P[1].label, /Field guide: Shrimp/);
   eq([R.gate({ sim: true }), R.gate({ forecasting: true }), R.gate({ calm: true }), R.gate({})], ['off', 'off', 'still', 'live']);
   /* purity: their own randomness (none), nothing written to the save */
   for (const f of ['remember_rules', 'remember']) { const src = fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -95,10 +95,10 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     let live = await p.evaluate(() => DQ.rememberLive());
     assert.deepEqual([live.tools, live.pages, live.slips, live.wear], [[], [], [], 0], 'a new hero has nothing on the rack, no pages, no slips, new boots');
     assert.ok((await spots()).includes('boots:0') && !(await spots()).some(k => /^(tool|page):/.test(k)), 'only the boots');
-    assert.match(await tip('boots:0'), /Your boots · new · one town of 8 walked to/);
+    assert.match(await tip('boots:0'), /Your boots: new, one town of 8 walked to/);
     await p.evaluate(() => DQ.give('tool_pick_1', 1)); await home();
     assert.deepEqual((await p.evaluate(() => DQ.rememberLive())).tools, ['tool_pick_1']);
-    assert.match(await tip('tool:pick'), new RegExp((await p.evaluate(() => DQ.data.ITEMS.tool_pick_1.name)) + ' · on the rack'));
+    assert.match(await tip('tool:pick'), new RegExp((await p.evaluate(() => DQ.data.ITEMS.tool_pick_1.name)) + ', on the rack'));
     await p.click('.hearth-spot[data-spot="tool:pick"]'); assert.equal(await p.evaluate(() => DQ.ui.view), 'tools', 'the rack opens Tools');
 
     /* 2 an upgrade swaps on the rack and catches the light once (the light layer over its slot); calm: it simply shows */
@@ -130,7 +130,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     if (fx.secret) assert.ok(!live.pages.some(k => k.endsWith('|' + fx.secret)), 'a secret recipe never heard of is not');
     assert.ok(!live.pages.some(k => k.endsWith('|' + fx.unmet)), 'an unmet creature is not');
     assert.equal(live.pages[0], 'creatures|' + fx.creature, 'the furthest along first');
-    const ptip = await tip('page:fish|' + fx.fish); assert.match(ptip, /^text:Field guide: .+ · every entry$/); assert.ok(!/\?\?\?/.test(ptip), 'named, never ???');
+    const ptip = await tip('page:fish|' + fx.fish); assert.match(ptip, /^text:Field guide: .+, every entry$/); assert.ok(!/\?\?\?/.test(ptip), 'named, never ???');
     await p.click(`.hearth-spot[data-spot="page:fish|${fx.fish}"]`);
     assert.deepEqual(await p.evaluate(() => [DQ.ui.view, DQ.ui.guideTopic, DQ.ui.guideSel.fish]), ['bestiary', 'fish', fx.fish], 'a pin opens its page of the guide');
     assert.ok(await p.evaluate(id => !!document.querySelector(`.guide-entry-list .gt.on[data-a="${id}"]`), fx.fish), 'selected there');
@@ -142,7 +142,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     assert.ok((await p.evaluate(() => DQ.hearthLive().key)).includes('slip:first_steps'), 'drawn on the board');
     assert.match(await p.evaluate(() => document.querySelector('.hearth-spot[data-spot="board"]').dataset.tip), /done before: First Steps/);
     assert.ok(!(await spots()).some(k => k.startsWith('slip:')), 'the slips leave the way in to the note');
-    assert.match(await tip('boots:2'), /worn · 4 towns of 8/);
+    assert.match(await tip('boots:2'), /worn, 4 towns of 8/);
 
     /* 5 the save and the game's rolls untouched; nothing in a forecast */
     const same = await p.evaluate(async () => { const before = JSON.stringify(DQ.S); for (let i = 0; i < 3; i++) { DQ.hearthKeep(); DQ.rememberLive(); }

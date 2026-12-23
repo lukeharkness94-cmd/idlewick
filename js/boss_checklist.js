@@ -50,7 +50,7 @@ Q.bossAbility = () => {
 /* (c) food */
 Q.bossFood = () => {
   const have = (Q.foods ? Q.foods() : []).reduce((n, f) => n + Q.have(f), 0), auto = S().settings.autoEat !== false;
-  let lasts = ''; try { const e = Q.expedition && Q.expedition(); if (e && !e.unknown) lasts = `Food lasts ≈ ${Q.expeditionSpan(e.minutes)}`; } catch (e) {}
+  let lasts = ''; try { const e = Q.expedition && Q.expedition(); if (e && !e.unknown) lasts = `Food lasts about ${Q.expeditionSpan(e.minutes)}`; } catch (e) {}
   return { done: have > 0 && auto, have, auto, lasts };
 };
 Q.bossChecklist = () => {
@@ -61,7 +61,7 @@ Q.bossChecklist = () => {
       action: a.own ? { do: 'equip', a: a.own, text: 'Equip' } : a.smith ? { do: 'skillrecipe', a: a.smith, text: 'Go to the forge' } : a.shop ? { do: 'bossshop', a: a.shop, text: 'See it in the shop' } : null },
     { key: 'ability', done: ab.done, label: ab.done ? (ab.none ? 'No abilities learned yet' : 'Ability slots filled') : `Slot ${D.AB[ab.id].name}`,
       action: ab.done ? null : { do: 'bossabil', a: ab.id, text: 'Slot it' } },
-    { key: 'food', done: f.done, label: f.have ? `${Q.fmt(f.have)} food · ${f.lasts ? f.lasts.replace(/^Food lasts/, 'lasts') : 'healing ready'} · auto-eat ${f.auto ? 'on' : 'off'}` : 'No food in your pack',
+    { key: 'food', done: f.done, label: f.have ? `${Q.fmt(f.have)} food, ${f.lasts ? f.lasts.replace(/^Food lasts/, 'lasts') : 'healing ready'}, auto-eat ${f.auto ? 'on' : 'off'}` : 'No food in your pack',
       action: f.have && !f.auto ? { do: 'bossautoeat', a: '', text: 'Turn on auto-eat' } : !f.have ? { do: 'bossfood', a: '', text: 'Get food' } : null }
   ] };
 };

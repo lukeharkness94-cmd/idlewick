@@ -251,8 +251,8 @@ const mark = () => {
     if (/^buy|buy$/.test(el.dataset.do || '')) el.classList.toggle('primary', !el.disabled);
     const big = !el.disabled && DQ.bigSpend(valueOf(el));
     if (big === (el.dataset.hold === '1')) { any ||= big; continue; }
-    if (big) { el.dataset.hold = '1'; el.classList.add('hold-confirm'); const d = (el.getAttribute('aria-describedby') || '').split(' ').filter(Boolean); if (!d.includes('lw-hold-hint')) el.setAttribute('aria-describedby', [...d, 'lw-hold-hint'].join(' ')); const t = el.dataset.tip; if (t && t.startsWith('text:') && !t.includes('hold to confirm')) el.dataset.tip = t + ' · hold to confirm'; any = true; }
-    else { delete el.dataset.hold; el.classList.remove('hold-confirm', 'holding'); const d = (el.getAttribute('aria-describedby') || '').split(' ').filter(x => x && x !== 'lw-hold-hint'); if (d.length) el.setAttribute('aria-describedby', d.join(' ')); else el.removeAttribute('aria-describedby'); if (el.dataset.tip) el.dataset.tip = el.dataset.tip.replace(' · hold to confirm', ''); }
+    if (big) { el.dataset.hold = '1'; el.classList.add('hold-confirm'); const d = (el.getAttribute('aria-describedby') || '').split(' ').filter(Boolean); if (!d.includes('lw-hold-hint')) el.setAttribute('aria-describedby', [...d, 'lw-hold-hint'].join(' ')); const t = el.dataset.tip; if (t && t.startsWith('text:') && !t.includes('hold to confirm')) el.dataset.tip = t + ', hold to confirm'; any = true; }
+    else { delete el.dataset.hold; el.classList.remove('hold-confirm', 'holding'); const d = (el.getAttribute('aria-describedby') || '').split(' ').filter(x => x && x !== 'lw-hold-hint'); if (d.length) el.setAttribute('aria-describedby', d.join(' ')); else el.removeAttribute('aria-describedby'); if (el.dataset.tip) el.dataset.tip = el.dataset.tip.replace(', hold to confirm', ''); }
   }
   if (any) hint();
 };

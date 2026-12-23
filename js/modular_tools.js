@@ -47,7 +47,7 @@ Q.gatherBonus = (kind, node) => { if (gb0) gb0(kind, node); const fam = KIND[kin
   k.n = (k.n || 0) + 1; if (k.n < e) return; k.n = 0; Q.grant(node.item, 1);
   if (Q.act) Q.act.count = (Q.act.count || 0) + 1;
   if (!Q.forecasting && !(Q.sim && Q.sim.on) && Q.floatAt && typeof document !== 'undefined') { const it = D.ITEMS[node.item];
-    Q.floatAt(document.querySelector('.card.active') || document.querySelector('.activity-scene'), `${Q.ico ? Q.ico(it.ic) : ''}+1 ${it.name.toLowerCase()} · ${WOOD_NAME[k.handle].toLowerCase()} handle`, it.col); } };
+    Q.floatAt(document.querySelector('.card.active') || document.querySelector('.activity-scene'), `${Q.ico ? Q.ico(it.ic) : ''}+1 ${it.name.toLowerCase()}, ${WOOD_NAME[k.handle].toLowerCase()} handle`, it.col); } };
 
 const short = cost => Object.entries(cost).find(([k, n]) => (k === 'coins' ? S().coins : Q.have(k)) < n);
 const pay = cost => { for (const [k, n] of Object.entries(cost)) k === 'coins' ? (S().coins -= n) : Q.take(k, n); };

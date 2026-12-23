@@ -40,9 +40,9 @@ DQ.bedPlan = () => {
   const H = S().house || {}, room = D.ROOMS.find(r => r.id === 'quarters'), cot = room && room.furn.find(f => f.id === 'cot'), tier = (H.furn && H.furn.cot) || 0;
   const slots = DQ.workerSlots(), used = S().workers.length;
   if (!H.owned) return { slots, used, title: 'Buy your cottage', text: '', action: 'house' };
-  if (!(H.rooms && H.rooms.quarters)) return { slots, used, title: `Build the Servants’ quarters · ${fmt(room.price)} coins`, text: 'A room in your house for the people who work for you. Then add bunk beds.', action: 'quarters', ready: DQ.buildReason ? !DQ.buildReason(DQ.buildCost('room', 'quarters')) : S().coins >= room.price };
+  if (!(H.rooms && H.rooms.quarters)) return { slots, used, title: `Build the Servants’ quarters for ${fmt(room.price)} coins`, text: 'A room in your house for the people who work for you. Then add bunk beds.', action: 'quarters', ready: DQ.buildReason ? !DQ.buildReason(DQ.buildCost('room', 'quarters')) : S().coins >= room.price };
   if (tier < 3) { const cost = cot.costs[tier], adds = cot.fx.workers[tier] - (tier ? cot.fx.workers[tier - 1] : 0);
-    return { slots, used, title: `${tier ? 'Upgrade' : 'Place'} the bunk beds · +${adds} bed${adds > 1 ? 's' : ''}`, text: Object.entries(cost).map(([k, n]) => k === 'coins' ? `${fmt(n)} coins` : `${n} ${D.ITEMS[k].name.toLowerCase()}`).join(' · '), action: 'quarters', ready: DQ.canAfford(cost) }; }
+    return { slots, used, title: `${tier ? 'Upgrade' : 'Place'} the bunk beds, +${adds} bed${adds > 1 ? 's' : ''}`, text: Object.entries(cost).map(([k, n]) => k === 'coins' ? `${fmt(n)} coins` : `${n} ${D.ITEMS[k].name.toLowerCase()}`).join(', '), action: 'quarters', ready: DQ.canAfford(cost) }; }
   return { slots, used, title: 'Every bed is built', text: 'Your quarters are full of bunks. Workers you hire now replace others.', action: null };
 };
 UI.DO.bedsgo = to => { if (to === 'quarters') UI.tab.houseRoom = 'quarters'; DQ.go('house'); };
@@ -50,11 +50,11 @@ const hire0 = UI.V.hirelings;
 if (hire0) UI.V.hirelings = () => {
   const h = hire0(); if (DQ.advLvl() < D.HIRE.adv) return h;
   const p = DQ.bedPlan(), beds = Array.from({ length: Math.max(p.slots, 1) }, (_, i) => `<i class="bed ${i < p.used ? 'full' : ''}" title="${i < p.used ? 'A worker sleeps here' : 'Empty bed'}"></i>`).join('');
-  const panel = `<section class="panel worker-beds"><div class="wb-now"><span class="k">Worker beds</span><h2 data-tip="text:Items go to your bank · wages paid per minute">${p.used} of ${p.slots} bed${p.slots === 1 ? '' : 's'} filled</h2><div class="wb-beds" aria-hidden="true">${beds}</div></div>
+  const panel = `<section class="panel worker-beds"><div class="wb-now"><span class="k">Worker beds</span><h2 data-tip="text:Items go to your bank. Wages are paid by the minute">${p.used} of ${p.slots} bed${p.slots === 1 ? '' : 's'} filled</h2><div class="wb-beds" aria-hidden="true">${beds}</div></div>
     <div class="wb-next">${DQ.roomArt('quarters', 72)}<div><span class="k">${p.action ? 'More beds' : 'Beds'}</span><b>${esc(p.title)}</b>${p.text ? `<small>${esc(p.text)}</small>` : ''}</div>${p.action ? `<button class="btn ${p.ready ? 'primary' : ''}" data-do="bedsgo" data-a="${p.action}">${p.action === 'house' ? 'Go to House' : 'Open Servants’ quarters'}</button>` : ''}</div></section>`;
   return h.replace(/<section class="panel shophead"><div><span class="k">Workers<\/span>[\s\S]*?<\/section>/, panel);
 };
 /* the hire refusal says where beds come from and offers the way there */
 const toast0 = DQ.toast;
-DQ.toast = (msg, bad) => { if (bad && /No free beds/.test(String(msg))) { const p = DQ.bedPlan(); return toast0(p.action ? `No free beds. Next: ${p.title.split(' · ')[0]} (House → Servants’ quarters).` : 'Every bed is full. Dismiss a worker to hire another.', true); } return toast0(msg, bad); };
+DQ.toast = (msg, bad) => { if (bad && /No free beds/.test(String(msg))) { const p = DQ.bedPlan(); return toast0(p.action ? `No free beds. Next: ${p.title.replace(/( for [\d,]+ coins|, \+\d+ beds?)$/, '')} (in the cottage, under Servants’ quarters).` : 'Every bed is full. Dismiss a worker to hire another.', true); } return toast0(msg, bad); };
 })();

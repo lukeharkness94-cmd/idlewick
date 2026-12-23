@@ -16,8 +16,8 @@ function awayPreview(action, supplies) {
   const xp = (recipe || node)?.xp;
   const output = recipe ? Object.entries(recipe.out) : node?.item ? [[node.item, 1]] : [];
   const expectedYield = skill ? 1 + DQ.dblChance(skill) + (DQ.mastExtra?.(action.kind, action.id) || 0) : 1;
-  const items = output.map(([id, n]) => `${fmt(n * actions * success * expectedYield)} ${D.ITEMS[id].name}`).join(' · ');
-  const rates = xp && skill ? `${fmt(xp * actions * success * DQ.xpMult(skill))} XP per hour${items ? ' · ' + items + ' per hour' : ''}` : 'XP and item rates vary with encounters and outcomes.';
+  const items = output.map(([id, n]) => `${fmt(n * actions * success * expectedYield)} ${D.ITEMS[id].name}`).join(', ');
+  const rates = xp && skill ? `${fmt(xp * actions * success * DQ.xpMult(skill))} XP per hour${items ? ', ' + items + ' per hour' : ''}` : 'XP and item rates vary with encounters and outcomes.';
   const duration = supplies?.ms ? (supplies.ms >= DQ.OFFLINE_CAP ? 'Supplies are estimated to last through the offline cap.' :
     `Supplies may run out after ${DQ.fmtTime(supplies.ms)}.`) :
     (supplies ? 'Supplies depend on the tasks and encounters ahead.' : 'This activity has no material cost per action.');
@@ -53,7 +53,7 @@ DQ.on('queue', replan);
 UI.planSummary = () => {
   const a = DQ.act, Q = S().queue || []; if (!a && !Q.length) return '';
   const prog = a && DQ.ruleProgress(a), sup = a && DQ.supplyInfo(a);
-  return `<div class="plansum">${a ? `<span class="tag">${D.PACE[a.pace || 'steady'].name}</span> <span class="sm">${DQ.ruleText(a.rule, a)}${prog ? ` · <span class="mono">${fmt(prog[0])}/${fmt(prog[1])}</span>` : ''}</span>` : ''}
+  return `<div class="plansum">${a ? `<span class="tag">${D.PACE[a.pace || 'steady'].name}</span> <span class="sm">${DQ.ruleText(a.rule, a)}${prog ? `, <span class="mono">${fmt(prog[0])}/${fmt(prog[1])}</span>` : ''}</span>` : ''}
     ${sup ? `<div class="sm dim">${ico('bag')} ${sup.label}</div>` : ''}${Q.length ? `<div class="sm dim">Up next: ${Q.slice(0, 2).map(t => DQ.actLabel(t)).join(', ')}${Q.length > 2 ? '…' : ''}</div>` : ''}
     <button class="btn sm" data-do="plan">${ico('clock')} Plan and queue</button></div>`;
 };
@@ -67,20 +67,20 @@ UI.eventResultHtml = r => { const tiles = [];
   for(const [sk,n] of Object.entries(r.xp||{}))if(D.SK[sk])tiles.push(`<div class="evr-tile gain"><span class="evr-art">${ico(sk)}</span><b>+${fmt(n)}</b><small>${esc(D.SK[sk].name)} XP</small></div>`);
   if (r.hp) tiles.push(`<div class="evr-tile ${r.hp > 0 ? 'gain' : 'loss'}"><span class="evr-art">${ico('heart')}</span><b>${r.hp > 0 ? '+' : '−'}${Math.abs(r.hp)}</b><small>health</small></div>`);
   for (const b of r.buffs || []) tiles.push(`<div class="evr-tile loss"><span class="evr-art">${ico('clock')}</span><b>${esc(b)}</b><small>for a while</small></div>`);
-  return `<div class="ev-result ${r.bad ? 'bad' : ''}" data-event-id="${esc(r.id)}" tabindex="-1" role="status" aria-live="polite" style="--c:${r.col};min-height:${Math.max(0,Number(r.height)||0)}px"><div class="evr-head"><span class="ev-ic">${ico(r.ic)}</span><div><b>${esc(r.title)}</b>${r.chose ? `<small class="dim"> · you chose: ${esc(r.chose)}</small>` : ''}</div></div><p class="evr-msg">${r.bad ? '✗' : '✓'} ${esc(r.msg)}</p>${tiles.length ? `<div class="evr-tiles">${tiles.map((t, i) => t.replace('class="evr-tile', `style="--i:${i}" class="evr-tile`)).join('')}</div>` : ''}</div>`; };
+  return `<div class="ev-result ${r.bad ? 'bad' : ''}" data-event-id="${esc(r.id)}" tabindex="-1" role="status" aria-live="polite" style="--c:${r.col};min-height:${Math.max(0,Number(r.height)||0)}px"><div class="evr-head"><span class="ev-ic">${ico(r.ic)}</span><div><b>${esc(r.title)}</b>${r.chose ? `<small class="dim"> You chose: ${esc(r.chose)}</small>` : ''}</div></div><p class="evr-msg">${r.bad ? '✗' : '✓'} ${esc(r.msg)}</p>${tiles.length ? `<div class="evr-tiles">${tiles.map((t, i) => t.replace('class="evr-tile', `style="--i:${i}" class="evr-tile`)).join('')}</div>` : ''}</div>`; };
 /* a decision card: what happened, then each choice as an equal button saying exactly what it does (no choice is
    pre-highlighted as if recommended). Offers made in coins show what the item is worth to you, so you can tell a
    good deal from a bad one (Nov 2026, from the player). */
 const dealHtml = e => { const it = D.ITEMS[e.item]; if (!it) return '';
   const row = (k, v, cls = '') => `<span class="dl-i ${cls}"><small>${k}</small><b>${v}</b></span>`;
   if (e.type === 'trader') { const shop = DQ.sellPrice(e.item) * e.n, offer = Math.round(it.val * 1.5 * e.n), diff = offer - shop;
-    return `<div class="ev-deal"><span class="dl-art">${DQ.itemIco(it)}</span>${row('Offer for ' + fmt(e.n), fmt(offer) + ' coins')}${row('Shop pays', fmt(shop) + ' coins')}${row('Verdict', diff > 0 ? `Good deal · +${fmt(diff)}` : diff < 0 ? `Poor deal · −${fmt(-diff)}` : 'Same as the shop', diff > 0 ? 'good' : diff < 0 ? 'bad' : '')}</div>`; }
+    return `<div class="ev-deal"><span class="dl-art">${DQ.itemIco(it)}</span>${row('Offer for ' + fmt(e.n), fmt(offer) + ' coins')}${row('Shop pays', fmt(shop) + ' coins')}${row('Verdict', diff > 0 ? `Good deal, +${fmt(diff)}` : diff < 0 ? `Poor deal, −${fmt(-diff)}` : 'Same as the shop', diff > 0 ? 'good' : diff < 0 ? 'bad' : '')}</div>`; }
   if (e.type === 'rare') { const worth = DQ.sellPrice(e.item), buy = it.buy ? DQ.buyPrice(e.item) : 0, v = DQ.gearVerdict ? DQ.gearVerdict(e.item) : null, ce = DQ.canEquip(e.item), fair = buy ? e.price <= buy : false;
-    return `<div class="ev-deal"><span class="dl-art">${DQ.itemIco(it)}</span>${row('Price', fmt(e.price) + ' coins')}${buy ? row('Shop price', fmt(buy) + ' coins') : ''}${row('Sells back for', fmt(worth) + ' coins')}${(it.slot ? row('For you', !ce.ok && !ce.equipped ? esc(ce.why || 'Cannot wear it yet') : v === 'up' ? '▲ Better than yours' : v === 'down' ? '▼ Worse than yours' : v ? '✦ Unique effect' : 'No better than yours', v === 'up' ? 'good' : v === 'down' || !ce.ok ? 'bad' : '') : '')}${buy ? row('Verdict', fair ? 'Fair price' : `Costs ${fmt(e.price - buy)} over the shop`, fair ? 'good' : 'bad') : ''}<span class="dl-afford ${S().coins >= e.price ? '' : 'bad'}">You have ${fmt(S().coins)} coins</span></div>`; }
+    return `<div class="ev-deal"><span class="dl-art">${DQ.itemIco(it)}</span>${row('Price', fmt(e.price) + ' coins')}${buy ? row('Shop price', fmt(buy) + ' coins') : ''}${row('Sells back for', fmt(worth) + ' coins')}${(it.slot ? row('For you', !ce.ok && !ce.equipped ? esc(ce.why || 'Cannot wear it yet') : v === 'up' ? '▲ Better than yours' : v === 'down' ? '▼ Worse than yours' : v ? '★ Unique effect' : 'No better than yours', v === 'up' ? 'good' : v === 'down' || !ce.ok ? 'bad' : '') : '')}${buy ? row('Verdict', fair ? 'Fair price' : `Costs ${fmt(e.price - buy)} over the shop`, fair ? 'good' : 'bad') : ''}<span class="dl-afford ${S().coins >= e.price ? '' : 'bad'}">You have ${fmt(S().coins)} coins</span></div>`; }
   return ''; };
 const optSub = (e, k, sub) => { const it = D.ITEMS[e.item];
   if (e.type === 'trader' && it && k === 'sell') return `Get ${fmt(Math.round(it.val * 1.5 * e.n))} coins for ${fmt(e.n)}`;
-  if (e.type === 'trader' && it && k === 'haggle') return `50%: ${fmt(Math.round(it.val * 2.2 * e.n))} coins · 50%: they leave`;
+  if (e.type === 'trader' && it && k === 'haggle') return `50%: ${fmt(Math.round(it.val * 2.2 * e.n))} coins, 50%: they leave`;
   if (e.type === 'rare' && k === 'buy') return `Pay ${fmt(e.price)} coins`;
   return sub || (['no', 'pass', 'decline'].includes(k) ? 'Nothing happens' : ''); };
 /* a kept offer (js/kept_offers.js) has one price: drawn as money, so a big spend holds to confirm like any other */
@@ -92,7 +92,7 @@ UI.inboxHtml = () => {
  DQ.eventDisplayOrder=(DQ.eventDisplayOrder||[]).filter(id=>ids.has(id));
  for(const e of all)if(!DQ.eventDisplayOrder.includes(String(e.id)))DQ.eventDisplayOrder.push(String(e.id));
  /* a quest's choice of two rewards is picked, then taken (owner, 11 Dec 2026; js/pick_confirm.js) */
- const card=e=>e.type==='questpay'&&UI.pickConfirm?`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${UI.pickConfirm({key:'qpay:'+e.q,act:'decide',a:e.id,confirm:'Take',label:'Choose your reward',cls:'ev-opts',opts:e.opts.map(([k,l,sub,no])=>({id:k,label:l,sub,disabled:!!no,why:no}))})}</div></div>`:`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${dealHtml(e)}<div class="ev-opts" role="group" aria-label="Choose one">${e.opts.map(([k, l, sub, no]) => (sub = optSub(e, k, sub), no = no || short(e, k), 0) || `<button class="btn ev-opt ${no ? 'ev-no' : ''}" data-do="decide" data-a="${e.id}" data-b="${k}" ${no ? 'disabled' : ''}><b>${priced(e, k) ? `Buy for ${UI.money(e.price)}` : esc(l)}</b><small>${esc(no ? `${sub ? sub + ' · ' : ''}${no}` : sub)}</small></button>`).join('')}</div></div></div>`;
+ const card=e=>e.type==='questpay'&&UI.pickConfirm?`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${UI.pickConfirm({key:'qpay:'+e.q,act:'decide',a:e.id,confirm:'Take',label:'Choose your reward',cls:'ev-opts',opts:e.opts.map(([k,l,sub,no])=>({id:k,label:l,sub,disabled:!!no,why:no}))})}</div></div>`:`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${dealHtml(e)}<div class="ev-opts" role="group" aria-label="Choose one">${e.opts.map(([k, l, sub, no]) => (sub = optSub(e, k, sub), no = no || short(e, k), 0) || `<button class="btn ev-opt ${no ? 'ev-no' : ''}" data-do="decide" data-a="${e.id}" data-b="${k}" ${no ? 'disabled' : ''}><b>${priced(e, k) ? `Buy for ${UI.money(e.price)}` : esc(l)}</b><small>${esc(no ? `${sub ? sub + ', ' : ''}${no}` : sub)}</small></button>`).join('')}</div></div></div>`;
  return DQ.eventDisplayOrder.map(id=>{const r=R.find(e=>String(e.id)===id);return r?UI.eventResultHtml(r):card(L.find(e=>String(e.id)===id));}).join('');
 };
 UI.inboxPanel = () => (S().inbox || []).length || (DQ.eventResults || []).length ? `<section class="panel inboxp fancy"><div class="phead"><h2>Decisions waiting</h2><small>${(S().inbox || []).some(e => e.type === 'world' || (DQ.data.KEPT_OFFERS || []).some(o => o.key === e.type)) ? 'Choose whenever you like; nothing here runs out' : 'From your time away'}</small></div><div class="events" id="inboxbox">${UI.inboxHtml()}</div></section>` : '';
@@ -109,7 +109,7 @@ UI.weakChips = m => {
 };
 UI.weaponLine = () => {
   const wt = D.weaponType(), W = D.WTYPES[wt], dt = DQ.myDtype();
-  const spells = DQ.skillUnlocked('magic') ? `<div class="chips spellpick">${D.SPELLS.filter(sp => DQ.lvl('magic') >= sp.lvl).map(sp => { const el = D.DTYPES[D.SPELL_EL[sp.id]]; return `<button class="chip ${DQ.spellOn() && S().spell === sp.id ? 'on' : ''}" style="--c:${el.col}" data-do="spell" data-a="${sp.id}">${ico(el.ic)}${sp.name}<small>${el.name} · ${sp.runes} rune${sp.runes > 1 ? 's' : ''}</small></button>`; }).join('')}<button class="chip ${DQ.spellOn() ? '' : 'on'}" data-do="spelltoggle" aria-pressed="${!DQ.spellOn()}" data-tip="text:Stop casting and keep your runes. Your weapon fights on as usual.">No spell</button></div>` : '';
+  const spells = DQ.skillUnlocked('magic') ? `<div class="chips spellpick">${D.SPELLS.filter(sp => DQ.lvl('magic') >= sp.lvl).map(sp => { const el = D.DTYPES[D.SPELL_EL[sp.id]]; return `<button class="chip ${DQ.spellOn() && S().spell === sp.id ? 'on' : ''}" style="--c:${el.col}" data-do="spell" data-a="${sp.id}">${ico(el.ic)}${sp.name}<small>${el.name}, ${sp.runes} rune${sp.runes > 1 ? 's' : ''}</small></button>`; }).join('')}<button class="chip ${DQ.spellOn() ? '' : 'on'}" data-do="spelltoggle" aria-pressed="${!DQ.spellOn()}" data-tip="text:Stop casting and keep your runes. Your weapon fights on as usual.">No spell</button></div>` : '';
   return `<div class="wline"><span class="tag">${W.name}</span> ${dt ? dchip(dt, '') : ''} <small class="mono">${(DQ.combatInterval() / 1000).toFixed(2)}s per attack</small></div><small class="dim">${W.note}. Change weapons on the Hero page.${DQ.skillUnlocked('magic') ? ' Your spell, beside any weapon:' : ''}</small>${spells}`;
 };
 UI.abilityPanel = () => {
@@ -118,13 +118,13 @@ UI.abilityPanel = () => {
   const on = S().abilities || [], slots = DQ.abilSlots(), tab = UI.tab.abil || 'ready';
   const ready = D.ABIL.filter(a => DQ.abilUnlocked(a)), future = D.ABIL.filter(a => !DQ.abilUnlocked(a)).sort((x, y) => (DQ.skillUnlocked(x.skill) ? 0 : 1) - (DQ.skillUnlocked(y.skill) ? 0 : 1) || (x.lvl - DQ.lvl(x.skill)) - (y.lvl - DQ.lvl(y.skill)));
   const card = a => { const unl = DQ.abilUnlocked(a), sel = on.includes(a.id), active = DQ.ability(a.id), why = !unl ? (a.needShort || `${D.SK[a.skill].name} ${a.lvl}`) : sel && !active ? (a.needShield && !S().equip.shield ? 'needs a shield' : `${a.style} only`) : '';
-    return `<button class="abil ${sel ? 'on' : ''} ${unl ? '' : 'locked'} ${sel && !active ? 'idle' : ''}" data-do="abil" data-a="${a.id}" ${unl ? '' : 'disabled'} aria-pressed="${sel}" data-tip="text:${esc(a.name)}: ${esc(a.text)}">${ico(unl ? a.ic : 'lock')}<span><b>${unl ? (sel ? 'Unslot ' : 'Slot ') : ''}${a.name}</b><small>${unl ? (sel ? (why ? `Equipped · ${why}` : 'Equipped') : (a.style ? DQ.cap(a.style) : 'Any style')) : `Unlocks at ${why}`}</small></span></button>`; };
-  const slotRow = Array.from({ length: slots }, (_, i) => { const a = D.ABIL.find(x => x.id === on[i]); return a ? `<span class="abil-slot full">${ico(a.ic)}<b>${a.name}</b></span>` : `<span class="abil-slot empty">${ico('plus' in (DQ.ICONS || {}) ? 'plus' : 'star')}<span>${ready.length ? 'Empty slot · choose below' : 'Empty slot · first ability at ' + (future.find(x => !x.trial) ? `${D.SK[future.find(x => !x.trial).skill].name} ${future.find(x => !x.trial).lvl}` : '')}</span></span>`; }).join('');
+    return `<button class="abil ${sel ? 'on' : ''} ${unl ? '' : 'locked'} ${sel && !active ? 'idle' : ''}" data-do="abil" data-a="${a.id}" ${unl ? '' : 'disabled'} aria-pressed="${sel}" data-tip="text:${esc(a.name)}: ${esc(a.text)}">${ico(unl ? a.ic : 'lock')}<span><b>${unl ? (sel ? 'Unslot ' : 'Slot ') : ''}${a.name}</b><small>${unl ? (sel ? (why ? `Equipped, ${why}` : 'Equipped') : (a.style ? DQ.cap(a.style) : 'Any style')) : `Unlocks at ${why}`}</small></span></button>`; };
+  const slotRow = Array.from({ length: slots }, (_, i) => { const a = D.ABIL.find(x => x.id === on[i]); return a ? `<span class="abil-slot full">${ico(a.ic)}<b>${a.name}</b></span>` : `<span class="abil-slot empty">${ico('plus' in (DQ.ICONS || {}) ? 'plus' : 'star')}<span>${ready.length ? 'Empty slot, choose below' : 'Empty slot, first ability at ' + (future.find(x => !x.trial) ? `${D.SK[future.find(x => !x.trial).skill].name} ${future.find(x => !x.trial).lvl}` : '')}</span></span>`; }).join('');
   const list = tab === 'future' ? future : ready;
   return `<section class="panel abilp"><div class="phead"><h2>Abilities</h2><small class="mono">${on.length} / ${slots} slots</small></div>
     <div class="abil-slots">${slotRow}</div>
     <div class="tabs abil-tabs" role="tablist"><button class="tab ${tab === 'ready' ? 'on' : ''}" role="tab" aria-selected="${tab === 'ready'}" data-do="tab" data-a="abil" data-b="ready">Ready to use <b class="mono">${ready.length}</b></button><button class="tab ${tab === 'future' ? 'on' : ''}" role="tab" aria-selected="${tab === 'future'}" data-do="tab" data-a="abil" data-b="future">Future <b class="mono">${future.length}</b></button><button class="tab ${tab === 'tech' ? 'on' : ''}" role="tab" aria-selected="${tab === 'tech'}" data-do="tab" data-a="abil" data-b="tech">Techniques <b class="mono">${(D.TECHNIQUES || []).filter(t => DQ.lvl(t.skill) >= t.lvl).length}/${(D.TECHNIQUES || []).length}</b></button></div>
-    <div class="abils">${tab === 'tech' ? `<p class="dim sm tech-note">Techniques are always on once learned. They need no slot.</p>` + (D.TECHNIQUES || []).map(t => { const got = DQ.lvl(t.skill) >= t.lvl; return `<div class="abil tech ${got ? 'on' : 'locked'}">${ico(got ? t.skill : 'lock')}<span><b>${esc(t.name)}</b><small>${esc(t.text)} · ${got ? 'Learned' : `${D.SK[t.skill].name} ${t.lvl}`}</small></span></div>`; }).join('') : list.length ? list.map(card).join('') : `<p class="dim sm">${tab === 'ready' ? 'No abilities yet. Train combat skills: the Future tab shows when each one unlocks.' : 'Every ability is unlocked.'}</p>`}</div>
+    <div class="abils">${tab === 'tech' ? `<p class="dim sm tech-note">Techniques are always on once learned. They need no slot.</p>` + (D.TECHNIQUES || []).map(t => { const got = DQ.lvl(t.skill) >= t.lvl; return `<div class="abil tech ${got ? 'on' : 'locked'}">${ico(got ? t.skill : 'lock')}<span><b>${esc(t.name)}</b><small>${esc(t.text)}, ${got ? 'Learned' : `${D.SK[t.skill].name} ${t.lvl}`}</small></span></div>`; }).join('') : list.length ? list.map(card).join('') : `<p class="dim sm">${tab === 'ready' ? 'No abilities yet. Train combat skills: the Future tab shows when each one unlocks.' : 'Every ability is unlocked.'}</p>`}</div>
     <p class="hint">${slots < 3 ? 'Slot 3: Combat 40' : slots < 4 ? 'Slot 4: Combat 70' : ''}</p></section>`;
 };
 UI.forecastResults = {};
@@ -147,7 +147,7 @@ UI.bossReadiness = (m, fc) => {
     const fix = pick('weak', 'upgrade');
     if (m.id === 'hollowking') rows.push(row('info', 'Weapon', 'Its weak spot changes each phase', fix));
     else if (w.weak.includes(dt)) rows.push(row('ok', 'Weapon', `Your ${nm(dt)} hits its weak spot`, pick('upgrade')));
-    else if (w.resist.includes(dt)) rows.push(row('warn', 'Weapon', `It shrugs off ${nm(dt)}${weak ? ` · weak to ${weak}` : ''}`, fix));
+    else if (w.resist.includes(dt)) rows.push(row('warn', 'Weapon', `It shrugs off ${nm(dt)}${weak ? `, weak to ${weak}` : ''}`, fix));
     else rows.push(row(fix ? 'warn' : 'info', 'Weapon', weak ? `Weak to ${weak}` : `${DQ.cap(nm(dt))} does normal damage`, fix)); }
   { const slots = ['head', 'body', 'legs', 'shield'].filter(k => k !== 'shield' || !(S().equip.weapon && D.ITEMS[S().equip.weapon].two)), worn = slots.filter(k => S().equip[k]).length;
     rows.push(row(worn === slots.length ? 'ok' : 'warn', 'Armour', worn === slots.length ? 'Every piece worn' : `${worn} of ${slots.length} pieces worn`, pick('equip', 'buy'))); }
@@ -164,7 +164,7 @@ UI.bossReadiness = (m, fc) => {
 UI.bossIntel = m => D.BOSSMECH[m.id] ? `<div class="intel">${UI.bossReadiness(m)}</div>` : '';
 /* Scout and Odds, the secondary actions, sit with the main button in one row at the foot of a boss card. */
 UI.bossActs = m => {
-  const scout = DQ.scoutKnown && !DQ.scoutKnown(m.id) && D.BOSSMECH[m.id] ? `<button class="btn sm" data-do="scoutboss" data-a="${m.id}" data-tip="text:Watch it for 45 seconds to learn your real odds. Stops your current task.">${ico('paw')}Scout · 45 s</button>` : '';
+  const scout = DQ.scoutKnown && !DQ.scoutKnown(m.id) && D.BOSSMECH[m.id] ? `<button class="btn sm" data-do="scoutboss" data-a="${m.id}" data-tip="text:Watch it for 45 seconds to learn your real odds. Stops your current task.">${ico('paw')}Scout (45 s)</button>` : '';
   return `${scout}<button class="btn sm" data-do="forecast" data-a="${m.id}" data-tip="text:Simulate the fight with what you wear and carry now. Not a guarantee.">${ico('clock')}Odds</button><span id="fc-${m.id}" class="bk-fc" aria-live="polite">${esc(UI.forecastResults[m.id] || '')}</span>`;
 };
 DQ.tips.mon = (orig => id => { const m = D.MON[id]; let h = orig ? orig(id) : ''; if (DQ.weakKnown(m)) { const w = DQ.weakOf(m); h += `<div>Weak: ${w.weak.map(t => D.DTYPES[t].name).join(', ') || 'nothing'}</div><div class="dim">Resists: ${w.resist.map(t => D.DTYPES[t].name).join(', ') || 'nothing'}</div>`; } else h += `<div class="dim">${D.STUDY_KILLS} defeats reveal weaknesses.</div>`; return h; })(DQ.tips.mon);
@@ -197,7 +197,7 @@ Object.assign(UI.DO, {
     const Q = S().queue || [], slots = DQ.queueSlots(), full = Q.length >= slots, label = DQ.actLabel({ kind: a, id: b });
     const m = DQ.modal({ title: `Queue: ${label}`, body: `<p class="sm">${DQ.act ? `Starts after <b>${esc(DQ.actLabel())}</b>.` : 'Starts now.'}</p>
       <div class="k">How long?</div><div class="chips rules queue-rules">${D.STOP_RULES.map(([k, n]) => `<button class="chip" data-do="queuepick" data-a="${a}" data-b="${b}" data-c="${k}" ${full ? 'disabled' : ''}>${k === 'none' && a === 'recipe' ? 'Until supplies run out' : n}</button>`).join('')}</div>
-      <p class="hint">Queue <b class="mono">${Q.length} / ${slots}</b>${full ? ' · full' : ''}${Q.length ? ` · queued: ${Q.map(t => esc(DQ.actLabel(t))).join(', ')}` : ''}</p>`, actions: [{ label: 'Cancel' }] }); m.classList.add('queuemodal'); },
+      <p class="hint">Queue <b class="mono">${Q.length} / ${slots}</b>${full ? ', full' : ''}${Q.length ? `, queued: ${Q.map(t => esc(DQ.actLabel(t))).join(', ')}` : ''}</p>`, actions: [{ label: 'Cancel' }] }); m.classList.add('queuemodal'); },
   queuepick: (a, b, t) => { DQ.closeModal(); DQ.queueAdd(a, b, (t && t.dataset && t.dataset.c) || 'time:30'); },
   qquick: (a, b) => { DQ.queueAdd(a, b, 'none'); DQ.closeModal(); },
   qdel: a => { S().queue.splice(+a, 1); DQ.emit('queue'); },
@@ -222,7 +222,7 @@ Object.assign(UI.DO, {
       const r = DQ.forecast(a);
       if (!r || r.blocked) return showForecast(a, 'Cannot fight it right now. Check level, location and ammunition.');
       const pct = Math.round(r.winRate * 100); UI.lastForecast[a] = r;
-      showForecast(a, `${pct >= 80 ? 'Favourable' : pct >= 40 ? 'Even' : 'Risky'}: ${r.wins} of ${r.trials} simulated wins${r.wins ? ` · about ${Math.round(r.avgMs / 1000)} s` : ''}`);
+      showForecast(a, `${pct >= 80 ? 'Favourable' : pct >= 40 ? 'Even' : 'Risky'}: ${r.wins} of ${r.trials} simulated wins${r.wins ? `, about ${Math.round(r.avgMs / 1000)} s` : ''}`);
     }, 30);
   },
 });

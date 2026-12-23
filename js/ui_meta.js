@@ -8,7 +8,7 @@ const hm = ms => { const s = Math.floor(Math.max(0, ms) / 1000), h = Math.floor(
 /* ---------- Time: in game, away, total ---------- */
 UI.B.tm = (e, k) => {
   const t = DQ.timeStats();
-  const v = { play: hm(t.play), sess: hm(t.sess), away: hm(t.away), eff: hm(t.awayEff), total: hm(t.total), pct: `${Math.round(t.playPct * 100)}% in game · ${Math.round(t.awayPct * 100)}% away`, sessions: t.sessions }[k];
+  const v = { play: hm(t.play), sess: hm(t.sess), away: hm(t.away), eff: hm(t.awayEff), total: hm(t.total), pct: `${Math.round(t.playPct * 100)}% in game, ${Math.round(t.awayPct * 100)}% away`, sessions: t.sessions }[k];
   if (k === 'pbar') e.style.width = (t.playPct * 100).toFixed(1) + '%'; else if (k === 'abar') e.style.width = (t.awayPct * 100).toFixed(1) + '%'; else UI.set(e, v);
 };
 UI.timePanel = () => `<section class="panel timep"><div class="phead"><h2>Time</h2><small>Playing and away</small></div>
@@ -85,7 +85,7 @@ UI.render = fresh => {
 const CAPE_NAMES = ['', 'plain', 'trimmed', 'golden'];
 DQ.heroMarks = () => {
   const L = DQ.heroLook(S().look || {}), out = [];
-  if (L.cape) out.push({ ic: L.topSkill.id, t: `${D.SK[L.topSkill.id].name} cape`, sub: `${CAPE_NAMES[L.cape.level]} · ${D.SK[L.topSkill.id].name} ${L.topSkill.l}` });
+  if (L.cape) out.push({ ic: L.topSkill.id, t: `${D.SK[L.topSkill.id].name} cape`, sub: `${CAPE_NAMES[L.cape.level]}, ${D.SK[L.topSkill.id].name} ${L.topSkill.l}` });
   const hl = DQ.advLvl(); if (hl >= 10) out.push({ ic: 'star', t: `${hl >= 75 ? 'Gem' : hl >= 50 ? 'Gold' : hl >= 25 ? 'Silver' : 'Bronze'} medal`, sub: `Hero level ${hl}` });
   if (L.aura) out.push({ ic: 'trophy', t: 'Mastery glow', sub: `${DQ.masteryTotal()} mastery rank${DQ.masteryTotal() > 1 ? 's' : ''}` });
   return out;
@@ -100,7 +100,7 @@ const loadImg = src => new Promise(res => { const i = new Image(); i.onload = ()
 const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
 DQ.heroCardText = () => {
   const st = S(), t = DQ.timeStats(), top = D.SKILLS.filter(x => DQ.skillUnlocked(x.id)).sort((a, b) => DQ.lvl(b.id) - DQ.lvl(a.id)).slice(0, 3);
-  return `${st.name}${DQ.heroTitle() ? `, ${DQ.heroTitle()}` : ''} · Hero level ${DQ.advLvl()} · Combat ${DQ.combatLvl()} · Total level ${DQ.totalLvl()}\nTop skills: ${top.map(x => `${x.name} ${DQ.lvl(x.id)}`).join(', ')}\nBosses beaten: ${Object.values(st.towns).filter(x => x.boss).length} · Quests: ${D.QUESTS.filter(q => DQ.questState(q) === 'done').length}/${D.QUESTS.length} · Played ${hm(t.play)}\nPlaying Idlewick`;
+  return `${st.name}${DQ.heroTitle() ? `, ${DQ.heroTitle()}` : ''}, Hero level ${DQ.advLvl()}, Combat ${DQ.combatLvl()}, Total level ${DQ.totalLvl()}\nTop skills: ${top.map(x => `${x.name} ${DQ.lvl(x.id)}`).join(', ')}\nBosses beaten: ${Object.values(st.towns).filter(x => x.boss).length}, Quests: ${D.QUESTS.filter(q => DQ.questState(q) === 'done').length}/${D.QUESTS.length}, Played ${hm(t.play)}\nPlaying Idlewick`;
 };
 DQ.heroCard = async () => {
   const st = S(), W = 720, Hh = 420, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; const c = cv.getContext('2d');
@@ -126,8 +126,8 @@ DQ.heroCard = async () => {
   /* gear and marks */
   const eq = ['head', 'body', 'legs', 'weapon', 'shield', 'amulet'].filter(s => st.equip[s]).map(s => D.ITEMS[st.equip[s]].name);
   c.fillStyle = '#93a3a1'; c.font = `700 11px ${body}`; c.fillText('WEARING', 350, 342);
-  c.fillStyle = '#e9e4d5'; c.font = `600 14px ${body}`; const txt = eq.length ? eq.join(' · ') : 'A plain tunic'; wrap(c, txt, 350, 360, 330, 18, 2);
-  const marks = DQ.heroMarks(); if (marks.length) { c.fillStyle = '#d8a64a'; c.font = `700 13px ${body}`; c.fillText(marks.map(m => m.t).join('  ·  '), 350, 400); }
+  c.fillStyle = '#e9e4d5'; c.font = `600 14px ${body}`; const txt = eq.length ? eq.join(', ') : 'A plain tunic'; wrap(c, txt, 350, 360, 330, 18, 2);
+  const marks = DQ.heroMarks(); if (marks.length) { c.fillStyle = '#d8a64a'; c.font = `700 13px ${body}`; c.fillText(marks.map(m => m.t).join(',  '), 350, 400); }
   /* footer */
   c.fillStyle = '#8a6a2e'; c.font = `700 14px ${disp}`; c.fillText('IDLEWICK', 34, 400); c.fillStyle = '#93a3a1'; c.font = `600 12px ${body}`; c.fillText(`${hm(DQ.timeStats().play)} played`, 34, 384);
   return cv;
@@ -169,7 +169,7 @@ UI.V.mastery = () => {
   const ranks = DQ.masteryTotal(), title = DQ.heroTitle();
   const skills = D.SKILLS.filter(s => DQ.skillUnlocked(s.id));
   const selected = skills.find(s => s.id === UI.tab.masterySkill) || skills[0];
-  const picker = `<label class="page-picker" for="mastery-skill">Skill${UI.choiceButtons(`<select id="mastery-skill" data-in="mastery-skill">${skills.map(s => `<option value="${s.id}" ${s === selected ? 'selected' : ''}>${s.name} · Level ${DQ.lvl(s.id)}</option>`).join('')}</select>`)}</label>`;
+  const picker = `<label class="page-picker" for="mastery-skill">Skill${UI.choiceButtons(`<select id="mastery-skill" data-in="mastery-skill">${skills.map(s => `<option value="${s.id}" ${s === selected ? 'selected' : ''}>${s.name}, level ${DQ.lvl(s.id)}</option>`).join('')}</select>`)}</label>`;
   const rows = (selected ? [selected] : []).map(s => {
     const L = DQ.lvl(s.id), r = DQ.masteryRank(s.id), xp = S().xp[s.id] || 0;
     if (L < 99) { const pct = Math.min(1, xp / D.XPF[99]); return `<div class="msk locked" style="--c:${s.col}"><span class="ic">${ico(s.id)}</span><div class="mb"><b>${s.name}</b><small>Level ${L}. Mastery begins at 99.</small><span class="bar"><i style="width:${(pct * 100).toFixed(1)}%"></i></span></div><span class="mr mono">${(pct * 100).toFixed(0)}%</span></div>`; }
@@ -189,7 +189,7 @@ UI.toolsPanel = () => {
     /* the tool you own at its 64 px picture; with none yet, the first one to buy, faded (owner, 12 Dec 2026) */
     const pic = own || next, art = pic && DQ.artImage ? DQ.artImage('item', pic.id, 64, own ? '' : 'ti-next', '') : ico(ic);
     return `<div class="toolrow ${open ? '' : 'locked'}" style="--c:${D.SK[sk].col}"><span class="ti">${art}</span><div class="tb"><b>${own ? own.name : `No ${label.toLowerCase()}`}</b>
-      <small data-tip="text:${D.SK[sk].name}${open ? ` level ${DQ.lvl(sk)}` : ' (locked)'}">${open ? '' : `${ico('lock')}Locked · `}${t ? `+${pct}% speed` : 'Base speed'}</small><span class="pips" role="img" aria-label="Upgrade ${D.TOOL_ORDER.indexOf(t)+1} of ${D.TOOL_ORDER.length}">${D.TOOL_ORDER.map(i => `<i class="${i <= t ? 'on' : ''}"></i>`).join('')}</span>${next ? `<small class="tool-next">Next: ${esc(next.name)}</small><small class="tool-next">+${+(D.TOOL_SPEED[D.TOOL_ORDER.find(n=>n>t)]*100).toFixed(1)}% speed</small>` : ''}</div>
+      <small data-tip="text:${D.SK[sk].name}${open ? ` level ${DQ.lvl(sk)}` : ' (locked)'}">${open ? '' : `${ico('lock')}Locked, `}${t ? `+${pct}% speed` : 'Base speed'}</small><span class="pips" role="img" aria-label="Upgrade ${D.TOOL_ORDER.indexOf(t)+1} of ${D.TOOL_ORDER.length}">${D.TOOL_ORDER.map(i => `<i class="${i <= t ? 'on' : ''}"></i>`).join('')}</span>${next ? `<small class="tool-next">Next: ${esc(next.name)}</small><small class="tool-next">+${+(D.TOOL_SPEED[D.TOOL_ORDER.find(n=>n>t)]*100).toFixed(1)}% speed</small>` : ''}</div>
       ${next ? `<button class="btn ${open && S().coins >= (DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy) ? 'primary' : ''}" data-do="go" data-a="shop" data-tip="text:${esc(next.name)}: ${fmt(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)} coins. Opens the shop.">Upgrade ${UI.money(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)}</button>` : '<span class="max">Best</span>'}</div>`;
   }).join('');
   return `<section data-reference="true" class="panel toolsp" id="inventory-tools"><h3>Gathering tools</h3><div class="toolrows">${rows}</div></section>`;
@@ -205,14 +205,14 @@ const sg = n => (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n);
 const arrow = d => d > 0 ? '\u25B2' : d < 0 ? '\u25BC' : '=';
 UI.compareHtml = id => {
   const c = DQ.compareItem(id); if (!c) return '';
-  if (c.same) return `<div class="cmp"><span class="k">Currently equipped · ${esc(DQ.SLOT_NAMES[c.slot])}</span></div>`;
+  if (c.same) return `<div class="cmp"><span class="k">Currently equipped, ${esc(DQ.SLOT_NAMES[c.slot])}</span></div>`;
   if (c.tool) return c.better ? `<div class="cmp"><span class="k">Compared with ${c.cur ? esc(c.cur.name) : 'no tool'}</span>${c.rows.map(r => `<div class="cmprow up"><span>${r.n}</span><b class="mono">${r.a}% \u2192 ${r.b}%</b><em>\u25B2 ${sg(r.d)}%</em></div>`).join('')}</div>` : `<div class="cmp"><span class="k">You already own a better or equal tool</span></div>`;
   const combat = c.rows.filter(r => r.key && r.d !== 0);
   /* a charm has no combat stats: no verdict, no empty table (its one line says what it does) */
-  if (!c.itemRows.length) return `<div class="cmp slot-comparison"><div class="k">${esc(DQ.SLOT_NAMES[c.slot])} · equipped ${c.cur ? esc(c.cur.name) : 'nothing'}</div></div>`;
+  if (!c.itemRows.length) return `<div class="cmp slot-comparison"><div class="k">${esc(DQ.SLOT_NAMES[c.slot])}, equipped ${c.cur ? esc(c.cur.name) : 'nothing'}</div></div>`;
   const v = DQ.gearVerdict && DQ.gearVerdict(id), net = c.cur ? c.itemRows.reduce((n, r) => n + r.d, 0) : null;
-  const verdict = v === 'up' || v === 'down' ? `<p class="gear-verdict ${v}"><span class="gear-cmp ${v}">${v === 'up' ? '▲' : '▼'}</span> ${v === 'up' ? 'Higher total stats' : 'Lower total stats'}${net != null ? ` · stats ${sg(net)} in total` : ' · fills an empty slot'}</p>` : '';
-  return `<div class="cmp slot-comparison"><div class="k">${esc(DQ.SLOT_NAMES[c.slot])} · equipped ${c.cur ? esc(c.cur.name) : 'nothing'}</div>${verdict}
+  const verdict = v === 'up' || v === 'down' ? `<p class="gear-verdict ${v}"><span class="gear-cmp ${v}">${v === 'up' ? '▲' : '▼'}</span> ${v === 'up' ? 'Higher total stats' : 'Lower total stats'}${net != null ? `, stats ${sg(net)} in total` : ', fills an empty slot'}</p>` : '';
+  return `<div class="cmp slot-comparison"><div class="k">${esc(DQ.SLOT_NAMES[c.slot])}, equipped ${c.cur ? esc(c.cur.name) : 'nothing'}</div>${verdict}
     <table><thead><tr><th>Stat</th><th>Worn</th><th>This</th><th>Change</th></tr></thead><tbody>${c.itemRows.map(r => `<tr class="${r.d > 0 ? 'up' : r.d < 0 ? 'down' : ''}"><th>${UI.statNames[r.key]}</th><td>${r.a}</td><td>${r.b}</td><td>${r.d ? sg(r.d) : '—'}</td></tr>`).join('')}</tbody></table>
     ${c.styleChange ? `<p class="sm">Style ${c.styleChange[0]} → ${c.styleChange[1]}</p>` : ''}
     ${combat.length ? `<section data-reference="true"><h3>Combat impact</h3>${combat.map(r => `<div class="cmprow"><span>${r.n}</span><b>${r.delta ? '' : r.a + ' → ' + r.b}</b><em>${sg(r.d)}${r.unit || ''}</em></div>`).join('')}</section>` : ''}
@@ -235,7 +235,7 @@ UI.compareLine = id => {
   if (c.same) return '<span class="dim">Currently equipped</span>';
   if (!c.itemRows.length) return '';
   const v = DQ.gearVerdict && DQ.gearVerdict(id);
-  return `<span class="cmpline">${v === 'up' || v === 'down' ? `<span class="gear-cmp inline ${v}">${v === 'up' ? '▲' : '▼'}</span> ` : ''}vs ${c.cur ? esc(c.cur.name) : `empty ${DQ.SLOT_NAMES[c.slot].toLowerCase()} slot`}: ${c.itemRows.map(r => `<span class="${r.d > 0 ? 'up' : r.d < 0 ? 'down' : ''}">${UI.statNames[r.key]} ${r.d ? sg(r.d) : '±0'}</span>`).join(' · ')}</span>`;
+  return `<span class="cmpline">${v === 'up' || v === 'down' ? `<span class="gear-cmp inline ${v}">${v === 'up' ? '▲' : '▼'}</span> ` : ''}vs ${c.cur ? esc(c.cur.name) : `empty ${DQ.SLOT_NAMES[c.slot].toLowerCase()} slot`}: ${c.itemRows.map(r => `<span class="${r.d > 0 ? 'up' : r.d < 0 ? 'down' : ''}">${UI.statNames[r.key]} ${r.d ? sg(r.d) : '±0'}</span>`).join(', ')}</span>`;
 };
 const origDetail = UI.detail;
 UI.detail = (id, from) => {
@@ -277,7 +277,7 @@ UI.selbarHtml = (id, from) => {
   const it = D.ITEMS[id], bank = from === 'bank', n = bank ? (S().bank[id] || 0) : (S().inv[id] || 0), can = it.slot ? DQ.canEquip(id) : null;
   const line = it.slot ? `<span>${UI.statLine(it.b)}</span>${UI.compareLine(id)}` : it.heal ? `<span class="dim">+${it.heal} HP</span>` : `<span class="dim">${esc(DQ.itemKind ? DQ.itemKind(id) : DQ.cap(it.type))}</span>`;
   const b = [];
-  if (it.slot) b.push(can.equipped ? '<span class="spare-explanation">Already equipped · spare copy</span>' : `<button class="btn sm ${can.ok ? 'primary' : ''}" data-do="equip" data-a="${id}" ${can.ok ? '' : `data-tip="text:${esc(can.why)}"`}>Equip ${esc(it.name)}${can.ok ? '' : ' (locked)'}</button>`);
+  if (it.slot) b.push(can.equipped ? '<span class="spare-explanation">Already equipped, spare copy</span>' : `<button class="btn sm ${can.ok ? 'primary' : ''}" data-do="equip" data-a="${id}" ${can.ok ? '' : `data-tip="text:${esc(can.why)}"`}>Equip ${esc(it.name)}${can.ok ? '' : ' (locked)'}</button>`);
   if (it.heal) b.push(`<button class="btn sm primary" data-do="eat" data-a="${id}">Eat</button>`);
   if (DQ.openButtons) b.push(DQ.openButtons(id, n, from, true));
   b.push(bank ? `<button class="btn sm" data-do="withdraw" data-a="${id}" data-b="${n > 1 ? 'all' : 1}">${n > 1 ? 'Take all' : 'Take'}</button>` : `<button class="btn sm" data-do="deposit" data-a="${id}" data-b="all">Bank ${esc(it.name)}</button>`);

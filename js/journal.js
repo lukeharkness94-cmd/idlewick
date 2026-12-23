@@ -59,7 +59,7 @@ DQ.journalBackfill = () => {
   const bosses = D.MONLIST.filter(m => m.boss && st.towns[m.town] && st.towns[m.town].boss).map(m => m.boss.short || m.name);
   const quests = D.QUESTS.filter(q => DQ.questState(q) === 'done').length, finds = Object.keys(D.DISCOVERIES || {}).filter(id => DQ.discovered && DQ.discovered(id)).length;
   if (DQ.advLvl() <= 1 && !quests && !bosses.length) return;
-  st.journal.push({ t: Date.now(), kind: 'begin', icon: 'quest', town: st.town, text: `The story so far: Hero level ${DQ.advLvl()}, ${fmt(quests)} quest${quests === 1 ? '' : 's'} completed${bosses.length ? `, ${bosses.join(', ')} defeated` : ''}${finds ? `, ${finds} discover${finds === 1 ? 'y' : 'ies'} made` : ''}. From here, the journal remembers.` });
+  st.journal.push({ t: Date.now(), kind: 'begin', icon: 'quest', town: st.town, text: `The story so far: Hero level ${DQ.advLvl()}, ${fmt(quests)} quest${quests === 1 ? '' : 's'} completed${bosses.length ? `, ${bosses.join(', ')} defeated` : ''}${finds ? `, ${finds} discover${finds === 1 ? 'y' : 'ies'} made` : ''}.` });
 };
 
 /* ---------- the page ---------- */
@@ -70,7 +70,7 @@ UI.V.journal = () => {
   const groups = []; for (const e of shown) { const d = day(e.t), g = groups[groups.length - 1]; if (g && g.d === d) g.e.push(e); else groups.push({ d, e: [e] }); }
   const art = e => e.kind === 'skill' && D.SK[e.icon] ? DQ.artImage('skill', e.icon, 32, 'jr-art', '') : D.ITEMS[e.icon] ? DQ.itemIco(D.ITEMS[e.icon]) : ico(e.icon || 'star');
   return `<section class="panel journal"><div class="phead"><h2>Adventure journal</h2><span class="btnrow"><small>${fmt(J.length)} entr${J.length === 1 ? 'y' : 'ies'}</small><button class="btn sm" data-do="copystory">Copy my story</button></span></div>
-    ${groups.length ? groups.map(g => `<div class="jr-day"><div class="jr-date">Day ${g.d}</div><ol class="jr-list">${g.e.map(e => `<li class="jr-${e.kind}"><span class="jr-ic">${art(e)}</span><span><p>${esc(e.text)}</p><small>${esc(D.TOWN[e.town] ? D.TOWN[e.town].name : '')}${e.away ? ' · while away' : ''} · ${new Date(e.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></span></li>`).join('')}</ol></div>`).join('')
+    ${groups.length ? groups.map(g => `<div class="jr-day"><div class="jr-date">Day ${g.d}</div><ol class="jr-list">${g.e.map(e => `<li class="jr-${e.kind}"><span class="jr-ic">${art(e)}</span><span><p>${esc(e.text)}</p><small>${esc(D.TOWN[e.town] ? D.TOWN[e.town].name : '')}${e.away ? ', while away' : ''}, ${new Date(e.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></span></li>`).join('')}</ol></div>`).join('')
       : UI.emptyState('inkpot', 'A clean page. The ink is getting impatient.', 'Your first quest, your first boss and every discovery will be written here.')}
     ${J.length > shown.length ? `<button class="btn sm" data-do="journalmore">Show older entries</button>` : ''}</section>`;
 };
@@ -80,7 +80,7 @@ DQ.storyText = () => {
   const st = S(), bosses = D.MONLIST.filter(m => m.boss && st.towns[m.town] && st.towns[m.town].boss).map(m => m.boss.short || m.name);
   const titles = DQ.beastTitles ? DQ.beastTitles().map(m => DQ.beastTitleName(m)) : [], quests = D.QUESTS.filter(q => DQ.questState(q) === 'done').length;
   const recent = (st.journal || []).filter(e => ['boss', 'quest', 'choice', 'loot', 'title', 'memory', 'project'].includes(e.kind)).slice(-4).reverse().map(e => '- ' + e.text);
-  return [`${st.name} · Hero level ${DQ.advLvl()} · combat ${DQ.combatLvl()} · ${fmt(quests)} quests`, bosses.length ? `Bosses defeated: ${bosses.join(', ')}` : 'No bosses defeated yet', titles.length ? `Titles: ${titles.join(', ')}` : '', recent.length ? 'Lately:' : '', ...recent, '(Idlewick)'].filter(Boolean).join('\n');
+  return [`${st.name}, Hero level ${DQ.advLvl()}, combat ${DQ.combatLvl()}, ${fmt(quests)} quests`, bosses.length ? `Bosses defeated: ${bosses.join(', ')}` : 'No bosses defeated yet', titles.length ? `Titles: ${titles.join(', ')}` : '', recent.length ? 'Lately:' : '', ...recent, '(Idlewick)'].filter(Boolean).join('\n');
 };
 UI.DO.copystory = () => DQ.copyText ? DQ.copyText(DQ.storyText(), 'Story') : null;
 })();

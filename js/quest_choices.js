@@ -135,7 +135,7 @@ DQ.questReward = q => { const ch = DQ.questChoice(q); if (!ch) return qr0(q); co
   if (r && r.pick) return ch.find(c => c.id === r.pick) || ch[0];
   return { choice: ch }; };
 { const rt0 = DQ.rewardText; DQ.rewardText = (r, q) => r && r.choice ? [`Your choice: ${r.choice[0].label.toLowerCase()}, or ${r.choice[1].label.toLowerCase()}`] : rt0(r, q); }
-const what = c => DQ.rewardText({ xp: c.xp, coins: c.coins, items: c.items }).join(' · ');
+const what = c => DQ.rewardText({ xp: c.xp, coins: c.coins, items: c.items }).join(', ');
 const rowId = id => 'qp_' + id;
 const inbox = () => (S().inbox = S().inbox || []);
 const row = q => { const ch = DQ.questChoice(q); return { id: rowId(q.id), type: 'questpay', q: q.id, at: Date.now(), title: `${q.name}: choose your reward`, ic: 'quest', col: '#f3d58a',

@@ -34,9 +34,9 @@ const item = (id, h) => {
   const delta = {};
   if (cmp) for (const s of cmp.querySelectorAll('span:not(.gear-cmp)')) { const m = s.textContent.trim().match(/^(.+?) ([+−-][\d.,]+%?)$/); if (m) delta[m[1]] = [m[2], /^[−-]/.test(m[2]) ? 'dn' : 'up']; }
   const rows = [];
-  if (stat) for (const part of stat.textContent.split(' · ')) { const m = part.trim().match(/^(.+?) ([+−-]?[\d.,]+%?)$/); if (!m) continue; const d = delta[m[1]]; rows.push([esc(m[1]), esc(m[2]), d ? `<span class="${d[1]}">${esc(d[0])}</span>` : '']); }
+  if (stat) for (const part of stat.textContent.split(', ')) { const m = part.trim().match(/^(.+?) ([+−-]?[\d.,]+%?)$/); if (!m) continue; const d = delta[m[1]]; rows.push([esc(m[1]), esc(m[2]), d ? `<span class="${d[1]}">${esc(d[0])}</span>` : '']); }
   let lead = '';
-  if (gp) { const t = gp.textContent, m = t.match(/([\d.]+)s base attack(?: · ([\w ]+))?/); if (m) rows.push(['Speed', `${(+m[1]).toFixed(1)} s${m[2] ? ' · ' + esc(m[2].trim()) : ''}`]); lead = esc(t.split(' · ')[0]); if (m && t.indexOf(m[0]) === 0) lead = ''; }
+  if (gp) { const t = gp.textContent, m = t.match(/([\d.]+)s base attack(?:, ([\w ]+))?/); if (m) rows.push(['Speed', `${(+m[1]).toFixed(1)} s${m[2] ? ', ' + esc(m[2].trim()) : ''}`]); lead = esc(t.replace(/(^|, )[\d.]+s base attack.*$/, '')); if (m && t.indexOf(m[0]) === 0) lead = ''; }
   /* requirements become one status line; a food's healing a fact */
   const reqs = [], bad = [];
   for (const e of [...f.querySelectorAll(':scope > .ok, :scope > .bad')]) {
@@ -56,7 +56,7 @@ const mon = (id, h) => {
   if (!h) return h;
   const m = D.MON[id], f = frag(h);
   const name = take(f, ':scope > b'), em = take(f, ':scope > em');
-  const emT = em ? em.textContent : '', defeated = emT.split(' · ')[0], coins = (emT.match(/drops coins \(([^)]*)\)/) || [])[1];
+  const emT = em ? em.textContent : '', defeated = emT.split(', ')[0], coins = (emT.match(/drops coins \(([^)]*)\)/) || [])[1];
   const rows = []; if (coins) rows.push(['Drops', `coins (${esc(coins.replace('-', '–'))})`]);
   let found = 0, unfound = 0;
   for (const e of [...f.querySelectorAll(':scope > div')]) {
@@ -75,7 +75,7 @@ const mon = (id, h) => {
     const k = t.match(/^(\d+) defeats reveal weaknesses\.?$/); if (k) { footer.push(`<div>${k[1]} defeats show its weak spots</div>`); e.remove(); }
   }
   const town = m && D.TOWN && D.TOWN[m.town] ? D.TOWN[m.town].name : '';
-  const kind = m ? `Creature${m.cl ? ' · Level ' + m.cl : ''}${town ? ' · ' + esc(town) : ''}` : 'Animal';
+  const kind = m ? `Creature${m.cl ? ', level ' + m.cl : ''}${town ? ', ' + esc(town) : ''}` : 'Animal';
   return card('mon', head(art('creature', id), name ? html(name) : esc(Q.monName && m ? Q.monName(m) : id), kind) + line(esc(defeated ? defeated.replace(/^Not yet defeated$/, 'Not defeated yet.').replace(/defeated$/, 'defeated.') : '')) + facts(rows) + st + notes(rest(f)) + foot(footer));
 };
 
@@ -87,7 +87,7 @@ const skill = (sk, h) => {
   /* the older skill tooltip ends on a short blurb of its own: the card's line says it instead */
   const blurbEl = [...f.querySelectorAll(':scope > .dim')].pop(); if (blurbEl && blurbEl === f.lastElementChild) blurbEl.remove(); const blurb = s.blurb || (blurbEl ? blurbEl.textContent.trim() : '');
   const learned = Q.skillUnlocked ? Q.skillUnlocked(sk) : true, g = groupOf(sk);
-  const kind = `${g ? g + ' skill' : 'Skill'} · ${learned ? 'Level ' + Q.lvl(sk) : 'Not learned yet'}`;
+  const kind = `${g ? g + ' skill' : 'Skill'}, ${learned ? 'Level ' + Q.lvl(sk) : 'Not learned yet'}`;
   if (th) { const old = th.querySelector('small'); if (old && !learned && !/Not learned/.test(old.textContent)) f.prepend(Object.assign(document.createElement('div'), { className: 'tc-st no', textContent: old.textContent })); }
   return card('skill', head(art('skill', sk), esc(s.name), kind) + line(esc(blurb || '')) + rest(f).join(''));
 };
@@ -97,7 +97,7 @@ Q.tips.perk = a => {
   const [sk, lv] = String(a).split(':'), s = D.SK[sk], p = (D.PERKS || []).find(x => String(x.lvl) === lv); if (!s || !p) return '';
   const VERB = { fishing: 'fish', woodcutting: 'chop', mining: 'mine', farming: 'farm', hunting: 'hunt', thieving: 'steal', cooking: 'cook', smithing: 'smith', crafting: 'craft', magic: 'cast' };
   const own = Q.lvl(sk) >= p.lvl, does = p.speed ? (VERB[sk] ? `You ${VERB[sk]} ${Math.round(p.speed * 100)}% faster.` : `${s.name} is ${Math.round(p.speed * 100)}% faster.`) : `${Math.round(p.dbl * 100)}% chance of a double.`;
-  return card('perk', head(art('skill', sk), esc(p.name), `Perk · ${esc(s.name)} ${p.lvl}`) + line(esc(does)) + (own ? status('ok', '✓ Yours') : status('nx', `At ${esc(s.name)} ${p.lvl} · ${fmt(p.lvl - Q.lvl(sk))} to go`)));
+  return card('perk', head(art('skill', sk), esc(p.name), `Perk, ${esc(s.name)} ${p.lvl}`) + line(esc(does)) + (own ? status('ok', '✓ Yours') : status('nx', `At ${esc(s.name)} ${p.lvl}, ${fmt(p.lvl - Q.lvl(sk))} to go`)));
 };
 
 /* ---------- buildings (restoration sites) ---------- */
@@ -111,7 +111,7 @@ Q.tips.site = id => {
   let pic = ''; try { const A = Q.pixelArt, c = A && A.stageCanvas && A.stageCanvas(p.art || id, Q.projectStage ? Q.projectStage(id) : 4, 2); const u = c && (c.toDataURL ? c.toDataURL() : c.src); if (u) pic = `<img class="px" src="${u}" width="32" height="32" alt="">`; } catch (e) {}
   const town = D.TOWN && D.TOWN[p.town] ? D.TOWN[p.town].name : '';
   const cls = ps === 'ready' || done ? 'ok' : ps === 'can' ? 'nx' : 'no';
-  return card('site', head(pic, esc(p.name), `Restoration${town ? ' · ' + esc(town) : ''}`) + line(esc(p.reward || '')) + facts(rows) + status(cls, done ? '✓ Restored' : (cls === 'ok' ? '✓ ' : '') + esc(lab)));
+  return card('site', head(pic, esc(p.name), `Restoration${town ? ' in ' + esc(town) : ''}`) + line(esc(p.reward || '')) + facts(rows) + status(cls, done ? '✓ Restored' : (cls === 'ok' ? '✓ ' : '') + esc(lab)));
 };
 
 /* the last pass: every older builder's tooltip arranged into the card */

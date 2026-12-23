@@ -123,7 +123,7 @@ UI.bundleLabel = item => {
   return needed ? `<span class="bundle-indicator" data-tip="text:${esc(needed.label)}">${ico('house')}<span class="bi-t"> ${esc(needed.label)}</span></span>` : '';
 };
 UI.bundleLinks = item => DQ.bundleNeeds(item).map(({ id, label, count }) =>
-  `<button class="btn sm" data-do="openproject" data-a="${id}" data-tip="text:${fmt(count)} still needed for ${esc(D.PROJECTS[id].name)}">${ico('house')}${esc(label)} · ${fmt(count)}</button>`).join('');
+  `<button class="btn sm" data-do="openproject" data-a="${id}" data-tip="text:${fmt(count)} still needed for ${esc(D.PROJECTS[id].name)}">${ico('house')}${esc(label)} (${fmt(count)})</button>`).join('');
 DQ.closestRestoration = () => DQ.projectsForTown(S().town).filter(([id, p]) => !S().projects[id] && !p.relic)
   .sort(([x], [y]) => missingValue(x) - missingValue(y))[0]?.[0];
 const missingValue = id => DQ.projectShortfall(id).reduce((sum, [item, n]) => sum + n * (D.ITEMS[item]?.val || 1), 0);
@@ -443,7 +443,7 @@ UI.projectPinHtml = () => {
   const id = S().pinnedProject, project = D.PROJECTS[id];
   if (!project || (UI.view === 'projects' && project.town === S().town && (UI.tab.projectChoice || DQ.projectsForTown(S().town)[0]?.[0]) === id) || (UI.view === 'overview' && S().journey === id)) return '';
   const done = S().projects[id];
-  return `<div class="project-pin" role="group" aria-label="Pinned village project"><button class="project-pin-open" data-do="openproject" data-a="${id}">${ico('pin')}<span><b>${esc(project.name)}</b><small>${done ? '✓ Restored · benefit active' : Object.keys(project.cost).map(item=>`<span data-b="projectneed:${id}:${item}"></span>`).join(' · ')}</small></span></button><button class="btn sm project-pin-next" data-do="projectnext" data-a="${id}" data-b="projectaction:${id}"></button><button class="iconb sm" data-do="pinproject" data-a="${id}" aria-label="Unpin village project">${ico('close')}</button></div>`;
+  return `<div class="project-pin" role="group" aria-label="Pinned village project"><button class="project-pin-open" data-do="openproject" data-a="${id}">${ico('pin')}<span><b>${esc(project.name)}</b><small>${done ? '✓ Restored, benefit active' : Object.keys(project.cost).map(item=>`<span data-b="projectneed:${id}:${item}"></span>`).join(', ')}</small></span></button><button class="btn sm project-pin-next" data-do="projectnext" data-a="${id}" data-b="projectaction:${id}"></button><button class="iconb sm" data-do="pinproject" data-a="${id}" aria-label="Unpin village project">${ico('close')}</button></div>`;
 };
 UI.B.projectneed = (el, id, item) => {
   const required = D.PROJECTS[id].cost[item], got = given(id)[item] || 0, held = got + (item === 'coins' ? S().coins : DQ.have(item));
@@ -492,18 +492,18 @@ UI.projectsPanel = () => {
   const canGive = !done && DQ.projectContribution(id).length > 0, voice = D.PROJECT_VOICES[id];
   const A = DQ.pixelArt, W = (A && A.SCENE_W) || 320, H = (A && A.SCENE_H) || 180, shown = new Set(entries.map(([k]) => k));
   const spots = A && A.siteLayout ? A.siteLayout(town).filter(sp => shown.has(sp.id)).map(sp => { const st = DQ.projectStage(sp.id), p = D.PROJECTS[sp.id], ps = DQ.projectState(sp.id), [lab, ic] = DQ.PROJECT_STATE[ps], give = DQ.contributionText(sp.id);
-    return `<button class="site-spot ps-${ps} ${ps === 'ready' ? 'deliver-ready' : ''} st${st} ${sp.id === id ? 'on' : ''}" style="left:${((sp.X - 5) / W * 100).toFixed(3)}%;top:${((sp.Y - 6) / H * 100).toFixed(3)}%;width:${(42 / W * 100).toFixed(3)}%;height:${(42 / H * 100).toFixed(3)}%" data-do="projectpick" data-a="${sp.id}" aria-pressed="${sp.id === id}" aria-label="${esc(p.name)}: ${esc(lab)}${give && ps !== 'done' ? '. You can give ' + esc(give) : ''}" data-tipcard="site:${sp.id}" data-tip="text:${esc(p.name)} · ${esc(lab)}${give && ps !== 'done' ? ': you can give ' + esc(give) : ''}"><span class="site-mark">${siteMarkArt(sp.id, ps, ic)}<span class="sm-t">${esc(SITE_WORD[ps] || lab)}</span></span></button>`; }).join('') : '';
+    return `<button class="site-spot ps-${ps} ${ps === 'ready' ? 'deliver-ready' : ''} st${st} ${sp.id === id ? 'on' : ''}" style="left:${((sp.X - 5) / W * 100).toFixed(3)}%;top:${((sp.Y - 6) / H * 100).toFixed(3)}%;width:${(42 / W * 100).toFixed(3)}%;height:${(42 / H * 100).toFixed(3)}%" data-do="projectpick" data-a="${sp.id}" aria-pressed="${sp.id === id}" aria-label="${esc(p.name)}: ${esc(lab)}${give && ps !== 'done' ? '. You can give ' + esc(give) : ''}" data-tipcard="site:${sp.id}" data-tip="text:${esc(p.name)}: ${esc(lab)}${give && ps !== 'done' ? ': you can give ' + esc(give) : ''}"><span class="site-mark">${siteMarkArt(sp.id, ps, ic)}<span class="sm-t">${esc(SITE_WORD[ps] || lab)}</span></span></button>`; }).join('') : '';
   const states = ['needs', 'can', 'ready', 'done'].map(k => ({ k, n: entries.filter(([key]) => DQ.projectState(key) === k).length }));
   /* each count is a button (owner, 6 Dec 2026: "the needs and finished areas should be clickable"): it selects the
      next site in that state after the one shown, so repeated clicks walk through them */
   const order = entries.map(([k]) => k), nextIn = k => { const of = order.filter(x => DQ.projectState(x) === k); return of[(of.indexOf(id) + 1) % of.length] || of[0]; };
-  const legend = `<div class="site-legend" role="group" aria-label="Sites by what they need">${states.map(({ k, n }) => `<button class="sl ps-${k}" ${n ? `data-do="projectpick" data-a="${nextIn(k)}"` : 'disabled'} aria-label="${n} ${esc(DQ.PROJECT_STATE[k][0].toLowerCase())}${n ? ': show ' + (n > 1 ? 'the next one' : 'it') : ''}" data-tip="text:${esc(DQ.PROJECT_STATE[k][0])}${n ? ' · click to show ' + (n > 1 ? 'the next one' : 'it') : ''}"><span class="sl-sign">${esc(SITE_WORD[k])}</span><b>${n}</b></button>`).join('')}</div>`;
+  const legend = `<div class="site-legend" role="group" aria-label="Sites by what they need">${states.map(({ k, n }) => `<button class="sl ps-${k}" ${n ? `data-do="projectpick" data-a="${nextIn(k)}"` : 'disabled'} aria-label="${n} ${esc(DQ.PROJECT_STATE[k][0].toLowerCase())}${n ? ': show ' + (n > 1 ? 'the next one' : 'it') : ''}" data-tip="text:${esc(DQ.PROJECT_STATE[k][0])}${n ? '. Click to show ' + (n > 1 ? 'the next one' : 'it') : ''}"><span class="sl-sign">${esc(SITE_WORD[k])}</span><b>${n}</b></button>`).join('')}</div>`;
   const now = DQ.projectState(id), nowGive = DQ.contributionText(id);
   const shortfall = DQ.projectShortfall(id);
   const [missing, count] = shortfall.find(([item]) => item !== 'coins') || shortfall[0] || [];
   /* Kept short (owner, 6 Dec 2026: "It just needs to say a bit about the building's restoration, show the things it
      needs and that's it"): one line of story, one of benefit, then a row per thing it still needs. */
-  const siteNow = `<small class="site-now ps-${done ? 'done' : now}">${esc(D.TOWN[town].name)} · ${esc(DQ.PROJECT_STATE[done ? 'done' : now][0])}</small>`;
+  const siteNow = `<small class="site-now ps-${done ? 'done' : now}">${esc(D.TOWN[town].name)}: ${esc(DQ.PROJECT_STATE[done ? 'done' : now][0])}</small>`;
   const gain = String(project.reward || '').split(/(?<=\.)\s/)[0];
   const story = `<p class="proj-story">${esc(done ? project.story : 'Once restored: ' + project.story.charAt(0).toLowerCase() + project.story.slice(1))}</p>${gain ? `<p class="proj-benefit">${ico(done ? 'check' : 'star')}${esc(gain)}</p>` : ''}${done && voice ? `<p class="villager-line"><b>${esc(voice[0])}:</b> “${esc(voice[1])}”</p>` : ''}`;
   const lines = done ? '' : `<div class="proj-lines" aria-label="What it needs">${Object.entries(project.cost).map(([material, n]) => {
@@ -525,8 +525,8 @@ UI.projectsPanel = () => {
   const actions = done ? '' : `<div class="btnrow project-actions">${canFinish ? `<button class="btn primary" data-do="projectfinish" data-a="${id}">Finish restoration</button>` : canGive ? `<button class="btn primary" data-do="projectgive" data-a="${id}" aria-label="Deliver what you have">Deliver what you have</button>` : `<button class="btn primary" data-do="projectnext" data-a="${id}">Work on this project</button>`}${UI.projectLabourHtml?.(id) || ''}</div>`;
   return `<div class="village-projects"><section class="panel town-projects village-map"><div class="phead"><h2>${esc(D.TOWN[town].name)}</h2></div>
       <div class="village-pan"><div class="village-scene">${UI.scene(town, '', (DQ.sceneK && DQ.sceneK.village) || 2)}${spots}</div></div>${legend}
-      ${S().villageProceedsAt ? `<button class="btn sm" data-do="villageproceeds" ${DQ.villageProceeds() ? '' : 'disabled'}>Collect the town’s takings · ${fmt(DQ.villageProceeds())} coins</button>` : ''}
-      ${changes.length ? `<div class="village-changes">${changes.map(q=>`<p class="village-change">✓ ${esc(D.QM[q].name)} · ${esc(DQ.questImpact(q))}</p>`).join('')}</div>` : ''}</section>
+      ${S().villageProceedsAt ? `<button class="btn sm" data-do="villageproceeds" ${DQ.villageProceeds() ? '' : 'disabled'}>Collect the town’s takings: ${fmt(DQ.villageProceeds())} coins</button>` : ''}
+      ${changes.length ? `<div class="village-changes">${changes.map(q=>`<p class="village-change">✓ ${esc(D.QM[q].name)}. ${esc(DQ.questImpact(q))}</p>`).join('')}</div>` : ''}</section>
     <section class="panel project-card ${done ? 'done' : ''}"><div class="phead"><div>${siteNow}<h2>${esc(project.name)}</h2></div>${pinButton(id, true)}</div>
       <div class="project-detail">${story}${lines}</div>${actions}
     </section></div>`;

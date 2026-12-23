@@ -49,7 +49,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     const page1 = await p.evaluate(() => { DQ.go('fishing'); DQ.ui.render(true); const g = document.querySelector('#view .dp-guide');
       return g ? { text: g.textContent.replace(/\s+/g, ' ').trim(), face: !!g.querySelector('.dp-face'), key: g.dataset.dpk } : null; });
     assert.ok(page1, 'the guide shows on the skill page'); assert.equal(page1.key, 'guide:bait'); assert.ok(page1.face, 'in a giver’s voice, with their face');
-    assert.match(page1.text, /New: Bait/); assert.match(page1.text, /favourite bait/); assert.match(page1.text, /Next up: Fish pots · Fish with bait once to open it/);
+    assert.match(page1.text, /New: Bait/); assert.match(page1.text, /favourite bait/); assert.match(page1.text, /Next up: Fish pots, Fish with bait once to open it/);
     if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'depth-stages-guide-1920.png') });
 
     /* 3. one real catch with bait opens pots, with its moment */

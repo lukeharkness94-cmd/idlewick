@@ -38,7 +38,7 @@ UI.DO.qpay = (id, opt) => { if (!DQ.questPay || !DQ.questPay(id, opt)) return; U
 UI.DO.qrevealdone = () => { reveal = null; UI.questRevealId = null; UI.render(false); };
 const tiles = q => {
   const r = q.reward || {}, out = [];
-  if(q.guild)out.push({cls:'guild',art:DQ.artImage('skill',q.guild,64),n:0,label:q.guildTier==='welcome'?'Guild membership seal':D.MASTERY_GUILDS[q.guild].title+' · title & specialist seal',col:D.SK[q.guild].col});
+  if(q.guild)out.push({cls:'guild',art:DQ.artImage('skill',q.guild,64),n:0,label:q.guildTier==='welcome'?'Guild membership seal':D.MASTERY_GUILDS[q.guild].title+', title and specialist seal',col:D.SK[q.guild].col});
   if (q.unlocks && D.SK[q.unlocks]) out.push({ cls: 'unlock', art: DQ.artImage ? DQ.artImage('skill', q.unlocks, 64) : ico(q.unlocks), n: 0, label: `Learned ${D.SK[q.unlocks].name}`, col: D.SK[q.unlocks].col });
   for (const [k, v] of Object.entries(r.xp || {})) if (D.SK[k]) out.push({ rw: 'xp:' + k, art: DQ.artImage ? DQ.artImage('skill', k, 64) : ico(k), n: v, unit: ' XP', label: D.SK[k].name, col: D.SK[k].col });
   if (r.coins) out.push({ rw: 'coins', art: `<span class="qr-coin">${ico('coin')}</span>`, n: r.coins, unit: '', label: 'coins', col: '#f3d58a' });
@@ -50,9 +50,9 @@ const html = () => {
   const list = tiles(q), calm = S().settings.reduceFx;
   /* a quest with a choice of two rewards (js/quest_choices.js): the two are offered here, and may wait in the inbox */
   const pend = DQ.questPayPending && DQ.questPayPending(q.id), ch = pend && DQ.questChoice(q);
-  const offer = ch ? `<div class="qrv-choice"><span class="k">Choose your reward</span>${UI.pickConfirm({ key: 'qpay:' + q.id, act: 'qpay', a: q.id, confirm: 'Take', label: 'Choose your reward', cls: 'qrv-opts', opts: ch.map(c => ({ id: c.id, label: c.label, sub: DQ.rewardText({ xp: c.xp, coins: c.coins, items: c.items }).join(' · ') })) })}</div>` : '';
+  const offer = ch ? `<div class="qrv-choice"><span class="k">Choose your reward</span>${UI.pickConfirm({ key: 'qpay:' + q.id, act: 'qpay', a: q.id, confirm: 'Take', label: 'Choose your reward', cls: 'qrv-opts', opts: ch.map(c => ({ id: c.id, label: c.label, sub: DQ.rewardText({ xp: c.xp, coins: c.coins, items: c.items }).join(', ') })) })}</div>` : '';
   return `<section style="${reveal.height ? `height:${reveal.height}px;min-height:${reveal.height}px` : ''}" class="panel quest-reveal ${calm ? 'calm' : ''}" aria-live="polite"><div class="qrv-head">${DQ.folkPortrait ? DQ.folkPortrait(q.giver, 96, 'qrv-face') : ''}<div><span class="k">Quest complete</span><h2>${esc(q.name)}</h2><p class="qrv-thanks">${esc(q.giver)}: “${esc(DQ.questThanks?DQ.questThanks(q):q.thanks||'Thank you.')}”</p></div></div>
-    ${offer}<div class="qrv-tiles">${ch ? '' : list.map((t, i) => `<div class="qrv-tile ${t.cls || ''}" style="--c:${t.col};--i:${i}"${t.rw ? ` data-rw="${esc(t.rw)}"` : ''}><span class="qrv-art">${t.art}</span><b class="mono" ${t.n ? `data-count="${t.n}" data-unit="${esc(t.unit || '')}" data-pre="${t.pre ? 1 : ''}"` : ''}>${t.n ? (calm ? (t.pre ? fmt(t.n) + t.unit : fmt(t.n) + t.unit) : (t.pre ? '0' + t.unit : '0' + t.unit)) : '✦'}</b><small>${esc(t.label)}</small></div>`).join('')}</div>
+    ${offer}<div class="qrv-tiles">${ch ? '' : list.map((t, i) => `<div class="qrv-tile ${t.cls || ''}" style="--c:${t.col};--i:${i}"${t.rw ? ` data-rw="${esc(t.rw)}"` : ''}><span class="qrv-art">${t.art}</span><b class="mono" ${t.n ? `data-count="${t.n}" data-unit="${esc(t.unit || '')}" data-pre="${t.pre ? 1 : ''}"` : ''}>${t.n ? (calm ? (t.pre ? fmt(t.n) + t.unit : fmt(t.n) + t.unit) : (t.pre ? '0' + t.unit : '0' + t.unit)) : '★'}</b><small>${esc(t.label)}</small></div>`).join('')}</div>
     <div class="quest-actions"><button class="btn ${ch ? '' : 'primary'}" data-do="qrevealdone"${ch ? ' data-tip="text:It waits under Decisions waiting."' : ''}>${ch ? 'Decide later' : 'Continue'}</button></div></section>`;
 };
 /* amounts count up after each tile has popped in; driven by elapsed time */

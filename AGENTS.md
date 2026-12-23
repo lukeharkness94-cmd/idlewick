@@ -16,7 +16,7 @@ dated line to the history file.
   Do not recreate the old `work` branch. Work that exists only in a sandbox or chat does not count; if you cannot push,
   say so plainly and hand over a patch or branch name.
 - **The source is `index.html`, `js/` and `css/`.** `Play Idlewick.html` is generated: rebuild it with
-  `python3 scripts/package-game.py` after changes (Windows: `py`; it needs Node, and keeps the old file if the quest
+  `python3 scripts/package-game.py` after changes (the build leaves the source's comments out, `scripts/strip-comments.cjs`, checking each file still parses to the same program; owner, 22 Dec 2026) (Windows: `py`; it needs Node, and keeps the old file if the quest
   reward check fails). Preview with `python3 scripts/preview.py` (`--host
   0.0.0.0` only when a cloud preview needs it).
 - **Regression checks after every major change.** Before handing off a build with major changes, run `node
@@ -286,7 +286,7 @@ dated line to the history file.
   **One size per kind of text** (owner, 12 Dec 2026: "apply a more logical font sizing to everything. Some look large,
   some look small"; css/hearthside.css, Logical type): the page ribbon is Jersey 20; a panel heading, and the selected
   thing's name heading its detail panel, Jersey 24 in its own case, never capitals; a section label is Rubik 14 in
-  capitals, on its own line (one that goes with the ribbon sits above it, never against it); a card's name is Rubik 16
+  its own case, on its own line (one that goes with the ribbon sits above it, never against it); a card's name is Rubik 16
   semibold and its caption 14; facts about the selected thing (what it gives and takes, how far along it is) are 16.
   A panel names its thing once.
 - **Open journal** (owner, 7 Dec 2026, chosen from three styles on the Workbench layout: "I prefer open journal"; it
@@ -329,8 +329,13 @@ dated line to the history file.
   **One ribbon a page**: the page's
   own title (the Shop and Quests headers, Home's step) is a slate blue ribbon with pale lettering, the same colour on
   every page and every pop-up; red is a boss card's alone (owner, 22 Dec 2026: "All slate, boss red"). A skill page's
-  headings and every other panel heading are plain Jersey 24 on the shared desk (`tests/look-match.cjs`), and small section labels are 14px spaced
-  capitals in Rubik. **Sunken fills**
+  headings and every other panel heading are plain Jersey 24 on the shared desk (`tests/look-match.cjs`), and small section labels are plain 14px
+  Rubik in their own case. **Plain look** (owner, 22 Dec 2026: "remove/change anything that might obviously be AI"; `tests/plain-look.cjs`):
+  no text is put into capitals by the stylesheet; no coloured stripe down one side of a box (a state shows as a fill or an
+  edge all round); facts are joined with commas or set on lines of their own, never with middle dots; no typed sparkles,
+  chevrons, "≈" or emoji, and the few marks text uses (✓ ✗ ★ ♥ → ●) are drawn in the game's own font
+  (`fonts/IdlewickMarks.woff2`, `scripts/build-marks-font.py`); no gradients on buttons or strips; a progress bar only where something is
+  moving toward an end, never above a plain count. **Sunken fills**
   (toggle tracks, inputs, small item chips, quest boxes) are pale grey (`--ground`, no longer the page colour).
   **Slot cells**: item and material grids (backpack, bank, shop needs, recipe inputs) and the paper doll's slots are tan
   cells (`--slot`) framed by the item's **rarity** (owner, 4 Dec: "decide these based on ease of being able to obtain an
@@ -439,7 +444,7 @@ dated line to the history file.
   blinks, polishes a mug or glances, nods at a purchase and waves at a sale. Quest givers' portraits (`img[data-folk]`,
   frames from `DQ.folkFrameUrl`) blink and breathe, and look expectant while a quest of theirs is ready. The field
   guide's selected entry: a met creature breathes and hops, a fish sways, a tree rustles, ore glints; a locked entry
-  never moves (`LIFE.guideLife`). The Museum: one found thing at a time glints. The Museum lists found things first, then the next three you could add (tinted, with how, in the side panel), then one strip per wing of a few dark silhouettes, "N still to find" and Show all (owner, 21 Dec 2026). Skill levels: maxed
+  never moves (`LIFE.guideLife`). The Museum: one found thing at a time glints. The Museum lists found things first, then the next three you could add (tinted, with how, in the side panel), then one strip per wing of a few dark silhouettes, "N still to find" and Show all (owner, 21 Dec 2026), each wing headed by its name, "N of M found" and what a full wing gives, with no bar (22 Dec 2026). Skill levels: maxed
   bars shimmer (CSS). There is no sound. Everything runs on one `DQ.frame` subscriber that lets go when nothing lives,
   looks the page over after a redraw and every `T.rescan` seconds (never every frame), skips what is off screen
   (IntersectionObserver) and stops while hidden; its own seeded hash, never Math.random or the save; calm and reduced
@@ -562,7 +567,7 @@ dated line to the history file.
   selects it without starting work; not clickable, saying what unlocks it, when there is none to reach),
   and View project (Ready to deliver once everything is in hand, Restored when done; another town asks before travelling).
   Nothing pinned, no strip and no space. Activity lists carry a search named for what it searches (Search fish,
-  Search ore, Search recipes), Unlocked and the tips button, and the
+  Search ore, Search recipes) and Unlocked, and the
   selected task shows its skill's level, Perks and XP above Uses, whose project line is the real shortfall ("8 more
   needed", "Enough held"). The strip's look comes from its reference sheet, not the journal's colour jobs.
   On Fishing, Mining and Processing the repeat chance, the Next unlock and the field-guide line sit behind one toggle
@@ -588,7 +593,7 @@ dated line to the history file.
 - **Category buttons** above a list name the category and nothing else, plus "N ready" when it has recipes you can
   make now. Every category opens, and the cards inside carry each recipe's requirement (owner, 29 Nov: "A bit of
   exploration is fine"). Smithing and Crafting read left to right like Hunting (owner, 11 Dec 2026: "Do Crafting and
-  Smithing like this next"; `.lr-flow`): the categories in a column (Smithing's under Smelting, Alloys and Other) with
+  Smithing like this next"; `.lr-flow`): the categories in a column (Smithing's with no headings among them; owner, 22 Dec 2026) with
   Ready to make at its foot, then that category's recipes headed by its name with its types (Weapons, Armour, Leather…)
   as tabs above them, then the picked recipe with its picture, inputs, uses and gear comparison, and the work scene in a
   fourth column only while that recipe is being made. Every skill page reads the same way (owner, 11 Dec 2026: "a
@@ -603,16 +608,16 @@ dated line to the history file.
   beast's care in the middle with no search box: a drill, going along as companion or second companion, its pen's yield; each fact said once, and the pen's tags at the top with its food in the corner, never over the beast (owner, 22 Dec 2026); the picked beast
   with its one button, the drill queue and the food shelf on the right; phones keep the board above the sheet;
   js/ranch.js `ranchLR`). `tests/lr-last-pages.cjs`.
-- **Workbench** (owner, 7 Dec 2026): a page reads left to right: the rail (the menu you click into), the list (the
+- **Workbench** (owner, 7 Dec 2026; the skill's own extras, its method, rare find, legend, order and field notes, sit in one strip beside the picked thing's details, never under the list, 22 Dec 2026): a page reads left to right: the rail (the menu you click into), the list (the
   thing to do in it), then the thing happening with its options. An activity page is a list of rows beside one panel
   that holds the scene (one height for every work scene, gathering, recipe, thieving, hunting, capture, athletics and the practice yards alike,
   about 360 px at 1920 × 1080, at its existing pixel scale on the ground line, a taller building cropped at its roof;
   css/hearthside.css, owner 16 and 19 Dec 2026), what it produces, and to its right the name,
   progress, the main action and the selected task's numbers, method, field guide and uses. Panels stop after their
   contents so the live backdrop shows below; no empty column. Shop, Quests and Backpack keep their cards and grids.
-- **Choice rows** on activity pages show the picture, the name, one short caption and one state. A card says what its thing does before you have ever made or caught it (owner, 4 Dec): food shows "+N HP", a raw catch "Cooked: +N HP" (`UI.effectShort`). On every activity page, choices you can use
+- **Choice rows** on activity pages show the picture, the name, one short caption and one state. A card says what its thing does before you have ever made or caught it (owner, 4 Dec): food shows "+N HP", a raw catch "+N HP cooked", and a level reads "Level 26" (`UI.effectShort`). On every activity page, choices you can use
   come before locked ones (`UI.taskPanel`). Locked rows are one sunk line: a lock and what to do in a few words
-  ("Lv 26 · Reach Saltmere", "Lv 45 · 15 to go" for a bare level, `UI.toGo`, "Mine Copper ore", "Make the Willowbrook field chart"; never "Requirements not met"; an item
+  ("Reach Saltmere", "Level 45, 15 to go" for a bare level, `UI.toGo`, "Mine Copper ore", "Make the Willowbrook field chart"; never "Requirements not met"; an item
   requirement starts with the action that gets it, `DQ.findVerb`: Mine, Catch, Chop, Steal, Harvest, Farm, Smelt, Smith, Cook,
   Craft, Brew, Enchant, Hunt, Loot or Buy, "Find" only when nothing says how; owner, 29 Nov). Only the next five
   locked choices are listed (`UI.LOCKED_SHOWN`); the rest wait behind "+ N more to discover" (`lockedmore`, Show
@@ -665,7 +670,7 @@ dated line to the history file.
   touch; Settings → Display → Pixel pointer (`settings.quillCursor`) turns it off. The hand uses 29px and 58px images at
   1× and 2× density with the hotspot on the fingertip. Pointer rules read `--cur-hand`/`--cur-quill`.
 - **Tooltips have two speeds** (owner, 7 Dec 2026): the name shows after `DQ.TIP_NAME_MS` (150 ms) and the rest of the
-  card after `DQ.TIP_FULL_MS` (500 ms); holding Shift, or reaching it by keyboard, shows it all at once. **One tooltip card** (owner, 21 Dec 2026, polish sweep concept A; `js/tip_card.js` `DQ.tipCard`): item, skill, creature, perk and building tooltips lead with the thing's picture beside its name and a grey kind line ("Common · Weapon · Melee", "Perk · Fishing 30", "Restoration · Willowbrook"), then one line of what it does, striped fact rows (a change against what is worn in green or red), one status line (green done or usable, blue next, amber short) and a quiet footer for where it comes from, what uses it and its worth. The older builders still write their parts and the card arranges them, so a new line added to a tooltip is kept; the head stays first so the name shows alone at the first speed. Cards carry a
+  card after `DQ.TIP_FULL_MS` (500 ms); holding Shift, or reaching it by keyboard, shows it all at once. **One tooltip card** (owner, 21 Dec 2026, polish sweep concept A; `js/tip_card.js` `DQ.tipCard`): item, skill, creature, perk and building tooltips lead with the thing's picture beside its name and a grey kind line ("Common, Weapon, Melee", "Perk, Fishing 30", "Restoration in Willowbrook"), then one line of what it does, striped fact rows (a change against what is worn in green or red), one status line (green done or usable, blue next, amber short) and a quiet footer for where it comes from, what uses it and its worth. The older builders still write their parts and the card arranges them, so a new line added to a tooltip is kept; the head stays first so the name shows alone at the first speed. Cards carry a
   picture, a name and one state; chances, uses, sources and lore live in the tooltip or the selected detail.
 - **Tooltips are passive**: never clickable; source/use icons inside them have no handlers or tab stops; Escape
   dismisses and touch-hold works. Requirements are plain named counts (`held / required`, green enough, red short), and
@@ -722,7 +727,7 @@ dated line to the history file.
   "this screen covers the monster!"); phones keep it in the row below. **Weak spots are shown
   where they can be used** (owner, 7 Dec 2026): every weapon kind of a tier has the same stats, so when the hero does
   not hit the creature's weak spot the foe card offers one button: wear the owned weapon that would hit hardest there
-  ("Use Bronze sword · ×1.5 damage"), else ready a known spell of that element, else name the kind that deals it with a
+  ("Use Bronze sword, ×1.5 damage"), else ready a known spell of that element, else name the kind that deals it with a
   route to one; the worn weapon and Other weapons carry "×1.5 vs <creature>" or "×0.5 vs <creature>" tags for the
   creature in view, and the strip marks met creatures that are weak to (✓) or resist (✗) your hits. Under the stage:
   **This fight** (the next fight or boss, challenges out of a fight), **Abilities** (headed by the spell, the board
@@ -833,9 +838,10 @@ dated line to the history file.
   glows), Give (blue, the item you can hand in), Needs (no backing: the missing item greyed with a dark outline, a lock if never found),
   Restored (a plain label on a finished site; owner, 16 Dec 2026); standing appears once in the map header.
 - **Settings** are composed by `js/settings_layout.js` into five groups (Display, Audio, Gameplay, Saves & backups,
-  Help & extras); add new controls to a group, reuse existing option keys.
+  Help & extras); add new controls to a group, reuse existing option keys. The makers' tools (Testing & artwork: the art showcase, test
+  saves) show only with `#tools` in the address or `settings.dev` on (owner, 22 Dec 2026).
 - **Saves are simple** (owner, 20 Dec 2026: "make the whole saving and load a save settings simpler"): Saves & backups
-  is three cards. Your save: one status line ("Saves itself every few seconds · last saved …", red with what to do when a
+  is three cards. Your save: one status line ("Saves itself every few seconds, last saved …", red with what to do when a
   save fails), when it was last saved to a file, the gold Save to file and Load from file, Copy as text and Paste text
   as two plain links, and Save and exit (saves, then the title with Continue; the hero keeps working while away). There
   is no Save now. Go back to an earlier save lists the backups the game keeps (three at most, and up to two kept
@@ -859,8 +865,8 @@ dated line to the history file.
   an 8.3% chance of catching two fish at once. The XP bonus grows as your bond with Bubbles deepens." Level-up notes,
   unlock and companion notes, tooltips and the perk list say it this way through `js/plain_words.js` (`DQ.unlockSay`,
   `DQ.perkSay`, `DQ.statSay`, `DQ.petSay`, `DQ.petBondSay`), which turns the compact unlock entries into sentences; a
-  new kind of unlock or stat phrase gets its rule there. Short labels on chips, cards and buttons stay compact ("Next ·
-  Lv 30 New method: Nets", "+3 HP", "Lv 15"), and never bare tokens like "rare ×2" or odds like "1 in 2,000". Say only
+  new kind of unlock or stat phrase gets its rule there. Short labels on chips, cards and buttons stay compact ("Next at
+  level 30: Nets", "+3 HP", "Lv 15"), and never bare tokens like "rare ×2" or odds like "1 in 2,000". Say only
   what is true (a companion's trick does not grow with the bond; its bonus does). Explain only what the picture doesn't;
   numbers and detail go in tooltips. All quest acceptance says **Accept quest** and every hand-in **Claim reward** (owner, 19 Dec 2026); First Steps' button, which opens Mabel's and Wren's choice, says **Choose your first job** (owner, 18 Dec 2026). The creature book is the **Field
   guide**, never the Bestiary (owner, 7 Dec 2026), and a line says what a thing does, never that it is "used
@@ -893,7 +899,7 @@ dated line to the history file.
   required inputs**: requirements say Potato, Raw sardine, etc. with an exact route; a production level alone never
   reveals a recipe whose ingredients are undiscovered (`DQ.itemDiscovered`, `DQ.recipeDiscovery`); acquisition history
   survives use and sale. Next-unlock previews name real perks or say nothing (`UI.unlockShort`).
-- **A label and its picture read as a sentence** (owner, 12 Dec 2026: "Make it look more like a natural sentence ... apply that rule across every sample like this"): where a small box pairs a label with one thing's picture, it reads "Label: **Name**" in ordinary word spacing with the picture after the words: the Produces tray ("Produces: **Logs**"), the rare find chip ("Rare find: **???**" until found), the best-time chip ("Best time: **Dawn**", "Best weather: **Rain**") and the heaviest-catch chip ("Heaviest: **2.1 kg**"). Item pictures carry passive tooltips. Never turn one into a button just because it references an item. Show requirements with the item name and held / needed counts aligned left; the requirement itself is the route to its source (js/needs.js), never a separate skill button. A silhouette is never named, alt text included. Panel titles carry their place in the title itself ("Where to fight in Willowbrook", "Goblin · Meadow Path"), never a loose caption above it.
+- **A label and its picture read as a sentence** (owner, 12 Dec 2026: "Make it look more like a natural sentence ... apply that rule across every sample like this"): where a small box pairs a label with one thing's picture, it reads "Label: **Name**" in ordinary word spacing with the picture after the words: the Produces tray ("Produces: **Logs**"), the rare find chip ("Rare find: **???**" until found), the best-time chip ("Best time: **Dawn**", "Best weather: **Rain**") and the heaviest-catch chip ("Heaviest: **2.1 kg**"). Item pictures carry passive tooltips. Never turn one into a button just because it references an item. Show requirements with the item name and held / needed counts aligned left; the requirement itself is the route to its source (js/needs.js), never a separate skill button. A silhouette is never named, alt text included. Panel titles carry their place in the title itself ("Where to fight in Willowbrook", "Goblin, Meadow Path"), never a loose caption above it.
 - **Icon-first navigation**: recognisable activity/item icons with accessible labels instead of repeated Go/Find/Make
   captions (`UI.activityIcon`, `UI.routeChip`); routes select the exact target (even a locked card, with explicit
   travel and a way back where needed; `UI.revealCard` scrolls only the list) and never start, spend or claim anything.
@@ -942,7 +948,7 @@ dated line to the history file.
 - **The board** (owner, 4 Dec 2026; `js/combat_board.js`, `tests/combat-board.cjs`): how the hero fights is one set of
   choices: the weapon, one spell (a slot in the Abilities panel with any weapon; its picker shows known spells with
   their hit and rune cost, unknown ones as ??? and a level, and No spell), the ability slots and the pace. The board
-  button beside Equipped ("Auto · Steady") opens the sheet: Auto, Pace (Careful, Steady, Push with their retreat
+  button beside Equipped ("Auto, Steady") opens the sheet: Auto, Pace (Careful, Steady, Push with their retreat
   floors) and how abilities are used (Balanced, Finish strong, Guarded). **Auto** is on for a new hero: as a fight
   starts it slots both answers to a boss's special and then the hardest hitters the weapon can use, and the known,
   affordable spell that does most against what the hero knows of the creature (`DQ.autoBoard`); a choice made by hand
@@ -961,7 +967,7 @@ dated line to the history file.
   The same rules run live, away, in forecasts and simulations. A hand-set board must beat Auto by at least 10 points
   per boss wherever Auto is under 90% (`HAND=1 node scripts/sim-bosses.cjs`: the gate's 15 food and lean, 8 food).
   During a fight a triggered ability, an answer to a special and the Opening Move call out the plan on the stage
-  ("Your plan: Brace · special incoming", "Opening move: Power Strike"): one flat tinted line, after `UI.afterImpact`,
+  ("Your plan: Brace, special incoming", "Opening move: Power Strike"): one flat tinted line, after `UI.afterImpact`,
   a still label under calm, never in a simulation or forecast; the plain rhythm calls out nothing. A slotted ability's
   tile says when it acts ("Every 4th attack", "Foe below half"). Saved preparations keep the triggers and Opening Move.
 - **Athleticism** (owner, 4 Dec 2026: "athleticism should be its own skill with the gauntlet ... builds speed, dodge,
@@ -1072,7 +1078,7 @@ dated line to the history file.
   targets, each on its own level. **A burglary is a building worked room by room** (`D.BURGLE_PLAN`, three to six
   rooms each): every success empties the next room and pays that room's share of the coins and the find; caught, the
   hero keeps what the done rooms paid, takes the damage and starts again at the door; the last room starts the next
-  job; the bar counts rooms ("Room 2 of 4 · Kitchen"). The way in is the standing approach (Front door, Window, Roof:
+  job; the bar counts rooms ("Room 2 of 4, Kitchen"). The way in is the standing approach (Front door, Window, Roof:
   the roof takes the rooms top first). **A heist is one lock** (`D.HEIST_LOCK`, 3 tumblers on the first strongbox to 8
   on the last vault): a try takes the heist's time, and a good one learns the next tumbler (two at ten levels over it),
   shown after the roll and kept for good (`S.thief`); a bad one never loses a tumbler. When every tumbler is known the
@@ -1166,9 +1172,9 @@ dated line to the history file.
   recipe, crop, animal, brew, voyage and training has five (25/100/300/750/1,500: 2% faster each, 5% and 10% double at 3
   and 5), counted in `S.mast`. Every guide page lists its entries left to right in unlock order (owner, 28 Nov;
   `tests/guide-order.cjs`); one near its next entry is marked where it stands, never moved to the front. A thin brass bar on the thing itself; under the action button a labelled line ("Field
-  guide 1/5", "Catch 54 more · 4% faster"). Any new repeatable activity needs a topic and a truthful perk.
+  guide 1/5", "Catch 54 more, 4% faster"). Any new repeatable activity needs a topic and a truthful perk.
 - **Farming**: crops grow 4× longer than their base and give 6× XP (yields unchanged); farm plots say Plant <seed> /
-  Growing · time / Harvest; farmhands earn 1/4 Guide progress per harvest or collection and no personal XP.
+  Growing, time / Harvest; farmhands earn 1/4 Guide progress per harvest or collection and no personal XP.
 - **Processing** (owner, 18 Dec 2026; `js/farm_processing_data.js`, `js/farm_processing.js`, `tests/farm-processing.cjs`):
   pepper vines (Farming 3), oats (6) and flax (8) are crops; the farm's third tab, Processing (locked until Farming 3),
   is Farming's own recipe list read left to right, paying Farming XP: dry pepper berries to peppercorns and grind them,
@@ -1202,12 +1208,12 @@ dated line to the history file.
   2026: "Grow with your level"; `DQ.dailySize`, `top` in the table): the amount and the pay both rise with the errand's
   skill, from today's numbers at level 1, set when the day's errands are drawn; a day's three come to about 3 to 6
   minutes of what a hero of that level earns (`node scripts/sim-economy.cjs 48 --errands`). The Notice board's Today tab (owner, 13 Dec 2026: "the
-  titles touch the card edges, there are no pictures, and most of the page is empty") is three cards, gathering,
-  making, fighting, in the choice cards' look, centred in the panel: the picture of the errand's target (`DQ.dailyTarget`:
+  titles touch the card edges, there are no pictures, and most of the page is empty") is a list of three rows, gathering,
+  making, fighting (owner, 22 Dec 2026; three cards before), left-aligned and about 820 px wide: the picture of the errand's target (`DQ.dailyTarget`:
   the hero's best open spot, recipe, creature or animal, from the live save) at 64 px in a well, the errand in one line,
-  the count as done / needed, the pay, and one route button named for the target that selects it on its page without
+  the count ("0 of 20 done"), the pay, and one route button named for the target that selects it on its page without
   starting it (Back returns to the board). A done errand turns green with a check and Paid; a kind not open yet is a
-  locked card (silhouette, ???, what opens it); unmet creatures and uncaught animals stay silhouettes and unnamed.
+  locked row (silhouette, ???, what opens it); unmet creatures and uncaught animals stay silhouettes and unnamed.
 - **Backpack and bank order** (owner, 6 Dec 2026): above the grid a Show dropdown (All, Armour, Weapons… with counts) and a Sort dropdown (Kind, Rarity, Value, Amount, Name; `settings.packSort`, shared by both), through `UI.dropdown`, then the search (`tests/pack-sort.cjs`). The grid's 88 px slots fill the panel's width, as many across as fit (owner, 22 Dec 2026).
 - **Gear and items**: equipped copies live outside the pack; keep spare-copy labels, conservation through swaps,
   unequips and bank moves, the guard against re-equipping an identical non-ammo item, and selling from both pack and
@@ -1248,7 +1254,7 @@ dated line to the history file.
   the piece (Iron sword) and its button names it (Forge iron sword, Make oak shortbow, Rework iron sword); a weapon
   kind's card is its picture and name, with no count of metals (owner, 18 Dec 2026, desktop polish Pass 2). Below, a
   tool's strip of numbers in the item's own words ("1 extra ore every 8 swings", seconds per action, Smithing XP); a
-  weapon's one line with the best comparison and the wield level ("+2 Attack vs worn · Wield at Melee 10") and the
+  weapon's one line with the best comparison and the wield level ("+2 Attack vs worn. Wield at Melee 10") and the
   rest (every stat, the handle's heal, the finish, XP) behind Compare all stats, which only shows or hides. Then the
   costs and one button. Forging spends and saves at once, then the piece is built over
   about 6 s in three stages with anvil strikes (a click hurries it; still under calm and reduced motion).
@@ -1633,7 +1639,7 @@ dated line to the history file.
   at 10, 20 ... 90 and 99 (`D.DEPTH`, internal data; each step is a real layer or something the game already unlocks
   then, `have`, checked against `D.UNL`). The sixteen non-combat skills and the fighting skills (Melee, Ranged, Magic, Athleticism; 4 Dec) also show eight milestones in the perk reference, five shared and three gold-edged decisions. Individual reward gates stay in D.DEPTH_REWARDS. Each mechanic appears on its
   page once it opens, with no placeholders for later ones, and is announced like any unlock through a stat line in
-  `D.UNL` (level-up note, "Next · Lv N"). The mechanics: methods (trade-offs only, through `DQ.extraSpeed`/`dblChance`/
+  `D.UNL` (level-up note, "Next at level N"). The mechanics: methods (trade-offs only, through `DQ.extraSpeed`/`dblChance`/
   `extraXp`, saved in `S.depth.method`), the spot's weather or hour (`DQ.townWeather`, `DQ.townLight`; +15% double,
   rare x3; seasons stay visual), spot events (owner, 4 Dec 2026; `tests/spot-events.cjs`: 1 in 400 an action, climbing after
   400 without one and certain by 800, `DQ.depthEventChance`; it never asks (owner, 11 Dec 2026): it is taken at

@@ -216,8 +216,8 @@ if (area0) UI.areaPanel = town => {
   const h = area0(town), list = minisHere(town); if (!list.length) return h;
   const f = DQ.act && DQ.act.kind === 'fight' && DQ.act.id;
   const cards = list.map(m => { const ok = DQ.combatLvl() >= m.mini.req, done = S().minis && S().minis[m.id], met = (S().beast.kills[m.id] || 0) > 0, on = f === m.id, d = DQ.dangerOf ? DQ.dangerOf(m) : null;
-    return `<article class="mini-card ${done ? 'done' : ''} ${on ? 'on' : ''}" style="--c:${m.col}"><button type="button" class="mini-art" data-do="guide" data-a="${m.id}" aria-label="${esc(m.name)}: open its field guide" data-tip="text:${esc(m.name)} · open its field guide">${DQ.monSprite(m, 64)}</button>
-      <div class="mini-t"><span class="k">${done ? '✓ Defeated' : 'Challenge'}</span><b>${esc(m.name)}</b><small>Level ${m.cl}${d ? ` · ${esc(d.label)}` : ''}</small><small class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} Combat ${m.mini.req}${ok ? '' : ` (you: ${DQ.combatLvl()})`}</small></div>
+    return `<article class="mini-card ${done ? 'done' : ''} ${on ? 'on' : ''}" style="--c:${m.col}"><button type="button" class="mini-art" data-do="guide" data-a="${m.id}" aria-label="${esc(m.name)}: open its field guide" data-tip="text:${esc(m.name)}. Open its field guide">${DQ.monSprite(m, 64)}</button>
+      <div class="mini-t"><span class="k">${done ? '✓ Defeated' : 'Challenge'}</span><b>${esc(m.name)}</b><small>Level ${m.cl}${d ? `, ${esc(d.label)}` : ''}</small><small class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} Combat ${m.mini.req}${ok ? '' : ` (you: ${DQ.combatLvl()})`}</small></div>
       <button class="btn sm ${ok && !on ? 'primary' : ''}" ${ok ? `data-do="act" data-a="fight" data-b="${m.id}"` : 'disabled'}>${on ? 'Retreat' : done ? 'Fight again' : 'Challenge'}</button></article>`; }).join('');
   const strip = `<div class="mini-strip"><div class="k">Challenges before ${esc((D.MON[D.TOWN[town].boss] && D.MON[D.TOWN[town].boss].boss && D.MON[D.TOWN[town].boss].boss.short) || 'the boss')}</div><div class="mini-list">${cards}</div></div>`;
   return h.replace('<div class="area-grid">', strip + '<div class="area-grid">');

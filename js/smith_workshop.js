@@ -94,7 +94,7 @@ Object.assign(UI.DO, {
 /* the Smithing page shows what you forge with */
 const hero0 = UI.skillHero;
 if (hero0) UI.skillHero = (sk, extra = '') => { if (sk !== 'smithing') return hero0(sk, extra); const a = owned('anvil'), h = owned('hammer');
-  const kit = `<span class="smith-kit" data-tip="text:${esc([a ? `${Q.smithGearName('anvil', a)}: +${Math.round(D.SMITH_GEAR.anvil.per[a - 1] * 100)}% faster` : 'No anvil upgrade yet', h ? `${Q.smithGearName('hammer', h)}: +${Math.round(D.SMITH_GEAR.hammer.per[h - 1] * 100)}% chance to make two` : 'No hammer upgrade yet'].join(' · '))}">${a ? art('anvil', a - 1, 32) : ''}${h ? art('hammer', h - 1, 32) : ''}</span>`;
+  const kit = `<span class="smith-kit" data-tip="text:${esc([a ? `${Q.smithGearName('anvil', a)}: +${Math.round(D.SMITH_GEAR.anvil.per[a - 1] * 100)}% faster` : 'No anvil upgrade yet', h ? `${Q.smithGearName('hammer', h)}: +${Math.round(D.SMITH_GEAR.hammer.per[h - 1] * 100)}% chance to make two` : 'No hammer upgrade yet'].join(', '))}">${a ? art('anvil', a - 1, 32) : ''}${h ? art('hammer', h - 1, 32) : ''}</span>`;
   return hero0(sk, extra + ((a || h) ? kit : '')); };
 })();
 /* Hero → Tools lists everything you own that makes a skill better: gathering tools, then your workshop (anvil, hammer

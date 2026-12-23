@@ -86,8 +86,8 @@ const { chromium } = require('playwright');
     if (shot('triggers-callout-1440.png')) await snap(p, 'triggers-callout-1440.png');
     /* under calm: a still label */
     await p.evaluate(() => { document.documentElement.classList.add('calm'); DQ.emit('abilplan', { id: 'brace', why: 'hp50' }); }); /* a reason the engine never gives Brace, so a live callout cannot stand in for it */
-    const still = await (await p.waitForFunction(() => { const e = document.querySelector('#view .encounter-arena > .cw-plan'); if (!e || !e.textContent.includes("Brace · you're hurt")) return null; return { still: e.classList.contains('still'), anim: getComputedStyle(e).animationName, text: e.textContent }; }, null, { timeout: 20000 })).jsonValue();
-    assert.equal(still.text, "Your plan: Brace · you're hurt");
+    const still = await (await p.waitForFunction(() => { const e = document.querySelector('#view .encounter-arena > .cw-plan'); if (!e || !e.textContent.includes("Brace, you're hurt")) return null; return { still: e.classList.contains('still'), anim: getComputedStyle(e).animationName, text: e.textContent }; }, null, { timeout: 20000 })).jsonValue();
+    assert.equal(still.text, "Your plan: Brace, you're hurt");
     assert.ok(still.still && still.anim === 'none', 'still under calm');
     await p.evaluate(() => { DQ.stopAct(true); document.documentElement.classList.remove('calm'); DQ.ui.render(true); DQ.ui.DO.board(); });
     await p.waitForSelector('.cb-sheet');

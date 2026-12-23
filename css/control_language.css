@@ -215,7 +215,7 @@
 :root #view .cx-head .cwj-strip{flex:1 1 220px!important;overflow-x:auto!important;min-width:0!important}
 :root #view .cx-head .cwj-mon{padding:3px 5px!important;min-height:34px!important}}
 /* Illustrated objectives and shared breathing room: no extra tracker row or height. */
-@layer controls{:root #quest-strip{height:48px!important;min-height:48px!important;max-height:48px!important;padding:4px 10px!important;gap:12px!important;background:linear-gradient(100deg,#dce7ee,#f1f4f2 45%,#e7eef0)!important;border-color:#9aafba!important;border-left:4px solid #547c99!important;box-shadow:inset 0 1px #ffffffb3,0 2px 0 #142b3a24!important}
+@layer controls{:root #quest-strip{height:48px!important;min-height:48px!important;max-height:48px!important;padding:4px 10px!important;gap:12px!important;background:#e6eef2!important;border-color:#9aafba!important;box-shadow:inset 0 1px #ffffffb3,0 2px 0 #142b3a24!important}
 :root .qt-choice{flex:0 1 310px!important;gap:10px!important;padding-right:12px;border-right:1px solid #a9bdc8;min-width:165px}
 :root .qt-emblem{display:grid;place-items:center;flex:none;width:30px;height:30px;background:#c6d8e4;border:1px solid #9cb3c3;border-radius:7px;box-shadow:inset 0 1px #fff8}
 :root .qt-emblem>.ic{width:24px!important;height:24px!important;margin:0!important}
@@ -241,7 +241,7 @@
 :root .qt-meter>i{display:block;height:100%;background:#537e9e;border-radius:3px}
 :root .qt-objective.met .qt-meter>i{background:#5b9567}
 :root .qt-objective.met .qt-art{border-color:#7ca98a;background:#d3e5d7}
-:root #quest-strip.qt-complete{border-left-color:#568762!important;background:linear-gradient(100deg,#d7e8dc,#eef5ef)!important}
+:root #quest-strip.qt-complete{background:#dcebe0!important}
 :root .qt-ready{display:flex;gap:10px;align-items:center;line-height:var(--lh-tight)}
 :root .qt-ready>span:last-child{display:flex;flex-direction:column;gap:3px}
 :root .qt-ready small{font-size:var(--fs-tag);font-weight:var(--fw-regular)}
@@ -268,10 +268,8 @@
 :root #view .boss-foot .bf-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
 :root #view .boss-foot .bf-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
 :root #view .boss-foot .bf-heading>b{font-size:var(--fs-read)!important;line-height:var(--lh-tight)!important;font-weight:var(--fw-strong)!important;white-space:normal!important}
-:root #view .boss-foot .bf-status{font-size:var(--fs-tag);line-height:var(--lh-snug);font-weight:var(--fw-regular);white-space:nowrap}
 :root #view .boss-foot .bf-checklist{display:flex;flex-direction:column;gap:3px}
 :root #view .boss-foot .bf-check{display:flex;align-items:baseline;gap:6px;font-size:var(--fs-tag)!important;line-height:var(--lh-snug);font-weight:var(--fw-regular)}
-:root #view .boss-foot .bf-check>span:first-child{flex:none;width:10px;text-align:center}
 :root #view .boss-foot .met{color:#286038}
 :root #view .boss-foot .unmet{color:#8b3926}
 :root #view .boss-foot .bf-detail{font-size:var(--fs-tag);line-height:var(--lh-snug);color:#506171;font-weight:var(--fw-regular)}}
@@ -283,7 +281,6 @@
 :root #view .boss-foot>span{flex:0 0 auto!important;flex-direction:initial!important;font-size:inherit}
 :root #view .boss-foot .bf-main{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;gap:12px!important;align-items:center;min-width:0}
 :root #view .boss-foot .bf-advice{display:grid!important;grid-template-columns:minmax(0,1fr);gap:3px;padding-top:5px;border-top:1px solid #bdcbd0}
-:root #view .boss-foot .bf-section-label{font-size:var(--fs-tag);line-height:var(--lh-snug);text-transform:uppercase;letter-spacing:var(--ls-caps);color:#566774;font-weight:var(--fw-strong)}
 :root #view .boss-foot :is(.bf-prep-line,.bf-payoff){display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:var(--fs-tag);line-height:var(--lh-snug);font-weight:var(--fw-regular);min-width:0}
 :root #view .boss-foot :is(.bf-prep-line,.bf-payoff)>.ic{width:16px!important;height:16px!important;flex:none;margin:0!important}
 :root #view .boss-foot .bf-payoff{color:#365c76}
@@ -314,7 +311,7 @@
 /* the bell's unread count: dark ink on its pale blue plate, never pale on pale (WCAG AA; owner, 19 Dec 2026) */
 @layer controls{:root .belldot{color:#13202b!important;-webkit-text-stroke:0!important;text-shadow:none!important;font-weight:var(--fw-strong)!important}}
 /* the quest row's accent edge is painted inside its outline so the rounded corners join cleanly (owner, 19 Dec 2026) */
-@layer controls{:root #quest-strip{border-left:1px solid #9aafba!important;box-shadow:inset 4px 0 #547c99,inset 0 1px #ffffffb3,0 2px 0 #142b3a24!important;padding-left:13px!important}}
+@layer controls{:root #quest-strip{border-left:1px solid #9aafba!important;box-shadow:inset 0 1px #ffffffb3,0 2px 0 #142b3a24!important;padding-left:13px!important}}
 /* The page-tab row keeps the 6px buffer (owner, 19 Dec 2026: "Slimmer chip"): every tab and the selected chip 38px tall,
    6px inside the bar, 8px apart; the bar keeps its 50px height */
 @layer controls{:root #pagebar:is(*){padding-block:6px!important;column-gap:var(--ctl-gap,8px)!important;align-items:center!important}

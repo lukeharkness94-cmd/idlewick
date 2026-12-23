@@ -68,10 +68,10 @@ UI.V.bestiary = () => {
   const B = S().beast, tot = DQ.researchTotals(), stars = id => '★'.repeat(DQ.beastStars(id)) + '☆'.repeat(3 - DQ.beastStars(id));
   const groups = D.TOWNS.map(t => `<div class="sgroup"><div class="k">${DQ.townUnlocked(t.id) ? esc(t.name) : '???'}</div><div class="beasts">${D.MONLIST.filter(m => m.town === t.id).map(m => {
     const r = DQ.research(m), seen = r.rank >= 1;
-    return `<button class="beast ${seen ? '' : 'unk'} ${m.boss ? 'bossb' : ''}" style="--c:${m.col}" data-do="guide" data-a="${m.id}">${DQ.monSprite(m, 72, seen ? 'bob' : 'sil')}<div><b>${seen ? esc(m.name) : '???'}</b>${pips(r)}<small>${seen ? `Lv ${m.cl} · ${fmt(r.kills)} defeated · <span class="stars" data-tip="text:10 / 50 / 250 defeats: +4% damage each vs this creature · title at the last (bosses: trophy at 10, title at 50)">${stars(m.id)}</span>` : 'Defeat it to add it to the guide'}</small><small class="dim"${seen ? nextTip(m, r) : ''}>${seen ? nextLine(m, r) : ''}</small></div></button>`;
+    return `<button class="beast ${seen ? '' : 'unk'} ${m.boss ? 'bossb' : ''}" style="--c:${m.col}" data-do="guide" data-a="${m.id}">${DQ.monSprite(m, 72, seen ? 'bob' : 'sil')}<div><b>${seen ? esc(m.name) : '???'}</b>${pips(r)}<small>${seen ? `Lv ${m.cl}, ${fmt(r.kills)} defeated, <span class="stars" data-tip="text:10 / 50 / 250 defeats: +4% damage each vs this creature, title at the last (bosses: trophy at 10, title at 50)">${stars(m.id)}</span>` : 'Defeat it to add it to the guide'}</small><small class="dim"${seen ? nextTip(m, r) : ''}>${seen ? nextLine(m, r) : ''}</small></div></button>`;
   }).join('')}</div></div>`).join('');
   const ladder = RANKS.map((x, i) => `<span class="lad" data-tip="text:${esc(x[2])}"><b>${i + 1}</b>${x[1]}<small>${D.RESEARCH.regular[i]} defeat${D.RESEARCH.regular[i] > 1 ? 's' : ''}</small></span>`).join('');
-  return `<section class="panel shophead"><div><span class="k">Field guide</span><h2>${tot.sighted} of ${D.MONLIST.length} creatures met · ${tot.done} fully researched</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${UI.beastTab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section>
+  return `<section class="panel shophead"><div><span class="k">Field guide</span><h2>${tot.sighted} of ${D.MONLIST.length} creatures met, ${tot.done} fully researched</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${UI.beastTab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section>
     <section class="panel"><div class="phead"><h2>Field guide</h2></div>${groups}
       <div class="ladder"><div class="k">How entries fill</div><p class="sm dim" style="margin:4px 0 8px">Each new entry pays a few coins. Bosses are studied faster.</p><div class="lads">${ladder}</div></div></section>`;
 };
@@ -85,7 +85,7 @@ UI.openGuide = id => {
   const drops = (() => {
     const all = DQ.knows(m, 'drops'); const rows = m.drops.slice().sort((a, b) => b[2] - a[2]).map(([item, , p]) => {
       const found = !!B.drops[id + ':' + item], rar = D.rarityOf(p), it = D.ITEMS[item];
-      if (!all && !found) return ''; return `<div class="gdrop ${found ? 'got' : ''}"><span class="itm sm" style="--c:${it.col}">${ico(it.ic)}</span><b style="color:${RAR_COL[rar[0]]}">${esc(it.name)}</b>${it.unique ? ` <span class="tag" data-tip="text:${esc(it.unique.name + ': ' + it.unique.text)}">Unique</span>` : ''}<small>${it.unique && !m.boss && !(S().uniqFound || {})[item] ? `first copy guaranteed within ${Math.ceil(2.5 / p)} defeats (${Math.min((S().upity || {})[item] || 0, Math.ceil(2.5 / p))} so far) · ` : ''}${rar[1]}${DQ.knows(m, 'legend') ? ` · about ${DQ.chancePct(p)} a defeat` : ''}</small><span class="gmark">${found ? 'Found' : 'Not found yet'}</span></div>`;
+      if (!all && !found) return ''; return `<div class="gdrop ${found ? 'got' : ''}"><span class="itm sm" style="--c:${it.col}">${ico(it.ic)}</span><b style="color:${RAR_COL[rar[0]]}">${esc(it.name)}</b>${it.unique ? ` <span class="tag" data-tip="text:${esc(it.unique.name + ': ' + it.unique.text)}">Unique</span>` : ''}<small>${it.unique && !m.boss && !(S().uniqFound || {})[item] ? `first copy guaranteed within ${Math.ceil(2.5 / p)} defeats (${Math.min((S().upity || {})[item] || 0, Math.ceil(2.5 / p))} so far), ` : ''}${rar[1]}${DQ.knows(m, 'legend') ? `, about ${DQ.chancePct(p)} a defeat` : ''}</small><span class="gmark">${found ? 'Found' : 'Not found yet'}</span></div>`;
     }).join('');
     const hidden = all ? 0 : m.drops.filter(d => !B.drops[id + ':' + d[0]]).length;
     return `${rows}${hidden ? `<p class="dim" style="margin:6px 0 0">${hidden} more item${hidden > 1 ? 's' : ''} you have not found yet. Reach the <b>Drop table</b> entry${r.rank <= 3 ? ` (${more(m, T[3] - r.kills)})` : ''} to see them all.</p>` : ''}`;
@@ -95,13 +95,13 @@ UI.openGuide = id => {
      boss's 64 x 64 drawing; 128px on phones */
   /* laid out across the width (Nov 2026): the creature and its research ladder on top, then three columns: what you
      know about fighting it, what it carries, and its story with your slayer goals */
-  const ghead = `<div class="ghead" style="--c:${m.col}"><div class="gsprite">${DQ.monSprite(m, 192, seen ? 'bob' : 'sil')}</div><div class="gtitle"><h3>${seen ? esc(m.name) : '???'}</h3><small>${m.hl ? (seen ? `Hunting ground · Hunting ${m.hl}` : 'Not caught yet') : seen ? `${m.boss ? 'Boss · ' : ''}${esc(D.TOWN[m.town].name)} · Level ${m.cl}` : 'Not met yet'}</small>
+  const ghead = `<div class="ghead" style="--c:${m.col}"><div class="gsprite">${DQ.monSprite(m, 192, seen ? 'bob' : 'sil')}</div><div class="gtitle"><h3>${seen ? esc(m.name) : '???'}</h3><small>${m.hl ? (seen ? `Hunting ground, Hunting ${m.hl}` : 'Not caught yet') : seen ? `${m.boss ? 'Boss, ' : ''}${esc(D.TOWN[m.town].name)}, level ${m.cl}` : 'Not met yet'}</small>
       <div class="gprog"><span class="bar"><i style="width:${r.next == null ? 100 : (b => Math.round(Math.max(0, r.kills - b) / Math.max(1, T[r.rank] - b) * 100))(T.filter(t => t <= r.kills).pop() || 0)}%"></i></span><small class="mono">${fmt(r.kills)} ${m.hl ? 'caught' : 'defeated'}</small><small class="mono"${nextTip(m, r)}>${nextLine(m, r)}</small></div></div></div>`;
   /* an entry opened early by Understanding reads Unlocked like the rest (owner, 13 Dec 2026): the chips follow the rank */
   const gladder = `<ol class="gladder" aria-label="What each entry needs">${RANKS.map((x, i) => { const left = T[i] - r.kills, open = i < r.rank || i === 1 && DQ.knows(m, 'weak'); return `<li class="${open ? 'on' : ''}">${ico(open ? 'check' : 'lock')}<b>${x[1]}</b><small>${open ? 'Unlocked' : more(m, left)}</small></li>`; }).join('')}</ol>`;
   const know = `${seen ? sec(0, m.hl ? `<p>On the hunting ground from Hunting ${m.hl}.</p>` : `<p>Found around ${esc(D.TOWN[m.town].name)}. Level ${m.cl}${m.boss ? `, and it guards the road onward` : ''}.</p>`) : lock(0)}
     ${sec(1, `<div class="chips">${UI.weakChips(m)}</div><p class="sm dim" style="margin:6px 0 0">${esc(DQ.typeRuleText(m))}</p>`)}
-    ${sec(2, `<p>Health <b class="mono">${m.hp}</b> · Hits up to <b class="mono">${m.max}</b> · Carries <b class="mono">${m.coins[1] ? `${m.coins[0]}-${m.coins[1]}` : 'no'}</b> coins</p>`)}`;
+    ${sec(2, `<p>Health <b class="mono">${m.hp}</b>, Hits up to <b class="mono">${m.max}</b>, Carries <b class="mono">${m.coins[1] ? `${m.coins[0]}-${m.coins[1]}` : 'no'}</b> coins</p>`)}`;
   const carries = `<div class="gsec ${r.rank > 3 ? '' : 'part'}"><div class="gh"><b>${RANKS[3][1]}</b><small>${RANKS[3][2]}</small></div><div class="gdrops">${dr}</div></div>`;
   /* until it is earned the legend's slot reads Undiscovered, never blank (owner, 13 Dec 2026); the ladder above says
      how many more it needs */
@@ -123,7 +123,7 @@ Object.assign(UI.DO, { guide: a => UI.openGuide(a) });
 const origTip = DQ.tips.mon;
 DQ.tips.mon = id => {
   const m = D.MON[id], r = DQ.research(m); let h = origTip(id);
-  h += `<div class="dim">Research ${r.rank}/6${r.next != null ? ` · ${r.need} more defeat${r.need > 1 ? 's' : ''}: ${RANKS[r.rank][1]}` : ' · complete'}</div>`;
+  h += `<div class="dim">Research ${r.rank}/6${r.next != null ? `, ${r.need} more defeat${r.need > 1 ? 's' : ''}: ${RANKS[r.rank][1]}` : ', complete'}</div>`;
   return h;
 };
 
@@ -134,9 +134,9 @@ const titleCase = t => t.replace(/(^|\s)\S/g, c => c.toUpperCase());
 DQ.slayerGoals = m => {
   const k = S().beast.kills[m.id] || 0, who = m.boss ? (m.boss.short || m.name) : m.name;
   const goals = [
-    { n: 10, reward: `★ +4% damage${m.boss ? ' · a trophy for your cottage' : ''}`, trophy: !!m.boss },
-    { n: 50, reward: `★★ +8% damage${m.boss ? ` · the title “${DQ.beastTitleName(m)}”` : ''}`, title: !!m.boss },
-    { n: 250, reward: `★★★ +12% damage${m.boss ? '' : ` · the title “${DQ.beastTitleName(m)}”`}`, title: !m.boss }
+    { n: 10, reward: `★ +4% damage${m.boss ? ', a trophy for your cottage' : ''}`, trophy: !!m.boss },
+    { n: 50, reward: `★★ +8% damage${m.boss ? `, the title “${DQ.beastTitleName(m)}”` : ''}`, title: !!m.boss },
+    { n: 250, reward: `★★★ +12% damage${m.boss ? '' : `, the title “${DQ.beastTitleName(m)}”`}`, title: !m.boss }
   ];
   return goals.map(g => Object.assign(g, { done: k >= g.n, left: Math.max(0, g.n - k), who }));
 };
@@ -167,9 +167,9 @@ DQ.recordKill = (m, drops) => {
 };
 UI.slayerHtml = m => {
   const goals = DQ.slayerGoals(m), wearing = S().title === 'beast:' + m.id, hung = (S().house.wall || []).includes(m.id);
-  const rows = goals.map(g => `<li class="${g.done ? 'on' : ''}">${ico(g.done ? 'check' : 'lock')}<b>${fmt(g.n)} defeats</b><small>${esc(g.reward)}${g.done ? '' : ` · ${fmt(g.left)} more`}</small>${g.done && g.title ? `<button class="btn sm" data-do="beasttitle" data-a="${wearing ? '' : 'beast:' + m.id}">${wearing ? 'Remove title' : 'Wear title'}</button>` : ''}${g.done && g.trophy ? (S().house.owned ? `<button class="btn sm" data-do="trophy" data-a="${m.id}">${hung ? 'Take down' : 'Hang in cottage'}</button>` : '<small class="dim">Hang it once you own a cottage</small>') : ''}</li>`).join('');
+  const rows = goals.map(g => `<li class="${g.done ? 'on' : ''}">${ico(g.done ? 'check' : 'lock')}<b>${fmt(g.n)} defeats</b><small>${esc(g.reward)}${g.done ? '' : `, ${fmt(g.left)} more`}</small>${g.done && g.title ? `<button class="btn sm" data-do="beasttitle" data-a="${wearing ? '' : 'beast:' + m.id}">${wearing ? 'Remove title' : 'Wear title'}</button>` : ''}${g.done && g.trophy ? (S().house.owned ? `<button class="btn sm" data-do="trophy" data-a="${m.id}">${hung ? 'Take down' : 'Hang in cottage'}</button>` : '<small class="dim">Hang it once you own a cottage</small>') : ''}</li>`).join('');
   const u = DQ.understanding(m);
-  const under = `<div class="understanding ${u.done ? 'done' : ''}">${ico(u.done ? 'check' : 'book')}<span><b>Understanding</b><small>${esc(u.main)}: ${u.have}/${u.need} · ${esc(u.alt)}: ${u.altHave}/${u.altNeed}</small><small class="dim">Reward: the next field-guide entry early${m.boss ? ' and a gold rim on its trophy' : ''}.</small></span></div>`;
+  const under = `<div class="understanding ${u.done ? 'done' : ''}">${ico(u.done ? 'check' : 'book')}<span><b>Understanding</b><small>${esc(u.main)}: ${u.have}/${u.need}, ${esc(u.alt)}: ${u.altHave}/${u.altNeed}</small><small class="dim">Reward: the next field-guide entry early${m.boss ? ' and a gold rim on its trophy' : ''}.</small></span></div>`;
   return `<div class="gsec slayer">${under}<div class="gh">${m.boss && DQ.trophyArt ? `<span class="slayer-trophy ${DQ.trophyEarned(m.id) ? '' : 'tro-locked'}">${DQ.trophyArt(m.id, 88)}</span>` : ico('trophy')}<b>Slayer goals</b><small>Rewards for repeated victories</small></div><ol class="slayer-goals">${rows}</ol></div>`;
 };
 UI.trophyWallHtml = () => {

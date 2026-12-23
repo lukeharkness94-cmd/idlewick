@@ -96,7 +96,7 @@ const tally = (got, n, cls = '') => { let h = ''; for (let g = 0; g * 5 < n; g++
   return `<span class="wt-tally ${cls}" aria-hidden="true">${h}</span>`; };
 UI.wantedStrip = () => { if (!DQ.wantedOpen()) return ''; const p = DQ.warrantProgress(), w = p ? p.w : DQ.warrantOffer(); if (!w) return '';
   const m = D.MON[w.mon], got = p ? p.got : 0, ready = p && got >= w.n, here = w.town === S().town, f = w.giver && DQ.folkOf ? DQ.folkOf(w.giver) : null;
-  const who = `${f && DQ.folkPortrait ? DQ.folkPortrait(w.giver, 32, 'wt-face') : ''}<span class="wt-who"><b class="wt-title">Wanted</b><small>${esc(w.giver || D.TOWN[w.town].name)} · ${esc(D.TOWN[w.town].name)}</small></span>`;
+  const who = `${f && DQ.folkPortrait ? DQ.folkPortrait(w.giver, 32, 'wt-face') : ''}<span class="wt-who"><b class="wt-title">Wanted</b><small>${esc(w.giver || D.TOWN[w.town].name)}, ${esc(D.TOWN[w.town].name)}</small></span>`;
   const btn = ready ? `<button type="button" class="btn primary" data-do="wantedhand">Hand in</button>`
     : !p ? `<button type="button" class="btn primary" data-do="wantedtake" data-a="${w.id}">Take warrant</button>`
     : here ? `<button type="button" class="btn" data-do="hunttrack" data-a="${m.id}" data-b="${w.area}">${ico('paw')}Track</button>` : `<button type="button" class="btn" data-do="go" data-a="map">${ico('map')}${esc(D.TOWN[w.town].name)}</button>`;

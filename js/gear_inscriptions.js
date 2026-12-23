@@ -113,7 +113,7 @@
       const list = pieces(id,place), ordinary = (store(place)[id]||0)-list.length;
       const opts = list.map(p => [p.serial,effects[p.effect].name]);
       if (ordinary) opts.unshift([0,'Ordinary']);
-      return opts.map(([serial,label]) => '<button class="btn sm" data-do="equipcopy" data-a="'+id+'" data-b="'+place+','+serial+'">Equip '+label+' · '+place+'</button>');
+      return opts.map(([serial,label]) => '<button class="btn sm" data-do="equipcopy" data-a="'+id+'" data-b="'+place+','+serial+'">Equip '+label+', '+place+'</button>');
     }).join('');
   };
   U.DO.equipcopy = (id,arg) => {
@@ -132,6 +132,6 @@
   Q.tips.item = id => {
     const h = tip(id);
     if (!h || !Q.S?.gearInscriptions) return h;
-    return h + ['worn','pack','bank'].flatMap(place => pieces(id,place).map(p=>'<div>'+effects[p.effect].name+' · '+place+'</div>')).join('');
+    return h + ['worn','pack','bank'].flatMap(place => pieces(id,place).map(p=>'<div>'+effects[p.effect].name+', '+place+'</div>')).join('');
   };
 })();

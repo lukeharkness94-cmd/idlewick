@@ -6,7 +6,7 @@ UI.needTile=(id,n,o={})=>{
  const coins=id==='coins',it=coins?null:D.ITEMS[id];if(!coins&&!it)return '';
  const have=coins?DQ.S.coins:DQ.have(id),ok=have>=n,name=coins?'Coins':it.name;
  const source=!coins&&DQ.ingredientDiscovery?DQ.ingredientDiscovery(id):null;
- const tip=coins?`${name}: ${fmt(have)} / ${fmt(n)}`:`${name}: ${fmt(have)} / ${fmt(n)}${source?.label?' · '+source.label:''}`;
+ const tip=coins?`${name}: ${fmt(have)} / ${fmt(n)}`:`${name}: ${fmt(have)} / ${fmt(n)}${source?.label?', '+source.label:''}`;
  const held=o.live&&!coins?`<b data-b="count:${id}">${count(have)}</b>`:count(have);
  /* the thing you need is itself the way to its source (owner, 18 Dec 2026): hover says where it comes from, a click
     selects it there without starting anything; with no source you can reach, it says what unlocks one */

@@ -13,7 +13,7 @@ D.TRICKS = {
   whiskers: { key: 'paws', name: 'Light fingers', text: 'first failed pickpocket each minute: no damage' },
   cinder: { key: 'bellows', name: 'Bellows', text: '10% chance of +1 bar a smelt' },
   quill: { key: 'night', name: 'Night study', text: '+10% research speed' },
-  pudding: { key: 'taster', name: 'Taster', text: 'first dish never burns · −25% burn chance' },
+  pudding: { key: 'taster', name: 'Taster', text: 'first dish never burns, −25% burn chance' },
   gobbo: { key: 'heckle', name: 'Heckle', text: 'enemy skips its 2nd attack each fight' },
   tusky: { key: 'charge', name: 'Charge', text: 'opening hit each fight: half your max hit' },
   bill: { key: 'comb', name: 'Beachcomber', text: '+50% coin pouches' },
@@ -30,7 +30,7 @@ for (const [id, t] of Object.entries(D.TRICKS)) {
   const p = D.PET[id]; if (!p || p.trickDone) continue;
   const half = {}; for (const [k, v] of Object.entries(p.bonus)) half[k] = typeof v === 'number' ? v / 2 : Object.fromEntries(Object.entries(v).map(([s, x]) => [s, x / 2]));
   p.bonus = half; p.trick = t; p.trickDone = true;
-  p.text = `${t.name}: ${t.text} · ${describe(half)}`;
+  p.text = `${t.name}: ${t.text}, ${describe(half)}`;
 }
 DQ.trick = key => { const id = S() && S().pets && S().pets.active, t = id && D.TRICKS[id]; return !!t && t.key === key && !!D.PET[id] && !!S().pets.owned[id]; };
 DQ.trickNote = (text, where) => {

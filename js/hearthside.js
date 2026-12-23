@@ -77,7 +77,7 @@ const homeGlance = () => {
    need: Object.keys(D.PROJECTS[project].cost).length } : board && main && next.a !== main.id ? null : main;
  Q.homeGoalNow = goal; /* the hearth's notice board and letters read the same goal (js/hearth.js, js/hearth_letters.js) */
  /* a quest's progress is the row under the menu's (owner, 22 Dec 2026): Home names the step and why, with no count */
- const place = project ? goal : null, why = (next.detail || '').replace(/ · [\d,]+ ?\/ ?[\d,]+$/, '');
+ const place = project ? goal : null, why = (next.detail || '').replace(/, [\d,]+ ?\/ ?[\d,]+$/, '');
  /* a checklist step (boss_checklist.js): its first open item is the main action, then Skip; the list sits in the card */
  const todo = next.checklist && next.checklist.items.find(i => !i.done && i.action);
  const button = next.checklist ? `${todo ? `<button class="btn primary" data-do="${todo.action.do}" data-a="${esc(todo.action.a)}">${esc(todo.key === 'armour' || todo.key === 'ability' ? todo.label : todo.action.text)}</button>` : ''}<button class="btn" data-do="bossprepskip" data-a="${esc(next.a || '')}">Skip checks</button>`
@@ -87,7 +87,7 @@ const homeGlance = () => {
  /* decisions waiting: one sign on Home that opens the first (Q.homeDecisionsHtml) */
  const flag = count ? Q.homeDecisionsHtml() :
    S().lastAway && !S().lastAway.gone ? '<button class="btn" data-do="go" data-a="activity">Welcome Back summary</button>' :
-   local && local !== project ? `<button class="btn" data-do="openproject" data-a="${local}">${ico('house')}${esc(D.PROJECTS[local].name)}${Q.projectReady(local) ? ' · Ready' : ''}</button>` : '';
+   local && local !== project ? `<button class="btn" data-do="openproject" data-a="${local}">${ico('house')}${esc(D.PROJECTS[local].name)}${Q.projectReady(local) ? ', ready' : ''}</button>` : '';
  /* kept short (owner, 6 Dec 2026): coins sit in the top bar, an idle hero's "Nothing running" on the rail and Activity in
     the page tabs, so Home says none of them again; the running task is the rail's Now card alone (22 Dec 2026). The scene is the
     hearth (js/hearth.js); Step outside goes to Town projects as the top bar's Town does (owner, 13 Dec 2026: "Step
@@ -100,7 +100,7 @@ const homeGlance = () => {
   ${show ? `<span class="home-k">Next step</span><h2>${esc(place?.name || next.title || 'Your next step')}</h2>${why ? `<p class="home-why">${esc(why)}</p>` : ''}
   ${place ? `<span>${esc(place.label)} <b>${place.have} / ${place.need}</b></span><progress value="${place.have}" max="${place.need}" aria-label="${esc(place.label)}"></progress>` : ''}
   ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
-  ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(' · ')}</span>` : ''}` : ''}
+  ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(', ')}</span>` : ''}` : ''}
   <div class="btnrow">${show ? button : ''}${hasAlt ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-tip="text:${esc(swapped ? 'Back to: ' + firstTitle : 'Instead: ' + alt.title)}">Something else</button>` : next.late && late.length > 1 ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}" data-b="late" data-tip="text:${esc('Instead: ' + late[1].name)}">Something else</button>` : ''}</div>
   ${late.length ? lateCards(late.filter(g => g.id !== next.late).slice(0, 3)) : ''}
   ${board ? `</div>${boardTracks()}` : ''}</section>

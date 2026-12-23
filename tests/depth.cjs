@@ -135,7 +135,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       out.names = spots.map(n => n.name); S.xp.mining = xp0; return out; });
     assert.ok(rBy.srcOk, 'a locked first spot is skipped: ' + JSON.stringify(rBy.src) + ' first in ' + rBy.firstTown);
     assert.equal(rBy.none, null, 'no reachable spot, no route'); assert.match(rBy.lock, /^Reach /, 'names the town to reach: ' + rBy.lock);
-    if (rBy.label !== null) assert.match(rBy.label, /^No source you can reach yet · Reach /);
+    if (rBy.label !== null) assert.match(rBy.label, /^No source you can reach yet: Reach /);
     assert.equal(rBy.lowNone, null, 'below the spot level, no route'); assert.match(rBy.lowLock, /^Mining \d+$/, 'names the level: ' + rBy.lowLock);
     for (const nm of rBy.names) assert.ok(!(rBy.lock + rBy.lowLock + (rBy.label || '')).includes(nm), 'the spot stays unnamed');
     const r7 = await p.evaluate(() => { const S = DQ.S; S.inv.rare_fish_shrimp = 2; DQ.ui.sel = 'rare_fish_shrimp'; DQ.ui.selFrom = 'pack'; DQ.go('character'); const btn = !!document.querySelector('[data-do="depthdonate"][data-a="rare_fish_shrimp"]');
@@ -168,7 +168,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* 6. the page */
     await p.evaluate(() => { DQ.paused = false; DQ.S.xp.fishing = DQ.data.XPF[85]; DQ.S.town = 'willowbrook'; DQ.ui.taskChoice.fishing = 'shrimp'; for (let i = 0; i < 8; i++) DQ.closeModal(); DQ.go('fishing'); });
     await p.waitForTimeout(300);
-    const ui = await p.evaluate(() => { const d = document.querySelector('#view .activity-choices .depth'); return d && { methods: [...document.querySelectorAll('#view .activity-preparation .lw-dropdown[data-dd="method-fishing"] .lw-dd-opt:not(.locked) b')].map(b => b.textContent.trim()), cond: (d.querySelector('.dp-cond') || {}).textContent || '', rare: d.querySelector('.dp-rare') ? 'Rare' : '', next: DQ.ui.unlockShort({ lvl: 90, what: DQ.data.UNL.fishing[90].join(', ') }) }; });
+    const ui = await p.evaluate(() => { const d = document.querySelector('#view .activity-stage .depth'); return d && { methods: [...document.querySelectorAll('#view .activity-preparation .lw-dropdown[data-dd="method-fishing"] .lw-dd-opt:not(.locked) b')].map(b => b.textContent.trim()), cond: (d.querySelector('.dp-cond') || {}).textContent || '', rare: d.querySelector('.dp-rare') ? 'Rare' : '', next: DQ.ui.unlockShort({ lvl: 90, what: DQ.data.UNL.fishing[90].join(', ') }) }; });
     assert.ok(ui, 'the depth block is above the fishing choices'); assert.deepEqual(ui.methods, ['Standard', 'Nets', 'Harpoon']);
     assert.match(ui.cond, /rain|mist|snow|cloud|clear|dawn|day|dusk|night/i, 'the spot shows its weather or hour'); assert.match(ui.rare, /Rare|Golden/); assert.match(ui.next, /Legendary fish \(A legendary find\)/, 'the next mechanic is named like any unlock: ' + ui.next);
     /* three ways of fishing: the game's dropdown (js/dropdown.js), opened by click or keyboard, never a <select> */
@@ -180,7 +180,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     await p.locator('#view .lw-dropdown[data-dd="method-fishing"] .lw-dd-btn').focus(); await p.keyboard.press('Enter'); await p.keyboard.press('Escape'); assert.equal(await p.locator('#view .lw-dd-list:visible').count(), 0, 'Escape closes');
     assert.equal(await p.evaluate(() => document.querySelectorAll('select,details').length), 0);
     /* a mechanic shows only once it opens: no placeholders for later ones */
-    const early = await p.evaluate(() => { DQ.S.xp.fishing = DQ.data.XPF[5]; DQ.ui.render(false); const d = document.querySelector('#view .activity-choices .depth'); const r = { methods: d ? d.querySelectorAll('[data-do="depthmethod"]').length : 0, cond: d ? d.querySelectorAll('.dp-cond').length : 0, own: d ? d.querySelectorAll('.dp-own').length : 0, rare: d ? d.querySelectorAll('.dp-rare').length : 0, soon: d ? d.querySelectorAll('.dp-soon').length : 0 }; DQ.S.xp.fishing = DQ.data.XPF[85]; return r; });
+    const early = await p.evaluate(() => { DQ.S.xp.fishing = DQ.data.XPF[5]; DQ.ui.render(false); const d = document.querySelector('#view .activity-stage .depth'); const r = { methods: d ? d.querySelectorAll('[data-do="depthmethod"]').length : 0, cond: d ? d.querySelectorAll('.dp-cond').length : 0, own: d ? d.querySelectorAll('.dp-own').length : 0, rare: d ? d.querySelectorAll('.dp-rare').length : 0, soon: d ? d.querySelectorAll('.dp-soon').length : 0 }; DQ.S.xp.fishing = DQ.data.XPF[85]; return r; });
     assert.deepEqual(early, { methods: 0, cond: 0, own: 0, rare: 1, soon: 0 }, 'at Fishing 5: only the rare find (there from level 1); nothing stands in for what opens next (owner, 12 Dec 2026)');
     /* a level-up that opens a mechanic: it arrives with the unlock moment */
     const arrived = await p.evaluate(async () => {

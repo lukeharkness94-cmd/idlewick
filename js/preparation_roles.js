@@ -30,5 +30,5 @@ for(const [id,r]of Object.entries(D.BEAST_ROLES)){
  if(D.PET[id])D.PET[id].text=r.text;
 }
 const job0=Q.beastJob;if(job0)Q.beastJob=id=>D.BEAST_ROLES[id]?{...job0(id),role:D.BEAST_ROLES[id].role,fit:D.BEAST_ROLES[id].text}:job0(id);
-const text0=Q.beastPassiveText;if(text0)Q.beastPassiveText=id=>text0(id)+(D.BEAST_ROLES[id]?' · '+D.BEAST_ROLES[id].text:'');
+const text0=Q.beastPassiveText;if(text0)Q.beastPassiveText=id=>text0(id)+(D.BEAST_ROLES[id]?'. '+D.BEAST_ROLES[id].text:'');
 })();

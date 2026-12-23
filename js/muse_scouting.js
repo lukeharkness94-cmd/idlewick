@@ -27,7 +27,7 @@ const forecast = UI.DO.forecast, compare = UI.DO.comparegear;
 UI.DO.forecast = id => {
   if (Q.scoutKnown(id) || !(D.MON[id]?.boss || D.MON[id]?.mini)) return forecast(id);
   const r = Q.forecast(id);
-  const text = !r || r.blocked ? 'Not from here: check level and town' : `${r.winRate >= .8 ? 'Favourable' : r.winRate >= .4 ? 'Even' : 'Risky'} · scout for exact odds`;
+  const text = !r || r.blocked ? 'Not from here: check level and town' : `${r.winRate >= .8 ? 'Favourable' : r.winRate >= .4 ? 'Even' : 'Risky'}, scout for exact odds`;
   UI.forecastResults[id] = text;
   const el = document.getElementById('fc-' + id); if (el) el.textContent = text;
 };

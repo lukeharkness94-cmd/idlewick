@@ -52,7 +52,7 @@
     const beasts = Object.entries(sum.beasts || {}).filter(([, b]) => b.xp >= 1).map(([id, b]) => `${esc(D.PET[id]?.name || id)} +${fmt(b.xp)} bond XP${b.to > b.from ? `, bond ${b.from} to ${b.to}` : ''}`);
     /* an evolution or a bond milestone has its own words; a capture already has its own note */
     const events = (sum.beastEvents || []).filter(e => ['evolution', 'milestone'].includes(e.kind)).map(e => esc(e.text));
-    if (beasts.length || events.length) out.push(news('paw', 'Your beasts:', [beasts.join(' · '), ...events].filter(Boolean).join('. ') + (events.length ? '' : '.'), '#9cc48a'));
+    if (beasts.length || events.length) out.push(news('paw', 'Your beasts:', [beasts.join(', '), ...events].filter(Boolean).join('. ') + (events.length ? '' : '.'), '#9cc48a'));
     return out;
   }
   function noticed(sum) {
@@ -97,24 +97,24 @@
     const other = outsideActivities(sum, activities);
     if (total(other.xp) || total(other.items)) activities.push(other);
     if (activities.length === 1) activities[0] = { ...activities[0], only: true };
-    const running = Q.act ? `${esc(Q.actLabel())} · still going` : sum.label ? 'Your previous task has ended.' : 'Nothing was running.';
-    const updates = (sum.stops || []).map(stop => `<p class="wb-status ${stop.done ? '' : 'warn'}">${stop.done ? 'Finished' : 'Stopped'} after ${Q.fmtTime(stop.after)} · ${esc(stop.label)} · ${esc(stop.reason)}</p>`);
+    const running = Q.act ? `${esc(Q.actLabel())}, still going` : sum.label ? 'Your previous task has ended.' : 'Nothing was running.';
+    const updates = (sum.stops || []).map(stop => `<p class="wb-status ${stop.done ? '' : 'warn'}">${stop.done ? 'Finished' : 'Stopped'} after ${Q.fmtTime(stop.after)}: ${esc(stop.label)}. ${esc(stop.reason)}</p>`);
     const purchases = (sum.restocked || []).map(entry => `<p class="wb-status">Restocked ${esc(entry.items)} for ${fmt(entry.cost)} coins.</p>`);
-    const recovery = Q.S.recoveryLeft > 0 ? `<p class="wb-status warn">Recovering from a defeat · no fighting for ${Q.fmtTime(Q.S.recoveryLeft)}, other work at half speed.</p>` : '';
+    const recovery = Q.S.recoveryLeft > 0 ? `<p class="wb-status warn">Recovering from a defeat, no fighting for ${Q.fmtTime(Q.S.recoveryLeft)}, other work at half speed.</p>` : '';
     const pending = (Q.S.inbox || []).length;
     const lead = UI.returnNews(), project = lead?.kind === 'project' ? null : Q.returnChoices?.().find(choice => choice.art?.startsWith('project:'));
     /* the button already says it */
-    const next = quest && quest.state !== 'new' && !(lead?.kind === 'quest' && quest.name === D.QM[lead.id].name) ? `<section class="wb-sec wb-main-quest"><h3>${esc(quest.name)}</h3><p>${esc(quest.label)} · <b>${quest.have} / ${quest.need}</b></p></section>` : '';
+    const next = quest && quest.state !== 'new' && !(lead?.kind === 'quest' && quest.name === D.QM[lead.id].name) ? `<section class="wb-sec wb-main-quest"><h3>${esc(quest.name)}</h3><p>${esc(quest.label)}: <b>${quest.have} / ${quest.need}</b></p></section>` : '';
     return `<div class="wb wb-digest">
       ${diary(sum, activities)}
       ${noticed(sum)}
       <div class="wb-banner"><div class="wb-hello"><div class="wb-time">${Q.fmtTime(gap)} <small>away</small></div>
       ${Math.abs(effective - gap) >= 60000 ? `<p data-tip="text:${esc(Q.offlinePolicy())}">${Q.fmtTime(effective)} of work credited</p>` : ''}</div><span class="wb-status">${running}</span></div>
-      <div class="wb-totals"><b>${fmt(total(sum.xp || {}))} XP</b><b>${fmt(sum.coins || 0)} coins${sum.achCoins ? ` <small class="wb-ach-coins">· ${fmt(sum.achCoins)} from achievements</small>` : ''}</b></div>
+      <div class="wb-totals"><b>${fmt(total(sum.xp || {}))} XP</b><b>${fmt(sum.coins || 0)} coins${sum.achCoins ? ` <small class="wb-ach-coins">(${fmt(sum.achCoins)} from achievements</small>` : ''}</b></div>
       ${updates.join('')}${purchases.join('')}${recovery}${next}
       <div class="wb-activities">${activities.map(activityCard).join('')}</div>
-      ${project ? `<p class="wb-restoration">${esc(project.title)} · ${esc(project.text)}</p>` : ''}
-      ${pending ? `<button class="btn sm wb-encounter-count" data-do="returnpick" data-a="go" data-b="activity">${pending} decision${pending === 1 ? '' : 's'} waiting · View</button>` : ''}
+      ${project ? `<p class="wb-restoration">${esc(project.title)}: ${esc(project.text)}</p>` : ''}
+      ${pending ? `<button class="btn sm wb-encounter-count" data-do="returnpick" data-a="go" data-b="activity">${pending} decision${pending === 1 ? '' : 's'} waiting. View</button>` : ''}
       ${cookNext(sum)}
       ${Q.doorNote ? Q.doorNote(gap) : ''}
     </div>`;

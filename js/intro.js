@@ -407,7 +407,7 @@ DQ.playIntro = (opts = {}) => {
   const beats = opts.arrival ? BEATS.filter(b => b.id === 'road' || b.id === 'home') : opts.prelude ? BEATS.slice(0, BEATS.findIndex(b => b.id === 'letter') + 1) : BEATS;
   if (document.getElementById('intro')) return;
   const box = el('div'); box.id = 'intro'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'The story so far');
-  box.innerHTML = `<div class="op-stage"></div><div class="op-say empty" aria-live="polite"></div><button class="btn sm op-skip" type="button" data-op="skip" hidden>${opts.prelude ? 'Skip to the letter ›' : 'Skip ›'}</button>`;
+  box.innerHTML = `<div class="op-stage"></div><div class="op-say empty" aria-live="polite"></div><button class="btn sm op-skip" type="button" data-op="skip" hidden>${opts.prelude ? 'Skip to the letter' : 'Skip'}</button>`;
   document.body.appendChild(box);
   /* the game under the opening is not painted while it plays (its Home scene would otherwise be drawn, unseen, every frame) */
   setTimeout(() => { if (document.getElementById('intro') === box && !box.classList.contains('out')) root.classList.add('op-playing'); }, 950);

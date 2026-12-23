@@ -18,7 +18,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       const bad = { kind: [], line: [], twice: [], long: [], padding: [], worth: [] };
       for (const [id, it] of Object.entries(D.ITEMS)) {
         const h = DQ.tips.item(id), t = text(h), em = (h.match(/<em>([\s\S]*?)<\/em>/) || [])[1] || '', kind = DQ.itemKind(id);
-        if (!kind || !text(em).includes(kind)) bad.kind.push(id);
+        if (!kind || !text(em).toLowerCase().includes(kind.toLowerCase())) bad.kind.push(id); /* read as one phrase, "Common raw fish" (22 Dec 2026) */
         if (it.type === 'raw' && kind === 'Raw fish' && !(D.NODES.fish || []).some(n => n.item === id)) bad.kind.push(id + ' (meat as fish)');
         const line = DQ.purposeOf(id);
         if (line && !t.includes(line)) bad.line.push(id);
@@ -43,7 +43,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.equal(r.cut.all.split(r.flav).length, 2, 'the flavour line appears once in the details');
     assert.equal(r.sword.all.split(r.swordFlav).length - 1 <= 1, true, 'flavour once for an ordinary weapon too');
     assert.ok(!r.cut.info.includes(r.fx), 'the effect is not repeated below the comparison');
-    assert.match(r.cut.info, /Weapon · Melee/); assert.match(r.cut.info, /Worth 1,200 coins/);
+    assert.match(r.cut.info, /weapon, Melee/); assert.match(r.cut.info, /Worth 1,200 coins/);
     assert.deepEqual(errors, []);
     console.log(`item-lines: ${r.n} items: kind, own line once, short lines, worth in words, gear details without repeats; ok`);
   } finally { await b.close(); }

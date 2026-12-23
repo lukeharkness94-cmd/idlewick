@@ -109,7 +109,7 @@ const draw = (x, w) => { if (chibi(x, w, w.look || (w.look = { skin: w.skin, hai
 const layers = new Set();
 /* the givers' hover targets: one invisible button each over its figure (glows on hover; a click opens People) */
 const tags = L => { for (const b of L.tags || []) b.remove(); L.tags = L.givers.map(w => { const b = document.createElement('button'), f = w.giver;
-  b.className = 'hearth-spot town-giver'; b.dataset.do = 'folkfrom'; b.dataset.a = f.n; b.setAttribute('aria-label', `${f.n}, ${f.role}`); b.dataset.tip = `text:${f.n} · ${f.role}`; L.cv.after(b); return b; }); };
+  b.className = 'hearth-spot town-giver'; b.dataset.do = 'folkfrom'; b.dataset.a = f.n; b.setAttribute('aria-label', `${f.n}, ${f.role}`); b.dataset.tip = `text:${f.n}, ${f.role}`; L.cv.after(b); return b; }); };
 const placeTags = L => { const { img } = L; if (!L.tags || !L.tags.length || !img.isConnected) return; const s = img.offsetWidth / L.W;
   /* at least a 48 px touch target, centred on the figure with its bottom at the feet */
   const bw = Math.max(48, 9 * s), bh = Math.max(48, 16 * s);

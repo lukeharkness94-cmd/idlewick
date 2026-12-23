@@ -107,7 +107,7 @@ Q.tips.item = id => {
   const tip = itemTip(id);
   const gem = /^(?:amulet|ring)_(.+)$/.exec(id)?.[1];
   const set = gem && Object.hasOwn(sets, gem) && sets[gem];
-  return tip && set ? tip + `<div class="dp-gline">Matching ring and amulet · Crafting 30 · ${set[2]}</div>` : tip;
+  return tip && set ? tip + `<div class="dp-gline">Matching ring and amulet, Crafting 30, ${set[2]}</div>` : tip;
 };
 
 const A = Q.pixelArt, sprite = A.itemSprite, material = A.materialItem;

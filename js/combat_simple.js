@@ -18,7 +18,7 @@
     { key: 'gear', label: 'Equipment', ic: 'bag', title: 'Equipment', go: 'character',
       badge: () => { const slots = ['head', 'body', 'legs', 'shield', 'weapon', 'amulet', 'ring'], n = slots.filter(k => S().equip[k]).length; return { t: `${n}/${slots.length} worn`, tone: n < 4 ? 'warn' : '' }; } },
     { key: 'food', label: 'Food', bar: false, ic: 'heart', title: 'Food', from: '.combat-col .combat-supplies',
-      badge: () => { const h = foodHeal(); return { t: h ? `${h} health${S().settings.autoEat ? ' · auto' : ''}` : 'None', tone: h ? '' : 'bad' }; } },
+      badge: () => { const h = foodHeal(); return { t: h ? `${h} health${S().settings.autoEat ? ', auto' : ''}` : 'None', tone: h ? '' : 'bad' }; } },
     { key: 'abilities', label: 'Abilities', bar: false, ic: 'star', title: 'Abilities', from: '.combat-col .abilp',
       badge: () => { const n = (S().abilities || []).length, m = DQ.abilSlots ? DQ.abilSlots() : 0; return m ? { t: `${n}/${m}`, tone: n < m && D.ABIL.some(a => DQ.abilUnlocked(a) && !(S().abilities || []).includes(a.id)) ? 'warn' : '' } : null; } },
     { key: 'skills', label: 'Combat skills', bar: false, ic: 'attack', title: 'Combat skills', from: '.combat-col .fighter', badge: () => ({ t: 'Lv ' + DQ.combatLvl() }) },
@@ -51,9 +51,9 @@
   const dashHas = sel => !!document.querySelector('#view .combat-dashboard ' + sel);
   /* how long your food lasts against this creature (a dry-run forecast with your gear); opens the food plan */
   const foodPill = (heal, tight) => { let e = null; try { e = DQ.expedition && DQ.expedition(); } catch (x) { e = null; }
-    if (!heal) return `<button class="rl-i warn" data-do="planfood" data-a="60" data-tip="text:No food packed · plan food for a longer trip">! ${ico('food')} None</button>`;
+    if (!heal) return `<button class="rl-i warn" data-do="planfood" data-a="60" data-tip="text:No food packed. Plan some for a longer trip">! ${ico('food')} None</button>`;
     if (!e || e.unknown) return `<button class="rl-i ok" data-do="planfood" data-a="60" data-tip="text:Food heals ${heal} health in all">✓ ${ico('food')} ${heal} hp</button>`;
-    const low = e.minutes < 30; return `<button class="rl-i ${low ? 'warn' : 'ok'}" data-do="planfood" data-a="60" data-tip="text:Food lasts ≈ ${esc(DQ.expeditionSpan(e.minutes))} vs ${esc(DQ.monName(e.m))} · click to plan">${low ? '!' : '✓'} ${ico('food')} ≈ ${esc(DQ.expeditionSpan(e.minutes))}</button>`; };
+    const low = e.minutes < 30; return `<button class="rl-i ${low ? 'warn' : 'ok'}" data-do="planfood" data-a="60" data-tip="text:Food lasts about ${esc(DQ.expeditionSpan(e.minutes))} vs ${esc(DQ.monName(e.m))}. Click to plan">${low ? '!' : '✓'} ${ico('food')} About ${esc(DQ.expeditionSpan(e.minutes))}</button>`; };
   /* ---------- Layout E (Dec 2026, from the player: "the combat screen looks poor again"). One header bar names what you
      are fighting or looking at, with its danger, your food and gear, the reference buttons and the one main button
      (Explore, Retreat or Challenge). Under it the fight, on a calm backdrop of the area itself, and under that three
@@ -71,26 +71,28 @@
     const go = fighting ? `<button class="btn cx-go" data-do="stop">Retreat</button>`
       : tm && (tm.boss || tm.mini || tm.tower) ? (DQ.combatLvl() >= ((tm.boss || tm.mini).req || 0) ? `<button class="btn primary cx-go" data-do="act" data-a="fight" data-b="${tm.id}">Challenge</button>` : `<button class="btn cx-go" disabled>Combat ${(tm.boss || tm.mini).req}</button>`)
       : area ? `<button class="btn primary cx-go" data-do="huntarea" data-a="${area.id}">Explore ${esc(area.name)}</button>` : '';
-    return `<div class="ready-line cx-head tone-${tone || 'none'}"><div class="arena-ctl cx-title"${fighting ? ' hidden' : ''}>${tm ? `<b>${esc(nm)}${areaName ? `<span class="cx-area"> · ${esc(areaName)}</span>` : ''}</b><span class="lvchip">Lv ${tm.cl}</span>` : `<b>${nm}</b>`}</div>
+    return `<div class="ready-line cx-head tone-${tone || 'none'}"><div class="arena-ctl cx-title"${fighting ? ' hidden' : ''}>${tm ? `<b>${esc(nm)}${areaName ? `<span class="cx-area">, ${esc(areaName)}</span>` : ''}</b><span class="lvchip">Lv ${tm.cl}</span>` : `<b>${nm}</b>`}</div>
       <div class="cx-chips">${d ? `<span class="rl-i ${tone}" data-tip="text:${esc(d.label)}: ${esc(d.why || '')}" aria-label="${esc(d.label)}">${tone === 'ok' ? '✓' : '!'} ${ico('skull')} ${esc(d.label.replace(/ danger$/, ''))}</span>` : ''}${foodPill(heal, false)}<button class="rl-i ${worn < 4 ? 'warn' : 'ok'}" data-do="combatgear" data-tip="text:Equipment: view and change your equipped gear here" aria-label="Equipment ${worn} of ${slots.length} worn">${S().equip.weapon?DQ.itemIco(D.ITEMS[S().equip.weapon]):ico('bag')} ${worn}/${slots.length}</button></div>
       <div class="cx-tools">${tm ? `<button class="btn sm" data-do="guide" data-a="${tm.id}" aria-label="Guide">${ico('book')}<span class="cx-tl">Guide</span></button>` : ''}${dashHas(byKey('prep').from) ? `<button class="btn sm" data-do="combatmore" data-a="prep" aria-label="Details">${ico('info')}<span class="cx-tl">Details</span></button>` : ''}${dashHas(byKey('loot').from) ? `<button class="btn sm" data-do="combatmore" data-a="loot" aria-label="Loot">${ico('pouch')}<span class="cx-tl">Loot</span></button>` : ''}</div>${go}</div>`;
   };
   UI.updateCombatHeader=()=>{const el=document.querySelector('#view .ready-line');if(el)el.outerHTML=header();};
   /* Entry rules mirror startAct: level and current combat preparation, not a win prediction. */
+  /* the next boss in a few plain lines (owner, 22 Dec 2026): each thing once, in words a person would use */
+  const SHE = { morwenna: 1 };
   const bossEntry = b => {
     const level = DQ.combatLvl(), required = b.boss.req, prep = DQ.openingCombatNeed?.(), supply = DQ.fightSupplyNeed?.();
+    const [he, his, him] = SHE[b.id] ? ['She', 'Her', 'her'] : ['He', 'His', 'him'];
     const done = !!S().towns?.[b.town]?.boss, available = level >= required && !prep && !supply;
-    const status = available ? (done ? 'Can rematch' : 'Can challenge') : 'Locked';
-    const line = (ok, text) => `<span class="bf-check ${ok ? 'met' : 'unmet'}"><span aria-hidden="true">${ok ? '&#10003;' : '&#8226;'}</span><span>${esc(text)}</span></span>`;
-    const checks = line(level >= required, `Combat ${required} required · yours ${level}`) + (prep ? line(false, prep.title || prep.detail) : '') + (supply ? line(false, supply.reason) : '');
-    const types = DQ.weakKnown?.(b) ? DQ.weakOf(b) : { weak: [], resist: [] }, names = xs => xs.map(k => D.DTYPES[k]?.name || k).join(' / ');
-    const mine = DQ.myDtype?.(), weapon = b.id === 'hollowking' ? 'Weak spot changes each phase' : types.weak.includes(mine) ? 'Weapon matches weakness' : types.weak.length ? `Weak to ${names(types.weak)}` : 'No known weakness';
-    const heal = foodHeal(), target = Math.round(DQ.maxHp() * 2.5), food = `${DQ.fmt(heal)} / ${DQ.fmt(target)} healing advised${S().settings.autoEat ? '' : ' · auto-eat off'}`;
-    const sp = b.boss.special, special = sp ? `${sp.name}: every ${sp.every} attacks` : 'No regular special attack';
-    const t = D.TOWN[b.town], next = D.TOWNS[t.idx + 1], payoff = done ? 'Defeated · rematch for loot' : next ? (DQ.townUnlocked(next.id) ? `${next.name} road already open` : `Victory opens ${next.name}`) : 'Victory completes the final town boss';
-    const tip = `${weapon}. ${food}. ${special}. Preparation is advice, not an entry requirement. ${payoff}.`;
-    const advice = `<span class="bf-advice"><span class="bf-section-label">Preparation advice</span><span class="bf-prep-line">${ico('attack')}<span>${esc(weapon)}</span></span><span class="bf-prep-line">${ico('food')}<span>${esc(food)}</span></span><span class="bf-expanded bf-prep-line">${ico('clock')}<span>${esc(special)}</span></span></span>`;
-    return { available, html: `<span class="bf-main"><span class="bf-portrait" aria-hidden="true">${DQ.monSprite(b, 56)}</span><span class="bf-copy"><span class="bf-heading"><b>${esc(b.boss.short || b.name)}</b><span class="bf-status ${available ? 'met' : 'unmet'}">${status}</span></span><span class="bf-checklist">${checks}</span><span class="bf-expanded bf-boss-stats">Boss Lv ${b.cl} - ${b.hp} HP - max hit ${b.max}</span></span></span>${advice}<span class="bf-payoff">${ico('map')}<span>${esc(payoff)}</span></span><span class="bf-compact-note" data-tip="text:${esc(tip)}">Preparation and payoff in details</span><span class="bf-detail">View boss details${done ? ' - defeated' : ''}</span>` };
+    const line = (ok, text) => `<span class="bf-check ${ok ? 'met' : 'unmet'}"><span>${esc(text)}</span></span>`;
+    const checks = (level < required ? line(false, `Needs combat ${required}. You’re ${level}.`) : done ? line(true, `You’ve beaten ${him} before.`) : available ? line(true, `You can take ${him} on now.`) : '') + (prep ? line(false, prep.title || prep.detail) : '') + (supply ? line(false, supply.reason) : '');
+    const types = DQ.weakKnown?.(b) ? DQ.weakOf(b) : { weak: [], resist: [] }, names = xs => xs.map(k => (D.DTYPES[k]?.name || k).toLowerCase()).join(' or ');
+    const mine = DQ.myDtype?.(), weapon = b.id === 'hollowking' ? 'His weak spot changes as he gets hurt' : types.weak.includes(mine) ? `Your weapon hits ${his.toLowerCase()} weak spot` : types.weak.length ? `Weak to ${names(types.weak)}` : 'No weak spot you know of';
+    const heal = foodHeal(), target = Math.round(DQ.maxHp() * 2.5), food = (heal >= target * 2 ? 'You have more than enough food' : heal >= target ? 'You have enough food' : heal > 0 ? `Your food heals ${DQ.fmt(heal)}. Bring about ${DQ.fmt(target)}.` : `No food packed. Bring enough to heal ${DQ.fmt(target)}.`) + (S().settings.autoEat ? '' : ' Auto-eat is off.');
+    const sp = b.boss.special, special = sp ? `${sp.name} every ${sp.every} attacks` : 'No special attack';
+    const t = D.TOWN[b.town], next = D.TOWNS[t.idx + 1], payoff = done || !next ? '' : DQ.townUnlocked(next.id) ? `The road to ${next.name} is already open` : `Beat ${him} to open the road to ${next.name}`;
+    const row = (ic, text, cls = '') => `<span class="bf-prep-line ${cls}">${ico(ic)}<span>${esc(text)}</span></span>`;
+    const advice = `<span class="bf-advice">${row('attack', weapon)}${row('food', food)}${row('clock', special, 'bf-expanded')}</span>`;
+    return { available, html: `<span class="bf-main"><span class="bf-portrait" aria-hidden="true">${DQ.monSprite(b, 56)}</span><span class="bf-copy"><span class="bf-heading"><b>${esc(b.boss.short || b.name)}</b></span><span class="bf-checklist">${checks}</span><span class="bf-expanded bf-boss-stats">Level ${b.cl}, ${b.hp} health, hits for up to ${b.max}</span></span></span>${advice}${payoff ? `<span class="bf-payoff">${ico('map')}<span>${esc(payoff)}</span></span>` : ''}<span class="bf-compact-note" data-tip="text:${esc(`${weapon}. ${food.replace(/\.$/, '')}. ${special}.${payoff ? ` ${payoff}.` : ''}`)}">${esc(heal < target ? food : weapon)}</span><span class="bf-detail">${available ? done ? `Fight ${him} again` : `Fight ${him}` : `Look ${him} up`}</span>` };
   };
   UI.B.bossentry = (el, id) => { const b = D.MON[id]; if (!b?.boss) return; const state = bossEntry(b); if (el._bossEntry !== state.html) { el.innerHTML = state.html; el._bossEntry = state.html; } };
   const bossBtn = withMinis => { const b = bossOf(), p = byKey('boss'); if (!b || !dashHas(p.from)) return '';
@@ -120,9 +122,9 @@
     /* a slotted ability says when it acts (4 Dec 2026): "Every 4th attack", "Specials" */
     const why = a => DQ.ability(a.id) ? ((DQ.trigShort && DQ.trigShort(a.id)) || (a.text.includes(': ') ? a.text.split(': ')[0] : 'In use')) : a.needShield && !S().equip.shield ? 'Needs a shield' : a.style ? `${DQ.cap(a.style)} only` : 'Idle';
     /* the tooltip says the ability once: its line, then when it acts only where the line does not already say so */
-    const tileTip = a => { const w = why(a), said = a.text.startsWith(w) || (/special/i.test(w) && /special/i.test(a.text)); return `${a.name}: ${a.text}${said ? '' : ` · ${DQ.ability(a.id) ? 'When: ' : ''}${w}`}`; };
+    const tileTip = a => { const w = why(a), said = a.text.startsWith(w) || (/special/i.test(w) && /special/i.test(a.text)); return `${a.name}: ${a.text}${said ? '' : `. ${DQ.ability(a.id) ? 'When: ' : ''}${w}`}`; };
     const slotHtml = Array.from({ length: slots }, (_, i) => { const a = D.ABIL.find(x => x.id === on[i]);
-      return a ? `<button class="ab-tile on ${DQ.ability(a.id) ? '' : 'idle'}" data-do="abil" data-a="${a.id}" aria-pressed="true" data-tip="text:${esc(tileTip(a))} · click to remove">${ico(a.ic)}<b>${esc(a.name)}</b><small>${esc(why(a))}</small></button>`
+      return a ? `<button class="ab-tile on ${DQ.ability(a.id) ? '' : 'idle'}" data-do="abil" data-a="${a.id}" aria-pressed="true" data-tip="text:${esc(tileTip(a))}. Click to remove">${ico(a.ic)}<b>${esc(a.name)}</b><small>${esc(why(a))}</small></button>`
         : `<button class="ab-tile empty" data-do="combatmore" data-a="abilities" aria-label="Choose ability for slot ${i+1}" data-tip="text:${spare.length ? 'Choose an ability' : 'Slot ' + (i + 1)}">${ico('star')}<b>Empty</b><small>${spare.length ? 'Choose an ability' : 'Slot ' + (i + 1)}</small></button>`; }).join('');
     /* no slot filled: one short line in place of a row of empty tiles (visual sweep, 7 Dec 2026) */
     /* the next slot's level lives in the heading's tooltip (Keep it short, 6 Dec 2026) */

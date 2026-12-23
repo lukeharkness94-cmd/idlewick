@@ -88,7 +88,7 @@ Q.KIND_EXT.hunt = {
     /* the first hunt with this lure on this animal tells you whether it likes it (after the roll, never before) */
     const reveal = !!lure && Q.lureKnown(a.id, lure) === undefined && !Q.forecasting;
     if (reveal) (h.lures[a.id] = h.lures[a.id] || {})[lure] = liked ? 1 : 0;
-    const stopIfOut = () => { const need = Q.huntKitNeed(a.id); if (need && Q.act === a) Q.stopAct(false, need === 'Needs a lure' ? 'Out of lures. Cook more in Cooking → Lures to keep hunting.' : `${need} to keep hunting.`); };
+    const stopIfOut = () => { const need = Q.huntKitNeed(a.id); if (need && Q.act === a) Q.stopAct(false, need === 'Needs a lure' ? 'Out of lures. Cook more under Lures in Cooking to keep hunting.' : `${need} to keep hunting.`); };
     Q.addXp('hunting', Q.huntXp(a.id, caught));
     /* which step decided it: a lure it ignores is usually why */
     const failAt = caught ? -1 : (!liked && Math.random() < .6) ? 1 : (r => r < .5 ? 0 : 2)(Math.random());
@@ -192,12 +192,12 @@ UI.huntTierTabs = (cur, action, level) => `<nav class="hunt-tiers btnrow" role="
 const lureOpen = l => Q.itemDiscovered(l) || (D.RECIPES['cook_' + l] && (!Q.recipeDiscovered || Q.recipeDiscovered(D.RECIPES['cook_' + l])));
 /* the lure row: one button per lure with how many you hold and what it does to this animal */
 const lureRow = id => { const m = animal(id), lay = Q.huntLure(id), sel = H().lureSel[id], o = Q.huntOdds(id), shown = LURES().filter(lureOpen), hidden = LURES().length - shown.length;
-  const btn = l => { const it = D.ITEMS[l], n = Q.have(l), k = Q.lureKnown(id, l), mark = k === true ? '♥' : k === false ? '✗' : '?', say = k === true ? `likes it · ${Math.round(o.liked * 100)}%` : k === false ? `ignores it · ${Math.round(o.other * 100)}%` : 'not tried on it yet';
-    return `<button type="button" class="btn sm hunt-lure ${l === lay ? 'on' : ''} ${n ? 'ok' : 'miss'} lk-${k === true ? 'yes' : k === false ? 'no' : 'unk'}" data-do="huntlure" data-a="${id}|${l}" aria-pressed="${l === sel}" data-tip="text:${esc(it.name)} · ${n} held · ${say}${l === sel ? ' · chosen (press again to let the game choose)' : ''}" aria-label="${esc(it.name)}: ${n} held, ${say}">${Q.itemIco(it)}<span class="hl-name">${esc(it.name)}</span><b class="mono" data-b="count:${l}">${n}</b><i aria-hidden="true">${mark}</i></button>`; };
+  const btn = l => { const it = D.ITEMS[l], n = Q.have(l), k = Q.lureKnown(id, l), mark = k === true ? '♥' : k === false ? '✗' : '?', say = k === true ? `likes it, ${Math.round(o.liked * 100)}%` : k === false ? `ignores it, ${Math.round(o.other * 100)}%` : 'not tried on it yet';
+    return `<button type="button" class="btn sm hunt-lure ${l === lay ? 'on' : ''} ${n ? 'ok' : 'miss'} lk-${k === true ? 'yes' : k === false ? 'no' : 'unk'}" data-do="huntlure" data-a="${id}|${l}" aria-pressed="${l === sel}" data-tip="text:${esc(it.name)}, ${n} held, ${say}${l === sel ? ', chosen (press again to let the game choose)' : ''}" aria-label="${esc(it.name)}: ${n} held, ${say}">${Q.itemIco(it)}<span class="hl-name">${esc(it.name)}</span><b class="mono" data-b="count:${l}">${n}</b><i aria-hidden="true">${mark}</i></button>`; };
   const make = !lay ? `<button type="button" class="btn sm" data-do="huntkit" data-a="${(sel && D.ITEMS[sel] ? sel : shown[0]) || 'grain_mash'}">${UI.activityIcon ? UI.activityIcon('cooking') : ''}Cook lures</button>` : '';
   const known = lay && Q.lureKnown(id, lay);
   const outcome = !lay ? '' : known === undefined
-    ? `Try it · ${Math.round(o.other * 100)}–${Math.round(o.liked * 100)}% catch chance`
+    ? `Try it, ${Math.round(o.other * 100)}–${Math.round(o.liked * 100)}% catch chance`
     : `${Math.round(Q.huntCatch(id, lay) * 100)}% catch chance`;
   return `<div class="hunt-lures"><span class="k">Lure</span><div class="hunt-lure-row">${shown.map(btn).join('')}</div>${make}<small class="dim">${[outcome, lay && sel ? 'Stops when this lure runs out' : '', hidden ? `${hidden} more to find in Cooking` : ''].filter(Boolean).join('. ')}</small></div>`; };
 const oddsLine = id => { const lay = Q.huntLure(id), k = lay ? Q.lureKnown(id, lay) : false, o = Q.huntOdds(id);
@@ -209,23 +209,23 @@ const groundPage = () => {
   const choices = Q.groundTier(UI.huntTier).map(m => { const id = m.id, known = (S().beast.kills[id] || 0) > 0, wanted = Q.questWantsAnimal(id), open = L >= m.hl || wanted, need = open ? Q.huntKitNeed(id) : '', lay = Q.huntLure(id), fav = Q.huntFavourite(id), k = lay ? Q.lureKnown(id, lay) : false, pct = Math.round(Q.huntCatch(id, lay) * 100);
     const drops = (m.drops || []).map(d => d[0]).filter((x, i, a) => D.ITEMS[x] && a.indexOf(x) === i && Q.itemDiscovered(x));
     const why = !open ? `Needs Hunting ${m.hl}` : need;
-    const state = !open ? 'Locked' : need ? (need === 'Needs a lure' ? 'No lure' : need.replace(/^Needs /, 'No ')) : k === undefined ? 'Try this lure' : fav && lay === fav ? `${pct}% · liked lure` : `${pct}% catch`;
+    const state = !open ? 'Locked' : need ? (need === 'Needs a lure' ? 'No lure' : need.replace(/^Needs /, 'No ')) : k === undefined ? 'Try this lure' : fav && lay === fav ? `${pct}%, liked lure` : `${pct}% catch`;
     /* an animal you have not caught yet stays ??? (UI rules: unmet creatures are never named) */
     return { id, name: known ? m.name : '???', artKind: 'creature', artId: id, yieldId: null, locked: !open, revealed: false, blocked: !open || !!need, reason: why, short: !open ? 'Lv ' + m.hl : '',
-      caption: `Lv ${m.hl}${wanted ? ' · Quest' : ''}${fav && known ? ` · <span class="hunt-fav" data-tip="text:Likes ${esc(D.ITEMS[fav].name.toLowerCase())}">${Q.itemIco(D.ITEMS[fav])}</span>` : ''}`, stateText: state,
+      caption: `Level ${m.hl}${wanted ? ', quest' : ''}${fav && known ? `, <span class="hunt-fav" data-tip="text:Likes ${esc(D.ITEMS[fav].name.toLowerCase())}">${Q.itemIco(D.ITEMS[fav])}</span>` : ''}`, stateText: state,
       preparation: open ? lureRow(id) : '',
-      info: `<div class="hunt-steps">${D.HUNT_STEPS.map(s => `<span>${ico(s[2])}${s[0]}</span>`).join('<i aria-hidden="true">→</i>')}</div><p class="dim" data-tip="text:${open ? esc(oddsLine(id)) : ''}">${Q.huntXpShown(id, true)} XP a catch · ${Q.huntXpShown(id, false)} if it gets away</p>${known && Q.huntLureLine(id) ? `<p class="hunt-lure-known">${ico('paw')} ${esc(Q.huntLureLine(id))}</p>` : ''}${drops.length ? `<div class="hunt-drops"><span class="k">Drops</span>${drops.map(x => `<span class="cw-drop" data-tip="item:${x}">${Q.itemIco(D.ITEMS[x])}</span>`).join('')}</div>` : ''}` }; });
+      info: `<div class="hunt-steps">${D.HUNT_STEPS.map(s => `<span>${ico(s[2])}${s[0]}</span>`).join('<i aria-hidden="true">→</i>')}</div><p class="dim" data-tip="text:${open ? esc(oddsLine(id)) : ''}">${Q.huntXpShown(id, true)} XP a catch, ${Q.huntXpShown(id, false)} if it gets away</p>${known && Q.huntLureLine(id) ? `<p class="hunt-lure-known">${ico('paw')} ${esc(Q.huntLureLine(id))}</p>` : ''}${drops.length ? `<div class="hunt-drops"><span class="k">Drops</span>${drops.map(x => `<span class="cw-drop" data-tip="item:${x}">${Q.itemIco(D.ITEMS[x])}</span>`).join('')}</div>` : ''}` }; });
   if (!choices.length) return ttabs + UI.emptyState('lens', 'Not a hoofprint.', `No ${esc(T.name.toLowerCase())} animals here.`);
   /* left to right (owner, 8 Dec 2026: "redo hunting like this", Melvor's flow): the tiers, then that tier's animals,
      then the one you picked, then the hunt itself, which only appears while it runs */
   const sel = UI.taskChoice.hunting && animal(UI.taskChoice.hunting), pm = sel && sel.tier === UI.huntTier ? sel : Q.groundTier(UI.huntTier).find(m => L >= m.hl) || Q.groundTier(UI.huntTier)[0];
   const known = pm && (S().beast.kills[pm.id] || 0) > 0, pOpen = pm && (L >= pm.hl || Q.questWantsAnimal(pm.id));
   const portrait = pm ? `<div class="lr-portrait big ${pOpen ? '' : 'blackout'}" aria-hidden="true">${Q.monSprite(pm, 128, '')}</div>` : '';
-  return UI.taskPanel('hunting', `Hunting ground · ${T.name}`, 'hunt', choices, 'Hunt')
+  return UI.taskPanel('hunting', `Hunting ground: ${T.name}`, 'hunt', choices, 'Hunt')
     .replace(`>${D.TOWN[S().town].name}</small>`, `>Hunting ${T.lo}–${T.hi}</small>`)
     .replace('<div class="activity-workspace task-panel">', `<div class="activity-workspace task-panel lr-flow">${groundsNav(L)}`)
     .replace('<div class="activity-caption">', `<div class="activity-caption">${portrait}`)
-    .replace('<h2>Choose your quarry</h2>', `<h2>${esc(T.name)}</h2><small class="mono">Lv ${T.lo}–${T.hi}</small>`);
+    .replace('<h2>Choose your quarry</h2>', `<h2>${esc(T.name)}</h2><small class="mono">Level ${T.lo}–${T.hi}</small>`);
 };
 /* the first column: the five tiers, each with how many of its animals you have caught */
 const groundsNav = L => `<nav class="hunt-tiers lr-cats panel" role="tablist" aria-label="Tiers"><div class="phead"><h2>Grounds</h2></div>${D.HUNT_TIERS.map((t, i) => {
@@ -233,7 +233,7 @@ const groundsNav = L => `<nav class="hunt-tiers lr-cats panel" role="tablist" ar
   const here = Q.act && Q.act.kind === 'hunt' && ms.some(m => m.id === Q.act.id), quest = ms.some(m => Q.questWantsAnimal(m.id));
   return `<button type="button" class="lr-cat ${on ? 'on' : ''} ${open ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="hunttier" data-a="${i}"${open ? '' : ` data-tip="text:Opens at Hunting ${t.lo}"`}>
     <span class="lr-c-name">${open ? '' : ico('lock')}${esc(t.name)}${here ? '<i class="lr-dot" aria-label="Hunting here"></i>' : ''}${quest ? `<span class="lr-quest" aria-label="A quest wants an animal here">${ico('quest')}</span>` : ''}</span>
-    <small class="mono">Lv ${t.lo}–${t.hi}</small><small class="lr-c-count" data-tip="text:${caught} of ${ms.length} caught">${caught}/${ms.length}</small><span class="bar"><i style="width:${ms.length ? Math.round(caught / ms.length * 100) : 0}%"></i></span></button>`; }).join('')}</nav>`;
+    <small class="mono">Level ${t.lo}–${t.hi}</small><small class="lr-c-count" data-tip="text:${caught} of ${ms.length} caught">${caught}/${ms.length}</small><span class="bar"><i style="width:${ms.length ? Math.round(caught / ms.length * 100) : 0}%"></i></span></button>`; }).join('')}</nav>`;
 UI.V.hunting = () => {
   if (!Q.skillUnlocked('hunting')) return UI.lockedPage('hunting');
   if (UI.huntMode === 'field') { const h = field0(); return h.replace(/<nav class="hunt-mode-tabs[\s\S]*?<\/nav>/, tabs()); }
@@ -247,7 +247,7 @@ Q.on('ui', () => { if (UI.view !== 'hunting' || !Q.act || Q.act.kind !== 'hunt')
   let t = sc.querySelector('.hunt-steptag'); if (!t) { sc.insertAdjacentHTML('beforeend', '<span class="hunt-steptag" role="status"></span>'); t = sc.querySelector('.hunt-steptag'); }
   const s = Q.huntStep(); if (s && t.dataset.s !== s[0]) { t.dataset.s = s[0]; t.innerHTML = `${ico(s[2])}${s[0]}`; sc.dataset.step = D.HUNT_STEPS.indexOf(s); } });
 Q.on('huntescape', () => { const sc = document.querySelector('#view .activity-scene.hunt'); if (sc && Q.floatAt) Q.floatAt(sc, 'It got away!', '#d9a066'); });
-Q.on('huntcatch', (m, out) => { const sc = document.querySelector('#view .activity-scene.hunt'); if (sc && Q.floatAt) Q.floatAt(sc, out.length ? out.slice(0, 2).map(o => `+${o.n} ${D.ITEMS[o.id].name}`).join(' · ') : 'Caught!', '#f3d58a'); });
+Q.on('huntcatch', (m, out) => { const sc = document.querySelector('#view .activity-scene.hunt'); if (sc && Q.floatAt) Q.floatAt(sc, out.length ? out.slice(0, 2).map(o => `+${o.n} ${D.ITEMS[o.id].name}`).join(', ') : 'Caught!', '#f3d58a'); });
 /* a lure verdict redraws the card and the lure row, so the heart or cross appears at once */
 Q.on('huntlure', res => { const sc = document.querySelector('#view .activity-scene.hunt'); if (sc && Q.floatAt) Q.floatAt(sc, res.liked ? 'It likes this lure!' : 'It ignored the lure', res.liked ? '#9be07a' : '#d9a066'); if (UI.view === 'hunting') setTimeout(() => UI.render(false), 1700); });
 

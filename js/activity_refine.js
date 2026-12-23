@@ -1,5 +1,5 @@
 /* Activity lists, refined with the Project Tracker (owner, 14 Dec 2026). On every activity page with a list of choices:
-   a search row above the cards (Search this list, an Unlocked switch and, where the list has tips, a tips button), and
+   a search row above the cards (Search this list and an Unlocked switch), and
    above the Uses list a progress card (the skill, its level, Perks, XP to the next level and the percentage). Filters
    are per page and live only in UI.tab; a search never matches a locked card's name (locked cards are ??? anyway); an
    empty result says so with a way to clear it. The filters hide cards in place, so typing never redraws the page or
@@ -11,17 +11,14 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const key = (k, page = UI.view) => `rw${k}:${page}`;
 const query = () => (UI.tab[key('q')] || '').trim().toLowerCase();
 const unlockedOnly = () => !!UI.tab[key('u')];
-const tipsShown = () => S().settings.listTips !== false;
-const tipUrl = () => (A && (A.iconUrlAt ? A.iconUrlAt('info', 2) : A.iconUrl('info'))) || '';
 
-/* ---------- Search, Unlocked and tips ---------- */
+/* ---------- Search and Unlocked ---------- */
 const listOf = () => $('#view .lr-flow .activity-choices');
-const tipsOf = list => $$(':scope > .depth.in-list', list);
 /* the box names what it searches (desktop polish Pass 2, 18 Dec 2026: "Search fish", "Search ore"), short enough for a
    laptop's narrow column; recipe pages search recipes */
 const NOUN = { fishing: 'fish', mining: 'ore', woodcutting: 'trees', thieving: 'targets', hunting: 'animals', exploration: 'surveys', sailing: 'voyages', athletics: 'courses', research: 'studies', beastmastery: 'beasts' };
 const searchLabel = () => `Search ${NOUN[UI.view] || 'recipes'}`;
-const searchHtml = list => `<div class="rw-search" role="search"><input type="search" placeholder="${searchLabel()}" style="--rw-min:${(searchLabel().length * 0.52 + 2.4).toFixed(1)}em" aria-label="${searchLabel()}" autocomplete="off" spellcheck="false" value="${esc(UI.tab[key('q')] || '')}"><span class="rw-acts"><button type="button" class="rw-btn rw-filter" data-do="rwunlocked" aria-pressed="${unlockedOnly()}">Unlocked</button>${tipsOf(list).length ? `<button type="button" class="rw-btn rw-tip" data-do="rwtips" aria-pressed="${tipsShown()}" aria-label="Tips" data-tip="text:${tipsShown() ? 'Hide tips' : 'Show tips'}"><img alt="" class="rw-pix" src="${tipUrl()}" style="width:23px;height:23px" draggable="false"></button>` : ''}</span></div>`;
+const searchHtml = () => `<div class="rw-search" role="search"><input type="search" placeholder="${searchLabel()}" style="--rw-min:${(searchLabel().length * 0.52 + 2.4).toFixed(1)}em" aria-label="${searchLabel()}" autocomplete="off" spellcheck="false" value="${esc(UI.tab[key('q')] || '')}"><span class="rw-acts"><button type="button" class="rw-btn rw-filter" data-do="rwunlocked" aria-pressed="${unlockedOnly()}">Unlocked</button></span></div>`;
 const applyFilter = () => {
   const list = listOf(); if (!list) return; const grid = $('.illustrated-choices', list); if (!grid) return;
   const q = query(), unl = unlockedOnly(); let shown = 0;
@@ -32,7 +29,6 @@ const applyFilter = () => {
     if (!hide) shown++;
   }
   for (const more of $$(':scope > .locked-more', grid)) more.classList.toggle('rw-hide', unl || !!q);
-  for (const t of tipsOf(list)) t.classList.toggle('rw-hide', !tipsShown());
   let empty = $(':scope > .rw-empty', grid);
   if (!shown && (q || unl)) { if (!empty) { empty = document.createElement('p'); empty.className = 'rw-empty'; grid.append(empty); }
     const text = `Nothing here matches${q ? ` “${esc(q)}”` : ''}.`; if (empty.dataset.t !== text) { empty.dataset.t = text; empty.innerHTML = `${text} <button type="button" class="rw-btn" data-do="rwclear">Clear filters</button>`; } }
@@ -42,10 +38,9 @@ const addSearch = () => {
   const list = listOf(); if (!list || $('.rw-search', list)) return applyFilter();
   const grid = $(':scope > .illustrated-choices', list); if (!grid) return;
   if (grid.classList.contains('ranch-list')) return; /* a beast's care is two to four cards: nothing to search (owner, 22 Dec 2026) */
-  grid.insertAdjacentHTML('beforebegin', searchHtml(list)); applyFilter();
+  grid.insertAdjacentHTML('beforebegin', searchHtml()); applyFilter();
 };
 UI.DO.rwunlocked = (a, b, el) => { UI.tab[key('u')] = !unlockedOnly(); if (el) el.setAttribute('aria-pressed', String(unlockedOnly())); applyFilter(); };
-UI.DO.rwtips = (a, b, el) => { S().settings.listTips = !tipsShown(); if (el) { el.setAttribute('aria-pressed', String(tipsShown())); el.dataset.tip = 'text:' + (tipsShown() ? 'Hide tips' : 'Show tips'); } applyFilter(); };
 UI.DO.rwclear = () => { UI.tab[key('q')] = ''; UI.tab[key('u')] = false; const list = listOf(), input = list && $('.rw-search input', list), f = list && $('.rw-filter', list);
   if (input) input.value = ''; if (f) f.setAttribute('aria-pressed', 'false'); applyFilter(); if (input) input.focus({ preventScroll: true }); };
 document.addEventListener('input', e => { if (!e.target.matches || !e.target.matches('.rw-search input')) return; UI.tab[key('q')] = e.target.value; applyFilter(); });
@@ -53,7 +48,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.m
 
 /* ---------- The progress card above Uses ---------- */
 const skillOfPage = () => { const hero = $('#view .skillhero[id$="-progress"]'); const sk = hero && hero.id.replace(/-progress$/, ''); return sk && D.SK[sk] ? sk : null; };
-const progressHtml = sk => `<section class="rw-progress" aria-label="${esc(D.SK[sk].name)} progress"><div class="rw-skillname">${A && A.emblemUrl && A.emblemUrl(sk) ? `<img alt="" class="rw-pix" src="${A.emblemUrl(sk)}" style="width:40px;height:40px" draggable="false">` : Q.ico(sk)}<strong>${esc(D.SK[sk].name)} <b data-b="rwlv:${sk}"></b></strong><button type="button" class="rw-btn" data-do="perktrack" data-a="${sk}">Perks ›</button></div><div class="rw-track"><i data-b="xpbar:${sk}"></i></div><div class="rw-xptxt"><span data-b="rwxp:${sk}"></span><span data-b="rwpct:${sk}"></span></div><small class="rw-perkline" data-b="rwperk:${sk}"></small></section>`;
+const progressHtml = sk => `<section class="rw-progress" aria-label="${esc(D.SK[sk].name)} progress"><div class="rw-skillname">${A && A.emblemUrl && A.emblemUrl(sk) ? `<img alt="" class="rw-pix" src="${A.emblemUrl(sk)}" style="width:40px;height:40px" draggable="false">` : Q.ico(sk)}<strong>${esc(D.SK[sk].name)} <b data-b="rwlv:${sk}"></b></strong><button type="button" class="rw-btn" data-do="perktrack" data-a="${sk}">Perks</button></div><div class="rw-track"><i data-b="xpbar:${sk}"></i></div><div class="rw-xptxt"><span data-b="rwxp:${sk}"></span><span data-b="rwpct:${sk}"></span></div><small class="rw-perkline" data-b="rwperk:${sk}"></small></section>`;
 const addProgress = () => {
   const sk = skillOfPage(), under = $('#view .lr-flow .activity-stage > .activity-under'); if (!sk || !under) return;
   if (!$('.rw-progress', under)) under.insertAdjacentHTML('afterbegin', progressHtml(sk));
@@ -61,7 +56,7 @@ const addProgress = () => {
 };
 const maxed = sk => Q.lvl(sk) >= 99;
 UI.B.rwlv = (e, sk) => { const t = 'Lv ' + Q.lvl(sk); if (e.textContent !== t) e.textContent = t; };
-UI.B.rwxp = (e, sk) => { const l = Q.lvl(sk), t = maxed(sk) ? `Level ${l} · maxed` : `${fmt(D.XPF[l + 1] - S().xp[sk])} XP to level ${l + 1}`; if (e.textContent !== t) e.textContent = t; };
+UI.B.rwxp = (e, sk) => { const l = Q.lvl(sk), t = maxed(sk) ? `Level ${l}, maxed` : `${fmt(D.XPF[l + 1] - S().xp[sk])} XP to level ${l + 1}`; if (e.textContent !== t) e.textContent = t; };
 /* one running perk line (owner, 19 Dec 2026, polish sweep): small perks are not announced one by one; the skill says
    what they add up to now */
 UI.perkLine = sk => { const fx = { ...(Q.skillPerkFx ? Q.skillPerkFx(sk) : {}) }, sp = Q.perkSpeed ? Q.perkSpeed(sk) : 0;
@@ -103,6 +98,6 @@ UI.recipeAct = (sk, r) => { if (sk !== 'cooking' && sk !== 'farming' || !r || !r
   const outs = Object.keys(r.out || {}).filter(id => D.ITEMS[id]).map(id => lc(D.ITEMS[id].name)), inName = lc(D.ITEMS[inId].name);
   const first = Object.keys(r.out || {})[0], next = first && (D.RLIST[sk] || []).find(x => x !== r && x.verb && mainIn(x) === first && Q.recipeDiscovered && Q.recipeDiscovered(x));
   const lead = `${v} ${inName}${outs.length ? ` into ${outs.join(' and ')}` : ''}.${next && sk === 'farming' ? ` ${next.verb} ${outs.length > 1 ? 'the ' + outs[0] : 'them'} next.` : ''}`;
-  return { act: `${v} ${inName}`, lead }; };
+  return { act: `${v} ${inName}`, lead: outs.length === 1 && inName === 'raw ' + outs[0] && !next ? '' : lead }; };
 const upd0 = UI.upd; UI.upd = (...a) => { const r = upd0(...a); if ($('#view .rw-search')) applyFilter(); return r; };
 })();

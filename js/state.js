@@ -407,7 +407,7 @@ DQ.reqLabel = r => { const [k, a] = r.stat.includes(':') ? r.stat.split(':') : [
   return k === 'hero' ? `Hero level ${r.need}` : k === 'combat' ? `Combat level ${r.need}` : k === 'skill' ? `${D.SK[a] ? D.SK[a].name : DQ.cap(a)} level ${r.need}` : k === 'tool' ? `Own a ${({ mining: 'pickaxe', fishing: 'fishing rod', woodcutting: 'axe', thieving: 'pair of thief gloves', farming: 'hoe' })[a] || 'tool'} (kept)` : k === 'own' ? `Hold ${r.need} ${I ? (DQ.countName ? DQ.countName(r.need, I.name.toLowerCase()) : I.name.toLowerCase()) : a} (kept)` : k === 'use' ? `${r.need} ${I ? I.name.toLowerCase() : a} (used when you learn it)` : k === 'visit' ? `Visit ${D.TOWN[a] ? D.TOWN[a].name : a}` : k === 'beasts' ? `Different creatures studied` : `${DQ.cap ? DQ.cap(actionNames[r.stat] || r.stat) : (actionNames[r.stat] || r.stat)}`; };
 DQ.unlockHow = sk => { const s=D.SK[sk]; if(s.actionReq)return DQ.actionProgress(sk).map(r=>`${DQ.reqLabel(r)} (${r.kind === 'level' ? `now ${r.have}` : `${Math.min(r.have,r.need)}/${r.need}`})`).join(', '); if (s.quest) {
   const quest = D.QM[s.quest];
-  const goals = quest?.obj?.map(o => o.label).filter(Boolean).join(' · ');
+  const goals = quest?.obj?.map(o => o.label).filter(Boolean).join(', ');
   return `Complete “${quest?.name || s.questName}”${goals ? ': ' + goals : ''}`;
 } return `Reach Hero level ${s.unlock}`; };
 DQ.maxHp = () => DQ.lvl('hitpoints');

@@ -115,7 +115,7 @@ const assert = require('node:assert/strict');
     assert.ok(r.tab, 'a Tailor category in the shop'); assert.deepEqual(r.firstTown, ['none,straw', 'none,smock', 'none,homespun'], 'a new hero sees only Willowbrook’s');
     assert.equal(r.threeTowns, 'none,souwester,straw,flatcap', 'this town’s first, then the reached towns’, in map order'); assert.ok(r.unseen, 'a town not reached keeps its stock to itself');
     assert.ok(r.namesTown, 'another town’s piece names its tailor'); assert.ok(r.noSelect, 'no native dropdowns');
-    assert.ok(r.previewSame, 'picking a card changes nothing'); assert.ok(r.mirror, 'the mirror tries it on'); assert.match(r.label, /^Buy and wear · ?550$/); assert.equal(r.labelElsewhere, 'Sold in Willowbrook');
+    assert.ok(r.previewSame, 'picking a card changes nothing'); assert.ok(r.mirror, 'the mirror tries it on'); assert.match(r.label, /^Buy and wear for ?550$/); assert.equal(r.labelElsewhere, 'Sold in Willowbrook');
     assert.equal(r.forecast, false); assert.equal(r.failBuy, false); assert.ok(r.failSame, 'a failed save spends nothing');
     assert.equal(r.elsewhere, 'Sold in Willowbrook.'); assert.match(r.short, /more coins/); assert.equal(r.wrongKind, false);
     assert.equal(r.bought, 'souwester|2450|souwester', 'bought once and worn'); assert.equal(r.saved, 'souwester|souwester|2450', 'and saved'); assert.equal(r.again, '', 'owned pieces are free');

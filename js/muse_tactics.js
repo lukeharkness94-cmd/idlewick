@@ -25,7 +25,7 @@ Q.tacticalRetreat = () => {
   Q.stopAct(true, 'Guarded: you withdrew under half health with no food left. Bring food next time.');
   return true;
 };
-UI.DO.tactics = () => Q.modal({ title: 'Combat tactics', body: `<p>Choose how your fighter handles the next fight. These rules also apply while you are away.</p><p>Retreat floors · Careful 40% · Steady 25% · Push 15%. While away, your fighter also withdraws before any lethal hit.</p><div class="muse-choices">${Object.entries(PRESETS).map(([id, p]) => `<button class="btn muse-choice ${Q.combatTactic() === id ? 'on' : ''}" data-do="settactic" data-a="${id}"><b>${p.name}</b><span>${p.text}</span></button>`).join('')}</div>` });
+UI.DO.tactics = () => Q.modal({ title: 'Combat tactics', body: `<p>Choose how your fighter handles the next fight. These rules also apply while you are away.</p><p>Retreat floors: Careful 40%, Steady 25%, Push 15%. While away, your fighter also withdraws before any lethal hit.</p><div class="muse-choices">${Object.entries(PRESETS).map(([id, p]) => `<button class="btn muse-choice ${Q.combatTactic() === id ? 'on' : ''}" data-do="settactic" data-a="${id}"><b>${p.name}</b><span>${p.text}</span></button>`).join('')}</div>` });
 UI.DO.settactic = id => {
   if (!Object.hasOwn(PRESETS, id)) return;
   const previous = S().settings.combatTactic;
@@ -33,5 +33,5 @@ UI.DO.settactic = id => {
   if (!Q.save()) S().settings.combatTactic = previous;
   Q.closeModal(); UI.render(false);
 };
-UI.tacticsButton = () => `<button class="btn sm" data-do="tactics" aria-label="Choose combat tactics: ${PRESETS[Q.combatTactic()].name}" data-tip="text:Combat tactics · ${PRESETS[Q.combatTactic()].name}">${Q.ico('shield')}<span class="muse-tactic-label">${PRESETS[Q.combatTactic()].name}</span></button>`;
+UI.tacticsButton = () => `<button class="btn sm" data-do="tactics" aria-label="Choose combat tactics: ${PRESETS[Q.combatTactic()].name}" data-tip="text:Combat tactics: ${PRESETS[Q.combatTactic()].name}">${Q.ico('shield')}<span class="muse-tactic-label">${PRESETS[Q.combatTactic()].name}</span></button>`;
 })();

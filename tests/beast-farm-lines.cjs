@@ -9,10 +9,10 @@ const gone = [
   [/Keep it as a beast\./, 'say what happens'],
   [/Explore captures/, 'a button names its page'],
   [/'Feed, train and win fights together'/, 'drills, not training sessions'],
-  [/ burnt · \$\{fmt\(DQ\.have\('old_bone'\)\)\} bones/, 'words, not tokens'],
+  [/ burnt, \$\{fmt\(DQ\.have\('old_bone'\)\)\} bones/, 'words, not tokens'],
   [/makes \$\{pr\.name\.toLowerCase\(\)\} every/, 'words, not tokens'],
   [/toLowerCase\(\)\} - holds/, 'no dash as a separator'],
-  [/\$\{nm\} · 30 min`/, 'words, not tokens'],
+  [/\$\{nm\}, 30 min`/, 'words, not tokens'],
   [/tracks of a \$\{m\.name/, 'a or an'],
 ];
 for (const [re, why] of gone) assert.ok(!re.test(all), `${why}: ${re}`);

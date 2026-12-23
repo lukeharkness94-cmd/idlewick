@@ -6,7 +6,7 @@
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q;
 const meals = () => (Q.foods ? Q.foods() : []).reduce((n, f) => n + Q.have(f), 0);
-const LENGTHS = [[30, '30 minutes'], [60, '1 hour'], [120, '2 hours'], [240, 'Overnight · 4 hours']];
+const LENGTHS = [[30, '30 minutes'], [60, '1 hour'], [120, '2 hours'], [240, 'Overnight (4 hours)']];
 const span = min => !isFinite(min) ? 'all day' : min < 1 ? 'under a minute' : min < 90 ? `${Math.round(min)} min` : `${(min / 60).toFixed(min < 600 ? 1 : 0).replace(/\.0$/, '')} h`;
 Q.expeditionSpan = span;
 /* how fast the creature in front of you eats your food: a ten minute dry run with your own gear and an endless pack,

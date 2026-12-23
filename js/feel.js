@@ -13,7 +13,7 @@ DQ.equipItem = id => {
   if (r && r.ok) {
     const after = DQ.pstats(), def = (DQ.bonus().def || 0) - defBefore, hit = (after.max || 0) - (before.max || 0), parts = [];
     if (hit > 0) parts.push(`+${hit} max hit`); if (def > 0) parts.push(`+${def} defence`);
-    if (parts.length) setTimeout(() => { const at = $('.fig-img') || $('.eq') || $('#hud'); DQ.floatAt(at, parts.join(' · '), '#7ed69a'); }, 120);
+    if (parts.length) setTimeout(() => { const at = $('.fig-img') || $('.eq') || $('#hud'); DQ.floatAt(at, parts.join(', '), '#7ed69a'); }, 120);
   }
   return r;
 };

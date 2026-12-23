@@ -131,7 +131,7 @@ const SKETCHES = {
 const BOOT_WEAR = ['new', 'scuffed', 'worn', 'patched', 'worn through'];
 const bootWear = (reached, total = 8) => { const r = Math.max(0, Math.min(total, Math.floor(+reached || 0))); if (r <= 1) return 0; if (r >= total) return 4; return Math.max(1, Math.min(3, Math.floor(r / 2))); };
 const bootLabel = (reached, total = 8) => { const r = Math.max(1, Math.min(total, Math.floor(+reached || 0))), w = BOOT_WEAR[bootWear(r, total)];
-  return `Your boots · ${w} · ${r === 1 ? 'one town' : r + ' towns'} of ${total} walked to`; };
+  return `Your boots: ${w}, ${r === 1 ? 'one town' : r + ' towns'} of ${total} walked to`; };
 
 /* ---------- the goals already done: faded slips under today's note ----------
    chain: the main quests in order; states: { id: 'done' | ... }. The last few done, oldest first (the newest on top). */
@@ -143,8 +143,8 @@ const SLIPS_MAX = 3;
    slips: [{ id, name }], reached, total }. Returns the placed pieces in room px, each with its hotspot's label and
    action (slips have none: they sit under the note, which keeps the way to Quests). */
 const plan = ({ tools = [], pages = [], slips = [], reached = 1, total = 8 } = {}) => [].concat(
-  row('tools', tools.map(t => ({ key: 'tool:' + t.fam, id: t.id, fam: t.fam, name: t.name, label: `${t.name} · on the rack · open Tools`, act: ['go', 'tools'] }))),
-  row('pages', pages.map(p => ({ key: 'page:' + p.topic + '|' + p.key, kind: p.kind, sketch: sketchOf(p.kind), name: p.name, label: `Field guide: ${p.name} · every entry`, act: ['rememberguide', p.topic + '|' + p.key] }))),
+  row('tools', tools.map(t => ({ key: 'tool:' + t.fam, id: t.id, fam: t.fam, name: t.name, label: `${t.name}, on the rack, open Tools`, act: ['go', 'tools'] }))),
+  row('pages', pages.map(p => ({ key: 'page:' + p.topic + '|' + p.key, kind: p.kind, sketch: sketchOf(p.kind), name: p.name, label: `Field guide: ${p.name}, every entry`, act: ['rememberguide', p.topic + '|' + p.key] }))),
   row('slips', slips.map(s => ({ key: 'slip:' + s.id, id: s.id, name: s.name, noSpot: true, label: `Done: ${s.name}` }))),
   row('boots', [{ key: 'boots:' + bootWear(reached, total), wear: bootWear(reached, total), name: 'Your boots', label: bootLabel(reached, total), act: ['go', 'map'] }]));
 

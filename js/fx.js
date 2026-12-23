@@ -395,7 +395,7 @@ const notify = o => {
         if (recipe?.secret && !DQ.recipeUsable?.(recipe)) continue;
         const target = recipe || Object.values(DQ.data.NODE).find(n => n.skill === sk && n.lvl === level && bare(n.name) === bare(name));
         notify({ kind: 'unlock', key: 'feature:' + sk + ':' + level + ':' + name, levelReward: true, skill: sk, page: sd.page,
-          icon: sk, col: sd.col, name, title: name, ribbon: 'New in ' + sd.name, text: sd.name + ' · Level ' + level,
+          icon: sk, col: sd.col, name, title: name, ribbon: 'New in ' + sd.name, text: sd.name + ', level ' + level,
           action: { label: 'Open ' + sd.name, fn: () => target && DQ.ui.focusTask ?
             DQ.ui.focusTask(sd.page, target.id, recipe?.tab || null, sk) : DQ.go(sd.page) } });
         announced = true;

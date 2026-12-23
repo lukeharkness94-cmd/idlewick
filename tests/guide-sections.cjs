@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
       return { rail: [...document.querySelectorAll('#view .guide-index .gi em')].map(e => e.textContent), count: document.querySelector('#view .ga-count').textContent }; });
     assert.ok(fresh.rail.every(t => /^\d+\/\d+$/.test(t) && +t.split('/')[1] < 200), 'the rail counts things, not entries: ' + fresh.rail);
     /* the counts cover only what a hero can reach (owner, 19 Dec 2026): a fresh cook counts the few recipes open to them */
-    const fc = fresh.count.match(/of (\d+) met · \d+ of (\d+) entries/);
+    const fc = fresh.count.match(/of (\d+) met, \d+ of (\d+) entries/);
     assert.ok(fc && +fc[1] > 0 && +fc[1] < 15 && +fc[2] === +fc[1] * 5, 'a chapter shows both counts, for what is in reach: ' + fresh.count);
     const r = await p.evaluate(() => { const Q = DQ, D = Q.data, S = Q.S, SEC = Q.GUIDE_SECTIONS;
       for (const s of D.SKILLS) { S.unlocked[s.id] = true; S.xp[s.id] = D.XPF[60]; } for (const t of D.TOWNS) { S.towns[t.id] = S.towns[t.id] || {}; S.towns[t.id].visited = true; }
@@ -48,7 +48,7 @@ const { chromium } = require('playwright');
     assert.ok(c.chips.includes('All') && c.chips.includes('Willowbrook') && c.chips.includes('Hunting ground'), 'region chips: ' + c.chips);
     assert.ok(c.after > c.before, 'a still-to-discover row opens');
     assert.ok(c.wb.length && c.wbAll, 'a region chip narrows to its creatures');
-    assert.match(c.line, /^Willowbrook · \d+ of \d+ met · \d+ of \d+ entries/, 'and counts that region: ' + c.line);
+    assert.match(c.line, /^Willowbrook, \d+ of \d+ met, \d+ of \d+ entries/, 'and counts that region: ' + c.line);
     assert.ok(c.clear && c.cleared, 'Clear resets the chapter in one click');
     assert.deepEqual(c.goblin, ['goblin'], 'search finds the goblin you have met and nothing unmet');
     assert.ok(!c.leak, 'search never matches a name you have not met');

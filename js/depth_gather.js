@@ -75,9 +75,9 @@ DQ.depthGradeBonus = () => Math.min(D.DEPTH_GRADE_PTS.cap, gradePts) / 100;
       const left = z.grade[id]; left.prize -= p; left.fine -= f; } }
   const ok = t0(id, n); return ok; }; }
 /* the item's tooltip and a recipe's ingredient tile show the graded count */
-if (DQ.tips && DQ.tips.item) { const tip0 = DQ.tips.item; DQ.tips.item = id => { const h = tip0(id), t = h && S() ? DQ.depthGradeText(id) : ''; return t ? h + `<div class="dp-gline">${ico('star')}${fmt(DQ.have(id))} · ${esc(t)}<small>Used first in eligible recipes. Fine adds ${D.DEPTH_GRADE_PTS.fine} points and prize adds ${D.DEPTH_GRADE_PTS.prize} to the masterwork chance, up to ${D.DEPTH_GRADE_PTS.cap} points.</small></div>` : h; }; }
+if (DQ.tips && DQ.tips.item) { const tip0 = DQ.tips.item; DQ.tips.item = id => { const h = tip0(id), t = h && S() ? DQ.depthGradeText(id) : ''; return t ? h + `<div class="dp-gline">${ico('star')}${fmt(DQ.have(id))}, ${esc(t)}<small>Used first in eligible recipes. Fine adds ${D.DEPTH_GRADE_PTS.fine} points and prize adds ${D.DEPTH_GRADE_PTS.prize} to the masterwork chance, up to ${D.DEPTH_GRADE_PTS.cap} points.</small></div>` : h; }; }
 if (UI.needTile) { const nt0 = UI.needTile; UI.needTile = (id, n, o = {}) => { const h = nt0(id, n, o); if (!h || id === 'coins' || !S()) return h; const g = DQ.depthGrade(id), k = g.fine + g.prize; if (!k) return h;
-  return h.replace('<span class="nt-art">', `<span class="nt-art"><i class="dp-gpip" aria-hidden="true">${fmt(k)}</i>`).replace(/aria-label="([^"]*)"/, (m, a) => `aria-label="${a} · ${esc(DQ.depthGradeText(id))}"`); }; }
+  return h.replace('<span class="nt-art">', `<span class="nt-art"><i class="dp-gpip" aria-hidden="true">${fmt(k)}</i>`).replace(/aria-label="([^"]*)"/, (m, a) => `aria-label="${a}, ${esc(DQ.depthGradeText(id))}"`); }; }
 
 /* ================= Fishing: the bait each fish prefers ================= */
 addItem('cut_bait', { name: 'Cut bait', type: 'craft', ic: 'fish', col: '#d8806a', val: 1, desc: 'Minnow, chopped small. The gulls have opinions about it.' });
@@ -236,14 +236,14 @@ const baitHtml = key => { if (!baitOn()) return ''; const fish = key && key.star
   const mk = b => fish ? MARK[verdict(b)] : '';
   const baitNote = b => {
     const n = DQ.have(b);
-    if (!n) return 'None held · fish plain';
+    if (!n) return 'None held, fish plain';
     const effect = { like:'10% extra catch', no:'3% extra catch', unknown:'Try to learn its taste' }[verdict(b)];
-    return `${fmt(n)} held · ${effect}`;
+    return `${fmt(n)} held, ${effect}`;
   };
   const tipOf = b => `${nm(b)}: ${fmt(DQ.have(b))} held.${fish ? ({ like: ' Its favourite: chance of a double catch +10%, chance of finding a rare ×1.5.', no: ' Not its favourite: chance of a double catch +3%.', unknown: ' Try it to learn whether this fish likes it.' }[DQ.depthBaitVerdict(fish, b)]) : ''} One a catch.`;
   if (!known.length) return `<span class="dp-chip dp-bait idle" data-dpk="bait" data-tip="text:${esc('Bait: each fish prefers one. Bait is made in Cooking and Crafting.')}">${pic('bait')}<b>No bait</b></span>`;
   if (known.length === 1) { const b = known[0], on = cur === b;
-    return `<button class="btn sm dp-m dp-bait ${on ? 'on' : ''}" data-dpk="bait" data-do="depthbait" data-a="${on ? 'none' : b}" aria-pressed="${on}" data-tip="text:${esc(tipOf(b))}">${itemPic(b)}<span><b>${esc(nm(b))} ${mk(b)}</b><small>${on ? baitNote(b) : 'Off · save bait'}</small></span></button>`; }
+    return `<button class="btn sm dp-m dp-bait ${on ? 'on' : ''}" data-dpk="bait" data-do="depthbait" data-a="${on ? 'none' : b}" aria-pressed="${on}" data-tip="text:${esc(tipOf(b))}">${itemPic(b)}<span><b>${esc(nm(b))} ${mk(b)}</b><small>${on ? baitNote(b) : 'Off, save bait'}</small></span></button>`; }
   return `<div class="dp-methods dp-baitdd" data-dpk="bait">${UI.dropdown({ id: 'bait-fishing', label: 'Bait', value: cur || 'none', act: { do: 'depthbait', a: 'fishing' },
     options: [{ value: 'none', label: 'No bait', icon: pic('bait', 16), note: 'Fish bite anyway', tip: 'No bait: fishing works as usual' },
       ...known.map(b => ({ value: b, label: `${nm(b)} ${mk(b)}`, icon: DQ.itemIco ? DQ.itemIco(D.ITEMS[b]).replace(/data-tip="[^"]*"/, '') : '', note: baitNote(b), tip: tipOf(b) }))] })}</div>`; };
@@ -300,7 +300,7 @@ const baitMarks = () => { try { if (UI.view !== 'fishing' || !baitOn() || typeof
 const penLines = () => { try { if (UI.view !== 'farming' || !linesOn() || typeof document === 'undefined') return; const F = S().farm;
   for (const el of document.querySelectorAll('#view .farm-sel[data-i]')) { const a = F.animals[+el.dataset.i]; el.querySelector('.dp-line')?.remove(); if (!a) continue; const t = a.dpTrait && D.LINE.traits[a.dpTrait], left = D.LINE.young - (a.dpCol || 0);
     const name = el.querySelector('.fs-t b'); if (!name) continue;
-    name.insertAdjacentHTML('afterend', `<span class="dp-line" data-tip="text:${esc(`${t ? `${t.name}: ${lc(t.text)}. ` : ''}Raises young after ${left} more ${lc(nm(D.ANIMAL[a.id].prod))}; the young carry the line on.`)}">Gen ${a.dpGen || 1}${t ? ` · ${t.name}` : ''}</span>`); } } catch (e) {} };
+    name.insertAdjacentHTML('afterend', `<span class="dp-line" data-tip="text:${esc(`${t ? `${t.name}: ${lc(t.text)}. ` : ''}Raises young after ${left} more ${lc(nm(D.ANIMAL[a.id].prod))}; the young carry the line on.`)}">Gen ${a.dpGen || 1}${t ? `, ${t.name}` : ''}</span>`); } } catch (e) {} };
 if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); baitMarks(); penLines(); return r; }; }
 
 /* ================= art: drawn in code, 16 x 16 ================= */

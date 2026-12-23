@@ -26,7 +26,7 @@ DQ.startAct = (kind, id, o) => { const m = kind === 'fight' && D.MON[id]; if (m 
 /* ---------- Where to fight: the champion button on its area's card ---------- */
 const selected = (area) => { const m = D.MON[UI.cwCreature]; return m && m.champ && m.champ.area === area.id ? m : null; };
 UI.champChip = (area) => DQ.champsIn(area.id).filter(DQ.champOffered).map(m => { const on = selected(area) === m, done = DQ.champBeaten(m.id);
-  return `<button type="button" class="cw-champ ${on ? 'on' : ''} ${done ? 'done' : ''}" data-do="cwchoose" data-a="${esc(area.id)}" data-b="${m.id}" aria-pressed="${on}" aria-label="Champion: ${esc(m.name)}, level ${m.cl}${done ? ', beaten' : ''}. Select it." data-tip="text:${esc(m.name)} · Level ${m.cl} · ${esc(m.champ.line)}">${ico('medal')}<span>${esc(m.name)}</span>${done ? '<small>✓</small>' : ''}</button>`; }).join('');
+  return `<button type="button" class="cw-champ ${on ? 'on' : ''} ${done ? 'done' : ''}" data-do="cwchoose" data-a="${esc(area.id)}" data-b="${m.id}" aria-pressed="${on}" aria-label="Champion: ${esc(m.name)}, level ${m.cl}${done ? ', beaten' : ''}. Select it." data-tip="text:${esc(m.name)}, level ${m.cl}. ${esc(m.champ.line)}">${ico('medal')}<span>${esc(m.name)}</span>${done ? '<small>✓</small>' : ''}</button>`; }).join('');
 UI.champControls = (area, needsSupply) => { const m = area && selected(area); if (!m) return '';
   const ok = DQ.combatLvl() >= m.mini.req;
   return `<div class="cw-selection"><button type="button" class="btn" data-do="huntarea" data-a="${esc(area.id)}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn primary cw-champ-go" ${ok && !needsSupply ? `data-do="act" data-a="fight" data-b="${m.id}"` : 'disabled'} ${ok ? '' : `data-tip="text:Challenge it from Combat ${m.mini.req}"`}>${ico('medal')}${ok ? `Challenge ${esc(m.name)}` : `Combat ${m.mini.req}`}</button></div>`; };
@@ -35,11 +35,11 @@ const choose0 = UI.DO.cwchoose;
 if (choose0) UI.DO.cwchoose = (area, id) => { choose0(area, id); const m = D.MON[id]; if (m && m.champ) document.querySelector(`#view .cw-window .cw-champ[data-b="${id}"]`)?.focus({ preventScroll: true }); };
 
 /* ---------- the road map: a medal on the area's stop, and its name in the stop's creatures ---------- */
-UI.rmAreaExtra = area => DQ.champsIn(area.id).filter(DQ.champOffered).map(m => `<span class="rm-champ" data-tip="text:Champion: ${esc(m.name)} · Level ${m.cl}">${ico('medal')}${esc(m.name)}${DQ.champBeaten(m.id) ? ' ✓' : ''}</span>`).join('');
+UI.rmAreaExtra = area => DQ.champsIn(area.id).filter(DQ.champOffered).map(m => `<span class="rm-champ" data-tip="text:Champion: ${esc(m.name)}, level ${m.cl}">${ico('medal')}${esc(m.name)}${DQ.champBeaten(m.id) ? ' ✓' : ''}</span>`).join('');
 UI.rmSig = () => all().map(m => (DQ.champOffered(m) ? 1 : 0) + (DQ.champBeaten(m.id) ? 1 : 0)).join('');
 
 /* ---------- keepsakes: on the hearth's shelf, opening the champion's page ---------- */
-DQ.champKeeps = () => all().filter(m => DQ.champBeaten(m.id)).map(m => ({ key: 'champ:' + m.id, id: 'keep_' + m.id, name: m.champ.keep, label: `${m.champ.keep} · ${m.champ.keepLine}`, act: ['hearthgo', 'guide:' + m.id] }));
+DQ.champKeeps = () => all().filter(m => DQ.champBeaten(m.id)).map(m => ({ key: 'champ:' + m.id, id: 'keep_' + m.id, name: m.champ.keep, label: `${m.champ.keep}: ${m.champ.keepLine}`, act: ['hearthgo', 'guide:' + m.id] }));
 
 /* ---------- the field guide: what it is, and what it leaves you ---------- */
 const guide0 = UI.openGuide;

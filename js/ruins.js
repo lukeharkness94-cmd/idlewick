@@ -51,7 +51,7 @@
     if (!Q.sim.on && U.view==='exploration') {
       queueMicrotask(() => { if (U.view==='exploration') U.render(false); });
     }
-    Q.log(sites[town][0]+' · '+(site.stage===1?'The route is marked on your chart.':'Shortcut opened for '+D.TOWN[town].name+' observations.'),'quest');
+    Q.log(sites[town][0]+': '+(site.stage===1?'The route is marked on your chart.':'Shortcut opened for '+D.TOWN[town].name+' observations.'),'quest');
   };
   const duration = Q.durFor;
   Q.durFor = (kind,id) => {
@@ -66,11 +66,11 @@
     const town=sk==='exploration' && observation(choice.id);
     if (!town) return original;
     const [name,first,second]=sites[town], n=stage(town), tracked=Q.S.ruins?.[town]?.tracked;
-    const status = n===2 ? 'Shortcut open · local observation walks take 25% less time.' :
+    const status = n===2 ? 'Shortcut open. Local observation walks take 25% less time.' :
       (n===0 ? first+'. One walk reveals the route to the next stage.' : second+'. One walk opens the local shortcut (25% less walking time).');
     const reason = n<2 && !tracked && requirement(town);
     const button = n===2 ? '' : '<button class="btn sm" data-do="trackruin" data-a="'+town+'" aria-pressed="'+!!tracked+'" '+(reason?'disabled':'')+'>'+(tracked?'Stop surveying ruin':'Survey ruin on walks')+'</button>';
-    return original+'<div class="first-action"><span><b>'+Q.esc(name)+'</b> · '+n+'/2<br>'+Q.esc(status)+(n<2?'<br>'+Q.esc(reason || 'One bread per observation walk.'):'')+'</span>'+button+'</div>';
+    return original+'<div class="first-action"><span><b>'+Q.esc(name)+'</b>, '+n+'/2<br>'+Q.esc(status)+(n<2?'<br>'+Q.esc(reason || 'One bread per observation walk.'):'')+'</span>'+button+'</div>';
   };
   U.DO.trackruin = town => { if (Q.trackRuin(town,!Q.S.ruins?.[town]?.tracked)) U.render(false); };
 })();

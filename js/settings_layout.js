@@ -14,7 +14,7 @@ UI.V.settings=()=>{
  const iface=get('Interface'),audio=get('Audio'),game=get('Gameplay'),save=get('Save data'),about=get('About');
  const name=take(iface,'.nameedit'),dev=take(about,'[data-do="devtog"]');
  const size=body(get('Interface size'));
- const notation = `<div class="settings-field"><h3>Number notation</h3><div class="btnrow wrap">${[['default','Default'],['suffix','Suffix · 1.2k'],['scientific','Scientific · 1.2e3']].map(([id, label]) => `<button class="btn ${(Q.S.settings.numberNotation || 'default') === id ? 'on' : ''}" data-do="numbernotation" data-a="${id}" aria-pressed="${(Q.S.settings.numberNotation || 'default') === id}">${label}</button>`).join('')}</div></div>`;
+ const notation = `<div class="settings-field"><h3>Number notation</h3><div class="btnrow wrap">${[['default','Default'],['suffix','Suffix (1.2k)'],['scientific','Scientific (1.2e3)']].map(([id, label]) => `<button class="btn ${(Q.S.settings.numberNotation || 'default') === id ? 'on' : ''}" data-do="numbernotation" data-a="${id}" aria-pressed="${(Q.S.settings.numberNotation || 'default') === id}">${label}</button>`).join('')}</div></div>`;
  const display=[card('Appearance',`<div class="settings-field"><h3>Interface size</h3>${size}</div>${notation}`),card('Notifications & accessibility',body(iface))];
  /* Appearance and Town life share one column, so Lettering and Notifications get room to keep their labels on one line
     (text fit, 29 Nov 2026) */
@@ -35,15 +35,17 @@ UI.V.settings=()=>{
  const danger=take(save,'[data-do="newgame"]');
  const S0=Q.S,ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?`${m} min ago`:m<2880?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`;};
  const why={auto:'Automatic','before erase':'Before you started over','before restore':'Before you went back','before import':'Before you loaded a save','before new hero':'Before a new hero','before update':'Before the game was updated'};
- const status=Q.saveHealth?`<p class="save-status bad" role="alert">${esc(Q.saveHealth)}</p>`:`<p class="save-status">Saves itself every few seconds · last saved <b>${S0?.lastSeen?ago(S0.lastSeen):'just now'}</b></p>`;
+ const status=Q.saveHealth?`<p class="save-status bad" role="alert">${esc(Q.saveHealth)}</p>`:`<p class="save-status">Saves itself every few seconds. Last saved <b>${S0?.lastSeen?ago(S0.lastSeen):'just now'}</b></p>`;
  const fileLine=`<p class="sm dim save-file-line">${S0?.exportedAt?`Last saved to a file ${ago(S0.exportedAt)}.`:'Not saved to a file yet. A file keeps your hero safe and moves them to another device.'}</p>`;
  const yourSave=card('Your save',status+fileLine+`<div class="btnrow wrap"><button class="btn primary" data-do="dlsave">${ico('save')}Save to file</button><button class="btn" data-do="ulsave">Load from file</button><input type="file" id="impfile" accept=".txt,.idlewick,text/plain" hidden></div><div class="save-text-links"><button class="linkish" data-do="copystring">Copy as text</button><button class="linkish" data-do="pastestring">Paste text</button></div><div class="save-exit"><button class="btn" data-do="saveexit">Save and exit</button><small class="dim">Your hero keeps working while you're away.</small></div>`,'save-card');
  const L=Q.backups?Q.backups():[];
- const earlier=card('Go back to an earlier save',L.length?`<div class="bklist">${L.map((b,i)=>`<div class="bkrow"><span><b>${esc(ago(b.t))}</b><small>${esc(why[b.reason]||b.reason)} · ${esc(b.name||'Hero')}, Hero ${b.hero}</small></span><button class="btn sm" data-do="bkrestore" data-a="${i}">Restore</button></div>`).join('')}</div>`:UI.emptyState('chest','The chest is empty and suspiciously tidy.','Earlier saves appear here as you play.','sm'));
+ const earlier=card('Go back to an earlier save',L.length?`<div class="bklist">${L.map((b,i)=>`<div class="bkrow"><span><b>${esc(ago(b.t))}</b><small>${esc(why[b.reason]||b.reason)}, ${esc(b.name||'Hero')}, Hero ${b.hero}</small></span><button class="btn sm" data-do="bkrestore" data-a="${i}">Restore</button></div>`).join('')}</div>`:UI.emptyState('chest','The chest is empty and suspiciously tidy.','Earlier saves appear here as you play.','sm'));
  const saveCards=[yourSave,earlier,card('Start over',danger,'settings-danger')];
  const shortcuts=get('Shortcuts');shortcuts?.querySelector('.keys')?.insertAdjacentHTML('beforeend','<dt><kbd>Enter</kbd> or <kbd>Esc</kbd></dt><dd>Continue from Welcome Back</dd><dt><kbd>V</kbd> / <kbd>G</kbd></dt><dd>Town projects / Field guide</dd>');
- const tools=card('Testing & artwork',body(get('Playtest'))+body(get('Art showcase'))+dev);
- const helpCards=[card('Keyboard shortcuts',body(shortcuts)),card('About Idlewick',body(about)),tools];
+ /* the maker's own tools (play test notes, the art page, the tuning tab) are not part of the game anyone plays: open it
+    with #tools at the end of the address, or leave the tuning tab on, to see them (owner, 22 Dec 2026) */
+ const makers=Q.S.settings.dev||typeof location!=='undefined'&&/\btools\b/.test(location.hash||''),play=body(get('Playtest')),art=body(get('Art showcase'));
+ const helpCards=[card('Keyboard shortcuts',body(shortcuts)),card('About Idlewick',body(about))];if(makers)helpCards.push(card('Testing & artwork',play+art+dev));
  for(const[name,p]of panels)if(!used.has(name))helpCards.push(card(esc(name),body(p)));
  const content={display,audio:audioCards,gameplay:gameCards,saves:saveCards,help:helpCards};
  const old=UI.tab.settingsPanel,selected=groups.some(g=>g[0]===old)?old:Object.prototype.hasOwnProperty.call(legacy,old)?legacy[old]:'display';UI.tab.settingsPanel=selected;

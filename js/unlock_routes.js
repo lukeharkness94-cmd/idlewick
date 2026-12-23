@@ -30,7 +30,7 @@ Q.unlockDestination = (sk, level, name) => {
  const course = sk === 'athletics' && Object.values(D.ATH).flatMap(c => c.rows.map(r => ({...r, label:c.name + ': ' + r.name}))).find(r => r.lvl === level && r.label === name);
  if (course) return guide('course', course.id);
  const spell = sk === 'magic' && D.SPELLS.find(s => s.lvl === level && name === s.name + ' spell');
- if (spell) return route('spell', spell.id, page, () => { U.selectStyleBook('magic'); open(page); reveal(`#view .spell[data-a="${spell.id}"]`); preview(spell.name, `${Q.movePic('magic',spell.id,spell.name)}<p>${Q.esc(D.DTYPES[D.SPELL_EL[spell.id]].name)} · hits up to ${Q.spellMax ? Q.spellMax(spell) : spell.max}</p><p>${spell.runes} Arcane rune${spell.runes === 1 ? '' : 's'} a cast · Magic ${spell.lvl}</p>`); });
+ if (spell) return route('spell', spell.id, page, () => { U.selectStyleBook('magic'); open(page); reveal(`#view .spell[data-a="${spell.id}"]`); preview(spell.name, `${Q.movePic('magic',spell.id,spell.name)}<p>${Q.esc(D.DTYPES[D.SPELL_EL[spell.id]].name)}, hits up to ${Q.spellMax ? Q.spellMax(spell) : spell.max}</p><p>${spell.runes} Arcane rune${spell.runes === 1 ? '' : 's'} a cast, Magic ${spell.lvl}</p>`); });
  const art = D.ARTS?.[sk]?.find(a => a.lvl === level && name === a.name + ' (New combat art)');
  if (art) return route('art', art.id, page, () => { U.selectStyleBook(sk); open(page); reveal(`#view [data-do="artpick"][data-b="${art.id}"]`); preview(art.name, `${Q.movePic(sk,art.id,art.name)}<p>${Q.esc(art.text)}</p><p>${Q.esc(D.SK[sk].name)} ${art.lvl}</p>`); });
  const alch = sk === 'magic' && D.ALCH.find(a => a.lvl === level && a.name === name);
@@ -61,7 +61,7 @@ Q.unlockDestination = (sk, level, name) => {
  const reward = D.DEPTH_REWARDS?.[sk]?.find(r => r.lvl === level && (name === r.name || name.startsWith(r.name + ' (')));
  const technique = D.TECHNIQUES?.find(t => t.skill === sk && t.lvl === level && name.startsWith('Technique: ' + t.name + ' ('));
  return route('reference', name, page, () => Q.modal({title:name, wide:true,
-   body:`<p>${Q.esc(D.SK[sk].name)} · Level ${level}</p><p>${Q.esc(reward?.text || technique?.text || name)}</p>`}));
+   body:`<p>${Q.esc(D.SK[sk].name)}, level ${level}</p><p>${Q.esc(reward?.text || technique?.text || name)}</p>`}));
 };
 /* Level rewards are created inside fx.js and recorded through DQ.bellRecord before any card or moment is shown.
    Attach the exact destination there, so live cards, moments and this session's bell share it. */

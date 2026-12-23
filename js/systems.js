@@ -104,7 +104,7 @@ DQ.harvest = (i, o = {}) => {
   if (o.by) { o.by.xp += c.hxp * .6; o.by.made['crop_' + c.id] = (o.by.made['crop_' + c.id] || 0) + n; }
   else {
     const x = DQ.addXp('farming', c.hxp); S().stats.harvest++; DQ.checkActionUnlocks?.(); DQ.qev('harvest', c.id); DQ.petRoll('harvest');
-    DQ.floatAt(document.querySelector(`.plot[data-i="${i}"]`), `${DQ.ico('crop')}+${n} ${c.name.toLowerCase()} · +${fmt(x)} XP`, c.col); DQ.sfx('fish');
+    DQ.floatAt(document.querySelector(`.plot[data-i="${i}"]`), `${DQ.ico('crop')}+${n} ${c.name.toLowerCase()}, +${fmt(x)} XP`, c.col); DQ.sfx('fish');
   }
   /* Your chosen seed is replanted when you have one; otherwise the harvested crop, as before. Workers keep their own crop. */
   const next = !o.by && F.next && D.CROP[F.next] && DQ.have('seed_' + F.next) && DQ.lvl('farming') >= D.CROP[F.next].lvl ? F.next : c.id;
@@ -161,7 +161,7 @@ DQ.collect = (i, o = {}) => {
   const a = S().farm.animals[i]; if (!a || !a.stored) return 0;
   const A = D.ANIMAL[a.id], n = a.stored; a.stored = 0; DQ.grant(A.prod, n);
   if (o.by) { o.by.xp += A.xp * n * .6; o.by.made[A.prod] = (o.by.made[A.prod] || 0) + n; }
-  else { const x = DQ.addXp('farming', A.xp * n); S().stats.collect += n; DQ.qev('collect', A.prod, n); DQ.floatAt(document.querySelector(`.farm-an[data-i="${i}"]`), `+${n} ${D.ITEMS[A.prod].name.toLowerCase()} · +${fmt(x)} XP`, D.ITEMS[A.prod].col); DQ.sfx('coin'); }
+  else { const x = DQ.addXp('farming', A.xp * n); S().stats.collect += n; DQ.qev('collect', A.prod, n); DQ.floatAt(document.querySelector(`.farm-an[data-i="${i}"]`), `+${n} ${D.ITEMS[A.prod].name.toLowerCase()}, +${fmt(x)} XP`, D.ITEMS[A.prod].col); DQ.sfx('coin'); }
   if (!o.by) S().stats.collect += 0;
   DQ.emit('farm'); return n;
 };

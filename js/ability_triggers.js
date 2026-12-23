@@ -109,7 +109,7 @@ Q.trigShort = id => { const t = Q.abilTrig(id); return t === 'always' ? null : T
 if (typeof document === 'undefined' || !document.documentElement || !UI) return;
 const calm = () => document.documentElement.classList.contains('calm') || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 let gone = 0;
-Q.planText = ({ id, why }) => { const a = D.AB[id]; if (!a) return ''; if (why === 'open') return `Opening move: ${a.name}`; const w = why && TRIG[why] && TRIG[why].why; return `Your plan: ${a.name}${w ? ` · ${w}` : ''}`; };
+Q.planText = ({ id, why }) => { const a = D.AB[id]; if (!a) return ''; if (why === 'open') return `Opening move: ${a.name}`; const w = why && TRIG[why] && TRIG[why].why; return `Your plan: ${a.name}${w ? `, ${w}` : ''}`; };
 Q.on && Q.on('abilplan', e => { if (Q.sim.on || Q.forecasting) return; const text = Q.planText(e); if (!text) return;
   const show = () => { const arena = document.querySelector('#view .encounter-arena'); if (!arena) return;
     let el = arena.querySelector(':scope>.cw-plan'); if (!el) { arena.insertAdjacentHTML('beforeend', '<div class="cw-plan" role="status" aria-live="polite"></div>'); el = arena.querySelector(':scope>.cw-plan'); }

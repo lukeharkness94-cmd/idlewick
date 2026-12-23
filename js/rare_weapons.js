@@ -35,7 +35,7 @@ const KIND = { sword: { ic: 'sword', wtype: 'sword', style: 'melee', skill: 'att
 const W = [
   /* Willowbrook */
   ['alley_knife', 'Alley Knife', 'dagger', 6, 'goblin_raider', 1 / 120, '#8a7a6a',
-    { key: 'pickpocket', name: 'Pickpocket', fx: 'steal', coin: .4, pouch: .08, text: '+40% coins from victories · 8% chance of an extra coin pouch' },
+    { key: 'pickpocket', name: 'Pickpocket', fx: 'steal', coin: .4, pouch: .08, text: '+40% coins from victories, 8% chance of an extra coin pouch' },
     'emptying pockets mid-fight', 'Every alley has one of these. The notches on the handle are not for goblins.'],
   ['acolytes_staff', "Acolyte's Staff", 'staff', 6, 'goblin_hexer', 1 / 120, '#c8a86a',
     { key: 'study', name: 'Diligent study', fx: 'scholar', m: 1.15, text: '+15% combat XP' },
@@ -51,7 +51,7 @@ const W = [
     { key: 'holdline', name: 'Hold the line', fx: 'rally', below: .5, red: .25, text: 'Below half health: take 25% less damage' },
     'fights that go badly before they go well', 'Buried with a soldier who expected to need it. The ghoul has been minding it since, badly.'],
   ['quickfang', 'Quickfang', 'dagger', 16, 'dire_wolf', 1 / 160, '#d8d0c0',
-    { key: 'quickbite', name: 'Quick bite', fx: 'quick', spd: .15, dmg: .07, text: '+15% attack speed · −7% damage' },
+    { key: 'quickbite', name: 'Quick bite', fx: 'quick', spd: .15, dmg: .07, text: '+15% attack speed, −7% damage' },
     'enemies that die before they get going', 'A wolf’s tooth on a grip, made to prove a point. The point is very sharp.'],
   ['willowshade_staff', 'Willowshade Staff', 'staff', 17, 'bramble_witch', 1 / 160, '#7aa86a',
     { key: 'willowward', name: 'Willow ward', fx: 'guard', n: 3, red: .5, text: 'The first 3 hits each fight deal half damage' },
@@ -116,7 +116,7 @@ const W = [
     { key: 'thunderhead', name: 'Thunderhead', fx: 'stunplus', p: .18, bonus: .5, text: '18% chance on hit: stun, and your next hit deals +50%' },
     'stopping big attacks before they land', 'Cut from the Stormcrown Ram’s horn. It crackles before a storm, during, after and at breakfast.'],
   ['aetherwood_staff', 'Aetherwood Staff', 'staff', 90, 'cloud_giant', 1 / 250, '#c8a8ff',
-    { key: 'aetherwell', name: 'Aether well', fx: 'runesave', p: .35, dmg: .08, text: '35% chance a spell costs no runes · +8% spell damage' },
+    { key: 'aetherwell', name: 'Aether well', fx: 'runesave', p: .35, dmg: .08, text: '35% chance a spell costs no runes, +8% spell damage' },
     'long runs on a rune budget', 'Grew above the clouds and never saw soil. The giant used it as a toothpick. Wipe it first.'],
   /* the Hollow */
   ['elderthorn_greatbow', 'Elderthorn Greatbow', 'bow', 93, 'void_stalker', 1 / 260, '#6a3a4a',

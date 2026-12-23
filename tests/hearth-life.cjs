@@ -68,7 +68,7 @@ const { chromium } = require('playwright');
     for (const k of ['trophy:grubnash', 'trophy:oldtusk', 'rack:more', 'bed:bubbles', 'bed:acorn', 'relic:star_shard', 'curio:star']) assert.ok(room.spots.includes(k), 'keepsake ' + k + ' in ' + room.spots);
     assert.ok(!room.spots.includes('bed:whiskers'), 'the companion with you sleeps on the rug, not in a basket');
     assert.equal(room.spots.filter(k => k.startsWith('rack:')).length, 4, 'four slots on the rack'); assert.equal(room.more, '+3', 'the rest summarised');
-    assert.match(room.tusk, /Grubnash’s tusk · beaten 27 Nov/); assert.match(room.old, /Old Tusk’s other tusk · beaten$/);
+    assert.match(room.tusk, /Grubnash’s tusk, beaten 27 Nov/); assert.match(room.old, /Old Tusk’s other tusk, beaten$/);
     const opens = [];
     for (const [k, want] of [['trophy:grubnash', 'museum'] /* boss wins live in the Museum's Trophy Hall (owner, 29 Nov 2026) */, ['rack:more', 'character'], ['relic:star_shard', 'museum'], ['bed:acorn', 'beastmastery']]) {
       await p.evaluate(() => { DQ.closeModal(); DQ.go('overview'); DQ.ui.render(true); }); await p.waitForSelector(`.hearth-spot[data-spot="${k}"]`);
@@ -88,7 +88,7 @@ const { chromium } = require('playwright');
     assert.equal(walk.tags, metHere.length, 'one hover target each');
     assert.ok(walk.givers.every(g => [162, 163, 244, 245].includes(g.y)), 'on the roads');
     const tag = await p.evaluate(() => document.querySelector('.town-giver[data-a="Elder Wren"]')?.dataset.tip);
-    assert.equal(tag, 'text:Elder Wren · Village elder');
+    assert.equal(tag, 'text:Elder Wren, Village elder');
     await p.evaluate(() => { DQ.S.q.hungry_cook = { s: 'active', p: DQ.data.QM.hungry_cook.obj.map(() => 0) }; });
     await p.evaluate(() => DQ.ui.render(true));
     assert.ok(await p.waitForFunction(() => DQ.townWalkersLive()[0]?.givers.some(g => g.id === 'mabel'), null, { timeout: 30000 }).then(() => true, () => false), 'meeting Mabel brings her out');

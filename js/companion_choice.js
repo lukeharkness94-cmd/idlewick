@@ -21,10 +21,10 @@ Q.beastCompare = id => { const g = gives(id), cur = S().pets.active, cg = cur &&
     : `Different job from your ${esc(D.PET[cur].name)}: a ${esc(g.job.role.toLowerCase())} (${pct(g.now)} ${esc(g.job.what)}) instead of a ${esc(cg.job.role.toLowerCase())} (${pct(cg.now)} ${esc(cg.job.what)}). Swap whenever your goal changes.`; };
 const previewHtml = id => { const g = gives(id), got = !!S().pets.owned[id]; if (!g) return '';
   const p = D.PET[id], tr = S().pets.tracks[id] || 0;
-  return `<section class="panel beast-preview"><div class="bp-head"><span class="bp-art ${got ? '' : 'blackout'}">${Q.petSprite(p, 64, got ? '' : 'sil')}</span><div><span class="k">${S().pets.active === id ? 'Your companion' : got ? 'Your beast' : 'Why choose it'} · ${esc(g.job.role)}</span><h3>${esc(p.name)}</h3></div></div>
+  return `<section class="panel beast-preview"><div class="bp-head"><span class="bp-art ${got ? '' : 'blackout'}">${Q.petSprite(p, 64, got ? '' : 'sil')}</span><div><span class="k">${S().pets.active === id ? 'Your companion' : got ? 'Your beast' : 'Why choose it'}, ${esc(g.job.role)}</span><h3>${esc(p.name)}</h3></div></div>
     <p class="bp-line"><b>${pct(g.now)} ${esc(g.job.what)}</b> at Bond 1, growing to <b>${pct(g.max)}</b> at Bond 10${g.sp.evolution ? `, when it evolves into the ${esc(g.sp.evolution)}` : ''}.</p>
     <p class="bp-fit">${esc(g.job.fit)}</p><p class="bp-cmp">${Q.beastCompare(id)}</p>
-    <p class="sm dim">Found around ${esc(D.TOWN[g.sp.town].name)} from Hero ${g.sp.hero}${got ? '' : ` · ${tr}/5 tracks toward a certain capture`}.</p></section>`; };
+    <p class="sm dim">Found around ${esc(D.TOWN[g.sp.town].name)} from Hero ${g.sp.hero}${got ? '' : `, ${tr}/5 tracks toward a certain capture`}.</p></section>`; };
 const page0 = UI.V.beastmastery;
 UI.V.beastmastery = () => { let h = page0(); if (!Q.skillUnlocked('beastmastery') || UI.beastMode === 'field' || UI.beastMode === 'collection') return h;
   const targets = Q.beastTargets(), sel = targets.find(p => p.id === UI.beastTarget) || targets.find(p => !S().pets.owned[p.id]) || targets[0];
@@ -41,7 +41,7 @@ const resolve0 = Q.resolveBeastTrap;
 Q.resolveBeastTrap = function (...a) { const before = new Set(Object.keys(S().pets.owned)), r = resolve0.apply(this, a);
   if (r && !Q.forecasting) for (const id of Object.keys(S().pets.owned)) if (!before.has(id) && Q.beastJob(id) && Q.popupQueue) {
     const p = D.PET[id], cur = S().pets.active;
-    Q.popupQueue({ title: 'An egg hatched', body: `<div class="beast-arrival"><div class="ba-art">${Q.petSprite(p, 96)}</div><div><h3>${esc(p.name)} · ${esc(Q.beastJob(id).role)}</h3><p>${esc(D.PET[id].text || '')}</p><p>${Q.beastCompare(id)}</p></div></div>`,
+    Q.popupQueue({ title: 'An egg hatched', body: `<div class="beast-arrival"><div class="ba-art">${Q.petSprite(p, 96)}</div><div><h3>${esc(p.name)}, ${esc(Q.beastJob(id).role)}</h3><p>${esc(D.PET[id].text || '')}</p><p>${Q.beastCompare(id)}</p></div></div>`,
       actions: [{ label: cur && cur !== id ? `Keep ${D.PET[cur] ? D.PET[cur].name : 'current'}` : 'Later' }, { label: 'Make companion', primary: true, fn: () => Q.setPet(id) }] }); }
   return r; };
 })();

@@ -266,7 +266,7 @@ UI.houseScene = town => { const rk = sceneK(), f = rk / 3, M = A.fineK ? A.fineK
     <img class="pxa hs-bg" src="${A.houseRoomUrl(town, rk)}" width="${RW}" height="${RH}" alt="" draggable="false">
     ${hero ? `<img class="pxa hs-hero" src="${hero}" style="--x:${HERO_X};--y:${FEET - 32}" alt="" draggable="false">` : ''}
     ${owned ? `<img class="pxa hs-box" data-lvl="${lvl}" src="${A.houseBoxUrl(lvl, rk)}" style="--x:${BOX.x};--y:${BOX.y}" alt="" draggable="false">` : ''}</div>`; };
-const rowState = t => { if (!reached(t)) return `Reach ${esc(D.TOWN[t].name)}`; if (!Q.houseOwned(t)) return `For sale · ${fmt(D.HOUSES[t].cost.coins)} coins`;
+const rowState = t => { if (!reached(t)) return `Reach ${esc(D.TOWN[t].name)}`; if (!Q.houseOwned(t)) return `For sale at ${fmt(D.HOUSES[t].cost.coins)} coins`;
   return Q.houseFull(t) ? 'Strongbox full' : `${fmt(Q.houseRent(t))} coins an hour`; };
 /* the upgrades under the rent: each one done, then the next with its needs and one button */
 const upHtml = t => { const n = Q.houseUp(t), i = Q.houseUpNext(t), all = D.HOUSE_UPS.mult.length, base = (D.HOUSES[t] || {}).rent || 0;
@@ -289,7 +289,7 @@ UI.V.houses = () => { const cur = pickTown();
       ${UI.buildMats ? `<div class="build-needs">${UI.buildMats(h.cost)}</div>` : ''}
       <div class="btnrow"><button class="btn" data-do="housebuy" data-a="${cur}" ${why ? 'disabled' : ''}>Buy for ${UI.money ? UI.money(h.cost.coins) : fmt(h.cost.coins)}</button>${why ? `<small class="hc-why">${esc(why)}</small>` : ''}</div>`;
   return `<div class="houses-layout"><nav class="panel houses-list" aria-label="Houses"><div class="phead"><h2>Houses</h2></div><div class="houses-rows">${rows}</div></nav>
-    <section class="panel house-card ${own ? 'owned' : ''}"><div class="phead"><div><small class="k">${esc(D.TOWN[cur].name)}${own ? ' · Yours' : ok ? ' · For sale' : ''}</small><h2>${esc(h.name)}</h2></div></div>
+    <section class="panel house-card ${own ? 'owned' : ''}"><div class="phead"><div><small class="k">${esc(D.TOWN[cur].name)}${own ? ', yours' : ok ? ', for sale' : ''}</small><h2>${esc(h.name)}</h2></div></div>
       <p class="hc-line">${esc(h.line)}</p>${UI.houseScene(cur)}${body}</section></div>`; };
 /* the strongbox's figure and Collect follow the game clock without a redraw */
 UI.B = UI.B || {};

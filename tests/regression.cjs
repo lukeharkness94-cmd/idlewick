@@ -738,7 +738,7 @@ test('return and sharing: what changed while away, a boss victory remembered, a 
  S.name='Tess';S.coins=123456;S.towns.willowbrook.boss=true;
  for(const id of Object.keys(D.BOSS_VOICES))assert.ok(D.MON[id]&&D.BOSS_VOICES[id].length===3,'voice and later note for '+id);
  S.journal=[];q.journal('boss','Grubnash is defeated.','skull');/* the Journal keeps it; Welcome Back lists what happened while away instead of a second list (owner, 22 Dec 2026) */assert.ok(S.journal.some(e=>/Grubnash is defeated/.test(e.text)));
- const t=q.storyText();assert.match(t,/Tess · Hero level/);assert.match(t,/Bosses defeated: Grubnash/);assert.doesNotMatch(t,/123456|dashboard-quest|"inv"/);
+ const t=q.storyText();assert.match(t,/Tess, Hero level/);assert.match(t,/Bosses defeated: Grubnash/);assert.doesNotMatch(t,/123456|dashboard-quest|"inv"/);
 });
 test('restoration: new Willowbrook projects, regional materials, villager voices and legacy bonuses',()=>{
  const {q,load}=harness();load('fx');load('routes');const S=q.S,D=q.data;S.coins=1e6;

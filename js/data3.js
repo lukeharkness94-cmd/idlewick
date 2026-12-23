@@ -75,18 +75,18 @@ D.STYLE_TUNE = { meleeLevel: 4 / 3, level: 4 / 3 };
 D.TYPE_RULES = { normal: { weak: 1.5, focus: 2, resist: .5 }, boss: { weak: 1.3, focus: 1.6, resist: .7 } };
 D.ABIL = [
   AB('power', 'Power Strike', 'strength', 'strength', 8, 'melee', 'Every 4th attack: 2× damage'),
-  AB('bash', 'Shield Bash', 'shield', 'defence', 12, 'melee', 'Stops a special · ready again after 8 enemy attacks · needs a shield', { needShield: true }),
+  AB('bash', 'Shield Bash', 'shield', 'defence', 12, 'melee', 'Stops a special, ready again after 8 enemy attacks, needs a shield', { needShield: true }),
   AB('brace', 'Brace', 'defence', 'defence', 20, null, 'Specials: damage taken −50%'),
   /* Second Wind left the ability list on 4 Dec 2026: from Health 20 it is automatic (engine.js, D.SECOND_WIND) */
   AB('execute', 'Executioner', 'attack', 'attack', 35, 'melee', 'Foes below 30% health: +50% damage'),
   AB('aimed', 'Aimed Shot', 'ranged', 'ranged', 4, 'ranged', 'Every 3rd shot: sure hit, 1.5× damage'),
-  AB('pin', 'Pin Down', 'arrow_ammo', 'ranged', 18, 'ranged', 'On hit: its next 2 attacks −25% accuracy · grounds Zephyrion'),
+  AB('pin', 'Pin Down', 'arrow_ammo', 'ranged', 18, 'ranged', 'On hit: its next 2 attacks −25% accuracy, grounds Zephyrion'),
   AB('kite', 'Keep Distance', 'bow', 'ranged', 30, 'ranged', 'Ordinary blows: damage taken −30%'),
   AB('focus', 'Elemental Focus', 'magic', 'magic', 8, 'magic', `Weakness hits: ${D.TYPE_RULES.normal.focus}× (bosses ${D.TYPE_RULES.boss.focus}×)`),
-  AB('ward', 'Arcane Ward', 'ring_logo', 'magic', 22, 'magic', 'Stops a special · ready again after 6 enemy attacks'),
+  AB('ward', 'Arcane Ward', 'ring_logo', 'magic', 22, 'magic', 'Stops a special, ready again after 6 enemy attacks'),
   /* levels 60 to 95 (Nov 2026): the combat skills used to unlock nothing after 60 while the last bosses need 74 to 85 */
   AB('cleave', 'Cleave', 'attack', 'melee', 70, 'melee', 'Every 5th attack: hits twice'),
-  AB('bloodlust', 'Bloodlust', 'strength', 'melee', 90, 'melee', 'Each hit in a row: +5% damage, up to +25% · a miss resets it'),
+  AB('bloodlust', 'Bloodlust', 'strength', 'melee', 90, 'melee', 'Each hit in a row: +5% damage, up to +25%, a miss resets it'),
   AB('volley', 'Volley', 'arrow_ammo', 'ranged', 70, 'ranged', 'Every 4th shot: hits twice'),
   AB('deadeye', 'Deadeye', 'bow', 'ranged', 90, 'ranged', 'Minimum hit: half your max hit'),
   AB('overcharge', 'Overcharge', 'magic', 'magic', 70, 'magic', 'Every 5th attack: 2× damage'),
@@ -179,7 +179,7 @@ for (let t = 1; t <= 5; t++) {
 /* Base-game equipment progression: intermediate workmanship uses existing mineable metals. */
 (() => {
 const D=window.DQ.data, add=r=>{D.RECIPES[r.id]=r;D.RLIST[r.skill].push(r);};
-D.STARTER_KITS={sword:{weapon:'bronze_sword',label:'Sword',hint:'Straightforward melee combat.'},bow:{weapon:'bow_normal',label:'Bow',hint:'Ranged combat · 300 bronze arrows.',ammo:'arrow_bronze',quantity:300},staff:{weapon:'staff_normal',label:'Staff',hint:'Magic combat · Spark and 300 runes.',runes:300}};
+D.STARTER_KITS={sword:{weapon:'bronze_sword',label:'Sword',hint:'Straightforward melee combat.'},bow:{weapon:'bow_normal',label:'Bow',hint:'Ranged combat, 300 bronze arrows.',ammo:'arrow_bronze',quantity:300},staff:{weapon:'staff_normal',label:'Staff',hint:'Magic combat, Spark and 300 runes.',runes:300}};
 D.TOOL_ORDER=[.5,1,1.5,2,2.5,3,3.5,4,4.5,5];
 /* Ten tool tiers, each its own mined material in Mining-level order (20 Nov 2026, owner feedback: no more
    "Reinforced" repeats, and each tool wears its mineral's colours). Existing ores and bars only; speeds, prices,

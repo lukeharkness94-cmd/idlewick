@@ -28,7 +28,7 @@ Q.trackerNeed = (id, item) => {
   const held = item === 'coins' ? S().coins : Q.have(item);
   return { required, covered, delivered, held, met: covered >= required };
 };
-const needLabel = (item, n) => `${nameOf(item)} · ${fmt(n.delivered)} delivered · ${fmt(n.held)} held`;
+const needLabel = (item, n) => `${nameOf(item)}, ${fmt(n.delivered)} delivered, ${fmt(n.held)} held`;
 
 /* ---------- The strip ---------- */
 let pickerOpen = false, sig = '';
@@ -50,7 +50,7 @@ const stripHtml = id => {
     return coins || (reach && reach.ok)
       ? `<button type="button" class="rw-need rw-go" data-b="rwneed:${id}:${item}" data-lw="${coins ? 'project' : 'source:' + item}" data-do="${coins ? 'rwproject' : 'route'}" data-a="${coins ? id : item}" data-tip="text:${esc(line)}">${inner}</button>`
       : `<span class="rw-need" data-b="rwneed:${id}:${item}" data-tip="text:${esc(line)}">${inner}</span>`; }).join('');
-  return title + needs + `<button type="button" data-lw="project" data-do="rwproject" data-a="${id}" data-b="rwopen:${id}" class="rw-btn rw-open ">View project ›</button>`;
+  return title + needs + `<button type="button" data-lw="project" data-do="rwproject" data-a="${id}" data-b="rwopen:${id}" class="rw-btn rw-open ">View project</button>`;
 };
 UI.renderTracker = force => {
   const el = $('#rw-strip'); if (!el) return;
@@ -71,13 +71,13 @@ UI.B.rwneed = (el, id, item) => {
   if (b && b.textContent !== count) b.textContent = count;
   if (u && u.style.width !== w) u.style.width = w;
   if (el.classList.contains('met') !== n.met) el.classList.toggle('met', n.met);
-  const tipLine = (el.getAttribute('data-tip') || '').replace(/^text:/, ''), info = `${label} · ${count}${tipLine && tipLine !== 'Coins' ? ' · ' + tipLine : ''}`;
+  const tipLine = (el.getAttribute('data-tip') || '').replace(/^text:/, ''), info = `${label}: ${count}${tipLine && tipLine !== 'Coins' ? ', ' + tipLine : ''}`;
   if (el.getAttribute('aria-label') !== info) el.setAttribute('aria-label', info);
 };
 UI.B.rwopen = (el, id) => {
   if (!D.PROJECTS[id]) return;
   if (S().projects[id]) { UI.renderTracker(); return; } /* restored since: the shorter row */
-  const ready = Q.projectReady(id), text = ready ? 'Ready to deliver ›' : 'View project ›';
+  const ready = Q.projectReady(id), text = ready ? 'Ready to deliver' : 'View project';
   if (el.textContent !== text) el.textContent = text;
   if (el.classList.contains('green') !== ready) el.classList.toggle('green', ready);
 };

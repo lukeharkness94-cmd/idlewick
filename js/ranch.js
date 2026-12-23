@@ -14,7 +14,7 @@ const view = () => UI.beastMode === 'field' ? 'field' : (UI.beastMode === 'captu
 const owned = () => D.PETS.filter(p => S().pets.owned[p.id]);
 const foodsHeld = () => (Q.foods ? Q.foods() : []).filter(id => Q.have(id) > 0 && D.ITEMS[id] && D.ITEMS[id].heal > 0);
 const chosenFood = () => { const f = foodsHeld(); if (UI.beastFood && f.includes(UI.beastFood) && Q.have(UI.beastFood) >= 2) return UI.beastFood; return f.find(id => Q.have(id) >= 2) || f[0] || null; };
-const tabs = v => `<div class="beast-tabs btnrow ranch-tabs" role="tablist">${(UI.captureView ? [['ranch', 'Ranch'], ['capture', 'Capture']] : [['ranch', 'Ranch · beasts and eggs'], ['shed', 'Trapper · send for an egg'], ['field', 'Wooden traps · search a region']]).map(([k, l]) => `<button class="btn ${v === k ? 'on' : ''}" role="tab" aria-selected="${v === k}" data-do="beastmode" data-a="${k}">${l}</button>`).join('')}</div>`;
+const tabs = v => `<div class="beast-tabs btnrow ranch-tabs" role="tablist">${(UI.captureView ? [['ranch', 'Ranch'], ['capture', 'Capture']] : [['ranch', 'Ranch: beasts and eggs'], ['shed', 'Trapper: send for an egg'], ['field', 'Wooden traps: search a region']]).map(([k, l]) => `<button class="btn ${v === k ? 'on' : ''}" role="tab" aria-selected="${v === k}" data-do="beastmode" data-a="${k}">${l}</button>`).join('')}</div>`;
 const GT = () => +S().gameTime || 0;
 const stateOf = id => { const t = Q.beastTraining(id, chosenFood()), q = Q.beastDrills ? Q.beastDrills(id) : [];
   if (Q.petLevel(id) >= MAX) return { k: 'max', text: 'Fully bonded', t };
@@ -22,7 +22,7 @@ const stateOf = id => { const t = Q.beastTraining(id, chosenFood()), q = Q.beast
   return t.ok ? { k: 'ready', text: 'Ready for a drill', t } : { k: 'wait', text: t.reason, t }; };
 const penHtml = (p, k, sel) => {
   const id = p.id, st = stateOf(id), lv = Q.petLevel(id), o = S().pets.owned[id], active = S().pets.active === id, food = chosenFood();
-  const note = st.k === 'drill' ? `Drilling · <span data-drill-end="${st.until}">${Q.fmtTime(Math.max(0, st.until - GT()))}</span>${st.n > 1 ? ` · ${st.n - 1} more` : ''}` : esc(st.text);
+  const note = st.k === 'drill' ? `Drilling, <span data-drill-end="${st.until}">${Q.fmtTime(Math.max(0, st.until - GT()))}</span>${st.n > 1 ? `, ${st.n - 1} more` : ''}` : esc(st.text);
   const second = Q.secondPet && Q.secondPet() === id;
   const base = D.BOND_XP[lv - 1], next = D.BOND_XP[lv] || base, pct = lv >= MAX ? 100 : Math.max(0, Math.min(100, 100 * (o.bondXp - base) / (next - base)));
   return `<div class="pen-cell"><button class="pen ps-${st.k} ${sel ? 'sel' : ''} ${active ? 'active' : ''}" data-id="${id}" data-do="beastselect" data-a="${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}, bond ${lv}. ${active ? 'Companion. ' : second ? 'Second companion. ' : ''}${esc(st.k === 'drill' ? 'Drilling' : st.text)}" style="--k:${k};width:${96 * k}px;height:${64 * k}px">
@@ -36,7 +36,7 @@ const penHtml = (p, k, sel) => {
     <div class="pen-name"><b>${esc(o.evolved && Q.beastSpec(id) ? Q.beastSpec(id).evolution : p.name)}</b><small class="ps-${st.k}">${note}</small></div></div>`; };
 const emptyPen = k => `<div class="pen-cell"><button class="pen empty" data-tip="text:${UI.captureView ? 'Catch or hatch a beast to fill it' : 'Hatch an egg to fill it'}" data-do="beastmode" data-a="${UI.captureView ? 'capture' : 'shed'}" style="--k:${k};width:${96 * k}px;height:${64 * k}px" aria-label="Empty pen. ${UI.captureView ? 'Capture a beast or hatch an egg' : 'Hatch an egg'} to fill it."><img class="pen-back" src="${A.penBackUrl('empty', '#9a9a9a')}" width="${96 * k}" height="${64 * k}" alt="" draggable="false"><img class="pen-front" src="${A.penFrontUrl()}" width="${96 * k}" height="${64 * k}" alt="" draggable="false"><span class="pen-sign">Empty pen</span></button></div>`;
 const shelf = () => { const f = foodsHeld(), cur = chosenFood();
-  const tiles = f.length ? f.map(id => { const it = D.ITEMS[id]; return `<button class="shelf-food ${id === cur ? 'on' : ''}" data-do="beastfood" data-a="${id}" aria-pressed="${id === cur}" data-tip="item:${id}">${Q.itemIco(it)}<span><b>${esc(it.name)}</b><small>×${fmt(Q.have(id))} · +${it.heal}</small></span></button>`; }).join('')
+  const tiles = f.length ? f.map(id => { const it = D.ITEMS[id]; return `<button class="shelf-food ${id === cur ? 'on' : ''}" data-do="beastfood" data-a="${id}" aria-pressed="${id === cur}" data-tip="item:${id}">${Q.itemIco(it)}<span><b>${esc(it.name)}</b><small>×${fmt(Q.have(id))}, +${it.heal}</small></span></button>`; }).join('')
     : `<span class="shelf-none">The shelf is bare. Cook fish in Cooking, or buy bread at the shop: each drill uses 1 cooked food.</span>`;
   return `<div class="ranch-shelf"><span class="shelf-label">Food shelf</span><div class="shelf-items">${tiles}</div></div>`; };
 /* pens produce (owner, 29 Nov 2026: "go with your picks"): a mythical beast kept in its pen, not at your side, makes its
@@ -81,7 +81,7 @@ const careDetail = (id, c) => { const p = D.PET[id], lv = Q.petLevel(id), t = st
   if (c.key === 'drill') { const foodName = food ? D.ITEMS[food].name.toLowerCase() : 'cooked food';
     btn = lv >= MAX ? `<button class="btn primary task-primary" disabled>Fully bonded</button>` : `<button class="btn primary task-primary" data-do="beastfeed" data-a="${id}" ${t.ok ? '' : 'disabled'}>${t.ok ? 'Queue a drill' : esc(t.reason)}</button>`;
     /* what it gives is on its card, and each fact is said once (owner, 22 Dec 2026) */
-    body = lv >= MAX ? '' : `<p class="sm rs-cost">1 ${esc(foodName)} a drill · 10 min each</p>${drillRow(id)}${shelf()}`; }
+    body = lv >= MAX ? '' : `<p class="sm rs-cost">1 ${esc(foodName)} a drill, 10 min each</p>${drillRow(id)}${shelf()}`; }
   else if (c.key === 'companion') { btn = active ? `<button class="btn primary task-primary" data-do="returnpet" data-a="${id}">Return to pen</button>` : `<button class="btn primary task-primary" data-do="setpet" data-a="${id}">Work alongside me</button>`;
     body = active ? '<p>It goes where you go, and its bonus counts.</p>' : `<p>${Q.beastCompare ? Q.beastCompare(id) : ''}</p>`; }
   else if (c.key === 'second') { btn = `<button class="btn primary task-primary" data-do="setpet2" data-a="${id}" ${second ? 'disabled' : ''}>${second ? '☆ Second companion' : 'Make second companion'}</button>`;
@@ -96,12 +96,12 @@ const firstTries = () => { const L = Q.lvl('beastmastery'), C = D.CAPTURE_KINDS 
   const ms = (D.MYTHS || []).filter(m => m.bl <= L && !(S().pets.owned['wild_' + m.id])).sort((a, b) => b.bl - a.bl).slice(0, 4).reverse();
   if (!ms.length) return '';
   return `<div class="ranch-first-tries"><span class="k">Beasts you can try for now</span><div class="ranch-first-cards">${ms.map(m => { const seen = Q.mythSeen && Q.mythSeen(m.id), need = Q.captureNeed ? Q.captureNeed(m.id) : '';
-    return `<button type="button" class="btn ranch-try" data-do="capturepick" data-a="${m.id}">${Q.artImage('creature', m.id, 64, '', seen ? m.name : '')}<b>${seen ? esc(m.name) : '???'}</b><small>${esc(C[m.kind] || '')} · Lv ${m.bl}</small><small>${need ? esc(need.replace(/^Needs (.)/, (x, c) => 'Needs ' + c.toLowerCase())) : 'Ready to try'}</small></button>`; }).join('')}</div></div>`; };
+    return `<button type="button" class="btn ranch-try" data-do="capturepick" data-a="${m.id}">${Q.artImage('creature', m.id, 64, '', seen ? m.name : '')}<b>${seen ? esc(m.name) : '???'}</b><small>${esc(C[m.kind] || '')}, Lv ${m.bl}</small><small>${need ? esc(need.replace(/^Needs (.)/, (x, c) => 'Needs ' + c.toLowerCase())) : 'Ready to try'}</small></button>`; }).join('')}</div></div>`; };
 const ranchLR = () => {
   if (Q.migrateBeasts && Object.values(S().pets.owned).some(o => !Number.isFinite(o.bondXp))) Q.migrateBeasts(S());
   const list = owned(), sel = list.find(p => p.id === UI.beastSelected) || list.find(p => p.id === S().pets.active) || list[0];
   const j = S().pets.expedition, hatch = UI.hatcheryHtml ? UI.hatcheryHtml() : '';
-  const eggs = `<div class="ranch-eggs">${j && D.PET[j.species] ? `<p class="sm"><b>An old trap is out:</b> ${esc(D.PET[j.species].name)} · <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span> left</p>` : ''}<button class="linkish ranch-eggs-link" data-do="eggways">Where eggs come from</button></div>`;
+  const eggs = `<div class="ranch-eggs">${j && D.PET[j.species] ? `<p class="sm"><b>An old trap is out:</b> ${esc(D.PET[j.species].name)}, <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span> left</p>` : ''}<button class="linkish ranch-eggs-link" data-do="eggways">Where eggs come from</button></div>`;
   const nav = `<nav class="lr-cats panel ranch-pens" aria-label="Your beasts"><div class="phead"><h2>Your beasts</h2></div><div class="pen-grid">${list.map(p => penHtml(p, 2, sel && p.id === sel.id)).join('')}${emptyPen(2)}</div>${hatch}${eggs}</nav>`;
   if (!sel) return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-ranch ranch-first">${nav}<section class="panel activity-choices ranch-first-panel"><div class="phead"><h2>Your first companion</h2></div><div class="ranch-first-content"><div class="ranch-first-art" aria-hidden="true">${Q.artImage('skill', 'beastmastery', 64)}</div><div class="ranch-first-copy"><h3>The pens are ready. Find their first resident.</h3><p>Catch a beast in Capture and it walks straight in. It finds you materials while it lives here, and one can come with you as your companion.</p><div class="btnrow"><button class="btn primary" data-do="beastmode" data-a="capture">Open Capture</button></div></div></div>${firstTries()}<p class="dim sm ranch-first-egg">Already found an egg? It stays warm in the hatchery beside your pens.</p></section></div>`;
   const id = sel.id, p = D.PET[id], o = S().pets.owned[id], lv = Q.petLevel(id), job = Q.beastJob && Q.beastJob(id), active = S().pets.active === id, second = !!(Q.secondPet && Q.secondPet() === id);
@@ -112,13 +112,13 @@ const ranchLR = () => {
   const next = D.BOND_XP[lv] || D.BOND_XP[MAX - 1], base = D.BOND_XP[lv - 1], pct = lv >= MAX ? 100 : Math.max(0, Math.min(100, 100 * (o.bondXp - base) / (next - base)));
   const passive = Q.beastPassiveText(id), trick = p.trick, named = trick && passive.startsWith(trick.name + ': ');
   const d = careDetail(id, pick);
-  const detail = `<section class="panel activity-stage ranch-stage ranch-sheet"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><button class="lr-portrait rs-art hearth-spot lw-poke" data-poke="beast" data-do="poke" data-a="beast" data-b="${id}" aria-label="Pat ${esc(p.name)}" data-tip="text:${esc('Pat ' + p.name + (p.lore ? ' · ' + p.lore : ''))}">${Q.petSprite(p, 64)}</button><div class="rs-title"><h2>${esc(name)}</h2><span class="k">${active ? 'Companion' : second ? 'Second companion' : 'In its pen'}${job ? ' · ' + esc(job.role) : ''}</span></div></div>
+  const detail = `<section class="panel activity-stage ranch-stage ranch-sheet"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><button class="lr-portrait rs-art hearth-spot lw-poke" data-poke="beast" data-do="poke" data-a="beast" data-b="${id}" aria-label="Pat ${esc(p.name)}" data-tip="text:${esc('Pat ' + p.name + (p.lore ? '. ' + p.lore : ''))}">${Q.petSprite(p, 64)}</button><div class="rs-title"><h2>${esc(name)}</h2><span class="k">${active ? 'Companion' : second ? 'Second companion' : 'In its pen'}${job ? ', ' + esc(job.role) : ''}</span></div></div>
     <div class="activity-actions">${d.btn}</div></div>
     <div class="activity-detail"><div class="task-summary">${d.body}</div>
     <div class="ranch-info">${UI.beastJourney ? UI.beastJourney(id) : ''}<p class="rs-passive">${named ? `<strong>${esc(trick.name)}:</strong> ${esc(passive.slice(trick.name.length + 2))}` : esc(passive)}</p>
     <div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
     ${lv >= MAX ? '' : `<small class="rs-xp">${fmt(o.bondXp)} / ${fmt(next)} bond XP</small>`}
-    <div class="beast-milestones">${D.BOND_MILESTONES.map(n => `<span class="tag ${lv >= n ? 'ok' : ''}" data-tip="text:Bond ${n}: ${n === 10 ? 'evolves · its bonus grows' : 'its bonus grows'}">${lv >= n ? '✓' : '◇'} ${n}</span>`).join('')}</div></div></div></div></section>`;
+    <div class="beast-milestones">${D.BOND_MILESTONES.map(n => `<span class="tag ${lv >= n ? 'ok' : ''}" data-tip="text:Bond ${n}: ${n === 10 ? 'evolves, its bonus grows' : 'its bonus grows'}">${lv >= n ? '✓' : '○'} ${n}</span>`).join('')}</div></div></div></div></section>`;
   /* the list keeps its place across redraws (the page is rebuilt), and is brought round once to a newly picked beast (from a quest's Continue, say), never the page */
   const was = document.querySelector('#view .ranch-pens .pen-grid'), pend = ranchFix;
   ranchFix = { keep: was ? was.scrollTop : pend ? pend.keep : 0, reveal: (pend && pend.reveal) || UI.ranchShown !== id ? id : null }; UI.ranchShown = id;

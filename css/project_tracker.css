@@ -5,11 +5,11 @@
 :root[data-project-tracker][data-project-tracker] :is(aside.sidebar,#hud,#pagebar:not(:empty)){
 background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!important;border-radius:10px!important}
 :root[data-project-tracker][data-project-tracker] :is(#hud,.sidebar) :is(.dk-n,.now-go b,.tnav>span,.h-name b,.combat-entry span,.dk-group){font-family:Rubik,sans-serif!important;letter-spacing:0!important;font-weight:var(--fw-strong)!important}
-:root[data-project-tracker][data-project-tracker] .sidebar .dk-group{letter-spacing:var(--ls-caps)!important;color:#d3dee9!important;opacity:1!important;font-size:14px!important}
+:root[data-project-tracker][data-project-tracker] .sidebar .dk-group{color:#d3dee9!important;opacity:1!important;font-size:var(--fs-label)!important}
 :root[data-project-tracker][data-project-tracker] .sidebar :is(.dk-n,.combat-entry span){font-size:var(--fs-read)!important}
 :root[data-project-tracker][data-project-tracker] .sidebar :is(.dk,.combat-entry) .bar{height:3px!important;background:#202f4070!important;border:0!important;box-shadow:none!important}
 :root[data-project-tracker][data-project-tracker] .sidebar .dk.locked{opacity:.75!important}
-:root[data-project-tracker][data-project-tracker] .sidebar .dk.on{background:#c9e2f3!important;box-shadow:inset 4px 0 #7badcf!important;outline:none!important}
+:root[data-project-tracker][data-project-tracker] .sidebar .dk.on{background:#c9e2f3!important;outline:none!important}
 /* the working skill has one mark, its short bar: pale on the slate rail, slate on the pale current row (22 Dec 2026) */
 :root[data-project-tracker][data-project-tracker] .sidebar .dk.working:not(.on){box-shadow:none!important}
 :root[data-project-tracker][data-project-tracker] .sidebar .dk.working:not(.on) .dk-top b{color:inherit!important}
@@ -20,8 +20,8 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root[data-project-tracker][data-project-tracker] .lr-flow .page-ribbon{font:var(--fw-regular) var(--fs-h2)/var(--lh-tight) var(--f-px)!important;background:transparent!important;box-shadow:none!important;color:#253646!important;padding:0!important;border:0!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-choices{gap:7px!important;padding:3px 2px 10px!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card{background:#fcfcfa!important;box-shadow:inset 0 0 0 1px #bdc8cf,0 2px #26354118!important;outline:0!important;border-radius:8px!important;border:0!important}
-:root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.selected{box-shadow:inset 0 0 0 2px #426888,inset 6px 0 0 #426888!important;background:#d8eafb!important}
-:root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.active{box-shadow:inset 0 0 0 2px var(--run-edge),inset 6px 0 var(--run-edge)!important;background:var(--run-fill)!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.selected{box-shadow:inset 0 0 0 2px #426888!important;background:#d8eafb!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.active{box-shadow:inset 0 0 0 2px var(--run-edge)!important;background:var(--run-fill)!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card:hover{box-shadow:inset 0 0 0 2px #6689a3!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.locked{background:#dde3e7!important;box-shadow:none!important}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-controls h2{font:var(--fw-regular) var(--fs-h2)/var(--lh-tight) var(--f-px)!important}
@@ -95,7 +95,7 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 :root[data-project-tracker][data-project-tracker] #hud .tnav .ic{flex-shrink:0!important}
 }
 :root[data-project-tracker][data-project-tracker] #view .rw-search input{outline-offset:0!important;box-shadow:none!important}
-:root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.active:not(.selected){background:#f5faf4!important;box-shadow:inset 4px 0 #51845d,inset 0 0 0 1px #95b69b!important}
+:root[data-project-tracker][data-project-tracker] .lr-flow .illustrated-card.active:not(.selected){background:#f5faf4!important;box-shadow:inset 0 0 0 1px #95b69b!important}
 :root[data-project-tracker][data-project-tracker] .lr-list .rw-uses li>span{line-height:var(--lh-body)!important}
 :root .rw-btn > b,:root .rw-title b{font-weight:var(--fw-strong)!important}
 :root .rw-need > .rw-stack > span{font-weight:var(--fw-regular)!important}

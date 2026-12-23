@@ -131,7 +131,7 @@ const numbersWeapon = p => { const id = p.id || p.base; if (!id) return '';
   const st = Object.entries(it.b || {}).filter(([, v]) => v).map(([k, v]) => ({ k, v, d: w ? v - ((w.b || {})[k] || 0) : null }));
   const best = w ? st.filter(x => x.d).sort((a, b) => b.d - a.d)[0] : st.sort((a, b) => b.v - a.v)[0];
   const sum = [best ? (w ? `${best.d > 0 ? '+' : ''}${best.d} ${NAMES()[best.k] || best.k} vs worn` : `${NAMES()[best.k] || best.k} +${best.v}`) : w ? 'Same stats as worn' : '',
-    req ? `Wield at ${(D.SK[req[0]] || D.SK.melee).name} ${req[1]}` : ''].filter(Boolean).join(' · ');
+    req ? `Wield at ${(D.SK[req[0]] || D.SK.melee).name} ${req[1]}` : ''].filter(Boolean).join(', ');
   const open = !!UI.tab.forgeCompare;
   const btn = `<button type="button" class="btn sm forge-cmp" data-do="forgecompare" aria-expanded="${open}">Compare all stats<span class="td-caret" aria-hidden="true">${open ? '▴' : '▾'}</span></button>`;
   return `<div class="forge-sum"><p class="forge-best${best && w && best.d < 0 ? ' down' : ''}">${esc(sum)}</p>${btn}</div>${open ? `<ul class="forge-numbers">${rows.join('')}</ul>` : ''}`; };
@@ -223,7 +223,7 @@ const pickerHtml = p => { const K = kindOf(F.kind), part = K.tool ? F.part || 'm
     rows += optRow('forgefinish', 0, !sel, '', 'Plain', null, { locked: has > 0 });
     for (let n = 1; n <= Q.mwTop; n++) { const done = n <= has, next = n === has + 1 && (n === 1 || fromB);
       const st = done ? { ok: true, text: 'Already finished' } : !next ? { ok: false, text: n > 1 && !fromB ? `Forge it, then add ${Q.mwName(n - 1)} first` : `Add ${Q.mwName(n - 1)} first` } : anv < needA ? { ok: false, text: `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', needA).toLowerCase() : 'anvil'}` } : baseId ? status(Q.mwCost(baseId, n)) : null;
-      rows += optRow('forgefinish', n, sel === n, Q.ico ? Q.ico('star') : '', `${Q.mwName(n)} · +${Math.round(Q.mwXp(n) * 100)}% XP`, st, { locked: !done && (!next || anv < needA) }); }
+      rows += optRow('forgefinish', n, sel === n, Q.ico ? Q.ico('star') : '', `${Q.mwName(n)}, +${Math.round(Q.mwXp(n) * 100)}% XP`, st, { locked: !done && (!next || anv < needA) }); }
     rows += `<p class="forge-sub forge-note">Gilt and a fine edge: more combat XP in ordinary fights. Each finish is laid on the one before.</p>`; }
   return `<aside class="forge-picker" aria-label="Choices">${head}<div class="forge-opts">${rows}</div></aside>`; };
 

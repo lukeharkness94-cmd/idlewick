@@ -56,7 +56,7 @@ const shown = (p, sel) => p.locator(sel).first().evaluate(e => { const r = e.get
       assert.ok(tags.some(t => /^Bronze sword:×1\.5 vs Mudling$/.test(t)), 'the sword is tagged ×1.5 against the mudling: ' + tags);
       assert.ok(tags.some(t => /^Bronze dagger:$/.test(t)), 'the dagger, neither weak nor resisted, has no tag: ' + tags);
       assert.match(await p.locator('#view .hud-train .cwj-tag').textContent(), /×0\.5 vs Mudling/, 'the worn warhammer says it is resisted');
-      const hint = p.locator('#view .cw-foe .cw-weak .btn'); assert.match(await hint.textContent(), /Use Bronze sword · ×1\.5 damage/, 'the foe card offers the sword');
+      const hint = p.locator('#view .cw-foe .cw-weak .btn'); assert.match(await hint.textContent(), /Use Bronze sword \(×1\.5 damage\)/, 'the foe card offers the sword');
       await hint.click(); await p.waitForTimeout(400);
       assert.equal(await p.evaluate(() => DQ.S.equip.weapon), 'bronze_sword', 'one click wears it');
       assert.equal(await p.locator('#view .cw-foe .cw-weak').count(), 0, 'and the advice goes once you hit the weak spot');

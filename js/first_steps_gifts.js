@@ -49,7 +49,7 @@ Q.forkOffer = () => Q.keptAsk('forkgift');
 Q.forkRewardHtml = route => { const g = G[route]; return g ? `<small class="fork-gift">Keeps: <b>${esc(g.name)}</b> (${esc(g.text)})${g.also ? ` and ${esc(g.also)}` : ''}</small>` : ''; };
 /* the gift shows on its skill's page, beside the method */
 { const b0 = UI.depthBlock; if (b0) UI.depthBlock = (skill, key, opts) => { const html = b0(skill, key, opts); if (opts && opts.part === 'choices') return html; const g = Object.values(G).find(x => x.skill === skill && Q.forkHas(x.id));
-    return g && html ? html + `<span class="muse-idle-note fork-kept" data-tip="text:${esc(g.line)}">${Q.ico(g.id === 'axe' ? 'woodcutting' : 'cooking')}${esc(g.name)} · ${esc(g.text)}</span>` : html; }; }
+    return g && html ? html + `<span class="muse-idle-note fork-kept" data-tip="text:${esc(g.line)}">${Q.ico(g.id === 'axe' ? 'woodcutting' : 'cooking')}${esc(g.name)}: ${esc(g.text)}</span>` : html; }; }
 /* where kept things are told: the skill page's XP chip tooltip is fed by extraXp already; the Hero page lists them */
-Q.forkKeptHtml = () => Q.forkGifts().map(g => `<span class="chip" data-tip="text:${esc(g.line)} ${esc(g.text)}${g.also ? '. ' + esc(g.also) + '.' : '.'}">${esc(g.name)} · ${esc(g.text)}</span>`).join('');
+Q.forkKeptHtml = () => Q.forkGifts().map(g => `<span class="chip" data-tip="text:${esc(g.line)} ${esc(g.text)}${g.also ? '. ' + esc(g.also) + '.' : '.'}">${esc(g.name)}: ${esc(g.text)}</span>`).join('');
 })();

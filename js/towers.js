@@ -18,7 +18,7 @@ const TOWER_LEGEND = {
 const DQ = window.DQ, D = DQ.data, S = () => DQ.S;
 const U = (key, name, text) => ({ key, name, text });
 const prize = (id, o) => { D.ITEMS[id] = Object.assign({ id, type: 'gear', rare: 1, tower: 1, val: 0, keepsake: true }, o); };
-prize('squeaks_crown', { name: 'Squeak’s crown', ic: 'helm', col: '#e8c860', slot: 'head', req: { defence: 5 }, b: { def: 2 }, unique: U('fortune', 'Rat king’s luck', '+25% drop chance · +5% coins'), flavour: 'Bent tin and a great deal of confidence.' });
+prize('squeaks_crown', { name: 'Squeak’s crown', ic: 'helm', col: '#e8c860', slot: 'head', req: { defence: 5 }, b: { def: 2 }, unique: U('fortune', 'Rat king’s luck', '+25% drop chance, +5% coins'), flavour: 'Bent tin and a great deal of confidence.' });
 prize('greenwood_blade', { name: 'Greenwood greataxe', ic: 'woodcutting', col: '#5aa86a', slot: 'weapon', wtype: 'sword', style: 'melee', req: { melee: 20 }, b: { atk: 24, str: 22 }, unique: U('lifesteal', 'Sap', '20% lifesteal'), flavour: 'Cut from the Green Knight’s own tree. It is still growing.' });
 prize('lamplight_staff', { name: 'Lamplight staff', ic: 'staff', col: '#f0d880', slot: 'weapon', wtype: 'staff', style: 'magic', req: { magic: 22 }, b: { mag: 30 }, unique: U('arc', 'Beam', '20% chance: extra hit for half damage'), flavour: 'The lamp at its head has never needed oil.' });
 prize('rimebeards_bulwark', { name: 'Rimebeard’s bulwark', ic: 'shield', col: '#a8d0e8', slot: 'shield', req: { defence: 40 }, b: { def: 20 }, unique: U('thorns', 'Frostbite', 'Reflects 35% of damage taken'), flavour: 'Cold enough to stick to.' });

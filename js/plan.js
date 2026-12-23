@@ -130,8 +130,8 @@ DQ.supplyInfo = a => {
   if (a.kind === 'fight' || a.kind === 'thieve') {
     const heal = DQ.foods().reduce((t, id) => t + D.ITEMS[id].heal * DQ.have(id), 0);
     const st = DQ.weaponStyle(); let extra = '';
-    if (a.kind === 'fight' && st === 'ranged') extra = ` · ${fmt(S().ammo.n + (S().ammo.id ? DQ.have(S().ammo.id) : 0))} arrows`;
-    if (a.kind === 'fight' && st === 'magic') extra = ` · ${fmt(DQ.have('rune'))} runes`;
+    if (a.kind === 'fight' && st === 'ranged') extra = `, ${fmt(S().ammo.n + (S().ammo.id ? DQ.have(S().ammo.id) : 0))} arrows`;
+    if (a.kind === 'fight' && st === 'magic') extra = `, ${fmt(DQ.have('rune'))} runes`;
     return { n: heal, label: `${fmt(heal)} health of food${extra}` };
   }
   return null;
@@ -269,7 +269,7 @@ DQ.prepAdvice = (monId, fc) => {
     if (DQ.have('potion_might') && !active('weak')) out.push({ key: 'potion', title: 'Drink a Potion of Might before the fight', text: 'You hit 15% harder for 20 minutes. You have ' + DQ.have('potion_might') + '.', action: 'go', a: 'character' });
     else if (!DQ.have('potion_might') && DQ.skillUnlocked('herbalism') && DQ.techDone && DQ.techDone('warbrew')) { const r = D.POTION_RECIPES.find(x => x.id === 'potion_might'), ok = Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n) && S().coins >= r.coins; out.push({ key: 'potion', title: ok ? 'Brew a Potion of Might' : 'Gather for a Potion of Might', text: `+15% damage for 20 minutes. ${Object.entries(r.in).map(([k, n]) => `${DQ.have(k)}/${n} ${D.ITEMS[k].name.toLowerCase()}`).join(', ')}, ${fmt(r.coins)} coins.`, action: 'go', a: 'brewery' }); }
     if (DQ.have('potion_haste') && !active('slow')) out.push({ key: 'potion', title: 'Drink a Potion of Haste', text: 'You attack 15% faster for 20 minutes. You have ' + DQ.have('potion_haste') + '.', action: 'go', a: 'character' });
-    if (DQ.skillUnlocked('enchanting') && DQ.enchantPlan) { const e = DQ.enchantPlan().find(p => p.ready); if (e) out.push({ key: 'enchant', title: `Enchant your ${e.it.name.toLowerCase()}`, text: `+1 to each bonus (≈ +${Math.round(e.gain * 100)}%) · ${e.runes} runes + ${D.ITEMS[e.need].name.toLowerCase()}`, action: 'go', a: 'enchanting' }); }
+    if (DQ.skillUnlocked('enchanting') && DQ.enchantPlan) { const e = DQ.enchantPlan().find(p => p.ready); if (e) out.push({ key: 'enchant', title: `Enchant your ${e.it.name.toLowerCase()}`, text: `+1 to each bonus, about +${Math.round(e.gain * 100)}%, ${e.runes} runes + ${D.ITEMS[e.need].name.toLowerCase()}`, action: 'go', a: 'enchanting' }); }
   }
   if (S().hp < max * .9 && DQ.have('potion_heal')) { const r = out.find(x => x.key === 'rest'); if (r) r.text += ` Or drink a Healing draught for 40% at once (you have ${DQ.have('potion_heal')}).`; }
   if (m.boss && DQ.combatLvl() < m.boss.req) out.unshift({ key: 'level', title: `Reach combat ${m.boss.req}`, text: `Combat ${DQ.combatLvl()} / ${m.boss.req}.`, action: 'go', a: 'combat' });

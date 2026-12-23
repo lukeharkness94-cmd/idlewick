@@ -276,8 +276,8 @@ UI.openDiscovery = id => {
   const choice = d.choices && (rec.choice ? d.choices.find(c => c.id === rec.choice) : null);
   const body = `<div class="discovery-read"><p class="disc-place">${esc(D.TOWN[d.place].name)}</p><p>${esc(d.text)}</p>
     ${choice ? `<p class="ok">${esc(choice.text)}</p>` : ''}
-    ${d.reward ? `<p class="dim">Found: ${esc(DQ.rewardText(d.reward).join(' · '))}</p>` : ''}
-    ${q ? `<p class="dim">Adventure: <b>${esc(ADVENTURES[q.adventure].name)}</b>. ${st === 'new' ? `Speak to ${esc(q.giver)} in ${esc(D.TOWN[q.town].name)} to begin.` : st === 'locked' ? esc(DQ.questBlockers(q).join(' · ')) : 'Underway in your quest log.'}</p>` : ''}</div>`;
+    ${d.reward ? `<p class="dim">Found: ${esc(DQ.rewardText(d.reward).join(', '))}</p>` : ''}
+    ${q ? `<p class="dim">Adventure: <b>${esc(ADVENTURES[q.adventure].name)}</b>. ${st === 'new' ? `Speak to ${esc(q.giver)} in ${esc(D.TOWN[q.town].name)} to begin.` : st === 'locked' ? esc(DQ.questBlockers(q).join(', ')) : 'Underway in your quest log.'}</p>` : ''}</div>`;
   const actions = [];
   if (d.choices && !rec.choice) d.choices.forEach((c, i) => actions.push({ label: c.needItem ? `${c.label} (${DQ.have(c.needItem)} held)` : c.label, primary: i === 0, fn: () => { if (!DQ.chooseDiscovery(id, c.id)) return false; UI.openDiscovery(id); return false; } }));
   if (q && st === 'new') actions.push({ label: 'Begin the adventure', primary: true, fn: () => { DQ.startQuest(q.id); UI.questTab = 'active'; DQ.go('quests'); } });
@@ -290,7 +290,7 @@ UI.discoveriesPanel = () => {
   const found = Object.keys(D.DISCOVERIES).filter(DQ.discovered), left = total() - found.length;
   const advs = Object.entries(ADVENTURES).map(([k, a]) => { const qs = D.QUESTS.filter(q => q.adventure === k), done = qs.filter(q => DQ.questState(q) === 'done').length; return { k, a, qs, done, started: qs.some(q => S().q[q.id]) || DQ.discovered(qs[0].secret) }; }).filter(x => x.started);
   return `<section class="panel discoveries"><div class="phead"><div><h2>Discoveries</h2></div><small>${found.length} of ${total()} found</small></div>
-    ${found.length ? `<div class="disc-list">${found.map(id => { const d = D.DISCOVERIES[id]; return `<button class="disc-card" data-do="discovery" data-a="${id}"><span class="disc-ic">${DQ.ico('star')}</span><span><b>${esc(d.name)}</b><small>${esc(D.TOWN[d.place].name)}${disc()[id].away ? ' · found while you were away' : ''}</small></span></button>`; }).join('')}</div>` : UI.emptyState('map', 'The map is mostly blank bits. That’s the fun part.', 'Rare finds turn up while you gather and fight around the valley.')}
+    ${found.length ? `<div class="disc-list">${found.map(id => { const d = D.DISCOVERIES[id]; return `<button class="disc-card" data-do="discovery" data-a="${id}"><span class="disc-ic">${DQ.ico('star')}</span><span><b>${esc(d.name)}</b><small>${esc(D.TOWN[d.place].name)}${disc()[id].away ? ', found while you were away' : ''}</small></span></button>`; }).join('')}</div>` : UI.emptyState('map', 'The map is mostly blank bits. That’s the fun part.', 'Rare finds turn up while you gather and fight around the valley.')}
     ${left ? `<p class="hint">${left} more ${left === 1 ? 'secret waits' : 'secrets wait'} somewhere out there.</p>` : '<p class="ok">Every secret found.</p>'}
     ${advs.length ? `<h3>Adventures</h3><div class="adv-list">${advs.map(x => `<div class="adv-row"><b>${esc(x.a.name)}</b><span class="bar"><i style="width:${Math.round(x.done / x.a.stages * 100)}%"></i></span><small>${x.done} / ${x.a.stages} chapters</small></div>`).join('')}</div>` : ''}</section>`;
 };
@@ -318,7 +318,7 @@ if (guide0) UI.openGuide = id => {
   /* a creature someone told you about is named and pictured in the guide before you meet it, with their notes */
   const m = D.MON[id], q = studyQuest(id);
   if (m && q && studied(id) && DQ.research(m).rank < 1) { const h = document.querySelector('.modal .ghead'); if (h) { const t = h.querySelector('.gtitle h3'), sm = h.querySelector('.gtitle > small'), sp = h.querySelector('.gsprite');
-    if (t) t.textContent = m.name; if (sm) sm.textContent = `Not met yet · ${q.giver} told you about it · ${D.TOWN[m.town].name}, level ${m.cl}`; if (sp) sp.innerHTML = DQ.monSprite(m, 96, 'bob'); } }
+    if (t) t.textContent = m.name; if (sm) sm.textContent = `Not met yet. ${q.giver} told you about it. ${D.TOWN[m.town].name}, level ${m.cl}`; if (sp) sp.innerHTML = DQ.monSprite(m, 96, 'bob'); } }
   const note = studyNote(id), col = note && document.querySelector('.modal .gcol-know .gcol-h'), head = note && document.querySelector('.modal .ghead');
   if (!document.querySelector('.modal .study-note')) { if (col) col.insertAdjacentHTML('afterend', note); else if (head) head.insertAdjacentHTML('afterend', note); }
   return r;

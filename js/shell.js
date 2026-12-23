@@ -91,19 +91,19 @@ UI.journalGroupOf = p => GROUP[p] || p;
 DQ.on && DQ.on('toweropen', () => { if (UI.hubOf(UI.view)?.id === 'combat') subnav(); });
 const subnav = () => {
   const h = UI.hubOf(UI.view), el = $('#subnav'); if (!el) return;
-  if (h.pages.length === 1) { el.innerHTML = ''; return; }
+  if (h.pages.length === 1 || UI.view === 'settings') { el.innerHTML = ''; return; } /* Settings is reached by its own button: no backpack tabs over it (owner, 22 Dec 2026) */
   if (h.id === 'journal') {
     const main = UI.journalGroupOf(UI.view), tab = (p, cls = '') => `<button class="stab ${cls} ${p === UI.view ? 'on' : ''}" data-do="go" data-a="${p}" ${p === UI.view ? 'aria-current="page"' : ''}>${ico(TAB[p]?.[1] || 'gear')}<span>${TAB[p]?.[0] || DQ.cap(p)}</span><span class="notice-badge" data-b="notice:${p}" hidden></span></button>`;
     /* every Journal page is a tab all the time (owner, 18 Dec 2026): a group's second pages sit beside their main one */
     const html = ['bestiary', 'museum', 'journal', 'skillsummary'].map((p, i) => tab(p, (p === main ? 'group-on ' : '') + (i ? 'stab-group' : '')) + Object.keys(GROUP).filter(k => GROUP[k] === p).map(k => tab(k, 'stab-sub')).join('')).join('');
     el.innerHTML = `<nav class="subnav journal" aria-label="Journal pages">${html}</nav>`; return;
   }
-  const pages = h.pages.filter(p => p !== 'arts' && (p !== 'bellraids' || (DQ.raidsOpen && DQ.raidsOpen())) && ((!(D.SK[p] || p === 'brewery') || p === 'exploration') && p !== 'balance' || S().settings.dev || UI.view === 'balance'));
+  const pages = h.pages.filter(p => p !== 'arts' && p !== 'settings' && (p !== 'bellraids' || (DQ.raidsOpen && DQ.raidsOpen())) && ((!(D.SK[p] || p === 'brewery') || p === 'exploration') && p !== 'balance' || S().settings.dev || UI.view === 'balance'));
   if(h.id==='skills'){el.innerHTML='';return;}
   /* desktop: Shop has its own place in the top bar, so it is not also a Town tab and shows no Town tabs (owner, 4 Dec) */
   if(h.id==='town'){if(UI.view==='shop'){el.innerHTML='';return;}pages.splice(pages.indexOf('shop'),1);}
   const tabs = pages.map(p => p === 'tower' && DQ.towerOpen && !DQ.towerOpen()
-    ? `<button class="stab" disabled data-a="tower" data-tip="text:Trial tower unlocks at Combat ${D.TOWER_MIN}">${ico('lock')}<span>Trial tower · Combat ${D.TOWER_MIN}</span></button>`
+    ? `<button class="stab" disabled data-a="tower" data-tip="text:Trial tower unlocks at Combat ${D.TOWER_MIN}">${ico('lock')}<span>Trial tower, Combat ${D.TOWER_MIN}</span></button>`
     : `<button class="stab ${p === UI.view ? 'on' : ''}" data-do="go" data-a="${p}" ${p === UI.view ? 'aria-current="page"' : ''}>${ico(TAB[p]?.[1] || D.SK[p]?.id || 'gear')}<span>${TAB[p]?.[0] || D.SK[p]?.name || DQ.cap(p)}</span><span class="notice-badge" data-b="notice:${p}" hidden></span></button>`).join('');
   el.innerHTML = `<nav class="subnav ${h.id}" aria-label="${h.name} pages">${tabs}</nav>`;
   /* centre the active tab by scrolling the tab strip sideways only, never the page */
@@ -146,13 +146,14 @@ UI.markNow = () => { const n = $('#nowcard .now'); if (n) n.classList.toggle('he
 /* what the next level brings, without spoiling locked content: perks by name; anything else is not named and leaves no
    placeholder (Part C Task 26: a preview names a real reward or says nothing), so callers drop the clause on '' */
 UI.unlockShort = nx => { if (!nx) return ''; const all = String(nx.what).split(/, (?![^()]*\))/), perks = all.filter(x => /\(.+\)$/.test(x) && !/^Technique:/.test(x));
-  return perks.join(' · '); };
+  return perks.join(', '); };
+UI.unlockParts = nx => UI.unlockShort(nx).split(/, (?![^()]*\))/).filter(Boolean); /* one entry an unlock: a comma inside its brackets is its own */
 /* the same as a stat line only, for tight rows (text fit, 29 Nov 2026): "Deep pockets I (+1% coins)" reads "+1% coins";
    the perk's name goes in the tooltip (UI.unlockShort) */
-UI.unlockStat = nx => UI.unlockShort(nx).split(' · ').map(x => (x.match(/\(([^()]+)\)$/) || [, x])[1]).join(' · ');
+UI.unlockStat = nx => UI.unlockParts(nx).map(x => (x.match(/\(([^()]+)\)$/) || [, x])[1]).join(', ');
 /* one line for a "Next" preview (polish audit, 30 Nov 2026): the first unlock's effect, or its name when the effect is
    long (a method's trade-off), then "+N more"; the whole list stays in the tooltip (UI.unlockShort) */
-UI.unlockBrief = (nx, one) => { const all = UI.unlockShort(nx).split(' · ').filter(Boolean); if (!all.length) return '';
+UI.unlockBrief = (nx, one) => { const all = UI.unlockParts(nx); if (!all.length) return '';
   /* a new way of working (a skill-depth step or method) leads over a small perk */
   const fresh = new Set([...((D.DEPTH_REWARDS || D.DEPTH || {})[nx.sk] || []).map(x => x.name), ...((D.DEPTH_METHODS || {})[nx.sk] || []).map(x => x.name)]);
   all.sort((a, b) => fresh.has(b.replace(/ \(.*$/, '')) - fresh.has(a.replace(/ \(.*$/, '')));
@@ -160,7 +161,7 @@ UI.unlockBrief = (nx, one) => { const all = UI.unlockShort(nx).split(' · ').fil
   const m = all[0].match(/^(.*) \(([^()]+)\)$/) || [, all[0], all[0]], first = methods.has(m[1]) ? `New method: ${m[1]}` : m[2] === 'New combat art' ? `New art: ${m[1]}` : m[2].length > 34 ? m[1] : m[2];
   /* Records' cards (owner, Pass 4): the next unlock alone, its name without the "New method:" lead; the rest stays in the tooltip */
   if (one) return methods.has(m[1]) || m[2] === 'New combat art' ? m[1] : first;
-  return first + (all.length > 1 ? ` · +${all.length - 1} more` : ''); };
+  return first + (all.length > 1 ? ` and ${all.length - 1} more` : ''); };
 UI.nextUnlock = sk => { const L = DQ.lvl(sk), u = D.UNL && D.UNL[sk] && (DQ.unlockNews ? DQ.unlockNews(sk) : D.UNL[sk]); if (!u) return null; const lvl = Object.keys(u).map(Number).filter(l => l > L).sort((a, b) => a - b)[0]; return lvl ? { lvl, what: [].concat(u[lvl]).join(', '), sk } : null; };
 // Stable progression order: starter activities, early making, then linked and regional unlocks.
 const dockOrder=['fishing','woodcutting','cooking','mining','farming','crafting','smithing','hunting','athletics','carpentry','beastmastery','exploration','thieving','research','herbalism','magic','enchanting','sailing'];
@@ -238,7 +239,7 @@ UI.renderHud = () => {
     return null; };
   const resumeBtn = () => { const id = missingInput(), it = id && D.ITEMS[id];
     if (!it) return `<button class="btn sm primary" data-do="resume">Resume</button>`;
-    return DQ.sourceOf && DQ.sourceOf(id) ? `<button class="btn sm primary now-route" data-do="route" data-a="${id}">${esc(DQ.findVerb(id))} ${esc(it.name)}</button>` : `<small class="now-why">Needs ${esc(it.name)}</small>`; };
+    return DQ.sourceOf && DQ.sourceOf(id) ? `<button class="btn sm primary now-route" data-do="route" data-a="${id}">${esc(UI.actWords(DQ.findVerb(id), it.name))}</button>` : `<small class="now-why">Needs ${esc(it.name)}</small>`; };
   const a = DQ.act, sk = a && DQ.actSkill(), s = sk && D.SK[sk], fight = a && a.kind === 'fight' && D.MON[(UI.shownFoeId && UI.shownFoeId()) || a.id];
   /* a fight names the creature on the stage, which waits for the last one's fall (combat_window.js UI.shownFoeId) */
   UI.hudFoe = fight ? fight.id : null;
@@ -248,13 +249,13 @@ UI.renderHud = () => {
   const rate = a && UI.actRate ? UI.actRate() : '';
   const nowEl = $('#nowcard');
   if (nowEl) nowEl.innerHTML = a ? `<div class="now" style="--c:${s ? s.col : '#d8a64a'}">
-      <span class="now-k">Now<i> · on this page</i>${(S().queue || []).length ? `<em class="now-next"> · then ${esc(DQ.actLabel(S().queue[0]).replace(/ rock$/, ''))}${S().queue.length > 1 ? ` +${S().queue.length - 1}` : ''}</em>` : ''}</span>
-      <button class="now-go" data-do="nowactivity" data-tip="text:Go to this activity${esc(rate ? ' · ' + rate : '')}"><span class="now-ic">${taskArt}</span><b>${esc(label)}</b></button>
+      <span class="now-k">Now<i>, on this page</i>${(S().queue || []).length ? `<em class="now-next">, then ${esc(DQ.actLabel(S().queue[0]).replace(/ rock$/, ''))}${S().queue.length > 1 ? ` +${S().queue.length - 1}` : ''}</em>` : ''}</span>
+      <button class="now-go" data-do="nowactivity" data-tip="text:Go to this activity${esc(rate ? '. ' + rate : '')}"><span class="now-ic">${taskArt}</span><b>${esc(label)}</b></button>
       <span class="bar prog" role="img" aria-label="This action"><i data-prog="@"></i></span>
       ${UI.nowNudge()}<span class="now-f"><button class="now-plan" data-do="plan" data-tip="text:Pace, stop rule and queue"><span data-b="hud:count"></span><span class="hq hb" data-b="hudbuff" hidden></span></button><button class="now-stop" data-do="stop" aria-label="${fight ? 'Retreat' : 'Stop this task'}" data-tip="text:${fight ? 'Retreat' : 'Stop this task'} (Space)"><i class="stop-sq" aria-hidden="true"></i><span class="now-sl">${fight ? 'Retreat' : 'Stop'}</span></button></span></div>`
     : `<div class="now idle${S().lastPlannedStop ? ' stopped' : ''}"><span class="now-k">Now</span><b class="now-idle">${S().lastPlannedStop ? 'Stopped' : 'Nothing running'}</b>${S().lastPlannedStop ? `<small class="now-why" data-tip="text:${esc(S().lastPlannedStop)}">${esc(S().lastPlannedStop)}</small>` : ''}${S().lastAct ? resumeBtn() : `<small>${DQ.data.QM.first_steps && DQ.questState(DQ.data.QM.first_steps) === 'new' ? 'Start with Home\u2019s next step' : 'Pick a skill below to start'}</small>`}</div>`;
   $('#hud').innerHTML = `<div class="h-hero" data-tip="text:Hero level">${UI.portrait(48)}<span class="h-lv mono" data-b="adv"></span></div>
-    <div class="h-name"><b>${esc(S().name)}</b><span class="bar" role="img" aria-label="Hero level progress"><i data-b="advbar"></i></span><small>${DQ.heroTitle() ? `<i class="h-title">${esc(DQ.heroTitle())}</i>` : `Hero level <span data-b="adv"></span> · <span data-b="advline"></span>`}</small><div class="hp h-hp" data-tip="text:Health"><span class="bar" role="img" aria-label="Health"><i data-b="hpbar"></i></span><small class="mono" data-b="hptxt"></small></div></div>
+    <div class="h-name"><b>${esc(S().name)}</b><span class="bar" role="img" aria-label="Hero level progress"><i data-b="advbar"></i></span><small>${DQ.heroTitle() ? `<i class="h-title">${esc(DQ.heroTitle())}</i>` : `Hero level <span data-b="adv"></span>, <span data-b="advline"></span>`}</small><div class="hp h-hp" data-tip="text:Health"><span class="bar" role="img" aria-label="Health"><i data-b="hpbar"></i></span><small class="mono" data-b="hptxt"></small></div></div>
     ${UI.petBadge ? UI.petBadge() : ''}${topNav()}
     <div class="h-stats"><div class="h-coin" data-tip="text:Coins">${ico('coin')}<b class="mono" data-b="coins"></b></div></div>
     <div class="h-btns"><button class="iconb bellb" data-do="bell" aria-label="Recent activity" data-tip="text:Recent activity">${ico('bell')}<i class="belldot" data-b="belldot" hidden></i></button><button class="iconb" data-do="go" data-a="settings" aria-label="Settings" data-tip="text:Settings">${ico('gear')}</button><button class="iconb" data-do="mute" aria-label="Mute" aria-pressed="${S().settings.muted ? 'true' : 'false'}" data-tip="text:${S().settings.muted ? 'Unmute (M)' : 'Mute (M)'}">${ico(S().settings.muted ? 'mute' : 'sound')}</button></div>`;
@@ -303,7 +304,7 @@ UI.V.overview = () => {
   const opening = S().q.first_steps?.s !== 'done';
   const decisions = (S().inbox || []).length;
   return `${welcome}${UI.homeSections.map(render => render()).join('')}
-    ${decisions ? `<button class="btn sm" data-do="go" data-a="activity">${decisions} decision${decisions === 1 ? '' : 's'} waiting · View activity</button>` : ''}
+    ${decisions ? `<button class="btn sm" data-do="go" data-a="activity">${decisions} decision${decisions === 1 ? '' : 's'} waiting. View activity</button>` : ''}
     ${UI.homeNotices()}
     ${opening ? '' : `<section data-reference="true" class="panel upnext"><h3>Explore other suggestions</h3>
       <div id="goalbox">${UI.homeGoals()}</div>
@@ -311,7 +312,7 @@ UI.V.overview = () => {
 };
 const skillSummaryRows = skills => skills.map(skill => {
   const locked = !DQ.skillUnlocked(skill.id);
-  return `<button class="skrow ${locked ? 'locked' : ''}" data-do="go" data-a="${skill.page}" style="--c:${skill.col}">${locked ? ico('lock') : DQ.artImage('skill',skill.id,32,'skill-emblem',skill.name)}<span>${skill.name}</span>${locked ? `<small>${esc(DQ.unlockHow(skill.id))}</small>` : `<b class="mono" data-b="lvl:${skill.id}"></b><span class="bar"><i data-b="xpbar:${skill.id}"></i></span>${(nx => nx && UI.unlockBrief(nx, 1) ? `<small class="sk-next"${UI.unlockShort(nx) ? ` data-tip="text:${esc(UI.unlockShort(nx))}"` : ''}>Lv ${nx.lvl} · ${esc(UI.unlockBrief(nx, 1))}</small>` : '')(UI.nextUnlock && UI.nextUnlock(skill.id))}`}</button>`;
+  return `<button class="skrow ${locked ? 'locked' : ''}" data-do="go" data-a="${skill.page}" style="--c:${skill.col}">${locked ? ico('lock') : DQ.artImage('skill',skill.id,32,'skill-emblem',skill.name)}<span>${skill.name}</span>${locked ? `<small>${esc(DQ.unlockHow(skill.id))}</small>` : `<b class="mono" data-b="lvl:${skill.id}"></b><span class="bar"><i data-b="xpbar:${skill.id}"></i></span>${(nx => nx && UI.unlockBrief(nx, 1) ? `<small class="sk-next"${UI.unlockShort(nx) ? ` data-tip="text:${esc(UI.unlockShort(nx))}"` : ''}>Lv ${nx.lvl}: ${esc(UI.unlockBrief(nx, 1))}</small>` : '')(UI.nextUnlock && UI.nextUnlock(skill.id))}`}</button>`;
 }).join('');
 UI.V.skillsummary = () => {
   /* Defence and Health are attributes (shown on the Combat page), not skills with a row of their own */
@@ -321,7 +322,7 @@ UI.V.skillsummary = () => {
   return `<section class="panel skill-summary"><div class="phead"><h2>Your skills</h2><small>Total level <b data-b="totlvl"></b></small>
 </div>
     <div class="skill-summary-scroll"><div class="skl">${skillSummaryRows(open)}</div>
-    ${locked.length ? `<section class="skill-requirement-group"><h3>Locked skills · requirements</h3><div class="skl">${skillSummaryRows(locked)}</div></section>` : ''}</div></section>`;
+    ${locked.length ? `<section class="skill-requirement-group"><h3>What locked skills need</h3><div class="skl">${skillSummaryRows(locked)}</div></section>` : ''}</div></section>`;
 };
 /* skipping the introduction lives in Settings → Gameplay → Story & learning (owner, 12 Dec 2026) */
 UI.V.activity = () => `${UI.inboxPanel() || `<section class="panel inbox-empty">${UI.emptyState('table', 'No decisions waiting. The village is coping, somehow.', 'World events you leave for later wait here.', 'row')}</section>`}<section class="panel"><div class="phead"><h2>Activity</h2><small class="mono" id="xph"></small></div><ul class="log" id="loglist"></ul><div id="chart" aria-label="XP an hour"></div></section>`;

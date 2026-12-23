@@ -95,7 +95,7 @@
     if (quest.town !== Q.S.town) return step(`Return to ${D.TOWN[quest.town].name}`, quest.name, 'journeytravel', quest.town);
     if (record.s === 'ready') return step(`Return to ${quest.giver}`, quest.name, 'qclaim', quest.id);
     if (!objective || objective.ev === 'boss') return guidance;
-    const detail = `${quest.name} · ${Q.objProg(quest, record, index)} / ${objective.n}`;
+    const detail = `${quest.name}, ${Q.objProg(quest, record, index)} / ${objective.n}`;
     if (objective.ev === 'kill') {
       const hunt = Q.isAnimal?.(objective.key) && Q.skillUnlocked('hunting');
       const supplies = hunt ? null : Q.combatSupplyStep?.();

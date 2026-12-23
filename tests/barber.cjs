@@ -96,7 +96,7 @@ const assert = require('node:assert/strict');
     assert.ok(r.tab, 'a Barber category in the shop'); assert.ok(r.dyeOffer.every(x => x.split(',').length === 1), 'each barber sells one dye: ' + r.dyeOffer);
     assert.ok(r.namesTown, 'other towns’ cuts name their town'); assert.match(r.farCard, /\?\?\?/); assert.match(r.farCard, /The Hollow Crown’s barber/); assert.ok(r.farBlack, 'an unreached town’s cut is a silhouette');
     assert.ok(r.noSelect, 'no native dropdowns');
-    assert.ok(r.previewSame, 'picking a card changes nothing'); assert.ok(r.mirrorShows, 'the mirror shows the preview'); assert.match(r.label, /^Buy both · ?500$/); assert.match(r.labelCut, /^Buy cut · ?300$/);
+    assert.ok(r.previewSame, 'picking a card changes nothing'); assert.ok(r.mirrorShows, 'the mirror shows the preview'); assert.match(r.label, /^Buy both for ?500$/); assert.match(r.labelCut, /^Buy cut for ?300$/);
     assert.equal(r.forecast, false); assert.equal(r.failBuy, false); assert.ok(r.failSame, 'a failed save spends nothing');
     assert.equal(r.elsewhere, 'Sold in Mossbarrow.'); assert.match(r.short, /more coins/);
     assert.equal(r.bought, 'hathair|700|hathair', 'bought once'); assert.equal(r.savedLook, 'hathair|hathair|700', 'and saved'); assert.equal(r.again, 0, 'owned cuts cost nothing');

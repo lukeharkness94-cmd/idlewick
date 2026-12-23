@@ -44,7 +44,7 @@ D.ARTS = {
     ART('hunters_mark', 'Hunter’s Mark', 55, 'Animals: damage +20%; others: damage −6%', { animals: .2, others: -.06 }),
     ART('volley_art', 'Volley', 66, 'Every 5th shot hits twice, but damage −12%', { twice: 5, dmg: -.12 }),
     ART('piercing_bolt', 'Piercing Bolt', 78, 'Accuracy +15%, but damage −10%', { acc: .15, dmg: -.1 }),
-    ART('starshot', 'Starshot', 90, 'Aether damage · damage and accuracy +4%', { dtype: 'aether', dmg: .04, acc: .04 })
+    ART('starshot', 'Starshot', 90, 'Aether damage, damage and accuracy +4%', { dtype: 'aether', dmg: .04, acc: .04 })
   ]
 };
 D.ART = Object.fromEntries(Object.values(D.ARTS).flat().map(a => [a.id, a]));
@@ -85,14 +85,14 @@ Q.artsBook = style => {
   if (tab === 'magic') {
     const cur = D.SPELLS.find(s => s.id === S().spell && Q.lvl('magic') >= s.lvl) || D.SPELLS[0];
     cards = D.SPELLS.map(sp => { const ok = Q.lvl('magic') >= sp.lvl, el = D.DTYPES[D.SPELL_EL[sp.id]];
-      return `<button type="button" class="illustrated-card art-card ${ok ? '' : 'locked'} ${sp === cur ? 'selected' : ''}" data-do="${ok ? 'artspell' : ''}" data-a="${sp.id}" ${ok ? '' : 'disabled'} aria-pressed="${sp === cur}">${Q.movePic('magic', sp.id, ok ? sp.name : 'Unknown spell')}<b>${ok ? esc(sp.name) : '???'}</b><small>${ok ? `${esc(el.name)} · hits up to ${Q.spellMax ? Q.spellMax(sp) : sp.max} · ${sp.runes} rune${sp.runes > 1 ? 's' : ''}` : `${ico('lock')}${UI.toGo(`Lv ${sp.lvl}`, 'magic')}`}</small></button>`; }).join('');
+      return `<button type="button" class="illustrated-card art-card ${ok ? '' : 'locked'} ${sp === cur ? 'selected' : ''}" data-do="${ok ? 'artspell' : ''}" data-a="${sp.id}" ${ok ? '' : 'disabled'} aria-pressed="${sp === cur}">${Q.movePic('magic', sp.id, ok ? sp.name : 'Unknown spell')}<b>${ok ? esc(sp.name) : '???'}</b><small>${ok ? `${esc(el.name)}, hits up to ${Q.spellMax ? Q.spellMax(sp) : sp.max}, ${sp.runes} rune${sp.runes > 1 ? 's' : ''}` : `${ico('lock')}${UI.toGo(`Level ${sp.lvl}`, 'magic')}`}</small></button>`; }).join('');
     portrait=Q.movePic('magic',cur.id,cur.name);
     const el = D.DTYPES[D.SPELL_EL[cur.id]];
-    focus = `<h2>${esc(cur.name)}</h2><p>${esc(el.name)} · hits up to ${Q.spellMax ? Q.spellMax(cur) : cur.max} · ${cur.runes} rune${cur.runes > 1 ? 's' : ''} a cast</p>`;
+    focus = `<h2>${esc(cur.name)}</h2><p>${esc(el.name)}, hits up to ${Q.spellMax ? Q.spellMax(cur) : cur.max}, ${cur.runes} rune${cur.runes > 1 ? 's' : ''} a cast</p>`;
   } else {
     const cur = Q.artFor(tab); portrait=Q.movePic(tab,cur.id,cur.name);
     cards = D.ARTS[tab].map(a => { const ok = open(a), el = a.dtype && D.DTYPES[a.dtype];
-      return `<button type="button" class="illustrated-card art-card ${ok ? '' : 'locked'} ${a === cur ? 'selected' : ''}" data-do="${ok ? 'artpick' : ''}" data-a="${tab}" data-b="${a.id}" ${ok ? '' : 'disabled'} aria-pressed="${a === cur}">${Q.movePic(tab, a.id, ok ? a.name : 'Unknown technique')}<b>${ok ? esc(a.name) : '???'}</b><small>${ok ? esc(a.text) : `${ico('lock')}${UI.toGo(`Lv ${a.lvl}`, tab)}`}</small></button>`; }).join('');
+      return `<button type="button" class="illustrated-card art-card ${ok ? '' : 'locked'} ${a === cur ? 'selected' : ''}" data-do="${ok ? 'artpick' : ''}" data-a="${tab}" data-b="${a.id}" ${ok ? '' : 'disabled'} aria-pressed="${a === cur}">${Q.movePic(tab, a.id, ok ? a.name : 'Unknown technique')}<b>${ok ? esc(a.name) : '???'}</b><small>${ok ? esc(a.text) : `${ico('lock')}${UI.toGo(`Level ${a.lvl}`, tab)}`}</small></button>`; }).join('');
     focus = `<h2>${esc(cur.name)}</h2><div class="arts-chips">${artChips(cur)}</div><p class="arts-when">${esc(artWhen(cur))}</p>${st === tab ? '' : `<p class="dim">Used with ${tab === 'melee' ? 'a melee weapon' : 'a ranged weapon'}. You are holding ${st === 'magic' ? 'a staff or wand' : st === 'ranged' ? 'a ranged weapon' : 'a melee weapon'}.</p>`}`;
   }
   const next = (tab === 'magic' ? D.SPELLS : D.ARTS[tab]).find(x => Q.lvl(tab) < x.lvl), what = tab === 'magic' ? 'spell' : tab === 'ranged' ? 'shot' : 'technique';
@@ -100,7 +100,7 @@ Q.artsBook = style => {
      silhouette (owner, 21 Dec 2026, polish sweep step 5) */
   const big = portrait ? portrait.replace(/width="\d+" height="\d+"/, 'width="128" height="128"') : '', head = focus.replace('<h2>', '<span class="k">In use</span><h2>');
   const nextPic = next ? (Q.movePic(tab, next.id, '') || '').replace('class="', 'class="arts-sil ') : '';
-  return `<div class="arts-page"><section class="panel arts-focus"><div class="arts-top"><div class="arts-portrait" aria-hidden="true">${big}</div><div class="arts-txt">${head}</div></div><div class="arts-context">${next ? `<span class="arts-next-pic" aria-hidden="true">${nextPic}</span><p><span class="k">Next ${what}</span>??? · ${esc(D.SK[tab].name)} ${next.lvl} · ${next.lvl - Q.lvl(tab)} to go</p>` : `<p>All ${what}s learned.</p>`}<button class="btn skill-route" data-do="go" data-a="combat">${Q.artImage('skill',tab,32)}<span>Open Combat</span></button></div></section>
+  return `<div class="arts-page"><section class="panel arts-focus"><div class="arts-top"><div class="arts-portrait" aria-hidden="true">${big}</div><div class="arts-txt">${head}</div></div><div class="arts-context">${next ? `<span class="arts-next-pic" aria-hidden="true">${nextPic}</span><p><span class="k">Next ${what}</span>???, ${esc(D.SK[tab].name)} ${next.lvl}, ${next.lvl - Q.lvl(tab)} to go</p>` : `<p>All ${what}s learned.</p>`}<button class="btn skill-route" data-do="go" data-a="combat">${Q.artImage('skill',tab,32)}<span>Open Combat</span></button></div></section>
   <section class="panel arts-book"><div class="illustrated-choices arts-grid">${cards}</div></section></div>`;
 };
 /* the old Combat arts tab now opens the book of the style you fight with */
@@ -124,7 +124,7 @@ const place = () => { if (UI.view !== 'combat') return; const box = document.que
      then the spell (UI.spellLabel, js/combat_board.js); a staff has no technique, only its spell */
   const st = Q.weaponStyle(), art = st === 'magic' ? null : Q.artFor(st), sl = UI.spellLabel ? UI.spellLabel() : null; if (!art && !sl) return;
   const kind = st === 'ranged' ? 'Shot' : 'Technique', tight = document.documentElement.classList.contains('short') || document.documentElement.classList.contains('rail-tight');
-  const artTip = art ? `text:${esc(kind)}: ${esc(art.name)}${art.text ? ' · ' + esc(art.text) : ''} · choose another in ${esc(D.SK[st] ? D.SK[st].name : st)}` : '';
+  const artTip = art ? `text:${esc(kind)}: ${esc(art.name)}${art.text ? '. ' + esc(art.text) : ''}. Choose another in ${esc(D.SK[st] ? D.SK[st].name : st)}` : '';
   /* windows under 1180 page px tall (html.rail-tight, a 1080 screen included): on the panel's heading line, so the
      column's three empty slots stay inside the window (polish audit, 30 Nov 2026) */
   if (tight) { const k = box.querySelector('.kit-head .k'); if (!k) return;

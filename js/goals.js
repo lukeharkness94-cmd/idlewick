@@ -28,20 +28,20 @@ DQ.goals = () => {
     const L = DQ.lvl(s.id), U = (DQ.unlockNews ? DQ.unlockNews(s.id) : D.UNL[s.id]) || {}, next = Object.keys(U).map(Number).filter(l => l > L).sort((a, b) => a - b)[0];
     if (next) {
       const p = lvlProg(s.id, next), names = U[next], node = Object.values(D.NODE).find(n => n.skill === s.id && n.lvl === next);
-      add({ id: 'unl:' + s.id, cat: 'Skills', icon: s.id, col: s.col, title: (DQ.ui && DQ.ui.unlockShort && DQ.ui.unlockShort({ what: names.join(', ') })) || `${s.name} ${next}`, sub: `${s.name} ${L} → ${next}${where(node)}`, pct: p.pct, eta: etaXp(s.id, p.need), go: s.page, big: true, hint: `Train ${s.name} to see how long` });
+      add({ id: 'unl:' + s.id, cat: 'Skills', icon: s.id, col: s.col, title: (DQ.ui && DQ.ui.unlockShort && DQ.ui.unlockShort({ what: names.join(', ') })) || `${s.name} ${next}`, sub: `${s.name} ${L} of ${next}${where(node)}`, pct: p.pct, eta: etaXp(s.id, p.need), go: s.page, big: true, hint: `Train ${s.name} to see how long` });
     }
     const perk = D.GATHER_SKILLS.includes(s.id) && D.PERKS.find(pk => pk.lvl > L);
-    if (perk) { const p = lvlProg(s.id, perk.lvl); add({ id: 'perk:' + s.id, cat: 'Skills', icon: 'star', col: s.col, title: `Perk: ${perk.name}`, sub: `${s.name} ${perk.lvl} · ${perk.speed ? Math.round(perk.speed * 100) + '% faster' : Math.round(perk.dbl * 100) + '% double yield'}`, pct: p.pct, eta: etaXp(s.id, p.need), go: s.page, minor: true, hint: `Train ${s.name} to see how long` }); }
+    if (perk) { const p = lvlProg(s.id, perk.lvl); add({ id: 'perk:' + s.id, cat: 'Skills', icon: 'star', col: s.col, title: `Perk: ${perk.name}`, sub: `${s.name} ${perk.lvl}, ${perk.speed ? Math.round(perk.speed * 100) + '% faster' : Math.round(perk.dbl * 100) + '% double yield'}`, pct: p.pct, eta: etaXp(s.id, p.need), go: s.page, minor: true, hint: `Train ${s.name} to see how long` }); }
   });
   /* 2. Combat: next weapon and armour tier you can equip, and the boss of your frontier town */
   const att = DQ.lvl('attack'), def = DQ.lvl('defence');
   const nt = D.TIERS.find(t => t.equip > att), na = D.TIERS.find(t => t.equip > def);
-  if (nt) { const p = lvlProg('attack', nt.equip); add({ id: 'gear:atk', cat: 'Combat', icon: 'sword', col: nt.col, title: `${nt.name} weapons`, sub: `Melee ${att} → ${nt.equip}`, pct: p.pct, eta: etaXp('attack', p.need), go: 'combat' }); }
-  if (na) { const p = lvlProg('defence', na.equip); add({ id: 'gear:def', cat: 'Combat', icon: 'shield', col: na.col, title: `${na.name} armour`, sub: `Defence ${def} → ${na.equip}`, pct: p.pct, eta: etaXp('defence', p.need), go: 'combat' }); }
+  if (nt) { const p = lvlProg('attack', nt.equip); add({ id: 'gear:atk', cat: 'Combat', icon: 'sword', col: nt.col, title: `${nt.name} weapons`, sub: `Melee ${att} of ${nt.equip}`, pct: p.pct, eta: etaXp('attack', p.need), go: 'combat' }); }
+  if (na) { const p = lvlProg('defence', na.equip); add({ id: 'gear:def', cat: 'Combat', icon: 'shield', col: na.col, title: `${na.name} armour`, sub: `Defence ${def} of ${na.equip}`, pct: p.pct, eta: etaXp('defence', p.need), go: 'combat' }); }
   const front = D.TOWNS.find(t => DQ.townUnlocked(t.id) && !(S().towns[t.id] && S().towns[t.id].boss));
   if (front) {
     const m = D.MON[front.boss], cb = DQ.combatLvl(), nextTown = D.TOWNS[front.idx + 1], next = nextTown && !DQ.townUnlocked(nextTown.id) ? nextTown : null, ok = cb >= m.boss.req;
-    add({ id: 'boss:' + m.id, cat: 'Combat', sprite: m, col: m.col, title: ok ? `Defeat ${m.boss.short}` : `Face ${m.boss.short}`, sub: ok ? `Ready to challenge${next ? ` · opens ${next.name}` : ''}${front.id !== S().town ? ` · travel to ${front.name}` : ''}` : `Combat level ${cb} → ${m.boss.req}${next ? ` · opens ${next.name}` : ''}`, pct: ok ? 1 : clamp(cb / m.boss.req, 0, 1), go: front.id === S().town ? 'combat' : 'map', big: true, ready: ok });
+    add({ id: 'boss:' + m.id, cat: 'Combat', sprite: m, col: m.col, title: ok ? `Defeat ${m.boss.short}` : `Face ${m.boss.short}`, sub: ok ? `Ready to challenge${next ? `, opens ${next.name}` : ''}${front.id !== S().town ? `, travel to ${front.name}` : ''}` : `Combat level ${cb} of ${m.boss.req}${next ? `, opens ${next.name}` : ''}`, pct: ok ? 1 : clamp(cb / m.boss.req, 0, 1), go: front.id === S().town ? 'combat' : 'map', big: true, ready: ok });
   }
   /* 3. Hero level: skills, house, workers, queue slots */
   const adv = DQ.advLvl(), hp = DQ.advProgress();
@@ -49,7 +49,7 @@ DQ.goals = () => {
   if (advUnl.length) {
     const [lvl, what, ic] = advUnl[0], need = D.advReq(lvl) - DQ.totalXp(), span = D.advReq(lvl) - D.advReq(adv);
     const r = totalRate();
-    add({ id: 'adv', cat: 'Hero', icon: ic in DQ.ICONS ? ic : 'star', col: '#d8a64a', title: what, sub: `Hero level ${adv} → ${lvl}`, pct: clamp(1 - need / span, 0, 1), eta: r > 0 ? need / r : null, go: 'overview' });
+    add({ id: 'adv', cat: 'Hero', icon: ic in DQ.ICONS ? ic : 'star', col: '#d8a64a', title: what, sub: `Hero level ${adv} of ${lvl}`, pct: clamp(1 - need / span, 0, 1), eta: r > 0 ? need / r : null, go: 'overview' });
   }
   /* 4. Main quests: the next skill to learn */
   const mq = D.QUESTS.filter(q => q.main && DQ.questState(q) !== 'done');
@@ -63,23 +63,23 @@ DQ.goals = () => {
   /* one combined card: the cheapest worthwhile upgrade, and how many others are waiting (Hero → Tools) */
   const toolUps = D.TOOLS.map(([k, sk]) => { if (!DQ.skillUnlocked(sk) || DQ.lvl(sk) < 2) return null; const t = DQ.toolTier(sk); if (t >= 5) return null; const it = D.ITEMS[`tool_${k}_${t + 1}`]; return it ? { k, sk, t, it, sold: Object.values(D.SHOPS).some(l => l.includes(it.id)), used: DQ.xpRate(sk) > 0 } : null; }).filter(Boolean).sort((x, y) => (y.used - x.used) || x.it.buy - y.it.buy);
   if (toolUps.length) { const u = toolUps[0], more = toolUps.length - 1;
-    add({ id: 'tools', cat: 'Gear', icon: u.it.ic, col: u.it.col, title: more ? `Tool upgrades (${toolUps.length})` : u.it.name, sub: `${more ? `Cheapest: ${u.it.name}, ` : ''}${Math.round(D.TOOL_SPEED[u.t + 1] * 100)}% faster ${D.SK[u.sk].name.toLowerCase()} · ${fmt(S().coins)} / ${fmt(u.it.buy)} coins`, pct: clamp(S().coins / u.it.buy, 0, 1), eta: etaCoins(u.it.buy - S().coins), go: 'tools', ready: S().coins >= u.it.buy && u.sold, minor: !u.used }); }
+    add({ id: 'tools', cat: 'Gear', icon: u.it.ic, col: u.it.col, title: more ? `Tool upgrades (${toolUps.length})` : u.it.name, sub: `${more ? `Cheapest: ${u.it.name}, ` : ''}${Math.round(D.TOOL_SPEED[u.t + 1] * 100)}% faster ${D.SK[u.sk].name.toLowerCase()}, ${fmt(S().coins)} / ${fmt(u.it.buy)} coins`, pct: clamp(S().coins / u.it.buy, 0, 1), eta: etaCoins(u.it.buy - S().coins), go: 'tools', ready: S().coins >= u.it.buy && u.sold, minor: !u.used }); }
   /* 6. Home: house, furniture, plots */
   if (!S().house.owned) { if (adv >= D.HOUSE.adv) add({ id: 'house', cat: 'Home', icon: 'house', col: '#d8a64a', title: 'Buy a house', sub: `${fmt(S().coins)} / ${fmt(D.HOUSE.price)} coins`, pct: clamp(S().coins / D.HOUSE.price, 0, 1), eta: etaCoins(D.HOUSE.price - S().coins), go: 'house', ready: S().coins >= D.HOUSE.price }); }
   else {
     const H = S().house, opts = [];
     D.ROOMS.forEach(r => { if (!H.rooms[r.id]) opts.push({ name: `Build the ${r.name.toLowerCase()}`, coins: r.price, ok: DQ.buildCost ? DQ.canAfford(DQ.buildCost('room', r.id)) : true }); else r.furn.forEach(f => { const t = H.furn[f.id] || 0; if (t < 3) { const c = f.costs[t]; opts.push({ name: `${t ? 'Upgrade' : 'Place'} ${f.name.toLowerCase()}`, coins: c.coins, ok: DQ.canAfford(c), what: f.label(Object.values(f.fx)[0][t]) }); } }); });
     opts.sort((a, b) => a.coins - b.coins); const o = opts[0];
-    if (o) add({ id: 'furn', cat: 'Home', icon: 'house', col: '#d8a64a', title: DQ.cap(o.name), sub: `${o.what ? o.what + ' · ' : ''}${fmt(Math.min(S().coins, o.coins))} / ${fmt(o.coins)} coins`, pct: clamp(S().coins / o.coins, 0, 1), eta: etaCoins(o.coins - S().coins), go: 'house', ready: o.ok && S().coins >= o.coins });
+    if (o) add({ id: 'furn', cat: 'Home', icon: 'house', col: '#d8a64a', title: DQ.cap(o.name), sub: `${o.what ? o.what + ', ' : ''}${fmt(Math.min(S().coins, o.coins))} / ${fmt(o.coins)} coins`, pct: clamp(S().coins / o.coins, 0, 1), eta: etaCoins(o.coins - S().coins), go: 'house', ready: o.ok && S().coins >= o.coins });
   }
   if (DQ.skillUnlocked('farming')) { const pr = D.PLOT_PRICES[S().farm.plotsBought]; if (pr) add({ id: 'plot', cat: 'Home', icon: 'crop', col: '#b8864f', title: 'Another farm plot', sub: `${fmt(Math.min(S().coins, pr))} / ${fmt(pr)} coins`, pct: clamp(S().coins / pr, 0, 1), eta: etaCoins(pr - S().coins), go: 'farming', ready: S().coins >= pr, minor: true }); }
   /* 7. Collection: nearly-finished achievements, bestiary stars, pet bond */
   D.ACH.filter(a => !S().ach[a.id]).map(a => ({ a, p: (a.val() || 0) / a.goal })).filter(x => x.p >= .4 && x.p < 1).sort((x, y) => y.p - x.p).slice(0, 2)
-    .forEach(({ a, p }) => add({ id: 'ach:' + a.id, cat: 'Collection', icon: a.ic in DQ.ICONS ? a.ic : 'trophy', col: '#f3d58a', title: a.name, sub: `${a.desc} · +${fmt(a.coins)} coins`, pct: p, go: 'achievements', minor: true }));
+    .forEach(({ a, p }) => add({ id: 'ach:' + a.id, cat: 'Collection', icon: a.ic in DQ.ICONS ? a.ic : 'trophy', col: '#f3d58a', title: a.name, sub: `${a.desc}, +${fmt(a.coins)} coins`, pct: p, go: 'achievements', minor: true }));
   const fm = DQ.act && DQ.act.kind === 'fight' && D.MON[DQ.act.id];
-  if (fm) { const k = S().beast.kills[fm.id] || 0, nx = [10, 50, 250].find(x => x > k); if (nx) add({ id: 'beast', cat: 'Collection', sprite: fm, col: fm.col, title: `${fm.name} ${'★'.repeat(DQ.beastStars(fm.id) + 1)}`, sub: `${k} / ${nx} defeated · +4% damage against them`, pct: k / nx, go: 'bestiary' }); }
+  if (fm) { const k = S().beast.kills[fm.id] || 0, nx = [10, 50, 250].find(x => x > k); if (nx) add({ id: 'beast', cat: 'Collection', sprite: fm, col: fm.col, title: `${fm.name} ${'★'.repeat(DQ.beastStars(fm.id) + 1)}`, sub: `${k} / ${nx} defeated, +4% damage against them`, pct: k / nx, go: 'bestiary' }); }
   const ap = S().pets.active && D.PET[S().pets.active];
-  if (ap) { const lv = DQ.petLevel(ap.id), nx = D.PET_LEVELS[lv]; if (nx !== undefined) { const m = S().pets.owned[ap.id].aff || 0; add({ id: 'pet', cat: 'Collection', sprite: ap, pet: true, col: ap.col, title: `${ap.name}: bond ${lv + 1}`, sub: `${Math.floor(m)} / ${nx} minutes together · stronger bonus`, pct: m / nx, eta: (nx - m) * 60000, go: 'bestiary', minor: true }); } }
+  if (ap) { const lv = DQ.petLevel(ap.id), nx = D.PET_LEVELS[lv]; if (nx !== undefined) { const m = S().pets.owned[ap.id].aff || 0; add({ id: 'pet', cat: 'Collection', sprite: ap, pet: true, col: ap.col, title: `${ap.name}: bond ${lv + 1}`, sub: `${Math.floor(m)} / ${nx} minutes together, stronger bonus`, pct: m / nx, eta: (nx - m) * 60000, go: 'bestiary', minor: true }); } }
 
   /* Rank: ready first, then closest. Small goals sink below big ones at the same progress. */
   out.forEach(g => { if (!g.hint) g.hint = /coins/.test(g.sub) ? 'Earn coins to see how long' : g.cat === 'Combat' ? 'Train combat to see how long' : ''; });

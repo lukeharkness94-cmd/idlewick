@@ -44,7 +44,7 @@ Q.startQuest = id => {
   if (Q.forecasting || Q.sim?.on) return;
   const body = `<div class="muse-side-choice" data-quest="${id}"><p>${Q.esc(config.text)}</p><p>Completing either approach teaches a recipe you keep.</p>${UI.pickConfirm({key:'side:'+id,act:'sidestorypick',a:id,confirm:'Accept quest',label:'Choose an approach',cls:'muse-choices',opts:Object.entries(config.routes).map(([key,r]) => {
     const requirements = Q.questPreparation({...D.QM[id],obj:r.obj});
-    return {id:key,label:r.name,sub:r.text,disabled:!!requirements.length,why:'Needs '+requirements.map(n=>`${D.SK[n.sk].name} ${n.lvl}`).join(' · ')};
+    return {id:key,label:r.name,sub:r.text,disabled:!!requirements.length,why:'Needs '+requirements.map(n=>`${D.SK[n.sk].name} ${n.lvl}`).join(', ')};
   })})}</div>`;
   const modal=Q.modal({title:D.QM[id].name,body});
   if (S().q.first_steps?.s === 'done') UI.deferDecision(modal, () => !S().q[id]);

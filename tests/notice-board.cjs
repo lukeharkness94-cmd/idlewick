@@ -32,7 +32,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     const q = await p.evaluate(() => ({ tab: !!document.querySelector('#pagebar [data-a="noticeboard"], #pagebar [data-b="noticeboard"]') || [...document.querySelectorAll('#pagebar button')].some(x => /Notice board/.test(x.textContent)), toggle: !!document.querySelector('[data-do="dailyerrands"]') }));
     assert.ok(q.tab, 'Quests has a Notice board tab'); assert.equal(q.toggle, false, 'Quests has no errands toggle');
     await open('today');
-    const t = await p.evaluate(() => ({ tabs: [...document.querySelectorAll('.nb-cats [data-do="boardtab"]')].map(x => x.dataset.a), cards: document.querySelectorAll('.notice-board .errand-card').length }));
+    const t = await p.evaluate(() => ({ tabs: [...document.querySelectorAll('.nb-cats [data-do="boardtab"]')].map(x => x.dataset.a), cards: document.querySelectorAll('.notice-board .errand-row').length }));
     assert.deepEqual(t.tabs, ['today', 'orders', 'wanted', 'challenges']); assert.equal(t.cards, 3, 'Today holds the three errands');
 
     /* 2 */

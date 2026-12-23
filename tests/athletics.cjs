@@ -106,7 +106,7 @@ const { chromium } = require('playwright');
       clipped: q('#view .ath-tabs .lr-c-name, #view .ath-stat .ath-k, #view .illustrated-card b, #view .task-primary').filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 30)), doc: document.documentElement.scrollHeight <= innerHeight + 1 }; });
     assert.deepEqual(page.tabs, ['The Bags', 'The Pendulum', 'The Haul']); assert.equal(page.on, 'The Bags');
     assert.deepEqual(page.stats, ['Speed 21Attack speed +2%', 'Dodge 12Shrug off +3.3%', 'Recovery 26Recover in 4 min'], JSON.stringify(page.stats));
-    assert.deepEqual(page.cards, ['Flour sack', 'Sand bag', 'Leather bag', '???', '???', '???'], 'open stations first, locked ones unnamed'); assert.ok(page.locked.every(t => /^\?\?\? ?Lv (45|60|80)( · \d+ to go)?$/.test(t)), 'a locked card shows only its level: ' + JSON.stringify(page.locked));
+    assert.deepEqual(page.cards, ['Flour sack', 'Sand bag', 'Leather bag', '???', '???', '???'], 'open stations first, locked ones unnamed'); assert.ok(page.locked.every(t => /^\?\?\? ?Level (45|60|80)(, \d+ to go)?$/.test(t)), 'a locked card shows only its level: ' + JSON.stringify(page.locked));
     assert.ok(page.pics && page.row, 'every card has its picture; the rail has its row'); assert.deepEqual(page.clipped, [], 'no clipped label'); assert.ok(page.doc, 'the page fits the window at 1440 x 900');
     /* a locked station tells nothing about itself when selected */
     await p.locator('#view .illustrated-card.locked').first().click({ force: true }); /* aria-disabled, yet it can be looked at */

@@ -105,7 +105,7 @@ const card = (town, kind) => { const done = Q.townImpHas(town, kind), cost = Q.t
   const gain = done ? `Every skill earns ${Math.round(now * 100)}% more XP while you are in ${D.TOWN[town].name}.` : `Every skill would earn ${next}% more XP while you are in ${D.TOWN[town].name}.`;
   const body = done ? '' : `${UI.buildMats ? `<div class="build-needs">${UI.buildMats(cost)}</div>` : ''}
     <div class="btnrow project-actions">${why ? `<small class="hc-why">${esc(why)}</small>` : ''}<button class="btn" data-do="townimp" data-a="${town}|${kind}" ${why ? 'disabled' : ''}>Build for ${UI.money ? UI.money(cost.coins) : fmt(cost.coins)}</button></div>`;
-  return `<section class="panel project-card town-imp-card ${done ? 'done' : ''}"><div class="phead"><div><small class="site-now ps-${done ? 'done' : 'needs'}">${esc(D.TOWN[town].name)} · ${done ? 'Built' : 'Improvement'}</small><h2>${esc(name)}</h2></div></div>
+  return `<section class="panel project-card town-imp-card ${done ? 'done' : ''}"><div class="phead"><div><small class="site-now ps-${done ? 'done' : 'needs'}">${esc(D.TOWN[town].name)}, ${done ? 'Built' : 'Improvement'}</small><h2>${esc(name)}</h2></div></div>
     <div class="project-detail"><p class="proj-story">${esc(Q.townImpLine(town, kind))}</p><p class="proj-benefit">${ico(done ? 'check' : 'star')}${esc(gain)}</p></div>${body}</section>`; };
 const panel0 = UI.projectsPanel;
 if (panel0) UI.projectsPanel = (...a) => { let html = panel0(...a); const town = S().town; if (!T.step[town] || !Q.townImpOpen(town)) return html;

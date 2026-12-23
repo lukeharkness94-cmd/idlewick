@@ -39,7 +39,7 @@ UI.cwWeakHint = m => {
   const best = owned().map(id => D.ITEMS[id]).filter(it => wearable(it) && w.weak.includes(kindDt(it)))
     .map(it => ({ it, hit: hitOn(it, m, kindDt(it)) })).filter(x => x.hit > now).sort((a, b) => b.hit - a.hit)[0];
   if (best) { const dt = kindDt(best.it);
-    return `<div class="cw-weak"><button type="button" class="btn sm primary" data-do="combatequip" data-a="${best.it.id}" data-tip="text:${esc(best.it.name)} deals ${esc(D.DTYPES[dt].name)}: ${esc(multText(m, dt))} and +10% to hit against the ${short(m)}">${DQ.itemIco(best.it)}Use ${esc(best.it.name)} · ${esc(multText(m, dt))}</button></div>`; }
+    return `<div class="cw-weak"><button type="button" class="btn sm primary" data-do="combatequip" data-a="${best.it.id}" data-tip="text:${esc(best.it.name)} deals ${esc(D.DTYPES[dt].name)}: ${esc(multText(m, dt))} and +10% to hit against the ${short(m)}">${DQ.itemIco(best.it)}Use ${esc(best.it.name)} (${esc(multText(m, dt))})</button></div>`; }
   /* a spell you know in its element (a fifth of your damage, so after a weapon) */
   const sp = DQ.skillUnlocked('magic') && (D.SPELLS || []).filter(s => DQ.lvl('magic') >= s.lvl && w.weak.includes(D.SPELL_EL[s.id])).pop(), on = DQ.spellOn() && DQ.spellKnown();
   if (sp && !(on && on.id === sp.id)) return `<div class="cw-weak"><button type="button" class="btn sm" data-do="boardspell" data-a="${sp.id}" data-tip="text:${esc(sp.name)} is ${esc(D.DTYPES[D.SPELL_EL[sp.id]].name)} magic: ${esc(multText(m, D.SPELL_EL[sp.id]))} on its spell hits">${ico('magic')}Ready ${esc(sp.name)}</button></div>`;
@@ -112,7 +112,7 @@ const stripUpdate = x => {
   const mine = DQ.myDtype && DQ.myDtype(), shown = UI.shownFoeId(), trk = act.track ? act.id : null;
   const sig = JSON.stringify([area.id, shown, trk, mine, area.monsters.map(x => met(x.id))]); if (el && el.dataset.sig === sig) return;
   const tiles = DQ.encounterOdds(area).map(o => { const m = o.monster, k = met(m.id), w = k ? DQ.weakOf(m, fightOf(m)) : null, mark = w && w.weak.includes(mine) ? 'good' : w && w.resist.includes(mine) ? 'bad' : '';
-    const nm = k ? m.name : 'Unknown creature', tip = `${nm} · Lv ${m.cl} · ${o.pct}% of encounters${mark === 'good' ? ' · weak to your hits' : mark === 'bad' ? ' · resists your hits' : ''} · click to track it`;
+    const nm = k ? m.name : 'Unknown creature', tip = `${nm}, Lv ${m.cl}, ${o.pct}% of encounters${mark === 'good' ? ', weak to your hits' : mark === 'bad' ? ', resists your hits' : ''}. Click to track it`;
     return `<button type="button" class="cwj-mon ${m.id === shown ? 'here' : ''} ${mark}" data-do="hunttrack" data-a="${m.id}" data-b="${area.id}" aria-pressed="${trk === m.id}" aria-label="${esc(tip)}" data-tip="text:${esc(tip)}">${DQ.monSprite(m, 32, k ? '' : 'sil')}<small>Lv ${m.cl}</small>${mark ? `<i class="cwj-mark" aria-hidden="true">${mark === 'good' ? '✓' : '✗'}</i>` : ''}</button>`; }).join('');
   /* the last tile opens Where to fight over the stage, for another area, the fight carrying on behind it */
   const where = `<button type="button" class="cwj-mon cwj-where" data-do="cwpeek" aria-label="Where to fight" data-tip="text:Where to fight: every area here, the fight carries on">${ico('map')}<small>Areas</small></button>`;

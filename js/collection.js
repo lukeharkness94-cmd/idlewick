@@ -15,8 +15,8 @@ Q.petOdds = id => { const p = D.PET[id], s = p.src || {};
   if (s.type === 'skill') { const st = SK_STAT[s.skill] || ['', 'actions']; return { where: D.SK[s.skill].name, p: s.chance, per: 'action', tries: st[0] ? stat(st[0]) : 0, unit: st[1], go: D.SK[s.skill].page || s.skill }; }
   if (s.type === 'harvest') return { where: 'Farming', p: s.chance, per: 'harvest', tries: S().stats.harvest || 0, unit: 'harvests', go: 'farming' };
   if (s.type === 'boss') return { where: D.MON[s.mon].name, p: s.chance, per: 'victory', tries: S().beast.kills[s.mon] || 0, unit: 'victories', go: 'combat' };
-  if (s.type === 'shop') return { where: `Shop · ${D.TOWN[s.town].name}`, price: s.price, go: 'bestiary' };
-  if (s.type === 'hunt') { const m = D.MON[s.mon]; return { where: `${(n => n === 'Unknown creature' ? '' : n + ' · ')(Q.monName ? Q.monName(m) : m.name)}${D.TOWN[m.town].name} or traps`, p: Math.max(.008, .05 - m.cl * .00035), per: 'defeat', tries: S().beast.kills[m.id] || 0, unit: 'defeated', go: 'combat' }; }
+  if (s.type === 'shop') return { where: `Shop, ${D.TOWN[s.town].name}`, price: s.price, go: 'bestiary' };
+  if (s.type === 'hunt') { const m = D.MON[s.mon]; return { where: `${(n => n === 'Unknown creature' ? '' : n + ', ')(Q.monName ? Q.monName(m) : m.name)}${D.TOWN[m.town].name} or traps`, p: Math.max(.008, .05 - m.cl * .00035), per: 'defeat', tries: S().beast.kills[m.id] || 0, unit: 'defeated', go: 'combat' }; }
   return { where: 'Unknown' }; };
 const meter = (tries, p) => { const exp = Math.max(1, Math.round(1 / p)), pct = Math.min(100, Math.round(tries / exp * 100)); return `<span class="col-meter ${tries > exp ? 'over' : ''}" data-tip="text:Your tries against the average needed"><span class="bar"><i style="width:${pct}%"></i></span></span>`; };
 const row = (cls, art, name, sub, right) => `<div class="mu-odds-row ${cls}"><span class="mu-odds-art">${art}</span><span class="mu-odds-t"><b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="mu-odds-o">${right}</span></div>`;
@@ -24,7 +24,7 @@ const tries = (n, unit, p) => `<small class="mu-tries">${fmt(n)} ${unit} so far<
 const itemArt = (id, known) => `<span class="activity-item-art ${known ? '' : 'blackout'}" style="--art-size:32px">${Q.itemIco(D.ITEMS[id])}</span>`;
 /* a beast in the Menagerie: where it comes from, its odds and your tries, or the egg warming on the Ranch */
 const beastOdds = id => { const own = S().pets.owned[id], egg = Q.eggOf && Q.eggOf(id); if (own) return '';
-  if (egg) return `<p class="mu-odds-line">An egg is warming on the Ranch · hatches in <span data-beast-due="${egg.due}">${Q.fmtTime(Math.max(0, egg.due - Date.now()))}</span></p>`;
+  if (egg) return `<p class="mu-odds-line">An egg is warming on the Ranch, hatches in <span data-beast-due="${egg.due}">${Q.fmtTime(Math.max(0, egg.due - Date.now()))}</span></p>`;
   const o = Q.petOdds(id); if (!o || o.where === 'Unknown') return '';
   const odds = o.price ? `${fmt(o.price)} coins` : o.luck ? (o.p ? `${oneIn(o.p)} each task, ${oneIn(o.kill)} each victory` : '') : o.per === 'try' && o.p ? `${Math.round(o.p * 100)}% chance a try` : o.trap ? `${o.tracks}/5 tracks` : o.p ? `${oneIn(o.p)} per ${o.per}` : '';
   const counted = o.p && !o.luck && o.per !== 'try' && !o.price;
@@ -39,7 +39,7 @@ const luckyOdds = id => { const r = Q.depthRareInfo && Q.depthRareInfo(id); if (
   const give = r.held && !r.donated ? `<div class="btnrow"><button class="btn primary" data-do="depthdonate" data-a="${esc(id)}">Donate to the museum</button></div>` : '';
   if (r.found) return r.donated ? '' : `<p class="mu-odds-line">Found${r.held ? '' : ', but no longer held'}.</p>${give}`;
   if (!r.chance) return `<div class="mu-odds"><span class="k">Where it turns up</span>${row('', '', esc(r.where), '', r.open ? '<b>The first time you finish it</b>' : `<span class="tag">Lv ${r.lvl}</span>`)}</div>`;
-  return `<div class="mu-odds"><span class="k">Where it turns up</span>${row('', '', esc(r.where), '', r.open ? `<b>${oneIn(r.chance)} per ${esc(r.per)} · certain by ${fmt(r.pity)}</b><small class="mu-tries">${fmt(r.tries)} of ${fmt(r.pity)} so far</small>${meter(r.tries, 1 / r.pity)}` : `<span class="tag">Lv ${r.lvl}</span>`)}</div>${give}`; };
+  return `<div class="mu-odds"><span class="k">Where it turns up</span>${row('', '', esc(r.where), '', r.open ? `<b>${oneIn(r.chance)} per ${esc(r.per)}, certain by ${fmt(r.pity)}</b><small class="mu-tries">${fmt(r.tries)} of ${fmt(r.pity)} so far</small>${meter(r.tries, 1 / r.pity)}` : `<span class="tag">Lv ${r.lvl}</span>`)}</div>${give}`; };
 /* the drop a creature's Hall of Creatures entry asks for (js/museum.js), once you have met it */
 const hallOdds = id => { const m = D.MON[id], want = Q.hallDrop ? Q.hallDrop(id) : null, kills = S().beast.kills[id] || 0; if (!m || !want || !kills) return '';
   if (Q.hallGiven(id)) return `<p class="mu-odds-line">Given: ${esc(D.ITEMS[want.id].name)}</p>`;

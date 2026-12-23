@@ -101,13 +101,13 @@ const shown = kind => { const xs = D.WARDROBE.filter(p => p.kind === kind && (Q.
 const card = (kind, p, sel, worn) => { const id = p ? p.id : 'none', owns = !p || Q.wardrobeOwns(p.id), here = !!p && p.town === S().town;
   const L = Object.assign({}, S().look, { wear: { [kind]: p ? p.id : null } }), name = p ? p.name : kindName(kind)[2];
   const state = worn ? '<span class="ok">Wearing</span>' : owns ? (p ? 'Owned' : 'Free') : here ? UI.money(p.price) : esc(townWord(p.town));
-  return `<button type="button" class="illustrated-card tailor-piece ${owns || here ? '' : 'locked'} ${sel ? 'selected' : ''}" data-do="tailorpick" data-a="${id}" aria-pressed="${sel}" data-tip="text:${esc(p ? p.name + (owns || here ? '' : ' · ' + townWord(p.town)) : name)}">`
+  return `<button type="button" class="illustrated-card tailor-piece ${owns || here ? '' : 'locked'} ${sel ? 'selected' : ''}" data-do="tailorpick" data-a="${id}" aria-pressed="${sel}" data-tip="text:${esc(p ? p.name + (owns || here ? '' : ', ' + townWord(p.town)) : name)}">`
     + `<span class="choice-art"><img class="pxa" src="${Q.heroPieceUrl(L, kind)}" width="64" height="64" alt="" draggable="false"></span><b>${esc(name)}</b><span class="choice-state">${state}</span></button>`; };
 UI.tailorPage = () => {
   const town = S().town, kind = kindNow(), pick = pickNow(kind), p = pick === 'none' ? null : D.WARDROBE_PIECE[pick], worn = Q.wardrobeWearing()[kind];
   const change = (p ? p.id : null) !== worn, why = change && p ? Q.wardrobeWhy(p.id) : '', cost = p && !Q.wardrobeOwns(p.id) ? p.price : 0, look = lookOf(kind, pick);
   const label = !change ? 'Wearing' : !p ? 'Take off' : /^Sold in/.test(why) ? why.replace(/\.$/, '') : cost ? 'Buy and wear' : 'Wear';
-  const action = `<button type="button" class="btn ${change && !why ? 'primary' : ''}" data-do="${cost ? 'tailorbuy' : 'tailorwear'}" ${!change || why ? 'disabled' : ''}>${esc(label)}${cost && !/^Sold in/.test(why) ? ' · ' + UI.money(cost) : ''}</button>`;
+  const action = `<button type="button" class="btn ${change && !why ? 'primary' : ''}" data-do="${cost ? 'tailorbuy' : 'tailorwear'}" ${!change || why ? 'disabled' : ''}>${esc(label)}${cost && !/^Sold in/.test(why) ? ' for ' + UI.money(cost) : ''}</button>`;
   const over = !!S().settings.clothesOver, eq = S().equip || {}, hid = p && !over && ((kind === 'hat' && eq.head) || (kind === 'tunic' && eq.body));
   const fig = view => `<span class="barber-fig barber-${view}"><img class="pxa" src="${Q.heroWardrobeUrl(look, view)}" width="144" height="192" alt="" draggable="false"></span>`;
   const kinds = D.WARDROBE_KINDS.map(([k, label]) => `<button type="button" class="btn ${k === kind ? 'on' : ''}" role="tab" aria-selected="${k === kind}" data-do="tailorkind" data-a="${k}">${esc(label)}</button>`).join('');

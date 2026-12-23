@@ -27,12 +27,12 @@ D.THIEF_JOB = { pick: { name: 'Pickpocket', verb: 'Pickpocket', label: 'Pickpock
   heist: { name: 'Heist', verb: 'Rob', label: 'Heist', tab: 'Heists', lvl: 15 } };
 D.THIEF_WAYS = {
   pick: [{ id: 'lane', name: 'Quiet lane', line: 'Steady and careful', speed: 0, odds: 0 },
-    { id: 'square', name: 'Crowded square', line: 'Speed +20% · success −8%', speed: .2, odds: -.08 }],
+    { id: 'square', name: 'Crowded square', line: 'Speed +20%, success −8%', speed: .2, odds: -.08 }],
   burgle: [{ id: 'door', name: 'Front door', line: 'Pick the lock', speed: 0, odds: 0 },
-    { id: 'window', name: 'Window', line: 'Speed +15% · success −6%', speed: .15, odds: -.06 },
-    { id: 'roof', name: 'Roof', line: 'In at the top · speed −15% · success +8%', speed: -.15, odds: .08 }],
+    { id: 'window', name: 'Window', line: 'Speed +15%, success −6%', speed: .15, odds: -.06 },
+    { id: 'roof', name: 'Roof', line: 'In at the top, speed −15%, success +8%', speed: -.15, odds: .08 }],
   heist: [{ id: 'kit', name: 'Your kit', line: 'Uses the kit when the lock opens', speed: 0, odds: 0 },
-    { id: 'crew', name: 'Hired crew', line: 'Coins instead of the kit · success +5%', speed: 0, odds: .05, crew: true }],
+    { id: 'crew', name: 'Hired crew', line: 'Coins instead of the kit, success +5%', speed: 0, odds: .05, crew: true }],
 };
 D.HEIST_HAUL = 3; D.HEIST_GEM = .15; D.CREW_RATE = 3;
 /* a known combination (owner's brief, 12 Dec 2026: "later runs quicker and surer"); each opening then pays the share
@@ -183,7 +183,7 @@ const label0 = Q.actLabel; Q.actLabel = a => { a = a || Q.act; if (!a || a.kind 
   const job = jobOf(n), the = t => /^the /i.test(t) ? t.toLowerCase() : 'the ' + t.toLowerCase(); return job === 'burgle' ? `Burgling ${the(n.name)}` : job === 'heist' ? `Working ${the((D.HEIST_LOCK[n.id] || n).name)}` : label0(a); };
 
 /* ---------- words ---------- */
-Q.burgleLine = id => { const B = Q.burgleInfo(id); return B && B.room ? `Room ${B.step + 1} of ${B.n} · ${B.room.name}` : ''; };
+Q.burgleLine = id => { const B = Q.burgleInfo(id); return B && B.room ? `Room ${B.step + 1} of ${B.n}, ${B.room.name}` : ''; };
 Q.lockLine = id => { const L = Q.lockInfo(id); if (!L) return ''; return L.open ? `Combination known: ${Math.round(D.HEIST_KNOWN.speed * 100)}% quicker` : `Tumblers ${L.known} of ${L.T}`; };
 const pips = id => { const L = Q.lockInfo(id); if (!L) return ''; return `<span class="lock-pips" role="img" aria-label="${esc(Q.lockLine(id))}">${Array.from({ length: L.T }, (_, i) => `<i class="${i < L.known ? 'on' : ''}"></i>`).join('')}</span>`; };
 UI.lockPips = pips;
@@ -216,7 +216,7 @@ const tabNow = () => { const sel = D.NODE['thieve:' + (UI.taskChoice || {}).thie
   return UI.thiefTab; };
 UI.thiefTabNow = tabNow;
 const tabsHtml = cur => `<nav class="btnrow thief-tabs" role="tablist" aria-label="Thieving">${TABS.map(job => { const J = D.THIEF_JOB[job], open = tabOpen(job);
-  return `<button class="btn ${job === cur ? 'on' : ''}" role="tab" aria-selected="${job === cur}" data-do="thieftab" data-a="${job}" ${open ? '' : `disabled data-tip="text:${esc(J.tab)} opens at Thieving ${J.lvl}"`}>${ico({ pick: 'pickpocket', burgle: 'burglary', heist: 'heist' }[job])}${esc(J.tab)}${open ? "" : ` <span class="tab-lock">${ico('lock')}Lv ${J.lvl}</span>`}</button>`; }).join('')}</nav>`;
+  return `<button class="btn ${job === cur ? 'on' : ''}" role="tab" aria-selected="${job === cur}" data-do="thieftab" data-a="${job}" ${open ? '' : `disabled data-tip="text:${esc(J.tab)} opens at Thieving ${J.lvl}"`}>${ico({ pick: 'pickpocket', burgle: 'burglary', heist: 'heist' }[job])}${esc(J.tab)}${open ? "" : ` <span class="tab-lock">${ico('lock')}Level ${J.lvl}</span>`}</button>`; }).join('')}</nav>`;
 UI.DO.thieftab = job => { if (!D.THIEF_JOB[job] || !tabOpen(job)) return; UI.thiefPick[UI.thiefTab] = (UI.taskChoice || {}).thieving; UI.thiefTab = job;
   UI.taskChoice.thieving = UI.thiefPick[job] || firstOf(job); UI.thiefPick[job] = UI.taskChoice.thieving; Q.sfx && Q.sfx('tab'); UI.render(true); tabGuide(job); };
 
@@ -225,15 +225,15 @@ const metrics = (n, extra) => `<p class="activity-metrics">${extra}</p>`;
 const infoFor = (c, n) => { const job = jobOf(n), sec = (Q.durFor('thieve', n.id) / 1000).toFixed(1), p = Math.round(Q.successChance('thieve', n) * 100), xp = n.xp * Q.xpMult('thieving');
   const flo = UI.floLine ? UI.floLine('thieving') : '', goal = UI.goalLine ? UI.goalLine('thieving') : '';
   if (job === 'burgle') { const B = Q.burgleInfo(n.id);
-    return `${UI.thiefJobHtml(n)}<p class="thief-progress" data-b="thiefroom:${n.id}">${esc(Q.burgleLine(n.id))}</p>${metrics(n, `${Math.round(xp)} XP a room · ${sec}s · ${p}% success${flo}`)}${metrics(n, `${n.cmin}–${n.cmax} coins a room · ${n.dmg} damage if caught`)}${goal}`; }
+    return `${UI.thiefJobHtml(n)}<p class="thief-progress" data-b="thiefroom:${n.id}">${esc(Q.burgleLine(n.id))}</p>${metrics(n, `${Math.round(xp)} XP a room, ${sec}s, ${p}% success${flo}`)}${metrics(n, `${n.cmin}–${n.cmax} coins a room, ${n.dmg} damage if caught`)}${goal}`; }
   if (job === 'heist') { const L = Q.lockInfo(n.id), K = D.HEIST_KNOWN, mat = D.QUEST_TOWN_MAT && D.QUEST_TOWN_MAT[n.town];
     const f = L.open ? Q.heistShare(n) : 1, pay = `${Math.round(n.cmin * f)}–${Math.round(n.cmax * f)} coins`;
-    return `${UI.thiefJobHtml(n)}<p class="thief-progress thief-lock" data-b="thieflock:${n.id}">${pips(n.id)}<span>${esc(Q.lockLine(n.id))}</span></p>${metrics(n, `${sec}s a try · ${p}% success · ${n.dmg} damage if caught${flo}`)}${metrics(n, `Opens for ${pay}${mat && D.ITEMS[mat[0]] ? ` and ${esc(nm(mat[0]).toLowerCase())}` : ''}`)}${goal}`; }
+    return `${UI.thiefJobHtml(n)}<p class="thief-progress thief-lock" data-b="thieflock:${n.id}">${pips(n.id)}<span>${esc(Q.lockLine(n.id))}</span></p>${metrics(n, `${sec}s a try, ${p}% success, ${n.dmg} damage if caught${flo}`)}${metrics(n, `Opens for ${pay}${mat && D.ITEMS[mat[0]] ? ` and ${esc(nm(mat[0]).toLowerCase())}` : ''}`)}${goal}`; }
   return c.info; };
 const panel0 = UI.taskPanel; UI.taskPanel = (key, title, kind, choices, verb) => {
   if (key !== 'thieving' || kind !== 'thieve') return panel0(key, title, kind, choices, verb);
   const cur = tabNow(); choices = choices.filter(c => jobOf(D.NODE['thieve:' + c.id]) === cur).map(c => { const n = D.NODE['thieve:' + c.id], job = jobOf(n); if (job === 'pick') return c;
-    const cap = job === 'burgle' ? `Lv ${n.lvl} · ${D.BURGLE_PLAN[n.id].rooms.length} rooms` : `Lv ${n.lvl} ${pips(n.id)}`;
+    const cap = job === 'burgle' ? `Level ${n.lvl}, ${D.BURGLE_PLAN[n.id].rooms.length} rooms` : `Level ${n.lvl} ${pips(n.id)}`;
     return Object.assign({}, c, { caption: cap, info: c.locked ? c.info : infoFor(c, n), verb: D.THIEF_JOB[job].verb }); });
   const sel = choices.find(c => c.id === UI.taskChoice.thieving); if (!sel) UI.taskChoice.thieving = (choices.find(c => !c.locked) || choices[0] || {}).id;
   UI.thiefPick[cur] = UI.taskChoice.thieving;

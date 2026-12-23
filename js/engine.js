@@ -94,7 +94,7 @@ function onLevel(sk, from, to) {
        audit: a fresh hero read "Experience bonus is now +-66%") */
     const bon = Math.round(((DQ.xpBonusBase ? DQ.xpBonusBase(sk) : DQ.xpMult(sk)) / (DQ.earlyPace ? DQ.earlyPace(sk) : 1) - 1) * 100);
     if (bon > 0) details.push(`You now earn ${bon}% extra ${sd.name} XP.`);
-    if (next) { const short = DQ.ui && DQ.ui.unlockShort ? DQ.ui.unlockShort({ what: book[next].join(', ') }) : ''; if (short) { const names = short.split(' · ').map(x => x.replace(/ \([^()]*\)$/, '')); details.push(`At level ${next} you unlock ${names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]}.`); } }
+    if (next) { const short = DQ.ui && DQ.ui.unlockShort ? DQ.ui.unlockShort({ what: book[next].join(', ') }) : ''; if (short) { const names = short.split(/, (?![^()]*\))/).map(x => x.replace(/ \([^()]*\)$/, '')); details.push(`At level ${next} you unlock ${names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]}.`); } }
   }
   if (DQ.sim.on) DQ.sim.levels.push([sk, to]);
   else { DQ.log(`${sd.name} level ${to} reached.`, 'quest'); DQ.emit('levelup', sk, to); }
@@ -226,7 +226,7 @@ DQ.claimQuest = id => {
   try{Object.entries(r.xp || {}).forEach(([k, v]) => DQ.addXp(k, v, { raw: true }));}finally{DQ.xpSource=xpSource;}
   DQ.addCoins(r.coins || 0); Object.entries(r.items || {}).forEach(([k, v]) => DQ.grant(k, v));
   DQ.log(`Quest complete: ${q.name}.`, 'quest');
-  DQ.notify({ kind: 'quest', key: 'qd:' + id, icon: 'quest', col: '#f3d58a', title: `Quest complete: ${q.name}`, thanks: !!q.thanks, text: (q.thanks ? `${q.giver}: “${q.thanks}” ` : '') + (DQ.titleNod ? DQ.titleNod(q) : '') + 'Rewards: ' + DQ.rewardText(r, q).join(' · '), sound: 'quest', burst: true, ttl: 10000 });
+  DQ.notify({ kind: 'quest', key: 'qd:' + id, icon: 'quest', col: '#f3d58a', title: `Quest complete: ${q.name}`, thanks: !!q.thanks, text: (q.thanks ? `${q.giver}: “${q.thanks}” ` : '') + (DQ.titleNod ? DQ.titleNod(q) : '') + 'Rewards: ' + DQ.rewardText(r, q).join(', '), sound: 'quest', burst: true, ttl: 10000 });
   DQ.achDirty = true; checkQuests(); DQ.emit('quests');
 };
 
@@ -294,20 +294,20 @@ DQ.ingredientDiscovery = id => {
  const animal=D.ANIMALS?.find(a=>a.prod===id);if(animal)return {skill:'farming',level:animal.lvl,page:'farming',verb:'Farm',label:`Farming ${animal.lvl}`};
  const recipe=Object.values(D.RECIPES).filter(r=>Object.keys(r.out||{})[0]===id&&(!r.secret||DQ.recipeUsable?.(r))).sort((a,b)=>a.lvl-b.lvl)[0];
  if(recipe)return {skill:recipe.skill,level:recipe.lvl,page:D.SK[recipe.skill].page,kind:'recipe',id:recipe.id,verb:recipe.skill==='smithing'&&(recipe.id.startsWith('smelt_')||D.ITEMS[id]?.ic==='bar')?'Smelt':MAKE_VERB[recipe.skill]||'Make',label:`${D.SK[recipe.skill].name} ${recipe.lvl}`};
- if(D.ITEMS[id]?.type==='gem')return {skill:'mining',level:1,page:'mining',verb:'Mine',label:'Mining 1 · rare find'};
+ if(D.ITEMS[id]?.type==='gem')return {skill:'mining',level:1,page:'mining',verb:'Mine',label:'Mining 1, rare find'};
  const shop=Object.entries(D.SHOPS||{}).find(([town,items])=>items.includes(id)&&DQ.townUnlocked(town))||Object.entries(D.SHOPS||{}).find(([,items])=>items.includes(id));
- if(shop)return {page:'shop',verb:'Buy',label:`Shop · ${DQ.townUnlocked(shop[0])?D.TOWN[shop[0]].name:'reach a later town'}`};
- const drop=D.MONLIST.find(m=>m.drops?.some(d=>d[0]===id));if(drop)return {page:'combat',verb:(drop.hl||drop.huntKind||(DQ.isAnimal&&DQ.isAnimal(drop.id)))?'Hunt':'Loot',label:(drop.boss||drop.mini)?.req?`Combat ${(drop.boss||drop.mini).req} · creature drop`:'Combat · creature drop'};
- return {page:'bestiary',label:'Guide · discover its source'};
+ if(shop)return {page:'shop',verb:'Buy',label:`Shop, ${DQ.townUnlocked(shop[0])?D.TOWN[shop[0]].name:'reach a later town'}`};
+ const drop=D.MONLIST.find(m=>m.drops?.some(d=>d[0]===id));if(drop)return {page:'combat',verb:(drop.hl||drop.huntKind||(DQ.isAnimal&&DQ.isAnimal(drop.id)))?'Hunt':'Loot',label:(drop.boss||drop.mini)?.req?`Combat ${(drop.boss||drop.mini).req}, creature drop`:'Combat, creature drop'};
+ return {page:'bestiary',label:'Guide, discover its source'};
 };
-DQ.recipeDiscovery = r => {if(!r)return null;const fish=DQ.cookingDiscovery(r);if(fish&&!fish.known)return {...fish,item:fish.node.item,source:DQ.ingredientDiscovery(fish.node.item)};const item=Object.keys(r.in||{}).find(id=>!DQ.itemDiscovered(id)&&!(fish?.known&&(D.NODES.fish||[]).some(n=>n.item===id||n.item.replace(/^raw_/,'')===id)));if(!item)return null;const source=DQ.ingredientDiscovery(item);return {known:false,item,source,reason:`${DQ.findVerb?DQ.findVerb(item):'Find'} ${D.ITEMS[item].name} first · ${source.label}`};};
+DQ.recipeDiscovery = r => {if(!r)return null;const fish=DQ.cookingDiscovery(r);if(fish&&!fish.known)return {...fish,item:fish.node.item,source:DQ.ingredientDiscovery(fish.node.item)};const item=Object.keys(r.in||{}).find(id=>!DQ.itemDiscovered(id)&&!(fish?.known&&(D.NODES.fish||[]).some(n=>n.item===id||n.item.replace(/^raw_/,'')===id)));if(!item)return null;const source=DQ.ingredientDiscovery(item);return {known:false,item,source,reason:`${DQ.findVerb?DQ.findVerb(item):'Find'} ${DQ.lowItem(D.ITEMS[item].name)} first (${source.label})`};};
 DQ.cookingDiscovery = r => {
  if(!r||r.skill!=='cooking')return null;
  const inputs=Object.keys(r.in||{}),nodes=(D.NODES.fish||[]).filter(n=>inputs.includes(n.item)||inputs.includes(n.item.replace(/^raw_/,'')));
  if(!nodes.length)return null;
  const known=n=>{const raw=n.item,cooked=raw.replace(/^raw_/,''),seen=S().seen.items||{};return !!(seen[raw]||seen[cooked]||DQ.have(raw)||DQ.have(cooked)||(S().mast||{})['fish:'+n.id]||Object.entries(S().mast||{}).some(([k,count])=>count>0&&k.startsWith('recipe:')&&D.RECIPES[k.slice(7)]?.in[raw])||S().workers.some(w=>(w.made?.[raw]||0)>0));};
  const node=nodes.find(n=>!known(n))||nodes[0];
- return {known:nodes.every(known),node,reason:`Catch ${D.ITEMS[node.item].name} first · Fishing ${node.lvl}`};
+ return {known:nodes.every(known),node,reason:`Catch ${D.ITEMS[node.item].name} first, Fishing ${node.lvl}`};
 };
 DQ.recipeDiscovered = r => !DQ.recipeDiscovery(r);
 DQ.recipeLvlOk = r => !!r && (DQ.lvl(r.skill) >= r.lvl || (r.skill === 'cooking' && !!r.burn && Object.keys(r.in || {}).some(k => /^raw_/.test(k) && DQ.have(k) > 0)));
@@ -412,7 +412,7 @@ DQ.combatInterval = () => {
   const W=D.WTYPES[D.weaponType()]||D.WTYPES.sword;
   return Math.round(W.speed*(1-Math.min(.24,Math.max(0,DQ.combatLvl()-1)*.003))*(DQ.uniqueFx&&DQ.uniqueFx().swift?.9:1)*(DQ.rareFx&&DQ.rareFx()&&DQ.rareFx().fx==='quick'?1-DQ.rareFx().spd:1)*athSpeed());
 };
-DQ.combatSpeedText = () => { const W=D.WTYPES[D.weaponType()]||D.WTYPES.sword,ms=DQ.combatInterval(),lv=Math.round(Math.min(.24,Math.max(0,DQ.combatLvl()-1)*.003)*100),gale=DQ.uniqueFx&&DQ.uniqueFx().swift,RX=DQ.rareFx&&DQ.rareFx(),quick=RX&&RX.fx==='quick',ath=Math.round((1-athSpeed())*1000)/10; return `${W.name}: ${(ms/1000).toFixed(2)}s per attack · ${lv}% faster from Combat level${gale?' · 10% faster from Gale':''}${quick?` · ${Math.round(RX.spd*100)}% faster from ${RX.name}`:''}${ath>0?` · ${ath}% faster from Speed`:''}`; };
+DQ.combatSpeedText = () => { const W=D.WTYPES[D.weaponType()]||D.WTYPES.sword,ms=DQ.combatInterval(),lv=Math.round(Math.min(.24,Math.max(0,DQ.combatLvl()-1)*.003)*100),gale=DQ.uniqueFx&&DQ.uniqueFx().swift,RX=DQ.rareFx&&DQ.rareFx(),quick=RX&&RX.fx==='quick',ath=Math.round((1-athSpeed())*1000)/10; return `${W.name}: ${(ms/1000).toFixed(2)}s per attack, ${lv}% faster from Combat level${gale?', 10% faster from Gale':''}${quick?`, ${Math.round(RX.spd*100)}% faster from ${RX.name}`:''}${ath>0?`, ${ath}% faster from Speed`:''}`; };
 DQ.actDur = a => {
   let d = DQ.durFor(a.kind, a.id);
   if (a.kind === 'fight') d = DQ.combatInterval();
@@ -961,7 +961,7 @@ function kill(m) {
   }
   if (extraCoins) DQ.addCoins(extraCoins);
   if (!DQ.sim.on) DQ.emit('loot', m, drops, c);
-  if (!DQ.sim.on) { DQ.log(`You defeat ${m.boss ? '' : 'the '}${m.name}.${loot.length ? ' ' + loot.join(', ') : ''}`, 'good'); if (loot.length) DQ.floatAt(document.getElementById('av-foe'), loot.slice(0, 2).join(' · '), '#f3d58a'); /* no loot: the stage's own caption names the fall */ DQ.emit('slain'); }
+  if (!DQ.sim.on) { DQ.log(`You defeat ${m.boss ? '' : 'the '}${m.name}.${loot.length ? ' ' + loot.join(', ') : ''}`, 'good'); if (loot.length) DQ.floatAt(document.getElementById('av-foe'), loot.slice(0, 2).join(', '), '#f3d58a'); /* no loot: the stage's own caption names the fall */ DQ.emit('slain'); }
   else DQ.sim.kills++;
   DQ.qev('kill', m.id); DQ.recordKill(m, got);
   /* World Life hooks (hidden recipes, towers, the museum, events): never in forecasts */
@@ -1063,7 +1063,7 @@ DQ.buy = (id, qty = 1) => {
 };
 /* Keepsakes (adventure relics and anything marked keepsake) belong to a story and can never be sold, from any screen. */
 DQ.sellable = id => { const it = D.ITEMS[id]; return !!it && it.type !== 'relic' && !it.keepsake; };
-DQ.KEEPSAKE_NOTE = 'Keepsake · part of an adventure.';
+DQ.KEEPSAKE_NOTE = 'Keepsake, part of an adventure.';
 DQ.sell = (id, qty, from, bulk = false) => {
   const it = D.ITEMS[id], store = from === 'pack' ? S().inv : from === 'bank' ? S().bank : null;
   if (!it || !Number.isFinite(qty) || qty <= 0) return;

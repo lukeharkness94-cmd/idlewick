@@ -120,6 +120,16 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 22 to 23 Dec (the clean-up of anything that reads as AI-made, asked for by the owner before programme step 3) —
+  committed on `claude/confident-darwin-sbnqyu`, not pushed until the owner says so. The owner chose: rewrite all the
+  writing, change every screen on the findings list, redraw the 34 villagers and the towns' houses, and rename ten
+  places and people. **Done, the screens** (`tests/plain-look.cjs`): no middle dots, stylesheet capitals, side
+  stripes, typed sparkles, chevrons, "≈" or emoji, no gradients on buttons and strips; the marks text uses are drawn in the game's own
+  font (`scripts/build-marks-font.py`); a skill's extras sit beside the picked thing, never under the list; Today is a
+  list of three jobs; the boss card says "You can take him on now." only when nothing blocks it; a quest says who pays
+  ("Orrin will give you"); About is short and the makers' tools need `#tools` or `settings.dev`; the built file carries
+  no notes (`scripts/strip-comments.cjs`). **Waiting for the owner**: a sample of three faces, one Ironpeak street,
+  Willowbrook's words and the ten names. Nothing of those four is in the game until they are approved.
 - 22 Dec (the programme, step 2) — committed on `claude/confident-darwin-sbnqyu`, not pushed until the owner says so.
   **Gold is act now** on every button that starts or commits something, small shop buttons included; green is only done
   or enough, reward chips and coins are plain grey, red is a boss, danger or low health (`css/colours.css`,
@@ -132,8 +142,7 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
   (`tests/small-faults.cjs`): the Field guide's region chips, the order of layers, a toast that covered a gold button,
   buttons that stay pressed now blue, and the desktop window's minimum raised to 1216 × 740 (set in `desktop/main.cjs`;
   Electron itself has not been run here).
-  **Also open**: the owner asked for an audit of anything that reads as AI-made (wording, screens, art, names). The
-  findings are with them; nothing changes until they choose. **Next: step 3** (evidence), after the owner's go-ahead.
+  **Next**: the clean-up above, then step 3 (evidence).
 - 22 Dec (the programme, steps 0 and 1) — `docs/programme-2026-12-22.md` is the approved plan, one step at a time: each
   step is built, reported and then waits for the owner. **The owner says when anything is pushed**, the branch included,
   which overrides AGENTS.md's merge early for this work. **Step 0** (save protection): the untouched save is kept from

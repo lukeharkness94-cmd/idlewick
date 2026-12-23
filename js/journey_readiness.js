@@ -10,7 +10,7 @@ const prep=Q.prepAdvice;
 Q.prepAdvice=(...args)=>{
  const rows=prep(...args).map(row=>{if(!row.items?.length)return row;const plan=Q.purchasePlan(row.items),material=plan.missing.find(x=>x.id!=='coins');
   if(material){const can=plan.missing.filter(x=>x.id!=='coins').every(x=>{const src=Q.sourceOf(x.id);return src&&(!src.skill||Q.skillUnlocked(src.skill)&&Q.lvl(src.skill)>=(src.lvl||1))&&(!src.town||Q.townUnlocked(src.town))&&(src.kind!=='shop'||S().coins>=Q.buyPrice(x.id)*(x.need-x.have));});
-   return {...row,title:'Prepare '+D.ITEMS[material.id].name.toLowerCase()+' for your gear',text:plan.missing.map(x=>(x.id==='coins'?'Coins':D.ITEMS[x.id].name)+': '+Q.fmt(x.have)+' / '+Q.fmt(x.need)).join(' · ')+'. This purchase also needs materials.',action:'route',a:material.id,preparing:true,actionable:can,afford:false,purchase:plan};
+   return {...row,title:'Prepare '+D.ITEMS[material.id].name.toLowerCase()+' for your gear',text:plan.missing.map(x=>(x.id==='coins'?'Coins':D.ITEMS[x.id].name)+': '+Q.fmt(x.have)+' / '+Q.fmt(x.need)).join(', ')+'. This purchase also needs materials.',action:'route',a:material.id,preparing:true,actionable:can,afford:false,purchase:plan};
   }
   return {...row,afford:plan.ready,purchase:plan,text:row.text.replace(/You have [\d,]+ coins, enough for all of it\./,'You have the coins and materials for this purchase.')};
  });
@@ -58,7 +58,7 @@ Q.combatSupplyStep=()=>{
  const price=Q.buyPrice(id);if(held>0&&S().coins<price*10)return null;
  const qty=[100,10,1].find(n=>S().coins>=price*n);
  if(!qty)return {title:'Fund your combat supplies',detail:'You need '+D.ITEMS[id].name.toLowerCase()+'. Sell spare supplies or claim a quest reward before continuing.',action:'journeysell',a:id};
- return {title:'Restock '+D.ITEMS[id].name.toLowerCase(),detail:Q.fmt(held)+' left · '+qty+' cost '+Q.fmt(price*qty)+' coins. Your chosen fighting style needs these supplies.',action:'journeysupply',a:id,b:String(qty)};
+ return {title:'Restock '+D.ITEMS[id].name.toLowerCase(),detail:Q.fmt(held)+' left, '+qty+' cost '+Q.fmt(price*qty)+' coins. Your chosen fighting style needs these supplies.',action:'journeysupply',a:id,b:String(qty)};
 };
 const next=Q.journeyNext;
 Q.journeyNext=(id=S().journey||'boss')=>{
@@ -83,7 +83,7 @@ Q.regionNext=()=>{
  if(state==='active'){
   const obj=quest.obj.find((o,i)=>Q.objProg(quest,S().q[quest.id],i)<o.n);
   if(obj?.ev==='kill'&&D.MON[obj.key]&&!D.MON[obj.key].boss){const food=Q.foodStep?.('Prepare food for “'+quest.name+'”.');if(food)return food;
-   return {title:obj.label,detail:quest.giver+' · '+Q.objProg(quest,S().q[quest.id],quest.obj.indexOf(obj))+' / '+obj.n+'. This helps open the regional boss quest.',action:'huntquest',a:obj.key};}
+   return {title:obj.label,detail:quest.giver+', '+Q.objProg(quest,S().q[quest.id],quest.obj.indexOf(obj))+' / '+obj.n+'. This helps open the regional boss quest.',action:'huntquest',a:obj.key};}
   return {title:'Continue “'+quest.name+'”',detail:obj?.label||'Check your next objective.',action:'questcontinue',a:quest.id};
  }
  const need=Q.questPreparation(quest)[0];

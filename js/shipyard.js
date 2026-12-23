@@ -120,17 +120,17 @@
   }
   function harbourServices(id) {
     if (!Q.have(id)) return '';
-    const keel = id === 'boat_skiff' ? Q.itemDiscovered('shallow_refit') ? '<p>Shallow keel fitted · voyages take 15% less base time.</p>' :
-      '<p>Shallow keel · 15% shorter voyages <button class="btn sm" data-do="crossrecipe" data-a="build_shallow_refit">Build at the workshop</button></p>' : '';
+    const keel = id === 'boat_skiff' ? Q.itemDiscovered('shallow_refit') ? '<p>Shallow keel fitted: voyages take 15% less base time.</p>' :
+      '<p>Shallow keel: 15% shorter voyages <button class="btn sm" data-do="crossrecipe" data-a="build_shallow_refit">Build at the workshop</button></p>' : '';
     const upgrades = Object.entries(gear).map(([key,g]) => {
       const owned = fittings(id)[key], cost = fittingCost(id,key);
       const price = Object.entries(cost).map(([k,n]) => UI.needTile(k,n,Q.have(k))).join('');
       const level = fittingLevel(id,key);
       const ready = Q.lvl('sailing') >= level && Object.entries(cost).every(([k,n])=>Q.have(k)>=n);
-      return `<p><b>${g.name}</b> · ${g.effect} ${owned ? 'Fitted' : `<span class="yard-cost needs">${price}</span><button class="btn sm" data-do="yardupgrade" data-a="${id}" data-b="${key}" ${ready?'':'disabled'}>Fit · Sailing ${level}</button>`}</p>`;
+      return `<p><b>${g.name}</b>: ${g.effect} ${owned ? 'Fitted' : `<span class="yard-cost needs">${price}</span><button class="btn sm" data-do="yardupgrade" data-a="${id}" data-b="${key}" ${ready?'':'disabled'}>Fit (Sailing ${level})</button>`}</p>`;
     }).join('');
     const hands = Object.entries(crew).filter(([,job])=>Q.townUnlocked(job.town)).map(([key,job]) =>
-      `<p><b>${job.name}</b> · ${job.effect} <button class="btn sm" data-do="yardcrew" data-a="${key}" data-b="${onCrew(key)?'dismiss':'hire'}" ${!onCrew(key)&&Q.S.coins<job.cost?'disabled':''}>${onCrew(key)?'Dismiss':'Hire · '+job.cost+' coins'}</button></p>`).join('');
+      `<p><b>${job.name}</b>: ${job.effect} <button class="btn sm" data-do="yardcrew" data-a="${key}" data-b="${onCrew(key)?'dismiss':'hire'}" ${!onCrew(key)&&Q.S.coins<job.cost?'disabled':''}>${onCrew(key)?'Dismiss':'Hire for '+job.cost+' coins'}</button></p>`).join('');
     const launch = hull()?.[0]===id ? 'Selected for departure' : `<button class="btn" data-do="yardselect" data-a="${id}" ${Q.act?.kind==='sail'?'disabled':''}>Use this ship</button>`;
     return `<p>${launch}</p><h3>Fittings</h3>${keel}${upgrades}<h3>Crew</h3>${hands}`;
   }
@@ -194,7 +194,7 @@
       'No profitable cloth run here yet. Your purse stays safe.';
     const info = mode==='trade' ? price : mode==='explore' ? 'Look for wildlife, local accounts and lost cooking recipes. Finds go into your field guide, Journal or recipe book.' : 'Bring home local materials. A rare local find can also turn up.';
     const buttons = Object.entries(modes).map(([key,label])=>`<button class="btn sm ${key===mode?'on':''}" aria-pressed="${key===mode}" data-do="voyagemode" data-a="${id}" data-b="${key}" ${Q.act?.kind==='sail'&&Q.act.id===id?'disabled':''}>${label}</button>`).join('');
-    return `<div><p>${Q.esc(chart[coast(id)]?.[0] || choice.name)} · ${Q.esc(hull()?.[1] || 'Skiff')}</p><nav class="btnrow">${buttons}</nav><p>${info}</p></div>`+extra;
+    return `<div><p>${Q.esc(chart[coast(id)]?.[0] || choice.name)}, ${Q.esc(hull()?.[1] || 'Skiff')}</p><nav class="btnrow">${buttons}</nav><p>${info}</p></div>`+extra;
   };
   UI.DO.voyagemode = (id,mode) => {
     if (!D.VOYAGE[id] || !Object.hasOwn(modes,mode) || sail.check(id) || Q.act?.kind==='sail'&&Q.act.id===id) return;
@@ -226,7 +226,7 @@
       const choices = [];
       if (animal) choices.push(()=>{ seen[animal.id]=true; Q.journal('discovery', 'Spotted '+animal.name+' ashore at '+v.name+'. Its sighting is in the field guide.', 'paw'); });
       if (recipe) choices.push(()=>Q.learnRecipe(recipe.id));
-      if (!notes[v.id]) choices.push(()=>{ notes[v.id]=true; Q.journal('discovery',v.name+' · '+v.blurb,'book'); });
+      if (!notes[v.id]) choices.push(()=>{ notes[v.id]=true; Q.journal('discovery',v.name+'. '+v.blurb,'book'); });
       if (choices.length) Q.pick(choices)();
 
     }
@@ -241,7 +241,7 @@
   const pctOf = (id, i) => fittedOf(id, i) / partsFor(id)[i].count;
   const hullName = id => (boatFor(id) || [])[1] || 'Ship';
   const lvlLine = id => { const need = needLvl(id), now = Q.lvl('sailing');
-    return now >= need ? null : `Needs Sailing ${need} · ${need - now} to go`; };
+    return now >= need ? null : `Needs Sailing ${need}, ${need - now} to go`; };
   const stateOf = id => { if (Q.have(id)) return { text: 'Moored at Saltmere', ok: true };
     const lock = lvlLine(id); if (lock) return { text: lock, ok: false, lock: true };
     const n = partsFor(id).filter((p, i) => fittedOf(id, i) >= p.count).length, started = (Q.S.shipyard?.[id] || []).some(v => v > 0);
@@ -282,7 +282,7 @@
     const nDone = parts.filter((p, i) => fittedOf(id, i) >= p.count).length;
     const list = parts.map((p, i) => { const f = fittedOf(id, i), done = f >= p.count, it = D.ITEMS[p.item];
       return `<button type="button" class="yard-part ${sel === i ? 'on' : ''} ${done ? 'done' : ''}" data-do="yardpart" data-a="${i}" aria-pressed="${sel === i}">
-        <span class="yard-part-pic">${Q.itemIco(it)}</span><span class="yard-part-txt"><b>${Q.esc(p.name)}${done ? ` ${Q.ico ? Q.ico('check') : '✓'}` : ''}</b><small>${p.count} ${Q.esc(p.count === 1 ? it.name.toLowerCase() : (Q.plural || (n => n))(it.name).toLowerCase())} · ${f} / ${p.count} fitted</small></span><span class="bar"><i style="width:${Math.round(f / p.count * 100)}%"></i></span></button>`; }).join('');
+        <span class="yard-part-pic">${Q.itemIco(it)}</span><span class="yard-part-txt"><b>${Q.esc(p.name)}${done ? ` ${Q.ico ? Q.ico('check') : '✓'}` : ''}</b><small>${p.count} ${Q.esc(p.count === 1 ? it.name.toLowerCase() : (Q.plural || (n => n))(it.name).toLowerCase())}: ${f} / ${p.count} fitted</small></span><span class="bar"><i style="width:${Math.round(f / p.count * 100)}%"></i></span></button>`; }).join('');
     const p = parts[sel], fitted = fittedOf(id, sel), left = p.count - fitted;
     const rows = left ? options(p.item).map((o, j) => { const it = D.ITEMS[o]; if (!it) return ''; const have = Q.have(o), reach = Q.sourceReach ? Q.sourceReach(o) : null;
       if (j && !have && !Q.itemDiscovered?.(o)) return '';
@@ -294,14 +294,14 @@
     const avail = own || lock ? 0 : Math.min(left, held(p.item)), unit = (Q.plural || (n => n))(D.ITEMS[p.item].name).toLowerCase();
     const go = own ? `<span class="yard-done">Moored at Saltmere</span>` : !left ? ''
       : `<button type="button" class="btn ${avail ? 'primary' : ''} forge-go" data-do="yardfit" data-a="${id}" data-b="${sel}" ${avail ? '' : 'aria-disabled="true"'}>${lock ? Q.esc(`Needs Sailing ${needLvl(id)}`) : avail ? `Fit ${avail} ${Q.esc(avail === 1 ? D.ITEMS[p.item].name.toLowerCase() : unit)}` : `Fit ${Q.esc(p.name.toLowerCase())}`}</button>`;
-    return `<aside class="forge-picker yard-picker" aria-label="Parts"><p class="yard-k">The ${Q.esc(name.toLowerCase())} · ${nDone} of ${parts.length} parts fitted</p><div class="yard-parts">${list}</div>
+    return `<aside class="forge-picker yard-picker" aria-label="Parts"><p class="yard-k">The ${Q.esc(name.toLowerCase())}: ${nDone} of ${parts.length} parts fitted</p><div class="yard-parts">${list}</div>
       ${rows ? `<p class="yard-k">${Q.esc(p.name)}: what it takes</p><div class="forge-opts">${rows}</div>` : ''}${go ? `<div class="yard-fit">${go}</div>` : ''}</aside>`;
   }
   /* where the picked ship sails: each voyage's level, time, a line and its haul (a haul not found yet stays ?) */
   function voyages(sel) {
     const own = Q.have(sel[0]), list = D.VOYAGES.filter(v => v.boat === sel[2]);
     const sec = ms => { const s = Math.round(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)}m${s % 60 ? ' ' + (s % 60) + 's' : ''}` : `${s}s`; };
-    const cards = list.map(v => `<div class="yard-voy"><span class="yard-voy-txt"><b>${Q.esc(v.name)}</b><small>Sailing ${v.lvl} · ${sec(v.t)}</small></span><span class="yard-loot">${v.loot.map(([k]) => { const it = D.ITEMS[k], seen = !Q.itemDiscovered || Q.itemDiscovered(k);
+    const cards = list.map(v => `<div class="yard-voy"><span class="yard-voy-txt"><b>${Q.esc(v.name)}</b><small>Sailing ${v.lvl}, ${sec(v.t)}</small></span><span class="yard-loot">${v.loot.map(([k]) => { const it = D.ITEMS[k], seen = !Q.itemDiscovered || Q.itemDiscovered(k);
         return seen ? `<span class="yard-li">${Q.itemIco(it)}</span>` : `<span class="yard-li unk" data-tip="text:Not found yet" aria-label="Not found yet">?</span>`; }).join('')}</span><small class="yard-voy-line">${Q.esc(v.blurb)}</small></div>`).join('');
     return `<section class="yard-where" aria-label="${own ? 'Sails to' : 'Where it sails'}"><p class="yard-k">${own ? 'Sails to' : 'Where it sails'}</p><div class="yard-voys">${cards}</div></section>`;
   }

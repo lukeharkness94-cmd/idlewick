@@ -125,19 +125,18 @@
   };
   /* when the board turns over: the day is counted in UTC (dayId) */
   const turnsIn = (now = Date.now()) => { const min = Math.max(1, Math.ceil(((dayId(now) + 1) * 86400000 - now) / 60000)); return min >= 60 ? `${Math.round(min / 60)} h` : `${min} min`; };
+  /* one row a job (owner, 22 Dec 2026: the three cards became a list): its picture, what to do and how far along, the pay, the way there */
   const card = e => {
-    const t = Q.dailyTarget(e), done = e.paid, pct = Math.round(100 * e.have / e.target);
-    return `<article class="errand-card ${done ? 'done' : ''}" data-kind="${e.kind}" data-errand="${e.id}"><small class="errand-kind">${KIND_NAME[e.kind]}</small>
-      <span class="errand-art">${t.art}${done ? `<span class="errand-seal" aria-hidden="true">${Q.ico('check')}</span>` : ''}</span>
-      <b class="errand-line">${esc(e.label)}</b>
-      <span class="errand-count"><span class="bar"><i style="width:${pct}%"></i></span><span class="mono">${e.have} / ${e.target}</span></span>
-      <span class="errand-pay">${done ? `<span class="errand-paid">Paid</span>` : ''}${UI.money(e.reward)}</span>
-      ${done ? '' : `<button class="btn errand-route" data-do="dailyroute" data-a="${e.id}" aria-label="${esc(t.name)}: ${esc(D.SK[t.page]?.name || 'Combat')}" data-tip="text:${esc(t.name)}">${UI.activityIcon(t.page)}<span>${esc(t.name)}</span></button>`}</article>`;
+    const t = Q.dailyTarget(e), done = e.paid;
+    return `<li class="errand-row ${done ? 'done' : ''}" data-kind="${e.kind}" data-errand="${e.id}"><span class="errand-art">${t.art}</span>
+      <span class="errand-t"><b class="errand-line">${esc(e.label)}</b><small class="errand-count">${done ? 'Done' : `${e.have} of ${e.target} done`}</small></span>
+      <span class="errand-pay">${UI.money(e.reward)}${done ? '<small class="errand-paid">Paid</small>' : ''}</span>
+      ${done ? '<span class="errand-route" aria-hidden="true"></span>' : `<button class="btn errand-route" data-do="dailyroute" data-a="${e.id}" aria-label="${esc(t.name)}: ${esc(D.SK[t.page]?.name || 'Combat')}">${UI.activityIcon(t.page)}<span>${esc(t.name)}</span></button>`}</li>`;
   };
-  const lockedCard = kind => `<article class="errand-card locked" data-kind="${kind}"><small class="errand-kind">${KIND_NAME[kind]}</small>
-      <span class="errand-art">${pic('skill', KIND_EMBLEM[kind], '', true)}</span><b class="errand-line">???</b><small class="errand-why">${Q.ico('lock')}<span>${OPENS_SHORT[kind]}</span></small></article>`;
+  const lockedCard = kind => `<li class="errand-row locked" data-kind="${kind}"><span class="errand-art">${pic('skill', KIND_EMBLEM[kind], '', true)}</span>
+      <span class="errand-t"><b class="errand-line">???</b><small class="errand-why">${OPENS_SHORT[kind]}</small></span><span class="errand-pay"></span><span class="errand-route">${Q.ico('lock')}</span></li>`;
   /* the Notice board's Today tab (js/notice_board.js) */
-  UI.dailyCardsHtml = () => { const offers = Q.dailyOffers(), by = Object.fromEntries(offers.map(e => [e.kind, e])); return `<div class="daily-list">${KINDS.map(k => by[k] ? card(by[k]) : lockedCard(k)).join('')}</div>`; };
+  UI.dailyCardsHtml = () => { const offers = Q.dailyOffers(), by = Object.fromEntries(offers.map(e => [e.kind, e])); return `<ul class="daily-list" aria-label="Today’s jobs">${KINDS.map(k => by[k] ? card(by[k]) : lockedCard(k)).join('')}</ul>`; };
   UI.dailyTurnsIn = () => turnsIn();
   /* selects the errand's target on its page, never starts it; Back returns to the board */
   UI.DO.dailyroute = id => {

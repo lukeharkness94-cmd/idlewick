@@ -78,7 +78,7 @@ Q.captureTell = id => { const m = myth(id); return m ? D.CAPTURE_TELLS[m.kind][m
 /* what you have learned about a species, in one short line for its card, tooltip and field-guide page */
 Q.captureReadLine = id => { const m = myth(id); if (!m) return ''; const part = st => { const a = Q.readLearned(id, st); if (a) return `${D.READ[a].name} when ${D.TRUST[st].toLowerCase()}`;
     const no = D.READS.filter(x => Q.readKnown(id, st, x.id) === false).map(x => x.name.toLowerCase()); return no.length ? `not ${no.join(' or ')} when ${D.TRUST[st].toLowerCase()}` : ''; };
-  const out = [part(0), part(1)].filter(Boolean).join(' · '); return out ? out[0].toUpperCase() + out.slice(1) : ''; };
+  const out = [part(0), part(1)].filter(Boolean).join(', '); return out ? out[0].toUpperCase() + out.slice(1) : ''; };
 const rawDur = id => { const m = myth(id); return m ? 8000 + m.bl * 90 : 8000; };
 Q.captureXp = (id, ok) => { const m = myth(id); if (!m) return 0; const L = Q.lvl('beastmastery');
   return Math.max(1, Math.round(8 * (5 + .35 * L) * (rawDur(id) / 8000) * (1 + m.bl / 100) / .75 * (ok ? 1 : .3))); };
@@ -176,7 +176,7 @@ if (uses0) Q.usesOf = id => { const out = uses0(id), it = D.ITEMS[id]; if (!it) 
   const what = it.captureTool ? `Catches ${list.length} ${list.length > 1 ? 'beasts' : 'beast'} (Beastmastery ${lo}${hi > lo ? '–' + hi : ''}); used up when you keep one` : `Bait for ${list.length} beasts (Beastmastery ${lo}–${hi}); one per try`;
   const now = ready.length ? `${ready.length} in reach now${seen.length ? ': ' + seen.slice(0, 2).join(', ') : ''}` : next ? `first at Beastmastery ${next.bl}` : '';
   const tier = Math.max(0, D.HUNT_TIERS.findIndex(t => lo <= t.hi));
-  return [{ k: 'capture', text: `${what}${now ? ' · ' + now : ''}`, go: { do: 'capturetier', a: String(tier), label: 'Beastmastery' } }, ...out].slice(0, 3); };
+  return [{ k: 'capture', text: `${what}${now ? ', ' + now : ''}`, go: { do: 'capturetier', a: String(tier), label: 'Beastmastery' } }, ...out].slice(0, 3); };
 
 /* ---------- eggs as lucky finds ---------- */
 /* the four bond beasts first; then (owner, 29 Nov 2026: eggs never dry up) any mythical beast you could already catch:
@@ -200,16 +200,16 @@ const src0 = Q.eggSource; if (src0) Q.eggSource = id => { const p = D.PET[id] ||
 const odds0 = Q.petOdds;
 if (odds0) Q.petOdds = id => { const p = D.PET[id], s = (p && p.src) || {}, spec = (D.BEAST_SPECIES || {})[id];
   if (spec) { const pool = Q.eggPool(), n = Math.max(1, pool.length), here = pool.includes(id);
-    return { where: here ? `Lucky find · one of ${n}` : `Lucky find · from Hero ${spec.hero} in ${D.TOWN[spec.town].name}`, luck: true, p: here ? D.EGG_DROP.action / n : 0, per: 'action', tries: 0, go: 'beastmastery', kill: D.EGG_DROP.kill / n }; }
+    return { where: here ? `Lucky find, one of ${n}` : `Lucky find, from Hero ${spec.hero} in ${D.TOWN[spec.town].name}`, luck: true, p: here ? D.EGG_DROP.action / n : 0, per: 'action', tries: 0, go: 'beastmastery', kill: D.EGG_DROP.kill / n }; }
   if (s.type === 'capture') { const m = myth(s.myth), open = m && Q.lvl('beastmastery') >= m.bl;
-    return { where: `Capture · Beastmastery ${m ? m.bl : '?'}${open ? '' : ' (not yet)'}`, p: open ? Q.captureChance(m.id) : 0, per: 'try', tries: rec().tries[s.myth] || 0, unit: 'tries', go: 'beastmastery' }; }
+    return { where: `Capture, Beastmastery ${m ? m.bl : '?'}${open ? '' : ' (not yet)'}`, p: open ? Q.captureChance(m.id) : 0, per: 'try', tries: rec().tries[s.myth] || 0, unit: 'tries', go: 'beastmastery' }; }
   return odds0(id); };
 
 /* a caught beast's journey starts with the catch, not an egg (eggs.js UI.beastJourney) */
 const journey0 = UI.beastJourney;
 if (journey0) UI.beastJourney = id => { const h = journey0(id), o = S().pets.owned[id]; if (!h || !o || !o.caught) return h;
   const day = new Date(o.caught).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-  return h.replace(/<li class="on"[^>]*>[\s\S]*?<\/li>/, `<li class="on" data-tip="text:Caught alive · ${esc(day)}"><span class="bj-ic">${ico('paw')}</span><small>Caught</small></li>`)
+  return h.replace(/<li class="on"[^>]*>[\s\S]*?<\/li>/, `<li class="on" data-tip="text:Caught alive, ${esc(day)}"><span class="bj-ic">${ico('paw')}</span><small>Caught</small></li>`)
     .replace(/(<li class="on"[^>]*><span class="bj-ic">[\s\S]*?<\/span><small>)Hatched(<\/small>)/, '$1In your pens$2'); };
 
 /* ---------- the Capture tab ---------- */
@@ -227,13 +227,13 @@ UI.DO.captureworked = id => { let n = 0; for (const st of [0, 1]) { const a = Q.
 /* an answer given by hand for the running try only; the standing instruction is untouched */
 UI.DO.captureanswer = ans => { const a = Q.act; if (!a || a.kind !== 'capture' || !D.READ[ans]) return; a.live = { st: Q.captureTrust(a.id), ans }; Q.emit('ui'); };
 const planBlock = id => { const plan = Q.capturePlan(id), pr = Math.round(Q.readChance(id, true) * 100), pw = Math.round(Q.readChance(id, false) * 100);
-  const row = st => `<div class="capture-plan-row"><span class="cp-stage">When ${D.TRUST[st].toLowerCase()}</span>${D.READS.map(r => { const k = Q.readKnown(id, st, r.id), on = plan[st] === r.id, say = k === true ? `what it wants · ${pr}%` : k === false ? `not what it wants · ${pw}%` : 'not tried yet';
-    return `<button type="button" class="btn sm hunt-lure capture-ans ${on ? 'on' : ''} lk-${k === true ? 'yes' : k === false ? 'no' : 'unk'}" data-do="captureplan" data-a="${id}|${st}|${r.id}" aria-pressed="${on}" data-tip="text:${esc(r.name)}: ${esc(r.does.toLowerCase())} · ${say}" aria-label="When ${D.TRUST[st].toLowerCase()}, ${esc(r.name)}: ${say}"><span class="hl-name">${esc(r.name)}</span><i aria-hidden="true">${k === true ? '♥' : k === false ? '✗' : '?'}</i></button>`; }).join('')}</div>`;
+  const row = st => `<div class="capture-plan-row"><span class="cp-stage">When ${D.TRUST[st].toLowerCase()}</span>${D.READS.map(r => { const k = Q.readKnown(id, st, r.id), on = plan[st] === r.id, say = k === true ? `what it wants, ${pr}%` : k === false ? `not what it wants, ${pw}%` : 'not tried yet';
+    return `<button type="button" class="btn sm hunt-lure capture-ans ${on ? 'on' : ''} lk-${k === true ? 'yes' : k === false ? 'no' : 'unk'}" data-do="captureplan" data-a="${id}|${st}|${r.id}" aria-pressed="${on}" data-tip="text:${esc(r.name)}: ${esc(r.does.toLowerCase())}, ${say}" aria-label="When ${D.TRUST[st].toLowerCase()}, ${esc(r.name)}: ${say}"><span class="hl-name">${esc(r.name)}</span><i aria-hidden="true">${k === true ? '♥' : k === false ? '✗' : '?'}</i></button>`; }).join('')}</div>`;
   const better = [0, 1].some(st => { const a = Q.readLearned(id, st); return a && a !== plan[st]; });
   return `<div class="capture-plan"><span class="k">Standing instruction</span>${row(0)}${row(1)}${better ? `<button type="button" class="btn sm capture-worked" data-do="captureworked" data-a="${id}">${ico('check')}Use what worked</button>` : ''}<small class="dim">What you answer on every try, here or away. The right answer works ${pr}% of the time, a wrong one ${pw}%.</small></div>`; };
 const trustChips = id => { const st = Q.captureTrust(id); return `<div class="hunt-steps capture-trust" aria-label="Trust: ${D.TRUST[st]}">${D.TRUST.map((t, i) => `<span class="${i === st ? 'now' : i < st ? 'done' : ''}">${t}</span>`).join('<i aria-hidden="true">→</i>')}</div>`; };
 const expeditionLine = () => { const j = S().pets.expedition; if (!j || !D.PET[j.species]) return '';
-  return `<span class="capture-old-trap">${ico('clock')}Old trap out for ${esc(D.PET[j.species].name)} · <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span></span>`; };
+  return `<span class="capture-old-trap">${ico('clock')}Old trap out for ${esc(D.PET[j.species].name)}, <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span></span>`; };
 UI.captureView = () => {
   if (UI.captureTier === undefined) UI.captureTier = defaultTier();
   const T = D.HUNT_TIERS[UI.captureTier], L = Q.lvl('beastmastery'), C = rec();
@@ -246,17 +246,17 @@ UI.captureView = () => {
     const ms = tierList(i), kept = ms.filter(m => owned(m.id)).length, open = L >= t.lo, on = i === UI.captureTier, here = Q.act && Q.act.kind === 'capture' && ms.some(m => m.id === Q.act.id);
     return `<button type="button" class="lr-cat ${on ? 'on' : ''} ${open ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="capturetier" data-a="${i}"${open ? '' : ` data-tip="text:Opens at Beastmastery ${t.lo}"`}>
       <span class="lr-c-name">${open ? '' : ico('lock')}${esc(t.name)}${here ? '<i class="lr-dot" aria-label="Capturing here"></i>' : ''}</span>
-      <small class="mono">Lv ${t.lo}–${t.hi}</small><small class="lr-c-count" data-tip="text:${kept} of ${ms.length} kept">${kept}/${ms.length}</small><span class="bar"><i style="width:${ms.length ? Math.round(kept / ms.length * 100) : 0}%"></i></span></button>`; }).join('')}<span class="lr-push"></span><div class="capture-head lr-sum">${sum}</div></nav>`;
+      <small class="mono">Level ${t.lo}–${t.hi}</small><small class="lr-c-count" data-tip="text:${kept} of ${ms.length} kept">${kept}/${ms.length}</small><span class="bar"><i style="width:${ms.length ? Math.round(kept / ms.length * 100) : 0}%"></i></span></button>`; }).join('')}<span class="lr-push"></span><div class="capture-head lr-sum">${sum}</div></nav>`;
   const head = '';
   const choices = tierList(UI.captureTier).map(m => { const id = m.id, open = L >= m.bl, seen = Q.mythSeen(id), mineNow = owned(id), need = open ? Q.captureNeed(id) : '', trust = D.TRUST[Q.captureTrust(id)], p = D.PET[pid(id)], K = Q.captureKit(id), learned = seen ? Q.captureReadLine(id) : '';
-    return { id, name: seen ? m.name : '???', artKind: 'creature', artId: id, yieldId: null, locked: !open, revealed: false, blocked: !open || !!need, reason: open ? need : `Needs Beastmastery ${m.bl}`, short: open ? '' : `Lv ${m.bl}`,
-      caption: mineNow ? 'In your pens' : `${D.CAPTURE_KINDS[m.kind]} · Lv ${m.bl}`, stateText: need ? need.replace(/^Needs /, 'No ') : mineNow ? `${trust} · tag & release` : trust,
-      tip: learned ? `${m.name} · ${learned}` : '',
+    return { id, name: seen ? m.name : '???', artKind: 'creature', artId: id, yieldId: null, locked: !open, revealed: false, blocked: !open || !!need, reason: open ? need : `Needs Beastmastery ${m.bl}`, short: open ? '' : `Level ${m.bl}`,
+      caption: mineNow ? 'In your pens' : `${D.CAPTURE_KINDS[m.kind]}, Level ${m.bl}`, stateText: need ? need.replace(/^Needs /, 'No ') : mineNow ? `${trust}, tag & release` : trust,
+      tip: learned ? `${m.name}: ${learned}` : '',
       info: `${kitLine(K)}${trustChips(id)}${open ? planBlock(id) : ''}<p class="dim">Each try, read it and answer. A right answer brings it a stage closer, a wrong one sets it back. At Trusting the ${esc(D.ITEMS[K.tool].name.toLowerCase())} springs. ${Q.captureXpShown(id, true)} Beastmastery XP a capture, ${Q.captureXpShown(id, false)} a try without one.</p>${learned ? `<p class="capture-learned">${ico('book')}${esc(learned)}</p>` : ''}${seen ? `<p class="capture-note">${esc(m.note)}</p>` : ''}<p class="capture-gives">${mineNow ? `${ico('paw')} Already yours: a capture is let go again, for the XP.` : `${ico('paw')} Caught, it goes to your pens. As your companion, ${esc(p ? p.text.charAt(0).toLowerCase() + p.text.slice(1) : 'it gives a small bonus')}.`}</p>` }; });
   if (!choices.length) return head + `<div class="activity-workspace task-panel lr-flow">${nav}${UI.emptyState('lens', 'Not a hoofprint.', `No ${esc(T.name.toLowerCase())} beasts.`)}</div>`;
-  const h = UI.taskPanel('beastmastery', `Capture · ${T.name}`, 'capture', choices, 'Capture')
+  const h = UI.taskPanel('beastmastery', `Capture: ${T.name}`, 'capture', choices, 'Capture')
     .replace(`>${D.TOWN[S().town].name}</small>`, `>Beastmastery ${T.lo}–${T.hi}</small>`).replace('activity-scene capture ', 'activity-scene capture hunt ')
-    .replace('<h2>Choose your spot</h2>', `<h2>${esc(T.name)}</h2><small class="mono">Lv ${T.lo}–${T.hi}</small>`)
+    .replace('<h2>Choose your spot</h2>', `<h2>${esc(T.name)}</h2><small class="mono">Level ${T.lo}–${T.hi}</small>`)
     .replace('activity-workspace task-panel lr-flow lr-list">', `activity-workspace task-panel lr-flow">${nav}`);
   /* a beast's card tooltip names what you have learned about it */
   return head + choices.reduce((out, c) => c.tip && !c.locked ? out.replace(`data-task-id="${c.id}" class="illustrated-card`, `data-tip="text:${esc(c.tip)}" data-task-id="${c.id}" class="illustrated-card`) : out, h);

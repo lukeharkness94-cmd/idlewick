@@ -86,12 +86,12 @@ const lookOf = ({ cut, dye }) => { const L = Object.assign({}, S().look), c = D.
 const townWord = town => `${D.TOWN[town].name}’s barber`;
 const stateOf = (x, owns, worn) => worn ? '<span class="ok">Wearing</span>' : owns ? (x.town ? 'Owned' : 'Free') : x.town !== S().town ? esc(townWord(x.town)) : UI.money(x.price);
 const cutCard = (c, sel, worn) => { const seen = reached(c.town), owns = Q.barberOwnsCut(c.id), look = Object.assign({}, S().look, { style: seen ? c.id : S().look.style });
-  const name = seen ? c.name : '???', tip = seen ? (owns ? c.name : `${c.name} · ${townWord(c.town)}`) : `Reach ${D.TOWN[c.town].name}`;
+  const name = seen ? c.name : '???', tip = seen ? (owns ? c.name : `${c.name}, ${townWord(c.town)}`) : `Reach ${D.TOWN[c.town].name}`;
   return `<button type="button" class="illustrated-card barber-cut ${owns || c.town === S().town ? '' : 'locked'} ${sel ? 'selected' : ''}" data-do="barbercut" data-a="${c.id}" aria-pressed="${sel}" data-tip="text:${esc(tip)}">`
     + `<span class="choice-art ${seen ? '' : 'blackout'}"><img class="pxa" src="${Q.heroHeadUrl(look)}" width="64" height="64" alt="" draggable="false"></span><b>${esc(name)}</b><span class="choice-state">${stateOf(c, owns, worn)}</span></button>`; };
 /* a dye is a swatch of its colour; its name and where it is sold are in its tooltip and under the row once picked */
 const dyeChip = (d, sel, worn) => { const seen = reached(d.town), owns = Q.barberOwnsDye(d.id), here = d.town === S().town;
-  const tip = seen ? d.name + (owns ? (worn ? ' · Wearing' : '') : here ? ' · ' + fmt(d.price) + ' coins' : ' · ' + townWord(d.town)) : 'Reach ' + D.TOWN[d.town].name;
+  const tip = seen ? d.name + (owns ? (worn ? ', worn now' : '') : here ? ', ' + fmt(d.price) + ' coins' : ', ' + townWord(d.town)) : 'Reach ' + D.TOWN[d.town].name;
   return `<button type="button" class="barber-dye ${owns || here ? '' : 'locked'} ${sel ? 'selected' : ''} ${worn ? 'worn' : ''}" data-do="barberdye" data-a="${d.id}" aria-pressed="${sel}" aria-label="${esc(tip)}" data-tip="text:${esc(tip)}">`
     + `<span class="barber-swatch ${seen ? '' : 'unseen'}" style="--sw:${seen ? d.col : 'transparent'}" aria-hidden="true">${seen ? (owns || here ? '' : Q.ico('lock')) : '?'}</span></button>`; };
 /* seven free cuts, then the town cuts you can wear or buy here, then the rest, each in map order */
@@ -102,10 +102,10 @@ UI.barberPage = () => {
   const cost = Q.barberCost(want), why = changeCut || changeDye ? Q.barberWhy(want) : '', cutSeen = reached(c.town), look = lookOf(p);
   const label = !changeCut && !changeDye ? 'Your look now' : cost ? (changeCut && changeDye && !Q.barberOwnsCut(p.cut) && !Q.barberOwnsDye(p.dye) ? 'Buy both' : changeCut && !Q.barberOwnsCut(p.cut) ? 'Buy cut' : 'Buy dye') : changeCut && changeDye ? 'Get this look' : changeCut ? 'Get this cut' : 'Get this colour';
   const label2 = /^Sold in/.test(why) ? why.replace(/\.$/, '') : label;
-  const action = `<button type="button" class="btn ${!why && (changeCut || changeDye) ? 'primary' : ''}" data-do="${cost ? 'barberbuy' : 'barberset'}" ${why || !(changeCut || changeDye) ? 'disabled' : ''}>${esc(label2)}${cost && label2 === label ? ' · ' + UI.money(cost) : ''}</button>`;
+  const action = `<button type="button" class="btn ${!why && (changeCut || changeDye) ? 'primary' : ''}" data-do="${cost ? 'barberbuy' : 'barberset'}" ${why || !(changeCut || changeDye) ? 'disabled' : ''}>${esc(label2)}${cost && label2 === label ? ' for ' + UI.money(cost) : ''}</button>`;
   const fig = view => `<span class="barber-fig barber-${view}"><img class="pxa" src="${Q.heroMirrorUrl(look, view)}" width="144" height="192" alt="" draggable="false"></span>`;
   const name = cutSeen ? c.name : '???';
-  const dyeSeen = d && reached(d.town), dyeLine = !d ? '' : !dyeSeen ? `${D.TOWN[d.town].name}’s barber has a dye.` : `${d.name}${Q.barberOwnsDye(d.id) || d.town === town ? '' : ' · ' + townWord(d.town)}`;
+  const dyeSeen = d && reached(d.town), dyeLine = !d ? '' : !dyeSeen ? `${D.TOWN[d.town].name}’s barber has a dye.` : `${d.name}${Q.barberOwnsDye(d.id) || d.town === town ? '' : ', ' + townWord(d.town)}`;
   return `${UI.shopHeader ? UI.shopHeader() : ''}<div class="visual-shop barber-shop"><section class="panel shop-stock barber-stock" aria-label="Cuts">
       <p class="barber-says">“${esc(D.BARBER_SAYS[town] || 'Sit down. Hold still.')}”</p>
       <div class="illustrated-choices barber-cuts">${order(D.BARBER_CUTS).map(x => cutCard(x, x.id === p.cut, x.id === w.cut)).join('')}</div></section>

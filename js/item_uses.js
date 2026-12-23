@@ -12,7 +12,7 @@ Q.usesOf = id => {
     .sort((a, b) => (S().pinnedProject === b) - (S().pinnedProject === a));
   /* the real shortfall: deliveries, the pack and accepted substitutes count (Project Tracker, 14 Dec 2026) */
   for (const k of projects.slice(0, 1)) { const short = Object.fromEntries(Q.projectShortfall(k))[id] || 0;
-    out.push({ k: 'project', text: `${D.PROJECTS[k].name} · ${short ? `${fmt(short)} more needed` : 'Enough held'}`, go: { do: 'openproject', a: k, label: 'Open it' } }); }
+    out.push({ k: 'project', text: `${D.PROJECTS[k].name}: ${short ? `${fmt(short)} more needed` : 'Enough held'}`, go: { do: 'openproject', a: k, label: 'Open it' } }); }
   /* 2 a hand-in an active quest asks for */
   for (const q of D.QUESTS) { if (Q.questState(q) !== 'active') continue; const st = S().q[q.id], o = q.obj.find((o, j) => o.ev === 'deliver' && o.key === id && Q.objProg(q, st, j) < o.n); if (o) { out.push({ k: 'quest', text: `Hand-in for “${q.name}” (${fmt(o.n - Q.objProg(q, st, q.obj.indexOf(o)))} more)`, go: { do: 'go', a: 'quests', label: 'Quests' } }); break; } }
   /* 3 a research step that spends it */

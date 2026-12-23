@@ -64,13 +64,13 @@ UI.rareProgressHtml = (kind, id) => {
   const rare = Object.values(D.DEPTH_RARE).find(r => r.spot === key);
   if (!rare) return '';
   const z = Q.depthState(), got = z.found[rare.item], n = Math.min(D.DEPTH_RARE_GUARANTEE, Number(z.rareProgress?.[rare.item]) || 0);
-  return `<div class="muse-discovery"><b>${got ? 'Rare find recorded' : 'A rare find is waiting here'}</b><p>${got ? Q.esc(D.ITEMS[rare.item].name) : `${Q.fmt(n)} / ${Q.fmt(D.DEPTH_RARE_GUARANTEE)} successful actions · may appear early`}</p>${!got ? `<span class="bar"><i style="width:${n / D.DEPTH_RARE_GUARANTEE * 100}%"></i></span><small>Progress continues while you are away.</small>` : ''}</div>`;
+  return `<div class="muse-discovery"><b>${got ? 'Rare find recorded' : 'A rare find is waiting here'}</b><p>${got ? Q.esc(D.ITEMS[rare.item].name) : `${Q.fmt(n)} / ${Q.fmt(D.DEPTH_RARE_GUARANTEE)} successful actions, may appear early`}</p>${!got ? `<span class="bar"><i style="width:${n / D.DEPTH_RARE_GUARANTEE * 100}%"></i></span><small>Progress continues while you are away.</small>` : ''}</div>`;
 };
 const block = UI.depthBlock;
 UI.depthBlock = (sk,key,opts) => {
   const html = block(sk,key,opts), gate = step(sk);
-  if (!html || !gate || Q.lvl(sk) < gate.lvl || !D.DEPTH_CFG[sk]?.legend) return html;
+  if (!html || opts?.part === 'choices' || !gate || Q.lvl(sk) < gate.lvl || !D.DEPTH_CFG[sk]?.legend) return html;
   const r = lead(sk), found = Q.depthState().found[D.DEPTH_CFG[sk].legend.id];
-  return html + `<button class="btn sm" data-do="openquest" data-a="legend_lead_${sk}">${Q.ico('book')}${found ? 'Legend found' : r.notes < 50 ? `Field notes ${r.notes}/50` : r.proof < 50 ? `Test the lead ${r.proof}/50` : `Follow the trail ${r.search}/250`}</button>`;
+  return html.replace(/<\/div>$/, '') + `<button class="btn sm" data-do="openquest" data-a="legend_lead_${sk}">${Q.ico('book')}${found ? 'Legend found' : r.notes < 50 ? `Field notes ${r.notes}/50` : r.proof < 50 ? `Test the lead ${r.proof}/50` : `Follow the trail ${r.search}/250`}</button></div>`;
 };
 })();

@@ -11,7 +11,7 @@ const studyQ = m => D.QUESTS.find(q => S().q[q.id] && ['active', 'new'].includes
 /* ---------- one shape for everything in the book ---------- */
 const creature = m => { const r = Q.research(m), R = D.RESEARCH.ranks, seen = r.rank > 0, sq = studyQ(m), prev = r.rank ? r.T[Math.min(r.rank, r.T.length) - 1] : 0;
   return { key: m.id, kind: 'creature', name: seen || sq ? m.name : '???', known: seen, quest: sq, filled: r.rank, total: R.length, n: r.kills, pct: r.next ? Math.max(0, Math.min(100, (r.kills - prev) / Math.max(1, r.next - prev) * 100)) : 100, left: r.next ? r.need : 0,
-    art: size => Q.monSprite(m, size, seen || sq ? '' : 'sil'), sub: m.hl ? (seen ? `Hunting ${m.hl} · ${fmt(r.kills)} caught${Q.huntLureLine && Q.huntLureLine(m.id) ? ' · ' + Q.huntLureLine(m.id) : ''}` : `Hunting ${m.hl}`) : seen ? `Level ${m.cl}${m.boss ? ' boss' : m.mini ? ' challenge' : ''} · ${fmt(r.kills)} defeated` : `${D.TOWN[m.town].name}`,
+    art: size => Q.monSprite(m, size, seen || sq ? '' : 'sil'), sub: m.hl ? (seen ? `Hunting ${m.hl}, ${fmt(r.kills)} caught${Q.huntLureLine && Q.huntLureLine(m.id) ? ', ' + Q.huntLureLine(m.id) : ''}` : `Hunting ${m.hl}`) : seen ? `Level ${m.cl}${m.boss ? ' boss' : m.mini ? ' challenge' : ''}, ${fmt(r.kills)} defeated` : `${D.TOWN[m.town].name}`,
     ladder: R.map((x, i) => ({ name: x[1], text: x[2], at: r.T[i], done: r.rank > i })), unit: 'defeated', m, lvl: m.hl || m.cl || 0,
     /* met: seen at least once; open: you can meet it now (its town reached, or the Hunting level for an animal) */
     met: seen, town: m.hl ? 'hunt' : m.town, ...(() => { const open = m.hl ? Q.skillUnlocked('hunting') && Q.lvl('hunting') >= m.hl : !!(S().towns[m.town] && S().towns[m.town].visited);
@@ -19,7 +19,7 @@ const creature = m => { const r = Q.research(m), R = D.RESEARCH.ranks, seen = r.
 const material = (kind, x, sk, o = {}) => { const m = Q.mastInfo(kind, x.id), lvl = o.lvl != null ? o.lvl : x.lvl, open = ((o.open != null ? o.open : Q.lvl(sk) >= lvl) || m.n > 0) && (kind!=='recipe'||Q.recipeDiscovered(x)), itemId = o.itemId || (kind === 'recipe' ? Object.keys(x.out)[0] : x.item), it = D.ITEMS[itemId], need = kind==='recipe'&&Q.recipeDiscovery(x)?Q.recipeDiscovery(x).reason:o.need || `${D.SK[sk].name} ${lvl}`;
   const art = size => { try { if (o.art) return `<span class="${open ? '' : 'blackout'}">${o.art(size)}</span>`; if (NODE_SK[kind]) return `<span class="${open ? '' : 'blackout'}">${Q.artImage(kind, x.id, size, open ? '' : 'sil', x.name)}</span>`; } catch (e) {} return `<span aria-hidden="${!open}" class="activity-item-art guide-item ${open ? '' : 'blackout'}" style="--art-size:${size >= 96 ? 64 : size >= 64 ? 48 : 32}px">${it ? Q.itemIco(it) : ico('book')}</span>`; };
   return { key: x.id, kind, sk, name: open ? (o.name || x.name) : '???', known: m.n > 0, locked: !open, need, filled: m.stars, total: 5, n: m.n, pct: m.pct, left: m.next ? m.next - m.n : 0, art,
-    sub: `${need}${m.n ? ` · ${fmt(m.n)} ${VERB[kind]}` : ''}`, itemId,
+    sub: `${need}${m.n ? `, ${fmt(m.n)} ${VERB[kind]}` : ''}`, itemId,
     ladder: Q.ENTRY_NAMES.map((nm, i) => ({ name: nm, text: Q.entryPerk(kind, i + 1), at: D.MASTERY_STEPS[i], done: m.stars > i })), unit: VERB[kind], lvl: +lvl || 0,
     met: m.n > 0, town: x.town || null, course: o.course }; };
 /* the chapters (owner, 7 Dec 2026; docs/field-guide-plan.md): the rail lists chapters only, each chapter's sections come
@@ -41,7 +41,7 @@ const topics = () => { const t = [];
   /* Beastmastery captures (beast_capture.js): the mythical beasts, by Beastmastery level; one is named once you have
      tried to catch it */
   if (Q.KIND_EXT.capture && D.MYTHS && Q.skillUnlocked('beastmastery')) t.push({ id: 'capture', group: 'Gathering', name: 'Captures', ic: 'beastmastery', items: () => D.MYTHS.map(m => { const seen = Q.mythSeen ? Q.mythSeen(m.id) : false, open = Q.lvl('beastmastery') >= m.bl;
-    return material('capture', { id: m.id, name: m.name, lvl: m.bl }, 'beastmastery', { open: open && seen, need: !open ? `Beastmastery ${m.bl}` : seen ? `Beastmastery ${m.bl} · ${D.CAPTURE_KINDS[m.kind].toLowerCase()}${Q.captureReadLine && Q.captureReadLine(m.id) ? ' · ' + Q.captureReadLine(m.id) : ''}` : 'Try to catch one', art: size => Q.artImage('creature', m.id, Math.min(64, size), seen ? '' : 'sil', seen ? m.name : 'Unknown beast') }); }) });
+    return material('capture', { id: m.id, name: m.name, lvl: m.bl }, 'beastmastery', { open: open && seen, need: !open ? `Beastmastery ${m.bl}` : seen ? `Beastmastery ${m.bl}, ${D.CAPTURE_KINDS[m.kind].toLowerCase()}${Q.captureReadLine && Q.captureReadLine(m.id) ? ', ' + Q.captureReadLine(m.id) : ''}` : 'Try to catch one', art: size => Q.artImage('creature', m.id, Math.min(64, size), seen ? '' : 'sil', seen ? m.name : 'Unknown beast') }); }) });
   /* practice yards (combat_skills.js): one chapter, a section per style */
   if (D.DRILLS) t.push({ id: 'drill', group: 'Practice', name: 'Practice yards', ic: 'attack', items: () => Object.entries(D.DRILLS).flatMap(([st, rows]) => rows.map(r => material('drill', { id: st + ':' + r.id, name: r.name, lvl: r.lvl }, st, { art: size => Q.artImage('drill', st + ':' + r.id, size, '', r.name) }))) });
   /* Athleticism's gauntlet (athletics.js): one chapter, a section per course */
@@ -62,7 +62,7 @@ Q.guideAlias = ALIAS;
 const reached = e => e.met || (e.town === 'hunt' ? !e.locked : e.town ? !!(S().towns[e.town] && S().towns[e.town].visited) : !e.locked);
 Q.guideCounts = reached;
 const count = all => { const list = all.filter(reached); return { met: list.filter(e => e.met).length, n: list.length, filled: list.reduce((a, e) => a + e.filled, 0), total: list.reduce((a, e) => a + e.total, 0) }; };
-const countLine = c => `${fmt(c.met)} of ${fmt(c.n)} met · ${fmt(c.filled)} of ${fmt(c.total)} entries`;
+const countLine = c => `${fmt(c.met)} of ${fmt(c.n)} met, ${fmt(c.filled)} of ${fmt(c.total)} entries`;
 Q.guideCount = count;
 /* near its next entry: met, not full, at least three quarters of the way */
 const isNear = e => e.met && e.filled < e.total && e.pct >= 75;
@@ -76,7 +76,7 @@ const regionsOf = (topic, items) => { if (!topic.regions) return []; const out =
 /* ---------- the parts ---------- */
 const pips = e => `<span class="gt-pips" aria-hidden="true">${Array.from({ length: e.total }, (_, i) => `<i class="${i < e.filled ? 'on' : ''}"></i>`).join('')}</span>`;
 const tile = (e, sel, showTown) => { const near = isNear(e), full = e.filled >= e.total, fresh = !e.met && !e.locked;
-  const tip = e.locked ? e.need : near ? `Near its next entry · ${fmt(e.left)} more` : fresh ? `Not met yet · ${e.need || ''}` : '';
+  const tip = e.locked ? e.need : near ? `Near its next entry, ${fmt(e.left)} more` : fresh ? `Not met yet, ${e.need || ''}` : '';
   return `<button class="gt ${sel ? 'on' : ''} ${full ? 'full' : ''} ${e.met ? '' : 'unk'} ${near ? 'near' : ''} ${fresh ? 'fresh' : ''} ${e.quest ? 'quest' : ''}" data-do="guidepick" data-a="${esc(e.key)}" aria-pressed="${!!sel}" ${tip ? `data-tip="text:${esc(tip)}"` : ''} aria-label="${esc(e.name)}, ${e.filled} of ${e.total} entries${near ? ', near its next entry' : ''}"><span class="gt-art">${e.art(64)}</span><b>${esc(e.name)}</b>${pips(e)}${showTown && e.town ? `<small class="gt-town">${esc(townName(e.town))}</small>` : ''}</button>`; };
 const section = (topic, name, list, sel, showTown, flat) => { const c = count(list), key = topic.id + '|' + name;
   const head = `<header class="gs-head"><h3>${esc(name)}</h3><span class="gs-count">${countLine(c)}</span><span class="bar" aria-hidden="true"><i style="width:${c.n ? c.met / c.n * 100 : 0}%"></i></span></header>`;
@@ -92,11 +92,11 @@ const nextUp = all => { const pool = all.filter(x => !x.e.locked && Q.guideRoute
   const near = pool.filter(x => x.e.met && x.e.filled < x.e.total && x.e.pct >= 50).sort((a, b) => b.e.pct - a.e.pct).slice(0, 3);
   const fresh = pool.filter(x => !x.e.met && x.e.lvl > 0).sort((a, b) => a.e.lvl - b.e.lvl).slice(0, 5 - near.length > 2 ? 2 : 5 - near.length);
   return near.concat(fresh).slice(0, 5); };
-const nextHtml = list => list.length ? `<section class="panel guide-next" aria-label="Next up"><span class="k">Next up</span><div class="gn-row">${list.map(({ t, e }) => `<button class="gn" data-do="guidenext" data-a="${esc(t.id + '|' + e.kind + '|' + e.key)}" aria-label="${esc(e.met ? e.name : 'Not met yet')}: ${esc((Q.guideRoute(e.kind, e.key) || {}).label || 'Go there')}"><span class="gn-art">${e.kind !== 'creature' && e.itemId && D.ITEMS[e.itemId] ? Q.artImage('item', e.itemId, 32, '', e.met ? e.name : '') : e.art(32)}</span><b>${esc(e.met ? e.name : e.name === '???' ? 'Not met yet' : e.name)}</b><small>${e.met ? `${fmt(e.left)} to next entry` : ['New', e.lvl > 0 ? 'Lv ' + e.lvl : '', e.town ? esc(townName(e.town)) : ''].filter(Boolean).join(' · ') /* two unmet cards told apart by level (polish run, 12 Dec 2026) */}</small></button>`).join('')}</div></section>` : '';
+const nextHtml = list => list.length ? `<section class="panel guide-next" aria-label="Next up"><span class="k">Next up</span><div class="gn-row">${list.map(({ t, e }) => `<button class="gn" data-do="guidenext" data-a="${esc(t.id + '|' + e.kind + '|' + e.key)}" aria-label="${esc(e.met ? e.name : 'Not met yet')}: ${esc((Q.guideRoute(e.kind, e.key) || {}).label || 'Go there')}"><span class="gn-art">${e.kind !== 'creature' && e.itemId && D.ITEMS[e.itemId] ? Q.artImage('item', e.itemId, 32, '', e.met ? e.name : '') : e.art(32)}</span><b>${esc(e.met ? e.name : e.name === '???' ? 'Not met yet' : e.name)}</b><small>${e.met ? `${fmt(e.left)} to next entry` : ['New', e.lvl > 0 ? 'Lv ' + e.lvl : '', e.town ? esc(townName(e.town)) : ''].filter(Boolean).join(', ') /* two unmet cards told apart by level (polish run, 12 Dec 2026) */}</small></button>`).join('')}</div></section>` : '';
 const pageOf = e => { const nextI = e.ladder.findIndex(l => !l.done), sq = e.quest;
   const rows = e.ladder.map((l, i) => `<li class="${l.done ? 'done' : i === nextI ? 'next' : 'later'}"><span class="gl-dot" aria-hidden="true">${l.done ? '✓' : i + 1}</span><div><b>${l.done || i === nextI ? esc(l.name) : '???'}</b>${l.done || i === nextI ? `<small>${esc(l.text)}</small>` : ''}${i === nextI && e.known ? `<span class="gl-prog"><span class="bar"><i style="width:${e.pct}%"></i></span><em class="mono">${fmt(e.n)} / ${fmt(l.at)}</em></span>` : ''}</div>${l.done || (i === nextI && e.known) ? '' : `<em class="gl-at mono">${fmt(l.at)}</em>`}</li>`).join('');
   const act = e.kind === 'creature' ? (`<button class="btn primary" data-do="guide" data-a="${e.key}">${sq ? `Read it for ${esc(sq.giver)}` : 'Read the full page'}</button>${e.m && e.m.hl ? `<button class="btn" data-do="guidemat" data-a="creature" data-b="${esc(e.key)}">Hunt it</button>` : ''}${e.locked ? `<span class="tag">${ico('lock')} ${esc(e.need)}</span>` : ''}`) : e.locked ? `<span class="tag">${ico('lock')} ${esc(e.need)}</span>` : `<button class="btn primary" data-do="guidemat" data-a="${e.kind}" data-b="${esc(e.key)}">${esc((Q.guideRoute(e.kind, e.key) || {}).label || 'Go there')}</button>`;
-  const discovery=Q.studyDiscovery?.(e.kind,e.key),discoveryHtml=discovery&&e.known?`<p class="guide-discovery">${ico('book')} ${esc(discovery.text)} · ${fmt(discovery.left)} more field-guide progress</p>`:'';
+  const discovery=Q.studyDiscovery?.(e.kind,e.key),discoveryHtml=discovery&&e.known?`<p class="guide-discovery">${ico('book')} ${esc(discovery.text)}, ${fmt(discovery.left)} more field-guide progress</p>`:'';
   return `<section class="panel guide-page ${e.filled >= e.total ? 'full' : ''}"><div class="gp-head"><span class="gp-art" data-kind="${e.kind}" data-key="${esc(e.key)}" data-locked="${e.locked || (e.kind === 'creature' && !e.known) ? 1 : 0}">${e.art(96)}</span><div><span class="k">${e.filled} of ${e.total} entries</span><h2>${esc(e.name)}</h2><small>${esc(e.sub)}</small></div></div>${sq ? `<p class="study-tag">${ico('quest')}${esc(sq.giver)} asks you to read this</p>` : ''}${discoveryHtml}${Q.ui.rareProgressHtml && e.known ? Q.ui.rareProgressHtml(e.kind, e.key) : ''}<ol class="guide-ladder">${rows}</ol><div class="btnrow">${act}</div></section>`; };
 const page0 = UI.V.bestiary;
 UI.guideSel = {};
@@ -119,7 +119,7 @@ UI.V.bestiary = () => {
   const c = count(pool), empty = !body ? UI.emptyState('lens', 'Not a sausage.', 'Nothing here matches. Clear the filters to see the whole chapter.', 'sm') : '';
   const all = lists.flatMap(({ t, items: it }) => it.map(e => ({ t, e })));
   return `<div class="guide-book gb2">${nextHtml(nextUp(all))}<nav class="panel guide-index" aria-label="Field guide chapters">${index}</nav>
-    <section class="panel guide-album"><div class="phead"><h2>${esc(topic.name)}</h2></div><p class="ga-count">${F.region ? `<b>${esc(townName(F.region))}</b> · ` : ''}${countLine(c)}</p><div class="gf-bar">${chips}${tools}</div>
+    <section class="panel guide-album"><div class="phead"><h2>${esc(topic.name)}</h2></div><p class="ga-count">${F.region ? `<b>${esc(townName(F.region))}</b>, ` : ''}${countLine(c)}</p><div class="gf-bar">${chips}${tools}</div>
       <div class="ga-body">${body || empty}</div></section>
     ${sel ? pageOf(sel) : ''}</div>`; };
 UI.DO.guidetopic = a => { UI.guideTopic = a; UI.beastTab = null; UI.render(false); };

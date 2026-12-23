@@ -14,13 +14,13 @@ Q.projectBenefitActive=id=>!!S().projects[id];
    pauses it, like the building's own effect */
 D.TOWN_RESTORED={
  willowbrook:{fx:{xpAll:.03},text:'XP +3% in every skill'},
- mossbarrow:{fx:{grow:.1,xp_farming:.05},text:'Crops grow 10% faster · Farming XP +5%'},
+ mossbarrow:{fx:{grow:.1,xp_farming:.05},text:'Crops grow 10% faster, Farming XP +5%'},
  saltmere:{fx:{speed_fishing:.05,speed_sailing:.05},text:'Fishing and Sailing 5% faster'},
  ironpeak:{fx:{speed_mining:.05,speed_smithing:.05},text:'Mining and Smithing 5% faster'},
- gloomfen:{fx:{xp_herbalism:.08,xp_magic:.05},text:'Herbalism XP +8% · Magic XP +5%'},
- emberfall:{fx:{speed_crafting:.05,xp_smithing:.05},text:'Crafting 5% faster · Smithing XP +5%'},
+ gloomfen:{fx:{xp_herbalism:.08,xp_magic:.05},text:'Herbalism XP +8%, Magic XP +5%'},
+ emberfall:{fx:{speed_crafting:.05,xp_smithing:.05},text:'Crafting 5% faster, Smithing XP +5%'},
  skyreach:{fx:{xp_research:.08,xp_enchanting:.08},text:'Scholarship and Enchanting XP +8%'},
- hollow:{fx:{dmg:.03,dr:.03},text:'Damage +3% · damage taken −3%'}
+ hollow:{fx:{dmg:.03,dr:.03},text:'Damage +3%, damage taken −3%'}
 };
 Q.townSites=town=>Object.entries(D.PROJECTS||{}).filter(([,p])=>p.town===town&&!p.relic).map(([id])=>id);
 Q.townRestored=town=>{const ids=Q.townSites(town);return ids.length>0&&ids.every(id=>S().projects[id]);};
@@ -66,7 +66,7 @@ UI.V.shop=()=>{
  const it=D.ITEMS[o.item],why=Q.localSupplyReason(o),n=[1,5,10].includes(UI.localQty)?UI.localQty:1,cost=Q.localSupplyPrice(o)*n,carry=o.carry&&Q.have(o.item)+n>o.carry,available=!why&&!carry&&S().coins>=cost;
  /* kept short (owner, 6 Dec 2026): only what is still missing, said once; the buy button no longer repeats it */
  const needs=[S().projects[o.project]?'':esc(D.PROJECTS[o.project].name),S().damaged?.[o.project]?esc(D.PROJECTS[o.project].name)+' needs repair':'',Q.localStanding()<o.standing?`Standing ${Q.localStanding()} / ${o.standing}`:''].filter(Boolean);
- return `<div class="visual-shop"><section class="panel shop-stock local-stock"><div class="phead"><h2>${esc(D.TOWN[S().town].name)} supplies</h2><small>Standing ${Q.localStanding()}</small></div>${UI.shopTabs('local')}<div class="illustrated-choices">${offers.map(x=>`<button class="illustrated-card ${x.id===o.id?'selected':''}" data-do="localpick" data-a="${x.id}" aria-pressed="${x.id===o.id}"><span class="choice-art">${Q.itemIco(D.ITEMS[x.item])}</span><b>${esc(D.ITEMS[x.item].name)}</b><span class="choice-state" data-tip="text:${esc(D.PROJECTS[x.project].name)} · ${x.standing} standing">${esc(Q.localSupplyReason(x)||'Available · '+fmt(Q.localSupplyPrice(x))+' coins')}</span></button>`).join('')}</div></section><section class="panel shop-task"><h2>${esc(it.name)}</h2><div class="local-picture">${Q.itemIco(it)}</div>${needs.length?`<p class="warn">${needs.map(t=>'◇ '+t).join('<br>')}</p>`:''}${!S().projects[o.project]||S().damaged?.[o.project]?`<button class="btn" data-do="openproject" data-a="${o.project}">Open building</button>`:''}${o.carry?`<p>Carry up to ${o.carry}.</p>`:''}<div class="btnrow">${[1,5,10].map(v=>`<button class="btn ${n===v?'on':''}" data-do="localqty" data-a="${v}">${v}</button>`).join('')}</div><button class="btn primary" data-do="localbuy" data-a="${o.id}" data-b="${n}" ${available?'':'disabled'}>${!why&&carry?'Food reserve full':`Buy ${n} · ${fmt(cost)} coins`}</button>${Q.have(o.item)?`<small>${Q.have(o.item)} held</small>`:''}</section></div>`;
+ return `<div class="visual-shop"><section class="panel shop-stock local-stock"><div class="phead"><h2>${esc(D.TOWN[S().town].name)} supplies</h2><small>Standing ${Q.localStanding()}</small></div>${UI.shopTabs('local')}<div class="illustrated-choices">${offers.map(x=>`<button class="illustrated-card ${x.id===o.id?'selected':''}" data-do="localpick" data-a="${x.id}" aria-pressed="${x.id===o.id}"><span class="choice-art">${Q.itemIco(D.ITEMS[x.item])}</span><b>${esc(D.ITEMS[x.item].name)}</b><span class="choice-state" data-tip="text:${esc(D.PROJECTS[x.project].name)}, ${x.standing} standing">${esc(Q.localSupplyReason(x)||'Available for '+fmt(Q.localSupplyPrice(x))+' coins')}</span></button>`).join('')}</div></section><section class="panel shop-task"><h2>${esc(it.name)}</h2><div class="local-picture">${Q.itemIco(it)}</div>${needs.length?`<p class="warn">${needs.join('<br>')}</p>`:''}${!S().projects[o.project]||S().damaged?.[o.project]?`<button class="btn" data-do="openproject" data-a="${o.project}">Open building</button>`:''}${o.carry?`<p>Carry up to ${o.carry}.</p>`:''}<div class="btnrow">${[1,5,10].map(v=>`<button class="btn ${n===v?'on':''}" data-do="localqty" data-a="${v}">${v}</button>`).join('')}</div><button class="btn primary" data-do="localbuy" data-a="${o.id}" data-b="${n}" ${available?'':'disabled'}>${!why&&carry?'Food reserve full':`Buy ${n} for ${fmt(cost)} coins`}</button>${Q.have(o.item)?`<small>${Q.have(o.item)} held</small>`:''}</section></div>`;
 };
 Object.assign(UI.DO,{localpick:id=>{UI.localSupply=id;UI.render(false);},localqty:n=>{UI.localQty=+n;UI.render(false);},localbuy:(id,n)=>{const ok=Q.buyLocalSupply(id,+n);if(!ok&&Q.saveHealth)Q.toast(Q.saveHealth,true);UI.render(false);},projectshop:id=>{const o=D.LOCAL_SUPPLIES.find(o=>o.project===id);if(o){UI.shopTab='local';UI.localSupply=o.id;Q.go('shop');}}});
 const projects0=UI.projectsPanel;UI.projectsPanel=()=>{

@@ -65,7 +65,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
       const r = D.RECIPES[id], item = r && Object.keys(r.out)[0];
       if (item && Q.brewPreview) {
         const preview = Q.brewPreview(item,r.lvl);
-        if (preview) return lead('Herbalism '+r.lvl+' · This batch: '+preview,
+        if (preview) return lead('Herbalism '+r.lvl+'. This batch: '+preview,
           item==='reed_bait' ? action('Open Fishing','go','fishing') : '');
       }
       return id === 'blend_reed_bait' ? lead('Drink Reed bait from your pack before fishing. It gives 8 percentage points more chance of an extra catch for 20 minutes.', action('Open Fishing', 'go', 'fishing')) : '';

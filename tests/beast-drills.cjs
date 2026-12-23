@@ -38,7 +38,7 @@ const assert = require('node:assert/strict');
       const sum = DQ.simulate(DQ.DRILL.ms * 2 + 1000, DQ.DRILL.ms * 2 + 1000); out.away = [S.pets.drills[id] === undefined, Math.round((sum.beasts && sum.beasts[id] && sum.beasts[id].xp) || 0), /Your beasts:.*bond XP/.test(DQ.ui.welcomeBody(sum, DQ.DRILL.ms * 2 + 1000))];
       return out; });
     /* what a drill gives is on its card, once (owner, 22 Dec 2026) */
-    assert.match(d.button, /^Queue a drill$/); assert.match(d.costLine, /1 bread a drill · 10 min each/); assert.equal(d.gives, 1, 'the bond XP a drill gives is said once');
+    assert.match(d.button, /^Queue a drill$/); assert.match(d.costLine, /1 bread a drill, 10 min each/); assert.equal(d.gives, 1, 'the bond XP a drill gives is said once');
     assert.deepEqual(d.spent, [3, 0], 'one cooked food a drill, no coins'); assert.equal(d.ends, [1, 2, 3].map(n => n * 600000).join(), 'drills chain ten minutes apart');
     assert.equal(d.fourth, false); assert.equal(d.same, true, 'a fourth drill changes nothing'); assert.equal(d.full, true); assert.equal(d.pips, 3); assert.equal(d.drillPen, true);
     assert.equal(d.forecast, 3, 'a forecast pays no drill'); assert.ok(d.live[0] > 0 && d.live[1] && d.live[2] === 2, 'a drill pays when it ends: ' + d.live); assert.equal(d.again, true, 'a free place takes a drill at once');

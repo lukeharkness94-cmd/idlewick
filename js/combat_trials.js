@@ -95,26 +95,26 @@ const LINES = { melee: { win: 'You bow. They bow, slightly later than you would 
 const resultSheet = r => { const t = D.TRIALS[r.sk], rk = t.ranks[r.rank - 1], n = D.TRIAL.tries, draw = r.sk === 'melee' && r.a === r.b;
   const tally = r.sk === 'melee' ? `${r.a} touches to ${r.b}` : `${r.a} of ${n}${r.sk === 'ranged' ? ' in the gold' : ' clean'}`;
   const got = r.first ? `<div class="tr-got"><span class="chip good">${ico(r.sk)}+${fmt(r.xp)} ${esc(D.SK[r.sk].name)} XP</span>${r.learned.map(id => `<span class="chip good">${ico(D.AB[id].ic)}New ability: ${esc(D.AB[id].name)}</span>`).join('')}</div>${r.learned.map(id => `<p class="sm">${esc(D.AB[id].name)}: ${esc(D.AB[id].text)}. Slot it under Abilities on the Combat page.</p>`).join('')}` : r.won ? '<p class="sm dim">You hold this rank already, so this one was for the record.</p>' : `<p class="sm dim">${esc(t.warm)} Twenty warm-ups earn another go.</p>`;
-  return `<div class="tr-result ${r.won ? 'won' : 'lost'}"><p class="tr-verdict"><b>${r.won ? 'Won' : draw ? 'Drawn' : 'Lost'}</b> · ${tally}</p>
+  return `<div class="tr-result ${r.won ? 'won' : 'lost'}"><p class="tr-verdict"><b>${r.won ? 'Won' : draw ? 'Drawn' : 'Lost'}</b>, ${tally}</p>
     <div class="tr-rows"><div><small class="k">You</small>${pips(r.mine, 'me')}</div>${r.theirs ? `<div><small class="k">${esc(rk.name)}</small>${pips(r.theirs, 'them')}</div>` : ''}</div>
     <p>${esc(r.won ? LINES[r.sk].win : draw ? LINES[r.sk].draw : LINES[r.sk].lose)}</p>${got}${r.first && Q.trialStoryHtml ? Q.trialStoryHtml(r.sk, r.rank) : ''}</div>`; };
 Q.trialPanel = sk => { const t = D.TRIALS[sk], z = Z(sk), L = Q.lvl(sk); let cur = sel[sk]; if (!(cur >= 1 && cur <= 5)) cur = sel[sk] = Math.min(5, z.rank + 1);
   const state = i => i <= z.rank ? 'won' : i === z.rank + 1 && L >= D.TRIAL.levels[i - 1] ? 'open' : 'locked';
   const cards = t.ranks.map((rk, n) => { const i = n + 1, s = state(i), T = D.TRIAL.levels[n], ab = D.TRIAL_ABIL.find(a => a.trial[0] === sk && a.trial[1] === i);
-    const cap = s === 'won' ? `Won${i in z.best ? ` · best ${sk === 'melee' ? (z.best[i] > 0 ? '+' : '') + z.best[i] : z.best[i] + ' of ' + D.TRIAL.tries}` : ''}` : s === 'open' ? oddsWord(Q.trialOdds(sk, i)) : L < T ? `${ico('lock')}Lv ${T}` : `${ico('lock')}Win rank ${i - 1}`;
+    const cap = s === 'won' ? `Won${i in z.best ? `, best ${sk === 'melee' ? (z.best[i] > 0 ? '+' : '') + z.best[i] : z.best[i] + ' of ' + D.TRIAL.tries}` : ''}` : s === 'open' ? oddsWord(Q.trialOdds(sk, i)) : L < T ? `${ico('lock')}Lv ${T}` : `${ico('lock')}Win rank ${i - 1}`;
     return `<button type="button" class="illustrated-card art-card tr-card ${s} ${i === cur ? 'selected' : ''}" data-do="trialpick" data-a="${sk}" data-b="${i}" aria-pressed="${i === cur}"><span class="tr-rank">${s === 'won' ? ico('trophy') : ''}Rank ${i}</span><b>${esc(rk.name)}</b><small>${cap}</small>${ab ? `<small class="tr-teach">${s === 'won' ? 'Learned' : 'Teaches'}: ${esc(ab.name)}</small>` : ''}</button>`; }).join('');
   const rk = t.ranks[cur - 1], T = D.TRIAL.levels[cur - 1], s = state(cur), why = Q.trialWhy(sk, cur), ab = D.TRIAL_ABIL.find(a => a.trial[0] === sk && a.trial[1] === cur), [p, q] = Q.trialChances(sk, cur), pc = x => Math.round(x * 100) + '%';
   const figures = s === 'locked' && L < T ? '' : sk === 'melee' ? `<p class="sm">You land ${pc(p)} of your attacks. They land ${pc(q)} of theirs.</p>` : `<p class="sm">You ${sk === 'ranged' ? 'hit the gold' : 'get a working clean'} ${pc(p)} of the time. You need ${D.TRIAL.need} of ${D.TRIAL.tries}.</p>`;
   const reward = s === 'won' ? '' : `<p class="sm">First win: ${fmt(Q.trialXp(cur))} ${esc(D.SK[sk].name)} XP${ab ? ` and the ability ${esc(ab.name)} (${esc(ab.text)})` : ''}.</p>`;
   const prep = `<div class="tr-prep" data-tip="text:${esc(t.warm)} A drill or a cast is one warm-up, a fight won is ${D.TRIAL.win}. A go uses them all."><small class="k">Warm-ups</small><span class="bar"><i style="width:${Math.round(z.prep / D.TRIAL.prep * 100)}%"></i></span><b class="mono">${z.prep} / ${D.TRIAL.prep}</b></div>`;
   return `<div class="arts-page tr-page"><section class="panel arts-focus tr-focus"><div class="arts-portrait" aria-hidden="true">${Q.artImage('skill',sk,64)}</div><span class="k">Rank ${cur}</span><h2 data-tip="text:${esc(t.how)}">${esc(rk.name)}</h2><p>${esc(rk.text)}</p>${figures}${reward}${s === 'won' && Q.trialStoryHtml ? Q.trialStoryHtml(sk, cur) : ''}${prep}
-    <button class="btn primary tr-go" data-do="trialgo" data-a="${sk}" data-b="${cur}" ${why ? 'disabled' : ''}>${esc(t.verb)}${why ? '' : ` · ${oddsWord(Q.trialOdds(sk, cur)).toLowerCase()}`}</button>${why ? `<small class="warn tr-why">${esc(why)}</small>` : ''}</section>
+    <button class="btn primary tr-go" data-do="trialgo" data-a="${sk}" data-b="${cur}" ${why ? 'disabled' : ''}>${esc(t.verb)}${why ? '' : `, ${oddsWord(Q.trialOdds(sk, cur)).toLowerCase()}`}</button>${why ? `<small class="warn tr-why">${esc(why)}</small>` : ''}</section>
   <section class="panel arts-book"><div class="illustrated-choices arts-grid tr-grid">${cards}</div></section></div>`; };
 UI.DO = UI.DO || {};
 UI.DO.trialpick = (sk, i) => { sel[sk] = Number(i); UI.render && UI.render(false); };
 UI.DO.trialgo = (sk, i) => { const r = Q.trialGo(sk, Number(i)); if (!r) { const why = Q.trialWhy(sk, Number(i)); if (why && Q.toast) Q.toast(why, true); return; }
   Q.sfx && Q.sfx(r.won ? (r.first ? 'perk' : 'craft') : 'miss'); if (r.first) sel[sk] = Math.min(5, r.rank + 1);
   UI.render && UI.render(false); UI.renderHud && UI.renderHud();
-  Q.modal({ title: `${D.TRIALS[sk].name} · ${D.TRIALS[sk].ranks[r.rank - 1].name}`, body: resultSheet(r) }); };
+  Q.modal({ title: `${D.TRIALS[sk].name}, ${D.TRIALS[sk].ranks[r.rank - 1].name}`, body: resultSheet(r) }); };
 UI.trialTabName = sk => D.TRIALS[sk] ? D.TRIALS[sk].name : '';
 })();

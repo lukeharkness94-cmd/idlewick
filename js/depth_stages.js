@@ -94,10 +94,9 @@ DQ.depthSysOpen = DQ.depthSys;
 DQ.depthSysState = (sk, id) => { const p = at(sk, id); if (!p || !S() || !levelIn(sk, p.s)) return 'locked'; if (!prevUsed(sk, id)) return 'next'; return U()[id] ? 'used' : 'open'; };
 
 /* the giver: someone met who knows the skill (the skill's own townsfolk first), else the first of them */
-const TITLE = /^(the|Old|Elder|Sergeant|Seamstress|Hunter|Archivist|Harbourmaster|Mother|Granny|Foreman|Warden|Abbot|Smith|Captain|Fencing-master|Examiner|Fletcher|Brother|Sister|Father|Master|Mistress|Doctor|Herbalist|Chef|Cook)$/i;
 const giverOf = sk => { const pref = ((D.DEPTH_CFG || {})[sk] || {}).givers || [], met = DQ.folkMet ? DQ.folkMet() : [], all = D.FOLK || [];
   return pref.map(id => met.find(f => f.id === id)).find(Boolean) || pref.map(id => all.find(f => f.id === id)).find(Boolean) || null; };
-const shortName = f => String(f.n).split(' ').filter(x => !TITLE.test(x))[0] || f.n;
+const shortName = f => DQ.folkShort(f.n);
 const sayOf = id => { const g = GUIDE[id]; try { return g ? g.say() : ''; } catch (e) { return ''; } };
 DQ.depthGuideLine = (sk, id) => { const t = sayOf(id); if (!t) return ''; const f = giverOf(sk); return f ? `${shortName(f)}: “${t}”` : `“${t}”`; };
 
@@ -148,8 +147,8 @@ const guideHtml = sk => { const list = ORDER[sk]; if (!list || !S() || (DQ.skill
   const recipeLocked = r && lvl(r.skill) < r.lvl;
   const nx = list[list.indexOf(cur) + 1], waiting = nx && DQ.depthSysState(sk, nx.id) === 'next';
   const f = giverOf(sk), face = f && DQ.folkPortrait ? DQ.folkPortrait(f.n, 32, 'dp-face') : '';
-  const btn = r && UI.DO && UI.DO.skillrecipe ? `<button class="btn sm" data-do="skillrecipe" data-a="${esc(r.id)}" ${recipeLocked?'disabled':''}>${esc(r.name)}${recipeLocked?` · ${esc(D.SK[r.skill].name)} ${r.lvl}`:''}</button>` : '';
-  return `<div class="dp-guide" data-dpk="guide:${esc(cur.id)}" role="note" aria-label="${esc(`New: ${nameOf(cur.id)}`)}">${face}<span class="dp-gtxt"><b>New: ${esc(nameOf(cur.id))}</b><span class="dp-gsay">${esc(DQ.depthGuideLine(sk, cur.id))}</span>${waiting ? `<small class="dp-gnext">Next up: <b>${esc(nameOf(nx.id))}</b> · ${esc(todoOf(cur.id))} to open it</small>` : ''}</span>${btn}</div>`; };
+  const btn = r && UI.DO && UI.DO.skillrecipe ? `<button class="btn sm" data-do="skillrecipe" data-a="${esc(r.id)}" ${recipeLocked?'disabled':''}>${esc(r.name)}${recipeLocked?`, ${esc(D.SK[r.skill].name)} ${r.lvl}`:''}</button>` : '';
+  return `<div class="dp-guide" data-dpk="guide:${esc(cur.id)}" role="note" aria-label="${esc(`New: ${nameOf(cur.id)}`)}">${face}<span class="dp-gtxt"><b>New: ${esc(nameOf(cur.id))}</b><span class="dp-gsay">${esc(DQ.depthGuideLine(sk, cur.id))}</span>${waiting ? `<small class="dp-gnext">Next up: <b>${esc(nameOf(nx.id))}</b>, ${esc(todoOf(cur.id))} to open it</small>` : ''}</span>${btn}</div>`; };
 UI.depthGuideHtml = guideHtml;
 if (UI.depthBlock) { const db0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {}) => { const h = db0(sk, key, o); if (o.part === 'choices') return h; const g = guideHtml(sk); if (!g) return h;
   if (!h) return `<div class="depth ${o.cls || ''}" data-skill="${sk}">${g}</div>`;

@@ -160,7 +160,7 @@ DQ.gearVerdict = id => {
   return it.unique && !(c.cur && c.cur.unique) ? 'unique' : null;
 };
 DQ.gearNet = id => { const c = DQ.compareItem(id); return c && !c.same && !c.tool && c.cur ? c.itemRows.reduce((n, r) => n + r.d, 0) : null; };
-DQ.gearMark = id => { const v = DQ.gearVerdict(id); return v ? `<span class="gear-cmp ${v}" aria-label="${v === 'up' ? 'Better than equipped' : v === 'down' ? 'Worse than equipped' : 'Unique effect'}">${v === 'up' ? '▲' : v === 'down' ? '▼' : '✦'}</span>` : ''; };
+DQ.gearMark = id => { const v = DQ.gearVerdict(id); return v ? `<span class="gear-cmp ${v}" aria-label="${v === 'up' ? 'Better than equipped' : v === 'down' ? 'Worse than equipped' : 'Unique effect'}">${v === 'up' ? '▲' : v === 'down' ? '▼' : '★'}</span>` : ''; };
 
 /* ---------- Recommended levels for quests (Nov 2026) ----------
    So players can tell which quest to tackle first: the Hero level the quest opens at, the Combat level of the
@@ -209,31 +209,31 @@ const hm = ms => { ms = Math.max(0, ms); const m = Math.round(ms / 60000); retur
 DQ.playtestReport = () => {
   sample();
   const st = S(), t = st.tele, ts = DQ.timeStats(), L = [];
-  L.push(`IDLEWICK PLAYTEST REPORT · version 0.4 · ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`);
-  L.push(`Hero: ${st.name} · Hero level ${DQ.advLvl()} · combat ${DQ.combatLvl()} · town ${D.TOWN[st.town].name} · coins ${fmt(st.coins)}`);
+  L.push(`IDLEWICK PLAYTEST REPORT, version 0.4, ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`);
+  L.push(`Hero: ${st.name}, Hero level ${DQ.advLvl()}, combat ${DQ.combatLvl()}, town ${D.TOWN[st.town].name}, coins ${fmt(st.coins)}`);
   L.push('');
   L.push('TIME');
-  L.push(`  In game: ${hm(ts.play)} · Away: ${hm(ts.away)} (counted as ${hm(ts.awayEff)} of work) · Total: ${hm(ts.total)} · Sessions: ${ts.sessions}`);
+  L.push(`  In game: ${hm(ts.play)}, Away: ${hm(ts.away)} (counted as ${hm(ts.awayEff)} of work), Total: ${hm(ts.total)}, Sessions: ${ts.sessions}`);
   L.push(`  Since the hero was created: ${hm(Date.now() - st.created)}`);
   L.push('');
   L.push('HERO LEVEL TIMELINE (in-game time when each level was reached)');
   const lv = Object.keys(t.adv).map(Number).sort((a, b) => a - b);
   const shown = lv.filter(l => l <= 10 || l % 5 === 0 || l === lv[lv.length - 1]);
-  L.push('  ' + (shown.length ? shown.map(l => `L${l} ${hm(t.adv[l])}`).join(' · ') : 'none yet'));
+  L.push('  ' + (shown.length ? shown.map(l => `L${l} ${hm(t.adv[l])}`).join(', ') : 'none yet'));
   L.push('');
-  L.push('SKILLS (level · first reached 2, 5, 10, 15 …)');
-  D.SKILLS.forEach(s => { if (!DQ.skillUnlocked(s.id)) { L.push(`  ${s.name}: locked`); return; } const marks = Object.keys(t.skill).filter(k => k.startsWith(s.id + ':')).map(k => ({ l: +k.split(':')[1], at: t.skill[k] })).sort((a, b) => a.l - b.l); L.push(`  ${s.name} ${DQ.lvl(s.id)}${DQ.masteryRank(s.id) ? ` (mastery ${DQ.masteryRank(s.id)})` : ''}: ${marks.map(m => `L${m.l} ${hm(m.at)}`).join(' · ')}`); });
+  L.push('SKILLS (level, first reached 2, 5, 10, 15 …)');
+  D.SKILLS.forEach(s => { if (!DQ.skillUnlocked(s.id)) { L.push(`  ${s.name}: locked`); return; } const marks = Object.keys(t.skill).filter(k => k.startsWith(s.id + ':')).map(k => ({ l: +k.split(':')[1], at: t.skill[k] })).sort((a, b) => a.l - b.l); L.push(`  ${s.name} ${DQ.lvl(s.id)}${DQ.masteryRank(s.id) ? ` (mastery ${DQ.masteryRank(s.id)})` : ''}: ${marks.map(m => `L${m.l} ${hm(m.at)}`).join(', ')}`); });
   L.push('');
   L.push('FIRST TIME EACH SYSTEM WAS USED (in-game time)');
-  L.push('  ' + Object.keys(FEATURES).map(k => `${k} ${t.first[k] != null ? hm(t.first[k]) : 'not yet'}`).join(' · '));
+  L.push('  ' + Object.keys(FEATURES).map(k => `${k} ${t.first[k] != null ? hm(t.first[k]) : 'not yet'}`).join(', '));
   L.push('');
   L.push('COUNTS');
-  const x = st.stats; L.push(`  defeated ${x.kill} · deaths ${x.deaths} · catches ${x.catch} · logs ${x.chop} · ores ${x.mine} · cooked ${x.cook} · burnt ${x.burn} · smithed ${x.smith} · crafted ${x.craft} · harvested ${x.harvest} · rare finds ${x.rare}`);
-  L.push(`  bosses beaten ${Object.values(st.towns).filter(q => q.boss).length} · towns visited ${Object.values(st.towns).filter(q => q.visited).length} · quests done ${D.QUESTS.filter(q => DQ.questState(q) === 'done').length}/${D.QUESTS.length} · pets ${Object.keys(st.pets.owned).length} · workers ${st.workers.length}`);
-  L.push(`  backpack ${DQ.packSlots()}/${DQ.packMax()} · bank item types ${Object.keys(st.bank).length} · queue ${(st.queue || []).length} · default pace ${st.defPace || 'steady'}`);
+  const x = st.stats; L.push(`  defeated ${x.kill}, deaths ${x.deaths}, catches ${x.catch}, logs ${x.chop}, ores ${x.mine}, cooked ${x.cook}, burnt ${x.burn}, smithed ${x.smith}, crafted ${x.craft}, harvested ${x.harvest}, rare finds ${x.rare}`);
+  L.push(`  bosses beaten ${Object.values(st.towns).filter(q => q.boss).length}, towns visited ${Object.values(st.towns).filter(q => q.visited).length}, quests done ${D.QUESTS.filter(q => DQ.questState(q) === 'done').length}/${D.QUESTS.length}, pets ${Object.keys(st.pets.owned).length}, workers ${st.workers.length}`);
+  L.push(`  backpack ${DQ.packSlots()}/${DQ.packMax()}, bank item types ${Object.keys(st.bank).length}, queue ${(st.queue || []).length}, default pace ${st.defPace || 'steady'}`);
   L.push('');
   L.push('LAST ABSENCES (real time → counted)');
-  L.push('  ' + (t.away.length ? t.away.slice(-10).map(a => `${hm(a.gap)} → ${hm(a.eff)}`).join(' · ') : 'none'));
+  L.push('  ' + (t.away.length ? t.away.slice(-10).map(a => `${hm(a.gap)} → ${hm(a.eff)}`).join(', ') : 'none'));
   if (DQ.errors && DQ.errors.length) { L.push(''); L.push('ERRORS'); DQ.errors.slice(-5).forEach(e => L.push('  ' + e.msg.slice(0, 200))); }
   L.push('');
   L.push('NOTES FOR THE TESTER: what felt too slow, too fast, confusing or boring?');
