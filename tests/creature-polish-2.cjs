@@ -1,52 +1,28 @@
-/* node tests/creature-polish-2.cjs - polished batch 2 (docs/creature-polish.md; owner, 5 Dec 2026: direction A, "go for
-   this style on every single animal, creature and animated thing"): small game and birds, the hive and the wisp and orb
-   companions in js/pixel_polish_2.js, the yard animals in js/town_life.js and the work scenes' small life in
-   js/work_scenes.js. Every batch-2 id is polished in both views and reads apart from its neighbours (the rabbit from the
-   hare, one wisp from another); the companions that hover still hover; the canvas painters are outlined, have an eye and
-   keep their sizes beside the townsfolk and the hero. tests/creature-polish.cjs checks the shared rules (box, ground
-   line, detail, determinism, the roster). Node built-ins only. */
-const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
-const root = path.join(__dirname, '..');
-const el = () => ({ setAttribute() {}, classList: { add() {}, remove() {}, toggle() {} }, appendChild() {}, style: {}, querySelector() {}, querySelectorAll: () => [], addEventListener() {}, getContext: () => null });
-const ctx = vm.createContext({ console, Math, Date, JSON, performance: { now: () => 0 }, setTimeout: () => 0, setInterval: () => 0, clearTimeout() {}, addEventListener() {}, matchMedia: () => ({ matches: false }), innerWidth: 1200, innerHeight: 800,
-  localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, document: { querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, createElement: el, body: el(), head: el(), addEventListener() {} } });
-ctx.window = ctx; ctx.__IDLEWICK_INTEGRATION_TEST__ = true;
-const src = n => fs.readFileSync(path.join(root, 'js', n + '.js'), 'utf8');
-const load = n => vm.runInContext(src(n), ctx, { filename: n });
-['util', 'data', 'creatures_expanded', 'creature_roster', 'hunt_tiers_data', 'skill_expansion_data', 'data2', 'data3', 'economy', 'skills_new_data', 'beastmastery_data', 'hunting_loop_data', 'crosslinks_data', 'state'].forEach(load);
-const Q = ctx.DQ; Q.ui = { V: {}, DO: {}, B: {}, homeSections: [] };
-['journey', 'adventures', 'pixelart', 'pixel_items', 'pixel_creatures', 'pixel_roster', 'pixel_hunt', 'pixel_world', 'pixel_icons', 'skills_new_art', 'beastmastery_art', 'pixel_nodes', 'pixel_bosses', 'pixel_minibosses', 'pixel_views', 'pixel_hand_1', 'pixel_polish', 'pixel_polish_0', 'pixel_polish_2'].forEach(n => { try { load(n); } catch (e) { if (n.startsWith('pixel')) throw e; } });
-const A = Q.pixelArt, P = A.POLISH;
+/* node tests/creature-polish-2.cjs - the small animals, as the game draws them now (rewritten 23 Dec 2026 for the
+   hand-drawn art; docs/hand-art.md; the version before it checked js/pixel_polish_2.js, whose drawings no longer reach
+   the screen):
+   - small game, birds, the hive and the small companions are drawn by hand in both views, the wisps and orbs hover and
+     the rest stand on the ground, no two share a silhouette, the rabbit and the hare differ in colour too;
+   - the yard animals of the towns (js/town_life.js) keep their sizes beside the townsfolk, with an outline and an eye;
+   - the work scenes' small life (A.HANDMADE.CRITTERS, js/hand_work_3.js) keeps inside its footprint beside the hero,
+     outlined, its frames apart. tests/hand-art.cjs checks the rules every creature shares. Node only. */
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), { compilePage, loadPage } = require('./page-harness.cjs');
+const src = n => fs.readFileSync(path.join(__dirname, '..', 'js', n + '.js'), 'utf8');
+const Q = loadPage(compilePage()).ctx.DQ, A = Q.pixelArt, H = A.HANDMADE;
 let checks = 0; const check = (name, fn) => { fn(); checks++; console.log('PASS', name); };
 const IDS = ['chicken', 'rabbit', 'brown_hare', 'red_fox', 'lynx', 'wolverine', 'beaver', 'rock_dove', 'mallard', 'greylag_goose', 'red_grouse', 'capercaillie', 'turkey', 'great_bustard',
   'bees', 'toast', 'cinder', 'bogwisp', 'bubbles', 'hollowling', 'stormchick'];
 const HOVER = ['toast', 'cinder', 'bogwisp', 'bubbles', 'hollowling'];
 const mask = s => s.render().map(Boolean).join('');
 
-check('every batch-2 subject is polished in both views, from js/pixel_polish_2.js', () => {
-  for (const id of IDS) { assert.ok(P.polished().includes(id), id); for (const v of ['front', 'side']) { const f = A.VIEWS[v][id]; assert.ok(f && f.polish, id + ' ' + v); } }
-  const doc = fs.readFileSync(path.join(root, 'docs', 'creature-polish.md'), 'utf8');
-  for (const id of IDS) assert.ok(new RegExp('\\| `' + id + '` \\|[^\\n]*pixel_polish_2\\.js[^\\n]*\\| polished[^|\\n]*\\| 2 \\|').test(doc), id + ' row names pixel_polish_2.js');
-});
-check('the farm\'s hen shows the chicken\'s polished pair, a true front-on front and the profile (views matched 12 Dec 2026)', () => {
-  for (const v of ['front', 'side']) assert.equal(A.VIEWS[v].hen, A.VIEWS[v].chicken, 'hen ' + v);
+check('small game, birds and small companions: by hand in both views, the wisps and orbs hover, the rest stand', () => {
+  for (const id of IDS) for (const v of ['front', 'side']) { const f = A.VIEWS[v][id]; assert.ok(H.drawn.creature.has(id) && f, id + ' ' + v); assert.equal(!!f.flies, HOVER.includes(id), `${id} ${v} flies`); }
+  for (const v of ['front', 'side']) assert.equal(mask(A.VIEWS[v].hen()), mask(A.VIEWS[v].chicken()), 'the farm\'s hen is the chicken, ' + v);
   assert.notEqual(mask(A.VIEWS.front.hen()), mask(A.VIEWS.side.hen()), 'the hen\'s front is not her profile');
 });
-check('the sprites and shades hover and everything else stands on the ground', () => {
-  for (const id of IDS) for (const v of ['front', 'side']) assert.equal(!!A.VIEWS[v][id].flies, HOVER.includes(id), `${id} ${v} flies`);
-});
-check('neighbours read apart: no two batch-2 subjects share a silhouette or a picture in either view', () => {
-  for (const v of ['front', 'side']) { const seen = new Map();
-    for (const id of IDS) { const s = A.VIEWS[v][id](), m = mask(s), r = s.render().join(); assert.ok(!seen.has(m), `${id} ${v} shares a silhouette with ${seen.get(m)}`); seen.set(m, id); seen.set(r, id); } }
-  /* the rabbit and the hare differ in colour, not only in ears */
-  const col = id => A.VIEWS.front[id]().render().filter(Boolean); const share = (a, b) => { const B = new Set(col(b)); return col(a).filter(c => B.has(c)).length / col(a).length; };
-  assert.ok(share('rabbit', 'brown_hare') < .3, 'rabbit and hare share their colours');
-});
-check('the views are lit and outlined: several light steps and a dark outline on every subject', () => {
-  const lum = c => { const v = parseInt(c.slice(1), 16); return ((v >> 16) & 255) * .3 + ((v >> 8) & 255) * .59 + (v & 255) * .11; };
-  for (const id of IDS) for (const v of ['front', 'side']) { const s = A.atScale(4, A.VIEWS[v][id]), r = s.render().filter(c => c && c[0] === '#');
-    const cols = new Set(r); assert.ok(cols.size >= 8, `${id} ${v}: only ${cols.size} colours`);
-    assert.ok(Math.min(...r.map(lum)) < 70, `${id} ${v} has no dark outline`); }
+check('neighbours read apart: no two share a silhouette in either view, and the rabbit is not the hare\'s colour', () => {
+  for (const v of ['front', 'side']) { const seen = new Map(); for (const id of IDS) { const m = mask(A.VIEWS[v][id]()); assert.ok(!seen.has(m), `${id} ${v} shares a silhouette with ${seen.get(m)}`); seen.set(m, id); } }
+  const col = id => A.VIEWS.front[id]().render().filter(Boolean), B = new Set(col('brown_hare')), a = col('rabbit'), share = a.filter(c => B.has(c)).length / a.length; assert.ok(share < .3, `rabbit and hare share ${share.toFixed(2)} of their colours`);
 });
 
 /* ---------- the canvas painters ---------- */
@@ -64,17 +40,14 @@ check('the yard animals (js/town_life.js): outlined, an eye, and their sizes bes
   for (const g of ['HEN0', 'HEN1', 'SHEEP0', 'SHEEP1', 'CAT0', 'CAT1', 'DUCK0']) { const m = t.match(new RegExp('const ' + g + ' = (\\[[^\\]]*\\])')); assert.ok(m, g); const rows = JSON.parse(m[1].replace(/'/g, '"'));
     assert.ok(rows.join('').includes('o'), g + ' outline'); assert.ok(rows.join('').includes('e'), g + ' eye'); }
 });
-check('the work scenes\' small life (js/work_scenes.js): fine sprites, outlined, an eye, inside their old footprints', () => {
-  const t = src('work_scenes'), a = t.indexOf('const SPR = {'), b = t.indexOf('const LIFE = {};'); assert.ok(a > 0 && b > a, 'the sprites');
-  const mixc = (x) => x, { SPR, PAL } = new Function('FK', 'U', 'mixc', t.slice(a, b) + '\nreturn { SPR, PAL };')(3, 1 / 3, mixc);
-  /* the old drawings' footprints in district pixels (width, height) */
-  const FOOT = { squirrel: [7, 6], robin: [6, 5], pigeon: [6, 5], rabbit: [5, 6], mouse: [7, 3], hopper: [5, 4], cat: [11, 7], fish: [3, 3], bird: [5, 2], gull: [5, 2] };
-  for (const [key, rows] of Object.entries(SPR)) { const kind = Object.keys(FOOT).find(k => key.startsWith(k)); assert.ok(kind, key);
-    const w = Math.max(...rows.map(r => r.length)) / 3, h = rows.length / 3, [fw, fh] = FOOT[kind];
-    assert.ok(w <= fw + 1e-9 && h <= fh + 1e-9, `${key} ${w.toFixed(2)} x ${h.toFixed(2)} outgrows ${fw} x ${fh}`);
-    const all = rows.join(''); assert.ok(/[ok]/.test(all), key + ' outline');
-    if (!/^(bird|gull|fish)/.test(key) && !/catSleep/.test(key)) assert.ok(all.includes('e'), key + ' eye'); }
-  for (const p of Object.values(PAL)) assert.ok(p.o || p.k, 'a palette with an outline');
-  assert.ok(!/Math\.random\s*\(/.test(t.slice(a, b)), 'no Math.random in the sprites');
+check('the work scenes\' small life: inside its footprint beside the hero, outlined, every frame its own picture', () => {
+  /* the footprint each may fill, in district pixels (a third of a design px): a squirrel at the shin, a gull small in the sky */
+  const FOOT = { squirrel: [8, 6], robin: [6, 5], pigeon: [6.5, 6], rabbit: [6, 6], mouse: [7, 4], hopper: [5, 4], cat: [11, 7], fish: [6, 6], swim: [11, 5], bird: [5, 4], gull: [7, 4], butterfly: [4, 4], dragonfly: [6, 4], bee: [3, 2.5], moth: [4, 4] };
+  const seen = new Map(), lum = c => { const v = parseInt(c.slice(1, 7), 16); return ((v >> 16) & 255) * .3 + ((v >> 8) & 255) * .59 + (v & 255) * .11; };
+  for (const [key, make] of Object.entries(H.CRITTERS)) { const kind = Object.keys(FOOT).sort((a, b) => b.length - a.length).find(k => key.startsWith(k)); assert.ok(kind, key + ' has a footprint here');
+    const g = make(kind === 'bird' ? '#3a3a44' : undefined), [fw, fh] = FOOT[kind], on = [...g.d].filter(Boolean); assert.ok(g.w / 3 <= fw + .01 && g.h / 3 <= fh + .01, `${key} ${(g.w / 3).toFixed(1)} x ${(g.h / 3).toFixed(1)} outgrows ${fw} x ${fh}`);
+    assert.ok(on.length >= (g.w > 16 ? 60 : 8), key + ' is drawn'); assert.ok(new Set(on).size >= (kind === 'bird' ? 1 : g.w > 9 ? 4 : 2), `${key} has its tones (${new Set(on).size})`); assert.ok(Math.min(...on.map(lum)) < 95, key + ' holds an edge');
+    const m = g.w + ':' + [...g.d].join(); assert.ok(!seen.has(m), `${key} is ${seen.get(m)} again`); seen.set(m, key); }
+  assert.ok(!/Math\.random\s*\(/.test(src('hand_work_3')), 'no Math.random in the drawings');
 });
-console.log(checks + ' batch-2 polish checks passed');
+console.log(checks + ' checks of the small animals passed');

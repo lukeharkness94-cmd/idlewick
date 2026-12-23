@@ -109,9 +109,9 @@ dated line to the history file.
   AI-generated, traced or recoloured art, or sprite packs (reference images guide style only). Settings → Art showcase is
   the living reference.
 - **Every sprite is drawn on a 64 × 64 source** (owner, 1 Dec; 5 Dec: "Do a redraw so EVERYTHING is 64x64"): items
-  (`A.ITEM_BIG`, js/pixel_items_big*.js) and gathering subjects (`A.NODE_BIG`: trees, ore rocks, thieving marks,
-  Athleticism's stations, the practice yards' targets) each have a 64 × 64 drawing in the bosses' style, with real added
-  detail, not a small sprite scaled up. The practice yards (owner, 12 Dec 2026; js/pixel_items_big_drills.js,
+  (`A.ITEM_BIG`, the hand files above) and gathering subjects (`A.NODE_BIG`: trees, ore rocks, thieving marks,
+  Athleticism's stations, the practice yards' targets) each have a 64 × 64 drawing by hand,
+  not a small sprite scaled up. The practice yards (owner, 12 Dec 2026; js/pixel_items_big_drills.js,
   `tests/drill-art.cjs`) draw each target once on a geometry: the 64 × 64 for its card and guide entry, and a taller
   drawing at the scene's pixel size for the yard itself (`A.drillScene`: dummies 1.5×, chest high or more; the butts 2×,
   chest high; the range's frames 1.5×), which the work rig stands on the ground line in place of a painted station. **Every card picture is shown at exactly 64 px** (1×), so every card on every page has one pixel size and
@@ -159,8 +159,9 @@ dated line to the history file.
   its size, goes on docs/real-scale.md's list of things that want a bigger drawing. Cards, the field guide, the shop and
   the collection keep their catalogue sizes. Activity backdrops have no bystanders.
 - **Towns seen from above** (owner, 28 Nov; `js/town_scene.js`): each town scene is 640 × 360 in three-quarter
-  top-down view, painted at dusk (warm lamps and lit windows; town_life still sets the hour) in the outlined material
-  style. **Each town has its own layout, architecture and trade** (owner, 13 Dec 2026: "I want them to have unique
+  top-down view, painted at dusk (warm lamps and lit windows; town_life still sets the hour) by hand at two art pixels
+  to one of its own (no brick or cobble pattern laid by rule; every building, tree and field its own; `A.TOWN_ART`,
+  `js/town_homes.js` with one `js/town_homes_<town>.js` each). **Each town has its own layout, architecture and trade** (owner, 13 Dec 2026: "I want them to have unique
   layouts, architecture and specialisms"; the trade is only what you see, never a gameplay effect): every town is
   drawn from its own plan (`A.TOWN_PLANS`: `js/town_plans.js` with the shared grounds and props, Saltmere and
   Cold Edge, and one `js/town_plan_<town>.js` for each of the other six), which is data: its ground and water bands,
@@ -1657,7 +1658,7 @@ dated line to the history file.
 
 The runner covers everything; these are the ones to read when you touch an area. Engine and saves:
 `tests/regression.cjs`, `script-removal` (each non-core script left out in turn; Node only) and `action-names` (one owner per button action; Node only). Docs: `skill-depth-doc`. Layout and rules: `ui-fit`, `type-scale`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
-`card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups), `scripts/audit-shadows.cjs` (shadows cut off). Art: `art-pixel`, `creature-polish`, `drill-art`. Systems:
+`card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups), `scripts/audit-shadows.cjs` (shadows cut off). Art: `hand-art` (every picture drawn by hand, front and side one animal, none twice), `art-pixel`, `creature-polish-2` (small animals), `creature-polish-4` (the towns' people), `villager-faces`, `drill-art`. Pages: `markup-balance` (every page's tags close, six heroes). Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,

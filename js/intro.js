@@ -404,7 +404,7 @@ const talk = () => { if (R.talked) return; R.talked = true; R.wait = true; say(n
 
 /* the title moment */
 const showTitle = () => { const t = el('div', 'op-title', `<div class="op-titlecard"><div class="logo">${DQ.ico ? DQ.ico('candle') : ''}<h1>Idlewick</h1></div><p class="op-tag">Mend the towns, find the missing bells, put the kettle on.</p>
-  <div class="op-goal"><p>${esc(WORDS.goal)}</p><p>${esc(WORDS.word)}</p></div><button class="tbtn primary" type="button" data-op="begin"><span>Begin</span></button></div>`);
+  <div class="op-goal"><p>${esc(WORDS.goal)}</p><p>${esc(WORDS.word)}</p></div><button class="tbtn primary" type="button" data-op="begin" data-ui-act="commit"><span>Begin</span></button></div>`);
   const ic = t.querySelector('.logo .ic'), icn = R.box.phone ? 48 : 64; if (ic) for (const p of ['width', 'height']) ic.style.setProperty(p, icn + 'px', 'important'); /* the candle at a whole multiple of its 16 px drawing */
   R.el.appendChild(t); R.titleEl = t; R.said.push(WORDS.goal, WORDS.word); if (R.still) t.classList.add('on'); else requestAnimationFrame(() => t.classList.add('on'));
   setTimeout(() => { const b = t.querySelector('[data-op="begin"]'); if (b && R && !R.ended) b.focus({ preventScroll: true }); }, R.still ? 0 : 900); };

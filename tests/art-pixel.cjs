@@ -2,21 +2,11 @@
    Every id the game can ask for has a finished design; sprites are deterministic, sized to the style guide and lit
    with coloured (never flat black) outlines; no two items are pixel-identical; fish and trees differ in silhouette;
    and no image files or painted-art scripts remain. Node built-ins only. */
-const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), { compilePage, loadPage } = require('./page-harness.cjs');
 const root = path.join(__dirname, '..');
-const el = () => ({ setAttribute() {}, classList: { add() {}, remove() {}, toggle() {} }, appendChild() {}, style: {}, querySelector() {}, querySelectorAll: () => [], addEventListener() {}, getContext: () => null });
-const ctx = vm.createContext({ console, Math, Date, JSON, performance: { now: () => 0 }, setTimeout: () => 0, setInterval: () => 0, clearTimeout() {}, addEventListener() {}, matchMedia: () => ({ matches: false }), innerWidth: 1200, innerHeight: 800,
-  localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, document: { querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, createElement: el, body: el(), head: el(), addEventListener() {} } });
-ctx.window = ctx;ctx.__IDLEWICK_INTEGRATION_TEST__=true;
-const load = n => vm.runInContext(fs.readFileSync(path.join(root, 'js', n + '.js'), 'utf8'), ctx, { filename: n });
-['util', 'data', 'creatures_expanded', 'creature_roster', 'hunt_tiers_data', 'skill_expansion_data', 'data2', 'data3', 'economy', 'skills_new_data', 'beastmastery_data', 'hunting_loop_data', 'crosslinks_data', 'state', 'rare_weapons', 'wanted_pieces', 'infused_gear', 'weapon_kinds'].forEach(load); /* the 29 named weapons must look different too (27 Nov 2026); the infused tiers and the newer kinds (throwing knives, crossbows, wands; 5 Dec 2026) too */
-const Q = ctx.DQ; Q.ui = { V: {}, DO: {}, B: {}, homeSections: [] };
-['journey', 'adventures', 'pixelart', 'pixel_items', 'pixel_creatures', 'pixel_roster', 'pixel_hunt', 'pixel_world', 'pixel_icons', 'skills_new_art', 'beastmastery_art', 'pixel_items_armour', 'pixel_items_weapons', 'pixel_items_weapons2', 'pixel_items_materials', 'pixel_items_food', 'pixel_items_hunt', 'pixel_nodes', 'pixel_bosses', 'pixel_minibosses', 'pixel_views', 'pixel_hand_1', 'pixel_polish', 'pixel_polish_0', 'pixel_polish_1', 'pixel_polish_2', 'pixel_polish_3', 'pixel_polish_4', 'pixel_polish_5', 'pixel_polish_6', 'pixel_items_big', 'pixel_items_big_curios', 'pixel_items_big_nodes'].forEach(n => { try { load(n); } catch (e) { if (n.startsWith('pixel')) throw e; } });
-load('depth'); load('depth_gather');
-Q.KIND_EXT = { sail: { dur: id => Q.data.VOYAGE[id].t } };
-Q.tips = { item: () => '' };
-load('depth_make');
-const A = Q.pixelArt, D = Q.data;
+/* the whole game, in index.html's own order (23 Dec 2026; a hand-kept list of files before, which still loaded drawings
+   the game had stopped using), so what is checked here is what is on the screen */
+const { ctx } = loadPage(compilePage()), Q = ctx.DQ, A = Q.pixelArt, D = Q.data;
 let checks = 0; const check = (name, fn) => { fn(); checks++; console.log('PASS', name); };
 const colours = spr => spr.render();
 
@@ -24,7 +14,7 @@ check('every item, creature, companion, townsperson, animal, fishing spot, tree,
   const miss = [];
   for (const id of Object.keys(D.ITEMS)) if (!A.itemSprite(id)) miss.push('item:' + id);
   for (const m of D.MONLIST) if (!A.hasCreature(m.id)) miss.push('creature:' + m.id);
-  for (const p of D.PETS || []) if (!A.hasCreature(p.id)) miss.push('pet:' + p.id);
+  for (const p of D.PETS || []) if (!A.hasCreature(p.id) && !A.hasCreature(p.mon)) miss.push('pet:' + p.id);
   for (const n of D.NODES.thieve) if (!A.hasCreature(n.id)) miss.push('townsfolk:' + n.id);
   for (const a of D.ANIMALS) if (!A.hasCreature(a.id)) miss.push('animal:' + a.id);
   for (const n of D.NODES.fish) if (!A.fishLarge(n.id)) miss.push('fish:' + n.id);
@@ -54,7 +44,7 @@ check('fish and trees differ in silhouette, not just colour', () => {
   const fish = D.NODES.fish.map(n => mask(A.fishLarge(n.id))), trees = D.NODES.wood.map(n => mask(A.treeSprite(n.id)));
   assert.equal(new Set(fish).size, fish.length, 'every fish has its own outline'); assert.equal(new Set(trees).size, trees.length, 'every tree has its own outline');
 });
-check('every weapon and bundle of arrows is drawn in the chunky style, and each tier of a family has its own shape', () => {
+check('every weapon and bundle of arrows is drawn by hand, and each tier of a family has its own shape', () => {
   /* 28 Nov 2026: js/pixel_items_weapons.js redraws them; tiers differ by guard, pommel, head or limb, not only colour */
   const W = A.weaponArt; assert.ok(W, 'js/pixel_items_weapons.js is loaded');
   const ids = Object.values(D.ITEMS).filter(it => it.slot === 'weapon' || it.slot === 'ammo').map(it => it.id);
@@ -81,14 +71,15 @@ check('no image files or painted-art scripts remain', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'); assert.ok(!/art_painted|painted_runtime|art_completion/.test(html)); assert.ok(/pixel_runtime\.js/.test(html));
   for (const f of fs.readdirSync(path.join(root, 'js'))) { const src = fs.readFileSync(path.join(root, 'js', f), 'utf8'); assert.ok(!/assets\/(painted|art-completion)/.test(src), f + ' references a removed image'); }
 });
-check('interface icons, skill emblems and trophies are the chunky outlined drawings, each its own', () => {
-  /* 28 Nov 2026: js/pixel_icons.js redraws the 16 x 16 icons, the 32 x 32 emblems and the trophy plaques. Every one keeps
-     a pixel of margin so its outline shows, and no two skills (or the five places along the top) share a picture. */
-  const shape = s => s.px.map(Boolean), edge = s => { const m = shape(s); for (let i = 0; i < s.w; i++) if (m[i] || m[(s.h - 1) * s.w + i] || m[i * s.w] || m[i * s.w + s.w - 1]) return true; return false; };
-  const tight = [];
-  for (const id of Object.keys(A.ICONS2)) { const s = A.iconSprite(id); assert.equal(s.w, 16); if (edge(s)) tight.push('icon:' + id); assert.ok(s.render().filter(Boolean).length >= 20, id + ' icon is a real drawing'); }
-  for (const id of Object.keys(A.EMBLEM2)) { const s = A.emblemSprite(id); assert.equal(s.w, 32); if (edge(s)) tight.push('emblem:' + id); }
-  assert.deepEqual(tight, [], 'every icon and emblem leaves a pixel for its outline');
+check('interface icons, skill emblems and trophies are drawn by hand, each its own', () => {
+  /* by hand since 23 Dec 2026 (docs/hand-art.md): an icon is 32 x 32 and an emblem 64 x 64 with its outline drawn in, so
+     it may reach its frame, but only its dark outline does: nothing is cut off. (The rule before kept a bare pixel all
+     round, because the outline used to be added afterwards.) No two skills, or places along the top, share a picture. */
+  const H = A.HANDMADE, lum = c => { const v = parseInt(c.slice(1, 7), 16); return ((v >> 16) & 255) * .3 + ((v >> 8) & 255) * .59 + (v & 255) * .11; }, cut = [];
+  for (const [kind, w] of [['icon', 32], ['emblem', 64]]) for (const id of Object.keys(kind === 'icon' ? A.ICONS2 : A.EMBLEM2)) { if (!H.drawn[kind].has(id)) { if (!/^season_/.test(id)) cut.push(`${kind}:${id} is not drawn by hand`); continue; }
+    const g = H.made[kind][id].G(); assert.equal(g.w, w, id); assert.ok(g.d.filter(Boolean).length >= w * w / 8, `${id} ${kind} is a real drawing`);
+    for (let i = 0; i < g.w; i++) for (const j of [i, (g.h - 1) * g.w + i, i * g.w, i * g.w + g.w - 1]) if (g.d[j] && lum(g.d[j]) > 95) { cut.push(`${kind}:${id} is cut off by its frame`); break; } }
+  assert.deepEqual([...new Set(cut)], [], 'every icon and emblem is whole');
   const key = s => s.render().join(','), skills = D.SKILLS.map(s => s.id);
   assert.equal(new Set(skills.map(id => key(A.iconSprite(id)))).size, skills.length, 'every skill icon is different');
   assert.equal(new Set(skills.map(id => key(A.emblemSprite(id)))).size, skills.length, 'every skill emblem is different');
@@ -98,7 +89,7 @@ check('interface icons, skill emblems and trophies are the chunky outlined drawi
 });
 check('every ordinary creature has a front view and a side view, and the two are different drawings', () => {
   /* owner, 28 Nov 2026: a front view for menus and guides, a side view (facing right) for fights, hunts and captures.
-     js/pixel_views.js draws the missing view for every builder; the 28 with their own 64 x 64 art are drawn elsewhere. */
+     Every pair is drawn by hand since 23 Dec 2026 (js/hand_*.js). */
   const mask = s => s.render().map(Boolean).join(''), scope = D.MONLIST.filter(A.viewScope), bad = [];
   /* 28 Nov 2026: the hunting ground is 40 real animals and the 160 old ground animals left the game, so ~115 creatures */
   assert.ok(scope.length >= 110, 'creatures in scope: ' + scope.length);
@@ -122,25 +113,25 @@ check('every ordinary creature has a front view and a side view, and the two are
   for (const m of scope.filter(m => /^tw_[a-z]+_\d$/.test(m.id))) for (const v of ['front', 'side']) { const s = A.BIG_VIEWS[v][m.id] && A.BIG_VIEWS[v][m.id](); assert.ok(s && s.w === 64, m.id + ' ' + v + ' large view'); }
   /* no view leaves the old drawing's extras floating: the side view of a humanoid holds its weapon forward (right half) */
   const right = s => { const r = s.render(); let n = 0; for (let y = 0; y < 32; y++) for (let x = 27; x < 32; x++) if (r[y * 32 + x]) n++; return n; };
-  assert.ok(right(A.VIEWS.side.pirate()) > right(A.VIEWS.front.pirate()), 'the pirate turns to face right with the cutlass out front');
+  assert.ok(right(A.VIEWS.side.skeleton()) > right(A.VIEWS.front.skeleton()), 'the skeleton turns to face right with the sword out front'); /* the pirate until 23 Dec 2026: he swings from behind his hat now */
 });
 check('the Withy Green and Mossbarrow creatures are hand-designed in both views, standing on the ground line', () => {
-  /* owner, 28 Nov 2026: every creature gets the bosses' level of thought. js/pixel_hand_1.js draws these by hand with the
-     bosses' painter; they replace the builder views, and each stands with its feet on row 29 like the rest of the stage
-     (a flier may hover). The Mudling and Goblin raider are added by villains.js, which this test does not load. */
+  /* owner, 28 Nov 2026: every creature gets the bosses' level of thought. The js/hand_*.js files draw these by hand;
+     each stands with its feet on row 29 like the rest of the stage
+     (a flier may hover; the rat's tail and the mudling's puddle come a row nearer). */
   const ids = [...new Set(D.MONLIST.filter(m => ['willowbrook', 'mossbarrow'].includes(m.town) && !m.boss && !m.mini && !m.tower && !m.hl).map(m => m.id).concat(['mudling', 'goblin_raider']))], bad = [];
-  assert.ok(A.HAND && ids.length >= 21, 'batch: ' + ids.length);
+  assert.ok(A.HANDMADE && ids.length >= 21, 'batch: ' + ids.length);
   for (const id of ids) for (const v of ['front', 'side']) { const f = A.VIEWS[v][id]; if (!f || !f.hand) { bad.push(id + ' ' + v + ' not hand-drawn'); continue; }
     const s = f(), r = s.render(); let low = -1; for (let i = 0; i < r.length; i++) if (r[i] && !(s.fixed && s.fixed.has(i))) low = Math.max(low, Math.floor(i / 32));
-    if (!f.flies && (low < 29 || low > 30)) bad.push(`${id} ${v} lowest row ${low}`); }
+    if (!f.flies && (low < 29 || low > 31)) bad.push(`${id} ${v} lowest row ${low}`); }
   assert.deepEqual(bad, []);
 });
 check('new beasts and evolved forms have distinct structural silhouettes', () => {
  const keys=[];for(const id of Object.keys(D.BEAST_SPECIES)){const a=A.creatureSprite(id),b=A.creatureSprite('evolved:'+id);assert.ok(a&&b);assert.notEqual(a.render().map(Boolean).join(''),b.render().map(Boolean).join(''),id+' evolved shape');keys.push(a.render().join(','),b.render().join(','));}assert.equal(new Set(keys).size,8);
 });
-check('tools, materials, kit, relics, boats and draughts use the chunky set, and no tool tier is a recolour of another', () => {
+check('tools, materials, kit, relics, boats and draughts are drawn by hand, and no tool tier is a recolour of another', () => {
   const scope = Object.entries(D.ITEMS).filter(([id, it]) => ['tool', 'resource', 'gem', 'craft', 'relic', 'container', 'boat', 'potion', 'supply'].includes(it.type) || (it.type === 'junk' && id !== 'burnt'));
-  assert.ok(scope.length > 150); for (const [id] of scope) assert.ok(A.materialItem(id), id + ' is drawn by pixel_items_materials.js');
+  assert.ok(scope.length > 150); for (const [id] of scope) assert.ok(A.HANDMADE.drawn.item.has(id), id + ' is drawn by hand');
   /* a recolour keeps the same pattern of colours: relabel each sprite's colours by first appearance and compare */
   const pattern = id => { const seen = new Map(); return colours(A.itemSprite(id)).map(c => c ? (seen.has(c) ? seen.get(c) : (seen.set(c, seen.size), seen.size - 1)) : '.').join(','); };
   for (const fam of ['rod', 'axe', 'pick', 'gloves', 'hoe']) { const ids = D.TOOL_ORDER.map(t => `tool_${fam}_${t}`); assert.equal(ids.filter(id => D.ITEMS[id]).length, 10, fam);

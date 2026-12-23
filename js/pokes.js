@@ -72,22 +72,15 @@ Q.hearthPokeSpots = () => { const X = P.HEARTH, active = S() && S().pets && S().
 /* the room's light reads these (js/hearth.js lights()): the fire's stoke, the candle, and what the pokes draw */
 const dimOf = (dark, c) => c.map((v, i) => Math.round(v * (255 + ([150, 112, 84][i] - 255) * dark * .55) / 255));
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+let dial = { key: '', c: null };
 Q.hearthPokeFx = {
   fire: () => P.fireLevel(sec() - H.stokeAt, calm()),
   lamp: lampNow,
-  /* under the light: the mantel clock's face and hands, once it has been wound (until then it stands at half past three,
-     as painted) */
-  under: (x, t, dark) => { const h = clockNow(); if (h == null) return;
-    const face = `rgb(${dimOf(dark, hexRgb('#e8e0cc')).join(',')})`, ink = '#120a08', hands = P.clockHands(h);
-    x.fillStyle = face; x.fillRect(98, 90, 6, 6);
-    /* on the fine light layer (js/hearth.js: the room's own detail, owner 5 Dec 2026) the hands are fine strokes from the
-       pivot, one fine pixel wide; on a plain one the drawn pixels as before */
-    const K = Math.round(x.getTransform ? x.getTransform().a : 1) || 1;
-    if (K > 1) { const q = 1 / K, hand = (a, len, col) => { x.fillStyle = col; for (let i = 0; i <= len * K; i++) x.fillRect(Math.round((101 + Math.sin(a) * i / K) * K) / K - q / 2, Math.round((93 - Math.cos(a) * i / K) * K) / K - q / 2, q, q); };
-      const hr = ((h % 12) + 12) % 12; hand(hr / 12 * 6.2832, 1.8, `rgb(${dimOf(dark, hexRgb('#6a3a20')).join(',')})`); hand((hr % 1) * 6.2832, 2.7, ink); x.fillStyle = ink; x.fillRect(101 - q, 93 - q, 2 * q, 2 * q); return; }
-    x.fillStyle = ink; x.fillRect(100, 92, 1, 1);
-    for (const [a, b] of hands.minute) x.fillRect(98 + a, 90 + b, 1, 1);
-    x.fillStyle = `rgb(${dimOf(dark, hexRgb('#6a3a20')).join(',')})`; for (const [a, b] of hands.hour) x.fillRect(98 + a, 90 + b, 1, 1); },
+  /* under the light: the mantel clock's dial, once it has been wound (until then it stands at half past three, as
+     painted): the room's own drawing of it (js/hand_rooms_1.js), dimmed as the room is */
+  under: (x, t, dark) => { const h = clockNow(); if (h == null) return; const K = Math.round(x.getTransform ? x.getTransform().a : 1) || 1, key = [Math.round(h * 60), Math.round(dark * 20), K].join();
+    if (key !== dial.key) { const X = Q.pixelArt && Q.pixelArt.ROOMS && Q.pixelArt.ROOMS.hearth; if (!X || !X.clockFace) return; const g = X.clockFace(Math.round(h * 60) / 60, c => '#' + dimOf(dark, hexRgb(c)).map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')); dial = { key, c: Q.pixelArt.ROOMS.canvas(g, 8 * K, 8 * K) }; }
+    x.imageSmoothingEnabled = false; x.drawImage(dial.c, 97, 89, 8, 8); },
   /* over the light: sparks off the stoked logs, and the room's light shifting with the candle */
   over: (x, t, dark, moving) => { const F = R().fire, s = sec() - H.stokeAt, sz = (Math.round(x.getTransform ? x.getTransform().a : 1) || 1) > 1 ? .67 : 1; /* sparks a little finer than a room pixel on the fine layer */
     if (moving && s < T.fire.sparks) for (const sp of P.sparks(s, H.sparkSeed)) { x.fillStyle = `rgba(255,${190 - Math.round((1 - sp.a) * 80)},80,${sp.a})`; x.fillRect(F.x + F.w / 2 + sp.x, F.y + F.h - 14 + sp.y, sz, sz); }
@@ -126,42 +119,114 @@ handlers.pet = () => answer('pet', async o => { const HP = Q.hearthPet; if (!HP 
 
 /* ================= town scenes ================= */
 const towns = new Map(); /* img -> layer */
-const INK = '#120a08';
 const px = (x, c, X, Y, w = 1, h = 1) => { const k = x.getTransform ? x.getTransform().a || 1 : 1; x.fillStyle = c; x.fillRect(Math.round(X * k) / k, Math.round(Y * k) / k, w, h); };
 const bellKind = town => { const B = D.TOWN_BELLS && D.TOWN_BELLS.towns; return (B && B[town] && B[town].kind) || 'church'; };
-/* the bell post at the corner of the square, in the outlined house style: two posts, a beam with a little roof, and the
-   town's own bell (or gong, wooden block, chimes) hanging from it; tilt swings what hangs */
 /* where the post stands: the town's own plan (js/town_plans.js, A.townBell) or the corner of the square */
 const bellSpot = town => { const A = Q.pixelArt, b = A && A.townBell && A.townBell(town); return b || P.BELL_SPOT; };
-const drawPost = (x, kind, tilt, spot = P.BELL_SPOT) => { const { x: X0, y: Y0 } = spot, wood = '#6a4630', woodDk = '#3e2818', woodLt = '#8a6040', art = (P.BELLS[kind] || P.BELLS.church).art;
-  /* ground shadow, posts, beam and its little roof */
-  x.fillStyle = 'rgba(6,8,14,.4)'; x.fillRect(X0 + 1, Y0 + 22, 15, 2);
-  for (const pxx of [X0 + 2, X0 + 12]) { px(x, INK, pxx - 1, Y0 + 5, 4, 19); px(x, wood, pxx, Y0 + 6, 2, 17); px(x, woodLt, pxx, Y0 + 6, 1, 17); }
-  px(x, INK, X0, Y0 + 3, 16, 4); px(x, woodDk, X0 + 1, Y0 + 4, 14, 2); px(x, woodLt, X0 + 1, Y0 + 4, 14, 1);
-  px(x, INK, X0 + 3, Y0, 10, 3); px(x, '#7a2a26', X0 + 4, Y0 + 1, 8, 1); px(x, '#a84a3a', X0 + 5, Y0, 6, 1);
-  /* at the town's fine detail: a lit edge and grain on the posts, a lit lip on the beam and the little roof */
-  if ((x.getTransform ? x.getTransform().a : 1) > 1) { const h = .5; for (const pxx of [X0 + 2, X0 + 12]) { px(x, '#a87a50', pxx, Y0 + 6, h, 17); px(x, woodDk, pxx + 2 - h, Y0 + 6, h, 17); for (let j = 0; j < 16; j += 3) px(x, woodDk, pxx + h + (j % 2) * h, Y0 + 7 + j, h, 1); }
-    px(x, '#a87a50', X0 + 1, Y0 + 4, 14, h); px(x, '#2a1a10', X0 + 1, Y0 + 6 - h, 14, h); px(x, '#c86a5a', X0 + 5, Y0, 6, h); px(x, '#5a1a16', X0 + 4, Y0 + 2 - h, 8, h); }
-  const cx = X0 + 8, top = Y0 + 7, sh = j => (j >= 3 ? tilt : 0);
-  if (art === 'gong') { px(x, '#2a1c10', cx - 3, top, 1, 3); px(x, '#2a1c10', cx + 2, top, 1, 3);
-    const R0 = [[-2, 4], [-3, 6], [-3, 6], [-3, 6], [-2, 4]]; R0.forEach(([a, w], j) => { px(x, INK, cx + a - 1 + tilt, top + 3 + j, w + 2, 1); px(x, j < 2 ? '#e8b048' : '#b07a28', cx + a + tilt, top + 3 + j, w, 1); });
-    px(x, '#fff0b0', cx - 1 + tilt, top + 4, 1, 1); px(x, '#5a3a12', cx + tilt, top + 5, 1, 1); return; }
-  if (art === 'block') { px(x, '#2a1c10', cx, top, 1, 3); for (let j = 0; j < 7; j++) { px(x, INK, cx - 3 + sh(j), top + 3 + j, 7, 1); if (j && j < 6) px(x, j < 2 ? '#a07a4a' : '#7a5a36', cx - 2 + sh(j), top + 3 + j, 5, 1); }
-    px(x, '#3e2818', cx - 1 + tilt, top + 6, 3, 1); return; }
-  if (art === 'chimes') { [[-3, 6], [0, 8], [3, 5]].forEach(([dx, len], i) => { const tt = i === 1 ? tilt : -tilt; px(x, '#2a2a34', cx + dx, top, 1, 2);
-    for (let j = 0; j < len; j++) { const s = j >= len / 2 ? tt : 0; px(x, INK, cx + dx - 1 + s, top + 2 + j, 3, 1); px(x, j < 2 ? '#e8f0f8' : '#a8b8c8', cx + dx + s, top + 2 + j, 1, 1); } }); return; }
-  /* a bell: crown, shoulders, a flared lip and the clapper under it */
-  const small = art === 'smallbell', body = art === 'cracked' ? ['#3e4a40', '#6a7a6a', '#8a9a88'] : ['#7a4a14', '#c8963a', '#f0c870'];
-  px(x, '#2a1c10', cx, top, 1, 2);
-  const rows = small ? [[-1, 3], [-2, 5], [-2, 5], [-3, 7]] : [[-1, 3], [-2, 5], [-2, 5], [-3, 7], [-3, 7], [-4, 9]];
-  rows.forEach(([a, w], j) => { const s = sh(j); px(x, INK, cx + a - 1 + s, top + 2 + j, w + 2, 1); px(x, j ? body[1] : body[2], cx + a + s, top + 2 + j, w, 1); px(x, body[2], cx + a + s, top + 2 + j, 1, 1); px(x, body[0], cx + a + w - 1 + s, top + 2 + j, 1, 1); });
-  if ((x.getTransform ? x.getTransform().a : 1) > 1) { px(x, '#fff4c0', cx - 1.5 + sh(2), top + 3, .5, 2); px(x, '#fff4c0', cx - 2 + sh(4), top + 5, .5, 1); px(x, body[0], cx + .5 + sh(rows.length - 1), top + 1.5 + rows.length, 2, .5); }
-  const lip = top + 2 + rows.length; px(x, INK, cx - 4 - (small ? -1 : 0) + tilt, lip, small ? 9 : 11, 1);
-  px(x, '#3a2a14', cx + tilt * 2, lip + 1, 1, 1);
-  if (art === 'cracked') { px(x, '#1a201a', cx + 1 + tilt, top + 4, 1, 1); px(x, '#1a201a', cx + tilt, top + 5, 1, 1); px(x, '#1a201a', cx + 1 + tilt, top + 6, 1, 1); } };
+/* ---- the eight posts. Each town keeps its bell its own way: post is what stands still, hang is what swings, drawn at a
+   tilt of -1, 0 or 1; a box of 16 x 24 scene pixels, halves allowed, on the town painter's own sheet (A.townPx.Ink), so
+   it keeps the town's detail and takes its outline from its own darkest tone. shade: where its shadow lies. ---- */
+/* a grid of letters over one palette, a letter a fine pixel. Swung by t it turns on its top middle: each row slides out
+   a little further than the one above (amp at the foot) and the side it swings to comes up */
+const letters = (g, x, y, rows, c, t = 0, amp = 0) => { const n = rows.length, w = rows[0].length, mid = (w - 1) / 2; rows.forEach((r, j) => { const s = Math.round(t * amp * (j + .5) / n); for (let i = 0; i < w; i++) { const k = c[r[i]]; if (k) g.box(x + (i + s) / 2, y + (j - Math.round(t * amp * .6 * (i + s - mid) / mid)) / 2, .5, .5, k); } }); };
+/* something thin hanging from (x, y): n fine pixels long */
+const string = (g, x, y, n, c, t, amp, w = 1) => { for (let j = 0; j < n; j++) g.box(x + Math.round(t * amp * j / n) / 2, y + j / 2, w / 2, .5, c); };
+const POSTS = ({ P, pal }) => { const W = P.oak, I = P.iron, BR = pal('#f2d08c', '#cf9a4c', '#a06b37', '#6c432e', '#33201c'), MARB = pal('#cdc6d8', '#a49cb8', '#857d9d', '#676082', '#2a2440'), ROCK = pal('#d2d1d2', '#abaebb', '#82889c', '#5f657d', '#2d3246'), BAS = pal('#aba2b0', '#867d91', '#655d72', '#494255', '#292432'), OLD = pal('#bccbaa', '#8fa58a', '#687f70', '#465a54', '#1f2a30'), BARK = pal('#a39a88', '#7d7568', '#5b554d', '#3f3c39', '#232224'), MOSS = pal('#b8bc6e', '#8a9650', '#667642', '#495a36', '#27321f');
+  return {
+    /* Withy Green: the crews had the church bell. This is the school's, on the old post with a splint on it; the hook
+       beside it is the one that held the real one, and somebody keeps a jar of flowers under it */
+    willowbrook: { shade: [[1, 22.5, 15, 1], [4, 23.5, 11, .5]],
+      open: [[1.5, 9, 1, 4], [.5, 9, 1, 2]], post: g => { const S = P.straw;
+        g.poly([[5, 23.5], [5.2, 7], [7.6, 7], [7.8, 23.5]], W.m); g.line([[5.2, 7.5], [5.2, 23]], W.l, null, 1); g.line([[7.2, 8], [7.2, 23]], W.d); g.line([[6.5, 8.5], [6.2, 11]], W.d); g.line([[6.5, 20.5], [6.3, 23]], W.d);
+        /* the splint, new wood, and two lashings */ g.poly([[6, 11.5], [8, 11], [8.2, 19], [6.2, 19.5]], P.linen.d); g.poly([[6, 11.5], [8, 11], [8, 18.5], [6.2, 19]], P.linen.m); g.line([[6.2, 12], [6.4, 18.5]], P.linen.l); for (const y of [12.5, 17]) { g.box(4.5, y, 4, 1, P.rope.m); g.box(4.5, y, 2, .5, P.rope.h); g.box(7.5, y + .5, 1, .5, P.rope.d); } g.box(4.5, 18, .5, 1, P.rope.l);
+        g.box(.5, 6, 15, 1.5, W.m); g.box(.5, 6, 15, .5, W.l); g.box(.5, 6, 1, 1.5, W.h);
+        /* a hat of thatch, thin at one end */ g.poly([[2.5, 1.5], [6, .5], [13, 1], [15.5, 5], [13.5, 5.5], [12, 5], [9, 6], [7.5, 5.5], [4, 6], [2.5, 5.5], [.5, 6]], S.m); g.poly([[2.5, 1.5], [6, .5], [7.5, .5], [5, 5.5], [4, 6], [2.5, 5.5], [.5, 6]], S.l, S); g.poly([[13, 1], [15.5, 5], [13.5, 5.5], [12, 5]], S.d, S); g.line([[2.5, 1.5], [6, .5], [13, 1]], S.h); for (const p of [[[4, 2.5], [2.5, 4.5]], [[7, 2], [6.5, 4]], [[9.5, 3], [9.5, 5]], [[11.5, 2], [12.5, 4]], [[8, 3.5], [8, 5]]]) g.line(p, S.d, S); g.soft([[9, 1], [12, 1], [12.5, 2.5], [10, 2.5]], P.green.m, S); g.dots([[9.5, 1], [10.5, 1], [11, 1.5]], P.green.l);
+        /* the empty hook */ letters(g, .5, 7.5, ['...mmmm', '....lm.', '....lm.', '....lm.', '....lm.', '....lm.', '....lm.', '....lm.', 'h...lm.', 'lm..lm.', 'lm..lm.', 'lmmmmm.', '.lmmd..'], I);
+        /* the jar */ g.box(1, 21, 2.5, 2.5, P.water.m); g.box(1, 21, .5, 2, P.water.h); g.box(1, 23, 2.5, .5, P.water.d); g.line([[2, 21], [1.5, 19]], P.green.m); g.line([[2.5, 21], [3, 18.5]], P.green.d); g.box(1, 18, 1, 1, P.yellow.l); g.box(2.5, 17.5, 1, 1, P.pink.l); g.box(3.5, 19.5, .5, .5, P.white.h); },
+      hang: (g, t) => { g.box(11.5, 7.5, 1, 1, I.m); string(g, 12, 14, 9, P.rope.l, t, 5); g.box(11.5 + Math.round(t * 5) / 2, 18, 1.5, 1, P.red.m);
+        letters(g, 9, 8.5, ['.....lmm.....', '....hlmmd....', '....hlmmd....', '...hllmmmd...', '...hllmmmd...', '...hlmmmmd...', '...hlmmmmdd..', '..ddddddddd..', '..hlmmmmmdd..', '.hllmmmmmmdd.', 'hllmmmmmmmmdd', 'dmmmmmmdddddd'], P.gold, t, 2); } },
+    /* Mossbarrow: the yard bell in its iron cradle. The goats have been at the rope, so the bottom half is a blue one */
+    mossbarrow: { shade: [[4, 22.5, 11, 1], [6, 23.5, 8, .5]],
+      post: g => { const R = P.red;
+        g.poly([[6.4, 23.5], [6.6, 12], [9.6, 12], [10, 23.5]], W.m); g.line([[6.7, 12.5], [6.7, 23]], W.l, null, 1); g.line([[9.4, 13], [9.5, 23]], W.d, null, 1); g.line([[8, 13], [8.1, 15]], W.d); g.line([[8.1, 20.5], [8, 22.5]], W.d);
+        /* a horseshoe, hung the lucky way up */ letters(g, 7, 15.5, ['h...l', 'h...l', 'l...m', 'lx.xm', '.lxm.', '..m..'], I);
+        /* stones round its foot, and what blew off the wagon */ g.poly([[4.5, 23.5], [4.7, 22], [6.5, 21.5], [7.5, 22.5], [7.5, 23.5]], P.stone.m); g.line([[5, 22], [6.4, 21.6]], P.stone.h); g.poly([[8.5, 23.5], [8.7, 22], [10.5, 21.6], [11.6, 22.5], [11.5, 23.5]], P.stone.d); g.line([[9, 22], [10.4, 21.7]], P.stone.l); for (const p of [[[2, 23], [4, 22]], [[2.5, 22], [4.5, 23]], [[12, 23], [13.5, 22.4]]]) g.line(p, P.straw.l);
+        /* the cradle */ g.poly([[2.5, 4], [4, 4], [4.4, 9], [6.6, 11.4], [9.6, 11.4], [11.8, 9], [12.2, 4], [13.7, 4], [13.2, 9.8], [10.2, 13], [6, 13], [3, 9.8]], R.m); g.line([[2.7, 4.4], [3.2, 9.6], [6.2, 12.6]], R.l); g.line([[13.3, 4.5], [12.8, 9.8], [10, 12.6]], R.d); g.dots([[7, 12], [9, 12]], R.x); g.poly([[3.2, 6.6], [4.1, 6.4], [4.3, 8.4], [3.5, 8.2]], P.orange.d, R); },
+      hang: (g, t) => { const y = 3.5 + t; string(g, 14.5, 4 + (t > 0 ? 1 : 0), 19, P.rope.l, t, 1); string(g, 14.5 + t / 2, 13.5, 9, P.blue.l, t, 1); g.box(14 + t / 2, 13, 1.5, 1, P.rope.m); g.dots([[14 + t, 18], [15 + t, 18.5]], P.blue.m);
+        letters(g, 4.5, 5, ['.....lmm.....', '...hllmmdd...', '..hllmmmmdd..', '..hllmmmmdd..', '..hlmmmmmdd..', '..hlmmmmmdd..', '.hllmmmmmmdd.', '.ddddddddddd.', 'hllmmmmmmmmdd', 'dddddddddddxd'], P.yellow, t, 2); g.box(7.5 + t * 2, 10, 1, 1, I.d);
+        g.box(2, 3, 12, 1.5, I.m); g.box(2, 3, 11, .5, I.l); g.box(6.5, 2, 3, 1.5, W.m); g.box(6.5, 2, 3, .5, W.h); g.line([[13.5, 3.5], [14.5, y]], I.m, null, 1); } },
+    /* Saltmere: the foghorn on a ship's timber with its tank of air, and the harbour bell off the same post. A gull has
+       moved into the horn and won't be told */
+    saltmere: { shade: [[2, 22.5, 14, 1], [4, 23.5, 11, .5]],
+      post: g => { const C = P.copper, T = P.white;
+        g.poly([[2.5, 23.5], [2.8, 6], [5.6, 6], [5.8, 23.5]], T.l); g.line([[5.2, 7], [5.4, 23]], T.d, null, 1); g.line([[3.2, 7], [3, 23]], T.h); g.box(2.5, 9, 3.5, 2.5, P.blue.m); g.box(2.5, 9, 1, 2.5, P.blue.l); g.box(5, 9, 1, 2.5, P.blue.d); g.box(2.5, 20.5, 3.5, 3.5, P.black.d); g.box(2.5, 20.5, 1, 3, P.black.m); g.line([[4, 14], [4.2, 17]], T.d); g.dots([[3.5, 18.5], [4.5, 19]], T.d);
+        /* the tank, a pipe up to the horn, a dial */ g.poly([[8, 18.5], [9, 17.8], [14, 17.8], [15, 18.6], [15, 22.4], [14, 23.3], [9, 23.3], [8, 22.4]], P.red.m); g.poly([[8, 18.5], [9, 17.8], [13.5, 17.8], [13.5, 19], [8.4, 19.4]], P.red.l, P.red); g.box(8.4, 22, 6.6, 1.3, P.red.d, P.red); g.box(12.5, 18, .5, 5.5, P.red.x); g.box(9.5, 19.5, 2, 2, P.white.h); g.line([[10.5, 20.5], [11, 20]], P.red.x); g.line([[8, 20.5], [6.8, 20.5], [6.8, 8], [5.5, 7]], C.m, null, .75);
+        /* the bracket */ g.line([[5.8, 10.6], [12.5, 10.6]], I.m, null, 1); g.line([[6, 10.5], [12.5, 10.5]], I.l); g.line([[6, 13.6], [8.6, 11]], I.d); g.line([[12.5, 10.5], [14, 10], [13.8, 9], [13, 9.2]], I.m);
+        /* the horn */ g.poly([[1, 3.6], [5, 3.4], [9, 2.4], [12.6, .6], [12.6, 8.6], [9, 6.8], [5, 5.8], [1, 5.6]], C.m); g.poly([[1, 3.6], [5, 3.4], [9, 2.4], [12.6, .6], [12.6, 3], [8, 4], [1, 4.4]], C.l, C); g.poly([[5, 5.8], [9, 6.8], [12.6, 8.6], [12.6, 7], [8, 5.6], [5, 5]], C.d, C); g.line([[6, 3], [9, 2.4], [12, 1]], C.h, C); g.soft([[3, 4.4], [6, 4.4], [6.5, 6], [4, 6]], P.teal.m, C); g.box(3, 3.4, 1, 2.5, C.x); g.box(3, 5.6, 2.5, 1.5, I.m);
+        g.ell(12.8, 4.6, 1.9, 4, C.h); g.ell(13, 4.7, 1.4, 3.4, P.hole.m);
+        /* who lives there */ g.poly([[11.6, 7], [12.4, 4.4], [13.6, 3.2], [14.8, 3.6], [14.8, 6], [14, 7.6]], P.white.h); g.box(13, 5.5, 1.5, 1.5, P.slate.l); g.box(14, 4, .5, .5, P.black.x); g.box(15, 4.5, .5, .5, P.orange.l); g.line([[11.5, 7.5], [14.5, 8]], P.straw.m); g.dots([[11.5, 8.5], [14.8, 7.5], [13, 8.5]], P.straw.l); },
+      hang: (g, t) => { g.box(10.5, 11, 1, 1, I.d); string(g, 11, 16, 4, P.rope.h, t, 4, 2);
+        letters(g, 8, 11.5, ['.....ll.....', '...hllmdd...', '..hllmmmdd..', '..hlmmmmdd..', '..hlmmmmdd..', '..hlmmmmdd..', '.hllmmmmmdd.', 'hllmmmmmmmdd', 'dddddddddddd'], P.gold, t, 2); } },
+    /* Cold Edge: the mine gong in a frame of pit props. Everybody hits it in the same place */
+    ironpeak: { shade: [],
+      post: g => { const D = P.dark, N = P.snow; for (const [a, b, l] of [[4, 2, 1], [12, 14, 0]]) { g.line([[a, 4], [b, 22.5]], D.m, null, 2); g.line([[a - .5, 4], [b - .5, 22.5]], l ? D.h : D.l); g.line([[a + .5, 4], [b + .5, 22]], D.d); }
+        g.box(.5, 3, 15, 2, D.m); g.box(.5, 3, 15, .5, D.l); g.box(.5, 4.5, 15, .5, D.d); g.box(.5, 3, 1, 2, P.oak.l); g.line([[3, 18.5], [13, 18]], D.d, null, 1); g.line([[3, 18], [13, 17.5]], D.l);
+        /* rope round the joints, snow on top, more of it to the left */ for (const x of [3, 11]) { g.box(x, 3, 2, 2.5, P.rope.m); g.line([[x, 5], [x + 1.5, 3]], P.rope.h); g.line([[x + .5, 5], [x + 1.5, 4]], P.rope.d); }
+        g.soft([[.5, 3], [1, 1.6], [4, .8], [7, 1.4], [9.5, 2], [13, 1.6], [15.5, 2.6], [15, 3], [9, 2.8], [4, 3.2]], N.l); g.line([[1.5, 1.5], [4, 1], [6.5, 1.4]], N.h); g.line([[2, 3], [6, 2.6]], N.m); for (const [x, n] of [[1, 5], [2, 3], [6.5, 3], [14.5, 4]]) g.line([[x, 5], [x, 5 + n / 2]], N.h);
+        /* the beater: a pick handle and somebody's mitten */ g.line([[14.8, 8.5], [14.4, 16]], P.oak.l, null, 1); g.box(14, 8, 1.5, .5, I.m); g.soft([[13, 16], [14, 14.6], [15.5, 15], [15.5, 17.6], [14, 18.4], [13, 17.6]], P.red.m); g.soft([[13.2, 16], [14, 15], [14.8, 15.6], [13.8, 17]], P.red.l, P.red); g.box(13.5, 14.5, 2, .5, P.wool.l);
+        /* drifts at its feet */ g.soft([[0, 23.5], [.5, 21.8], [2.5, 21], [4.5, 22], [5, 23.5]], N.l); g.line([[1, 21.8], [2.5, 21.2]], N.h); g.soft([[11.5, 23.5], [12.5, 22], [14.5, 21.4], [15.8, 22.6], [15.8, 23.5]], N.l); g.line([[13, 22], [14.5, 21.6]], N.h); },
+      hang: (g, t) => { const q = p => p.map(([x, y]) => [x + t * (y - 5) * .11, y]), B = P.gold; for (const x of [6, 9.5]) g.line(q([[x, 5], [x, 8]]), I.l);
+        g.soft(q([[8, 7], [10.6, 7.8], [12.3, 10], [12.4, 12.4], [11, 15], [8.4, 16.2], [5.6, 15.4], [3.9, 13.2], [3.8, 10.4], [5.4, 7.8]]), B.m); g.soft(q([[7.6, 7.2], [9.6, 7.6], [7, 9.4], [5.6, 12], [5.4, 14.6], [4.1, 13], [4, 10.4], [5.4, 8]]), B.l, B); g.soft(q([[12.2, 10.6], [12.2, 12.6], [10.8, 14.8], [8.4, 16], [6.4, 15.6], [9, 14.4], [11, 12.4]]), B.d, B); g.line(q([[4.6, 9.8], [5.6, 8.4], [7, 7.6]]), B.h, B);
+        /* the dent */ g.soft(q([[8, 10.8], [9.8, 10.6], [10.4, 12], [9, 13], [7.8, 12.4]]), B.h, B); g.line(q([[8, 12.6], [9.2, 13], [10.4, 12]]), B.d, B); g.dots(q([[7, 14], [6.6, 10.8]]), B.d, B); } },
+    /* Mucklefen: a hollow log on the arm of a drowned tree, and a frog that has got used to it */
+    gloomfen: { shade: [[2, 21.5, 7, 1]],
+      post: g => { const D = BARK, M = MOSS; g.poly([[1, 22], [2.2, 18], [2, 13], [1.4, 9], [2.4, 5], [5, 2.6], [9, 2], [13, 2.8], [15.4, 1.6], [15, 3.2], [13.4, 4.4], [9, 4], [5.8, 4.8], [4.4, 7], [4, 10], [4.8, 14], [4.8, 18], [6.4, 22], [4.4, 21.4], [3, 22.4]], D.m); g.poly([[1, 22], [2.2, 18], [2, 13], [1.4, 9], [2.4, 5], [5, 2.6], [9, 2], [9, 2.6], [5.4, 3.4], [3, 6], [2.6, 9], [3, 13], [3, 18]], D.l, D); g.line([[4, 11], [4.4, 14], [4.2, 18], [5.4, 21.5]], D.d, D, 1); g.line([[3.2, 12], [3.4, 15]], D.d, D);
+        /* a broken branch, a knot, moss where it's damp */ g.line([[2, 9.5], [.5, 7.5]], D.m, null, 1); g.box(3, 9.5, 1, 1, D.x); g.soft([[4, 3], [7, 1.4], [9.5, 1.6], [9, 2.8], [6, 3.4], [3.6, 5], [3, 4.6]], M.m); g.line([[4.4, 3], [7, 1.8], [8.6, 1.8]], M.l); g.line([[5, 4], [5, 5.5]], M.m); g.line([[7.5, 3], [7.5, 4.5]], M.d); g.soft([[1, 22], [1.8, 19.6], [3, 20.6], [4.5, 20], [6, 22], [3.4, 22.6]], M.m); g.line([[2, 20], [2.8, 21]], M.l);
+        /* the knocker on its nail */ g.box(4.5, 15.5, 1, .5, I.l); g.line([[5.2, 16], [5.4, 17]], P.rope.l); g.poly([[5, 17], [6, 17], [6.6, 20.5], [5.2, 20.5]], P.oak.l); g.line([[6, 17.5], [6.2, 20]], P.oak.d); },
+      hang: (g, t) => { for (const x of [7, 13]) string(g, x, 3.5, 13, P.rope.l, t, 2);
+        letters(g, 5, 10, ['..hhhllllllllllllll...', '.hlllllllllllllllllmm.', 'hllhlmmmmmmmmmmmmmmmmd', 'hlhhlmxxxxxxxxxxxxmmmd', 'hhhdlmxxxxxxxxxxxxmmdd', 'hlhhlmmmmmmmmmmmmmmmdd', '.hhldmmmmmmmmmmmmmddd.', '..lddddddddddddddddd..'], P.wood, t, 1); for (const x of [7, 13]) { g.box(x + Math.round(t * 2) / 2 - .5, 10, 1, 4, P.rope.m); g.box(x + Math.round(t * 2) / 2 - .5, 10, .5, 3.5, P.rope.h); }
+        letters(g, 8.5 + t, 7.5, ['.hh..', '.xlm.', 'llllm', 'mllmd', 'd.lmd'], P.green); } },
+    /* Smeltham: they offered voidstone for this one and were told no. It is chained to its frame, three locks */
+    emberfall: { shade: [[1, 22.5, 15, 1], [3, 23.5, 12, .5]],
+      post: g => { const S = BAS; g.poly([[.5, 23.5], [1, 19.5], [15, 19.5], [15.5, 23.5]], S.m); g.box(1, 19.5, 14, 1, S.l); g.line([[1, 19.5], [14.5, 19.5]], S.h); g.line([[.8, 21.6], [15, 21.6]], S.x); g.line([[6, 20.5], [6, 21.5]], S.x); g.line([[11, 20.5], [11, 21.5]], S.x); g.line([[8.4, 22], [8.4, 23]], S.x); g.box(11.5, 22, 3.5, 1.5, S.d);
+        for (const x of [1, 13]) { g.box(x, 3, 2, 16.5, I.d); g.box(x, 3, .5, 16.5, I.l); g.box(x + .5, 3, .5, 16.5, I.m); for (const y of [6, 10, 14, 17.5]) g.box(x + 1, y, .5, .5, I.h); g.box(x - .5, 18.5, 3, 1, I.m); g.box(x - .5, 18.5, 3, .5, I.l); }
+        g.box(.5, 1.5, 15, 2.5, I.d); g.box(.5, 1.5, 15, .5, I.h); g.box(.5, 2, 15, 1, I.m); for (const x of [1.5, 4.5, 11, 14]) g.box(x, 2.5, .5, .5, I.x);
+        /* the bucket: she has asked for forty more */ g.poly([[1, 20.5], [4.5, 20.5], [4, 23.5], [1.5, 23.5]], P.red.m); g.line([[1.5, 21], [2, 23]], P.red.l); g.box(1, 20, 3.5, .5, P.water.l); g.line([[4, 21], [3.6, 23]], P.red.d); },
+      hang: (g, t) => { g.box(7, 4, 2, 1.5, I.l); g.box(7.5, 4.5, 1, .5, I.x); letters(g, 4, 5.5, ['.....hllmd.....', '....hllmmdd....', '...hllmmmmdd...', '...hllmmmmdd...', '...hllmmmmdd...', '...hllmmmmdd...', '...hllmmmmdd...', '...hllmmmmdd...', '...hllmmmmdd...', '..hllmmmmmmdd..', '..hllmmmmmmdd..', '..hllmmmmmmdd..', '..ddddddddddd..', '.hllmmmmmmmmdd.', '.hllmmmmmmmddd.', 'hllmmmmmmmmmddd', 'hlmmmmmmmmddddd', 'ddddddddddxxxxx'], BR, t, 2); g.box(7 + t * 1.5, 14.5, 1.5, 1.5, I.d); g.box(7 + t * 1.5, 14.5, .5, 1, I.l);
+        /* the chain, from one side of the frame to the other across its waist, and the locks */ for (let i = 0; i < 12; i++) { const x = 2 + i, y = 8 + [0, .5, .5, .5, .5, .5, .5, .5, .5, .5, .5, 0][i], s = i > 2 && i < 10 ? t / 2 : 0; g.box(x + s, y, 1, 1, i % 2 ? I.l : I.d); if (i % 2) g.box(x + s, y, 1, .5, I.h); } for (const [x, y] of [[1.5, 8.5], [7.5 + t / 2, 9], [13.5, 8.5]]) { g.box(x, y, 1, .5, I.h); g.box(x - .5, y + .5, 2, 2, P.gold.m); g.box(x - .5, y + .5, 2, .5, P.gold.h); g.box(x - .5, y + 1, .5, 1.5, P.gold.l); g.box(x + .5, y + 1.5, .5, .5, P.gold.x); } } },
+    /* Highstairs: five notes off an old cart wheel. One of the five is a ladle and it is the best of them */
+    skyreach: { shade: [[4, 22.5, 11, 1], [6, 23.5, 7, .5]],
+      post: g => { g.box(7.25, 1, 1.5, 19, W.m); g.box(7.25, 1, .5, 19, W.l); g.box(8.25, 3, .5, 17, W.d);
+        /* the cairn */ const R = ROCK; g.poly([[2.6, 23.5], [2.8, 21.6], [5, 20.8], [7.4, 21.4], [7.6, 23.5]], R.m); g.line([[3, 21.6], [5, 21]], R.h); g.poly([[7.6, 23.5], [7.8, 21.4], [10.6, 20.8], [13, 21.8], [13.2, 23.5]], R.d); g.poly([[7.8, 21.4], [10.6, 20.8], [12, 21.6], [8.6, 22.4]], R.l, R); g.poly([[4.6, 21], [5, 19.4], [7.4, 18.6], [8.6, 19.6], [8.4, 21.2]], R.l); g.line([[5.2, 19.4], [7.2, 18.8]], R.h); g.poly([[8.4, 21], [8.4, 19.6], [10, 19], [11.2, 20], [11, 21]], R.m); g.line([[8.8, 19.6], [10, 19.2]], R.h); g.dots([[4, 22.5], [6, 20.5], [10, 22.5]], MOSS.m); g.dots([[4.5, 22.5], [10.5, 22.5]], MOSS.l);
+        /* a ribbon, so you can see the wind as well */ g.line([[9, 1], [10.5, 1.5], [12, 1], [13.5, 1.5], [15, 1]], P.red.l, null, 1, .5); g.line([[9, 2], [10.5, 2.5], [12, 2]], P.red.m);
+        /* the wheel */ g.ell(8, 5.4, 7, 1.9, W.d); g.ell(8, 5, 7, 1.7, W.m); g.ell(8, 5, 5.6, .9, null); g.line([[1.4, 4.6], [4, 3.6], [8, 3.4]], W.h); g.line([[2.5, 5], [13.5, 5]], W.l); g.line([[5, 4.2], [11, 5.8]], W.m); g.box(7, 4, 2, 2, W.l); g.box(7, 5.5, 2, .5, W.d); g.box(7.25, 1, 1.5, 3, W.m); g.box(7.25, 1, .5, 3, W.l); },
+      hang: (g, t) => { const bar = (x, y, n, c, s) => { string(g, x + .5, y - 1.5, 3, P.rope.h, 0, 0); for (let j = 0; j < n; j++) { const o = Math.round(s * 2 * j / n) / 2; g.box(x + o, y + j / 2, .5, .5, j < 1 ? c.d : c.h); g.box(x + .5 + o, y + j / 2, .5, .5, j < 1 ? c.d : c.l); g.box(x + 1 + o, y + j / 2, .5, .5, c.d); } };
+        bar(1.25, 7.5, 17, I, -t); bar(4.25, 8.5, 13, P.copper, t); bar(7.25, 8.5, 15, P.teal, -t); bar(10.25, 8.5, 10, P.gold, t);
+        string(g, 13.5, 6, 3, P.rope.h, 0, 0); string(g, 13.5, 7.5, 9, I.l, -t, 2, 2); letters(g, 12.5 - t, 12, ['hllmd', 'hlmmd', 'dmmdd', '.ddd.'], I); } },
+    /* the Hollow: a stone somebody holding it out. The crack has been stapled, which has not helped */
+    hollow: { shade: [[1, 22.5, 14, 1], [3, 23.5, 9, .5]],
+      post: g => { const M = MARB, V = pal('#7fa286', '#56806a', '#3f6355', '#2e4a45', '#18282a'); g.box(.5, 20.5, 9, 3, M.m); g.box(.5, 20.5, 9, 1, M.l); g.box(.5, 20.5, 8, .5, M.h); g.poly([[7, 23.5], [7.5, 21.5], [9.5, 21.5], [9.5, 23.5]], M.d, M);
+        g.poly([[1, 20.5], [2.2, 13], [1, 9], [1, 6.4], [2.6, 5], [6, 5], [7.4, 7], [6.4, 13], [8.4, 20.5]], M.m); g.poly([[1, 20.5], [2.2, 13], [1, 9], [1, 6.4], [2.6, 5], [3.6, 5], [2.6, 8], [3.4, 13], [2.6, 20.5]], M.l, M); g.poly([[4.4, 13], [5, 13], [5.4, 20.5], [4, 20.5]], M.l, M); g.poly([[5.6, 9], [6.4, 13], [8.4, 20.5], [6.6, 20.5], [5.6, 14]], M.d, M); for (const p of [[[3.6, 13.5], [3.2, 20]], [[5.2, 13.5], [5.6, 20]]]) g.line(p, M.d, M); g.line([[2.4, 5.4], [1.2, 6.8], [1.2, 9]], M.h, M); g.line([[1.4, 19], [2.4, 14]], M.h, M);
+        /* the other hand, held to its chest */ g.poly([[2, 9.4], [5, 8.4], [5.6, 9.6], [3, 11.2]], M.l, M); g.line([[2.4, 11.2], [5.4, 9.8]], M.x); g.line([[2, 9.4], [4.8, 8.4]], M.h); g.box(2.2, 12.5, 4.4, .75, P.gold.d); g.box(2.2, 12.5, 2, .5, P.gold.m);
+        /* where the neck stops */ g.poly([[3, 5.4], [3, 3.6], [3.8, 4.2], [4.6, 3], [5.4, 3.8], [5.4, 5.4]], M.d); g.poly([[3, 5.4], [3, 3.6], [3.8, 4.2], [4, 5.4]], M.l, M); g.line([[3, 3.5], [3.8, 4], [4.6, 3], [5.2, 3.5]], M.h);
+        /* the arm, its sleeve, the hand */ g.poly([[6, 6], [11, 5], [12.6, 5.4], [12.6, 6.6], [11, 7], [10, 7.4], [9.4, 11], [7.6, 9.6], [6.4, 9]], M.m); g.line([[6, 6], [11, 5.2], [12.4, 5.4]], M.h); g.line([[9.8, 7.4], [9.2, 10.4]], M.d); g.line([[8, 7.4], [8, 9]], M.d); g.box(11, 5, 2, 2, M.l); g.box(12, 6.5, 1, .5, M.d);
+        /* ivy, which goes where it likes */ g.curve([[1, 20.5], [2, 17], [4, 14.6], [3.4, 11.4]], V.d); for (const [x, y] of [[.5, 19], [2, 17.5], [2.5, 15.5], [4, 14.5], [3, 12], [1, 21.5], [4.5, 13]]) { g.box(x, y, 1, 1, V.m); g.box(x, y, .5, .5, V.l); }
+        /* the head: it came off the first winter */ letters(g, 11, 19, ['g..g..g..', 'gn.gn.gn.', 'gggnnnnk.', 'hllmmmmd.', 'hxxlmxxd.', 'hllhmmmd.', '.lllmmmd.', '.llxxmd..', '..lmmd...'], Object.assign({ g: P.gold.l, n: P.gold.m, k: P.gold.d }, M)); },
+      hang: (g, t) => { g.box(12, 7, .5, 1.5, I.l); g.box(12, 8, .5, .5, I.d); letters(g, 9, 8.5, ['.....lmm.....', '....hlmmd....', '...hllmmmd...', '..hllmmmxdd..', '..hllmmxmdd..', '..hllmxmmdd..', '..hlmiiiidd..', '..ddddddxdd..', '.hllmmmxmmdd.', '.hllmiiiimdd.', 'hllmmmxmmmmdd', 'hlmmmmxxmmddd', 'dddddd..ddddd'], Object.assign({ i: P.copper.l }, OLD), t, 2); g.box(11.5 + t * 2, 15, 1, 1, I.d); } } }; };
+/* a town's post at K times the detail, drawn once: what stands still, and what hangs at each tilt on a sheet two scene
+   pixels wider either side, so a bell swung out keeps its edge */
+const posts = new Map();
+const postOf = (town, K) => { const key = town + '@' + K; if (posts.has(key)) return posts.get(key); const A = Q.pixelArt, X = A.townPx, all = POSTS(X), one = all[town] || all.willowbrook;
+  const sheet = (w, draw, open) => { const g = new X.Ink(w, 24); draw(g); g.rim(); for (const [a, b, w1, h] of open || []) g.box(a, b, w1, h, null, X.P.iron.x); /* a hook's own gap stays open */ return g.canvas(); };
+  const aside = (g, dx) => { const o = { box: (x, ...a) => g.box(x + dx, ...a) }; for (const k of ['line', 'soft', 'dots']) o[k] = (p, ...a) => g[k](p.map(([x, y]) => [x + dx, y]), ...a); return o; };
+  const made = A.townAt(K, () => ({ shade: one.shade, post: sheet(16, one.post, one.open), hang: [-1, 0, 1].map(t => sheet(20, g => one.hang(aside(g, 2), t))) })); posts.set(key, made); return made; };
+/* the town's post where its plan puts it; tilt swings what hangs */
+const drawPost = (x, town, tilt, { x: X0, y: Y0 }, K) => { const A = Q.pixelArt; if (!A || !A.townPx || !A.townAt) return; const p = postOf(town, K);
+  x.fillStyle = 'rgba(6,8,14,.38)'; for (const [a, b, w, h] of p.shade) x.fillRect(X0 + a, Y0 + b, w, h);
+  x.drawImage(p.post, X0, Y0, 16, 24); x.drawImage(p.hang[tilt + 1], X0 - 2, Y0, 20, 24); };
 const feathersOf = (f, s) => [0, 1, 2].map(i => ({ x: f.x + (i - 1) * (2 + s * 8) + Math.sin(s * 9 + i + f.seed) * 1.2, y: f.y - 2 + s * 7 + i, a: Math.max(0, 1 - s / T.animal.feathers) }));
 const drawTown = TL => { const x = TL.x, W = TL.cv.width, H2 = TL.cv.height, t = sec(); x.clearRect(0, 0, W, H2);
-  drawPost(x, TL.kind, P.bellTilt(t - TL.bellAt, TL.bellStill), bellSpot(TL.town));
+  drawPost(x, TL.town, P.bellTilt(t - TL.bellAt, TL.bellStill), bellSpot(TL.town), TL.cv.fineK || 1);
   for (const f of TL.feathers) { const s = t - f.at; if (s < T.animal.feathers) for (const p of feathersOf(f, s)) { x.fillStyle = `rgba(244,240,232,${p.a.toFixed(2)})`; const k = TL.cv.fineK || 1; x.fillRect(Math.round(p.x * k) / k, Math.round(p.y * k) / k, k > 1 ? 1.5 : 2, k > 1 ? .5 : 1); if (k > 1) { x.fillStyle = `rgba(160,150,140,${p.a.toFixed(2)})`; x.fillRect(Math.round(p.x * k) / k + .5, Math.round(p.y * k) / k + .5, .5, .5); } } } };
 /* the picture's geometry, read once a frame before anything is written (no read-after-write thrash) */
 const geom = TL => { const img = TL.img, box = img.parentElement; return { s: img.offsetWidth / TL.W, ox: img.offsetLeft, oy: img.offsetTop, w: img.offsetWidth, h: img.offsetHeight, bw: box.clientWidth, bh: box.clientHeight }; };

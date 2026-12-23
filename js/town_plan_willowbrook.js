@@ -89,6 +89,14 @@ const hedge = (K, h, x0, x1, base, leaf, gate) => { const w = x1 - x0, key = `he
 A.TOWN_ART.ground.wbfields = (K, b) => { const kinds = b.kinds || ['greens', 'wheat', 'furrow', 'pumpkin', 'wheat', 'greens', 'fallow'], cuts = b.cuts || [[-6, 100], [108, 199], [207, 322], [330, 402], [410, 509], [517, 607], [614, 646]]; cuts.forEach(([x0, x1], k) => { const h = K.hand('field' + k, TILTH), y0 = b.y0 + 3 + (k % 2) * 3, y1 = b.y1 - 5; CROP[kinds[k % kinds.length]](K, h, x0, x1, y0, y1, k % 3 === 1); /* the headland grass leans in over both sides */ const G = A.TOWN_ART.kit.turf(K.T.grass); for (const x of [x0 - 1, x1 + 1]) for (let y = y0 + 5 + h.r() * 9; y < y1 - 6; y += h.rr(7, 26)) { const n = 1 + Math.floor(h.r() * 3); for (let i = 0; i < n; i++) h.tuft(x + h.rr(-3, 2), y + i * 2, G); } hedge(K, h, x0 - 3, x1 + 3, b.y1, k % 2 ? '#33582e' : '#3c5f33', [.3, 0, .62, 0, .2, .7, 0][k % 7]); }); };
 
 /* ---- the hamlet's restoration sites, down and up again ---- */
+/* the churchyard: two plain stones that have leaned on each other since before the wall, a scarecrow maker's hat on its
+   stick, and a jar somebody keeps in flowers. 14 x 17, the foot at 16 */
+const YARD = [
+  g => { const S = P.stone; g.poly([[6.4, 16], [5, 5.6], [8.8, 4], [12.4, 15.6]], S.m); g.poly([[6.4, 16], [5, 5.6], [7, 4.8], [9.4, 15.8]], S.l, S); g.poly([[1, 16], [1.8, 8.6], [5.6, 7.4], [7.4, 16]], S.m); g.poly([[1, 16], [1.8, 8.6], [3.8, 8], [3.6, 16]], S.l, S); g.line([[5.8, 9.4], [6.6, 15.4]], S.d, S); g.soft([[7.4, 5], [9.2, 4.6], [10.4, 8], [9, 8.4]], P.green.m, S); },
+  g => { const S = P.straw, W = P.wood; g.line([[6.6, 16], [7.2, 5]], W.m, null, 1.25); g.line([[6.2, 15.4], [6.8, 6]], W.l, W, .5); g.poly([[1.6, 5.2], [4, 4.6], [4.8, 2], [7.4, .8], [9.6, 2.2], [10, 4.8], [12.4, 6.4], [11.4, 7.2], [7, 6.2], [2.4, 6.4]], S.m); g.poly([[4.8, 2], [7.4, .8], [6.8, 4.4], [4.2, 4.6]], S.l, S); g.line([[4.4, 4.7], [10, 4.9]], P.blue.m, S, .75); g.poly([[9.4, 3], [11.4, .8], [10.8, 3.8]], P.white.l); },
+  g => { const S = P.stone; g.soft([[2.4, 16], [2, 9.4], [4.4, 6.6], [8, 6.8], [10, 10], [9.6, 16]], S.m); g.soft([[2.8, 15.4], [2.6, 9.6], [4.6, 7.2], [6.2, 7.4], [4.6, 10.4], [4.4, 15.6]], S.l, S); g.line([[6, 9], [6.8, 11.4], [6, 13.4]], S.d, S, .5); g.poly([[9.8, 16], [9.6, 12.4], [12.8, 12.4], [12.6, 16]], P.water.l); g.line([[10.2, 12.8], [10.2, 15.4]], P.water.h, P.water, .5); for (const [x, y, c] of [[9.4, 9.8, P.red], [11.2, 8.6, P.yellow], [12.6, 10.2, P.red]]) { g.line([[11.2, 12.4], [x + .5, y + 1]], P.green.m, null, .5); g.box(x, y, 1.5, 1.25, c.m); g.box(x, y, 1, .5, c.l); } }
+];
+A.TOWN_ART.props.churchyard = (K, p) => { for (const [n, x, y] of p.at) K.put(y, () => { K.shadow(x + 7, y - .5, 5, 1.2, .3); K.blit(ink('wbyard' + n, 14, 18, g => { YARD[n](g); for (const [a, b] of [[1, -.8], [11.8, .8]]) g.line([[a, 16.6], [a + b, 14.4]], P.green.m, null, .5); }), x, y - 17); }); };
 const SITE = A.TOWN_ART.site;
 SITE.well = (g, on, t) => { const S = P.stone, W1 = P.wood; t.pad([[3, 27], [8, 23.5], [20, 23], [29, 26], [27, 30], [15, 31.5], [5, 30.5]], P.stone, on && [[6, 28], [12, 28.5], [10, 30], [6, 29.5]]);
   if (on) { t.post(6.5, 8, 23, 2, W1); t.post(23.5, 8, 23, 2, W1); g.box(8, 11, 16, 1.5, W1.d); g.line([[8, 11], [23.5, 11]], W1.l); g.ell(16, 11.8, 2.4, 1.6, W1.m); g.line([[14, 11], [17.5, 11]], W1.l); g.line([[15.5, 13], [15.5, 18]], P.rope.m); g.line([[25.5, 12], [28, 12], [28, 14.5]], P.iron.m, null, 1); t.roof([[9, 3], [22, 2], [29.5, 9], [2.5, 9.6]], P.red, [[8, 6, 4], [15, 7.6, 5], [20, 5, 4], [12, 4.6, 3, 1]]); }
@@ -123,7 +131,7 @@ A.TOWN_PLANS.willowbrook = {
   props: [{ t: 'fence', x0: 8, x1: 104, y: 70 }, { t: 'fence', x0: 8, x1: 104, y: 100 },
     { t: 'trees', kind: 'oak', at: [[110, 108, 1], [600, 106, 0], [412, 110, 1], [196, 112, 0], [16, 360, 1], [120, 352, 0], [236, 358, 1], [330, 354, 0], [430, 360, 1]] },
     { t: 'bushes', at: [[60, 232, 1], [454, 232, 0], [612, 234, 1], [100, 318, 0], [300, 320, 1], [468, 318, 0]] },
-    { t: 'graves', at: [[600, 136, 1], [614, 140, 0], [626, 134, 1]] }, { t: 'washline', x: 160, y: 334, n: 3 }, { t: 'hay', at: [[380, 336], [396, 342]] }],
+    { t: 'churchyard', at: [[1, 626, 134], [0, 598, 136], [2, 613, 140]] }, { t: 'washline', x: 160, y: 334, n: 3 }, { t: 'hay', at: [[380, 336], [396, 342]] }],
   landmark: { kind: 'church', x: 512, base: 146 },
   sites: { well: [304, 192], inn: [28, 196], forge: [176, 268], garden: [416, 196], library: [436, 268], watchtower: [148, 114], bell: [570, 196], lamps: [290, 268], star: [456, 114] },
   spare: [[36, 268]],

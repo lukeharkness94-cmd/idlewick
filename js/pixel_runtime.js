@@ -58,8 +58,8 @@ Q.trophyArt = (id, size = 88, cls = '') => { const g = !!(Q.understood && Q.unde
 Q.furnFineUrl = (id, ic, K) => { K = A.fineK ? A.fineK(K) : 1; if (!(K > 1) || !A.fineUrl) return A.furnUrl(id, ic);
   return A.fineUrl('furn2:' + id, K, () => { const sp = A.furnSprite(id, ic); if (sp && sp.big && sp.fine > 1 && A.fineFinish) A.fineFinish(sp.big, sp.fine); return sp; }); };
 Q.furnIco = (id, ic) => img(Q.furnFineUrl(id, ic, 3), 16, 16, 48, 'furn-art', id).replace('<img ', `<img data-furn="${id}" data-furn-ic="${ic || ''}" data-fk="3" `);
-// The cottage is a 48 x 40 drawing shown at 4x (2x on short windows): draw it at that detail, one art pixel a design px.
-Q.cottageArt = (k0) => { const k = k0 || (document.documentElement.classList.contains('short') ? 2 : 4); const u = A.fineUrl ? A.fineUrl('cottage', k, () => A.sprites.cottage()) : A.cottageUrl(); return `<img class="pxa cottage-art" data-fk="${k}" src="${u}" width="${48 * k}" height="${40 * k}" alt="A cottage on the hill" draggable="false">`; };
+// The cottage is shown 192 x 160, or 96 x 80 on short windows: painted by hand (js/hand_places_4.js), one art pixel a design px.
+Q.cottageArt = (k0) => { const k = k0 || (document.documentElement.classList.contains('short') ? 2 : 4); const u = A.fineUrl ? A.fineUrl('cottage', k, () => { const H = A.HANDMADE; return H && H.COTTAGE ? H.sprOf(H.COTTAGE(k < 3), 48, 40) : A.sprites.cottage(); }) : A.cottageUrl(); return `<img class="pxa cottage-art" data-fk="${k}" src="${u}" width="${48 * k}" height="${40 * k}" alt="A cottage on the hill" draggable="false">`; };
 Q.workerArt = skill => img(A.workerUrl(skill), 32, 32, 64, 'worker-art', skill + ' worker');
 
 /* ---------- town scenes, with every restoration project in its current state ---------- */

@@ -1,12 +1,12 @@
 /* House rooms and worker beds (Nov 2026).
-   1. Every room button on the House page has its own little picture: a 24 x 24 room scene with its signature furniture,
-      drawn in code in the house style (parlour fireside, kitchen range, bedroom, workshop anvil, garden beds, bunks).
+   1. Every room button on the Cottage page has its own little picture: a corner of the room with its signature furniture
+      (parlour fireside, kitchen range, bedroom, workshop anvil, garden beds, bunks), drawn by hand in js/hand_places_4.js.
    2. Worker beds are easy to find: the Workers page shows your beds, and the exact next step to get another one (buy
       the cottage, build the Servants' quarters, add or upgrade Bunk beds), with a button that goes straight there. */
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, { esc, fmt, ico } = DQ, A = DQ.pixelArt;
 
-/* ---------- room pictures ---------- */
+/* ---------- room pictures: the drawings kept for when js/hand_places_4.js is absent ---------- */
 const ROOM_ART = A && (() => {
   const { Spr, ramp, R } = A, rp = c => ramp(c);
   const room = (wall, floor) => { const s = Spr(24, 24); s.rect(0, 0, 24, 15, rp(wall)); s.rect(0, 15, 24, 9, rp(floor)); s.rect(0, 14, 24, 1, rp('#5a3a26')); for (let x = 3; x < 24; x += 6) s.line(x, 16, x - 2, 23, null, '#00000022'); s.rect(0, 0, 24, 1, rp('#3a2a20')); return s; };
@@ -31,7 +31,10 @@ const ROOM_ART = A && (() => {
       s.rect(x + 2, 7, 6, 2, rp('#c8b890')); s.rect(x + 2, 6, 2, 1, rp('#f4ecd8')); s.rect(x + 2, 16, 6, 2, rp('#8aa0c0')); s.rect(x + 2, 15, 2, 1, rp('#f4ecd8')); } return s; }
   };
 })();
-DQ.roomArt = (id, size = 48) => { const f = ROOM_ART && ROOM_ART[id]; if (!f) return ''; const u = A.url('room:' + id, f); return A.img(u, 24, 24, size, 'room-art', ''); };
+/* the hand-drawn rooms (js/hand_places_4.js), one art px to a design px: 48 on the Cottage page's list, and the bunks at 72 on the Workers page */
+DQ.roomArt = (id, size = 48) => { const H = A && A.HANDMADE, C = H && H.CHAMBERS, big = id === 'quarters' && size >= 72, d = C && C[big ? 'bunks' : id], k = Math.max(1, Math.round(size / 24));
+  if (d && A.fineUrl) return A.img(A.fineUrl('room:' + id + (big ? ':big' : ''), k, () => H.sprOf(d(), 24, 24)), 24, 24, size, 'room-art', '');
+  const f = ROOM_ART && ROOM_ART[id]; if (!f) return ''; const u = A.url('room:' + id, f); return A.img(u, 24, 24, size, 'room-art', ''); };
 const house0 = UI.V.house;
 if (house0) UI.V.house = () => house0().replace(/(<button class="hroom[^"]*" data-do="houseroom" data-a="([a-z]+)"[^>]*>)/g, (all, open, id) => open + `<span class="hroom-art">${DQ.roomArt(id, 48)}</span>`);
 

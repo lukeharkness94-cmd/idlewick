@@ -372,7 +372,7 @@ const contactOf = (spec, ctx) => { const b = (spec.beats || [])[0], t = b ? b.at
    (8 px up), the trestles, table and slab at the belt, the bag at the shoulder, the pendulum's beam clear of the head */
 const STATION = {
   anvil: c => ({ x: -2, y: -9, k: c.k }), furnace: () => ({ x: 14, y: -2, k: 1 }), trestle: () => ({ x: 16, y: -12 }), tripod: () => ({ x: 13, y: -3, k: 1 }), clam: () => ({ x: -1.5, y: -8, k: 1 }),
-  tablet: () => ({ x: 3, y: -11, k: 1 }), mortar: () => ({ x: 7, y: -12, k: 1 }), planetable: () => ({ x: 5, y: -14, k: 1 }), pell: () => null, bag: () => null, swing: () => null, gantry: () => null, butt: () => null
+  tablet: () => ({ x: 3, y: -11, k: 1 }), mortar: () => ({ x: 12, y: -12, k: 1 }), planetable: () => ({ x: 5, y: -14, k: 1 }), pell: () => null, bag: () => null, swing: () => null, gantry: () => null, butt: () => null
 };
 /* a station (and more) painted w x h px of stage with its centre at ox and the ground at oy, shown at k fine pixels each:
    a sprite js/pixelart.js can turn into a canvas; empty when its drawing is not there */

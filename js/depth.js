@@ -913,10 +913,12 @@ const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return '
     options: [...list.map(m => ({ value: m.id, label: m.name, icon: methodIcon(m), note: methodStat(sk, m), tip: methodTip(sk, m) })), ...(soon ? [{ value: 'soon', locked: true, lvl: soon.lvl }] : [])] })}</div>`;
   const b = m => `<button class="btn sm dp-m ${cur.id === m.id ? 'on' : ''}" data-dpk="method:${m.id}" data-do="depthmethod" data-a="${sk}" data-b="${m.id}" aria-pressed="${cur.id === m.id}" data-tip="text:${esc(methodTip(sk, m))}">${methodIcon(m)}<span><b>${esc(m.name)}</b><small>${esc(methodStat(sk, m))}</small></span></button>`;
   return `<div class="dp-methods" role="group" aria-label="Method">${list.map(b).join('')}</div>`; };
-/* weather and hour pictures, drawn in code (16 x 16) */
+/* weather and hour pictures: drawn by hand at 32 x 32 (js/hand_places_4.js, H.CONDS); what follows is for when that file is absent */
 const CONDPIC = {};
 /* k > 1: drawn at k times the detail for a box that shows it at k x (A.fineUrl) */
-const condPic = (c, k = 1) => { const A = DQ.pixelArt; if (!A || !A.url || !A.Spr) return ''; return (k > 1 && A.fineUrl ? (f => A.fineUrl('depthcond:' + c, k, f)) : (f => A.url('depthcond:' + c, f)))(() => { const s = A.Spr(16, 16), R = A.ramp;
+const condPic = (c, k = 1) => { const A = DQ.pixelArt; if (!A || !A.url || !A.Spr) return ''; const H = A.HANDMADE, hand = H && H.CONDS && H.CONDS[c];
+  if (hand) { const f = () => H.sprOf(hand(), 16, 16); return k > 1 && A.fineUrl ? A.fineUrl('depthcond:' + c, k, f) : A.url('depthcond:' + c, f); }
+  return (k > 1 && A.fineUrl ? (f => A.fineUrl('depthcond:' + c, k, f)) : (f => A.url('depthcond:' + c, f)))(() => { const s = A.Spr(16, 16), R = A.ramp;
   const sun = R('#f2c040'), cloud = R('#c8d4e0'), dark = R('#7c8ca4'), moon = R('#e8e2c0'), drop = R('#5aa0e0'), snow = R('#f4f8ff'), mist = R('#b8c4cc'), dawn = R('#f0a070'), dusk = R('#e07050'), land = R('#5a6a4a');
   const cl = (x, y, r) => { s.ell(x, y + 1, 3.5, 2.2, r); s.ell(x + 3, y, 3, 2.6, r); s.ell(x + 5.5, y + 1.5, 2.5, 1.8, r); };
   if (c === 'day' || c === 'clear') { s.ell(8, 8, 4, 4, sun); if (c === 'clear') for (const [x, y] of [[8, 1], [8, 15], [1, 8], [15, 8], [3, 3], [13, 3], [3, 13], [13, 13]]) s.dot(x, y, sun); }

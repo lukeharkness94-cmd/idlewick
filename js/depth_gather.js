@@ -225,7 +225,8 @@ if (DQ.advanceWorld) { const w0 = DQ.advanceWorld; DQ.advanceWorld = dt => { con
 
 /* ================= the page ================= */
 const A = DQ.pixelArt;
-const pic = (name, size = 32) => { const fk = size >= 32 && size % 16 === 0 ? size / 16 : 1, u = PIC[name] && A && A.url ? (fk > 1 && A.fineUrl ? A.fineUrl('dg:' + name, fk, PIC[name]) : A.url('dg:' + name, PIC[name])) : ''; /* drawn at the detail it is shown */ return u ? `<img class="px ${size >= 32 ? 'dp-cpic ' : ''}dg-pic" src="${u}" width="${size}" height="${size}" alt="">` : ico('star'); };
+const pic = (name, size = 32) => { const H = A && A.HANDMADE, hand = H && H.CONDS && H.CONDS[name], draw = hand ? () => H.sprOf(hand(), 16, 16) : PIC[name]; /* by hand, js/hand_places_4.js */
+  const fk = size >= 32 && size % 16 === 0 ? size / 16 : 1, u = draw && A && A.url ? (fk > 1 && A.fineUrl ? A.fineUrl('dg:' + name, fk, draw) : A.url('dg:' + name, draw)) : ''; /* drawn at the detail it is shown */ return u ? `<img class="px ${size >= 32 ? 'dp-cpic ' : ''}dg-pic" src="${u}" width="${size}" height="${size}" alt="">` : ico('star'); };
 const itemPic = (id, dim) => `<span class="activity-item-art dp-ipic ${dim ? 'blackout' : ''}" style="--art-size:32px">${DQ.itemIco && D.ITEMS[id] ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '') : ''}</span>`;
 const pips = (v, n = 5) => `<span class="dp-pips">${Array.from({ length: n }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</span>`;
 const dur = ms => { const m = Math.ceil(ms / MIN); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };

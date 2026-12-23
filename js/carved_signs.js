@@ -29,12 +29,16 @@ DQ.signMotifsFor = id => { const p = (D.PROJECTS || {})[id]; if (!p) return []; 
   return [...fit.slice(0, 4), 'star']; };
 /* the sign: a small oak board on an iron bracket (11 x 12), the motif cut in and painted */
 const boards = {};
-A.signBoard = m => { const mo = D.SIGN_MOTIFS[m]; if (!mo) return null; if (boards[m]) return boards[m];
+A.signBoard = m => { const mo = D.SIGN_MOTIFS[m]; if (!mo) return null; if (boards[m]) return boards[m]; if (A.HANDMADE && A.HANDMADE.HANGERS && A.HANDMADE.HANGERS[m]) return (boards[m] = A.signHung(m, 1));
   const c = document.createElement('canvas'); c.width = 11; c.height = 12; const x = c.getContext('2d'), f = (col, X, Y, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(X, Y, w, h); };
   f('#2f323b', 0, 0, 11, 1); f('#7c8085', 1, 0, 9, 1); f('#2f323b', 2, 1, 1, 2); f('#2f323b', 8, 1, 1, 2);   /* bracket and two hooks */
   f('#1a1008', 0, 2, 11, 10); f('#8a6038', 1, 3, 9, 8); f('#a67a48', 1, 3, 9, 1); f('#6e4a2a', 1, 10, 9, 1);     /* the board, lit from the top left */
   mo.rows.forEach((row, r) => [...row].forEach((ch, q) => { if (ch === '#') f('#2e1c0e', 2 + q, 3 + r); else if (ch === 'o') f(mo.col, 2 + q, 3 + r); }));
   return (boards[m] = c); };
+/* the same sign as it hangs in a town, at the detail the town is painted at (js/hand_places_4.js; the sheet's board from 3 up) */
+const hung = {};
+A.signHung = (m, k = 1) => { const H = A.HANDMADE, f = H && ((k > 2 && H.SIGNS && H.SIGNS[m]) || (H.HANGERS && H.HANGERS[m])), key = m + '@' + k; if (!f || !A.atScale) return A.signBoard(m); if (hung[key]) return hung[key];
+  const c = A.toCanvas(A.atScale(k, () => H.sprOf(f(), 11, 12))); c.lw = 11; c.lh = 12; c.fineK = k; return (hung[key] = c); };
 /* on the sheet it is the hand-drawn board, 44 x 48 (js/hand_places_3.js), at 4 to a logical pixel or a whole multiple of that */
 A.signUrl = (m, k = 4) => { const H = A.HANDMADE, f = H && H.SIGNS && H.SIGNS[m], c = f && k % 4 === 0 ? A.toCanvas(H.sprOf(f())) : A.signBoard(m); if (!c) return ''; const o = document.createElement('canvas'); o.width = 11 * k; o.height = 12 * k; const x = o.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL(); };
 /* state */

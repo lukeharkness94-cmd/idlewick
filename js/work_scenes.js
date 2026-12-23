@@ -182,13 +182,13 @@ const MARK = {
 /* ---------- the place: indoor or out, and where its lantern hangs ---------- */
 const placeOf = sc => { const kind = sc.dataset.kind, key = (sc.className.match(/skill-([\w-]+)/) || [])[1] || '';
   const dk = kind === 'hunt' || kind === 'capture' ? 'train' : kind;
-  const out = ['wood', 'mine', 'fish', 'sail', 'thieve', 'train', 'farm', 'course', 'drill'].includes(dk);
+  const out = ['wood', 'mine', 'fish', 'sail', 'thieve', 'train', 'farm', 'course', 'drill'].includes(dk) || key === 'exploration'; /* a survey is made in the open */
   const magic = kind === 'alch' || key === 'magic' || key === 'enchanting';
   /* the panes of the painted room's own windows, in district px (js/scenery_rooms.js, js/scenery_shops_*.js, over the same
      middle 720 of the painting as this canvas): none out of doors, none where the painting has no glass */
-  const A = Q.pixelArt || {}, panes = !out && A.SCENERY && A.districtPlace && A.SCENERY.glass[A.districtPlace(kind, key)], windows = (panes || []).map(r => r.map(v => v / PX));
+  const A = Q.pixelArt || {}, panes = !out && A.SCENERY && A.districtPlace && (A.SCENERY.glass || {})[A.districtPlace(kind, key)], windows = (panes || []).map(r => r.map(v => v / PX));
   /* a lantern on a fence post, the mine's own lamp, the mooring post, the quay bollard, a wall bracket, a stake by the trap line: [x, y, the top of what holds it, already painted] */
-  const LAMP = { wood: [163, 63, 66], mine: [151, 66, 0, true], fish: [151, 58, 61], sail: [115, 75, 78], thieve: [104, 60, 0], train: [160, 84, 96], farm: [48, 60, 0], course: [64, 59, 62] };
+  const LAMP = { wood: [163, 63.67, 66], mine: [151, 66, 0, true], fish: [151, 58, 61], sail: [115, 75, 78], thieve: [104, 60, 0], train: [160, 84, 96], farm: [48, 60, 0], course: [64, 59, 62] };
   const SKY = { wood: 50, mine: 34, fish: 52, sail: 50, thieve: 22, train: 48, farm: 50, course: 48 };
   /* the practice yards (outdoors, 12 Dec 2026): a lantern on the training yard's fence post, on the archery range's bow rack */
   if (dk === 'drill') return { kind, dk, key, out, magic, windows, lamp: key === 'ranged' ? [54, 61, 64] : [66, 55, 58], sky: key === 'ranged' ? 46 : 48 };
@@ -331,7 +331,7 @@ const lifeFor = (spec, P) => { const id = spec.id;
   if (id === 'saw') return [LIFE.hopper(144, 186, 96), LIFE.dust([140, 60, 186, 92])];
   if (id === 'stitch') return [LIFE.mouse(97)];
   if (id === 'runes' || id === 'engrave' || id === 'alch') return [LIFE.motes()];
-  if (id === 'grind') return [LIFE.candle(131, 87), LIFE.moth(131, 87), LIFE.bee([136, 66, 176, 84])];
+  if (id === 'grind') return [LIFE.candle(134, 87), LIFE.moth(134, 87), LIFE.bee([136, 66, 176, 84])];
   if (id === 'survey') return [LIFE.butterfly([136, 64, 186, 86], true), LIFE.birds(46)];
   if (id === 'jab' || id === 'duck' || id === 'lift') return [LIFE.pigeon(150, 180, 97), LIFE.birds(44)];
   if (id === 'pell' || id === 'butts') return [LIFE.hopper(146, 190, 96, '#2a2a34', '#3a3a48')];
@@ -340,6 +340,7 @@ const lifeFor = (spec, P) => { const id = spec.id;
 /* ---------- weather and light ---------- */
 const tintOf = ({ dark, warm }) => { const sun = [255, 176, 120], night = [70, 84, 150];
   const a = [255, 255, 255].map((v, i) => v + (sun[i] - v) * warm * .45); return a.map((v, i) => Math.round(v + (night[i] - v) * dark * .72 * (1 - warm * .4))); };
+Q.workTint = h => tintOf(Q.townLight(h == null ? Q.townHour() : h)); /* the hour's wash, for a picture that stands beside a scene (js/farm_estate.js) */
 const SEASON = { autumn: [['#d07a34', '#8e4a24'], ['#b9502e', '#7c3222'], ['#dcae4c', '#a07430']], spring: [['#f4c4d0', '#d696a8'], ['#f8dce4', '#dcb0c0'], ['#ffffff', '#dcd6e4']] };
 const weatherStep = (L, dt) => { const wx = L.weather, ox = L.ox || 0, oy = L.oy || 0, want = Math.round((wx === 'rain' ? 56 : wx === 'snow' ? 38 : 0) * (L.sw || DW) / DW * (DH + (L.oy || 0)) / DH), G = L.A ? L.A.B : 95;
   if (L.drops.length < want) for (let i = 0; i < Math.min(4, want - L.drops.length); i++) L.drops.push({ x: rand(-10 - ox, DW + 20 + ox), y: rand(-DH * .6 - oy, -oy), kind: wx, s: wx === 'rain' ? rand(120, 160) : rand(8, 14), p: rand(0, 6.28), big: Math.random() < .2 });
@@ -375,13 +376,13 @@ const drawSky = (L, g) => { const ox = L.ox || 0; g.x.setTransform(1, 0, 0, 1, 0
       else if (d.big) { g.d('rgba(252,253,255,.95)', d.x + U, d.y, 1, 3); g.d('rgba(252,253,255,.95)', d.x, d.y + U, 3, 1); } else g.d('rgba(252,253,255,.95)', d.x, d.y, 2, 2); }
     return; }
   /* indoors: the hour and the weather only in the window panes. The view through them is the painting's own, by day */
-  const fill = (c, X, Y, w, h) => { g.x.fillStyle = c; g.x.fillRect(X, Y, w, h); }, fall = (h, v, i) => (L.t * v + i * h * .37) / (h + 2);
+  const fill = (c, X, Y, w, h) => { g.x.fillStyle = c; g.x.fillRect(X, Y, w, h); }, fall = (h, v, i) => L.t * v / (h + 2) + i * .618;
   P.windows.forEach(([X, Y, w, h], n) => {
     if (L.warm > .05) fill(`rgba(240,150,90,${(L.warm * .3).toFixed(2)})`, X, Y, w, h); if (dk > .05) fill(`rgba(22,28,64,${(dk * .62).toFixed(2)})`, X, Y, w, h);
     if (dk > .6 && L.weather === 'clear') { g.d('#f2ecd8', X + w * (n % 2 ? .3 : .68), Y + h * .14); if (n % 3 < 2) g.d('#c8cbe4', X + w * (n % 2 ? .74 : .22), Y + h * .3); }
     if (L.still) return; const wx = L.weather, m = Math.min(9, Math.max(3, Math.round(w * h / 30)));
-    if (wx === 'rain') for (let i = 0; i < m; i++) { const f = fall(h, 26, i), c = Math.floor(f), y = (f - c) * (h + 2) - 2, a = Math.max(0, y), b = Math.min(h, y + 2); if (b > a) fill('rgba(214,228,244,.75)', X + rd((i * .37 + c * .23) % 1 * (w - U)), Y + rd(a), U, Math.max(U, rd(b - a))); }
-    else if (wx === 'snow') for (let i = 0; i < m; i++) { const f = fall(h, 3.4, i), c = Math.floor(f), y = (f - c) * (h + 2) - 1; if (y >= 0 && y < h - 1) g.d('#f6f9ff', X + clamp((i * .37 + c * .23) % 1 * w + Math.sin(L.t + i) * .8, 0, w - 2 * U), Y + y, 2, 2); }
+    if (wx === 'rain') for (let i = 0; i < m; i++) { const f = fall(h, 26, i), c = Math.floor(f), y = (f - c) * (h + 2) - 2, a = Math.max(0, y), b = Math.min(h, y + 2); if (b > a) fill('rgba(214,228,244,.75)', X + rd((i * .381 + c * .23) % 1 * (w - U)), Y + rd(a), U, Math.max(U, rd(b - a))); }
+    else if (wx === 'snow') for (let i = 0; i < m; i++) { const f = fall(h, 3.4, i), c = Math.floor(f), y = (f - c) * (h + 2) - 1; if (y >= 0 && y < h - 1) g.d('#f6f9ff', X + clamp((i * .381 + c * .23) % 1 * w + Math.sin(L.t + i) * .8, 0, w - 2 * U), Y + y, 2, 2); }
     else if (wx === 'mist') { fill('rgba(226,232,238,.3)', X, Y, w, h); fill('rgba(226,232,238,.26)', X, Y + rd(h * .52), w, rd(h * .48)); }
     else if (wx === 'cloud') fill('rgba(214,224,232,.24)', X, Y, w, rd(h * .45)); }); };
 
@@ -428,12 +429,12 @@ const paintMarks = (L, now) => { const m = MARK[L.r.spec.id], g = L.gm; g.x.clea
    the rune slab and the enchanting plate, the mortar's leaves turn the colour of the brew, a survey's map fills in
    line by line, and rings spread on the water as a bite comes. Under calm the piece shows finished, still. */
 const PSTEPS = 8;
-/* each is its own drawing with f from 0 to 8 (js/hand_work_3.js), laid just past the hands: under them the tool would hide it */
+/* each is its own drawing with f from 0 to 8 (js/hand_work_3.js), set where the tool meets it: the slab and the plate stand on the block, their mark past the hand */
 const PROG = {
   stitch(g, A, f) { g.at('seam', Math.round(A.C[0]) - 1, Math.round(A.C[1]) - 3.33, [itemCol(outOf(ses)), f]); },
-  runes(g, A, f) { g.at('slab', Math.round(A.C[0]) + 2.67, Math.round(A.C[1]) - 6, [itemCol(outOf(ses)), f]); },
-  engrave(g, A, f) { g.at('etch', Math.round(A.C[0]) + 2.67, Math.round(A.C[1]) - 6, [outOf(ses), f]); },
-  grind(g, A, f) { g.at('mash', Math.round(A.C[0]) - 4.33, Math.round(A.C[1]) - 1.67, [itemCol(outOf(ses)), f]); },
+  runes(g, A, f) { g.at('slab', Math.round(A.C[0]) - 4.33, Math.round(A.C[1]) - 7.67, [itemCol(outOf(ses)), f]); },
+  engrave(g, A, f) { g.at('etch', Math.round(A.C[0]) - 4.33, Math.round(A.C[1]) - 7.67, [outOf(ses), f]); },
+  grind(g, A, f) { g.at('mash', A.X0 + 1, A.GY - 17, [itemCol(outOf(ses)), f]); },
   /* the route inked onto the chart already on the survey table */
   survey(g, A, f) { g.at('route', Math.round(A.C[0]) + 1, Math.round(A.C[1]) - 4, [0, f]); },
   fish(g, A, f) { if (f < 5 || f > 6) return; const cx = 118, cy = 77, r = 1 + (f / PSTEPS - .55) / .45 * 5;

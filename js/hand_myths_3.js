@@ -431,7 +431,7 @@ own('bond_owl', syF, syS, FLY);
 
 /* ---------- the honeycomb golem: a skep for a head, arms out, and nobody gets past ---------- */
 const AMB = pal('#ffe8a6', '#f4bf52', '#d08d33', '#955d28', '#46291a'), SKEP = pal('#f8e2a6', '#dcb970', '#b08a4c', '#7b5d38', '#3d2c1f'), CELL = '#6f3f1c', HNY = '#ffd873';
-const hexes = (g, x, y, list, on = AMB) => { for (const [a, b, f] of list) { const cx = x + a * 7 + (b & 1) * 3.5, cy = y + b * 6; g.p([[cx, cy - 4], [cx + 3.5, cy - 2], [cx + 3.5, cy + 2], [cx, cy + 4], [cx - 3.5, cy + 2], [cx - 3.5, cy - 2]], AMB.h, on); g.p([[cx, cy - 3], [cx + 2.5, cy - 1.4], [cx + 2.5, cy + 1.4], [cx, cy + 3], [cx - 2.5, cy + 1.4], [cx - 2.5, cy - 1.4]], f ? '#e59a2e' : CELL, on); } };
+const hexes = (g, x, y, list, on = AMB) => { for (const [a, b, f] of list) { const cx = x + a * 7 + (b & 1) * 3.5, cy = y + b * 6; g.p([[cx, cy - 4], [cx + 3.5, cy - 2], [cx + 3.5, cy + 2], [cx, cy + 4], [cx - 3.5, cy + 2], [cx - 3.5, cy - 2]], AMB.h, on); g.p([[cx, cy - 3], [cx + 2.5, cy - 1.4], [cx + 2.5, cy + 1.4], [cx, cy + 3], [cx - 2.5, cy + 1.4], [cx - 2.5, cy - 1.4]], f ? '#e59a2e' : CELL, [].concat(on).flatMap(c => typeof c === 'string' ? c : Object.values(c)).concat(AMB.h)); } };
 const bee = (g, x, y) => { g.p([[x + 1, y], [x - 1, y - 4], [x + 2, y - 4], [x + 4, y]], '#eef4f6'); g.p([[x - 2, y], [x + 5, y], [x + 6, y + 2], [x + 4, y + 4], [x - 1, y + 4], [x - 3, y + 2]], '#f3c33f'); g.l(`${x},${y} ${x},${y + 3}|${x + 3},${y} ${x + 3},${y + 3}`, '#2b1f1c'); };
 const drip = (g, l) => { for (const [x, y, n] of l) { g.l(`${x},${y} ${x},${y + n}|${x + 1},${y} ${x + 1},${y + n - 1}`, HNY); } };
 const hgS = () => { const g = new B(), F = AMB, C = SKEP;
@@ -449,4 +449,5 @@ const hgF = () => { const g = new B(), F = AMB, C = SKEP;
   g.leg('17,30 8,38 8,46', [14, 12, 10], F); g.p('2,43 14,43 14,51 11,55 9,52 7,56 4,55 3,51 1,51', F.l); g.p('9,44 14,43 14,51 11,55 9,52', F.m, F); g.l('6,51 6,53', F.d); drip(g, [[4, 55, 4], [12, 53, 5], [60, 53, 4], [44, 52, 4]]);
   bee(g, 54, 14); return g.fin([F, C], F.x); };
 own('bond_bear', hgF, hgS);
+H.MYTHKIT3 = { CHI, EMA, SNK, BRI, THO, ROS, rose, lf, SYL, DUSK, MOTH, eyeSpot, AMB, SKEP, HNY, hexes, bee, drip }; /* the four, grown up, in js/hand_bonded_2.js */
 })();

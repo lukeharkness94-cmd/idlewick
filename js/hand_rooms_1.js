@@ -109,11 +109,15 @@ const mantel = s => { for (const x of [110, 274]) { s.poly([[x, 292], [x + 16, 2
 const hearthstone = s => { put(s, 86, 422, 230, 17, g => { g.poly(q(2, 2, 226, 2, 228, 6, 227, 14, 222, 15, 216, 12, 206, 15, 4, 15, 1, 9), B[0].m); g.poly(q(2, 2, 226, 2, 228, 6, 150, 7, 60, 6, 2, 7), B[0].l); g.poly(q(66, 2, 160, 2, 150, 5, 84, 5), '#b98f63'); g.line(q(98, 7, 96, 11, 99, 15), B[0].d); g.poly(q(1, 11, 60, 12, 206, 12, 206, 15, 4, 15), B[0].d); }, [B[0]]);
   put(s, 116, 408, 20, 20, g => { g.poly(q(3, 3, 14, 3, 13, 17, 4, 17), P.blue.m); g.poly(q(3, 3, 8, 3, 8, 17, 4, 17), P.blue.l); g.poly(q(3, 3, 14, 3, 14, 6, 3, 6), C.l); g.ell(8.5, 3.5, 5, 1.6, P.brown.d); g.line(q(14, 7, 17, 8, 17, 12, 14, 14), P.blue.m); }, [P.blue, C]);
   put(s, 264, 340, 26, 92, g => { g.line(q(20, 4, 9, 84), N.m); g.line(q(21, 4, 10, 84), N.d); g.ell(20.5, 4, 2.4, 2.4, N.l); g.poly(q(17, 22, 21, 22, 19, 38, 15, 38), P.wood.m); g.line(q(17, 22, 15, 37), P.wood.l); g.line(q(5, 74, 6, 82, 9, 84, 14, 83, 15, 75), N.m); g.poly(q(3, 66, 14, 64, 17, 68, 16, 77, 5, 78, 2, 74), P.sand.m); g.poly(q(5, 68, 13, 66, 14, 74, 6, 75), P.sand.l); g.poly(q(3, 66, 5, 68, 6, 75, 5, 78, 2, 74), P.brown.d); }, [N, P.wood, P.sand, P.brown]); };
+/* the clock's dial with its hands at an hour, 16 x 16 on the room at 97, 89; js/pokes.js lays the same one, dimmed for the
+   evening, once the clock is wound */
+const clockFace = (hour, tone = c => c) => { const g = new G(16, 16), hand = (turn, len, c) => { const a = turn * Math.PI * 2; for (let i = 0; i <= len; i += .5) g.px(Math.round(7.5 + Math.sin(a) * i), Math.round(7 - Math.cos(a) * i), tone(c)); }, h = ((hour % 12) + 12) % 12;
+  g.ell(8, 7.5, 5.7, 5.7, tone('#e8e0cc')); g.dots([[8, 2], [7, 2], [13, 7], [8, 12], [7, 12], [2, 7]], tone('#8a7458')); hand(h / 12, 2.5, '#8a3f22'); hand(h % 1, 4, '#2a1a16'); g.px(8, 7, tone('#2a1a16')); return g; };
 /* on the mantel: the clock, a ginger jar with string in it, and the candle's dish (js/hearth.js lights the flame) */
 const mantelThings = s => {
   put(s, 114, 252, 20, 24, g => { g.poly(q(7, 5, 13, 5, 14, 20, 6, 20), C.l); g.poly(q(11, 5, 13, 5, 14, 20, 11, 20), C.m); g.poly(q(6, 8, 7, 4, 13, 5, 13, 8, 12, 7, 11, 11, 10, 6), C.h); g.poly(q(2, 19, 18, 19, 16, 23, 4, 23), K.m); g.line(q(2, 19, 17, 19), K.l); }, [C, K]);
   put(s, 188, 251, 28, 25, g => { const M = P.maple; g.poly(q(3, 24, 3, 9, 6, 4, 13, 1, 20, 3, 25, 9, 25, 24), M.m); g.poly(q(3, 24, 3, 9, 6, 4, 13, 1, 9, 6, 7, 11, 7, 24), M.l); g.poly(q(20, 3, 25, 9, 25, 24, 21, 24, 21, 9), M.d); g.poly(q(1, 21, 27, 21, 27, 24, 1, 24), M.d); g.line(q(1, 21, 26, 21), M.l); g.ell(14, 14.5, 7.6, 7.6, K.m); g.line(q(8, 10, 11, 7.6, 14, 7), K.l); }, [P.maple, K]);
-  box(s, 196, 260, 208, 272, '#e8e0cc'); s.dots(q(202, 261, 206, 266, 202, 271, 197, 266), '#6a5a48'); s.line(q(202, 266, 202, 271), '#120a08'); s.line(q(202, 266, 205, 268), '#6a3a20');
+  s.lay(clockFace(3.5), 194, 258); /* stopped at half past three until it is wound (js/pokes.js) */
   put(s, 236, 256, 26, 20, g => { const J = P.teal; g.poly(q(5, 5, 19, 5, 22, 10, 20, 17, 17, 19, 7, 19, 3, 15, 3, 9), J.m); g.poly(q(5, 5, 11, 5, 8, 10, 9, 18, 7, 19, 3, 15, 3, 9), J.l); g.poly(q(19, 5, 22, 10, 20, 17, 17, 19, 15, 19, 18, 13, 17, 6), J.d); g.poly(q(6, 2, 18, 2, 18, 5, 6, 5), C.m); g.line(q(6, 2, 13, 2), C.l); g.line(q(14, 3, 20, 1, 24, 4, 23, 10), P.rope.l); g.ell(12, 12, 3.4, 2.6, C.l); }, [P.teal, C, P.rope]); };
 
 /* the map: the coast on the left is coloured in, the right half is mostly guesses */
@@ -261,8 +265,8 @@ R.hearth.snowSill = once(() => { const g = new G(192, 16); g.poly(q(0, 16, 0, 2,
 /* ---------- the season's own touch ---------- */
 /* winter: holly and ivy wound along the mantel by somebody who ran out before the end */
 R.hearth.winter = { x: 45, y: 90, g: once(() => own(214, 40, g => { const V = P.green, E = P.adamant; g.line(q(3, 12, 20, 15, 44, 11, 70, 16, 98, 12, 126, 16, 152, 12, 176, 15, 190, 22, 193, 34), E.d);
-  for (let i = 0; i < 27; i++) { const x = 4 + i * 6.7, y = 13 + Math.sin(i * 1.7) * 2.6, f = i % 2 ? -1 : 1, p = i % 3 ? E : V, l = 7 + odd(i, 3) * 4; g.poly([[x, y], [x + 3, y + f * 2 - 2], [x + l, y + f * 4 - 1], [x + l * .7, y + f * 7], [x + 2, y + f * 5]], p.m); g.line([[x + 1, y + f], [x + l - 1, y + f * 4]], p.l); if (i % 4 === 1) g.poly([[x - 2, y], [x - 7, y + f * 3], [x - 5, y + f * 7], [x, y + f * 4]], E.d); }
-  for (const [x, y] of q(22, 17, 27, 19, 66, 18, 100, 14, 105, 17, 103, 11, 148, 15, 153, 13)) { g.ell(x, y, 2.4, 2.4, P.red.m); g.px(x - 1, y - 1, P.red.h); }
+  for (let i = 0; i < 27; i++) { const x = 4 + i * 6.7, y = 13 + Math.sin(i * 1.7) * 2.6, f = i % 2 && (x < 88 || x > 128) ? -1 : 1 /* none stands up in front of the clock */, p = i % 3 ? E : V, l = 7 + odd(i, 3) * 4; g.poly([[x, y], [x + 3, y + f * 2 - 2], [x + l, y + f * 4 - 1], [x + l * .7, y + f * 7], [x + 2, y + f * 5]], p.m); g.line([[x + 1, y + f], [x + l - 1, y + f * 4]], p.l); if (i % 4 === 1) g.poly([[x - 2, y], [x - 7, y + f * 3], [x - 5, y + f * 7], [x, y + f * 4]], E.d); }
+  for (const [x, y] of q(22, 17, 27, 19, 66, 18, 99, 18, 104, 21, 94, 21, 148, 15, 153, 13)) { g.ell(x, y, 2.4, 2.4, P.red.m); g.px(x - 1, y - 1, P.red.h); }
   g.poly(q(186, 24, 196, 26, 192, 32), E.m); g.poly(q(192, 30, 186, 34, 190, 38), V.m); }, [P.green, P.adamant, P.red])) };
 /* autumn: a pumpkin with half a face; whoever was carving it got called away */
 R.hearth.autumn = { x: 26, y: 157, g: once(() => own(42, 40, g => { const O = P.orange; g.poly(q(3, 24, 6, 14, 14, 9, 26, 9, 35, 13, 39, 23, 37, 33, 30, 38, 11, 38, 5, 33), O.m); g.poly(q(3, 24, 6, 14, 14, 9, 17, 9, 11, 18, 10, 30, 13, 38, 11, 38, 5, 33), O.l); g.poly(q(30, 11, 35, 13, 39, 23, 37, 33, 30, 38, 26, 38, 32, 28), O.d); g.line(q(17, 10, 13, 20, 14, 36), O.d); g.line(q(24, 10, 26, 22, 24, 37), O.d); g.poly(q(18, 10, 19, 4, 23, 2, 25, 5, 23, 10), P.green.m); g.line(q(19, 9, 20, 4), P.green.l); g.poly(q(15, 18, 20, 20, 15, 23), O.x); g.line(q(26, 20, 30, 18, 30, 23, 26, 20), O.x); g.line(q(15, 29, 19, 31, 23, 30), O.x); }, [P.orange, P.green])) };
@@ -281,13 +285,13 @@ const FIRE = [
   { t: [[21, 15, 30, 3], [35, 17, 38, 1], [51, 22, 42, -5], [66, 18, 40, 2], [77, 13, 22, 3]], k: [[24, 44], [55, 30]] },
   { t: [[22, 14, 20, -2], [33, 18, 46, -4], [50, 22, 46, 3], [65, 17, 34, -4], [76, 14, 28, 2]], k: [] },
   { t: [[23, 16, 24, 4], [35, 17, 34, 5], [49, 23, 52, -2], [66, 18, 30, 3], [78, 12, 20, -4]], k: [[43, 30]] }];
-const flames = (n, high) => { const g = new G(96, 128), b = 124, F = P.fire, S = [1, 1.3, 1.65][high];
-  const tongue = ([x, w, h, t], a, c) => { const W2 = w * a, H2 = h * S * (a === 1 ? 1 : a * .92), L2 = t * a * S; g.poly([[x - W2 / 2, b], [x - W2 * .56, b - H2 * .2], [x - W2 * .4 + L2 * .1, b - H2 * .46], [x - W2 * .1 + L2 * .7, b - H2 * .74], [x + L2 * 1.3, b - H2], [x + W2 * .16 + L2 * .8, b - H2 * .7], [x + W2 * .36 + L2 * .1, b - H2 * .5], [x + W2 * .56, b - H2 * .24], [x + W2 / 2, b]], c); }, f = FIRE[n];
+const flames = (n, high) => { const g = new G(96, 128), b = 124, F = P.fire, S = [1, 1.3, 1.65][high], tall = h => { const v = h * S; return v < 58 ? v : 58 + (v - 58) * .25; }; /* the opening is 68 high: a stoked fire fills it and stays under the stone */
+  const tongue = ([x, w, h, t], a, c) => { const W2 = w * a, H2 = tall(h) * (a === 1 ? 1 : a * .92), L2 = t * a * S; g.poly([[x - W2 / 2, b], [x - W2 * .56, b - H2 * .2], [x - W2 * .4 + L2 * .1, b - H2 * .46], [x - W2 * .1 + L2 * .7, b - H2 * .74], [x + L2 * 1.3, b - H2], [x + W2 * .16 + L2 * .8, b - H2 * .7], [x + W2 * .36 + L2 * .1, b - H2 * .5], [x + W2 * .56, b - H2 * .24], [x + W2 / 2, b]], c); }, f = FIRE[n];
   for (const t of f.t) tongue(t, 1, '#c5502b'); for (const t of f.t) tongue(t, .74, '#e98a37'); for (const t of f.t) tongue(t, .48, F.l); for (const t of f.t.slice(1, 4)) tongue(t, .24, F.h);
-  for (const [x, y] of f.k) { const Y = b - (b - (y + 28)) * S; g.poly([[x - 2, Y], [x, Y - 7], [x + 3, Y - 2], [x + 1, Y + 3]], '#e98a37'); }
+  for (const [x, y] of f.k) { const Y = Math.max(64, b - (b - (y + 28)) * S); g.poly([[x - 2, Y], [x, Y - 7], [x + 3, Y - 2], [x + 1, Y + 3]], '#e98a37'); }
   for (let i = 0; i < 9; i++) { const x = 16 + i * 8 + (n + i) % 3; g.line([[x, b + 1], [x + 3 + (i + n) % 3, b + 1]], (i + n) % 3 ? '#e98a37' : F.h); if ((i + n) % 2) g.line([[x + 1, b + 2], [x + 4, b + 2]], '#c5502b'); } return g; };
 /* the sheet stands on room x 76, its last row on the ash (room y 164) */
-R.hearth.FIRE = { x: 76, y: 101, w: 48, h: 64, frames: 6 }; const fires = new Map(); R.hearth.fire = (n, high = 0) => { const k = n + ':' + high; if (!fires.has(k)) fires.set(k, flames(n % 6, high)); return fires.get(k); };
+R.hearth.clockFace = clockFace; R.hearth.FIRE = { x: 76, y: 101, w: 48, h: 64, frames: 6 }; const fires = new Map(); R.hearth.fire = (n, high = 0) => { const k = n + ':' + high; if (!fires.has(k)) fires.set(k, flames(n % 6, high)); return fires.get(k); };
 
 /* ---------- what the room fills up with ---------- */
 /* a trophy's shield: three boards of different wood, one has split and been pegged */

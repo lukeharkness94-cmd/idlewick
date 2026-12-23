@@ -37,7 +37,9 @@ UI.farmStage = () => { const town = S().town, on = growing();
   return `<section class="panel farm-work" aria-label="Your farm"><div class="activity-scene farm skill-farming" data-kind="farm" data-task="plots" style="--landscape:url('${Q.districtUrl(town, 'farm', 'farming')}')" data-stock="${stockKey()}"><span class="farm-stock">${stock()}</span><span class="farm-crops">${crops()}</span>${on ? `<span class="scene-worker" aria-hidden="true"><img class="px" src="${Q.heroWorkFigureUrl ? Q.heroWorkFigureUrl(S().look) : Q.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span>` : ''}</div></section>`; };
 /* keep the crops' pictures in step with their growth, at most once a second, touching only this scene */
 let cropsAt = 0;
-const refreshCrops = (sc, now) => { if (now - cropsAt < 1000) return; cropsAt = now; const box = sc.querySelector('.farm-crops'); if (!box) return;
+const refreshCrops = (sc, now) => { if (now - cropsAt < 1000) return; cropsAt = now;
+  const strip = document.querySelector('#view .estate-scenery'), wash = strip && UI.headlandTint && UI.headlandTint(); if (wash && strip.dataset.wash !== wash) { strip.dataset.wash = wash; strip.style.backgroundColor = wash; } /* the strip over the plots keeps the scene's hour */
+  const box = sc.querySelector('.farm-crops'); if (!box) return;
   const want = (S().farm.plots || []).slice(0, SHOW).map((p, i) => stageOf(p) < 0 ? '' : p.crop + ':' + stageOf(p) + '@' + i).join(','), have = [...box.children].map(e => e.dataset.st + '@' + e.dataset.i).join(',');
   if (want !== have) box.innerHTML = crops(); };
 /* what the strike clock asks each frame when no activity stage is in view: the farm's stage and its stroke clock */

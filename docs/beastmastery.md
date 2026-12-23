@@ -184,9 +184,11 @@ Bait (one per try):
 ### Companions are mythical only (28 Nov 2026, coordinator follow-up)
 
 Every companion that was an ordinary animal is now a small creature of fable; ids, bonuses, tricks, passives and
-evolutions are unchanged, so saves keep them. Each has one line of lore (the tooltip on its portrait on the ranch sheet) and is drawn with
-the creature builders so it has a front and a side view (js/pixel_hunt.js; the bond species in js/beastmastery_art.js,
-whose evolved forms add a crest, wings or crown).
+evolutions are unchanged, so saves keep them. Each has one line of lore (the tooltip on its portrait on the ranch sheet) and is drawn by
+hand, front and side (js/hand_myths_1.js to _3.js). At a full bond (`evolved:<id>`, front only; 23 Dec 2026) the four bond
+beasts are drawn grown up (js/hand_bonded_2.js: Moonmane, Briarback, Starwarden, Sunkeeper), and each of the other 47 is
+itself with the one thing the hero gave it (js/hand_bonded_1.js: Toast's nightcap, a sock on the chimehorn's horn). No two
+are given the same thing; a new companion needs one of its own there (`tests/art-pixel.cjs`).
 
 | id | Was | Now |
 |---|---|---|
