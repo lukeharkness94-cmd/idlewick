@@ -1,0 +1,178 @@
+# Evidence, December 2026 (step 3 of the programme)
+
+Measured on 23 December 2026, before any tuning. No balance was changed for it. It replaces docs/economy-evidence.md, whose bot stopped
+at 24 hours and knew nothing of houses, town improvements, Masterwork or the later prices. All of it is simulation: it says what
+the numbers do, never whether they feel good.
+
+| Question | Answer |
+| --- | --- |
+| Is rent the fountain? | No. It is about 8% of what a late hero earns. Selling what the hero gathers and makes is about three quarters. |
+| Do coins pile up? | Yes. From about 135 hours of work nothing waits for coins. By 450 hours the hero holds 60 to 70 million, and everything in the game costs 21 million. |
+| Is Scholarship's XP broken? | Yes. 99 takes about 10,300 hours. The other skills measured take 23 to 228. |
+| Is Enchanting hollow at the start? | Yes. Nothing repeats before level 25, and getting there is 760 presses of one button. |
+| Do the first two hours hold together? | Mostly. There is always a next step and nothing breaks, but the road to Grubnash is one long fight, almost nothing gets made, and four of Home's steps send you somewhere you can't do them. |
+| Do quests stall between combat 65 and 80? | Not there in particular. Every stretch from Cold Edge on has 20 to 40 hours of fighting and about half an hour of quest work. |
+
+## Coins
+
+`node scripts/sim-late-economy.cjs player checkin 45 7` and `player keen 32 7`. Each plays one hero from a new save by the game's own
+clock and rules: the check-in player has an hour a day at the screen, the keen one four, and the rest of the day is worked away in a
+queue. They split their hours between twelve skills, no skill over 18%, gather what they make, sell what they don't need, collect rent
+and buy the cheapest thing first.
+
+| Hours of work | Check-in: coins an hour | rent | coins held after | Keen: coins an hour | rent | coins held after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 to 50 | 9,075 | 9% | 14,133 | 6,439 | 1% | 19,592 |
+| 50 to 100 | 24,093 | 17% | 264,719 | 33,972 | 14% | 107,832 |
+| 100 to 150 | 84,804 | 11% | 543,676 | 56,841 | 20% | 506,818 |
+| 150 to 200 | 81,991 | 16% | 4,566,009 | 91,547 | 11% | 4,462,583 |
+| 200 to 300 | 182,065 | 8% | 19,594,191 | 169,691 | 9% | 17,654,744 |
+| 300 to 400 | 307,756 | 7% | 48,718,293 | 286,403 | 7% | 41,869,196 |
+| 400 on | 505,261 | 7% | 69,476,832 | 276,332 | 7% | 61,651,510 |
+
+The agreed rule was to cut rent only if it was over a third of late coins **and** coins were left with nothing to buy. The second is
+true and the first is not, so rent stays as it is. One day of the 59 past hour 100 went over a third (35%), when the hero's
+work went into stock instead of sales.
+
+The first runs let the hero mine for over half the time, and gave the same answer (89 million held after 590 hours, rent 8%).
+
+### What there is to buy
+
+| | Coins | Hours to earn it at 100 to 150 h | at 200 to 300 h | at 400 h |
+| --- | ---: | ---: | ---: | ---: |
+| Town improvements, all forty | 10,260,000 | 145 | 58 | 26 |
+| Masterwork I to III, one astral weapon | 4,680,000 | 66 | 27 | 12 |
+| House upgrades | 2,031,300 | 29 | 12 | 5 |
+| Cottage, rooms and fittings | 878,350 | 12 | 5 | 2 |
+| Studies | 800,750 | 11 | 5 | 2 |
+| Tools | 636,350 | 9 | 4 | 2 |
+| Town houses | 549,000 | 8 | 3 | 1 |
+| Restorations and grand openings | 504,325 | 7 | 3 | 1 |
+| Anvils and hammers | 422,850 | 6 | 2 | 1 |
+| Workshop ranks | 208,250 | 3 | 1 | 1 |
+| Decor, barber and tailor | 103,600 | 1 | 1 | under 1 |
+| Farm plots and pens | 94,050 | 1 | 1 | under 1 |
+| **Everything** | **21,168,825** | **299** | **120** | **54** |
+
+What holds late purchases up is the skill to make their materials (magic planks, adamant and runite bars), never the coins. The one
+thing that asks for coins again and again is a Bell Raid, at 25,000: under a tenth of an hour's work by then.
+
+### An hour's work, coin for coin
+
+`node scripts/sim-late-economy.cjs rates 30 50 70 85 99`: the best job in each skill, with every ingredient gathered first by the same hero.
+
+| Level | Best jobs | Mining | Rent, all houses reached | with every upgrade |
+| --- | --- | ---: | ---: | ---: |
+| 30 | Stonebread 132,000, Smithing 46,000 | 46,000 | 2,000 | 5,000 |
+| 50 | Stonebread 154,000, Mucklefen observations 107,000 | 86,000 | 3,800 | 9,500 |
+| 70 | Adamant dagger 396,000, Hollow Crown observations 316,000 | 307,000 | 11,300 | 28,250 |
+| 85 | Runite dagger 1,230,000 | 926,000 | 18,300 | 45,750 |
+| 99 | Starmetal dagger 14,500,000, Astral dagger 4,450,000 | 2,430,000 | 18,300 | 45,750 |
+
+At 99, nine hours of mining voidstone pays for everything in the game.
+
+Prices that stand out from their neighbours:
+
+- **Daggers** take one bar and sell for half as much again, per bar, as a sword, and about double a platebody. The Starmetal dagger is
+  the extreme: 77,630 coins every 19 seconds.
+- **Stonebread** (Cooking 22, two loaves and a coal) sells for 180, and nothing else a hero can make pays better until past level 60.
+- **Observations** turn bread into late materials early: Mucklefen's at Exploration 35 bring gloomwood logs (level 95) and the Hollow Crown's
+  at 65 bring voidstone.
+- **A town's takings** pay a coin every five minutes. That is twelve an hour at every stage of the game.
+
+### Left out
+
+Sailing, Beastmastery, the Bell Raids, guild quests and daily errands (three to six minutes of earnings a day) are not played, and
+Enchanting and Herbalism are never reached. All but the raids would add coins, so the pile is, if anything, understated.
+Materials a building needs are bought in at their sale price once the hero could make or gather them.
+
+## Skills: hours to 99
+
+`node scripts/sim-skill-hours.cjs`: the best repeatable job at each level, with no tools, perks or restorations. Skills that make things
+count only bench time, so their real figure is higher.
+
+| Skill | to 30 | to 60 | to 99 | Longest stretches with nothing new |
+| --- | ---: | ---: | ---: | --- |
+| **Scholarship** | 50 | 1,045 | **10,327** | 30 to the end |
+| **Enchanting** | from 25 by hand | 19 from there | 87 | start to 25, 25 to 52, 52 to 72 |
+| Thieving | 3 | 35 | 228 | none of 8 or more |
+| Exploration | 2 | 22 | 141 | 65 to the end |
+| Mining | 2 | 21 | 131 | 46 to 55 |
+| Herbalism | 2 | 21 | 96 | 35 to 52 |
+| Carpentry | 2 | 16 | 86 | 82 to the end, 38 to 52, 68 to 82 |
+| Fishing | 1 | 13 | 80 | none of 8 or more |
+| Woodcutting | 2 | 14 | 80 | 30 to 40 |
+| Athleticism | 2 | 15 | 66 | 60 to 80, 80 to the end |
+| Cooking | 1 | 9 | 55 | none of 8 or more |
+| Smithing | 1 | 8 | 24 | none of 8 or more |
+| Crafting | 1 | 7 | 23 | none of 8 or more |
+
+**Scholarship.** All 31 studies together pay 179,820 XP, which is level 34. They take 33 hours of one slot and 800,750 coins, and the
+last tier opens at 30. After that only Field notes repeats, at 1,000 to 4,000 XP an hour, and 99 needs 32.9 million. For 99 to take 150 to
+250 hours, Field notes has to pay about 40 to 70 times what it pays now.
+
+**Enchanting.** Before 25 the only thing that pays is ranking up worn gear by hand: 760 presses on 152 different pieces, 760 gems and
+11,400 runes. From 25 to 52 there is one repeatable recipe (Quartz emerald), and it stays shut until a study is done. From 60 on the pace is fine.
+
+## The road between the gates
+
+`node scripts/sim-late-economy.cjs road`: a well-fed, well-dressed hero who does nothing but fight.
+
+| Gate | Combat | Hours since the last gate | Quests in that town | Hours of work in them | Their Melee XP against what the gate needs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Grubnash | 8 | 0.3 | 31 | 0.1 | 459% |
+| Old Tusk | 18 | 0.3 | 17 | 0.5 | 109% |
+| Captain Barnacle | 25 | 0.3 | 16 | 0.4 | 186% |
+| Frostmaw | 45 | 6.8 | 12 | 0.4 | 25% |
+| Morwenna | 65 | 20.8 | 10 | 0.5 | 14% |
+| Pyrrhax | 80 | 26.3 | 10 | 0.5 | 19% |
+| Zephyrion | 90 | 33.3 | 12 | 0.6 | 38% |
+| The Hollow King | 97 | 41.3 | 9 | 0.6 | 40% |
+
+Guild quests are left out, and restorations, hosting, crops and visits are not timed, so the work is a little understated. The stretch
+from 65 to 80 fits the climb around it and needs no extra quests of its own. Mucklefen's and Smeltham's quests are the thin ones: they
+pay for 14% and 19% of the road, where the last two towns pay for about 40%.
+
+## The first two hours
+
+`MIN=120 SEED=7 OPENING=kitchen` and `SEED=11 OPENING=timber`, `node scripts/play-first-hour.cjs`, in a real browser at 1920 × 1080. The
+script presses Home's gold button and nothing else. Where that leads nowhere it does what a person would: Something else, buy the
+named thing in the shop, work the best spot open until the asked-for one opens, or fight. `DEAD END`, `NO PROGRESS` and `TOO EARLY` in its
+log mark each time it had to.
+
+| | 19 Dec | 22 Dec | Kitchen, now | Timber, now |
+| --- | ---: | ---: | ---: | ---: |
+| Notes in two hours | 399 | 377 | 393 | 378 |
+| of them on screen (the rest go to the bell) | | | 271 | 264 |
+| Full-screen moments | 17 | 13 | 13 | 16 |
+| Grubnash beaten, minute | 24 | 37 | 42 | 62 |
+| Old Tusk beaten, minute | 74 | 80 | 110 | 113 |
+| Minutes spent making anything | | | 5 | 3.5 |
+| Minutes on mudlings, the starter creature | | about 20 | 24 | 38.5 |
+| Choices asked | | | 1 | 1 |
+
+The script changed between the columns (it no longer skips the shop, and it hunts and fishes where Home asks), so the boss times are
+not like for like. The shape is the same in every run.
+
+- **Notes.** About three a minute, two of them on screen. More than half of those are "New item discovered" and "Field guide", which nobody
+  can act on.
+- **The first boss.** From about minute 14 the hero fights mudlings until Grubnash falls, with one stretch of 10 to 12 minutes in each run in
+  which only numbers move.
+- **Making.** Five minutes at most in two hours, nearly all of it cooking food for a fight. Smithing gets half a minute. Crafting,
+  Magic, Thieving and Scholarship open and are never touched, because no step leads there.
+- **The Goal Board** that sat on Home for 100 minutes on 19 December is gone. There was a named step in every minute of both runs.
+
+### Four Home steps that go nowhere
+
+Each was pressed again by hand on the real page. None is a balance matter, and nothing was changed.
+
+1. **"Upgrade your gear (90 coins), Show me"** opens the shop on the copper axe, which can't be bought. The sword it means isn't on that page
+   and is never named. "Buy armour" and "Buy the tempered bronze warhammer" do the same. Met four times in one run and twice in the other.
+2. **"Plant the village gardens, Unlock Farming"**, in minute three, opens a page that says Farming isn't learned and offers nothing to press.
+3. **"Clear the mill pond, Catch raw carp"** is gold at Fishing 4. Carp needs Fishing 12, so the button opens a locked card and starts nothing.
+4. **"Get potato"** (then onion, cabbage and wool) stays as the one step for as long as the thing is growing.
+
+### Found and fixed on the way
+
+- A page you had left was never let go: about 6 MB a visit, so an evening's play could reach several gigabytes. `tests/page-memory.cjs`.
+- A tooltip whose button changed in the 150 ms before it was due threw an error. Nothing showed on screen.

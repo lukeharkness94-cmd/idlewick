@@ -42,8 +42,10 @@ dated line to the history file.
   its feature absent and fishing and combat whole (`tests/script-removal.cjs`, its `KNOWN` list empty). A new hook gets
   its default there; a data table read by a core file is read with a fallback.
 - **Evidence for balance changes:** combat `node scripts/sim-bosses.cjs` (COUNTER=1, COMPARE=1, PARITY=1, TOWERS=1,
-  NO_PERKS=1; see docs/combat-balance.md) and `node scripts/sim-uniques.cjs`; economy `node scripts/sim-economy.cjs 24`
-  (`--no-economy` to compare; docs/economy-evidence.md); first hour `SEED=7 node scripts/play-first-hour.cjs`; long runs
+  NO_PERKS=1; see docs/combat-balance.md) and `node scripts/sim-uniques.cjs`; coins past hour 100
+  `node scripts/sim-late-economy.cjs player checkin 45 7` and `player keen 32 7` (`rates`: an hour of the best job in each
+  skill; `road`: the hours between town gates) and hours to 99 `node scripts/sim-skill-hours.cjs`, read against
+  docs/evidence-2026-12.md; the first two hours `MIN=120 SEED=7 node scripts/play-first-hour.cjs`; long runs
   `RESTORE=1 MIN=300 KITS=<kit> node scripts/review-opening.cjs`. Simulations and browser checks are evidence, not human
   playtests (docs/playtest-plan.md); say which you ran and what they can't tell you.
 - **Visual changes are delivered with before-and-after screenshots** of the actual game at matching viewports and fixtures (owner, 16 Dec 2026). Inspect both yourself, naming any
@@ -1661,7 +1663,7 @@ The runner covers everything; these are the ones to read when you touch an area.
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups), `scripts/audit-shadows.cjs` (shadows cut off). Art: `hand-art` (every picture drawn by hand, front and side one animal, none twice), `art-pixel`, `creature-polish-2` (small animals), `creature-polish-4` (the towns' people), `villager-faces`, `drill-art`. Pages: `markup-balance` (every page's tags close, six heroes). Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
 `study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`. `ls tests` is the full list.

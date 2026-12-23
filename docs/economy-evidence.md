@@ -1,5 +1,8 @@
 # Economy evidence (Stage 7)
 
+**Superseded 23 December 2026 by docs/evidence-2026-12.md.** Kept for its history: the bot here stops at 24 hours, never spends, and
+predates houses, town improvements, Masterwork II and III and the late XP and price changes.
+
 Re-run: `node scripts/sim-economy.cjs 24` (current tuning) and `node scripts/sim-economy.cjs 24 --no-economy`
 (pre-tuning values). The bot is a steady, sensible player: it rotates Fishing, Woodcutting and Mining every 15 minutes
 on the best node in its town, sells everything every 30 minutes, never spends, and reaches new towns at Hero-level

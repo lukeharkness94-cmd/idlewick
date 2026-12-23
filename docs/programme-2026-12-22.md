@@ -1,6 +1,6 @@
 # Idlewick programme plan
 
-22 December 2026, checked against main at 8ea2e9d. **Approved 22 December; steps 0, 1 and 2 are built, step 3 waits for the owner's go-ahead.** We went through every part on 22 December; section 7 holds what you chose, and it wins wherever an earlier section differs. Your brief was written at fae999b, eleven commits earlier, so I checked its claims against the current code first.
+22 December 2026, checked against main at 8ea2e9d. **Approved 22 December; steps 0 to 3 are done (step 3's findings are in docs/evidence-2026-12.md), step 3b waits for the owner's go-ahead.** We went through every part on 22 December; section 7 holds what you chose, and it wins wherever an earlier section differs. Your brief was written at fae999b, eleven commits earlier, so I checked its claims against the current code first.
 
 ## Test baseline
 
@@ -131,7 +131,7 @@ A full test run takes about 85 minutes. I suggest one after steps 2, 5, 6, 10 an
 - **Fishing bait and pots:** both exist, so the bait is remembered for each fish.
 - **Woodcutting and Mining:** the grove and mine grow around the ancient tree and the deep shaft.
 - **Commissions** for Cooking, Smithing and Crafting: one shared design with nine pieces.
-- **Gloomfen and Emberfall quests:** only if step 3 shows a stall.
+- **Gloomfen and Emberfall quests:** only if step 3 shows a stall. It doesn't (23 December), so no quests are added.
 
 ## 5. Saves
 

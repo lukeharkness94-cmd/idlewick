@@ -26,14 +26,17 @@ session adds its entry under "Recent sessions" and moves entries older than abou
   three tiers, the Notice board (daily errands, orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
   museum, world events, the ranch, the cottage, the barber, tailor and town houses with upgrades, town improvements, and
   the Steam desktop host (App ID not set; see `desktop/STEAM.md`; launch is shelved).
-- On the branch: programme steps 0 to 2 (docs/programme-2026-12-22.md), the clean-up of anything that reads as AI-made
+- On the branch: programme steps 0 to 3 (docs/programme-2026-12-22.md), the clean-up of anything that reads as AI-made
   (writing, names, screens), and every picture in the game redrawn by hand in code (docs/hand-art.md).
 
 ## Open work, in order
 
-1. **The programme** (docs/programme-2026-12-22.md): step 3, evidence, is next, then 3b to 13 in the approved order. One
-   step at a time; each is reported and waits for the owner.
-2. **Keep the suite green** (see Known test problems).
+1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 3 are done. Step 3b, the paper audit of the small layers, is
+   next, then 4 to 13 in the approved order. One step at a time; each is reported and waits for the owner.
+2. **Four Home steps that lead nowhere** (docs/evidence-2026-12.md, The first two hours): the shop step that opens on the
+   copper axe, "Unlock Farming" in minute three, "Catch raw carp" below its level, "Get potato" while it grows. Reported to
+   the owner, not fixed.
+3. **Keep the suite green** (see Known test problems).
 
 ## Known test problems (last seen 23 Dec 2026)
 
@@ -100,6 +103,12 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 23 Dec (programme step 3, evidence): no balance changed. `scripts/sim-late-economy.cjs` plays two heroes past hour 400,
+  `scripts/sim-skill-hours.cjs` gives hours to 30, 60 and 99, and `scripts/play-first-hour.cjs` now does what a person does
+  where Home's button leads nowhere and logs each time. Findings: docs/evidence-2026-12.md. In short: rent is 8% of late
+  coins, so it stays; coins pile up from about hour 135 because late goods sell for so much; Scholarship 99 takes 10,300 hours;
+  Enchanting has nothing to repeat before 25; no quest stall at 65 to 80. Found and fixed: pages the hero had left were kept
+  in memory (`tests/page-memory.cjs`), and a tooltip error.
 - 23 Dec (every picture redrawn by hand, asked for by the owner during the clean-up, before programme step 3): committed
   on `claude/confident-darwin-sbnqyu`, not pushed until the owner says so. The owner picked hero sample A ("but they look
   like they have buck teeth": the mouth is closed now), then asked for the same hand on "every single asset", the towns
