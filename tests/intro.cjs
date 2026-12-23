@@ -59,7 +59,8 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
   assert.ok(town.scene && town.walkers === 1 && town.life === 2, 'the town is alive: its picture, walkers and town life ' + JSON.stringify(town));
   const audio = await p.evaluate(() => DQ.audioStats().state);
   assert.equal(audio, 'running', 'the sound is running: character creation was a click');
-  await p.waitForTimeout(3200);
+  /* the scene keeps its own time, frame by frame, so a busy machine is slower to its second line: wait for the line, with no input, not for the clock on the wall (23 Dec 2026) */
+  await p.waitForFunction(() => DQ.introState()?.said.length >= 2, null, { timeout: 30000 }).catch(() => {});
   st = await state(p);
   assert.ok(st.said.length >= 2, 'it moves on by itself: ' + JSON.stringify(st.said));
   assert.equal(await p.locator('.op-inset.on').count(), 1, 'the bell is shown close up as it rings');
@@ -87,8 +88,9 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
   for (let i = 1; i < walk.xs.length; i++) assert.ok(walk.xs[i] >= walk.xs[i - 1] && walk.xs[i] - walk.xs[i - 1] < 12, 'the walk is continuous');
   await checkScales(p, 'road');
   /* holding the pointer walks faster */
-  const d0 = (await state(p)).dist; await p.mouse.move(700, 300); await p.mouse.down(); await p.waitForTimeout(1000); const d1 = (await state(p)).dist; await p.mouse.up();
-  assert.ok(d1 - d0 > 50, 'holding walks faster: ' + (d1 - d0));
+  await p.mouse.move(700, 300); await p.mouse.down(); await p.waitForTimeout(100); const h0 = await state(p); await p.waitForTimeout(1000); const h1 = await state(p); await p.mouse.up();
+  /* by the scene's own clock (23 Dec 2026): the ordinary walk is 28 a second, held 84 */
+  assert.equal(h1.beat, 'road'); const pace = (h1.dist - h0.dist) / (h1.bt - h0.bt); assert.ok(h1.dist > h0.dist && pace > 50, 'holding walks faster: ' + pace);
   await p.waitForFunction(() => DQ.introState() && DQ.introState().beat === 'home', null, { timeout: 25000 });
   await p.mouse.click(700, 200);
   await p.waitForSelector('.modal.op-talk .story-line', { timeout: 8000 });

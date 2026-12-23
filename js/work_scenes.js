@@ -34,13 +34,12 @@ const DW = 240, DH = 100, PX = 3;
 const still = () => R().calm();
 const rand = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.floor(Math.random() * l.length)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const itemCol = id => (id && D.ITEMS[id] && /^#[0-9a-f]{6}$/i.test(D.ITEMS[id].col || '') ? D.ITEMS[id].col : '#a8845a');
 
 /* ---------- a pen for one 240 x 100 canvas ----------
    Each layer is drawn at the 3x it is shown at (a 720 x 300 canvas, its context scaled by FK), in the district's own
-   coordinates: put() stands a drawing on a row, at() hangs one from its top left corner, and p() / d() fill district and
-   fine pixels (drops, stars, motes). */
+   coordinates: put() stands a drawing on a row, at() hangs one from its top left corner, and d() fills fine
+   pixels (drops, stars, motes). */
 const K = A0 => (A0 && A0.fineK ? A0.fineK(PX) : 1);
 const FK = K(Q.pixelArt), U = 1 / FK, rd = v => Math.round(v * FK) / FK;
 const ART = () => (Q.pixelArt && Q.pixelArt.HANDMADE) || {}, W = () => ART().WORKLIFE || null;
@@ -52,7 +51,6 @@ const pic = (n, a) => { const key = n + '|' + a.join('|'); let c = pics.get(key)
   if (pics.size > 500) pics.clear(); pics.set(key, c); return c; };
 const NOARG = [];
 const pen = x => ({ x,
-  p(c, X, Y, w = 1, h = 1) { x.fillStyle = c; x.fillRect(rd(X), rd(Y), w, h); },
   /* one fine pixel, or a run of them (sizes in fine pixels) */
   d(c, X, Y, wf = 1, hf = 1) { x.fillStyle = c; x.fillRect(rd(X), rd(Y), wf * U, hf * U); },
   /* a drawing by its top left corner */
@@ -399,6 +397,8 @@ const mount = r => {
   if (wide > DW) sky.style.setProperty('--sky-w', wide * PX + 'px'); if (tall > DH) sky.style.setProperty('--sky-h', tall * PX + 'px'); sc.prepend(marks, life); sc.append(tint, sky); /* the marks and the life behind the station, the companion and the hero; the wash and the weather over them */
   /* the piece being worked (polish stage 9): over the station, under the hero */
   const prog = canvas('work-prog'); const stn = sc.querySelector(':scope > .work-station'); if (stn) stn.after(prog); else sc.prepend(prog);
+  /* centred on the frame and on its floor like the painting and the station, on every page */
+  for (const [c, w, h] of [[marks, DW, DH], [life, DW, DH], [prog, DW, DH], [sky, wide, tall]]) for (const [k, v] of [['left', `calc(50% - ${w * PX / 2}px)`], ['top', 'auto'], ['bottom', '0'], ['width', w * PX + 'px'], ['height', h * PX + 'px']]) c.style.setProperty(k, v, 'important');
   const P = placeOf(sc), seed = [...String(r.spec.id)].reduce((h, c) => h * 31 + c.charCodeAt(0) >>> 0, 7);
   let s = seed; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
   L = { r, sc, P, marks, life, sky, tint, prog, gp: pen(prog.getContext('2d')), pstep: -1, gm: pen(marks.getContext('2d')), gl: pen(life.getContext('2d')), gs: pen(sky.getContext('2d')),
@@ -430,7 +430,7 @@ const paintMarks = (L, now) => { const m = MARK[L.r.spec.id], g = L.gm; g.x.clea
 const PSTEPS = 8;
 /* each is its own drawing with f from 0 to 8 (js/hand_work_3.js), laid just past the hands: under them the tool would hide it */
 const PROG = {
-  stitch(g, A, f) { g.at('seam', Math.round(A.C[0]) + 2, Math.round(A.C[1]) - 3, [itemCol(outOf(ses)), f]); },
+  stitch(g, A, f) { g.at('seam', Math.round(A.C[0]) - 1, Math.round(A.C[1]) - 3.33, [itemCol(outOf(ses)), f]); },
   runes(g, A, f) { g.at('slab', Math.round(A.C[0]) + 2.67, Math.round(A.C[1]) - 6, [itemCol(outOf(ses)), f]); },
   engrave(g, A, f) { g.at('etch', Math.round(A.C[0]) + 2.67, Math.round(A.C[1]) - 6, [outOf(ses), f]); },
   grind(g, A, f) { g.at('mash', Math.round(A.C[0]) - 4.33, Math.round(A.C[1]) - 1.67, [itemCol(outOf(ses)), f]); },

@@ -40,8 +40,11 @@ A.openingBelfryTop = (state = 'bell', nudge = 0, k = 1) => { const K = FK(k); re
 /* the walk home: w x h of these are three art pixels each, the hero's feet on row `ground`. Each layer is a seamless
    strip of its own length (lw), cut to the rows it uses (top) */
 A.OPENING_ROAD = { w: 320, h: 640 / 3, ground: 580 / 3, art: 3, height: 640, foot: 580 };
-A.openingRoad = (town = 'willowbrook', season = 'autumn') => memo(`road:${season}`, () => { const r = O().road && O().road(season); if (!r) return null; const out = {};
-  for (const n of ['sky', 'far', 'mid', 'near']) { const g = r[n]; let top = 0; while (top < g.h && !g.d.slice(top * g.w, (top + 1) * g.w).some(Boolean)) top++; const c = lit(onto({ d: g.d.slice(top * g.w), w: g.w, h: g.h - top })); c.top = top; c.fineK = 3; c.lw = g.w / 3; c.lh = (g.h - top) / 3; c.handmade = true; out[n] = c; } return out; });
+const roads = new Map(), roadOf = season => { let r = roads.get(season); if (!r) roads.set(season, r = { steps: O().roadSteps ? O().roadSteps(season) : null, out: {}, done: false }); return r; };
+/* the next strip of it: js/intro.js calls this between frames while the first beats play. True while there is more */
+A.openingRoadStep = (season = 'autumn') => { const r = roadOf(season); if (r.done) return false; const n = r.steps ? r.steps.next() : { done: true }; if (n.done) { r.done = true; return false; }
+  const [name, g] = n.value; let top = 0; const n0 = g.d.findIndex(Boolean); if (n0 > 0) top = Math.floor(n0 / g.w); const c = lit(onto({ d: top ? g.d.slice(top * g.w) : g.d, w: g.w, h: g.h - top })); c.top = top; c.fineK = 3; c.lw = g.w / 3; c.lh = (g.h - top) / 3; c.handmade = true; r.out[name] = c; return true; };
+A.openingRoad = (town = 'willowbrook', season = 'autumn') => { while (A.openingRoadStep(season)); const { out } = roadOf(season); return out.near ? out : null; };
 A.openingSignpost = (k = 1) => at('sign', k, 36, 46, () => O().sign && O().sign());
 /* where the board's name goes, in the signpost's own pixels: x, y, w, h */
 A.OPENING_SIGN_BOARD = [1, 8, 29, 11];

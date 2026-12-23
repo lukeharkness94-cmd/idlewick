@@ -37,7 +37,7 @@ UI.marketTag = () => { const id = Q.marketTown(); if (!id) return '';
 const map0 = UI.V.map;
 if (map0) UI.V.map = (...a) => { let h = map0(...a); const id = Q.marketTown(); if (!id) return h; const t = D.TOWN[id], line = esc(Q.marketLine());
   h = h.split(`data-do="mapsel" data-a="${id}"`).join(`data-do="mapsel" data-a="${id}" data-tip="text:${line}" data-market="1"`);
-  h = h.replace(new RegExp(`(data-market="1" aria-pressed="[a-z]+">[\\s\\S]*?<b>${esc(t.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</b><small>)`), '$1Market day, ');
+  h = h.replace(new RegExp(`(data-market="1" aria-pressed="[a-z]+">[\\s\\S]*?<b>${esc(t.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</b>)(<small>)?`), (m, a, small) => a + (small ? '<small>Market day, ' : '<small>Market day</small>')); /* a town with nothing else to say has no second line of its own */
   if ((UI.mapSel || S().town) === id) h = h.replace(`${ico('shop')}Shop</span>`, `${ico('shop')}Shop, market day</span>`).replace('<span class="rw" style="--c:#d8a64a">' + ico('shop') + 'Shop, market day', `<span class="rw market-rw" data-tip="text:${line}" style="--c:#d8a64a">${ico('shop')}Shop, market day`);
   return h; };
 })();

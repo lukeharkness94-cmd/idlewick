@@ -13,6 +13,14 @@ const url = (key, k, f) => (k > 1 && A.fineUrl && (!A.fineK || A.fineK(k) > 1) ?
 /* small slots: the 64 x 64 at a logical 16 */
 const item0 = A.itemSprite; A.itemSprite = id => { const f = M.item[id]; return f ? at('item:' + id, f.G, 64, 64, 16, 16)() : item0(id); };
 
+/* a creature asked for as one picture (the hearth's baskets, a quest's objective) is its front view */
+const one0 = A.creatureSprite, oneUrl0 = A.creatureUrl, frontOf = id => { const f = A.VIEWS && A.VIEWS.front[id]; return f && f.hand ? f : null; };
+if (one0) { A.creatureSprite = id => { const f = frontOf(id); return f ? f() : one0(id); }; A.creatureUrl = id => { const f = frontOf(id); return f ? A.url('creature:hand:' + id, f) : oneUrl0(id); }; }
+
+/* the Fishing list and the guide show the catch itself; a combat move is shown as it was drawn */
+const fish0 = A.fishPortrait; if (fish0) A.fishPortrait = id => { const f = M.item['raw_' + id] || M.item[id]; return f ? f() : fish0(id); };
+const art0 = A.artBigUrl; if (art0) A.artBigUrl = (style, id) => { const f = M.node['art:' + style + ':' + id]; return f ? A.url('artbig:' + style + ':' + id, f) : art0(style, id); };
+
 /* trees as tall as they stand, for the woodcutting scene */
 const tall0 = A.treeTallUrl; A.treeTallUrl = id => { const d = H.TALL && H.TALL[id]; return d ? url('treetall:' + id, 3, at('tall:' + id, d, 192, 300, 64, 100)) : tall0 && tall0(id); };
 

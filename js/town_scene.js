@@ -109,7 +109,7 @@ class Ink {
   /* every empty pixel touching a filled one takes the dark of what it touches */
   rim() { const { w, h, d } = this, add = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (d[i]) continue; const c = (y + 1 < h && d[i + w]) || (x + 1 < w && d[i + 1]) || (y > 0 && d[i - w]) || (x > 0 && d[i - 1]); if (c) add.push([i, c]); } for (const [i, c] of add) d[i] = RIM.get(c) || 0xff181018; return this; }
   lay(o, x, y) { const X = Math.round(x * this.K), Y = Math.round(y * this.K); for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) { const c = o.d[j * o.w + i]; if (c) this.raw(X + i, Y + j, c); } return this; }
-  canvas() { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; c.lw = this.lw; c.lh = this.lh; c.fineK = this.K; const x = c.getContext('2d'), im = x.createImageData(this.w, this.h); new Uint32Array(im.data.buffer).set(this.d); x.putImageData(im, 0, 0); return c; }
+  canvas() { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; c.lw = this.lw; c.lh = this.lh; c.fineK = this.K; const x = c.getContext('2d'), im = x.createImageData(this.w, this.h), out = new Uint32Array(im.data.buffer); if (out.length === this.d.length) out.set(this.d); /* a page with no real canvas (the Node checks) has nothing to fill */ x.putImageData(im, 0, 0); return c; }
 }
 /* one drawing on its own sheet, outlined; kept for as long as the page is open */
 const ink = (key, w, h, draw, bare) => memo('ink:' + key, () => { const g = new Ink(w, h); draw(g); if (!bare) g.rim(); return g.canvas(); });

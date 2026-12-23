@@ -277,7 +277,7 @@ item('rune_trap', () => { const g = new G(), T = P.mithril, W = P.dark, S = P.sa
   for (const [x, y, a] of [[10, 13, -1], [54, 13, 1]]) piece(g, f => { const c = curve([[x - a * 8, y + 10, 2.8], [x, y + 3, 2.6], [x + a * 3, y - 5, 2], [x + a * 2, y - 11, .8]]), d = curve([[x, y + 3, 2], [x + a * 6, y + 1, 1.6], [x + a * 8, y - 4, .8]]); f.p(strip(c), A2.m); f.p(strip(c, -1, 0), A2.l); f.p(strip(d), A2.m); }, A2);
   piece(g, f => { f.o(32, 42, 30, 18, W.d); f.o(32, 37, 30, 18.6, T.m); f.p([[1, 32], [32, 17], [63, 34], [63, 14], [1, 14]], T.l, T); f.o(32, 38, 22, 12.6, W.m); f.p([[8, 30], [30, 25], [22, 40], [12, 46]], W.l, W); }, T, W);
   piece(g, f => { for (const [x, y] of [[17, 34], [30, 27], [45, 32], [45, 44], [31, 49], [17, 43]]) f.n([[32, 38], [x, y]], S.l); f.o(32, 38, 7, 5.4, S.m); f.p([[25, 38], [32, 31], [39, 38], [32, 36]], S.h); f.p([[32, 36], [39, 38], [32, 44]], S.d); }, W);
-  const r = on(g, 0, 0, 0); for (const [x, y] of [[8, 38], [20, 51], [42, 51], [53, 41], [54, 30], [30, 20], [14, 25]]) { r.n([[x, y - 2], [x, y + 2]], S.x); r.d([[x + 1, y - 1], [x + 2, y - 2], [x + 1, y + 1]], S.x); } return g; });
+  const r = on(g, 0, 0, 0); for (const [x, y] of [[8, 38], [20, 51], [42, 51], [53, 41], [54, 30], [30, 20], [14, 25]]) r.d([[x, y - 2], [x - 1, y - 1], [x + 1, y - 1], [x - 1, y], [x + 1, y], [x, y + 1]], S.x); return g; });
 /* the live trap: a cushion, a blanket and a biscuit. Some of them have to be asked to leave */
 item('live_trap', () => { const g = new G(), W = P.willow, R = P.red, C = P.white, B = P.blue, T = P.old;
   piece(g, f => { const c = curve([[14, 18, 2], [20, 5, 2], [32, 2.6, 2], [44, 5, 2], [50, 18, 2]]); f.p(strip(c), P.leather.m); f.p(strip(c, -1, 0), P.leather.l); }, P.leather);

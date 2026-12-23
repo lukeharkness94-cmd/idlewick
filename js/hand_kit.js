@@ -100,8 +100,10 @@ const loc = (x, y, deg) => { const a = deg * Math.PI / 180, c = Math.cos(a), s =
 
 /* ---------- registers ---------- */
 const drawn = { creature: new Set(), item: new Set(), node: new Set(), icon: new Set(), emblem: new Set() }, made = { item: {}, node: {}, icon: {}, emblem: {}, pic: {} };
+/* the big ones that are not bosses: they stand on the fight stage and in the guide at their full 64 x 64 */
+const LARGE = new Set(['troll', 'golem', 'yeti', 'magma_golem', 'cloud_giant', 'elephant_seal', 'polar_bear', 'kraken_calf', 'eclipse_roc']);
 const own = (id, front, side, o = {}) => { const V = A.VIEWS, B = A.BIG_VIEWS = A.BIG_VIEWS || { front: {}, side: {} }; if (!V) return;
-  for (const [v, d] of [['front', front], ['side', side]]) if (d) { const f = spr(d, 64, 64, 32, 32), g = spr(f.G, 64, 64, 64, 64); if (o.flies) f.flies = g.flies = true; V[v][id] = f; if (o.big || B[v][id]) B[v][id] = g; }
+  for (const [v, d] of [['front', front], ['side', side]]) if (d) { const f = spr(d, 64, 64, 32, 32), g = spr(f.G, 64, 64, 64, 64); if (o.flies) f.flies = g.flies = true; V[v][id] = f; if (o.big || LARGE.has(id) || B[v][id]) B[v][id] = g; }
   if (A.BIG && A.BIG[id] && front) A.BIG[id] = spr(front, 64, 64, 64, 64); drawn.creature.add(id); };
 const item = (id, draw) => { const f = made.item[id] = spr(draw); if (A.ITEM_BIG) A.ITEM_BIG[id] = f; drawn.item.add(id); };
 const node = (key, draw) => { const f = made.node[key] = spr(draw); if (A.NODE_BIG) A.NODE_BIG[key] = f; drawn.node.add(key); };

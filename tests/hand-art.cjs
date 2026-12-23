@@ -5,7 +5,9 @@
      2. each drawing comes out whole: the right size, real colours only, something in it, nothing run off its edge;
      3. no two are the same picture, nor the same picture in other colours;
      4. nobody is a mirror image of half of themselves (a front view of a creature);
-     5. every town has a land and every trade a painted place, and every fight area a painting. */
+     5. a creature's two views are one animal: about as tall as each other, both on the ground line unless it flies, and no
+        two creatures share an outline; every drawing has its outline all round;
+     6. every town has a land and every trade a painted place, and every fight area a painting. */
 const assert = require('assert'), { compilePage, loadPage } = require('./page-harness.cjs');
 const Q = loadPage(compilePage()).ctx.DQ, D = Q.data, A = Q.pixelArt, H = A.HANDMADE, M = H.made, bad = [];
 const list = (what, ids, has) => { const gone = ids.filter(i => !has(i)); if (gone.length) bad.push(`${what} without a drawing by hand: ${gone.slice(0, 12).join(', ')}${gone.length > 12 ? ` and ${gone.length - 12} more` : ''}`); return ids.length; };
@@ -35,6 +37,14 @@ for (const id of H.drawn.creature) { const f = [A.VIEWS.front[id], A.BIG_VIEWS &
   const s = all ? same / all : 0; if (s > worst[0]) worst = [s, id]; if (s > .9) bad.push(`${id} is one half drawn twice (${Math.round(s * 100)}% mirrored)`); }
 
 /* 5 */
+const box = g => { let t = 99, b = -1, l = 99, r = -1, k = ''; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const c = g.d[y * 64 + x]; k += c ? 1 : 0; if (c) { t = Math.min(t, y); b = Math.max(b, y); l = Math.min(l, x); r = Math.max(r, x); } } return { h: b - t + 1, b, w: r - l + 1, k }; };
+const outs = new Map(), up = []; let pairs = 0, tallest = [0, ''];
+for (const id of H.drawn.creature) { if (id === 'hen') continue; /* the chicken, on the farm */ const V = ['front', 'side'].map(v => A.VIEWS[v][id]).map(f => f && f.G && f.G()); if (!V[0] || !V[1] || V.some(g => g.w !== 64 || g.h !== 64)) continue; pairs++;
+  const [f, d] = V.map(box), fly = A.VIEWS.front[id].flies, gap = Math.abs(f.h - d.h); if (gap > tallest[0]) tallest = [gap, id]; if (gap > 10) up.push(`${id}: front ${f.h} tall, side ${d.h}`);
+  for (const [v, q] of [['front', f], ['side', d]]) { if (!fly && q.b < 58) up.push(`${id}, ${v}: its feet are ${63 - q.b} px up`); if (outs.has(v + q.k)) up.push(`${id} has the ${v} outline of ${outs.get(v + q.k)}`); outs.set(v + q.k, id); } }
+bad.push(...up); assert(pairs > 240, 'only ' + pairs + ' creatures have two views');
+
+/* 6 */
 const S = A.SCENERY; for (const t of Object.keys(D.TOWN)) { if (!S.lands[t]) bad.push('no land for ' + t); for (const i of [0, 1]) if (!S.fights[`${t}:${i}`]) bad.push(`no painting for the fight at ${t}:${i}`); }
 for (const p of ['wood', 'mine', 'farm', 'fish', 'thieve', 'hunting', 'beastmastery', 'course', 'melee', 'range', 'exploration', 'cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'magic', 'farming', 'study']) if (!S.places[p]) bad.push('no painted place for ' + p);
 

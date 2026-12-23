@@ -52,7 +52,7 @@ R.exhibits = [
 ].map(([id, name, floor, text]) => ({ id, name, floor, text }));
 R.byFloor = Object.fromEntries(R.exhibits.map(e => [e.floor, e]));
 /* ---------- the crews as creatures: one record each, its numbers set for the floor being fought ---------- */
-const TOWN_NAME = t => (D.TOWN[t] ? D.TOWN[t].name : t), SHORT = t => TOWN_NAME(t).replace(/^The /, '').split(' ')[0];
+const TOWN_NAME = t => (D.TOWN[t] ? D.TOWN[t].name : t), SHORT = t => t === 'hollow' ? 'Hollow' : TOWN_NAME(t);
 const CREW_LORE = {
   willowbrook: ['Hired in the inns round Withy Green. They already knew which door the bell-ringers used.', 'This was the first crew the King paid. They took the noon bell and got lost on the way home, and had to ask a shepherd. He gave them directions and half his lunch, and he’s never got over it.'],
   mossbarrow: ['Dug through graves to get at the old chapel bells. They still have the shovels.', 'Mossbarrow’s crew worked at night and bought their breakfast in the market. The stallholders thought they were a very hard-working lot. One of them got a discount.'],
