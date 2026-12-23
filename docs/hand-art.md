@@ -119,6 +119,13 @@ you can see them): each at 4x, at 1x and at half size. **Look at every sheet** a
 be swapped without anyone noticing? Is it lit from the top left? Does it look like a set of ovals? Is there anything about
 it you'd point out to a friend? Expect to redo about one in four.
 
+## Speed
+
+The kit's loops (`js/hand_kit.js`: `run`, `poly`, `outline`) run for every pixel of every picture as a page first opens,
+so they write straight into the drawing. A class that swaps `px` or `at` for its own (a sheet that counts from the
+bottom) goes the slower way by itself (`plain()`). `midX` is where x 0 is drawn: a scene's middle. After changing a loop,
+compare every drawing with the one before: the picture must be the same to the pixel.
+
 ## The old drawings
 
 These files hold drawings that have all been redrawn. They are still in `js/` but index.html does not load them, and they

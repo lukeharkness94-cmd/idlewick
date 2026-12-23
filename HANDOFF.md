@@ -99,14 +99,20 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
   on `claude/confident-darwin-sbnqyu`, not pushed until the owner says so. The owner picked hero sample A ("but they look
   like they have buck teeth": the mouth is closed now), then asked for the same hand on "every single asset", the towns
   and all scenery included, with old and new side by side. `docs/hand-art.md` is the style and `js/hand_kit.js` the kit.
-  **Drawn**: about 2,400 pictures in `js/hand_*.js` (creatures front and side, bosses, tower floors, fable beasts, every
+  **Drawn**: 2,502 pictures in `js/hand_*.js` (creatures front and side, bosses, tower floors, fable beasts, every
   item, tool, weapon, rare find, tree, rock, thieving mark, icon, emblem, decor, crop and egg), the hero in every cut,
   pose, hat, tunic and cloak (`js/hand_hero.js`, `js/hand_dress.js`), held things as their own drawings
   (`js/hand_grips.js`), the hearth, the cottage, the town houses, a painting for every trade in every town
   (`js/scenery*.js`), sixteen fight backgrounds. `js/hand_route.js` puts all of it over the older art.
   `tests/hand-art.cjs` fails when a subject has no drawing of its own. **Order matters** in index.html: the kit, the
   numbered parts, the dress and hero, scenery.js, the lands, the places, and hand_route.js last. Found on the way: the
-  writing pass had broken the empty Ranch's button (fixed; `tests/markup-balance.cjs` reads every page for it).
+  writing pass had broken the empty Ranch's button (fixed; `tests/markup-balance.cjs` reads every page for it). The
+  old game lost the middle of a fully bonded companion (drawn whole now). **The stations** (`js/hand_work_*.js`,
+  js/work_scenes.js): every bench, tool in the hand, pile and small life; tools keep their real lengths. **Marks**: a
+  few painted marks had come out as Norse runes, a G, zodiac signs or a `>_` prompt; every one is invented now, and
+  spires carry a weathercock, never a cross. **Sizes** in js/real_size.js are measured on the whole drawing (horns,
+  hats, a chimney). **Fight words**: "<creature> defeated" stands over the middle line; the under-stage panel and that
+  line share the class `cw-next`, so a rule for the panel is written `.panel.cw-next`.
 - 22 to 23 Dec (the clean-up of anything that reads as AI-made, asked for by the owner before programme step 3) —
   committed on `claude/confident-darwin-sbnqyu`, not pushed until the owner says so. The owner chose: rewrite all the
   writing, change every screen on the findings list, redraw the 34 villagers and the towns' houses, and rename ten

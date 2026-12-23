@@ -11,9 +11,7 @@
 const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H) return;
 const { G, P, rim, pal } = H, W = 720, HT = 300, mix = A.mix;
 class Scene extends G {
-  constructor(town, o = {}, w = W * 3, h = HT, ox = W) { super(w, h); this.ox = ox; this.town = town; this.o = o; }
-  px(x, y, c) { x = Math.round(x) + this.ox; y = Math.round(y); if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[y * this.w + x] = c; return this; }
-  at(x, y) { x += this.ox; return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.d[y * this.w + x] : null; }
+  constructor(town, o = {}, w = W * 3, h = HT, ox = W) { super(w, h); this.ox = this.midX = ox; this.town = town; this.o = o; }
   /* a drawing set down with its bottom row on `foot`, its left edge on x; flip turns it round; far mixes it toward a colour */
   put(d, x, foot, o = {}) { const g = typeof d === 'function' ? d() : d, y0 = Math.round(foot) - g.h + 1; x = Math.round(x);
     for (let y = 0; y < g.h; y++) for (let i = 0; i < g.w; i++) { const c = g.d[y * g.w + i]; if (c) this.px(x + (o.flip ? g.w - 1 - i : i), y0 + y, o.far ? mix(c, o.far[0], o.far[1]) : c); } return this; }
