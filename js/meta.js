@@ -61,7 +61,7 @@ const sample = () => {
   D.SKILLS.forEach(s => { if (!DQ.skillUnlocked(s.id)) return; const L = DQ.lvl(s.id); for (let l = 2; l <= L; l++) if ((l === 2 || l % 5 === 0) && t.skill[s.id + ':' + l] == null) t.skill[s.id + ':' + l] = now; });
   Object.entries(FEATURES).forEach(([k, f]) => { if (t.first[k] == null) { try { if (f()) t.first[k] = now; } catch (e) {} } });
   const m = DQ.masteryTotal();
-  if (lastMastery >= 0 && m > lastMastery) DQ.notify({ kind: 'unlock', key: 'mastery', icon: 'trophy', col: '#f3d58a', title: 'Mastery rank up', text: 'You pushed a skill past level 99 and earned a new rank, a title and a little more coin from everything you sell and find.', action: { label: 'Open Mastery', fn: () => DQ.go('mastery') }, sound: 'perk', burst: true });
+  if (lastMastery >= 0 && m > lastMastery) DQ.notify({ kind: 'unlock', key: 'mastery', icon: 'trophy', col: '#f3d58a', title: 'Mastery rank up', text: 'You’ve taken a skill past level 99, so you get a new rank, a title and 1% more coins from now on.', action: { label: 'Open Mastery', fn: () => DQ.go('mastery') }, sound: 'perk', burst: true });
   lastMastery = m;
 };
 DQ.on('ui', () => { if (!DQ.started || ++acc % 20) return; sample(); });

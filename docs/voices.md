@@ -6,7 +6,9 @@ The owner approved this way of writing on 23 December 2026. It covers every ques
 
 1. **Say a thing that happened, or a thing you could see.** "The winch turns and the new bucket doesn't leak. There was a queue by seven." Never sum up what it meant.
 2. **About one line in five has a joke.** The others just tell you something. A joke comes out of the detail, and the line does not stop to point at it.
-3. **No clever last sentence.** If the final sentence only repeats, reverses or winks at the one before it, cut it.
+3. **No clever last sentence.** If the final sentence only repeats, reverses or winks at the one before it, cut it. Watch
+   for the short one tacked on the end ("He still has the cart."): join it to the sentence before, or leave it out. Of lines with
+   three sentences or more, about one in five should end that way, mostly Rook's, Orrin's, Grotta's and plain instructions.
 4. **No sayings.** Nobody says "a harbour is a promise" or "the dead are patient".
 5. **Don't write "not X but Y"**, three things in a row for the rhythm, or a row of two-word sentences (Orrin's reports, Rook and Grotta are the exceptions, each in their own way).
 6. **Numbers, names, food, weather, tools and money** beat feelings. Say who, how many and what it cost.

@@ -25,28 +25,28 @@ const GT = () => (S() && S().gameTime) || 0;
 const alt = (i, ask, a, ev, key, n, label, b) => ({ kind: 'alt', i, ask, a: { label: a }, b: { label: b, obj: { ev, key, n, label } } });
 const who = (ask, a, aSay, b, bSay) => ({ kind: 'who', ask, a: { label: a, thanks: aSay }, b: { label: b, thanks: bSay } });
 D.QUEST_TWISTS = {
-  goblin_menace: who('Who hears first that the road is clear?', 'Tell Orrin quietly', 'Six. I make it six as well. The east road has been quiet since you went out. Their chief is Grubnash, up at the hill fort. He shouts before he swings. Remember that.', 'Tell the whole inn', 'Mabel had told everyone before I’d found my hat. I had a speech ready, you know.'),
+  goblin_menace: who('Who hears first that the road is clear?', 'Tell Orrin quietly', 'Six. I make it six as well. The east road has been quiet since you went out. Their chief is Grubnash, up at the hill fort. He shouts before he swings.', 'Tell the whole inn', 'Mabel had told everyone before I had found my hat. I had a speech ready.'),
   hungry_cook: who('Who gets the first plate?', 'Mabel’s regulars', 'Eight, and not a black one among them. You should have seen my first lot. Here, take this, and eat something before you go up to that fort.', 'Peg, who forgot lunch', 'Peg ate standing up and asked what it was afterwards. You’ll make a cook yet.'),
   miners_pick: who('What becomes of the offcuts?', 'Brannoc’s stove', 'Props are sound. Here’s the pick. Handle’s ash, so keep it dry, and don’t lever with it.', 'Mabel’s kindling box', 'Good handle. Mabel says thank you for the kindling, and I say that was my kindling.'),
   chiefs_end: who('Grubnash’s banner: where does it go?', 'Over the inn door', 'The fort is empty. I walked round it twice to be sure. The road to Mossbarrow is open as of this morning, and they have got something big trampling the crops over there.', 'On Orrin’s bonfire', 'It burned badly and smelled worse. Best fire this village has had in years.'),
   boar_hunt: alt(2, 'What should the fence stakes be cut from?', 'Ordinary timber', 'chop', 'oak', 4, 'Cut 4 oak logs for the field fence', 'Oak: fewer stakes, harder wood'),
-  king_of_the_wood: who('Old Tusk’s tusks: who gets them?', 'Wynn’s wall', 'You did it. I, um. I went up and sat with him for a bit. I’ve put the tusks over my door. They’re very heavy.', 'The mill door', 'They’re over the mill door. The miller’s children have named them both. I didn’t ask what.'),
+  king_of_the_wood: who('Old Tusk’s tusks: who gets them?', 'Wynn’s wall', 'You did it. I, um. I went up and sat with him for a bit. I’ve put the tusks over my door. They’re very heavy.', 'The mill door', 'They’re over the mill door. The miller’s children have named them. It’s, um, Left and Right.'),
   crab_cull: alt(1, 'Ilsa will take either timber for the jetty.', 'Ordinary timber', 'chop', 'willow', 5, 'Cut 5 willow logs for the jetty', 'Willow: fewer logs, it likes the wet'),
-  captains_bane: who('The captain’s hat: where does it end up?', 'Ilsa’s office', 'Barnacle: struck off, 11.20. I’ve got his hat on the peg behind my desk. A captain came in to argue about his fees this morning, saw it, and paid.', 'The harbour figurehead', 'The figurehead’s wearing it. The gulls have opinions. The harbour’s laughing again, though.'),
+  captains_bane: who('The captain’s hat: where does it end up?', 'Ilsa’s office', 'Barnacle: struck off, 11.20. I’ve got his hat on the peg behind my desk. A captain came in to argue about his fees this morning, saw it, and paid.', 'The harbour figurehead', 'Hat nailed to the figurehead, 10.15. A gull was sitting in it by noon. The crews salute it.'),
   trollbane: alt(0, 'Which road do you clear?', 'The high pass', 'kill', 'icewolf', 18, 'Defeat 18 ice wolves on the lower road', 'The lower road: ice wolves instead'),
-  frostmaw_hunt: who('Frostmaw’s pelt: who has the use of it?', 'Hrod’s garrison', 'The pass is open. First carts through at eight. The watch drew lots for the pelt and I won it, and I have given it to the hearth hall, because the men were looking at me.', 'The hearth hall', 'Brunn’s put it by the hall fire. Half the town has sat on it. It deserves worse.'),
-  bone_collector: who('The bones: who takes them?', 'Nan, for burial', 'That’s all forty back in, and I’ve got names for most of them. You carried them nicely. People do tend to use a barrow.', 'Sorrel, for lime', 'Sorrel burned them for lime and mended the causeway. I minded less than I expected. They’re still holding people up.'),
+  frostmaw_hunt: who('Frostmaw’s pelt: who has the use of it?', 'Hrod’s garrison', 'The pass is open. First carts through at eight. The watch drew lots for the pelt and I won it, and I have given it to the hearth hall, because the men were looking at me.', 'The hearth hall', 'Brunn has put the pelt by the hall fire, and half the town has sat on it.'),
+  bone_collector: who('The bones: who takes them?', 'Nan, for burial', 'That’s all forty back in, and I’ve got names for most of them. You carried them nicely. People do tend to use a barrow.', 'Sorrel, for lime', 'Sorrel burned them for lime and mended the causeway. I minded less than I expected, they’re still holding people up.'),
   witchs_bane: who('Morwenna’s lantern: what is done with it?', 'Nan locks it away', 'Thank you. I’ve got her lantern here with a cloth over it. I went and sat in her kitchen for a while. The cake was still there, and she’d had a slice.', 'Sorrel hangs it on the jetty, unlit', 'It’s on the jetty, dark as a boot. Sorrel says a thing like that should have to watch the boats come home.'),
   drakehide_deal: alt(0, 'Bax will take either hide.', 'Ember drakes', 'kill', 'hound', 35, 'Defeat 35 lava hounds', 'Lava hounds: more of them, thinner hide'),
   cloud_harvest: alt(1, 'Which fish for the brothers’ table?', 'Skyfin', 'catch', 'stormray', 12, 'Catch 12 storm rays', 'Storm ray: fewer, and they fight'),
-  storm_breaker: who('Zephyrion’s last feather: where is it kept?', 'The abbey bell tower', 'He’s gone, isn’t he? I heard it stop. We’ve hung his last feather under the bell, and it hums when the wind gets up. The bridges are holding, and three of the brothers have gone across just to come back again.', 'Aldous’s garden', 'Aldous staked his beans with it. The beans are two feet taller and nobody is discussing it.'),
+  storm_breaker: who('Zephyrion’s last feather: where is it kept?', 'The abbey bell tower', 'He’s gone, isn’t he? I heard it stop. We’ve hung his last feather under the bell, and it hums when the wind gets up. The bridges are holding, and three of the brothers have gone across just to come back again.', 'Aldous’s garden', 'Have you seen Aldous’s beans? He staked them with the feather and they’ve gone up two feet.'),
   wyrm_slayer: who('The wyrm’s scale: who has it?', 'Ignis’s watch post', 'He’s down. I went and looked, and then I sent somebody else to look. One of his scales is nailed over the watch post door, and it’s warm, so the night watch have been drying their socks on it.', 'Dob’s forge', 'Dob’s using it as a heat shield. Says it’s the best apron the forge ever had.'),
   ip_frostpelt: alt(2, 'Which wood for the hearths?', 'Maple', 'chop', 'cedar', 24, 'Chop 24 cedar logs for the hearths', 'Cedar: a little more, and it smells better'),
   gf_lanterns: alt(2, 'Which timber for the new posts?', 'Yew', 'chop', 'mangrove', 24, 'Chop 24 mangrove logs for new posts', 'Mangrove: fewer posts, already used to the water'),
   ef_glass: alt(1, 'Dob can work with either.', 'Runite ore', 'mine', 'obsidian', 20, 'Mine 20 obsidian', 'Obsidian: more of it, half-made glass already'),
   sr_feathers: alt(1, 'Which wood for the flag poles?', 'Elder', 'chop', 'windpine', 20, 'Chop 20 windpine logs for flag poles', 'Windpine: fewer poles, taller ones'),
-  sr_golems: who('The golem cores: who is trusted with them?', 'Tull, for the abbey vault', 'Have you seen them stacked? They look like loaves. The stair’s open right up to the eyrie. I went to the ninetieth step at noon with a cheese sandwich. Were there always that many swifts?', 'Aldous, for garden weights', 'Aldous has them holding down his cloches. Twenty old terrors keeping frost off lettuces.'),
-  sr_thunder: alt(1, 'What do you bring down after the looms?', 'Cloud wyverns', 'kill', 'harpy', 20, 'Drive off 20 harpies', 'Harpies: more of them, less of each'),
+  sr_golems: who('The golem cores: who is trusted with them?', 'Tull, for the abbey vault', 'Have you seen them stacked? They look like loaves. The stair’s open right up to the eyrie. I went to the ninetieth step at noon with a cheese sandwich. Were there always that many swifts?', 'Aldous, for garden weights', 'Have you seen the garden? Aldous has all twenty golem cores holding down his cloches.'),
+  sr_thunder: alt(1, 'What do you bring down after the looms?', 'Cloud wyverns', 'kill', 'harpy', 20, 'Drive off 20 harpies', 'Harpies: more of them, but smaller'),
   hc_foundations: alt(1, 'Which timber goes under the stone?', 'Gloomwood', 'chop', 'wraithbark', 18, 'Chop 18 wraithbark logs', 'Wraithbark: fewer beams, harder to fell'),
   sr_apiary: alt(0, 'Which planks for the hive covers?', 'Magic', 'carve', 'plank_yew', 30, 'Saw 30 yew planks for the hive covers', 'Yew: more of them, easier to saw'),
   sr_silk: alt(1, 'What keeps the flags from fraying?', 'Cloud silk', 'deliver', 'storm_glass', 4, 'Bring 4 storm glass to weight the hems', 'Storm glass: beads to weight the hems'),
@@ -84,7 +84,7 @@ DQ.questTwistChoose = (id, pick, auto) => { const t = TW[id], r = rec(id); if (!
   r.tw = { at: (r.tw && r.tw.at) || GT(), pick };
   if (t.kind === 'alt' && pick === 'b' && r.p) r.p[t.i] = 0;
   (S().choices = S().choices || {})['twist_' + id] = pick;
-  if (!(DQ.sim && DQ.sim.on)) DQ.log && DQ.log(`${D.QM[id].name}: ${auto ? 'left to you, so: ' : ''}${t[pick].label.toLowerCase()}.`, 'quest');
+  if (!(DQ.sim && DQ.sim.on)) DQ.log && DQ.log(`${D.QM[id].name}: ${auto ? 'picked for you, ' : ''}${t[pick].label.toLowerCase()}.`, 'quest');
   if (r.s === 'ready' && t.kind === 'alt' && pick === 'b') r.s = 'active';
   DQ.emit && DQ.emit('quests'); return true; };
 /* what an unanswered twist settles on: the option the player highlighted, else the way the hero is set up for */
@@ -139,7 +139,7 @@ const what = c => DQ.rewardText({ xp: c.xp, coins: c.coins, items: c.items }).jo
 const rowId = id => 'qp_' + id;
 const inbox = () => (S().inbox = S().inbox || []);
 const row = q => { const ch = DQ.questChoice(q); return { id: rowId(q.id), type: 'questpay', q: q.id, at: Date.now(), title: `${q.name}: choose your reward`, ic: 'quest', col: '#f3d58a',
-  text: `${q.giver} offers one of two rewards. You can take either one whenever you like.`, opts: ch.map(c => [c.id, c.label, what(c)]) }; };
+  text: `${q.giver} offers one of two rewards. Pick one whenever you like.`, opts: ch.map(c => [c.id, c.label, what(c)]) }; };
 const owe = q => { const r = rec(q.id); if (!r || r.pick) return; r.owed = true; if (!inbox().some(e => e && e.id === rowId(q.id))) { inbox().push(row(q)); DQ.emit && DQ.emit('inbox'); } };
 /* handing in: the quest is done at once; the reward is owed until chosen */
 { const c0 = DQ.claimQuest; DQ.claimQuest = (id, ...rest) => { const q = D.QM[id], t = TW[id], r = rec(id);
@@ -186,7 +186,7 @@ const twistSays = (id, p) => { const t = TW[id], q = D.QM[id], r = rec(id); if (
 DQ.questTwistSays = twistSays;
 const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r || t.kind === 'who') return '';
   if (due(id, r)) { const best = DQ.questTwistBest(id);
-    return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b>${UI.pickConfirm({ key: 'qtw:' + id, act: 'qtwist', a: id, def: best, confirm: 'Choose', label: t.ask, opts: ['a', 'b'].map(p => ({ id: p, label: t[p].label, sub: twistSays(id, p) })), note: 'Left for a minute, the highlighted one is chosen.' })}</div>`; }
+    return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b>${UI.pickConfirm({ key: 'qtw:' + id, act: 'qtwist', a: id, def: best, confirm: 'Choose', label: t.ask, opts: ['a', 'b'].map(p => ({ id: p, label: t[p].label, sub: twistSays(id, p) })), note: 'After a minute the highlighted one is chosen.' })}</div>`; }
   const p = DQ.questTwistPick(id); return p ? `<div class="quest-twist"><span class="k">Your call</span><span>${esc(t[p].label)}</span></div>` : ''; };
 UI.questTwistHtml = twistHtml;
 /* the quest card: gear the quest hands over whichever reward is chosen is shown as itself, then the two rewards */

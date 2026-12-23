@@ -15,17 +15,17 @@ Q.recipeGate=r=>{
  if(r.project&&!S().projects[r.project])return D.PROJECTS[r.project].name+' first';if(r.project&&S().damaged?.[r.project])return 'Repair the damaged building first';/* project names are already verbs ("Rekindle the village forge"); "Restore Rekindle…" doubled them (27 Nov 2026 audit) */
  if(r.facility&&!known(r.facility)&&!(r.facility==='workshop_jig'&&(S().house.furn.toolrack||0)>0))return 'Make '+D.ITEMS[r.facility].name+' in Carpentry';
  if(r.study&&!Q.techDone(r.study))return 'Study '+D.TECH[r.study].name+' in Scholarship';
- if(r.lead==='plans'&&Q.mastCount('thieve','merchant')<25&&!Q.surveyKnown('mossbarrow'))return '25 merchant pickpockets OR the Mossbarrow survey';
- if(r.lead==='museum'&&D.SURVEYS.filter(s=>Q.surveyKnown(s.town)).length<3&&!(D.WINGS||[]).some(w=>Q.museumWing?.(w.id)))return 'Finish any museum wing OR survey three regions';
- if(r.lead==='tower'&&(Q.towerFloor?.('saltmere')||0)<3&&!Q.surveyKnown('saltmere'))return 'Saltmere tower floor 3 OR the coastal survey';
- if(r.lead==='guild'&&Q.guildState?.('enchanting')!=='specialist')return 'Complete the Enchanting guild specialist pursuit';
+ if(r.lead==='plans'&&Q.mastCount('thieve','merchant')<25&&!Q.surveyKnown('mossbarrow'))return 'Pick 25 merchants’ pockets, or survey Mossbarrow';
+ if(r.lead==='museum'&&D.SURVEYS.filter(s=>Q.surveyKnown(s.town)).length<3&&!(D.WINGS||[]).some(w=>Q.museumWing?.(w.id)))return 'Finish any museum wing, or survey three towns';
+ if(r.lead==='tower'&&(Q.towerFloor?.('saltmere')||0)<3&&!Q.surveyKnown('saltmere'))return 'Clear floor 3 of Saltmere’s tower, or survey Saltmere';
+ if(r.lead==='guild'&&Q.guildState?.('enchanting')!=='specialist')return 'Finish the Enchanting guild’s second quest';
  return '';
 };
 // Prefer an unlocked charted observation when the ordinary gathering source is still inaccessible.
 if(Q.sourceOf){const source0=Q.sourceOf,ingredient0=Q.ingredientDiscovery;Q.sourceOf=id=>{const src=source0(id);if(src&&['fish','wood','mine','thieve'].includes(src.kind)&&(!Q.skillUnlocked(src.skill)||Q.lvl(src.skill)<src.lvl||!Q.nodeHere(D.NODE[src.kind+':'+src.id]))){const alt=Object.values(D.RECIPES).find(r=>r.cross&&r.chart&&r.out[id]&&!Q.recipeGate(r)&&Q.skillUnlocked(r.skill)&&Q.recipeLvlOk(r)&&Object.keys(r.in).every(Q.itemDiscovered));if(alt)return{kind:'recipe',id:alt.id,page:D.SK[alt.skill].page,skill:alt.skill,lvl:alt.lvl,town:alt.town,name:alt.name};}return src;};Q.ingredientDiscovery=id=>{const base=ingredient0(id),src=Q.sourceOf(id);return src?.kind==='recipe'&&D.RECIPES[src.id]?.chart?{...base,...src,item:id,label:D.SK[src.skill].name+' '+src.lvl+', '+src.name}:base;};}
 const studies=[
  {id:'rune_patterns',br:'craft',tier:2,name:'Practical rune patterns',desc:'Enchanting can turn two sapphires into an emerald.',cost:{coins:250,ore_quartz:5,bar_bronze:2},mins:5,req:[],fx:{},evidence:['mine','quartz',25]},
- {id:'field_mixtures',br:'alch',tier:1,name:'Field mixtures',desc:'Unlocks an alternative scent-blend batch using farm ingredients.',cost:{coins:150,crop_cabbage:4},mins:5,req:[],fx:{},evidence:['crop','potato',25]}
+ {id:'field_mixtures',br:'alch',tier:1,name:'Field mixtures',desc:'Herbalism can make scent blend from potatoes and cabbage.',cost:{coins:150,crop_cabbage:4},mins:5,req:[],fx:{},evidence:['crop','potato',25]}
 ];
 for(const t of studies){D.TECHS.push(t);D.TECH[t.id]=t;}
 const techWhy=Q.techReason;Q.techReason=t=>techWhy(t)||(t.evidence&&Q.mastCount(t.evidence[0],t.evidence[1])<t.evidence[2]?`Field guide ${Q.mastCount(t.evidence[0],t.evidence[1])}/${t.evidence[2]} ${t.evidence[1]}`:'');

@@ -252,9 +252,9 @@ if (Q.notify) { const n0 = Q.notify; Q.notify = o => { n0(o); if (!o || o.kind !
 /* the guides: the same words in the first-visit guide and in Help */
 const LESSONS = {
   burglary: { title: 'Burglary', text: 'Pick a building and work through it a room at a time, taking what’s there. If you’re caught, you keep what the earlier rooms gave you and start again at the door.', towards: 'Bigger buildings pay more. The way in you choose is used while you’re away as well.', goal: 'Start with the tollkeeper’s cottage.', art: ['thieve', 'tollhouse'],
-    steps: [[['thieve', 'tollhouse'], 'Pick a building. Each room is one go.'], [['icon', 'coin'], 'Every room pays. Caught, you start again at the door.'], [['icon', 'quest'], 'Try this: the tollkeeper’s cottage.']] },
-  heists: { title: 'Heists', text: 'Each heist is one lock. Every try works at the next tumbler, and what it found is learned after the roll and kept for good. When every tumbler is known the lock opens and pays.', towards: 'An opened lock stays known: later runs are quicker and surer. The kit is spent only when it opens.', goal: 'Bring the kit and start on the miller’s strongbox.', art: ['thieve', 'strongbox'],
-    steps: [[['thieve', 'strongbox'], 'One lock, a few tumblers. Each try works at the next one.'], [['icon', 'lock'], 'A learned tumbler is never lost, even when you are caught.'], [['icon', 'quest'], 'Try this: the miller’s strongbox, with its kit.']] },
+    steps: [[['thieve', 'tollhouse'], 'Pick a building. Each room is one go.'], [['icon', 'coin'], 'Every room pays. Get caught and you start again at the door.'], [['icon', 'quest'], 'Try this: the tollkeeper’s cottage.']] },
+  heists: { title: 'Heists', text: 'Each heist is one lock. Every try works at the next tumbler, and once you’ve learned one you keep it. When you know them all, the lock opens and pays.', towards: 'Once a lock’s open you know it, so later runs are quicker and surer. The kit is only spent when it opens.', goal: 'Bring the kit and start on the miller’s strongbox.', art: ['thieve', 'strongbox'],
+    steps: [[['thieve', 'strongbox'], 'One lock, a few tumblers. Each try works at the next one.'], [['icon', 'lock'], 'You keep the tumblers you’ve learned, even if you’re caught.'], [['icon', 'quest'], 'Try this: the miller’s strongbox, with its kit.']] },
 };
 const lessonOf = job => job === 'burgle' ? 'burglary' : job === 'heist' ? 'heists' : null;
 if (Q.skillLessons) Object.assign(Q.skillLessons, LESSONS);

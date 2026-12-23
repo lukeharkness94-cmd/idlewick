@@ -44,7 +44,7 @@ DQ.depthGather = Z;
 const atomic = (fn, fail) => { if (DQ.forecasting || !S()) return false; const before = JSON.parse(JSON.stringify(S())); let r;
   try { r = fn(); } catch (e) { r = false; }
   if (r === false || r == null) { restore(before); return false; }
-  if (DQ.save && !DQ.save()) { restore(before); DQ.toast && DQ.toast(fail || 'Could not save. Nothing changed; please try again.', true); return false; }
+  if (DQ.save && !DQ.save()) { restore(before); DQ.toast && DQ.toast(fail || 'That couldn’t be saved, so nothing has changed. Please try again.', true); return false; }
   return r; };
 const restore = before => { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; };
 const addItem = (id, o) => { if (!D.ITEMS[id]) D.ITEMS[id] = Object.assign({ id, buy: 0 }, o); return D.ITEMS[id]; };
@@ -75,7 +75,7 @@ DQ.depthGradeBonus = () => Math.min(D.DEPTH_GRADE_PTS.cap, gradePts) / 100;
       const left = z.grade[id]; left.prize -= p; left.fine -= f; } }
   const ok = t0(id, n); return ok; }; }
 /* the item's tooltip and a recipe's ingredient tile show the graded count */
-if (DQ.tips && DQ.tips.item) { const tip0 = DQ.tips.item; DQ.tips.item = id => { const h = tip0(id), t = h && S() ? DQ.depthGradeText(id) : ''; return t ? h + `<div class="dp-gline">${ico('star')}${fmt(DQ.have(id))}, ${esc(t)}<small>Used first in eligible recipes. Fine adds ${D.DEPTH_GRADE_PTS.fine} points and prize adds ${D.DEPTH_GRADE_PTS.prize} to the masterwork chance, up to ${D.DEPTH_GRADE_PTS.cap} points.</small></div>` : h; }; }
+if (DQ.tips && DQ.tips.item) { const tip0 = DQ.tips.item; DQ.tips.item = id => { const h = tip0(id), t = h && S() ? DQ.depthGradeText(id) : ''; return t ? h + `<div class="dp-gline">${ico('star')}${fmt(DQ.have(id))}, ${esc(t)}<small>Recipes use these first. Fine adds ${D.DEPTH_GRADE_PTS.fine} points and prize adds ${D.DEPTH_GRADE_PTS.prize} to the masterwork chance, up to ${D.DEPTH_GRADE_PTS.cap} points.</small></div>` : h; }; }
 if (UI.needTile) { const nt0 = UI.needTile; UI.needTile = (id, n, o = {}) => { const h = nt0(id, n, o); if (!h || id === 'coins' || !S()) return h; const g = DQ.depthGrade(id), k = g.fine + g.prize; if (!k) return h;
   return h.replace('<span class="nt-art">', `<span class="nt-art"><i class="dp-gpip" aria-hidden="true">${fmt(k)}</i>`).replace(/aria-label="([^"]*)"/, (m, a) => `aria-label="${a}, ${esc(DQ.depthGradeText(id))}"`); }; }
 
@@ -127,7 +127,7 @@ DQ.potCollect = (i, lift) => atomic(() => { const z = Z(), p = z.pots[i]; if (!p
   say(lift ? `You lift the pot${n ? ` with ${n} ${lc(nm(node.item))}` : ''}.` : `${n} ${lc(nm(node.item))} from your pot.`, ''); return n || true; });
 
 /* ================= Woodcutting: coppice poles ================= */
-addItem('coppice_pole', { name: 'Coppice pole', type: 'resource', ic: 'log', col: '#a88a5a', val: 3, desc: 'A straight young pole off a coppiced stump. It bends a long way.' });
+addItem('coppice_pole', { name: 'Coppice pole', type: 'resource', ic: 'log', col: '#a88a5a', val: 3, desc: 'A young pole off a coppiced stump, straight and springy.' });
 addRecipe({ id: 'craft_pole_pot', skill: 'crafting', tab: 'Field supplies', name: 'Fish pot', lvl: 30, xp: 30, t: 3000, in: { coppice_pole: 4, string: 2 }, out: { fish_pot: 1 }, ev: 'craft' });
 addRecipe({ id: 'craft_hazel_pot', skill: 'crafting', tab: 'Field supplies', name: 'Hazel fish pot', lvl: 26, xp: 26, t: 3200, in: { log_hazel: 3, string: 2 }, out: { fish_pot: 1 }, ev: 'craft' });
 addRecipe({ id: 'craft_pole_trap', skill: 'crafting', tab: 'Field supplies', name: 'Pole-frame traps', lvl: 33, xp: 18, t: 2600, in: { coppice_pole: 3, string: 1 }, out: { wooden_trap: 2 }, ev: 'craft' });
@@ -168,7 +168,7 @@ const thieveAfter = (key, made) => { const id = key.slice(7), n = D.NODE['thieve
 const HYB = [
   { id: 'butterspud', name: 'Butterspud', a: 'potato', b: 'pumpkin', col: '#e0a83a', lvl: 53, secs: 450, yld: [3, 6], pxp: 85, hxp: 140, sell: 75, desc: 'A potato that’s orange inside. It tastes of pumpkin, and already of butter.' },
   { id: 'rosehead', name: 'Rosehead cabbage', a: 'cabbage', b: 'strawberry', col: '#d86a8a', lvl: 57, secs: 480, yld: [3, 5], pxp: 95, hxp: 150, sell: 90, desc: 'A pink cabbage that smells of strawberries. The slugs leave it alone.' },
-  { id: 'honeyberry', name: 'Honeyberry', a: 'strawberry', b: 'goldleaf', col: '#f0b030', lvl: 61, secs: 510, yld: [3, 6], pxp: 100, hxp: 165, sell: 110, desc: 'Golden berries that taste of honey. Bees sit on them.' }];
+  { id: 'honeyberry', name: 'Honeyberry', a: 'strawberry', b: 'goldleaf', col: '#f0b030', lvl: 61, secs: 510, yld: [3, 6], pxp: 100, hxp: 165, sell: 110, desc: 'Golden berries that taste of honey and stick to your fingers.' }];
 D.HYBRIDS = HYB;
 for (const h of HYB) { if (D.CROP && D.CROP[h.id]) continue;
   const c = { id: h.id, name: h.name, col: h.col, lvl: h.lvl, secs: h.secs * 4, yld: h.yld, pxp: h.pxp * 6, hxp: h.hxp * 6, hybrid: [h.a, h.b] };
@@ -203,7 +203,7 @@ if (DQ.collect) { const c0 = DQ.collect; DQ.collect = (i, o = {}) => { const a =
   if (a.dpTrait === 'productive' && linesOn()) { DQ.grant(A.prod, 1); got++; }
   if (linesOn()) { a.dpCol = (a.dpCol || 0) + n; if (a.dpCol >= D.LINE.young) { a.dpCol -= D.LINE.young; a.dpGen = (a.dpGen || 1) + 1; DQ.qev && DQ.qev('generation', '*');
     if (!a.dpTrait) a.dpTrait = DQ.pick(Object.keys(D.LINE.traits));
-    say(`${a.name} raised young: generation ${a.dpGen}, ${lc(D.LINE.traits[a.dpTrait].name)} like the last.`, 'good');
+    say(`${a.name} raised young: generation ${a.dpGen}, ${lc(D.LINE.traits[a.dpTrait].name)}.`, 'good');
     note({ key: 'dpline:' + i, icon: 'paw', col: A.col, title: `${a.name}’s line: generation ${a.dpGen}`, text: `${D.LINE.traits[a.dpTrait].name}: ${lc(D.LINE.traits[a.dpTrait].text)}.` }); } }
   return got; }; }
 if (DQ.animalPeriod) { const p0 = DQ.animalPeriod; DQ.animalPeriod = a => p0(a) * (a && a.dpTrait === 'calm' && linesOn() ? .85 : 1); }
@@ -271,7 +271,7 @@ const longHtml = (sk, key) => { const L = LONG[sk]; if (!L) return ''; const ste
 UI.B.depthlong = (el, sk) => { const g = Z().long[sk]; if (!g) return; const t = `${fmt(g.prog)}/${fmt(g.need)}`; if (el.textContent !== t) { el.textContent = t; const bar = el.parentElement && el.parentElement.querySelector('.dp-lbar i'); if (bar) bar.style.width = Math.min(100, Math.round(g.prog / g.need * 100)) + '%'; } };
 /* Thieving: the wanted poster */
 const notoHtml = key => { if (!sys('thieving', 'notoriety') || !key || !key.startsWith('thieve:')) return ''; const town = markTown(key.slice(7)); if (!town) return ''; const v = DQ.notoOf(town), tn = (D.TOWN[town] || {}).name || town;
-  const tip = v < .5 ? `Nobody in ${tn} is looking for you.` : `Wanted in ${tn}: lifts there succeed ${Math.round(D.NOTO.per * v * 100)}% less often. It cools off over time; marks in other towns don’t know your face.`;
+  const tip = v < .5 ? `Nobody in ${tn} is looking for you.` : `Wanted in ${tn}: lifts there succeed ${Math.round(D.NOTO.per * v * 100)}% less often. It cools off over time, and nobody in the other towns knows your face.`;
   return `<span class="dp-chip dp-noto ${v >= 6 ? 'hot' : v >= .5 ? 'on' : ''}" data-dpk="noto" data-tip="text:${esc(tip)}">${pic('wanted')}${pips(Math.ceil(v / 2))}</span>`; };
 /* Farming: what can cross, as one quiet chip */
 const crossHtml = () => { if (!sys('farming', 'cross')) return ''; const known = HYB.filter(h => DQ.itemDiscovered ? DQ.itemDiscovered('seed_' + h.id) : DQ.have('seed_' + h.id));

@@ -225,7 +225,7 @@ UI.gearChange = id => {
   const vs = c.cur ? `Compared with your ${c.cur.name}` : `Your ${String(DQ.SLOT_NAMES[c.slot] || 'slot').toLowerCase()} slot is empty`;
   let chips = '';
   if (c.tool) chips = c.better ? c.rows.map(r => chip(r.d, `${r.n}`).replace(/(\d)( )/, '$1%$2')).join('') : `<span class="gc same">You already have one as good</span>`;
-  else if (c.same) chips = `<span class="gc same">You're wearing this</span>`;
+  else if (c.same) chips = `<span class="gc same">You’re wearing this</span>`;
   else { const ch = c.itemRows.filter(r => r.d); chips = ch.length ? ch.map(r => chip(r.d, UI.statNames[r.key] || r.n)).join('') : `<span class="gc same">Same stats as your ${esc(c.cur ? c.cur.name : 'gear')}</span>`; }
   const fx = it.unique ? `<span class="gc fx" data-tip="text:${esc(it.unique.name)}: ${esc(it.unique.text)}">★ ${esc(it.unique.name)}</span>` : '';
   return `<div class="gear-change" data-tip="text:${esc(vs)}">${chips}${fx}</div>`;

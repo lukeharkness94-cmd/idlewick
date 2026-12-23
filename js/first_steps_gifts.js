@@ -36,7 +36,7 @@ const other = st => { const mine = G[routeOf(st)]; const g = mine && Object.valu
 const does = g => `${g.text}${g.also ? ', and ' + g.also : ''}`;
 Q.keptOffer({ key: 'forkgift', town: D.FORK_TOWN, price: D.FORK_PRICE,
   left: st => { const g = other(st); return g && { id: g.id, name: g.name, giver: g.giver, text: does(g), art: g.art }; },
-  row: x => ({ title: `${x.giver} has something for you`, text: `You helped the other one first, so ${x.name} is not free, but it is yours if you want it.` }),
+  row: x => ({ title: `${x.giver} has something for you`, text: `You helped somebody else first, so ${x.name} isn’t free, but you can buy it.` }),
   buy: x => { const g = byId[x.id]; grant(g); return `${g.giver} hands it over: ${g.name}. ${g.text}.`; } });
 Q.forkOffer = () => Q.keptAsk('forkgift');
 /* saves: only known gifts; an older hero who finished First Steps keeps their route's gift; the old "No thanks" flag

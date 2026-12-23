@@ -35,7 +35,7 @@ const installDrillArt = () => { const A = Q.pixelArt; if (!A || !Q.artImage || Q
   Q.artImage._drill = true; };
 installDrillArt();
 const drill = id => { const [st, d] = String(id).split(':'); const row = (D.DRILLS[st] || []).find(x => x.id === d); return row ? { st, row } : null; };
-const STYLE_WORD = { melee: 'a melee weapon', ranged: 'a bow' };
+const STYLE_WORD = { melee: 'a melee weapon', ranged: 'a ranged weapon' };
 Q.drillXp = id => { const x = drill(id); if (!x) return 0; const ps = Q.pstats(); const max = ps.style === x.st ? ps.max : 1; return Math.max(1, Math.round(.22 * max / (D.hitGrowth ? D.hitGrowth(Q.attackLvl()) : 1) * x.row.mult * 10) / 10); };
 const holdsPracticeWeapon = style => !!S().equip.weapon && Q.weaponStyle() === style;
 Q.KIND_EXT.drill = {

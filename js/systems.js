@@ -250,7 +250,7 @@ function workStep(w) {
   }
   DQ.finishWorkerJob(w);
   const after = D.lvlOf(w.xp);
-  if (after > before && !DQ.sim.on) DQ.notify({ kind: 'info', key: 'w:' + w.id, icon: 'users', col: D.SK[w.skill].col, title: `${w.name} reached level ${after}`, text: `${D.SK[w.skill].name} hand. Better work unlocks as they level.`, sound: false, ttl: 5000 });
+  if (after > before && !DQ.sim.on) DQ.notify({ kind: 'info', key: 'w:' + w.id, icon: 'users', col: D.SK[w.skill].col, title: `${w.name} reached level ${after}`, text: `${D.SK[w.skill].name} hand. Better jobs open as they level up.`, sound: false, ttl: 5000 });
   if (after > before) w.wage = +(1 + after * .6).toFixed(1);
 }
 

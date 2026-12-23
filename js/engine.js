@@ -1131,7 +1131,7 @@ const awayBands = gap => {
 DQ.OFFLINE_CAP = OFFLINE_CAP;
 DQ.offlineEff = gap => awayBands(gap).reduce((sum, band) => sum + band.worked, 0);
 DQ.awayFullText = () => { const m = Math.round(awayFull() / 60000); return m % 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m / 60} hours`; };
-DQ.offlinePolicy = () => `First ${DQ.awayFullText()} at full speed, next 6 hours at half speed, then a quarter speed. Prepared tasks continue while supplies and requirements allow.`;
+DQ.offlinePolicy = () => `First ${DQ.awayFullText()} at full speed, next 6 hours at half speed, then a quarter speed. Your tasks carry on while they have what they need.`;
 const activitySummary = a => {
   const key = a.kind + ':' + (a.area || a.id);
   if (!DQ.sim.activities[key]) {

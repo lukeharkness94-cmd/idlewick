@@ -21,7 +21,7 @@ item('rolled_oats', { name: 'Rolled oats', ic: 'pouch', col: '#e0cc98', val: 9, 
 item('flaxseed', { name: 'Flaxseed', ic: 'seed', col: '#8a5a2a', val: 6, sub: 'Small brown seeds. Pressed, they give linseed oil.' });
 item('linseed_oil', { name: 'Linseed oil', ic: 'potion', col: '#d8a830', val: 16, sub: 'Rubbed into a plank, it keeps the weather out.' });
 item('plank_oiled', { name: 'Oiled planks', ic: 'plank', col: '#b8864a', val: 22, wood: 'oiled', sub: 'A plank rubbed with linseed oil. Builders take it for willow.' });
-item('porridge', { name: 'Porridge', ic: 'food', col: '#e8dcb8', val: 10, type: 'food', heal: 6, sub: 'Oats, water and patience.' });
+item('porridge', { name: 'Porridge', ic: 'food', col: '#e8dcb8', val: 10, type: 'food', heal: 6, sub: 'Oats and water, stirred till thick.' });
 
 /* the bench: one category per crop, each step on its own level (js/level_spread.js keeps them apart) */
 D.RLIST.farming = D.RLIST.farming || [];

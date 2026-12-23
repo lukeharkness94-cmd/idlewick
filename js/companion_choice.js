@@ -5,10 +5,10 @@
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q;
 if (!D.BEAST_SPECIES) return;
 const JOBS = {
-  crit: { role: 'Striker', what: 'critical hits', short: 'more critical hits', fit: 'Best for steady fighting: every fight lands a few more heavy hits.' },
-  coin: { role: 'Provider', what: 'coins from every source', short: 'more coins', fit: 'Best when you’re short of coins for gear, restorations or a ship.' },
-  xpAll: { role: 'Scholar', what: 'XP from everything', short: 'more XP from everything', fit: 'Best for long sessions: it speeds up every skill.' },
-  boss: { role: 'Bossbreaker', what: 'damage against bosses', short: 'more damage against bosses', fit: 'Best before a boss. It only helps in boss fights, so train with a different companion.' }
+  crit: { role: 'Striker', what: 'critical hits', short: 'more critical hits', fit: 'You land a few more heavy hits in every fight.' },
+  coin: { role: 'Provider', what: 'coins from every source', short: 'more coins', fit: 'Useful when you’re short of coins for gear, restorations or a ship.' },
+  xpAll: { role: 'Scholar', what: 'XP from everything', short: 'more XP from everything', fit: 'It speeds up every skill, so it suits a long session.' },
+  boss: { role: 'Bossbreaker', what: 'damage against bosses', short: 'more damage against bosses', fit: 'It only helps in boss fights, so train with a different companion.' }
 };
 const pct = v => `${+(v * 100).toFixed(1)}%`;
 Q.beastJob = id => { const sp = Q.beastSpec(id); return sp && JOBS[sp.passive] ? JOBS[sp.passive] : null; };
@@ -17,8 +17,8 @@ const gives = id => { const sp = Q.beastSpec(id), j = Q.beastJob(id); if (!sp ||
 const same = (a, b) => a && b && a === b;
 Q.beastCompare = id => { const g = gives(id), cur = S().pets.active, cg = cur && cur !== id ? gives(cur) : null; if (!g) return '';
   if (!cg) return cur === id ? 'Your companion.' : cur ? `${esc(D.PET[cur] ? D.PET[cur].name : 'Your companion')} is your companion. This beast would replace it.` : 'No companion yet: it would start helping at once.';
-  return same(g.job.role, cg.job.role) ? `Same job as your ${esc(D.PET[cur].name)} (${esc(cg.job.role)}): ${pct(g.max)} at Bond 10 against ${pct(cg.max)}. Only your companion helps.`
-    : `Different job from your ${esc(D.PET[cur].name)}: a ${esc(g.job.role.toLowerCase())} (${pct(g.now)} ${esc(g.job.what)}) instead of a ${esc(cg.job.role.toLowerCase())} (${pct(cg.now)} ${esc(cg.job.what)}). Swap whenever your goal changes.`; };
+  return same(g.job.role, cg.job.role) ? `Same job as your ${esc(D.PET[cur].name)} (${esc(cg.job.role)}): ${pct(g.max)} at Bond 10 against ${pct(cg.max)}.${Q.lvl('beastmastery') >= 75 ? '' : ' Only one of them can help at a time.'}`
+    : `Different job from your ${esc(D.PET[cur].name)}: a ${esc(g.job.role.toLowerCase())} (${pct(g.now)} ${esc(g.job.what)}) instead of a ${esc(cg.job.role.toLowerCase())} (${pct(cg.now)} ${esc(cg.job.what)}). You can swap at any time.`; };
 const previewHtml = id => { const g = gives(id), got = !!S().pets.owned[id]; if (!g) return '';
   const p = D.PET[id], tr = S().pets.tracks[id] || 0;
   return `<section class="panel beast-preview"><div class="bp-head"><span class="bp-art ${got ? '' : 'blackout'}">${Q.petSprite(p, 64, got ? '' : 'sil')}</span><div><span class="k">${S().pets.active === id ? 'Your companion' : got ? 'Your beast' : 'Why choose it'}, ${esc(g.job.role)}</span><h3>${esc(p.name)}</h3></div></div>

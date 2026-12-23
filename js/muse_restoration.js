@@ -23,7 +23,7 @@ Q.hireProjectCrew = id => {
 };
 UI.projectLabourHtml = id => {
   if (S().projects[id]) return '';
-  if (S().projectLabour?.[id]) return '<span class="muse-crew-status" data-tip="text:Your salvage crew’s recovered timber is included in the deliveries above.">✓ Crew funded</span>';
+  if (S().projectLabour?.[id]) return '<span class="muse-crew-status" data-tip="text:The timber your salvage crew found is already counted above.">✓ Crew funded</span>';
   const offer = Q.projectLabourOffer(id); if (!offer) return '';
   const here = S().town === D.PROJECTS[id].town, affordable = S().coins >= offer.coins;
   const material = D.ITEMS[offer.material];

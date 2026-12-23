@@ -69,7 +69,7 @@ for(const key of ['fhp','fhptxt']){const bind=U.B[key];U.B[key]=(e,...a)=>{if(pe
 const render=U.render;
 U.render=(...args)=>{const result=render(...args);
  const summary=document.querySelector('.activity-caption .task-summary'),ingredients=summary?.querySelector('.recipe-ingredients');if(ingredients&&!summary.closest('.study-stage,.ench-stage'))summary.prepend(ingredients);
- if(U.view==='combat'){const head=document.querySelector('.hud-train .kit-head');if(head&&!head.querySelector('[data-b="dps"]'))head.insertAdjacentHTML('afterend',`<small class="combat-dps" data-b="dps" data-tip="text:Expected ordinary attack damage per second against this creature. Includes hit chance, speed and damage type; excludes ability bursts, companions and special phases."></small>`);const el=document.querySelector('[data-b="dps"]');if(el)U.B.dps(el);}
+ if(U.view==='combat'){const head=document.querySelector('.hud-train .kit-head');if(head&&!head.querySelector('[data-b="dps"]'))head.insertAdjacentHTML('afterend',`<small class="combat-dps" data-b="dps" data-tip="text:About how much damage your ordinary hits do to this creature each second, allowing for misses, speed and damage type. Abilities, companions and special phases aren’t counted."></small>`);const el=document.querySelector('[data-b="dps"]');if(el)U.B.dps(el);}
  if(U.view==='projects'){
   document.querySelectorAll('.local-project-payoff .tag').forEach(e=>e.remove());
   const wrap=document.querySelector('#view .village-map>.phead');if(wrap&&!wrap.querySelector('.village-progress')){
@@ -87,7 +87,7 @@ U.render=(...args)=>{const result=render(...args);
 };
 // Rare opportunities get a full scene when opened, with the outcome in exactly the same place.
 const inbox=U.inboxHtml;
-U.eventScene=id=>{const t=document.createElement('template');t.innerHTML=inbox();const card=[...t.content.children].find(e=>e.dataset.eventId===String(id));return card?.outerHTML||'<p>This opportunity has already been settled.</p>';};
+U.eventScene=id=>{const t=document.createElement('template');t.innerHTML=inbox();const card=[...t.content.children].find(e=>e.dataset.eventId===String(id));return card?.outerHTML||'<p>You’ve already dealt with this.</p>';};
 /* the button on a waiting row: something for sale (js/kept_offers.js) is an offer, not an encounter */
 const kept=id=>{const e=(S().inbox||[]).find(x=>String(x.id)===String(id));return !!e&&(D.KEPT_OFFERS||[]).some(o=>o.key===e.type);};
 const openWord=id=>kept(id)?'See the offer':'Explore this encounter';

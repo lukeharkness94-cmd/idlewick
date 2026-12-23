@@ -18,9 +18,9 @@ function awayPreview(action, supplies) {
   const expectedYield = skill ? 1 + DQ.dblChance(skill) + (DQ.mastExtra?.(action.kind, action.id) || 0) : 1;
   const items = output.map(([id, n]) => `${fmt(n * actions * success * expectedYield)} ${D.ITEMS[id].name}`).join(', ');
   const rates = xp && skill ? `${fmt(xp * actions * success * DQ.xpMult(skill))} XP per hour${items ? ', ' + items + ' per hour' : ''}` : 'XP and items an hour depend on what you meet.';
-  const duration = supplies?.ms ? (supplies.ms >= DQ.OFFLINE_CAP ? 'Supplies are estimated to last through the offline cap.' :
+  const duration = supplies?.ms ? (supplies.ms >= DQ.OFFLINE_CAP ? 'Your supplies should last as long as you can be away.' :
     `Supplies may run out after ${DQ.fmtTime(supplies.ms)}.`) :
-    (supplies ? 'How long supplies last depends on what you meet.' : 'This activity has no material cost per action.');
+    (supplies ? 'How long supplies last depends on what you meet.' : 'This doesn’t use anything up.');
   return `<div class="plan-away"><h4>While you are away</h4><p>${esc(DQ.offlinePolicy())}</p><p>${esc(rates)}</p><p>${esc(duration)}</p></div>`;
 }
 UI.levelStopHtml = a => {
@@ -95,7 +95,7 @@ UI.inboxHtml = () => {
  const card=e=>e.type==='questpay'&&UI.pickConfirm?`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${UI.pickConfirm({key:'qpay:'+e.q,act:'decide',a:e.id,confirm:'Take',label:'Choose your reward',cls:'ev-opts',opts:e.opts.map(([k,l,sub,no])=>({id:k,label:l,sub,disabled:!!no,why:no}))})}</div></div>`:`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${dealHtml(e)}<div class="ev-opts" role="group" aria-label="Choose one">${e.opts.map(([k, l, sub, no]) => (sub = optSub(e, k, sub), no = no || short(e, k), 0) || `<button class="btn ev-opt ${no ? 'ev-no' : ''}" data-do="decide" data-a="${e.id}" data-b="${k}" ${no ? 'disabled' : ''}><b>${priced(e, k) ? `Buy for ${UI.money(e.price)}` : esc(l)}</b><small>${esc(no ? `${sub ? sub + ', ' : ''}${no}` : sub)}</small></button>`).join('')}</div></div></div>`;
  return DQ.eventDisplayOrder.map(id=>{const r=R.find(e=>String(e.id)===id);return r?UI.eventResultHtml(r):card(L.find(e=>String(e.id)===id));}).join('');
 };
-UI.inboxPanel = () => (S().inbox || []).length || (DQ.eventResults || []).length ? `<section class="panel inboxp fancy"><div class="phead"><h2>Decisions waiting</h2><small>${(S().inbox || []).some(e => e.type === 'world' || (DQ.data.KEPT_OFFERS || []).some(o => o.key === e.type)) ? 'Choose whenever you like; nothing here runs out' : 'From your time away'}</small></div><div class="events" id="inboxbox">${UI.inboxHtml()}</div></section>` : '';
+UI.inboxPanel = () => (S().inbox || []).length || (DQ.eventResults || []).length ? `<section class="panel inboxp fancy"><div class="phead"><h2>Decisions waiting</h2><small>${(S().inbox || []).some(e => e.type === 'world' || (DQ.data.KEPT_OFFERS || []).some(o => o.key === e.type)) ? 'Choose whenever you like. Nothing here runs out' : 'From your time away'}</small></div><div class="events" id="inboxbox">${UI.inboxHtml()}</div></section>` : '';
 DQ.on('inbox', () => { $$('#inboxbox').forEach(b => b.innerHTML = UI.inboxHtml() || '<p class="sm dim" style="margin:0">All settled.</p>'); UI.renderHud(); if (UI.view === 'overview' && !(S().inbox || []).length && !document.querySelector('.modal #inboxbox')) UI.refresh(); });
 /* results stay until you move on: another page, or closing the welcome-back pop-up */
 { const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== UI.view) DQ.eventResults = [], DQ.eventDisplayOrder=[]; return go0(...a); };
@@ -145,7 +145,7 @@ UI.bossReadiness = (m, fc) => {
   const rows = [];
   { const w = DQ.weakOf(m), dt = DQ.myDtype(), nm = t => D.DTYPES[t] ? D.DTYPES[t].name.toLowerCase() : t, weak = w.weak.map(nm).join(' or ');
     const fix = pick('weak', 'upgrade');
-    if (m.id === 'hollowking') rows.push(row('info', 'Weapon', 'Its weak spot changes as it gets hurt', fix));
+    if (m.id === 'hollowking') rows.push(row('info', 'Weapon', 'His weak spot changes as he gets hurt', fix));
     else if (w.weak.includes(dt)) rows.push(row('ok', 'Weapon', `Your ${nm(dt)} hits its weak spot`, pick('upgrade')));
     else if (w.resist.includes(dt)) rows.push(row('warn', 'Weapon', `It shrugs off ${nm(dt)}${weak ? `, weak to ${weak}` : ''}`, fix));
     else rows.push(row(fix ? 'warn' : 'info', 'Weapon', weak ? `Weak to ${weak}` : `${DQ.cap(nm(dt))} does normal damage`, fix)); }
@@ -165,7 +165,7 @@ UI.bossIntel = m => D.BOSSMECH[m.id] ? `<div class="intel">${UI.bossReadiness(m)
 /* Scout and Odds, the secondary actions, sit with the main button in one row at the foot of a boss card. */
 UI.bossActs = m => {
   const scout = DQ.scoutKnown && !DQ.scoutKnown(m.id) && D.BOSSMECH[m.id] ? `<button class="btn sm" data-do="scoutboss" data-a="${m.id}" data-tip="text:Watch it for 45 seconds to learn your real odds. Stops your current task.">${ico('paw')}Scout (45 s)</button>` : '';
-  return `${scout}<button class="btn sm" data-do="forecast" data-a="${m.id}" data-tip="text:Simulate the fight with what you wear and carry now. Not a guarantee.">${ico('clock')}Odds</button><span id="fc-${m.id}" class="bk-fc" aria-live="polite">${esc(UI.forecastResults[m.id] || '')}</span>`;
+  return `${scout}<button class="btn sm" data-do="forecast" data-a="${m.id}" data-tip="text:Your chances with what you wear and carry now. Only an estimate.">${ico('clock')}Odds</button><span id="fc-${m.id}" class="bk-fc" aria-live="polite">${esc(UI.forecastResults[m.id] || '')}</span>`;
 };
 DQ.tips.mon = (orig => id => { const m = D.MON[id]; let h = orig ? orig(id) : ''; if (DQ.weakKnown(m)) { const w = DQ.weakOf(m); h += `<div>Weak: ${w.weak.map(t => D.DTYPES[t].name).join(', ') || 'nothing'}</div><div class="dim">Resists: ${w.resist.map(t => D.DTYPES[t].name).join(', ') || 'nothing'}</div>`; } else h += `<div class="dim">${D.STUDY_KILLS} defeats reveal weaknesses.</div>`; return h; })(DQ.tips.mon);
 
@@ -212,7 +212,7 @@ Object.assign(UI.DO, {
     showForecast(a, 'Comparing builds…');
     setTimeout(() => {
       const current = DQ.forecast(a), candidate = DQ.forecast(a, b);
-      if (!current || !candidate || current.blocked || candidate.blocked) { showForecast(a, 'This build cannot start the fight. Check level, location and ammunition.'); return; }
+      if (!current || !candidate || current.blocked || candidate.blocked) { showForecast(a, 'You can’t start this fight with that on. Check your level and which town you’re in.'); return; }
       showForecast(a, `Current build: ${current.wins}/${current.trials} wins. With ${D.ITEMS[b].name}: ${candidate.wins}/${candidate.trials} wins. Simulated estimate at your current health and food, not a guarantee; equipment stays as equipped.`);
     }, 30);
   },
@@ -220,7 +220,7 @@ Object.assign(UI.DO, {
     showForecast(a, 'Simulating…');
     setTimeout(() => {
       const r = DQ.forecast(a);
-      if (!r || r.blocked) return showForecast(a, 'Cannot fight it right now. Check level, location and ammunition.');
+      if (!r || r.blocked) return showForecast(a, 'You can’t fight it right now. Check your level and which town you’re in.');
       const pct = Math.round(r.winRate * 100); UI.lastForecast[a] = r;
       showForecast(a, `${pct >= 80 ? 'Favourable' : pct >= 40 ? 'Even' : 'Risky'}: ${r.wins} of ${r.trials} simulated wins${r.wins ? `, about ${Math.round(r.avgMs / 1000)} s` : ''}`);
     }, 30);

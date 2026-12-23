@@ -25,7 +25,7 @@ const BEATS = [
   'I grew up round here. The house has gone. There’s a good crop of nettles.',
   'Is the rope still on Peg’s desk? The one from the noon bell. Good. It used to be my job to keep it off the floor.',
   'It’s Harrow, my name. The Harrows rang the bell in Withy Green. Don’t tell Peg yet. She taught me to read.',
-  'It wasn’t only bells. They came with carts and hired swords, town after town, and the towns fought. People call it the Bell Raids now, and look at the floor.',
+  'They came with carts and hired swords, town after town, and the towns fought. People call it the Bell Raids now, and look at the floor.',
   'My mother and father held the belfry door shut. There were two of them and it was a cheap door. They’re in the churchyard, on the left.',
   'I was under the floor, in the bell pit. I was nine. I heard the captain laugh. I’d know it if I heard it through a wall.',
   'Every one of these clears a road they used. That’s how I pick them. You’ve been walking me after them this whole time, and I should have said.',
@@ -100,7 +100,7 @@ UI.wantedStrip = () => { if (!DQ.wantedOpen()) return ''; const p = DQ.warrantPr
   const btn = ready ? `<button type="button" class="btn primary" data-do="wantedhand">Hand in</button>`
     : !p ? `<button type="button" class="btn primary" data-do="wantedtake" data-a="${w.id}">Take warrant</button>`
     : here ? `<button type="button" class="btn" data-do="hunttrack" data-a="${m.id}" data-b="${w.area}">${ico('paw')}Track</button>` : `<button type="button" class="btn" data-do="go" data-a="map">${ico('map')}${esc(D.TOWN[w.town].name)}</button>`;
-  const drop = p && !ready ? `<button type="button" class="btn sm" data-do="wanteddrop" data-tip="text:Take it down. Its count is lost; you can take it again later.">Drop</button>` : '';
+  const drop = p && !ready ? `<button type="button" class="btn sm" data-do="wanteddrop" data-tip="text:Take it down and lose its count. You can take it again later.">Drop</button>` : '';
   return `<section class="wanted-strip ${ready ? 'ready' : ''} ${p ? '' : 'offer'}" aria-label="Wanted: ${w.n} ${esc(plural(m))}"><span class="wt-pin" aria-hidden="true"></span>
     <div class="wt-giver">${who}</div>
     <div class="wt-mid"><p class="wt-line">“${esc(DQ.warrantLine(w))}”</p>${p ? tally(got, w.n) : ''}</div>

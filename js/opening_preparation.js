@@ -17,19 +17,19 @@
       if (!S.equip.weapon) return { title: 'Equip your starter weapon', detail: 'Equip a weapon before finishing it.', action: 'go', a: 'character' };
       const weapon = D.ITEMS[S.equip.weapon]?.name || 'starter weapon';
       return {
-        title: 'Finish your ' + weapon.toLowerCase(), detail: 'Use 1 log to finish assembling your weapon.',
+        title: 'Finish your ' + weapon.toLowerCase(), detail: 'Use 1 log to finish your weapon.',
         action: 'finishstarter',
       };
     }
     if (S.stats.cook < 1) {
       if (!Q.have('raw_shrimp')) {
         return {
-          title: 'Catch shrimp for your first meal', detail: 'Catch shrimp, then cook 1 serving before fighting.',
+          title: 'Catch shrimp for your first meal', detail: 'Catch a shrimp and cook it before you fight.',
           action: 'journeytask', a: 'fish', b: 'shrimp',
         };
       }
       return {
-        title: 'Cook a shrimp before your first fight', detail: 'Cook 1 shrimp to finish your combat preparation.',
+        title: 'Cook a shrimp before your first fight', detail: 'Cook 1 shrimp so you have something to eat.',
         action: 'journeytask', a: 'recipe', b: 'cook_shrimp',
       };
     }

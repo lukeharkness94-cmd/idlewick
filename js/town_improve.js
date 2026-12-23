@@ -34,7 +34,7 @@ D.TOWN_IMPROVE = {
     hollow: ['Relaid flagstones', 'Candle posts', 'Courtyard fountain', 'Royal banners', 'Market under the arches']
   },
   lines: {
-    paving: 'Fresh stone on the streets, and somewhere for the mud to run off.',
+    paving: 'Dry footing on the streets, with a gutter for the mud.',
     lamps: 'More lamps along the streets.',
     well: 'Clean water in the middle of town, and somewhere to sit beside it.',
     flowers: 'Something growing under every window.',

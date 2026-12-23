@@ -22,7 +22,7 @@ const PIECES = [
   ['patchwork', 'cloak', 'mossbarrow', 'Patchwork cloak', 550, 'It’s been mended in every colour the market had.'],
   ['souwester', 'hat', 'saltmere', 'Sou’wester', 550, 'Yellow, so that the boats can find you in fog.'],
   ['gansey', 'tunic', 'saltmere', 'Fisher’s gansey', 700, 'Navy wool, knitted so tight it stands up by itself.'],
-  ['oilskin', 'cloak', 'saltmere', 'Oilskin cloak', 850, 'Waxed. Water runs off it, and so do cats.'],
+  ['oilskin', 'cloak', 'saltmere', 'Oilskin cloak', 850, 'Waxed canvas. Give it a shake and it’s dry.'],
   ['furhood', 'hat', 'ironpeak', 'Fur-lined hood', 800, 'Rabbit fur, with flaps that tie under the chin.'],
   ['jerkin', 'tunic', 'ironpeak', 'Miner’s jerkin', 1000, 'It has nine pockets. There’s a candle end in one of them.'],
   ['bearskin', 'cloak', 'ironpeak', 'Bearskin cloak', 1200, 'Very warm and very heavy. It’s best on somebody tall.'],

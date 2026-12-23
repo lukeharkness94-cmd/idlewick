@@ -14,9 +14,9 @@ const METALS = [['bronze', 'Bronze', '#b98d4e', 1], ['iron', 'Iron', '#8b9096', 
 const HAFT = ['log_normal', 'log_oak', 'log_willow', 'log_maple', 'log_yew', 'log_magic'];
 D.SMITH_GEAR = {
   anvil: { name: 'anvil', label: 'Anvils', buff: 'faster Smithing', per: [.04, .08, .12, .16, .20, .25],
-    purpose: m => `A ${m.toLowerCase()} anvil has a harder, truer face: metal moves further with each blow, so every piece needs fewer strikes.` },
+    purpose: m => `A ${m.toLowerCase()} anvil has a harder face, so the metal moves further with each blow and a piece needs fewer strikes.` },
   hammer: { name: 'hammer', label: 'Hammers', buff: 'chance to make two', per: [.03, .06, .09, .12, .15, .20],
-    purpose: m => `A balanced ${m.toLowerCase()} hammer head lands clean, even strikes. Now and then the heat lasts long enough to finish a second piece.` }
+    purpose: m => `A balanced ${m.toLowerCase()} hammer head strikes cleanly. Now and then there’s enough heat left to make a second piece.` }
 };
 D.SMITH_GEAR.anvil.cost = i => ({ coins: [150, 1200, 6000, 20000, 60000, 150000][i], ['bar_' + METALS[i][0]]: [10, 20, 30, 40, 50, 60][i] });
 D.SMITH_GEAR.hammer.cost = i => ({ coins: [100, 900, 4500, 15000, 45000, 120000][i], ['bar_' + METALS[i][0]]: [4, 8, 12, 16, 20, 25][i], [HAFT[i]]: 5 });

@@ -27,11 +27,11 @@ const beat = id => (D.AB[id] && D.AB[id].style === 'ranged') ? 'shot' : 'attack'
 const TRIG = {
   every: { name: id => `Every ${ord(BURST[id])} ${beat(id)}`, note: 'Its usual rhythm' },
   first: { name: id => `First ${beat(id) === 'shot' ? 'shot' : 'blow'}, then every ${ord(BURST[id])}`, note: 'Opens the fight with it', why: 'first blow' },
-  below50: { name: () => 'Foe below half', note: 'Saves it for the second half', why: "it's below half" },
-  below25: { name: () => 'Foe below a quarter', note: 'Saves it to finish', why: "it's nearly down" },
+  below50: { name: () => 'Foe below half', note: 'Saves it for the second half', why: 'it’s below half' },
+  below25: { name: () => 'Foe below a quarter', note: 'Saves it to finish', why: 'it’s nearly down' },
   tell: { name: id => BURST[id] ? 'Its special wind-up' : 'Its special', note: id => BURST[id] ? `Lands as it winds up: its special does ${Math.round(T.stagger * 100)}% less, no hex or freeze` : 'As it winds up a special', why: 'special incoming' },
-  hp75: { name: () => 'My health below 75%', note: 'Keeps it for when you are hurt', why: "you're hurt" },
-  hp50: { name: () => 'My health below half', note: 'Keeps it for real trouble', why: "you're hurt" },
+  hp75: { name: () => 'My health below 75%', note: 'Keeps it for when you are hurt', why: 'you’re hurt' },
+  hp50: { name: () => 'My health below half', note: 'Keeps it for real trouble', why: 'you’re hurt' },
   always: { name: () => 'Always', note: '' }
 };
 D.ABIL_TRIG = TRIG;

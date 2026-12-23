@@ -17,7 +17,7 @@ D.DECOR_LIST = [
   P('fern_pot', 'parlour', 'Potted fern', 300, 'You water it when you remember. It’s doing well on that.'),
   P('hill_painting', 'parlour', 'Painting of a hill', 900, 'The painter says it’s Withy Green. The church is on the wrong side.'),
   P('reading_lamp', 'parlour', 'Reading lamp', 650, 'Good for reading by. There’s a scorch mark on the shade.'),
-  P('footstool', 'parlour', 'Footstool', 500, 'For feet. The cat has other ideas.'),
+  P('footstool', 'parlour', 'Footstool', 500, 'The cat has had the stuffing out of one corner.'),
   P('copper_pans', 'kitchen', 'Copper pan rack', 1200, 'Copper, polished on Saturdays. You use the iron one.'),
   P('bread_bin', 'kitchen', 'Bread bin', 350, 'There’s half a loaf in there from before you moved in.'),
   P('onion_string', 'kitchen', 'String of onions', 250, 'Take from the bottom.'),
@@ -39,7 +39,7 @@ D.DECOR_LIST = [
   P('scarecrow', 'garden', 'Little scarecrow', 900, 'Knee-high, with a scarf. The crows sit on it.'),
   P('watering_can', 'garden', 'Watering can', 300, 'It pours from the spout, and since Tuesday from the bottom.'),
   P('bird_bath', 'garden', 'Bird bath', 1400, 'One sparrow has moved in and won’t share.'),
-  P('sunflower_pot', 'garden', 'Potted sunflower', 450, 'It leans towards the window, so you turn it on Sundays.'),
+  P('sunflower_pot', 'garden', 'Potted sunflower', 450, 'It leans towards the window, so you turn it round now and then.'),
   P('wheelbarrow', 'garden', 'Wheelbarrow', 800, 'One wheel. You can hear it from the lane.'),
   P('garden_gnome', 'garden', 'Stone gnome', 2500, 'He’s fishing. There isn’t a pond.'),
   P('boot_rack', 'quarters', 'Boot rack', 400, 'Two and a half pairs.'),
@@ -50,7 +50,7 @@ D.DECOR_LIST = [
   P('tin_bath', 'quarters', 'Tin bath', 1300, 'Baths on Fridays, oldest first.'),
   P('suit_armour', 'trophy', 'Suit of armour', 5000, 'You’ve looked inside.'),
   P('globe', 'trophy', 'Globe', 3200, 'Withy Green is very big on it. The man who made it is from there.'),
-  P('crossed_swords', 'trophy', 'Crossed swords', 2800, 'Blunt. It’s for parades.'),
+  P('crossed_swords', 'trophy', 'Crossed swords', 2800, 'Blunt, and only ever used for parades.'),
   P('velvet_rope', 'trophy', 'Velvet rope', 1200, 'Two brass posts and a red rope, from an auction.'),
   P('gold_cup', 'trophy', 'Participation cup', 4000, 'Engraved: “Took part.”'),
   P('mounted_fish', 'trophy', 'Mounted fish', 2000, 'It was bigger on the day.')
@@ -210,7 +210,7 @@ UI.decorPanel = room => { const slot = Math.max(0, Math.min(NSLOT - 1, UI.tab.de
   const list = [...D.DECOR_LIST].sort((a, b) => (z.owned[b.id] ? 1 : 0) - (z.owned[a.id] ? 1 : 0));
   const spots = D.DECOR_SLOTS.map((p, i) => `<button class="btn sm ${i === slot ? 'on' : ''}" data-do="decorslot" data-a="${i}" aria-pressed="${i === slot}">${esc(p.name)}</button>`).join('');
   const empty = `<div class="hfurn decor-card decor-none ${here ? '' : 'here'}"><span class="hf-art"><i class="decor-gap" aria-hidden="true"></i></span><b>Empty</b><small class="hf-now">Nothing here.</small>${here ? '' : '<small class="ok">In this spot</small>'}<button class="btn sm" data-do="decorput" data-a="" ${here ? '' : 'disabled'}>Leave empty</button></div>`;
-  return `<div class="decor-bar"><div class="decor-spots" role="group" aria-label="Spot">${spots}</div><small class="dim">Decor is only for looks: no bonuses. You own ${n} of ${D.DECOR_LIST.length} pieces; moving them is free.</small></div>
+  return `<div class="decor-bar"><div class="decor-spots" role="group" aria-label="Spot">${spots}</div><small class="dim">Decor is only for looks. You own ${n} of ${D.DECOR_LIST.length} pieces, and moving them is free.</small></div>
     <div class="hfurn-grid decor-grid" aria-label="Decor for ${esc(D.DECOR_SLOTS[slot].name.toLowerCase())}">${empty}${list.map(p => card(p, room, slot, here)).join('')}</div>`; };
 /* the room panel's body (js/ui_extra.js hands over the fittings grid) */
 UI.houseRoomBody = (room, built, fittings) => { if (!ART) return fittings; const view = UI.tab.houseView === 'decor' ? 'decor' : 'fittings';

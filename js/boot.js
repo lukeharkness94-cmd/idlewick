@@ -185,7 +185,7 @@ function create(previous = DQ.S) {
     DQ.S = previous;
     if (DQ.hasSave() && DQ.backup && !DQ.backup('before new hero')) {
       DQ.S = draft;
-      return showError('Could not back up your existing hero. Download a backup first.');
+      return showError('Could not back up your existing hero. Save it to a file first.');
     }
     DQ.S = DQ.newState(heroName(), look, starter);
     DQ.S.settings = draft.settings;
@@ -195,7 +195,7 @@ function create(previous = DQ.S) {
     if (DQ.save()) start(true);
     else { DQ.S = draft; showError(DQ.saveHealth); }
   };
-  const begin = () => DQ.hasSave() ? DQ.modal({ title: 'Begin a new hero?', body: '<p>Your existing hero will be kept in automatic backups. Your new adventure replaces the active save.</p>', actions: [{ label: 'Begin new hero', primary: true, fn: commit }, { label: 'Keep existing hero' }] }) : commit();
+  const begin = () => DQ.hasSave() ? DQ.modal({ title: 'Begin a new hero?', body: '<p>The new hero replaces the one you have now. The old one is kept with your earlier saves.</p>', actions: [{ label: 'Begin new hero', primary: true, fn: commit }, { label: 'Keep existing hero' }] }) : commit();
   const write = () => {
     draw();
     menu.oninput = e => { if (e.target.id === 'crname') { name = e.target.value; $('#cr-signature').textContent = heroName(); } };

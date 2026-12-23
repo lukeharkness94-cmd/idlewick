@@ -17,7 +17,7 @@ Q.exploreLead = () => {
   /* 3 creatures still unmet where you are */
   const here = discoveriesLeft(S().town); if (here > 0) { const r = Q.explorationSummary(S().town), left = f => r.creatures.filter(m => f(m) && !r.found.includes(m)).length, fight = left(m => !m.hl && !m.tower), hunt = left(m => m.hl);
     const parts = [fight ? `${fight} to fight` : '', hunt ? `${hunt} to hunt` : ''].filter(Boolean).join(' and ');
-    return { k: 'creatures', title: `Find ${parts} around ${D.TOWN[S().town].name}`, text: 'Each first sighting starts a field-guide entry and pays Exploration XP.', art: ico(fight ? 'attack' : 'paw'), btn: fight ? ['go', 'combat', 'Open Combat'] : ['go', 'hunting', 'Open Hunting'] }; }
+    return { k: 'creatures', title: `Find ${parts} around ${D.TOWN[S().town].name}`, text: 'Each new one you meet starts a field-guide page and pays Exploration XP.', art: ico(fight ? 'attack' : 'paw'), btn: fight ? ['go', 'combat', 'Open Combat'] : ['go', 'hunting', 'Open Hunting'] }; }
   /* 4 another town with more to find */
   const far = D.TOWNS.filter(t => t.id !== S().town && Q.townUnlocked(t.id)).sort((a, b) => discoveriesLeft(b.id) - discoveriesLeft(a.id))[0];
   if (far && discoveriesLeft(far.id) > 0) return { k: 'far', title: `Return to ${far.name}`, text: `${discoveriesLeft(far.id)} creatures there are still undiscovered.`, art: ico('map'), btn: ['travelto', far.id, `Travel to ${far.name}`] };

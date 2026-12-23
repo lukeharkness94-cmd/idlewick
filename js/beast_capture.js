@@ -220,7 +220,7 @@ UI.DO.capturepick = id => { const m = myth(id); if (!m) return; UI.beastMode = '
 const nowAct0 = UI.DO.nowactivity; UI.DO.nowactivity = (...a) => Q.act && Q.act.kind === 'capture' ? UI.DO.capturepick(Q.act.id) : nowAct0(...a);
 /* the kit reads as the game's need tiles (owner, 19 Dec 2026): held / 1, a route only to a source you can work now */
 const part = id => UI.needTile ? UI.needTile(id, 1, { live: true, compact: true }) : '';
-const kitLine = K => `<div class="hunt-kit"><span class="k">Kit</span>${part(K.tool)}${part(K.bait)}<small class="dim">One bait a try; the ${esc(D.ITEMS[K.tool].name.toLowerCase())} goes home with the beast you keep.</small></div>`;
+const kitLine = K => `<div class="hunt-kit"><span class="k">Kit</span>${part(K.tool)}${part(K.bait)}<small class="dim">Each try uses one bait. The ${esc(D.ITEMS[K.tool].name.toLowerCase())} is used up when you keep the beast.</small></div>`;
 /* the standing instruction: what to answer at each stage, three buttons a stage with what you have learned (♥ ✗ ?) */
 UI.DO.captureplan = v => { const [id, st, ans] = String(v).split('|'); if (Q.setCapturePlan(id, +st, ans)) { Q.save && Q.save(); UI.render(false); } };
 UI.DO.captureworked = id => { let n = 0; for (const st of [0, 1]) { const a = Q.readLearned(id, st); if (a && Q.capturePlan(id)[st] !== a) n += Q.setCapturePlan(id, st, a) ? 1 : 0; } if (n) { Q.save && Q.save(); UI.render(false); } };

@@ -3,7 +3,7 @@
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
 const makeRecipe = (id,name,level,input,output,found) => {
   const quantity = output === 'feed' ? 8 : 1;
-  const row = { id, output, qty:quantity, skill:'cooking', tab:'Farmhouse', lvl:level, xp:30, in:input, found, rumour:'A villager has a practical recipe to share.', rec:'secret_' + id };
+  const row = { id, output, qty:quantity, skill:'cooking', tab:'Farmhouse', lvl:level, xp:30, in:input, found, rumour:'Somebody in the village will teach you this one.', rec:'secret_' + id };
   D.SECRET_RECIPES.push(row); D.SECRET[id] = row;
   Q.depthAddRecipe({ id:row.rec, name, skill:'cooking', tab:'Farmhouse', lvl:level, xp:30, in:input, out:{[output]:quantity}, t:3500, ev:'cook', secret:id });
 };
@@ -42,7 +42,7 @@ Q.startQuest = id => {
   const config = Object.hasOwn(configs,id) ? configs[id] : null;
   if (!config || S().q[id] || S().choices?.['route:' + id]) return start(id);
   if (Q.forecasting || Q.sim?.on) return;
-  const body = `<div class="muse-side-choice" data-quest="${id}"><p>${Q.esc(config.text)}</p><p>Completing either approach teaches a recipe you keep.</p>${UI.pickConfirm({key:'side:'+id,act:'sidestorypick',a:id,confirm:'Accept quest',label:'Choose an approach',cls:'muse-choices',opts:Object.entries(config.routes).map(([key,r]) => {
+  const body = `<div class="muse-side-choice" data-quest="${id}"><p>${Q.esc(config.text)}</p><p>Either way, you learn a recipe and keep it.</p>${UI.pickConfirm({key:'side:'+id,act:'sidestorypick',a:id,confirm:'Accept quest',label:'Choose an approach',cls:'muse-choices',opts:Object.entries(config.routes).map(([key,r]) => {
     const requirements = Q.questPreparation({...D.QM[id],obj:r.obj});
     return {id:key,label:r.name,sub:r.text,disabled:!!requirements.length,why:'Needs '+requirements.map(n=>`${D.SK[n.sk].name} ${n.lvl}`).join(', ')};
   })})}</div>`;

@@ -161,7 +161,7 @@ DQ.recordKill = (m, drops) => {
   if (!knew && DQ.understanding(m).done && !DQ.forecasting && DQ.journal) DQ.journal('title', `You understand ${m.name} now. The field guide fills in its next entry${m.boss ? ', and its trophy gains a gold rim' : ''}.`, 'book');
   if (DQ.forecasting) return;
   const crossed = n => before < n && after >= n;
-  if (m.boss && crossed(10)) DQ.notify({ kind: 'unlock', key: 'slayer:trophy:' + m.id, icon: 'trophy', col: '#d8a64a', title: `Trophy earned: ${m.boss.short || m.name}`, text: `Ten victories over ${m.name}. ${S().house.owned ? 'Hang it on your cottage wall.' : 'It will wait for you until you own a cottage.'}`, action: { label: 'Open the field guide', fn: () => UI.openGuide(m.id) }, sound: 'quest', ttl: 12000 });
+  if (m.boss && crossed(10)) DQ.notify({ kind: 'unlock', key: 'slayer:trophy:' + m.id, icon: 'trophy', col: '#d8a64a', title: `Trophy earned: ${m.boss.short || m.name}`, text: `Ten victories over ${m.name}. ${S().house.owned ? 'Hang it on your cottage wall.' : 'You can hang it up once you own a cottage.'}`, action: { label: 'Open the field guide', fn: () => UI.openGuide(m.id) }, sound: 'quest', ttl: 12000 });
   const tn = m.boss ? 50 : 250;
   if (crossed(tn)) DQ.notify({ kind: 'unlock', key: 'slayer:title:' + m.id, icon: 'star', col: '#d8a64a', title: `Title earned: ${DQ.beastTitleName(m)}`, text: `${fmt(tn)} victories over ${m.name}. Wear it from the field guide.`, action: { label: 'Wear title', fn: () => { DQ.setTitle('beast:' + m.id); UI.renderHud && UI.renderHud(); } }, sound: 'quest', ttl: 12000 });
 };

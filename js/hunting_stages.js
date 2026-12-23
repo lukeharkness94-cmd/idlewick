@@ -20,7 +20,7 @@ Q.huntingStageState=(mode,now=Date.now())=>{
  const active=a?.kind==='fight'&&!!a.area,mon=active&&D.MON[a.id],hp=Q.fight?.hp;
  return {labels:['Habitat','Quarry','Hunt'],icons:['map','paw','attack'],current:active?2:-1,progress:active&&Number.isFinite(hp)?Math.max(0,Math.min(1,1-hp/mon.hp)):0,active,done:false};
 };
-const explain={hunt:['Choose a reachable habitat.','Locate the quarry for this hunt.','Progress reflects the current opponent’s remaining health.'],field:['Set the best qualifying field trap you own.','Wait within the current fieldwork cycle.','Check the trap; the outcome is rolled when this cycle completes.'],expedition:['The trap was sent.','The trap stays out until its real return time.','The return is resolved automatically. An egg or tracks are shown only after the result is known.']};
+const explain={hunt:['Pick somewhere you can reach.','Find the animal.','How much of its health is gone.'],field:['Your best trap goes down.','Leave it alone for a bit.','See what’s in it.'],expedition:['The trap is set.','It stays out until its time is up.','It comes back by itself, with an egg or some tracks.']};
 const html=mode=>`<ol class="hunt-stages" data-hunt-stages="${mode}" aria-label="${mode==='hunt'?'Hunt':mode==='field'?'Fieldwork cycle':'Trap expedition'} stages">${[0,1,2].map(i=>`<li data-stage="${i}"><span class="stage-glyph" aria-hidden="true"></span><b class="stage-label"></b><span class="stage-check" aria-hidden="true"></span><span class="stage-track" aria-hidden="true"><i></i></span></li>`).join('')}</ol>`;
 UI.huntingStageStrip=html;
 const update=()=>document.querySelectorAll('[data-hunt-stages]').forEach(el=>{

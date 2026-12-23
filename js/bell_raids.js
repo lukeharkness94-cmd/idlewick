@@ -31,8 +31,8 @@ const R = D.RAIDS;
 R.exhibits = [
   ['badge_saltmere', 'Saltmere crew badge', 3, 'A tin bell under a crown, worn inside the collar. It smells of tar.'],
   ['ledger', 'The raid ledger', 5, 'Every town, every bell and what each cart was paid. The handwriting gets worse towards Mucklefen.'],
-  ['badge_emberfall', 'Smeltham crew badge', 6, 'Scorched black. Somebody has tried to file the crown off.'],
-  ['rope', 'A cut bell rope', 8, 'It’s been cut, in one go, with a very sharp knife.'],
+  ['badge_emberfall', 'Smeltham crew badge', 6, 'Scorched black, with file marks across the crown.'],
+  ['rope', 'A cut bell rope', 8, 'Cut through in one go with a very sharp knife.'],
   ['badge_willowbrook', 'Withy Green crew badge', 9, 'Bent double. It’s been in somebody’s back pocket.'],
   ['banner', 'A crew banner', 10, 'A bell and a crown on grey cloth. Moths have had the crown.'],
   ['badge_ironpeak', 'Cold Edge crew badge', 12, 'Riveted to a scrap of mail. It weighs as much as a mug.'],
@@ -54,14 +54,14 @@ R.byFloor = Object.fromEntries(R.exhibits.map(e => [e.floor, e]));
 /* ---------- the crews as creatures: one record each, its numbers set for the floor being fought ---------- */
 const TOWN_NAME = t => (D.TOWN[t] ? D.TOWN[t].name : t), SHORT = t => t === 'hollow' ? 'Hollow' : TOWN_NAME(t);
 const CREW_LORE = {
-  willowbrook: ['Hired in the inns round Withy Green. They already knew which door the bell-ringers used.', 'This was the first crew the King paid. They took the noon bell and got lost on the way home, and had to ask a shepherd. He gave them directions and half his lunch, and he’s never got over it.'],
-  mossbarrow: ['Dug through graves to get at the old chapel bells. They still have the shovels.', 'Mossbarrow’s crew worked at night and bought their breakfast in the market. The stallholders thought they were a very hard-working lot. One of them got a discount.'],
-  saltmere: ['Rowed the harbour bell out at low tide, and they’ve been wet since.', 'They lowered Saltmere’s bell into a boat and it went straight through the bottom. It took them a week to fish it up again. Chef Piers sold them sandwiches.'],
+  willowbrook: ['Hired in the inns round Withy Green. They already knew which door the bell-ringers used.', 'This was the first crew the King paid. They took the noon bell and got lost on the way home, and had to ask a shepherd. He gave them directions and half his lunch, and heard about the bell the day after.'],
+  mossbarrow: ['Dug through graves to get at the old chapel bells. They still have the shovels.', 'Mossbarrow’s crew worked at night and bought their breakfast in the market. The stallholders thought they were a very hard-working lot, and gave one of them a discount.'],
+  saltmere: ['Rowed the harbour bell out at low tide, and they’ve been wet since.', 'They lowered Saltmere’s bell into a boat and it went straight through the bottom. It took them a week to fish it up again, and Chef Piers sold them lunch every day.'],
   ironpeak: ['Hauled the gong down the mountain on a sledge, and had to do it twice.', 'They got the sledge to the bottom of the pass and found they’d brought the lid of a cooking pot. They went back up for the gong. Hearthkeeper Brunn still hasn’t had his lid back.'],
   gloomfen: ['Drowned on the road and kept marching.', 'The Mucklefen crew went into the fen with the bell on their backs. The bell was pulled out first, because it was on the list. They followed on by themselves about a week later.'],
   emberfall: ['Melted down the bronze they couldn’t carry, and kept the ash.', 'Smeltham’s crew were cultists before that. They sing the old hymns while they work. They’ve never agreed on the second verse, so it stops there.'],
-  skyreach: ['Took the wind chimes one at a time. It took them all spring.', 'The Highstairs crew had sacks of chimes on their backs and had to get past a monastery at night. They did it in three hours, holding their breath. Then somebody sneezed.'],
-  hollow: ['The King’s own guard, lent out for the heavy work.', 'They took orders from the King himself and they were the last to stop. They still collect their wages on a Friday. There’s nobody at the table, and they sign for it.'],
+  skyreach: ['Took the wind chimes one at a time. It took them all spring.', 'The Highstairs crew had sacks of chimes on their backs and had to get past a monastery at night. They did it in three hours, holding their breath, and then somebody sneezed.'],
+  hollow: ['The King’s own guard, lent out for the heavy work.', 'They took orders from the King himself and they were the last to stop. On Fridays they queue up for their wages at a table with nobody behind it.'],
 };
 R.crewId = t => 'br_' + t;
 const CAP = 'br_captain', LAUGH = 'br_laugh';
@@ -71,7 +71,7 @@ const makeCrew = (id, baseId, name, town, extra) => { const b = D.MON[baseId]; i
   D.MON[id] = m; D.WEAK[id] = D.WEAK[baseId] || { weak: [], resist: [] }; return m; };
 for (const [t, b] of R.crews) { const m = makeCrew(R.crewId(t), b, `${SHORT(t)} bell-raider`, t); if (m && D.LORE) D.LORE[m.id] = { note: CREW_LORE[t][0], legend: CREW_LORE[t][1] }; }
 if (makeCrew(CAP, R.captain, 'Crew captain', 'hollow', { capt: { special: { every: 4, mult: 1.5, name: 'Captain’s order' } } }) && D.LORE)
-  D.LORE[CAP] = { note: 'A captain on every tenth floor. Every fourth blow he shouts an order and hits harder.', legend: 'The King paid his captains by the bell, so they argued over every one, and that’s why it took ten years. In between arguments they were very good at it.' };
+  D.LORE[CAP] = { note: 'A captain on every tenth floor. Every fourth blow he shouts an order and hits harder.', legend: 'The King paid his captains by the bell, so they argued over every one. It took ten years to get them all, and most of that was the arguing.' };
 if (makeCrew(LAUGH, R.laugh, 'The captain who laughed', 'hollow', { capt: { special: { every: 3, mult: 1.6, name: 'The laugh' } } }) && D.LORE)
   D.LORE[LAUGH] = { note: 'He led the raid on Withy Green. He laughs just before he hits you hard.', legend: 'Rook was under the belfry floor that night and heard him through the boards. The captain doesn’t remember it. He asked which town, and then he asked how big the bell was.' };
 const ALL = () => R.crews.map(([t]) => R.crewId(t)).concat([CAP, LAUGH]);

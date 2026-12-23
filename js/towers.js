@@ -12,8 +12,8 @@ const TOWER_LEGEND = {
   tw_rimebeard: 'Jarl Rimebeard climbed Frostspire after an argument. He’s staying up there until somebody can tell him what it was about.',
   tw_abbot: 'The Drowned Abbot still holds a service every evening. It’s about eight people and a snapper.',
   tw_ashka: 'Forge-Mother Ashka trained every smith in Smeltham. She’ll want to look at how you’re holding that.',
-  tw_bellringer: 'The Last Bellringer was told to keep ringing until the storm stopped. It’s a very big storm.',
-  tw_shadow: 'The King’s Shadow does whatever the King does, a moment later. It’s better at it.'
+  tw_bellringer: 'The Last Bellringer was told to keep ringing until the storm stopped, and it hasn’t yet.',
+  tw_shadow: 'The King’s Shadow does whatever the King does, a moment later and slightly better.'
 };
 const DQ = window.DQ, D = DQ.data, S = () => DQ.S;
 const U = (key, name, text) => ({ key, name, text });

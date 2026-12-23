@@ -25,7 +25,7 @@ const buyOf = val => Math.max(1, Math.ceil(val * 2.5));
 const K = D.WEAPON_KINDS = { knives: [], crossbow: [], wand: [] }, SIB = D.WEAPON_SIBLING = {};
 D.WEAPON_KIND_FLAVOUR = {
   knives: 'A set of balanced knives. Throw one, then the next, and pick them all up afterwards.',
-  crossbow: 'Wind it, sight down it, squeeze. Slower to love than a bow, quicker to learn.',
+  crossbow: 'Wind it back, sight down it and squeeze. It’s quicker to learn than a bow.',
   wand: 'A staff’s worth of magic in a stick you can keep up your sleeve.'
 };
 

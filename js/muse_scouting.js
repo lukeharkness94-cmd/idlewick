@@ -18,7 +18,7 @@ Q.KIND_EXT.scout = {
   done: a => {
     if (Q.forecasting) return;
     remember('bossScouts', a.id);
-    Q.stopAct(true, `Scouting complete. Detailed forecasts for ${D.MON[a.id].name} are available.`);
+    Q.stopAct(true, `You’ve watched ${D.MON[a.id].name}. Odds now shows your real chances.`);
     Q.save(); Q.emit('quests');
   }
 };

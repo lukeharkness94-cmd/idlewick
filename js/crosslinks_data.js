@@ -13,7 +13,7 @@ potion('trap_blend','Trail scent blend','paw','#b6a66c','trapCare',.8,'Field tra
 potion('calming_draught','Calming draught','bottle','#90bfa5','bondTraining',1.25,'Companion training gives 25% more bond XP for 20 minutes');
 potion('field_ward','Field ward','shield','#a4a8d4','specialGuard',.9,'Boss and tower specials deal 10% less damage for 20 minutes');
 potion('trail_ration','Packed fish supper','food','#c59a65','sailingCargo',1.25,'25% chance of an extra cargo stack from voyages, for 20 minutes');
-recipe('craft_runes','magic',1,{ore_copper:2,log_normal:2},{rune:16},{xp:6,tab:'Runes',name:'Copper rune batch',note:'Inscribe copper over a charcoal fire. It takes copper ore and ordinary logs, with no bought runes and no Crafting level.'});
+recipe('craft_runes','magic',1,{ore_copper:2,log_normal:2},{rune:16},{xp:6,tab:'Runes',name:'Copper rune batch',note:'Copper ore inscribed over a charcoal fire. It needs no bought runes and no Crafting level.'});
 recipe('quartz_runes','magic',10,{ore_quartz:3,log_normal:4},{rune:40},{xp:24,tab:'Runes',name:'Quartz rune batch',note:'Quartz holds more magic than copper, so each go makes more runes.'});
 /* arcane runes are made only in Magic, where they are spent (owner, 13 Dec 2026: "Fix all three"); Enchanting's
    workings turn two of a common gem into one of the next, the gems its ranks ask for, and spend Magic's runes */
@@ -22,32 +22,32 @@ recipe('cook_feed','cooking',1,{crop_potato:2,crop_onion:1},{feed:12},{xp:18});
 recipe('cook_grain_feed','cooking',15,{crop_wheat:2},{feed:12},{xp:30});
 /* bread baked from your own wheat (owner, 29 Nov 2026: "why can't I MAKE bread?"; it went into 21 recipes and could only be bought) */
 recipe('cook_bread','cooking',8,{crop_wheat:2},{bread:3},{xp:20,note:'A plain loaf from your own wheat. Bread also goes into lures, bait and surveys.'});
-recipe('craft_survey_frame','carpentry',5,{log_birch:6,string:2,bar_bronze:1},{survey_frame:1},{once:true,note:'Kept for good. Surveys finish 25% faster.'});
-recipe('craft_training_frame','carpentry',22,{log_ash:6,string:4,bar_iron:2},{training_frame:1},{once:true,note:'Kept for good. Companion training gives 20% more bond XP.'});
-recipe('craft_irrigation','carpentry',35,{log_cedar:8,bar_steel:3,string:2},{irrigation_frame:1},{once:true,note:'Kept for good. Each plot can keep a planting plan: pick its next crop from the plot’s plan icon.'});
-recipe('craft_fitting_jig','carpentry',55,{log_gloomwood:8,bar_mithril:3},{workshop_jig:1},{once:true,note:'Kept for good. Lets you fit precision traps four to a batch.'});
+recipe('craft_survey_frame','carpentry',5,{log_birch:6,string:2,bar_bronze:1},{survey_frame:1},{once:true,note:'Surveys finish 25% faster, for good.'});
+recipe('craft_training_frame','carpentry',22,{log_ash:6,string:4,bar_iron:2},{training_frame:1},{once:true,note:'Companion training gives 20% more bond XP, for good.'});
+recipe('craft_irrigation','carpentry',35,{log_cedar:8,bar_steel:3,string:2},{irrigation_frame:1},{once:true,note:'Each plot can keep a planting plan: pick its next crop from the plan icon on the plot.'});
+recipe('craft_fitting_jig','carpentry',55,{log_gloomwood:8,bar_mithril:3},{workshop_jig:1},{once:true,note:'Lets you fit precision traps four to a batch, for good.'});
 recipe('blend_reed_bait','herbalism',1,{crop_onion:1,bread:1},{reed_bait:3},{xp:25});
 recipe('blend_trail_scent','herbalism',15,{crop_cabbage:2,feather:2},{trap_blend:2},{xp:50});
 recipe('brew_calming','herbalism',25,{crop_goldleaf:2,milk:1},{calming_draught:2},{xp:70});
 recipe('brew_field_ward','herbalism',35,{crop_sunbloom:2,ore_quartz:1},{field_ward:2},{xp:95});
 recipe('cook_packed_supper','cooking',20,{herring:2,crop_potato:2,milk:1},{trail_ration:2},{xp:80});
 // Stronger known-material fieldwork already exists; this is an alternative precision-trap assembly.
-recipe('fit_precision_trap','crafting',35,{log_gloomwood:1,bar_steel:4,string:4},{precision_trap:4},{name:'Precision traps',facility:'workshop_jig',note:'Four traps from one piece of specialist timber. You need the fitting jig or your home’s tool rack. The ordinary precision recipe still works.'});
+recipe('fit_precision_trap','crafting',35,{log_gloomwood:1,bar_steel:4,string:4},{precision_trap:4},{name:'Precision traps',facility:'workshop_jig',note:'Four traps from one log. You need the fitting jig or your home’s tool rack.'});
 D.SURVEYS=D.TOWNS.map((t,i)=>{
  const id='chart_'+t.id,lvl=[1,8,15,25,35,45,55,65][i],material=['ore_quartz','log_ash','ore_silver','log_cedar','log_gloomwood','ore_obsidian','ore_skyglass','ore_voidstone'][i];
  item(id,t.name+' field chart','map',t.col||'#b6a579','tool');
- recipe('survey_'+t.id,'exploration',lvl,{bread:1,feather:2},{[id]:1},{once:true,t:30000,xp:100+i*40,town:t.id,tab:'Surveys',note:'Kept for good. Opens this town’s observations; fieldwork can aim for its materials.'});
- recipe('observe_'+t.id,'exploration',lvl,{bread:1},{[material]:2,feather:1},{t:20000,xp:Math.round(20*(6+lvl*.42)),town:t.id,chart:id,tab:'Observations',name:t.name+' observations',note:'A repeatable local survey walk. Food is consumed; materials return to your pack.'});
+ recipe('survey_'+t.id,'exploration',lvl,{bread:1,feather:2},{[id]:1},{once:true,t:30000,xp:100+i*40,town:t.id,tab:'Surveys',note:'Opens this town’s observations for good, and fieldwork can aim for its materials.'});
+ recipe('observe_'+t.id,'exploration',lvl,{bread:1},{[material]:2,feather:1},{t:20000,xp:Math.round(20*(6+lvl*.42)),town:t.id,chart:id,tab:'Observations',name:t.name+' observations',note:'A survey walk you can repeat. It takes bread and brings back local materials.'});
  return{id,town:t.id,lvl,material};
 });
 for(const [id,base,town,chart,lvl]of [['reed_inlet','gull_rock','saltmere','chart_saltmere',18],['cloud_shoal','storm_spire','skyreach','chart_skyreach',68]]){
  const v={...D.VOYAGE[base],id,name:id==='reed_inlet'?'Reed Inlet':'Cloud Shoal',lvl,chart,loot:D.VOYAGE[base].loot.map(x=>[x[0],[...x[1]],x[2]]),blurb:'An optional charted route. Your existing boats and voyage rules apply.'};v.xp=Math.round(v.t/1000*(6+lvl*.42));
  v.loot=id==='reed_inlet'?[['ore_quartz',[2,4],1],['log_birch',[2,4],.8],['cloth',[1,2],.2]]:[['ore_moonstone',[2,4],.8],['ore_skyglass',[1,2],.5],['cloth',[2,4],.8]];
- v.blurb=id==='reed_inlet'?'Quartz banks and birch driftwood supply inscriptions and light frames.':'Moonstone, skyglass and sailcloth for advanced inscriptions and fittings.';
+ v.blurb=id==='reed_inlet'?'A quiet inlet with quartz in the banks and birch driftwood on the tideline.':'Moonstone and skyglass in the shallows, and sailcloth off the wrecks.';
  D.VOYAGES.push(v);D.VOYAGE[id]=v;
 }
-recipe('cook_curators_picnic','cooking',20,{sardine:2,crop_onion:1,milk:1},{trail_ration:3},{lead:'museum',name:'Curator’s picnic',note:'Optional alternative: finish any museum wing OR survey three regions.'});
-recipe('cook_tower_provisions','cooking',30,{salmon:2,crop_potato:1},{trail_ration:3},{lead:'tower',name:'Lighthouse provisions',note:'Optional alternative: clear Saltmere tower floor 3 OR complete the coastal survey.'});
+recipe('cook_curators_picnic','cooking',20,{sardine:2,crop_onion:1,milk:1},{trail_ration:3},{lead:'museum',name:'Curator’s picnic',note:'Opens once you finish any museum wing or survey three regions.'});
+recipe('cook_tower_provisions','cooking',30,{salmon:2,crop_potato:1},{trail_ration:3},{lead:'tower',name:'Lighthouse provisions',note:'Opens once you clear Saltmere tower floor 3 or finish the coastal survey.'});
 recipe('craft_route_supplies','crafting',15,{log_birch:2,string:1},{wooden_trap:2},{lead:'plans',name:'Birch traps',note:'Birch is light, so one go makes two. Fieldwork uses them up.'});
 recipe('guild_rune_batch','enchanting',99,{gem_ruby:2,ore_moonstone:1,rune:40},{gem_diamond:1},{tab:'Gems',lead:'guild',name:'Guild diamond',note:'Two rubies and a moonstone, pressed into one clear diamond.'});
 })();
@@ -58,5 +58,5 @@ for(const r of [
  {id:'forge_supply_batch',skill:'smithing',lvl:6,name:'Village forge batch',project:'forge',in:{ore_copper:4,ore_tin:4,log_normal:2},out:{bar_bronze:5},xp:40,ev:'smelt'},
  {id:'inn_packed_lunch',skill:'cooking',lvl:8,name:'Inn packed lunches',project:'inn',in:{shrimp:2,crop_potato:1},out:{trail_ration:2},xp:40,ev:'cook'},
  {id:'boathouse_provisions',skill:'cooking',lvl:20,name:'Boathouse provisions',project:'salt_boathouse',in:{raw_mackerel:3,crop_onion:2},out:{trail_ration:3},xp:75,ev:'cook'}
-]){Object.assign(r,{t:6000,tab:r.skill==='smithing'?'Bars':'Farmhouse',cross:true,note:'Optional restored-building commission. Ordinary production remains available.'});D.RECIPES[r.id]=r;D.RLIST[r.skill].push(r);}
+]){Object.assign(r,{t:6000,tab:r.skill==='smithing'?'Bars':'Farmhouse',cross:true,note:'An extra recipe you get for restoring the building.'});D.RECIPES[r.id]=r;D.RLIST[r.skill].push(r);}
 })();

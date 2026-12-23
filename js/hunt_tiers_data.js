@@ -53,15 +53,15 @@ for (const [raw, rn, col, val, cooked, cn, lvl, xp, heal] of D.HUNT_MEATS) {
   recipe({ id: 'cook_' + cooked, skill: 'cooking', tab: 'Cook', name: cn, lvl, xp, t: 2000, in: { [raw]: 1 }, out: { [cooked]: 1 }, ev: 'cook', burn: true });
 }
 /* what the animals leave besides meat: each one has a real use in Crafting, Cooking or the capture kit */
-item('fur_pelt', { name: 'Fur pelt', type: 'resource', ic: 'pelt', col: '#a8805a', val: 10, sub: 'A small soft pelt. Pads live traps.' });
-item('deer_hide', { name: 'Deer hide', type: 'resource', ic: 'pelt', col: '#b8875a', val: 24, sub: 'Supple hide. Halters for hoofed beasts.' });
-item('antler', { name: 'Antler', type: 'resource', ic: 'bone', col: '#e2d2b0', val: 20, sub: 'Shed or taken antler. Toggles for snares and halters.' });
-item('horn', { name: 'Horn', type: 'resource', ic: 'bone', col: '#5a4a3a', val: 22, sub: 'Hollow horn. Latches for cages and the backs of hornbows.' });
-item('bear_pelt', { name: 'Bear pelt', type: 'resource', ic: 'pelt', col: '#5a3e2a', val: 60, sub: 'A heavy pelt. Lines iron-jaw cages.' });
-item('tallow', { name: 'Tallow', type: 'resource', ic: 'bit', col: '#efe2b0', val: 8, sub: 'Rendered fat. Fish-oil and honey baits.' });
-item('down', { name: 'Down', type: 'resource', ic: 'bit', col: '#f4f0e6', val: 6, sub: 'Soft under-feathers. Fowling and starwoven nets.' });
+item('fur_pelt', { name: 'Fur pelt', type: 'resource', ic: 'pelt', col: '#a8805a', val: 10, sub: 'A small soft pelt, used to pad live traps.' });
+item('deer_hide', { name: 'Deer hide', type: 'resource', ic: 'pelt', col: '#b8875a', val: 24, sub: 'Supple hide, made into halters for hoofed beasts.' });
+item('antler', { name: 'Antler', type: 'resource', ic: 'bone', col: '#e2d2b0', val: 20, sub: 'Cut into toggles for snares and halters.' });
+item('horn', { name: 'Horn', type: 'resource', ic: 'bone', col: '#5a4a3a', val: 22, sub: 'Hollow horn, for cage latches and the backs of hornbows.' });
+item('bear_pelt', { name: 'Bear pelt', type: 'resource', ic: 'pelt', col: '#5a3e2a', val: 60, sub: 'A heavy pelt that lines iron-jaw cages.' });
+item('tallow', { name: 'Tallow', type: 'resource', ic: 'bit', col: '#efe2b0', val: 8, sub: 'Rendered fat, used in fish-oil and honey baits.' });
+item('down', { name: 'Down', type: 'resource', ic: 'bit', col: '#f4f0e6', val: 6, sub: 'Soft under-feathers, used in fowling and starwoven nets.' });
 item('ivory', { name: 'Walrus ivory', type: 'resource', ic: 'bone', col: '#f4ecd6', val: 120, sub: 'A walrus tusk. Set in gold, it makes ivory rings and amulets.' });
-item('salt', { name: 'Sea salt', type: 'supply', ic: 'pouch', col: '#e8eef2', val: 3, buy: 12, sub: 'Raked at Saltmere. Salt licks for the hunting ground.' });
+item('salt', { name: 'Sea salt', type: 'supply', ic: 'pouch', col: '#e8eef2', val: 3, buy: 12, sub: 'Raked at Saltmere and pressed into salt licks for hunting.' });
 
 /* ---------- lures (Cooking → Lures): one is laid on every hunt ---------- */
 /* [id, name, colour, Cooking level, xp, inputs, what it smells of to the animals] */
@@ -148,7 +148,7 @@ const L = D.HUNT_ANIMALS = [
   ['mallard', 'Mallard', 10, 'gloomfen', 'grain_mash', [['raw_duck', [1, 1], .85], ['feather', [2, 4], .7], ['down', [1, 1], .35], ['egg', [1, 1], .12]], 'An ordinary duck. The children feed it bread, and it now expects bread from everybody.'],
   ['brown_hare', 'Brown hare', 12, 'mossbarrow', 'clover_cake', [['raw_rabbit', [1, 2], .85], ['fur_pelt', [1, 1], .6]], 'Boxes other hares in the spring and outruns dogs the rest of the year. It’ll stop for clover.', ['hare', { fur: '#9a6a3a' }]],
   ['greylag_goose', 'Greylag goose', 15, 'saltmere', 'clover_cake', [['raw_goose', [1, 1], .85], ['feather', [3, 6], .8], ['down', [1, 2], .55], ['egg', [1, 1], .15]], 'Grazes the harbour green in a gang of forty, and hisses.', ['bird', { plum: '#9a9488', wing: '#6a6458', beak: '#e8903a' }]],
-  ['boar', 'Wild boar', 18, 'mossbarrow', 'root_mash', [['raw_boar', [1, 2], .9], ['boar_tusk', [1, 1], .5], ['tallow', [1, 1], .4]], 'Digs up whole fields at night and charges if you say anything. It’ll stop for a buried potato.'],
+  ['boar', 'Wild boar', 18, 'mossbarrow', 'root_mash', [['raw_boar', [1, 2], .9], ['boar_tusk', [1, 1], .5], ['tallow', [1, 1], .4]], 'Digs up whole fields at night looking for potatoes, and charges if you say anything.'],
   /* Intermediate 20-39 */
   ['red_grouse', 'Red grouse', 20, 'ironpeak', 'berry_mash', [['raw_gamebird', [1, 1], .85], ['feather', [2, 5], .85]], 'Goes up from under your feet with a noise like a dropped tray and lands about ten yards off.', ['bird', { plum: '#8a3a2a', wing: '#5a2a1e', beak: '#3a2a24', crest: '#d8402a', small: true }]],
   ['roe_deer', 'Roe deer', 22, 'mossbarrow', 'salt_lick', [['raw_venison', [1, 1], .85], ['deer_hide', [1, 1], .5], ['antler', [1, 1], .25]], 'Small and very quick. You’ll mostly see the back of it, unless there’s salt about.'],
@@ -159,7 +159,7 @@ const L = D.HUNT_ANIMALS = [
   ['mountain_goat', 'Mountain goat', 35, 'ironpeak', 'salt_lick', [['raw_mutton', [1, 2], .8], ['horn', [1, 1], .4], ['frost_pelt', [1, 1], .25]], 'Goes up cliffs for the salt in the rock and stands on ledges as wide as your boot.'],
   ['beaver', 'Beaver', 38, 'gloomfen', 'root_mash', [['fur_pelt', [1, 2], .85], ['tallow', [1, 1], .3]], 'Builds dams, floods the road and chews the lantern posts.'],
   /* Skilled 40-59 */
-  ['turkey', 'Wild turkey', 40, 'willowbrook', 'grain_mash', [['raw_gamebird', [2, 3], .9], ['feather', [4, 8], .9], ['egg', [1, 1], .1]], 'Has chased the postman, the vicar and a cart. It’ll stop for a handful of grain.'],
+  ['turkey', 'Wild turkey', 40, 'willowbrook', 'grain_mash', [['raw_gamebird', [2, 3], .9], ['feather', [4, 8], .9], ['egg', [1, 1], .1]], 'Has chased the postman, the vicar and a cart, but a handful of grain will stop it.'],
   ['ibex', 'Ibex', 42, 'skyreach', 'salt_lick', [['raw_mutton', [1, 2], .85], ['horn', [1, 2], .5], ['frost_pelt', [1, 1], .2]], 'Climbs sheer rock to lick the salt off it. The horns are longer than your arm.'],
   ['red_deer', 'Red deer', 45, 'mossbarrow', 'salt_lick', [['raw_venison', [1, 2], .9], ['deer_hide', [1, 2], .6], ['antler', [1, 1], .4]], 'The big one in the clearing. He roars all night in October, and Mossbarrow roars back.'],
   ['lynx', 'Lynx', 47, 'mossbarrow', 'carrion_bait', [['fur_pelt', [1, 2], .85], ['frost_pelt', [1, 1], .15]], 'Tufted ears and enormous feet. It’ll have seen you already. It comes to meat and never to sweets.'],
@@ -220,8 +220,8 @@ D.MYTHS = [
   ['prismkite', 'Prism kite', 21, 'winged', 'skyreach', 'A thin bright bird that makes rainbows when the sun’s behind it. It likes to sit on washing lines.', null],
   ['will_o_wisp', 'Will-o’-wisp', 24, 'spirit', 'gloomfen', 'A small cold light that leads people off the path and into deep water. Keep it in a warded snare and it goes dim and sulks.', ['wisp', { col: '#9be07a', lantern: true }]],
   ['chimehorn', 'Chimehorn', 27, 'hoofed', 'ironpeak', 'A goat with horns that chime when it butts something. You can hear it getting closer.', null],
-  ['glassback', 'Glassback', 30, 'small', 'emberfall', 'A lizard with a back like black glass. Smiths think it’s lucky. It bites them.', null],
-  ['kelpie', 'Kelpie', 33, 'hoofed', 'saltmere', 'A horse from the sea with weed in its mane. It’ll offer you a lift, and it’s going the wrong way. It likes carrots.', ['quad', { fur: '#2e5a5a', dark: '#1a3a3a', mane: true, ears: 'pointy', tail: 'bushy', big: true, glassy: true, glow: '#7ae8c8', spots: '#4a8a5a' }]],
+  ['glassback', 'Glassback', 30, 'small', 'emberfall', 'A lizard with a back like black glass. Smiths think it’s lucky, and it bites them.', null],
+  ['kelpie', 'Kelpie', 33, 'hoofed', 'saltmere', 'A horse from the sea with weed in its mane. It’ll take a carrot and offer you a lift, and it’s going the wrong way.', ['quad', { fur: '#2e5a5a', dark: '#1a3a3a', mane: true, ears: 'pointy', tail: 'bushy', big: true, glassy: true, glow: '#7ae8c8', spots: '#4a8a5a' }]],
   ['moon_hare', 'Moon hare', 36, 'small', 'hollow', 'A pale hare that glows a little. Children leave carrots out for it, and in the morning the step’s silver.', null],
   ['moonpearl_seal', 'Selkie', 39, 'small', 'saltmere', 'A seal that is sometimes a girl on the rocks combing her hair. She keeps the skin folded beside her and doesn’t like it touched.', ['quad', { fur: '#d8dcf0', short: true, snout: true, snoutCol: '#f0f0ff', glow: '#a8c0f0', glassy: true }]],
   /* Skilled 40-59 */
@@ -230,10 +230,10 @@ D.MYTHS = [
   ['fire_salamander', 'Ember salamander', 48, 'spirit', 'emberfall', 'A lizard made of hot coal that sleeps in the forge. Don’t put it out.', ['newt', { col: '#2a2420', fin: '#ffb04a' }]],
   ['nimbusgrazer', 'Nimbus grazer', 51, 'hoofed', 'skyreach', 'A very large woolly animal that grazes above the clouds. When it lies down it looks like weather.', null],
   ['kirin', 'Kirin', 54, 'hoofed', 'ironpeak', 'A deer with scales and antlers like coral. It can walk across long grass without bending it.', ['quad', { fur: '#e8b040', antlers: '#7ae8c8', mane: true, spots: '#f8e8a0', glow: '#fff0a0', ears: 'pointy', tail: 'bushy' }]],
-  ['cinder_basilisk', 'Basilisk hatchling', 57, 'fierce', 'emberfall', 'Don’t look it in the eye. You’d go stiff for an hour, and people would talk. Wear a hat with a brim.', ['serpent', { col: '#8a5a2a' }]],
+  ['cinder_basilisk', 'Basilisk hatchling', 57, 'fierce', 'emberfall', 'Don’t look it in the eye or you’ll go stiff for an hour. Wear a hat with a brim.', ['serpent', { col: '#8a5a2a' }]],
   /* Expert 60-79 */
   ['firebird', 'Firebird', 60, 'winged', 'emberfall', 'A bird made of red and gold flame. One tail feather will heat a room.', null],
-  ['twilight_unicorn', 'Unicorn', 63, 'hoofed', 'hollow', 'The real thing is muddy and bad-tempered and very good at hiding. It’ll let you put a mithril halter on it, and we don’t know why.', ['deer', { fur: '#8a7aa8', antler: '#f0e8ff' }]],
+  ['twilight_unicorn', 'Unicorn', 63, 'hoofed', 'hollow', 'The real thing is muddy, bad-tempered and very good at hiding. A mithril halter seems to settle it.', ['deer', { fur: '#8a7aa8', antler: '#f0e8ff' }]],
   ['griffin', 'Griffin', 66, 'fierce', 'skyreach', 'An eagle at one end and a lion at the other. They pair for life, so there’ll be another one watching.', null],
   ['phoenix_hen', 'Phoenix chick', 69, 'spirit', 'emberfall', 'A young phoenix that keeps setting itself on fire by accident. It gets better.', ['bird', { plum: '#e8703a', wing: '#ffd04a', beak: '#ffe070', crest: '#ff4a2a' }]],
   ['sphinx_cub', 'Sphinx cub', 72, 'fierce', 'emberfall', 'A lion cub with a face that asks you riddles. It doesn’t know the answers yet, and gets cross.', ['quad', { fur: '#d8b070', mane: true, ears: 'round', tail: 'thin', glow: '#ffe070', plates: '#f0dca0', big: true }]],

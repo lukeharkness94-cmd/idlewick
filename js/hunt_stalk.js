@@ -97,7 +97,7 @@ Q.KIND_EXT.hunt = {
     if (!Q.sim.on && !Q.forecasting) {
       Q.emit('huntresult', res, m);
       if (reveal) { const ln = D.ITEMS[lure].name, who = caught ? m.name.toLowerCase() : named(m);
-        const text = liked ? `The ${who} goes straight for the ${ln.toLowerCase()}. It likes ${ln.toLowerCase()}: about ${Math.round(oddsWith(m, true) * 100)}% a hunt with it.`
+        const text = liked ? `The ${who} goes straight for the ${ln.toLowerCase()}. With it, about ${Math.round(oddsWith(m, true) * 100)}% of your hunts will end in a catch.`
           : `The ${who} ignores the ${ln.toLowerCase()}. Try another lure: the one it likes takes the odds to about ${Math.round(oddsWith(m, true) * 100)}%.`;
         Q.log(text, liked ? 'good' : 'warn');
         Q.notify({ kind: 'info', key: 'lure:' + m.id + ':' + lure, icon: 'paw', col: liked ? '#9be07a' : '#d9a066', title: liked ? `It likes ${ln.toLowerCase()}!` : `Ignored: ${ln.toLowerCase()}`, text, sound: false, ttl: 7000 });
@@ -201,7 +201,7 @@ const lureRow = id => { const m = animal(id), lay = Q.huntLure(id), sel = H().lu
     : `${Math.round(Q.huntCatch(id, lay) * 100)}% catch chance`;
   return `<div class="hunt-lures"><span class="k">Lure</span><div class="hunt-lure-row">${shown.map(btn).join('')}</div>${make}<small class="dim">${[outcome, lay && sel ? 'Stops when this lure runs out' : '', hidden ? `${hidden} more to find in Cooking` : ''].filter(Boolean).join('. ')}</small></div>`; };
 const oddsLine = id => { const lay = Q.huntLure(id), k = lay ? Q.lureKnown(id, lay) : false, o = Q.huntOdds(id);
-  return k === undefined ? `${Math.round(o.other * 100)}% if it ignores the ${esc(D.ITEMS[lay].name.toLowerCase())}, ${Math.round(o.liked * 100)}% if it likes it: this hunt tells you which.` : `${Math.round(Q.huntCatch(id, lay) * 100)}% chance the strike lands; otherwise it slips away and you start tracking again.`; };
+  return k === undefined ? `${Math.round(o.other * 100)}% if it ignores the ${esc(D.ITEMS[lay].name.toLowerCase())}, ${Math.round(o.liked * 100)}% if it likes it: this hunt tells you which.` : `${Math.round(Q.huntCatch(id, lay) * 100)}% chance the strike lands. If it doesn’t, the animal slips away and you start tracking again.`; };
 const groundPage = () => {
   if (UI.huntTier === undefined) UI.huntTier = defaultTier();
   const T = D.HUNT_TIERS[UI.huntTier], L = Q.huntLevel();

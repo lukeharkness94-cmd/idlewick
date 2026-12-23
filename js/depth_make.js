@@ -60,7 +60,7 @@ recipe('cook_trail_lunch', 'cooking', 'Travel meals', 31, { sardine: 1, bread: 1
 recipe('smelt_shared_heat', 'smithing', 'Bars', 40, { ore_iron: 3, ore_coal: 4 },
   { bar_steel: 3 }, 10500, 35, 'smelt', {
     name: 'Shared-heat steel',
-    note: 'Three steel bars use four coal instead of six. The batch spends longer in the forge than three single casts.'
+    note: 'Three steel bars for four coal instead of six. It takes longer than smelting the three one by one.'
   });
 recipe('build_shallow_refit', 'carpentry', 'Boat fittings', 20, { log_birch: 8, bar_bronze: 3, string: 4 },
   { shallow_refit: 1 }, 12000, 110, 'carve', { cross: true, once: true, note: D.ITEMS.shallow_refit.desc });

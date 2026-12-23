@@ -17,15 +17,15 @@ Q.companionContribution = key => {
   lastMoment = now;
   const where = document.querySelector('.scene-pet,.hud-pet,.nowp');
   const lines = {
-    bellows: 'fans the embers, then inspects the extra metal with obvious pride.',
-    school: 'points insistently at a ripple you nearly missed.',
+    bellows: 'fans the embers until there’s a bit of metal left over.',
+    school: 'points at a ripple you nearly missed.',
     fetch: 'returns with a little more than you asked for.',
-    heckle: 'has apparently said something deeply insulting.',
+    heckle: 'says something rude, and the enemy misses a turn.',
     cold: 'steps between you and the worst of the blow.',
-    echo: 'looks very pleased with having done that twice.'
+    echo: 'does the whole thing a second time.'
   };
   if (where) { where.classList.add('muse-pet-moment'); setTimeout(() => where.classList.remove('muse-pet-moment'), 900); }
-  Q.log(`${pet.name} ${lines[trick.key] || 'gives you a satisfied look. A little help goes a long way.'}`, 'good');
+  Q.log(`${pet.name} ${lines[trick.key] || 'lends a hand.'}`, 'good');
 };
 Q.companionActivity = (activity, count) => {
   if (Q.forecasting || !Q.sim?.on || count <= 0) return;

@@ -8,7 +8,7 @@ const gear = (id, name, ic, col, slot, req, b, unique, flavour, val) => { D.ITEM
 const meal = (id, name, col, val, drink) => { D.ITEMS[id] = { id, name, ic: 'bread', col, val, type: 'potion', drink, secret: 1 }; };
 gear('thornweave_vest', 'Thornweave vest', 'body', '#7a9a4a', 'body', { defence: 20 }, { def: 14, rng: 4 }, { key: 'thorns', name: 'Thorns', text: 'Reflects 35% of damage taken' }, 'Bramble stitched into boiled hide. Mind how you put it on.', 900);
 gear('tidewalker_greaves', 'Tidewalker greaves', 'legs', '#5a9ab8', 'legs', { defence: 25 }, { def: 15 }, { key: 'hide', name: 'Thick hide', text: 'Normal attacks: −15% damage taken' }, 'Sharkskin over steel, cut short for wading.', 1600);
-gear('stargazer_hood', 'Stargazer’s hood', 'helm', '#b8a8f0', 'head', { defence: 35 }, { def: 12, mag: 10 }, { key: 'swift', name: 'Gale', text: '+10% attack speed' }, 'Lined with a bit of a fallen star. It’s warm round the ears.', 4200);
+gear('stargazer_hood', 'Stargazer’s hood', 'helm', '#b8a8f0', 'head', { defence: 35 }, { def: 12, mag: 10 }, { key: 'swift', name: 'Gale', text: '+10% attack speed' }, 'Lined with a bit of a fallen star, so it’s warm round the ears.', 4200);
 meal('hunters_feast', 'Hunter’s feast', '#c86a3a', 260, { buff: 'boss', mult: 1.2, mins: 10, name: 'Feast', text: '+20% damage to bosses for 10 minutes' });
 meal('stonebread', 'Stonebread', '#a89a80', 180, { buff: 'guard', mult: .85, mins: 15, name: 'Stonebread', text: '−15% damage taken for 15 minutes' });
 meal('lantern_tea', 'Lantern tea', '#e8c860', 140, { buff: 'slow', mult: .9, mins: 20, name: 'Lantern tea', text: '+10% task speed for 20 minutes' });

@@ -38,7 +38,7 @@ DQ.rareOffers = (town = S().town) => {
     gear,
     mats: (D.TOWN_SPECIALS[town] || []).filter(have).map(id => ({ id, price: Math.max(5, Math.round(D.ITEMS[id].val * 5)) })),
     caches: [{ k: 'fine', name: 'Fine cache', price: DQ.cachePrice(town, false), open: true }, { k: 'grand', name: 'Grand cache', price: DQ.cachePrice(town, true), open: idx(town) >= 2, need: 'Saltmere and beyond' }],
-    tonic: { price: DQ.tonicPrice(town), open: idx(town) >= 1 && (!Number.isFinite(S().tonicBoughtAt) || GT() >= S().tonicBoughtAt + 6*3600000), need: idx(town)<1 ? 'Mossbarrow and beyond' : `Emergency supply returns in ${DQ.fmtTime(Math.max(0,S().tonicBoughtAt+6*3600000-GT()))}` },
+    tonic: { price: DQ.tonicPrice(town), open: idx(town) >= 1 && (!Number.isFinite(S().tonicBoughtAt) || GT() >= S().tonicBoughtAt + 6*3600000), need: idx(town)<1 ? 'Mossbarrow and beyond' : `Back in stock in ${DQ.fmtTime(Math.max(0,S().tonicBoughtAt+6*3600000-GT()))}` },
   };
 };
 DQ.owns = id => DQ.have(id) > 0 || Object.values(S().equip).includes(id);
@@ -80,8 +80,8 @@ UI.rarePage = () => {
     ...DQ.keptOffers().map(o => ({ ...o, key: 'kept:' + o.key, id: o.item, kept: true, text: `${o.giver} left this here for you.`, does: o.text, count: 1 })),
     ...offers.gear.map(g => ({ ...g, key: 'gear:' + g.id, name: D.ITEMS[g.id].name, owned: DQ.rareSold(g.id), text: g.trophy ? 'A replacement boss trophy. Defeat the town boss to unlock it.' : 'Local masterwork, one of each', count: 1 })),
     ...offers.mats.map(m => ({ ...m, key: 'mat:' + m.id, name: D.ITEMS[m.id].name, count: qty })),
-    ...offers.caches.map(c => ({ key: 'cache:' + c.k, name: c.name, price: c.price, locked: !c.open, text: c.open ? 'Contains coins, gems and a chance of local gear. Contents vary.' : 'Sold in ' + c.need, count: 1 })),
-    { key: 'tonic:luck', name: 'Fortune tonic', price: offers.tonic.price, locked: !offers.tonic.open, text: offers.tonic.open ? 'Emergency supply: drop chances ×1.5 for 30 minutes, one purchase per 6 game hours across all towns. Brew Potion of Fortune for sustained supply.' : offers.tonic.need, count: 1 }
+    ...offers.caches.map(c => ({ key: 'cache:' + c.k, name: c.name, price: c.price, locked: !c.open, text: c.open ? 'Coins, gems and sometimes a piece of local gear.' : 'Sold in ' + c.need, count: 1 })),
+    { key: 'tonic:luck', name: 'Fortune tonic', price: offers.tonic.price, locked: !offers.tonic.open, text: offers.tonic.open ? 'Drops are 1.5 times as likely for 30 minutes. You can buy one every 6 game hours, whichever town you’re in. Brew Potion of Fortune if you want more.' : offers.tonic.need, count: 1 }
   ];
   const selected = choices.find(c => c.key === UI.tab.rareChoice) || choices[0];
   const cost = selected.price * selected.count, affordable = S().coins >= cost;
@@ -113,5 +113,5 @@ UI.showCache = r => {
 };
 
 /* the tonic's effect on loot, and a small chip in the top bar for any active effect */
-UI.B.hudbuff = e => { e.classList.toggle('rest', DQ.S.recoveryLeft > 0); if (DQ.S.recoveryLeft > 0) { e.hidden = false; UI.set(e, `Recovering ${DQ.fmtTime(DQ.S.recoveryLeft)}`); e.dataset.tip = 'text:Beaten in a fight. No fighting until you have recovered; other work takes twice as long.'; return; } const L = DQ.buffs(), b = L[0]; e.hidden = !b; if (b) { UI.set(e, `${b.name} ${DQ.fmtTime(b.until - GT())}${L.length > 1 ? ` +${L.length - 1}` : ''}`); e.dataset.tip = 'text:' + L.map(x => `${x.name}: ${x.text || (x.type === 'luck' ? 'rare drops 50% more likely' : x.type === 'slow' ? 'tasks are slower' : 'damage is lower')} (${DQ.fmtTime(x.until - GT())} left)`).join('. '); } };
+UI.B.hudbuff = e => { e.classList.toggle('rest', DQ.S.recoveryLeft > 0); if (DQ.S.recoveryLeft > 0) { e.hidden = false; UI.set(e, `Recovering ${DQ.fmtTime(DQ.S.recoveryLeft)}`); e.dataset.tip = 'text:Beaten in a fight. You can’t fight until you’ve recovered, and other work takes twice as long.'; return; } const L = DQ.buffs(), b = L[0]; e.hidden = !b; if (b) { UI.set(e, `${b.name} ${DQ.fmtTime(b.until - GT())}${L.length > 1 ? ` +${L.length - 1}` : ''}`); e.dataset.tip = 'text:' + L.map(x => `${x.name}: ${x.text || (x.type === 'luck' ? 'rare drops 50% more likely' : x.type === 'slow' ? 'tasks are slower' : 'damage is lower')} (${DQ.fmtTime(x.until - GT())} left)`).join('. '); } };
 })();

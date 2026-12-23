@@ -55,14 +55,14 @@ const ADVENTURES = {
 };
 D.ADVENTURES = ADVENTURES;
 [
-  Q('am_map', 'willowbrook', 'A Map in the Bark', 'Elder Peg', null, 'weathered_map', 'You’ve got the old Bramble Mill on your map, pet. I haven’t been up there since the miller went. We used to go dancing. Would you cut some oak, the door will have gone, and take shrimp for the walk? Then ask Bramble. She knew him better than anyone.',
+  Q('am_map', 'willowbrook', 'A Map in the Bark', 'Elder Peg', null, 'weathered_map', 'You’ve got the old Bramble Mill on your map, pet. I haven’t been up there since the miller went. We used to go dancing. Would you cut some oak, the door will have gone, and take shrimp for the walk? Then ask Bramble, she knew him better than anyone.',
     [{ ev: 'chop', key: 'oak', n: 15, label: 'Chop 15 oak logs for the mill door' }, { ev: 'deliver', key: 'shrimp', n: 8, label: 'Pack 8 cooked shrimp for the road' }], { xp: { woodcutting: 400, cooking: 200 }, coins: 120 }, 'mill', 1),
   Q('am_mill', 'mossbarrow', 'The Bramble Mill', 'Granny Bramble', 'am_map', 'weathered_map', 'The scarecrows are walking round the mill at night, dear. They were only ever meant for pigeons. Could you move them on? I’d like to go up and see it, and Barbara won’t go past them.',
     [{ ev: 'guide', key: 'scarecrow', n: 1, label: 'Study the scarecrow in your field guide' }, { ev: 'kill', key: 'scarecrow', n: 8, label: 'Drive off 8 scarecrows at the mill' }], { xp: { melee: 1000 }, coins: 250 }, 'mill', 2),
   Q('am_box', 'mossbarrow', 'The Miller’s Strongbox', 'Granny Bramble', 'am_mill', 'weathered_map', 'It’s his strongbox and it’s rusted shut. The lid says “For whoever keeps the village fed”. You’ll want bronze to make a key, dear, and he’d say you had to get a harvest in first. He was like that with me about biscuits.',
     [{ ev: 'smelt', key: 'bar_bronze', n: 5, label: 'Smelt 5 bronze bars for a new key' }, { ev: 'harvest', key: '*', n: 5, label: 'Bring in 5 harvests, as the miller would have' }], { xp: { smithing: 600, farming: 400 }, coins: 400, items: { millers_bell: 1 } }, 'mill', 3),
 
-  Q('al_lantern', 'ironpeak', 'A Lantern in the Ore', 'Foreman Dunmore', null, 'rusted_lantern', 'That’s Dad’s stamp on that lantern. He went into the drowned gallery forty winters ago. Forty-one. No, forty. Could you clear the shaft, and get me ten iron bars for the props? Check each prop before you go past it. Then check it again.',
+  Q('al_lantern', 'ironpeak', 'A Lantern in the Ore', 'Foreman Dunmore', null, 'rusted_lantern', 'That’s Dad’s stamp on that lantern. He went into the drowned gallery forty winters ago. Forty-one. No, forty. Could you clear the shaft, and get me ten iron bars for the props? Check each prop before you go past it, and then check it again.',
     [{ ev: 'mine', key: '*', n: 40, label: 'Mine 40 ore to clear the old shaft' }, { ev: 'smelt', key: 'bar_iron', n: 10, label: 'Smelt 10 iron bars for supports' }], { xp: { mining: 2000, smithing: 1200 }, coins: 600 }, 'lantern', 1),
   Q('al_gallery', 'ironpeak', 'The Drowned Gallery', 'Foreman Dunmore', 'al_lantern', 'rusted_lantern', 'It’s flooded to the knee. I measured it. There’s raiders camping at this end, and trolls further on, where it’s up to your waist. I want to know what happened to him. If it’s bad down there, come back and we’ll leave it. I mean that.',
     [{ ev: 'guide', key: 'troll', n: 1, label: 'Study the mountain troll in your field guide' }, { ev: 'kill', key: 'raider', n: 12, label: 'Clear 12 raiders from the gallery' }, { ev: 'kill', key: 'troll', n: 4, label: 'Wake and defeat 4 trolls' }], { xp: { melee: 2500, defence: 2500 }, coins: 1200 }, 'lantern', 2),
@@ -70,7 +70,7 @@ D.ADVENTURES = ADVENTURES;
     [{ ev: 'craft', key: '*', n: 5, label: 'Craft 5 items at the lamplighter’s bench' }, { ev: 'cook', key: '*', n: 15, label: 'Cook 15 meals for the miners' }], { xp: { crafting: 1500, cooking: 1200 }, coins: 1500, items: { lamplighter_lens: 1 } }, 'lantern', 3),
 
   Q('af_star', 'skyreach', 'A Shard of Starlight', 'Brother Aldous', null, 'star_shard', 'A star came down past the Hollow Crown last winter. I saw it! Everyone else was at supper. The bustards have been screaming ever since and the golems won’t let me past to look. If you can calm all of them down, I’d love to see that bit you’ve got.',
-    [{ ev: 'kill', key: 'great_bustard', n: 15, label: 'Hunt 15 great bustards' }, { ev: 'kill', key: 'golem', n: 8, label: 'Quiet 8 cloud golems' }], { xp: { ranged: 6000, magic: 4000 }, coins: 3000 }, 'star', 1),
+    [{ ev: 'kill', key: 'great_bustard', n: 15, label: 'Hunt 15 great bustards' }, { ev: 'kill', key: 'golem', n: 8, label: 'Quiet 8 sky golems' }], { xp: { ranged: 6000, magic: 4000 }, coins: 3000 }, 'star', 1),
   Q('af_fall', 'hollow', 'Where the Star Fell', 'The Last Warden', 'af_star', 'star_shard', 'The star is in the hole. The shades come to it because it is bright, and the horrors come for the shades. I have kept them back on my own for some time. Please could you help? I have made you a cup of tea.',
     [{ ev: 'guide', key: 'shade', n: 1, label: 'Study the shade in your field guide' }, { ev: 'kill', key: 'shade', n: 15, label: 'Drive 15 shades from the crater' }, { ev: 'kill', key: 'horror', n: 6, label: 'Defeat 6 horrors at the rim' }], { xp: { melee: 16000 }, coins: 6000 }, 'star', 2),
   Q('af_home', 'hollow', 'Starlight Returned', 'The Last Warden', 'af_fall', 'star_shard', 'The middle of the star is still glowing, down there. It would like its piece back, I think. If you could make something to hold it, you could take it up to where there are people. I have had it to myself for long enough.',
@@ -116,7 +116,7 @@ const B = (id, town, name, giver, adv, req, blurb, obj, reward, stage, extra) =>
   B('bl_tide', 'saltmere', 'The Bells Below the Tide', 'Harbourmaster Ilsa', 26, 'bl_orrin', '',
     [{ ev: 'boss', key: 'barnacle', n: 1, label: 'Defeat Captain Barnacle and open his hold', before: true }],
     { xp: { melee: 8000, defence: 4000 }, coins: 2500 }, 5),
-  B('bl_ring', 'mossbarrow', 'Ring It Home', 'Granny Bramble', 28, 'bl_tide', 'The bell’s home, dear, and it only took nine people to get it off the cart. I need a harvest in for the garlands, and a new rope and fittings. Duchess has been sitting under it. I think she thinks it’s hers.',
+  B('bl_ring', 'mossbarrow', 'Ring It Home', 'Granny Bramble', 28, 'bl_tide', 'The bell’s home, dear, and it only took nine people to get it off the cart. I need a harvest in for the garlands, and a new rope and fittings. Duchess has been sitting under it and won’t be moved.',
     [{ ev: 'harvest', key: '*', n: 10, label: 'Bring in 10 harvests for the garlands' }, { ev: 'craft', key: '*', n: 5, label: 'Craft 5 items for a new bell rope and fittings' }],
     { xp: { crafting: 2500, farming: 2000 }, coins: 2500 }, 6)
 ].forEach(q => { D.QUESTS.push(q); D.QM[q.id] = q; });
@@ -139,7 +139,7 @@ vary('bl_road', {
 });
 vary('bl_ledger', { thanks: () => '' });
 vary('bl_orrin', {
-  blurb: () => `I came as soon as I heard. Three days, on foot. The goblins Grubnash left behind have signed on as deckhands, and the pirates they work for have our bell. ${said('goblin_satchel', { orrin: 'You found his orders last time. See if they have written any down.', buckle: 'I trust that buckle bought you some decent kit. We are going aboard.' }, '')} ${said('bl_ledger', { ilsa: 'Ilsa has lent us a cutter.', silt: 'Silt’s people have told me where they anchor.' }, 'I know where the ship is.')} I need eight fewer pirates, twenty suppers and the harbour chain mended. In that order.`.replace(/\s+/g, ' ').trim(),
+  blurb: () => `I came as soon as I heard. Three days, on foot. The goblins Grubnash left behind have signed on as deckhands, and the pirates they work for have our bell. ${said('goblin_satchel', { orrin: 'You found his orders last time. See if they have written any down.', buckle: 'I trust that buckle bought you some decent kit. We are going aboard.' }, '')} ${said('bl_ledger', { ilsa: 'Ilsa has lent us a cutter.', silt: 'Silt’s people have told me where they anchor.' }, 'I know where the ship is.')} I need eight fewer pirates, twenty suppers and the harbour chain mended, in that order.`.replace(/\s+/g, ' ').trim(),
   thanks: () => `${said('goblin_satchel', { orrin: 'It is a long way from that satchel at the east farms. ', buckle: 'I see the kit held up. ' }, '')}The pirates have talked. The bells are in Captain Barnacle’s hold, all of them. He has been asked for them politely, by me.`
 });
 vary('bl_tide', {
@@ -229,9 +229,9 @@ Object.assign(D.PROJECTS, {
   star: { town: 'willowbrook', relic: 'star_heart', name: 'Raise the Star-heart above the well', cost: { star_heart: 1, coins: 2000 }, reward: 'XP +3% in every skill.', story: 'The Star-heart is over the well. People have started sitting out there in the evenings.', fx: { xpAll: .03 } }
 });
 Object.assign(D.PROJECT_VOICES, {
-  bell: ['Elder Peg', 'That’s him, that is, dear. That’s what dinner time sounded like.'],
+  bell: ['Elder Peg', 'That’s him, that is, pet. That’s what dinner time sounded like.'],
   lamps: ['Foreman Dunmore', 'I checked it four times. It’s straight. He’d have wanted it an inch to the left.'],
-  star: ['Brother Aldous', 'I came all the way down from Highstairs to see it! It took two days. It’s lovely.']
+  star: ['Brother Aldous', 'I came all the way down from Highstairs to see it! Two days, and I’d packed one lunch.']
 });
 /* a relic project only appears once you hold its artefact (or have already displayed it) */
 const forTown0 = DQ.projectsForTown;
@@ -250,7 +250,7 @@ DQ.makeDiscovery = (id, o = {}) => {
   if (away) (DQ.awayFinds = DQ.awayFinds || []).push(id);
   else if (!DQ.forecasting) {
     DQ.sfx('discover');
-    DQ.notify({ kind: 'unlock', key: 'feature:discovery-' + id, icon: 'star', col: '#bfe8ff', title: `Discovery: ${d.name}`, text: d.quest ? 'It could lead somewhere.' : d.choices ? 'Somebody needs your help.' : 'A bit of local history.', action: { label: 'Read it', fn: () => UI.openDiscovery(id) }, sound: false, burst: true, ttl: 14000 });
+    DQ.notify({ kind: 'unlock', key: 'feature:discovery-' + id, icon: 'star', col: '#bfe8ff', title: `Discovery: ${d.name}`, text: d.quest ? 'It could lead somewhere.' : d.choices ? 'You have a choice to make.' : 'A bit of local history.', action: { label: 'Read it', fn: () => UI.openDiscovery(id) }, sound: false, burst: true, ttl: 14000 });
   }
   DQ.emit('discovery', id); DQ.emit('quests');
   return true;
@@ -303,7 +303,7 @@ UI.discoveriesPanel = () => {
   const advs = Object.entries(ADVENTURES).map(([k, a]) => { const qs = D.QUESTS.filter(q => q.adventure === k), done = qs.filter(q => DQ.questState(q) === 'done').length; return { k, a, qs, done, started: qs.some(q => S().q[q.id]) || DQ.discovered(qs[0].secret) }; }).filter(x => x.started);
   return `<section class="panel discoveries"><div class="phead"><div><h2>Discoveries</h2></div><small>${found.length} of ${total()} found</small></div>
     ${found.length ? `<div class="disc-list">${found.map(id => { const d = D.DISCOVERIES[id]; return `<button class="disc-card" data-do="discovery" data-a="${id}"><span class="disc-ic">${DQ.ico('star')}</span><span><b>${esc(d.name)}</b><small>${esc(D.TOWN[d.place].name)}${disc()[id].away ? ', found while you were away' : ''}</small></span></button>`; }).join('')}</div>` : UI.emptyState('map', 'Most of the map is still blank.', 'Rare finds turn up while you gather and fight around the valley.')}
-    ${left ? `<p class="hint">${left} more ${left === 1 ? 'secret waits' : 'secrets wait'} somewhere out there.</p>` : '<p class="ok">Every secret found.</p>'}
+    ${left ? `<p class="hint">${left} more ${left === 1 ? 'secret' : 'secrets'} to find.</p>` : '<p class="ok">Every secret found.</p>'}
     ${advs.length ? `<h3>Adventures</h3><div class="adv-list">${advs.map(x => `<div class="adv-row"><b>${esc(x.a.name)}</b><span class="bar"><i style="width:${Math.round(x.done / x.a.stages * 100)}%"></i></span><small>${x.done} / ${x.a.stages} chapters</small></div>`).join('')}</div>` : ''}</section>`;
 };
 /* discoveries can happen before Exploration unlocks, so its locked page lists them too */

@@ -93,7 +93,7 @@ Q.regionalChallengeStep = () => {
   const q = challengeQuest(m);
   if (q && Q.questState(q) === 'new') return { title: `Accept “${q.name}”`, detail: `${q.giver} has a job on the way to ${b.boss.short || b.name}: ${m.name}. It pays ${Q.fmt(q.reward.coins || 0)} coins.`, action: 'qstart', a: q.id };
   if (q && Q.questState(q) === 'active') { const i = q.obj.findIndex((o, k) => Q.objProg(q, S().q[q.id], k) < o.n), o = q.obj[i];
-    if (o && o.ev === 'guide') return { title: o.label, detail: `Read ${m.name}'s field-guide entry before the fight.`, action: 'guide', a: m.id }; }
+    if (o && o.ev === 'guide') return { title: o.label, detail: `Read ${m.name}’s field-guide entry before the fight.`, action: 'guide', a: m.id }; }
   if (!forecastOk(m.id)) return null;
   return { title: `Challenge ${m.mini.short || m.name}`, detail: `A challenge on the way to ${b.boss.short || b.name}. First win: ${D.ITEMS[m.mini.first] ? D.ITEMS[m.mini.first].name : 'a reward'}.`, action: 'journeytask', a: 'fight', b: m.id };
 };

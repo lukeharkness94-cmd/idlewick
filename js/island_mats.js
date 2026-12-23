@@ -8,10 +8,10 @@
 (() => {
 const Q = window.DQ, D = Q.data;
 D.ISLAND_MATS = [
-  { id: 'storm_glass', name: 'Storm glass', voyage: 'storm_spire', col: '#9ad0ff', ic: 'gem', val: 180, desc: 'Sand that was struck by lightning and melted into a tube. It hums.' },
+  { id: 'storm_glass', name: 'Storm glass', voyage: 'storm_spire', col: '#9ad0ff', ic: 'gem', val: 180, desc: 'A tube of sand melted by lightning. It hums when the wind’s up.' },
   { id: 'cloud_silk', name: 'Cloud silk', voyage: 'cloud_shoal', col: '#e8eef8', ic: 'cloth', val: 220, desc: 'Combed off the shoal at dawn and wound on a stick. You can’t feel it in your hand.' },
-  { id: 'crown_coral', name: 'Crown coral', voyage: 'sunken_crown', col: '#e0584a', ic: 'gem', val: 320, desc: 'Coral that grew over the gilding in the drowned palace. There’s still gold in it.' },
-  { id: 'edge_pearl', name: 'Edge pearl', voyage: 'worlds_edge', col: '#3a4a8a', ic: 'gem', val: 480, desc: 'A dark pearl with one point of light in it. The light moves about.' }
+  { id: 'crown_coral', name: 'Crown coral', voyage: 'sunken_crown', col: '#e0584a', ic: 'gem', val: 320, desc: 'Coral that grew over the gilding in the drowned palace, with flecks of gold still in it.' },
+  { id: 'edge_pearl', name: 'Edge pearl', voyage: 'worlds_edge', col: '#3a4a8a', ic: 'gem', val: 480, desc: 'A dark pearl with one point of light in it that moves about.' }
 ];
 D.ISLAND_MAT_DROP = { chance: .4, n: [1, 2] };
 for (const m of D.ISLAND_MATS) {

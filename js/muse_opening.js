@@ -55,7 +55,7 @@ Q.openingChoiceRequired = () => !S().q.first_steps && !routes[S().choices?.openi
 Q.acceptLabel = id => id === 'first_steps' && S() && Q.openingChoiceRequired() ? 'Choose your first job' : 'Accept quest';
 /* the first fork (owner, 7 Dec 2026: "could use more width on the page and it be more obvious why it's a choice"): two
    cards side by side, one line saying it is one or the other, and each card's own Accept quest */
-UI.DO.openingchoice = () => Q.modal({ wide: true, title:'Where can you help first?', body:`<p class="muse-fork-lead">Peg has a winch to replace and Mabel has fourteen people to feed. <b>Pick one to start.</b> You keep something from each.</p><div class="muse-choices muse-fork">${Object.entries(routes).map(([id,r]) => `<div class="muse-choice" data-route="${id}">${Q.folkPortrait(r.giver,64)}<b class="mc-name">${r.name}</b><span class="mc-text">${r.text}</span>${Q.forkRewardHtml ? Q.forkRewardHtml(id) : ''}<span class="mc-foot">${Q.skillUnlocked && Q.skillUnlocked('cooking') ? '' : '<small>Teaches basic Cooking</small>'}<button class="btn primary" data-do="openingpick" data-a="${id}" aria-label="Accept quest: ${Q.esc ? Q.esc(r.name) : r.name}">Accept quest</button></span></div>`).join('<span class="muse-or" aria-hidden="true">or</span>')}</div>` });
+UI.DO.openingchoice = () => Q.modal({ wide: true, title:'Where can you help first?', body:`<p class="muse-fork-lead">Peg has a winch to replace and Mabel has fourteen people to feed. <b>Pick one to start.</b> You keep something either way.</p><div class="muse-choices muse-fork">${Object.entries(routes).map(([id,r]) => `<div class="muse-choice" data-route="${id}">${Q.folkPortrait(r.giver,64)}<b class="mc-name">${r.name}</b><span class="mc-text">${r.text}</span>${Q.forkRewardHtml ? Q.forkRewardHtml(id) : ''}<span class="mc-foot">${Q.skillUnlocked && Q.skillUnlocked('cooking') ? '' : '<small>Teaches basic Cooking</small>'}<button class="btn primary" data-do="openingpick" data-a="${id}" aria-label="Accept quest: ${Q.esc ? Q.esc(r.name) : r.name}">Accept quest</button></span></div>`).join('<span class="muse-or" aria-hidden="true">or</span>')}</div>` });
 const start = Q.startQuest;
 Q.startQuest = id => {
   if (id === 'first_steps' && !S().q[id] && !routes[S().choices?.openingPriority]) {
@@ -126,7 +126,7 @@ Q.claimQuest = (id, ...args) => {
       const given = S().projectGiven[route.project] ||= {};
       given[route.item] = Math.min(D.PROJECTS[route.project].cost[route.item], (given[route.item] || 0) + route.n);
     }
-    Q.journal?.('quest', `${route.giver} put your contribution to work. ${D.PROJECTS[route.project].name} has begun.`, 'house');
+    Q.journal?.('quest', `${route.giver} has used what you brought. “${D.PROJECTS[route.project].name}” has begun.`, 'house');
     if (!Q.save()) { Q.S = before; Q.xpAliases?.(Q.S); Q.fxDirty(); Q.toast('Your quest reward could not be saved. Please try claiming it again.', true); }
     Q.emit('project');
   }

@@ -40,7 +40,7 @@ const body = tab => {
   if (tab === 'orders') { const os = orderSkills().filter(sk => !Q.depthOrderStyle(sk));
     const has = os.filter(sk => Q.depthOrderInfo(sk)), none = os.filter(sk => !has.includes(sk));
     return os.length ? `<p class="nb-lede">People you’ve met want things you make and gather, one order a skill at a time.</p><div class="nb-list">${has.sort((a, b) => ready(b) - ready(a)).map(orderCard).join('')}</div>${none.length ? `<p class="nb-none">No order yet for ${none.map(sk => esc(D.SK[sk].name)).join(', ')}. They come as you meet people and open new work.</p>` : ''}`
-      : UI.emptyState('board', 'Nobody wants anything. Suspicious.', 'Orders open at level 70 of a gathering or making skill.'); }
+      : UI.emptyState('board', 'Nothing on the board but pins.', 'Orders open at level 70 of a gathering or making skill.'); }
   if (tab === 'wanted') { const st = orderSkills().filter(sk => Q.depthOrderStyle(sk)), w = UI.wantedStrip ? UI.wantedStrip() : '', cs = champs();
     const out = section('Rook’s warrant', w) + section('Bounties', st.length ? `<div class="nb-list">${st.map(orderCard).join('')}</div>` : '') + section('Champions', cs.length ? `<div class="nb-list">${cs.map(champCard).join('')}</div>` : '');
     return out || UI.emptyState('board', 'No posters up yet.', 'Warrants come at Combat 5; bounties at Melee, Ranged or Magic 60; a champion after 25 wins against its kind.'); }

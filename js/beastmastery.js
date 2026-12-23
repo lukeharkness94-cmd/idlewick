@@ -81,7 +81,7 @@ const event=(kind,id,text,now=Date.now())=>{if(Q.forecasting)return;const p=ensu
 Q.beastGain=(id,xp)=>{if(Q.forecasting||!Number.isFinite(xp)||xp<=0||!S().pets.owned[id])return 0;const p=ensure(),o=p.owned[id],before=Q.petLevel(id),was=o.evolved;
  const gain=Math.min(xp,Math.max(0,D.BOND_XP[MAX-1]-o.bondXp));o.bondXp+=gain;const after=Q.petLevel(id);
  if(Q.sim.on){const b=Q.sim.beasts||(Q.sim.beasts={});b[id]=b[id]||{xp:0,from:before,to:before};b[id].xp+=gain;b[id].to=after;}
- if(after>before){event('level',id,`${D.PET[id].name} grew from bond ${before} to ${after}.`);for(let lv=before+1;lv<=after;lv++)if(D.BOND_MILESTONES.includes(lv))event('milestone',id,`${D.PET[id].name}: bond ${lv} deepened your shared strength.`);}
+ if(after>before){event('level',id,`${D.PET[id].name} grew from bond ${before} to ${after}.`);for(let lv=before+1;lv<=after;lv++)if(D.BOND_MILESTONES.includes(lv))event('milestone',id,`${D.PET[id].name} reached bond ${lv}, and its bonus grew.`);}
  if(after===MAX&&!was){o.evolved=true;event('evolution',id,`${D.PET[id].name} evolved into ${Q.beastSpec(id).evolution}.`);}
  if(after!==before)Q.fxDirty();return gain;
 };
@@ -126,7 +126,7 @@ Q.KIND_EXT.train={...train0,check:id=>String(id).startsWith('lure:')?train0.chec
 const resume0=Q.resumeAfterLoad;
 Q.resumeAfterLoad=()=>{ensure();if(S().act?.kind==='train'&&!String(S().act.id).startsWith('lure:'))S().act=null;if(S().queue)S().queue=S().queue.filter(a=>a.kind!=='train'||String(a.id).startsWith('lure:'));return resume0();};
 const set0=Q.setPet;Q.setPet=id=>{if(id&&(!D.PET[id]||!S().pets.owned[id]))return;set0(id);if(Q.fight){Q.fight.beastClock=0;Q.fight.beastId=id;}if(UI.view==='beastmastery')UI.render(false);};
-for(const [id,p]of Object.entries(D.BEAST_SPECIES))D.PET[id].text=`+${p.base*100}% ${({crit:'critical-hit chance',coin:'coin find',xpAll:'XP gain',boss:'boss damage'})[p.passive]}; bond milestones add up to 3 percentage points.`;
+for(const [id,p]of Object.entries(D.BEAST_SPECIES))D.PET[id].text=`+${p.base*100}% ${({crit:'critical-hit chance',coin:'coin find',xpAll:'XP gain',boss:'boss damage'})[p.passive]}, and up to 3% more as your bond grows.`;
 const abilities0=Q.creatureAbilities;
 Q.creatureAbilities=id=>D.BOND_MILESTONES.map(lv=>({lv,name:lv===10?'Evolution':'Deepening bond',text:lv===10?`${Q.beastSpec(id)?.evolution}, its bonus grows`:'Its bonus grows.',open:Q.petLevel(id)>=lv}));
 const petSprite0=Q.petSprite;

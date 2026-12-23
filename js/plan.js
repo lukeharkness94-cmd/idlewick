@@ -53,7 +53,7 @@ DQ.matchup = m => {
   if (m.id === 'hollowking') out.push(['info', 'His weakness changes with each phase, so bring more than one kind of weapon.']);
   else if (wr.weak.includes(dt)) out.push(['good', `Your ${D.DTYPES[dt].name.toLowerCase()} damage hits its weakness (${pctUp(DQ.typeMult(m, 'weak'))}).`]);
   else if (wr.resist.includes(dt)) out.push(['bad', `It resists your ${D.DTYPES[dt].name.toLowerCase()} damage (you deal ${Math.round(DQ.typeMult(m, 'resist') * 100)}%).`]);
-  else out.push(['info', `Your ${D.DTYPES[dt].name.toLowerCase()} damage is neutral against it.`]);
+  else out.push(['info', `It takes your ${D.DTYPES[dt].name.toLowerCase()} damage as normal.`]);
   if (m.boss) {
     const mech = D.BOSSMECH[m.id] && D.BOSSMECH[m.id].mech, st = DQ.weaponStyle();
     const A = id => (S().abilities || []).includes(id);
@@ -288,7 +288,7 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.lastFoe && !DQ.forecasting)
 /* ---------- Away events: things that happened while you were gone, each with a choice ---------- */
 const tIdx = () => D.TOWN[S().town].idx;
 const EVENTS = {
-  trader: { w: 3, ok: ctx => ctx.topItem, make: ctx => { const it = D.ITEMS[ctx.topItem], n = Math.max(1, Math.floor(DQ.have(ctx.topItem) / 2)); return { item: ctx.topItem, n, title: 'A travelling trader', ic: 'shop', col: '#f3d58a', text: `A trader offers ${fmt(Math.round(it.val * 1.5 * n))} coins for ${fmt(n)} ${it.name.toLowerCase()} (1.5× value).`, opts: [['sell', 'Sell', 'Take the offer'], ['haggle', 'Haggle', '50/50: 2.2x, or they walk away'], ['no', 'Decline', 'Keep everything']] }; } },
+  trader: { w: 3, ok: ctx => ctx.topItem, make: ctx => { const it = D.ITEMS[ctx.topItem], n = Math.max(1, Math.floor(DQ.have(ctx.topItem) / 2)); return { item: ctx.topItem, n, title: 'A travelling trader', ic: 'shop', col: '#f3d58a', text: `A trader offers ${fmt(Math.round(it.val * 1.5 * n))} coins for ${fmt(n)} ${it.name.toLowerCase()} (1.5× value).`, opts: [['sell', 'Sell', 'Take the offer'], ['haggle', 'Haggle', '50/50: 2.2× value, or they walk away'], ['no', 'Decline', 'Keep everything']] }; } },
   chest: { w: 3, ok: () => true, make: () => { const cost = Math.round(80 * Math.pow(tIdx() + 1, 1.6)); return { cost, title: 'A locked chest', ic: 'pouch', col: '#ffb84a', text: 'You’ve dug up an old iron-bound chest. It might have a trap in it.', opts: [...(DQ.thiefLvl() >= 25 ? [['pick', `Pick the lock`, `Thieving: ${Math.round(DQ.pickChance() * 100)}% safe open, coins and a gem`]] : []), ['force', 'Force it open', '65%: coins and a gem. 35%: a trap stings you'], ['smith', `Pay a locksmith (${fmt(cost)})`, 'Safe: a gem and some coins'], ['no', 'Leave it', '']] }; } },
   injury: { w: 4, ok: ctx => ctx.pushed || ctx.died, make: () => { const cost = 60 * (tIdx() + 1); return { cost, title: 'A nasty injury', ic: 'heart', col: '#e2574c', text: 'You twisted something while you were away. It’ll slow you down until somebody looks at it.', opts: [['rest', 'Rest it off', 'Free: tasks 30% slower for 15 minutes'], ['heal', `Pay a healer (${fmt(cost)})`, 'No penalty'], ['tough', 'Tough it out', 'Free: 20% less damage dealt for 20 minutes']] }; } },
   raise: { w: 2, ok: () => S().workers.length > 0, make: () => { const w = pick(S().workers); return { wid: w.id, title: `${w.name} wants a raise`, ic: 'users', col: '#8fc7ff', text: `${w.name} has been working hard and asks for 30% more pay.`, opts: [['yes', 'Agree', '+30% wage, works 10% faster for good'], ['no', 'Refuse', 'Works 25% slower for 30 minutes while sulking']] }; } },
@@ -307,10 +307,10 @@ Object.assign(EVENTS,{
   {id:'soft',label:'Try the soft ones',sub:'Take 2 bread home',items:{bread:2},result:'“Soft enough for Brannoc, that is, he’s only got the four teeth.” Mabel gives you two for the road and puts the rest by for him.'},later],inWillowbrook),
  gate_letter:moment('A letter at the gate','book',()=>`A letter has arrived for someone in ${D.TOWN[S().town].name}. It’s addressed to “the house with the difficult door”. The courier has been up and down the lane twice.`,[
   {id:'ask',label:'Ask up and down the lane',sub:'Receive 15 coins',coins:15,result:'Three people say theirs is the difficult door, and one of them demonstrates. The fourth knows the handwriting. The courier pays you and sits down.'},
-  {id:'wait',label:'Wait with the courier',sub:'A short conversation; no reward',result:'The owner comes out looking for the letter. The door’s fine. It’s the dog behind it that’s difficult.'},later]),
+  {id:'wait',label:'Wait with the courier',sub:'No reward, nothing spent',result:'The owner comes out looking for the letter. The door opens easily enough, but there’s a large dog behind it.'},later]),
  weather:moment('Reading the clouds','map','A shepherd points at the hills. “Rain by supper.” A fisher points at the sea. “Not a drop.” They both look at you.',[
   {id:'shelter',label:'Help get the covers on',sub:'Receive 3 logs',items:{log_normal:3},result:'You help tie the covers down and the shepherd gives you three logs. It rains for about a minute. The fisher says that doesn’t count.'},
-  {id:'watch',label:'Stay and watch the sky',sub:'A quiet moment; nothing spent',result:'It rains on one side of the hill and not on the other. They both go home pleased.'},later]),
+  {id:'watch',label:'Stay and watch the sky',sub:'No reward, nothing spent',result:'It rains on one side of the hill and not on the other. They both go home pleased.'},later]),
  mending:moment('Hettie’s stubborn knot','crafting','Hettie has a knot in a basket handle. “I can put it right, dear, or I can make it look as if I meant it. Which would you?”',[
   {id:'mend',label:'Help her put it right',sub:'15 base Crafting XP',xp:{crafting:15},result:'You pick the knot loose while Hettie threads the new cord through. “There. You’d never know, and I shan’t say who it was.”'},
   {id:'decorate',label:'Leave it and make it look meant',sub:'Receive 2 string',items:{string:2},result:'Hettie works the knot into a small flower. “I shall charge extra for that.” She gives you two lengths of the spare cord.'},later],()=>inWillowbrook()&&DQ.skillUnlocked('crafting')),
@@ -318,32 +318,32 @@ Object.assign(EVENTS,{
   {id:'untangle',label:'Work it loose',sub:'15 base Fishing XP',xp:{fishing:15},result:'You ease the hook out a loop at a time. It takes ten minutes. The fisher gets the line back and the bird doesn’t get up.'},
   {id:'cut',label:'Cut the line and pick up the ends',sub:'Receive 1 string',items:{string:1},result:'The fisher lets you keep the line you’ve saved. You take the hook out too, so there’s nothing sharp by the nest.'},later],()=>DQ.skillUnlocked('fishing')),
  fallen_bough:moment('After the wind','woodcutting','A big branch has come down across the path. One end’s good timber. The other end’s hollow and full of beetles, asleep.',[
-  {id:'timber',label:'Saw off the good end',sub:'Receive 4 logs',items:{log_normal:4},result:'You stack the good wood and roll the hollow end off the path, slowly. You get four logs for it.'},
+  {id:'timber',label:'Saw off the good end',sub:'Receive 4 logs',items:{log_normal:4},result:'You take four logs off the good end and roll the hollow end off the path, slowly.'},
   {id:'habitat',label:'Make a sheltered woodpile',sub:'15 base Woodcutting XP',xp:{woodcutting:15},result:'You drag it under the hedge in one piece. The beetles don’t wake up.'},later],()=>DQ.skillUnlocked('woodcutting')),
  stone_sample:moment('A stone worth a second look','mining','An apprentice holds out a heavy stone. “Is this ore, or do I put it back in the wall?” There are copper flecks along one edge.',[
   {id:'split',label:'Split it',sub:'Receive 3 copper ore',items:{ore_copper:3},result:'It splits along the seam and there’s copper right through it. You keep three good pieces, and the apprentice goes to look at the rest of the wall.'},
   {id:'teach',label:'Show them what to look for',sub:'15 base Mining XP',xp:{mining:15},result:'You turn it in the light until the flecks show. “Oh,” says the apprentice. “I’ve been looking at the muddy side.”'},later],()=>DQ.skillUnlocked('mining')),
  forge_lesson:moment('The apprentice’s first hinge','smithing','An apprentice at the forge has made a hinge. It bends very well, and so does the pin. The smith’s back in ten minutes.',[
   {id:'reshape',label:'Help straighten the pin',sub:'15 base Smithing XP',xp:{smithing:15},result:'More heat and lighter blows. The hinge opens, the pin stays straight, and you’re both looking at the ceiling when the smith comes in.'},
-  {id:'supply',label:'Offer a bronze bar',sub:'Spend 1 bronze bar; receive 20 coins',cost:{bar_bronze:1},coins:20,result:'The new metal makes a much better pin. The apprentice pays you twenty coins and says you have to come and see the door.'},later],()=>DQ.skillUnlocked('smithing')),
+  {id:'supply',label:'Offer a bronze bar',sub:'Give 1 bronze bar, get 20 coins',cost:{bar_bronze:1},coins:20,result:'The new metal makes a much better pin. The apprentice pays you twenty coins and says you have to come and see the door.'},later],()=>DQ.skillUnlocked('smithing')),
  garden_exchange:moment('A neighbour’s planting plan','farming','A neighbour drew up a planting plan and then planted all of it one row to the left. “It’s still right,” they say. “It’s just over there.”',[
   {id:'seeds',label:'Help label the rows',sub:'Receive 4 potato seeds',items:{seed_potato:4},result:'You label what’s actually there. They give you four spare seed potatoes and say they’ll do next year’s in pencil.'},
   {id:'study',label:'Look at which row’s doing best',sub:'15 base Farming XP',xp:{farming:15},result:'It’s the crooked one. You work out that it’s the shade, and nobody moves anything.'},later],()=>DQ.skillUnlocked('farming')),
  field_sketch:moment('Tracks beside the path','hunting','Small tracks cross the path, go round a berry bush and stop at some much bigger ones.',[
   {id:'follow',label:'Follow the small ones back',sub:'15 base Hunting XP',xp:{hunting:15},result:'They double back through a gap under the hedge. The big one had only come for the berries.'},
-  {id:'watch',label:'Watch from a distance',sub:'A wildlife sighting; no capture',result:'A whiskery face comes out from under the hedge, has a good look round and takes the last berry. You leave the gap as it is.'},later],()=>DQ.skillUnlocked('hunting')),
+  {id:'watch',label:'Watch from a distance',sub:'No reward, nothing spent',result:'A whiskery face comes out from under the hedge, has a good look round and takes the last berry. You leave the gap as it is.'},later],()=>DQ.skillUnlocked('hunting')),
  map_margin:moment('The map’s blank corner','exploration','A mapmaker has a bit of paper left in one corner. “It’s either the old footbridge or the view from the hill. I can’t get both on unless I draw on the table.”',[
   {id:'bridge',label:'Tell them about the footbridge',sub:'15 base Exploration XP',xp:{exploration:15},result:'You work out between you where the path meets the stream. It does fit, once a very large drawing of a duck has been moved.'},
   {id:'view',label:'Tell them about the view',sub:'15 base Exploration XP',xp:{exploration:15},result:'You list what you can see from the top. The mapmaker writes it down the margin, and adds “take a coat”.'},later],()=>DQ.skillUnlocked('exploration')),
  reading_room:moment('An argument in the margin','research','Two readers have fallen out over an old workshop note. It says “leave it until morning”. One of them thinks it’s about the glue.',[
   {id:'test',label:'Look at the other notes',sub:'15 base Scholarship XP',xp:{research:15},result:'It says the same next to three different mixtures, so it probably is about the glue. Underneath, in newer ink, somebody has put “and go home”.'},
-  {id:'listen',label:'Hear both sides',sub:'A conversation; nothing spent',result:'They both explain it to you at once. Then it turns out neither of them has turned the page. You leave them reading.'},later],()=>DQ.skillUnlocked('research')),
+  {id:'listen',label:'Hear both sides',sub:'No reward, nothing spent',result:'They both explain it to you at once. Then it turns out neither of them has turned the page. You leave them reading.'},later],()=>DQ.skillUnlocked('research')),
  familiar_face:moment('A quiet minute at the gate','users',()=>`Someone visiting ${D.TOWN[S().town].name} asks what’s worth seeing. “Not rocks. Everybody sends me to look at rocks.”`,[
-  {id:'people',label:'Tell them who to visit',sub:'A conversation; no reward',result:'They want names, then directions, and then what time Mabel does supper. You point them at the village.'},
+  {id:'people',label:'Tell them who to visit',sub:'No reward, nothing spent',result:'They want names, then directions, and then what time Mabel does supper. You point them at the village.'},
   {id:'landscape',label:'Tell them where to walk',sub:'Receive 2 bread for the road',items:{bread:2},result:'They tell you about a hill at home that’s better than any of yours, and give you two rolls out of their bag. “For when you go and see it.”'},later]),
  village_music:moment('A tune with a missing ending','sound','A musician has forgotten how a tune ends. A child keeps offering a louder ending. They’d like you to settle it.',[
-  {id:'gentle',label:'Suggest a quiet finish',sub:'A short story; nothing spent',result:'It ends quietly, and the child is quiet as well, for a second. “Again,” they say. “But then we do mine.”'},
-  {id:'loud',label:'Let the child lead',sub:'A short story; nothing spent',result:'It has stamping in it, and a saucepan. By the third go there are nine people in the road.'},later])
+  {id:'gentle',label:'Suggest a quiet finish',sub:'No reward, nothing spent',result:'It ends quietly, and the child is quiet as well, for a second. “Again,” they say. “But then we do mine.”'},
+  {id:'loud',label:'Let the child lead',sub:'No reward, nothing spent',result:'It has stamping in it, and a saucepan. By the third go there are nine people in the road.'},later])
 });
 DQ.awayEventDefinitions=EVENTS;
 
@@ -395,7 +395,7 @@ DQ.resolveEvent = (id, opt) => {
   }
   DQ.toast = toast0; L.splice(i, 1);
   DQ.log(`${e.title}: ${msg}`, bad ? 'bad' : 'good'); DQ.journal?.('event',`${e.title}: ${msg}`,e.ic);
-  if(!DQ.save()){DQ.S=rollback;DQ.xpAliases?.(DQ.S);DQ.fxDirty();DQ.toast('Could not save that choice. Nothing was spent; please try again.',true);return false;}
+  if(!DQ.save()){DQ.S=rollback;DQ.xpAliases?.(DQ.S);DQ.fxDirty();DQ.toast('That couldn’t be saved, so nothing was spent. Please try again.',true);return false;}
   DQ.sfx(bad ? 'hurt' : 'coin');
   const after = snap(), items = {};
   for (const k of new Set([...Object.keys(before.items), ...Object.keys(after.items)])) { const d = (after.items[k] || 0) - (before.items[k] || 0); if (d && D.ITEMS[k]) items[k] = d; }

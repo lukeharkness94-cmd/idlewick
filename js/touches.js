@@ -62,7 +62,7 @@ DQ.on('bossTell', (m, next) => { const foe = document.getElementById('av-foe'); 
 DQ.titleNod = q => {
   const t = DQ.heroTitle && DQ.heroTitle(); if (!t || !q || !q.giver) return '';
   const nods = S().nods = S().nods || {}; if (nods[q.giver]) return ''; nods[q.giver] = t;
-  return `${q.giver} looks again at you. “${t}? Word travels.” `;
+  return `${q.giver} looks at you again. “${t}, is it? I’d heard.” `;
 };
 
 /* ---------- 10. a note left on the door ---------- */
@@ -70,7 +70,7 @@ const NOTES = {
   willowbrook: [['Mabel', 'Saved you a pie, it’s on the sill, eat it tonight. Don’t tell Orrin, he’s had his.'], ['Elder Peg', 'The well’s running lovely today, pet. I thought you’d want to know.'], ['Sergeant Orrin', 'Goblins sighted: none. I do not like it. Call in when convenient.']],
   mossbarrow: [['Granny Bramble', 'Double yolks three days running, dear. It might not be you.'], ['Granny Bramble', 'You left mud on my step, dear, so I’ve done your boots.']],
   saltmere: [['Harbourmaster Ilsa', '12.40, gull took my sandwich. Not for the log. I thought you’d laugh.'], ['Harbourmaster Ilsa', 'Tide times are pinned by your door. Spring tide Thursday. Move your boots.']],
-  ironpeak: [['Captain Hrod', 'Snow on the pass, light wind. There is a scarf in the gatehouse for you. It is the grey one.'], ['Foreman Dunmore', 'There’s copper on the lower level. I’ve kept you a bucket. It’s a full one.']],
+  ironpeak: [['Captain Hrod', 'Snow on the pass, light wind. There is a scarf in the gatehouse for you. It is the grey one.'], ['Foreman Dunmore', 'There’s copper on the lower level, and I’ve kept you a bucket. Nearly a full one.']],
   gloomfen: [['Nan Poole', 'A quiet night, love. Everybody stayed where they were.']],
   emberfall: [['Dob the smith', 'The forge is warm if you want to dry your socks. Don’t put them where I put mine.']],
   skyreach: [['Abbot Tull', 'The chimes went by themselves at dawn. Did you hear them, all that way off?']],

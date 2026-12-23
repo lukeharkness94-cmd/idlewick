@@ -15,21 +15,21 @@ const enterShop=()=>UI.view==='shop'?UI.render(false):Q.go('shop');
 const toolSkills=new Set(D.TOOLS.map(t=>t[1])),skills=D.SKILLS.filter(s=>!toolSkills.has(s.id));
 // Workshop ranks improve learning; their equipment must explain that benefit, not imply faster timers.
 const workshopPurpose={
- cooking:['Practice cookware','A marked ladle and an even flame. You learn more from each meal.'],
+ cooking:['Practice cookware','A ladle with marks on, and a flame that stays the same height.'],
  smithing:['Smithing patterns','The right shapes are cut into the side, so you can hold yours up against them.'],
- crafting:['Pattern bench','Marked rulers and a good square. You learn more from each piece.'],
+ crafting:['Pattern bench','Marked rulers, and a good square to check the corners with.'],
  magic:['Spell study stand','It keeps your hands steady, so you can see what each spell does.'],
- hunting:['Track study kit','Casts of forty different feet, with names on. You learn more from every hunt.'],
- beastmastery:['Handling pen','A quiet pen with a gate that shuts. You learn more from each beast.'],
- exploration:['Survey kit','Good instruments, properly set. You learn more from each survey.'],
- research:['Study desk','Room for the books and the notes at the same time. You learn more from each study.'],
- herbalism:['Herbal study bench','Everything’s in a jar with a label on. You learn more from each brew.'],
- enchanting:['Enchanting bench','A clamp that doesn’t slip. You learn more from each piece.'],
- carpentry:['Joinery templates','Templates to check your cuts against. You learn more from each job.'],
+ hunting:['Track study kit','Casts of forty different feet, with names on.'],
+ beastmastery:['Handling pen','A quiet pen with a gate that shuts, so neither of you has to hurry.'],
+ exploration:['Survey kit','Good instruments, properly set, so you only measure things once.'],
+ research:['Study desk','Room for the books and the notes at the same time.'],
+ herbalism:['Herbal study bench','Everything’s in a jar with a label on, and the label’s right.'],
+ enchanting:['Enchanting bench','A clamp that doesn’t slip, so you’ve a hand free for notes.'],
+ carpentry:['Joinery templates','Templates to check your cuts against before you glue anything.'],
  athletics:['Lap slate','A chalk slate and a sand glass by the gate, so you know which laps were slow.'],
- sailing:['Navigation table','Proper charts, and something to measure them with. You learn more from each voyage.'],
- melee:['Melee dummy','There are marks painted where you should be hitting. You learn more from each fight.'],
- ranged:['Archery targets','A clear mark to aim at. You learn more from each shot.'],
+ sailing:['Navigation table','Proper charts, and something to measure them with.'],
+ melee:['Melee dummy','There are marks painted where you should be hitting.'],
+ ranged:['Archery targets','Painted rings, so you can see how far off you were.'],
  defence:['Guard dummy','It’s painted where each blow comes from, so you know where to put your shield.'],
  hitpoints:['Conditioning frame','Something to lift, with somebody to count.']
 };
@@ -77,14 +77,14 @@ const shop=UI.V.shop;
 UI.V.shop=()=>{
  const sk=UI.skillCommissionSelected;
  /* Buy back uses the same header as every shelf, so the category row and shelf actions keep their places (27 Nov 2026 audit) */
- if(UI.shopTab==='recovery')return `${UI.shopHeader?UI.shopHeader():`<section class="panel shop-upgrade-header"><h2>Shop</h2>${UI.shopTabs('recovery')}</section>`}<section class="panel recovery-shelf"><p>Recover rare equipment you previously found and no longer own. Each replacement costs four times its base value.</p><div class="illustrated-choices">${Q.recoveryOffers().map(id=>`<article class="illustrated-card">${Q.itemIco(D.ITEMS[id])}<b>${esc(D.ITEMS[id].name)}</b><button class="btn" data-do="recoverloot" data-a="${id}" ${S().coins<D.ITEMS[id].val*4?'disabled':''}>Recover for ${D.ITEMS[id].val*4} coins</button></article>`).join('')||'<p>You haven’t lost any rare equipment. Things you’re wearing or have in the bank are safe.</p>'}</div></section>`;
+ if(UI.shopTab==='recovery')return `${UI.shopHeader?UI.shopHeader():`<section class="panel shop-upgrade-header"><h2>Shop</h2>${UI.shopTabs('recovery')}</section>`}<section class="panel recovery-shelf"><p>Rare gear you once found and no longer have. Buying a piece back costs four times its value.</p><div class="illustrated-choices">${Q.recoveryOffers().map(id=>`<article class="illustrated-card">${Q.itemIco(D.ITEMS[id])}<b>${esc(D.ITEMS[id].name)}</b><button class="btn" data-do="recoverloot" data-a="${id}" ${S().coins<D.ITEMS[id].val*4?'disabled':''}>Recover for ${D.ITEMS[id].val*4} coins</button></article>`).join('')||'<p>You haven’t lost any rare equipment. Things you’re wearing or have in the bank are safe.</p>'}</div></section>`;
  if(sk&&UI.shopCategory==='tools'&&UI.shopTab==='buy'){
   const owned=S().skillUpgrades?.[sk]||0,selected=UI.skillCommissionRank&&UI.skillCommissionRank>owned?UI.skillCommissionRank:Math.min(3,owned+1),st=Q.skillCommission(sk,selected),label=D.SKILL_COMMISSIONS[sk].name,raw=shop(),t=document.createElement('template');t.innerHTML=raw;
   /* the shared "Available only" switch hides ranks whose level (or skill) you haven't reached; acquired ranks stay */
   const ranks=[1,2,3].filter(r=>r>owned),open=r=>Q.skillCommission(sk,r).ready,shown=ranks.filter(r=>!UI.shopHideLocked()||open(r));
   const availToggle=n=>n?UI.hideLockedToggle():'';
   const requirements=`<div class="commission-prerequisites"><span class="${Q.lvl(sk)>=st.need?'ok':'bad'}">${UI.activityIcon(sk)}<span>${esc(D.SK[sk].name)}</span><b>${Q.lvl(sk)} / ${st.need}</b></span>${st.previous?`<span class="${owned>=st.previous?'ok':'bad'}" data-tip="text:${esc(label)} ${st.previous} must be acquired first">${UI.activityIcon(sk)}<span>${esc(label)} ${st.previous}</span><b>${owned>=st.previous?1:0} / 1</b></span>`:''}</div>`;
-  const work=t.content.querySelector('.visual-shop'),nav=work?.querySelector('.shop-skill-browser')?.outerHTML||'';if(work)work.outerHTML=`<div class="visual-shop"><section class="panel shop-stock">${nav}<h2>${esc(D.SK[sk].name)} upgrades</h2>${availToggle(ranks.length||owned)}<div class="illustrated-choices commission-ranks">${shown.map(r=>{const c=Q.skillCommission(sk,r);return `<button type="button" class="illustrated-card ${r===selected?'selected':''} ${c.ready?'can-buy':''}" data-do="commissionrank" data-a="${sk}" data-b="${r}" aria-pressed="${r===selected}">${UI.activityIcon(sk)}<b>${esc(label)} ${r}</b><small>+${r*3}% ${esc(D.SK[sk].name)} XP</small><small class="choice-state ${c.ready?'ok':''}">${c.ready?'Ready to buy':r>owned+1?'Needs '+esc(label)+' '+(r-1):Q.lvl(sk)<c.need?'Level '+c.need:'Needs coins or materials'}</small></button>`;}).join('')||(ranks.length?UI.emptyState('shelf','A shelf, dusted and waiting.','You can’t buy anything here yet. Turn off Only what I can buy to see the rest.','sm'):UI.emptyState('shelf','Every hook’s empty. You’ve got the lot.','You have bought every rank here.','sm'))}</div></section><section class="panel shop-task"><div class="shop-detail-body"><h2>${esc(label)} ${selected}</h2><p>+${selected*3}% ${esc(D.SK[sk].name)} XP</p><p class="upgrade-purpose">${esc(D.SKILL_COMMISSIONS[sk].purpose)}</p><h3 class="commission-requirements-title">Requirements</h3>${requirements}${commissionLocks(sk)}${selected<=owned?'<p class="ok">Acquired</p>':UI.shopUpgradeCost(st.cost)}</div><div class="shop-detail-actions"><span></span><button class="btn primary" data-do="buycommission" data-a="${sk}" ${st.ready?'':'disabled'}>${selected<=owned?'Acquired':'Upgrade '+esc(label)+' '+selected}</button></div></section></div>`;return t.innerHTML;
+  const work=t.content.querySelector('.visual-shop'),nav=work?.querySelector('.shop-skill-browser')?.outerHTML||'';if(work)work.outerHTML=`<div class="visual-shop"><section class="panel shop-stock">${nav}<h2>${esc(D.SK[sk].name)} upgrades</h2>${availToggle(ranks.length||owned)}<div class="illustrated-choices commission-ranks">${shown.map(r=>{const c=Q.skillCommission(sk,r);return `<button type="button" class="illustrated-card ${r===selected?'selected':''} ${c.ready?'can-buy':''}" data-do="commissionrank" data-a="${sk}" data-b="${r}" aria-pressed="${r===selected}">${UI.activityIcon(sk)}<b>${esc(label)} ${r}</b><small>+${r*3}% ${esc(D.SK[sk].name)} XP</small><small class="choice-state ${c.ready?'ok':''}">${c.ready?'Ready to buy':r>owned+1?'Needs '+esc(label)+' '+(r-1):Q.lvl(sk)<c.need?'Level '+c.need:'Needs coins or materials'}</small></button>`;}).join('')||(ranks.length?UI.emptyState('shelf','It’s all hidden at the moment.','You can’t buy any of it yet. Turn off Only what I can buy to see it.','sm'):UI.emptyState('shelf','Every hook’s empty.','You’ve bought every rank here.','sm'))}</div></section><section class="panel shop-task"><div class="shop-detail-body"><h2>${esc(label)} ${selected}</h2><p>+${selected*3}% ${esc(D.SK[sk].name)} XP</p><p class="upgrade-purpose">${esc(D.SKILL_COMMISSIONS[sk].purpose)}</p><h3 class="commission-requirements-title">Requirements</h3>${requirements}${commissionLocks(sk)}${selected<=owned?'<p class="ok">Acquired</p>':UI.shopUpgradeCost(st.cost)}</div><div class="shop-detail-actions"><span></span><button class="btn primary" data-do="buycommission" data-a="${sk}" ${st.ready?'':'disabled'}>${selected<=owned?'Acquired':'Upgrade '+esc(label)+' '+selected}</button></div></section></div>`;return t.innerHTML;
  }
  return shop();
 };

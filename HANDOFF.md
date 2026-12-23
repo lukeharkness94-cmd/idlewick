@@ -103,6 +103,10 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 23 Dec (wording, second pass): the owner asked for the humanizer guide over every line. About 15,500 strings read, about 570
+  changed in 97 files: short last sentences, repeated joke shapes, help pages that read like documentation. Facts fixed on
+  the way (Wanted pieces read "Good for Good for...", a bow does not need arrows, Hettie's town). docs/voices.md rule 3 has the
+  habit to watch.
 - 23 Dec (programme step 3, evidence): no balance changed. `scripts/sim-late-economy.cjs` plays two heroes past hour 400,
   `scripts/sim-skill-hours.cjs` gives hours to 30, 60 and 99, and `scripts/play-first-hour.cjs` now does what a person does
   where Home's button leads nowhere and logs each time. Findings: docs/evidence-2026-12.md. In short: rent is 8% of late

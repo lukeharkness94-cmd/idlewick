@@ -38,7 +38,7 @@ const NOTES = {
   tide_thief: ['Comes in at low tide, takes what the fishers have left on the sand and goes before the water turns.', 'Every fisher in Saltmere has lost a bucket to one. They come back on the next tide, rinsed.'],
   drowned_sailor: ['A sailor who went down with his ship and walked home. He’s still owed two months’ pay.', 'They still keep the ship’s watches. If you ring four bells after dark they’ll line up on the beach and hold out a bowl.'],
   pirate_bosun: ['Runs the deck with a cutlass and a very loud voice.', 'You can hear a bosun’s whistle three coves away. So can every gull on the coast, and it gets difficult to see.'],
-  sea_hag: ['A witch out of the sea with weed in her hair. Her curses come in with the tide.', 'She’ll ask your name, very politely. People in Saltmere say they’re called Gerald. She has forty Geralds now and none of them work.'],
+  sea_hag: ['A witch out of the sea with weed in her hair. Her curses come in with the tide.', 'She’ll ask your name, very politely. People in Saltmere say they’re called Norman. She has forty Normans now and none of them work.'],
   reef_serpent: ['A long green serpent that winds round the reefs and bites through rope.', 'Its scales look like coins under the water. The dive crews go down in pairs so that one can say “that’s a snake”.'],
   kobold: ['A small miner with a lamp on its helmet. It doesn’t like company in its tunnel.', 'They sing while they dig. The song has forty verses and the dwarves come badly out of all of them.'],
   ice_wight: ['A cold shape in the pass that drifts towards anything warm.', 'It can’t cross a lit hearth. Hearthkeeper Brunn’s family has kept the one at Cold Edge going for two hundred years, and somebody always stays in with it at weddings.'],
@@ -47,14 +47,14 @@ const NOTES = {
   bog_hag: ['She lives in a hut on stilts and sells cures. She fights with a staff, and she’s had a lot of practice.', 'You get one wish for one favour, and the favour is always fetching something out of deep water. So far it’s been a ring, a boot and her sister.'],
   fen_ghoul: ['A thin pale thing that drags itself out of the reeds at dusk and chews on bones.', 'They can’t stand a lantern. Every house in Mucklefen hangs three on the porch and lends the fourth to next door.'],
   ash_cultist: ['Wears a grey hood and worships the volcano. The staff is real.', 'They go up at sunrise and sing to it. The song is “please don’t”, with a harmony part.'],
-  magma_golem: ['Rock and lava in the shape of a person. It drips, and the drips catch fire.', 'A smith called Hob kept one instead of a forge for a week. It was excellent until it went for a walk. He lives by the river now.'],
+  magma_golem: ['Rock and lava in the shape of a person. It drips, and the drips catch fire.', 'A smith called Wat kept one instead of a forge for a week. It was excellent until it went for a walk, so now he lives by the river.'],
   ember_wraith: ['A flame that drifts about with a face in it, looking for something to burn.', 'You get one when somebody puts a forge out in a temper. Smeltham’s smiths have to say goodnight to theirs.'],
   harpy: ['Half bird. Swoops down on travellers for anything shiny and shouts while she does it.', 'It’s spoons, mostly. There’s a nest on the north cliff with four hundred, all facing the same way.'],
   sky_pirate: ['Comes down on a kite with a cutlass and robs airships. Very good boots.', 'They bury their treasure in clouds and draw a map. The weather warden finds a lot of gold on the bowling green.'],
   storm_elemental: ['A thundercloud that walks. It hits like lightning.', 'The weather wardens go up and reason with them, in rubber boots. It’s rained on every one of those meetings.'],
   cloud_giant: ['A giant who lives in the clouds and uses the mountains to step on.', 'They play catch with boulders. When somebody drops one, Highstairs has a bell for it, and you get about nine seconds.'],
   void_stalker: ['Something shaped like a spider that waits on the ceiling of the causeway for footsteps.', 'The Last Warden sings when he goes under there. He says it doesn’t like his voice, and that most people don’t.'],
-  hollow_wight: ['One of the Hollow King’s court, cold and still wearing the crown. It gives orders to anybody who comes past.', 'They get up at midnight and dress for dinner. Nobody has told them about the kitchen.'],
+  hollow_wight: ['One of the Hollow King’s court, cold and still wearing the crown. It gives orders to anybody who comes past.', 'They get up at midnight and dress for dinner, then sit at the table until it gets light.'],
 };
 if (D.LORE) for (const [id, [note, legend]] of Object.entries(NOTES)) if (D.MON[id] && !D.LORE[id]) D.LORE[id] = { note, legend };
 

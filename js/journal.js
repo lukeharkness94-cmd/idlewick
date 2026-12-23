@@ -49,7 +49,7 @@ DQ.travel = id => { const first = !(S().towns[id] && S().towns[id].visited); con
 DQ.on('welcome', (sum, gap) => {
   const items = Object.entries(sum.items || {}).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id, n]) => `${fmt(n)} ${D.ITEMS[id] ? D.ITEMS[id].name.toLowerCase() : id}`);
   const lv = (sum.levels || []).length, bits = [sum.label ? sum.label.toLowerCase() : '', items.join(' and '), lv ? `${lv} level-up${lv > 1 ? 's' : ''}` : '', sum.kills ? `${fmt(sum.kills)} defeated` : ''].filter(Boolean);
-  if (gap >= 30 * 60000) DQ.journal('rest', `Away for ${DQ.fmtTime(gap)}.${bits.length ? ` Meanwhile: ${bits.join(', ')}.` : ' The hearth kept warm.'}`, 'moon');
+  if (gap >= 30 * 60000) DQ.journal('rest', `Away for ${DQ.fmtTime(gap)}.${bits.length ? ` Meanwhile: ${bits.join(', ')}.` : ''}`, 'moon');
 });
 
 /* ---------- older saves: one opening entry with the story so far ---------- */
@@ -71,7 +71,7 @@ UI.V.journal = () => {
   const art = e => e.kind === 'skill' && D.SK[e.icon] ? DQ.artImage('skill', e.icon, 32, 'jr-art', '') : D.ITEMS[e.icon] ? DQ.itemIco(D.ITEMS[e.icon]) : ico(e.icon || 'star');
   return `<section class="panel journal"><div class="phead"><h2>Adventure journal</h2><span class="btnrow"><small>${fmt(J.length)} entr${J.length === 1 ? 'y' : 'ies'}</small><button class="btn sm" data-do="copystory">Copy my story</button></span></div>
     ${groups.length ? groups.map(g => `<div class="jr-day"><div class="jr-date">Day ${g.d}</div><ol class="jr-list">${g.e.map(e => `<li class="jr-${e.kind}"><span class="jr-ic">${art(e)}</span><span><p>${esc(e.text)}</p><small>${esc(D.TOWN[e.town] ? D.TOWN[e.town].name : '')}${e.away ? ', while away' : ''}, ${new Date(e.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></span></li>`).join('')}</ol></div>`).join('')
-      : UI.emptyState('inkpot', 'A clean page. The ink is getting impatient.', 'Your first quest, your first boss and every discovery will be written here.')}
+      : UI.emptyState('inkpot', 'A clean page and a full inkpot.', 'Your quests, bosses and discoveries are written down here.')}
     ${J.length > shown.length ? `<button class="btn sm" data-do="journalmore">Show older entries</button>` : ''}</section>`;
 };
 UI.DO.journalmore = () => { UI.journalShown += 60; UI.render(false); };

@@ -11,8 +11,8 @@
 (() => {
 const D = window.DQ.data;
 const TIERS = [
-  { id: 'voidsteel', name: 'Voidsteel', col: '#5a3f8a', equip: 75, P: 84, ore: 'ore_voidstone', from: 'astral', bow: 'bow_elder', staff: 'staff_elder', arrow: 'arrow_astral', lvl: 75, rng: 88, mag: 86, str: 68, runes: 25, xp: 600, val: 2.5, flavour: 'Astral steel quenched in voidstone. It drinks the light around its edge.' },
-  { id: 'starmetal', name: 'Starmetal', col: '#f2e6b0', equip: 90, P: 104, ore: 'ore_nullite', from: 'voidsteel', bow: 'voidsteel_bow', staff: 'voidsteel_staff', arrow: 'arrow_voidsteel', lvl: 90, rng: 106, mag: 104, str: 82, runes: 50, xp: 1400, val: 6, flavour: 'Voidsteel set with nullite until it remembers being a star.' }
+  { id: 'voidsteel', name: 'Voidsteel', col: '#5a3f8a', equip: 75, P: 84, ore: 'ore_voidstone', from: 'astral', bow: 'bow_elder', staff: 'staff_elder', arrow: 'arrow_astral', lvl: 75, rng: 88, mag: 86, str: 68, runes: 25, xp: 600, val: 2.5, flavour: 'Astral steel quenched in voidstone. It stays dark, even by the forge.' },
+  { id: 'starmetal', name: 'Starmetal', col: '#f2e6b0', equip: 90, P: 104, ore: 'ore_nullite', from: 'voidsteel', bow: 'voidsteel_bow', staff: 'voidsteel_staff', arrow: 'arrow_voidsteel', lvl: 90, rng: 106, mag: 104, str: 82, runes: 50, xp: 1400, val: 6, flavour: 'Voidsteel set with nullite, and bright enough to read by.' }
 ];
 /* the same piece table as data.js PIECES: slot, key, label, ore, value factor */
 const PIECES = [['weapon', 'dagger', 'dagger', 1, .6], ['weapon', 'sword', 'sword', 2, .8], ['weapon', 'hammer', 'warhammer', 3, 1.1], ['head', 'helm', 'full helm', 2, .5], ['shield', 'shield', 'kiteshield', 3, .8], ['legs', 'legs', 'platelegs', 3, 1], ['body', 'body', 'platebody', 5, 1.4]];

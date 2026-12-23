@@ -12,7 +12,7 @@ if (!Q.setPet2 || D.QM.room_for_one_more) return;
 const LVL = Q.SECOND_SLOT_LVL || 75, ID = 'room_for_one_more';
 const q = { id: ID, town: 'mossbarrow', name: 'Room for One More', giver: 'Granny Bramble', adv: 1, req: null, spoken: true, beastSlot: true, rtype: 'plain',
   blurb: 'You’ve one at your heel, dear, and all the rest of them lined up along the fence looking at it. You could manage two. I’ve had four at once, but there was a gate. Pick another one and take it along.',
-  thanks: 'There, two of them, and nobody’s sulking. Whatever the new one’s good at, you’ll be good at as well. Swap it over at the ranch when you like. Peter’s asked, but I’ve said he’s needed here.',
+  thanks: 'There, two of them, and nobody’s sulking. Whatever the new one’s good at, you’ll be good at as well. Swap it over at the ranch when you like, but you can’t have Peter, I need him for the brambles.',
   obj: [{ ev: 'pet2', key: 'second', n: 1, label: 'Take a second companion along', guildPage: 'beastmastery' }],
   reward: { xp: { beastmastery: 100000 }, coins: 2500 } };
 D.QUESTS.push(q); D.QM[ID] = q;

@@ -318,7 +318,7 @@ const tick = { raf: 0, last: 0, start() { if (!this.raf) { this.last = performan
 
 /* ---------- Settings → Display → Town life ---------- */
 Q.townLifeSettings = () => { const s = S().settings, clock = s.townTime !== 'day', wet = s.townWeather !== false;
-  return `<div class="settings-field"><h3>Time of day in town</h3><div class="btnrow wrap"><button class="btn ${clock ? 'on' : ''}" data-do="townclock" data-a="clock" aria-pressed="${clock}">Follow my clock</button><button class="btn ${clock ? '' : 'on'}" data-do="townclock" data-a="day" aria-pressed="${!clock}">Always daytime</button></div><small class="dim">Dawn, dusk and night with lit windows, from your device's clock.</small></div>
+  return `<div class="settings-field"><h3>Time of day in town</h3><div class="btnrow wrap"><button class="btn ${clock ? 'on' : ''}" data-do="townclock" data-a="clock" aria-pressed="${clock}">Follow my clock</button><button class="btn ${clock ? '' : 'on'}" data-do="townclock" data-a="day" aria-pressed="${!clock}">Always daytime</button></div><small class="dim">Dawn, dusk and night with lit windows, from your device’s clock.</small></div>
   <button class="tog ${wet ? 'on' : ''}" data-do="townweather" role="switch" aria-checked="${wet}"><span class="sw"></span><span><b>Weather</b><small>Rain, snow and sea mist come and go in each town.</small></span></button>`; };
 UI.DO.townclock = v => { if (!['clock', 'day'].includes(v)) return; S().settings.townTime = v; Q.save && Q.save(); UI.render(false); for (const L of layers) paint(L, 0); };
 UI.DO.townweather = () => { const s = S().settings; s.townWeather = s.townWeather === false; Q.save && Q.save(); UI.render(false); };

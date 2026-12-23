@@ -16,15 +16,15 @@ D.TRIALS = {
   melee: { name: 'Duelling circuit', verb: 'Duel', done: 'Circuit', weapon: 'a melee weapon', how: 'Twelve exchanges with blunted steel. Land more touches than the other duellist.',
     warm: 'Practise at the training yard or win fights with a melee weapon.',
     ranks: [R('The yard hand', 'Sweeps the yard and then fights in it. You can see everything coming.'), R('The gate sergeant', 'Has stood on the same gate for twenty years and doesn’t move much.'), R('The harbour champion', 'Learned on the deck of a ship. Leans.'),
-      R('The mountain duellist', 'Bows once and doesn’t say anything. Very quick.'), R('The old master', 'Hasn’t lost for thirty years. She’ll shake your hand first.')] },
+      R('The mountain duellist', 'Bows once without a word, and is very quick.'), R('The old master', 'Hasn’t lost for thirty years. She’ll shake your hand first.')] },
   ranged: { name: 'Shooting match', verb: 'Shoot', done: 'Match', weapon: 'a ranged weapon', how: 'Twelve shots at the mark. Seven in the gold wins the round.',
     warm: 'Practise at the archery range or win fights with a ranged weapon.',
-    ranks: [R('Fifty paces', 'A straw boss at fifty paces. The pie stall’s on the left.'), R('The swinging ring', 'A hoop on a rope. Shoot at where it’s going.'), R('A hundred paces', 'It’s a long way. You’ve time to lower the bow before it lands.'),
+    ranks: [R('Fifty paces', 'A straw boss at fifty paces. The pie stall’s on the left.'), R('The swinging ring', 'A hoop on a rope. Shoot at where it’s going.'), R('A hundred paces', 'It’s far enough that you’ve time to lower the bow before it lands.'),
       R('The crosswind', 'On the cliff top. Leave your hat with somebody.'), R('The falling leaf', 'Somebody shakes the tree, and you get one leaf an arrow.')] },
   magic: { name: 'Examination', verb: 'Sit the paper', done: 'Paper', weapon: null, how: 'Twelve workings in front of the examiners. Seven clean ones pass the paper.',
     warm: 'Cast alchemy, or win fights with a staff, a wand or a spell ready.',
     ranks: [R('First paper: a steady flame', 'Light the candle. The examiner sits just behind it.'), R('Second paper: wards', 'Keep the rain off a sheet of paper. They make it rain indoors.'), R('Third paper: bindings', 'Tie a knot in something that isn’t there, and then untie it.'),
-      R('Fourth paper: the old tongue', 'Say the long form out loud, with all of the vowels.'), R('The viva', 'Three archmages and one chair. They stand.')] }
+      R('Fourth paper: the old tongue', 'Say the long form out loud, with all of the vowels.'), R('The viva', 'Three archmages, and only you get a chair.')] }
 };
 /* the abilities the ladders teach: ranks 2 and 4 */
 const TA = (id, name, ic, skill, rank, style, text) => ({ id, name, ic, skill, lvl: D.TRIAL.levels[rank - 1], style, text, trial: [skill, rank],
@@ -90,7 +90,7 @@ Q.trialGo = (sk, rank, roll) => { if (Q.trialWhy(sk, rank)) return null; const z
 /* ---------- the page ---------- */
 let sel = {};
 const pips = (row, cls) => `<span class="tr-pips ${cls}" aria-hidden="true">${row.map(h => `<i class="${h ? 'hit' : ''}"></i>`).join('')}</span>`;
-const LINES = { melee: { win: 'You bow, and so do they, and they say it was closer than last time.', lose: 'They’re very nice about it and show you what you did with your feet.', draw: 'Level on touches. The circuit doesn’t do draws, so the rank stays with them.' },
+const LINES = { melee: { win: 'You bow, and so do they, and they ask you to show them that last one again.', lose: 'They’re very nice about it and show you what you did with your feet.', draw: 'Level on touches. The circuit doesn’t do draws, so the rank stays with them.' },
   ranged: { win: 'Somebody at the pie stall claps.', lose: 'The straw boss needs a new hat, but it’s still up.' }, magic: { win: 'The examiners write something down and nod.', lose: 'One of the examiners puts out a small fire on their sleeve and moves you to the next question.' } };
 const resultSheet = r => { const t = D.TRIALS[r.sk], rk = t.ranks[r.rank - 1], n = D.TRIAL.tries, draw = r.sk === 'melee' && r.a === r.b;
   const tally = r.sk === 'melee' ? `${r.a} touches to ${r.b}` : `${r.a} of ${n}${r.sk === 'ranged' ? ' in the gold' : ' clean'}`;

@@ -87,7 +87,7 @@ D.WORLD_EVENTS = [
   /* a lost traveller settles: as a worker who asks no wage, or with a stall that keeps the town's prices down */
   { id: 'traveller', title: 'A lost traveller', ic: 'map', col: '#8fc7ff', auto: ev => kept().stalls[ev.town] ? 'point' : 'stall', ok: () => true,
     make: () => { const skill = pick((D.HIRE && D.HIRE.skills) || ['woodcutting']), name = pick(D.HIRE_NAMES || ['Ada']);
-      return { name, skill, text: `${name} has the wrong map, no supper and a trade (${D.SK[skill].name.toLowerCase()}) and asks if this is the road to anywhere. You could tell them it’s the road to here.` }; },
+      return { name, skill, text: `${name} is lost, with the wrong map and no supper, and asks where this road goes. They have a trade (${D.SK[skill].name.toLowerCase()}), if you could use one.` }; },
     choices: ev => [{ id: 'worker', label: `Take ${ev.name} on`, sub: `A ${D.SK[ev.skill].name} worker who asks no wage, needs a free bed`, can: () => S().workers.length < DQ.workerSlots(), why: 'No free worker bed',
         run: e => { const lvl = Math.max(5, Math.min(40, Math.floor(Math.max(DQ.lvl(e.skill), 5) * .6))); S().workers.push({ id: Date.now() + 'tv', name: e.name, skill: e.skill, xp: D.XPF[lvl], trait: 'Steady', wage: 0, task: null, t: 0, owed: 0, unpaid: false, made: {}, settler: true });
           const rec = DQ.recipeFromEvent && DQ.recipeFromEvent('traveller'); if (rec) DQ.learnRecipe(rec); DQ.museumCurio && DQ.museumCurio('traveller');
@@ -110,7 +110,7 @@ D.WORLD_EVENTS = [
   /* a raid: hold the town and one restored building is reinforced for good; the watch can always see it off */
   { id: 'raid', title: 'Something is coming', ic: 'attack', col: '#e0564f', auto: 'watch', ok: () => restored().length > 0 && !!topCreature() && !quiet(),
     make: () => { const kind = topCreature().name.toLowerCase(), m = foe('ev_raider', `Rampaging ${kind}`, 2.2, 1.2), open = restored().map(([id]) => id).filter(id => !DQ.fortified(id) && D.PROJECTS[id] && D.PROJECTS[id].fx), /* only a building whose bonus the reinforcement can raise (the well and inn keep theirs elsewhere) */ site = open.length ? pick(open) : null;
-      return { mon: m.id, site, text: `A ${kind}, bigger than it has any right to be, is heading for ${D.TOWN[S().town].name}. The watch has a bell and has started ringing it.` }; },
+      return { mon: m.id, site, text: `A ${kind}, a good deal bigger than usual, is heading for ${D.TOWN[S().town].name}. The watch has a bell and has started ringing it.` }; },
     choices: ev => [{ id: 'fight', fight: true, label: 'Defend the town', can: ready, why: readyWhy(), sub: `Lv ${D.MON[ev.mon].cl}${ev.site ? `, win: ${short(ev.site)} reinforced for good (its bonus +50%)` : ''}`, run: e => ({ fight: e.mon, start: 'You grab your gear and head for the gate.',
         won: () => { const c = scale(120, e.town); DQ.addCoins(c); DQ.museumCurio && DQ.museumCurio('raid'); if (e.site && S().projects[e.site]) { kept().fort[e.site] = townOf(e.town); delete (S().damaged || {})[e.site]; DQ.fxDirty && DQ.fxDirty(); return `You drove it off. They reinforced ${short(e.site)} in your honour, and paid ${fmt(c)} coins.`; } return `You drove it off. The town paid ${fmt(c)} coins.`; },
         lost: () => { const h = DQ.damageBuildings(rnd(1, 2), e.town); return h.length ? `It got past you. ${h.map(short).join(' and ')} ${h.length > 1 ? 'are' : 'is'} damaged; repairs are cheap.` : 'It got past you and didn’t find anything worth breaking.'; } }) },

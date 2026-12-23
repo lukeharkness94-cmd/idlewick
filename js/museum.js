@@ -24,12 +24,12 @@ D.WINGS = [
 ];
 /* things that only an event or a secret can add (js/world_events.js, js/secret_recipes.js) */
 D.CURIOS = [
-  { id: 'star', name: 'A fallen star', ic: 'gem', text: 'Still warm. It hums if you hold it to your ear.' },
+  { id: 'star', name: 'A fallen star', ic: 'gem', text: 'Still warm, and a lot heavier than it looks.' },
   { id: 'traveller', name: 'A stranger’s map', ic: 'map', text: 'Most of the coast is on the wrong side. They’ve signed it, with thanks.' },
   { id: 'bandits', name: 'The toll board', ic: 'sword', text: 'There’s a different toll on each side.' },
   { id: 'raid', name: 'A bent gate bar', ic: 'attack', text: 'It held. Mostly.' },
   { id: 'merchant', name: 'The mule’s bell', ic: 'shop', text: 'The mule has a new one.' },
-  { id: 'festival', name: 'Festival ribbon', ic: 'star', text: 'Everybody danced. Even the smith.' },
+  { id: 'festival', name: 'Festival ribbon', ic: 'star', text: 'Everybody danced, the smith included.' },
   { id: 'recipes', name: 'A cook’s secret', ic: 'book', text: 'The first recipe that nobody sold you.' },
 ];
 /* the Hall of Creatures' wish: the creature's most likely drop that is a material, never coins, a container, gear or a

@@ -116,7 +116,7 @@ UI.V.enchanting=()=>{const names=UI.statNames||{},plan=DQ.enchantPlan(),best=pla
    body=`<p>${esc(pick.e.text)}</p>${pick.st==='locked'?`<p class="locked-why">${ico('lock')} ${esc(pick.why)}</p>`:pick.st==='done'?'':`<div class="recipe-ingredients">${UI.needTile('rune',5,{live:true})}${UI.needTile('gem_sapphire',1,{live:true})}</div>`}`;}
   else{const o=pick.o;
    btn=`<button class="btn primary task-primary" data-do="refitenchant" data-a="${o.from}" data-b="${id}" ${DQ.canAfford(o.cost)?'':'disabled'}>${DQ.canAfford(o.cost)?`Refit +${o.rank}`:'Missing items'}</button>`;
-   body=`<p data-tip="text:The source loses its enchantment, including all spare copies of that same item.">Moves ${esc(D.ITEMS[o.from].name)}'s +${o.rank} to this piece. The ${esc(D.ITEMS[o.from].name.toLowerCase())} loses it.</p><div class="recipe-ingredients">${Object.entries(o.cost).map(([k,n])=>UI.needTile(k,n,{live:true})).join('')}</div>`;}
+   body=`<p data-tip="text:Every copy you own of the old one loses its enchantment too.">Moves ${esc(D.ITEMS[o.from].name)}’s +${o.rank} to this piece. The ${esc(D.ITEMS[o.from].name.toLowerCase())} loses it.</p><div class="recipe-ingredients">${Object.entries(o.cost).map(([k,n])=>UI.needTile(k,n,{live:true})).join('')}</div>`;}
   detail=`<section class="panel activity-stage ench-stage"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="lr-portrait" aria-hidden="true">${bigArt(id)}</div><h2>${esc(D.ITEMS[id].name)}</h2></div></div><div class="activity-detail"><div class="task-summary"><h3 class="enchant-operation">${esc(pick.name)}</h3>${body}</div><div class="activity-actions">${btn}</div></div></div></section>`;}
  return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-enchant">${nav}${detail}${cards}</div><section data-reference="true" class="panel reference-panel" id="enchanting-progress"><h3>Skill progress</h3>${hero('enchanting')}</section>`;};
 Object.assign(UI.DO,{enchantitem:a=>{UI.tab.enchantItem=a;UI.tab.enchantChoice=null;DQ.sfx&&DQ.sfx('tab');UI.render(false);},enchantpick:a=>{UI.tab.enchantChoice=a;DQ.sfx&&DQ.sfx('tab');UI.render(false);}});
@@ -130,7 +130,7 @@ const herbGoals=()=>{const done=id=>DQ.techDone&&DQ.techDone(id),R=D.POTION_RECI
  const r1=done('herbalism'),scholar=DQ.skillUnlocked('research');
  return `<section class="panel herb-goals"><div class="phead"><h2>First goals</h2></div><ol class="herb-path">
   ${step(true,r1,'Research Herbalism',scholar?'In Scholarship: 900 coins and 10 onions.':`Learn Scholarship first: ${DQ.unlockHow('research')}.`,scholar?'<button class="btn sm" data-do="go" data-a="research">Open Scholarship</button>':'')}
-  ${step(r1,DQ.have('potion_heal')>0,'Brew a Healing draught',`Heals 40%. Drunk for you once per fight when food runs out and health is low. <span class="rws">${mats(R)}</span>`)}
+  ${step(r1,DQ.have('potion_heal')>0,'Brew a Healing draught',`Heals 40%. You drink it once a fight, when your food’s gone and your health is low. <span class="rws">${mats(R)}</span>`)}
   ${step(r1,false,'Next: War Brewing, then the Potion of Might','+15% damage for 20 min. For a boss you keep losing to. Scholarship, Tier I: 6,000 coins and 10 iron bars.')}
  </ol></section>`;};
 UI.V.brewery=()=>DQ.skillUnlocked('herbalism')?`${hero('herbalism')}${herbGoals()}${brewery()}`:UI.lockedPage('herbalism');

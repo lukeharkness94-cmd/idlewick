@@ -13,7 +13,7 @@ const guideFirst = (kind, id) => { const a = { kind, id }, name = DQ.mastName(ki
       const thing = (D.NODE[a.kind + ':' + a.id] || {}).name || (a.kind === 'recipe' && D.RECIPES[a.id] ? D.RECIPES[a.id].name : name);
       const art = a.kind === 'recipe' && D.RECIPES[a.id] ? { kind: 'item', id: Object.keys(D.RECIPES[a.id].out)[0] } : { kind: a.kind, id: a.id };
       DQ.notify({ kind: 'unlock', key: 'feature:guide-first', icon: 'guide', col: '#f3d58a', title: 'Field guide unlocked', name: 'Field guide unlocked', ribbon: 'New feature', keepName: true,
-        text: `You've ${done} ${thing} ${STEPS[0]} times, enough for your first entry. The field guide tracks every creature, fish, tree, rock and recipe you work with, and each entry you fill makes you quicker at it.`,
+        text: `You’ve ${done} ${thing} ${STEPS[0]} times, which fills your first entry. The field guide keeps count of everything you fight, catch, gather and make, and each entry you fill makes you quicker at it.`,
         detail: { name: thing, art }, sound: false,
         action: { label: 'See the page', fn: () => { DQ.ui.guideTopic = a.kind === 'recipe' ? 'recipe:' + D.RECIPES[a.id].skill : a.kind; (DQ.ui.guideSel = DQ.ui.guideSel || {})[DQ.ui.guideTopic] = a.id; DQ.go('bestiary'); } } });
 };

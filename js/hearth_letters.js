@@ -45,7 +45,7 @@ const tips = () => { const out = [], st = S();
     else if (ps === 'can' && Q.contributionText) out.push({ kind: 'project', who, page: 'projects', go: 'Open Town projects', text: `You could hand ${Q.contributionText(id)} to ${place} in ${town} today.` }); }
   /* the next boss: ready, or nearly */
   const b = Q.regionBoss && Q.regionBoss(); if (b && b.boss && Q.townUnlocked && Q.townUnlocked(b.town)) { const cl = Q.combatLvl(), req = b.boss.req, nm = b.boss.short || b.name, who = ['orrin', 'hrod', 'ignis', 'wynn', 'vess'].concat(D.FOLK.filter(f => f.town === b.town).map(f => f.id));
-    if (cl >= req) out.push({ kind: 'boss', top: true, who, page: 'combat', go: 'Open Combat', text: `${nm} wants combat level ${req}. You are ${cl}. I am only saying.` });
+    if (cl >= req) out.push({ kind: 'boss', top: true, who, page: 'combat', go: 'Open Combat', text: `${nm} wants combat level ${req} and you are ${cl}, so go when you like.` });
     else if (req - cl <= 4) out.push({ kind: 'boss', who, page: 'combat', go: 'Open Combat', text: `${lvls(req - cl).replace(/^./, c => c.toUpperCase())} of combat and you could take on ${nm}. ${D.TOWN[b.town].name} would sleep better.` }); }
   return out; };
 
