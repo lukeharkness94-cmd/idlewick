@@ -31,8 +31,8 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
         spec: typeof A.CREATURE_SPECS[m.id] === 'function', keepArt: !!A.keepsakeUrl && /^data:|^blob:/.test(A.keepsakeUrl(m.id) || ''),
         size, bsize, arch, uniq, harder: m.hp > b.hp && m.max > b.max, inList: D.MONLIST.includes(m) });
     }
-    /* the art differs from the base creature's: compare the painted pixel maps of the front and side views */
-    const map = f => { const r = f(); return r && r.m ? JSON.stringify(r.m) : null; };
+    /* the art differs from the base creature's: compare the hand-drawn 64 x 64 pictures, front and side */
+    const map = f => { const g = f && f.G && f.G(); if (!g) return null; const px = Array.from(g.d); return px.some(Boolean) ? JSON.stringify(px) : null; };
     for (const o of out) for (const v of ['front', 'side']) { const a = map(A.VIEWS[v][o.id]), c = map(A.VIEWS[v][o.base]); o['diff_' + v] = !!(a && c && a !== c); }
     return out;
   });
