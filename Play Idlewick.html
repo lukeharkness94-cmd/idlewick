@@ -2303,7 +2303,7 @@ body[data-page="quests"] .quest.ready { animation:none; }
 
 .activity-workspace { display:grid; grid-template-columns:minmax(280px,.95fr) minmax(0,1.2fr); gap:16px; align-items:start; }
 .activity-stage { padding:0; overflow:hidden; }
-.activity-scene { position:relative; height:250px; isolation:isolate; display:flex; align-items:flex-end; justify-content:center; overflow:hidden; background-color:#94aa76; background-image:var(--landscape); background-size:720px 300px; background-position:center bottom; background-repeat:no-repeat; image-rendering:pixelated; border-bottom:1px solid var(--line); }
+.activity-scene { position:relative; height:250px; isolation:isolate; display:flex; align-items:flex-end; justify-content:center; overflow:hidden; background-color:var(--sky,#94aa76); background-image:var(--landscape),var(--land-t,none); background-size:720px 300px,2160px 100%; background-position:center bottom,center 0; background-repeat:no-repeat; image-rendering:pixelated; border-bottom:1px solid var(--line); }
 .activity-scene.sail .scene-target { display:none; }
 .scene-target { display:flex; align-items:flex-end; justify-content:center; margin-bottom:12px; filter:drop-shadow(0 8px 2px #21362d50); }
 .scene-target > img { object-fit:contain; }
