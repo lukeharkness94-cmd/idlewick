@@ -167,10 +167,13 @@ DQ.flowXp = (sk, amount, fromEl) => {
     const x0 = page(a.left + a.width / 2), y0 = page(fighter ? Math.max(a.top - 30, under) : a.top + Math.min(a.height / 2, 36));
     Object.assign(f.style, { left: x0 + 'px', top: y0 + 'px' }); fx.appendChild(f);
     const x1 = page(b.left + b.width / 2), y1 = page(b.top + b.height / 2), dx = x1 - x0, dy = y1 - y0;
+    /* and it goes along under the card before it climbs, so it never cuts the card's corner (23 Dec 2026) */
+    const clear = card ? page(card.getBoundingClientRect().left) - f.offsetWidth / 2 - 10 - x0 : 0, round = clear < 0 && dx < clear && dy < 0 ? [{ translate: `calc(-50% + ${clear}px) -18px`, scale: '.95', opacity: 1, offset: .34 + .3 * Math.min(1, clear / dx) + .06 }] : [];
     const anim = f.animate([
       { translate: '-50% 0', scale: '.7', opacity: 0 },
       { translate: '-50% -16px', scale: '1.08', opacity: 1, offset: .16 },
       { translate: '-50% -18px', scale: '1', opacity: 1, offset: .34 },
+      ...round,
       { translate: `calc(-50% + ${dx * .9}px) ${dy * .9}px`, scale: '.7', opacity: .95, offset: .86 },
       { translate: `calc(-50% + ${dx}px) ${dy}px`, scale: '.55', opacity: 0 }
     ], { duration: 1150, easing: 'ease-in-out' });

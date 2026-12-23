@@ -232,8 +232,9 @@ const { chromium } = require('playwright');
     const site = await p.evaluate(() => { const A = DQ.pixelArt, out = []; /* a restoration site at every stage, at the town's detail */
       const keep = A.sceneMeta.willowbrook; for (let st = 0; st <= 4; st++) { const c = A.sceneFor('willowbrook', { well: st }); out.push(c.width); } A.sceneMeta.willowbrook = keep; return out; });
     assert.deepEqual(site, [1280, 1280, 1280, 1280, 1280], 'the well draws at each stage');
-    /* (6) the fight and skill page backgrounds (batch: backgrounds): none painted at load; every recipe painted at the 4x
-       it is shown at (1920 x 1080 for its 480 x 270) with real fine detail; the page shows it at a whole number of
+    /* (6) the fight and skill page backgrounds (batch: backgrounds): none painted at load; every one the hand
+       painting at its own size (a fight's 960 x 540, a skill page's 640 x 360; painted by hand since 23 Dec 2026, 1920 x 1080
+       recipes before) with real detail, 0.15 to 0.48; the page shows it at a whole number of
        its size, anchored at the bottom (never cover), and the fight stage at exactly 4x */
     const bg = await p.evaluate(async () => { const A = DQ.pixelArt, load = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; }), out = { keys: {} };
       for (const k of DQ.backdropKeys()) { if (k === 'hills') continue; const i = await load(DQ.backdropUrl(k)), c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); out.keys[k] = [c.width, c.height, +A.fineness(c, 4).toFixed(3)]; }
@@ -241,7 +242,7 @@ const { chromium } = require('playwright');
     assert.equal(bgAtLoad, 0, 'no background is painted at load');
     assert.equal(Object.keys(bg.keys).filter(k => /^[a-z]+:[01]$/.test(k)).length, 16, 'sixteen fight backgrounds');
     assert.ok(Object.keys(bg.keys).filter(k => k.startsWith('skill:')).length >= 17, 'and the skill pages\' ' + Object.keys(bg.keys).length);
-    for (const [k, [w, h, f]] of Object.entries(bg.keys)) assert.ok(w === 1920 && h === 1080 && f > .2, k + ': 480 x 270 painted at 4x, finer than its blocks ' + JSON.stringify([w, h, f]));
+    for (const [k, [w, h, f]] of Object.entries(bg.keys)) assert.ok((k.startsWith('skill:') ? w === 640 && h === 360 : w === 960 && h === 540) && f > .1, k + ': the hand painting at its own size, not enlarged from blocks ' + JSON.stringify([w, h, f]));
     await p.evaluate(() => { DQ.go('fishing'); DQ.ui.render(true); });
     await p.waitForFunction(() => +document.documentElement.dataset.backdropK > 0, null, { timeout: 8000 });
     const bdShown = await p.evaluate(() => { const cs = getComputedStyle(document.documentElement); return { k: +document.documentElement.dataset.backdropK, size: cs.backgroundSize, pos: cs.backgroundPosition }; });

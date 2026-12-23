@@ -111,10 +111,11 @@ const fight = async (p, mon = 'goblin') => { await p.evaluate(mon => { DQ.go('co
     await p.waitForTimeout(900);
     /* the page's music and ambience roll their own texture: only calls made from the stage's own code count (its lines in
        the packaged page) */
-    const src = (await (await fetch(URL)).text()).split('\n'), range = mark => { const a = src.findIndex(l => l.includes(mark)); let z = a; while (z < src.length && !src[z].includes('</script>')) z++; return [a + 1, z + 1]; };
-    const mine = ['Idlewick: combat motion (owner', 'Idlewick: combat motion, the rules', 'Idlewick: how big things really are'].map(range);
-    assert.ok(mine.every(([a]) => a > 0), 'the stage code is in the page');
-    const draws = await p.evaluate(mine => new Promise(res => { const R = Math.random; let n = 0; Math.random = () => { const lines = [...new Error().stack.matchAll(/:(\d+):\d+\)?$/gm)].map(m => +m[1]); if (lines.some(l => mine.some(([a, z]) => l >= a && l <= z))) n++; return R(); };
+    const html = (await (await fetch(URL)).text()).split('\n'), names = [...require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8').matchAll(/<script src="([^":]+)"><\/script>/g)].map(m => m[1]);
+    const OWN = ['js/combat_motion.js', 'js/combat_motion_rules.js', 'js/real_size.js'], opens = html.flatMap((l, i) => (l.trim() === '<script>' ? [i] : [])); /* the package holds the scripts in index.html's order, without their comments (22 Dec 2026) */
+    const mine = opens.length < names.length ? [] : OWN.map(f => { const a = opens[names.indexOf(f)]; let z = a; while (z < html.length && !html[z].includes('</script>')) z++; return [a + 1, z + 1]; });
+    assert.ok(OWN.every(f => names.includes(f)) && (mine.length === 3 || html.some(l => l.includes('js/combat_motion.js'))), 'the stage code is in the page');
+    const draws = await p.evaluate(mine => new Promise(res => { const R = Math.random; let n = 0; Math.random = () => { const st = new Error().stack, lines = [...st.matchAll(/:(\d+):\d+\)?$/gm)].map(m => +m[1]); if (mine.length ? lines.some(l => mine.some(([a, z]) => l >= a && l <= z)) : /js\/(combat_motion|combat_motion_rules|real_size)\.js/.test(st)) n++; return R(); };
       DQ.splat('foe', 3, 'hit', 0); DQ.splat('you', 2, 'miss', 900); DQ.emit('bossTell', DQ.data.MON.goblin, true);
       setTimeout(() => { DQ.splat('you', 1, 'hit', 900); DQ.emit('slain'); }, 1500);
       setTimeout(() => { Math.random = R; res({ n, frames: DQ.combatMotion.stats.frames, draws: DQ.combatMotion.stats.draws, log: DQ.combatMotion.log.slice(-8).map(e => e.who + ':' + (e.state || e.event)) }); }, 3600); }), mine);

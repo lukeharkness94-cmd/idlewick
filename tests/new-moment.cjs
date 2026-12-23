@@ -68,11 +68,11 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     assert.equal(await p.evaluate(() => DQ.ui.view), smithPage, 'Try it now goes there');
     assert.equal(await p.evaluate(() => window.__rnd), 0, 'no Math.random while it shows');
     /* moments that land together wait DQ.MOMENT_GAP_MS after the last one began (owner, 19 Dec 2026); a road never waits */
-    await p.evaluate(() => { for (let i = 0; i < 4; i++) DQ.closeModal(); DQ.closeUnlockMoment?.(); localStorage.setItem('idlewick.momentGap', '1'); DQ.MOMENT_GAP_MS = 2500; DQ.go('overview'); });
-    await p.waitForFunction(() => !document.querySelector('.unlock-moment') && DQ.momentWait() === 0, null, { timeout: 6000 });
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) DQ.closeModal(); DQ.closeUnlockMoment?.(); localStorage.setItem('idlewick.momentGap', '1'); DQ.MOMENT_GAP_MS = 7000; /* 2.5 s until 23 Dec 2026: a busy machine used it up between two steps */ DQ.go('overview'); });
+    await p.waitForFunction(() => !document.querySelector('.unlock-moment') && DQ.momentWait() === 0, null, { timeout: 12000 });
     const gap = await p.evaluate(() => { const s = DQ.data.SK; DQ.notify({ kind: 'unlock', key: 'feature:museum', page: 'museum', title: 'Museum unlocked', sound: false });
       return { first: !!document.querySelector('.unlock-moment'), wait: DQ.momentWait() }; });
-    assert.ok(gap.first && gap.wait > 1500, 'the first plays and starts the gap: ' + JSON.stringify(gap));
+    assert.ok(gap.first && gap.wait > 4000, 'the first plays and starts the gap: ' + JSON.stringify(gap));
     await p.evaluate(() => DQ.closeUnlockMoment()); await p.waitForFunction(() => !document.querySelector('.unlock-moment'));
     await p.evaluate(() => DQ.notify({ kind: 'unlock', key: 'feature:workshop', title: 'Workshop unlocked', sound: false })); await p.waitForTimeout(300);
     assert.equal(await p.locator('.unlock-moment').count(), 0, 'the next waits out the gap');
@@ -80,7 +80,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     await p.evaluate(() => DQ.notify({ kind: 'boss', key: 'boss:grubnash', title: 'Grubnash beaten', sound: false }));
     await p.waitForFunction(() => /Grubnash/.test(document.querySelector('.um-name')?.textContent || ''), null, { timeout: 4000 });
     await p.evaluate(() => DQ.closeUnlockMoment());
-    await p.waitForFunction(() => /Workshop/.test(document.querySelector('.um-name')?.textContent || ''), null, { timeout: 6000 });
+    await p.waitForFunction(() => /Workshop/.test(document.querySelector('.um-name')?.textContent || ''), null, { timeout: 14000 });
     await p.evaluate(() => { DQ.closeUnlockMoment(); localStorage.removeItem('idlewick.momentGap'); DQ.MOMENT_GAP_MS = 180000; });
     /* 3 the field guide's first entry (held until First Steps is done, owner 18 Dec 2026, so it is done here) */
     await p.evaluate(() => { for (let i = 0; i < 4; i++) DQ.closeModal(); DQ.S.q.first_steps = { s: 'done', p: [] }; DQ.go('fishing'); for (let i = 0; i < 25; i++) DQ.mastTick({ kind: 'fish', id: 'shrimp' }); });

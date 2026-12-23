@@ -22,6 +22,7 @@ for (const [what, re] of [['a middle dot', /\u00b7/], ['a sparkle', /[\u2726\u27
 
 /* 3 */
 assert.deepEqual(lines(css, /text-transform:\s*(uppercase|capitalize)|font-variant(-caps)?:\s*[^;]*small-caps/).slice(0, 5), [], 'no capitals from the stylesheet');
+assert.deepEqual(lines(css, /(?<!'Jersey 15',\s?)'Silkscreen'(?!;src|;font-)/).filter(l => !/font-family:\s*'Silkscreen'/.test(l)).slice(0, 5), [], 'nor from a face that has no small letters: Silkscreen only ever stands behind Jersey 15');
 
 /* 4: the dividers and the opening's own boxes are not stripes */
 const OK = /\.op-say|\.op-inset|\.op-titlecard|\.page-tabs\{margin-left|\.bar\{|\.chest-moment/;
