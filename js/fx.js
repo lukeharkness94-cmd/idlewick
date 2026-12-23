@@ -618,7 +618,7 @@ function initTips() {
   const show = (t, x, y) => {
     if (t.matches('.lw-dd-btn[aria-expanded="true"]')) return;
     if(t.closest('.blackout,.sil'))return hide();
-    const v = t.dataset.tip; const i = v.indexOf(':'), kind = v.slice(0, i), arg = v.slice(i + 1);
+    const v = t.dataset.tip; if (!v) return hide(); /* the thing under the pointer changed before its card was due */ const i = v.indexOf(':'), kind = v.slice(0, i), arg = v.slice(i + 1);
     let html = kind === 'text' ? esc(arg) : (DQ.tips[kind] ? DQ.tips[kind](arg, t) : ''); html = DQ.tipCard(kind, arg, html, t); if (!html) return hide();
     clearTimeout(tipLeaveTimer);tipEl.setAttribute('role','tooltip');
     tipEl.innerHTML = html; tipEl.hidden = false; tipEl.classList.add('on'); t.setAttribute('aria-describedby', [t.getAttribute('aria-describedby'), 'tip'].filter(Boolean).join(' '));
