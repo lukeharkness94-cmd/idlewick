@@ -118,3 +118,8 @@ hero, the fight stage and the work rig all use the item's own drawing through it
 you can see them): each at 4x, at 1x and at half size. **Look at every sheet** and redo what fails: What is it? Could two
 be swapped without anyone noticing? Is it lit from the top left? Does it look like a set of ovals? Is there anything about
 it you'd point out to a friend? Expect to redo about one in four.
+
+## The old drawings
+
+These files hold drawings that have all been redrawn. They are still in `js/` but index.html does not load them, and they
+go once the owner agrees: `pixel_big_beasts.js`, `pixel_big_fronts.js`, `pixel_boss_profiles.js`, `pixel_hand_1.js`, `pixel_items_big_armour.js`, `pixel_items_big_curios.js`, `pixel_items_big_dishes.js`, `pixel_items_big_farm.js`, `pixel_items_big_fish.js`, `pixel_items_big_jewellery.js`, `pixel_items_big_materials.js`, `pixel_items_big_misc.js`, `pixel_items_big_nodes.js`, `pixel_items_big_potions.js`, `pixel_items_big_roasts.js`, `pixel_items_big_tools.js`, `pixel_items_big_weapons.js`, `pixel_items_big_weapons2.js`, `pixel_miniboss_profiles.js`, `pixel_polish_0.js`, `pixel_polish_1.js`, `pixel_polish_2.js`, `pixel_polish_3.js`, `pixel_polish_5.js`, `pixel_polish_6.js`.

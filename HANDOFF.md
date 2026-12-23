@@ -18,49 +18,24 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 5. The owner keeps the long simulations for himself: leave `boss-auto`, `ui-journeys` and `ui-adventure` out of runs
    unless asked. Don't start the whole suite in a 2 GB sandbox; run it in batches (`--jobs 1`).
 
-## Where the game is (18 Dec 2026)
+## Where the game is (23 Dec 2026)
 
-- `main` builds cleanly and the committed `Play Idlewick.html` matches its source. 133 engine checks pass. A smoke
-  sweep opening every page as a fresh and a mid-game hero at 1920 × 1080 showed no page errors, blank pages or
-  sideways scrolling.
+- `main` is at 8ea2e9d (22 Dec, the second polish sweep). Everything after it is on `claude/confident-darwin-sbnqyu` and
+  goes to GitHub only when the owner says so.
 - Every system in AGENTS.md §5 is built: 22 skills, eight towns with bosses, restoration and grand openings, quests in
-  three tiers with twists and choices, the Wanted board and champions, the Field guide, museum and collection, world
-  events, the ranch, the cottage with fittings and decor, the barber, tailor and town houses, and the Steam desktop
-  host (App ID not set; see `desktop/STEAM.md`).
-- The 15–16 Dec desktop consistency and visual rollout work is merged: one colour for the main action (gold since
-  22 Dec) and blue selection
-  (`js/control_language.js`), the permanent quest row, small unlock notices with New markers, exact unlock
-  destinations (`js/unlock_routes.js`), focused farm pens, Scholarship tiers, adaptive boss detail and a 115% cap on
-  large windows.
-- 18 Dec: ChatGPT's six steps are done. Step 5 (weapons made your own) and Step 6 (modular axes and pickaxes) meet in
-  the Forge, Smithing's new category (`js/forge.js`, `js/modular_tools.js`). Requirement tiles are now
-  their own route (`DQ.sourceReach`). Crafting has the matching Workbench (bows, crossbows, staves, wands).
-- 19 Dec: the 58cc31d full suite's 19 failures were fixed (918c1f7), 1280 × 720 dropped as a target (2901b20), the rare
-  pepper, oats and flax finds drawn (fd986c7), and ui-audit, combat-hunting-qa and combat-loadout-ui brought up to the
-  current layout (the off-page unlock waits for its page, the quest row, the fighter drawer).
-- 22 Dec: "Your fighter" drawer widened from 312 to 352 px (owner's pick over dropping the icons), so Tactics keeps its
-  icon with 8 px each side; `combat-journal` checks every tab for 6 px.
-- 18 Dec: AGENTS.md was reconciled with that work (quest row, combat drawer, scene height, pens, scale cap, Village
-  signs). Every file, test and function AGENTS.md names exists in the code.
+  three tiers, the Notice board (daily errands, orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
+  museum, world events, the ranch, the cottage, the barber, tailor and town houses with upgrades, town improvements, and
+  the Steam desktop host (App ID not set; see `desktop/STEAM.md`; launch is shelved).
+- On the branch: programme steps 0 to 2 (docs/programme-2026-12-22.md), the clean-up of anything that reads as AI-made
+  (writing, names, screens), and every picture in the game redrawn by hand in code (docs/hand-art.md).
 
 ## Open work, in order
 
-1. **Keep the suite green** (see Known test problems).
-2. **The rest of the five-part desktop review** (started 15 Dec):
-   - Requirements: done 19 Dec (every page and tab swept; the capture kit and commission orders brought onto the
-     shared need tiles and routes).
-   - Motion: done 19 Dec (every activity watched; Reduce effects now turns transitions off, which fixes the chopped
-     tree drawn as a sapling; the idle bar keeps its space on recipe and Magic pages so Start never jumps; every work
-     scene is 360 px, burglary and heist roofs cropped, the practice yard given its own sky).
-   - Layout: done 20 Dec (`audit-wrap` and `audit-shadows` clean at 1920 × 1080 and 1440 × 900; every page
-     looked over by eye on a level-45 save; Magic → Runes' Craft button pinned in view at 1440 × 900).
-   - Next decisions: done 20 Dec (every skill page shows its next step on a new hero; Sailing's ship parts became
-     shared need tiles with routes, and Spellbook lists the next five locked spells, "Lv 6 · 5 to go", the rest behind a
-     button). The ship screen was then rebuilt like the forge (20 Dec): every hull needs its Sailing level, shown with
-     a lock and "N to go", the ship drawn large on its slipway (js/pixel_ships.js) with parts in shadow until fitted.
-3. **Writing pass** (owner: the whole game, area by area, each sent for approval): all ten areas (items, skills,
-   towns, abilities, notes and messages, creatures and fights, home and town screens, beasts and farm, people and
-   letters, help and first visits) are merged, each kept by its own lines test.
+1. **The programme** (docs/programme-2026-12-22.md): step 3, evidence, is next, then 3b to 13 in the approved order. One
+   step at a time; each is reported and waits for the owner.
+2. **Old drawing files**: 25 `js/pixel_*` files are no longer loaded (the list is in docs/hand-art.md). They, and the five
+   tests that only read them (`creature-polish`, `-1`, `-3`, `-5`, `-6`), go once the owner agrees.
+3. **Keep the suite green** (see Known test problems).
 
 ## Known test problems (last seen 21 Dec 2026)
 
