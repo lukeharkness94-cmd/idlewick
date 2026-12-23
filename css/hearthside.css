@@ -2840,6 +2840,8 @@ html.short .estate-scenery{height:50px}.estate-mobile-tabs{display:none!importan
 .restore-burst{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#fff6c8cc,#ffd96a55 45%,transparent 70%);animation:restore-flash 1.8s var(--ease-settle) forwards;transform-origin:center}
 @keyframes restore-flash{0%{transform:scale(.3);opacity:0}25%{opacity:1}100%{transform:scale(3.2);opacity:0}}
 .restoration-feedback{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+/* the card says the benefit while it is up, so the line below waits until it is dismissed */
+.project-card:has(>.restoration-feedback) .proj-benefit{display:none}
 .restoration-feedback .rf-voice{font-style:italic}.restoration-feedback .rf-benefit b{color:var(--good)}
 .calm :is(.restore-burst,.site-spot.ps-ready,.village-scene>img.scene.scene-old){animation:none}
 @media (prefers-reduced-motion:reduce){:is(.restore-burst,.site-spot.ps-ready){animation:none}}
@@ -3436,7 +3438,7 @@ html.calm .fin-ink{transition:none}
   .illustrated-card:hover,.btn:hover,.dk:hover,.tnav:hover .ic,.tnav.on .ic,.illustrated-card:hover .choice-art img{translate:none!important}
 }
 /* coins rolling up: a warm glint on the number while it counts */
-.h-coin b{transition:color var(--t-slow) var(--ease-settle),text-shadow var(--t-slow) var(--ease-settle)}
+.h-coin b{transform-origin:0 50%;transition:color var(--t-slow) var(--ease-settle),text-shadow var(--t-slow) var(--ease-settle)}
 .h-coin b.fin-roll{color:var(--brass-hi);text-shadow:0 0 10px var(--glow)}
 /* item tiles, quest rows, creature portraits and equipment slots answer the pointer the same way as cards */
 .slot,.eq,.qrow,.wh-head,.ab-tile,.ftr-skill,.food-tile,.close-card,.skrow,.unlock-step{transition:translate var(--t-base) var(--ease-glide),box-shadow var(--t-base) var(--ease-settle),border-color var(--t-base) var(--ease-settle),background var(--t-base) var(--ease-settle)}
@@ -7944,13 +7946,15 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
   /* 19 Dec 2026: every work scene is the one 360 px height, thieving, hunting, fieldwork, capture, athletics and the
     practice yards included (a taller house crops at its roof) */
  :root:root:root #view .activity-stage>.activity-scene:is(.wood,.mine,.fish,.recipe,.cook,.smith,.craft,.saw,.herb,.alch,.thieve,.hunt,.train,.capture,.course,.drill){height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;min-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;max-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;flex:0 0 auto!important}
- /* the practice yard sits outside the left-to-right flow, so its taller frame continues the yard's own sky and its
+ /* the practice yard and alchemy sit outside the left-to-right flow, so their taller frame continues the yard's own sky and its
     sides the yard's own two ends, as the other scenes do */
- :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill{background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),var(--land-t,none),linear-gradient(var(--sky,#94aa76),var(--sky,#94aa76))!important;background-size:720px 300px,2160px 100%,100% 100%!important;background-position:center bottom,center 0,0 0!important;background-repeat:no-repeat!important;overflow:hidden!important;isolation:isolate}
- :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::before,
- :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:0 0/720px 300px no-repeat;image-rendering:pixelated;z-index:-1;pointer-events:none}
- :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::before{right:calc(50% + 360px);background-image:var(--land-l,none)!important}
- :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::after{left:calc(50% + 360px);background-image:var(--land-r,none)!important}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene:is(.drill,.alch,.skill-magic){background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),var(--land-t,none),linear-gradient(var(--sky,#94aa76),var(--sky,#94aa76))!important;background-size:720px 300px,2160px 100%,100% 100%!important;background-position:center bottom,center 0,0 0!important;background-repeat:no-repeat!important;overflow:hidden!important;isolation:isolate}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene:is(.drill,.alch,.skill-magic)::before,
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene:is(.drill,.alch,.skill-magic)::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:0 0/720px 300px no-repeat;image-rendering:pixelated;z-index:-1;pointer-events:none}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene:is(.drill,.alch,.skill-magic)::before{right:calc(50% + 360px);background-image:var(--land-l,none)!important}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene:is(.drill,.alch,.skill-magic)::after{left:calc(50% + 360px);background-image:var(--land-r,none)!important}
+ /* Magic's Runes and Alchemy: the facts keep their height and the panel scrolls, so the skill's own chips never sit over them */
+ :root:root:root #view .magic-workshop .activity-caption>.activity-detail{flex-shrink:0!important}
  :root:root:root #view .village-projects{grid-template-columns:minmax(0,1fr) minmax(340px,440px)!important;gap:16px!important}
  :root:root:root .village-scene .site-spot .sm-t{display:inline!important}
  /* 19 Dec 2026: Needs keeps no backing (AGENTS, Village signs); Give and Finish are rounded boxes, not pills, so the

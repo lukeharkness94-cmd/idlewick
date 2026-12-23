@@ -108,6 +108,8 @@ const acknowledgements={
 };
 for(const q of D.QUESTS)if(acknowledgements[q.id]&&!q.thanks&&!q.choices)q.thanks=acknowledgements[q.id];
 Q.folkPersonality=name=>D.FOLK_VOICES[Q.folkOf(name)?.id]||null;
-Q.questVoice=q=>{const explicit=q.say||q.intro;if(explicit)return explicit;if(q.spoken)return q.blurb;const scene=Object.values(D.STORY_SCENES||{}).find(s=>s.quest===q.id),frame=scene?.frames().find(f=>f.speaker===q.giver);if(frame)return typeof frame.text==='function'?frame.text():frame.text;const v=Q.folkPersonality(q.giver);if(!v)return '';const hash=[...q.id].reduce((n,c)=>n+c.charCodeAt(0),0);return v.offers[hash%v.offers.length];};
+Q.questVoice=q=>{const explicit=q.say||q.intro;if(explicit)return explicit;if(q.spoken)return q.blurb;const scene=Object.values(D.STORY_SCENES||{}).find(s=>s.quest===q.id),frame=scene?.frames().find(f=>f.speaker===q.giver);if(frame)return typeof frame.text==='function'?frame.text():frame.text;return q.blurb||'';};
+/* the closing words on a card: a line the giver says, with quotes inside it single; one of the ledger's endings is told, not said */
+Q.questSaid=q=>{const t=Q.questThanks(q);return !q.thanks&&q.choices?.some(c=>c.text&&t.startsWith(c.text))?t:`${q.giver}: “${t.replace(/“/g,'‘').replace(/”/g,'’')}”`;};
 Q.questThanks=q=>q.thanks||q.choices?.find(c=>c.id===Q.choiceOf?.(q.id))?.text||Q.folkPersonality(q.giver)?.thanks||`${q.giver} thanks you for your help.`;
 })();

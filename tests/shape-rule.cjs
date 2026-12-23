@@ -45,7 +45,8 @@ const problems = [];
 /* the tooltip is a parchment card in its own dark rim, framed like a panel (Materials by role, 28 Nov 2026) */
 /* Open journal (7 Dec 2026): the oak sub-tab strips and #pagebar are frame, the page title wears the leather ribbon, the
    hunting tiers sit on a desk strip, and slot cells are framed by the item's rarity */
-const FRAMED = '.panel,.sidebar,#hud,#tip,#pagebar,.page-ribbon,.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs,.thief-tabs,.hunt-tiers,.slot,.eq,.need-tile,.ingredient,.qrv-tile,' +
+const FRAMED = '.panel,.sidebar,#hud,#tip,#pagebar,.page-ribbon,.um-ribbon,' + /* the big moments wear the pages' slate ribbon (owner, 22 Dec 2026: all slate, boss red) */
+  '.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs,.thief-tabs,.hunt-tiers,.slot,.eq,.need-tile,.ingredient,.qrv-tile,' +
   /* things you read are cream cards in an ink outline */
   '.journal-reading,.detail-info,.help-read,.guide-ladder,.ranch-board,' +
   /* the fighter's edge drawer (16 Dec 2026) is a panel over the stage */

@@ -32,7 +32,7 @@ recipe('brew_calming','herbalism',25,{crop_goldleaf:2,milk:1},{calming_draught:2
 recipe('brew_field_ward','herbalism',35,{crop_sunbloom:2,ore_quartz:1},{field_ward:2},{xp:95});
 recipe('cook_packed_supper','cooking',20,{herring:2,crop_potato:2,milk:1},{trail_ration:2},{xp:80});
 // Stronger known-material fieldwork already exists; this is an alternative precision-trap assembly.
-recipe('fit_precision_trap','crafting',35,{log_gloomwood:1,bar_steel:4,string:4},{precision_trap:4},{name:'Precision trap fitting batch',facility:'workshop_jig',note:'Four traps from one piece of specialist timber. You need the fitting jig or your home’s tool rack. The ordinary precision recipe still works.'});
+recipe('fit_precision_trap','crafting',35,{log_gloomwood:1,bar_steel:4,string:4},{precision_trap:4},{name:'Precision traps',facility:'workshop_jig',note:'Four traps from one piece of specialist timber. You need the fitting jig or your home’s tool rack. The ordinary precision recipe still works.'});
 D.SURVEYS=D.TOWNS.map((t,i)=>{
  const id='chart_'+t.id,lvl=[1,8,15,25,35,45,55,65][i],material=['ore_quartz','log_ash','ore_silver','log_cedar','log_gloomwood','ore_obsidian','ore_skyglass','ore_voidstone'][i];
  item(id,t.name+' field chart','map',t.col||'#b6a579','tool');

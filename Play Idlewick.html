@@ -1028,7 +1028,7 @@ html:not(.lw-1600):root:root #view .lr-recipes .activity-stage>.activity-caption
 :root:root:root #view .lr-flow.lr-list>.workspace-focus{grid-column:2!important}
 }
 @layer journal{:root:root:root #view .lr-flow .illustrated-card.locked>small,:root:root:root #view .lr-flow .illustrated-card.locked>small>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:left}:root:root:root #view .lr-flow .illustrated-card.locked{height:auto!important;min-height:40px!important;max-height:none!important}}
-@layer journal{:root:root:root:root #view .activity-choices .illustrated-card:not(.locked){height:auto!important;min-height:80px!important;max-height:none!important;grid-template-rows:max-content max-content max-content!important}}
+@layer journal{:root:root:root:root #view .activity-choices .illustrated-card:not(.locked){height:auto!important;min-height:80px!important;padding-block:6px!important;max-height:none!important;grid-template-rows:max-content max-content max-content!important}}
 @layer journal{:root:root #view:has(> .shop-shell)>*{flex:none;margin:0}
 :root:root #view>.shop-shell{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr);gap:8px;align-items:stretch}
 :root:root #view>.shop-shell.with-skills{grid-template-columns:232px 220px minmax(0,1fr)}
@@ -3840,6 +3840,7 @@ html.short .estate-scenery{height:50px}.estate-mobile-tabs{display:none!importan
 .restore-burst{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#fff6c8cc,#ffd96a55 45%,transparent 70%);animation:restore-flash 1.8s var(--ease-settle) forwards;transform-origin:center}
 @keyframes restore-flash{0%{transform:scale(.3);opacity:0}25%{opacity:1}100%{transform:scale(3.2);opacity:0}}
 .restoration-feedback{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.project-card:has(>.restoration-feedback) .proj-benefit{display:none}
 .restoration-feedback .rf-voice{font-style:italic}.restoration-feedback .rf-benefit b{color:var(--good)}
 .calm :is(.restore-burst,.site-spot.ps-ready,.village-scene>img.scene.scene-old){animation:none}
 @media (prefers-reduced-motion:reduce){:is(.restore-burst,.site-spot.ps-ready){animation:none}}
@@ -4370,7 +4371,7 @@ html.calm .fin-ink{transition:none}
   .fin-ink,.illustrated-card,.illustrated-card .choice-art img,.btn.primary::after,.tnav .ic,.dk{transition:none!important}
   .illustrated-card:hover,.btn:hover,.dk:hover,.tnav:hover .ic,.tnav.on .ic,.illustrated-card:hover .choice-art img{translate:none!important}
 }
-.h-coin b{transition:color var(--t-slow) var(--ease-settle),text-shadow var(--t-slow) var(--ease-settle)}
+.h-coin b{transform-origin:0 50%;transition:color var(--t-slow) var(--ease-settle),text-shadow var(--t-slow) var(--ease-settle)}
 .h-coin b.fin-roll{color:var(--brass-hi);text-shadow:0 0 10px var(--glow)}
 .slot,.eq,.qrow,.wh-head,.ab-tile,.ftr-skill,.food-tile,.close-card,.skrow,.unlock-step{transition:translate var(--t-base) var(--ease-glide),box-shadow var(--t-base) var(--ease-settle),border-color var(--t-base) var(--ease-settle),background var(--t-base) var(--ease-settle)}
 .slot:hover,.eq:hover,.wh-head:hover,.ab-tile:hover,.close-card:hover,.skrow:hover{translate:0 -2px;box-shadow:0 8px 16px -10px #000b,0 0 0 1px color-mix(in srgb,var(--brass) 50%,transparent)}
@@ -8010,11 +8011,12 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
 }
 @layer refinements {
  :root:root:root #view .activity-stage>.activity-scene:is(.wood,.mine,.fish,.recipe,.cook,.smith,.craft,.saw,.herb,.alch,.thieve,.hunt,.train,.capture,.course,.drill){height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;min-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;max-height:clamp(240px,calc(var(--vh,1vh) * 34),360px)!important;flex:0 0 auto!important}
- :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill{background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),var(--land-t,none),linear-gradient(var(--sky,#94aa76),var(--sky,#94aa76))!important;background-size:720px 300px,2160px 100%,100% 100%!important;background-position:center bottom,center 0,0 0!important;background-repeat:no-repeat!important;overflow:hidden!important;isolation:isolate}
- :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::before,
- :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:0 0/720px 300px no-repeat;image-rendering:pixelated;z-index:-1;pointer-events:none}
- :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::before{right:calc(50% + 360px);background-image:var(--land-l,none)!important}
- :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene.drill::after{left:calc(50% + 360px);background-image:var(--land-r,none)!important}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene:is(.drill,.alch,.skill-magic){background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),var(--land-t,none),linear-gradient(var(--sky,#94aa76),var(--sky,#94aa76))!important;background-size:720px 300px,2160px 100%,100% 100%!important;background-position:center bottom,center 0,0 0!important;background-repeat:no-repeat!important;overflow:hidden!important;isolation:isolate}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene:is(.drill,.alch,.skill-magic)::before,
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene:is(.drill,.alch,.skill-magic)::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:0 0/720px 300px no-repeat;image-rendering:pixelated;z-index:-1;pointer-events:none}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene:is(.drill,.alch,.skill-magic)::before{right:calc(50% + 360px);background-image:var(--land-l,none)!important}
+ :root:root:root:root #view .activity-workspace .activity-stage>.activity-scene:is(.drill,.alch,.skill-magic)::after{left:calc(50% + 360px);background-image:var(--land-r,none)!important}
+ :root:root:root #view .magic-workshop .activity-caption>.activity-detail{flex-shrink:0!important}
  :root:root:root #view .village-projects{grid-template-columns:minmax(0,1fr) minmax(340px,440px)!important;gap:16px!important}
  :root:root:root .village-scene .site-spot .sm-t{display:inline!important}
  :root:root:root .village-scene .site-spot:is(.ps-can,.ps-ready) .site-mark{border-radius:10px!important;padding:6px 12px 6px 6px!important}
@@ -10517,7 +10519,7 @@ recipe('blend_trail_scent','herbalism',15,{crop_cabbage:2,feather:2},{trap_blend
 recipe('brew_calming','herbalism',25,{crop_goldleaf:2,milk:1},{calming_draught:2},{xp:70});
 recipe('brew_field_ward','herbalism',35,{crop_sunbloom:2,ore_quartz:1},{field_ward:2},{xp:95});
 recipe('cook_packed_supper','cooking',20,{herring:2,crop_potato:2,milk:1},{trail_ration:2},{xp:80});
-recipe('fit_precision_trap','crafting',35,{log_gloomwood:1,bar_steel:4,string:4},{precision_trap:4},{name:'Precision trap fitting batch',facility:'workshop_jig',note:'Four traps from one piece of specialist timber. You need the fitting jig or your home’s tool rack. The ordinary precision recipe still works.'});
+recipe('fit_precision_trap','crafting',35,{log_gloomwood:1,bar_steel:4,string:4},{precision_trap:4},{name:'Precision traps',facility:'workshop_jig',note:'Four traps from one piece of specialist timber. You need the fitting jig or your home’s tool rack. The ordinary precision recipe still works.'});
 D.SURVEYS=D.TOWNS.map((t,i)=>{
  const id='chart_'+t.id,lvl=[1,8,15,25,35,45,55,65][i],material=['ore_quartz','log_ash','ore_silver','log_cedar','log_gloomwood','ore_obsidian','ore_skyglass','ore_voidstone'][i];
  item(id,t.name+' field chart','map',t.col||'#b6a579','tool');
@@ -22881,7 +22883,7 @@ DQ.claimQuest = id => {
   try{Object.entries(r.xp || {}).forEach(([k, v]) => DQ.addXp(k, v, { raw: true }));}finally{DQ.xpSource=xpSource;}
   DQ.addCoins(r.coins || 0); Object.entries(r.items || {}).forEach(([k, v]) => DQ.grant(k, v));
   DQ.log(`Quest complete: ${q.name}.`, 'quest');
-  DQ.notify({ kind: 'quest', key: 'qd:' + id, icon: 'quest', col: '#f3d58a', title: `Quest complete: ${q.name}`, thanks: !!q.thanks, text: (q.thanks ? `${q.giver}: “${q.thanks}” ` : '') + (DQ.titleNod ? DQ.titleNod(q) : '') + 'Rewards: ' + DQ.rewardText(r, q).join(', '), sound: 'quest', burst: true, ttl: 10000 });
+  DQ.notify({ kind: 'quest', key: 'qd:' + id, icon: 'quest', col: '#f3d58a', title: `Quest complete: ${q.name}`, thanks: !!q.thanks, text: (q.thanks ? `${DQ.questSaid ? DQ.questSaid(q) : `${q.giver}: “${q.thanks}”`} ` : '') + (DQ.titleNod ? DQ.titleNod(q) : '') + 'Rewards: ' + DQ.rewardText(r, q).join(', '), sound: 'quest', burst: true, ttl: 10000 });
   DQ.achDirty = true; checkQuests(); DQ.emit('quests');
 };
 
@@ -56036,7 +56038,7 @@ const html = () => {
   const list = tiles(q), calm = S().settings.reduceFx;
   const pend = DQ.questPayPending && DQ.questPayPending(q.id), ch = pend && DQ.questChoice(q);
   const offer = ch ? `<div class="qrv-choice"><span class="k">Choose your reward</span>${UI.pickConfirm({ key: 'qpay:' + q.id, act: 'qpay', a: q.id, confirm: 'Take', label: 'Choose your reward', cls: 'qrv-opts', opts: ch.map(c => ({ id: c.id, label: c.label, sub: DQ.rewardText({ xp: c.xp, coins: c.coins, items: c.items }).join(', ') })) })}</div>` : '';
-  return `<section style="${reveal.height ? `height:${reveal.height}px;min-height:${reveal.height}px` : ''}" class="panel quest-reveal ${calm ? 'calm' : ''}" aria-live="polite"><div class="qrv-head">${DQ.folkPortrait ? DQ.folkPortrait(q.giver, 96, 'qrv-face') : ''}<div><span class="k">Quest complete</span><h2>${esc(q.name)}</h2><p class="qrv-thanks">${esc(q.giver)}: “${esc(DQ.questThanks?DQ.questThanks(q):q.thanks||'Thank you.')}”</p></div></div>
+  return `<section style="${reveal.height ? `height:${reveal.height}px;min-height:${reveal.height}px` : ''}" class="panel quest-reveal ${calm ? 'calm' : ''}" aria-live="polite"><div class="qrv-head">${DQ.folkPortrait ? DQ.folkPortrait(q.giver, 96, 'qrv-face') : ''}<div><span class="k">Quest complete</span><h2>${esc(q.name)}</h2><p class="qrv-thanks">${esc(DQ.questSaid?DQ.questSaid(q):`${q.giver}: “${q.thanks||'Thank you.'}”`)}</p></div></div>
     ${offer}<div class="qrv-tiles">${ch ? '' : list.map((t, i) => `<div class="qrv-tile ${t.cls || ''}" style="--c:${t.col};--i:${i}"${t.rw ? ` data-rw="${esc(t.rw)}"` : ''}><span class="qrv-art">${t.art}</span><b class="mono" ${t.n ? `data-count="${t.n}" data-unit="${esc(t.unit || '')}" data-pre="${t.pre ? 1 : ''}"` : ''}>${t.n ? (calm ? (t.pre ? fmt(t.n) + t.unit : fmt(t.n) + t.unit) : (t.pre ? '0' + t.unit : '0' + t.unit)) : '★'}</b><small>${esc(t.label)}</small></div>`).join('')}</div>
     <div class="quest-actions"><button class="btn ${ch ? '' : 'primary'}" data-do="qrevealdone"${ch ? ' data-tip="text:It waits under Decisions waiting."' : ''}>${ch ? 'Decide later' : 'Continue'}</button></div></section>`;
 };
@@ -56736,7 +56738,7 @@ UI.V.journal=()=>{
 };
 const render0=UI.render;
 UI.render=fresh=>{render0(fresh);if(UI.view==='projects'&&UI.restoredSite&&S().projects[UI.restoredSite]&&D.PROJECTS[UI.restoredSite].town===S().town){const id=UI.restoredSite,p=D.PROJECTS[id],scene=Object.values(defs).find(s=>s.project===id),view=document.getElementById('view');
-const card=view.querySelector('.project-card.done'),art=(p.art||id),A=Q.pixelArt;if(card&&!card.querySelector('.restoration-feedback'))card.querySelector('.phead')?.insertAdjacentHTML('afterend',`<div class="restoration-feedback rf-card" role="status">${A&&A.stagePiece?`<span class="rf-art">${A.img(A.url('rf-site:'+art+':4',()=>A.stagePiece(art,4)),32,32,64,'','')}</span>`:''}<span class="rf-text"><b class="rf-title">${ico('check')} ${esc(p.name)} restored</b><span class="rf-benefit"><b>Active now:</b> ${esc(p.reward)}</span></span><button class="btn sm rf-x" data-do="restorationdismiss" aria-label="Dismiss restoration summary">×</button></div>`);view.querySelector('.site-spot[data-a="'+id+'"]')?.classList.add('restoration-highlight');}if(UI.view==='overview'){const h=document.querySelector('.journey .phead');if(h&&!h.querySelector('[data-do="storyarchive"]'))h.insertAdjacentHTML('beforeend',`<button class="btn sm" data-do="storyarchive">${ico('book')} Story so far</button>`);}};
+const card=view.querySelector('.project-card.done'),art=(p.art||id),A=Q.pixelArt;if(card&&!card.querySelector('.restoration-feedback'))card.querySelector('.phead')?.insertAdjacentHTML('afterend',`<div class="restoration-feedback rf-card" role="status">${A&&A.stageCanvas?`<span class="rf-art"><img class="px" src="${A.stageCanvas(art,4,2).toDataURL()}" width="64" height="64" alt=""></span>`:''}<span class="rf-text"><b class="rf-title">${ico('check')} Restored</b><span class="rf-benefit"><b>Active now:</b> ${esc(p.reward)}</span></span><button class="btn sm rf-x" data-do="restorationdismiss" aria-label="Dismiss restoration summary">×</button></div>`);view.querySelector('.site-spot[data-a="'+id+'"]')?.classList.add('restoration-highlight');}if(UI.view==='overview'){const h=document.querySelector('.journey .phead');if(h&&!h.querySelector('[data-do="storyarchive"]'))h.insertAdjacentHTML('beforeend',`<button class="btn sm" data-do="storyarchive">${ico('book')} Story so far</button>`);}};
 })();
 
 </script>
@@ -57982,7 +57984,8 @@ const acknowledgements={
 };
 for(const q of D.QUESTS)if(acknowledgements[q.id]&&!q.thanks&&!q.choices)q.thanks=acknowledgements[q.id];
 Q.folkPersonality=name=>D.FOLK_VOICES[Q.folkOf(name)?.id]||null;
-Q.questVoice=q=>{const explicit=q.say||q.intro;if(explicit)return explicit;if(q.spoken)return q.blurb;const scene=Object.values(D.STORY_SCENES||{}).find(s=>s.quest===q.id),frame=scene?.frames().find(f=>f.speaker===q.giver);if(frame)return typeof frame.text==='function'?frame.text():frame.text;const v=Q.folkPersonality(q.giver);if(!v)return '';const hash=[...q.id].reduce((n,c)=>n+c.charCodeAt(0),0);return v.offers[hash%v.offers.length];};
+Q.questVoice=q=>{const explicit=q.say||q.intro;if(explicit)return explicit;if(q.spoken)return q.blurb;const scene=Object.values(D.STORY_SCENES||{}).find(s=>s.quest===q.id),frame=scene?.frames().find(f=>f.speaker===q.giver);if(frame)return typeof frame.text==='function'?frame.text():frame.text;return q.blurb||'';};
+Q.questSaid=q=>{const t=Q.questThanks(q);return !q.thanks&&q.choices?.some(c=>c.text&&t.startsWith(c.text))?t:`${q.giver}: “${t.replace(/“/g,'‘').replace(/”/g,'’')}”`;};
 Q.questThanks=q=>q.thanks||q.choices?.find(c=>c.id===Q.choiceOf?.(q.id))?.text||Q.folkPersonality(q.giver)?.thanks||`${q.giver} thanks you for your help.`;
 })();
 

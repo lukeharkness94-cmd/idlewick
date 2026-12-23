@@ -194,7 +194,7 @@ Defence and Health are attributes and have no steps of their own (AGENTS.md, Def
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 10 | Find each fish’s bait | Skill decision | Every fish likes one bait best. Try one, and the fish’s card remembers the answer. |
+| 10 | Find each fish’s bait | Skill decision | Every fish likes one bait best. Try one and the fish’s card keeps the answer. |
 | 20 | Weather and hour bites | Shared | Each fish bites best in one weather or hour. Then: double catch +15%, rare finds ×3. |
 | 30 | Set pots for later | Skill decision | Set up to three pots at small-fish and shellfish spots. They fill while you do something else. |
 | 40 | Beat the spot record | Skill decision | Choose a spot and try to land a heavier fish there. |
@@ -229,7 +229,7 @@ Reward checkpoints in unlock order: 10 Log grades · 20 Nests and hives · 30 Co
 | 40 | Lamps and shifts | Shared | Each rock shows its seams best at one hour. Then: double ore +15%, rare finds ×3. |
 | 50 | Shore up the face | Skill decision | Shoring swings faster, and now and then the props give way. |
 | 50 | Shore it and walk off | Skill decision | While you’re away, the shoring never gives way. |
-| 50 | Back to safe swings | Skill decision | Go back to Standard when the rubble is costing more time than the speed saves. |
+| 50 | Back to safe swings | Skill decision | Go back to Standard if clearing rubble is taking longer than you’re saving. |
 | 70 | Commissions | Shared | Orders for ore from people you know. |
 | 99 | Your own mine | Shared | Make one rock yours: there you find rare things twice as often and are 10% more likely to get double ore. |
 
@@ -270,11 +270,11 @@ Reward checkpoints in unlock order: 10 Richer soil · 20 Rain and sun · 30 Crop
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
 | 1 | Test a lure | Skill decision | Lay a lure for an animal. Its card remembers whether it liked it. |
-| 1 | Act on the verdict | Skill decision | Use the lure it liked again, or try another if it turned up its nose. |
+| 1 | Act on the verdict | Skill decision | Use the lure it liked again, or try another if it didn’t. |
 | 20 | Dawn and dusk game | Shared | Each animal moves most in one weather or hour. Then: double drops +15%, rare finds ×3. |
 | 40 | Trophy grades | Shared | Some catches come fine or prize: one or two extra. |
 | 50 | Herds | Shared | A herd passes: double drops for a few catches and a small gift. |
-| 50 | Try a new lure | Skill decision | Bigger animals have their own tastes. Cook a lure you haven’t tried and test it on them. |
+| 50 | Try a new lure | Skill decision | Bigger animals like different things. Cook a lure you haven’t tried and see. |
 | 70 | Commissions | Shared | Orders for meat, hides and the like from people you know. |
 | 99 | Master hunter | Shared | Pick one animal: when you hunt it you find rare things twice as often and are 10% more likely to get double drops. |
 
@@ -287,7 +287,7 @@ Reward checkpoints in unlock order: 10 Trail freshness · 20 Dawn and dusk game 
 | 1 | Season for practice | Skill decision | Pepper: more XP for one ground pepper a dish. Plain: neither. |
 | 10 | Season for healing | Skill decision | Herbs: the food heals more, but takes longer to cook. |
 | 20 | Masterwork dishes | Shared | 1% of dishes are masterworks: one extra. |
-| 30 | Pack a travel meal | Skill decision | Cook a meal for the road. Only one travel meal works at a time, so pick the one that suits. |
+| 30 | Pack a travel meal | Skill decision | Cook a meal for the road. Only one travel meal works at a time. |
 | 50 | Kitchen hours | Shared | Each dish turns out best in one weather or hour. Then: double dishes +15%, masterworks ×3. |
 | 60 | Feast days | Shared | A rush of orders: double dishes for a few batches and a small gift. |
 | 70 | Inn orders | Shared | Orders for dishes from people you know. |
@@ -303,7 +303,7 @@ Reward checkpoints in unlock order: 10 Herb seasoning · 20 Masterwork dishes ·
 | 20 | Tempering | Shared | Careful temper: 10% more XP and masterworks ×2.5, but 15% slower. |
 | 30 | Makers’ marks | Shared | Your masterworks are kept per piece. |
 | 41 | Share a furnace heat | Skill decision | Three iron ore and four coal make three steel bars in one heat. |
-| 41 | Count your coal | Skill decision | One shared heat saves two coal. Smelt singly when you only need a bar. |
+| 41 | Count your coal | Skill decision | One shared heat saves two coal. Smelt singly when you only need one bar. |
 | 41 | Pick the ore | Skill decision | Fine and prize ore go in first and make a masterwork likelier. Check what you hold. |
 | 60 | Commissions | Shared | Orders for bars and pieces from people you know. |
 | 99 | Your legendary forge | Shared | Pick your piece: when you make it you make masterworks twice as often and are 10% more likely to make two at once. |
@@ -318,7 +318,7 @@ Reward checkpoints in unlock order: 10 Quality grades · 20 Tempering · 30 Make
 | 20 | Quality | Shared | 1% of pieces are masterworks: one extra. |
 | 30 | Start a gem set | Skill decision | Pick the gemstone for the style bonus you want. |
 | 30 | Match the second piece | Skill decision | Wear a ring and an amulet of the same gem and the bonus switches on. |
-| 30 | Break the set | Skill decision | A better odd piece can still beat the pair. Compare before you swap. |
+| 30 | Break the set | Skill decision | A better odd piece can still beat the pair, so compare before you swap. |
 | 60 | Commissions | Shared | Orders for what you make, from people you know. |
 | 70 | A run of ideas | Shared | Everything goes right for a while: double pieces for the next few and a small gift. |
 | 99 | Your mark | Shared | Pick your piece: when you make it you make masterworks twice as often and are 10% more likely to make two at once. |
@@ -332,7 +332,7 @@ Reward checkpoints in unlock order: 10 Careful stitching · 20 Quality · 30 Jew
 | 10 | Seasoned wood | Shared | Seasoned wood: 10% more XP and masterworks ×2, but 15% slower. |
 | 20 | Cost the skiff refit | Skill decision | Eight birch logs, three bronze bars and four string. |
 | 20 | Fit the skiff once | Skill decision | Fitted once, kept for good: every skiff voyage is 15% shorter. |
-| 20 | Skiff or bigger ship | Skill decision | The refit only helps the skiff. A bigger hull may still get there first. |
+| 20 | Skiff or bigger ship | Skill decision | The refit only helps the skiff. A bigger ship may still be quicker. |
 | 30 | Dry days | Shared | Each job goes best in one weather or hour. Then: double pieces +15%, masterworks ×3. |
 | 50 | Grade records | Shared | Your masterworks are kept per job. |
 | 60 | Shipwright orders | Shared | Orders for planks from people you know. |
@@ -376,7 +376,7 @@ Reward checkpoints in unlock order: 10 Working grades · 20 Slow inking · 30 Qu
 |---|---|---|---|
 | 1 | Read the name in the margin | Skill decision | Finish Pond provisions and Mabel has something to tell you. |
 | 1 | Follow the torn sketch | Skill decision | Finish Goblin counter sketches and Orrin wants a word. |
-| 1 | Follow up when you like | Skill decision | A lead waits in your journal for as long as you leave it. |
+| 1 | Follow up when you like | Skill decision | A lead stays in your journal until you want it. |
 | 10 | Tier II studies | Shared | A second tier of studies opens. |
 | 20 | Second study slot | Shared | Two studies at once, and Tier III. |
 | 60 | Library orders | Shared | Someone you know wants studies finished: complete a number of them for coins and XP. |
@@ -404,8 +404,8 @@ Reward checkpoints in unlock order: 10 Weather routes · 20 Cargo runs · 30 Car
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 1 | Trace the millrace | Skill decision | Chart Willowbrook, then pack food and walk the old millrace. |
-| 1 | Uncover the towpath | Skill decision | A second walk finds a shortcut, and Willowbrook’s walks stay quicker for good. |
+| 1 | Trace the millrace | Skill decision | Chart Withy Green, then pack food and walk the old millrace. |
+| 1 | Uncover the towpath | Skill decision | A second walk finds a shortcut, and Withy Green’s walks stay quicker for good. |
 | 8 | Survey the drovers’ arch | Skill decision | Mossbarrow has a shortcut too, once it’s charted. Each town keeps its own. |
 | 20 | Finds in stages | Shared | Observations come fine (8%, one extra) or prize (1.5%, two extra and some XP). |
 | 40 | Map collection | Shared | Your fine and prize observations are kept per region. |
@@ -434,10 +434,10 @@ Reward checkpoints in unlock order: 10 Training choices · 20 Capture by weather
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 1 | Pick a course | Skill decision | The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Run the one you are short of. |
-| 5 | Bring up the laggard | Skill decision | A tenth of every lap also goes to your lowest stat. Train your best and the worst follows. |
+| 1 | Pick a course | Skill decision | The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. |
+| 5 | Bring up the laggard | Skill decision | A tenth of every lap also goes to your lowest stat. |
 | 10 | Light feet | Shared | Laps run 1% faster. |
-| 15 | Train for the next boss | Skill decision | Dodge helps most against a boss with a big special, Speed against a long fight. Check before a boss. |
+| 15 | Train for the next boss | Skill decision | Dodge helps most against a boss with a big special, and Speed in a long fight. |
 | 30 | Third stations | Shared | The leather bag, the oak log and the millstone. |
 | 60 | Fifth stations | Shared | The chain bag, the iron-shod ram and the cracked bell. |
 | 80 | Runed stations | Shared | The runed bag, the runed ram and the runed block. |
@@ -485,7 +485,7 @@ Reward checkpoints in unlock order: 10 Quick nocks · 20 Long draws · 30 Keep D
 | 20 | Sit the examination | Skill decision | Warm up with alchemy or in fights, then work twelve castings in front of the examiners. |
 | 40 | High Alchemy | Shared | Better coins from Alchemy. |
 | 60 | Bounties | Shared | A bounty from someone you know: defeat a number of one creature. |
-| 80 | Look for the spark that would not go out | Skill decision | Every win with a staff or wand is a 0.05% chance of a legendary find, yours by 2,500 wins. |
+| 80 | Look for the spark that wouldn’t go out | Skill decision | Every win with a staff or wand is a 0.05% chance of a legendary find, yours by 2,500 wins. |
 | 99 | Magic mastery | Shared | You earn 3% more Magic XP. |
 
 Reward checkpoints in unlock order: 10 Quartz runes · 20 Careful transmuting · 30 Maple staves · 40 High Alchemy · 50 Quick transmuting · 60 Bounties · 70 Overcharge · 80 Kindled Runes · 90 Spell Echo · 99 Magic mastery.

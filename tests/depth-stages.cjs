@@ -49,7 +49,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     const page1 = await p.evaluate(() => { DQ.go('fishing'); DQ.ui.render(true); const g = document.querySelector('#view .dp-guide');
       return g ? { text: g.textContent.replace(/\s+/g, ' ').trim(), face: !!g.querySelector('.dp-face'), key: g.dataset.dpk } : null; });
     assert.ok(page1, 'the guide shows on the skill page'); assert.equal(page1.key, 'guide:bait'); assert.ok(page1.face, 'in a giver’s voice, with their face');
-    assert.match(page1.text, /New: Bait/); assert.match(page1.text, /favourite bait/); assert.match(page1.text, /Next up: Fish pots, Fish with bait once to open it/);
+    assert.match(page1.text, /New: Bait/); assert.match(page1.text, /one bait they like best/); assert.match(page1.text, /Next up: Fish pots, Fish with bait once to open it/);
     if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'depth-stages-guide-1920.png') });
 
     /* 3. one real catch with bait opens pots, with its moment */
@@ -60,7 +60,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
         return { used: !!DQ.depthState().used.bait, pots: DQ.depthSysState('fishing', 'pots'), note: o ? { tier: DQ.noteTier(o), line: o.line, name: o.name } : null, set: !!DQ.potSet('shrimp'), potsUsed: !!DQ.depthState().used.pots };
       } finally { DQ.notify = n0; } });
     assert.ok(r3.used, 'a catch with bait is its first use'); assert.equal(r3.pots, 'open');
-    assert.ok(r3.note, 'opening the next system is a moment'); assert.equal(r3.note.tier, 'big'); assert.equal(r3.note.name, 'Fish pots'); assert.match(r3.note.line, /pot fishes while you don’t/);
+    assert.ok(r3.note, 'opening the next system is a moment'); assert.equal(r3.note.tier, 'big'); assert.equal(r3.note.name, 'Fish pots'); assert.match(r3.note.line, /pot does the fishing for you/);
     assert.equal(r3.set, true); assert.equal(r3.potsUsed, true);
 
     /* the level moment: Farming 50 waits on compost (an ordinary level note), Farming 10 opens rich soil (the big one) */

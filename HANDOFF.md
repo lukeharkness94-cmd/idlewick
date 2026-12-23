@@ -37,8 +37,15 @@ session adds its entry under "Recent sessions" and moves entries older than abou
    tests that only read them (`creature-polish`, `-1`, `-3`, `-5`, `-6`), go once the owner agrees.
 3. **Keep the suite green** (see Known test problems).
 
-## Known test problems (last seen 21 Dec 2026)
+## Known test problems (last seen 23 Dec 2026)
 
+- Full suite after the art redraw and the clean-up, 23 Dec (13ec3ef, `--jobs 3`; `boss-auto`, `ui-journeys` and
+  `ui-adventure` left out): 246 files, 229 passed, 3 flaky (`combat-motion`, `opening-routes-ui`, `catch-redraw`; each
+  passed alone), 14 failed. All 14 pass since. One was a real crash the redraw had caused: finishing a building stopped
+  Town projects redrawing (its thank-you card asked for the picture in the old format). The rest were tests quoting old
+  words or names, `docs/skill-depth.md` out of date, a row 2 px taller when its list had room to spare, and `ux-roles`
+  clicking a town sign as it was drawn again. The whole suite has not been run again since those fixes; the 14 and
+  their neighbours have.
 - Full suite on main, 20 Dec (`--jobs 2`, the owner's long sims excluded): 212 passed, 1 failed (`thieving-jobs`, a
   knock-out mid-test; fixed the same day).
 - Full suite on main, 20 Dec afternoon (`--jobs 3`): 212 passed, 2 flaky (`polish-peaks`, `work-scenes`), 0 failed.

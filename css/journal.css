@@ -565,7 +565,7 @@ html:not(.lw-1600):root:root #view .lr-recipes .activity-stage>.activity-caption
 @layer journal{:root:root:root #view .lr-flow .illustrated-card.locked>small,:root:root:root #view .lr-flow .illustrated-card.locked>small>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:left}:root:root:root #view .lr-flow .illustrated-card.locked{height:auto!important;min-height:40px!important;max-height:none!important}}
 /* a long recipe name ("Iron throwing knives") wraps to two lines: the card grows to hold it rather than clipping it
    (11 Dec 2026) */
-@layer journal{:root:root:root:root #view .activity-choices .illustrated-card:not(.locked){height:auto!important;min-height:80px!important;max-height:none!important;grid-template-rows:max-content max-content max-content!important}}
+@layer journal{:root:root:root:root #view .activity-choices .illustrated-card:not(.locked){height:auto!important;min-height:80px!important;padding-block:6px!important;max-height:none!important;grid-template-rows:max-content max-content max-content!important}}
 /* the shop's frame (owner, 11 Dec 2026): categories down the left, on Skill upgrades the skills beside them, then the
    shelf and its detail; only the shelf's cards scroll (js/shop_shell.js) */
 @layer journal{:root:root #view:has(> .shop-shell)>*{flex:none;margin:0}

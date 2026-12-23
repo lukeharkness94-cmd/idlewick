@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
     /* 1 */
     const h = await p.evaluate(() => { const L = DQ.hearthLive(), img = document.querySelector('.hearth-room'); return { ...L, rw: DQ.HEARTH_ROOM.w, w: parseFloat(img.style.width), town: !!document.querySelector('.home-scene img.scene'), pinned: !!document.querySelector('.home-scene + .home-pins .home-next, .home-pins .home-next') }; });
     assert.ok(Number.isInteger(h.scale) && h.scale >= 1 && h.rw === 540 && h.w === h.rw * h.scale, 'whole-number room scale: ' + JSON.stringify(h));
-    assert.match(h.note, /First Steps/, 'the goal is the note pinned over the room (owner, 18 Dec 2026)'); assert.ok(h.pinned, 'the goal card is pinned over the room'); assert.equal(h.town, false, 'inside, not the town picture');
+    assert.match(h.note, /Meet Elder Peg/, 'the goal is the note pinned over the room (owner, 18 Dec 2026)'); assert.ok(h.pinned, 'the goal card is pinned over the room'); assert.equal(h.town, false, 'inside, not the town picture');
     for (const k of ['window', 'shelf', 'map', 'chest', 'desk', 'board', 'kitchen']) assert.ok(h.spots.includes(k), 'hotspot ' + k);
     /* 2 */
     await p.click('.hearth-spot[data-spot="chest"]'); assert.equal(await p.evaluate(() => DQ.ui.view), 'character', 'the chest opens the backpack');

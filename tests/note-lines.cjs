@@ -10,7 +10,7 @@ const gone = [
   [/realm’s history/, 'no epic register'],
   [/Mossbarrow, past Grubnash/, 'a closed road names both ways through'],
   [/'The livestock trader is in Mossbarrow'/, 'a closed road names both ways through'],
-  [/'That road is not open yet', true/, 'a closed road names both ways through'],
+  [/'That road (is not|isn’t) open yet', true/, 'a closed road names both ways through'],
   [/reached level \$\{after\}!/, 'a companion levels its bond'],
   [/Beast bonuses are stronger/, 'a companion levels its bond'],
   [/You own a house!/, 'the cottage is called a cottage'],
@@ -23,6 +23,6 @@ const gone = [
   [/Village and other progress/, 'the place is Town'],
 ];
 for (const [re, why] of gone) assert.ok(!re.test(all), `${why}: ${re}`);
-assert.match(src['engine.js'], /That road is not open yet\. Beat \$\{boss\.boss\.short\} or finish restoring \$\{prev\.name\}\./);
+assert.match(src['engine.js'], /That road isn’t open yet\. Beat \$\{boss\.boss\.short\} or finish restoring \$\{prev\.name\}\./);
 assert.match(src['engine.js'], /can teach you \$\{s\.name\}\./);
 console.log('PASS notes and messages keep the area 5 wording rules');
