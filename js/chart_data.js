@@ -13,7 +13,7 @@ const place = (name, at, line) => ({ name, at, line });
 D.CHART = {
   kinds: ['way', 'goods', 'ruin'],
   /* what each kind is called before it's found */
-  words: { way: 'A quicker way', goods: 'Something else to carry', ruin: 'An old ruin' },
+  words: { way: 'A quicker way', goods: 'More to carry', ruin: 'An old ruin' },
   /* walks to find each, by town in the map's order */
   need: { way: [8, 12, 16, 24, 32, 40, 50, 60], goods: [12, 20, 28, 40, 55, 70, 90, 110], ruin: [15, 25, 40, 60, 80, 110, 140, 180] },
   quicker: .75,      /* a walk's time once the quicker way is known */
@@ -23,7 +23,7 @@ D.CHART = {
     willowbrook: { next: 'mossbarrow', carry: { log_oak: 2 }, crop: ['potato', 6], cost: { coins: 400, plank_normal: 12, bar_bronze: 4 },
       way: place('Stepping stones', [82, 197], 'Eight stones across the brook. The fifth one wobbles.'),
       goods: place('Windfall wood', [40, 164], 'Last winter’s gales took down a stand of oaks and nobody’s been to clear it.'),
-      ruin: place('Old millrace', [68, 228], 'The mill burned down forty years ago. The wheel’s still here, and most of one wall.') },
+      ruin: place('Old millrace', [92, 229], 'The mill burned down forty years ago. The wheel’s still here, and most of one wall.') },
     mossbarrow: { next: 'saltmere', carry: { crop_wheat: 3 }, crop: ['wheat', 6], cost: { coins: 1000, plank_oak: 12, bar_bronze: 8 },
       way: place('The sunken lane', [126, 176], 'A lane between two hedges. You can’t be seen from the road, so the geese don’t come.'),
       goods: place('Nobody’s field', [58, 112], 'Two families have argued over it for sixty years, so nobody ever cuts the wheat.'),
@@ -49,8 +49,8 @@ D.CHART = {
       goods: place('Sunny ledge', [436, 56], 'It faces south, out of the wind, and it’s yellow with sunbloom.'),
       ruin: place('Bell-ringer’s rest', [452, 110], 'Two hundred steps up to the old bell, and this is where you sat down.') },
     hollow: { next: 'emberfall', carry: { log_elder: 3 }, crop: ['starfruit', 2], cost: { coins: 80000, plank_elder: 20, bar_adamant: 12 },
-      way: place('Raised causeway', [438, 184], 'It was under six inches of water. You walk where the posts are.'),
-      goods: place('The king’s avenue', [449, 197], 'Two rows of elders, forty trees. The gales have had five of them.'),
+      way: place('Raised causeway', [431, 183], 'It was under six inches of water. You walk where the posts are.'),
+      goods: place('The king’s avenue', [453, 195], 'Two rows of elders, forty trees. The gales have had five of them.'),
       ruin: place('Flooded gatehouse', [433, 223], 'The gate’s wide open. The water came in after everybody left.') }
   },
   /* what a rebuilt ruin can be. Changing it is free. From Exploration 99 every one of them does more (`named`). */
@@ -75,7 +75,7 @@ C.long = [
   { id: 'walk_pass', lvl: 80, name: 'The mountain pass', towns: ['ironpeak', 'gloomfen', 'emberfall'], times: 2, need: 50,
     line: 'Up over the back of the mountains and down through the fen to the forges.',
     path: [[240, 164], [224, 184], [232, 200], [252, 206], [274, 196], [288, 176], [282, 150], [276, 122], [284, 98], [300, 88], [318, 98], [326, 122], [316, 160], [330, 186], [350, 178], [360, 168]],
-    mark: { name: 'The Sleeping Giant', at: [240, 197], line: 'From the north it’s a hill. From the south it’s a man lying on his back, with trees growing out of his ears.' },
+    mark: { name: 'The Sleeping Giant', at: [236, 224], line: 'From the north it’s a hill. From the south it’s a man lying on his back, with trees growing out of his ears.' },
     keep: { id: 'stone_giant', name: 'Stone giant', line: 'Carved by a shepherd with a lot of time. It’s asleep as well.' } },
   { id: 'walk_high', lvl: 90, name: 'The high road', towns: ['skyreach', 'hollow'], times: 2, need: 60,
     line: 'Along the tops from Highstairs, above the clouds most of the way.',

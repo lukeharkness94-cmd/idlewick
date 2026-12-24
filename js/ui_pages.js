@@ -59,7 +59,7 @@ UI.leftToExplore = town => {
     ${row('paw', met < mons.length ? `<b>${mons.length - met}</b> of ${mons.length} creatures not yet met` : `Every creature met (${mons.length})`, met === mons.length)}
     ${projs.length ? row('house', pLeft ? `<b>${pLeft}</b> of ${projs.length} places to restore` : 'Everything restored', !pLeft) : ''}
     ${finds ? row('star', `${finds} discover${finds === 1 ? 'y' : 'ies'} made here`, true) : ''}</ul>
-    <div class="btnrow"><button class="btn sm" data-do="go" data-a="exploration">${ico('exploration')} Exploration</button><button class="btn sm" data-do="go" data-a="quests">${ico('quest')} Quests</button></div></div>`;
+    <div class="btnrow"><button class="btn sm" data-do="${UI.openChart ? 'chartopen' : 'go'}" data-a="${UI.openChart ? town : 'exploration'}">${ico('exploration')} Exploration</button><button class="btn sm" data-do="go" data-a="quests">${ico('quest')} Quests</button></div></div>`;
 };
 UI.V.map = () => {
   const sel = UI.mapSel = UI.mapSel || S().town, t = D.TOWN[sel], open = DQ.townUnlocked(t.id), here = S().town === sel, boss = D.MON[t.boss], done = S().towns[sel] && S().towns[sel].boss;
@@ -551,7 +551,7 @@ UI.init = () => {
         if (node) { UI.taskChoice[node.skill] = act.id; (S().lastPick = S().lastPick || {})[node.skill] = act.id; }
         if (recipe) {
           const group = DQ.recipeGroup(recipe);
-          UI.taskChoice[recipe.skill] = act.id;
+          UI.taskChoice[recipe.skill] = act.id; if (recipe.skill === 'exploration') (S().lastPick = S().lastPick || {}).exploration = act.id;
           UI.selectRecipeWorkspace?.(recipe.skill);
           UI.tab[recipe.skill] = group.g;
           UI.tab[recipe.skill + 'sub'] = group.s || null;

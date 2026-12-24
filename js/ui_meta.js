@@ -58,7 +58,7 @@ const DONE_WORD = { fish: 'caught', wood: 'chopped', mine: 'mined', thieve: 'sto
 const HUDB = {
   eta: e => { const a = DQ.act, sk = a && DQ.actSkill(); let t = ''; if (sk && DQ.lvl(sk) < 99) { const r = DQ.xpRate(sk), need = D.XPF[DQ.lvl(sk) + 1] - S().xp[sk]; if (r > 0 && need > 0) t = `Lv ${DQ.lvl(sk) + 1} in ${DQ.fmtTime(need / r)}`; } UI.set(e, t); e.hidden = !t; },
   rate: e => { const r = sumRate() * 3600000; UI.set(e, r > 0 ? `${fmt(r)} XP/hr` : ''); e.hidden = !(r > 0); },
-  count: e => { const a = DQ.act; UI.set(e, a ? `${fmt(a.count || 0)} ${DONE_WORD[a.kind] || 'done'}` : ''); },
+  count: e => { const a = DQ.act, r = a && a.kind === 'recipe' && D.RECIPES[a.id]; UI.set(e, a ? `${fmt(a.count || 0)} ${r && (r.walk || r.long) ? a.count === 1 ? 'walk' : 'walks' : DONE_WORD[a.kind] || 'done'}` : ''); },
 };
 UI.B.hud = (e, k) => HUDB[k] && HUDB[k](e);
 Object.assign(UI.B, {

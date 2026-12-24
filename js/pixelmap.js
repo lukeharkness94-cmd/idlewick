@@ -20,9 +20,11 @@ function seaCells() {
 const cache = {}, towns = {};
 function mapImage() {
   if (!UI.mapCells) seaCells(); const M = hand(); if (!M) return null;
-  const key = D.TOWNS.map(t => DQ.townUnlocked(t.id) ? 1 : 0).join('');
-  return cache[key] || (cache[key] = picture(M.sheet(id => DQ.townUnlocked(id))).toDataURL());
+  const key = DQ.sheetKey(); return cache[key] || (cache[key] = UI.mapSheet().toDataURL());
 }
+/* the sheet as a canvas, for a town's own piece of it (js/chart_page.js); it changes when a road opens */
+DQ.sheetKey = () => D.TOWNS.map(t => DQ.townUnlocked(t.id) ? 1 : 0).join('');
+let sheetCv = null; UI.mapSheet = () => { const M = hand(); if (!M) return null; const key = DQ.sheetKey(); if (!sheetCv || sheetCv.key !== key) sheetCv = { key, cv: picture(M.sheet(id => DQ.townUnlocked(id))) }; return sheetCv.cv; };
 const townPic = id => { const M = hand(), g = M && M.town(id); return g ? (towns[id] || (towns[id] = picture(g).toDataURL())) : null; };
 UI.mapSVG = sel => {
   const cur = DQ.S.town, ct = D.TOWN[cur], L = DQ.S.look, eq = DQ.S.equip, I = D.ITEMS;
@@ -42,7 +44,10 @@ UI.mapSVG = sel => {
   /* the svg's own box is a whole number of half maps wide (980, 1470, 1960...) so an art pixel is a whole number of page
      pixels, or the panel's width when that is less; the drawing runs on past the map's edge and the panel cuts it */
   const M = hand(), url = mapImage(), pic = url ? `<image href="${url}" x="${-M.ox * 2}" y="${-M.oy * 2}" width="${M.w * 2}" height="${M.h * 2}" preserveAspectRatio="none" class="pxsvg"/>` : '';
-  return `<div class="map-table" style="flex:1 1 auto;min-height:0;display:flex;justify-content:center;overflow:hidden;border-radius:8px;background:${M ? M.table : '#5c4033'}"><svg class="map pxmap" style="flex:none;height:100%;overflow:visible;background:none;border-radius:0;width:min(100%,980px);width:max(min(100%,980px),round(down,100%,490px))" viewBox="0 0 980 500" role="group" aria-label="World map">${pic}${segs}${marks}
+  /* what the hero's walks have found and the long walks they've taken (js/chart_page.js), and their name at Exploration 99 */
+  const routes = UI.mapRoutes ? UI.mapRoutes() : '', finds = (UI.mapMarks ? UI.mapMarks() : []).map(m => `<image href="${m.url}" x="${Math.round(m.x) * 2 - m.w}" y="${(Math.round(m.y) - m.h) * 2}" width="${m.w * 2}" height="${m.h * 2}" class="pxsvg found-mark" data-tip="text:${esc(m.name)}. ${esc(m.say)}"/>`).join('');
+  const named = DQ.mapNamed && DQ.mapNamed() ? `<text x="212" y="4" text-anchor="middle" class="ml signed">Mapped by ${esc(DQ.S.name || 'Adventurer')}</text>` : '';
+  return `<div class="map-table" style="flex:1 1 auto;min-height:0;display:flex;justify-content:center;overflow:hidden;border-radius:8px;background:${M ? M.table : '#5c4033'}"><svg class="map pxmap" style="flex:none;height:100%;overflow:visible;background:none;border-radius:0;width:min(100%,980px);width:max(min(100%,980px),round(down,100%,490px))" viewBox="0 0 980 500" role="group" aria-label="World map">${pic}${segs}${routes ? `<image href="${routes}" x="0" y="0" width="980" height="500" class="pxsvg"/>` : ''}${finds}${marks}${named}
     <g id="hero-pin" transform="translate(${ct.x} ${ct.y - 40})" class="pin"><image href="${hero}" x="-24" y="-40" width="48" height="48" class="pxsvg bobsvg"/></g></svg></div>`;
 };
 })();

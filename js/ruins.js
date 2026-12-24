@@ -46,6 +46,6 @@ Q.ruinSet = (town, use) => { if (off() || !C.towns[town] || !Object.hasOwn(C.use
   return true; };
 /* what a use does here, in words */
 Q.ruinSays = (town, use) => { const more = named(); if (use === 'lookout') return `Rare finds turn up ${more ? 'twice as often' : 'half as often again'} in both towns.`;
-  if (use === 'stall') return `Sells you lunch, so walks in both towns take no bread${more ? ', and bring back double 10% more often' : ''}.`;
+  if (use === 'stall') return `Sells you lunch, so walks take no bread${more ? ', and double up 10% more often' : ''}.`;
   const g = Q.gardenCrop(town), known = !Q.itemDiscovered || Q.itemDiscovered(g.id); return known ? `Puts ${g.n} ${Q.countName ? Q.countName(g.n, Q.lowItem(D.ITEMS[g.id].name)) : Q.lowItem(D.ITEMS[g.id].name)} in your bank every hour.` : 'Puts a few vegetables in your bank every hour.'; };
 })();

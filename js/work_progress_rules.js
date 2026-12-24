@@ -29,7 +29,7 @@ const breakAt = (key, n) => pickInt('break|' + key + '|' + n, T.crumble.min, T.c
 const rawShows = (frac, steps = T.stages) => { const f = Math.max(0, Math.min(1, +frac || 0)); return 1 - Math.min(steps, Math.floor(f * steps)) / steps; };
 /* the ingredient to lay over the finished piece: the one the piece is made from (its raw form, a bar, a hide), else the
    first consumed input that has a picture */
-const mainInput = (r, D) => { if (!r || !r.in) return null; const ids = Object.keys(r.in).filter(id => D.ITEMS && D.ITEMS[id] && D.ITEMS[id].type !== 'tool');
+const mainInput = (r, D) => { if (!r || !r.in || r.skill === 'exploration') return null; /* lunch isn't what's on the easel */ const ids = Object.keys(r.in).filter(id => D.ITEMS && D.ITEMS[id] && D.ITEMS[id].type !== 'tool');
   const out = Object.keys(r.out || {})[0] || '';
   return ids.find(id => id === 'raw_' + out || id.replace(/^raw_/, '') === out) || ids.find(id => /^(raw_|bar_|ore_|log_|hide|leather|herb_|crop_)/.test(id)) || ids[0] || null; };
 /* the felled tree's phase at time t seconds after it began to fall: its angle, the stump left, and the new tree's growth */
