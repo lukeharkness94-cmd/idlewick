@@ -97,9 +97,9 @@
     const other = outsideActivities(sum, activities);
     if (total(other.xp) || total(other.items)) activities.push(other);
     if (activities.length === 1) activities[0] = { ...activities[0], only: true };
-    const running = Q.act ? `${esc(Q.actLabel())}, still going` : sum.label ? 'Your previous task has ended.' : 'Nothing was running.';
+    const running = Q.act ? Q.act.fetch ? `${esc(Q.actLabel())}, then back to ${esc(Q.actLabel(Q.act.fetch.back).toLowerCase())}` : `${esc(Q.actLabel())}, still going` : sum.label ? 'Your previous task has ended.' : 'Nothing was running.';
     const updates = (sum.stops || []).map(stop => `<p class="wb-status ${stop.done ? '' : 'warn'}">${stop.done ? 'Finished' : 'Stopped'} after ${Q.fmtTime(stop.after)}: ${esc(stop.label)}. ${esc(stop.reason)}</p>`);
-    const purchases = (sum.restocked || []).map(entry => `<p class="wb-status">Restocked ${esc(entry.items)} for ${fmt(entry.cost)} coins.</p>`);
+    const purchases = Q.tripLines(sum.trip).map(line => `<p class="wb-status">${esc(line)}</p>`);
     const recovery = Q.S.recoveryLeft > 0 ? `<p class="wb-status warn">Recovering from a defeat, no fighting for ${Q.fmtTime(Q.S.recoveryLeft)}, other work at half speed.</p>` : '';
     const pending = (Q.S.inbox || []).length;
     const lead = UI.returnNews(), project = lead?.kind === 'project' ? null : Q.returnChoices?.().find(choice => choice.art?.startsWith('project:'));

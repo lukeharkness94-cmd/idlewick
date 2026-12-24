@@ -107,7 +107,7 @@ const baitAfter = (key, made) => { if (!made || !key.startsWith('fish:')) return
   if (known[b] === undefined) { const like = DQ.fishBait(fish) === b; known[b] = like ? 1 : 0; const fn = lc(nm((D.NODE['fish:' + fish] || {}).item) || fish).replace(/^raw /, '');
     say(like ? `The ${fn} loves ${lc(nm(b))}. ♥` : `The ${fn} ignores ${lc(nm(b))}. ✗`, like ? 'good' : '');
     note({ key: 'dpbait:' + fish, icon: 'fish', col: like ? '#e86a8a' : '#a8a8a8', title: like ? `${MARK.like} Its favourite bait` : `${MARK.no} Not its favourite`, text: `${nm(b)} at ${(D.NODE['fish:' + fish] || {}).name || fish}.` }); }
-  if (DQ.have(b) < 1) say(`You are out of ${lc(nm(b))}. Fishing on without bait.`, ''); };
+  if (DQ.have(b) < 1 && !DQ.supplyBait(b)) say(`You are out of ${lc(nm(b))}. Fishing on without bait.`, ''); };
 
 /* ================= Fishing: pots, set and collected later ================= */
 addItem('fish_pot', { name: 'Fish pot', type: 'craft', ic: 'basket', col: '#b8904a', val: 12, desc: 'A willow pot with a funnel at one end. Fish swim in and can’t find the way back.' });

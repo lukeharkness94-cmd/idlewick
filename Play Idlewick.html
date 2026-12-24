@@ -4631,7 +4631,7 @@ html.calm .tc-alive{animation:none;will-change:auto}
 .guild-list{display:flex;flex-direction:column;gap:7px;min-height:0;margin:0}
 .guild-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;flex:none;cursor:pointer}
 .guild-row.on{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 10%,var(--panel2))}.guild-row>span{display:flex;flex-direction:column;gap:4px}.guild-row b{font:var(--fw-strong) var(--fs-read) var(--f-body)}.guild-row small{font:var(--fw-regular) var(--fs-meta) var(--f-body);color:var(--mute)}
-.guild-detail{display:flex;flex-direction:column;gap:16px;margin:0;min-height:0}.guild-detail>h2{font-size:var(--fs-h1);margin:0}.guild-detail .journal-giver img{width:96px!important;height:96px!important}
+.guild-about{margin:0;font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-body);color:var(--mute)}.guild-detail{display:flex;flex-direction:column;gap:16px;margin:0;min-height:0}.guild-detail>h2{font-size:var(--fs-h1);margin:0}.guild-detail .journal-giver img{width:96px!important;height:96px!important}
 .guild-reading{display:flex;flex-direction:column;gap:16px;min-height:0;flex:1}.guild-how{font:var(--fw-regular) var(--fs-read)/var(--lh-body) var(--f-body);color:var(--mute);margin:0}
 .guild-gate{padding:12px;background:var(--panel2);font:var(--fw-regular) var(--fs-read) var(--f-body);margin:0}.guild-gate p{margin:4px 0}
 .guild-objectives{border-top:1px solid var(--line);padding-top:14px}.guild-objectives h3{font-size:var(--fs-h3);margin:6px 0 10px}.guild-objectives>.sm{margin:12px 0 0;font-size:var(--fs-meta)}.guild-objectives .obj{font-size:var(--fs-read)}
@@ -8375,9 +8375,14 @@ html.mid-h #view .combat-x .cw-window .cw-mons{row-gap:4px}
 #view>.br-page .br-big{font-family:var(--f-ui);font-size:var(--fs-h1);line-height:var(--lh-tight);color:var(--ink)}
 #view>.br-page .br-line{font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink);margin:0}
 #view>.br-page .br-line.quiet{color:var(--ink2,#4a5560)}
-#view>.br-page .br-mod{background:var(--card);border-radius:10px;padding:10px 12px;box-shadow:0 3px 0 var(--card-edge),var(--card-soft,none);display:flex;flex-direction:column;gap:2px;font-size:var(--fs-body);line-height:var(--lh-body)}
-#view>.br-page .br-mod b{font-size:var(--fs-label);font-weight:var(--fw-strong)}
-#view>.br-page .br-mod small{color:var(--ink2,#4a5560);font-size:var(--fs-meta)}
+#view>.br-page .br-twists{display:flex;flex-direction:column;gap:8px}
+#view>.br-page .br-twist{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;padding:6px 12px;border:0;border-radius:10px;background:var(--card);box-shadow:0 3px 0 var(--card-edge),var(--card-soft,none);text-align:left;font:inherit;color:var(--ink)}
+#view>.br-page .br-twist.selected{background:var(--nav-on)}
+#view>.br-page .br-twist b{font-size:var(--fs-label);font-weight:var(--fw-strong);line-height:var(--lh-snug)}
+#view>.br-page .br-twist small{font-size:var(--fs-meta);color:var(--ink2,#4a5560);white-space:nowrap}
+#view>.br-page .br-bell{width:20px;height:30px}
+#view>.br-page .br-bell img{display:block;width:20px;height:30px;max-width:none;image-rendering:pixelated;filter:brightness(0) opacity(.35)}
+#view>.br-page .br-bell.got img{filter:none}
 #view>.br-page .br-rook{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start}
 #view>.br-page .br-rook img{width:64px;height:64px;image-rendering:pixelated;border-radius:8px;background:#3e5a73}
 #view>.br-page .br-rook p{margin:0;font-size:var(--fs-body);line-height:var(--lh-body);font-style:italic}
@@ -8478,7 +8483,9 @@ DQ.checkRule = () => {};
 DQ.itemBonusHtml = () => '';
 DQ.techDone = () => false;
 DQ.beastActive = () => null;
-DQ.raidsOpen = () => false;
+DQ.raidsOpen = () => false; DQ.raidBells = () => [];
+DQ.supplyOut = () => ''; DQ.supplyStart = () => false; DQ.supplyBait = () => false; DQ.buyFood = () => false; DQ.refeed = () => false;
+DQ.fetchTick = () => {}; DQ.tripTick = () => {}; DQ.newTrip = () => null; DQ.tripLines = () => [];
 DQ.hearthPlace = () => {};
 DQ.lateGoals = () => [];
 DQ.lateStep = () => null;
@@ -21228,7 +21235,8 @@ const SLOTS = {
   tools: { slots: [[211, 22], [229, 22], [247, 22], [265, 22], [283, 22]], w: 16, h: 16, rail: { x: 209, y: 17, w: 92, h: 4 } },
   pages: { slots: [[226, 126], [240, 126], [254, 126]], w: 11, h: 11 },
   slips: { slots: [[156, 82], [170, 86], [184, 81]], w: 11, h: 13, on: 'board' },
-  boots: { slots: [[10, 192]], w: 24, h: 14 }
+  boots: { slots: [[10, 192]], w: 24, h: 14 },
+  bells: { slots: [[156, 16]], w: 42, h: 20, at: { heavy: 1, hides: 11, shields: 21, payday: 31 } }
 };
 
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -21280,11 +21288,12 @@ const bootLabel = (reached, total = 8) => { const r = Math.max(1, Math.min(total
 const doneSlips = (chain, states, n = SLIPS_MAX) => (chain || []).filter(id => (states || {})[id] === 'done').slice(-n);
 const SLIPS_MAX = 3;
 
-const plan = ({ tools = [], pages = [], slips = [], reached = 1, total = 8 } = {}) => [].concat(
+const plan = ({ tools = [], pages = [], slips = [], bells = [], reached = 1, total = 8 } = {}) => [].concat(
   row('tools', tools.map(t => ({ key: 'tool:' + t.fam, id: t.id, fam: t.fam, name: t.name, label: `${t.name}, on the rack, open Tools`, act: ['go', 'tools'] }))),
   row('pages', pages.map(p => ({ key: 'page:' + p.topic + '|' + p.key, kind: p.kind, sketch: sketchOf(p.kind), name: p.name, label: `Field guide: ${p.name}, every entry`, act: ['rememberguide', p.topic + '|' + p.key] }))),
   row('slips', slips.map(s => ({ key: 'slip:' + s.id, id: s.id, name: s.name, noSpot: true, label: `Done: ${s.name}` }))),
-  row('boots', [{ key: 'boots:' + bootWear(reached, total), wear: bootWear(reached, total), name: 'Your boots', label: bootLabel(reached, total), act: ['go', 'map'] }]));
+  row('boots', [{ key: 'boots:' + bootWear(reached, total), wear: bootWear(reached, total), name: 'Your boots', label: bootLabel(reached, total), act: ['go', 'map'] }]),
+  row('bells', !bells.length ? [] : [{ key: 'bells:' + bells.map(b => b.id).join('+'), bells: bells.map(b => b.id), name: 'Vault bells', label: `From the King’s vaults: ${bells.map(b => b.name.replace(/^The /, 'the ')).join(', ')}. Open Bell Raids`, act: ['go', 'bellraids'] }]));
 
 const gate = ({ sim = false, forecasting = false, calm = false } = {}) => sim || forecasting ? 'off' : calm ? 'still' : 'live';
 
@@ -22289,7 +22298,7 @@ DQ.NOTE_TIERS = [
   T_(TOAST, /^(discovery:|safebp:|depthrare:|dpcross:|research:|recipe:|tech:|beast:|mast:|egg:|folk:|letter:|relics:)/),
   T_(TOAST, /^(world:|depthevent$)/),
   T_(LOG, /^lvlq:/),
-  T_(LOG, /^(worldaway:|worker-done:|w:|furn:|museum$|rumour:|lure:|read:|dpbait:|dpline:|offline$|qnext$|taskdone$|chest$|drop:|rare:)/),
+  T_(LOG, /^(worldaway:|worker-done:|w:|furn:|museum$|rumour:|restock$|lure:|read:|dpbait:|dpline:|offline$|qnext$|taskdone$|chest$|drop:|rare:)/),
 ];
 const NOTE_KIND = { level: TOAST, adv: TOAST, perk: TOAST, quest: TOAST, boss: TOAST, death: TOAST, warn: TOAST, ach: TOAST, folk: TOAST, discovery: TOAST, event: TOAST, unlock: TOAST, loot: LOG, info: LOG };
 const sysIdOf = x => (x.sys && x.sys.id) || (x.kind === 'signature' && x.arg && x.arg.id) || null;
@@ -22966,55 +22975,18 @@ const recoveryActive = () => S().recoveryLeft > 0;
 DQ.restBars = kind => kind === 'fight' || kind === 'drill' || kind === 'scout';
 DQ.recovering = () => !DQ.forecasting && recoveryActive();
 DQ.REST_SLOW = 2;
-const recoveryPurchaseAllowed = () => !DQ.forecasting && S().settings.autoRestock !== false;
 const stopTime = () => DQ.sim.on && DQ.sim.awayNow !== undefined ? DQ.sim.awayNow : Date.now();
-function restock(needs) {
-  const store = D.SHOPS[S().town] || [];
-  const buys = Object.entries(needs).filter(([, count]) => count > 0);
-  if (!recoveryPurchaseAllowed() || !buys.length) return false;
-  if (buys.some(([id, count]) => !store.includes(id) || DQ.buyMax(id) < count ||
-    Object.keys(DQ.shopMaterialCost?.(id) || {}).length)) return false;
-  const cost = buys.reduce((sum, [id, count]) => sum + DQ.buyPrice(id) * count, 0);
-  if (cost > S().coins) return false;
-  for (const [id, count] of buys) DQ.buy(id, count);
-  const items = buys.map(([id, count]) => `${count} × ${itemName(id)}`).join(', ');
-  if (DQ.sim.on) (DQ.sim.restocked ||= []).push({ items, cost });
-  else DQ.log(`Restocked ${items} for ${cost} coins.`, 'good');
-  return true;
-}
-function recipeRestock(recipe) {
-  return !(DQ.recipeGate && DQ.recipeGate(recipe)) && restock(
-    Object.fromEntries(Object.entries(recipe.in).map(([id, count]) => [id, count - DQ.have(id)])));
-}
-function fightRestock(supply, preferred) {
-  const id = preferred || supply.item;
-  if (D.ITEMS[id]?.slot === 'ammo') {
-    if (!DQ.canEquip(id).ok) return false;
-    if (DQ.have(id) > 0) return DQ.equipItem(id).ok;
-    return restock({ [id]: 20 }) && DQ.equipItem(id).ok;
-  }
-  if (id !== 'rune') return false;
-  const spell = D.SPELLS.find(sp => sp.id === S().spell && DQ.lvl('magic') >= sp.lvl) || D.SPELLS[0];
-  return restock({ rune: Math.max(10, spell.runes) - DQ.have('rune') });
-}
-const retryTask = (task, retry) => {
-  if (!task || task.restocked || !recoveryPurchaseAllowed() || !DQ.unattended?.() || !retry()) return false;
-  task.restocked = true;
-  if (S().act) S().act.restocked = true;
-  return true;
-};
-
 DQ.startAct = (kind, id, o = {}) => {
   if (DQ.act && DQ.act.kind === kind && DQ.act.id === id && !o.quiet) return DQ.stopAct();
   const bad = m => { if (!o.quiet) DQ.toast(m, true); o.onBlocked?.(m); return false; };
   if (recoveryActive() && DQ.restBars(kind)) return bad(`Too battered to fight for another ${DQ.fmtTime(S().recoveryLeft)}. Other work still goes, at half speed.`);
-  let restocked = false;
+  if (o.queued && !DQ.forecasting && DQ.supplyStart({ kind, id, pace: o.pace, rule: o.rule, limit: o.limit })) return true;
   if (kind === 'recipe') {
     const r = D.RECIPES[id]; if(!r)return bad('Unknown recipe');const gate=DQ.recipeGate&&DQ.recipeGate(r);if(gate)return bad(gate);if (!DQ.skillUnlocked(r.skill)) return bad(`${D.SK[r.skill].name} is not unlocked yet`);
     if (!DQ.recipeLvlOk(r)) return bad(`Needs ${D.SK[r.skill].name} ${r.lvl}`);
     if (DQ.recipeUsable && !DQ.recipeUsable(r)) return bad('You haven’t found this recipe');
     const discovery=DQ.recipeDiscovery(r);if(discovery)return bad(discovery.reason);
-    if (!DQ.canMake(r) && !(o.queued && (restocked = recipeRestock(r)))) return bad('You are missing materials');
+    if (!DQ.canMake(r)) return bad('You are missing materials');
   } else if (kind === 'alch') {
     if (!DQ.skillUnlocked('magic') || DQ.lvl('magic') < D.ALCH[0].lvl) return bad(`Alchemy needs Magic ${D.ALCH[0].lvl}`);
     if (DQ.have('rune') < 2) return bad('You need Arcane runes. The shop sells them.');
@@ -23028,7 +23000,7 @@ DQ.startAct = (kind, id, o = {}) => {
     if (m.boss && DQ.combatLvl() < m.boss.req) return bad(`You need combat level ${m.boss.req} to challenge ${m.boss.short}`);
     if (m.mini && DQ.combatLvl() < m.mini.req) return bad(`You need combat level ${m.mini.req} to challenge ${m.mini.short}`);
     const supply = DQ.fightSupplyNeed();
-    if (supply && !(o.queued && (restocked = fightRestock(supply)))) return bad(supply.reason);
+    if (supply) return bad(supply.reason);
     D.rescaleFoes(); DQ.fight = { id, hp: m.hp, round: 0, mt: 0, ma: 0, pa: 0, phase: 0, st: 0 };
   } else if (EXT[kind]) {
     const skill = EXT[kind].skillFor?.(id) || EXT[kind].skill;
@@ -23045,7 +23017,7 @@ DQ.startAct = (kind, id, o = {}) => {
   const pace = o.pace || S().defPace || 'steady', rule = o.rule || 'none';
   DQ.act = { kind, id, t0: Date.now(), pace, rule, count: 0, elapsed: 0, progress: 0, limit: o.limit || 0 }; DQ.act.dur = DQ.actDur(DQ.act);
   const sk = DQ.actSkill(DQ.act); DQ.act.lvlTarget = sk ? Math.min(99, DQ.lvl(sk) + 1) : 0;
-  const supplies = { restocked, preferredAmmo: kind === 'fight' ? S().ammo.id : null };
+  const supplies = { preferredAmmo: kind === 'fight' ? S().ammo.id : null };
   Object.assign(DQ.act, supplies);
   S().act = { kind, id, pace, rule, count: 0, elapsed: 0, lvlTarget: DQ.act.lvlTarget, limit: o.limit || 0, ...supplies }; S().lastPace = pace;
   if (!DQ.forecasting) delete S().lastPlannedStop;
@@ -23135,7 +23107,7 @@ function gatherDone(kind, n) {
   }
 }
 function thieveDone(n) {
-  const need = DQ.heistNeed && DQ.heistNeed(n); if (need) return DQ.stopAct(false, need);
+  const need = DQ.heistNeed && DQ.heistNeed(n); if (need) { const more = DQ.supplyOut(DQ.act); if (more === 'away') return; if (!more) return DQ.stopAct(false, need); }
   const st = (DQ.thiefStep && DQ.thiefStep(n)) || { xp: 1, coins: 1, loot: 1, pay: 0 };
   if (chance(DQ.riskFail(DQ.successChance('thieve', n)))) { if (DQ.act) DQ.act.count++;
     const c = st.coins ? Math.round(rnd(n.cmin, n.cmax) * st.coins * DQ.coinMult()) : 0; if (c) DQ.addCoins(c); DQ.petRoll('skill', 'thieving');
@@ -23157,10 +23129,10 @@ function thieveDone(n) {
 }
 const missingRecipeInput = r => Object.entries(r.in).find(([id, n]) => DQ.have(id) < n)?.[0];
 function recipeDone(r) {
-  if (!DQ.canMake(r) && !retryTask(DQ.act, () => recipeRestock(r))) {
+  if (!DQ.canMake(r)) { const more = DQ.supplyOut(DQ.act); if (more === 'away') return; if (!more) {
     const missing = missingRecipeInput(r);
     return DQ.stopAct(false, missing ? `Out of ${itemName(missing).toLowerCase()}.` : 'Recipe requirements changed.');
-  }
+  } }
   Object.entries(r.in).forEach(([k, n]) => DQ.take(k, n));
   const outId = Object.keys(r.out)[0];
   if (DQ.act) DQ.act.count++;
@@ -23177,7 +23149,7 @@ function recipeDone(r) {
   }
   const made = DQ.act ? DQ.act.count : 0;
   if (DQ.act && DQ.act.limit && made >= DQ.act.limit) DQ.stopAct(false, `${made} ${r.name.toLowerCase()} made, as planned. Your pack is ready.`, true);
-  else if (!DQ.canMake(r) && !retryTask(DQ.act, () => recipeRestock(r))) {
+  else if (!DQ.canMake(r) && !DQ.supplyOut(DQ.act)) {
     const missing = missingRecipeInput(r);
     DQ.stopAct(false, missing ? `Out of ${itemName(missing).toLowerCase()}.` : 'Recipe requirements changed.');
   }
@@ -23185,12 +23157,13 @@ function recipeDone(r) {
 DQ.alchSpell = () => [...D.ALCH].reverse().find(a => DQ.lvl('magic') >= a.lvl);
 function alchDone(id) {
   const a = DQ.alchSpell(), it = D.ITEMS[id];
+  if (a && DQ.have(id) > 0 && DQ.have('rune') < a.runes && DQ.supplyOut(DQ.act) === 'away') return;
   if (!a || DQ.have(id) < 1 || DQ.have('rune') < a.runes || DQ.isEquipped(id)) return DQ.stopAct(false, DQ.have(id) < 1 ? `No ${it.name.toLowerCase()} left to transmute.` : 'Out of Arcane runes.');
   DQ.take(id, 1); DQ.take('rune', a.runes);
   const c = Math.round(it.val * a.mult); DQ.addCoins(c);
   const x = DQ.addXp('magic', a.xp); floatXp('magic', x); DQ.floatAt(document.querySelector('.card.active'), `${ico('coin')}+${c} coins`, '#f3d58a');
   S().stats.alch++; DQ.sfx('cast'); if (DQ.act) DQ.act.count++;
-  if (DQ.have(id) < 1 || DQ.have('rune') < a.runes) DQ.stopAct(false, DQ.have(id) < 1 ? `Finished: no ${it.name.toLowerCase()} left.` : 'Out of Arcane runes.');
+  if (DQ.have(id) < 1 || DQ.have('rune') < a.runes && !DQ.supplyOut(DQ.act)) DQ.stopAct(false, DQ.have(id) < 1 ? `Finished: no ${it.name.toLowerCase()} left.` : 'Out of Arcane runes.');
 }
 DQ.isEquipped = id => Object.values(S().equip).includes(id);
 
@@ -23265,7 +23238,7 @@ DQ.eat = (id, auto) => {
 function autoEat() {
   const s = S().settings; if (!s.autoEat) return;
   const max = DQ.maxHp(); if (S().hp > max * s.eatAt / 100) return;
-  const foods = DQ.foods(); if (!foods.length) return;
+  let foods = DQ.foods(); if (!foods.length) { if (!DQ.buyFood()) return; foods = DQ.foods(); }
   const miss = max - S().hp, fit = foods.filter(f => D.ITEMS[f].heal <= miss).pop() || foods[0];
   DQ.eat(fit, true);
 }
@@ -23408,6 +23381,7 @@ function combatRound() {
 DQ.RETREAT_FLOORS = { careful: .4, steady: .25, push: .15 };
 const retreatFloor = () => DQ.RETREAT_FLOORS[DQ.act?.pace || 'steady'];
 function withdraw(reason) {
+  if (DQ.refeed()) return 'dead';
   const tip = !DQ.forecasting && DQ.mostUsefulChange && DQ.act && DQ.act.kind === 'fight' ? DQ.mostUsefulChange(D.MON[DQ.act.id] ? DQ.act.id : DQ.lastFoe) : '';
   DQ.stopAct(false, `You retreated ${reason}. ${tip || 'Next time: bring more food or armour.'}`);
   return 'dead';
@@ -23573,7 +23547,7 @@ function complete() {
   if (DQ.act === a) { a.elapsed += a.dur; a.restDebt = Math.max(0, (a.restDebt || 0) - (a.repay || 0)); a.rest = a.restNext || 0; a.restNext = 0; a.repay = 0;
     if (a.kind === 'fight') a.rest = Math.min(a.rest, Math.round(DQ.actDur(a) * .5));
     else if (a.rest || a.restDebt) { a.restDebt += a.rest; a.repay = Math.min(a.restDebt, Math.round((DQ.actDur(a) - a.rest) * .3)); }
-    S().act && Object.assign(S().act, { count: a.count, elapsed: a.elapsed }); a.dur = DQ.actDur(a); DQ.checkRule(); }
+    S().act && Object.assign(S().act, { count: a.count, elapsed: a.elapsed }); a.dur = DQ.actDur(a); if (a.fetch) DQ.fetchTick(a); else DQ.checkRule(); }
 }
 
 DQ.travel = id => {
@@ -23664,7 +23638,7 @@ const awayBands = gap => {
 DQ.OFFLINE_CAP = OFFLINE_CAP;
 DQ.offlineEff = gap => awayBands(gap).reduce((sum, band) => sum + band.worked, 0);
 DQ.awayFullText = () => { const m = Math.round(awayFull() / 60000); return m % 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m / 60} hours`; };
-DQ.offlinePolicy = () => `First ${DQ.awayFullText()} at full speed, next 6 hours at half speed, then a quarter speed. Your tasks carry on while they have what they need.`;
+DQ.offlinePolicy = () => `First ${DQ.awayFullText()} at full speed, next 6 hours at half speed, then a quarter speed.`;
 const activitySummary = a => {
   const key = a.kind + ':' + (a.area || a.id);
   if (!DQ.sim.activities[key]) {
@@ -23739,7 +23713,8 @@ DQ.simulateAway = (gap, options) => {
 };
 DQ.simulate = (ms, real = ms, { report = false, bands = [{ real, worked: ms }], awayStart } = {}) => {
   const sim = DQ.sim = { on: true, xp: {}, items: {}, coins: 0, kills: 0, levels: [], notes: [], adv: null, ms, real, advFrom: DQ.advLvl(), eaten: 0, died: false, label: DQ.act ? DQ.actLabel() : '' };
-  sim.elapsed = 0; sim.awayStart = awayStart; sim.stops = []; sim.restocked = [];
+  sim.elapsed = 0; sim.awayStart = awayStart; sim.stops = [];
+  if (!DQ.forecasting) sim.trip = DQ.newTrip();
   if (report) sim.activities = {};
   try {
     sim.actions = 0;
@@ -23787,6 +23762,7 @@ DQ.tick = () => {
   if (DQ.backgroundSince != null) return;
   const now = Date.now(), gap = now - lastTick; lastTick = now;
   if (DQ.paused) return;
+  DQ.tripTick();
   if (gap > 5000) {
     const sum = DQ.simulateAway(gap, { report: false }); DQ.makeAwayEvents(sum, gap); return;
   }
@@ -23798,18 +23774,19 @@ DQ.tick = () => {
   if ((achAcc += gap) >= 1500) { achAcc = 0; DQ.checkAch(); checkQuests(); }
   if ((saveAcc += gap) >= 10000) { saveAcc = 0; DQ.save(); }
 };
-DQ.resumeAfterLoad = () => {
-  const s = S().act; DQ.act = null;
+DQ.resumeAct = s => {
+  S().act = s || null; DQ.act = null;
   if (s) {
     try {
       let ok = false; const k = s.kind;
       if (k === 'recipe') ok = !!D.RECIPES[s.id]; else if (k === 'alch') ok = !!D.ITEMS[s.id]; else if (k === 'fight') ok = !!D.MON[s.id] && (D.MON[s.id].raid || D.MON[s.id].town === S().town) && (!DQ.isAnimal?.(s.id) || DQ.questWantsAnimal(s.id)); else if (EXT[k]) ok = !EXT[k].check(s.id); else ok = !!D.NODE[k + ':' + s.id] && DQ.nodeHere(D.NODE[k + ':' + s.id]);
-      if (ok) { DQ.act = { kind: k, id: s.id, area: s.area || null, target: s.target || null, questTarget: !!s.questTarget, track: !!s.track, t0: Date.now(), pace: s.pace || 'steady', rule: s.rule || 'none', count: s.count || 0, limit: s.limit || 0, elapsed: s.elapsed || 0, lvlTarget: s.lvlTarget || 0, progress: s.progress || 0, restocked: !!s.restocked, preferredAmmo: s.preferredAmmo || S().ammo.id }; DQ.act.dur = DQ.actDur(DQ.act); DQ.act.t0 -= DQ.act.progress; if (k === 'fight') DQ.fight = { id: s.id, hp: D.MON[s.id].hp, round: 0, mt: 0, ma: 0, pa: 0, phase: 0, tracking: s.track ? DQ.trackRounds() : 0 }; }
+      if (ok) { DQ.act = { kind: k, id: s.id, area: s.area || null, target: s.target || null, questTarget: !!s.questTarget, track: !!s.track, t0: Date.now(), pace: s.pace || 'steady', rule: s.rule || 'none', count: s.count || 0, limit: s.limit || 0, elapsed: s.elapsed || 0, lvlTarget: s.lvlTarget || 0, progress: s.progress || 0, fetch: s.fetch || null, fetchedAt: Number.isFinite(s.fetchedAt) ? s.fetchedAt : -1, preferredAmmo: s.preferredAmmo || S().ammo.id }; DQ.act.dur = DQ.actDur(DQ.act); DQ.act.t0 -= DQ.act.progress; if (k === 'fight') DQ.fight = { id: s.id, hp: D.MON[s.id].hp, round: 0, mt: 0, ma: 0, pa: 0, phase: 0, tracking: s.track ? DQ.trackRounds() : 0 }; }
     } catch (e) {}
     if (!DQ.act) S().act = null;
   }
-  lastTick = Date.now();
+  return !!DQ.act;
 };
+DQ.resumeAfterLoad = () => { DQ.resumeAct(S().act); lastTick = Date.now(); };
 DQ.startLoop = () => {
   lastTick = Date.now();
   setInterval(DQ.tick, 100);
@@ -25623,7 +25600,7 @@ UI.V.settings = () => {
       <div><div class="k" style="margin-bottom:6px">Task sounds</div><div class="seg">${[['off', 'Off'], ['calm', 'Calm'], ['varied', 'Varied']].map(([k, n]) => `<button class="${s.taskSounds === k ? 'on' : ''}" data-do="tasksound" data-a="${k}">${n}</button>`).join('')}</div><small class="dim">How often finished tasks make a sound.</small></div></div></section>
     <section class="panel"><div class="phead"><h2>Interface</h2></div><div class="stack">${tog('notify', 'Important alerts')}${tog('unlockReveals', 'Full-screen moments for new systems', 'They’re always in the bell as well.')}${tog('tips', 'Tooltips')}${tog('reduceFx', 'Reduce effects', 'Turns off click ripples, particles and bouncy animations')}
       <label class="nameedit"><span class="k">Hero name</span><input id="heroname" data-in="name" maxlength="20" value="${esc(S().name)}"></label></div></section>
-    <section class="panel"><div class="phead"><h2>Gameplay</h2></div><div class="stack">${tog('autoEat', 'Eat automatically in combat', `Eats at ${s.eatAt}% health. Change it on the Combat page.`)}${tog('autoRestock', 'Restock once when away or starting a queued task', 'Buys only what the task needs, from the shop in the town you’re in, with your coins.') }<p class="sm dim">You can close the game at any time. Your current task, your crops, animals and workers keep going while you are away, and you get a summary when you come back. ${DQ.offlinePolicy()}</p></div></section>
+    <section class="panel"><div class="phead"><h2>Gameplay</h2></div><div class="stack">${tog('autoEat', 'Eat automatically in combat', `Eats at ${s.eatAt}% health. Change it on the Combat page.`)}${tog('autoRestock', 'Restock while you’re away', 'When work runs out of something, you buy more from any town you’ve reached, for a tenth of your coins at most. If it isn’t sold, you go and get a batch yourself, then carry on.') }<p class="sm dim">You can close the game at any time. Your current task, your crops, animals and workers keep going while you are away, and you get a summary when you come back. ${DQ.offlinePolicy()}</p></div></section>
     <section class="panel"><div class="phead"><h2>Save data</h2><small class="mono">Autosaves every 10s</small></div><div class="stack"><div class="btnrow wrap"><button class="btn" data-do="export">${ico('save')}Export save</button><button class="btn" data-do="import">Import save</button><button class="btn" data-do="savenow">Save now</button></div>
       <button class="btn danger" data-do="newgame">Erase and start a new game</button></div></section>
     <section class="panel"><div class="phead"><h2>Shortcuts</h2></div><dl class="keys">${[['Space', 'Stop or resume your task'], ['M', 'Mute or unmute'], ['1 – 9, 0', 'Home, Fishing … Combat'], ['T', 'Map'], ['S', 'Shop'], ['Q', 'Quests'], ['F', 'Farm'], ['H', 'Cottage'], ['C', 'Backpack'], ['B', 'Bank'], ['Esc', 'Close dialogs']].map(([k, d]) => `<dt><kbd>${k}</kbd></dt><dd>${d}</dd>`).join('')}</dl></section>
@@ -25874,7 +25851,7 @@ UI.init = () => {
   DQ.on('act', () => {
     const act = DQ.act;
     if (act) {
-      S().lastAct = { kind: act.kind, id: act.id };
+      const own = act.fetch ? act.fetch.back : act; S().lastAct = { kind: own.kind, id: own.id };
       const key = act.kind + ':' + act.id;
       if (key !== shownActivity) {
         const node = D.NODE[key];
@@ -28306,7 +28283,7 @@ UI.renderHud = () => {
   const rate = a && UI.actRate ? UI.actRate() : '';
   const nowEl = $('#nowcard');
   if (nowEl) nowEl.innerHTML = a ? `<div class="now" style="--c:${s ? s.col : '#d8a64a'}">
-      <span class="now-k">Now<i>, on this page</i>${(S().queue || []).length ? `<em class="now-next">, then ${esc(DQ.actLabel(S().queue[0]).replace(/ rock$/, ''))}${S().queue.length > 1 ? ` +${S().queue.length - 1}` : ''}</em>` : ''}</span>
+      <span class="now-k">Now<i>, on this page</i>${a.fetch ? `<em class="now-next">, then back to ${esc(DQ.actLabel(a.fetch.back).replace(/ rock$/, ''))}</em>` : (S().queue || []).length ? `<em class="now-next">, then ${esc(DQ.actLabel(S().queue[0]).replace(/ rock$/, ''))}${S().queue.length > 1 ? ` +${S().queue.length - 1}` : ''}</em>` : ''}</span>
       <button class="now-go" data-do="nowactivity" data-tip="text:Go to this activity${esc(rate ? '. ' + rate : '')}"><span class="now-ic">${taskArt}</span><b>${esc(label)}</b></button>
       <span class="bar prog" role="img" aria-label="This action"><i data-prog="@"></i></span>
       ${UI.nowNudge()}<span class="now-f"><button class="now-plan" data-do="plan" data-tip="text:Pace, stop rule and queue"><span data-b="hud:count"></span><span class="hq hb" data-b="hudbuff" hidden></span></button><button class="now-stop" data-do="stop" aria-label="${fight ? 'Retreat' : 'Stop this task'}" data-tip="text:${fight ? 'Retreat' : 'Stop this task'} (Space)"><i class="stop-sq" aria-hidden="true"></i><span class="now-sl">${fight ? 'Retreat' : 'Stop'}</span></button></span></div>`
@@ -48176,6 +48153,14 @@ ex('clapper', g => { const m = P.iron; own2(g, t => { t.poly(q(21, 2, 41, 2, 42,
 ex('shard', g => { const p = P.bronze; g.poly(q(7, 54, 12, 37, 19, 20, 24, 8, 38, 5, 35, 14, 42, 20, 38, 29, 49, 35, 45, 43, 56, 51, 55, 58, 30, 60), p.m); g.poly(q(7, 54, 12, 37, 19, 20, 24, 8, 30, 7, 26, 22, 21, 38, 17, 57), p.l); g.poly(q(38, 5, 35, 14, 42, 20, 38, 29, 49, 35, 45, 43, 56, 51, 55, 58, 48, 59, 50, 52, 40, 45, 44, 37, 33, 30, 37, 21, 31, 14, 34, 6), P.yellow.h); g.poly(q(9, 48, 13, 47, 40, 50, 41, 53, 12, 52, 8, 52), p.d); g.line(q(16, 30, 33, 33), p.d); g.line(q(15, 33, 34, 36), p.d); for (const x of [18, 23, 28]) g.poly([[x, 40], [x + 2, 37], [x + 4, 41], [x + 2, 44]], p.h); g.line(q(27, 12, 24, 20, 28, 25), p.x); });
 ex('whistle', g => { const p = P.steel; g.line(q(47, 33, 56, 22, 48, 9, 28, 5, 12, 10, 6, 20), P.red.m); g.line(q(48, 34, 57, 22, 49, 8, 28, 4, 11, 9, 5, 20), P.red.d); g.line(q(47, 32, 55, 22, 47, 10, 28, 6, 13, 11, 7, 20), P.red.l); own2(g, t => { t.poly(q(3, 30, 30, 26, 32, 28, 40, 27, 48, 31, 51, 40, 48, 50, 39, 55, 29, 53, 23, 45, 22, 41, 4, 41), p.m); t.poly(q(3, 30, 30, 26, 32, 28, 40, 27, 34, 32, 4, 34), p.h); t.poly(q(51, 40, 48, 50, 39, 55, 29, 53, 25, 48, 36, 49, 45, 43), p.d); t.poly(q(23, 28, 30, 27, 31, 35, 24, 36), p.x); t.ell(37, 42, 5.4, 5.4, p.l); t.ell(37, 42, 3, 3, P.brown.m); }); g.dots(q(6, 31, 9, 36, 6, 38, 10, 32), p.d); own2(g, t => { t.ell(48, 32, 3.4, 3.4, P.gold.m); t.px(47, 31, P.gold.h); }); g.px(48, 32, K); });
 H.EXHIBITS = EX;
+const once3 = f => { let g; return () => g || (g = f()); }, homeBell = (draw, pals) => once3(() => { const g = new G(20, 30); draw(g); g.outline(rim(pals.map(p => [p, p.x]), pals[0].x)); return g; });
+H.BELLS = {
+  rail: once3(() => { const g = new G(84, 8), T = P.brown; g.poly(q(1, 1, 83, 2, 83, 6, 1, 6), T.m); g.poly(q(1, 1, 83, 2, 83, 3, 40, 3, 1, 3), T.l); g.line(q(22, 5, 47, 4), T.d); g.dots(q(5, 3, 78, 4, 79, 3), P.iron.l); g.outline(rim([[T, T.x]], T.x)); return g; }),
+  heavy: homeBell(g => { const m = P.iron; g.line(q(8, 7, 8, 3, 9, 1, 11, 1, 12, 3, 12, 7), m.d); g.poly(q(6, 7, 14, 7, 16, 12, 16, 19, 19, 24, 19, 27, 1, 27, 1, 24, 4, 19, 4, 12), m.m); g.poly(q(6, 7, 9, 7, 7, 13, 7, 20, 4, 25, 1, 26, 1, 24, 4, 19, 4, 12), m.l); g.poly(q(12, 7, 14, 7, 16, 12, 16, 19, 19, 24, 19, 27, 14, 27, 14, 20, 13, 13), m.d); g.poly(q(9, 13, 12, 12, 13, 15, 10, 17), m.x); g.line(q(9, 14, 10, 16), m.h); g.poly(q(8, 27, 12, 27, 12, 29, 8, 29), P.dark.m); }, [P.iron, P.dark]),
+  hides: homeBell(g => { const m = P.copper, L = P.leather; g.poly(q(1, 2, 19, 1, 19, 5, 1, 6), L.m); g.line(q(1, 2, 18, 1), L.l); g.line(q(2, 5, 18, 4), L.d); g.dots(q(16, 3, 13, 3), L.x); g.poly(q(7, 5, 13, 5, 13, 9, 7, 9), L.d); g.poly(q(5, 9, 15, 9, 16, 11, 19, 26, 19, 27, 1, 27, 1, 26, 4, 11), m.m); g.poly(q(5, 9, 8, 9, 6, 26, 1, 27, 1, 26, 4, 11), m.l); g.poly(q(13, 9, 15, 9, 16, 11, 19, 26, 19, 27, 15, 27), m.d); g.line(q(9, 12, 8, 24), m.d); g.poly(q(5, 18, 11, 17, 14, 19, 15, 22, 9, 21, 5, 22), P.linen.d); g.poly(q(5, 18, 10, 17, 9, 20, 5, 20), P.linen.m); g.poly(q(8, 27, 12, 27, 12, 29, 8, 29), P.dark.m); }, [P.copper, P.leather, P.dark]),
+  shields: homeBell(g => { const m = P.bronze, I = P.iron; g.line(q(7, 6, 7, 2, 13, 2, 13, 6), m.d); g.poly(q(3, 10, 6, 6, 14, 6, 17, 10, 17, 22, 19, 25, 19, 27, 1, 27, 1, 25, 3, 22), m.m); g.poly(q(3, 10, 6, 6, 9, 6, 6, 11, 6, 22, 4, 26, 1, 26, 1, 25, 3, 22), m.l); g.poly(q(14, 6, 17, 10, 17, 22, 19, 25, 19, 27, 15, 27, 15, 12), m.d); g.line(q(11, 8, 12, 12, 10, 19, 12, 25), m.x); g.poly(q(3, 13, 17, 14, 17, 18, 3, 17), I.d); g.line(q(3, 13, 16, 14), I.l); g.dots(q(5, 15, 9, 15, 14, 16), I.h); }, [P.bronze, P.iron]),
+  payday: homeBell(g => { const m = P.yellow; g.poly(q(8, 4, 8, 1, 12, 1, 12, 4), m.d); g.ell(10, 12, 8, 8, m.m); g.ell(7.5, 9.5, 4.5, 4, m.l); g.poly(q(15, 7, 18, 11, 17, 16, 13, 20, 9, 20, 14, 16), m.d); g.line(q(3, 14, 10, 15, 17, 13), m.x); g.dots(q(5, 16, 14, 16), m.x); g.line(q(10, 20, 10, 22), P.linen.d); g.poly(q(8, 23, 13, 23, 15, 25, 15, 27, 13, 29, 8, 29, 6, 27, 6, 25), P.copper.m); g.poly(q(8, 23, 10, 23, 8, 26, 6, 27, 6, 25), P.copper.l); g.dots(q(11, 25, 11, 26, 10, 26), P.copper.d); }, [P.yellow, P.copper, P.linen]),
+};
 
 const STAIR = () => { const g = new G(64, 740), S = { l: '#6a6474', m: '#544f60', d: '#423e4e', x: '#26232f' }, T = P.stone; box(g, 0, 0, 64, 740, S.m);
   for (const [x, y, w, k] of [[4, 8, 18, 0], [40, 22, 20, 1], [10, 52, 14, 1], [30, 88, 22, 0], [2, 120, 16, 1], [44, 140, 16, 0], [12, 176, 20, 0], [38, 206, 18, 1], [4, 236, 14, 0], [28, 262, 22, 1], [46, 296, 14, 0], [8, 318, 20, 1], [30, 352, 16, 0], [2, 384, 18, 0], [42, 404, 18, 1], [16, 436, 20, 0], [46, 468, 14, 1], [4, 492, 16, 1], [32, 524, 20, 0], [10, 556, 18, 1], [40, 590, 20, 0], [2, 616, 16, 0], [26, 650, 20, 1], [44, 688, 16, 0], [8, 712, 18, 1]]) box(g, x, y, w, 7, k ? S.d : S.l);
@@ -56213,9 +56198,9 @@ const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== 'quests') { reveal = null; U
     const other = outsideActivities(sum, activities);
     if (total(other.xp) || total(other.items)) activities.push(other);
     if (activities.length === 1) activities[0] = { ...activities[0], only: true };
-    const running = Q.act ? `${esc(Q.actLabel())}, still going` : sum.label ? 'Your previous task has ended.' : 'Nothing was running.';
+    const running = Q.act ? Q.act.fetch ? `${esc(Q.actLabel())}, then back to ${esc(Q.actLabel(Q.act.fetch.back).toLowerCase())}` : `${esc(Q.actLabel())}, still going` : sum.label ? 'Your previous task has ended.' : 'Nothing was running.';
     const updates = (sum.stops || []).map(stop => `<p class="wb-status ${stop.done ? '' : 'warn'}">${stop.done ? 'Finished' : 'Stopped'} after ${Q.fmtTime(stop.after)}: ${esc(stop.label)}. ${esc(stop.reason)}</p>`);
-    const purchases = (sum.restocked || []).map(entry => `<p class="wb-status">Restocked ${esc(entry.items)} for ${fmt(entry.cost)} coins.</p>`);
+    const purchases = Q.tripLines(sum.trip).map(line => `<p class="wb-status">${esc(line)}</p>`);
     const recovery = Q.S.recoveryLeft > 0 ? `<p class="wb-status warn">Recovering from a defeat, no fighting for ${Q.fmtTime(Q.S.recoveryLeft)}, other work at half speed.</p>` : '';
     const pending = (Q.S.inbox || []).length;
     const lead = UI.returnNews(), project = lead?.kind === 'project' ? null : Q.returnChoices?.().find(choice => choice.art?.startsWith('project:'));
@@ -58118,7 +58103,7 @@ D.MASTERY_GUILDS={
  farming:g('The Mossbarrow Growers','Granny Bramble','mossbarrow','Champion Grower','Starfruit and moonmelon, dear, six plots of each. Mrs Cobb brings a marrow every year and thinks that’s growing, and I’d like her to see yours.',[work('harvest','starfruit',6,'Harvest 6 starfruit plots'),work('harvest','moonmelon',6,'Harvest 6 moonmelon plots')],'Best in Show',[page(task('hybrid','*',3,'Harvest 3 plots of a cross-bred crop'),'farming'),page(task('generation','*',1,'Raise a new generation of livestock'),'farming')]),
  cooking:g('The Extra Place','Mabel the Cook','willowbrook','Head Cook','There’s no hat, love, people always ask. It’s ghostfin suppers, twelve hundred of them, and before you say anything, I know, but there’s a lot of people out there who haven’t had their tea.',[work('cook','ghostfin_supper',1200,'Cook 1,200 ghostfin suppers')],'Thirty for Supper',[page(task('masterwork','cook_ghostfin_supper',5,'Cook 5 masterwork ghostfin suppers'),'cooking'),page(work('cook','watchman_supper',100,'Cook 100 watchman’s suppers'),'cooking'),page(work('cook','trail_lunch',100,'Cook 100 trail lunches'),'cooking')]),
  smithing:g('The Anvil Company','Smith Grotta','ironpeak','Master Smith','Astral. Body, legs, shield. Twelve of each. They should fit each other. I’ll try them on.',[work('smith','astral_body',12,'Smith 12 astral bodies'),work('smith','astral_legs',12,'Smith 12 astral legs'),work('smith','astral_shield',12,'Smith 12 astral shields')],'One Good Piece',[page(task('masterworkset','astral',1,'Smith a masterwork astral piece'),'smithing'),page(task('did','recipe:smelt_shared_heat',150,'Smelt 150 batches of steel on shared heat'),'smithing')]),
- crafting:g('The Hidden Stitch','Seamstress Hettie','mossbarrow','Master Stitcher','Wraithbark shields and nullite charms, dear, eighty of each. I shall be turning them over to look at the back, because anybody can be neat on the front.',[work('craft','wraithbark_shield',80,'Craft 80 wraithbark shields'),work('craft','nullite_charm',80,'Craft 80 nullite charms')],'Turn It Inside Out',[page(task('masterworkskill','crafting',3,'Craft 3 masterwork pieces'),'crafting'),proof('ringset','Wear a matched ring and amulet','crafting')]),
+ crafting:g('The Hidden Stitch','Seamstress Hettie','willowbrook','Master Stitcher','Wraithbark shields and nullite charms, dear, eighty of each. I shall be turning them over to look at the back, because anybody can be neat on the front.',[work('craft','wraithbark_shield',80,'Craft 80 wraithbark shields'),work('craft','nullite_charm',80,'Craft 80 nullite charms')],'Turn It Inside Out',[page(task('masterworkskill','crafting',3,'Craft 3 masterwork pieces'),'crafting'),proof('ringset','Wear a matched ring and amulet','crafting')]),
  magic:g('The Readers’ Table','Archivist Merrow','saltmere','Reader of Spells','The Shadow Court, please, a hundred and fifty of them, with a staff or a wand. There are six of us at the table (five, on Thursdays) and we shall want to hear what went wrong as well as what went off.',[court('magic',150,'Defeat 150 Shadow Court creatures with a staff or wand')],'The Hard Paper',[page(task('trialtop','magic',1,'Win the Examination’s fifth rank'),'magic')]),
  research:g('The Listening Room','Abbot Tull','skyreach','Fellow of the Library','What would you like to know? Start there. Then write down what you see, even when it’s dull, and bring me twelve sets of notes.',[page(task('study','field_notes',12,'Complete 12 Field notes studies'),'research')],'Two Library Orders',[page(task('order','research',2,'Fill 2 library orders'),'research')]),
  melee:g('The Pass Guard','Captain Hrod','ironpeak','Blade of the Pass','Cold and still. We take people who have stood in front of the Shadow Court and walked home. A hundred and fifty would satisfy the men. I would like you to eat between them.',[court('melee',150,'Defeat 150 Shadow Court creatures with a melee weapon')],'The Fifth Rank',[page(task('trialtop','melee',1,'Win the Duelling circuit’s fifth rank'),'melee'),page(task('boss','hollowking',1,'Beat the Hollow King'),'combat')]),
@@ -58161,12 +58146,35 @@ const TALK={
  beastmastery:['Fifty of them, pet, and I don’t think you raised your voice once. You’re in. It’s me and Bramble, mostly, and whatever’s followed Bramble in.','Now twenty-four drills, and one of them properly fond of you, right to the top. And take a second one along, to be company for the first.','Look at the pair of them, lying on my good rug. I’m not moving them. You’re a Beast Friend, pet, and you can come and get them after tea.'],
  athletics:['Six hundred! You’re in! Don’t sit down! There’s tea at the top of the pass and you’re going to run up to it!','Now under par! A hundred times each! I’ve got the glass, and yes, it’s slow, and no, I’m not getting another one!','You did it. That’s everything on my list. I’ve run this road for forty years and I’ve always finished on my own, so I’ll wait for you at the top. Go on. Up!']
 };
+const ABOUT={
+ fishing:'Seven anglers who eat what they catch, at Chef Piers’s back table in Saltmere.',
+ woodcutting:'Loggers from the woods above Cold Edge. Foreman Dunmore keeps all their names in a book.',
+ mining:'The Withy Green night shift. They have their breakfast at six in the evening.',
+ thieving:'Ask about them in Mossbarrow and you’ll be told it’s a card game.',
+ farming:'They run the Mossbarrow show every August. The marrow class usually ends in an argument.',
+ cooking:'Cooks from five towns, who write to Mabel on Sundays about what’s left over.',
+ smithing:'Four smiths in Cold Edge with one good anvil. They take turns.',
+ crafting:'They sit in Hettie’s front room on Thursdays and unpick things.',
+ magic:'They read aloud to each other in the archive at Saltmere. There’s a bucket of sand by the door.',
+ research:'A room at Highstairs with nine desks and a very loud clock.',
+ melee:'The soldiers who hold the pass above Cold Edge. It has snowed on every one of their parades.',
+ defence:'For people who’ve been hit a lot and are still here. They have their own chairs at Smeltham, with cushions.',
+ ranged:'Four archers in the trees outside Mossbarrow. They leave each other notes.',
+ hunting:'Trackers who report to Sergeant Orrin. He files the reports by animal and then by weight.',
+ exploration:'They’re drawing one map of everywhere. It covers a wall at Highstairs and has started on the ceiling.',
+ herbalism:'Mother Alder, her two neighbours and about three hundred jars, on the dry side of Mucklefen.',
+ enchanting:'The Last Herald keeps forty lamps lit at the Hollow Crown and has to do the oil every morning.',
+ carpentry:'Boat joiners at Mucklefen. They check each other’s corners with a square.',
+ sailing:'For captains who’ve come home every time. Ilsa looks you up in the harbour book first.',
+ beastmastery:'Peg, Granny Bramble and whatever they’re looking after this month. Bring an old towel.',
+ athletics:'They run from Cold Edge to the top of the pass before breakfast. Marro shouts the whole way.'
+};
 const id=(sk,tier)=>'guild_'+sk+'_'+tier;
 for(const[sk,G]of Object.entries(D.MASTERY_GUILDS)){
- if(!D.SK[sk])continue;G.skill=sk;G.init=id(sk,'welcome');G.specialist=id(sk,'specialist');
+ if(!D.SK[sk])continue;G.skill=sk;G.about=ABOUT[sk]||'';G.init=id(sk,'welcome');G.specialist=id(sk,'specialist');
  for(const[tier,objs]of [['welcome',G.trial],['specialist',G.advanced]]){
  const q={id:id(sk,tier),town:G.town,name:tier==='welcome'?'An invitation to '+G.name:G.pursuit,giver:G.master,adv:1,req:tier==='specialist'?G.init:null,guild:sk,guildTier:tier,main:false,
- blurb:tier==='welcome'?`Finish this to join ${G.name}.`:`The second quest from ${G.name}.`,say:tier==='welcome'?G.offer:TALK[sk][1],
+ blurb:tier==='welcome'?G.about:`The second quest from ${G.name}.`,say:tier==='welcome'?G.offer:TALK[sk][1],
  thanks:TALK[sk][tier==='welcome'?0:2],
  obj:objs,reward:{guild:sk,guildTier:tier},rtype:'guild'};D.QUESTS.push(q);D.QM[q.id]=q;
  }
@@ -58178,6 +58186,18 @@ Q.guildNeeds=needs;
 Q.questUnlocked=q=>q?.guild?invitedTo(q.guild)&&unlocked0(q):unlocked0(q);
 Q.questBlockers=q=>q.guild?[...needs(q.guild).filter(k=>Q.lvl(k)<99).map(k=>`${D.SK[k].name} level 99 (you: ${Q.lvl(k)})`),...blockers0(q)]:blockers0(q);
 Q.questHidden=q=>!!(q.guild&&!invitedTo(q.guild)&&!S().q[q.id])||!!hidden0?.(q);
+const MASTKIND={catch:'fish',chop:'wood',mine:'mine',thieve:'thieve',harvest:'crop',sail:'sail',lap:'course',trapspring:'capture',brew:'brew'};
+const priorOf=(st,o)=>{const M=st?.mast||{},n=v=>Math.max(0,Math.floor(+v||0));
+ if(o.ev==='did')return n(M[o.key]);
+ if(o.ev==='guildfight'){const[style]=o.key.split(':'),W=st?.styleWins?.[style]||{};return D.GUILD_COURT.reduce((t,m)=>t+n(W[m]),0);}
+ if(o.ev==='fairkill')return n(st?.fairKills?.n);
+ if(o.ev==='kill')return n(st?.beast?.kills?.[o.key]);
+ if(o.ev==='study')return n(st?.depth?.best?.['study:'+o.key]?.done);
+ const made=()=>Object.values(D.RECIPES).filter(r=>r.ev===o.ev&&r.out[o.key]).reduce((t,r)=>t+n(n(M['recipe:'+r.id])*(r.burn?.7:1)),0);
+ if(['cook','smith','craft','carve'].includes(o.ev))return made();
+ if(o.ev==='brew')return n(M['brew:'+o.key])+made();
+ return MASTKIND[o.ev]?n(M[MASTKIND[o.ev]+':'+o.key]):0;};
+Q.guildPrior=(q,i,st=S())=>q?.guildTier==='welcome'&&q.obj[i]?Math.min(q.obj[i].n,priorOf(st,q.obj[i])):0;
 const obj0=Q.objProg;
 const SET_GEMS=['sapphire','emerald','ruby','diamond'];
 const PROOF={
@@ -58186,12 +58206,15 @@ const PROOF={
  bondfull:()=>Object.keys(S().pets?.owned||{}).some(id=>Q.petLevel&&Q.petLevel(id)>=10)
 };
 Q.guildProof=PROOF;
-Q.objProg=(q,st,i)=>{const o=q.obj[i];if(o.ev==='gproof')return st&&PROOF[o.key]?.()?1:0;if(o.ev==='guildproof')return !st?0:o.key==='enchant'?Math.min(o.n,Math.max(0,...Object.entries(S().enchants||{}).filter(([item])=>Q.have(item)>0||Object.values(S().equip||{}).includes(item)).map(([,rank])=>rank))):o.key==='boat'?(['boat_skiff','boat_cog','boat_sloop','boat_caravel','boat_galleon'].some(k=>Q.have(k)>0)?1:0):0;return obj0(q,st,i);};
+Q.objProg=(q,st,i)=>{const o=q.obj[i];if(!st&&q.guildTier==='welcome')return Q.guildPrior(q,i);if(o.ev==='gproof')return st&&PROOF[o.key]?.()?1:0;if(o.ev==='guildproof')return !st?0:o.key==='enchant'?Math.min(o.n,Math.max(0,...Object.entries(S().enchants||{}).filter(([item])=>Q.have(item)>0||Object.values(S().equip||{}).includes(item)).map(([,rank])=>rank))):o.key==='boat'?(['boat_skiff','boat_cog','boat_sloop','boat_caravel','boat_galleon'].some(k=>Q.have(k)>0)?1:0):0;return obj0(q,st,i);};
 Q.guildState=sk=>{const g=D.MASTERY_GUILDS[sk],r=D.GUILD_RETIRED[sk];if(!g)return r&&S().q[r.quest]?.s==='done'?'specialist':'unknown';return S().q[g.specialist]?.s==='done'?'specialist':S().q[g.init]?.s==='done'?'member':invitedTo(sk)?'invited':'locked';};
 Q.guildTitle=sk=>(D.MASTERY_GUILDS[sk]||D.GUILD_RETIRED[sk]||{}).title||'';
 const start0=Q.startQuest,claim0=Q.claimQuest;
-Q.startQuest=qid=>{if(D.QM[qid]?.guild&&(Q.forecasting||Q.sim?.on))return false;const r=start0(qid);if(D.QM[qid]?.guild&&S().q[qid]&&!S().q[qid].g)S().q[qid].g=2;return r;};
-(Q.saveChecks=Q.saveChecks||[]).push(st=>{for(const[qid,x]of Object.entries(st?.q||{})){const q=D.QM[qid];if(!q?.guild||!x||x.g)continue;if(x.s==='active'){x.p=q.obj.map(()=>0);x.g=2;}}});
+const credit=(st,qid,x)=>{const q=D.QM[qid];if(q?.guildTier!=='welcome'||x?.s!=='active')return false;x.p=q.obj.map((o,i)=>Math.max(+x.p?.[i]||0,Q.guildPrior(q,i,st)));return q.obj.every((o,i)=>x.p[i]>=o.n);};
+Q.startQuest=qid=>{if(D.QM[qid]?.guild&&(Q.forecasting||Q.sim?.on))return false;const fresh=!S().q[qid],r=start0(qid),x=S().q[qid];if(D.QM[qid]?.guild&&x&&!x.g)x.g=2;
+ if(fresh&&x&&credit(S(),qid,x)){x.s='ready';Q.log?.(`Quest ready: ${D.QM[qid].name}.`,'quest');Q.emit('quests');}return r;};
+(Q.saveChecks=Q.saveChecks||[]).push(st=>{for(const[qid,x]of Object.entries(st?.q||{})){const q=D.QM[qid];if(!q?.guild||!x||x.g)continue;if(x.s==='active'){x.p=q.obj.map(()=>0);x.g=2;}}
+ for(const[qid,x]of Object.entries(st?.q||{}))if(x&&credit(st,qid,x))x.s='ready';});
 Q.claimQuest=(qid,...args)=>{
  if(!D.QM[qid]?.guild)return claim0(qid,...args);
  if(Q.forecasting||Q.sim?.on)return false;
@@ -58235,8 +58258,8 @@ UI.V.mastery=()=>{
  const rows=keys.map(k=>{const g=D.MASTERY_GUILDS[k],s=Q.guildState(k);return `<button class="guild-row ${k===sk?'on':''}" data-do="guildselect" data-a="${k}" aria-pressed="${k===sk}">${Q.artImage('skill',k,32,'',D.SK[k].name)}<span><b>${esc(g.name)}</b><small>${esc(skName(k))} guild</small></span><small>${labels[s]}</small></button>`;}).join('');
  const next=state==='specialist'?`<button class="btn primary" data-do="guildwear" data-a="${sk}">${S().title==='guild:'+sk?'Title worn':'Wear “'+esc(G.title)+'”'}</button>`:eligible&&status!=='locked'?`<button class="btn primary" data-do="guildquest" data-a="${q.id}">${{new:member?'Read the second quest':'Read the invitation',active:'Continue the challenge',ready:'Return to '+esc(G.master),done:'Read your story'}[status]}</button>`:eligible?`<button class="btn" data-do="go" data-a="map">Open the map</button>`:'';
  const req=state==='locked'?`<p class="guild-gate">Guild admission: ${needs(sk).map(k=>`<b>${esc(D.SK[k].name)} 99</b> (you: ${Q.lvl(k)})`).join('; ')}</p>`:status==='locked'?`<div class="guild-gate">${Q.questBlockers(q).map(b=>`<p>${esc(b)}</p>`).join('')}</div>`:'';
- const objectives=state==='locked'?'':state==='specialist'?`<div class="guild-seal">${Q.artImage('skill',sk,64,'',D.SK[sk].name)}<div><span class="k">Guild seal earned</span><h3>${esc(G.title)}</h3><p>${esc(G.master)} gave you this for finishing both quests.</p></div></div>`:`<div class="guild-objectives"><span class="k">${member?'Your second guild quest': 'Your first guild quest'}</span><h3>${esc(q.name)}</h3>${q.obj.map((o,i)=>`<div class="obj"><span>${esc(o.label)}</span><span class="mono" ${S().q[q.id]?`data-b="qtxt:${q.id}:${i}"`:''}>${Q.objProg(q,S().q[q.id],i)} / ${o.n}</span><span class="bar"><i ${S().q[q.id]?`data-b="qbar:${q.id}:${i}"`:''}></i></span></div>`).join('')}<p class="sm dim">${member?'Finish it for a title and the guild’s seal.':'Join first, then take on “'+esc(G.pursuit)+'”.'}</p></div>`;
- return head+`<div class="guild-layout"><nav class="panel guild-list" aria-label="Skill mastery guilds">${rows}</nav><section class="panel guild-detail"><div class="journal-kicker"><span class="k" data-tip="text:Reach level 99, then finish the guild’s two quests. They are optional.">${esc(skName(sk))} guild, ${esc(D.TOWN[G.town].name)}</span><span class="state">${labels[state]}</span></div><h2>${esc(G.name)}</h2><div class="journal-giver">${Q.folkPortrait(G.master,96)}<div><b>${esc(G.master)}</b><small>Guildmaster</small></div></div><div class="guild-reading">${state==='locked'?'':`<blockquote class="quest-voice">“${esc(G.offer)}”</blockquote>`}${req}${objectives}</div><div class="guild-actions">${next}</div></section></div>`;
+ const objectives=state==='locked'?'':state==='specialist'?`<div class="guild-seal">${Q.artImage('skill',sk,64,'',D.SK[sk].name)}<div><span class="k">Guild seal earned</span><h3>${esc(G.title)}</h3><p>${esc(G.master)} gave you this for finishing both quests.</p></div></div>`:`<div class="guild-objectives"><span class="k">${member?'Your second guild quest': 'Your first guild quest'}</span><h3>${esc(q.name)}</h3>${q.obj.map((o,i)=>`<div class="obj"><span>${esc(o.label)}</span><span class="mono" ${S().q[q.id]?`data-b="qtxt:${q.id}:${i}"`:''}>${Q.objProg(q,S().q[q.id],i)} / ${o.n}</span><span class="bar"><i ${S().q[q.id]?`data-b="qbar:${q.id}:${i}"`:`style="width:${Math.min(100,Q.objProg(q,null,i)/o.n*100)}%"`}></i></span></div>`).join('')}<p class="sm dim">${member?'This one counts from when you take it on. It earns a title and the guild’s seal.':'Everything you’ve already done counts. Then there’s “'+esc(G.pursuit)+'”.'}</p></div>`;
+ return head+`<div class="guild-layout"><nav class="panel guild-list" aria-label="Skill mastery guilds">${rows}</nav><section class="panel guild-detail"><div class="journal-kicker"><span class="k" data-tip="text:Reach level 99, then finish the guild’s two quests. They are optional.">${esc(skName(sk))} guild, ${esc(D.TOWN[G.town].name)}</span><span class="state">${labels[state]}</span></div><h2>${esc(G.name)}</h2><p class="guild-about">${esc(G.about)}</p><div class="journal-giver">${Q.folkPortrait(G.master,96)}<div><b>${esc(G.master)}</b><small>Guildmaster</small></div></div><div class="guild-reading">${state==='locked'?'':`<blockquote class="quest-voice">“${esc(G.offer)}”</blockquote>`}${req}${objectives}</div><div class="guild-actions">${next}</div></section></div>`;
 };
 const continue0=UI.DO.questcontinue,page0=Q.objPage;
 Q.objPage=(q,o)=>o.guildPage||page0(q,o);
@@ -64392,7 +64415,7 @@ Q.KIND_EXT.hunt = {
     if (lure) Q.take(lure, 1);
     const reveal = !!lure && Q.lureKnown(a.id, lure) === undefined && !Q.forecasting;
     if (reveal) (h.lures[a.id] = h.lures[a.id] || {})[lure] = liked ? 1 : 0;
-    const stopIfOut = () => { const need = Q.huntKitNeed(a.id); if (need && Q.act === a) Q.stopAct(false, need === 'Needs a lure' ? 'Out of lures. Cook more under Lures in Cooking to keep hunting.' : `${need} to keep hunting.`); };
+    const stopIfOut = () => { const need = Q.huntKitNeed(a.id); if (need && Q.act === a && !Q.supplyOut(a)) Q.stopAct(false, need === 'Needs a lure' ? 'Out of lures. Cook more under Lures in Cooking to keep hunting.' : `${need} to keep hunting.`); };
     Q.addXp('hunting', Q.huntXp(a.id, caught));
     const failAt = caught ? -1 : (!liked && Math.random() < .6) ? 1 : (r => r < .5 ? 0 : 2)(Math.random());
     const res = { id: m.id, c: caught ? 1 : 0, f: failAt, t: Date.now(), lure, liked: liked ? 1 : 0, reveal: reveal ? 1 : 0 };
@@ -64634,7 +64657,7 @@ Q.KIND_EXT.capture = {
     if (!Q.forecasting) { if (reveal) { const R = C.reads[m.id] = C.reads[m.id] || {}; (R[st] = R[st] || {})[ans] = right ? 1 : 0; }
       if (Math.min(1, st1) === 1) C.trust[m.id] = 1; else delete C.trust[m.id]; }
     const res = { id: m.id, c: ok ? 1 : 0, r: good ? 1 : 0, k: keep ? 1 : 0, s0: st, s1: st1, ans, right: right ? 1 : 0, reveal: reveal ? 1 : 0, t: Date.now() }; C.recent = [...C.recent, { c: res.c, r: res.r, k: res.k }].slice(-12); a.lastCapture = res;
-    const stopIfOut = () => { const need = Q.captureNeed(a.id); if (need && Q.act === a) Q.stopAct(false, `${need} to keep capturing.`); };
+    const stopIfOut = () => { const need = Q.captureNeed(a.id); if (need && Q.act === a && !Q.supplyOut(a)) Q.stopAct(false, `${need} to keep capturing.`); };
     if (!Q.sim.on && !Q.forecasting) Q.emit('captureresult', res, m);
     if (first && !Q.sim.on && !Q.forecasting) Q.log(`You have found the tracks of ${Q.aN(m.name.toLowerCase())}.`, 'good');
     if (reveal && !Q.sim.on) { const an = D.READ[ans].name, when = D.TRUST[st].toLowerCase(), text = right ? `${an} is what the ${m.name.toLowerCase()} wants when it is ${when}.` : `${an} is not what the ${m.name.toLowerCase()} wants when it is ${when}. Try another answer.`;
@@ -67491,7 +67514,7 @@ const baitAfter = (key, made) => { if (!made || !key.startsWith('fish:')) return
   if (known[b] === undefined) { const like = DQ.fishBait(fish) === b; known[b] = like ? 1 : 0; const fn = lc(nm((D.NODE['fish:' + fish] || {}).item) || fish).replace(/^raw /, '');
     say(like ? `The ${fn} loves ${lc(nm(b))}. ♥` : `The ${fn} ignores ${lc(nm(b))}. ✗`, like ? 'good' : '');
     note({ key: 'dpbait:' + fish, icon: 'fish', col: like ? '#e86a8a' : '#a8a8a8', title: like ? `${MARK.like} Its favourite bait` : `${MARK.no} Not its favourite`, text: `${nm(b)} at ${(D.NODE['fish:' + fish] || {}).name || fish}.` }); }
-  if (DQ.have(b) < 1) say(`You are out of ${lc(nm(b))}. Fishing on without bait.`, ''); };
+  if (DQ.have(b) < 1 && !DQ.supplyBait(b)) say(`You are out of ${lc(nm(b))}. Fishing on without bait.`, ''); };
 
 addItem('fish_pot', { name: 'Fish pot', type: 'craft', ic: 'basket', col: '#b8904a', val: 12, desc: 'A willow pot with a funnel at one end. Fish swim in and can’t find the way back.' });
 USES.pots.fish_pot = 1;
@@ -68317,6 +68340,7 @@ Q.burstReady = (id, interval) => {
 };
 Q.tacticalRetreat = () => {
   if (Q.combatTactic() !== 'guarded' || Q.foods().length || S().hp >= Q.maxHp() * .5) return false;
+  if (Q.refeed()) return true;
   Q.stopAct(true, 'Guarded: you withdrew under half health with no food left. Bring food next time.');
   return true;
 };
@@ -69046,6 +69070,140 @@ UI.depthBlock = (skill, key, opts) => {
   if (!html || !['mining','thieving','hunting','fishing'].includes(skill)) return html;
   return html.replace(/<\/div>$/, '') + `<span class="muse-idle-note" data-tip="text:${IDLE_TIP[skill]}">${Q.ico('shield')}Safe to leave running</span></div>`;
 };
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, D = Q.data, S = () => Q.S;
+const R = D.RESTOCK = {
+  share: .1,
+  minutes: 10,
+  least: 10, most: 200,
+  fetchMinutes: 45,
+  meals: 10,
+  bite: .08
+};
+const GATHER = ['fish', 'wood', 'mine'], VERB = { fish: 'caught', wood: 'cut', mine: 'mined', recipe: 'made' };
+const allowed = () => !Q.forecasting && S().settings.autoRestock !== false;
+const away = () => allowed() && !!Q.unattended?.();
+const nm = id => D.ITEMS[id].name.toLowerCase();
+
+Q.newTrip = () => ({ left: Math.floor((S().coins || 0) * R.share), bought: {}, fetched: {} });
+let trip = null;
+const purse = () => Q.sim.on ? Q.sim.trip || (Q.sim.trip = Q.newTrip()) : Q.unattended?.() ? trip || (trip = Q.newTrip()) : Q.newTrip();
+const plain = id => { const it = D.ITEMS[id]; return !!it && !it.unique && !['gear', 'tool', 'ammo', 'relic'].includes(it.type); };
+const seller = id => { if (!plain(id) || Q.shopBuyLock(id) || Object.keys(Q.shopMaterialCost?.(id) || {}).length) return null;
+  let best = null; const here = S().town;
+  for (const t of Object.keys(D.SHOPS)) { if (!Q.townUnlocked(t) || !D.SHOPS[t].includes(id)) continue;
+    let price; S().town = t; try { price = Q.buyPrice(id); } finally { S().town = here; }
+    if (price > 0 && (!best || price < best.price)) best = { town: t, price }; }
+  return best; };
+const buyNow = list => { const p = purse();
+  for (const { buy: id, n, price } of list) { const cost = n * price; S().coins -= cost; p.left -= cost; Q.give(id, n); S().stats.bought += n;
+    const b = p.bought[id] = p.bought[id] || { n: 0, cost: 0 }; b.n += n; b.cost += cost;
+    if (!Q.sim.on) Q.log(`Bought ${Q.fmt(n)} ${nm(id)} for ${Q.fmt(cost)} coins.`, 'good'); }
+  Q.achDirty = true; if (!Q.sim.on) Q.emit('shop'); };
+
+const nodeFor = id => { let best = null;
+  for (const kind of GATHER) for (const n of D.NODES[kind] || []) { if (n.item !== id || !Q.skillUnlocked(n.skill) || Q.lvl(n.skill) < n.lvl || !Q.nodeHere(n)) continue;
+    const ms = Q.durFor(kind, n.id); if (!best || ms < best.ms) best = { kind, id: n.id, ms }; }
+  return best; };
+const canWork = r => !r.once && Q.skillUnlocked(r.skill) && Q.lvl(r.skill) >= r.lvl && !Q.recipeGate?.(r) && (!Q.recipeUsable || Q.recipeUsable(r)) && !Q.recipeDiscovery(r);
+const recipesFor = id => Object.values(D.RECIPES).filter(r => r.out[id] && Object.keys(r.in).every(plain) && canWork(r));
+const spare = (id, ctx) => Math.max(0, Q.have(id) - (ctx.used[id] || 0));
+const copy = c => ({ left: c.left, ms: c.ms, used: { ...c.used } });
+const plan = (id, n, depth, ctx) => { const use = Math.min(n, spare(id, ctx)), short = n - use; ctx.used[id] = (ctx.used[id] || 0) + use;
+  if (!short) return [];
+  if (!plain(id)) return null;
+  const s = seller(id); if (s && s.price * short <= ctx.left) { ctx.left -= s.price * short; return [{ buy: id, n: short, price: s.price }]; }
+  const goal = Q.have(id) + short, node = nodeFor(id); if (node) { ctx.ms += node.ms * short; return [{ kind: node.kind, id: node.id, item: id, goal }]; }
+  if (depth < 1) return null;
+  let best = null;
+  for (const r of recipesFor(id)) { const c = copy(ctx), runs = Math.ceil(short / r.out[id]), steps = []; let ok = true;
+    for (const [k, per] of Object.entries(r.in)) { const more = plan(k, per * runs, depth - 1, c); if (!more) { ok = false; break; } steps.push(...more); }
+    if (!ok) continue; c.ms += runs * Q.durFor('recipe', r.id); steps.push({ kind: 'recipe', id: r.id, item: id, goal });
+    if (!best || c.ms < best.c.ms) best = { c, steps }; }
+  if (!best) return null; Object.assign(ctx, best.c); return best.steps; };
+const planAll = (needs, left, depth) => { const ctx = { left, ms: 0, used: {} }, steps = [];
+  for (const [id, n] of Object.entries(needs)) { const more = plan(id, n, depth, ctx); if (!more) return null; steps.push(...more); }
+  return { steps, ms: ctx.ms }; };
+
+const batch = (kind, id) => Math.max(R.least, Math.min(R.most, Math.round(R.minutes * 60000 / Math.max(300, Q.durFor(kind, id)))));
+const each = (per, most) => ({ most, of: k => Object.fromEntries(Object.entries(per).map(([id, n]) => [id, n * k])) });
+const lures = id => { const sel = (S().hunt?.lureSel || {})[id]; if (sel && D.ITEMS[sel]) return [sel];
+  const fav = Q.huntFavourite?.(id), all = Object.keys(D.HUNT_LURE || {}); return fav ? [fav, ...all.filter(l => l !== fav)] : all; };
+const NEEDS = {
+  recipe: t => { const r = D.RECIPES[t.id], left = t.limit ? t.limit - (t.count || 0) : Infinity; return r && !r.once && canWork(r) ? [each(r.in, Math.max(1, Math.min(left, batch('recipe', r.id))))] : null; },
+  alch: t => { const a = Q.alchSpell?.(), n = Q.have(t.id); return a && n > 0 ? [each({ rune: a.runes }, Math.min(n, batch('alch', t.id)))] : null; },
+  hunt: t => lures(t.id).map(l => each({ [l]: 1 }, batch('hunt', t.id))),
+  capture: t => { const K = Q.captureKit?.(t.id), n = K && batch('capture', t.id); return K ? [{ most: n, of: k => ({ [K.tool]: 1, [K.bait]: k }) }] : null; },
+  thieve: t => { const n = D.NODE['thieve:' + t.id]; return n && n.kit && !Q.thiefWay?.('heist')?.crew ? [each(n.kit, 6)] : null; }
+};
+const meals = () => { const max = Q.maxHp(); return Object.values(D.RECIPES).filter(r => { const o = Object.keys(r.out)[0], i = Object.keys(r.in);
+    return r.skill === 'cooking' && D.ITEMS[o]?.type === 'food' && D.ITEMS[o].heal > 0 && i.length === 1 && nodeFor(i[0]) && canWork(r); })
+  .map(r => { const id = Object.keys(r.out)[0]; return { id, heal: D.ITEMS[id].heal }; }).sort((a, b) => b.heal - a.heal)
+  .map(f => each({ [f.id]: 1 }, Math.max(R.least, Math.min(60, Math.ceil(R.meals * max / f.heal))))); };
+const shopFood = () => { const max = Q.maxHp(); return Q.foodIds().filter(id => D.ITEMS[id].heal >= max * R.bite && seller(id)).sort((a, b) => seller(a).price / D.ITEMS[a].heal - seller(b).price / D.ITEMS[b].heal)
+  .map(id => each({ [id]: 1 }, Math.min(60, Math.ceil(R.meals * max / D.ITEMS[id].heal)))); };
+
+const sizes = most => { const out = []; for (let k = Math.max(1, Math.floor(most)); k >= 1; k = Math.floor(k / 2)) out.push(k); return out; };
+const buyFor = alts => { const left = Math.min(purse().left, S().coins);
+  for (const a of alts) for (const k of sizes(a.most)) { const p = planAll(a.of(k), left, -1); if (p && p.steps.every(s => s.buy)) { if (p.steps.length) buyNow(p.steps); return true; } }
+  return false; };
+const tripFor = alts => { const left = Math.min(purse().left, S().coins);
+  for (const a of alts) for (const k of sizes(a.most)) { const p = planAll(a.of(k), left, 2); if (!p) continue; if (k > 1 && p.ms > R.fetchMinutes * 60000) continue;
+    return p.steps; }
+  return null; };
+const snap = a => ({ kind: a.kind, id: a.id, area: a.area || null, target: a.target || null, questTarget: !!a.questTarget, track: !!a.track, pace: a.pace || 'steady', rule: a.rule || 'none',
+  count: a.count || 0, limit: a.limit || 0, elapsed: a.elapsed || 0, lvlTarget: a.lvlTarget || 0, preferredAmmo: a.preferredAmmo || null, fetchedAt: a.count || 0 });
+
+const back = f => { Q.act = null; Q.fight = null;
+  if (!Q.resumeAct(f.back)) { const why = 'Ran short, and couldn’t get enough to carry on.'; S().lastPlannedStop = why; Q.recordTaskStop(f.back, why); Q.advanceQueue?.(); Q.emit('act'); return; }
+  if (Q.act.kind === 'fight') tuckIn();
+  if (!Q.sim.on) { Q.log(`Back to it: ${Q.actLabel().toLowerCase()}.`); Q.emit('act'); } };
+const next = f => { while (f.steps.length) { const s = f.steps.shift(); if (Q.have(s.item) >= s.goal) continue;
+    Q.act = null; Q.fight = null;
+    if (Q.startAct(s.kind, s.id, { quiet: true })) { s.from = Q.have(s.item); f.now = s; Q.act.fetch = f; S().act.fetch = f; return; } }
+  f.now = null; back(f); };
+const settle = f => { const s = f.now; if (!s) return; const n = Q.have(s.item) - s.from; if (n > 0 && s.item === f.for) { const T = purse().fetched, x = T[s.item] = T[s.item] || { n: 0, times: 0, verb: VERB[s.kind] }; x.n += n; x.times++; } };
+const setOut = (task, steps) => { const buys = steps.filter(s => s.buy), work = steps.filter(s => !s.buy); if (buys.length) buyNow(buys); if (!work.length) return false;
+  const f = { back: task, steps: work, for: work[work.length - 1].item, now: null };
+  if (!Q.sim.on) Q.log(`Out of ${nm(f.for)}. Off to get some more.`);
+  next(f); return true; };
+Q.fetchTick = a => { const f = a.fetch; if (!f || !f.now || Q.act !== a) return; if (Q.have(f.now.item) >= f.now.goal) { settle(f); next(f); } };
+
+const wantsMore = a => !((S().queue || []).length && (a.rule || 'none') === 'none' && !a.limit) && !(a.fetchedAt >= 0 && a.fetchedAt === a.count);
+Q.supplyOut = (a, alts) => { if (!a || a !== Q.act || Q.forecasting) return '';
+  if (a.fetch) { settle(a.fetch); next(a.fetch); return 'away'; }
+  if (!away() || !wantsMore(a)) return '';
+  alts = alts || NEEDS[a.kind]?.(a); if (!alts || !alts.length) return '';
+  if (buyFor(alts)) return a.kind !== 'recipe' || Q.canMake(D.RECIPES[a.id]) ? 'bought' : '';
+  const steps = tripFor(alts); if (!steps || !steps.length) return '';
+  return setOut(snap(a), steps) ? 'away' : 'bought'; };
+const onlyShort = t => { if (t.kind === 'recipe') { const r = D.RECIPES[t.id]; return !!r && canWork(r) && !Q.canMake(r); }
+  if (t.kind === 'alch') { const a = Q.alchSpell?.(); return !!a && Q.have(t.id) > 0 && Q.have('rune') < a.runes; }
+  const why = Q.KIND_EXT[t.kind]?.check?.(t.id); if (!why) return false;
+  return t.kind === 'hunt' ? why === Q.huntKitNeed(t.id) : t.kind === 'capture' ? why === Q.captureNeed(t.id) && !/Beastmastery/.test(why) : false; };
+Q.supplyStart = t => { if (!allowed() || !NEEDS[t.kind] || !onlyShort(t)) return false; const alts = NEEDS[t.kind](t); if (!alts || !alts.length || buyFor(alts) || !away()) return false;
+  const steps = tripFor(alts); return !!steps && steps.length > 0 && setOut(Object.assign(snap(t), { fetchedAt: -1 }), steps); };
+Q.supplyBait = id => { const a = Q.act; return !!a && a.kind === 'fish' && !a.fetch && !!Q.supplyOut(a, [each({ [id]: 1 }, batch('fish', a.id))]); };
+
+const special = m => !!(m.boss || m.mini || m.tower || m.champ);
+const foe = () => { const a = Q.act; return a && a.kind === 'fight' && !a.fetch ? D.MON[a.id] : null; };
+Q.buyFood = () => { const m = foe(); return !!m && !m.raid && !special(m) && away() && wantsMore(Q.act) && !Q.foods().length && buyFor(shopFood()) && Q.foods().length > 0; };
+const tuckIn = () => { if (!S().settings.autoEat) return; for (let i = 0; i < 30 && S().hp < Q.maxHp() * .8; i++) { const f = Q.foods(); if (!f.length) return; const miss = Q.maxHp() - S().hp; Q.eat(f.filter(x => D.ITEMS[x].heal <= miss).pop() || f[0], true); } };
+Q.refeed = () => { const m = foe(), a = Q.act; if (!m || m.raid || !S().settings.autoEat || Q.foods().length || !away() || !wantsMore(a) || special(m) && !(S().beast.kills[m.id] > 0)) return false;
+  const task = snap(a); if (buyFor(shopFood()) && Q.foods().length) { back({ back: task }); return true; }
+  const steps = tripFor(meals()); return !!steps && steps.length > 0 && setOut(task, steps); };
+
+Q.tripLines = t => !t ? [] : [
+  ...Object.entries(t.bought || {}).map(([id, b]) => `Bought ${Q.fmt(b.n)} ${nm(id)} for ${Q.fmt(b.cost)} coins.`),
+  ...Object.entries(t.fetched || {}).map(([id, f]) => `Ran out of ${nm(id)}${f.times > 2 ? ` ${f.times} times` : f.times > 1 ? ' twice' : ''} and ${f.verb} ${Q.fmt(f.n)} more.`)];
+Q.tripTick = () => { if (!trip || Q.sim.on || Q.unattended?.()) return; const lines = Q.tripLines(trip); trip = null;
+  if (lines.length) Q.notify({ kind: 'info', key: 'restock', icon: 'bag', col: '#e5b04a', title: 'While you weren’t looking', text: lines.join(' '), sound: false }); };
+(Q.saveChecks = Q.saveChecks || []).push(s => { const f = s.act && s.act.fetch; if (!f) return; const known = x => !!x && !!D.ITEMS[x.item] && (x.kind === 'recipe' ? !!D.RECIPES[x.id] : !!D.NODE[x.kind + ':' + x.id]);
+  if (!f.back || !Array.isArray(f.steps) || !f.steps.every(known) || !known(f.now) || !D.ITEMS[f.for]) s.act = f.back && f.back.kind ? f.back : null; });
 })();
 
 </script>
@@ -70322,15 +70480,15 @@ UI.DO.wantedhand = () => { const w = DQ.handInWarrant(); if (!w) return; UI.rend
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
 const esc = s => (Q.esc ? Q.esc(s) : String(s)), ico = n => (Q.ico ? Q.ico(n) : ''), fmt = n => (Q.fmt ? Q.fmt(n) : String(n));
 D.RAIDS = {
-  fee: 25000, capEvery: 10, laughEvery: 50, minBase: 97,
+  fee: 25000, twistFee: 10000, bellFloor: 50, capEvery: 10, laughEvery: 50, minBase: 97,
   crews: [['willowbrook', 'goblin_raider'], ['mossbarrow', 'grave_robber'], ['saltmere', 'pirate'], ['ironpeak', 'raider'], ['gloomfen', 'skeleton'], ['emberfall', 'ash_cultist'], ['skyreach', 'sky_pirate'], ['hollow', 'voidknight']],
   captain: 'pirate_bosun', laugh: 'emberlord',
   statsOf: 'voidknight',
   mods: [
-    { id: 'heavy', name: 'Heavy hands', text: 'Crews hit 20% harder but have 15% less health.', att: 1.2, hp: .85 },
-    { id: 'hides', name: 'Thick hides', text: 'Crews have 25% more health but hit 10% softer.', hp: 1.25, att: .9 },
-    { id: 'shields', name: 'Shield wall', text: 'Crews guard 25% better but have 15% less health.', def: 1.25, hp: .85 },
-    { id: 'payday', name: 'Payday', text: 'Crews carry twice the coins and hit 10% harder.', coins: 2, att: 1.1 },
+    { id: 'heavy', name: 'Heavy hands', text: 'Crews hit 20% harder but have 15% less health.', att: 1.2, hp: .85, bell: 'The iron bell' },
+    { id: 'hides', name: 'Thick hides', text: 'Crews have 25% more health but hit 10% softer.', hp: 1.25, att: .9, bell: 'The cow bell' },
+    { id: 'shields', name: 'Shield wall', text: 'Crews guard 25% better but have 15% less health.', def: 1.25, hp: .85, bell: 'The riveted bell' },
+    { id: 'payday', name: 'Payday', text: 'Crews carry twice the coins and hit 10% harder.', coins: 2, att: 1.1, bell: 'The penny bell' },
   ],
 };
 const R = D.RAIDS;
@@ -70387,6 +70545,7 @@ const weekNo = (t = Date.now()) => Math.floor((Math.floor(t / 864e5) + 3) / 7);
 Q.raidMod = (t = Date.now()) => R.mods[((weekNo(t) % R.mods.length) + R.mods.length) % R.mods.length];
 const st = () => { const s = S(); let r = s.raids; if (!r || typeof r !== 'object' || Array.isArray(r)) r = s.raids = {};
   r.best = Math.max(0, Math.floor(+r.best || 0)); if (!r.got || typeof r.got !== 'object' || Array.isArray(r.got)) r.got = {};
+  if (!r.bells || typeof r.bells !== 'object' || Array.isArray(r.bells)) r.bells = {}; for (const k of Object.keys(r.bells)) if (!R.mods.some(m => m.id === k)) delete r.bells[k];
   for (const k of Object.keys(r.got)) if (!R.exhibits.some(e => e.id === k)) delete r.got[k];
   if (!r.wk || typeof r.wk !== 'object' || r.wk.w !== weekNo()) r.wk = { w: weekNo(), best: 0 };
   if (r.run && !(r.run && Number.isFinite(+r.run.floor) && r.run.floor >= 1 && Number.isFinite(+r.run.base))) r.run = null;
@@ -70403,11 +70562,13 @@ const restat = (f, run) => { const id = R.foeAt(f), m = D.MON[id], b = D.MON[R.s
     coins: Array.isArray(tmp.coins) ? tmp.coins.map(c => Math.round(c * (mod.coins || 1) * (cap ? 3 : 1))) : m.coins });
   return m; };
 Q.raidFoe = f => { const r = st().run || { base: Math.max(R.minBase, Q.combatLvl()), mod: Q.raidMod().id }; return restat(f, r); };
-Q.raidStart = () => { if (!Q.raidsOpen() || Q.forecasting || (Q.sim && Q.sim.on)) return false; const r = st();
-  if (Q.raidRunning()) return false;
-  if (S().coins < R.fee) { Q.toast && Q.toast(`A run costs ${fmt(R.fee)} coins.`, true); return false; }
+Q.raidFee = (mod = Q.raidMod().id) => { const best = +((S() && S().raids) || {}).best || 0; return (best >= R.bellFloor ? R.fee / 2 : R.fee) + (mod === Q.raidMod().id ? 0 : R.twistFee); };
+Q.raidBells = () => { const b = ((S() && S().raids) || {}).bells || {}; return R.mods.filter(m => b[m.id]).map(m => ({ id: m.id, name: m.bell })); };
+Q.raidStart = (twist = Q.raidMod().id) => { if (!Q.raidsOpen() || Q.forecasting || (Q.sim && Q.sim.on)) return false; const r = st();
+  if (Q.raidRunning() || !R.mods.some(m => m.id === twist)) return false; const fee = Q.raidFee(twist);
+  if (S().coins < fee) { Q.toast && Q.toast(`A run costs ${fmt(fee)} coins.`, true); return false; }
   const snap = { coins: S().coins, run: r.run, act: S().act };
-  S().coins -= R.fee; r.run = { floor: 1, base: Math.max(R.minBase, Q.combatLvl()), mod: Q.raidMod().id, started: Date.now() }; restat(1, r.run);
+  S().coins -= fee; r.run = { floor: 1, base: Math.max(R.minBase, Q.combatLvl()), mod: twist, started: Date.now() }; restat(1, r.run);
   starting = true; const ok = Q.startAct('fight', R.foeAt(1)); starting = false;
   if (!ok) { S().coins = snap.coins; r.run = snap.run; return false; }
   if (Q.save && Q.save() === false) { if (Q.stopAct) Q.stopAct(true); S().coins = snap.coins; r.run = snap.run; Q.toast && Q.toast('Could not save. Nothing was spent.', true); return false; }
@@ -70420,6 +70581,8 @@ Q.on && Q.on('act', () => { if (starting || !saved()) return; const r = st(); if
 (Q.killHooks = Q.killHooks || []).push(m => { if (!m || !m.raid || Q.forecasting || (Q.sim && Q.sim.on) || !saved()) return; const r = st(); if (!r.run) return;
   const f = r.run.floor; r.best = Math.max(r.best, f); r.wk.best = Math.max(r.wk.best || 0, f);
   const ex = R.byFloor[f]; if (ex && !r.got[ex.id]) { r.got[ex.id] = Date.now(); Q.notify && Q.notify({ kind: 'info', key: 'raids:exhibit', icon: 'museum', title: `Bell Room: ${ex.name}`, text: `Found on floor ${f}. It is on show in the Museum.` }); Q.museumScan && Q.museumScan(); }
+  const mod = f === R.bellFloor && R.mods.find(x => x.id === r.run.mod); if (mod && !r.bells[mod.id]) { const first = !Object.keys(r.bells).length; r.bells[mod.id] = Date.now();
+    Q.notify && Q.notify({ kind: 'info', key: 'raids:bell', icon: 'trophy', title: `${mod.bell} is yours`, text: `Floor ${f} cleared under ${mod.name}. It’s hanging at home, over the notice board.${first ? ` Runs are ${fmt(R.fee / 2)} coins from now on.` : ''}` }); }
   r.run.floor = f + 1; });
 { const next0 = Q.nextEncounter; Q.nextEncounter = m => { if (m && m.raid) { if (Q.forecasting || (Q.sim && Q.sim.on)) return null; const r = st(); if (!r.run) return null; return restat(r.run.floor, r.run); } return next0(m); }; }
 (Q.killHooks = Q.killHooks || []).push(m => { if (!m || !m.boss || m.town !== 'hollow' || Q.forecasting || (Q.sim && Q.sim.on)) return;
@@ -70429,15 +70592,16 @@ Q.on && Q.on('act', () => { if (starting || !saved()) return; const r = st(); if
 const A = Q.pixelArt, hand = () => (A && A.HANDMADE) || {};
 Q.raidExhibitUrl = (id, k = 1) => { const H = hand(), f = H.EXHIBITS && H.EXHIBITS[id]; if (!f || !A.url) return ''; const make = () => H.sprOf(f(), 32, 32);
   return k > 1 && A.fineUrl ? A.fineUrl('item:bellex_' + id, k, make) : A.url('item:bellex_' + id, make); };
+Q.raidBellUrl = id => { const H = hand(), f = H.BELLS && H.BELLS[id]; return f && A.url ? A.url('icon:raidbell_' + id, () => H.sprOf(f())) : ''; };
 const stairHtml = () => { const H = hand(); if (!H.STAIR || !A.url) return ''; return `<img class="br-stair px" src="${A.url('place:vaultstair', () => H.sprOf(H.STAIR()))}" width="64" height="740" alt="">`; };
 if (Array.isArray(D.WINGS) && !D.WINGS.some(w => w.id === 'bellroom'))
   D.WINGS.push({ id: 'bellroom', name: 'The Bell Room', bonus: { dr: .02 }, gives: 'Damage taken −2%',
     entries: () => R.exhibits.map(e => ({ key: 'bell:' + e.id, name: e.name, text: e.text, art: k => Q.raidExhibitUrl(e.id, k), floor: e.floor, have: () => !!(S().raids && S().raids.got && S().raids.got[e.id]) })) });
-UI.raidPick = null;
+UI.raidPick = null; UI.raidTwist = null;
 const crewLabel = f => { const id = R.foeAt(f); return id === LAUGH ? 'The captain who laughed' : id === CAP ? 'Crew captain' : `${SHORT(D.MON[id].town)} crew`; };
 UI.V.bellraids = () => {
   if (!Q.raidsOpen()) return `<section class="panel br-col"><h2 class="ribbon">Bell Raids</h2><p>Opens once the Hollow King is beaten.</p></section>`;
-  const r = st(), run = r.run, live = Q.raidRunning(), mod = run ? (R.mods.find(x => x.id === run.mod) || Q.raidMod()) : Q.raidMod(), at = live ? run.floor : r.best + 1;
+  const r = st(), run = r.run, live = Q.raidRunning(), week = Q.raidMod(), mod = R.mods.find(x => x.id === (run ? run.mod : UI.raidTwist)) || week, fee = Q.raidFee(mod.id), at = live ? run.floor : r.best + 1;
   const lo = Math.max(1, at - 5), floors = []; for (let f = lo; f < lo + 10; f++) floors.push(f);
   let pick = UI.raidPick; if (!pick || pick < lo || pick >= lo + 10) pick = at; UI.raidPick = pick;
   const base = run ? run.base : Math.max(R.minBase, Q.combatLvl()), lvl = f => Math.round(R.levelAt(base, f));
@@ -70446,11 +70610,11 @@ UI.V.bellraids = () => {
     const state = here ? '<span class="br-next">Fighting</span>' : done ? '<span class="br-tick" aria-label="Cleared">✓</span>' : f === r.best + 1 && !live ? '<span class="br-next">Next best</span>' : '';
     return `<button class="br-floor ${f === pick ? 'selected' : ''} ${done ? 'done' : ''} ${id !== R.crewId(R.crews[(f - 1) % 8][0]) ? 'cap' : ''}" data-do="raidpick" data-a="${f}" aria-pressed="${f === pick}"><span class="br-fno">${f}</span><span class="br-port">${Q.monSprite(m, 48)}</span><span class="br-fname"><b>${esc(crewLabel(f))}</b><small>Lv ${lvl(f)}</small></span><span class="br-end">${state}${ex ? `<span class="br-ex ${got ? 'got' : ''}" data-tip="text:${esc(got ? ex.name + ', in the Bell Room' : 'An exhibit for the Bell Room, the first time this floor is cleared')}"><img src="${Q.raidExhibitUrl(ex.id)}" alt="${got ? esc(ex.name) : ''}" width="32" height="32"></span>` : ''}</span></button>`; }).reverse().join('');
   const hpNow = Math.round(S().hp || 0), hpMax = Q.maxHp ? Q.maxHp() : hpNow, food = Q.foods ? Q.foods().reduce((n, id) => n + (Q.have(id) || 0), 0) : null;
-  const runCard = live ? `<div class="br-runlive"><div class="br-k">Run in progress</div><div class="br-big">Floor ${run.floor}</div><div class="br-bar" role="img" aria-label="Health ${hpNow} of ${hpMax}"><i style="width:${hpMax ? Math.max(0, Math.min(100, hpNow / hpMax * 100)) : 0}%"></i></div><div class="br-line">Health ${fmt(hpNow)} / ${fmt(hpMax)}${food != null ? `, ${fmt(food)} food left` : ''}</div><div class="br-line quiet">A defeat or Retreat ends the run.</div><button class="btn primary br-go" data-do="go" data-a="combat">Watch the fight</button><button class="btn br-stop" data-do="stop">Retreat and end the run</button></div>`
-    : `<div class="br-k">This week</div><div class="br-mod"><b>${esc(mod.name)}</b><span>${esc(mod.text)}</span><small>Changes on Monday</small></div>
+  const runCard = live ? `<div class="br-runlive"><div class="br-k">Run in progress, ${esc(mod.name)}</div><div class="br-big">Floor ${run.floor}</div><div class="br-bar" role="img" aria-label="Health ${hpNow} of ${hpMax}"><i style="width:${hpMax ? Math.max(0, Math.min(100, hpNow / hpMax * 100)) : 0}%"></i></div><div class="br-line">Health ${fmt(hpNow)} / ${fmt(hpMax)}${food != null ? `, ${fmt(food)} food left` : ''}</div><div class="br-line quiet">A defeat or Retreat ends the run.</div><button class="btn primary br-go" data-do="go" data-a="combat">Watch the fight</button><button class="btn br-stop" data-do="stop">Retreat and end the run</button></div>`
+    : `<div class="br-k">The crews</div><div class="br-twists">${R.mods.map(m => `<button class="br-twist ${m === mod ? 'selected' : ''}" data-do="raidtwist" data-a="${m.id}" aria-pressed="${m === mod}"><span class="br-bell ${r.bells[m.id] ? 'got' : ''}" data-tip="text:${esc(r.bells[m.id] ? `${m.bell}, hanging at home` : `Clear floor ${R.bellFloor} with these crews and their bell hangs at home`)}"><img src="${Q.raidBellUrl(m.id)}" alt="${r.bells[m.id] ? esc(m.bell) : ''}" width="20" height="30"></span><b>${esc(m.name)}</b><small ${m === week ? 'data-tip="text:Nothing extra to pay. It changes on Monday."' : ''}>${m === week ? 'This week' : `+${fmt(R.twistFee)} coins`}</small></button>`).join('')}</div><div class="br-line">${esc(mod.text)}</div>
        <div class="br-k">Your best</div><div class="br-big">${r.best ? 'Floor ' + r.best : 'No floors yet'}</div>${r.wk.best ? `<div class="br-line quiet">This week: floor ${r.wk.best}</div>` : ''}
-       <button class="btn primary br-go" data-do="raidstart" ${S().coins < R.fee ? 'disabled' : ''}>Start a run for ${UI.money ? UI.money(R.fee) : fmt(R.fee)}</button>
-       <div class="br-line quiet">${S().coins < R.fee ? `Needs ${fmt(R.fee - S().coins)} more coins. ` : ''}Health and food carry from floor to floor. A defeat or Retreat ends the run.</div>`;
+       <button class="btn primary br-go" data-do="raidstart" ${S().coins < fee ? 'disabled' : ''}>Start a run for ${UI.money ? UI.money(fee) : fmt(fee)}</button>
+       <div class="br-line quiet">${S().coins < fee ? `Needs ${fmt(fee - S().coins)} more coins. ` : ''}Health and food carry from floor to floor. A defeat or Retreat ends the run.</div>`;
   const pm = D.MON[R.foeAt(pick)], pid = pm.id, pex = R.byFloor[pick], cap = pid === CAP || pid === LAUGH, got = R.exhibits.filter(e => r.got[e.id]).length;
   const nextEx = R.exhibits.find(e => !r.got[e.id]);
   const detail = `<h3>Floor ${pick}: ${esc(crewLabel(pick))}</h3><div class="br-plate">${Q.monSprite(pm, 192)}</div>
@@ -70462,7 +70626,8 @@ UI.V.bellraids = () => {
   <section class="panel br-col br-detail">${detail}</section></div>`;
 };
 UI.DO.raidpick = f => { UI.raidPick = Math.max(1, Math.floor(+f || 1)); UI.render(false); };
-UI.DO.raidstart = () => { if (Q.raidStart()) { UI.taskChoice = UI.taskChoice || {}; Q.go('combat'); } else UI.render(false); };
+UI.DO.raidtwist = id => { UI.raidTwist = R.mods.some(m => m.id === id) && id !== Q.raidMod().id ? id : null; UI.render(false); };
+UI.DO.raidstart = () => { if (Q.raidStart(UI.raidTwist || undefined)) { UI.taskChoice = UI.taskChoice || {}; Q.go('combat'); } else UI.render(false); };
 Q.on && Q.on('raids', () => { if (UI.view === 'bellraids') UI.render(false); });
 const alias = () => { if (!A) return; for (const id of ALL()) { const b = D.MON[id] && D.MON[id].base; if (!b) continue;
   if (A.CREATURE_SPECS && A.CREATURE_SPECS[b] && !A.CREATURE_SPECS[id]) A.CREATURE_SPECS[id] = (...a) => A.CREATURE_SPECS[b](...a);
@@ -75305,7 +75470,7 @@ const rack = { seen: null, at: {} };
 Q.hearthKeep = () => { const out = keep0(); if (off()) return out;
   try { const tools = toolsNow(), now = Object.fromEntries(tools.map(t => [t.fam, t.id]));
     if (document.querySelector('.home-scene .hearth')) { const t = performance.now() / 1000; for (const f of R.swapped(rack.seen, now)) rack.at[f] = t; rack.seen = now; }
-    return out.concat(R.plan({ tools, pages: pagesNow(), slips: slipsNow(), reached: reachedNow(), total: (D.TOWNS || []).length || 8 })); }
+    return out.concat(R.plan({ tools, pages: pagesNow(), slips: slipsNow(), bells: Q.raidBells ? Q.raidBells() : [], reached: reachedNow(), total: (D.TOWNS || []).length || 8 })); }
   catch (e) { console.error('remember', e); return out; } };
 UI.DO.rememberguide = a => { const s = String(a || ''), i = s.indexOf('|'); if (i < 0) return; const topic = s.slice(0, i), key = s.slice(i + 1);
   UI.beastTab = null; UI.guideTopic = topic; (UI.guideSel = UI.guideSel || {})[topic] = key; Q.go('bestiary'); };
@@ -75316,7 +75481,7 @@ const topOf = im => { if (tops.has(im)) return tops.get(im); let out = null;
   try { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, im.naturalWidth || 16, im.naturalHeight || 16, 0, 0, 16, 16);  const d = g.getImageData(0, 0, 16, 16).data;
     for (let y = 0; y < 16 && !out; y++) for (const x of [7, 8, 6, 9, 5, 10]) if (d[(y * 16 + x) * 4 + 3] > 40) { out = { x, y }; break; } } catch (e) {  }
   tops.set(im, out); return out; };
-Q.hearthKeepDraw = async (x, { K = 1, at }, list, load) => { const H = A.ROOMS && A.ROOMS.hearth, mine = list.filter(e => ['tools', 'pages', 'slips', 'boots'].includes(e.row)); if (!mine.length || !H || !H.rail) return;
+Q.hearthKeepDraw = async (x, { K = 1, at }, list, load) => { const H = A.ROOMS && A.ROOMS.hearth, mine = list.filter(e => ['tools', 'pages', 'slips', 'boots', 'bells'].includes(e.row)); if (!mine.length || !H || !H.rail) return;
   const tools = mine.filter(e => e.row === 'tools'), r = R.SLOTS.tools.rail; if (tools.length) at(H.rail.g(), r.x - 1, r.y - 1);
   for (const e of tools) { if (e.more) { at(H.peg(), e.x + 6, r.y + r.h - 2); at(H.tag(18, 12), e.x + 4, e.y + 5); continue; }
     const ik = e.id + '@' + K, im = imgs[ik] || (imgs[ik] = await load(Q.hearthItemUrl ? Q.hearthItemUrl(e.id, K) : A.itemUrl ? A.itemUrl(e.id) : null)); if (!im) continue; imgs[e.id] = im;
@@ -75324,7 +75489,8 @@ Q.hearthKeepDraw = async (x, { K = 1, at }, list, load) => { const H = A.ROOMS &
     x.imageSmoothingEnabled = false; x.drawImage(im, e.x, e.y, 16, 16); at(H.peg(), px - 1, r.y + r.h - 2); }
   for (const e of mine.filter(e => e.row === 'pages')) { at(H.page(e.sketch, e.more), e.x, e.y); if (e.more) at(H.tag(14, 10), e.x + 2, e.y + 4); }
   mine.filter(e => e.row === 'slips').forEach((e, i) => { at(H.slip(i, e.more), e.x, e.y); if (e.more) at(H.tag(14, 10), e.x + 2, e.y + 7); });
-  for (const e of mine.filter(e => e.row === 'boots')) at(H.boots(Math.max(0, Math.min(4, e.wear || 0))), e.x, e.y); };
+  for (const e of mine.filter(e => e.row === 'boots')) at(H.boots(Math.max(0, Math.min(4, e.wear || 0))), e.x, e.y);
+  const B = A.HANDMADE && A.HANDMADE.BELLS; if (B) for (const e of mine.filter(e => e.row === 'bells')) { at(B.rail(), e.x, e.y); for (const id of e.bells) if (B[id]) at(B[id](), e.x + R.SLOTS.bells.at[id], e.y + 4); } };
 
 const glintCv = document.createElement('canvas'); glintCv.width = glintCv.height = 16;
 const glint = (x, moving) => { if (!moving) return; const now = performance.now() / 1000;
@@ -75883,7 +76049,7 @@ Q.tipCard = (kind, arg, h, t) => {
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
 const commit=sets('tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
-const select=sets('beastfood raidpick boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
+const select=sets('beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
 const nav=sets('depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;

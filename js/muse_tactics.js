@@ -22,6 +22,7 @@ Q.burstReady = (id, interval) => {
 };
 Q.tacticalRetreat = () => {
   if (Q.combatTactic() !== 'guarded' || Q.foods().length || S().hp >= Q.maxHp() * .5) return false;
+  if (Q.refeed()) return true;
   Q.stopAct(true, 'Guarded: you withdrew under half health with no food left. Bring food next time.');
   return true;
 };

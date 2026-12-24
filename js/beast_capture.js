@@ -110,7 +110,7 @@ Q.KIND_EXT.capture = {
     if (!Q.forecasting) { if (reveal) { const R = C.reads[m.id] = C.reads[m.id] || {}; (R[st] = R[st] || {})[ans] = right ? 1 : 0; }
       if (Math.min(1, st1) === 1) C.trust[m.id] = 1; else delete C.trust[m.id]; }
     const res = { id: m.id, c: ok ? 1 : 0, r: good ? 1 : 0, k: keep ? 1 : 0, s0: st, s1: st1, ans, right: right ? 1 : 0, reveal: reveal ? 1 : 0, t: Date.now() }; C.recent = [...C.recent, { c: res.c, r: res.r, k: res.k }].slice(-12); a.lastCapture = res;
-    const stopIfOut = () => { const need = Q.captureNeed(a.id); if (need && Q.act === a) Q.stopAct(false, `${need} to keep capturing.`); };
+    const stopIfOut = () => { const need = Q.captureNeed(a.id); if (need && Q.act === a && !Q.supplyOut(a)) Q.stopAct(false, `${need} to keep capturing.`); };
     if (!Q.sim.on && !Q.forecasting) Q.emit('captureresult', res, m);
     if (first && !Q.sim.on && !Q.forecasting) Q.log(`You have found the tracks of ${Q.aN(m.name.toLowerCase())}.`, 'good');
     if (reveal && !Q.sim.on) { const an = D.READ[ans].name, when = D.TRUST[st].toLowerCase(), text = right ? `${an} is what the ${m.name.toLowerCase()} wants when it is ${when}.` : `${an} is not what the ${m.name.toLowerCase()} wants when it is ${when}. Try another answer.`;

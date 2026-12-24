@@ -249,7 +249,7 @@ UI.renderHud = () => {
   const rate = a && UI.actRate ? UI.actRate() : '';
   const nowEl = $('#nowcard');
   if (nowEl) nowEl.innerHTML = a ? `<div class="now" style="--c:${s ? s.col : '#d8a64a'}">
-      <span class="now-k">Now<i>, on this page</i>${(S().queue || []).length ? `<em class="now-next">, then ${esc(DQ.actLabel(S().queue[0]).replace(/ rock$/, ''))}${S().queue.length > 1 ? ` +${S().queue.length - 1}` : ''}</em>` : ''}</span>
+      <span class="now-k">Now<i>, on this page</i>${a.fetch ? `<em class="now-next">, then back to ${esc(DQ.actLabel(a.fetch.back).replace(/ rock$/, ''))}</em>` : (S().queue || []).length ? `<em class="now-next">, then ${esc(DQ.actLabel(S().queue[0]).replace(/ rock$/, ''))}${S().queue.length > 1 ? ` +${S().queue.length - 1}` : ''}</em>` : ''}</span>
       <button class="now-go" data-do="nowactivity" data-tip="text:Go to this activity${esc(rate ? '. ' + rate : '')}"><span class="now-ic">${taskArt}</span><b>${esc(label)}</b></button>
       <span class="bar prog" role="img" aria-label="This action"><i data-prog="@"></i></span>
       ${UI.nowNudge()}<span class="now-f"><button class="now-plan" data-do="plan" data-tip="text:Pace, stop rule and queue"><span data-b="hud:count"></span><span class="hq hb" data-b="hudbuff" hidden></span></button><button class="now-stop" data-do="stop" aria-label="${fight ? 'Retreat' : 'Stop this task'}" data-tip="text:${fight ? 'Retreat' : 'Stop this task'} (Space)"><i class="stop-sq" aria-hidden="true"></i><span class="now-sl">${fight ? 'Retreat' : 'Stop'}</span></button></span></div>`

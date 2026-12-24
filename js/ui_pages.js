@@ -282,7 +282,7 @@ UI.V.settings = () => {
       <div><div class="k" style="margin-bottom:6px">Task sounds</div><div class="seg">${[['off', 'Off'], ['calm', 'Calm'], ['varied', 'Varied']].map(([k, n]) => `<button class="${s.taskSounds === k ? 'on' : ''}" data-do="tasksound" data-a="${k}">${n}</button>`).join('')}</div><small class="dim">How often finished tasks make a sound.</small></div></div></section>
     <section class="panel"><div class="phead"><h2>Interface</h2></div><div class="stack">${tog('notify', 'Important alerts')}${tog('unlockReveals', 'Full-screen moments for new systems', 'They’re always in the bell as well.')}${tog('tips', 'Tooltips')}${tog('reduceFx', 'Reduce effects', 'Turns off click ripples, particles and bouncy animations')}
       <label class="nameedit"><span class="k">Hero name</span><input id="heroname" data-in="name" maxlength="20" value="${esc(S().name)}"></label></div></section>
-    <section class="panel"><div class="phead"><h2>Gameplay</h2></div><div class="stack">${tog('autoEat', 'Eat automatically in combat', `Eats at ${s.eatAt}% health. Change it on the Combat page.`)}${tog('autoRestock', 'Restock once when away or starting a queued task', 'Buys only what the task needs, from the shop in the town you’re in, with your coins.') }<p class="sm dim">You can close the game at any time. Your current task, your crops, animals and workers keep going while you are away, and you get a summary when you come back. ${DQ.offlinePolicy()}</p></div></section>
+    <section class="panel"><div class="phead"><h2>Gameplay</h2></div><div class="stack">${tog('autoEat', 'Eat automatically in combat', `Eats at ${s.eatAt}% health. Change it on the Combat page.`)}${tog('autoRestock', 'Restock while you’re away', 'When work runs out of something, you buy more from any town you’ve reached, for a tenth of your coins at most. If it isn’t sold, you go and get a batch yourself, then carry on.') }<p class="sm dim">You can close the game at any time. Your current task, your crops, animals and workers keep going while you are away, and you get a summary when you come back. ${DQ.offlinePolicy()}</p></div></section>
     <section class="panel"><div class="phead"><h2>Save data</h2><small class="mono">Autosaves every 10s</small></div><div class="stack"><div class="btnrow wrap"><button class="btn" data-do="export">${ico('save')}Export save</button><button class="btn" data-do="import">Import save</button><button class="btn" data-do="savenow">Save now</button></div>
       <button class="btn danger" data-do="newgame">Erase and start a new game</button></div></section>
     <section class="panel"><div class="phead"><h2>Shortcuts</h2></div><dl class="keys">${[['Space', 'Stop or resume your task'], ['M', 'Mute or unmute'], ['1 – 9, 0', 'Home, Fishing … Combat'], ['T', 'Map'], ['S', 'Shop'], ['Q', 'Quests'], ['F', 'Farm'], ['H', 'Cottage'], ['C', 'Backpack'], ['B', 'Bank'], ['Esc', 'Close dialogs']].map(([k, d]) => `<dt><kbd>${k}</kbd></dt><dd>${d}</dd>`).join('')}</dl></section>
@@ -543,7 +543,7 @@ UI.init = () => {
   DQ.on('act', () => {
     const act = DQ.act;
     if (act) {
-      S().lastAct = { kind: act.kind, id: act.id };
+      const own = act.fetch ? act.fetch.back : act; S().lastAct = { kind: own.kind, id: own.id };
       const key = act.kind + ':' + act.id;
       if (key !== shownActivity) {
         const node = D.NODE[key];

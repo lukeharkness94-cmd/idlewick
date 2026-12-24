@@ -344,7 +344,7 @@ test('an empty quiver never stops a bow fight; a loaded one adds to each shot',(
  const {q}=harness();q.unattended=()=>q.sim.on;
  q.S=q.newState('Bow fixture',undefined,'bow');q.S.coins=1000;const withArrows=q.pstats();assert.equal(q.bonus().str,q.data.ITEMS.bow_normal.b.str+q.data.ITEMS.arrow_bronze.b.str,'a loaded quiver adds to the shot');
  q.S.ammo.n=1;assert.equal(q.fightSupplyNeed(),null);assert.ok(q.startAct('fight','chicken',{quiet:true}));
- const report=q.simulateAway(3*60000,{report:true});assert.equal(report.restocked.length,0);assert.ok(!report.stops.some(s=>/arrows/i.test(s.reason)),'no stop for arrows');
+ const report=q.simulateAway(3*60000,{report:true});assert.equal(q.S.stats.bought||0,0);assert.ok(!report.stops.some(s=>/arrows/i.test(s.reason)),'no stop for arrows');
  assert.ok(q.act&&q.act.kind==='fight','still fighting');assert.equal(q.bonus().str,q.data.ITEMS.bow_normal.b.str,'the quiver ran dry');q.stopAct(true);
 });
 test('defeat recovery bars fighting for five minutes, survives reload and lets queued skills run at half speed',()=>{

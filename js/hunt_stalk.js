@@ -88,7 +88,7 @@ Q.KIND_EXT.hunt = {
     /* the first hunt with this lure on this animal tells you whether it likes it (after the roll, never before) */
     const reveal = !!lure && Q.lureKnown(a.id, lure) === undefined && !Q.forecasting;
     if (reveal) (h.lures[a.id] = h.lures[a.id] || {})[lure] = liked ? 1 : 0;
-    const stopIfOut = () => { const need = Q.huntKitNeed(a.id); if (need && Q.act === a) Q.stopAct(false, need === 'Needs a lure' ? 'Out of lures. Cook more under Lures in Cooking to keep hunting.' : `${need} to keep hunting.`); };
+    const stopIfOut = () => { const need = Q.huntKitNeed(a.id); if (need && Q.act === a && !Q.supplyOut(a)) Q.stopAct(false, need === 'Needs a lure' ? 'Out of lures. Cook more under Lures in Cooking to keep hunting.' : `${need} to keep hunting.`); };
     Q.addXp('hunting', Q.huntXp(a.id, caught));
     /* which step decided it: a lure it ignores is usually why */
     const failAt = caught ? -1 : (!liked && Math.random() < .6) ? 1 : (r => r < .5 ? 0 : 2)(Math.random());

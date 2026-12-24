@@ -321,55 +321,19 @@ const recoveryActive = () => S().recoveryLeft > 0;
 DQ.restBars = kind => kind === 'fight' || kind === 'drill' || kind === 'scout';
 DQ.recovering = () => !DQ.forecasting && recoveryActive();
 DQ.REST_SLOW = 2;
-const recoveryPurchaseAllowed = () => !DQ.forecasting && S().settings.autoRestock !== false;
 const stopTime = () => DQ.sim.on && DQ.sim.awayNow !== undefined ? DQ.sim.awayNow : Date.now();
-function restock(needs) {
-  const store = D.SHOPS[S().town] || [];
-  const buys = Object.entries(needs).filter(([, count]) => count > 0);
-  if (!recoveryPurchaseAllowed() || !buys.length) return false;
-  if (buys.some(([id, count]) => !store.includes(id) || DQ.buyMax(id) < count ||
-    Object.keys(DQ.shopMaterialCost?.(id) || {}).length)) return false;
-  const cost = buys.reduce((sum, [id, count]) => sum + DQ.buyPrice(id) * count, 0);
-  if (cost > S().coins) return false;
-  for (const [id, count] of buys) DQ.buy(id, count);
-  const items = buys.map(([id, count]) => `${count} × ${itemName(id)}`).join(', ');
-  if (DQ.sim.on) (DQ.sim.restocked ||= []).push({ items, cost });
-  else DQ.log(`Restocked ${items} for ${cost} coins.`, 'good');
-  return true;
-}
-function recipeRestock(recipe) {
-  return !(DQ.recipeGate && DQ.recipeGate(recipe)) && restock(
-    Object.fromEntries(Object.entries(recipe.in).map(([id, count]) => [id, count - DQ.have(id)])));
-}
-function fightRestock(supply, preferred) {
-  const id = preferred || supply.item;
-  if (D.ITEMS[id]?.slot === 'ammo') {
-    if (!DQ.canEquip(id).ok) return false;
-    if (DQ.have(id) > 0) return DQ.equipItem(id).ok;
-    return restock({ [id]: 20 }) && DQ.equipItem(id).ok;
-  }
-  if (id !== 'rune') return false;
-  const spell = D.SPELLS.find(sp => sp.id === S().spell && DQ.lvl('magic') >= sp.lvl) || D.SPELLS[0];
-  return restock({ rune: Math.max(10, spell.runes) - DQ.have('rune') });
-}
-const retryTask = (task, retry) => {
-  if (!task || task.restocked || !recoveryPurchaseAllowed() || !DQ.unattended?.() || !retry()) return false;
-  task.restocked = true;
-  if (S().act) S().act.restocked = true;
-  return true;
-};
-
+/* running short of what a task uses: js/restock.js buys or fetches more while nobody is there (safe defaults in js/util.js) */
 DQ.startAct = (kind, id, o = {}) => {
   if (DQ.act && DQ.act.kind === kind && DQ.act.id === id && !o.quiet) return DQ.stopAct();
   const bad = m => { if (!o.quiet) DQ.toast(m, true); o.onBlocked?.(m); return false; };
   if (recoveryActive() && DQ.restBars(kind)) return bad(`Too battered to fight for another ${DQ.fmtTime(S().recoveryLeft)}. Other work still goes, at half speed.`);
-  let restocked = false;
+  if (o.queued && !DQ.forecasting && DQ.supplyStart({ kind, id, pace: o.pace, rule: o.rule, limit: o.limit })) return true; /* gone to fetch what it lacks first */
   if (kind === 'recipe') {
     const r = D.RECIPES[id]; if(!r)return bad('Unknown recipe');const gate=DQ.recipeGate&&DQ.recipeGate(r);if(gate)return bad(gate);if (!DQ.skillUnlocked(r.skill)) return bad(`${D.SK[r.skill].name} is not unlocked yet`);
     if (!DQ.recipeLvlOk(r)) return bad(`Needs ${D.SK[r.skill].name} ${r.lvl}`);
     if (DQ.recipeUsable && !DQ.recipeUsable(r)) return bad('You haven’t found this recipe');
     const discovery=DQ.recipeDiscovery(r);if(discovery)return bad(discovery.reason);
-    if (!DQ.canMake(r) && !(o.queued && (restocked = recipeRestock(r)))) return bad('You are missing materials');
+    if (!DQ.canMake(r)) return bad('You are missing materials');
   } else if (kind === 'alch') {
     if (!DQ.skillUnlocked('magic') || DQ.lvl('magic') < D.ALCH[0].lvl) return bad(`Alchemy needs Magic ${D.ALCH[0].lvl}`);
     if (DQ.have('rune') < 2) return bad('You need Arcane runes. The shop sells them.');
@@ -383,7 +347,7 @@ DQ.startAct = (kind, id, o = {}) => {
     if (m.boss && DQ.combatLvl() < m.boss.req) return bad(`You need combat level ${m.boss.req} to challenge ${m.boss.short}`);
     if (m.mini && DQ.combatLvl() < m.mini.req) return bad(`You need combat level ${m.mini.req} to challenge ${m.mini.short}`);
     const supply = DQ.fightSupplyNeed();
-    if (supply && !(o.queued && (restocked = fightRestock(supply)))) return bad(supply.reason);
+    if (supply) return bad(supply.reason);
     D.rescaleFoes(); DQ.fight = { id, hp: m.hp, round: 0, mt: 0, ma: 0, pa: 0, phase: 0, st: 0 };
   } else if (EXT[kind]) {
     const skill = EXT[kind].skillFor?.(id) || EXT[kind].skill;
@@ -400,7 +364,7 @@ DQ.startAct = (kind, id, o = {}) => {
   const pace = o.pace || S().defPace || 'steady', rule = o.rule || 'none';
   DQ.act = { kind, id, t0: Date.now(), pace, rule, count: 0, elapsed: 0, progress: 0, limit: o.limit || 0 }; DQ.act.dur = DQ.actDur(DQ.act);
   const sk = DQ.actSkill(DQ.act); DQ.act.lvlTarget = sk ? Math.min(99, DQ.lvl(sk) + 1) : 0;
-  const supplies = { restocked, preferredAmmo: kind === 'fight' ? S().ammo.id : null };
+  const supplies = { preferredAmmo: kind === 'fight' ? S().ammo.id : null };
   Object.assign(DQ.act, supplies);
   S().act = { kind, id, pace, rule, count: 0, elapsed: 0, lvlTarget: DQ.act.lvlTarget, limit: o.limit || 0, ...supplies }; S().lastPace = pace;
   if (!DQ.forecasting) delete S().lastPlannedStop;
@@ -502,7 +466,7 @@ function gatherDone(kind, n) {
   }
 }
 function thieveDone(n) {
-  const need = DQ.heistNeed && DQ.heistNeed(n); if (need) return DQ.stopAct(false, need);
+  const need = DQ.heistNeed && DQ.heistNeed(n); if (need) { const more = DQ.supplyOut(DQ.act); if (more === 'away') return; if (!more) return DQ.stopAct(false, need); }
   /* a burglary's room or a heist's tumbler is a share of the target's own figures (js/thieving_jobs.js), worked out
      before the roll; a pickpocket is the whole of them */
   const st = (DQ.thiefStep && DQ.thiefStep(n)) || { xp: 1, coins: 1, loot: 1, pay: 0 };
@@ -527,10 +491,10 @@ function thieveDone(n) {
 }
 const missingRecipeInput = r => Object.entries(r.in).find(([id, n]) => DQ.have(id) < n)?.[0];
 function recipeDone(r) {
-  if (!DQ.canMake(r) && !retryTask(DQ.act, () => recipeRestock(r))) {
+  if (!DQ.canMake(r)) { const more = DQ.supplyOut(DQ.act); if (more === 'away') return; if (!more) {
     const missing = missingRecipeInput(r);
     return DQ.stopAct(false, missing ? `Out of ${itemName(missing).toLowerCase()}.` : 'Recipe requirements changed.');
-  }
+  } }
   Object.entries(r.in).forEach(([k, n]) => DQ.take(k, n));
   const outId = Object.keys(r.out)[0];
   if (DQ.act) DQ.act.count++;
@@ -549,7 +513,7 @@ function recipeDone(r) {
   }
   const made = DQ.act ? DQ.act.count : 0;
   if (DQ.act && DQ.act.limit && made >= DQ.act.limit) DQ.stopAct(false, `${made} ${r.name.toLowerCase()} made, as planned. Your pack is ready.`, true);
-  else if (!DQ.canMake(r) && !retryTask(DQ.act, () => recipeRestock(r))) {
+  else if (!DQ.canMake(r) && !DQ.supplyOut(DQ.act)) {
     const missing = missingRecipeInput(r);
     DQ.stopAct(false, missing ? `Out of ${itemName(missing).toLowerCase()}.` : 'Recipe requirements changed.');
   }
@@ -557,12 +521,13 @@ function recipeDone(r) {
 DQ.alchSpell = () => [...D.ALCH].reverse().find(a => DQ.lvl('magic') >= a.lvl);
 function alchDone(id) {
   const a = DQ.alchSpell(), it = D.ITEMS[id];
+  if (a && DQ.have(id) > 0 && DQ.have('rune') < a.runes && DQ.supplyOut(DQ.act) === 'away') return;
   if (!a || DQ.have(id) < 1 || DQ.have('rune') < a.runes || DQ.isEquipped(id)) return DQ.stopAct(false, DQ.have(id) < 1 ? `No ${it.name.toLowerCase()} left to transmute.` : 'Out of Arcane runes.');
   DQ.take(id, 1); DQ.take('rune', a.runes);
   const c = Math.round(it.val * a.mult); DQ.addCoins(c);
   const x = DQ.addXp('magic', a.xp); floatXp('magic', x); DQ.floatAt(document.querySelector('.card.active'), `${ico('coin')}+${c} coins`, '#f3d58a');
   S().stats.alch++; DQ.sfx('cast'); if (DQ.act) DQ.act.count++;
-  if (DQ.have(id) < 1 || DQ.have('rune') < a.runes) DQ.stopAct(false, DQ.have(id) < 1 ? `Finished: no ${it.name.toLowerCase()} left.` : 'Out of Arcane runes.');
+  if (DQ.have(id) < 1 || DQ.have('rune') < a.runes && !DQ.supplyOut(DQ.act)) DQ.stopAct(false, DQ.have(id) < 1 ? `Finished: no ${it.name.toLowerCase()} left.` : 'Out of Arcane runes.');
 }
 DQ.isEquipped = id => Object.values(S().equip).includes(id);
 
@@ -670,7 +635,7 @@ DQ.eat = (id, auto) => {
 function autoEat() {
   const s = S().settings; if (!s.autoEat) return;
   const max = DQ.maxHp(); if (S().hp > max * s.eatAt / 100) return;
-  const foods = DQ.foods(); if (!foods.length) return;
+  let foods = DQ.foods(); if (!foods.length) { if (!DQ.buyFood()) return; foods = DQ.foods(); }
   const miss = max - S().hp, fit = foods.filter(f => D.ITEMS[f].heal <= miss).pop() || foods[0];
   DQ.eat(fit, true);
 }
@@ -843,6 +808,7 @@ function combatRound() {
 DQ.RETREAT_FLOORS = { careful: .4, steady: .25, push: .15 };
 const retreatFloor = () => DQ.RETREAT_FLOORS[DQ.act?.pace || 'steady'];
 function withdraw(reason) {
+  if (DQ.refeed()) return 'dead'; /* out of food while you're away: the hero gets some and goes back (js/restock.js) */
   const tip = !DQ.forecasting && DQ.mostUsefulChange && DQ.act && DQ.act.kind === 'fight' ? DQ.mostUsefulChange(D.MON[DQ.act.id] ? DQ.act.id : DQ.lastFoe) : '';
   DQ.stopAct(false, `You retreated ${reason}. ${tip || 'Next time: bring more food or armour.'}`);
   return 'dead';
@@ -1027,7 +993,7 @@ function complete() {
        30% quicker until it is paid back (a run of 5 logs or 6 ores repays it whole) */
     if (a.kind === 'fight') a.rest = Math.min(a.rest, Math.round(DQ.actDur(a) * .5));
     else if (a.rest || a.restDebt) { a.restDebt += a.rest; a.repay = Math.min(a.restDebt, Math.round((DQ.actDur(a) - a.rest) * .3)); }
-    S().act && Object.assign(S().act, { count: a.count, elapsed: a.elapsed }); a.dur = DQ.actDur(a); DQ.checkRule(); }
+    S().act && Object.assign(S().act, { count: a.count, elapsed: a.elapsed }); a.dur = DQ.actDur(a); if (a.fetch) DQ.fetchTick(a); else DQ.checkRule(); }
 }
 
 /* ---------- Travel ---------- */
@@ -1131,7 +1097,7 @@ const awayBands = gap => {
 DQ.OFFLINE_CAP = OFFLINE_CAP;
 DQ.offlineEff = gap => awayBands(gap).reduce((sum, band) => sum + band.worked, 0);
 DQ.awayFullText = () => { const m = Math.round(awayFull() / 60000); return m % 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m / 60} hours`; };
-DQ.offlinePolicy = () => `First ${DQ.awayFullText()} at full speed, next 6 hours at half speed, then a quarter speed. Your tasks carry on while they have what they need.`;
+DQ.offlinePolicy = () => `First ${DQ.awayFullText()} at full speed, next 6 hours at half speed, then a quarter speed.`;
 const activitySummary = a => {
   const key = a.kind + ':' + (a.area || a.id);
   if (!DQ.sim.activities[key]) {
@@ -1208,7 +1174,8 @@ DQ.simulateAway = (gap, options) => {
 };
 DQ.simulate = (ms, real = ms, { report = false, bands = [{ real, worked: ms }], awayStart } = {}) => {
   const sim = DQ.sim = { on: true, xp: {}, items: {}, coins: 0, kills: 0, levels: [], notes: [], adv: null, ms, real, advFrom: DQ.advLvl(), eaten: 0, died: false, label: DQ.act ? DQ.actLabel() : '' };
-  sim.elapsed = 0; sim.awayStart = awayStart; sim.stops = []; sim.restocked = [];
+  sim.elapsed = 0; sim.awayStart = awayStart; sim.stops = [];
+  if (!DQ.forecasting) sim.trip = DQ.newTrip(); /* what it may spend on supplies, and what it did */
   if (report) sim.activities = {};
   try {
     sim.actions = 0;
@@ -1264,6 +1231,7 @@ DQ.tick = () => {
   if (DQ.backgroundSince != null) return;
   const now = Date.now(), gap = now - lastTick; lastTick = now;
   if (DQ.paused) return;
+  DQ.tripTick();
   if (gap > 5000) {
     /* the game was open but hidden (another Space, a minimised window, a sleeping laptop): the time is caught up by the
        same rules as time away, but only a closed game says Welcome Back (owner, 7 Dec 2026: "it should only do that
@@ -1278,18 +1246,20 @@ DQ.tick = () => {
   if ((achAcc += gap) >= 1500) { achAcc = 0; DQ.checkAch(); checkQuests(); }
   if ((saveAcc += gap) >= 10000) { saveAcc = 0; DQ.save(); }
 };
-DQ.resumeAfterLoad = () => {
-  const s = S().act; DQ.act = null;
+/* pick a saved task back up: after a load, and when a trip for supplies is over */
+DQ.resumeAct = s => {
+  S().act = s || null; DQ.act = null;
   if (s) {
     try {
       let ok = false; const k = s.kind;
       if (k === 'recipe') ok = !!D.RECIPES[s.id]; else if (k === 'alch') ok = !!D.ITEMS[s.id]; else if (k === 'fight') ok = !!D.MON[s.id] && (D.MON[s.id].raid || D.MON[s.id].town === S().town) && (!DQ.isAnimal?.(s.id) || DQ.questWantsAnimal(s.id)); else if (EXT[k]) ok = !EXT[k].check(s.id); else ok = !!D.NODE[k + ':' + s.id] && DQ.nodeHere(D.NODE[k + ':' + s.id]);
-      if (ok) { DQ.act = { kind: k, id: s.id, area: s.area || null, target: s.target || null, questTarget: !!s.questTarget, track: !!s.track, t0: Date.now(), pace: s.pace || 'steady', rule: s.rule || 'none', count: s.count || 0, limit: s.limit || 0, elapsed: s.elapsed || 0, lvlTarget: s.lvlTarget || 0, progress: s.progress || 0, restocked: !!s.restocked, preferredAmmo: s.preferredAmmo || S().ammo.id }; DQ.act.dur = DQ.actDur(DQ.act); DQ.act.t0 -= DQ.act.progress; if (k === 'fight') DQ.fight = { id: s.id, hp: D.MON[s.id].hp, round: 0, mt: 0, ma: 0, pa: 0, phase: 0, tracking: s.track ? DQ.trackRounds() : 0 }; }
+      if (ok) { DQ.act = { kind: k, id: s.id, area: s.area || null, target: s.target || null, questTarget: !!s.questTarget, track: !!s.track, t0: Date.now(), pace: s.pace || 'steady', rule: s.rule || 'none', count: s.count || 0, limit: s.limit || 0, elapsed: s.elapsed || 0, lvlTarget: s.lvlTarget || 0, progress: s.progress || 0, fetch: s.fetch || null, fetchedAt: Number.isFinite(s.fetchedAt) ? s.fetchedAt : -1, preferredAmmo: s.preferredAmmo || S().ammo.id }; DQ.act.dur = DQ.actDur(DQ.act); DQ.act.t0 -= DQ.act.progress; if (k === 'fight') DQ.fight = { id: s.id, hp: D.MON[s.id].hp, round: 0, mt: 0, ma: 0, pa: 0, phase: 0, tracking: s.track ? DQ.trackRounds() : 0 }; }
     } catch (e) {}
     if (!DQ.act) S().act = null;
   }
-  lastTick = Date.now();
+  return !!DQ.act;
 };
+DQ.resumeAfterLoad = () => { DQ.resumeAct(S().act); lastTick = Date.now(); };
 DQ.startLoop = () => {
   lastTick = Date.now();
   setInterval(DQ.tick, 100);
