@@ -62,5 +62,7 @@ UI.render=fresh=>{render0(fresh);const view=document.getElementById('view');if(!
     comp.style.left=((hr.right-ar.left)/z-sz*.15)+'px';comp.style.bottom=((ar.bottom-hr.bottom)/z-4)+'px';comp.style.transform='none';comp.classList.add('placed');}}}
  const src=UI.routeSource;if(src&&src.page===UI.view){const n=D.NODE[src.kind+':'+src.id],needs=src.town&&src.town!==S().town&&(src.kind==='shop'||src.kind==='fight'||src.kind==='recipe'&&D.RECIPES[src.id]?.town||(n&&!Q.nodeHere(n)));if(needs&&!view.querySelector('.route-travel')){const row=document.createElement('div');row.className='route-travel';row.innerHTML=`<span>${esc(D.ITEMS[src.item]?.name||src.name||'This activity')}, ${esc(D.TOWN[src.town].name)}</span><button class="btn primary" data-do="routetravel" data-a="${src.town}" ${Q.townUnlocked(src.town)?'':'disabled'}>${Q.townUnlocked(src.town)?'Travel & return to this task':'Road not open yet'}</button>`;view.prepend(row);}}
  if(UI.view==='shop'&&UI.routeShopItem){UI.shopSelected.buy=UI.routeShopItem;UI.sel=UI.routeShopItem;}
+ /* the thing you were sent for is on screen, not picked somewhere down the shelf (24 Dec 2026) */
+ if(UI.view==='shop'&&UI.shopReveal){const id=UI.shopReveal;UI.shopReveal=null;setTimeout(()=>UI.revealCard(document.querySelector(`#view .illustrated-card.selected[data-a="${id}"]`),'auto'),80);} /* after the page has put the list back where it was, and at once: a redraw stops a smooth scroll half way */
 };
 })();

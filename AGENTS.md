@@ -1419,7 +1419,11 @@ dated line to the history file.
 - **Guidance**: Next step never sends a hero to train with less food than their health (`DQ.foodStep`); the Before
   <boss> checklist (armour, ability, food) is skippable, and its armour line offers a piece the hero can smith now before
   anything to buy; follow-up restorations appear after 30 minutes without a reward (10 in Mossbarrow, `Q.BEAT_GAP_TOWN`);
-  regional challenges are offered at ≥ 35% forecast (`D.CHALLENGE_FORECAST`). docs/first-hour.md. **The forge detour**
+  regional challenges are offered at ≥ 35% forecast (`D.CHALLENGE_FORECAST`). docs/first-hour.md. **Home's step can always be
+  done now** (24 Dec 2026; `workFor` and `DQ.workableRestoration` in js/journey.js, `tests/home-steps.cjs`): a shop step names one
+  piece the hero can buy and opens the shop on it (`bossshop`), a restoration's step is a material they can get here, then
+  one from another town, or the first task towards a skill they lack, and a building with nothing to do for it now (a level
+  short, a crop growing) gives way to the next. **The forge detour**
   (owner, 20 Dec 2026, polish sweep step 3; `DQ.forgeStep` in js/journey.js, `tests/forge-detour.cjs`): from Combat 5
   on the way to Grubnash, Home steps through A Miner's Pick, Mining 2, The Cold Forge (which pays Smithing to level 3)
   and a bronze helm smithed from its five bars and worn, before more training; it ends once The Cold Forge is done and
@@ -1666,4 +1670,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`. `ls tests` is the full list.

@@ -5131,7 +5131,7 @@ html.short .hs-town-card .pxscene{height:132px!important}
  .shop-stock .tool-families .btn{width:100%!important;min-height:36px;display:grid;text-align:left;gap:5px;padding:2px 5px!important;grid-template-columns:24px minmax(0,1fr) 20px}
  .shop-stock .tool-families .route-art{width:24px!important;height:24px!important}
  #view:has(>.shop-upgrade-header)>.visual-shop>.shop-task{height:min(100%,580px)!important;align-self:start!important}
- #view:has(>.shop-upgrade-header) .shop-detail-actions{height:112px;grid-template-rows:44px 48px;gap:8px}
+ #view:has(>.shop-upgrade-header) .shop-detail-actions{height:auto;min-height:112px;grid-template-rows:44px minmax(48px,auto);gap:8px}
  #view>.visual-shop>.shop-stock{align-self:start;max-height:100%;overflow:hidden}
  #view>.visual-shop>.shop-stock>.illustrated-choices{flex:0 1 auto}
  #view>.activity-workspace.task-panel .workspace-options>.activity-choices{flex:0 1 auto;max-height:100%;align-self:stretch;width:100%}
@@ -8210,6 +8210,9 @@ html.calm #view .forge-rig.strike{animation:none}
 #view .shop-action>.shop-short{flex:1 0 100%;font-size:var(--fs-body);color:#8a2c22;font-weight:var(--fw-strong)}
 #view .shop-detail-actions:has(.shop-short) .shop-quantity-slot:empty{display:none}
 #view .shop-detail-actions .shop-action:has(>.shop-short){height:auto!important;min-height:0!important;row-gap:6px}
+#view .shop-task .shop-detail-actions .shop-action>.btn{display:block;max-width:100%;white-space:normal;text-align:center;padding-block:6px}
+#view .shop-task .shop-detail-actions .shop-action>.btn .money{white-space:nowrap;vertical-align:middle;margin-left:4px}
+#view .shop-task .shop-detail-actions .shop-action{max-width:100%;height:auto!important}
 :root:root:root #view .gb2 .guide-entry-list .gt>b{--fs-label:initial}
 #view .activity-caption>.activity-controls>.activity-actions{position:sticky;bottom:0;z-index:2;background:var(--panel);border-radius:8px;padding-block:8px 2px;margin-block:0}
 #view .magic-task .magic-decision{margin:2px 0 0}
@@ -24273,12 +24276,12 @@ DQ.prepAdvice = (monId, fc) => {
     const buy = stock.filter(id => D.ITEMS[id].slot === slot && D.ITEMS[id].buy && DQ.canEquip(id).ok).sort((a, b) => def(b) - def(a))[0];
     if (buy) buys.push(buy);
   }
-  if (buys.length) {
-    const price = buys.reduce((n, id) => n + D.ITEMS[id].buy, 0), names = buys.map(id => D.ITEMS[id].name.toLowerCase());
-    const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
-    const cheapest = Math.min(...buys.map(id => D.ITEMS[id].buy));
-    out.push({ key: 'buy', title: coins >= price ? `Buy armour for your empty slots (${fmt(price)} coins)` : coins >= cheapest ? 'Buy what armour you can afford' : 'Save for armour', text: `The shop here sells ${list}. ${coins >= price ? `You have ${fmt(coins)} coins, enough for all of it.` : `You have ${fmt(coins)} of the ${fmt(price)} coins for the full set.`} Any armour helps, even bronze.`, action: 'go', a: 'shop', afford: coins >= price, items: buys });
-  }
+  const priceOf = id => DQ.buyPrice(id) || D.ITEMS[id].buy, canBuy = id => DQ.purchasePlan ? DQ.purchasePlan([id]).ready : coins >= priceOf(id);
+  const oneOf = (ids, worth) => ids.filter(canBuy).sort((a, b) => worth(b) - worth(a))[0] || ids.slice().sort((a, b) => priceOf(a) - priceOf(b))[0];
+  const buyRow = (key, id, why) => { const n = D.ITEMS[id].name.toLowerCase(), price = priceOf(id), can = coins >= price;
+    return { key, title: can ? `Buy the ${n} (${fmt(price)} coins)` : `Save for the ${n}`, text: `${can ? '' : `${fmt(coins)} / ${fmt(price)} coins. `}${why}`, action: 'bossshop', a: id, afford: can, items: [id] }; };
+  if (buys.length) { const id = oneOf(buys, x => (D.ITEMS[x].b || {}).def || 0), slot = D.ITEMS[id].slot;
+    out.push(buyRow('buy', id, `Your ${slot === 'shield' ? 'off hand' : slot} slot is empty, and any armour helps, even bronze.`)); }
   { const score = id => { const it = D.ITEMS[id], b = it.b || {}; return it.slot === 'weapon' ? (b.atk || 0) + (b.str || 0) + (b.rng || 0) + (b.mag || 0) : (b.def || 0); };
     const nm = id => D.ITEMS[id].name.toLowerCase(), ups = []; let own = null;
     for (const slot of ['weapon', 'body', 'legs', 'head', 'shield']) {
@@ -24289,8 +24292,8 @@ DQ.prepAdvice = (monId, fc) => {
       const b = stock.filter(id => D.ITEMS[id].buy && better(id)).sort((a, b) => score(b) - score(a))[0]; if (b) ups.push(b);
     }
     if (own) out.push({ key: 'upgrade', title: `Wear your ${nm(own[0])}`, text: `It is clearly stronger than the ${nm(own[1])} you have on, and you already own it.`, action: DQ.have(own[0]) ? 'equip' : 'go', a: DQ.have(own[0]) ? own[0] : 'bank' });
-    else if (ups.length) { const price = ups.reduce((n, id) => n + D.ITEMS[id].buy, 0), names = ups.slice(0, 3).map(nm), list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
-      out.push({ key: 'upgrade', title: coins >= price ? `Upgrade your gear (${fmt(price)} coins)` : 'Save for better gear', text: `The shop here sells ${list}${ups.length > 3 ? ' and more' : ''}, clearly stronger than what you wear. ${coins >= price ? `You have ${fmt(coins)} coins.` : `You have ${fmt(coins)} of ${fmt(price)} coins.`}`, action: 'go', a: 'shop', items:ups }); }
+    else if (ups.length) { const id = oneOf(ups, score), cur = S().equip[D.ITEMS[id].slot];
+      out.push(buyRow('upgrade', id, `It’s clearly stronger than the ${nm(cur)} you have on.`)); }
   }
   if (DQ.weakKnown(m)) {
     const weak = DQ.weakOf(m).weak, mine = DQ.myDtype();
@@ -24309,12 +24312,12 @@ DQ.prepAdvice = (monId, fc) => {
         const known = spells.filter(x => DQ.lvl('magic') >= x.lvl).sort((a, b) => b.lvl - a.lvl)[0], sp = known || spells.slice().sort((a, b) => a.lvl - b.lvl)[0];
         const el = D.DTYPES[D.SPELL_EL[sp.id]].name.toLowerCase(), runes = DQ.have('rune'), enough = runes >= sp.runes * 30;
         spellFix = !known ? { key: 'weak', title: `Train Magic to ${sp.lvl} for ${DQ.aN(el)} spell`, text: `${who} is weak to ${el}. Magic ${DQ.lvl('magic')} / ${sp.lvl}.`, action: 'go', a: 'magic' }
-          : { key: 'weak', title: `Ready ${sp.name}`, text: `${who} is weak to ${el}. Your spell casts beside any weapon. ${enough ? `You have ${fmt(runes)} runes (${sp.runes} a cast).` : `You have ${fmt(runes)} runes; a long fight can use ${fmt(sp.runes * 30)} or more. The shop sells Arcane runes.`}`, action: enough ? 'boardspell' : 'go', a: enough ? sp.id : 'shop' };
+          : { key: 'weak', title: `Ready ${sp.name}`, text: `${who} is weak to ${el}. Your spell casts beside any weapon. ${enough ? `You have ${fmt(runes)} runes (${sp.runes} a cast).` : `You have ${fmt(runes)} runes; a long fight can use ${fmt(sp.runes * 30)} or more. The shop sells Arcane runes.`}`, action: enough ? 'boardspell' : 'journeysupply', a: enough ? sp.id : 'rune' };
       }
       if (have) out.push({ key: 'weak', title: `Switch to your ${D.ITEMS[have].name.toLowerCase()}`, text: `${who} is weak to ${name}: ${pctUp(DQ.typeMult(m, 'weak'))} damage per hit.${arrowsFor(have)}`, action: DQ.have(have) ? 'equip' : 'go', a: DQ.have(have) ? have : 'bank' });
       else if (spellFix) out.push(spellFix);
       else if (!shop && weak.includes('pierce') && !DQ.skillUnlocked('ranged')) out.push({ key: 'weak', info: true, title: `${who} is weak to arrows`, text: `Ranged is not learned yet. ${DQ.skillTeacher ? DQ.skillTeacher('ranged') : ''}.` });
-      else if (shop) out.push({ key: 'weak', title: coins >= D.ITEMS[shop].buy ? `Buy the ${D.ITEMS[shop].name.toLowerCase()} (${fmt(D.ITEMS[shop].buy)} coins)` : `Save for the ${D.ITEMS[shop].name.toLowerCase()}`, text: `${who} is weak to ${name}. ${coins >= D.ITEMS[shop].buy ? 'The shop here sells one.' : `${fmt(coins)} / ${fmt(D.ITEMS[shop].buy)} coins.`}`, action: 'go', a: 'shop', afford: coins >= D.ITEMS[shop].buy, items:[shop] }); if (out.length && out[out.length - 1].key === 'weak' && shop) out[out.length - 1].text += arrowsFor(shop);
+      else if (shop) out.push({ key: 'weak', title: coins >= D.ITEMS[shop].buy ? `Buy the ${D.ITEMS[shop].name.toLowerCase()} (${fmt(D.ITEMS[shop].buy)} coins)` : `Save for the ${D.ITEMS[shop].name.toLowerCase()}`, text: `${who} is weak to ${name}. ${coins >= D.ITEMS[shop].buy ? 'The shop here sells one.' : `${fmt(coins)} / ${fmt(D.ITEMS[shop].buy)} coins.`}`, action: 'bossshop', a: shop, afford: coins >= D.ITEMS[shop].buy, items:[shop] }); if (out.length && out[out.length - 1].key === 'weak' && shop) out[out.length - 1].text += arrowsFor(shop);
     }
   }
   const heal = DQ.foods().reduce((t, id) => t + D.ITEMS[id].heal * DQ.have(id), 0);
@@ -25135,9 +25138,9 @@ UI.V.gather = sk => {
   return UI.taskPanel(sk,D.SK[sk].name,kind,choices,{fish:'Fish',wood:'Chop',mine:'Mine',thieve:'Pickpocket'}[kind])+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress &amp; tools</h3>${UI.skillHero(sk,UI.toolLine(sk))}</section>`;
 };
 
-UI.revealCard = el => {
+UI.revealCard = (el, how) => {
   if(!el)return;
-  const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches||S().settings.reduceFx?'auto':'smooth';
+  const behavior=how||(matchMedia('(prefers-reduced-motion: reduce)').matches||S().settings.reduceFx?'auto':'smooth');
   
   for(let box=el.parentElement;box&&box!==document.body;box=box.parentElement){
     if(box.id==='view')break;
@@ -27545,7 +27548,7 @@ const showForecast = (id, text) => {
   if (el) el.textContent = text;
 };
 UI.lastForecast = {};
-const fixLabel = x => x.action === 'equip' ? 'Equip' : x.action === 'boardspell' ? 'Ready' : x.action === 'abil' || x.action === 'abilswap' ? (x.b ? 'Swap' : 'Slot') : x.a === 'shop' ? 'Shop' : x.a === 'bank' ? 'Bank' : x.a === 'character' ? 'Gear' : x.a === 'combat' ? 'Abilities' : D.SK[x.a] ? D.SK[x.a].name : x.action === 'route' ? 'Get' : 'Go';
+const fixLabel = x => x.action === 'equip' ? 'Equip' : x.action === 'boardspell' ? 'Ready' : x.action === 'abil' || x.action === 'abilswap' ? (x.b ? 'Swap' : 'Slot') : x.a === 'shop' || x.action === 'bossshop' || x.action === 'journeysupply' ? 'Shop' : x.a === 'bank' ? 'Bank' : x.a === 'character' ? 'Gear' : x.a === 'combat' ? 'Abilities' : D.SK[x.a] ? D.SK[x.a].name : x.action === 'route' ? 'Get' : 'Go';
 const fixBtn = x => x && x.action && !x.info ? `<button class="btn sm bk-fix" data-do="${x.action}" data-a="${esc(x.a || '')}"${x.b ? ` data-b="${esc(x.b)}"` : ''} data-tip="text:${esc(x.title)}. ${esc(x.text)}">${fixLabel(x)}</button>` : '';
 UI.bossReadiness = (m, fc) => {
   const adv = DQ.prepAdvice(m.id, fc || UI.lastForecast[m.id]), pick = (...keys) => adv.find(x => keys.some(k => x.key === k || String(x.key || '').startsWith(k + ':')));
@@ -29800,8 +29803,9 @@ UI.bundleLabel = item => {
 };
 UI.bundleLinks = item => DQ.bundleNeeds(item).map(({ id, label, count }) =>
   `<button class="btn sm" data-do="openproject" data-a="${id}" data-tip="text:${fmt(count)} still needed for ${esc(D.PROJECTS[id].name)}">${ico('house')}${esc(label)} (${fmt(count)})</button>`).join('');
-DQ.closestRestoration = () => DQ.projectsForTown(S().town).filter(([id, p]) => !S().projects[id] && !p.relic)
-  .sort(([x], [y]) => missingValue(x) - missingValue(y))[0]?.[0];
+const openRestorations = () => DQ.projectsForTown(S().town).filter(([id, p]) => !S().projects[id] && !p.relic)
+  .sort(([x], [y]) => missingValue(x) - missingValue(y)).map(([id]) => id);
+DQ.closestRestoration = () => openRestorations()[0];
 const missingValue = id => DQ.projectShortfall(id).reduce((sum, [item, n]) => sum + n * (D.ITEMS[item]?.val || 1), 0);
 DQ.projectProgress = id => { const p = D.PROJECTS[id]; if (!p) return 0; if (S().projects[id]) return 1; const g = given(id), lines = Object.entries(p.cost); return lines.reduce((a, [k, n]) => a + Math.min(1, (g[k] || 0) / n), 0) / lines.length; };
 DQ.projectStage = id => { if (S().projects[id]) return 4; const f = DQ.projectProgress(id); return f <= 0 ? 0 : f < 1 / 3 ? 1 : f < 2 / 3 ? 2 : 3; };
@@ -29873,7 +29877,7 @@ D.BOSS_VOICES = {
   hollowking: ['The Last Herald', 'It’s empty, the chair. I did look. The bells are going home, and you’ve already told them all about it, or you’re about to. They ask you to tell it again.', 'They all rang today, at noon. I counted eight. I was early, so I waited, and then I counted them again.']
 };
 const destinations = { boss: 'Defeat Grubnash', house: 'Build my first home', well: D.PROJECTS.well.name, inn: D.PROJECTS.inn.name, village: 'Restore Withy Green' };
-const nextVillageProject = () => DQ.projectsForTown('willowbrook').map(([id]) => id).find(id => !S().projects[id]);
+const nextVillageProject = () => { const open = DQ.projectsForTown('willowbrook').map(([id]) => id).filter(id => !S().projects[id]); return open.find(id => !projectStep(id).blocked) || open[0]; };
 DQ.pinProject = id => {
   if (!D.PROJECTS[id]) return false;
   S().pinnedProject = S().pinnedProject === id ? null : id;
@@ -29882,8 +29886,61 @@ DQ.pinProject = id => {
 const step = (title, detail, action, a, b) => ({ title, detail, action, a, b });
 const autoSets = x => x.key === 'abil' && !!(DQ.boardAuto && DQ.boardAuto());
 const task = (title, detail, kind, id) => step(title, detail, 'journeytask', kind, id);
+const learnStep = (sk, depth) => {
+  const left = DQ.actionProgress(sk).filter(r => r.have < r.need || r.kind === 'consumed'), open = left.filter(r => r.kind !== 'consumed'), to = `, to learn ${D.SK[sk].name}.`, tally = r => `${fmt(Math.min(r.have, r.need))} / ${fmt(r.need)} `;
+  for (const r of open) {
+    if (r.stat === 'chop') return task('Gather timber', `${tally(r)}logs chopped${to}`, 'wood', 'normal');
+    if (r.stat === 'catch' && DQ.skillUnlocked('fishing')) return task('Catch shrimp', `${tally(r)}fish caught${to}`, 'fish', 'shrimp');
+    if (r.item && !r.item.startsWith('tool_') && !r.item.startsWith('boat_')) { const now = workFor(r.item, r.need, r.need - r.have, depth + 1, `${tally(r)}${D.ITEMS[r.item].name.toLowerCase()}${to}`); if (now) return now; }
+  }
+  const seed = !open.length && left.find(r => r.item && r.item.startsWith('seed_')); if (!seed || !UI.DO.tasteplant) return null;
+  const name = D.ITEMS[seed.item].name.toLowerCase();
+  if (seed.have >= seed.need) return { ...step(`Plant your ${name}`, `Planting them opens ${D.SK[sk].name}.`, 'tasteplant', seed.item.slice(5)), label: 'Plant them' };
+  return (D.SHOPS[S().town] || []).includes(seed.item) && S().coins >= DQ.buyPrice(seed.item) ? step(`Buy ${name}`, `${tally(seed)}${name}${to}`, 'journeysupply', seed.item, '10') : null;
+};
+const workFor = (item, n, gap, depth = 0, why = '') => {
+  const it = D.ITEMS[item], name = it.name.toLowerCase(), detail = why || `${fmt(n - gap)} / ${fmt(n)} ${name} ready.`;
+  if (item === 'log_normal') return task('Gather timber', why || `${fmt(DQ.have(item))} / ${fmt(n)} logs ready.`, 'wood', 'normal');
+  const { ok, src } = DQ.sourceReach(item); if (!src) return null;
+  if (!ok) {
+    if (depth > 2) return null;
+    if (src.skill && D.SK[src.skill] && D.SK[src.skill].actionReq && !DQ.skillUnlocked(src.skill)) return learnStep(src.skill, depth);
+    const r = src.kind === 'recipe' && D.RECIPES[src.id]; if (!r || !DQ.skillUnlocked(r.skill) || DQ.lvl(r.skill) < r.lvl || (DQ.recipeGate && DQ.recipeGate(r))) return null;
+    for (const [k, c] of Object.entries(r.in)) { if (DQ.itemDiscovered(k)) continue; const want = c * Math.ceil(gap / (r.out[item] || 1)), got = DQ.have(k);
+      const now = workFor(k, want, want - got, depth + 1, `${fmt(got)} / ${fmt(want)} ${D.ITEMS[k].name.toLowerCase()} for the ${name}.`); if (now) return now; }
+    return null; }
+  const sold = id => (D.SHOPS[S().town] || []).includes(id) && S().coins >= DQ.buyPrice(id), F = S().farm || {};
+  const away = title => ({ ...step(`${title} in ${D.TOWN[src.town].name}`, detail, 'route', item), far: true });
+  if (src.kind === 'farm') {
+    const crop = item.replace(/^crop_/, ''), seed = 'seed_' + crop, plots = F.plots || [], can = UI.DO.tasteplant && UI.DO.tasteharvest;
+    if (!can) return step(`Grow ${name}`, detail, 'route', item);
+    if (plots.some(p => p.crop === crop && DQ.plotRipe(p))) return { ...step(`Harvest your ${name} crop`, detail, 'tasteharvest'), label: 'Harvest it' };
+    if (plots.some(p => p.crop === crop) || !plots.some(p => !p.crop)) return null;
+    if (DQ.have(seed) > 0) return { ...step(`Plant ${name} seeds`, detail, 'tasteplant', crop), label: 'Plant them' };
+    return sold(seed) ? step(`Buy ${name} seeds`, detail, 'journeysupply', seed) : null;
+  }
+  if (src.kind === 'animal') {
+    const animal = D.ANIMALS.find(a => a.prod === item), mine = (F.animals || []).filter(a => a.id === animal.id);
+    if (mine.some(a => a.stored)) return { ...step(`Collect your ${name}`, detail, 'collectall'), label: 'Collect it' };
+    return !mine.length && S().coins >= animal.price && (F.animals || []).length < DQ.penSlots() ? step(`Buy a ${animal.name.toLowerCase()} for ${name}`, detail, 'route', item) : null;
+  }
+  if (src.kind === 'shop') return sold(item) ? step(`Buy ${name}`, detail, 'journeysupply', item, gap >= 10 ? '10' : '1') : src.town !== S().town && S().coins >= DQ.buyPrice(item) ? away(`Buy ${name}`) : null;
+  if (src.kind === 'fight') return D.MON[src.id].town === S().town ? task(`Hunt for ${name}`, detail, 'fight', src.id) : away(`Hunt for ${name}`);
+  if (src.kind === 'recipe') {
+    const r = D.RECIPES[src.id], per = r.out[item] || 1, batches = Math.ceil(gap / per), make = task(`${DQ.findVerb(item)} ${name}`, detail, 'recipe', r.id);
+    const short = Object.entries(r.in).filter(([k, c]) => DQ.have(k) < c * batches);
+    if (!short.length || (DQ.canMake(r) && DQ.act && DQ.act.kind === 'recipe' && DQ.act.id === r.id)) return DQ.canMake(r) ? make : null;
+    if (depth < 3) for (const [k, c] of short) { const want = c * batches, got = DQ.have(k);
+      const now = workFor(k, want, want - got, depth + 1, `${fmt(got)} / ${fmt(want)} ${D.ITEMS[k].name.toLowerCase()} for the ${name}.`); if (now) return now; }
+    return DQ.canMake(r) ? make : null;
+  }
+  if (['fish', 'wood', 'mine', 'thieve'].includes(src.kind)) return task(`${DQ.findVerb(item)} ${name}`, detail, src.kind, src.id);
+  return step(`${DQ.findVerb(item)} ${name}`, detail, 'route', item);
+};
+const projectStep = id => DQ.journeyNext(id);
+DQ.workableRestoration = () => openRestorations().find(id => !projectStep(id).blocked);
 DQ.journeyNext = (id = S().journey || 'boss') => {
-  if (id === 'village') { const v = nextVillageProject(); return v ? DQ.journeyNext(v) : step('Withy Green is restored', 'Every project here is finished. Their bonuses are yours for good.', 'go', 'projects'); }
+  if (id === 'village') { const v = nextVillageProject(), next = v && DQ.journeyNext(v); return v ? next.blocked ? DQ.journeyNext('boss') : next : step('Withy Green is restored', 'Every project here is finished. Their bonuses are yours for good.', 'go', 'projects'); }
   if (D.PROJECTS[id]) {
     const project = D.PROJECTS[id];
     if (S().projects[id]) return step('Project complete', project.story + ' ' + project.reward, 'go', 'map');
@@ -29896,15 +29953,13 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
       return task('Cook for the inn', fmt(DQ.have('shrimp')) + ' / '+DQ.projectNeed(id).shrimp+' cooked shrimp ready. Some may burn.', 'recipe', 'cook_shrimp');
     }
     const need = DQ.projectNeed(id);
-    const missing = shortfall.find(([item]) => item !== 'coins');
-    if (missing) {
-      const [item, gap] = missing, n = need[item], it = D.ITEMS[item], src = DQ.sourceOf ? DQ.sourceOf(item) : null, detail = fmt(n - gap) + ' / ' + fmt(n) + ' ' + it.name.toLowerCase() + ' ready.';
-      if (item === 'log_normal') return task('Gather timber', fmt(DQ.have(item)) + ' / ' + n + ' logs ready.', 'wood', 'normal');
-      if (src && src.skill && !DQ.skillUnlocked(src.skill)) return step('Unlock ' + D.SK[src.skill].name, it.name + ' comes from ' + D.SK[src.skill].name + '. ' + DQ.unlockHow(src.skill) + '.', 'go', src.page);
-      const verb = { fish: 'Catch', wood: 'Chop', mine: 'Mine', thieve: 'Steal', recipe: 'Make', fight: 'Hunt for' }[src && src.kind];
-      if (verb) return task(verb + ' ' + it.name.toLowerCase(), detail, src.kind, src.id);
-      if (src) return step('Get ' + it.name.toLowerCase(), detail, 'route', item);
-      return step(DQ.findVerb(it.id) + ' ' + it.name.toLowerCase(), detail, 'go', 'character');
+    const missing = shortfall.filter(([item]) => item !== 'coins');
+    let far = null;
+    for (const [item, gap] of missing) { const now = workFor(item, need[item], gap); if (now && !now.far) return now; far = far || now; }
+    if (far) return far;
+    if (missing.length) {
+      const [item, gap] = missing[0], it = D.ITEMS[item], src = DQ.sourceOf(item), lock = (DQ.sourceReach(item) || {}).lock;
+      return Object.assign(step(lock ? lock : `${it.name}: nothing to do yet`, `${fmt(need[item] - gap)} / ${fmt(need[item])} ${it.name.toLowerCase()} ready.`, src ? 'route' : 'go', src ? item : 'character'), { blocked: true });
     }
     if (need.coins && S().coins < need.coins) return step('Raise the project funds', fmt(S().coins) + ' / ' + fmt(need.coins) + ' coins still needed. Sell spare resources or claim quest rewards.', 'go', 'character');
     return step('Finish the restoration', project.reward, 'projectfinish', id);
@@ -56535,6 +56590,7 @@ UI.render=fresh=>{render0(fresh);const view=document.getElementById('view');if(!
     comp.style.left=((hr.right-ar.left)/z-sz*.15)+'px';comp.style.bottom=((ar.bottom-hr.bottom)/z-4)+'px';comp.style.transform='none';comp.classList.add('placed');}}}
  const src=UI.routeSource;if(src&&src.page===UI.view){const n=D.NODE[src.kind+':'+src.id],needs=src.town&&src.town!==S().town&&(src.kind==='shop'||src.kind==='fight'||src.kind==='recipe'&&D.RECIPES[src.id]?.town||(n&&!Q.nodeHere(n)));if(needs&&!view.querySelector('.route-travel')){const row=document.createElement('div');row.className='route-travel';row.innerHTML=`<span>${esc(D.ITEMS[src.item]?.name||src.name||'This activity')}, ${esc(D.TOWN[src.town].name)}</span><button class="btn primary" data-do="routetravel" data-a="${src.town}" ${Q.townUnlocked(src.town)?'':'disabled'}>${Q.townUnlocked(src.town)?'Travel & return to this task':'Road not open yet'}</button>`;view.prepend(row);}}
  if(UI.view==='shop'&&UI.routeShopItem){UI.shopSelected.buy=UI.routeShopItem;UI.sel=UI.routeShopItem;}
+ if(UI.view==='shop'&&UI.shopReveal){const id=UI.shopReveal;UI.shopReveal=null;setTimeout(()=>UI.revealCard(document.querySelector(`#view .illustrated-card.selected[data-a="${id}"]`),'auto'),80);}
 };
 })();
 
@@ -58376,7 +58432,7 @@ const stableShop=raw=>{
 };
 const shop0=UI.V.shop;
 UI.V.shop=()=>{
- if(UI.routeShopItem&&D.ITEMS[UI.routeShopItem]){const it=D.ITEMS[UI.routeShopItem];UI.shopCategory=UI.shopCatOf(UI.routeShopItem);if(it.toolSkill)UI.shopToolFamily=Q.toolKey(it.toolSkill);if(it.type==='tool')UI.shopPinned=UI.routeShopItem;UI.routeShopItem=null;}
+ if(UI.routeShopItem&&D.ITEMS[UI.routeShopItem]){const it=D.ITEMS[UI.routeShopItem];UI.shopCategory=UI.shopCatOf(UI.routeShopItem);if(it.toolSkill)UI.shopToolFamily=Q.toolKey(it.toolSkill);if(it.type==='tool')UI.shopPinned=UI.routeShopItem;UI.shopReveal=UI.routeShopItem;UI.routeShopItem=null;}
  if(UI.shopTab!=='buy'||UI.shopCategory!=='tools')return stableShop(shop0());
  const F=families.find(f=>f.key===UI.shopToolFamily)||families[0],open=id=>Q.shopUpgradeState(id).ready,
 
@@ -61410,7 +61466,7 @@ U.actRate = () => {
 const goalBoardUnlocked = () => S().q.first_steps?.s === 'done';
 const actLabel = n => n.action === 'equip' ? 'Wear it' : n.action === 'journeytask' && n.a === 'fight' ? (/^Challenge /.test(n.title) ? 'Challenge' : 'Start fighting') :
  ({ journeytask: 'Start', huntquest: 'Start fighting', journeytrain: 'Start fighting', journeytravel: 'Travel', projectfinish: 'Finish it', finishstarter: 'Finish it', questcontinue: 'Continue',
-  makeopeningstool: 'Make it', projectgive: 'Deliver it'  })[n.action] || 'Show me';
+  bossshop: 'See it in the shop', journeysupply: 'See it in the shop', makeopeningstool: 'Make it', projectgive: 'Deliver it'  })[n.action] || 'Show me';
 const suggestionKey = next => [next.action, next.a, next.b].join('|');
 U.DO.homesuggestion = (_, how) => {
  if (how === 'late') { if (Q.lateSwap()) U.render(false); return; }
@@ -61447,10 +61503,10 @@ const homeGlance = () => {
  const town = D.TOWN[S().town], main = Q.mainQuestProgress?.(), board = goalBoardUnlocked();
  const journey = board && S().journey === S().pinnedProject ? 'boss' : S().journey;
  const late = board ? Q.lateGoals() : [];
- let project = late.length ? null : [journey, !board && S().pinnedProject, !main && Q.closestRestoration()]
-   .find(id => D.PROJECTS[id]?.town === town.id && !S().projects[id] && (!board || id !== S().pinnedProject));
+ let project = late.length ? null : [journey, !board && S().pinnedProject, !main && Q.workableRestoration()]
+   .find(id => D.PROJECTS[id]?.town === town.id && !S().projects[id] && (!board || id !== S().pinnedProject) && !Q.journeyNext(id).blocked);
  let next = Q.journeyNext(late.length ? 'boss' : project || journey);
- const altProject = !late.length && !project && board && Q.closestRestoration ? Q.closestRestoration() : null;
+ const altProject = !late.length && !project && board ? Q.workableRestoration() : null;
  const alt = board ? (project ? Q.journeyNext('boss') : altProject ? Q.journeyNext(altProject) : null) : null;
  const hasAlt = !!(alt && alt.title !== next.title);
  const firstTitle = next.title, swapped = hasAlt && !!S().homeAlt;
@@ -61715,7 +61771,7 @@ const prep=Q.prepAdvice;
 Q.prepAdvice=(...args)=>{
  const rows=prep(...args).map(row=>{if(!row.items?.length)return row;const plan=Q.purchasePlan(row.items),material=plan.missing.find(x=>x.id!=='coins');
   if(material){const can=plan.missing.filter(x=>x.id!=='coins').every(x=>{const src=Q.sourceOf(x.id);return src&&(!src.skill||Q.skillUnlocked(src.skill)&&Q.lvl(src.skill)>=(src.lvl||1))&&(!src.town||Q.townUnlocked(src.town))&&(src.kind!=='shop'||S().coins>=Q.buyPrice(x.id)*(x.need-x.have));});
-   return {...row,title:'Prepare '+D.ITEMS[material.id].name.toLowerCase()+' for your gear',text:plan.missing.map(x=>(x.id==='coins'?'Coins':D.ITEMS[x.id].name)+': '+Q.fmt(x.have)+' / '+Q.fmt(x.need)).join(', ')+'. This purchase also needs materials.',action:'route',a:material.id,preparing:true,actionable:can,afford:false,purchase:plan};
+   return {...row,title:((Q.findVerb&&Q.findVerb(material.id))||'Find')+' '+D.ITEMS[material.id].name.toLowerCase()+' for the '+D.ITEMS[row.items[0]].name.toLowerCase(),text:plan.missing.map(x=>(x.id==='coins'?'Coins':D.ITEMS[x.id].name)+': '+Q.fmt(x.have)+' / '+Q.fmt(x.need)).join(', ')+'. The shop wants materials for it as well as coins.',action:'route',a:material.id,preparing:true,actionable:can,afford:false,purchase:plan};
   }
   return {...row,afford:plan.ready,purchase:plan,text:row.text.replace(/You have [\d,]+ coins, enough for all of it\./,'You have the coins and materials for this purchase.')};
  });
@@ -61791,7 +61847,7 @@ Q.regionNext=()=>{
  return regional();
 };
 U.DO.journeysupply=(id,qty)=>{
- if(!D.ITEMS[id])return;U.skillCommissionSelected=null;U.shopTab='buy';U.shopCategory=D.ITEMS[id].slot==='ammo'?'equipment':'supplies';U.shopSupplyFilter=null;U.shopQty=[1,10,100].includes(+qty)?+qty:1;U.shopSelected.buy=id;U.returnTo={page:'overview',label:'Your goal'};Q.go('shop');
+ if(!D.ITEMS[id])return;U.skillCommissionSelected=null;U.shopTab='buy';U.shopCategory=D.ITEMS[id].slot==='ammo'?'equipment':'supplies';U.shopSupplyFilter=null;U.shopQty=[1,10,100].includes(+qty)?+qty:1;U.shopSelected.buy=id;U.routeShopItem=id;U.shopSeedsOnly=false;U.returnTo={page:'overview',label:'Home'};Q.go('shop');
 };
 U.DO.journeysell=()=>{U.skillCommissionSelected=null;U.shopTab='sell';U.returnTo={page:'overview',label:'Your goal'};Q.go('shop');};
 })();
@@ -65010,7 +65066,8 @@ Q.bossChecklist = () => {
 const allDone = c => c && c.items.every(i => i.done);
 UI.DO.bossabil = id => { if (D.AB[id] && Q.toggleAbility(id)) { Q.sfx && Q.sfx('equip'); Q.save && Q.save(); } UI.render(false); };
 UI.DO.bossautoeat = () => { S().settings.autoEat = true; Q.save && Q.save(); UI.render(false); };
-UI.DO.bossshop = id => { UI.shopTab = 'buy'; UI.shopCategory = 'equipment'; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = id; UI.returnTo = { page: UI.view, label: 'Home' }; Q.go('shop'); };
+UI.DO.bossshop = id => { UI.shopTab = 'buy'; UI.shopCategory = 'equipment'; UI.skillCommissionSelected = null; UI.shopSeedsOnly = false; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = id; UI.routeShopItem = id;
+  UI.returnTo = { page: UI.view, label: UI.view === 'overview' ? 'Home' : Q.cap(UI.view) }; Q.go('shop'); };
 UI.DO.bossfood = () => { const r = Q.bestCookNow ? Q.bestCookNow() : null;
   if (r && UI.focusTask) return UI.focusTask('cooking', r.id, r.tab, 'cooking');
   UI.shopTab = 'buy'; UI.shopCategory = 'supplies'; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = 'bread'; Q.go('shop'); };
@@ -65065,7 +65122,7 @@ Q.followupRestorationStep = () => {
   for (const { o, k, m } of plan(open[0]).buy) {
     if (m <= 0) return { title: `Deliver ${Q.have(k)} ${D.ITEMS[k].name.toLowerCase()} to the ${D.PROJECTS[open[0]].name.replace(/^.*? the /, '').toLowerCase()}`, detail: `${D.PROJECTS[open[0]].name}: the supply shelf sells ${o.carry} at a time, so it goes in rounds.`, action: 'projectgive', a: `${open[0]}|${k}`, restoration: open[0] };
     { return { title: `Buy ${m} ${D.ITEMS[k].name.toLowerCase()} for the ${D.PROJECTS[open[0]].name.replace(/^.*? the /, '').toLowerCase()}`, detail: `${D.PROJECTS[open[0]].name} while you train for ${b.boss.short || b.name}. The ${D.TOWN[S().town].name} supply shelf sells it.`, action: 'localroute', a: o.id, b: String(m), restoration: open[0] }; } }
-  const step = Q.journeyNext(open[0]); return step && step.action ? { ...step, detail: `${D.PROJECTS[open[0]].name} while you train for ${b.boss.short || b.name}. ${step.detail || ''}`.trim(), restoration: open[0] } : null;
+  const step = Q.journeyNext(open[0]); return step && step.action && !step.blocked ? { ...step, detail: `${D.PROJECTS[open[0]].name} while you train for ${b.boss.short || b.name}. ${step.detail || ''}`.trim(), restoration: open[0] } : null;
 };
 const region0 = Q.regionNext;
 Q.regionNext = () => { const c = Q.regionalChallengeStep(); if (c && c.action === 'qclaim') return c; return Q.bossPrepStep() || Q.followupRestorationStep() || c || region0(); };

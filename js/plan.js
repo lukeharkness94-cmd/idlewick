@@ -206,12 +206,14 @@ DQ.prepAdvice = (monId, fc) => {
     const buy = stock.filter(id => D.ITEMS[id].slot === slot && D.ITEMS[id].buy && DQ.canEquip(id).ok).sort((a, b) => def(b) - def(a))[0];
     if (buy) buys.push(buy);
   }
-  if (buys.length) {
-    const price = buys.reduce((n, id) => n + D.ITEMS[id].buy, 0), names = buys.map(id => D.ITEMS[id].name.toLowerCase());
-    const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
-    const cheapest = Math.min(...buys.map(id => D.ITEMS[id].buy));
-    out.push({ key: 'buy', title: coins >= price ? `Buy armour for your empty slots (${fmt(price)} coins)` : coins >= cheapest ? 'Buy what armour you can afford' : 'Save for armour', text: `The shop here sells ${list}. ${coins >= price ? `You have ${fmt(coins)} coins, enough for all of it.` : `You have ${fmt(coins)} of the ${fmt(price)} coins for the full set.`} Any armour helps, even bronze.`, action: 'go', a: 'shop', afford: coins >= price, items: buys });
-  }
+  /* one named piece at a time, opened in the shop with it selected (24 Dec 2026): "Upgrade your gear (90 coins)" opened the
+     shop on the copper axe and never said which piece it meant */
+  const priceOf = id => DQ.buyPrice(id) || D.ITEMS[id].buy, canBuy = id => DQ.purchasePlan ? DQ.purchasePlan([id]).ready : coins >= priceOf(id);
+  const oneOf = (ids, worth) => ids.filter(canBuy).sort((a, b) => worth(b) - worth(a))[0] || ids.slice().sort((a, b) => priceOf(a) - priceOf(b))[0];
+  const buyRow = (key, id, why) => { const n = D.ITEMS[id].name.toLowerCase(), price = priceOf(id), can = coins >= price;
+    return { key, title: can ? `Buy the ${n} (${fmt(price)} coins)` : `Save for the ${n}`, text: `${can ? '' : `${fmt(coins)} / ${fmt(price)} coins. `}${why}`, action: 'bossshop', a: id, afford: can, items: [id] }; };
+  if (buys.length) { const id = oneOf(buys, x => (D.ITEMS[x].b || {}).def || 0), slot = D.ITEMS[id].slot;
+    out.push(buyRow('buy', id, `Your ${slot === 'shield' ? 'off hand' : slot} slot is empty, and any armour helps, even bronze.`)); }
   /* upgrades: a clearly better weapon or armour piece (20% or more) that you already own, or that the shop here sells */
   { const score = id => { const it = D.ITEMS[id], b = it.b || {}; return it.slot === 'weapon' ? (b.atk || 0) + (b.str || 0) + (b.rng || 0) + (b.mag || 0) : (b.def || 0); };
     const nm = id => D.ITEMS[id].name.toLowerCase(), ups = []; let own = null;
@@ -223,8 +225,8 @@ DQ.prepAdvice = (monId, fc) => {
       const b = stock.filter(id => D.ITEMS[id].buy && better(id)).sort((a, b) => score(b) - score(a))[0]; if (b) ups.push(b);
     }
     if (own) out.push({ key: 'upgrade', title: `Wear your ${nm(own[0])}`, text: `It is clearly stronger than the ${nm(own[1])} you have on, and you already own it.`, action: DQ.have(own[0]) ? 'equip' : 'go', a: DQ.have(own[0]) ? own[0] : 'bank' });
-    else if (ups.length) { const price = ups.reduce((n, id) => n + D.ITEMS[id].buy, 0), names = ups.slice(0, 3).map(nm), list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
-      out.push({ key: 'upgrade', title: coins >= price ? `Upgrade your gear (${fmt(price)} coins)` : 'Save for better gear', text: `The shop here sells ${list}${ups.length > 3 ? ' and more' : ''}, clearly stronger than what you wear. ${coins >= price ? `You have ${fmt(coins)} coins.` : `You have ${fmt(coins)} of ${fmt(price)} coins.`}`, action: 'go', a: 'shop', items:ups }); }
+    else if (ups.length) { const id = oneOf(ups, score), cur = S().equip[D.ITEMS[id].slot];
+      out.push(buyRow('upgrade', id, `It’s clearly stronger than the ${nm(cur)} you have on.`)); }
   }
   if (DQ.weakKnown(m)) {
     const weak = DQ.weakOf(m).weak, mine = DQ.myDtype();
@@ -250,12 +252,12 @@ DQ.prepAdvice = (monId, fc) => {
         const known = spells.filter(x => DQ.lvl('magic') >= x.lvl).sort((a, b) => b.lvl - a.lvl)[0], sp = known || spells.slice().sort((a, b) => a.lvl - b.lvl)[0];
         const el = D.DTYPES[D.SPELL_EL[sp.id]].name.toLowerCase(), runes = DQ.have('rune'), enough = runes >= sp.runes * 30;
         spellFix = !known ? { key: 'weak', title: `Train Magic to ${sp.lvl} for ${DQ.aN(el)} spell`, text: `${who} is weak to ${el}. Magic ${DQ.lvl('magic')} / ${sp.lvl}.`, action: 'go', a: 'magic' }
-          : { key: 'weak', title: `Ready ${sp.name}`, text: `${who} is weak to ${el}. Your spell casts beside any weapon. ${enough ? `You have ${fmt(runes)} runes (${sp.runes} a cast).` : `You have ${fmt(runes)} runes; a long fight can use ${fmt(sp.runes * 30)} or more. The shop sells Arcane runes.`}`, action: enough ? 'boardspell' : 'go', a: enough ? sp.id : 'shop' };
+          : { key: 'weak', title: `Ready ${sp.name}`, text: `${who} is weak to ${el}. Your spell casts beside any weapon. ${enough ? `You have ${fmt(runes)} runes (${sp.runes} a cast).` : `You have ${fmt(runes)} runes; a long fight can use ${fmt(sp.runes * 30)} or more. The shop sells Arcane runes.`}`, action: enough ? 'boardspell' : 'journeysupply', a: enough ? sp.id : 'rune' };
       }
       if (have) out.push({ key: 'weak', title: `Switch to your ${D.ITEMS[have].name.toLowerCase()}`, text: `${who} is weak to ${name}: ${pctUp(DQ.typeMult(m, 'weak'))} damage per hit.${arrowsFor(have)}`, action: DQ.have(have) ? 'equip' : 'go', a: DQ.have(have) ? have : 'bank' });
       else if (spellFix) out.push(spellFix);
       else if (!shop && weak.includes('pierce') && !DQ.skillUnlocked('ranged')) out.push({ key: 'weak', info: true, title: `${who} is weak to arrows`, text: `Ranged is not learned yet. ${DQ.skillTeacher ? DQ.skillTeacher('ranged') : ''}.` });
-      else if (shop) out.push({ key: 'weak', title: coins >= D.ITEMS[shop].buy ? `Buy the ${D.ITEMS[shop].name.toLowerCase()} (${fmt(D.ITEMS[shop].buy)} coins)` : `Save for the ${D.ITEMS[shop].name.toLowerCase()}`, text: `${who} is weak to ${name}. ${coins >= D.ITEMS[shop].buy ? 'The shop here sells one.' : `${fmt(coins)} / ${fmt(D.ITEMS[shop].buy)} coins.`}`, action: 'go', a: 'shop', afford: coins >= D.ITEMS[shop].buy, items:[shop] }); if (out.length && out[out.length - 1].key === 'weak' && shop) out[out.length - 1].text += arrowsFor(shop);
+      else if (shop) out.push({ key: 'weak', title: coins >= D.ITEMS[shop].buy ? `Buy the ${D.ITEMS[shop].name.toLowerCase()} (${fmt(D.ITEMS[shop].buy)} coins)` : `Save for the ${D.ITEMS[shop].name.toLowerCase()}`, text: `${who} is weak to ${name}. ${coins >= D.ITEMS[shop].buy ? 'The shop here sells one.' : `${fmt(coins)} / ${fmt(D.ITEMS[shop].buy)} coins.`}`, action: 'bossshop', a: shop, afford: coins >= D.ITEMS[shop].buy, items:[shop] }); if (out.length && out[out.length - 1].key === 'weak' && shop) out[out.length - 1].text += arrowsFor(shop);
     }
   }
   const heal = DQ.foods().reduce((t, id) => t + D.ITEMS[id].heal * DQ.have(id), 0);

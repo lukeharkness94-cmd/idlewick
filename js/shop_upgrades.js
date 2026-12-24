@@ -100,7 +100,7 @@ const stableShop=raw=>{
 };
 const shop0=UI.V.shop;
 UI.V.shop=()=>{
- if(UI.routeShopItem&&D.ITEMS[UI.routeShopItem]){const it=D.ITEMS[UI.routeShopItem];UI.shopCategory=UI.shopCatOf(UI.routeShopItem);if(it.toolSkill)UI.shopToolFamily=Q.toolKey(it.toolSkill);if(it.type==='tool')UI.shopPinned=UI.routeShopItem;UI.routeShopItem=null;}
+ if(UI.routeShopItem&&D.ITEMS[UI.routeShopItem]){const it=D.ITEMS[UI.routeShopItem];UI.shopCategory=UI.shopCatOf(UI.routeShopItem);if(it.toolSkill)UI.shopToolFamily=Q.toolKey(it.toolSkill);if(it.type==='tool')UI.shopPinned=UI.routeShopItem;UI.shopReveal=UI.routeShopItem;UI.routeShopItem=null;}
  if(UI.shopTab!=='buy'||UI.shopCategory!=='tools')return stableShop(shop0());
  /* every tier stays on the shelf; the "Available only" switch (like Ready to make) hides tiers that need a region or skill you don't have yet */
  const F=families.find(f=>f.key===UI.shopToolFamily)||families[0],open=id=>Q.shopUpgradeState(id).ready,/* 27 Nov 2026 audit: owned tiers stay on the shelf marked Owned (they used to vanish, so a purchase moved the

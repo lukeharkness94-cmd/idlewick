@@ -162,9 +162,12 @@ not like for like. The shape is the same in every run.
   Magic, Thieving and Scholarship open and are never touched, because no step leads there.
 - **The Goal Board** that sat on Home for 100 minutes on 19 December is gone. There was a named step in every minute of both runs.
 
-### Four Home steps that go nowhere
+### Four Home steps that go nowhere (fixed 24 Dec 2026)
 
-Each was pressed again by hand on the real page. None is a balance matter, and nothing was changed.
+Each was pressed again by hand on the real page. None is a balance matter, and step 3 changed nothing. They are fixed since:
+the shop step names one piece and opens on it, a restoration step is always something the hero can start now (or the first
+task towards the skill it needs), and a crop that only has to grow is not a step (`tests/home-steps.cjs`). The same
+two-hour run then met no dead end, and Old Tusk fell at minute 94 instead of 110.
 
 1. **"Upgrade your gear (90 coins), Show me"** opens the shop on the copper axe, which can't be bought. The sword it means isn't on that page
    and is never named. "Buy armour" and "Buy the tempered bronze warhammer" do the same. Met four times in one run and twice in the other.

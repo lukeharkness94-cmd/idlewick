@@ -33,10 +33,7 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 3 are done. Step 3b, the paper audit of the small layers, is
    next, then 4 to 13 in the approved order. One step at a time; each is reported and waits for the owner.
-2. **Four Home steps that lead nowhere** (docs/evidence-2026-12.md, The first two hours): the shop step that opens on the
-   copper axe, "Unlock Farming" in minute three, "Catch raw carp" below its level, "Get potato" while it grows. Reported to
-   the owner, not fixed.
-3. **Keep the suite green** (see Known test problems).
+2. **Keep the suite green** (see Known test problems).
 
 ## Known test problems (last seen 23 Dec 2026)
 

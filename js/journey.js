@@ -179,8 +179,9 @@ UI.bundleLabel = item => {
 };
 UI.bundleLinks = item => DQ.bundleNeeds(item).map(({ id, label, count }) =>
   `<button class="btn sm" data-do="openproject" data-a="${id}" data-tip="text:${fmt(count)} still needed for ${esc(D.PROJECTS[id].name)}">${ico('house')}${esc(label)} (${fmt(count)})</button>`).join('');
-DQ.closestRestoration = () => DQ.projectsForTown(S().town).filter(([id, p]) => !S().projects[id] && !p.relic)
-  .sort(([x], [y]) => missingValue(x) - missingValue(y))[0]?.[0];
+const openRestorations = () => DQ.projectsForTown(S().town).filter(([id, p]) => !S().projects[id] && !p.relic)
+  .sort(([x], [y]) => missingValue(x) - missingValue(y)).map(([id]) => id);
+DQ.closestRestoration = () => openRestorations()[0];
 const missingValue = id => DQ.projectShortfall(id).reduce((sum, [item, n]) => sum + n * (D.ITEMS[item]?.val || 1), 0);
 DQ.projectProgress = id => { const p = D.PROJECTS[id]; if (!p) return 0; if (S().projects[id]) return 1; const g = given(id), lines = Object.entries(p.cost); return lines.reduce((a, [k, n]) => a + Math.min(1, (g[k] || 0) / n), 0) / lines.length; };
 /* 0 ruin · 1 site cleared, foundations · 2 walls rising · 3 nearly there · 4 restored */
@@ -264,7 +265,7 @@ D.BOSS_VOICES = {
   hollowking: ['The Last Herald', 'It’s empty, the chair. I did look. The bells are going home, and you’ve already told them all about it, or you’re about to. They ask you to tell it again.', 'They all rang today, at noon. I counted eight. I was early, so I waited, and then I counted them again.']
 };
 const destinations = { boss: 'Defeat Grubnash', house: 'Build my first home', well: D.PROJECTS.well.name, inn: D.PROJECTS.inn.name, village: 'Restore Withy Green' };
-const nextVillageProject = () => DQ.projectsForTown('willowbrook').map(([id]) => id).find(id => !S().projects[id]);
+const nextVillageProject = () => { const open = DQ.projectsForTown('willowbrook').map(([id]) => id).filter(id => !S().projects[id]); return open.find(id => !projectStep(id).blocked) || open[0]; };
 DQ.pinProject = id => {
   if (!D.PROJECTS[id]) return false;
   S().pinnedProject = S().pinnedProject === id ? null : id;
@@ -276,8 +277,68 @@ const step = (title, detail, action, a, b) => ({ title, detail, action, a, b });
    sword hero handed a bow for Old Tusk sat on "Swap Power Strike for Aimed Shot" (defaults run, 14 Dec 2026). */
 const autoSets = x => x.key === 'abil' && !!(DQ.boardAuto && DQ.boardAuto());
 const task = (title, detail, kind, id) => step(title, detail, 'journeytask', kind, id);
+/* The step that gets a material now, or null while there is nothing to do for it: its skill is not learned, its level or
+   town not reached, or it only has to finish growing. Home pressed "Catch raw carp" at Fishing 4 and "Get potato" at a
+   planted field before this (24 Dec 2026, docs/evidence-2026-12.md). n is how many are wanted, gap how many are missing. */
+/* the next thing to do towards a skill that opens by doing, or null while only a level, a town or a tool is left */
+const learnStep = (sk, depth) => {
+  const left = DQ.actionProgress(sk).filter(r => r.have < r.need || r.kind === 'consumed'), open = left.filter(r => r.kind !== 'consumed'), to = `, to learn ${D.SK[sk].name}.`, tally = r => `${fmt(Math.min(r.have, r.need))} / ${fmt(r.need)} `;
+  for (const r of open) {
+    if (r.stat === 'chop') return task('Gather timber', `${tally(r)}logs chopped${to}`, 'wood', 'normal');
+    if (r.stat === 'catch' && DQ.skillUnlocked('fishing')) return task('Catch shrimp', `${tally(r)}fish caught${to}`, 'fish', 'shrimp');
+    if (r.item && !r.item.startsWith('tool_') && !r.item.startsWith('boat_')) { const now = workFor(r.item, r.need, r.need - r.have, depth + 1, `${tally(r)}${D.ITEMS[r.item].name.toLowerCase()}${to}`); if (now) return now; }
+  }
+  const seed = !open.length && left.find(r => r.item && r.item.startsWith('seed_')); if (!seed || !UI.DO.tasteplant) return null;
+  const name = D.ITEMS[seed.item].name.toLowerCase();
+  if (seed.have >= seed.need) return { ...step(`Plant your ${name}`, `Planting them opens ${D.SK[sk].name}.`, 'tasteplant', seed.item.slice(5)), label: 'Plant them' };
+  return (D.SHOPS[S().town] || []).includes(seed.item) && S().coins >= DQ.buyPrice(seed.item) ? step(`Buy ${name}`, `${tally(seed)}${name}${to}`, 'journeysupply', seed.item, '10') : null;
+};
+const workFor = (item, n, gap, depth = 0, why = '') => {
+  const it = D.ITEMS[item], name = it.name.toLowerCase(), detail = why || `${fmt(n - gap)} / ${fmt(n)} ${name} ready.`;
+  if (item === 'log_normal') return task('Gather timber', why || `${fmt(DQ.have(item))} / ${fmt(n)} logs ready.`, 'wood', 'normal');
+  const { ok, src } = DQ.sourceReach(item); if (!src) return null;
+  if (!ok) { /* a recipe that only waits for an ingredient never held yet: that ingredient is the step (copper ore for a bronze bar) */
+    if (depth > 2) return null;
+    if (src.skill && D.SK[src.skill] && D.SK[src.skill].actionReq && !DQ.skillUnlocked(src.skill)) return learnStep(src.skill, depth);
+    const r = src.kind === 'recipe' && D.RECIPES[src.id]; if (!r || !DQ.skillUnlocked(r.skill) || DQ.lvl(r.skill) < r.lvl || (DQ.recipeGate && DQ.recipeGate(r))) return null;
+    for (const [k, c] of Object.entries(r.in)) { if (DQ.itemDiscovered(k)) continue; const want = c * Math.ceil(gap / (r.out[item] || 1)), got = DQ.have(k);
+      const now = workFor(k, want, want - got, depth + 1, `${fmt(got)} / ${fmt(want)} ${D.ITEMS[k].name.toLowerCase()} for the ${name}.`); if (now) return now; }
+    return null; }
+  const sold = id => (D.SHOPS[S().town] || []).includes(id) && S().coins >= DQ.buyPrice(id), F = S().farm || {};
+  /* it comes from another town you have reached: offered after everything there is to do here */
+  const away = title => ({ ...step(`${title} in ${D.TOWN[src.town].name}`, detail, 'route', item), far: true });
+  if (src.kind === 'farm') {
+    const crop = item.replace(/^crop_/, ''), seed = 'seed_' + crop, plots = F.plots || [], can = UI.DO.tasteplant && UI.DO.tasteharvest;
+    if (!can) return step(`Grow ${name}`, detail, 'route', item);
+    if (plots.some(p => p.crop === crop && DQ.plotRipe(p))) return { ...step(`Harvest your ${name} crop`, detail, 'tasteharvest'), label: 'Harvest it' };
+    if (plots.some(p => p.crop === crop) || !plots.some(p => !p.crop)) return null; /* growing, or no plot free */
+    if (DQ.have(seed) > 0) return { ...step(`Plant ${name} seeds`, detail, 'tasteplant', crop), label: 'Plant them' };
+    return sold(seed) ? step(`Buy ${name} seeds`, detail, 'journeysupply', seed) : null;
+  }
+  if (src.kind === 'animal') {
+    const animal = D.ANIMALS.find(a => a.prod === item), mine = (F.animals || []).filter(a => a.id === animal.id);
+    if (mine.some(a => a.stored)) return { ...step(`Collect your ${name}`, detail, 'collectall'), label: 'Collect it' };
+    return !mine.length && S().coins >= animal.price && (F.animals || []).length < DQ.penSlots() ? step(`Buy a ${animal.name.toLowerCase()} for ${name}`, detail, 'route', item) : null;
+  }
+  if (src.kind === 'shop') return sold(item) ? step(`Buy ${name}`, detail, 'journeysupply', item, gap >= 10 ? '10' : '1') : src.town !== S().town && S().coins >= DQ.buyPrice(item) ? away(`Buy ${name}`) : null;
+  if (src.kind === 'fight') return D.MON[src.id].town === S().town ? task(`Hunt for ${name}`, detail, 'fight', src.id) : away(`Hunt for ${name}`);
+  if (src.kind === 'recipe') {
+    const r = D.RECIPES[src.id], per = r.out[item] || 1, batches = Math.ceil(gap / per), make = task(`${DQ.findVerb(item)} ${name}`, detail, 'recipe', r.id);
+    /* everything for the whole amount first, so the step does not flip with every piece made; one already being made carries on */
+    const short = Object.entries(r.in).filter(([k, c]) => DQ.have(k) < c * batches);
+    if (!short.length || (DQ.canMake(r) && DQ.act && DQ.act.kind === 'recipe' && DQ.act.id === r.id)) return DQ.canMake(r) ? make : null;
+    if (depth < 3) for (const [k, c] of short) { const want = c * batches, got = DQ.have(k);
+      const now = workFor(k, want, want - got, depth + 1, `${fmt(got)} / ${fmt(want)} ${D.ITEMS[k].name.toLowerCase()} for the ${name}.`); if (now) return now; }
+    return DQ.canMake(r) ? make : null;
+  }
+  if (['fish', 'wood', 'mine', 'thieve'].includes(src.kind)) return task(`${DQ.findVerb(item)} ${name}`, detail, src.kind, src.id);
+  return step(`${DQ.findVerb(item)} ${name}`, detail, 'route', item);
+};
+const projectStep = id => DQ.journeyNext(id);
+/* the closest restoration here with something to do for it now, or undefined */
+DQ.workableRestoration = () => openRestorations().find(id => !projectStep(id).blocked);
 DQ.journeyNext = (id = S().journey || 'boss') => {
-  if (id === 'village') { const v = nextVillageProject(); return v ? DQ.journeyNext(v) : step('Withy Green is restored', 'Every project here is finished. Their bonuses are yours for good.', 'go', 'projects'); }
+  if (id === 'village') { const v = nextVillageProject(), next = v && DQ.journeyNext(v); return v ? next.blocked ? DQ.journeyNext('boss') : next : step('Withy Green is restored', 'Every project here is finished. Their bonuses are yours for good.', 'go', 'projects'); }
   if (D.PROJECTS[id]) {
     const project = D.PROJECTS[id];
     if (S().projects[id]) return step('Project complete', project.story + ' ' + project.reward, 'go', 'map');
@@ -291,15 +352,14 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
     }
     /* the first missing material, routed to where it comes from */
     const need = DQ.projectNeed(id);
-    const missing = shortfall.find(([item]) => item !== 'coins');
-    if (missing) {
-      const [item, gap] = missing, n = need[item], it = D.ITEMS[item], src = DQ.sourceOf ? DQ.sourceOf(item) : null, detail = fmt(n - gap) + ' / ' + fmt(n) + ' ' + it.name.toLowerCase() + ' ready.';
-      if (item === 'log_normal') return task('Gather timber', fmt(DQ.have(item)) + ' / ' + n + ' logs ready.', 'wood', 'normal');
-      if (src && src.skill && !DQ.skillUnlocked(src.skill)) return step('Unlock ' + D.SK[src.skill].name, it.name + ' comes from ' + D.SK[src.skill].name + '. ' + DQ.unlockHow(src.skill) + '.', 'go', src.page);
-      const verb = { fish: 'Catch', wood: 'Chop', mine: 'Mine', thieve: 'Steal', recipe: 'Make', fight: 'Hunt for' }[src && src.kind];
-      if (verb) return task(verb + ' ' + it.name.toLowerCase(), detail, src.kind, src.id);
-      if (src) return step('Get ' + it.name.toLowerCase(), detail, 'route', item);
-      return step(DQ.findVerb(it.id) + ' ' + it.name.toLowerCase(), detail, 'go', 'character');
+    const missing = shortfall.filter(([item]) => item !== 'coins');
+    let far = null;
+    for (const [item, gap] of missing) { const now = workFor(item, need[item], gap); if (now && !now.far) return now; far = far || now; }
+    if (far) return far;
+    if (missing.length) {
+      /* nothing it lacks can be got now: the first one is still named for a player who asks, and Home offers something else */
+      const [item, gap] = missing[0], it = D.ITEMS[item], src = DQ.sourceOf(item), lock = (DQ.sourceReach(item) || {}).lock;
+      return Object.assign(step(lock ? lock : `${it.name}: nothing to do yet`, `${fmt(need[item] - gap)} / ${fmt(need[item])} ${it.name.toLowerCase()} ready.`, src ? 'route' : 'go', src ? item : 'character'), { blocked: true });
     }
     if (need.coins && S().coins < need.coins) return step('Raise the project funds', fmt(S().coins) + ' / ' + fmt(need.coins) + ' coins still needed. Sell spare resources or claim quest rewards.', 'go', 'character');
     return step('Finish the restoration', project.reward, 'projectfinish', id);

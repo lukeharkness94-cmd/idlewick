@@ -137,7 +137,7 @@ const showForecast = (id, text) => {
    decides the fight (weapon, armour, food, its special), each with a mark, a few words and the one button that fixes
    it; the advice's full sentence, the counters and the rage live in tooltips. Nothing is said twice. */
 UI.lastForecast = {};
-const fixLabel = x => x.action === 'equip' ? 'Equip' : x.action === 'boardspell' ? 'Ready' : x.action === 'abil' || x.action === 'abilswap' ? (x.b ? 'Swap' : 'Slot') : x.a === 'shop' ? 'Shop' : x.a === 'bank' ? 'Bank' : x.a === 'character' ? 'Gear' : x.a === 'combat' ? 'Abilities' : D.SK[x.a] ? D.SK[x.a].name : x.action === 'route' ? 'Get' : 'Go';
+const fixLabel = x => x.action === 'equip' ? 'Equip' : x.action === 'boardspell' ? 'Ready' : x.action === 'abil' || x.action === 'abilswap' ? (x.b ? 'Swap' : 'Slot') : x.a === 'shop' || x.action === 'bossshop' || x.action === 'journeysupply' ? 'Shop' : x.a === 'bank' ? 'Bank' : x.a === 'character' ? 'Gear' : x.a === 'combat' ? 'Abilities' : D.SK[x.a] ? D.SK[x.a].name : x.action === 'route' ? 'Get' : 'Go';
 const fixBtn = x => x && x.action && !x.info ? `<button class="btn sm bk-fix" data-do="${x.action}" data-a="${esc(x.a || '')}"${x.b ? ` data-b="${esc(x.b)}"` : ''} data-tip="text:${esc(x.title)}. ${esc(x.text)}">${fixLabel(x)}</button>` : '';
 UI.bossReadiness = (m, fc) => {
   const adv = DQ.prepAdvice(m.id, fc || UI.lastForecast[m.id]), pick = (...keys) => adv.find(x => keys.some(k => x.key === k || String(x.key || '').startsWith(k + ':')));

@@ -16,7 +16,7 @@ const goalBoardUnlocked = () => S().q.first_steps?.s === 'done';
    said twice and the why line below has something to refer to */
 const actLabel = n => n.action === 'equip' ? 'Wear it' : n.action === 'journeytask' && n.a === 'fight' ? (/^Challenge /.test(n.title) ? 'Challenge' : 'Start fighting') :
  ({ journeytask: 'Start', huntquest: 'Start fighting', journeytrain: 'Start fighting', journeytravel: 'Travel', projectfinish: 'Finish it', finishstarter: 'Finish it', questcontinue: 'Continue',
-  makeopeningstool: 'Make it', projectgive: 'Deliver it' /* these two do the thing: never "Show me" */ })[n.action] || 'Show me';
+  bossshop: 'See it in the shop', journeysupply: 'See it in the shop', makeopeningstool: 'Make it', projectgive: 'Deliver it' /* these two do the thing: never "Show me" */ })[n.action] || 'Show me';
 const suggestionKey = next => [next.action, next.a, next.b].join('|');
 /* Home always shows one concrete step (owner, 19 Dec 2026, polish sweep): "Something else" swaps between the road's
    step and the town's restoration, never to nothing; the choice is saved in S.homeAlt */
@@ -62,11 +62,12 @@ const homeGlance = () => {
  const journey = board && S().journey === S().pinnedProject ? 'boss' : S().journey;
  /* every boss beaten: one late-game step, with three goals under it (js/late_goals.js) */
  const late = board ? Q.lateGoals() : [];
- let project = late.length ? null : [journey, !board && S().pinnedProject, !main && Q.closestRestoration()]
-   .find(id => D.PROJECTS[id]?.town === town.id && !S().projects[id] && (!board || id !== S().pinnedProject));
+ /* never a restoration with nothing to do for it now: what it lacks is out of reach, or still growing (24 Dec 2026) */
+ let project = late.length ? null : [journey, !board && S().pinnedProject, !main && Q.workableRestoration()]
+   .find(id => D.PROJECTS[id]?.town === town.id && !S().projects[id] && (!board || id !== S().pinnedProject) && !Q.journeyNext(id).blocked);
  let next = Q.journeyNext(late.length ? 'boss' : project || journey);
  /* the other way forward: the town's restoration when the step is the road's, the road when it is a restoration */
- const altProject = !late.length && !project && board && Q.closestRestoration ? Q.closestRestoration() : null;
+ const altProject = !late.length && !project && board ? Q.workableRestoration() : null;
  const alt = board ? (project ? Q.journeyNext('boss') : altProject ? Q.journeyNext(altProject) : null) : null;
  const hasAlt = !!(alt && alt.title !== next.title);
  const firstTitle = next.title, swapped = hasAlt && !!S().homeAlt;

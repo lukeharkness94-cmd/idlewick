@@ -450,7 +450,9 @@ test('first boss: reachable gate and honest preparation advice from the real sav
  assert.match(D.QM.chiefs_end.blurb||D.QUESTS.find(x=>x.id==='chiefs_end').blurb||'',/combat level 8/);
  for(const k of ['attack','strength','defence'])S.xp[k]=D.XPF[8];S.xp.hitpoints=D.XPF[11];S.hp=4;S.coins=100;q.fxDirty();
  let adv=q.prepAdvice('grubnash');assert.equal(adv[0].key,'rest','low health comes first');
- const buy=adv.find(x=>x.key==='buy');assert.ok(buy&&buy.afford===false&&!/^Buy armour for your empty/.test(buy.title),'never claims an unaffordable set is affordable');
+ /* one named piece since 24 Dec 2026, never the whole empty set at once (the shop button opens on it) */
+ let buy=adv.find(x=>x.key==='buy');assert.ok(buy&&buy.afford&&q.buyPrice(buy.a)<=100&&buy.title.includes(D.ITEMS[buy.a].name.toLowerCase()),'100 coins: names a piece they can buy');
+ S.coins=0;buy=q.prepAdvice('grubnash').find(x=>x.key==='buy');assert.ok(buy&&buy.afford===false&&/^Save for the /.test(buy.title),'never claims an unaffordable piece is affordable');
  S.coins=1000;S.hp=q.maxHp();adv=q.prepAdvice('grubnash');assert.ok(adv.find(x=>x.key==='buy').afford,'affordable once coins cover it');
  assert.ok(adv.some(x=>x.key==='weak'),'suggests his weakness (crush)');
  const before=JSON.stringify(S);q.prepAdvice('grubnash');assert.equal(JSON.stringify(S),before,'advice never changes the save');
@@ -754,8 +756,11 @@ test('restoration: new Withy Green projects, regional materials, villager voices
 });
 test('the Restore Withy Green destination follows the next unfinished project and routes missing materials',()=>{
  const {q,load}=harness();load('routes');const S=q.S;S.journey='village';S.projects.well=true;S.projects.inn=true;
- const step=q.journeyNext('village');assert.ok(/smithing|bronze/i.test(step.title+step.detail),step.title);
- S.unlocked.smithing=true;S.xp.smithing=q.data.XPF[5];S.xp.fishing=q.data.XPF[40];const s2=q.journeyNext('forge');assert.equal(s2.action,'journeytask');assert.equal(s2.a,'recipe');
+ const step=q.journeyNext('village');
+ /* 24 Dec 2026: a locked skill is no step by itself (its page has no button), so the forge's bronze starts with what opens Mining */
+ assert.deepEqual([step.action,step.a,step.b],['journeytask','wood','normal'],step.title);assert.match(step.detail,/logs chopped, to learn Mining/);
+ S.unlocked.smithing=true;S.xp.smithing=q.data.XPF[5];S.xp.fishing=q.data.XPF[40];assert.notEqual(q.journeyNext('forge').a,'recipe','no smelting step without the ore');
+ S.inv.ore_copper=20;S.inv.ore_tin=20;q.fxDirty();const s2=q.journeyNext('forge');assert.equal(s2.action,'journeytask');assert.equal(s2.a,'recipe');
  for(const id of Object.keys(q.data.PROJECTS))if(q.data.PROJECTS[id].town==='willowbrook')S.projects[id]=true;
  assert.equal(q.journeyNext('village').title,'Withy Green is restored');
 });

@@ -883,3 +883,4 @@ Read HANDOFF.md for the current state and architecture before changing the game;
 - **23 Dec 2026**, invented marks: runes and signs in the art are made up, and no person is drawn as a type. Found while reviewing the new drawings; no older rule said it.
 - **23 Dec 2026**, evidence: the balance-evidence rule names `scripts/sim-late-economy.cjs`, `scripts/sim-skill-hours.cjs` and docs/evidence-2026-12.md, which replace the 24-hour economy bot and docs/economy-evidence.md (programme step 3).
 - 23 Dec 2026, owner: "use the skill humanizer to run through every piece of wording and text in the game". Every player-facing line was read again; the habit left was the short last sentence, now in docs/voices.md rule 3. Hettie belongs to Withy Green in every line.
+- 24 Dec 2026, owner's yes to fixing the four Home steps that led nowhere: Home's step can always be done now, and a shop step names one piece and opens on it (AGENTS.md, Guidance).

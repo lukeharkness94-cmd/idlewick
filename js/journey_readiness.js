@@ -10,7 +10,7 @@ const prep=Q.prepAdvice;
 Q.prepAdvice=(...args)=>{
  const rows=prep(...args).map(row=>{if(!row.items?.length)return row;const plan=Q.purchasePlan(row.items),material=plan.missing.find(x=>x.id!=='coins');
   if(material){const can=plan.missing.filter(x=>x.id!=='coins').every(x=>{const src=Q.sourceOf(x.id);return src&&(!src.skill||Q.skillUnlocked(src.skill)&&Q.lvl(src.skill)>=(src.lvl||1))&&(!src.town||Q.townUnlocked(src.town))&&(src.kind!=='shop'||S().coins>=Q.buyPrice(x.id)*(x.need-x.have));});
-   return {...row,title:'Prepare '+D.ITEMS[material.id].name.toLowerCase()+' for your gear',text:plan.missing.map(x=>(x.id==='coins'?'Coins':D.ITEMS[x.id].name)+': '+Q.fmt(x.have)+' / '+Q.fmt(x.need)).join(', ')+'. This purchase also needs materials.',action:'route',a:material.id,preparing:true,actionable:can,afford:false,purchase:plan};
+   return {...row,title:((Q.findVerb&&Q.findVerb(material.id))||'Find')+' '+D.ITEMS[material.id].name.toLowerCase()+' for the '+D.ITEMS[row.items[0]].name.toLowerCase(),text:plan.missing.map(x=>(x.id==='coins'?'Coins':D.ITEMS[x.id].name)+': '+Q.fmt(x.have)+' / '+Q.fmt(x.need)).join(', ')+'. The shop wants materials for it as well as coins.',action:'route',a:material.id,preparing:true,actionable:can,afford:false,purchase:plan};
   }
   return {...row,afford:plan.ready,purchase:plan,text:row.text.replace(/You have [\d,]+ coins, enough for all of it\./,'You have the coins and materials for this purchase.')};
  });
@@ -91,7 +91,7 @@ Q.regionNext=()=>{
  return regional();
 };
 U.DO.journeysupply=(id,qty)=>{
- if(!D.ITEMS[id])return;U.skillCommissionSelected=null;U.shopTab='buy';U.shopCategory=D.ITEMS[id].slot==='ammo'?'equipment':'supplies';U.shopSupplyFilter=null;U.shopQty=[1,10,100].includes(+qty)?+qty:1;U.shopSelected.buy=id;U.returnTo={page:'overview',label:'Your goal'};Q.go('shop');
+ if(!D.ITEMS[id])return;U.skillCommissionSelected=null;U.shopTab='buy';U.shopCategory=D.ITEMS[id].slot==='ammo'?'equipment':'supplies';U.shopSupplyFilter=null;U.shopQty=[1,10,100].includes(+qty)?+qty:1;U.shopSelected.buy=id;U.routeShopItem=id;U.shopSeedsOnly=false;U.returnTo={page:'overview',label:'Home'};Q.go('shop');
 };
 U.DO.journeysell=()=>{U.skillCommissionSelected=null;U.shopTab='sell';U.returnTo={page:'overview',label:'Your goal'};Q.go('shop');};
 })();

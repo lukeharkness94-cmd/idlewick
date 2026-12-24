@@ -301,9 +301,9 @@ UI.V.gather = sk => {
 };
 
 /* open a page with one card chosen, in its category, scrolled into view and briefly highlighted */
-UI.revealCard = el => {
+UI.revealCard = (el, how) => {
   if(!el)return;
-  const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches||S().settings.reduceFx?'auto':'smooth';
+  const behavior=how||(matchMedia('(prefers-reduced-motion: reduce)').matches||S().settings.reduceFx?'auto':'smooth');
   
   // Desktop is a fixed workspace: reveal the target inside its own catalogue, never scroll the shell.
   for(let box=el.parentElement;box&&box!==document.body;box=box.parentElement){

@@ -69,7 +69,8 @@ const allDone = c => c && c.items.every(i => i.done);
 /* actions: equip reuses UI.DO.equip; the rest are small and never spend coins */
 UI.DO.bossabil = id => { if (D.AB[id] && Q.toggleAbility(id)) { Q.sfx && Q.sfx('equip'); Q.save && Q.save(); } UI.render(false); };
 UI.DO.bossautoeat = () => { S().settings.autoEat = true; Q.save && Q.save(); UI.render(false); };
-UI.DO.bossshop = id => { UI.shopTab = 'buy'; UI.shopCategory = 'equipment'; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = id; UI.returnTo = { page: UI.view, label: 'Home' }; Q.go('shop'); };
+UI.DO.bossshop = id => { UI.shopTab = 'buy'; UI.shopCategory = 'equipment'; UI.skillCommissionSelected = null; UI.shopSeedsOnly = false; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = id; UI.routeShopItem = id;
+  UI.returnTo = { page: UI.view, label: UI.view === 'overview' ? 'Home' : Q.cap(UI.view) }; Q.go('shop'); };
 UI.DO.bossfood = () => { const r = Q.bestCookNow ? Q.bestCookNow() : null; /* the dish that heals most, not the first in the book */
   if (r && UI.focusTask) return UI.focusTask('cooking', r.id, r.tab, 'cooking');
   UI.shopTab = 'buy'; UI.shopCategory = 'supplies'; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = 'bread'; Q.go('shop'); };
@@ -142,7 +143,7 @@ Q.followupRestorationStep = () => {
   for (const { o, k, m } of plan(open[0]).buy) {
     if (m <= 0) return { title: `Deliver ${Q.have(k)} ${D.ITEMS[k].name.toLowerCase()} to the ${D.PROJECTS[open[0]].name.replace(/^.*? the /, '').toLowerCase()}`, detail: `${D.PROJECTS[open[0]].name}: the supply shelf sells ${o.carry} at a time, so it goes in rounds.`, action: 'projectgive', a: `${open[0]}|${k}`, restoration: open[0] };
     { return { title: `Buy ${m} ${D.ITEMS[k].name.toLowerCase()} for the ${D.PROJECTS[open[0]].name.replace(/^.*? the /, '').toLowerCase()}`, detail: `${D.PROJECTS[open[0]].name} while you train for ${b.boss.short || b.name}. The ${D.TOWN[S().town].name} supply shelf sells it.`, action: 'localroute', a: o.id, b: String(m), restoration: open[0] }; } }
-  const step = Q.journeyNext(open[0]); return step && step.action ? { ...step, detail: `${D.PROJECTS[open[0]].name} while you train for ${b.boss.short || b.name}. ${step.detail || ''}`.trim(), restoration: open[0] } : null;
+  const step = Q.journeyNext(open[0]); return step && step.action && !step.blocked ? { ...step, detail: `${D.PROJECTS[open[0]].name} while you train for ${b.boss.short || b.name}. ${step.detail || ''}`.trim(), restoration: open[0] } : null;
 };
 const region0 = Q.regionNext;
 /* after 30 minutes without a reward, a restoration that is sure to pay comes before another try at a challenge */
