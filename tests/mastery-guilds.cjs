@@ -1,6 +1,6 @@
 /* The level-99 guilds (rewritten 21 Dec 2026, docs/guilds-99.md): joining asks for the skill's best content, the
-   specialist trial for a late system; work counts only after the quest is accepted; Defence and Health share the Old
-   fighter's guild; Athleticism has Coach Marro's; older saves keep what they earned. Loads every script in index.html. */
+   specialist trial for a late system; joining counts everything ever done, the specialist trial only what comes after
+   (owner, 22 Dec 2026, programme step 4: "All of it, to join"); Defence and Health share the Old fighter's guild; Athleticism has Coach Marro's; older saves keep what they earned. Loads every script in index.html. */
 const assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { harness } = require('./engine-harness.cjs');
 const ROOT = path.join(__dirname, '..');
@@ -11,9 +11,6 @@ const make = () => { const h = harness(); for (const n of NAMES) if (!CORE.has(n
   const q = h.q; q.notify = q.toast = q.sfx = q.pulse = () => {}; q.ui.renderDock = q.ui.renderHud = () => {}; return h; };
 const top = q => { const D = q.data; for (const s of D.SKILLS) { q.S.xp[s.id] = D.XPF[99]; q.S.unlocked[s.id] = true; } for (const t of D.TOWNS) q.S.towns[t.id] = { visited: true, boss: true }; q.fxDirty && q.fxDirty(); };
 let tests = 0; const test = (label, f) => { f(); tests++; console.log('PASS ' + label); };
-
-/* about one to two hours at level 99: objectives whose action time the game knows, summed per quest (base times, before tools) */
-const TIMED = { catch: 'fish', chop: 'wood', mine: 'mine', thieve: 'thieve' };
 
 test('21 guilds, one a skill, Health folded into the Old fighter and Athleticism added, every objective real', () => {
   const { q } = make(), D = q.data, G = D.MASTERY_GUILDS;
@@ -46,13 +43,9 @@ test('21 guilds, one a skill, Health folded into the Old fighter and Athleticism
       if (!ok) assert.ok(['potfish', 'hybrid', 'generation', 'heisthaul', 'fairkill', 'special', 'enchanttop', 'train', 'pet2'].includes(o.ev), `${sk}: unknown objective ${o.ev}`);
     }
   }
-  /* sizing: gathering quests whose actions the game times land between 40 minutes and 2.5 hours at level 99 */
-  top(q);
-  for (const g of Object.values(G)) for (const id of [g.init, g.specialist]) {
-    const objs = D.QM[id].obj.filter(o => TIMED[o.ev]); if (!objs.length || objs.length < D.QM[id].obj.length) continue;
-    const mins = objs.reduce((t, o) => t + o.n * q.durFor(TIMED[o.ev], o.key), 0) / 60000;
-    assert.ok(mins >= 40 && mins <= 150, `${id}: ${Math.round(mins)} min`);
-  }
+  /* how long each takes: tests/guild-sizing.cjs */
+  assert.equal(new Set(Object.values(G).map(g => g.about)).size, 21, 'a line of its own for every guild');
+  for (const g of Object.values(G)) assert.ok(g.about.length > 20 && g.about.length <= 110, g.about);
 });
 
 test('the Old fighter invites at Defence and Health 99 together; level 98 stays locked', () => {
@@ -64,9 +57,25 @@ test('the Old fighter invites at Defence and Health 99 together; level 98 stays 
   assert.equal(q.guildState('defence'), 'invited'); assert.equal(q.questState(D.QM[g.init]), 'new');
 });
 
-test('only work after accepting counts: catches before, prize fish, pots and court kills by style', () => {
+test('joining counts everything ever done, shown before accepting; the specialist trial starts at nothing', () => {
+  const { q } = make(), D = q.data, G = D.MASTERY_GUILDS; top(q); const F = D.QM[G.fishing.init], C = D.QM[G.melee.init], K = D.QM[G.cooking.init];
+  q.S.mast = { 'fish:ghostfin': 640, 'fish:voideel': 5200, 'recipe:cook_ghostfin_supper': 100 };
+  q.S.styleWins = { melee: { void_stalker: 90, [D.GUILD_COURT[1]]: 20, goblin: 900 }, ranged: { void_stalker: 5 } };
+  assert.equal(q.objProg(F, undefined, 0), 640); assert.equal(q.objProg(F, undefined, 1), 1000, 'never over what is asked'); assert.equal(q.objProg(C, undefined, 0), 110);
+  assert.equal(q.S.q[F.id], undefined, 'looking accepts nothing');
+  q.startQuest(F.id); assert.deepEqual([...q.S.q[F.id].p], [640, 1000]); assert.equal(q.S.q[F.id].s, 'active');
+  q.qev('catch', 'ghostfin', 360); assert.equal(q.S.q[F.id].s, 'ready');
+  q.S.styleWins.melee.void_stalker = 400; q.startQuest(C.id); assert.equal(q.S.q[C.id].s, 'ready', 'enough already: straight to the hand-in');
+  q.claimQuest(C.id); assert.equal(q.guildState('melee'), 'member');
+  q.S.grade = q.S.grade || {}; const M = D.QM[G.melee.specialist]; q.startQuest(M.id); assert.deepEqual([...q.S.q[M.id].p], [0, 0], 'the specialist trial counts from when it is taken on');
+  q.startQuest(K.id); assert.equal(q.S.q[K.id].p[0], 70);
+  /* a joining quest taken before the rule catches up on load, and never goes down */
+  q.S.q[K.id] = { s: 'active', p: [12], g: 2 }; assert.ok(q.importSave(q.exportSave())); assert.equal(q.S.q[K.id].p[0], 70);
+  q.S.q[K.id].p[0] = 700; assert.ok(q.importSave(q.exportSave())); assert.equal(q.S.q[K.id].p[0], 700);
+});
+
+test('the specialist tasks and the styles keep to their own work: prize fish, pots and court kills by style', () => {
   const { q } = make(), D = q.data, G = D.MASTERY_GUILDS; top(q);
-  q.qev('catch', 'ghostfin', 50);
   q.startQuest(G.fishing.init); const st = q.S.q[G.fishing.init];
   assert.equal(st.g, 2); assert.deepEqual([...st.p], [0, 0]);
   q.qev('catch', 'ghostfin', 3); assert.equal(st.p[0], 3);

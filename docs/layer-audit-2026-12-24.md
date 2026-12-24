@@ -1,6 +1,6 @@
 # The small layers: what to keep, merge or cut
 
-Programme step 3b, 24 December 2026. **On paper only: nothing here is built, and it waits for the owner's yes.** It follows
+Programme step 3b, 24 December 2026. **Approved by the owner on 24 December, both rule changes included; each cut is built in the step that brings its replacement.** It follows
 the owner's answer of 22 December, "Cut what you never choose": anything that never changes what the player does is cut or
 folded in. Legends keep their odds (1 in 2,000, certain by 2,500). Each cut happens in the step that brings the replacement,
 with a before-and-after for that group.

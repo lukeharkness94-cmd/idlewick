@@ -4,10 +4,14 @@ Owner's answers: every guild rewritten ("Top tier + a late system"), Defence and
 Athleticism gets a guild that asks for par times on the top course.
 
 **Shape.** Each guild keeps its master, town, voice, title and two quests. *Joining* asks for the skill's best content.
-The *specialist trial* asks for one of the skill's late systems, used for real. Counts are sized so each quest takes
-about one to two hours at level 99 with ordinary gear; the exact numbers are set from each action's real time when
-built and listed in the test. Progress counts only work done after the quest is accepted (a snapshot of the save's
-own counters, the way the enchanting proof already works), so nobody hands in a guild on old work.
+The *specialist trial* asks for one of the skill's late systems, used for real. A quest takes two hours at most at level 99 with the best tools, the
+ancient tree and the deep shaft three (`node scripts/sim-guilds.cjs` times all 42 on the real engine; `tests/guild-sizing.cjs`
+keeps them there). Most take under an hour, all 42 about 31, and none was made longer to fill the time.
+
+**What counts** (owner, 22 Dec 2026: "All of it, to join"). A joining quest counts everything the hero has already done, read from
+the save's own records (`DQ.guildPrior`), and shows it before the quest is accepted; a hero with enough hands it in at once. The
+field guide counts burnt suppers too, so for dishes that can burn seven in ten are credited. A specialist trial counts from
+when it is taken on. Every guild also has a line of its own (`ABOUT`), shown on its page and in its joining quest.
 
 | Guild (master) | Joining: best content | Specialist: late system |
 |---|---|---|
@@ -27,10 +31,10 @@ own counters, the way the enchanting proof already works), so nobody hands in a 
 | Ranged (Hunter Wynn) | Defeat Shadow Court creatures with a ranged weapon | Win the Shooting match's fifth rank; beat the Hollow King |
 | Hunting (Sergeant Orrin) | Hunt polar bears and gaur (real game, never fights) | Take prize trophies from the great beasts |
 | Exploration (Brother Aldous) | Observe the Hollow Crown | Prize finds on the Hollow survey; Scholars' expeditions |
-| Scholarship (Abbot Seren) | Field notes studies | Library orders filled |
+| Scholarship (Abbot Tull) | Field notes studies | Library orders filled |
 | Sailing (Harbourmaster Ilsa) | Return from World's Edge and the Sunken Crown | Prize hauls from World's Edge |
-| Beastmastery (Elder Wren) | Spring the trap on an eclipse roc and a celestial unicorn | Drills to a full bond; a second companion along |
-| Athleticism (new: Coach Marro, Ironpeak) | A lap on each of the three level-80 stations | A personal best under par on all three |
+| Beastmastery (Elder Peg) | Spring the trap on an eclipse roc and a celestial unicorn | Drills to a full bond; a second companion along |
+| Athleticism (new: Coach Marro, Cold Edge) | A lap on each of the three level-80 stations | A personal best under par on all three |
 | Old fighter: Defence and Health (Warden Ignis) | Near-level wins, invited at Defence and Health 99 | Come through boss specials (answered, braced or shrugged off) |
 
 **What changes for players.** Hearthkeeper Brunn's guild goes; he stays a townsperson. The Mastery page lists 21 guilds

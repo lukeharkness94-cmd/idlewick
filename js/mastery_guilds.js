@@ -6,9 +6,10 @@ const work=(ev,key,n,label)=>task(ev,key,n,label);
 const combat=(sk,key,n,label)=>task('guildfight',sk+':'+key,n,label,'combat');
 const g=(name,master,town,title,offer,trial,pursuit,advanced)=>({name,master,town,title,offer,trial,pursuit,advanced});
 /* Rewritten 21 Dec 2026 (polish sweep step 7, docs/guilds-99.md): joining asks for the skill's best content, the
-   specialist trial for one of its late systems used for real. Every objective counts work done after the quest is
-   accepted (they are events, so nothing earlier counts); a few are things you have to have (a galleon, a matched set,
-   a full bond). Counts are sized to about one to two hours at level 99. */
+   specialist trial for one of its late systems used for real. Joining counts everything the hero has ever done
+   (owner, 22 Dec 2026, "All of it, to join": priorOf below reads the save's own records), shown before accepting; the
+   specialist trial counts only from when it is taken on, and a few of its tasks are things you have to have (a galleon,
+   a matched set, a full bond). No quest takes over two hours at 99 (tests/guild-sizing.cjs, scripts/sim-guilds.cjs). */
 const page=(o,p)=>({...o,guildPage:p});
 const court=(sk,n,label)=>page(task('guildfight',sk+':court',n,label),'combat');
 const proof=(key,label,p)=>page(task('gproof',key,1,label),p);
@@ -20,7 +21,7 @@ D.MASTERY_GUILDS={
  farming:g('The Mossbarrow Growers','Granny Bramble','mossbarrow','Champion Grower','Starfruit and moonmelon, dear, six plots of each. Mrs Cobb brings a marrow every year and thinks that’s growing, and I’d like her to see yours.',[work('harvest','starfruit',6,'Harvest 6 starfruit plots'),work('harvest','moonmelon',6,'Harvest 6 moonmelon plots')],'Best in Show',[page(task('hybrid','*',3,'Harvest 3 plots of a cross-bred crop'),'farming'),page(task('generation','*',1,'Raise a new generation of livestock'),'farming')]),
  cooking:g('The Extra Place','Mabel the Cook','willowbrook','Head Cook','There’s no hat, love, people always ask. It’s ghostfin suppers, twelve hundred of them, and before you say anything, I know, but there’s a lot of people out there who haven’t had their tea.',[work('cook','ghostfin_supper',1200,'Cook 1,200 ghostfin suppers')],'Thirty for Supper',[page(task('masterwork','cook_ghostfin_supper',5,'Cook 5 masterwork ghostfin suppers'),'cooking'),page(work('cook','watchman_supper',100,'Cook 100 watchman’s suppers'),'cooking'),page(work('cook','trail_lunch',100,'Cook 100 trail lunches'),'cooking')]),
  smithing:g('The Anvil Company','Smith Grotta','ironpeak','Master Smith','Astral. Body, legs, shield. Twelve of each. They should fit each other. I’ll try them on.',[work('smith','astral_body',12,'Smith 12 astral bodies'),work('smith','astral_legs',12,'Smith 12 astral legs'),work('smith','astral_shield',12,'Smith 12 astral shields')],'One Good Piece',[page(task('masterworkset','astral',1,'Smith a masterwork astral piece'),'smithing'),page(task('did','recipe:smelt_shared_heat',150,'Smelt 150 batches of steel on shared heat'),'smithing')]),
- crafting:g('The Hidden Stitch','Seamstress Hettie','mossbarrow','Master Stitcher','Wraithbark shields and nullite charms, dear, eighty of each. I shall be turning them over to look at the back, because anybody can be neat on the front.',[work('craft','wraithbark_shield',80,'Craft 80 wraithbark shields'),work('craft','nullite_charm',80,'Craft 80 nullite charms')],'Turn It Inside Out',[page(task('masterworkskill','crafting',3,'Craft 3 masterwork pieces'),'crafting'),proof('ringset','Wear a matched ring and amulet','crafting')]),
+ crafting:g('The Hidden Stitch','Seamstress Hettie','willowbrook','Master Stitcher','Wraithbark shields and nullite charms, dear, eighty of each. I shall be turning them over to look at the back, because anybody can be neat on the front.',[work('craft','wraithbark_shield',80,'Craft 80 wraithbark shields'),work('craft','nullite_charm',80,'Craft 80 nullite charms')],'Turn It Inside Out',[page(task('masterworkskill','crafting',3,'Craft 3 masterwork pieces'),'crafting'),proof('ringset','Wear a matched ring and amulet','crafting')]),
  magic:g('The Readers’ Table','Archivist Merrow','saltmere','Reader of Spells','The Shadow Court, please, a hundred and fifty of them, with a staff or a wand. There are six of us at the table (five, on Thursdays) and we shall want to hear what went wrong as well as what went off.',[court('magic',150,'Defeat 150 Shadow Court creatures with a staff or wand')],'The Hard Paper',[page(task('trialtop','magic',1,'Win the Examination’s fifth rank'),'magic')]),
  research:g('The Listening Room','Abbot Tull','skyreach','Fellow of the Library','What would you like to know? Start there. Then write down what you see, even when it’s dull, and bring me twelve sets of notes.',[page(task('study','field_notes',12,'Complete 12 Field notes studies'),'research')],'Two Library Orders',[page(task('order','research',2,'Fill 2 library orders'),'research')]),
  melee:g('The Pass Guard','Captain Hrod','ironpeak','Blade of the Pass','Cold and still. We take people who have stood in front of the Shadow Court and walked home. A hundred and fifty would satisfy the men. I would like you to eat between them.',[court('melee',150,'Defeat 150 Shadow Court creatures with a melee weapon')],'The Fifth Rank',[page(task('trialtop','melee',1,'Win the Duelling circuit’s fifth rank'),'melee'),page(task('boss','hollowking',1,'Beat the Hollow King'),'combat')]),
@@ -66,12 +67,36 @@ const TALK={
  beastmastery:['Fifty of them, pet, and I don’t think you raised your voice once. You’re in. It’s me and Bramble, mostly, and whatever’s followed Bramble in.','Now twenty-four drills, and one of them properly fond of you, right to the top. And take a second one along, to be company for the first.','Look at the pair of them, lying on my good rug. I’m not moving them. You’re a Beast Friend, pet, and you can come and get them after tea.'],
  athletics:['Six hundred! You’re in! Don’t sit down! There’s tea at the top of the pass and you’re going to run up to it!','Now under par! A hundred times each! I’ve got the glass, and yes, it’s slow, and no, I’m not getting another one!','You did it. That’s everything on my list. I’ve run this road for forty years and I’ve always finished on my own, so I’ll wait for you at the top. Go on. Up!']
 };
+/* what each guild is, in one line under its name, before the hero is anywhere near 99 */
+const ABOUT={
+ fishing:'Seven anglers who eat what they catch, at Chef Piers’s back table in Saltmere.',
+ woodcutting:'Loggers from the woods above Cold Edge. Foreman Dunmore keeps all their names in a book.',
+ mining:'The Withy Green night shift. They have their breakfast at six in the evening.',
+ thieving:'Ask about them in Mossbarrow and you’ll be told it’s a card game.',
+ farming:'They run the Mossbarrow show every August. The marrow class usually ends in an argument.',
+ cooking:'Cooks from five towns, who write to Mabel on Sundays about what’s left over.',
+ smithing:'Four smiths in Cold Edge with one good anvil. They take turns.',
+ crafting:'They sit in Hettie’s front room on Thursdays and unpick things.',
+ magic:'They read aloud to each other in the archive at Saltmere. There’s a bucket of sand by the door.',
+ research:'A room at Highstairs with nine desks and a very loud clock.',
+ melee:'The soldiers who hold the pass above Cold Edge. It has snowed on every one of their parades.',
+ defence:'For people who’ve been hit a lot and are still here. They have their own chairs at Smeltham, with cushions.',
+ ranged:'Four archers in the trees outside Mossbarrow. They leave each other notes.',
+ hunting:'Trackers who report to Sergeant Orrin. He files the reports by animal and then by weight.',
+ exploration:'They’re drawing one map of everywhere. It covers a wall at Highstairs and has started on the ceiling.',
+ herbalism:'Mother Alder, her two neighbours and about three hundred jars, on the dry side of Mucklefen.',
+ enchanting:'The Last Herald keeps forty lamps lit at the Hollow Crown and has to do the oil every morning.',
+ carpentry:'Boat joiners at Mucklefen. They check each other’s corners with a square.',
+ sailing:'For captains who’ve come home every time. Ilsa looks you up in the harbour book first.',
+ beastmastery:'Peg, Granny Bramble and whatever they’re looking after this month. Bring an old towel.',
+ athletics:'They run from Cold Edge to the top of the pass before breakfast. Marro shouts the whole way.'
+};
 const id=(sk,tier)=>'guild_'+sk+'_'+tier;
 for(const[sk,G]of Object.entries(D.MASTERY_GUILDS)){
- if(!D.SK[sk])continue;G.skill=sk;G.init=id(sk,'welcome');G.specialist=id(sk,'specialist');
+ if(!D.SK[sk])continue;G.skill=sk;G.about=ABOUT[sk]||'';G.init=id(sk,'welcome');G.specialist=id(sk,'specialist');
  for(const[tier,objs]of [['welcome',G.trial],['specialist',G.advanced]]){
  const q={id:id(sk,tier),town:G.town,name:tier==='welcome'?'An invitation to '+G.name:G.pursuit,giver:G.master,adv:1,req:tier==='specialist'?G.init:null,guild:sk,guildTier:tier,main:false,
- blurb:tier==='welcome'?`Finish this to join ${G.name}.`:`The second quest from ${G.name}.`,say:tier==='welcome'?G.offer:TALK[sk][1],
+ blurb:tier==='welcome'?G.about:`The second quest from ${G.name}.`,say:tier==='welcome'?G.offer:TALK[sk][1],
  thanks:TALK[sk][tier==='welcome'?0:2],
  obj:objs,reward:{guild:sk,guildTier:tier},rtype:'guild'};D.QUESTS.push(q);D.QM[q.id]=q;
  }
@@ -83,6 +108,20 @@ Q.guildNeeds=needs;
 Q.questUnlocked=q=>q?.guild?invitedTo(q.guild)&&unlocked0(q):unlocked0(q);
 Q.questBlockers=q=>q.guild?[...needs(q.guild).filter(k=>Q.lvl(k)<99).map(k=>`${D.SK[k].name} level 99 (you: ${Q.lvl(k)})`),...blockers0(q)]:blockers0(q);
 Q.questHidden=q=>!!(q.guild&&!invitedTo(q.guild)&&!S().q[q.id])||!!hidden0?.(q);
+/* everything a hero has ever done towards a joining task, from the records the save already keeps: the field guide's
+   counts, kills by weapon style, near-level kills, finished studies. Nothing new is saved. */
+const MASTKIND={catch:'fish',chop:'wood',mine:'mine',thieve:'thieve',harvest:'crop',sail:'sail',lap:'course',trapspring:'capture',brew:'brew'};
+const priorOf=(st,o)=>{const M=st?.mast||{},n=v=>Math.max(0,Math.floor(+v||0));
+ if(o.ev==='did')return n(M[o.key]);
+ if(o.ev==='guildfight'){const[style]=o.key.split(':'),W=st?.styleWins?.[style]||{};return D.GUILD_COURT.reduce((t,m)=>t+n(W[m]),0);}
+ if(o.ev==='fairkill')return n(st?.fairKills?.n);
+ if(o.ev==='kill')return n(st?.beast?.kills?.[o.key]);
+ if(o.ev==='study')return n(st?.depth?.best?.['study:'+o.key]?.done);
+ const made=()=>Object.values(D.RECIPES).filter(r=>r.ev===o.ev&&r.out[o.key]).reduce((t,r)=>t+n(n(M['recipe:'+r.id])*(r.burn?.7:1)),0);/* the guide counts a burnt supper too: up to 30% of them */
+ if(['cook','smith','craft','carve'].includes(o.ev))return made();
+ if(o.ev==='brew')return n(M['brew:'+o.key])+made();
+ return MASTKIND[o.ev]?n(M[MASTKIND[o.ev]+':'+o.key]):0;};
+Q.guildPrior=(q,i,st=S())=>q?.guildTier==='welcome'&&q.obj[i]?Math.min(q.obj[i].n,priorOf(st,q.obj[i])):0;
 const obj0=Q.objProg;
 /* things a guild asks you to have, read from the save while the quest is open */
 const SET_GEMS=['sapphire','emerald','ruby','diamond'];
@@ -92,15 +131,19 @@ const PROOF={
  bondfull:()=>Object.keys(S().pets?.owned||{}).some(id=>Q.petLevel&&Q.petLevel(id)>=10)
 };
 Q.guildProof=PROOF;
-Q.objProg=(q,st,i)=>{const o=q.obj[i];if(o.ev==='gproof')return st&&PROOF[o.key]?.()?1:0;if(o.ev==='guildproof')return !st?0:o.key==='enchant'?Math.min(o.n,Math.max(0,...Object.entries(S().enchants||{}).filter(([item])=>Q.have(item)>0||Object.values(S().equip||{}).includes(item)).map(([,rank])=>rank))):o.key==='boat'?(['boat_skiff','boat_cog','boat_sloop','boat_caravel','boat_galleon'].some(k=>Q.have(k)>0)?1:0):0;return obj0(q,st,i);};
+Q.objProg=(q,st,i)=>{const o=q.obj[i];if(!st&&q.guildTier==='welcome')return Q.guildPrior(q,i);if(o.ev==='gproof')return st&&PROOF[o.key]?.()?1:0;if(o.ev==='guildproof')return !st?0:o.key==='enchant'?Math.min(o.n,Math.max(0,...Object.entries(S().enchants||{}).filter(([item])=>Q.have(item)>0||Object.values(S().equip||{}).includes(item)).map(([,rank])=>rank))):o.key==='boat'?(['boat_skiff','boat_cog','boat_sloop','boat_caravel','boat_galleon'].some(k=>Q.have(k)>0)?1:0):0;return obj0(q,st,i);};
 Q.guildState=sk=>{const g=D.MASTERY_GUILDS[sk],r=D.GUILD_RETIRED[sk];if(!g)return r&&S().q[r.quest]?.s==='done'?'specialist':'unknown';return S().q[g.specialist]?.s==='done'?'specialist':S().q[g.init]?.s==='done'?'member':invitedTo(sk)?'invited':'locked';};
 Q.guildTitle=sk=>(D.MASTERY_GUILDS[sk]||D.GUILD_RETIRED[sk]||{}).title||'';
 const start0=Q.startQuest,claim0=Q.claimQuest;
 /* a quest taken on the rewritten tasks is marked, so an older one can be told apart (g: 2) */
-Q.startQuest=qid=>{if(D.QM[qid]?.guild&&(Q.forecasting||Q.sim?.on))return false;const r=start0(qid);if(D.QM[qid]?.guild&&S().q[qid]&&!S().q[qid].g)S().q[qid].g=2;return r;};
+const credit=(st,qid,x)=>{const q=D.QM[qid];if(q?.guildTier!=='welcome'||x?.s!=='active')return false;x.p=q.obj.map((o,i)=>Math.max(+x.p?.[i]||0,Q.guildPrior(q,i,st)));return q.obj.every((o,i)=>x.p[i]>=o.n);};
+Q.startQuest=qid=>{if(D.QM[qid]?.guild&&(Q.forecasting||Q.sim?.on))return false;const fresh=!S().q[qid],r=start0(qid),x=S().q[qid];if(D.QM[qid]?.guild&&x&&!x.g)x.g=2;
+ if(fresh&&x&&credit(S(),qid,x)){x.s='ready';Q.log?.(`Quest ready: ${D.QM[qid].name}.`,'quest');Q.emit('quests');}return r;};
 /* a guild quest begun on the old tasks: one that was ready keeps its claim; one still open starts again on the new
    tasks, since its counts were for other work (21 Dec 2026) */
-(Q.saveChecks=Q.saveChecks||[]).push(st=>{for(const[qid,x]of Object.entries(st?.q||{})){const q=D.QM[qid];if(!q?.guild||!x||x.g)continue;if(x.s==='active'){x.p=q.obj.map(()=>0);x.g=2;}}});
+(Q.saveChecks=Q.saveChecks||[]).push(st=>{for(const[qid,x]of Object.entries(st?.q||{})){const q=D.QM[qid];if(!q?.guild||!x||x.g)continue;if(x.s==='active'){x.p=q.obj.map(()=>0);x.g=2;}}
+ /* a joining quest taken before everything counted gets its earlier work (24 Dec 2026) */
+ for(const[qid,x]of Object.entries(st?.q||{}))if(x&&credit(st,qid,x))x.s='ready';});
 Q.claimQuest=(qid,...args)=>{
  if(!D.QM[qid]?.guild)return claim0(qid,...args);
  if(Q.forecasting||Q.sim?.on)return false;
@@ -147,8 +190,8 @@ UI.V.mastery=()=>{
  const rows=keys.map(k=>{const g=D.MASTERY_GUILDS[k],s=Q.guildState(k);return `<button class="guild-row ${k===sk?'on':''}" data-do="guildselect" data-a="${k}" aria-pressed="${k===sk}">${Q.artImage('skill',k,32,'',D.SK[k].name)}<span><b>${esc(g.name)}</b><small>${esc(skName(k))} guild</small></span><small>${labels[s]}</small></button>`;}).join('');
  const next=state==='specialist'?`<button class="btn primary" data-do="guildwear" data-a="${sk}">${S().title==='guild:'+sk?'Title worn':'Wear “'+esc(G.title)+'”'}</button>`:eligible&&status!=='locked'?`<button class="btn primary" data-do="guildquest" data-a="${q.id}">${{new:member?'Read the second quest':'Read the invitation',active:'Continue the challenge',ready:'Return to '+esc(G.master),done:'Read your story'}[status]}</button>`:eligible?`<button class="btn" data-do="go" data-a="map">Open the map</button>`:'';
  const req=state==='locked'?`<p class="guild-gate">Guild admission: ${needs(sk).map(k=>`<b>${esc(D.SK[k].name)} 99</b> (you: ${Q.lvl(k)})`).join('; ')}</p>`:status==='locked'?`<div class="guild-gate">${Q.questBlockers(q).map(b=>`<p>${esc(b)}</p>`).join('')}</div>`:'';
- const objectives=state==='locked'?'':state==='specialist'?`<div class="guild-seal">${Q.artImage('skill',sk,64,'',D.SK[sk].name)}<div><span class="k">Guild seal earned</span><h3>${esc(G.title)}</h3><p>${esc(G.master)} gave you this for finishing both quests.</p></div></div>`:`<div class="guild-objectives"><span class="k">${member?'Your second guild quest': 'Your first guild quest'}</span><h3>${esc(q.name)}</h3>${q.obj.map((o,i)=>`<div class="obj"><span>${esc(o.label)}</span><span class="mono" ${S().q[q.id]?`data-b="qtxt:${q.id}:${i}"`:''}>${Q.objProg(q,S().q[q.id],i)} / ${o.n}</span><span class="bar"><i ${S().q[q.id]?`data-b="qbar:${q.id}:${i}"`:''}></i></span></div>`).join('')}<p class="sm dim">${member?'Finish it for a title and the guild’s seal.':'Join first, then take on “'+esc(G.pursuit)+'”.'}</p></div>`;
- return head+`<div class="guild-layout"><nav class="panel guild-list" aria-label="Skill mastery guilds">${rows}</nav><section class="panel guild-detail"><div class="journal-kicker"><span class="k" data-tip="text:Reach level 99, then finish the guild’s two quests. They are optional.">${esc(skName(sk))} guild, ${esc(D.TOWN[G.town].name)}</span><span class="state">${labels[state]}</span></div><h2>${esc(G.name)}</h2><div class="journal-giver">${Q.folkPortrait(G.master,96)}<div><b>${esc(G.master)}</b><small>Guildmaster</small></div></div><div class="guild-reading">${state==='locked'?'':`<blockquote class="quest-voice">“${esc(G.offer)}”</blockquote>`}${req}${objectives}</div><div class="guild-actions">${next}</div></section></div>`;
+ const objectives=state==='locked'?'':state==='specialist'?`<div class="guild-seal">${Q.artImage('skill',sk,64,'',D.SK[sk].name)}<div><span class="k">Guild seal earned</span><h3>${esc(G.title)}</h3><p>${esc(G.master)} gave you this for finishing both quests.</p></div></div>`:`<div class="guild-objectives"><span class="k">${member?'Your second guild quest': 'Your first guild quest'}</span><h3>${esc(q.name)}</h3>${q.obj.map((o,i)=>`<div class="obj"><span>${esc(o.label)}</span><span class="mono" ${S().q[q.id]?`data-b="qtxt:${q.id}:${i}"`:''}>${Q.objProg(q,S().q[q.id],i)} / ${o.n}</span><span class="bar"><i ${S().q[q.id]?`data-b="qbar:${q.id}:${i}"`:`style="width:${Math.min(100,Q.objProg(q,null,i)/o.n*100)}%"`}></i></span></div>`).join('')}<p class="sm dim">${member?'This one counts from when you take it on. It earns a title and the guild’s seal.':'Everything you’ve already done counts. Then there’s “'+esc(G.pursuit)+'”.'}</p></div>`;
+ return head+`<div class="guild-layout"><nav class="panel guild-list" aria-label="Skill mastery guilds">${rows}</nav><section class="panel guild-detail"><div class="journal-kicker"><span class="k" data-tip="text:Reach level 99, then finish the guild’s two quests. They are optional.">${esc(skName(sk))} guild, ${esc(D.TOWN[G.town].name)}</span><span class="state">${labels[state]}</span></div><h2>${esc(G.name)}</h2><p class="guild-about">${esc(G.about)}</p><div class="journal-giver">${Q.folkPortrait(G.master,96)}<div><b>${esc(G.master)}</b><small>Guildmaster</small></div></div><div class="guild-reading">${state==='locked'?'':`<blockquote class="quest-voice">“${esc(G.offer)}”</blockquote>`}${req}${objectives}</div><div class="guild-actions">${next}</div></section></div>`;
 };
 /* Direct objective routes retain the guild's journal page without starting work or spending supplies. */
 const continue0=UI.DO.questcontinue,page0=Q.objPage;
