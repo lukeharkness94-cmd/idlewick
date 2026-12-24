@@ -35,6 +35,14 @@ for (const q of D.QUESTS) { const t = Q.questVoice(q);
 /* Rook says his name on the first warrant and asks like anybody else */
 Q.S = Q.newState('Sam');
 for (const w of D.WARRANTS) { const t = Q.warrantLine(w); if (!t.startsWith('I’m Rook.')) bad.push(w.id + ': Rook does not say who he is'); if (!t.includes(String(w.n))) bad.push(w.id + ': no count'); }
+/* a card says it once (owner, 24 Dec 2026: "why is the quest text copied twice in this quest?"): the hello made the speech
+   differ from the plain text under it, so both were shown */
+const A = Q.pixelArt; for (const k of ['url', 'fineUrl', 'districtFor', 'districtSide', 'sceneTop']) if (A[k]) A[k] = () => 'data:,'; /* only the words matter here */
+let cards = 0; const UI = Q.ui, plain = h => h.replace(/<[^>]+>/g, ' ').replace(/&#39;|&rsquo;/g, '’').replace(/&amp;/g, '&').replace(/[“”"]/g, '').replace(/\s+/g, ' ');
+for (const known of [false, true]) for (const q of D.QUESTS) { Q.S = Q.newState('Sam'); Q.S.q = { [q.id]: { s: 'active', p: q.obj.map(() => 0) } };
+  const other = known && D.QUESTS.find(o => o !== q && o.giver === q.giver); if (other) Q.S.q[other.id] = { s: 'done', p: [] };
+  UI.questTab = 'current'; UI.tab.questSelected = q.id; const html = UI.V.quests(), at = html.indexOf(`id="quest-story-${q.id}"`); if (at < 0) { bad.push(q.id + ': no card'); continue; }
+  cards++; const text = plain(html.slice(at)), twice = plain(Q.questVoice(q)).match(/[^.!?]+[.!?]+/g).map(x => x.trim()).find(x => x.length > 25 && text.split(x).length > 2); if (twice) bad.push(`${q.id}: the card says "${twice}" twice`); }
 assert.deepEqual(bad, []);
-console.log(`PASS ${givers.length} people introduce themselves once, and ${D.QUESTS.length} quests and ${D.WARRANTS.length} warrants talk to you and ask for something.`);
+console.log(`PASS ${givers.length} people introduce themselves once, and ${D.QUESTS.length} quests and ${D.WARRANTS.length} warrants talk to you and ask for something; ${cards} cards say it once.`);
 process.exit(0);

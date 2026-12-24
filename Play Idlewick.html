@@ -5131,7 +5131,8 @@ html.short .hs-town-card .pxscene{height:132px!important}
  .shop-stock .tool-families .btn{width:100%!important;min-height:36px;display:grid;text-align:left;gap:5px;padding:2px 5px!important;grid-template-columns:24px minmax(0,1fr) 20px}
  .shop-stock .tool-families .route-art{width:24px!important;height:24px!important}
  #view:has(>.shop-upgrade-header)>.visual-shop>.shop-task{height:min(100%,580px)!important;align-self:start!important}
- #view:has(>.shop-upgrade-header) .shop-detail-actions{height:auto;min-height:112px;grid-template-rows:44px minmax(48px,auto);gap:8px}
+ #view:has(>.shop-upgrade-header) .shop-detail-actions{height:112px;grid-template-rows:44px 48px;gap:8px}
+ #view:has(>.shop-upgrade-header) .shop-detail-actions:has(.shop-action>.btn){height:auto;min-height:112px;grid-template-rows:44px minmax(48px,auto)}
  #view>.visual-shop>.shop-stock{align-self:start;max-height:100%;overflow:hidden}
  #view>.visual-shop>.shop-stock>.illustrated-choices{flex:0 1 auto}
  #view>.activity-workspace.task-panel .workspace-options>.activity-choices{flex:0 1 auto;max-height:100%;align-self:stretch;width:100%}
@@ -29847,8 +29848,8 @@ Object.entries({
 D.BOSS_VOICES = {
   grubnash: ['Elder Peg', 'Listen to that, pet. That’s nobody shouting. I’d forgotten we had sheep.', 'Orrin’s hung the war-horn over the inn door with a card under it. The card says do not blow. It’s been blown nine times.'],
   oldtusk: ['Granny Bramble', 'They’ve gone straight back out to plant, dear. I’m doing pumpkins. Mrs Cobb says it’s too late for pumpkins, so I’m doing two rows.', 'There’s a sack of turnips on your step, dear. It’s from the farmers. They’re the ones he sat on, but they’re fine if you peel them.'],
-  barnacle: ['Harbourmaster Ilsa', 'Logged at noon: every bell in the bay, six minutes without a break. I normally stop them after one.', 'Forty-one boats out this morning and forty-one back. It’s so loud down here that I’ve had to do the book in the cupboard.'],
-  frostmaw: ['Captain Hrod', 'Clear, light wind. The first cart is through the pass. The drivers have painted your name on the side of it. I have asked them to stop at the one side.', 'I have sent you a mug. It is dwarf-made. If you find it heavy, that is correct.'],
+  barnacle: ['Harbourmaster Ilsa', 'They rang every bell in the bay at noon, for six minutes without a break. I normally stop them after one.', 'Forty-one boats went out this morning and all forty-one came back. It’s so loud down here that I’ve had to do the book in the cupboard.'],
+  frostmaw: ['Captain Hrod', 'The first cart has come through the pass, and the drivers have painted your name on the side of it. I have asked them not to do both sides.', 'I have sent you a mug. It is dwarf-made. If you find it heavy, that is correct.'],
   morwenna: ['Nan Poole', 'They’re all quiet, love. I did my round and nobody wanted anything. I didn’t know what to do with myself, so I washed the lamps.', 'I put some marsh-lilies in round her hut. Morwenna’s. They’ve come up already, she’d have been cross about that.'],
   pyrrhax: ['Warden Ignis', 'We can put banners up again. He’d burned the lot, so I’m sewing, and I can’t sew. I’ve asked for more thimbles.', 'The new banners came. One of them’s got you on it, on a horse. Do you ride? I said I wasn’t sure.'],
   zephyrion: ['Abbot Tull', 'The bridges are holding. Who do you think went over first? It was the cook. Isn’t that good?', 'They’ve named the new bridge after you. There are three ways of spelling you, it turns out. Which one do you like?'],
@@ -72679,7 +72680,7 @@ const CLOSERS = {
   sm_fleet: { obj: [O('deliver', 'bar_iron', 10, 'Bring 10 iron bars for the fittings'), R('saltmere', 1)],
     blurb: 'I need ten iron bars for the fishing fleet, and I need one of the harbour buildings put right, any one you like. I can’t afford to pay you what that’s worth. But my crew are good carpenters, so if you do this for me, they’ll finish the next building on the harbour for nothing.',
     thanks: 'The fittings are on, and the boats are watertight. And I said we’d owe you one, so my crew’s finished the next building on the harbour list. There’s nothing to pay. I’ve named the first boat Enough Iron.' },
-  ip_longnight: { obj: [O('deliver', 'swordfish', 10, 'Stock the watch with 10 cooked swordfish'), H('Captain Hrod')], host: { item: 'lobster', n: 2, lines: ['Captain Hrod checks the door and both windows, then sits down. He eats two lobsters and folds his napkin.', '“Thirty winters I have stood the long night. It is snowing, I am told. I would not know, I have my back to it. This is a very good chair.”', 'When he has gone there is a watch-lamp on your mantel. It has been polished.'] },
+  ip_longnight: { obj: [O('deliver', 'swordfish', 10, 'Stock the watch with 10 cooked swordfish'), H('Captain Hrod')], host: { item: 'lobster', n: 2, lines: ['Captain Hrod checks the door and both windows, then sits down. He eats two lobsters and folds his napkin.', '“I have stood outside on this night for thirty winters. They tell me it is snowing again. I would not know, because I have my back to it, and this is a very good chair. Thank you.”', 'When he has gone there is a watch-lamp on your mantel. It has been polished.'] },
     blurb: 'The long night starts on Thursday and nobody will be going anywhere, so I need ten cooked swordfish in the store. There is something else. My cook has told me to take one evening off, and I do not know where to go. Might I come to you? I am fond of lobster. Two would be plenty.',
     thanks: 'We had a quiet night. The men ate well, and I even slept, which I had not planned. Thank you for having me. Please keep the lamp. It was my grandfather’s, and I would like it to be in somebody’s house.' },
   gf_wraithlight: { obj: [O('cook', 'monkfish', 15, 'Cook 15 monkfish for the road'), O('deliver', 'monkfish', 10, 'Carry 10 cooked monkfish to Mother Alder'), R('gloomfen', 1)],

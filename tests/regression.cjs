@@ -591,7 +591,7 @@ test('The Silent Bells: a six-chapter midgame story whose decision and earlier c
  assert.ok(ch[0].adv===18&&ch[5].adv<=30,'spans Hero 18-28');assert.ok(ch.every((x,i)=>!i||x.req===ch[i-1].id),'chained');
  const finish=id=>{S.q[id]={s:'ready',p:D.QM[id].obj.map(o=>o.n)};};
  /* earlier choices echo */
- S.disc.lost_traveller={choice:'share'};assert.match(D.QM.bl_road.blurb,/fed my niece/);assert.equal(D.QM.bl_road.reward.coins,1200);
+ S.disc.lost_traveller={choice:'share'};assert.match(D.QM.bl_road.blurb,/gave my niece something to eat/);assert.equal(D.QM.bl_road.reward.coins,1200);
  S.disc.goblin_satchel={choice:'buckle'};assert.match(D.QM.bl_orrin.blurb,/buckle/);
  /* the ledger decision */
  for(const id of ['bl_silence','bl_road']){finish(id);q.claimQuest(id);}
