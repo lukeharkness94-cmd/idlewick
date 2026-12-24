@@ -24,19 +24,6 @@ const { chromium } = require('playwright');
       const Q = DQ, S = Q.S, D = Q.data, U = Q.ui;
       const key = 'dashboard-quest-save-v2';
       const day = Date.now();
-      const offers = Q.dailyOffers(day);
-      /* one gathering, one making and one fighting errand a day, from what the hero can do (13 Dec 2026) */
-      const kinds = offers.map(e => e.kind);
-      const allOpen = Array.from({ length: 40 }, (_, d) => Q.dailyPick(d, () => true).map(e => e.kind).join(','));
-      const varied = new Set(Array.from({ length: 40 }, (_, d) => Q.dailyPick(d, () => true).map(e => e.id).join(','))).size;
-      const page0 = (U.boardTab = 'today', Q.go('noticeboard'), U.render(true), document.querySelector('.notice-board .daily-list')?.textContent || '');
-      const coins = S.coins;
-      const offer = offers[0];
-      Q.qev(offer.event, offer.task, offer.target);
-      Q.qev(offer.event, offer.task, offer.target);
-      const earned = S.coins - coins;
-      const nextOffers = Q.dailyOffers(day + 86400000);
-      const balances = S.coins;
       Q.give('log_normal', 8);
       Q.give('log_oak', 12);
       const before = Q.sceneUrl('willowbrook');
@@ -93,18 +80,10 @@ const { chromium } = require('playwright');
       const importedCoins = Q.S.coins;
       U.shopCategory = 'equipment';
       Q.go('shop');
-      return { kinds, allOpen, varied, page0, earned, reward: offer.reward, fresh: nextOffers.every(o => !o.paid), balances, coins,
+      return { 
         bundlePay, contributed, duplicate, restored, savedRestoration: state.projects.well, proceeds, exact, oneShort, capacity, deltas, protectedLogs,
         protectedWeapon, protectedQuest, backup, recovered, imported, importedCoins };
     });
-    assert.equal(new Set(checks.kinds).size, checks.kinds.length, 'never two errands of one kind: ' + checks.kinds);
-    assert.deepEqual(checks.kinds, ['gather', 'make'], 'a fresh hero: a gathering and a making errand, fighting after the first win');
-    assert.match(checks.page0, /Win your first fight/, 'the locked fighting slot says what opens it');
-    assert.ok(checks.allOpen.every(k => k === 'gather,make,fight'), 'with everything open, one of each kind every day');
-    assert.ok(checks.varied >= 8, 'the errands turn over from day to day: ' + checks.varied);
-    assert.equal(checks.earned, checks.reward);
-    assert.equal(checks.balances, checks.coins + checks.reward);
-    assert.ok(checks.fresh);
     assert.equal(checks.contributed, 20);
     assert.equal(checks.bundlePay, 1);
     assert.equal(checks.duplicate, 0);

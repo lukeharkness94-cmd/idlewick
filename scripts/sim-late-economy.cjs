@@ -163,7 +163,7 @@ const spend = () => { for (let i = 0; i < 400; i++) { const L = wants().filter(w
   };
 /* when no new study is open yet, the free slots copy field notes, the one study that repeats */
 const notes = () => { if (!open('research')) return; for (let k = 0; k < 3 && S().research.active.length < Q.researchSlots(); k++) { const t = D.TECH.field_notes, c0 = S().coins; if (!t || Q.techReason(t) || buyIn(t.cost) > S().coins * .05) return; for (const [id, n] of Object.entries(t.cost)) if (id !== 'coins' && Q.have(id) < n) { S().coins -= (n - Q.have(id)) * price(id); Q.give(id, n - Q.have(id)); } if (!Q.startResearch(t.id)) return; note(out, 'studies', c0 - S().coins); } };
-const errands = () => {}; /* a day's three errands are three to six minutes of a hero's earnings (docs/economy-evidence.md): left out */
+const errands = () => {}; /* the Notice board's orders pay about a fifth over the goods' price for work done by hand (scripts/sim-orders.cjs): left out */
 const questDone = new Set(); const quests = () => { const h = Q.advLvl(); for (const q of D.QUESTS) if (!questDone.has(q.id) && q.adv <= h && (!q.town || reached(q.town)) && q.reward && q.reward.coins && !/^gq_|guild/.test(q.id) && !(q.guild)) { questDone.add(q.id); S().coins += q.reward.coins; note(inn, 'quests', q.reward.coins); } };
 const rent = () => { for (const t of Q.housesOwned()) note(inn, 'rent', Q.houseCollect(t)); };
 const farm = () => { if (!open('farming')) return; S().farm.plots.forEach((p, i) => { if (Q.plotRipe(p)) Q.harvest(i, {}); }); const c = D.CROPS.filter(c => c.lvl <= Q.lvl('farming') && shopHas('seed_' + c.id)).sort((a, b) => b.lvl - a.lvl)[0]; if (!c) return;

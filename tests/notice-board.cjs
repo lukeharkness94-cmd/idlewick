@@ -1,10 +1,8 @@
 /* node tests/notice-board.cjs: the Notice board (owner, 21 Dec 2026, polish sweep decision 25: "Quests → Notice board",
-   "Board picks, pages show progress", "Today · Orders · Wanted · Challenges", "Build it as shown", "One quiet progress
+   "Board picks, pages show progress", "Build it as shown", "One quiet progress
    line", "Yes, dot when ready"; js/notice_board.js). Needs the preview server (IDLEWICK_URL).
-   1 Quests has a Notice board tab with four jobs tabs, Today holding the three daily errands; Quests has no errands toggle;
-   2 Orders: one card per skill with an order (face, what, bar, pay, one button); a ready one says so on its tab and
-     lights the Quests menu's dot; Deliver pays from the board;
-   3 a skill page keeps one quiet line for its order (no Deliver, no Swap), which opens the board on that card;
+   1 Quests has a Notice board tab with three jobs tabs (owner, 24 Dec 2026: the daily errands folded into Orders);
+   2, 3 Orders is tests/orders.cjs;
    4 Where to fight keeps one line for Rook's warrant (no Take, Hand in or Drop); the Wanted tab holds the warrant,
      the style bounties and the champions; the style's Bounties tab keeps a line;
    5 a challenge's button selects the fight and starts nothing;
@@ -31,26 +29,9 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     await p.evaluate(() => { DQ.go('quests'); DQ.ui.render(true); });
     const q = await p.evaluate(() => ({ tab: !!document.querySelector('#pagebar [data-a="noticeboard"], #pagebar [data-b="noticeboard"]') || [...document.querySelectorAll('#pagebar button')].some(x => /Notice board/.test(x.textContent)), toggle: !!document.querySelector('[data-do="dailyerrands"]') }));
     assert.ok(q.tab, 'Quests has a Notice board tab'); assert.equal(q.toggle, false, 'Quests has no errands toggle');
-    await open('today');
-    const t = await p.evaluate(() => ({ tabs: [...document.querySelectorAll('.nb-cats [data-do="boardtab"]')].map(x => x.dataset.a), cards: document.querySelectorAll('.notice-board .errand-row').length }));
-    assert.deepEqual(t.tabs, ['today', 'orders', 'wanted', 'challenges']); assert.equal(t.cards, 3, 'Today holds the three errands');
-
-    /* 2 */
-    const o = await p.evaluate(() => { const D = DQ.data, S = DQ.S; DQ.give('log_oak', 1); DQ.give('raw_trout', 1); delete DQ.depthState().comm.woodcutting; DQ.depthOrder('woodcutting'); const ord = DQ.depthOrderInfo('woodcutting'); if (ord && ord.o.item) DQ.give(ord.o.item, ord.o.n);
-      const dot0 = DQ.nowCount(['quests', 'noticeboard', 'people']); DQ.ui.boardTab = 'orders'; DQ.go('noticeboard'); DQ.ui.render(true);
-      const card = document.querySelector('.nb-order[data-sk="woodcutting"]'), tab = document.querySelector('.nb-cats [data-a="orders"]');
-      return { ord: !!ord && !!ord.o.item, face: !!card?.querySelector('.nb-face img'), btn: card?.querySelector('[data-do="depthdeliver"]:not([disabled])') ? 1 : 0, ready: card?.classList.contains('ready'), tab: /ready/.test(tab?.textContent || ''), dot0, coins: S.coins }; });
-    assert.ok(o.ord && o.face && o.btn && o.ready && o.tab, 'a ready order card: ' + JSON.stringify(o)); assert.ok(o.dot0 >= 1, 'a ready order lights the Quests menu dot');
-    await p.locator('.nb-order[data-sk="woodcutting"] [data-do="depthdeliver"]').click();
-    const paid = await p.evaluate(c => DQ.S.coins > c, o.coins); assert.ok(paid, 'Deliver pays from the board');
-
-    /* 3 */
-    const pg = await p.evaluate(() => { DQ.depthState().comm.fishing = null; delete DQ.depthState().comm.fishing; DQ.depthOrder('fishing'); DQ.go('fishing'); DQ.ui.render(true);
-      return { line: !!document.querySelector('#view .dp-order-line [data-do="noticeopen"][data-b="fishing"]'), deliver: !!document.querySelector('#view [data-do="depthdeliver"],#view [data-do="depthneworder"]') }; });
-    assert.ok(pg.line, 'the fishing page keeps a line to its order'); assert.equal(pg.deliver, false, 'no Deliver or Swap on the skill page');
-    await p.locator('#view .dp-order-line [data-do="noticeopen"]').click();
-    const went = await p.evaluate(() => ({ view: DQ.ui.view, tab: DQ.ui.boardTab, card: !!document.querySelector('#view .nb-order[data-sk="fishing"]') }));
-    assert.deepEqual(went, { view: 'noticeboard', tab: 'orders', card: true }, 'the line opens its card on the board');
+    await open('orders');
+    const t = await p.evaluate(() => ({ tabs: [...document.querySelectorAll('.nb-cats [data-do="boardtab"]')].map(x => x.dataset.a), cards: document.querySelectorAll('.notice-board .order-note').length }));
+    assert.deepEqual(t.tabs, ['orders', 'wanted', 'challenges']); assert.equal(t.cards, 3, 'Orders holds three notes');
 
     /* 4 */
     const w = await p.evaluate(() => { DQ.go('combat'); DQ.ui.render(true);
@@ -78,12 +59,12 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); }); await p.waitForSelector('.hearth-spot[data-spot="board"]');
     await p.click('.hearth-spot[data-spot="board"]'); assert.equal(await p.evaluate(() => DQ.ui.view), 'noticeboard', 'the hearth board opens the Notice board');
     await p.setViewportSize({ width: 1440, height: 900 });
-    for (const tab of ['today', 'orders', 'wanted', 'challenges']) { await open(tab); await p.waitForTimeout(150);
+    for (const tab of ['orders', 'wanted', 'challenges']) { await open(tab); await p.waitForTimeout(150);
       const fit = await p.evaluate(() => ({ nav: [...document.querySelectorAll('.nb-cats button')].every(e => { const r = e.getBoundingClientRect(); return r.bottom <= innerHeight && r.right <= innerWidth; }),
         doc: document.documentElement.scrollHeight <= innerHeight + 1, wide: [...document.querySelectorAll('.nb-main button')].every(e => e.getBoundingClientRect().right <= innerWidth) }));
       assert.ok(fit.nav && fit.doc && fit.wide, tab + ' fits 1440 x 900: ' + JSON.stringify(fit));
       if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/notice-board-${tab}-1440.png` }); }
     assert.deepEqual(errors, []);
-    console.log('PASS notice board: four tabs; orders, warrant and bounties handled on the board; pages keep one line that opens it; the menu dot; challenges select without starting; the hearth board; fits 1440 x 900');
+    console.log('PASS notice board: three tabs; warrant and bounties handled on the board; pages keep one line that opens it; the menu dot; challenges select without starting; the hearth board; fits 1440 x 900');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

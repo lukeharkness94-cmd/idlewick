@@ -7,7 +7,7 @@ const RECOVERY_KEY = SAVE_KEY + '-previous';
    system). The first time a save of another revision is opened, its untouched text is kept under UPDATE_KEY before
    anything is converted; the rolling backups (js/polish.js) never push it out. A save from before revisions has none. */
 const UPDATE_KEY = 'dashboard-quest-before-update', UPDATE_KEEP = 2;
-DQ.SAVE_REV = 4; /* 2: ten towns and people renamed (owner, 23 Dec 2026); 3: town improvements strengthen a speciality (24 Dec); 4: Exploration's walks fill in a map (24 Dec) */
+DQ.SAVE_REV = 5; /* 2: ten towns and people renamed (owner, 23 Dec 2026); 3: town improvements strengthen a speciality (24 Dec); 4: Exploration's walks fill in a map (24 Dec); 5: daily errands and a skill's own orders become three notes on the board (24 Dec) */
 /* words a save keeps from the game (an order's giver, the bell, the journal) take the new names; nothing a player typed */
 DQ.OLD_NAMES = [['Ironpeak Hold', 'Cold Edge'], ['Emberfall Citadel', 'Smeltham'], ['Ironpeak', 'Cold Edge'], ['Emberfall', 'Smeltham'], ['Gloomfen', 'Mucklefen'], ['Skyreach', 'Highstairs'], ['Willowbrook', 'Withy Green'],
   ['Magmasmith Kael', 'Dob the smith'], ['Abbot Seren', 'Abbot Tull'], ['Gravewarden Lysa', 'Nan Poole'], ['Quartermaster Vess', 'Quartermaster Bax'], ['Wren', 'Peg'], ['Kael', 'Dob'], ['Seren', 'Tull'], ['Lysa', 'Nan'], ['Vess', 'Bax']]
@@ -127,14 +127,6 @@ function candidateState(o) {
     }
   }
   const result = merge(base, o);
-  const daily = result.dailyErrands;
-  /* one errand of each kind (js/daily.js D.DAILY_ERRANDS); a day from before that rule is dropped and drawn again */
-  const errandOf = row => record(row) && (D.DAILY_ERRANDS || []).find(e => e.id === row.id);
-  if (daily && (!Number.isSafeInteger(daily.day) || daily.day < 0 || !Array.isArray(daily.rows) || daily.rows.length > 3 ||
-    new Set(daily.rows.map(row => errandOf(row)?.kind)).size !== daily.rows.length ||
-    daily.rows.some(row => !errandOf(row) || !Number.isSafeInteger(row.have) || row.have < 0 || row.have > (row.n || errandOf(row).target) ||
-      (row.n !== undefined && !(Number.isSafeInteger(row.n) && row.n > 0 && row.n <= errandOf(row).top)) || (row.pay !== undefined && !(Number.isSafeInteger(row.pay) && row.pay > 0 && row.pay <= errandOf(row).reward * 400)) ||
-      typeof row.paid !== 'boolean'))) delete result.dailyErrands;
   if (!Object.prototype.hasOwnProperty.call(o.xp,'research') && DQ.researchXp) {
     result.xp.research = Object.keys(result.research.done).reduce((sum,id)=>sum+(result.research.done[id]&&D.TECH[id]?DQ.researchXp(D.TECH[id]):0),0);
   }

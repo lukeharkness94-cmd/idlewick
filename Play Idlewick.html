@@ -5593,25 +5593,10 @@ html:has(.home-glance) #hud .h-stats,html:has(.home-glance) #view>#nowcard{displ
 #view .illustrated-card>.bundle-indicator{position:absolute;left:8px;top:8px;display:grid;place-items:center;width:24px;height:24px;border-radius:4px;background:color-mix(in srgb,var(--brass) 18%,var(--panel));line-height:var(--lh-tight);margin:0}
 #view .illustrated-card>.bundle-indicator .ic{width:16px!important;height:16px!important;margin:0}
 #view .illustrated-card>.bundle-indicator .bi-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#view .daily-errands{display:flex;flex-direction:column}
-.daily-errands .phead{display:flex;align-items:center;gap:16px}
-.daily-errands .phead>button{margin-left:auto}
-.daily-errands .daily-next{font-size:var(--fs-meta);color:var(--mute)}
-.daily-errands .daily-lede{margin:4px 0 16px;color:var(--mute)}
-.daily-list{list-style:none;margin:0;padding:0 0 3px;display:flex;flex-direction:column;gap:10px;width:min(820px,100%)}
-.errand-row{display:grid;grid-template-columns:76px minmax(0,1fr) auto 264px;gap:18px;align-items:center;padding:12px 18px 12px 12px;border-radius:12px;background:var(--card);box-shadow:0 3px 0 var(--card-edge),var(--card-soft)}
-.errand-row .errand-art{display:grid;place-items:center;width:76px;height:76px}.errand-row .errand-art img{width:64px;height:64px;display:block}
-.errand-row .errand-t{display:grid;gap:3px;min-width:0}.errand-row .errand-line{font-size:var(--fs-read);font-weight:var(--fw-strong);line-height:var(--lh-snug);overflow-wrap:anywhere}.errand-row small{font-size:var(--fs-label);color:#46505a}
-.errand-row .errand-pay{display:flex;align-items:center;gap:8px}
-.errand-row .errand-route{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:100%}.errand-row .errand-route .route-art img{width:32px;height:32px}.errand-row .errand-route>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.errand-row.done{background:color-mix(in srgb,#5cc08a 12%,var(--card))}.errand-row.done small{color:#286038}
-.errand-row.locked{background:var(--panel2);box-shadow:none}
-html.short .errand-card,html.mid-h .errand-card{gap:10px;padding:14px 16px 16px}
-html.short .errand-card .errand-art,html.mid-h .errand-card .errand-art{width:96px;height:96px;padding:16px;margin:0}
 #save-string{display:block;box-sizing:border-box;width:100%;margin-top:8px;overflow-wrap:anywhere}
-.home-glance,.daily-errands,.welcome-digest .m-body,.bell-list,.project-bundle{font-size:var(--fs-read);line-height:var(--lh-body)}
-.home-glance :is(button,.home-coins),.daily-errands button,.project-bundle button,.inline-buy button,.digest-settings button,.welcome-digest button,.bell-list button{min-height:48px;min-inline-size:min(48px,100%)}
-.home-glance .primary,.welcome-digest .primary,.daily-errands .primary{min-height:56px}
+.home-glance,.welcome-digest .m-body,.bell-list,.project-bundle{font-size:var(--fs-read);line-height:var(--lh-body)}
+.home-glance :is(button,.home-coins),.project-bundle button,.inline-buy button,.digest-settings button,.welcome-digest button,.bell-list button{min-height:48px;min-inline-size:min(48px,100%)}
+.home-glance .primary,.welcome-digest .primary{min-height:56px}
 
 #skilldock .dk.locked .bar.dk-req{display:block;opacity:.85}
 #skilldock .dk.locked .bar.dk-req i{background:color-mix(in srgb,var(--c) 55%,var(--mute))}
@@ -8345,7 +8330,7 @@ html.calm .dk.lvl-pop,html.calm #combatnav .combat-entry.lvl-pop{animation:none}
 #tip .tc-icons .item-route-icons{display:flex;flex-wrap:wrap;gap:4px}
 #tip .tc-foot .item-origin,#tip .tc-foot .uses{color:#545b63}
 .nb-main{display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.nb-body{overflow-y:auto;min-height:0;padding:4px 10px 12px 4px;display:grid;gap:16px;align-content:start}
+.nb-body{overflow-y:auto;min-height:0;padding:4px 10px 12px 4px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start}
 .nb-lede{margin:0;font-size:var(--fs-body)}
 .nb-label{margin:0 0 8px;font:var(--fw-strong) var(--fs-label) var(--f-ui)}
 .nb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:10px}
@@ -8357,6 +8342,22 @@ html.calm .dk.lvl-pop,html.calm #combatnav .combat-entry.lvl-pop{animation:none}
 .nb-pic{display:grid;place-items:center;min-width:64px}
 .nb-act{display:grid;justify-items:end;gap:6px}.nb-pay{display:flex;align-items:center;gap:8px}.nb-pay small{font-size:var(--fs-meta)}
 .nb-wait{font-size:var(--fs-meta)}.nb-none{margin:0;font-size:var(--fs-meta);color:#454b51}
+.order-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch;width:100%;max-width:1380px;padding:0 3px 3px 0}
+.order-note{display:flex;flex-direction:column;gap:14px;min-width:0;padding:18px;border-radius:12px;background:var(--card);box-shadow:0 3px 0 var(--card-edge),var(--card-soft)}
+.order-note.ready{box-shadow:inset 0 0 0 2px #5cc08a,0 3px 0 var(--card-edge),var(--card-soft)}
+.on-top{display:flex;gap:14px;align-items:center}.on-top h3{margin:0;font:var(--fw-strong) var(--fs-read)/var(--lh-snug) var(--f-body)}.on-top small{display:block;font-size:var(--fs-meta)}
+.on-face{display:grid;place-items:center;flex:none;width:112px;height:112px;overflow:hidden;border-radius:10px;background:var(--ground)}
+.on-wide{display:flex;align-items:center;gap:8px}
+.on-big{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:6px;background:var(--ground);font-size:var(--fs-tag)}
+.on-say{margin:0;font-size:var(--fs-read);line-height:var(--lh-body)}
+.on-box{margin-top:auto;padding:10px 14px;border-radius:10px;background:var(--ground)}
+html:root:root body .order-note .need-link.on-want{display:flex!important;flex-wrap:nowrap;align-items:center;gap:14px;width:100%;min-width:0;margin:0!important;padding:0!important}
+.on-pic{display:grid;place-items:center;flex:none;width:64px;height:64px}.on-pic img{width:64px;height:64px;display:block}
+.on-count{flex:1;min-width:0;display:grid;gap:3px}.on-count b{font-size:var(--fs-label);font-weight:var(--fw-strong);line-height:var(--lh-snug)}.on-count small{font-size:var(--fs-meta)}.on-count .bar{display:block;height:8px;margin-top:3px}
+.on-pay{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:var(--fs-label);font-weight:var(--fw-strong)}.on-pay span{display:inline-flex;align-items:center;gap:6px}.on-sk{font-style:normal}
+.on-acts{display:flex;flex-wrap:wrap;gap:10px}.on-acts .btn{min-height:48px}.on-acts .btn:first-child{flex:1 1 auto}
+.on-face .on-f1{display:none}html.short .on-face{width:64px;height:64px}html.short .on-face .on-f1{display:block}html.short .on-face .on-f2{display:none}
+html.lw-1600 .order-notes{gap:12px}html.lw-1600 .order-note{gap:12px;padding:14px}html.lw-1600 .on-say{font-size:var(--fs-body)}html.lw-1600 .on-acts .btn{flex:1 1 auto;min-height:42px}html.lw-1600 .on-sk{display:none}
 .nb-champ{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card);box-shadow:0 3px 0 var(--card-edge),var(--card-soft)}
 .nb-champ.done{background:color-mix(in srgb,#5cc08a 10%,var(--card))}
 .nb-art{display:grid;place-items:center;width:76px;height:76px;border-radius:8px;background:var(--ground)}
@@ -8383,9 +8384,6 @@ html.mid-h #view .combat-x .cw-window .cw-mons{row-gap:4px}
 .cw-window>.nb-line{margin:8px 12px;align-self:flex-start}.cw-selection>.nb-line{margin-left:auto;min-width:0}
 .dp-order-line{width:100%}.dp-order-line .nb-line{width:100%;min-width:0}
 .nb-line>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.notice-board .errand-card{border:0;background:var(--card);box-shadow:0 3px 0 var(--card-edge),var(--card-soft)}
-.notice-board .errand-card.done{background:color-mix(in srgb,var(--good) 12%,var(--card))}
-.notice-board .errand-card .errand-art{box-shadow:none}
 
 @layer journal{
 #view>.br-page{display:grid;grid-template-columns:340px 496px minmax(0,1fr);gap:16px;align-items:start;min-height:0}
@@ -8715,6 +8713,8 @@ DQ.keptArt = () => '';
 DQ.keptOffers = () => [];
 DQ.keptTownOf = () => null;
 DQ.gatherBonus = () => {};
+DQ.orderTick = () => {};
+DQ.orderFor = () => null;
 DQ.questLeaves = () => [];
 DQ.questStamp = () => ({});
 DQ.talkedTo = () => false;
@@ -20443,7 +20443,7 @@ const DQ = window.DQ, D = DQ.data, { clamp } = DQ;
 const SAVE_KEY = 'dashboard-quest-save-v2';
 const RECOVERY_KEY = SAVE_KEY + '-previous';
 const UPDATE_KEY = 'dashboard-quest-before-update', UPDATE_KEEP = 2;
-DQ.SAVE_REV = 4;
+DQ.SAVE_REV = 5;
 DQ.OLD_NAMES = [['Ironpeak Hold', 'Cold Edge'], ['Emberfall Citadel', 'Smeltham'], ['Ironpeak', 'Cold Edge'], ['Emberfall', 'Smeltham'], ['Gloomfen', 'Mucklefen'], ['Skyreach', 'Highstairs'], ['Willowbrook', 'Withy Green'],
   ['Magmasmith Kael', 'Dob the smith'], ['Abbot Seren', 'Abbot Tull'], ['Gravewarden Lysa', 'Nan Poole'], ['Quartermaster Vess', 'Quartermaster Bax'], ['Wren', 'Peg'], ['Kael', 'Dob'], ['Seren', 'Tull'], ['Lysa', 'Nan'], ['Vess', 'Bax']]
   .map(([a, b]) => [new RegExp('\\b' + a + '\\b', 'g'), b]);
@@ -20553,13 +20553,6 @@ function candidateState(o) {
     }
   }
   const result = merge(base, o);
-  const daily = result.dailyErrands;
-  const errandOf = row => record(row) && (D.DAILY_ERRANDS || []).find(e => e.id === row.id);
-  if (daily && (!Number.isSafeInteger(daily.day) || daily.day < 0 || !Array.isArray(daily.rows) || daily.rows.length > 3 ||
-    new Set(daily.rows.map(row => errandOf(row)?.kind)).size !== daily.rows.length ||
-    daily.rows.some(row => !errandOf(row) || !Number.isSafeInteger(row.have) || row.have < 0 || row.have > (row.n || errandOf(row).target) ||
-      (row.n !== undefined && !(Number.isSafeInteger(row.n) && row.n > 0 && row.n <= errandOf(row).top)) || (row.pay !== undefined && !(Number.isSafeInteger(row.pay) && row.pay > 0 && row.pay <= errandOf(row).reward * 400)) ||
-      typeof row.paid !== 'boolean'))) delete result.dailyErrands;
   if (!Object.prototype.hasOwnProperty.call(o.xp,'research') && DQ.researchXp) {
     result.xp.research = Object.keys(result.research.done).reduce((sum,id)=>sum+(result.research.done[id]&&D.TECH[id]?DQ.researchXp(D.TECH[id]):0),0);
   }
@@ -60375,12 +60368,12 @@ D.MASTERY_GUILDS={
  smithing:g('The Anvil Company','Smith Grotta','ironpeak','Master Smith','There are four of us who share an anvil up here. We’re called the Anvil Company. I’d like you to join. You’d need to make twelve astral bodies, twelve astral legs and twelve astral shields. They have to fit each other. I’ll try them on.',[work('smith','astral_body',12,'Smith 12 astral bodies'),work('smith','astral_legs',12,'Smith 12 astral legs'),work('smith','astral_shield',12,'Smith 12 astral shields')],'One Good Piece',[page(task('masterworkset','astral',1,'Smith a masterwork astral piece'),'smithing'),page(task('did','recipe:smelt_shared_heat',150,'Smelt 150 batches of steel on shared heat'),'smithing')]),
  crafting:g('The Hidden Stitch','Seamstress Hettie','willowbrook','Master Stitcher','I’ve been looking at your work, dear, and I’d like you to join the Hidden Stitch. It’s a few of us who sew together on Thursdays. We’d want to see eighty wraithbark shields and eighty nullite charms from you first. I’ll be looking at the backs, because that’s where people get lazy.',[work('craft','wraithbark_shield',80,'Craft 80 wraithbark shields'),work('craft','nullite_charm',80,'Craft 80 nullite charms')],'Turn It Inside Out',[page(task('masterworkskill','crafting',3,'Craft 3 masterwork pieces'),'crafting'),proof('ringset','Wear a matched ring and amulet','crafting')]),
  magic:g('The Readers’ Table','Archivist Merrow','saltmere','Reader of Spells','Six of us meet in the archive to read to each other, and we call it the Readers’ Table. I’d be so pleased if you joined. The others would like to see what you can do first, so could you take on a hundred and fifty of the Shadow Court, with a staff or a wand? Do come and tell us about it afterwards. We like hearing about the ones that went wrong as well.',[court('magic',150,'Defeat 150 Shadow Court creatures with a staff or wand')],'The Hard Paper',[page(task('trialtop','magic',1,'Win the Examination’s fifth rank'),'magic')]),
- research:g('The Listening Room','Abbot Tull','skyreach','Fellow of the Library','What would you like to find out? That’s how we start everybody off here. We call it the Listening Room, and there’s a desk for you if you want it. Would you do twelve Field notes studies first, and bring them to me? Write down what you see, even if it seems dull.',[page(task('study','field_notes',12,'Complete 12 Field notes studies'),'research')],'Two Library Orders',[page(task('order','research',2,'Fill 2 library orders'),'research')]),
+ research:g('The Listening Room','Abbot Tull','skyreach','Fellow of the Library','What would you like to find out? That’s how we start everybody off here. We call it the Listening Room, and there’s a desk for you if you want it. Would you do twelve Field notes studies first, and bring them to me? Write down what you see, even if it seems dull.',[page(task('study','field_notes',12,'Complete 12 Field notes studies'),'research')],'Two Library Orders',[page(task('order','research',2,'Hand in 2 orders that ask for studies'),'research')]),
  melee:g('The Pass Guard','Captain Hrod','ironpeak','Blade of the Pass','I would like to offer you a place in the Pass Guard. We are the soldiers who hold the pass above Cold Edge. The men will want to know that you can look after yourself, so I must ask for a hundred and fifty of the Shadow Court, with a melee weapon. Please eat something between fights.',[court('melee',150,'Defeat 150 Shadow Court creatures with a melee weapon')],'The Fifth Rank',[page(task('trialtop','melee',1,'Win the Duelling circuit’s fifth rank'),'melee'),page(task('boss','hollowking',1,'Beat the Hollow King'),'combat')]),
  defence:g('The Old Fighters','Warden Ignis','emberfall','Old Fighter','We’ve got some chairs here for people who’ve been knocked about and are still standing. We call ourselves the Old Fighters, and I’d like you to join us. Win two hundred and fifty fights against creatures near your own level. It’s all right to be frightened, I usually am. Just keep your shield up.',[page(task('fairkill','*',250,'Win 250 fights against creatures near your level'),'combat')],'Twenty Big Ones',[page(task('special','*',20,'Come through 20 boss specials: answer them, brace or shrug them off'),'combat')]),
  ranged:g('The Treeline Archers','Hunter Wynn','mossbarrow','Master Archer','There are four of us who go shooting together outside Mossbarrow. We call it the Treeline Archers. We’d, um, we’d like you to be the fifth. What we ask is a hundred and fifty of the Shadow Court, with a ranged weapon. Sorry, I know it’s a lot. They all move differently, so it helps to watch them first.',[court('ranged',150,'Defeat 150 Shadow Court creatures with a ranged weapon')],'The Leaf',[page(task('trialtop','ranged',1,'Win the Shooting match’s fifth rank'),'ranged'),page(task('boss','hollowking',1,'Beat the Hollow King'),'combat')]),
  hunting:g('The Trailwardens','Sergeant Orrin','willowbrook','Master Tracker','You are the best hunter I know, and I would like you to join the Trailwardens. We track animals and write down what we find, and I look after the reports. To join, I ask for three hundred polar bears and three hundred gaur. Please be careful with the bears. I tracked one once, and when I found it I went straight home.',[page(work('kill','polar_bear',300,'Hunt 300 polar bears'),'hunting'),page(work('kill','gaur',300,'Hunt 300 gaur'),'hunting')],'Six for the Wall',[page(task('prizeskill','hunting',6,'Take 6 trophy catches'),'hunting')]),
- exploration:g('The Unfinished Map','Brother Aldous','skyreach','Master Mapmaker','We’re drawing a map of everywhere! We call it the Unfinished Map. Would you like to help? The bit we’re missing is the Hollow Crown, so we’d need you to go for three hundred walks up there and write down what you see. I did one, and I had to have a sit down.',[page(task('did','recipe:observe_hollow',300,'Go on 300 walks round the Hollow Crown'),'exploration')],'Filling In the Corners',[page(task('prize','survey:hollow',3,'Turn up 3 remarkable finds on walks round the Hollow Crown'),'exploration'),page(task('order','exploration',2,'Fill 2 scholars’ expedition orders'),'exploration')]),
+ exploration:g('The Unfinished Map','Brother Aldous','skyreach','Master Mapmaker','We’re drawing a map of everywhere! We call it the Unfinished Map. Would you like to help? The bit we’re missing is the Hollow Crown, so we’d need you to go for three hundred walks up there and write down what you see. I did one, and I had to have a sit down.',[page(task('did','recipe:observe_hollow',300,'Go on 300 walks round the Hollow Crown'),'exploration')],'Filling In the Corners',[page(task('prize','survey:hollow',3,'Turn up 3 remarkable finds on walks round the Hollow Crown'),'exploration'),page(task('order','exploration',2,'Hand in 2 orders that ask for walks'),'exploration')]),
  herbalism:g('The Useful Weed','Mother Alder','gloomfen','Master Herbalist','There are three of us who make medicines here, and we call ourselves the Useful Weed. We’d like you to join us. Could you brew eight batches of scholar potion and eight of fortune potion? Don’t drink the fortune one twice in a day, mind. My sister did, and she came home with a horse.',[task('brew','potion_scholar',8,'Brew 8 scholar potion batches','brewery'),task('brew','potion_fortune',8,'Brew 8 fortune potion batches','brewery')],'Two Hundred Bottles',[page(work('brew','trail_decoction',200,'Brew 200 Goodtrail decoctions'),'herbalism')]),
  enchanting:g('The Lamp Room','The Last Herald','hollow','Master Enchanter','A few of us keep the lamps lit here, and we call ourselves the Lamp Room. I’d like you to join us. You would need to infuse two starmetal staves and two starmetal bows. First you light the table. No, sorry, first you clear the table, and then you light it. I always get that the wrong way round.',[page(work('craft','starmetal_staff',2,'Infuse 2 starmetal staves'),'enchanting'),page(work('craft','starmetal_bow',2,'Infuse 2 starmetal bows'),'enchanting')],'Top Rank',[page(task('enchanttop','*',1,'Raise a worn piece to its top rank'),'enchanting')]),
  carpentry:g('The Good Joint','Boatwright Sorrel','gloomfen','Master Joiner','A few of us who build boats here have got a sort of guild, called the Good Joint. We’d like you to join, if you want to. You’d have to saw eight hundred elder planks first. I know. Sorry. They have to be dead straight or the boat leaks, so I’ll show you how I check them.',[work('carve','plank_elder',800,'Saw 800 elder planks')],'A Galleon',[page(task('masterwork','saw_elder',5,'Saw 5 masterwork batches of elder planks'),'carpentry'),proof('galleon','Have a galleon on the water','sailing')]),
@@ -60403,7 +60396,7 @@ const TALK={
  smithing:['They all fit. You’re in the Anvil Company. You’ll need to bring your own hammer.','Make me one masterwork piece in astral. Take as long as you like over it. Then smelt a hundred and fifty batches of steel on shared heat. If you can do both, you’re a master.','I’ve been looking at this for a while. It’s better than mine. You’re a master now, and I’m glad it’s you.'],
  crafting:['Not a loose end on any of them, and I did look. You’re in the Hidden Stitch, dear. We’re not a secret, it’s only that nobody’s ever asked.','There’s one more thing I’d like to see, dear. Make me three masterwork pieces, the very best you can do. And make yourself a ring and an amulet that match, and wear them, because in all this time I’ve never seen you in a pair.','Turn round. And back. Oh, that’s beautiful, dear. I said to the baker’s wife you’d get there, and she said you wouldn’t, but you’re not to repeat that.'],
  magic:['Sit anywhere (not there, that’s the wet chair). You’re one of us now, and I’m so pleased. We take turns to read, and we take turns to put things out.','You know Examiner Pell’s examination? There’s a fifth rank, and hardly anybody ever gets that far. I sat it once, and I still think about question nine. Would you try it? If you pass, I’ll have a proper chair made for you at the table.','She gave you a pass? In ink? Then I’ve nothing to add, except the cloth, which is green (I hope you like green), and the kettle, which is on.'],
- research:['Twelve sets of notes. I’ve read them all. Did you mean to draw a duck in number seven? I hope so. Welcome to the Listening Room.','Could you help me with something in the library? Two people have written to ask for things, and I can’t find either of them. If you could fill those two orders, I’d be very grateful. I’ve looked everywhere I can reach.','They’ve both had their answers, and one of them has written back with another question. Isn’t that good? There’s a desk for you by the window.'],
+ research:['Twelve sets of notes. I’ve read them all. Did you mean to draw a duck in number seven? I hope so. Welcome to the Listening Room.','Could you help me with something in the library? Two people have written to ask for things, and I can’t find either of them. If you could do two of the notes on the Notice board that ask for studies, I’d be very grateful. I’ve looked everywhere I can reach.','They’ve both had their answers, and one of them has written back with another question. Isn’t that good? There’s a desk for you by the window.'],
  melee:['A hundred and fifty, and you came back from every one. You are one of the Pass Guard now. The men have moved up, so there is room for you on the bench.','There are two things left for you to do. The first is the fifth rank of Corwen’s duelling circuit. The second is the Hollow King. I would do them in that order, because Corwen will tell you everything you are doing wrong.','You have done both, and you are standing here telling me about it. Well done. The men have had a shield painted for you. I am afraid they have spelled your name wrong.'],
  defence:['Two hundred and fifty, and you’ve still got all your fingers. Well done. You’re one of the Old Fighters now, however old you are.','You know that moment when a boss winds up for the big one, and your stomach drops? I’d like you to come through twenty of those. Answer it, brace for it or shrug it off, I don’t mind which.','That’s twenty, and you’re still here. I slept properly last night, for once. Come and have the chair by the stove. That’s the one we give to people who’ve earned it.'],
  ranged:['Oh, you did all of them. That’s, um, that’s brilliant. So that makes five of us. We don’t really have meetings. We just sort of stand in the same bit of wood.','There are two more things, if you’d like to do them. Sibbie’s shooting match has a fifth rank, where you have to hit a single leaf. And then there’s the Hollow King. I could walk up there with you, as far as the gate. Only if you want the company.','You hit the leaf! I was there, I was behind the pie stall. I didn’t clap, in case it put you off. So, um, well done. Really well done.'],
@@ -68291,128 +68284,251 @@ if (UI.DO && UI.DO.petpet) { const pp = UI.DO.petpet; UI.DO.petpet = (...a) => {
 </script>
 <script>
 (() => {
-  const Q = window.DQ, D = Q.data, UI = Q.ui, { esc, fmt } = Q;
-  const animal = id => Q.isAnimal ? Q.isAnimal(id) : !!(D.MON[id] && D.MON[id].hl);
-  const craftedBy = sk => key => Object.values(D.RECIPES).some(r => r.skill === sk && r.out && r.out[key]);
-  const errands = D.DAILY_ERRANDS = [
-    { id: 'fish', kind: 'gather', event: 'catch', skill: 'fishing', task: 'shrimp', label: 'Catch 8 fish', target: 8, top: 40, reward: 15 },
-    { id: 'chop', kind: 'gather', event: 'chop', skill: 'woodcutting', task: 'normal', label: 'Chop 8 logs', target: 8, top: 40, reward: 15 },
-    { id: 'mine', kind: 'gather', event: 'mine', skill: 'mining', task: 'copper', label: 'Mine 8 ore', target: 8, top: 40, reward: 20 },
-    { id: 'steal', kind: 'gather', event: 'thieve', skill: 'thieving', task: null, label: 'Steal 6 times', target: 6, top: 30, reward: 20 },
-    { id: 'harvest', kind: 'gather', event: 'harvest', skill: 'farming', task: null, label: 'Harvest 2 crops', target: 2, top: 8, reward: 20 },
-    { id: 'cook', kind: 'make', event: 'cook', skill: 'cooking', task: 'cook_shrimp', label: 'Cook 4 meals', target: 4, top: 20, reward: 20 },
-    { id: 'smelt', kind: 'make', event: 'smelt', skill: 'smithing', task: null, label: 'Smelt 4 bars', target: 4, top: 20, reward: 20 },
-    { id: 'smith', kind: 'make', event: 'smith', skill: 'smithing', task: null, label: 'Smith 3 pieces', target: 3, top: 12, reward: 25 },
-    { id: 'craft', kind: 'make', event: 'craft', skill: 'crafting', task: null, label: 'Craft 3 things', target: 3, top: 12, reward: 20, match: craftedBy('crafting') },
-    { id: 'carve', kind: 'make', event: 'carve', skill: 'carpentry', task: null, label: 'Carve 3 pieces', target: 3, top: 12, reward: 25 },
-    { id: 'kill', kind: 'fight', event: 'kill', skill: 'combat', task: null, label: 'Defeat 6 creatures', target: 6, top: 25, reward: 25, match: key => !animal(key) },
-    { id: 'hunt', kind: 'fight', event: 'kill', skill: 'hunting', task: null, label: 'Hunt 3 animals', target: 3, top: 9, reward: 25, match: key => animal(key) },
-    { id: 'survey', kind: 'fight', event: 'survey', skill: 'exploration', task: null, label: 'Go on 2 walks', target: 2, top: 5, reward: 25 },
-  ];
-  const tidy = n => n < 100 ? Math.round(n / 5) * 5 : n < 1000 ? Math.round(n / 10) * 10 : Math.round(n / 50) * 50;
-  const levelFor = e => Math.max(1, Math.min(99, e.skill === 'combat' ? Q.combatLvl() - 2  : Q.lvl(e.skill)));
-  Q.dailySize = (e, lvl = levelFor(e)) => { const n = e.target + (e.top - e.target) * (lvl - 1) / 98; return { n: n > 20 ? Math.round(n / 5) * 5 : Math.round(n), pay: tidy(e.reward * (1 + ((lvl - 1) / 5.5) ** 2)) }; };
-  const KINDS = ['gather', 'make', 'fight'];
-  const BY_ID = Object.fromEntries(errands.map(e => [e.id, e]));
-  const dayId = now => Math.floor(now / 86400000);
-  const available = e => e.skill === 'combat' ? !(Q.openingCombatNeed && Q.openingCombatNeed()) && Q.S.stats.kill > 0 : Q.skillUnlocked(e.skill);
-  Q.dailyPick = (day, can = available) => KINDS.flatMap((kind, i) => {
-    const open = errands.filter(e => e.kind === kind && can(e));
-    return open.length ? [open[(day + i * 2) % open.length]] : [];
-  });
-  const stateFor = now => {
-    const day = dayId(now);
-    if (!Q.S.dailyErrands || Q.S.dailyErrands.day < day) {
-      Q.S.dailyErrands = { day, rows: Q.dailyPick(day).map(e => ({ id: e.id, have: 0, paid: false, ...Q.dailySize(e) })) };
-    } else if (Q.S.dailyErrands.rows.length < KINDS.length) {
-      const st = Q.S.dailyErrands, has = new Set(st.rows.map(r => BY_ID[r.id] && BY_ID[r.id].kind)), add = Q.dailyPick(day).filter(e => !has.has(e.kind));
-      if (add.length) st.rows = KINDS.flatMap(k => st.rows.filter(r => BY_ID[r.id] && BY_ID[r.id].kind === k).concat(add.filter(e => e.kind === k).map(e => ({ id: e.id, have: 0, paid: false, ...Q.dailySize(e) }))));
-    }
-    return Q.S.dailyErrands;
-  };
-  Q.dailyOffers = (now = Date.now()) => stateFor(now).rows.flatMap(row => {
-    const errand = BY_ID[row.id];
-    if (!errand) return [];
-    const target = row.n || errand.target, reward = row.pay || errand.reward;
-    return [{ ...errand, ...row, target, reward, label: errand.label.replace(/\d+/, target) }];
-  });
-  Q.dailyMissing = (now = Date.now()) => { const have = new Set(Q.dailyOffers(now).map(e => e.kind)); return KINDS.filter(k => !have.has(k)); };
+const D = window.DQ.data;
+D.ORDER_POOLS = {
+  logs: /^log_/, fish: /^raw_/, metal: /^ore_(tin|copper|iron|coal|silver|gold|mithril|bogiron|adamant|runite|astralite)$/, stone: /^ore_(flint|quartz|amber|jet|jade|bloodstone|moonstone|obsidian|skyglass|voidstone)$/,
+  veg: /^crop_(potato|onion|cabbage|oats|wheat|strawberry|pumpkin|rosehead|butterspud|honeyberry|moonmelon|starfruit)$/, greens: /^crop_(potato|onion|cabbage|pumpkin|rosehead|butterspud)$/, flax: /^crop_flax$/, meat: /^raw_/, pelt: /^(fur_pelt|down)$/,
+  supper: 'food', bars: /^bar_/, cloth: /^cloth$/, thread: /^(cloth|string)$/, trinket: /_charm$|^(ring|amulet)_/, trap: /^(wooden_trap|live_trap|fowling_net|warded_snare|rope_halter|reinforced_trap|precision_trap|ironjaw_cage|starwoven_net|rune_trap|fish_pot)$/,
+  shield: /_shield$/, planks: /^plank_/, potion: 'any', shard: /^shard_/, gem: /^gem_/
+};
+D.ORDER_DEEDS = {
+  smith: { sk: 'smithing', n: [3, 12], one: 'piece smithed', many: 'pieces smithed' }, lifts: { sk: 'thieving', n: [6, 30], one: 'pocket picked', many: 'pockets picked' }, studies: { sk: 'research', n: [3, 12], one: 'study finished', many: 'studies finished' },
+  tries: { sk: 'beastmastery', n: [3, 12], one: 'go at a wild beast', many: 'goes at a wild beast' }, walks: { sk: 'exploration', n: [2, 5], one: 'walk', many: 'walks' }, laps: { sk: 'athletics', n: [4, 20], one: 'lap of the gauntlet', many: 'laps of the gauntlet' },
+  kills: { sk: 'combat', n: [6, 25], one: 'creature defeated', many: 'creatures defeated' }, voyages: { sk: 'sailing', n: [2, 3], one: 'voyage', many: 'voyages' }
+};
+D.ORDER_WORDS = {
+  cloth: 'lengths of woollen cloth', string: 'lengths of leather string', tallow: 'pots of tallow', reed_bait: 'jars of reed bait', ore_coal: 'lumps of coal',
+  crop_wheat: 'sheaves of wheat', crop_oats: 'sacks of oats', crop_flax: 'bundles of flax', crop_starfruit: 'starfruit',
+  down: 'bags of down', raw_goose: 'raw geese', raw_beef: 'cuts of beef', raw_venison: 'cuts of venison', raw_mutton: 'cuts of mutton', raw_boar: 'cuts of boar', raw_bear: 'cuts of bear',
+  roast_goose: 'roast geese', roast_boar: 'plates of roast boar', lantern_tea: 'cups of lantern tea', puffer_broth: 'bowls of marsh puffer broth', porridge: 'bowls of porridge', market_stew: 'bowls of Mossbarrow stew', perch_stew: 'bowls of perch and onion stew',
+  veg_stew: 'bowls of vegetable stew', bread: 'loaves of bread', stonebread: 'loaves of stonebread', basalt_melon: 'plates of basaltjaw and melon', bream_greens: 'plates of bream with greens', cinder_roast: 'plates of ember-roast cinderfish',
+  char_goldleaf: 'plates of goldleaf char', grayling_sunbloom: 'plates of sunbloom grayling', windpine_shield: 'windpine shields', wooden_trap: 'wooden traps'
+};
+const N = (who, sk, want, say) => ({ id: `${who}_${want.replace('#', '')}`, who, sk, want, say });
+D.ORDER_NOTES = [
+  N('wren', 'woodcutting', 'logs', 'Half the village is cooking on damp wood, pet, and you can smell it from the church. Could you bring me {n} {things}? I’ll take them round the houses myself.'),
+  N('wren', 'farming', 'veg', 'I’ve been round to see the Tanner twins, and there’s nothing in their cupboard but vinegar. Could you spare me {n} {things}, pet? I’ll say they were left on the step.'),
+  N('wren', 'cooking', 'supper', 'There are four people on this lane who won’t cook just for themselves. If you made me {n} {things}, pet, I’d see they got them hot. Would you?'),
+  N('wren', 'exploration', '#walks', 'My knees won’t do the hill any more, pet, and I do like to know what’s changed. Would you go for {n} walks, round any town you like, and tell me about them after?'),
+  N('orrin', 'combat', '#kills', 'There are creatures on the road again. I have counted the complaints, and there are five. Would you please defeat {n} of them? It does not matter which sort.'),
+  N('orrin', 'cooking', 'supper', 'The gate must be watched through supper, and I cannot leave it to go and eat. Would you please bring me {n} {things}? They will last the three of us the week.'),
+  N('orrin', 'carpentry', 'planks', 'The guard hut has a hole in it that I can put my arm through. I have checked. Would you please bring me {n} {things}? I have the nails already.'),
+  N('mabel', 'fishing', 'fish', 'I said I’d do a fish supper on Friday and now everybody’s coming, love, and they’re bringing their mothers. Could you catch me {n} {things}? Don’t bother gutting them, I’ve got a system.'),
+  N('mabel', 'farming', 'greens', 'The stew’s all water, love, and I can’t keep telling people it’s soup. Could you bring me {n} {things} from your farm? Muddy’s fine, I’ve got two girls and a bucket.'),
+  N('mabel', 'cooking', 'supper', 'I’ve got the whole mill coming at noon and one oven, love, and the door’s come off it. Could you cook me {n} {things}? I’ll send the lad round with a barrow.'),
+  N('mabel', 'hunting', 'meat', 'There’s a wedding on Saturday and nobody’s told the butcher, love, and it’s the miller’s girl, and that family eats. Could you get me {n} {things}?'),
+  N('brannoc', 'mining', 'metal', 'I’ve a ploughshare to mend and nothing to mend it with. Could you dig me {n} {things}? I’d go down myself, but my back won’t have it.'),
+  N('brannoc', 'smithing', 'bars', 'I’m out of bar, and the cart isn’t till Tuesday. Could you smelt me {n} {things}? Keep them straight if you can, but I’ve a hammer if you can’t.'),
+  N('brannoc', 'smithing', '#smith', 'I’ve got a lad starting who thinks it all comes off a cart. Would you smith {n} pieces, anything you like? You can keep them. I want him to see somebody doing it.'),
+  N('brannoc', 'woodcutting', 'logs', 'The forge wants feeding, and I’ve burnt the old fence already. Could you bring me {n} {things}? I’ll split them here.'),
+  N('hettie', 'crafting', 'thread', 'That’s a nice coat, dear, and I can see who mended it. Would you make me {n} {things}? I’m letting out a waistcoat for somebody at the mill, and you didn’t hear that from me.'),
+  N('hettie', 'farming', 'flax', 'I’ve nothing left to spin, dear, and I’ve three christenings before the end of the month. Could you grow me {n} {things}? One of the mothers hasn’t told anybody yet, so don’t say I said.'),
+  N('hettie', 'crafting', 'trinket', 'The choir want something to wear, dear, and they’ve been arguing about it since Sunday. Would you make me {n} {things}? Mabel’s paying for the altos, and she doesn’t want them to know.'),
+  N('corwen', 'carpentry', 'planks', 'The practice floor has a loose board, and three pupils have now blamed it. Would you be so kind as to bring me {n} {things}? Your feet were better today, by the way. Six out of ten.'),
+  N('corwen', 'combat', '#kills', 'You have been standing on your heels again. Would you go and win {n} fights, against anything you like, and keep the front foot moving? I shall ask you afterwards which foot that was.'),
+  N('wynn', 'hunting', 'meat', 'Um, hello. The dogs up at the lodge have had a thin week, and I’m, well, I can’t keep up with all six. Could you bring me {n} {things}? They’re good dogs. The small one’s called Button.'),
+  N('wynn', 'crafting', 'trap', 'I left my things out in the rain, and they’ve, um. They’ve gone a bit green. Would you make me {n} {things}? I’ll hang these ones up.'),
+  N('wynn', 'beastmastery', '#tries', 'There’s something in the bracken that isn’t a deer, and I’d, um, I’d like to know what. Would you have {n} goes at catching a wild beast? It’s all right if they get away. I quite like it when they do.'),
+  N('wynn', 'hunting', 'pelt', 'Sorry to ask. It’s for the beaters. I said I’d see to their winter things, and then I, well, I said yes to all of them. Could you get me {n} {things}?'),
+  N('bramble', 'farming', 'veg', 'Peter got into the winter store, and he’s not a bit sorry. Could you grow me {n} {things}, dear? I’ll keep these ones on the roof, because he can’t do ladders.'),
+  N('bramble', 'carpentry', 'planks', 'The hen house wants a new side, because Peter leaned on it. Could you saw me {n} {things}? Duchess has moved into the kitchen until it’s done, and she’s chosen the bread bin.'),
+  N('bramble', 'herbalism', 'potion', 'There’s a shelf in my stillroom with nothing on it but Duchess, and she won’t get down for me. Would you make me {n} {things}, dear? She’ll have to move if there’s something to put there.'),
+  N('bramble', 'beastmastery', '#tries', 'Something’s been sleeping in with the goats, and Peter’s taken to it. I’d like to know what it is before it has a name. Would you have {n} goes at catching a wild beast for me?'),
+  N('whisper', 'thieving', '#lifts', 'Guess who’s been told the market’s gone quiet? Would you go and pick {n} pockets for me, without anybody turning round? Keep what’s in them. I only want to know if you still can.'),
+  N('whisper', 'crafting', 'trinket', 'Do you know what’s easy to swap for something better? Something that shines and isn’t. Would you make me {n} {things}? And you’re about to ask me what they’re for, aren’t you?'),
+  N('sibbie', 'woodcutting', 'logs', 'I’ve a bet on with Wynn about how many bows I can get done in a week, and I’ve run out of wood with two days to go. Would you fetch me {n} {things}? If I win, I’ll… ooh, did you see that? Right in the ring.'),
+  N('sibbie', 'combat', '#kills', 'I’ve told everybody at the butts that you can beat {n} creatures before I’ve finished fletching this lot. Would you go and do it? Any sort counts. I’ve got money on you, so please don’t stop for lunch.'),
+  N('ilsa', 'fishing', 'fish', 'The Marigold’s in at noon with nineteen crew and no supper aboard, because the cook got off at the last port. Could you bring me {n} {things}? Leave them on the quay with my name on.'),
+  N('ilsa', 'carpentry', 'planks', 'The Patient Anne came in last night with a hole in her side and forty barrels of treacle. I need her mended and gone by Thursday. Could you saw me {n} {things}? Mind where you tread on the quay.'),
+  N('ilsa', 'sailing', '#voyages', 'I’ve two ships in dock, and a queue of people at my door asking about parcels. Would you make {n} voyages for me? Go wherever you were going anyway, and take a sack of post with you.'),
+  N('silt', 'thieving', '#lifts', 'There are a few gentlemen on the harbour who owe me money, duck, and they’ve got very good at not seeing me. Would you go through {n} pockets? Keep what you find. I only want them to notice.'),
+  N('silt', 'fishing', 'fish', 'I owe the smokehouse a favour, duck, and they’ve asked for it in fish. Could you bring me {n} {things}? Then we’re straight, them and me, and I owe you one instead.'),
+  N('piers', 'cooking', 'supper', 'I have nine for dinner tonight, and I sold everything I had at lunch, which was silly of me. Could you cook me {n} {things}? I’ll do the sauce.'),
+  N('piers', 'fishing', 'fish', 'Dennis at the market sent me a crate this morning, and I have sent the crate back to Dennis. Could you catch me {n} {things}? I want them to have been swimming today.'),
+  N('piers', 'farming', 'greens', 'I have written ‘garden vegetables’ on tonight’s board, and what I have is one leek. Could you bring me {n} {things} before six? I would rather not rub it out.'),
+  N('tolla', 'smithing', 'bars', 'I’ve quoted for a ship’s rail, four days and sixty coins, and I’ve no bar to make it with. Could you smelt me {n} {things}? Nails, I hate starting a job late.'),
+  N('tolla', 'smithing', '#smith', 'I’ve eleven jobs on the book and two hands. Would you make {n} pieces at your own forge, whatever sort you like? They’re yours to keep. It’s so I can tell people you’re taking work, and then they’ll stop asking me.'),
+  N('tolla', 'mining', 'metal', 'Somebody’s been using my ore bin as a bench, and he’s gone through the bottom of it. Could you dig me {n} {things}? I’d call it a day’s work, and I’ll pay it as one.'),
+  N('merrow', 'research', '#studies', 'I’m four months behind with the catalogue (the cat was asleep on March, and I didn’t like to move her), and I could do with something new to put in it. Would you finish {n} studies for me? Any subject. Even moths.'),
+  N('merrow', 'enchanting', 'shard', 'I’m trying to find out why the reading room is always cold (it isn’t the window, we bricked up the window). Could you make me {n} {things}? I’d like to put one in each corner, and then I’ll have some over, which is always nice.'),
+  N('merrow', 'exploration', '#walks', 'There’s a hill on the map in the front hall, and I’ve never met anybody who’s been up it (it may be a tea stain). Would you go for {n} walks, round any town, and tell me what’s really there?'),
+  N('pell', 'enchanting', 'gem', 'The examination lamps need new stones, and the last set was, I am sorry to say, four out of ten. Would you make me {n} {things}? Your last note to me said ‘them stones’, and I have corrected it.'),
+  N('pell', 'research', '#studies', 'A candidate told me on Tuesday that she had ‘done loads of reading’, and I should like to show her what that looks like. Would you finish {n} studies, and write neatly? I shall be marking them.'),
+  N('dagna', 'mining', 'metal', 'Right. The shift’s gone home, and the furnace hasn’t. What does a furnace need? Ore, that’s it. Could you dig me {n} {things}? Hat on, please, and keep off the left-hand ladder.'),
+  N('dagna', 'mining', 'stone', 'Right. What’s the first thing to go on a drill? The tip. And how many spare tips have we got? None. Could you dig me {n} {things}? I’ll want to see your gloves before you go down.'),
+  N('dagna', 'carpentry', 'planks', 'What holds the roof up? Props. And who took the last of the props home to make a table? Nobody’s told me yet. Could you saw me {n} {things}, please, before I let anybody back in there?'),
+  N('brunn', 'cooking', 'supper', 'Come in, come in, shut the door! There’s a party of eleven stuck on the pass, and they’ll be starving when they get here. It’s like the year the bear got in, only, no, hold on, the soup’s catching. Could you bring me {n} {things}?'),
+  N('brunn', 'woodcutting', 'logs', 'That big hearth’s been lit since my grandfather’s day, and last night I let it get down to one log! I haven’t told anybody but you. Could you bring me {n} {things}? Have a warm while you’re here!'),
+  N('brunn', 'hunting', 'meat', 'There’s a song about this hall and a whole roast ox, and I’ve never had the ox! Could you bring me {n} {things}? I’ll sing it for you. It goes, no, wait, that’s the pot going over.'),
+  N('grotta', 'smithing', 'bars', 'My coal’s wet and my bellows have split. I have a week of orders and no bars. Would you smelt me {n} {things}? I won’t forget it.'),
+  N('grotta', 'mining', 'metal', 'The seam behind my forge has run out. Could you dig me {n} {things}, if you’re going down anyway? I’m grateful. I should have said that last time.'),
+  N('grotta', 'smithing', '#smith', 'People say my work is plain. I would like to see how other people do it. Would you smith {n} pieces, any kind? They’re yours to keep. I only want to look at them.'),
+  N('hrod', 'combat', '#kills', 'I have six men on the pass, and I lay awake last night counting them. Would you clear {n} creatures off the roads for me? Any road will do. They all come up here in the end.'),
+  N('hrod', 'cooking', 'supper', 'My men are eating on their feet, because the bench has frozen. Would you bring me {n} {things} for the watch? I will see that everybody gets a hot one.'),
+  N('hrod', 'hunting', 'pelt', 'Two of my men have been sharing a cloak, and they think I have not noticed. Would you bring me {n} {things}? I would like them all to be warm before the snow comes.'),
+  N('dunmore', 'mining', 'metal', 'We’ve eleven brackets up in the old gallery. Twelve, sorry, I’ve just counted. We need nineteen. Could you dig me {n} {things}? My dad used to make them out of whatever he found down there. Anyway.'),
+  N('dunmore', 'carpentry', 'planks', 'The stairs down to the lamp have gone soft. Not all of them, the fourth and the ninth. The tenth, sorry. Could you saw me {n} {things}? I’d rather do the lot while I’m there.'),
+  N('marro', 'athletics', '#laps', 'You! You’re standing still! Would you do me {n} laps of the gauntlet? Any course, I’m not fussy! There’s a class watching, and I’ve told them you never stop for a drink! Off you go!'),
+  N('marro', 'cooking', 'supper', 'Runners need feeding! I’ve got fourteen of them down there on one bag of raisins, and look at them! Look at that one! Could you bring me {n} {things}? Hot ones! And run!'),
+  N('sorrel', 'carpentry', 'planks', 'Sorry, I know you’re busy. It’s the ferry. She wants new boards along the waterline, dry ones with no knots, and then she’ll go another ten years. Could you saw me {n} {things}?'),
+  N('sorrel', 'woodcutting', 'logs', 'Sorry to bother you again. I’m building a punt, and the wood I’d put by has, sorry, somebody’s made it into a shed. Could you bring me {n} {things}? Straight ones, for the sides.'),
+  N('sorrel', 'crafting', 'cloth', 'I’m sorry, it’s sails this time. The reed boat’s have split along the back edge, and you can’t patch there, it only pulls. Would you make me {n} {things}? I’ll do the sewing.'),
+  N('lysa', 'carpentry', 'planks', 'I’ve three to see to this week, and they should each have a proper box. Arthur was six foot four. Could you saw me {n} {things}? You needn’t rush, none of them will mind.'),
+  N('lysa', 'mining', 'stone', 'Winifred’s wanted something pretty on her headstone ever since Harold got his. Could you bring me {n} {things}? I’ll set them in on Sunday, when it’s quiet.'),
+  N('lysa', 'cooking', 'supper', 'There’s a wake on Thursday, and it’s Cyril’s, so the whole fen will be there. Could you make me {n} {things}? He never went home from one of these without a second plate.'),
+  N('alder', 'herbalism', 'potion', 'You look tired. Go to bed earlier and leave off the cheese. Would you make me {n} {things} before you do? I gave the last of mine to the ferryman, and he’s been telling people.'),
+  N('alder', 'farming', 'greens', 'Is that a cough? Put half an onion by your bed. I’ve a pot the size of a bath and nothing to go in it. Could you bring me {n} {things}? You can have a bowl when it’s done, and you’ll finish it.'),
+  N('alder', 'fishing', 'fish', 'You want fish for those eyes, twice a week, with the skin on. I want some as well. Could you catch me {n} {things}? Have the biggest one yourself.'),
+  N('kael', 'smithing', 'bars', 'Mind yourself, that’s hot. So’s that. I’ve got a gate to hang by Friday, and I’ve melted the gate. Could you smelt me {n} {things}? And if you’re coming past the pump, would you bring us a drink?'),
+  N('kael', 'mining', 'metal', 'Mind yourself, the floor’s a bit orange today. I’ve got a fire going lovely, and nothing left to put in it. Could you dig me {n} {things}? It’s that hot in here I’ve had to take the clock down.'),
+  N('kael', 'cooking', 'supper', 'I’ve not stopped since six, and all I’ve had is a bun and most of a bucket. Would you cook me {n} {things}? I’ll share them with the lads. Mind yourself on the way in.'),
+  N('vess', 'cooking', 'supper', 'I have forty-one men and forty-one bowls, and nothing to put in thirty of them. Would you bring me {n} {things}? I shall want the dishes back. I lent out nine last time, and eight came home.'),
+  N('vess', 'crafting', 'cloth', 'There are 212 blankets on my list and 209 in the store. I know which three men it is. Would you make me {n} {things} while I have a word with them? I’ll sign for it all at the door.'),
+  N('vess', 'carpentry', 'planks', 'This store has sixteen shelves, and there ought to be twenty. Would you saw me {n} {things}? I count everything in, so please don’t bring me one extra to be kind.'),
+  N('ignis', 'combat', '#kills', 'I’m worried about the south road. I’ve put two more people on it, and I still am. Would you deal with {n} creatures for me? Anywhere will help, because they move about.'),
+  N('ignis', 'crafting', 'shield', 'Eleven of my people went out last week, and nine shields came back. I’ve asked what happened to the others, and I’m still waiting. Would you make me {n} {things}?'),
+  N('ignis', 'mining', 'metal', 'The forge hall is burning through ore faster than the wagons can bring it, and I don’t want anybody trying the old shaft again. Could you dig me {n} {things}?'),
+  N('aldous', 'cooking', 'supper', 'Sorry, just, one moment. It’s the stairs. We’ve got pilgrims today, and lunch is barley, and it was barley yesterday. Could you bring me {n} {things}? I’d come down and carry them, but then I’d, I’d have to come back up.'),
+  N('aldous', 'farming', 'veg', 'Hello. Hold on. There. I’ve got the garden this month, and so far I’ve grown one marrow. Could you bring me {n} {things}? It’s marrow for lunch until you do.'),
+  N('aldous', 'exploration', '#walks', 'It’s my turn to walk the rounds, and that’s four hundred steps, and then there’s the, phew, the ridge. Would you go for {n} walks and say they were mine? Any town will do. Pick one that’s flat.'),
+  N('seren', 'enchanting', 'shard', 'Do you sleep well? I ask everybody, and most of them say no. I’d like to put a small light by each bed. Would you make me {n} {things}?'),
+  N('seren', 'research', '#studies', 'What did you last change your mind about? Our library has a great many books by people who never did. Would you finish {n} studies, and let me read them?'),
+  N('seren', 'mining', 'stone', 'Would you rather sit under a plain window or a coloured one? We had a vote, and it was a tie, so I’m going to do one of each. Could you bring me {n} {things}?'),
+  N('herald', 'exploration', '#walks', 'The King wishes to know, no, I’m so sorry, there isn’t one. I’d like to know. Would you go for {n} walks, and tell me which roads are still open? I’ve been giving people directions from forty years ago.'),
+  N('herald', 'carpentry', 'planks', 'There’s a banquet on, no, that was then. There’s a hole in the floor of the banqueting hall, and that is now, because I’ve just been to look. Would you saw me {n} {things}?'),
+  N('herald', 'cooking', 'supper', 'I used to read out the dishes at dinner, nine of them, and everybody was quiet for it. Could you bring me {n} {things}? I’d like to read one out again, if you don’t mind. Then we can eat.'),
+  N('hester', 'cooking', 'supper', 'Room six wants supper in bed, and room two wants whatever room six is having. Could you make me {n} {things}? They’re fourpence a plate here, and I’ll pay you a good bit more than that.'),
+  N('hester', 'crafting', 'cloth', 'I’ve got nine beds now and sheets for seven, so there are two people sleeping in the curtains. Would you make me {n} {things}? One of the two’s in room four, and that’s yours.'),
+  N('hester', 'woodcutting', 'logs', 'There’s a fire in the bar and a fire in room three, and I’ve got wood for one of them. Could you bring me {n} {things}? Room three’s paid up till Sunday, so I’d like to keep them warm.'),
+  N('warden', 'cooking', 'supper', 'Hello. It is good to see somebody. I have been eating the same bag of biscuits for a while. Would you bring me {n} {things}, please? I would like to have something in for when people come.'),
+  N('warden', 'mining', 'metal', 'The lamp at the gate has cracked. On windy nights I stand and hold it together. Would you bring me {n} {things}, please? Then I can mend it, and sit down.'),
+  N('warden', 'woodcutting', 'logs', 'It is cold in this tower. I had stopped noticing, and then you came in and kept your coat on. Would you bring me {n} {things}, please?')
+];
+D.ORDER_THANKS = {
+  wren: 'Oh, you are good, pet. Your gran would have done the same.', orrin: 'Thank you. I have counted, and it is all here.', mabel: 'Oh, love, you’ve saved my life, and there’s a bun in it for you.', brannoc: 'That’s good work, that. Thank you.', hettie: 'You’re a treasure, dear, and I’ll tell everybody so.',
+  corwen: 'Thank you. Eight out of ten, and I do not say that often.', wynn: 'Oh. That’s, um. That’s really kind. Thank you.', bramble: 'Thank you, dear. Peter’s seen you’ve got nothing left to carry, so go out the other way.', whisper: 'Look at you. Did anybody see? No, they didn’t, did they?', sibbie: 'You did it! I’ve won four coins, and I’m not even going to tell you who off.',
+  ilsa: 'Thank you. That’s one thing off my list, and there are thirty on it.', silt: 'Thank you, duck. We’re quits now, or near enough.', piers: 'Thank you. These are very good, and I shall say on the menu that they’re yours.', tolla: 'Nails, that was quick. Thank you. Here’s what I said I’d pay.', merrow: 'Thank you! (I’d written down that you’d be another week, so I shall have to rub that out.)', pell: 'Thank you. Nine out of ten. You were nearly late.',
+  dagna: 'Right. Any injuries? None? Then that’s perfect. Thank you.', brunn: 'You beauty! Sit down, have a bowl of something, I’ll tell you about, hold on, back in a minute!', grotta: 'This is good. Thank you. I mean it.', hrod: 'Thank you. I shall sleep tonight, and so will they.', dunmore: 'Thank you. That’s all of it. I’ll just check. Yes, that’s all of it.', marro: 'Yes! That’s it! Thank you! Don’t sit down!',
+  sorrel: 'Oh, that’s perfect. Sorry, I mean thank you.', lysa: 'Thank you, that’s kind. I’ll tell them it was you.', alder: 'Thank you. You’re a better colour already. Keep off the cheese.', kael: 'Oh, you star. Thank you. Mind yourself, I’m going to put it down here.', vess: 'I’ve counted it twice and it’s right both times. Thank you.', ignis: 'Thank you. That’s one thing I can stop worrying about.',
+  aldous: 'Oh, thank you. Sit down a minute. I’m going to.', seren: 'Thank you. Was it hard to do? I’d like to hear about it.', herald: 'The court thanks you. I mean, I do. Thank you.', hester: 'Lovely, thank you. I’ll put a drink behind the bar for you.', warden: 'Thank you. I had forgotten how nice it is to be brought something.'
+};
+})();
 
-  const questEvent = Q.qev;
-  Q.qev = (event, key, count = 1) => {
-    const result = questEvent(event, key, count);
-    if (!Q.forecasting && Number.isSafeInteger(count) && count > 0) {
-      if (!errands.some(e => e.event === event)) return result;
-      for (const row of stateFor(Date.now()).rows) {
-        const errand = BY_ID[row.id];
-        if (!errand || row.paid || errand.event !== event || (errand.match && !errand.match(key))) continue;
-        const target = row.n || errand.target, reward = row.pay || errand.reward;
-        row.have = Math.min(target, row.have + count);
-        if (row.have === target) {
-          row.paid = true;
-          Q.addCoins(reward);
-          Q.log(`Daily errand complete. Earned ${fmt(reward)} coins.`, 'good');
-        }
-      }
-    }
-    return result;
-  };
-  const S = () => Q.S, A = Q.pixelArt;
-  const KIND_NAME = { gather: 'Gathering', make: 'Making', fight: 'Fighting' };
-  const KIND_EMBLEM = { gather: 'mining', make: 'smithing', fight: 'melee' };
-  const OPENS_SHORT = { gather: 'Learn a gathering skill', make: 'Learn Cooking, Smithing or Crafting', fight: 'Win your first fight' };
-  const NODE_KIND = { fish: 'fish', chop: 'wood', mine: 'mine', steal: 'thieve' };
-  const best = list => list.reduce((a, b) => (!a || (b.lvl || 0) >= (a.lvl || 0) ? b : a), null);
-  const recipeOpen = r => Q.skillUnlocked(r.skill) && Q.lvl(r.skill) >= (r.lvl || 1) && (!Q.recipeDiscovered || Q.recipeDiscovered(r)) && !(Q.recipeGate && Q.recipeGate(r)) && !(r.secret && Q.recipeUsable && !Q.recipeUsable(r)) && (!r.town || r.town === S().town);
-  const outOf = r => Object.keys(r.out || {})[0];
-  const pic = (kind, id, alt, hidden) => { const h = Q.artImage(kind, id, 64, hidden ? 'sil' : '', hidden ? 'Unknown' : alt); return hidden ? `<span class="blackout" aria-hidden="true">${h}</span>` : h; };
-  Q.dailyTarget = e => {
-    const nk = NODE_KIND[e.id];
-    if (nk) {
-      const nodes = D.NODES[nk] || [], n = best(nodes.filter(x => Q.nodeHere(x) && Q.lvl(x.skill) >= x.lvl)) || nodes[0];
-      const page = D.SK[n.skill].page;
-      return { page, id: n.id, name: n.name, art: pic(nk, n.id, n.name), go: () => UI.focusTask(page, n.id, null, n.skill) };
-    }
-    if (e.id === 'harvest') {
-      const plot = (S().farm.plots || []).find(p => p.crop), seed = Object.keys(S().inv || {}).find(k => k.startsWith('seed_') && D.ITEMS['crop_' + k.slice(5)] && Q.have(k) > 0);
-      const crop = plot ? 'crop_' + plot.crop : seed ? 'crop_' + seed.slice(5) : 'crop_' + D.CROPS[0].id;
-      return { page: 'farming', id: crop, name: 'Your farm', art: pic('item', crop, D.ITEMS[crop].name), go: () => Q.go('farming') };
-    }
-    if (e.kind === 'make' || e.id === 'survey') {
-      const all = Object.values(D.RECIPES).filter(r => r.ev === e.event && r.skill === e.skill && D.ITEMS[outOf(r)]), opened = all.filter(recipeOpen),
-        meals = e.id === 'cook' ? opened.filter(r => D.ITEMS[outOf(r)].heal) : [], open = meals.length ? meals : opened;
-      const r = best(open.filter(Q.canMake)) || best(open) || all[0];
-      const page = D.SK[r.skill].page, out = outOf(r), name = r.name || D.ITEMS[out].name;
-      return { page, id: r.id, name, art: pic('item', out, D.ITEMS[out].name), go: () => UI.focusTask(page, r.id, r.tab, r.skill) };
-    }
-    if (e.id === 'hunt') {
-      const ground = D.HUNT_GROUND || [], id = [...ground].reverse().find(k => D.MON[k] && !(Q.KIND_EXT && Q.KIND_EXT.hunt && Q.KIND_EXT.hunt.check(k))) || ground[0], m = D.MON[id], known = (S().beast.kills[id] || 0) > 0;
-      return { page: 'hunting', id, name: known ? m.name : D.SK.hunting.name, art: pic('creature', id, m.name, !known), go: () => UI.DO.huntground(id) };
-    }
-    const here = D.MONLIST.filter(m => m.town === S().town && !m.boss && !m.mini && !m.tower && !animal(m.id)).sort((a, b) => a.cl - b.cl);
-    const m = [...here].reverse().find(x => x.cl <= Q.combatLvl() + 3) || here[0];
-    if (!m) return { page: 'combat', id: null, name: 'Combat', art: pic('skill', 'melee', 'Combat'), go: () => Q.go('combat') };
-    const known = Q.monName(m) !== 'Unknown creature';
-    return { page: 'combat', id: m.id, name: known ? m.name : 'Combat', art: pic('creature', m.id, m.name, !known), go: () => { UI.taskChoice.combat = m.id; Q.go('combat'); } };
-  };
-  const turnsIn = (now = Date.now()) => { const min = Math.max(1, Math.ceil(((dayId(now) + 1) * 86400000 - now) / 60000)); return min >= 60 ? `${Math.round(min / 60)} h` : `${min} min`; };
-  const card = e => {
-    const t = Q.dailyTarget(e), done = e.paid;
-    return `<li class="errand-row ${done ? 'done' : ''}" data-kind="${e.kind}" data-errand="${e.id}"><span class="errand-art">${t.art}</span>
-      <span class="errand-t"><b class="errand-line">${esc(e.label)}</b><small class="errand-count">${done ? 'Done' : `${e.have} of ${e.target} done`}</small></span>
-      <span class="errand-pay">${UI.money(e.reward)}${done ? '<small class="errand-paid">Paid</small>' : ''}</span>
-      ${done ? '<span class="errand-route" aria-hidden="true"></span>' : `<button class="btn errand-route" data-do="dailyroute" data-a="${e.id}" aria-label="${esc(t.name)}: ${esc(D.SK[t.page]?.name || 'Combat')}">${UI.activityIcon(t.page)}<span>${esc(t.name)}</span></button>`}</li>`;
-  };
-  const lockedCard = kind => `<li class="errand-row locked" data-kind="${kind}"><span class="errand-art">${pic('skill', KIND_EMBLEM[kind], '', true)}</span>
-      <span class="errand-t"><b class="errand-line">???</b><small class="errand-why">${OPENS_SHORT[kind]}</small></span><span class="errand-pay"></span><span class="errand-route">${Q.ico('lock')}</span></li>`;
-  UI.dailyCardsHtml = () => { const offers = Q.dailyOffers(), by = Object.fromEntries(offers.map(e => [e.kind, e])); return `<ul class="daily-list" aria-label="Today’s jobs">${KINDS.map(k => by[k] ? card(by[k]) : lockedCard(k)).join('')}</ul>`; };
-  UI.dailyTurnsIn = () => turnsIn();
-  UI.DO.dailyroute = id => {
-    const e = BY_ID[id];
-    if (!e) return;
-    UI.returnTo = { page: 'noticeboard', label: 'Notice board' };
-    Q.dailyTarget(e).go();
-  };
+</script>
+<script>
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, fmt, ico } = Q;
+const MIN = 60000, R = D.ORDER_RULE = { wide: 25 , slots: 3, wait: 5 * MIN, value: 1.25 , xp: 1 , big: { n: 3, coins: 3.4, one: 3 } };
+const NOTES = D.ORDER_NOTES || (D.ORDER_NOTES = []), BY = Object.fromEntries(NOTES.map(n => [n.id, n])), DEEDS = D.ORDER_DEEDS || {}, WORDS = D.ORDER_WORDS || {}, WHO = Object.fromEntries((D.FOLK || []).map(f => [f.id, f]));
+const quiet = () => !!(Q.forecasting || (Q.sim && Q.sim.on)), GT = () => S().gameTime || 0;
+const lvl = sk => Math.max(1, Math.min(99, sk === 'combat' ? Q.combatLvl() - 2  : Q.lvl(sk)));
+const hash = (a, b = 0) => { let h = 2166136261 ^ Math.imul(b + 1, 374761393); for (const c of String(a)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1274126177); return (h ^ h >>> 16) >>> 0; };
+const st = () => { const s = S(); if (!s.orders || typeof s.orders !== 'object') s.orders = {}; const o = s.orders; if (!Array.isArray(o.slots)) o.slots = []; if (!Array.isArray(o.bag)) o.bag = []; if (!Number.isFinite(o.n)) o.n = 0; return o; };
+
+let jobs = null, seenJobs = 0; const jobsOf = name => { if (seenJobs !== D.QUESTS.length) { seenJobs = D.QUESTS.length; jobs = {}; for (const q of D.QUESTS) if (!q.guild) (jobs[q.giver] = jobs[q.giver] || []).push(q.id); } return jobs[name] || []; };
+const doneAny = (name, but) => jobsOf(name).some(id => id !== but && S().q[id] && S().q[id].s === 'done');
+const KNOWN = { silt: () => !!(S().q.bl_ledger && S().q.bl_ledger.s === 'done'), marro: () => Q.skillUnlocked('athletics') && Q.townUnlocked('ironpeak') };
+Q.orderAsks = id => { const f = WHO[id]; return !!f && (KNOWN[id] ? KNOWN[id]() : doneAny(f.n)); };
+const writes = new Set(NOTES.map(n => n.who));
+
+const onSale = () => { const s = new Set(); for (const [t, L] of Object.entries(D.SHOPS || {})) if (Q.townUnlocked(t)) for (const i of L) s.add(i);
+  for (const l of D.LOCAL_SUPPLIES || []) if (Q.townUnlocked(l.town) && !(Q.localSupplyReason && Q.townUnlocked(l.town) && (l.quest ? !(S().q[l.quest] && S().q[l.quest].s === 'done') : !S().projects[l.project]))) s.add(l.item); return s; };
+const fits = (want, d) => { const p = (D.ORDER_POOLS || {})[want], it = D.ITEMS[d.item]; if (!p || !it) return false; if (p === 'any') return true; if (p === 'food') return it.heal > 0 && it.type === 'food'; return p.test(d.item); };
+const goods = (n, sale = onSale()) => { if (!Q.depthDeliverables || !Q.skillUnlocked(n.sk)) return []; const seen = new Set();
+  return Q.depthDeliverables(n.sk, true).filter(d => fits(n.want, d) && !sale.has(d.item) && !seen.has(d.item) && seen.add(d.item)).slice(0, 4); };
+const deedOpen = k => k === 'kills' ? !(Q.openingCombatNeed && Q.openingCombatNeed()) && S().stats.kill > 0 : k === 'voyages' ? Q.skillUnlocked('sailing') && Object.values(S().boats || {}).some(Boolean) : Q.skillUnlocked(DEEDS[k].sk);
+const deedOf = n => n.want[0] === '#' ? n.want.slice(1) : null;
+Q.orderOpen = (n, sale) => Q.orderAsks(n.who) && (deedOf(n) ? !!DEEDS[deedOf(n)] && deedOpen(deedOf(n)) : goods(n, sale).length > 0);
+
+const SIZE = { fishing: [8, 40, 15], woodcutting: [8, 40, 15], mining: [8, 40, 20], farming: [2, 8, 20], hunting: [3, 9, 25], cooking: [4, 20, 20], smithing: [4, 20, 20], crafting: [3, 12, 20], carpentry: [4, 20, 25], herbalism: [2, 8, 20], enchanting: [4, 20, 20], exploration: [2, 5, 25] };
+const tidy = n => n < 100 ? Math.round(n / 5) * 5 : n < 1000 ? Math.round(n / 10) * 10 : Math.round(n / 50) * 50;
+const grow = (a, b, L) => a + (b - a) * (L - 1) / 98, whole = n => Math.max(2, n > 20 ? Math.round(n / 5) * 5 : Math.round(n));
+Q.orderPay = (base, L) => tidy(base * (1 + ((L - 1) / 5.5) ** 2));
+const deedXp = k => { const best = (list, f) => Math.max(0, ...list.map(f));
+  if (k === 'smith') return best((D.RLIST.smithing || []).filter(r => r.lvl <= lvl('smithing') && D.ITEMS[Object.keys(r.out)[0]] && D.ITEMS[Object.keys(r.out)[0]].slot), r => r.xp) * .75; if (k === 'lifts') return best((D.NODES.thieve || []).filter(n => n.lvl <= lvl('thieving') && n.job === 'pick'), n => n.xp || 0);
+  if (k === 'studies') return Q.researchXp && D.TECH && D.TECH.field_notes ? Q.researchXp(D.TECH.field_notes) : 60; if (k === 'tries') return 6 * (5 + lvl('beastmastery') * .35); if (k === 'walks') return best((D.RLIST.exploration || []).filter(r => !r.long && r.lvl <= lvl('exploration') && !(Q.recipeGate && Q.recipeGate(r))), r => r.xp);
+  if (k === 'laps') return best(Object.values(D.ATH || {}).flatMap(c => c.rows || []).filter(s => s.lvl <= lvl('athletics')), s => s.xp); if (k === 'voyages') return best((D.VOYAGES || []).filter(v => v.lvl <= lvl('sailing')), v => v.xp || 0); return 0; };
+Q.orderBig = sk => !!(Q.depthReached && Q.depthReached(sk, 'commission') && D.DEPTH[sk]);
+const make = (n, o = {}) => { const s = st(), L = lvl(n.sk), k = deedOf(n), taken = new Set((o.others || []).map(x => x.key)), big = Q.orderBig(n.sk) && hash('big' + n.id, s.n) % R.big.one === 0, base = { id: n.id, who: n.who, sk: n.sk, at: GT(), done: 0 };
+  if (big) base.big = 1; const more = big ? R.big.n : 1, over = big ? R.big.coins : 1;
+  if (k) { const d = DEEDS[k], c = whole(grow(d.n[0], d.n[1], L) * more); return Object.assign(base, { deed: k, n: c, coins: Math.round(Q.orderPay(25, L) * over), xp: Math.round(c * deedXp(k) * R.xp) }); }
+  const all = goods(n), list = all.filter(d => !taken.has(d.item)), pool = list.length ? list : all; if (!pool.length) return null; const d = pool[hash(n.id, s.n) % pool.length], [a, b, pay] = SIZE[n.sk] || [3, 12, 20], few = /^gem_/.test(d.item);
+  const acts = (few ? grow(2, 4, L) : grow(a, b, L)) * more, c = whole(acts * d.each), val = (D.ITEMS[d.item].val || 1) * c;
+  return Object.assign(base, { key: d.item, n: c, coins: Math.round(val * R.value + Q.orderPay(pay, Math.min(L, d.lvl)) * over) , xp: Math.round(c / d.each * d.xp * R.xp) }); };
+
+Q.orderMake = make;
+
+Q.orderRoom = () => D.SKILLS.some(k => S().unlocked[k.id] !== false && Q.skillUnlocked(k.id) && Q.lvl(k.id) >= R.wide) ? R.slots : 1;
+const questWants = () => { const s = new Set(); for (const [id, st] of Object.entries(S().q)) if (st && st.s === 'active') { const q = D.QUESTS.find(x => x.id === id); (q ? q.obj : []).forEach((o, i) => { if (o.ev === 'order' && ((st.p || [])[i] || 0) < o.n) s.add(o.key); }); } return s; };
+const draw = others => { const s = st(), sale = onSale(), who = new Set(others.map(x => x.who)), sk = new Set(others.map(x => x.sk)), can = new Map(), open = n => { if (!can.has(n.id)) can.set(n.id, !!n && Q.orderOpen(n, sale)); return can.get(n.id); };
+  const pick = (strict, list) => { const ok = list.filter(id => BY[id] && !who.has(BY[id].who) && (!strict || !sk.has(BY[id].sk)) && open(BY[id])); return ok.length ? ok[hash('bag', s.n) % ok.length] : null; };
+  const want = [...questWants()].filter(k => !sk.has(k)); let id = want.length ? pick(false, NOTES.filter(n => want.includes(n.sk)).map(n => n.id)) : null;
+  const past = s.past || [], fresh = l => l.filter(x => !past.includes(x)); if (!id) id = pick(true, fresh(s.bag)) || pick(true, s.bag);
+  if (!id) { const now = new Set(others.map(x => x.id)); s.bag = NOTES.filter(n => !now.has(n.id)).map(n => n.id); id = pick(true, fresh(s.bag)) || pick(false, fresh(s.bag)) || pick(false, s.bag) || pick(false, NOTES.map(n => n.id)); }
+  if (!id) return null; s.bag = s.bag.filter(x => x !== id); s.past = (s.past || []).concat(id).slice(-8);  s.n++; return make(BY[id], { others }); };
+const say = (o, q) => { if (Q.notify) Q.notify(Object.assign({ kind: 'info', icon: 'quest', col: '#7fb0d8' }, o)); };
+Q.orderSlots = () => { if (!S()) return []; const s = st(); if (quiet()) return s.slots; const room = Q.orderRoom(); let fresh = false;
+  s.slots = s.slots.filter(o => BY[o.id] || o.old).slice(0, R.slots);
+  while (s.slots.length < room) { const o = draw(s.slots); if (!o) break; s.slots.push(o); fresh = true; }
+  if (fresh) { if (!s.told) { s.told = 1; say({ key: 'orders:first', title: 'Somebody’s left you a note', text: `${Q.folkShort(WHO[s.slots[0].who].n)} has pinned one to the Notice board. Hand it in there whenever you like.` }); }
+    if (room > 1 && s.told < 2 && s.slots.length > 1) { s.told = 2; say({ key: 'orders:three', title: 'More notes on the board', text: 'Three people can ask you for something at the same time now.' }); } }
+  return s.slots; };
+Q.orderHave = o => o.key ? Math.min(o.n, Q.have(o.key)) : Math.min(o.n, o.done || 0);
+Q.orderReady = o => !!o && Q.orderHave(o) >= o.n;
+Q.orderSwapWait = () => { const s = st(); return Number.isFinite(s.swap) ? Math.max(0, s.swap + R.wait - GT()) : 0; };
+const bump = (k, by = 1) => { if (Q.forecasting || !S() || !S().orders) return; for (const o of st().slots) if (o.deed === k) o.done = Math.min(o.n, (o.done || 0) + by); };
+Q.orderTick = (sk, key) => { if (sk === 'thieving' && String(key).startsWith('thieve:')) bump('lifts'); else if (sk === 'research') bump('studies'); else if (sk === 'beastmastery') bump('tries'); };
+{ const q0 = Q.qev, EV = { smith: 'smith', walk: 'walks', lap: 'laps', sail: 'voyages' }; Q.qev = (ev, key, n = 1) => { const r = q0(ev, key, n); if (EV[ev]) bump(EV[ev], n); else if (ev === 'kill' && !(Q.isAnimal && Q.isAnimal(key))) bump('kills', n); return r; }; }
+Q.orderHand = i => { if (quiet() || !S()) return false; const s = st(), o = s.slots[i]; if (!Q.orderReady(o)) return false; const before = JSON.parse(JSON.stringify(S())), pay = Q.orderCoins(o), who = WHO[o.who];
+  if (o.key && !Q.take(o.key, o.n)) return false; Q.addCoins(pay); if (o.xp && D.SK[o.sk]) Q.addXp(o.sk, o.xp, { raw: true });
+  if (S().depth && S().depth.orders && D.DEPTH[o.sk]) S().depth.orders[o.sk] = (S().depth.orders[o.sk] || 0) + 1; Q.qev('order', o.sk);
+  { const t = st(); t.slots.splice(i, 1); t.sent = (t.sent || 0) + 1; const nx = draw(t.slots); if (nx) t.slots.splice(i, 0, nx); }
+  if (Q.save && Q.save() === false) { Q.S = before; Q.xpAliases && Q.xpAliases(Q.S); Q.fxDirty && Q.fxDirty(); Q.invDirty = true; Q.toast && Q.toast('That couldn’t be saved, so nothing was handed over. Please try again.', true); return false; }
+  Q.log && Q.log(`${who.n} paid ${fmt(pay)} coins for an order.`, 'good'); return { who, pay }; };
+Q.orderSwap = i => { if (quiet() || Q.orderSwapWait() > 0) return false; const s = st(), o = s.slots[i]; if (!o) return false; const others = s.slots.filter(x => x !== o), nx = draw(others.concat({ id: o.id, who: o.who, sk: null, key: o.key })); if (!nx) return false; s.slots[i] = nx; s.swap = GT(); if (Q.save) Q.save(); return true; };
+
+const ONES = 'no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '), TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+Q.numWord = n => n < 20 ? ONES[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '') : fmt(n);
+const SAME = /(trout|salmon|mackerel|pike|perch|carp|bream|herring|tuna|fish|grayling|char|flounder|shrimp|cod)$/;
+Q.orderThings = id => { if (WORDS[id]) return WORDS[id]; const it = D.ITEMS[id], n = (it ? it.name : id).toLowerCase(); if (/^ore_/.test(id)) return 'lumps of ' + (/^ore_(flint|quartz|amber|jet|jade|bloodstone|moonstone|obsidian|skyglass|voidstone)$/.test(id) ? n.replace(/ ore$/, '') : n);
+  if (SAME.test(n)) return n; return (/staff$/.test(n) ? n.replace(/staff$/, 'staves') : /s$/.test(n) ? n : Q.countName ? Q.countName(5, n) : n + 's'); };
+Q.orderSays = o => { const n = BY[o.id], t = n && !o.old ? n.say : o.key ? 'I could do with {n} {things}, if you’ve got the time. Would you bring them to me?' : 'Would you see that I get my {n}? You’d already started when I asked.'; return t.replace('{n}', Q.numWord(o.n)).replace('{things}', o.key ? Q.orderThings(o.key) : ''); };
+Q.orderWhat = o => { if (o.key) { const t = Q.orderThings(o.key); return t[0].toUpperCase() + t.slice(1); } const d = DEEDS[o.deed]; const t = o.n === 1 ? d.one : d.many; return t[0].toUpperCase() + t.slice(1); };
+
+const pic = (o, px = 64) => o.key ? Q.artImage('item', o.key, px, '', D.ITEMS[o.key].name) : Q.artImage('skill', o.sk === 'combat' ? 'melee' : o.sk, px, '', '');
+const waitTxt = ms => ms >= MIN ? `${Math.ceil(ms / MIN)}m` : `${Math.max(1, Math.ceil(ms / 1000))}s`;
+const card = (o, i) => { const f = WHO[o.who], have = Q.orderHave(o), ready = have >= o.n, wait = Q.orderSwapWait(), what = Q.orderWhat(o), inner = `<span class="on-pic">${pic(o)}</span><span class="on-count"><b>${esc(what)}</b><small><span data-b="orderhave:${i}">${fmt(have)}</span> of ${fmt(o.n)}</small><span class="bar"><i data-b="orderbar:${i}" style="width:${Math.round(100 * have / o.n)}%"></i></span></span>`;
+  const want = o.key && UI.needLink ? UI.needLink(o.key, inner, { cls: 'on-want', count: `${fmt(Q.have(o.key))} / ${fmt(o.n)}` }) : `<button type="button" class="on-want need-link nt-go" data-do="orderroute" data-a="${i}" data-tip="text:${esc(D.SK[o.sk] ? D.SK[o.sk].name : 'Combat')}. Click to go there.">${inner}</button>`;
+  return `<article class="order-note ${ready ? 'ready' : ''}" data-order="${esc(o.id)}" data-sk="${o.sk}"><div class="on-top"><span class="on-face">${Q.folkPortrait ? Q.folkPortrait(f.n, 128, 'on-f2') + Q.folkPortrait(f.n, 64, 'on-f1') : ''}</span><div><h3>${esc(f.n)}</h3><small>${esc(D.TOWN[f.town].name)}</small>${o.big ? '<span class="on-big" data-tip="text:Three times as much as usual, and it pays for it">Big order</span>' : ''}</div></div>
+    <p class="on-say">“${esc(Q.orderSays(o))}”</p><div class="on-box">${want}</div><div class="on-pay">${UI.money(Q.orderCoins(o))}${o.xp && D.SK[o.sk] ? `<span>${ico(o.sk)}${fmt(o.xp)} <i class="on-sk">${esc(D.SK[o.sk].name)}</i> XP</span>` : ''}</div>
+    <div class="on-acts"><button class="btn ${ready ? 'primary' : ''}" data-do="orderhand" data-a="${i}" ${ready ? '' : 'disabled'}>${o.key ? 'Hand it over' : 'Claim'}</button><button class="btn" data-do="orderswap" data-a="${i}" data-b="${esc(o.id)}" ${wait ? 'disabled' : ''} data-tip="text:Somebody else asks instead. You can do this once every five minutes."><span data-b="orderwait">${wait ? `Again in ${waitTxt(wait)}` : 'Not this one'}</span></button></div></article>`; };
+UI.ordersHtml = () => { const L = Q.orderSlots(); if (!L.length) return UI.emptyState('board', 'Nothing on the board but pins.', 'Finish somebody’s first job and they’ll start asking for things here.');
+  return `<p class="nb-lede">People you’ve worked for ask for things. Do them in any order, whenever you like.${Q.specCraft && Q.specCraft() ? ` ${Q.specCraftSays()}` : ''}</p><div class="order-notes">${L.map(card).join('')}</div>${Q.orderRoom() < R.slots ? `<p class="nb-none on-wide">${ico('lock')} Three people can ask at once when one of your skills reaches ${R.wide}.</p>` : ''}`; };
+UI.B = UI.B || {};
+const at = i => st().slots[+i];
+UI.B.orderhave = (el, i) => { const o = at(i); if (o) { const t = fmt(Q.orderHave(o)); if (el.textContent !== t) { el.textContent = t; const c = el.closest('.order-note'); if (c && Q.orderReady(o) !== c.classList.contains('ready') && UI.view === 'noticeboard') UI.render(false); } } };
+UI.B.orderbar = (el, i) => { const o = at(i); if (o) el.style.width = Math.round(100 * Q.orderHave(o) / o.n) + '%'; };
+UI.B.orderwait = el => { const w = Q.orderSwapWait(), t = w ? `Again in ${waitTxt(w)}` : 'Not this one'; if (el.textContent !== t) { el.textContent = t; const b = el.closest('button'); if (b) b.disabled = !!w; } };
+Object.assign(UI.DO, {
+  orderhand: i => { const o = at(i), r = Q.orderHand(+i); if (!r) return; Q.sfx && Q.sfx('coin'); Q.toast && Q.toast(`${Q.folkShort(r.who.n)}: “${(D.ORDER_THANKS || {})[r.who.id] || 'Thank you.'}”`); UI.renderHud && UI.renderHud(); UI.render(false); },
+  orderswap: i => { if (Q.orderSwap(+i)) { Q.sfx && Q.sfx('tab'); UI.render(false); } },
+  orderroute: i => { const o = at(i); if (!o) return; UI.returnTo = { page: 'noticeboard', label: 'Notice board' }; if (o.deed === 'walks') { const t = S().town; return UI.focusTask('exploration', 'observe_' + t, 'Walks', 'exploration'); } Q.go(o.sk === 'combat' ? 'combat' : D.SK[o.sk].page || o.sk); }
+});
+Q.orderFor = sk => Q.orderSlots().find(o => o.sk === sk) || null;
+Q.ordersReady = () => S() ? Q.orderSlots().filter(Q.orderReady).length : 0;
+{ const l0 = Q.questLeaves; Q.questLeaves = q => { const out = l0 ? l0(q) : [], f = q && !q.guild && (D.FOLK || []).find(x => x.n === q.giver); if (!f || !writes.has(f.id) || doneAny(f.n, q.id)) return out;
+    const n = Q.folkShort(f.n); return out.concat({ ic: ico('quest'), art: Q.artImage ? Q.artImage('icon', 'quest', 64) : ico('quest'), name: `${n}’s orders on the Notice board`, text: `${n} will start asking you for things there.` }); }; }
+
+(Q.saveChecks = Q.saveChecks || []).push(s => { delete s.dailyErrands;
+  const o = s.orders && typeof s.orders === 'object' && !Array.isArray(s.orders) ? s.orders : {}, num = (v, a, b) => Number.isFinite(v) && v >= a && v <= b, good = x => x && typeof x === 'object' && WHO[x.who] && (D.SK[x.sk] || x.sk === 'combat') && num(x.n, 1, 1e5) && num(x.coins, 0, 1e8) && num(x.xp, 0, 1e8) && (x.key ? !!D.ITEMS[x.key] : !!DEEDS[x.deed]);
+  let slots = (Array.isArray(o.slots) ? o.slots : []).filter(good).map(x => Object.assign({}, x, { n: Math.round(x.n), done: num(x.done, 0, x.n) ? x.done : 0, at: num(x.at, 0, 1e15) ? x.at : 0 }));
+  const comm = s.depth && s.depth.comm && typeof s.depth.comm === 'object' ? s.depth.comm : {}, old = [];
+  for (const [sk, c] of Object.entries(comm)) { if (!c || !['deliver', 'count'].includes(c.type)) continue; delete comm[sk]; const f = (D.FOLK || []).find(x => x.n === c.giver), deed = { thieving: 'lifts', research: 'studies', beastmastery: 'tries' }[sk]; if (!f) continue;
+    const have = c.type === 'deliver' ? ((s.inv || {})[c.item] || 0) + ((s.bank || {})[c.item] || 0) : c.done || 0, x = { id: 'old_' + sk, old: 1, who: f.id, sk, n: c.n, coins: c.coins || 0, xp: c.xp || 0, at: 0, done: c.type === 'count' ? c.done || 0 : 0 }; if (c.type === 'deliver') x.key = c.item; else x.deed = deed; if (good(x)) old.push([Math.min(1, have / c.n), x]); }
+  if (old.length) slots = slots.concat(old.sort((a, b) => b[0] - a[0]).map(e => e[1]));
+  const seen = new Set(); slots = slots.filter(x => !seen.has(x.id) && seen.add(x.id)).slice(0, R.slots);
+  s.orders = { slots, bag: (Array.isArray(o.bag) ? o.bag : []).filter(id => BY[id]), n: num(o.n, 0, 1e9) ? Math.floor(o.n) : 0, told: num(o.told, 0, 2) ? o.told : slots.length ? 2 : 0, sent: num(o.sent, 0, 1e9) ? Math.floor(o.sent) : 0 };
+  if (Array.isArray(o.past)) s.orders.past = o.past.filter(id => BY[id]).slice(-8); if (num(o.swap, 0, 1e15)) s.orders.swap = o.swap; });
 })();
 
 </script>
@@ -68600,7 +68716,7 @@ window.DQ.data.SAILING_LADDER = [
   {lvl:10,name:'Read the coast',text:'Weather and hour affect local finds.'},
   {lvl:20,name:'Outfit a second ship',bespoke:true,text:'An iron-fitted Cog reaches the next waters. Start its hull as soon as you have materials. The cargo method also opens at 20.'},
   {lvl:30,name:'Record the haul',text:'Cargo grades open at 30 and island records at 40.'},
-  {lvl:50,name:'Work the sea lanes',text:'Sea events open at 50 and trade commissions at 60.'},
+  {lvl:50,name:'Work the sea lanes',text:'Sea events open at 50 and big orders at 60.'},
   {lvl:70,name:'Deep-water methods',text:'Deep-sea trawling opens at 70 and navigation by the stars at 80.'},
   {lvl:90,name:'Chart your home waters',text:'Seek the ghost ship at 90 and name your home island at 99.'}
 ];
@@ -68849,7 +68965,7 @@ D.DEPTH = {
     st(40, 'Sizes and records', 'quality', 'Some catches come fine or prize, one or two extra, kept apart for better dishes. Your bests are kept per spot.'),
     st(50, 'Shoals', 'event', 'Now and then a shoal turns up: double catch for a few casts and a small gift.'),
     st(60, 'Fish oil', 'byproduct', 'Spots from level 50: 5% a catch for fish oil, which Cooking presses into bait.'),
-    st(70, 'Commissions', 'commission', 'A townsperson you know orders fish. Deliver for coins and Fishing XP.'),
+    st(70, 'Big orders', 'commission', 'Some of the notes that ask for fish now ask for three times as many, and pay for it.'),
     st(80, 'Harpoon', 'method', 'Harpoon: 25% more XP and rare finds ×2, but 20% slower.', 'harpoon'),
     st(90, 'Legendary fish', 'legend', 'With the harpoon, at a spot in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your named spot', 'own', 'Make one spot yours: there you find rare things twice as often and are 10% more likely to get a double catch.')],
@@ -68860,7 +68976,7 @@ D.DEPTH = {
     st(40, 'Records', 'record', 'Your fine and prize logs are kept per tree.'),
     st(50, 'Tapping: resin and sap', 'byproduct', 'Trees from level 50: 5% a log for resin (Enchanting) or sap (Herbalism).'),
     st(60, 'Weather and windfall', 'cond', 'Each tree cuts cleanest in one weather or hour. Then: double logs +15%, rare finds ×3.'),
-    st(70, 'Commissions', 'commission', 'Orders for logs from people you know.'),
+    st(70, 'Big orders', 'commission', 'Some of the notes that ask for logs now ask for three times as many, and pay for it.'),
     st(80, 'Old-growth felling', 'method', 'Old-growth felling: 20% more XP and rare finds ×2, but 20% slower. And an ancient tree to fell: hours of work, a big haul.', 'oldgrowth', SYS('ancient', 'an ancient tree to fell over many swings', true)),
     st(90, 'Heartwood', 'legend', 'Felling old growth in a tree’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your own grove', 'own', 'Make one tree yours: there you find rare things twice as often and are 10% more likely to get double logs.')],
@@ -68871,7 +68987,7 @@ D.DEPTH = {
     st(40, 'Lamps and shifts', 'cond', 'Each rock shows its seams best at one hour. Then: double ore +15%, rare finds ×3.'),
     st(50, 'Shoring', 'method', 'Shoring: 20% faster, but one swing in twenty the shoring gives way and the rubble costs three swings.', 'shoring'),
     st(60, 'Blasting', 'method', 'Blasting: double ore +12%, but 5% slower, 20% less XP and fewer rare finds.', 'blasting'),
-    st(70, 'Commissions', 'commission', 'Orders for ore from people you know.'),
+    st(70, 'Big orders', 'commission', 'Some of the notes that ask for ore now ask for three times as much, and pay for it.'),
     st(80, 'Ore dust', 'byproduct', 'Level 50 rocks sometimes give ore dust, which smelts into iron. And a deep shaft to dig: hours of work, a big haul.', null, SYS('shaft', 'a deep shaft to dig over many swings', true)),
     st(90, 'Meteorites', 'legend', 'Prospecting at a rock’s own hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your own mine', 'own', 'Make one rock yours: there you find rare things twice as often and are 10% more likely to get double ore.')],
@@ -68882,7 +68998,7 @@ D.DEPTH = {
     st(40, 'Busy markets', 'event', 'A crowd: double coins for a few lifts and a small gift. Get caught, though, and that town stays wary for a while.', null, SYS('notoriety', 'towns remember when you are caught')),
     st(50, 'Clean lifts', 'quality', 'Some lifts come clean or perfect, the coins again or twice again. Your best are kept per mark.'),
     st(60, 'Distractions', 'method', 'Distraction: 15% faster, but 15% less XP and fewer rare finds.', 'distraction'),
-    st(70, 'Guild jobs', 'commission', 'A job from someone you know: a number of clean lifts, paid in coins and XP.'),
+    st(70, 'Big orders', 'commission', 'Some of the notes that ask for picked pockets now ask for three times as many, and pay for it.'),
     st(80, 'Disguises', 'method', 'Disguises: 20% more XP and rare finds ×1.8, but 15% slower.', 'disguise'),
     st(90, 'Grand heist', 'legend', 'In disguise, at a mark’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your hideout', 'own', 'Make one mark yours: there you find rare things twice as often and are 10% more likely to get the coins twice.')],
@@ -68893,7 +69009,7 @@ D.DEPTH = {
     st(40, 'Prize crops', 'quality', 'Some harvests come fine or prize, one or two extra, kept apart for better dishes and brews.'),
     st(50, 'Bumper rows', 'event', 'A bumper row: double harvests for the next few and a small gift. And two crops side by side can cross into a new seed.', null, SYS('cross', 'neighbouring crops can cross')),
     st(60, 'Show records', 'record', 'Your best harvests are kept per crop. And your animals raise young that inherit a trait.', null, SYS('lines', 'animals raise young with traits')),
-    st(70, 'Market orders', 'commission', 'Orders for crops from people you know.'),
+    st(70, 'Big orders', 'commission', 'Some of the notes that ask for crops now ask for three times as many, and pay for it.'),
     st(80, 'Glass cloches', 'method', 'Glass cloches: crops grow 15% faster, but 15% less XP and fewer rare finds.', 'cloches'),
     st(90, 'Heirloom seeds', 'legend', 'With crop rotation, harvesting a crop in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Prize show', 'own', 'Pick your show crop: it gives rare finds twice as often and you are 10% more likely to get a double harvest from it.')],
@@ -68904,7 +69020,7 @@ D.DEPTH = {
     st(40, 'Trophy grades', 'quality', 'Some catches come fine or prize: one or two extra.'),
     st(50, 'Herds', 'event', 'A herd passes: double drops for a few catches and a small gift.'),
     st(60, 'Sinew', 'byproduct', 'Animals from level 50 sometimes give sinew, which Crafting twists into string.'),
-    st(70, 'Commissions', 'commission', 'Orders for meat, hides and the like from people you know.'),
+    st(70, 'Big orders', 'commission', 'Some of the notes that ask for game now ask for three times as much, and pay for it.'),
     st(80, 'Legendary animals', 'legend', 'From a blind, at an animal’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(90, 'Record board', 'record', 'Your fine and prize catches are kept per animal.'),
     st(99, 'Master hunter', 'own', 'Pick one animal: when you hunt it you find rare things twice as often and are 10% more likely to get double drops.')],
@@ -68915,7 +69031,7 @@ D.DEPTH = {
     st(40, 'Preserves', 'method', 'Preserving batch: double dishes +8%, but 10% slower and 10% less XP.', 'preserve'),
     st(50, 'Kitchen hours', 'cond', 'Each dish turns out best in one weather or hour. Then: double dishes +15%, masterworks ×3.'),
     st(60, 'Feast days', 'event', 'A rush of orders: double dishes for a few batches and a small gift.'),
-    st(70, 'Inn orders', 'commission', 'Orders for dishes from people you know.'),
+    st(70, 'Big orders', 'commission', 'Some of the notes that ask for dishes now ask for three times as many, and pay for it.'),
     st(80, 'Perfect dishes', 'record', 'Your masterworks are kept per dish.'),
     st(90, 'Letter recipes', 'legend', 'Slow simmering a dish in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your own dish', 'own', 'Pick your dish: when you cook it you make masterworks twice as often and are 10% more likely to get double dishes.')],
@@ -68925,7 +69041,7 @@ D.DEPTH = {
     st(30, 'Makers’ marks', 'record', 'Your masterworks are kept per piece.'),
     st(40, 'Shared-heat alloying', 'method', 'Batch work: 12% faster and double pieces +3%, but 15% less XP and fewer masterworks. From level 41, three steel bars in one heat.', 'batch', SYS('shared_heat', 'shared-heat steel opens at 41')),
     st(50, 'Forge hours', 'cond', 'Each piece tempers truest at one hour. Then: double pieces +15%, masterworks ×3.'),
-    st(60, 'Commissions', 'commission', 'Orders for bars and pieces from people you know.'),
+    st(60, 'Big orders', 'commission', 'Some of the notes that ask for metalwork now ask for three times as much, and pay for it.'),
     st(70, 'A roaring forge', 'event', 'The fire runs hot: double pieces for a few heats and a small gift.'),
     st(80, 'Oil quench', 'method', 'Oil quench: double pieces +6% and masterworks ×1.2, but 15% less XP.', 'quench'),
     st(90, 'A legendary piece', 'legend', 'Careful tempering at a piece’s own hour: a small chance of a legendary find, certain within 2,500 tries.'),
@@ -68936,7 +69052,7 @@ D.DEPTH = {
     st(30, 'Jewellery sets', 'method', 'Quick work: 15% faster, but 15% less XP and fewer masterworks. And jewellery sets: a ring and amulet of one gem give a bonus.', 'quick', SYS('jewellery_sets', 'match a ring and amulet')),
     st(40, 'Good light', 'cond', 'Each piece goes best in one weather or hour. Then: double pieces +15%, masterworks ×3.'),
     st(50, 'Working in sets', 'method', 'Working in sets: double pieces +7%, but 8% slower and 10% less XP.', 'sets'),
-    st(60, 'Commissions', 'commission', 'Orders for what you make, from people you know.'),
+    st(60, 'Big orders', 'commission', 'Some of the notes that ask for things you craft now ask for three times as many, and pay for it.'),
     st(70, 'A run of ideas', 'event', 'Everything goes right for a while: double pieces for the next few and a small gift.'),
     st(80, 'Masterwork records', 'record', 'Your masterworks are kept per piece.'),
     st(90, 'Relic restoring', 'legend', 'Careful stitching in a piece’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
@@ -68947,7 +69063,7 @@ D.DEPTH = {
     st(30, 'Dry days', 'cond', 'Each job goes best in one weather or hour. Then: double pieces +15%, masterworks ×3.'),
     st(40, 'Rough sawing', 'method', 'Rough sawing: 15% faster, but 15% less XP and fewer masterworks.', 'rough'),
     st(50, 'Grade records', 'record', 'Your masterworks are kept per job.'),
-    st(60, 'Shipwright orders', 'commission', 'Orders for planks from people you know.'),
+    st(60, 'Big orders', 'commission', 'Some of the notes that ask for planks now ask for three times as many, and pay for it.'),
     st(70, 'Joinery in Highstairs', 'have', 'Work for all six buildings in Highstairs, in magic planks.', { unl: 'Fit joinery in Highstairs' }),
     st(80, 'A seasoned stack', 'event', 'A stack of perfect timber: double for a few jobs and a small gift.'),
     st(90, 'A figurehead', 'legend', 'Working seasoned wood in a job’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
@@ -68958,7 +69074,7 @@ D.DEPTH = {
     st(30, 'Decoctions', 'method', 'Decoction: double brews +7%, but 10% slower and 5% less XP. And Goodtrail: one brew for safer traps and better training.', 'decoct', SYS('dual_decoction', 'one brew for traps and training')),
     st(40, 'Strength from quality', 'quality', '1% of brews are masterworks: one extra.'),
     st(50, 'Distilling', 'method', 'Distilling: 15% faster, but 15% less XP and fewer masterworks.', 'distil'),
-    st(60, 'Apothecary orders', 'commission', 'Orders for brews from people you know.'),
+    st(60, 'Big orders', 'commission', 'Some of the notes that ask for brews now ask for three times as many, and pay for it.'),
     st(70, 'Moon and storm herbs', 'event', 'A dew-heavy morning: double brews for a few batches and a small gift.'),
     st(80, 'Elixir records', 'record', 'Your masterworks are kept per brew.'),
     st(90, 'Panacea', 'legend', 'Cold steeping a blend in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
@@ -68969,7 +69085,7 @@ D.DEPTH = {
     st(30, 'Quiet hours', 'cond', 'Each working takes best in one weather or hour. Then: double pieces +15%, masterworks ×3.'),
     st(40, 'Records', 'record', 'Your masterworks are kept per working.'),
     st(50, 'Rune burning', 'method', 'Rune burning: 15% faster, but 15% less XP and fewer masterworks.', 'runeburn'),
-    st(60, 'Commissions', 'commission', 'Orders for gems and infusions from people you know.'),
+    st(60, 'Big orders', 'commission', 'Some of the notes that ask for shards or gems now ask for three times as many, and pay for it.'),
     st(70, 'A humming rune', 'event', 'The stone hums: double for a few workings and a small gift.'),
     st(80, 'First enchanter’s sigil', 'legend', 'Slow inking in a working’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(90, 'Starmetal infusions', 'have', 'Starmetal gear, one piece a level from 90.', { unl: 'Starmetal dagger' }),
@@ -68980,7 +69096,7 @@ D.DEPTH = {
     st(30, 'Tier IV studies', 'have', 'The last tier of studies opens.', { unl: 'Tier IV studies' }),
     st(40, 'Treatises on towns', 'have', 'Write a book about a town, and any shop will sell you its local supplies.', { unl: 'Write books on towns' }),
     st(50, 'Four more towns', 'have', 'Mucklefen, Smeltham, Highstairs and the Hollow Crown to write about.', { unl: 'Write four more books on towns' }),
-    st(60, 'Library orders', 'commission', 'Someone you know wants studies finished: complete a number of them for coins and XP.'),
+    st(60, 'Big orders', 'commission', 'Some of the notes that ask for studies now ask for three times as many, and pay for it.'),
     st(70, 'Visiting scholars', 'event', 'A visiting scholar now and then: your next studies give double XP, and leave a small gift.'),
     st(80, 'Treatises on materials', 'have', 'Write a book about a material and you get a new way to work it: old armour back into bars, seeds out of your own crops.', { unl: 'Write books on materials' }),
     st(90, 'Treatises on gems and seeds', 'have', 'Two more books on materials: splitting gems, and saving seed.', { unl: 'Write books on gems and seeds' }),
@@ -68991,7 +69107,7 @@ D.DEPTH = {
     st(30, 'Cargo grades', 'quality', 'A voyage’s haul comes fine (8%, one extra) or prize (1.5%, two extra and some XP).'),
     st(40, 'Island charts', 'record', 'Your fine and prize hauls are kept per island.'),
     st(50, 'Sea events', 'event', 'Whales alongside or a following wind: double loot for a few voyages and a small gift.'),
-    st(60, 'Trade contracts', 'commission', 'Orders for cargo from people you know.'),
+    st(60, 'Big orders', 'commission', 'Some of the notes that ask for voyages now ask for three times as many, and pay for it.'),
     st(70, 'Deep-sea trawl', 'method', 'Deep-sea trawl: double loot +8%, but 15% less XP and fewer rare finds.', 'trawl'),
     st(80, 'Sail by the stars', 'method', 'Sail by the stars: 10% more XP and rare finds ×2.5, but 15% slower.', 'stars'),
     st(90, 'Ghost ship', 'legend', 'Sailing by the stars in an island’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
@@ -69002,7 +69118,7 @@ D.DEPTH = {
     st(30, 'Digs', 'method', 'Digs: double finds +5% and rare finds ×2, but 15% slower.', 'digs'),
     st(45, 'Smeltham', 'have', 'Chart Smeltham and there are three more places to find, the scrap heap among them.', { unl: 'Smeltham field chart' }),
     st(50, 'Hidden paths', 'method', 'Hidden paths: 15% faster, but 15% less XP and fewer rare finds.', 'paths'),
-    st(60, 'Scholars’ expeditions', 'commission', 'Orders for what your walks turn up, from people you know.'),
+    st(60, 'Big orders', 'commission', 'Some of the notes that ask for walks now ask for three times as many, and pay for it.'),
     st(70, 'The coast path', 'have', 'A long walk through Withy Green, Mossbarrow and Saltmere, with something from each and one great landmark.', { unl: 'The coast path' }),
     st(80, 'The mountain pass', 'have', 'Cold Edge, Mucklefen and Smeltham in one walk, and a landmark a hundred feet long.', { unl: 'The mountain pass' }),
     st(90, 'Buried by the road', 'legend', 'Digging in a town’s own weather or hour can turn up a legendary find, certain within 2,500 tries.'),
@@ -69013,7 +69129,7 @@ D.DEPTH = {
     st(30, 'Stronger bonds', 'have', 'Your beasts\' bonuses are 15% stronger.', { unl: 'Beast bonuses +15%' }),
     st(40, 'Skilled beasts', 'have', 'Skilled beasts can be caught.', { unl: 'Skilled beasts' }),
     st(50, 'Wild gatherings', 'event', 'Beasts gather: double XP for a few capture tries and a small gift.'),
-    st(60, 'Beast jobs', 'commission', 'A job from someone you know: a number of capture tries.'),
+    st(60, 'Big orders', 'commission', 'Some of the notes that ask for goes at a wild beast now ask for three times as many, and pay for it.'),
     st(70, 'Patient coaxing', 'method', 'Patient coaxing: 10% slower, but each capture try has a 10% chance to pay its XP twice.', 'coax'),
     st(80, 'Master beasts', 'have', 'Master beasts can be caught.', { unl: 'Master beasts' }),
     st(90, 'Sanctuary records', 'record', 'How many capture tries you have put into each beast.'),
@@ -69079,7 +69195,7 @@ const unlLine = (sk, s) => { const k = s.kind, maker = ['cooking', 'smithing', '
   if (k === 'signature') return [`${s.name} (${s.arg.line})`];
   if (k === 'method') return [].concat(s.arg).map(id => { const m = (D.DEPTH_METHODS[sk] || []).find(x => x.id === id); return m ? `${m.name} (${DQ.depthMethodWords(sk, m).join(', ')})` : ''; }).filter(Boolean);
   return [{ cond: `${s.name} (${(C.verb || 'Best')} in one weather or hour)`, event: `${s.name} (Now and then, double ${words(sk)[0]} for a few ${words(sk)[1]})`, quality: maker ? `${s.name} (Now and then a masterwork: one extra)` : `${s.name} (Now and then a fine or prize find: one or two extra)`, record: `${s.name} (Your best ${words(sk)[0]} on record)`,
-    commission: C.comm === 'kill' ? `${s.name} (Townsfolk pay you to beat creatures)` : C.comm === 'count' ? `${s.name} (Townsfolk give you jobs)` : `${s.name} (Townsfolk order things from you)`, legend: `${s.name} (A legendary find)`, byproduct: `${s.name} (Extra materials from level 50 ${({ woodcutting: 'trees', mining: 'rocks', hunting: 'animals' })[sk] || 'spots'})`,
+    commission: C.comm === 'kill' ? `${s.name} (Townsfolk pay you to beat creatures)` : `${s.name} (Some notes on the board ask for three times as much, and pay for it)`, legend: `${s.name} (A legendary find)`, byproduct: `${s.name} (Extra materials from level 50 ${({ woodcutting: 'trees', mining: 'rocks', hunting: 'animals' })[sk] || 'spots'})`,
     own: sk === 'beastmastery' ? `${s.name} (Your own beast: chance of double XP +10%)` : maker ? `${s.name} (Your own pick: chance of a masterwork ×2)` : `${s.name} (Your own spot: chance of finding a rare ×2)` }[k]].filter(Boolean); };
 const SYS_NAME = { pots: 'Fish pots', ancient: 'Ancient trees', shaft: 'Deep shafts', notoriety: 'Notoriety', fence: 'The fence', heist: 'Heists', cross: 'Cross-breeding', lines: 'Livestock lines', travel_meals: 'Travel meals', shared_heat: 'Shared-heat alloying', jewellery_sets: 'Jewellery sets', shallow_refit: 'Shallow-water refits', dual_decoction: 'Decoctions' };
 D.DEPTH_SYSTEM_LABELS = new Set();
@@ -69244,7 +69360,7 @@ DQ.depthCycle = (a, made, extra) => {
   if (ok && SPOT[key] && SPOT[key].rare) rareRoll(sk, key, 1);
   if (ok) { DQ.legendLeadTick?.(sk, key); legendRoll(sk, key); }
   if (ok && reached(sk, 'byproduct') && byproductSpot(SPOT[key]) && chance(D.DEPTH_BY)) { const by = CFG[sk].by || []; if (by.length) { const id = by.length > 1 ? DQ.pick(by) : by[0]; give(id, 1); say(`You also get ${nm(id).toLowerCase()}.`); } }
-  if (ok) orderTick(sk, key, a);
+  if (ok) DQ.orderTick(sk, key);
   const mth = DQ.depthMethod(sk);
   if (mth.risk && methodLive(sk, mth) && a.kind !== 'crop' && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on) && chance(mth.risk)) {
     a.depthStall = Math.round(3 * DQ.actDur(a));
@@ -69352,7 +69468,7 @@ const studyDone = tid => { const sk = 'research', key = 'study:' + tid, t = D.TE
   const ev = z.event; if (ev && ev.key === 'research') { xp(sk, gain); ev.left--; if (ev.left <= 0) { z.event = null; say(`${ev.name} heads home.`, ''); } }
   else if (!ev && reached(sk, 'event') && chance(tid === 'field_notes' ? .01 : .05)) { const gift = D.GEM_WEIGHTS ? DQ.weighted(D.GEM_WEIGHTS) : null; z.event = { sk, key: 'research', name: 'A visiting scholar', left: 3, until: GT() + 600 * MIN, gift }; if (gift) give(gift, 1); say(`A visiting scholar arrives: your next 3 studies give double XP${gift ? `, and ${nm(gift).toLowerCase()}` : ''}.`); }
   const b = best(key); b.done = (b.done || 0) + 1;
-  orderTick(sk, key, null); };
+  DQ.orderTick(sk, key); };
 
 const SOIL_MAX = 3;
 const soilLimit = () => reached('farming', 'signature') ? SOIL_MAX : 1;
@@ -69387,7 +69503,7 @@ DQ.depthSeason = season;
 const met = () => (DQ.folkMet ? DQ.folkMet() : []);
 const giverFor = sk => { const all = met(); if (!all.length) return null; const pref = (CFG[sk] || {}).givers || []; return all.find(f => pref.includes(f.id)) || all[hash(sk) % all.length]; };
 const XPOF = (sk, key) => { const s = SPOT[key]; if (!s) return 0; const n = D.NODE && D.NODE[key]; if (n) return n.xp || 0; if (s.kind === 'sail') return (D.VOYAGE[s.id] || {}).xp || 0; if (s.kind === 'crop') return (D.CROP[s.id] || {}).hxp || 0; if (s.kind === 'survey') return (D.RECIPES[s.recipe] || {}).xp || 0; if (s.kind === 'hunt') return DQ.huntXp ? DQ.huntXp(s.id, true) : 0; return 0; };
-const deliverables = sk => { const L = lvl(sk), out = [];
+const deliverables = (sk, all) => { const L = lvl(sk), out = [];
   if (['fishing', 'woodcutting', 'mining'].includes(sk)) { const kind = { fishing: 'fish', woodcutting: 'wood', mining: 'mine' }[sk];
     for (const n of D.NODES[kind] || []) if (n.lvl <= L && n.item && (!DQ.nodeHere || DQ.nodeHere(n)) && (!DQ.itemDiscovered || DQ.itemDiscovered(n.item))) out.push({ item: n.item, each: 1, xp: n.xp, lvl: n.lvl }); }
   else if (sk === 'farming') { for (const c of D.CROPS || []) if (c.lvl <= L && DQ.have && (DQ.itemDiscovered ? DQ.itemDiscovered('crop_' + c.id) : true)) out.push({ item: 'crop_' + c.id, each: (c.yld[0] + c.yld[1]) / 2, xp: c.hxp, lvl: c.lvl }); }
@@ -69396,25 +69512,19 @@ const deliverables = sk => { const L = lvl(sk), out = [];
   else if (sk === 'exploration') { for (const s of D.SURVEYS || []) { const r = D.RECIPES['observe_' + s.town]; if (!r || r.lvl > L || (DQ.recipeGate && DQ.recipeGate(r))) continue; out.push({ item: s.material, each: r.out[s.material] || 1, xp: r.xp, lvl: r.lvl }); } }
   else { for (const r of Object.values(D.RECIPES)) { if (r.skill !== sk || r.once || r.treatise || r.lvl > L || r.skill === 'exploration') continue; if (DQ.recipeDiscovered && !DQ.recipeDiscovered(r)) continue; if (DQ.recipeGate && DQ.recipeGate(r)) continue;
       const o = Object.keys(r.out)[0], it = D.ITEMS[o]; if (!it || it.type === 'tool' || it.type === 'boat' || it.unique) continue; out.push({ item: o, each: r.out[o], xp: r.xp, lvl: r.lvl, gear: !!it.slot || it.type === 'gem' }); } }
-  return out.sort((a, b) => b.lvl - a.lvl).slice(0, 6); };
+  out.sort((a, b) => b.lvl - a.lvl); return all ? out : out.slice(0, 6); };
+DQ.depthDeliverables = deliverables;
 const killables = sk => { const cl = DQ.combatLvl ? DQ.combatLvl() : lvl(sk), kills = (S().beast || {}).kills || {}, taken = new Set(Object.entries(Z().comm).filter(([k, c]) => k !== sk && c.mon).map(([, c]) => c.mon));
   return (D.MONLIST || []).filter(m => !m.boss && !m.mini && !m.tower && !m.ground && !(DQ.isAnimal && DQ.isAnimal(m.id)) && (kills[m.id] || 0) > 0 && (!DQ.townUnlocked || DQ.townUnlocked(m.town)) && (m.cl || 1) <= cl + 3 && !taken.has(m.id))
     .sort((a, b) => (b.cl || 0) - (a.cl || 0)).slice(0, 6); };
 const killablesFor = sk => { const own = killables(sk); if (own.length) return own; const keep = Z().comm; const saved = {}; for (const [k, c] of Object.entries(keep)) if (k !== sk && c.mon) { saved[k] = c; delete keep[k]; } try { return killables(sk); } finally { Object.assign(keep, saved); } };
 DQ.depthKillables = killables;
-const countJob = sk => sk === 'thieving' ? { what: 'clean lifts', n: 25 + Math.floor(lvl(sk) / 3), xpEach: Math.max(8, ...((D.NODES.thieve || []).filter(n => n.lvl <= lvl(sk)).map(n => n.xp))) * .6 }
-  : sk === 'research' ? { what: 'studies finished', n: 12 + Math.floor(lvl(sk) / 5) , xpEach: (DQ.researchXp && D.TECH && D.TECH.field_notes ? DQ.researchXp(D.TECH.field_notes) : 60) * .6 }
-  : { what: 'capture tries', n: 12 + Math.floor(lvl(sk) / 5), xpEach: 6 * (5 + lvl(sk) * .35) * .6 };
 const makeOrder = sk => { const c = CFG[sk]; if (!c || !c.comm) return null; const f = giverFor(sk); if (!f) return null; const z = Z(), done = z.orders[sk] || 0, L = lvl(sk);
   const base = { giver: f.n, at: GT(), done: 0 };
-  if (c.comm === 'deliver') { const list = deliverables(sk); if (!list.length) return null; const d = list[(hash(sk) + done) % list.length];
-    const acts = d.gear ? 2 + Math.floor(L / 25) : 8 + Math.floor(L / 5), n = Math.max(1, Math.round(acts * d.each)), it = D.ITEMS[d.item];
-    return Object.assign(base, { type: 'deliver', item: d.item, n, coins: Math.round(n * Math.max(1, it.val || 1) * 1.5 + 15 + L * 2), xp: Math.round(acts * d.xp * 1.25) }); }
-  if (c.comm === 'count') { const j = countJob(sk); return Object.assign(base, { type: 'count', what: j.what, n: j.n, coins: Math.round(40 + L * 8), xp: Math.round(j.n * j.xpEach) }); }
   if (c.comm === 'kill') { const list = killablesFor(sk); if (!list.length) return null; const m = list[(hash(sk) + done) % list.length], n = 10 + Math.floor(L / 6);
     return Object.assign(base, { type: 'kill', mon: m.id, start: winsFor(sk, m.id), sw: 1, n, coins: Math.round(n * ((m.cl || 1) * 2 + 5)), xp: Math.round(n * (m.hp || 10) * 1.2) }); }
   return null; };
-DQ.depthOrder = sk => { if (!reached(sk, 'commission')) return null; const z = Z(); let o = z.comm[sk];
+DQ.depthOrder = sk => { if (!STYLE_SK[sk] || !reached(sk, 'commission')) return null; const z = Z(); let o = z.comm[sk];
   if (o && o.type === 'kill' && !(D.MON[o.mon])) { delete z.comm[sk]; o = null; }
   if (!o && !DQ.forecasting) { o = makeOrder(sk); if (o) z.comm[sk] = o; }
   return o || null; };
@@ -69426,20 +69536,18 @@ DQ.styleWinsFor = winsFor;
 (DQ.saveChecks = DQ.saveChecks || []).push(st => { const w = st.styleWins, out = {}; if (w && typeof w === 'object') for (const sk of Object.keys(STYLE_SK)) { const t = w[sk]; if (!t || typeof t !== 'object') continue; out[sk] = {};
   for (const [k, v] of Object.entries(t)) if (D.MON[k] && Number.isFinite(+v) && +v > 0) out[sk][k] = Math.floor(+v); } st.styleWins = out;
   const c = st.depth && st.depth.comm; if (c && typeof c === 'object') for (const sk of Object.keys(STYLE_SK)) { const o = c[sk]; if (o && o.type === 'kill' && !o.sw) { o.start = (out[sk] || {})[o.mon] || 0; o.sw = 1; } } });
-DQ.depthOrderProgress = (sk, o) => { o = o || Z().comm[sk]; if (!o) return 0; if (o.type === 'deliver') return Math.min(o.n, DQ.have(o.item)); if (o.type === 'kill') return Math.min(o.n, Math.max(0, winsFor(sk, o.mon) - o.start)); return Math.min(o.n, o.done || 0); };
+DQ.depthOrderProgress = (sk, o) => { o = o || Z().comm[sk]; return o && o.type === 'kill' ? Math.min(o.n, Math.max(0, winsFor(sk, o.mon) - o.start)) : 0; };
 DQ.depthOrderReady = sk => { const o = Z().comm[sk]; return !!o && DQ.depthOrderProgress(sk, o) >= o.n; };
 const ORDER_WAIT = D.DEPTH_ORDER_WAIT = 5 * MIN;
 DQ.depthOrderWait = sk => { const o = Z().comm[sk]; return o ? Math.max(0, (o.at || 0) + ORDER_WAIT - GT()) : 0; };
-const orderTick = (sk, key) => { const o = Z().comm[sk]; if (!o || o.type !== 'count') return; if (sk === 'thieving' && !key.startsWith('thieve:')) return; o.done = Math.min(o.n, (o.done || 0) + 1); };
 DQ.depthDeliver = sk => { if (DQ.forecasting || !S()) return false; const z = Z(), o = z.comm[sk]; if (!o || DQ.depthOrderProgress(sk, o) < o.n) return false;
   const before = JSON.parse(JSON.stringify(S())); let pay = 0;
   paying = true;
-  try { if (o.type === 'deliver') { if (!DQ.take(o.item, o.n)) { paying = false; return false; } }
-    DQ.addCoins(pay = DQ.orderCoins(o)); DQ.addXp(sk, o.xp, { raw: true });
+  try { DQ.addCoins(pay = DQ.orderCoins(o)); DQ.addXp(sk, o.xp, { raw: true });
     z.orders[sk] = (z.orders[sk] || 0) + 1; delete z.comm[sk]; DQ.qev('order', sk);
   } finally { paying = false; }
-  if (DQ.save && !DQ.save()) { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; DQ.toast && DQ.toast('That couldn’t be saved, so nothing was handed over. Please try again.', true); return false; }
-  say(`${o.giver} pays ${fmt(pay)} coins for the order.`, 'quest'); DQ.sfx && DQ.sfx('coin');
+  if (DQ.save && !DQ.save()) { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; DQ.toast && DQ.toast('That couldn’t be saved, so nothing was paid. Please try again.', true); return false; }
+  say(`${o.giver} pays ${fmt(pay)} coins for the bounty.`, 'quest'); DQ.sfx && DQ.sfx('coin');
   DQ.depthOrder(sk); if (DQ.save) DQ.save(); return true; };
 DQ.depthNewOrder = sk => { if (DQ.forecasting || DQ.depthOrderWait(sk) > 0) return false; const z = Z(); z.orders[sk] = (z.orders[sk] || 0) + 1; delete z.comm[sk]; DQ.depthOrder(sk); if (z.comm[sk]) z.comm[sk].at = GT(); if (DQ.save) DQ.save(); return true; };
 
@@ -69538,20 +69646,11 @@ const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid =
   return bits.join(''); };
 const SOON_ICON = { cond: 'sun', event: 'star', quality: 'trophy', record: 'trophy', commission: 'quest', legend: 'star', byproduct: 'bag', own: 'pin' };
 const soonHtml = () => '';
-const orderHtml = sk => { if (!reached(sk, 'commission')) return ''; const o = DQ.depthOrder(sk);
-  if (!o) { const kill = (CFG[sk] || {}).comm === 'kill', why = !met().length ? 'Meet someone in town to get orders.' : kill ? 'Beat a creature in a town you can reach to get bounties.' : (CFG[sk] || {}).comm === 'deliver' ? 'Make or find something people want.' : 'No order just now.';
-    return `<span class="dp-chip dp-order idle" data-dpk="order" data-tip="text:${esc(why)}">${ico('quest')}</span>`; }
-  const have = DQ.depthOrderProgress(sk, o), ready = have >= o.n, wait = DQ.depthOrderWait(sk), m = o.type === 'kill' ? D.MON[o.mon] : null;
-  const pic = o.type === 'deliver' ? (UI.needLink ? UI.needLink(o.item, itemPic(o.item), { count: `${fmt(DQ.have(o.item))} / ${fmt(o.n)}` }) : itemPic(o.item)) : m ? `<span class="dp-ipic">${DQ.monSprite ? DQ.monSprite(m, 32) : ''}</span>` : `<span class="dp-ipic">${ico(sk)}</span>`;
-  const who = DQ.folkShort(o.giver);
-  const what = o.type === 'deliver' ? `${who} wants ${o.n} ${nm(o.item).toLowerCase()}` : o.type === 'kill' ? `${who} wants ${o.n} ${(DQ.monName ? DQ.monName(m) : m.name).toLowerCase()} beaten${STYLE_SK[sk] ? ' with ' + ({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk] : ''}` : `${who} wants ${o.n} ${o.what}`;
-  return `<div class="dp-order ${ready ? 'ready' : ''}" data-dpk="order" data-tip="text:${esc(`${o.giver}${o.type === 'deliver' && DQ.findVerb ? `, ${DQ.findVerb(o.item)} ${nm(o.item)}` : ''}. Pays ${fmt(DQ.orderCoins(o))} coins and ${fmt(o.xp)} ${D.DEPTH_SKILL_NAME(sk)} XP.`)}">${DQ.folkPortrait ? DQ.folkPortrait(o.giver, 32, 'dp-face') : ''}${pic}<span class="dp-otxt">${esc(what)} <span class="mono">${fmt(have)}/${fmt(o.n)}</span></span>${UI.money ? UI.money(DQ.orderCoins(o)) : ''}
-    <button class="btn sm ${ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button>${wait > 0 ? `<span class="dp-wait" data-dpk="orderwait" role="status" data-tip="text:You can swap an order for another once every ${ORDER_WAIT / MIN} minutes of play">Swaps every ${ORDER_WAIT / MIN} min, <b class="mono">${waitTxt(wait)}</b></span>` : `<button class="btn sm dp-new" data-do="depthneworder" data-a="${sk}" aria-label="Swap for another order" data-tip="text:Swap for another order (once every ${ORDER_WAIT / MIN} minutes)">↻</button>`}</div>`; };
-DQ.depthOrderSkills = () => Object.keys(CFG).filter(sk => D.SK[sk] && reached(sk, 'commission'));
+DQ.depthOrderSkills = () => Object.keys(STYLE_SK).filter(sk => D.SK[sk] && reached(sk, 'commission'));
 DQ.depthOrderStyle = sk => !!STYLE_SK[sk];
-const orderLine = sk => { if (!reached(sk, 'commission')) return ''; return UI.boardLine ? (DQ.depthOrder(sk) ? `<div class="dp-order-line" data-dpk="order">${UI.boardLine(STYLE_SK[sk] ? 'wanted' : 'orders', sk)}</div>` : '') : orderHtml(sk); };
-DQ.depthOrderInfo = sk => { const o = DQ.depthOrder(sk); if (!o) return null; const m = o.type === 'kill' ? D.MON[o.mon] : null;
-  const what = o.type === 'deliver' ? `${o.n} ${nm(o.item).toLowerCase()}` : o.type === 'kill' ? `${o.n} ${(DQ.monName ? DQ.monName(m) : m.name).toLowerCase()} beaten${STYLE_SK[sk] ? ' with ' + ({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk] : ''}` : `${o.n} ${o.what}`;
+const orderLine = sk => { if (!UI.boardLine) return ''; const l = STYLE_SK[sk] ? (DQ.depthOrder(sk) ? UI.boardLine('wanted', sk) : '') : DQ.orderFor(sk) ? UI.boardLine('orders', sk) : ''; return l ? `<div class="dp-order-line" data-dpk="order">${l}</div>` : ''; };
+DQ.depthOrderInfo = sk => { const o = DQ.depthOrder(sk); if (!o) return null; const m = D.MON[o.mon];
+  const name = (DQ.monName ? DQ.monName(m) : m.name).toLowerCase(), what = `${o.n} ${DQ.countName ? DQ.countName(o.n, name) : name} beaten with ${({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk]}`;
   return { o, what, have: DQ.depthOrderProgress(sk, o), ready: DQ.depthOrderProgress(sk, o) >= o.n, wait: DQ.depthOrderWait(sk), mon: m, swapEvery: ORDER_WAIT / MIN, waitTxt: waitTxt(DQ.depthOrderWait(sk)) }; };
 const waitTxt = ms => ms >= MIN ? `${Math.ceil(ms / MIN)}m` : `${Math.max(1, Math.ceil(ms / 1000))}s`;
 const ownHtml = (sk, key) => { if (!reached(sk, 'own') || !key) return ''; const mine = Z().own[sk] === key, tip = sk === 'beastmastery' ? `${dblPhrase(sk)} +10%` : `${rarePhrase(sk).toLowerCase()} ×2, ${dblPhrase(sk).toLowerCase()} +10%`;
@@ -71641,27 +71740,25 @@ if (UI.depthBlock) { const b0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {})
 <script>
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico } = Q;
-UI.boardTab = 'today';
+UI.boardTab = 'orders';
 const orderSkills = () => (Q.depthOrderSkills ? Q.depthOrderSkills() : []);
 const ready = sk => !!(Q.depthOrderReady && Q.depthOrderReady(sk));
 const champs = () => D.MONLIST.filter(m => m.champ && Q.champOffered && Q.champOffered(m));
 const challenges = () => D.MONLIST.filter(m => m.mini && !m.tower && !m.champ && Q.townUnlocked(m.town)).sort((a, b) => a.cl - b.cl);
 const beaten = m => (S().beast.kills[m.id] || 0) > 0;
 const counts = () => { const os = orderSkills();
-  const today = (Q.dailyOffers ? Q.dailyOffers() : []).filter(e => !e.paid && e.have >= e.target).length;
-  const orders = os.filter(sk => !Q.depthOrderStyle(sk) && ready(sk)).length;
-  const p = Q.warrantProgress && Q.warrantProgress(), wanted = (p && p.got >= p.w.n ? 1 : 0) + os.filter(sk => Q.depthOrderStyle(sk) && ready(sk)).length;
+  const orders = Q.ordersReady ? Q.ordersReady() : 0;
+  const p = Q.warrantProgress && Q.warrantProgress(), wanted = (p && p.got >= p.w.n ? 1 : 0) + os.filter(ready).length;
   const chall = challenges().filter(m => !beaten(m) && Q.combatLvl() >= m.mini.req).length;
-  return { today, orders, wanted, chall }; };
-const TABS = [['today', 'Today', 'clock'], ['orders', 'Orders', 'quest'], ['wanted', 'Wanted', 'attack'], ['challenges', 'Challenges', 'skull']];
+  return { orders, wanted, chall }; };
+const TABS = [['orders', 'Orders', 'quest'], ['wanted', 'Wanted', 'attack'], ['challenges', 'Challenges', 'skull']];
 const section = (label, body) => body ? `<section class="nb-sec"><h3 class="nb-label">${label}</h3>${body}</section>` : '';
-const orderCard = sk => { const r = Q.depthOrderInfo(sk); if (!r) return ''; const o = r.o, it = o.item && D.ITEMS[o.item];
-  const pic = it ? (UI.needLink ? UI.needLink(o.item, Q.itemIco(it), { count: `${Q.fmt(Q.have(o.item))} / ${Q.fmt(o.n)}` }) : Q.itemIco(it)) : r.mon ? Q.monSprite(r.mon, 48) : ico(sk);
-  const swap = r.wait > 0 ? `<span class="nb-wait" data-tip="text:You can swap an order for another once every ${r.swapEvery} minutes of play">New order in <b class="mono">${r.waitTxt}</b></span>` : `<button class="btn sm nb-swap" data-do="depthneworder" data-a="${sk}" data-tip="text:Swap for another order (once every ${r.swapEvery} minutes)">Swap</button>`;
+const orderCard = sk => { const r = Q.depthOrderInfo(sk); if (!r) return ''; const o = r.o, pic = Q.monSprite(r.mon, 48);
+  const swap = r.wait > 0 ? `<span class="nb-wait" data-tip="text:You can swap a bounty for another once every ${r.swapEvery} minutes of play">New bounty in <b class="mono">${r.waitTxt}</b></span>` : `<button class="btn sm nb-swap" data-do="depthneworder" data-a="${sk}" data-tip="text:Swap for another bounty (once every ${r.swapEvery} minutes)">Swap</button>`;
   return `<article class="nb-order ${r.ready ? 'ready' : ''}" data-sk="${sk}"><span class="nb-face">${Q.folkPortrait ? Q.folkPortrait(o.giver, 64) : ''}</span>
     <span class="nb-t"><small class="nb-who">${ico(sk)}${esc(o.giver)}, ${esc(D.SK[sk].name)}</small><b>Wants ${esc(r.what)}</b><span class="nb-prog"><span class="bar"><i style="width:${Math.round(100 * r.have / o.n)}%"></i></span><span class="mono">${Q.fmt(r.have)} / ${Q.fmt(o.n)}</span></span></span>
     <span class="nb-pic">${pic}</span>
-    <span class="nb-act"><span class="nb-pay">${UI.money(Q.orderCoins(o))}<small>${Q.fmt(o.xp)} XP</small></span><button class="btn ${r.ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${r.ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button>${swap}</span></article>`; };
+    <span class="nb-act"><span class="nb-pay">${UI.money(Q.orderCoins(o))}<small>${Q.fmt(o.xp)} XP</small></span><button class="btn ${r.ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${r.ready ? '' : 'disabled'}>Claim</button>${swap}</span></article>`; };
 const champCard = m => { const done = Q.champBeaten(m.id), area = Object.values(D.AREAS || {}).flat().find(a => a.id === m.champ.area);
   return `<article class="nb-champ ${done ? 'done' : ''}"><span class="nb-art">${Q.monSprite(m, 64)}</span><span class="nb-t"><b>${esc(m.name)}</b><small>${esc(area ? `${area.name}, ${D.TOWN[m.town].name}` : D.TOWN[m.town].name)}, level ${m.cl}</small><small>${esc(m.champ.line)}</small></span>
     ${done ? `<span class="tag ok">✓ Beaten</span>` : `<button class="btn nb-route" data-do="boardfight" data-a="${m.id}">${ico('attack')}Find it</button>`}</article>`; };
@@ -71669,29 +71766,27 @@ const challengeCard = m => { const done = beaten(m), ok = Q.combatLvl() >= m.min
   return `<article class="nb-champ ${done ? 'done' : ''}"><span class="nb-art">${Q.monSprite(m, 64)}</span><span class="nb-t"><b>${esc(m.name)}</b><small>${esc(D.TOWN[m.town].name)}, Combat ${m.mini.req}</small>${m.mini.line ? `<small>${esc(m.mini.line)}</small>` : ''}</span>
     ${done ? `<span class="tag ok">✓ Beaten</span>` : ok ? `<button class="btn nb-route" data-do="boardfight" data-a="${m.id}">${ico('attack')}${here ? 'To the fight' : `Travel to ${esc(D.TOWN[m.town].name)}`}</button>` : `<span class="tag">${ico('lock')}Combat ${m.mini.req}</span>`}</article>`; };
 const body = tab => {
-  if (tab === 'today') return `<p class="nb-lede">Three small jobs a day. New ones in ${UI.dailyTurnsIn ? UI.dailyTurnsIn() : 'a day'}.</p>${UI.dailyCardsHtml ? UI.dailyCardsHtml() : ''}`;
-  if (tab === 'orders') { const os = orderSkills().filter(sk => !Q.depthOrderStyle(sk));
-    const has = os.filter(sk => Q.depthOrderInfo(sk)), none = os.filter(sk => !has.includes(sk));
-    return os.length ? `<p class="nb-lede">People you’ve met want things you make and gather, one order a skill at a time.${Q.specCraft && Q.specCraft() ? ` ${Q.specCraftSays()}` : ''}</p><div class="nb-list">${has.sort((a, b) => ready(b) - ready(a)).map(orderCard).join('')}</div>${none.length ? `<p class="nb-none">No order yet for ${none.map(sk => esc(D.SK[sk].name)).join(', ')}. They come as you meet people and open new work.</p>` : ''}`
-      : UI.emptyState('board', 'Nothing on the board but pins.', 'Orders open at level 70 of a gathering or making skill.'); }
-  if (tab === 'wanted') { const st = orderSkills().filter(sk => Q.depthOrderStyle(sk)), w = UI.wantedStrip ? UI.wantedStrip() : '', cs = champs();
+  if (tab === 'orders') return UI.ordersHtml ? UI.ordersHtml() : UI.emptyState('board', 'Nothing on the board but pins.', 'Finish somebody’s first job and they’ll start asking for things here.');
+  if (tab === 'wanted') { const st = orderSkills(), w = UI.wantedStrip ? UI.wantedStrip() : '', cs = champs();
     const out = section('Rook’s warrant', w) + section('Bounties', st.length ? `<div class="nb-list">${st.map(orderCard).join('')}</div>` : '') + section('Champions', cs.length ? `<div class="nb-list">${cs.map(champCard).join('')}</div>` : '');
     return out || UI.emptyState('board', 'No posters up yet.', 'Warrants come at Combat 5; bounties at Melee, Ranged or Magic 60; a champion after 25 wins against its kind.'); }
   const cs = challenges(); return cs.length ? `<p class="nb-lede">The tough ones on the road to each town's boss. Each pays its quest once.</p><div class="nb-list">${cs.map(challengeCard).join('')}</div>` : UI.emptyState('board', 'Nobody has asked yet.', 'Challenges appear as you reach new towns.'); };
-UI.V.noticeboard = () => { orderSkills().forEach(sk => Q.depthOrder(sk)); const c = counts(), tab = UI.boardTab, n = { today: c.today, orders: c.orders, wanted: c.wanted, challenges: c.chall };
+UI.V.noticeboard = () => { orderSkills().forEach(sk => Q.depthOrder(sk)); const c = counts(), tab = UI.boardTab, n = { orders: c.orders, wanted: c.wanted, challenges: c.chall };
   const nav = `<nav class="lr-cats panel shop-cats nb-cats" role="tablist" aria-label="Notice board"><span class="lr-label">Jobs</span>${TABS.map(([k, name, ic]) => `<button class="lr-cat shop-cat ${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-do="boardtab" data-a="${k}"><span class="lr-c-name">${ico(ic)}<span>${name}</span></span>${n[k] ? `<small class="lr-c-count">${n[k]} ready</small>` : ''}</button>`).join('')}</nav>`;
   return `<div class="shop-shell notice-board">${nav}<section class="panel nb-main"><div class="phead"><h2>${TABS.find(t => t[0] === tab)[1]}</h2></div><div class="nb-body">${body(tab)}</div></section></div>`; };
 UI.boardLine = (tab, sk) => { let face = '', txt = '', done = false;
   if (tab === 'wanted' && !sk) { const p = Q.warrantProgress && Q.warrantProgress(), w = p ? p.w : Q.wantedOpen && Q.wantedOpen() && Q.warrantOffer && Q.warrantOffer(); if (!w) return '';
     const m = D.MON[w.mon]; face = Q.folkPortrait ? Q.folkPortrait(w.giver, 32, 'nb-line-face') : ''; done = !!(p && p.got >= w.n);
     txt = p ? `Rook’s warrant: <span class="mono">${p.got} / ${w.n}</span> ${esc((Q.monName ? Q.monName(m) : m.name).toLowerCase())}` : `Rook has a warrant for you`; }
+  else if (tab === 'orders') { const o = Q.orderFor(sk); if (!o) return ''; const f = D.FOLK.find(x => x.id === o.who); face = Q.folkPortrait ? Q.folkPortrait(f.n, 32, 'nb-line-face') : ''; done = Q.orderReady(o);
+    txt = `${esc(Q.folkShort(f.n))}: <span class="mono">${Q.fmt(Q.orderHave(o))} / ${Q.fmt(o.n)}</span> ${esc(Q.orderWhat(o).replace(/^./, c => c.toLowerCase()))}`; }
   else { const r = Q.depthOrderInfo && Q.depthOrderInfo(sk); if (!r) return ''; face = Q.folkPortrait ? Q.folkPortrait(r.o.giver, 32, 'nb-line-face') : ''; done = r.ready;
     const who = String(r.o.giver).split(' ').filter(x => !/^(the|Old|Elder|Sergeant|Seamstress|Hunter|Archivist|Harbourmaster|Mother|Granny|Foreman|Warden|Abbot|Smith|Captain|Coach|Fencing-master|Fletcher|Examiner)$/i.test(x))[0] || r.o.giver;
     txt = `${esc(who)}: <span class="mono">${Q.fmt(r.have)} / ${Q.fmt(r.o.n)}</span> ${esc(r.what.replace(/^\d+ /, ''))}`; }
   return `<button type="button" class="nb-line ${done ? 'ready' : ''}" data-do="noticeopen" data-a="${tab}"${sk ? ` data-b="${sk}"` : ''} data-tip="text:${done ? 'Ready to hand in on the Notice board' : 'Open it on the Notice board'}">${face}<span>${txt}</span>${done ? '<b class="nb-line-go">Ready</b>' : ''}${ico('pin')}</button>`; };
-UI.DO.noticeopen = (tab, sk) => { UI.boardTab = TABS.some(t => t[0] === tab) ? tab : 'today'; UI.boardFocus = sk || null; Q.go('noticeboard');
-  setTimeout(() => { const el = sk ? document.querySelector(`#view .nb-order[data-sk="${sk}"]`) : document.querySelector('#view .wanted-strip'); if (el) { el.scrollIntoView({ block: 'nearest' }); (el.querySelector('.btn:not([disabled])') || el).focus?.({ preventScroll: true }); } }, 0); };
-Q.boardReady = () => { const c = counts(); return c.today + c.orders + c.wanted; };
+UI.DO.noticeopen = (tab, sk) => { UI.boardTab = TABS.some(t => t[0] === tab) ? tab : 'orders'; UI.boardFocus = sk || null; Q.go('noticeboard');
+  setTimeout(() => { const el = sk ? document.querySelector(`#view :is(.nb-order,.order-note)[data-sk="${sk}"]`) : document.querySelector('#view .wanted-strip'); if (el) { el.scrollIntoView({ block: 'nearest' }); (el.querySelector('.btn:not([disabled])') || el).focus?.({ preventScroll: true }); } }, 0); };
+Q.boardReady = () => { const c = counts(); return c.orders + c.wanted; };
 const now0 = Q.nowCount; if (now0) Q.nowCount = pages => now0(pages) + (pages.includes('noticeboard') ? Q.boardReady() : 0);
 UI.DO.boardtab = a => { if (TABS.some(t => t[0] === a)) { UI.boardTab = a; UI.render(false); } };
 UI.DO.boardfight = id => { const m = D.MON[id]; if (!m) return; if (m.town !== S().town) { if (!Q.townUnlocked(m.town)) return; Q.travel(m.town); }
@@ -79622,9 +79717,9 @@ Q.tipCard = (kind, arg, h, t) => {
 (()=>{
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
-const commit=sets('ruinset townspec supperhost workstart joinfit attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
+const commit=sets('ruinset townspec supperhost workstart joinfit attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput orderhand depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
 const select=sets('walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback chartopen copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const nav=sets('qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle orderroute orderswap noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback chartopen copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';

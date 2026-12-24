@@ -1,12 +1,11 @@
-/* Economy pacing simulator: node scripts/sim-economy.cjs [hours] [--no-economy] [--houses] [--errands]
+/* Economy pacing simulator: node scripts/sim-economy.cjs [hours] [--no-economy] [--houses]
    A steady, sensible player: rotates the gathering skills every 15 minutes on the best node in the current town,
    sells everything it gathers every 30 minutes, and reaches new towns at Hero-level checkpoints (a stand-in for
    combat progress, which this bot does not simulate). Reports coins against the game's real prices.
    --houses (13 Dec 2026, js/houses.js): the bot also buys each reached town's house as soon as the purse covers its
    coins and the market value of its materials (bought in at their sale value, a stand-in for gathering them), and
    collects the rent every 30 minutes; the rows then show houses owned and rent an hour.
-   --errands (22 Dec 2026, js/daily.js): each day's three errands, a day standing for two hours of play, paid at the bot's
-   mean gathering level; the rows show what a day's three pay and how many minutes of that hour's income that is.
+   What the Notice board's orders pay is scripts/sim-orders.cjs.
    --herb (13 Dec 2026, docs/handoff-archive.md (proposals) §1): the Herbalism gap, the time from the Herbalism unlock to the first
    Potion of Might. Scholarship and Herbalism count as open from Hero HERB_AT (default 12, Scholarship's own Hero gate;
    Herbalism's Farming 10 is assumed reached by then). From then the bot keeps its study slots busy on the way to War
@@ -16,7 +15,7 @@
    its seeds (Mossbarrow from 13 Dec 2026), so the first Might is the later of War Brewing done and that pair picked. Coin rows then include what the studies cost.
    Deterministic (seeded random). No browser, no dependencies. Evidence for balancing only; it changes nothing. */
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
-const hours = Number(process.argv.find(a => /^\d+(\.\d+)?$/.test(a)) || 24), noEconomy = process.argv.includes('--no-economy'), withHouses = process.argv.includes('--houses'), withHerb = process.argv.includes('--herb'), withErrands = process.argv.includes('--errands');
+const hours = Number(process.argv.find(a => /^\d+(\.\d+)?$/.test(a)) || 24), noEconomy = process.argv.includes('--no-economy'), withHouses = process.argv.includes('--houses'), withHerb = process.argv.includes('--herb');
 const root = path.join(__dirname, '..', 'js');
 function boot() {
   let seed = 11; const math = Object.create(Math); math.random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -42,7 +41,6 @@ function boot() {
   /* skill depth (29 Nov 2026): quality, spot events, rare finds and by-products ride on every gathering action; NO_DEPTH=1 to compare */
   if (!process.env.NO_DEPTH) { load('depth'); load('depth_gather'); }
   load('thieving_jobs'); /* burglaries and heists: approaches, kits (11 Dec 2026) */
-  if (withErrands) load('daily'); /* the day's errands (22 Dec 2026): only when asked, so the default run is unchanged */
   if (withHouses) { load('houses'); /* town houses and their rent (13 Dec 2026): only when asked, so the default run is unchanged */
     /* planks come with Carpentry (skills_new_data.js, not loaded here): price the ones a house asks for as that file does */
     const D = q.data; for (const h of Object.values(D.HOUSES)) for (const k of Object.keys(h.cost)) if (!D.ITEMS[k] && k.startsWith('plank_')) { const log = D.ITEMS['log_' + k.slice(6)];
@@ -88,10 +86,6 @@ const farmTurn = m => {
     const c0 = S.coins; if (q.buy('seed_' + best.id, 1)) herb.seeds += c0 - S.coins; S.town = at; } q.plant(i, best.id, { quiet: true }); });
 };
 let earned = 0; const sellAll = () => { for (const [id, n] of Object.entries({ ...S.inv })) { const it = D.ITEMS[id]; if (it && it.val > 0 && n > 0 && it.type !== 'tool') { const c = S.coins; q.sell(id, n, 'pack'); earned += S.coins - c; } } };
-/* the day's errands (--errands): the mean of each kind's pay at the bot's level, added to the purse every two hours */
-let dayPay = 0, errandsPaid = 0; const errandTurn = m => { const lv = Math.round(Object.keys(KIND).reduce((n, s) => n + q.lvl(s), 0) / 3);
-  dayPay = ['gather', 'make', 'fight'].reduce((n, k) => { const e = D.DAILY_ERRANDS.filter(x => x.kind === k); return n + e.reduce((t, x) => t + q.dailySize(x, lv).pay, 0) / e.length; }, 0);
-  if (m % 120 === 0) { S.coins += Math.round(dayPay); errandsPaid += Math.round(dayPay); } };
 const rows = [], marks = [0.5, 1, 2, 4, 8, 12, 16, 24, 36, 48].filter(h => h <= hours);
 let last = { t: 0, coins: 0 };
 for (let m = 1; m <= hours * 60; m++) {
@@ -106,13 +100,10 @@ for (let m = 1; m <= hours * 60; m++) {
   q.simulate(60000);
   if (m % 30 === 0) sellAll();
   if (withHouses && m % 30 === 0) houseTurn();
-  if (withErrands && m % 30 === 0) errandTurn(m);
   if (withHerb) { farmTurn(m); herbTurn(m); if (m % 60 === 0) herb.flv[m / 60] = q.lvl('farming'); }
   const h = m / 60;
-  if (marks.includes(h)) { rows.push({ h, hero: q.advLvl(), town: S.town, coins: Math.round(S.coins), perHour: Math.round((S.coins - last.coins) / (h - last.t)), houses: withHouses ? q.housesOwned().length : 0, rent: withHouses ? q.housesRentHour() : 0, spent: housesSpent, rentIn, dayPay: Math.round(dayPay) }); last = { t: h, coins: S.coins }; }
+  if (marks.includes(h)) { rows.push({ h, hero: q.advLvl(), town: S.town, coins: Math.round(S.coins), perHour: Math.round((S.coins - last.coins) / (h - last.t)), houses: withHouses ? q.housesOwned().length : 0, rent: withHouses ? q.housesRentHour() : 0, spent: housesSpent, rentIn }); last = { t: h, coins: S.coins }; }
 }
-if (withErrands) { console.log('Daily errands: a day\'s three, one day standing for two hours of play');
-  console.log('hour  a day\'s three pay  minutes of that hour\'s income'); for (const r of rows) console.log(String(r.h).padEnd(6) + String(r.dayPay).padEnd(19) + (r.dayPay / r.perHour * 60).toFixed(1)); console.log(`paid in all: ${errandsPaid}\n`); }
 const price = id => D.ITEMS[id] && D.ITEMS[id].buy;
 const reach = c => { const r = rows.find(x => x.coins >= c); return r ? r.h + 'h' : '> ' + hours + 'h'; };
 console.log(`Idlewick economy simulation · ${hours}h active play · reward cuts ${noEconomy ? 'OFF (pre-tuning values)' : 'ON (current)'}${withHouses ? ' · buying houses' : ''}`);

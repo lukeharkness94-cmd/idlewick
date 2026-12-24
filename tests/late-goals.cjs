@@ -1,6 +1,6 @@
-/* Home once every boss is beaten, errands that grow, and the pick a skill page remembers (owner, 22 Dec 2026, second
+/* Home once every boss is beaten, and the pick a skill page remembers (owner, 22 Dec 2026, second
    polish sweep: "One step plus three goals", "Grow with your level", "Last used, else best"; js/late_goals.js,
-   js/daily.js, js/ui_core.js). Needs the preview server (IDLEWICK_URL). */
+   js/ui_core.js). Needs the preview server (IDLEWICK_URL). */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
@@ -40,18 +40,10 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     for (const x of (await read()).cards) assert.ok(x.inside, '1440 x 900: a goal card fits the note: ' + JSON.stringify(x));
     await p.setViewportSize({ width: 1920, height: 1080 });
 
-    /* 3 errands grow: a level 1 hero's are the old amounts, both numbers climb with the level and stay put for the day */
-    const grow = await p.evaluate(() => DQ.data.DAILY_ERRANDS.map(e => ({ id: e.id, base: [e.target, e.reward], top: e.top, at: [1, 10, 25, 50, 75, 99].map(l => DQ.dailySize(e, l)) })));
-    for (const e of grow) { assert.deepEqual([e.at[0].n, e.at[0].pay], e.base, e.id + ' starts where it did'); assert.equal(e.at[5].n, e.top, e.id + ' ends at its top');
-      for (let i = 1; i < e.at.length; i++) { assert.ok(e.at[i].n >= e.at[i - 1].n && e.at[i].pay > e.at[i - 1].pay, e.id + ' climbs: ' + JSON.stringify(e.at)); assert.equal(e.at[i].n > 20 ? e.at[i].n % 5 : 0, 0, 'round amounts'); } }
-    const day = await p.evaluate(() => { const D = DQ.data, S = DQ.S; for (const sk of D.SKILLS) { S.unlocked[sk.id] = true; S.xp[sk.id] = D.XPF[50]; } S.dailyErrands = null; const a = DQ.dailyOffers(); for (const sk of D.SKILLS) S.xp[sk.id] = D.XPF[90]; const b = DQ.dailyOffers();
-      const g = a.find(e => e.kind === 'gather'), row = S.dailyErrands.rows.find(r => r.id === g.id), coins = S.coins; for (let i = 0; i < g.target; i++) DQ.qev(g.event, 'any', 1); return { a: a.map(e => [e.id, e.label, e.target, e.reward]), b: b.map(e => [e.id, e.label, e.target, e.reward]), row: { ...row }, paid: S.coins - coins, reward: g.reward, target: g.target, save: !!DQ.save() }; });
-    assert.deepEqual(day.b, day.a, 'a level gained today does not move today’s errands');
-    for (const [id, label, n] of day.a) assert.ok(label.includes(String(n)), id + ' says its own number: ' + label);
-    assert.equal(day.row.n, day.target); assert.ok(day.save, 'the grown errands pass the save check');
-
+    /* 3 went with the daily errands (24 Dec 2026): that orders grow with the skill is tests/orders.cjs 3 */
     /* 4 a gathering page opens on what you last did there, else on the best you can do */
     const pick = await p.evaluate(async () => { const D = DQ.data, S = DQ.S, U = DQ.ui, open = sk => { DQ.go('settings'); U.taskChoice[sk] = undefined; DQ.act = null; DQ.go(D.SK[sk].page); return U.taskChoice[sk]; };
+      for (const sk of D.SKILLS) { S.unlocked[sk.id] = true; S.xp[sk.id] = D.XPF[90]; }
       S.lastPick = {}; const out = {}; for (const [sk, kind] of [['fishing', 'fish'], ['woodcutting', 'wood'], ['mining', 'mine']]) { const id = open(sk); out[sk] = { best: id, lvl: D.NODE[kind + ':' + id].lvl }; }
       S.lastPick = { woodcutting: 'normal' }; out.last = open('woodcutting'); S.lastPick = { woodcutting: 'no_such_tree' }; out.gone = open('woodcutting'); out.thief = open('thieving'); out.job = (D.NODE['thieve:' + out.thief] || {}).job || 'pick';
       S.lastPick = {}; DQ.startAct('wood', 'normal', { quiet: true }); out.saved = S.lastPick.woodcutting; DQ.stopAct(true); return out; });

@@ -54,8 +54,8 @@ const one = (q, i) => { const o = q.obj[i], ev = o.ev; now = [q.guild, ...(D.MAS
   if (ev === 'trapspring') return per(run(q, i, 'capture', o.key, 4 * HOUR, () => { const K = Q.captureKit(o.key); S().inv[K.tool] = 1e5; S().inv[K.bait] = 1e6; const C = S().pets.capture = S().pets.capture || {}; C.plan = C.plan || {}; C.plan[o.key] = Object.assign([], (Q.myth ? Q.myth(o.key) : Object.values(D.MYTHS).find(m => m.id === o.key)).reads); }));
   if (ev === 'train') return clock(o.n * 10 / 60 / 3);
   if (ev === 'generation') { const a = D.ANIMAL.hen; return clock(o.n * D.LINE.young * Q.animalPeriod({ id: 'hen' }) / HOUR); }   /* one hen, collected each time she's ready */
-  if (ev === 'order') { fresh(); const j = Q.depthOrder(o.key); if (o.key === 'research') return clock(o.n * Math.ceil(j.n / Q.researchSlots()) * D.TECH.field_notes.mins / 60 / Q.researchRate());
-    const sec = j.type === 'deliver' ? j.n * secs(j.item) : 0; return { ...hands(Number.isFinite(sec) ? o.n * sec / 3600 : 0), why: `one asks for ${j.n} ${j.item || j.what}` }; }
+  if (ev === 'order') { fresh(); const note = D.ORDER_NOTES.find(n => n.sk === o.key), j = Q.orderMake(note); if (o.key === 'research') return clock(o.n * Math.ceil(j.n / Q.researchSlots()) * D.TECH.field_notes.mins / 60 / Q.researchRate());
+    const one = o.key === 'exploration' ? D.RECIPES.observe_hollow.t / 1000 : 0; return { ...hands(o.n * j.n * one / 3600), why: `one asks for ${j.n} ${Q.orderWhat(j).toLowerCase()}` }; }
   if (ev === 'trialtop') return hands(5 * 0.12);
   return { hands: 0, clock: 0, why: 'not timed: ' + ev + (ev === 'order' ? ' (its size follows the skill)' : '') }; };
 const grow = c => Q.growDur(c) / HOUR, avgYield = c => (c.yld[0] + c.yld[1]) / 2, plots = () => D.PLOT_PRICES.length;

@@ -1,4 +1,4 @@
-/* Skill depth systems open one at a time (owner, 13 Dec 2026, review group 22 C7; js/depth_stages.js), and an order swap
+/* Skill depth systems open one at a time (owner, 13 Dec 2026, review group 22 C7; js/depth_stages.js), and a bounty swap
    waits 5 minutes with the wait on screen. Checked in the real page with an isolated test hero (granted levels, items).
    1 every skill's systems (sys and signature steps) are listed in level order, each with a name, a first use and a line
    2 a system whose level is reached while the one before it is unused is "next up": not usable (pots, notoriety,
@@ -82,19 +82,19 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     const r5 = await p.evaluate(() => { const D = DQ.data; DQ.ui.DO.depthseason('cooking', 'herbs'); return { used: !!DQ.depthState().used.seasoning, gate: DQ.recipeGate(D.RECIPES.cook_watchman_supper), state: DQ.depthSysState('cooking', 'travel_meals') }; });
     assert.ok(r5.used); assert.equal(r5.gate, ''); assert.equal(r5.state, 'open');
 
-    /* 5b. the order row counts its swap down and says why */
+    /* 5b. the page guides the next system, and keeps one quiet line for a note that wants its work (owner, 24 Dec 2026: the
+       skill's own order went to the Notice board's three notes, js/orders.js, tests/orders.cjs) */
     const r6 = await p.evaluate(() => { const S = DQ.S, D = DQ.data, q = D.QUESTS.find(q => q.giver === 'Mabel the Cook'); S.q[q.id] = { s: 'done', p: [] }; S.xp.cooking = D.XPF[70];
-      delete DQ.depthState().comm.cooking; const o = DQ.depthOrder('cooking'); DQ.go('cooking'); DQ.ui.render(true);
-      const guide = (document.querySelector('#view .dp-guide') || {}).textContent || '', line = !!document.querySelector('#view .dp-order-line [data-do="noticeopen"][data-b="cooking"]');
-      /* the order itself is handled on the Notice board (owner, 21 Dec 2026); the page keeps one line that opens it */
-      DQ.ui.boardTab = 'orders'; DQ.go('noticeboard'); DQ.ui.render(true);
-      const w = document.querySelector('#view .nb-order[data-sk="cooking"] .nb-wait'), btn = document.querySelector('#view .nb-order[data-sk="cooking"] [data-do="depthneworder"]');
-      return { o: !!o, line, wait: w ? w.textContent.replace(/\s+/g, ' ').trim() : null, btn: !!btn, guide }; });
-    assert.ok(r6.o, 'an order appears'); assert.ok(r6.line, 'the cooking page keeps a line to the board'); assert.match(r6.wait || '', /^New order in [1-5]m$/); assert.equal(r6.btn, false, 'no swap button while it waits');
+      DQ.orderSlots(); S.orders.slots = [{ id: 'mabel_supper', who: 'mabel', sk: 'cooking', key: 'salmon', n: 6, coins: 100, xp: 50, done: 0, at: 0 }]; DQ.go('cooking'); DQ.ui.render(true);
+      return { guide: (document.querySelector('#view .dp-guide') || {}).textContent || '', line: document.querySelector('#view .dp-order-line [data-do="noticeopen"][data-b="cooking"]')?.textContent || '' }; });
+    assert.match(r6.line, /^Mabel: 0 \/ 6 salmon/, 'the cooking page keeps a line to the board');
     assert.match(r6.guide, /Travel meals/, 'the cooking page guides the travel meal');
     if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'depth-stages-cooking-1920.png') });
-    const r7 = await p.evaluate(() => { DQ.S.gameTime += 5 * 60000 + 1000; DQ.ui.render(true); return !!document.querySelector('#view .nb-order[data-sk="cooking"] [data-do="depthneworder"]'); });
-    assert.ok(r7, 'the swap button returns once the wait is over');
+    /* 5c. a style's bounty on the Wanted tab counts its swap down, then gives the button back */
+    const r7 = await p.evaluate(() => { const S = DQ.S, D = DQ.data, read = () => { DQ.ui.render(true); const c = document.querySelector('#view .nb-order[data-sk="melee"]'); return [c?.querySelector('.nb-wait')?.textContent.replace(/\s+/g, ' ').trim() || null, !!c?.querySelector('[data-do="depthneworder"]')]; };
+      S.q[D.QUESTS.find(q => q.giver === 'Sergeant Orrin').id] = { s: 'done', p: [] }; S.xp.melee = D.XPF[70]; S.beast.kills.goblin = 5; delete DQ.depthState().comm.melee; DQ.depthOrder('melee'); DQ.ui.boardTab = 'wanted'; DQ.go('noticeboard'); const a = read(); S.gameTime += 5 * 60000 + 1000; return [a, read()]; });
+    assert.match(r7[0][0] || '', /^New bounty in [1-5]m$/); assert.equal(r7[0][1], false, 'no swap button while it waits'); assert.deepEqual(r7[1], [null, true], 'the swap button returns once the wait is over');
+    await p.evaluate(() => { DQ.go('cooking'); DQ.ui.render(true); });
 
     for (const [w, h] of [[1440, 900]]) { await p.setViewportSize({ width: w, height: h });
       for (const pg of ['cooking', 'farming']) { await p.evaluate(pg => { DQ.go(pg); DQ.ui.render(true); }, pg); await p.waitForTimeout(300);

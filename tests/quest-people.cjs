@@ -46,7 +46,7 @@ test('walks, visitors and mended buildings count', () => {
 
 test('eleven jobs leave a recipe or something for sale, and say so before you take them', () => {
   const Q = fresh(), S = Q.S, D = Q.data, L = D.QUEST_LEAVES; assert.equal(Object.keys(L).length, 11);
-  for (const [id, l] of Object.entries(L)) { const q = D.QM[id], said = Q.questLeaves(q); assert.equal(said.length, 1); assert.ok(Q.rewardText(Q.questReward(q), q).includes(said[0].name), id);
+  for (const [id, l] of Object.entries(L)) { const q = D.QM[id], said = Q.questLeaves(q).filter(x => !/orders on the Notice board$/.test(x.name)); /* a first job also says who will start asking (tests/orders.cjs) */ assert.equal(said.length, 1); assert.ok(Q.rewardText(Q.questReward(q), q).includes(said[0].name), id);
     if (l.recipe) { const r = D.SECRET[l.recipe], rec = D.RECIPES[r.rec]; assert.equal(Q.recipeUsable(rec), false, id); S.q[id] = Object.assign({ s: 'ready', p: [] }, Q.questStamp(id)); Q.claimQuest(id); assert.equal(Q.recipeUsable(rec), true, id); }
     else { const o = D.LOCAL_SUPPLIES.find(x => x.quest === id); S.town = o.town; delete S.q[id]; assert.match(Q.localSupplyReason(o), /^Finish “/, id); S.q[id] = { s: 'done', p: [] }; assert.equal(Q.localSupplyReason(o), '', id);
       assert.ok(o.price > D.ITEMS[o.item].val, id + ' can’t be sold back at a profit'); assert.ok(!Object.values(D.SHOPS).some(s => s.includes(o.item)), id + ': no shop has it'); } }
