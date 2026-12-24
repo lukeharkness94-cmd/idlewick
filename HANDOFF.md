@@ -36,8 +36,12 @@ session adds its entry under "Recent sessions" and moves entries older than abou
    for the owner. The kept methods' new numbers (audit, part 8c) wait for step 10, with the simulation shown first.
 2. **Keep the suite green** (see Known test problems).
 
-## Known test problems (last seen 23 Dec 2026)
+## Known test problems (last seen 24 Dec 2026)
 
+- Full suite after programme step 5, 24 Dec (18d8dc4, `--jobs 3`, 61 minutes; the owner's three long runs left out): 250 files, 245
+  passed first time, 0 failed. Five failed first and passed when run again. Two are flaky on a busy machine (`world-life`,
+  `opening-routes-ui`). Three were tests holding old expectations, corrected while the run was going (`visual-rollout`, `ux-update`: seven
+  shelves in Scholarship; `new-moment`: a sentence reworded on 23 Dec). Those five and five neighbours pass on the final build.
 - Full suite after the art redraw and the clean-up, 23 Dec (13ec3ef, `--jobs 3`; `boss-auto`, `ui-journeys` and
   `ui-adventure` left out): 246 files, 229 passed, 3 flaky (`combat-motion`, `opening-routes-ui`, `catch-redraw`; each
   passed alone), 14 failed. All 14 pass since. One was a real crash the redraw had caused: finishing a building stopped
