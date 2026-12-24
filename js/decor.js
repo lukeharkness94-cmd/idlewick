@@ -3,7 +3,10 @@
    (three on the shelf, three on the floor), a catalogue of 47 pieces (six themed to each room and five only a
    carpenter can make, any piece in any spot) is bought once for coins, or made at Carpentry's bench, and then placed, moved, swapped and taken down freely. No stats, no XP, no unlocks, never
    an inventory item. Each piece is a 16 x 16 drawing in the house's own style (the fittings' painter and palette).
-   Saved in S.decor = { owned: { id: true }, rooms: { roomId: [id | null x 6] } }; a purchase spends and saves together
+   Keepsakes (24 Dec 2026; js/supper_data.js) are 34 more pieces, one from each villager after their third supper: never sold
+   or made, and not in the catalogue until they are yours. A town house has two spots of its own (js/house_use.js), and
+   a piece stands in one place, cottage or town house, at a time.
+   Saved in S.decor = { owned: { id: true }, rooms: { roomId: [id | null x 6], 'house:<town>': [id | null x 2] } }; a purchase spends and saves together
    or not at all. Nothing here runs in a forecast or a simulation. */
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui || (DQ.ui = {}), S = () => DQ.S, A = DQ.pixelArt;
@@ -61,6 +64,8 @@ D.DECOR_LIST = [
   M('writing_desk', 'quarters', 'Writing desk', 'Twelve drawers. You’ve put the good scissors in one of them.'),
   M('draught_harp', 'trophy', 'Wraithbark harp', 'It plays a bit by itself when somebody leaves the door open.')
 ];
+/* what people bring you with their third supper (js/supper_data.js): never sold and never made */
+D.DECOR_LIST.push(...Object.values(D.KEEPSAKES || {}));
 D.DECOR = {}; for (const p of D.DECOR_LIST) D.DECOR[p.id] = p;
 
 /* ---------- the rooms' spots: one table, in room-picture pixels (144 x 48). Fittings stand at FIT; no two boxes touch. ---------- */
@@ -72,6 +77,9 @@ D.DECOR_SLOTS = [
 D.DECOR_FIT = [{ x: 28, y: FLOOR_Y }, { x: 76, y: FLOOR_Y }, { x: 124, y: FLOOR_Y }];
 D.DECOR_ROOM = { w: RW, h: RH, box: BOX };
 const NSLOT = D.DECOR_SLOTS.length;
+/* a town house's two spots, either side of the hero, in its room's pixels (js/house_use.js draws them) */
+D.HOUSE_SLOTS = [{ x: 41, y: 30, name: 'Floor, left' }, { x: 78, y: 30, name: 'Floor, right' }];
+const HOUSE = /^house:/, slotsOf = room => HOUSE.test(room) ? D.HOUSE_SLOTS : D.DECOR_SLOTS, townOf = room => room.slice(6);
 
 /* ---------- drawings (16 x 16; light from the top left, each outlined in its material's darkest colour) ---------- */
 const ART = A && A.Spr && (() => {
@@ -164,34 +172,40 @@ const sceneK = decorTab => { const m = window.matchMedia; const h = document.doc
 DQ.decorSceneK = sceneK;
 
 /* ---------- the save ---------- */
-const row = () => Array.from({ length: NSLOT }, () => null);
-const clean = z => { if (!z || typeof z !== 'object' || Array.isArray(z)) z = {};
+const row = room => Array.from({ length: slotsOf(room || '').length }, () => null);
+const clean = (z, houses) => { if (!z || typeof z !== 'object' || Array.isArray(z)) z = {};
   const owned = {}; if (z.owned && typeof z.owned === 'object' && !Array.isArray(z.owned)) for (const k of Object.keys(z.owned)) if (D.DECOR[k] && z.owned[k]) owned[k] = true;
   const out = {}, seen = {}, src = z.rooms && typeof z.rooms === 'object' && !Array.isArray(z.rooms) ? z.rooms : {};
-  for (const r of D.ROOMS) { const a = Array.isArray(src[r.id]) ? src[r.id] : [], b = row();
-    for (let i = 0; i < NSLOT; i++) { const id = a[i]; if (typeof id === 'string' && owned[id] && !seen[id]) { b[i] = id; seen[id] = true; } }
-    if (b.some(Boolean)) out[r.id] = b; }
+  for (const id0 of [...D.ROOMS.map(r => r.id), ...Object.keys(houses || {}).filter(t => (D.HOUSES || {})[t]).map(t => 'house:' + t)]) { const a = Array.isArray(src[id0]) ? src[id0] : [], b = row(id0);
+    for (let i = 0; i < b.length; i++) { const id = a[i]; if (typeof id === 'string' && owned[id] && !seen[id]) { b[i] = id; seen[id] = true; } }
+    if (b.some(Boolean)) out[id0] = b; }
   return { owned, rooms: out }; };
-(DQ.saveChecks = DQ.saveChecks || []).push(st => { st.decor = clean(st.decor); });
-const Z = () => { const s = S(); if (!s.decor || typeof s.decor !== 'object' || !s.decor.owned || !s.decor.rooms) s.decor = clean(s.decor); return s.decor; };
+(DQ.saveChecks = DQ.saveChecks || []).push(st => { st.decor = clean(st.decor, st.houses); });
+const Z = () => { const s = S(); if (!s.decor || typeof s.decor !== 'object' || !s.decor.owned || !s.decor.rooms) s.decor = clean(s.decor, s.houses); return s.decor; };
 DQ.decorOwned = id => !!(S() && Z().owned[id]);
-DQ.decorRoom = room => { const a = S() && Z().rooms[room]; return a ? a.slice() : row(); };
+DQ.decorRoom = room => { const a = S() && Z().rooms[room]; return a ? a.slice() : row(room); };
+/* a keepsake from a villager: yours, and in the catalogue from then on */
+DQ.decorKeep = id => { if (DQ.forecasting || !S() || !D.DECOR[id] || !D.DECOR[id].keep || Z().owned[id]) return false; Z().owned[id] = true; return true; };
 DQ.decorWhere = id => { if (!S()) return null; const z = Z(); for (const r of Object.keys(z.rooms)) { const i = z.rooms[r].indexOf(id); if (i >= 0) return { room: r, slot: i }; } return null; };
 const off = () => DQ.forecasting || (DQ.sim && DQ.sim.on);
 const commit = (before, msg) => { if (DQ.save && DQ.save() === false) { DQ.S = before; if (DQ.xpAliases) DQ.xpAliases(DQ.S); if (DQ.fxDirty) DQ.fxDirty(); if (DQ.toast) DQ.toast(msg, true); return false; } return true; };
-DQ.decorBuyWhy = id => { const p = D.DECOR[id]; if (off()) return 'Not in a forecast.'; if (!p) return 'No such piece.'; if (!S().house || !S().house.owned) return 'Buy the cottage first.';
-  if (Z().owned[id]) return 'You already own it.'; if (p.made) return 'You make this one yourself.'; if (S().coins < p.price) return `You need ${fmt(p.price - S().coins)} more coins.`; return ''; };
+DQ.decorBuyWhy = id => { const p = D.DECOR[id]; if (off()) return 'Not in a forecast.'; if (!p) return 'No such piece.'; if ((!S().house || !S().house.owned) && !(DQ.housesOwned && DQ.housesOwned().length)) return 'Buy the cottage first.';
+  if (Z().owned[id]) return 'You already own it.'; if (p.keep) return 'It isn’t for sale.'; if (p.made) return 'You make this one yourself.'; if (S().coins < p.price) return `You need ${fmt(p.price - S().coins)} more coins.`; return ''; };
 DQ.decorBuy = id => { const why = DQ.decorBuyWhy(id); if (why) { if (!off() && DQ.toast) DQ.toast(why, true); return false; }
   const p = D.DECOR[id], before = JSON.parse(JSON.stringify(S())); S().coins -= p.price; Z().owned[id] = true;
   if (!commit(before, 'The purchase could not be saved, so nothing was spent.')) return false;
   if (DQ.sfx) DQ.sfx('buy'); if (DQ.log) DQ.log(`You buy the ${p.name.toLowerCase()}. It’s only for looks.`); if (DQ.emit) DQ.emit('house'); return true; };
-DQ.decorPlaceWhy = (room, slot, id) => { if (off()) return 'Not in a forecast.'; const H = S().house || {};
-  if (!D.ROOMS.some(r => r.id === room) || !Number.isInteger(slot) || slot < 0 || slot >= NSLOT) return 'No such spot.'; if (!H.owned || !(H.rooms || {})[room]) return 'Build the room first.';
+/* a spot something else stands in just now (js/house_use.js: a strongroom's safe) */
+DQ.decorShut = DQ.decorShut || (() => '');
+DQ.decorPlaceWhy = (room, slot, id) => { if (off()) return 'Not in a forecast.'; const H = S().house || {}, town = HOUSE.test(room) ? townOf(room) : null;
+  if ((town ? !(D.HOUSES || {})[town] : !D.ROOMS.some(r => r.id === room)) || !Number.isInteger(slot) || slot < 0 || slot >= slotsOf(room).length) return 'No such spot.';
+  if (town ? !(DQ.houseOwned && DQ.houseOwned(town)) : !H.owned || !(H.rooms || {})[room]) return town ? 'Buy the house first.' : 'Build the room first.';
+  if (id != null && DQ.decorShut(room, slot)) return DQ.decorShut(room, slot);
   if (id != null && !D.DECOR[id]) return 'No such piece.'; if (id != null && !Z().owned[id]) return 'Buy it first.'; return ''; };
 /* put a piece in a spot (null takes down what is there). A piece standing elsewhere moves; if the spot was taken the
    two change places. Free, and nothing but S.decor.rooms changes. */
 DQ.decorPlace = (room, slot, id = null) => { if (DQ.decorPlaceWhy(room, slot, id)) return false;
-  const before = JSON.parse(JSON.stringify(S())), z = Z(), a = z.rooms[room] || (z.rooms[room] = row()), was = a[slot];
+  const before = JSON.parse(JSON.stringify(S())), z = Z(), a = z.rooms[room] || (z.rooms[room] = row(room)), was = a[slot];
   if (was === id) return true;
   if (id != null) { const from = DQ.decorWhere(id); if (from) z.rooms[from.room][from.slot] = was || null; }
   a[slot] = id;
@@ -200,7 +214,9 @@ DQ.decorPlace = (room, slot, id = null) => { if (DQ.decorPlaceWhy(room, slot, id
   if (DQ.sfx) DQ.sfx(id ? 'equip' : 'page'); if (DQ.emit) DQ.emit('house'); return true; };
 
 /* ---------- on the House page: the room's picture with its six spots, then Fittings or Decor ---------- */
-const roomName = id => (D.ROOMS.find(r => r.id === id) || {}).name || id;
+const roomName = id => HOUSE.test(id) ? `${D.TOWN[townOf(id)].name.replace(/^The /, '')} house` : ((D.ROOMS.find(r => r.id === id) || {}).name || id).toLowerCase();
+const whereSays = w => `In the ${roomName(w.room)}, ${slotsOf(w.room)[w.slot].name.toLowerCase()}`;
+UI.decorSays = whereSays;
 const pieceImg = (id, cls = '') => `<img class="pxa ${cls}" src="${A.decorUrl(id, 4)}" width="64" height="64" alt="" draggable="false">`; /* a 64 px card: 4x */
 UI.decorScene = room => { const H = S().house, a = DQ.decorRoom(room.id), sel = UI.tab.houseView === 'decor' ? (UI.tab.decorSlot | 0) : -1, at = p => `--x:${p.x};--y:${p.y}`, rk = sceneK(sel >= 0);
   const fits = room.furn.map((fu, i) => (H.furn[fu.id] || 0) > 0 ? `<img class="pxa rs-piece rs-fit" style="${at(D.DECOR_FIT[i])}" src="${fitUrl(fu.id, fu.ic, rk)}" alt="${esc(fu.name)}" draggable="false">` : '').join('');
@@ -208,18 +224,25 @@ UI.decorScene = room => { const H = S().house, a = DQ.decorRoom(room.id), sel = 
     return `${d ? `<img class="pxa rs-piece" style="${at(p)}" src="${A.decorUrl(id, rk)}" alt="" draggable="false">` : ''}<button type="button" class="hearth-spot decor-spot ${d ? '' : 'empty'} ${i === sel ? 'sel' : ''}" style="${at(p)}" data-do="decorslot" data-a="${i}" aria-pressed="${i === sel}" aria-label="${esc(p.name)}: ${d ? esc(d.name) : 'empty'}" data-tip="text:${esc(p.name)}: ${d ? esc(d.name) : 'Empty'}"></button>`; }).join('');
   return `<div class="room-scene ${sel < 0 ? 'rs-fittings' : ''}" role="group" aria-label="${esc(room.name)}: six spots for decor"><img class="pxa rs-bg" src="${A.decorRoomUrl(room.id, rk)}" data-rk="${rk}" width="${RW}" height="${RH}" alt="" draggable="false">${fits}${spots}</div>`; };
 const card = (p, room, slot, here) => { const owned = DQ.decorOwned(p.id), where = owned && DQ.decorWhere(p.id), isHere = here === p.id, why = owned ? '' : DQ.decorBuyWhy(p.id);
-  const state = !owned ? (why && !p.made && why !== 'You already own it.' ? `<small class="hf-next">${esc(why)}</small>` : '') : isHere ? '<small class="ok">In this spot</small>' : where ? `<small class="hf-next">In the ${esc(roomName(where.room).toLowerCase())}, ${esc(D.DECOR_SLOTS[where.slot].name.toLowerCase())}</small>` : '<small class="hf-next">In the cupboard</small>';
+  const state = !owned ? (why && !p.made && why !== 'You already own it.' ? `<small class="hf-next">${esc(why)}</small>` : '') : isHere ? '<small class="ok">In this spot</small>' : where ? `<small class="hf-next">${esc(whereSays(where))}</small>` : '<small class="hf-next">In the cupboard</small>';
   /* some of it you can make instead of buying, and the best of it you have to (js/joinery_data.js); the button only opens its recipe */
   const ico = DQ.ico, lvl = !owned && (D.FURNITURE || {})[p.id], can = lvl && DQ.skillUnlocked('carpentry') && DQ.lvl('carpentry') >= lvl, make = !lvl || (!p.made && !can) ? '' : can ? `<button class="btn sm" data-do="focusrecipe" data-a="furnish_${p.id}">Make it</button>` : `<small class="hf-next">${ico('lock')} Carpentry ${lvl}</small>`;
   const btn = !owned ? (p.made ? make : `<button class="btn sm ${why ? '' : 'primary'}" data-do="decorbuy" data-a="${p.id}" ${why ? 'disabled' : ''}>Buy for ${UI.money(p.price)}</button>${make}`)
     : isHere ? `<button class="btn sm" data-do="decorput" data-a="">Take down</button>` : `<button class="btn sm primary" data-do="decorput" data-a="${p.id}">${where ? (here ? 'Swap to here' : 'Move here') : 'Place here'}</button>`;
   return `<div class="hfurn decor-card ${owned ? 'placed' : ''} ${isHere ? 'here' : ''}" data-decor="${p.id}"><span class="hf-art">${pieceImg(p.id)}</span><b>${esc(p.name)}</b><small class="hf-now">${esc(p.line)}</small>${state}${btn}</div>`; };
-UI.decorPanel = room => { const slot = Math.max(0, Math.min(NSLOT - 1, UI.tab.decorSlot | 0)), here = DQ.decorRoom(room.id)[slot], z = Z(), n = Object.keys(z.owned).length;
-  const list = [...D.DECOR_LIST].sort((a, b) => (z.owned[b.id] ? 1 : 0) - (z.owned[a.id] ? 1 : 0));
-  const spots = D.DECOR_SLOTS.map((p, i) => `<button class="btn sm ${i === slot ? 'on' : ''}" data-do="decorslot" data-a="${i}" aria-pressed="${i === slot}">${esc(p.name)}</button>`).join('');
+/* where decor is being put: the cottage room that is open, or the town house on the Houses tab */
+const at = () => UI.view === 'houses' ? { id: 'house:' + UI.tab.houseTown, slot: UI.tab.houseSpot | 0 } : { id: (D.ROOMS.find(r => r.id === UI.tab.houseRoom) || D.ROOMS[0]).id, slot: UI.tab.decorSlot | 0 };
+/* extra: more spots after the decor's own (a town house's trophy), and what the picked one of those shows */
+UI.decorPanel = (room, extra = null) => { const S0 = slotsOf(room.id), sel = HOUSE.test(room.id) ? UI.tab.houseSpot | 0 : UI.tab.decorSlot | 0, slot = Math.max(0, Math.min(S0.length - 1, sel)), here = DQ.decorRoom(room.id)[slot], z = Z(), keeps = Object.keys(z.owned).filter(id => D.DECOR[id].keep).length, n = Object.keys(z.owned).length - keeps, all = D.DECOR_LIST.filter(p => !p.keep).length;
+  const list = D.DECOR_LIST.filter(p => !p.keep || z.owned[p.id]).sort((a, b) => (z.owned[b.id] ? 1 : 0) - (z.owned[a.id] ? 1 : 0) || (b.keep ? 1 : 0) - (a.keep ? 1 : 0));
+  const more = extra && extra.slots.map((p, i) => `<button class="btn sm ${sel === S0.length + i ? 'on' : ''}" data-do="decorslot" data-a="${S0.length + i}" aria-pressed="${sel === S0.length + i}">${esc(p.name)}</button>`).join('') || '';
+  const spots = S0.map((p, i) => `<button class="btn sm ${i === sel ? 'on' : ''}" data-do="decorslot" data-a="${i}" aria-pressed="${i === sel}">${esc(p.name)}</button>`).join('') + more;
+  const bar = `<div class="decor-bar"><div class="decor-spots" role="group" aria-label="Spot">${spots}</div>`, shut = DQ.decorShut(room.id, slot);
+  if (sel >= S0.length) return `${bar}<small class="dim">${esc(extra.note)}</small></div><div class="hfurn-grid decor-grid">${extra.html(sel - S0.length)}</div>`;
+  if (shut) return `${bar}<small class="dim">${esc(shut)}</small></div>`;
   const empty = `<div class="hfurn decor-card decor-none ${here ? '' : 'here'}"><span class="hf-art"><i class="decor-gap" aria-hidden="true"></i></span><b>Empty</b><small class="hf-now">Nothing here.</small>${here ? '' : '<small class="ok">In this spot</small>'}<button class="btn sm" data-do="decorput" data-a="" ${here ? '' : 'disabled'}>Leave empty</button></div>`;
-  return `<div class="decor-bar"><div class="decor-spots" role="group" aria-label="Spot">${spots}</div><small class="dim">Decor is only for looks. You have ${n} of ${D.DECOR_LIST.length} pieces, and moving them is free.</small></div>
-    <div class="hfurn-grid decor-grid" aria-label="Decor for ${esc(D.DECOR_SLOTS[slot].name.toLowerCase())}">${empty}${list.map(p => card(p, room, slot, here)).join('')}</div>`; };
+  return `${bar}<small class="dim">Decor is only for looks. You have ${n} of ${all} pieces${keeps ? ` and ${keeps} ${keeps === 1 ? 'keepsake' : 'keepsakes'}` : ''}, and moving them is free.</small></div>
+    <div class="hfurn-grid decor-grid" aria-label="Decor for ${esc(S0[slot].name.toLowerCase())}">${empty}${list.map(p => card(p, room, slot, here)).join('')}</div>`; };
 /* the room panel's body (js/ui_extra.js hands over the fittings grid) */
 UI.houseRoomBody = (room, built, fittings) => { if (!ART) return fittings; const view = UI.tab.houseView === 'decor' ? 'decor' : 'fittings';
   const tabs = `<div class="tabs house-tabs">${[['fittings', 'Fittings'], ['decor', 'Decor']].map(([k, n]) => `<button class="tab ${view === k ? 'on' : ''}" data-do="tab" data-a="houseView" data-b="${k}" aria-pressed="${view === k}">${n}</button>`).join('')}</div>`;
@@ -228,8 +251,8 @@ UI.houseRoomBody = (room, built, fittings) => { if (!ART) return fittings; const
 const redraw = focusSel => { const g = document.querySelector('#view .decor-grid'), top = g ? g.scrollTop : 0; UI.render(false);
   const g2 = document.querySelector('#view .decor-grid'); if (g2) g2.scrollTop = top; const el = focusSel && document.querySelector(focusSel); if (el && el.focus) el.focus({ preventScroll: true }); };
 UI.DO = UI.DO || {};
-UI.DO.decorslot = a => { UI.tab.houseView = 'decor'; UI.tab.decorSlot = Math.max(0, Math.min(NSLOT - 1, +a || 0)); if (DQ.sfx) DQ.sfx('page'); redraw(`#view .decor-spot[data-a="${UI.tab.decorSlot}"]`); };
+UI.DO.decorslot = a => { const n = Math.max(0, +a || 0); if (UI.view === 'houses') { UI.tab.houseTab = 'decor'; UI.tab.houseSpot = Math.min(D.HOUSE_SLOTS.length, n); } else { UI.tab.houseView = 'decor'; UI.tab.decorSlot = Math.min(NSLOT - 1, n); } if (DQ.sfx) DQ.sfx('page'); redraw(`#view .decor-spot[data-a="${n}"]`); };
 UI.DO.decorbuy = id => { if (DQ.decorBuy(id)) { if (UI.renderHud) UI.renderHud(); redraw(`#view .decor-card[data-decor="${id}"] button`); } };
-UI.DO.decorput = id => { const room = (D.ROOMS.find(r => r.id === UI.tab.houseRoom) || D.ROOMS[0]).id, slot = UI.tab.decorSlot | 0, why = DQ.decorPlaceWhy(room, slot, id || null);
+UI.DO.decorput = id => { const { id: room, slot } = at(), why = DQ.decorPlaceWhy(room, slot, id || null);
   if (why) { if (DQ.toast) DQ.toast(why, true); return; } if (DQ.decorPlace(room, slot, id || null)) redraw(`#view .decor-spot[data-a="${slot}"]`); };
 })();

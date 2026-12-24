@@ -46,6 +46,9 @@ DQ.raidsOpen = () => false; DQ.raidBells = () => [];
 DQ.supplyOut = () => ''; DQ.supplyStart = () => false; DQ.supplyBait = () => false; DQ.buyFood = () => false; DQ.refeed = () => false;
 DQ.fetchTick = () => {}; DQ.tripTick = () => {}; DQ.newTrip = () => null; DQ.tripLines = () => [];
 DQ.hearthPlace = () => {};          // hearth.js: sets the room's targets round Home's note
+DQ.townSpecAsk = () => '';          // town_spec.js: a restored town can choose what it's known for
+DQ.orderCoins = o => (o && o.coins) || 0; // town_spec.js: what an order pays, craft towns counted
+DQ.folkStays = () => null;          // house_use.js: the town somebody is lodging in
 DQ.lateGoals = () => [];            // late_goals.js: what Home offers once every boss is beaten
 DQ.lateStep = () => null;
 DQ.lateSwap = () => false;

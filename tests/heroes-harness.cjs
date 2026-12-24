@@ -27,7 +27,7 @@ function heroes(Q) {
     s.enchants = { adamant_sword: 3 }; for (const [id, p] of Object.entries(D.PROJECTS)) if (p.town === 'willowbrook' && !p.relic) s.projects[id] = true; s.trophies = { grubnash: 1, oldtusk: 1 }; });
   make('late', 99, 8, s => { route(s, 'kitchen'); s.fork = { apron: true, axe: true }; done(s, ...BELLS, 'bl_ring'); s.choices.bl_ledger = 'silt'; s.coins = 9400000; s.equip = { weapon: 'astral_sword', head: 'astral_helm', body: 'astral_body' }; s.inv = { anglerfish: 200, wardens_greathelm: 1 }; s.bank = { smugglers_knot: 1, bar_astral: 60, log_elder: 900 };
     for (const [id, p] of Object.entries(D.PROJECTS)) if (!p.relic) s.projects[id] = true; for (const t of D.TOWNS) s.towns[t.id].boss = true;
-    s.houses = { willowbrook: { at: 0, last: 0, up: 3 }, hollow: { at: 0, last: 0, up: 1 } }; s.townImp = { willowbrook: [Object.keys(D.TOWN_IMPROVE.kinds || {})[0]].filter(Boolean) }; for (const t of D.TECHS || []) s.research.done[t.id] = true; });
+    s.houses = { willowbrook: { at: 0, last: 0, up: 3 }, hollow: { at: 0, last: 0, up: 1 } }; s.townImp = { willowbrook: D.TOWN_IMPROVE.kinds.slice(0, 1) }; for (const t of D.TECHS || []) s.research.done[t.id] = true; });
   /* working by the three methods cut on 24 Dec 2026, half-way through some Field notes begun by hand */
   make('combat 50, cut methods', 50, 5, s => { route(s, 'timber'); s.coins = 61000; s.depth = { ...(s.depth || {}), method: { carpentry: 'jigs', research: 'crossref', enchanting: 'burn' } }; for (const t of (D.TECHS || []).filter(t => t.tier === 1 && !t.repeatable)) s.research.done[t.id] = true;
     s.research.active = [{ id: (D.TECHS.find(t => t.repeatable) || {}).id, left: 90000 }].filter(a => a.id); s.decor = { owned: { braided_rug: true }, rooms: {} }; s.house.owned = true; });
@@ -35,6 +35,11 @@ function heroes(Q) {
   make('late, books and joinery', 99, 8, s => { route(s, 'kitchen'); s.coins = 2100000; for (const [id, p] of Object.entries(D.PROJECTS)) if (!p.relic) s.projects[id] = true; for (const t of D.TOWNS) s.towns[t.id].boss = true;
     s.inv = { iron_sword: 1, shard_fire: 40, plank_wraithbark: 25 }; s.attune = { iron_sword: ['fire', 'storm'] }; s.joinery = { forge: { up: 'rack', made: ['rack', 'posts'] }, inn: { up: null, made: ['table'] } }; for (const t of D.TECHS || []) s.research.done[t.id] = true; s.research.notes = true;
     s.after = { goblin: Object.keys(D.ITEMS).find(k => k === 'goblin_ear') || '' }; s.house.owned = true; s.decor = { owned: { rocking_chair: true, globe: true }, rooms: { parlour: ['globe', null, null, 'rocking_chair', null, null] } }; });
+  /* what step 6 saves: a house for each purpose, decor and a trophy in one, a speciality for each choice, suppers eaten */
+  make('late, lodgers and suppers', 99, 8, s => { route(s, 'timber'); s.coins = 4300000; for (const [id, p] of Object.entries(D.PROJECTS)) if (!p.relic) s.projects[id] = true; for (const t of D.TOWNS) { s.towns[t.id].boss = true; s.trophies = { ...(s.trophies || {}), [t.boss]: 1 }; }
+    s.houses = { willowbrook: { at: 0, last: 0, up: 1, use: 'guest', lodger: 'mabel' }, mossbarrow: { at: 0, last: 0, use: 'work', work: { sk: 'cooking', lists: { cooking: [{ kind: 'recipe', id: Object.values(D.RECIPES).find(r => r.skill === 'cooking' && r.out.shrimp).id, rule: 'time:60' }] } } }, saltmere: { at: 0, last: 0, up: 3, trophy: 'trophy:' + D.TOWNS[0].boss } };
+    s.townImp = { willowbrook: D.TOWN_IMPROVE.kinds.slice(), saltmere: D.TOWN_IMPROVE.kinds.slice(0, 2) }; s.townSpec = { willowbrook: { id: 'festival', at: 0 }, saltmere: { id: 'market', at: 0 }, hollow: { id: 'craft', at: 0 } };
+    s.suppers = { told: { mabel: 3, orrin: 1 }, last: 0 }; s.house.owned = true; s.decor = { owned: { globe: true, keep_mabel: true }, rooms: { parlour: [null, 'keep_mabel', null, null, null, null], 'house:saltmere': ['globe', null] } }; });
   return out;
 }
 module.exports = { heroes };

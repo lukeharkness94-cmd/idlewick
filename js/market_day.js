@@ -22,16 +22,19 @@ Q.marketTurn = d => D.TOWNS[((Q.marketDayNumber(d) % D.TOWNS.length) + D.TOWNS.l
 /* today's market town, or null: the town whose turn it is, if the hero has reached it */
 Q.marketTown = () => { if (!Q.S || Q.forecasting || (Q.sim && Q.sim.on) || automated()) return null; const id = Q.marketTurn(); return Q.townUnlocked(id) ? id : null; };
 Q.marketHere = () => { const id = Q.marketTown(); return !!id && S().town === id; };
+/* a market town's own prices are always as good as a market day's (js/town_spec.js); the better of the two counts */
+const cut = k => Math.max(Q.marketHere() ? D.MARKET_DAY[k] : 0, Q.specMarket ? Q.specMarket() : 0);
 const buy0 = Q.buyPrice, sell0 = Q.sellPrice;
 /* the shelf price never drops under what the same item sells for (so the discount opens no loop), and the sale price
    never rises over the day's shelf price; an item whose plain sale already beats its shelf price is left alone */
-Q.buyPrice = id => { const p = buy0(id); if (!p || !Q.marketHere()) return p; const s = sell0(id); return s > p ? p : Math.max(1, s, Math.round(p * (1 - D.MARKET_DAY.off))); };
-Q.sellPrice = id => { const p = sell0(id); if (!p || !Q.marketHere()) return p; const it = D.ITEMS[id], up = Math.round(p * (1 + D.MARKET_DAY.more));
+Q.buyPrice = id => { const p = buy0(id), c = cut('off'); if (!p || !c) return p; const s = sell0(id); return s > p ? p : Math.max(1, s, Math.round(p * (1 - c))); };
+Q.sellPrice = id => { const p = sell0(id), c = cut('more'); if (!p || !c) return p; const it = D.ITEMS[id], up = Math.round(p * (1 + c));
   return it && it.buy > 0 ? Math.max(p, Math.min(up, Q.buyPrice(id))) : up; };
 /* one plain sentence, the same everywhere it is shown */
 Q.marketLine = () => { const id = Q.marketTown(); return id ? `Market day in ${D.TOWN[id].name}: shop prices 10% off, sales pay 10% more` : ''; };
 /* the shop header: a tag in the market town's shop, a quieter pointer to it in the others */
-UI.marketTag = () => { const id = Q.marketTown(); if (!id) return '';
+UI.marketTag = () => { const id = Q.marketTown(), own = Q.specMarket ? Q.specMarket() : 0;
+  if (own && Q.townSpecSays) return `<span class="market-tag" data-tip="text:${esc(Q.townSpecSays(S().town, 'market'))}">${ico('coin')}Market town</span>`; if (!id) return '';
   return S().town === id ? `<span class="market-tag" data-tip="text:${esc(Q.marketLine())}">${ico('coin')}Market day</span>` : `<span class="market-tag else" data-tip="text:${esc(Q.marketLine())}">Market day in ${esc(D.TOWN[id].name)}</span>`; };
 /* the map: the town's marker and its row in the list say so, and its page names the shop's day */
 const map0 = UI.V.map;

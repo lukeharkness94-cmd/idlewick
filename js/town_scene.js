@@ -534,7 +534,9 @@ function planStage(K, P, extras, drawHouse, drawSites) {
     put(L.base, () => { if (L.kind !== 'mineportal') shadow(X + a.w / 2 + 6, L.base - 2, a.w / 2, 6); blit(a.c, X, Y); });
     META.landmark = { kind: L.kind, x: X, y: Y, w: a.w, h: a.h, beam: a.beam ? [X + a.beam[0], Y + a.beam[1]] : null }; for (const [px, py] of a.lamps || []) META.lamps.push([X + px, Y + py, T.lamp]); }
   for (const [lx, ly] of P.lamps || []) { put(ly, () => blit(lampArt(T.lamp), lx - 4, ly - 19)); META.lamps.push([lx + 1, ly - 15, T.lamp]); }
-  if (imp.length) IMP.stand(K, P, imp, siteLayout(K.town));
+  K.spec = extras.spec || ''; if (imp.length) IMP.stand(K, P, imp, siteLayout(K.town));
+  /* and what the town has made its name for (js/town_spec_art.js) */
+  if (extras.spec && A.TOWN_SPEC_ART) A.TOWN_SPEC_ART.stand(K, P, extras.spec, siteLayout(K.town));
   drawHouse(); drawSites();
   /* the things you own: boats moored off the quay, traps where you lay them */
   if (P.boats) { let bx = P.boats.x0; const boats = (extras.boats || []).length ? extras.boats : [1];

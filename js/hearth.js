@@ -78,7 +78,8 @@ const ROWS = {
   bed: { slots: [[206, 208], [244, 208], [282, 208]], w: 30, h: 28 }
 };
 Q.hearthKeep = () => { const st = S(), out = [];
-  const put = (row, list) => { const R = ROWS[row], n = R.slots.length, over = list.length > n;
+  /* a trophy or keepsake hanging in a town house is not here as well (js/house_use.js) */
+  const put = (row, list) => { list = Q.hearthAway ? list.filter(e => !Q.hearthAway(e.key)) : list; const R = ROWS[row], n = R.slots.length, over = list.length > n;
     list.slice(0, over ? n - 1 : n).forEach((e, i) => out.push(Object.assign({ row, x: R.slots[i][0], y: R.slots[i][1], w: R.w, h: R.h }, e)));
     if (over) { const rest = list.slice(n - 1), [x, y] = R.slots[n - 1]; out.push({ row, key: row + ':more', more: rest.length, x, y, w: R.w, h: R.h, label: `${rest.length} more: ${rest.map(e => e.name).join(', ')}`, act: rest[0].act }); } };
   /* trophies: the main bosses, in the order of the road */

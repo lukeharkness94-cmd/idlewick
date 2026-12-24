@@ -610,7 +610,7 @@ dated line to the history file.
   in the map's order by the player's calendar date (day number mod 8; nothing saved, nothing to miss); a town not
   reached yet has none that day. Standing in it, shelf prices are 10% lower and sales pay 10% more, changed once on top
   of `DQ.buyPrice` and `DQ.sellPrice`; a price is never under 1 coin and nothing sells for more than it costs there.
-  Rare wares, caches, the tonic, local supplies and building costs keep their prices. A "Market day" tag in that
+  A market town's shop has the same prices every day (js/town_spec.js), and the better of the two counts. Rare wares, caches, the tonic, local supplies and building costs keep their prices. A "Market day" tag in that
   shop's header, a pointer in the other shops and the map's marker, row and tooltip say so ("Market day in Saltmere:
   shop prices 10% off, sales pay 10% more"). Plain prices in forecasts, simulations and time away, and in automated
   browsers unless `localStorage['idlewick.market'] = '1'` (`DQ.marketDate` picks the day in tests).
@@ -799,7 +799,7 @@ dated line to the history file.
   keepsake gets a slot there and a row in both tests. Letters (`js/hearth_letters.js`, `S.letters`, never erased): a met
   quest giver leaves one on the desk in their voice (`D.FOLK_LETTERS`), a tip true for the save when written or
   gossip; none in the first 20 minutes of play, then at most one per 45–90 minutes of visible play, at most three
-  waiting; opened on parchment, kept under Letters in the Journal. "Nearly there" once every skill is open, and the Before <boss>
+  waiting; opened on parchment, kept under Letters in the Journal. A lodger's letters (below, Town houses) come with a parcel, taken as it is opened, and don't count toward the three. "Nearly there" once every skill is open, and the Before <boss>
   checklist when it applies. Home always shows one concrete step (owner, 19 Dec 2026, polish sweep): "Next step", the step, one line on why it
   matters, its gold button (the title always shows; a button that would only repeat it says the act: "Wear it", "Start fighting"; owner, 22 Dec 2026) and, where there is another way forward, "Something else", which swaps between the road's
   step and the town's restoration (`S.homeAlt`), never to nothing. A quest's count is never repeated here: quest progress lives in the row under the menu, and pinning
@@ -824,7 +824,7 @@ dated line to the history file.
   is no Save now. Go back to an earlier save lists the backups the game keeps (three at most, and up to two kept
   from just before an update changed the save), each with when, why and Restore. **A change that converts older saves
   raises `DQ.SAVE_REV`** (js/state.js) by one, which keeps the untouched save first; a damaged save, an empty file
-  included, opens the one before it, in a browser and on the desktop alike; `tests/save-safety.cjs` opens the nine sample
+  included, opens the one before it, in a browser and on the desktop alike; `tests/save-safety.cjs` opens the sample
   heroes of `tests/heroes-harness.cjs`, which a new kind of saved progress joins. Start over holds the erase. The title offers a quiet Load a save link under its buttons
   (`DQ.loadSaveDialog`, js/boot.js: a file or pasted text). Every save word says "Save to file", never "download a
   backup" or "save string" (`tests/save-preview-ui.cjs`).
@@ -1550,7 +1550,7 @@ dated line to the history file.
   never an inventory item. Each room has six spots, three on the shelf and three on the floor (`D.DECOR_SLOTS`, one
   table in room-picture pixels beside the fittings' places `D.DECOR_FIT`; no box touches another), and the catalogue
   (`D.DECOR_LIST`, 47 pieces: 42 sold, six themed to each room, 250 to 5,000 coins, and five only a carpenter can make;
-  a name and one dry line each) goes in any spot of any built room. Fifteen of them can be made at Carpentry's bench
+  a name and one dry line each; the 34 supper keepsakes join it once they are yours and are never sold) goes in any spot of any built room and in the two spots of a town house. Fifteen of them can be made at Carpentry's bench
   (`D.FURNITURE`, once each; made or bought, it is the same piece). A piece is bought once, spent and saved together or not at all, then placed, moved, swapped
   and taken down for nothing; a piece stands in at most one spot. Each piece is its own 16 × 16 drawing in the
   fittings' painter and palette (`A.decorUrl`), no two alike; the room is a 144 × 48 side-on picture
@@ -1599,14 +1599,22 @@ dated line to the history file.
   square and the bell): boarded with a sign on a post while for sale, lit with your own small sign once bought
   (`extras.house`, in the scene's cache key); its hotspot opens the house's card on the Town page's Houses tab: the
   town's own 144 × 48 side-on interior at a whole-number scale with the hero at their real size and the strongbox
-  showing how full it is, the rent an hour and Collect, or the price, needs and Buy. Welcome Back says when rent is
+  showing how full it is, the rent an hour and Collect, or the price, needs and Buy. **Each house has a purpose** (owner,
+  24 Dec 2026: "Any house can switch purpose"; `js/house_use.js`, `D.HOUSE_USE`, `tests/house-use.cjs`), changed for nothing
+  whenever you like, the strongbox settled first. **Strongroom**, the default: the full rent, collected as above. **Guest
+  room**: half the rent, straight to the purse, and somebody you have met (`Q.lodgerChoices`; one house each) moves in: they sit
+  at their table in the room, walk that town instead of their own, and write about every 6 hours of game time with a small parcel
+  from their trade (`D.LODGER_TRADE`: Mabel cooked food, Old Brannoc ore, Ilsa fish), which waits with nothing to collect in time.
+  **Workshop**: half the rent to the purse, a bench for one of 16 skills in the room and a list of up to six jobs for it, each
+  with how long, started in one click there or from the skill's page (`Q.workStart`; the queue runs it, and Go round again
+  repeats it). Every house also has two decor spots (the right one gives way to a strongroom's safe) and one place on the
+  wall for a boss's trophy or a champion's keepsake, which then leaves the hearth: one thing, one place. Welcome Back says when rent is
   waiting; the Town menu shows a dot only when a strongbox is full. **Each house takes three upgrades** (owner, 21 Dec
   2026, polish sweep decision 23: "House upgrades", "Small bonuses + visible"; `D.HOUSE_UPS`), bought in order for 1,
   1.2 and 1.5 times the house's coins and materials: each adds half the base rent and 8 hours to the strongbox (24, 32,
   40, 48), paying back in about 60, 72 and 90 hours, and shows in the room (a rug, a picture over the hero, a hanging
   lamp; each town names its three). The rent waiting is paid at the old rate first, then the upgrade is spent and
-  saved together or not at all (`S.houses[town].up`, clamped 0 to 3 on load). **Safes** (owner, 21 Dec 2026, polish sweep decision 27: "Blueprints for house safes"; `js/house_safes.js`, `tests/house-safes.cjs`): the first opening of each town's heist keeps that town's safe blueprint (a kept thing, `S.safes.bp`; a lock opened before the rule gives it on load); fitted from the house card it is spent and the strongbox holds 12 more hours (`S.safes.fit`), with the safe beside the strongbox in the room; the heist's detail says what its first opening keeps. Nothing else comes with a house: no
-  fittings, decor or unlocks.
+  saved together or not at all (`S.houses[town].up`, clamped 0 to 3 on load). **Safes** (owner, 21 Dec 2026, polish sweep decision 27: "Blueprints for house safes"; `js/house_safes.js`, `tests/house-safes.cjs`): the first opening of each town's heist keeps that town's safe blueprint (a kept thing, `S.safes.bp`; a lock opened before the rule gives it on load); fitted from the house card it is spent and the strongbox holds 12 more hours (`S.safes.fit`), with the safe beside the strongbox in the room; the heist's detail says what its first opening keeps.
 - **Town improvements** (owner, 21 Dec 2026, polish sweep decision 23: "Town improvements", "5 kinds, each town's
   style", "Dress what's there", "Town projects page"; `js/town_improve.js`, art in `js/town_imp_art.js`,
   `tests/town-improve.cjs`): once every building in a town is restored, a row under its scene on Town projects offers
@@ -1614,11 +1622,28 @@ dated line to the history file.
   more lamps between its own, a fountain or well, flower boxes or banners on its lit homes and a roof over its market.
   Each is bought once for coins (10,000 to 70,000 at Withy Green, times the town's step to 18 at the Hollow Crown, about
   10.3M in all) and its house's materials (from Saltmere on the fountain also takes storm glass and the market roof cloud silk, two rising to five at the Hollow Crown), spent and saved together or not at all (big ones hold to confirm), and gives
-  +1% XP to every skill while you stand in that town (+5% with all five), paused like the town's reward while a
+  1% to whatever the town is known for (below; owner, 24 Dec 2026, in place of the +1% XP they gave while you stood there), paused like the town's reward while a
   building there is damaged. They dress what is already there: nothing in a town's plan moves; the fountain and the
   roof stand where `D.TOWN_IMPROVE.at` puts them, clear of the sites, the house plot, the landmark and the bell, and a
   roof over empty ground gets a trestle and crates. Saved in `S.townImp` ({ townId: [kind] }; unknown towns and kinds
   dropped on load); nothing in a forecast or simulation; the scene's cache key carries `extras.imp`.
+- **What a town is known for** (owner, 24 Dec 2026: "They build the speciality", "Free, but it lasts a day"; `js/town_spec.js`,
+  `D.TOWN_SPEC`, art in `js/town_spec_art.js`, `tests/town-spec.cjs`): a fully restored town is one of three things, chosen on
+  Town projects for nothing and kept at least a day. **Market town**: its shop is always at market-day prices, 10% off and 10%
+  more for sales (the better of that and a real market day, never both; plain prices in forecasts and time away). **Craft
+  town**: every order on the Notice board pays 5% more coins, craft towns adding up. **Festival town**: on its own weekday
+  every skill earns 5% more XP wherever the hero is, time away included; the best festival of the day counts, and a funded
+  festival's own 10% in its town isn't added to. Each improvement adds 1% (15%, 10% and 10% at most). It stops while a
+  building there is damaged. Saves from before the rule with improvements start as festival towns that can change at once.
+  Saved in `S.townSpec` ({ town: { id, at } }). The scene is dressed for it (`extras.spec`, in its cache key): a new town needs
+  its three dressings and a day.
+- **Suppers** (owner, 24 Dec 2026: "Three stories, then a keepsake"; `js/suppers.js`, `js/supper_data.js`, keepsakes drawn in
+  `js/hand_keepsakes_1.js` and `_2.js`, `tests/suppers.cjs`): on People, anybody you have met can be had round once you hold two
+  plates of the dish they'd like (`D.SUPPERS`: three dishes each, easier first, all cooked without a quest). They sit at your
+  table and tell the next of their three stories; the third brings a keepsake, a piece of decor nobody sells
+  (`D.KEEPSAKES`) that stands in the cottage or a town house. One supper an hour of game time; Rook comes once six towns'
+  warrants are served. No friendship meter, no bonus; stories heard can be read again. Saved in `S.suppers`. A new person needs
+  three dishes, three stories, a keepsake with its drawing and a line for the lodger's card.
 - **Workers** take finite jobs through `DQ.assign` (`js/worker_jobs.js`); wages only for time worked; output never spent
   automatically.
 - **Carved signs** (owner, 4 Dec; `js/carved_signs.js`, `tests/carved-signs.cjs`): on Carpentry's Joinery tab, Carve a
@@ -1718,4 +1743,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `treatises`, `attune`, `joinery`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`. `ls tests` is the full list.

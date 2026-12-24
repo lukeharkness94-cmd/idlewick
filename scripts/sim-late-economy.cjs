@@ -11,6 +11,7 @@
    Stand-ins: materials for buildings are bought in at their sale price, but only ones the hero could make or gather by
    then (the same as using your own and not selling them); recipes use only what was really gathered; quests pay their coins when the Hero level opens them; bosses
    are really fought once Combat reaches their gate. Not played: Sailing, Beastmastery, the Bell Raids, guild quests.
+   SPEC=market|craft|festival makes every restored town that; a market town is where the hero then sells.
    Evidence only; it changes nothing. */
 const { compilePage, loadPage } = require('../tests/page-harness.cjs');
 const { writeFileSync } = require('node:fs');
@@ -130,7 +131,9 @@ const planFor = (sk, hours) => {
   return null; };
 const KIND = id => { const it = D.ITEMS[id]; if (/^ore_/.test(id)) return 'ore'; if (/^raw_/.test(id)) return 'raw fish and meat'; if (/^log_/.test(id)) return 'logs'; if (/^(bar_|plank_)/.test(id)) return 'bars and planks'; if (/^gem_/.test(id)) return 'gems'; if (/^rare_/.test(id)) return 'rare finds'; if (it.slot) return 'gear made or found'; if (it.type === 'food' || it.type === 'potion' || it.drink) return 'food and drink'; return 'everything else'; };
 const KEEP = id => { const it = D.ITEMS[id]; if (it.type === 'tool' || /^(chart_|seed_|egg|chest|pouch)/.test(id)) return Infinity; if (id === bestFood()) return 400; if (/^(ore_|log_|bar_|plank_|raw_|crop_|gem_)/.test(id)) return 6000; if (it.slot && it.slot !== 'ammo') return /^(astral|voidsteel)_/.test(id) ? 60 : 0; return it.type === 'resource' ? 6000 : 200; };
-const sellUp = () => { for (const [bag, name] of [[S().bank, 'bank'], [S().inv, 'pack']]) for (const id of Object.keys(bag)) { const extra = Math.min(bag[id], Q.have(id) - KEEP(id)); if (!(extra > 0) || !(price(id) > 0)) continue; const c = S().coins; Q.sell(id, extra, name); note(inn, 'sold: ' + KIND(id), S().coins - c); } };
+const SPEC = process.env.SPEC, specs = () => { if (SPEC) for (const t of D.TOWNS) if (Q.townSpecOpen && Q.townSpecOpen(t.id) && !Q.townSpec(t.id)) S().townSpec[t.id] = { id: SPEC, at: 0 }; };
+const sellUp = () => { specs(); const at = S().town, best = SPEC === 'market' && D.TOWNS.map(t => t.id).filter(t => Q.townSpec(t)).sort((a, b) => Q.townSpecRate(b) - Q.townSpecRate(a))[0]; if (best) S().town = best; try { sellAt(); } finally { S().town = at; } };
+const sellAt = () => { for (const [bag, name] of [[S().bank, 'bank'], [S().inv, 'pack']]) for (const id of Object.keys(bag)) { const extra = Math.min(bag[id], Q.have(id) - KEEP(id)); if (!(extra > 0) || !(price(id) > 0)) continue; const c = S().coins; Q.sell(id, extra, name); note(inn, 'sold: ' + KIND(id), S().coins - c); } };
 /* everything there is to buy, cheapest first; materials a purchase needs come from the pack, or are bought in */
 const FURN = D.ROOMS.flatMap(r => r.furn.map(f => [r.id, f])), buyIn = cost => Object.entries(cost).reduce((n, [k, c]) => n + (k === 'coins' ? c : Math.max(0, c - Q.have(k)) * price(k)), 0);
 /* a material can be bought in only when the hero could have made or gathered it: the spot or recipe is open to them, all the way down. What only drops, grows or comes home by ship counts as found */
@@ -143,7 +146,7 @@ const wants = () => { const L = [], add = (cat, cost, go) => { if (cost) L.push(
   const H = S().house; if (!H.owned) { if (Q.advLvl() >= D.HOUSE.adv) add('cottage', Q.buildCost('house'), () => Q.buyHouse()); }
   else { for (const r of D.ROOMS) if (!H.rooms[r.id]) add('cottage', Q.buildCost('room', r.id), () => Q.buildRoom(r.id));
     for (const [room, f] of FURN) { const t = H.furn[f.id] || 0; if (H.rooms[room] && f.costs[t]) add('cottage', f.costs[t], () => { Q.furnish(f.id); return (H.furn[f.id] || 0) > t; }); }
-    for (const p of D.DECOR_LIST) if (!((S().decor || {}).owned || {})[p.id]) add('looks', { coins: p.price }, () => Q.decorBuy(p.id)); }
+    for (const p of D.DECOR_LIST) if (!p.keep && !((S().decor || {}).owned || {})[p.id]) add('looks', { coins: p.price }, () => Q.decorBuy(p.id)); }
   for (const p of Object.values(D.WARDROBE_PIECE)) if (reached(p.town) && !Q.wardrobeOwns(p.id)) add('looks', { coins: p.price }, () => { S().town = p.town; return Q.wardrobeWear(p.kind, p.id); });
   if (open('farming')) { add('farm', Q.buildCost('plot'), () => Q.buyPlot()); add('farm', Q.buildCost('pen'), () => Q.buyPen()); }
   for (const [id, p] of Object.entries(D.PROJECTS)) if (!S().projects[id] && reached(p.town) && !p.relic && !(Q.projectState && Q.projectState(id)?.locked)) add('restoration', Q.projectNeed(id), () => { S().town = p.town; return Q.finishProject(id); });

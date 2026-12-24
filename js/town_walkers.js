@@ -47,7 +47,7 @@ const makeWalkers = (town, W, count, free) => { const rnd = seeded(hash(town)), 
     skin: SKINS[Math.floor(rnd() * SKINS.length)], hs: STYLES[Math.floor(rnd() * STYLES.length)] }, paths, i, W)); };
 /* the givers you have met who live in this town, in their portrait colours */
 const SKIN = { fair: '#f2c9a0', light: '#e8b98e', tan: '#c98e5e', brown: '#9a6640', deep: '#6e4428', pale: '#e6dccf', dwarf: '#e0a882' };
-const giversOf = town => (Q.folkMet ? Q.folkMet() : []).filter(f => f.town === town && !f.drifter); /* Rook keeps off the streets */
+const giversOf = town => (Q.folkMet ? Q.folkMet() : []).filter(f => !f.drifter && ((Q.folkStays && Q.folkStays(f.id)) || f.town) === town); /* a lodger walks the town they are staying in (js/house_use.js); Rook keeps off the streets */
 const makeGivers = (town, W) => { const rnd = seeded(hash(town + ':givers'));
   const paths = walksOf(town, W); return giversOf(town).map((f, i) => onPath({ giver: f, x: 20 + rnd() * (W - 40), y: ROADS[i % 2] + (rnd() < .5 ? 0 : 1), dir: rnd() < .5 ? -1 : 1, pace: 3 + rnd() * 3, rest: 1 + rnd() * 4, walked: 0, cloth: f.look.clothes || '#6a6a74' }, paths, i, W)); };
 /* the chibi townsfolk (js/town_scene.js); the older flat figure below stays as a fallback */

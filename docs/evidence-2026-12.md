@@ -109,6 +109,23 @@ down. The best hour each skill can earn at 99 with the best tools, every ingredi
 
 A selling price also sets what alchemy pays, what an order pays and what a market trader offers, so those fall with it for the same 82 items, found ones included. Rarity frames, shop prices, the pedlar's prices and what Masterwork costs stay as they were.
 
+### With every restored town a market town (24 December, programme step 6)
+
+`SPEC=market node scripts/sim-late-economy.cjs player keen 32 7`, against the same player just before the change (main at 85ba03a). A
+market town's shop is 10% cheaper to buy from and pays 10% more, and each improvement built there adds 1%. This is the speciality
+that touches coins most, so it is the worst case.
+
+| | Before | Market towns |
+| --- | ---: | ---: |
+| Coins earned in 469 hours of work | 66,800,000 | 76,800,000 |
+| Coins held at the end | 58,075,235 | 64,369,598 |
+| Spent on town improvements | 4,875,903 | 7,059,198 |
+| Hollow King beaten after | 439 h | 454 h |
+
+One run of each, and the two players' days drift apart after the first week, so read it as "about a tenth more coins". It doesn't change
+the finding above: coins pile up from about hour 135 whatever a town is known for. Craft towns can't be tested this way, because
+neither player takes orders; each fully improved craft town adds 10% to what an order pays, so 80% with all eight.
+
 ### Left out
 
 Sailing, Beastmastery, the Bell Raids, guild quests and daily errands (three to six minutes of earnings a day) are not played, and

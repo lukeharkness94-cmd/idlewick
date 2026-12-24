@@ -2,9 +2,9 @@
    bought with coins and building materials matched to the town's tier (as js/build_costs.js prices the cottage). A
    house pays a small rent into its strongbox every hour of game time (S.gameTime, so time away counts by the offline
    rules), and the strongbox holds at most 24 hours of rent; one click collects it. Each house pays back its coin price
-   in 30 hours of rent; later towns cost more and pay more. Only towns you have reached can be bought in. Nothing else
-   comes with a house: no fittings, no decor, no unlocks.
-   Saved in S.houses = { townId: { at: <bought, real time>, last: <last rent tick, game time> } }; rent is worked out
+   in 30 hours of rent; later towns cost more and pay more. Only towns you have reached can be bought in. What a house is
+   for (strongroom, guest room or workshop), its two spots for decor and its trophy are js/house_use.js.
+   Saved in S.houses = { townId: { at: <bought, real time>, last: <last rent tick, game time>, ... } }; rent is worked out
    from elapsed game time, capped and never negative; unknown towns are dropped on load. A purchase or a collection
    spends and saves together or not at all; nothing here runs in a forecast or a simulation.
    Seen in the town scene (js/town_scene.js draws the plot from extras.house, js/pixel_runtime.js keys the scene on it)
@@ -50,7 +50,8 @@ const clean = st => { const z = st.houses, out = {}, gt = Math.max(0, +st.gameTi
     if (!D.HOUSES[t] || !h || typeof h !== 'object') continue;
     const last = Number.isFinite(+h.last) ? Math.min(gt, Math.max(0, +h.last)) : gt;
     out[t] = { at: Number.isFinite(+h.at) && +h.at > 0 ? +h.at : Date.now(), last };
-    const up = Math.floor(+h.up); if (up > 0) out[t].up = Math.min(D.HOUSE_UPS.mult.length, up); }
+    const up = Math.floor(+h.up); if (up > 0) out[t].up = Math.min(D.HOUSE_UPS.mult.length, up);
+    for (const keep of Q.houseFields || []) keep(out[t], h, t, st); } /* js/house_use.js: the purpose, the lodger, the work list, the trophy */
   st.houses = out; };
 (Q.saveChecks = Q.saveChecks || []).push(clean);
 const Z = () => { const s = S(); if (!s.houses || typeof s.houses !== 'object' || Array.isArray(s.houses)) s.houses = {}; return s.houses; };
@@ -58,11 +59,15 @@ const Z = () => { const s = S(); if (!s.houses || typeof s.houses !== 'object' |
 /* ---------- rent ---------- */
 Q.houseOwned = town => !!(S() && Z()[town]);
 Q.houseUp = town => (S() && Z()[town] && Z()[town].up) | 0;
-Q.houseRent = town => Math.round(((D.HOUSES[town] || {}).rent || 0) * (1 + D.HOUSE_UPS.rent * Q.houseUp(town)));
+/* the share of its rent a house pays (js/house_use.js: half in a guest room or a workshop) and whether it goes into a strongbox */
+Q.houseShare = Q.houseShare || (() => 1);
+Q.houseBoxed = Q.houseBoxed || (() => true);
+Q.houseFullRent = town => Math.round(((D.HOUSES[town] || {}).rent || 0) * (1 + D.HOUSE_UPS.rent * Q.houseUp(town)));
+Q.houseRent = town => Math.round(Q.houseFullRent(town) * Q.houseShare(town));
 Q.houseCap = town => CAP + D.HOUSE_UPS.hours * Q.houseUp(town);
 Q.houseBoxMax = town => Q.houseCap(town) * Q.houseRent(town);
 /* whole hours of rent waiting, 0 to 24, from game time; never negative */
-Q.houseHours = (town, gt = GT()) => { const h = S() && Z()[town]; if (!h) return 0; return Math.min(Q.houseCap(town), Math.floor(Math.max(0, gt - h.last) / HOUR)); };
+Q.houseHours = (town, gt = GT()) => { const h = S() && Z()[town]; if (!h || !Q.houseBoxed(town)) return 0; return Math.min(Q.houseCap(town), Math.floor(Math.max(0, gt - h.last) / HOUR)); };
 Q.houseBox = town => Q.houseHours(town) * Q.houseRent(town);
 Q.houseFull = town => Q.houseOwned(town) && Q.houseHours(town) >= Q.houseCap(town);
 /* game time to the next coin drop (0 when the strongbox is full) */
@@ -141,29 +146,36 @@ Q.houseSceneK = sceneK;
 const look = () => (S() && S().look) || {};
 UI.houseScene = town => { const rk = sceneK(), f = rk / 3, M = A.fineK ? A.fineK(f) : 1, owned = Q.houseOwned(town), lvl = owned ? Q.houseBoxLevel(town) : 0;
   const hero = Q.heroFineUrl ? Q.heroFineUrl(look(), 'front', 0, null, M) : ''; const h = D.HOUSES[town];
-  return `<div class="house-scene" style="--hk:${rk}" role="img" aria-label="Inside the ${esc(h.name.toLowerCase())}${owned ? `: the strongbox is ${['empty', 'a quarter full', 'half full', 'nearly full', 'full'][lvl]}` : ''}">
+  const says = !owned ? '' : Q.houseBoxed(town) ? `: the strongbox is ${['empty', 'a quarter full', 'half full', 'nearly full', 'full'][lvl]}` : UI.houseSceneSays ? UI.houseSceneSays(town) : '';
+  return `<div class="house-scene" style="--hk:${rk}" role="group" aria-label="Inside the ${esc(h.name.toLowerCase())}${esc(says)}">
     <img class="pxa hs-bg" src="${A.houseRoomUrl(town, rk)}" width="${RW}" height="${RH}" alt="" draggable="false">
     ${hero ? `<img class="pxa hs-hero" src="${hero}" style="--x:${HERO_X};--y:${FEET - 32}" alt="" draggable="false">` : ''}
-    ${owned ? `<img class="pxa hs-box" data-lvl="${lvl}" src="${A.houseBoxUrl(lvl, rk)}" style="--x:${BOX.x};--y:${BOX.y}" alt="" draggable="false">` : ''}</div>`; };
+    ${owned && Q.houseBoxed(town) ? `<img class="pxa hs-box" data-lvl="${lvl}" src="${A.houseBoxUrl(lvl, rk)}" style="--x:${BOX.x};--y:${BOX.y}" alt="" draggable="false">` : ''}${owned && UI.houseSceneMore ? UI.houseSceneMore(town, rk) : ''}</div>`; };
 const rowState = t => { if (!reached(t)) return `Reach ${esc(D.TOWN[t].name)}`; if (!Q.houseOwned(t)) return `For sale at ${fmt(D.HOUSES[t].cost.coins)} coins`;
-  return Q.houseFull(t) ? 'Strongbox full' : `${fmt(Q.houseRent(t))} coins an hour`; };
+  return Q.houseFull(t) ? 'Strongbox full' : UI.houseRowSays && UI.houseRowSays(t) || `${fmt(Q.houseRent(t))} coins an hour`; };
 /* the upgrades under the rent: each one done, then the next with its needs and one button */
 const upHtml = t => { const n = Q.houseUp(t), i = Q.houseUpNext(t), all = D.HOUSE_UPS.mult.length, base = (D.HOUSES[t] || {}).rent || 0;
   const done = Array.from({ length: n }, (_, k) => `<li class="hu-done">${esc(Q.houseUpName(t, k))}</li>`).join('');
   if (i < 0) return `<div class="house-ups"><small class="k">Upgrades ${n} / ${all}</small><ul class="hu-list">${done}</ul></div>`;
-  const cost = Q.houseUpCost(t, i), why = Q.houseUpWhy(t), add = Math.round(base * D.HOUSE_UPS.rent);
+  const cost = Q.houseUpCost(t, i), why = Q.houseUpWhy(t), add = Math.round(base * D.HOUSE_UPS.rent * Q.houseShare(t));
   return `<div class="house-ups"><small class="k">Upgrades ${n} / ${all}</small>${done ? `<ul class="hu-list">${done}</ul>` : ''}
-    <p class="hu-next"><b>${esc(Q.houseUpName(t, i))}</b>: rent +${fmt(add)} an hour, strongbox +${D.HOUSE_UPS.hours} hours.</p>
+    <p class="hu-next"><b>${esc(Q.houseUpName(t, i))}</b>: rent +${fmt(add)} an hour${Q.houseBoxed(t) ? `, strongbox +${D.HOUSE_UPS.hours} hours` : ''}.</p>
     ${UI.buildMats ? `<div class="build-needs">${UI.buildMats(cost)}</div>` : ''}
     <div class="btnrow">${why ? `<small class="hc-why">${esc(why)}</small>` : ''}<button class="btn" data-do="houseup" data-a="${t}" ${why ? 'disabled' : ''}>Add ${esc(Q.houseUpName(t, i).toLowerCase())} for ${UI.money ? UI.money(cost.coins) : fmt(cost.coins)}</button></div></div>`; };
+/* what an owned house shows under its picture: the rent and its strongbox, then the upgrades and the safe
+   (js/house_safes.js); js/house_use.js puts its purpose and decor around these */
+UI.houseRentHtml = cur => { const tip = `text:The strongbox holds ${Q.houseCap(cur)} hours of rent. Rent comes in by the hour, also while you are away.`;
+  return `<div class="hc-rent"><span class="hc-fig" data-tip="${esc(tip)}">${Q.ico ? Q.ico('coin') : ''}<b>${fmt(Q.houseRent(cur))}</b> coins an hour</span>
+      <span class="hc-fig" data-tip="${esc(tip)}">Strongbox <b class="mono" data-b="housebox:${cur}">${fmt(Q.houseBox(cur))} / ${fmt(Q.houseBoxMax(cur))}</b></span>
+      <button class="btn primary" data-do="houserent" data-a="${cur}" data-b="houseget:${cur}" ${Q.houseBox(cur) ? '' : 'disabled'}>Collect</button></div>`; };
+UI.houseUpsHtml = upHtml;
+UI.houseBody = UI.houseBody || (t => UI.houseRentHtml(t) + upHtml(t) + (UI.houseSafeHtml ? UI.houseSafeHtml(t) : ''));
 UI.V.houses = () => { const cur = pickTown();
   const rows = D.TOWNS.map(T => { const t = T.id, on = t === cur, own = Q.houseOwned(t), ok = reached(t);
     return `<button class="hroom houses-row ${on ? 'on' : ''} ${own ? 'owned' : ''} ${Q.houseFull(t) ? 'full' : ''}" data-do="housepick" data-a="${t}" aria-pressed="${on}"><span class="hr-art"><img class="pxa ${ok ? '' : 'sil'}" src="${A.houseFrontUrl(t, own)}" width="64" height="64" alt="" draggable="false"></span><b>${esc(T.name)}</b><small>${rowState(t)}</small></button>`; }).join('');
   const h = D.HOUSES[cur], own = Q.houseOwned(cur), ok = reached(cur), why = own ? '' : Q.houseWhy(cur);
   const tip = `text:The strongbox holds ${Q.houseCap(cur)} hours of rent. Rent comes in by the hour, also while you are away.`;
-  const body = own ? `<div class="hc-rent"><span class="hc-fig" data-tip="${esc(tip)}">${Q.ico ? Q.ico('coin') : ''}<b>${fmt(Q.houseRent(cur))}</b> coins an hour</span>
-      <span class="hc-fig" data-tip="${esc(tip)}">Strongbox <b class="mono" data-b="housebox:${cur}">${fmt(Q.houseBox(cur))} / ${fmt(Q.houseBoxMax(cur))}</b></span>
-      <button class="btn primary" data-do="houserent" data-a="${cur}" data-b="houseget:${cur}" ${Q.houseBox(cur) ? '' : 'disabled'}>Collect</button></div>${upHtml(cur)}`
+  const body = own ? UI.houseBody(cur)
     : `<div class="hc-rent"><span class="hc-fig" data-tip="${esc(tip)}">${Q.ico ? Q.ico('coin') : ''}Rent <b>${fmt(h.rent)}</b> coins an hour</span></div>
       ${UI.buildMats ? `<div class="build-needs">${UI.buildMats(h.cost)}</div>` : ''}
       <div class="btnrow"><button class="btn" data-do="housebuy" data-a="${cur}" ${why ? 'disabled' : ''}>Buy for ${UI.money ? UI.money(h.cost.coins) : fmt(h.cost.coins)}</button>${why ? `<small class="hc-why">${esc(why)}</small>` : ''}</div>`;

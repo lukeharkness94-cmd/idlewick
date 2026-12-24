@@ -146,7 +146,7 @@ const keeperPart = head => {
   let fit = null;
   const place = () => {
     const z = zoom(), hr = head.getBoundingClientRect(), rel = r => ({ x: (r.left - hr.left) / z, y: (r.top - hr.top) / z, w: r.width / z, h: r.height / z });
-    const obstacles = [...head.querySelectorAll('h2,h3,small,p,button,.tab,.btn,.k,.tag,.chip,label,input')].filter(e => !box.contains(e) && e.getClientRects().length).map(e => rel(e.getBoundingClientRect()));
+    const obstacles = [...head.querySelectorAll('h2,h3,small,p,button,.tab,.btn,.k,.tag,.chip,.market-tag,label,input')].filter(e => !box.contains(e) && e.getClientRects().length).map(e => rel(e.getBoundingClientRect()));
     const cs = getComputedStyle(head), bw = parseFloat(cs.borderLeftWidth) || 0, bt = parseFloat(cs.borderTopWidth) || 0;
     fit = L.fitBox({ x: bw, y: bt, w: head.clientWidth, h: head.clientHeight }, obstacles, KW, KH, [3, 2, 1], 8);
     if (!fit) { box.hidden = true; return; }

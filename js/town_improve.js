@@ -2,8 +2,8 @@
    "Small bonuses + visible", "5 kinds, each town's style", "Dress what's there", "Town projects page"). Once every
    building in a town is restored, the town takes five improvements, each bought once with coins and building materials
    matched to the town's tier (as its house is): new paving on its streets, more lamps along them, a fountain or well,
-   flower boxes or banners on its homes and a roof over its market. Each gives +1% XP to every skill while you stand in
-   that town (+5% with all five), paused like the town's own reward while any of its buildings is damaged. They dress
+   flower boxes or banners on its homes and a roof over its market. Each makes what the town is known for 1% stronger
+   (js/town_spec.js; owner, 24 Dec 2026, in place of the +1% XP they gave while you stood in the town). They dress
    what is already there in the town scene (js/town_imp_art.js paints them; js/pixel_runtime.js keys the scene on
    extras.imp), so nothing in a town's plan moves.
    Saved in S.townImp = { townId: [kind, ...] }; unknown towns and kinds are dropped on load. A build spends and saves
@@ -20,7 +20,6 @@ D.TOWN_IMPROVE = {
   step: { willowbrook: 1, mossbarrow: 2, saltmere: 3, ironpeak: 5, gloomfen: 7, emberfall: 9, skyreach: 12, hollow: 18 },
   /* the town house's materials (js/houses.js D.HOUSES), times this for each kind */
   mats: [.5, .5, .75, 1, 1.5],
-  xp: .01,
   /* flower boxes, or banners where flowers would not last */
   dress: { willowbrook: 'flowers', mossbarrow: 'flowers', saltmere: 'flowers', gloomfen: 'flowers', ironpeak: 'banners', emberfall: 'banners', skyreach: 'banners', hollow: 'banners' },
   names: {
@@ -80,9 +79,6 @@ Q.townImpWhy = (town, kind) => { if (off()) return 'Not in a forecast.'; if (!T.
   if (Q.townImpHas(town, kind)) return 'Built already.';
   if (!Q.townImpOpen(town)) return `Restore every building in ${D.TOWN[town].name} first.`;
   const cost = Q.townImpCost(town, kind); return Q.buildReason ? Q.buildReason(cost) : (S().coins < cost.coins ? `You need ${fmt(cost.coins - S().coins)} more coins.` : ''); };
-/* the XP while you are in the town: +1% a finished improvement, paused while a building there is damaged */
-Q.townImpXp = (town = S() && S().town) => { if (!S() || !town || !Q.townImps(town).length) return 0; if (Q.townRewardActive && !Q.townRewardActive(town)) return 0; return Q.townImps(town).length * T.xp; };
-{ const xp0 = Q.extraXp; Q.extraXp = sk => (xp0 ? xp0(sk) : 1) + Q.townImpXp(); }
 
 const commit = (before, msg) => { if (Q.save && Q.save() === false) { Q.S = before; if (Q.xpAliases) Q.xpAliases(Q.S); if (Q.fxDirty) Q.fxDirty(); Q.invDirty = true; if (Q.toast) Q.toast(msg, true); return false; } return true; };
 Q.townImpBuild = (town, kind) => { const why = Q.townImpWhy(town, kind); if (why) { if (!off() && Q.toast) Q.toast(why, true); return false; }
@@ -91,7 +87,7 @@ Q.townImpBuild = (town, kind) => { const why = Q.townImpWhy(town, kind); if (why
   const z = Z(); z[town] = KINDS.filter(k => k === kind || (z[town] || []).includes(k));
   if (!commit(before, 'The improvement could not be saved, so nothing was spent.')) return false;
   if (Q.sfx) Q.sfx('quest');
-  if (Q.log) Q.log(`${Q.townImpName(town, kind)} in ${D.TOWN[town].name}: +${Math.round(Q.townImps(town).length * T.xp * 100)}% XP while you are there.`, 'good');
+  if (Q.log) Q.log(`${Q.townImpName(town, kind)} in ${D.TOWN[town].name}: built.`, 'good');
   Q.invDirty = true; if (Q.emit) Q.emit('townimp'); return true; };
 
 /* ================= the row on the Town projects page and its card ================= */
@@ -101,18 +97,17 @@ const row = town => { const have = Q.townImps(town), cur = UI.tab.townImp;
     const done = have.includes(k), on = k === cur, name = Q.townImpName(town, k);
     return `<button class="ti-pick ${done ? 'done' : ''} ${on ? 'on' : ''}" data-do="townimppick" data-a="${k}" aria-pressed="${on}" aria-label="${esc(name)}${done ? ': built' : ''}">${done ? ico('check') : ''}<span>${esc(name)}</span></button>`; }).join('')}</div></div>`; };
 const card = (town, kind) => { const done = Q.townImpHas(town, kind), cost = Q.townImpCost(town, kind), why = done ? '' : Q.townImpWhy(town, kind), name = Q.townImpName(town, kind);
-  const now = Q.townImpXp(town), next = Math.round((Q.townImps(town).length + (done ? 0 : 1)) * T.xp * 100);
-  const gain = done ? `Every skill earns ${Math.round(now * 100)}% more XP while you are in ${D.TOWN[town].name}.` : `Every skill would earn ${next}% more XP while you are in ${D.TOWN[town].name}.`;
+  const gain = Q.townSpecNext ? Q.townSpecNext(town, kind) : '';
   const body = done ? '' : `${UI.buildMats ? `<div class="build-needs">${UI.buildMats(cost)}</div>` : ''}
     <div class="btnrow project-actions">${why ? `<small class="hc-why">${esc(why)}</small>` : ''}<button class="btn" data-do="townimp" data-a="${town}|${kind}" ${why ? 'disabled' : ''}>Build for ${UI.money ? UI.money(cost.coins) : fmt(cost.coins)}</button></div>`;
   return `<section class="panel project-card town-imp-card ${done ? 'done' : ''}"><div class="phead"><div><small class="site-now ps-${done ? 'done' : 'needs'}">${esc(D.TOWN[town].name)}, ${done ? 'Built' : 'Improvement'}</small><h2>${esc(name)}</h2></div></div>
-    <div class="project-detail"><p class="proj-story">${esc(Q.townImpLine(town, kind))}</p><p class="proj-benefit">${ico(done ? 'check' : 'star')}${esc(gain)}</p></div>${body}</section>`; };
+    <div class="project-detail"><p class="proj-story">${esc(Q.townImpLine(town, kind))}</p>${gain ? `<p class="proj-benefit">${ico(done ? 'check' : 'star')}${esc(gain)}</p>` : ''}</div>${body}</section>`; };
 const panel0 = UI.projectsPanel;
 if (panel0) UI.projectsPanel = (...a) => { let html = panel0(...a); const town = S().town; if (!T.step[town] || !Q.townImpOpen(town)) return html;
-  const leg = html.indexOf('<div class="site-legend"'); if (leg >= 0) { const end = html.indexOf('</div>', leg) + 6; html = html.slice(0, end) + row(town) + html.slice(end); }
-  const kind = UI.tab.townImp; if (!KINDS.includes(kind)) return html;
+  const leg = html.indexOf('<div class="site-legend"'); if (leg >= 0) { const end = html.indexOf('</div>', leg) + 6; html = html.slice(0, end) + (UI.townSpecRow ? UI.townSpecRow(town) : '') + row(town) + html.slice(end); }
+  const kind = UI.tab.townImp, spec = UI.townSpecCard ? UI.townSpecCard(town) : ''; if (!spec && !KINDS.includes(kind)) return html;
   const at = html.lastIndexOf('<section class="panel project-card'), close = html.lastIndexOf('</section>'); if (at < 0 || close < at) return html;
-  return html.slice(0, at) + card(town, kind) + html.slice(close + '</section>'.length); };
+  return html.slice(0, at) + (spec || card(town, kind)) + html.slice(close + '</section>'.length); };
 UI.DO = UI.DO || {};
 UI.DO.townimppick = k => { if (!KINDS.includes(k)) return; UI.tab.townImp = k; if (Q.sfx) Q.sfx('page'); UI.render(false); };
 UI.DO.townimp = a => { const [t, k] = String(a).split('|'); if (Q.townImpBuild(t, k)) { if (UI.renderHud) UI.renderHud(); UI.render(false); } };

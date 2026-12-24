@@ -303,6 +303,7 @@ const lampsBetween = (K, P0, sites) => { const { META } = K, busy = [];
   if (P0.bell) busy.push([P0.bell.x - 6, P0.bell.y - 4, P0.bell.w + 12, P0.bell.h + 8]);
   const put = (D.TOWN_IMPROVE && D.TOWN_IMPROVE.at[K.town]) || {};
   if (put.well) busy.push([put.well[0] - 17, put.well[1] - 30, 34, 34]); if (put.hall) busy.push([put.hall[0] - 4, put.hall[1] - 36, put.hall[2] + 8, 40]);
+  /* and where the town's speciality stands, when it has one (js/town_spec_art.js) */ const sp = K.spec && A.TOWN_SPEC_ART && A.TOWN_SPEC_ART.at[K.town]; if (sp) busy.push([sp[0] - 4, sp[1] - 38, sp[2] + 8, 42]);
   for (const r of P0.clear || []) if (!long(r)) busy.push(r); for (const r of STANDS[K.town] || []) busy.push(r);
   const own = (P0.lamps || []).map(([x, y]) => [x - 4, y - 19, 10, 20]), rows = {}; for (const [lx, ly] of P0.lamps || []) (rows[ly] = rows[ly] || []).push(lx);
   /* first off the street altogether. Six of the towns keep their own lamps in the street, along its edge, and there the new

@@ -28,7 +28,7 @@ const orderCard = sk => { const r = Q.depthOrderInfo(sk); if (!r) return ''; con
   return `<article class="nb-order ${r.ready ? 'ready' : ''}" data-sk="${sk}"><span class="nb-face">${Q.folkPortrait ? Q.folkPortrait(o.giver, 64) : ''}</span>
     <span class="nb-t"><small class="nb-who">${ico(sk)}${esc(o.giver)}, ${esc(D.SK[sk].name)}</small><b>Wants ${esc(r.what)}</b><span class="nb-prog"><span class="bar"><i style="width:${Math.round(100 * r.have / o.n)}%"></i></span><span class="mono">${Q.fmt(r.have)} / ${Q.fmt(o.n)}</span></span></span>
     <span class="nb-pic">${pic}</span>
-    <span class="nb-act"><span class="nb-pay">${UI.money(o.coins)}<small>${Q.fmt(o.xp)} XP</small></span><button class="btn ${r.ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${r.ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button>${swap}</span></article>`; };
+    <span class="nb-act"><span class="nb-pay">${UI.money(Q.orderCoins(o))}<small>${Q.fmt(o.xp)} XP</small></span><button class="btn ${r.ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${r.ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button>${swap}</span></article>`; };
 const champCard = m => { const done = Q.champBeaten(m.id), area = Object.values(D.AREAS || {}).flat().find(a => a.id === m.champ.area);
   return `<article class="nb-champ ${done ? 'done' : ''}"><span class="nb-art">${Q.monSprite(m, 64)}</span><span class="nb-t"><b>${esc(m.name)}</b><small>${esc(area ? `${area.name}, ${D.TOWN[m.town].name}` : D.TOWN[m.town].name)}, level ${m.cl}</small><small>${esc(m.champ.line)}</small></span>
     ${done ? `<span class="tag ok">✓ Beaten</span>` : `<button class="btn nb-route" data-do="boardfight" data-a="${m.id}">${ico('attack')}Find it</button>`}</article>`; };
@@ -39,7 +39,7 @@ const body = tab => {
   if (tab === 'today') return `<p class="nb-lede">Three small jobs a day. New ones in ${UI.dailyTurnsIn ? UI.dailyTurnsIn() : 'a day'}.</p>${UI.dailyCardsHtml ? UI.dailyCardsHtml() : ''}`;
   if (tab === 'orders') { const os = orderSkills().filter(sk => !Q.depthOrderStyle(sk));
     const has = os.filter(sk => Q.depthOrderInfo(sk)), none = os.filter(sk => !has.includes(sk));
-    return os.length ? `<p class="nb-lede">People you’ve met want things you make and gather, one order a skill at a time.</p><div class="nb-list">${has.sort((a, b) => ready(b) - ready(a)).map(orderCard).join('')}</div>${none.length ? `<p class="nb-none">No order yet for ${none.map(sk => esc(D.SK[sk].name)).join(', ')}. They come as you meet people and open new work.</p>` : ''}`
+    return os.length ? `<p class="nb-lede">People you’ve met want things you make and gather, one order a skill at a time.${Q.specCraft && Q.specCraft() ? ` ${Q.specCraftSays()}` : ''}</p><div class="nb-list">${has.sort((a, b) => ready(b) - ready(a)).map(orderCard).join('')}</div>${none.length ? `<p class="nb-none">No order yet for ${none.map(sk => esc(D.SK[sk].name)).join(', ')}. They come as you meet people and open new work.</p>` : ''}`
       : UI.emptyState('board', 'Nothing on the board but pins.', 'Orders open at level 70 of a gathering or making skill.'); }
   if (tab === 'wanted') { const st = orderSkills().filter(sk => Q.depthOrderStyle(sk)), w = UI.wantedStrip ? UI.wantedStrip() : '', cs = champs();
     const out = section('Rook’s warrant', w) + section('Bounties', st.length ? `<div class="nb-list">${st.map(orderCard).join('')}</div>` : '') + section('Champions', cs.length ? `<div class="nb-list">${cs.map(champCard).join('')}</div>` : '');

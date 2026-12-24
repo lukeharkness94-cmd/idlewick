@@ -20,19 +20,19 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Where the game is (24 Dec 2026)
 
-- `main` is at 8ea2e9d (22 Dec, the second polish sweep). Everything after it is on `claude/confident-darwin-sbnqyu` and
+- `main` is at 85ba03a (24 Dec, programme step 5). Everything after it is on `claude/confident-darwin-sbnqyu` and
   goes to GitHub only when the owner says so.
 - Every system in AGENTS.md §5 is built: 22 skills, eight towns with bosses, restoration and grand openings, quests in
   three tiers, the Notice board (daily errands, orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
   museum, world events, the ranch, the cottage, the barber, tailor and town houses with upgrades, town improvements, and
   the Steam desktop host (App ID not set; see `desktop/STEAM.md`; launch is shelved).
-- On the branch: programme steps 0 to 5 (docs/programme-2026-12-22.md), the clean-up of anything that reads as AI-made
+- On the branch: programme steps 0 to 6 (docs/programme-2026-12-22.md), the clean-up of anything that reads as AI-made
   (writing, names, screens), and every picture in the game redrawn by hand in code (docs/hand-art.md).
 
 ## Open work, in order
 
-1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 5 are built and the layer audit (docs/layer-audit-2026-12-24.md) is
-   approved. Next is 6 (houses, towns, suppers), then 7 to 13 in the approved order, one step at a time; each is reported and waits
+1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 6 are built and the layer audit (docs/layer-audit-2026-12-24.md) is
+   approved. Next is 7 (Exploration), then 8 to 13 in the approved order, one step at a time; each is reported and waits
    for the owner. The kept methods' new numbers (audit, part 8c) wait for step 10, with the simulation shown first.
 2. **Keep the suite green** (see Known test problems).
 
@@ -105,6 +105,14 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 24 Dec (programme step 6: houses, towns, suppers). **Houses** (`js/house_use.js`): each town house is a strongroom (as it was), a
+  guest room (half rent to the purse; somebody lodges, walks that town and writes with a parcel) or a workshop (half rent; a saved
+  list of up to six jobs started in one click), with two decor spots and one place for a trophy. **Towns** (`js/town_spec.js`,
+  `js/town_spec_art.js`): a restored town is a market, craft or festival town, changeable once a day, each town dressed for all
+  three; the improvements make it stronger and no longer pay XP for standing there. **Suppers** (`js/suppers.js`,
+  `js/supper_data.js`): 34 people, 102 stories and 34 drawn keepsakes. `DQ.SAVE_REV` is 3: a save with improvements starts those
+  towns as festival towns. The shopkeeper used to stand on the market-day tag in the shop's header; the tag is now an obstacle for
+  them (js/life.js).
 - 24 Dec (programme step 5: Scholarship, Enchanting, Carpentry). **Scholarship** (`js/treatises.js`): Field notes pay by level and carry
   on by themselves (99 in about 195 hours, was 10,327); 23 books from level 40, each eight hours and one new thing to do.
   **Enchanting** (`js/attune.js`, `js/house_magic.js`): element shards from level 1, an element on a weapon, five enchanted things

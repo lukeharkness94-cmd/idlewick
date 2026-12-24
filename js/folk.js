@@ -241,7 +241,7 @@
     const notes = known(sel).map(([, t]) => `<li>${esc(t)}</li>`).join('');
     return `<div class="folk-layout"><nav class="panel folk-list" aria-label="People you have met"><div class="phead"><h2>People</h2><small>${ppl.length} met</small></div><div class="folk-grid">${list}</div></nav>
       <section class="panel folk-detail"><div class="folk-head"><img class="px folk-face big" data-folk="${sel.id}" data-fk="4" src="${DQ.folkUrl(sel, 4)}" width="128" height="128" alt="${esc(sel.n)}"><div><h2>${esc(sel.n)}</h2><small>${esc(sel.role)}, ${esc(sel.drifter ? 'On the road' : D.TOWN[sel.town].name)}</small></div></div>
-      <ul class="folk-notes">${notes}</ul>
+      ${DQ.folkStays && DQ.folkStays(sel.id) ? `<p class="folk-stay">Staying at your ${esc(D.TOWN[DQ.folkStays(sel.id)].name.replace(/^The /, ''))} house.</p>` : ''}<ul class="folk-notes">${notes}</ul>
       ${done.length ? `<div class="k">You helped with</div><div class="folk-quests">${done.map(q => `<span class="chip">${ico(q.main ? 'star' : 'quest')}${esc(q.name)}</span>`).join('')}</div>` : ''}</section></div>`;
   };
   UI.DO.folk = id => { UI.tab.folk = id; UI.render(false); };

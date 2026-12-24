@@ -52,7 +52,7 @@ const tips = () => { const out = [], st = S();
 /* ---------- writing one ---------- */
 const pick = a => a[Math.floor(Math.random() * a.length)];
 Q.letterWrite = (o = {}) => { if (!S() || Q.forecasting || (Q.sim && Q.sim.on)) return null; const L = box(), met = metIds().filter(id => D.FOLK_LETTERS && D.FOLK_LETTERS[id]); if (!met.length) return null;
-  if (!o.force && Q.lettersWaiting().length >= CAP) return null;
+  if (!o.force && Q.lettersWaiting().filter(l => l.kind !== 'lodger').length >= CAP) return null; /* a lodger's come with a parcel (js/house_use.js) and hold nobody else's up */
   const sent = id => L.list.filter(l => l.from === id).length, usedLines = id => L.list.filter(l => l.from === id && l.kind === 'gossip').map(l => l.text);
   /* tips and gossip take turns (a tip first); a tip goes to whoever knows that trade, if you have met them */
   const T = tips(), wantTip = o.kind ? o.kind !== 'gossip' : L.list.length % 2 === 0;
@@ -76,7 +76,7 @@ Q.letterWrite = (o = {}) => { if (!S() || Q.forecasting || (Q.sim && Q.sim.on)) 
 let last = Date.now();
 Q.letterTick = dt => { if (!S() || (Q.sim && Q.sim.on) || Q.forecasting) return; const L = box(); L.played += Math.max(0, Math.min(dt, 5000));
   if (L.played < L.next) return;
-  if (Q.lettersWaiting().length >= CAP) { L.next = L.played + 10 * MIN; return; }
+  if (Q.lettersWaiting().filter(l => l.kind !== 'lodger').length >= CAP) { L.next = L.played + 10 * MIN; return; }
   L.next = L.played + span(GAP); if (!Q.letterWrite()) L.next = L.played + 10 * MIN; };
 Q.on && Q.on('ui', () => { const now = Date.now(), dt = now - last; last = now; if (typeof document !== 'undefined' && document.hidden) return; Q.letterTick(dt); });
 
@@ -84,7 +84,9 @@ Q.on && Q.on('ui', () => { const now = Date.now(), dt = now - last; last = now; 
 const when = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 Q.letterHtml = l => { const f = folk(l.from) || { n: 'A friend' };
   return `<div class="letter-paper"><div class="letter-head">${Q.folkPortrait ? Q.folkPortrait(f.n, 64, 'letter-face') : ''}<span><small>${esc(f.role || '')}${D.TOWN[f.town] ? ', ' + esc(D.TOWN[f.town].name) : ''}, ${esc(when(l.at))}</small></span></div>
-    <p class="letter-hi">${esc(l.hi)}</p><p>${esc(l.text)}</p><p class="letter-bye">${esc(l.bye)}</p><p class="letter-sign">${esc(f.n)}</p></div>`; };
+    <p class="letter-hi">${esc(l.hi)}</p><p>${esc(l.text)}</p>${l.gift ? giftHtml(l.gift) : ''}<p class="letter-bye">${esc(l.bye)}</p><p class="letter-sign">${esc(f.n)}</p></div>`; };
+/* the parcel a lodger's letter came with (js/house_use.js) */
+const giftHtml = g => { const L = Object.entries(g).filter(([id]) => D.ITEMS[id]); return L.length ? `<p class="letter-gift"><span class="lg-art">${L.map(([id]) => (Q.artImage ? Q.artImage('item', id, 32) : '')).join('')}</span><span><b>${L.map(([id, n]) => `${n} ${esc(Q.lowItem ? Q.lowItem(D.ITEMS[id].name) : D.ITEMS[id].name.toLowerCase())}`).join(' and ')}</b> came with it, and went into your pack.</span></p>` : ''; };
 UI.DO.letteropen = id => { const L = box(), l = L.list.find(x => x.id === id) || Q.lettersWaiting()[0]; if (!l) return; const f = folk(l.from) || { n: 'A friend' };
   if (!l.read) { l.read = true; l.readAt = Date.now(); Q.save && Q.save(); }
   const acts = [{ label: Q.lettersWaiting().length ? 'Next letter' : 'Keep it in the Journal', primary: true, role: 'plain', fn: () => { const nx = Q.lettersWaiting()[0]; if (nx) { setTimeout(() => UI.DO.letteropen(nx.id), 0); } } }];

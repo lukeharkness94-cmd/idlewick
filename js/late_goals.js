@@ -24,7 +24,7 @@ const GOALS = D.LATE_GOALS = [
   { id: 'improve', name: 'Town improvements', page: 'projects', open: () => !!Q.townImps && TOWNS().some(t => Q.townImpOpen(t)), said: 'built',
     count: () => ({ have: TOWNS().reduce((n, t) => n + Q.townImps(t).length, 0), need: TOWNS().length * D.TOWN_IMPROVE.kinds.length }),
     step: () => { const id = firstTown(t => Q.townImpOpen(t) && Q.townImps(t).length < D.TOWN_IMPROVE.kinds.length); if (!id) return null;
-      return { title: `Improve ${town(id)}`, detail: `${Q.townImps(id).length} of ${D.TOWN_IMPROVE.kinds.length} built. Each gives a little more XP while you are in town.`, ...here(id, 'projects', 'Open Town projects') }; } },
+      return { title: `Improve ${town(id)}`, detail: `${Q.townImps(id).length} of ${D.TOWN_IMPROVE.kinds.length} built. Each makes what the town is known for a little stronger.`, ...here(id, 'projects', 'Open Town projects') }; } },
   { id: 'museum', name: 'Museum', page: 'museum', open: () => !!Q.museumProgress, said: 'found',
     count: () => Q.museumProgress().reduce((n, w) => ({ have: n.have + w.got, need: n.need + w.total }), { have: 0, need: 0 }),
     step: () => { const w = Q.museumProgress().filter(x => !x.done && x.got < x.total).sort((a, b) => b.got / b.total - a.got / a.total)[0]; if (!w) return null;

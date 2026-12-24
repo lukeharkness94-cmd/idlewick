@@ -1,6 +1,6 @@
 # Idlewick programme plan
 
-22 December 2026, checked against main at 8ea2e9d. **Approved 22 December; steps 0 to 3 are done (step 3's findings are in docs/evidence-2026-12.md), step 3b, the layer audit, was approved on 24 December, step 4 is built (guilds, Bell Raids, restocking while away, late selling prices), and so is step 5 (Scholarship, Enchanting, Carpentry).** We went through every part on 22 December; section 7 holds what you chose, and it wins wherever an earlier section differs. Your brief was written at fae999b, eleven commits earlier, so I checked its claims against the current code first.
+22 December 2026, checked against main at 8ea2e9d. **Approved 22 December; steps 0 to 3 are done (step 3's findings are in docs/evidence-2026-12.md), step 3b, the layer audit, was approved on 24 December, step 4 is built (guilds, Bell Raids, restocking while away, late selling prices), step 5 is built (Scholarship, Enchanting, Carpentry), and so is step 6 (houses, towns, suppers).** We went through every part on 22 December; section 7 holds what you chose, and it wins wherever an earlier section differs. Your brief was written at fae999b, eleven commits earlier, so I checked its claims against the current code first.
 
 ## Test baseline
 
@@ -207,6 +207,7 @@ A full test run takes about 85 minutes. I suggest one after steps 2, 5, 6, 10 an
 - Guest room: a lodger seen in the room and walking the town, who writes letters. Workshop: saves a run of jobs for its skill and starts it in one click.
 - Each town has one changeable speciality that works wherever the hero is: Market (that town's prices always at market-day level), Craft (better-paid orders), Festival (its weekly day helps in every town). It replaces the improvements' +1% XP; each of the five improvements strengthens it, so nothing bought is lost.
 - Suppers: invite someone, cook, get a story, tip or letter. No friendship meter.
+- *Settled 24 December:* a lodger's letters bring a small parcel from their trade. Each of the 34 people has three supper stories, told in order when you cook something they like; after the third they leave a keepsake to put on show in the cottage or a town house. A town's speciality changes for free and then stays at least a day.
 
 **Part 7: Exploration and quests**
 - Restored ruins appear on the world map, between towns.

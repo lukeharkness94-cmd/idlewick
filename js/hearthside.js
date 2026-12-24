@@ -94,7 +94,7 @@ const homeGlance = () => {
     hearth (js/hearth.js); Step outside goes to Town projects as the top bar's Town does (owner, 13 Dec 2026: "Step
     outside = Town projects"), so Home has no town picture of its own */
  return `<div class="home-glance">
-  <section class="panel home-scene is-hearth" data-home-unit="scene">${U.hearth ? U.hearth() : ''}<button class="btn home-viewswap" data-do="hub" data-a="town">${ico('map')}Step outside</button>${U.marketTag ? U.marketTag() : ''}${U.festivalTag ? U.festivalTag() : ''}</section>
+  <section class="panel home-scene is-hearth" data-home-unit="scene">${U.hearth ? U.hearth() : ''}<button class="btn home-viewswap" data-do="hub" data-a="town">${ico('map')}Step outside</button>${U.marketTag ? U.marketTag() : ''}${U.festivalTag ? U.festivalTag(true) : ''}</section>
   <div class="home-pins${board ? ' is-board' : ''}">
   <section class="panel journey home-next${board ? ' is-board' : ''}" data-home-unit="goal">
   ${board ? '<div class="home-sugg">' : ''}

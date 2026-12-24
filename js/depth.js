@@ -838,14 +838,14 @@ DQ.depthOrderWait = sk => { const o = Z().comm[sk]; return o ? Math.max(0, (o.at
 const orderTick = (sk, key) => { const o = Z().comm[sk]; if (!o || o.type !== 'count') return; if (sk === 'thieving' && !key.startsWith('thieve:')) return; o.done = Math.min(o.n, (o.done || 0) + 1); };
 /* pay an order: items out, coins and XP in, saved in one step; nothing changes if the save fails */
 DQ.depthDeliver = sk => { if (DQ.forecasting || !S()) return false; const z = Z(), o = z.comm[sk]; if (!o || DQ.depthOrderProgress(sk, o) < o.n) return false;
-  const before = JSON.parse(JSON.stringify(S()));
+  const before = JSON.parse(JSON.stringify(S())); let pay = 0; /* craft towns pay a little over (js/town_spec.js) */
   paying = true;
   try { if (o.type === 'deliver') { if (!DQ.take(o.item, o.n)) { paying = false; return false; } }
-    DQ.addCoins(o.coins); DQ.addXp(sk, o.xp, { raw: true });
+    DQ.addCoins(pay = DQ.orderCoins(o)); DQ.addXp(sk, o.xp, { raw: true });
     z.orders[sk] = (z.orders[sk] || 0) + 1; delete z.comm[sk]; DQ.qev('order', sk);
   } finally { paying = false; }
   if (DQ.save && !DQ.save()) { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; DQ.toast && DQ.toast('That couldn’t be saved, so nothing was handed over. Please try again.', true); return false; }
-  say(`${o.giver} pays ${fmt(o.coins)} coins for the order.`, 'quest'); DQ.sfx && DQ.sfx('coin');
+  say(`${o.giver} pays ${fmt(pay)} coins for the order.`, 'quest'); DQ.sfx && DQ.sfx('coin');
   DQ.depthOrder(sk); if (DQ.save) DQ.save(); return true; };
 /* swap an order for another, at most once every 5 minutes of play */
 DQ.depthNewOrder = sk => { if (DQ.forecasting || DQ.depthOrderWait(sk) > 0) return false; const z = Z(); z.orders[sk] = (z.orders[sk] || 0) + 1; delete z.comm[sk]; DQ.depthOrder(sk); if (z.comm[sk]) z.comm[sk].at = GT(); if (DQ.save) DQ.save(); return true; };
@@ -969,7 +969,7 @@ const orderHtml = sk => { if (!reached(sk, 'commission')) return ''; const o = D
   const pic = o.type === 'deliver' ? (UI.needLink ? UI.needLink(o.item, itemPic(o.item), { count: `${fmt(DQ.have(o.item))} / ${fmt(o.n)}` }) : itemPic(o.item)) : m ? `<span class="dp-ipic">${DQ.monSprite ? DQ.monSprite(m, 32) : ''}</span>` : `<span class="dp-ipic">${ico(sk)}</span>`;
   const who = DQ.folkShort(o.giver);
   const what = o.type === 'deliver' ? `${who} wants ${o.n} ${nm(o.item).toLowerCase()}` : o.type === 'kill' ? `${who} wants ${o.n} ${(DQ.monName ? DQ.monName(m) : m.name).toLowerCase()} beaten${STYLE_SK[sk] ? ' with ' + ({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk] : ''}` : `${who} wants ${o.n} ${o.what}`;
-  return `<div class="dp-order ${ready ? 'ready' : ''}" data-dpk="order" data-tip="text:${esc(`${o.giver}${o.type === 'deliver' && DQ.findVerb ? `, ${DQ.findVerb(o.item)} ${nm(o.item)}` : ''}. Pays ${fmt(o.coins)} coins and ${fmt(o.xp)} ${D.DEPTH_SKILL_NAME(sk)} XP.`)}">${DQ.folkPortrait ? DQ.folkPortrait(o.giver, 32, 'dp-face') : ''}${pic}<span class="dp-otxt">${esc(what)} <span class="mono">${fmt(have)}/${fmt(o.n)}</span></span>${UI.money ? UI.money(o.coins) : ''}
+  return `<div class="dp-order ${ready ? 'ready' : ''}" data-dpk="order" data-tip="text:${esc(`${o.giver}${o.type === 'deliver' && DQ.findVerb ? `, ${DQ.findVerb(o.item)} ${nm(o.item)}` : ''}. Pays ${fmt(DQ.orderCoins(o))} coins and ${fmt(o.xp)} ${D.DEPTH_SKILL_NAME(sk)} XP.`)}">${DQ.folkPortrait ? DQ.folkPortrait(o.giver, 32, 'dp-face') : ''}${pic}<span class="dp-otxt">${esc(what)} <span class="mono">${fmt(have)}/${fmt(o.n)}</span></span>${UI.money ? UI.money(DQ.orderCoins(o)) : ''}
     <button class="btn sm ${ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button>${wait > 0 ? `<span class="dp-wait" data-dpk="orderwait" role="status" data-tip="text:You can swap an order for another once every ${ORDER_WAIT / MIN} minutes of play">Swaps every ${ORDER_WAIT / MIN} min, <b class="mono">${waitTxt(wait)}</b></span>` : `<button class="btn sm dp-new" data-do="depthneworder" data-a="${sk}" aria-label="Swap for another order" data-tip="text:Swap for another order (once every ${ORDER_WAIT / MIN} minutes)">↻</button>`}</div>`; };
 /* the Notice board's Orders and Wanted tabs (js/notice_board.js): every skill whose orders are open, and its order row */
 DQ.depthOrderSkills = () => Object.keys(CFG).filter(sk => D.SK[sk] && reached(sk, 'commission'));

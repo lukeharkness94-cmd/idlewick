@@ -543,7 +543,7 @@ function completeProject(id) {
   if (!project.relic && !S().villageProceedsAt) S().villageProceedsAt = Date.now();
   DQ.log(project.story, 'good');
   const voice = D.PROJECT_VOICES[id];
-  DQ.notify({ kind: 'quest', page: 'projects', key: 'project:' + id, title: project.name, text: project.story + ' ' + project.reward + (voice ? ` ${voice[0]}: “${voice[1]}”` : ''), icon: 'house', sound: 'restore' });
+  DQ.notify({ kind: 'quest', page: 'projects', key: 'project:' + id, title: project.name, text: project.story + ' ' + project.reward + (voice ? ` ${voice[0]}: “${voice[1]}”` : '') + DQ.townSpecAsk(project.town), icon: 'house', sound: 'restore' });
   DQ.emit('project', id);
   DQ.save(); return true;
 }
