@@ -244,6 +244,28 @@ two-hour runs then met no dead end; in the kitchen run Old Tusk fell at minute 9
 3. **"Clear the mill pond, Catch raw carp"** is gold at Fishing 4. Carp needs Fishing 12, so the button opens a locked card and starts nothing.
 4. **"Get potato"** (then onion, cabbage and wool) stays as the one step for as long as the thing is growing.
 
+### After step 8, quests with people in them (24 Dec 2026)
+
+`MIN=120 SEED=7`, the kitchen opening, the game before step 8 (9388ad5) against after it. One run each, so a boss ten minutes either way is
+luck as much as anything.
+
+| | Before | After |
+| --- | ---: | ---: |
+| Dead ends, no progress, too early | 0 | 0 |
+| The Hungry Cook handed in, minute | 5.5 | 3 |
+| Grubnash's quest handed in, minute | 42.5 | 32 |
+| Old Tusk's quest handed in, minute | 70 | 85.5 |
+| Buildings finished | 4 | 5 |
+| Notes in two hours (on screen) | 390 (276) | 397 (282) |
+| Hero and Combat level at the end | 25, 22 | 23, 21 |
+
+The first try at the new game never got past The Hungry Cook: Home asked for more shrimp for two hours, because it did not know the
+quest's last part is taking two to Orrin. Fixed (`Q.talkStep`, `tests/home-steps.cjs`). The script presses only Home's button, so it takes no
+orders from the Notice board and never sees a side quest's walks or guests.
+
+What Mucklefen's and Smeltham's quests are worth, as a share of the XP their gates ask for: Mucklefen's 14%, now 21%; Smeltham's 19%, now
+26% (tiered quests there pay double XP). Step 3 found no stall in either town, so no quests were added.
+
 ### Found and fixed on the way
 
 - A page you had left was never let go: about 6 MB a visit, so an evening's play could reach several gigabytes. `tests/page-memory.cjs`.
