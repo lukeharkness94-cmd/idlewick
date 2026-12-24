@@ -117,7 +117,7 @@ DQ.unlockSay = (sk, entries) => {
     if (recipes.has(e)) { add(`You can now ${MAKE[sk] || 'make'}`, e); continue; }
     if ((m = e.match(/^Beast bonuses \+([\d.]+)%$/))) { out.push(`Your beasts' bonuses are ${m[1]}% stronger.`); continue; }
     if (/^Farm animals /.test(e)) { out.push(`Your f${e.slice(1)}.`); continue; }
-    if (/^(Pick|Hire|Carve|Set|Train) /.test(e)) { out.push(`You can now ${low(e)}.`); continue; }
+    if (/^(Pick|Hire|Carve|Set|Train|Write) /.test(e)) { out.push(`You can now ${low(e)}.`); continue; }
     if (/\([^()]+\)$/.test(e) || /^(Ability|Technique): /.test(e) || (/^[^:]+: /.test(e) && !/^Equip: /.test(e) && !/^The (Bags|Pendulum|Haul): /.test(e))) { out.push(DQ.perkSay(e, sk)); continue; }
     if ((m = e.match(/^Equip: (.+)$/))) add('You can now use', m[1]);
     else if ((m = e.match(/^(.+) spell$/))) add('You can now cast', m[1]);

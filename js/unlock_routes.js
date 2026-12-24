@@ -57,6 +57,9 @@ Q.unlockDestination = (sk, level, name) => {
  if (field) return route('fieldwork', field.id, page, () => { U.huntMode='field'; U.focusTask(page, 'lure:' + field.id, null, sk); });
  const study = sk === 'research' && /^Tier (II|III|IV) studies$/.test(name) && ['II','III','IV'].indexOf(name.split(' ')[1]) + 2;
  if (study) return route('study-tier', study, page, () => { U.tab.researchChoice=null; U.tab.researchTier=study; open(page); });
+ /* the treatises stand on three shelves of their own, after the four tiers (js/treatises.js) */
+ const shelf = sk === 'research' && ({'Write books on towns':5,'Write four more books on towns':5,'Write books on creatures':6,'Write four more books on creatures':6,'Write books on materials':7,'Write books on gems and seeds':7,'Write a book about yourself':7})[name];
+ if (shelf) return route('study-tier', shelf, page, () => { const next = Q.treatiseNext && Q.treatiseNext(shelf, level); U.tab.researchTier=shelf; U.tab.researchChoice=next||null; open(page); });
  /* Passive rewards have no selectable task. Read their actual description instead of opening an unrelated last tab. */
  const reward = D.DEPTH_REWARDS?.[sk]?.find(r => r.lvl === level && (name === r.name || name.startsWith(r.name + ' (')));
  const technique = D.TECHNIQUES?.find(t => t.skill === sk && t.lvl === level && name.startsWith('Technique: ' + t.name + ' ('));

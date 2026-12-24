@@ -8,6 +8,7 @@
      that page of the guide. Only finished entries appear, so nothing locked or unmet is ever named;
    - the goals already done: the last few main-story quests you finished stay on the notice board as faded slips under
      today's note (the note's tooltip names them);
+   - the hero's own treatises, spines out in the bookcase (js/treatises.js, H.BOOKCASE in js/hand_library_1.js);
    - the bells from the King's vaults: one a twist, on a short rail over the notice board (js/bell_raids.js);
    - the boots by the bookshelf: new at the start, scuffed, worn, patched and worn through as you walk to more towns.
    The decisions and the one layout table are pure functions in js/remember_rules.js (tests/polish-remember.cjs); the
@@ -54,7 +55,7 @@ Q.hearthKeep = () => { const out = keep0(); if (off()) return out;
   try { const tools = toolsNow(), now = Object.fromEntries(tools.map(t => [t.fam, t.id]));
     /* a tool that changed since Home last showed the rack catches the light (in memory only, never saved) */
     if (document.querySelector('.home-scene .hearth')) { const t = performance.now() / 1000; for (const f of R.swapped(rack.seen, now)) rack.at[f] = t; rack.seen = now; }
-    return out.concat(R.plan({ tools, pages: pagesNow(), slips: slipsNow(), bells: Q.raidBells ? Q.raidBells() : [], reached: reachedNow(), total: (D.TOWNS || []).length || 8 })); }
+    return out.concat(R.plan({ tools, pages: pagesNow(), slips: slipsNow(), bells: Q.raidBells ? Q.raidBells() : [], books: Q.treatisesWritten ? Q.treatisesWritten() : [], reached: reachedNow(), total: (D.TOWNS || []).length || 8 })); }
   catch (e) { console.error('remember', e); return out; } };
 UI.DO.rememberguide = a => { const s = String(a || ''), i = s.indexOf('|'); if (i < 0) return; const topic = s.slice(0, i), key = s.slice(i + 1);
   UI.beastTab = null; UI.guideTopic = topic; (UI.guideSel = UI.guideSel || {})[topic] = key; Q.go('bestiary'); };
@@ -70,7 +71,7 @@ const topOf = im => { if (tops.has(im)) return tops.get(im); let out = null;
 /* the rail and its pegs, the pinned pages, the done goals' slips and the boots are painted in js/hand_rooms_1.js
    (A.ROOMS.hearth); at(sheet, x, y) lays one at a room point, at the detail K the room is shown at. A tool on the rail is
    its own item art */
-Q.hearthKeepDraw = async (x, { K = 1, at }, list, load) => { const H = A.ROOMS && A.ROOMS.hearth, mine = list.filter(e => ['tools', 'pages', 'slips', 'boots', 'bells'].includes(e.row)); if (!mine.length || !H || !H.rail) return;
+Q.hearthKeepDraw = async (x, { K = 1, at }, list, load) => { const H = A.ROOMS && A.ROOMS.hearth, mine = list.filter(e => ['tools', 'pages', 'slips', 'boots', 'bells', 'books'].includes(e.row)); if (!mine.length || !H || !H.rail) return;
   const tools = mine.filter(e => e.row === 'tools'), r = R.SLOTS.tools.rail; if (tools.length) at(H.rail.g(), r.x - 1, r.y - 1);
   for (const e of tools) { if (e.more) { at(H.peg(), e.x + 6, r.y + r.h - 2); at(H.tag(18, 12), e.x + 4, e.y + 5); continue; }
     const ik = e.id + '@' + K, im = imgs[ik] || (imgs[ik] = await load(Q.hearthItemUrl ? Q.hearthItemUrl(e.id, K) : A.itemUrl ? A.itemUrl(e.id) : null)); if (!im) continue; imgs[e.id] = im; /* at the room's detail */
@@ -80,7 +81,8 @@ Q.hearthKeepDraw = async (x, { K = 1, at }, list, load) => { const H = A.ROOMS &
   for (const e of mine.filter(e => e.row === 'pages')) { at(H.page(e.sketch, e.more), e.x, e.y); if (e.more) at(H.tag(14, 10), e.x + 2, e.y + 4); }
   mine.filter(e => e.row === 'slips').forEach((e, i) => { at(H.slip(i, e.more), e.x, e.y); if (e.more) at(H.tag(14, 10), e.x + 2, e.y + 7); });
   for (const e of mine.filter(e => e.row === 'boots')) at(H.boots(Math.max(0, Math.min(4, e.wear || 0))), e.x, e.y);
-  const B = A.HANDMADE && A.HANDMADE.BELLS; if (B) for (const e of mine.filter(e => e.row === 'bells')) { at(B.rail(), e.x, e.y); for (const id of e.bells) if (B[id]) at(B[id](), e.x + R.SLOTS.bells.at[id], e.y + 4); } };
+  const B = A.HANDMADE && A.HANDMADE.BELLS; if (B) for (const e of mine.filter(e => e.row === 'bells')) { at(B.rail(), e.x, e.y); for (const id of e.bells) if (B[id]) at(B[id](), e.x + R.SLOTS.bells.at[id], e.y + 4); }
+  const S = A.HANDMADE && A.HANDMADE.BOOKCASE; if (S) for (const e of mine.filter(e => e.row === 'books')) at(S(e.books), S.at[0], S.at[1]); };
 
 /* ---------- the glint on a swapped tool, on the hearth's light layer (js/hearth.js lights(), js/pokes.js) ---------- */
 const glintCv = document.createElement('canvas'); glintCv.width = glintCv.height = 16;

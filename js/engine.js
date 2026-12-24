@@ -292,7 +292,7 @@ DQ.ingredientDiscovery = id => {
  if(node)return {skill:node.skill,level:node.lvl,page:D.SK[node.skill].page,kind:node.kind,id:node.id,verb:NODE_VERB[node.kind]||'Find',label:`${D.SK[node.skill].name} ${node.lvl}`};
  const crop=D.CROPS?.find(c=>'crop_'+c.id===id);if(crop)return {skill:'farming',level:crop.lvl,page:'farming',verb:'Harvest',label:`Farming ${crop.lvl}`};
  const animal=D.ANIMALS?.find(a=>a.prod===id);if(animal)return {skill:'farming',level:animal.lvl,page:'farming',verb:'Farm',label:`Farming ${animal.lvl}`};
- const recipe=Object.values(D.RECIPES).filter(r=>Object.keys(r.out||{})[0]===id&&(!r.secret||DQ.recipeUsable?.(r))).sort((a,b)=>a.lvl-b.lvl)[0];
+ const recipe=Object.values(D.RECIPES).filter(r=>Object.keys(r.out||{})[0]===id&&!r.treatise&&(!r.secret||DQ.recipeUsable?.(r))).sort((a,b)=>a.lvl-b.lvl)[0];
  if(recipe)return {skill:recipe.skill,level:recipe.lvl,page:D.SK[recipe.skill].page,kind:'recipe',id:recipe.id,verb:recipe.skill==='smithing'&&(recipe.id.startsWith('smelt_')||D.ITEMS[id]?.ic==='bar')?'Smelt':MAKE_VERB[recipe.skill]||'Make',label:`${D.SK[recipe.skill].name} ${recipe.lvl}`};
  if(D.ITEMS[id]?.type==='gem')return {skill:'mining',level:1,page:'mining',verb:'Mine',label:'Mining 1, rare find'};
  const shop=Object.entries(D.SHOPS||{}).find(([town,items])=>items.includes(id)&&DQ.townUnlocked(town))||Object.entries(D.SHOPS||{}).find(([,items])=>items.includes(id));
@@ -910,10 +910,12 @@ function kill(m) {
     const uniq = !m.boss && D.ITEMS[id] && D.ITEMS[id].unique, found = S().uniqFound = S().uniqFound || {};
     let pity = false;
     if (uniq && !guaranteed && !found[id]) { const P = S().upity = S().upity || {}; P[id] = (P[id] || 0) + 1; pity = P[id] >= Math.ceil(2.5 / p); }
-    if (!(guaranteed || pity || chance(Math.min(1, p * DQ.buffMult('luck') * (DQ.uniqueFx().fortune ? 1.25 : 1))))) continue;
+    /* what a tracked creature is hunted for (js/treatises.js): past certain, the rest of the chance is for a second helping */
+    const pull = DQ.dropPull(m, id), odds = p * pull * DQ.buffMult('luck') * (DQ.uniqueFx().fortune ? 1.25 : 1);
+    if (!(guaranteed || pity || chance(Math.min(1, odds)))) continue;
     if (uniq) { const firstCopy = !found[id]; found[id] = 1; if (S().upity) delete S().upity[id];
       if (firstCopy && !DQ.forecasting) { DQ.notify({ kind: 'unlock', key: 'unique:' + id, art: { kind: 'item', id }, icon: D.ITEMS[id].ic, col: D.ITEMS[id].col, title: `Unique find: ${D.ITEMS[id].name}`, text: `${D.ITEMS[id].unique.name}: ${D.ITEMS[id].unique.text}${D.UNIQUE_USE && D.UNIQUE_USE[D.ITEMS[id].unique.key] ? ` Good for ${D.UNIQUE_USE[D.ITEMS[id].unique.key]}.` : ''}`, action: { label: 'Compare equipment', fn: () => { DQ.ui.sel = id; DQ.ui.selFrom = 'pack'; DQ.go('character'); DQ.ui.render(false); } }, sound: 'unique', burst: true, ttl: 14000 }); S().freshUnique = id; if (DQ.journal) DQ.journal('loot', `${m.name} dropped ${D.ITEMS[id].name}. ${D.ITEMS[id].unique.name}: ${D.ITEMS[id].unique.text}`, D.ITEMS[id].ic); } }
-    const n = rnd(a, b), rar = D.rarityOf(guaranteed ? 0 : p); got.push(id);
+    const n = rnd(a, b) + (pull > 1 && odds > 1 && chance(odds - 1) ? rnd(a, b) : 0), rar = D.rarityOf(guaranteed ? 0 : p); got.push(id);
     if (id === 'coin_pouch') { const cc = Math.round(rnd(m.coins[0] + 5, m.coins[1] * 3 + 10) * DQ.coinMult() * (DQ.trick && DQ.trick('comb') ? 1.5 : 1)); if (DQ.trick && DQ.trick('comb')) fxHit('comb'); extraCoins += cc; drops.push({ id, n: cc, rar, coins: true }); loot.push(`a pouch of ${fmt(cc)} coins`); continue; }
     if (id === 'treasure_chest') {
       const cc = Math.round((rnd(m.coins[1] * 5, m.coins[1] * 12) + 50) * DQ.coinMult() * (1 + .01 * DQ.thiefLvl())); extraCoins += cc; const gem = DQ.weighted(D.GEM_WEIGHTS); DQ.grant(gem); S().stats.rare++;

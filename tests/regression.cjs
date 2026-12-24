@@ -328,11 +328,15 @@ test('Scholarship credits legacy discoveries once and preserves existing coins',
  assert.equal(q.importSave(encode(old)),true);const xp=q.researchXp(q.data.TECH.sharper1);assert.equal(q.S.xp.research,xp);assert.equal(q.S.coins,40000);
  assert.equal(q.importSave(q.exportSave()),true);assert.equal(q.S.xp.research,xp);
 });
-test('Scholarship projects award XP once and field notes can repeat',()=>{
- const {q}=harness();q.S.xp.fishing=q.data.XPF[70];q.S.unlocked.research=true;q.S.coins=1000;q.S.inv.feather=10;
- assert.equal(q.startResearch('field_notes'),true);assert.equal(q.S.coins,975);assert.equal(q.have('feather'),8);
- q.researchTick(300000);const xp=q.S.xp.research;assert.ok(xp>0);assert.equal(q.techDone('field_notes'),false);
- q.researchTick(300000);assert.equal(q.S.xp.research,xp);assert.equal(q.startResearch('field_notes'),true);q.researchTick(300000);assert.ok(q.S.xp.research>xp);
+/* 24 Dec 2026 (programme step 5): Field notes cost 35 coins a page and no feathers, fill every free slot and carry on by
+   themselves until they are stopped; a study with an end still pays once */
+test('Scholarship projects award XP once and field notes carry on until stopped',()=>{
+ const {q}=harness();q.S.xp.fishing=q.data.XPF[70];q.S.unlocked.research=true;q.S.coins=1000;q.S.inv.feather=10;const slots=q.researchSlots();
+ assert.equal(q.startResearch('field_notes'),true);assert.equal(q.S.coins,1000-35*slots);assert.equal(q.have('feather'),10);assert.equal(q.S.research.active.length,slots);
+ q.researchTick(300000);const xp=q.S.xp.research;assert.ok(xp>0);assert.equal(q.techDone('field_notes'),false);assert.ok(q.notesOn(),'the next pages start by themselves');
+ q.researchTick(300000);assert.ok(q.S.xp.research>xp);const coins=q.S.coins;q.stopNotes();q.researchTick(600000);assert.ok(!q.notesOn());assert.equal(q.S.research.active.length,0);assert.ok(q.S.coins>=coins-35*slots);
+ const one=q.data.TECHS.find(t=>!t.repeatable&&!q.techReason(t)&&!t.req.length);for(const[k,n]of Object.entries(one.cost))k==='coins'?q.S.coins+=n:q.S.inv[k]=(q.S.inv[k]||0)+n;
+ const x0=q.S.xp.research;assert.equal(q.startResearch(one.id),true);q.researchTick(one.mins*60000*2);assert.ok(q.S.xp.research>x0);assert.equal(q.techDone(one.id),true);assert.ok(!q.startResearch(one.id),'a finished study is not sold twice');
 });
 test('Scholarship gates tiers by skill level and retains legacy second slots',()=>{
  const {q}=harness();q.S.xp.fishing=q.data.XPF[70];q.S.unlocked.research=true;const t=q.data.TECHS.find(t=>t.tier===2);
@@ -1275,9 +1279,14 @@ test('T8 balance: a tower boss falls to a hero at the recommended level and not 
 
 /* ---------- Skill perks and flourishes (Nov 2026, js/skill_perks.js) ---------- */
 const perked=()=>{const h=harness();h.load('skill_perks');h.q.S=h.q.newState();h.q.fxDirty();return h;};
-test('P1 every skill unlocks something at least every five levels, with a capstone at 99',()=>{
+/* 24 Dec 2026 (owner's rule, docs/layer-audit-2026-12-24.md): something real at least every ten levels, nothing added only
+   to fill a gap. A skill whose small perks are folded into one steady line (D.STEADY) has no named perks or capstone, and its
+   whole ladder is checked with every script loaded in tests/treatises.cjs; the others keep the older five-level spacing until
+   their own step folds them. */
+test('P1 every skill still on named perks unlocks something at least every five levels, with a capstone at 99',()=>{
   const {q}=perked(),D=q.data;
-  for(const s of D.SKILLS){const lv=Object.keys(D.UNL[s.id]||{}).map(Number).sort((a,b)=>a-b);let last=1;for(const l of lv){assert.ok(l-last<=5,`${s.name}: ${last} to ${l}`);last=l;}
+  for(const s of D.SKILLS){if(D.STEADY[s.id]){assert.equal((D.SKILL_PERKS[s.id]||[]).length,0,`${s.name} has one steady line, no named perks`);continue;}
+    const lv=Object.keys(D.UNL[s.id]||{}).map(Number).sort((a,b)=>a-b);let last=1;for(const l of lv){assert.ok(l-last<=5,`${s.name}: ${last} to ${l}`);last=l;}
     assert.ok(lv.includes(99),`${s.name} has something at 99`);assert.ok((D.SKILL_PERKS[s.id]||[]).some(p=>p.cap&&p.lvl===99),`${s.name} has a capstone`);}
 });
 test('P2 Melee, Ranged and Magic perks sit at the same levels with the same strength',()=>{

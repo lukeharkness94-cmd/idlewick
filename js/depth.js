@@ -119,7 +119,6 @@ D.DEPTH_METHODS = {
   carpentry: [M('seasoned', 'Seasoned wood', 10, -.15, 0, 1.1, 2, 'Leave the wood until it stops moving.'), M('rough', 'Rough sawing', 40, .15, 0, .85, .5, 'Straight off the saw.'), M('jigs', 'Jigs and templates', 70, -.06, .06, .9, 1, 'Set up once, cut twice.')],
   herbalism: [M('cold', 'Cold steep', 10, -.15, 0, 1.1, 2, 'Overnight in cold water.'), M('decoct', 'Decoction', 30, -.10, .07, .95, 1, 'Boil the roots down until there’s less water and more medicine.'), M('distil', 'Distilling', 50, .15, 0, .85, .6, 'Quick through the still.')],
   enchanting: [M('slow_ink', 'Slow inking', 20, -.15, 0, 1.1, 2, 'One line at a time, left to dry.'), M('runeburn', 'Rune burning', 50, .15, 0, .85, .5, 'Burn the marks in quickly.')],
-  research: [M('close', 'Close reading', 40, -.20, 0, 1.2, 1, 'Every footnote, twice.'), M('skim', 'Skimming', 50, .25, 0, .8, 1, 'Read the chapter headings and the index.'), M('crossref', 'Cross-referencing', 90, -.10, .12, 1, 1, 'Slower, and now and then a study counts twice.')],
   sailing: [M('cargo', 'Cargo runs', 20, -.15, .10, .9, 1, 'A full hold sails slower.'), M('trawl', 'Deep-sea trawl', 70, 0, .08, .85, .8, 'Tow a net behind you the whole way.'), M('stars', 'Sail by the stars', 80, -.15, 0, 1.1, 2.5, 'The long way round, at night.')],
   exploration: [M('digs', 'Digs', 30, -.15, .05, 1, 2, 'Bring a spade and dig where it looks odd.'), M('paths', 'Hidden paths', 50, .15, 0, .85, .6, 'Take the short cuts. You see less on the way.'), M('carto', 'Cartographer’s walk', 80, -.10, 0, 1.15, 1.5, 'Measure every step.')],
   beastmastery: [M('gentle', 'Gentle training', 10, -.15, 0, 1.15, 1, 'Talk quietly and go slowly.'), M('coax', 'Patient coaxing', 70, -.10, .10, 1, 1, 'Wait for it to come to you. Now and then a capture try counts twice.')],
@@ -307,13 +306,13 @@ D.DEPTH = {
     st(10, 'Tier II studies', 'have', 'A second tier of studies opens.', { unl: 'Tier II studies' }),
     st(20, 'Second study slot', 'have', 'Two studies at once, and Tier III.', { unl: 'Second study slot' }),
     st(30, 'Tier IV studies', 'have', 'The last tier of studies opens.', { unl: 'Tier IV studies' }),
-    st(40, 'Close reading', 'method', 'Close reading: studies take 20% longer and give 20% more XP.', 'close'),
-    st(50, 'Skimming', 'method', 'Skimming: studies 25% faster, but 20% less XP.', 'skim'),
+    st(40, 'Treatises on towns', 'have', 'Write a book about a town, and any shop will sell you its local supplies.', { unl: 'Write books on towns' }),
+    st(50, 'Four more towns', 'have', 'Mucklefen, Smeltham, Highstairs and the Hollow Crown to write about.', { unl: 'Write four more books on towns' }),
     st(60, 'Library orders', 'commission', 'Someone you know wants studies finished: complete a number of them for coins and XP.'),
     st(70, 'Visiting scholars', 'event', 'A visiting scholar now and then: your next studies give double XP, and leave a small gift.'),
-    st(80, 'Study records', 'record', 'How many times you have finished each study.'),
-    st(90, 'Cross-referencing', 'method', 'Cross-referencing: studies 10% slower, but each has a 12% chance to pay its XP twice.', 'crossref'),
-    st(99, 'Scholarship mastery', 'have', 'You study 6% faster.', { unl: 'Scholarship mastery' })],
+    st(80, 'Treatises on materials', 'have', 'Write a book about a material and you get a new way to work it: old armour back into bars, seeds out of your own crops.', { unl: 'Write books on materials' }),
+    st(90, 'Treatises on gems and seeds', 'have', 'Two more books on materials: splitting gems, and saving seed.', { unl: 'Write books on gems and seeds' }),
+    st(99, 'A book about yourself', 'have', 'One more book, and a title to go with it.', { unl: 'Write a book about yourself' })],
   sailing: [
     st(10, 'Weather routes', 'cond', 'Each island sails best in one weather or hour. Then: double loot +15%, rare finds ×3.'),
     st(20, 'Cargo runs', 'method', 'Cargo runs: double loot +10%, but 15% slower and 10% less XP.', 'cargo'),
@@ -561,8 +560,6 @@ const working = sk => !paying && (!!workingKey(sk) || sk === 'research' || (sk =
 { const d0 = DQ.dblChance; DQ.dblChance = sk => { const base = d0 ? d0(sk) : 0, k = workingKey(sk); if (!k || paying) return base; const kind = k.slice(0, k.indexOf(':'));
   /* the engine rolls this for gathering and recipes (surveys are recipes); other kinds get the same chance in depthCycle */
   return NATIVE.has(kind) || kind === 'survey' ? base + depthDbl(sk, k) : base; }; }
-/* research speed is its own rate (DQ.researchRate): the chosen study method slows or speeds it */
-{ const r0 = DQ.researchRate; DQ.researchRate = () => (r0 ? r0() : 1) * (1 + (DQ.depthMethod('research').speed || 0)); }
 /* a slower method can make a task take longer than its base time: the engine's ceiling rises to 1.5 for that */
 DQ.SPEED_CEIL = 1.5;
 
@@ -741,9 +738,8 @@ if (DQ.plant) { const p0 = DQ.plant; DQ.plant = (i, cid, o = {}) => { if (o.by) 
 /* Scholarship: a finished study is one cycle */
 if (DQ.qev) { const q0 = DQ.qev; DQ.qev = (ev, k, n) => { const r = q0(ev, k, n); if (ev === 'study' && !DQ.forecasting && D.TECH && D.TECH[k]) studyDone(k); return r; }; }
 const studyDone = tid => { const sk = 'research', key = 'study:' + tid, t = D.TECH[tid], gain = DQ.researchXp ? Math.round(DQ.researchXp(t) * (DQ.xpMult ? DQ.xpMult(sk) : 1)) : 0, z = Z();
-  const m = DQ.depthMethod(sk); if (m.dbl && chance(m.dbl)) xp(sk, gain);
   const ev = z.event; if (ev && ev.key === 'research') { xp(sk, gain); ev.left--; if (ev.left <= 0) { z.event = null; say(`${ev.name} heads home.`, ''); } }
-  else if (!ev && reached(sk, 'event') && chance(.05)) { const gift = D.GEM_WEIGHTS ? DQ.weighted(D.GEM_WEIGHTS) : null; z.event = { sk, key: 'research', name: 'A visiting scholar', left: 3, until: GT() + 600 * MIN, gift }; if (gift) give(gift, 1); say(`A visiting scholar arrives: your next 3 studies give double XP${gift ? `, and ${nm(gift).toLowerCase()}` : ''}.`); }
+  else if (!ev && reached(sk, 'event') && chance(tid === 'field_notes' ? .01 : .05)) { const gift = D.GEM_WEIGHTS ? DQ.weighted(D.GEM_WEIGHTS) : null; z.event = { sk, key: 'research', name: 'A visiting scholar', left: 3, until: GT() + 600 * MIN, gift }; if (gift) give(gift, 1); say(`A visiting scholar arrives: your next 3 studies give double XP${gift ? `, and ${nm(gift).toLowerCase()}` : ''}.`); }
   const b = best(key); b.done = (b.done || 0) + 1;
   orderTick(sk, key, null); };
 
@@ -794,7 +790,7 @@ const deliverables = sk => { const L = lvl(sk), out = [];
   else if (sk === 'hunting') { for (const id of D.HUNT_GROUND || []) { const m = D.MON[id]; if (!m || (m.hl || 1) > L || !((S().beast.kills || {})[id] > 0)) continue; const d = (m.drops || []).find(x => x[2] >= .5 && doublable(x[0])); if (d) out.push({ item: d[0], each: (d[1][0] + d[1][1]) / 2 * d[2], xp: DQ.huntXp ? DQ.huntXp(id, true) : 20, lvl: m.hl || 1 }); } }
   else if (sk === 'sailing') { for (const v of D.VOYAGES || []) { if (v.lvl > L || (DQ.KIND_EXT && DQ.KIND_EXT.sail && DQ.KIND_EXT.sail.check(v.id))) continue; const d = v.loot.find(x => x[2] >= .5 && doublable(x[0])); if (d) out.push({ item: d[0], each: (d[1][0] + d[1][1]) / 2 * d[2], xp: v.xp, lvl: v.lvl }); } }
   else if (sk === 'exploration') { for (const s of D.SURVEYS || []) { const r = D.RECIPES['observe_' + s.town]; if (!r || r.lvl > L || (DQ.recipeGate && DQ.recipeGate(r))) continue; out.push({ item: s.material, each: r.out[s.material] || 1, xp: r.xp, lvl: r.lvl }); } }
-  else { for (const r of Object.values(D.RECIPES)) { if (r.skill !== sk || r.once || r.lvl > L || r.skill === 'exploration') continue; if (DQ.recipeDiscovered && !DQ.recipeDiscovered(r)) continue; if (DQ.recipeGate && DQ.recipeGate(r)) continue;
+  else { for (const r of Object.values(D.RECIPES)) { if (r.skill !== sk || r.once || r.treatise || r.lvl > L || r.skill === 'exploration') continue; if (DQ.recipeDiscovered && !DQ.recipeDiscovered(r)) continue; if (DQ.recipeGate && DQ.recipeGate(r)) continue;
       const o = Object.keys(r.out)[0], it = D.ITEMS[o]; if (!it || it.type === 'tool' || it.type === 'boat' || it.unique) continue; out.push({ item: o, each: r.out[o], xp: r.xp, lvl: r.lvl, gear: !!it.slot || it.type === 'gem' }); } }
   /* the best few things for your level, by level */
   return out.sort((a, b) => b.lvl - a.lvl).slice(0, 6); };
@@ -805,7 +801,7 @@ const killables = sk => { const cl = DQ.combatLvl ? DQ.combatLvl() : lvl(sk), ki
 const killablesFor = sk => { const own = killables(sk); if (own.length) return own; const keep = Z().comm; const saved = {}; for (const [k, c] of Object.entries(keep)) if (k !== sk && c.mon) { saved[k] = c; delete keep[k]; } try { return killables(sk); } finally { Object.assign(keep, saved); } };
 DQ.depthKillables = killables;
 const countJob = sk => sk === 'thieving' ? { what: 'clean lifts', n: 25 + Math.floor(lvl(sk) / 3), xpEach: Math.max(8, ...((D.NODES.thieve || []).filter(n => n.lvl <= lvl(sk)).map(n => n.xp))) * .6 }
-  : sk === 'research' ? { what: 'studies finished', n: 3 + Math.floor(lvl(sk) / 30), xpEach: (DQ.researchXp && D.TECH && D.TECH.field_notes ? DQ.researchXp(D.TECH.field_notes) : 60) * .6 }
+  : sk === 'research' ? { what: 'studies finished', n: 12 + Math.floor(lvl(sk) / 5) /* field notes write themselves, so an order is about half an hour of them */, xpEach: (DQ.researchXp && D.TECH && D.TECH.field_notes ? DQ.researchXp(D.TECH.field_notes) : 60) * .6 }
   : { what: 'capture tries', n: 12 + Math.floor(lvl(sk) / 5), xpEach: 6 * (5 + lvl(sk) * .35) * .6 };
 /* a new order, chosen without dice: the next one in turn from what you can do now */
 const makeOrder = sk => { const c = CFG[sk]; if (!c || !c.comm) return null; const f = giverFor(sk); if (!f) return null; const z = Z(), done = z.orders[sk] || 0, L = lvl(sk);

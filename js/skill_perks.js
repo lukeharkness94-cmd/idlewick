@@ -20,7 +20,6 @@ const LINES = {
   smithing:     [['Hot forge', { speed: .01 }], ['Thrifty hammer', { dbl: .01 }], ['Masterwork', { fl: .005 }]],
   crafting:     [['Nimble needle', { speed: .01 }], ['Spare scraps', { dbl: .01 }], ['Inspiration', { fl: .005 }]],
   magic:        [['Arcane focus', { xp: .01 }]],
-  research:     [['Quick study', { rate: .02 }], ['Broad learning', { xpAll: .005 }]],
   melee:        [['Weapon drill', { xp: .01 }]],
   defence:      [['Guard drill', { xp: .01 }]],
   ranged:       [['Eagle eye', { xp: .01 }]],
@@ -28,12 +27,14 @@ const LINES = {
   hunting:      [['Tracker', { study: .05 }], ['Keen hunter', { xp: .02 }], ['Field dressing', { coin: .003 }]],
   exploration:  [['Wayfinder', { find: .03 }], ['Curious mind', { xpAll: .003 }], ['Fortune’s road', { coin: .003 }]],
   herbalism:    [['Steady pour', { brew: .03 }], ['Herb lore', { grow: .01 }], ['Apothecary', { xp: .02 }]],
-  enchanting:   [['Runic edge', { dmg: .002 }], ['Warding', { dr: .002 }]],
-  carpentry:    [['True grain', { dbl: .01 }], ['Sharp plane', { speed: .01 }], ['Joiner’s luck', { fl: .005 }]],
   athletics:    [['Light feet', { speed: .01 }], ['Deep lungs', { xp: .01 }]],
   sailing:      [['Fair winds', { speed: .01 }], ['Salvager', { coin: .005 }], ['Sea legs', { fl: .005 }]],
   beastmastery: [['Gentle hands', { xp: .02 }], ['Herd sense', { animal: .01 }], ['Kindred', D.FIELD_TRAPS?{ xp: .01 }:{ fl: .005 }]]
 };
+/* skills whose small named perks are folded into one steady gain from the level itself (docs/layer-audit-2026-12-24.md,
+   approved 24 Dec 2026): what they add up to by 99, growing evenly from nothing at level 1. The skill's own page says it
+   in one line; the new things to do that take the names' place are in js/treatises.js, js/attune.js and js/joinery.js. */
+D.STEADY = { research: { rate: .22, xpAll: .04 }, enchanting: { dmg: .02, dr: .012 }, carpentry: { dbl: .07, speed: .04, fl: .02 } };
 /* the flourish each hands-on skill can roll, and the word it shows */
 D.FLOURISH = { fishing: 'Big one!', woodcutting: 'Clean fell!', mining: 'Rich vein!', thieving: 'Clean lift!', cooking: 'Perfect dish!', smithing: 'Masterwork!', crafting: 'Inspired!', magic: 'Surge!', carpentry: 'True grain!', sailing: 'Fair wind!', beastmastery: 'Breakthrough!' };
 D.FLOURISH_BASE = .02;
@@ -52,7 +53,7 @@ const unl = (sk, l, name) => { const lv = D.UNL[sk] = D.UNL[sk] || {}; (lv[l] = 
 unl('research', 20, 'Second study slot');
 
 /* place each skill's ranks so no stretch is longer than GAP levels, then a capstone at 99 */
-D.SKILL_PERKS = {};
+D.SKILL_PERKS = {}; for (const sk of Object.keys(D.STEADY)) D.SKILL_PERKS[sk] = [];
 /* small perks are not announced (owner, 19 Dec 2026, polish sweep): the level note names only new things to do, make or
    catch; DQ.isPerkUnlock tells the two apart */
 const PERK_UNL = D.PERK_UNL = new Set();
@@ -80,6 +81,7 @@ DQ.skillPerkFx = sk => {
   const L = DQ.skillUnlocked && !DQ.skillUnlocked(sk) ? 0 : DQ.lvl(sk), c = cache[sk];
   if (c && c.L === L) return c.fx;
   const fx = {}; (D.SKILL_PERKS[sk] || []).forEach(p => { if (L >= p.lvl) Object.entries(p.fx).forEach(([k, v]) => fx[k] = (fx[k] || 0) + v); });
+  if (D.STEADY[sk] && L > 1) for (const [k, v] of Object.entries(D.STEADY[sk])) fx[k] = v * Math.min(98, L - 1) / 98;
   cache[sk] = { L, fx }; return fx;
 };
 const own = (sk, k) => DQ.skillPerkFx(sk)[k] || 0;
@@ -143,8 +145,8 @@ UI.DO.perktrack = sk => {
   const milestones = D.NONCOMBAT_LADDERS?.[sk];
   const ladder = milestones ? '<h3>Skill milestones</h3><ol class="skill-depth-path">'+milestones.map(step =>
     '<li class="'+(step.bespoke?'skill-decision':'')+'"><small>Lv '+step.lvl+'</small><b>'+DQ.esc(step.name)+'</b><span>'+DQ.esc(step.text)+'</span></li>'
-  ).join('')+'</ol><h3>Level perks</h3>' : '';
-  DQ.modal({ title: `${s.name} perks`, wide: true, body: `${ladder}<p class="pk-now">${Object.keys(now).length ? `Your perks so far: ${DQ.esc(fxSay(now, sk).replace(/^You/, 'you'))}` : 'No perks yet.'}</p>${fl}<ol class="pk-list">${rows}</ol>` });
+  ).join('')+'</ol>' + (list.length ? '<h3>Level perks</h3>' : '') : '';
+  DQ.modal({ title: `${s.name} perks`, wide: true, body: `${ladder}<p class="pk-now">${Object.keys(now).length ? `Your perks so far: ${DQ.esc(fxSay(now, sk).replace(/^You/, 'you'))}` : 'No perks yet.'}</p>${fl}${list.length ? `<ol class="pk-list">${rows}</ol>` : `<p class="pk-flo">They grow a little with every level.</p>`}` });
 };
 if (UI && UI.skillHero) {
   const hero0 = UI.skillHero;

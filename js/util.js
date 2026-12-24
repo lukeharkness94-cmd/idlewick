@@ -66,6 +66,8 @@ DQ.keptArt = () => '';               // pixel_kept_gifts.js: a kept gift's pictu
 DQ.keptOffers = () => [];
 DQ.keptTownOf = () => null;
 DQ.gatherBonus = () => {};           // modular_tools.js: a fitted handle's extra log or ore
+DQ.supplyAnywhere = () => false;     // treatises.js: a town whose local supplies any shop will sell you
+DQ.dropPull = () => 1;              // treatises.js: a tracked creature's drop the hero is after (a multiplier on its chance)
 DQ.extraXp = () => 1;               // systems.js: XP bonuses (a multiplier)
 DQ.extraSpeed = () => 0;            // systems.js: speed bonuses (taken off the action time)
 DQ.petRoll = () => {};              // systems.js: the chance of a companion egg

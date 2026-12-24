@@ -363,7 +363,7 @@
 :root:root:root:root #view .lr-study .study-slot.empty{display:grid!important;grid-template-areas:"p n" "p t"!important;grid-template-columns:64px minmax(0,1fr)!important;border:0!important;background:var(--ground)!important;box-shadow:none!important;color:var(--ink)!important}
 :root:root:root:root #view .lr-study .study-slot.empty .study-slot-pic img{filter:grayscale(1);opacity:.4}
 :root:root:root:root #view .lr-study .study-slot.empty>b{grid-area:n;font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
-:root:root:root:root #view .lr-study .study-slot.empty>small{grid-area:t;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:#4a5560}}
+:root:root:root:root #view .lr-study .study-slot.empty>small{grid-area:t;white-space:normal!important;min-width:0;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:#4a5560}}
 /* the Museum's strip of things still to find: dark silhouettes only, never their colours */
 @layer rollout{:root:root:root:root #view .mu-rest-strip :is(img,canvas,svg,.item-art){width:36px!important;height:36px!important;filter:brightness(0)!important;opacity:.5!important}
 :root:root:root:root #view .mu-rest-strip .mu-ic{opacity:1!important;filter:brightness(0) opacity(.5)!important}}

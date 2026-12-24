@@ -48,7 +48,9 @@
   function moreNews(sum) {
     const finds = (Q.awayFinds || []).splice(0).filter(id => D.DISCOVERIES && D.DISCOVERIES[id]), done = sum.research || Q.awayDone || [], out = [];
     if (finds.length) out.push(news('star', 'Discovered:', finds.map(id => `<button class="linkish" data-do="returnpick" data-a="discovery" data-b="${esc(id)}">${esc(D.DISCOVERIES[id].name)}</button>`).join(' '), '#8fc7ff'));
-    if (done.length) out.push(news('rune', 'Research finished:', done.map(esc).join(', '), '#b9a2e0'));
+    /* pages of notes are one entry with their count */
+    const count = {}; for (const n of done) count[n] = (count[n] || 0) + 1;
+    if (done.length) out.push(news('rune', 'Research finished:', Object.entries(count).map(([n, k]) => esc(n) + (k > 1 ? ` ×${k}` : '')).join(', '), '#b9a2e0'));
     const beasts = Object.entries(sum.beasts || {}).filter(([, b]) => b.xp >= 1).map(([id, b]) => `${esc(D.PET[id]?.name || id)} +${fmt(b.xp)} bond XP${b.to > b.from ? `, bond ${b.from} to ${b.to}` : ''}`);
     /* an evolution or a bond milestone has its own words; a capture already has its own note */
     const events = (sum.beastEvents || []).filter(e => ['evolution', 'milestone'].includes(e.kind)).map(e => esc(e.text));

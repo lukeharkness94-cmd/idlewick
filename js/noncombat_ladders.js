@@ -57,7 +57,7 @@
     research: [
       [1,'Read the name in the margin','Finish Pond provisions and Mabel has something to tell you.'],
       [1,'Follow the torn sketch','Finish Goblin counter sketches and Orrin wants a word.'],
-      [1,'Follow up when you like','A lead stays in your journal until you want it.'],10,20,60,80,99],
+      /* the books (js/treatises.js) */ 20,40,[60,'Write about its creatures','Then say which drop you’re after when you track one: that one twice as often, the rest half as often.'],70,80,99],
     exploration: [
       [1,'Trace the millrace','Chart Withy Green, then pack food and walk the old millrace.'],
       [1,'Uncover the towpath','A second walk finds a shortcut, and Withy Green’s walks stay quicker for good.'],

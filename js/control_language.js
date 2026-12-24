@@ -13,7 +13,7 @@ function role(e){const act=e.dataset.do;
  if(e.classList.contains('danger')||['newgame','lodelete','sellanimal'].includes(act))return'danger';
  /* a pop-up's own buttons say what they do (DQ.modal, js/fx.js; the big moments) */
  if(e.dataset.uiAct)return e.dataset.uiAct==='plain'?'secondary':e.dataset.uiAct;
- if(act==='stop'||act==='act'&&Q.act?.kind===e.dataset.a&&Q.act?.id===e.dataset.b)return'running';
+ if(act==='stop'||act==='notesstop'||act==='act'&&Q.act?.kind===e.dataset.a&&Q.act?.id===e.dataset.b)return'running';
  /* A selected empty plot's action is the only prominent planting button; bulk work stays secondary. */
  if(act==='plantall'||act==='harvestall')return'secondary';
  /* Peg at the well: the one way on from the opening's conversation is its gold way in (owner, 21 Dec 2026). */

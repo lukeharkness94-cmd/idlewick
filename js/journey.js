@@ -78,7 +78,7 @@ D.PROJECT_VOICES = {
   forge: ['Old Brannoc', 'Good draw on her. Listen. That’s a sound anvil. Come and use it.'],
   garden: ['Granny Bramble', 'Onions there, potatoes there, and that bit’s for the bees, dear. They’ve been to look.'],
   library: ['Seamstress Hettie', 'I’ve dusted the lot, dear, and there’s one about buttons I’ve had to take home.'],
-  watchtower: ['Sergeant Orrin', 'I have seen four goblins from up here this morning. Three of them saw me as well, and they went home.'],
+  watchtower: ['Sergeant Orrin', 'I’ve seen four goblins this morning. Three of them saw me as well, and went home.'],
   market: ['A Mossbarrow trader', 'There’s a roof! I sold more by ten o’clock than I did all last week, and my hair’s dry.'],
   jetty: ['A Saltmere dockhand', 'You can tie a boat up and it’s still there after dinner. Before that it was all gulls.'],
   hearth: ['A Cold Edge miner', 'You come up off a shift and there’s a fire going. I’ve wanted that since about March.'],

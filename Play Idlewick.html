@@ -428,7 +428,7 @@
 :root:root:root:root #view .lr-study .study-slot.empty{display:grid!important;grid-template-areas:"p n" "p t"!important;grid-template-columns:64px minmax(0,1fr)!important;border:0!important;background:var(--ground)!important;box-shadow:none!important;color:var(--ink)!important}
 :root:root:root:root #view .lr-study .study-slot.empty .study-slot-pic img{filter:grayscale(1);opacity:.4}
 :root:root:root:root #view .lr-study .study-slot.empty>b{grid-area:n;font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
-:root:root:root:root #view .lr-study .study-slot.empty>small{grid-area:t;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:#4a5560}}
+:root:root:root:root #view .lr-study .study-slot.empty>small{grid-area:t;white-space:normal!important;min-width:0;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:#4a5560}}
 @layer rollout{:root:root:root:root #view .mu-rest-strip :is(img,canvas,svg,.item-art){width:36px!important;height:36px!important;filter:brightness(0)!important;opacity:.5!important}
 :root:root:root:root #view .mu-rest-strip .mu-ic{opacity:1!important;filter:brightness(0) opacity(.5)!important}}
 </style>
@@ -8509,6 +8509,8 @@ DQ.keptArt = () => '';
 DQ.keptOffers = () => [];
 DQ.keptTownOf = () => null;
 DQ.gatherBonus = () => {};
+DQ.supplyAnywhere = () => false;
+DQ.dropPull = () => 1;
 DQ.extraXp = () => 1;
 DQ.extraSpeed = () => 0;
 DQ.petRoll = () => {};
@@ -21238,7 +21240,8 @@ const SLOTS = {
   pages: { slots: [[226, 126], [240, 126], [254, 126]], w: 11, h: 11 },
   slips: { slots: [[156, 82], [170, 86], [184, 81]], w: 11, h: 13, on: 'board' },
   boots: { slots: [[10, 192]], w: 24, h: 14 },
-  bells: { slots: [[156, 16]], w: 42, h: 20, at: { heavy: 1, hides: 11, shields: 21, payday: 31 } }
+  bells: { slots: [[156, 16]], w: 42, h: 20, at: { heavy: 1, hides: 11, shields: 21, payday: 31 } },
+  books: { slots: [[8, 64]], w: 36, h: 110, on: 'shelf' }
 };
 
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -21290,12 +21293,13 @@ const bootLabel = (reached, total = 8) => { const r = Math.max(1, Math.min(total
 const doneSlips = (chain, states, n = SLIPS_MAX) => (chain || []).filter(id => (states || {})[id] === 'done').slice(-n);
 const SLIPS_MAX = 3;
 
-const plan = ({ tools = [], pages = [], slips = [], bells = [], reached = 1, total = 8 } = {}) => [].concat(
+const plan = ({ tools = [], pages = [], slips = [], bells = [], books = [], reached = 1, total = 8 } = {}) => [].concat(
   row('tools', tools.map(t => ({ key: 'tool:' + t.fam, id: t.id, fam: t.fam, name: t.name, label: `${t.name}, on the rack, open Tools`, act: ['go', 'tools'] }))),
   row('pages', pages.map(p => ({ key: 'page:' + p.topic + '|' + p.key, kind: p.kind, sketch: sketchOf(p.kind), name: p.name, label: `Field guide: ${p.name}, every entry`, act: ['rememberguide', p.topic + '|' + p.key] }))),
   row('slips', slips.map(s => ({ key: 'slip:' + s.id, id: s.id, name: s.name, noSpot: true, label: `Done: ${s.name}` }))),
   row('boots', [{ key: 'boots:' + bootWear(reached, total), wear: bootWear(reached, total), name: 'Your boots', label: bootLabel(reached, total), act: ['go', 'map'] }]),
-  row('bells', !bells.length ? [] : [{ key: 'bells:' + bells.map(b => b.id).join('+'), bells: bells.map(b => b.id), name: 'Vault bells', label: `From the King’s vaults: ${bells.map(b => b.name.replace(/^The /, 'the ')).join(', ')}. Open Bell Raids`, act: ['go', 'bellraids'] }]));
+  row('bells', !bells.length ? [] : [{ key: 'bells:' + bells.map(b => b.id).join('+'), bells: bells.map(b => b.id), name: 'Vault bells', label: `From the King’s vaults: ${bells.map(b => b.name.replace(/^The /, 'the ')).join(', ')}. Open Bell Raids`, act: ['go', 'bellraids'] }]),
+  row('books', !books.length ? [] : [{ key: 'books:' + books.map(b => b.id).join('+'), books: books.map(b => b.id), name: 'Your books', noSpot: true, label: `${books.length} of your own books` }]));
 
 const gate = ({ sim = false, forecasting = false, calm = false } = {}) => sim || forecasting ? 'off' : calm ? 'still' : 'live';
 
@@ -22341,7 +22345,7 @@ DQ.actionTargets = page => {
   if(page==='quests')return D.QUESTS.filter(q=>['new','ready'].includes(DQ.questState(q))).sort((a,b)=>(DQ.questState(b)==='ready')-(DQ.questState(a)==='ready')).map(q=>({page,id:q.id,kind:DQ.questState(q)==='ready'?'quest-ready':'quest-new'}));
   if(page==='projects')return Object.entries(D.PROJECTS||{}).filter(([id,p])=>p.town===s.town&&!s.projects[id]&&(DQ.projectReady ? DQ.projectReady(id) : DQ.canAfford(p.cost))).map(([id])=>({page,id}));
   if(page==='farming'&&DQ.skillUnlocked('farming'))return [...s.farm.plots.map((p,i)=>DQ.plotRipe(p)?{page,id:i,kind:'crop'}:null),...s.farm.animals.map((a,i)=>a.stored>0?{page,id:i,kind:'animal'}:null)].filter(Boolean);
-  if(page==='research'&&DQ.scholarOpen?.()&&DQ.researchSlots){const free=Math.max(0,DQ.researchSlots()-(s.research?.active||[]).length);return D.TECHS.filter(t=>!DQ.techReason(t)&&DQ.techCanAfford(t)).slice(0,free).map(t=>({page,id:t.id}));}
+  if(page==='research'&&DQ.scholarOpen?.()&&DQ.researchSlots){const free=DQ.studySlotsFree();return D.TECHS.filter(t=>!DQ.techReason(t)&&DQ.techCanAfford(t)).slice(0,free).map(t=>({page,id:t.id}));}
   return [];
 };
 DQ.actionCount = page => DQ.actionTargets(page).length;
@@ -22950,7 +22954,7 @@ DQ.ingredientDiscovery = id => {
  if(node)return {skill:node.skill,level:node.lvl,page:D.SK[node.skill].page,kind:node.kind,id:node.id,verb:NODE_VERB[node.kind]||'Find',label:`${D.SK[node.skill].name} ${node.lvl}`};
  const crop=D.CROPS?.find(c=>'crop_'+c.id===id);if(crop)return {skill:'farming',level:crop.lvl,page:'farming',verb:'Harvest',label:`Farming ${crop.lvl}`};
  const animal=D.ANIMALS?.find(a=>a.prod===id);if(animal)return {skill:'farming',level:animal.lvl,page:'farming',verb:'Farm',label:`Farming ${animal.lvl}`};
- const recipe=Object.values(D.RECIPES).filter(r=>Object.keys(r.out||{})[0]===id&&(!r.secret||DQ.recipeUsable?.(r))).sort((a,b)=>a.lvl-b.lvl)[0];
+ const recipe=Object.values(D.RECIPES).filter(r=>Object.keys(r.out||{})[0]===id&&!r.treatise&&(!r.secret||DQ.recipeUsable?.(r))).sort((a,b)=>a.lvl-b.lvl)[0];
  if(recipe)return {skill:recipe.skill,level:recipe.lvl,page:D.SK[recipe.skill].page,kind:'recipe',id:recipe.id,verb:recipe.skill==='smithing'&&(recipe.id.startsWith('smelt_')||D.ITEMS[id]?.ic==='bar')?'Smelt':MAKE_VERB[recipe.skill]||'Make',label:`${D.SK[recipe.skill].name} ${recipe.lvl}`};
  if(D.ITEMS[id]?.type==='gem')return {skill:'mining',level:1,page:'mining',verb:'Mine',label:'Mining 1, rare find'};
  const shop=Object.entries(D.SHOPS||{}).find(([town,items])=>items.includes(id)&&DQ.townUnlocked(town))||Object.entries(D.SHOPS||{}).find(([,items])=>items.includes(id));
@@ -23474,10 +23478,11 @@ function kill(m) {
     const uniq = !m.boss && D.ITEMS[id] && D.ITEMS[id].unique, found = S().uniqFound = S().uniqFound || {};
     let pity = false;
     if (uniq && !guaranteed && !found[id]) { const P = S().upity = S().upity || {}; P[id] = (P[id] || 0) + 1; pity = P[id] >= Math.ceil(2.5 / p); }
-    if (!(guaranteed || pity || chance(Math.min(1, p * DQ.buffMult('luck') * (DQ.uniqueFx().fortune ? 1.25 : 1))))) continue;
+    const pull = DQ.dropPull(m, id), odds = p * pull * DQ.buffMult('luck') * (DQ.uniqueFx().fortune ? 1.25 : 1);
+    if (!(guaranteed || pity || chance(Math.min(1, odds)))) continue;
     if (uniq) { const firstCopy = !found[id]; found[id] = 1; if (S().upity) delete S().upity[id];
       if (firstCopy && !DQ.forecasting) { DQ.notify({ kind: 'unlock', key: 'unique:' + id, art: { kind: 'item', id }, icon: D.ITEMS[id].ic, col: D.ITEMS[id].col, title: `Unique find: ${D.ITEMS[id].name}`, text: `${D.ITEMS[id].unique.name}: ${D.ITEMS[id].unique.text}${D.UNIQUE_USE && D.UNIQUE_USE[D.ITEMS[id].unique.key] ? ` Good for ${D.UNIQUE_USE[D.ITEMS[id].unique.key]}.` : ''}`, action: { label: 'Compare equipment', fn: () => { DQ.ui.sel = id; DQ.ui.selFrom = 'pack'; DQ.go('character'); DQ.ui.render(false); } }, sound: 'unique', burst: true, ttl: 14000 }); S().freshUnique = id; if (DQ.journal) DQ.journal('loot', `${m.name} dropped ${D.ITEMS[id].name}. ${D.ITEMS[id].unique.name}: ${D.ITEMS[id].unique.text}`, D.ITEMS[id].ic); } }
-    const n = rnd(a, b), rar = D.rarityOf(guaranteed ? 0 : p); got.push(id);
+    const n = rnd(a, b) + (pull > 1 && odds > 1 && chance(odds - 1) ? rnd(a, b) : 0), rar = D.rarityOf(guaranteed ? 0 : p); got.push(id);
     if (id === 'coin_pouch') { const cc = Math.round(rnd(m.coins[0] + 5, m.coins[1] * 3 + 10) * DQ.coinMult() * (DQ.trick && DQ.trick('comb') ? 1.5 : 1)); if (DQ.trick && DQ.trick('comb')) fxHit('comb'); extraCoins += cc; drops.push({ id, n: cc, rar, coins: true }); loot.push(`a pouch of ${fmt(cc)} coins`); continue; }
     if (id === 'treasure_chest') {
       const cc = Math.round((rnd(m.coins[1] * 5, m.coins[1] * 12) + 50) * DQ.coinMult() * (1 + .01 * DQ.thiefLvl())); extraCoins += cc; const gem = DQ.weighted(D.GEM_WEIGHTS); DQ.grant(gem); S().stats.rare++;
@@ -29005,7 +29010,9 @@ D.RESEARCH_ADV = 16;
 DQ.scholarOpen = () => DQ.skillUnlocked('research');
 D.TECH_TIER_ADV = [0, 16, 28, 45, 65];
 D.SCHOLAR_TIER = [0, 1, 10, 20, 30];
-DQ.researchXp = t => t.mins * 30 * t.tier;
+DQ.noteXp = L => Math.round(D.NOTE_XP.base + D.NOTE_XP.per * L * L);
+D.NOTE_XP = { base: 150, per: .7 };
+DQ.researchXp = t => t.repeatable ? DQ.noteXp(DQ.lvl ? DQ.lvl('research') : 1) : t.treatise ? Math.round(DQ.noteXp(t.lvl) * t.mins / 5 * 1.5) : t.mins * 30 * t.tier;
 
 const potion = (id, name, col, val, drink) => { D.ITEMS[id] = Object.assign({ id, name, col, val, ic: 'bottle', type: 'potion', drink }, {}); };
 potion('potion_heal', 'Healing draught', '#e2574c', 40, { heal: .4, text: 'Heals 40% of your health. With Eat automatically on, you drink one a fight when the food’s gone and you’re under 25%' });
@@ -29057,36 +29064,47 @@ D.TECHS = [
   T('routes2', 'trade', 3, 'Trade Routes II', '+4% coins from every source.', { coin: .04 }, { coins: 40000, bar_iron: 25 }, 120, ['routes1']),
   T('guild', 'trade', 3, "Workers' Guild", '+1 worker bed.', { workers: 1 }, { coins: 35000, cloth: 10 }, 100, ['routes1']),
 ];
-D.TECHS.push({...T('field_notes','gather',1,'Field notes','A study you can repeat, for when nothing else is running.',{}, {coins:25,feather:2},5),repeatable:true});
+D.TECHS.push({...T('field_notes','gather',1,'Field notes','Write down whatever you notice. Once started, your notes fill any free slot and carry on until you stop them.',{}, {coins:35},5),repeatable:true});
 D.TECH = Object.fromEntries(D.TECHS.map(t => [t.id, t]));
 
 const R = () => (S().research = S().research || { done: {}, active: [] });
+const NOTES = 'field_notes', isNote = a => D.TECH[a.id]?.repeatable;
+const fillNotes = () => { const r = R(), t = D.TECH[NOTES]; if (!r.notes || !DQ.scholarOpen()) return; while (r.active.length < DQ.researchSlots() && S().coins >= t.cost.coins) { S().coins -= t.cost.coins; r.active.push({ id: NOTES, left: t.mins * MIN }); } };
+DQ.notesOn = () => !!R().notes;
+DQ.stopNotes = () => { const r = R(); r.notes = false; r.active = r.active.filter(a => !isNote(a)); DQ.sfx && DQ.sfx('stop'); DQ.emit('research'); return true; };
+DQ.studySlotsFree = () => Math.max(0, DQ.researchSlots() - R().active.filter(a => !isNote(a)).length);
 DQ.techDone = id => !!R().done[id];
 DQ.researchSlots = () => 1 + (DQ.lvl('research') >= 20 || DQ.advLvl() >= 40 ? 1 : 0);
 DQ.techReason = t => {
-  if (DQ.techDone(t.id)) return 'done'; if (R().active.some(a => a.id === t.id)) return 'active';
+  if (DQ.techDone(t.id)) return 'done'; if (R().active.some(a => a.id === t.id) || (t.repeatable && R().notes)) return 'active';
   if (!DQ.scholarOpen()) return 'Learn Scholarship first';
-  if (DQ.lvl('research') < D.SCHOLAR_TIER[t.tier]) return `Scholarship ${D.SCHOLAR_TIER[t.tier]}`;
+  const need = t.lvl || D.SCHOLAR_TIER[t.tier]; if (DQ.lvl('research') < need) return `Scholarship ${need}`;
+  const gate = t.gate && t.gate(); if (gate) return gate;
   const miss = t.req.find(r => !DQ.techDone(r)); if (miss) return `Needs ${D.TECH[miss].name}`;
   return '';
 };
 DQ.techCanAfford = t => Object.entries(t.cost).every(([k, n]) => k === 'coins' ? S().coins >= n : DQ.have(k) >= n);
 DQ.startResearch = id => {
   const t = D.TECH[id], why = t ? DQ.techReason(t) : 'Unknown project'; if (!t || why) return DQ.toast(why ? `Not yet: ${why}` : 'Unknown project', true);
-  if (R().active.length >= DQ.researchSlots()) return DQ.toast('Your research slots are busy', true);
+  if (!(t.repeatable ? DQ.researchSlots() - R().active.length : DQ.studySlotsFree())) return DQ.toast('Your research slots are busy', true);
   if (!DQ.techCanAfford(t)) return DQ.toast('You are missing coins or materials', true);
   Object.entries(t.cost).forEach(([k, n]) => { if (k === 'coins') S().coins -= n; else DQ.take(k, n); });
-  R().active.push({ id, left: t.mins * MIN }); DQ.sfx('start'); DQ.log(`Research begins: ${t.name}.`, 'quest'); DQ.emit('research'); return true;
+  if (R().active.length >= DQ.researchSlots()) { const n = R().active.filter(isNote).sort((a, b) => b.left - a.left)[0]; R().active.splice(R().active.indexOf(n), 1); }
+  R().active.push({ id, left: t.mins * MIN }); if (t.repeatable) { R().notes = true; fillNotes(); } DQ.sfx('start'); DQ.log(`Research begins: ${t.name}.`, 'quest'); DQ.emit('research'); return true;
 };
 DQ.researchTick = dt => {
-  const A = R().active; if (!A.length) return;
+  fillNotes(); const A = R().active; if (!A.length) return;
   for (let i = A.length - 1; i >= 0; i--) {
     A[i].left -= dt * (DQ.researchRate ? DQ.researchRate() : 1); if (A[i].left > 0) continue;
-    const t = D.TECH[A[i].id]; A.splice(i, 1); if(!t.repeatable)R().done[t.id] = 1; DQ.addXp('research',DQ.researchXp(t)); if (DQ.sim.on) (DQ.awayDone = DQ.awayDone || []).push(t.name); DQ.fxDirty(); DQ.syncPlots && DQ.syncPlots(); DQ.achDirty = true;
+    const t = D.TECH[A[i].id]; if (!t) { A.splice(i, 1); continue; }
+    if (t.repeatable) { const over = A[i].left, go = R().notes && S().coins >= t.cost.coins; if (go) { S().coins -= t.cost.coins; A[i].left = Math.max(1000, t.mins * MIN + over); } else A.splice(i, 1);
+      DQ.addXp('research', DQ.researchXp(t)); if (DQ.sim.on) (DQ.awayDone = DQ.awayDone || []).push(t.name); DQ.qev('study', t.id); if (!go) DQ.emit('research'); continue; }
+    A.splice(i, 1); R().done[t.id] = 1; DQ.addXp('research',DQ.researchXp(t)); if (DQ.sim.on) (DQ.awayDone = DQ.awayDone || []).push(t.name); DQ.fxDirty(); DQ.syncPlots && DQ.syncPlots(); DQ.achDirty = true;
     DQ.log(`Research complete: ${t.name}.`, 'quest');
     if (!DQ.forecasting) DQ.notify({ kind: 'unlock', key: 'tech:' + t.id, icon: 'rune', col: BR[t.br][1], title: 'Research complete', text: `${t.name}. ${t.desc}`, action: { label: 'Open Scholarship', fn: () => DQ.go('research') }, sound: 'unlock', ttl: 12000 });
     DQ.qev('study',t.id); DQ.emit('research');
   }
+  fillNotes();
 };
 const adv = DQ.advanceWorld;
 DQ.advanceWorld = dt => { adv(dt); if (dt <= 5000) DQ.researchTick(dt); };
@@ -29119,46 +29137,49 @@ DQ.brew = id => {
 
 const costChips = c => UI.needTiles(c);
 const dur = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ' ' + m % 60 + 'm' : ''}` : `${m}m`;
-const ROMAN = ['', 'I', 'II', 'III', 'IV'], TIERS = [1, 2, 3, 4];
+const ROMAN = ['', 'I', 'II', 'III', 'IV'];
+D.STUDY_SHELVES = [1, 2, 3, 4].map(n => ({ n, name: `Tier ${ROMAN[n]}`, lvl: D.SCHOLAR_TIER[n], mark: ROMAN[n] }));
+const SHELF = n => D.STUDY_SHELVES.find(x => x.n === n);
 const BR_ART = { gather: 'woodcutting', craft: 'smithing', combat: 'melee', alch: 'herbalism', trade: 'exploration' };
-const studyArt = t => DQ.artImage('skill', BR_ART[t.br] || 'research', 64);
+const studyArt = (t, px = 64) => t.art ? t.art(px) : DQ.artImage('skill', BR_ART[t.br] || 'research', px);
 const studyState = t => { const why = DQ.techReason(t); return why === 'done' ? 'done' : why === 'active' ? 'active' : why ? 'locked' : 'open'; };
-const tierOpen = n => DQ.lvl('research') >= D.SCHOLAR_TIER[n];
+const tierOpen = n => DQ.lvl('research') >= SHELF(n).lvl;
 const ORDER = { active: 0, open: 1, done: 2, locked: 3 };
 const tierStudies = n => D.TECHS.filter(t => t.tier === n).map((t, i) => ({ t, i, st: studyState(t) })).sort((a, b) => ORDER[a.st] - ORDER[b.st] || a.i - b.i);
-const slotFree = () => R().active.length < DQ.researchSlots();
+const slotFree = () => DQ.studySlotsFree() > 0;
 const studyCard = (t, st, on) => {
   const lock = st === 'locked', why = lock ? DQ.techReason(t) : '', short = DQ.techCanAfford(t) ? '' : 'Missing materials';
-  const state = st === 'done' ? (t.repeatable ? '' : `${ico('check')} Studied`) : st === 'active' ? '' : short;
+  const state = st === 'done' ? `${ico('check')} ${t.treatise ? 'Written' : 'Studied'}` : st === 'active' ? '' : short;
   return `<button class="illustrated-card study-card ${on ? 'selected' : ''} ${lock ? 'locked' : ''} ${st === 'active' ? 'active' : ''} ${st === 'open' && short ? 'missing' : ''}" data-task-id="${t.id}" data-page="research" data-do="researchpick" data-a="${t.id}" aria-pressed="${on}" ${lock ? `data-tip="text:${esc(why)}"` : ''}><span class="choice-art ${lock ? 'blackout' : ''}"${lock ? ' aria-hidden="true"' : ''}>${studyArt(t)}</span><b>${lock ? '???' : esc(t.name)}</b><small>${lock ? `${ico('lock')}<span>${esc(why)}</span>` : `${dur(t.mins)}, +${fmt(Math.round(DQ.researchXp(t) * DQ.xpMult('research')))} XP`}</small>${lock ? '' : `<span class="choice-state">${state}</span>`}${st === 'active' ? `<span class="bar prog"><i data-b="rbar:${t.id}"></i></span>` : ''}</button>`;
 };
 const studyDetail = t => {
   const st = studyState(t), can = st === 'open' && DQ.techCanAfford(t) && slotFree(), why = st === 'locked' ? DQ.techReason(t) : '';
-  const label = st === 'done' ? 'Studied' : st === 'active' ? 'Studying' : st === 'locked' ? 'Locked' : `Start (${dur(t.mins)})`;
+  const notes = st === 'active' && t.repeatable;
+  const label = notes ? 'Stop taking notes' : st === 'done' ? (t.treatise ? 'Written' : 'Studied') : st === 'active' ? (t.treatise ? 'Writing' : 'Studying') : st === 'locked' ? 'Locked' : `Start (${dur(t.mins)})`;
   const note = st === 'locked' ? `<p class="locked-why">${ico('lock')} ${esc(why)}</p>` : st === 'open' && !slotFree() ? '<p class="bad">Every study slot is busy.</p>' : '';
   const bar = st === 'active' ? `<span class="bar prog activity-progress"><i data-b="rbar:${t.id}"></i></span><small class="mono study-left" data-b="rleft:${t.id}"></small>` : '';
-  return `<section class="panel activity-stage study-stage" style="--c:${BR[t.br][1]}"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="lr-portrait study-portrait ${why ? 'blackout' : ''}" aria-hidden="true">${DQ.artImage('skill', BR_ART[t.br] || 'research', 128)}</div><h2>${why ? '???' : esc(t.name)}</h2></div></div><div class="activity-detail"><div class="task-summary">${why ? '' : `<p class="study-benefit">${esc(t.desc)}</p>`}<p class="activity-metrics">+${fmt(Math.round(DQ.researchXp(t) * DQ.xpMult('research')))} Scholarship XP, ${dur(t.mins)}</p>${st === 'done' || st === 'active' ? '' : `<div class="recipe-ingredients">${Object.entries(t.cost).map(([k, n]) => UI.needTile(k, n, { live: true })).join('')}</div>`}${note}</div>${bar}<div class="activity-actions"><button class="btn primary task-primary" data-do="rstart" data-a="${t.id}" ${can ? '' : 'disabled'}>${label}</button></div>${why ? '' : studyLeads(t)}</div></div></section>`;
+  return `<section class="panel activity-stage study-stage" style="--c:${BR[t.br][1]}"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="lr-portrait study-portrait ${why ? 'blackout' : ''}" aria-hidden="true">${studyArt(t, 128)}</div><h2>${why ? '???' : esc(t.name)}</h2></div></div><div class="activity-detail"><div class="task-summary">${why ? '' : `<p class="study-benefit">${esc(t.desc)}</p>`}<p class="activity-metrics">+${fmt(Math.round(DQ.researchXp(t) * DQ.xpMult('research')))} Scholarship XP, ${dur(t.mins)}</p>${st === 'done' || st === 'active' ? '' : `<div class="recipe-ingredients">${Object.entries(t.cost).map(([k, n]) => UI.needTile(k, n, { live: true })).join('')}</div>`}${note}</div>${bar}<div class="activity-actions"><button class="btn primary task-primary" data-do="${notes ? 'notesstop' : 'rstart'}" data-a="${t.id}" ${can || notes ? '' : 'disabled'}>${label}</button></div>${why ? '' : (t.extra ? t.extra(st) : '') + studyLeads(t)}</div></div></section>`;
 };
 const studyLeads = t => {
   const leads = D.TECHS.filter(x => (x.req || []).includes(t.id));
   if (!leads.length) return '';
   return `<div class="study-next"><span class="lr-label">Leads to</span><div class="study-next-row">${leads.map(x => { const lock = studyState(x) === 'locked';
-    return `<button type="button" class="study-next-card ${lock ? 'locked' : ''}" data-do="researchpick" data-a="${x.id}"${lock ? ` data-tip="text:${esc(DQ.techReason(x))}"` : ''}><span class="study-next-pic ${lock ? 'blackout' : ''}" aria-hidden="true">${studyArt(x)}</span><span><b>${lock ? '???' : esc(x.name)}</b><small>Tier ${ROMAN[x.tier]}, Scholarship ${D.SCHOLAR_TIER[x.tier]}</small></span></button>`; }).join('')}</div></div>`;
+    return `<button type="button" class="study-next-card ${lock ? 'locked' : ''}" data-do="researchpick" data-a="${x.id}"${lock ? ` data-tip="text:${esc(DQ.techReason(x))}"` : ''}><span class="study-next-pic ${lock ? 'blackout' : ''}" aria-hidden="true">${studyArt(x)}</span><span><b>${lock ? '???' : esc(x.name)}</b><small>${esc(SHELF(x.tier).name)}, Scholarship ${x.lvl || D.SCHOLAR_TIER[x.tier]}</small></span></button>`; }).join('')}</div></div>`;
 };
 const studySlots = () => {
   const slots = DQ.researchSlots(), A = R().active;
   return `<div class="lr-sum study-slots" id="active-research"><span class="lr-label">Study slots: ${A.length} of ${slots} in use</span><div class="study-slot-row">${Array.from({ length: slots }, (_, i) => { const a = A[i], t = a && D.TECH[a.id];
-    return t ? `<button type="button" class="study-slot" data-do="researchpick" data-a="${t.id}" style="--c:${BR[t.br][1]}"><span class="study-slot-pic">${studyArt(t)}</span><b>${esc(t.name)}</b><span class="bar"><i data-b="rbar:${t.id}"></i></span><small class="mono" data-b="rleft:${t.id}"></small></button>` : `<span class="study-slot empty"><span class="study-slot-pic">${DQ.artImage('skill', 'research', 64)}</span><b>Free slot</b><small>Pick a study and press Start</small></span>`; }).join('')}</div></div>`;
+    return t ? `<button type="button" class="study-slot" data-do="researchpick" data-a="${t.id}" style="--c:${BR[t.br][1]}"><span class="study-slot-pic">${studyArt(t)}</span><b>${esc(t.name)}</b><span class="bar"><i data-b="rbar:${t.id}"></i></span><small class="mono" data-b="rleft:${t.id}"></small></button>` : `<span class="study-slot empty"><span class="study-slot-pic">${DQ.artImage('skill', 'research', 64)}</span><b>Free slot</b><small>Pick a study and press Start, or leave Field notes running</small></span>`; }).join('')}</div></div>`;
 };
 const studyPage = () => {
   const picked = D.TECH[UI.tab.researchChoice];
-  const tier = picked ? picked.tier : TIERS.includes(UI.tab.researchTier) ? UI.tab.researchTier : (TIERS.find(n => tierOpen(n) && tierStudies(n).some(x => x.st === 'open' && DQ.techCanAfford(x.t))) || 1);
+  const TIERS = D.STUDY_SHELVES.map(x => x.n), tier = picked ? picked.tier : TIERS.includes(UI.tab.researchTier) ? UI.tab.researchTier : (TIERS.find(n => tierOpen(n) && tierStudies(n).some(x => x.st === 'open' && DQ.techCanAfford(x.t))) || 1);
   const list = tierStudies(tier), pick = (picked && picked.tier === tier ? list.find(x => x.t === picked) : null) || list.find(x => x.st === 'active') || list.find(x => x.st === 'open' && DQ.techCanAfford(x.t)) || list.find(x => x.st === 'open') || list[0];
   UI.tab.researchTier = tier; UI.tab.researchChoice = pick ? pick.t.id : null;
   const tierBtn = n => { const ts = D.TECHS.filter(t => t.tier === n && !t.repeatable), done = ts.filter(t => DQ.techDone(t.id)).length, open = tierOpen(n), on = n === tier, here = R().active.some(a => D.TECH[a.id]?.tier === n);
-    return `<button type="button" style='grid-template-areas:"art name name" "art level count" "art progress progress"!important;grid-template-columns:40px minmax(0,1fr) auto!important' class="lr-cat ${on ? 'on' : ''} ${open ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="researchtier" data-a="${n}"${open ? '' : ` data-tip="text:Opens at Scholarship ${D.SCHOLAR_TIER[n]}"`}><span class="tier-emblem" aria-hidden="true">${DQ.artImage('skill','research',40)}<b>${ROMAN[n]}</b></span><span class="lr-c-name">${open ? '' : ico('lock')}Tier ${ROMAN[n]}${here ? '<i class="lr-dot" aria-label="Studying here"></i>' : ''}</span><small class="mono">Lv ${D.SCHOLAR_TIER[n]}</small><small class="lr-c-count" data-tip="text:${done} of ${ts.length} studied">${done}/${ts.length}</small><span class="bar"><i style="width:${ts.length ? Math.round(done / ts.length * 100) : 0}%"></i></span></button>`; };
-  const nav = `<nav class="lr-cats panel" role="tablist" aria-label="Tiers"><div class="phead"><h2>Tiers</h2></div>${TIERS.map(tierBtn).join('')}<span class="lr-push" aria-hidden="true"></span>${UI.studyLeads ? UI.studyLeads() : ''}</nav>`;
-  const cards = `<section class="panel activity-choices"><div class="phead"><h2>Studies</h2></div><div class="illustrated-choices study-list">${list.map(x => studyCard(x.t, x.st, pick && x.t === pick.t)).join('') || UI.emptyState('scroll', 'Not a page turned.', 'No studies in this tier.')}</div></section>`;
+    return `<button type="button" style='grid-template-areas:"art name name" "art level count" "art progress progress"!important;grid-template-columns:40px minmax(0,1fr) auto!important' class="lr-cat ${on ? 'on' : ''} ${open ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="researchtier" data-a="${n}"${open ? '' : ` data-tip="text:Opens at Scholarship ${SHELF(n).lvl}"`}><span class="tier-emblem" aria-hidden="true">${SHELF(n).art ? SHELF(n).art(40) : `${DQ.artImage('skill','research',40)}<b>${SHELF(n).mark}</b>`}</span><span class="lr-c-name">${open ? '' : ico('lock')}${esc(SHELF(n).name)}${here ? '<i class="lr-dot" aria-label="Studying here"></i>' : ''}</span><small class="mono">Lv ${SHELF(n).lvl}</small><small class="lr-c-count" data-tip="text:${done} of ${ts.length} ${n > 4 ? 'written' : 'studied'}">${done}/${ts.length}</small></button>`; };
+  const nav = `<nav class="lr-cats panel" role="tablist" aria-label="Studies by kind"><div class="phead"><h2>Shelves</h2></div>${TIERS.map(tierBtn).join('')}<span class="lr-push" aria-hidden="true"></span>${UI.studyLeads ? UI.studyLeads() : ''}</nav>`;
+  const cards = `<section class="panel activity-choices"><div class="phead"><h2>${tier > 4 ? esc(SHELF(tier).title || SHELF(tier).name) : 'Studies'}</h2></div><div class="illustrated-choices study-list">${list.map(x => studyCard(x.t, x.st, pick && x.t === pick.t)).join('') || UI.emptyState('scroll', 'Not a page turned.', 'No studies in this tier.')}</div></section>`;
   return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-study">${nav}<div class="study-desk">${pick ? studyDetail(pick.t) : ''}${studySlots()}</div>${cards}</div><section data-reference="true" class="panel reference-panel" id="research-progress"><h3>Skill progress</h3>${UI.skillHero('research')}</section>`;
 };
 UI.B.rbar = (e, id) => { const a = R().active.find(x => x.id === id), t = D.TECH[id]; if (a) { const w = (100 - a.left / (t.mins * MIN) * 100).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; } };
@@ -29172,7 +29193,7 @@ const researchPage = (potions = false) => {
 };
 UI.V.research = () => researchPage();
 UI.V.brewery = () => researchPage(true);
-Object.assign(UI.DO, { rstart: a => { if (DQ.startResearch(a)) { UI.tab.researchChoice = a; UI.render(false); } },
+Object.assign(UI.DO, { notesstop: () => { DQ.stopNotes(); UI.render(false); }, rstart: a => { if (DQ.startResearch(a)) { UI.tab.researchChoice = a; UI.render(false); } },
   researchpick: a => { if (!D.TECH[a]) return; UI.tab.researchChoice = a; DQ.sfx && DQ.sfx('tab'); UI.render(false); },
   researchtier: a => { UI.tab.researchTier = +a; UI.tab.researchChoice = null; UI.render(false); }, brew: a => { if (DQ.brew(a)) UI.render(false); }, drink: a => { DQ.drink(a); UI.renderHud(); UI.render(false); } });
 DQ.on('research', () => { if (['research', 'brewery'].includes(UI.view)) UI.refresh && UI.refresh(); });
@@ -29183,7 +29204,7 @@ const prevR = UI.render; UI.render = fresh => { prevR(fresh); if (UI.view === 'r
 
 const goals = DQ.goals;
 DQ.goals = (...a) => {
-  const g = goals(...a); if (!DQ.scholarOpen() || R().active.length >= DQ.researchSlots()) return g;
+  const g = goals(...a); if (!DQ.scholarOpen() || !DQ.studySlotsFree()) return g;
   const ready = D.TECHS.filter(t => !DQ.techReason(t) && DQ.techCanAfford(t)); if (!ready.length) return g;
   return [{ id: 'research', cat: 'Research', icon: 'rune', col: '#b08aff', title: 'Start a research project', sub: `${ready.length} project${ready.length > 1 ? 's' : ''} ready, such as ${ready[0].name}`, pct: 1, ready: true, go: 'research' }].concat(g);
 };
@@ -29692,7 +29713,7 @@ D.PROJECT_VOICES = {
   forge: ['Old Brannoc', 'Good draw on her. Listen. That’s a sound anvil. Come and use it.'],
   garden: ['Granny Bramble', 'Onions there, potatoes there, and that bit’s for the bees, dear. They’ve been to look.'],
   library: ['Seamstress Hettie', 'I’ve dusted the lot, dear, and there’s one about buttons I’ve had to take home.'],
-  watchtower: ['Sergeant Orrin', 'I have seen four goblins from up here this morning. Three of them saw me as well, and they went home.'],
+  watchtower: ['Sergeant Orrin', 'I’ve seen four goblins this morning. Three of them saw me as well, and went home.'],
   market: ['A Mossbarrow trader', 'There’s a roof! I sold more by ten o’clock than I did all last week, and my hair’s dry.'],
   jetty: ['A Saltmere dockhand', 'You can tie a boat up and it’s still there after dinner. Before that it was all gulls.'],
   hearth: ['A Cold Edge miner', 'You come up off a shift and there’s a fire going. I’ve wanted that since about March.'],
@@ -30314,7 +30335,7 @@ DQ.sourceOf = id => {
   }
   if (id.startsWith('crop_')) return { kind: 'farm', page: 'farming', skill: 'farming', lvl:D.CROP[id.slice(5)]?.lvl||1, name: it.name };
   const animal = (D.ANIMALS || []).find(a => a.prod === id); if (animal) return { kind: 'animal', page: 'farming', skill: 'farming', lvl:animal.lvl, name: animal.name };
-  const recipes = Object.values(D.RECIPES || {}).filter(r => r.out && r.out[id] && (!r.secret || DQ.recipeUsable?.(r))).sort((a,b)=>a.lvl-b.lvl);
+  const recipes = Object.values(D.RECIPES || {}).filter(r => r.out && r.out[id] && !r.treatise  && (!r.secret || DQ.recipeUsable?.(r))).sort((a,b)=>a.lvl-b.lvl);
   const recipe=recipes.find(r=>Object.keys(r.out)[0]===id);
   const recipeSource=r=>({kind:'recipe',id:r.id,page:D.SK[r.skill].page,skill:r.skill,lvl:r.lvl,town:r.town,name:r.name});
   const readyRecipe=recipes.find(r=>Object.keys(r.out)[0]===id&&DQ.skillUnlocked(r.skill)&&DQ.lvl(r.skill)>=r.lvl&&!(DQ.recipeGate?.(r))&&!DQ.recipeDiscovery?.(r));
@@ -30872,7 +30893,7 @@ Object.assign(lessons,{
 Object.assign(lessons,{
  house:{towards:'Your cottage gives lasting bonuses and somewhere to keep your things.',title:'Your cottage',text:'Buy the cottage, then add rooms and fittings as you gather the materials. Each fitting shows its cost and the bonus it gives you. Decor is only for looks.',goal:'If your backpack keeps filling up, get a storage chest first.',art:['skill','woodcutting']},
  hirelings:{towards:'Give them a number and they stop when they reach it. Everything they gather goes in your bank and stays there.',title:'Workers',text:'Hire somebody and give them a job. They gather while you do other things, for as long as you can pay their wages.',goal:'Pick something you’re short of, check the wage and put somebody on it.',art:['skill','farming']},
- research:{towards:'A finished study teaches you a recipe or gives you a lasting bonus. It says which before you pay.',title:'Scholarship',text:'Pick a study and pay for it, and it runs by itself. You can have one going in each slot.',goal:'Start one you can afford, then get on with something else while it runs.',art:['item','rune']},
+ research:{towards:'A finished study teaches you a recipe or gives you a lasting bonus, and it says which before you pay. From level 40 you write books of your own.',title:'Scholarship',text:'Pick a study and pay for it, and it runs by itself. You can have one going in each slot, or leave Field notes in there and they carry on.',goal:'Start one you can afford, then get on with something else while it runs.',art:['item','rune']},
  museum:{title:'The museum',text:'Every creature you meet, beast you raise, relic you find and trophy you earn gets a place here. The Hall of Creatures also asks for one drop from each creature.',towards:'Fill a whole wing and you get a small permanent bonus.',goal:'Look for the wing closest to full and see what it needs.'},
  achievements:{title:'Achievements',text:'Things you reach just by playing: catches, kills, restorations and some odder ones.',towards:'Some come with a title you can wear.',goal:'Find the one closest to done.'},
  bestiary:{towards:'A creature’s page tells you its weaknesses, drops, habits and story. Any other page makes that work a little quicker.',title:'Your field guide',text:'Everything you fight, catch, gather and make has a page here that fills in as you go. Click one to see what you know and what comes next.',goal:'Choose something you’ve met and check how close you are to its next entry.',art:['creature','lanternmoth']}
@@ -30899,7 +30920,7 @@ const STEPS={
  beastmastery:[[['skill','beastmastery'],'Win a beast’s trust with the right trap and bait.'],[['icon','paw'],'Keep it at the ranch, or take it along.'],[['icon','quest'],'Try this: the first beast on the list.']],
  house:[[['skill','woodcutting'],'Buy the cottage, then add rooms and fittings.'],[['icon','star'],'Fittings give lasting bonuses.'],[['icon','quest'],'Try this: a storage chest.']],
  hirelings:[[['skill','farming'],'Hire a worker and give them a job.'],[['icon','coin'],'They gather while you do other things, for wages.'],[['icon','quest'],'Try this: a material you’re short of.']],
- research:[[['item','rune'],'Pay for a study and it runs by itself.'],[['icon','book'],'Studies teach recipes and lasting bonuses.'],[['icon','quest'],'Try this: a study you can afford.']],
+ research:[[['item','rune'],'Pay for a study and it runs by itself.'],[['icon','book'],'Studies teach you things. Field notes are for the XP.'],[['icon','quest'],'Try this: a study you can afford.']],
  museum:[[['icon','museum'],'Everything you find gets a spot here.'],[['icon','star'],'Fill a wing for a small lasting bonus.'],[['icon','quest'],'Try this: the wing closest to full.']],
  achievements:[[['icon','trophy'],'Milestones tick themselves off as you play.'],[['icon','star'],'Some give a title to wear.'],[['icon','quest'],'Try this: the one closest to done.']],
  bestiary:[[['icon','book'],'Everything you do fills its page here.'],[['creature','lanternmoth'],'Each new entry tells you more about it.'],[['icon','quest'],'Try this: the page closest to its next entry.']]
@@ -48429,6 +48450,149 @@ H.HANGERS = HANGERS;
 </script>
 <script>
 (() => {
+const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE, C = H && H.CURIO; if (!C) return;
+const { G, P, pic, loc } = H, { on, edge } = C; let B = null; on({ over: o => { B = o.constructor; } }, () => {}, true);
+const PG = { l: '#f3e8cc', m: '#d9c8a2', d: '#ab9672' }, q = (...n) => { const o = []; for (let i = 0; i < n.length; i += 2) o.push([n[i], n[i + 1]]); return o; };
+const book = (g, { x = 30, y = 31, w = 38, h = 48, deg = -5, th = 6, p, spine = p, sw = 7, page = PG }) => { const L = loc(x, y, deg), U = w / 2, V = h / 2, dx = th, dy = th * .75;
+  on(g, o => { o.poly(L([[-U + 2, V - 2], [U - 1, V - 2], [U + dx, V + dy], [-U + dx, V + dy]]), p.d); o.poly(L([[U - 2, -V + 1], [U + dx, -V + dy], [U + dx, V + dy], [U - 2, V]]), p.d); });
+  on(g, o => { o.poly(L([[U - 1, -V + 3], [U + dx - 2, -V + dy + 2], [U + dx - 2, V + dy - 3], [U - 1, V - 2]]), page.m); o.poly(L([[-U + 4, V - 1], [U - 1, V - 1], [U + dx - 2, V + dy - 3], [-U + dx + 2, V + dy - 3]]), page.d); for (const k of [.35, .7]) { o.line(L([[U - 1 + dx * k, -V + 4 + dy * k], [U - 1 + dx * k, V - 3 + dy * k]]), page.d, [page.m]); } o.line(L([[U, -V + 4], [U, V - 3]]), page.l); });
+  on(g, o => { o.poly(L([[-U, -V], [U, -V], [U, V], [-U, V]]), p.m); o.poly(L([[-U, -V], [U, -V], [U - 3, -V + 2], [-U + sw + 1, -V + 2]]), p.l); o.poly(L([[-U + sw, V - 3], [U - 2, V - 2], [U, V], [-U, V]]), p.d);
+    o.poly(L([[-U, -V], [-U + sw, -V], [-U + sw, V], [-U, V]]), spine.m); o.poly(L([[-U, -V], [-U + 2, -V], [-U + 2, V], [-U, V]]), spine.l); o.line(L([[-U + sw, -V], [-U + sw, V - 1]]), spine.x); o.line(L([[-U + sw + 1, -V + 1], [-U + sw + 1, V - 1]]), p.l, [p.m]); });
+  return Object.assign(L, { U, V, sw, mid: sw / 2 }); };
+const plate = (g, L, u, v, w, h, c, line) => { g.poly(L([[u, v], [u + w, v], [u + w, v + h], [u, v + h]]), c); if (line) g.line(L([[u, v], [u + w - 1, v], [u + w - 1, v + h - 1], [u, v + h - 1], [u, v]]), line); };
+const corner = (g, L, p, s = 6) => { for (const [a, b] of [[1, -1], [1, 1]]) { const u = L.U * a, v = L.V * b; on(g, o => { o.poly(L([[u, v], [u - s, v], [u, v - s * b]]), p.m); o.line(L([[u - s + 1, v + (b < 0 ? 0 : -1)], [u - 1, v + (b < 0 ? 0 : -1)]]), p.l); }); } };
+const title = (g, L, u, v, c, ws) => { let x = u; for (const w of ws) { g.line(L([[x, v], [x + w, v]]), c); x += w + 2; } };
+const it = (id, draw) => pic('book:' + id, () => { const g = new B(); draw(g); return edge(g).done(); });
+H.BOOK = { book, plate, corner, title, it, q, PG };
+
+it('town_willowbrook', g => { const L = book(g, { p: P.green, w: 38, h: 40, y: 36, deg: -4 }); plate(g, L, -9, -14, 25, 24, P.sand.l, P.green.x);
+  g.poly(L(q(-8, 3, 15, 1, 15, 9, -8, 9)), P.green.l); g.poly(L(q(1, 9, 3, 4, 6, 2, 8, 9)), P.sand.m); g.poly(L(q(-5, -3, 9, -3, 9, 6, -5, 6)), P.linen.h); g.poly(L(q(6, -3, 9, -3, 9, 6, 6, 6)), P.linen.m); g.poly(L(q(-8, -2, -4, -11, 8, -11, 12, -2, 9, -3, -5, -3)), P.yellow.d); g.poly(L(q(-8, -2, -4, -11, 2, -11, -2, -2)), P.yellow.m); g.poly(L(q(0, 0, 3, 0, 3, 6, 0, 6)), P.red.m); g.poly(L(q(5, 0, 7, 0, 7, 2, 5, 2)), P.blue.d); title(g, L, -7, 15, P.yellow.l, [6, 3, 9]);
+  on(g, o => { const M = P.brown; o.poly(q(30, 16, 28, 11, 31, 8, 36, 10, 43, 9, 49, 4, 50, 11, 46, 16, 38, 18), M.m); o.poly(q(30, 13, 31, 9, 36, 11, 42, 11, 36, 14), M.l); o.poly(q(38, 12, 47, 9, 45, 14, 39, 15), M.d); o.poly(q(29, 12, 26, 8, 27, 4, 31, 3, 34, 7, 33, 12), M.l); o.poly(q(27, 6, 23, 7, 27, 9), P.orange.l); o.poly(q(27, 4, 28, 1, 30, 3, 32, 1, 32, 5), P.red.l); o.poly(q(26, 9, 28, 9, 27, 12), P.red.m); o.px(29, 6, '#22150f'); }); g.line(q(35, 18, 35, 20), P.orange.m); g.line(q(39, 18, 39, 20), P.orange.m); });
+
+it('town_mossbarrow', g => { const L = book(g, { p: P.linen, spine: P.brown, w: 40, h: 46, deg: -7, x: 28, y: 30 }), W = P.linen; for (const u of [-9, 1, 11]) { g.poly(L([[u, -23], [u + 5, -23], [u + 5, 22], [u, 22]]), P.orange.m, [W.m, W.d, W.l]); g.line(L([[u, -22], [u, 21]]), P.orange.l, [P.orange.m]); }
+  on(g, o => { o.poly(L(q(-10, -10, 16, -10, 16, 9, -10, 9)), P.brown.m); o.poly(L(q(-10, -10, 16, -10, 15, -8, -8, -8, -8, 9, -10, 9)), P.brown.l); }); g.poly(L(q(-6, -5, 12, -5, 14, 0, -8, 0)), P.red.l); for (const u of [-3, 3, 9]) g.poly(L([[u, -5], [u + 2, -5], [u + 3, 1], [u, 1]]), P.white.l); g.line(L(q(-6, 1, -6, 7)), P.sand.l); g.line(L(q(12, 1, 12, 7)), P.sand.l); g.poly(L(q(-7, 4, 13, 4, 13, 7, -7, 7)), P.sand.m); for (const [u, c] of [[-4, P.red.l], [-1, P.green.l], [3, P.orange.l], [7, P.red.l], [10, P.yellow.l]]) g.ell(...L([[u, 3]])[0], 1.6, 1.6, c);
+  title(g, L, -6, 14, P.brown.d, [9, 4]); title(g, L, -6, 17, P.brown.d, [5, 8]);
+  on(g, o => { o.line(q(50, 22, 55, 27, 54, 33), P.rope.l); }); on(g, o => { o.poly(q(47, 34, 53, 31, 60, 35, 60, 50, 47, 50), P.paper.l); o.poly(q(56, 34, 60, 35, 60, 50, 56, 50), P.paper.m); o.ell(53.5, 35, 1.4, 1.4, P.brown.d); }); g.line(q(49, 41, 58, 38), P.brown.d); g.line(q(50, 38, 57, 41), P.brown.d); g.line(q(50, 46, 56, 45), P.red.m); });
+
+it('town_saltmere', g => { const L = book(g, { p: P.blue, w: 36, h: 48, deg: 4, x: 28, y: 31, page: { l: '#e4e6cf', m: '#c5c8a8', d: '#939a7a' } }); g.poly(L(q(-11, 24, -11, 12, -4, 15, 4, 11, 11, 15, 18, 10, 18, 24)), P.blue.d, [P.blue.m]); g.line(L(q(-11, 12, -4, 15, 4, 11, 11, 15, 17, 10)), P.white.l);
+  const F = P.silver; on(g, o => { o.poly(L(q(-10, -4, -4, -9, 4, -9, 10, -5, 16, -9, 15, 2, 10, -1, 4, 3, -4, 3)), F.m); o.poly(L(q(-10, -4, -4, -9, 4, -9, 10, -5, 2, -5, -5, -4)), F.l); o.poly(L(q(-4, 3, 4, 3, 10, -1, 2, 0)), F.d); }); g.ell(...L([[-6, -4]])[0], 1.6, 1.6, P.white.h); g.px(...L([[-6, -4]])[0], '#1c1a22'); g.line(L(q(-3, -7, -2, -3, -3, 1)), F.d); g.line(L(q(2, -5, 3, -2)), F.d); g.line(L(q(6, -5, 7, -2)), F.d); title(g, L, -7, -17, P.white.l, [8, 4, 7]);
+  for (const [x, y, k] of [[13, 7, 0], [20, 3, 1]]) on(g, o => o.line(q(x, y + 6, x + 2, y + 3, x, y, x + 2, y - 3), k ? P.green.l : P.green.m));
+  on(g, o => { o.poly(q(43, 0, 47, 0, 47, 19, 44, 21), P.sand.l); o.poly(q(48, 1, 52, 2, 49, 21, 47, 19), P.sand.m); o.poly(q(42, 9, 53, 10, 53, 12, 42, 11), P.iron.l); }); });
+
+it('town_ironpeak', g => { on(g, o => { o.poly(q(30, 44, 36, 44, 41, 52, 48, 55, 56, 54, 60, 57, 55, 61, 45, 62, 36, 58, 31, 51), P.hide.m); o.poly(q(30, 44, 33, 44, 37, 53, 45, 57, 53, 56, 46, 59, 37, 56, 32, 50), P.hide.l); o.poly(q(52, 55, 56, 54, 60, 57, 55, 61, 51, 61), P.dark.d); });
+  const L = book(g, { p: P.slate, spine: P.iron, w: 40, h: 42, deg: -3, x: 27, y: 26 }), S = P.slate; g.poly(L(q(-11, -20, 0, -21, -5, -9, -11, -4)), S.l, [S.m]); g.poly(L(q(6, 20, 19, 8, 19, 20)), S.d, [S.m]); g.line(L(q(-10, 13, -3, 9, 4, 12, 10, 6)), S.d); g.line(L(q(8, -19, 11, -12, 17, -11)), S.d);
+  on(g, o => { o.poly(L(q(-6, 9, -6, -6, -2, -10, 5, -10, 9, -6, 9, 9)), P.oak.d); o.poly(L(q(-4, 9, -4, -5, -1, -8, 4, -8, 7, -5, 7, 9)), P.oak.m); o.poly(L(q(-4, 9, -4, -5, -1, -8, 0, -8, 0, 9)), P.oak.l); }); on(g, o => o.poly(L(q(-1, -5, 5, -5, 5, 0, -1, 0)), P.yellow.h)); g.line(L(q(2, -5, 2, 0)), P.oak.x); g.line(L(q(-1, -3, 5, -3)), P.oak.x); g.ell(...L([[5, 4]])[0], 1.2, 1.2, P.gold.l); g.poly(L(q(-8, 9, 11, 9, 13, 12, -9, 12)), S.l); on(g, o => o.poly(L(q(-7, -14, 11, -15, 14, -11, 3, -12, -9, -10)), P.white.h)); });
+
+it('town_gloomfen', g => { on(g, o => { o.line(q(38, 14, 41, 5, 45, 0), P.green.m); o.poly(q(44, 0, 48, 1, 47, 9, 44, 9), P.brown.m); o.line(q(33, 14, 32, 4, 29, 0), P.green.l); });
+  const L = book(g, { p: P.teal, w: 38, h: 44, deg: -2, x: 29, y: 33, th: 8, page: { l: '#ded9ae', m: '#bcb68a', d: '#8b875f' } }), T = P.teal; for (const v of [-21, 21]) on(g, o => { o.poly(L([[-19, v - 1], [-12, v + 2], [-3, v - 2], [7, v + 2], [15, v - 1], [19, v + 1], [19, v + 3], [-19, v + 3]]), v < 0 ? T.l : T.d); });
+  g.poly(L(q(-11, 8, 18, 8, 18, 18, -11, 18)), T.d, [T.m]); for (const [a, b, v] of [[-9, -2, 12], [4, 12, 11], [-3, 5, 15]]) g.line(L([[a, v], [b, v]]), T.h); for (const u of [-6, 1, 8, 13]) g.line(L([[u, 1], [u + (u > 5 ? 1 : -1), 13]]), P.wood.d);
+  on(g, o => { o.poly(L(q(-7, -7, 13, -7, 13, 1, -7, 1)), P.wood.m); o.poly(L(q(-7, -7, 0, -7, 0, 1, -7, 1)), P.wood.l); o.poly(L(q(-10, -6, -3, -16, 9, -16, 16, -6)), P.sand.m); o.poly(L(q(-10, -6, -3, -16, 3, -16, -1, -6)), P.sand.l); o.poly(L(q(-10, 1, 16, 1, 16, 3, -10, 3)), P.wood.d); }); g.poly(L(q(6, -5, 10, -5, 10, -1, 6, -1)), P.yellow.l); g.poly(L(q(-3, -5, 1, -5, 1, 1, -3, 1)), P.dark.d);
+  on(g, o => { o.poly(q(5, 61, 4, 57, 7, 53, 12, 53, 15, 57, 14, 61), P.green.m); o.poly(q(5, 58, 7, 54, 11, 54, 8, 58), P.green.l); o.ell(6.5, 53, 2, 2, P.green.l); o.ell(12.5, 53, 2, 2, P.green.l); }); g.px(6, 53, '#1a1a14'); g.px(12, 53, '#1a1a14'); });
+
+it('town_emberfall', g => { const L = book(g, { p: P.black, spine: P.red, w: 40, h: 46, deg: 3, x: 28, y: 31 }), K = P.black; corner(g, L, P.iron, 7); g.poly(L(q(-10, 6, -4, 9, 3, 5, 10, 9, 18, 5, 18, 14, -10, 14)), P.lava.m); g.poly(L(q(-10, 6, -4, 9, 3, 5, 10, 9, 18, 5, 18, 7, 10, 11, 3, 7, -4, 11, -10, 8)), P.lava.h); g.poly(L(q(-10, 12, 18, 12, 18, 14, -10, 14)), P.lava.d);
+  on(g, o => { const S = P.stone; o.poly(L(q(-7, 6, -7, -13, -4, -13, -4, -10, -1, -10, -1, -5, 7, -5, 7, -10, 10, -10, 10, -13, 13, -13, 13, 6, 8, 9, 6, 2, 0, 2, -2, 8)), S.d); o.poly(L(q(-7, 6, -7, -13, -4, -13, -4, 7)), S.m); o.poly(L(q(7, 4, 7, -10, 9, -10, 9, 8)), S.m); }); g.poly(L(q(1, 6, 1, 0, 3, -2, 5, 0, 5, 7)), P.lava.l); g.line(L(q(10, -14, 10, -20)), P.iron.l); g.poly(L(q(10, -20, 17, -18, 10, -15)), P.red.l); g.poly(L(q(-6, -14, -6, -20, -1, -18)), P.red.l);
+   for (const [a, b] of [[52, 52], [50, 55], [46, 58], [53, 47]]) g.ell(a, b, 4.5, 4, '#2a1b1a'); on(g, o => { o.poly(q(47, 53, 53, 48, 57, 53, 55, 60, 48, 61), '#3a2624'); o.poly(q(51, 56, 54, 51, 56, 55, 54, 59), P.lava.m); o.poly(q(53, 56, 54, 53, 55, 57), P.lava.h); }); });
+
+it('town_skyreach', g => { const L = book(g, { p: P.purple, spine: P.gold, w: 30, h: 56, deg: -6, x: 25, y: 30, th: 7, sw: 6 }), M = P.purple; g.poly(L(q(-8, -27, 14, -27, 14, -6, 4, -12, -8, -4)), P.blue.l, [M.m, M.l]);
+  on(g, o => { o.poly(L(q(-8, 25, -8, 6, -2, -2, 1, -13, 5, -18, 8, -12, 11, -8, 14, 4, 14, 25)), P.slate.m); o.poly(L(q(-8, 25, -8, 6, -2, -2, 1, -13, 5, -18, 3, -5, -1, 6, -4, 24)), P.slate.l); }); g.poly(L(q(1, -13, 5, -18, 8, -12, 5, -9, 3, -11)), P.white.h);
+  const st = [[-6, 23], [0, 23], [0, 20], [5, 20], [5, 17], [10, 17], [10, 13], [5, 13], [5, 10], [0, 10], [0, 7], [-3, 7], [-3, 3], [2, 3], [2, 0], [6, 0], [6, -4], [4, -4], [4, -8]]; g.line(L(st), P.yellow.l); g.line(L(st.map(([u, v]) => [u, v + 1])), P.slate.d);
+  on(g, o => o.line(q(38, 4, 45, 8, 52, 17, 55, 29, 54, 40), P.rope.l)); for (const [x, y, p] of [[43, 8, P.red], [49, 14, P.yellow], [52, 22, P.green], [53, 31, P.blue]]) on(g, o => { o.poly(q(x, y, x + 7, y + 2, x + 6, y + 8, x + 1, y + 6), p.m); o.poly(q(x, y, x + 7, y + 2, x + 6, y + 4, x, y + 2), p.l); }); });
+
+it('town_hollow', g => { const L = book(g, { p: P.voidsteel, spine: P.dark, w: 46, h: 44, deg: -2, x: 29, y: 31, th: 8, page: { l: '#d8d2c4', m: '#b3ac9f', d: '#85807a' } }); corner(g, L, P.gold, 8); g.line(L(q(-13, -19, 20, -19, 20, 19, -13, 19, -13, -19)), P.gold.d, [P.voidsteel.m, P.voidsteel.l]);
+  on(g, o => { const O = P.gold; o.poly(L(q(-8, 8, -11, -7, -5, -1, -2, -11, 2, -3, 3, 0, 2, 4, 4, 8)), O.m); o.poly(L(q(-8, 8, -11, -7, -5, -1, -5, 8)), O.l); }); on(g, o => { const O = P.gold; o.poly(L(q(6, 9, 4, 5, 6, 1, 6, -10, 10, -1, 16, -6, 14, 9)), O.m); o.poly(L(q(11, 9, 11, 1, 16, -6, 14, 9)), O.d); }); g.poly(L(q(-7, 5, 3, 5, 4, 8, -8, 8)), P.gold.d); g.poly(L(q(6, 6, 14, 6, 14, 9, 6, 9)), P.gold.d); g.ell(...L([[-2, 1]])[0], 1.6, 2, P.ruby.l); g.ell(...L([[10, 3]])[0], 1.6, 2, P.black.d);
+  const w = '#cfcad6'; for (const pts of [[[10, 9], [27, 12]], [[10, 9], [22, 21]], [[10, 9], [11, 27]], [[10, 9], [17, 26]]]) g.line(pts, w); g.line(q(18, 10, 17, 16, 14, 19, 11, 18), w); g.line(q(24, 12, 22, 21, 17, 25, 11, 25), w); on(g, o => { o.ell(19, 30, 2.4, 2.4, '#2a2330'); }); g.line(q(19, 23, 19, 27), w); });
+
+const ROW = [260, 314, 368, 422], X0 = 19, X1 = 86, TOP = [212, 268, 322, 376];
+const S = (w, h, p, mark, lean = 0) => ({ w, h, p, mark, lean });
+const SPINES = {
+  town_willowbrook: S(7, 34, P.green, 'dot'), town_mossbarrow: S(8, 38, P.orange, 'bars'), town_saltmere: S(7, 41, P.blue, 'wave'), town_ironpeak: S(8, 36, P.slate, 'box'), town_gloomfen: S(8, 35, P.teal, 'bars'), town_emberfall: S(8, 39, P.red, 'box'), town_skyreach: S(6, 45, P.purple, 'dot'), town_hollow: S(8, 40, P.gold, 'crown'),
+  kin_goblins: S(7, 33, P.green, 'eyes'), kin_small: S(6, 28, P.brown, 'dot'), kin_plants: S(7, 37, P.emerald, 'wave'), kin_water: S(6, 34, P.pink, 'bars'), kin_robbers: S(7, 38, P.red, 'rip'), kin_cold: S(7, 36, P.wool, 'eyes'), kin_dead: S(6, 40, P.linen, 'eyes'), kin_stone: S(6, 32, P.stone, 'box'), kin_dragons: S(7, 42, P.ruby, 'claw'),
+  mat_metal: S(9, 36, P.iron, 'box'), mat_wood: S(9, 39, P.oak, 'bars'), mat_cloth: S(9, 33, P.wool, 'stitch'), mat_gems: S(7, 38, P.sapphire, 'gem'), mat_seeds: S(7, 30, P.sand, 'dot'), memoir: S(11, 42, P.leather, 'eyes') };
+const MARK = { dot: (g, x, y, w, h, p) => { g.ell(x + w / 2, y + h * .3, 1.8, 1.8, P.gold.l); g.line([[x + 1, y + h - 6], [x + w - 2, y + h - 6]], P.gold.m); }, bars: (g, x, y, w, h) => { for (const v of [5, 8, h - 8]) g.line([[x + 1, y + v], [x + w - 2, y + v]], P.linen.l); }, wave: (g, x, y, w, h, p) => { for (const v of [8, 14, 20]) g.line([[x + 1, y + v], [x + w / 2 - 1, y + v - 2], [x + w - 2, y + v]], p.h); }, box: (g, x, y, w, h) => { g.poly([[x + 2, y + 7], [x + w - 1, y + 7], [x + w - 1, y + 16], [x + 2, y + 16]], P.linen.l); g.line([[x + 3, y + 11], [x + w - 3, y + 11]], P.brown.d); }, crown: (g, x, y, w) => { const m = x + w / 2; g.poly([[x + 1, y + 13], [x + 1, y + 7], [m - 1, y + 10], [m, y + 5], [m + 1, y + 10], [x + w - 1, y + 7], [x + w - 1, y + 13]], '#7a5a1c'); g.line([[x + 1, y + 16], [x + w - 2, y + 16]], '#7a5a1c'); }, eyes: (g, x, y, w, h, p) => { g.px(x + 2, y + 9, P.yellow.h).px(x + w - 3, y + 9, P.yellow.h); g.line([[x + 1, y + h - 7], [x + w - 2, y + h - 7]], p.x); }, rip: (g, x, y, w, h, p) => { g.line([[x + 1, y + 9], [x + 3, y + 12], [x + 2, y + 15], [x + 5, y + 20]], p.x); g.line([[x + 2, y + 9], [x + 4, y + 12], [x + 3, y + 15]], P.linen.l); }, claw: (g, x, y) => { for (const v of [0, 5, 10]) g.line([[x + 1, y + 8 + v], [x + 5, y + 10 + v]], P.gold.l); }, stitch: (g, x, y, w, h) => { for (let v = 5; v < h - 5; v += 5) g.line([[x + w / 2, y + v], [x + w / 2, y + v + 2]], P.orange.m); }, gem: (g, x, y, w, h, p) => { g.poly([[x + 2, y + 6], [x + w - 2, y + 6], [x + w - 1, y + 9], [x + w / 2 + .5, y + 14], [x + w / 2 - .5, y + 14], [x + 1, y + 9]], P.white.h); g.line([[x + 1, y + 9], [x + w - 2, y + 9]], p.l); g.line([[x + 1, y + h - 7], [x + w - 2, y + h - 7]], p.h); }};
+const spine = (g, x, base, s) => { const { w, h, p } = s, y = base - h; on2(g, o => { o.poly([[x, y], [x + w, y], [x + w, base], [x, base]], p.m); o.poly([[x, y], [x + 2, y], [x + 2, base], [x, base]], p.l); o.poly([[x + w - 2, y], [x + w, y], [x + w, base], [x + w - 2, base]], p.d); MARK[s.mark](o, x, y, w, h, p); }, p.x); return x + w + 1; };
+const on2 = (g, draw, dark) => { const o = new G(g.w, g.h); draw(o); o.outline(dark); g.lay(o); };
+const OX = 0, OY = 200, cache = new Map();
+H.BOOKCASE = ids => { const key = ids.join('+'); let g = cache.get(key); if (g) return g; g = new G(100, 232); const rows = [[], [], [], []]; for (const id of ids) if (SPINES[id]) rows[id.startsWith('town_') ? 0 : id.startsWith('kin_') ? 1 : id === 'memoir' ? 3 : 2].push(id);
+  const old = [[P.leather, 9, 38], [P.blue, 6, 29], [P.teal, 8, 32]], old2 = [[P.orange, 7, 36], [P.slate, 7, 35], [P.blue, 6, 31]];
+  rows.forEach((list, r) => { if (!list.length) return; const base = ROW[r] - OY, top = TOP[r] - OY; if (r < 3) g.poly([[X0 - 1, top], [X1, top], [X1, base], [X0 - 1, base]], '#33231b');
+    let x = X0; if (r === 3) {  spine(g, 67, base, Object.assign({}, SPINES.memoir, { w: 8 })); return; }
+    for (const id of list) x = spine(g, x, base, SPINES[id]); for (const [p, w, h] of r === 1 ? old2 : old) if (x + w + 1 <= X1) { x = spine(g, x, base, S(w, h, p, 'bars')); } });
+  cache.set(key, g); return g; };
+H.BOOKCASE.at = [OX, 60]; H.BOOKCASE.spines = SPINES;
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE, C = H && H.CURIO, K = H && H.BOOK; if (!C || !K) return;
+const { P, pal } = H, { on, rod, ln } = C, { book, corner, title, it, q, PG } = K, at = (L, u, v) => L([[u, v]])[0], INK = '#1c1512';
+
+it('kin_goblins', g => { const S = P.green; on(g, o => { o.poly(q(17, 20, 6, 10, 5, 5, 16, 9), S.m); o.poly(q(45, 20, 58, 9, 59, 4, 47, 9), S.d); o.poly(q(6, 7, 15, 11, 17, 16, 9, 10), P.pink.d); o.poly(q(14, 24, 14, 10, 20, 4, 31, 2, 43, 5, 48, 12, 47, 24), S.m); o.poly(q(14, 20, 14, 10, 20, 4, 31, 2, 26, 7, 19, 12), S.l); o.poly(q(38, 5, 43, 5, 48, 12, 47, 24, 42, 22, 43, 11), S.d); });
+  for (const [x, c] of [[23, 0], [38, 1]]) { on(g, o => o.ell(x, 15, 4.2, c ? 3.4 : 4.4, P.yellow.l)); g.ell(x + 1, 16, 1.6, 2, INK); } g.line(q(18, 9, 27, 11), S.x); g.line(q(34, 11, 42, 8), S.x); g.line(q(29, 3, 28, 0, 31, -2), S.d);
+  const L = book(g, { p: P.brown, w: 40, h: 36, deg: 2, x: 29, y: 40 }), M = P.green; on(g, o => { for (const [a, b, c, d] of [[-1, -1, -4, -9], [2, -2, 1, -12], [5, -2, 6, -11], [8, 0, 11, -7]]) o.poly(L([[a, b], [c, d], [c + 3, d], [a + 4, b + 2]]), M.m); o.poly(L(q(-2, -2, 8, -3, 11, 2, 9, 9, 1, 10, -3, 4)), M.m); o.poly(L(q(-2, -2, 4, -3, 0, 4, -2, 5)), M.l); o.poly(L(q(9, 5, 14, 2, 15, 5, 9, 9)), M.m); }, false);
+  for (const y of [20, 21]) for (const [x, w] of [[11, 6], [44, 6]]) on(g, o => { o.poly([[x, y - 1], [x + w, y - 1], [x + w, y + 5], [x, y + 5]], S.m); o.line([[x, y - 1], [x + w - 1, y - 1]], S.l); }); title(g, L, -9, 14, P.sand.l, [7, 5, 6]); });
+
+it('kin_small', g => { on(g, o => { o.line(q(40, 47, 48, 52, 55, 51, 58, 45, 56, 40), P.pink.m); o.line(q(40, 48, 48, 53, 55, 52, 59, 45, 57, 40), P.pink.d); });
+  const L = book(g, { p: P.sand, spine: P.brown, w: 38, h: 46, deg: -6, x: 27, y: 30 }), S = P.sand; for (const [u, v] of [[-7, -17], [13, 15], [-8, 9]]) g.ell(...at(L, u, v), 3, 2.4, S.d, [S.m]);
+  on(g, o => { const F = P.fur; o.poly(L(q(-7, 7, -5, 1, 1, -3, 9, -2, 13, 3, 13, 7)), F.m); o.poly(L(q(-7, 7, -5, 1, 1, -3, 5, -3, -1, 1, -4, 7)), F.l); o.ell(...at(L, -1, -4), 2.6, 2.6, F.m); o.ell(...at(L, -1, -4), 1.4, 1.4, P.pink.l); }); g.px(...at(L, -4, 2), INK); g.px(...at(L, -8, 5), P.pink.d); g.line(L(q(13, 6, 16, 3, 16, -1)), P.pink.m); g.line(L(q(-6, 5, -10, 3)), P.fur.d); g.line(L(q(-6, 6, -10, 7)), P.fur.d); title(g, L, -7, -11, P.brown.d, [5, 9]); title(g, L, -6, 12, P.brown.m, [4, 4, 5]);
+   g.poly(L(q(6, -25, 32, -25, 32, -8, 26, -6, 25, -10, 20, -10, 19, -12, 15, -12, 14, -15, 11, -15, 10, -19, 6, -20)), '#010203'); g.d.forEach((v, i) => { if (v === '#010203') g.d[i] = null; });
+  g.dots(q(49, 12, 52, 9, 47, 7, 55, 14), P.sand.m); });
+
+it('kin_plants', g => { on(g, o => { o.poly(q(40, 12, 48, 5, 57, 4, 54, 12, 45, 17), P.emerald.m); o.poly(q(40, 12, 48, 5, 57, 4, 48, 9), P.emerald.l); }); const L = book(g, { p: P.emerald, spine: P.soil, w: 36, h: 48, deg: -3, x: 26, y: 32 }), M = P.emerald; on(g, o => o.line(L(q(-10, 22, -3, 14, 5, 15, 9, 5, 4, -4, 7, -13, 17, -18, 24, -16)), P.green.l)); g.line(L(q(-10, 23, -3, 15, 5, 16, 10, 5, 5, -4)), P.green.d);
+  for (const [u, v, a] of [[-4, 12, -1], [6, 9, 1], [4, -6, -1], [11, -17, 1]]) on(g, o => { o.poly(L([[u, v], [u + 5 * a, v - 6], [u + 9 * a, v - 4], [u + 7 * a, v + 1]]), P.green.m); o.line(L([[u, v], [u + 7 * a, v - 3]]), P.green.h); });
+  on(g, o => { const R = P.red; o.poly(q(37, 31, 40, 21, 50, 17, 60, 22, 61, 30), R.m); o.poly(q(37, 31, 40, 21, 50, 17, 48, 22, 42, 30), R.l); o.poly(q(36, 36, 61, 35, 58, 45, 47, 49, 38, 44), R.m); o.poly(q(47, 49, 58, 45, 61, 35, 55, 37, 53, 43), R.d); }); g.poly(q(38, 31, 61, 30, 61, 36, 37, 36), P.pink.d); for (const x of [39, 44, 49, 54, 58]) { g.poly([[x, 30], [x + 3, 30], [x + 1, 34]], P.white.h); g.poly([[x + 1, 37], [x + 4, 37], [x + 3, 33]], P.white.l); } g.dots(q(45, 24, 52, 22, 56, 27, 47, 42, 52, 41), P.yellow.l); title(g, L, -9, -18, M.h, [6, 4]); });
+
+it('kin_water', g => { const L = book(g, { p: P.pink, spine: P.ruby, w: 38, h: 46, deg: 5, x: 28, y: 31, page: { l: '#ead9c2', m: '#cdb79b', d: '#9c8068' } }), M = P.pink; g.poly(L(q(5, 23, 9, 13, 16, 10, 18, 23)), M.d, [M.m]);
+  on(g, o => { const S = P.sand; o.poly(L(q(-9, -15, -6, -18, 9, -10, 12, -7, 9, -4, -6, -12)), S.l); o.poly(L(q(-1, -14, 4, -11, 2, -8, -3, -11)), S.m); }); g.dots([at(L, 0, -11), at(L, 2, -10), at(L, -1, -12)], S0());
+  const E = pal('#a8a860', '#7d8048', '#5a5f3a', '#3d432f', '#20241c'), path = q(19, 46, 25, 53, 34, 52, 38, 44, 35, 36, 39, 28, 48, 26, 55, 31, 55, 38); rod(g, E, path, 5.4, 3); ln(g, path.map(([x, y]) => [x + .5, y]), P.orange.m, [E.m, E.d, E.l]); for (const [x, y] of q(23, 51, 31, 53, 37, 47, 36, 38, 38, 30, 46, 26, 53, 29)) g.dots([[x - 2, y - 1], [x + 2, y + 1]], E.x, [E.m, E.d, E.l]); on(g, o => { o.ell(18, 45, 4, 3.4, E.l); o.ell(17.4, 44.4, 2.2, 1.8, P.ruby.m); }); title(g, L, -8, 18, M.x, [4, 6, 3]); });
+function S0() { return P.brown.m; }
+
+it('kin_robbers', g => { const L = book(g, { p: P.red, spine: P.black, w: 40, h: 44, deg: -4, x: 27, y: 38 }), R = P.red; corner(g, L, P.bronze, 6); on(g, o => { o.poly(L(q(-9, -9, 15, -11, 16, 13, -8, 15)), P.paper.m); o.poly(L(q(-9, -9, 15, -11, 15, -8, -6, -6, -5, 14, -8, 15)), P.paper.l); }); g.poly(L(q(-2, 10, -1, 3, 3, 0, 9, 0, 12, 4, 12, 10)), P.brown.d); on(g, o => { o.ell(...at(L, 5, -1), 5, 5, P.skin.m); o.poly(L(q(-2, -3, 1, -7, 9, -7, 12, -3)), P.black.m); o.poly(L(q(-1, 1, 11, 1, 9, 6, 5, 8, 1, 6)), P.blue.d); }); g.line(L(q(1, -1, 3, -1)), INK); g.line(L(q(7, -1, 9, -1)), INK); title(g, L, -5, 12, P.red.m, [9, 8]);
+  on(g, o => { const S = P.steel; o.poly(q(33, 32, 36, 14, 41, 15, 37, 33), S.m); o.poly(q(33, 32, 36, 14, 38, 14, 36, 32), S.h); }); on(g, o => { o.poly(q(30, 11, 46, 14, 46, 17, 30, 14), P.gold.m); o.line(q(30, 11, 45, 14), P.gold.l); }); on(g, o => { o.poly(q(36, 12, 39, 0, 44, 1, 41, 13), P.leather.d); o.line(q(37, 11, 40, 1), P.leather.l); o.ell(41.5, 1, 3, 2.4, P.gold.m); }); });
+
+it('kin_cold', g => { const L = book(g, { p: P.wool, spine: P.blue, w: 42, h: 46, deg: 2, x: 28, y: 32, th: 7 }), W = P.wool; for (const [u, v, s] of [[-20, -23, 0], [-13, -24, 1], [-5, -23, 0], [3, -25, 1], [10, -23, 0], [16, -24, 1]]) on(g, o => { const [x, y] = at(L, u, v); o.poly([[x, y + 5], [x + 1, y - 2 - s], [x + 5, y + 1], [x + 7, y - 1], [x + 8, y + 6]], s ? W.l : W.h); });
+  for (const [u, v] of [[-11, -10], [-3, -15], [12, -12], [15, 0], [-10, 6], [2, 13], [13, 14], [-6, 18], [8, -18], [16, 9]]) { const [x, y] = at(L, u, v); g.line([[x, y], [x + 2, y + 3], [x + 5, y + 4]], W.d); g.line([[x + 1, y - 1], [x + 3, y + 2]], W.h); }
+  for (const [u, r] of [[-3, 5], [10, 4.4]]) { on(g, o => o.ell(...at(L, u, -4), r, r, P.white.h)); g.ell(...at(L, u + 1, -3), 2, 2.2, P.blue.d); g.px(...at(L, u, -5), P.white.h); } on(g, o => o.poly(L(q(-5, 5, 13, 5, 11, 11, 6, 13, -2, 12)), P.dark.d)); for (const u of [-3, 8]) g.poly(L([[u, 5], [u + 4, 5], [u + 2, 9]]), P.white.h);
+  on(g, o => { const T = P.purple; o.poly(q(48, 53, 53, 48, 60, 50, 62, 56, 57, 62, 50, 60), P.white.l); o.poly(q(48, 52, 53, 48, 60, 50, 60, 53, 50, 54), T.l); o.line(q(54, 48, 55, 43), P.green.m); }); });
+
+it('kin_dead', g => { on(g, o => { o.poly(q(9, 54, 18, 52, 54, 50, 60, 55, 57, 61, 14, 63), P.black.m); o.poly(q(9, 54, 18, 52, 54, 50, 56, 52, 20, 55), P.black.l); o.poly(q(14, 58, 57, 56, 57, 59, 15, 61), PG.m); }); const S = P.linen;
+  on(g, o => { o.poly(q(13, 56, 14, 30, 17, 14, 25, 5, 35, 4, 44, 9, 49, 21, 51, 38, 55, 53, 49, 50, 45, 56, 39, 51, 33, 57, 27, 52, 20, 58), S.l); o.poly(q(44, 9, 49, 21, 51, 38, 55, 53, 49, 50, 45, 56, 43, 40, 43, 24, 40, 12), S.m); o.poly(q(17, 14, 25, 5, 35, 4, 27, 10, 21, 20, 18, 40, 13, 56, 14, 30), S.h); o.poly(q(33, 57, 30, 40, 31, 30, 34, 42, 39, 51), S.m); });
+  for (const [x, y, r] of [[27, 21, 4], [38, 22, 3.4]]) g.ell(x, y, r, r + 1.4, S.x); g.ell(33, 32, 2.4, 3.6, S.d); g.poly(q(20, 38, 26, 38, 26, 44, 20, 44), P.blue.l); g.line(q(19, 37, 27, 37, 27, 45, 19, 45, 19, 37), S.d); g.line(q(19, 41, 27, 41), P.brown.l); on(g, o => { o.poly(q(47, 30, 56, 25, 60, 28, 58, 34, 51, 38), S.l); o.poly(q(56, 25, 60, 28, 58, 34, 55, 32), S.m); }); });
+
+it('kin_stone', g => { const S = P.stone; for (const [x, y] of [[13, 57], [40, 58]]) on(g, o => { o.poly([[x, y - 5], [x + 11, y - 5], [x + 13, y + 3], [x - 2, y + 3]], S.m); o.poly([[x, y - 5], [x + 5, y - 5], [x + 3, y + 3], [x - 2, y + 3]], S.l); });
+  on(g, o => { o.poly(q(7, 12, 14, 5, 47, 4, 57, 11, 59, 45, 52, 54, 12, 55, 6, 47), S.m); o.poly(q(7, 12, 14, 5, 47, 4, 40, 9, 18, 11, 13, 20, 12, 40, 6, 47), S.l); o.poly(q(50, 12, 57, 11, 59, 45, 52, 54, 48, 47), S.d); o.poly(q(6, 47, 12, 42, 48, 47, 52, 54, 12, 55), S.d); }); g.line(q(15, 8, 17, 26, 14, 43, 16, 53), S.x); for (const y of [15, 24, 33]) g.line([[52, y], [56, y + 1]], S.x); g.poly(q(23, 20, 31, 18, 32, 25, 25, 27), S.x); g.poly(q(38, 19, 45, 21, 43, 27, 37, 25), S.x); g.ell(28, 23, 1.6, 1.6, P.yellow.h); g.ell(41, 23.5, 1.6, 1.6, P.yellow.h); g.line(q(22, 17, 32, 14), S.h); g.line(q(37, 15, 46, 18), S.h);
+  g.line(q(24, 36, 30, 34, 34, 37, 40, 35, 46, 38), S.x); g.line(q(33, 4, 35, 10, 32, 14), S.x); g.line(q(48, 47, 44, 43, 45, 40), S.x); on(g, o => { const M = P.green; o.poly(q(6, 13, 13, 5, 25, 4, 23, 9, 17, 9, 15, 15, 10, 14, 8, 19), M.m); o.poly(q(7, 11, 13, 5, 24, 4, 14, 8), M.l); }); on(g, o => { o.line(q(20, 4, 21, -1), P.green.l); o.ell(21, -2, 2.4, 2, P.yellow.l); }); });
+
+it('kin_dragons', g => { const L = book(g, { p: P.ruby, spine: P.dark, w: 38, h: 48, deg: -5, x: 27, y: 29 }), R = P.ruby; corner(g, L, P.gold, 6); on(g, o => { o.poly(L(q(-9, -18, 15, -18, 15, 9, -9, 9)), P.orange.h); o.poly(L(q(-9, -4, 15, -8, 15, 9, -9, 9)), P.orange.l); }); g.ell(...at(L, 10, -5), 4, 4, P.yellow.h); g.poly(L(q(-9, 9, -9, 1, -4, -4, 1, 2, 6, -2, 11, 3, 15, 0, 15, 9)), P.purple.m); g.poly(L(q(-9, 9, -9, 5, -2, 3, 6, 7, 15, 4, 15, 9)), P.purple.d); g.line(L(q(-5, -13, -2, -11, 0, -13, 2, -10, 5, -13)), P.ruby.d); g.line(L(q(-4, -12, -2, -10, 2, -9, 4, -12)), P.ruby.d); g.px(...at(L, 6, -11), P.ruby.d); title(g, L, -8, 15, P.gold.l, [7, 4, 8]); title(g, L, -8, 18, P.gold.m, [4, 5]);
+  on(g, o => { const B = P.bronze; o.poly(q(23, 57, 26, 52, 43, 55, 42, 61), B.m); o.poly(q(23, 57, 26, 52, 43, 55, 43, 57), B.l); }); on(g, o => { const B = P.gold; o.poly(q(42, 54, 58, 55, 59, 63, 42, 62), B.m); o.poly(q(42, 54, 58, 55, 58, 57, 42, 56), B.l); o.poly(q(56, 55, 60, 55, 61, 63, 57, 63), B.d); }); });
+
+it('mat_metal', g => { const L = book(g, { p: P.iron, spine: P.black, w: 38, h: 46, deg: 3, x: 27, y: 33, th: 7 }), I = P.iron; for (const [u, v] of [[-9, -20], [15, -20], [-9, 19], [15, 19], [15, 0]]) { on(g, o => o.ell(...at(L, u, v), 1.8, 1.8, I.l)); }
+  on(g, o => { const S = P.steel; o.poly(q(33, 40, 36, 14, 40, 9, 43, 14, 42, 38), S.m); o.poly(q(33, 40, 36, 14, 40, 9, 39, 38), S.h); }); on(g, o => { const V = P.lava; o.poly(q(29, 41, 33, 35, 42, 34, 47, 40, 46, 48, 42, 50, 41, 57, 38, 59, 36, 52, 32, 52, 31, 57, 28, 56, 29, 48, 25, 46), V.m); o.poly(q(29, 41, 33, 35, 42, 34, 38, 39, 33, 45, 27, 46), V.h); o.poly(q(46, 48, 42, 50, 41, 57, 39, 56, 41, 47, 45, 41), V.d); }); g.poly(q(35, 34, 41, 34, 41, 31, 35, 32), P.orange.l, [P.steel.m, P.steel.h]); title(g, L, -8, -14, I.h, [6, 5]); title(g, L, -8, -10, I.h, [9]); });
+
+it('mat_wood', g => { const O = P.oak, W = P.willow; on(g, o => { o.poly(q(15, 12, 55, 9, 58, 56, 18, 60), P.maple.d); }); on(g, o => { o.poly(q(49, 9, 54, 11, 57, 55, 52, 56), PG.m); o.poly(q(12, 55, 50, 54, 55, 57, 17, 59), PG.d); o.line(q(51, 11, 54, 55), PG.d); });
+  for (const [a, b, p, k] of [[8, 21, O, 0], [21, 36, W, 1], [36, 50, P.maple, 2]]) on(g, o => { const s = (a - 8) * -.07, y0 = 8 + s, y1 = 57 + s; o.poly([[a, y0 - k], [b, y0 - 1], [b + 1, y1 - 2 + k], [a + 1, y1]], p.m); o.poly([[a, y0 - k], [a + 3, y0 - k], [a + 4, y1], [a + 1, y1]], p.l); o.line([[a + 7, y0 + 4], [a + 6, y0 + 18], [a + 8, y0 + 28], [a + 7, y1 - 6]], p.d); o.line([[a + 10, y0 + 10], [a + 11, y0 + 24]], p.d); if (k === 1) { o.ell(a + 8, 36, 3, 4, p.d); o.ell(a + 8, 36, 1.4, 2, p.x); } });
+  for (const y of [15, 48]) { on(g, o => { o.poly([[6, y + 1], [52, y - 2], [52, y + 3], [6, y + 6]], P.wood.m); o.line([[6, y + 1], [51, y - 2]], P.wood.h); }); for (const x of [12, 28, 45]) g.ell(x, y + 2.5 - x * .06, 1.3, 1.3, P.iron.h); } g.line(q(45, 13, 47, 9), P.iron.l); g.ell(47, 8, 1.6, 1.2, P.iron.h); });
+
+it('mat_cloth', g => { const L = book(g, { p: P.orange, spine: P.teal, w: 40, h: 44, deg: -5, x: 28, y: 32, th: 8 }), T = P.orange; for (let v = -19; v < 20; v += 5) g.line(L([[20, v], [15, v], [15, v + 5]]), P.linen.l); for (let u = -10; u < 14; u += 5) { g.line(L([[u, -22], [u, -18], [u + 5, -18]]), P.linen.l); g.line(L([[u, 21], [u, 17], [u + 5, 17]]), P.linen.l); }
+  on(g, o => { const W = P.wool; o.ell(...at(L, 0, 2), 7, 5, W.l); o.ell(...at(L, 6, 0), 5, 5, W.l); o.ell(...at(L, -5, -1), 4, 4, W.h); o.ell(...at(L, 1, -4), 5, 3.6, W.h); o.ell(...at(L, 5, 4), 4, 2.6, W.m); }); on(g, o => { o.poly(L(q(-12, -4, -7, -6, -5, -1, -9, 3, -12, 1)), P.dark.m); }); g.px(...at(L, -9, -2), P.white.h); for (const u of [-3, 1, 6]) g.line(L([[u, 7], [u, 11]]), P.dark.m);
+  on(g, o => { const [x, y] = at(L, 21, 1); o.poly([[x - 9, y - 3], [x + 9, y - 3], [x + 9, y + 4], [x - 9, y + 4]], P.teal.m); o.line([[x - 9, y - 3], [x + 8, y - 3]], P.teal.l); }); on(g, o => { const [x, y] = at(L, 16, 1); o.ell(x, y, 4.4, 4.4, P.red.m); o.ell(x - .8, y - .8, 3, 3, P.red.l); }); { const [x, y] = at(L, 16, 1); g.dots([[x - 1, y - 1], [x + 1, y - 1], [x - 1, y + 1], [x + 1, y + 1]], P.red.x); } });
+
+it('mat_gems', g => { const L = book(g, { p: P.voidsteel, spine: P.silver, w: 36, h: 48, deg: 4, x: 26, y: 31 }), V = P.voidsteel; g.poly(L(q(5, 12, 9, 10, 12, 13, 9, 16)), V.x); g.line(L(q(5, 12, 9, 10)), V.d); title(g, L, -7, 18, P.silver.l, [6, 8]);
+  on(g, o => { const E = P.sapphire; o.poly(L(q(-9, -7, -4, -15, 3, -16, 1, -8, 3, -2, -1, 7, -8, 1)), E.m); o.poly(L(q(-9, -7, -4, -15, 3, -16, 1, -8, -4, -6)), E.l); o.poly(L(q(-4, -6, 1, -8, 3, -2, -1, 7)), E.d); o.line(L(q(-7, -7, -4, -12)), E.h); }); on(g, o => { const E = P.sapphire; o.poly(L(q(7, -15, 13, -13, 16, -5, 12, 4, 4, 9, 8, -1, 5, -7)), E.m); o.poly(L(q(7, -15, 13, -13, 16, -5, 10, -6, 5, -7)), E.l); o.poly(L(q(10, -6, 16, -5, 12, 4, 6, 8)), E.d); });
+  on(g, o => { const S = P.steel; o.poly(q(38, 24, 42, 21, 53, 36, 49, 39), S.m); o.line(q(39, 24, 50, 38), S.h); }); on(g, o => { o.poly(q(48, 39, 54, 34, 62, 47, 57, 52), P.red.m); o.poly(q(48, 39, 51, 37, 60, 49, 57, 52), P.red.l); }); });
+
+it('mat_seeds', g => { on(g, o => { o.line(q(35, 18, 34, 10, 37, 3), P.green.l); o.poly(q(37, 6, 44, 0, 51, 1, 47, 7, 39, 8), P.green.m); o.poly(q(37, 6, 44, 0, 50, 1, 42, 4), P.green.h); o.poly(q(35, 9, 27, 3, 21, 5, 25, 10, 33, 11), P.green.m); o.poly(q(35, 9, 27, 3, 22, 5, 29, 7), P.green.l); });
+  const L = book(g, { p: P.sand, spine: P.green, w: 36, h: 42, deg: -4, x: 27, y: 37, page: { l: '#c9a87a', m: '#a5794d', d: '#7d5638' } }), S = P.sand; g.poly(L(q(-11, -21, 18, -21, 18, -14, 4, -10, -11, -14)), S.l); g.line(L(q(-10, -14, 4, -10, 18, -14)), S.d); on(g, o => { const O = P.orange; o.poly(L(q(-6, 3, -3, -4, 4, -6, 11, -4, 14, 3, 11, 10, 4, 12, -3, 10)), O.m); o.poly(L(q(-6, 3, -3, -4, 4, -6, 0, 3, 0, 11, -3, 10)), O.l); o.poly(L(q(9, -4, 11, -4, 14, 3, 11, 10, 8, 11, 11, 3)), O.d); }); g.line(L(q(4, -5, 4, 11)), P.orange.d); on(g, o => o.poly(L(q(3, -6, 3, -10, 6, -11, 6, -6)), P.green.d)); title(g, L, -7, 16, P.green.d, [6, 4, 5]);
+  for (const [x, y] of [[49, 57], [55, 53], [57, 60], [51, 62]]) on(g, o => { o.ell(x, y, 2.2, 1.6, P.white.l); o.px(x - 1, y - 1, P.white.h); }); });
+
+it('memoir', g => { const p = P.leather; on(g, o => { o.poly(q(3, 24, 32, 30, 61, 23, 62, 52, 32, 60, 2, 53), p.m); o.poly(q(2, 50, 32, 57, 62, 49, 62, 52, 32, 60, 2, 53), p.d); }); on(g, o => { o.poly(q(5, 20, 15, 17, 26, 19, 32, 24, 32, 55, 24, 50, 14, 49, 4, 51), P.paper.l); o.poly(q(26, 19, 32, 24, 32, 55, 28, 52), P.paper.m); }); on(g, o => { o.poly(q(32, 24, 38, 18, 50, 16, 59, 19, 60, 50, 50, 48, 39, 50, 32, 55), P.paper.h); o.poly(q(32, 24, 36, 20, 36, 52, 32, 55), P.paper.m); });
+  for (const [y, a, b] of [[24, 9, 25], [27, 9, 28], [30, 9, 22], [40, 8, 27], [43, 8, 24]]) g.line([[a, y], [(a + b) / 2, y - 1], [b, y + 1]], P.brown.d, [P.paper.l]); g.line(q(10, 36, 13, 33, 18, 34, 22, 31, 22, 35, 18, 37, 13, 37, 10, 36), P.brown.d); g.px(20, 33, P.brown.d); g.line(q(15, 37, 15, 39), P.brown.d); for (const [y, a, b] of [[23, 40, 56], [26, 39, 53], [29, 39, 55]]) g.line([[a, y], [b, y - 1]], P.brown.d, [P.paper.h]); g.line(q(39, 32, 45, 32), P.brown.d); for (let a = .4; a < 5.9; a += .1) g.px(Math.round(50 + Math.cos(a) * 6), Math.round(41 + Math.sin(a) * 4.6), P.sand.m);
+  on(g, o => { const F = P.white; o.line(q(44, 33, 52, 20, 58, 5), F.m); o.poly(q(48, 26, 49, 14, 55, 4, 61, 1, 61, 9, 57, 18, 51, 25), F.l); o.poly(q(54, 20, 59, 9, 61, 1, 61, 9, 57, 18, 51, 25), F.m); o.line(q(50, 25, 59, 5), F.d); }); g.line(q(45, 32, 47, 29), P.black.m); on(g, o => { o.poly(q(29, 53, 34, 53, 34, 63, 31, 60, 28, 63), P.red.m); }); });
+})();
+
+</script>
+<script>
+(() => {
 const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H) return;
 const { G, P, rim, pal, has } = H;
 const q = (...a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
@@ -56156,7 +56320,8 @@ const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== 'quests') { reveal = null; U
   function moreNews(sum) {
     const finds = (Q.awayFinds || []).splice(0).filter(id => D.DISCOVERIES && D.DISCOVERIES[id]), done = sum.research || Q.awayDone || [], out = [];
     if (finds.length) out.push(news('star', 'Discovered:', finds.map(id => `<button class="linkish" data-do="returnpick" data-a="discovery" data-b="${esc(id)}">${esc(D.DISCOVERIES[id].name)}</button>`).join(' '), '#8fc7ff'));
-    if (done.length) out.push(news('rune', 'Research finished:', done.map(esc).join(', '), '#b9a2e0'));
+    const count = {}; for (const n of done) count[n] = (count[n] || 0) + 1;
+    if (done.length) out.push(news('rune', 'Research finished:', Object.entries(count).map(([n, k]) => esc(n) + (k > 1 ? ` ×${k}` : '')).join(', '), '#b9a2e0'));
     const beasts = Object.entries(sum.beasts || {}).filter(([, b]) => b.xp >= 1).map(([id, b]) => `${esc(D.PET[id]?.name || id)} +${fmt(b.xp)} bond XP${b.to > b.from ? `, bond ${b.from} to ${b.to}` : ''}`);
     const events = (sum.beastEvents || []).filter(e => ['evolution', 'milestone'].includes(e.kind)).map(e => esc(e.text));
     if (beasts.length || events.length) out.push(news('paw', 'Your beasts:', [beasts.join(', '), ...events].filter(Boolean).join('. ') + (events.length ? '' : '.'), '#9cc48a'));
@@ -57573,7 +57738,6 @@ const LINES = {
   smithing:     [['Hot forge', { speed: .01 }], ['Thrifty hammer', { dbl: .01 }], ['Masterwork', { fl: .005 }]],
   crafting:     [['Nimble needle', { speed: .01 }], ['Spare scraps', { dbl: .01 }], ['Inspiration', { fl: .005 }]],
   magic:        [['Arcane focus', { xp: .01 }]],
-  research:     [['Quick study', { rate: .02 }], ['Broad learning', { xpAll: .005 }]],
   melee:        [['Weapon drill', { xp: .01 }]],
   defence:      [['Guard drill', { xp: .01 }]],
   ranged:       [['Eagle eye', { xp: .01 }]],
@@ -57581,12 +57745,11 @@ const LINES = {
   hunting:      [['Tracker', { study: .05 }], ['Keen hunter', { xp: .02 }], ['Field dressing', { coin: .003 }]],
   exploration:  [['Wayfinder', { find: .03 }], ['Curious mind', { xpAll: .003 }], ['Fortune’s road', { coin: .003 }]],
   herbalism:    [['Steady pour', { brew: .03 }], ['Herb lore', { grow: .01 }], ['Apothecary', { xp: .02 }]],
-  enchanting:   [['Runic edge', { dmg: .002 }], ['Warding', { dr: .002 }]],
-  carpentry:    [['True grain', { dbl: .01 }], ['Sharp plane', { speed: .01 }], ['Joiner’s luck', { fl: .005 }]],
   athletics:    [['Light feet', { speed: .01 }], ['Deep lungs', { xp: .01 }]],
   sailing:      [['Fair winds', { speed: .01 }], ['Salvager', { coin: .005 }], ['Sea legs', { fl: .005 }]],
   beastmastery: [['Gentle hands', { xp: .02 }], ['Herd sense', { animal: .01 }], ['Kindred', D.FIELD_TRAPS?{ xp: .01 }:{ fl: .005 }]]
 };
+D.STEADY = { research: { rate: .22, xpAll: .04 }, enchanting: { dmg: .02, dr: .012 }, carpentry: { dbl: .07, speed: .04, fl: .02 } };
 D.FLOURISH = { fishing: 'Big one!', woodcutting: 'Clean fell!', mining: 'Rich vein!', thieving: 'Clean lift!', cooking: 'Perfect dish!', smithing: 'Masterwork!', crafting: 'Inspired!', magic: 'Surge!', carpentry: 'True grain!', sailing: 'Fair wind!', beastmastery: 'Breakthrough!' };
 D.FLOURISH_BASE = .02;
 const DBL_NOUN = { fishing: 'a double catch', woodcutting: 'double logs', mining: 'double ore', farming: 'a double harvest', thieving: 'double coins', hunting: 'double drops', cooking: 'double dishes', smithing: 'double pieces', crafting: 'double pieces', carpentry: 'double pieces', herbalism: 'a double brew', sailing: 'double loot', exploration: 'double finds' };
@@ -57602,7 +57765,7 @@ const unl = (sk, l, name) => { const lv = D.UNL[sk] = D.UNL[sk] || {}; (lv[l] = 
 (D.SCHOLAR_TIER || []).forEach((l, i) => { if (l > 1) unl('research', l, `Tier ${['', 'I', 'II', 'III', 'IV'][i]} studies`); });
 unl('research', 20, 'Second study slot');
 
-D.SKILL_PERKS = {};
+D.SKILL_PERKS = {}; for (const sk of Object.keys(D.STEADY)) D.SKILL_PERKS[sk] = [];
 const PERK_UNL = D.PERK_UNL = new Set();
 DQ.isPerkUnlock = (sk, lvl, name) => PERK_UNL.has(`${sk}:${lvl}:${name}`);
 const STYLES = ['melee', 'ranged', 'magic'], levelsOf = k => new Set(Object.keys(D.UNL[k] || {}).map(Number));
@@ -57626,6 +57789,7 @@ DQ.skillPerkFx = sk => {
   const L = DQ.skillUnlocked && !DQ.skillUnlocked(sk) ? 0 : DQ.lvl(sk), c = cache[sk];
   if (c && c.L === L) return c.fx;
   const fx = {}; (D.SKILL_PERKS[sk] || []).forEach(p => { if (L >= p.lvl) Object.entries(p.fx).forEach(([k, v]) => fx[k] = (fx[k] || 0) + v); });
+  if (D.STEADY[sk] && L > 1) for (const [k, v] of Object.entries(D.STEADY[sk])) fx[k] = v * Math.min(98, L - 1) / 98;
   cache[sk] = { L, fx }; return fx;
 };
 const own = (sk, k) => DQ.skillPerkFx(sk)[k] || 0;
@@ -57683,8 +57847,8 @@ UI.DO.perktrack = sk => {
   const milestones = D.NONCOMBAT_LADDERS?.[sk];
   const ladder = milestones ? '<h3>Skill milestones</h3><ol class="skill-depth-path">'+milestones.map(step =>
     '<li class="'+(step.bespoke?'skill-decision':'')+'"><small>Lv '+step.lvl+'</small><b>'+DQ.esc(step.name)+'</b><span>'+DQ.esc(step.text)+'</span></li>'
-  ).join('')+'</ol><h3>Level perks</h3>' : '';
-  DQ.modal({ title: `${s.name} perks`, wide: true, body: `${ladder}<p class="pk-now">${Object.keys(now).length ? `Your perks so far: ${DQ.esc(fxSay(now, sk).replace(/^You/, 'you'))}` : 'No perks yet.'}</p>${fl}<ol class="pk-list">${rows}</ol>` });
+  ).join('')+'</ol>' + (list.length ? '<h3>Level perks</h3>' : '') : '';
+  DQ.modal({ title: `${s.name} perks`, wide: true, body: `${ladder}<p class="pk-now">${Object.keys(now).length ? `Your perks so far: ${DQ.esc(fxSay(now, sk).replace(/^You/, 'you'))}` : 'No perks yet.'}</p>${fl}${list.length ? `<ol class="pk-list">${rows}</ol>` : `<p class="pk-flo">They grow a little with every level.</p>`}` });
 };
 if (UI && UI.skillHero) {
   const hero0 = UI.skillHero;
@@ -57812,7 +57976,7 @@ for(const town of D.TOWNS){let rank=0;for(const [id,p]of Object.entries(D.PROJEC
  const list=items.map(k=>D.ITEMS[k].name).join(', ');
  p.supplies=`Standing +10. Local supplies${standing>10?` at ${standing} standing`:''}: ${list}.`;
 }}
-Q.localSupplyReason=o=>!o||o.town!==S().town?'Visit this town first':!S().projects[o.project]?`${D.PROJECTS[o.project].name} first`:S().damaged?.[o.project]?'Repair this building first':Q.localStanding(o.town)<o.standing?`Local standing ${Q.localStanding(o.town)}/${o.standing}`:'';
+Q.localSupplyReason=o=>!o||o.town!==S().town&&!Q.supplyAnywhere(o.town)?'Visit this town first':!S().projects[o.project]?`${D.PROJECTS[o.project].name} first`:S().damaged?.[o.project]?'Repair this building first':Q.localStanding(o.town)<o.standing?`Local standing ${Q.localStanding(o.town)}/${o.standing}`:'';
 Q.localSupplyPrice=o=>Math.max(1,Math.ceil(o.price*(1-(Q.thiefLvl?Q.thiefLvl():0)*.0015)));
 Q.buyLocalSupply=(key,n=1)=>{
  const o=D.LOCAL_SUPPLIES.find(o=>o.id===key);if(!o||Q.localSupplyReason(o)||!Number.isSafeInteger(n)||n<1||n>10000)return false;
@@ -57827,12 +57991,14 @@ const tabs0=UI.shopTabs;UI.shopTabs=tab=>tabs0(tab).replace('</div>',`<button cl
 const shop0=UI.V.shop;
 UI.V.shop=()=>{
  if(UI.shopTab!=='local')return shop0();
- const offers=D.LOCAL_SUPPLIES.filter(o=>o.town===S().town),o=offers.find(o=>o.id===UI.localSupply)||offers[0];if(!o)return shop0();
+ const towns=[S().town,...D.TOWNS.map(t=>t.id).filter(t=>t!==S().town&&Q.supplyAnywhere(t))],asked=(D.LOCAL_SUPPLIES.find(o=>o.id===UI.localSupply)||{}).town,town=towns.includes(UI.localTown)?UI.localTown:towns.includes(asked)?asked:S().town;UI.localTown=town;
+ const offers=D.LOCAL_SUPPLIES.filter(o=>o.town===town),o=offers.find(o=>o.id===UI.localSupply)||offers[0];if(!o)return shop0();
  const it=D.ITEMS[o.item],why=Q.localSupplyReason(o),n=[1,5,10].includes(UI.localQty)?UI.localQty:1,cost=Q.localSupplyPrice(o)*n,carry=o.carry&&Q.have(o.item)+n>o.carry,available=!why&&!carry&&S().coins>=cost;
- const needs=[S().projects[o.project]?'':esc(D.PROJECTS[o.project].name),S().damaged?.[o.project]?esc(D.PROJECTS[o.project].name)+' needs repair':'',Q.localStanding()<o.standing?`Standing ${Q.localStanding()} / ${o.standing}`:''].filter(Boolean);
- return `<div class="visual-shop"><section class="panel shop-stock local-stock"><div class="phead"><h2>${esc(D.TOWN[S().town].name)} supplies</h2><small>Standing ${Q.localStanding()}</small></div>${UI.shopTabs('local')}<div class="illustrated-choices">${offers.map(x=>`<button class="illustrated-card ${x.id===o.id?'selected':''}" data-do="localpick" data-a="${x.id}" aria-pressed="${x.id===o.id}"><span class="choice-art">${Q.itemIco(D.ITEMS[x.item])}</span><b>${esc(D.ITEMS[x.item].name)}</b><span class="choice-state" data-tip="text:${esc(D.PROJECTS[x.project].name)}, ${x.standing} standing">${esc(Q.localSupplyReason(x)||'Available for '+fmt(Q.localSupplyPrice(x))+' coins')}</span></button>`).join('')}</div></section><section class="panel shop-task"><h2>${esc(it.name)}</h2><div class="local-picture">${Q.itemIco(it)}</div>${needs.length?`<p class="warn">${needs.join('<br>')}</p>`:''}${!S().projects[o.project]||S().damaged?.[o.project]?`<button class="btn" data-do="openproject" data-a="${o.project}">Open building</button>`:''}${o.carry?`<p>Carry up to ${o.carry}.</p>`:''}<div class="btnrow">${[1,5,10].map(v=>`<button class="btn ${n===v?'on':''}" data-do="localqty" data-a="${v}">${v}</button>`).join('')}</div><button class="btn primary" data-do="localbuy" data-a="${o.id}" data-b="${n}" ${available?'':'disabled'}>${!why&&carry?'Food reserve full':`Buy ${n} for ${fmt(cost)} coins`}</button>${Q.have(o.item)?`<small>${Q.have(o.item)} held</small>`:''}</section></div>`;
+ const needs=[S().projects[o.project]?'':esc(D.PROJECTS[o.project].name),S().damaged?.[o.project]?esc(D.PROJECTS[o.project].name)+' needs repair':'',Q.localStanding(town)<o.standing?`Standing ${Q.localStanding(town)} / ${o.standing}`:''].filter(Boolean);
+ const from=towns.length>1?`<div class="btnrow local-from">${UI.dropdown({id:'local-town',label:'Supplies from',value:town,act:{do:'localtown',a:''},options:towns.map(t=>({value:t,label:D.TOWN[t].name}))})}</div>`:'';
+ return `<div class="visual-shop"><section class="panel shop-stock local-stock"><div class="phead"><h2>${esc(D.TOWN[town].name)} supplies</h2><small>Standing ${Q.localStanding(town)}</small></div>${UI.shopTabs('local')}${from}<div class="illustrated-choices">${offers.map(x=>`<button class="illustrated-card ${x.id===o.id?'selected':''}" data-do="localpick" data-a="${x.id}" aria-pressed="${x.id===o.id}"><span class="choice-art">${Q.itemIco(D.ITEMS[x.item])}</span><b>${esc(D.ITEMS[x.item].name)}</b><span class="choice-state" data-tip="text:${esc(D.PROJECTS[x.project].name)}, ${x.standing} standing">${esc(Q.localSupplyReason(x)||'Available for '+fmt(Q.localSupplyPrice(x))+' coins')}</span></button>`).join('')}</div></section><section class="panel shop-task"><h2>${esc(it.name)}</h2><div class="local-picture">${Q.itemIco(it)}</div>${needs.length?`<p class="warn">${needs.join('<br>')}</p>`:''}${!S().projects[o.project]||S().damaged?.[o.project]?`<button class="btn" data-do="openproject" data-a="${o.project}">Open building</button>`:''}${o.carry?`<p>Carry up to ${o.carry}.</p>`:''}<div class="btnrow">${[1,5,10].map(v=>`<button class="btn ${n===v?'on':''}" data-do="localqty" data-a="${v}">${v}</button>`).join('')}</div><button class="btn primary" data-do="localbuy" data-a="${o.id}" data-b="${n}" ${available?'':'disabled'}>${!why&&carry?'Food reserve full':`Buy ${n} for ${fmt(cost)} coins`}</button>${Q.have(o.item)?`<small>${Q.have(o.item)} held</small>`:''}</section></div>`;
 };
-Object.assign(UI.DO,{localpick:id=>{UI.localSupply=id;UI.render(false);},localqty:n=>{UI.localQty=+n;UI.render(false);},localbuy:(id,n)=>{const ok=Q.buyLocalSupply(id,+n);if(!ok&&Q.saveHealth)Q.toast(Q.saveHealth,true);UI.render(false);},projectshop:id=>{const o=D.LOCAL_SUPPLIES.find(o=>o.project===id);if(o){UI.shopTab='local';UI.localSupply=o.id;Q.go('shop');}}});
+Object.assign(UI.DO,{localtown:(_,t)=>{UI.localTown=t;UI.localSupply=null;UI.render(false);},localpick:id=>{UI.localSupply=id;UI.render(false);},localqty:n=>{UI.localQty=+n;UI.render(false);},localbuy:(id,n)=>{const ok=Q.buyLocalSupply(id,+n);if(!ok&&Q.saveHealth)Q.toast(Q.saveHealth,true);UI.render(false);},projectshop:id=>{const o=D.LOCAL_SUPPLIES.find(o=>o.project===id);if(o){UI.shopTab='local';UI.localSupply=o.id;UI.localTown=o.town;Q.go('shop');}}});
 const projects0=UI.projectsPanel;UI.projectsPanel=()=>{
  const h=projects0(),id=UI.tab.projectChoice,p=D.PROJECTS[id];if(!p||p.relic)return h;
  if(!S().projects[id]||!D.LOCAL_SUPPLIES.some(o=>o.project===id))return h;
@@ -61860,7 +62026,7 @@ Q.combatSupplyStep=()=>{
   const local=(D.SHOPS[S().town]||[]).find(k=>D.ITEMS[k]?.slot==='ammo'&&Q.canEquip(k).ok);
   if(local){id=local;held=Q.have(id);}else return {title:((Q.findVerb&&Q.findVerb(id))||'Find')+' '+D.ITEMS[id].name.toLowerCase(),detail:'Here’s where to get them.',action:'route',a:id};
  }
- const recipe=Object.values(D.RECIPES).filter(r=>r.out[id]).sort((a,b)=>b.out[id]/b.t-a.out[id]/a.t).find(r=>Q.skillUnlocked(r.skill)&&Q.lvl(r.skill)>=r.lvl&&!Q.recipeGate?.(r)&&Q.recipeDiscovered(r)&&Q.canMake(r));
+ const recipe=Object.values(D.RECIPES).filter(r=>r.out[id]&&!r.treatise).sort((a,b)=>b.out[id]/b.t-a.out[id]/a.t).find(r=>Q.skillUnlocked(r.skill)&&Q.lvl(r.skill)>=r.lvl&&!Q.recipeGate?.(r)&&Q.recipeDiscovered(r)&&Q.canMake(r));
  if(recipe)return {title:'Make '+D.ITEMS[id].name.toLowerCase(),detail:Q.fmt(held)+' left. You have the supplies to make another batch.',action:'journeytask',a:'recipe',b:recipe.id};
  if(style==='magic'){
   const r=D.RECIPES.craft_runes,missing=Object.entries(r.in).find(([k,n])=>Q.have(k)<n);
@@ -63986,7 +64152,7 @@ const windowHtml = () => {
   const route = routedFight(), needsSupply = !!(DQ.openingCombatNeed?.() || DQ.fightSupplyNeed());
   const quest = route ? routedFightHtml(route) : qm ? `<button type="button" class="cw-quest" data-do="huntquest" data-a="${qt}" ${needsSupply && !(DQ.isAnimal?.(qt) && DQ.skillUnlocked('hunting')) ? 'disabled' : ''}>${DQ.monSprite(qm, 32)}<span><small>Quest${qm.mini ? ', challenge' : ''}</small><b>${esc(qm.name)}</b></span></button>` : '';
   const champ = UI.champControls ? UI.champControls(area, needsSupply) : '';
-  const controls = champ || (selected ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button></div>` : '');
+  const controls = champ || (selected ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button>${UI.afterPick && met(selected.id) ? UI.afterPick(selected.id) : ''}</div>` : '');
   const line = UI.boardLine ? UI.boardLine('wanted') : '', foot = controls && line ? controls.replace(/<\/div>$/, line + '</div>') : controls + line;
   return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head">${quest}${wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${UI.boardLine ? '' : UI.wantedStrip ? UI.wantedStrip() : ''}${foot}</div>`;
 };
@@ -65132,7 +65298,7 @@ UI.DO.bossshop = id => { UI.shopTab = 'buy'; UI.shopCategory = 'equipment'; UI.s
 UI.DO.bossfood = () => { const r = Q.bestCookNow ? Q.bestCookNow() : null;
   if (r && UI.focusTask) return UI.focusTask('cooking', r.id, r.tab, 'cooking');
   UI.shopTab = 'buy'; UI.shopCategory = 'supplies'; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = 'bread'; Q.go('shop'); };
-UI.DO.localroute = (id, n) => { UI.shopTab = 'local'; UI.localSupply = id; UI.localQty = +n || 1; UI.returnTo = { page: UI.view, label: 'Home' }; Q.go('shop'); };
+UI.DO.localroute = (id, n) => { UI.shopTab = 'local'; UI.localSupply = id; UI.localTown = null; UI.localQty = +n || 1; UI.returnTo = { page: UI.view, label: 'Home' }; Q.go('shop'); };
 UI.DO.bossprepskip = id => { prep()[id || (boss() || {}).id] = 'skip'; Q.save && Q.save(); UI.render(false); };
 const minisFor = town => D.MONLIST.filter(m => m.mini && !m.tower && !m.champ && m.town === town).sort((a, c) => (a.mini.req || 0) - (c.mini.req || 0));
 const beaten = m => !!(S().minis && S().minis[m.id]) || (S().beast.kills[m.id] || 0) > 0;
@@ -65776,6 +65942,7 @@ const st = { key: '', url: '', busy: false, raf: 0, last: 0, t: 0 };
 const lightNow = () => { const town = S().town, h = Q.townHour ? Q.townHour() : 13, L = Q.townLight ? Q.townLight(h) : { dark: 0, warm: 0 };
   const night = [46, 58, 120], sun = [255, 168, 104], tint = [255, 255, 255].map((v, i) => Math.round(v + (sun[i] - v) * L.warm * .62)).map((v, i) => Math.round(v + (night[i] - v) * L.dark * .45 * (1 - L.warm * .45)));
   return { town, dark: L.dark, warm: L.warm, tint, weather: Q.townWeather ? Q.townWeather(town) : 'clear', quarter: Math.floor(h * 4) }; };
+const shelfTip = keep => { const b = keep.find(e => e.row === 'books'); return SPOTS.shelf.label + (b ? `. ${b.books.length === 1 ? 'One of them is yours' : `${b.books.length} of them are yours`}` : ''); };
 const noteTip = keep => { const done = keep.filter(e => e.row === 'slips' && !e.more).map(e => e.name); return 'Notice board' + (done.length ? '. Done before: ' + done.join(', ') : ''); };
 const keepSpot = e => e.noSpot ? '' : `<button class="hearth-spot hearth-keep" data-spot="${esc(e.key)}" data-row="${e.row}" data-do="${e.act[0]}" data-a="${esc(e.act[1])}" aria-label="${esc(e.label)}" data-tip="text:${esc(e.label)}">${e.more ? `<b class="hearth-more">+${e.more}</b>` : ''}</button>`;
 const letterSpot = () => { const n = Q.lettersWaiting ? Q.lettersWaiting().length : 0; if (!n) return ''; const L = Q.lettersWaiting()[0], f = D.FOLK.find(x => x.id === L.from);
@@ -65785,7 +65952,7 @@ const pokeSpot = e => `<button class="hearth-spot lw-poke" data-spot="${esc(e.ke
 UI.hearth = () => { const keep = Q.hearthKeep(), pokes = Q.hearthPokeSpots ? Q.hearthPokeSpots() : []; st.extra = { letter: LETTER }; for (const e of keep) st.extra[e.key] = e;
   for (const e of pokes) st.extra[e.key] = e; if (pokes.some(e => e.poke === 'pet') && Q.POKE && S().pets && S().pets.active) st.extra.pet = Q.POKE.HEARTH.pen;
   return `<div class="hearth" data-hearth><img class="hearth-room" alt="Your room by the fire" draggable="false"><canvas class="hearth-pet" width="${RW}" height="${RH}" aria-hidden="true"></canvas><canvas class="hearth-lights" width="${RW}" height="${RH}" aria-hidden="true"></canvas><div class="hearth-dim" aria-hidden="true"></div>
-  ${Object.entries(SPOTS).filter(([k]) => k !== 'pet' || (S().pets && S().pets.active)).map(([k, s]) => { const lb = k === 'board' ? noteTip(keep) : s.label; return `<button class="hearth-spot" data-spot="${k}" data-do="${s.act[0]}" data-a="${s.act[1]}" aria-label="${esc(lb)}" data-tip="text:${esc(lb)}"></button>`; }).join('')}
+  ${Object.entries(SPOTS).filter(([k]) => k !== 'pet' || (S().pets && S().pets.active)).map(([k, s]) => { const lb = k === 'board' ? noteTip(keep) : k === 'shelf' ? shelfTip(keep) : s.label; return `<button class="hearth-spot" data-spot="${k}" data-do="${s.act[0]}" data-a="${s.act[1]}" aria-label="${esc(lb)}" data-tip="text:${esc(lb)}"></button>`; }).join('')}
   ${keep.map(keepSpot).join('')}${letterSpot()}${pokes.map(pokeSpot).join('')}</div>`; };
 const place = () => { const box = document.querySelector('.home-scene'), H = box && box.querySelector('.hearth'); if (!H) return;
   const img = H.querySelector('.hearth-room'), bw = H.clientWidth, bh = H.clientHeight;  if (!bw || !bh) return;
@@ -66425,7 +66592,7 @@ window.DQ.data.SAILING_LADDER = [
     research: [
       [1,'Read the name in the margin','Finish Pond provisions and Mabel has something to tell you.'],
       [1,'Follow the torn sketch','Finish Goblin counter sketches and Orrin wants a word.'],
-      [1,'Follow up when you like','A lead stays in your journal until you want it.'],10,20,60,80,99],
+       20,40,[60,'Write about its creatures','Then say which drop you’re after when you track one: that one twice as often, the rest half as often.'],70,80,99],
     exploration: [
       [1,'Trace the millrace','Chart Withy Green, then pack food and walk the old millrace.'],
       [1,'Uncover the towpath','A second walk finds a shortcut, and Withy Green’s walks stay quicker for good.'],
@@ -66563,7 +66730,6 @@ D.DEPTH_METHODS = {
   carpentry: [M('seasoned', 'Seasoned wood', 10, -.15, 0, 1.1, 2, 'Leave the wood until it stops moving.'), M('rough', 'Rough sawing', 40, .15, 0, .85, .5, 'Straight off the saw.'), M('jigs', 'Jigs and templates', 70, -.06, .06, .9, 1, 'Set up once, cut twice.')],
   herbalism: [M('cold', 'Cold steep', 10, -.15, 0, 1.1, 2, 'Overnight in cold water.'), M('decoct', 'Decoction', 30, -.10, .07, .95, 1, 'Boil the roots down until there’s less water and more medicine.'), M('distil', 'Distilling', 50, .15, 0, .85, .6, 'Quick through the still.')],
   enchanting: [M('slow_ink', 'Slow inking', 20, -.15, 0, 1.1, 2, 'One line at a time, left to dry.'), M('runeburn', 'Rune burning', 50, .15, 0, .85, .5, 'Burn the marks in quickly.')],
-  research: [M('close', 'Close reading', 40, -.20, 0, 1.2, 1, 'Every footnote, twice.'), M('skim', 'Skimming', 50, .25, 0, .8, 1, 'Read the chapter headings and the index.'), M('crossref', 'Cross-referencing', 90, -.10, .12, 1, 1, 'Slower, and now and then a study counts twice.')],
   sailing: [M('cargo', 'Cargo runs', 20, -.15, .10, .9, 1, 'A full hold sails slower.'), M('trawl', 'Deep-sea trawl', 70, 0, .08, .85, .8, 'Tow a net behind you the whole way.'), M('stars', 'Sail by the stars', 80, -.15, 0, 1.1, 2.5, 'The long way round, at night.')],
   exploration: [M('digs', 'Digs', 30, -.15, .05, 1, 2, 'Bring a spade and dig where it looks odd.'), M('paths', 'Hidden paths', 50, .15, 0, .85, .6, 'Take the short cuts. You see less on the way.'), M('carto', 'Cartographer’s walk', 80, -.10, 0, 1.15, 1.5, 'Measure every step.')],
   beastmastery: [M('gentle', 'Gentle training', 10, -.15, 0, 1.15, 1, 'Talk quietly and go slowly.'), M('coax', 'Patient coaxing', 70, -.10, .10, 1, 1, 'Wait for it to come to you. Now and then a capture try counts twice.')],
@@ -66742,13 +66908,13 @@ D.DEPTH = {
     st(10, 'Tier II studies', 'have', 'A second tier of studies opens.', { unl: 'Tier II studies' }),
     st(20, 'Second study slot', 'have', 'Two studies at once, and Tier III.', { unl: 'Second study slot' }),
     st(30, 'Tier IV studies', 'have', 'The last tier of studies opens.', { unl: 'Tier IV studies' }),
-    st(40, 'Close reading', 'method', 'Close reading: studies take 20% longer and give 20% more XP.', 'close'),
-    st(50, 'Skimming', 'method', 'Skimming: studies 25% faster, but 20% less XP.', 'skim'),
+    st(40, 'Treatises on towns', 'have', 'Write a book about a town, and any shop will sell you its local supplies.', { unl: 'Write books on towns' }),
+    st(50, 'Four more towns', 'have', 'Mucklefen, Smeltham, Highstairs and the Hollow Crown to write about.', { unl: 'Write four more books on towns' }),
     st(60, 'Library orders', 'commission', 'Someone you know wants studies finished: complete a number of them for coins and XP.'),
     st(70, 'Visiting scholars', 'event', 'A visiting scholar now and then: your next studies give double XP, and leave a small gift.'),
-    st(80, 'Study records', 'record', 'How many times you have finished each study.'),
-    st(90, 'Cross-referencing', 'method', 'Cross-referencing: studies 10% slower, but each has a 12% chance to pay its XP twice.', 'crossref'),
-    st(99, 'Scholarship mastery', 'have', 'You study 6% faster.', { unl: 'Scholarship mastery' })],
+    st(80, 'Treatises on materials', 'have', 'Write a book about a material and you get a new way to work it: old armour back into bars, seeds out of your own crops.', { unl: 'Write books on materials' }),
+    st(90, 'Treatises on gems and seeds', 'have', 'Two more books on materials: splitting gems, and saving seed.', { unl: 'Write books on gems and seeds' }),
+    st(99, 'A book about yourself', 'have', 'One more book, and a title to go with it.', { unl: 'Write a book about yourself' })],
   sailing: [
     st(10, 'Weather routes', 'cond', 'Each island sails best in one weather or hour. Then: double loot +15%, rare finds ×3.'),
     st(20, 'Cargo runs', 'method', 'Cargo runs: double loot +10%, but 15% slower and 10% less XP.', 'cargo'),
@@ -66966,7 +67132,6 @@ const working = sk => !paying && (!!workingKey(sk) || sk === 'research' || (sk =
 { const xp0 = DQ.extraXp; DQ.extraXp = sk => { const base = (xp0 ? xp0(sk) : 1) * (sk === 'cooking' && working(sk) ? (season().xp || 1) : 1), m = DQ.depthMethod(sk); return m === STD || !methodLive(sk, m) || !working(sk) ? base : base * m.xp; }; }
 { const d0 = DQ.dblChance; DQ.dblChance = sk => { const base = d0 ? d0(sk) : 0, k = workingKey(sk); if (!k || paying) return base; const kind = k.slice(0, k.indexOf(':'));
   return NATIVE.has(kind) || kind === 'survey' ? base + depthDbl(sk, k) : base; }; }
-{ const r0 = DQ.researchRate; DQ.researchRate = () => (r0 ? r0() : 1) * (1 + (DQ.depthMethod('research').speed || 0)); }
 DQ.SPEED_CEIL = 1.5;
 
 let rec = null, inDepth = 0;
@@ -67113,9 +67278,8 @@ if (DQ.harvest) { const h0 = DQ.harvest; DQ.harvest = (i, o = {}) => { const p =
 if (DQ.plant) { const p0 = DQ.plant; DQ.plant = (i, cid, o = {}) => { if (o.by) return p0(i, cid, o); planting = true; try { return p0(i, cid, o); } finally { planting = false; } }; }
 if (DQ.qev) { const q0 = DQ.qev; DQ.qev = (ev, k, n) => { const r = q0(ev, k, n); if (ev === 'study' && !DQ.forecasting && D.TECH && D.TECH[k]) studyDone(k); return r; }; }
 const studyDone = tid => { const sk = 'research', key = 'study:' + tid, t = D.TECH[tid], gain = DQ.researchXp ? Math.round(DQ.researchXp(t) * (DQ.xpMult ? DQ.xpMult(sk) : 1)) : 0, z = Z();
-  const m = DQ.depthMethod(sk); if (m.dbl && chance(m.dbl)) xp(sk, gain);
   const ev = z.event; if (ev && ev.key === 'research') { xp(sk, gain); ev.left--; if (ev.left <= 0) { z.event = null; say(`${ev.name} heads home.`, ''); } }
-  else if (!ev && reached(sk, 'event') && chance(.05)) { const gift = D.GEM_WEIGHTS ? DQ.weighted(D.GEM_WEIGHTS) : null; z.event = { sk, key: 'research', name: 'A visiting scholar', left: 3, until: GT() + 600 * MIN, gift }; if (gift) give(gift, 1); say(`A visiting scholar arrives: your next 3 studies give double XP${gift ? `, and ${nm(gift).toLowerCase()}` : ''}.`); }
+  else if (!ev && reached(sk, 'event') && chance(tid === 'field_notes' ? .01 : .05)) { const gift = D.GEM_WEIGHTS ? DQ.weighted(D.GEM_WEIGHTS) : null; z.event = { sk, key: 'research', name: 'A visiting scholar', left: 3, until: GT() + 600 * MIN, gift }; if (gift) give(gift, 1); say(`A visiting scholar arrives: your next 3 studies give double XP${gift ? `, and ${nm(gift).toLowerCase()}` : ''}.`); }
   const b = best(key); b.done = (b.done || 0) + 1;
   orderTick(sk, key, null); };
 
@@ -67159,7 +67323,7 @@ const deliverables = sk => { const L = lvl(sk), out = [];
   else if (sk === 'hunting') { for (const id of D.HUNT_GROUND || []) { const m = D.MON[id]; if (!m || (m.hl || 1) > L || !((S().beast.kills || {})[id] > 0)) continue; const d = (m.drops || []).find(x => x[2] >= .5 && doublable(x[0])); if (d) out.push({ item: d[0], each: (d[1][0] + d[1][1]) / 2 * d[2], xp: DQ.huntXp ? DQ.huntXp(id, true) : 20, lvl: m.hl || 1 }); } }
   else if (sk === 'sailing') { for (const v of D.VOYAGES || []) { if (v.lvl > L || (DQ.KIND_EXT && DQ.KIND_EXT.sail && DQ.KIND_EXT.sail.check(v.id))) continue; const d = v.loot.find(x => x[2] >= .5 && doublable(x[0])); if (d) out.push({ item: d[0], each: (d[1][0] + d[1][1]) / 2 * d[2], xp: v.xp, lvl: v.lvl }); } }
   else if (sk === 'exploration') { for (const s of D.SURVEYS || []) { const r = D.RECIPES['observe_' + s.town]; if (!r || r.lvl > L || (DQ.recipeGate && DQ.recipeGate(r))) continue; out.push({ item: s.material, each: r.out[s.material] || 1, xp: r.xp, lvl: r.lvl }); } }
-  else { for (const r of Object.values(D.RECIPES)) { if (r.skill !== sk || r.once || r.lvl > L || r.skill === 'exploration') continue; if (DQ.recipeDiscovered && !DQ.recipeDiscovered(r)) continue; if (DQ.recipeGate && DQ.recipeGate(r)) continue;
+  else { for (const r of Object.values(D.RECIPES)) { if (r.skill !== sk || r.once || r.treatise || r.lvl > L || r.skill === 'exploration') continue; if (DQ.recipeDiscovered && !DQ.recipeDiscovered(r)) continue; if (DQ.recipeGate && DQ.recipeGate(r)) continue;
       const o = Object.keys(r.out)[0], it = D.ITEMS[o]; if (!it || it.type === 'tool' || it.type === 'boat' || it.unique) continue; out.push({ item: o, each: r.out[o], xp: r.xp, lvl: r.lvl, gear: !!it.slot || it.type === 'gem' }); } }
   return out.sort((a, b) => b.lvl - a.lvl).slice(0, 6); };
 const killables = sk => { const cl = DQ.combatLvl ? DQ.combatLvl() : lvl(sk), kills = (S().beast || {}).kills || {}, taken = new Set(Object.entries(Z().comm).filter(([k, c]) => k !== sk && c.mon).map(([, c]) => c.mon));
@@ -67168,7 +67332,7 @@ const killables = sk => { const cl = DQ.combatLvl ? DQ.combatLvl() : lvl(sk), ki
 const killablesFor = sk => { const own = killables(sk); if (own.length) return own; const keep = Z().comm; const saved = {}; for (const [k, c] of Object.entries(keep)) if (k !== sk && c.mon) { saved[k] = c; delete keep[k]; } try { return killables(sk); } finally { Object.assign(keep, saved); } };
 DQ.depthKillables = killables;
 const countJob = sk => sk === 'thieving' ? { what: 'clean lifts', n: 25 + Math.floor(lvl(sk) / 3), xpEach: Math.max(8, ...((D.NODES.thieve || []).filter(n => n.lvl <= lvl(sk)).map(n => n.xp))) * .6 }
-  : sk === 'research' ? { what: 'studies finished', n: 3 + Math.floor(lvl(sk) / 30), xpEach: (DQ.researchXp && D.TECH && D.TECH.field_notes ? DQ.researchXp(D.TECH.field_notes) : 60) * .6 }
+  : sk === 'research' ? { what: 'studies finished', n: 12 + Math.floor(lvl(sk) / 5) , xpEach: (DQ.researchXp && D.TECH && D.TECH.field_notes ? DQ.researchXp(D.TECH.field_notes) : 60) * .6 }
   : { what: 'capture tries', n: 12 + Math.floor(lvl(sk) / 5), xpEach: 6 * (5 + lvl(sk) * .35) * .6 };
 const makeOrder = sk => { const c = CFG[sk]; if (!c || !c.comm) return null; const f = giverFor(sk); if (!f) return null; const z = Z(), done = z.orders[sk] || 0, L = lvl(sk);
   const base = { giver: f.n, at: GT(), done: 0 };
@@ -69150,7 +69314,7 @@ const nodeFor = id => { let best = null;
     const ms = Q.durFor(kind, n.id); if (!best || ms < best.ms) best = { kind, id: n.id, ms }; }
   return best; };
 const canWork = r => !r.once && Q.skillUnlocked(r.skill) && Q.lvl(r.skill) >= r.lvl && !Q.recipeGate?.(r) && (!Q.recipeUsable || Q.recipeUsable(r)) && !Q.recipeDiscovery(r);
-const recipesFor = id => Object.values(D.RECIPES).filter(r => r.out[id] && Object.keys(r.in).every(plain) && canWork(r));
+const recipesFor = id => Object.values(D.RECIPES).filter(r => r.out[id] && !r.treatise && Object.keys(r.in).every(plain) && canWork(r));
 const spare = (id, ctx) => Math.max(0, Q.have(id) - (ctx.used[id] || 0));
 const copy = c => ({ left: c.left, ms: c.ms, used: { ...c.used } });
 const plan = (id, n, depth, ctx) => { const use = Math.min(n, spare(id, ctx)), short = n - use; ctx.used[id] = (ctx.used[id] || 0) + use;
@@ -74663,6 +74827,113 @@ UI.DO.sellspare = a => {
 </script>
 <script>
 (() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico } = Q;
+if (!D.TECHS || !D.STUDY_SHELVES) return;
+const HOURS = 8;
+const town = (id, name, line) => ({ id: 'town_' + id, shelf: 5, town: id, name, line });
+const kin = (id, lvl, name, of, line, ids) => ({ id: 'kin_' + id, shelf: 6, lvl, name, of, line, kin: ids.trim().split(/\s+/) });
+const T40 = ['willowbrook', 'mossbarrow', 'saltmere', 'ironpeak'];
+D.TREATISES = [
+  town('willowbrook', 'Withy Green, Street by Street', 'There is only the one street, so it’s mostly about the ducks.'),
+  town('mossbarrow', 'Market Days of Mossbarrow', 'Who sells what, and who says they do.'),
+  town('saltmere', 'Saltmere and Its Smells', 'Forty pages. Thirty-one of them are fish.'),
+  town('ironpeak', 'Who Lives in the Cold Edge', 'You knocked on every door in the cliff. Two of them were cupboards.'),
+  town('gloomfen', 'Mucklefen on Stilts', 'The first draft fell in.'),
+  town('emberfall', 'Smeltham: Mind the Lava', 'It says so on the back as well.'),
+  town('skyreach', 'Every Step in Highstairs', 'Four thousand and eleven. You counted them twice to be sure.'),
+  town('hollow', 'The Hollow Crown, Room by Room', 'Three hundred rooms, and one with a kettle on.'),
+  kin('goblins', 60, 'Goblins at Home', 'goblins and kobolds', 'They keep a very tidy cave, as it happens.', 'goblin goblin_slinger goblin_hexer goblin_raider goblin_brute kobold'),
+  kin('small', 60, 'Rats: The Facts', 'rats, moths, spiders and mites', 'Fact one is that they’ve had a corner of the book.', 'rat lanternmoth thicket_spider mossback_spider furnacemite'),
+  kin('plants', 60, 'Plants That Bite', 'things with roots', 'Best read at arm’s length.', 'tattercap rootbound reedstalker nullbloom brambleback'),
+  kin('water', 60, 'Leeches, a Personal Account', 'whatever lives in the water', 'You went in up to the knee for this one.', 'rilljaw reef_serpent giant_leech bogsnapper'),
+  kin('robbers', 60, 'Pirates, Poachers and Worse', 'robbers, pirates and witches', 'Written from memory, because they took the notes.', 'poacher grave_robber bramble_witch tide_thief bandit smuggler pirate_bosun sea_hag pirate raider bog_hag ash_cultist emberlord sky_pirate galehermit'),
+  kin('cold', 70, 'What the Yeti Eats', 'wolves, bats and things with thick coats', 'Turnips, mainly. Nobody was more surprised than you.', 'wolf dire_wolf icewolf yeti bat rimewing harpy'),
+  kin('dead', 70, 'Ghosts and How to Tell', 'the dead who got up again', 'If you can see the wallpaper through them, that’s one.', 'scarecrow barrow_ghoul drowned_sailor kelplantern snowcoil ice_wight zombie murkbell skeleton fen_ghoul wraith ashveil ember_wraith voidknight echohusk shade paleorbit threadsaint hollow_wight'),
+  kin('stone', 70, 'Walking Rocks', 'golems, giants and trolls', 'The hard part was telling them from the other rocks.', 'mudling wreckling cairnmimic troll siltmarionette cinderloom magma_golem golem storm_elemental thunderloom cloud_giant'),
+  kin('dragons', 70, 'Dragons, Mostly from a Distance', 'dragons and their relations', 'There’s one chapter from close up. It’s short.', 'imp hound drake wyvern void_stalker horror'),
+  { id: 'mat_metal', shelf: 7, lvl: 80, name: 'The Second Melt', line: 'A bad sword is only a good bar that’s been talked into something.', cost: { bar_adamant: 20 },
+    does: 'You can melt smithed weapons and armour back into half their bars, from the backpack or the bank.' },
+  { id: 'mat_wood', shelf: 7, lvl: 80, name: 'Two Planks Are Better', line: 'Glue, patience, and something heavy to stand on it.', cost: { plank_yew: 40 }, tab: 'Layered planks',
+    does: 'Carpentry can press two planks of one wood into a plank of the next.' },
+  { id: 'mat_cloth', shelf: 7, lvl: 80, name: 'Felt, and How It Is Felted', line: 'You get it wet and lose your temper with it.', cost: { wolf_pelt: 40 }, tab: 'Felt',
+    does: 'Crafting can beat pelts into cloth.' },
+  { id: 'mat_gems', shelf: 7, lvl: 90, name: 'Splitting Stones', line: 'Hold it to the light, find the line, and then don’t sneeze.', cost: { gem_ruby: 10 }, tab: 'Split gems',
+    does: 'Crafting can split a gem into two of the kind below it.' },
+  { id: 'mat_seeds', shelf: 7, lvl: 90, name: 'Save Your Seeds', line: 'All that money at the seed merchant’s, and they were in there the whole time.', cost: { crop_moonmelon: 20 }, tab: 'Seeds',
+    does: 'The farm’s processing bench can take a seed out of any crop you’ve grown, hybrids too.' },
+  { id: 'memoir', shelf: 7, lvl: 99, name: 'Nobody Asked', line: 'Your life in Idlewick, by you. Peg says there’s a chapter she’d like taken out.', title: 'Author of Idlewick',
+    does: 'A title to wear, “Author of Idlewick”, and the last space on the shelf by the fire.' }
+];
+const COST = { 5: { coins: 40000, feather: 40, cloth: 5 }, 6: { coins: 80000, feather: 60, cloth: 8 }, 7: { coins: 150000, feather: 80, cloth: 10 } };
+D.STUDY_SHELVES.push({ n: 5, name: 'Towns', title: 'Treatises on towns', lvl: 40, book: 'town_saltmere' }, { n: 6, name: 'Creatures', title: 'Treatises on creatures', lvl: 60, book: 'kin_goblins' }, { n: 7, name: 'Materials', title: 'Treatises on materials', lvl: 80, book: 'mat_wood' });
+const A = Q.pixelArt, H = A && A.HANDMADE, spr = new Map(), sprite = (id, lw) => { const k = id + '@' + lw; if (!spr.has(k)) spr.set(k, H.spr(H.made.pic['book:' + id], 64, 64, lw, lw)); return spr.get(k); };
+const art = (id, px) => { if (!H || !H.made.pic['book:' + id]) return Q.artImage('skill', 'research', px); if (px < 64) return A.img(A.url('booksmall:' + id, sprite(id, 32)), 32, 32, 32); return A.img(px >= 128 && A.fineUrl ? A.fineUrl('book:' + id, 2, sprite(id, 64)) : A.url('book:' + id, sprite(id, 64)), 64, 64, px, 'px-big'); };
+for (const s of D.STUDY_SHELVES) if (s.book) s.art = px => art(s.book, px);
+const beaten = m => ((S().beast || {}).kills || {})[m] > 0;
+for (const b of D.TREATISES) {
+  if (b.town) { b.lvl = T40.includes(b.town) ? 40 : 50; b.does = `Any shop will sell you ${D.TOWN[b.town].name}’s local supplies, once the building they come from is mended.`; b.gate = () => (S().towns[b.town] && (S().towns[b.town].visited || Q.townUnlocked(b.town)) ? '' : `Reach ${D.TOWN[b.town].name}`); }
+  if (b.kin) { b.does = `When you track ${b.of}, you can say which of their ordinary drops you’re after. It turns up twice as often, and the others half as often.`; b.gate = () => (b.kin.some(beaten) ? '' : 'Beat one of these creatures first'); }
+  const t = { id: b.id, br: 'trade', tier: b.shelf, lvl: b.lvl, name: b.name, desc: b.does, line: b.line, fx: {}, cost: Object.assign({}, COST[b.shelf], b.cost), mins: HOURS * 60, req: [], treatise: true, gate: b.gate, art: px => art(b.id, px) };
+  if (b.title) t.cost.coins = 250000; b.tech = t; D.TECHS.push(t); D.TECH[b.id] = t;
+}
+const BY = Object.fromEntries(D.TREATISES.map(b => [b.id, b])), written = id => !!S() && Q.techDone(id);
+Q.treatisesWritten = () => (S() ? D.TREATISES.filter(b => written(b.id)).map(b => ({ id: b.id, name: b.name, shelf: b.shelf })) : []);
+Q.treatiseNext = (shelf, lvl) => { const L = D.TREATISES.filter(b => b.shelf === shelf && b.lvl === lvl), b = L.find(b => !written(b.id)) || L[0]; return b ? b.id : null; };
+{ const U = D.UNL.research = D.UNL.research || {}, say = (l, t) => { (U[l] = U[l] || []).push(t); }; say(40, 'Write books on towns'); say(50, 'Write four more books on towns'); say(60, 'Write books on creatures'); say(70, 'Write four more books on creatures'); say(80, 'Write books on materials'); say(90, 'Write books on gems and seeds'); say(99, 'Write a book about yourself'); }
+
+Q.supplyAnywhere = id => written('town_' + id);
+
+const kinOf = {}; for (const b of D.TREATISES) if (b.kin) for (const m of b.kin) kinOf[m] = b.id;
+const GEAR = 'gear', plainGear = it => !!it && (it.type === 'gear' || it.type === 'ammo') && !it.unique, material = it => !!it && !['gear', 'ammo', 'container', 'relic'].includes(it.type) && !it.unique && !it.keepsake;
+Q.dropChoices = m => { if (!m || !m.drops || m.boss || m.mini) return []; const seen = (S().seen && S().seen.items) || {}, ids = [...new Set(m.drops.map(d => d[0]))];
+  return ids.filter(id => material(D.ITEMS[id]) && seen[id]).map(id => ({ id, name: D.ITEMS[id].name })).concat(ids.some(id => plainGear(D.ITEMS[id])) ? [{ id: GEAR, name: 'Weapons and armour' }] : []); };
+Q.dropAfter = m => { const id = m && kinOf[m.id]; if (!id || !written(id)) return null; const a = (S().after || {})[m.id]; return a && Q.dropChoices(m).some(c => c.id === a) ? a : null; };
+Q.dropPull = (m, id) => { if (!Q.act || !Q.act.track || Q.act.id !== m.id) return 1; const a = Q.dropAfter(m); if (!a) return 1; const it = D.ITEMS[id], k = plainGear(it) ? GEAR : material(it) ? id : null; return !k ? 1 : k === a ? 2 : .5; };
+UI.afterPick = id => { const m = D.MON[id]; if (!m || !kinOf[id] || !written(kinOf[id])) return ''; const list = Q.dropChoices(m); if (!list.length) return '';
+  const pic = c => `<span class="lw-dd-pic">${c.id === GEAR ? ico('sword') : Q.itemIco(D.ITEMS[c.id])}</span>`;
+  return UI.dropdown({ id: 'after-' + id, label: 'Looking for', value: Q.dropAfter(m) || '', act: { do: 'dropafter', a: id }, options: [{ value: '', label: 'Anything', note: 'Every drop at its usual chance' }].concat(list.map(c => ({ value: c.id, label: c.name, icon: pic(c), note: 'Twice as often while you track it, the rest half as often' }))) }); };
+UI.DO.dropafter = (id, v) => { const m = D.MON[id]; if (!m || !kinOf[id]) return; const A = S().after = S().after || {}; if (v && Q.dropChoices(m).some(c => c.id === v)) A[id] = v; else delete A[id]; Q.sfx && Q.sfx('tab'); Q.save && Q.save(); UI.render(false); };
+
+const RECS = {}, add = (book, skill, id, name, lvl, xp, t, inn, out, ev, verb) => { if (!Object.keys(inn).concat(Object.keys(out)).every(k => D.ITEMS[k])) return; const r = { id, skill, tab: BY[book].tab, name, lvl, xp, t, in: inn, out, ev, verb, treatise: book }; RECS[id] = r; (BY[book].recipes = BY[book].recipes || []).push(id); };
+const nm = id => D.ITEMS[id].name;
+[['oak', 'normal', 10, 16], ['willow', 'oak', 22, 23], ['maple', 'willow', 38, 34], ['yew', 'maple', 52, 43], ['magic', 'yew', 68, 54], ['elder', 'magic', 82, 62]].forEach(([to, from, lvl, xp]) => add('mat_wood', 'carpentry', 'layer_' + to, `Layered ${nm('plank_' + to).toLowerCase()}`, lvl, xp, 2200, { ['plank_' + from]: 2 }, { ['plank_' + to]: 1 }, 'carve', 'Press'));
+[['fur_pelt', 4, 'Fur felt', 20, 26], ['wolf_pelt', 2, 'Wolf felt', 28, 30], ['frost_pelt', 1, 'Frost felt', 36, 34]].forEach(([p, n, name, lvl, xp]) => add('mat_cloth', 'crafting', 'felt_' + p, name, lvl, xp, 2600, { [p]: n }, { cloth: 1 }, 'craft', 'Beat'));
+[['emerald', 'sapphire', 40, 40], ['ruby', 'emerald', 55, 60], ['diamond', 'ruby', 70, 90]].forEach(([from, to, lvl, xp]) => add('mat_gems', 'crafting', 'split_' + from, `Split ${from}`, lvl, xp, 3600, { ['gem_' + from]: 1 }, { ['gem_' + to]: 2 }, 'craft', ''));
+for (const c of (D.CROPS || []).slice().sort((a, b) => a.lvl - b.lvl)) add('mat_seeds', 'farming', 'seed_from_' + c.id, `${c.name} seed`, c.lvl, Math.round(8 + c.lvl * .35), 1800, { ['crop_' + c.id]: 1 }, { ['seed_' + c.id]: 1 }, 'process', 'Save');
+const sync = st => { const done = (st && st.research && st.research.done) || {}; for (const r of Object.values(RECS)) { const L = D.RLIST[r.skill] = D.RLIST[r.skill] || [], i = L.indexOf(r);
+  if (done[r.treatise]) { D.RECIPES[r.id] = r; if (i < 0) L.push(r); } else { delete D.RECIPES[r.id]; if (i >= 0) L.splice(i, 1); } } };
+Q.treatiseRecipes = () => sync(S());
+{ const new0 = Q.newState; if (new0) Q.newState = (...a) => { const st = new0(...a); sync(st); return st; }; }
+Q.on('research', () => sync(S()));
+{ const group0 = Q.recipeGroup; if (group0) Q.recipeGroup = r => (r && r.treatise ? { g: r.tab } : group0(r)); }
+const MELT = {}; for (const r of D.RLIST.smithing || []) { const o = Object.keys(r.out)[0], i = Object.entries(r.in), it = D.ITEMS[o]; if (it && it.slot && it.type === 'gear' && !it.unique && r.out[o] === 1 && i.length === 1 && /^bar_/.test(i[0][0]) && i[0][1] > 1 && !MELT[o]) MELT[o] = [i[0][0], Math.floor(i[0][1] / 2)]; }
+Q.meltInto = id => (written('mat_metal') && MELT[id] ? { bar: MELT[id][0], n: MELT[id][1] } : null);
+Q.melt = (id, qty, from) => { const m = Q.meltInto(id), store = from === 'bank' ? S().bank : S().inv; if (!m || Q.forecasting) return 0; qty = Math.min(Math.floor(qty), store[id] || 0); if (!(qty > 0)) return 0;
+  if (Q.wardedSale && Q.wardedSale(id, qty, from, qty > 1)) { Q.toast('A ward inscription keeps this out of the fire. Melt the others one at a time.', true); return 0; }
+  const before = JSON.parse(JSON.stringify(S())); if (Q.moveInscriptions) Q.moveInscriptions(id, from, null, qty); store[id] -= qty; if (!store[id]) delete store[id]; Q.give(m.bar, m.n * qty); Q.invDirty = true;
+  if (Q.save && Q.save() === false) { Q.S = before; Q.invDirty = true; return 0; } Q.sfx && Q.sfx('sizzle'); Q.emit && Q.emit('shop'); return qty; };
+UI.DO.melt = (id, n, el) => { const from = (el && el.dataset && el.dataset.from) || UI.selFrom || 'pack', have = (from === 'bank' ? S().bank : S().inv)[id] || 0, m = Q.meltInto(id), done = Q.melt(id, n === 'all' ? have : 1, from); if (done && Q.toast) Q.toast(`${done * m.n} ${nm(m.bar).toLowerCase()}${done * m.n === 1 ? '' : 's'} out of the fire`); UI.renderHud && UI.renderHud(); UI.render(false); };
+{ const d0 = UI.detail; if (d0) UI.detail = (id, from) => { const h = d0(id, from), m = id && Q.meltInto(id); if (!m) return h; const have = (from === 'bank' ? S().bank : S().inv)[id] || 0; if (!have) return h; const bar = nm(m.bar).toLowerCase(), b = (n, v) => `<button class="btn" data-do="melt" data-a="${id}" data-b="${v}" data-from="${from}">Melt ${v === 'all' ? 'all ' : ''}into ${n} ${bar}${n === 1 ? '' : 's'}</button>`;
+    return h.replace('</div><div class="detail-info">', `${b(m.n, 1)}${have > 1 ? b(m.n * have, 'all') : ''}</div><div class="detail-info">`); }; }
+
+if (D.QUEST_TITLES) { D.QUEST_TITLES.author = BY.memoir.title; const e0 = Q.questTitleEarned; Q.questTitleEarned = id => (id === 'author' ? written('memoir') : e0(id)); }
+
+const GO = b => b.town ? ['shop', 'Open the shop'] : b.kin ? ['combat', 'Open Combat'] : b.id === 'mat_metal' ? ['character', 'Open the backpack'] : b.tab ? ['', `Open ${b.tab.toLowerCase()}`] : null;
+for (const b of D.TREATISES) b.tech.extra = st => { if (st === 'locked') return ''; const go = st === 'done' && GO(b), worn = b.title && st === 'done';
+  return `<p class="treatise-line">${esc(b.line)}</p>${go ? `<div class="btnrow"><button type="button" class="btn" data-do="treatiseuse" data-a="${b.id}">${esc(go[1])}</button></div>` : ''}${worn ? `<div class="btnrow"><button type="button" class="btn" data-do="treatiseuse" data-a="${b.id}">${S().title === 'quest:author' ? 'Take the title off' : 'Wear the title'}</button></div>` : ''}`; };
+UI.DO.treatiseuse = id => { const b = BY[id]; if (!b || !written(id)) return;
+  if (b.title) { Q.setTitle(S().title === 'quest:author' ? null : 'quest:author'); Q.save && Q.save(); UI.renderHud && UI.renderHud(); return UI.render(false); }
+  if (b.town) { UI.shopTab = 'local'; UI.localTown = b.town; return Q.go('shop'); }
+  if (b.recipes) { const r = RECS[b.recipes[0]]; UI.tab[r.skill] = b.tab; if (r.skill === 'farming') UI.estateSection = 'process'; return Q.go(D.SK[r.skill].page); }
+  Q.go(GO(b)[0]); };
+
+(Q.saveChecks = Q.saveChecks || []).push(st => { sync(st); if (!st || !st.after) return; if (typeof st.after !== 'object' || Array.isArray(st.after)) { delete st.after; return; } for (const [m, d] of Object.entries(st.after)) if (!D.MON[m] || !kinOf[m] || (d !== GEAR && !D.ITEMS[d])) delete st.after[m]; });
+D.TREATISE_KIN = kinOf;
+})();
+
+</script>
+<script>
+(() => {
 const Q = window.DQ, UI = Q && Q.ui; if (!UI || !UI.render) return;
 const gather = () => { const st = document.querySelector('#view .activity-stage'); if (!st) return;
   const sc = st.querySelector(':scope > .activity-scene'); if (!sc) return;
@@ -75526,7 +75797,7 @@ const rack = { seen: null, at: {} };
 Q.hearthKeep = () => { const out = keep0(); if (off()) return out;
   try { const tools = toolsNow(), now = Object.fromEntries(tools.map(t => [t.fam, t.id]));
     if (document.querySelector('.home-scene .hearth')) { const t = performance.now() / 1000; for (const f of R.swapped(rack.seen, now)) rack.at[f] = t; rack.seen = now; }
-    return out.concat(R.plan({ tools, pages: pagesNow(), slips: slipsNow(), bells: Q.raidBells ? Q.raidBells() : [], reached: reachedNow(), total: (D.TOWNS || []).length || 8 })); }
+    return out.concat(R.plan({ tools, pages: pagesNow(), slips: slipsNow(), bells: Q.raidBells ? Q.raidBells() : [], books: Q.treatisesWritten ? Q.treatisesWritten() : [], reached: reachedNow(), total: (D.TOWNS || []).length || 8 })); }
   catch (e) { console.error('remember', e); return out; } };
 UI.DO.rememberguide = a => { const s = String(a || ''), i = s.indexOf('|'); if (i < 0) return; const topic = s.slice(0, i), key = s.slice(i + 1);
   UI.beastTab = null; UI.guideTopic = topic; (UI.guideSel = UI.guideSel || {})[topic] = key; Q.go('bestiary'); };
@@ -75537,7 +75808,7 @@ const topOf = im => { if (tops.has(im)) return tops.get(im); let out = null;
   try { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, im.naturalWidth || 16, im.naturalHeight || 16, 0, 0, 16, 16);  const d = g.getImageData(0, 0, 16, 16).data;
     for (let y = 0; y < 16 && !out; y++) for (const x of [7, 8, 6, 9, 5, 10]) if (d[(y * 16 + x) * 4 + 3] > 40) { out = { x, y }; break; } } catch (e) {  }
   tops.set(im, out); return out; };
-Q.hearthKeepDraw = async (x, { K = 1, at }, list, load) => { const H = A.ROOMS && A.ROOMS.hearth, mine = list.filter(e => ['tools', 'pages', 'slips', 'boots', 'bells'].includes(e.row)); if (!mine.length || !H || !H.rail) return;
+Q.hearthKeepDraw = async (x, { K = 1, at }, list, load) => { const H = A.ROOMS && A.ROOMS.hearth, mine = list.filter(e => ['tools', 'pages', 'slips', 'boots', 'bells', 'books'].includes(e.row)); if (!mine.length || !H || !H.rail) return;
   const tools = mine.filter(e => e.row === 'tools'), r = R.SLOTS.tools.rail; if (tools.length) at(H.rail.g(), r.x - 1, r.y - 1);
   for (const e of tools) { if (e.more) { at(H.peg(), e.x + 6, r.y + r.h - 2); at(H.tag(18, 12), e.x + 4, e.y + 5); continue; }
     const ik = e.id + '@' + K, im = imgs[ik] || (imgs[ik] = await load(Q.hearthItemUrl ? Q.hearthItemUrl(e.id, K) : A.itemUrl ? A.itemUrl(e.id) : null)); if (!im) continue; imgs[e.id] = im;
@@ -75546,7 +75817,8 @@ Q.hearthKeepDraw = async (x, { K = 1, at }, list, load) => { const H = A.ROOMS &
   for (const e of mine.filter(e => e.row === 'pages')) { at(H.page(e.sketch, e.more), e.x, e.y); if (e.more) at(H.tag(14, 10), e.x + 2, e.y + 4); }
   mine.filter(e => e.row === 'slips').forEach((e, i) => { at(H.slip(i, e.more), e.x, e.y); if (e.more) at(H.tag(14, 10), e.x + 2, e.y + 7); });
   for (const e of mine.filter(e => e.row === 'boots')) at(H.boots(Math.max(0, Math.min(4, e.wear || 0))), e.x, e.y);
-  const B = A.HANDMADE && A.HANDMADE.BELLS; if (B) for (const e of mine.filter(e => e.row === 'bells')) { at(B.rail(), e.x, e.y); for (const id of e.bells) if (B[id]) at(B[id](), e.x + R.SLOTS.bells.at[id], e.y + 4); } };
+  const B = A.HANDMADE && A.HANDMADE.BELLS; if (B) for (const e of mine.filter(e => e.row === 'bells')) { at(B.rail(), e.x, e.y); for (const id of e.bells) if (B[id]) at(B[id](), e.x + R.SLOTS.bells.at[id], e.y + 4); }
+  const S = A.HANDMADE && A.HANDMADE.BOOKCASE; if (S) for (const e of mine.filter(e => e.row === 'books')) at(S(e.books), S.at[0], S.at[1]); };
 
 const glintCv = document.createElement('canvas'); glintCv.width = glintCv.height = 16;
 const glint = (x, moving) => { if (!moving) return; const now = performance.now() / 1000;
@@ -75667,7 +75939,7 @@ DQ.unlockSay = (sk, entries) => {
     if (recipes.has(e)) { add(`You can now ${MAKE[sk] || 'make'}`, e); continue; }
     if ((m = e.match(/^Beast bonuses \+([\d.]+)%$/))) { out.push(`Your beasts' bonuses are ${m[1]}% stronger.`); continue; }
     if (/^Farm animals /.test(e)) { out.push(`Your f${e.slice(1)}.`); continue; }
-    if (/^(Pick|Hire|Carve|Set|Train) /.test(e)) { out.push(`You can now ${low(e)}.`); continue; }
+    if (/^(Pick|Hire|Carve|Set|Train|Write) /.test(e)) { out.push(`You can now ${low(e)}.`); continue; }
     if (/\([^()]+\)$/.test(e) || /^(Ability|Technique): /.test(e) || (/^[^:]+: /.test(e) && !/^Equip: /.test(e) && !/^The (Bags|Pendulum|Haul): /.test(e))) { out.push(DQ.perkSay(e, sk)); continue; }
     if ((m = e.match(/^Equip: (.+)$/))) add('You can now use', m[1]);
     else if ((m = e.match(/^(.+) spell$/))) add('You can now cast', m[1]);
@@ -75817,6 +76089,8 @@ Q.unlockDestination = (sk, level, name) => {
  if (field) return route('fieldwork', field.id, page, () => { U.huntMode='field'; U.focusTask(page, 'lure:' + field.id, null, sk); });
  const study = sk === 'research' && /^Tier (II|III|IV) studies$/.test(name) && ['II','III','IV'].indexOf(name.split(' ')[1]) + 2;
  if (study) return route('study-tier', study, page, () => { U.tab.researchChoice=null; U.tab.researchTier=study; open(page); });
+ const shelf = sk === 'research' && ({'Write books on towns':5,'Write four more books on towns':5,'Write books on creatures':6,'Write four more books on creatures':6,'Write books on materials':7,'Write books on gems and seeds':7,'Write a book about yourself':7})[name];
+ if (shelf) return route('study-tier', shelf, page, () => { const next = Q.treatiseNext && Q.treatiseNext(shelf, level); U.tab.researchTier=shelf; U.tab.researchChoice=next||null; open(page); });
  const reward = D.DEPTH_REWARDS?.[sk]?.find(r => r.lvl === level && (name === r.name || name.startsWith(r.name + ' (')));
  const technique = D.TECHNIQUES?.find(t => t.skill === sk && t.lvl === level && name.startsWith('Technique: ' + t.name + ' ('));
  return route('reference', name, page, () => Q.modal({title:name, wide:true,
@@ -76112,7 +76386,7 @@ function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';
  if(e.classList.contains('danger')||['newgame','lodelete','sellanimal'].includes(act))return'danger';
  if(e.dataset.uiAct)return e.dataset.uiAct==='plain'?'secondary':e.dataset.uiAct;
- if(act==='stop'||act==='act'&&Q.act?.kind===e.dataset.a&&Q.act?.id===e.dataset.b)return'running';
+ if(act==='stop'||act==='notesstop'||act==='act'&&Q.act?.kind===e.dataset.a&&Q.act?.id===e.dataset.b)return'running';
  if(act==='plantall'||act==='harvestall')return'secondary';
  if(act==='storynext'&&e.closest('.op-talk'))return'commit';
  if(e.classList.contains('primary')&&e.closest('.home-next .btnrow'))return'commit';

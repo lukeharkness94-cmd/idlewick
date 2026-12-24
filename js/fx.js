@@ -243,7 +243,7 @@ DQ.actionTargets = page => {
   // Village signals only a project you can finish now, not one you could merely add to (20 Nov, owner).
   if(page==='projects')return Object.entries(D.PROJECTS||{}).filter(([id,p])=>p.town===s.town&&!s.projects[id]&&(DQ.projectReady ? DQ.projectReady(id) : DQ.canAfford(p.cost))).map(([id])=>({page,id}));
   if(page==='farming'&&DQ.skillUnlocked('farming'))return [...s.farm.plots.map((p,i)=>DQ.plotRipe(p)?{page,id:i,kind:'crop'}:null),...s.farm.animals.map((a,i)=>a.stored>0?{page,id:i,kind:'animal'}:null)].filter(Boolean);
-  if(page==='research'&&DQ.scholarOpen?.()&&DQ.researchSlots){const free=Math.max(0,DQ.researchSlots()-(s.research?.active||[]).length);return D.TECHS.filter(t=>!DQ.techReason(t)&&DQ.techCanAfford(t)).slice(0,free).map(t=>({page,id:t.id}));}
+  if(page==='research'&&DQ.scholarOpen?.()&&DQ.researchSlots){const free=DQ.studySlotsFree();return D.TECHS.filter(t=>!DQ.techReason(t)&&DQ.techCanAfford(t)).slice(0,free).map(t=>({page,id:t.id}));}
   return [];
 };
 DQ.actionCount = page => DQ.actionTargets(page).length;

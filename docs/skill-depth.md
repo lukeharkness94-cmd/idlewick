@@ -11,8 +11,8 @@ date. Everything above them is written by hand.
 ## The layers
 
 - **Methods** (`D.DEPTH_METHODS`, `S.depth.method`): each is a trade-off (something better, something worse), applied
-  only through `DQ.extraSpeed`, `DQ.dblChance` and `DQ.extraXp` while that skill works (Scholarship's speed through
-  `DQ.researchRate`). Fighting styles' methods work in the practice yard (Melee, Ranged) or Alchemy (Magic) only, so
+  only through `DQ.extraSpeed`, `DQ.dblChance` and `DQ.extraXp` while that skill works (Scholarship has none: its choice is
+  what to study or write next). Fighting styles' methods work in the practice yard (Melee, Ranged) or Alchemy (Magic) only, so
   fights are unchanged. `DQ.speedMult`'s ceiling is 1.5 so a slower method is truthful for a new hero.
 - **Conditions**: each spot favours one weather or hour from its skill's list, picked from its id (deterministic).
   The town's weather (`DQ.townWeather`) or the hour's phase (`DQ.townLight`) matching gives +15% double and rare x3.
@@ -155,7 +155,7 @@ Built since this list was first written:
 Still to build (nothing in the code yet): shoring risk beyond Mining's Shoring method; hunting trails kept across
 sessions; seasoning beyond herbs and pepper, preserves that keep, town menus and feasts for restorations; reforging and
 named smithed pieces; trinket charges and heirlooms that grow; more refits, wagons and lifts; elixirs as a kind of their
-own; disenchanting and item bonds; Scholarship translations, lectures, treatises and legend maps; lost islands; hidden
+own; disenchanting and item bonds; Scholarship translations, lectures and legend maps; lost islands; hidden
 paths that shorten travel between towns; combos. The +1% perks fold into steps later.
 
 Dropped by later owner rules, not to be built: stances (folded into Pace, 4 Dec 2026), attack-type choices (one hit
@@ -376,14 +376,14 @@ Reward checkpoints in unlock order: 10 Working grades · 20 Slow inking · 30 Qu
 |---|---|---|---|
 | 1 | Read the name in the margin | Skill decision | Finish Pond provisions and Mabel has something to tell you. |
 | 1 | Follow the torn sketch | Skill decision | Finish Goblin counter sketches and Orrin wants a word. |
-| 1 | Follow up when you like | Skill decision | A lead stays in your journal until you want it. |
-| 10 | Tier II studies | Shared | A second tier of studies opens. |
 | 20 | Second study slot | Shared | Two studies at once, and Tier III. |
-| 60 | Library orders | Shared | Someone you know wants studies finished: complete a number of them for coins and XP. |
-| 80 | Study records | Shared | How many times you have finished each study. |
-| 99 | Scholarship mastery | Shared | You study 6% faster. |
+| 40 | Treatises on towns | Shared | Write a book about a town, and any shop will sell you its local supplies. |
+| 60 | Write about its creatures | Skill decision | Then say which drop you’re after when you track one: that one twice as often, the rest half as often. |
+| 70 | Visiting scholars | Shared | A visiting scholar now and then: your next studies give double XP, and leave a small gift. |
+| 80 | Treatises on materials | Shared | Write a book about a material and you get a new way to work it: old armour back into bars, seeds out of your own crops. |
+| 99 | A book about yourself | Shared | One more book, and a title to go with it. |
 
-Reward checkpoints in unlock order: 10 Tier II studies · 20 Second study slot · 30 Tier IV studies · 40 Close reading · 50 Skimming · 60 Library orders · 70 Visiting scholars · 80 Study records · 90 Cross-referencing · 99 Scholarship mastery.
+Reward checkpoints in unlock order: 10 Tier II studies · 20 Second study slot · 30 Tier IV studies · 40 Treatises on towns · 50 Four more towns · 60 Library orders · 70 Visiting scholars · 80 Treatises on materials · 90 Treatises on gems and seeds · 99 A book about yourself.
 
 ### Sailing
 

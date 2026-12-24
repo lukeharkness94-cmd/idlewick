@@ -68,7 +68,10 @@ const SLOTS = {
   boots: { slots: [[10, 192]], w: 24, h: 14 },
   /* the bells brought home from the King's vaults (js/bell_raids.js): one short rail over the notice board, one bell a
      twist, each in its own place; one hotspot for the lot */
-  bells: { slots: [[156, 16]], w: 42, h: 20, at: { heavy: 1, hides: 11, shields: 21, payday: 31 } }
+  bells: { slots: [[156, 16]], w: 42, h: 20, at: { heavy: 1, hides: 11, shields: 21, payday: 31 } },
+  /* the hero's own treatises (js/treatises.js), standing in the bookcase in place of the old books: the bookcase keeps
+     its way to the Field guide, and its tooltip counts them */
+  books: { slots: [[8, 64]], w: 36, h: 110, on: 'shelf' }
 };
 
 /* ---------- boxes ---------- */
@@ -143,14 +146,15 @@ const SLIPS_MAX = 3;
 
 /* ---------- the whole plan: what the hearth shows from what the save says ----------
    input: { tools: [{ fam, id, name }], pages: [{ topic, key, name, kind, ... }] (already finished and sorted),
-   slips: [{ id, name }], bells: [{ id, name }], reached, total }. Returns the placed pieces in room px, each with its hotspot's label and
+   slips: [{ id, name }], bells: [{ id, name }], books: [{ id, name }], reached, total }. Returns the placed pieces in room px, each with its hotspot's label and
    action (slips have none: they sit under the note, which keeps the way to Quests). */
-const plan = ({ tools = [], pages = [], slips = [], bells = [], reached = 1, total = 8 } = {}) => [].concat(
+const plan = ({ tools = [], pages = [], slips = [], bells = [], books = [], reached = 1, total = 8 } = {}) => [].concat(
   row('tools', tools.map(t => ({ key: 'tool:' + t.fam, id: t.id, fam: t.fam, name: t.name, label: `${t.name}, on the rack, open Tools`, act: ['go', 'tools'] }))),
   row('pages', pages.map(p => ({ key: 'page:' + p.topic + '|' + p.key, kind: p.kind, sketch: sketchOf(p.kind), name: p.name, label: `Field guide: ${p.name}, every entry`, act: ['rememberguide', p.topic + '|' + p.key] }))),
   row('slips', slips.map(s => ({ key: 'slip:' + s.id, id: s.id, name: s.name, noSpot: true, label: `Done: ${s.name}` }))),
   row('boots', [{ key: 'boots:' + bootWear(reached, total), wear: bootWear(reached, total), name: 'Your boots', label: bootLabel(reached, total), act: ['go', 'map'] }]),
-  row('bells', !bells.length ? [] : [{ key: 'bells:' + bells.map(b => b.id).join('+'), bells: bells.map(b => b.id), name: 'Vault bells', label: `From the King’s vaults: ${bells.map(b => b.name.replace(/^The /, 'the ')).join(', ')}. Open Bell Raids`, act: ['go', 'bellraids'] }]));
+  row('bells', !bells.length ? [] : [{ key: 'bells:' + bells.map(b => b.id).join('+'), bells: bells.map(b => b.id), name: 'Vault bells', label: `From the King’s vaults: ${bells.map(b => b.name.replace(/^The /, 'the ')).join(', ')}. Open Bell Raids`, act: ['go', 'bellraids'] }]),
+  row('books', !books.length ? [] : [{ key: 'books:' + books.map(b => b.id).join('+'), books: books.map(b => b.id), name: 'Your books', noSpot: true, label: `${books.length} of your own books` }]));
 
 /* ---------- when it may run ---------- */
 /* off: nothing (a simulation, a forecast); still: the end state, nothing moves (Reduce effects or reduced motion) */

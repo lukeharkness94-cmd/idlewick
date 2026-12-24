@@ -18,7 +18,7 @@ DQ.sourceOf = id => {
   }
   if (id.startsWith('crop_')) return { kind: 'farm', page: 'farming', skill: 'farming', lvl:D.CROP[id.slice(5)]?.lvl||1, name: it.name };
   const animal = (D.ANIMALS || []).find(a => a.prod === id); if (animal) return { kind: 'animal', page: 'farming', skill: 'farming', lvl:animal.lvl, name: animal.name };
-  const recipes = Object.values(D.RECIPES || {}).filter(r => r.out && r.out[id] && (!r.secret || DQ.recipeUsable?.(r))).sort((a,b)=>a.lvl-b.lvl);
+  const recipes = Object.values(D.RECIPES || {}).filter(r => r.out && r.out[id] && !r.treatise /* a treatise's recipe turns one thing into another both ways (js/treatises.js), so it is never where a thing comes from */ && (!r.secret || DQ.recipeUsable?.(r))).sort((a,b)=>a.lvl-b.lvl);
   const recipe=recipes.find(r=>Object.keys(r.out)[0]===id);
   const recipeSource=r=>({kind:'recipe',id:r.id,page:D.SK[r.skill].page,skill:r.skill,lvl:r.lvl,town:r.town,name:r.name});
   const readyRecipe=recipes.find(r=>Object.keys(r.out)[0]===id&&DQ.skillUnlocked(r.skill)&&DQ.lvl(r.skill)>=r.lvl&&!(DQ.recipeGate?.(r))&&!DQ.recipeDiscovery?.(r));

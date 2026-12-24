@@ -50,7 +50,7 @@ const nodeFor = id => { let best = null;
     const ms = Q.durFor(kind, n.id); if (!best || ms < best.ms) best = { kind, id: n.id, ms }; }
   return best; };
 const canWork = r => !r.once && Q.skillUnlocked(r.skill) && Q.lvl(r.skill) >= r.lvl && !Q.recipeGate?.(r) && (!Q.recipeUsable || Q.recipeUsable(r)) && !Q.recipeDiscovery(r);
-const recipesFor = id => Object.values(D.RECIPES).filter(r => r.out[id] && Object.keys(r.in).every(plain) && canWork(r));
+const recipesFor = id => Object.values(D.RECIPES).filter(r => r.out[id] && !r.treatise && Object.keys(r.in).every(plain) && canWork(r));
 const spare = (id, ctx) => Math.max(0, Q.have(id) - (ctx.used[id] || 0));
 const copy = c => ({ left: c.left, ms: c.ms, used: { ...c.used } });
 /* the steps that bring n of an item to hand, or null. Held stock first, then a shop, then the wild, then the bench. */
