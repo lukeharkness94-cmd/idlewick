@@ -40,3 +40,13 @@ const egg0 = Q.eggUrl; if (egg0) Q.eggUrl = (id, k = 1) => { const d = pics['egg
 /* empty pages, 72 px in the panel and 144 on a whole page: 24 logical */
 const empty0 = Q.emptyArt; if (empty0) Q.emptyArt = (kind, box = 72, alt = '') => { const d = pics['empty:' + kind]; if (!d) return empty0(kind, box, alt); const k = Math.max(1, Math.floor(box / 24)); return A.img(url('empty:' + kind, k, at('empty:' + kind, d, 64, 64, 24, 24)), 24, 24, box, 'empty-art', alt); };
 })();
+/* a weapon with an element on it (js/attune.js) shows it in every picture of it: the plain drawing with the element laid
+   on (js/hand_magic_1.js H.withElement), kept under a name of its own so a change of element is a change of picture */
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H || !H.withElement || !A.itemUrl || !A.ITEM_BIG) return;
+const worn = (id, as) => { const els = as || (Q.elementsOn && id ? Q.S && Q.elementsOn(id) : null), f = els && els.length ? A.ITEM_BIG[id] : null; if (!f || !f.G) return id;
+  const k = id + '~' + els.join('.'); if (!H.made.item[k]) { const list = els.slice(), b = Q.attuneKey ? Q.attuneKey(id) : id; A.ITEM_BIG[k] = H.made.item[k] = H.spr(() => H.withElement(f.G(), b, list)); } return k; };
+for (const [o, n] of [[A, 'itemUrl'], [A, 'itemBigUrl'], [Q, 'itemFineUrl']]) { const f0 = o[n]; if (f0) o[n] = (id, ...a) => f0(worn(id), ...a); }
+/* the bench's picture: the weapon as it would look with these on */
+A.withElements = (id, els) => worn(id, els);
+})();

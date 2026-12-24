@@ -27,19 +27,23 @@ const owned = () => { const w = S().equip.weapon, ids = new Set([...Object.keys(
 const target = () => { const id = fightAct() ? UI.shownFoeId() : UI.cwCreature || document.querySelector('#view .cw-mon.selected .cw-creature-choice')?.dataset.b, m = id && D.MON[id];
   return m && (fightAct() || met(m.id)) ? m : null; };
 const fightOf = m => DQ.fight && DQ.fight.id === m.id ? DQ.fight : null;
+/* what a weapon's hit counts as on this creature: its own type, or the element on it that finds the weak spot (js/attune.js) */
+const countDt = (it, m) => { const k = kindDt(it); return k && DQ.countsAs(m, fightOf(m), k, it.id); };
 /* the hit a weapon would land on this creature, by the engine's own rule (Attack + the weapon's attack, times the type) */
-const hitOn = (it, m, dt) => { const w = DQ.weakOf(m, fightOf(m)), base = DQ.attackLvl() + ((it && it.b && it.b.str) || 0);
+const hitOn = (it, m, dt0) => { const dt = DQ.countsAs(m, fightOf(m), dt0, it && it.id), w = DQ.weakOf(m, fightOf(m)), base = DQ.attackLvl() + ((it && it.b && it.b.str) || 0);
   return base * (w.weak.includes(dt) ? DQ.typeMult(m, 'weak') : w.resist.includes(dt) ? DQ.typeMult(m, 'resist') : 1); };
 const multText = (m, dt) => { const w = DQ.weakOf(m, fightOf(m)); return w.weak.includes(dt) ? `×${DQ.typeMult(m, 'weak')} damage` : w.resist.includes(dt) ? `×${DQ.typeMult(m, 'resist')} damage` : ''; };
 const short = m => esc(m.boss && m.boss.short || m.name);
 /* one line under the foe card: the best thing to do about its weak spot, or nothing when you already hit it */
 UI.cwWeakHint = m => {
-  if (!m) return ''; const w = DQ.weakOf(m, fightOf(m)), mine = DQ.myDtype && DQ.myDtype(); if (!w.weak.length || w.weak.includes(mine)) return '';
+  if (!m) return ''; const w = DQ.weakOf(m, fightOf(m)), mine = DQ.myDtype && DQ.myDtype(m); if (!w.weak.length || w.weak.includes(mine)) return '';
   const cur = D.ITEMS[S().equip.weapon], now = hitOn(cur, m, mine);
-  const best = owned().map(id => D.ITEMS[id]).filter(it => wearable(it) && w.weak.includes(kindDt(it)))
-    .map(it => ({ it, hit: hitOn(it, m, kindDt(it)) })).filter(x => x.hit > now).sort((a, b) => b.hit - a.hit)[0];
-  if (best) { const dt = kindDt(best.it);
+  const best = owned().map(id => D.ITEMS[id]).filter(it => wearable(it) && w.weak.includes(countDt(it, m)))
+    .map(it => ({ it, hit: hitOn(it, m, countDt(it, m)) })).filter(x => x.hit > now).sort((a, b) => b.hit - a.hit)[0];
+  if (best) { const dt = countDt(best.it, m);
     return `<div class="cw-weak"><button type="button" class="btn sm primary" data-do="combatequip" data-a="${best.it.id}" data-tip="text:${esc(best.it.name)} deals ${esc(D.DTYPES[dt].name)}: ${esc(multText(m, dt))} and +10% to hit against the ${short(m)}">${DQ.itemIco(best.it)}Use ${esc(best.it.name)} (${esc(multText(m, dt))})</button></div>`; }
+  /* an element you can put on the weapon in your hand (js/attune.js): the way to the bench, nothing spent from here */
+  const el = DQ.attuneFor && DQ.attuneFor(m); if (el) return `<div class="cw-weak"><button type="button" class="btn sm" data-do="attunego" data-a="${el}" data-tip="text:At the enchanting bench. Your hits would count as ${esc(D.DTYPES[el].name.toLowerCase())}: ${esc(multText(m, el))} on every hit">${ico('enchanting')}Put ${esc(D.DTYPES[el].name.toLowerCase())} on your ${esc(cur ? cur.name.toLowerCase() : 'weapon')}</button></div>`;
   /* a spell you know in its element (a fifth of your damage, so after a weapon) */
   const sp = DQ.skillUnlocked('magic') && (D.SPELLS || []).filter(s => DQ.lvl('magic') >= s.lvl && w.weak.includes(D.SPELL_EL[s.id])).pop(), on = DQ.spellOn() && DQ.spellKnown();
   if (sp && !(on && on.id === sp.id)) return `<div class="cw-weak"><button type="button" class="btn sm" data-do="boardspell" data-a="${sp.id}" data-tip="text:${esc(sp.name)} is ${esc(D.DTYPES[D.SPELL_EL[sp.id]].name)} magic: ${esc(multText(m, D.SPELL_EL[sp.id]))} on its spell hits">${ico('magic')}Ready ${esc(sp.name)}</button></div>`;
@@ -50,7 +54,7 @@ UI.cwWeakHint = m => {
   return `<div class="cw-weak"><span>Weak to ${esc(D.DTYPES[dt].name)}: ${esc((kind[1].plural || kind[1].name + 's').toLowerCase())} deal it</span>${get && UI.routeChip ? UI.routeChip(get.id) : ''}</div>`;
 };
 /* the tag a weapon wears against the creature in view: "×1.5 vs Mudling", or the resisted "×0.5 vs Mudling" */
-const weakTag = (it, m) => { if (!m || !it) return ''; const dt = kindDt(it), w = DQ.weakOf(m, fightOf(m)); if (!dt) return '';
+const weakTag = (it, m) => { if (!m || !it) return ''; const dt = countDt(it, m), w = DQ.weakOf(m, fightOf(m)); if (!dt) return '';
   const k = w.weak.includes(dt) ? 'good' : w.resist.includes(dt) ? 'bad' : ''; return k ? `<span class="cwj-tag ${k}" data-tip="text:${esc(D.DTYPES[dt].name)} against the ${short(m)}: ${esc(multText(m, dt))}${k === 'good' ? ' and +10% to hit' : ''}">${esc(multText(m, dt).replace(' damage', ''))} vs ${short(m)}</span>` : ''; };
 
 /* ---------- the journal ---------- */
@@ -110,8 +114,8 @@ const stripUpdate = x => {
   const area = act && act.area && (DQ.combatAreas ? DQ.combatAreas(S().town) : []).find(a => a.id === act.area);
   if (!area) { el?.remove(); return; }
   const mine = DQ.myDtype && DQ.myDtype(), shown = UI.shownFoeId(), trk = act.track ? act.id : null;
-  const sig = JSON.stringify([area.id, shown, trk, mine, area.monsters.map(x => met(x.id))]); if (el && el.dataset.sig === sig) return;
-  const tiles = DQ.encounterOdds(area).map(o => { const m = o.monster, k = met(m.id), w = k ? DQ.weakOf(m, fightOf(m)) : null, mark = w && w.weak.includes(mine) ? 'good' : w && w.resist.includes(mine) ? 'bad' : '';
+  const sig = JSON.stringify([area.id, shown, trk, mine, DQ.elementsOn(), area.monsters.map(x => met(x.id))]); if (el && el.dataset.sig === sig) return;
+  const tiles = DQ.encounterOdds(area).map(o => { const m = o.monster, k = met(m.id), w = k ? DQ.weakOf(m, fightOf(m)) : null, own = DQ.myDtype ? DQ.myDtype(m) : mine, mark = w && w.weak.includes(own) ? 'good' : w && w.resist.includes(own) ? 'bad' : '';
     const nm = k ? m.name : 'Unknown creature', tip = `${nm}, Lv ${m.cl}, ${o.pct}% of encounters${mark === 'good' ? ', weak to your hits' : mark === 'bad' ? ', resists your hits' : ''}. Click to track it`;
     return `<button type="button" class="cwj-mon ${m.id === shown ? 'here' : ''} ${mark}" data-do="hunttrack" data-a="${m.id}" data-b="${area.id}" aria-pressed="${trk === m.id}" aria-label="${esc(tip)}" data-tip="text:${esc(tip)}">${DQ.monSprite(m, 32, k ? '' : 'sil')}<small>Lv ${m.cl}</small>${mark ? `<i class="cwj-mark" aria-hidden="true">${mark === 'good' ? '✓' : '✗'}</i>` : ''}</button>`; }).join('');
   /* the last tile opens Where to fight over the stage, for another area, the fight carrying on behind it */

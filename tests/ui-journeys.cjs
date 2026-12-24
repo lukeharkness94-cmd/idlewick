@@ -40,7 +40,7 @@ const URL=process.env.IDLEWICK_URL||'http://127.0.0.1:8765/';
   {const {ctx,page,errors}=await fresh();
    await page.evaluate(()=>{const S=DQ.S,D=DQ.data;S.stats.harvest=20;S.stats.craft=30;S.stats.smith=20;S.unlocked.farming=true;S.xp.farming=D.XPF[10];DQ.checkActionUnlocks();DQ.closeModal&&DQ.closeModal();DQ.closeModal&&DQ.closeModal();for(const k of ['attack','strength','defence','hitpoints'])S.xp[k]=D.XPF[20];S.inv.bronze_sword=1;S.inv.iron_body=1;DQ.equipItem('bronze_sword');DQ.equipItem('iron_body');DQ.ui.tab['cross:brewery']='potions';/* first goals live on the Researched potions tab since 17 Nov */DQ.go('brewery');});
    await page.waitForTimeout(200);const herb=await page.locator('.herb-goals').innerText();assert.match(herb,/Research Herbalism/);assert.match(herb,/Healing draught/);assert.match(herb,/Potion of Might/);
-   await page.evaluate(()=>{DQ.closeModal&&DQ.closeModal();DQ.go('enchanting');});await page.waitForTimeout(200);
+   await page.evaluate(()=>{DQ.closeModal&&DQ.closeModal();DQ.ui.tab['cross:enchanting']='equipment';/* shards come first since 24 Dec 2026 */DQ.go('enchanting');});await page.waitForTimeout(200);
    const ench=await page.locator('#view .lr-enchant').innerText();/* left to right (13 Dec 2026): worn gear, its enchantments, the picked one's cost */assert.match(ench,/best first/i);assert.match(ench,/sword/i);assert.match(ench,/Arcane rune\s*\d+\s*\/\s*\d+/);/* compact held / required counts (18 Nov) */
    assert.deepEqual(errors,[]);await ctx.close();done.push('Herbalism and Enchanting: first goals, materials and a recommended first item (seeded)');}
 

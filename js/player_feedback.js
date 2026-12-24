@@ -24,7 +24,7 @@ Q.on('ui',()=>{for(const el of document.querySelectorAll('[data-study-kind]')){c
 /* a spell or art you have not learned yet is never named (AGENTS §4, locked content): it is counted as "more to learn" */
 Q.dtypeSources=dt=>{const D0=D.DTYPES[dt];if(!D0)return'';const has=(sk,lv)=>(!Q.skillUnlocked||Q.skillUnlocked(sk))&&Q.lvl(sk)>=lv;let hidden=0;const w=Object.values(D.WTYPES).filter(x=>x.dtype===dt).map(x=>x.plural||x.name+'s'),sp=(D.SPELLS||[]).filter(s=>D.SPELL_EL[s.id]===dt).filter(s=>has('magic',s.lvl)||(hidden++,false)).map(s=>s.name+' (spell)'),ar=Object.entries(D.ARTS||{}).flatMap(([st,l])=>l.filter(a=>a.dtype===dt).filter(a=>has(st,a.lvl)||(hidden++,false)).map(a=>`${a.name} (${st==='melee'?'technique':'shot'})`));const all=[...w,...sp,...ar];return `${D0.name}: ${all.length?all.join(', ')+(hidden?', and more to learn':''):'nothing you know yet'}`;};
 Q.damageEstimate=(m=Q.combatFocus?.())=>{
- const p=Q.pstats(),w=D.WTYPES[D.weaponType()],dtype=p.dtype||w.dtype,wr=m?Q.weakOf(m,Q.fight):{weak:[],resist:[]},weak=wr.weak.includes(dtype),resist=wr.resist.includes(dtype),mult=m?(weak?Q.typeMult(m,'weak'):resist?Q.typeMult(m,'resist'):1):1;
+ const p=Q.pstats(),w=D.WTYPES[D.weaponType()],dtype=Q.countsAs(m,Q.fight,p.dtype||w.dtype),wr=m?Q.weakOf(m,Q.fight):{weak:[],resist:[]},weak=wr.weak.includes(dtype),resist=wr.resist.includes(dtype),mult=m?(weak?Q.typeMult(m,'weak'):resist?Q.typeMult(m,'resist'):1):1;
  const acc=p.acc*w.acc*(weak?1.1:1),def=m?(m.def+8)*(64+m.def):0,chance=m?Q.clamp(acc>def?1-(def+2)/(2*(acc+1)):acc/(2*(def+1)),.05,.95):1;
  const max=Math.max(1,Math.round(p.max*w.dmg*mult*(m?1+Q.beastBonus(m.id):1)*(m?.boss||m?.mini?Q.buffMult('boss'):1))),seconds=Q.combatInterval()/1000;
  /* the equipped spell, on its own timer */

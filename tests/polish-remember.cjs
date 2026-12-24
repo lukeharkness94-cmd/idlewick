@@ -27,12 +27,12 @@ const { harness } = require('./engine-harness.cjs');
   assert.ok(T.swap.delay > 0 && T.swap.delay < .5 && T.swap.glint >= .5 && T.swap.glint <= 1.5, 'the glint is under a second and a half');
   assert.ok(T.ui >= .2 && T.ui <= .3, 'interface motion about a quarter second');
   /* the layout: every new slot inside the room, on no fixed piece, the hero, the rug or another slot */
-  const all = R.boxes(), mine = all.filter(b => /^(tools|pages|slips|boots|bells):/.test(b.key));
+  const all = R.boxes(), mine = all.filter(b => /^(tools|pages|slips|boots|bells|magic_\w+):/.test(b.key));
   assert.ok(mine.length >= 12, 'the new slots are in the table');
   for (const b of mine) assert.ok(R.inside(b, R.ROOM), b.key + ' inside the room');
   for (const b of mine) for (const o of all) { if (o === b || (b.key === 'tools:rail' && /^tools:\d/.test(o.key)) || (o.key === 'tools:rail' && /^tools:\d/.test(b.key))) continue;
-    if (b.on && b.on === o.key) { assert.ok(R.inside(b, o), `${b.key} sits on its ${o.key}`); continue; }
-    if (/^(tools|pages|slips|boots|bells):/.test(o.key) || o.key in R.FIXED) assert.ok(!R.hit(b, o), `${b.key} covers ${o.key}`); }
+    if (R.sits(b, o)) { assert.ok(Array.isArray(b.on) ? b.x >= o.x && b.x + b.w <= o.x + o.w && b.y + b.h > o.y && b.y + b.h <= o.y + o.h + 1 : R.inside(b, o), `${b.key} sits on its ${o.key}`); continue; }
+    if (/^(tools|pages|slips|boots|bells|magic_\w+):/.test(o.key) || o.key in R.FIXED) assert.ok(!R.hit(b, o), `${b.key} covers ${o.key}`); }
   /* the tools hang under the rail, not on it */
   for (const [x, y] of R.SLOTS.tools.slots) assert.ok(y >= R.SLOTS.tools.rail.y + R.SLOTS.tools.rail.h && x >= R.SLOTS.tools.rail.x && x + 16 <= R.SLOTS.tools.rail.x + R.SLOTS.tools.rail.w, 'a tool hangs under the rail');
   eq(R.overlaps([{ key: 'a', x: 0, y: 0, w: 4, h: 4 }, { key: 'b', x: 3, y: 3, w: 4, h: 4 }, { key: 'c', x: 1, y: 1, w: 3, h: 3, on: 'a' }, { key: 'd', x: 4, y: 0, w: 2, h: 2 }]), [['a', 'b'], ['b', 'c']], 'overlaps: touching is fine, a piece on its host is fine');

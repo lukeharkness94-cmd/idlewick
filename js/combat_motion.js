@@ -151,10 +151,17 @@ const POSTURE_OF = ['stand', 'crouch', 'kneel'];
 const bodyUrl = P => Q.heroBattleUrl(S().look, P.step, P.blink, POSTURE_OF[P.crouch | 0] || 'stand');
 
 const comps = A.lru ? A.lru(48 * 1048576) : new Map(); let scratch = null; /* hero composites, least recently used first out: 48 MB holds ~170 frames at 3x detail (336 x 216, about 290 KB each) */
+/* the element on the weapon in hand (js/attune.js, js/hand_magic_1.js), along it in art px from the fist: a layer behind
+   it and one over it, three frames about five times a second, one still frame under calm */
+const HELD = { sword: { u0: 9, u1: 46, w: 3.4 }, dagger: { u0: 6, u1: 21, w: 2.6 }, cutlass: { u0: 9, u1: 42, w: 4 }, warhammer: { u0: -8, u1: 7, w: 5, off: 33 }, axe: { u0: -3, u1: 10, w: 4, off: 44 }, knife: { u0: 3, u1: 14, w: 2.2 }, wand: { u0: 3, u1: 17, w: 2 }, staff: { u0: 56, u1: 88, w: 2.6 }, crossbow: { u0: 6, u1: 30, w: 3 } };
+const elFrame = () => (calm() ? 0 : Math.floor(performance.now() / 190) % 3);
+const elementOf = (W, P) => { const EH = A.HANDMADE, els = Q.elementsOn(W.id); if (!els.length || !EH || !EH.elementOn) return null; const bow = W.move === 'bow', h = W.bowLen * 1.5, b = P.draw > .5 ? 10 : 6;
+  const S = bow ? { u0: -h * .92, u1: h * .92, w: 2.2, bend: u => -b * (u / h) ** 2 } : HELD[W.move === 'throw' ? 'knife' : HELD[W.move] ? W.move : W.wt] || HELD.sword, t = elFrame();
+  return { key: els.join('.') + t, draw: (g, B, a, front) => { if (g.hand) g.hand((q, C) => { const o = C(B), r = a * Math.PI / 180, at = S.off ? [o[0] + Math.cos(r) * S.off, o[1] + Math.sin(r) * S.off] : o; return EH.elementSpans(S, els).flatMap(([e, s]) => EH.elementOn(q, at, S.off ? a + 90 : a, s, e, t, front)); }); } }; };
 const composite = (P, W) => {
   const K = RIG(); if (!K) return null; const body = imgOf(bodyUrl(P)); if (!body) return null;
-  const q = (v, s) => Math.round(v / s);
-  const key = [lookKey(), W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' || W.move === 'wand' ? spellCol() : ''].join('|');
+  const q = (v, s) => Math.round(v / s), EO = elementOf(W, P), held = (g, B, draw) => { if (EO) EO.draw(g, B, P.a, false); const r = draw(); if (EO) EO.draw(g, B, P.a, true); return r; };
+  const key = [lookKey(), EO ? EO.key : '', W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' || W.move === 'wand' ? spellCol() : ''].join('|');
   let c = comps.get(key); if (c) return c;
   const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = (w, h) => A.fineSpr(w, h, HERO_DETAIL), ramp = K.ramp || A.ramp, look = lookFor(S().look);
   /* trails and glows go on layers of their own, so the finish that the arms and the weapon take leaves them pale and bright */
@@ -162,17 +169,17 @@ const composite = (P, W) => {
   const metal = ramp(W.col || '#cdd5dc', { gl: .75 });
   if (W.move === 'bow') {
     const drawn = P.draw > .5, wood = ramp(W.col || '#9b6a3e');
-    bowDraw(g.front, N, P.a, W.bowLen, wood, drawn ? [P.hx + 1, P.hy] : null);
+    held(g.front, N, () => bowDraw(g.front, N, P.a, W.bowLen, wood, drawn ? [P.hx + 1, P.hy] : null));
     if (P.arrow > .5) { const from = drawn ? [P.hx + 1, P.hy] : [N[0] - 6, N[1] - 1], to = drawn ? at(from, 0, 14) : [N[0] + 7, N[1] - 1]; g.front.line(from, to, ramp('#c8a070')); g.front.fix(to, '#c7d2cd'); }
     arm(g.front, 'near', N, look, dy); arm(g.back, 'far', H, look, dy);
   } else if (W.move === 'crossbow') {
     /* both hands on it: the trigger hand at the grip behind the body, the near hand under the fore-stock */
-    TOOL.crossbow(g.back, H, P.a, ramp(W.col || '#9b6a3e'), { spanned: P.draw > .5 || P.arrow > .5, bolt: P.arrow > .5 });
+    held(g.back, H, () => TOOL.crossbow(g.back, H, P.a, ramp(W.col || '#9b6a3e'), { spanned: P.draw > .5 || P.arrow > .5, bolt: P.arrow > .5 }));
     arm(g.back, 'far', H, look, dy); arm(g.front, 'near', N, look, dy);
   } else if (W.move === 'throw' || W.move === 'wand') {
     /* one hand: a knife (until it is thrown) or a wand in the right hand, the shield (if any) on the near arm */
-    if (W.move === 'throw') { if (P.arrow > .5) TOOL.knife(g.back, H, P.a, metal); }
-    else { const tip = TOOL.wand(g.back, H, P.a, ramp(W.col || '#a07a4f'), ramp(spellCol(), { gl: .85 }));
+    if (W.move === 'throw') { if (P.arrow > .5) held(g.back, H, () => TOOL.knife(g.back, H, P.a, metal)); }
+    else { const tip = held(g.back, H, () => TOOL.wand(g.back, H, P.a, ramp(W.col || '#a07a4f'), ramp(spellCol(), { gl: .85 })));
       if (P.glow > .05) { const sc = ramp(spellCol(), { gl: .9 }), r = .6 + P.glow * 1.4; g.fxf.ell(tip, r, r, sc); if (P.glow > .5) for (const [i, j] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) g.fxf.fix([tip[0] + i * P.glow, tip[1] + j * P.glow], '#ffffff'); } }
     if (P.smear > .5) { const col = ramp('#f4ecd4'), dim = ramp('#b8b0a0'); for (let d = 8; d <= 56; d += 8) g.fxb.fix(at(H, P.a - d, 6), d > 32 ? dim.base : col.base); }
     arm(g.back, 'far', H, look, dy);
@@ -180,7 +187,7 @@ const composite = (P, W) => {
     if (P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
     arm(g.front, 'near', N, look, dy);
   } else if (W.move === 'staff') {
-    const B = at(H, P.a, -9), orb = ramp(W.orb, { gl: .85 }); TOOL.staff(g.back, B, P.a, orb);
+    const B = at(H, P.a, -9), orb = ramp(W.orb, { gl: .85 }); held(g.back, B, () => TOOL.staff(g.back, B, P.a, orb));
     const tip = at(B, P.a, 29);
     if (P.glow > .05) { const sc = ramp(spellCol(), { gl: .9 }), r = .8 + P.glow * 1.8; g.fxf.ell(tip, r, r, sc); if (P.glow > .5) for (const [i, j] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) g.fxf.fix([tip[0] + i * P.glow, tip[1] + j * P.glow], '#ffffff'); }
     arm(g.back, 'far', H, look, dy); arm(g.front, 'near', N, look, dy);
@@ -190,7 +197,7 @@ const composite = (P, W) => {
     if (P.smear > .5) { const col = ramp('#f4ecd4'), dim = ramp('#b8b0a0');
       if (W.move === 'stab') { for (let u = -9; u < 0; u++) g.fxb.fix(at(H, P.a, L + u, 0), u < -5 ? dim.base : col.base); }
       else for (let d = 8; d <= 74; d += 6) { const a2 = P.a - d; g.fxb.fix(at(H, a2, L - 1), d > 40 ? dim.base : col.base); g.fxb.fix(at(H, a2, L - 2.5), d > 30 ? dim.base : col.lo); } }
-    (TOOL[W.wt] || TOOL.sword)(g.back, H, P.a, metal); arm(g.back, 'far', H, look, dy);
+    held(g.back, H, () => (TOOL[W.wt] || TOOL.sword)(g.back, H, P.a, metal)); arm(g.back, 'far', H, look, dy);
     if (W.shield) { const m = ramp(W.shield, { gl: .7 }), sx = P.nx - 2 + P.shield * 2, sy = P.ny - 6 - P.shield * 2; g.front.poly([[sx, sy], [sx + 4, sy], [sx + 4, sy + 8], [sx + 2, sy + 11], [sx, sy + 8]], m); g.front.fix([sx, sy], m.gl); }
     if (P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
     arm(g.front, 'near', N, look, dy);

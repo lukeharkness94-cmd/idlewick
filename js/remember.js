@@ -55,7 +55,7 @@ Q.hearthKeep = () => { const out = keep0(); if (off()) return out;
   try { const tools = toolsNow(), now = Object.fromEntries(tools.map(t => [t.fam, t.id]));
     /* a tool that changed since Home last showed the rack catches the light (in memory only, never saved) */
     if (document.querySelector('.home-scene .hearth')) { const t = performance.now() / 1000; for (const f of R.swapped(rack.seen, now)) rack.at[f] = t; rack.seen = now; }
-    return out.concat(R.plan({ tools, pages: pagesNow(), slips: slipsNow(), bells: Q.raidBells ? Q.raidBells() : [], books: Q.treatisesWritten ? Q.treatisesWritten() : [], reached: reachedNow(), total: (D.TOWNS || []).length || 8 })); }
+    return out.concat(R.plan({ tools, pages: pagesNow(), slips: slipsNow(), bells: Q.raidBells ? Q.raidBells() : [], books: Q.treatisesWritten ? Q.treatisesWritten() : [], magic: Q.houseMagic ? Q.houseMagic() : [], reached: reachedNow(), total: (D.TOWNS || []).length || 8 })); }
   catch (e) { console.error('remember', e); return out; } };
 UI.DO.rememberguide = a => { const s = String(a || ''), i = s.indexOf('|'); if (i < 0) return; const topic = s.slice(0, i), key = s.slice(i + 1);
   UI.beastTab = null; UI.guideTopic = topic; (UI.guideSel = UI.guideSel || {})[topic] = key; Q.go('bestiary'); };

@@ -66,7 +66,7 @@ Q.beastHeroHit=(damage,m,f)=>{const id=Q.beastActive(),b=id&&Q.beastPassive(id);
 Q.beastDamage=(id,level=Q.petLevel(id))=>{const s=Q.beastSpec(id);return s?s.damage*(1+.12*Math.max(1,Math.min(MAX,level))):0;};
 /* Synchronised cadence: fixed species hit strength; attack spacing follows the hero's expected ordinary DPS.
    At bond 10, a companion supplies 17.5% of baseline hero DPS rather than dominating low-level equipment. */
-Q.beastHeroDps=m=>{const ps=Q.pstats(),W=D.WTYPES[D.weaponType()],wr=Q.weakOf(m,Q.fight),dtype=Q.myDtype(),mult=wr.weak.includes(dtype)?Q.typeMult(m,'weak'):wr.resist.includes(dtype)?Q.typeMult(m,'resist'):1;
+Q.beastHeroDps=m=>{const ps=Q.pstats(),W=D.WTYPES[D.weaponType()],wr=Q.weakOf(m,Q.fight),dtype=Q.myDtype(m),mult=wr.weak.includes(dtype)?Q.typeMult(m,'weak'):wr.resist.includes(dtype)?Q.typeMult(m,'resist'):1;
  const acc=ps.acc*W.acc*(wr.weak.includes(dtype)?1.1:1),def=(m.def+8)*(64+m.def),hit=acc>def?1-(def+2)/(2*(acc+1)):acc/(2*(def+1));
  const power=Q.ability('power')?1.22:1;return power*Math.max(.05,Math.min(.95,Math.max(.05,hit))*(Math.max(1,Math.round(ps.max*W.dmg*mult))+1)/2/(Q.combatInterval()/1000));};
 Q.beastAttack=(f,m)=>{const id=Q.beastActive();if(!id)return 0;

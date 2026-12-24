@@ -695,7 +695,7 @@ function combatRound() {
     if (S().ammo.n <= 0 && !DQ.have(S().ammo.id)) { const was = S().ammo.id; S().ammo = { id: null, n: 0 }; delete S().equip.ammo;
       if (!DQ.autoLoadAmmo() && !DQ.sim.on && !DQ.forecasting) DQ.log(`Out of ${D.ITEMS[was] ? D.ITEMS[was].name.toLowerCase() : 'arrows'}. You shoot plain shafts until you have more arrows.`); }
   }
-  const dtype = ps.dtype || W.dtype; f.lastEl = dtype; /* a combat art can change the damage type (combat_arts.js) */
+  const ownType = ps.dtype || W.dtype, dtype = DQ.countsAs(m, f, ownType); f.lastEl = dtype; /* a combat art can change the damage type (combat_arts.js), and an element on the weapon counts when it finds the weak spot (js/attune.js) */
   /* Hollow King changes form */
   if (m.id === 'hollowking') { const ph = f.hp > mhp * 2 / 3 ? 0 : f.hp > mhp / 3 ? 1 : 2; if (ph !== f.phase) { f.phase = ph; if (!DQ.sim.on) DQ.log(`The Hollow King changes! He’s now weak to ${D.HOLLOW_PHASES[ph].weak.join(' and ')}.`, 'bad'); } }
   let dealt = 0, tag = '';
@@ -756,6 +756,7 @@ function combatRound() {
       if (rx('dot')) f.dot = Math.min(RX.max, (f.dot || 0) + 1);
     }
     if (dealt) f.landed = (f.landed || 0) + 1;
+    if (dealt && weak && dtype !== ownType && !f.elSaid) { f.elSaid = 1; if (!DQ.sim.on && !DQ.forecasting) DQ.emit('elhit', { el: dtype, id: m.id }); }
     if (dealt && U.twin && chance(.2)) { dealt += rnd(1, Math.max(1, Math.round(max))); tag += ' twin'; fxHit('twin'); DQ.splat('foe', 'Twin cut', 'hit', 180); }
     if (dealt && U.arc && sty === 'magic' && chance(.2)) { dealt += Math.max(1, Math.round(dealt * .5)); fxHit('arc'); DQ.splat('foe', 'Arc', 'hit', 180); }
     if (dealt && U.stun && chance(.12)) { f.stun = 1; fxHit('stun'); }

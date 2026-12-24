@@ -110,10 +110,12 @@ if (typeof document === 'undefined' || !document.documentElement || !UI) return;
 const calm = () => document.documentElement.classList.contains('calm') || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 let gone = 0;
 Q.planText = ({ id, why }) => { const a = D.AB[id]; if (!a) return ''; if (why === 'open') return `Opening move: ${a.name}`; const w = why && TRIG[why] && TRIG[why].why; return `Your plan: ${a.name}${w ? `, ${w}` : ''}`; };
-Q.on && Q.on('abilplan', e => { if (Q.sim.on || Q.forecasting) return; const text = Q.planText(e); if (!text) return;
+/* one flat line over the stage as a blow lands, gone by itself (js/attune.js uses it too) */
+Q.stageSay = (icon, text) => {
   const show = () => { const arena = document.querySelector('#view .encounter-arena'); if (!arena) return;
     let el = arena.querySelector(':scope>.cw-plan'); if (!el) { arena.insertAdjacentHTML('beforeend', '<div class="cw-plan" role="status" aria-live="polite"></div>'); el = arena.querySelector(':scope>.cw-plan'); }
-    el.innerHTML = `${ico(D.AB[e.id].ic)}<span>${esc(text)}</span>`; el.classList.toggle('still', calm()); el.classList.remove('out'); void el.offsetWidth; el.classList.add('in');
+    el.innerHTML = `${icon}<span>${esc(text)}</span>`; el.classList.toggle('still', calm()); el.classList.remove('out'); void el.offsetWidth; el.classList.add('in');
     const t = ++gone; setTimeout(() => { if (t === gone && el.isConnected) { el.classList.remove('in'); el.classList.add('out'); setTimeout(() => { if (t === gone) el.remove(); }, 260); } }, T.show * 1000); };
-  UI.afterImpact ? UI.afterImpact(show, Q.battleTiming?.impact || 390) : show(); });
+  UI.afterImpact ? UI.afterImpact(show, Q.battleTiming?.impact || 390) : show(); };
+Q.on && Q.on('abilplan', e => { if (Q.sim.on || Q.forecasting) return; const text = Q.planText(e); if (text) Q.stageSay(ico(D.AB[e.id].ic), text); });
 })();

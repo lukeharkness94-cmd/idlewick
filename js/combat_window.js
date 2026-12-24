@@ -79,7 +79,7 @@ const foeHtml = id => {
   const m = D.MON[id || (DQ.fight && DQ.fight.id)]; if (!m) return '';
   const f = DQ.fight && DQ.fight.id === m.id ? DQ.fight : null;
   /* damage types say what deals them (hover) and which one is yours, so "Weak to Slash" leads somewhere */
-  const mine = DQ.myDtype ? DQ.myDtype() : null;
+  const own = DQ.myDtype ? DQ.myDtype() : null, mine = own ? DQ.myDtype(m) : null; /* own: the weapon's type; mine: what its hits count as here (js/attune.js) */
   const w = DQ.weakOf ? DQ.weakOf(m, f) : { weak: [], resist: [] }, dt = k => D.DTYPES[k] ? `<span class="cw-dt ${k === mine ? 'mine' : ''}" style="--c:${D.DTYPES[k].col}" data-tip="text:${esc(DQ.dtypeSources(k))}">${k === mine ? '✓ ' : ''}${esc(D.DTYPES[k].name)}</span>` : '';
   const seen = (S().seen && S().seen.items) || {}, drops = (m.drops || []).map(d => d[0]).filter((id, i, a) => D.ITEMS[id] && a.indexOf(id) === i), known = drops.filter(id => seen[id]), unknown = drops.length - known.length;
   const area = act.area && Object.values(D.AREAS || {}).flat().find(a => a.id === act.area);
@@ -89,7 +89,7 @@ const foeHtml = id => {
   const tracking = act.track ? `<button type="button" class="btn cw-explore" data-do="huntexplore" data-a="${act.area || ''}">Explore instead</button>` : '';
   const chip = (icon, val, tip) => `<span class="cw-chip" data-tip="text:${esc(tip)}">${icon ? ico(icon) : ''}<b>${val}</b></span>`;
   const types = [];
-  if (mine && D.DTYPES[mine]) { const st = w.weak.includes(mine) ? 'good' : w.resist.includes(mine) ? 'bad' : ''; types.push(`<span class="cw-chip cw-you ${st}" data-tip="text:${esc(st === 'good' ? 'It is weak to your hits: more damage and accuracy.' : st === 'bad' ? 'It resists your hits: less damage.' : 'Neither weak nor resistant to your hits.')} ${esc(DQ.dtypeSources(mine))}"><span class="cw-chip-k">You deal</span><span class="cw-dt mine" style="--c:${D.DTYPES[mine].col}">${esc(D.DTYPES[mine].name)}</span></span>`); }
+  if (mine && D.DTYPES[mine]) { const st = w.weak.includes(mine) ? 'good' : w.resist.includes(mine) ? 'bad' : ''; types.push(`<span class="cw-chip cw-you ${st}" data-tip="text:${esc(st === 'good' ? 'It is weak to your hits: more damage and accuracy.' : st === 'bad' ? 'It resists your hits: less damage.' : 'Neither weak nor resistant to your hits.')} ${esc(DQ.dtypeSources(mine))}"><span class="cw-chip-k">You deal</span>${[own, ...DQ.elementsOn()].map(k => `<span class="cw-dt mine" style="--c:${D.DTYPES[k].col}">${esc(D.DTYPES[k].name)}</span>`).join('')}</span>`); }
   if (w.weak.length) types.push(`<span class="cw-chip"><span class="cw-chip-k">Weak to</span>${w.weak.map(dt).join('')}</span>`);
   if (w.resist.length) types.push(`<span class="cw-chip"><span class="cw-chip-k">Resists</span>${w.resist.map(dt).join('')}</span>`);
   const how = [chip('clock', ((m.attackMs || 2000) / 1000).toFixed(1) + 's', 'Time between its attacks'), chip('attack', 'Hits up to ' + m.max, 'Its biggest possible hit')];

@@ -169,8 +169,6 @@
 :root:root:root #view .magic-spell-focus .magic-emblem{display:flex!important;width:100%!important;height:112px!important;align-items:center;justify-content:center;border-bottom:1px solid var(--line2);padding-bottom:16px}
 :root:root:root #view .magic-spell-focus .magic-emblem img{width:96px!important;height:96px!important;image-rendering:pixelated}
 :root:root:root #view .ench-stage .lr-named{display:flex;align-items:center;gap:18px}
-:root:root:root #view .ench-stage .lr-portrait{min-height:112px!important;width:112px;flex:none}
-:root:root:root #view .ench-stage .lr-portrait img{width:96px!important;height:96px!important;object-fit:contain;image-rendering:pixelated}
 :root:root:root #view .ench-gains{display:flex;flex-wrap:wrap;gap:12px}
 :root:root:root #view .ench-gain{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:12px;background:#cbded455;border-radius:6px}
 :root:root:root #view .ench-gain small{grid-column:1/-1}
@@ -8500,6 +8498,8 @@ DQ.ability = () => false;
 DQ.pace = () => DQ.data.PACE.steady;
 DQ.typeMult = () => 1;
 DQ.weakOf = () => ({ weak: [], resist: [] });
+DQ.countsAs = (m, f, dt) => dt;
+DQ.elementsOn = () => [];
 DQ.fxDirty = () => {};
 DQ.coinMult = () => 1;
 DQ.recipeOut = r => r.out;
@@ -10560,6 +10560,46 @@ for(const r of [
  {id:'inn_packed_lunch',skill:'cooking',lvl:8,name:'Inn packed lunches',project:'inn',in:{shrimp:2,crop_potato:1},out:{trail_ration:2},xp:40,ev:'cook'},
  {id:'boathouse_provisions',skill:'cooking',lvl:20,name:'Boathouse provisions',project:'salt_boathouse',in:{raw_mackerel:3,crop_onion:2},out:{trail_ration:3},xp:75,ev:'cook'}
 ]){Object.assign(r,{t:6000,tab:r.skill==='smithing'?'Bars':'Farmhouse',cross:true,note:'An extra recipe you get for restoring the building.'});D.RECIPES[r.id]=r;D.RLIST[r.skill].push(r);}
+})();
+
+</script>
+<script>
+(() => {
+const D = window.DQ.data;
+D.ELEMENTS = [{ id: 'fire', shard: 'shard_fire', lvl: 1 }, { id: 'frost', shard: 'shard_frost', lvl: 4 }, { id: 'storm', shard: 'shard_storm', lvl: 13 }, { id: 'aether', shard: 'shard_aether', lvl: 17 }];
+D.ELEMENT = Object.fromEntries(D.ELEMENTS.map(e => [e.id, e]));
+D.ATTUNE = { cost: 5, xp: 20, twin: 62 };
+
+const item = (id, name, ic, col, val, sub, extra = {}) => { D.ITEMS[id] = { id, name, ic, col, type: 'resource', val, sub, ...extra }; };
+item('shard_fire', 'Fire shard', 'gem', '#ff7a2a', 3, 'Warm in the hand. Five of them put fire on a weapon.');
+item('shard_frost', 'Frost shard', 'gem', '#8fd8ff', 4, 'Keeps your sandwiches cold. Five of them put frost on a weapon.');
+item('shard_storm', 'Storm shard', 'gem', '#e8e070', 5, 'It makes the hair on your arm stand up. Five of them put storm on a weapon.');
+item('shard_aether', 'Aether shard', 'gem', '#c07aff', 7, 'It weighs less than nothing. Five of them put aether on a weapon.');
+item('shard_prism', 'Prism shard', 'gem', '#e6d8ff', 26, 'All four elements in one shard. They’ve agreed to get on.');
+const home = (id, name, ic, col, sub) => item(id, name, ic, col, 0, sub, { type: 'tool', houseMagic: true });
+home('magic_broom', 'Sweeping broom', 'hammer', '#c8a25a', 'It sweeps the floor at home by itself. It goes round the furniture.');
+home('magic_candles', 'Floating candles', 'fire', '#f0d9a0', 'They hang in the air by the lantern at home. No dripping, either.');
+home('magic_teapot', 'Pouring teapot', 'bottle', '#c98f5c', 'It pours you a cup at home whenever yours is empty.');
+home('magic_quill', 'Writing quill', 'quest', '#6f8fd0', 'It writes in the book on your desk at home. Mostly about the weather.');
+home('magic_globe', 'Weather globe', 'bottle', '#a8d4e8', 'It stands on your windowsill at home and does whatever the sky’s doing.');
+D.HOUSE_MAGIC = ['magic_broom', 'magic_candles', 'magic_teapot', 'magic_quill', 'magic_globe'];
+
+const recipe = (id, lvl, tab, input, output, xp, extra = {}) => { const r = { id, skill: 'enchanting', lvl, in: input, out: output, name: D.ITEMS[Object.keys(output)[0]].name, tab, xp, t: 4000, ev: 'craft', verb: 'Make', ...extra };
+  D.RECIPES[id] = r; (D.RLIST.enchanting = D.RLIST.enchanting || []).push(r); if (lvl > 1) { const U = D.UNL.enchanting = D.UNL.enchanting || {}; (U[lvl] = U[lvl] || []).push(r.name); } return r; };
+recipe('make_shard_fire', 1, 'Shards', { rune: 3 }, { shard_fire: 1 }, 32, { note: 'Three runes, one shard. Mind your fingers.' });
+recipe('make_shard_frost', 4, 'Shards', { rune: 4 }, { shard_frost: 1 }, 38, { note: 'Four runes go in and it comes out with a skin of ice on it.' });
+recipe('make_shard_storm', 13, 'Shards', { rune: 5 }, { shard_storm: 1 }, 50, { note: 'Five runes. Take your rings off first.' });
+recipe('make_shard_aether', 17, 'Shards', { rune: 6 }, { shard_aether: 1 }, 58, { note: 'Six runes. Keep a lid on it or it floats off.' });
+recipe('make_shard_prism', 57, 'Shards', { shard_fire: 1, shard_frost: 1, shard_storm: 1, shard_aether: 1 }, { shard_prism: 1 }, 90, { note: 'One of each, pressed together until they stop arguing.' });
+recipe('press_sapphire', 7, 'Gems', { ore_quartz: 3, rune: 4 }, { gem_sapphire: 1 }, 44, { name: 'Quartz sapphire', note: 'Three bits of quartz make one good blue stone.' });
+recipe('prism_diamond', 67, 'Gems', { gem_ruby: 1, shard_prism: 2, rune: 20 }, { gem_diamond: 1 }, 98, { name: 'Prism diamond', note: 'A ruby and two prisms. The red goes out of it as you watch.' });
+const house = (id, lvl, input, xp) => recipe('enchant_' + id, lvl, 'For the house', input, { [id]: 1 }, xp, { t: 30000, once: true, cross: true, note: D.ITEMS[id].sub });
+house('magic_broom', 22, { shard_storm: 10, plank_normal: 2, flax: 20 }, 900);
+house('magic_candles', 28, { shard_fire: 15, tallow: 8, string: 4 }, 1700);
+house('magic_teapot', 34, { shard_fire: 10, shard_frost: 10, bar_bronze: 4 }, 2900);
+house('magic_quill', 40, { shard_aether: 15, feather: 12, ore_jet: 2 }, 4600);
+house('magic_globe', 46, { shard_frost: 15, shard_storm: 15, ore_quartz: 8, plank_oak: 1 }, 7200);
+(D.UNL.enchanting[D.ATTUNE.twin] = D.UNL.enchanting[D.ATTUNE.twin] || []).push('Put two elements on one weapon');
 })();
 
 </script>
@@ -21241,14 +21281,20 @@ const SLOTS = {
   slips: { slots: [[156, 82], [170, 86], [184, 81]], w: 11, h: 13, on: 'board' },
   boots: { slots: [[10, 192]], w: 24, h: 14 },
   bells: { slots: [[156, 16]], w: 42, h: 20, at: { heavy: 1, hides: 11, shields: 21, payday: 31 } },
-  books: { slots: [[8, 64]], w: 36, h: 110, on: 'shelf' }
+  books: { slots: [[8, 64]], w: 36, h: 110, on: 'shelf' },
+  magic_broom: { slots: [[404, 180]], w: 58, h: 43 },
+  magic_candles: { slots: [[198, -30], [260, -30]], w: 44, h: 28 },
+  magic_teapot: { slots: [[166, 211]], w: 38, h: 29 },
+  magic_quill: { slots: [[238, 137]], w: 22, h: 13, on: ['book', 'desk'] },
+  magic_globe: { slots: [[222, 103]], w: 16, h: 16, on: ['window', 'windowFrame'] }
 };
 
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const inside = (a, b) => a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
+const sits = (a, b) => [].concat(a.on || []).includes(b.key);
 const overlaps = list => { const out = [];
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j];
-    if ((a.on && a.on === b.key) || (b.on && b.on === a.key)) continue; if (hit(a, b)) out.push([a.key, b.key]); }
+    if (sits(a, b) || sits(b, a)) continue; if (hit(a, b)) out.push([a.key, b.key]); }
   return out; };
 const boxes = () => [].concat(Object.entries(FIXED).map(([key, b]) => Object.assign({ key }, b)),
   ...Object.entries(SLOTS).map(([row, R]) => R.slots.map(([x, y], i) => ({ key: row + ':' + i, x, y, w: R.w, h: R.h, on: R.on }))),
@@ -21293,17 +21339,18 @@ const bootLabel = (reached, total = 8) => { const r = Math.max(1, Math.min(total
 const doneSlips = (chain, states, n = SLIPS_MAX) => (chain || []).filter(id => (states || {})[id] === 'done').slice(-n);
 const SLIPS_MAX = 3;
 
-const plan = ({ tools = [], pages = [], slips = [], bells = [], books = [], reached = 1, total = 8 } = {}) => [].concat(
+const plan = ({ tools = [], pages = [], slips = [], bells = [], books = [], magic = [], reached = 1, total = 8 } = {}) => [].concat(
   row('tools', tools.map(t => ({ key: 'tool:' + t.fam, id: t.id, fam: t.fam, name: t.name, label: `${t.name}, on the rack, open Tools`, act: ['go', 'tools'] }))),
   row('pages', pages.map(p => ({ key: 'page:' + p.topic + '|' + p.key, kind: p.kind, sketch: sketchOf(p.kind), name: p.name, label: `Field guide: ${p.name}, every entry`, act: ['rememberguide', p.topic + '|' + p.key] }))),
   row('slips', slips.map(s => ({ key: 'slip:' + s.id, id: s.id, name: s.name, noSpot: true, label: `Done: ${s.name}` }))),
   row('boots', [{ key: 'boots:' + bootWear(reached, total), wear: bootWear(reached, total), name: 'Your boots', label: bootLabel(reached, total), act: ['go', 'map'] }]),
   row('bells', !bells.length ? [] : [{ key: 'bells:' + bells.map(b => b.id).join('+'), bells: bells.map(b => b.id), name: 'Vault bells', label: `From the King’s vaults: ${bells.map(b => b.name.replace(/^The /, 'the ')).join(', ')}. Open Bell Raids`, act: ['go', 'bellraids'] }]),
-  row('books', !books.length ? [] : [{ key: 'books:' + books.map(b => b.id).join('+'), books: books.map(b => b.id), name: 'Your books', noSpot: true, label: `${books.length} of your own books` }]));
+  row('books', !books.length ? [] : [{ key: 'books:' + books.map(b => b.id).join('+'), books: books.map(b => b.id), name: 'Your books', noSpot: true, label: `${books.length} of your own books` }]),
+  ...magic.map(m => row(m.id, SLOTS[m.id].slots.map((_, i) => ({ key: m.id + ':' + i, id: m.id, name: m.name, noSpot: true, label: m.name })))));
 
 const gate = ({ sim = false, forecasting = false, calm = false } = {}) => sim || forecasting ? 'off' : calm ? 'still' : 'live';
 
-DQ.REMEMBER = { T, ROOM, FIXED, SLOTS, hit, inside, overlaps, boxes, row, rackTools, swapped, glintAt, finished, guidePins, SKETCH, SKETCHES, sketchOf, BOOT_WEAR, bootWear, bootLabel, doneSlips, SLIPS_MAX, plan, gate };
+DQ.REMEMBER = { T, ROOM, FIXED, SLOTS, hit, inside, sits, overlaps, boxes, row, rackTools, swapped, glintAt, finished, guidePins, SKETCH, SKETCHES, sketchOf, BOOT_WEAR, bootWear, bootLabel, doneSlips, SLIPS_MAX, plan, gate };
 })();
 
 </script>
@@ -23286,7 +23333,7 @@ function combatRound() {
     if (S().ammo.n <= 0 && !DQ.have(S().ammo.id)) { const was = S().ammo.id; S().ammo = { id: null, n: 0 }; delete S().equip.ammo;
       if (!DQ.autoLoadAmmo() && !DQ.sim.on && !DQ.forecasting) DQ.log(`Out of ${D.ITEMS[was] ? D.ITEMS[was].name.toLowerCase() : 'arrows'}. You shoot plain shafts until you have more arrows.`); }
   }
-  const dtype = ps.dtype || W.dtype; f.lastEl = dtype;
+  const ownType = ps.dtype || W.dtype, dtype = DQ.countsAs(m, f, ownType); f.lastEl = dtype;
   if (m.id === 'hollowking') { const ph = f.hp > mhp * 2 / 3 ? 0 : f.hp > mhp / 3 ? 1 : 2; if (ph !== f.phase) { f.phase = ph; if (!DQ.sim.on) DQ.log(`The Hollow King changes! He’s now weak to ${D.HOLLOW_PHASES[ph].weak.join(' and ')}.`, 'bad'); } }
   let dealt = 0, tag = '';
   if (f.frozen && dtype !== 'fire') { f.frozen = 0; DQ.splat('you', 'Frozen', 'miss', 0); if (!DQ.sim.on) DQ.log('You’re frozen and lose your attack.', 'bad'); }
@@ -23340,6 +23387,7 @@ function combatRound() {
       if (rx('dot')) f.dot = Math.min(RX.max, (f.dot || 0) + 1);
     }
     if (dealt) f.landed = (f.landed || 0) + 1;
+    if (dealt && weak && dtype !== ownType && !f.elSaid) { f.elSaid = 1; if (!DQ.sim.on && !DQ.forecasting) DQ.emit('elhit', { el: dtype, id: m.id }); }
     if (dealt && U.twin && chance(.2)) { dealt += rnd(1, Math.max(1, Math.round(max))); tag += ' twin'; fxHit('twin'); DQ.splat('foe', 'Twin cut', 'hit', 180); }
     if (dealt && U.arc && sty === 'magic' && chance(.2)) { dealt += Math.max(1, Math.round(dealt * .5)); fxHit('arc'); DQ.splat('foe', 'Arc', 'hit', 180); }
     if (dealt && U.stun && chance(.12)) { f.stun = 1; fxHit('stun'); }
@@ -24119,7 +24167,7 @@ DQ.typeMult = (m, kind) => { const R = D.TYPE_RULES[m && (m.boss || m.tower) ? '
 const pctUp = x => `+${Math.round((x - 1) * 100)}%`;
 DQ.typeRuleText = m => { const R = D.TYPE_RULES[m && (m.boss || m.tower) ? 'boss' : 'normal']; return `Weak spots: ${pctUp(R.weak)} damage (${pctUp(R.focus)} with Elemental Focus). Resisted: ${Math.round(R.resist * 100)}% damage.${m && (m.boss || m.tower) ? ' Bosses feel both less.' : ''}`; };
 DQ.matchup = m => {
-  const dt = DQ.myDtype(), wr = DQ.weakOf(m), out = [];
+  const dt = DQ.myDtype(m), wr = DQ.weakOf(m), out = [];
   if (m.id === 'hollowking') out.push(['info', 'His weakness changes with each phase, so bring more than one kind of weapon.']);
   else if (wr.weak.includes(dt)) out.push(['good', `Your ${D.DTYPES[dt].name.toLowerCase()} damage hits its weakness (${pctUp(DQ.typeMult(m, 'weak'))}).`]);
   else if (wr.resist.includes(dt)) out.push(['bad', `It resists your ${D.DTYPES[dt].name.toLowerCase()} damage (you deal ${Math.round(DQ.typeMult(m, 'resist') * 100)}%).`]);
@@ -24280,10 +24328,10 @@ DQ.prepAdvice = (monId, fc) => {
       out.push(buyRow('upgrade', id, `It’s clearly stronger than the ${nm(cur)} you have on.`)); }
   }
   if (DQ.weakKnown(m)) {
-    const weak = DQ.weakOf(m).weak, mine = DQ.myDtype();
+    const weak = DQ.weakOf(m).weak, mine = DQ.myDtype(m);
     if (weak.length && !weak.includes(mine)) {
       const dtypeOf = it => { if (it.style === 'magic') return null; const W = D.WTYPES[D.weaponKindOf(it)]; return W ? W.dtype : null; };
-      const fits = id => { const it = D.ITEMS[id]; return it && it.slot === 'weapon' && weak.includes(dtypeOf(it)) && DQ.canEquip(id).ok; };
+      const fits = id => { const it = D.ITEMS[id]; return it && it.slot === 'weapon' && (weak.includes(dtypeOf(it)) || DQ.elementsOn(id).some(e => weak.includes(e))) && DQ.canEquip(id).ok; };
       const arrowsFor = id => { return '';  if (D.ITEMS[id].style !== 'ranged') return ''; const hasArrows = (S().ammo.id && S().ammo.n > 0) || Object.keys({ ...S().inv, ...(S().bank || {}) }).some(a => owned(a) && D.ITEMS[a] && D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok); if (hasArrows) return ''; const ar = stock.filter(a => D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok).pop(); return ar ? ` You also need arrows: the shop sells ${D.ITEMS[ar].name.toLowerCase()} (${fmt(D.ITEMS[ar].buy)} coins each).` : ' You also need arrows (Crafting or a shop).'; };
       const wsc = id => { const b = D.ITEMS[id].b || {}; return (b.atk || 0) + (b.str || 0) + (b.rng || 0) + (b.mag || 0); };
       const worn = S().equip.weapon, mine2 = [...Object.keys({ ...S().inv, ...(S().bank || {}) }).filter(id => owned(id) && D.ITEMS[id] && D.ITEMS[id].slot === 'weapon' && !D.ITEMS[id].unique && DQ.canEquip(id).ok), ...(worn && D.ITEMS[worn] ? [worn] : [])];
@@ -24314,7 +24362,7 @@ DQ.prepAdvice = (monId, fc) => {
     if (DQ.have('potion_might') && !active('weak')) out.push({ key: 'potion', title: 'Drink a Potion of Might before the fight', text: 'You hit 15% harder for 20 minutes. You have ' + DQ.have('potion_might') + '.', action: 'go', a: 'character' });
     else if (!DQ.have('potion_might') && DQ.skillUnlocked('herbalism') && DQ.techDone && DQ.techDone('warbrew')) { const r = D.POTION_RECIPES.find(x => x.id === 'potion_might'), ok = Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n) && S().coins >= r.coins; out.push({ key: 'potion', title: ok ? 'Brew a Potion of Might' : 'Gather for a Potion of Might', text: `+15% damage for 20 minutes. ${Object.entries(r.in).map(([k, n]) => `${DQ.have(k)}/${n} ${D.ITEMS[k].name.toLowerCase()}`).join(', ')}, ${fmt(r.coins)} coins.`, action: 'go', a: 'brewery' }); }
     if (DQ.have('potion_haste') && !active('slow')) out.push({ key: 'potion', title: 'Drink a Potion of Haste', text: 'You attack 15% faster for 20 minutes. You have ' + DQ.have('potion_haste') + '.', action: 'go', a: 'character' });
-    if (DQ.skillUnlocked('enchanting') && DQ.enchantPlan) { const e = DQ.enchantPlan().find(p => p.ready); if (e) out.push({ key: 'enchant', title: `Enchant your ${e.it.name.toLowerCase()}`, text: `+1 to each bonus, about +${Math.round(e.gain * 100)}%, ${e.runes} runes + ${D.ITEMS[e.need].name.toLowerCase()}`, action: 'go', a: 'enchanting' }); }
+    if (DQ.skillUnlocked('enchanting') && DQ.enchantPlan) { const e = DQ.enchantPlan().find(p => p.ready); if (e) out.push({ key: 'enchant', title: `Enchant your ${e.it.name.toLowerCase()}`, text: `+1 to each bonus, about +${Math.round(e.gain * 100)}%, ${e.runes} runes + ${D.ITEMS[e.need].name.toLowerCase()}`, action: 'enchantgo' }); }
   }
   if (S().hp < max * .9 && DQ.have('potion_heal')) { const r = out.find(x => x.key === 'rest'); if (r) r.text += ` Or drink a Healing draught for 40% at once (you have ${DQ.have('potion_heal')}).`; }
   if (m.boss && DQ.combatLvl() < m.boss.req) out.unshift({ key: 'level', title: `Reach combat ${m.boss.req}`, text: `Combat ${DQ.combatLvl()} / ${m.boss.req}.`, action: 'go', a: 'combat' });
@@ -27538,7 +27586,7 @@ UI.bossReadiness = (m, fc) => {
   const adv = DQ.prepAdvice(m.id, fc || UI.lastForecast[m.id]), pick = (...keys) => adv.find(x => keys.some(k => x.key === k || String(x.key || '').startsWith(k + ':')));
   const row = (tone, label, text, fix, tip) => `<li class="bk-row ${tone}"${tip ? ` data-tip="text:${esc(tip)}"` : ''}><span class="bk-mark" aria-hidden="true">${tone === 'ok' ? '✓' : tone === 'warn' ? '!' : '•'}</span><b>${label}</b><span class="bk-txt">${text}</span>${fixBtn(fix)}</li>`;
   const rows = [];
-  { const w = DQ.weakOf(m), dt = DQ.myDtype(), nm = t => D.DTYPES[t] ? D.DTYPES[t].name.toLowerCase() : t, weak = w.weak.map(nm).join(' or ');
+  { const w = DQ.weakOf(m), dt = DQ.myDtype(m), nm = t => D.DTYPES[t] ? D.DTYPES[t].name.toLowerCase() : t, weak = w.weak.map(nm).join(' or ');
     const fix = pick('weak', 'upgrade');
     if (m.id === 'hollowking') rows.push(row('info', 'Weapon', 'His weak spot changes as he gets hurt', fix));
     else if (w.weak.includes(dt)) rows.push(row('ok', 'Weapon', `Your ${nm(dt)} hits its weak spot`, pick('upgrade')));
@@ -29318,13 +29366,14 @@ UI.V.enchanting=()=>{const names=UI.statNames||{},plan=DQ.enchantPlan(),best=pla
   if(pick.key==='rank'){const p=pick.p,max=p.rank>=5;
    btn=`<button class="btn primary task-primary" data-do="enchant" data-a="${id}" ${max||!p.ready?'disabled':''}>${max?'Fully enchanted':p.ready?`Enchant to +${p.rank+1}`:'Missing items'}</button>`;
    body=`<p>${pips(p.rank)} <span data-tip="text:Each rank adds 1 to every bonus the item has, up to +5">Rank ${p.rank} of 5</span></p>${max?'':`<div class="ench-gains">${p.keys.map(k=>{const v=(p.it.b[k]||0)+p.rank;return `<span class="ench-gain"><small>${esc(names[k]||k)}</small><b>${v}</b><i>→</i><b class="up">${v+1}</b></span>`;}).join('')}<small class="dim">about ${Math.round(p.gain*100)}% stronger</small></div><div class="recipe-ingredients">${UI.needTile('rune',p.runes,{live:true})}${p.need?UI.needTile(p.need,1,{live:true}):''}</div>`}`;}
+  else if(pick.detail)({btn,body}=pick.detail(pick,id));
   else if(pick.ins){const ready=pick.st==='open';
    btn=`<button class="btn primary task-primary" data-do="inscribepiece" data-a="${id}" data-b="${pick.ins}" ${ready?'':'disabled'}>${pick.st==='done'?'Inscribed':pick.st==='locked'?'Already inscribed':ready?`Inscribe ${esc(pick.name)}`:'Missing items'}</button>`;
    body=`<p>${esc(pick.e.text)}</p>${pick.st==='locked'?`<p class="locked-why">${ico('lock')} ${esc(pick.why)}</p>`:pick.st==='done'?'':`<div class="recipe-ingredients">${UI.needTile('rune',5,{live:true})}${UI.needTile('gem_sapphire',1,{live:true})}</div>`}`;}
   else{const o=pick.o;
    btn=`<button class="btn primary task-primary" data-do="refitenchant" data-a="${o.from}" data-b="${id}" ${DQ.canAfford(o.cost)?'':'disabled'}>${DQ.canAfford(o.cost)?`Refit +${o.rank}`:'Missing items'}</button>`;
    body=`<p data-tip="text:Every copy you own of the old one loses its enchantment too.">Moves ${esc(D.ITEMS[o.from].name)}’s +${o.rank} to this piece. The ${esc(D.ITEMS[o.from].name.toLowerCase())} loses it.</p><div class="recipe-ingredients">${Object.entries(o.cost).map(([k,n])=>UI.needTile(k,n,{live:true})).join('')}</div>`;}
-  detail=`<section class="panel activity-stage ench-stage"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="lr-portrait" aria-hidden="true">${bigArt(id)}</div><h2>${esc(D.ITEMS[id].name)}</h2></div></div><div class="activity-detail"><div class="task-summary"><h3 class="enchant-operation">${esc(pick.name)}</h3>${body}</div><div class="activity-actions">${btn}</div></div></div></section>`;}
+  detail=`<section class="panel activity-stage ench-stage"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="lr-portrait" aria-hidden="true">${pick&&pick.el&&pick.st!=='locked'&&DQ.elementArt&&DQ.elementArt(id,pick.el)||bigArt(id)}</div><h2>${esc(D.ITEMS[id].name)}</h2></div></div><div class="activity-detail"><div class="task-summary"><h3 class="enchant-operation">${esc(pick.name)}</h3>${body}</div><div class="activity-actions">${btn}</div></div></div></section>`;}
  return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-enchant">${nav}${detail}${cards}</div><section data-reference="true" class="panel reference-panel" id="enchanting-progress"><h3>Skill progress</h3>${hero('enchanting')}</section>`;};
 Object.assign(UI.DO,{enchantitem:a=>{UI.tab.enchantItem=a;UI.tab.enchantChoice=null;DQ.sfx&&DQ.sfx('tab');UI.render(false);},enchantpick:a=>{UI.tab.enchantChoice=a;DQ.sfx&&DQ.sfx('tab');UI.render(false);}});
 Object.assign(UI.DO,{enchant:id=>{if(DQ.enchant(id))UI.render(false);}});
@@ -30884,7 +30933,7 @@ Object.assign(lessons,{
  hunting:{title:'Hunting',text:'Pick an animal and you track it, lay a lure and strike. Some get away. Each animal likes one of the eight lures you cook, and with the right one a catch is far likelier. The first hunt with a lure tells you if it’s the right one. New tiers open as your Hunting level goes up.',towards:'Catches bring meat, hides, feathers, horn and antler for Cooking, Crafting and Beastmastery’s capture kit. Fieldwork lays wooden traps for a region’s materials.',goal:'Cook grain mash from bread (under Lures in Cooking), then hunt a Beginner animal.',art:['skill','hunting']},
  exploration:{title:'Exploration',text:'Survey a town you’ve reached to make its field chart. You only have to do it once.',towards:'The chart opens that town’s observation walks. Go as often as you like and bring back its materials.',goal:'Survey Withy Green with bread and feathers. A birch frame from Carpentry makes surveys quicker.',art:['skill','exploration']},
  herbalism:{title:'Herbalism',text:'Steep plants into bait, scent blends, calming draughts and wards. Pick a recipe and bring its ingredients. Scholarship teaches the stronger potions.',towards:'Each one helps for a while: more fish on the line, traps that break less, calmer beasts in training.',goal:'Start with reed bait, from an onion and bread. Use it from your backpack.',art:['skill','herbalism']},
- enchanting:{title:'Enchanting',text:'Pick a piece you’re wearing and spend runes and a gem on it. Each rank adds to its bonuses.',towards:'It’s worth it on gear you mean to keep.',goal:'Start with something you wear all the time and see what its next rank costs.',art:['skill','enchanting']},
+ enchanting:{title:'Enchanting',text:'Turn runes into shards at the bench. Five fire shards put fire on your weapon, and creatures that are weak to fire take extra damage from it. Under Equipment you can also spend runes and a gem on a piece you’re wearing, and each rank adds to its bonuses.',towards:'Later on you can enchant things for your house.',goal:'Make five fire shards, then put them on your weapon under Equipment.',art:['skill','enchanting']},
  carpentry:{title:'Carpentry',text:'Saw logs into planks, then build things out of them. New recipes open as your Carpentry level goes up.',towards:'Planks are needed for house fittings, village projects, traps and the ships you build at Saltmere.',goal:'To begin Sailing, build a skiff on the ship screen at Saltmere: twelve ordinary planks and four lengths of string.',art:['skill','carpentry']},
  sailing:{title:'Sailing',text:'Build your ship part by part on the ship screen, then send it out. It comes back with supplies and goes again until you stop it. Bigger ships reach farther islands.',towards:'Voyages bring back cloth, gems, seeds and ore. Each Sailing level also makes you fish a bit faster.',goal:'Take the skiff to Gull Rock first and see what comes back.',art:['skill','sailing']},
  athletics:{title:'Athleticism',text:'The gauntlet has three courses. The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Pick a station and run laps. Harder ones open as your Athleticism level goes up.',towards:'Speed makes your attacks quicker, Dodge gives a chance to shrug off a boss\u2019s special attack, and Recovery shortens the rest after a defeat. Every lap is timed, and each station shows your best.',goal:'Run a few laps of each course, then stay on the one whose stat you want most.',art:['skill','athletics']},
@@ -30913,7 +30962,7 @@ const STEPS={
  hunting:[[['item','grain_mash'],'Cook a lure, pick an animal, hunt.'],[['item','feather'],'Catches give meat, hides and feathers.'],[['icon','quest'],'Try this: a Beginner animal.']],
  exploration:[[['skill','exploration'],'Survey a town for its chart, then take its walks.'],[['icon','map'],'Walks bring back that town’s materials.'],[['icon','quest'],'Try this: chart Withy Green.']],
  herbalism:[[['skill','herbalism'],'Steep plants into bait, blends and draughts.'],[['item','reed_bait'],'Each one helps for a while once you use it.'],[['icon','quest'],'Try this: reed bait, from an onion and bread.']],
- enchanting:[[['item','rune'],'Use runes and a gem on gear you own.'],[['skill','enchanting'],'Each rank makes that piece better.'],[['icon','quest'],'Try this: enchant something you use.']],
+ enchanting:[[['item','rune'],'Turn runes into shards.'],[['item','shard_fire'],'Put five on your weapon.'],[['icon','quest'],'Try this: make five fire shards.']],
  carpentry:[[['item','log_normal'],'Saw logs into planks.'],[['item','plank_normal'],'Planks build fittings, traps and boats.'],[['icon','quest'],'Try this: saw planks for the skiff at Saltmere.']],
  sailing:[[['skill','sailing'],'Build the skiff on the ship screen, then sail it.'],[['icon','chest'],'It comes back with supplies and goes again.'],[['icon','quest'],'Try this: a skiff to Gull Rock.']],
  athletics:[[['skill','athletics'],'Run laps of the three courses.'],[['icon','star'],'Speed and Dodge help in fights, Recovery after one.'],[['icon','quest'],'Try this: a lap of each course.']],
@@ -30973,7 +31022,7 @@ const TIPS={
   hunting:{tips:[[CARD,'Pick an animal'],[GO,'Hunts until you stop']]},
   exploration:{tips:[[CARD,'Pick a survey or walk'],[GO,'Works until it’s done']]},
   herbalism:{tips:[[CARD,'Pick a brew'],[GO,'Brews until you stop']]},
-  enchanting:{tips:[['#view .ench-card[aria-pressed="true"],#view .ench-card','Pick what to do'],['#view .task-primary[data-do="enchant"]','Spends runes and a gem']]},
+  enchanting:{tips:[[CARD,'Pick what to make'],[GO,'Makes it until you stop'],['#view .cross-tabs [data-b="equipment"],#pagebar [data-b="equipment"]','Put shards on your weapon here']]},
   sailing:{tips:[['#view .yard-hull.on','Build this ship'],['#view .yard-part.on','What each part takes']]},
   athletics:{tips:[[CARD,'Pick a station'],[GO,'Runs laps until you stop']]},
   beastmastery:{tips:[[['#view .ranch-try','#view [data-do="beastmode"]'],'Catch one in Capture'],['#view .ranch-eggs-link','Or hatch an egg']]},
@@ -31223,7 +31272,7 @@ const ORDER = {
   'recipe:cooking': ['Fish', 'Roasts & game', 'Farmhouse dishes', 'Provisions & feed', 'Hunting lures', 'Bait'],
   'recipe:crafting': ['Tools', 'Weapons', 'Armour', 'Jewellery', 'Supplies & materials'],
   'recipe:smithing': ['Bars', 'Weapons', 'Armour', 'Tools', 'Other'],
-  'recipe:carpentry': ['Planks', 'Boat fittings', 'Workshop'], 'recipe:enchanting': ['Gems', 'Infusions'],
+  'recipe:carpentry': ['Planks', 'Boat fittings', 'Workshop'], 'recipe:enchanting': ['Shards', 'Gems', 'For the house', 'Infusions'],
   'recipe:herbalism': ['Decoctions', 'Field supplies', 'Work draughts'], 'recipe:exploration': ['Surveys', 'Observations'], 'recipe:magic': ['Runes']
 };
 const of = (topic, e) => {
@@ -31724,7 +31773,7 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
   const foodPill = (heal, tight) => { let e = null; try { e = DQ.expedition && DQ.expedition(); } catch (x) { e = null; }
     if (!heal) return `<button class="rl-i warn" data-do="planfood" data-a="60" data-tip="text:No food packed. Plan some for a longer trip">! ${ico('food')} None</button>`;
     if (!e || e.unknown) return `<button class="rl-i ok" data-do="planfood" data-a="60" data-tip="text:Food heals ${heal} health in all">✓ ${ico('food')} ${heal} hp</button>`;
-    const low = e.minutes < 30; return `<button class="rl-i ${low ? 'warn' : 'ok'}" data-do="planfood" data-a="60" data-tip="text:Food lasts about ${esc(DQ.expeditionSpan(e.minutes))} vs ${esc(DQ.monName(e.m))}. Click to plan">${low ? '!' : '✓'} ${ico('food')} About ${esc(DQ.expeditionSpan(e.minutes))}</button>`; };
+    const low = e.minutes < 30, long = DQ.expeditionSpan(e.minutes), said = (/^\d/.test(long) ? 'about ' : '') + long; return `<button class="rl-i ${low ? 'warn' : 'ok'}" data-do="planfood" data-a="60" data-tip="text:Food lasts ${esc(said)} vs ${esc(DQ.monName(e.m))}. Click to plan">${low ? '!' : '✓'} ${ico('food')} ${esc(said.replace(/^./, c => c.toUpperCase()))}</button>`; };
   const areaKey = () => { const a = DQ.act && DQ.act.kind === 'fight' && DQ.act.area, R = DQ.backdropKeys ? DQ.backdropKeys() : [];
     if (a && R.includes(a)) return a; const m = focus(), ar = m && DQ.areaForMonster && DQ.areaForMonster(m.id); if (ar && R.includes(ar.id)) return ar.id;
     const t = S().town; return R.includes(t + ':0') ? t + ':0' : R.includes(t + ':1') ? t + ':1' : null; };
@@ -48594,6 +48643,121 @@ it('memoir', g => { const p = P.leather; on(g, o => { o.poly(q(3, 24, 32, 30, 61
 <script>
 (() => {
 const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H) return;
+const { G, P, rim, item, pal } = H, pen = (g, x, y, a) => H.RIGPEN.pen(g, p => p, [x, y], a);
+const EL = H.EL = {
+  fire: pal('#fbe08a', '#f2a93f', '#dd6a2b', '#a83c24', '#5a2019'), frost: pal('#f3fbfa', '#c3e2ec', '#8dbfd6', '#5c8fb0', '#2b4a68'),
+  storm: pal('#fbf6c4', '#ecd968', '#c3a53c', '#877029', '#443a22'), aether: pal('#efd9f7', '#cf9fe6', '#a266c4', '#6d4391', '#33204a') };
+
+item('shard_fire', () => { const g = new G(64, 64), F = EL.fire, K = pal('#8a7470', '#5f4c4b', '#443536', '#2e2427', '#1a1417');
+  g.poly([[29, 5], [37, 16], [41, 13], [47, 27], [44, 41], [48, 50], [37, 59], [22, 57], [15, 47], [19, 36], [15, 27], [24, 18]], K.m);
+  g.poly([[29, 5], [24, 18], [15, 27], [19, 36], [15, 47], [20, 50], [25, 37], [22, 28], [29, 19]], K.l); g.poly([[41, 13], [47, 27], [44, 41], [48, 50], [37, 59], [38, 47], [36, 38], [40, 27]], K.d);
+  g.poly([[30, 13], [35, 23], [32, 31], [37, 40], [33, 48], [36, 55], [28, 53], [24, 45], [28, 38], [25, 30], [30, 22]], F.d); g.poly([[30, 17], [33, 24], [30, 31], [35, 40], [31, 48], [33, 53], [28, 50], [26, 45], [30, 38], [27, 30], [31, 23]], F.m);
+  g.poly([[30, 22], [31, 25], [29, 31], [33, 39], [29, 46], [27, 45], [31, 38], [28, 30]], F.l); g.line([[30, 27], [29, 31], [32, 38], [29, 43]], F.h); g.line([[20, 40], [25, 43]], F.d); g.line([[38, 33], [43, 31]], F.d); g.line([[39, 51], [43, 48]], F.d); g.dots([[19, 29], [20, 28], [27, 12]], K.h);
+  return g.outline(rim([[K], [F]])); });
+item('shard_frost', () => { const g = new G(64, 64), C = EL.frost;
+  const spike = (x, y, w, tx, ty) => { g.poly([[x - w, y], [tx, ty], [x + w, y]], C.m); g.poly([[x - w, y], [tx, ty], [x - w * .1, y]], C.l); g.poly([[x + w * .45, y], [tx, ty], [x + w, y]], C.d); };
+  spike(43, 51, 6, 53, 25); spike(20, 51, 6, 10, 30); spike(31, 53, 9, 34, 4); spike(24, 54, 4.6, 22, 20); spike(40, 54, 4.4, 43, 33); g.line([[31, 46], [33, 15]], C.h); g.line([[17, 46], [12, 34]], C.h);
+  g.poly([[9, 52], [13, 47], [18, 49], [23, 46], [29, 50], [35, 47], [41, 50], [47, 46], [53, 51], [54, 56], [46, 60], [17, 60], [9, 57]], C.l); g.poly([[9, 52], [13, 47], [18, 49], [23, 46], [29, 50], [35, 47], [36, 50], [28, 53], [20, 51], [12, 54]], C.h); g.poly([[12, 58], [30, 57], [54, 54], [54, 56], [46, 60], [17, 60]], C.m); g.line([[33, 35], [37, 37]], C.d);
+  return g.outline(C.x); });
+item('shard_storm', () => { const g = new G(64, 64), C = EL.storm;
+  const limb = l => { for (let i = 0; i + 1 < l.length; i++) { const [ax, ay, aw] = l[i], [bx, by, bw] = l[i + 1], n = Math.hypot(bx - ax, by - ay), X = -(by - ay) / n, Y = (bx - ax) / n, s = X * -.6 + Y * -.8 > 0 ? 1 : -1; g.poly([[ax + X * aw, ay + Y * aw], [bx + X * bw, by + Y * bw], [bx - X * bw, by - Y * bw], [ax - X * aw, ay - Y * aw]], C.m); g.poly([[ax + s * X * aw, ay + s * Y * aw], [bx + s * X * bw, by + s * Y * bw], [bx + s * X * bw * .2, by + s * Y * bw * .2], [ax + s * X * aw * .2, ay + s * Y * aw * .2]], C.l); } };
+  limb([[36, 33, 3.4], [49, 28, 2.4], [51, 18, 2], [58, 14, .8]]); limb([[31, 24, 3], [20, 20, 2.2], [17, 10, .8]]); limb([[25, 40, 3.4], [13, 37, 2], [8, 28, .8]]); limb([[21, 58, 5.4], [25, 46, 5], [36, 35, 4.4], [30, 22, 3.6], [38, 12, 2.6], [36, 4, .8]]);
+  g.ell(20.5, 57.5, 5.4, 3.2, C.d); g.ell(20.5, 57.6, 3.4, 1.8, C.x); g.line([[23, 51], [27, 43]], C.h); g.line([[32, 27], [31, 22]], C.h); g.dots([[29, 48], [30, 46], [39, 34], [35, 16]], C.d); g.line([[44, 32], [47, 31]], C.d);
+  return g.outline(C.x); });
+item('shard_aether', () => { const g = new G(64, 64), C = EL.aether;
+  g.poly([[38, 3], [45, 13], [47, 27], [41, 41], [29, 51], [16, 54], [26, 45], [33, 34], [35, 21]], C.m); g.poly([[38, 3], [35, 21], [33, 34], [26, 45], [16, 54], [25, 49], [35, 39], [40, 26], [41, 13]], C.l); g.poly([[45, 13], [47, 27], [41, 41], [29, 51], [37, 40], [43, 27]], C.d); g.line([[37, 12], [37, 22], [35, 33], [29, 43]], C.h); g.line([[42, 20], [38, 29]], C.d);
+  g.poly([[50, 40], [55, 44], [51, 53], [47, 48]], C.m); g.poly([[50, 40], [47, 48], [50, 48]], C.l); g.poly([[18, 24], [22, 28], [19, 36], [14, 31]], C.m); g.poly([[18, 24], [14, 31], [18, 31]], C.l); g.poly([[37, 56], [40, 58], [37, 61], [35, 59]], C.d);
+  return g.outline(C.x); });
+item('shard_prism', () => { const g = new G(64, 64), F = EL.fire, I = EL.frost, S = EL.storm, E = EL.aether;
+  g.poly([[13, 24], [23, 8], [25, 50], [16, 46]], F.m); g.poly([[13, 24], [23, 8], [23.6, 20], [14, 32]], F.l); g.poly([[15, 39], [24.6, 40], [25, 50], [16, 46]], F.d);
+  g.poly([[23, 8], [33, 3], [34, 58], [25, 50]], S.m); g.poly([[23, 8], [33, 3], [33.4, 16], [23.6, 21]], S.l); g.poly([[24.8, 42], [34, 46], [34, 58], [25, 50]], S.d);
+  g.poly([[33, 3], [43, 12], [42, 53], [34, 58]], I.l); g.poly([[33, 3], [43, 12], [42.8, 22], [33.4, 15]], I.h); g.poly([[34, 45], [42.4, 41], [42, 53], [34, 58]], I.m);
+  g.poly([[43, 12], [51, 27], [49, 44], [42, 53]], E.m); g.poly([[43, 12], [51, 27], [50.4, 33], [42.8, 22]], E.l); g.poly([[42.4, 42], [49.6, 38], [49, 44], [42, 53]], E.d);
+  g.line([[23, 9], [25, 49]], F.d); g.line([[33, 4], [34, 57]], S.d); g.line([[43, 13], [42, 52]], I.d); g.line([[18, 28], [18.6, 35]], F.h); g.line([[28, 24], [28.6, 34]], S.h); g.dots([[38, 27], [38, 28], [39, 29]], '#ffffff');
+  return g.outline(rim([[F], [S], [I], [E]])); });
+
+const small = g => { const o = new G(64, 64); let x0 = 99, y0 = 99, x1 = 0, y1 = 0; for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (g.at(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return o.lay(g, Math.round((63 - x0 - x1) / 2), Math.round((63 - y0 - y1) / 2)); };
+item('magic_broom', () => { let g = new G(72, 72); const f = pen(g, 60, 3, 128), S = P.rope, Y = EL.storm;
+  f.stick([4, 0, 1.8, 16, 1.4, 1.8, 30, -.8, 2, 44, 0, 2.2], P.oak); f.d([12, 1, 13, 1, 24, 0], P.oak.d);
+  f.p([38, -4, 44, -6.4, 58, -11, 70, -12, 74, -5, 72, 2, 75, 8, 66, 10.6, 56, 9, 44, 6, 38, 4], S.m); const L = f.lit; f.p([38, 4 * L, 44, 6 * L, 58, 9.4 * L, 67, 10 * L, 66, 4 * L, 52, 3 * L, 40, 1.4 * L], S.l); f.p([38, -4 * L, 44, -6 * L, 58, -9 * L, 68, -10 * L, 66, -6 * L, 50, -3 * L], S.d);
+  for (const [a, b] of [[-7, -9], [-3, -4], [1, 1.6], [5, 7]]) f.n([48, a * .6, 70, b], S.d); f.n([50, 4.6 * L, 66, 8 * L], S.h); f.wrap(37, 41, 4, P.red, 1); f.wrap(45, 48, 6, P.red, 1); f.p([41.6, -2.4, 45, 0, 41.6, 2.6, 39, 0], Y.l); f.p([41.6, -2.4, 45, 0, 41.6, .4], Y.h);
+  g = small(g); return g.outline(rim([[P.oak], [S], [P.red], [Y], [P.stone]])); });
+const candle = H.floatCandle = (g, x, y, h, w, lean, t = 0) => { const W = P.white, F = EL.fire, k = [0, 1, -1][t % 3];
+  g.poly([[x - w, y], [x + w, y - 1], [x + w, y + h], [x + w * .5, y + h + 3], [x + w * .2, y + h], [x - w * .5, y + h + 1], [x - w, y + h - 2]], W.m); g.poly([[x - w, y], [x - w * .1, y - .4], [x - w * .1, y + h], [x - w * .5, y + h + 1], [x - w, y + h - 2]], W.l); g.poly([[x + w * .5, y], [x + w, y - 1], [x + w, y + h], [x + w * .5, y + h + 3]], W.d); g.poly([[x - w, y + 1], [x - w - 1.4, y + 4], [x - w - .6, y + h * .5], [x - w + 1, y + 6]], W.l);
+  g.line([[x, y - 1], [x + lean * .3, y - 3]], P.black.d); g.poly([[x - 2.6, y - 4], [x - 1 + k * .6, y - 9], [x + lean + k, y - 14 - Math.abs(k)], [x + 2.4, y - 7.6], [x + 2.4, y - 4], [x, y - 2.6]], F.m); g.poly([[x - 1.6, y - 4], [x + k * .4, y - 8], [x + 1.4, y - 5], [x + .4, y - 3]], F.h); };
+item('magic_candles', () => { const g = new G(64, 64); candle(g, 32, 21, 30, 5, 1); candle(g, 13, 33, 16, 4, -1, 1); candle(g, 51, 30, 21, 4, 2, 2); return g.outline(rim([[P.white], [EL.fire], [P.black]])); });
+item('magic_teapot', () => { const g = new G(64, 64), C = P.maple, T = P.brown;
+  g.poly([[7, 24], [12, 21], [17, 27], [22, 32], [21, 38], [14, 33]], C.m); g.poly([[7, 24], [12, 21], [17, 27], [22, 32], [17, 32], [11, 26]], C.l); g.poly([[45, 17], [54, 13], [59, 20], [56, 30], [47, 35], [46, 31], [53, 27], [55, 20], [52, 17], [47, 20]], C.d); g.line([[46, 17], [54, 14], [57, 18]], C.m);
+  g.ell(33, 28, 15, 13, C.m); g.poly([[20, 21], [27, 15], [38, 14], [36, 18], [26, 22], [22, 30], [18, 30]], C.l); g.poly([[47, 24], [48, 31], [43, 38], [34, 41], [27, 40], [36, 37], [43, 31]], C.d); g.poly([[24, 16], [40, 12], [42, 16], [26, 20]], C.d); g.poly([[25, 15], [30, 10], [37, 9], [41, 13], [33, 16]], C.m); g.poly([[25, 15], [30, 10], [35, 9.6], [31, 14]], C.l); g.ell(32, 8, 2.6, 2.6, P.linen.m); g.dots([[31, 7]], P.linen.h);
+  g.line([[36, 10], [38, 12], [37, 14]], P.linen.l); g.poly([[29, 24], [35, 22], [38, 28], [33, 33], [28, 30]], P.linen.m); g.poly([[29, 24], [35, 22], [35, 25], [30, 28]], P.linen.l); g.dots([[29, 27], [33, 32], [37, 26]], P.linen.x);
+  g.poly([[7, 25], [10, 26], [11, 34], [11, 45], [8, 45], [8, 34]], T.l); g.line([[8, 30], [9, 44]], T.h);
+  g.poly([[3, 45], [18, 45], [17, 53], [13, 58], [7, 58], [4, 53]], P.white.m); g.poly([[3, 45], [9, 45], [8, 57], [7, 58], [4, 53]], P.white.l); g.poly([[17, 47], [21, 47], [21, 52], [16, 54], [17, 51], [19, 50], [19, 49], [17, 49]], P.white.d); g.poly([[4, 45], [17, 45], [15, 47], [6, 47]], T.m); g.line([[5, 50], [16, 50]], P.blue.m);
+  return g.outline(rim([[C], [T], [P.linen], [P.white], [P.blue]])); });
+item('magic_quill', () => { const g = new G(64, 64), W = P.white, I = P.ink || P.blue, f = pen(g, 20, 48, -52);
+  g.poly([[4, 41], [38, 36], [47, 55], [12, 61]], W.m); g.poly([[4, 41], [38, 36], [40, 40], [6, 45]], W.l); g.poly([[10, 57], [46, 52], [47, 55], [12, 61]], W.d); for (const [a, b, c, d] of [[9, 46, 24, 43.6], [11, 50, 18, 49], [29, 43, 36, 42]]) g.line([[a, b], [(a + c) / 2, (b + d) / 2 + 1], [c, d]], P.blue.d);
+  f.p([10, -1, 18, -7, 32, -10, 46, -8, 57, -1, 52, 1, 46, 7, 41, 5, 37, 9, 31, 6, 25, 7.6, 16, 4], P.blue.m); const L = f.lit; f.p([10, 0, 18, 6 * L, 30, 8 * L, 45, 6.6 * L, 57, -1, 30, 0], P.blue.l); f.n([-1, 0, 50, -.4], W.l); f.n([0, 1, 14, 1], W.d); for (const u of [20, 27, 34, 41]) { f.n([u, 0, u + 5, 5.6], P.blue.d); f.n([u, 0, u + 5, -6], P.blue.d); } f.p([-3, 0, 2, -1.4, 3, 1.4], P.blue.x); f.n([36, 4.4 * L, 44, 5 * L], P.blue.h);
+  g.dots([[30, 56], [32, 57], [31, 58]], P.blue.d); return g.outline(rim([[W], [P.blue]])); });
+item('magic_globe', () => { const g = new G(64, 64); H.globe(g, 32, 28, 23, 'snow', 0); return g.outline(rim([[P.oak], [P.ice], [P.gold], [P.red], [P.slate]])); });
+H.globe = (g, x, y, r, weather, t = 0, dark = 0) => { const s = r / 23, D = P.slate, sky = dark > .5 ? '#3a4a6b' : { clear: '#9ccbe0', rain: '#7f97a8', snow: '#b9ccd8', mist: '#c2cac8' }[weather] || '#9ccbe0', X = v => x + v * s, Y = v => y + v * s, p = (l, c, on) => g.poly(l.map(([a, b]) => [X(a), Y(b)]), c, on);
+  p([[-17, 19], [17, 19], [20, 31], [-20, 31]], P.oak.m); p([[-17, 19], [-2, 19], [-4, 31], [-20, 31]], P.oak.l); p([[10, 19], [17, 19], [20, 31], [11, 31]], P.oak.d); p([[-15, 23], [15, 23], [15, 25], [-15, 25]], P.gold.m);
+  g.ell(x, y, r, r, sky); const inside = [sky]; p([[-23, 9], [-10, 6], [6, 9], [23, 7], [23, 24], [-23, 24]], weather === 'snow' ? P.ice.h : P.green.m, inside); p([[-23, 14], [0, 12], [23, 15], [23, 24], [-23, 24]], weather === 'snow' ? P.ice.l : P.green.d, [P.ice.h, P.green.m]);
+  p([[-8, -3], [7, -4], [8, 11], [-7, 12]], P.linen.l); p([[2, -3.6], [7, -4], [8, 11], [3, 11.4]], P.linen.m); p([[-12, -2], [-4, -13], [5, -14], [12, -4]], P.red.m); p([[-12, -2], [-4, -13], [-1, -13.4], [-4, -2.6]], P.red.l); if (weather === 'snow') p([[-9, -6], [-4, -13], [5, -14], [8, -10], [1, -10]], P.ice.h); p([[4, -14], [4, -19], [7.4, -19], [7.4, -11]], P.stone.m); p([[-4, 3], [0, 3], [0, 11.6], [-4, 11.8]], P.wood.d); p([[2.4, 1], [6, .8], [6, 5], [2.4, 5.2]], dark > .3 ? P.gold.l : P.slate.d);
+  if (weather === 'clear' && dark < .5) { g.ell(X(-13), Y(-11), 4 * s, 4 * s, P.gold.l, inside); } if (weather === 'clear' && dark >= .5) g.ell(X(-13), Y(-11), 3.4 * s, 3.4 * s, P.white.l, inside);
+  if (weather !== 'clear') { const c = weather === 'rain' ? P.slate : P.ice; g.ell(X(-10), Y(-15), 7 * s, 3.4 * s, c.m, inside); g.ell(X(8), Y(-18), 8 * s, 3 * s, c.m, inside); g.ell(X(-10), Y(-16), 5 * s, 2 * s, c.l, [c.m]); }
+  if (weather === 'mist') for (const [a, b, c] of [[-20, 8, 26], [-6, 3, 24], [-18, -3, 14]]) g.line([[X(a + t), Y(b)], [X(a + c + t), Y(b)]], P.white.l);
+  if (weather === 'snow' || weather === 'rain') for (let i = 0; i < 11; i++) { const a = -18 + (i * 7.3) % 36, b = -14 + (i * 11 + t * (weather === 'rain' ? 9 : 5)) % 27; if (Math.hypot(a, b) > 20) continue; if (weather === 'rain') g.line([[X(a), Y(b)], [X(a - .8), Y(b + 3)]], P.water.h); else g.px(Math.round(X(a)), Math.round(Y(b)), '#ffffff'); }
+  p([[-19, -6], [-15, -14], [-12.6, -13], [-16.6, -4]], P.ice.h); p([[-19.6, -2], [-17.4, -2], [-17.6, 2], [-19, 2]], P.ice.h); return g; };
+
+const TONGUE = [[.1, 11, -3], [.27, 7, 2], [.42, 13, -2], [.58, 8, 3], [.73, 11, -1], [.9, 7, 2]];
+H.elementOn = (q, [ox, oy], a, spec, el, t = 0, front = false) => { const C = EL[el]; if (!C) return []; const { u0, u1, w = 3, s = 1 } = spec, r = a * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r), n = u1 - u0, bend = spec.bend || (() => 0), at = (u, v0) => { const v = v0 + bend(u); return [ox + u * c - v * sn, oy + u * sn + v * c]; }, few = n < 26 * s;
+  if (el === 'fire') { TONGUE.forEach(([f, h0, lean], i) => { if ((i % 3 === 1) !== front || (few && i > 1 && i < 4)) return; const u = u0 + n * f, side = i % 2 ? 1 : -1, [x, y] = at(u, side * w * .5), h = (h0 + [0, 3, -2][(i + t) % 3]) * s * (front ? .75 : 1), l = lean * s + [0, 1.6, -1.4][(i * 2 + t) % 3] * s, b = 3.1 * s;
+      q.poly([[x - b, y + 2 * s], [x - b * .9, y - h * .3], [x + l * .3 - b * .2, y - h * .62], [x + l, y - h], [x + b * .75, y - h * .42], [x + b, y + 2 * s]], C.m); q.poly([[x - b * .6, y + 2 * s], [x - b * .4, y - h * .22], [x + l * .4, y - h * .62], [x + b * .5, y - h * .1], [x + b * .5, y + 2 * s]], C.l); q.poly([[x - b * .3, y + 2 * s], [x, y - h * .28], [x + b * .3, y + 2 * s]], C.h); }); return [[C]]; }
+  if (el === 'frost') { if (!front) { for (const [f, h] of few ? [[.3, 8], [.75, 6]] : [[.16, 9], [.38, 6], [.62, 10], [.84, 6]]) { const lo = c >= 0 ? 1 : -1, [x, y] = at(u0 + n * f, lo * w * .7), b = 1.9 * s; q.poly([[x - b, y - s], [x + b, y - s], [x + .4 * s, y + h * s]], C.m); q.poly([[x - b, y - s], [x, y - s], [x + .4 * s, y + h * s]], C.h); } return [[C]]; }
+    for (const [f, side, L, d] of few ? [[.2, 1, 8, 2.4], [.55, -1, 9, 2.2], [.85, 1, 6, 2]] : [[.08, 1, 8, 2.4], [.3, -1, 10, 2.2], [.52, 1, 9, 2.6], [.74, -1, 8, 2], [.92, 1, 5, 1.8]]) { const u = u0 + n * f, l = L * s / 2, v0 = side * w, v1 = side * (w - d * s); q.poly([at(u - l, v0), at(u + l, v0), at(u + l * .6, v1), at(u + l * .1, v1 + side * .7 * s), at(u - l * .5, v1 - side * .4 * s)], C.l); q.poly([at(u - l, v0), at(u + l * .5, v0), at(u + l * .2, v0 - side * d * s * .45), at(u - l * .6, v0 - side * d * s * .4)], C.h); } return [[C]]; }
+  if (el === 'storm') { if (!front) return []; const J = [[-1, .8, -.5, 1.1, -.9, .4, -1.1, .2], [.7, -1.1, .9, -.4, 1.1, -.8, .5, -.2], [-.4, 1.1, -1.1, .3, .8, -1, .9, .1]][t % 3], M = Math.max(4, Math.min(8, Math.round(n / (6 * s)) + 1)), us = [...Array(M)].map((_, i) => u0 + n * i / (M - 1)), p = us.map((u, i) => at(u, J[i] * (w + 1.2 * s))); const bolt = (l, k) => { for (let i = 0; i + 1 < l.length; i++) { const [x, y] = l[i], [X, Y] = l[i + 1], L = Math.hypot(X - x, Y - y) || 1, nx = -(Y - y) / L * k, ny = (X - x) / L * k; q.poly([[x + nx, y + ny], [X + nx, Y + ny], [X - nx, Y - ny], [x - nx, y - ny]], C.l); } q.line(l.map(([x, y]) => [x - .5, y - .5]), C.h); };
+    const i = 1 + t % Math.max(1, M - 2), m = J[i] > 0 ? 1 : -1; if (!few) bolt([p[i], at(us[i] + 4 * s, m * (w + 4 * s)), at(us[i] + 2 * s, m * (w + 8 * s))], .5 * s); bolt(p, .9 * s); return [[C, C.d]]; }
+  const pts = [], N = Math.round(n / (1.5 * s)); for (let i = 0; i <= N; i++) { const u = u0 + n * i / N, g = (u - u0) / (8.5 * s) * Math.PI * .8 + t * 2.09; pts.push([u, Math.sin(g) * (w + 2.4 * s), Math.cos(g)]); }
+  for (let i = 0; i + 1 < pts.length; i++) { const [u, v, z] = pts[i], [U, V] = pts[i + 1]; if ((z > -.1) !== front) continue; const k = (1.5 + .5 * z) * s; q.poly([at(u, v - k), at(U, V - k), at(U, V + k), at(u, v + k)], front ? C.l : C.d); if (front && z > .55) q.line([at(u, v - .4), at(U, V - .4)], C.h); } return [[C]]; };
+
+const CARD = { sword: { u0: 24, u1: 58, w: 5 }, dagger: { u0: 22, u1: 52, w: 5 }, hammer: { u0: 4, u1: 38, w: 7, head: 1 }, bow: { u0: 5, u1: 50, w: 3.4, head: 1, bend: u => 25 - 22 * ((u - 27) / 27) ** 2 }, crossbow: { u0: 20, u1: 44, w: 5 }, staff: { u0: 21, u1: 53, w: 5 }, wand: { u0: 24, u1: 57, w: 4 }, knives: { u0: 16, u1: 46, w: 3 } };
+const kindOf = id => /knives/.test(id) ? 'knives' : /hammer/.test(id) ? 'hammer' : /crossbow/.test(id) ? 'crossbow' : /bow/.test(id) ? 'bow' : /wand/.test(id) ? 'wand' : /staff/.test(id) ? 'staff' : /dagger/.test(id) ? 'dagger' : 'sword';
+H.elementSpans = (s, els) => els.length < 2 ? [[els[0], s]] : [[els[0], { ...s, u1: s.u0 + (s.u1 - s.u0) * .47 }], [els[1], { ...s, u0: s.u0 + (s.u1 - s.u0) * .56 }]];
+H.withElement = (g0, id, els) => { const k = kindOf(id), S = CARD[k], F = H.ARMS && H.ARMS[k]; if (!S || !F || !els.length) return g0; const [at, b] = S.head ? F.blade : F.grip, ang = Math.atan2(b[1] - at[1], b[0] - at[0]) * 180 / Math.PI;
+  const layer = front => { const g = new G(64, 64); const pals = []; for (const [e, s] of H.elementSpans(S, els)) pals.push(...H.elementOn(g, at, ang, s, e, 0, front)); return pals.length ? g.outline(rim(pals)) : g; };
+  return new G(64, 64).lay(layer(false)).lay(g0).lay(layer(true)); };
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H) return;
+const { G, P, rim } = H, pen = (g, x, y, a) => H.RIGPEN.pen(g, p => p, [x, y], a), kept = new Map(), once = (k, f) => { let v = kept.get(k); if (!v) kept.set(k, v = f()); return v; };
+const broom = lean => once('broom' + lean, () => { const g = new G(120, 126), f = pen(g, 60 - lean * 14, 6 + Math.abs(lean) * 3, 90 - lean * 14), S = P.rope, L = f.lit;
+  f.stick([0, 0, 2, 22, 1.8, 2, 46, -1, 2.2, 74, 0, 2.4], P.oak); f.d([15, 1, 16, 1, 38, 0, 39, 0], P.oak.d); const sw = -lean * 3.4;
+  f.p([68, -5, 76, -9, 94, -14 + sw * .5, 110, -15 + sw, 113, -5 + sw, 111, 3 + sw, 114, 12 + sw, 104, 14 + sw, 90, 12 + sw * .5, 76, 8, 68, 5], S.m);
+  f.p([68, 5 * L, 76, 8 * L, 92, 12 * L + sw * .5, 105, 13 * L + sw, 105, 5 * L + sw, 84, 3 * L, 70, 1.6 * L], S.l); f.p([68, -5 * L, 76, -8 * L, 94, -13 * L + sw * .5, 108, -13.6 * L + sw, 105, -8 * L + sw, 82, -4 * L], S.d);
+  for (const [a, b] of [[-6, -10], [-2, -4], [2, 3], [5, 9]]) f.n([80, a, 95, (a + b) / 2 + sw * .5, 109, b + sw], S.d); f.n([82, 5.6 * L, 102, 9 * L + sw], S.h); f.wrap(66, 71, 5, P.red, 1); f.wrap(77, 80, 8.4, P.red, 1);
+  f.p([73, -3, 77, 0, 73, 3.2, 69.4, 0], H.EL.storm.l); f.p([73, -3, 77, 0, 73, .4], H.EL.storm.h); return g.outline(rim([[P.oak], [S], [P.red], [H.EL.storm]])); });
+const dust = n => once('dust' + n, () => { const g = new G(36, 18), C = P.stone, r = [2.6, 3.6, 3][n]; g.ell(10 - n, 13 - n, r + 1, r, C.l); g.ell(18, 11 - n * 1.6, r + .8, r, C.l); g.ell(26 + n * 1.6, 13 - n, r, r - .6, C.m); g.ell(17, 10 - n * 1.6, r - .8, r - 1.2, C.h); return n === 2 ? g : g.outline(C.d); });
+const candle = (i, t) => once('candle' + i + t, () => { const g = new G(30, 66); H.floatCandle(g, 15, 24, [30, 17, 24, 12][i], [5, 4.4, 5, 4.4][i], [1, -1, 2, 0][i], t); return g.outline(rim([[P.white], [H.EL.fire], [P.black]])); });
+const stool = full => once('stool' + full, () => { const g = new G(66, 48), W = P.wood, C = P.white;
+  for (const [a, b] of [[13, 6], [49, 58]]) { g.poly([[a, 27], [a + 5, 27], [b + 4, 46], [b, 46]], W.d); g.line([[a + 1, 28], [b + 1, 45]], W.m); } g.poly([[17, 36], [50, 36], [51, 39], [16, 39]], W.d); g.poly([[4, 22], [61, 22], [62, 28], [3, 28]], W.m); g.poly([[4, 22], [61, 22], [61, 24], [4, 24]], W.l); g.line([[24, 25], [30, 25]], W.d); g.line([[41, 26], [52, 26]], W.d);
+  g.poly([[8, 18], [33, 18], [29, 22], [12, 22]], C.m); g.poly([[8, 18], [33, 18], [32, 19.6], [9, 19.6]], C.l); g.poly([[12, 6], [29, 6], [28, 14], [24, 19], [16, 19], [13, 14]], C.m); g.poly([[12, 6], [19, 6], [18, 19], [16, 19], [13, 14]], C.l); g.poly([[28, 8], [33, 8], [33, 14], [27, 15], [28, 13], [31, 12], [31, 10], [28, 10]], C.d); g.poly([[13, 6], [28, 6], [26, 8], [15, 8]], full ? P.brown.l : C.d); g.line([[14, 12], [27, 12]], P.blue.m);
+  return g.outline(rim([[W], [C], [P.blue], [P.brown]])); });
+const pot = tilt => once('pot' + tilt, () => { const g = new G(72, 60), C = P.maple, L = P.linen, r = -tilt * 13 * Math.PI / 180, co = Math.cos(r), si = Math.sin(r), T = l => l.map(([x, y]) => [38 + x * co - y * si, 31 + x * si + y * co]), p = (l, c) => g.poly(T(l), c);
+  p([[-29, -10], [-24, -13], [-18, -6], [-11, 0], [-12, 7], [-21, 2]], C.m); p([[-29, -10], [-24, -13], [-18, -6], [-11, 0], [-16, 0], [-24, -7]], C.l); p([[12, -12], [21, -16], [27, -9], [24, 2], [14, 7], [13, 3], [20, -1], [22, -9], [19, -12], [14, -9]], C.d);
+  p([[-15, 0], [-13, -8], [-6, -14], [6, -15], [13, -9], [15, -1], [13, 8], [6, 13], [-6, 13], [-13, 8]], C.m); p([[-15, 0], [-13, -8], [-6, -14], [4, -15], [1, -11], [-7, -7], [-10, 1], [-13, 4]], C.l); p([[15, -1], [13, 8], [6, 13], [-6, 13], [2, 9], [10, 3]], C.d); p([[-9, -13], [8, -15], [9, -12], [-8, -9]], C.d); p([[-8, -14], [-3, -19], [4, -20], [8, -16], [0, -13]], C.m); p([[-8, -14], [-3, -19], [2, -19.6], [-2, -15]], C.l);
+  const [[kx, ky]] = T([[-1, -22]]); g.ell(kx, ky, 2.8, 2.8, L.m); g.px(kx - 1, ky - 1, L.h); p([[-4, -5], [2, -7], [6, -1], [0, 4], [-5, 1]], L.m); p([[-4, -5], [2, -7], [3, -4], [-3, -1]], L.l); return g.outline(rim([[C], [L]])); });
+const quill = n => once('quill' + n, () => { const g = new G(36, 36), f = pen(g, 7, 33, -58 + n * 8), C = P.white, L = f.lit; f.p([9, -1, 14, -4.6, 22, -6, 31, -4, 34, 0, 30, 2.6, 25, 5, 21, 4, 17, 5, 11, 2.4], C.m); f.p([9, 0, 13, 4 * L, 21, 4.8 * L, 30, 3 * L, 34, 0, 20, 0], C.l); f.p([-1, -1, 11, -1, 11, 1, -1, 1], C.l); f.n([10, 0, 31, 0], C.h); for (const u of [15, 20, 25]) f.n([u, 0, u + 3, -4 * L], C.d); f.p([-3, 0, 1, -1.3, 2, 1.3], P.blue.d); return g.outline(rim([[C], [P.blue]])); });
+const globe = (weather, t, dark) => once(['globe', weather, t, dark].join(), () => { const g = new G(48, 48); H.globe(g, 24, 20, 17, weather, t, dark ? 1 : 0); return g.outline(rim([[P.oak], [P.ice], [P.gold], [P.red], [P.slate]])); });
+H.HOUSE = { broom, dust, candle, stool, pot, quill, globe };
+for (const [k, f] of [['house:broom', () => broom(1)], ['house:pot', () => pot(2)], ['house:stool', () => stool(1)], ['house:quill', () => quill(0)], ['house:globe', () => globe('rain', 0, 0)], ['house:candle', () => candle(0, 0)]]) H.pic(k, f);
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H) return;
 const { G, P, rim, pal, has } = H;
 const q = (...a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
 const odd = (n, k = 1) => { const v = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -56447,7 +56611,7 @@ Q.beastHeroHit=(damage,m,f)=>{const id=Q.beastActive(),b=id&&Q.beastPassive(id);
  return Math.round(damage);
 };
 Q.beastDamage=(id,level=Q.petLevel(id))=>{const s=Q.beastSpec(id);return s?s.damage*(1+.12*Math.max(1,Math.min(MAX,level))):0;};
-Q.beastHeroDps=m=>{const ps=Q.pstats(),W=D.WTYPES[D.weaponType()],wr=Q.weakOf(m,Q.fight),dtype=Q.myDtype(),mult=wr.weak.includes(dtype)?Q.typeMult(m,'weak'):wr.resist.includes(dtype)?Q.typeMult(m,'resist'):1;
+Q.beastHeroDps=m=>{const ps=Q.pstats(),W=D.WTYPES[D.weaponType()],wr=Q.weakOf(m,Q.fight),dtype=Q.myDtype(m),mult=wr.weak.includes(dtype)?Q.typeMult(m,'weak'):wr.resist.includes(dtype)?Q.typeMult(m,'resist'):1;
  const acc=ps.acc*W.acc*(wr.weak.includes(dtype)?1.1:1),def=(m.def+8)*(64+m.def),hit=acc>def?1-(def+2)/(2*(acc+1)):acc/(2*(def+1));
  const power=Q.ability('power')?1.22:1;return power*Math.max(.05,Math.min(.95,Math.max(.05,hit))*(Math.max(1,Math.round(ps.max*W.dmg*mult))+1)/2/(Q.combatInterval()/1000));};
 Q.beastAttack=(f,m)=>{const id=Q.beastActive();if(!id)return 0;
@@ -58474,7 +58638,7 @@ UI.DO.questcontinue=qid=>{
  if(o.ev==='kill'&&(D.HUNT_GROUND||[]).includes(o.key)){UI.huntMode='ground';UI.taskChoice.hunting=o.key;Q.go('hunting');return;}
  if(o.ev==='study'){UI.tab.researchChoice=o.key;Q.go('research');return;}
  if(o.ev==='brew'&&D.POTION_RECIPES.some(r=>r.id===o.key)){const r=D.POTION_RECIPES.find(r=>r.id===o.key);if(r&&!Q.canBrew(r)){UI.tab.researchChoice=r.tech;Q.go('research');Q.toast('Research '+D.TECH[r.tech].name+' to brew this potion.');return;}UI.tab.potionChoice=o.key;Q.go('brewery');return;}
- if(o.ev==='guildproof'){if(o.key==='boat'&&UI.DO.shipyardopen)return UI.DO.shipyardopen('boat_skiff');Q.go(o.key==='enchant'?'enchanting':'carpentry');return;}
+ if(o.ev==='guildproof'){if(o.key==='boat'&&UI.DO.shipyardopen)return UI.DO.shipyardopen('boat_skiff');if(o.key==='enchant'&&UI.DO.enchantgo)return UI.DO.enchantgo();Q.go(o.key==='enchant'?'enchanting':'carpentry');return;}
  if(o.ev==='carve'){const r=Object.values(D.RECIPES).find(r=>r.out[o.key]);if(r)return UI.focusTask('carpentry',r.id,r.tab,'carpentry');}
  if(o.ev==='sail'){UI.tab.sailing=o.key;UI.taskChoice.sailing=o.key;return UI.focusTask('sailing',o.key,null,'sailing');}
  if(o.ev==='train'&&o.key!=='*'){UI.beastSelected=o.key;UI.beastTarget=o.key;UI.beastMode=S().pets.owned[o.key]?'beasts':'shed';Q.go('beastmastery');return;}
@@ -61588,7 +61752,7 @@ if(U.V.recipes){const explorer=U.V.exploration,herbs=U.V.brewery;U.DO.crossview=
  const recipeWorkspaces = {herbalism:['brewery','supplies'],exploration:['exploration','surveys'],enchanting:['enchanting','inscribe']};
  U.selectRecipeWorkspace = skill => { const workspace = recipeWorkspaces[skill]; if(workspace) U.tab['cross:'+workspace[0]]=workspace[1]; };
  const focus=U.focusTask;U.focusTask=(page,id,...rest)=>{const r=D.RECIPES[id];if(r?.town)U.routeSource={kind:'recipe',id,page,skill:r.skill,town:r.town,name:r.name};if(r){U.selectRecipeWorkspace(r.skill);if(r.skill==='herbalism')U.taskChoice.herbalism=id;}return focus(page,id,...rest);};
- const enchant=U.V.enchanting;U.V.enchanting=()=>{const h=enchant();if(!Q.skillUnlocked('enchanting'))return h;const runes=U.tab['cross:enchanting']==='inscribe',tabs=`<nav class="btnrow cross-tabs"><button class="btn ${!runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="equipment">${ico('shield')}Equipment</button><button class="btn ${runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="inscribe">${ico('gem')}Gems &amp; infusions</button></nav>`;if(runes)return tabs+U.V.recipes('enchanting');return tabs+h;};U.DO.refitenchant=(a,b)=>{if(Q.refitEnchantment(a,b))U.render(false);};
+ const enchant=U.V.enchanting;U.V.enchanting=()=>{const h=enchant();if(!Q.skillUnlocked('enchanting'))return h;const runes=U.tab['cross:enchanting']!=='equipment',tabs=`<nav class="btnrow cross-tabs"><button class="btn ${runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="inscribe">${ico('gem')}Shards &amp; gems</button><button class="btn ${!runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="equipment">${ico('shield')}Equipment</button></nav>`;if(runes)return tabs+U.V.recipes('enchanting');return tabs+h;};U.DO.refitenchant=(a,b)=>{if(Q.refitEnchantment(a,b))U.render(false);};
 }
 })();
 
@@ -62100,7 +62264,7 @@ for(const key of ['mastBadge','mastLine']){const fn=Q[key];Q[key]=(kind,id)=>fn(
 Q.on('ui',()=>{for(const el of document.querySelectorAll('[data-study-kind]')){const m=Q.mastInfo(el.dataset.studyKind,el.dataset.studyId);el.style.setProperty('--p',m.pct+'%');el.classList.toggle('full',!m.next);el.classList.toggle('max',!m.next);el.classList.toggle('near',!!m.next&&m.pct>=90);const fill=el.querySelector('.bar>i');if(fill)fill.style.width=m.pct+'%';el.querySelectorAll('.mast-pips>i').forEach((p,i)=>p.classList.toggle('on',i<m.stars));el.dataset.tip='text:'+Q.mastTip(el.dataset.studyKind,el.dataset.studyId);if(el.classList.contains('mast-line')){el.setAttribute('aria-label',Q.mastTip(el.dataset.studyKind,el.dataset.studyId));const nx=el.querySelector('.mast-next'),t=Q.mastNext(el.dataset.studyKind,el.dataset.studyId);if(nx&&nx.textContent!==t)nx.textContent=t;const st=el.querySelector('.mast-k>b'),sv=m.stars+'/'+el.querySelectorAll('.mast-pips>i').length;if(st&&st.textContent!==sv)st.textContent=sv;}}});
 Q.dtypeSources=dt=>{const D0=D.DTYPES[dt];if(!D0)return'';const has=(sk,lv)=>(!Q.skillUnlocked||Q.skillUnlocked(sk))&&Q.lvl(sk)>=lv;let hidden=0;const w=Object.values(D.WTYPES).filter(x=>x.dtype===dt).map(x=>x.plural||x.name+'s'),sp=(D.SPELLS||[]).filter(s=>D.SPELL_EL[s.id]===dt).filter(s=>has('magic',s.lvl)||(hidden++,false)).map(s=>s.name+' (spell)'),ar=Object.entries(D.ARTS||{}).flatMap(([st,l])=>l.filter(a=>a.dtype===dt).filter(a=>has(st,a.lvl)||(hidden++,false)).map(a=>`${a.name} (${st==='melee'?'technique':'shot'})`));const all=[...w,...sp,...ar];return `${D0.name}: ${all.length?all.join(', ')+(hidden?', and more to learn':''):'nothing you know yet'}`;};
 Q.damageEstimate=(m=Q.combatFocus?.())=>{
- const p=Q.pstats(),w=D.WTYPES[D.weaponType()],dtype=p.dtype||w.dtype,wr=m?Q.weakOf(m,Q.fight):{weak:[],resist:[]},weak=wr.weak.includes(dtype),resist=wr.resist.includes(dtype),mult=m?(weak?Q.typeMult(m,'weak'):resist?Q.typeMult(m,'resist'):1):1;
+ const p=Q.pstats(),w=D.WTYPES[D.weaponType()],dtype=Q.countsAs(m,Q.fight,p.dtype||w.dtype),wr=m?Q.weakOf(m,Q.fight):{weak:[],resist:[]},weak=wr.weak.includes(dtype),resist=wr.resist.includes(dtype),mult=m?(weak?Q.typeMult(m,'weak'):resist?Q.typeMult(m,'resist'):1):1;
  const acc=p.acc*w.acc*(weak?1.1:1),def=m?(m.def+8)*(64+m.def):0,chance=m?Q.clamp(acc>def?1-(def+2)/(2*(acc+1)):acc/(2*(def+1)),.05,.95):1;
  const max=Math.max(1,Math.round(p.max*w.dmg*mult*(m?1+Q.beastBonus(m.id):1)*(m?.boss||m?.mini?Q.buffMult('boss'):1))),seconds=Q.combatInterval()/1000;
  const sp=Q.castSpell&&Q.castSpell(),el=sp&&D.SPELL_EL[sp.id],sw=sp&&m?(wr.weak.includes(el)?Q.typeMult(m,'weak'):wr.resist.includes(el)?Q.typeMult(m,'resist'):1):1,smax=sp?Math.max(1,Math.round(Q.spellMax(sp)*sw)):0,sAcc=(Q.lvl('magic')*((D.STYLE_TUNE&&D.STYLE_TUNE.level)||1)+8)*(64+Q.bonus().atk),sch=sp?(m?Q.clamp(sAcc>def?1-(def+2)/(2*(sAcc+1)):sAcc/(2*(def+1)),.05,.95):1):0,sdps=sp?(1+smax)/2*sch/(Q.spellEvery(sp)/1000):0;
@@ -64162,14 +64326,14 @@ const foeHtml = id => {
   const act = fightAct(); if (!act) return '';
   const m = D.MON[id || (DQ.fight && DQ.fight.id)]; if (!m) return '';
   const f = DQ.fight && DQ.fight.id === m.id ? DQ.fight : null;
-  const mine = DQ.myDtype ? DQ.myDtype() : null;
+  const own = DQ.myDtype ? DQ.myDtype() : null, mine = own ? DQ.myDtype(m) : null;
   const w = DQ.weakOf ? DQ.weakOf(m, f) : { weak: [], resist: [] }, dt = k => D.DTYPES[k] ? `<span class="cw-dt ${k === mine ? 'mine' : ''}" style="--c:${D.DTYPES[k].col}" data-tip="text:${esc(DQ.dtypeSources(k))}">${k === mine ? '✓ ' : ''}${esc(D.DTYPES[k].name)}</span>` : '';
   const seen = (S().seen && S().seen.items) || {}, drops = (m.drops || []).map(d => d[0]).filter((id, i, a) => D.ITEMS[id] && a.indexOf(id) === i), known = drops.filter(id => seen[id]), unknown = drops.length - known.length;
   const area = act.area && Object.values(D.AREAS || {}).flat().find(a => a.id === act.area);
   const tracking = act.track ? `<button type="button" class="btn cw-explore" data-do="huntexplore" data-a="${act.area || ''}">Explore instead</button>` : '';
   const chip = (icon, val, tip) => `<span class="cw-chip" data-tip="text:${esc(tip)}">${icon ? ico(icon) : ''}<b>${val}</b></span>`;
   const types = [];
-  if (mine && D.DTYPES[mine]) { const st = w.weak.includes(mine) ? 'good' : w.resist.includes(mine) ? 'bad' : ''; types.push(`<span class="cw-chip cw-you ${st}" data-tip="text:${esc(st === 'good' ? 'It is weak to your hits: more damage and accuracy.' : st === 'bad' ? 'It resists your hits: less damage.' : 'Neither weak nor resistant to your hits.')} ${esc(DQ.dtypeSources(mine))}"><span class="cw-chip-k">You deal</span><span class="cw-dt mine" style="--c:${D.DTYPES[mine].col}">${esc(D.DTYPES[mine].name)}</span></span>`); }
+  if (mine && D.DTYPES[mine]) { const st = w.weak.includes(mine) ? 'good' : w.resist.includes(mine) ? 'bad' : ''; types.push(`<span class="cw-chip cw-you ${st}" data-tip="text:${esc(st === 'good' ? 'It is weak to your hits: more damage and accuracy.' : st === 'bad' ? 'It resists your hits: less damage.' : 'Neither weak nor resistant to your hits.')} ${esc(DQ.dtypeSources(mine))}"><span class="cw-chip-k">You deal</span>${[own, ...DQ.elementsOn()].map(k => `<span class="cw-dt mine" style="--c:${D.DTYPES[k].col}">${esc(D.DTYPES[k].name)}</span>`).join('')}</span>`); }
   if (w.weak.length) types.push(`<span class="cw-chip"><span class="cw-chip-k">Weak to</span>${w.weak.map(dt).join('')}</span>`);
   if (w.resist.length) types.push(`<span class="cw-chip"><span class="cw-chip-k">Resists</span>${w.resist.map(dt).join('')}</span>`);
   const how = [chip('clock', ((m.attackMs || 2000) / 1000).toFixed(1) + 's', 'Time between its attacks'), chip('attack', 'Hits up to ' + m.max, 'Its biggest possible hit')];
@@ -68701,12 +68865,13 @@ if (typeof document === 'undefined' || !document.documentElement || !UI) return;
 const calm = () => document.documentElement.classList.contains('calm') || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 let gone = 0;
 Q.planText = ({ id, why }) => { const a = D.AB[id]; if (!a) return ''; if (why === 'open') return `Opening move: ${a.name}`; const w = why && TRIG[why] && TRIG[why].why; return `Your plan: ${a.name}${w ? `, ${w}` : ''}`; };
-Q.on && Q.on('abilplan', e => { if (Q.sim.on || Q.forecasting) return; const text = Q.planText(e); if (!text) return;
+Q.stageSay = (icon, text) => {
   const show = () => { const arena = document.querySelector('#view .encounter-arena'); if (!arena) return;
     let el = arena.querySelector(':scope>.cw-plan'); if (!el) { arena.insertAdjacentHTML('beforeend', '<div class="cw-plan" role="status" aria-live="polite"></div>'); el = arena.querySelector(':scope>.cw-plan'); }
-    el.innerHTML = `${ico(D.AB[e.id].ic)}<span>${esc(text)}</span>`; el.classList.toggle('still', calm()); el.classList.remove('out'); void el.offsetWidth; el.classList.add('in');
+    el.innerHTML = `${icon}<span>${esc(text)}</span>`; el.classList.toggle('still', calm()); el.classList.remove('out'); void el.offsetWidth; el.classList.add('in');
     const t = ++gone; setTimeout(() => { if (t === gone && el.isConnected) { el.classList.remove('in'); el.classList.add('out'); setTimeout(() => { if (t === gone) el.remove(); }, 260); } }, T.show * 1000); };
-  UI.afterImpact ? UI.afterImpact(show, Q.battleTiming?.impact || 390) : show(); });
+  UI.afterImpact ? UI.afterImpact(show, Q.battleTiming?.impact || 390) : show(); };
+Q.on && Q.on('abilplan', e => { if (Q.sim.on || Q.forecasting) return; const text = Q.planText(e); if (text) Q.stageSay(ico(D.AB[e.id].ic), text); });
 })();
 
 </script>
@@ -68727,17 +68892,19 @@ const owned = () => { const w = S().equip.weapon, ids = new Set([...Object.keys(
 const target = () => { const id = fightAct() ? UI.shownFoeId() : UI.cwCreature || document.querySelector('#view .cw-mon.selected .cw-creature-choice')?.dataset.b, m = id && D.MON[id];
   return m && (fightAct() || met(m.id)) ? m : null; };
 const fightOf = m => DQ.fight && DQ.fight.id === m.id ? DQ.fight : null;
-const hitOn = (it, m, dt) => { const w = DQ.weakOf(m, fightOf(m)), base = DQ.attackLvl() + ((it && it.b && it.b.str) || 0);
+const countDt = (it, m) => { const k = kindDt(it); return k && DQ.countsAs(m, fightOf(m), k, it.id); };
+const hitOn = (it, m, dt0) => { const dt = DQ.countsAs(m, fightOf(m), dt0, it && it.id), w = DQ.weakOf(m, fightOf(m)), base = DQ.attackLvl() + ((it && it.b && it.b.str) || 0);
   return base * (w.weak.includes(dt) ? DQ.typeMult(m, 'weak') : w.resist.includes(dt) ? DQ.typeMult(m, 'resist') : 1); };
 const multText = (m, dt) => { const w = DQ.weakOf(m, fightOf(m)); return w.weak.includes(dt) ? `×${DQ.typeMult(m, 'weak')} damage` : w.resist.includes(dt) ? `×${DQ.typeMult(m, 'resist')} damage` : ''; };
 const short = m => esc(m.boss && m.boss.short || m.name);
 UI.cwWeakHint = m => {
-  if (!m) return ''; const w = DQ.weakOf(m, fightOf(m)), mine = DQ.myDtype && DQ.myDtype(); if (!w.weak.length || w.weak.includes(mine)) return '';
+  if (!m) return ''; const w = DQ.weakOf(m, fightOf(m)), mine = DQ.myDtype && DQ.myDtype(m); if (!w.weak.length || w.weak.includes(mine)) return '';
   const cur = D.ITEMS[S().equip.weapon], now = hitOn(cur, m, mine);
-  const best = owned().map(id => D.ITEMS[id]).filter(it => wearable(it) && w.weak.includes(kindDt(it)))
-    .map(it => ({ it, hit: hitOn(it, m, kindDt(it)) })).filter(x => x.hit > now).sort((a, b) => b.hit - a.hit)[0];
-  if (best) { const dt = kindDt(best.it);
+  const best = owned().map(id => D.ITEMS[id]).filter(it => wearable(it) && w.weak.includes(countDt(it, m)))
+    .map(it => ({ it, hit: hitOn(it, m, countDt(it, m)) })).filter(x => x.hit > now).sort((a, b) => b.hit - a.hit)[0];
+  if (best) { const dt = countDt(best.it, m);
     return `<div class="cw-weak"><button type="button" class="btn sm primary" data-do="combatequip" data-a="${best.it.id}" data-tip="text:${esc(best.it.name)} deals ${esc(D.DTYPES[dt].name)}: ${esc(multText(m, dt))} and +10% to hit against the ${short(m)}">${DQ.itemIco(best.it)}Use ${esc(best.it.name)} (${esc(multText(m, dt))})</button></div>`; }
+  const el = DQ.attuneFor && DQ.attuneFor(m); if (el) return `<div class="cw-weak"><button type="button" class="btn sm" data-do="attunego" data-a="${el}" data-tip="text:At the enchanting bench. Your hits would count as ${esc(D.DTYPES[el].name.toLowerCase())}: ${esc(multText(m, el))} on every hit">${ico('enchanting')}Put ${esc(D.DTYPES[el].name.toLowerCase())} on your ${esc(cur ? cur.name.toLowerCase() : 'weapon')}</button></div>`;
   const sp = DQ.skillUnlocked('magic') && (D.SPELLS || []).filter(s => DQ.lvl('magic') >= s.lvl && w.weak.includes(D.SPELL_EL[s.id])).pop(), on = DQ.spellOn() && DQ.spellKnown();
   if (sp && !(on && on.id === sp.id)) return `<div class="cw-weak"><button type="button" class="btn sm" data-do="boardspell" data-a="${sp.id}" data-tip="text:${esc(sp.name)} is ${esc(D.DTYPES[D.SPELL_EL[sp.id]].name)} magic: ${esc(multText(m, D.SPELL_EL[sp.id]))} on its spell hits">${ico('magic')}Ready ${esc(sp.name)}</button></div>`;
   const kind = Object.entries(D.WTYPES).find(([, t]) => w.weak.includes(t.dtype)); if (!kind) return '';
@@ -68745,7 +68912,7 @@ UI.cwWeakHint = m => {
     .sort((a, b) => ((b.b && b.b.str) || 0) - ((a.b && a.b.str) || 0))[0];
   return `<div class="cw-weak"><span>Weak to ${esc(D.DTYPES[dt].name)}: ${esc((kind[1].plural || kind[1].name + 's').toLowerCase())} deal it</span>${get && UI.routeChip ? UI.routeChip(get.id) : ''}</div>`;
 };
-const weakTag = (it, m) => { if (!m || !it) return ''; const dt = kindDt(it), w = DQ.weakOf(m, fightOf(m)); if (!dt) return '';
+const weakTag = (it, m) => { if (!m || !it) return ''; const dt = countDt(it, m), w = DQ.weakOf(m, fightOf(m)); if (!dt) return '';
   const k = w.weak.includes(dt) ? 'good' : w.resist.includes(dt) ? 'bad' : ''; return k ? `<span class="cwj-tag ${k}" data-tip="text:${esc(D.DTYPES[dt].name)} against the ${short(m)}: ${esc(multText(m, dt))}${k === 'good' ? ' and +10% to hit' : ''}">${esc(multText(m, dt).replace(' damage', ''))} vs ${short(m)}</span>` : ''; };
 
 const weaponsHtml = m => { const list = owned().map(id => D.ITEMS[id]).sort((a, b) => (wearable(b) - wearable(a)) || (((b.b && b.b.str) || 0) - ((a.b && a.b.str) || 0)));
@@ -68797,8 +68964,8 @@ const stripUpdate = x => {
   const area = act && act.area && (DQ.combatAreas ? DQ.combatAreas(S().town) : []).find(a => a.id === act.area);
   if (!area) { el?.remove(); return; }
   const mine = DQ.myDtype && DQ.myDtype(), shown = UI.shownFoeId(), trk = act.track ? act.id : null;
-  const sig = JSON.stringify([area.id, shown, trk, mine, area.monsters.map(x => met(x.id))]); if (el && el.dataset.sig === sig) return;
-  const tiles = DQ.encounterOdds(area).map(o => { const m = o.monster, k = met(m.id), w = k ? DQ.weakOf(m, fightOf(m)) : null, mark = w && w.weak.includes(mine) ? 'good' : w && w.resist.includes(mine) ? 'bad' : '';
+  const sig = JSON.stringify([area.id, shown, trk, mine, DQ.elementsOn(), area.monsters.map(x => met(x.id))]); if (el && el.dataset.sig === sig) return;
+  const tiles = DQ.encounterOdds(area).map(o => { const m = o.monster, k = met(m.id), w = k ? DQ.weakOf(m, fightOf(m)) : null, own = DQ.myDtype ? DQ.myDtype(m) : mine, mark = w && w.weak.includes(own) ? 'good' : w && w.resist.includes(own) ? 'bad' : '';
     const nm = k ? m.name : 'Unknown creature', tip = `${nm}, Lv ${m.cl}, ${o.pct}% of encounters${mark === 'good' ? ', weak to your hits' : mark === 'bad' ? ', resists your hits' : ''}. Click to track it`;
     return `<button type="button" class="cwj-mon ${m.id === shown ? 'here' : ''} ${mark}" data-do="hunttrack" data-a="${m.id}" data-b="${area.id}" aria-pressed="${trk === m.id}" aria-label="${esc(tip)}" data-tip="text:${esc(tip)}">${DQ.monSprite(m, 32, k ? '' : 'sil')}<small>Lv ${m.cl}</small>${mark ? `<i class="cwj-mark" aria-hidden="true">${mark === 'good' ? '✓' : '✗'}</i>` : ''}</button>`; }).join('');
   const where = `<button type="button" class="cwj-mon cwj-where" data-do="cwpeek" aria-label="Where to fight" data-tip="text:Where to fight: every area here, the fight carries on">${ico('map')}<small>Areas</small></button>`;
@@ -71915,6 +72082,55 @@ Q.lateSwap = () => { const l = Q.lateGoals(), cur = Q.lateStep(), i = cur ? l.fi
 </script>
 <script>
 (() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico } = Q; if (!D.ELEMENT) return;
+const EL = D.ELEMENTS || [], AT = D.ATTUNE || { cost: 5, xp: 20, twin: 62 }, elName = e => D.DTYPES[e].name.toLowerCase();
+const key = Q.attuneKey = id => { const it = D.ITEMS[id]; return it && it.build ? it.build.base : id; };
+const isWeapon = id => { const it = D.ITEMS[id]; return !!it && it.slot === 'weapon'; };
+Q.elementsOn = id => { const w = id || (S() && S().equip && S().equip.weapon), a = w && S().attune && S().attune[key(w)]; return Array.isArray(a) ? a : []; };
+Q.countsAs = (m, f, dt, id) => { const els = Q.elementsOn(id); if (!els.length || !m) return dt; const w = Q.weakOf(m, f).weak; return w.includes(dt) ? dt : els.find(e => w.includes(e)) || dt; };
+const type0 = Q.myDtype; Q.myDtype = m => m ? Q.countsAs(m, Q.fight && Q.fight.id === m.id ? Q.fight : null, type0()) : type0();
+Q.elementOpen = e => Q.skillUnlocked('enchanting') && Q.lvl('enchanting') >= D.ELEMENT[e].lvl;
+Q.elementSlots = () => Q.lvl('enchanting') >= AT.twin ? 2 : 1;
+Q.elementArt = (id, e) => { const A = Q.pixelArt, on = Q.elementsOn(id), els = on.includes(e) ? on : [...on, e].slice(-Q.elementSlots()), k = A && A.withElements ? A.withElements(id, els) : id;
+  return A && A.itemBigUrl && A.ITEM_BIG[k] ? `<img class="px art-sprite" src="${A.itemBigUrl(k)}" width="64" height="64" alt="" draggable="false">` : ''; };
+Q.attunePlan = (id, e) => { const on = Q.elementsOn(id), have = Q.have(D.ELEMENT[e].shard);
+  if (!isWeapon(id) || !Q.elementOpen(e)) return { ok: false, why: 'locked' }; if (on.includes(e)) return { ok: false, why: 'on' };
+  return { ok: have >= AT.cost, why: have >= AT.cost ? '' : 'short', drops: on.length >= Q.elementSlots() ? on[0] : null }; };
+Q.attune = (id, e) => { if (Q.forecasting || !D.ELEMENT[e]) return false; const p = Q.attunePlan(id, e); if (!p.ok) return false;
+  const before = JSON.stringify(S().attune || {}), k = key(id), on = Q.elementsOn(id).filter(x => x !== p.drops);
+  Q.take(D.ELEMENT[e].shard, AT.cost); (S().attune = S().attune || {})[k] = [...on, e];
+  if (Q.save && Q.save(false) === false) { S().attune = JSON.parse(before); Q.give(D.ELEMENT[e].shard, AT.cost); return false; }
+  Q.addXp('enchanting', AT.xp); Q.sfx('unlock'); Q.fxDirty && Q.fxDirty(); Q.toast(`Your ${D.ITEMS[id].name.toLowerCase()} now hits as ${elName(e)} too.`); Q.emit('lvl'); return true; };
+(Q.saveChecks = Q.saveChecks || []).push(st => { if (st.attune === undefined) return; const o = {}; if (st.attune && typeof st.attune === 'object' && !Array.isArray(st.attune)) for (const [id, a] of Object.entries(st.attune)) { if (!isWeapon(id) || !Array.isArray(a)) continue; const els = [...new Set(a)].filter(e => D.ELEMENT[e]).slice(0, 2); if (els.length) o[id] = els; } st.attune = o; });
+
+Q.attuneFor = m => { const id = S().equip.weapon; if (!id || !m || !Q.weakKnown(m)) return null; const w = Q.weakOf(m, Q.fight && Q.fight.id === m.id ? Q.fight : null).weak; if (w.includes(Q.myDtype(m))) return null; return w.find(e => D.ELEMENT[e] && Q.elementOpen(e)) || null; };
+const src0 = Q.dtypeSources; if (src0) Q.dtypeSources = dt => { const t = src0(dt); if (!D.ELEMENT[dt] || !Q.elementOpen(dt)) return t; const add = `any weapon with ${elName(dt)} on it`; return /nothing you know yet$/.test(t) ? t.replace('nothing you know yet', add) : t.replace(/(, and more to learn)?$/, `, ${add}$1`); };
+const adv0 = Q.prepAdvice; if (adv0) Q.prepAdvice = (id, ...a) => { const list = adv0(id, ...a), m = D.MON[id], e = m && Q.attuneFor(m); if (!e) return list; const i = list.findIndex(x => x.key === 'weak'); if (i >= 0 && list[i].action === 'equip') return list;
+  const w = D.ITEMS[S().equip.weapon], it = { key: 'weak', title: `Put ${elName(e)} on your ${w.name.toLowerCase()}`, text: `${(m.boss && m.boss.short) || m.name} is weak to ${elName(e)}. ${AT.cost} ${D.ITEMS[D.ELEMENT[e].shard].name.toLowerCase()}s, at the enchanting bench.`, action: 'attunego', a: e };
+  if (i >= 0) list.splice(i, 1, it); else list.push(it); return list; };
+
+const weakTo = e => D.MONLIST.concat(D.TOWNS.map(t => D.MON[t.boss])).filter((m, i, a) => m && a.indexOf(m) === i && !m.tower && !m.huntKind && !m.champ && Q.weakKnown(m) && (m.boss ? S().towns[m.town] && S().towns[m.town].visited : true) && (D.WEAK[m.id] || { weak: [] }).weak.includes(e)).sort((a, b) => !!b.boss - !!a.boss || b.cl - a.cl);
+const weakLine = e => { const l = weakTo(e); if (!l.length) return ''; const n = l.slice(0, 3).map(m => (m.boss && m.boss.short) || m.name), more = l.length - n.length; return `Weak to ${elName(e)}: ${n.join(', ')}${more > 0 ? ` and ${more} more you know` : ''}.`; };
+const choices0 = Q.enchantChoices; if (choices0) Q.enchantChoices = id => { const out = choices0(id); if (!isWeapon(id)) return out; const on = Q.elementsOn(id), L = Q.lvl('enchanting'); let shut = 0;
+  for (const e of EL) { const open = L >= e.lvl; if (!open && shut++) continue; const p = Q.attunePlan(id, e.id), done = on.includes(e.id);
+    out.push({ key: 'el:' + e.id, el: e.id, name: open ? `Put ${elName(e.id)} on it` : '???', art: e.shard, caption: done ? 'Its hits count as ' + elName(e.id) : `Hits count as ${elName(e.id)} too`, st: !open ? 'locked' : done ? 'done' : p.ok ? 'open' : 'missing', why: open ? '' : `Level ${e.lvl}, ${e.lvl - L} to go`, detail: view }); }
+  return out; };
+const view = (c, id) => { const w = D.ITEMS[id].name.toLowerCase(), n = elName(c.el), e = D.ELEMENT[c.el]; if (c.st === 'locked') return { btn: `<button class="btn primary task-primary" data-do="attune" disabled>Enchanting ${e.lvl}</button>`, body: `<p class="locked-why">${ico('lock')} ${esc(c.why)}</p>` };
+  const p = Q.attunePlan(id, c.el), who = weakLine(c.el);
+  return { btn: `<button class="btn primary task-primary" data-do="attune" data-a="${esc(id)}" data-b="${c.el}" ${p.ok ? '' : 'disabled'}>${c.st === 'done' ? `${esc(Q.cap ? Q.cap(n) : n[0].toUpperCase() + n.slice(1))} is on it` : p.ok ? `Put ${n} on it` : 'Missing items'}</button>`,
+    body: `<p>Your hits with the ${esc(w)} count as ${n} as well, so a creature that’s weak to ${n} takes the extra damage. It stays on until you change it.${p.drops && c.st !== 'done' ? ` It takes the place of ${elName(p.drops)}.` : ''}</p>${who ? `<p class="ench-weak">${esc(who)}</p>` : ''}${c.st === 'done' ? '' : `<div class="recipe-ingredients">${UI.needTile(e.shard, AT.cost, { live: true })}</div>`}` }; };
+if (UI && UI.DO) Object.assign(UI.DO, {
+  enchantgo: () => { UI.tab['cross:enchanting'] = 'equipment'; Q.go('enchanting'); UI.render(false); },
+  attune: (id, e) => { if (Q.attune(id, e)) UI.render(false); },
+  attunego: e => { UI.tab['cross:enchanting'] = 'equipment'; UI.tab.enchantItem = S().equip.weapon; UI.tab.enchantChoice = 'el:' + e; Q.go('enchanting'); UI.tab.enchantItem = S().equip.weapon; UI.tab.enchantChoice = 'el:' + e; UI.render(false); }
+});
+
+Q.on && Q.on('elhit', e => { if (Q.sim.on || Q.forecasting || !Q.stageSay) return; Q.stageSay(ico(D.DTYPES[e.el].ic), `${D.DTYPES[e.el].name} finds its weak spot`); });
+})();
+
+</script>
+<script>
+(() => {
 const D = window.DQ.data, I = D.ITEMS, made = Object.values(D.RECIPES || {}).sort((a, b) => a.lvl - b.lvl);
 const WAGE = [[60, 105000], [70, 130000], [85, 190000], [99, 260000]];
 const wage = L => { let [x0, y0] = WAGE[0]; for (const [x, y] of WAGE) { if (L <= x) return x === x0 ? y : y0 + (y - y0) * (L - x0) / (x - x0); [x0, y0] = [x, y]; } return y0; };
@@ -73732,25 +73948,30 @@ const POSTURE_OF = ['stand', 'crouch', 'kneel'];
 const bodyUrl = P => Q.heroBattleUrl(S().look, P.step, P.blink, POSTURE_OF[P.crouch | 0] || 'stand');
 
 const comps = A.lru ? A.lru(48 * 1048576) : new Map(); let scratch = null;
+const HELD = { sword: { u0: 9, u1: 46, w: 3.4 }, dagger: { u0: 6, u1: 21, w: 2.6 }, cutlass: { u0: 9, u1: 42, w: 4 }, warhammer: { u0: -8, u1: 7, w: 5, off: 33 }, axe: { u0: -3, u1: 10, w: 4, off: 44 }, knife: { u0: 3, u1: 14, w: 2.2 }, wand: { u0: 3, u1: 17, w: 2 }, staff: { u0: 56, u1: 88, w: 2.6 }, crossbow: { u0: 6, u1: 30, w: 3 } };
+const elFrame = () => (calm() ? 0 : Math.floor(performance.now() / 190) % 3);
+const elementOf = (W, P) => { const EH = A.HANDMADE, els = Q.elementsOn(W.id); if (!els.length || !EH || !EH.elementOn) return null; const bow = W.move === 'bow', h = W.bowLen * 1.5, b = P.draw > .5 ? 10 : 6;
+  const S = bow ? { u0: -h * .92, u1: h * .92, w: 2.2, bend: u => -b * (u / h) ** 2 } : HELD[W.move === 'throw' ? 'knife' : HELD[W.move] ? W.move : W.wt] || HELD.sword, t = elFrame();
+  return { key: els.join('.') + t, draw: (g, B, a, front) => { if (g.hand) g.hand((q, C) => { const o = C(B), r = a * Math.PI / 180, at = S.off ? [o[0] + Math.cos(r) * S.off, o[1] + Math.sin(r) * S.off] : o; return EH.elementSpans(S, els).flatMap(([e, s]) => EH.elementOn(q, at, S.off ? a + 90 : a, s, e, t, front)); }); } }; };
 const composite = (P, W) => {
   const K = RIG(); if (!K) return null; const body = imgOf(bodyUrl(P)); if (!body) return null;
-  const q = (v, s) => Math.round(v / s);
-  const key = [lookKey(), W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' || W.move === 'wand' ? spellCol() : ''].join('|');
+  const q = (v, s) => Math.round(v / s), EO = elementOf(W, P), held = (g, B, draw) => { if (EO) EO.draw(g, B, P.a, false); const r = draw(); if (EO) EO.draw(g, B, P.a, true); return r; };
+  const key = [lookKey(), EO ? EO.key : '', W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' || W.move === 'wand' ? spellCol() : ''].join('|');
   let c = comps.get(key); if (c) return c;
   const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = (w, h) => A.fineSpr(w, h, HERO_DETAIL), ramp = K.ramp || A.ramp, look = lookFor(S().look);
   const g = { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)), fxb: layer(Spr(RW, RH)), fxf: layer(Spr(RW, RH)) }, dy = P.crouch >= 2 ? 6 : P.crouch >= 1 ? 3 : 0, H = [P.hx, P.hy], N = [P.nx, P.ny];
   const metal = ramp(W.col || '#cdd5dc', { gl: .75 });
   if (W.move === 'bow') {
     const drawn = P.draw > .5, wood = ramp(W.col || '#9b6a3e');
-    bowDraw(g.front, N, P.a, W.bowLen, wood, drawn ? [P.hx + 1, P.hy] : null);
+    held(g.front, N, () => bowDraw(g.front, N, P.a, W.bowLen, wood, drawn ? [P.hx + 1, P.hy] : null));
     if (P.arrow > .5) { const from = drawn ? [P.hx + 1, P.hy] : [N[0] - 6, N[1] - 1], to = drawn ? at(from, 0, 14) : [N[0] + 7, N[1] - 1]; g.front.line(from, to, ramp('#c8a070')); g.front.fix(to, '#c7d2cd'); }
     arm(g.front, 'near', N, look, dy); arm(g.back, 'far', H, look, dy);
   } else if (W.move === 'crossbow') {
-    TOOL.crossbow(g.back, H, P.a, ramp(W.col || '#9b6a3e'), { spanned: P.draw > .5 || P.arrow > .5, bolt: P.arrow > .5 });
+    held(g.back, H, () => TOOL.crossbow(g.back, H, P.a, ramp(W.col || '#9b6a3e'), { spanned: P.draw > .5 || P.arrow > .5, bolt: P.arrow > .5 }));
     arm(g.back, 'far', H, look, dy); arm(g.front, 'near', N, look, dy);
   } else if (W.move === 'throw' || W.move === 'wand') {
-    if (W.move === 'throw') { if (P.arrow > .5) TOOL.knife(g.back, H, P.a, metal); }
-    else { const tip = TOOL.wand(g.back, H, P.a, ramp(W.col || '#a07a4f'), ramp(spellCol(), { gl: .85 }));
+    if (W.move === 'throw') { if (P.arrow > .5) held(g.back, H, () => TOOL.knife(g.back, H, P.a, metal)); }
+    else { const tip = held(g.back, H, () => TOOL.wand(g.back, H, P.a, ramp(W.col || '#a07a4f'), ramp(spellCol(), { gl: .85 })));
       if (P.glow > .05) { const sc = ramp(spellCol(), { gl: .9 }), r = .6 + P.glow * 1.4; g.fxf.ell(tip, r, r, sc); if (P.glow > .5) for (const [i, j] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) g.fxf.fix([tip[0] + i * P.glow, tip[1] + j * P.glow], '#ffffff'); } }
     if (P.smear > .5) { const col = ramp('#f4ecd4'), dim = ramp('#b8b0a0'); for (let d = 8; d <= 56; d += 8) g.fxb.fix(at(H, P.a - d, 6), d > 32 ? dim.base : col.base); }
     arm(g.back, 'far', H, look, dy);
@@ -73758,7 +73979,7 @@ const composite = (P, W) => {
     if (P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
     arm(g.front, 'near', N, look, dy);
   } else if (W.move === 'staff') {
-    const B = at(H, P.a, -9), orb = ramp(W.orb, { gl: .85 }); TOOL.staff(g.back, B, P.a, orb);
+    const B = at(H, P.a, -9), orb = ramp(W.orb, { gl: .85 }); held(g.back, B, () => TOOL.staff(g.back, B, P.a, orb));
     const tip = at(B, P.a, 29);
     if (P.glow > .05) { const sc = ramp(spellCol(), { gl: .9 }), r = .8 + P.glow * 1.8; g.fxf.ell(tip, r, r, sc); if (P.glow > .5) for (const [i, j] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) g.fxf.fix([tip[0] + i * P.glow, tip[1] + j * P.glow], '#ffffff'); }
     arm(g.back, 'far', H, look, dy); arm(g.front, 'near', N, look, dy);
@@ -73767,7 +73988,7 @@ const composite = (P, W) => {
     if (P.smear > .5) { const col = ramp('#f4ecd4'), dim = ramp('#b8b0a0');
       if (W.move === 'stab') { for (let u = -9; u < 0; u++) g.fxb.fix(at(H, P.a, L + u, 0), u < -5 ? dim.base : col.base); }
       else for (let d = 8; d <= 74; d += 6) { const a2 = P.a - d; g.fxb.fix(at(H, a2, L - 1), d > 40 ? dim.base : col.base); g.fxb.fix(at(H, a2, L - 2.5), d > 30 ? dim.base : col.lo); } }
-    (TOOL[W.wt] || TOOL.sword)(g.back, H, P.a, metal); arm(g.back, 'far', H, look, dy);
+    held(g.back, H, () => (TOOL[W.wt] || TOOL.sword)(g.back, H, P.a, metal)); arm(g.back, 'far', H, look, dy);
     if (W.shield) { const m = ramp(W.shield, { gl: .7 }), sx = P.nx - 2 + P.shield * 2, sy = P.ny - 6 - P.shield * 2; g.front.poly([[sx, sy], [sx + 4, sy], [sx + 4, sy + 8], [sx + 2, sy + 11], [sx, sy + 8]], m); g.front.fix([sx, sy], m.gl); }
     if (P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
     arm(g.front, 'near', N, look, dy);
@@ -75797,7 +76018,7 @@ const rack = { seen: null, at: {} };
 Q.hearthKeep = () => { const out = keep0(); if (off()) return out;
   try { const tools = toolsNow(), now = Object.fromEntries(tools.map(t => [t.fam, t.id]));
     if (document.querySelector('.home-scene .hearth')) { const t = performance.now() / 1000; for (const f of R.swapped(rack.seen, now)) rack.at[f] = t; rack.seen = now; }
-    return out.concat(R.plan({ tools, pages: pagesNow(), slips: slipsNow(), bells: Q.raidBells ? Q.raidBells() : [], books: Q.treatisesWritten ? Q.treatisesWritten() : [], reached: reachedNow(), total: (D.TOWNS || []).length || 8 })); }
+    return out.concat(R.plan({ tools, pages: pagesNow(), slips: slipsNow(), bells: Q.raidBells ? Q.raidBells() : [], books: Q.treatisesWritten ? Q.treatisesWritten() : [], magic: Q.houseMagic ? Q.houseMagic() : [], reached: reachedNow(), total: (D.TOWNS || []).length || 8 })); }
   catch (e) { console.error('remember', e); return out; } };
 UI.DO.rememberguide = a => { const s = String(a || ''), i = s.indexOf('|'); if (i < 0) return; const topic = s.slice(0, i), key = s.slice(i + 1);
   UI.beastTab = null; UI.guideTopic = topic; (UI.guideSel = UI.guideSel || {})[topic] = key; Q.go('bestiary'); };
@@ -75832,6 +76053,48 @@ const glint = (x, moving) => { if (!moving) return; const now = performance.now(
     x.drawImage(glintCv, e[0], e[1], 16, 16); } };
 const fx = Q.hearthPokeFx; if (fx) { const over0 = fx.over; fx.over = (x, t, dark, moving) => { if (over0) over0(x, t, dark, moving); try { glint(x, moving); } catch (e) {  } }; }
 Q.rememberLive = () => ({ tools: toolsNow().map(t => t.id), pages: pagesNow().map(p => p.topic + '|' + p.key), slips: slipsNow().map(s => s.id), wear: R.bootWear(reachedNow(), (D.TOWNS || []).length), glinting: Object.keys(rack.at) });
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, D = Q.data, A = Q.pixelArt, H = A && A.HANDMADE, R = Q.REMEMBER, S = () => Q.S; if (!D.HOUSE_MAGIC || !R) return;
+const T = { sweep: 9, rest: 5, pour: 5, cup: 15, round: 21, line: 2.6, lines: 3, think: 3 };
+const has = id => !!((S().seen && S().seen.items && S().seen.items[id]) || Q.have(id) > 0);
+Q.houseMagic = () => (S() ? D.HOUSE_MAGIC.filter(has).map(id => ({ id, name: D.ITEMS[id].name })) : []);
+
+const ease = u => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)), part = (t, a, b) => ease((t - a) / (b - a));
+const act = {
+  broom: (t, on) => { const c = t % (T.sweep + T.rest); if (!on || c > T.sweep) return { x: 9, y: on ? Math.sin(t * 1.7) * .5 : 0, lean: 0, dust: -1 }; const a = c / T.sweep * Math.PI * 6, v = Math.cos(a) * Math.min(1, c * 2, (T.sweep - c) * 2), s = (c / T.sweep * 6 + .5) % 1;
+    return { x: 9 + Math.sin(a) * 9 * Math.min(1, (T.sweep - c) * 2), y: 0, lean: Math.round(v * 2), dust: s < .36 && c > .6 ? Math.floor(s / .12) : -1, side: Math.sin(a) > 0 ? 1 : -1 }; },
+  candle: (t, on, i) => ({ y: on ? Math.sin(t * .8 + i * 1.9) * 1.6 : 0, f: on ? (Math.floor(t * 5) + i) % 3 : 0 }),
+  pot: (t, on) => { const c = t % T.round; if (!on) return { x: 1, tilt: 0, stream: false, full: true, steam: -1, y: 0 }; const go = part(c, 0, 1.1) - part(c, T.pour - 1.1, T.pour), tip = part(c, 1.1, 1.7) - part(c, T.pour - 1.8, T.pour - 1.2);
+    return { x: 1 - go, y: go > .02 ? 0 : Math.sin(t * 1.3) * .8, tilt: Math.round(tip * 3), stream: tip > .95, full: c > 2.4 && c < T.cup, steam: c > 3 && c < T.cup - 4 ? Math.floor(t * 2) % 4 : -1 }; },
+  quill: (t, on) => { const c = t % (T.line * T.lines + T.think), n = Math.floor(c / T.line); if (!on || n >= T.lines) return { u: on ? .5 : .3, n: 1, up: on ? 1 : 0, slant: 0 }; const u = (c % T.line) / T.line; return { u: Math.min(1, u * 1.15), n, up: u > .87 ? 1 : 0, slant: Math.floor(t * 7) % 2 }; },
+  globe: (t, on) => (on ? Math.floor(t * 3) % 6 : 0)
+};
+Q.HOUSE_MAGIC = { T, act };
+if (!H || typeof document === 'undefined' || !document.createElement) return;
+
+const shots = new Map();
+const shot = (g, K) => { let m = shots.get(g); if (!m) shots.set(g, m = {}); if (m[K]) return m[K]; const w = Math.max(1, Math.round(g.w * K / 3)), h = Math.max(1, Math.round(g.h * K / 3)), d = K === 3 ? g.d : H.enlarge(g.d, g.w, g.h, w, h), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'), im = x.createImageData(w, h); d.forEach((v, i) => { if (!v) return; const n = parseInt(v.slice(1, 7), 16); im.data[i * 4] = n >> 16; im.data[i * 4 + 1] = n >> 8 & 255; im.data[i * 4 + 2] = n & 255; im.data[i * 4 + 3] = 255; }); x.putImageData(im, 0, 0); return (m[K] = c); };
+const draw = (x, t, dark, on, list) => { const K = Math.max(1, Math.round(x.getTransform ? x.getTransform().a : 1)), HO = H.HOUSE, sn = v => Math.round(v * K) / K, put = (g, X, Y) => { const c = shot(g, K); x.drawImage(c, sn(X), sn(Y), c.width / K, c.height / K); }, at = (id, i = 0) => R.SLOTS[id].slots[i], is = id => list.includes(id);
+  x.save(); x.imageSmoothingEnabled = false;
+  if (is('magic_globe')) { const [X, Y] = at('magic_globe'), w = Q.townWeather ? Q.townWeather(S().town) : 'clear'; put(HO.globe(['rain', 'snow'].includes(w) ? w : w === 'mist' || w === 'fog' ? 'mist' : 'clear', act.globe(t, on), dark > .5), X, Y); }
+  if (is('magic_quill')) { const [X, Y] = at('magic_quill'), q = act.quill(t, on); put(HO.quill(q.slant), X + q.u * 9.6, Y - .4 + q.n * .5 - q.up * .4); }
+  if (is('magic_candles')) [[5, 2], [24, 4], [4, 3], [26, 1]].forEach(([a, b], i) => { const [X, Y] = at('magic_candles', i >> 1), c = act.candle(t, on, i), cx = X + a + 5, cy = Y + b + 5 + c.y; for (let k = 4; k >= 1; k--) { x.fillStyle = `rgba(255,190,100,${((.05 + .07 * dark) / k).toFixed(3)})`; x.beginPath(); x.ellipse(cx, cy, 13 * k / 4, 10 * k / 4, 0, 0, 6.283); x.fill(); } put(HO.candle(i, c.f), X + a, Y + b + c.y); });
+  if (is('magic_teapot')) { const [X, Y] = at('magic_teapot'), p = act.pot(t, on); put(HO.stool(p.full ? 1 : 0), X, Y + 13); if (p.stream) { x.fillStyle = '#a57b54'; x.fillRect(sn(X + 6.6), sn(Y + 13), 1, 3); x.fillStyle = '#cda57a'; x.fillRect(sn(X + 6.6), sn(Y + 13), sn(.34), 3); }
+    if (p.steam >= 0) { x.fillStyle = 'rgba(253,248,234,.5)'; for (let i = 0; i < 3; i++) x.fillRect(sn(X + 6 + [0, .7, 0, -.7][(p.steam + i) % 4]), sn(Y + 11.4 - i * 1.4), sn(.7), sn(1)); } put(HO.pot(p.tilt), X + 3.6 + p.x * 10, Y - 1 + p.y); }
+  if (is('magic_broom')) { const [X, Y] = at('magic_broom'), b = act.broom(t, on); if (b.dust >= 0) put(HO.dust(b.dust), X + b.x + (b.side > 0 ? 27 : 1), Y + 36.6); put(HO.broom(b.lean), X + b.x, Y + b.y); }
+  x.restore(); };
+let off = null;
+const over = (x, t, dark, on) => { const list = Q.houseMagic().map(m => m.id); if (!list.length) return; const im = document.querySelector('.home-scene .hearth img.hearth-hero[data-behind="1"]'), P0 = Q.hearthPlaceNow && Q.hearthPlaceNow();
+  if (!im || !im.complete || !im.naturalWidth || !P0) return draw(x, t, dark, on, list); const cv = x.canvas; if (!off) off = document.createElement('canvas'); if (off.width !== cv.width || off.height !== cv.height) { off.width = cv.width; off.height = cv.height; }
+  const y = off.getContext('2d'); y.setTransform(1, 0, 0, 1, 0, 0); y.globalCompositeOperation = 'source-over'; y.clearRect(0, 0, off.width, off.height); y.setTransform(x.getTransform()); draw(y, t, dark, on, list);
+  const k = P0.k, w = parseFloat(im.style.width) / k, h = parseFloat(im.style.height) / k, rx = (parseFloat(im.style.left) - P0.left) / k, ry = (parseFloat(im.style.top) - P0.top) / k - Q.HEARTH_ROOM.oy; y.globalCompositeOperation = 'destination-out'; y.imageSmoothingEnabled = false; y.save(); if (/-1/.test(im.style.transform)) { y.translate(rx + w, ry); y.scale(-1, 1); y.drawImage(im, 0, 0, w, h); } else y.drawImage(im, rx, ry, w, h); y.restore();
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(off, 0, 0); x.restore(); };
+const fx = Q.hearthPokeFx; if (fx) { const o0 = fx.over; fx.over = (x, t, dark, on) => { try { over(x, t, dark, on); } catch (e) {  } if (o0) o0(x, t, dark, on); }; }
 })();
 
 </script>
@@ -75939,7 +76202,7 @@ DQ.unlockSay = (sk, entries) => {
     if (recipes.has(e)) { add(`You can now ${MAKE[sk] || 'make'}`, e); continue; }
     if ((m = e.match(/^Beast bonuses \+([\d.]+)%$/))) { out.push(`Your beasts' bonuses are ${m[1]}% stronger.`); continue; }
     if (/^Farm animals /.test(e)) { out.push(`Your f${e.slice(1)}.`); continue; }
-    if (/^(Pick|Hire|Carve|Set|Train|Write) /.test(e)) { out.push(`You can now ${low(e)}.`); continue; }
+    if (/^(Put|Pick|Hire|Carve|Set|Train|Write) /.test(e)) { out.push(`You can now ${low(e)}.`); continue; }
     if (/\([^()]+\)$/.test(e) || /^(Ability|Technique): /.test(e) || (/^[^:]+: /.test(e) && !/^Equip: /.test(e) && !/^The (Bags|Pendulum|Haul): /.test(e))) { out.push(DQ.perkSay(e, sk)); continue; }
     if ((m = e.match(/^Equip: (.+)$/))) add('You can now use', m[1]);
     else if ((m = e.match(/^(.+) spell$/))) add('You can now cast', m[1]);
@@ -76258,6 +76521,13 @@ const egg0 = Q.eggUrl; if (egg0) Q.eggUrl = (id, k = 1) => { const d = pics['egg
 
 const empty0 = Q.emptyArt; if (empty0) Q.emptyArt = (kind, box = 72, alt = '') => { const d = pics['empty:' + kind]; if (!d) return empty0(kind, box, alt); const k = Math.max(1, Math.floor(box / 24)); return A.img(url('empty:' + kind, k, at('empty:' + kind, d, 64, 64, 24, 24)), 24, 24, box, 'empty-art', alt); };
 })();
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H || !H.withElement || !A.itemUrl || !A.ITEM_BIG) return;
+const worn = (id, as) => { const els = as || (Q.elementsOn && id ? Q.S && Q.elementsOn(id) : null), f = els && els.length ? A.ITEM_BIG[id] : null; if (!f || !f.G) return id;
+  const k = id + '~' + els.join('.'); if (!H.made.item[k]) { const list = els.slice(), b = Q.attuneKey ? Q.attuneKey(id) : id; A.ITEM_BIG[k] = H.made.item[k] = H.spr(() => H.withElement(f.G(), b, list)); } return k; };
+for (const [o, n] of [[A, 'itemUrl'], [A, 'itemBigUrl'], [Q, 'itemFineUrl']]) { const f0 = o[n]; if (f0) o[n] = (id, ...a) => f0(worn(id), ...a); }
+A.withElements = (id, els) => worn(id, els);
+})();
 
 </script>
 <script>
@@ -76378,9 +76648,9 @@ Q.tipCard = (kind, arg, h, t) => {
 (()=>{
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
-const commit=sets('tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
+const commit=sets('attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
 const select=sets('beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const nav=sets('attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';

@@ -49,7 +49,7 @@ const pctUp = x => `+${Math.round((x - 1) * 100)}%`;
 DQ.typeRuleText = m => { const R = D.TYPE_RULES[m && (m.boss || m.tower) ? 'boss' : 'normal']; return `Weak spots: ${pctUp(R.weak)} damage (${pctUp(R.focus)} with Elemental Focus). Resisted: ${Math.round(R.resist * 100)}% damage.${m && (m.boss || m.tower) ? ' Bosses feel both less.' : ''}`; };
 /* How your current build matches up against a monster: used by the boss intel panel */
 DQ.matchup = m => {
-  const dt = DQ.myDtype(), wr = DQ.weakOf(m), out = [];
+  const dt = DQ.myDtype(m), wr = DQ.weakOf(m), out = [];
   if (m.id === 'hollowking') out.push(['info', 'His weakness changes with each phase, so bring more than one kind of weapon.']);
   else if (wr.weak.includes(dt)) out.push(['good', `Your ${D.DTYPES[dt].name.toLowerCase()} damage hits its weakness (${pctUp(DQ.typeMult(m, 'weak'))}).`]);
   else if (wr.resist.includes(dt)) out.push(['bad', `It resists your ${D.DTYPES[dt].name.toLowerCase()} damage (you deal ${Math.round(DQ.typeMult(m, 'resist') * 100)}%).`]);
@@ -229,11 +229,11 @@ DQ.prepAdvice = (monId, fc) => {
       out.push(buyRow('upgrade', id, `It’s clearly stronger than the ${nm(cur)} you have on.`)); }
   }
   if (DQ.weakKnown(m)) {
-    const weak = DQ.weakOf(m).weak, mine = DQ.myDtype();
+    const weak = DQ.weakOf(m).weak, mine = DQ.myDtype(m);
     if (weak.length && !weak.includes(mine)) {
       /* a weapon's damage type: bows pierce; melee weapons use their weapon type; staves are handled as spells below */
       const dtypeOf = it => { if (it.style === 'magic') return null; const W = D.WTYPES[D.weaponKindOf(it)]; return W ? W.dtype : null; }; /* bows and crossbows pierce, throwing knives stab (5 Dec 2026) */
-      const fits = id => { const it = D.ITEMS[id]; return it && it.slot === 'weapon' && weak.includes(dtypeOf(it)) && DQ.canEquip(id).ok; };
+      const fits = id => { const it = D.ITEMS[id]; return it && it.slot === 'weapon' && (weak.includes(dtypeOf(it)) || DQ.elementsOn(id).some(e => weak.includes(e))) && DQ.canEquip(id).ok; };
       /* a bow is only useful with arrows: say so, and where they come from */
       const arrowsFor = id => { return ''; /* arrows are a bonus, never a need (4 Dec 2026) */ if (D.ITEMS[id].style !== 'ranged') return ''; const hasArrows = (S().ammo.id && S().ammo.n > 0) || Object.keys({ ...S().inv, ...(S().bank || {}) }).some(a => owned(a) && D.ITEMS[a] && D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok); if (hasArrows) return ''; const ar = stock.filter(a => D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok).pop(); return ar ? ` You also need arrows: the shop sells ${D.ITEMS[ar].name.toLowerCase()} (${fmt(D.ITEMS[ar].buy)} coins each).` : ' You also need arrows (Crafting or a shop).'; };
       /* the hardest-hitting weapon of that kind you own, and never one a weapon you own clearly outclasses: the upgrade tip
@@ -271,7 +271,7 @@ DQ.prepAdvice = (monId, fc) => {
     if (DQ.have('potion_might') && !active('weak')) out.push({ key: 'potion', title: 'Drink a Potion of Might before the fight', text: 'You hit 15% harder for 20 minutes. You have ' + DQ.have('potion_might') + '.', action: 'go', a: 'character' });
     else if (!DQ.have('potion_might') && DQ.skillUnlocked('herbalism') && DQ.techDone && DQ.techDone('warbrew')) { const r = D.POTION_RECIPES.find(x => x.id === 'potion_might'), ok = Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n) && S().coins >= r.coins; out.push({ key: 'potion', title: ok ? 'Brew a Potion of Might' : 'Gather for a Potion of Might', text: `+15% damage for 20 minutes. ${Object.entries(r.in).map(([k, n]) => `${DQ.have(k)}/${n} ${D.ITEMS[k].name.toLowerCase()}`).join(', ')}, ${fmt(r.coins)} coins.`, action: 'go', a: 'brewery' }); }
     if (DQ.have('potion_haste') && !active('slow')) out.push({ key: 'potion', title: 'Drink a Potion of Haste', text: 'You attack 15% faster for 20 minutes. You have ' + DQ.have('potion_haste') + '.', action: 'go', a: 'character' });
-    if (DQ.skillUnlocked('enchanting') && DQ.enchantPlan) { const e = DQ.enchantPlan().find(p => p.ready); if (e) out.push({ key: 'enchant', title: `Enchant your ${e.it.name.toLowerCase()}`, text: `+1 to each bonus, about +${Math.round(e.gain * 100)}%, ${e.runes} runes + ${D.ITEMS[e.need].name.toLowerCase()}`, action: 'go', a: 'enchanting' }); }
+    if (DQ.skillUnlocked('enchanting') && DQ.enchantPlan) { const e = DQ.enchantPlan().find(p => p.ready); if (e) out.push({ key: 'enchant', title: `Enchant your ${e.it.name.toLowerCase()}`, text: `+1 to each bonus, about +${Math.round(e.gain * 100)}%, ${e.runes} runes + ${D.ITEMS[e.need].name.toLowerCase()}`, action: 'enchantgo' }); }
   }
   if (S().hp < max * .9 && DQ.have('potion_heal')) { const r = out.find(x => x.key === 'rest'); if (r) r.text += ` Or drink a Healing draught for 40% at once (you have ${DQ.have('potion_heal')}).`; }
   if (m.boss && DQ.combatLvl() < m.boss.req) out.unshift({ key: 'level', title: `Reach combat ${m.boss.req}`, text: `Combat ${DQ.combatLvl()} / ${m.boss.req}.`, action: 'go', a: 'combat' });

@@ -53,7 +53,7 @@
   const foodPill = (heal, tight) => { let e = null; try { e = DQ.expedition && DQ.expedition(); } catch (x) { e = null; }
     if (!heal) return `<button class="rl-i warn" data-do="planfood" data-a="60" data-tip="text:No food packed. Plan some for a longer trip">! ${ico('food')} None</button>`;
     if (!e || e.unknown) return `<button class="rl-i ok" data-do="planfood" data-a="60" data-tip="text:Food heals ${heal} health in all">✓ ${ico('food')} ${heal} hp</button>`;
-    const low = e.minutes < 30; return `<button class="rl-i ${low ? 'warn' : 'ok'}" data-do="planfood" data-a="60" data-tip="text:Food lasts about ${esc(DQ.expeditionSpan(e.minutes))} vs ${esc(DQ.monName(e.m))}. Click to plan">${low ? '!' : '✓'} ${ico('food')} About ${esc(DQ.expeditionSpan(e.minutes))}</button>`; };
+    const low = e.minutes < 30, long = DQ.expeditionSpan(e.minutes), said = (/^\d/.test(long) ? 'about ' : '') + long; return `<button class="rl-i ${low ? 'warn' : 'ok'}" data-do="planfood" data-a="60" data-tip="text:Food lasts ${esc(said)} vs ${esc(DQ.monName(e.m))}. Click to plan">${low ? '!' : '✓'} ${ico('food')} ${esc(said.replace(/^./, c => c.toUpperCase()))}</button>`; };
   /* ---------- Layout E (Dec 2026, from the player: "the combat screen looks poor again"). One header bar names what you
      are fighting or looking at, with its danger, your food and gear, the reference buttons and the one main button
      (Explore, Retreat or Challenge). Under it the fight, on a calm backdrop of the area itself, and under that three

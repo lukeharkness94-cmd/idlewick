@@ -6,7 +6,7 @@
    Fixtures, at 1920 x 1080 and 1440 x 900 (the desktop and laptop classes):
      fresh: a new hero (only the boots by the bookshelf);
      maximal: every town reached and every boss beaten (eight trophies), every named weapon, the best tool of every
-       family, every museum wing, relic and curiosity, every beast owned, every skill at 99 with field-guide entries
+       family, every museum wing, relic and curiosity, the five enchanted things for the house, every beast owned, every skill at 99 with field-guide entries
        finished in five topics, the first six main quests done and three letters on the desk; once with the smallest
        companion on the rug and once with the biggest.
    For each: 1 the layout table mirrors the hearth's own numbers; 2 every drawn piece (keepsakes, rack, pages, slips,
@@ -24,6 +24,8 @@ const HOST = { trophy: 'fireplace', rack: 'weaponRack', shelf: 'museumShelf', be
 const hit = (a, b, t = .5) => a.x < b.x + b.w - t && a.x + a.w > b.x + t && a.y < b.y + b.h - t && a.y + a.h > b.y + t;
 const inside = (a, b, t = .5) => a.x >= b.x - t && a.y >= b.y - t && a.x + a.w <= b.x + b.w + t && a.y + a.h <= b.y + b.h + t;
 
+const stands = (a, b) => a.x >= b.x && a.x + a.w <= b.x + b.w && a.y + a.h > b.y && a.y + a.h <= b.y + b.h + 1;
+
 const fixtureMax = big => { const D = DQ.data, S = DQ.S;
   for (const t of D.TOWNS) S.towns[t.id] = Object.assign(S.towns[t.id] || {}, { visited: true, boss: true });
   for (const id of D.RARE_WEAPONS) DQ.give(id, 1);
@@ -39,6 +41,7 @@ const fixtureMax = big => { const D = DQ.data, S = DQ.S;
   for (const r of Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && !r.secret).slice(0, 3)) S.mast['recipe:' + r.id] = 1600;
   if (!(S.letters && S.letters.list && S.letters.list.length)) { DQ.S.q.first_steps={s:'active',p:[0,0]}; DQ.applyOpeningRoute(); for (let i = 0; i < 3; i++) DQ.letterWrite({ force: true }); }
   for (const id of DQ.mainQuestChain().slice(0, 6)) S.q[id] = Object.assign(S.q[id] || {}, { s: 'done', p: (S.q[id] && S.q[id].p) || [] });
+  for (const id of D.HOUSE_MAGIC || []) DQ.give(id, 1);
   S.raids = { best: 50, bells: Object.fromEntries(D.RAIDS.mods.map(m => [m.id, 1])) };
   DQ.fxDirty && DQ.fxDirty(); };
 
@@ -61,7 +64,9 @@ const check = (m, tag) => {
   for (const e of pieces) assert.ok(inside(e, m.room), `${tag}: ${e.key} lies inside the room`);
   for (let i = 0; i < pieces.length; i++) for (let j = i + 1; j < pieces.length; j++) assert.ok(!hit(pieces[i], pieces[j]), `${tag}: ${pieces[i].key} and ${pieces[j].key} overlap`);
   const fixed = Object.entries(m.fixed).map(([key, b]) => Object.assign({ key }, b)).filter(b => b.key !== 'letters' || m.letters);
-  for (const e of pieces) for (const f of fixed) { if (f.key === e.host) { assert.ok(inside(e, f), `${tag}: ${e.key} sits on its ${f.key}`); continue; }
+  for (const e of pieces) for (const f of fixed) { const hosts = [].concat(e.host || []);
+    /* a piece with two hosts stands on them (the quill in its book on the desk, the snow globe on the sill): its foot is on each and it leans over neither end */
+    if (hosts.includes(f.key)) { assert.ok(hosts.length > 1 ? stands(e, f) : inside(e, f), `${tag}: ${e.key} sits on its ${f.key}`); continue; }
     assert.ok(!hit(e, f), `${tag}: ${e.key} covers the ${f.key}`); }
   for (const e of pieces) assert.ok(!hit(e, m.pet), `${tag}: ${e.key} covers the ${m.pet.key} on the rug`);
   /* 3 hotspots */
@@ -97,7 +102,7 @@ const check = (m, tag) => {
       check(fresh, `${w}x${h} fresh`);
       for (const big of [false, true]) {
         await p.evaluate(fixtureMax, big); await home(); const m = await measure(p);
-        for (const row of ['trophy', 'rack', 'shelf', 'bed', 'tools', 'pages', 'slips', 'boots', 'bells']) assert.ok(m.keep.some(e => e.row === row), `${w}x${h}: the maximal room has its ${row}`);
+        for (const row of ['trophy', 'rack', 'shelf', 'bed', 'tools', 'pages', 'slips', 'boots', 'bells', 'magic_broom', 'magic_candles', 'magic_teapot', 'magic_quill', 'magic_globe']) assert.ok(m.keep.some(e => e.row === row), `${w}x${h}: the maximal room has its ${row}`);
         assert.ok(m.spots.some(s => s.key === 'letter'), 'letters on the desk');
         check(m, `${w}x${h} maximal (${big ? 'biggest' : 'smallest'} companion, ${m.pet.key}, ${m.scale}x)`);
       }

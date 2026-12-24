@@ -53,7 +53,7 @@ const { chromium } = require('playwright');
       assert(Q.withdraw(id,1)===1,'withdraw');
       assert(Q.sell(id,1,'pack') && saved.gearInscriptions.length===1,'individual sale');
       assert(JSON.stringify(Q.bonus())===original,'gear stats unchanged');
-      Q.go('enchanting');Q.ui.render(true);
+      Q.ui.tab['cross:enchanting']='equipment';/* shards come first since 24 Dec 2026 */Q.go('enchanting');Q.ui.render(true);
       return {id,legacyGear:legacy.equip.weapon, remaining:saved.gearInscriptions.length};
     });
     /* Enchanting reads left to right (13 Dec 2026): the inscriptions are cards beside the piece's next rank */

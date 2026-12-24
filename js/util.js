@@ -57,6 +57,8 @@ DQ.ability = () => false;           // plan.js: whether a slotted ability is in 
 DQ.pace = () => DQ.data.PACE.steady; // plan.js: the chosen pace (data3.js has the table)
 DQ.typeMult = () => 1;              // plan.js: the weak-point and resistance multipliers
 DQ.weakOf = () => ({ weak: [], resist: [] }); // plan.js: a creature's weak points and resistances
+DQ.countsAs = (m, f, dt) => dt;    // attune.js: the damage type a hit counts as, with the elements on the weapon
+DQ.elementsOn = () => [];          // attune.js: the elements on a weapon
 DQ.fxDirty = () => {};              // systems.js: the effects cache
 DQ.coinMult = () => 1;              // systems.js: house and trophy coin bonuses
 DQ.recipeOut = r => r.out;           // what a recipe makes this time

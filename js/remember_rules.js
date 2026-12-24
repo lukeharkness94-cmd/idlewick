@@ -71,16 +71,26 @@ const SLOTS = {
   bells: { slots: [[156, 16]], w: 42, h: 20, at: { heavy: 1, hides: 11, shields: 21, payday: 31 } },
   /* the hero's own treatises (js/treatises.js), standing in the bookcase in place of the old books: the bookcase keeps
      its way to the Field guide, and its tooltip counts them */
-  books: { slots: [[8, 64]], w: 36, h: 110, on: 'shelf' }
+  books: { slots: [[8, 64]], w: 36, h: 110, on: 'shelf' },
+  /* magic around the house (js/house_magic.js, drawn moving on the light layer): the broom's bit of floor by the coat
+     pegs, two pairs of candles either side of the lantern, the teapot over its stool by the chest, the quill in the book
+     on the desk, the weather globe on the windowsill */
+  magic_broom: { slots: [[404, 180]], w: 58, h: 43 },
+  magic_candles: { slots: [[198, -30], [260, -30]], w: 44, h: 28 },
+  magic_teapot: { slots: [[166, 211]], w: 38, h: 29 },
+  magic_quill: { slots: [[238, 137]], w: 22, h: 13, on: ['book', 'desk'] },
+  magic_globe: { slots: [[222, 103]], w: 16, h: 16, on: ['window', 'windowFrame'] }
 };
 
 /* ---------- boxes ---------- */
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const inside = (a, b) => a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
-/* every pair of boxes that overlap, except a piece and the host it sits on (b.on === a.key or the reverse) */
+/* a piece and what it sits on (one host, or a list of them) */
+const sits = (a, b) => [].concat(a.on || []).includes(b.key);
+/* every pair of boxes that overlap, except a piece and the host it sits on */
 const overlaps = list => { const out = [];
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j];
-    if ((a.on && a.on === b.key) || (b.on && b.on === a.key)) continue; if (hit(a, b)) out.push([a.key, b.key]); }
+    if (sits(a, b) || sits(b, a)) continue; if (hit(a, b)) out.push([a.key, b.key]); }
   return out; };
 /* every box of the layout, by key: the fixed pieces and each new slot (tools:0 ...) and the rail */
 const boxes = () => [].concat(Object.entries(FIXED).map(([key, b]) => Object.assign({ key }, b)),
@@ -146,19 +156,20 @@ const SLIPS_MAX = 3;
 
 /* ---------- the whole plan: what the hearth shows from what the save says ----------
    input: { tools: [{ fam, id, name }], pages: [{ topic, key, name, kind, ... }] (already finished and sorted),
-   slips: [{ id, name }], bells: [{ id, name }], books: [{ id, name }], reached, total }. Returns the placed pieces in room px, each with its hotspot's label and
+   slips: [{ id, name }], bells: [{ id, name }], books: [{ id, name }], magic: [{ id, name }], reached, total }. Returns the placed pieces in room px, each with its hotspot's label and
    action (slips have none: they sit under the note, which keeps the way to Quests). */
-const plan = ({ tools = [], pages = [], slips = [], bells = [], books = [], reached = 1, total = 8 } = {}) => [].concat(
+const plan = ({ tools = [], pages = [], slips = [], bells = [], books = [], magic = [], reached = 1, total = 8 } = {}) => [].concat(
   row('tools', tools.map(t => ({ key: 'tool:' + t.fam, id: t.id, fam: t.fam, name: t.name, label: `${t.name}, on the rack, open Tools`, act: ['go', 'tools'] }))),
   row('pages', pages.map(p => ({ key: 'page:' + p.topic + '|' + p.key, kind: p.kind, sketch: sketchOf(p.kind), name: p.name, label: `Field guide: ${p.name}, every entry`, act: ['rememberguide', p.topic + '|' + p.key] }))),
   row('slips', slips.map(s => ({ key: 'slip:' + s.id, id: s.id, name: s.name, noSpot: true, label: `Done: ${s.name}` }))),
   row('boots', [{ key: 'boots:' + bootWear(reached, total), wear: bootWear(reached, total), name: 'Your boots', label: bootLabel(reached, total), act: ['go', 'map'] }]),
   row('bells', !bells.length ? [] : [{ key: 'bells:' + bells.map(b => b.id).join('+'), bells: bells.map(b => b.id), name: 'Vault bells', label: `From the King’s vaults: ${bells.map(b => b.name.replace(/^The /, 'the ')).join(', ')}. Open Bell Raids`, act: ['go', 'bellraids'] }]),
-  row('books', !books.length ? [] : [{ key: 'books:' + books.map(b => b.id).join('+'), books: books.map(b => b.id), name: 'Your books', noSpot: true, label: `${books.length} of your own books` }]));
+  row('books', !books.length ? [] : [{ key: 'books:' + books.map(b => b.id).join('+'), books: books.map(b => b.id), name: 'Your books', noSpot: true, label: `${books.length} of your own books` }]),
+  ...magic.map(m => row(m.id, SLOTS[m.id].slots.map((_, i) => ({ key: m.id + ':' + i, id: m.id, name: m.name, noSpot: true, label: m.name })))));
 
 /* ---------- when it may run ---------- */
 /* off: nothing (a simulation, a forecast); still: the end state, nothing moves (Reduce effects or reduced motion) */
 const gate = ({ sim = false, forecasting = false, calm = false } = {}) => sim || forecasting ? 'off' : calm ? 'still' : 'live';
 
-DQ.REMEMBER = { T, ROOM, FIXED, SLOTS, hit, inside, overlaps, boxes, row, rackTools, swapped, glintAt, finished, guidePins, SKETCH, SKETCHES, sketchOf, BOOT_WEAR, bootWear, bootLabel, doneSlips, SLIPS_MAX, plan, gate };
+DQ.REMEMBER = { T, ROOM, FIXED, SLOTS, hit, inside, sits, overlaps, boxes, row, rackTools, swapped, glintAt, finished, guidePins, SKETCH, SKETCHES, sketchOf, BOOT_WEAR, bootWear, bootLabel, doneSlips, SLIPS_MAX, plan, gate };
 })();

@@ -143,7 +143,7 @@ UI.bossReadiness = (m, fc) => {
   const adv = DQ.prepAdvice(m.id, fc || UI.lastForecast[m.id]), pick = (...keys) => adv.find(x => keys.some(k => x.key === k || String(x.key || '').startsWith(k + ':')));
   const row = (tone, label, text, fix, tip) => `<li class="bk-row ${tone}"${tip ? ` data-tip="text:${esc(tip)}"` : ''}><span class="bk-mark" aria-hidden="true">${tone === 'ok' ? '✓' : tone === 'warn' ? '!' : '•'}</span><b>${label}</b><span class="bk-txt">${text}</span>${fixBtn(fix)}</li>`;
   const rows = [];
-  { const w = DQ.weakOf(m), dt = DQ.myDtype(), nm = t => D.DTYPES[t] ? D.DTYPES[t].name.toLowerCase() : t, weak = w.weak.map(nm).join(' or ');
+  { const w = DQ.weakOf(m), dt = DQ.myDtype(m), nm = t => D.DTYPES[t] ? D.DTYPES[t].name.toLowerCase() : t, weak = w.weak.map(nm).join(' or ');
     const fix = pick('weak', 'upgrade');
     if (m.id === 'hollowking') rows.push(row('info', 'Weapon', 'His weak spot changes as he gets hurt', fix));
     else if (w.weak.includes(dt)) rows.push(row('ok', 'Weapon', `Your ${nm(dt)} hits its weak spot`, pick('upgrade')));

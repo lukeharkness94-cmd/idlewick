@@ -17,14 +17,14 @@ const load = n => vm.runInContext(fs.readFileSync(path.join(root, n + '.js'), 'u
 /* ATH=30: the hero has Athleticism and all three of its stats (Speed, Dodge, Recovery) at that level (js/athletics.js);
    without it Athleticism is not loaded, which is the same as a hero at 1 in all three */
 const ATH = +process.env.ATH || 0;
-['util', 'data', 'creatures_expanded', ...(process.env.CHAMPS ? ['creature_roster'] : []), 'skill_expansion_data', 'data2', 'data3', 'economy', ...(ATH ? ['athletics_data'] : []), 'state', 'audio'].forEach(load);
+['util', 'data', 'creatures_expanded', ...(process.env.CHAMPS ? ['creature_roster'] : []), 'skill_expansion_data', 'data2', 'data3', 'economy', 'attune_data', ...(ATH ? ['athletics_data'] : []), 'state', 'audio'].forEach(load);
 const q = ctx.DQ; q.notify = q.pulse = q.floatAt = q.flash = q.burstAt = q.burstEl = q.toast = q.go = q.splat = () => {};
 ['engine', 'systems', 'plan', 'meta'].forEach(load);
 q.ui = { V: {}, DO: {}, B: {}, homeSections: [], render() {}, tabState: () => null }; q.tips = { item: () => '' }; q.goals = () => [];
 ['research', 'journey'].forEach(load);
 /* the same gameplay systems the shipped page composes on top: field guide, enchantments, adventures, companion tricks */
 if (process.env.CHAMP_TUNE) q.data.CHAMPION_TUNE = JSON.parse(process.env.CHAMP_TUNE);
-for (const n of ['secret_recipes', 'lore', 'hunting', 'minibosses', 'towers', 'champions_data', 'museum', 'bestiary', 'skill_expansion', 'adventures', 'companions', 'preparation_roles', 'muse_tactics', 'combat_board', 'ability_triggers', ...(ATH ? ['athletics'] : []), ...(process.env.NO_PERKS ? [] : ['skill_perks'])]) { try { load(n); } catch (e) { console.error('sim-bosses: could not load ' + n + ': ' + e.message); process.exit(1); } }
+for (const n of ['secret_recipes', 'lore', 'hunting', 'minibosses', 'towers', 'champions_data', 'museum', 'bestiary', 'skill_expansion', 'adventures', 'companions', 'preparation_roles', 'muse_tactics', 'combat_board', 'ability_triggers', 'attune', ...(ATH ? ['athletics'] : []), ...(process.env.NO_PERKS ? [] : ['skill_perks'])]) { try { load(n); } catch (e) { console.error('sim-bosses: could not load ' + n + ': ' + e.message); process.exit(1); } }
 const D = q.data;
 /* HELM (below): the Warden's greathelm grows with the hero's Defence (js/ledger_rewards.js) */
 if (process.env.HELM) ['kept_offers', 'ledger_rewards'].forEach(load);
@@ -56,6 +56,8 @@ const run = (boss, extra, useCounter) => {
   for (const id of gear) { const it = D.ITEMS[id]; if (!it || new RegExp(process.env.SKIP || "bow_|staff_|_dagger").test(id)) continue; S.inv[id] = (S.inv[id] || 0) + 1; if (!q.canEquip(id).ok) { delete S.inv[id]; continue; } const sc = (it.atk || 0) + (it.str || 0) + (it.def || 0); if (!slots[it.slot] || sc > slots[it.slot][1]) slots[it.slot] = [id, sc]; }
   Object.values(slots).forEach(([id]) => q.equipItem(id));
   plainWeapon(S);
+  /* ATTUNE=1: the element this boss is weak to on the plain hero's sword (js/attune.js), or ATTUNE=fire for one element on every boss */
+  if (process.env.ATTUNE && S.equip.weapon) { const e = D.ELEMENT[process.env.ATTUNE] ? process.env.ATTUNE : (boss.id === 'hollowking' ? D.HOLLOW_PHASES.flatMap(p => p.weak) : (D.WEAK[boss.id] || { weak: [] }).weak).find(w => D.ELEMENT[w]); if (e) S.attune = { [S.equip.weapon]: [e] }; }
   /* HELM=wardens_greathelm: the same hero in that helm, where its level allows it (22 Dec 2026); HELM_FLAT=6 holds its
      Defence at that figure, as it was before it grew with the hero's Defence (js/ledger_rewards.js) */
   if (process.env.HELM && D.ITEMS[process.env.HELM]) { const h = process.env.HELM; if (process.env.HELM_FLAT) Object.defineProperty(D.ITEMS[h], 'b', { value: { def: +process.env.HELM_FLAT }, configurable: true, writable: true, enumerable: true }); S.inv[h] = 1; if (q.canEquip(h).ok) q.equipItem(h); else delete S.inv[h]; }

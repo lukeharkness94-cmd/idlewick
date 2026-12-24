@@ -71,8 +71,6 @@
 :root:root:root #view .magic-spell-focus .magic-emblem{display:flex!important;width:100%!important;height:112px!important;align-items:center;justify-content:center;border-bottom:1px solid var(--line2);padding-bottom:16px}
 :root:root:root #view .magic-spell-focus .magic-emblem img{width:96px!important;height:96px!important;image-rendering:pixelated}
 :root:root:root #view .ench-stage .lr-named{display:flex;align-items:center;gap:18px}
-:root:root:root #view .ench-stage .lr-portrait{min-height:112px!important;width:112px;flex:none}
-:root:root:root #view .ench-stage .lr-portrait img{width:96px!important;height:96px!important;object-fit:contain;image-rendering:pixelated}
 :root:root:root #view .ench-gains{display:flex;flex-wrap:wrap;gap:12px}
 :root:root:root #view .ench-gain{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:12px;background:#cbded455;border-radius:6px}
 :root:root:root #view .ench-gain small{grid-column:1/-1}
