@@ -24,14 +24,14 @@ const assert = require('node:assert/strict');
       out.twistThenClue = DQ.questThanks(w) === `${TW.witchs_bane.a.thanks} ${DQ.questClue(w)}` && /faceless crown/.test(DQ.questThanks(w));
       /* the Journal keeps the whole clue */
       DQ.claimQuest('witchs_bane'); const j = (S.journal || []).map(e => e.text || e.t || e[1] || '').join('\n');
-      out.journal = /Witch.s Bane/.test(j) && j.includes('There was a letter in her hut, sealed with a faceless crown. She wasn’t doing this on her own.');
+      out.journal = /Witch.s Bane/.test(j) && j.includes('I found a letter in her hut, sealed with a faceless crown. Somebody was telling her to do it.');
       /* Wynn points to the bells until the chapel story begins */
       out.pointer = /chapel bell/.test(DQ.questClue(D.QM.king_of_the_wood)); S.q.bl_silence = { s: 'active', p: [0, 0] }; out.pointerGone = DQ.questClue(D.QM.king_of_the_wood) === '';
       /* the ledger's buyer reaches Cold Edge */
-      out.hrodBefore = !/Ilsa’s page/.test(D.QM.trollbane.blurb);
+      out.hrodBefore = !/page from the ledger/.test(D.QM.trollbane.blurb);
       for (const id of ['bl_silence', 'bl_road', 'bl_ledger', 'bl_orrin', 'bl_tide', 'bl_ring']) S.q[id] = { s: 'done', p: [] }; S.choices = S.choices || {}; S.choices.bl_ledger = 'ilsa';
-      out.hrodAfter = /Ilsa’s page/.test(D.QM.trollbane.blurb) && /pale buyer/.test(DQ.questClue(D.QM.frostmaw_hunt));
-      S.choices.bl_ledger = 'silt'; out.silt = !/Ask her/.test(D.QM.bl_ring.thanks) && /voidstone/.test(D.QM.bl_ring.thanks) && !/Ilsa’s page/.test(D.QM.trollbane.blurb);
+      out.hrodAfter = /page from the ledger/.test(D.QM.trollbane.blurb) && /pale man in the ledger/.test(DQ.questClue(D.QM.frostmaw_hunt));
+      S.choices.bl_ledger = 'silt'; out.silt = !/Ask her/.test(D.QM.bl_ring.thanks) && /voidstone/.test(D.QM.bl_ring.thanks) && !/page from the ledger/.test(D.QM.trollbane.blurb);
       /* Barnacle once is enough */
       delete S.q.bl_tide; const bt = D.MON.barnacle.town; S.towns[bt] = Object.assign(S.towns[bt] || {}, { boss: false }); out.tideFresh = DQ.objProg(D.QM.bl_tide, { s: 'active', p: [0] }, 0) === 0; S.towns[bt] = Object.assign(S.towns[bt] || {}, { unlocked: true, visited: true, boss: true }); S.q.bl_tide = { s: 'active', p: [0] }; S.q.goblin_menace = { s: 'active', p: [0] }; DQ.qev('kill', 'goblin'); out.tide = DQ.questState(D.QM.bl_tide);
       /* victory notes in their own voice */
