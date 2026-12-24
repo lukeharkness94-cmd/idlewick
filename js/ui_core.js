@@ -241,7 +241,7 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
   const listed = choices.filter(c => c.visible !== false), lockedAll = listed.filter(c => c.locked), openAll = (UI.lockedOpen = UI.lockedOpen || {})[key];
   const keep = new Set(lockedAll.slice(0, UI.LOCKED_SHOWN).map(c => c.id)), shown = openAll ? listed : listed.filter(c => !c.locked || keep.has(c.id) || c.id === choice.id), hiddenN = listed.length - shown.length;
   const more = hiddenN || openAll && lockedAll.length > UI.LOCKED_SHOWN ? `<button class="btn sm locked-more" data-do="lockedmore" data-a="${key}">${openAll ? 'Show fewer' : `+ ${hiddenN} more to discover`}</button>` : '';
-  const cards = `<section class="panel activity-choices"><div class="phead"><h2>${kind==='fight'?'Choose an opponent':kind==='recipe'?(key==='exploration'?'Where to walk':'Choose what to make'):kind==='alch'?'Choose an item':({fish:'Fish catalogue',wood:'Trees',mine:'Ore deposits',thieve:'Targets',sail:'Islands',train:'Trap lines',hunt:'Choose your quarry',course:'Stations'}[kind]||'Choose your spot')}</h2></div><div class="illustrated-choices">${shown.map(c=>{
+  const cards = `<section class="panel activity-choices"><div class="phead"><h2>${kind==='fight'?'Choose an opponent':kind==='recipe'?(key==='exploration'?'Where to go':'Choose what to make'):kind==='alch'?'Choose an item':({fish:'Fish catalogue',wood:'Trees',mine:'Ore deposits',thieve:'Targets',sail:'Islands',train:'Trap lines',hunt:'Choose your quarry',course:'Stations'}[kind]||'Choose your spot')}</h2></div><div class="illustrated-choices">${shown.map(c=>{
     const working=DQ.act&&DQ.act.kind===kind&&DQ.act.id===c.id;
     const requirementText=c.short?String(c.short).replace(/^Needs /,''):String(c.reason||'Not unlocked yet').replace(/^Requires [A-Za-z ]+? (\d+)/,'Level $1').replace(/^Requires /,'');
     /* a long reason is shortened to what to do, never to a vague "Requirements not met" (owner, 26 Nov 2026: "not
@@ -395,7 +395,7 @@ UI.V.recipes = sk => {
       controls.querySelector('.activity-actions')?.before(decision);
     }
     return layout.innerHTML.replace('<div class="activity-workspace task-panel">',`<div class="activity-workspace task-panel lr-flow lr-recipes recipe-workbench">${nav}`)
-      .replace(sk==='exploration'?'<h2>Where to walk</h2>':'<h2>Choose what to make</h2>',`<h2>${esc(g)}</h2>`).replace('<div class="illustrated-choices">',`${subTabs}<div class="illustrated-choices">`)
+      .replace(sk==='exploration'?'<h2>Where to go</h2>':'<h2>Choose what to make</h2>',`<h2>${esc(g)}</h2>`).replace('<div class="illustrated-choices">',`${subTabs}<div class="illustrated-choices">`)
       +`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;
   }
   return UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,verb)+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;

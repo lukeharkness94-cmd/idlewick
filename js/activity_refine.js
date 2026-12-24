@@ -50,7 +50,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.m
 const skillOfPage = () => { const hero = $('#view .skillhero[id$="-progress"]'); const sk = hero && hero.id.replace(/-progress$/, ''); return sk && D.SK[sk] ? sk : null; };
 const progressHtml = sk => `<section class="rw-progress" aria-label="${esc(D.SK[sk].name)} progress"><div class="rw-skillname">${A && A.emblemUrl && A.emblemUrl(sk) ? `<img alt="" class="rw-pix" src="${A.emblemUrl(sk)}" style="width:40px;height:40px" draggable="false">` : Q.ico(sk)}<strong>${esc(D.SK[sk].name)} <b data-b="rwlv:${sk}"></b></strong><button type="button" class="rw-btn" data-do="perktrack" data-a="${sk}">Perks</button></div><div class="rw-track"><i data-b="xpbar:${sk}"></i></div><div class="rw-xptxt"><span data-b="rwxp:${sk}"></span><span data-b="rwpct:${sk}"></span></div><small class="rw-perkline" data-b="rwperk:${sk}"></small></section>`;
 const addProgress = () => {
-  const sk = skillOfPage(), under = $('#view .lr-flow .activity-stage > .activity-under'); if (!sk || !under) return;
+  const sk = skillOfPage(), side = $('#view .lr-walk .ch-side'); /* Exploration's stands under what its walks turned up (js/chart_page.js) */
+  if (sk && side) { if (!$('.rw-progress', side)) side.insertAdjacentHTML('beforeend', progressHtml(sk)); return; }
+  const under = $('#view .lr-flow .activity-stage > .activity-under'); if (!sk || !under) return;
   if (!$('.rw-progress', under)) under.insertAdjacentHTML('afterbegin', progressHtml(sk));
   for (const u of $$(':scope > .item-uses', under)) u.classList.add('rw-uses');
 };

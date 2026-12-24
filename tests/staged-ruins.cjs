@@ -16,6 +16,7 @@ const { chromium } = require('playwright');
     await page.getByRole('button', { name: 'Chart Withy Green' }).click(); await go(() => { DQ.simulate(DQ.act.dur + 50); DQ.ui.render(true); });
     assert.match((await rows())[0], /Withy Green\s+Nothing found yet/); await page.getByRole('heading', { name: 'What are you looking for?' }).waitFor();
     assert.deepEqual(await page.locator('.ch-look[aria-pressed]').evaluateAll(L => L.map(b => b.getAttribute('aria-pressed'))), ['true', 'false', 'false'], 'the quicker way first');
+    assert.equal(await page.locator('.ch-side .rw-progress').getByRole('button', { name: 'Perks' }).count(), 1, 'the skill’s level and Perks stand under what was found, once');
     /* picking what to look for starts nothing */
     await page.locator('.ch-look').filter({ hasText: 'An old ruin' }).click(); assert.equal(await go(() => DQ.placeLook('willowbrook')), 'ruin'); assert.equal(await go(() => DQ.act), null);
     await go(() => { DQ.give('bread', 60); DQ.S.chart.t.willowbrook.ruin = DQ.placeNeed('willowbrook', 'ruin') - 1; DQ.ui.render(true); }); await page.getByText('1 more walk', { exact: true }).waitFor();

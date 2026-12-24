@@ -47,7 +47,7 @@ UI.mapRoutes = () => { const L = S() ? C.long.filter(walked) : []; if (!L.length
 /* ---------- a town's own piece of the map ---------- */
 const BOX = [130, 90], LONG = [260, 180];
 /* a narrower window shows less of a long walk's map (css/chart.css, .walk-far) */
-const longBox = () => document.documentElement.classList.contains('lw-1800') ? [215, 170] : LONG;
+const narrow = () => document.documentElement.classList.contains('lw-1800'), longBox = () => narrow() ? [215, 170] : LONG;
 const boxOf = (t, k) => { const p = C.towns[t][k], c = can(k === 'ruin' ? `${t}:spot:lookout` : `${t}:${k}`), w = c ? c.width : 24, h = c ? c.height : 22; return [p.at[0] - w / 2, p.at[1] - h, p.at[0] + w / 2, p.at[1]]; };
 /* centred on its places, and never past the paper's edge */
 const hold = (v, half, most) => Math.max(half - 8, Math.min(most + 8 - half, v));
@@ -66,11 +66,11 @@ const pieceUrl = (key, [cx, cy], [w, h], walk, look) => { const sig = [key, w, Q
 const labels = (things, [cx, cy], [w, h], k) => { const px = 8.6 / k, th = 20 / k, taken = things.map(t => t.box), out = [];
   for (const t of things) { const [a, b, c, d] = t.box, tw = t.name.length * px, mx = (a + c) / 2, cand = [[mx, d + th / 2 + 1], [mx, b - th / 2 - 1], [c + tw / 2 + 2, (b + d) / 2], [a - tw / 2 - 2, (b + d) / 2]];
     const best = cand.map(([x, y], i) => { const X = Math.max(cx - w / 2 + tw / 2 + 2, Math.min(cx + w / 2 - tw / 2 - 2, x)), Y = Math.max(cy - h / 2 + th / 2 + 1, Math.min(cy + h / 2 - th / 2 - 1, y)), R = [X - tw / 2, Y - th / 2, X + tw / 2, Y + th / 2];
-      return { X, Y, R, cost: i * 4 + taken.reduce((n, B) => n + Math.max(0, Math.min(R[2], B[2]) - Math.max(R[0], B[0])) * Math.max(0, Math.min(R[3], B[3]) - Math.max(R[1], B[1])) * (B.txt ? 6 : 1), 0) }; }).sort((p, q) => p.cost - q.cost)[0];
+      return { X, Y, R, cost: i * 12 + taken.reduce((n, B) => n + Math.max(0, Math.min(R[2], B[2]) - Math.max(R[0], B[0])) * Math.max(0, Math.min(R[3], B[3]) - Math.max(R[1], B[1])) * (B.txt ? 6 : 1), 0) }; }).sort((p, q) => p.cost - q.cost)[0];
     best.R.txt = true; taken.push(best.R); out.push({ name: t.name, dx: best.X - cx, dy: best.Y - cy, cls: t.cls || '' }); }
   return out; };
 const mapHtml = (key, mid, box, k, things, extra) => { const art = pieceUrl(key, mid, box, extra.walk, extra.look), M = `var(--ck${k})`;
-  return `<div class="ch-map" role="img" aria-label="${esc(extra.say)}"><span class="ch-sheet" style="background-image:url(${art});width:calc(${box[0]}px*${M});height:calc(${box[1]}px*${M})"></span>${labels(things, mid, box, k === 'l' ? 2 : 3).map(l => `<span class="ch-name ${l.cls}" style="left:calc(50% + ${l.dx.toFixed(1)}px*${M});top:calc(50% + ${l.dy.toFixed(1)}px*${M})">${esc(l.name)}</span>`).join('')}${extra.html || ''}</div>`; };
+  return `<div class="ch-map" role="img" aria-label="${esc(extra.say)}"><span class="ch-sheet" style="background-image:url(${art});width:calc(${box[0]}px*${M});height:calc(${box[1]}px*${M})"></span>${labels(things, mid, box, k === 'l' ? 2 : narrow() ? 3 : 4).map(l => `<span class="ch-name ${l.cls}" style="left:calc(50% + ${l.dx.toFixed(1)}px*${M});top:calc(50% + ${l.dy.toFixed(1)}px*${M})">${esc(l.name)}</span>`).join('')}${extra.html || ''}</div>`; };
 const townMap = t => { const mid = middle([townBox(t), ...C.kinds.map(k => boxOf(t, k))], BOX), charted = Q.surveyKnown(t), got = C.kinds.filter(k => Q.placeHas(t, k));
   const things = [{ name: Q.townUnlocked(t) ? D.TOWN[t].name : '???', box: townBox(t), cls: 'town' }, ...got.map(k => ({ name: C.towns[t][k].name, box: boxOf(t, k) }))];
   return mapHtml(t, mid, BOX, 's', things, { look: charted ? Q.placeLook(t) : null, say: `The map round ${townName(t)}${got.length ? `, with ${list(got.map(k => Q.lowPlace(C.towns[t][k].name)))}` : ''}` }); };
@@ -141,7 +141,7 @@ const page = () => { const ids = rows(), choices = ids.map(choiceOf), act = Q.ac
   let pick = rowOf(UI.taskChoice[SK]); if (!ids.includes(pick)) pick = act || rowOf((S().lastPick || {})[SK]); if (!ids.includes(pick)) pick = (open.length ? open : choices).reduce((a, c) => !a || (open.length ? D.RECIPES[c.id].lvl >= D.RECIPES[a.id].lvl : D.RECIPES[c.id].lvl < D.RECIPES[a.id].lvl) ? c : a, null).id;
   UI.taskChoice[SK] = pick; UI.taskToolbar[SK] = '';
   const tpl = document.createElement('template'); tpl.innerHTML = UI.taskPanel(SK, D.SK[SK].name, 'recipe', choices, 'Walk'); const root = tpl.content, id = UI.taskChoice[SK], r = D.RECIPES[id], t = r.walk || (r.long ? null : r.town), w = r.long && C.walk[r.long], $ = s => root.querySelector(s);
-  $('.activity-workspace').classList.add('lr-walk', w ? 'walk-far' : 'walk-near'); const grid = $('.illustrated-choices'), h = $('.activity-choices h2'); if (grid) grid.classList.add('walk-list'); if (h) h.textContent = 'Where to walk';
+  $('.activity-workspace').classList.add('lr-walk', w ? 'walk-far' : 'walk-near'); const grid = $('.illustrated-choices'), h = $('.activity-choices h2'); if (grid) grid.classList.add('walk-list'); if (h) h.textContent = 'Where to go';
   for (const c of root.querySelectorAll('.illustrated-card[data-task-id]')) { const x = D.RECIPES[c.dataset.taskId], a = c.querySelector('.choice-art'), shut = !x.long && !Q.townUnlocked(x.walk || x.town); if (a) a.innerHTML = `<span class="${shut ? 'blackout' : ''}">${img(x.long ? x.long + ':card' : 'town:' + (x.walk || x.town), 2)}</span>`; }
   const stage = $('.activity-stage'), scene = $('.activity-scene'), controls = $('.activity-controls'), head = controls && controls.querySelector('.phead'), acts = controls && controls.querySelector('.activity-actions'), sum = $('.task-summary'); if (!stage || !scene || !acts) return tpl.innerHTML;
   const c = choices.find(x => x.id === id), lock = c.locked, put = (el, where, html) => html && el.insertAdjacentHTML(where, html);

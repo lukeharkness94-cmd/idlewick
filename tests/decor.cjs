@@ -80,7 +80,7 @@ const assert = require('node:assert/strict');
     assert.deepEqual(r.tier3Bad, [], 'no tier-3 fitting asks for mithril or ember cores'); assert.ok(r.realMats, 'every fitting material is a real item');
     assert.equal(r.pieces, 47); assert.equal(r.keeps, 37, 'the 34 and the three the long walks bring (js/chart_data.js)'); assert.equal(r.made, 5, 'five only a carpenter can make (24 Dec 2026, js/joinery_data.js)'); assert.equal(r.rooms, 7); assert.equal(r.slots, 6); assert.deepEqual(r.perRoom, [6, 6, 6, 6, 6, 6, 6]);
     assert.ok(r.prices[0] >= 250 && r.prices[1] <= 5000, 'prices ' + r.prices); for (const k of ['words', 'notItems', 'drawn', 'notFittings', 'inside']) assert.ok(r[k], k);
-    assert.equal(r.distinct, 81, 'every drawing is different, keepsakes too'); assert.equal(r.roomPics, 7); assert.equal(r.overlaps, 0);
+    assert.equal(r.distinct, 84, 'every drawing is different, keepsakes too'); assert.equal(r.roomPics, 7); assert.equal(r.overlaps, 0);
     assert.match(r.noHouse, /cottage/); assert.match(r.shortWhy, /200 more coins/); assert.equal(r.shortBuy, false); assert.equal(r.shortCoins, 100); assert.equal(r.shortOwned, false);
     assert.equal(r.forecastBuy, false); assert.equal(r.forecastCoins, 5000);
     assert.equal(r.failBuy, false, 'a failed save buys nothing'); assert.equal(r.failCoins, 5000); assert.equal(r.failOwned, false);

@@ -38,6 +38,10 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Known test problems (last seen 24 Dec 2026)
 
+- Tests for programme step 7, 24 Dec (the 74 files Exploration touches, `--jobs 3`; the whole suite was not asked for): all pass on
+  the branch. Three are flaky under load and passed alone: `opening-routes-ui`, `skill-realism` and `player-feedback-ui` (a spell's
+  bolt missed between two looks). `polish-life` missed the shopkeeper's nod on a busy machine, before this step too; its clock is
+  now held for that check.
 - Full suite after programme step 6, 24 Dec (6f92579, `--jobs 3`, 61 minutes; the owner's three long runs left out): 253 files, 249
   passed first time. Three failed because they held old expectations, corrected since and passing: `houses` and `house-safes` (upgrades
   and the safe have a tab of their own now) and `decor` (47 pieces, with the 34 keepsakes counted apart; corrected while the run was
