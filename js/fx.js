@@ -183,7 +183,7 @@ DQ.NOTE_TIERS = [
   T_(BIG, /^(lvlsys|sysopen):/, 'Something new'),
   /* toast: everyday news */
   T_(TOAST, /^(lvl:|adv$|perk:|mastery$|creature:)/),
-  T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$|warrant:)/),
+  T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$|warrant:|orders:)/),
   /* a stopped task says why on the Now card, with a restart (owner, 19 Dec 2026, polish sweep); the bell keeps it */
   T_(LOG, /^stopped$/),
   T_(TOAST, /^(mini:|death$|qskip$|unpaid$|firstarmour$|overflow$)/),
@@ -217,6 +217,7 @@ const urgent = o => ['death', 'warn', 'boss', 'quest'].includes(o.kind) || o.tha
 DQ.notificationPage = o => {
   if (o.page) return o.page;
   const k = o.key || '', D = DQ.data;
+  if (k.startsWith('orders:')) return 'noticeboard';
   if (/^(q|mq:)/.test(k)) return 'quests';
   if (k.startsWith('unlock:')) return (D.SK[k.slice(7)] || {}).page || 'skillsummary';
   if (k.startsWith('lvl:')) return (D.SK[k.slice(4)] || {}).page || 'skillsummary';

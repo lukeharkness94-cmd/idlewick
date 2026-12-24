@@ -129,6 +129,11 @@ Q.journeyNext=(id=S().journey||'boss')=>{
   if(Q.questState(mabel)==='new')return step('Help Mabel prepare supper','Cook for the families that were raided, and keep some for yourself.','qstart',mabel.id);
   if(Q.questState(mabel)==='ready')return step('Bring supper to Mabel','Your reward is ready.','qclaim',mabel.id);
   if(Q.questState(mabel)==='active'){
+   /* her eight are cooked: the last part is taking two to Orrin on the gate (js/quest_people.js), one click from here */
+   const at=mabel.obj.findIndex((o,i)=>Q.objProg(mabel,S().q[mabel.id],i)<o.n),part=mabel.obj[at];
+   if(part&&part.ev==='talk'&&Q.talkStep){const talk=Q.talkStep(mabel.id,at);if(talk)return talk;
+    if(!Q.have('raw_shrimp'))return step('Catch shrimp for Orrin','Mabel has her eight. He needs two, and yours are eaten.','journeytask','fish','shrimp');
+    return step('Cook two shrimp for Orrin','Mabel has her eight. He needs two, and yours are eaten.','journeytask','recipe','cook_shrimp');}
    if(!Q.have('raw_shrimp'))return step('Catch shrimp for Mabel','You kept your first serving for the road. Catch more shrimp for Mabel.','journeytask','fish','shrimp');
    return step('Cook Mabel’s supper','She needs eight. Keep some for the patrol as well.','journeytask','recipe','cook_shrimp');
   }

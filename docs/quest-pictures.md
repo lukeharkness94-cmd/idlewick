@@ -60,7 +60,7 @@ The audit of 4 December 2026 (quest rewrite). One line a quest: the picture it n
 | A Lantern in the Ore | Mine 40 ore to clear the old shaft; Smelt 10 iron bars for supports | Foreman Dunmore, Cold Edge | cold and stubborn, firelit | Objective rows |
 | The Drowned Gallery | Study the mountain troll in your field guide; Clear 12 raiders from the gallery | Foreman Dunmore, Cold Edge | cold and stubborn, firelit | Objective rows |
 | The Lamplighter’s Rest | Craft 5 items at the lamplighter’s bench; Cook 15 meals for the miners | Foreman Dunmore, Cold Edge | cold and stubborn, firelit | Objective rows |
-| A Shard of Starlight | Hunt 15 great bustards; Quiet 8 cloud golems | Brother Aldous, Highstairs | thin air, quiet and bright | Objective rows |
+| A Shard of Starlight | Hunt 15 great bustards; Quiet 8 sky golems | Brother Aldous, Highstairs | thin air, quiet and bright | Objective rows |
 | Where the Star Fell | Study the shade in your field guide; Drive 15 shades from the crater | The Last Warden, The Hollow Crown | grey stone, one warm colour | Objective rows |
 | Starlight Returned | Smith 10 pieces for a worthy setting; Return the star shard to its heart | The Last Warden, The Hollow Crown | grey stone, one warm colour | Objective rows |
 
@@ -68,7 +68,7 @@ The audit of 4 December 2026 (quest rewrite). One line a quest: the picture it n
 
 | Quest | Subject | Giver | Mood | Picture |
 |---|---|---|---|---|
-| The Hungry Cook | Cook 8 shrimp | Mabel the Cook, Withy Green | homely, early evening | Objective rows |
+| The Hungry Cook | Cook 8 shrimp; Take 2 cooked shrimp to Sergeant Orrin | Mabel the Cook, Withy Green | homely, early evening | Objective rows |
 | A Miner's Pick | Copper pickaxe | Old Brannoc, Withy Green | homely, early evening | Objective rows |
 | Furs for the Long Night | Potion of Haste | Hearthkeeper Brunn, Cold Edge | cold and stubborn, firelit | Own picture |
 | Lanterns over the Bog | Lantern tea | Boatwright Sorrel, Mucklefen | mist and lantern light, gentle | Own picture |
@@ -76,11 +76,11 @@ The audit of 4 December 2026 (quest rewrite). One line a quest: the picture it n
 | Feathers of the Gale | Runite arrows | Brother Aldous, Highstairs | thin air, quiet and bright | Own picture |
 | Golems of the Stair | Potion of Might | Abbot Tull, Highstairs | thin air, quiet and bright | Own picture |
 | Thunder in the Loom | Storm ray skewers | Brother Aldous, Highstairs | thin air, quiet and bright | Own picture |
-| The Apiary Roof | Saw 20 magic planks for the hive covers; Bring 10 adamant bars for the hive bands | Abbot Tull, Highstairs | thin air, quiet and bright | Objective rows |
+| The Apiary Roof | Saw 20 magic planks for the hive covers; Finish a restoration in Highstairs | Abbot Tull, Highstairs | thin air, quiet and bright | Objective rows |
 | Silk for the Flags | Sail to Cloud Shoal 3 times; Bring 4 cloud silk for the flags | Brother Aldous, Highstairs | thin air, quiet and bright | Objective rows |
 | Voidstone Foundations | Treasure chest | The Last Herald, The Hollow Crown | grey stone, one warm colour | Own picture |
 | Threads of the Saint | Ghostfin supper | The Last Herald, The Hollow Crown | grey stone, one warm colour | Own picture |
-| Rooms for the Road | Saw 15 elder planks for bed frames; Smith 10 pieces of hardware for the doors | Hester, The Hollow Crown | grey stone, one warm colour | Objective rows |
+| Rooms for the Road | Saw 15 elder planks for bed frames; Finish a restoration in the Hollow Crown | Hester, The Hollow Crown | grey stone, one warm colour | Objective rows |
 | The King’s Ledgers | Search 8 rooms of the royal vault for the ledgers; Bring 2 diamonds to start the repayments | Hester, The Hollow Crown | grey stone, one warm colour | Objective rows |
 
 ## Errands (0 of 27 with their own picture)
@@ -90,27 +90,27 @@ The audit of 4 December 2026 (quest rewrite). One line a quest: the picture it n
 | Seeds of Hope | Harvest 5 potatoes | Granny Bramble, Mossbarrow | harvest gold, a little mischief | Objective rows |
 | Egg Hunt | Collect 5 eggs; Pet your animals 3 times | Granny Bramble, Mossbarrow | harvest gold, a little mischief | Objective rows |
 | The Stillroom Shelf | Harvest 2 onion plots; Blend 2 batches of reed bait | Granny Bramble, Mossbarrow | harvest gold, a little mischief | Objective rows |
-| Quick Fingers | Steal successfully 8 times | Whisper, Saltmere | salt wind, working harbour | Objective rows |
-| The Salt Cod Supper | Cook 10 fish | Chef Piers, Saltmere | salt wind, working harbour | Objective rows |
-| Forged in Salt | Smelt 8 bars; Smith 4 items | Smith Tolla, Saltmere | salt wind, working harbour | Objective rows |
-| The Deep Vein | Mine 10 coal; Mine 4 gold ore | Foreman Dagna, Cold Edge | cold and stubborn, firelit | Objective rows |
-| Frozen Catch | Catch 6 lobsters; Cook 6 lobsters | Hearthkeeper Brunn, Cold Edge | cold and stubborn, firelit | Objective rows |
-| Dwarven Steel | Smelt 5 steel bars; Smith 5 items | Smith Grotta, Cold Edge | cold and stubborn, firelit | Objective rows |
-| Lanterns and Yew | Chop 12 yew logs | Boatwright Sorrel, Mucklefen | mist and lantern light, gentle | Objective rows |
-| Swamp Supper | Catch 12 monkfish; Cook 12 monkfish | Mother Alder, Mucklefen | mist and lantern light, gentle | Objective rows |
-| Forge of Embers | Mine 5 runite ore | Dob the smith, Smeltham | forge glow, dry humour | Objective rows |
-| Shark Feast | Catch 15 sharks; Cook 15 sharks | Quartermaster Bax, Smeltham | forge glow, dry humour | Objective rows |
-| Tattercaps in the Lane | Shoo 3 tattercaps out of the lanes; Drive 3 rilljaws back into deep water | Elder Peg, Withy Green | homely, early evening | Objective rows |
-| The Silver Seam | Mine 8 silver ore; Catch 8 pike for the miners’ supper | Old Brannoc, Mossbarrow | harvest gold, a little mischief | Objective rows |
-| The Wreck Divers | Clear 5 wrecklings from the hulks; Catch 10 salmon for the salvage crew | Harbourmaster Ilsa, Saltmere | salt wind, working harbour | Objective rows |
-| Goats in the Pass | Hunt 6 mountain goats; Turn back 5 ice wolves | Captain Hrod, Cold Edge | cold and stubborn, firelit | Objective rows |
-| Gold for the Hall | Mine 12 gold ore; Smelt 5 gold bars | Foreman Dagna, Cold Edge | cold and stubborn, firelit | Objective rows |
+| Quick Fingers | Steal something 8 times; Tell Ilsa the gang has lost eight purses | Whisper, Saltmere | salt wind, working harbour | Objective rows |
+| The Salt Cod Supper | Cook 10 dishes; Have Chef Piers round to your hearth | Chef Piers, Saltmere | salt wind, working harbour | Objective rows |
+| Forged in Salt | Ask Ilsa which boat goes out first; Smith 4 items | Smith Tolla, Saltmere | salt wind, working harbour | Objective rows |
+| The Deep Vein | Mine 10 coal; Ask Dunmore if the old props will hold | Foreman Dagna, Cold Edge | cold and stubborn, firelit | Objective rows |
+| Frozen Catch | Cook 6 lobsters; Take 2 cooked lobsters to Captain Hrod | Hearthkeeper Brunn, Cold Edge | cold and stubborn, firelit | Objective rows |
+| Dwarven Steel | Smith 5 items; Ask Captain Hrod to try one | Smith Grotta, Cold Edge | cold and stubborn, firelit | Objective rows |
+| Lanterns and Yew | Chop 12 yew logs; Ask Nan Poole about the graveyard yews | Boatwright Sorrel, Mucklefen | mist and lantern light, gentle | Objective rows |
+| Swamp Supper | Cook 12 monkfish; Have Mother Alder round to your hearth | Mother Alder, Mucklefen | mist and lantern light, gentle | Objective rows |
+| Forge of Embers | Ask Warden Ignis which tubes are safe; Mine 5 runite ore | Dob the smith, Smeltham | forge glow, dry humour | Objective rows |
+| Shark Feast | Ask Dob if the big pan is mended; Cook 15 sharks | Quartermaster Bax, Smeltham | forge glow, dry humour | Objective rows |
+| Tattercaps in the Lane | Shoo 3 tattercaps out of the lanes; Ask Hettie for some old clothes | Elder Peg, Withy Green | homely, early evening | Objective rows |
+| The Silver Seam | Mine 8 silver ore; Walk round Mossbarrow twice | Old Brannoc, Mossbarrow | harvest gold, a little mischief | Objective rows |
+| The Wreck Divers | Clear 5 wrecklings from the hulks; Ask Tolla about her diving bell | Harbourmaster Ilsa, Saltmere | salt wind, working harbour | Objective rows |
+| Goats in the Pass | Hunt 6 mountain goats; Walk round Cold Edge twice | Captain Hrod, Cold Edge | cold and stubborn, firelit | Objective rows |
+| Gold for the Hall | Smelt 5 gold bars; Take 5 gold bars to Grotta | Foreman Dagna, Cold Edge | cold and stubborn, firelit | Objective rows |
 | Raiders at the Gate | Repel 8 raiders; Cook 10 lobsters for the watch | Captain Hrod, Cold Edge | cold and stubborn, firelit | Objective rows |
-| Adamant Rivets | Mine 8 adamant ore; Smelt 5 adamant bars | Boatwright Sorrel, Mucklefen | mist and lantern light, gentle | Objective rows |
-| The Reed Stalkers | Clear 8 reedstalkers; Drive off 8 bogsnappers | Nan Poole, Mucklefen | mist and lantern light, gentle | Objective rows |
-| Hounds of the Caldera | Break up 12 hounds; Unravel 6 cinderlooms | Warden Ignis, Smeltham | forge glow, dry humour | Objective rows |
-| The Angler’s Lantern | Catch 15 anglerfish; Cook 15 anglerfish | Quartermaster Bax, Smeltham | forge glow, dry humour | Objective rows |
-| Star Iron | Mine 12 astralite; Smelt 5 astral bars | Abbot Tull, Highstairs | thin air, quiet and bright | Objective rows |
+| Adamant Rivets | Show Sorrel’s drawing to Tolla; Smelt 5 adamant bars | Boatwright Sorrel, Mucklefen | mist and lantern light, gentle | Objective rows |
+| The Reed Stalkers | Clear 8 reedstalkers; Have Nan Poole round to your hearth | Nan Poole, Mucklefen | mist and lantern light, gentle | Objective rows |
+| Hounds of the Caldera | Break up 12 hounds; Walk round Smeltham twice | Warden Ignis, Smeltham | forge glow, dry humour | Objective rows |
+| The Angler’s Lantern | Cook 15 anglerfish; Take a cooked anglerfish to Chef Piers | Quartermaster Bax, Smeltham | forge glow, dry humour | Objective rows |
+| Star Iron | Ask Dob how a bell is cast; Smelt 5 astral bars | Abbot Tull, Highstairs | thin air, quiet and bright | Objective rows |
 | Tea for the Long Stair | Bring in 10 moonmelons for the teahouse; Brew 4 draughts for the shelf | Brother Aldous, Highstairs | thin air, quiet and bright | Objective rows |
-| Echoes in the Dark | Silence 10 echohusks; Disperse 8 shades | The Last Herald, The Hollow Crown | grey stone, one warm colour | Objective rows |
+| Echoes in the Dark | Silence 10 echohusks; Ask the Last Warden for the names | The Last Herald, The Hollow Crown | grey stone, one warm colour | Objective rows |
 | Firewood and Soup | Chop 12 gloomwood logs for the grate; Cook 15 hot suppers for the pot | Hester, The Hollow Crown | grey stone, one warm colour | Objective rows |

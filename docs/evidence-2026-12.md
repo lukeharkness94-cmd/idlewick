@@ -128,7 +128,7 @@ neither player takes orders; each fully improved craft town adds 10% to what an 
 
 ### Left out
 
-Sailing, Beastmastery, the Bell Raids, guild quests and daily errands (three to six minutes of earnings a day) are not played, and
+Sailing, Beastmastery, the Bell Raids, guild quests and the Notice board's orders (docs/economy-evidence.md) are not played, and
 Enchanting and Herbalism are never reached. All but the raids would add coins, so the pile is, if anything, understated.
 Materials a building needs are bought in at their sale price once the hero could make or gather them.
 

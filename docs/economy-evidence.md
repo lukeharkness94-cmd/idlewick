@@ -222,6 +222,8 @@ brings 9 hours of rent (the 9 hours it credits), not 24.
 
 ## Daily errands that grow (22 Dec 2026)
 
+*Superseded on 24 Dec 2026: the errands became the Notice board's orders (below), and `--errands` is gone from the simulator.*
+
 `node scripts/sim-economy.cjs 48 --errands` (js/daily.js): amounts and pay now rise with the errand's skill (owner: "Grow
 with your level"), pay with the square of the level. A day's three, averaged over the pool at the bot's mean gathering
 level, against that hour's income: 167 coins at half an hour (2.7 minutes of income), 374 at hour 1 (4.4), 680 at hour 2
@@ -229,3 +231,23 @@ level, against that hour's income: 167 coins at half an hour (2.7 minutes of inc
 (3.5). Taking one day as two hours of play, 24 days of errands pay 74,876 coins in all, about 3% of the purse at hour 48.
 Before, the three paid about 60 coins at every level: about 6 seconds' income by hour 16. The default run without the flag is
 unchanged (24 h: 682,996 coins). The bot gathers only, so a hero whose making or fighting lags is paid less for those.
+
+## Orders (24 Dec 2026)
+
+`node scripts/sim-orders.cjs` (js/orders.js; the whole game without a screen, 150 notes at each level, every town up to its gate open
+and its jobs done). Times are from nothing, at the plain speed of the spot, with no tools and no travel; "extra" is what an order pays
+over a shop's price for the same goods.
+
+| Level | Notes to choose from | People | Middle note takes | Middle note pays | Extra coins an hour | Best single job, coins an hour |
+|---|---|---|---|---|---|---|
+| 3 | 18 | 6 | half a minute | 38 | 2,500 | 5,100 |
+| 12 | 31 | 10 | under a minute | 110 | 5,300 | 27,700 |
+| 25 | 58 | 18 | about a minute | 500 | 4,700 | 27,700 |
+| 45 | 69 | 21 | 1.2 minutes | 1,190 | 12,000 | 68,200 |
+| 60 | 69 | 21 | 2 minutes | 2,190 | 15,100 | 86,400 |
+| 75 | 78 | 24 | 3 minutes | 4,550 | 32,300 | 184,700 |
+| 95 | 93 | 29 | 3 minutes | 10,400 | 59,800 | 337,500 |
+
+So orders add about a fifth of what the best job earns, to somebody who does nothing else and never walks anywhere, and each pays the
+work's XP once more. A hero who leaves the game for an hour gets three notes done at most. The sim can't say how it feels to be asked.
+

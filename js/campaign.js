@@ -107,6 +107,7 @@
         step(objective.label, detail, 'journeytask', 'recipe', 'cook_shrimp') :
         step('Catch shrimp for the patrol', detail, 'journeytask', 'fish', 'shrimp');
     }
+    if (objective.ev === 'talk') { const talk = Q.talkStep?.(quest.id, index); if (talk) return talk; } /* js/quest_people.js */
     const kind = { catch: 'fish', chop: 'wood', mine: 'mine', thieve: 'thieve' }[objective.ev];
     if (kind && D.NODE[kind + ':' + objective.key]) {
       return step(objective.label, detail, 'journeytask', kind, objective.key);

@@ -23054,7 +23054,7 @@ DQ.NOTE_TIERS = [
   T_(BIG, /^qd:cosy:/, 'Quest complete'),
   T_(BIG, /^(lvlsys|sysopen):/, 'Something new'),
   T_(TOAST, /^(lvl:|adv$|perk:|mastery$|creature:)/),
-  T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$|warrant:)/),
+  T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$|warrant:|orders:)/),
   T_(LOG, /^stopped$/),
   T_(TOAST, /^(mini:|death$|qskip$|unpaid$|firstarmour$|overflow$)/),
   T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:)/),
@@ -23079,6 +23079,7 @@ const urgent = o => ['death', 'warn', 'boss', 'quest'].includes(o.kind) || o.tha
 DQ.notificationPage = o => {
   if (o.page) return o.page;
   const k = o.key || '', D = DQ.data;
+  if (k.startsWith('orders:')) return 'noticeboard';
   if (/^(q|mq:)/.test(k)) return 'quests';
   if (k.startsWith('unlock:')) return (D.SK[k.slice(7)] || {}).page || 'skillsummary';
   if (k.startsWith('lvl:')) return (D.SK[k.slice(4)] || {}).page || 'skillsummary';
@@ -58986,6 +58987,10 @@ Q.journeyNext=(id=S().journey||'boss')=>{
   if(Q.questState(mabel)==='new')return step('Help Mabel prepare supper','Cook for the families that were raided, and keep some for yourself.','qstart',mabel.id);
   if(Q.questState(mabel)==='ready')return step('Bring supper to Mabel','Your reward is ready.','qclaim',mabel.id);
   if(Q.questState(mabel)==='active'){
+   const at=mabel.obj.findIndex((o,i)=>Q.objProg(mabel,S().q[mabel.id],i)<o.n),part=mabel.obj[at];
+   if(part&&part.ev==='talk'&&Q.talkStep){const talk=Q.talkStep(mabel.id,at);if(talk)return talk;
+    if(!Q.have('raw_shrimp'))return step('Catch shrimp for Orrin','Mabel has her eight. He needs two, and yours are eaten.','journeytask','fish','shrimp');
+    return step('Cook two shrimp for Orrin','Mabel has her eight. He needs two, and yours are eaten.','journeytask','recipe','cook_shrimp');}
    if(!Q.have('raw_shrimp'))return step('Catch shrimp for Mabel','You kept your first serving for the road. Catch more shrimp for Mabel.','journeytask','fish','shrimp');
    return step('Cook Mabel’s supper','She needs eight. Keep some for the patrol as well.','journeytask','recipe','cook_shrimp');
   }
@@ -60051,7 +60056,7 @@ const shop0=UI.V.shop;
 UI.V.shop=()=>{
  if(UI.shopTab!=='local')return shop0();
  const towns=[S().town,...D.TOWNS.map(t=>t.id).filter(t=>t!==S().town&&Q.supplyAnywhere(t))],asked=(D.LOCAL_SUPPLIES.find(o=>o.id===UI.localSupply)||{}).town,town=towns.includes(UI.localTown)?UI.localTown:towns.includes(asked)?asked:S().town;UI.localTown=town;
- const offers=D.LOCAL_SUPPLIES.filter(o=>o.town===town),o=offers.find(o=>o.id===UI.localSupply)||offers[0];if(!o)return shop0();
+ const shut=o=>o.quest?S().q[o.quest]?.s!=='done':!S().projects[o.project],offers=D.LOCAL_SUPPLIES.filter(o=>o.town===town).sort((a,b)=>shut(a)-shut(b)),o=offers.find(o=>o.id===UI.localSupply)||offers[0];if(!o)return shop0();
  const it=D.ITEMS[o.item],why=Q.localSupplyReason(o),n=[1,5,10].includes(UI.localQty)?UI.localQty:1,cost=Q.localSupplyPrice(o)*n,carry=o.carry&&Q.have(o.item)+n>o.carry,available=!why&&!carry&&S().coins>=cost;
  const needs=o.quest?(S().q[o.quest]?.s==='done'?[]:[esc(`Finish “${supplyName(o)}”`)]):[S().projects[o.project]?'':esc(D.PROJECTS[o.project].name),S().damaged?.[o.project]?esc(D.PROJECTS[o.project].name)+' needs repair':'',Q.localStanding(town)<o.standing?`Standing ${Q.localStanding(town)} / ${o.standing}`:''].filter(Boolean);
  const from=towns.length>1?`<div class="btnrow local-from">${UI.dropdown({id:'local-town',label:'Supplies from',value:town,act:{do:'localtown',a:''},options:towns.map(t=>({value:t,label:D.TOWN[t].name}))})}</div>`:'';
@@ -63750,7 +63755,8 @@ U.actRate = () => {
  return xp && skill && act.kind !== 'thieve' && !recipe?.burn ? `${Q.fmt(xp * Q.xpMult(skill) * 3600000 / Q.actDur(act))} XP an hour` : '';
 };
 const goalBoardUnlocked = () => S().q.first_steps?.s === 'done';
-const actLabel = n => n.action === 'equip' ? 'Wear it' : n.action === 'journeytask' && n.a === 'fight' ? (/^Challenge /.test(n.title) ? 'Challenge' : 'Start fighting') :
+const talkTo = n => { const o = D.QM[n.a] && D.QM[n.a].obj[+n.b], who = o && o.key; return who ? 'Talk to ' + (who === 'The Last Warden' ? 'the Warden' : Q.folkShort ? Q.folkShort(who) : who) : 'Talk to them'; };
+const actLabel = n => n.action === 'equip' ? 'Wear it' : n.action === 'qtalk' ? talkTo(n) : n.action === 'journeytask' && n.a === 'fight' ? (/^Challenge /.test(n.title) ? 'Challenge' : 'Start fighting') :
  ({ journeytask: 'Start', huntquest: 'Start fighting', journeytrain: 'Start fighting', journeytravel: 'Travel', projectfinish: 'Finish it', finishstarter: 'Finish it', questcontinue: 'Continue',
   bossshop: 'See it in the shop', journeysupply: 'See it in the shop', makeopeningstool: 'Make it', projectgive: 'Deliver it'  })[n.action] || 'Show me';
 const suggestionKey = next => [next.action, next.a, next.b].join('|');
@@ -67296,6 +67302,7 @@ UI.render = (...a) => {
         step(objective.label, detail, 'journeytask', 'recipe', 'cook_shrimp') :
         step('Catch shrimp for the patrol', detail, 'journeytask', 'fish', 'shrimp');
     }
+    if (objective.ev === 'talk') { const talk = Q.talkStep?.(quest.id, index); if (talk) return talk; }
     const kind = { catch: 'fish', chop: 'wood', mine: 'mine', thieve: 'thieve' }[objective.ev];
     if (kind && D.NODE[kind + ':' + objective.key]) {
       return step(objective.label, detail, 'journeytask', kind, objective.key);
@@ -68432,7 +68439,7 @@ Q.orderAsks = id => { const f = WHO[id]; return !!f && (KNOWN[id] ? KNOWN[id]() 
 const writes = new Set(NOTES.map(n => n.who));
 
 const onSale = () => { const s = new Set(); for (const [t, L] of Object.entries(D.SHOPS || {})) if (Q.townUnlocked(t)) for (const i of L) s.add(i);
-  for (const l of D.LOCAL_SUPPLIES || []) if (Q.townUnlocked(l.town) && !(Q.localSupplyReason && Q.townUnlocked(l.town) && (l.quest ? !(S().q[l.quest] && S().q[l.quest].s === 'done') : !S().projects[l.project]))) s.add(l.item); return s; };
+  for (const l of D.LOCAL_SUPPLIES || []) if (Q.townUnlocked(l.town) && (l.quest ? S().q[l.quest] && S().q[l.quest].s === 'done' : S().projects[l.project])) s.add(l.item); return s; };
 const fits = (want, d) => { const p = (D.ORDER_POOLS || {})[want], it = D.ITEMS[d.item]; if (!p || !it) return false; if (p === 'any') return true; if (p === 'food') return it.heal > 0 && it.type === 'food'; return p.test(d.item); };
 const goods = (n, sale = onSale()) => { if (!Q.depthDeliverables || !Q.skillUnlocked(n.sk)) return []; const seen = new Set();
   return Q.depthDeliverables(n.sk, true).filter(d => fits(n.want, d) && !sale.has(d.item) && !seen.has(d.item) && seen.add(d.item)).slice(0, 4); };
@@ -76058,6 +76065,7 @@ const linesFor = o => { const f = Q.folkOf && Q.folkOf(o.key), hello = f && D.FO
   const at = o.lines.findIndex(l => l.startsWith('“')); return o.lines.map((l, i) => i === at ? '“' + hello + ' ' + l.slice(1) : l); };
 Q.talkWhy = (id, i) => { const o = talkAt(id, i), r = rec(id); if (!o || !r || r.s !== 'active') return 'There’s nothing to ask at the moment.'; if (r.p[i] >= 1) return 'You’ve already asked.';
   if (Q.forecasting) return 'Not in a forecast.'; if (o.give && Q.have(o.give.item) < o.give.n) return `You need ${o.give.n} ${count(o.give.n, o.give.item)} in your pack.`; return ''; };
+Q.talkStep = (id, i) => { const o = talkAt(id, i); return o && !Q.talkWhy(id, i) ? { title: o.label, detail: `It’s part of “${D.QM[id].name}”.`, action: 'qtalk', a: id, b: i } : null; };
 Q.questTalk = (id, i) => { if (Q.talkWhy(id, i)) return false; const o = talkAt(id, i), before = JSON.parse(JSON.stringify(S()));
   if (o.give) Q.take(o.give.item, o.give.n); rec(id).p[i] = 1;
   if (Q.save && Q.save() === false) { Q.S = before; Q.fxDirty && Q.fxDirty(); Q.invDirty = true; Q.toast && Q.toast('That couldn’t be saved, so you haven’t asked yet.', true); return false; }

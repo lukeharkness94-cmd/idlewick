@@ -4,7 +4,8 @@
    2. A restoration is not offered while everything it lacks is out of reach (a skill not learned, a level or a town not
       reached): Home takes the next material, then the next building, then the road.
    3. Nor while a crop only has to grow. A ripe one is harvested, seeds held are planted, seeds sold here are bought.
-   4. Whatever Home offers to start, for each sample hero, does start. */
+   4. Whatever Home offers to start, for each sample hero, does start.
+   5. When all that is left of a quest is talking to somebody, that is the step. */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright'); const { heroes } = require('./heroes-harness.cjs'); const { compilePage, loadPage } = require('./page-harness.cjs');
 const url = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/index.html';
@@ -17,6 +18,15 @@ const steps = (() => { const Q = loadPage(compilePage()).ctx.DQ, D = Q.data, bad
     if (n.action === 'journeytask' && !Q.startAct(n.a, n.b, { quiet: true, onBlocked: m => { why = m; } })) bad.push(`${at} (${why})`); }
   assert.deepEqual(bad, [], 'every step Home offers starts'); assert.ok(out.n > 80, out.n + ' steps checked');
   assert.ok(out.copper, 'a bar whose ore was never held leads to the ore'); assert.ok(out.far, 'the last thing missing may be in another town'); return out.n; })();
+/* 5, a quest whose last part is a visit (24 Dec 2026: Home used to send the hero for more shrimp for two hours once Mabel had her eight) */
+{ const Q = loadPage(compilePage()).ctx.DQ, D = Q.data; Q.ui.render = () => {}; Q.save = () => true; const s = Q.newState('Sample', undefined, 'sword');
+  Q.S = s; s.towns = { willowbrook: { visited: true } }; s.town = 'willowbrook'; s.q = { first_steps: { s: 'done' }, goblin_menace: { s: 'done' }, hungry_cook: { s: 'active', p: [7, 0], nq: 1 } }; for (const k of ['fishing', 'cooking']) s.unlocked[k] = true; s.inv = { raw_shrimp: 3, shrimp: 5 }; Q.fxDirty(); s.hp = Q.maxHp();
+  const next = () => { const n = Q.journeyNext('boss'); return [n.action, n.a, n.b, n.title]; };
+  assert.deepEqual([...next()].slice(0, 3), ['journeytask', 'recipe', 'cook_shrimp'], 'one more to cook'); s.q.hungry_cook.p[0] = 8;
+  assert.deepEqual([...next()].slice(0, 3), ['qtalk', 'hungry_cook', 1], 'then two go to Orrin'); s.inv = { raw_shrimp: 3 }; assert.match(next()[3], /^Cook two shrimp for Orrin/); s.inv = {}; assert.match(next()[3], /^Catch shrimp for Orrin/);
+  s.inv = { shrimp: 2 }; assert.ok(Q.questTalk('hungry_cook', 1)); Q.checkQuests && Q.checkQuests(); assert.notEqual(next()[0], 'qtalk', 'and it is over once he has them');
+  s.q = { ...s.q, hungry_cook: { s: 'done' }, chiefs_end: { s: 'done' }, boar_hunt: { s: 'active', p: [10, 0, 6, 4], nq: 1 } }; s.towns = { willowbrook: { visited: true, boss: true }, mossbarrow: { visited: true } }; s.town = 'mossbarrow'; Q.fxDirty();
+  assert.deepEqual([...next()].slice(0, 3), ['qtalk', 'boar_hunt', 1], 'the main road asks its questions too'); }
 (async () => { const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); const errs = []; p.on('pageerror', e => errs.push(e.stack || e.message));
   try {
     await p.goto(url); await p.waitForFunction(() => window.DQ && DQ.ui && DQ.data); await p.locator('#t-new').click(); await p.locator('#cr-go').click(); await p.waitForTimeout(500);

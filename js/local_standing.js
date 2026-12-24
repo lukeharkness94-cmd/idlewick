@@ -66,7 +66,7 @@ const shop0=UI.V.shop;
 UI.V.shop=()=>{
  if(UI.shopTab!=='local')return shop0();
  const towns=[S().town,...D.TOWNS.map(t=>t.id).filter(t=>t!==S().town&&Q.supplyAnywhere(t))],asked=(D.LOCAL_SUPPLIES.find(o=>o.id===UI.localSupply)||{}).town,town=towns.includes(UI.localTown)?UI.localTown:towns.includes(asked)?asked:S().town;UI.localTown=town;
- const offers=D.LOCAL_SUPPLIES.filter(o=>o.town===town),o=offers.find(o=>o.id===UI.localSupply)||offers[0];if(!o)return shop0();
+ const shut=o=>o.quest?S().q[o.quest]?.s!=='done':!S().projects[o.project],offers=D.LOCAL_SUPPLIES.filter(o=>o.town===town).sort((a,b)=>shut(a)-shut(b)),o=offers.find(o=>o.id===UI.localSupply)||offers[0];if(!o)return shop0();
  const it=D.ITEMS[o.item],why=Q.localSupplyReason(o),n=[1,5,10].includes(UI.localQty)?UI.localQty:1,cost=Q.localSupplyPrice(o)*n,carry=o.carry&&Q.have(o.item)+n>o.carry,available=!why&&!carry&&S().coins>=cost;
  /* kept short (owner, 6 Dec 2026): only what is still missing, said once; the buy button no longer repeats it */
  const needs=o.quest?(S().q[o.quest]?.s==='done'?[]:[esc(`Finish “${supplyName(o)}”`)]):[S().projects[o.project]?'':esc(D.PROJECTS[o.project].name),S().damaged?.[o.project]?esc(D.PROJECTS[o.project].name)+' needs repair':'',Q.localStanding(town)<o.standing?`Standing ${Q.localStanding(town)} / ${o.standing}`:''].filter(Boolean);

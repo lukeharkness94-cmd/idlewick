@@ -45,6 +45,10 @@ function heroes(Q) {
     s.mast = { 'recipe:observe_willowbrook': 14, 'recipe:observe_mossbarrow': 5 }; s.depth = { ...(s.depth || {}), own: { exploration: 'survey:saltmere' }, method: { exploration: 'digs' } }; });
   make('late, a map filled in', 99, 8, s => { route(s, 'kitchen'); s.coins = 700000; s.unlocked.exploration = true; for (const t of D.TOWNS) s.inv['chart_' + t.id] = 1; s.decor = { owned: { keep_whale_tooth: true }, rooms: {} };
     s.chart = { t: { willowbrook: { look: null, way: 8, goods: 12, ruin: 15, carry: true, use: 'garden', at: 0 }, saltmere: { look: 'ruin', way: 16, goods: 3, ruin: 9 } }, w: { walk_coast: 40, walk_pass: 11 } }; });
+  /* orders before step 8, one a skill, with half-done daily errands, and a quest begun on its old objectives; and after it: three notes, a swap spent */
+  make('combat 70, old orders', 70, 6, s => { route(s, 'kitchen'); s.coins = 320000; s.rev = 4; s.q.hungry_cook = { s: 'active', p: [4] }; s.inv = { raw_trout: 12 }; s.dailyErrands = { day: 20445, rows: [{ id: 'fish', have: 3, paid: false }] };
+    s.depth = { ...(s.depth || {}), orders: { fishing: 4, cooking: 1 }, comm: { fishing: { type: 'deliver', item: 'raw_trout', n: 15, giver: 'Harbourmaster Ilsa', coins: 900, xp: 500, at: 0 }, thieving: { type: 'count', what: 'clean lifts', n: 40, done: 11, giver: 'Whisper', coins: 700, xp: 300, at: 0 }, melee: { type: 'kill', mon: 'rat', n: 12, start: 0, giver: 'Sergeant Orrin', coins: 60, xp: 40, at: 0 } } }; });
+  make('mid-game, three notes', 48, 5, s => { route(s, 'timber'); done(s, 'hungry_cook'); s.coins = 51000; s.inv = { salmon: 12 }; s.orders = { slots: [{ id: 'mabel_supper', who: 'mabel', sk: 'cooking', key: 'salmon', n: 12, coins: 540, xp: 1150, done: 0, at: 5 }, { id: 'orrin_kills', who: 'orrin', sk: 'combat', deed: 'kills', n: 15, coins: 1950, xp: 0, done: 6, at: 5 }, { id: 'wren_walks', who: 'wren', sk: 'exploration', deed: 'walks', n: 3, coins: 500, xp: 420, done: 1, at: 5 }], bag: ['wren_logs', 'mabel_fish'], n: 41, told: 2, sent: 38, past: ['wren_walks'], swap: 0 }; });
   return out;
 }
 module.exports = { heroes };

@@ -30,6 +30,8 @@ Also run regression, story engine, UI fit, targeted UI rules (Quests/People) and
 
 - The 64 base quests are sorted in `js/quest_tiers.js`: 15 Story, 24 Working, 25 Errands (the Herbalism-gap errand The Stillroom Shelf joined on 13 Dec 2026). The nine relic-chain quests
   are Story.
+- Since 24 Dec 2026 one objective in three in the Working quests and Errands is about a person or a place: talk to somebody, have them round,
+  walk round a town or finish a building there (`js/quest_people.js`, `tests/quest-people.cjs`).
 - Errands are quick jobs: their targets are half the old figures (written into `js/data.js`, labels and the giver's
   words included) and each pays XP, coins and a little of its town's material (`D.QUEST_TOWN_MAT`).
 - Every quest record declares a reward type (`rtype`): gear, material, choice, lasting, plain, bounty, relic, guild,

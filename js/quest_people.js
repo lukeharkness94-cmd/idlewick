@@ -230,6 +230,8 @@ const linesFor = o => { const f = Q.folkOf && Q.folkOf(o.key), hello = f && D.FO
   const at = o.lines.findIndex(l => l.startsWith('“')); return o.lines.map((l, i) => i === at ? '“' + hello + ' ' + l.slice(1) : l); };
 Q.talkWhy = (id, i) => { const o = talkAt(id, i), r = rec(id); if (!o || !r || r.s !== 'active') return 'There’s nothing to ask at the moment.'; if (r.p[i] >= 1) return 'You’ve already asked.';
   if (Q.forecasting) return 'Not in a forecast.'; if (o.give && Q.have(o.give.item) < o.give.n) return `You need ${o.give.n} ${count(o.give.n, o.give.item)} in your pack.`; return ''; };
+/* the same conversation as one step for Home, when nothing is missing for it (js/story.js, js/campaign.js) */
+Q.talkStep = (id, i) => { const o = talkAt(id, i); return o && !Q.talkWhy(id, i) ? { title: o.label, detail: `It’s part of “${D.QM[id].name}”.`, action: 'qtalk', a: id, b: i } : null; };
 Q.questTalk = (id, i) => { if (Q.talkWhy(id, i)) return false; const o = talkAt(id, i), before = JSON.parse(JSON.stringify(S()));
   if (o.give) Q.take(o.give.item, o.give.n); rec(id).p[i] = 1;
   if (Q.save && Q.save() === false) { Q.S = before; Q.fxDirty && Q.fxDirty(); Q.invDirty = true; Q.toast && Q.toast('That couldn’t be saved, so you haven’t asked yet.', true); return false; }

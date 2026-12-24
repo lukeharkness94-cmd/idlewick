@@ -14,7 +14,8 @@ U.actRate = () => {
 const goalBoardUnlocked = () => S().q.first_steps?.s === 'done';
 /* the step's title always shows (owner, 22 Dec 2026); a button that would only repeat it says the act instead, so nothing is
    said twice and the why line below has something to refer to */
-const actLabel = n => n.action === 'equip' ? 'Wear it' : n.action === 'journeytask' && n.a === 'fight' ? (/^Challenge /.test(n.title) ? 'Challenge' : 'Start fighting') :
+const talkTo = n => { const o = D.QM[n.a] && D.QM[n.a].obj[+n.b], who = o && o.key; return who ? 'Talk to ' + (who === 'The Last Warden' ? 'the Warden' : Q.folkShort ? Q.folkShort(who) : who) : 'Talk to them'; };
+const actLabel = n => n.action === 'equip' ? 'Wear it' : n.action === 'qtalk' ? talkTo(n) : n.action === 'journeytask' && n.a === 'fight' ? (/^Challenge /.test(n.title) ? 'Challenge' : 'Start fighting') :
  ({ journeytask: 'Start', huntquest: 'Start fighting', journeytrain: 'Start fighting', journeytravel: 'Travel', projectfinish: 'Finish it', finishstarter: 'Finish it', questcontinue: 'Continue',
   bossshop: 'See it in the shop', journeysupply: 'See it in the shop', makeopeningstool: 'Make it', projectgive: 'Deliver it' /* these two do the thing: never "Show me" */ })[n.action] || 'Show me';
 const suggestionKey = next => [next.action, next.a, next.b].join('|');

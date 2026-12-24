@@ -44,7 +44,7 @@ dated line to the history file.
 - **Evidence for balance changes:** combat `node scripts/sim-bosses.cjs` (COUNTER=1, COMPARE=1, PARITY=1, TOWERS=1,
   NO_PERKS=1; see docs/combat-balance.md) and `node scripts/sim-uniques.cjs`; coins past hour 100
   `node scripts/sim-late-economy.cjs player checkin 45 7` and `player keen 32 7` (`rates`: an hour of the best job in each
-  skill; `road`: the hours between town gates) and hours to 99 `node scripts/sim-skill-hours.cjs`, read against
+  skill; `road`: the hours between town gates) and hours to 99 `node scripts/sim-skill-hours.cjs`, what orders pay `node scripts/sim-orders.cjs`, read against
   docs/evidence-2026-12.md; the first two hours `MIN=120 SEED=7 node scripts/play-first-hour.cjs`; long runs
   `RESTORE=1 MIN=300 KITS=<kit> node scripts/review-opening.cjs`. Simulations and browser checks are evidence, not human
   playtests (docs/playtest-plan.md); say which you ran and what they can't tell you.
@@ -1180,29 +1180,27 @@ dated line to the history file.
   for the panel on the right (Pet, Collect, Sell); each yard has its own Collect. An older save keeps every animal.
 - **Queue** unlocks at Hero 3; it asks how long with plain buttons.
 - **The Notice board** (owner, 21 Dec 2026, polish sweep decision 25: "Quests → Notice board", "Board picks, pages
-  show progress", "Today · Orders · Wanted · Challenges", "One quiet progress line", "Yes, dot when ready";
-  `js/notice_board.js`, `tests/notice-board.cjs`): every "someone wants N of X" job is on one page, a tab of Quests,
-  laid out like the Shop: a Jobs column (Today, Orders, Wanted, Challenges, each with "N ready") and that tab's cards.
-  Today holds the daily errands; Orders one card per skill with an order (the giver's face, what they want, a bar, the
-  pay, Deliver or Claim, the swap); Wanted Rook's warrant, the Melee, Ranged and Magic bounties and the champions;
-  Challenges the regions' challenge fights, whose button selects the fight (travelling first) and never starts it. The
-  rules stay in their own files and every button is the job's own action. Handing in, taking, dropping and swapping
-  happen only on the board: a skill page, a style page's header (the line beside the style's seal; owner, 21 Dec 2026: "Drop the tab, line in header") and Where to fight keep one quiet line (face, who,
-  count, what) that opens its card there (`UI.boardLine`). The Quests menu shows its dot when a board job can be handed
-  in (`DQ.boardReady`); the hearth's notice board opens the board. A new job of this kind gets a card here.
-- **Daily errands** (v4 prompt, finished 13 Dec 2026; `js/daily.js` `D.DAILY_ERRANDS`, `tests/part-b-systems.cjs`,
-  `tests/daily-errands.cjs`): one gathering, one making and one fighting or exploring errand a day, each picked from
-  what the hero can do that day (`DQ.dailyPick`); a kind with nothing open yet is never filled from another kind, and a
-  kind that opens during the day fills its slot that day. Coins only, no streak. **They grow with you** (owner, 22 Dec
-  2026: "Grow with your level"; `DQ.dailySize`, `top` in the table): the amount and the pay both rise with the errand's
-  skill, from today's numbers at level 1, set when the day's errands are drawn; a day's three come to about 3 to 6
-  minutes of what a hero of that level earns (`node scripts/sim-economy.cjs 48 --errands`). The Notice board's Today tab (owner, 13 Dec 2026: "the
-  titles touch the card edges, there are no pictures, and most of the page is empty") is a list of three rows, gathering,
-  making, fighting (owner, 22 Dec 2026; three cards before), left-aligned and about 820 px wide: the picture of the errand's target (`DQ.dailyTarget`:
-  the hero's best open spot, recipe, creature or animal, from the live save) at 64 px in a well, the errand in one line,
-  the count ("0 of 20 done"), the pay, and one route button named for the target that selects it on its page without
-  starting it (Back returns to the board). A done errand turns green with a check and Paid; a kind not open yet is a
-  locked row (silhouette, ???, what opens it); unmet creatures and uncaught animals stay silhouettes and unnamed.
+  show progress", "One quiet progress line", "Yes, dot when ready"; `js/notice_board.js`, `tests/notice-board.cjs`): every
+  "someone wants N of X" job is on one page, a tab of Quests, laid out like the Shop: a Jobs column (Orders, Wanted,
+  Challenges, each with "N ready") and that tab's cards. Orders is the three notes (below); Wanted Rook's warrant, the Melee,
+  Ranged and Magic bounties and the champions; Challenges the regions' challenge fights, whose button selects the fight
+  (travelling first) and never starts it. The rules stay in their own files and every button is the job's own action. Handing
+  in, taking, dropping and swapping happen only on the board: a skill page that a note wants work from, a style page's header
+  (the line beside the style's seal; owner, 21 Dec 2026: "Drop the tab, line in header") and Where to fight keep one quiet line
+  (face, who, count, what) that opens its card there (`UI.boardLine`). The Quests menu shows its dot when a board job can be
+  handed in (`DQ.boardReady`); the hearth's notice board opens the board. A new job of this kind gets a card here.
+- **Orders: three notes** (owner, 24 Dec 2026: "Three notes", "New people's orders", "Small early orders"; `js/orders.js`, the
+  words in `js/orders_data.js`, `tests/orders.cjs`): people ask for things, each in their own words. Somebody starts asking once
+  you've finished a job for them (their first quest says so; Mother Silt once her ledger is found, Coach Marro once you run laps
+  and have been to Cold Edge). One note at a time until a skill reaches 25, then three, from three people and for three skills.
+  Hand one in and somebody else asks; "Not this one" swaps it, once every five minutes of play. They replaced the daily errands
+  and the order each skill kept from 60 or 70: no day, no streak, nothing that runs out. Notes come from a shuffled bag and the
+  last eight are never asked again at once. **Nobody orders what a shop in reach sells**, nor anything the hero can't make or
+  hasn't found. Amounts and pay grow with the skill ("Grow with your level"); goods pay a quarter over their price plus an
+  errand's pay for how hard they are, and the work's XP once more (`node scripts/sim-orders.cjs`: about a fifth of the best
+  job's coins on top). From a skill's Big orders step (60 or 70) one note in three asks for three times as much. A guild quest that
+  counts one skill's orders gets notes for that skill. Saved in `S.orders`; paid and saved together or not at all; nothing in a
+  forecast. A new person needs two notes and a line of thanks; new goods are checked in a sentence (`D.ORDER_WORDS`).
 - **Backpack and bank order** (owner, 6 Dec 2026): above the grid a Show dropdown (All, Armour, Weapons… with counts) and a Sort dropdown (Kind, Rarity, Value, Amount, Name; `settings.packSort`, shared by both), through `UI.dropdown`, then the search (`tests/pack-sort.cjs`). The grid's 88 px slots fill the panel's width, as many across as fit (owner, 22 Dec 2026).
 - **Gear and items**: equipped copies live outside the pack; keep spare-copy labels, conservation through swaps,
   unequips and bank moves, the guard against re-equipping an identical non-ammo item, and selling from both pack and
@@ -1361,9 +1359,14 @@ dated line to the history file.
   (`scripts/check-quest-rewards.cjs`); a new quest declares one. Reward XP names today's skills (Melee, never Attack
   or Strength). **Working quests** (`js/quest_choices.js`, `tests/quest-choices.cjs`): twelve have a twist
   (`D.QUEST_TWISTS`): a second way to meet one objective (asked on acceptance; the first way counts meanwhile). **No
-  choice that changes nothing** (owner, 18 Dec 2026): the `who` twists (who gets the goods, on twelve Working quests, the
-  main quests, Crownfall and the closers) are never asked; the giver says the first ending, or the one an older save
-  picked. **A choice that decides a reward says so** (owner, 22 Dec 2026): Mother Silt's Ledger shows both rewards with
+  choice that changes nothing** (owner, 18 and 22 Dec 2026: who gets the goods is never asked, and the other endings that were
+  written for it are gone; an older save's pick is only kept in the save). **One objective in three is about people and places**
+  (owner, 22 and 24 Dec 2026: "Change existing quests", "From the quest"; `js/quest_people.js` `D.QUEST_NEW`,
+  `tests/quest-people.cjs`): in 34 Working and Errand quests one objective is talking to somebody (a button on the quest shows
+  what they say, wherever you are, with work running behind it; some take a gift from the pack), having them round, a walk
+  round a town, or a finished building. A quest already accepted keeps its old objectives (`nq`). **Eleven quests leave
+  something** (`D.QUEST_LEAVES`): five a recipe, six something for sale in their town that no shop sells; the quest's card and its
+  hand-in say so. Mucklefen's and Smeltham's tiered quests pay double XP, as those towns' gates ask for more. **A choice that decides a reward says so** (owner, 22 Dec 2026): Mother Silt's Ledger shows both rewards with
   their pictures and what they do before you confirm, and once the bells are home the one you turned down can be bought for
   5,000 coins (`D.LEDGER_PRICE`); no exclusive item is ever without a later way to it. A twist left alone for 60 seconds of game time picks itself: the option the player
   highlighted, else the way the hero can do, the first when there is nothing in it. **Every quest decision picks, then
@@ -1383,7 +1386,7 @@ dated line to the history file.
   companion's +1% XP trick and the last bloom on the hearth's shelf. Withy Green's closer keeps its two approaches and
   its recipe (js/muse_side_stories.js). **One story through the main line** (owner, 13 Dec 2026): the bells taken from every town run from the
   opening to Crownfall. Each boss quest of the main line ends its closing words with its bell clue (`D.QUEST_CLUES`,
-  js/adventures.js): after a `who` twist's first ending (or an older save's pick) the clue follows it, on the hand-in and
+  js/adventures.js): the clue follows the quest's ending, on the hand-in and
   the finished card, and the Journal keeps the whole clue (`tests/story-thread.cjs`). A new town's boss quest gets a
   clue there. **The late quests** (owner, 21 Dec 2026, polish sweep decision 28: "Highstairs 3, Hollow 4", "Town trades", "The one lit inn", "Hester, the innkeeper"; `tests/late-quests.cjs`): Highstairs' teahouse, apiary and flags (Tea for the Long Stair, The Apiary Roof, Silk for the Flags, whose cloud silk js/island_mats.js adds) and the Hollow Crown's one lit inn, kept by Hester for whoever comes next (Firewood and Soup, Rooms for the Road, The King's Ledgers, and A Lamp in Every Window, where she comes round to your hearth); tiered like the rest. **Questmaster**: all 80 tiered quests done pays the achievement's 25,000 coins, the title "Questmaster of
   Idlewick" and a cup on the hearth's shelf, and opens The Wick at Rest (three quests from Peg and Mabel, the last
@@ -1441,7 +1444,7 @@ dated line to the history file.
   anything to buy; follow-up restorations appear after 30 minutes without a reward (10 in Mossbarrow, `Q.BEAT_GAP_TOWN`);
   regional challenges are offered at ≥ 35% forecast (`D.CHALLENGE_FORECAST`). docs/first-hour.md. **Home's step can always be
   done now** (24 Dec 2026; `workFor` and `DQ.workableRestoration` in js/journey.js, `tests/home-steps.cjs`): a shop step names one
-  piece the hero can buy and opens the shop on it (`bossshop`), a restoration's step is a material they can get here, then
+  piece the hero can buy and opens the shop on it (`bossshop`), a quest whose last part is talking to somebody is one click (`Q.talkStep`), a restoration's step is a material they can get here, then
   one from another town, or the first task towards a skill they lack, and a building with nothing to do for it now (a level
   short, a crop growing) gives way to the next. **The forge detour**
   (owner, 20 Dec 2026, polish sweep step 3; `DQ.forgeStep` in js/journey.js, `tests/forge-detour.cjs`): from Combat 5
@@ -1720,8 +1723,8 @@ dated line to the history file.
   400 without one and certain by 800, `DQ.depthEventChance`; it never asks (owner, 11 Dec 2026): it is taken at
   once with a small note, double for the next six and half the time a by-product or a gem, and Welcome Back names those
   from time away; being there adds one rare roll), quality and
-  records, commissions and bounties from met townsfolk (atomic; a swap every 5 minutes of play, the order row
-  saying so while it counts down; the orders and bounties are handled on the Notice board, each page keeping one line; Melee, Ranged and Magic each show theirs as one line in their page's header beside their seal (no Bounties tab), counting
+  records, bounties from met townsfolk for Melee, Ranged and Magic (atomic; a swap every 5 minutes of play, the row
+  saying so while it counts down; handled on the Notice board's Wanted tab, each style's page keeping one line in its header beside its seal; no Bounties tab), counting
   only wins with that style's weapon, `S.styleWins`), legends, by-products with recipes, and your own spot at 99. Every gathering spot, hunting
   animal, crop, voyage and survey hides a rare curio (`D.DEPTH_RARE`, about 1 in 2,000) with its own art, donated to
   the museum's Lucky finds wing. **Field charts** (owner, 21 Dec 2026, polish sweep decision 27: "Charts raise curio odds", "After 300 observations there"; `D.CHART_ODDS`, `DQ.chartOn`, `tests/chart-odds.cjs`): once a town's observations reach 300, every spot's rare curio in that town turns up twice as often, the guarantee unchanged; the Observations detail shows "Chart: n / 300", then "Chart: rare finds ×2". A skill's legend is a 1 in 2,000 chance per try and certain within 2,500 (`D.DEPTH_LEGEND_CHANCE`,
@@ -1760,4 +1763,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page). `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`. `ls tests` is the full list.

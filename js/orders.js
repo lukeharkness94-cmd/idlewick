@@ -26,7 +26,7 @@ const writes = new Set(NOTES.map(n => n.who));
 
 /* ---------- what they can ask for ---------- */
 const onSale = () => { const s = new Set(); for (const [t, L] of Object.entries(D.SHOPS || {})) if (Q.townUnlocked(t)) for (const i of L) s.add(i);
-  for (const l of D.LOCAL_SUPPLIES || []) if (Q.townUnlocked(l.town) && !(Q.localSupplyReason && Q.townUnlocked(l.town) && (l.quest ? !(S().q[l.quest] && S().q[l.quest].s === 'done') : !S().projects[l.project]))) s.add(l.item); return s; };
+  for (const l of D.LOCAL_SUPPLIES || []) if (Q.townUnlocked(l.town) && (l.quest ? S().q[l.quest] && S().q[l.quest].s === 'done' : S().projects[l.project])) s.add(l.item); return s; };
 const fits = (want, d) => { const p = (D.ORDER_POOLS || {})[want], it = D.ITEMS[d.item]; if (!p || !it) return false; if (p === 'any') return true; if (p === 'food') return it.heal > 0 && it.type === 'food'; return p.test(d.item); };
 /* the best few things you make that somebody wants and no shop in reach sells */
 const goods = (n, sale = onSale()) => { if (!Q.depthDeliverables || !Q.skillUnlocked(n.sk)) return []; const seen = new Set();
