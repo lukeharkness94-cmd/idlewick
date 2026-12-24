@@ -41,7 +41,10 @@ DQ.checkRule = () => {};            // plan.js: a queued task's stop rule
 DQ.itemBonusHtml = () => '';        // meta.js
 DQ.techDone = () => false;          // research.js
 DQ.beastActive = () => null;        // beastmastery.js: the companion at your side
-DQ.raidsOpen = () => false;
+DQ.raidsOpen = () => false; DQ.raidBells = () => [];
+/* restocking while you're away (js/restock.js): without it a task that runs out simply stops */
+DQ.supplyOut = () => ''; DQ.supplyStart = () => false; DQ.supplyBait = () => false; DQ.buyFood = () => false; DQ.refeed = () => false;
+DQ.fetchTick = () => {}; DQ.tripTick = () => {}; DQ.newTrip = () => null; DQ.tripLines = () => [];
 DQ.hearthPlace = () => {};          // hearth.js: sets the room's targets round Home's note
 DQ.lateGoals = () => [];            // late_goals.js: what Home offers once every boss is beaten
 DQ.lateStep = () => null;

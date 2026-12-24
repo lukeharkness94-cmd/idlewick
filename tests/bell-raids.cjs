@@ -2,7 +2,7 @@
    Combat tab", "Climb until you fall", "A new museum wing only", "From your level, 25k fee", "2% less damage, set
    floors"; js/bell_raids.js). Needs the preview server (IDLEWICK_URL).
    1 before the Hollow King there is no Bell Raids tab; after, a third Combat tab after Trial tower;
-   2 the page: Rook, this week's twist, the best floor, Start (gold, 25,000 coins), the vault stair and the picked floor;
+   2 the page: Rook, the four twists with this week's picked, the best floor, Start (gold, 25,000 coins), the vault stair and the picked floor;
      picking a floor only selects; Start is flat without the coins;
    3 a run costs 25,000, starts the fight on floor 1 at the hero's level, and a cleared floor brings the next crew into
      the same fight (health kept), a level stronger; a captain every 10th floor with its special;
@@ -13,6 +13,25 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
+/* the crews' twist, the bells and the entry (owner, 22 Dec 2026, programme step 4: "Pay to change it", "A bell for each
+   twist"), the whole game in Node: the week's twist is free, another costs 10,000 more and is the one the run is fought
+   under; floor 50 under a twist brings its bell home once and halves the entry; a run that cannot be paid or saved
+   spends nothing; an unknown bell in a save is dropped */
+{ const { compilePage, loadPage } = require('./page-harness.cjs'), Q = loadPage(compilePage()).ctx.DQ, D = Q.data, R = D.RAIDS; let saves = true; Q.save = () => saves;
+  const S = Q.S = Q.newState('Sample'); S.settings.notify = false; for (const k of Object.keys(D.SK)) { S.unlocked[k] = true; S.xp[k] = D.XPF[99]; } S.atkXp = D.XPF[99]; for (const t of D.TOWNS) S.towns[t.id] = { visited: true, boss: true }; S.town = 'hollow'; Q.fxDirty(); S.hp = Q.maxHp();
+  const week = Q.raidMod().id, other = R.mods.find(m => m.id !== week).id, notes = []; Q.notify = n => notes.push(n);
+  assert.equal(Q.raidFee(), 25000); assert.equal(Q.raidFee(other), 35000);
+  S.coins = 30000; assert.equal(Q.raidStart(other), false, 'not enough for another twist'); assert.equal(S.coins, 30000);
+  S.coins = 100000; saves = false; assert.equal(Q.raidStart(other), false); assert.equal(S.coins, 100000, 'a failed save spends nothing'); saves = true;
+  assert.equal(Q.raidStart('nonsense'), false); assert.equal(Q.raidStart(other), true); assert.equal(S.coins, 65000); assert.equal(S.raids.run.mod, other, 'fought under the twist that was paid for');
+  const clear = f => { S.raids.run.floor = f; const m = Q.raidFoe(f); for (const h of Q.killHooks) h(m); };
+  clear(49); assert.deepEqual([...Q.raidBells()], []); clear(50); assert.deepEqual(Q.raidBells().map(b => b.id).join(), other); assert.equal(notes.filter(n => n.key === 'raids:bell').length, 1); assert.match(notes.find(n => n.key === 'raids:bell').text, /12,500 coins from now on/);
+  clear(50); assert.equal(notes.filter(n => n.key === 'raids:bell').length, 1, 'a bell comes home once');
+  Q.stopAct(true); assert.equal(Q.raidFee(), 12500, 'half price after floor 50'); assert.equal(Q.raidFee(other), 22500);
+  assert.equal(Q.raidStart(), true); assert.equal(S.raids.run.mod, week, 'the week’s own by default'); clear(50); assert.equal(Q.raidBells().length, 2); Q.stopAct(true);
+  Q.forecasting = true; const c = S.coins; assert.equal(Q.raidStart(), false); assert.equal(S.coins, c); Q.forecasting = false;
+  S.raids.bells.nonsense = 1; Q.raidState(); assert.ok(!('nonsense' in S.raids.bells)); }
+
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const errors = [];
   try {
@@ -34,13 +53,16 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
 
     /* 2 */
     const pg = await p.evaluate(() => { DQ.go('bellraids'); DQ.ui.render(true); const v = document.querySelector('#view'), go = v.querySelector('[data-do="raidstart"]');
-      return { cols: v.querySelectorAll('.br-page>.br-col').length, rook: !!v.querySelector('.br-rook img'), mod: (v.querySelector('.br-mod') || {}).textContent || '', go: go && { role: go.dataset.uiRole, dis: go.disabled, coins: (go.querySelector('[data-coins]') || {}).dataset?.coins, text: go.textContent },
+      return { cols: v.querySelectorAll('.br-page>.br-col').length, rook: !!v.querySelector('.br-rook img'), mod: (v.querySelector('.br-twist.selected small') || {}).textContent || '', go: go && { role: go.dataset.uiRole, dis: go.disabled, coins: (go.querySelector('[data-coins]') || {}).dataset?.coins, text: go.textContent },
         floors: v.querySelectorAll('.br-floor').length, sel: (v.querySelector('.br-floor.selected .br-fno') || {}).textContent, exh: v.querySelectorAll('.br-exh').length }; });
-    assert.equal(pg.cols, 3, 'three columns'); assert.ok(pg.rook, 'Rook’s face'); assert.ok(/Changes on Monday/.test(pg.mod), 'this week’s twist');
+    assert.equal(pg.cols, 3, 'three columns'); assert.ok(pg.rook, 'Rook’s face'); assert.ok(pg.mod === 'This week', 'this week’s twist picked');
     assert.ok(pg.go && pg.go.role === 'commit' && !pg.go.dis && pg.go.coins === '25000', 'Start is the gold commit with its price: ' + JSON.stringify(pg.go));
     assert.equal(pg.floors, 10); assert.equal(pg.sel, '1', 'floor 1 picked first'); assert.equal(pg.exh, 20, 'twenty exhibits');
     const pick = await p.evaluate(() => { const before = DQ.S.coins; document.querySelector('.br-floor[data-a="5"]').click(); return { sel: document.querySelector('.br-floor.selected .br-fno').textContent, coins: DQ.S.coins === before, act: !DQ.act }; });
     assert.deepEqual(pick, { sel: '5', coins: true, act: true }, 'picking a floor only selects');
+    const tw = await p.evaluate(() => { const c0 = DQ.S.coins, rows = [...document.querySelectorAll('.br-twist')], week = DQ.raidMod().id, other = rows.find(r => r.dataset.a !== week), id = other.dataset.a; const first = document.querySelector('.br-twist.selected').dataset.a === week; other.click();
+      const out = { n: rows.length, first, sel: document.querySelector('.br-twist.selected').dataset.a === id, price: document.querySelector('[data-do="raidstart"] [data-coins]').dataset.coins, free: DQ.S.coins === c0 && !DQ.S.raids.run }; document.querySelector(`.br-twist[data-a="${week}"]`).click(); return out; });
+    assert.deepEqual(tw, { n: 4, first: true, sel: true, price: '35000', free: true }, 'the week’s twist is picked first; another only changes the price');
     const poor = await p.evaluate(() => { const c = DQ.S.coins; DQ.S.coins = 100; DQ.ui.render(true); const go = document.querySelector('[data-do="raidstart"]'); const r = go.disabled; DQ.S.coins = c; DQ.ui.render(true); return r; });
     assert.ok(poor, 'Start is flat without 25,000 coins');
 

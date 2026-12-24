@@ -5,13 +5,15 @@
    every 50th. Health and food carry from floor to floor because a run is one fight that never resets (the engine's
    next encounter); a defeat, a Retreat or anything else that ends the fight ends the run. A run costs 25,000 coins,
    paid and saved together. The best floor and this week's best are kept; one twist a week (by the calendar, nothing
-   saved) changes the crews. The only prize is the Bell Room, a museum wing of twenty exhibits, each found the first
+   saved) changes the crews: that one is free to take, any other costs 10,000 more (owner, 22 Dec 2026, "Pay to change it").
+   Floor 50 under each twist hangs its own small bell in the hearth room ("A bell for each twist"), and the first halves
+   the entry from then on. The only prize is the Bell Room, a museum wing of twenty exhibits, each found the first
    time its floor is cleared; the finished wing gives 2% less damage taken. Never in a forecast or simulation. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
 const esc = s => (Q.esc ? Q.esc(s) : String(s)), ico = n => (Q.ico ? Q.ico(n) : ''), fmt = n => (Q.fmt ? Q.fmt(n) : String(n));
 D.RAIDS = {
-  fee: 25000, capEvery: 10, laughEvery: 50, minBase: 97,
+  fee: 25000, twistFee: 10000, bellFloor: 50, capEvery: 10, laughEvery: 50, minBase: 97,
   /* one crew per town, built on that town's raiding kind */
   crews: [['willowbrook', 'goblin_raider'], ['mossbarrow', 'grave_robber'], ['saltmere', 'pirate'], ['ironpeak', 'raider'], ['gloomfen', 'skeleton'], ['emberfall', 'ash_cultist'], ['skyreach', 'sky_pirate'], ['hollow', 'voidknight']],
   captain: 'pirate_bosun', laugh: 'emberlord',
@@ -20,10 +22,10 @@ D.RAIDS = {
   statsOf: 'voidknight',
   /* the week's twist: what the crews are like this week, picked by the calendar week (Monday to Sunday) */
   mods: [
-    { id: 'heavy', name: 'Heavy hands', text: 'Crews hit 20% harder but have 15% less health.', att: 1.2, hp: .85 },
-    { id: 'hides', name: 'Thick hides', text: 'Crews have 25% more health but hit 10% softer.', hp: 1.25, att: .9 },
-    { id: 'shields', name: 'Shield wall', text: 'Crews guard 25% better but have 15% less health.', def: 1.25, hp: .85 },
-    { id: 'payday', name: 'Payday', text: 'Crews carry twice the coins and hit 10% harder.', coins: 2, att: 1.1 },
+    { id: 'heavy', name: 'Heavy hands', text: 'Crews hit 20% harder but have 15% less health.', att: 1.2, hp: .85, bell: 'The iron bell' },
+    { id: 'hides', name: 'Thick hides', text: 'Crews have 25% more health but hit 10% softer.', hp: 1.25, att: .9, bell: 'The cow bell' },
+    { id: 'shields', name: 'Shield wall', text: 'Crews guard 25% better but have 15% less health.', def: 1.25, hp: .85, bell: 'The riveted bell' },
+    { id: 'payday', name: 'Payday', text: 'Crews carry twice the coins and hit 10% harder.', coins: 2, att: 1.1, bell: 'The penny bell' },
   ],
 };
 const R = D.RAIDS;
@@ -83,9 +85,11 @@ R.foeAt = f => (f % R.laughEvery === 0 ? LAUGH : f % R.capEvery === 0 ? CAP : R.
 /* ---------- the week ---------- */
 const weekNo = (t = Date.now()) => Math.floor((Math.floor(t / 864e5) + 3) / 7); /* weeks start on Monday */
 Q.raidMod = (t = Date.now()) => R.mods[((weekNo(t) % R.mods.length) + R.mods.length) % R.mods.length];
-/* ---------- the save: S.raids = { best, wk: { w, best }, run: { floor, base, mod } | null, got: { id: time } } ---------- */
+/* ---------- the save: S.raids = { best, wk: { w, best }, run: { floor, base, mod } | null, got: { id: time },
+   bells: { twist: time } } ---------- */
 const st = () => { const s = S(); let r = s.raids; if (!r || typeof r !== 'object' || Array.isArray(r)) r = s.raids = {};
   r.best = Math.max(0, Math.floor(+r.best || 0)); if (!r.got || typeof r.got !== 'object' || Array.isArray(r.got)) r.got = {};
+  if (!r.bells || typeof r.bells !== 'object' || Array.isArray(r.bells)) r.bells = {}; for (const k of Object.keys(r.bells)) if (!R.mods.some(m => m.id === k)) delete r.bells[k];
   for (const k of Object.keys(r.got)) if (!R.exhibits.some(e => e.id === k)) delete r.got[k];
   if (!r.wk || typeof r.wk !== 'object' || r.wk.w !== weekNo()) r.wk = { w: weekNo(), best: 0 };
   if (r.run && !(r.run && Number.isFinite(+r.run.floor) && r.run.floor >= 1 && Number.isFinite(+r.run.base))) r.run = null;
@@ -106,11 +110,15 @@ const restat = (f, run) => { const id = R.foeAt(f), m = D.MON[id], b = D.MON[R.s
   return m; };
 Q.raidFoe = f => { const r = st().run || { base: Math.max(R.minBase, Q.combatLvl()), mod: Q.raidMod().id }; return restat(f, r); };
 /* ---------- starting and ending a run ---------- */
-Q.raidStart = () => { if (!Q.raidsOpen() || Q.forecasting || (Q.sim && Q.sim.on)) return false; const r = st();
-  if (Q.raidRunning()) return false;
-  if (S().coins < R.fee) { Q.toast && Q.toast(`A run costs ${fmt(R.fee)} coins.`, true); return false; }
+/* what a run costs: half once floor 50 has been cleared, and more for any twist but the week's own */
+Q.raidFee = (mod = Q.raidMod().id) => { const best = +((S() && S().raids) || {}).best || 0; return (best >= R.bellFloor ? R.fee / 2 : R.fee) + (mod === Q.raidMod().id ? 0 : R.twistFee); };
+/* the small bells hung at home, one a twist (js/remember.js) */
+Q.raidBells = () => { const b = ((S() && S().raids) || {}).bells || {}; return R.mods.filter(m => b[m.id]).map(m => ({ id: m.id, name: m.bell })); };
+Q.raidStart = (twist = Q.raidMod().id) => { if (!Q.raidsOpen() || Q.forecasting || (Q.sim && Q.sim.on)) return false; const r = st();
+  if (Q.raidRunning() || !R.mods.some(m => m.id === twist)) return false; const fee = Q.raidFee(twist);
+  if (S().coins < fee) { Q.toast && Q.toast(`A run costs ${fmt(fee)} coins.`, true); return false; }
   const snap = { coins: S().coins, run: r.run, act: S().act };
-  S().coins -= R.fee; r.run = { floor: 1, base: Math.max(R.minBase, Q.combatLvl()), mod: Q.raidMod().id, started: Date.now() }; restat(1, r.run);
+  S().coins -= fee; r.run = { floor: 1, base: Math.max(R.minBase, Q.combatLvl()), mod: twist, started: Date.now() }; restat(1, r.run);
   starting = true; const ok = Q.startAct('fight', R.foeAt(1)); starting = false;
   if (!ok) { S().coins = snap.coins; r.run = snap.run; return false; }
   if (Q.save && Q.save() === false) { if (Q.stopAct) Q.stopAct(true); S().coins = snap.coins; r.run = snap.run; Q.toast && Q.toast('Could not save. Nothing was spent.', true); return false; }
@@ -126,6 +134,9 @@ Q.on && Q.on('act', () => { if (starting || !saved()) return; const r = st(); if
 (Q.killHooks = Q.killHooks || []).push(m => { if (!m || !m.raid || Q.forecasting || (Q.sim && Q.sim.on) || !saved()) return; const r = st(); if (!r.run) return;
   const f = r.run.floor; r.best = Math.max(r.best, f); r.wk.best = Math.max(r.wk.best || 0, f);
   const ex = R.byFloor[f]; if (ex && !r.got[ex.id]) { r.got[ex.id] = Date.now(); Q.notify && Q.notify({ kind: 'info', key: 'raids:exhibit', icon: 'museum', title: `Bell Room: ${ex.name}`, text: `Found on floor ${f}. It is on show in the Museum.` }); Q.museumScan && Q.museumScan(); }
+  /* a bell for each twist, the first time floor 50 falls under it */
+  const mod = f === R.bellFloor && R.mods.find(x => x.id === r.run.mod); if (mod && !r.bells[mod.id]) { const first = !Object.keys(r.bells).length; r.bells[mod.id] = Date.now();
+    Q.notify && Q.notify({ kind: 'info', key: 'raids:bell', icon: 'trophy', title: `${mod.bell} is yours`, text: `Floor ${f} cleared under ${mod.name}. It’s hanging at home, over the notice board.${first ? ` Runs are ${fmt(R.fee / 2)} coins from now on.` : ''}` }); }
   r.run.floor = f + 1; });
 /* the next floor walks in: the engine keeps the hero's health and the fight's food, and rests between fighters */
 { const next0 = Q.nextEncounter; Q.nextEncounter = m => { if (m && m.raid) { if (Q.forecasting || (Q.sim && Q.sim.on)) return null; const r = st(); if (!r.run) return null; return restat(r.run.floor, r.run); } return next0(m); }; }
@@ -138,17 +149,18 @@ Q.on && Q.on('act', () => { if (starting || !saved()) return; const r = st(); if
 const A = Q.pixelArt, hand = () => (A && A.HANDMADE) || {};
 Q.raidExhibitUrl = (id, k = 1) => { const H = hand(), f = H.EXHIBITS && H.EXHIBITS[id]; if (!f || !A.url) return ''; const make = () => H.sprOf(f(), 32, 32);
   return k > 1 && A.fineUrl ? A.fineUrl('item:bellex_' + id, k, make) : A.url('item:bellex_' + id, make); };
+Q.raidBellUrl = id => { const H = hand(), f = H.BELLS && H.BELLS[id]; return f && A.url ? A.url('icon:raidbell_' + id, () => H.sprOf(f())) : ''; };
 const stairHtml = () => { const H = hand(); if (!H.STAIR || !A.url) return ''; return `<img class="br-stair px" src="${A.url('place:vaultstair', () => H.sprOf(H.STAIR()))}" width="64" height="740" alt="">`; };
 /* ---------- the museum's Bell Room ---------- */
 if (Array.isArray(D.WINGS) && !D.WINGS.some(w => w.id === 'bellroom'))
   D.WINGS.push({ id: 'bellroom', name: 'The Bell Room', bonus: { dr: .02 }, gives: 'Damage taken −2%',
     entries: () => R.exhibits.map(e => ({ key: 'bell:' + e.id, name: e.name, text: e.text, art: k => Q.raidExhibitUrl(e.id, k), floor: e.floor, have: () => !!(S().raids && S().raids.got && S().raids.got[e.id]) })) });
 /* ---------- the page: Rook and the run on the left, the vault stair, then the picked floor ---------- */
-UI.raidPick = null;
+UI.raidPick = null; UI.raidTwist = null;   /* the twist picked for the next run; null is the week's own */
 const crewLabel = f => { const id = R.foeAt(f); return id === LAUGH ? 'The captain who laughed' : id === CAP ? 'Crew captain' : `${SHORT(D.MON[id].town)} crew`; };
 UI.V.bellraids = () => {
   if (!Q.raidsOpen()) return `<section class="panel br-col"><h2 class="ribbon">Bell Raids</h2><p>Opens once the Hollow King is beaten.</p></section>`;
-  const r = st(), run = r.run, live = Q.raidRunning(), mod = run ? (R.mods.find(x => x.id === run.mod) || Q.raidMod()) : Q.raidMod(), at = live ? run.floor : r.best + 1;
+  const r = st(), run = r.run, live = Q.raidRunning(), week = Q.raidMod(), mod = R.mods.find(x => x.id === (run ? run.mod : UI.raidTwist)) || week, fee = Q.raidFee(mod.id), at = live ? run.floor : r.best + 1;
   const lo = Math.max(1, at - 5), floors = []; for (let f = lo; f < lo + 10; f++) floors.push(f);
   let pick = UI.raidPick; if (!pick || pick < lo || pick >= lo + 10) pick = at; UI.raidPick = pick;
   const base = run ? run.base : Math.max(R.minBase, Q.combatLvl()), lvl = f => Math.round(R.levelAt(base, f));
@@ -157,11 +169,11 @@ UI.V.bellraids = () => {
     const state = here ? '<span class="br-next">Fighting</span>' : done ? '<span class="br-tick" aria-label="Cleared">✓</span>' : f === r.best + 1 && !live ? '<span class="br-next">Next best</span>' : '';
     return `<button class="br-floor ${f === pick ? 'selected' : ''} ${done ? 'done' : ''} ${id !== R.crewId(R.crews[(f - 1) % 8][0]) ? 'cap' : ''}" data-do="raidpick" data-a="${f}" aria-pressed="${f === pick}"><span class="br-fno">${f}</span><span class="br-port">${Q.monSprite(m, 48)}</span><span class="br-fname"><b>${esc(crewLabel(f))}</b><small>Lv ${lvl(f)}</small></span><span class="br-end">${state}${ex ? `<span class="br-ex ${got ? 'got' : ''}" data-tip="text:${esc(got ? ex.name + ', in the Bell Room' : 'An exhibit for the Bell Room, the first time this floor is cleared')}"><img src="${Q.raidExhibitUrl(ex.id)}" alt="${got ? esc(ex.name) : ''}" width="32" height="32"></span>` : ''}</span></button>`; }).reverse().join('');
   const hpNow = Math.round(S().hp || 0), hpMax = Q.maxHp ? Q.maxHp() : hpNow, food = Q.foods ? Q.foods().reduce((n, id) => n + (Q.have(id) || 0), 0) : null;
-  const runCard = live ? `<div class="br-runlive"><div class="br-k">Run in progress</div><div class="br-big">Floor ${run.floor}</div><div class="br-bar" role="img" aria-label="Health ${hpNow} of ${hpMax}"><i style="width:${hpMax ? Math.max(0, Math.min(100, hpNow / hpMax * 100)) : 0}%"></i></div><div class="br-line">Health ${fmt(hpNow)} / ${fmt(hpMax)}${food != null ? `, ${fmt(food)} food left` : ''}</div><div class="br-line quiet">A defeat or Retreat ends the run.</div><button class="btn primary br-go" data-do="go" data-a="combat">Watch the fight</button><button class="btn br-stop" data-do="stop">Retreat and end the run</button></div>`
-    : `<div class="br-k">This week</div><div class="br-mod"><b>${esc(mod.name)}</b><span>${esc(mod.text)}</span><small>Changes on Monday</small></div>
+  const runCard = live ? `<div class="br-runlive"><div class="br-k">Run in progress, ${esc(mod.name)}</div><div class="br-big">Floor ${run.floor}</div><div class="br-bar" role="img" aria-label="Health ${hpNow} of ${hpMax}"><i style="width:${hpMax ? Math.max(0, Math.min(100, hpNow / hpMax * 100)) : 0}%"></i></div><div class="br-line">Health ${fmt(hpNow)} / ${fmt(hpMax)}${food != null ? `, ${fmt(food)} food left` : ''}</div><div class="br-line quiet">A defeat or Retreat ends the run.</div><button class="btn primary br-go" data-do="go" data-a="combat">Watch the fight</button><button class="btn br-stop" data-do="stop">Retreat and end the run</button></div>`
+    : `<div class="br-k">The crews</div><div class="br-twists">${R.mods.map(m => `<button class="br-twist ${m === mod ? 'selected' : ''}" data-do="raidtwist" data-a="${m.id}" aria-pressed="${m === mod}"><span class="br-bell ${r.bells[m.id] ? 'got' : ''}" data-tip="text:${esc(r.bells[m.id] ? `${m.bell}, hanging at home` : `Clear floor ${R.bellFloor} with these crews and their bell hangs at home`)}"><img src="${Q.raidBellUrl(m.id)}" alt="${r.bells[m.id] ? esc(m.bell) : ''}" width="20" height="30"></span><b>${esc(m.name)}</b><small ${m === week ? 'data-tip="text:Nothing extra to pay. It changes on Monday."' : ''}>${m === week ? 'This week' : `+${fmt(R.twistFee)} coins`}</small></button>`).join('')}</div><div class="br-line">${esc(mod.text)}</div>
        <div class="br-k">Your best</div><div class="br-big">${r.best ? 'Floor ' + r.best : 'No floors yet'}</div>${r.wk.best ? `<div class="br-line quiet">This week: floor ${r.wk.best}</div>` : ''}
-       <button class="btn primary br-go" data-do="raidstart" ${S().coins < R.fee ? 'disabled' : ''}>Start a run for ${UI.money ? UI.money(R.fee) : fmt(R.fee)}</button>
-       <div class="br-line quiet">${S().coins < R.fee ? `Needs ${fmt(R.fee - S().coins)} more coins. ` : ''}Health and food carry from floor to floor. A defeat or Retreat ends the run.</div>`;
+       <button class="btn primary br-go" data-do="raidstart" ${S().coins < fee ? 'disabled' : ''}>Start a run for ${UI.money ? UI.money(fee) : fmt(fee)}</button>
+       <div class="br-line quiet">${S().coins < fee ? `Needs ${fmt(fee - S().coins)} more coins. ` : ''}Health and food carry from floor to floor. A defeat or Retreat ends the run.</div>`;
   const pm = D.MON[R.foeAt(pick)], pid = pm.id, pex = R.byFloor[pick], cap = pid === CAP || pid === LAUGH, got = R.exhibits.filter(e => r.got[e.id]).length;
   const nextEx = R.exhibits.find(e => !r.got[e.id]);
   const detail = `<h3>Floor ${pick}: ${esc(crewLabel(pick))}</h3><div class="br-plate">${Q.monSprite(pm, 192)}</div>
@@ -173,7 +185,8 @@ UI.V.bellraids = () => {
   <section class="panel br-col br-detail">${detail}</section></div>`;
 };
 UI.DO.raidpick = f => { UI.raidPick = Math.max(1, Math.floor(+f || 1)); UI.render(false); };
-UI.DO.raidstart = () => { if (Q.raidStart()) { UI.taskChoice = UI.taskChoice || {}; Q.go('combat'); } else UI.render(false); };
+UI.DO.raidtwist = id => { UI.raidTwist = R.mods.some(m => m.id === id) && id !== Q.raidMod().id ? id : null; UI.render(false); };
+UI.DO.raidstart = () => { if (Q.raidStart(UI.raidTwist || undefined)) { UI.taskChoice = UI.taskChoice || {}; Q.go('combat'); } else UI.render(false); };
 Q.on && Q.on('raids', () => { if (UI.view === 'bellraids') UI.render(false); });
 /* the art: crews and captains wear their kind's drawings (the stage, cards and guide), set once every script has drawn */
 const alias = () => { if (!A) return; for (const id of ALL()) { const b = D.MON[id] && D.MON[id].base; if (!b) continue;

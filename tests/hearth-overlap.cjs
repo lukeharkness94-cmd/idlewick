@@ -2,7 +2,7 @@
    world remembers": "give every placed thing its own spot in one layout table, and unit-test that no two overlap").
    js/hearth.js (the room, its furniture, keepsakes and hotspots), js/remember_rules.js (the one layout table: the room's
    fixed pieces and the new keepsakes' slots), js/remember.js (the tool rack, the finished guide pages, the done goals'
-   slips, the boots). Needs the preview server.
+   slips, the boots, the vault bells). Needs the preview server.
    Fixtures, at 1920 x 1080 and 1440 x 900 (the desktop and laptop classes):
      fresh: a new hero (only the boots by the bookshelf);
      maximal: every town reached and every boss beaten (eight trophies), every named weapon, the best tool of every
@@ -39,6 +39,7 @@ const fixtureMax = big => { const D = DQ.data, S = DQ.S;
   for (const r of Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && !r.secret).slice(0, 3)) S.mast['recipe:' + r.id] = 1600;
   if (!(S.letters && S.letters.list && S.letters.list.length)) { DQ.S.q.first_steps={s:'active',p:[0,0]}; DQ.applyOpeningRoute(); for (let i = 0; i < 3; i++) DQ.letterWrite({ force: true }); }
   for (const id of DQ.mainQuestChain().slice(0, 6)) S.q[id] = Object.assign(S.q[id] || {}, { s: 'done', p: (S.q[id] && S.q[id].p) || [] });
+  S.raids = { best: 50, bells: Object.fromEntries(D.RAIDS.mods.map(m => [m.id, 1])) };
   DQ.fxDirty && DQ.fxDirty(); };
 
 const measure = p => p.evaluate(() => { const H = document.querySelector('.home-scene .hearth'), R = DQ.REMEMBER, HR = DQ.HEARTH_ROOM;
@@ -96,7 +97,7 @@ const check = (m, tag) => {
       check(fresh, `${w}x${h} fresh`);
       for (const big of [false, true]) {
         await p.evaluate(fixtureMax, big); await home(); const m = await measure(p);
-        for (const row of ['trophy', 'rack', 'shelf', 'bed', 'tools', 'pages', 'slips', 'boots']) assert.ok(m.keep.some(e => e.row === row), `${w}x${h}: the maximal room has its ${row}`);
+        for (const row of ['trophy', 'rack', 'shelf', 'bed', 'tools', 'pages', 'slips', 'boots', 'bells']) assert.ok(m.keep.some(e => e.row === row), `${w}x${h}: the maximal room has its ${row}`);
         assert.ok(m.spots.some(s => s.key === 'letter'), 'letters on the desk');
         check(m, `${w}x${h} maximal (${big ? 'biggest' : 'smallest'} companion, ${m.pet.key}, ${m.scale}x)`);
       }

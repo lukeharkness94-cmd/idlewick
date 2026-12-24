@@ -3727,7 +3727,7 @@ html.calm .tc-alive{animation:none;will-change:auto}
 .guild-list{display:flex;flex-direction:column;gap:7px;min-height:0;margin:0}
 .guild-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;flex:none;cursor:pointer}
 .guild-row.on{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 10%,var(--panel2))}.guild-row>span{display:flex;flex-direction:column;gap:4px}.guild-row b{font:var(--fw-strong) var(--fs-read) var(--f-body)}.guild-row small{font:var(--fw-regular) var(--fs-meta) var(--f-body);color:var(--mute)}
-.guild-detail{display:flex;flex-direction:column;gap:16px;margin:0;min-height:0}.guild-detail>h2{font-size:var(--fs-h1);margin:0}.guild-detail .journal-giver img{width:96px!important;height:96px!important}
+.guild-about{margin:0;font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-body);color:var(--mute)}.guild-detail{display:flex;flex-direction:column;gap:16px;margin:0;min-height:0}.guild-detail>h2{font-size:var(--fs-h1);margin:0}.guild-detail .journal-giver img{width:96px!important;height:96px!important}
 .guild-reading{display:flex;flex-direction:column;gap:16px;min-height:0;flex:1}.guild-how{font:var(--fw-regular) var(--fs-read)/var(--lh-body) var(--f-body);color:var(--mute);margin:0}
 .guild-gate{padding:12px;background:var(--panel2);font:var(--fw-regular) var(--fs-read) var(--f-body);margin:0}.guild-gate p{margin:4px 0}
 .guild-objectives{border-top:1px solid var(--line);padding-top:14px}.guild-objectives h3{font-size:var(--fs-h3);margin:6px 0 10px}.guild-objectives>.sm{margin:12px 0 0;font-size:var(--fs-meta)}.guild-objectives .obj{font-size:var(--fs-read)}
@@ -8377,9 +8377,15 @@ html.mid-h #view .combat-x .cw-window .cw-mons{row-gap:4px}
 #view>.br-page .br-big{font-family:var(--f-ui);font-size:var(--fs-h1);line-height:var(--lh-tight);color:var(--ink)}
 #view>.br-page .br-line{font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink);margin:0}
 #view>.br-page .br-line.quiet{color:var(--ink2,#4a5560)}
-#view>.br-page .br-mod{background:var(--card);border-radius:10px;padding:10px 12px;box-shadow:0 3px 0 var(--card-edge),var(--card-soft,none);display:flex;flex-direction:column;gap:2px;font-size:var(--fs-body);line-height:var(--lh-body)}
-#view>.br-page .br-mod b{font-size:var(--fs-label);font-weight:var(--fw-strong)}
-#view>.br-page .br-mod small{color:var(--ink2,#4a5560);font-size:var(--fs-meta)}
+/* the crews' twist: this week's is free, another costs more; a bell stays a shadow until floor 50 is cleared under it */
+#view>.br-page .br-twists{display:flex;flex-direction:column;gap:8px}
+#view>.br-page .br-twist{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;padding:6px 12px;border:0;border-radius:10px;background:var(--card);box-shadow:0 3px 0 var(--card-edge),var(--card-soft,none);text-align:left;font:inherit;color:var(--ink)}
+#view>.br-page .br-twist.selected{background:var(--nav-on)}
+#view>.br-page .br-twist b{font-size:var(--fs-label);font-weight:var(--fw-strong);line-height:var(--lh-snug)}
+#view>.br-page .br-twist small{font-size:var(--fs-meta);color:var(--ink2,#4a5560);white-space:nowrap}
+#view>.br-page .br-bell{width:20px;height:30px}
+#view>.br-page .br-bell img{display:block;width:20px;height:30px;max-width:none;image-rendering:pixelated;filter:brightness(0) opacity(.35)}
+#view>.br-page .br-bell.got img{filter:none}
 #view>.br-page .br-rook{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start}
 #view>.br-page .br-rook img{width:64px;height:64px;image-rendering:pixelated;border-radius:8px;background:#3e5a73}
 #view>.br-page .br-rook p{margin:0;font-size:var(--fs-body);line-height:var(--lh-body);font-style:italic}

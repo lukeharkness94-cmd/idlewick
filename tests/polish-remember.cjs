@@ -27,12 +27,12 @@ const { harness } = require('./engine-harness.cjs');
   assert.ok(T.swap.delay > 0 && T.swap.delay < .5 && T.swap.glint >= .5 && T.swap.glint <= 1.5, 'the glint is under a second and a half');
   assert.ok(T.ui >= .2 && T.ui <= .3, 'interface motion about a quarter second');
   /* the layout: every new slot inside the room, on no fixed piece, the hero, the rug or another slot */
-  const all = R.boxes(), mine = all.filter(b => /^(tools|pages|slips|boots):/.test(b.key));
+  const all = R.boxes(), mine = all.filter(b => /^(tools|pages|slips|boots|bells):/.test(b.key));
   assert.ok(mine.length >= 12, 'the new slots are in the table');
   for (const b of mine) assert.ok(R.inside(b, R.ROOM), b.key + ' inside the room');
   for (const b of mine) for (const o of all) { if (o === b || (b.key === 'tools:rail' && /^tools:\d/.test(o.key)) || (o.key === 'tools:rail' && /^tools:\d/.test(b.key))) continue;
     if (b.on && b.on === o.key) { assert.ok(R.inside(b, o), `${b.key} sits on its ${o.key}`); continue; }
-    if (/^(tools|pages|slips|boots):/.test(o.key) || o.key in R.FIXED) assert.ok(!R.hit(b, o), `${b.key} covers ${o.key}`); }
+    if (/^(tools|pages|slips|boots|bells):/.test(o.key) || o.key in R.FIXED) assert.ok(!R.hit(b, o), `${b.key} covers ${o.key}`); }
   /* the tools hang under the rail, not on it */
   for (const [x, y] of R.SLOTS.tools.slots) assert.ok(y >= R.SLOTS.tools.rail.y + R.SLOTS.tools.rail.h && x >= R.SLOTS.tools.rail.x && x + 16 <= R.SLOTS.tools.rail.x + R.SLOTS.tools.rail.w, 'a tool hangs under the rail');
   eq(R.overlaps([{ key: 'a', x: 0, y: 0, w: 4, h: 4 }, { key: 'b', x: 3, y: 3, w: 4, h: 4 }, { key: 'c', x: 1, y: 1, w: 3, h: 3, on: 'a' }, { key: 'd', x: 4, y: 0, w: 2, h: 2 }]), [['a', 'b'], ['b', 'c']], 'overlaps: touching is fine, a piece on its host is fine');
@@ -65,6 +65,10 @@ const { harness } = require('./engine-harness.cjs');
   const P = R.plan({ tools: [{ fam: 'pick', id: 'tool_pick_1', name: 'Bronze pickaxe' }], pages: [{ topic: 'recipe:cooking', key: 'cook_shrimp', name: 'Shrimp', kind: 'recipe' }], slips: [{ id: 'first_steps', name: 'First Steps' }], reached: 3, total: 8 });
   eq(P.map(e => e.key), ['tool:pick', 'page:recipe:cooking|cook_shrimp', 'slip:first_steps', 'boots:1']);
   eq(P[0].act, ['go', 'tools']); eq(P[1].act, ['rememberguide', 'recipe:cooking|cook_shrimp']); assert.equal(P[1].sketch, 'pot'); assert.ok(P[2].noSpot && !P[2].act, 'a slip has no hotspot of its own');
+  /* the bells from the King's vaults: one a twist, each in its own place on one rail, one way in; none, no rail */
+  const PB = R.plan({ bells: [{ id: 'hides', name: 'The cow bell' }, { id: 'payday', name: 'The penny bell' }] }).filter(e => e.row === 'bells');
+  eq(PB.map(e => e.bells), [['hides', 'payday']]); eq(PB[0].act, ['go', 'bellraids']); assert.match(PB[0].label, /the cow bell, the penny bell/); assert.ok(!P.some(e => e.row === 'bells'), 'no bells, no rail');
+  { const at = Object.values(R.SLOTS.bells.at); assert.equal(at.length, 4); for (let i = 0; i < 4; i++) assert.ok(at[i] >= 0 && at[i] + 10 <= R.SLOTS.bells.w && (!i || at[i] - at[i - 1] >= 10), 'four bells side by side'); }
   eq(P[3].act, ['go', 'map']); assert.match(P[3].label, /scuffed, 3 towns of 8/); assert.match(P[1].label, /Field guide: Shrimp/);
   eq([R.gate({ sim: true }), R.gate({ forecasting: true }), R.gate({ calm: true }), R.gate({})], ['off', 'off', 'still', 'live']);
   /* purity: their own randomness (none), nothing written to the save */
