@@ -40,6 +40,11 @@ function heroes(Q) {
     s.houses = { willowbrook: { at: 0, last: 0, up: 1, use: 'guest', lodger: 'mabel' }, mossbarrow: { at: 0, last: 0, use: 'work', work: { sk: 'cooking', lists: { cooking: [{ kind: 'recipe', id: Object.values(D.RECIPES).find(r => r.skill === 'cooking' && r.out.shrimp).id, rule: 'time:60' }] } } }, saltmere: { at: 0, last: 0, up: 3, trophy: 'trophy:' + D.TOWNS[0].boss } };
     s.townImp = { willowbrook: D.TOWN_IMPROVE.kinds.slice(), saltmere: D.TOWN_IMPROVE.kinds.slice(0, 2) }; s.townSpec = { willowbrook: { id: 'festival', at: 0 }, saltmere: { id: 'market', at: 0 }, hollow: { id: 'craft', at: 0 } };
     s.suppers = { told: { mabel: 3, orrin: 1 }, last: 0 }; s.house.owned = true; s.decor = { owned: { globe: true, keep_mabel: true }, rooms: { parlour: [null, 'keep_mabel', null, null, null, null], 'house:saltmere': ['globe', null] } }; });
+  /* Exploration before step 7: an old ruin finished, one begun, walks taken, a region of their own; and after it: places found, a ruin in use, a long walk begun */
+  make('combat 60, old ruins', 60, 6, s => { route(s, 'timber'); s.coins = 90000; s.unlocked.exploration = true; s.inv = { bread: 30, chart_willowbrook: 1, chart_mossbarrow: 1 }; s.ruins = { willowbrook: { stage: 2, tracked: false }, mossbarrow: { stage: 1, tracked: true } };
+    s.mast = { 'recipe:observe_willowbrook': 14, 'recipe:observe_mossbarrow': 5 }; s.depth = { ...(s.depth || {}), own: { exploration: 'survey:saltmere' }, method: { exploration: 'digs' } }; });
+  make('late, a map filled in', 99, 8, s => { route(s, 'kitchen'); s.coins = 700000; s.unlocked.exploration = true; for (const t of D.TOWNS) s.inv['chart_' + t.id] = 1; s.decor = { owned: { keep_whale_tooth: true }, rooms: {} };
+    s.chart = { t: { willowbrook: { look: null, way: 8, goods: 12, ruin: 15, carry: true, use: 'garden', at: 0 }, saltmere: { look: 'ruin', way: 16, goods: 3, ruin: 9 } }, w: { walk_coast: 40, walk_pass: 11 } }; });
   return out;
 }
 module.exports = { heroes };

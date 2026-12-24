@@ -20,19 +20,19 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Where the game is (24 Dec 2026)
 
-- `main` is at 85ba03a (24 Dec, programme step 5). Everything after it is on `claude/confident-darwin-sbnqyu` and
+- `main` is at 7e28a71 (24 Dec, programme step 6). Everything after it is on `claude/confident-darwin-sbnqyu` and
   goes to GitHub only when the owner says so.
 - Every system in AGENTS.md §5 is built: 22 skills, eight towns with bosses, restoration and grand openings, quests in
   three tiers, the Notice board (daily errands, orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
   museum, world events, the ranch, the cottage, the barber, tailor and town houses with upgrades, town improvements, and
   the Steam desktop host (App ID not set; see `desktop/STEAM.md`; launch is shelved).
-- On the branch: programme steps 0 to 6 (docs/programme-2026-12-22.md), the clean-up of anything that reads as AI-made
+- Built so far: programme steps 0 to 7 (docs/programme-2026-12-22.md; step 7 is only on the branch), the clean-up of anything that reads as AI-made
   (writing, names, screens), and every picture in the game redrawn by hand in code (docs/hand-art.md).
 
 ## Open work, in order
 
-1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 6 are built and the layer audit (docs/layer-audit-2026-12-24.md) is
-   approved. Next is 7 (Exploration), then 8 to 13 in the approved order, one step at a time; each is reported and waits
+1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 7 are built and the layer audit (docs/layer-audit-2026-12-24.md) is
+   approved. Next is 8 (quests and orders), then 9 to 13 in the approved order, one step at a time; each is reported and waits
    for the owner. The kept methods' new numbers (audit, part 8c) wait for step 10, with the simulation shown first.
 2. **Keep the suite green** (see Known test problems).
 
@@ -111,6 +111,13 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 24 Dec (programme step 7: Exploration). A town's walks look for a quicker way, something else to carry and an old ruin, drawn on
+  its piece of the map and on the world map (`js/charts.js`, `js/chart_page.js`); eight ruins are rebuilt as a lookout, a garden or
+  a market stall that helps two towns (`js/ruins.js`); the coast path, the mountain pass and the high road at 70, 80 and 90, each
+  with a great landmark. Gone: the record and weather layers, the region of your own at 99, the Cartographer's walk and 14 small
+  perks. `DQ.SAVE_REV` is 4: walks already taken count towards the places, a finished old ruin is that town's quicker way, and a
+  region of your own is its ruin, rebuilt as a lookout. Also fixed: every page had 88 px of hidden scroll under it, left from the
+  old bottom bar.
 - 24 Dec (programme step 6: houses, towns, suppers). **Houses** (`js/house_use.js`): each town house is a strongroom (as it was), a
   guest room (half rent to the purse; somebody lodges, walks that town and writes with a parcel) or a workshop (half rent; a saved
   list of up to six jobs started in one click), with two decor spots and one place for a trophy. **Towns** (`js/town_spec.js`,

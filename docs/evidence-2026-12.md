@@ -142,7 +142,7 @@ count only bench time, so their real figure is higher.
 | **Scholarship** | 50 | 1,045 | **10,327** | 30 to the end |
 | **Enchanting** | from 25 by hand | 19 from there | 87 | start to 25, 25 to 52, 52 to 72 |
 | Thieving | 3 | 35 | 228 | none of 8 or more |
-| Exploration | 2 | 22 | 141 | 65 to the end |
+| Exploration | 2 | 22 | 141 (104 with every ruin's shortcut; 107 after step 7, 24 Dec, with every quicker way) | 65 to the end (closed by the long walks at 70, 80 and 90) |
 | Mining | 2 | 21 | 131 | 46 to 55 |
 | Herbalism | 2 | 21 | 96 | 35 to 52 |
 | Carpentry | 2 | 16 | 86 | 82 to the end, 38 to 52, 68 to 82 |

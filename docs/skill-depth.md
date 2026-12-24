@@ -141,8 +141,8 @@ until the one before it has been used once. `js/depth_stages.js`, `tests/depth-s
 
 Built since this list was first written:
 
-- Scholarship leads (`js/study_leads.js`); staged ruins, each walk opening a shortcut for that region's observations
-  (`js/ruins.js`); champions, one named elite per town (`js/champions.js`).
+- Scholarship leads (`js/study_leads.js`); Exploration's map, with three places to find round
+  every town, ruins put to a use and three long walks (`js/charts.js`, `js/ruins.js`); champions, one named elite per town (`js/champions.js`).
 - Enchanting's own effects: gear inscriptions, Homeward and Merchant's ward (`js/gear_inscriptions.js`).
 - Herbalism potions that grow with Herbalism level: a brew made above its unlock level is up to 10% stronger
   (`js/brew_strength.js`).
@@ -404,16 +404,16 @@ Reward checkpoints in unlock order: 10 Weather routes · 20 Cargo runs · 30 Car
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 1 | Trace the millrace | Skill decision | Chart Withy Green, then pack food and walk the old millrace. |
-| 1 | Uncover the towpath | Skill decision | A second walk finds a shortcut, and Withy Green’s walks stay quicker for good. |
-| 8 | Survey the drovers’ arch | Skill decision | Mossbarrow has a shortcut too, once it’s charted. Each town keeps its own. |
-| 20 | Finds in stages | Shared | Observations come fine (8%, one extra) or prize (1.5%, two extra and some XP). |
-| 40 | Map collection | Shared | Your fine and prize observations are kept per region. |
-| 60 | Scholars’ expeditions | Shared | Orders for what your surveys turn up, from people you know. |
-| 70 | Lost places | Shared | You stumble on a lost place: double finds for a few walks and a small gift. |
-| 99 | Your name on the map | Shared | Pick your region: there you find rare things twice as often and are 10% more likely to get double finds. |
+| 1 | Chart a town | Skill decision | Chart Withy Green, then go for walks there and bring things home. |
+| 1 | Say what you’re looking for | Skill decision | A quicker way, something else to carry or an old ruin. Find them all and they’re on the map for good. |
+| 10 | Rebuild a ruin | Shared | A ruin you’ve found can be a lookout, a garden or a market stall, and it helps the towns either side. |
+| 30 | Digs | Shared | Digs: double finds +5% and rare finds ×2, but 15% slower. |
+| 70 | The coast path | Shared | A long walk through Withy Green, Mossbarrow and Saltmere, with something from each and one great landmark. |
+| 80 | The mountain pass | Shared | Cold Edge, Mucklefen and Smeltham in one walk, and a landmark a hundred feet long. |
+| 90 | Walk the high road | Skill decision | Highstairs to the Hollow Crown along the tops, with the last great landmark at the end. |
+| 99 | Your name on the map | Shared | Your ruins do more: lookouts double rare finds, gardens grow twice as much and a stall’s walks double up 10% more often. |
 
-Reward checkpoints in unlock order: 10 Surveys by weather · 20 Finds in stages · 30 Digs · 40 Map collection · 50 Hidden paths · 60 Scholars’ expeditions · 70 Lost places · 80 Cartographer’s walk · 90 Legend sites · 99 Your name on the map.
+Reward checkpoints in unlock order: 10 Rebuild a ruin · 20 Finds in stages · 30 Digs · 45 Smeltham · 50 Hidden paths · 60 Scholars’ expeditions · 70 The coast path · 80 The mountain pass · 90 Buried by the road · 99 Your name on the map.
 
 ### Beastmastery
 

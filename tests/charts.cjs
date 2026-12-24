@@ -1,7 +1,7 @@
 /* Exploration's walks fill in a map (owner, 24 Dec 2026: "A map you fill in", "Help the towns beside it", "Three long
    walks"; js/chart_data.js, js/charts.js, js/ruins.js): three places round every town, found by walking with one of them in
    mind; ruins rebuilt once and changed for nothing; the coast path, the mountain pass and the high road. Older saves keep
-   what their walks earned. It replaces tests/staged-ruins.cjs (a ruin was only a shortcut before). Node only. */
+   what their walks earned. The rules, Node only; tests/staged-ruins.cjs checks the page in a browser. */
 const assert = require('node:assert/strict');
 const { compilePage, loadPage } = require('./page-harness.cjs'), { heroes } = require('./heroes-harness.cjs');
 const { ctx, loadErrors } = loadPage(compilePage()); assert.deepEqual(loadErrors, []);

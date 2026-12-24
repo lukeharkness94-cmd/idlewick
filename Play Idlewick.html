@@ -77652,7 +77652,7 @@ UI.V.settings = (...a) => {
 };
 matchMedia('(hover: hover) and (pointer: fine)').addEventListener?.('change', () => UI.applyCursor());
 
-const HOLD_MS = 600, SPENDS = new Set(['decide', 'forgego', 'commissionhead', 'buy', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buyplot', 'buypen', 'buyhouse', 'buildroom', 'grandopen', 'buysmithgear', 'decorbuy', 'buyanimal', 'buypet', 'barberbuy', 'tailorbuy', 'housebuy', 'houseup', 'townimp']);
+const HOLD_MS = 600, SPENDS = new Set(['decide', 'forgego', 'commissionhead', 'buy', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buyplot', 'buypen', 'buyhouse', 'buildroom', 'grandopen', 'buysmithgear', 'decorbuy', 'buyanimal', 'buypet', 'barberbuy', 'tailorbuy', 'housebuy', 'houseup', 'townimp', 'ruinset']);
 const SPEND_SEL = [...SPENDS].map(k => `button[data-do="${k}"]`).join(',');
 DQ.HOLD_MS = HOLD_MS;
 DQ.bigSpend = coins => coins > 0 && coins > .5 * (S().coins || 0);

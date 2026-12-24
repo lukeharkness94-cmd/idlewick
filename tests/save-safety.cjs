@@ -28,6 +28,8 @@ for (const { name, save } of SAMPLES) {
   assert.deepEqual(Object.keys(a.houses || {}).sort(), Object.keys(save.houses || {}).sort(), name + ': houses'); assert.equal((a.choices || {}).bl_ledger, (save.choices || {}).bl_ledger, name + ': the ledger choice');
   for (const id of Object.keys(save.research?.done || {})) assert.ok(a.research.done[id], `${name}: ${id} stays studied`); for (const k of ['attune', 'joinery']) if (save[k]) assert.deepEqual(a[k], save[k], `${name}: ${k}`); assert.equal(!!a.research?.notes, !!save.research?.notes, name + ': field notes');
   for (const id of Object.keys(save.decor?.owned || {})) assert.ok(a.decor.owned[id], `${name}: keeps ${id}`); if (save.decor?.rooms?.parlour) assert.deepEqual(a.decor.rooms.parlour, save.decor.rooms.parlour); if (save.research?.active?.length) assert.equal(a.research.active.length, save.research.active.length, name + ': a study in hand stays in hand');
+  /* Exploration's map (24 Dec 2026): what was found stays found, and an old finished ruin is that town's quicker way */
+  if (save.chart) for (const [t, z] of Object.entries(save.chart.t)) for (const k of ['way', 'goods', 'ruin', 'use']) assert.equal(a.chart.t[t][k], z[k], `${name}: ${t} ${k}`); for (const [t, z] of Object.entries(save.ruins || {})) if (z.stage >= 2) assert.equal(a.chart.t[t].way, Q.placeNeed(t, 'way'), `${name}: ${t}’s shortcut`);
 }
 /* a method that was cut leaves its hero on the ordinary one, not without one */
 { Q.S = Q.validateSave(copy(SAMPLES.find(h => h.name === 'combat 50, cut methods').save)); for (const sk of ['carpentry', 'research']) assert.equal(Q.depthMethod(sk).id, 'standard', sk); }

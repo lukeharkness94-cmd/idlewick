@@ -532,7 +532,7 @@ dated line to the history file.
   choices; Quests is a scrolling list beside the selected quest; Scholarship, Exploration, Shop, Map and Skill levels
   scroll only their long list. Only useful-but-not-actionable information may sit behind a click. Page tabs and "Back to …" (a pale outlined chip with the destination's icon, readable on the slate bar, with a pale focus ring; owner, 18 Dec 2026)
   share one `#pagebar` row (owner, 12 Dec 2026: "this doesn't need to be on two different levels. We
-  need to make this top menu area a lot cleaner"): on desktop a page's own tabs (Surveys / Atlas, a style's book and
+  need to make this top menu area a lot cleaner"): on desktop a page's own tabs (Walks / Atlas, a style's book and
   yard...) join it after the group tabs, a tab that repeats a group tab is dropped, and nothing is drawn behind the
   row; the current tab, the page you are on included, is the pale steel chip in dark ink (`hoistTabs`, js/shell.js; owner, 20 Dec 2026). Accepted quests are no longer pinned in this
   row: they live in the permanent quest row above it (`#quest-strip`, js/quest_tracker.js; owner, 16 Dec 2026). `tests/ui-fit.cjs` checks it at 1440 × 900.
@@ -1673,7 +1673,7 @@ dated line to the history file.
   spot, at the bonus any weak spot gives and never more, and are never resisted for it. It shows on the weapon in the hero's hand
   and on the foe card, stays through every handle and finish (`S.attune`, by the plain weapon's id), and is changed for five more.
   From 22 to 46 the bench enchants five things for the hearth, once each: looks only.
-- **Steady lines** (`D.STEADY`, js/skill_perks.js): Scholarship, Enchanting and Carpentry have no named small perks; the same
+- **Steady lines** (`D.STEADY`, js/skill_perks.js): Scholarship, Enchanting, Carpentry and Exploration have no named small perks; the same
   strength grows evenly with the level as one line. Each later step folds its own skills' the same way.
 - **Seven more legends** (owner, 4 Dec 2026: "Add seven, Muse's numbers"; `js/legends_seven.js`,
   `tests/legends-seven.cjs`): Scholarship, Beastmastery, Melee, Ranged, Magic and Athleticism each hide a legendary
@@ -1681,6 +1681,22 @@ dated line to the history file.
   capture try, a lap, a win with that kind of weapon; any win for the old fighter's) is a 1 in 2,000 chance, and the
   count shown on the skill's page guarantees it by 2,500. No method, weather or lead quest. Each is a `D.DEPTH_RARE`
   legend: its own art, found once, taken by the museum's Lucky finds wing. Never in a forecast.
+- **Exploration fills in a map** (owner, 24 Dec 2026: "A map you fill in", "Help the towns beside it", "Three long walks";
+  `js/chart_data.js` `D.CHART`, `js/charts.js`, `js/ruins.js`, `js/chart_page.js`, `css/chart.css`, drawings in
+  `js/hand_landmarks_1.js` and `_2.js`; `tests/charts.cjs`, `tests/staged-ruins.cjs`): the list has one row a town (its chart
+  first, then its walks) and three long walks. A town's walks look for one of three places, whichever is chosen (picking
+  starts nothing), and go on to the next by themselves: a quicker way (walks there take a quarter less time), something else to
+  carry (then either of the two goods comes home) and an old ruin. Each find pays five walks' XP and is drawn on that town's
+  piece of the map beside the scene and on the world map. **Ruins** are rebuilt once from Exploration 10 for planks, bars and
+  coins (big ones hold to confirm) and help two towns; the use is changed for nothing: a lookout (rare finds half as often
+  again), a garden (a few of its crop straight into the bank every hour, nothing to collect) or a market stall (walks take no
+  bread). **Long walks**: the coast path at 70, the mountain pass at 80 and the high road at 90 go through two or three towns,
+  bring home what each town's walks do, show the hero moving along them on both maps and hide one great landmark each, which
+  leaves a keepsake for the decor shelf. They pay an hour what the best town walk with its quicker way does, so 99 takes as long
+  as it did (107 hours against 104, `scripts/sim-skill-hours.cjs`). At 99 the hero's name is on the map and every ruin does
+  more. Methods stay (Standard, Digs at 30, Hidden paths at 50); weather and hours matter only to the legend; the small perks
+  are one steady line. Saved in `S.chart`; nothing in a forecast. A new town needs its three places, a crop, a cost, their
+  drawings and a spot for each on the map, clear of the towns and the names.
 - **Mastery guilds** (`js/mastery_guilds.js`, owner, 21 Dec 2026; docs/guilds-99.md, `tests/mastery-guilds.cjs`): 21 optional
   guilds, two quests each, invited at the skill's 99. Joining asks for the skill's best content, the specialist trial for
   one of its late systems used for real (prize catches, fish pots, the ancient tree and deep shaft, the last vault,
@@ -1743,4 +1759,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page). `ls tests` is the full list.

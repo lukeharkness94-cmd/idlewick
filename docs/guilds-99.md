@@ -30,7 +30,7 @@ when it is taken on. Every guild also has a line of its own (`ABOUT`), shown on 
 | Melee (Captain Hrod) | Defeat Shadow Court creatures with a melee weapon | Win the Duelling circuit's fifth rank; beat the Hollow King |
 | Ranged (Hunter Wynn) | Defeat Shadow Court creatures with a ranged weapon | Win the Shooting match's fifth rank; beat the Hollow King |
 | Hunting (Sergeant Orrin) | Hunt polar bears and gaur (real game, never fights) | Take prize trophies from the great beasts |
-| Exploration (Brother Aldous) | Observe the Hollow Crown | Prize finds on the Hollow survey; Scholars' expeditions |
+| Exploration (Brother Aldous) | Go for walks round the Hollow Crown | Remarkable finds on those walks; Scholars' expeditions |
 | Scholarship (Abbot Tull) | Field notes studies | Library orders filled |
 | Sailing (Harbourmaster Ilsa) | Return from World's Edge and the Sunken Crown | Prize hauls from World's Edge |
 | Beastmastery (Elder Peg) | Spring the trap on an eclipse roc and a celestial unicorn | Drills to a full bond; a second companion along |

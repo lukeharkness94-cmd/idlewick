@@ -30,11 +30,12 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
         const visible = D.NONCOMBAT_LADDERS[sk];
         if (visible && (visible.length!==8 || visible.filter(s=>s.bespoke).length!==3)) bad.push(sk+' visible milestones');
         const L = D.DEPTH_REWARDS[sk]; if (!L) { bad.push(sk + ' has no depth'); continue; }
-        if (L.map(s => s.lvl).join() !== '10,20,30,40,50,60,70,80,90,99') bad.push(sk + ' levels ' + L.map(s => s.lvl).join());
+        /* Exploration's fourth step is Smeltham's chart at 45: every step there is a place, a ruin or a long walk (owner, 24 Dec 2026) */
+        if (L.map(s => s.lvl).join() !== (sk === 'exploration' ? '10,20,30,45,50,60,70,80,90,99' : '10,20,30,40,50,60,70,80,90,99')) bad.push(sk + ' levels ' + L.map(s => s.lvl).join());
         for (const s of L) { kinds.add(s.kind); if (!D.DEPTH_KINDS.includes(s.kind)) bad.push(`${sk} ${s.lvl} kind ${s.kind}`); if (!s.name || !s.text) bad.push(`${sk} ${s.lvl} unnamed`);
           if (s.kind === 'have' && !((D.UNL[sk] || {})[s.lvl] || []).some(x => String(x).includes(s.arg.unl))) bad.push(`${sk} ${s.lvl}: ${s.arg.unl} is not unlocked at that level`);
           if (s.kind === 'method') for (const id of [].concat(s.arg)) { const m = (D.DEPTH_METHODS[sk] || []).find(x => x.id === id); if (!m || m.lvl !== s.lvl) bad.push(`${sk} ${s.lvl}: method ${id}`); }
-          if (s.kind === 'legend') { const c = D.DEPTH_CFG[sk].legend, m = c && (D.DEPTH_METHODS[sk] || []).find(x => x.id === c.method); if (!c || !m || m.lvl > s.lvl || !L.some(x => x.kind === 'cond' && x.lvl <= s.lvl)) bad.push(sk + ' legend needs its method and conditions first'); } } }
+          if (s.kind === 'legend') { const c = D.DEPTH_CFG[sk].legend, m = c && (D.DEPTH_METHODS[sk] || []).find(x => x.id === c.method); if (!c || !m || m.lvl > s.lvl || !(D.DEPTH_CFG[sk].condLegend || L.some(x => x.kind === 'cond' && x.lvl <= s.lvl))) bad.push(sk + ' legend needs its method and conditions first'); } } }
       /* a trade-off: something better and something worse than the standard way */
       for (const [sk, list] of Object.entries(D.DEPTH_METHODS)) for (const m of list) { const better = m.speed > 0 || m.dbl > 0 || m.xp > 1 || m.rare > 1, worse = m.speed < 0 || m.dbl < 0 || m.xp < 1 || m.rare < 1 || m.risk > 0; if (!better || !worse) bad.push(`${sk} ${m.id} is not a trade-off`); }
       return { bad, kinds: [...kinds].sort(), all: [...D.DEPTH_KINDS].sort() }; });
