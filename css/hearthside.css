@@ -8470,7 +8470,8 @@ html.short:root .house-use .ic{margin-top:0}
 :root .lodger-card small{font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:inherit}
 :root .work-cols{display:grid;grid-template-columns:minmax(380px,1fr) minmax(0,1.15fr);gap:16px;align-items:start;padding:4px 4px 10px}
 :root .work-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-:root .work-list ol{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+:root .work-list .work-go{margin:0 0 10px}
+:root .work-list ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 :root .work-job{display:grid;grid-template-columns:18px 32px minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:var(--card);color:var(--card-ink,#20262c)}
 :root .work-job>b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body);min-width:0}
 :root .work-job .wj-n{font-size:var(--fs-meta);text-align:right}
