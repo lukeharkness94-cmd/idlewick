@@ -80,6 +80,33 @@ Prices that stand out from their neighbours:
   at 65 bring voidstone.
 - **A town's takings** pay a coin every five minutes. That is twelve an hour at every stage of the game.
 
+### Late selling prices: three lower lists tried (24 Dec 2026, step 4; nothing in the game has changed)
+
+`PRICES=<list> node scripts/sim-late-economy.cjs rates`, then the same two players as above. The lists are in `scripts/price-plans.cjs`; prices only go
+down. The best hour each skill can earn at 99 with the best tools, every ingredient gathered first:
+
+| | Today | Outliers (10 prices) | Late gear (82) | All late goods (138) |
+| --- | ---: | ---: | ---: | ---: |
+| Enchanting | 14,735,050 | 13,954,383 | 2,081,594 | 1,174,569 |
+| Smithing | 4,575,235 | 3,392,464 | 628,158 | 452,311 |
+| Crafting | 2,409,023 | 2,409,023 | 1,336,037 | 890,029 |
+| Mining | 2,401,585 | 2,401,585 | 2,401,585 | 768,760 |
+| Thieving | 1,457,090 | 1,457,090 | 1,457,090 | 1,457,090 |
+| Woodcutting | 1,155,980 | 1,155,980 | 1,155,980 | 786,985 |
+| Coins held at the end, keen player | 74,279,366 | 77,727,311 | 73,140,630 | 70,041,450 |
+| Coins held at the end, check-in player | 72,056,246 | 67,368,040 | 65,704,861 | 60,861,656 |
+
+- **Lower prices don't stop coins piling up.** Whichever list is used, both players end with tens of millions, because there is only 21 million to spend and
+  nothing they want waits for coins after about hour 135. New things to spend on (steps 5 to 11) are what would change that.
+- **One job is far out of line.** Starmetal gear sells for 2.3 times its parts, voidsteel for the same, and the astral pieces under them for 6 to 13 times theirs, so an hour of it pays for
+  two thirds of everything in the game. Neither test player can show this: they never
+  learn Enchanting (or Herbalism, Sailing and Beastmastery), so their coins come from mining, fishing, fighting and early smithing.
+- "Outliers" lowers the daggers and Stonebread, and the next piece of starmetal takes their place, so it fixes nothing.
+- "Late gear" lowers 77 weapons, pieces of armour and jewellery made at level 60 and up, to half as much again as their materials plus a wage, and with them the four early daggers
+  and Stonebread (180 to 45). Nothing gathered or found changes.
+
+A selling price also sets what alchemy pays, what an order pays and what a market trader offers, so those fall with it for the same 82 items. Rarity frames would keep today's tiers.
+
 ### Left out
 
 Sailing, Beastmastery, the Bell Raids, guild quests and daily errands (three to six minutes of earnings a day) are not played, and
