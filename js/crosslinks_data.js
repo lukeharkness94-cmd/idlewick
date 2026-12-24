@@ -36,8 +36,8 @@ recipe('fit_precision_trap','crafting',35,{log_gloomwood:1,bar_steel:4,string:4}
 D.SURVEYS=D.TOWNS.map((t,i)=>{
  const id='chart_'+t.id,lvl=[1,8,15,25,35,45,55,65][i],material=['ore_quartz','log_ash','ore_silver','log_cedar','log_gloomwood','ore_obsidian','ore_skyglass','ore_voidstone'][i];
  item(id,t.name+' field chart','map',t.col||'#b6a579','tool');
- recipe('survey_'+t.id,'exploration',lvl,{bread:1,feather:2},{[id]:1},{once:true,t:30000,xp:100+i*40,town:t.id,tab:'Surveys',note:'Opens this town’s observations for good, and fieldwork can aim for its materials.'});
- recipe('observe_'+t.id,'exploration',lvl,{bread:1},{[material]:2,feather:1},{t:20000,xp:Math.round(20*(6+lvl*.42)),town:t.id,chart:id,tab:'Observations',name:t.name+' observations',note:'A survey walk you can repeat. It takes bread and brings back local materials.'});
+ recipe('survey_'+t.id,'exploration',lvl,{bread:1,feather:2},{[id]:1},{once:true,t:30000,xp:100+i*40,town:t.id,tab:'Surveys',note:'Opens this town’s walks for good, and fieldwork can aim for its materials.'});
+ recipe('observe_'+t.id,'exploration',lvl,{bread:1},{[material]:2,feather:1},{t:20000,xp:Math.round(20*(6+lvl*.42)),town:t.id,chart:id,tab:'Walks',name:'Walks round '+t.name.replace(/^The /,'the '),note:'Go as often as you like. A walk takes a loaf of bread and brings something home.'});
  return{id,town:t.id,lvl,material};
 });
 for(const [id,base,town,chart,lvl]of [['reed_inlet','gull_rock','saltmere','chart_saltmere',18],['cloud_shoal','storm_spire','skyreach','chart_skyreach',68]]){

@@ -200,5 +200,5 @@ who('warden', ['bread', 'bogray', 'voideel'], ['A bit of wall', 'It has a flower
  ['They have brought a bucket. In it there is a lump of wall, and in the wall there is a flower.', 'You will remember that something green came up. I built a wall round it, to keep off the wind. Then there was a second one, in the wall. It did not ask me. I have read that they do that. I cannot guard two of them, not properly, with one of me. So I took that piece of the wall out, very slowly. It took nine days. Will you look after it? You do not have to stand beside it all night. I did that, and I believe now that it was more for me.']);
 D.SUPPERS = S;
 /* each keepsake is a piece of decor nobody sells and nobody can make: it comes with the third supper (js/suppers.js) */
-D.KEEPSAKES = Object.fromEntries(Object.entries(S).map(([id, s]) => ['keep_' + id, { id: 'keep_' + id, name: s.keep[0], line: s.keep[1], price: 0, keep: id }]));
+D.KEEPSAKES = Object.assign(D.KEEPSAKES || {}, Object.fromEntries(Object.entries(S).map(([id, s]) => ['keep_' + id, { id: 'keep_' + id, name: s.keep[0], line: s.keep[1], price: 0, keep: id }])));
 })();

@@ -59,9 +59,10 @@
       [1,'Follow the torn sketch','Finish Goblin counter sketches and Orrin wants a word.'],
       /* the books (js/treatises.js) */ 20,40,[60,'Write about its creatures','Then say which drop you’re after when you track one: that one twice as often, the rest half as often.'],70,80,99],
     exploration: [
-      [1,'Trace the millrace','Chart Withy Green, then pack food and walk the old millrace.'],
-      [1,'Uncover the towpath','A second walk finds a shortcut, and Withy Green’s walks stay quicker for good.'],
-      [8,'Survey the drovers’ arch','Mossbarrow has a shortcut too, once it’s charted. Each town keeps its own.'],20,40,60,70,99],
+      [1,'Chart a town','Chart Withy Green, then go for walks there and bring things home.'],
+      [1,'Say what you’re looking for','A quicker way, something else to carry or an old ruin. Find them all and they’re on the map for good.'],
+      10,30,70,80,
+      [90,'Walk the high road','Highstairs to the Hollow Crown along the tops, with the last great landmark at the end.'],99],
     athletics: [
       [1,'Pick a course','The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery.'],
       [5,'Bring up the laggard','A tenth of every lap also goes to your lowest stat.'],10,

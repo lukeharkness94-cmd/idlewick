@@ -67,6 +67,12 @@ DQ.elementsOn = () => [];          // attune.js: the elements on a weapon
 DQ.fxDirty = () => {};              // systems.js: the effects cache
 DQ.coinMult = () => 1;              // systems.js: house and trophy coin bonuses
 DQ.recipeOut = r => r.out;           // what a recipe makes this time
+DQ.recipeIn = r => r.in;             // charts.js: what it uses this time (a walk with a market stall beside it takes no bread)
+DQ.walkDone = () => {};              // charts.js: a walk round a town, or a long one, is over
+DQ.walkGoods = () => null;           // charts.js: what a town's walks bring home just now
+DQ.stallAt = () => false; DQ.lookoutAt = () => false; // ruins.js: a rebuilt ruin helping a town
+DQ.mapNamed = () => false;
+DQ.depthSpotTown = () => null; DQ.chartMult = () => 1; DQ.legendBoost = () => 1; // depth.js, ruins.js: a spot's town and what makes its finds likelier
 DQ.keptOffer = () => {};             // kept_offers.js: paid offers that stay on a town's Rare wares shelf
 DQ.keptAsk = () => {};
 DQ.keptArt = () => '';               // pixel_kept_gifts.js: a kept gift's picture

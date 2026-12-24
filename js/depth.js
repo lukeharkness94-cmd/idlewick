@@ -58,7 +58,7 @@ DQ.depthSpot = key => SPOT[key] || null;
 /* the spot an activity works at, and its skill */
 DQ.depthKey = a => { if (!a) return null; const k = a.kind, id = a.id;
   if (['fish', 'wood', 'mine', 'thieve', 'hunt', 'sail'].includes(k)) return k + ':' + id;
-  if (k === 'recipe') { const r = D.RECIPES[id]; if (!r) return null; if (r.skill === 'exploration' && r.town && /^observe_/.test(id)) return 'survey:' + r.town; return 'recipe:' + id; }
+  if (k === 'recipe') { const r = D.RECIPES[id]; if (!r) return null; if (r.walk) return 'survey:' + r.walk; if (r.long && DQ.longTown) return 'survey:' + DQ.longTown(r.long, a.count); return 'recipe:' + id; }
   if (k === 'capture') return 'capture:' + id;
   if (k === 'train') return String(id).startsWith('lure:') ? 'field:' + String(id).slice(5) : 'train:' + id;
   if (k === 'drill') return 'drill:' + id;
@@ -120,7 +120,7 @@ D.DEPTH_METHODS = {
   herbalism: [M('cold', 'Cold steep', 10, -.15, 0, 1.1, 2, 'Overnight in cold water.'), M('decoct', 'Decoction', 30, -.10, .07, .95, 1, 'Boil the roots down until there’s less water and more medicine.'), M('distil', 'Distilling', 50, .15, 0, .85, .6, 'Quick through the still.')],
   enchanting: [M('slow_ink', 'Slow inking', 20, -.15, 0, 1.1, 2, 'One line at a time, left to dry.'), M('runeburn', 'Rune burning', 50, .15, 0, .85, .5, 'Burn the marks in quickly.')],
   sailing: [M('cargo', 'Cargo runs', 20, -.15, .10, .9, 1, 'A full hold sails slower.'), M('trawl', 'Deep-sea trawl', 70, 0, .08, .85, .8, 'Tow a net behind you the whole way.'), M('stars', 'Sail by the stars', 80, -.15, 0, 1.1, 2.5, 'The long way round, at night.')],
-  exploration: [M('digs', 'Digs', 30, -.15, .05, 1, 2, 'Bring a spade and dig where it looks odd.'), M('paths', 'Hidden paths', 50, .15, 0, .85, .6, 'Take the short cuts. You see less on the way.'), M('carto', 'Cartographer’s walk', 80, -.10, 0, 1.15, 1.5, 'Measure every step.')],
+  exploration: [M('digs', 'Digs', 30, -.15, .05, 1, 2, 'Bring a spade and dig where it looks odd.'), M('paths', 'Hidden paths', 50, .15, 0, .85, .6, 'Take the short cuts. You see less on the way.')],
   beastmastery: [M('gentle', 'Gentle training', 10, -.15, 0, 1.15, 1, 'Talk quietly and go slowly.'), M('coax', 'Patient coaxing', 70, -.10, .10, 1, 1, 'Wait for it to come to you. Now and then a capture try counts twice.')],
   melee: [M('footwork', 'Footwork drills', 10, .15, 0, .85, 1, 'Light and quick on the yard.', 'drill'), M('heavy', 'Heavy drills', 20, -.15, 0, 1.15, 1, 'A weighted practice blade.', 'drill')],
   ranged: [M('quick_nock', 'Quick nocks', 10, .15, 0, .85, 1, 'Loose as fast as you can draw.', 'drill'), M('long_draw', 'Long draws', 20, -.15, 0, 1.15, 1, 'Hold at full draw and breathe out.', 'drill')],
@@ -153,7 +153,8 @@ const CFG = {
   enchanting: { verb: 'Runes take best', conds: ['night', 'mist', 'dusk', 'snow'], events: ['A humming rune'], legend: { id: 'legend_enchanting', name: 'First enchanter’s sigil', method: 'slow_ink', text: 'A brass seal from before there was a guild, with half a shopping list scratched on the back.' }, comm: 'deliver', givers: ['merrow', 'aldous', 'seren'] },
   research: { events: ['A visiting scholar'], comm: 'count', givers: ['merrow', 'seren', 'aldous'] },
   sailing: { verb: 'The sea is kindest', conds: ['clear', 'cloud', 'mist', 'dawn', 'day'], events: ['Whales alongside', 'A following wind'], legend: { id: 'legend_sailing', name: 'Ghost ship’s bell', method: 'stars', text: 'It rings by itself at midnight. Ilsa won’t have it in the harbour.' }, comm: 'deliver', givers: ['ilsa', 'silt'] },
-  exploration: { verb: 'Surveys read best', conds: ['clear', 'mist', 'dawn', 'dusk', 'cloud', 'snow'], events: ['A lost place'], legend: { id: 'legend_exploration', name: 'Map of the first road', method: 'digs', text: 'The first map of the road, with all the towns on it. Every one is spelled wrong.' }, comm: 'deliver', givers: ['merrow', 'herald', 'wren'] },
+  /* the weather and hour only matter to the legend here (docs/layer-audit-2026-12-24.md): `condLegend` */
+  exploration: { condLegend: true, conds: ['clear', 'mist', 'dawn', 'dusk', 'cloud', 'snow'], legend: { id: 'legend_exploration', name: 'Map of the first road', method: 'digs', text: 'The first map of the road, with all the towns on it. Every one is spelled wrong.' }, comm: 'deliver', givers: ['merrow', 'herald', 'wren'] },
   beastmastery: { verb: 'Beasts come out', conds: ['night', 'dusk', 'dawn', 'mist', 'rain'], events: ['A wild gathering'], comm: 'count', givers: ['bramble', 'wynn'] },
   melee: { comm: 'kill', givers: ['orrin', 'hrod', 'ignis'] },
   ranged: { comm: 'kill', givers: ['wynn', 'hrod', 'vess'] },
@@ -325,16 +326,16 @@ D.DEPTH = {
     st(90, 'Ghost ship', 'legend', 'Sailing by the stars in an island’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your flagship', 'own', 'Pick your island: rare finds ×2 and double loot +10% there.')],
   exploration: [
-    st(10, 'Surveys by weather', 'cond', 'Each region reads best in one weather or hour. Then: double finds +15%, rare finds ×3.'),
-    st(20, 'Finds in stages', 'quality', 'Observations come fine (8%, one extra) or prize (1.5%, two extra and some XP).'),
+    st(10, 'Rebuild a ruin', 'have', 'A ruin you’ve found can be a lookout, a garden or a market stall, and it helps the towns either side.', { unl: 'Rebuild ruins' }),
+    st(20, 'Finds in stages', 'quality', 'Walks turn up good finds (8%, one extra) or remarkable ones (1.5%, two extra and some XP).'),
     st(30, 'Digs', 'method', 'Digs: double finds +5% and rare finds ×2, but 15% slower.', 'digs'),
-    st(40, 'Map collection', 'record', 'Your fine and prize observations are kept per region.'),
+    st(45, 'Smeltham', 'have', 'Chart Smeltham and there are three more places to find, the scrap heap among them.', { unl: 'Smeltham field chart' }),
     st(50, 'Hidden paths', 'method', 'Hidden paths: 15% faster, but 15% less XP and fewer rare finds.', 'paths'),
-    st(60, 'Scholars’ expeditions', 'commission', 'Orders for what your surveys turn up, from people you know.'),
-    st(70, 'Lost places', 'event', 'You stumble on a lost place: double finds for a few walks and a small gift.'),
-    st(80, 'Cartographer’s walk', 'method', 'Cartographer’s walk: 15% more XP and rare finds ×1.5, but 10% slower.', 'carto'),
-    st(90, 'Legend sites', 'legend', 'Digging in a region’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(99, 'Your name on the map', 'own', 'Pick your region: there you find rare things twice as often and are 10% more likely to get double finds.')],
+    st(60, 'Scholars’ expeditions', 'commission', 'Orders for what your walks turn up, from people you know.'),
+    st(70, 'The coast path', 'have', 'A long walk through Withy Green, Mossbarrow and Saltmere, with something from each and one great landmark.', { unl: 'The coast path' }),
+    st(80, 'The mountain pass', 'have', 'Cold Edge, Mucklefen and Smeltham in one walk, and a landmark a hundred feet long.', { unl: 'The mountain pass' }),
+    st(90, 'Buried by the road', 'legend', 'Digging in a town’s own weather or hour can turn up a legendary find, certain within 2,500 tries.'),
+    st(99, 'Your name on the map', 'have', 'Your ruins do more: lookouts double rare finds, gardens grow twice as much and a stall’s walks double up 10% more often.', { unl: 'Your name on the map' })],
   beastmastery: [
     st(10, 'Training choices', 'method', 'Gentle training: 15% more XP from capture tries, but 15% slower.', 'gentle'),
     st(20, 'Capture by weather', 'cond', 'Each beast comes out in one weather or hour. Then: double XP +15%.'),
@@ -529,13 +530,15 @@ DQ.depthNow = () => { const town = S() && S().town; let weather = 'clear', phase
   try { if (DQ.townWeather && town) weather = DQ.townWeather(town, DQ.sim.on ? DQ.sim.awayNow : undefined) || 'clear'; } catch (e) {}
   try { if (DQ.townLight && DQ.townHour) phase = DQ.townLight(DQ.townHour(DQ.sim.on ? DQ.sim.awayNow : undefined)).phase || 'day'; } catch (e) {}
   return { weather, phase }; };
-const condOn = key => { const sk = skillOfKey(key), c = condOf(key); if (!c || !reached(sk, 'cond')) return false; const n = DQ.depthNow(); return n.weather === c || n.phase === c; };
+const condOn = key => { const sk = skillOfKey(key), c = condOf(key); if (!c || !(reached(sk, 'cond') || CFG[sk].condLegend && reached(sk, 'legend'))) return false; const n = DQ.depthNow(); return n.weather === c || n.phase === c; };
 DQ.depthCondOn = condOn;
+/* +15% double and rare x3, in the skills that still have them */
+const condPays = key => condOn(key) && !CFG[skillOfKey(key)].condLegend;
 const ownHere = key => { const sk = skillOfKey(key); return !!key && reached(sk, 'own') && Z().own[sk] === key; };
 DQ.depthOwnHere = ownHere;
 /* the extra double chance the depth layers give at a spot */
-const depthDbl = (sk, key) => { const m = DQ.depthMethod(sk); return (methodLive(sk, m) ? m.dbl : 0) + (condOn(key) ? .15 : 0) + (ownHere(key) ? .10 : 0) + (DQ.depthDblExtra ? DQ.depthDblExtra(sk, key) : 0); };
-const rareMult = (sk, key) => { const m = DQ.depthMethod(sk); return (methodLive(sk, m) ? m.rare : 1) * (condOn(key) ? 3 : 1) * (ownHere(key) ? 2 : 1) * (DQ.depthRareExtra ? DQ.depthRareExtra(sk, key) : 1); };
+const depthDbl = (sk, key) => { const m = DQ.depthMethod(sk); return (methodLive(sk, m) ? m.dbl : 0) + (condPays(key) ? .15 : 0) + (ownHere(key) ? .10 : 0) + (DQ.depthDblExtra ? DQ.depthDblExtra(sk, key) : 0); };
+const rareMult = (sk, key) => { const m = DQ.depthMethod(sk); return (methodLive(sk, m) ? m.rare : 1) * (condPays(key) ? 3 : 1) * (ownHere(key) ? 2 : 1) * (DQ.depthRareExtra ? DQ.depthRareExtra(sk, key) : 1); };
 DQ.depthDbl = depthDbl; DQ.depthRareMult = rareMult;
 /* field charts (polish sweep decision 27, owner, 21 Dec 2026: "Charts raise curio odds", "After 300 observations
    there"): once a town's observations reach the field guide's third rank, every rare thing at a spot in that town turns up
@@ -543,7 +546,7 @@ DQ.depthDbl = depthDbl; DQ.depthRareMult = rareMult;
 D.CHART_ODDS = { at: 300, mult: 2 };
 DQ.chartObs = town => DQ.mastCount ? DQ.mastCount('recipe', 'observe_' + town) : 0;
 DQ.chartOn = town => !!town && !!D.TOWN[town] && DQ.chartObs(town) >= D.CHART_ODDS.at;
-const spotTownOf = key => { const s = SPOT[key]; return s ? (s.kind === 'survey' ? s.id : s.town) || null : null; };
+const spotTownOf = DQ.depthSpotTown = key => { const s = SPOT[key]; return s ? (s.kind === 'survey' ? s.id : s.town) || null : null; };
 DQ.chartMult = key => DQ.chartOn(spotTownOf(key)) ? D.CHART_ODDS.mult : 1;
 { const r0 = DQ.depthRareExtra; DQ.depthRareExtra = (sk, key) => (r0 ? r0(sk, key) : 1) * DQ.chartMult(key); }
 const curKey = () => (DQ.act ? DQ.depthKey(DQ.act) : null);
@@ -581,7 +584,7 @@ const doublable = id => { const it = D.ITEMS[id]; return !!it && !['curio', 'gea
 
 /* the main yield of a cycle: [[id, n]...] (items) or coins */
 const yieldOf = (r, key) => { const k = key.slice(0, key.indexOf(':')), sp = SPOT[key];
-  if (sp && sp.item && ['fish', 'wood', 'mine', 'crop', 'survey'].includes(sp.kind)) { const n = r.items.filter(([id]) => id === sp.item).reduce((t, [, q]) => t + q, 0); return n ? { items: [[sp.item, n]] } : null; }
+  if (sp && sp.item && ['fish', 'wood', 'mine', 'crop', 'survey'].includes(sp.kind)) { const item = (sp.kind === 'survey' && DQ.walkGoods(sp.id)) || sp.item, n = r.items.filter(([id]) => id === item).reduce((t, [, q]) => t + q, 0); return n ? { items: [[item, n]] } : null; }
   if (k === 'recipe') { const rc = D.RECIPES[key.slice(7)]; if (!rc) return null; const outs = Object.keys(rc.out); const got = r.items.filter(([id]) => outs.includes(id)); return got.length ? { items: got } : null; }
   if (k === 'thieve') return r.coins > 0 ? { coins: r.coins, items: r.items.filter(([id]) => doublable(id)) } : null;
   if (k === 'hunt' || k === 'sail' || k === 'field') { const got = r.items.filter(([id]) => doublable(id)); return got.length || r.coins ? { items: got, coins: k === 'sail' ? 0 : 0 } : null; }
@@ -700,7 +703,7 @@ const legendRoll = (sk, key) => { const L = (CFG[sk] || {}).legend; if (!L || !r
   const lc = z.legendCount && typeof z.legendCount === 'object' && !Array.isArray(z.legendCount) ? z.legendCount : (z.legendCount = {});
   const tries = lc[L.id] = Math.min(D.DEPTH_LEGEND_GUARANTEE, (Number(lc[L.id]) || 0) + 1);
   awayLegend(L.id, sk);
-  if (!DQ.legendEarned?.(sk) && tries < D.DEPTH_LEGEND_GUARANTEE && !chance(D.DEPTH_LEGEND_CHANCE * (ownHere(key) ? 2 : 1))) return;
+  if (!DQ.legendEarned?.(sk) && tries < D.DEPTH_LEGEND_GUARANTEE && !chance(D.DEPTH_LEGEND_CHANCE * (ownHere(key) ? 2 : 1) * DQ.legendBoost(sk, key))) return;
   delete lc[L.id];
   awayLegend(L.id, sk, L.name);
   give(L.id, 1); z.found[L.id] = { t: Date.now(), town: S().town }; DQ.qev('legend_find', sk); say(`A legendary find: ${L.name}!`, 'quest');
@@ -932,21 +935,24 @@ const condPic = (c, k = 1) => { const A = DQ.pixelArt; if (!A || !A.url || !A.Sp
 const condImg = (c, size = 32) => { const u = condPic(c, size % 16 === 0 ? Math.max(1, size / 16) : 1); return u ? `<img class="px dp-cpic" src="${u}" width="${size}" height="${size}" alt="">` : ico(c === 'night' || c === 'dusk' ? 'moon' : 'sun'); };
 const COND_LABEL = { rain: 'Rain', mist: 'Mist', snow: 'Snow', cloud: 'Cloud', clear: 'Clear', dawn: 'Dawn', day: 'Day', dusk: 'Dusk', night: 'Night' };
 /* the spot's weather or hour: its picture, lit when it matches now; the reasons in the tooltip */
-const condHtml = key => { const sk = skillOfKey(key), c = condOf(key); if (!c || !reached(sk, 'cond')) return '';
+const condHtml = key => { const sk = skillOfKey(key), c = condOf(key), L = CFG[sk] || {}, forLegend = L.condLegend && L.legend && reached(sk, 'legend') && !Z().found[L.legend.id]; if (!c || !(L.condLegend ? forLegend : reached(sk, 'cond'))) return '';
   const n = DQ.depthNow(), on = condOn(key), isW = WEATHER.includes(c), verb = (CFG[sk] || {}).verb || 'Best';
   const off = isW && weatherOff() && c !== 'clear' ? ' Weather is off in Settings.' : !isW && alwaysDay() && c !== 'day' ? ' Always daytime is on in Settings.' : '';
   const bonus = sk === 'beastmastery' ? `${dblPhrase(sk)} +15%` : `${dblPhrase(sk)} +15%, ${rarePhrase(sk).toLowerCase()} ×3`;
-  return `<span class="dp-chip dp-cond ${on ? 'on' : ''}" data-dpk="cond" data-tip="text:${esc(`${verb} ${condWord(c)}. ${condWord(c)[0].toUpperCase() + condWord(c).slice(1)}: ${bonus[0].toLowerCase() + bonus.slice(1)}. It is ${NOW_WORD[isW ? n.weather : n.phase] || ''} now.${off}`)}"><span class="dp-text">${isW ? 'Best weather' : 'Best time'}: <b>${esc(COND_NAME[c] || c)}</b></span>${on ? '<i class="dp-on">now ✓</i>' : ''}${condImg(c)}</span>`; };
+  return `<span class="dp-chip dp-cond ${on ? 'on' : ''}" data-dpk="cond" data-tip="text:${esc(`${forLegend ? `The legendary find only turns up ${condWord(c)}` : `${verb} ${condWord(c)}. ${condWord(c)[0].toUpperCase() + condWord(c).slice(1)}: ${bonus[0].toLowerCase() + bonus.slice(1)}`}. It is ${NOW_WORD[isW ? n.weather : n.phase] || ''} now.${off}`)}"><span class="dp-text">${forLegend ? 'Legend turns up' : isW ? 'Best weather' : 'Best time'}: <b>${esc(COND_NAME[c] || c)}</b></span>${on ? '<i class="dp-on">now ✓</i>' : ''}${condImg(c)}</span>`; };
 const eventHtml = key => { const ev = Z().event; if (!ev || (ev.key !== key && !(key === 'research' && ev.key === 'research'))) return '';
   const w = words(ev.sk);
   return `<span class="dp-event" data-dpk="event">${ico('star')}<b>${esc(ev.name)}!</b><span>Doubles your ${esc(w[0])} for ${ev.left} more ${esc(ev.left === 1 ? w[1].replace(/(es|s)$/, '') : w[1])}</span></span>`; };
 /* what a spot hides and keeps: its rare thing (a silhouette until found), records, the legend, its by-product */
 const itemPic = (id, dim) => `<span class="activity-item-art dp-ipic ${dim ? 'blackout' : ''}" style="--art-size:32px">${DQ.itemIco ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '').replace(/ alt="[^"]*"/, dim ? ' alt=""' : '$&') : ''}</span>`; /* a silhouette is never named, alt text included */
+/* a rare find's own chance here, and what makes it likelier (walks in its town, js/ruins.js's lookouts) */
+const rareSay = key => { const x = DQ.chartMult(key), t = spotTownOf(key), why = [DQ.chartOn(t) ? 'all your walks there' : '', DQ.lookoutAt(t) ? 'a lookout' : ''].filter(Boolean);
+  return `${Math.round(D.DEPTH_RARE_CHANCE * x * 1e5) / 1e3}% a try${x > 1 && why.length ? `, more than usual because of ${why.join(' and ')}` : ''}`; };
 const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid = rareOfKey[key], z = Z(), bits = [], maker = key.startsWith('recipe:');
   if (rid) { const f = z.found[rid]; bits.push(f ? `<span class="dp-chip dp-rare got" data-dpk="rare" data-tip="text:${esc(nm(rid))}, found ${esc(dateTxt(f.t))}${z.donated[rid] ? ', in the museum' : ''}"><span class="dp-text">Rare find: <b>${esc(nm(rid))}</b></span>${itemPic(rid)}${z.donated[rid] ? ico('museum') : ''}</span>`
-    : `<span class="dp-chip dp-rare" data-dpk="rare" data-tip="text:Something rare hides here. Chance of finding it: about ${DQ.chartMult(key) > 1 ? `0.1% a try, doubled by your ${esc(D.TOWN[spotTownOf(key)].name)} field chart` : '0.05% a try'}."><span class="dp-text">Rare find: <b>???</b></span>${itemPic(rid, true)}</span>`); }
+    : `<span class="dp-chip dp-rare" data-dpk="rare" data-tip="text:Something rare hides here. Chance of finding it: about ${rareSay(key)}."><span class="dp-text">Rare find: <b>???</b></span>${itemPic(rid, true)}</span>`); }
   if (SPOT[key] && SPOT[key].kind === 'survey') { const t = SPOT[key].id, n = DQ.chartObs(t), on = n >= D.CHART_ODDS.at, tn = esc((D.TOWN[t] || {}).name || t);
-    bits.push(`<span class="dp-chip dp-chart ${on ? 'on' : ''}" data-dpk="chart" data-tip="text:${on ? `Your ${tn} field chart is filled in: rare finds anywhere in ${tn} turn up twice as often.` : `Make ${D.CHART_ODDS.at} observations in ${tn} and rare finds anywhere in ${tn} turn up twice as often.`}"><span class="dp-text">${on ? `Chart: <b>rare finds ×2</b>` : `Chart: <b class="mono">${Math.min(n, D.CHART_ODDS.at)} / ${D.CHART_ODDS.at}</b>`}</span>${ico('map')}</span>`); }
+    bits.push(`<span class="dp-chip dp-chart ${on ? 'on' : ''}" data-dpk="chart" data-tip="text:${on ? `You know ${tn} so well that rare finds anywhere there turn up twice as often.` : `Go on ${D.CHART_ODDS.at} walks round ${tn} and rare finds anywhere there turn up twice as often.`}"><span class="dp-text">${on ? `Chart: <b>rare finds ×2</b>` : `Chart: <b class="mono">${Math.min(n, D.CHART_ODDS.at)} / ${D.CHART_ODDS.at}</b>`}</span>${ico('map')}</span>`); }
   const [gw1, gw2] = gradeWords(sk);
   if (b && b.kg) bits.push(`<span class="dp-chip dp-kg" data-dpk="size" data-tip="text:${esc(`Your heaviest ${nm(SPOT[key].item).toLowerCase()}: ${kgTxt(b.kg)}`)}"><span class="dp-text">Heaviest: <b>${esc(kgTxt(b.kg))}</b></span>${condImg('scale')}</span>`);
   if (key.startsWith('thieve:') && DQ.skillUnlocked('thieving')) { const v = alertOf(key.slice(7)), n = Math.round(v / 2);

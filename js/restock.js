@@ -76,7 +76,7 @@ const each = (per, most) => ({ most, of: k => Object.fromEntries(Object.entries(
 const lures = id => { const sel = (S().hunt?.lureSel || {})[id]; if (sel && D.ITEMS[sel]) return [sel];
   const fav = Q.huntFavourite?.(id), all = Object.keys(D.HUNT_LURE || {}); return fav ? [fav, ...all.filter(l => l !== fav)] : all; };
 const NEEDS = {
-  recipe: t => { const r = D.RECIPES[t.id], left = t.limit ? t.limit - (t.count || 0) : Infinity; return r && !r.once && canWork(r) ? [each(r.in, Math.max(1, Math.min(left, batch('recipe', r.id))))] : null; },
+  recipe: t => { const r = D.RECIPES[t.id], left = t.limit ? t.limit - (t.count || 0) : Infinity; return r && !r.once && canWork(r) ? [each(Q.recipeIn(r), Math.max(1, Math.min(left, batch('recipe', r.id))))] : null; },
   alch: t => { const a = Q.alchSpell?.(), n = Q.have(t.id); return a && n > 0 ? [each({ rune: a.runes }, Math.min(n, batch('alch', t.id)))] : null; },
   hunt: t => lures(t.id).map(l => each({ [l]: 1 }, batch('hunt', t.id))),
   capture: t => { const K = Q.captureKit?.(t.id), n = K && batch('capture', t.id); return K ? [{ most: n, of: k => ({ [K.tool]: 1, [K.bait]: k }) }] : null; },

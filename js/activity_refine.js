@@ -16,7 +16,7 @@ const unlockedOnly = () => !!UI.tab[key('u')];
 const listOf = () => $('#view .lr-flow .activity-choices');
 /* the box names what it searches (desktop polish Pass 2, 18 Dec 2026: "Search fish", "Search ore"), short enough for a
    laptop's narrow column; recipe pages search recipes */
-const NOUN = { fishing: 'fish', mining: 'ore', woodcutting: 'trees', thieving: 'targets', hunting: 'animals', exploration: 'surveys', sailing: 'voyages', athletics: 'courses', research: 'studies', beastmastery: 'beasts' };
+const NOUN = { fishing: 'fish', mining: 'ore', woodcutting: 'trees', thieving: 'targets', hunting: 'animals', exploration: 'walks', sailing: 'voyages', athletics: 'courses', research: 'studies', beastmastery: 'beasts' };
 const searchLabel = () => `Search ${NOUN[UI.view] || 'recipes'}`;
 const searchHtml = () => `<div class="rw-search" role="search"><input type="search" placeholder="${searchLabel()}" style="--rw-min:${(searchLabel().length * 0.52 + 2.4).toFixed(1)}em" aria-label="${searchLabel()}" autocomplete="off" spellcheck="false" value="${esc(UI.tab[key('q')] || '')}"><span class="rw-acts"><button type="button" class="rw-btn rw-filter" data-do="rwunlocked" aria-pressed="${unlockedOnly()}">Unlocked</button></span></div>`;
 const applyFilter = () => {

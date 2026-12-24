@@ -25,7 +25,6 @@ const LINES = {
   ranged:       [['Eagle eye', { xp: .01 }]],
   hitpoints:    [['Vigour', { regen: .05 }], ['Hardy', { xp: .01 }]],
   hunting:      [['Tracker', { study: .05 }], ['Keen hunter', { xp: .02 }], ['Field dressing', { coin: .003 }]],
-  exploration:  [['Wayfinder', { find: .03 }], ['Curious mind', { xpAll: .003 }], ['Fortune’s road', { coin: .003 }]],
   herbalism:    [['Steady pour', { brew: .03 }], ['Herb lore', { grow: .01 }], ['Apothecary', { xp: .02 }]],
   athletics:    [['Light feet', { speed: .01 }], ['Deep lungs', { xp: .01 }]],
   sailing:      [['Fair winds', { speed: .01 }], ['Salvager', { coin: .005 }], ['Sea legs', { fl: .005 }]],
@@ -33,8 +32,8 @@ const LINES = {
 };
 /* skills whose small named perks are folded into one steady gain from the level itself (docs/layer-audit-2026-12-24.md,
    approved 24 Dec 2026): what they add up to by 99, growing evenly from nothing at level 1. The skill's own page says it
-   in one line; the new things to do that take the names' place are in js/treatises.js, js/attune.js and js/joinery.js. */
-D.STEADY = { research: { rate: .22, xpAll: .04 }, enchanting: { dmg: .02, dr: .012 }, carpentry: { dbl: .07, speed: .04, fl: .02 } };
+   in one line; the new things to do that take the names' place are in js/treatises.js, js/attune.js, js/joinery.js and js/charts.js. */
+D.STEADY = { research: { rate: .22, xpAll: .04 }, enchanting: { dmg: .02, dr: .012 }, carpentry: { dbl: .07, speed: .04, fl: .02 }, exploration: { find: .24, xpAll: .012, coin: .012 } };
 /* the flourish each hands-on skill can roll, and the word it shows */
 D.FLOURISH = { fishing: 'Big one!', woodcutting: 'Clean fell!', mining: 'Rich vein!', thieving: 'Clean lift!', cooking: 'Perfect dish!', smithing: 'Masterwork!', crafting: 'Inspired!', magic: 'Surge!', carpentry: 'True grain!', sailing: 'Fair wind!', beastmastery: 'Breakthrough!' };
 D.FLOURISH_BASE = .02;

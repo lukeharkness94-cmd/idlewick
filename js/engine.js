@@ -312,7 +312,7 @@ DQ.cookingDiscovery = r => {
 DQ.recipeDiscovered = r => !DQ.recipeDiscovery(r);
 DQ.recipeLvlOk = r => !!r && (DQ.lvl(r.skill) >= r.lvl || (r.skill === 'cooking' && !!r.burn && Object.keys(r.in || {}).some(k => /^raw_/.test(k) && DQ.have(k) > 0)));
 DQ.burnChance = r => { const gap = DQ.lvl('cooking') - r.lvl; return gap >= 0 ? clamp(.30 - gap * .025 - DQ.fx().burn, .01, .30) : clamp(.30 - gap * .04 - DQ.fx().burn, .01, .85); };
-DQ.canMake = r => !(DQ.recipeGate&&DQ.recipeGate(r)) && Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n);
+DQ.canMake = r => !(DQ.recipeGate&&DQ.recipeGate(r)) && Object.entries(DQ.recipeIn(r)).every(([k, n]) => DQ.have(k) >= n);
 const meleeSkill = () => ({ accurate: 'melee', aggressive: 'melee', defensive: 'defence' }[S().style.melee]);
 
 const recoveryActive = () => S().recoveryLeft > 0;
@@ -489,13 +489,13 @@ function thieveDone(n) {
     if (S().hp <= 0) return die(); autoEat();
   }
 }
-const missingRecipeInput = r => Object.entries(r.in).find(([id, n]) => DQ.have(id) < n)?.[0];
+const missingRecipeInput = r => Object.entries(DQ.recipeIn(r)).find(([id, n]) => DQ.have(id) < n)?.[0];
 function recipeDone(r) {
   if (!DQ.canMake(r)) { const more = DQ.supplyOut(DQ.act); if (more === 'away') return; if (!more) {
     const missing = missingRecipeInput(r);
     return DQ.stopAct(false, missing ? `Out of ${itemName(missing).toLowerCase()}.` : 'Recipe requirements changed.');
   } }
-  Object.entries(r.in).forEach(([k, n]) => DQ.take(k, n));
+  Object.entries(DQ.recipeIn(r)).forEach(([k, n]) => DQ.take(k, n));
   const outId = Object.keys(r.out)[0];
   if (DQ.act) DQ.act.count++;
   const taster = DQ.trick && DQ.trick('taster'); if (taster && r.burn && DQ.act && DQ.act.count === 1) fxHit('taster');
@@ -512,7 +512,7 @@ function recipeDone(r) {
     S().stats[r.ev] = (S().stats[r.ev]||0)+1; DQ.qev(r.ev, outId, 1); DQ.petRoll('skill', r.skill); DQ.sfx({ cooking: 'sizzle', smithing: 'anvil', crafting: 'stitch', herbalism:'sizzle', enchanting:'cast', exploration:'start', carpentry:'wood', farming:'grind' }[r.skill]);
   }
   const made = DQ.act ? DQ.act.count : 0;
-  if (DQ.act && DQ.act.limit && made >= DQ.act.limit) DQ.stopAct(false, `${made} ${r.name.toLowerCase()} made, as planned. Your pack is ready.`, true);
+  if (DQ.act && DQ.act.limit && made >= DQ.act.limit) DQ.stopAct(false, r.walk || r.long ? `${made} ${made === 1 ? 'walk' : 'walks'} done, as planned.` : `${made} ${r.name.toLowerCase()} made, as planned. Your pack is ready.`, true);
   else if (!DQ.canMake(r) && !DQ.supplyOut(DQ.act)) {
     const missing = missingRecipeInput(r);
     DQ.stopAct(false, missing ? `Out of ${itemName(missing).toLowerCase()}.` : 'Recipe requirements changed.');
@@ -980,7 +980,7 @@ function complete() {
   else if (EXT[a.kind]) EXT[a.kind].done(a);
   else gatherDone(a.kind, D.NODE[a.kind + ':' + a.id]);
   if (DQ.depthCycle) DQ.depthCycle(a, a.count - beforeCount);
-  if (a.kind === "recipe" && a.count > beforeCount) DQ.surveyRuin?.(a.id);
+  if (a.kind === 'recipe' && a.count > beforeCount) DQ.walkDone(a.id);
   if (brew && a.count > beforeCount) for (const [id,before] of batch) DQ.recordBrew?.(id,DQ.have(id)-before,brewerLevel,brew.lvl);
   DQ.companionActivity?.(a, a.count - beforeCount);
   if (a.count > beforeCount && DQ.mastTick) DQ.mastTick(a);

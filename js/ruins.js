@@ -1,76 +1,51 @@
-/* A chart's observation walk can survey a local ruin. Both discoveries are
-   earned by completing ordinary provisioned walks, including queued work. */
+/* Idlewick: the ruins a walk turns up, rebuilt (programme step 7; owner, 24 Dec 2026: "On the world map", "Help the towns
+   beside it"). Each stands between two towns (js/chart_data.js) and is rebuilt once, from Exploration 10, with planks, bars
+   and coins. Then it's a lookout, a garden or a market stall, and changing that is free:
+     lookout  rare finds turn up half as often again in both towns (a town counts once, however many lookouts it has)
+     garden   a few of its crop go straight into the bank every hour of game time, time away included
+     stall    walks in both towns take no bread
+   At Exploration 99 the hero's name is on the map and every ruin does more: lookouts double rare finds, gardens grow twice
+   as much, a stall's walks bring double finds one time in ten more, and the legend turns up twice as often in a town beside
+   any of them. Saved with the places (js/charts.js, S.chart.t[town].use and .at), spent and saved together or not at all. */
 (() => {
-  const Q = window.DQ, D = Q.data, U = Q.ui;
-  const sites = {
-    willowbrook: ['Old millrace','Trace the mill wheel’s channel','Uncover the towpath'],
-    mossbarrow: ['Drovers’ arch','Read the worn cattle brands','Find the old market lane'],
-    saltmere: ['Tidekeeper’s steps','Trace the high-water marks','Clear the steps above the quay'],
-    ironpeak: ['Abandoned weighhouse','Read the quarry tally','Trace the ore-cart track'],
-    gloomfen: ['Sunken lantern post','Find the next lamp footing','Mark the dry boardwalk'],
-    emberfall: ['Cinder watch','Survey the cracked watchtower','Trace the fire wardens’ stair'],
-    skyreach: ['Bell-ringer’s rest','Read the stone bell marks','Find the sheltered stair'],
-    hollow: ['Flooded gatehouse','Survey the arch above the water','Mark the raised causeway']
-  };
-  const observation = id => D.RECIPES[id]?.town && id === 'observe_'+D.RECIPES[id].town ? D.RECIPES[id].town : null;
-  (Q.saveChecks ||= []).push(state => {
-    if (state.ruins === undefined) return;
-    if (!state.ruins || typeof state.ruins!=='object' || Array.isArray(state.ruins)) throw Error('Invalid ruin records');
-    for (const [town,site] of Object.entries(state.ruins)) {
-      if (!Object.hasOwn(sites,town) || !site || ![0,1,2].includes(site.stage) ||
-          typeof site.tracked!=='boolean' || (site.stage===2 && site.tracked)) throw Error('Invalid ruin stage');
-    }
-  });
-  const stage = town => Q.S.ruins?.[town]?.stage || 0;
-  const requirement = town => {
-    const r = D.RECIPES['observe_'+town];
-    if (!Object.hasOwn(sites,town) || !r) return 'Choose a charted region.';
-    if (!Q.skillUnlocked('exploration')) return 'Learn Exploration first.';
-    const gate = Q.recipeGate(r);
-    if (gate) return gate;
-    if (!Q.recipeLvlOk(r)) return 'Needs Exploration '+r.lvl+'.';
-    if (!Q.canMake(r)) return 'Bring one bread for the observation walk.';
-    return '';
-  };
-  Q.trackRuin = (town,on) => {
-    if (!Object.hasOwn(sites,town) || Q.forecasting || stage(town)>=2) return false;
-    const reason = on && requirement(town);
-    if (reason) { Q.toast(reason,true); return false; }
-    const records = Q.S.ruins ||= {}, old = records[town];
-    records[town] = {stage:stage(town),tracked:on};
-    if (Q.save()) return true;
-    if (old) records[town]=old; else delete records[town];
-    return false;
-  };
-  Q.surveyRuin = id => {
-    if (Q.forecasting || !Q.S.ruins) return;
-    const town=observation(id), site=town && Q.S.ruins?.[town];
-    if (!site?.tracked || site.stage>=2) return;
-    site.stage++;
-    if (site.stage===2) site.tracked=false;
-    if (!Q.sim.on && U.view==='exploration') {
-      queueMicrotask(() => { if (U.view==='exploration') U.render(false); });
-    }
-    Q.log(sites[town][0]+': '+(site.stage===1?'The route is marked on your chart.':'Shortcut opened for '+D.TOWN[town].name+' observations.'),'quest');
-  };
-  const duration = Q.durFor;
-  Q.durFor = (kind,id) => {
-    const usual=duration(kind,id);
-    const town=kind==='recipe' && observation(id);
-    // Uses the survey frame's established quarter-time saving on the walk.
-    return town && stage(town)===2 ? Math.max(200,Math.round(usual*.75)) : usual;
-  };
-  const firstAction=U.skillFirstAction;
-  U.skillFirstAction = (sk,kind,choice) => {
-    const original=firstAction(sk,kind,choice);
-    const town=sk==='exploration' && observation(choice.id);
-    if (!town) return original;
-    const [name,first,second]=sites[town], n=stage(town), tracked=Q.S.ruins?.[town]?.tracked;
-    const status = n===2 ? 'Shortcut open. Local observation walks take 25% less time.' :
-      (n===0 ? first+'. One walk reveals the route to the next stage.' : second+'. One walk opens the local shortcut (25% less walking time).');
-    const reason = n<2 && !tracked && requirement(town);
-    const button = n===2 ? '' : '<button class="btn sm" data-do="trackruin" data-a="'+town+'" aria-pressed="'+!!tracked+'" '+(reason?'disabled':'')+'>'+(tracked?'Stop surveying ruin':'Survey ruin on walks')+'</button>';
-    return original+'<div class="first-action"><span><b>'+Q.esc(name)+'</b>, '+n+'/2<br>'+Q.esc(status)+(n<2?'<br>'+Q.esc(reason || 'One bread per observation walk.'):'')+'</span>'+button+'</div>';
-  };
-  U.DO.trackruin = town => { if (Q.trackRuin(town,!Q.S.ruins?.[town]?.tracked)) U.render(false); };
+const Q = window.DQ, D = Q.data, C = D.CHART, S = () => Q.S, HOUR = 3600000;
+if (!C || !Q.placeHas) return; /* nothing to rebuild without the map (js/chart_data.js, js/charts.js) */
+const T = Object.keys(C.towns), GT = () => (S() && +S().gameTime) || 0, off = () => Q.forecasting || (Q.sim && Q.sim.on);
+const named = () => Q.lvl('exploration') >= C.namedLvl && Q.skillUnlocked('exploration');
+Q.mapNamed = () => !!S() && named();
+Q.ruinUse = town => (S() && Q.placeHas(town, 'ruin') && Q.chartTown(town).use) || null;
+/* a ruin helps the town it was found from and the next one along */
+Q.ruinTowns = town => [town, C.towns[town].next];
+const beside = (town, use) => T.some(r => (use ? Q.ruinUse(r) === use : Q.ruinUse(r)) && Q.ruinTowns(r).includes(town));
+Q.stallAt = town => beside(town, 'stall');
+Q.lookoutAt = town => beside(town, 'lookout');
+
+/* ---------- what each does ---------- */
+{ const c0 = Q.chartMult; Q.chartMult = key => { const t = Q.depthSpotTown(key); return c0(key) * (t && Q.lookoutAt(t) ? (named() ? C.uses.lookout.named : C.uses.lookout.rare) : 1); }; }
+{ const l0 = Q.legendBoost; Q.legendBoost = (sk, key) => l0(sk, key) * (sk === 'exploration' && named() && beside(Q.depthSpotTown(key)) ? 2 : 1); }
+{ const d0 = Q.depthDblExtra; Q.depthDblExtra = (sk, key) => (d0 ? d0(sk, key) : 0) + (sk === 'exploration' && key.startsWith('survey:') && named() && Q.stallAt(key.slice(7)) ? C.uses.stall.named : 0); }
+/* a garden's crop and how many an hour */
+Q.gardenCrop = town => { const [id, n] = C.towns[town].crop; return { id: 'crop_' + id, n: n * (named() ? C.uses.garden.named : 1) }; };
+const tick = () => { if (!S() || !S().chart) return; const gt = GT();
+  for (const t of T) { const z = S().chart.t[t]; if (!z || !z.use) continue;
+    const n = Math.floor(Math.max(0, gt - (z.at || 0)) / HOUR); if (!n) continue; z.at = (z.at || 0) + n * HOUR; if (z.use !== 'garden') continue;
+    const { id, n: each } = Q.gardenCrop(t), got = n * each;
+    S().bank[id] = (S().bank[id] || 0) + got; if (Q.rememberItem) Q.rememberItem(id); Q.invDirty = true; if (Q.sim.on && Q.sim.items) Q.sim.items[id] = (Q.sim.items[id] || 0) + got; } };
+{ const w0 = Q.advanceWorld; Q.advanceWorld = dt => { w0(dt); if (!Q.forecasting) tick(); }; }
+
+/* ---------- rebuilding it, and changing what it's for ---------- */
+Q.ruinWhy = town => !Q.placeHas(town, 'ruin') ? 'You haven’t found it yet.' : Q.lvl('exploration') < C.buildLvl ? `Needs Exploration ${C.buildLvl}` : Q.buildReason(C.towns[town].cost) || '';
+const commit = (before, sorry) => { if (Q.save && Q.save() === false) { Q.S = before; if (Q.xpAliases) Q.xpAliases(Q.S); if (Q.fxDirty) Q.fxDirty(); Q.invDirty = true; if (Q.toast) Q.toast(sorry, true); return false; } return true; };
+Q.ruinSet = (town, use) => { if (off() || !C.towns[town] || !Object.hasOwn(C.uses, use)) return false; const now = Q.ruinUse(town); if (now === use) return false;
+  const before = JSON.parse(JSON.stringify(S()));
+  if (!now) { const why = Q.ruinWhy(town); if (why) { if (Q.toast) Q.toast(why, true); return false; }
+    for (const [id, n] of Object.entries(C.towns[town].cost)) if (id === 'coins') S().coins -= n; else Q.take(id, n); }
+  const z = S().chart.t[town]; if (use === 'garden' || !now) z.at = GT(); z.use = use;
+  if (!commit(before, now ? 'That couldn’t be saved, so it stays as it was.' : 'That couldn’t be saved, so nothing was spent.')) return false;
+  if (Q.sfx) Q.sfx(now ? 'equip' : 'build'); if (Q.log) Q.log(`${C.towns[town].ruin.name}: it’s a ${C.uses[use].name.toLowerCase()} now.`, 'good'); if (Q.emit) Q.emit('inv');
+  return true; };
+/* what a use does here, in words */
+Q.ruinSays = (town, use) => { const more = named(); if (use === 'lookout') return `Rare finds turn up ${more ? 'twice as often' : 'half as often again'} in both towns.`;
+  if (use === 'stall') return `Sells you lunch, so walks in both towns take no bread${more ? ', and bring back double 10% more often' : ''}.`;
+  const g = Q.gardenCrop(town), known = !Q.itemDiscovered || Q.itemDiscovered(g.id); return known ? `Puts ${g.n} ${Q.countName ? Q.countName(g.n, Q.lowItem(D.ITEMS[g.id].name)) : Q.lowItem(D.ITEMS[g.id].name)} in your bank every hour.` : 'Puts a few vegetables in your bank every hour.'; };
 })();

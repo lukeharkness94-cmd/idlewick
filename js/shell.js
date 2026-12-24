@@ -234,7 +234,7 @@ UI.renderHud = () => {
   /* a task that stopped for want of an input is not offered as Resume (it would only say materials are missing): the
      main action is the route to the missing item, named with the verb that gets it ("Catch Raw shrimp") */
   const missingInput = () => { const l = S().lastAct; if (!l) return null;
-    if (l.kind === 'recipe') { const r = D.RECIPES[l.id]; if (!r || DQ.canMake(r)) return null; const m = Object.entries(r.in).find(([k, n]) => DQ.have(k) < n); return m ? m[0] : null; }
+    if (l.kind === 'recipe') { const r = D.RECIPES[l.id]; if (!r || DQ.canMake(r)) return null; const m = Object.entries(DQ.recipeIn(r)).find(([k, n]) => DQ.have(k) < n); return m ? m[0] : null; }
     if (l.kind === 'alch') { if (DQ.have(l.id) < 1) return l.id; const al = (D.ALCH || []).filter(x => x.lvl <= DQ.lvl('magic')).pop(); return al && DQ.have('rune') < al.runes ? 'rune' : null; }
     return null; };
   const resumeBtn = () => { const id = missingInput(), it = id && D.ITEMS[id];

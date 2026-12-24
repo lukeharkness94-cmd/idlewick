@@ -125,7 +125,7 @@ DQ.advanceQueue = () => {
 /* ---------- Supplies: how long until a task runs dry ---------- */
 DQ.supplyInfo = a => {
   a = a || DQ.act; if (!a) return null;
-  if (a.kind === 'recipe') { const r = D.RECIPES[a.id]; const n = Math.min(...Object.entries(r.in).map(([k, q]) => Math.floor(DQ.have(k) / q))); return { n, label: `materials for ${fmt(n)} more`, ms: n * (a.dur || DQ.durFor('recipe', a.id)) }; }
+  if (a.kind === 'recipe') { const r = D.RECIPES[a.id]; const uses = Object.entries(DQ.recipeIn(r)); if (!uses.length) return null; /* a walk with lunch laid on */ const n = Math.min(...uses.map(([k, q]) => Math.floor(DQ.have(k) / q))); return { n, label: `materials for ${fmt(n)} more`, ms: n * (a.dur || DQ.durFor('recipe', a.id)) }; }
   if (a.kind === 'alch') { const al = DQ.alchSpell(); const n = al ? Math.min(DQ.have(a.id), Math.floor(DQ.have('rune') / al.runes)) : 0; return { n, label: `${fmt(n)} casts left`, ms: n * (a.dur || 2600) }; }
   if (a.kind === 'fight' || a.kind === 'thieve') {
     const heal = DQ.foods().reduce((t, id) => t + D.ITEMS[id].heal * DQ.have(id), 0);

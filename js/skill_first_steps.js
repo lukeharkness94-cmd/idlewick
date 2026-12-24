@@ -85,8 +85,8 @@ UI.skillFirstAction = (skill, kind, choice) => {
       if (!Q.surveyKnown(town)) return ''; /* the survey's own line says what it opens (Keep it short, 12 Dec 2026) */
       if (id === 'survey_' + town) {
         const material = D.SURVEYS.find(s => s.town === town).material;
-        return lead(`You have the chart now. Follow it to bring back ${D.ITEMS[material].name.toLowerCase()}.`,
-          recipe('Follow the chart', 'observe_' + town), town === 'saltmere' ? action('View coastal voyages', 'go', 'sailing') : '');
+        return lead(`You have the chart now. Walks there bring back ${D.ITEMS[material].name.toLowerCase()}.`,
+          recipe('Go for a walk', 'observe_' + town), town === 'saltmere' ? action('View coastal voyages', 'go', 'sailing') : '');
       }
       return '';
     }

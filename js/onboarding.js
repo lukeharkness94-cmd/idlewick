@@ -17,7 +17,7 @@ const lessons={
 };
 Object.assign(lessons,{
  hunting:{title:'Hunting',text:'Pick an animal and you track it, lay a lure and strike. Some get away. Each animal likes one of the eight lures you cook, and with the right one a catch is far likelier. The first hunt with a lure tells you if it’s the right one. New tiers open as your Hunting level goes up.',towards:'Catches bring meat, hides, feathers, horn and antler for Cooking, Crafting and Beastmastery’s capture kit. Fieldwork lays wooden traps for a region’s materials.',goal:'Cook grain mash from bread (under Lures in Cooking), then hunt a Beginner animal.',art:['skill','hunting']},
- exploration:{title:'Exploration',text:'Survey a town you’ve reached to make its field chart. You only have to do it once.',towards:'The chart opens that town’s observation walks. Go as often as you like and bring back its materials.',goal:'Survey Withy Green with bread and feathers. A birch frame from Carpentry makes surveys quicker.',art:['skill','exploration']},
+ exploration:{title:'Exploration',text:'Survey a town you’ve reached to make its field chart. You only have to do it once.',towards:'Then you can go for walks there. They bring something home, and each one looks for a quicker way, something else to carry or an old ruin. What you find goes on the map.',goal:'Survey Withy Green with bread and feathers. A birch frame from Carpentry makes surveys quicker.',art:['skill','exploration']},
  herbalism:{title:'Herbalism',text:'Steep plants into bait, scent blends, calming draughts and wards. Pick a recipe and bring its ingredients. Scholarship teaches the stronger potions.',towards:'Each one helps for a while: more fish on the line, traps that break less, calmer beasts in training.',goal:'Start with reed bait, from an onion and bread. Use it from your backpack.',art:['skill','herbalism']},
  enchanting:{title:'Enchanting',text:'Turn runes into shards at the bench. Five fire shards put fire on your weapon, and creatures that are weak to fire take extra damage from it. Under Equipment you can also spend runes and a gem on a piece you’re wearing, and each rank adds to its bonuses.',towards:'Later on you can enchant things for your house.',goal:'Make five fire shards, then put them on your weapon under Equipment.',art:['skill','enchanting']},
  carpentry:{title:'Carpentry',text:'Saw logs into planks, then build things out of them. New recipes open as your Carpentry level goes up.',towards:'Planks are needed for house fittings, village projects, traps and the ships you build at Saltmere.',goal:'To begin Sailing, build a skiff on the ship screen at Saltmere: twelve ordinary planks and four lengths of string.',art:['skill','carpentry']},
@@ -49,7 +49,7 @@ const STEPS={
  combat:[[['icon','attack'],'Pick an area. You fight until you retreat.'],[['item','shrimp'],'Bring food. You eat when you’re hurt.'],[['icon','quest'],'Try this: the Meadow Path.']],
  ranged:[[['item','bow_normal'],'Equip a bow, crossbow or knives to fight from afar.'],[['skill','ranged'],'Arrows add to each shot.'],[['icon','quest'],'Try this: a fight that suits you.']],
  hunting:[[['item','grain_mash'],'Cook a lure, pick an animal, hunt.'],[['item','feather'],'Catches give meat, hides and feathers.'],[['icon','quest'],'Try this: a Beginner animal.']],
- exploration:[[['skill','exploration'],'Survey a town for its chart, then take its walks.'],[['icon','map'],'Walks bring back that town’s materials.'],[['icon','quest'],'Try this: chart Withy Green.']],
+ exploration:[[['skill','exploration'],'Survey a town for its chart, then take its walks.'],[['icon','map'],'Say what your walks look for: what you find goes on the map.'],[['icon','quest'],'Try this: chart Withy Green.']],
  herbalism:[[['skill','herbalism'],'Steep plants into bait, blends and draughts.'],[['item','reed_bait'],'Each one helps for a while once you use it.'],[['icon','quest'],'Try this: reed bait, from an onion and bread.']],
  enchanting:[[['item','rune'],'Turn runes into shards.'],[['item','shard_fire'],'Put five on your weapon.'],[['icon','quest'],'Try this: make five fire shards.']],
  carpentry:[[['item','log_normal'],'Saw logs into planks.'],[['item','plank_normal'],'Planks build fittings, traps and boats.'],[['icon','quest'],'Try this: saw planks for the skiff at Saltmere.']],
@@ -115,7 +115,7 @@ const TIPS={
   carpentry:{tips:[[CARD,'Pick a recipe'],[GO,'Saws until you stop']]},
   magic:{tips:[['#view .spell.on','Ready one spell'],['#view .btn.primary[data-do="go"]','It casts by itself in fights']]},
   hunting:{tips:[[CARD,'Pick an animal'],[GO,'Hunts until you stop']]},
-  exploration:{tips:[[CARD,'Pick a survey or walk'],[GO,'Works until it’s done']]},
+  exploration:{tips:[[CARD,'Pick where to walk'],[GO,'Works until it’s done']]},
   herbalism:{tips:[[CARD,'Pick a brew'],[GO,'Brews until you stop']]},
   enchanting:{tips:[[CARD,'Pick what to make'],[GO,'Makes it until you stop'],['#view .cross-tabs [data-b="equipment"],#pagebar [data-b="equipment"]','Put shards on your weapon here']]},
   sailing:{tips:[['#view .yard-hull.on','Build this ship'],['#view .yard-part.on','What each part takes']]},

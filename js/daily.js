@@ -19,7 +19,7 @@
     { id: 'carve', kind: 'make', event: 'carve', skill: 'carpentry', task: null, label: 'Carve 3 pieces', target: 3, top: 12, reward: 25 },
     { id: 'kill', kind: 'fight', event: 'kill', skill: 'combat', task: null, label: 'Defeat 6 creatures', target: 6, top: 25, reward: 25, match: key => !animal(key) },
     { id: 'hunt', kind: 'fight', event: 'kill', skill: 'hunting', task: null, label: 'Hunt 3 animals', target: 3, top: 9, reward: 25, match: key => animal(key) },
-    { id: 'survey', kind: 'fight', event: 'survey', skill: 'exploration', task: null, label: 'Make 2 surveys', target: 2, top: 5, reward: 25 },
+    { id: 'survey', kind: 'fight', event: 'survey', skill: 'exploration', task: null, label: 'Go on 2 walks', target: 2, top: 5, reward: 25 },
   ];
   /* an errand grows with you (owner, 22 Dec 2026: "Grow with your level"): `target` and `reward` are level 1's, `top` the
      amount at 99, and the pay climbs with the square of the level, so a day's three come to about 3 to 6 minutes of

@@ -7,7 +7,7 @@ const RECOVERY_KEY = SAVE_KEY + '-previous';
    system). The first time a save of another revision is opened, its untouched text is kept under UPDATE_KEY before
    anything is converted; the rolling backups (js/polish.js) never push it out. A save from before revisions has none. */
 const UPDATE_KEY = 'dashboard-quest-before-update', UPDATE_KEEP = 2;
-DQ.SAVE_REV = 3; /* 2: ten towns and people renamed (owner, 23 Dec 2026); 3: town improvements strengthen a speciality (24 Dec) */
+DQ.SAVE_REV = 4; /* 2: ten towns and people renamed (owner, 23 Dec 2026); 3: town improvements strengthen a speciality (24 Dec); 4: Exploration's walks fill in a map (24 Dec) */
 /* words a save keeps from the game (an order's giver, the bell, the journal) take the new names; nothing a player typed */
 DQ.OLD_NAMES = [['Ironpeak Hold', 'Cold Edge'], ['Emberfall Citadel', 'Smeltham'], ['Ironpeak', 'Cold Edge'], ['Emberfall', 'Smeltham'], ['Gloomfen', 'Mucklefen'], ['Skyreach', 'Highstairs'], ['Willowbrook', 'Withy Green'],
   ['Magmasmith Kael', 'Dob the smith'], ['Abbot Seren', 'Abbot Tull'], ['Gravewarden Lysa', 'Nan Poole'], ['Quartermaster Vess', 'Quartermaster Bax'], ['Wren', 'Peg'], ['Kael', 'Dob'], ['Seren', 'Tull'], ['Lysa', 'Nan'], ['Vess', 'Bax']]
