@@ -1,7 +1,7 @@
 /* Decorating split in two (owner, 4 Dec 2026; js/data2.js D.ROOMS, js/decor.js).
    Fittings: the cottage's tiered pieces, each a stat bonus; coins total 41,100 / 140,000 / 650,000 by tier (831,100 in
    all), and no tier-3 fitting asks for mithril or ember cores.
-   Decor: 42 pieces at 250 to 5,000 coins, six spots in each of the seven rooms, every drawing different; bought once
+   Decor: 42 pieces at 250 to 5,000 coins and five you make, six spots in each of the seven rooms, every drawing different; bought once
    (spend and save together or not at all), then placed, moved, swapped and taken down for nothing; it changes no stat;
    a bad save is cleaned (unknown ids dropped, a piece in at most one spot); nothing happens in a forecast.
    Start a local server, then: IDLEWICK_URL=http://127.0.0.1:8765/index.html node tests/decor.cjs */
@@ -22,8 +22,8 @@ const assert = require('node:assert/strict');
       out.realMats = fits.every(f => f.costs.every(c => Object.keys(c).every(k => k === 'coins' || D.ITEMS[k])));
       /* the catalogue */
       const L = D.DECOR_LIST; out.pieces = L.length; out.rooms = D.ROOMS.length; out.slots = D.DECOR_SLOTS.length;
-      out.perRoom = D.ROOMS.map(x => L.filter(d => d.room === x.id).length);
-      out.prices = [Math.min(...L.map(d => d.price)), Math.max(...L.map(d => d.price))];
+      out.perRoom = D.ROOMS.map(x => L.filter(d => d.room === x.id && !d.made).length);
+      out.prices = [Math.min(...L.filter(d => !d.made).map(d => d.price)), Math.max(...L.map(d => d.price))]; out.made = L.filter(d => d.made).length;
       out.words = L.every(d => d.name && d.line && d.line.length > 8) && new Set(L.map(d => d.name)).size === L.length && new Set(L.map(d => d.id)).size === L.length;
       out.notItems = L.every(d => !D.ITEMS[d.id]);
       const urls = L.map(d => A.decorUrl(d.id)); out.drawn = urls.every(u => /^data:image\/png/.test(u)); out.distinct = new Set(urls).size;
@@ -77,9 +77,9 @@ const assert = require('node:assert/strict');
       return out; });
     assert.equal(r.fittings, 21); assert.deepEqual(r.totals, [41100, 140000, 650000], 'fittings coin totals by tier'); assert.equal(r.totals[0] + r.totals[1] + r.totals[2], 831100);
     assert.deepEqual(r.tier3Bad, [], 'no tier-3 fitting asks for mithril or ember cores'); assert.ok(r.realMats, 'every fitting material is a real item');
-    assert.equal(r.pieces, 42); assert.equal(r.rooms, 7); assert.equal(r.slots, 6); assert.deepEqual(r.perRoom, [6, 6, 6, 6, 6, 6, 6]);
+    assert.equal(r.pieces, 47); assert.equal(r.made, 5, 'five only a carpenter can make (24 Dec 2026, js/joinery_data.js)'); assert.equal(r.rooms, 7); assert.equal(r.slots, 6); assert.deepEqual(r.perRoom, [6, 6, 6, 6, 6, 6, 6]);
     assert.ok(r.prices[0] >= 250 && r.prices[1] <= 5000, 'prices ' + r.prices); for (const k of ['words', 'notItems', 'drawn', 'notFittings', 'inside']) assert.ok(r[k], k);
-    assert.equal(r.distinct, 42, 'every drawing is different'); assert.equal(r.roomPics, 7); assert.equal(r.overlaps, 0);
+    assert.equal(r.distinct, 47, 'every drawing is different'); assert.equal(r.roomPics, 7); assert.equal(r.overlaps, 0);
     assert.match(r.noHouse, /cottage/); assert.match(r.shortWhy, /200 more coins/); assert.equal(r.shortBuy, false); assert.equal(r.shortCoins, 100); assert.equal(r.shortOwned, false);
     assert.equal(r.forecastBuy, false); assert.equal(r.forecastCoins, 5000);
     assert.equal(r.failBuy, false, 'a failed save buys nothing'); assert.equal(r.failCoins, 5000); assert.equal(r.failOwned, false);
@@ -94,13 +94,13 @@ const assert = require('node:assert/strict');
     assert.ok(r.sameStats, 'decor changes no stat, bonus, XP, item or fitting');
     assert.equal(r.cleaned, '{"owned":{"fern_pot":true,"teapot":true},"rooms":{"parlour":["fern_pot",null,null,null,null,"teapot"]}}');
     assert.equal(r.cleaned2, '{"owned":{},"rooms":{}}'); assert.equal(r.oldSave, '{"owned":{},"rooms":{}}|{"fireplace":1}', 'an older save keeps its fittings and gains empty decor');
-    assert.equal(r.tabs, 'Fittings|Decor'); assert.equal(r.spots, 6); assert.equal(r.label, 'Shelf, middle: Teapot and cosy'); assert.equal(r.cards, 43); assert.equal(r.focus, '2');
+    assert.equal(r.tabs, 'Fittings|Decor'); assert.equal(r.spots, 6); assert.equal(r.label, 'Shelf, middle: Teapot and cosy'); assert.equal(r.cards, 48); assert.equal(r.focus, '2');
     for (const k of ['noSelect', 'onDecor', 'ownedFirst', 'shown', 'domInside', 'wholeScale', 'says', 'noFurnitureWord', 'fitSays']) assert.ok(r[k], k);
     assert.equal(r.clickPlaced, 'cat_bed'); assert.equal(r.clickCleared, null); assert.equal(r.domOverlap, false);
     /* keyboard: a spot is a real button, Enter on it picks it */
     await p.evaluate(() => { DQ.ui.tab.houseView = 'decor'; DQ.ui.tab.decorSlot = 0; DQ.ui.render(true); document.querySelector('#view .decor-spot[data-a="4"]').focus(); }); await p.keyboard.press('Enter');
     assert.equal(await p.evaluate(() => DQ.ui.tab.decorSlot), 4, 'Enter on a spot picks it');
     assert.deepEqual(errors, []);
-    console.log('PASS decor: fittings total 41,100 / 140,000 / 650,000; 42 different pieces, 6 spots x 7 rooms; atomic purchase; free placing that conserves ownership; no stat changes; bad saves cleaned');
+    console.log('PASS decor: fittings total 41,100 / 140,000 / 650,000; 47 different pieces, 6 spots x 7 rooms; atomic purchase; free placing that conserves ownership; no stat changes; bad saves cleaned');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

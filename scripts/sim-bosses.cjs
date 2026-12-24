@@ -41,7 +41,12 @@ const REPS = +process.env.REPS || 4;
    already had Grubnash's and Barnacle's weakness. WEAPON=hammer (or dagger) holds that kind instead. */
 const plainWeapon = S => { const w = S.equip.weapon && S.equip.weapon.replace(/_[a-z]+$/, '_' + (process.env.WEAPON || 'sword')); if (!w || !D.ITEMS[w] || w === S.equip.weapon) return; const was = S.equip.weapon; S.inv[w] = 1; if (q.canEquip(w).ok) { q.equipItem(w); delete S.inv[was]; } else delete S.inv[w]; };
 const cookLvl = id => { const r = Object.values(D.RECIPES).find(r => r.out && r.out[id]); return r ? r.lvl : 1; };
+/* RESTORED=1: every building restored in the towns up to the boss's own (the damage and food bonuses, in map order);
+   RESTORED=posts: with carved gateposts beside every one of them (js/joinery_data.js, 24 Dec 2026) */
+const TOWN_FX = { 1: [[.02, .05], [.02, .08], [.03, .08], [.04, .08], [.07, .11], [.08, .16], [.08, .16], [.09, .19]], posts: [[.03, .07], [.03, .11], [.045, .11], [.06, .11], [.10, .15], [.115, .22], [.115, .22], [.13, .26]] }[process.env.RESTORED];
+let townFx = null; if (TOWN_FX) { const fx0 = q.fx; q.fx = () => { const f = fx0(); return townFx ? { ...f, dr: (f.dr || 0) + townFx[0], heal: (f.heal || 0) + townFx[1] } : f; }; }
 const run = (boss, extra, useCounter) => {
+  if (TOWN_FX) townFx = TOWN_FX[Math.max(0, D.TOWNS.findIndex(t => t.id === boss.town))];
   q.S = q.newState(); const S = q.S; S.settings.combatTactic = process.env.TACTICS || 'automatic'; S.settings.notify = false; q.fxDirty();
   const req = (boss.tower ? D.TOWERS[boss.tower.town].rec : (boss.boss || boss.mini).req) + extra; let L = 1;
   /* a new hero starts with Health 10, so only Health has that floor: Grubnash's gate (combat 8) is Melee and Defence 7 */

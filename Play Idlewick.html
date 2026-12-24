@@ -169,6 +169,17 @@
 :root:root:root #view .magic-spell-focus .magic-emblem{display:flex!important;width:100%!important;height:112px!important;align-items:center;justify-content:center;border-bottom:1px solid var(--line2);padding-bottom:16px}
 :root:root:root #view .magic-spell-focus .magic-emblem img{width:96px!important;height:96px!important;image-rendering:pixelated}
 :root:root:root #view .ench-stage .lr-named{display:flex;align-items:center;gap:18px}
+:root:root:root #view .join-stage .join-pic{flex:none;width:184px;height:160px;padding:8px;border-radius:var(--r-act);background:var(--slot);box-shadow:inset 0 0 0 2px var(--ink-line,rgb(0 0 0/.35))}
+:root:root:root #view .join-stage .join-pic img{display:block;width:168px;height:144px;image-rendering:pixelated}
+:root:root:root #view .join-stage .join-where{display:block;margin-top:6px;font-size:var(--fs-meta);color:var(--dim)}
+:root:root:root #view .join-stage .join-fx{font-size:var(--fs-body)}
+:root:root:root #view .join-stage .activity-actions{display:flex;flex-wrap:wrap;gap:12px}
+:root:root:root:root #view .lr-join .join-card{height:auto!important;min-height:80px}
+:root:root:root:root #view .lr-join .join-card>small{white-space:normal!important;overflow:visible!important;line-height:var(--lh-snug)}
+:root:root:root #view .lr-join .lr-cat .join-up{grid-column:1/-1;display:flex;align-items:center;gap:6px}
+:root:root:root #view .lr-join .lr-cats .lw-dd-k{display:none}
+:root:root:root #view .lr-join .lr-cats .lw-dropdown,:root:root:root #view .lr-join .lr-cats .lw-dd-btn{width:100%}
+:root:root:root #view .project-card .proj-join{margin-top:12px}
 :root:root:root #view .ench-gains{display:flex;flex-wrap:wrap;gap:12px}
 :root:root:root #view .ench-gain{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:12px;background:#cbded455;border-radius:6px}
 :root:root:root #view .ench-gain small{grid-column:1/-1}
@@ -8499,6 +8510,8 @@ DQ.pace = () => DQ.data.PACE.steady;
 DQ.typeMult = () => 1;
 DQ.weakOf = () => ({ weak: [], resist: [] });
 DQ.countsAs = (m, f, dt) => dt;
+DQ.projectFx = id => ((DQ.data.PROJECTS || {})[id] || {}).fx || null;
+DQ.projectGain = id => ((DQ.data.PROJECTS || {})[id] || {}).reward || '';
 DQ.elementsOn = () => [];
 DQ.fxDirty = () => {};
 DQ.coinMult = () => 1;
@@ -10316,10 +10329,10 @@ D.VOYAGES = [
   ['smugglers_cay', 'Smugglers’ Cay', 20, 2, 36, 75, [60, 160], [['coin_pouch', [1, 1], .35], ['gem_sapphire', [1, 1], .2], ['cloth', [1, 3], .4]], 'The smugglers’ caves. The harbour wardens have a map of them.'],
   ['amber_shoals', 'Amber Shoals', 30, 2, 42, 110, [80, 200], [['ore_amber', [3, 7], .8], ['raw_tuna', [2, 5], .6], ['seed_strawberry', [1, 3], .3]], 'Shallow water where amber washes up on every tide.'],
   ['coral_reach', 'Coral Reach', 40, 3, 50, 165, [120, 300], [['raw_swordfish', [2, 4], .7], ['raw_lobster', [2, 5], .6], ['gem_emerald', [1, 1], .2]], 'You can walk along the reef at low tide. Keep an eye on the time.'],
-  ['spice_atoll', 'Spice Atoll', 52, 3, 58, 225, [160, 380], [['seed_goldleaf', [1, 3], .5], ['seed_pumpkin', [2, 4], .5], ['cloth', [2, 4], .5]], 'Traders who’ll swap rare seeds for good cloth.'],
+  ['spice_atoll', 'Spice Atoll', 52, 3, 58, 225, [160, 380], [['seed_goldleaf', [3, 6], .7], ['seed_pumpkin', [4, 8], .7], ['cloth', [4, 7], .6]], 'Traders who’ll swap rare seeds for good cloth.'],
   ['storm_spire', 'Storm Spire', 64, 4, 66, 310, [240, 520], [['raw_stormray', [1, 3], .6], ['ore_skyglass', [1, 3], .4], ['gem_ruby', [1, 1], .25]], 'A thin needle of rock that gets struck by lightning every evening, at about seven.'],
-  ['sunken_crown', 'Sunken Crown', 78, 4, 74, 440, [400, 900], [['raw_monkfish', [2, 4], .6], ['gem_diamond', [1, 1], .15], ['treasure_chest', [1, 1], .08]], 'A palace under the water, older than anything on the coast. The stairs go down.'],
-  ['worlds_edge', 'World’s Edge', 90, 5, 84, 620, [700, 1500], [['raw_voideel', [1, 3], .6], ['ore_astralite', [1, 2], .4], ['seed_starfruit', [1, 2], .3]], 'The map stops here.']
+  ['sunken_crown', 'Sunken Crown', 78, 4, 74, 440, [600, 1300], [['raw_monkfish', [8, 14], .9], ['gem_diamond', [1, 2], .3], ['treasure_chest', [1, 1], .08]], 'A palace under the water, older than anything on the coast. The stairs go down.'],
+  ['worlds_edge', 'World’s Edge', 90, 5, 84, 620, [900, 1800], [['raw_voideel', [5, 9], .9], ['ore_astralite', [2, 3], .5], ['seed_starfruit', [1, 2], .3]], 'The map stops here.']
 ].map(([id, name, lvl, boat, secs, xp, coins, loot, blurb]) => ({ id, name, lvl, boat, t: secs * 1000, xp: Math.round(secs * (6 + lvl * .42)), coins, loot: loot.filter(([k]) => D.ITEMS[k]), blurb }));
 D.VOYAGE = Object.fromEntries(D.VOYAGES.map(v => [v.id, v]));
 
@@ -10600,6 +10613,77 @@ house('magic_teapot', 34, { shard_fire: 10, shard_frost: 10, bar_bronze: 4 }, 29
 house('magic_quill', 40, { shard_aether: 15, feather: 12, ore_jet: 2 }, 4600);
 house('magic_globe', 46, { shard_frost: 15, shard_storm: 15, ore_quartz: 8, plank_oak: 1 }, 7200);
 (D.UNL.enchanting[D.ATTUNE.twin] = D.UNL.enchanting[D.ATTUNE.twin] || []).push('Put two elements on one weapon');
+})();
+
+</script>
+<script>
+(() => {
+const D = window.DQ.data, K = (name, fx, sub) => ({ name, fx, sub });
+D.JOINERY_KINDS = {
+  posts: { name: 'Carved gateposts', own: true, sub: 'An owl on one and a hare on the other. People like walking between them.' },
+  bench: K('Long bench', { regen: .05 }, 'Somewhere to sit down. There’s a cushion, and a queue for it.'),
+  table: K('Trestle table', { xp_cooking: .05 }, 'Anybody passing will tell you what your bread needs.'),
+  rack: K('Tool rack', { xp_smithing: .05 }, 'Everything hung up where you can reach it.'),
+  sieve: K('Ore sieve', { xp_mining: .05 }, 'Shovel it in at the top and see what stays.'),
+  frame: K('Cold frame', { xp_farming: .05 }, 'Seedlings under glass. You learn a lot by looking in every morning.'),
+  dovecote: K('Dovecote', { xp_beastmastery: .05 }, 'Eleven doves, and they all know you by your boots.'),
+  books: K('Book cupboard', { xp_research: .05 }, 'Take one, leave one. Mostly people take one.'),
+  lectern: K('Lectern', { xp_magic: .05 }, 'A spell book, open at the page everybody gets wrong.'),
+  target: K('Archery target', { xp_ranged: .05 }, 'Straw, stuffed tight. Mind the children.'),
+  finger: K('Fingerpost', { xp_exploration: .05 }, 'Two arms, pointing at two places. One of them’s right.'),
+  cart: K('Handcart', { gather: .03 }, 'Fewer trips. It pulls to the left.'),
+  loom: K('Loom', { xp_crafting: .05 }, 'There’s always half a blanket on it.'),
+  block: K('Chopping block', { xp_woodcutting: .05 }, 'Everybody who stops to talk splits a log or two.'),
+  drying: K('Drying rack', { xp_hunting: .05 }, 'Hides in the wind. Stand upwind.'),
+  rods: K('Rod stand', { xp_fishing: .05 }, 'Three rods to borrow, and advice you didn’t ask for.'),
+  climb: K('Climbing frame', { xp_athletics: .05 }, 'It’s for the children. You’re allowed after dark.'),
+  pell: K('Practice post', { xp_melee: .05 }, 'It’s been stabbed a lot and hasn’t complained.'),
+  cradle: K('Boat on trestles', { xp_sailing: .05 }, 'Upside down, waiting for a coat of paint. Good for seeing how a hull goes together.'),
+  stall: K('Market stall', { coin: .03 }, 'Open on all days except the one you need it.'),
+  horses: K('Pair of sawhorses', { xp_carpentry: .05 }, 'People bring you things to mend and you get better at it.'),
+  runes: K('Rune table', { xp_enchanting: .05 }, 'The marks on the top move about when it rains.'),
+  locker: K('Locked chest', { xp_thieving: .05 }, 'There’s nothing in it. The lock’s for practising on.'),
+  trellis: K('Trellis', { grow: .05 }, 'Roses, or they will be. Everything near it does better.'),
+  still: K('Barrel stand', { xp_herbalism: .05 }, 'Rainwater in one and something that needs another week in the other.')
+};
+const T = (lvl, wood, n, best) => ({ lvl, wood, n, best: best || wood });
+D.JOINERY_TOWNS = { willowbrook: T(4, 'normal', 8), mossbarrow: T(16, 'oak', 8), saltmere: T(26, 'willow', 10), ironpeak: T(42, 'maple', 10), gloomfen: T(48, 'maple', 14), emberfall: T(60, 'yew', 12), skyreach: T(70, 'magic', 14), hollow: T(90, 'elder', 14, 'wraithbark') };
+D.JOINERY = {
+  well: ['still', 'trellis', 'r'], inn: ['table', 'bench', 'r'], forge: ['rack', 'sieve', 'l'], garden: ['frame', 'dovecote', 'r'], library: ['books', 'lectern', 'r'], watchtower: ['target', 'finger', 'r'],
+  market: ['cart', 'loom', 'r'], moss_windmill: ['block', 'frame', 'r'], moss_granary: ['table', 'drying', 'r'], moss_pond: ['rods', 'dovecote', 'l'], moss_tannery: ['drying', 'rack', 'l'], moss_hall: ['climb', 'pell', 'l'],
+  jetty: ['cradle', 'stall', 'l'], salt_smokehouse: ['still', 'drying', 'l'], salt_nets: ['loom', 'cradle', 'r'], salt_lighthouse: ['finger', 'books', 'r'], salt_saltpans: ['sieve', 'table', 'l'], salt_boathouse: ['horses', 'rods', 'r'],
+  hearth: ['table', 'runes', 'l'], iron_smelter: ['rack', 'sieve', 'l'], iron_lift: ['climb', 'cart', 'r'], iron_furstore: ['drying', 'loom', 'r'], iron_assay: ['stall', 'locker', 'l'], iron_gate: ['pell', 'target', 'l'],
+  lanterns: ['lectern', 'finger', 'l'], fen_boardwalk: ['block', 'horses', 'r'], fen_herbary: ['frame', 'trellis', 'l'], fen_stilthouse: ['locker', 'climb', 'r'], fen_eelweir: ['rods', 'cradle', 'r'], fen_shrine: ['runes', 'bench', 'r'],
+  cistern: ['still', 'trellis', 'l'], ember_kiln: ['runes', 'sieve', 'l'], ember_armoury: ['pell', 'target', 'l'], ember_baths: ['climb', 'still', 'r'], ember_ward: ['lectern', 'locker', 'r'], ember_forge: ['rack', 'block', 'l'],
+  bridge: ['finger', 'horses', 'l'], sky_windchimes: ['dovecote', 'bench', 'r'], sky_terraces: ['frame', 'dovecote', 'l'], sky_scriptorium: ['books', 'lectern', 'r'], sky_eyrie: ['target', 'cart', 'l'], sky_bell: ['bench', 'loom', 'l'],
+  refuge: ['stall', 'block', 'l'], hollow_camp: ['rods', 'cart', 'l'], hollow_watch: ['pell', 'stall', 'r'], hollow_archive: ['runes', 'horses', 'r'], hollow_garden: ['trellis', 'cradle', 'r'], hollow_throne: ['books', 'locker', 'r']
+};
+
+const say = (lvl, t) => { if (lvl > 1) { const U = D.UNL.carpentry = D.UNL.carpentry || {}; (U[lvl] = U[lvl] || []).push(t); } };
+const recipe = (id, lvl, tab, input, output, xp, extra = {}) => { const r = { id, skill: 'carpentry', lvl, in: input, out: output, name: D.ITEMS[Object.keys(output)[0]].name, tab, xp, t: 2200, ev: 'carve', verb: 'Make', ...extra };
+  D.RECIPES[id] = r; (D.RLIST.carpentry = D.RLIST.carpentry || []).push(r); return r; };
+D.ITEMS.plank_wraithbark = { ...D.ITEMS.plank_elder, id: 'plank_wraithbark', name: 'Wraithbark planks', col: '#d3cfe0', val: 259, buy: undefined, wood: 'wraithbark', sub: 'Pale, light and slightly cold. The grain looks back at you.' };
+recipe('saw_wraithbark', 92, 'Planks', { log_wraithbark: 1 }, { plank_wraithbark: 1 }, 140, { verb: undefined }); say(92, 'Wraithbark planks');
+for (const [id, t] of Object.entries(D.JOINERY_TOWNS)) say(t.lvl, 'Fit joinery in ' + D.TOWN[id].name);
+
+D.FURNITURE = {};
+const furn = (id, lvl, name, input, xp) => { const item = 'made_' + id; D.ITEMS[item] = { id: item, name, ic: 'hammer', col: '#c08a52', type: 'tool', val: 0, sub: 'It’s in the cottage. Put it out from the Decor tab.', furniture: id }; D.FURNITURE[id] = lvl;
+  recipe('furnish_' + id, lvl, 'Furniture', input, { [item]: 1 }, xp, { t: 20000, once: true, cross: true, furniture: id, note: 'For the cottage. You put it out from the Decor tab there.' }); say(lvl, name); };
+furn('coat_pegs', 3, 'Coat pegs', { plank_normal: 5 }, 60);
+furn('boot_rack', 8, 'Boot rack', { plank_normal: 8 }, 140);
+furn('bread_bin', 12, 'Bread bin', { plank_oak: 5 }, 230);
+furn('footstool', 18, 'Footstool', { plank_oak: 6, wool: 3 }, 380);
+furn('sawhorse', 24, 'Sawhorse', { plank_willow: 6 }, 560);
+furn('washstand', 28, 'Washstand', { plank_willow: 8, ore_quartz: 2 }, 760);
+furn('rocking_chair', 32, 'Rocking chair', { plank_willow: 12, cloth: 3 }, 1050);
+furn('wheelbarrow', 45, 'Wheelbarrow', { plank_maple: 10, bar_steel: 2 }, 1700);
+furn('card_table', 50, 'Card table', { plank_maple: 12, cloth: 4 }, 2100);
+furn('mirror', 57, 'Standing mirror', { plank_yew: 10, ore_silver: 4 }, 2700);
+furn('longcase_clock', 64, 'Long-case clock', { plank_yew: 16, bar_mithril: 4 }, 3600);
+furn('globe', 74, 'Globe', { plank_magic: 10, cloth: 4 }, 4400);
+furn('dolls_house', 78, 'Dolls’ house', { plank_magic: 18, cloth: 6 }, 5400);
+furn('writing_desk', 86, 'Writing desk', { plank_elder: 20, bar_adamant: 4 }, 7000);
+furn('draught_harp', 95, 'Wraithbark harp', { plank_wraithbark: 20, string: 30 }, 9500);
 })();
 
 </script>
@@ -16624,6 +16708,7 @@ function sceneAt(town, stages, extras) {
       }
       if (sg > 0 && sg < 4) drawFolk(x, X + at[0][0] + 1, Y + at[0][1] - 1, folkLook(seeded(id + ':builder')), 0, 1);
       if (sg >= 4 && extras.signs && extras.signs[id] && A.signBoard) { const sb = A.signHung ? A.signHung(extras.signs[id], TK) : A.signBoard(extras.signs[id]); if (sb) blit(sb, X + 23, Y + 9); }
+      if (sg >= 4 && extras.join && extras.join[id] && A.joineryArt) { const j = A.joineryArt(id, extras.join[id], TK); if (j) blit(j.c, X + j.x, Y + j.y); }
       if (sg >= 4) { const lr = seeded(town + ':' + id + ':folk'); drawFolk(x, X + at[0][0], Y + at[0][1], folkLook(lr), 0, 1); drawFolk(x, X + at[1][0], Y + at[1][1], folkLook(lr), 0, -1); } }); } };
   const finish = () => {
   draws.sort((a, b) => a[0] - b[0]); for (const [, fn] of draws) fn();
@@ -23880,9 +23965,7 @@ DQ.fx = () => {
       if (k.startsWith('xp_')) f.xp[k.slice(3)] = (f.xp[k.slice(3)] || 0) + v; else if (k.startsWith('speed_')) f.speed[k.slice(6)] = (f.speed[k.slice(6)] || 0) + v; else f[k] += v; });
   });
   if (DQ.techFx) DQ.techFx(f);
-  if (S().projects && S().projects.well && (!DQ.projectBenefitActive || DQ.projectBenefitActive('well')) && !(S().damaged || {}).well) f.regen += .1;
-  if (S().projects && S().projects.inn && (!DQ.projectBenefitActive || DQ.projectBenefitActive('inn')) && !(S().damaged || {}).inn) f.heal += .05;
-  for(const [id,p] of Object.entries(D.PROJECTS||{}))if(S().projects[id]&&(!DQ.projectBenefitActive||DQ.projectBenefitActive(id))&&p.fx&&!(S().damaged||{})[id])for(const [key,value] of Object.entries(p.fx)){
+  for(const [id,p] of Object.entries(D.PROJECTS||{}))if(S().projects[id]&&(!DQ.projectBenefitActive||DQ.projectBenefitActive(id))&&p.fx&&!(S().damaged||{})[id])for(const [key,value] of Object.entries(DQ.projectFx(id)||{})){
     if(key.startsWith('speed_'))f.speed[key.slice(6)]=(f.speed[key.slice(6)]||0)+value; else if(key.startsWith('xp_'))f.xp[key.slice(3)]=(f.xp[key.slice(3)]||0)+value; else f[key]=(f[key]||0)+value;
   }
   for (const [town, r] of Object.entries(D.TOWN_RESTORED || {})) if (DQ.townRewardActive && DQ.townRewardActive(town)) for (const [key, value] of Object.entries(r.fx)) {
@@ -24843,8 +24926,9 @@ DQ.mastNext = (kind, id, full) => { const m = DQ.mastInfo(kind, id), discovery =
   if (discovery && (!m.next || discovery.left <= m.next - m.n)) return `${v} ${DQ.fmt(discovery.left)} more, a recipe`;
   return discovery && full ? `${entry}, a recipe after ${DQ.fmt(discovery.left)}` : entry; };
 DQ.mastTip = (kind, id) => { const m = DQ.mastInfo(kind, id); return `Field guide ${m.next ? `${m.stars}/${STEPS.length}` : 'complete'}, ${DQ.mastNext(kind, id, true).replace(/^Complete, /, '')}`; };
-DQ.mastBadge = (kind, id) => { if (kind === 'fight' || kind === 'alch') return ''; const m = DQ.mastInfo(kind, id); return DQ.studyBar(m.pct, !m.next); };
-DQ.mastLine = (kind, id) => { if (kind === 'fight' || kind === 'alch') return ''; const m = DQ.mastInfo(kind, id);
+const oneOff = (kind, id) => kind === 'recipe' && !!(DQ.data.RECIPES[id] || {}).once;
+DQ.mastBadge = (kind, id) => { if (kind === 'fight' || kind === 'alch' || oneOff(kind, id)) return ''; const m = DQ.mastInfo(kind, id); return DQ.studyBar(m.pct, !m.next); };
+DQ.mastLine = (kind, id) => { if (kind === 'fight' || kind === 'alch' || oneOff(kind, id)) return ''; const m = DQ.mastInfo(kind, id);
   return `<div class="mast-line ${m.next ? (m.pct >= 90 ? 'near' : '') : 'max'}" data-tip="text:${DQ.esc(DQ.mastTip(kind, id))}" role="group" aria-label="${DQ.esc(DQ.mastTip(kind, id))}"><span class="mast-k">${DQ.ico ? DQ.ico('book') : ''}Field guide <b>${m.stars}/${STEPS.length}</b></span><span class="mast-pips">${Array.from({ length: STEPS.length }, (_, i) => `<i class="${i < m.stars ? 'on' : ''}"></i>`).join('')}</span><span class="bar"><i style="width:${m.pct}%"></i></span><small class="mast-next">${DQ.esc(DQ.mastNext(kind, id))}</small></div>`; };
 const grow0 = DQ.growDur; if (grow0) DQ.growDur = c => Math.round(grow0(c) * (1 - DQ.mastSpeed('crop', c.id)));
 const period0 = DQ.animalPeriod; if (period0) DQ.animalPeriod = a => period0(a) * (1 - DQ.mastSpeed('animal', a.id));
@@ -25203,7 +25287,7 @@ DQ.recipeGroup = r => {
 };
 UI.V.recipes = sk => {
   const openRecipe=r=>DQ.recipeLvlOk(r)&&DQ.recipeDiscovered(r)?1:0;
-  const list=D.RLIST[sk].filter(r=>!DQ.recipeShown||DQ.recipeShown(r)).sort((a,b)=>(openRecipe(b)-openRecipe(a))||a.lvl-b.lvl||a.name.localeCompare(b.name)),grp=r=>DQ.recipeGroup(r),order=['Fish','Fish suppers','Game','Farmhouse','Travel meals','Lures','Bait','Smelting','Bronze','Iron','Steel','Mithril','Adamant','Runite','Astral','Basics','Armour','Wood','Arrows','Jewellery','Charms','Tools','Discovered recipes'],groups=[...new Set(list.map(r=>grp(r).g))].sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
+  const list=D.RLIST[sk].filter(r=>!DQ.recipeShown||DQ.recipeShown(r)).sort((a,b)=>(openRecipe(b)-openRecipe(a))||a.lvl-b.lvl||a.name.localeCompare(b.name)),grp=r=>DQ.recipeGroup(r),order=['Fish','Fish suppers','Game','Farmhouse','Travel meals','Lures','Bait','Smelting','Bronze','Iron','Steel','Mithril','Adamant','Runite','Astral','Basics','Armour','Wood','Arrows','Jewellery','Charms','Tools','Planks','Workshop','Boat fittings','Furniture','Discovered recipes'],groups=[...new Set(list.map(r=>grp(r).g))].sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
   const g=UI.tab[sk]=groups.includes(UI.tab[sk])?UI.tab[sk]:(groups.find(x=>list.some(r=>grp(r).g===x&&DQ.recipeLvlOk(r)&&DQ.recipeDiscovered(r)&&DQ.canMake(r)))||groups[0]);
   const from=y=>+(/^Level (\d+)/.exec(y)||[])[1]||0,subs=[...new Set(list.filter(r=>grp(r).g===g).map(r=>grp(r).s).filter(Boolean))].sort((a,b)=>from(a)-from(b)),sub=UI.tab[sk+'sub']=subs.includes(UI.tab[sk+'sub'])?UI.tab[sk+'sub']:subs[0],only=UI.tab[sk+'ready'];
   const inG=(r,x,y)=>grp(r).g===x&&(!y||grp(r).s===y),chip=(x,y,on,act,b)=>{const rs=list.filter(r=>inG(r,x,y)),ready=rs.filter(r=>DQ.recipeLvlOk(r)&&DQ.recipeDiscovered(r)&&DQ.canMake(r)).length,min=Math.min(...rs.map(r=>r.lvl)),locked=(DQ.lvl(sk)<min&&!rs.some(r=>DQ.recipeLvlOk(r)))||rs.every(r=>!DQ.recipeDiscovered(r)&&!(r.secret&&DQ.recipeKnown(r.secret)));
@@ -25223,7 +25307,7 @@ UI.V.recipes = sk => {
     discoverItem:undiscovered?discovery.item:null,short:gate?gate:undiscovered?UI.actWords(DQ.findVerb(discovery.item),D.ITEMS[discovery.item].name):undefined,reason:complete?'Completed, kept permanently':undiscovered?discovery.reason:gate?gate:lvlLock?`Needs ${D.SK[sk].name} ${r.lvl}`:miss.length?`Missing ${miss.join(', ')}`:'',
     stateText:complete?'✓ Kept':gate?gate:lvlLock?`${D.SK[sk].name} ${r.lvl} (you are ${DQ.lvl(sk)})`:miss.length?`Missing ${miss.length===1?miss[0]:miss.length+' materials'}`:'',
     caption:`Level ${r.lvl}${it&&it.heal?`, +${it.heal} HP`:''}`,
-    info:`${UI.recipeGateLinks?UI.recipeGateLinks(r):''}${r.note?`<p>${esc(r.note)}</p>`:''}<p class="activity-metrics">${(r.xp*DQ.xpMult(sk)).toFixed(1)} XP, ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s${r.burn?`, ${Math.round(DQ.burnChance(r)*100)}% burn chance`:''}${it&&it.heal?`, heals ${it.heal} health`:''}${UI.floLine?UI.floLine(sk):''}</p>${UI.goalLine?UI.goalLine(sk):''}<div class="recipe-ingredients">${Object.entries(r.in).map(([id,n])=>UI.needTile(id,n,{live:true})).join('')}</div>`};});
+    info:`${UI.recipeGateLinks?UI.recipeGateLinks(r):''}${r.note?`<p>${esc(r.note)}</p>`:''}<p class="activity-metrics">${(r.xp*DQ.xpMult(sk)).toFixed(1)} XP, ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s${r.burn?`, ${Math.round(DQ.burnChance(r)*100)}% burn chance`:''}${it&&it.heal?`, heals ${it.heal} health`:''}${UI.floLine&&!r.once?UI.floLine(sk):''}</p>${UI.goalLine?UI.goalLine(sk):''}<div class="recipe-ingredients">${Object.entries(r.in).map(([id,n])=>UI.needTile(id,n,{live:true})).join('')}</div>`};});
   const verb=sk==='exploration'?'Start':sk==='cooking'?'Cook':sk==='smithing'||sk==='carpentry'?'Make':'Craft';
   if(LR_RECIPES.includes(sk)){
     UI.taskToolbar[sk]='';
@@ -29696,8 +29780,8 @@ DQ.questImpact = id => id === 'first_steps'
   ? ({ kitchen: 'Fed the repair crew and got the inn started.', timber: 'Restocked Withy Green’s timber for the well.' }[DQ.openingRouteId ? DQ.openingRouteId() : ''] || 'Helped Withy Green start on the well.')
   : ({ hungry_cook: 'Brought Mabel’s kitchen back to life.' }[id] || '');
 D.PROJECTS = {
-  well: { town: 'willowbrook', name: 'Restore the village well', cost: { log_normal: 20, coins: 25 }, reward: 'You heal 10% faster outside fights.', story: 'The winch turns and the new bucket doesn’t leak. There was a queue by seven.' },
-  inn: { town: 'willowbrook', name: 'Reopen the village inn', cost: { log_normal: 10, shrimp: 12, coins: 50 }, reward: 'Food restores 5% more health.', story: 'Four rooms made up and three taken. Mabel has put a pie in the window to get the fourth.' },
+  well: { town: 'willowbrook', name: 'Restore the village well', cost: { log_normal: 20, coins: 25 }, reward: 'You heal 10% faster outside fights.', story: 'The winch turns and the new bucket doesn’t leak. There was a queue by seven.', fx: { regen: .1 } },
+  inn: { town: 'willowbrook', name: 'Reopen the village inn', cost: { log_normal: 10, shrimp: 12, coins: 50 }, reward: 'Food restores 5% more health.', story: 'Four rooms made up and three taken. Mabel has put a pie in the window to get the fourth.', fx: { heal: .05 } },
   forge: { town: 'willowbrook', name: 'Rekindle the village forge', cost: { bar_bronze: 10, log_oak: 15, coins: 300 }, reward: 'Smithing is 5% faster.', story: 'The forge has been lit every day this week. Brannoc has moved his stool closer to it.', fx: { speed_smithing: .05 } },
   garden: { town: 'willowbrook', name: 'Plant the village gardens', cost: { crop_potato: 15, crop_onion: 10, coins: 200 }, reward: 'Crops grow 5% faster.', story: 'Potatoes and onions on the old common, and sweet peas on the fence because Hettie asked.', fx: { grow: .05 } },
   library: { town: 'willowbrook', name: 'Reopen the reading room', cost: { log_oak: 25, feather: 20, coins: 800 }, reward: 'XP +2% in every skill.', story: 'Open until nine. Most of the books are about sheep.', fx: { xpAll: .02 } },
@@ -30235,7 +30319,7 @@ UI.projectsPanel = () => {
   const shortfall = DQ.projectShortfall(id);
   const [missing, count] = shortfall.find(([item]) => item !== 'coins') || shortfall[0] || [];
   const siteNow = `<small class="site-now ps-${done ? 'done' : now}">${esc(D.TOWN[town].name)}: ${esc(DQ.PROJECT_STATE[done ? 'done' : now][0])}</small>`;
-  const gain = String(project.reward || '').split(/(?<=\.)\s/)[0];
+  const gain = String(done ? DQ.projectGain(id) : project.reward || '').split(/(?<=\.)\s/)[0];
   const story = `<p class="proj-story">${esc(done ? project.story : D.PROJECT_NOW[id] || '')}</p>${gain ? `<p class="proj-benefit">${ico(done ? 'check' : 'star')}${esc(gain)}</p>` : ''}${done && voice ? `<p class="villager-line"><b>${esc(voice[0])}:</b> “${esc(voice[1])}”</p>` : ''}`;
   const lines = done ? '' : `<div class="proj-lines" aria-label="What it needs">${Object.entries(project.cost).map(([material, n]) => {
     const got = Math.min(n, g[material] || 0), left = n - got;
@@ -30256,7 +30340,7 @@ UI.projectsPanel = () => {
       ${S().villageProceedsAt ? `<button class="btn sm" data-do="villageproceeds" ${DQ.villageProceeds() ? '' : 'disabled'}>Collect the town’s takings: ${fmt(DQ.villageProceeds())} coins</button>` : ''}
       ${changes.length ? `<div class="village-changes">${changes.map(q=>`<p class="village-change">✓ ${esc(D.QM[q].name)}. ${esc(DQ.questImpact(q))}</p>`).join('')}</div>` : ''}</section>
     <section class="panel project-card ${done ? 'done' : ''}"><div class="phead"><div>${siteNow}<h2>${esc(project.name)}</h2></div>${pinButton(id, true)}</div>
-      <div class="project-detail">${story}${lines}</div>${actions}
+      <div class="project-detail">${story}${lines}</div>${actions}${done && UI.joineryLine ? UI.joineryLine(id) : ''}
     </section></div>`;
 };
 
@@ -48758,6 +48842,134 @@ for (const [k, f] of [['house:broom', () => broom(1)], ['house:pot', () => pot(2
 <script>
 (() => {
 const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H) return;
+const { G, P, rim, pal } = H, box = (g, x, y, w, h, c) => g.poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], c);
+const GHOST = pal('#f4f1f8', '#d3cfe0', '#a9a6c2', '#7b789b', '#383555');
+H.JOINER_WOOD = { normal: P.wood, oak: P.oak, willow: P.willow, maple: P.maple, yew: P.yew, magic: P.magic, elder: P.elder, wraithbark: GHOST };
+const post = (g, x, y0, y1, w, W) => { box(g, x, y0, w, y1 - y0, W.m); box(g, x, y0, 1, y1 - y0, W.l); if (w > 2) box(g, x + w - 1, y0, 1, y1 - y0, W.d); };
+const rail = (g, x, y, w, h, W) => { box(g, x, y, w, h, W.m); box(g, x, y, w, 1, W.l); if (h > 2) box(g, x, y + h - 1, w, 1, W.d); };
+const done = (g, W, ...more) => g.outline(rim([[W], ...more.map(p => [p])]));
+const J = {};
+J.posts = W => { const g = new G(64, 64);
+  for (const x of [2, 54]) { post(g, x + 1, 44, 63, 6, W); box(g, x, 42, 8, 2, W.l); box(g, x, 44, 8, 1, W.d); box(g, x, 60, 8, 3, W.m); box(g, x, 60, 8, 1, W.l); g.line([[x + 3, 47], [x + 5, 49], [x + 3, 51], [x + 5, 53], [x + 3, 55], [x + 5, 57]], W.x); }
+  g.poly([[3, 33], [5, 35], [7, 35], [9, 33], [10, 38], [9, 42], [3, 42], [2, 38]], W.m); g.poly([[3, 33], [5, 35], [5, 42], [3, 42], [2, 38]], W.l); g.dots([[4, 37], [7, 37]], W.x); g.px(6, 39, P.gold.l); g.dots([[4, 41], [6, 41], [8, 41]], W.d);
+  g.poly([[56, 29], [58, 29], [58, 35], [60, 35], [61, 30], [62, 31], [62, 38], [61, 42], [55, 42], [54, 38], [56, 36]], W.m); g.line([[56, 30], [56, 35]], W.h); g.line([[55, 38], [55, 41]], W.l); g.dots([[57, 37]], W.x); g.px(55, 39, P.pink.m); g.dots([[60, 40], [60, 41]], W.d);
+  return done(g, W); };
+J.bench = W => { const g = new G(32, 32); for (const x of [4, 26]) post(g, x, 15, 31, 2, W); rail(g, 3, 16, 26, 2, W); rail(g, 3, 20, 26, 2, W); rail(g, 1, 24, 30, 3, W); g.line([[2, 21], [1, 22], [1, 24]], W.m); g.line([[29, 21], [30, 22], [30, 24]], W.d); box(g, 9, 27, 1, 1, W.d); box(g, 21, 27, 1, 1, W.d);
+  g.poly([[18, 21], [26, 21], [27, 26], [18, 26]], P.red.m); g.poly([[18, 21], [26, 21], [26, 22], [18, 22]], P.red.l); g.dots([[20, 24], [23, 24], [25, 24]], P.linen.l); return done(g, W, P.red, P.linen); };
+J.table = W => { const g = new G(32, 32), C = P.linen; g.line([[6, 22], [3, 30]], W.m); g.line([[7, 22], [10, 30]], W.d); g.line([[24, 22], [21, 30]], W.m); g.line([[25, 22], [28, 30]], W.d); g.line([[5, 27], [26, 27]], W.d); rail(g, 1, 19, 30, 3, W);
+  g.poly([[9, 19], [22, 19], [23, 24], [20, 23], [17, 25], [13, 23], [10, 24]], C.l); g.line([[9, 19], [22, 19]], C.h); g.line([[16, 21], [16, 23]], C.d);
+  g.poly([[3, 19], [3, 13], [4, 11], [8, 11], [8, 19]], P.blue.m); g.line([[3, 13], [3, 18]], P.blue.l); g.line([[9, 13], [10, 14], [9, 16]], P.blue.d); g.poly([[13, 19], [12, 16], [15, 14], [20, 14], [22, 17], [21, 19]], P.brown.m); g.line([[13, 16], [16, 14], [19, 14]], P.brown.h); g.dots([[15, 16], [18, 16]], P.brown.d);
+  g.ell(27, 17, 2.6, 2.4, P.red.m); g.px(26, 16, P.red.h); return done(g, W, C, P.blue, P.brown, P.red); };
+J.rack = W => { const g = new G(32, 32), I = P.iron; post(g, 3, 9, 31, 3, W); post(g, 26, 9, 31, 3, W); rail(g, 1, 11, 30, 3, W); g.line([[3, 30], [0, 31]], W.d); g.line([[28, 30], [31, 31]], W.d);
+  g.line([[9, 14], [9, 26]], P.leather.m); box(g, 6, 24, 7, 4, I.m); box(g, 6, 24, 7, 1, I.l);
+  g.line([[15, 14], [14, 20], [16, 28]], I.m); g.line([[17, 14], [18, 20], [16, 28]], I.d); g.px(16, 20, I.h);
+  g.poly([[21, 16], [25, 16], [24, 28], [22, 28]], I.l); g.line([[21, 17], [21, 27]], I.m); box(g, 21, 13, 4, 3, P.leather.m); return done(g, W, I, P.leather); };
+J.sieve = W => { const g = new G(32, 32), I = P.iron, S = P.stone; g.line([[23, 10], [27, 30]], W.d); g.line([[24, 10], [28, 30]], W.d); g.poly([[2, 27], [18, 7], [25, 10], [10, 30]], W.m); g.poly([[2, 27], [18, 7], [19, 8], [4, 28]], W.l); g.poly([[6, 26], [18, 10], [22, 12], [10, 28]], I.d);
+  for (const k of [0, 1, 2, 3]) g.line([[8 + k * 3.4, 24 - k * 4.3], [12 + k * 3.4, 26 - k * 4.3]], I.l); g.line([[8, 27], [20, 11]], I.l);
+  g.poly([[14, 31], [17, 26], [21, 24], [26, 27], [29, 31]], S.m); g.poly([[17, 26], [21, 24], [22, 28], [17, 29]], S.l); g.dots([[24, 28], [25, 28], [20, 30]], P.copper.l); g.dots([[27, 30], [16, 30]], S.d); return done(g, W, I, S, P.copper); };
+J.frame = W => { const g = new G(32, 32), C = P.glass, V = P.green; g.poly([[1, 22], [30, 22], [30, 31], [1, 31]], W.m); box(g, 1, 22, 29, 1, W.l); box(g, 1, 27, 29, 1, W.d); box(g, 15, 22, 1, 9, W.d);
+  g.poly([[2, 17], [28, 17], [30, 22], [1, 22]], P.soil.m); for (const [x, y] of [[5, 19], [10, 18], [15, 19], [21, 18], [26, 19]]) { g.dots([[x, y], [x - 1, y - 1], [x + 1, y - 1], [x, y - 2]], V.m); g.px(x - 1, y - 2, V.h); }
+  g.poly([[3, 8], [27, 8], [28, 16], [2, 16]], C.m); g.line([[3, 8], [27, 8]], W.l); g.line([[2, 16], [28, 16]], W.m); for (const x of [3, 11, 19, 27]) g.line([[x, 8], [x, 16]], W.m); g.line([[6, 13], [9, 10]], C.h); g.line([[14, 14], [17, 11]], C.l); g.line([[24, 16], [24, 21]], W.d); return done(g, W, C, V, P.soil); };
+J.dovecote = W => { const g = new G(32, 32), R = P.slate, F = P.white; post(g, 14, 18, 31, 4, W); g.line([[13, 24], [10, 20]], W.d); g.line([[18, 24], [21, 20]], W.d); g.poly([[7, 8], [25, 8], [25, 19], [7, 19]], W.m); box(g, 7, 8, 2, 11, W.l); box(g, 23, 8, 2, 11, W.d); rail(g, 5, 18, 22, 2, W); box(g, 7, 13, 18, 1, W.d);
+  for (const [x, y] of [[11, 10], [17, 10], [21, 10], [11, 15], [20, 15]]) box(g, x, y, 2, 3, W.x); g.poly([[4, 9], [16, 0], [28, 9]], R.m); g.poly([[4, 9], [16, 0], [15, 5], [8, 9]], R.l); g.line([[10, 7], [14, 7]], R.d);
+  g.poly([[14, 17], [15, 14], [17, 14], [19, 16], [21, 16], [19, 18], [15, 18]], F.l); g.px(16, 13, F.l); g.px(14, 14, P.gold.m); g.line([[17, 16], [20, 17]], F.d); return done(g, W, R, F); };
+J.books = W => { const g = new G(32, 32); box(g, 5, 6, 18, 25, W.m); box(g, 5, 6, 18, 2, W.l); box(g, 4, 4, 20, 2, W.l); box(g, 7, 9, 14, 20, W.x); for (const y of [15, 22]) box(g, 7, y, 14, 1, W.l);
+  const B = [P.red, P.blue, P.green, P.gold, P.purple, P.teal]; [[8, 10], [10, 11], [12, 10], [15, 11], [18, 10], [8, 17], [11, 16], [13, 17], [15, 17], [9, 24], [11, 23], [14, 24], [17, 23], [19, 24]].forEach(([x, y], i) => { const C = B[(i * 5 + 1) % 6], b = y < 15 ? 15 : y < 22 ? 22 : 29; box(g, x, y, 2, b - y, C.m); g.px(x, y, C.h); }); g.line([[16, 21], [20, 18]], P.linen.l); g.line([[16, 20], [19, 17]], P.linen.m);
+  g.poly([[23, 7], [30, 9], [30, 31], [23, 30]], W.m); g.line([[23, 8], [23, 30]], W.l); g.line([[25, 11], [28, 12]], W.d); g.line([[25, 26], [28, 27]], W.d); g.px(29, 20, P.gold.l); return done(g, W, ...B, P.linen); };
+J.lectern = W => { const g = new G(32, 32), L = P.paper; g.poly([[8, 28], [23, 28], [25, 31], [6, 31]], W.d); box(g, 8, 28, 15, 1, W.l); post(g, 14, 14, 28, 4, W); g.line([[12, 17], [14, 21]], W.d); g.line([[20, 17], [18, 21]], W.d); g.poly([[4, 16], [25, 8], [28, 11], [7, 19]], W.m); g.line([[7, 19], [28, 11]], W.l); g.line([[7, 20], [28, 12]], W.d);
+  g.poly([[5, 12], [13, 8], [15, 10], [16, 13], [8, 17]], L.l); g.poly([[15, 10], [22, 5], [26, 9], [16, 13]], L.h); g.line([[15, 10], [16, 13]], L.d); g.line([[8, 13], [13, 11]], L.d); g.line([[10, 15], [14, 13]], L.d); g.line([[18, 9], [21, 8]], L.d); g.line([[19, 11], [23, 9]], L.d); g.line([[26, 11], [27, 16]], P.red.m); return done(g, W, L, P.red); };
+J.target = W => { const g = new G(32, 32), S = P.rope; g.line([[8, 14], [3, 31]], W.m); g.line([[9, 14], [4, 31]], W.l); g.line([[23, 14], [28, 31]], W.d); g.line([[22, 14], [27, 31]], W.m); g.line([[16, 5], [16, 2]], W.m); g.ell(16, 15, 11.5, 11.5, S.m); g.ell(15, 14, 10, 10, S.l); g.ell(16, 15, 8.4, 8.4, P.white.l); g.ell(16, 15, 6, 6, P.blue.m); g.ell(16, 15, 3.4, 3.4, P.red.l); g.dots([[7, 9], [6, 19], [24, 21], [22, 6]], S.d);
+  g.line([[17, 14], [25, 9]], P.wood.d); g.dots([[25, 8], [26, 9], [27, 8]], P.white.h); return done(g, W, S, P.white, P.blue, P.red); };
+J.finger = W => { const g = new G(32, 32); post(g, 14, 3, 31, 3, W); g.poly([[13, 3], [15, 0], [18, 3]], W.l); g.poly([[17, 6], [27, 5], [31, 8], [27, 11], [17, 11]], W.m); g.line([[17, 6], [27, 5]], W.h); g.line([[19, 8], [21, 9], [23, 8], [25, 8]], W.x); g.poly([[14, 14], [5, 13], [0, 16], [5, 19], [14, 19]], W.l); g.line([[5, 19], [14, 19]], W.d); g.line([[5, 16], [7, 15], [9, 17], [11, 16]], W.x);
+  g.poly([[8, 31], [11, 27], [21, 27], [24, 31]], P.stone.m); g.line([[11, 27], [16, 27]], P.stone.l); g.dots([[13, 29], [19, 30]], P.stone.d); return done(g, W, P.stone); };
+J.cart = W => { const g = new G(32, 32), I = P.iron, L = P.linen; g.poly([[7, 17], [8, 11], [13, 9], [17, 12], [17, 17]], L.m); g.poly([[8, 12], [12, 9], [12, 14], [8, 17]], L.l); g.line([[11, 9], [13, 9]], L.d); g.poly([[16, 17], [18, 12], [23, 13], [24, 17]], P.green.m); g.dots([[18, 13], [20, 12], [22, 14]], P.green.h);
+  g.line([[1, 14], [8, 19]], W.l); g.line([[1, 15], [8, 20]], W.d); g.poly([[5, 17], [27, 17], [26, 23], [7, 23]], W.m); box(g, 5, 17, 22, 1, W.l); box(g, 6, 20, 20, 1, W.d); g.line([[8, 23], [7, 30]], W.d); g.ell(20, 25, 6, 6, W.d); g.ell(20, 25, 4.4, 4.4, W.l); g.line([[20, 20], [20, 30]], W.d); g.line([[15, 25], [25, 25]], W.d); g.ell(20, 25, 1.4, 1.4, I.l); return done(g, W, I, L, P.green); };
+J.loom = W => { const g = new G(32, 32), L = P.linen; post(g, 4, 3, 31, 3, W); post(g, 25, 3, 31, 3, W); g.line([[3, 30], [1, 31]], W.d); g.line([[28, 30], [30, 31]], W.d); rail(g, 2, 4, 28, 3, W); for (let x = 8; x < 25; x += 2) g.line([[x, 7], [x, 16]], x % 4 ? L.m : L.l);
+  g.poly([[7, 15], [25, 15], [25, 26], [7, 26]], P.blue.m); box(g, 7, 17, 18, 2, P.yellow.l); box(g, 7, 21, 18, 1, P.red.l); g.line([[9, 24], [11, 23], [13, 24], [15, 23], [17, 24], [19, 23], [21, 24], [23, 23]], P.linen.l); rail(g, 6, 26, 20, 2, W); g.poly([[14, 13], [21, 11], [22, 13], [15, 15]], P.brown.l); return done(g, W, L, P.blue, P.yellow, P.red, P.brown); };
+J.block = W => { const g = new G(32, 32), I = P.steel; g.poly([[7, 20], [22, 20], [23, 31], [6, 31]], W.m); g.poly([[7, 20], [11, 20], [10, 31], [6, 31]], W.l); g.line([[19, 23], [20, 30]], W.d); g.line([[14, 24], [14, 29]], W.d); g.ell(14.5, 20, 8, 2.8, W.h); g.ell(14.5, 20, 4.6, 1.5, W.l); g.px(14, 19, W.d);
+  g.line([[17, 17], [27, 5]], P.leather.l); g.line([[18, 17], [28, 6]], P.leather.d); g.poly([[11, 13], [15, 10], [20, 16], [16, 20], [12, 18]], I.m); g.poly([[11, 13], [13, 12], [15, 19], [12, 18]], I.h);
+  for (const [x, y] of [[23, 27], [26, 23], [0, 26]]) { box(g, x, y, 6, 4, W.d); box(g, x, y, 2, 4, W.h); } return done(g, W, I, P.leather); };
+J.drying = W => { const g = new G(32, 32), F = P.fur, B = P.brown; g.line([[4, 31], [8, 5]], W.m); g.line([[5, 31], [9, 5]], W.l); g.line([[13, 31], [8, 5]], W.d); g.line([[27, 31], [23, 5]], W.m); g.line([[28, 31], [24, 5]], W.d); g.line([[19, 31], [23, 5]], W.d); rail(g, 2, 7, 28, 2, W);
+  g.poly([[7, 9], [15, 9], [16, 18], [14, 22], [12, 20], [10, 24], [7, 20]], B.m); g.poly([[7, 9], [10, 9], [9, 21], [7, 20]], B.l); g.line([[12, 12], [13, 17]], B.d); g.poly([[17, 9], [25, 9], [25, 17], [23, 21], [21, 18], [18, 20]], F.m); g.poly([[17, 9], [20, 9], [19, 19], [18, 20]], F.l); g.line([[23, 11], [23, 15]], F.d); g.dots([[8, 8], [14, 8], [18, 8], [24, 8]], P.linen.l); return done(g, W, F, B); };
+J.rods = W => { const g = new G(32, 32), K = P.sand; rail(g, 3, 19, 20, 2, W); g.line([[4, 21], [2, 31]], W.m); g.line([[21, 21], [23, 31]], W.d); g.line([[12, 21], [12, 31]], W.m); rail(g, 3, 28, 20, 2, W);
+  for (const [a, b, c] of [[5, 9, P.wood], [11, 17, P.maple], [17, 26, P.wood]]) { g.line([[a, 30], [b, 1]], c.m); g.line([[a + 1, 29], [a + 1.8, 22]], c.l); } g.line([[9, 1], [11, 8], [10, 12]], P.linen.l); g.line([[26, 1], [29, 8], [28, 13]], P.linen.l); g.dots([[28, 14], [28, 15]], P.red.l); g.px(10, 13, P.red.l);
+  g.poly([[22, 24], [30, 24], [31, 31], [21, 31]], K.m); g.line([[22, 24], [30, 24]], K.h); g.line([[22, 27], [30, 27]], K.d); g.line([[22, 30], [30, 30]], K.d); g.poly([[24, 24], [27, 20], [29, 21], [28, 24]], P.ice.m); g.px(27, 21, P.ice.x); return done(g, W, K, P.ice, P.linen, P.red); };
+J.climb = W => { const g = new G(32, 32), R = P.rope; post(g, 3, 6, 31, 2, W); post(g, 14, 2, 31, 3, W); post(g, 27, 6, 31, 2, W); rail(g, 1, 6, 15, 2, W); rail(g, 15, 3, 15, 2, W); for (const y of [11, 16, 21, 26]) rail(g, 5, y, 9, 1, W); g.line([[23, 5], [22, 14], [23, 25]], R.l); g.line([[24, 5], [23, 14], [24, 25]], R.d); for (const y of [11, 17]) box(g, 22, y, 3, 2, R.m); g.poly([[21, 24], [26, 24], [25, 28], [22, 28]], R.l); g.line([[22, 27], [25, 27]], R.d);
+  g.poly([[17, 31], [20, 29], [27, 29], [30, 31]], P.sand.m); return done(g, W, R, P.sand); };
+J.pell = W => { const g = new G(32, 32), S = P.rope, B = P.red; post(g, 14, 2, 31, 4, W); rail(g, 4, 11, 24, 3, W); g.poly([[11, 13], [21, 13], [22, 24], [10, 24]], S.m); g.poly([[11, 13], [14, 13], [13, 24], [10, 24]], S.l); g.line([[11, 16], [21, 16]], P.leather.d); g.line([[10, 21], [22, 21]], P.leather.d); g.dots([[9, 25], [13, 25], [17, 25], [21, 25], [18, 18], [19, 19]], S.d);
+  g.ell(16, 6, 4.4, 4.6, S.m); g.ell(15, 5, 3, 3, S.l); g.dots([[14, 6], [18, 6]], S.x); g.line([[14, 8], [17, 9]], S.x); g.poly([[1, 9], [9, 9], [9, 16], [5, 20], [1, 16]], B.m); g.poly([[1, 9], [5, 9], [5, 20], [1, 16]], B.l); g.line([[1, 12], [9, 12]], P.gold.l); g.line([[25, 8], [28, 18]], W.l); return done(g, W, S, B, P.gold); };
+J.cradle = W => { const g = new G(32, 32), B = P.teal; g.poly([[2, 12], [30, 10], [27, 18], [22, 21], [9, 21], [5, 18]], B.m); g.poly([[2, 12], [30, 10], [29, 13], [4, 15]], B.l); g.line([[5, 18], [27, 17]], B.d); g.line([[2, 11], [30, 9]], W.h); g.poly([[29, 9], [31, 5], [31, 11]], W.m); g.line([[12, 10], [23, 3]], W.l); g.poly([[22, 3], [25, 0], [27, 2], [24, 5]], W.m); g.px(8, 13, P.white.h);
+  for (const x of [8, 22]) { g.line([[x, 21], [x - 4, 31]], W.m); g.line([[x + 1, 21], [x - 3, 31]], W.l); g.line([[x + 1, 21], [x + 5, 31]], W.d); g.line([[x + 2, 21], [x + 6, 31]], W.d); rail(g, x - 4, 20, 10, 2, W); } return done(g, W, B); };
+J.stall = W => { const g = new G(32, 32), C = P.white, R = P.red; post(g, 3, 8, 31, 2, W); post(g, 27, 8, 31, 2, W); rail(g, 2, 20, 28, 3, W); box(g, 5, 23, 22, 6, W.d); for (const x of [10, 16, 22]) box(g, x, 23, 1, 6, W.x); for (let i = 0; i < 6; i++) { const D = i % 2 ? C : R, a = 1 + i * 5; g.poly([[a + 2 - i * .4, 2], [a + 7 - i * .8, 2], [a + 5, 10], [a, 10]], D.l); g.poly([[a, 9], [a + 5, 9], [a + 4, 12], [a + 1, 12]], D.m); }
+  g.ell(8, 18.4, 2.4, 2.2, P.orange.l); g.ell(12, 18.4, 2.4, 2.2, P.orange.m); g.ell(10, 16.4, 2.2, 2, P.orange.l); g.poly([[17, 20], [17, 15], [22, 15], [22, 20]], P.green.m); g.dots([[18, 14], [20, 13], [21, 14]], P.green.h); g.poly([[24, 20], [24, 17], [27, 17], [27, 20]], P.blue.l); return done(g, W, C, R, P.orange, P.green, P.blue); };
+J.horses = W => { const g = new G(32, 32), N = P.wood; for (const x of [6, 23]) { g.line([[x, 19], [x - 4, 31]], W.m); g.line([[x + 1, 19], [x - 3, 31]], W.l); g.line([[x + 1, 19], [x + 5, 31]], W.d); g.line([[x + 2, 19], [x + 6, 31]], W.d); g.line([[x - 1, 25], [x + 4, 25]], W.d); rail(g, x - 4, 17, 11, 3, W); }
+  g.poly([[0, 13], [31, 12], [31, 16], [0, 17]], N.l); g.line([[0, 13], [31, 12]], N.h); g.line([[4, 15], [12, 15]], N.m); g.line([[18, 14], [27, 14]], N.m); g.poly([[13, 12], [24, 4], [26, 6], [16, 14]], P.steel.l); g.line([[15, 14], [26, 6]], P.steel.d); g.poly([[23, 3], [27, 1], [30, 4], [27, 8]], P.red.m); g.px(27, 4, P.red.x); g.dots([[9, 30], [12, 31], [17, 30], [15, 31], [19, 31]], N.h); return done(g, W, N, P.steel, P.red); };
+J.runes = W => { const g = new G(32, 32), S = P.slate, E = P.purple; g.poly([[9, 20], [12, 20], [10, 31], [6, 31]], W.m); g.poly([[20, 20], [23, 20], [26, 31], [22, 31]], W.d); post(g, 15, 21, 31, 3, W); g.poly([[1, 15], [31, 15], [28, 21], [4, 21]], W.m); g.poly([[1, 15], [31, 15], [30, 17], [2, 17]], W.l); g.ell(16, 14, 13, 3.4, S.m); g.ell(15, 13.4, 11, 2.6, S.l);
+  g.line([[8, 14], [10, 13], [11, 14]], E.m); g.line([[20, 14], [22, 13], [24, 14]], E.m); g.dots([[13, 15], [18, 15]], E.d); g.poly([[14, 13], [13, 7], [16, 2], [19, 6], [18, 13]], E.l); g.poly([[16, 2], [19, 6], [18, 13], [16, 13]], E.m); g.line([[15, 5], [14, 10]], E.h); g.poly([[25, 14], [25, 9], [27, 9], [27, 14]], P.white.l); g.dots([[26, 7], [26, 8]], P.fire.l); return done(g, W, S, E, P.white, P.fire); };
+J.locker = W => { const g = new G(32, 32), I = P.iron; g.poly([[2, 19], [30, 19], [29, 31], [3, 31]], W.m); box(g, 2, 19, 28, 1, W.l); box(g, 3, 25, 26, 1, W.d); g.poly([[2, 19], [4, 12], [9, 9], [23, 9], [28, 12], [30, 19]], W.m); g.poly([[4, 12], [9, 9], [23, 9], [21, 12], [8, 13], [4, 17]], W.l); g.line([[3, 16], [29, 16]], W.d); for (const x of [6, 23]) { box(g, x, 10, 3, 21, I.m); box(g, x, 10, 1, 21, I.l); }
+  g.line([[13, 20], [13, 17], [15, 15], [17, 15], [19, 17], [19, 20]], P.steel.m); g.poly([[11, 19], [21, 19], [21, 28], [11, 28]], P.gold.m); g.poly([[11, 19], [14, 19], [14, 28], [11, 28]], P.gold.l); g.dots([[16, 22], [17, 22], [16, 23], [17, 23], [16, 24], [16, 25]], P.gold.x); return done(g, W, I, P.gold, P.steel); };
+J.trellis = W => { const g = new G(32, 32), V = P.green, F = P.pink; for (const [a, b] of [[12, 3], [14, 9], [16, 16], [18, 23], [20, 29]]) g.line([[a, 29], [b, 3]], W.m); g.line([[13, 29], [4, 3]], W.l); for (const [a, b, y] of [[4, 28, 7], [7, 25, 14], [10, 22, 21]]) g.line([[a, y], [b, y]], W.l); g.poly([[9, 27], [23, 27], [21, 31], [11, 31]], P.maple.m); g.line([[9, 27], [22, 27]], P.maple.h);
+  g.line([[16, 27], [13, 22], [18, 17], [12, 12], [17, 7], [22, 4]], V.d); for (const [x, y] of [[12, 23], [15, 20], [19, 18], [21, 15], [14, 15], [10, 12], [13, 10], [17, 9], [20, 6], [24, 5], [8, 9], [19, 12]]) { g.dots([[x, y], [x + 1, y], [x, y + 1]], V.m); g.px(x, y, V.l); } for (const [x, y] of [[11, 20], [20, 16], [9, 13], [16, 6], [23, 8]]) { box(g, x, y, 3, 2, F.l); g.px(x + 1, y + 1, P.yellow.l); g.px(x + 1, y - 1, F.h); } return done(g, W, V, F, P.maple, P.yellow); };
+J.still = W => { const g = new G(32, 32), I = P.iron; g.line([[3, 23], [3, 31]], W.m); g.line([[28, 23], [28, 31]], W.d); g.line([[16, 23], [16, 30]], W.d); rail(g, 1, 22, 30, 3, W); for (const [x, c] of [[8.5, P.oak], [23, P.maple]]) { g.ell(x, 14, 7.2, 7.8, c.m); g.ell(x - 1, 13, 5.4, 6, c.l); for (const u of [-3, 0, 3]) g.line([[x + u, 8], [x + u, 20]], c.m); g.line([[x - 6, 10], [x + 6, 10]], I.m); g.line([[x - 6, 18], [x + 6, 18]], I.m); }
+  g.line([[9, 17], [9, 20]], P.gold.l); g.dots([[8, 19], [10, 19]], P.gold.m); g.poly([[6, 31], [6, 27], [12, 27], [12, 31]], P.white.m); g.line([[6, 27], [6, 30]], P.white.l); g.line([[13, 28], [13, 30]], P.white.d); g.line([[23, 13], [24, 15]], P.maple.x); return done(g, W, I, P.oak, P.maple, P.gold, P.white); };
+const kept = new Map(); H.JOINERY = {}; for (const k in J) H.JOINERY[k] = wood => { const key = k + ':' + wood; let v = kept.get(key); if (!v) kept.set(key, v = J[k](H.JOINER_WOOD[wood] || P.wood)); return v; };
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H) return;
+const { G, P, rim, pic, item, pal } = H, box = (g, x0, y0, x1, y1, c, on) => g.poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], c, on);
+const stand = g => { let low = 0; for (let i = 0; i < g.d.length; i++) if (g.d[i]) low = Math.floor(i / g.w); return low === 61 ? g : g.shift(0, 61 - low); };
+const out = (g, ps, other) => stand(g.outline(rim(ps.map(p => [p, p.x]), other || ps[0].x)));
+const GHOST = (H.JOINER_WOOD && H.JOINER_WOOD.wraithbark) || pal('#f4f1f8', '#d3cfe0', '#a9a6c2', '#7b789b', '#383555');
+pic('decor:rocking_chair', () => { const g = new G(), W = P.willow, B = P.red;
+  g.poly([[4, 52], [10, 57], [22, 60], [38, 60], [51, 57], [60, 50], [61, 53], [52, 60], [38, 63], [21, 63], [8, 60], [3, 54]], W.m); g.line([[4, 53], [10, 57], [22, 60], [38, 60], [51, 57], [60, 51]], W.l); g.poly([[42, 59.5], [51, 57], [52, 60], [43, 62.4]], P.linen.l);
+  g.poly([[17, 38], [20.5, 38], [19, 60], [15.6, 59]], W.m); g.line([[17, 39], [16, 58]], W.l); g.poly([[43, 38], [47, 38], [48, 58], [44.6, 59]], W.d); g.line([[44, 39], [45, 58]], W.m); g.line([[18, 50], [46, 50]], W.d); g.line([[18, 51], [46, 51]], W.m);
+  g.poly([[13, 35], [49, 35], [51, 37], [49, 40], [14, 40]], W.m); g.line([[13, 35], [49, 35]], W.h); g.line([[14, 39], [49, 39]], W.d);
+  g.poly([[17, 36], [13, 36], [6, 6], [9, 4], [12, 6]], W.m); g.line([[8, 5], [15, 35]], W.l); g.ell(8, 5, 2.6, 2.6, W.l);
+  g.poly([[17, 26], [44, 25], [47, 27], [44, 29], [18, 29]], W.l); g.line([[18, 28], [45, 28]], W.d); g.poly([[41, 28], [44.4, 28], [45, 36], [42, 36]], W.m);
+  g.poly([[5, 12], [14, 10], [20, 29], [22, 45], [17, 46], [12, 43], [9, 28]], B.m); g.poly([[5, 12], [9, 11], [14, 30], [16, 45], [12, 43], [9, 28]], B.l); for (const y of [17, 24, 31, 38]) g.line([[6 + (y - 12) * .22, y], [15 + (y - 12) * .2, y - 1.4]], P.linen.l, B); g.dots([[13, 45], [15, 47], [18, 47], [21, 46]], B.d);
+  return out(g, [W, B, P.linen]); });
+pic('decor:longcase_clock', () => { const g = new G(), W = P.yew, F = P.paper, B = P.gold;
+  g.poly([[17, 57], [47, 57], [48, 61], [16, 61]], W.d); box(g, 18, 48, 46, 57, W.m); box(g, 18, 48, 46, 49.4, W.l); box(g, 22, 51, 42, 55, W.d); box(g, 22, 54, 42, 55, W.l);
+  box(g, 21, 22, 43, 48, W.m); box(g, 21, 22, 23, 48, W.l); box(g, 41, 22, 43, 48, W.d); box(g, 25, 25, 39, 45, W.x); g.line([[29, 26], [29, 33]], B.d); g.line([[35, 26], [35, 38]], B.d); box(g, 27, 33, 31, 38, B.m); box(g, 27, 33, 28.4, 38, B.l); box(g, 33, 38, 37, 43, B.m); box(g, 33, 38, 34.4, 43, B.l); g.line([[32, 26], [32, 40]], B.l); g.ell(32, 42, 2.6, 2.6, B.h); g.line([[26, 44], [30, 26]], P.glass.m);
+  g.poly([[15, 22], [15, 6], [19, 2], [26, 4], [32, 0], [38, 4], [45, 2], [49, 6], [49, 22]], W.m); g.poly([[15, 22], [15, 6], [19, 2], [22, 3], [18, 7], [18, 22]], W.l); g.poly([[49, 22], [49, 6], [45, 2], [46, 7], [46, 22]], W.d); box(g, 14, 20.6, 50, 22, W.l);
+  g.ell(32, 12, 9, 9, B.m); g.ell(32, 12, 7.8, 7.8, F.l); for (let i = 0; i < 13; i++) { const a = i / 13 * Math.PI * 2; g.px(31.6 + Math.sin(a) * 6.2, 11.6 - Math.cos(a) * 6.2, F.x); } g.line([[32, 12], [32, 8]], W.x); g.line([[32, 12], [35, 13]], W.x); g.px(32, 12, P.red.m);
+  return out(g, [W, B, F]); });
+pic('decor:dolls_house', () => { const g = new G(), W = P.magic, R = P.maple, L = P.linen;
+  g.poly([[4, 25], [27, 5], [50, 25]], R.m); g.poly([[4, 25], [27, 5], [29, 7], [10, 25]], R.l); for (const [a, b, y] of [[17, 36, 14], [11, 43, 20]]) g.line([[a, y], [b, y]], R.d, R); box(g, 38, 6, 43, 16, P.stone.m); box(g, 38, 6, 40, 16, P.stone.l); g.ell(27, 17, 3.4, 3.4, P.water.l); g.line([[27, 14], [27, 20]], L.l); g.line([[24, 17], [30, 17]], L.l);
+  box(g, 7, 25, 47, 60, W.m); box(g, 7, 25, 47, 26.4, W.l); box(g, 9, 28, 26, 41, L.m); box(g, 28, 28, 45, 41, P.blue.l); box(g, 9, 44, 45, 58, P.yellow.l); box(g, 9, 42, 45, 44, W.l);
+  box(g, 11, 36, 22, 41, P.red.m); box(g, 11, 36, 15, 38, L.h); box(g, 11, 38, 22, 39, P.red.l); g.line([[23, 31], [23, 41]], P.brown.m); g.line([[31, 29], [31, 36]], P.gold.m); box(g, 35, 35, 42, 41, P.brown.m); box(g, 35, 35, 42, 36, P.brown.l); box(g, 37, 31, 40, 35, P.green.m);
+  for (const [x, y] of [[34, 55], [37, 52], [40, 49], [43, 46]]) box(g, x, y, 45, y + 3, P.brown.l); box(g, 11, 52, 21, 58, P.stone.m); box(g, 13, 54, 17, 58, P.fire.m); g.ell(26, 49.5, 2.3, 2.5, P.skin.l); g.poly([[23, 58], [24, 52], [28, 52], [29.4, 58]], P.teal.m); g.dots([[25, 47], [26, 47], [27, 47], [28, 48]], P.brown.d); g.px(27, 50, P.brown.x);
+  g.poly([[47, 25], [59, 22], [60, 57], [47, 60]], W.d); g.line([[47, 25], [59, 22]], W.l); for (const y of [30, 45]) { g.poly([[50, y], [56, y - 1.4], [56, y + 7], [50, y + 8]], P.glass.m); g.line([[53, y], [53, y + 7]], W.l); } box(g, 5, 58, 49, 61, W.d); box(g, 5, 58, 49, 59, W.l);
+  return out(g, [W, R, L, P.stone]); });
+pic('decor:writing_desk', () => { const g = new G(), W = P.elder, B = P.gold, L = P.paper;
+  box(g, 5, 9, 59, 30, W.m); box(g, 5, 9, 59, 10.6, W.h); box(g, 3, 6.6, 61, 9, W.l); for (let i = 0; i < 6; i++) { const x = 7 + i * 8.6; box(g, x, 12, x + 7, 18, W.d); box(g, x, 12, x + 7, 13, W.l); if (i !== 3) box(g, x + 3, 15, x + 4.4, 16.4, B.m); }
+  box(g, 7, 20, 23, 29, W.x); box(g, 25, 20, 39, 29, W.x); box(g, 41, 20, 57, 29, W.x); g.poly([[9, 29], [8, 22], [11, 21], [13, 29]], L.l); g.poly([[13, 29], [14, 22], [17, 22], [17, 29]], L.m); box(g, 19, 23, 21, 29, P.red.m); box(g, 27, 26, 36, 29, L.l); box(g, 27, 26, 36, 27, L.h); g.dots([[30, 28], [33, 28]], P.red.m); box(g, 43, 21, 46, 29, P.blue.m); box(g, 46, 22, 49, 29, P.green.m); box(g, 49, 21, 52, 29, P.brown.m); g.line([[54, 28], [56, 22]], P.brown.l);
+  g.poly([[1, 32], [5, 30], [59, 30], [63, 32], [63, 35], [1, 35]], W.l); box(g, 1, 33.6, 63, 35, W.d); g.poly([[25, 32], [27, 30.6], [40, 30.6], [41, 32.6]], L.h); g.poly([[44, 32], [45, 28.4], [49, 28.4], [50, 32]], P.black.m); g.line([[47, 28], [52, 18]], P.white.l); g.line([[48, 27], [53, 19]], P.white.m);
+  for (const [x0, x1] of [[4, 22], [42, 60]]) { box(g, x0, 35, x1, 57, W.m); box(g, x0, 35, x0 + 1.6, 57, W.l); box(g, x1 - 1.6, 35, x1, 57, W.d); for (const y of [37, 44, 51]) { box(g, x0 + 3, y, x1 - 3, y + 5, W.d); box(g, x0 + 3, y, x1 - 3, y + 1, W.l); box(g, (x0 + x1) / 2 - 1.4, y + 2, (x0 + x1) / 2 + 1.4, y + 3.4, B.m); } box(g, x0 + 1, 57, x0 + 4, 61, W.d); box(g, x1 - 4, 57, x1 - 1, 61, W.d); }
+  return out(g, [W, B, L, P.white]); });
+pic('decor:draught_harp', () => { const g = new G(), W = GHOST, B = P.silver;
+  for (let i = 0; i < 9; i++) { const x = 20 + i * 3.6; g.line([[x, 13 + Math.abs(i - 3) * .9], [x, 53 - i * 4.1]], i % 3 ? B.l : P.gold.l); }
+  g.poly([[10, 9], [15, 7], [17, 14], [17, 53], [14, 57], [10, 56], [11, 30]], W.m); g.poly([[10, 9], [13, 8], [13, 56], [10, 56], [11, 30]], W.l); g.line([[16, 15], [16, 53]], W.d); g.dots([[13, 26], [15, 26]], W.x); g.line([[13, 30], [15, 30]], W.x); g.line([[12, 23], [15, 24]], W.d);
+  g.poly([[9, 10], [12, 4], [19, 3], [26, 7], [35, 12], [45, 11], [53, 5], [58, 7], [57, 13], [48, 18], [36, 18], [25, 13], [17, 11], [13, 13]], W.m); g.poly([[9, 10], [12, 4], [19, 3], [26, 7], [35, 12], [45, 11], [53, 5], [55, 6], [46, 14], [35, 15], [25, 10], [17, 7], [13, 10]], W.l); g.ell(12, 7, 2.2, 2.2, W.d); g.px(12, 6, W.h);
+  g.poly([[55, 11], [58, 12], [58, 18], [22, 60], [14, 60], [12, 56], [19, 54]], W.m); g.poly([[55, 11], [57, 12], [20, 57], [12, 56], [19, 54]], W.l); g.poly([[58, 14], [58, 18], [22, 60], [18, 60]], W.d); for (const [x, y] of [[46, 25], [38, 35], [30, 44]]) g.ell(x, y, 1.7, 1.7, W.x);
+  g.poly([[7, 57], [29, 57], [33, 61], [4, 61]], W.m); box(g, 7, 57, 29, 58.2, W.l); g.line([[24, 12], [26, 16], [24, 19]], B.l); g.line([[49, 18], [52, 22], [51, 25]], B.l);
+  return out(g, [W, B, P.gold]); });
+item('plank_wraithbark', () => { const g = new G(64, 64), W = GHOST, C = pal('#ffffff', '#e6eef0', '#bccdd6', '#8b9eb0', '#383555');
+  const board = (x, y, w, u) => { g.poly([[x, y], [x + 10, y - 8], [x + w, y - 8 - u], [x + w - 10, y - u]], W.l); g.poly([[x + 5, y - 1], [x + 13, y - 8], [x + w, y - 8 - u], [x + w - 10, y - u]], C.l); g.poly([[x, y], [x + w - 10, y - u], [x + w - 10, y + 7 - u], [x, y + 7]], W.m); g.poly([[x + w - 10, y - u], [x + w, y - 8 - u], [x + w, y - 1 - u], [x + w - 10, y + 7 - u]], C.m); g.line([[x, y], [x + w - 10, y - u]], W.h); g.line([[x + 1, y + 6], [x + w - 11, y + 6 - u]], W.d); };
+  board(3, 53, 57, 3); board(7, 40, 55, -2); board(2, 26, 56, 4);
+  for (const [x, y, s] of [[20, 56, 0], [28, 44, 1], [19, 29, 0]]) { g.poly([[x, y - 2], [x + 3, y - 2], [x + 2, y + 1], [x, y + 1]], W.x); g.poly([[x + 8, y - 2 - s], [x + 11, y - 2 - s], [x + 11, y + 1 - s], [x + 9, y + 1 - s]], W.x); g.line([[x + 4, y + 3], [x + 7, y + 3]], W.d); g.line([[x - 6, y], [x - 3, y - 1]], W.d); g.line([[x + 14, y - 1], [x + 20, y - 1]], W.d); }
+  g.line([[22, 17], [40, 15]], C.d); g.line([[16, 22], [30, 20]], C.d); g.line([[34, 35], [50, 37]], C.d); g.line([[30, 47], [44, 46]], C.d);
+  return g.outline(rim([[W, W.x], [C, C.x]], W.x)); });
+const D = Q.data; for (const id in (D && D.FURNITURE) || {}) { const d = H.made.pic['decor:' + id]; if (d) item('made_' + id, d); }
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H) return;
 const { G, P, rim, pal, has } = H;
 const q = (...a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
 const odd = (n, k = 1) => { const v = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -54806,8 +55018,8 @@ const bigScenes = [];
 Q.sceneUrl = (id, k = 2, peek = false) => { const ids = Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === id), stages = {};
   for (const k of ids) stages[k] = Q.projectStage ? Q.projectStage(k) : ((Q.S && Q.S.projects && Q.S.projects[k]) ? 4 : 0);
   const S = Q.S || {}, un = S.unlocked || {}, extras = { crews: ids.filter(k => S.projectLabour?.[k] && !S.projects[k]), boats: id === 'saltmere' ? (D.BOATS || []).filter(([b]) => Q.have && Q.have(b) > 0).map(r => r[2]) : [],
-    traps: !!((Q.fieldAccessLevel?un.hunting:un.beastmastery) && Q.lvl && Q.lureLvl && (Q.fieldAccessLevel?Q.fieldAccessLevel():Q.lvl('beastmastery')) >= Q.lureLvl(id)), farm: id === 'willowbrook' && !!un.farming, signs: Q.signsShown ? Q.signsShown(id) : {}, house: Q.houseOwned && Q.houseOwned(id) ? 'own' : 'sale', imp: Q.townImps ? Q.townImps(id) : [] };
-  const key = id + '@' + k + ':' + ids.map(k => stages[k]).join('') + ':' + extras.boats.join('') + (extras.traps ? 't' : '') + (extras.farm ? 'f' : '') + ':' + extras.crews.join(',') + ':' + Object.entries(extras.signs).map(e => e.join('=')).join(',') + ':' + extras.house + ':' + extras.imp.join(',');
+    traps: !!((Q.fieldAccessLevel?un.hunting:un.beastmastery) && Q.lvl && Q.lureLvl && (Q.fieldAccessLevel?Q.fieldAccessLevel():Q.lvl('beastmastery')) >= Q.lureLvl(id)), farm: id === 'willowbrook' && !!un.farming, signs: Q.signsShown ? Q.signsShown(id) : {}, house: Q.houseOwned && Q.houseOwned(id) ? 'own' : 'sale', imp: Q.townImps ? Q.townImps(id) : [], join: Q.joineryShown ? Q.joineryShown(id) : {} };
+  const key = id + '@' + k + ':' + ids.map(k => stages[k]).join('') + ':' + extras.boats.join('') + (extras.traps ? 't' : '') + (extras.farm ? 'f' : '') + ':' + extras.crews.join(',') + ':' + Object.entries(extras.signs).map(e => e.join('=')).join(',') + ':' + extras.house + ':' + extras.imp.join(',') + ':' + Object.entries(extras.join).map(e => e.join('=')).join(',');
   if (!scenes[key] && peek) return null;
   if (!scenes[key]) { const c = A.sceneFor(id, stages, extras, k); scenes[key] = (A.scale2x ? A.scale2x(c) : c).toDataURL(); if (c.lw && A.setLogical) A.setLogical(scenes[key], c.lw, c.lh);
     if (k > 2) { bigScenes.push(key); while (bigScenes.length > 2) delete scenes[bigScenes.shift()]; } } return scenes[key]; };
@@ -57707,7 +57919,7 @@ D.WORLD_EVENT = Object.fromEntries(D.WORLD_EVENTS.map(e => [e.id, e]));
 if (DQ.buyPrice) { const b0 = DQ.buyPrice; DQ.buyPrice = id => { const p = b0(id); return p && DQ.S && kept().stalls[S().town] ? Math.max(1, Math.round(p * .95)) : p; }; }
 { const xp0 = DQ.extraXp; DQ.extraXp = sk => (xp0 ? xp0(sk) : 1) + (DQ.S && !(DQ.sim && DQ.sim.on) && DQ.festivalToday(S().town) ? .1 : 0); }
 { const fx0 = DQ.fx; if (fx0) DQ.fx = () => { const f = fx0(); if (!f._fort && DQ.S) { f._fort = true; for (const id of Object.keys(kept().fort)) { const p = D.PROJECTS[id]; if (!p || !p.fx || !S().projects[id] || (S().damaged || {})[id] || (DQ.projectBenefitActive && !DQ.projectBenefitActive(id))) continue;
-  for (const [key, value] of Object.entries(p.fx)) { if (typeof value !== 'number') continue; const v = value * FORT; if (key.startsWith('speed_')) f.speed[key.slice(6)] = (f.speed[key.slice(6)] || 0) + v; else if (key.startsWith('xp_')) f.xp[key.slice(3)] = (f.xp[key.slice(3)] || 0) + v; else f[key] = (f[key] || 0) + v; } } } return f; }; }
+  for (const [key, value] of Object.entries(DQ.projectFx(id) || {})) { if (typeof value !== 'number') continue; const v = value * FORT; if (key.startsWith('speed_')) f.speed[key.slice(6)] = (f.speed[key.slice(6)] || 0) + v; else if (key.startsWith('xp_')) f.xp[key.slice(3)] = (f.xp[key.slice(3)] || 0) + v; else f[key] = (f[key] || 0) + v; } } } return f; }; }
 
 const inbox = () => (S().inbox = S().inbox || []);
 const waiting = () => inbox().filter(e => e && e.type === 'world');
@@ -66891,7 +67103,7 @@ D.DEPTH_METHODS = {
   cooking: [M('simmer', 'Slow simmer', 30, -.15, 0, 1.15, 2, 'Cook it on a low heat for a long time.'), M('preserve', 'Preserving batch', 40, -.10, .08, .9, 1, 'Salt and smoke a bigger batch.')],
   smithing: [M('temper', 'Careful temper', 20, -.15, 0, 1.1, 2.5, 'Heat it, quench it and heat it again.'), M('batch', 'Batch work', 40, .12, .03, .85, .5, 'Several pieces in the fire at once.'), M('quench', 'Oil quench', 80, 0, .06, .85, 1.2, 'Oil cools slower than water and the piece is less likely to crack.')],
   crafting: [M('careful', 'Careful stitching', 10, -.12, 0, 1.1, 2, 'Small stitches and straight seams.'), M('quick', 'Quick work', 30, .15, 0, .85, .5, 'Big stitches. It’ll hold.'), M('sets', 'Working in sets', 50, -.08, .07, .9, 1, 'Cut two at once from one pattern.')],
-  carpentry: [M('seasoned', 'Seasoned wood', 10, -.15, 0, 1.1, 2, 'Leave the wood until it stops moving.'), M('rough', 'Rough sawing', 40, .15, 0, .85, .5, 'Straight off the saw.'), M('jigs', 'Jigs and templates', 70, -.06, .06, .9, 1, 'Set up once, cut twice.')],
+  carpentry: [M('seasoned', 'Seasoned wood', 10, -.15, 0, 1.1, 2, 'Leave the wood until it stops moving.'), M('rough', 'Rough sawing', 40, .15, 0, .85, .5, 'Straight off the saw.')],
   herbalism: [M('cold', 'Cold steep', 10, -.15, 0, 1.1, 2, 'Overnight in cold water.'), M('decoct', 'Decoction', 30, -.10, .07, .95, 1, 'Boil the roots down until there’s less water and more medicine.'), M('distil', 'Distilling', 50, .15, 0, .85, .6, 'Quick through the still.')],
   enchanting: [M('slow_ink', 'Slow inking', 20, -.15, 0, 1.1, 2, 'One line at a time, left to dry.'), M('runeburn', 'Rune burning', 50, .15, 0, .85, .5, 'Burn the marks in quickly.')],
   sailing: [M('cargo', 'Cargo runs', 20, -.15, .10, .9, 1, 'A full hold sails slower.'), M('trawl', 'Deep-sea trawl', 70, 0, .08, .85, .8, 'Tow a net behind you the whole way.'), M('stars', 'Sail by the stars', 80, -.15, 0, 1.1, 2.5, 'The long way round, at night.')],
@@ -67037,12 +67249,12 @@ D.DEPTH = {
     st(99, 'Your mark', 'own', 'Pick your piece: when you make it you make masterworks twice as often and are 10% more likely to make two at once.')],
   carpentry: [
     st(10, 'Seasoned wood', 'method', 'Seasoned wood: 10% more XP and masterworks ×2, but 15% slower.', 'seasoned'),
-    st(20, 'Fine joinery', 'quality', '1% of jobs are masterworks: one extra. And the shallow-water refit: the skiff’s voyages 15% shorter.', null, SYS('shallow_refit', 'shorten sheltered voyages')),
+    st(20, 'Tight joints', 'quality', '1% of jobs are masterworks: one extra. And the shallow-water refit: the skiff’s voyages 15% shorter.', null, SYS('shallow_refit', 'shorten sheltered voyages')),
     st(30, 'Dry days', 'cond', 'Each job goes best in one weather or hour. Then: double pieces +15%, masterworks ×3.'),
     st(40, 'Rough sawing', 'method', 'Rough sawing: 15% faster, but 15% less XP and fewer masterworks.', 'rough'),
     st(50, 'Grade records', 'record', 'Your masterworks are kept per job.'),
     st(60, 'Shipwright orders', 'commission', 'Orders for planks from people you know.'),
-    st(70, 'Jigs and templates', 'method', 'Jigs and templates: double pieces +6%, but 6% slower and 10% less XP.', 'jigs'),
+    st(70, 'Joinery in Highstairs', 'have', 'Work for all six buildings in Highstairs, in magic planks.', { unl: 'Fit joinery in Highstairs' }),
     st(80, 'A seasoned stack', 'event', 'A stack of perfect timber: double for a few jobs and a small gift.'),
     st(90, 'A figurehead', 'legend', 'Working seasoned wood in a job’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Flagship', 'own', 'Pick your job: when you make it you make masterworks twice as often and are 10% more likely to make two at once.')],
@@ -67568,7 +67780,7 @@ const METHOD_ART = {
   distraction: 'coin', disguise: 'cloak', rotation: 'farming', cloches: 'plant',
   fresh: 'paw', old: 'clock', blind: 'hunting', simmer: 'cooking', preserve: 'jar',
   temper: 'hammer', batch: 'smithing', quench: 'water', careful: 'crafting', quick: 'clock',
-  sets: 'crafting', seasoned: 'woodcutting', rough: 'carpentry', jigs: 'tool',
+  sets: 'crafting', seasoned: 'woodcutting', rough: 'carpentry',
   cold: 'snow', decoct: 'bottle', distil: 'herbalism', slow_ink: 'book', runeburn: 'rune',
   close: 'lens', skim: 'clock', crossref: 'book', cargo: 'chest', trawl: 'fish', stars: 'star',
   digs: 'mining', paths: 'pin', carto: 'map', gentle: 'heart', coax: 'paw', footwork: 'boot',
@@ -70634,11 +70846,11 @@ const sheet = () => { const sites = DQ.signSites(); if (!sites.includes(pick)) p
         ${why ? `<small class="warn">${esc(why)}</small>` : ''}</div></div></div>`; };
 const open = () => DQ.modal({ title: 'Carve a sign', wide: true, body: sheet() });
 UI.DO = UI.DO || {};
-UI.DO.signs = () => { open(); };
+UI.DO.signs = id => { if (id && D.PROJECTS[id] && id !== pick) { pick = id; motif = null; } open(); };
 UI.DO.signpick = id => { pick = id; motif = null; open(); };
 UI.DO.signmotif = m => { motif = m; open(); };
 UI.DO.signcarve = () => { if (DQ.carveSign(pick, motif)) { DQ.sceneDirty && DQ.sceneDirty(); open(); UI.renderHud && UI.renderHud(); } };
-if (UI.V && UI.V.carpentry) { const v0 = UI.V.carpentry; UI.V.carpentry = (...a) => { const h = v0(...a); if (typeof h !== 'string' || !DQ.skillUnlocked || !DQ.skillUnlocked('carpentry')) return h;
+if (UI.V && UI.V.carpentry) { const v0 = UI.V.carpentry; UI.V.carpentry = (...a) => { const h = v0(...a); if (UI.joineryPage || typeof h !== 'string' || !DQ.skillUnlocked || !DQ.skillUnlocked('carpentry')) return h;
   let at = h.indexOf('<span class="lr-push"'); if (at < 0) at = h.indexOf('<span class="filter-sep"'); if (at < 0) return h;
   return h.slice(0, at) + `<button class="btn sm sg-open" data-do="signs" data-tip="text:Carve a sign for a building you have restored. It hangs outside in the town.">${DQ.ico ? DQ.ico('carpentry') : ''}Carve a sign</button>` + h.slice(at); }; }
 })();
@@ -71333,7 +71545,7 @@ UI.V.shop = () => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui || (DQ.ui = {}), S = () => DQ.S, A = DQ.pixelArt;
 const esc = DQ.esc || (s => String(s)), fmt = DQ.fmt || (n => String(n));
 
-const P = (id, room, name, price, line) => ({ id, room, name, price, line });
+const P = (id, room, name, price, line) => ({ id, room, name, price, line }), M = (id, room, name, line) => ({ id, room, name, price: 0, line, made: true });
 D.DECOR_LIST = [
   P('braided_rug', 'parlour', 'Braided rug', 400, 'Three colours of wool, plaited over a long winter.'),
   P('mantel_clock', 'parlour', 'Mantel clock', 1800, 'It runs four minutes fast.'),
@@ -71376,7 +71588,12 @@ D.DECOR_LIST = [
   P('crossed_swords', 'trophy', 'Crossed swords', 2800, 'Blunt, and only ever used for parades.'),
   P('velvet_rope', 'trophy', 'Velvet rope', 1200, 'Two brass posts and a red rope, from an auction.'),
   P('gold_cup', 'trophy', 'Participation cup', 4000, 'Engraved: “Took part.”'),
-  P('mounted_fish', 'trophy', 'Mounted fish', 2000, 'It was bigger on the day.')
+  P('mounted_fish', 'trophy', 'Mounted fish', 2000, 'It was bigger on the day.'),
+  M('rocking_chair', 'parlour', 'Rocking chair', 'It only creaks when you’re nearly asleep.'),
+  M('longcase_clock', 'parlour', 'Long-case clock', 'You lost count and put thirteen hours on it. It keeps good time otherwise.'),
+  M('dolls_house', 'bedroom', 'Dolls’ house', 'Three rooms and a stair. You made everything in it except the person in the kitchen.'),
+  M('writing_desk', 'quarters', 'Writing desk', 'Twelve drawers. You’ve put the good scissors in one of them.'),
+  M('draught_harp', 'trophy', 'Wraithbark harp', 'It plays a bit by itself when somebody leaves the door open.')
 ];
 D.DECOR = {}; for (const p of D.DECOR_LIST) D.DECOR[p.id] = p;
 
@@ -71484,7 +71701,7 @@ DQ.decorWhere = id => { if (!S()) return null; const z = Z(); for (const r of Ob
 const off = () => DQ.forecasting || (DQ.sim && DQ.sim.on);
 const commit = (before, msg) => { if (DQ.save && DQ.save() === false) { DQ.S = before; if (DQ.xpAliases) DQ.xpAliases(DQ.S); if (DQ.fxDirty) DQ.fxDirty(); if (DQ.toast) DQ.toast(msg, true); return false; } return true; };
 DQ.decorBuyWhy = id => { const p = D.DECOR[id]; if (off()) return 'Not in a forecast.'; if (!p) return 'No such piece.'; if (!S().house || !S().house.owned) return 'Buy the cottage first.';
-  if (Z().owned[id]) return 'You already own it.'; if (S().coins < p.price) return `You need ${fmt(p.price - S().coins)} more coins.`; return ''; };
+  if (Z().owned[id]) return 'You already own it.'; if (p.made) return 'You make this one yourself.'; if (S().coins < p.price) return `You need ${fmt(p.price - S().coins)} more coins.`; return ''; };
 DQ.decorBuy = id => { const why = DQ.decorBuyWhy(id); if (why) { if (!off() && DQ.toast) DQ.toast(why, true); return false; }
   const p = D.DECOR[id], before = JSON.parse(JSON.stringify(S())); S().coins -= p.price; Z().owned[id] = true;
   if (!commit(before, 'The purchase could not be saved, so nothing was spent.')) return false;
@@ -71509,15 +71726,16 @@ UI.decorScene = room => { const H = S().house, a = DQ.decorRoom(room.id), sel = 
     return `${d ? `<img class="pxa rs-piece" style="${at(p)}" src="${A.decorUrl(id, rk)}" alt="" draggable="false">` : ''}<button type="button" class="hearth-spot decor-spot ${d ? '' : 'empty'} ${i === sel ? 'sel' : ''}" style="${at(p)}" data-do="decorslot" data-a="${i}" aria-pressed="${i === sel}" aria-label="${esc(p.name)}: ${d ? esc(d.name) : 'empty'}" data-tip="text:${esc(p.name)}: ${d ? esc(d.name) : 'Empty'}"></button>`; }).join('');
   return `<div class="room-scene ${sel < 0 ? 'rs-fittings' : ''}" role="group" aria-label="${esc(room.name)}: six spots for decor"><img class="pxa rs-bg" src="${A.decorRoomUrl(room.id, rk)}" data-rk="${rk}" width="${RW}" height="${RH}" alt="" draggable="false">${fits}${spots}</div>`; };
 const card = (p, room, slot, here) => { const owned = DQ.decorOwned(p.id), where = owned && DQ.decorWhere(p.id), isHere = here === p.id, why = owned ? '' : DQ.decorBuyWhy(p.id);
-  const state = !owned ? (why && why !== 'You already own it.' ? `<small class="hf-next">${esc(why)}</small>` : '') : isHere ? '<small class="ok">In this spot</small>' : where ? `<small class="hf-next">In the ${esc(roomName(where.room).toLowerCase())}, ${esc(D.DECOR_SLOTS[where.slot].name.toLowerCase())}</small>` : '<small class="hf-next">In the cupboard</small>';
-  const btn = !owned ? `<button class="btn sm ${why ? '' : 'primary'}" data-do="decorbuy" data-a="${p.id}" ${why ? 'disabled' : ''}>Buy for ${UI.money(p.price)}</button>`
+  const state = !owned ? (why && !p.made && why !== 'You already own it.' ? `<small class="hf-next">${esc(why)}</small>` : '') : isHere ? '<small class="ok">In this spot</small>' : where ? `<small class="hf-next">In the ${esc(roomName(where.room).toLowerCase())}, ${esc(D.DECOR_SLOTS[where.slot].name.toLowerCase())}</small>` : '<small class="hf-next">In the cupboard</small>';
+  const ico = DQ.ico, lvl = !owned && (D.FURNITURE || {})[p.id], can = lvl && DQ.skillUnlocked('carpentry') && DQ.lvl('carpentry') >= lvl, make = !lvl || (!p.made && !can) ? '' : can ? `<button class="btn sm" data-do="focusrecipe" data-a="furnish_${p.id}">Make it</button>` : `<small class="hf-next">${ico('lock')} Carpentry ${lvl}</small>`;
+  const btn = !owned ? (p.made ? make : `<button class="btn sm ${why ? '' : 'primary'}" data-do="decorbuy" data-a="${p.id}" ${why ? 'disabled' : ''}>Buy for ${UI.money(p.price)}</button>${make}`)
     : isHere ? `<button class="btn sm" data-do="decorput" data-a="">Take down</button>` : `<button class="btn sm primary" data-do="decorput" data-a="${p.id}">${where ? (here ? 'Swap to here' : 'Move here') : 'Place here'}</button>`;
   return `<div class="hfurn decor-card ${owned ? 'placed' : ''} ${isHere ? 'here' : ''}" data-decor="${p.id}"><span class="hf-art">${pieceImg(p.id)}</span><b>${esc(p.name)}</b><small class="hf-now">${esc(p.line)}</small>${state}${btn}</div>`; };
 UI.decorPanel = room => { const slot = Math.max(0, Math.min(NSLOT - 1, UI.tab.decorSlot | 0)), here = DQ.decorRoom(room.id)[slot], z = Z(), n = Object.keys(z.owned).length;
   const list = [...D.DECOR_LIST].sort((a, b) => (z.owned[b.id] ? 1 : 0) - (z.owned[a.id] ? 1 : 0));
   const spots = D.DECOR_SLOTS.map((p, i) => `<button class="btn sm ${i === slot ? 'on' : ''}" data-do="decorslot" data-a="${i}" aria-pressed="${i === slot}">${esc(p.name)}</button>`).join('');
   const empty = `<div class="hfurn decor-card decor-none ${here ? '' : 'here'}"><span class="hf-art"><i class="decor-gap" aria-hidden="true"></i></span><b>Empty</b><small class="hf-now">Nothing here.</small>${here ? '' : '<small class="ok">In this spot</small>'}<button class="btn sm" data-do="decorput" data-a="" ${here ? '' : 'disabled'}>Leave empty</button></div>`;
-  return `<div class="decor-bar"><div class="decor-spots" role="group" aria-label="Spot">${spots}</div><small class="dim">Decor is only for looks. You own ${n} of ${D.DECOR_LIST.length} pieces, and moving them is free.</small></div>
+  return `<div class="decor-bar"><div class="decor-spots" role="group" aria-label="Spot">${spots}</div><small class="dim">Decor is only for looks. You have ${n} of ${D.DECOR_LIST.length} pieces, and moving them is free.</small></div>
     <div class="hfurn-grid decor-grid" aria-label="Decor for ${esc(D.DECOR_SLOTS[slot].name.toLowerCase())}">${empty}${list.map(p => card(p, room, slot, here)).join('')}</div>`; };
 UI.houseRoomBody = (room, built, fittings) => { if (!ART) return fittings; const view = UI.tab.houseView === 'decor' ? 'decor' : 'fittings';
   const tabs = `<div class="tabs house-tabs">${[['fittings', 'Fittings'], ['decor', 'Decor']].map(([k, n]) => `<button class="tab ${view === k ? 'on' : ''}" data-do="tab" data-a="houseView" data-b="${k}" aria-pressed="${view === k}">${n}</button>`).join('')}</div>`;
@@ -72126,6 +72344,86 @@ if (UI && UI.DO) Object.assign(UI.DO, {
 });
 
 Q.on && Q.on('elhit', e => { if (Q.sim.on || Q.forecasting || !Q.stageSay) return; Q.stageSay(ico(D.DTYPES[e.el].ic), `${D.DTYPES[e.el].name} finds its weak spot`); });
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, A = Q.pixelArt, { esc, ico, fmt } = Q, K = D.JOINERY_KINDS; if (!K || !D.JOINERY) return;
+const T = D.JOINERY_TOWNS, STRONGER = 1.4, low = s => s[0].toLowerCase() + s.slice(1);
+const kindsOf = Q.joineryKinds = id => (D.JOINERY[id] ? ['posts', ...D.JOINERY[id].slice(0, 2)] : []);
+const rec = id => (S() && S().joinery && S().joinery[id]) || null;
+Q.joineryUp = id => { const r = rec(id); return (r && r.up) || null; };
+Q.joineryMade = (id, k) => { const r = rec(id); return !!r && r.made.includes(k); };
+const townOf = id => D.PROJECTS[id].town, L = () => Q.lvl('carpentry');
+
+const stronger = fx => Object.fromEntries(Object.entries(fx).map(([k, v]) => [k, Math.round(v * STRONGER * 200) / 200]));
+const fxWith = Q.joineryFx = (id, kind) => { const own = D.PROJECTS[id].fx || {}; if (!kind || !K[kind]) return own; if (K[kind].own) return stronger(own);
+  const keep = Object.keys(own).length > 1 && own.regen ? { regen: own.regen } : {}, out = { ...K[kind].fx }; for (const k in keep) out[k] = (out[k] || 0) + keep[k]; return out; };
+Q.projectFx = id => { const p = (D.PROJECTS || {})[id]; if (!p) return null; const up = Q.joineryUp(id); return up && kindsOf(id).includes(up) ? fxWith(id, up) : p.fx || null; };
+const pct = v => +(v * 100).toFixed(1) + '%', skill = k => (D.SK[k] ? D.SK[k].name : k);
+const say1 = (k, v) => (k === 'regen' ? `You heal ${pct(v)} faster outside fights` : k === 'heal' ? `Food restores ${pct(v)} more health` : k === 'dr' ? `Creatures deal ${pct(v)} less damage` : k === 'coin' ? `Coins you win or find +${pct(v)}` : k === 'gather' ? `Gathering is ${pct(v)} faster`
+  : k === 'grow' ? `Crops grow ${pct(v)} faster` : k === 'xpAll' ? `XP +${pct(v)} in every skill` : k.startsWith('speed_') ? `${skill(k.slice(6))} is ${pct(v)} faster` : k.startsWith('xp_') ? `${skill(k.slice(3))} XP +${pct(v)}` : '');
+const fxSay = Q.joinerySay = fx => { const w = Object.entries(fx || {}).sort((a, b) => (a[0] === 'regen') - (b[0] === 'regen')).map(([k, v]) => say1(k, v)).filter(Boolean); return w.map((t, i) => (i ? low(t) : t)).join(', and ') + '.'; };
+Q.projectGain = id => { const p = (D.PROJECTS || {})[id]; if (!p) return ''; return Q.joineryUp(id) ? fxSay(Q.projectFx(id)) : p.reward || ''; };
+
+const woodOf = (id, k) => { const t = T[townOf(id)]; return k === 'posts' ? t.best : t.wood; };
+Q.joineryCost = (id, k) => ({ ['plank_' + woodOf(id, k)]: T[townOf(id)].n });
+Q.joineryXp = (id, k) => { const saw = D.RECIPES['saw_' + woodOf(id, k)]; return saw ? Math.round(saw.xp * T[townOf(id)].n / 2) : 0; };
+Q.joineryWhy = (id, k) => { if (Q.forecasting || !kindsOf(id).includes(k) || !Q.skillUnlocked('carpentry')) return 'locked'; if (!S().projects[id]) return 'locked'; if ((S().damaged || {})[id]) return 'broken'; if (Q.joineryUp(id) === k) return 'up';
+  if (Q.joineryMade(id, k)) return ''; if (L() < T[townOf(id)].lvl) return 'level'; return Object.entries(Q.joineryCost(id, k)).every(([i, n]) => Q.have(i) >= n) ? '' : 'short'; };
+Q.fitJoinery = (id, k) => { if (Q.joineryWhy(id, k)) return false; const made = Q.joineryMade(id, k), cost = Q.joineryCost(id, k), before = JSON.stringify(S().joinery || {});
+  if (!made) for (const [i, n] of Object.entries(cost)) Q.take(i, n);
+  const all = S().joinery = S().joinery || {}, r = all[id] = all[id] || { up: null, made: [] }; r.up = k; if (!made) r.made.push(k);
+  if (Q.save && Q.save(false) === false) { S().joinery = JSON.parse(before); if (!made) for (const [i, n] of Object.entries(cost)) Q.give(i, n); Q.fxDirty && Q.fxDirty(); Q.toast && Q.toast('Could not save, so nothing was put up.', true); return false; }
+  Q.fxDirty && Q.fxDirty(); if (!made) Q.addXp('carpentry', Q.joineryXp(id, k)); Q.sfx && Q.sfx('craft'); Q.sceneDirty && Q.sceneDirty();
+  Q.log && Q.log(`${K[k].name} up at the ${low(Q.signPlace ? Q.signPlace(id) : id)} in ${D.TOWN[townOf(id)].name}. ${Q.projectGain(id)}`, 'good'); Q.emit && Q.emit('lvl'); return true; };
+Q.joineryDown = id => { const r = rec(id); if (Q.forecasting || !r || !r.up) return false; const was = r.up; r.up = null; if (Q.save && Q.save(false) === false) { r.up = was; return false; } Q.fxDirty && Q.fxDirty(); Q.sceneDirty && Q.sceneDirty(); return true; };
+(Q.saveChecks = Q.saveChecks || []).push(st => { if (st.joinery === undefined) return; const o = {}, z = st.joinery; if (z && typeof z === 'object' && !Array.isArray(z)) for (const [id, r] of Object.entries(z)) { const ks = kindsOf(id); if (!ks.length || !r || typeof r !== 'object') continue;
+  const made = [...new Set(Array.isArray(r.made) ? r.made : [])].filter(k => ks.includes(k)); if (made.length) o[id] = { up: made.includes(r.up) ? r.up : null, made }; } st.joinery = o; });
+Q.joineryShown = town => { const out = {}; if (!S() || !S().joinery) return out; for (const id of Object.keys(S().joinery)) { const k = Q.joineryUp(id); if (k && D.PROJECTS[id] && townOf(id) === town && S().projects[id] && !(S().damaged || {})[id]) out[id] = k; } return out; };
+
+const STAND = { l: { x: -5, y: 17 }, r: { x: 21, y: 17 } }, arts = {};
+A.joineryArt = (id, kind, k = 2) => { const H = A.HANDMADE, f = H && H.JOINERY && H.JOINERY[kind]; if (!f || !D.JOINERY[id]) return null; const w = woodOf(id, kind), key = `${kind}:${w}@${k}`, posts = kind === 'posts', n = posts ? 32 : 16;
+  if (!arts[key]) { const c = A.toCanvas(A.atScale(k, () => H.sprOf(f(w), n, n))); c.lw = n; c.lh = n; c.fineK = k; arts[key] = c; }
+  return posts ? { c: arts[key], x: 0, y: 1, n } : { c: arts[key], ...STAND[D.JOINERY[id][2]], n }; };
+const pics = {};
+const pic = (id, kind, wide) => { const key = id + ':' + kind + ':' + !!wide; if (pics[key] !== undefined) return pics[key]; try { const c = document.createElement('canvas'), x = c.getContext('2d'), b = A.stageCanvas(D.PROJECTS[id].art || id, 4, 2), j = kind && A.joineryArt(id, kind, 2);
+  c.width = wide ? 84 : 64; c.height = wide ? 72 : 64; const ox = wide ? 10 : j && kind !== 'posts' ? (D.JOINERY[id][2] === 'l' ? 10 : -10) : 0, oy = wide ? 4 : j ? -2 : 0; x.imageSmoothingEnabled = false; x.drawImage(b, ox, oy, 64, 64); if (j) x.drawImage(j.c, ox + j.x * 2, oy + j.y * 2, j.n * 2, j.n * 2); return (pics[key] = c.toDataURL()); } catch (e) { return (pics[key] = ''); } };
+const cardPic = (id, kind) => `<img class="px" src="${pic(id, kind)}" width="64" height="64" alt="" draggable="false">`;
+
+UI.joineryPage = true;
+const placeOf = id => (Q.signPlace ? Q.signPlace(id) : D.PROJECTS[id].name), towns = () => D.TOWNS.filter(t => T[t.id] && S().towns[t.id] && S().towns[t.id].visited).map(t => t.id);
+const sitesOf = town => Object.keys(D.JOINERY).filter(id => D.PROJECTS[id] && townOf(id) === town);
+const page = () => { const list = towns(), town = UI.tab.joinTown = list.includes(UI.tab.joinTown) ? UI.tab.joinTown : list.includes(S().town) ? S().town : list[0], t = T[town], sites = sitesOf(town), open = id => !!S().projects[id];
+  const id = UI.tab.joinSite = sites.includes(UI.tab.joinSite) ? UI.tab.joinSite : sites.find(i => open(i) && !Q.joineryUp(i)) || sites.find(open) || sites[0], ks = kindsOf(id), up = Q.joineryUp(id), here = open(id);
+  const kind = UI.tab.joinKind = ks.includes(UI.tab.joinKind) ? UI.tab.joinKind : up || ks[0], short = L() < t.lvl, n = sites.filter(Q.joineryUp).length;
+  const head = list.length > 1 ? UI.dropdown({ id: 'jointown', label: 'Town', value: town, act: { do: 'jointown', a: '' }, options: list.map(x => ({ value: x, label: D.TOWN[x].name })) }) : '';
+  const site = i => { const u = Q.joineryUp(i), on = i === id, o = open(i); return `<button type="button" class="lr-cat ${on ? 'on' : ''} ${o ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="joinsite" data-a="${i}"><span class="lr-c-name"><span>${esc(placeOf(i))}</span></span><small class="join-up">${o ? (u ? `${ico('check')}${esc(K[u].name)}` : 'Nothing up yet') : `${ico('lock')}Restore it first`}</small></button>`; };
+  const nav = `<nav class="lr-cats panel" role="tablist" aria-label="Buildings"><div class="phead"><h2>${esc(list.length > 1 ? 'Buildings' : D.TOWN[town].name)}</h2><small class="k">${n} of ${sites.length}</small></div>${head}${sites.map(site).join('')}</nav>`;
+  const cards = `<section class="panel activity-choices"><div class="phead"><h2>Joinery</h2></div><div class="illustrated-choices ench-list join-list">${ks.map(k => { const on = k === kind, made = Q.joineryMade(id, k), why = Q.joineryWhy(id, k), lock = !here || (short && !made);
+    return `<button class="illustrated-card ench-card join-card ${on ? 'selected' : ''} ${lock || why === 'short' ? 'missing' : ''}" data-task-id="${k}" data-page="carpentry" data-do="joinpick" data-a="${k}" aria-pressed="${on}"><span class="choice-art">${cardPic(id, k)}</span><b>${esc(K[k].name)}</b><small>${esc(fxSay(K[k].own ? Q.joineryFx(id, k) : K[k].fx).replace(/\.$/, ''))}</small><span class="choice-state">${up === k ? ico('check') + ' Up now' : made ? 'Made' : lock ? ico('lock') + (here ? ` ${UI.toGo ? esc(UI.toGo('Level ' + t.lvl, 'carpentry', L())) : 'Level ' + t.lvl}` : ' Restore it first') : why === 'short' ? 'Missing planks' : ''}</span></button>`; }).join('')}</div></section>`;
+  const made = Q.joineryMade(id, kind), why = Q.joineryWhy(id, kind), name = low(K[kind].name), cur = fxSay(Q.projectFx(id) || {}), then = fxSay(fxWith(id, kind));
+  const facts = up === kind ? `<p class="join-fx"><b>Now:</b> ${esc(cur)}</p>` : `<p class="join-fx"><b>Now:</b> ${esc(here ? cur : 'Not restored yet.')}</p><p class="join-fx join-then"><b>With ${esc(/s$/.test(name) ? 'these' : 'this')}:</b> ${esc(then)}</p>`;
+  const btn = up === kind ? `<button class="btn" data-do="joindown" data-a="${id}">Take ${/s$/.test(name) ? 'them' : 'it'} down</button>` : `<button class="btn primary task-primary" data-do="joinfit" data-a="${id}" data-b="${kind}" ${why ? 'disabled' : ''}>${why === 'locked' ? 'Restore it first' : why === 'broken' ? 'Repair the building first' : why === 'level' ? `Carpentry ${t.lvl}` : why === 'short' ? 'Missing planks' : made ? `Put up ${esc(name)}` : `Make ${esc(name)}`}</button>`;
+  const sign = here && Q.signSites && UI.DO.signs ? `<button class="btn sm sg-open" data-do="signs" data-a="${id}" data-tip="text:Two planks. It hangs outside the building in the town.">${ico('carpentry')}Carve a sign</button>` : '';
+  const detail = `<section class="panel activity-stage ench-stage join-stage"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="join-pic" aria-hidden="true"><img class="px" src="${pic(id, kind, true)}" width="168" height="144" alt="" draggable="false"></div><div><h2>${esc(K[kind].name)}</h2><small class="join-where">${esc(placeOf(id))}, ${esc(D.TOWN[town].name)}</small></div></div></div><div class="activity-detail"><div class="task-summary"><p>${esc(K[kind].sub)}</p>${facts}${made || up === kind ? '' : `<div class="recipe-ingredients">${Object.entries(Q.joineryCost(id, kind)).map(([i, c]) => UI.needTile(i, c, { live: true })).join('')}</div>`}</div><div class="activity-actions">${btn}${sign}</div></div></div></section>`;
+  return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-enchant lr-join">${nav}${detail}${cards}</div>`; };
+if (UI.V && UI.V.carpentry) { const v0 = UI.V.carpentry; UI.V.carpentry = (...a) => { if (!Q.skillUnlocked('carpentry')) return v0(...a); const on = UI.tab['cross:carpentry'] === 'joinery' && towns().length > 0, tab = (id, icon, label, sel) => `<button class="btn ${sel ? 'on' : ''}" data-do="crossview" data-a="carpentry" data-b="${id}">${ico(icon)}${label}</button>`;
+  return `<nav class="btnrow cross-tabs">${tab('recipes', 'carpentry', 'Bench', !on)}${tab('joinery', 'house', 'Joinery', on)}</nav>` + (on ? page() : v0(...a)); }; }
+if (UI.DO) Object.assign(UI.DO, {
+  jointown: (a, v) => { UI.tab.joinTown = v; UI.tab.joinSite = UI.tab.joinKind = null; Q.sfx && Q.sfx('tab'); UI.render(false); },
+  joinsite: id => { UI.tab.joinSite = id; UI.tab.joinKind = null; Q.sfx && Q.sfx('tab'); UI.render(false); },
+  joinpick: k => { UI.tab.joinKind = k; Q.sfx && Q.sfx('tab'); UI.render(false); },
+  joinfit: (id, k) => { if (Q.fitJoinery(id, k)) { UI.render(false); UI.renderHud && UI.renderHud(); } },
+  joindown: id => { if (Q.joineryDown(id)) UI.render(false); },
+  joingo: id => { UI.tab['cross:carpentry'] = 'joinery'; UI.tab.joinTown = townOf(id); UI.tab.joinSite = id; UI.tab.joinKind = null; Q.go('carpentry'); }
+});
+UI.joineryLine = id => { if (!D.JOINERY[id] || !S().projects[id] || !Q.skillUnlocked('carpentry')) return ''; const u = Q.joineryUp(id); return `<div class="proj-join"><button class="btn sm" data-do="joingo" data-a="${id}">${ico('carpentry')}${u ? esc(K[u].name) : 'Add joinery'}</button></div>`; };
+if (Q.usesOf) { const u0 = Q.usesOf; Q.usesOf = id => { const out = u0(id), w = /^plank_(.+)$/.exec(id); if (!w || out.length > 2) return out; const t = D.TOWNS.find(x => T[x.id] && (T[x.id].wood === w[1] || T[x.id].best === w[1])); if (t) out.push({ k: 'joinery', text: `Joinery for the buildings in ${t.name}` }); return out; }; }
+
+const give0 = Q.give; Q.give = (id, n = 1) => { const r = give0(id, n), f = D.ITEMS[id] && D.ITEMS[id].furniture; if (f && n > 0 && S()) { const z = S().decor = S().decor && typeof S().decor === 'object' ? S().decor : {}; (z.owned = z.owned || {})[f] = true; z.rooms = z.rooms || {}; } return r; };
+const gate0 = Q.recipeGate; Q.recipeGate = r => { const g = gate0 ? gate0(r) : ''; return g || !r || !r.furniture || !Q.decorOwned || !Q.decorOwned(r.furniture) ? g : 'You already have one'; };
 })();
 
 </script>
@@ -75321,7 +75619,7 @@ const applyFilter = () => {
 const addSearch = () => {
   const list = listOf(); if (!list || $('.rw-search', list)) return applyFilter();
   const grid = $(':scope > .illustrated-choices', list); if (!grid) return;
-  if (grid.classList.contains('ranch-list')) return;
+  if (grid.classList.contains('ranch-list') || grid.classList.contains('join-list')) return;
   grid.insertAdjacentHTML('beforebegin', searchHtml()); applyFilter();
 };
 UI.DO.rwunlocked = (a, b, el) => { UI.tab[key('u')] = !unlockedOnly(); if (el) el.setAttribute('aria-pressed', String(unlockedOnly())); applyFilter(); };
@@ -76202,7 +76500,7 @@ DQ.unlockSay = (sk, entries) => {
     if (recipes.has(e)) { add(`You can now ${MAKE[sk] || 'make'}`, e); continue; }
     if ((m = e.match(/^Beast bonuses \+([\d.]+)%$/))) { out.push(`Your beasts' bonuses are ${m[1]}% stronger.`); continue; }
     if (/^Farm animals /.test(e)) { out.push(`Your f${e.slice(1)}.`); continue; }
-    if (/^(Put|Pick|Hire|Carve|Set|Train|Write) /.test(e)) { out.push(`You can now ${low(e)}.`); continue; }
+    if (/^(Put|Pick|Hire|Carve|Set|Train|Write|Fit) /.test(e)) { out.push(`You can now ${low(e)}.`); continue; }
     if (/\([^()]+\)$/.test(e) || /^(Ability|Technique): /.test(e) || (/^[^:]+: /.test(e) && !/^Equip: /.test(e) && !/^The (Bags|Pendulum|Haul): /.test(e))) { out.push(DQ.perkSay(e, sk)); continue; }
     if ((m = e.match(/^Equip: (.+)$/))) add('You can now use', m[1]);
     else if ((m = e.match(/^(.+) spell$/))) add('You can now cast', m[1]);
@@ -76628,7 +76926,7 @@ Q.tips.site = id => {
   let pic = ''; try { const A = Q.pixelArt, c = A && A.stageCanvas && A.stageCanvas(p.art || id, Q.projectStage ? Q.projectStage(id) : 4, 2); const u = c && (c.toDataURL ? c.toDataURL() : c.src); if (u) pic = `<img class="px" src="${u}" width="32" height="32" alt="">`; } catch (e) {}
   const town = D.TOWN && D.TOWN[p.town] ? D.TOWN[p.town].name : '';
   const cls = ps === 'ready' || done ? 'ok' : ps === 'can' ? 'nx' : 'no';
-  return card('site', head(pic, esc(p.name), `Restoration${town ? ' in ' + esc(town) : ''}`) + line(esc(p.reward || '')) + facts(rows) + status(cls, done ? '✓ Restored' : (cls === 'ok' ? '✓ ' : '') + esc(lab)));
+  return card('site', head(pic, esc(p.name), `Restoration${town ? ' in ' + esc(town) : ''}`) + line(esc(done && Q.projectGain ? Q.projectGain(id) : p.reward || '')) + facts(rows) + status(cls, done ? '✓ Restored' : (cls === 'ok' ? '✓ ' : '') + esc(lab)));
 };
 
 Q.tipCard = (kind, arg, h, t) => {
@@ -76648,9 +76946,9 @@ Q.tipCard = (kind, arg, h, t) => {
 (()=>{
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
-const commit=sets('attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
-const select=sets('beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const commit=sets('joinfit attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
+const select=sets('joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
+const nav=sets('joingo focusrecipe attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback trackruin copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';

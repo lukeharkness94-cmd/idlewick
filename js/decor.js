@@ -1,7 +1,7 @@
 /* Idlewick: decor (owner, 4 Dec 2026: decorating split in two). The cottage's tiered pieces are its Fittings, each a
    permanent stat bonus (js/data2.js D.ROOMS). Decor is the other half and is only for looks: every room has six spots
-   (three on the shelf, three on the floor), a catalogue of 42 pieces (six themed to each room, any piece in any spot)
-   is bought once for coins and then placed, moved, swapped and taken down freely. No stats, no XP, no unlocks, never
+   (three on the shelf, three on the floor), a catalogue of 47 pieces (six themed to each room and five only a
+   carpenter can make, any piece in any spot) is bought once for coins, or made at Carpentry's bench, and then placed, moved, swapped and taken down freely. No stats, no XP, no unlocks, never
    an inventory item. Each piece is a 16 x 16 drawing in the house's own style (the fittings' painter and palette).
    Saved in S.decor = { owned: { id: true }, rooms: { roomId: [id | null x 6] } }; a purchase spends and saves together
    or not at all. Nothing here runs in a forecast or a simulation. */
@@ -10,7 +10,7 @@ const DQ = window.DQ, D = DQ.data, UI = DQ.ui || (DQ.ui = {}), S = () => DQ.S, A
 const esc = DQ.esc || (s => String(s)), fmt = DQ.fmt || (n => String(n));
 
 /* ---------- the catalogue ---------- */
-const P = (id, room, name, price, line) => ({ id, room, name, price, line });
+const P = (id, room, name, price, line) => ({ id, room, name, price, line }), M = (id, room, name, line) => ({ id, room, name, price: 0, line, made: true });
 D.DECOR_LIST = [
   P('braided_rug', 'parlour', 'Braided rug', 400, 'Three colours of wool, plaited over a long winter.'),
   P('mantel_clock', 'parlour', 'Mantel clock', 1800, 'It runs four minutes fast.'),
@@ -53,7 +53,13 @@ D.DECOR_LIST = [
   P('crossed_swords', 'trophy', 'Crossed swords', 2800, 'Blunt, and only ever used for parades.'),
   P('velvet_rope', 'trophy', 'Velvet rope', 1200, 'Two brass posts and a red rope, from an auction.'),
   P('gold_cup', 'trophy', 'Participation cup', 4000, 'Engraved: “Took part.”'),
-  P('mounted_fish', 'trophy', 'Mounted fish', 2000, 'It was bigger on the day.')
+  P('mounted_fish', 'trophy', 'Mounted fish', 2000, 'It was bigger on the day.'),
+  /* the carpenter's own (24 Dec 2026): never sold, only made at the bench (js/joinery_data.js) */
+  M('rocking_chair', 'parlour', 'Rocking chair', 'It only creaks when you’re nearly asleep.'),
+  M('longcase_clock', 'parlour', 'Long-case clock', 'You lost count and put thirteen hours on it. It keeps good time otherwise.'),
+  M('dolls_house', 'bedroom', 'Dolls’ house', 'Three rooms and a stair. You made everything in it except the person in the kitchen.'),
+  M('writing_desk', 'quarters', 'Writing desk', 'Twelve drawers. You’ve put the good scissors in one of them.'),
+  M('draught_harp', 'trophy', 'Wraithbark harp', 'It plays a bit by itself when somebody leaves the door open.')
 ];
 D.DECOR = {}; for (const p of D.DECOR_LIST) D.DECOR[p.id] = p;
 
@@ -174,7 +180,7 @@ DQ.decorWhere = id => { if (!S()) return null; const z = Z(); for (const r of Ob
 const off = () => DQ.forecasting || (DQ.sim && DQ.sim.on);
 const commit = (before, msg) => { if (DQ.save && DQ.save() === false) { DQ.S = before; if (DQ.xpAliases) DQ.xpAliases(DQ.S); if (DQ.fxDirty) DQ.fxDirty(); if (DQ.toast) DQ.toast(msg, true); return false; } return true; };
 DQ.decorBuyWhy = id => { const p = D.DECOR[id]; if (off()) return 'Not in a forecast.'; if (!p) return 'No such piece.'; if (!S().house || !S().house.owned) return 'Buy the cottage first.';
-  if (Z().owned[id]) return 'You already own it.'; if (S().coins < p.price) return `You need ${fmt(p.price - S().coins)} more coins.`; return ''; };
+  if (Z().owned[id]) return 'You already own it.'; if (p.made) return 'You make this one yourself.'; if (S().coins < p.price) return `You need ${fmt(p.price - S().coins)} more coins.`; return ''; };
 DQ.decorBuy = id => { const why = DQ.decorBuyWhy(id); if (why) { if (!off() && DQ.toast) DQ.toast(why, true); return false; }
   const p = D.DECOR[id], before = JSON.parse(JSON.stringify(S())); S().coins -= p.price; Z().owned[id] = true;
   if (!commit(before, 'The purchase could not be saved, so nothing was spent.')) return false;
@@ -202,15 +208,17 @@ UI.decorScene = room => { const H = S().house, a = DQ.decorRoom(room.id), sel = 
     return `${d ? `<img class="pxa rs-piece" style="${at(p)}" src="${A.decorUrl(id, rk)}" alt="" draggable="false">` : ''}<button type="button" class="hearth-spot decor-spot ${d ? '' : 'empty'} ${i === sel ? 'sel' : ''}" style="${at(p)}" data-do="decorslot" data-a="${i}" aria-pressed="${i === sel}" aria-label="${esc(p.name)}: ${d ? esc(d.name) : 'empty'}" data-tip="text:${esc(p.name)}: ${d ? esc(d.name) : 'Empty'}"></button>`; }).join('');
   return `<div class="room-scene ${sel < 0 ? 'rs-fittings' : ''}" role="group" aria-label="${esc(room.name)}: six spots for decor"><img class="pxa rs-bg" src="${A.decorRoomUrl(room.id, rk)}" data-rk="${rk}" width="${RW}" height="${RH}" alt="" draggable="false">${fits}${spots}</div>`; };
 const card = (p, room, slot, here) => { const owned = DQ.decorOwned(p.id), where = owned && DQ.decorWhere(p.id), isHere = here === p.id, why = owned ? '' : DQ.decorBuyWhy(p.id);
-  const state = !owned ? (why && why !== 'You already own it.' ? `<small class="hf-next">${esc(why)}</small>` : '') : isHere ? '<small class="ok">In this spot</small>' : where ? `<small class="hf-next">In the ${esc(roomName(where.room).toLowerCase())}, ${esc(D.DECOR_SLOTS[where.slot].name.toLowerCase())}</small>` : '<small class="hf-next">In the cupboard</small>';
-  const btn = !owned ? `<button class="btn sm ${why ? '' : 'primary'}" data-do="decorbuy" data-a="${p.id}" ${why ? 'disabled' : ''}>Buy for ${UI.money(p.price)}</button>`
+  const state = !owned ? (why && !p.made && why !== 'You already own it.' ? `<small class="hf-next">${esc(why)}</small>` : '') : isHere ? '<small class="ok">In this spot</small>' : where ? `<small class="hf-next">In the ${esc(roomName(where.room).toLowerCase())}, ${esc(D.DECOR_SLOTS[where.slot].name.toLowerCase())}</small>` : '<small class="hf-next">In the cupboard</small>';
+  /* some of it you can make instead of buying, and the best of it you have to (js/joinery_data.js); the button only opens its recipe */
+  const ico = DQ.ico, lvl = !owned && (D.FURNITURE || {})[p.id], can = lvl && DQ.skillUnlocked('carpentry') && DQ.lvl('carpentry') >= lvl, make = !lvl || (!p.made && !can) ? '' : can ? `<button class="btn sm" data-do="focusrecipe" data-a="furnish_${p.id}">Make it</button>` : `<small class="hf-next">${ico('lock')} Carpentry ${lvl}</small>`;
+  const btn = !owned ? (p.made ? make : `<button class="btn sm ${why ? '' : 'primary'}" data-do="decorbuy" data-a="${p.id}" ${why ? 'disabled' : ''}>Buy for ${UI.money(p.price)}</button>${make}`)
     : isHere ? `<button class="btn sm" data-do="decorput" data-a="">Take down</button>` : `<button class="btn sm primary" data-do="decorput" data-a="${p.id}">${where ? (here ? 'Swap to here' : 'Move here') : 'Place here'}</button>`;
   return `<div class="hfurn decor-card ${owned ? 'placed' : ''} ${isHere ? 'here' : ''}" data-decor="${p.id}"><span class="hf-art">${pieceImg(p.id)}</span><b>${esc(p.name)}</b><small class="hf-now">${esc(p.line)}</small>${state}${btn}</div>`; };
 UI.decorPanel = room => { const slot = Math.max(0, Math.min(NSLOT - 1, UI.tab.decorSlot | 0)), here = DQ.decorRoom(room.id)[slot], z = Z(), n = Object.keys(z.owned).length;
   const list = [...D.DECOR_LIST].sort((a, b) => (z.owned[b.id] ? 1 : 0) - (z.owned[a.id] ? 1 : 0));
   const spots = D.DECOR_SLOTS.map((p, i) => `<button class="btn sm ${i === slot ? 'on' : ''}" data-do="decorslot" data-a="${i}" aria-pressed="${i === slot}">${esc(p.name)}</button>`).join('');
   const empty = `<div class="hfurn decor-card decor-none ${here ? '' : 'here'}"><span class="hf-art"><i class="decor-gap" aria-hidden="true"></i></span><b>Empty</b><small class="hf-now">Nothing here.</small>${here ? '' : '<small class="ok">In this spot</small>'}<button class="btn sm" data-do="decorput" data-a="" ${here ? '' : 'disabled'}>Leave empty</button></div>`;
-  return `<div class="decor-bar"><div class="decor-spots" role="group" aria-label="Spot">${spots}</div><small class="dim">Decor is only for looks. You own ${n} of ${D.DECOR_LIST.length} pieces, and moving them is free.</small></div>
+  return `<div class="decor-bar"><div class="decor-spots" role="group" aria-label="Spot">${spots}</div><small class="dim">Decor is only for looks. You have ${n} of ${D.DECOR_LIST.length} pieces, and moving them is free.</small></div>
     <div class="hfurn-grid decor-grid" aria-label="Decor for ${esc(D.DECOR_SLOTS[slot].name.toLowerCase())}">${empty}${list.map(p => card(p, room, slot, here)).join('')}</div>`; };
 /* the room panel's body (js/ui_extra.js hands over the fittings grid) */
 UI.houseRoomBody = (room, built, fittings) => { if (!ART) return fittings; const view = UI.tab.houseView === 'decor' ? 'decor' : 'fittings';

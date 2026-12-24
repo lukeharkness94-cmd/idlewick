@@ -37,7 +37,7 @@ const applyFilter = () => {
 const addSearch = () => {
   const list = listOf(); if (!list || $('.rw-search', list)) return applyFilter();
   const grid = $(':scope > .illustrated-choices', list); if (!grid) return;
-  if (grid.classList.contains('ranch-list')) return; /* a beast's care is two to four cards: nothing to search (owner, 22 Dec 2026) */
+  if (grid.classList.contains('ranch-list') || grid.classList.contains('join-list')) return; /* a beast's care is two to four cards, a building's joinery three: nothing to search (owner, 22 Dec 2026) */
   grid.insertAdjacentHTML('beforebegin', searchHtml()); applyFilter();
 };
 UI.DO.rwunlocked = (a, b, el) => { UI.tab[key('u')] = !unlockedOnly(); if (el) el.setAttribute('aria-pressed', String(unlockedOnly())); applyFilter(); };

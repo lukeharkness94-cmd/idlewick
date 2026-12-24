@@ -25,7 +25,7 @@ const assert = require('node:assert/strict');
       out.noXp = JSON.stringify(S.xp) === xp && S.coins === coins;
       S.damaged = { inn: 1 }; out.hiddenWhenDamaged = !DQ.signsShown('willowbrook').inn; S.damaged = {};
       const st = JSON.parse(JSON.stringify(S)); st.signs = { inn: 'loaf', nowhere: 'star', forge: 'nonsense' }; for (const f of DQ.saveChecks) f(st); out.cleaned = JSON.stringify(st.signs);
-      DQ.go('carpentry'); DQ.ui.render(true); out.button = !!document.querySelector('#view .sg-open'); document.querySelector('#view .sg-open').click();
+      DQ.ui.tab['cross:carpentry'] = 'joinery'; /* the signs sit with the buildings' other work (24 Dec 2026) */ DQ.go('carpentry'); DQ.ui.render(true); out.button = !!document.querySelector('#view .sg-open'); document.querySelector('#view .sg-open').click();
       out.sheet = !!document.querySelector('.sg-sheet') && document.querySelectorAll('.sg-motif').length >= 3; return out; });
     for (const k of ['everyMotifDrawn', 'distinct', 'everySite', 'carved', 'sceneChanged', 'recarved', 'noXp', 'hiddenWhenDamaged', 'button', 'sheet']) assert.ok(r[k], k);
     assert.match(r.unrestored, /Restore the building/); assert.match(r.noPlanks, /2 planks/); assert.match(r.wrongMotif, /does not suit/); assert.equal(r.inForecast, false);

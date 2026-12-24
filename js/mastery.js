@@ -72,8 +72,10 @@ DQ.mastNext = (kind, id, full) => { const m = DQ.mastInfo(kind, id), discovery =
   if (discovery && (!m.next || discovery.left <= m.next - m.n)) return `${v} ${DQ.fmt(discovery.left)} more, a recipe`;
   return discovery && full ? `${entry}, a recipe after ${DQ.fmt(discovery.left)}` : entry; };
 DQ.mastTip = (kind, id) => { const m = DQ.mastInfo(kind, id); return `Field guide ${m.next ? `${m.stars}/${STEPS.length}` : 'complete'}, ${DQ.mastNext(kind, id, true).replace(/^Complete, /, '')}`; };
-DQ.mastBadge = (kind, id) => { if (kind === 'fight' || kind === 'alch') return ''; const m = DQ.mastInfo(kind, id); return DQ.studyBar(m.pct, !m.next); };
-DQ.mastLine = (kind, id) => { if (kind === 'fight' || kind === 'alch') return ''; const m = DQ.mastInfo(kind, id);
+/* a thing you make once has no entries to fill (24 Dec 2026) */
+const oneOff = (kind, id) => kind === 'recipe' && !!(DQ.data.RECIPES[id] || {}).once;
+DQ.mastBadge = (kind, id) => { if (kind === 'fight' || kind === 'alch' || oneOff(kind, id)) return ''; const m = DQ.mastInfo(kind, id); return DQ.studyBar(m.pct, !m.next); };
+DQ.mastLine = (kind, id) => { if (kind === 'fight' || kind === 'alch' || oneOff(kind, id)) return ''; const m = DQ.mastInfo(kind, id);
   /* a labelled line (owner, 22 Nov: make it obvious this is the field guide, and say what to do: "Catch 54 more") */
   return `<div class="mast-line ${m.next ? (m.pct >= 90 ? 'near' : '') : 'max'}" data-tip="text:${DQ.esc(DQ.mastTip(kind, id))}" role="group" aria-label="${DQ.esc(DQ.mastTip(kind, id))}"><span class="mast-k">${DQ.ico ? DQ.ico('book') : ''}Field guide <b>${m.stars}/${STEPS.length}</b></span><span class="mast-pips">${Array.from({ length: STEPS.length }, (_, i) => `<i class="${i < m.stars ? 'on' : ''}"></i>`).join('')}</span><span class="bar"><i style="width:${m.pct}%"></i></span><small class="mast-next">${DQ.esc(DQ.mastNext(kind, id))}</small></div>`; };
 /* crops and livestock are not tasks: their entries fill as you harvest and collect, and speed up growth and produce */

@@ -296,7 +296,7 @@ const { chromium } = require('playwright');
     assert.deepEqual(home.room.slice(0, 3), [1620, 840, [540, 280]], 'the hearth room (540 wide since the full-width room, 18 Dec 2026) drawn at 3x the detail keeps its 540 x 280 logical size ' + JSON.stringify(home.room));
     assert.ok(home.room[3] > .2, 'the hearth room is finer than its blocks ' + home.room[3]);
     assert.ok(home.hero[0] === 216 && home.hero[1][0] === 24 && home.hero[2] > .2, 'the house hero (72 x 96 art, 24 x 32 logical) at the room\'s 3x detail ' + JSON.stringify(home.hero));
-    assert.equal(home.pieces, 84, 'all 42 decor pieces at 4x and 6x');
+    assert.equal(home.pieces, 94, 'all 47 decor pieces at 4x and 6x (five more a carpenter makes, 24 Dec 2026)');
     assert.deepEqual(home.low, [], 'the decor rooms, pieces and the opening\'s pieces at their detail');
     assert.ok(home.chest[0] === 128 && home.chest[2] > .2, 'the treasure chest at the scale it is shown ' + JSON.stringify(home.chest));
     await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); });

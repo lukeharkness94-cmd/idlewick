@@ -111,7 +111,7 @@ Q.tips.site = id => {
   let pic = ''; try { const A = Q.pixelArt, c = A && A.stageCanvas && A.stageCanvas(p.art || id, Q.projectStage ? Q.projectStage(id) : 4, 2); const u = c && (c.toDataURL ? c.toDataURL() : c.src); if (u) pic = `<img class="px" src="${u}" width="32" height="32" alt="">`; } catch (e) {}
   const town = D.TOWN && D.TOWN[p.town] ? D.TOWN[p.town].name : '';
   const cls = ps === 'ready' || done ? 'ok' : ps === 'can' ? 'nx' : 'no';
-  return card('site', head(pic, esc(p.name), `Restoration${town ? ' in ' + esc(town) : ''}`) + line(esc(p.reward || '')) + facts(rows) + status(cls, done ? '✓ Restored' : (cls === 'ok' ? '✓ ' : '') + esc(lab)));
+  return card('site', head(pic, esc(p.name), `Restoration${town ? ' in ' + esc(town) : ''}`) + line(esc(done && Q.projectGain ? Q.projectGain(id) : p.reward || '')) + facts(rows) + status(cls, done ? '✓ Restored' : (cls === 'ok' ? '✓ ' : '') + esc(lab)));
 };
 
 /* the last pass: every older builder's tooltip arranged into the card */

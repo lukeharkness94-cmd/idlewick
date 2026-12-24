@@ -53,11 +53,13 @@ D.VOYAGES = [
   ['smugglers_cay', 'Smugglers’ Cay', 20, 2, 36, 75, [60, 160], [['coin_pouch', [1, 1], .35], ['gem_sapphire', [1, 1], .2], ['cloth', [1, 3], .4]], 'The smugglers’ caves. The harbour wardens have a map of them.'],
   ['amber_shoals', 'Amber Shoals', 30, 2, 42, 110, [80, 200], [['ore_amber', [3, 7], .8], ['raw_tuna', [2, 5], .6], ['seed_strawberry', [1, 3], .3]], 'Shallow water where amber washes up on every tide.'],
   ['coral_reach', 'Coral Reach', 40, 3, 50, 165, [120, 300], [['raw_swordfish', [2, 4], .7], ['raw_lobster', [2, 5], .6], ['gem_emerald', [1, 1], .2]], 'You can walk along the reef at low tide. Keep an eye on the time.'],
-  ['spice_atoll', 'Spice Atoll', 52, 3, 58, 225, [160, 380], [['seed_goldleaf', [1, 3], .5], ['seed_pumpkin', [2, 4], .5], ['cloth', [2, 4], .5]], 'Traders who’ll swap rare seeds for good cloth.'],
+  ['spice_atoll', 'Spice Atoll', 52, 3, 58, 225, [160, 380], [['seed_goldleaf', [3, 6], .7], ['seed_pumpkin', [4, 8], .7], ['cloth', [4, 7], .6]], 'Traders who’ll swap rare seeds for good cloth.'],
   ['storm_spire', 'Storm Spire', 64, 4, 66, 310, [240, 520], [['raw_stormray', [1, 3], .6], ['ore_skyglass', [1, 3], .4], ['gem_ruby', [1, 1], .25]], 'A thin needle of rock that gets struck by lightning every evening, at about seven.'],
-  ['sunken_crown', 'Sunken Crown', 78, 4, 74, 440, [400, 900], [['raw_monkfish', [2, 4], .6], ['gem_diamond', [1, 1], .15], ['treasure_chest', [1, 1], .08]], 'A palace under the water, older than anything on the coast. The stairs go down.'],
-  ['worlds_edge', 'World’s Edge', 90, 5, 84, 620, [700, 1500], [['raw_voideel', [1, 3], .6], ['ore_astralite', [1, 2], .4], ['seed_starfruit', [1, 2], .3]], 'The map stops here.']
+  ['sunken_crown', 'Sunken Crown', 78, 4, 74, 440, [600, 1300], [['raw_monkfish', [8, 14], .9], ['gem_diamond', [1, 2], .3], ['treasure_chest', [1, 1], .08]], 'A palace under the water, older than anything on the coast. The stairs go down.'],
+  ['worlds_edge', 'World’s Edge', 90, 5, 84, 620, [900, 1800], [['raw_voideel', [5, 9], .9], ['ore_astralite', [2, 3], .5], ['seed_starfruit', [1, 2], .3]], 'The map stops here.']
 ].map(([id, name, lvl, boat, secs, xp, coins, loot, blurb]) => ({ id, name, lvl, boat, t: secs * 1000, xp: Math.round(secs * (6 + lvl * .42)), coins, loot: loot.filter(([k]) => D.ITEMS[k]), blurb }));
+/* a voyage's haul and coins are worth about half of what Fishing earns at the same level; Spice Atoll, Sunken Crown and
+   World's Edge had slipped under a third (24 Dec 2026) */
 /* voyage XP is about 75–110% of Fishing's at the same level (scripts/sim-new-skills.cjs), since the haul is half the reward */
 D.VOYAGE = Object.fromEntries(D.VOYAGES.map(v => [v.id, v]));
 

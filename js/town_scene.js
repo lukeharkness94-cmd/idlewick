@@ -595,6 +595,8 @@ function sceneAt(town, stages, extras) {
       if (sg > 0 && sg < 4) drawFolk(x, X + at[0][0] + 1, Y + at[0][1] - 1, folkLook(seeded(id + ':builder')), 0, 1);
       /* a sign the player carved hangs from the restored building's corner (js/carved_signs.js) */
       if (sg >= 4 && extras.signs && extras.signs[id] && A.signBoard) { const sb = A.signHung ? A.signHung(extras.signs[id], TK) : A.signBoard(extras.signs[id]); if (sb) blit(sb, X + 23, Y + 9); }
+      /* and the piece of joinery you put up beside it stands in front (js/joinery.js, js/hand_joinery_1.js) */
+      if (sg >= 4 && extras.join && extras.join[id] && A.joineryArt) { const j = A.joineryArt(id, extras.join[id], TK); if (j) blit(j.c, X + j.x, Y + j.y); }
       if (sg >= 4) { const lr = seeded(town + ':' + id + ':folk'); drawFolk(x, X + at[0][0], Y + at[0][1], folkLook(lr), 0, 1); drawFolk(x, X + at[1][0], Y + at[1][1], folkLook(lr), 0, -1); } }); } };
   const finish = () => {
   /* ---- draw it all, back to front ---- */

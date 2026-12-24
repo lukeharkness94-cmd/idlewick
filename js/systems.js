@@ -19,9 +19,8 @@ DQ.fx = () => {
   });
   if (DQ.techFx) DQ.techFx(f);
   /* a damaged building (js/world_events.js) gives nothing until it is repaired */
-  if (S().projects && S().projects.well && (!DQ.projectBenefitActive || DQ.projectBenefitActive('well')) && !(S().damaged || {}).well) f.regen += .1;
-  if (S().projects && S().projects.inn && (!DQ.projectBenefitActive || DQ.projectBenefitActive('inn')) && !(S().damaged || {}).inn) f.heal += .05;
-  for(const [id,p] of Object.entries(D.PROJECTS||{}))if(S().projects[id]&&(!DQ.projectBenefitActive||DQ.projectBenefitActive(id))&&p.fx&&!(S().damaged||{})[id])for(const [key,value] of Object.entries(p.fx)){
+  /* what a building does now: its own bonus, or the one its joinery makes of it (DQ.projectFx, js/joinery.js) */
+  for(const [id,p] of Object.entries(D.PROJECTS||{}))if(S().projects[id]&&(!DQ.projectBenefitActive||DQ.projectBenefitActive(id))&&p.fx&&!(S().damaged||{})[id])for(const [key,value] of Object.entries(DQ.projectFx(id)||{})){
     if(key.startsWith('speed_'))f.speed[key.slice(6)]=(f.speed[key.slice(6)]||0)+value; else if(key.startsWith('xp_'))f.xp[key.slice(3)]=(f.xp[key.slice(3)]||0)+value; else f[key]=(f[key]||0)+value;
   }
   /* a fully restored town's own reward (local_standing.js D.TOWN_RESTORED); paused while any of its buildings is damaged */

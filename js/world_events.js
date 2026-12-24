@@ -138,7 +138,7 @@ D.WORLD_EVENT = Object.fromEntries(D.WORLD_EVENTS.map(e => [e.id, e]));
 if (DQ.buyPrice) { const b0 = DQ.buyPrice; DQ.buyPrice = id => { const p = b0(id); return p && DQ.S && kept().stalls[S().town] ? Math.max(1, Math.round(p * .95)) : p; }; }
 { const xp0 = DQ.extraXp; DQ.extraXp = sk => (xp0 ? xp0(sk) : 1) + (DQ.S && !(DQ.sim && DQ.sim.on) && DQ.festivalToday(S().town) ? .1 : 0); }
 { const fx0 = DQ.fx; if (fx0) DQ.fx = () => { const f = fx0(); if (!f._fort && DQ.S) { f._fort = true; for (const id of Object.keys(kept().fort)) { const p = D.PROJECTS[id]; if (!p || !p.fx || !S().projects[id] || (S().damaged || {})[id] || (DQ.projectBenefitActive && !DQ.projectBenefitActive(id))) continue;
-  for (const [key, value] of Object.entries(p.fx)) { if (typeof value !== 'number') continue; const v = value * FORT; if (key.startsWith('speed_')) f.speed[key.slice(6)] = (f.speed[key.slice(6)] || 0) + v; else if (key.startsWith('xp_')) f.xp[key.slice(3)] = (f.xp[key.slice(3)] || 0) + v; else f[key] = (f[key] || 0) + v; } } } return f; }; }
+  for (const [key, value] of Object.entries(DQ.projectFx(id) || {})) { if (typeof value !== 'number') continue; const v = value * FORT; if (key.startsWith('speed_')) f.speed[key.slice(6)] = (f.speed[key.slice(6)] || 0) + v; else if (key.startsWith('xp_')) f.xp[key.slice(3)] = (f.xp[key.slice(3)] || 0) + v; else f[key] = (f[key] || 0) + v; } } } return f; }; }
 
 /* ---------- waiting events live in the inbox beside the away encounters ---------- */
 const inbox = () => (S().inbox = S().inbox || []);

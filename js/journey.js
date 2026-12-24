@@ -9,8 +9,8 @@ DQ.questImpact = id => id === 'first_steps'
   ? ({ kitchen: 'Fed the repair crew and got the inn started.', timber: 'Restocked Withy Green’s timber for the well.' }[DQ.openingRouteId ? DQ.openingRouteId() : ''] || 'Helped Withy Green start on the well.')
   : ({ hungry_cook: 'Brought Mabel’s kitchen back to life.' }[id] || '');
 D.PROJECTS = {
-  well: { town: 'willowbrook', name: 'Restore the village well', cost: { log_normal: 20, coins: 25 }, reward: 'You heal 10% faster outside fights.', story: 'The winch turns and the new bucket doesn’t leak. There was a queue by seven.' },
-  inn: { town: 'willowbrook', name: 'Reopen the village inn', cost: { log_normal: 10, shrimp: 12, coins: 50 }, reward: 'Food restores 5% more health.', story: 'Four rooms made up and three taken. Mabel has put a pie in the window to get the fourth.' },
+  well: { town: 'willowbrook', name: 'Restore the village well', cost: { log_normal: 20, coins: 25 }, reward: 'You heal 10% faster outside fights.', story: 'The winch turns and the new bucket doesn’t leak. There was a queue by seven.', fx: { regen: .1 } },
+  inn: { town: 'willowbrook', name: 'Reopen the village inn', cost: { log_normal: 10, shrimp: 12, coins: 50 }, reward: 'Food restores 5% more health.', story: 'Four rooms made up and three taken. Mabel has put a pie in the window to get the fourth.', fx: { heal: .05 } },
   forge: { town: 'willowbrook', name: 'Rekindle the village forge', cost: { bar_bronze: 10, log_oak: 15, coins: 300 }, reward: 'Smithing is 5% faster.', story: 'The forge has been lit every day this week. Brannoc has moved his stool closer to it.', fx: { speed_smithing: .05 } },
   garden: { town: 'willowbrook', name: 'Plant the village gardens', cost: { crop_potato: 15, crop_onion: 10, coins: 200 }, reward: 'Crops grow 5% faster.', story: 'Potatoes and onions on the old common, and sweet peas on the fence because Hettie asked.', fx: { grow: .05 } },
   library: { town: 'willowbrook', name: 'Reopen the reading room', cost: { log_oak: 25, feather: 20, coins: 800 }, reward: 'XP +2% in every skill.', story: 'Open until nine. Most of the books are about sheep.', fx: { xpAll: .02 } },
@@ -619,7 +619,7 @@ UI.projectsPanel = () => {
   /* Kept short (owner, 6 Dec 2026: "It just needs to say a bit about the building's restoration, show the things it
      needs and that's it"): one line of story, one of benefit, then a row per thing it still needs. */
   const siteNow = `<small class="site-now ps-${done ? 'done' : now}">${esc(D.TOWN[town].name)}: ${esc(DQ.PROJECT_STATE[done ? 'done' : now][0])}</small>`;
-  const gain = String(project.reward || '').split(/(?<=\.)\s/)[0];
+  const gain = String(done ? DQ.projectGain(id) : project.reward || '').split(/(?<=\.)\s/)[0];
   const story = `<p class="proj-story">${esc(done ? project.story : D.PROJECT_NOW[id] || '')}</p>${gain ? `<p class="proj-benefit">${ico(done ? 'check' : 'star')}${esc(gain)}</p>` : ''}${done && voice ? `<p class="villager-line"><b>${esc(voice[0])}:</b> “${esc(voice[1])}”</p>` : ''}`;
   const lines = done ? '' : `<div class="proj-lines" aria-label="What it needs">${Object.entries(project.cost).map(([material, n]) => {
     const got = Math.min(n, g[material] || 0), left = n - got;
@@ -643,7 +643,7 @@ UI.projectsPanel = () => {
       ${S().villageProceedsAt ? `<button class="btn sm" data-do="villageproceeds" ${DQ.villageProceeds() ? '' : 'disabled'}>Collect the town’s takings: ${fmt(DQ.villageProceeds())} coins</button>` : ''}
       ${changes.length ? `<div class="village-changes">${changes.map(q=>`<p class="village-change">✓ ${esc(D.QM[q].name)}. ${esc(DQ.questImpact(q))}</p>`).join('')}</div>` : ''}</section>
     <section class="panel project-card ${done ? 'done' : ''}"><div class="phead"><div>${siteNow}<h2>${esc(project.name)}</h2></div>${pinButton(id, true)}</div>
-      <div class="project-detail">${story}${lines}</div>${actions}
+      <div class="project-detail">${story}${lines}</div>${actions}${done && UI.joineryLine ? UI.joineryLine(id) : ''}
     </section></div>`;
 };
 

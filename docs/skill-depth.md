@@ -338,7 +338,7 @@ Reward checkpoints in unlock order: 10 Careful stitching · 20 Quality · 30 Jew
 | 60 | Shipwright orders | Shared | Orders for planks from people you know. |
 | 99 | Flagship | Shared | Pick your job: when you make it you make masterworks twice as often and are 10% more likely to make two at once. |
 
-Reward checkpoints in unlock order: 10 Seasoned wood · 20 Fine joinery · 30 Dry days · 40 Rough sawing · 50 Grade records · 60 Shipwright orders · 70 Jigs and templates · 80 A seasoned stack · 90 A figurehead · 99 Flagship.
+Reward checkpoints in unlock order: 10 Seasoned wood · 20 Tight joints · 30 Dry days · 40 Rough sawing · 50 Grade records · 60 Shipwright orders · 70 Joinery in Highstairs · 80 A seasoned stack · 90 A figurehead · 99 Flagship.
 
 ### Herbalism
 
