@@ -26,7 +26,11 @@ for (const { name, save } of SAMPLES) {
   for (const id of Object.keys(save.projects)) assert.ok(a.projects[id], `${name}: ${id} stays restored`);
   for (const k of ['apron', 'axe']) if (save.fork && save.fork[k]) assert.equal(a.fork[k], true, `${name}: keeps the ${k}`);
   assert.deepEqual(Object.keys(a.houses || {}).sort(), Object.keys(save.houses || {}).sort(), name + ': houses'); assert.equal((a.choices || {}).bl_ledger, (save.choices || {}).bl_ledger, name + ': the ledger choice');
+  for (const id of Object.keys(save.research?.done || {})) assert.ok(a.research.done[id], `${name}: ${id} stays studied`); for (const k of ['attune', 'joinery']) if (save[k]) assert.deepEqual(a[k], save[k], `${name}: ${k}`); assert.equal(!!a.research?.notes, !!save.research?.notes, name + ': field notes');
+  for (const id of Object.keys(save.decor?.owned || {})) assert.ok(a.decor.owned[id], `${name}: keeps ${id}`); if (save.decor?.rooms?.parlour) assert.deepEqual(a.decor.rooms.parlour, save.decor.rooms.parlour); if (save.research?.active?.length) assert.equal(a.research.active.length, save.research.active.length, name + ': a study in hand stays in hand');
 }
+/* a method that was cut leaves its hero on the ordinary one, not without one */
+{ Q.S = Q.validateSave(copy(SAMPLES.find(h => h.name === 'combat 50, cut methods').save)); for (const sk of ['carpentry', 'research']) assert.equal(Q.depthMethod(sk).id, 'standard', sk); }
 
 /* 2, in the browser's storage */
 { const store = new Map(), text = JSON.stringify(SAMPLES.find(h => h.name === 'mid-game').save); store.set(KEY, text);

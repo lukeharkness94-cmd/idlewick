@@ -8,8 +8,8 @@ the numbers do, never whether they feel good.
 | --- | --- |
 | Is rent the fountain? | No. It is about 8% of what a late hero earns. Selling what the hero gathers and makes is about three quarters. |
 | Do coins pile up? | Yes. From about 135 hours of work nothing waits for coins. By 450 hours the hero holds 60 to 70 million, and everything in the game costs 21 million. |
-| Is Scholarship's XP broken? | Yes. 99 takes about 10,300 hours. The other skills measured take 23 to 228. |
-| Is Enchanting hollow at the start? | Yes. Nothing repeats before level 25, and getting there is 760 presses of one button. |
+| Is Scholarship's XP broken? | Yes. 99 takes about 10,300 hours. The other skills measured take 23 to 228. (Fixed in step 5: about 195.) |
+| Is Enchanting hollow at the start? | Yes. Nothing repeats before level 25, and getting there is 760 presses of one button. (Fixed in step 5: shards from level 1.) |
 | Do the first two hours hold together? | Mostly. There is always a next step and nothing breaks, but the road to Grubnash is one long fight, almost nothing gets made, and four of Home's steps send you somewhere you can't do them. |
 | Do quests stall between combat 65 and 80? | Not there in particular. Every stretch from Cold Edge on has 20 to 40 hours of fighting and about half an hour of quest work. |
 
@@ -142,6 +142,29 @@ last tier opens at 30. After that only Field notes repeats, at 1,000 to 4,000 XP
 
 **Enchanting.** Before 25 the only thing that pays is ranking up worn gear by hand: 760 presses on 152 different pieces, 760 gems and
 11,400 runes. From 25 to 52 there is one repeatable recipe (Quartz emerald), and it stays shut until a study is done. From 60 on the pace is fine.
+
+### After step 5 (24 December)
+
+| Skill | to 30 | to 60 | to 99 | Longest stretches with nothing new |
+| --- | ---: | ---: | ---: | --- |
+| Scholarship | 10 | 55 | 193 | none of more than 10: a shelf of books every ten levels from 40 |
+| Enchanting | 2 | 21 | 85 | 57 to 67 |
+| Carpentry | 2 | 16 | 84 | none of 8 or more |
+
+Scholarship's hours are one slot on Field notes. The 54 studies and books together pay 10.7 million XP (level 78) in 217 hours of one slot.
+Carpentry's joinery and furniture are once each, so its hours are still sawing.
+
+**Bosses** (`sim-bosses.cjs`, REPS 6 and 8, at each gate). The plain hero is unchanged at 63 to 78%. A weapon with the boss's element on it
+wins 69 to 100%, the same ceiling as today's best preparation (97 to 100%); step 9 brings that ceiling down. Restoring every town up to the
+boss's own already lifts the plain hero to 76 to 99%; carved gateposts beside every one of those buildings add up to 7 points more
+(`RESTORED=1`, `RESTORED=posts`).
+
+**Sailing against Fishing**, coins an hour at the same level with every haul sold:
+
+| Level | 40 | 52 | 64 | 78 | 90 | 99 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before | 51% | 32% | 52% | 30% | 32% | 28% |
+| After | 51% | 41% | 52% | 43% | 51% | 44% |
 
 ## The road between the gates
 

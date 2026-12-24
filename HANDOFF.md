@@ -26,14 +26,14 @@ session adds its entry under "Recent sessions" and moves entries older than abou
   three tiers, the Notice board (daily errands, orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
   museum, world events, the ranch, the cottage, the barber, tailor and town houses with upgrades, town improvements, and
   the Steam desktop host (App ID not set; see `desktop/STEAM.md`; launch is shelved).
-- On the branch: programme steps 0 to 4 (docs/programme-2026-12-22.md), the clean-up of anything that reads as AI-made
+- On the branch: programme steps 0 to 5 (docs/programme-2026-12-22.md), the clean-up of anything that reads as AI-made
   (writing, names, screens), and every picture in the game redrawn by hand in code (docs/hand-art.md).
 
 ## Open work, in order
 
-1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 4 are done and the layer audit (docs/layer-audit-2026-12-24.md) is
-   approved. One answer is open: late selling prices (docs/evidence-2026-12.md). Then 5 to 13 in the approved order, one step at a time;
-   each is reported and waits for the owner.
+1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 5 are built and the layer audit (docs/layer-audit-2026-12-24.md) is
+   approved. Next is 6 (houses, towns, suppers), then 7 to 13 in the approved order, one step at a time; each is reported and waits
+   for the owner. The kept methods' new numbers (audit, part 8c) wait for step 10, with the simulation shown first.
 2. **Keep the suite green** (see Known test problems).
 
 ## Known test problems (last seen 23 Dec 2026)
@@ -101,6 +101,14 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 24 Dec (programme step 5: Scholarship, Enchanting, Carpentry). **Scholarship** (`js/treatises.js`): Field notes pay by level and carry
+  on by themselves (99 in about 195 hours, was 10,327); 23 books from level 40, each eight hours and one new thing to do.
+  **Enchanting** (`js/attune.js`, `js/house_magic.js`): element shards from level 1, an element on a weapon, five enchanted things
+  in the hearth. **Carpentry** (`js/joinery.js`): one of three pieces beside each of the 48 restored buildings, drawn in the town scenes,
+  15 pieces of furniture for the cottage and wraithbark planks at 92. Their small perks are one steady line each and four methods
+  are gone. A building's bonus is now read through `DQ.projectFx(id)`; the well's and the inn's used to be written in by hand, so
+  a fortified well or inn gave nothing extra. Late voyages bring home more (docs/evidence-2026-12.md). No save is converted
+  (`DQ.SAVE_REV` stays 2); two sample heroes were added to `tests/heroes-harness.cjs`.
 - 24 Dec (people talk to you). The owner found Chef Piers opening with "Ghostfin and void eels, a thousand of each": nobody
   introduced themselves and requests read like riddles. All 165 quests, their thanks and clues, Rook's warrants and story, the
   guild descriptions, the clipped letters and Peg's first conversation are rewritten as somebody talking to you, and 31 people have

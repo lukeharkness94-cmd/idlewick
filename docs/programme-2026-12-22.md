@@ -1,6 +1,6 @@
 # Idlewick programme plan
 
-22 December 2026, checked against main at 8ea2e9d. **Approved 22 December; steps 0 to 3 are done (step 3's findings are in docs/evidence-2026-12.md), step 3b, the layer audit, was approved on 24 December, and step 4 is built: guilds, Bell Raids and restocking while away.** We went through every part on 22 December; section 7 holds what you chose, and it wins wherever an earlier section differs. Your brief was written at fae999b, eleven commits earlier, so I checked its claims against the current code first.
+22 December 2026, checked against main at 8ea2e9d. **Approved 22 December; steps 0 to 3 are done (step 3's findings are in docs/evidence-2026-12.md), step 3b, the layer audit, was approved on 24 December, step 4 is built (guilds, Bell Raids, restocking while away, late selling prices), and so is step 5 (Scholarship, Enchanting, Carpentry).** We went through every part on 22 December; section 7 holds what you chose, and it wins wherever an earlier section differs. Your brief was written at fae999b, eleven commits earlier, so I checked its claims against the current code first.
 
 ## Test baseline
 

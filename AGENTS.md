@@ -1549,8 +1549,9 @@ dated line to the history file.
   mithril or ember cores. A change to one price keeps the totals. **Decor** is only for looks: no stat, XP or unlock,
   never an inventory item. Each room has six spots, three on the shelf and three on the floor (`D.DECOR_SLOTS`, one
   table in room-picture pixels beside the fittings' places `D.DECOR_FIT`; no box touches another), and the catalogue
-  (`D.DECOR_LIST`, 42 pieces, six themed to each room, 250 to 5,000 coins, a name and one dry line each) goes in any
-  spot of any built room. A piece is bought once, spent and saved together or not at all, then placed, moved, swapped
+  (`D.DECOR_LIST`, 47 pieces: 42 sold, six themed to each room, 250 to 5,000 coins, and five only a carpenter can make;
+  a name and one dry line each) goes in any spot of any built room. Fifteen of them can be made at Carpentry's bench
+  (`D.FURNITURE`, once each; made or bought, it is the same piece). A piece is bought once, spent and saved together or not at all, then placed, moved, swapped
   and taken down for nothing; a piece stands in at most one spot. Each piece is its own 16 × 16 drawing in the
   fittings' painter and palette (`A.decorUrl`), no two alike; the room is a 144 × 48 side-on picture
   (`A.decorRoomUrl`) shown at a whole-number scale (6×, 4× on short or narrow windows; on the Fittings tab 4×, and left
@@ -1620,11 +1621,35 @@ dated line to the history file.
   dropped on load); nothing in a forecast or simulation; the scene's cache key carries `extras.imp`.
 - **Workers** take finite jobs through `DQ.assign` (`js/worker_jobs.js`); wages only for time worked; output never spent
   automatically.
-- **Carved signs** (owner, 4 Dec; `js/carved_signs.js`, `tests/carved-signs.cjs`): from the Carpentry page, Carve a
+- **Carved signs** (owner, 4 Dec; `js/carved_signs.js`, `tests/carved-signs.cjs`): on Carpentry's Joinery tab, Carve a
   sign opens a sheet: pick a restored building, one of the motifs that suit it (`DQ.signMotifsFor`, the star always
   among them) and carve for two planks. The sign hangs on the building in the town scene (`extras.signs`); carving again
   replaces it; a damaged building shows none until repaired. Appearance only: no XP, bonus or unlock. Saved in
   `S.signs`, spent and saved together.
+- **Joinery** (owner, 22 and 24 Dec 2026; `js/joinery_data.js`, `js/joinery.js`, art in `js/hand_joinery_1.js` and `_2.js`,
+  `tests/joinery.cjs`): Carpentry has two tabs, Bench and Joinery. Each of the 48 restored buildings takes one piece of
+  joinery from three (`D.JOINERY`): carved gateposts make its own bonus 1.4 times as strong, the other two swap it for a
+  different one (24 kinds, each offered at four buildings; XP +5%, gathering, coins and the like; never damage taken, food or
+  damage). It takes the town's planks (8 to 14, normal at level 4 up to elder at 90) once and pays XP once; from then the piece
+  goes up, comes down and swaps for nothing. Nothing on a building that is ruined or damaged. It stands beside its building in
+  the town scene in the town's wood (`extras.join`, in the scene's cache key). A building's bonus is read through
+  `DQ.projectFx(id)` and its words through `DQ.projectGain(id)`, never from `D.PROJECTS` directly. Saved in `S.joinery`
+  ({ id: { up, made } }), spent and saved together, nothing in a forecast. A new piece needs its drawing, a line and a bonus that
+  repeats nothing its buildings already do. Wraithbark planks are sawn at 92.
+- **Books to write** (owner, 24 Dec 2026: "A new way to do something"; `js/treatises.js`, `tests/treatises.cjs`): Field notes pay by
+  Scholarship level (`DQ.noteXp`) and, once started, fill any free slot until stopped (`S.research.notes`), so 99 is about 195 hours.
+  From 40 the hero writes 23 books (`D.TREATISES`), eight hours of one slot each: a town (its local supplies from any shop), a
+  family of creatures (say which ordinary drop you're after when tracking: twice as often, the others half; `S.after`), a material
+  (a recipe, or melting smithed gear to bars) and at 99 one about yourself. Each stands on the bookshelf at Home and lets the hero
+  do one new thing; a new book does too, never a percentage.
+- **Element shards** (owner, 24 Dec 2026: "Make element shards", "Magic around the house"; `js/attune_data.js`, `js/attune.js`,
+  `js/house_magic.js`, `tests/attune.cjs`): Enchanting opens on Shards & gems, its idle work from level 1 (fire, frost at 4, storm at
+  13, aether at 17). Five shards put an element on a weapon (two at once from 62): its hits also count as that element for a weak
+  spot, at the bonus any weak spot gives and never more, and are never resisted for it. It shows on the weapon in the hero's hand
+  and on the foe card, stays through every handle and finish (`S.attune`, by the plain weapon's id), and is changed for five more.
+  From 22 to 46 the bench enchants five things for the hearth, once each: looks only.
+- **Steady lines** (`D.STEADY`, js/skill_perks.js): Scholarship, Enchanting and Carpentry have no named small perks; the same
+  strength grows evenly with the level as one line. Each later step folds its own skills' the same way.
 - **Seven more legends** (owner, 4 Dec 2026: "Add seven, Muse's numbers"; `js/legends_seven.js`,
   `tests/legends-seven.cjs`): Scholarship, Beastmastery, Melee, Ranged, Magic and Athleticism each hide a legendary
   find, and Defence and Health share the old fighter's. From level 80 every finished action (a study, a session or
@@ -1693,4 +1718,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `treatises`, `attune`, `joinery`. `ls tests` is the full list.
