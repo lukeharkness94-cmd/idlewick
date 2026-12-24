@@ -111,6 +111,7 @@
 :root:root:root:root #view>.lr-study .tier-emblem{grid-area:art!important}
 :root:root:root:root #view>.lr-study .lr-c-name{grid-area:name!important;justify-content:flex-start!important}
 :root:root:root:root #view>.lr-study .lr-cat>small.mono{grid-area:level!important;position:static!important;display:block!important}
+:root:root:root:root #view>.lr-study .lr-cat>small.mono .ic{margin-right:5px;vertical-align:-3px}
 :root:root:root:root #view>.lr-study .lr-cat>.lr-c-count{grid-area:count!important;position:static!important;display:block!important}
 :root:root:root:root #view>.lr-study .lr-cat>.bar{grid-area:progress!important;width:100%!important}}
 

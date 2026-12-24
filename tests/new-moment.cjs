@@ -88,7 +88,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     /* headed by the feature, with what earned it and what it tracks; the thing itself small beside (owner, 18 Dec 2026) */
     assert.equal(await p.locator('.um-name').innerText(), 'Field guide unlocked');
     assert.match(await p.locator('.um-line').innerText(), /caught Shrimp 25 times/);
-    assert.match(await p.locator('.um-line').innerText(), /tracks every creature/);
+    assert.match(await p.locator('.um-line').innerText(), /keeps count of everything you fight, catch, gather and make/);
     assert.equal(await p.locator('.um-detail').innerText(), 'Shrimp');
     assert.equal(await p.locator('.um-detail img, .um-detail canvas').count(), 1, 'its picture beside it');
     await p.keyboard.press('Escape');

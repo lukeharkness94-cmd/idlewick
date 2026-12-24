@@ -49,7 +49,7 @@ D.TREATISES = [
 ];
 const COST = { 5: { coins: 40000, feather: 40, cloth: 5 }, 6: { coins: 80000, feather: 60, cloth: 8 }, 7: { coins: 150000, feather: 80, cloth: 10 } };
 /* the three new shelves, under the four tiers */
-D.STUDY_SHELVES.push({ n: 5, name: 'Towns', title: 'Treatises on towns', lvl: 40, book: 'town_saltmere' }, { n: 6, name: 'Creatures', title: 'Treatises on creatures', lvl: 60, book: 'kin_goblins' }, { n: 7, name: 'Materials', title: 'Treatises on materials', lvl: 80, book: 'mat_wood' });
+D.STUDY_SHELVES.push({ n: 5, name: 'Towns', lvl: 40, book: 'town_saltmere' }, { n: 6, name: 'Creatures', lvl: 60, book: 'kin_goblins' }, { n: 7, name: 'Materials', lvl: 80, book: 'mat_wood' });
 /* a cover (js/hand_library_1.js, _2.js) at the card's 64, the desk's 128 or half size on a shelf's row */
 const A = Q.pixelArt, H = A && A.HANDMADE, spr = new Map(), sprite = (id, lw) => { const k = id + '@' + lw; if (!spr.has(k)) spr.set(k, H.spr(H.made.pic['book:' + id], 64, 64, lw, lw)); return spr.get(k); };
 const art = (id, px) => { if (!H || !H.made.pic['book:' + id]) return Q.artImage('skill', 'research', px); if (px < 64) return A.img(A.url('booksmall:' + id, sprite(id, 32)), 32, 32, 32); return A.img(px >= 128 && A.fineUrl ? A.fineUrl('book:' + id, 2, sprite(id, 64)) : A.url('book:' + id, sprite(id, 64)), 64, 64, px, 'px-big'); };
