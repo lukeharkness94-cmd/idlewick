@@ -18,7 +18,7 @@ const grant = town => { if (!D.HOUSES || !D.HOUSES[town] || Q.forecasting) retur
 /* the first opening of a town's heist gives its blueprint (live and away; a forecast never) */
 if (Q.heistPay) { const p0 = Q.heistPay; Q.heistPay = (n, f = 1) => { const r = p0(n, f);
   if (n && n.job === 'heist' && f >= 1 && grant(n.town) && Q.notify) { const T = D.TOWN[n.town] || {};
-    Q.notify({ kind: 'find', key: 'safebp:' + n.town, icon: 'coin', col: '#c9b27a', title: `${T.name} safe blueprint`, text: `From the ${n.name.toLowerCase()}. Fit it in your ${T.name} house: the strongbox holds ${D.HOUSE_SAFE.hours} more hours of rent.`, action: { label: 'Houses', fn: () => { UI.tab.houseTown = n.town; Q.go('houses'); } } }); }
+    Q.notify({ kind: 'find', key: 'safebp:' + n.town, icon: 'coin', col: '#c9b27a', title: `${T.name} safe blueprint`, text: `From the ${n.name.toLowerCase()}. Fit it in your ${T.name} house: the strongbox holds ${D.HOUSE_SAFE.hours} more hours of rent.`, action: { label: 'Houses', fn: () => { UI.tab.houseTown = n.town; UI.tab.houseTab = 'ups'; Q.go('houses'); } } }); }
   return r; }; }
 /* a lock opened before this rule: its blueprint is waiting */
 (Q.saveChecks = Q.saveChecks || []).push(st => { const open = (st.thief && st.thief.open) || {}; let z = st.safes; if (!z || typeof z !== 'object') z = st.safes = {}; z.bp = z.bp || {}; z.fit = z.fit || {};
@@ -27,10 +27,10 @@ if (Q.heistPay) { const p0 = Q.heistPay; Q.heistPay = (n, f = 1) => { const r = 
 /* the strongbox holds more with a safe fitted */
 if (Q.houseCap) { const c0 = Q.houseCap; Q.houseCap = town => c0(town) + (S() && Q.safeFitted(town) ? D.HOUSE_SAFE.hours : 0); }
 /* fitting it: the house must be yours and the blueprint held; the rent waiting is unchanged; saved together or not at all */
-Q.safeWhy = town => !D.HOUSES || !D.HOUSES[town] ? 'No house here.' : Q.safeFitted(town) ? 'A safe is fitted.' : !Q.houseOwned || !Q.houseOwned(town) ? `Buy the ${D.TOWN[town].name} house first.` : !Q.safeBlueprint(town) ? `Crack ${D.TOWN[town].name}'s heist for the blueprint.` : '';
-Q.safeFit = town => { if (Q.forecasting || Q.safeWhy(town)) return false; const before = JSON.parse(JSON.stringify(S().safes || {}));
+Q.safeWhy = town => !D.HOUSES || !D.HOUSES[town] ? 'No house here.' : Q.safeFitted(town) ? 'A safe is fitted.' : !Q.houseOwned || !Q.houseOwned(town) ? `Buy the ${D.TOWN[town].name} house first.` : !Q.safeBlueprint(town) ? `Crack ${D.TOWN[town].name}'s heist for the blueprint.` : Q.houseBoxed && !Q.houseBoxed(town) ? 'Make this house a strongroom first.' : '';
+Q.safeFit = town => { if (Q.forecasting || Q.safeWhy(town)) return false; const before = JSON.parse(JSON.stringify(S().safes || {})), decor = S().decor && JSON.parse(JSON.stringify(S().decor));
   const z = Z(); delete z.bp[town]; z.fit[town] = 1; if (Q.houseTidy) Q.houseTidy(town);
-  if (Q.save && Q.save() === false) { S().safes = before; return false; }
+  if (Q.save && Q.save() === false) { S().safes = before; if (decor) S().decor = decor; return false; }
   if (Q.sfx) Q.sfx('craft'); return true; };
 /* the safe in the room, beside the strongbox: painted by hand in js/hand_rooms_3.js, 64 art pixels to its 16 */
 const SAFE = { x: 80, y: 29 }, safes = {};

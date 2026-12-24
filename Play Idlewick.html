@@ -8468,7 +8468,8 @@ html.short:root .house-use .ic{margin-top:0}
 :root .lodger-card small{font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:inherit}
 :root .work-cols{display:grid;grid-template-columns:minmax(380px,1fr) minmax(0,1.15fr);gap:16px;align-items:start;padding:4px 4px 10px}
 :root .work-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-:root .work-list ol{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+:root .work-list .work-go{margin:0 0 10px}
+:root .work-list ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 :root .work-job{display:grid;grid-template-columns:18px 32px minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:var(--card);color:var(--card-ink,#20262c)}
 :root .work-job>b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body);min-width:0}
 :root .work-job .wj-n{font-size:var(--fs-meta);text-align:right}
@@ -73393,16 +73394,16 @@ Q.safeFitted = town => !!Z().fit[town];
 const grant = town => { if (!D.HOUSES || !D.HOUSES[town] || Q.forecasting) return false; const z = Z(); if (z.bp[town] || z.fit[town]) return false; z.bp[town] = 1; return true; };
 if (Q.heistPay) { const p0 = Q.heistPay; Q.heistPay = (n, f = 1) => { const r = p0(n, f);
   if (n && n.job === 'heist' && f >= 1 && grant(n.town) && Q.notify) { const T = D.TOWN[n.town] || {};
-    Q.notify({ kind: 'find', key: 'safebp:' + n.town, icon: 'coin', col: '#c9b27a', title: `${T.name} safe blueprint`, text: `From the ${n.name.toLowerCase()}. Fit it in your ${T.name} house: the strongbox holds ${D.HOUSE_SAFE.hours} more hours of rent.`, action: { label: 'Houses', fn: () => { UI.tab.houseTown = n.town; Q.go('houses'); } } }); }
+    Q.notify({ kind: 'find', key: 'safebp:' + n.town, icon: 'coin', col: '#c9b27a', title: `${T.name} safe blueprint`, text: `From the ${n.name.toLowerCase()}. Fit it in your ${T.name} house: the strongbox holds ${D.HOUSE_SAFE.hours} more hours of rent.`, action: { label: 'Houses', fn: () => { UI.tab.houseTown = n.town; UI.tab.houseTab = 'ups'; Q.go('houses'); } } }); }
   return r; }; }
 (Q.saveChecks = Q.saveChecks || []).push(st => { const open = (st.thief && st.thief.open) || {}; let z = st.safes; if (!z || typeof z !== 'object') z = st.safes = {}; z.bp = z.bp || {}; z.fit = z.fit || {};
   for (const [t, id] of Object.entries(D.HOUSE_SAFE.heist)) if (open[id] && !z.fit[t]) z.bp[t] = 1;
   for (const k of ['bp', 'fit']) for (const t of Object.keys(z[k])) if (!D.HOUSES || !D.HOUSES[t]) delete z[k][t]; });
 if (Q.houseCap) { const c0 = Q.houseCap; Q.houseCap = town => c0(town) + (S() && Q.safeFitted(town) ? D.HOUSE_SAFE.hours : 0); }
-Q.safeWhy = town => !D.HOUSES || !D.HOUSES[town] ? 'No house here.' : Q.safeFitted(town) ? 'A safe is fitted.' : !Q.houseOwned || !Q.houseOwned(town) ? `Buy the ${D.TOWN[town].name} house first.` : !Q.safeBlueprint(town) ? `Crack ${D.TOWN[town].name}'s heist for the blueprint.` : '';
-Q.safeFit = town => { if (Q.forecasting || Q.safeWhy(town)) return false; const before = JSON.parse(JSON.stringify(S().safes || {}));
+Q.safeWhy = town => !D.HOUSES || !D.HOUSES[town] ? 'No house here.' : Q.safeFitted(town) ? 'A safe is fitted.' : !Q.houseOwned || !Q.houseOwned(town) ? `Buy the ${D.TOWN[town].name} house first.` : !Q.safeBlueprint(town) ? `Crack ${D.TOWN[town].name}'s heist for the blueprint.` : Q.houseBoxed && !Q.houseBoxed(town) ? 'Make this house a strongroom first.' : '';
+Q.safeFit = town => { if (Q.forecasting || Q.safeWhy(town)) return false; const before = JSON.parse(JSON.stringify(S().safes || {})), decor = S().decor && JSON.parse(JSON.stringify(S().decor));
   const z = Z(); delete z.bp[town]; z.fit[town] = 1; if (Q.houseTidy) Q.houseTidy(town);
-  if (Q.save && Q.save() === false) { S().safes = before; return false; }
+  if (Q.save && Q.save() === false) { S().safes = before; if (decor) S().decor = decor; return false; }
   if (Q.sfx) Q.sfx('craft'); return true; };
 const SAFE = { x: 80, y: 29 }, safes = {};
 if (A) A.houseSafeUrl = (k = 1) => { const H3 = A.ROOMS && A.ROOMS.house; if (!H3) return ''; const K = A.fineK ? A.fineK(k) : 1; if (safes[K]) return safes[K];
@@ -73626,15 +73627,15 @@ const workHtml = t => { const sk = Q.workSkill(t), L = Q.workList(t), all = Q.wo
   const loop = !!(H(t).work || {}).loop, go = running ? `<button class="btn stop" data-do="workstop">Stop the list</button>` : `<button class="btn primary" data-do="workstart" data-a="${t}" ${L.length ? '' : 'disabled'} data-tip="text:Takes the place of what you’re doing now and anything in your queue.">Start the list</button>`;
   const shown = more ? all : all.slice(0, SHOWN);
   return `<div class="work-cols"><section class="work-list" aria-label="The list"><div class="work-head">${pick}<small class="mono">${L.length} / ${U.jobs}</small></div>
-      ${rows ? `<ol>${rows}</ol>` : `<p class="house-note">Nothing on the list yet. Pick up to ${U.jobs} jobs, and they’ll be done in this order.</p>`}
-      <div class="btnrow">${go}<button class="btn sm ${loop ? 'on' : ''}" data-do="workloop" data-a="${t}" aria-pressed="${loop}" data-tip="text:When the last job is done, start again from the first. It ends when nothing on the list can be started, or when you stop it.">Go round again</button></div></section>
+      <div class="btnrow work-go">${go}<button class="btn sm ${loop ? 'on' : ''}" data-do="workloop" data-a="${t}" aria-pressed="${loop}" data-tip="text:When the last job is done, start again from the first. It ends when nothing on the list can be started, or when you stop it.">Go round again</button></div>
+      ${rows ? `<ol>${rows}</ol>` : `<p class="house-note">Nothing on the list yet. Pick up to ${U.jobs} jobs, and they’ll be done in this order.</p>`}</section>
     <section class="work-add" aria-label="Add a job"><div class="work-head"><b>Add a job</b></div><div class="work-grid">${shown.map(c => `<button class="work-pick" data-do="workadd" data-a="${t}" data-b="${esc(c.kind + '|' + c.id)}" ${full ? 'disabled' : ''} aria-label="Add ${esc(c.name)}">${jobArt(c, 64)}<b>${esc(c.name)}</b></button>`).join('')}</div>${all.length > SHOWN ? `<button class="btn sm" data-do="tab" data-a="workMore" data-b="${more ? '' : sk}">${more ? 'Show fewer' : `+ ${all.length - SHOWN} more`}</button>` : ''}</section></div>`; };
 const wallExtra = t => ({ slots: [{ name: 'Wall' }], note: 'A boss’s trophy or a champion’s keepsake. While it’s here, it isn’t on the wall at home.', html: () => { const cur = H(t).trophy || null, all = Q.trophyChoices(), card = (key, art, name, state, btn) => `<div class="hfurn decor-card ${key === cur ? 'here' : ''} ${key ? 'placed' : 'decor-none'}" data-trophy="${esc(key || '')}"><span class="hf-art">${art}</span><b>${esc(name)}</b>${state}${btn}</div>`;
     const none = card(null, '<i class="decor-gap" aria-hidden="true"></i>', 'Empty', all.length ? '' : '<small class="hf-now">Beat a town’s boss and you can hang up its trophy.</small>', `<button class="btn sm" data-do="househang" data-a="${t}" data-b="" ${cur ? '' : 'disabled'}>Leave empty</button>`);
     return none + all.map(x => { const on = x.key === cur, el = !on && Q.trophyAt(x.key), p = trophyPic(x, 2); return card(x.key, x.boss ? Q.trophyArt(x.id, 64) : `<img class="px" src="${p.u}" width="64" height="64" alt="" draggable="false">`, x.name, `<small class="${on ? 'ok' : 'hf-next'}">${on ? 'On this wall' : el ? `At your ${esc(townName(el))} house` : 'At home, by the fire'}</small>`, on ? `<button class="btn sm" data-do="househang" data-a="${t}" data-b="">Take down</button>` : `<button class="btn sm primary" data-do="househang" data-a="${t}" data-b="${esc(x.key)}">Hang here</button>`); }).join(''); } });
 UI.houseBody = t => { const tab = TABS.some(x => x[0] === UI.tab.houseTab) ? UI.tab.houseTab : 'use', u = Q.houseUse(t);
   const tabs = `<div class="tabs house-tabs">${TABS.map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="tab" data-a="houseTab" data-b="${k}" aria-pressed="${tab === k}">${n}</button>`).join('')}</div>`;
-  const body = tab === 'decor' && UI.decorPanel ? UI.decorPanel({ id: 'house:' + t }, wallExtra(t)) : tab === 'ups' ? UI.houseUpsHtml(t) + (u === 'strong' && UI.houseSafeHtml ? UI.houseSafeHtml(t) : '') : usesHtml(t) + (u === 'guest' ? guestHtml(t) : u === 'work' ? workHtml(t) : '');
+  const body = tab === 'decor' && UI.decorPanel ? UI.decorPanel({ id: 'house:' + t }, wallExtra(t)) : tab === 'ups' ? UI.houseUpsHtml(t) + ((u === 'strong' || Q.safeBlueprint && Q.safeBlueprint(t)) && UI.houseSafeHtml ? UI.houseSafeHtml(t) : '') : usesHtml(t) + (u === 'guest' ? guestHtml(t) : u === 'work' ? workHtml(t) : '');
   return `${rentRow(t)}${tabs}<div class="house-body" data-tab="${tab}">${body}</div>`; };
 
 UI.DO = UI.DO || {};

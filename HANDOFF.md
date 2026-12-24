@@ -38,6 +38,12 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Known test problems (last seen 24 Dec 2026)
 
+- Full suite after programme step 6, 24 Dec (6f92579, `--jobs 3`, 61 minutes; the owner's three long runs left out): 253 files, 249
+  passed first time. Three failed because they held old expectations, corrected since and passing: `houses` and `house-safes` (upgrades
+  and the safe have a tab of their own now) and `decor` (47 pieces, with the 34 keepsakes counted apart; corrected while the run was
+  going, so the runner called it flaky). One is flaky under load: `work-scenes` read the snow just after the scene was built again; it
+  now reads it in the same moment it sees it. The house changes made after the run (the safe's note opens the Upgrades tab, a blueprint
+  shows in a guest room or workshop, Start the list above the jobs) were tested with the house, decor and save tests only.
 - Full suite after programme step 5, 24 Dec (18d8dc4, `--jobs 3`, 61 minutes; the owner's three long runs left out): 250 files, 245
   passed first time, 0 failed. Five failed first and passed when run again. Two are flaky on a busy machine (`world-life`,
   `opening-routes-ui`). Three were tests holding old expectations, corrected while the run was going (`visual-rollout`, `ux-update`: seven

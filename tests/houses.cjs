@@ -103,15 +103,17 @@ const assert = require('node:assert/strict');
       out.view = DQ.ui.view; const card = document.querySelector('#view .house-card'); out.card = !!card;
       const bg = card && card.querySelector('.house-scene .hs-bg'); out.interior = !!bg && !!bg.getAttribute('src');
       out.hero = !!card.querySelector('.house-scene .hs-hero'); out.box = !!card.querySelector('.house-scene .hs-box');
-      out.collect = !!card.querySelector('[data-do="houserent"]'); out.ups = !!card.querySelector('.house-ups'); out.rows = document.querySelectorAll('#view .houses-row').length;
+      out.collect = !!card.querySelector('[data-do="houserent"]'); out.rows = document.querySelectorAll('#view .houses-row').length;
       const sz = bg.getBoundingClientRect(), k = sz.width / 144; out.whole = Math.abs(k - Math.round(k)) < .02 && Math.abs(sz.height / 48 - k) < .02;
+      /* upgrades have had a tab of their own since houses got a purpose (24 Dec 2026) */
+      const upsTab = card.querySelector('.house-tabs [data-b="ups"]'); out.tabs = [...card.querySelectorAll('.house-tabs .tab')].map(b => b.textContent).join(); if (upsTab) { upsTab.click(); await new Promise(res => setTimeout(res, 200)); } out.ups = !!document.querySelector('#view .house-card .house-ups');
       /* a town not bought yet: price, needs and Buy */
       document.querySelector('#view .houses-row[data-a="mossbarrow"]').click(); await new Promise(res => setTimeout(res, 200));
       out.saleCard = !!document.querySelector('#view .house-card [data-do="housebuy"]') && !!document.querySelector('#view .house-card .build-needs, #view .house-card .need');
       out.noBoxForSale = !document.querySelector('#view .house-card .hs-box');
       return out; });
     for (const k of ['spot', 'card', 'interior', 'hero', 'box', 'collect', 'ups', 'whole', 'saleCard', 'noBoxForSale']) assert.ok(ui[k], k);
-    assert.equal(ui.view, 'houses'); assert.equal(ui.rows, 8); assert.equal(ui.overlaps, 0, 'the house hotspot overlaps no other hotspot');
+    assert.equal(ui.view, 'houses'); assert.equal(ui.tabs, 'Purpose,Decor,Upgrades'); assert.equal(ui.rows, 8); assert.equal(ui.overlaps, 0, 'the house hotspot overlaps no other hotspot');
     assert.deepEqual(errors, []);
     console.log('PASS houses: bought once and atomically in reached towns, rent by game time capped at 24 h, collected, away rent, three upgrades, old saves, scene and card');
   } finally { await browser.close(); }
