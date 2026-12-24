@@ -80,9 +80,11 @@ Prices that stand out from their neighbours:
   at 65 bring voidstone.
 - **A town's takings** pay a coin every five minutes. That is twelve an hour at every stage of the game.
 
-### Late selling prices: three lower lists tried (24 Dec 2026, step 4; nothing in the game has changed)
+### Late selling prices: three lower lists tried (24 Dec 2026, step 4)
 
-`PRICES=<list> node scripts/sim-late-economy.cjs rates`, then the same two players as above. The lists are in `scripts/price-plans.cjs`; prices only go
+**The owner chose "Late gear" on 24 December; it is in the game (`js/late_prices.js`, `tests/late-prices.cjs`).**
+
+`node scripts/sim-late-economy.cjs rates` under each list, then the same two players as above (the lists were in `scripts/price-plans.cjs`, last in commit 585cbe7); prices only go
 down. The best hour each skill can earn at 99 with the best tools, every ingredient gathered first:
 
 | | Today | Outliers (10 prices) | Late gear (82) | All late goods (138) |
@@ -105,7 +107,7 @@ down. The best hour each skill can earn at 99 with the best tools, every ingredi
 - "Late gear" lowers 77 weapons, pieces of armour and jewellery made at level 60 and up, to half as much again as their materials plus a wage, and with them the four early daggers
   and Stonebread (180 to 45). Nothing gathered or found changes.
 
-A selling price also sets what alchemy pays, what an order pays and what a market trader offers, so those fall with it for the same 82 items. Rarity frames would keep today's tiers.
+A selling price also sets what alchemy pays, what an order pays and what a market trader offers, so those fall with it for the same 82 items, found ones included. Rarity frames, shop prices, the pedlar's prices and what Masterwork costs stay as they were.
 
 ### Left out
 

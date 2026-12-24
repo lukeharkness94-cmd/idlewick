@@ -24330,7 +24330,7 @@ const EVENTS = {
   raise: { w: 2, ok: () => S().workers.length > 0, make: () => { const w = pick(S().workers); return { wid: w.id, title: `${w.name} wants a raise`, ic: 'users', col: '#8fc7ff', text: `${w.name} has been working hard and asks for 30% more pay.`, opts: [['yes', 'Agree', '+30% wage, works 10% faster for good'], ['no', 'Refuse', 'Works 25% slower for 30 minutes while sulking']] }; } },
   crows: { w: 2, ok: () => S().farm.plots.some(p => p.crop && !DQ.plotRipe(p)), make: () => { const cost = 120 * (tIdx() + 1); return { cost, title: 'Crows over the fields', ic: 'crop', col: '#b8864f', text: 'There are crows circling your crops.', opts: [['guard', `Hire a lad to watch (${fmt(cost)})`, 'All crops safe'], ['shoo', 'Shoo them yourself', '50% chance they eat one plot'], ['no', 'Ignore them', 'They eat one plot']] }; } },
   duel: { w: 2, ok: () => DQ.combatLvl() >= 10, make: () => { const k = DQ.combatLvl() + rnd(-6, 8), prize = Math.round(150 * Math.pow(tIdx() + 1, 1.5)); return { k, prize, title: 'A wandering knight', ic: 'sword', col: '#d8503f', text: `Sir Halden (combat ${k}) challenges you to a duel for ${fmt(prize)} coins.`, opts: [['fight', 'Accept', `Win chance about ${Math.round(clamp(.5 + (DQ.combatLvl() - k) * .04, .1, .9) * 100)}%. Lose: 25% health and ${fmt(Math.round(prize / 3))} coins`], ['no', 'Decline', '']] }; } },
-  rare: { w: 2, ok: () => DQ.advLvl() >= 8, make: () => { const nx = D.TOWNS[Math.min(D.TOWNS.length - 1, tIdx() + 1)].id, id = pick(D.TOWN_GEAR[nx] || D.TOWN_GEAR.willowbrook), price = D.ITEMS[id].val * 3; return { item: id, price, title: 'A pedlar with rare stock', ic: 'gem', col: '#c07aff', text: `A pedlar offers ${D.ITEMS[id].name}, gear you would normally find further down the road, for ${fmt(price)} coins.`, opts: [['buy', 'Buy it', ''], ['no', 'Pass', '']] }; } },
+  rare: { w: 2, ok: () => DQ.advLvl() >= 8, make: () => { const nx = D.TOWNS[Math.min(D.TOWNS.length - 1, tIdx() + 1)].id, id = pick(D.TOWN_GEAR[nx] || D.TOWN_GEAR.willowbrook), price = Math.round((D.ITEMS[id].buy || D.ITEMS[id].val * 5) * .6); return { item: id, price, title: 'A pedlar with rare stock', ic: 'gem', col: '#c07aff', text: `A pedlar offers ${D.ITEMS[id].name}, gear you would normally find further down the road, for ${fmt(price)} coins.`, opts: [['buy', 'Buy it', ''], ['no', 'Pass', '']] }; } },
 };
 const moment = (title,ic,text,choices,ok=()=>true) => ({w:2,ok,make:()=>({title,ic,col:D.SK[ic]?.col||'#b89a61',text:typeof text==='function'?text():text,opts:choices.map(c=>[c.id,c.label,c.sub])}),resolve:(e,opt)=>{const c=choices.find(c=>c.id===opt);if(!c)return null;if(c.cost&&Object.entries(c.cost).some(([id,n])=>DQ.have(id)<n)){DQ.toast('You no longer have the supplies for that choice.',true);return null;}for(const[id,n]of Object.entries(c.cost||{}))DQ.take(id,n);for(const[id,n]of Object.entries(c.items||{}))DQ.give(id,n);if(c.xp)for(const[sk,n]of Object.entries(c.xp))DQ.addXp(sk,n);if(c.coins)DQ.addCoins(c.coins);return c.result;}});
 const later={id:'later',label:'Not today',sub:'Nothing spent or lost',result:'You leave them to it and get on.'};
@@ -71746,6 +71746,21 @@ Q.lateSwap = () => { const l = Q.lateGoals(), cur = Q.lateStep(), i = cur ? l.fi
     if (!h || !Q.S?.gearInscriptions) return h;
     return h + ['worn','pack','bank'].flatMap(place => pieces(id,place).map(p=>'<div>'+effects[p.effect].name+', '+place+'</div>')).join('');
   };
+})();
+
+</script>
+<script>
+(() => {
+const D = window.DQ.data, I = D.ITEMS, made = Object.values(D.RECIPES || {}).sort((a, b) => a.lvl - b.lvl);
+const WAGE = [[60, 105000], [70, 130000], [85, 190000], [99, 260000]];
+const wage = L => { let [x0, y0] = WAGE[0]; for (const [x, y] of WAGE) { if (L <= x) return x === x0 ? y : y0 + (y - y0) * (L - x0) / (x - x0); [x0, y0] = [x, y]; } return y0; };
+D.LATE_PRICE = { from: 60, over: 1.5, stonebread: 45, wage };
+const down = (id, v) => { v = Math.max(1, Math.round(v)); if (I[id] && I[id].val > v) I[id].val = v; };
+for (const id of Object.keys(I)) if (/_dagger$/.test(id) && !I[id].named && I[id.replace(/_dagger$/, '_sword')]) down(id, I[id.replace(/_dagger$/, '_sword')].val / 2);
+down('stonebread', D.LATE_PRICE.stonebread);
+D.lateWorth = r => { const [[, n]] = Object.entries(r.out); return (Object.entries(r.in).reduce((t, [i, c]) => t + ((I[i] || {}).val || 0) * c, 0) * D.LATE_PRICE.over + wage(r.lvl) * r.t / 3600e3) / n; };
+const late = made.filter(r => { const o = Object.keys(r.out), it = I[o[0]]; return o.length === 1 && r.lvl >= D.LATE_PRICE.from && it && it.slot && it.slot !== 'ammo' && !r.in.star_shard; });
+for (let i = 0; i < 6; i++) for (const r of late) down(Object.keys(r.out)[0], D.lateWorth(r));
 })();
 
 </script>

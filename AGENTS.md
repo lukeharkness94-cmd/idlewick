@@ -1253,6 +1253,10 @@ dated line to the history file.
   what the body is made of (Body), the bottom half the stock's or haft's wood, then the same finish, which still needs
   the Smithing anvil for its tier; one Make button, Crafting XP, a knife's sound and no forge fire. A shop's bow, staff,
   crossbow or wand opens the bench on it.
+- **What late gear sells for** (owner, 24 Dec 2026: "Lower late gear only"; `js/late_prices.js`, `tests/late-prices.cjs`): a weapon,
+  a piece of armour or jewellery made at level 60 or later sells for half as much again as its materials plus a wage for the
+  time at the bench, so no job pays for the whole game in an evening; a dagger's bar is worth no more than a sword's, and Stonebread
+  sells for 45. A new late recipe falls under the rule by itself. What things cost to buy (shops, the pedlar, Masterwork) never follows it.
 - **Every item has a use** (owner, 29 Nov: "I want no item in this game to not be useable in at least one way"): beyond
   selling, each item is worn, eaten, planted, opened or hatched, or is an input to a recipe, building, furniture,
   restoration, quest, lure, capture tool or bait, boat or trap. New depth (rare finds, new materials) must feed something

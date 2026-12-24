@@ -17,9 +17,6 @@ const { writeFileSync } = require('node:fs');
 const fmt = n => Math.round(n).toLocaleString('en-GB');
 const page = loadPage(compilePage()), Q = page.ctx.DQ, D = Q.data;
 if (page.loadErrors.length) throw Error(page.loadErrors.join('\n'));
-/* PRICES=outliers|third tries a candidate price list (scripts/price-plans.cjs); without it the game's own prices */
-const trimmed = require('./price-plans.cjs').apply(D, process.env.PRICES);
-if (trimmed.length) console.log(`prices: ${process.env.PRICES}, ${trimmed.length} lower`); if (process.env.LIST) console.log(trimmed.map(([id, a, b]) => `${id} ${a} -> ${b}`).join('\n'));
 /* a clock of our own: days pass as the hero lives them */
 let clock = Date.UTC(2026, 0, 5, 9); class Clock extends Date { constructor(...a) { if (a.length) super(...a); else super(clock); } static now() { return clock; } }
 page.ctx.Date = Clock;

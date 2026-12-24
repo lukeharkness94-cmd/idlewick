@@ -200,6 +200,7 @@ A full test run takes about 85 minutes. I suggest one after steps 2, 5, 6, 10 an
 - Attuning (from Enchanting 1, permanent until changed): the weapon's hits also count as the element for weak spots, at today's weak-spot bonus, so the ceiling doesn't rise. All eight bosses re-tested.
 - Joinery: one piece per restored building (48), from two or three; one strengthens the building's own bonus, the others swap it for a different one. Visible in town, changeable. Decor can be made from planks.
 - These replace the small percentage perks of the three skills; exact list agreed in the audit after Part 3.
+- *Settled 24 December:* Enchanting's everyday job is making element shards (fire from level 1, then frost, storm and aether by about 20), spent on attuning and later recipes. Levels 25 to 50 enchant things around the house, for looks only. Treatises: 40 a town (its local supplies from any shop), 60 a family of creatures (choose which ordinary drop you're after when tracking), 80 a material (a new recipe); each puts a book on the shelf at Home.
 
 **Part 6: housing, towns and people**
 - Any house can switch purpose; strongroom by default with today's rent. A guest room or workshop pays half rent and stops asking to be emptied. Each house gets decor spots and one displayed trophy.

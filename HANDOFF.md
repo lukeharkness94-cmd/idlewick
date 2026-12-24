@@ -119,9 +119,9 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
   `scripts/sim-bell-raids.cjs` now runs in Node in seconds. **Restocking** (`js/restock.js`, `tests/restock.cjs`): unattended
   work buys what it lacks from any town reached for a tenth of the coins held on leaving, or fetches a batch and goes back to the
   task. Shops sell only bread, runes, feathers, salt and copper ore as supplies, so most shortages are fetched; crops, eggs
-  and hides can't be, so lures and dishes made from them still run out. **Late selling prices:** nothing changed; three
-  lower lists (`scripts/price-plans.cjs`) are played out in docs/evidence-2026-12.md and wait for the owner's choice. None of them
-  stops coins piling up (there is only so much to buy), but Enchanting's starmetal gear earns six times the best gathering job.
+  and hides can't be, so lures and dishes made from them still run out. **Late selling prices:** the owner chose
+  "Late gear" from three lists played out in docs/evidence-2026-12.md: 82 prices came down (`js/late_prices.js`), starmetal from 14.7
+  to 2 million coins an hour. No list stops coins piling up; there is only so much to buy.
 - 23 Dec (wording, second pass): the owner asked for the humanizer guide over every line. About 15,500 strings read, about 570
   changed in 97 files: short last sentences, repeated joke shapes, help pages that read like documentation. Facts fixed on
   the way (Wanted pieces read "Good for Good for...", a bow does not need arrows, Hettie's town). docs/voices.md rule 3 has the
