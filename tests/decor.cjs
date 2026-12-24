@@ -21,12 +21,13 @@ const assert = require('node:assert/strict');
       out.tier3Bad = fits.filter(f => Object.keys(f.costs[2]).some(k => /mithril|ember_core/.test(k))).map(f => f.id);
       out.realMats = fits.every(f => f.costs.every(c => Object.keys(c).every(k => k === 'coins' || D.ITEMS[k])));
       /* the catalogue */
-      const L = D.DECOR_LIST; out.pieces = L.length; out.rooms = D.ROOMS.length; out.slots = D.DECOR_SLOTS.length;
+      /* the 34 keepsakes suppers bring (24 Dec 2026, tests/suppers.cjs) are nobody's to sell: counted apart, but drawn like the rest */
+      const ALL = D.DECOR_LIST, L = ALL.filter(d => !d.keep); out.pieces = L.length; out.keeps = ALL.length - L.length; out.rooms = D.ROOMS.length; out.slots = D.DECOR_SLOTS.length;
       out.perRoom = D.ROOMS.map(x => L.filter(d => d.room === x.id && !d.made).length);
       out.prices = [Math.min(...L.filter(d => !d.made).map(d => d.price)), Math.max(...L.map(d => d.price))]; out.made = L.filter(d => d.made).length;
       out.words = L.every(d => d.name && d.line && d.line.length > 8) && new Set(L.map(d => d.name)).size === L.length && new Set(L.map(d => d.id)).size === L.length;
       out.notItems = L.every(d => !D.ITEMS[d.id]);
-      const urls = L.map(d => A.decorUrl(d.id)); out.drawn = urls.every(u => /^data:image\/png/.test(u)); out.distinct = new Set(urls).size;
+      const urls = ALL.map(d => A.decorUrl(d.id)); out.drawn = urls.every(u => /^data:image\/png/.test(u)); out.distinct = new Set(urls).size;
       out.notFittings = new Set([...urls, ...fits.map(f => A.furnUrl(f.id, f.ic))]).size === urls.length + fits.length;
       out.roomPics = new Set(D.ROOMS.map(x => A.decorRoomUrl(x.id))).size;
       /* no spot covers another spot or a fitting, and all lie inside the picture (in picture pixels, so at every scale) */
@@ -77,9 +78,9 @@ const assert = require('node:assert/strict');
       return out; });
     assert.equal(r.fittings, 21); assert.deepEqual(r.totals, [41100, 140000, 650000], 'fittings coin totals by tier'); assert.equal(r.totals[0] + r.totals[1] + r.totals[2], 831100);
     assert.deepEqual(r.tier3Bad, [], 'no tier-3 fitting asks for mithril or ember cores'); assert.ok(r.realMats, 'every fitting material is a real item');
-    assert.equal(r.pieces, 47); assert.equal(r.made, 5, 'five only a carpenter can make (24 Dec 2026, js/joinery_data.js)'); assert.equal(r.rooms, 7); assert.equal(r.slots, 6); assert.deepEqual(r.perRoom, [6, 6, 6, 6, 6, 6, 6]);
+    assert.equal(r.pieces, 47); assert.equal(r.keeps, 34); assert.equal(r.made, 5, 'five only a carpenter can make (24 Dec 2026, js/joinery_data.js)'); assert.equal(r.rooms, 7); assert.equal(r.slots, 6); assert.deepEqual(r.perRoom, [6, 6, 6, 6, 6, 6, 6]);
     assert.ok(r.prices[0] >= 250 && r.prices[1] <= 5000, 'prices ' + r.prices); for (const k of ['words', 'notItems', 'drawn', 'notFittings', 'inside']) assert.ok(r[k], k);
-    assert.equal(r.distinct, 47, 'every drawing is different'); assert.equal(r.roomPics, 7); assert.equal(r.overlaps, 0);
+    assert.equal(r.distinct, 81, 'every drawing is different, keepsakes too'); assert.equal(r.roomPics, 7); assert.equal(r.overlaps, 0);
     assert.match(r.noHouse, /cottage/); assert.match(r.shortWhy, /200 more coins/); assert.equal(r.shortBuy, false); assert.equal(r.shortCoins, 100); assert.equal(r.shortOwned, false);
     assert.equal(r.forecastBuy, false); assert.equal(r.forecastCoins, 5000);
     assert.equal(r.failBuy, false, 'a failed save buys nothing'); assert.equal(r.failCoins, 5000); assert.equal(r.failOwned, false);
