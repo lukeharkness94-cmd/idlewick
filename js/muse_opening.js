@@ -11,10 +11,10 @@ const ROUTE_PAY = {
 let originalThanks;
 const legacy = {
   kitchen: { name: 'Help Mabel feed the repair crew', giver: 'Mabel the Cook', project: 'inn', item: 'shrimp', n: 3,
-    text: 'Catch five shrimp and cook three for Mabel’s repair crew. Then cut five logs. The suppers count towards the inn.',
+    text: 'Could you catch five shrimp for me, love, and cook three of them for the repair crew? Then cut five logs for later. The suppers all go towards opening the inn again.',
     objectives: [{ ev:'catch', key:'shrimp', n:5, label:'Catch 5 shrimp' }, { ev:'cook', key:'shrimp', n:3, label:'Cook 3 shrimp' }, { ev:'deliver', key:'shrimp', n:3, label:'Bring 3 cooked shrimp for the repair crew' }, { ev:'chop', key:'normal', n:5, label:'Cut 5 logs for later' }] },
   timber: { name: 'Help Peg repair the well’s winch', giver: 'Elder Peg', project: 'well', item: 'log_normal', n: 3,
-    text: 'Cut five logs and put three aside for the winch. Catch five shrimp and cook one before you face the goblins. The logs count towards the well.',
+    text: 'Could you cut five logs for me, pet, and put three aside for the winch on the well? Then catch five shrimp, and please eat one before you go near those goblins.',
     objectives: [{ ev:'chop', key:'normal', n:5, label:'Cut 5 logs' }, { ev:'deliver', key:'log_normal', n:3, label:'Bring 3 logs for the well’s winch' }, { ev:'catch', key:'shrimp', n:5, label:'Catch 5 shrimp' }, { ev:'cook', key:'shrimp', n:1, label:'Cook a shrimp before your first fight' }] }
 };
 const routes = {
@@ -26,7 +26,10 @@ const routes = {
     objectives: [{ ev:'chop', key:'normal', n:5, label:'Cut 5 logs' }, { ev:'deliver', key:'log_normal', n:5, label:'Bring 5 logs to Peg' }] }
 };
 const timberLogs = routes.timber;
+/* `said` is the same job in the giver's own words, for the quest's card once it is taken; `text` is what the choice says it does */
+routes.kitchen.said = 'Thank you for helping! I’ve got fourteen people mending the village and nothing hot to give them. Could you catch five shrimp, cook them and bring them back here to me? Do them over a low heat. It all goes towards opening the inn again.';
 routes.timber = { ...timberLogs,
+  said: 'Thank you, pet. It’s the winch on the well, you see. It’s worn right through, and Brannoc’s going to fit a new one. Could you cut five logs, and then help him make me a stool? I’d like to sit down while he works.',
   text: 'Cut five logs and make a stool with Brannoc. Peg can sit down while he fits the new winch.',
   objectives: [{ ev: 'chop', key: 'normal', n: 5, label: 'Cut 5 logs' },
     { ev: 'openingwork', key: 'well_stool', n: 1, label: 'Make Peg’s stool with Brannoc' }]
@@ -41,7 +44,7 @@ const selected = () => {
 Q.applyOpeningRoute = () => {
   const route = selected();
   quest.obj = route ? route.objectives : original.obj;
-  quest.blurb = route ? route.text : original.blurb;
+  quest.blurb = route ? route.said || route.text : original.blurb;
   quest.giver = S()?.q.first_steps?.openingRouteVersion >= 2 ? route?.giver || original.giver : original.giver;
   if (originalThanks === undefined) originalThanks = quest.thanks || '';
   const pay = route && route.objectives.length < 4 ? ROUTE_PAY[Q.openingRouteId()] : null;

@@ -157,7 +157,7 @@ set('thieving', { hero: 13, 'visit:mossbarrow': 1 });
 for (const id of ['smithing', 'crafting', 'thieving']) { const sk = D.SK[id], q = D.QM[sk.quest]; delete sk.quest; if (!q) continue; q.teaches = id;
   Object.defineProperty(q, 'unlocks', { enumerable: true, configurable: true, get: () => { const st = window.DQ.S; return st && st.unlocked && st.unlocked[id] ? undefined : id; } }); }
 /* starter routes that no longer ask for the skill they unlock */
-const mp = D.QM.miners_pick; if (mp) { mp.adv = 3; mp.blurb = 'Rats have come up out of the old mine. They’re all over the Meadow Path. And the props want changing before somebody goes in there. Ten logs, four rats. I’ve a pickaxe I don’t use.'; mp.obj = [{ ev: 'chop', key: 'normal', n: 10, label: 'Chop 10 logs for new pit props' }, { ev: 'kill', key: 'rat', n: 4, label: 'Clear 4 rats from the Meadow Path' }]; }
+const mp = D.QM.miners_pick; if (mp) { mp.adv = 3; mp.blurb = 'Rats have come up out of the old mine and they’re all over the Meadow Path. The pit props need changing as well, before somebody gets hurt down there. Could you cut me ten logs and see off four of the rats? I’ve got a spare pickaxe you can have for it.'; mp.obj = [{ ev: 'chop', key: 'normal', n: 10, label: 'Chop 10 logs for new pit props' }, { ev: 'kill', key: 'rat', n: 4, label: 'Clear 4 rats from the Meadow Path' }]; }
 const mc = D.QM.mq_crafting; if (mc) { mc.adv = 8; mc.obj = mc.obj.map(o => o.ev === 'chop' && o.key === 'birch' ? { ev: 'chop', key: 'normal', n: 15, label: 'Chop 15 logs for her frames' } : o); }
 })();
 
@@ -229,7 +229,7 @@ D.ITEMS.flax={id:'flax',name:'Flax fibres',type:'resource',ic:'woodcutting',col:
 const n={id:'flax',kind:'wood',name:'Wild flax',town:'willowbrook',skill:'woodcutting',lvl:2,xp:7,t:3000,item:'flax',col:'#78a58b',ic:'woodcutting'};D.NODES.wood.push(n);D.NODE['wood:flax']=n;
 const r={id:'craft_flax_string',name:'Flax string',skill:'crafting',tab:'Leather',lvl:1,xp:6,t:1800,in:{flax:2},out:{string:3},ev:'craft'};D.RECIPES[r.id]=r;D.RLIST.crafting.push(r);
 const q=D.QM.mq_crafting;q.town='willowbrook';q.adv=3;
-q.blurb='I only came over to do the baker’s coat, dear, and now there’s eleven more on the chair. I’ve run out of thread. Flax grows along the edge of the wood. Ten good handfuls, and five logs to make you a frame of your own.';q.spoken=q.blurb;
+q.blurb='I’ve got twelve coats to mend, dear, and I’ve run out of thread, would you believe. Could you pick me ten good handfuls of flax? It grows along the edge of the wood. Bring five logs while you’re there, and I’ll make you a sewing frame of your own and show you how to use it.';q.spoken=q.blurb;
 q.obj=[{ev:'deliver',key:'flax',n:10,label:'Bring Hettie 10 flax fibres'},{ev:'deliver',key:'log_normal',n:5,label:'Bring 5 logs for her frame'}];
 D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[1]=[...(D.UNL.crafting[1]||[]),'Flax string'];
 /* boss edge (owner, 29 Nov 2026: "go with your picks"; 13 Dec 2026: "Rebalance to ~70%"): a plain hero at a boss's

@@ -101,7 +101,7 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
   /* one screen (owner, 29 Nov 2026): Peg's lines together; no reply to pick (owner, 18 Dec 2026) */
   const lines = [await p.locator('.op-talk .story-line').innerText()];
   assert.equal(await p.locator('.op-talk .pick-confirm').count(), 0, 'there is no reply to pick');
-  assert.match(lines.join(' '), /town back on its feet.*next town opens.*got our bell.*kettle/is, 'the conversation gives the plain goal, then Peg puts the kettle on');
+  assert.match(lines.join(' '), /get to the next one if you see off.*or if you mend the whole town.*got our bell.*kettle/is, 'the conversation gives the plain goal, then Peg puts the kettle on');
   await p.locator('.op-talk [data-do="storynext"]').click();
   await p.waitForSelector('[data-op="begin"]'); await p.waitForTimeout(600);
   st = await state(p);

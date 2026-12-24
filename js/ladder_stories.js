@@ -13,14 +13,14 @@ const L = (sk, id, giver, town, name, blurb, thanks, xp) => { if (D.QM[id]) retu
     reward: { xp: { [sk]: xp }, coins: 400 } };
   D.QUESTS.push(q); D.QM[id] = q; };
 L('melee', 'ladder_melee', 'Fencing-master Corwen', 'willowbrook', 'One Touch Short',
-  'I have a chalk ring and a yard hand who believes he is a duellist. Nobody has beaten him since Whitsun. Warm up twenty times, and I shall count, and then win a round at any rank.',
-  'Five touches to three. He is sweeping the yard again and I think he is pleased, really. Your left foot was late on the second.', 1800);
+  'I run a duelling circuit in the yard behind the granary, and my yard hand has beaten everybody since Whitsun. It has gone to his head. Would you care to try him? Warm up twenty times first, and then win a round, at whatever rank you like.',
+  'Five touches to three. Well done. He has gone back to sweeping the yard, and I think he is rather pleased. Your left foot was late on the second touch.', 1800);
 L('ranged', 'ladder_ranged', 'Fletcher Sibbie', 'mossbarrow', 'In the Book, in Ink',
-  'You see this line in the match book? It’s got a score and no name, because I got distracted. It’s been annoying me since March. Get your arm warm, win a round, and I’ll put you in it. I’ve got a penny on you, oh, wait, look, no, she’s missed.',
-  'There, that’s you. In ink. I’ve blotted it, so you look like you’re called something else, but we’ll know.', 1800);
+  'I’ve got a line in the match book here with a score on it and no name, because I got distracted, and it’s been annoying me since March. I’d like to put you in it! So warm up twenty times, and then win a round of the shooting match. Any round. I’ve got a penny on you already.',
+  'There you are, in ink! I’ve smudged it a bit, so it looks like you’re called something else, but we’ll know it’s you.', 1800);
 L('magic', 'ladder_magic', 'Examiner Pell', 'saltmere', 'Show Your Working',
-  'We have had no candidates for a month, and the examiners have begun marking one another. I gave myself a seven. Practise, then sit a paper and pass it. Read the question. Do not set fire to the desk, it is on loan.',
-  'Pass. Eight. There is a scorch mark in the margin and I have taken one off for it. The other one is for “alot”.', 1800);
+  'Nobody has sat the magic examination for a month, which is a pity, because it is a good one. Would you like to? Practise twenty times first, and then win a round. My advice is to read every question twice. And please be careful with the desk. The last candidate set fire to it.',
+  'You have passed, with eight out of ten. I took one mark off for the scorched paper, and one for writing “alot”.', 1800);
 /* one story for each ladder, told a rank at a time by its keeper: a line on each first win, kept on the rank's page */
 D.TRIAL_KEEPER = { melee: 'Fencing-master Corwen', ranged: 'Fletcher Sibbie', magic: 'Examiner Pell' };
 D.TRIAL_STORY = {

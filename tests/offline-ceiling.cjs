@@ -1,4 +1,6 @@
-/* Owner, 30 Nov 2026. Prepared activities continue past old regional ceilings within the 24-hour budget. */
+/* Owner, 30 Nov 2026. Prepared activities continue past old regional ceilings within the 24-hour budget.
+   24 Dec 2026: work that runs out restocks itself while you're away (tests/restock.cjs), so the supplies stop is checked
+   with that setting off, where it still holds. */
 const assert = require('node:assert/strict');
 const {chromium}=require('playwright');
 (async()=>{
@@ -11,7 +13,7 @@ const {chromium}=require('playwright');
    Q.S.xp.fishing=Q.data.XPF[30];Q.startAct('fish','shrimp',{quiet:true});
    const sum=Q.simulateAway(60000,{report:true});
    const continued=!!Q.act&&sum.xp.fishing>0&&!sum.ceiling;
-   Q.stopAct(true);Q.S.unlocked.cooking=true;Q.S.inv.raw_shrimp=2;
+   Q.stopAct(true);Q.S.settings.autoRestock=false;Q.S.unlocked.cooking=true;Q.S.inv.raw_shrimp=2;
    Q.startAct('recipe','cook_shrimp',{quiet:true});const cooked=Q.simulateAway(60000,{report:true});
    return{continued,max:Q.offlineEff(48*3600000),suppliesStop:!Q.act&&Q.have('raw_shrimp')===0,stop:cooked.stop?.reason||''};
   });

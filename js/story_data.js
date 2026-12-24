@@ -58,11 +58,11 @@ for(const [id,p]of Object.entries(D.PROJECTS)){
    (owner, 18 Dec 2026: a choice that changes nothing is gone; an older save's S.choices.story_opening stays, unread); the plain goal comes
    just before it, and Peg puts the kettle on. It can be replayed from Story so far. */
 add('opening_home',{title:'Home again',town:'willowbrook',cinematic:true,doneLabel:'Continue',eligible:()=>!!((Q.introLive&&Q.introLive())||(Q.introSeen&&Q.introSeen())),frames:()=>[
- {speaker:'Elder Peg',shot:'well',text:'There you are, pet. And you’ve brought boots. Let me look at you. You’ve got your grandad’s ears.'},
- {speaker:'Elder Peg',shot:'well',text:'That’s the well, or it was. The goblins had the winch off it and then the bucket went as well. Half the green packed up when the bell went. The Hobsons, the Pinders, that nice man with the ferrets.'},
- {speaker:'Elder Peg',shot:'well',text:'What people seem to do, pet, is put a town back on its feet, see off whatever’s sitting in the road, and then the next town opens up. It’s eight towns, and I’ve only ever been to two.'},
- {speaker:'Elder Peg',shot:'well',text:'And somebody at the far end of it has got our bell.'},
- {speaker:'Elder Peg',shot:'well',text:'I’ve had the kettle on since Tuesday. You didn’t say which Tuesday. Come in, pet, it’s about to boil again.'}
+ {speaker:'Elder Peg',shot:'well',text:'There you are, pet! I’m so glad you’ve come. Let me look at you. You’ve got your grandad’s ears.'},
+ {speaker:'Elder Peg',shot:'well',text:'This is the well, what’s left of it. The goblins took the winch, and then somebody took the bucket. Half the village moved away after our bell was stolen. The Hobsons went, and the Pinders, and that nice man with the ferrets.'},
+ {speaker:'Elder Peg',shot:'well',text:'There are eight towns along the road, pet, and they’ve all had the same trouble. You can get to the next one if you see off whoever’s blocking the way, or if you mend the whole town first. I’ve only ever been to two of them myself.'},
+ {speaker:'Elder Peg',shot:'well',text:'And I think whoever’s got our bell is somewhere along that road. Will you help us find it?'},
+ {speaker:'Elder Peg',shot:'well',text:'But you’ll want a cup of tea first. I’ve had the kettle on since Tuesday, because you didn’t say which Tuesday. Come in, pet.'}
 ]});
 /* Existing authored adventures become voiced storyboards; their objectives, gates and rewards stay authoritative. */
 for(const q of D.QUESTS.filter(q=>q.adventure))add('quest_'+q.id,{title:q.name,town:q.town,quest:q.id,eligible:()=>accepted(q.id),frames:()=>[{speaker:q.giver,shot:'wide',text:q.blurb},{speaker:q.giver,shot:'gate',text:q.choices?'Come back when you’ve finished and we’ll settle what happens next. You’ll get to choose.':'It’s all written down in your quest journal, so you can see what’s left. Come back when you’ve finished.'}]});

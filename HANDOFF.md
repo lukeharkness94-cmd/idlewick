@@ -18,7 +18,7 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 5. The owner keeps the long simulations for himself: leave `boss-auto`, `ui-journeys` and `ui-adventure` out of runs
    unless asked. Don't start the whole suite in a 2 GB sandbox; run it in batches (`--jobs 1`).
 
-## Where the game is (23 Dec 2026)
+## Where the game is (24 Dec 2026)
 
 - `main` is at 8ea2e9d (22 Dec, the second polish sweep). Everything after it is on `claude/confident-darwin-sbnqyu` and
   goes to GitHub only when the owner says so.
@@ -26,13 +26,14 @@ session adds its entry under "Recent sessions" and moves entries older than abou
   three tiers, the Notice board (daily errands, orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
   museum, world events, the ranch, the cottage, the barber, tailor and town houses with upgrades, town improvements, and
   the Steam desktop host (App ID not set; see `desktop/STEAM.md`; launch is shelved).
-- On the branch: programme steps 0 to 3 (docs/programme-2026-12-22.md), the clean-up of anything that reads as AI-made
+- On the branch: programme steps 0 to 4 (docs/programme-2026-12-22.md), the clean-up of anything that reads as AI-made
   (writing, names, screens), and every picture in the game redrawn by hand in code (docs/hand-art.md).
 
 ## Open work, in order
 
-1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 3 are done. Step 3b, the paper audit of the small layers, is
-   written (docs/layer-audit-2026-12-24.md) and waits for the owner's yes; then 4 to 13 in the approved order. One step at a time; each is reported and waits for the owner.
+1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 4 are done and the layer audit (docs/layer-audit-2026-12-24.md) is
+   approved. One answer is open: late selling prices (docs/evidence-2026-12.md). Then 5 to 13 in the approved order, one step at a time;
+   each is reported and waits for the owner.
 2. **Keep the suite green** (see Known test problems).
 
 ## Known test problems (last seen 23 Dec 2026)
@@ -100,6 +101,24 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 24 Dec (people talk to you). The owner found Chef Piers opening with "Ghostfin and void eels, a thousand of each": nobody
+  introduced themselves and requests read like riddles. All 165 quests, their thanks and clues, Rook's warrants and story, the
+  guild descriptions, the clipped letters and Peg's first conversation are rewritten as somebody talking to you, and 31 people have
+  a hello (`D.FOLK_HELLO`, `Q.folkHello`) that goes before their first quest and stops once you have taken another of theirs. The
+  guild page and the locked skill card now show the same words as the quest card (`questVoice`), and a choice of route gives
+  the giver's own words (`said`) beside the plain summary (`text`). docs/voices.md opens with the new rule; `tests/quest-talk.cjs`
+  keeps it. Two small faults went with it: the shop's ×1, ×10 and Max buttons grew 8 px, and "Restore The Hollow Crown" ran
+  over its count on Home.
+- 24 Dec (programme step 4: guilds, Bell Raids, restocking while away). **Guilds:** a joining quest counts everything already
+  done and shows it before it is accepted; each guild has a line of its own; `scripts/sim-guilds.cjs` times all 42 quests on the
+  real engine and `tests/guild-sizing.cjs` caps them at two hours (ancient tree and deep shaft three). No counts were changed:
+  with best tools most take under an hour. **Bell Raids:** the week's twist comes with the fee, any other costs 10,000 more;
+  floor 50 under each twist hangs a small bell over the notice board at home; half-price runs after the first floor 50.
+  `scripts/sim-bell-raids.cjs` now runs in Node in seconds. **Restocking** (`js/restock.js`, `tests/restock.cjs`): unattended
+  work buys what it lacks from any town reached for a tenth of the coins held on leaving, or fetches a batch and goes back to the
+  task. Shops sell only bread, runes, feathers, salt and copper ore as supplies, so most shortages are fetched; crops, eggs
+  and hides can't be, so lures and dishes made from them still run out. **Late selling prices:** nothing changed; candidate lists
+  are in `scripts/price-plans.cjs` (`PRICES=third node scripts/sim-late-economy.cjs ...`) and wait for the owner's choice.
 - 23 Dec (wording, second pass): the owner asked for the humanizer guide over every line. About 15,500 strings read, about 570
   changed in 97 files: short last sentences, repeated joke shapes, help pages that read like documentation. Facts fixed on
   the way (Wanted pieces read "Good for Good for...", a bow does not need arrows, Hettie's town). docs/voices.md rule 3 has the

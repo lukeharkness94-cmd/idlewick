@@ -792,7 +792,7 @@ dated line to the history file.
   known, unlocked entries; the save keeps no date, so the furthest along first, then "+N"); the main quests already done
   stay on the board as faded slips under today's note (the note's tooltip names them; no hotspot of their own); the
   boots by the bookshelf wear with the towns walked to (new, scuffed, worn, patched, worn through) and open the map.
-  Read from the save only, nothing saved (the rack's last look is kept in memory), nothing in a simulation or forecast.
+  The Bell Raids' four bells hang on a rail over the notice board as they are won (`SLOTS.bells`). Read from the save only, nothing saved (the rack's last look is kept in memory), nothing in a simulation or forecast.
   Every placed thing has its own spot in the table and covers no other, the furniture, the hero or the companion; the
   room's hotspots never overlap at any scale (`place()` shares the gap between neighbours with `POKE.fitTargets`, the
   targets stay inside the picture, Home's 48 px button minimum does not reach them). A new
@@ -831,14 +831,18 @@ dated line to the history file.
 
 ## 4. Words
 
-- **Voice** (`docs/voices.md`, read it before writing a line; owner, 23 Dec 2026: "Love all of those from the suggested
-  updates"): keep the fantasy names (Mithril, Saltbitten Cutlass, the Ember Wyrm, the Hollow King) and write plainly about
-  things that happened or that you could see: a number, a name, food, weather, a price. About one line in five has a joke
-  and it comes out of the detail; no clever last sentence, no sayings, no "not X but Y", no epic register ("realm",
-  "awaits"). Each of the 34 people has their own way of talking (the table there): a line that anybody could say is
-  rewritten. Quest requests sound like a person speaking, with a clear referent and a truthful task, rendered once through
-  `questVoice`, and every quest has its own `thanks`. Letters, notes and thanks live in js/folk_personality.js, notes in
-  js/folk.js. Boss quests keep their plain requirement sentence ("You need combat level 25.").
+- **Voice** (`docs/voices.md`, read it before writing a line). **People talk to you** (owner, 24 Dec 2026: "the quest giver
+  doesn't introduce himself ... These NEED to read like someone is having a conversation with me, not some cryptic
+  message"; `tests/quest-talk.cjs`): the first time you meet somebody they say hello and who they are (`D.FOLK_HELLO`, put
+  before their first quest and dropped once you have taken another job of theirs), then what has happened, then they ask
+  you for it plainly with how many, in whole sentences said to you; when you come back they thank you. Nobody opens with
+  the punchline, a list, a report or half a thought. Keep the fantasy names (Mithril, Saltbitten Cutlass, the Ember Wyrm,
+  the Hollow King) and write plainly about things that happened or that you could see: a number, a name, food, weather, a
+  price. About one line in five has a joke and it comes out of the detail; no clever last sentence, no sayings, no "not X
+  but Y", no epic register ("realm", "awaits"). Each of the 34 people has their own way of asking (the table there), shown
+  in how they talk and never in what they leave out. A quest's words are shown through `questVoice` everywhere, and every
+  quest has its own `thanks`. Letters and thanks live in js/folk_personality.js, notes in js/folk.js. Boss quests keep
+  their plain requirement sentence ("You need combat level 25.").
 - **Wording for RPG players**: explanations are short natural sentences that say what a thing does for you (owner, 12
   Dec 2026: "we need to use more natural language when explaining things ... 'You've unlock nets' 'Nets allow you to
   fish faster' ... naturally written but not too wordy"): "You can now fish for Trout.", "Nets: you fish 10% faster and
@@ -1013,9 +1017,11 @@ dated line to the history file.
   (`m.capt`). Health and food carry: a cleared floor brings the next crew into the same fight through the engine's next
   encounter; a defeat, Retreat or any other task ends the run. Crews fight anywhere and resume with the save (`S.raids`
   { best, wk: { w, best }, run: { floor, base, mod }, got }). One twist a week by the calendar (`DQ.raidMod`, nothing
-  saved). The only prize is the Museum's Bell Room: twenty exhibits on set floors (3 to 50), each found the first time
-  its floor is cleared, each its own drawing; finished, damage taken −2%. The page reads left to right: Rook, the week,
-  the best floor and Start; the vault stair; the picked floor and the exhibits. Never in a forecast or simulation. Tuned
+  saved); it comes with the fee, and any of the other three costs 10,000 more (owner, 22 Dec 2026: "Pay to change it";
+  `D.RAIDS.twistFee`, `UI.raidTwist`). Clearing floor 50 under a twist hangs that twist's small bell at home over the notice
+  board, four in all ("A bell for each twist"; `S.raids.bells`), and from the first floor 50 a run costs half (`DQ.raidFee`). The other prize is the Museum's Bell Room: twenty exhibits on set floors (3 to 50), each found the first time
+  its floor is cleared, each its own drawing; finished, damage taken −2%. The page reads left to right: Rook, the crews'
+  four twists, the best floor and Start; the vault stair; the picked floor and the exhibits. Never in a forecast or simulation. Tuned
   by whole runs (docs/bell-raids.md): food carries the ordinary floors, the captains are the walls.
 - **The Wanted board** (owner, 7 Dec 2026: "someone wants you to kill 16 goblins ... then he'll give you a unique
   piece of loot", the pinned warrant, "a tiered thing ... one or two creatures from each fight area"; `js/wanted.js`,
@@ -1138,7 +1144,9 @@ dated line to the history file.
   hurries it; finished at once under calm and reduced motion). A voyage's default is the ship's last order, type and
   destination (`S.shipLast`, `DQ.voyageDefault`); before any, a trading run to the nearest island. Departures, the queue
   and time away use it, and a hero with only the skiff who always takes the default still levels Sailing to 99.
-- **Perks and flourishes** (`js/skill_perks.js`): every skill gets something new at least every five levels plus a 99
+- **Perks and flourishes** (`js/skill_perks.js`): every skill has something real to do, make, catch or choose at least every ten levels, and nothing is
+  added only to fill a gap (owner, 24 Dec 2026, docs/layer-audit-2026-12-24.md; the named +1% perks still there fold into one
+  line a skill as each programme step replaces them), plus a 99
   capstone, written into `D.UNL`; effects go only through `DQ.extraXp`, `DQ.extraSpeed`, `DQ.dblChance`, `DQ.fx`,
   `DQ.researchRate`, `DQ.brew`. Flourishes (`D.FLOURISH`) repeat an action's XP and output, never in forecasts or for
   burnt food. `NO_PERKS=1` boss sims must match the default.
@@ -1252,7 +1260,15 @@ dated line to the history file.
 - **Offline** (December review): first 2 hours at full speed (up to 3 with Athleticism's stamina, below), next 6 at half speed, next 16 at quarter speed (9 hours
   credited maximum per absence). Prepared activities continue while their normal
   requirements and supplies allow. Regional level ceilings no longer stop legal activities. Queue stop rules and
-  combat retreats still apply. Only a closed game opens Welcome Back (owner, 7 Dec 2026): time the game spent open but
+  combat retreats still apply. **Restocking** (owner, 22 Dec 2026: "A tenth of your coins", "Fetch more, then go back";
+  `js/restock.js`, `tests/restock.cjs`): with nobody at the screen, work that runs out of what it uses (ingredients, runes for
+  alchemy, lures, capture bait and tools, a heist's kit, chosen fishing bait, food in a fight) buys more from any town
+  reached, a tenth of the coins held on leaving at most; what isn't sold the hero fetches, a batch of about ten minutes'
+  work caught, cut, mined, smelted or cooked, and then goes back to the task with its rule and count kept (`act.fetch`). An
+  open-ended task with something queued behind it moves on instead. Food is never bought in the middle of a boss,
+  mini-boss, tower or champion fight, nor at all in the Bell Raids. The Now card says what the hero goes back to, Welcome Back and
+  the bell list what was bought and fetched, Settings → Gameplay turns it off, and a forecast never does any of it. A new
+  kind of work that uses things up gets a row in `NEEDS` there. Only a closed game opens Welcome Back (owner, 7 Dec 2026): time the game spent open but
   hidden (another Space, minimised, a sleeping laptop) is caught up by the same rules, quietly (`tests/hidden-not-away.cjs`). Keep return summaries explicit about supplies or rules that stop a task.
 
 ### Hunting and Beastmastery (owner, 26 and 28 Nov: two separate things, no animal in both)
@@ -1615,7 +1631,10 @@ dated line to the history file.
   guilds, two quests each, invited at the skill's 99. Joining asks for the skill's best content, the specialist trial for
   one of its late systems used for real (prize catches, fish pots, the ancient tree and deep shaft, the last vault,
   hybrids and livestock lines, masterworks, the top trial ranks, orders, captures, drills, par laps, boss specials),
-  each sized to about one to two hours at 99. Objectives are events, so only work after accepting counts; a few are
+  each two hours at most at 99 with the best tools (the ancient tree and deep shaft three; `scripts/sim-guilds.cjs`,
+  `tests/guild-sizing.cjs`). A joining quest counts everything the hero has already done, shown before it is accepted
+  (owner, 22 Dec 2026: "All of it, to join"; `DQ.guildPrior`, from the save's own records); the specialist trial counts from
+  when it is taken. Each guild has a line of its own (`ABOUT`). A few objectives are
   things to have (a matched ring and amulet, a galleon, a full bond, a second companion). Defence and Health share the
   Old fighter's guild (Warden Ignis, invited at both 99); Athleticism's is Coach Marro's in Cold Edge. Titles already
   earned are kept (Health's included); a guild quest begun on older tasks keeps a ready claim and otherwise starts
@@ -1663,11 +1682,11 @@ dated line to the history file.
 ## 6. Tests to know
 
 The runner covers everything; these are the ones to read when you touch an area. Engine and saves:
-`tests/regression.cjs`, `script-removal` (each non-core script left out in turn; Node only) and `action-names` (one owner per button action; Node only). Docs: `skill-depth-doc`. Layout and rules: `ui-fit`, `type-scale`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
+`tests/regression.cjs`, `restock` (Node only), `script-removal` (each non-core script left out in turn; Node only) and `action-names` (one owner per button action; Node only). Docs: `skill-depth-doc`. Layout and rules: `ui-fit`, `type-scale`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups), `scripts/audit-shadows.cjs` (shadows cut off). Art: `hand-art` (every picture drawn by hand, front and side one animal, none twice), `art-pixel`, `creature-polish-2` (small animals), `creature-polish-4` (the towns' people), `villager-faces`, `drill-art`. Pages: `markup-balance` (every page's tags close, six heroes). Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
 `study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`. `ls tests` is the full list.

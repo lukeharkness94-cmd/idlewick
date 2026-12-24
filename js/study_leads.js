@@ -5,16 +5,16 @@
   const leads = [
     {
       id: 'study_pond_margin', study: 'pond_lunch', name: 'The name in the margin', giver: 'Mabel the Cook',
-      blurb: 'That little fish by the recipe’s my dad’s, love, he drew on everything. He always said there were shrimp by the reeds after the pond moved, and Mum said there weren’t, and they went on like that for years. Bring me one, would you?',
+      blurb: 'That little fish next to the recipe is one of my dad’s, love, he drew on everything. He always said there were still shrimp in the reeds after they moved the pond, and Mum said there weren’t, and they argued about it for years. Would you see if you can catch one and bring it to me? I’d like to know who was right.',
       obj: [{ ev:'deliver', key:'raw_shrimp', n:1, label:'Bring Mabel a raw shrimp' }],
-      thanks: 'Well, look at that, so he was right, and I can’t even tell her. Here’s some of his bait, love, I’ve still got the tin.',
+      thanks: 'Well, look at that, so he was right, and I can’t even tell her! Thank you, love. Here’s some of his bait. I’ve still got the tin.',
       reward: { items: { ...D.RECIPES.cook_cut_bait.out } }
     },
     {
       id: 'study_torn_sketch', study: 'goblin_counter', name: 'The missing half', giver: 'Sergeant Orrin',
-      blurb: 'That sketch is mine. The other half was in my coat when Hettie washed it. The next time you fight a Withy Green goblin, observe which foot it puts forward to swing. Report back.',
+      blurb: 'That is my sketch you have there. I have only got the one half, because the other was in my coat when Hettie washed it. It showed which foot a goblin puts forward before it swings, and I would like to be sure of it. The next time you fight one in Withy Green, will you watch its feet for me?',
       obj: [{ ev:'kill', key:'goblin', n:1, label:'Watch a Withy Green goblin in a fight' }],
-      thanks: 'Left foot first. I had it down as the right. I have been teaching it as the right for nine years. Take my bread, please. I need to go and redraw this.',
+      thanks: 'It was the left foot? I have been teaching people that it was the right for nine years. Thank you. Please take my bread. I need to go and draw it again.',
       reward: { items: { bread:1 } }
     }
   ];

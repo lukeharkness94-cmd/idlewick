@@ -7042,6 +7042,7 @@ html:root:root body button.need-link.nt-go:is(:hover,:focus-visible){text-decora
  /* the late board is the tallest note: on a laptop the long-term count sits beside its dropdown so it stays off the kitchen */
  html.lw-1800 #view .home-next.is-board:has(.home-late) .home-long{flex-wrap:nowrap}
  html.lw-1800 #view .home-next.is-board:has(.home-late) .home-long .lw-dropdown{flex:1 1 0}
+ html.lw-1800 #view .home-next.is-board:has(.home-late) .home-long .lw-dd-btn{white-space:normal} /* the longest town name takes two lines rather than run over the count (24 Dec 2026) */
  html.lw-1800 #view .home-late{grid-template-columns:minmax(0,1fr);gap:6px}
  html.lw-1800 #view .home-late>.home-late-card{grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:40px;padding:4px 10px}
 
@@ -8181,7 +8182,7 @@ html.calm #view .forge-rig.strike{animation:none}
 /* a long name keeps its whole label inside the panel: the price drops to a line of its own when both will not fit (24 Dec 2026) */
 #view .shop-task .shop-detail-actions .shop-action>.btn{display:block;max-width:100%;white-space:normal;text-align:center;padding-block:6px}
 #view .shop-task .shop-detail-actions .shop-action>.btn .money{white-space:nowrap;vertical-align:middle;margin-left:4px}
-#view .shop-task .shop-detail-actions .shop-action{max-width:100%;height:auto!important}
+#view .shop-task .shop-detail-actions .shop-action:has(>.btn){max-width:100%;height:auto!important}
 /* the field guide's tiles are cards: the name is Rubik 16 on one line (Logical type), not the control's 18 */
 :root:root:root #view .gb2 .guide-entry-list .gt>b{--fs-label:initial}
 /* Start stays in view (Screen layout: "keep the task identity and Start or Stop within the workbench when details

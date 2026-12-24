@@ -13,16 +13,16 @@ const configs = {
   wren_field_notes: {
     reward:'wren_supper', text:'Peg wants a chart she can rely on. Survey the village, then choose what to check it against.',
     routes:{
-      field:{name:'Check the pond for yourself',text:'Survey Withy Green and catch five shrimp, to show where the pond is now. Peg’s old map has it under Mabel’s kitchen.',obj:[{ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Withy Green'}, {ev:'catch',key:'shrimp',n:5,label:'Check the pond by catching 5 shrimp'}]},
-      runes:{name:'Trace the old markings',text:'Survey Withy Green and make a batch of runes. You can then read the marks somebody left round the edge of Peg’s map.',obj:[{ev:'craft',key:'rune',n:1,label:'Make one batch of runes'}, {ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Withy Green'}]}
+      field:{name:'Check the pond for yourself',said:'I’d like a chart I can trust, pet, because my old one has the pond under Mabel’s kitchen. Could you survey the village for me? Then catch five shrimp, so we know where the pond really is, and I’ll draw it in.',text:'Survey Withy Green and catch five shrimp, to show where the pond is now. Peg’s old map has it under Mabel’s kitchen.',obj:[{ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Withy Green'}, {ev:'catch',key:'shrimp',n:5,label:'Check the pond by catching 5 shrimp'}]},
+      runes:{name:'Trace the old markings',said:'I’d like a chart I can trust, pet. Could you survey the village for me? I’d like you to make a batch of runes as well. Somebody’s written all round the edge of my old map, and I think you’d be able to read it then.',text:'Survey Withy Green and make a batch of runes. You can then read the marks somebody left round the edge of Peg’s map.',obj:[{ev:'craft',key:'rune',n:1,label:'Make one batch of runes'}, {ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Withy Green'}]}
     }
   },
   wb_granary: {
     /* a town's closing quest (js/quest_story.js): cosy work either way, no fight */
     reward:'mabel_scraps', text:'Mabel wants everybody fed in the granary. Choose how you’ll get it ready.',
     routes:{
-      clear:{name:'Mend, then feed',text:'Finish a restoration in Withy Green and cook five shrimp. The people who did the mending come for supper.',obj:[{ev:'restored',key:'willowbrook',n:1,label:'Finish a restoration in Withy Green'},{ev:'cook',key:'shrimp',n:5,label:'Cook 5 shrimp for the crew’s supper'}]},
-      mend:{name:'Patch the grain bins',text:'Bring five logs to patch the grain bins and cook five shrimp. The rats were getting in through the gaps.',obj:[{ev:'deliver',key:'log_normal',n:5,label:'Bring 5 logs to patch the grain bins'},{ev:'cook',key:'shrimp',n:5,label:'Cook 5 shrimp for the crew’s supper'}]}
+      clear:{name:'Mend, then feed',said:'I want to have everybody round to the granary for supper, love, but it isn’t fit for it yet. Could you finish one of the restorations in the village, and then cook me five shrimp? The people who did the mending are all coming.',text:'Finish a restoration in Withy Green and cook five shrimp. The people who did the mending come for supper.',obj:[{ev:'restored',key:'willowbrook',n:1,label:'Finish a restoration in Withy Green'},{ev:'cook',key:'shrimp',n:5,label:'Cook 5 shrimp for the crew’s supper'}]},
+      mend:{name:'Patch the grain bins',said:'I want to have everybody round to the granary for supper, love, but the rats keep getting in through the gaps. Could you bring me five logs, so we can patch up the grain bins? Then cook me five shrimp and we’ll all eat.',text:'Bring five logs to patch the grain bins and cook five shrimp. The rats were getting in through the gaps.',obj:[{ev:'deliver',key:'log_normal',n:5,label:'Bring 5 logs to patch the grain bins'},{ev:'cook',key:'shrimp',n:5,label:'Cook 5 shrimp for the crew’s supper'}]}
     }
   }
 };
@@ -33,7 +33,7 @@ const apply = () => {
     const q = D.QM[id], record = S()?.q[id], route = config.routes[S()?.choices?.['route:' + id]];
     // Existing accepted stories retain their objectives. Only a route chosen for this story changes them.
     q.obj = route ? route.obj : !record ? Object.values(config.routes)[0].obj : originals[id].obj;
-    q.blurb = route ? config.text + ' ' + route.text : originals[id].blurb;
+    q.blurb = route ? route.said : originals[id].blurb;
   }
 };
 const start = Q.startQuest;

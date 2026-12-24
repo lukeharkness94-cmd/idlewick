@@ -40,7 +40,7 @@ const boardTracks = () => {
    until the player chooses */
 const LONG = {
  /* the town you stand in, restored (owner, 19 Dec 2026): the default until it is done */
- restore: { get label() { return 'Restore ' + D.TOWN[S().town].name; }, ic: 'house', page: 'projects', count: () => { const all = Q.projectsForTown(S().town).filter(([, p]) => !p.relic); return { have: all.filter(([id]) => S().projects[id]).length, need: all.length }; } },
+ restore: { get label() { return 'Restore ' + D.TOWN[S().town].name.replace(/^The /, 'the '); }, ic: 'house', page: 'projects', count: () => { const all = Q.projectsForTown(S().town).filter(([, p]) => !p.relic); return { have: all.filter(([id]) => S().projects[id]).length, need: all.length }; } },
  trophies: { label: 'Trophy Hall', ic: 'trophy', page: 'museum', count: () => ({ have: Object.keys(S().museum?.got || {}).filter(key => key.startsWith('t:')).length, need: D.MONLIST.filter(m => (m.boss || m.mini) && !m.champ).length }) },
  achievements: { label: 'Achievements', ic: 'medal', page: 'achievements', count: () => ({ have: D.ACH.filter(a => S().ach?.[a.id]).length, need: D.ACH.length }) },
  wings: { label: 'Museum wings', ic: 'museum', page: 'museum', count: () => { const w = Q.museumProgress ? Q.museumProgress() : []; return { have: w.filter(x => x.done).length, need: w.length || (D.WINGS || []).length }; } },

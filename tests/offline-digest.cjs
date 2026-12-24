@@ -22,6 +22,7 @@ const url = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
         S.settings.notify = false;
         S.q.first_steps = { s: 'active', p: [5, 0] };
         S.inv.raw_shrimp = 12;
+        S.settings.autoRestock = false; /* 24 Dec 2026: with it on the cook fetches more shrimp and never stops (tests/restock.cjs) */
         Q.startAct(cooking ? 'recipe' : 'fish', cooking ? 'cook_shrimp' : 'shrimp', { quiet: true });
         localStorage.setItem('dashboard-quest-save-v2', JSON.stringify({ ...S, lastSeen: Date.now() - hours * 3600000 }));
       }, { hours, cooking });

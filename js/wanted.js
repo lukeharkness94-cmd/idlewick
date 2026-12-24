@@ -12,26 +12,28 @@ const GATE = 5;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 /* every warrant is Rook's (owner, 7 Dec 2026: "one quest giver ... this elusive character"), in his few words */
 const GIVER = 'Rook';
+/* on the Meadow Path, at the Smuggler Coves, in the Whispering Wood */
+const at = a => (/Path|Shore|Pass|Road|Flats|Crags|Peaks|Causeway|Farmland/.test(a) ? 'on the ' : /Coves|Court/.test(a) ? 'at the ' : 'in the ') + a;
 const LINES = [
-  (p, n, a) => `${n} ${p} in the ${a}. The road through there needs to be clear.`,
-  (p, n) => `${n} ${p}. Bring me the number.`,
-  (p, n, a) => `There was a woman who walked the ${a} every week with eggs. She’d like to again. That means ${n} ${p}.`,
-  (p, n) => `${n} ${p}. I’d do it myself but they know my face.`,
-  (p, n, a) => `The ${a} first. ${n} ${p}. Then we’ll talk.`,
-  (p, n) => `${n} ${p}. Pinned before it got light.`,
+  (p, n, a) => `There are too many ${p} ${at(a)}, and people need to get through. Could you deal with ${n} of them for me?`,
+  (p, n) => `I need ${n} ${p} dealt with. Come back and tell me when you’ve done it, and I’ll pay you.`,
+  (p, n, a) => `A woman used to come through the ${a} every week to sell her eggs, and now she can’t. Could you clear out ${n} ${p}, so she can start again?`,
+  (p, n) => `Could you get rid of ${n} ${p} for me? I’d do it myself, but they know my face.`,
+  (p, n, a) => `Would you start ${at(a)}? I need ${n} ${p} dealt with. Take your time over it.`,
+  (p, n) => `I’ve got a job for you, if you want it. It’s ${n} ${p}, and I pay when it’s done.`,
 ];
 /* his story, a piece for each region whose warrants you start serving (the Bell Raids; notes in js/folk.js) */
 const BEATS = [
-  'I grew up round here. The house has gone. There’s a good crop of nettles.',
-  'Is the rope still on Peg’s desk? The one from the noon bell. Good. It used to be my job to keep it off the floor.',
-  'It’s Harrow, my name. The Harrows rang the bell in Withy Green. Don’t tell Peg yet. She taught me to read.',
-  'They came with carts and hired swords, town after town, and the towns fought. People call it the Bell Raids now, and look at the floor.',
-  'My mother and father held the belfry door shut. There were two of them and it was a cheap door. They’re in the churchyard, on the left.',
-  'I was under the floor, in the bell pit. I was nine. I heard the captain laugh. I’d know it if I heard it through a wall.',
-  'Every one of these clears a road they used. That’s how I pick them. You’ve been walking me after them this whole time, and I should have said.',
-  'They were working for the King. When this is done I’m going up that hill. You’re not to come after me. I’d only worry.',
+  'I grew up round here, you know. I went to look at our house yesterday, and it’s gone. It’s all nettles.',
+  'Has Peg still got the rope from the noon bell on her desk? Good. When I was a boy it was my job to keep the end of it off the floor.',
+  'My name’s Harrow, by the way. Rook Harrow. My family rang the bell in Withy Green. Please don’t tell Peg I’m back yet. She taught me to read.',
+  'You know what the Bell Raids were? They came with carts and hired swords, one town after another, and the towns fought back. People don’t like talking about it.',
+  'My mother and father held the belfry door shut. It was only the two of them, and it wasn’t much of a door. They’re buried in the churchyard, on the left as you go in.',
+  'I was hiding under the floor, in the bell pit. I was nine. I heard their captain laughing. I’d know that laugh anywhere.',
+  'Every warrant I’ve given you clears a road they used. That’s how I pick them. You’ve been helping me follow them all this time, and I should have told you.',
+  'They were working for the King. When this is finished I’m going up that hill after them. Please don’t come with me. I’d only worry about you.',
 ];
-const DRY = ['Counted. Paid. There’s another one up.', 'Good. That’s fewer.', 'He counted it twice and paid without a word.', 'There. Buy some better boots.'];
+const DRY = ['“Thank you. That’s the lot, and here’s your money. I’ve put another one up, if you want it.”', '“Good, thank you. People can use that road again.”', '“I’ve counted it twice. Go on, take it, you’ve earned it.”', '“Thank you. Buy yourself some better boots.”'];
 /* two warrants per fight area: the middle creature, then the strongest; each creature on one warrant only */
 const build = () => { const out = [], used = new Set();
   for (const town of D.TOWNS) {
@@ -65,7 +67,8 @@ DQ.warrantProgress = () => { const c = W().cur; if (!c) return null; const w = B
 DQ.warrantOffer = () => { const av = D.WARRANTS.filter(DQ.warrantAvailable); return av.find(w => w.town === S().town) || av[0] || null; };
 DQ.areaStamps = area => D.WARRANTS.filter(w => w.area === area).map(w => !!W().done[w.id]);
 const plural = m => DQ.plural ? DQ.plural(m.name.toLowerCase()) : m.name.toLowerCase() + 's';
-DQ.warrantLine = w => { const m = D.MON[w.mon], t = w.line(plural(m), w.n, w.areaName); return t.charAt(0).toUpperCase() + t.slice(1); };
+/* until you have taken one of his warrants he says who he is first */
+DQ.warrantLine = w => { const m = D.MON[w.mon], t = w.line(plural(m), w.n, w.areaName); return (DQ.rookMet && !DQ.rookMet() ? 'I’m Rook. I pay for these jobs myself. ' : '') + t.charAt(0).toUpperCase() + t.slice(1); };
 const save = (before) => { if (DQ.save && DQ.save() === false) { DQ.S.wanted = before; return false; } return true; };
 const snap = () => JSON.parse(JSON.stringify(W()));
 DQ.takeWarrant = id => { const w = BY[id]; if (DQ.forecasting || !DQ.warrantAvailable(w) || W().cur) return false; const b = snap();

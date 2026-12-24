@@ -55,38 +55,38 @@ const ADVENTURES = {
 };
 D.ADVENTURES = ADVENTURES;
 [
-  Q('am_map', 'willowbrook', 'A Map in the Bark', 'Elder Peg', null, 'weathered_map', 'You’ve got the old Bramble Mill on your map, pet. I haven’t been up there since the miller went. We used to go dancing. Would you cut some oak, the door will have gone, and take shrimp for the walk? Then ask Bramble, she knew him better than anyone.',
+  Q('am_map', 'willowbrook', 'A Map in the Bark', 'Elder Peg', null, 'weathered_map', 'That’s the old Bramble Mill on your map, pet. We used to go dancing there when I was young, and it’s been shut since the miller went. I’d love to see it open again. Could you cut fifteen oak logs for a new door, and cook yourself eight shrimp for the walk? Then go and see Granny Bramble. She knew him better than I did.',
     [{ ev: 'chop', key: 'oak', n: 15, label: 'Chop 15 oak logs for the mill door' }, { ev: 'deliver', key: 'shrimp', n: 8, label: 'Pack 8 cooked shrimp for the road' }], { xp: { woodcutting: 400, cooking: 200 }, coins: 120 }, 'mill', 1),
-  Q('am_mill', 'mossbarrow', 'The Bramble Mill', 'Granny Bramble', 'am_map', 'weathered_map', 'The scarecrows are walking round the mill at night, dear. They were only ever meant for pigeons. Could you move them on? I’d like to go up and see it, and Barbara won’t go past them.',
+  Q('am_mill', 'mossbarrow', 'The Bramble Mill', 'Granny Bramble', 'am_map', 'weathered_map', 'You can see the old mill from here, dear, but the scarecrows have started walking about at night and they won’t let anybody near it. I’d love to go up and have a look round. Could you read about them in your field guide, and then move eight of them on for me?',
     [{ ev: 'guide', key: 'scarecrow', n: 1, label: 'Study the scarecrow in your field guide' }, { ev: 'kill', key: 'scarecrow', n: 8, label: 'Drive off 8 scarecrows at the mill' }], { xp: { melee: 1000 }, coins: 250 }, 'mill', 2),
-  Q('am_box', 'mossbarrow', 'The Miller’s Strongbox', 'Granny Bramble', 'am_mill', 'weathered_map', 'It’s his strongbox and it’s rusted shut. The lid says “For whoever keeps the village fed”. You’ll want bronze to make a key, dear, and he’d say you had to get a harvest in first. He was like that with me about biscuits.',
+  Q('am_box', 'mossbarrow', 'The Miller’s Strongbox', 'Granny Bramble', 'am_mill', 'weathered_map', 'That’s the miller’s strongbox you’ve found, dear, and it’s rusted shut. It says on the lid that it’s for whoever keeps the village fed, so I think it ought to be you. Smelt five bronze bars and we’ll have a key made. And bring in five harvests as well, because he’d have wanted you to earn it.',
     [{ ev: 'smelt', key: 'bar_bronze', n: 5, label: 'Smelt 5 bronze bars for a new key' }, { ev: 'harvest', key: '*', n: 5, label: 'Bring in 5 harvests, as the miller would have' }], { xp: { smithing: 600, farming: 400 }, coins: 400, items: { millers_bell: 1 } }, 'mill', 3),
 
-  Q('al_lantern', 'ironpeak', 'A Lantern in the Ore', 'Foreman Dunmore', null, 'rusted_lantern', 'That’s Dad’s stamp on that lantern. He went into the drowned gallery forty winters ago. Forty-one. No, forty. Could you clear the shaft, and get me ten iron bars for the props? Check each prop before you go past it, and then check it again.',
+  Q('al_lantern', 'ironpeak', 'A Lantern in the Ore', 'Foreman Dunmore', null, 'rusted_lantern', 'That lantern you found was my dad’s. That’s his stamp on it. He went down to the drowned gallery forty years ago and he never came back up. Forty-one years. I’d like to find out what happened. Could you clear the old shaft for me? It’s forty loads of ore, and I’ll need ten iron bars for the supports.',
     [{ ev: 'mine', key: '*', n: 40, label: 'Mine 40 ore to clear the old shaft' }, { ev: 'smelt', key: 'bar_iron', n: 10, label: 'Smelt 10 iron bars for supports' }], { xp: { mining: 2000, smithing: 1200 }, coins: 600 }, 'lantern', 1),
-  Q('al_gallery', 'ironpeak', 'The Drowned Gallery', 'Foreman Dunmore', 'al_lantern', 'rusted_lantern', 'It’s flooded to the knee. I measured it. There’s raiders camping at this end, and trolls further on, where it’s up to your waist. I want to know what happened to him. If it’s bad down there, come back and we’ll leave it. I mean that.',
+  Q('al_gallery', 'ironpeak', 'The Drowned Gallery', 'Foreman Dunmore', 'al_lantern', 'rusted_lantern', 'We can get into the gallery now, but there are a dozen raiders camping at this end, and there are four trolls asleep further in. I counted twice. Could you clear them out, so I can see how far he got? Read up on the trolls first. And if it’s too dangerous, come back, and we’ll leave it. I mean that.',
     [{ ev: 'guide', key: 'troll', n: 1, label: 'Study the mountain troll in your field guide' }, { ev: 'kill', key: 'raider', n: 12, label: 'Clear 12 raiders from the gallery' }, { ev: 'kill', key: 'troll', n: 4, label: 'Wake and defeat 4 trolls' }], { xp: { melee: 2500, defence: 2500 }, coins: 1200 }, 'lantern', 2),
-  Q('al_rest', 'ironpeak', 'The Lamplighter’s Rest', 'Foreman Dunmore', 'al_gallery', 'rusted_lantern', 'We found his bench. The lens is still in the frame, half ground. It’s good work, he hadn’t rushed it. Could you make up the fittings, and cook something for the lads? I’m just going to sit here a minute. I’ll be along.',
+  Q('al_rest', 'ironpeak', 'The Lamplighter’s Rest', 'Foreman Dunmore', 'al_gallery', 'rusted_lantern', 'We found Dad’s workbench, and there’s a lens on it that he’d only half finished. I’d like to finish it for him and put his lantern back up. Could you make me five fittings for it? And could you cook fifteen meals for the miners? They gave up their day off to help me look.',
     [{ ev: 'craft', key: '*', n: 5, label: 'Craft 5 items at the lamplighter’s bench' }, { ev: 'cook', key: '*', n: 15, label: 'Cook 15 meals for the miners' }], { xp: { crafting: 1500, cooking: 1200 }, coins: 1500, items: { lamplighter_lens: 1 } }, 'lantern', 3),
 
-  Q('af_star', 'skyreach', 'A Shard of Starlight', 'Brother Aldous', null, 'star_shard', 'A star came down past the Hollow Crown last winter. I saw it! Everyone else was at supper. The bustards have been screaming ever since and the golems won’t let me past to look. If you can calm all of them down, I’d love to see that bit you’ve got.',
+  Q('af_star', 'skyreach', 'A Shard of Starlight', 'Brother Aldous', null, 'star_shard', 'I saw a star come down last winter, out past the Hollow Crown! Everybody else was at supper. The bustards have been screaming ever since, and the sky golems won’t let me go and look. Could you calm them all down for me? It’s fifteen bustards and eight golems. And then could I see that piece you’ve got? I’ve been dying to ask.',
     [{ ev: 'kill', key: 'great_bustard', n: 15, label: 'Hunt 15 great bustards' }, { ev: 'kill', key: 'golem', n: 8, label: 'Quiet 8 sky golems' }], { xp: { ranged: 6000, magic: 4000 }, coins: 3000 }, 'star', 1),
-  Q('af_fall', 'hollow', 'Where the Star Fell', 'The Last Warden', 'af_star', 'star_shard', 'The star is in the hole. The shades come to it because it is bright, and the horrors come for the shades. I have kept them back on my own for some time. Please could you help? I have made you a cup of tea.',
+  Q('af_fall', 'hollow', 'Where the Star Fell', 'The Last Warden', 'af_star', 'star_shard', 'A star fell into this crater last winter. It is very bright, and the shades come to look at it, and then the horrors come after the shades. I have been keeping them away by myself, and I am getting tired. Could you help me? There are about fifteen shades and six horrors. Read about the shades first. I have made you a cup of tea.',
     [{ ev: 'guide', key: 'shade', n: 1, label: 'Study the shade in your field guide' }, { ev: 'kill', key: 'shade', n: 15, label: 'Drive 15 shades from the crater' }, { ev: 'kill', key: 'horror', n: 6, label: 'Defeat 6 horrors at the rim' }], { xp: { melee: 16000 }, coins: 6000 }, 'star', 2),
-  Q('af_home', 'hollow', 'Starlight Returned', 'The Last Warden', 'af_fall', 'star_shard', 'The middle of the star is still glowing, down there. It would like its piece back, I think. If you could make something to hold it, you could take it up to where there are people. I have had it to myself for long enough.',
+  Q('af_home', 'hollow', 'Starlight Returned', 'The Last Warden', 'af_fall', 'star_shard', 'The star is still glowing, down at the bottom, and I think it would like its missing piece back. You have it with you, I think. Could you smith ten pieces to make a setting that will hold it? Then put the shard back where it belongs, and everybody will be able to see it. I have had it to myself for long enough.',
     [{ ev: 'smith', key: '*', n: 10, label: 'Smith 10 pieces for a worthy setting' }, { ev: 'deliver', key: 'star_shard', n: 1, label: 'Return the star shard to its heart' }], { xp: { smithing: 6000, crafting: 4000 }, coins: 8000, items: { star_heart: 1 } }, 'star', 3)
 ].forEach(q => { D.QUESTS.push(q); D.QM[q.id] = q; });
 /* what each chapter quest's giver says at the end */
 for (const [id, thanks] of Object.entries({
-  am_map: 'That’s a good door, that’ll do for him. Take the shrimp up to Bramble, pet, and ask her about the dance. She’ll say she doesn’t remember.',
-  am_mill: 'They’ve gone and sat in the top field, which is where they’re supposed to be, dear. Barbara went up and had a look round. She’s eaten the notice off the door.',
-  am_box: 'It’s a deed to the mill, dear, and a bag of barley sugar, and it’s made out to whoever opens it. That’s you. I’ll just have one of the barley sugars.',
-  al_lantern: 'That’s forty and that’s ten. I’ve checked the props. I went back and checked them again. You can walk in there standing up now. I haven’t yet. I’ll go tomorrow.',
-  al_gallery: 'So he got them out. There’s nine names scratched by the ladder and his is last. He’d have sent the others up first. He always counted them.',
-  al_rest: 'The lads ate the lot. I finished grinding the lens. It took me all night, it’s only half his. It’s in the lantern now, by the lift, and it’s staying lit.',
-  af_star: 'Peace and quiet! I’d forgotten what it sounds like. So that’s a star. It’s smaller than I thought. I’ve been to look at the Hollow road on the map, and it’s all downhill, and then I’m afraid it isn’t.',
-  af_fall: 'It is quiet down there now. I walked all the way round the rim and did not have to run. Thank you. Your tea went cold, so I have made another.',
-  af_home: 'It fits. You can see it from the causeway, and from the gate. I expect people will come to look. I have bought some more cups.'
+  am_map: 'That’s a good door, thank you, pet. Take your shrimp and go up and see Granny Bramble. Ask her about the dance. She’ll say she doesn’t remember, but she does.',
+  am_mill: 'They’ve gone and stood in the top field, which is where they’re supposed to be. Thank you, dear. Barbara went up to have a look round the mill, and she’s eaten the notice off the door.',
+  am_box: 'It’s the deeds to the mill, dear, and a bag of barley sugar, and it’s made out to whoever opens it. That’s you. I’ll just have one of the barley sugars.',
+  al_lantern: 'That’s all of it. Thank you. I’ve checked the props, and I’ve been back and checked them again. You can walk in there standing up now. I haven’t been in yet. I’ll go tomorrow.',
+  al_gallery: 'So he got them out. There are nine names scratched by the ladder, and his is the last one. He’d have sent all the others up first. He always counted them. Thank you for finding that.',
+  al_rest: 'I finished his lens. It took me all night. It’s in the lantern now, by the lift, and it’s staying lit. Thank you. I couldn’t have done any of this on my own. And the lads ate every bit of that supper.',
+  af_star: 'Peace and quiet! I’d forgotten what it sounds like. Thank you! So that’s a star. It’s smaller than I thought. The rest of it came down in the Hollow, if you’re going that way. I’ve looked at the map, and it’s mostly downhill.',
+  af_fall: 'It is quiet down there now. I walked all the way round the rim and I did not have to run. Thank you. Your tea went cold, so I have made you another.',
+  af_home: 'It fits. You can see it from the causeway, and from the gate. Thank you. I expect people will come to look at it now, so I have bought some more cups.'
 })) if (D.QM[id]) D.QM[id].thanks = thanks;
 
 /* ---------- The Silent Bells (Hero 18–28): the midgame story ----------
@@ -103,7 +103,7 @@ const B = (id, town, name, giver, adv, req, blurb, obj, reward, stage, extra) =>
   B('bl_road', 'saltmere', 'Salt on the Boots', 'Harbourmaster Ilsa', 20, 'bl_silence', '',
     [{ ev: 'guide', key: 'bandit', n: 1, label: 'Study the coast-road bandits in your field guide' }, { ev: 'kill', key: 'bandit', n: 12, label: 'Clear 12 bandits from the coast road' }],
     { xp: { melee: 2000, defence: 1000 }, coins: 900 }, 2),
-  B('bl_ledger', 'saltmere', "Mother Silt's Ledger", 'Harbourmaster Ilsa', 22, 'bl_road', 'Mother Silt keeps a ledger of everything that goes through the coves, and that will include your bell. One of her smugglers carries it. Fish off the shore, watch who comes and goes, then take it off him. I’ve wanted to read that book since I got this job.',
+  B('bl_ledger', 'saltmere', "Mother Silt's Ledger", 'Harbourmaster Ilsa', 22, 'bl_road', 'There’s a woman called Mother Silt who runs the smugglers’ coves, and she writes everything down in a ledger. If your bell went through there, it’ll be in that book. Would you go and fish there for a while, twenty-five catches or so, and watch who comes and goes? Then take the ledger off them. There are about ten of them. I’ve wanted to read that book since I got this job.',
     [{ ev: 'catch', key: '*', n: 25, label: 'Fish 25 catches at the coves while you watch' }, { ev: 'kill', key: 'smuggler', n: 10, label: 'Take the ledger from the smugglers (10 defeated)' }],
     { xp: { melee: 2000, fishing: 1200 }, coins: 1200 }, 3, {
       choices: [
@@ -116,7 +116,7 @@ const B = (id, town, name, giver, adv, req, blurb, obj, reward, stage, extra) =>
   B('bl_tide', 'saltmere', 'The Bells Below the Tide', 'Harbourmaster Ilsa', 26, 'bl_orrin', '',
     [{ ev: 'boss', key: 'barnacle', n: 1, label: 'Defeat Captain Barnacle and open his hold', before: true }],
     { xp: { melee: 8000, defence: 4000 }, coins: 2500 }, 5),
-  B('bl_ring', 'mossbarrow', 'Ring It Home', 'Granny Bramble', 28, 'bl_tide', 'The bell’s home, dear, and it only took nine people to get it off the cart. I need a harvest in for the garlands, and a new rope and fittings. Duchess has been sitting under it and won’t be moved.',
+  B('bl_ring', 'mossbarrow', 'Ring It Home', 'Granny Bramble', 28, 'bl_tide', 'The bell’s home, dear! It took nine people to lift it off the cart. I’d like us to do it properly, with garlands, so would you bring in ten harvests for me? And we’ll need five new pieces for it, for the rope and the fittings. Then we can ring it.',
     [{ ev: 'harvest', key: '*', n: 10, label: 'Bring in 10 harvests for the garlands' }, { ev: 'craft', key: '*', n: 5, label: 'Craft 5 items for a new bell rope and fittings' }],
     { xp: { crafting: 2500, farming: 2000 }, coins: 2500 }, 6)
 ].forEach(q => { D.QUESTS.push(q); D.QM[q.id] = q; });
@@ -129,33 +129,33 @@ const said = (key, map, fallback) => map[DQ.choiceOf(key)] ?? fallback;
 const qdone = id => DQ.questState && D.QM[id] && DQ.questState(D.QM[id]) === 'done';
 const vary = (id, props) => { const q = D.QM[id]; if (!q) return; for (const [k, get] of Object.entries(props)) Object.defineProperty(q, k, { get, configurable: true, enumerable: true }); };
 vary('bl_silence', {
-  blurb: () => `${qdone('am_box') ? 'We’d only just got the miller’s bell back, dear, and now the chapel one’s gone. ' : 'Somebody’s had the chapel bell, dear, in the night. '}There’s salty boot prints all round the tower, and they’d stirred the wolves up so nobody would come out and look. Could you settle the wolves, and cut me some oak to hang a new one on? I’ve told the goats, but they were asleep.`,
-  thanks: () => 'The prints go west, towards the sea. Go and see Harbourmaster Ilsa in Saltmere, dear. She writes down everything that goes past her window, and a cart with a bell on it would be a whole page.'
+  blurb: () => `${qdone('am_box') ? 'We’d only just got the miller’s bell back, dear, and now somebody’s stolen the chapel one. ' : 'Somebody’s stolen the chapel bell, dear. '}They did it in the night, and they stirred the wolves up so nobody would come out and look. There are salty boot prints all round the tower. Could you drive off ten of those wolves, so people can get about again? And I’ll need twenty oak logs for a frame, so we can hang something up in the meantime.`,
+  thanks: () => 'Thank you, dear. Those boot prints go west, towards the sea. You should go and see Harbourmaster Ilsa in Saltmere. She writes down everything that goes past her window, so she’ll know if a cart went by with a bell on it.'
 });
 vary('bl_road', {
-  blurb: () => `${DQ.choiceOf('lost_traveller') === 'share' ? 'You fed my niece on the jetty. She’s mentioned it every day since. ' : DQ.choiceOf('lost_traveller') === 'directions' ? 'You put my niece back on the coast road. Thank you, she’d have been in the sea by teatime. ' : ''}Cart, one, 11.40 at night, load under sailcloth, bell-shaped, bound for the smugglers’ coves. There are paid bandits on that road. Clear it and I can send people after them.`,
-  thanks: () => 'The cart got as far as the coves. Somebody is paying good money for old bells, and Mother Silt will have written down who. I want that ledger.',
+  blurb: () => `${DQ.choiceOf('lost_traveller') === 'share' ? 'You gave my niece something to eat on the jetty. Thank you, she talks about it all the time. ' : DQ.choiceOf('lost_traveller') === 'directions' ? 'You showed my niece the way back to the coast road. Thank you, she’d have walked into the sea. ' : ''}One of my people saw a cart on the coast road at twenty to twelve last night, with something the shape of a bell under a sheet. It was going towards the smugglers’ coves. I’d send somebody after it, but there are bandits being paid to watch that road. Could you clear twelve of them off it for me? Look them up in your field guide before you go.`,
+  thanks: () => 'The cart got as far as the coves. Somebody’s paying good money for old bells, and I know who’ll have written it down. Her name’s Mother Silt. I want to see her ledger.',
   reward: () => DQ.choiceOf('lost_traveller') === 'share' ? { xp: { melee: 2000, defence: 1000 }, coins: 1200 } : { xp: { melee: 2000, defence: 1000 }, coins: 900 }
 });
 vary('bl_ledger', { thanks: () => '' });
 vary('bl_orrin', {
-  blurb: () => `I came as soon as I heard. Three days, on foot. The goblins Grubnash left behind have signed on as deckhands, and the pirates they work for have our bell. ${said('goblin_satchel', { orrin: 'You found his orders last time. See if they have written any down.', buckle: 'I trust that buckle bought you some decent kit. We are going aboard.' }, '')} ${said('bl_ledger', { ilsa: 'Ilsa has lent us a cutter.', silt: 'Silt’s people have told me where they anchor.' }, 'I know where the ship is.')} I need eight fewer pirates, twenty suppers and the harbour chain mended, in that order.`.replace(/\s+/g, ' ').trim(),
-  thanks: () => `${said('goblin_satchel', { orrin: 'It is a long way from that satchel at the east farms. ', buckle: 'I see the kit held up. ' }, '')}The pirates have talked. The bells are in Captain Barnacle’s hold, all of them. He has been asked for them politely, by me.`
+  blurb: () => `I have found out who has our bell, and I walked for three days to come and tell you. Some of Grubnash’s goblins have joined a pirate crew here, and it is on the pirates’ ship. ${said('goblin_satchel', { orrin: 'You found their orders last time, so see if they have written any more down.', buckle: 'I hope that buckle bought you some decent armour, because we are going aboard.' }, '')} ${said('bl_ledger', { ilsa: 'Ilsa has lent us a boat.', silt: 'Mother Silt’s people have told me where they anchor.' }, 'I know where the ship is.')} Will you help me? I need eight of those pirates dealt with and twenty meals cooked for the night watch. Then I need ten pieces smithed to mend the harbour chain, so that the ship cannot leave.`.replace(/\s+/g, ' ').trim(),
+  thanks: () => `${said('goblin_satchel', { orrin: 'It is a long way from that satchel on the east farms. ', buckle: 'I see the armour held up. ' }, '')}The pirates have talked. Captain Barnacle has the bells in his hold, all of them, and ours is there too. I did ask him politely to give them back. Thank you for your help.`
 });
 vary('bl_tide', {
   giver: () => DQ.choiceOf('bl_ledger') === 'silt' ? 'Mother Silt' : 'Harbourmaster Ilsa',
   blurb: () => DQ.choiceOf('bl_ledger') === 'silt'
-    ? 'Barnacle’s robbed me and all, duck. He’s had two of my boats, and your bell’s in his hold with the rest. Beat him, if you haven’t, and take it home. Keep my knot on. It tells people you’re owed a favour.'
-    : 'Barnacle’s hold is full of stolen bells, and I have a ledger that says whose. Beat him, if you haven’t, and my wardens will take them home by cart. I’ve ordered the straw.',
+    ? 'Barnacle’s robbed me as well, duck. He’s had two of my boats, and your bell’s in his hold with all the others. If you haven’t beaten him yet, now’s the time, and then you can take it home. Keep my knot on. It tells people you’re owed a favour.'
+    : 'The ledger says Captain Barnacle has all the stolen bells in his hold, and it says which town each one came from. If you haven’t beaten him yet, now’s the time. Then we can open it up, and my wardens will take them all home by cart. I’ve already ordered the straw to pack them in.',
   reward: () => ({ xp: { melee: 8000, defence: 4000 }, coins: 2500, items: { [DQ.choiceOf('bl_ledger') === 'silt' ? 'smugglers_knot' : 'wardens_greathelm']: 1 } }),
-  thanks: () => DQ.choiceOf('bl_ledger') === 'silt' ? 'There’s Mossbarrow’s bell, duck, wrapped up nice. I’ll see the others get home. There’s a small charge for handling. I’ve still got a business to run.' : 'Bells recovered: all. Wardens left with the first cart at six. This greathelm belonged to one of ours, and the crew voted for you to have it. I only had to count the hands once.'
+  thanks: () => DQ.choiceOf('bl_ledger') === 'silt' ? 'Here’s Mossbarrow’s bell, duck, all wrapped up for you. I’ll see that the others get home as well. There’ll be a small charge for that, because I’ve still got a business to run.' : 'That’s all of the bells, and the first cart left for home at six this morning. Thank you. This greathelm belonged to one of my wardens, and the whole crew voted that you should have it.'
 });
 vary('bl_ring', {
-  thanks: () => `Hark at that, dear! Every dog in the valley’s joined in, and Peter. Now, one more thing. That ledger has a buyer in it, up at Cold Edge. A pale man, he paid in voidstone and signed with a faceless crown, whatever that is.${DQ.choiceOf('bl_ledger') === 'silt' ? ' Mother Silt says he paid her in voidstone as well, and she’s only seen that from up the mountain.' : ' Ilsa’s sent the page to Captain Hrod, so he’ll be expecting you.'}`
+  thanks: () => `Listen to that, dear! Every dog in the valley’s joined in, and so has Peter. Thank you. Now, there’s one more thing. The ledger says who was buying the bells. He’s a pale man up at Cold Edge, and he paid in voidstone, and he signed with a drawing of a faceless crown, whatever that is.${DQ.choiceOf('bl_ledger') === 'silt' ? ' Mother Silt says he paid her in voidstone as well, and she’s only seen that from up the mountain.' : ' Ilsa’s sent the page to Captain Hrod, so he’ll be expecting you.'}`
 });
 /* earlier choices echo later */
 vary('chiefs_end', {
-  blurb: () => `The raids all start from the hill fort. Grubnash is in charge up there. You need combat level 8 to face him.${DQ.choiceOf('goblin_satchel') === 'orrin' ? ' You brought me his note, so you know what is coming: a deep breath, a stamp, then the shout. Get your guard up on the breath.' : ' He shouts every few swings and hits harder straight after, so get your guard up when he breathes in. Take food. More than you think.'}`
+  blurb: () => `The raids are all coming from the old hill fort, and a goblin called Grubnash is in charge of them. If we stop him, we stop the raids. Will you go up there? You need combat level 8 to face him.${DQ.choiceOf('goblin_satchel') === 'orrin' ? ' You brought me his note, so you know what he does. He takes a deep breath, he stamps, and then he shouts. Put your guard up when he breathes in.' : ' Every few swings he shouts, and the blow after that is a hard one, so put your guard up when he breathes in. Please take more food than you think you need.'}`
 });
 /* The bells' thread through the main quests (owner, 13 Dec 2026: the main line follows one story). Each boss quest's
    closing words end with its bell clue (D.QUEST_CLUES); a who-twist's line keeps its place and the clue follows it
@@ -163,27 +163,27 @@ vary('chiefs_end', {
 const begun = id => DQ.questState && D.QM[id] && S() && S().q && ['active', 'ready', 'done'].includes(DQ.questState(D.QM[id]));
 const rung = () => !!S() && !!S().q && qdone('bl_ring');
 D.QUEST_CLUES = {
-  chiefs_end: () => 'I found the well bucket. I did not find the bell. That bell weighs as much as a cow. Goblins would have dropped it in the lane.',
-  king_of_the_wood: () => begun('bl_silence') ? '' : 'Oh, and Granny Bramble wants you. It’s the chapel bell, I think. She’s been to my door twice, and she had the goats with her.',
-  frostmaw_hunt: () => rung() ? 'There were bells in his den, packed in straw for the pale buyer in the ledger. He was paid in voidstone.' : 'There were bells in his den, packed in straw, for somebody further up the road. He was paid in voidstone. I have never seen a troll with money before.',
-  witchs_bane: () => rung() ? 'There was a letter in her hut, in the same hand as the ledger. It asks her to collect bells and lights, because the Crown wants quiet.' : 'There was a letter in her hut, sealed with a faceless crown. She wasn’t doing this on her own.',
+  chiefs_end: () => 'I found the bucket from the well, but I did not find our bell. It weighs as much as a cow. Goblins could not have moved it very far on their own, so somebody must have it.',
+  king_of_the_wood: () => begun('bl_silence') ? '' : 'Oh, and Granny Bramble’s looking for you. I think it’s about the chapel bell. She’s been round here twice, and she brought the goats.',
+  frostmaw_hunt: () => rung() ? 'We found bells in his den, packed in straw for the pale man in the ledger. He had been paid in voidstone.' : 'We found bells in his den, packed in straw, ready to go to somebody further up the road. He had been paid in voidstone. I have never known a troll to have money before.',
+  witchs_bane: () => rung() ? 'I found a letter in her hut, in the same handwriting as the ledger. It told her to collect bells and lights, because the Crown wants quiet.' : 'I found a letter in her hut, sealed with a faceless crown. Somebody was telling her to do it.',
   wyrm_slayer: () => 'Can you hear the bells? Those are ours, the ones we wouldn’t sell.',
-  storm_breaker: () => 'Do you know what I think? I think the storms were running away from something, and it’s coming from the Hollow Crown. Will you rest before you go and look?',
-  crownfall: () => `The bells can go home now, and so can you.${rung() ? ' They’ll ring in Mossbarrow when you get there. I heard it. I will.' : ''}`
+  storm_breaker: () => 'Can I tell you what I think? I think the storms were running away from something, and it’s coming from the Hollow Crown. Will you rest before you go and look?',
+  crownfall: () => `The bells can go home now, and so can you.${rung() ? ' They’ll be ringing in Mossbarrow when you get there. I’ve already heard them.' : ''}`
 };
 DQ.questClue = q => { const f = q && D.QUEST_CLUES[q.id]; try { return f ? f() : ''; } catch (e) { return ''; } };
 const lateThanks = {
   chiefs_end: (d => () => d.get ? d.get() : d.value)(Object.getOwnPropertyDescriptor(D.QM.chiefs_end, 'thanks') || { value: '' }),
-  king_of_the_wood: () => 'You did it. I, um. I didn’t think I’d ever see those tusks this close. Sorry. Give me a minute.',
-  frostmaw_hunt: () => 'The pass is open. First carts through at eight.',
-  witchs_bane: () => 'The graves are staying shut. I’ve been round them twice, and I sat down for a bit on Edith’s.',
+  king_of_the_wood: () => 'You did it. I didn’t think I’d ever see those tusks this close. I, um. Sorry. Give me a minute. Thank you.',
+  frostmaw_hunt: () => 'The pass is open, and the first carts went through this morning. Thank you.',
+  witchs_bane: () => 'The graves are staying shut, love. Thank you. I’ve been round them twice to check, and then I sat down for a bit.',
   wyrm_slayer: () => `The wardens are coming home. I’ve got people up on roofs and nobody watching the sky for them.${DQ.choiceOf('ashen_anvil') === 'quench' ? ' That old anvil rang when he fell. Dob was having his lunch at the time, he’s got witnesses.' : DQ.choiceOf('ashen_anvil') === 'citadel' ? ' Dob’s apprentices are sewing his scales on to a banner. Your name’s on it, spelt right, I checked.' : ''}`,
-  storm_breaker: () => 'The bridges are holding, and three of the brothers have gone across just to come back again.',
-  crownfall: () => 'The King is gone. There’s light in the throne room. I’d forgotten it had windows.'
+  storm_breaker: () => 'The bridges are all holding. Thank you. Three of the brothers walked across this morning, just so they could walk back again.',
+  crownfall: () => 'The King’s gone, and there’s light in the throne room. I’d forgotten it had windows. Thank you.'
 };
 for (const [id, f] of Object.entries(lateThanks)) vary(id, { thanks: () => [f(), DQ.questClue(D.QM[id])].filter(Boolean).join(' ') });
 /* Hrod got Ilsa's page (bl_ring) */
-{ const t0 = D.QM.trollbane && D.QM.trollbane.blurb; if (t0) vary('trollbane', { blurb: () => `${rung() && DQ.choiceOf('bl_ledger') !== 'silt' ? 'Ilsa’s page came with the post. It says a pale buyer, paying in voidstone. We will talk about that when the road is clear. ' : ''}${t0}` }); }
+{ const t0 = D.QM.trollbane && D.QM.trollbane.blurb; if (t0) vary('trollbane', { blurb: () => `${rung() && DQ.choiceOf('bl_ledger') !== 'silt' ? 'Ilsa has sent me the page from the ledger, so I know about the man who buys the bells. We will talk about that once the road is open. ' : ''}${t0}` }); }
 /* the anvil remembers: Dob pays the citadel path, the quenched anvil forges cores */
 vary('wyrm_slayer', { reward: (() => { const base = D.QM.wyrm_slayer && JSON.parse(JSON.stringify(D.QM.wyrm_slayer.reward || {})); return () => { const r = JSON.parse(JSON.stringify(base || {})); if (DQ.choiceOf('ashen_anvil') === 'quench') r.items = Object.assign({}, r.items, { ember_core: 3 }); else if (DQ.choiceOf('ashen_anvil') === 'citadel') r.coins = (r.coins || 0) + 15000; return r; }; })() });
 /* claiming a quest that asks for a decision */
