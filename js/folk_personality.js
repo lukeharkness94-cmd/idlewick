@@ -83,7 +83,7 @@ const acknowledgements={
  mq_smithing:'There, it’s drawing well. Edda would say the bellows need new leather, and she’d be right. Bring me what you make and I’ll have a look at the edges for you.',
  mq_thieving:'You were watching the wrong hand again! You caught me, though, so that’s a pass. Try the mill lane on a Thursday, and don’t spend it in front of the people it came from, will you?',
  mq_crafting:'There, that seam will hold. Pull on it, go on. If one goes wrong, unpick it straight away, dear. The sergeant never does, and you should see his trousers.',
- mq_ranged:'That’s, yes. That’s a steady hand. Take the bow. And some arrows, sorry, I nearly forgot the arrows.',
+ mq_ranged:'That was really good shooting. Here’s your bow. And some arrows, sorry, I nearly forgot the arrows. I’ve kept the target you used, and I’ve, um, I’ve put it up on my wall.',
  mq_magic:'You’ve found all of it, even page forty! I’d assumed that one was inside a fish. Here, take the staff and some runes. If anything in your house starts humming, put it outside and come and get me.',
  miners_pick:'Those’ll do nicely, thank you. Here’s the pickaxe I promised you. The handle’s ash, so keep it dry, and don’t use it as a lever.',
  seeds_of_hope:'Those are good potatoes, dear. Peter tried to eat the sack. You can keep the patch. If you put back a dozen for seed each time, you’ll never have to buy any.',
@@ -93,13 +93,13 @@ const acknowledgements={
  quick_fingers:'See? You’ve got the hang of it, and nobody’s even chasing you. Keep some of the coins. You’ve earned them, sort of.',
  salt_cod:'Ten plates went out, and ten came back empty. Thank you. One man asked for vinegar, and I have spoken to him.',
  forged_in_salt:'That’s the hinges done, and I can start on the anchor chain. They wanted it for Thursday and it’s only Wednesday. Thank you, I’d never have managed that on my own.',
- captains_bane:'Thank you. We haven’t seen a pirate all day, and I’ve got four crews due home this week. I’ve crossed his name out of the ledger, and I pressed quite hard.',
+ captains_bane:'You beat him! I’ve hung his hat up behind my desk. A captain came in to argue about his fees this morning, and he saw the hat, and he paid.',
  deep_vein:'That’s the coal, and that’s the gold. Good. And you came out the way you went in? Then that’s all I wanted to hear. Thank you.',
  frozen_catch:'Lobster! In midwinter! You’ve saved me! Come and sit by the fire, and I’ll tell you about last year, when we had the bishop here, and he’d brought his own spoon, and, oh no, hang on, the butter’s burning.',
  dwarven_steel:'This is good steel. I looked for a weak spot and I couldn’t find one. You can use the big anvil whenever you like.',
  trollbane:'The carts got through at noon. Thank you. Half the watch are asleep in their boots, and I have told the cook not to wake them.',
  yew_planks:'Oh, that’s lovely yew. Thank you. Sorry, I’m just looking at the grain. I can change the three bad ribs now, and she won’t leak like she did last year.',
- bone_collector:'They’re all back where they belong. I’ll straighten the stones tomorrow. Thank you for being so gentle with them, love. Harold’s knees were never good.',
+ bone_collector:'That’s all of them back in, and I’ve put names to most of them. Thank you, love. You carried them nicely. People usually bring a barrow.',
  swamp_supper:'Oh, that smells right. Thank you. There are five people coming off the ferry now, and they’ll be soaked. You have a bowl as well, you look pale.',
  forge_of_embers:'Now that’s proper runite! Can you hear it ring? Thank you! Stand back a bit, I’m going to hit the other one.',
  shark_feast:'That’s all fifteen, and it’s enough for the march with nine portions over. Thank you. I’m going to sit down now for five minutes.',
@@ -144,7 +144,7 @@ D.FOLK_HELLO={
  herald:'Hello. Have we met? No, not yet. I’m the Herald. I used to work for the King.',
  warden:'Hello. I am the Warden here. It is nice to have somebody to talk to.'
 };
-Q.folkHello=q=>{const f=q&&Q.folkOf(q.giver),line=f&&D.FOLK_HELLO[f.id];if(!line||!Q.S||!Q.S.q)return '';
+Q.folkHello=q=>{const f=q&&Q.folkOf(q.giver),line=f&&D.FOLK_HELLO[f.id];if(!line||!Q.S||!Q.S.q||Q.talkedTo(q.giver))return '';
  return D.QUESTS.some(o=>o!==q&&o.giver===q.giver&&['active','ready','done'].includes((Q.S.q[o.id]||{}).s))?'':line;};
 Q.questVoice=q=>{const said=voiceOf(q),hello=said&&Q.folkHello(q);return hello?hello+' '+said:said;};
 const voiceOf=q=>{const explicit=q.say||q.intro;if(explicit)return explicit;if(q.spoken)return q.blurb;const scene=Object.values(D.STORY_SCENES||{}).find(s=>s.quest===q.id),frame=scene?.frames().find(f=>f.speaker===q.giver);if(frame)return typeof frame.text==='function'?frame.text():frame.text;return q.blurb||'';};

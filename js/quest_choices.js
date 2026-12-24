@@ -1,13 +1,11 @@
 /* Idlewick: the Working quests' twist and their choice of two rewards (owner, 4 Dec 2026, the quest rewrite, stage 2
    of 3; tiers and reward types are in js/quest_tiers.js; tests/quest-choices.cjs).
 
-   The twist. Each of the 24 Working quests keeps its fetch or kill and adds one small decision:
-     - 'alt': one objective can be met a second way (another timber, another road, another fish). It is asked when the
-       quest is accepted. Until it is answered the quest counts the first way, so nothing ever waits on it.
-     - 'who': the same goods can go to one of two people. It is asked when the work is done, before the hand-in.
+   The twist. In sixteen Working quests one objective can be met a second way (another timber, another road, another fish).
+   It is asked when the quest is accepted. Until it is answered the quest counts the first way, so nothing waits on it.
    An unanswered twist picks itself after 60 seconds of game time (D.QUEST_TWIST_MS, so time away counts): the way the
-   hero is better set up for, the first when there is nothing in it. A twist changes the objective or the giver's
-   closing words and what the journal remembers, never what is unlocked.
+   hero is better set up for, the first when there is nothing in it. A twist changes the objective, never what is unlocked.
+   (The twists that only changed the giver's closing words went on 24 Dec 2026; everybody says their first ending.)
 
    The reward. The 20 mid-tier Working quests pay one of two rewards, chosen after the quest is already done: coins and
    an item, or XP and some of the town's material. Handing in never waits on it: the quest completes, the next one
@@ -23,29 +21,16 @@ const GT = () => (S() && S().gameTime) || 0;
 
 /* ---------- the twists ---------- */
 const alt = (i, ask, a, ev, key, n, label, b) => ({ kind: 'alt', i, ask, a: { label: a }, b: { label: b, obj: { ev, key, n, label } } });
-const who = (ask, a, aSay, b, bSay) => ({ kind: 'who', ask, a: { label: a, thanks: aSay }, b: { label: b, thanks: bSay } });
 D.QUEST_TWISTS = {
-  goblin_menace: who('Who hears first that the road is clear?', 'Tell Orrin quietly', 'Six of them? That is what I counted too. Thank you. It has been quiet on the east road since you went out. Their chief is called Grubnash, and he is up at the hill fort. He always shouts before he swings, so listen for it.', 'Tell the whole inn', 'Mabel had told everyone before I had found my hat. I had a speech ready.'),
-  hungry_cook: who('Who gets the first plate?', 'Mabel’s regulars', 'Eight of them, and you haven’t burnt a single one! You should have seen my first lot. Thank you, love. Here, take this, and eat something before you go up to that fort.', 'Peg, who forgot lunch', 'Peg ate standing up and asked what it was afterwards. You’ll make a cook yet.'),
-  miners_pick: who('What becomes of the offcuts?', 'Brannoc’s stove', 'Those’ll do nicely, thank you. Here’s the pickaxe I promised you. The handle’s ash, so keep it dry, and don’t use it as a lever.', 'Mabel’s kindling box', 'Good handle. Mabel says thank you for the kindling, and I say that was my kindling.'),
-  chiefs_end: who('Grubnash’s banner: where does it go?', 'Over the inn door', 'You did it. I walked round the fort twice to make sure, and it is empty. The road to Mossbarrow is open again. They could do with your help over there, because something big has been trampling their crops.', 'On Orrin’s bonfire', 'It burned badly and smelled worse. Best fire this village has had in years.'),
   boar_hunt: alt(2, 'What should the fence stakes be cut from?', 'Ordinary timber', 'chop', 'oak', 4, 'Cut 4 oak logs for the field fence', 'Oak: fewer stakes, harder wood'),
-  king_of_the_wood: who('Old Tusk’s tusks: who gets them?', 'Wynn’s wall', 'You did it. I went up and sat with him for a bit, afterwards. I’ve, um, I’ve put the tusks up over my door. Thank you. I don’t think I could have done it.', 'The mill door', 'They’re over the mill door. The miller’s children have named them. It’s, um, Left and Right.'),
   crab_cull: alt(1, 'Ilsa will take either timber for the jetty.', 'Ordinary timber', 'chop', 'willow', 5, 'Cut 5 willow logs for the jetty', 'Willow: fewer logs, it likes the wet'),
-  captains_bane: who('The captain’s hat: where does it end up?', 'Ilsa’s office', 'You beat him! I’ve hung his hat up behind my desk. A captain came in to argue about his fees this morning, and he saw the hat, and he paid.', 'The harbour figurehead', 'Hat nailed to the figurehead, 10.15. A gull was sitting in it by noon. The crews salute it.'),
   trollbane: alt(0, 'Which road do you clear?', 'The high pass', 'kill', 'icewolf', 18, 'Defeat 18 ice wolves on the lower road', 'The lower road: ice wolves instead'),
-  frostmaw_hunt: who('Frostmaw’s pelt: who has the use of it?', 'Hrod’s garrison', 'The pass is open, and the first carts went through this morning. Thank you. The men drew lots for the pelt and I won it, so I have given it to the hearth hall for everybody.', 'The hearth hall', 'Brunn has put the pelt by the hall fire, and half the town has sat on it.'),
-  bone_collector: who('The bones: who takes them?', 'Nan, for burial', 'That’s all of them back in, and I’ve put names to most of them. Thank you, love. You carried them nicely. People usually bring a barrow.', 'Sorrel, for lime', 'Sorrel burned them for lime and mended the causeway. I minded less than I expected, they’re still holding people up.'),
-  witchs_bane: who('Morwenna’s lantern: what is done with it?', 'Nan locks it away', 'Thank you, love. I went and sat in her kitchen for a while afterwards. The cake was still there, and she’d had a slice of it. I’ve brought her lantern home with me.', 'Sorrel hangs it on the jetty, unlit', 'It’s on the jetty, dark as a boot. Sorrel says a thing like that should have to watch the boats come home.'),
   drakehide_deal: alt(0, 'Bax will take either hide.', 'Ember drakes', 'kill', 'hound', 35, 'Defeat 35 lava hounds', 'Lava hounds: more of them, thinner hide'),
   cloud_harvest: alt(1, 'Which fish for the brothers’ table?', 'Skyfin', 'catch', 'stormray', 12, 'Catch 12 storm rays', 'Storm ray: fewer, and they fight'),
-  storm_breaker: who('Zephyrion’s last feather: where is it kept?', 'The abbey bell tower', 'He’s gone, isn’t he? I heard the wind stop. Thank you. We’ve hung his last feather under the bell, and the bridges are all holding. Three of the brothers walked across this morning, just so they could walk back again.', 'Aldous’s garden', 'Have you seen Aldous’s beans? He staked them with the feather and they’ve gone up two feet.'),
-  wyrm_slayer: who('The wyrm’s scale: who has it?', 'Ignis’s watch post', 'He’s dead. I went up and looked, and then I sent somebody else up to make sure. Thank you. I’ve nailed one of his scales over the watch post door. It’s still warm, so the night watch have been drying their socks on it.', 'Dob’s forge', 'Dob’s using it as a heat shield. Says it’s the best apron the forge ever had.'),
   ip_frostpelt: alt(2, 'Which wood for the hearths?', 'Maple', 'chop', 'cedar', 24, 'Chop 24 cedar logs for the hearths', 'Cedar: a little more, and it smells better'),
   gf_lanterns: alt(2, 'Which timber for the new posts?', 'Yew', 'chop', 'mangrove', 24, 'Chop 24 mangrove logs for new posts', 'Mangrove: fewer posts, already used to the water'),
   ef_glass: alt(1, 'Dob can work with either.', 'Runite ore', 'mine', 'obsidian', 20, 'Mine 20 obsidian', 'Obsidian: more of it, half-made glass already'),
   sr_feathers: alt(1, 'Which wood for the flag poles?', 'Elder', 'chop', 'windpine', 20, 'Chop 20 windpine logs for flag poles', 'Windpine: fewer poles, taller ones'),
-  sr_golems: who('The golem cores: who is trusted with them?', 'Tull, for the abbey vault', 'Have you seen them, all stacked up? They look like loaves. The stairs are clear right up to the eyrie, and I had my lunch up there today for the first time in years. Thank you. Were there always that many swifts?', 'Aldous, for garden weights', 'Have you seen the garden? Aldous has all twenty golem cores holding down his cloches.'),
   sr_thunder: alt(1, 'What do you bring down after the looms?', 'Cloud wyverns', 'kill', 'harpy', 20, 'Drive off 20 harpies', 'Harpies: more of them, but smaller'),
   hc_foundations: alt(1, 'Which timber goes under the stone?', 'Gloomwood', 'chop', 'wraithbark', 18, 'Chop 18 wraithbark logs', 'Wraithbark: fewer beams, harder to fell'),
   sr_apiary: alt(0, 'Which planks for the hive covers?', 'Magic', 'carve', 'plank_yew', 30, 'Saw 30 yew planks for the hive covers', 'Yew: more of them, easier to saw'),
@@ -55,15 +40,12 @@ D.QUEST_TWISTS = {
   hc_threads: alt(2, 'Which catch for the long watch?', 'Void eels', 'catch', 'ghostfin', 22, 'Catch 22 ghostfin for the long watch', 'Ghostfin: fewer, and deeper')
 };
 const TW = D.QUEST_TWISTS;
-/* a Story quest's choice of who (js/quest_story.js) joins the same table */
-DQ.questTwistAdd = (id, t) => { if (D.QM[id] && t && t.kind === 'who') { TW[id] = t; D.QM[id].twist = 'who'; } };
-DQ.questWho = who;
-for (const id of Object.keys(TW)) if (!D.QM[id] || (TW[id].kind === 'alt' && !D.QM[id].obj[TW[id].i]) || (TW[id].b && TW[id].b.obj && TW[id].b.obj.key && TW[id].b.obj.ev === 'deliver' && !D.ITEMS[TW[id].b.obj.key])) delete TW[id]; /* a twist whose objective or item a left-out script took away goes too */
+for (const id of Object.keys(TW)) if (!D.QM[id] || !D.QM[id].obj[TW[id].i] || (TW[id].b && TW[id].b.obj && TW[id].b.obj.key && TW[id].b.obj.ev === 'deliver' && !D.ITEMS[TW[id].b.obj.key])) delete TW[id]; /* a twist whose objective or item a left-out script took away goes too */
 const rec = id => (S() && S().q && S().q[id]) || null;
 DQ.questTwist = id => TW[id] || null;
 DQ.questTwistPick = id => { const r = rec(id); return (TW[id] && r && r.tw && (r.tw.pick === 'a' || r.tw.pick === 'b')) ? r.tw.pick : null; };
 /* the second way to meet an objective: the quest's own list, with that one objective swapped */
-for (const [id, t] of Object.entries(TW)) { if (t.kind !== 'alt') continue; const q = D.QM[id], base = q.obj, swapped = base.map((o, i) => i === t.i ? Object.assign({}, o, t.b.obj) : o);
+for (const [id, t] of Object.entries(TW)) { const q = D.QM[id], base = q.obj, swapped = base.map((o, i) => i === t.i ? Object.assign({}, o, t.b.obj) : o);
   t.a.obj = base[t.i];
   Object.defineProperty(q, 'obj', { configurable: true, enumerable: true, get: () => DQ.questTwistPick(id) === 'b' ? swapped : base }); }
 /* which way is the hero better set up for? Their level over the thing's own, by the skill that does it */
@@ -71,21 +53,19 @@ const SKILL = { chop: ['wood', 'woodcutting'], mine: ['mine', 'mining'], catch: 
 const setUp = o => { if (!o) return 0; const m = SKILL[o.ev]; if (m) { const n = D.NODE[m[0] + ':' + o.key]; return n && DQ.skillUnlocked(m[1]) ? DQ.lvl(m[1]) - n.lvl : -99; }
   if (o.ev === 'kill' && D.MON[o.key]) { const k = ((S().beast || {}).kills || {})[o.key] || 0; return (k ? 1 : 0) + (DQ.townUnlocked && D.MON[o.key].town && !DQ.townUnlocked(D.MON[o.key].town) ? -99 : 0); }
   return 0; };
-DQ.questTwistBest = id => { const t = TW[id], r = rec(id); if (!t) return null; if (t.kind !== 'alt') return 'a';
+DQ.questTwistBest = id => { const t = TW[id], r = rec(id); if (!t) return null;
   if (r && r.p && r.p[t.i] > 0) return 'a';   /* work already done the first way stays done */
   const a = setUp(t.a.obj), b = setUp(t.b.obj); return b > a && a < 0 ? 'b' : 'a'; };
-/* is the twist on the table? 'alt' from acceptance, 'who' once the work is done */
-/* a 'who' twist is never asked any more (owner, 18 Dec 2026: choices that change only the closing words are gone);
-   the giver says the first ending, or the one an older save picked */
-const due = (id, r) => { const t = TW[id]; if (!t || t.kind === 'who' || !r || r.tw && r.tw.pick) return false; return t.kind === 'alt' ? r.s === 'active' || r.s === 'ready' : r.s === 'ready'; };
+/* is the twist on the table? from acceptance until it is answered */
+const due = (id, r) => !!TW[id] && !!r && !(r.tw && r.tw.pick) && (r.s === 'active' || r.s === 'ready');
 DQ.questTwistPending = id => due(id, rec(id));
 DQ.questTwistChoose = (id, pick, auto) => { const t = TW[id], r = rec(id); if (!t || !r || (pick !== 'a' && pick !== 'b') || !due(id, r) || DQ.forecasting) return false;
-  if (t.kind === 'alt' && pick === 'b' && r.p && r.p[t.i] > 0 && auto) pick = 'a';
+  if (pick === 'b' && r.p && r.p[t.i] > 0 && auto) pick = 'a';
   r.tw = { at: (r.tw && r.tw.at) || GT(), pick };
-  if (t.kind === 'alt' && pick === 'b' && r.p) r.p[t.i] = 0;
+  if (pick === 'b' && r.p) r.p[t.i] = 0;
   (S().choices = S().choices || {})['twist_' + id] = pick;
   if (!(DQ.sim && DQ.sim.on)) DQ.log && DQ.log(`${D.QM[id].name}: ${auto ? 'picked for you, ' : ''}${t[pick].label.toLowerCase()}.`, 'quest');
-  if (r.s === 'ready' && t.kind === 'alt' && pick === 'b') r.s = 'active';
+  if (r.s === 'ready' && pick === 'b') r.s = 'active';
   DQ.emit && DQ.emit('quests'); return true; };
 /* what an unanswered twist settles on: the option the player highlighted, else the way the hero is set up for */
 const hinted = id => { const h = !(DQ.sim && DQ.sim.on) && UI && UI.pickHint && UI.pickHint('qtw:' + id); return h === 'a' || h === 'b' ? h : DQ.questTwistBest(id); };
@@ -100,8 +80,6 @@ DQ.questTwistSettle = () => { if (busy || !S() || !S().q || DQ.forecasting) retu
 if (DQ.qev) { const q0 = DQ.qev; DQ.qev = (...a) => { DQ.questTwistSettle(); return q0(...a); }; }
 if (DQ.startQuest) { const s0 = DQ.startQuest; DQ.startQuest = id => { const r = s0(id); DQ.questTwistSettle(); return r; }; }
 DQ.on && DQ.on('quests', () => DQ.questTwistSettle());
-/* the giver's closing words follow who got the goods; a main quest's bell clue follows them (D.QUEST_CLUES, js/adventures.js) */
-{ const th0 = DQ.questThanks; DQ.questThanks = q => { const t = q && TW[q.id], p = q && (DQ.questTwistPick(q.id) || (t && t.kind === 'who' ? 'a' : null)); if (p && t && t[p].thanks) { const clue = DQ.questClue ? DQ.questClue(q) : ''; return clue ? `${t[p].thanks} ${clue}` : t[p].thanks; } return th0 ? th0(q) : (q.thanks || 'Thank you.'); }; }
 
 /* ---------- the choice of two rewards ---------- */
 /* the item that goes with the coins: something useful that is also made, found or sold elsewhere */
@@ -144,7 +122,7 @@ const owe = q => { const r = rec(q.id); if (!r || r.pick) return; r.owed = true;
 /* handing in: the quest is done at once; the reward is owed until chosen */
 { const c0 = DQ.claimQuest; DQ.claimQuest = (id, ...rest) => { const q = D.QM[id], t = TW[id], r = rec(id);
     if (t && r && r.s === 'ready' && due(id, r)) DQ.questTwistChoose(id, hinted(id), true);   /* handed in before answering: the better way */
-    if (t && t.kind === 'alt' && rec(id) && rec(id).s !== 'ready') return;
+    if (t && rec(id) && rec(id).s !== 'ready') return;
     const mine = !!(q && PAY[id] && r && r.s === 'ready' && !r.pick);
     if (mine) r.owed = true;   /* owed from the moment of the hand-in, so the hand-in itself pays nothing */
     const out = c0(id, ...rest), now = rec(id);
@@ -172,19 +150,18 @@ DQ.questPay = (id, opt) => { if (!DQ.questPayPending(id)) return false; const q 
 
 /* ---------- declared reward types (js/quest_tiers.js checks them) ---------- */
 for (const id of Object.keys(PAY)) D.QM[id].rtype = 'choice';
-for (const id of Object.keys(TW)) D.QM[id].twist = TW[id].kind;
+for (const id of Object.keys(TW)) D.QM[id].twist = 'alt';
 
 /* ---------- the quest's card ---------- */
 UI.DO = UI.DO || {};
 UI.DO.qtwist = (id, pick) => { if (DQ.questTwistChoose(id, pick)) { DQ.sfx && DQ.sfx('quill'); UI.render && UI.render(false); } };
 /* what an option does, read from the twist itself (owner, 11 Dec 2026: the consequence readable before committing) */
 const objText = o => o ? (o.label || `${o.n} ${o.key}`) : '';
-const twistSays = (id, p) => { const t = TW[id], q = D.QM[id], r = rec(id); if (!t) return '';
-  if (t.kind === 'who') return `Only changes what ${q.giver} says at the end`;
+const twistSays = (id, p) => { const t = TW[id], r = rec(id); if (!t) return '';
   if (p === 'a') return objText(t.a.obj);
   return `Instead: ${objText(t.b.obj)}${r && r.p && r.p[t.i] > 0 ? ' (starts this step again)' : ''}`; };
 DQ.questTwistSays = twistSays;
-const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r || t.kind === 'who') return '';
+const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r) return '';
   if (due(id, r)) { const best = DQ.questTwistBest(id);
     return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b>${UI.pickConfirm({ key: 'qtw:' + id, act: 'qtwist', a: id, def: best, confirm: 'Choose', label: t.ask, opts: ['a', 'b'].map(p => ({ id: p, label: t[p].label, sub: twistSays(id, p) })), note: 'After a minute the highlighted one is chosen.' })}</div>`; }
   const p = DQ.questTwistPick(id); return p ? `<div class="quest-twist"><span class="k">Your call</span><span>${esc(t[p].label)}</span></div>` : ''; };

@@ -1,7 +1,7 @@
 /* The Working quests' twist and their choice of two rewards (owner, 4 Dec 2026, quest rewrite stage 2;
-   js/quest_choices.js): all 28 Working quests have a twist whose second way is real (a tree, rock, fish or creature
-   that exists); an unanswered twist picks itself after 60 seconds of game time and never the way the hero cannot do;
-   answering swaps the objective and starts it from nothing; a 'who' twist changes the giver's closing words; the 20
+   js/quest_choices.js): sixteen quests have a twist whose second way is real (a tree, rock, fish or creature
+   that exists); the 26 'who' twists, never asked since 18 Dec 2026, are gone and nobody has a second ending (24 Dec 2026); an unanswered twist picks itself after 60 seconds of game time and never the way the hero cannot do;
+   answering swaps the objective and starts it from nothing; the 20
    mid-tier quests pay one of two rewards, the quest is done before the choice is made, the choice waits in the inbox
    and pays once through its atomic resolver; a quest finished before this change is not paid twice; nothing happens
    in a forecast.
@@ -16,11 +16,10 @@ const assert = require('node:assert/strict');
     for (let i = 0; i < 8 && !(await p.evaluate(() => window.DQ && DQ.started)); i++) { const g = p.locator('#cr-go'); if (await g.count() && await g.isVisible()) await g.click(); await p.waitForTimeout(300); }
     const r = await p.evaluate(() => { const S = DQ.S, D = DQ.data, out = {}; DQ.paused = true; S.tut.hidden = true; S.settings.notify = false; for (let i = 0; i < 12; i++) DQ.closeModal();
       const TW = D.QUEST_TWISTS, PAY = D.QUEST_PAY_ITEM, working = D.QUESTS.filter(q => q.tier === 'working');
-      out.twists = working.every(q => TW[q.id]) && working.length === 28; /* 21 Dec 2026: four Working quests added in Highstairs and the Hollow Crown */ /* Story quests carry a who-twist too (stage 3) */
+      out.working = working.length; out.twists = Object.keys(TW).length; out.onlyWays = Object.entries(TW).every(([id, t]) => t.kind === 'alt' && D.QM[id] && D.QM[id].tier === 'working');
       out.pays = Object.keys(PAY).length; out.payWorking = Object.keys(PAY).every(id => D.QM[id].tier === 'working' && D.QM[id].rtype === 'choice');
       const real = o => o.ev === 'chop' ? !!D.NODE['wood:' + o.key] : o.ev === 'mine' ? !!D.NODE['mine:' + o.key] : o.ev === 'catch' ? !!D.NODE['fish:' + o.key] : o.ev === 'kill' ? !!D.MON[o.key] : o.ev === 'carve' ? Object.values(D.RECIPES).some(r => r.ev === 'carve' && r.out && r.out[o.key]) : o.ev === 'deliver' ? !!D.ITEMS[o.key] : false; /* planks and real items too (21 Dec 2026: the late quests' twists) */
       out.altsReal = Object.values(TW).filter(t => t.kind === 'alt').every(t => real(t.b.obj) && t.b.obj.n > 0 && /\d/.test(t.b.obj.label) && t.b.obj.label.includes(String(t.b.obj.n)));
-      out.whoSay = Object.values(TW).filter(t => t.kind === 'who').every(t => t.a.thanks && t.b.thanks && t.a.thanks !== t.b.thanks);
       out.itemsReal = Object.values(PAY).every(([id, n]) => D.ITEMS[id] && n > 0);
       out.problems = DQ.questRewardProblems();
       /* an 'alt' twist: asked on acceptance, counts the first way meanwhile, picks itself after a minute */
@@ -37,10 +36,10 @@ const assert = require('node:assert/strict');
       S.q.sr_feathers = { s: 'active', p: [0, 0] }; out.bestLow = DQ.questTwistBest('sr_feathers');
       /* a forecast changes nothing */
       S.q.trollbane = { s: 'active', p: [0] }; DQ.forecasting = true; DQ.questTwistSettle(); const noTw = !S.q.trollbane.tw, noPick = DQ.questTwistChoose('trollbane', 'b') === false; DQ.forecasting = false; out.forecast = noTw && noPick;
-      /* a 'who' twist is never asked (owner, 18 Dec 2026): the first ending, or the one an older save picked */
-      const k = D.QM.king_of_the_wood; S.q.king_of_the_wood = { s: 'ready', p: k.obj.map(() => 0) }; DQ.questTwistSettle(); out.whoNever = !DQ.questTwistPending('king_of_the_wood') && !S.q.king_of_the_wood.tw && DQ.questTwistChoose('king_of_the_wood', 'b') === false;
-      out.thanks = DQ.questThanks(k) === [TW.king_of_the_wood.a.thanks, DQ.questClue(k)].filter(Boolean).join(' '); /* the first ending, then the main line's bell clue (13 Dec 2026) */
-      S.q.king_of_the_wood.tw = { at: 0, pick: 'b' }; out.oldPick = DQ.questThanks(k).startsWith(TW.king_of_the_wood.b.thanks); delete S.q.king_of_the_wood.tw;
+      /* a quest with no twist asks nothing, and a choice an older save made there changes nothing */
+      const k = D.QM.king_of_the_wood; S.q.king_of_the_wood = { s: 'ready', p: k.obj.map(() => 0) }; DQ.questTwistSettle(); out.noTwist = !DQ.questTwistPending('king_of_the_wood') && !S.q.king_of_the_wood.tw && DQ.questTwistChoose('king_of_the_wood', 'b') === false;
+      out.thanks = DQ.questThanks(k) === k.thanks && k.thanks.endsWith(DQ.questClue(k)) && k.thanks.length > DQ.questClue(k).length + 20; /* the giver's words, then the main line's bell clue (13 Dec 2026) */
+      S.q.king_of_the_wood.tw = { at: 0, pick: 'b' }; out.oldPick = DQ.questThanks(k) === k.thanks; delete S.q.king_of_the_wood.tw;
       /* the reward: done first, owed, in the inbox, paid once */
       const ch = DQ.questChoice(k); out.choice = ch.map(c => [c.id, !!c.coins, Object.keys(c.xp || {}).length, Object.keys(c.items)]);
       out.before = DQ.rewardText(DQ.questReward(k), k);
@@ -59,17 +58,17 @@ const assert = require('node:assert/strict');
       S.q.frostmaw_hunt = { s: 'done', p: [1], owed: true }; S.inbox.push({ id: 'qp_nothing', type: 'questpay', q: 'nothing', opts: [] });
       for (const f of DQ.saveChecks) f(S); out.mended = S.inbox.filter(e => e.type === 'questpay').map(e => e.q);
       DQ.save = save0; return out; });
-    assert.ok(r.twists, 'all 28 Working quests have a twist');
+    assert.equal(r.working, 28, '28 Working quests'); assert.equal(r.twists, 16, 'sixteen quests have a twist'); assert.ok(r.onlyWays, 'every twist is a second way to do the job, on a Working quest');
     assert.equal(r.pays, 20, 'twenty quests offer two rewards'); assert.ok(r.payWorking, 'and they are Working quests that declare a choice');
     assert.ok(r.altsReal, 'every second way is a real tree, rock, fish, creature, plank or item with its number in the label');
-    assert.ok(r.whoSay, 'every recipient has their own closing words'); assert.ok(r.itemsReal, 'every reward item exists');
+    assert.ok(r.itemsReal, 'every reward item exists');
     assert.deepEqual(r.problems, [], 'the reward check passes');
     assert.ok(r.asked, 'an alt twist is asked on acceptance'); assert.equal(r.firstWay, 'normal', 'and counts the first way meanwhile');
     assert.ok(r.stillOpen, 'still open at 59 seconds'); assert.equal(r.autoPick, 'a', 'picks itself after a minute of game time');
     assert.ok(r.chose, 'a twist can be answered'); assert.deepEqual(r.swapped, ['willow', 5, 0], 'the objective swaps and starts from nothing');
     assert.equal(r.onceOnly, false, 'and is answered once'); assert.equal(r.altCounts, 5, 'the second way counts');
     assert.equal(r.bestLow, 'a', 'with nothing in it the first way is chosen'); assert.ok(r.forecast, 'a forecast changes nothing');
-    assert.ok(r.whoNever, 'a who-twist is never asked'); assert.ok(r.thanks, 'the giver says the first ending'); assert.ok(r.oldPick, 'an older save keeps the ending it picked');
+    assert.ok(r.noTwist, 'a quest without a twist asks nothing'); assert.ok(r.thanks, 'the giver’s words, then the clue'); assert.ok(r.oldPick, 'a choice from an older save changes no words');
     assert.deepEqual(r.choice.map(c => c.slice(0, 3)), [['a', true, 0], ['b', false, 2]], 'coins with an item, or XP with a material');
     assert.match(r.before[0], /^Your choice: /, 'the card says a choice is coming');
     assert.equal(r.done, 'done', 'handing in finishes the quest at once'); assert.ok(r.owed && r.unpaid, 'the reward is owed, not yet paid');

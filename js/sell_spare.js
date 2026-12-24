@@ -16,7 +16,7 @@ const S = () => Q.S, esc = Q.esc || (s => String(s)), fmt = Q.fmt || (n => Strin
 const needed = () => {
   const need = new Set();
   for (const q of D.QUESTS) if (['active', 'ready'].includes(Q.questState(q))) for (const o of q.obj) {
-    if (o.ev === 'deliver' || o.ev === 'have') need.add(o.key);
+    if (o.ev === 'deliver' || o.ev === 'have') need.add(o.key); if (o.give) need.add(o.give.item); if (o.ev === 'host' && q.host) need.add(q.host.item);
     for (const t of Q.questObjectiveTasks?.(o) || []) if (t.kind === 'recipe') for (const k of Object.keys(D.RECIPES[t.id]?.in || {})) need.add(k);
   }
   for (const r of Object.values(D.RECIPES || {})) for (const k of Object.keys(r.in || {})) need.add(k);   /* e.g. an astral piece infused into voidsteel */

@@ -16,7 +16,7 @@ DQ.journal = (kind, text, icon) => {
   if (J.slice(-4).some(e => e.text === text)) return;
   J.push({ t: Date.now(), kind, text: String(text).slice(0, 280), icon: icon || 'star', town: S().town, away: !!(DQ.sim && DQ.sim.on) });
   if (J.length > CAP) J.splice(0, J.length - CAP);
-  if (UI.view === 'journal' && !(DQ.sim && DQ.sim.on)) UI.render(false);
+  if (UI && UI.view === 'journal' && !(DQ.sim && DQ.sim.on)) UI.render(false);
 };
 
 /* ---------- what is worth writing down ---------- */

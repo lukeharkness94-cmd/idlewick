@@ -28,13 +28,23 @@ D.SECRET_RECIPES = [
   /* taught by a town's closing quest (js/quest_story.js): learned when the quest is done, never rumoured before */
   { id:'hare_moon_cake', name:'Hare Moon cake', output:'berry_cake', qty:2, skill:'cooking', tab:'Farmhouse', lvl:20, xp:140, in:{crop_strawberry:4,egg:1,crop_wheat:2}, found:'Granny Bramble’s mother’s recipe, told once by your fire', rumour:'Granny Bramble does a cake and won’t write it down.', quest:'mb_bellhares' },
   { id:'furnace_heart', name:'Furnace-heart ember', output:'ember_core', qty:1, skill:'smithing', tab:'Other', lvl:70, xp:520, in:{ore_coal:10,bar_steel:1}, found:'Warden Ignis showed you once, at the cooling anvils', rumour:'The wardens at Smeltham can get an ember out of ordinary coal.', quest:'ef_furnace' },
+  /* taught by somebody whose job you did (js/quest_people.js): learned when the quest is done */
+  { id:'half_cloth', name:'Hettie’s half-and-half cloth', output:'cloth', qty:1, skill:'crafting', tab:'Materials', lvl:13, xp:26, in:{wool:1,flax:3}, found:'Hettie showed you with a blanket, and told you whose it was', rumour:'Hettie gets a whole cloth out of half the wool.', quest:'wb_tattercaps' },
+  { id:'thrifty_steel', name:'Grotta’s steel', output:'bar_steel', qty:1, skill:'smithing', tab:'Bars', lvl:31, xp:17, in:{ore_iron:1,ore_coal:1}, found:'Grotta’s way: bank the fire, wait, and use half the coal', rumour:'Grotta gets a steel bar out of one lump of coal.', quest:'dwarven_steel' },
+  { id:'midwinter_soup', name:'Brunn’s midwinter soup', output:'market_stew', qty:3, skill:'cooking', tab:'Farmhouse', lvl:42, xp:120, in:{lobster:1,crop_potato:2,crop_onion:1}, found:'Shouted across the hearth hall by Brunn, twice, over the singing', rumour:'Brunn can feed three people off one lobster.', quest:'frozen_catch' },
+  { id:'alders_broth', name:'Mother Alder’s broth', output:'potion_heal', qty:2, skill:'cooking', tab:'Farmhouse', lvl:63, xp:190, in:{monkfish:1,crop_goldleaf:1,crop_onion:1}, found:'Written out by Mother Alder, with “ALL OF IT” underlined at the bottom', rumour:'Mother Alder has a broth for people who’ve been out on the fen.', quest:'swamp_supper' },
+  { id:'moonmelon_tea', name:'Cold moonmelon tea', output:'lantern_tea', qty:2, skill:'cooking', tab:'Farmhouse', lvl:77, xp:210, in:{crop_moonmelon:1,honey:1}, found:'Copied off the wall of the teahouse at Highstairs', rumour:'They drink their tea cold at the Highstairs teahouse, and it’s orange.', quest:'sr_tea' },
   { id:'field_loaf',output:'bread',qty:4,skill:'cooking',tab:'Farmhouse',lvl:15,xp:65,in:{crop_wheat:2,milk:1},found:'A farmhand’s batch recipe in the wheat notes',rumour:'One bowl and four loaves, for taking out to the fields.',study:['crop','wheat',2] },
-].filter(r => D.ITEMS[r.output||r.id] && Object.keys(r.in).every(k => D.ITEMS[k]));
-for (const r of D.SECRET_RECIPES) {
-  const rec = { id: 'secret_' + r.id, skill: r.skill, tab: r.tab, name: ({shore_broth:'Fisher’s healing broth',charcoal_burn:'Charcoal burning',field_loaf:'Farmhand’s four loaves'})[r.id] || r.name || D.ITEMS[r.id].name, lvl: r.lvl, xp: r.xp, t: 3200, in: r.in, out: { [r.output||r.id]: r.qty||1 }, ev: r.skill === 'cooking' ? 'cook' : r.skill === 'smithing' ? 'smith' : 'craft', secret: r.id };
-  D.RECIPES[rec.id] = rec; (D.RLIST[r.skill] = D.RLIST[r.skill] || []).push(rec); r.rec = rec.id;
-}
-D.SECRET = Object.fromEntries(D.SECRET_RECIPES.map(r => [r.id, r]));
+];
+/* a row whose item is defined by a later file (the draughts, js/research.js) waits for DQ.lateRecipes; it used to be dropped,
+   so the fisher's broth could never be found (24 Dec 2026) */
+D.SECRET = {};
+{ let wait = D.SECRET_RECIPES; D.SECRET_RECIPES = [];
+  DQ.lateRecipes = () => { const ready = wait.filter(r => D.ITEMS[r.output||r.id] && Object.keys(r.in).every(k => D.ITEMS[k])); wait = wait.filter(r => !ready.includes(r));
+    for (const r of ready) {
+      const rec = { id: 'secret_' + r.id, skill: r.skill, tab: r.tab, name: ({shore_broth:'Fisher’s healing broth',charcoal_burn:'Charcoal burning',field_loaf:'Farmhand’s four loaves'})[r.id] || r.name || D.ITEMS[r.id].name, lvl: r.lvl, xp: r.xp, t: 3200, in: r.in, out: { [r.output||r.id]: r.qty||1 }, ev: r.skill === 'cooking' ? 'cook' : r.skill === 'smithing' ? 'smith' : 'craft', secret: r.id };
+      D.RECIPES[rec.id] = rec; (D.RLIST[r.skill] = D.RLIST[r.skill] || []).push(rec); r.rec = rec.id; D.SECRET_RECIPES.push(r); D.SECRET[r.id] = r; } }; }
+DQ.lateRecipes();
 const book = () => { const st = S(); if (!st.recipes || typeof st.recipes !== 'object') st.recipes = { known: {}, heard: {} }; st.recipes.known = st.recipes.known || {}; st.recipes.heard = st.recipes.heard || {}; return st.recipes; };
 DQ.recipeKnown = id => !!book().known[id];
 DQ.recipeHeard = id => !!book().heard[id] || DQ.recipeKnown(id);

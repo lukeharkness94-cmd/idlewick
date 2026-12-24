@@ -43,6 +43,7 @@ const tiles = q => {
   for (const [k, v] of Object.entries(r.xp || {})) if (D.SK[k]) out.push({ rw: 'xp:' + k, art: DQ.artImage ? DQ.artImage('skill', k, 64) : ico(k), n: v, unit: ' XP', label: D.SK[k].name, col: D.SK[k].col });
   if (r.coins) out.push({ rw: 'coins', art: `<span class="qr-coin">${ico('coin')}</span>`, n: r.coins, unit: '', label: 'coins', col: '#f3d58a' });
   for (const [k, v] of Object.entries(r.items || {})) if (D.ITEMS[k]) out.push({ rw: 'item:' + k, art: DQ.itemIco(D.ITEMS[k]), n: v, unit: '×', pre: true, label: D.ITEMS[k].name, col: D.ITEMS[k].col || '#c8b890' });
+  for (const l of DQ.questLeaves(q)) out.push({ cls: 'leaves', art: l.art || l.ic, n: 0, label: l.name, col: '#c8b890' });
   return out;
 };
 const html = () => {

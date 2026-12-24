@@ -1,7 +1,6 @@
 /* The bells run through the main line (owner, 13 Dec 2026: "does the main quest line follow one overall story?";
-   js/adventures.js D.QUEST_CLUES): every boss quest of the main line ends its closing words with a bell clue; after a
-   who-twist the twist's line keeps its place and the clue follows it, on the hand-in and the finished card
-   (DQ.questThanks), and the Journal keeps the whole clue; Wynn points to The Silent Bells until it begins; Hrod has
+   js/adventures.js D.QUEST_CLUES): every boss quest of the main line ends its closing words with a bell clue, on the hand-in
+   and the finished card (DQ.questThanks), and the Journal keeps the whole clue; Wynn points to The Silent Bells until it begins; Hrod has
    Ilsa's page once the chapel bell rings; Mother Silt's line has nothing left to ask; The Bells Below the Tide counts a
    Barnacle win from before it (no second fight); Hettie's lesson no longer sits in the main order between Morwenna and
    Pyrrhax; the victory notes speak in their own voice.
@@ -19,9 +18,9 @@ const assert = require('node:assert/strict');
       const ids = ['chiefs_end', 'king_of_the_wood', 'frostmaw_hunt', 'witchs_bane', 'wyrm_slayer', 'storm_breaker', 'crownfall'];
       out.clues = ids.every(id => DQ.questClue(D.QM[id]).length > 20 && D.QM[id].thanks.endsWith(DQ.questClue(D.QM[id])));
       out.chain = DQ.mainQuestChain();
-      /* a who-twist's line, then the clue */
-      const w = D.QM.witchs_bane, TW = D.QUEST_TWISTS; S.q.witchs_bane = { s: 'ready', p: [1] }; DQ.questTwistSettle(); DQ.questTwistChoose('witchs_bane', 'a');
-      out.twistThenClue = DQ.questThanks(w) === `${TW.witchs_bane.a.thanks} ${DQ.questClue(w)}` && /faceless crown/.test(DQ.questThanks(w));
+      /* what she says, then the clue */
+      const w = D.QM.witchs_bane; S.q.witchs_bane = { s: 'ready', p: [1] }; DQ.questTwistSettle();
+      out.wordsThenClue = DQ.questThanks(w) === w.thanks && w.thanks.endsWith(DQ.questClue(w)) && w.thanks.length > DQ.questClue(w).length + 20 && /faceless crown/.test(DQ.questThanks(w));
       /* the Journal keeps the whole clue */
       DQ.claimQuest('witchs_bane'); const j = (S.journal || []).map(e => e.text || e.t || e[1] || '').join('\n');
       out.journal = /Witch.s Bane/.test(j) && j.includes('I found a letter in her hut, sealed with a faceless crown. Somebody was telling her to do it.');
@@ -40,7 +39,7 @@ const assert = require('node:assert/strict');
     assert.equal(r.clues, true, 'each main boss quest ends with its bell clue');
     assert.ok(r.chain.indexOf('mq_crafting') < 0 || r.chain.indexOf('mq_crafting') > r.chain.indexOf('crownfall'), 'Hettie’s lesson is not a chapter between Morwenna and Pyrrhax');
     assert.ok(r.chain.indexOf('witchs_bane') + 1 === r.chain.indexOf('drakehide_deal'), 'Smeltham follows Mucklefen');
-    assert.equal(r.twistThenClue, true, 'the twist line keeps its place and the clue follows it');
+    assert.equal(r.wordsThenClue, true, 'the giver’s own words come first and the clue follows');
     assert.equal(r.journal, true, 'the Journal keeps the whole clue');
     assert.equal(r.pointer, true, 'Wynn points to The Silent Bells'); assert.equal(r.pointerGone, true, 'and stops once it begins');
     assert.equal(r.hrodBefore, true); assert.equal(r.hrodAfter, true, 'Hrod has Ilsa’s page once the bell rings');

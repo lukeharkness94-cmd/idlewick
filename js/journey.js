@@ -248,9 +248,9 @@ DQ.contributionText = id => DQ.projectContribution(id).map(([k, n]) => k === 'co
    the quest-complete card (not the bell), so the first half hour has visible acknowledgement. Words only. */
 Object.entries({
   first_steps: 'Oh, well done, pet. That’s wood for the winch, and supper too. You could put the money towards the well, or get yourself something for your head first, because Grubnash is still up there.',
-  goblin_menace: 'Six. Confirmed, I counted them running past. Grubnash will have heard by now. He’s in the hill fort. Listen for the breath before he shouts.',
-  hungry_cook: 'Eight, and not one of them burnt! Take that, it’s not much. And have something hot before you go up to that fort, love, you can’t fight on a biscuit.',
-  chiefs_end: 'That’s the hill fort done. The children are out on the green already, listen. The road’s open to Mossbarrow, pet, and Bramble says there’s a pig in the barley.'
+  goblin_menace: 'Six of them? That is what I counted too. Thank you. It has been quiet on the east road since you went out. Their chief is called Grubnash, and he is up at the hill fort. He always shouts before he swings, so listen for it.',
+  hungry_cook: 'Eight of them, and you haven’t burnt a single one! You should have seen my first lot. Thank you, love. Here, take this, and eat something before you go up to that fort.',
+  chiefs_end: 'You did it. I walked round the fort twice to make sure, and it is empty. The road to Mossbarrow is open again. They could do with your help over there, because something big has been trampling their crops.'
 }).forEach(([id, line]) => { if (D.QM[id]) D.QM[id].thanks = line; });
 /* A boss victory is felt in its town: a villager speaks on the victory card, townsfolk return to the scenes, and a
    later note on the door remembers it (touches.js). [speaker, on the day, a note some time later] */

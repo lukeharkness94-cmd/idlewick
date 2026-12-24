@@ -15,6 +15,10 @@ Q.usesOf = id => {
     out.push({ k: 'project', text: `${D.PROJECTS[k].name}: ${short ? `${fmt(short)} more needed` : 'Enough held'}`, go: { do: 'openproject', a: k, label: 'Open it' } }); }
   /* 2 a hand-in an active quest asks for */
   for (const q of D.QUESTS) { if (Q.questState(q) !== 'active') continue; const st = S().q[q.id], o = q.obj.find((o, j) => o.ev === 'deliver' && o.key === id && Q.objProg(q, st, j) < o.n); if (o) { out.push({ k: 'quest', text: `Hand-in for “${q.name}” (${fmt(o.n - Q.objProg(q, st, q.obj.indexOf(o)))} more)`, go: { do: 'go', a: 'quests', label: 'Quests' } }); break; } }
+  /* or somebody a quest sends you to with it, or a supper it promises (js/quest_people.js, js/quest_story.js) */
+  if (!out.some(u => u.k === 'quest')) for (const q of D.QUESTS) { if (Q.questState(q) !== 'active') continue; const st = S().q[q.id], due = (o, j) => Q.objProg(q, st, j) < o.n;
+    const o = q.obj.find((o, j) => due(o, j) && (o.give && o.give.item === id || o.ev === 'host' && q.host && q.host.item === id)); if (!o) continue;
+    out.push({ k: 'quest', text: `${o.give ? `For ${o.key}` : `Supper for ${o.key}`}, in “${q.name}” (${fmt(o.give ? o.give.n : q.host.n)} needed)`, go: { do: 'openquest', a: q.id, label: 'Quests' } }); break; }
   /* 3 a research step that spends it */
   const tech = (D.TECHS || []).find(t => t.cost && t.cost[id] && !(Q.techDone && Q.techDone(t.id)) && (!t.req || t.req.every(r => Q.techDone(r))));
   if (tech) out.push({ k: 'research', text: `Needed for ${tech.name.replace(/ (I|II|III|IV)$/, '')} research (${fmt(Math.min(held(id), tech.cost[id]))}/${fmt(tech.cost[id])})`, go: { do: 'go', a: 'research', label: 'Scholarship' } });

@@ -35,12 +35,16 @@ const RTYPE = { mq_smithing: 'gear', mq_thieving: 'gear', mq_crafting: 'gear', m
   wren_field_notes: 'plain', salt_smokers_watch: 'plain', mb_gnarlroot: 'bounty', mb_rookmother: 'bounty' };
 /* a little of what the town is known for */
 D.QUEST_TOWN_MAT = { willowbrook: ['flax', 4], mossbarrow: ['cowhide', 3], saltmere: ['raw_trout', 4], ironpeak: ['ore_coal', 5], gloomfen: ['bogscale', 2], emberfall: ['ember_core', 1], skyreach: ['drakehide', 2], hollow: ['wyrm_scale', 1] };
+/* Mucklefen's and Smeltham's jobs paid for 14% and 19% of the road to the next gate, where the last two towns' pay for about
+   40% (docs/evidence-2026-12.md); their XP is doubled (24 Dec 2026, step 8 of docs/programme-2026-12-22.md) */
+const THIN = { gloomfen: 2, emberfall: 2 };
 const tierOf = {}; for (const [t, ids] of Object.entries(TIER)) for (const id of ids) tierOf[id] = t;
 for (const q of D.QUESTS) {
   if (tierOf[q.id]) q.tier = tierOf[q.id];
   const r = q.reward || (q.reward = {});
   /* rewards on the fighting skills' present names: Attack and Strength became Melee (their XP already went there) */
   if (r.xp) for (const old of ['attack', 'strength']) if (r.xp[old]) { r.xp.melee = (r.xp.melee || 0) + r.xp[old]; delete r.xp[old]; }
+  if (THIN[q.town] && q.tier && r.xp && !/^(am_|al_|af_)/.test(q.id)) for (const k of Object.keys(r.xp)) r.xp[k] *= THIN[q.town];
   if (MATERIAL.has(q.id)) { const m = D.QUEST_TOWN_MAT[q.town]; if (m && D.ITEMS[m[0]]) { r.items = Object.assign({}, r.items); r.items[m[0]] = (r.items[m[0]] || 0) + m[1]; q.rtype = 'material'; } }
   if (!q.rtype && RTYPE[q.id]) q.rtype = RTYPE[q.id];
   /* base quests not yet re-priced say what they pay today */

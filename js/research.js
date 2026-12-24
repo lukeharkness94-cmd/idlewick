@@ -22,6 +22,7 @@ potion('potion_haste', 'Potion of Haste', '#5fd0ff', 120, { buff: 'slow', mult: 
 potion('potion_might', 'Potion of Might', '#ff8a3a', 150, { buff: 'weak', mult: 1.15, mins: 20, name: 'Might', text: 'You hit 15% harder for 20 minutes' });
 potion('potion_fortune', 'Potion of Fortune', '#5cc08a', 400, { buff: 'luck', mult: 1.5, mins: 60, name: 'Fortune', text: 'Drop chances ×1.5 for 60 minutes' });
 potion('potion_scholar', "Scholar's tonic", '#c07aff', 600, { buff: 'xp', mult: 1.1, mins: 20, name: 'Scholar', text: '+10% XP from everything for 20 minutes' });
+DQ.lateRecipes && DQ.lateRecipes(); /* the hidden recipes that make a draught (js/secret_recipes.js) */
 D.POTION_RECIPES = [
   { id: 'potion_heal', tech: 'herbalism', in: { crop_onion: 2, crop_cabbage: 1 }, coins: 30 },
   { id: 'potion_haste', tech: 'quickening', in: { crop_goldleaf: 2, feather: 6 }, coins: 150 },

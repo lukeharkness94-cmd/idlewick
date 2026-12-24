@@ -94,6 +94,8 @@ const found = (key, name, text, xp) => {
 Q.lowPlace = n => /^(The (?!Whalebone|Sleeping|King)|Nobody|A )/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : /^The /.test(n) ? 'the ' + n.slice(4) : 'the ' + n.charAt(0).toLowerCase() + n.slice(1);
 Q.placeGives = (town, kind) => kind === 'way' ? `Walks round ${townName(town)} are 25% quicker.` : kind === 'goods' ? `Walks round ${townName(town)} can bring back ${Q.lowItem(nm(second(town).id))} instead.` : `Rebuild it and it helps ${townName(town)} and ${townName(C.towns[town].next)}.`;
 Q.walkDone = id => { const r = D.RECIPES[id]; if (!r || Q.forecasting) return;
+  /* a quest that asks for a walk round a town counts a long one through it as well (js/quest_people.js) */
+  if (Q.qev) for (const t of r.walk ? [r.walk] : r.long ? C.walk[r.long].towns : []) Q.qev('walk', t, 1);
   if (r.walk) { const t = r.walk, k = Q.placeLook(t); if (!k) return; const z = at(t); z[k] = Math.min(Q.placeNeed(t, k), z[k] + 1);
     if (!Q.placeHas(t, k)) return;
     delete z.look; if (k === 'goods' && Q.rememberItem) Q.rememberItem(second(t).id);

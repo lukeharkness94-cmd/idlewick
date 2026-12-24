@@ -158,8 +158,7 @@ vary('chiefs_end', {
   blurb: () => `The raids are all coming from the old hill fort, and a goblin called Grubnash is in charge of them. If we stop him, we stop the raids. Will you go up there? You need combat level 8 to face him.${DQ.choiceOf('goblin_satchel') === 'orrin' ? ' You brought me his note, so you know what he does. He takes a deep breath, he stamps, and then he shouts. Put your guard up when he breathes in.' : ' Every few swings he shouts, and the blow after that is a hard one, so put your guard up when he breathes in. Please take more food than you think you need.'}`
 });
 /* The bells' thread through the main quests (owner, 13 Dec 2026: the main line follows one story). Each boss quest's
-   closing words end with its bell clue (D.QUEST_CLUES); a who-twist's line keeps its place and the clue follows it
-   (js/quest_choices.js), and the Journal keeps the whole clue (js/journal.js). */
+   closing words end with its bell clue (D.QUEST_CLUES), and the Journal keeps the whole clue (js/journal.js). */
 const begun = id => DQ.questState && D.QM[id] && S() && S().q && ['active', 'ready', 'done'].includes(DQ.questState(D.QM[id]));
 const rung = () => !!S() && !!S().q && qdone('bl_ring');
 D.QUEST_CLUES = {
@@ -174,16 +173,16 @@ D.QUEST_CLUES = {
 DQ.questClue = q => { const f = q && D.QUEST_CLUES[q.id]; try { return f ? f() : ''; } catch (e) { return ''; } };
 const lateThanks = {
   chiefs_end: (d => () => d.get ? d.get() : d.value)(Object.getOwnPropertyDescriptor(D.QM.chiefs_end, 'thanks') || { value: '' }),
-  king_of_the_wood: () => 'You did it. I didn’t think I’d ever see those tusks this close. I, um. Sorry. Give me a minute. Thank you.',
-  frostmaw_hunt: () => 'The pass is open, and the first carts went through this morning. Thank you.',
-  witchs_bane: () => 'The graves are staying shut, love. Thank you. I’ve been round them twice to check, and then I sat down for a bit.',
-  wyrm_slayer: () => `The wardens are coming home. I’ve got people up on roofs and nobody watching the sky for them.${DQ.choiceOf('ashen_anvil') === 'quench' ? ' That old anvil rang when he fell. Dob was having his lunch at the time, he’s got witnesses.' : DQ.choiceOf('ashen_anvil') === 'citadel' ? ' Dob’s apprentices are sewing his scales on to a banner. Your name’s on it, spelt right, I checked.' : ''}`,
-  storm_breaker: () => 'The bridges are all holding. Thank you. Three of the brothers walked across this morning, just so they could walk back again.',
-  crownfall: () => 'The King’s gone, and there’s light in the throne room. I’d forgotten it had windows. Thank you.'
+  king_of_the_wood: () => 'You did it. I went up and sat with him for a bit, afterwards. I’ve, um, I’ve put the tusks up over my door. Thank you. I don’t think I could have done it.',
+  frostmaw_hunt: () => 'The pass is open, and the first carts went through this morning. Thank you. The men drew lots for the pelt and I won it, so I have given it to the hearth hall for everybody.',
+  witchs_bane: () => 'Thank you, love. I went and sat in her kitchen for a while afterwards. The cake was still there, and she’d had a slice of it. I’ve brought her lantern home with me.',
+  wyrm_slayer: () => `He’s dead. I went up and looked, and then I sent somebody else up to make sure. Thank you. I’ve nailed one of his scales over the watch post door. It’s still warm, so the night watch have been drying their socks on it.${DQ.choiceOf('ashen_anvil') === 'quench' ? ' That old anvil rang when he fell. Dob was having his lunch at the time, he’s got witnesses.' : DQ.choiceOf('ashen_anvil') === 'citadel' ? ' Dob’s apprentices are sewing his scales on to a banner. Your name’s on it, spelt right, I checked.' : ''}`,
+  storm_breaker: () => 'He’s gone, isn’t he? I heard the wind stop. Thank you. We’ve hung his last feather under the bell, and the bridges are all holding. Three of the brothers walked across this morning, just so they could walk back again.',
+  crownfall: () => 'It’s over. I’ve buried his crown in the garden, and I said a few words. Thank you. I’ve been waiting here for a very long time.'
 };
 for (const [id, f] of Object.entries(lateThanks)) vary(id, { thanks: () => [f(), DQ.questClue(D.QM[id])].filter(Boolean).join(' ') });
 /* Hrod got Ilsa's page (bl_ring) */
-{ const t0 = D.QM.trollbane && D.QM.trollbane.blurb; if (t0) vary('trollbane', { blurb: () => `${rung() && DQ.choiceOf('bl_ledger') !== 'silt' ? 'Ilsa has sent me the page from the ledger, so I know about the man who buys the bells. We will talk about that once the road is open. ' : ''}${t0}` }); }
+{ const t0 = D.QM.trollbane && D.QM.trollbane.blurb; DQ.hrodPage = () => rung() && DQ.choiceOf('bl_ledger') !== 'silt' ? 'Ilsa has sent me the page from the ledger, so I know about the man who buys the bells. We will talk about that once the road is open. ' : ''; if (t0) vary('trollbane', { blurb: () => DQ.hrodPage() + t0 }); }
 /* the anvil remembers: Dob pays the citadel path, the quenched anvil forges cores */
 vary('wyrm_slayer', { reward: (() => { const base = D.QM.wyrm_slayer && JSON.parse(JSON.stringify(D.QM.wyrm_slayer.reward || {})); return () => { const r = JSON.parse(JSON.stringify(base || {})); if (DQ.choiceOf('ashen_anvil') === 'quench') r.items = Object.assign({}, r.items, { ember_core: 3 }); else if (DQ.choiceOf('ashen_anvil') === 'citadel') r.coins = (r.coins || 0) + 15000; return r; }; })() });
 /* claiming a quest that asks for a decision */

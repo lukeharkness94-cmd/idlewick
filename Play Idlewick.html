@@ -6709,6 +6709,10 @@ html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-
 .quest-keep b{font-weight:var(--fw-regular)}
 .host-scene{display:flex;gap:16px;align-items:flex-start}.host-scene .journal-reading{flex:1;min-width:0}
 .host-scene p{font-size:var(--fs-read);margin:0 0 10px}
+.quest-journal .obj .obj-talk{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:6px}
+.obj-talk .folk-face{border-radius:var(--r-info)}
+.obj-talk .obj-give{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-label);color:var(--ink)}
+.obj-talk .obj-give .mono.enough{color:var(--good)}.obj-talk .obj-give .mono.short{color:var(--bad)}
 .now-plan .hq.hb{color:#1f5c3a;border-color:#2f7a50;background:rgba(47,122,80,.14)}
 .hq.hb.rest{color:#ffb4a8;border-color:#e2574c;background:rgba(226,87,76,.14)}
 .now-plan .hq.hb.rest{color:#8a2318;border-color:#a8382c;background:rgba(168,56,44,.12)}
@@ -8711,6 +8715,9 @@ DQ.keptArt = () => '';
 DQ.keptOffers = () => [];
 DQ.keptTownOf = () => null;
 DQ.gatherBonus = () => {};
+DQ.questLeaves = () => [];
+DQ.questStamp = () => ({});
+DQ.talkedTo = () => false;
 DQ.supplyAnywhere = () => false;
 DQ.dropPull = () => 1;
 DQ.extraXp = () => 1;
@@ -9577,7 +9584,7 @@ D.QUESTS.push(
     'Listen to that. Isn’t it better? The novices have rung them seven times since breakfast, and I haven’t had the heart to stop them. Thank you. How long did it take you to carry all that down?'),
   TQ('sr_golems', 'skyreach', 'Golems of the Stair', 'Abbot Tull', 90, 'sr_astral', 'Do you mind heights? The golems on our stairs used to let us go by, and now they don’t seem to know us. There are argali further up as well, and they push. Could you clear the way for us, twenty golems and twelve argali? I used to go up there to eat my lunch.',
     [k('golem', 20, 'Still 20 golems'), k('argali', 12, 'Hunt 12 argali on the terraces')], { xp: { defence: 240000, melee: 200000 }, coins: 40000 },
-    'The stair is clear to Zephyrion’s eyrie, and one brother has already stopped halfway up for the view.'),
+    'Have you seen them, all stacked up? They look like loaves. The stairs are clear right up to the eyrie, and I had my lunch up there today for the first time in years. Thank you. Were there always that many swifts?'),
   TQ('sr_thunder', 'skyreach', 'Thunder in the Loom', 'Brother Aldous', 92, 'sr_feathers', 'Can you hear that rumbling? It’s the thunderlooms. They wind up storms round the peaks, and then the wyverns come in behind them and go for the bridges. I was halfway across one yesterday when it started, and I had to come back on my hands and knees. Could you deal with fifteen of each?',
     [k('thunderloom', 15, 'Unpick 15 thunderlooms'), k('wyvern', 15, 'Bring down 15 wyverns')], { xp: { melee: 280000, hitpoints: 140000 }, coins: 46000 },
     'I’ve been across all four bridges this morning and I only screamed on one, and that was a pigeon. Thank you. It’s egg and cress today, if you’d like some before you go. The way to Zephyrion’s clear.'),
@@ -10606,13 +10613,20 @@ D.SECRET_RECIPES = [
   { id:'mabels_stew', name:'Mabel’s fish stew', output:'market_stew', qty:1, skill:'cooking', tab:'Farmhouse', lvl:1, xp:20, in:{shrimp:3}, found:'Written on the back of your first order, in Mabel’s hand', rumour:'Mabel has a stew she only teaches to people who’ve cooked for her.', quest:'first_steps' },
   { id:'hare_moon_cake', name:'Hare Moon cake', output:'berry_cake', qty:2, skill:'cooking', tab:'Farmhouse', lvl:20, xp:140, in:{crop_strawberry:4,egg:1,crop_wheat:2}, found:'Granny Bramble’s mother’s recipe, told once by your fire', rumour:'Granny Bramble does a cake and won’t write it down.', quest:'mb_bellhares' },
   { id:'furnace_heart', name:'Furnace-heart ember', output:'ember_core', qty:1, skill:'smithing', tab:'Other', lvl:70, xp:520, in:{ore_coal:10,bar_steel:1}, found:'Warden Ignis showed you once, at the cooling anvils', rumour:'The wardens at Smeltham can get an ember out of ordinary coal.', quest:'ef_furnace' },
+  { id:'half_cloth', name:'Hettie’s half-and-half cloth', output:'cloth', qty:1, skill:'crafting', tab:'Materials', lvl:13, xp:26, in:{wool:1,flax:3}, found:'Hettie showed you with a blanket, and told you whose it was', rumour:'Hettie gets a whole cloth out of half the wool.', quest:'wb_tattercaps' },
+  { id:'thrifty_steel', name:'Grotta’s steel', output:'bar_steel', qty:1, skill:'smithing', tab:'Bars', lvl:31, xp:17, in:{ore_iron:1,ore_coal:1}, found:'Grotta’s way: bank the fire, wait, and use half the coal', rumour:'Grotta gets a steel bar out of one lump of coal.', quest:'dwarven_steel' },
+  { id:'midwinter_soup', name:'Brunn’s midwinter soup', output:'market_stew', qty:3, skill:'cooking', tab:'Farmhouse', lvl:42, xp:120, in:{lobster:1,crop_potato:2,crop_onion:1}, found:'Shouted across the hearth hall by Brunn, twice, over the singing', rumour:'Brunn can feed three people off one lobster.', quest:'frozen_catch' },
+  { id:'alders_broth', name:'Mother Alder’s broth', output:'potion_heal', qty:2, skill:'cooking', tab:'Farmhouse', lvl:63, xp:190, in:{monkfish:1,crop_goldleaf:1,crop_onion:1}, found:'Written out by Mother Alder, with “ALL OF IT” underlined at the bottom', rumour:'Mother Alder has a broth for people who’ve been out on the fen.', quest:'swamp_supper' },
+  { id:'moonmelon_tea', name:'Cold moonmelon tea', output:'lantern_tea', qty:2, skill:'cooking', tab:'Farmhouse', lvl:77, xp:210, in:{crop_moonmelon:1,honey:1}, found:'Copied off the wall of the teahouse at Highstairs', rumour:'They drink their tea cold at the Highstairs teahouse, and it’s orange.', quest:'sr_tea' },
   { id:'field_loaf',output:'bread',qty:4,skill:'cooking',tab:'Farmhouse',lvl:15,xp:65,in:{crop_wheat:2,milk:1},found:'A farmhand’s batch recipe in the wheat notes',rumour:'One bowl and four loaves, for taking out to the fields.',study:['crop','wheat',2] },
-].filter(r => D.ITEMS[r.output||r.id] && Object.keys(r.in).every(k => D.ITEMS[k]));
-for (const r of D.SECRET_RECIPES) {
-  const rec = { id: 'secret_' + r.id, skill: r.skill, tab: r.tab, name: ({shore_broth:'Fisher’s healing broth',charcoal_burn:'Charcoal burning',field_loaf:'Farmhand’s four loaves'})[r.id] || r.name || D.ITEMS[r.id].name, lvl: r.lvl, xp: r.xp, t: 3200, in: r.in, out: { [r.output||r.id]: r.qty||1 }, ev: r.skill === 'cooking' ? 'cook' : r.skill === 'smithing' ? 'smith' : 'craft', secret: r.id };
-  D.RECIPES[rec.id] = rec; (D.RLIST[r.skill] = D.RLIST[r.skill] || []).push(rec); r.rec = rec.id;
-}
-D.SECRET = Object.fromEntries(D.SECRET_RECIPES.map(r => [r.id, r]));
+];
+D.SECRET = {};
+{ let wait = D.SECRET_RECIPES; D.SECRET_RECIPES = [];
+  DQ.lateRecipes = () => { const ready = wait.filter(r => D.ITEMS[r.output||r.id] && Object.keys(r.in).every(k => D.ITEMS[k])); wait = wait.filter(r => !ready.includes(r));
+    for (const r of ready) {
+      const rec = { id: 'secret_' + r.id, skill: r.skill, tab: r.tab, name: ({shore_broth:'Fisher’s healing broth',charcoal_burn:'Charcoal burning',field_loaf:'Farmhand’s four loaves'})[r.id] || r.name || D.ITEMS[r.id].name, lvl: r.lvl, xp: r.xp, t: 3200, in: r.in, out: { [r.output||r.id]: r.qty||1 }, ev: r.skill === 'cooking' ? 'cook' : r.skill === 'smithing' ? 'smith' : 'craft', secret: r.id };
+      D.RECIPES[rec.id] = rec; (D.RLIST[r.skill] = D.RLIST[r.skill] || []).push(rec); r.rec = rec.id; D.SECRET_RECIPES.push(r); D.SECRET[r.id] = r; } }; }
+DQ.lateRecipes();
 const book = () => { const st = S(); if (!st.recipes || typeof st.recipes !== 'object') st.recipes = { known: {}, heard: {} }; st.recipes.known = st.recipes.known || {}; st.recipes.heard = st.recipes.heard || {}; return st.recipes; };
 DQ.recipeKnown = id => !!book().known[id];
 DQ.recipeHeard = id => !!book().heard[id] || DQ.recipeKnown(id);
@@ -23625,7 +23639,7 @@ function announceQuests() {
 }
 DQ.startQuest = id => {
   const q = D.QM[id]; if (DQ.questState(q) !== 'new') return;
-  S().q[id] = { s: 'active', p: q.obj.map(() => 0) }; DQ.sfx('quill');
+  S().q[id] = { s: 'active', p: q.obj.map(() => 0), ...DQ.questStamp(id) }; DQ.sfx('quill');
   const P = S().pins = S().pins || []; if (!P.includes(id)) { P.unshift(id); if (P.length > 3) P.pop(); } DQ.log(`Quest started: ${q.name}.`, 'quest');
   checkQuests(); DQ.emit('quests');
 };
@@ -26269,13 +26283,13 @@ UI.V.quests = () => {
     const scene=Object.values(D.STORY_SCENES||{}).find(v=>v.quest===q.id),frame=scene?.frames().find(f=>f.speaker===q.giver);
     const spoken=DQ.questVoice?DQ.questVoice(q):q.say||q.intro||(frame&&(typeof frame.text==='function'?frame.text():frame.text));
     const story=s==='done'?(DQ.questThanks?DQ.questThanks(q):q.thanks||q.blurb):q.blurb;
-    const objs=q.obj.map((o,j)=>{const pr=progress.values[j],ok=pr>=o.n;return `<div class="obj ${ok?'ok':''}"><span>${ok?ico('check'):''}${esc(o.label)}${o.ev==='guide'&&!ok&&D.MON[o.key]?` <button class="btn sm obj-go route-icon" data-do="guide" data-a="${o.key}" aria-label="Open field guide" data-tip="text:Open field guide"><span aria-hidden="true">${ico('book')}</span></button>`:''}</span><span class="mono" ${p&&s!=='done'?`data-b="qtxt:${q.id}:${j}"`:''}>${fmt(pr)} / ${fmt(o.n)}</span></div>`;}).join('');
+    const objs=q.obj.map((o,j)=>{const pr=progress.values[j],ok=pr>=o.n;return `<div class="obj ${ok?'ok':''}"><span>${ok?ico('check'):''}${esc(o.label)}${o.ev==='guide'&&!ok&&D.MON[o.key]?` <button class="btn sm obj-go route-icon" data-do="guide" data-a="${o.key}" aria-label="Open field guide" data-tip="text:Open field guide"><span aria-hidden="true">${ico('book')}</span></button>`:''}</span><span class="mono" ${p&&s!=='done'?`data-b="qtxt:${q.id}:${j}"`:''}>${fmt(pr)} / ${fmt(o.n)}</span>${UI.objectiveExtra?UI.objectiveExtra(q,o,j):''}</div>`;}).join('');
     const blockers=s==='locked'?`<div class="reqs" role="note"><span class="k">Before this story begins</span>${DQ.questBlockers(q).map(b=>`<p>${esc(b)}</p>`).join('')}</div>`:'';
     const action=s==='new'?`<button class="btn primary" data-do="qstart" data-a="${q.id}">${DQ.acceptLabel(q.id)}</button>`:s==='ready'&&!(q.choices&&!q.main)?`<button class="btn primary" data-do="qclaim" data-a="${q.id}">Claim reward</button>`:s==='active'&&q.obj[progress.index].ev==='openingwork'?`<button class="btn primary quest-go-words" data-do="questcontinue" data-a="${q.id}" data-tip="text:Continue objective: ${esc(q.obj[progress.index].label)}">${UI.activityIcon(DQ.have('log_normal')>=5?'carpentry':'woodcutting')}<span>${esc((DQ.openingStoolStep&&DQ.openingStoolStep()||{}).title||'Make Peg’s stool')}</span></button>`:s==='active'?`<button class="btn primary route-icon" data-do="questcontinue" data-a="${q.id}" aria-label="Continue objective: ${esc(q.obj[progress.index].label)}" data-tip="text:Continue objective: ${esc(q.obj[progress.index].label)}">${UI.objectiveIcon(q,q.obj[progress.index])}</button>`:'';
     const active = s==='active', top = active||(s==='ready'&&!(q.choices&&!q.main));
     const next = active ? `<div class="quest-next"><span class="k">Next objective</span><b data-b="qsummary:${q.id}">${esc(UI.questSummary(q))}</b></div>` : '';
     const actions = `<div class="quest-actions${top?' quest-active-actions':''}">${next}${action}</div>`;
-    return `<section class="panel quest quest-journal ${s} ${q.main?'main':''}" id="q-${q.id}">${q.adventure&&D.ADVENTURES?.[q.adventure]||q.stage?`<div class="journal-kicker"><span class="k">${[q.adventure&&D.ADVENTURES?.[q.adventure]?esc(D.ADVENTURES[q.adventure].name):'',q.stage?`Chapter ${q.stage}`:''].filter(Boolean).join(', ')}</span></div>`:''}<h2>${esc(q.name)}</h2>${top?actions:''}<div class="journal-giver"><button class="quest-face" data-do="folkfrom" data-a="${esc(q.giver)}" aria-label="About ${esc(q.giver)}">${DQ.folkPortrait?.(q.giver,64)||ico('quest')}</button><div><b>${esc(q.giver)}</b><small>${esc(t.name)}</small></div></div><div class="journal-reading"><div class="quest-story" id="quest-story-${q.id}">${spoken&&s!=='done'?`<blockquote class="quest-voice">“${esc(spoken.replace(/^[“”"]|[“”"]$/g,''))}”</blockquote>`:''}${s==='done'||!spoken||!spoken.endsWith(story)?`<p class="blurb">${esc(story)}</p>`:''}</div>${s==='done'&&DQ.questImpact?.(q.id)?`<p class="quest-impact">${esc(DQ.questImpact(q.id))}</p>`:''}${blockers}${s!=='done'&&DQ.questRecParts?.(q).some(r=>!r.ok)?`<div class="quest-rec"><span class="k">Recommended</span>${recChips(q)}</div>`:''}${s==='locked'?'':`<div class="quest-objs">${objs}</div>`}<div class="rewards"><span class="k">${esc(DQ.folkShort(q.giver))} ${s==='done'?'gave you':'will give you'}</span><div class="rws">${sk?`<span class="rw unlockrw">${ico(q.unlocks)}Learn ${esc(sk.name)}</span>`:''}${UI.rewards(DQ.questReward(q))}</div></div></div>${top?'':actions}</section>`;
+    return `<section class="panel quest quest-journal ${s} ${q.main?'main':''}" id="q-${q.id}">${q.adventure&&D.ADVENTURES?.[q.adventure]||q.stage?`<div class="journal-kicker"><span class="k">${[q.adventure&&D.ADVENTURES?.[q.adventure]?esc(D.ADVENTURES[q.adventure].name):'',q.stage?`Chapter ${q.stage}`:''].filter(Boolean).join(', ')}</span></div>`:''}<h2>${esc(q.name)}</h2>${top?actions:''}<div class="journal-giver"><button class="quest-face" data-do="folkfrom" data-a="${esc(q.giver)}" aria-label="About ${esc(q.giver)}">${DQ.folkPortrait?.(q.giver,64)||ico('quest')}</button><div><b>${esc(q.giver)}</b><small>${esc(t.name)}</small></div></div><div class="journal-reading"><div class="quest-story" id="quest-story-${q.id}">${spoken&&s!=='done'?`<blockquote class="quest-voice">“${esc(spoken.replace(/^[“”"]|[“”"]$/g,''))}”</blockquote>`:''}${s==='done'||!spoken||!spoken.endsWith(story)?`<p class="blurb">${esc(story)}</p>`:''}</div>${s==='done'&&DQ.questImpact?.(q.id)?`<p class="quest-impact">${esc(DQ.questImpact(q.id))}</p>`:''}${blockers}${s!=='done'&&DQ.questRecParts?.(q).some(r=>!r.ok)?`<div class="quest-rec"><span class="k">Recommended</span>${recChips(q)}</div>`:''}${s==='locked'?'':`<div class="quest-objs">${objs}</div>`}<div class="rewards"><span class="k">${esc(DQ.folkShort(q.giver))} ${s==='done'?'gave you':'will give you'}</span><div class="rws">${sk?`<span class="rw unlockrw">${ico(q.unlocks)}Learn ${esc(sk.name)}</span>`:''}${UI.rewards(DQ.questReward(q))}${DQ.questLeaves(q).map(l=>`<span class="rw" data-tip="text:${esc(l.text)}">${l.ic}${esc(l.name)}</span>`).join('')}</div></div></div>${top?'':actions}</section>`;
   }).join(''):'';
   const rows=list.filter(q=>groups[tab](q));
   const sections=[['Main story',rows.filter(q=>q.main)],['Side stories',rows.filter(q=>!q.main)]].filter(([,qs])=>qs.length).map(([label,qs])=>`<h3 class="journal-section">${label} <small>${qs.length}</small></h3>${qs.map(rowOf).join('')}`).join('');
@@ -29773,6 +29787,7 @@ potion('potion_haste', 'Potion of Haste', '#5fd0ff', 120, { buff: 'slow', mult: 
 potion('potion_might', 'Potion of Might', '#ff8a3a', 150, { buff: 'weak', mult: 1.15, mins: 20, name: 'Might', text: 'You hit 15% harder for 20 minutes' });
 potion('potion_fortune', 'Potion of Fortune', '#5cc08a', 400, { buff: 'luck', mult: 1.5, mins: 60, name: 'Fortune', text: 'Drop chances ×1.5 for 60 minutes' });
 potion('potion_scholar', "Scholar's tonic", '#c07aff', 600, { buff: 'xp', mult: 1.1, mins: 20, name: 'Scholar', text: '+10% XP from everything for 20 minutes' });
+DQ.lateRecipes && DQ.lateRecipes();
 D.POTION_RECIPES = [
   { id: 'potion_heal', tech: 'herbalism', in: { crop_onion: 2, crop_cabbage: 1 }, coins: 30 },
   { id: 'potion_haste', tech: 'quickening', in: { crop_goldleaf: 2, feather: 6 }, coins: 150 },
@@ -30616,9 +30631,9 @@ const siteMarkArt = (id, ps, ic) => { const itemArt = k => D.ITEMS[k] && DQ.pixe
 DQ.contributionText = id => DQ.projectContribution(id).map(([k, n]) => k === 'coins' ? `${fmt(n)} coins` : `${fmt(n)} ${D.ITEMS[k].name.toLowerCase()}`).join(', ');
 Object.entries({
   first_steps: 'Oh, well done, pet. That’s wood for the winch, and supper too. You could put the money towards the well, or get yourself something for your head first, because Grubnash is still up there.',
-  goblin_menace: 'Six. Confirmed, I counted them running past. Grubnash will have heard by now. He’s in the hill fort. Listen for the breath before he shouts.',
-  hungry_cook: 'Eight, and not one of them burnt! Take that, it’s not much. And have something hot before you go up to that fort, love, you can’t fight on a biscuit.',
-  chiefs_end: 'That’s the hill fort done. The children are out on the green already, listen. The road’s open to Mossbarrow, pet, and Bramble says there’s a pig in the barley.'
+  goblin_menace: 'Six of them? That is what I counted too. Thank you. It has been quiet on the east road since you went out. Their chief is called Grubnash, and he is up at the hill fort. He always shouts before he swings, so listen for it.',
+  hungry_cook: 'Eight of them, and you haven’t burnt a single one! You should have seen my first lot. Thank you, love. Here, take this, and eat something before you go up to that fort.',
+  chiefs_end: 'You did it. I walked round the fort twice to make sure, and it is empty. The road to Mossbarrow is open again. They could do with your help over there, because something big has been trampling their crops.'
 }).forEach(([id, line]) => { if (D.QM[id]) D.QM[id].thanks = line; });
 D.BOSS_VOICES = {
   grubnash: ['Elder Peg', 'Listen to that, pet. That’s nobody shouting. I’d forgotten we had sheep.', 'Orrin’s hung the war-horn over the inn door with a card under it. The card says do not blow. It’s been blown nine times.'],
@@ -31406,15 +31421,15 @@ D.QUEST_CLUES = {
 DQ.questClue = q => { const f = q && D.QUEST_CLUES[q.id]; try { return f ? f() : ''; } catch (e) { return ''; } };
 const lateThanks = {
   chiefs_end: (d => () => d.get ? d.get() : d.value)(Object.getOwnPropertyDescriptor(D.QM.chiefs_end, 'thanks') || { value: '' }),
-  king_of_the_wood: () => 'You did it. I didn’t think I’d ever see those tusks this close. I, um. Sorry. Give me a minute. Thank you.',
-  frostmaw_hunt: () => 'The pass is open, and the first carts went through this morning. Thank you.',
-  witchs_bane: () => 'The graves are staying shut, love. Thank you. I’ve been round them twice to check, and then I sat down for a bit.',
-  wyrm_slayer: () => `The wardens are coming home. I’ve got people up on roofs and nobody watching the sky for them.${DQ.choiceOf('ashen_anvil') === 'quench' ? ' That old anvil rang when he fell. Dob was having his lunch at the time, he’s got witnesses.' : DQ.choiceOf('ashen_anvil') === 'citadel' ? ' Dob’s apprentices are sewing his scales on to a banner. Your name’s on it, spelt right, I checked.' : ''}`,
-  storm_breaker: () => 'The bridges are all holding. Thank you. Three of the brothers walked across this morning, just so they could walk back again.',
-  crownfall: () => 'The King’s gone, and there’s light in the throne room. I’d forgotten it had windows. Thank you.'
+  king_of_the_wood: () => 'You did it. I went up and sat with him for a bit, afterwards. I’ve, um, I’ve put the tusks up over my door. Thank you. I don’t think I could have done it.',
+  frostmaw_hunt: () => 'The pass is open, and the first carts went through this morning. Thank you. The men drew lots for the pelt and I won it, so I have given it to the hearth hall for everybody.',
+  witchs_bane: () => 'Thank you, love. I went and sat in her kitchen for a while afterwards. The cake was still there, and she’d had a slice of it. I’ve brought her lantern home with me.',
+  wyrm_slayer: () => `He’s dead. I went up and looked, and then I sent somebody else up to make sure. Thank you. I’ve nailed one of his scales over the watch post door. It’s still warm, so the night watch have been drying their socks on it.${DQ.choiceOf('ashen_anvil') === 'quench' ? ' That old anvil rang when he fell. Dob was having his lunch at the time, he’s got witnesses.' : DQ.choiceOf('ashen_anvil') === 'citadel' ? ' Dob’s apprentices are sewing his scales on to a banner. Your name’s on it, spelt right, I checked.' : ''}`,
+  storm_breaker: () => 'He’s gone, isn’t he? I heard the wind stop. Thank you. We’ve hung his last feather under the bell, and the bridges are all holding. Three of the brothers walked across this morning, just so they could walk back again.',
+  crownfall: () => 'It’s over. I’ve buried his crown in the garden, and I said a few words. Thank you. I’ve been waiting here for a very long time.'
 };
 for (const [id, f] of Object.entries(lateThanks)) vary(id, { thanks: () => [f(), DQ.questClue(D.QM[id])].filter(Boolean).join(' ') });
-{ const t0 = D.QM.trollbane && D.QM.trollbane.blurb; if (t0) vary('trollbane', { blurb: () => `${rung() && DQ.choiceOf('bl_ledger') !== 'silt' ? 'Ilsa has sent me the page from the ledger, so I know about the man who buys the bells. We will talk about that once the road is open. ' : ''}${t0}` }); }
+{ const t0 = D.QM.trollbane && D.QM.trollbane.blurb; DQ.hrodPage = () => rung() && DQ.choiceOf('bl_ledger') !== 'silt' ? 'Ilsa has sent me the page from the ledger, so I know about the man who buys the bells. We will talk about that once the road is open. ' : ''; if (t0) vary('trollbane', { blurb: () => DQ.hrodPage() + t0 }); }
 vary('wyrm_slayer', { reward: (() => { const base = D.QM.wyrm_slayer && JSON.parse(JSON.stringify(D.QM.wyrm_slayer.reward || {})); return () => { const r = JSON.parse(JSON.stringify(base || {})); if (DQ.choiceOf('ashen_anvil') === 'quench') r.items = Object.assign({}, r.items, { ember_core: 3 }); else if (DQ.choiceOf('ashen_anvil') === 'citadel') r.coins = (r.coins || 0) + 15000; return r; }; })() });
 const claimDecide0 = DQ.claimQuest;
 DQ.claimQuest = (id, choice) => {
@@ -32146,7 +32161,7 @@ DQ.journal = (kind, text, icon) => {
   if (J.slice(-4).some(e => e.text === text)) return;
   J.push({ t: Date.now(), kind, text: String(text).slice(0, 280), icon: icon || 'star', town: S().town, away: !!(DQ.sim && DQ.sim.on) });
   if (J.length > CAP) J.splice(0, J.length - CAP);
-  if (UI.view === 'journal' && !(DQ.sim && DQ.sim.on)) UI.render(false);
+  if (UI && UI.view === 'journal' && !(DQ.sim && DQ.sim.on)) UI.render(false);
 };
 
 const notify0 = DQ.notify;
@@ -58217,7 +58232,7 @@ DQ.faces = { has: id => !!FACES[id], ids: () => Object.keys(FACES), grid, small 
   DQ.folkPortrait = (giver, size = 64, cls = '') => { const f = DQ.folkOf(giver), k = DQ.folkK(size); return f ? `<img class="px folk-face ${cls}" data-folk="${f.id}"${k > 1 ? ` data-fk="${k}"` : ''} src="${DQ.folkUrl(f, k)}" width="${size}" height="${size}" alt="${esc(f.n)}">` : ''; };
 
   const qs = f => D.QUESTS.filter(q => q.giver === f.n);
-  const met = f => f.drifter ? !!(DQ.rookMet && DQ.rookMet()) : qs(f).some(q => ['active', 'ready', 'done'].includes(DQ.questState(q)));
+  const met = f => f.drifter ? !!(DQ.rookMet && DQ.rookMet()) : qs(f).some(q => ['active', 'ready', 'done'].includes(DQ.questState(q))) || DQ.talkedTo(f.n);
   const known = f => f.notes.filter(([k]) => k === 'meet' ? met(f) : k.startsWith('rook:') ? (DQ.rookBeat ? DQ.rookBeat() : 0) >= +k.slice(5) : DQ.questState(D.QM[k] || {}) === 'done');
   DQ.folkMet = () => F.filter(met);
   DQ.folkQuestStates = id => { const f = F.find(x => x.id === id); return f ? qs(f).map(q => DQ.questState(q)) : []; };
@@ -58284,6 +58299,7 @@ const tiles = q => {
   for (const [k, v] of Object.entries(r.xp || {})) if (D.SK[k]) out.push({ rw: 'xp:' + k, art: DQ.artImage ? DQ.artImage('skill', k, 64) : ico(k), n: v, unit: ' XP', label: D.SK[k].name, col: D.SK[k].col });
   if (r.coins) out.push({ rw: 'coins', art: `<span class="qr-coin">${ico('coin')}</span>`, n: r.coins, unit: '', label: 'coins', col: '#f3d58a' });
   for (const [k, v] of Object.entries(r.items || {})) if (D.ITEMS[k]) out.push({ rw: 'item:' + k, art: DQ.itemIco(D.ITEMS[k]), n: v, unit: '×', pre: true, label: D.ITEMS[k].name, col: D.ITEMS[k].col || '#c8b890' });
+  for (const l of DQ.questLeaves(q)) out.push({ cls: 'leaves', art: l.art || l.ic, n: 0, label: l.name, col: '#c8b890' });
   return out;
 };
 const html = () => {
@@ -59108,6 +59124,9 @@ Q.usesOf = id => {
   for (const k of projects.slice(0, 1)) { const short = Object.fromEntries(Q.projectShortfall(k))[id] || 0;
     out.push({ k: 'project', text: `${D.PROJECTS[k].name}: ${short ? `${fmt(short)} more needed` : 'Enough held'}`, go: { do: 'openproject', a: k, label: 'Open it' } }); }
   for (const q of D.QUESTS) { if (Q.questState(q) !== 'active') continue; const st = S().q[q.id], o = q.obj.find((o, j) => o.ev === 'deliver' && o.key === id && Q.objProg(q, st, j) < o.n); if (o) { out.push({ k: 'quest', text: `Hand-in for “${q.name}” (${fmt(o.n - Q.objProg(q, st, q.obj.indexOf(o)))} more)`, go: { do: 'go', a: 'quests', label: 'Quests' } }); break; } }
+  if (!out.some(u => u.k === 'quest')) for (const q of D.QUESTS) { if (Q.questState(q) !== 'active') continue; const st = S().q[q.id], due = (o, j) => Q.objProg(q, st, j) < o.n;
+    const o = q.obj.find((o, j) => due(o, j) && (o.give && o.give.item === id || o.ev === 'host' && q.host && q.host.item === id)); if (!o) continue;
+    out.push({ k: 'quest', text: `${o.give ? `For ${o.key}` : `Supper for ${o.key}`}, in “${q.name}” (${fmt(o.give ? o.give.n : q.host.n)} needed)`, go: { do: 'openquest', a: q.id, label: 'Quests' } }); break; }
   const tech = (D.TECHS || []).find(t => t.cost && t.cost[id] && !(Q.techDone && Q.techDone(t.id)) && (!t.req || t.req.every(r => Q.techDone(r))));
   if (tech) out.push({ k: 'research', text: `Needed for ${tech.name.replace(/ (I|II|III|IV)$/, '')} research (${fmt(Math.min(held(id), tech.cost[id]))}/${fmt(tech.cost[id])})`, go: { do: 'go', a: 'research', label: 'Scholarship' } });
   const boat = (D.BOATS || []).find(([bid]) => !Q.have(bid)); if (boat) { const need = boat[5]; if (need[id]) out.push({ k: 'boat', text: `Next ship: the ${boat[1].toLowerCase()} (${fmt(Math.min(held(id), need[id]))}/${fmt(need[id])})`, go: { do: 'shipyardopen', a: boat[0], label: 'Ship screen' } }); }
@@ -60022,7 +60041,8 @@ for(const town of D.TOWNS){let rank=0;for(const [id,p]of Object.entries(D.PROJEC
  const list=items.map(k=>D.ITEMS[k].name).join(', ');
  p.supplies=`Standing +10. Local supplies${standing>10?` at ${standing} standing`:''}: ${list}.`;
 }}
-Q.localSupplyReason=o=>!o||o.town!==S().town&&!Q.supplyAnywhere(o.town)?'Visit this town first':!S().projects[o.project]?`${D.PROJECTS[o.project].name} first`:S().damaged?.[o.project]?'Repair this building first':Q.localStanding(o.town)<o.standing?`Local standing ${Q.localStanding(o.town)}/${o.standing}`:'';
+const supplyName=o=>o.quest?D.QM[o.quest].name:D.PROJECTS[o.project].name;
+Q.localSupplyReason=o=>!o||o.town!==S().town&&!Q.supplyAnywhere(o.town)?'Visit this town first':o.quest?S().q[o.quest]?.s==='done'?'':`Finish “${supplyName(o)}”`:!S().projects[o.project]?`${D.PROJECTS[o.project].name} first`:S().damaged?.[o.project]?'Repair this building first':Q.localStanding(o.town)<o.standing?`Local standing ${Q.localStanding(o.town)}/${o.standing}`:'';
 Q.localSupplyPrice=o=>Math.max(1,Math.ceil(o.price*(1-(Q.thiefLvl?Q.thiefLvl():0)*.0015)));
 Q.buyLocalSupply=(key,n=1)=>{
  const o=D.LOCAL_SUPPLIES.find(o=>o.id===key);if(!o||Q.localSupplyReason(o)||!Number.isSafeInteger(n)||n<1||n>10000)return false;
@@ -60040,9 +60060,9 @@ UI.V.shop=()=>{
  const towns=[S().town,...D.TOWNS.map(t=>t.id).filter(t=>t!==S().town&&Q.supplyAnywhere(t))],asked=(D.LOCAL_SUPPLIES.find(o=>o.id===UI.localSupply)||{}).town,town=towns.includes(UI.localTown)?UI.localTown:towns.includes(asked)?asked:S().town;UI.localTown=town;
  const offers=D.LOCAL_SUPPLIES.filter(o=>o.town===town),o=offers.find(o=>o.id===UI.localSupply)||offers[0];if(!o)return shop0();
  const it=D.ITEMS[o.item],why=Q.localSupplyReason(o),n=[1,5,10].includes(UI.localQty)?UI.localQty:1,cost=Q.localSupplyPrice(o)*n,carry=o.carry&&Q.have(o.item)+n>o.carry,available=!why&&!carry&&S().coins>=cost;
- const needs=[S().projects[o.project]?'':esc(D.PROJECTS[o.project].name),S().damaged?.[o.project]?esc(D.PROJECTS[o.project].name)+' needs repair':'',Q.localStanding(town)<o.standing?`Standing ${Q.localStanding(town)} / ${o.standing}`:''].filter(Boolean);
+ const needs=o.quest?(S().q[o.quest]?.s==='done'?[]:[esc(`Finish “${supplyName(o)}”`)]):[S().projects[o.project]?'':esc(D.PROJECTS[o.project].name),S().damaged?.[o.project]?esc(D.PROJECTS[o.project].name)+' needs repair':'',Q.localStanding(town)<o.standing?`Standing ${Q.localStanding(town)} / ${o.standing}`:''].filter(Boolean);
  const from=towns.length>1?`<div class="btnrow local-from">${UI.dropdown({id:'local-town',label:'Supplies from',value:town,act:{do:'localtown',a:''},options:towns.map(t=>({value:t,label:D.TOWN[t].name}))})}</div>`:'';
- return `<div class="visual-shop"><section class="panel shop-stock local-stock"><div class="phead"><h2>${esc(D.TOWN[town].name)} supplies</h2><small>Standing ${Q.localStanding(town)}</small></div>${UI.shopTabs('local')}${from}<div class="illustrated-choices">${offers.map(x=>`<button class="illustrated-card ${x.id===o.id?'selected':''}" data-do="localpick" data-a="${x.id}" aria-pressed="${x.id===o.id}"><span class="choice-art">${Q.itemIco(D.ITEMS[x.item])}</span><b>${esc(D.ITEMS[x.item].name)}</b><span class="choice-state" data-tip="text:${esc(D.PROJECTS[x.project].name)}, ${x.standing} standing">${esc(Q.localSupplyReason(x)||'Available for '+fmt(Q.localSupplyPrice(x))+' coins')}</span></button>`).join('')}</div></section><section class="panel shop-task"><h2>${esc(it.name)}</h2><div class="local-picture">${Q.itemIco(it)}</div>${needs.length?`<p class="warn">${needs.join('<br>')}</p>`:''}${!S().projects[o.project]||S().damaged?.[o.project]?`<button class="btn" data-do="openproject" data-a="${o.project}">Open building</button>`:''}${o.carry?`<p>Carry up to ${o.carry}.</p>`:''}<div class="btnrow">${[1,5,10].map(v=>`<button class="btn ${n===v?'on':''}" data-do="localqty" data-a="${v}">${v}</button>`).join('')}</div><button class="btn primary" data-do="localbuy" data-a="${o.id}" data-b="${n}" ${available?'':'disabled'}>${!why&&carry?'Food reserve full':`Buy ${n} for ${fmt(cost)} coins`}</button>${Q.have(o.item)?`<small>${Q.have(o.item)} held</small>`:''}</section></div>`;
+ return `<div class="visual-shop"><section class="panel shop-stock local-stock"><div class="phead"><h2>${esc(D.TOWN[town].name)} supplies</h2><small>Standing ${Q.localStanding(town)}</small></div>${UI.shopTabs('local')}${from}<div class="illustrated-choices">${offers.map(x=>`<button class="illustrated-card ${x.id===o.id?'selected':''}" data-do="localpick" data-a="${x.id}" aria-pressed="${x.id===o.id}"><span class="choice-art">${Q.itemIco(D.ITEMS[x.item])}</span><b>${esc(D.ITEMS[x.item].name)}</b><span class="choice-state" data-tip="text:${x.quest?`From ${esc(x.who)}, for finishing “${esc(supplyName(x))}”`:`${esc(supplyName(x))}, ${x.standing} standing`}">${esc(Q.localSupplyReason(x)||'Available for '+fmt(Q.localSupplyPrice(x))+' coins')}</span></button>`).join('')}</div></section><section class="panel shop-task"><h2>${esc(it.name)}</h2><div class="local-picture">${Q.itemIco(it)}</div>${needs.length?`<p class="warn">${needs.join('<br>')}</p>`:''}${o.quest?(S().q[o.quest]?.s==='done'?`<p>From ${esc(o.who)}.</p>`:`<button class="btn" data-do="openquest" data-a="${o.quest}">Open quest</button>`):!S().projects[o.project]||S().damaged?.[o.project]?`<button class="btn" data-do="openproject" data-a="${o.project}">Open building</button>`:''}${o.carry?`<p>Carry up to ${o.carry}.</p>`:''}<div class="btnrow">${[1,5,10].map(v=>`<button class="btn ${n===v?'on':''}" data-do="localqty" data-a="${v}">${v}</button>`).join('')}</div><button class="btn primary" data-do="localbuy" data-a="${o.id}" data-b="${n}" ${available?'':'disabled'}>${!why&&carry?'Food reserve full':`Buy ${n} for ${fmt(cost)} coins`}</button>${Q.have(o.item)?`<small>${Q.have(o.item)} held</small>`:''}</section></div>`;
 };
 Object.assign(UI.DO,{localtown:(_,t)=>{UI.localTown=t;UI.localSupply=null;UI.render(false);},localpick:id=>{UI.localSupply=id;UI.render(false);},localqty:n=>{UI.localQty=+n;UI.render(false);},localbuy:(id,n)=>{const ok=Q.buyLocalSupply(id,+n);if(!ok&&Q.saveHealth)Q.toast(Q.saveHealth,true);UI.render(false);},projectshop:id=>{const o=D.LOCAL_SUPPLIES.find(o=>o.project===id);if(o){UI.shopTab='local';UI.localSupply=o.id;UI.localTown=o.town;Q.go('shop');}}});
 const projects0=UI.projectsPanel;UI.projectsPanel=()=>{
@@ -60214,7 +60234,7 @@ const acknowledgements={
  mq_smithing:'There, it’s drawing well. Edda would say the bellows need new leather, and she’d be right. Bring me what you make and I’ll have a look at the edges for you.',
  mq_thieving:'You were watching the wrong hand again! You caught me, though, so that’s a pass. Try the mill lane on a Thursday, and don’t spend it in front of the people it came from, will you?',
  mq_crafting:'There, that seam will hold. Pull on it, go on. If one goes wrong, unpick it straight away, dear. The sergeant never does, and you should see his trousers.',
- mq_ranged:'That’s, yes. That’s a steady hand. Take the bow. And some arrows, sorry, I nearly forgot the arrows.',
+ mq_ranged:'That was really good shooting. Here’s your bow. And some arrows, sorry, I nearly forgot the arrows. I’ve kept the target you used, and I’ve, um, I’ve put it up on my wall.',
  mq_magic:'You’ve found all of it, even page forty! I’d assumed that one was inside a fish. Here, take the staff and some runes. If anything in your house starts humming, put it outside and come and get me.',
  miners_pick:'Those’ll do nicely, thank you. Here’s the pickaxe I promised you. The handle’s ash, so keep it dry, and don’t use it as a lever.',
  seeds_of_hope:'Those are good potatoes, dear. Peter tried to eat the sack. You can keep the patch. If you put back a dozen for seed each time, you’ll never have to buy any.',
@@ -60224,13 +60244,13 @@ const acknowledgements={
  quick_fingers:'See? You’ve got the hang of it, and nobody’s even chasing you. Keep some of the coins. You’ve earned them, sort of.',
  salt_cod:'Ten plates went out, and ten came back empty. Thank you. One man asked for vinegar, and I have spoken to him.',
  forged_in_salt:'That’s the hinges done, and I can start on the anchor chain. They wanted it for Thursday and it’s only Wednesday. Thank you, I’d never have managed that on my own.',
- captains_bane:'Thank you. We haven’t seen a pirate all day, and I’ve got four crews due home this week. I’ve crossed his name out of the ledger, and I pressed quite hard.',
+ captains_bane:'You beat him! I’ve hung his hat up behind my desk. A captain came in to argue about his fees this morning, and he saw the hat, and he paid.',
  deep_vein:'That’s the coal, and that’s the gold. Good. And you came out the way you went in? Then that’s all I wanted to hear. Thank you.',
  frozen_catch:'Lobster! In midwinter! You’ve saved me! Come and sit by the fire, and I’ll tell you about last year, when we had the bishop here, and he’d brought his own spoon, and, oh no, hang on, the butter’s burning.',
  dwarven_steel:'This is good steel. I looked for a weak spot and I couldn’t find one. You can use the big anvil whenever you like.',
  trollbane:'The carts got through at noon. Thank you. Half the watch are asleep in their boots, and I have told the cook not to wake them.',
  yew_planks:'Oh, that’s lovely yew. Thank you. Sorry, I’m just looking at the grain. I can change the three bad ribs now, and she won’t leak like she did last year.',
- bone_collector:'They’re all back where they belong. I’ll straighten the stones tomorrow. Thank you for being so gentle with them, love. Harold’s knees were never good.',
+ bone_collector:'That’s all of them back in, and I’ve put names to most of them. Thank you, love. You carried them nicely. People usually bring a barrow.',
  swamp_supper:'Oh, that smells right. Thank you. There are five people coming off the ferry now, and they’ll be soaked. You have a bowl as well, you look pale.',
  forge_of_embers:'Now that’s proper runite! Can you hear it ring? Thank you! Stand back a bit, I’m going to hit the other one.',
  shark_feast:'That’s all fifteen, and it’s enough for the march with nine portions over. Thank you. I’m going to sit down now for five minutes.',
@@ -60272,7 +60292,7 @@ D.FOLK_HELLO={
  herald:'Hello. Have we met? No, not yet. I’m the Herald. I used to work for the King.',
  warden:'Hello. I am the Warden here. It is nice to have somebody to talk to.'
 };
-Q.folkHello=q=>{const f=q&&Q.folkOf(q.giver),line=f&&D.FOLK_HELLO[f.id];if(!line||!Q.S||!Q.S.q)return '';
+Q.folkHello=q=>{const f=q&&Q.folkOf(q.giver),line=f&&D.FOLK_HELLO[f.id];if(!line||!Q.S||!Q.S.q||Q.talkedTo(q.giver))return '';
  return D.QUESTS.some(o=>o!==q&&o.giver===q.giver&&['active','ready','done'].includes((Q.S.q[o.id]||{}).s))?'':line;};
 Q.questVoice=q=>{const said=voiceOf(q),hello=said&&Q.folkHello(q);return hello?hello+' '+said:said;};
 const voiceOf=q=>{const explicit=q.say||q.intro;if(explicit)return explicit;if(q.spoken)return q.blurb;const scene=Object.values(D.STORY_SCENES||{}).find(s=>s.quest===q.id),frame=scene?.frames().find(f=>f.speaker===q.giver);if(frame)return typeof frame.text==='function'?frame.text():frame.text;return q.blurb||'';};
@@ -68176,7 +68196,8 @@ Q.objectivePicture = o => { const k = o.key, ev = o.ev; let p = null;
   if (ev === 'mine') p = node('mine', k); else if (ev === 'chop') p = node('wood', k); else if (ev === 'catch') p = node('fish', k) || anyItem(k);
   else if (ev === 'thieve') p = emblem('thieving'); else if (ev === 'harvest') p = item('crop_' + k) || anyItem(k);
   else if (['kill', 'boss', 'guide'].includes(ev)) p = mon(k); else if (ev === 'guildfight') p = mon(String(k).split(':')[1]);
-  else if (ev === 'visit') p = icon('flag'); else if (ev === 'sail') p = emblem('sailing') || icon('sailing'); else if (ev === 'survey') p = icon('map');
+  else if (ev === 'talk') { const f = Q.folkOf && Q.folkOf(k); p = f && Q.folkUrl ? { url: Q.folkUrl(f, 1), w: 32, h: 32 } : icon('quest'); }
+  else if (ev === 'visit') p = icon('flag'); else if (ev === 'walk') p = icon('map'); else if (ev === 'sail') p = emblem('sailing') || icon('sailing'); else if (ev === 'survey') p = icon('map');
   else if (ev === 'train') p = mon(String(k).replace(/^bond_/, '')) || emblem('beastmastery'); else if (ev === 'study') p = icon('research');
   else if (ev === 'restored') p = icon('house'); else if (ev === 'host') p = (Q.questMeal && item(Q.questMeal(o))) || icon('house');
   else if (ev === 'openingwork') p = (A.decorUrl && { url: A.decorUrl('footstool'), w: 16, h: 16 }) || item('log_normal');
@@ -68200,7 +68221,8 @@ Q.questBuild = q => { if (q.build) return Object.assign({ name: q.buildName || '
 const scale = p => p.w >= 32 ? 1 : 2;
 const cellsFor = o => Math.min(CELLS, o.n);
 const filledFor = (o, v) => Math.min(cellsFor(o), Math.floor(v / o.n * cellsFor(o) + 1e-9));
-const rowHtml = (q, j, v) => { const o = q.obj[j], p = Q.objectivePicture(o); if (!p) return ''; const k = scale(p), n = cellsFor(o), f = filledFor(o, v);
+const rowHtml = (q, j, v) => { const o = q.obj[j]; if (o.ev === 'talk') return '';
+  const p = Q.objectivePicture(o); if (!p) return ''; const k = scale(p), n = cellsFor(o), f = filledFor(o, v);
   const trail = o.ev === 'visit' && o.n === 1;
   const src = k > 1 && p.id && Q.itemFineUrl ? Q.itemFineUrl(p.id, k) : p.url;
   const cells = Array.from({ length: n }, (_, i) => `<i class="qp-cell ${i < f ? 'got' : ''}"><img src="${src}" width="${p.w * k}" height="${p.h * k}" alt="" draggable="false"></i>`).join('');
@@ -75414,11 +75436,13 @@ const RTYPE = { mq_smithing: 'gear', mq_thieving: 'gear', mq_crafting: 'gear', m
   bl_silence: 'plain', bl_road: 'plain', bl_ledger: 'plain', bl_orrin: 'plain', bl_tide: 'gear', bl_ring: 'plain',
   wren_field_notes: 'plain', salt_smokers_watch: 'plain', mb_gnarlroot: 'bounty', mb_rookmother: 'bounty' };
 D.QUEST_TOWN_MAT = { willowbrook: ['flax', 4], mossbarrow: ['cowhide', 3], saltmere: ['raw_trout', 4], ironpeak: ['ore_coal', 5], gloomfen: ['bogscale', 2], emberfall: ['ember_core', 1], skyreach: ['drakehide', 2], hollow: ['wyrm_scale', 1] };
+const THIN = { gloomfen: 2, emberfall: 2 };
 const tierOf = {}; for (const [t, ids] of Object.entries(TIER)) for (const id of ids) tierOf[id] = t;
 for (const q of D.QUESTS) {
   if (tierOf[q.id]) q.tier = tierOf[q.id];
   const r = q.reward || (q.reward = {});
   if (r.xp) for (const old of ['attack', 'strength']) if (r.xp[old]) { r.xp.melee = (r.xp.melee || 0) + r.xp[old]; delete r.xp[old]; }
+  if (THIN[q.town] && q.tier && r.xp && !/^(am_|al_|af_)/.test(q.id)) for (const k of Object.keys(r.xp)) r.xp[k] *= THIN[q.town];
   if (MATERIAL.has(q.id)) { const m = D.QUEST_TOWN_MAT[q.town]; if (m && D.ITEMS[m[0]]) { r.items = Object.assign({}, r.items); r.items[m[0]] = (r.items[m[0]] || 0) + m[1]; q.rtype = 'material'; } }
   if (!q.rtype && RTYPE[q.id]) q.rtype = RTYPE[q.id];
   if (!q.rtype && q.tier) q.rtype = 'plain';
@@ -75453,29 +75477,16 @@ D.QUEST_TWIST_MS = 60000;
 const GT = () => (S() && S().gameTime) || 0;
 
 const alt = (i, ask, a, ev, key, n, label, b) => ({ kind: 'alt', i, ask, a: { label: a }, b: { label: b, obj: { ev, key, n, label } } });
-const who = (ask, a, aSay, b, bSay) => ({ kind: 'who', ask, a: { label: a, thanks: aSay }, b: { label: b, thanks: bSay } });
 D.QUEST_TWISTS = {
-  goblin_menace: who('Who hears first that the road is clear?', 'Tell Orrin quietly', 'Six of them? That is what I counted too. Thank you. It has been quiet on the east road since you went out. Their chief is called Grubnash, and he is up at the hill fort. He always shouts before he swings, so listen for it.', 'Tell the whole inn', 'Mabel had told everyone before I had found my hat. I had a speech ready.'),
-  hungry_cook: who('Who gets the first plate?', 'Mabel’s regulars', 'Eight of them, and you haven’t burnt a single one! You should have seen my first lot. Thank you, love. Here, take this, and eat something before you go up to that fort.', 'Peg, who forgot lunch', 'Peg ate standing up and asked what it was afterwards. You’ll make a cook yet.'),
-  miners_pick: who('What becomes of the offcuts?', 'Brannoc’s stove', 'Those’ll do nicely, thank you. Here’s the pickaxe I promised you. The handle’s ash, so keep it dry, and don’t use it as a lever.', 'Mabel’s kindling box', 'Good handle. Mabel says thank you for the kindling, and I say that was my kindling.'),
-  chiefs_end: who('Grubnash’s banner: where does it go?', 'Over the inn door', 'You did it. I walked round the fort twice to make sure, and it is empty. The road to Mossbarrow is open again. They could do with your help over there, because something big has been trampling their crops.', 'On Orrin’s bonfire', 'It burned badly and smelled worse. Best fire this village has had in years.'),
   boar_hunt: alt(2, 'What should the fence stakes be cut from?', 'Ordinary timber', 'chop', 'oak', 4, 'Cut 4 oak logs for the field fence', 'Oak: fewer stakes, harder wood'),
-  king_of_the_wood: who('Old Tusk’s tusks: who gets them?', 'Wynn’s wall', 'You did it. I went up and sat with him for a bit, afterwards. I’ve, um, I’ve put the tusks up over my door. Thank you. I don’t think I could have done it.', 'The mill door', 'They’re over the mill door. The miller’s children have named them. It’s, um, Left and Right.'),
   crab_cull: alt(1, 'Ilsa will take either timber for the jetty.', 'Ordinary timber', 'chop', 'willow', 5, 'Cut 5 willow logs for the jetty', 'Willow: fewer logs, it likes the wet'),
-  captains_bane: who('The captain’s hat: where does it end up?', 'Ilsa’s office', 'You beat him! I’ve hung his hat up behind my desk. A captain came in to argue about his fees this morning, and he saw the hat, and he paid.', 'The harbour figurehead', 'Hat nailed to the figurehead, 10.15. A gull was sitting in it by noon. The crews salute it.'),
   trollbane: alt(0, 'Which road do you clear?', 'The high pass', 'kill', 'icewolf', 18, 'Defeat 18 ice wolves on the lower road', 'The lower road: ice wolves instead'),
-  frostmaw_hunt: who('Frostmaw’s pelt: who has the use of it?', 'Hrod’s garrison', 'The pass is open, and the first carts went through this morning. Thank you. The men drew lots for the pelt and I won it, so I have given it to the hearth hall for everybody.', 'The hearth hall', 'Brunn has put the pelt by the hall fire, and half the town has sat on it.'),
-  bone_collector: who('The bones: who takes them?', 'Nan, for burial', 'That’s all of them back in, and I’ve put names to most of them. Thank you, love. You carried them nicely. People usually bring a barrow.', 'Sorrel, for lime', 'Sorrel burned them for lime and mended the causeway. I minded less than I expected, they’re still holding people up.'),
-  witchs_bane: who('Morwenna’s lantern: what is done with it?', 'Nan locks it away', 'Thank you, love. I went and sat in her kitchen for a while afterwards. The cake was still there, and she’d had a slice of it. I’ve brought her lantern home with me.', 'Sorrel hangs it on the jetty, unlit', 'It’s on the jetty, dark as a boot. Sorrel says a thing like that should have to watch the boats come home.'),
   drakehide_deal: alt(0, 'Bax will take either hide.', 'Ember drakes', 'kill', 'hound', 35, 'Defeat 35 lava hounds', 'Lava hounds: more of them, thinner hide'),
   cloud_harvest: alt(1, 'Which fish for the brothers’ table?', 'Skyfin', 'catch', 'stormray', 12, 'Catch 12 storm rays', 'Storm ray: fewer, and they fight'),
-  storm_breaker: who('Zephyrion’s last feather: where is it kept?', 'The abbey bell tower', 'He’s gone, isn’t he? I heard the wind stop. Thank you. We’ve hung his last feather under the bell, and the bridges are all holding. Three of the brothers walked across this morning, just so they could walk back again.', 'Aldous’s garden', 'Have you seen Aldous’s beans? He staked them with the feather and they’ve gone up two feet.'),
-  wyrm_slayer: who('The wyrm’s scale: who has it?', 'Ignis’s watch post', 'He’s dead. I went up and looked, and then I sent somebody else up to make sure. Thank you. I’ve nailed one of his scales over the watch post door. It’s still warm, so the night watch have been drying their socks on it.', 'Dob’s forge', 'Dob’s using it as a heat shield. Says it’s the best apron the forge ever had.'),
   ip_frostpelt: alt(2, 'Which wood for the hearths?', 'Maple', 'chop', 'cedar', 24, 'Chop 24 cedar logs for the hearths', 'Cedar: a little more, and it smells better'),
   gf_lanterns: alt(2, 'Which timber for the new posts?', 'Yew', 'chop', 'mangrove', 24, 'Chop 24 mangrove logs for new posts', 'Mangrove: fewer posts, already used to the water'),
   ef_glass: alt(1, 'Dob can work with either.', 'Runite ore', 'mine', 'obsidian', 20, 'Mine 20 obsidian', 'Obsidian: more of it, half-made glass already'),
   sr_feathers: alt(1, 'Which wood for the flag poles?', 'Elder', 'chop', 'windpine', 20, 'Chop 20 windpine logs for flag poles', 'Windpine: fewer poles, taller ones'),
-  sr_golems: who('The golem cores: who is trusted with them?', 'Tull, for the abbey vault', 'Have you seen them, all stacked up? They look like loaves. The stairs are clear right up to the eyrie, and I had my lunch up there today for the first time in years. Thank you. Were there always that many swifts?', 'Aldous, for garden weights', 'Have you seen the garden? Aldous has all twenty golem cores holding down his cloches.'),
   sr_thunder: alt(1, 'What do you bring down after the looms?', 'Cloud wyverns', 'kill', 'harpy', 20, 'Drive off 20 harpies', 'Harpies: more of them, but smaller'),
   hc_foundations: alt(1, 'Which timber goes under the stone?', 'Gloomwood', 'chop', 'wraithbark', 18, 'Chop 18 wraithbark logs', 'Wraithbark: fewer beams, harder to fell'),
   sr_apiary: alt(0, 'Which planks for the hive covers?', 'Magic', 'carve', 'plank_yew', 30, 'Saw 30 yew planks for the hive covers', 'Yew: more of them, easier to saw'),
@@ -75485,31 +75496,29 @@ D.QUEST_TWISTS = {
   hc_threads: alt(2, 'Which catch for the long watch?', 'Void eels', 'catch', 'ghostfin', 22, 'Catch 22 ghostfin for the long watch', 'Ghostfin: fewer, and deeper')
 };
 const TW = D.QUEST_TWISTS;
-DQ.questTwistAdd = (id, t) => { if (D.QM[id] && t && t.kind === 'who') { TW[id] = t; D.QM[id].twist = 'who'; } };
-DQ.questWho = who;
-for (const id of Object.keys(TW)) if (!D.QM[id] || (TW[id].kind === 'alt' && !D.QM[id].obj[TW[id].i]) || (TW[id].b && TW[id].b.obj && TW[id].b.obj.key && TW[id].b.obj.ev === 'deliver' && !D.ITEMS[TW[id].b.obj.key])) delete TW[id];
+for (const id of Object.keys(TW)) if (!D.QM[id] || !D.QM[id].obj[TW[id].i] || (TW[id].b && TW[id].b.obj && TW[id].b.obj.key && TW[id].b.obj.ev === 'deliver' && !D.ITEMS[TW[id].b.obj.key])) delete TW[id];
 const rec = id => (S() && S().q && S().q[id]) || null;
 DQ.questTwist = id => TW[id] || null;
 DQ.questTwistPick = id => { const r = rec(id); return (TW[id] && r && r.tw && (r.tw.pick === 'a' || r.tw.pick === 'b')) ? r.tw.pick : null; };
-for (const [id, t] of Object.entries(TW)) { if (t.kind !== 'alt') continue; const q = D.QM[id], base = q.obj, swapped = base.map((o, i) => i === t.i ? Object.assign({}, o, t.b.obj) : o);
+for (const [id, t] of Object.entries(TW)) { const q = D.QM[id], base = q.obj, swapped = base.map((o, i) => i === t.i ? Object.assign({}, o, t.b.obj) : o);
   t.a.obj = base[t.i];
   Object.defineProperty(q, 'obj', { configurable: true, enumerable: true, get: () => DQ.questTwistPick(id) === 'b' ? swapped : base }); }
 const SKILL = { chop: ['wood', 'woodcutting'], mine: ['mine', 'mining'], catch: ['fish', 'fishing'] };
 const setUp = o => { if (!o) return 0; const m = SKILL[o.ev]; if (m) { const n = D.NODE[m[0] + ':' + o.key]; return n && DQ.skillUnlocked(m[1]) ? DQ.lvl(m[1]) - n.lvl : -99; }
   if (o.ev === 'kill' && D.MON[o.key]) { const k = ((S().beast || {}).kills || {})[o.key] || 0; return (k ? 1 : 0) + (DQ.townUnlocked && D.MON[o.key].town && !DQ.townUnlocked(D.MON[o.key].town) ? -99 : 0); }
   return 0; };
-DQ.questTwistBest = id => { const t = TW[id], r = rec(id); if (!t) return null; if (t.kind !== 'alt') return 'a';
+DQ.questTwistBest = id => { const t = TW[id], r = rec(id); if (!t) return null;
   if (r && r.p && r.p[t.i] > 0) return 'a';
   const a = setUp(t.a.obj), b = setUp(t.b.obj); return b > a && a < 0 ? 'b' : 'a'; };
-const due = (id, r) => { const t = TW[id]; if (!t || t.kind === 'who' || !r || r.tw && r.tw.pick) return false; return t.kind === 'alt' ? r.s === 'active' || r.s === 'ready' : r.s === 'ready'; };
+const due = (id, r) => !!TW[id] && !!r && !(r.tw && r.tw.pick) && (r.s === 'active' || r.s === 'ready');
 DQ.questTwistPending = id => due(id, rec(id));
 DQ.questTwistChoose = (id, pick, auto) => { const t = TW[id], r = rec(id); if (!t || !r || (pick !== 'a' && pick !== 'b') || !due(id, r) || DQ.forecasting) return false;
-  if (t.kind === 'alt' && pick === 'b' && r.p && r.p[t.i] > 0 && auto) pick = 'a';
+  if (pick === 'b' && r.p && r.p[t.i] > 0 && auto) pick = 'a';
   r.tw = { at: (r.tw && r.tw.at) || GT(), pick };
-  if (t.kind === 'alt' && pick === 'b' && r.p) r.p[t.i] = 0;
+  if (pick === 'b' && r.p) r.p[t.i] = 0;
   (S().choices = S().choices || {})['twist_' + id] = pick;
   if (!(DQ.sim && DQ.sim.on)) DQ.log && DQ.log(`${D.QM[id].name}: ${auto ? 'picked for you, ' : ''}${t[pick].label.toLowerCase()}.`, 'quest');
-  if (r.s === 'ready' && t.kind === 'alt' && pick === 'b') r.s = 'active';
+  if (r.s === 'ready' && pick === 'b') r.s = 'active';
   DQ.emit && DQ.emit('quests'); return true; };
 const hinted = id => { const h = !(DQ.sim && DQ.sim.on) && UI && UI.pickHint && UI.pickHint('qtw:' + id); return h === 'a' || h === 'b' ? h : DQ.questTwistBest(id); };
 let busy = false;
@@ -75522,7 +75531,6 @@ DQ.questTwistSettle = () => { if (busy || !S() || !S().q || DQ.forecasting) retu
 if (DQ.qev) { const q0 = DQ.qev; DQ.qev = (...a) => { DQ.questTwistSettle(); return q0(...a); }; }
 if (DQ.startQuest) { const s0 = DQ.startQuest; DQ.startQuest = id => { const r = s0(id); DQ.questTwistSettle(); return r; }; }
 DQ.on && DQ.on('quests', () => DQ.questTwistSettle());
-{ const th0 = DQ.questThanks; DQ.questThanks = q => { const t = q && TW[q.id], p = q && (DQ.questTwistPick(q.id) || (t && t.kind === 'who' ? 'a' : null)); if (p && t && t[p].thanks) { const clue = DQ.questClue ? DQ.questClue(q) : ''; return clue ? `${t[p].thanks} ${clue}` : t[p].thanks; } return th0 ? th0(q) : (q.thanks || 'Thank you.'); }; }
 
 D.QUEST_PAY_ITEM = {
   boar_hunt: ['roast_boar', 6], king_of_the_wood: ['potion_might', 2], crab_cull: ['mackerel_pie', 4], captains_bane: ['treasure_chest', 1],
@@ -75558,7 +75566,7 @@ const row = q => { const ch = DQ.questChoice(q); return { id: rowId(q.id), type:
 const owe = q => { const r = rec(q.id); if (!r || r.pick) return; r.owed = true; if (!inbox().some(e => e && e.id === rowId(q.id))) { inbox().push(row(q)); DQ.emit && DQ.emit('inbox'); } };
 { const c0 = DQ.claimQuest; DQ.claimQuest = (id, ...rest) => { const q = D.QM[id], t = TW[id], r = rec(id);
     if (t && r && r.s === 'ready' && due(id, r)) DQ.questTwistChoose(id, hinted(id), true);
-    if (t && t.kind === 'alt' && rec(id) && rec(id).s !== 'ready') return;
+    if (t && rec(id) && rec(id).s !== 'ready') return;
     const mine = !!(q && PAY[id] && r && r.s === 'ready' && !r.pick);
     if (mine) r.owed = true;
     const out = c0(id, ...rest), now = rec(id);
@@ -75582,17 +75590,16 @@ DQ.questPay = (id, opt) => { if (!DQ.questPayPending(id)) return false; const q 
   for (const id of Object.keys(PAY)) { const r = st.q[id]; if (r && r.owed && D.QM[id]) { st.inbox = Array.isArray(st.inbox) ? st.inbox : []; if (!st.inbox.some(e => e && e.id === rowId(id))) { const keep = DQ.S; try { DQ.S = st; st.inbox.push(row(D.QM[id])); } finally { DQ.S = keep; } } } } });
 
 for (const id of Object.keys(PAY)) D.QM[id].rtype = 'choice';
-for (const id of Object.keys(TW)) D.QM[id].twist = TW[id].kind;
+for (const id of Object.keys(TW)) D.QM[id].twist = 'alt';
 
 UI.DO = UI.DO || {};
 UI.DO.qtwist = (id, pick) => { if (DQ.questTwistChoose(id, pick)) { DQ.sfx && DQ.sfx('quill'); UI.render && UI.render(false); } };
 const objText = o => o ? (o.label || `${o.n} ${o.key}`) : '';
-const twistSays = (id, p) => { const t = TW[id], q = D.QM[id], r = rec(id); if (!t) return '';
-  if (t.kind === 'who') return `Only changes what ${q.giver} says at the end`;
+const twistSays = (id, p) => { const t = TW[id], r = rec(id); if (!t) return '';
   if (p === 'a') return objText(t.a.obj);
   return `Instead: ${objText(t.b.obj)}${r && r.p && r.p[t.i] > 0 ? ' (starts this step again)' : ''}`; };
 DQ.questTwistSays = twistSays;
-const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r || t.kind === 'who') return '';
+const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r) return '';
   if (due(id, r)) { const best = DQ.questTwistBest(id);
     return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b>${UI.pickConfirm({ key: 'qtw:' + id, act: 'qtwist', a: id, def: best, confirm: 'Choose', label: t.ask, opts: ['a', 'b'].map(p => ({ id: p, label: t[p].label, sub: twistSays(id, p) })), note: 'After a minute the highlighted one is chosen.' })}</div>`; }
   const p = DQ.questTwistPick(id); return p ? `<div class="quest-twist"><span class="k">Your call</span><span>${esc(t[p].label)}</span></div>` : ''; };
@@ -75714,25 +75721,7 @@ LAST.wick_rest = { kind: 'title', name: 'Keeper of the Wick', text: 'A title to 
 for (const id of Object.keys(LAST)) { const q = D.QM[id]; if (!q) continue; q.rtype = 'lasting'; q.lasting = LAST[id]; }
 for (const id of ['wick_supper', 'wick_table']) if (D.QM[id]) D.QM[id].rtype = 'plain';
 
-const who = DQ.questWho, add = DQ.questTwistAdd;
-if (who && add) {
-  add('mq_smithing', who('The first thing off the cold forge: who has it?', 'Brannoc keeps it', 'There, it’s drawing well. Edda would say the bellows need new leather, and she’d be right. Bring me what you make and I’ll have a look at the edges for you.', 'It goes on the village gate', 'They’ve hung it on the gate. Would have filed that edge first, if anybody had asked.'));
-  add('mq_thieving', who('What happens to what you lifted?', 'It goes back, quietly', 'You were watching the wrong hand again! You caught me, though, so that’s a pass. Try the mill lane on a Thursday, and don’t spend it in front of the people it came from, will you?', 'Whisper keeps one small thing', 'I kept the button. Sentiment. Don’t look at me like that, it was a nice button.'));
-  add('mq_crafting', who('Your first stitching: who wears it?', 'Hettie’s shop window', 'There, that seam will hold. Pull on it, go on. If one goes wrong, unpick it straight away, dear. The sergeant never does, and you should see his trousers.', 'The scarecrow by the green', 'The scarecrow’s never looked smarter, dear. Orrin said good morning to it.'));
-  add('mq_ranged', who('Where does your first target hang?', 'Wynn’s lodge wall', 'That was really good shooting. Here’s your bow. And some arrows, sorry, I nearly forgot the arrows. I’ve kept the target you used, and I’ve, um, I’ve put it up on my wall.', 'The mill, where the children can see', 'The, um, the mill children are throwing acorns at it. They say the arrow hole was them.'));
-  add('mq_magic', who('The first page you dried: where does it go?', 'Back on Merrow’s shelf', 'You’ve found all of it, even page forty! I’d assumed that one was inside a fish. Here, take the staff and some runes. If anything in your house starts humming, put it outside and come and get me.', 'Read aloud on the quay', 'The dockhands asked how the book ends (in an index, I’m afraid, they were very good about it).'));
-  add('crownfall', who('The Hollow King’s crown: what is done with it?', 'The Herald buries it', 'It’s over. I’ve buried his crown in the garden, and I said a few words. Thank you. I’ve been waiting here for a very long time.', 'It goes to the museum', 'They have put it behind glass with a card. Children point at it. He would have hated that.'));
-  add('wb_granary', who('Who sits at the head of the granary table?', 'Mabel, obviously', CLOSERS.wb_granary && CLOSERS.wb_granary.thanks, 'Nobody: it’s a round of benches', 'There were nineteen for supper in the end, all on benches, and nobody could get up without everybody getting up. You’d better look after the granary from now on, love, it’s mainly sweeping.'));
-  add('mb_bellhares', who('Who else hears the recipe?', 'Only you', CLOSERS.mb_bellhares && CLOSERS.mb_bellhares.thanks, 'The mill children, listening at the door', 'They heard every word through your door, the little ferrets. Well, it’s theirs too then, dear. One of them wrote it on his hand.'));
-  add('sm_fleet', who('The first mended boat: what is she called?', 'Tolla names her', 'The fittings are on, and the boats are watertight. And I said we’d owe you one, so my crew’s finished the next building on the harbour list. There’s nothing to pay. I’ve named the first boat Enough Iron.', 'The harbour children name her', 'The children named her Boaty, so that’s what I’ve painted on her, no charge. The yard’s done the next job on the harbour list for you.'));
-  add('ip_longnight', who('Who has the first watch of the long night?', 'Hrod, as ever', CLOSERS.ip_longnight && CLOSERS.ip_longnight.thanks, 'The youngest, with Hrod asleep by the brazier', 'The recruit ordered me to sleep, so I slept. Keep the lamp, and do not mention it.'));
-  add('gf_wraithlight', who('The fed walkers: where do they sleep?', 'Mother Alder’s hall', CLOSERS.gf_wraithlight && CLOSERS.gf_wraithlight.thanks, 'Sorrel’s boat shed', 'Sorrel put them up among the hulls. Nobody followed a light last night. One followed your animal home instead, and stayed.'));
-  add('ef_furnace', who('The first pour from the woken furnace: what is cast?', 'A bell for the watch', 'She’s lit again, thank you. We cast a bell with the first pour. It’s out of tune, and nobody minds. Come and watch how I bank the coal. An old smith taught me, and you may as well know it too.', 'Nails, for whoever needs them', 'We poured nails, four hundred of them, and most of the roofs are tighter for it. Now watch how I bank the coal.'));
-  add('sr_hermit', who('Who tells the brothers the answer?', 'Tull, gently', CLOSERS.sr_hermit && CLOSERS.sr_hermit.thanks, 'You, at supper', 'You told them over supper, which was the answer, so they got it twice. Brother Aldous has not stopped laughing.'));
-  add('hc_bloom', who('Where in the Hollow do its seeds go, come autumn?', 'The quiet garden', CLOSERS.hc_bloom && CLOSERS.hc_bloom.thanks, 'Every doorstep', 'A seed for every doorstep. Most of the houses are empty, but I knocked first. It opened this morning, in your window.'));
-}
-
-const settle = () => { if (!S() || !S().q || DQ.forecasting) return; for (const q of D.QUESTS) { if (!q.cosy) continue; const z = rec(q.id); if (!z || z.s !== 'active') continue;
+const settle = () => { if (!S() || !S().q || DQ.forecasting) return; for (const q of D.QUESTS) { if (!q.cosy && !q.mixed) continue; const z = rec(q.id); if (!z || z.s !== 'active') continue;
   if (!Array.isArray(z.p) || z.p.length !== q.obj.length) z.p = q.obj.map(() => 0);
   if (q.obj.every((o, i) => DQ.objProg(q, z, i) >= o.n)) { z.s = 'ready'; DQ.log && DQ.log(`Quest ready: ${q.name}.`, 'quest');
     if (!(DQ.sim && DQ.sim.on) && DQ.notify) DQ.notify({ kind: 'quest', key: 'qr:' + q.id, icon: 'quest', col: '#d8a64a', title: 'Quest ready to claim', text: q.name, action: { label: 'Claim reward', fn: () => DQ.go('quests') }, sound: 'quest', ttl: 12000 });
@@ -75772,6 +75761,232 @@ if (UI.V && UI.V.quests) { const v0 = UI.V.quests; UI.V.quests = () => { settle(
   if (!box) return h; const card = h.indexOf('id="q-' + id + '"'); if (card < 0) return h; const at = h.indexOf('<div class="journal-giver">', card); if (at < 0) return h;
   return h.slice(0, at) + box + h.slice(at); }; }
 UI.questmasterChip = () => DQ.questmaster() ? `<button class="btn sm ${S().title === 'quest:questmaster' ? 'on' : ''}" data-do="qtitle" data-a="questmaster" aria-pressed="${S().title === 'quest:questmaster'}">${S().title === 'quest:questmaster' ? 'Wearing: Questmaster of Idlewick' : 'Wear title: Questmaster of Idlewick'}</button>` : '';
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui || (Q.ui = {}), S = () => Q.S;
+const esc = Q.esc || (s => String(s)), fmt = n => Number(n).toLocaleString('en-GB');
+const rec = id => (S() && S().q && S().q[id]) || null;
+const shortName = n => n === 'The Last Warden' ? 'the Warden' : Q.folkShort ? Q.folkShort(n) : n;
+const townName = t => D.TOWN[t].name.replace(/^The /, 'the ');
+const count = (n, k) => (Q.countName ? Q.countName(n, (D.ITEMS[k] || { name: k }).name) : (D.ITEMS[k] || { name: k }).name).toLowerCase();
+const iname = k => (D.ITEMS[k] || { name: k }).name.toLowerCase();
+
+const O = (ev, key, n, label) => ({ ev, key, n, label });
+const talk = (key, label, ...lines) => ({ ev: 'talk', key, n: 1, label, lines });
+const take = (key, item, n, label, ...lines) => ({ ev: 'talk', key, n: 1, label, give: { item, n }, lines });
+const walk = (town, n = 2) => ({ ev: 'walk', key: town, n, label: `Walk round ${townName(town)} ${n === 2 ? 'twice' : n + ' times'}` });
+const mend = town => ({ ev: 'restored', key: town, n: 1, label: `Finish a restoration in ${townName(town)}` });
+const have = who => ({ ev: 'host', key: who, n: 1, label: `Have ${who} round to your hearth` });
+
+D.QUEST_NEW = {
+  hungry_cook: { obj: [0, take('Sergeant Orrin', 'shrimp', 2, 'Take 2 cooked shrimp to Sergeant Orrin',
+      'Sergeant Orrin takes the two shrimp and counts them.',
+      '“Two. Thank you. I have been on this gate since five o’clock, and I have had one biscuit. Please tell Mabel that I am grateful, and that the gate is secure.”',
+      '“I will not eat them while I am on duty. I am off duty at eight. It is ten to eight now, and they smell very good.”')],
+    blurb: 'I’ve told everybody whose farm got raided to come here for their supper, love, and that’s fourteen people. They’re bringing bread and potatoes, but nobody’s got any fish. Could you cook me eight shrimp? Keep the heat low and don’t walk off and leave them, because they burn in no time. And would you take two of them up to Orrin on the gate? He won’t come in, and he won’t ask.' },
+  wb_tattercaps: { obj: [0, talk('Seamstress Hettie', 'Ask Hettie for some old clothes',
+      '“Old clothes? Dear, I’ve got a trunk full. There’s a coat in there that belonged to Brannoc’s brother. It’s been let out twice, but don’t tell anybody I said so.”',
+      '“I’ll leave them on the wall tonight. I’m sewing the buttons back on first, though, because I won’t have anybody going about like that, tattercap or not.”')],
+    blurb: 'I put my washing out this morning, pet, and a tattercap came and took the tablecloth. There are three of them in the lanes now. Would you see them off for me? You needn’t be rough with them, they only want something to wear. And that’s made me think. Could you ask Hettie if she’s got any old clothes she could leave out for them? Then they might let my sheets alone.' },
+
+  boar_hunt: { obj: [0, talk('Granny Bramble', 'Ask Granny Bramble if the goats are in',
+      '“Are they in? Barbara’s in, dear. Duchess is on the roof of the shed, but she likes it up there. Peter was in, and then he ate the latch, so I couldn’t say.”',
+      '“Tell Wynn I’ve counted nine, and nine’s right. And say the kettle’s on, if he wants to come up. He’ll tell you he’s busy, and then he’ll come.”'), 2, 3],
+    blurb: 'The boars have knocked the field fence down again, and there are ten of them in the barley. Could you help? I need six logs to mend the fence. Oh, and four cooked shrimp for the patrol, they’ve been out all night. And could you, um, could you ask Granny Bramble if her goats are all in? I’d go myself, but she makes me stay for tea. Boars can’t turn very fast, so step to the side.' },
+  mb_silver: { obj: [0, walk('mossbarrow')], swap: ['fishing', 'exploration'],
+    blurb: 'There’s silver in the hills above Mossbarrow. I saw it the year I hurt my back, and nobody down the tavern has ever believed me. Would you dig me eight lumps of it? I can’t tell you just where it is, so have a walk round Mossbarrow a couple of times first. You’re looking for a split rock with a thorn bush growing out of it.',
+    thanks: 'That’s it! That’s the silver I saw! And the thorn bush is still there? I’m going down the tavern to show them. Thank you. Come along with me, and I’ll buy you a pie.' },
+
+  quick_fingers: { obj: [0, talk('Harbourmaster Ilsa', 'Tell Ilsa the gang has lost eight purses',
+      '“Eight purses? I’ve got eight people outside who’ve lost one, so that’s the best thing I’ve heard since breakfast. Who did it? Was it somebody quite short, with a hood?”',
+      '“All right, you don’t know. If you happen to see them, say thank you from me. And say I’d like my good pen back as well.”')],
+    blurb: 'There’s a gang on the docks stealing purses from people with luggage, and it gives the rest of us a bad name. So how about you steal a few back? Do it eight times and I’ll call it practice. Then would you go and tell Ilsa about it? She’ll ask you who did it. You’re no good with faces, are you?' },
+  salt_cod: { obj: [0, have('Chef Piers')], host: { item: 'perch', n: 2, lines: ['Chef Piers looks at your pan, front and back, and sits down without saying anything about it.',
+      '“I have cooked ninety suppers this week, and this is the first one I have sat down to. You have put butter on the perch and nothing else. Good. A man called Hobb would have put parsley on it.”',
+      'Both plates go back empty. On the way out, Chef Piers moves your pan to a better hook.'] },
+    blurb: 'I have a full room tonight and no salt cod. My supplier is a man called Hobb, and he has sent me potatoes. Would you cook me ten dishes? They can be anything you are good at. I shall write “chef’s selection” on the board, and nobody needs to know. And afterwards, if it is not too much trouble, might I come and eat at yours? I am never asked. Two perch would do very well.',
+    thanks: 'Ten plates went out, and ten came back empty. One man asked for vinegar, and I have spoken to him. Thank you. Thank you for my supper as well. I went home and slept for nine hours.' },
+  forged_in_salt: { obj: [talk('Harbourmaster Ilsa', 'Ask Ilsa which boat goes out first',
+      '“Thursday? That’s the Gannet at six in the morning, with salt and two passengers, and then the Mary Ellen at nine. So the Gannet first, please. Her rudder’s tied on with washing line.”',
+      '“And tell Tolla I’ve got the money this time. I’ve counted it twice, and it’s in the blue tin.”'), 1],
+    blurb: 'The boats need new fittings, and they want them by Thursday. I can’t get it all done by myself in time. Could you smith four pieces for me? And before you start, could you ask Ilsa which boat’s going out first, so I know whose hinges we’re making? She’ll have it written down. I’d go, but I’ve got a pan of nails on.' },
+  sm_wreckers: { obj: [0, talk('Smith Tolla', 'Ask Tolla about her diving bell',
+      '“She’s asked you to ask me, has she? The bell floats. It leaks a bit round the window, but so would you, it’s been down there eleven years.”',
+      '“Tell Ilsa she can have it on Thursday. And tell her she still owes me for the last one. Actually, don’t. I’ll tell her.”')], swap: ['fishing', 'smithing'],
+    blurb: 'We’re trying to save what we can from the old wrecks, but there are things living in them. We call them wrecklings. Could you clear out five of them for me? And would you ask Tolla whether her diving bell still floats? She won’t tell me, because I still owe her for the last one.' },
+
+  deep_vein: { obj: [0, talk('Foreman Dunmore', 'Ask Dunmore if the old props will hold',
+      '“The old workings? The props are sound. No, hold on. The first eight are sound. The ninth one’s got a crack in it, about so long, and I’d want it changed before anybody goes under it.”',
+      '“My dad put that one in. So say eight sound and one not. And say I’ll change it myself, if she doesn’t mind.”')],
+    blurb: 'We’re short of coal, and there’s plenty of it down in the old workings. Could you fetch me ten lumps from the top end? And I’m not sending my lot in any deeper until I know it’s safe, so would you ask Dunmore if the props will hold another winter? If one creaks, come out. If your lamp burns blue, come out. I’ll be up here with the book until you’re back.',
+    thanks: 'That’s the coal. Good. So it’s eight sound, and Dunmore’s changing the ninth? Then that’s what goes in the book. And you came out the way you went in? That’s all I wanted to hear. Thank you.' },
+  frozen_catch: { obj: [1, take('Captain Hrod', 'lobster', 2, 'Take 2 cooked lobsters to Captain Hrod',
+      'Captain Hrod looks at the two lobsters, and then at the four men on the wall, who are also looking at them.',
+      '“I am on duty. I did tell Brunn that. Thank you. I will share them out, because my men can smell them, and it would not be fair.”',
+      '“Please tell Brunn that I will come to the supper, if the snow holds off. I have said that for six years. This year I mean to do it.”')],
+    blurb: 'It’s our midwinter supper soon, and every family brings something. I stood up in front of three hundred people and promised them lobster, and I haven’t got any lobster! Could you cook me six? And take two up to Hrod on the gate, will you? He’ll tell you he’s on duty. Give them to him anyway! Do that and you’re sitting next to me!' },
+  dwarven_steel: { obj: [1, talk('Captain Hrod', 'Ask Captain Hrod to try one',
+      'Captain Hrod takes the best of the five outside and hits the gatepost with it.',
+      '“I have hit it eleven times, and it has not bent. I have hurt my wrist a little. It is better than what my men carry.”',
+      '“Please tell Grotta I said so. I would say it myself, but the last time I did that, I was handed a broom.”')],
+    blurb: 'I’d like to see how you work. Could you make five things and bring them to me? I’ll show you where they’re weak. And ask Captain Hrod to try one first. He hits things harder than I do.',
+    thanks: 'This is good steel. I looked for a weak spot and I couldn’t find one. Hrod couldn’t either, and now his wrist hurts. You can use the big anvil whenever you like.' },
+  trollbane: { obj: [0, talk('Hearthkeeper Brunn', 'Ask Brunn how the two drivers are',
+      '“Hrod’s drivers? Come in, shut the door, they’re by the fire! One’s got his leg up on a stool, and the other’s had three bowls and wants to know what’s for pudding!”',
+      '“Tell Hrod they’ll be driving again by Friday! The trouble is getting them to leave. I had a driver here once who came in for an hour, and that was, oh, hang on, the soup!”')],
+    blurb: 'Mountain trolls have attacked our supply carts four nights in a row, and nobody will take the road now. I do not blame them. We need the flour on those carts. Would you drive the trolls off for us? If you deal with twelve of them, I think the rest will go home. And would you look in on my two drivers? They were hurt on Monday. Brunn has them in the hearth hall, and I have not had time to ask how they are.' },
+  ip_chimes: { obj: [0, walk('ironpeak')], swap: ['defence', 'exploration'],
+    blurb: 'Goats have been knocking stones down on to the high pass. The last convoy left here with fourteen carts and arrived with eleven, and the next one goes on Friday. Could you hunt six of the goats before then? I would also like somebody to walk the roads round Cold Edge twice, and tell me where the stones have come down. I do not have a man to spare for it.' },
+  ip_gold: { obj: [1, take('Smith Grotta', 'bar_gold', 5, 'Take 5 gold bars to Grotta',
+      'Grotta puts the five bars on the bench in a row and scratches each one with a nail.',
+      '“That’s good gold. I can beat it thin enough to cover both doors. It’ll take me two nights.”',
+      '“Dagna’s gran told me about that wedding as well. I was six. I’ll do the hinges too, and there’s no charge for the hinges.”')],
+    blurb: 'See the doors on the hall? They used to be covered in gold. My gran saw them like that at a wedding, and she never stopped talking about it. It won’t help anybody dig, but I’d like to put it back. Could you smelt five gold bars, and take them round to Grotta to be beaten flat?' },
+  ip_frostpelt: { obj: [mend('ironpeak'), 1, 2],
+    blurb: 'The long night’s coming, and I’ve got guards going out in thin jackets! They’ll freeze! Could you make me eight good warm pieces of gear? And chop twenty maple logs for the fires? And finish mending one of our buildings, any one you like, so there’s another roof to sit under! Then come in and get warm yourself, there’s always a pot on.' },
+
+  yew_planks: { obj: [0, talk('Nan Poole', 'Ask Nan Poole about the graveyard yews',
+      '“The yews? Yes, love, tell him he’s welcome. He’ll want the ones along the north wall. Arthur’s under the big one by the gate, and he always liked the shade, so leave that where it is.”',
+      '“And tell him to come in for a cup of tea next time, instead of standing out there in the rain. I can see him from the window.”')],
+    blurb: 'I’m sorry to ask, but it’s the boats. The wood rots here faster than I can change it, and I’ve got one in at the moment that’s mostly moss. Yew’s the best thing, because it’s oily and it keeps the water out. Could you cut me twelve logs of it? Oh, and the good ones grow round the graveyard, so could you ask Nan Poole if she minds? I got as far as the gate, but I didn’t like to knock.' },
+  bone_collector: { obj: [0, talk('Mother Alder', 'Ask Mother Alder for some lavender',
+      '“Lavender for the graves? I’ve got a bag put by. And tell Nan to keep some of it back for her own pillow. She’s been up half the night with this, and it’s no good for her.”',
+      '“You’ve been standing in that bog, haven’t you? I can hear it on your chest. Have some ginger in hot water when you get home, and don’t leave it until the morning.”')],
+    blurb: 'The dead have got up again, love. It’s all this rain, it lifts them. Some of them walk home, and it frightens the people who live there now. Would you lay twenty of them back down for me? Be gentle if you can, because I know most of them. And would you ask Mother Alder for some dried lavender? I tuck a bit in beside them, and they seem to settle.' },
+  swamp_supper: { obj: [1, have('Mother Alder')], host: { item: 'monkfish', n: 2, lines: ['Mother Alder looks in your cupboard first. She finds the onions and moves them to the front.',
+      '“You’ve got more in than I thought. Eat the greens before the bread, and shut that window at night, with this damp. And this is cooked right through. That’s what I like to see.”',
+      'She watches you finish yours before she starts on hers.'] },
+    blurb: 'People come in off the ferry cold and hungry, and I like to give them something hot. Monkfish is the best thing for them, it’s good for the blood. Could you cook me twelve? And then I’d like to come round to yours, if you’ll have me, because I don’t think you’re eating properly and I want to see what’s in your cupboard. Do two monkfish, and one of those is for you.' },
+  gf_lanterns: { obj: [0, walk('gloomfen'), 2], swap: ['defence', 'exploration'],
+    blurb: 'It’s my lantern posts. The beavers have chewed through fifteen of them, and now people are walking straight off the path into the bog. Could you deal with fifteen of the beavers, and cut me thirty yew logs for new posts? And would you walk round Mucklefen a couple of times, and tell me where it’s darkest? I did try, but I heard something and came home. Sorry, that’s a lot, isn’t it?' },
+  gf_rivets: { obj: [talk('Smith Tolla', 'Show Sorrel’s drawing to Tolla',
+      '“Who drew this, Sorrel? It’s good. The head wants to be a bit wider, or it’ll pull through when the wood swells. I’ve marked it there in pencil. There’s no charge, I’ve enjoyed it.”',
+      '“I’ve used nails all my life, and I’d have told you there was nothing wrong with a nail. Would you ask if I can have the drawing back when it’s finished with? I’d like to make some.”'), 1],
+    blurb: 'Ordinary nails only last about a month in this water, so I’ve designed a new sort of rivet. I think it’ll work, but it has to be made of adamant. Could you smelt me five adamant bars? And would you show my drawing to Tolla, in Saltmere, first? I’d feel better if somebody who knows about nails had looked at it. Sorry, I know that’s a lot to ask for a rivet.' },
+  gf_reeds: { obj: [0, have('Nan Poole')], host: { item: 'roast_duck', n: 1, lines: ['Nan Poole wipes her feet twice and takes the chair where she can see the door.',
+      '“Morwenna did the duck on Sundays, and I did the washing-up. She always gave me the crispy bit. I never asked for it, she’d just put it on my plate.”',
+      'You give her the crispy bit. She doesn’t say anything for a while, and then she asks if there’s any more tea.'] },
+    blurb: 'There are reedstalkers all along the path to Morwenna’s, love. I like to walk out that way of an evening, and I can’t now. I’m sixty-eight, I can’t fight them. Could you clear eight of them for me? I’ll show you where it’s safe to put your feet. And might I come to you for my supper that night? My sister used to do a roast duck, and I’ve not had one since.' },
+
+  forge_of_embers: { obj: [talk('Warden Ignis', 'Ask Warden Ignis which tubes are safe',
+      '“The third tube and the fifth are safe today. The fourth isn’t. I’ve put a rope across it, and a sign, and I’ve still had to pull two people out this week.”',
+      '“If you can feel the heat through your boots, come back up. I’d rather have you back than the ore. And ask Dob about my gloves, would you? They were new.”'), 0],
+    blurb: 'There’s runite ore down in the lava tubes, and I can’t get to it, because my gloves caught fire! Would you fetch me five lumps? Ask Warden Ignis which tubes are safe before you go down, the wardens keep a map. Wrap your hands up, take plenty of water, and mind yourself on the left, it’s all runny down there.' },
+  shark_feast: { obj: [talk('Dob the smith', 'Ask Dob if the big pan is mended',
+      '“The pan! It’s done! It’s been done since Tuesday! I’ve been frying eggs in it, only don’t tell Bax. Mind yourself, that end’s still hot.”',
+      '“I’ve put three rivets in it instead of two, so it’ll never come off again. Do you think Bax’ll notice?”'), 1],
+    blurb: 'I’m packing food for the march, and I’ve worked out that we need fifteen sharks. I’ve checked it four times. Could you cook them for me? You can use the big pan. The handle came off it, so Dob has it, and you’ll need to ask if it’s mended. It went out of here with one handle and two rivets, and I’d like it back the same.',
+    thanks: 'That’s all fifteen, and it’s enough for the march with nine portions over. Thank you. This pan’s got three rivets in it. It went out with two. I’m going to sit down now for five minutes.' },
+  drakehide_deal: { obj: [0, talk('Warden Ignis', 'Ask Warden Ignis how many are going',
+      '“It was nine. Then the baker’s two daughters joined on Monday, so it’s eleven. I should have told Bax. I’ve been up on the wall every night, and I forgot.”',
+      '“Would you say I’m sorry? And would you ask if there are any small gloves in the stores? One of the girls has come in her father’s, and they fall off.”')], swap: ['crafting', 'defence'],
+    blurb: 'The ember drakes have taken over the west path, and a third of our supplies aren’t getting through. Could you deal with twenty-five of them for me? And would you ask Warden Ignis how many people are going out on the next patrol? I’ve packed for nine. If it’s ten, somebody’s going without a blanket, and I’ll have to tell them so.',
+    thanks: 'The west path’s open again, and all thirty blankets came through this morning. And thank you for asking about the patrol. Eleven! I’ve unpacked everything and packed it again, and I found some small gloves. Go and get some sleep.' },
+  ef_glass: { obj: [0, 1, have('Dob the smith')], host: { item: 'swordfish', n: 2, lines: ['Dob drinks two jugs of water in the doorway, and then sits as far away from the fire as your room allows.',
+      '“This is lovely! It’s so cool in here! Look, I can see my own breath! No, I can’t, that’s smoke, that’s coming off my sleeve. Mind yourself!”',
+      'Dob eats both swordfish and falls asleep in the middle of telling you about chimneys.'] },
+    blurb: 'You won’t believe this, there’s a herd of buffalo rolling about on my runite! The ore’s full of ash now, and every blade I make has bubbles in it. Could you shift twelve of them for me, and dig me fifteen clean lumps? And can I come and sit in your house for a bit? I’m melting! Do us a couple of swordfish, and leave the window open!' },
+  ef_hounds: { obj: [0, walk('emberfall')], swap: ['hitpoints', 'exploration'],
+    blurb: 'I’m worried about the rim of the volcano. There are hounds running along it in packs, and we can’t get anywhere near Pyrrhax until it’s clear. Could you break up twelve of them? And would you walk the paths round Smeltham twice, and tell me which ones will still take a loaded cart? I’ve got six wardens who can climb, and I need all of them on the wall.' },
+  ef_anglers: { obj: [1, take('Chef Piers', 'anglerfish', 1, 'Take a cooked anglerfish to Chef Piers',
+      'Chef Piers puts the anglerfish on a clean plate and walks all the way round it.',
+      '“This is properly cooked. Thank you. It should be packed in salt and bay, three to a bag, and the bags must hang up. It will keep for nine days. It will keep for ten if nobody opens the bag to look at it.”',
+      '“I once sent a man called Dobbs off on a journey with a good pie, and he carried it in his hat.”')],
+    blurb: 'I need food for the wardens’ march that’ll keep for nine days. We tried shark, and it was off after six. I’m told anglerfish lasts longer. Could you cook me fifteen? And would you take one to Chef Piers in Saltmere, and ask how it should be packed? I’ve got two barrels and forty bags, and I don’t know which to use.' },
+
+  sr_astral: { obj: [talk('Dob the smith', 'Ask Dob how a bell is cast',
+      '“A bell? Ooh, I’ve always wanted to do a bell! Right, you pour it upside down, all in one go, and you don’t stop, not even if your sleeve’s on fire!”',
+      '“And then you leave it in the ground for three days. Everybody digs it up after two, because they can’t wait, and that’s when it cracks. Tell them three, from me!”'), 1],
+    blurb: 'Have you heard our bells? They sound like saucepans. The raiders took the big one, and then a storm cracked the small ones. I’d like to have them cast again. Could you smelt me five astral bars? And would you ask the smith at Smeltham how it’s done? None of us has ever cast a bell, and Brother Aldous has offered to try it with a bucket.' },
+  sr_apiary: { obj: [0, mend('skyreach')],
+    blurb: 'Did you hear the wind last night? It took the roof off the apiary, and I’ve got two hundred thousand bees in the laundry. Could you saw me twenty magic planks for the hive covers? And would you finish mending one of our buildings, any of them, so that I’ve got somewhere else to do the washing? If you hum to the bees, they stay quite calm.' },
+  sr_golems: { obj: [0, walk('skyreach')], swap: ['melee', 'exploration'],
+    blurb: 'Do you mind heights? The golems on our stairs used to let us go by, and now they don’t seem to know us. Could you clear the way for us? There are twenty of them. And would you walk round Highstairs twice, and see whether the top path’s still there? I used to go up there to eat my lunch.',
+    thanks: 'So the top path’s still there? Then I’ve got a sandwich to make. Thank you. The stair’s clear right up to Zephyrion’s eyrie, and one of the brothers has already stopped halfway to look at the view.' },
+
+  hc_echoes: { obj: [0, talk('The Last Warden', 'Ask the Last Warden for the names',
+      '“Names. Yes. I remember the kitchen best. Agnes. Little Tom, and Big Tom. A boy called Fitch, who was always asleep on the flour.”',
+      '“Please tell the Herald that I am not cross about the door. I was, for about a hundred years. It is a long way across the courtyard now. Perhaps we could meet in the middle.”')],
+    blurb: 'There are things in the halls called echohusks, and they talk in the voices of people I used to know. I heard Walter yesterday, asking what was for supper. Could you quiet ten of them for me? I’d like to write everybody’s names down, and I can’t think while they’re talking. And would you ask the Warden for any I’ve forgotten? We haven’t spoken for a while. It was about a door.' },
+  hc_foundations: { obj: [0, 1, talk('Foreman Dagna', 'Ask Dagna how to fill a hole',
+      '“How deep is it? You don’t know. How wide? You don’t know that either. Right. And how close did you stand to the edge of it?”',
+      '“Put the wood in first, crossways, and then the stone, and pack it down hard. Walk on it yourself before you let anybody else. And find that Herald a hat.”')],
+    blurb: 'There’s a big hole in the road here, and nobody can get across. I’ve tried filling it with ordinary stone, and the stone just goes. Voidstone stays where you put it, and so does gloomwood. Could you bring me twenty-five of each? I measured the hole tomorrow. Yesterday, I mean. Sorry. And could you ask the foreman at Cold Edge which goes in first? I tried the stone first, and then the wood floated off.' },
+  hc_threads: { obj: [0, talk('Hester', 'Ask Hester for some blankets',
+      '“Blankets? I’ve got nineteen, and I’ve aired them every spring. Nobody’s used one for eleven years. Take the lot.”',
+      '“I’ll bring them up myself, now I think of it. I’ve looked at the back of that hall from my kitchen window for years, and I’d like to see it come down. What time does it start?”'), 2],
+    blurb: 'The old court should have fallen down years ago, and it’s only standing because the threadsaints are holding it up. I’d like it to come down safely. Could you cut twelve of them loose for me, and catch thirty void eels? We’ll be watching it all night, and people will get hungry. And would you ask Hester at the inn if she’s got any blankets? I did ask, but I think that was a different Hester.' },
+  hc_rooms: { obj: [0, mend('hollow')],
+    blurb: 'I’ve got nine rooms, and there isn’t a proper bed in any of them. People will start coming up that road again one day, and they’ll want to lie down. Could you saw fifteen elder planks for the frames? And would you finish mending one of the buildings out there, any of them? It’s the first thing people see, and at the moment they see it and turn round. I’ve got plenty of blankets.',
+    thanks: 'Nine beds! And there’s a light on across the way, so it looks as if somebody lives here. Thank you. I’ve tried every one of the beds, and I fell asleep on number seven. You can have room four whenever you like. It’s ninepence, with breakfast.' }
+};
+
+const old = id => { const r = rec(id); return !!r && !r.nq; };
+{ const stamp0 = Q.questStamp; Q.questStamp = id => D.QUEST_NEW[id] ? { nq: 1 } : stamp0 ? stamp0(id) : {}; }
+const accessor = (q, k, fresh) => { const d = Object.getOwnPropertyDescriptor(q, k) || { value: undefined }, was = d.get ? d.get : () => d.value; let now = fresh;
+  Object.defineProperty(q, k, { configurable: true, enumerable: true, get: () => old(q.id) ? was.call(q) : now(was), set: v => { now = () => v; } }); };
+for (const [id, c] of Object.entries(D.QUEST_NEW)) { const q = D.QM[id]; if (!q || (c.host && !D.ITEMS[c.host.item])) { delete D.QUEST_NEW[id]; continue; }
+  const twist = Q.questTwist ? Q.questTwist(id) : null, before = q.obj, base = c.obj.map(o => typeof o === 'number' ? before[o] : o);
+  const other = twist ? base.map(o => o === before[twist.i] ? Object.assign({}, o, twist.b.obj) : o) : base;
+  c.obj = base; accessor(q, 'obj', () => twist && Q.questTwistPick(id) === 'b' ? other : base);
+  accessor(q, 'blurb', () => (id === 'trollbane' && Q.hrodPage ? Q.hrodPage() : '') + c.blurb); if (c.thanks) accessor(q, 'thanks', () => c.thanks); accessor(q, 'host', () => c.host);
+  if (c.swap) { const [from, to] = c.swap; accessor(q, 'reward', was => { const r = was.call(q); if (!r || !r.xp || !(from in r.xp) || !D.SK[to]) return r; const xp = {}; for (const [k, n] of Object.entries(r.xp)) xp[k === from ? to : k] = (xp[k === from ? to : k] || 0) + n; return Object.assign({}, r, { xp }); }); }
+  q.mixed = true;  }
+
+D.QUEST_LEAVES = {
+  wb_tattercaps: { recipe: 'half_cloth' }, dwarven_steel: { recipe: 'thrifty_steel' }, frozen_catch: { recipe: 'midwinter_soup' }, swamp_supper: { recipe: 'alders_broth' }, sr_tea: { recipe: 'moonmelon_tea' },
+  boar_hunt: { item: 'deer_hide', who: 'Hunter Wynn' }, sm_wreckers: { item: 'plank_willow', who: 'Harbourmaster Ilsa' }, ip_gold: { item: 'bar_gold', who: 'Smith Grotta' },
+  yew_planks: { item: 'plank_yew', who: 'Boatwright Sorrel' }, sr_apiary: { item: 'honey', who: 'Abbot Tull' }, hc_soup: { item: 'cinder_roast', who: 'Hester' }
+};
+for (const [id, l] of Object.entries(D.QUEST_LEAVES)) { const q = D.QM[id]; if (!q || (l.recipe ? !(D.SECRET && D.SECRET[l.recipe]) : !D.ITEMS[l.item])) { delete D.QUEST_LEAVES[id]; continue; }
+  if (l.item && D.LOCAL_SUPPLIES) { const it = D.ITEMS[l.item]; D.LOCAL_SUPPLIES.push({ id: 'quest:' + l.item, quest: id, who: l.who, town: q.town, item: l.item, standing: 0, price: Math.max(4, Math.ceil(it.val * (it.heal ? 4 : 2.5))), carry: it.heal ? 12 : null }); } }
+const list = L => L.map(([k, n]) => `${n} ${count(n, k)}`).join(', ').replace(/, ([^,]*)$/, ' and $1');
+{ const l0 = Q.questLeaves; Q.questLeaves = q => { const out = l0 ? l0(q) : [], l = q && D.QUEST_LEAVES[q.id]; if (!l) return out;
+    if (l.recipe) { const r = D.SECRET[l.recipe], rec = D.RECIPES[r.rec]; out.push({ ic: Q.ico(r.skill), art: Q.artImage ? Q.artImage('skill', r.skill, 64) : Q.ico(r.skill), name: `Recipe: ${rec.name}`, text: `${D.SK[r.skill].name} level ${r.lvl}. Takes ${list(Object.entries(rec.in))}. Makes ${list(Object.entries(rec.out))}.` }); }
+    else out.push({ ic: Q.ico(D.ITEMS[l.item].ic), art: Q.itemIco(D.ITEMS[l.item]), name: `${D.ITEMS[l.item].name} for sale in ${townName(q.town)}`, text: `Look under Local supplies in the shop there. It’s ${shortName(l.who)} who sells it.` });
+    return out; }; }
+{ const rt0 = Q.rewardText; if (rt0) Q.rewardText = (r, q) => rt0(r, q).concat(q ? Q.questLeaves(q).map(l => l.name) : []); }
+{ const c0 = Q.claimQuest; if (c0) Q.claimQuest = (id, ...rest) => { const was = (rec(id) || {}).s, out = c0(id, ...rest), l = D.QUEST_LEAVES[id];
+    if (l && l.recipe && was === 'ready' && (rec(id) || {}).s === 'done' && Q.learnRecipe) Q.learnRecipe(l.recipe, true); return out; }; }
+(Q.saveChecks = Q.saveChecks || []).push(st => { if (!st || !st.q) return; for (const [id, l] of Object.entries(D.QUEST_LEAVES)) { if (!l.recipe || !st.q[id] || st.q[id].s !== 'done') continue;
+  st.recipes = st.recipes || { known: {}, heard: {} }; st.recipes.known = st.recipes.known || {}; st.recipes.heard = st.recipes.heard || {}; if (!st.recipes.known[l.recipe]) st.recipes.known[l.recipe] = st.recipes.heard[l.recipe] = Date.now(); } });
+
+{ const t0 = Q.questObjectiveTasks; if (t0) Q.questObjectiveTasks = o => { if (!o || o.ev !== 'walk') return t0(o); const r = D.RECIPES['observe_' + o.key]; return r ? [{ kind: 'recipe', id: r.id, skill: r.skill, lvl: r.lvl }] : []; }; }
+
+const talkAt = (id, i) => { const q = D.QM[id], o = q && q.obj[i]; return o && o.ev === 'talk' ? o : null; };
+Q.talkedTo = name => Object.keys(D.QUEST_NEW).some(id => { const r = rec(id); return !!r && !!r.nq && D.QM[id].obj.some((o, i) => o.ev === 'talk' && o.key === name && (r.s === 'done' || (r.p && r.p[i] >= 1))); });
+const met = name => Q.talkedTo(name) || D.QUESTS.some(q => q.giver === name && ['active', 'ready', 'done'].includes((rec(q.id) || {}).s));
+const linesFor = o => { const f = Q.folkOf && Q.folkOf(o.key), hello = f && D.FOLK_HELLO && !met(o.key) ? D.FOLK_HELLO[f.id] : ''; if (!hello) return o.lines;
+  const at = o.lines.findIndex(l => l.startsWith('“')); return o.lines.map((l, i) => i === at ? '“' + hello + ' ' + l.slice(1) : l); };
+Q.talkWhy = (id, i) => { const o = talkAt(id, i), r = rec(id); if (!o || !r || r.s !== 'active') return 'There’s nothing to ask at the moment.'; if (r.p[i] >= 1) return 'You’ve already asked.';
+  if (Q.forecasting) return 'Not in a forecast.'; if (o.give && Q.have(o.give.item) < o.give.n) return `You need ${o.give.n} ${count(o.give.n, o.give.item)} in your pack.`; return ''; };
+Q.questTalk = (id, i) => { if (Q.talkWhy(id, i)) return false; const o = talkAt(id, i), before = JSON.parse(JSON.stringify(S()));
+  if (o.give) Q.take(o.give.item, o.give.n); rec(id).p[i] = 1;
+  if (Q.save && Q.save() === false) { Q.S = before; Q.fxDirty && Q.fxDirty(); Q.invDirty = true; Q.toast && Q.toast('That couldn’t be saved, so you haven’t asked yet.', true); return false; }
+  if (Q.journal) Q.journal('quest', o.give ? `You took ${o.give.n} ${count(o.give.n, o.give.item)} to ${o.key}.` : `You talked to ${o.key}.`, 'quest');
+  Q.questStorySettle && Q.questStorySettle(); Q.emit && Q.emit('quests'); return true; };
+UI.DO = UI.DO || {};
+UI.DO.qtalk = (id, i) => { const o = talkAt(id, +i), r = rec(id); if (!o || !r) return; const again = r.p[+i] >= 1, lines = again ? o.lines : linesFor(o);
+  if (!again && !Q.questTalk(id, +i)) { const why = Q.talkWhy(id, +i); if (why && Q.toast) Q.toast(why, true); return; }
+  Q.modal({ title: o.key, wide: true, body: `<div class="host-scene">${Q.folkPortrait ? Q.folkPortrait(o.key, 96, 'host-face') : ''}<div class="journal-reading">${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div></div>`,
+    actions: [{ label: again ? 'Close' : 'Thank you', primary: true, role: 'plain', fn: () => { Q.closeModal(); UI.render && UI.render(false); } }] }); };
+{ const x0 = UI.objectiveExtra; UI.objectiveExtra = (q, o, i) => { if (!o || o.ev !== 'talk') return x0 ? x0(q, o, i) : ''; const r = rec(q.id), face = Q.folkPortrait ? Q.folkPortrait(o.key, 64) : '', name = shortName(o.key);
+    if (!r || !['active', 'ready'].includes(r.s)) return face ? `<div class="obj-talk">${face}</div>` : '';
+    const did = r.p[i] >= 1, short = !did && o.give && Q.have(o.give.item) < o.give.n;
+    return `<div class="obj-talk">${face}<button class="btn" data-do="qtalk" data-a="${q.id}" data-b="${i}" ${short ? 'disabled' : ''}>${esc(did ? `What ${name} said` : `Talk to ${name}`)}</button>${!did && o.give ? `<span class="obj-give">${Q.itemIco ? Q.itemIco(D.ITEMS[o.give.item]) : ''}${esc(D.ITEMS[o.give.item].name)}: <b class="mono ${short ? 'short' : 'enough'}">${fmt(Q.have(o.give.item))} / ${o.give.n}</b></span>` : ''}</div>`; }; }
+
+{ const p0 = Q.objPage; if (p0) Q.objPage = (q, o) => o.ev === 'walk' ? 'exploration' : o.ev === 'restored' ? 'projects' : p0(q, o); }
+const card = id => { UI.tab = UI.tab || {}; UI.tab.questSelected = id; UI.questTab = 'current'; if (UI.view !== 'quests') Q.go('quests'); else UI.render && UI.render(false);
+  const go = () => { const b = document.querySelector('#view .obj-talk .btn:not([disabled]), #view .quest-host .btn'); if (b) { b.scrollIntoView({ block: 'nearest' }); b.focus({ preventScroll: true }); } }; typeof requestAnimationFrame === 'function' ? requestAnimationFrame(go) : go(); };
+{ const c0 = UI.DO.questcontinue; UI.DO.questcontinue = (id, ...rest) => { const q = D.QM[id], r = rec(id), o = q && r && (Q.unfinishedObjective ? Q.unfinishedObjective(q) : q.obj.find((x, i) => Q.objProg(q, r, i) < x.n));
+    if (o && (o.ev === 'talk' || o.ev === 'host')) return card(id);
+    if (o && o.ev === 'walk') return UI.focusTask('exploration', 'observe_' + o.key, 'Walks', 'exploration');
+    if (o && o.ev === 'restored' && UI.DO.openproject) { const open = Object.entries(D.PROJECTS).filter(([k, p]) => p.town === o.key && !p.relic && !S().projects[k]).map(([k]) => k);
+      const pick = open.find(k => Q.projectState && Q.projectState(k) === 'ready') || open.find(k => k === S().pinnedProject) || open[0]; if (pick) return UI.DO.openproject(pick); }
+    return c0 && c0(id, ...rest); }; }
 })();
 
 </script>
@@ -76034,6 +76249,7 @@ const found = (key, name, text, xp) => {
 Q.lowPlace = n => /^(The (?!Whalebone|Sleeping|King)|Nobody|A )/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : /^The /.test(n) ? 'the ' + n.slice(4) : 'the ' + n.charAt(0).toLowerCase() + n.slice(1);
 Q.placeGives = (town, kind) => kind === 'way' ? `Walks round ${townName(town)} are 25% quicker.` : kind === 'goods' ? `Walks round ${townName(town)} can bring back ${Q.lowItem(nm(second(town).id))} instead.` : `Rebuild it and it helps ${townName(town)} and ${townName(C.towns[town].next)}.`;
 Q.walkDone = id => { const r = D.RECIPES[id]; if (!r || Q.forecasting) return;
+  if (Q.qev) for (const t of r.walk ? [r.walk] : r.long ? C.walk[r.long].towns : []) Q.qev('walk', t, 1);
   if (r.walk) { const t = r.walk, k = Q.placeLook(t); if (!k) return; const z = at(t); z[k] = Math.min(Q.placeNeed(t, k), z[k] + 1);
     if (!Q.placeHas(t, k)) return;
     delete z.look; if (k === 'goods' && Q.rememberItem) Q.rememberItem(second(t).id);
@@ -77737,7 +77953,7 @@ const S = () => Q.S, esc = Q.esc || (s => String(s)), fmt = Q.fmt || (n => Strin
 const needed = () => {
   const need = new Set();
   for (const q of D.QUESTS) if (['active', 'ready'].includes(Q.questState(q))) for (const o of q.obj) {
-    if (o.ev === 'deliver' || o.ev === 'have') need.add(o.key);
+    if (o.ev === 'deliver' || o.ev === 'have') need.add(o.key); if (o.give) need.add(o.give.item); if (o.ev === 'host' && q.host) need.add(q.host.item);
     for (const t of Q.questObjectiveTasks?.(o) || []) if (t.kind === 'recipe') for (const k of Object.keys(D.RECIPES[t.id]?.in || {})) need.add(k);
   }
   for (const r of Object.values(D.RECIPES || {})) for (const k of Object.keys(r.in || {})) need.add(k);
@@ -79408,7 +79624,7 @@ const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
 const commit=sets('ruinset townspec supperhost workstart joinfit attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
 const select=sets('walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback chartopen copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const nav=sets('qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle dailyroute noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback chartopen copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';

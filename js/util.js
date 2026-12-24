@@ -79,6 +79,9 @@ DQ.keptArt = () => '';               // pixel_kept_gifts.js: a kept gift's pictu
 DQ.keptOffers = () => [];
 DQ.keptTownOf = () => null;
 DQ.gatherBonus = () => {};           // modular_tools.js: a fitted handle's extra log or ore
+DQ.questLeaves = () => [];           // quest_people.js, orders.js: what a quest opens for good, beside what it pays
+DQ.questStamp = () => ({});         // quest_people.js: marks a quest taken since its objectives changed
+DQ.talkedTo = () => false;           // quest_people.js: somebody a quest has sent you to speak to
 DQ.supplyAnywhere = () => false;     // treatises.js: a town whose local supplies any shop will sell you
 DQ.dropPull = () => 1;              // treatises.js: a tracked creature's drop the hero is after (a multiplier on its chance)
 DQ.extraXp = () => 1;               // systems.js: XP bonuses (a multiplier)

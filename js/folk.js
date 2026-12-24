@@ -217,7 +217,7 @@
 
   /* what you know: a note shows once its quest is finished; "meet" once any of their quests is under way */
   const qs = f => D.QUESTS.filter(q => q.giver === f.n);
-  const met = f => f.drifter ? !!(DQ.rookMet && DQ.rookMet()) : qs(f).some(q => ['active', 'ready', 'done'].includes(DQ.questState(q)));
+  const met = f => f.drifter ? !!(DQ.rookMet && DQ.rookMet()) : qs(f).some(q => ['active', 'ready', 'done'].includes(DQ.questState(q))) || DQ.talkedTo(f.n);
   const known = f => f.notes.filter(([k]) => k === 'meet' ? met(f) : k.startsWith('rook:') ? (DQ.rookBeat ? DQ.rookBeat() : 0) >= +k.slice(5) : DQ.questState(D.QM[k] || {}) === 'done');
   DQ.folkMet = () => F.filter(met);
   /* the states of someone's quests as the journal shows them (js/life.js reads it for their mood) */

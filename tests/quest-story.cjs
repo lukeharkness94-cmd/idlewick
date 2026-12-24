@@ -1,7 +1,7 @@
 /* The Story quests (owner, 4 Dec 2026, quest rewrite stage 3; js/quest_story.js): the eight town closers ask for cosy
    work (a restoration, a meal, a visitor at the hearth), never a fight, and each leaves something kept: two titles,
    two recipes, a restoration done for you, a lamp to wear, a companion's trick and a fitting for the house; hosting
-   takes the meal and is atomic; the Story quests keep a who-twist that is never asked (18 Dec 2026); the Questmaster needs every tiered quest
+   takes the meal and is atomic; the Story quests ask nothing (their unused second endings went 24 Dec 2026); the Questmaster needs every tiered quest
    and opens The Wick at Rest; an older hero keeps what a finished closer now gives and a closer in progress starts
    its new objectives from nothing.
    Start a local server, then: IDLEWICK_URL=http://127.0.0.1:8765/index.html node tests/quest-story.cjs */
@@ -20,7 +20,7 @@ const assert = require('node:assert/strict');
       out.kinds = closers.map(id => L[id].kind).sort().join(' ');
       out.realThings = closers.every(id => D.QM[id].obj.every(o => o.ev === 'restored' ? !!D.TOWN[o.key] : o.ev === 'host' ? !!(D.QM[id].host && D.ITEMS[D.QM[id].host.item] && D.QM[id].host.lines.length) : o.ev === 'smith' ? true : !!(D.ITEMS[o.key] || D.ITEMS['crop_' + o.key] || D.CROP[o.key])));
       out.problems = DQ.questRewardProblems();
-      out.twists = ['mq_smithing', 'mq_thieving', 'mq_crafting', 'mq_ranged', 'mq_magic', 'crownfall', ...closers].every(id => { const t = DQ.questTwist(id); return t && t.kind === 'who' && t.a.thanks && t.b.thanks; });
+      out.twists = ['mq_smithing', 'mq_thieving', 'mq_crafting', 'mq_ranged', 'mq_magic', 'crownfall', ...closers].every(id => !DQ.questTwist(id) && D.QM[id].thanks.length > 20);
       /* a restoration objective reads the town; hosting takes the meal */
       const q = D.QM.hc_bloom; S.q.hc_bloom = { s: 'active', p: [0, 0], cosy: 1 }; out.restored0 = DQ.objProg(q, S.q.hc_bloom, 0);
       const hollow = Object.entries(D.PROJECTS).filter(([id, pr]) => pr.town === 'hollow' && !pr.relic).map(e => e[0]); S.projects[hollow[0]] = true; S.projects[hollow[1]] = true; out.restored2 = DQ.objProg(q, S.q.hc_bloom, 0);
@@ -56,7 +56,7 @@ const assert = require('node:assert/strict');
     assert.ok(r.cosy, 'the eight closers ask for restorations, meals and visitors, never a fight');
     assert.equal(r.kinds, 'fitting item project recipe recipe title title trick', 'two titles, two recipes, a project, an item, a trick and a fitting');
     assert.ok(r.realThings, 'every closer objective names a real town, item or crop'); assert.deepEqual(r.problems, [], 'the reward check passes');
-    assert.ok(r.twists, 'the main quests, Crownfall and the closers keep both endings (only the first is said now, 18 Dec 2026)');
+    assert.ok(r.twists, 'the main quests, Crownfall and the closers ask nothing and have one ending');
     assert.deepEqual([r.restored0, r.restored2], [0, 2], 'a restoration objective reads the town’s finished buildings');
     assert.match(r.noMeal, /You need/, 'hosting needs the meal'); assert.equal(r.noHost, false); assert.equal(r.forecast, false, 'never in a forecast');
     assert.ok(r.hosted && r.mealGone === 0 && r.ready === 'ready' && r.twice === false, 'hosting takes the meal once and readies the quest');

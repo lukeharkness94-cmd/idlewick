@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
       /* errands: halved targets (spot checks against the old figures) */
       const tot = id => D.QM[id].obj.reduce((s, o) => s + (o.n || 0), 0);
       out.eggs = D.QM.egg_hunt.obj.map(o => o.n); out.sharks = D.QM.shark_feast.obj.map(o => o.n);
-      out.labelsAgree = D.QUESTS.filter(q => q.tier === 'errand').every(q => q.obj.every(o => !/\d/.test(o.label || '') || String(o.label).replace(/,/g, '').includes(String(o.n))));
+      out.labelsAgree = D.QUESTS.filter(q => q.tier === 'errand').every(q => q.obj.every(o => !/\d/.test(o.label || '') || String(o.label).replace(/,/g, '').includes(String(o.give ? o.give.n : o.n)))); /* a talk counts once; its label says how many you take (24 Dec 2026) */
       /* every errand pays its town's material, and so do the six plain-spoken ones */
       out.material = D.QUESTS.filter(q => q.rtype === 'material').length;
       out.errandsPay = D.QUESTS.filter(q => q.tier === 'errand').every(q => { const m = D.QUEST_TOWN_MAT[q.town]; return q.rtype === 'material' && m && (q.reward.items || {})[m[0]] >= m[1]; });

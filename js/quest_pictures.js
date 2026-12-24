@@ -29,7 +29,8 @@ Q.objectivePicture = o => { const k = o.key, ev = o.ev; let p = null;
   if (ev === 'mine') p = node('mine', k); else if (ev === 'chop') p = node('wood', k); else if (ev === 'catch') p = node('fish', k) || anyItem(k);
   else if (ev === 'thieve') p = emblem('thieving'); else if (ev === 'harvest') p = item('crop_' + k) || anyItem(k);
   else if (['kill', 'boss', 'guide'].includes(ev)) p = mon(k); else if (ev === 'guildfight') p = mon(String(k).split(':')[1]);
-  else if (ev === 'visit') p = icon('flag'); else if (ev === 'sail') p = emblem('sailing') || icon('sailing'); else if (ev === 'survey') p = icon('map');
+  else if (ev === 'talk') { const f = Q.folkOf && Q.folkOf(k); p = f && Q.folkUrl ? { url: Q.folkUrl(f, 1), w: 32, h: 32 } : icon('quest'); }
+  else if (ev === 'visit') p = icon('flag'); else if (ev === 'walk') p = icon('map'); else if (ev === 'sail') p = emblem('sailing') || icon('sailing'); else if (ev === 'survey') p = icon('map');
   else if (ev === 'train') p = mon(String(k).replace(/^bond_/, '')) || emblem('beastmastery'); else if (ev === 'study') p = icon('research');
   else if (ev === 'restored') p = icon('house'); else if (ev === 'host') p = (Q.questMeal && item(Q.questMeal(o))) || icon('house');
   else if (ev === 'openingwork') p = (A.decorUrl && { url: A.decorUrl('footstool'), w: 16, h: 16 }) || item('log_normal');
@@ -57,7 +58,8 @@ Q.questBuild = q => { if (q.build) return Object.assign({ name: q.buildName || '
 const scale = p => p.w >= 32 ? 1 : 2; /* every cell is 32 px: 16 px sprites at 2x, 32 px sprites at 1x */
 const cellsFor = o => Math.min(CELLS, o.n);
 const filledFor = (o, v) => Math.min(cellsFor(o), Math.floor(v / o.n * cellsFor(o) + 1e-9));
-const rowHtml = (q, j, v) => { const o = q.obj[j], p = Q.objectivePicture(o); if (!p) return ''; const k = scale(p), n = cellsFor(o), f = filledFor(o, v);
+const rowHtml = (q, j, v) => { const o = q.obj[j]; if (o.ev === 'talk') return ''; /* their face and the button are in the row already (js/quest_people.js) */
+  const p = Q.objectivePicture(o); if (!p) return ''; const k = scale(p), n = cellsFor(o), f = filledFor(o, v);
   const trail = o.ev === 'visit' && o.n === 1;
   const src = k > 1 && p.id && Q.itemFineUrl ? Q.itemFineUrl(p.id, k) : p.url; /* a 16 px item at 2x is drawn at twice the detail */
   const cells = Array.from({ length: n }, (_, i) => `<i class="qp-cell ${i < f ? 'got' : ''}"><img src="${src}" width="${p.w * k}" height="${p.h * k}" alt="" draggable="false"></i>`).join('');

@@ -8,9 +8,6 @@
    you, a thing to wear, a trick for your companion and a fitting for the house. All of them are read from the quest
    being done, so nothing new is saved and a hero who finished one before keeps what it now gives.
 
-   The five main quests, Crownfall and the eight closers each ask who the work was for once it is done (a 'who' twist):
-   the closing words change and the journal remembers, nothing is locked.
-
    Questmaster: every tiered quest done (the 64 and the nine relic chapters) pays the old 25,000 coins through its
    achievement, earns the title "Questmaster of Idlewick", puts a cup on the hearth's shelf and opens a last chain of
    three, The Wick at Rest. */
@@ -133,27 +130,8 @@ LAST.wick_rest = { kind: 'title', name: 'Keeper of the Wick', text: 'A title to 
 for (const id of Object.keys(LAST)) { const q = D.QM[id]; if (!q) continue; q.rtype = 'lasting'; q.lasting = LAST[id]; }
 for (const id of ['wick_supper', 'wick_table']) if (D.QM[id]) D.QM[id].rtype = 'plain';
 
-/* ---------- who the work was for (the Story quests' twist) ---------- */
-const who = DQ.questWho, add = DQ.questTwistAdd;
-if (who && add) {
-  add('mq_smithing', who('The first thing off the cold forge: who has it?', 'Brannoc keeps it', 'There, it’s drawing well. Edda would say the bellows need new leather, and she’d be right. Bring me what you make and I’ll have a look at the edges for you.', 'It goes on the village gate', 'They’ve hung it on the gate. Would have filed that edge first, if anybody had asked.'));
-  add('mq_thieving', who('What happens to what you lifted?', 'It goes back, quietly', 'You were watching the wrong hand again! You caught me, though, so that’s a pass. Try the mill lane on a Thursday, and don’t spend it in front of the people it came from, will you?', 'Whisper keeps one small thing', 'I kept the button. Sentiment. Don’t look at me like that, it was a nice button.'));
-  add('mq_crafting', who('Your first stitching: who wears it?', 'Hettie’s shop window', 'There, that seam will hold. Pull on it, go on. If one goes wrong, unpick it straight away, dear. The sergeant never does, and you should see his trousers.', 'The scarecrow by the green', 'The scarecrow’s never looked smarter, dear. Orrin said good morning to it.'));
-  add('mq_ranged', who('Where does your first target hang?', 'Wynn’s lodge wall', 'That was really good shooting. Here’s your bow. And some arrows, sorry, I nearly forgot the arrows. I’ve kept the target you used, and I’ve, um, I’ve put it up on my wall.', 'The mill, where the children can see', 'The, um, the mill children are throwing acorns at it. They say the arrow hole was them.'));
-  add('mq_magic', who('The first page you dried: where does it go?', 'Back on Merrow’s shelf', 'You’ve found all of it, even page forty! I’d assumed that one was inside a fish. Here, take the staff and some runes. If anything in your house starts humming, put it outside and come and get me.', 'Read aloud on the quay', 'The dockhands asked how the book ends (in an index, I’m afraid, they were very good about it).'));
-  add('crownfall', who('The Hollow King’s crown: what is done with it?', 'The Herald buries it', 'It’s over. I’ve buried his crown in the garden, and I said a few words. Thank you. I’ve been waiting here for a very long time.', 'It goes to the museum', 'They have put it behind glass with a card. Children point at it. He would have hated that.'));
-  add('wb_granary', who('Who sits at the head of the granary table?', 'Mabel, obviously', CLOSERS.wb_granary && CLOSERS.wb_granary.thanks, 'Nobody: it’s a round of benches', 'There were nineteen for supper in the end, all on benches, and nobody could get up without everybody getting up. You’d better look after the granary from now on, love, it’s mainly sweeping.'));
-  add('mb_bellhares', who('Who else hears the recipe?', 'Only you', CLOSERS.mb_bellhares && CLOSERS.mb_bellhares.thanks, 'The mill children, listening at the door', 'They heard every word through your door, the little ferrets. Well, it’s theirs too then, dear. One of them wrote it on his hand.'));
-  add('sm_fleet', who('The first mended boat: what is she called?', 'Tolla names her', 'The fittings are on, and the boats are watertight. And I said we’d owe you one, so my crew’s finished the next building on the harbour list. There’s nothing to pay. I’ve named the first boat Enough Iron.', 'The harbour children name her', 'The children named her Boaty, so that’s what I’ve painted on her, no charge. The yard’s done the next job on the harbour list for you.'));
-  add('ip_longnight', who('Who has the first watch of the long night?', 'Hrod, as ever', CLOSERS.ip_longnight && CLOSERS.ip_longnight.thanks, 'The youngest, with Hrod asleep by the brazier', 'The recruit ordered me to sleep, so I slept. Keep the lamp, and do not mention it.'));
-  add('gf_wraithlight', who('The fed walkers: where do they sleep?', 'Mother Alder’s hall', CLOSERS.gf_wraithlight && CLOSERS.gf_wraithlight.thanks, 'Sorrel’s boat shed', 'Sorrel put them up among the hulls. Nobody followed a light last night. One followed your animal home instead, and stayed.'));
-  add('ef_furnace', who('The first pour from the woken furnace: what is cast?', 'A bell for the watch', 'She’s lit again, thank you. We cast a bell with the first pour. It’s out of tune, and nobody minds. Come and watch how I bank the coal. An old smith taught me, and you may as well know it too.', 'Nails, for whoever needs them', 'We poured nails, four hundred of them, and most of the roofs are tighter for it. Now watch how I bank the coal.'));
-  add('sr_hermit', who('Who tells the brothers the answer?', 'Tull, gently', CLOSERS.sr_hermit && CLOSERS.sr_hermit.thanks, 'You, at supper', 'You told them over supper, which was the answer, so they got it twice. Brother Aldous has not stopped laughing.'));
-  add('hc_bloom', who('Where in the Hollow do its seeds go, come autumn?', 'The quiet garden', CLOSERS.hc_bloom && CLOSERS.hc_bloom.thanks, 'Every doorstep', 'A seed for every doorstep. Most of the houses are empty, but I knocked first. It opened this morning, in your window.'));
-}
-
 /* ---------- handing in, hosting, readiness ---------- */
-const settle = () => { if (!S() || !S().q || DQ.forecasting) return; for (const q of D.QUESTS) { if (!q.cosy) continue; const z = rec(q.id); if (!z || z.s !== 'active') continue;
+const settle = () => { if (!S() || !S().q || DQ.forecasting) return; for (const q of D.QUESTS) { if (!q.cosy && !q.mixed) continue; const z = rec(q.id); if (!z || z.s !== 'active') continue;
   if (!Array.isArray(z.p) || z.p.length !== q.obj.length) z.p = q.obj.map(() => 0);
   if (q.obj.every((o, i) => DQ.objProg(q, z, i) >= o.n)) { z.s = 'ready'; DQ.log && DQ.log(`Quest ready: ${q.name}.`, 'quest');
     if (!(DQ.sim && DQ.sim.on) && DQ.notify) DQ.notify({ kind: 'quest', key: 'qr:' + q.id, icon: 'quest', col: '#d8a64a', title: 'Quest ready to claim', text: q.name, action: { label: 'Claim reward', fn: () => DQ.go('quests') }, sound: 'quest', ttl: 12000 });
