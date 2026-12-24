@@ -91,8 +91,9 @@ const SETUP = {
           if (re.test(text)) r.push(['R1', `"${name}" (${why}) named on the page: …${ctx(text)}…`]);
           else if (re.test(tips)) r.push(['R1', `"${name}" (${why}) named in a tooltip: …${ctx(tips)}…`]);
         }
-        /* R2 */
-        root.querySelectorAll('.illustrated-card.locked').forEach(c => { if (!vis(c)) return; const t = c.innerText; const nm = c.querySelector(':scope>b'), art = c.querySelector('.choice-art');
+        /* R2; a place may be named: a town the hero has reached, and the long walks (owner, 24 Dec 2026: something to work towards) */
+        const places = new Set([...D.TOWNS.filter(t => DQ.townUnlocked(t.id)), ...((D.CHART || {}).long || [])].map(x => x.name));
+        root.querySelectorAll('.illustrated-card.locked').forEach(c => { if (!vis(c)) return; const t = c.innerText; const nm = c.querySelector(':scope>b'), art = c.querySelector('.choice-art'); if (nm && places.has(nm.textContent.trim())) return;
           if (nm && !vis(nm) && (!art || !vis(art))) { if (!/\?\?\?/.test(nm.textContent)) r.push(['R2', `locked line hides a real name: ${nm.textContent.slice(0, 40)}`]); return; } if (!/\?\?\?/.test(t)) r.push(['R2', `locked card without ???: ${t.replace(/\s+/g, ' ').slice(0, 60)}`]); if (!c.querySelector('.blackout,.sil,.locked-art,[class*=blackout]')) r.push(['R2', `locked card picture not blacked out: ${t.replace(/\s+/g, ' ').slice(0, 40)}`]); });
         /* R3 */
         document.querySelectorAll('select,details').forEach(e => { if (vis(e)) r.push(['R3', `<${e.tagName.toLowerCase()}> ${e.className}`]); });

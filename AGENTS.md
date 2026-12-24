@@ -1695,7 +1695,8 @@ dated line to the history file.
   leaves a keepsake for the decor shelf. They pay an hour what the best town walk with its quicker way does, so 99 takes as long
   as it did (107 hours against 104, `scripts/sim-skill-hours.cjs`). At 99 the hero's name is on the map and every ruin does
   more. Methods stay (Standard, Digs at 30, Hidden paths at 50); weather and hours matter only to the legend; the small perks
-  are one steady line. Saved in `S.chart`; nothing in a forecast. A new town needs its three places, a crop, a cost, their
+  are one steady line. A town not reached yet is ??? on its row as on the map; the long walks keep their names, as something
+  to work towards. Saved in `S.chart`; nothing in a forecast. A new town needs its three places, a crop, a cost, their
   drawings and a spot for each on the map, clear of the towns and the names.
 - **Mastery guilds** (`js/mastery_guilds.js`, owner, 21 Dec 2026; docs/guilds-99.md, `tests/mastery-guilds.cjs`): 21 optional
   guilds, two quests each, invited at the skill's 99. Joining asks for the skill's best content, the specialist trial for

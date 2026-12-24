@@ -103,7 +103,8 @@ const missing = r => Object.entries(Q.recipeIn(r)).filter(([id, n]) => Q.have(id
 const brings = t => { const b = Q.walkBrings(t); return count(b.n, b.id); };
 const choiceOf = id => { const r = D.RECIPES[id], t = r.walk || (r.long ? null : r.town), find = Q.recipeDiscovery(r), gate = Q.recipeGate(r) || '', level = !Q.recipeLvlOk(r), locked = level || !!gate, miss = locked ? [] : missing(r);
   const short = level ? `Level ${r.lvl}` : gate ? gate.replace(/ first$/, '') : undefined, n = t && r.walk ? Q.placesFound(t) : 0;
-  return { id, name: r.long ? r.name : D.TOWN[t].name, act: r.long ? `Walk ${low(r.name)}` : r.walk ? `Walk round ${townName(t)}` : `Chart ${townName(t)}`, artKind: 'item', artId: 'chart_' + (t || C.walk[r.long].towns[1]), land: t || C.walk[r.long].towns[1], revealed: true, locked, blocked: locked || !!find || miss.length > 0, missing: miss.length > 0, short,
+  /* a town the hero hasn't reached is ??? here as it is on the map; the row says how to get there */
+  return { id, name: r.long ? r.name : Q.townUnlocked(t) ? D.TOWN[t].name : '???', act: r.long ? `Walk ${low(r.name)}` : r.walk ? `Walk round ${townName(t)}` : Q.townUnlocked(t) ? `Chart ${townName(t)}` : 'Chart this town', artKind: 'item', artId: 'chart_' + (t || C.walk[r.long].towns[1]), land: [t || C.walk[r.long].towns[1]].find(x => Q.townUnlocked(x)), revealed: true, locked, blocked: locked || !!find || miss.length > 0, missing: miss.length > 0, short,
     reason: level ? `Needs Exploration ${r.lvl}` : gate || (find ? find.reason : miss.length ? `Missing ${miss.join(', ')}` : ''), caption: r.long ? Q.longFound(id) ? 'Landmark found' : 'Long walk' : r.walk ? n === 3 ? 'All three found' : n ? `${n} of 3 found` : 'Nothing found yet' : 'No chart yet',
     stateText: '', info: '' }; };
 

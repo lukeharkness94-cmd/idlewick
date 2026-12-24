@@ -21,7 +21,7 @@
 :root:root:root:root #view .lr-walk .rw-uses{display:none!important}
 /* the town's piece of the map */
 :root:root #view .ch-map{position:relative;overflow:hidden;border-radius:8px;background:#5c4033;isolation:isolate}
-:root:root #view .ch-map .ch-sheet{position:absolute;left:50%;top:50%;translate:-50% -50%;background-size:100% 100%;image-rendering:pixelated}
+:root:root #view .ch-map .ch-sheet{position:absolute;left:50%;top:50%;translate:-50% -50%;border-radius:8px;background-size:100% 100%;image-rendering:pixelated}
 :root:root #view .ch-map .ch-name{position:absolute;translate:-50% -50%;white-space:nowrap;color:#f6edd2;font:var(--fw-strong) var(--fs-label)/20px var(--f-body);text-shadow:var(--glyph-ring);pointer-events:none}
 :root:root #view .ch-map .ch-name.town{color:#fff}
 :root:root #view .ch-map .ch-hero{position:absolute;translate:-50% -88%;image-rendering:pixelated;max-width:none}
@@ -43,7 +43,7 @@
 :root:root #view .ch-bar>i{display:block;height:100%;background:#426888;border-radius:4px}
 :root:root #view .ch-bring{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:3px}
 :root:root:root:root #view .ch-good{display:inline-flex!important;align-items:center;gap:8px;min-height:44px!important}
-:root:root #view .ch-do{display:flex;align-items:center;gap:10px;padding:2px 0 5px;position:sticky;bottom:-6px;z-index:2;background:var(--panel)}
+:root:root #view .ch-do{display:flex;align-items:center;gap:10px;padding:2px 0 5px;position:sticky;bottom:-6px;z-index:2;background:var(--panel);border-radius:8px}
 :root:root:root:root #view .lr-walk .ch-do>.activity-actions{flex:1 1 auto;margin:0!important;display:flex!important;gap:10px!important;min-width:0}
 :root:root:root:root #view .lr-walk .ch-do .task-primary{flex:1 1 auto;min-height:48px}
 :root:root:root:root #view .lr-walk .ch-do>.recipe-ingredients{margin:0!important;display:flex!important;flex:none;gap:8px!important}

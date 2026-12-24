@@ -166,14 +166,15 @@ const canvasSum = () => { const c = document.querySelector('.lw-maplife'); if (!
     await shot(p, 'shop-1920');
     /* 5: a purchase gets a nod, a sale a wave */
     const r0 = await p.evaluate(() => ({ ...DQ.life.stats.reacts }));
-    await p.evaluate(() => DQ.ui.DO.buy('bread', 1)); await p.waitForTimeout(120);
+    /* the clock is held a third of a second into the nod: on a busy machine the moment (0.67 s) could pass between two frames */
+    const during = (f, s) => p.evaluate(([f, s]) => { DQ.life.at = 500; eval(f)(); DQ.life.at = 500 + s; DQ.life.rest(); }, ['(' + f + ')', s]).then(() => p.waitForTimeout(300));
+    await during(() => DQ.ui.DO.buy('bread', 1), .3);
     const kname = () => { const s = document.querySelector('.lw-keeper img').getAttribute('src'); const img = document.querySelector('.lw-keeper img'), k = +(img.dataset.fk || 1); return DQ.LIFE.KEEPER_FRAMES.find(f => DQ.life.keeperUrl(DQ.S.town, f, k) === s || DQ.life.keeperUrl(DQ.S.town, f) === s) || '?'; };
     let k = await p.evaluate(kn => ({ r: DQ.life.stats.reacts, f: eval(kn)(), at: DQ.life.at }), '(' + kname + ')');
     assert.equal(k.r.nod - r0.nod, 1, 'a purchase: a nod'); assert.equal(k.f, 'nod', 'the keeper nods ' + JSON.stringify(k));
-    await p.waitForTimeout(800); await p.evaluate(() => DQ.sell('raw_shrimp', 1)); await p.waitForTimeout(60);
+    await during(() => DQ.sell('raw_shrimp', 1), .05);
     k = await p.evaluate(kn => ({ r: DQ.life.stats.reacts, f: eval(kn)() }), '(' + kname + ')');
-    assert.equal(k.r.wave - r0.wave, 1, 'a sale: a wave'); assert.ok(/^wave/.test(k.f), 'the keeper waves ' + k.f);
-    await p.waitForTimeout(1400);
+    assert.equal(k.r.wave - r0.wave, 1, 'a sale: a wave'); assert.ok(/^wave/.test(k.f), 'the keeper waves ' + k.f); await p.evaluate(() => { DQ.life.at = null; });
 
     await go(p, 'quests'); await settle(p);
     const qp = await p.evaluate(() => DQ.life.debug().portraits); assert.ok(qp.length >= 4, 'portraits on Quests'); assert.ok(qp.some(x => x.folk === 'wren' && x.mood === 'eager'), 'Peg, whose quest is ready, looks expectant'); assert.ok(qp.some(x => x.folk === 'orrin' && x.mood === 'calm'));

@@ -8545,7 +8545,7 @@ html.short:root .house-use .ic{margin-top:0}
 :root:root:root:root #view .lr-walk .ch-k{margin:0;font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-body);color:var(--ink)}
 :root:root:root:root #view .lr-walk .rw-uses{display:none!important}
 :root:root #view .ch-map{position:relative;overflow:hidden;border-radius:8px;background:#5c4033;isolation:isolate}
-:root:root #view .ch-map .ch-sheet{position:absolute;left:50%;top:50%;translate:-50% -50%;background-size:100% 100%;image-rendering:pixelated}
+:root:root #view .ch-map .ch-sheet{position:absolute;left:50%;top:50%;translate:-50% -50%;border-radius:8px;background-size:100% 100%;image-rendering:pixelated}
 :root:root #view .ch-map .ch-name{position:absolute;translate:-50% -50%;white-space:nowrap;color:#f6edd2;font:var(--fw-strong) var(--fs-label)/20px var(--f-body);text-shadow:var(--glyph-ring);pointer-events:none}
 :root:root #view .ch-map .ch-name.town{color:#fff}
 :root:root #view .ch-map .ch-hero{position:absolute;translate:-50% -88%;image-rendering:pixelated;max-width:none}
@@ -8566,7 +8566,7 @@ html.short:root .house-use .ic{margin-top:0}
 :root:root #view .ch-bar>i{display:block;height:100%;background:#426888;border-radius:4px}
 :root:root #view .ch-bring{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:3px}
 :root:root:root:root #view .ch-good{display:inline-flex!important;align-items:center;gap:8px;min-height:44px!important}
-:root:root #view .ch-do{display:flex;align-items:center;gap:10px;padding:2px 0 5px;position:sticky;bottom:-6px;z-index:2;background:var(--panel)}
+:root:root #view .ch-do{display:flex;align-items:center;gap:10px;padding:2px 0 5px;position:sticky;bottom:-6px;z-index:2;background:var(--panel);border-radius:8px}
 :root:root:root:root #view .lr-walk .ch-do>.activity-actions{flex:1 1 auto;margin:0!important;display:flex!important;gap:10px!important;min-width:0}
 :root:root:root:root #view .lr-walk .ch-do .task-primary{flex:1 1 auto;min-height:48px}
 :root:root:root:root #view .lr-walk .ch-do>.recipe-ingredients{margin:0!important;display:flex!important;flex:none;gap:8px!important}
@@ -29035,7 +29035,7 @@ UI.renderHud = () => {
   const a = DQ.act, sk = a && DQ.actSkill(), s = sk && D.SK[sk], fight = a && a.kind === 'fight' && D.MON[(UI.shownFoeId && UI.shownFoeId()) || a.id];
   UI.hudFoe = fight ? fight.id : null;
   const label = fight ? `${fight.boss ? 'Challenging' : 'Fighting'} ${fight.name}` : a ? DQ.actLabel().replace(/ rock$/, '') : '';
-  const taskArt = a && (fight ? DQ.monSprite(fight, 48) : a.kind === 'recipe' ? DQ.itemIco(D.ITEMS[Object.keys(D.RECIPES[a.id].out)[0]]) : a.kind === 'alch' ? DQ.itemIco(D.ITEMS[a.id]) : (() => { const n = (D.NODES[a.kind] || []).find(x => x.id === a.id); return n && D.ITEMS[n.item] ? DQ.itemIco(D.ITEMS[n.item]) : DQ.artImage(a.kind, a.id, 48, '', DQ.actLabel()); })());
+  const taskArt = a && (fight ? DQ.monSprite(fight, 48) : a.kind === 'recipe' ? DQ.itemIco(D.ITEMS[Object.keys(DQ.recipeOut(D.RECIPES[a.id]))[0]]) : a.kind === 'alch' ? DQ.itemIco(D.ITEMS[a.id]) : (() => { const n = (D.NODES[a.kind] || []).find(x => x.id === a.id); return n && D.ITEMS[n.item] ? DQ.itemIco(D.ITEMS[n.item]) : DQ.artImage(a.kind, a.id, 48, '', DQ.actLabel()); })());
   const rate = a && UI.actRate ? UI.actRate() : '';
   const nowEl = $('#nowcard');
   if (nowEl) nowEl.innerHTML = a ? `<div class="now" style="--c:${s ? s.col : '#d8a64a'}">
@@ -76042,7 +76042,7 @@ Q.walkDone = id => { const r = D.RECIPES[id]; if (!r || Q.forecasting) return;
 
 const label0 = Q.actLabel;
 Q.actLabel = a => { a = a || Q.act; const r = a && a.kind === 'recipe' && D.RECIPES[a.id]; if (!r || r.skill !== 'exploration') return label0(a);
-  return r.walk ? `Walk round ${townName(r.walk)}` : r.long ? `Walking ${r.name.replace(/^The /, 'the ')}` : r.once && r.town ? `Charting ${townName(r.town)}` : label0(a); };
+  return r.walk ? `Walk round ${townName(r.walk)}` : r.long ? r.name : r.once && r.town ? `Charting ${townName(r.town)}` : label0(a); };
 })();
 
 </script>
@@ -76170,7 +76170,7 @@ const missing = r => Object.entries(Q.recipeIn(r)).filter(([id, n]) => Q.have(id
 const brings = t => { const b = Q.walkBrings(t); return count(b.n, b.id); };
 const choiceOf = id => { const r = D.RECIPES[id], t = r.walk || (r.long ? null : r.town), find = Q.recipeDiscovery(r), gate = Q.recipeGate(r) || '', level = !Q.recipeLvlOk(r), locked = level || !!gate, miss = locked ? [] : missing(r);
   const short = level ? `Level ${r.lvl}` : gate ? gate.replace(/ first$/, '') : undefined, n = t && r.walk ? Q.placesFound(t) : 0;
-  return { id, name: r.long ? r.name : D.TOWN[t].name, act: r.long ? `Walk ${low(r.name)}` : r.walk ? `Walk round ${townName(t)}` : `Chart ${townName(t)}`, artKind: 'item', artId: 'chart_' + (t || C.walk[r.long].towns[1]), land: t || C.walk[r.long].towns[1], revealed: true, locked, blocked: locked || !!find || miss.length > 0, missing: miss.length > 0, short,
+  return { id, name: r.long ? r.name : Q.townUnlocked(t) ? D.TOWN[t].name : '???', act: r.long ? `Walk ${low(r.name)}` : r.walk ? `Walk round ${townName(t)}` : Q.townUnlocked(t) ? `Chart ${townName(t)}` : 'Chart this town', artKind: 'item', artId: 'chart_' + (t || C.walk[r.long].towns[1]), land: [t || C.walk[r.long].towns[1]].find(x => Q.townUnlocked(x)), revealed: true, locked, blocked: locked || !!find || miss.length > 0, missing: miss.length > 0, short,
     reason: level ? `Needs Exploration ${r.lvl}` : gate || (find ? find.reason : miss.length ? `Missing ${miss.join(', ')}` : ''), caption: r.long ? Q.longFound(id) ? 'Landmark found' : 'Long walk' : r.walk ? n === 3 ? 'All three found' : n ? `${n} of 3 found` : 'Nothing found yet' : 'No chart yet',
     stateText: '', info: '' }; };
 
