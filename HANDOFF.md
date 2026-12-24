@@ -109,7 +109,8 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
   the giver's own words (`said`) beside the plain summary (`text`). docs/voices.md opens with the new rule; `tests/quest-talk.cjs`
   keeps it, and draws every quest card to see that the words appear once (the hello made the card show them twice; owner's picture,
   24 Dec). Two small faults went with it: the shop's ×1, ×10 and Max buttons grew 8 px, and "Restore The Hollow Crown" ran
-  over its count on Home.
+  over its count on Home. The guild page's list and words now scroll in place, so its button
+  stays in view down to 1216 × 740 (the longer invitations had pushed nine of them off the bottom).
 - 24 Dec (programme step 4: guilds, Bell Raids, restocking while away). **Guilds:** a joining quest counts everything already
   done and shows it before it is accepted; each guild has a line of its own; `scripts/sim-guilds.cjs` times all 42 quests on the
   real engine and `tests/guild-sizing.cjs` caps them at two hours (ancient tree and deep shaft three). No counts were changed:

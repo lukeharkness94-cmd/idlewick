@@ -3732,7 +3732,7 @@ html.calm .tc-alive{animation:none;will-change:auto}
 .guild-gate{padding:12px;background:var(--panel2);font:var(--fw-regular) var(--fs-read) var(--f-body);margin:0}.guild-gate p{margin:4px 0}
 .guild-objectives{border-top:1px solid var(--line);padding-top:14px}.guild-objectives h3{font-size:var(--fs-h3);margin:6px 0 10px}.guild-objectives>.sm{margin:12px 0 0;font-size:var(--fs-meta)}.guild-objectives .obj{font-size:var(--fs-read)}
 .guild-actions{display:flex;flex-wrap:wrap;gap:10px;flex:none;margin-top:auto;min-height:38px}.guild-seal{display:flex;align-items:center;gap:20px;padding:20px;background:var(--panel2);border:1px solid var(--brass);border-radius:9px}.guild-seal h3{font-size:var(--fs-h2);margin:6px 0}.guild-seal p{font-size:var(--fs-read);margin:0}
-#view:has(>.guild-layout){display:flex;flex-direction:column;overflow:hidden}#view>.guild-header{flex:none}#view>.guild-layout{flex:1}.guild-list,.guild-reading{overflow-y:auto;scrollbar-width:thin}.guild-detail{overflow:hidden}.guild-header .tabs{flex-wrap:wrap}html.short .guild-detail{gap:10px;padding:16px}html.short .guild-detail>h2{font-size:var(--fs-h2)}html.short .guild-detail .journal-giver img{width:64px!important;height:64px!important}
+#view:has(>.guild-layout){display:flex;flex-direction:column;overflow:hidden}#view>.guild-header{flex:none}#view>.guild-layout{flex:1;grid-template-rows:minmax(0,1fr)}.guild-list,.guild-reading{overflow-y:auto;scrollbar-width:thin}.guild-detail{overflow:hidden}.guild-header .tabs{flex-wrap:wrap}html.short .guild-detail{gap:10px;padding:16px}html.short .guild-detail>h2{font-size:var(--fs-h2)}html.short .guild-detail .journal-giver img{width:64px!important;height:64px!important}
 /* Navigation shortcuts: recognise the destination, without repeated Go/Make/Find captions. */
 .route-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:40px;min-height:40px;padding:4px;border-radius:8px;vertical-align:middle}
 .route-art{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:none}
@@ -7711,7 +7711,7 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
   :root:root #app>main>#view>:nth-last-child(1 of :not(.page-help,[hidden],.character-mobile-tabs)){flex:1 0 auto}
   /* pages that lock to the window and scroll only their list keep to the window's height (playtest 12 Dec 2026: the
      Quests list could not scroll and the Shop's buy button sat below the fold) */
-  :root:root:root:root #app>main>#view>:is(.qlayout,.shop-shell,.farm-estate,.tower-cutaway){flex:1 1 0;min-height:0}
+  :root:root:root:root #app>main>#view>:is(.qlayout,.shop-shell,.farm-estate,.tower-cutaway,.guild-layout){flex:1 1 0;min-height:0}
   :root:root #view>:is(.chargrid,.worker-panels,.settings-workspace,.setgrid,.ranch-layout,.home-activity-details){align-items:stretch!important}
   :root:root #view>.chargrid:not(.character-layout)>.col,:root:root #view>.settings-workspace>.settings-col{display:flex!important;flex-direction:column;gap:var(--sp-3)}
   :root:root #view>.chargrid:not(.character-layout)>.col>:last-child,:root:root #view>.settings-workspace>.settings-col>:last-child{flex:1 0 auto}
