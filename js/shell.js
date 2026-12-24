@@ -244,7 +244,7 @@ UI.renderHud = () => {
   /* a fight names the creature on the stage, which waits for the last one's fall (combat_window.js UI.shownFoeId) */
   UI.hudFoe = fight ? fight.id : null;
   const label = fight ? `${fight.boss ? 'Challenging' : 'Fighting'} ${fight.name}` : a ? DQ.actLabel().replace(/ rock$/, '') : '';
-  const taskArt = a && (fight ? DQ.monSprite(fight, 48) : a.kind === 'recipe' ? DQ.itemIco(D.ITEMS[Object.keys(D.RECIPES[a.id].out)[0]]) : a.kind === 'alch' ? DQ.itemIco(D.ITEMS[a.id]) : (() => { const n = (D.NODES[a.kind] || []).find(x => x.id === a.id); return n && D.ITEMS[n.item] ? DQ.itemIco(D.ITEMS[n.item]) : DQ.artImage(a.kind, a.id, 48, '', DQ.actLabel()); })());
+  const taskArt = a && (fight ? DQ.monSprite(fight, 48) : a.kind === 'recipe' ? DQ.itemIco(D.ITEMS[Object.keys(DQ.recipeOut(D.RECIPES[a.id]))[0]]) : a.kind === 'alch' ? DQ.itemIco(D.ITEMS[a.id]) : (() => { const n = (D.NODES[a.kind] || []).find(x => x.id === a.id); return n && D.ITEMS[n.item] ? DQ.itemIco(D.ITEMS[n.item]) : DQ.artImage(a.kind, a.id, 48, '', DQ.actLabel()); })());
   /* the running task shows here and nowhere else (owner, 22 Dec 2026); its hourly rate is this card's tooltip */
   const rate = a && UI.actRate ? UI.actRate() : '';
   const nowEl = $('#nowcard');

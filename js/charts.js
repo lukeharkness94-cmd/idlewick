@@ -107,5 +107,5 @@ Q.walkDone = id => { const r = D.RECIPES[id]; if (!r || Q.forecasting) return;
 /* what the hero is doing, in words */
 const label0 = Q.actLabel;
 Q.actLabel = a => { a = a || Q.act; const r = a && a.kind === 'recipe' && D.RECIPES[a.id]; if (!r || r.skill !== 'exploration') return label0(a);
-  return r.walk ? `Walk round ${townName(r.walk)}` : r.long ? `Walking ${r.name.replace(/^The /, 'the ')}` : r.once && r.town ? `Charting ${townName(r.town)}` : label0(a); };
+  return r.walk ? `Walk round ${townName(r.walk)}` : r.long ? r.name : r.once && r.town ? `Charting ${townName(r.town)}` : label0(a); };
 })();
