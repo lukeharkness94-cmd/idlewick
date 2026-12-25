@@ -6,7 +6,7 @@
      staging    a system is open once its level is reached and every earlier system of that skill has been used once
                 (S.depth.used[id] = true). One whose level is reached while the one before it is still unused is
                 "next up": named, with what to do ("Set a fish pot once to open it"), never usable. DQ.depthSys answers
-                with the staging, so every system's own gate (pots, notoriety, cross-breeding, lines...) follows it;
+                with the staging, so every system's own gate (pots, the round, cross-breeding, lines...) follows it;
                 a system's recipes are gated through DQ.recipeGate.
      first use  one real use of the open system (one catch with bait, one pot set, one compost, one shared-heat batch...)
                 marks it used, recorded by the hooks below. Never in a forecast; time away counts only what really ran
@@ -46,15 +46,16 @@ const pair = () => { const L = lvl('farming'), crop = id => (D.CROP && D.CROP[id
   const h = (D.HYBRIDS || []).find(x => crop(x.a) && crop(x.b) && crop(x.a).lvl <= L && crop(x.b).lvl <= L) || (D.HYBRIDS || [])[0];
   return h && crop(h.a) && crop(h.b) ? `${crop(h.a).name.toLowerCase()} beside ${crop(h.b).name.toLowerCase()}` : 'two different crops side by side'; };
 const GUIDE = D.DEPTH_GUIDES = {
-  bait: { name: 'Bait', todo: 'Fish with bait once', say: () => 'They’ve each got one bait they like best. Put something on the hook and see who comes.', seen: st => filled(z(st).baitKnown) },
-  pots: { name: 'Fish pots', todo: 'Set a fish pot once', say: () => 'A pot does the fishing for you. Put one down at a shrimp or minnow spot and come back later.', seen: st => Array.isArray(z(st).pots) && z(st).pots.length > 0 },
-  ancient: { name: 'The ancient tree', todo: 'Swing at the ancient tree once', say: () => 'There’s a very old tree by the one you’ve been cutting. It’ll take hours. Start on the downhill side.', seen: st => record(z(st).long) && !!z(st).long.woodcutting },
-  shaft: { name: 'The deep shaft', todo: 'Dig the deep shaft once', say: () => 'There’s a shaft under that rock of yours, and it goes a long way down. Dig, and bring a lamp.', seen: st => record(z(st).long) && !!z(st).long.mining },
-  alertness: { name: 'Reading the mark', todo: 'Lift from a mark once', say: () => 'Watch their eyes. The number tells you how wary they are, so pick one who’s busy.', seen: st => filled(z(st).alert) },
-  notoriety: { name: 'Notoriety', todo: 'Get caught once', say: () => 'If they catch you, the whole town knows your face for a while. Go and work somewhere else until they forget.', seen: st => filled(z(st).noto) },
+  bait: { name: 'Bait', todo: 'Fish with bait once', say: () => 'They’ve each got one bait they like best. Put something on the hook and see who comes. Whatever you use for a fish, you’ll go on using.', seen: st => filled(z(st).baitKnown) },
+  pots: { name: 'Your pots', todo: 'Put a fish pot out once', say: () => 'A pot does the fishing for you. Put one in the shallows, go and do something else, and empty it when you’re back.', seen: st => Array.isArray(z(st).pots) && z(st).pots.some(Boolean) },
+  grove: { name: 'Your grove', todo: 'Say what one of your trees is for', say: () => 'There’s a bit of ground up there nobody’s using, so I’ve put three trees in it for you. They’ll grow whenever you’re chopping. Cut them, coppice them or leave them be, it’s up to you.', seen: st => record(st.grove) },
+  mine: { name: 'Your mine', todo: 'Break through to your first floor', say: () => 'I’ve marked you out a shaft of your own. Every rock you break digs it a bit deeper, wherever you are. When you get to a floor, tell me what you want it for.', seen: st => record(st.mine) && !!(st.mine.f || []).length },
+  alertness: { name: 'Reading the mark', todo: 'Lift from a mark once', say: () => 'Watch their eyes. The number tells you how wary they are, so pick one who’s busy.', seen: st => Object.keys(st.mast || {}).some(k => k.startsWith('thieve:')) },
+  round: { name: 'Your round', todo: 'Put two marks on your round', say: () => 'Don’t keep working the same pocket. Pick a few people and go round them. By the time you’re back at the first one, they’ve forgotten you and they’ve been paid.', seen: st => record(st.thief) && (st.thief.round || []).length > 1 },
   soil: { name: 'Rich soil', todo: 'Compost a plot once', say: () => 'That soil’s tired. Dig some compost in, and use the burnt dishes, it’s what they’re for.', seen: st => filled(z(st).soil) },
   cross: { name: 'Cross-breeding', todo: 'Harvest beside a crossing crop once', say: () => `Grow ${pair()}, then harvest. If they’ve been side by side long enough you sometimes get one that’s a bit of both.`, seen: st => (D.HYBRIDS || []).some(h => seenItem(st, 'seed_' + h.id, 'crop_' + h.id)) },
-  lines: { name: 'Livestock lines', todo: 'Collect from your animals once', say: () => 'Keep collecting from them. Now and then there’s a young one, and it takes after its mother.', seen: st => ((st.farm && st.farm.animals) || []).some(a => a && (a.dpCol || a.dpGen)) },
+  lines: { name: 'Livestock lines', todo: 'Collect from your animals once', say: () => 'Keep collecting from them. Sooner or later one has two young, and you’ve only room for one of them, so you get to pick.', seen: st => ((st.farm && st.farm.animals) || []).some(a => a && (a.dpCol || a.dpGen)) },
+  herd: { name: 'The herd', todo: 'Set a field trap where the herd is', say: () => 'There’s a big herd of deer up the far end of your road, and it never stays put. Set your field traps wherever it is and you’ll bring back twice as much.', seen: st => record(st.herd) && !!st.herd.follow },
   seasoning: { name: 'Herb seasoning', todo: 'Pick herb seasoning once', say: () => 'Put some herbs in and it’ll heal a bit more, but it takes longer. Pick Herbs under Seasoning.', seen: st => z(st).season === 'herbs' },
   travel_meals: { name: 'Travel meals', todo: 'Cook a travel meal once', recipe: 'cook_watchman_supper', say: () => 'Cook something for the road. You can only carry one supper in you at a time, so make it a good one.', seen: st => seenItem(st, 'watchman_supper', 'trail_lunch') },
   shared_heat: { name: 'Shared-heat steel', todo: 'Smelt shared-heat steel once', recipe: 'smelt_shared_heat', say: () => 'Three steel bars in one heat, and you save two coal. Don’t rush the first one.', seen: st => !!(st.mast && st.mast['recipe:smelt_shared_heat']) },
@@ -110,22 +111,18 @@ const use = (sk, id) => { if (DQ.forecasting || !S() || !sk) return false; if (D
 DQ.depthUse = (sk, id) => use(sk || SKILL_OF[id], id);
 
 /* ---------- the hooks that see a first use ---------- */
-const longMark = sk => { const g = ((DQ.depthState() || {}).long || {})[sk]; return g ? `${g.prog}:${g.n}` : ''; };
 { const c0 = DQ.depthCycle; DQ.depthCycle = (a, made, extra) => {
   const key = a && !DQ.forecasting && S() ? ((extra && extra.key) || DQ.depthKey(a)) : null;
-  const bait = key && key.startsWith('fish:') && DQ.depthBaitNow ? DQ.depthBaitNow() : null;
-  const lsk = key ? (key.startsWith('wood:') ? 'woodcutting' : key.startsWith('mine:') ? 'mining' : null) : null, long0 = lsk ? longMark(lsk) : '';
-  const noto = key && key.startsWith('thieve:') ? DQ.depthSys('thieving', 'notoriety') : false;
+  const bait = key && key.startsWith('fish:') && DQ.depthBaitNow ? DQ.depthBaitNow(key.slice(5)) : null;
   const r = c0(a, made, extra);
   if (!key || DQ.forecasting || !S()) return r;
   try {
     if (bait && made > 0) use('fishing', 'bait');
-    if (lsk && longMark(lsk) !== long0) use(lsk, lsk === 'mining' ? 'shaft' : 'ancient');
-    if (key.startsWith('thieve:')) { if (noto && !made && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on)) use('thieving', 'notoriety'); use('thieving', 'alertness'); }
+    if (key.startsWith('thieve:')) use('thieving', 'alertness');
     if (key.startsWith('recipe:') && made > 0) { const id = RECIPE_USE[key.slice(7)]; if (id) use(SKILL_OF[id], id); }
   } catch (e) { if (window.console) console.warn('depth stages', e); }
   return r; }; }
-if (DQ.potSet) { const p0 = DQ.potSet; DQ.potSet = spot => { const r = p0(spot); if (r) use('fishing', 'pots'); return r; }; }
+/* the pots, the grove, the mine, the herd and the round mark their own first use (js/fish_pots.js, grove.js, mine.js, herd.js, thief_round.js) */
 if (DQ.depthCompost) { const c0 = DQ.depthCompost; DQ.depthCompost = (...a) => { const r = c0(...a); if (r !== false && r != null) use('farming', 'soil'); return r; }; }
 if (UI.DO && UI.DO.depthseason) { const s0 = UI.DO.depthseason; UI.DO.depthseason = (...a) => { const r = s0(...a); if (DQ.depthSeason && DQ.depthSeason().id === 'herbs') use('cooking', 'seasoning'); return r; }; }
 if (DQ.harvest) { const h0 = DQ.harvest; DQ.harvest = (i, o = {}) => { const p = S() && S().farm && S().farm.plots[i];

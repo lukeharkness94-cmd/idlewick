@@ -1,14 +1,12 @@
-/* Idlewick: skill depth, stage 2, batch 1 (owner, 30 Nov 2026; docs/skill-depth.md). The gathering skills' own systems,
-   built behind steps js/depth.js already names (a step's `sys`, DQ.depthSys):
+/* Idlewick: skill depth, stage 2, batch 1 (owner, 30 Nov 2026; docs/skill-depth.md; the pots, long jobs and notoriety moved
+   out on 25 Dec 2026 to js/fish_pots.js, js/grove.js, js/mine.js and js/thief_round.js). What stays here:
      bait       Fishing 10: each fish prefers one bait (deterministic from its id); learned after the first catch with a
-                bait (S.depth.baitKnown); its favourite +10% double catch and rare finds x1.5, any other +3%; one a catch
-     pots       Fishing 30: up to three fish pots at small-fish and shellfish spots, a catch every 10 minutes, up to 6
+                bait (S.depth.baitKnown); its favourite +10% double catch and rare finds x1.5, any other +3%; one a catch.
+                Every fish keeps its own choice (S.depth.baitBy), away too: none, one bait, or 'try', which works through
+                the baits you hold until it finds the favourite and then stays on it
      poles      Woodcutting 30: coppicing also cuts coppice poles (half the swings), for pots and traps
-     long goals Woodcutting 80 and Mining 80: an ancient tree and a deep shaft at your best spot, worked a swing at a time
-                over about three hours (S.depth.long), then a big haul, an heirloom the first time, and a bigger one
-     thieving   40 notoriety per town (cools off, away too); burglaries and heists are ordinary targets (js/thieving_jobs.js)
      farming    50 cross-breeding: two different crops side by side can give a hybrid seed (three real crops with art);
-                60 livestock lines: animals raise young that carry a trait down the generations
+                60 livestock lines: animals raise young, two at a time, and you keep one (js/farm_young.js)
    Rules: effects only through the depth wrappers; nothing in a forecast (DQ.forecasting); time away rolls like play
    (game time, js/systems.js advanceWorld); rolls use DQ.chance/pick; spends and claims save atomically or roll back. */
 (() => {
@@ -28,13 +26,13 @@ const note = o => { if (!silent() && DQ.notify) DQ.notify(Object.assign({ kind: 
 const nm = id => (D.ITEMS[id] || {}).name || id;
 const lc = s => String(s).toLowerCase();
 /* the saved state, beside stage 1's in S.depth */
-const Z = () => { const z = DQ.depthState(); if (!z.baitKnown || typeof z.baitKnown !== 'object') z.baitKnown = {};
-  if (!Array.isArray(z.pots)) z.pots = []; if (!z.long || typeof z.long !== 'object') z.long = {}; if (!z.noto || typeof z.noto !== 'object') z.noto = {}; return z; };
+const Z = () => { const z = DQ.depthState(); if (!z.baitKnown || typeof z.baitKnown !== 'object') z.baitKnown = {}; if (!z.baitBy || typeof z.baitBy !== 'object') z.baitBy = {}; return z; };
 DQ.depthGather = Z;
 (DQ.saveChecks = DQ.saveChecks || []).push(result => { const z = result.depth; if (!z || typeof z !== 'object') return;
-  for (const k of ['baitKnown', 'long', 'noto']) if (!z[k] || typeof z[k] !== 'object' || Array.isArray(z[k])) z[k] = {};
-  z.pots = Array.isArray(z.pots) ? z.pots.filter(p => p && typeof p === 'object' && D.NODE && D.NODE['fish:' + p.spot] && Number.isFinite(p.at)).slice(0, 3) : [];
-  if (z.bait != null && !D.ITEMS[z.bait]) z.bait = null;
+  for (const k of ['baitKnown', 'baitBy']) if (!z[k] || typeof z[k] !== 'object' || Array.isArray(z[k])) z[k] = {};
+  /* a save from when there was one bait for every fish: each keeps it, unless it's known not to like it */
+  if (z.bait && D.FISH_BAITS.includes(z.bait)) for (const n of D.NODES.fish) if (z.baitBy[n.id] === undefined && (z.baitKnown[n.id] || {})[z.bait] !== 0) z.baitBy[n.id] = z.bait;
+  delete z.bait; for (const [f, b] of Object.entries(z.baitBy)) if (!D.NODE['fish:' + f] || !(b === 'try' || D.FISH_BAITS.includes(b))) delete z.baitBy[f];
   delete z.heist; delete z.heistAt; delete z.heists; });
 /* one atomic step: change, save, or put everything back */
 const atomic = (fn, fail) => { if (DQ.forecasting || !S()) return false; const before = JSON.parse(JSON.stringify(S())); let r;
@@ -62,38 +60,30 @@ for (const n of (D.NODES && D.NODES.fish) || []) n.bait = D.FISH_BAITS[hash('bai
 DQ.fishBait = id => ((D.NODE && D.NODE['fish:' + id]) || {}).bait || null;
 const baitAllowed = id => id === 'bread_paste' || sys('fishing', 'bait');
 const baitOn = () => sys('fishing', 'bait') || DQ.have('bread_paste') > 0 || DQ.itemDiscovered('bread_paste');
-/* the bait laid on the next catch: chosen, held, and the step reached */
-DQ.depthBaitNow = () => { if (!baitOn()) return null; const b = Z().bait; return b && D.FISH_BAITS.includes(b) && baitAllowed(b) && DQ.have(b) > 0 ? b : null; };
+/* what a fish is set to: null, 'try' or a bait */
+DQ.baitFor = fish => Z().baitBy[fish] || null;
+const usable = b => D.FISH_BAITS.includes(b) && baitAllowed(b) && DQ.have(b) > 0;
+/* the bait on the next catch: this fish's own choice, held, and the step reached */
+DQ.depthBaitNow = (fish = DQ.act && DQ.act.kind === 'fish' ? DQ.act.id : null) => { if (!fish || !baitOn()) return null; const b = Z().baitBy[fish]; if (!b) return null; if (b !== 'try') return usable(b) ? b : null;
+  const known = Z().baitKnown[fish] || {}, liked = D.FISH_BAITS.find(x => known[x] === 1); return liked ? (usable(liked) ? liked : null) : D.FISH_BAITS.find(x => known[x] === undefined && usable(x)) || null; };
 /* ♥ liked, ✗ ignored, ? not tried yet: only what a catch with it has told you */
 DQ.depthBaitVerdict = (fish, bait) => { const k = (Z().baitKnown[fish] || {})[bait]; return k === 1 ? 'like' : k === 0 ? 'no' : 'unknown'; };
 const MARK = { like: '♥', no: '✗', unknown: '?' };
-const baitBonus = key => { if (!key || !key.startsWith('fish:')) return null; const b = DQ.depthBaitNow(); if (!b) return null; return DQ.fishBait(key.slice(5)) === b ? 'like' : 'other'; };
+const baitBonus = key => { if (!key || !key.startsWith('fish:')) return null; const b = DQ.depthBaitNow(key.slice(5)); if (!b) return null; return DQ.fishBait(key.slice(5)) === b ? 'like' : 'other'; };
 { const x0 = DQ.depthDblExtra; DQ.depthDblExtra = (sk, key) => (x0 ? x0(sk, key) : 0) + (sk === 'fishing' ? ({ like: .10, other: .03 }[baitBonus(key)] || 0) : 0); }
 { const r0 = DQ.depthRareExtra; DQ.depthRareExtra = (sk, key) => (r0 ? r0(sk, key) : 1) * (sk === 'fishing' && baitBonus(key) === 'like' ? 1.5 : 1); }
 /* after the catch (the double and the rare roll used the bait): one bait goes, and the fish's taste is learned */
-const baitAfter = (key, made) => { if (!made || !key.startsWith('fish:')) return; const b = DQ.depthBaitNow(); if (!b) return; const fish = key.slice(5), z = Z();
+const baitAfter = (key, made) => { if (!made || !key.startsWith('fish:')) return; const fish = key.slice(5), z = Z(), b = DQ.depthBaitNow(fish); if (!b) return;
   DQ.take(b, 1); const known = z.baitKnown[fish] || (z.baitKnown[fish] = {});
   if (known[b] === undefined) { const like = DQ.fishBait(fish) === b; known[b] = like ? 1 : 0; const fn = lc(nm((D.NODE['fish:' + fish] || {}).item) || fish).replace(/^raw /, '');
+    if (like && z.baitBy[fish] === 'try') z.baitBy[fish] = b;
     say(like ? `The ${fn} loves ${lc(nm(b))}. ♥` : `The ${fn} ignores ${lc(nm(b))}. ✗`, like ? 'good' : '');
     note({ key: 'dpbait:' + fish, icon: 'fish', col: like ? '#e86a8a' : '#a8a8a8', title: like ? `${MARK.like} Its favourite bait` : `${MARK.no} Not its favourite`, text: `${nm(b)} at ${(D.NODE['fish:' + fish] || {}).name || fish}.` }); }
   if (DQ.have(b) < 1 && !DQ.supplyBait(b)) say(`You are out of ${lc(nm(b))}. Fishing on without bait.`, ''); };
 
-/* ================= Fishing: pots, set and collected later ================= */
+/* ================= Fishing: the pots themselves (js/fish_pots.js sets them) ================= */
 addItem('fish_pot', { name: 'Fish pot', type: 'craft', ic: 'basket', col: '#b8904a', val: 12, desc: 'A willow pot with a funnel at one end. Fish swim in and can’t find the way back.' });
 USES.pots.fish_pot = 1;
-D.POT_SPOTS = ['shrimp', 'minnow', 'sardine', 'perch', 'herring', 'carp', 'bream', 'lobster'].filter(id => D.NODE && D.NODE['fish:' + id]);
-D.POT = { max: 3, cap: 6, every: 10 * MIN, xp: .5 };
-const potsOn = () => sys('fishing', 'pots');
-const potNode = p => D.NODE['fish:' + p.spot];
-DQ.potReady = p => p ? Math.min(D.POT.cap, Math.max(0, Math.floor((GT() - p.at) / D.POT.every))) : 0;
-DQ.potCanSet = spot => { if (!potsOn() || !D.POT_SPOTS.includes(spot)) return false; const n = D.NODE['fish:' + spot], z = Z(); return !!n && lvl('fishing') >= n.lvl && (!DQ.nodeHere || DQ.nodeHere(n)) && z.pots.length < D.POT.max && !z.pots.some(p => p.spot === spot) && DQ.have('fish_pot') > 0; };
-DQ.potSet = spot => atomic(() => { if (!DQ.potCanSet(spot)) return false; DQ.take('fish_pot', 1); Z().pots.push({ spot, at: GT() }); say(`You set a pot at ${lc(D.NODE['fish:' + spot].name)}.`, ''); return true; });
-/* collect what is in it (fish and half the Fishing XP of catching them); lift brings the pot home too */
-DQ.potCollect = (i, lift) => atomic(() => { const z = Z(), p = z.pots[i]; if (!p) return false; const n = DQ.potReady(p), node = potNode(p); if (!n && !lift) return false;
-  if (n && node) { DQ.grant(node.item, n); DQ.addXp('fishing', node.xp * D.POT.xp * n); DQ.qev && DQ.qev('potfish', '*', n); }
-  p.at = n >= D.POT.cap ? GT() : p.at + n * D.POT.every;
-  if (lift) { z.pots.splice(i, 1); DQ.give('fish_pot', 1); }
-  say(lift ? `You lift the pot${n ? ` with ${n} ${lc(nm(node.item))}` : ''}.` : `${n} ${lc(nm(node.item))} from your pot.`, ''); return n || true; });
 
 /* ================= Woodcutting: coppice poles ================= */
 addItem('coppice_pole', { name: 'Coppice pole', type: 'resource', ic: 'log', col: '#a88a5a', val: 3, desc: 'A young pole off a coppiced stump, straight and springy.' });
@@ -101,37 +91,10 @@ addRecipe({ id: 'craft_pole_pot', skill: 'crafting', tab: 'Field supplies', name
 addRecipe({ id: 'craft_hazel_pot', skill: 'crafting', tab: 'Field supplies', name: 'Hazel fish pot', lvl: 26, xp: 26, t: 3200, in: { log_hazel: 3, string: 2 }, out: { fish_pot: 1 }, ev: 'craft' });
 addRecipe({ id: 'craft_pole_trap', skill: 'crafting', tab: 'Field supplies', name: 'Pole-frame traps', lvl: 33, xp: 18, t: 2600, in: { coppice_pole: 3, string: 1 }, out: { wooden_trap: 2 }, ev: 'craft' });
 
-/* ================= Woodcutting 80 and Mining 80: an ancient tree and a deep shaft ================= */
+/* ================= the two heirlooms: the ancient oak's (js/grove.js) and the one at the bottom of the mine (js/mine.js) ================= */
 addItem('heir_ring_slab', { name: 'Ancient ring slab', type: 'curio', ic: 'log', col: '#c8945a', val: 900, rare: true, desc: 'A slice off the ancient tree. You got to four hundred rings and lost count.' });
 addItem('heir_deep_lamp', { name: 'Lamp from the deep', type: 'curio', ic: 'gem', col: '#e8b84a', val: 900, rare: true, desc: 'It was burning at the bottom of the shaft when you got there.' });
-const LONG = {
-  woodcutting: { kind: 'wood', sys: 'ancient', heir: 'heir_ring_slab', by: ['resin', 'sap'], what: n => `Ancient ${lc(n.name).replace(/ tree$/, '')}`, verb: 'fell', unit: 'swings' },
-  mining: { kind: 'mine', sys: 'shaft', heir: 'heir_deep_lamp', by: ['ore_dust'], what: n => `Deep ${lc(n.name).replace(/ (rock|ore|deposit|vein)$/, '')} shaft`, verb: 'break through', unit: 'swings' } };
-for (const [sk, L] of Object.entries(LONG)) if (D.DEPTH_RARE) D.DEPTH_RARE[L.heir] = { item: L.heir, spot: null, skill: sk, heir: true };
-D.LONG_HOURS = 3;
-/* your best spot: the highest you can work now */
-DQ.depthTopNode = sk => { const L = LONG[sk]; if (!L) return null; const lv = lvl(sk); return ((D.NODES && D.NODES[L.kind]) || []).filter(n => n.item && n.lvl <= lv && (!DQ.nodeHere || DQ.nodeHere(n))).sort((a, b) => b.lvl - a.lvl)[0] || null; };
-const swingsFor = (sk, n, size) => { const t = Math.max(1500, (DQ.durFor ? DQ.durFor(LONG[sk].kind, n.id) : 3000) || 3000); return Math.round(Math.max(1200, Math.min(6000, D.LONG_HOURS * HOUR / t)) * (1 + .25 * (size - 1)) / 50) * 50; };
-DQ.depthLong = sk => { if (!LONG[sk] || !S()) return null; const z = Z(), cur = z.long[sk]; if (cur) return cur; if (DQ.forecasting) return null; const n = DQ.depthTopNode(sk); if (!n) return null;
-  return (z.long[sk] = { prog: 0, need: swingsFor(sk, n, 1), size: 1, n: 0 }); };
-const longOn = sk => !!LONG[sk] && sys(sk, LONG[sk].sys);
-const longTick = (sk, key, made) => { if (!made || !longOn(sk)) return; const L = LONG[sk], top = DQ.depthTopNode(sk); if (!top || key !== L.kind + ':' + top.id) return;
-  const g = DQ.depthLong(sk); if (!g) return; g.prog++; if (g.prog < g.need) return;
-  /* done: the haul, the heirloom the first time, the record; a bigger one grows back */
-  const haul = Math.round(g.need * .06), first = !g.n; DQ.grant(top.item, haul); for (const id of L.by) if (D.ITEMS[id]) DQ.grant(id, 5);
-  if (first) DQ.grant(L.heir, 1); g.n++; DQ.qev && DQ.qev('longdone', sk); g.best = Math.max(g.best || 0, g.size); g.last = Date.now(); g.size++; g.prog = 0; g.need = swingsFor(sk, top, g.size);
-  const what = L.what(top); say(`${sk === 'mining' ? 'You break through the' : 'You fell the'} ${lc(what)}: ${fmt(haul)} ${lc(nm(top.item))}${first ? ` and ${lc(nm(L.heir))}` : ''}!`, 'quest');
-  note({ key: 'dplong:' + sk, kind: 'unlock', icon: sk === 'mining' ? 'mining' : 'woodcutting', col: '#f3d58a', title: sk === 'mining' ? 'Broke through!' : 'Timber!', text: `${what}: ${fmt(haul)} ${lc(nm(top.item))}${first ? `, and ${nm(L.heir)} for the museum` : ''}. A bigger one waits.`, ttl: 12000, burst: true }); };
-
-/* ================= Thieving: notoriety ================= */
-D.NOTO = { max: 10, cool: 4 * MIN, per: .015 };
-const markTown = id => ((D.NODE && D.NODE['thieve:' + id]) || {}).town || null;
-DQ.notoOf = town => { const o = (Z().noto || {})[town]; return o ? Math.max(0, o.v - (GT() - o.t) / D.NOTO.cool) : 0; };
-const notoAdd = (town, k) => { if (!town) return; const z = Z(); z.noto[town] = { v: Math.min(D.NOTO.max, DQ.notoOf(town) + k), t: GT() }; };
-if (DQ.successChance) { const sc0 = DQ.successChance; DQ.successChance = (kind, n) => { const p = sc0(kind, n); return kind === 'thieve' && n && sys('thieving', 'notoriety') ? Math.max(.2, p - D.NOTO.per * DQ.notoOf(n.town)) : p; }; }
-/* a caught lift: notoriety */
-const thieveAfter = (key, made) => { const id = key.slice(7), n = D.NODE['thieve:' + id]; if (!n) return;
-  if (!made) { if (sys('thieving', 'notoriety') && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on)) { const was = DQ.notoOf(n.town); notoAdd(n.town, 1); if (was < 6 && DQ.notoOf(n.town) >= 6) say(`There are posters of you up in ${D.TOWN[n.town].name}.`, 'bad'); } return; } };
+if (D.DEPTH_RARE) for (const [id, sk] of [['heir_ring_slab', 'woodcutting'], ['heir_deep_lamp', 'mining']]) D.DEPTH_RARE[id] = { item: id, spot: null, skill: sk, heir: true };
 
 /* ================= Farming: cross-breeding and livestock lines ================= */
 const HYB = [
@@ -172,6 +135,8 @@ if (DQ.collect) { const c0 = DQ.collect; DQ.collect = (i, o = {}) => { const a =
   if (a.dpTrait === 'productive' && linesOn()) { DQ.grant(A.prod, 1); got++; }
   if (linesOn()) { a.dpCol = (a.dpCol || 0) + n; if (a.dpCol >= D.LINE.young) { a.dpCol -= D.LINE.young; a.dpGen = (a.dpGen || 1) + 1; DQ.qev && DQ.qev('generation', '*');
     if (!a.dpTrait) a.dpTrait = DQ.pick(Object.keys(D.LINE.traits));
+    /* two young: one takes after its mother and stays unless you say otherwise, the other has a trait of its own (js/farm_young.js) */
+    if (DQ.youngBorn && DQ.youngBorn(a, i)) return got;
     say(`${a.name} raised young: generation ${a.dpGen}, ${lc(D.LINE.traits[a.dpTrait].name)}.`, 'good');
     note({ key: 'dpline:' + i, icon: 'paw', col: A.col, title: `${a.name}’s line: generation ${a.dpGen}`, text: `${D.LINE.traits[a.dpTrait].name}: ${lc(D.LINE.traits[a.dpTrait].text)}.` }); } }
   return got; }; }
@@ -187,9 +152,7 @@ if (DQ.advanceWorld) { const w0 = DQ.advanceWorld; DQ.advanceWorld = dt => { con
   if (!key || DQ.forecasting || !S()) return;
   try {
     if (key.startsWith('fish:')) baitAfter(key, made);
-    else if (key.startsWith('wood:')) { if (made && DQ.depthMethod('woodcutting').id === 'coppice' && chance(.5)) DQ.grant('coppice_pole', 1); longTick('woodcutting', key, made); }
-    else if (key.startsWith('mine:')) longTick('mining', key, made);
-    else if (key.startsWith('thieve:')) thieveAfter(key, made);
+    else if (key.startsWith('wood:')) { if (made && DQ.depthMethod('woodcutting').id === 'coppice' && chance(.5)) DQ.grant('coppice_pole', 1); }
   } catch (e) { if (window.console) console.warn('depth stage 2', e); } }; }
 
 /* ================= the page ================= */
@@ -201,47 +164,19 @@ const pips = (v, n = 5) => `<span class="dp-pips">${Array.from({ length: n }, (_
 const dur = ms => { const m = Math.ceil(ms / MIN); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
 /* Fishing: the bait (a toggle with one bait known, a labelled dropdown with two or more) */
 const knownBaits = () => D.FISH_BAITS.filter(b => baitAllowed(b) && (DQ.have(b) > 0 || DQ.itemDiscovered(b)));
-const baitHtml = key => { if (!baitOn()) return ''; const fish = key && key.startsWith('fish:') ? key.slice(5) : null, known = knownBaits(), cur = Z().bait && known.includes(Z().bait) ? Z().bait : null;
-  const verdict = b => fish ? DQ.depthBaitVerdict(fish, b) : 'unknown';
-  const mk = b => fish ? MARK[verdict(b)] : '';
-  const baitNote = b => {
-    const n = DQ.have(b);
-    if (!n) return 'None held, fish plain';
-    const effect = { like:'10% extra catch', no:'3% extra catch', unknown:'Try to learn its taste' }[verdict(b)];
-    return `${fmt(n)} held, ${effect}`;
-  };
-  const tipOf = b => `${nm(b)}: ${fmt(DQ.have(b))} held.${fish ? ({ like: ' Its favourite: chance of a double catch +10%, chance of finding a rare ×1.5.', no: ' Not its favourite: chance of a double catch +3%.', unknown: ' Try it to learn whether this fish likes it.' }[DQ.depthBaitVerdict(fish, b)]) : ''} One a catch.`;
+const baitHtml = key => { const fish = key && key.startsWith('fish:') ? key.slice(5) : null; if (!baitOn() || !fish) return ''; const known = knownBaits(), set = DQ.baitFor(fish), cur = set === 'try' || known.includes(set) ? set : null;
+  const verdict = b => DQ.depthBaitVerdict(fish, b), left = known.filter(b => verdict(b) === 'unknown').length, found = known.some(b => verdict(b) === 'like');
+  const baitNote = b => { const n = DQ.have(b); return n ? `${fmt(n)} held, ${({ like: '10% extra catch', no: '3% extra catch', unknown: 'try it and see' })[verdict(b)]}` : 'None held'; };
+  const tipOf = b => `${nm(b)}: ${fmt(DQ.have(b))} held.${({ like: ' Its favourite: chance of a double catch +10%, chance of finding a rare ×1.5.', no: ' Not its favourite: chance of a double catch +3%.', unknown: ' Try it to learn whether this fish likes it.' })[verdict(b)]} One a catch.`;
   if (!known.length) return `<span class="dp-chip dp-bait idle" data-dpk="bait" data-tip="text:${esc('Bait: each fish prefers one. Bait is made in Cooking and Crafting.')}">${pic('bait')}<b>No bait</b></span>`;
-  if (known.length === 1) { const b = known[0], on = cur === b;
-    return `<button class="btn sm dp-m dp-bait ${on ? 'on' : ''}" data-dpk="bait" data-do="depthbait" data-a="${on ? 'none' : b}" aria-pressed="${on}" data-tip="text:${esc(tipOf(b))}">${itemPic(b)}<span><b>${esc(nm(b))} ${mk(b)}</b><small>${on ? baitNote(b) : 'Off, save bait'}</small></span></button>`; }
-  return `<div class="dp-methods dp-baitdd" data-dpk="bait">${UI.dropdown({ id: 'bait-fishing', label: 'Bait', value: cur || 'none', act: { do: 'depthbait', a: 'fishing' },
+  const plain = b => DQ.itemIco ? DQ.itemIco(D.ITEMS[b]).replace(/data-tip="[^"]*"/, '') : '';
+  return `<div class="dp-methods dp-baitdd" data-dpk="bait">${UI.dropdown({ id: 'bait-fishing', label: 'Bait', value: cur || 'none', act: { do: 'depthbait', a: fish },
     options: [{ value: 'none', label: 'No bait', icon: pic('bait', 16), note: 'Fish bite anyway', tip: 'No bait: fishing works as usual' },
-      ...known.map(b => ({ value: b, label: `${nm(b)} ${mk(b)}`, icon: DQ.itemIco ? DQ.itemIco(D.ITEMS[b]).replace(/data-tip="[^"]*"/, '') : '', note: baitNote(b), tip: tipOf(b) }))] })}</div>`; };
+      ...(found || known.length < 2 ? [] : [{ value: 'try', label: 'Try them all', icon: pic('bait', 16), note: left ? 'Until you find its favourite' : 'Its favourite is one you haven’t got', tip: 'One bait after another, until you find the one this fish likes. Then you stay on it.' }]),
+      ...known.map(b => ({ value: b, label: `${nm(b)} ${MARK[verdict(b)]}`, icon: plain(b), note: baitNote(b), tip: tipOf(b) }))] })}</div>`; };
 UI.DO = UI.DO || {};
-UI.DO.depthbait = (a, b) => { const id = b === undefined ? a : b; if (id !== 'none' && (!D.FISH_BAITS.includes(id) || !baitAllowed(id))) return; Z().bait = id === 'none' ? null : id; DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); UI.render && UI.render(false); };
-/* Fishing: the pots, each with its count; set one at this spot */
-const potsHtml = key => { if (!potsOn()) return ''; const z = Z(), spot = key && key.startsWith('fish:') ? key.slice(5) : null;
-  const tiles = z.pots.map((p, i) => { const n = DQ.potReady(p), node = potNode(p); if (!node) return ''; const next = n >= D.POT.cap ? 'full' : `next in ${dur(D.POT.every - ((GT() - p.at) % D.POT.every))}`;
-    return `<button class="dp-pot ${n ? 'ready' : ''}" data-do="depthpot" data-a="${i}" data-tip="text:${esc(`Pot at ${node.name}: ${n} of ${D.POT.cap} ${lc(nm(node.item))}, ${next}. ${n ? 'Collect them.' : 'Empty: click to lift the pot back into your pack.'}`)}" aria-label="${esc(`Pot at ${node.name}, ${n} ready`)}">${itemPic(node.item)}<span class="mono">${n ? `${n}/${D.POT.cap}` : 'Lift'}</span></button>`; }).join('');
-  const canSet = spot && DQ.potCanSet(spot), here = spot && D.POT_SPOTS.includes(spot);
-  const set = here && !z.pots.some(p => p.spot === spot) ? `<button class="btn sm dp-own dp-potset" data-do="depthpotset" data-a="${spot}" ${canSet ? '' : 'disabled'} data-tip="text:${esc(z.pots.length >= D.POT.max ? 'All three pots are out. Lift one first.' : DQ.have('fish_pot') < 1 ? 'You need a fish pot (Crafting).' : 'Set a pot here: a catch every 10 minutes, up to 6, while you are away too.')}">${itemPic('fish_pot')}Set pot</button>` : '';
-  if (!tiles && !set) return `<span class="dp-chip dp-pots idle" data-dpk="pots" data-tip="text:${esc('Fish pots go at small-fish and shellfish spots. Make one in Crafting.')}">${itemPic('fish_pot')}<b>${fmt(DQ.have('fish_pot'))}</b></span>`;
-  return `<span class="dp-potrow" data-dpk="pots" data-b="depthpots">${tiles}${set}</span>`; };
-UI.B = UI.B || {};
-UI.B.depthpots = el => { const h = potsHtml(DQ.depthKey && UI.taskChoice && UI.taskChoice.fishing != null ? 'fish:' + UI.taskChoice.fishing : null); const m = /^<span class="dp-potrow"[^>]*>([\s\S]*)<\/span>$/.exec(h), inner = m ? m[1] : ''; if (el.dataset.sig !== inner) { el.dataset.sig = inner; el.innerHTML = inner; } };
-UI.DO.depthpot = i => { const z = Z(), p = z.pots[+i]; if (!p) return; const n = DQ.potReady(p); if (DQ.potCollect(+i, !n)) { DQ.sfx && DQ.sfx(n ? 'fish' : 'wood'); UI.render && UI.render(false); } };
-UI.DO.depthpotset = spot => { if (DQ.potSet(spot)) { DQ.sfx && DQ.sfx('wood'); UI.render && UI.render(false); } };
-/* Woodcutting and Mining: the long goal, one card */
-const longHtml = (sk, key) => { const L = LONG[sk]; if (!L) return ''; const step = DQ.depthSysStep(sk, L.sys); if (!step) return '';
-  if (!longOn(sk)) return ''; /* nothing stands in for it before it opens (owner, 12 Dec 2026) */
-  const top = DQ.depthTopNode(sk), g = DQ.depthLong(sk); if (!top || !g) return ''; const here = key === L.kind + ':' + top.id, what = L.what(top), pct = Math.min(100, Math.round(g.prog / g.need * 100));
-  const tip = `${what}${g.size > 1 ? ` (size ${g.size})` : ''}: ${fmt(g.prog)} of ${fmt(g.need)} swings. Every swing at ${top.name} counts, away too. ${sk === 'mining' ? 'Breaking through' : 'Felling it'} gives about ${fmt(Math.round(g.need * .06))} ${lc(nm(top.item))}${g.n ? '' : ` and ${nm(L.heir)}`}, then a bigger one${sk === 'mining' ? ' opens' : ' grows back'}.${g.n ? ` Done ${g.n} time${g.n > 1 ? 's' : ''}; biggest size ${g.best}.` : ''}`;
-  return `<span class="dp-chip dp-long ${here ? 'on' : ''}" data-dpk="long" data-tip="text:${esc(tip)}">${pic(sk === 'mining' ? 'shaft' : 'ancient')}<span class="dp-lt"><b>${esc(what)}</b><span class="bar dp-lbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(what)}"><i style="width:${pct}%"></i></span></span><span class="mono" data-b="depthlong:${sk}">${fmt(g.prog)}/${fmt(g.need)}</span></span>`; };
-UI.B.depthlong = (el, sk) => { const g = Z().long[sk]; if (!g) return; const t = `${fmt(g.prog)}/${fmt(g.need)}`; if (el.textContent !== t) { el.textContent = t; const bar = el.parentElement && el.parentElement.querySelector('.dp-lbar i'); if (bar) bar.style.width = Math.min(100, Math.round(g.prog / g.need * 100)) + '%'; } };
-/* Thieving: the wanted poster */
-const notoHtml = key => { if (!sys('thieving', 'notoriety') || !key || !key.startsWith('thieve:')) return ''; const town = markTown(key.slice(7)); if (!town) return ''; const v = DQ.notoOf(town), tn = (D.TOWN[town] || {}).name || town;
-  const tip = v < .5 ? `Nobody in ${tn} is looking for you.` : `Wanted in ${tn}: lifts there succeed ${Math.round(D.NOTO.per * v * 100)}% less often. It cools off over time, and nobody in the other towns knows your face.`;
-  return `<span class="dp-chip dp-noto ${v >= 6 ? 'hot' : v >= .5 ? 'on' : ''}" data-dpk="noto" data-tip="text:${esc(tip)}">${pic('wanted')}${pips(Math.ceil(v / 2))}</span>`; };
+/* each fish keeps its own (away too) */
+UI.DO.depthbait = (fish, id) => { if (!D.NODE['fish:' + fish] || !(id === 'none' || id === 'try' || (D.FISH_BAITS.includes(id) && baitAllowed(id)))) return; if (id === 'none') delete Z().baitBy[fish]; else Z().baitBy[fish] = id; DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); UI.render && UI.render(false); };
 /* Farming: what can cross, as one quiet chip */
 const crossHtml = () => { if (!sys('farming', 'cross')) return ''; const known = HYB.filter(h => DQ.itemDiscovered ? DQ.itemDiscovered('seed_' + h.id) : DQ.have('seed_' + h.id));
   const tip = `Two different crops in neighbouring plots can cross: harvest one when the other is at least half grown. ${known.length ? `Found: ${known.map(h => `${h.name} (${D.CROP[h.a].name} × ${D.CROP[h.b].name})`).join(', ')}. ` : ''}${HYB.length - known.length ? `${HYB.length - known.length} still to find.` : 'You’ve found all three.'}`;
@@ -250,9 +185,7 @@ const crossHtml = () => { if (!sys('farming', 'cross')) return ''; const known =
 if (UI.depthBlock) { const b0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {}) => { let h = b0(sk, key, o); if (!S() || (DQ.skillUnlocked && !DQ.skillUnlocked(sk))) return h;
   let top = '', row = '';
   try {
-    if (sk === 'fishing') { top = baitHtml(key); row = potsHtml(key); }
-    else if (sk === 'woodcutting' || sk === 'mining') row = longHtml(sk, key);
-    else if (sk === 'thieving') { row = notoHtml(key); }
+    if (sk === 'fishing') top = baitHtml(key);
     else if (sk === 'farming') row = crossHtml();
   } catch (e) { if (window.console) console.warn('depth stage 2 page', e); }
   if (o.part === 'choices') return h + top;
@@ -262,10 +195,10 @@ if (UI.depthBlock) { const b0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {})
   if (top) { const s = h.indexOf('>') + 1, r = h.indexOf('<div class="dp-row">'); if (r > 0) h = h.slice(0, s) + `<div class="dp-tools">${h.slice(s, r)}${top}</div>` + h.slice(r); }
   if (row) { const r = h.indexOf('<div class="dp-row">'); if (r > 0) h = h.slice(0, r + 20) + row + h.slice(r + 20); }
   return h; }; }
-/* the fish cards: the chosen bait's verdict for each fish, ♥ ✗ or ? (passive, the tooltip says what it means) */
-const baitMarks = () => { try { if (UI.view !== 'fishing' || !baitOn() || typeof document === 'undefined') return; const b = DQ.depthBaitNow();
-  for (const el of document.querySelectorAll('#view .illustrated-choices [data-task-id]')) { const id = el.dataset.taskId, n = D.NODE['fish:' + id]; el.querySelector('.dp-bmark')?.remove(); if (!n || !b || el.classList.contains('locked') || lvl('fishing') < n.lvl) continue;
-    const v = DQ.depthBaitVerdict(id, b); el.insertAdjacentHTML('beforeend', `<span class="dp-bmark ${v}" aria-label="${esc(`${nm(b)}: ${v === 'like' ? 'its favourite' : v === 'no' ? 'not its favourite' : 'not tried yet'}`)}">${MARK[v]}</span>`); } } catch (e) {} };
+/* the fish cards: each fish's own bait, with a heart once you know it's the favourite (passive, the tooltip says what it means) */
+const baitMarks = () => { try { if (UI.view !== 'fishing' || !baitOn() || typeof document === 'undefined') return;
+  for (const el of document.querySelectorAll('#view .illustrated-choices [data-task-id]')) { const id = el.dataset.taskId, n = D.NODE['fish:' + id]; el.querySelector('.dp-bmark')?.remove(); const b = n && DQ.baitFor(id), now = b === 'try' ? DQ.depthBaitNow(id) : b; if (!now || el.classList.contains('locked') || lvl('fishing') < n.lvl) continue;
+    const v = DQ.depthBaitVerdict(id, now); el.insertAdjacentHTML('beforeend', `<span class="dp-bmark ${v}" aria-label="${esc(`${nm(now)}: ${v === 'like' ? 'its favourite' : v === 'no' ? 'not its favourite' : 'not tried yet'}`)}">${MARK[v]}</span>`); } } catch (e) {} };
 /* the pens: a line's generation and trait */
 const penLines = () => { try { if (UI.view !== 'farming' || !linesOn() || typeof document === 'undefined') return; const F = S().farm;
   for (const el of document.querySelectorAll('#view .farm-sel[data-i]')) { const a = F.animals[+el.dataset.i]; el.querySelector('.dp-line')?.remove(); if (!a) continue; const t = a.dpTrait && D.LINE.traits[a.dpTrait], left = D.LINE.young - (a.dpCol || 0);
@@ -307,9 +240,6 @@ if (A && A.itemSprite && A.Spr && A.ramp) {
   const P = f => () => { const s = Spr(16, 16); f(s); return s; };
   Object.assign(PIC, {
     bait: P(s => { const h = ramp('#a8b0bc'), w = ramp('#d8806a'); s.line(8, 1, 8, 9, h); s.line(8, 9, 6, 12, h); s.line(6, 12, 4, 11, h); s.ell(7, 6, 2.4, 1.8, w); s.fix(8, 0, '#e8eef4'); }),
-    ancient: P(s => { const t = ramp('#7a5a3a'), l = ramp('#3a7a3a'); s.ell(8, 5, 7, 4.6, l); s.ell(4, 7, 3, 2.4, l); s.ell(12, 7, 3, 2.4, l); s.rect(6, 8, 4, 7, t); s.line(4, 15, 12, 15, t); s.fix(7, 10, '#4a2e18'); s.fix(9, 12, '#4a2e18'); s.fix(5, 3, '#8ac86a'); }),
-    shaft: P(s => { const w = ramp('#8a6a3a'), dk = ramp('#3a3440'), st = ramp('#8c8478'); s.ell(8, 12, 7, 3, st); s.ell(8, 12, 4.4, 1.8, dk); s.rect(3, 2, 2, 10, w); s.rect(11, 2, 2, 10, w); s.rect(2, 2, 12, 2, w); s.line(8, 4, 8, 11, null, '#c8b890'); s.fix(8, 11, '#ffd060'); }),
-    wanted: P(s => { const pp = ramp('#e8d8b0'), ink = '#4a3020'; s.rect(3, 1, 10, 14, pp); s.ell(8, 7, 2.6, 2.8, ramp('#b88a6a')); s.rect(5, 10, 6, 2, ramp('#6a5a4a')); for (const x of [5, 6, 7, 9, 10, 11]) s.fix(x, 3, ink); s.fix(7, 7, ink); s.fix(9, 7, ink); s.rect(5, 13, 6, 1, ramp('#a83a2a')); }),
     cross: P(s => { const a = ramp('#c9a46a'), b = ramp('#ef8a3a'), l = ramp('#5a9a3a'); s.line(8, 14, 8, 8, l); s.ell(5, 5, 3, 2.6, a); s.ell(11, 5, 3, 2.6, b); s.line(5, 7, 8, 9, l); s.line(11, 7, 8, 9, l); s.ell(8, 12, 1.8, 1.4, ramp('#e0a83a')); }),
   });
 }

@@ -90,7 +90,7 @@ const fitPet = sc => { const box = sc.querySelector(':scope > .scene-pet'), img 
 const fitPens = () => document.querySelectorAll('#view .pen[data-id] .pen-beast img').forEach(img => { const pen = img.closest('.pen'), k = +getComputedStyle(pen).getPropertyValue('--k') || 2;
   Q.realFit(img, { kind: 'beast', id: pen.dataset.id, heroK: k, maxPx: 54 * k, maxW: 88 * k, ground: true, art: petArtKey(pen.dataset.id) }); });
 /* the farm's livestock in the pasture (js/farm_scene.js), standing a little up the scene, behind the plot */
-const fitStock = sc => sc.querySelectorAll('.farm-animal').forEach(img => Q.realFit(img, { kind: 'livestock', id: img.dataset.id, heroK: HERO_K, maxPx: sceneH(sc) - 36, maxW: 140, ground: true, art: img.dataset.id === 'hen' ? 'chicken' : img.dataset.id, view: 'side' }));
+const fitStock = sc => sc.querySelectorAll('.farm-animal').forEach(img => Q.realFit(img, { kind: 'livestock', id: img.dataset.id, heroK: HERO_K, maxPx: sceneH(sc) - 36, maxW: 140, ground: true, art: (img.dataset.art || img.dataset.id) === 'hen' ? 'chicken' : img.dataset.art || img.dataset.id, view: 'side' }));
 const apply = () => { const v = document.getElementById('view'); if (!v) return;
   v.querySelectorAll('.activity-scene[data-kind]').forEach(sc => { fitScene(sc); fitPet(sc); if (sc.dataset.kind === 'farm') fitStock(sc); });
   if (UI.view === 'beastmastery') fitPens(); };

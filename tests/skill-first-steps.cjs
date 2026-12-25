@@ -46,9 +46,10 @@ const { chromium } = require('playwright');
     for (const family of font) assert.match(family, /^["']?Rubik["']?(?:,|$)/);
     assert.ok(await page.evaluate(() => DQ.startAct('recipe','cook_bread_paste',{quiet:true})));
     await page.evaluate(() => { DQ.simulate(DQ.act.dur + 20); DQ.stopAct(true); DQ.go('fishing'); });
-    const bait = page.locator('.activity-preparation [data-do="depthbait"]');
-    await bait.click();
-    assert.equal(await page.evaluate(() => DQ.depthBaitNow()),'bread_paste');
+    const bait = page.locator('.activity-preparation .lw-dropdown[data-dd="bait-fishing"]');
+    await bait.locator('button').first().click(); await bait.locator('[role="option"][data-value="bread_paste"]').click();
+    /* each fish keeps its own bait (25 Dec 2026) */
+    assert.equal(await page.evaluate(() => DQ.depthBaitNow(DQ.ui.taskChoice.fishing || document.querySelector('.activity-choices .on[data-task-id]').dataset.taskId)),'bread_paste');
     /* 4 Dec 2026 (desktop action pass, 2 Dec): Start sits in the workbench's fixed controls above the scrolling details, and live preparation stays in view inside those details */
     assert.ok(await page.evaluate(() => { const prep = document.querySelector('.activity-detail .activity-preparation').getBoundingClientRect(), act = document.querySelector('.activity-controls .activity-actions').getBoundingClientRect(); return act.bottom <= prep.top + 1 && prep.height > 0 && prep.bottom <= innerHeight; }));
     await capture('fishing','idlewick-fishing-bait');

@@ -8,23 +8,26 @@
   // supplies and studies.
   const plans = {
     fishing: [
-      [10,'Find each fish’s bait','Every fish likes one bait best. Try one and the fish’s card keeps the answer.'],
-      30,[30,'Set pots for later','Set up to three pots at small-fish and shellfish spots. They fill while you do something else.'],
-      60,70,80,90,99],
+      [10,'Find each fish’s bait','Every fish likes one bait best. Try them all, and each fish keeps the one you settle on.'],
+      30,[30,'Set pots for later','Put three pots in the shallows. They fill while you do something else.'],
+      [60,'Move a pot to the weed beds','Shellfish live in the weed. A pot there takes longer to fill, and it’s worth more.'],70,80,
+      [85,'Leave a pot out overnight','Deep water has the big fish in it. A pot takes eight hours to fill.'],90,99],
     woodcutting: [
       30,[30,'Poles for pots','Four poles and two string make a fish pot at Crafting 30.'],
-      [30,'Poles for traps','Three poles and a string make two wooden traps at Crafting 33.'],50,70,80,90,99],
-    mining: [30,50,70,80,90,99],
+      [30,'Poles for traps','Three poles and a string make two wooden traps at Crafting 33.'],50,65,70,80,
+      [80,'Start on the old oak','It’s hours of work and a big haul, and while it’s standing the trees beside it grow faster. Your choice.'],90,99],
+    mining: [30,50,65,70,80,[80,'Dig to the bottom','Your shaft can go all the way down now, eight floors, and each one’s for something.'],90,99],
     thieving: [
       [10,'Read a wary mark','Marks get wary as you lift. Move on to another while this one calms down.'],
-      40,60,70,80,90,99],
+      40,60,[60,'Take on a fourth mark','The more marks on your round, the longer each has to forget you. There’s room for a fifth at level 80.'],70,80,90,99],
     farming: [
-      [10,'Feed a tired plot','Dig in compost: two burnt dishes or an old bone. Richer soil, more crops.'],30,
+      [10,'Feed a tired plot','Dig in compost: two burnt dishes or an old bone. Richer soil, more crops.'],
+      [25,'Churn your own butter','Two milk make one butter, for shortbread. The bench has something new at 45, 68 and 88 too.'],30,
       [50,'Pair neighbouring crops','Plant different crops side by side for a chance at hybrid seed.'],
-      [60,'Raise a livestock line','Keep the animals whose traits you want the young to have.'],70,80,90,99],
+      [60,'Pick which young to keep','Your animals raise two young at a time. Keep the one with the trait you want.'],70,80,90,99],
     hunting: [
       [1,'Test a lure','Lay a lure for an animal. Its card remembers whether it liked it.'],
-      [1,'Act on the verdict','Use the lure it liked again, or try another if it didn’t.'],10,30,60,70,80,99],
+      [1,'Act on the verdict','Use the lure it liked again, or try another if it didn’t.'],10,30,50,60,70,80,99],
     cooking: [
       [1,'Season for practice','Pepper: more XP for one ground pepper a dish. Plain: neither.'],
       [10,'Season for healing','Herbs: the food heals more, but takes longer to cook.'],30,

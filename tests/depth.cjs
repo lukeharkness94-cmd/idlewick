@@ -30,7 +30,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       for (const sk of SK) {
         const visible = D.NONCOMBAT_LADDERS[sk]; if (!visible || visible.length < 5 || !visible.some(s => s.bespoke) && sk !== 'mining') bad.push(sk + ' milestones');
         const L = D.DEPTH_REWARDS[sk]; if (!L) { bad.push(sk + ' has no depth'); continue; }
-        if (L.some((s, i) => i && s.lvl <= L[i - 1].lvl)) bad.push(sk + ' out of order'); if (visible.some((s, i) => i && s.lvl < visible[i - 1].lvl)) bad.push(sk + ' milestones out of order');
+        if (L.some((s, i) => i && s.lvl < L[i - 1].lvl)) bad.push(sk + ' out of order'); /* two things may open at one level (a way of working and a place of your own; 25 Dec 2026) */ if (visible.some((s, i) => i && s.lvl < visible[i - 1].lvl)) bad.push(sk + ' milestones out of order');
         for (const s of L) { kinds.add(s.kind); if (!D.DEPTH_KINDS.includes(s.kind)) bad.push(`${sk} ${s.lvl} kind ${s.kind}`); if (!s.name || !s.text) bad.push(`${sk} ${s.lvl} unnamed`);
           if (s.kind === 'have' && !((D.UNL[sk] || {})[s.lvl] || []).some(x => String(x).includes(s.arg.unl))) bad.push(`${sk} ${s.lvl}: ${s.arg.unl} is not unlocked at that level`);
           if (s.kind === 'method') for (const id of [].concat(s.arg)) { const m = (D.DEPTH_METHODS[sk] || []).find(x => x.id === id); if (!m || m.lvl !== s.lvl) bad.push(`${sk} ${s.lvl}: method ${id}`); }
@@ -97,7 +97,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       S.xp.cooking = D.XPF[20]; const h0 = DQ.fx().heal; DQ.ui.DO.depthseason('cooking', 'herbs'); out.heal = Math.round((DQ.fx().heal - h0) * 100) / 100; DQ.ui.DO.depthseason('cooking', 'plain');
       return out; });
     assert.ok(r10.kg > 0, 'catches are weighed and the heaviest kept'); assert.match(r10.page, /Your heaviest: <b>[\d.]+ k?g/, 'and shown on its field guide page');
-    assert.equal(r10.alert, 4, 'four lifts make the mark wary'); assert.ok(r10.wary > .05 && r10.wary <= .06, '1.5% less success a point (cooling as time passes): ' + r10.wary); assert.equal(r10.cooled, 0, 'it calms down while you are elsewhere');
+    assert.equal(r10.alert, 3, 'four lifts make the mark wary, and it wears off a little between them (one meter that cools all the time; 25 Dec 2026)'); assert.ok(r10.wary > .035 && r10.wary <= .06, '1.5% less success a point (cooling as time passes): ' + r10.wary); assert.equal(r10.cooled, 0, 'it calms down while you are elsewhere');
     assert.equal(r10.soil, 1, 'compost enriches a plot'); assert.equal(r10.burntLeft, 0, 'from two burnt dishes'); assert.equal(r10.heal, .03, 'herbs: the food you eat heals 3% more');
 
     /* 3. a rare thing at every spot, each with its own art; by-products have recipes; the museum takes rare things */

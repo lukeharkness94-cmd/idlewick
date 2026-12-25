@@ -1,7 +1,7 @@
 /* Skill depth systems open one at a time (owner, 13 Dec 2026, review group 22 C7; js/depth_stages.js), and a bounty swap
    waits 5 minutes with the wait on screen. Checked in the real page with an isolated test hero (granted levels, items).
    1 every skill's systems (sys and signature steps) are listed in level order, each with a name, a first use and a line
-   2 a system whose level is reached while the one before it is unused is "next up": not usable (pots, notoriety,
+   2 a system whose level is reached while the one before it is unused is "next up": not usable (pots, the round,
      travel-meal recipes), named under the open one's guide with what to do; a forecast never counts as a first use
    3 one real use (a catch with bait) marks it used, opens the next and raises its unlock moment with the guide's line;
      a level that reaches a waiting system is an ordinary level note, one that reaches an open one is the big moment
@@ -26,22 +26,22 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       return { bad, order }; });
     assert.deepEqual(t.bad, []);
     assert.deepEqual(t.order.fishing, ['bait@10', 'pots@30']); assert.deepEqual(t.order.farming, ['soil@10', 'cross@50', 'lines@60']);
-    assert.deepEqual(t.order.cooking, ['seasoning@10', 'travel_meals@30']); assert.deepEqual(t.order.thieving, ['alertness@10', 'notoriety@40']);
+    assert.deepEqual(t.order.cooking, ['seasoning@10', 'travel_meals@30']); assert.deepEqual(t.order.thieving, ['alertness@10', 'round@40']);
 
     /* 2. next up: a fresh hero at Fishing 35, Cooking 35, Thieving 45 */
     const r2 = await p.evaluate(() => { let S = DQ.S; const D = DQ.data; S.xp.fishing = D.XPF[35]; S.xp.cooking = D.XPF[35]; S.xp.thieving = D.XPF[45];
       const out = { used: JSON.stringify(DQ.depthState().used || {}) };
       out.bait = DQ.depthSysState('fishing', 'bait'); out.pots = DQ.depthSysState('fishing', 'pots'); out.potsSys = DQ.depthSys('fishing', 'pots');
-      S.inv.fish_pot = 1; out.canSet = DQ.potCanSet('shrimp'); out.set = !!DQ.potSet('shrimp');
+      S.inv.fish_pot = 1; out.canSet = DQ.potOpen('shallow'); out.set = !!DQ.potSet(0, 'shallow');
       S = DQ.S; /* a refused spend puts a fresh copy of the save in place */
-      out.noto = DQ.depthSys('thieving', 'notoriety');
+      out.round = DQ.depthSys('thieving', 'round') || DQ.roundMax() > 0;
       out.gate = DQ.recipeGate(D.RECIPES.cook_watchman_supper); out.gateLow = (S.xp.cooking = D.XPF[20], DQ.recipeGate(D.RECIPES.cook_watchman_supper)); S.xp.cooking = D.XPF[35];
       DQ.forecasting = true; out.forecast = DQ.depthUse('fishing', 'bait'); DQ.forecasting = false;
       out.after = !!DQ.depthState().used.bait;
       return out; });
     assert.equal(r2.used, '{}', 'a new hero has used nothing');
     assert.equal(r2.bait, 'open'); assert.equal(r2.pots, 'next'); assert.equal(r2.potsSys, false); assert.equal(r2.canSet, false); assert.equal(r2.set, false, 'no pot before bait is used');
-    assert.equal(r2.noto, false, 'notoriety waits for the first lift');
+    assert.equal(r2.round, false, 'the round waits for the first lift');
     assert.equal(r2.gate, 'Pick herb seasoning once first'); assert.equal(r2.gateLow, '', 'below its level the level lock speaks');
     assert.equal(r2.forecast, false); assert.equal(r2.after, false, 'a forecast is never a first use');
 
@@ -49,18 +49,18 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     const page1 = await p.evaluate(() => { DQ.go('fishing'); DQ.ui.render(true); const g = document.querySelector('#view .dp-guide');
       return g ? { text: g.textContent.replace(/\s+/g, ' ').trim(), face: !!g.querySelector('.dp-face'), key: g.dataset.dpk } : null; });
     assert.ok(page1, 'the guide shows on the skill page'); assert.equal(page1.key, 'guide:bait'); assert.ok(page1.face, 'in a giver’s voice, with their face');
-    assert.match(page1.text, /New: Bait/); assert.match(page1.text, /one bait they like best/); assert.match(page1.text, /Next up: Fish pots, Fish with bait once to open it/);
+    assert.match(page1.text, /New: Bait/); assert.match(page1.text, /one bait they like best/); assert.match(page1.text, /Next up: Your pots, Fish with bait once to open it/);
     if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'depth-stages-guide-1920.png') });
 
     /* 3. one real catch with bait opens pots, with its moment */
     const r3 = await p.evaluate(() => { const S = DQ.S, notes = [], n0 = DQ.notify; DQ.notify = o => { notes.push(o); return n0(o); };
-      try { S.inv.cut_bait = 10; DQ.depthGather().bait = 'cut_bait'; const c0 = DQ.chance; DQ.chance = () => false;
+      try { S.inv.cut_bait = 10; DQ.depthGather().baitBy.shrimp = 'cut_bait'; const c0 = DQ.chance; DQ.chance = () => false;
         try { DQ.startAct('fish', 'shrimp', { quiet: true }); let k = 0; while (!DQ.depthState().used.bait && k++ < 6) DQ.advanceTime(DQ.act.dur + 50); DQ.stopAct(true); } finally { DQ.chance = c0; }
         const o = notes.find(x => x.key === 'sysopen:fishing:pots');
-        return { used: !!DQ.depthState().used.bait, pots: DQ.depthSysState('fishing', 'pots'), note: o ? { tier: DQ.noteTier(o), line: o.line, name: o.name } : null, set: !!DQ.potSet('shrimp'), potsUsed: !!DQ.depthState().used.pots };
+        return { used: !!DQ.depthState().used.bait, pots: DQ.depthSysState('fishing', 'pots'), note: o ? { tier: DQ.noteTier(o), line: o.line, name: o.name } : null, set: !!DQ.potSet(0, 'shallow'), potsUsed: !!DQ.depthState().used.pots };
       } finally { DQ.notify = n0; } });
     assert.ok(r3.used, 'a catch with bait is its first use'); assert.equal(r3.pots, 'open');
-    assert.ok(r3.note, 'opening the next system is a moment'); assert.equal(r3.note.tier, 'big'); assert.equal(r3.note.name, 'Fish pots'); assert.match(r3.note.line, /pot does the fishing for you/);
+    assert.ok(r3.note, 'opening the next system is a moment'); assert.equal(r3.note.tier, 'big'); assert.equal(r3.note.name, 'Your pots'); assert.match(r3.note.line, /pot does the fishing for you/);
     assert.equal(r3.set, true); assert.equal(r3.potsUsed, true);
 
     /* the level moment: Farming 50 waits on compost (an ordinary level note), Farming 10 opens rich soil (the big one) */

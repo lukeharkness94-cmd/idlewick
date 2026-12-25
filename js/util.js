@@ -74,6 +74,9 @@ DQ.walkGoods = () => null;           // charts.js: what a town's walks bring hom
 DQ.stallAt = () => false; DQ.lookoutAt = () => false; // ruins.js: a rebuilt ruin helping a town
 DQ.mapNamed = () => false;
 DQ.depthSpotTown = () => null; DQ.chartMult = () => 1; DQ.legendBoost = () => 1; // depth.js, ruins.js: a spot's town and what makes its finds likelier
+DQ.yieldTimes = () => 1;            // herd.js: how many times over a go's goods come home
+DQ.youngBorn = () => false;          // farm_young.js: an animal has had two young
+DQ.wary = DQ.depthAlert = () => 0;  // thief_round.js: how wary a mark is of you
 DQ.keptOffer = () => {};             // kept_offers.js: paid offers that stay on a town's Rare wares shelf
 DQ.keptAsk = () => {};
 DQ.keptArt = () => '';               // pixel_kept_gifts.js: a kept gift's picture

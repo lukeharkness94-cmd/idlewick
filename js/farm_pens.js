@@ -30,7 +30,7 @@ UI.farmYards = () => { const F = S().farm, L = Q.penLayout(), n = L.length, sel 
   UI.farmPen = Math.max(0, Math.min(UI.farmPen || 0, n - 1));
   const yards = L.map((idx, k) => { const P = D.PEN_KIND[k], room = cap(k) - idx.length;
     const an = idx.map(i => { const a = F.animals[i], AN = D.ANIMAL[a.id], pr = D.ITEMS[AN.prod];
-      return `<button class="farm-an${i === sel ? ' sel' : ''}" data-i="${i}" data-id="${a.id}" data-do="farmpick" data-a="${i}" aria-pressed="${i === sel}" aria-label="${esc(`${a.name} the ${AN.name.toLowerCase()}${a.stored ? `, ${a.stored} ${plural(a.stored, pr.name.toLowerCase())} ready` : ''}`)}"><img src="${sideUrl(a.id)}" alt="" draggable="false">${a.stored ? `<span class="farm-an-ready">${Q.itemIco(pr)}</span>` : ''}</button>`; }).join('');
+      return `<button class="farm-an${i === sel ? ' sel' : ''}" data-i="${i}" data-id="${a.id}" data-do="farmpick" data-a="${i}" aria-pressed="${i === sel}" aria-label="${esc(`${a.name} the ${AN.name.toLowerCase()}${a.stored ? `, ${a.stored} ${plural(a.stored, pr.name.toLowerCase())} ready` : ''}`)}"><img src="${sideUrl(Q.coatId ? Q.coatId(a) : a.id)}" alt="" draggable="false">${a.stored ? `<span class="farm-an-ready">${Q.itemIco(pr)}</span>` : ''}</button>`; }).join('');
     const ready = readyLine(idx);
     return `<div class="yard" ${k === UI.farmPen ? '' : 'hidden'} data-pen="${k}" style="--yw:${P.w}"><div class="yard-scene"><img class="yard-back" src="${yardUrl(k, 'b')}" alt="" draggable="false">${an}<img class="yard-front" src="${yardUrl(k, 'f')}" alt="" draggable="false"></div>
       <div class="yard-foot"><span class="yard-name"><b>${P.name}</b><small>${idx.length} of ${cap(k)}</small></span><small class="yard-ready">${ready || (room > 0 ? (mossOpen ? 'Room for ' + room + ' more' : 'Room to spare') : 'Nothing ready yet')}</small>
@@ -45,7 +45,7 @@ UI.DO.penexpand = (a, b, el) => { UI.tab.penexpand = !UI.tab.penexpand; const op
   const plan = box.querySelector('.pen-plan'); if (plan) plan.hidden = !open; el.setAttribute('aria-expanded', String(open)); const c = el.querySelector('.td-caret'); if (c) c.textContent = open ? '▴' : '▾'; };
 /* the selected animal, on the right beside the market */
 UI.farmSelHtml = () => { const i = selected(); if (i == null) return ''; const a = S().farm.animals[i], AN = D.ANIMAL[a.id], pr = D.ITEMS[AN.prod];
-  return `<div class="farm-sel" data-i="${i}" data-b="pen:${i}"><span class="fs-art">${Q.animalSprite(AN, 64)}</span><div class="fs-t"><b>${esc(a.name)}</b><small>${AN.name}, ${(D.PEN_KIND[Q.penLayout().findIndex(l => l.includes(i))] || {}).name || ''}, ${pr.name} every ${left(Q.animalPeriod(a))}</small><span class="bar pbar"><i></i></span><small>Ready <span class="pst mono"></span><span class="tag hungrytag">Hungry</span><span class="tag happytag">Happy</span></small></div>
+  return `<div class="farm-sel" data-i="${i}" data-b="pen:${i}"><span class="fs-art">${Q.animalSprite(Q.coatId ? { ...AN, id: Q.coatId(a) } : AN, 64)}</span><div class="fs-t"><b>${esc(a.name)}</b><small>${AN.name}, ${(D.PEN_KIND[Q.penLayout().findIndex(l => l.includes(i))] || {}).name || ''}, ${pr.name} every ${left(Q.animalPeriod(a))}</small><span class="bar pbar"><i></i></span><small>Ready <span class="pst mono"></span><span class="tag hungrytag">Hungry</span><span class="tag happytag">Happy</span></small></div>
     <div class="fs-acts"><button class="btn sm primary" data-do="petanimal" data-a="${i}" data-tip="text:Pet ${esc(a.name)}: Speed +25% for 3 minutes">Pet</button><button class="btn sm" data-do="collect" data-a="${i}">Collect <span class="mono" data-b="pencount:${i}">${a.stored}</span></button><button class="btn sm" data-do="sellanimal" data-a="${i}" data-tip="text:Sell to make room, ${fmt(Q.animalSellPrice(i))} coins">Sell</button></div></div>`; };
 Object.assign(UI.DO, {
   farmpen: a => { const k=+a,L=Q.penLayout(); if(!L[k])return; UI.farmPen=k;UI.farmSel=L[k][0]??null;UI.farmMarket=false;UI.render(false);document.querySelector('[data-do=farmpen][data-a="'+k+'"]')?.focus({preventScroll:true}); },
@@ -93,7 +93,7 @@ const fit = () => { const host = document.querySelector('#view .farm-pens'); if 
   const F = S().farm;
   host.querySelectorAll('.yard:not([hidden]) .farm-an').forEach(el => { const i = +el.dataset.i, a = F.animals[i], img = el.firstElementChild; if (!a || !img) return;
     const yard = el.closest('.yard'), W = D.PEN_KIND[+yard.dataset.pen].w, idx = [...yard.querySelectorAll('.farm-an')].indexOf(el), cnt = yard.querySelectorAll('.farm-an').length;
-    Q.realFit && Q.realFit(img, { kind: 'livestock', id: a.id, heroK: K, maxPx: 34 * K, maxW: (W - 8) * K, ground: true, art: artId(a.id), view: 'side' });
+    Q.realFit && Q.realFit(img, { kind: 'livestock', id: a.id, heroK: K, maxPx: 34 * K, maxW: (W - 8) * K, ground: true, art: artId(Q.coatId ? Q.coatId(a) : a.id), view: 'side' });
     const key = keyOf(i, a); let st = life.get(key);
     if (!st) { const x = W * (idx + 1) / (cnt + 1), y = BAND[0] + ((idx * 7) % (BAND[1] - BAND[0])); st = { key, x, y, tx: x, ty: y, wait: hash(key) * 2, n: 0, face: hash(key + 'f') < .5 ? -1 : 1, W }; life.set(key, st); }
     st.W = W; st.el = el; if (!place(el, st, K)) img.addEventListener('load', () => place(el, st, K), { once: true }); });

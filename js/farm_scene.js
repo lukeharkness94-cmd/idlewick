@@ -22,9 +22,9 @@ const ACT = { kind: 'farm', id: 'plots', t0: Date.now(), dur: 3200 }; /* two str
 const STOCK = [132, 164], PASTURE = 85;
 const stockArt = id => { const k = id === 'hen' ? 'chicken' : id; return (A.creatureViewUrl && A.creatureViewUrl(k, 'side')) || (A.hasCreature && A.hasCreature(k) ? A.creatureUrl(k) : null) || (A.hasCreature && A.hasCreature(id) ? A.creatureUrl(id) : null); };
 const stockList = () => (S().farm && S().farm.animals || []).filter(a => a && D.ANIMAL[a.id]).slice(0, STOCK.length);
-const stockKey = () => stockList().map(a => a.id).join(',');
+const stockKey = () => stockList().map(a => a.id + (a.dpTrait || '')).join(',');
 const tall = id => (Q.realSize ? Q.realSize('livestock', id).h : 0);
-const stock = () => stockList().sort((a, b) => tall(b.id) - tall(a.id)).map((a, i) => { const u = stockArt(a.id); return u ? `<img class="px farm-animal" data-id="${a.id}" src="${u}" width="96" height="96" alt="${Q.esc ? Q.esc(a.name + ' the ' + D.ANIMAL[a.id].name.toLowerCase()) : ''}" draggable="false" style="left:calc(50% + ${(STOCK[i] - 120) * PX}px);bottom:${(100 - PASTURE) * PX}px">` : ''; }).join('');
+const stock = () => stockList().sort((a, b) => tall(b.id) - tall(a.id)).map((a, i) => { const u = stockArt(Q.coatId ? Q.coatId(a) : a.id); return u ? `<img class="px farm-animal" data-id="${a.id}" data-art="${Q.coatId ? Q.coatId(a) : a.id}" src="${u}" width="96" height="96" alt="${Q.esc ? Q.esc(a.name + ' the ' + D.ANIMAL[a.id].name.toLowerCase()) : ''}" draggable="false" style="left:calc(50% + ${(STOCK[i] - 120) * PX}px);bottom:${(100 - PASTURE) * PX}px">` : ''; }).join('');
 /* a crop in the furrow is drawn at the 3x it stands at (fine detail, owner 5 Dec 2026: one art pixel = one design px) */
 const cropUrl = (st, crop) => (A.fineUrl && A.plantStage ? A.fineUrl('plant2:' + st + ':' + crop, PX, () => A.plantStage(st, crop)) : A.plantUrl(st, crop));
 const stageOf = p => !p || !p.crop ? -1 : Q.plotRipe(p) ? 3 : Q.plotPct(p) < .08 ? 0 : Q.plotPct(p) < .45 ? 1 : 2;

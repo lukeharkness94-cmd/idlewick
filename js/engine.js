@@ -995,13 +995,16 @@ function complete() {
   if (DQ.act === a && DQ.TARGET_RUN[a.kind] && a.count > beforeCount) { a.tgtRun = (a.tgtRun || 0) + a.count - beforeCount;
     if (a.tgtRun >= DQ.targetRunAt(a.kind, a.kind + ':' + a.id, a.tgtN || 0)) { a.tgtRun = 0; a.tgtN = (a.tgtN || 0) + 1; a.restNext = DQ.REST_MS[a.kind];
       if (!DQ.sim.on && !DQ.forecasting) DQ.emit('targetdone', { kind: a.kind, id: a.id, n: a.tgtN - 1 }); } }
+  /* a standing plan can move the hero on between actions: the next mark on a thieving round (js/thief_round.js), the next town after the herd (js/herd.js) */
+  if (DQ.act === a && a.moveTo) { if (a.moveTo !== a.id) { a.id = a.moveTo; if (S().act) S().act.id = a.id; a.moved = true; } delete a.moveTo; }
   if (DQ.act === a) { a.elapsed += a.dur; a.restDebt = Math.max(0, (a.restDebt || 0) - (a.repay || 0)); a.rest = a.restNext || 0; a.restNext = 0; a.repay = 0;
     /* the pauses cost nothing (owner, 6 Dec 2026: "Free pauses"): a fight's breath comes out of the next round (at most
        half of it), so the next blow lands when it always did; a tree's or rock's rest is owed and repaid by swings up to a
        30% quicker until it is paid back (a run of 5 logs or 6 ores repays it whole) */
     if (a.kind === 'fight') a.rest = Math.min(a.rest, Math.round(DQ.actDur(a) * .5));
     else if (a.rest || a.restDebt) { a.restDebt += a.rest; a.repay = Math.min(a.restDebt, Math.round((DQ.actDur(a) - a.rest) * .3)); }
-    S().act && Object.assign(S().act, { count: a.count, elapsed: a.elapsed }); a.dur = DQ.actDur(a); if (a.fetch) DQ.fetchTick(a); else DQ.checkRule(); }
+    S().act && Object.assign(S().act, { count: a.count, elapsed: a.elapsed }); a.dur = DQ.actDur(a); if (a.fetch) DQ.fetchTick(a); else DQ.checkRule();
+    if (a.moved) { delete a.moved; if (!DQ.sim.on && !DQ.forecasting) DQ.emit('act'); } }
 }
 
 /* ---------- Travel ---------- */

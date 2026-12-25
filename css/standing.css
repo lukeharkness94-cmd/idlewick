@@ -1,0 +1,97 @@
+/* Places of your own that carry on by a plan: the grove, the mine, the pots and the herd (js/standing.js; owner, 25 Dec
+   2026). The place painted across the left, each thing in it a button under its own sign; on the right the one you picked,
+   what it can do and the button that does it. The painting is never shrunk: its frame crops it, middle to middle. */
+@layer controls{
+:root:root #view .stand{display:grid;grid-template-columns:minmax(0,1272px) minmax(0,420px);gap:14px;align-items:start;height:100%;min-height:0}
+:root:root:root:root #view .stand>.panel{margin:0!important;padding:14px 16px 16px!important;max-height:100%;min-width:0}
+:root:root #view .stand-main{display:flex;flex-direction:column;gap:8px}
+:root:root:root:root #view .stand .phead{margin:0!important;padding:0!important;border:0!important}
+:root:root:root:root #view .stand h2{margin:0!important}
+:root:root #view .stand-line,:root:root #view .stand-say,:root:root #view .stand-left{margin:0;font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-body);color:var(--ink)}
+:root:root #view .stand-left{font-weight:var(--fw-strong)}
+:root:root #view .stand-side{display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+:root:root #view .stand-scene{position:relative;overflow:hidden;width:100%;max-width:var(--sw);height:var(--sh);flex:none;margin:0 auto;border-radius:8px;isolation:isolate}
+:root:root #view .stand img{display:block;max-width:none;image-rendering:pixelated;user-select:none}
+:root:root #view .stand-bg{position:absolute;left:50%;bottom:0;translate:-50% 0;pointer-events:none}
+/* a thing in the place: its picture is the button, and its sign hangs under it */
+:root:root:root:root #view .stand-spot{position:absolute;display:block!important;translate:-50% 0;margin:0!important;padding:0!important;min-width:0!important;min-height:0!important;width:auto!important;height:auto!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;color:#f2f4f5!important;cursor:var(--cur-hand,pointer);z-index:1}
+:root:root #view .stand-spot:is(:hover,.on)>:is(img,.gr-tree){filter:drop-shadow(0 0 0 #fff0) brightness(1.12)}
+:root:root:root:root #view .stand-spot:focus-visible{outline:none!important}
+:root:root #view .stand-sign{position:absolute;left:50%;top:calc(100% + 3px);translate:-50% 0;display:grid;justify-items:center;padding:3px 9px 4px;border-radius:8px;background:#343b43;color:#f2f4f5;white-space:nowrap;text-align:center}
+:root:root:root:root #view .stand-sign>b{color:inherit!important;font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-body)}
+:root:root:root:root #view .stand-sign>small{opacity:1!important;font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-body);color:inherit!important}
+:root:root #view .stand-sign .ic{width:14px;height:14px}
+:root:root #view .stand-spot.on .stand-sign{background:var(--nav-on);color:#1d2933;box-shadow:0 0 0 2px #2f4c63}
+:root:root #view .stand-spot:focus-visible .stand-sign{outline:3px solid #fff;outline-offset:2px}
+:root:root #view .stand-spot.locked .stand-sign{display:inline-flex;align-items:center;gap:6px;background:#343b43d9}
+:root:root #view .stand-spot:not(.on):hover .stand-sign{background:#46505b}
+/* what it can do */
+:root:root #view .stand-cards{display:grid;gap:9px;padding:1px 1px 4px}
+:root:root:root:root #view :is(.stand-card,.fy-card){display:grid!important;grid-template-columns:72px minmax(0,1fr)!important;align-items:center;gap:12px;width:100%;min-height:84px;height:auto!important;padding:8px 14px 8px 10px!important;text-align:left;white-space:normal!important;border:0!important;border-radius:8px!important;background:var(--card)!important;color:var(--card-ink,var(--ink))!important;box-shadow:0 3px 0 var(--card-edge)!important}
+:root:root:root:root #view :is(.stand-card,.fy-card)[aria-pressed=true]{background:var(--nav-on)!important;box-shadow:inset 0 0 0 2px #426888,0 3px 0 var(--card-edge)!important}
+:root:root:root:root #view .stand-card:disabled{background:#e4e8e9!important;box-shadow:none!important;opacity:1!important}
+:root:root #view .stand-card:disabled .stand-art{opacity:.55}
+:root:root #view :is(.stand-art,.fy-art){display:grid;place-items:center;min-width:0}
+:root:root:root:root #view :is(.stand-words,.fy-words){display:flex!important;align-items:flex-start!important;text-align:left!important;flex-direction:column;gap:3px;min-width:0}
+:root:root #view :is(.stand-words,.fy-words)>b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
+:root:root:root:root #view :is(.stand-words,.fy-words)>small{text-align:left!important;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:inherit;white-space:normal}
+:root:root #view .stand-do{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+:root:root:root:root #view .stand-do>.btn{min-height:48px}
+:root:root:root:root #view .stand .recipe-ingredients{margin:0!important}
+:root:root #view .stand-note{font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-body)}
+:root:root #view .stand-foot{display:flex;padding:2px 0 4px}
+:root:root:root:root #view .stand-foot>.btn{min-height:48px;min-width:260px}
+:root:root:root:root #view .stand-side>.btn{align-self:flex-start}
+/* the grove */
+:root:root #view .gr-tree{position:relative;display:block}
+:root:root #view .gr-nest{position:absolute;left:50%;top:22%;translate:-10% 0}
+:root:root #view .gr-old{z-index:0}
+/* the mine: a floor's sign stands at its far end, clear of the picture */
+:root:root #view .mn-shaft{position:absolute;left:50%;top:0;translate:-50% 0;pointer-events:none}
+:root:root:root:root #view .mn-floor{translate:none;height:58px!important}
+:root:root #view .mn-floor .stand-sign{top:50%;translate:0 -50%}
+:root:root #view .mn-l .stand-sign{left:auto;right:calc(100% + 6px)}
+:root:root:root.short #view .mn-floor .stand-sign{padding:3px 6px 4px}
+:root:root:root.short #view .mn-l:has(img) .stand-sign{right:calc(100% - 3px)}
+:root:root #view .mn-r .stand-sign{left:calc(100% + 6px)}
+:root:root:root.short #view .mn-r:has(img) .stand-sign{left:calc(100% - 3px)}
+:root:root #view .mn-floor:not(:has(img)) .stand-sign{position:relative;left:auto;right:auto;top:50%;margin:0 12px}
+/* the pots, each on its rope */
+:root:root #view .pt-rope{position:absolute;left:calc(50% - 1px);bottom:calc(100% - 6px);width:3px;background:linear-gradient(90deg,#d9bd84 0 1px,#a3834f 1px 3px);border-radius:0}
+:root:root:root:root #view .pt-line,:root:root:root:root #view .hd-line{min-height:32px!important}
+/* the herd: the map with two ways on */
+:root:root #view .hd-map{position:relative;overflow:hidden;width:min(100%,980px);aspect-ratio:490/250;margin:0 auto;border-radius:8px;isolation:isolate}
+:root:root #view .hd-map .hd-sheet{position:absolute;inset:0;width:100%;height:100%}
+:root:root #view .hd-map .hd-herd{position:absolute;translate:-50% -112%}
+:root:root #view .hd-way>i{position:absolute;width:6px;height:6px;translate:-50% -50%;border-radius:4px;background:#f6edd2;box-shadow:0 0 0 2px #2a1f1c;opacity:.6}
+:root:root #view .hd-way.on>i{opacity:1;background:#f3d58a}
+:root:root #view .hd-town{position:absolute;translate:-50% 14px;display:grid;justify-items:center;padding:2px 9px 3px;border-radius:8px;background:#343b43;color:#f2f4f5;white-space:nowrap;font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-body)}
+:root:root #view .hd-town.edge{right:6px;translate:0 14px}
+:root:root #view .hd-town.here{background:var(--nav-on);color:#1d2933}
+:root:root #view .hd-lures{display:grid;gap:7px;padding:10px 12px 11px;border-radius:8px;background:#e4e8e9;color:var(--ink)}
+:root:root #view .hd-lures.on{background:var(--card);box-shadow:0 3px 0 var(--card-edge)}
+:root:root #view .hd-lures>b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
+:root:root #view .hd-ico{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+:root:root #view :is(.hd-ico small,.hd-lures>small){font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body)}
+/* your round, on a mark's own details */
+:root:root #view .tr-round{display:grid;gap:8px;padding:10px 12px 11px;border-radius:8px;background:#e4e8e9;color:var(--ink)}
+:root:root #view .tr-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+:root:root #view .tr-head>b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
+:root:root #view .tr-head>small{font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body)}
+:root:root #view .tr-faces{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+:root:root:root:root #view .tr-face{display:grid!important;place-items:center;width:76px!important;height:76px!important;min-width:0!important;min-height:0!important;padding:6px!important;border:0!important;border-radius:8px!important;background:var(--card)!important;box-shadow:0 3px 0 var(--card-edge)!important}
+:root:root:root:root #view .tr-face.on{background:var(--nav-on)!important;box-shadow:inset 0 0 0 2px #426888,0 3px 0 var(--card-edge)!important}
+:root:root:root:root #view .tr-face.none{background:#cfd4d6!important;box-shadow:none!important}
+:root:root #view .tr-face img{display:block}
+/* two young, under the animal that had them */
+:root:root #view .fy-young{display:grid;gap:8px;margin-top:10px}
+:root:root #view .fy-head{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body);color:var(--ink)}
+:root:root #view .fy-pair{display:grid;gap:9px;padding:1px 1px 4px}
+:root:root #view .fy-art img{display:block;image-rendering:pixelated}
+/* a shorter window: the details close up so the scene and the button both stay */
+:root:root:root.short #view .stand{grid-template-columns:minmax(0,1272px) minmax(0,372px);gap:12px}
+:root:root:root:root.short #view .stand>.panel{padding:10px 12px 12px!important}
+:root:root:root.short #view .stand-main{gap:5px}
+:root:root:root.short #view .stand-side{gap:7px}
+:root:root:root:root.short #view .stand-card{min-height:74px;padding:5px 10px 5px 6px!important;gap:9px}
+}

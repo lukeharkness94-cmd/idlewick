@@ -184,16 +184,17 @@ Defence and Health are attributes and have no steps of their own (AGENTS.md, Def
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 10 | Find each fish’s bait | Skill decision | Every fish likes one bait best. Try one and the fish’s card keeps the answer. |
+| 10 | Find each fish’s bait | Skill decision | Every fish likes one bait best. Try them all, and each fish keeps the one you settle on. |
 | 30 | Nets | Shared | 20% more fish, but 10% less XP. |
-| 30 | Set pots for later | Skill decision | Set up to three pots at small-fish and shellfish spots. They fill while you do something else. |
-| 60 | Fish oil | Shared | Spots from level 50: 5% a catch for fish oil, which Cooking presses into bait. |
+| 30 | Set pots for later | Skill decision | Put three pots in the shallows. They fill while you do something else. |
+| 60 | Move a pot to the weed beds | Skill decision | Shellfish live in the weed. A pot there takes longer to fill, and it’s worth more. |
 | 70 | Big orders | Shared | Some of the notes that ask for fish now ask for three times as many, and pay for it. |
 | 80 | Harpoon | Shared | Rare finds twice as often, but 10% less XP. |
+| 85 | Leave a pot out overnight | Skill decision | Deep water has the big fish in it. A pot takes eight hours to fill. |
 | 90 | Legendary fish | Shared | Throwing the harpoon in a fish’s own weather or hour can turn up a legendary find, certain within 2,500 tries. |
 | 99 | You know the water | Shared | Rare finds and the legend turn up twice as often, wherever you fish. |
 
-Reward checkpoints in unlock order: 10 More bait choices · 30 Nets · 60 Fish oil · 70 Big orders · 80 Harpoon · 90 Legendary fish · 99 You know the water.
+Reward checkpoints in unlock order: 10 More bait choices · 30 Nets · 60 Pots in the weed beds · 60 Fish oil · 70 Big orders · 80 Harpoon · 85 Pots in deep water · 90 Legendary fish · 99 You know the water.
 
 ### Woodcutting
 
@@ -202,49 +203,55 @@ Reward checkpoints in unlock order: 10 More bait choices · 30 Nets · 60 Fish o
 | 30 | Coppicing | Shared | 20% more logs and a pole with every other swing, but 10% less XP. |
 | 30 | Poles for pots | Skill decision | Four poles and two string make a fish pot at Crafting 30. |
 | 30 | Poles for traps | Skill decision | Three poles and a string make two wooden traps at Crafting 33. |
-| 50 | Tapping: resin and sap | Shared | Trees from level 50: 5% a log for resin (Enchanting) or sap (Herbalism). |
+| 50 | Your grove | Shared | Three places to plant beside a very old oak. Fell each tree, coppice it or leave it standing. |
+| 65 | Two more places in the grove | Shared | Your grove has room for five trees. |
 | 70 | Big orders | Shared | Some of the notes that ask for logs now ask for three times as many, and pay for it. |
-| 80 | Old-growth felling | Shared | Rare finds twice as often, but 10% less XP. And an ancient tree to fell: hours of work, a big haul. |
+| 80 | Old-growth felling | Shared | Rare finds twice as often, but 10% less XP. |
+| 80 | Start on the old oak | Skill decision | It’s hours of work and a big haul, and while it’s standing the trees beside it grow faster. Your choice. |
 | 90 | Heartwood | Shared | Felling old growth in a tree’s own weather or hour can turn up a legendary find, certain within 2,500 tries. |
 | 99 | You know the woods | Shared | Rare finds and the legend turn up twice as often, whatever you cut. |
 
-Reward checkpoints in unlock order: 30 Coppicing · 50 Tapping: resin and sap · 70 Big orders · 80 Old-growth felling · 90 Heartwood · 99 You know the woods.
+Reward checkpoints in unlock order: 30 Coppicing · 50 Your grove · 50 Tapping: resin and sap · 65 Two more places in the grove · 70 Big orders · 80 Old-growth felling · 80 The old oak · 90 Heartwood · 99 You know the woods.
 
 ### Mining
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
 | 30 | Prospecting | Shared | Rare finds twice as often, but 10% less XP. |
-| 50 | Shoring | Shared | 20% more ore, but 10% less XP. |
+| 50 | Your mine | Shared | A shaft of your own. Every rock you mine digs it deeper, and you say what each floor is for. |
+| 65 | Deeper | Shared | Your shaft can go down to six floors. |
 | 70 | Big orders | Shared | Some of the notes that ask for ore now ask for three times as much, and pay for it. |
-| 80 | Ore dust | Shared | Level 50 rocks sometimes give ore dust, which smelts into iron. And a deep shaft to dig: hours of work, a big haul. |
+| 80 | Ore dust | Shared | Rocks from level 50 sometimes give ore dust, which smelts into iron. |
+| 80 | Dig to the bottom | Skill decision | Your shaft can go all the way down now, eight floors, and each one’s for something. |
 | 90 | Meteorites | Shared | Prospecting at a rock’s own hour can turn up a legendary find, certain within 2,500 tries. |
 | 99 | You know the rock | Shared | Rare finds and the legend turn up twice as often, wherever you dig. |
 
-Reward checkpoints in unlock order: 30 Prospecting · 50 Shoring · 70 Big orders · 80 Ore dust · 90 Meteorites · 99 You know the rock.
+Reward checkpoints in unlock order: 30 Prospecting · 50 Your mine · 50 Shoring · 65 Deeper · 70 Big orders · 80 Ore dust · 80 The bottom of the mine · 90 Meteorites · 99 You know the rock.
 
 ### Thieving
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
 | 10 | Read a wary mark | Skill decision | Marks get wary as you lift. Move on to another while this one calms down. |
-| 40 | Notoriety | Shared | Get caught, and that town stays wary for a while. |
+| 40 | Your round | Shared | Pick three marks and go round them. You move on when one gets wary, and by the time you’re back their purses have filled up again. |
 | 60 | Distractions | Shared | 20% more coins, but 10% less XP. |
+| 60 | Take on a fourth mark | Skill decision | The more marks on your round, the longer each has to forget you. There’s room for a fifth at level 80. |
 | 70 | Big orders | Shared | Some of the notes that ask for picked pockets now ask for three times as many, and pay for it. |
 | 80 | Disguises | Shared | Rare finds twice as often, but 10% less XP. |
 | 90 | Grand heist | Shared | Stealing in disguise, at a mark’s own weather or hour, can turn up a legendary find, certain within 2,500 tries. |
 | 99 | You know every pocket | Shared | Rare finds and the legend turn up twice as often, whoever you steal from. |
 
-Reward checkpoints in unlock order: 10 Read the mark · 40 Notoriety · 60 Distractions · 70 Big orders · 80 Disguises · 90 Grand heist · 99 You know every pocket.
+Reward checkpoints in unlock order: 10 Read the mark · 40 Your round · 60 Distractions · 60 A fourth mark · 70 Big orders · 80 Disguises · 80 A fifth mark · 90 Grand heist · 99 You know every pocket.
 
 ### Farming
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
 | 10 | Feed a tired plot | Skill decision | Dig in compost: two burnt dishes or an old bone. Richer soil, more crops. |
+| 25 | Churn your own butter | Skill decision | Two milk make one butter, for shortbread. The bench has something new at 45, 68 and 88 too. |
 | 30 | Crop rotation | Shared | Rare finds twice as often, but 10% less XP. |
 | 50 | Pair neighbouring crops | Skill decision | Plant different crops side by side for a chance at hybrid seed. |
-| 60 | Raise a livestock line | Skill decision | Keep the animals whose traits you want the young to have. |
+| 60 | Pick which young to keep | Skill decision | Your animals raise two young at a time. Keep the one with the trait you want. |
 | 70 | Big orders | Shared | Some of the notes that ask for crops now ask for three times as many, and pay for it. |
 | 80 | Glass cloches | Shared | 20% more crops, but 10% less XP. |
 | 90 | Heirloom seeds | Shared | With crop rotation, harvesting a crop in its own weather or hour can turn up a legendary find, certain within 2,500 tries. |
@@ -260,12 +267,13 @@ Reward checkpoints in unlock order: 10 Richer soil · 30 Crop rotation · 50 Cro
 | 1 | Act on the verdict | Skill decision | Use the lure it liked again, or try another if it didn’t. |
 | 10 | Fresh trail | Shared | 20% more drops, but 10% less XP. |
 | 30 | Blinds | Shared | Rare finds twice as often, but 10% less XP. |
+| 50 | The herd | Shared | A big herd on the move. Field traps bring back twice as much wherever it is, and your lures choose where it goes next. |
 | 60 | Sinew | Shared | Animals from level 50 sometimes give sinew, which Crafting twists into string. |
 | 70 | Big orders | Shared | Some of the notes that ask for game now ask for three times as much, and pay for it. |
 | 80 | Legendary animals | Shared | Hunting from a blind, in an animal’s own weather or hour, can turn up a legendary find, certain within 2,500 tries. |
 | 99 | You know the ground | Shared | Rare finds and the legend turn up twice as often, whatever you hunt. |
 
-Reward checkpoints in unlock order: 10 Fresh trail · 30 Blinds · 60 Sinew · 70 Big orders · 80 Legendary animals · 99 You know the ground.
+Reward checkpoints in unlock order: 10 Fresh trail · 30 Blinds · 50 The herd · 60 Sinew · 70 Big orders · 80 Legendary animals · 99 You know the ground.
 
 ### Cooking
 

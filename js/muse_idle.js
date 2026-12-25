@@ -4,7 +4,7 @@ const Q = window.DQ, UI = Q.ui;
 Q.unattended = () => !!Q.sim?.on || !!Q.worldIdle?.();
 /* what leaving it running means for this skill, and nothing about the others (writing pass, 13 Dec 2026) */
 const IDLE_TIP = {
-  thieving: 'Keeps lifting while you’re away. A slip then costs no health and no notoriety.',
+  thieving: 'Keeps lifting while you’re away. A slip then costs no health, and nobody gets any warier.',
   hunting: 'Keeps hunting while you’re away, and field traps don’t break then.'
 };
 const block = UI.depthBlock;
