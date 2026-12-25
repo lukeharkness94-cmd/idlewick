@@ -77,7 +77,7 @@ const old = copy(base); old.ruins = { willowbrook: { stage: 2, tracked: false },
 old.depth = { ...(old.depth || {}), own: { exploration: 'survey:gloomfen' }, method: { exploration: 'carto' } }; S = open(old);
 assert.equal(S.ruins, undefined); assert.ok(Q.placeHas('willowbrook', 'way'), 'a finished ruin was that town’s shortcut, and still is'); assert.equal(Q.placeCount('willowbrook', 'goods'), 2);
 assert.ok(Q.placeHas('mossbarrow', 'way') && Q.placeHas('mossbarrow', 'goods')); assert.equal(Q.placeCount('mossbarrow', 'ruin'), 8, 'every walk already taken counts'); assert.equal(Q.placesFound('ironpeak'), 3); assert.equal(Q.ruinUse('ironpeak'), null);
-assert.equal(Q.ruinUse('gloomfen'), 'lookout', 'your own region is the ruin there, rebuilt'); assert.equal(S.depth.own.exploration, undefined); assert.equal(Q.depthMethod('exploration').id === 'carto', false);
+assert.equal(Q.ruinUse('gloomfen'), 'lookout', 'your own region is the ruin there, rebuilt'); assert.equal(S.depth.own, undefined); assert.equal(Q.depthMethod('exploration').id === 'carto', false);
 /* loading it again changes nothing, and nonsense is dropped */
 const once = copy(S.chart); S = open(S); assert.deepEqual(copy(S.chart), once);
 const odd = copy(base); odd.chart = { t: { willowbrook: { way: -4, goods: 1e9, ruin: 'x', look: 'gold', use: 'castle', carry: true }, atlantis: { way: 3 }, hollow: { use: 'stall' } }, w: { walk_coast: 999, walk_moon: 3 } }; S = open(odd);

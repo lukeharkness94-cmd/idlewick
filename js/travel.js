@@ -69,7 +69,7 @@ const dest = (place, id, g) => {
 const spriteOf = id => { const A = DQ.pixelArt, u = A && A.itemUrl && A.itemUrl(id); if (u) return u;
   const t = document.createElement('template'); t.innerHTML = DQ.itemIco ? DQ.itemIco(D.ITEMS[id]) : ''; const img = t.content.querySelector('img'); return img ? img.getAttribute('src') : null; };
 /* a drawn sprite's own size, read from its PNG header when the art system did not note a logical size */
-const pngSize = src => { try { const m = /^data:image\/png;base64,(.{32})/.exec(src); if (!m) return null; const b = atob(m[1]), u = i => (b.charCodeAt(i) << 24 | b.charCodeAt(i + 1) << 16 | b.charCodeAt(i + 2) << 8 | b.charCodeAt(i + 3)) >>> 0;
+const pngSize = src => { try { const m = /^data:image\/png;(?:k=[\d.]+;)?base64,(.{32})/.exec(src); if (!m) return null; const b = atob(m[1]), u = i => (b.charCodeAt(i) << 24 | b.charCodeAt(i + 1) << 16 | b.charCodeAt(i + 2) << 8 | b.charCodeAt(i + 3)) >>> 0;
   const w = u(16), h = u(20); return w > 0 && h > 0 && w < 4096 ? [w, h] : null; } catch (e) { return null; } };
 const artOf = (id, target = 32) => {
   if (id === 'coins') return { html: DQ.ico ? DQ.ico('coin') : '', w: 16 };

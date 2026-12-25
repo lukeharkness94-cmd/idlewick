@@ -28,28 +28,11 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* a roll forced for one call: DQ.chance answers `yes` for p in the given range, else false */
     const withRolls = 'const force = (fn, pick) => { const c0 = DQ.chance; DQ.chance = p => pick(p); try { return fn(); } finally { DQ.chance = c0; } };';
 
-    /* 1. grades */
-    const g = await p.evaluate(new Function(withRolls + `const D = DQ.data, Z = DQ.depthGather();
-      DQ.give('ore_iron', 10); DQ.depthGradeAdd('ore_iron', 1); DQ.depthGradeAdd('ore_iron', 1); DQ.depthGradeAdd('ore_iron', 2);
-      const start = DQ.depthGrade('ore_iron'); DQ.deposit('ore_iron', 6); const banked = DQ.depthGrade('ore_iron');
-      DQ.sell('ore_iron', 4, 'pack'); const afterSell = DQ.depthGrade('ore_iron'), held = DQ.have('ore_iron');
-      DQ.sell('ore_iron', 4, 'bank'); const clamp = DQ.depthGrade('ore_iron'), held2 = DQ.have('ore_iron');
-      /* a recipe uses graded ones first and its masterwork chance rises (Smithing 85: masterworks are open) */
-      const r = Object.values(D.RECIPES).find(x => x.skill === 'smithing' && x.in.ore_iron && Object.keys(x.in).length <= 2 && !x.once);
-      for (const [id, n] of Object.entries(r.in)) DQ.give(id, n * 3); Z.grade.ore_iron = { fine: 1, prize: 1 };
-      DQ.depthBegin({ kind: 'recipe', id: r.id }); for (const [id, n] of Object.entries(r.in)) DQ.take(id, n); const bonus = DQ.depthGradeBonus(), left = DQ.depthGrade('ore_iron');
-      DQ.depthCycle({ kind: 'recipe', id: r.id }, 0); const cleared = DQ.depthGradeBonus();
-      /* a quality roll at a rock adds to the pool */
-      DQ.startAct('mine', 'iron'); const before = DQ.depthGrade('ore_iron').fine + DQ.depthGrade('ore_iron').prize; DQ.depthBegin(DQ.act); DQ.grant('ore_iron', 1);
-      force(() => DQ.depthCycle(DQ.act, 1), p => Math.abs(p - D.DEPTH_FINE / (1 - D.DEPTH_PRIZE)) < 1e-9); DQ.stopAct(true); const after = DQ.depthGrade('ore_iron').fine + DQ.depthGrade('ore_iron').prize;
-      const tip = DQ.tips.item('ore_iron'), tile = DQ.ui.needTile('ore_iron', 1);
-      return { start, banked, afterSell, held, clamp, held2, need: r.in.ore_iron, bonus, left, cleared, before, after, tip: /fine|pure|flawless/.test(tip), tile: /dp-gpip/.test(tile) };`));
-    assert.deepEqual(g.start, { fine: 2, prize: 1 }); assert.deepEqual(g.banked, g.start, 'banking keeps the grades');
-    assert.deepEqual(g.afterSell, g.start, 'selling plain ones first keeps the grades while you hold enough'); assert.equal(g.held, 6);
-    assert.ok(g.clamp.fine + g.clamp.prize <= g.held2 && g.clamp.prize === 1, 'never more graded than held; the fine ones go first: ' + JSON.stringify(g));
-    assert.ok(Math.abs(g.bonus - (g.need >= 2 ? .11 : .08)) < 1e-9, 'prize first, then fine: +8 and +3 points: ' + g.bonus); assert.equal(g.cleared, 0, 'the bonus is for that one piece');
-    assert.equal(g.left.fine + g.left.prize, Math.max(0, 2 - g.need), 'the graded ones were used'); assert.equal(g.after, g.before + 1, 'a fine yield joins the pool');
-    assert.ok(g.tip && g.tile, 'the tooltip and the ingredient tile show the graded count');
+    /* 1. the counts of fine and prize goods are gone (25 Dec 2026, docs/layer-audit-2026-12-24.md): an ore is an ore, in the
+       pack, on its ingredient tile and in a recipe; an older save's counts are dropped and the ore is kept */
+    const g = await p.evaluate(() => { DQ.give('ore_iron', 10); const st = JSON.parse(JSON.stringify(DQ.S)); st.depth.grade = { ore_iron: { fine: 2, prize: 1 } }; for (const f of DQ.saveChecks) f(st);
+      return { kept: st.inv.ore_iron, had: DQ.have('ore_iron'), grade: 'grade' in st.depth, api: Object.keys(DQ).filter(k => /^depthGrade/.test(k)), tile: /dp-gpip/.test(DQ.ui.needTile('ore_iron', 1)) }; });
+    assert.deepEqual(g, { kept: g.had, had: g.had, grade: false, api: [], tile: false });
 
     /* 2. bait */
     const bt = await p.evaluate(new Function(withRolls + `const D = DQ.data, Z = DQ.depthGather(); Z.bait = null; Z.baitKnown = {};

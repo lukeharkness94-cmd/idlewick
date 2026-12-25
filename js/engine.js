@@ -63,11 +63,10 @@ DQ.addXp = (sk, base, o = {}) => {
   const advA = DQ.advLvl(); if (advA > advB) onAdv(advB, advA);
   return amt;
 };
-/* only new things to do, make or catch (owner, 19 Dec 2026): a skill's small perks are left out (DQ.isPerkUnlock).
-   DQ.unlockNews(sk) is the skill's unlock book without them: { level: [names] }, levels with only perks dropped */
-DQ.unlockNews = sk => { const out = {}; for (const [l, names] of Object.entries(D.UNL[sk] || {})) { const n = names.filter(x => !(DQ.isPerkUnlock && DQ.isPerkUnlock(sk, +l, x))); if (n.length) out[l] = n; } return out; };
+/* the new things to do, make or catch at each level */
+DQ.unlockNews = sk => Object.fromEntries(Object.entries(D.UNL[sk] || {}).filter(([, names]) => names.length));
 function unlockText(sk, from, to) {
-  const list = []; for (let l = from + 1; l <= to; l++) ((D.UNL[sk] || {})[l] || []).forEach(n => { if (!(DQ.isPerkUnlock && DQ.isPerkUnlock(sk, l, n))) list.push(n); });
+  const list = []; for (let l = from + 1; l <= to; l++) list.push(...((D.UNL[sk] || {})[l] || []));
   if (!list.length) return '';
   /* in plain sentences (owner, 12 Dec 2026): "You can now catch Trout. Nets: you fish 10% faster …" (js/plain_words.js) */
   return DQ.unlockSay ? DQ.unlockSay(sk, list) : 'Unlocked: ' + list.join(', ') + '.';

@@ -61,9 +61,10 @@ UI.B.rwlv = (e, sk) => { const t = 'Lv ' + Q.lvl(sk); if (e.textContent !== t) e
 UI.B.rwxp = (e, sk) => { const l = Q.lvl(sk), t = maxed(sk) ? `Level ${l}, maxed` : `${fmt(D.XPF[l + 1] - S().xp[sk])} XP to level ${l + 1}`; if (e.textContent !== t) e.textContent = t; };
 /* one running perk line (owner, 19 Dec 2026, polish sweep): small perks are not announced one by one; the skill says
    what they add up to now */
-UI.perkLine = sk => { const fx = { ...(Q.skillPerkFx ? Q.skillPerkFx(sk) : {}) }, sp = Q.perkSpeed ? Q.perkSpeed(sk) : 0;
+UI.perkSum = sk => { const fx = { ...(Q.skillPerkFx ? Q.skillPerkFx(sk) : {}) }, sp = Q.perkSpeed ? Q.perkSpeed(sk) : 0;
   if (sp) fx.speed = (fx.speed || 0) + sp; if (D.PERKS && D.GATHER_SKILLS && D.GATHER_SKILLS.includes(sk) && Q.lvl(sk) >= 99) { const c = D.PERKS.find(p => p.lvl === 99 && p.dbl); if (c) fx.dbl = (fx.dbl || 0) + c.dbl; }
-  return Object.keys(fx).length && Q.perkText ? 'Perks so far: ' + Q.perkText(fx, sk) : ''; };
+  return fx; };
+UI.perkLine = sk => { const fx = UI.perkSum(sk); return Object.keys(fx).length && Q.perkText ? 'Perks so far: ' + Q.perkText(fx, sk) : ''; };
 UI.B.rwperk = (e, sk) => { const t = UI.perkLine(sk); if (e.textContent !== t) { e.textContent = t; e.hidden = !t; } };
 UI.B.rwpct = (e, sk) => { const t = maxed(sk) ? '100%' : Math.floor(Q.pctNext(sk)) + '%'; if (e.textContent !== t) e.textContent = t; };
 

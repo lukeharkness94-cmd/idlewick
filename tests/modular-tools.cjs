@@ -35,7 +35,7 @@ const assert = require('node:assert/strict');
       out.made = [made.ok, DQ.toolTier('woodcutting'), DQ.toolKit('axe').handle, DQ.have('plank_oak'), DQ.toolEvery('axe')];
       /* 1 the count: chop with a stable roll, one extra on the 10th */
       const node = D.NODES.wood.find(n => !n.depth && n.lvl <= 1), xp = () => S().xp.woodcutting, dbl = DQ.dblChance; DQ.dblChance = () => 0;
-      const fx0 = DQ.flourishChance, me0 = DQ.mastExtra; DQ.flourishChance = () => 0; DQ.mastExtra = () => 0;
+      const fx0 = DQ.luckChance, me0 = DQ.mastExtra; DQ.luckChance = () => 0; DQ.mastExtra = () => 0;
       const log0 = DQ.have(node.item), xp0 = xp(); const k = DQ.toolKit('axe'); k.n = 0;
       DQ.startAct('wood', node.id); let gained = [], steps = 0;
       while (DQ.have(node.item) - log0 < 11 && steps++ < 400) { adv(500); gained.push(DQ.have(node.item) - log0); }
@@ -63,7 +63,7 @@ const assert = require('node:assert/strict');
         DQ.gatherBonus = gb; const n = DQ.toolKit('pick').n, swings = (S().stats.mine || 0) - m0; DQ.stopAct(false, '', true);
         return [extras === Math.floor(swings / 10), n === swings % 10, swings, extras]; };
       const live = run(false), away = run(true); out.liveAway = [live, away];
-      DQ.S = base; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.invDirty = true; DQ.dblChance = dbl; DQ.flourishChance = fx0; DQ.mastExtra = me0;
+      DQ.S = base; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.invDirty = true; DQ.dblChance = dbl; DQ.luckChance = fx0; DQ.mastExtra = me0;
       /* 6 the commission: metal and the fee, once, the handle kept */
       const nextPick = DQ.toolIdAt('axe', D.TOOL_ORDER[D.TOOL_ORDER.indexOf(DQ.toolTier('woodcutting')) + 1]);
       const st = DQ.shopUpgradeState(nextPick); for (const k2 of Object.keys(DQ.commissionCost(nextPick))) if (k2 !== 'coins') DQ.give(k2, 20);

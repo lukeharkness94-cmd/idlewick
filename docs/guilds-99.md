@@ -15,7 +15,7 @@ when it is taken on. Every guild also has a line of its own (`ABOUT`), shown on 
 
 | Guild (master) | Joining: best content | Specialist: late system |
 |---|---|---|
-| Fishing (Chef Piers) | Catch ghostfin and void eels | Land prize ghostfin; empty your fish pots |
+| Fishing (Chef Piers) | Catch ghostfin and void eels | Land 20 specimen ghostfin; empty your fish pots |
 | Woodcutting (Foreman Dunmore) | Cut wraithbark and gloomwood logs | Fell an ancient tree |
 | Mining (Old Brannoc) | Mine nullite and voidstone | Dig a deep shaft to the bottom |
 | Thieving (Whisper) | Clean lifts from the steward; rob the royal vault room by room | Crack the castle's last vault |
@@ -29,10 +29,10 @@ when it is taken on. Every guild also has a line of its own (`ABOUT`), shown on 
 | Magic (Archivist Merrow) | Defeat Shadow Court creatures with a staff or wand | Win the Examination's fifth rank |
 | Melee (Captain Hrod) | Defeat Shadow Court creatures with a melee weapon | Win the Duelling circuit's fifth rank; beat the Hollow King |
 | Ranged (Hunter Wynn) | Defeat Shadow Court creatures with a ranged weapon | Win the Shooting match's fifth rank; beat the Hollow King |
-| Hunting (Sergeant Orrin) | Hunt polar bears and gaur (real game, never fights) | Take prize trophies from the great beasts |
-| Exploration (Brother Aldous) | Go for walks round the Hollow Crown | Remarkable finds on those walks; Scholars' expeditions |
+| Hunting (Sergeant Orrin) | Hunt polar bears and gaur (real game, never fights) | Take 20 trophies |
+| Exploration (Brother Aldous) | Go for walks round the Hollow Crown | Remarkable finds on those walks; orders that ask for walks |
 | Scholarship (Abbot Tull) | Field notes studies | Orders from the Notice board that ask for studies |
-| Sailing (Harbourmaster Ilsa) | Return from World's Edge and the Sunken Crown | Prize hauls from World's Edge |
+| Sailing (Harbourmaster Ilsa) | Return from World's Edge and the Sunken Crown | Three rich hauls from World's Edge |
 | Beastmastery (Elder Peg) | Spring the trap on an eclipse roc and a celestial unicorn | Drills to a full bond; a second companion along |
 | Athleticism (new: Coach Marro, Cold Edge) | A lap on each of the three level-80 stations | A personal best under par on all three |
 | Old fighter: Defence and Health (Warden Ignis) | Near-level wins, invited at Defence and Health 99 | Come through boss specials (answered, braced or shrugged off) |
@@ -42,7 +42,7 @@ when it is taken on. Every guild also has a line of its own (`ABOUT`), shown on 
 already in progress keeps its old objectives so no work is lost.
 
 **Built new.** Counters where the game keeps none: fish pots emptied, Dodge shrugs. Everything else reads the save's
-existing records (field-guide counts, grade records, ancient tree and shaft counts, heist locks, trials, best lap
+existing records (field-guide counts, ancient tree and shaft counts, heist locks, trials, best lap
 times, kills by style, near-level kills).
 
 **Not covered by this step.** Carpentry has nothing above level 82 and Scholarship nothing above 30, so their joining

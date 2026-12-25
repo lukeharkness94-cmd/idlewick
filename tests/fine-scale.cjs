@@ -66,6 +66,7 @@ const { chromium } = require('playwright');
       /* the finish leaves K = 1 alone and turns a stair of blocks into a fine diagonal */
       const src = ['a', null, null, 'a']; out.same = A.fineSmooth(src, 2, 2, 1) === src;
       const K = 4, W = 8, H = 8, g = []; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) g.push((X < K && Y < K) || (X >= K && Y >= K) ? 'a' : 'b'); /* two blocks touching at a corner */
+      const s1 = A.creatureFineUrl('elephant_seal', 'front', 1), s2 = A.creatureFineUrl('elephant_seal', 'front', 2, false); out.seal = [s1 !== s2, (A.logicalOf(s1) || [64, 64])[0], (A.logicalOf(s2) || [0])[0]];
       const fu = A.creatureFineUrl('rat', 'front', 3), gu = A.creatureFineUrl('grubnash', 'front', 3); out.helper = [A.logicalOf(fu), A.logicalOf(gu)];
       const sm = A.fineSmooth(g, W, H, K); out.stair = [g[(K - 1) * W + K], sm[(K - 1) * W + K], sm[(K - 1) * W + K + 3]]; return out; });
     assert.deepEqual(all.low, [], 'every creature drawing is fine at its scales');
@@ -73,6 +74,8 @@ const { chromium } = require('playwright');
     assert.ok(all.n.drawn >= 280, 'every other hand-drawn view is checked: ' + all.n.drawn); delete all.n.drawn;
     assert.deepEqual(all.n, { hand: 68, big: 26, boss: 28, floor: 64 }, 'counts ' + JSON.stringify(all.n));
     assert.equal(all.stage.length, 28, 'bosses, tower bosses and mini-bosses have a side view, so the fight stage draws them at its detail');
+    /* the big seal at 1x and its small drawing at 2x are the same pixels: they must not share an address, or its hunting card shows a corner of it (25 Dec 2026) */
+    assert.deepEqual(all.seal, [true, 64, 32], 'the same pixels at two details keep two sizes');
     assert.deepEqual(all.helper, [[32, 32], [64, 64]], 'A.creatureFineUrl paints a creature at a picture\'s scale and keeps its logical size');
     assert.ok(all.same, 'the fine finish leaves 1x drawings untouched');
     assert.deepEqual(all.stair, ['b', 'a', 'b'], 'two blocks meeting at a corner are joined by a fine diagonal, the rest of the block kept');

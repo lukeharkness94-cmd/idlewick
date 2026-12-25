@@ -1,10 +1,8 @@
 /* Idlewick: explanations in plain sentences (owner, 12 Dec 2026: "we need to use more natural language when explaining
    things ... 'You've unlocked nets' 'Nets allow you to fish faster' ... naturally written but not too wordy").
-   The unlock tables keep their compact entries ("Nets (Speed +10%, chance of a double catch +5%, XP −20%, fewer rare
-   finds)") because short chips and the "Next · Lv N" previews read them; everything that explains a thing in words
+   The unlock tables keep their compact entries ("Nets (20% more fish, XP −10%)") because short chips and the "Next · Lv N" previews read them; everything that explains a thing in words
    (level-up notes, tooltips, the perk list, companion notes) turns them into sentences here:
-   "Nets: you fish 10% faster and are 5% more likely to get a double catch, but earn 20% less XP and find fewer rare
-   things." Loaded after skill_perks.js and the companion files, before pixel_runtime.js. */
+   "Nets: you get 20% more fish, but earn 10% less XP." Loaded after skill_perks.js and the companion files, before pixel_runtime.js. */
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui || {};
 const SKN = () => Object.values(D.SK || {}).map(s => s.name).join('|');
@@ -36,19 +34,13 @@ const RULES = [
   [/^(?:(\w+) )?XP \+([\d.]+)%$/, m => ({ vp: `earn ${m[2]}% more ${m[1] ? m[1] + ' ' : ''}XP` })],
   [/^(?:(\w+) )?XP [−-]([\d.]+)%$/, m => ({ vp: `earn ${m[2]}% less ${m[1] ? m[1] + ' ' : ''}XP`, bad: 1 })],
   [/^XP in every skill \+([\d.]+)%$/, m => ({ vp: `earn ${m[1]}% more XP in every skill` })],
-  [/^[Cc]hance of finding a rare ×([\d.]+)$/, m => ({ vp: `find rare things ${times(m[1])} often` })],
-  [/^[Cc]hance of a masterwork ×([\d.]+)$/, m => ({ vp: `make masterworks ${times(m[1])} often` })],
+  /* the two ways of working (js/depth.js): "20% more fish", "Rare finds twice as often", "Perfect plates twice as often" */
+  [/^([\d.]+)% more (.+)$/, m => ({ vp: `get ${m[1]}% more ${m[2]}` })],
+  [/^[Rr]are finds twice as often$/, () => ({ vp: 'find rare things twice as often' })],
+  [/^((?:[Pp]erfect|[Ff]lawless) \w+) twice as often$/, m => ({ vp: `turn out ${m[1].toLowerCase()} twice as often` })],
+  [/^[Cc]oppice pole every other swing$/, () => ({ vp: 'get a coppice pole with every other swing' })],
   [/^[Cc]hance of a lucky find \+([\d.]+)%$/, m => ({ vp: `are ${m[1]}% more likely to make a lucky find` })],
-  [/^[Cc]hance of a coppice pole ([\d.]+)%$/, m => ({ vp: `get a coppice pole ${m[1]}% of the time` })],
   [/^[Cc]hance of (.+) \+([\d.]+)%$/, m => ({ vp: `are ${m[2]}% more likely to get ${m[1]}` })],
-  [/^(?:\+([\d.]+)% chance to repeat|Chance to repeat \+([\d.]+)%)$/, m => ({ vp: `are ${m[1] || m[2]}% more likely to do an action twice for free` })],
-  [/^[Ff]ewer rare finds$/, () => ({ vp: 'find fewer rare things', bad: 1 })],
-  [/^[Ff]ewer masterworks$/, () => ({ vp: 'make fewer masterworks', bad: 1 })],
-  [/^Now and then a masterwork: one extra$/, () => ({ vp: 'sometimes make a masterwork, which gives one extra' })],
-  [/^Now and then a fine or prize find: one or two extra$/, () => ({ vp: 'sometimes get a fine or prize find, worth one or two extra' })],
-  [/^Now and then, (.+)$/, m => ({ vp: `sometimes get ${m[1].replace(/^double (catch|harvest|brew)\b/, 'a double $1')}` })],
-  [/^Your best (.+) on record$/, m => ({ vp: `keep a record of your best ${m[1]}` })],
-  [/^Your own (\w+): (.+)$/, (m, sk) => { const r = say1(m[2], sk); return { vp: `get your own ${m[1]}, and with it you ${r.vp || r.st}` }; }],
   [/^Coins \+([\d.]+)%$/, m => ({ vp: `get ${m[1]}% more coins` })],
   [/^Burnt food [−-]([\d.]+)%$/, m => ({ vp: `burn ${m[1]}% less food` })],
   [/^Food heals \+([\d.]+)%$/, m => ({ vp: `heal ${m[1]}% more from food` })],
@@ -67,7 +59,6 @@ const RULES = [
   [/^Extra materials from level ([\d.]+) (\w+)$/, m => ({ vp: `get extra materials from level ${m[1]} ${m[2]}` })],
   [/^A legendary find$/, () => ({ vp: 'can turn up a legendary find' })],
   [/^Townsfolk (.+)$/, m => ({ st: `townsfolk ${m[1]}` })],
-  [/^[Tt]he shoring (.+)$/, m => ({ st: `the shoring ${m[1].replace(/gives way ([\d.]+)% of swings/, 'gives way on $1% of swings')}`, bad: 1 })],
   [/^an? (.+)$/, m => ({ vp: `can find ${m[0]}` })],
   [/^herbs for (.+)$/, m => ({ vp: `can add herbs for ${m[1]}` })],
   [/^meals for (.+)$/, m => ({ vp: `can cook meals for ${m[1]}` })],
@@ -79,12 +70,11 @@ const RULES = [
 function say1(part, sk) { for (const [re, f] of RULES) { const m = part.match(re); if (m) return f(m, sk); } return { st: part }; }
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 
-/* "Speed +10%, chance of a double catch +5%, XP −20%, fewer rare finds" → "you fish 10% faster and are 5% more likely to
-   get a double catch, but earn 20% less XP and find fewer rare things" (no capital, no full stop) */
+/* "Rare finds twice as often, XP −10%" → "you find rare things twice as often, but earn 10% less XP" (no capital, no full
+   stop) */
 DQ.statSay = (stats, sk) => {
   const raw = String(stats).trim(); if (!raw) return '';
-  /* "Now and then, …" and "Your own spot: …" keep their commas */
-  const parts = /^(Now and then|Your own \w+:)/.test(raw) ? [raw] : raw.split(/,\s*/);
+  const parts = /^Now and then/.test(raw) ? [raw] : raw.split(/,\s*/);
   const c = parts.map(p => say1(p.trim(), sk)), good = c.filter(x => !x.bad), bad = c.filter(x => x.bad);
   const gv = good.filter(x => x.vp).map(x => x.vp), gs = good.filter(x => x.st).map(x => x.st);
   const bv = bad.filter(x => x.vp).map(x => x.vp), bs = bad.filter(x => x.st).map(x => x.st);
@@ -95,7 +85,7 @@ DQ.statSay = (stats, sk) => {
   return out;
 };
 
-/* one unlock entry as a sentence: "Nets: you fish 10% faster …", "Technique: Heavy Hands …" */
+/* one unlock entry as a sentence: "Nets: you get 20% more fish …", "Technique: Heavy Hands …" */
 DQ.perkSay = (entry, sk) => {
   const e = String(entry), m = e.match(/^(.*?) \(([^()]+)\)$/);
   if (m) { const name = m[1].replace(/^Technique: /, ''), s = low(DQ.statSay(m[2], sk)); return /^Technique: /.test(m[1]) ? `New technique, ${name}: ${s}.` : `${name}: ${s}.`; }

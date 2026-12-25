@@ -46,7 +46,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
       return lead('Smelt copper into bronze for gear, or turn it into runes in Magic.',
         recipe('Smelt a bronze bar', Object.values(D.RECIPES).find(r => r.ev === 'smelt' && r.out.bar_bronze)?.id), recipe('Make Arcane runes', 'craft_runes'));
     case 'smithing':
-      if (D.RECIPES[id]?.out.bar_steel) return lead('Shared heat makes 3 steel bars from 3 iron ore and 4 coal, saving 2 coal a batch. Each fine input adds 3 points to your masterwork chance and each prize one adds 8, up to 20.',
+      if (D.RECIPES[id]?.out.bar_steel) return lead('Shared heat makes 3 steel bars from 3 iron ore and 4 coal, saving 2 coal a batch.',
         id === 'smelt_shared_heat' ? '' : recipe('View shared-heat steel', 'smelt_shared_heat'));
       return D.RECIPES[id]?.out.bar_bronze ? lead('Put your first bronze into a handsaw for Carpentry or choose a piece of armour.',
         recipe('Make a bronze handsaw', 'smith_handsaw'), recipe('Make a bronze helm', 'smith_bronze_helm')) : '';

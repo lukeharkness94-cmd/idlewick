@@ -92,6 +92,8 @@ DQ.extraSpeed = () => 0;            // systems.js: speed bonuses (taken off the 
 DQ.petRoll = () => {};              // systems.js: the chance of a companion egg
 DQ.advanceWorld = () => {};         // systems.js: the farm, the workers and everything else that runs with the clock
 /* fx.js: the floating numbers, pulses, toasts and tooltips */
+/* a skill's lucky extra (js/depth.js): no chance of one without it */
+DQ.luckChance = () => 0; DQ.luckWord = DQ.luckTip = () => '';
 DQ.floatAt = () => {}; DQ.pulse = () => {}; DQ.flash = () => {}; DQ.toast = () => {}; DQ.noteItemGain = () => {}; DQ.awayNotes = () => {}; DQ.tips = {};
 /* a thing's name inside a sentence ("Catch raw shrimp first"): lower case unless it starts with a place or a person */
 DQ.lowItem = name => { const n = String(name || ''), D = DQ.data || {}, own = [...(D.TOWNS || []).map(t => t.name.replace(/^The /, '')), 'Hollow', 'Cape', 'Mabel', 'Peg'];

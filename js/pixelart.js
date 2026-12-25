@@ -186,10 +186,12 @@ const natOf = el => { if (!el) return [0, 0]; const src = el.currentSrc || el.sr
 const FINE = (() => { try { return !(typeof localStorage !== 'undefined' && localStorage.getItem('idlewick.fine') === '0'); } catch (e) { return true; } })();
 /* frac (the fight stage only): keep a fractional detail, to a 32nd, so a boss is painted at its exact height */
 const fineK = (k, frac) => (!FINE || !(k > 0) ? 1 : frac ? Math.max(.25, Math.round(k * 32) / 32) : k > 1 ? Math.round(k) : 1);
+/* the detail is written into the address: a big animal's 64 x 64 drawing at 1x and its everyday one at 2x are the same pixels, and
+   sizes are looked up by address, so the two must not share one (25 Dec 2026) */
 const fineUrl = (key, k, make, o, frac) => { k = fineK(k, frac); if (k === 1) return url(key, make, o);
   const fk = 'fine' + k + ':' + key; if (cache.has(fk)) return cache.get(fk);
   const was = SCALE; SCALE = was * k; let s; try { s = make(); } finally { SCALE = was; }
-  let u = null; if (s) { const b = s.big || s, c = toCanvas(b, o); u = c.toDataURL(); const lw = s.big ? s.w : Math.round(c.width / k), lh = s.big ? s.h : Math.round(c.height / k); logical.set(u, [lw, lh]);
+  let u = null; if (s) { const b = s.big || s, c = toCanvas(b, o); u = c.toDataURL().replace(';base64', ';k=' + k + ';base64'); const lw = s.big ? s.w : Math.round(c.width / k), lh = s.big ? s.h : Math.round(c.height / k); logical.set(u, [lw, lh]);
     if (Number.isInteger(k) && lw <= 64 && lh >= 20 && lh <= 64 && !boxes.has(u)) boxes.set(u, { fc: c, k }); }
   cache.set(fk, u); return u; };
 /* a least-recently-used cache of drawn canvases, held to a budget in bytes (fine drawings are k x k times bigger):

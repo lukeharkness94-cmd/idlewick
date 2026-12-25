@@ -42,10 +42,6 @@ Q.unlockDestination = (sk, level, name) => {
    /* Catalogue tooltip describes unowned gear too; no purchase or equip handler is called. */
    Q.modal({title:item.name, body:Q.tips.item(item.id), wide:true});
  });
- const perk = D.SKILL_PERKS[sk]?.find(p => p.lvl === level && (name === p.name || name.startsWith(p.name + ' (')));
- if (perk) return route('perk', perk.name, page, () => { U.DO.perktrack(sk); requestAnimationFrame(() => {
-   const e = [...document.querySelectorAll('.modal .pk')].find(e => e.querySelector('span')?.textContent === perk.name); e?.scrollIntoView({block:'nearest'});
- }); });
  const method = D.DEPTH_METHODS[sk]?.find(m => m.lvl === level && (name === m.name || name.startsWith(m.name + ' (')));
  if (method) return route('method', method.id, page, () => {
    if (['melee','ranged'].includes(sk)) U.DO.styletab(sk,'drill');

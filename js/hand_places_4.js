@@ -5,7 +5,7 @@
    A.HANDMADE.COTTAGE()   your cottage from outside, 192 x 160 (js/pixel_runtime.js cottageArt)
    A.HANDMADE.CHAMBERS    the cottage's rooms on the buttons that open them, 48 x 48, and bunks, the Workers page's 72 x 72
                           (js/house_rooms.js)
-   A.HANDMADE.CONDS       the small pictures of a skill's page, 32 x 32: the hour, the weather, scale, eye, rubble, soil
+   A.HANDMADE.CONDS       the small pictures of a skill's page, 32 x 32: the hour, the weather, scale, eye, soil
                           (js/depth.js), bait, ancient, shaft, wanted, cross (js/depth_gather.js)
    A.HANDMADE.HANGERS     the carved signs as they hang in the towns, 11 x 12 (js/carved_signs.js) */
 (() => {
@@ -274,11 +274,6 @@ const CONDS = {
   scale: cond(g => whole(g, o => { const B = P.gold; o.poly(q(14, 5, 18, 5, 17, 27, 15, 27), B.m); o.line(q(15, 5, 15, 26), B.h); o.poly(q(8, 31, 10, 27, 22, 27, 24, 31), P.wood.m); o.line(q(10, 27, 22, 27), P.wood.l); o.poly(q(3, 10, 28, 4, 29, 6, 4, 12), B.l); o.line(q(4, 12, 28, 6), B.d); o.ell(16.5, 5, 2.6, 2.6, B.m); for (const l of [q(5, 11, 2, 19), q(5, 11, 11, 19), q(27, 6, 21, 14), q(27, 6, 30, 14)]) o.line(l, P.iron.d); o.poly(q(1, 19, 12, 19, 10, 23, 3, 23), B.m); o.line(q(1, 19, 11, 19), B.h); o.poly(q(20, 14, 31, 14, 29, 18, 22, 18), B.m); o.line(q(20, 14, 30, 14), B.h); o.poly(q(4, 19, 4, 14, 9, 14, 9, 19), P.iron.m); o.line(q(4, 14, 4, 18), P.iron.l); o.poly(q(20, 14, 19, 11, 22, 12, 25, 10, 29, 12, 29, 14), P.blue.l); o.px(28, 12, K); })),
   /* somebody has seen you. She is not going to say so yet */
   eye: cond(g => whole(g, o => { o.poly(q(3, 16, 6, 8, 26, 8, 29, 16), P.skin.d); o.poly(q(2, 11, 7, 5, 16, 3, 25, 5, 30, 10, 29, 14, 24, 10, 16, 8, 8, 10, 3, 15), P.brown.d); o.poly(q(2, 11, 7, 5, 16, 3, 20, 4, 9, 8), P.brown.m); o.poly(q(1, 19, 6, 13, 13, 11, 20, 11, 27, 14, 31, 19, 26, 24, 18, 27, 11, 26, 5, 23), P.white.h); o.poly(q(1, 19, 6, 13, 13, 11, 20, 11, 27, 14, 31, 19, 27, 17, 20, 14, 13, 14, 6, 16), P.skin.d); o.ell(12.5, 19.5, 6, 6, P.teal.m); o.poly(q(7, 19, 8, 16, 11, 14, 14, 15, 9, 19), P.teal.l); o.ell(12.5, 19.5, 3, 3.2, K); box(o, 10, 17, 2, 2, CLO.h); o.poly(q(5, 23, 11, 26, 18, 27, 26, 24, 24, 27, 17, 29, 10, 28), P.skin.m); })),
-  /* what the shoring was for */
-  rubble: cond(g => { const S = P.stone, st = (x, y, w, h, a, b, c, k = S) => thing(g, x, y, w, h, o => { o.poly(a, k.m); o.poly(b, k.l); o.poly(c, k.d); }, CO);
-    thing(g, 15, 21, 16, 21, o => { o.poly(q(2, 20, 8, 3, 9, 6, 11, 1, 12, 5, 14, 3, 8, 21), P.oak.m); o.poly(q(2, 20, 8, 3, 9, 6, 4, 21), P.oak.l); }, CO);
-    st(22, 26, 9, 8, q(1, 7, 1, 3, 5, 1, 8, 4, 8, 7), q(1, 7, 1, 3, 5, 1, 4, 7), q(6, 3, 8, 4, 8, 7, 6, 7), P.slate); st(2, 24, 17, 12, q(1, 11, 1, 6, 5, 1, 13, 2, 16, 8, 15, 11), q(1, 11, 1, 6, 5, 1, 11, 2, 6, 5, 5, 11), q(12, 6, 16, 8, 15, 11, 10, 11));
-    st(0, 31, 11, 8, q(1, 7, 2, 2, 8, 1, 10, 5, 9, 7), q(1, 7, 2, 2, 8, 1, 4, 4, 4, 7), q(7, 5, 10, 5, 9, 7, 6, 7), P.slate); st(17, 31, 15, 10, q(1, 9, 3, 3, 9, 1, 14, 5, 13, 9), q(1, 9, 3, 3, 9, 1, 8, 5, 5, 9), q(10, 5, 14, 5, 13, 9, 9, 9)); st(9, 31, 11, 7, q(1, 6, 3, 1, 8, 2, 10, 6), q(1, 6, 3, 1, 8, 2, 4, 6), q(7, 4, 10, 6, 6, 6)); }),
   /* a bean, first up, and the reason the soil is good */
   soil: cond(g => { whole(g, o => { const E = P.soil; o.poly(q(1, 28, 4, 21, 11, 18, 21, 18, 28, 21, 31, 28, 28, 31, 4, 31), E.m); o.poly(q(1, 28, 4, 21, 11, 18, 19, 18, 12, 22, 6, 27), E.l); o.poly(q(20, 24, 28, 21, 31, 28, 28, 31, 16, 31), E.d); o.poly(q(8, 24, 11, 23, 12, 25, 9, 26), E.h); }); thing(g, 6, 19, 21, 18, o => { o.poly(q(9, 17, 9, 9, 12, 9, 12, 17), P.green.l); o.poly(q(10, 10, 4, 9, 1, 5, 2, 1, 7, 2, 10, 6), P.green.l); o.poly(q(2, 3, 9, 9, 4, 9, 1, 5), P.green.m); o.poly(q(11, 9, 12, 5, 16, 2, 20, 3, 19, 7, 15, 10), P.green.m); o.poly(q(11, 9, 12, 5, 16, 2, 19, 3, 14, 7), P.green.l); }, CO); thing(g, 18, 30, 12, 6, o => { o.poly(q(1, 5, 1, 2, 4, 1, 6, 3, 9, 3, 10, 1, 11, 3, 9, 5, 6, 5, 4, 3, 3, 5), P.pink.l); }, CO); }),
   /* ---- js/depth_gather.js ---- */

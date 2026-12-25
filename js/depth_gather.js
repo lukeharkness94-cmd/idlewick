@@ -1,8 +1,5 @@
 /* Idlewick: skill depth, stage 2, batch 1 (owner, 30 Nov 2026; docs/skill-depth.md). The gathering skills' own systems,
    built behind steps js/depth.js already names (a step's `sys`, DQ.depthSys):
-     grades     fine and prize fish, logs, ore and crops are kept apart (S.depth.grade[item] = { fine, prize }, never more
-                than you hold, pack and bank together); a recipe uses them first and each raises its masterwork chance
-                (fine +3 points, prize +8, at most 20)
      bait       Fishing 10: each fish prefers one bait (deterministic from its id); learned after the first catch with a
                 bait (S.depth.baitKnown); its favourite +10% double catch and rare finds x1.5, any other +3%; one a catch
      pots       Fishing 30: up to three fish pots at small-fish and shellfish spots, a catch every 10 minutes, up to 6
@@ -31,13 +28,12 @@ const note = o => { if (!silent() && DQ.notify) DQ.notify(Object.assign({ kind: 
 const nm = id => (D.ITEMS[id] || {}).name || id;
 const lc = s => String(s).toLowerCase();
 /* the saved state, beside stage 1's in S.depth */
-const Z = () => { const z = DQ.depthState(); if (!z.grade || typeof z.grade !== 'object') z.grade = {}; if (!z.baitKnown || typeof z.baitKnown !== 'object') z.baitKnown = {};
+const Z = () => { const z = DQ.depthState(); if (!z.baitKnown || typeof z.baitKnown !== 'object') z.baitKnown = {};
   if (!Array.isArray(z.pots)) z.pots = []; if (!z.long || typeof z.long !== 'object') z.long = {}; if (!z.noto || typeof z.noto !== 'object') z.noto = {}; return z; };
 DQ.depthGather = Z;
 (DQ.saveChecks = DQ.saveChecks || []).push(result => { const z = result.depth; if (!z || typeof z !== 'object') return;
-  for (const k of ['grade', 'baitKnown', 'long', 'noto']) if (!z[k] || typeof z[k] !== 'object' || Array.isArray(z[k])) z[k] = {};
+  for (const k of ['baitKnown', 'long', 'noto']) if (!z[k] || typeof z[k] !== 'object' || Array.isArray(z[k])) z[k] = {};
   z.pots = Array.isArray(z.pots) ? z.pots.filter(p => p && typeof p === 'object' && D.NODE && D.NODE['fish:' + p.spot] && Number.isFinite(p.at)).slice(0, 3) : [];
-  for (const [id, g] of Object.entries(z.grade)) if (!D.ITEMS[id] || !g || typeof g !== 'object') delete z.grade[id]; else { g.fine = Math.max(0, Math.floor(+g.fine || 0)); g.prize = Math.max(0, Math.floor(+g.prize || 0)); }
   if (z.bait != null && !D.ITEMS[z.bait]) z.bait = null;
   delete z.heist; delete z.heistAt; delete z.heists; });
 /* one atomic step: change, save, or put everything back */
@@ -51,33 +47,6 @@ const addItem = (id, o) => { if (!D.ITEMS[id]) D.ITEMS[id] = Object.assign({ id,
 const addRecipe = r => DQ.depthAddRecipe && DQ.depthAddRecipe(r);
 /* the uses the every-item-has-a-use rule counts (tests/item-uses.cjs reads D.DEPTH_USES) */
 const USES = D.DEPTH_USES = { bait: {}, pots: {}, season: { ground_pepper: 1 } }; /* Cooking's Pepper seasoning spends one a dish (js/depth.js) */
-
-/* ================= grades carry into making ================= */
-D.DEPTH_GRADE_PTS = { fine: 3, prize: 8, cap: 20 };
-const ITEM_SKILL = {};
-for (const [kind, sk] of [['fish', 'fishing'], ['wood', 'woodcutting'], ['mine', 'mining']]) for (const n of (D.NODES && D.NODES[kind]) || []) if (n.item) ITEM_SKILL[n.item] = sk;
-for (const c of D.CROPS || []) ITEM_SKILL['crop_' + c.id] = 'farming';
-/* the pool, never more than you hold: selling, banking or eating plain ones first keeps it; once fewer are left than
-   are graded, the fine ones go before the prize ones */
-DQ.depthGrade = id => { const z = Z(), g = z.grade[id]; if (!g) return { fine: 0, prize: 0 }; const held = DQ.have ? DQ.have(id) : 0;
-  let f = g.fine | 0, p = g.prize | 0; if (f + p > held) { let over = f + p - held; const cf = Math.min(f, over); f -= cf; over -= cf; p = Math.max(0, p - over); }
-  if (!f && !p) { delete z.grade[id]; return { fine: 0, prize: 0 }; } g.fine = f; g.prize = p; return { fine: f, prize: p }; };
-DQ.depthGradeAdd = (id, grade) => { if (DQ.forecasting || !S() || !ITEM_SKILL[id]) return; const z = Z(), g = z.grade[id] || (z.grade[id] = { fine: 0, prize: 0 }); if (grade === 2) g.prize++; else g.fine++; DQ.depthGrade(id); };
-const gradeWords = id => (DQ.depthGradeWords ? DQ.depthGradeWords(ITEM_SKILL[id] || 'farming') : ['fine', 'prize']);
-DQ.depthGradeText = id => { const g = DQ.depthGrade(id); if (!g.fine && !g.prize) return ''; const [w1, w2] = gradeWords(id); return [g.fine ? `${fmt(g.fine)} ${w1}` : '', g.prize ? `${fmt(g.prize)} ${w2}` : ''].filter(Boolean).join(', '); };
-/* a recipe being made: its graded inputs go first (only once that craft has masterworks) and raise the roll */
-let making = null, gradePts = 0;
-DQ.depthGradeBonus = () => Math.min(D.DEPTH_GRADE_PTS.cap, gradePts) / 100;
-{ const b0 = DQ.depthBegin; DQ.depthBegin = a => { b0(a); gradePts = 0; const r = a && a.kind === 'recipe' && D.RECIPES[a.id]; making = !DQ.forecasting && r && !r.once && DQ.depthReached(r.skill, 'quality') ? r : null; }; }
-{ const t0 = DQ.take; DQ.take = (id, n = 1) => {
-  if (making && making.in[id] && n > 0 && S() && DQ.have(id) >= n) { const g = DQ.depthGrade(id);
-    if (g.fine + g.prize) { const p = Math.min(n, g.prize), f = Math.min(n - p, g.fine), z = Z(); gradePts += p * D.DEPTH_GRADE_PTS.prize + f * D.DEPTH_GRADE_PTS.fine;
-      const left = z.grade[id]; left.prize -= p; left.fine -= f; } }
-  const ok = t0(id, n); return ok; }; }
-/* the item's tooltip and a recipe's ingredient tile show the graded count */
-if (DQ.tips && DQ.tips.item) { const tip0 = DQ.tips.item; DQ.tips.item = id => { const h = tip0(id), t = h && S() ? DQ.depthGradeText(id) : ''; return t ? h + `<div class="dp-gline">${ico('star')}${fmt(DQ.have(id))}, ${esc(t)}<small>Recipes use these first. Fine adds ${D.DEPTH_GRADE_PTS.fine} points and prize adds ${D.DEPTH_GRADE_PTS.prize} to the masterwork chance, up to ${D.DEPTH_GRADE_PTS.cap} points.</small></div>` : h; }; }
-if (UI.needTile) { const nt0 = UI.needTile; UI.needTile = (id, n, o = {}) => { const h = nt0(id, n, o); if (!h || id === 'coins' || !S()) return h; const g = DQ.depthGrade(id), k = g.fine + g.prize; if (!k) return h;
-  return h.replace('<span class="nt-art">', `<span class="nt-art"><i class="dp-gpip" aria-hidden="true">${fmt(k)}</i>`).replace(/aria-label="([^"]*)"/, (m, a) => `aria-label="${a}, ${esc(DQ.depthGradeText(id))}"`); }; }
 
 /* ================= Fishing: the bait each fish prefers ================= */
 addItem('cut_bait', { name: 'Cut bait', type: 'craft', ic: 'fish', col: '#d8806a', val: 1, desc: 'Minnow, chopped small. Gulls will follow you.' });
@@ -174,7 +143,7 @@ for (const h of HYB) { if (D.CROP && D.CROP[h.id]) continue;
   const c = { id: h.id, name: h.name, col: h.col, lvl: h.lvl, secs: h.secs * 4, yld: h.yld, pxp: h.pxp * 6, hxp: h.hxp * 6, hybrid: [h.a, h.b] };
   D.CROPS.push(c); D.CROP[h.id] = c;
   addItem('seed_' + h.id, { name: h.name + ' seeds', ic: 'seed', col: h.col, val: Math.floor(h.sell / 2), type: 'seed', hybrid: true });
-  addItem('crop_' + h.id, { name: h.name, ic: 'crop', col: h.col, val: h.sell, type: 'crop', desc: h.desc }); ITEM_SKILL['crop_' + h.id] = 'farming';
+  addItem('crop_' + h.id, { name: h.name, ic: 'crop', col: h.col, val: h.sell, type: 'crop', desc: h.desc });
   if (DQ.depthAddCropSpot) DQ.depthAddCropSpot(c); }
 addRecipe({ id: 'cook_butterspud_roast', skill: 'cooking', tab: 'Farmhouse', name: 'Butterspud honey roast', lvl: 71, xp: 160, t: 3200, in: { crop_butterspud: 1, honey: 1, truffle: 1 }, out: { honey_roast: 1 }, ev: 'cook', burn: true });
 addRecipe({ id: 'cook_rosehead_wraps', skill: 'cooking', tab: 'Farmhouse', name: 'Rosehead ray wraps', lvl: 74, xp: 170, t: 3200, in: { crop_rosehead: 1, bogray: 1 }, out: { ray_wraps: 2 }, ev: 'cook', burn: true });
@@ -214,7 +183,7 @@ if (DQ.advanceWorld) { const w0 = DQ.advanceWorld; DQ.advanceWorld = dt => { con
 
 /* ================= one cycle: the systems that follow a catch, a swing or a lift ================= */
 { const c0 = DQ.depthCycle; DQ.depthCycle = (a, made, extra) => { const key = a && !DQ.forecasting ? ((extra && extra.key) || DQ.depthKey(a)) : null;
-  try { c0(a, made, extra); } finally { making = null; gradePts = 0; }
+  c0(a, made, extra);
   if (!key || DQ.forecasting || !S()) return;
   try {
     if (key.startsWith('fish:')) baitAfter(key, made);

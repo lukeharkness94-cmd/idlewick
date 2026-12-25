@@ -77,7 +77,7 @@ test('joining counts everything ever done, shown before accepting; the specialis
 test('the specialist tasks and the styles keep to their own work: prize fish, pots and court kills by style', () => {
   const { q } = make(), D = q.data, G = D.MASTERY_GUILDS; top(q);
   q.startQuest(G.fishing.init); const st = q.S.q[G.fishing.init];
-  assert.equal(st.g, 2); assert.deepEqual([...st.p], [0, 0]);
+  assert.equal(st.g, 3); assert.deepEqual([...st.p], [0, 0]); /* 3 since 25 Dec 2026: the trials that count lucky pieces ask for more */
   q.qev('catch', 'ghostfin', 3); assert.equal(st.p[0], 3);
   q.S.q[G.fishing.init] = { s: 'done', p: [700, 700], g: 2 }; q.startQuest(G.fishing.specialist); const sp = q.S.q[G.fishing.specialist];
   q.qev('prize', 'fish:voideel'); q.qev('prize', 'fish:ghostfin'); assert.equal(sp.p[0], 1);
@@ -115,7 +115,7 @@ test('older saves: an open quest starts again on the new tasks, a ready one can 
   q.S.q.guild_hitpoints_welcome = { s: 'done', p: [40] }; q.S.q.guild_hitpoints_specialist = { s: 'done', p: [120, 6] };
   q.S.title = 'guild:hitpoints';
   assert.ok(q.importSave(q.exportSave()));
-  assert.deepEqual([...q.S.q[G.mining.init].p], [0, 0]); assert.equal(q.S.q[G.mining.init].g, 2);
+  assert.deepEqual([...q.S.q[G.mining.init].p], [0, 0]); assert.equal(q.S.q[G.mining.init].g, 3);
   assert.equal(q.S.q[G.woodcutting.init].s, 'ready');
   q.claimQuest(G.woodcutting.init); assert.equal(q.S.q[G.woodcutting.init].s, 'done');
   assert.equal(q.guildState('hitpoints'), 'specialist'); assert.equal(q.heroTitle(), 'Hale and Hearty');
@@ -129,7 +129,7 @@ test('titles are earned once; forecasts claim nothing; a failed save rolls a cla
   q.forecasting = true; assert.equal(q.claimQuest(g.init), false); q.forecasting = false;
   assert.ok(q.save()); deny(true); assert.equal(q.claimQuest(g.init), false); assert.equal(q.S.q[g.init].s, 'ready'); deny(false);
   q.claimQuest(g.init); assert.equal(q.guildState('fishing'), 'member');
-  q.startQuest(g.specialist); q.qev('prize', 'fish:ghostfin', 6); q.qev('potfish', '*', 36); q.claimQuest(g.specialist);
+  q.startQuest(g.specialist); q.qev('prize', 'fish:ghostfin', 20); q.qev('potfish', '*', 36); q.claimQuest(g.specialist);
   assert.equal(q.guildState('fishing'), 'specialist'); assert.equal(q.setTitle('guild:fishing'), true); assert.equal(q.heroTitle(), g.title);
 });
 

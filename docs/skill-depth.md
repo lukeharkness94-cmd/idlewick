@@ -1,8 +1,9 @@
 # Skill depth
 
-The sixteen non-combat skills and the fighting skills (Melee, Ranged, Magic, Athleticism) each have eight visible
-milestones in the perk reference. Gold edges mark the three decisions that give each skill its character. Recipes,
-materials and rewards can unlock between milestones. Defence and Health are attributes with no depth of their own.
+What each skill opens as it grows. The sixteen non-combat skills and the fighting skills (Melee, Ranged, Magic, Athleticism)
+show it as the milestones on their perks page; a gold edge marks a decision that belongs to that skill alone. A skill has as
+many milestones as it has real things to open, never padded to a round number (owner, 25 Dec 2026). Defence and Health are
+attributes with no depth of their own.
 
 The step tables at the end ("Every skill's steps") are generated from the game's data by
 `node scripts/document-depth.cjs` (no build or browser needed); `tests/skill-depth-doc.cjs` fails when they are out of
@@ -10,32 +11,36 @@ date. Everything above them is written by hand.
 
 ## The layers
 
-- **Methods** (`D.DEPTH_METHODS`, `S.depth.method`): each is a trade-off (something better, something worse), applied
-  only through `DQ.extraSpeed`, `DQ.dblChance` and `DQ.extraXp` while that skill works (Scholarship has none: its choice is
-  what to study or write next). Fighting styles' methods work in the practice yard (Melee, Ranged) or Alchemy (Magic) only, so
-  fights are unchanged. `DQ.speedMult`'s ceiling is 1.5 so a slower method is truthful for a new hero.
-- **Conditions**: each spot favours one weather or hour from its skill's list, picked from its id (deterministic).
-  The town's weather (`DQ.townWeather`) or the hour's phase (`DQ.townLight`) matching gives +15% double and rare x3.
-  Weather off in Settings means always clear; Always daytime means always day; the caption says so. Seasons stay visual.
-- **Spot events** (1 in 400 actions, 6 actions, 15 minutes at most): double yield and one gift (a gem or the skill's
-  by-product); they resolve on their own, while away too; being on the page when one starts adds one rare roll.
-- **Quality** (fine 8% +1, prize 1.5% +2 and half the action's XP) on gathering yields; making skills roll masterwork
-  (1%, one more batch). **Records** per spot in `S.depth.best`.
+- **Ways of working** (`D.DEPTH_METHODS`, `S.depth.method`; owner, 25 Dec 2026: 48 became 28): the fourteen gathering and
+  making skills have Standard and two others each, always the same shape. The *goods* way gives 20% more of what the work
+  gives (10% at a bench, where goods are money), counted exactly (`goodsWay`: doubles and lucky pieces included, the
+  fraction rolled). The *finds* way turns rare finds up twice as often (at a bench, the perfect piece). Both earn 10% less
+  XP, so Standard is always the quickest to level. Nothing changes speed or the double chance. The practice yards,
+  Beastmastery and Scholarship have none.
+- **The lucky extra** (`DQ.luckChance`, `lucky`): one go in twenty gives three more of the same and half the XP again (a lift: its
+  coins three times over); at a bench one in sixty gives three more and the XP again. From level 1. It took the place of
+  flourishes, fine and prize goods, the masterwork roll and spot events. In the game's words: a specimen, a flawless log, a
+  perfect lift, a trophy, a perfect plate... "Masterwork" now means a weapon's finish and nothing else.
+- **A spot's own weather or hour**: one per spot, from its id (deterministic; `DQ.townWeather`, `DQ.townLight`). It matters to
+  the legend and nothing else, and the line on the page says so ("Legend turns up: Dawn"). Weather off in Settings means
+  always clear; Always daytime means always day; the tooltip says so. Seasons stay visual.
+- **The heaviest** fish and crop of each kind (`S.depth.best[key].kg`) is on its field guide page.
 - **Commissions**: one order per skill from a townsperson you have met (`DQ.folkMet`), chosen without dice from what
   you can make or gather now; Fighting styles get bounties counted from `S.beast.kills`; Thieving, Scholarship and
-  Beastmastery count actions. Paid atomically (rolled back if the save fails); swapping waits 5 minutes of play (13 Dec 2026; was 20), and
-  the order row says so while it counts down ("Swaps every 5 min · 4m").
+  Beastmastery count actions. Paid atomically (rolled back if the save fails); swapping waits 5 minutes of play.
 - **Rare finds**: every fishing spot, tree, rock, thieving mark, hunting animal, crop, voyage and survey has its own
-  curio (`rare_<kind>_<id>`, 1 in 2,000 an action, x method, x3 in its condition, x2 at your own spot), drawn from the
+  curio (`rare_<kind>_<id>`, 1 in 2,000 an action, twice that with the finds way and twice again at 99), drawn from the
   spot's own picture in a new material. The museum's **Lucky finds** wing takes them (Donate in the item detail).
 - **Legends**: one per skill that has the step, 1 in 2,000 a try and certain within 2,500 tries (the count shows on
   its chip), only with that skill's named method in the spot's own weather or hour; found once.
 - **By-products** (spots from level 50, 5%): fish oil (Cooking: pressed fish-oil bait), resin (Enchanting: resin rune
   wash), sap (Herbalism: sap-sweetened draught), ore dust (Smithing: sintered iron bar), sinew (Crafting: sinew string).
-- **Own spot** (99): rare x2 and +10% double there.
+- **At 99**: rare finds and the legend turn up twice as often wherever you work (`finds99`; it took the place of naming one spot
+  your own, 25 Dec 2026).
 
 Nothing in this file runs in a forecast (`DQ.forecasting`). Evidence: `node scripts/sim-economy.cjs 24` loads it
-(`NO_DEPTH=1` to compare); tests in `tests/depth.cjs`.
+(`NO_DEPTH=1` to compare); tests in `tests/depth.cjs` and
+`tests/lucky-extra.cjs`.
 
 ## Stage 2, batch 1: the gathering skills' own systems (30 Nov 2026)
 
@@ -43,12 +48,6 @@ Nothing in this file runs in a forecast (`DQ.forecasting`). Evidence: `node scri
 only to say what they now do). Each shows on its skill's band (`UI.depthBlock`) once its step opens, as a small picture
 with a few words and the detail in its tooltip; the long goals show a dim locked card from ten levels before.
 
-- **Grades carry into making** (Woodcutting 10, Mining 10, Farming 40, Fishing 40): a fine or prize fish, log, ore or
-  crop still gives its one or two extra, and also joins a graded pool for that item (`S.depth.grade[item] = { fine,
-  prize }`), never more than you hold in pack and bank together: selling, banking or eating takes plain ones first, and
-  once fewer are left than are graded the fine ones go before the prize ones. A recipe uses graded inputs first (once
-  that craft has masterworks) and each raises its masterwork chance: fine +3 points, prize +8, at most +20. Shown in
-  the item's tooltip ("12 · 3 pure, 1 flawless") and as a brass count on the recipe's ingredient tile.
 - **Fishing, bait each fish prefers** (replaces the generic live-bait method): cut bait (Cooking, minnows), bread
   paste (Cooking, bread), feathered fly (Crafting, feather and string), ten a batch, and the existing fish-oil bait.
   Each fish prefers one (`n.bait`, from its id). Its favourite: chance of a double catch +10% and chance of finding a
@@ -97,10 +96,6 @@ New items each have code-drawn art (`tests/art-pixel.cjs`) and a use (`D.DEPTH_U
 - **Herbalism 30:** Goodtrail decoction combines trail scent and calming draught for 20 minutes of reduced field-trap
   breakage and stronger deliberate companion training. It uses the existing buff clock.
 - **Recipe registration:** The existing depth recipes now appear in normal skill lists as well as item routes.
-- **Approved across the ladders:** Weather and hour affect eligible work; seasons stay visual. Spot events finish
-  automatically, with an extra chance while actively attending. The small +1% ranks are scheduled to fold into
-  depth steps once the intervening five-level rewards can be checked across all skills. Existing perk rates remain
-  in this batch.
 
 ## Stage 2 systems open one at a time (13 Dec 2026)
 
@@ -146,17 +141,16 @@ Built since this list was first written:
 - Enchanting's own effects: gear inscriptions, Homeward and Merchant's ward (`js/gear_inscriptions.js`).
 - Herbalism potions that grow with Herbalism level: a brew made above its unlock level is up to 10% stronger
   (`js/brew_strength.js`).
-- Alloying: shared-heat steel (Smithing 40, `js/depth_make.js`); makers' marks as Smithing's masterwork record.
+- Alloying: shared-heat steel (Smithing 40, `js/depth_make.js`).
 - Ships built part by part on the ship screen, each hull opening further voyages, with loot, explore and trade
-  orders (`js/shipyard.js`); island records (Sailing 40).
+  orders (`js/shipyard.js`).
 - Breeding on the farm: livestock lines (Farming 60, `js/depth_gather.js`); beast jobs (Beastmastery 60 orders).
 - Fittings in the cottage, each a permanent bonus (`D.ROOMS`, `js/decor.js`); one refit (Carpentry 20).
 
-Still to build (nothing in the code yet): shoring risk beyond Mining's Shoring method; hunting trails kept across
-sessions; seasoning beyond herbs and pepper, preserves that keep, town menus and feasts for restorations; reforging and
+Still to build (nothing in the code yet): hunting trails kept across sessions; seasoning beyond herbs and pepper, preserves that keep, town menus and feasts for restorations; reforging and
 named smithed pieces; trinket charges and heirlooms that grow; more refits, wagons and lifts; elixirs as a kind of their
 own; disenchanting and item bonds; Scholarship translations, lectures and legend maps; lost islands; hidden
-paths that shorten travel between towns; combos. The +1% perks fold into steps later.
+paths that shorten travel between towns; combos.
 
 Dropped by later owner rules, not to be built: stances (folded into Pace, 4 Dec 2026), attack-type choices (one hit
 per tier whatever the weapon, 4 Dec 2026) and Health's own milestones (Defence and Health are attributes with no depth;
@@ -166,22 +160,18 @@ second wind is automatic from Health 20, `D.SECOND_WIND`; last stand exists only
 
 The shared layers carry each craft's own names, pictures and words, and five skills have mechanics of their own:
 
-- **Fishing**: every catch is weighed (a size from the fish's level, more for a good-sized or specimen catch); your
-  heaviest is kept per spot and shown as "Best 1.8 kg". Bait, nets and a harpoon; bites by weather and hour; shoals.
-- **Mining**: shoring is a risk you choose: speed +20%, but 5% of swings it gives way and clearing the rubble costs
-  three swings' time (a "Clearing rubble" banner). Ore purity (pure, flawless), prospecting, blasting, ore dust.
+- **Fishing**: every catch is weighed (a size from the fish's level, more for a specimen); your heaviest is on that fish's
+  field guide page. Each fish likes one bait; pots.
+- **Mining**: a deep shaft, dug a swing at a time.
 - **Thieving**: from the first job, each mark's alertness rises with every lift there (−1.5% success a point, up to 10) and cools off at a
-  point every 30 seconds of play while you work another mark (an eye and five pips; an exact count at level 10). Tools, patrols by hour, clean and
-  perfect lifts.
+  point every 30 seconds of play while you work another mark (an eye and five pips; an exact count at level 10).
 - **Farming**: each plot keeps its own soil (0 to 1 initially, up to 3 from Farming 10). Compost from two burnt dishes or an old bone enriches the poorest
   plot; rich soil gives one extra crop a level at harvest and wears by one. Prize vegetables are weighed like fish.
 - **Cooking**: seasoning is its own choice beside the method: herbs (the food you eat heals 3% more, cooking 10%
   slower, from Cooking 10) or pepper (Cooking XP +8%, one ground pepper a dish from the farm's Processing tab; with none held the dish cooks plain).
 
-Each skill's fine and prize words come from the craft (good-sized and specimen fish, sound and flawless logs, pure and
-flawless ore, clean and perfect lifts, good and trophy game...), and each spot's rare thing is themed: a golden fish, a
-petrified tree heart, a starlit geode, a mark's lost cameo, a golden trophy head, a golden vegetable, a pearled sea
-treasure, a fossil.
+Each spot's rare thing is themed: a golden fish, a petrified tree heart, a starlit geode, a mark's lost cameo, a golden
+trophy head, a golden vegetable, a pearled sea treasure, a fossil.
 
 ## Every skill's steps
 
@@ -195,75 +185,72 @@ Defence and Health are attributes and have no steps of their own (AGENTS.md, Def
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
 | 10 | Find each fish’s bait | Skill decision | Every fish likes one bait best. Try one and the fish’s card keeps the answer. |
-| 20 | Weather and hour bites | Shared | Each fish bites best in one weather or hour. Then: double catch +15%, rare finds ×3. |
+| 30 | Nets | Shared | 20% more fish, but 10% less XP. |
 | 30 | Set pots for later | Skill decision | Set up to three pots at small-fish and shellfish spots. They fill while you do something else. |
-| 40 | Beat the spot record | Skill decision | Choose a spot and try to land a heavier fish there. |
-| 50 | Shoals | Shared | Now and then a shoal turns up: double catch for a few casts and a small gift. |
+| 60 | Fish oil | Shared | Spots from level 50: 5% a catch for fish oil, which Cooking presses into bait. |
 | 70 | Big orders | Shared | Some of the notes that ask for fish now ask for three times as many, and pay for it. |
-| 90 | Legendary fish | Shared | With the harpoon, at a spot in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries. |
-| 99 | Your named spot | Shared | Make one spot yours: there you find rare things twice as often and are 10% more likely to get a double catch. |
+| 80 | Harpoon | Shared | Rare finds twice as often, but 10% less XP. |
+| 90 | Legendary fish | Shared | Throwing the harpoon in a fish’s own weather or hour can turn up a legendary find, certain within 2,500 tries. |
+| 99 | You know the water | Shared | Rare finds and the legend turn up twice as often, wherever you fish. |
 
-Reward checkpoints in unlock order: 10 More bait choices · 20 Weather and hour bites · 30 Nets and pots · 40 Sizes and records · 50 Shoals · 60 Fish oil · 70 Big orders · 80 Harpoon · 90 Legendary fish · 99 Your named spot.
+Reward checkpoints in unlock order: 10 More bait choices · 30 Nets · 60 Fish oil · 70 Big orders · 80 Harpoon · 90 Legendary fish · 99 You know the water.
 
 ### Woodcutting
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 10 | Log grades | Shared | Some logs come fine or prize, one or two extra, kept apart for better pieces. |
-| 20 | Nests and hives | Shared | A nest or a wild hive in the branches: double logs for a few swings and a small gift. |
-| 30 | Cut straight poles | Skill decision | Coppicing gives a pole with half your swings, on top of the logs. |
+| 30 | Coppicing | Shared | 20% more logs and a pole with every other swing, but 10% less XP. |
 | 30 | Poles for pots | Skill decision | Four poles and two string make a fish pot at Crafting 30. |
 | 30 | Poles for traps | Skill decision | Three poles and a string make two wooden traps at Crafting 33. |
-| 60 | Weather and windfall | Shared | Each tree cuts cleanest in one weather or hour. Then: double logs +15%, rare finds ×3. |
+| 50 | Tapping: resin and sap | Shared | Trees from level 50: 5% a log for resin (Enchanting) or sap (Herbalism). |
 | 70 | Big orders | Shared | Some of the notes that ask for logs now ask for three times as many, and pay for it. |
-| 99 | Your own grove | Shared | Make one tree yours: there you find rare things twice as often and are 10% more likely to get double logs. |
+| 80 | Old-growth felling | Shared | Rare finds twice as often, but 10% less XP. And an ancient tree to fell: hours of work, a big haul. |
+| 90 | Heartwood | Shared | Felling old growth in a tree’s own weather or hour can turn up a legendary find, certain within 2,500 tries. |
+| 99 | You know the woods | Shared | Rare finds and the legend turn up twice as often, whatever you cut. |
 
-Reward checkpoints in unlock order: 10 Log grades · 20 Nests and hives · 30 Coppicing · 40 Records · 50 Tapping: resin and sap · 60 Weather and windfall · 70 Big orders · 80 Old-growth felling · 90 Heartwood · 99 Your own grove.
+Reward checkpoints in unlock order: 30 Coppicing · 50 Tapping: resin and sap · 70 Big orders · 80 Old-growth felling · 90 Heartwood · 99 You know the woods.
 
 ### Mining
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 10 | Ore purity | Shared | Some ore comes fine or prize, one or two extra, kept apart for better bars and pieces. |
-| 20 | Gem pockets | Shared | A gem pocket or a rich seam opens: double ore for a few swings and a small gift. |
-| 40 | Lamps and shifts | Shared | Each rock shows its seams best at one hour. Then: double ore +15%, rare finds ×3. |
-| 50 | Shore up the face | Skill decision | Shoring swings faster, and now and then the props give way. |
-| 50 | Shore it and walk off | Skill decision | While you’re away, the shoring never gives way. |
-| 50 | Back to safe swings | Skill decision | Go back to Standard if clearing rubble is taking longer than you’re saving. |
+| 30 | Prospecting | Shared | Rare finds twice as often, but 10% less XP. |
+| 50 | Shoring | Shared | 20% more ore, but 10% less XP. |
 | 70 | Big orders | Shared | Some of the notes that ask for ore now ask for three times as much, and pay for it. |
-| 99 | Your own mine | Shared | Make one rock yours: there you find rare things twice as often and are 10% more likely to get double ore. |
+| 80 | Ore dust | Shared | Level 50 rocks sometimes give ore dust, which smelts into iron. And a deep shaft to dig: hours of work, a big haul. |
+| 90 | Meteorites | Shared | Prospecting at a rock’s own hour can turn up a legendary find, certain within 2,500 tries. |
+| 99 | You know the rock | Shared | Rare finds and the legend turn up twice as often, wherever you dig. |
 
-Reward checkpoints in unlock order: 10 Ore purity · 20 Gem pockets · 30 Prospecting · 40 Lamps and shifts · 50 Shoring · 60 Blasting · 70 Big orders · 80 Ore dust · 90 Meteorites · 99 Your own mine.
+Reward checkpoints in unlock order: 30 Prospecting · 50 Shoring · 70 Big orders · 80 Ore dust · 90 Meteorites · 99 You know the rock.
 
 ### Thieving
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
 | 10 | Read a wary mark | Skill decision | Marks get wary as you lift. Move on to another while this one calms down. |
-| 20 | Night shift and patrols | Shared | Each mark is easiest in one weather or hour. Then: double coins +15%, rare finds ×3. |
-| 30 | Wear soft gloves | Skill decision | Slower lifts for a better chance of the coins twice. |
-| 40 | Busy markets | Shared | A crowd: double coins for a few lifts and a small gift. Get caught, though, and that town stays wary for a while. |
-| 60 | Distractions | Shared | Distraction: 15% faster, but 15% less XP and fewer rare finds. |
-| 80 | Wear a disguise | Skill decision | Slower lifts for more XP and rarer finds. |
-| 90 | Grand heist | Shared | In disguise, at a mark’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries. |
-| 99 | Your hideout | Shared | Make one mark yours: there you find rare things twice as often and are 10% more likely to get the coins twice. |
+| 40 | Notoriety | Shared | Get caught, and that town stays wary for a while. |
+| 60 | Distractions | Shared | 20% more coins, but 10% less XP. |
+| 70 | Big orders | Shared | Some of the notes that ask for picked pockets now ask for three times as many, and pay for it. |
+| 80 | Disguises | Shared | Rare finds twice as often, but 10% less XP. |
+| 90 | Grand heist | Shared | Stealing in disguise, at a mark’s own weather or hour, can turn up a legendary find, certain within 2,500 tries. |
+| 99 | You know every pocket | Shared | Rare finds and the legend turn up twice as often, whoever you steal from. |
 
-Reward checkpoints in unlock order: 10 Read the mark · 20 Night shift and patrols · 30 Tool choice · 40 Busy markets · 50 Clean lifts · 60 Distractions · 70 Big orders · 80 Disguises · 90 Grand heist · 99 Your hideout.
+Reward checkpoints in unlock order: 10 Read the mark · 40 Notoriety · 60 Distractions · 70 Big orders · 80 Disguises · 90 Grand heist · 99 You know every pocket.
 
 ### Farming
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
 | 10 | Feed a tired plot | Skill decision | Dig in compost: two burnt dishes or an old bone. Richer soil, more crops. |
-| 20 | Rain and sun | Shared | Each crop does best in one weather or hour. Then: double harvest +15%, rare finds ×3. |
-| 30 | Crop rotation | Shared | Crop rotation: double harvest +6%, but 10% less XP. |
-| 40 | Prize crops | Shared | Some harvests come fine or prize, one or two extra, kept apart for better dishes and brews. |
+| 30 | Crop rotation | Shared | Rare finds twice as often, but 10% less XP. |
 | 50 | Pair neighbouring crops | Skill decision | Plant different crops side by side for a chance at hybrid seed. |
 | 60 | Raise a livestock line | Skill decision | Keep the animals whose traits you want the young to have. |
 | 70 | Big orders | Shared | Some of the notes that ask for crops now ask for three times as many, and pay for it. |
-| 99 | Prize show | Shared | Pick your show crop: it gives rare finds twice as often and you are 10% more likely to get a double harvest from it. |
+| 80 | Glass cloches | Shared | 20% more crops, but 10% less XP. |
+| 90 | Heirloom seeds | Shared | With crop rotation, harvesting a crop in its own weather or hour can turn up a legendary find, certain within 2,500 tries. |
+| 99 | You know your soil | Shared | Rare finds and the legend turn up twice as often, whatever you harvest. |
 
-Reward checkpoints in unlock order: 10 Richer soil · 20 Rain and sun · 30 Crop rotation · 40 Prize crops · 50 Bumper rows · 60 Show records · 70 Big orders · 80 Glass cloches · 90 Heirloom seeds · 99 Prize show.
+Reward checkpoints in unlock order: 10 Richer soil · 30 Crop rotation · 50 Cross-breeding · 60 Livestock lines · 70 Big orders · 80 Glass cloches · 90 Heirloom seeds · 99 You know your soil.
 
 ### Hunting
 
@@ -271,14 +258,14 @@ Reward checkpoints in unlock order: 10 Richer soil · 20 Rain and sun · 30 Crop
 |---|---|---|---|
 | 1 | Test a lure | Skill decision | Lay a lure for an animal. Its card remembers whether it liked it. |
 | 1 | Act on the verdict | Skill decision | Use the lure it liked again, or try another if it didn’t. |
-| 20 | Dawn and dusk game | Shared | Each animal moves most in one weather or hour. Then: double drops +15%, rare finds ×3. |
-| 40 | Trophy grades | Shared | Some catches come fine or prize: one or two extra. |
-| 50 | Herds | Shared | A herd passes: double drops for a few catches and a small gift. |
-| 50 | Try a new lure | Skill decision | Bigger animals like different things. Cook a lure you haven’t tried and see. |
+| 10 | Fresh trail | Shared | 20% more drops, but 10% less XP. |
+| 30 | Blinds | Shared | Rare finds twice as often, but 10% less XP. |
+| 60 | Sinew | Shared | Animals from level 50 sometimes give sinew, which Crafting twists into string. |
 | 70 | Big orders | Shared | Some of the notes that ask for game now ask for three times as much, and pay for it. |
-| 99 | Master hunter | Shared | Pick one animal: when you hunt it you find rare things twice as often and are 10% more likely to get double drops. |
+| 80 | Legendary animals | Shared | Hunting from a blind, in an animal’s own weather or hour, can turn up a legendary find, certain within 2,500 tries. |
+| 99 | You know the ground | Shared | Rare finds and the legend turn up twice as often, whatever you hunt. |
 
-Reward checkpoints in unlock order: 10 Trail freshness · 20 Dawn and dusk game · 30 Blinds · 40 Trophy grades · 50 Herds · 60 Sinew · 70 Big orders · 80 Legendary animals · 90 Record board · 99 Master hunter.
+Reward checkpoints in unlock order: 10 Fresh trail · 30 Blinds · 60 Sinew · 70 Big orders · 80 Legendary animals · 99 You know the ground.
 
 ### Cooking
 
@@ -286,74 +273,67 @@ Reward checkpoints in unlock order: 10 Trail freshness · 20 Dawn and dusk game 
 |---|---|---|---|
 | 1 | Season for practice | Skill decision | Pepper: more XP for one ground pepper a dish. Plain: neither. |
 | 10 | Season for healing | Skill decision | Herbs: the food heals more, but takes longer to cook. |
-| 20 | Masterwork dishes | Shared | 1% of dishes are masterworks: one extra. |
+| 30 | Slow simmer | Shared | Perfect plates twice as often, but 10% less XP. |
 | 30 | Pack a travel meal | Skill decision | Cook a meal for the road. Only one travel meal works at a time. |
-| 50 | Kitchen hours | Shared | Each dish turns out best in one weather or hour. Then: double dishes +15%, masterworks ×3. |
-| 60 | Feast days | Shared | A rush of orders: double dishes for a few batches and a small gift. |
+| 40 | Preserves | Shared | 10% more food, but 10% less XP. |
 | 70 | Big orders | Shared | Some of the notes that ask for dishes now ask for three times as many, and pay for it. |
-| 99 | Your own dish | Shared | Pick your dish: when you cook it you make masterworks twice as often and are 10% more likely to get double dishes. |
+| 90 | Letter recipes | Shared | Slow simmering a dish in its own weather or hour can turn up a legendary find, certain within 2,500 tries. |
 
-Reward checkpoints in unlock order: 10 Herb seasoning · 20 Masterwork dishes · 30 Travel meals · 40 Preserves · 50 Kitchen hours · 60 Feast days · 70 Big orders · 80 Perfect dishes · 90 Letter recipes · 99 Your own dish.
+Reward checkpoints in unlock order: 10 Herb seasoning · 30 Slow simmer · 40 Preserves · 70 Big orders · 90 Letter recipes.
 
 ### Smithing
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 10 | Quality grades | Shared | 1% of pieces are masterworks: one extra. |
-| 20 | Tempering | Shared | Careful temper: 10% more XP and masterworks ×2.5, but 15% slower. |
-| 30 | Makers’ marks | Shared | Your masterworks are kept per piece. |
+| 20 | Tempering | Shared | Flawless pieces twice as often, but 10% less XP. |
+| 40 | Batch work | Shared | Batch work: 10% more pieces, but 10% less XP. |
 | 41 | Share a furnace heat | Skill decision | Three iron ore and four coal make three steel bars in one heat. |
 | 41 | Count your coal | Skill decision | One shared heat saves two coal. Smelt singly when you only need one bar. |
-| 41 | Pick the ore | Skill decision | Fine and prize ore go in first and make a masterwork likelier. Check what you hold. |
 | 60 | Big orders | Shared | Some of the notes that ask for metalwork now ask for three times as much, and pay for it. |
-| 99 | Your legendary forge | Shared | Pick your piece: when you make it you make masterworks twice as often and are 10% more likely to make two at once. |
+| 90 | A legendary piece | Shared | Careful tempering at a piece’s own hour can turn up a legendary find, certain within 2,500 tries. |
 
-Reward checkpoints in unlock order: 10 Quality grades · 20 Tempering · 30 Makers’ marks · 40 Shared-heat alloying · 50 Forge hours · 60 Big orders · 70 A roaring forge · 80 Oil quench · 90 A legendary piece · 99 Your legendary forge.
+Reward checkpoints in unlock order: 20 Tempering · 40 Batch work · 60 Big orders · 90 A legendary piece.
 
 ### Crafting
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 10 | Careful stitching | Shared | Careful stitching: 10% more XP and masterworks ×2, but 12% slower. |
-| 20 | Quality | Shared | 1% of pieces are masterworks: one extra. |
+| 10 | Careful stitching | Shared | Flawless pieces twice as often, but 10% less XP. |
+| 30 | Quick work | Shared | 10% more pieces, but 10% less XP. |
 | 30 | Start a gem set | Skill decision | Pick the gemstone for the style bonus you want. |
 | 30 | Match the second piece | Skill decision | Wear a ring and an amulet of the same gem and the bonus switches on. |
-| 30 | Break the set | Skill decision | A better odd piece can still beat the pair, so compare before you swap. |
 | 60 | Big orders | Shared | Some of the notes that ask for things you craft now ask for three times as many, and pay for it. |
-| 70 | A run of ideas | Shared | Everything goes right for a while: double pieces for the next few and a small gift. |
-| 99 | Your mark | Shared | Pick your piece: when you make it you make masterworks twice as often and are 10% more likely to make two at once. |
+| 90 | Relic restoring | Shared | Careful stitching in a piece’s own weather or hour can turn up a legendary find, certain within 2,500 tries. |
 
-Reward checkpoints in unlock order: 10 Careful stitching · 20 Quality · 30 Jewellery sets · 40 Good light · 50 Working in sets · 60 Big orders · 70 A run of ideas · 80 Masterwork records · 90 Relic restoring · 99 Your mark.
+Reward checkpoints in unlock order: 10 Careful stitching · 30 Quick work · 60 Big orders · 90 Relic restoring.
 
 ### Carpentry
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 10 | Seasoned wood | Shared | Seasoned wood: 10% more XP and masterworks ×2, but 15% slower. |
-| 20 | Cost the skiff refit | Skill decision | Eight birch logs, three bronze bars and four string. |
-| 20 | Fit the skiff once | Skill decision | Fitted once, kept for good: every skiff voyage is 15% shorter. |
+| 10 | Seasoned wood | Shared | Flawless jobs twice as often, but 10% less XP. |
+| 20 | Fit the skiff once | Skill decision | Eight birch logs, three bronze bars and four string. It’s kept for good, and every skiff voyage is 15% shorter. |
 | 20 | Skiff or bigger ship | Skill decision | The refit only helps the skiff. A bigger ship may still be quicker. |
-| 30 | Dry days | Shared | Each job goes best in one weather or hour. Then: double pieces +15%, masterworks ×3. |
-| 50 | Grade records | Shared | Your masterworks are kept per job. |
+| 40 | Rough sawing | Shared | 10% more pieces, but 10% less XP. |
 | 60 | Big orders | Shared | Some of the notes that ask for planks now ask for three times as many, and pay for it. |
-| 99 | Flagship | Shared | Pick your job: when you make it you make masterworks twice as often and are 10% more likely to make two at once. |
+| 70 | Joinery in Highstairs | Shared | Work for all six buildings in Highstairs, in magic planks. |
+| 90 | A figurehead | Shared | Working seasoned wood in a job’s own weather or hour can turn up a legendary find, certain within 2,500 tries. |
 
-Reward checkpoints in unlock order: 10 Seasoned wood · 20 Tight joints · 30 Dry days · 40 Rough sawing · 50 Grade records · 60 Big orders · 70 Joinery in Highstairs · 80 A seasoned stack · 90 A figurehead · 99 Flagship.
+Reward checkpoints in unlock order: 10 Seasoned wood · 20 Shallow-water refit · 40 Rough sawing · 60 Big orders · 70 Joinery in Highstairs · 90 A figurehead.
 
 ### Herbalism
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
 | 1 | Stronger with practice | Skill decision | A brew grows stronger with your level. The batch shows how strong before you start. |
-| 10 | Cold steep | Shared | Cold steep: 10% more XP and masterworks ×2, but 15% slower. |
-| 20 | Weather herbs | Shared | Each blend steeps best in one weather or hour. Then: double brews +15%, masterworks ×3. |
+| 10 | Cold steep | Shared | Perfect brews twice as often, but 10% less XP. |
 | 30 | Blend Goodtrail | Skill decision | Trail scent blend and calming draught in one bottle: safer traps and better training. |
-| 40 | Strength from quality | Shared | 1% of brews are masterworks: one extra. |
+| 50 | Distilling | Shared | 10% more brews, but 10% less XP. |
 | 60 | Big orders | Shared | Some of the notes that ask for brews now ask for three times as many, and pay for it. |
+| 90 | Panacea | Shared | Cold steeping a blend in its own weather or hour can turn up a legendary find, certain within 2,500 tries. |
 | 99 | Full strength | Skill decision | Anything you brew now is 10% stronger than at the recipe’s first level. |
-| 99 | Your remedy | Shared | Pick your brew: when you make it you make masterworks twice as often and are 10% more likely to make two at once. |
 
-Reward checkpoints in unlock order: 10 Cold steep · 20 Weather herbs · 30 Decoctions · 40 Strength from quality · 50 Distilling · 60 Big orders · 70 Moon and storm herbs · 80 Elixir records · 90 Panacea · 99 Your remedy.
+Reward checkpoints in unlock order: 10 Cold steep · 30 Goodtrail · 50 Distilling · 60 Big orders · 90 Panacea.
 
 ### Enchanting
 
@@ -362,13 +342,13 @@ Reward checkpoints in unlock order: 10 Cold steep · 20 Weather herbs · 30 Deco
 | 1 | Inscribe a piece | Skill decision | Pick the exact piece you wear. The inscription stays on that one. |
 | 1 | Send it home | Skill decision | Homeward: that piece goes to the bank when you take it off. |
 | 1 | Protect a keeper | Skill decision | Merchant’s ward: Sell all leaves it alone. Each inscription costs five runes and a sapphire. |
-| 10 | Working grades | Shared | 1% of batches are masterworks: one extra. |
-| 30 | Quiet hours | Shared | Each working takes best in one weather or hour. Then: double pieces +15%, masterworks ×3. |
+| 20 | Slow inking | Shared | Flawless workings twice as often, but 10% less XP. |
+| 50 | Rune burning | Shared | 10% more pieces, but 10% less XP. |
 | 60 | Big orders | Shared | Some of the notes that ask for shards or gems now ask for three times as many, and pay for it. |
+| 80 | First enchanter’s sigil | Shared | Slow inking in a working’s own weather or hour can turn up a legendary find, certain within 2,500 tries. |
 | 90 | Starmetal infusions | Shared | Starmetal gear, one piece a level from 90. |
-| 99 | Your sigil | Shared | Pick your working: when you make it you make masterworks twice as often and are 10% more likely to make two at once. |
 
-Reward checkpoints in unlock order: 10 Working grades · 20 Slow inking · 30 Quiet hours · 40 Records · 50 Rune burning · 60 Big orders · 70 A humming rune · 80 First enchanter’s sigil · 90 Starmetal infusions · 99 Your sigil.
+Reward checkpoints in unlock order: 20 Slow inking · 50 Rune burning · 60 Big orders · 80 First enchanter’s sigil · 90 Starmetal infusions.
 
 ### Scholarship
 
@@ -379,11 +359,11 @@ Reward checkpoints in unlock order: 10 Working grades · 20 Slow inking · 30 Qu
 | 20 | Second study slot | Shared | Two studies at once, and Tier III. |
 | 40 | Treatises on towns | Shared | Write a book about a town, and any shop will sell you its local supplies. |
 | 60 | Write about its creatures | Skill decision | Then say which drop you’re after when you track one: that one twice as often, the rest half as often. |
-| 70 | Visiting scholars | Shared | A visiting scholar now and then: your next studies give double XP, and leave a small gift. |
 | 80 | Treatises on materials | Shared | Write a book about a material and you get a new way to work it: old armour back into bars, seeds out of your own crops. |
+| 90 | Treatises on gems and seeds | Shared | Two more books on materials: splitting gems, and saving seed. |
 | 99 | A book about yourself | Shared | One more book, and a title to go with it. |
 
-Reward checkpoints in unlock order: 10 Tier II studies · 20 Second study slot · 30 Tier IV studies · 40 Treatises on towns · 50 Four more towns · 60 Big orders · 70 Visiting scholars · 80 Treatises on materials · 90 Treatises on gems and seeds · 99 A book about yourself.
+Reward checkpoints in unlock order: 10 Tier II studies · 20 Second study slot · 30 Tier IV studies · 40 Treatises on towns · 50 Four more towns · 60 Big orders · 80 Treatises on materials · 90 Treatises on gems and seeds · 99 A book about yourself.
 
 ### Sailing
 
@@ -391,14 +371,14 @@ Reward checkpoints in unlock order: 10 Tier II studies · 20 Second study slot �
 |---|---|---|---|
 | 1 | Build the skiff | Skill decision | Fit the hull, oars and rigging as materials arrive. |
 | 1 | Choose a voyage | Skill decision | Choose a harbour and a looting, exploration or trading order before departure. |
-| 10 | Read the coast | Shared | Weather and hour affect local finds. |
-| 20 | Outfit a second ship | Skill decision | An iron-fitted Cog reaches the next waters. Start its hull as soon as you have materials. The cargo method also opens at 20. |
-| 30 | Record the haul | Shared | Cargo grades open at 30 and island records at 40. |
-| 50 | Work the sea lanes | Shared | Sea events open at 50 and big orders at 60. |
-| 70 | Deep-water methods | Shared | Deep-sea trawling opens at 70 and navigation by the stars at 80. |
-| 90 | Chart your home waters | Shared | Seek the ghost ship at 90 and name your home island at 99. |
+| 20 | Outfit a second ship | Skill decision | An iron-fitted Cog reaches the next waters. Start its hull as soon as you have materials. |
+| 20 | Cargo runs | Shared | 20% more cargo, but 10% less XP. |
+| 60 | Big orders | Shared | Some of the notes that ask for voyages now ask for three times as many, and pay for it. |
+| 80 | Sail by the stars | Shared | Rare finds twice as often, but 10% less XP. |
+| 90 | Ghost ship | Shared | Sailing by the stars in an island’s own weather or hour can turn up a legendary find, certain within 2,500 tries. |
+| 99 | You know the sea | Shared | Rare finds and the legend turn up twice as often, wherever you sail. |
 
-Reward checkpoints in unlock order: 10 Weather routes · 20 Cargo runs · 30 Cargo grades · 40 Island charts · 50 Sea events · 60 Big orders · 70 Deep-sea trawl · 80 Sail by the stars · 90 Ghost ship · 99 Your flagship.
+Reward checkpoints in unlock order: 20 Cargo runs · 60 Big orders · 80 Sail by the stars · 90 Ghost ship · 99 You know the sea.
 
 ### Exploration
 
@@ -407,13 +387,13 @@ Reward checkpoints in unlock order: 10 Weather routes · 20 Cargo runs · 30 Car
 | 1 | Chart a town | Skill decision | Chart Withy Green, then go for walks there and bring things home. |
 | 1 | Say what you’re looking for | Skill decision | A quicker way, something else to carry or an old ruin. Find them all and they’re on the map for good. |
 | 10 | Rebuild a ruin | Shared | A ruin you’ve found can be a lookout, a garden or a market stall, and it helps the towns either side. |
-| 30 | Digs | Shared | Digs: double finds +5% and rare finds ×2, but 15% slower. |
+| 30 | Digs | Shared | Rare finds twice as often, but 10% less XP. |
 | 70 | The coast path | Shared | A long walk through Withy Green, Mossbarrow and Saltmere, with something from each and one great landmark. |
 | 80 | The mountain pass | Shared | Cold Edge, Mucklefen and Smeltham in one walk, and a landmark a hundred feet long. |
 | 90 | Walk the high road | Skill decision | Highstairs to the Hollow Crown along the tops, with the last great landmark at the end. |
-| 99 | Your name on the map | Shared | Your ruins do more: lookouts double rare finds, gardens grow twice as much and a stall’s walks double up 10% more often. |
+| 99 | Your name on the map | Shared | Lookouts double rare finds, gardens grow twice as much and a stall’s walks double up 10% more often. |
 
-Reward checkpoints in unlock order: 10 Rebuild a ruin · 20 Finds in stages · 30 Digs · 45 Smeltham · 50 Hidden paths · 60 Big orders · 70 The coast path · 80 The mountain pass · 90 Buried by the road · 99 Your name on the map.
+Reward checkpoints in unlock order: 10 Rebuild a ruin · 30 Digs · 45 Smeltham · 50 Hidden paths · 60 Big orders · 70 The coast path · 80 The mountain pass · 90 Buried by the road · 99 Your name on the map.
 
 ### Beastmastery
 
@@ -421,14 +401,13 @@ Reward checkpoints in unlock order: 10 Rebuild a ruin · 20 Finds in stages · 3
 |---|---|---|---|
 | 1 | Learn the tricks | Skill decision | Every companion has a trick. Its card says what. |
 | 1 | Match a trick to the job | Skill decision | Take the one whose trick helps what you’re about to do. |
-| 20 | Capture by weather | Shared | Each beast comes out in one weather or hour. Then: double XP +15%. |
 | 30 | Stronger bonds | Shared | Your beasts' bonuses are 15% stronger. |
-| 50 | Wild gatherings | Shared | Beasts gather: double XP for a few capture tries and a small gift. |
+| 40 | Skilled beasts | Shared | Skilled beasts can be caught. |
 | 60 | Big orders | Shared | Some of the notes that ask for goes at a wild beast now ask for three times as many, and pay for it. |
 | 75 | Choose a second companion | Skill decision | A second companion’s trick counts too. Pick two that suit the work. |
-| 99 | Your bloodline | Shared | Pick one beast: with it you are 10% more likely to get double XP. |
+| 80 | Master beasts | Shared | Master beasts can be caught. |
 
-Reward checkpoints in unlock order: 10 Training choices · 20 Capture by weather · 30 Stronger bonds · 40 Skilled beasts · 50 Wild gatherings · 60 Big orders · 70 Patient coaxing · 80 Master beasts · 90 Sanctuary records · 99 Your bloodline.
+Reward checkpoints in unlock order: 30 Stronger bonds · 40 Skilled beasts · 60 Big orders · 80 Master beasts.
 
 ### Athleticism
 
@@ -436,44 +415,44 @@ Reward checkpoints in unlock order: 10 Training choices · 20 Capture by weather
 |---|---|---|---|
 | 1 | Pick a course | Skill decision | The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. |
 | 5 | Bring up the laggard | Skill decision | A tenth of every lap also goes to your lowest stat. |
-| 10 | Light feet | Shared | Laps run 1% faster. |
+| 15 | Second stations | Shared | The sand bag, the pine log and the river stone. |
 | 15 | Train for the next boss | Skill decision | Dodge helps most against a boss with a big special, and Speed in a long fight. |
 | 30 | Third stations | Shared | The leather bag, the oak log and the millstone. |
+| 45 | Fourth stations | Shared | The twin bags, the twin logs and the old anvil. |
 | 60 | Fifth stations | Shared | The chain bag, the iron-shod ram and the cracked bell. |
 | 80 | Runed stations | Shared | The runed bag, the runed ram and the runed block. |
-| 99 | Athleticism mastery | Shared | Laps run 3% faster again. |
 
-Reward checkpoints in unlock order: 10 Light feet · 20 Deep lungs · 30 Third stations · 40 Lighter feet · 50 Deeper lungs · 60 Fifth stations · 70 Lightest feet · 80 Runed stations · 90 Deepest lungs · 99 Athleticism mastery.
+Reward checkpoints in unlock order: 15 Second stations · 30 Third stations · 45 Fourth stations · 60 Fifth stations · 80 Runed stations.
 
 ### Melee
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 10 | Footwork drills | Shared | Footwork drills, in the training yard: 15% faster, but 15% less XP. |
-| 20 | Heavy drills | Shared | Heavy drills, in the training yard: 15% more XP, but 15% slower. |
 | 20 | Climb the duelling circuit | Skill decision | Warm up at the yard, then duel for rank. The page shows your chance before you enter. |
+| 30 | Heavy Swing | Shared | +14% damage, −12% accuracy. |
 | 40 | Choose Feint or Power Strike | Skill decision | Rank 2 of the circuit teaches Feint. Both act on every 4th attack, so decide which earns the slot. |
+| 50 | Guard Breaker | Shared | +15% accuracy, −10% damage. |
 | 60 | Bounties | Shared | A bounty from someone you know: defeat a number of one creature. |
 | 70 | Cleave | Shared | A new ability. Every 5th attack: hits twice. |
 | 80 | Look for the champion’s wrap | Skill decision | Every win with a melee weapon is a 0.05% chance of a legendary find, yours by 2,500 wins. |
-| 99 | Melee mastery | Shared | You earn 3% more Melee XP. |
+| 90 | Bloodlust | Shared | A new ability and the Master’s Form art. |
 
-Reward checkpoints in unlock order: 10 Footwork drills · 20 Heavy drills · 30 Heavy Swing · 40 Bleeding Edge · 50 Guard Breaker · 60 Bounties · 70 Cleave · 80 Battle Rhythm · 90 Bloodlust · 99 Melee mastery.
+Reward checkpoints in unlock order: 30 Heavy Swing · 40 Bleeding Edge · 50 Guard Breaker · 60 Bounties · 70 Cleave · 80 Battle Rhythm · 90 Bloodlust.
 
 ### Ranged
 
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 10 | Quick nocks | Shared | Quick nocks, at the archery range: 15% faster, but 15% less XP. |
-| 20 | Long draws | Shared | Long draws, at the archery range: 15% more XP, but 15% slower. |
 | 20 | Shoot for rank | Skill decision | Warm up at the range, then loose twelve arrows at the mark. Seven in the gold takes the rank. |
-| 30 | Keep Distance | Shared | A new ability. Ordinary blows: damage taken −30%. |
+| 30 | Keep Distance | Shared | A new ability. Ordinary blows: damage taken −30% (bosses −15%). |
 | 40 | Open with Steady Aim | Skill decision | Rank 2 of the match teaches it: your first shot of a fight cannot miss and hits twice as hard. |
+| 50 | Magic bows | Shared | Magic shortbows and runite arrows. |
 | 60 | Bounties | Shared | A bounty from someone you know: defeat a number of one creature. |
+| 70 | Volley | Shared | A new ability. Every 4th shot: hits twice. |
 | 80 | Look for the arrow that came back | Skill decision | Every win with a bow, crossbow or knives is a 0.05% chance of a legendary find, yours by 2,500 wins. |
-| 99 | Ranged mastery | Shared | You earn 3% more Ranged XP. |
+| 90 | Deadeye | Shared | A new ability and the Starshot art. |
 
-Reward checkpoints in unlock order: 10 Quick nocks · 20 Long draws · 30 Keep Distance · 40 Yew bows · 50 Magic bows · 60 Bounties · 70 Volley · 80 Heavy Draw · 90 Deadeye · 99 Ranged mastery.
+Reward checkpoints in unlock order: 30 Keep Distance · 40 Yew bows · 50 Magic bows · 60 Bounties · 70 Volley · 80 Heavy Draw · 90 Deadeye.
 
 ### Magic
 
@@ -481,11 +460,12 @@ Reward checkpoints in unlock order: 10 Quick nocks · 20 Long draws · 30 Keep D
 |---|---|---|---|
 | 1 | Ready a spell beside any weapon | Skill decision | Pick one spell you know on the Combat page. It casts by itself for runes, whatever you hold. |
 | 10 | Quartz runes | Shared | Oak staves and the quartz rune batch. |
-| 20 | Careful transmuting | Shared | Careful transmuting, in Alchemy: 15% more XP, but 15% slower. |
 | 20 | Sit the examination | Skill decision | Warm up with alchemy or in fights, then work twelve castings in front of the examiners. |
+| 30 | Maple staves | Shared | Maple staves and mystic robes. |
 | 40 | High Alchemy | Shared | Better coins from Alchemy. |
 | 60 | Bounties | Shared | A bounty from someone you know: defeat a number of one creature. |
+| 70 | Overcharge | Shared | A new ability. Every 5th attack: 2× damage. |
 | 80 | Look for the spark that wouldn’t go out | Skill decision | Every win with a staff or wand is a 0.05% chance of a legendary find, yours by 2,500 wins. |
-| 99 | Magic mastery | Shared | You earn 3% more Magic XP. |
+| 90 | Spell Echo | Shared | A new ability. 20% chance: extra hit for half damage. |
 
-Reward checkpoints in unlock order: 10 Quartz runes · 20 Careful transmuting · 30 Maple staves · 40 High Alchemy · 50 Quick transmuting · 60 Bounties · 70 Overcharge · 80 Kindled Runes · 90 Spell Echo · 99 Magic mastery.
+Reward checkpoints in unlock order: 10 Quartz runes · 30 Maple staves · 40 High Alchemy · 60 Bounties · 70 Overcharge · 80 Kindled Runes · 90 Spell Echo.

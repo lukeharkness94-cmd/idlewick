@@ -38,7 +38,7 @@ const carryOver = st => { const out = { t: {}, w: {} }, mast = st.mast || {}, ow
     if (r.way || r.goods || r.ruin || r.look) out.t[t] = r; }
   for (const w of C.long) { const n = whole((from.w || {})[w.id], w.need); if (n) out.w[w.id] = n; }
   st.chart = out; delete st.ruins;
-  const z = st.depth; if (z && typeof z === 'object') { if (z.own && typeof z.own === 'object') delete z.own.exploration; if (z.method && z.method.exploration === 'carto') delete z.method.exploration; }
+  const z = st.depth; if (z && typeof z === 'object') { delete z.own; if (z.method && z.method.exploration === 'carto') delete z.method.exploration; }
 });
 const Z = () => { const s = S(); if (!s.chart || !s.chart.t || !s.chart.w) s.chart = { t: {}, w: {} }; return s.chart; };
 const at = town => Z().t[town] || (Z().t[town] = row());

@@ -18,7 +18,7 @@
      old saves  a save from before the rule (no S.depth.used) is seeded so nothing open closes: every system below the
                 highest one reached counts as used, and the highest too when the save shows it was (pots out, a
                 hybrid seed found ...). Fresh-start rule: never take away something earned.
-   Perks, flourishes, level-up lines and the pace of the first thirty levels are unchanged: only systems are staged. */
+   Level-up lines and the pace of the first thirty levels are unchanged: only systems are staged. */
 (() => {
 const DQ = window.DQ, D = DQ.data, S = () => DQ.S;
 const UI = DQ.ui || (DQ.ui = {});

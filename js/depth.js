@@ -1,19 +1,18 @@
-/* Idlewick: skill depth, stage 1 (owner, 29 Nov 2026; docs/skill-depth.md). Every skill gets its own depth: a new way
-   to play at 10, 20 ... 90 and 99 (D.DEPTH[skill], ten steps, internal data; the player only sees each mechanic once
-   it opens, announced like any unlock through D.UNL), each backed by
-   one of the shared layers built here, or by something already in the game ('have', checked against D.UNL).
-     method     ways of working (D.DEPTH_METHODS): each trades speed, double chance, XP and rare finds; chosen per skill
-                in S.depth.method and applied only through DQ.extraSpeed, DQ.dblChance and DQ.extraXp
-     cond       each spot favours one weather or hour (the town's own, js/town_life.js): +15% double and rare finds x3
-     event      a short spell at a spot (a shoal, a gem pocket): double yield for a few actions and one gift; it runs
-                on its own, while away too; being on the page when it starts adds one extra rare roll
-     quality    yields roll fine (8%, +1) or prize (1.5%, +2 and a little XP); making skills roll masterwork (1%, +1)
-     record     personal bests per spot (S.depth.best)
-     commission one order at a time from a townsperson you have met: deliver what the skill makes, or, for fighting
-                styles, a bounty counted from your kills; paid atomically
-     legend     one legendary find per skill: the right method plus the spot's own weather or hour, 1 in 2,000 and certain by 2,500 tries (4 Dec 2026; it was 1 in 5,000 with no count)
+/* Idlewick: skill depth (owner, 29 Nov 2026; cut back 25 Dec 2026, docs/layer-audit-2026-12-24.md, docs/skill-depth.md).
+   D.DEPTH_REWARDS[skill] lists what a skill opens as it grows (internal data; the player sees each thing once it opens,
+   announced like any unlock through D.UNL), each backed by one of the shared layers here, by a system of the skill's own,
+   or by something already in the game ('have', checked against D.UNL).
+     method     two ways of working a skill beside Standard (D.DEPTH_METHODS): one brings home more, the other finds more
+                rare things; both earn a tenth less XP, so Standard is always the quickest to level. Chosen in S.depth.method
+     prize      the one lucky extra (D.DEPTH_PRIZE, D.DEPTH_MASTER): about one go in twenty when you gather, one in sixty
+                at a bench, gives three more of the same. It took the place of the flourish, fine and prize grades, the
+                spot events and the graded stock
+     legend     one legendary find per skill: the way that finds things, at the spot's own weather or hour (all that the
+                weather and the hour decide), 1 in 2,000 and certain by 2,500 tries
+     commission bounties for the fighting styles, counted from your kills and paid atomically; for the rest, big orders on
+                the Notice board (js/orders.js)
      byproduct  spots from about level 50 sometimes give resin, sap, fish oil, ore dust or sinew, each with a recipe
-     own        the 99 capstone: your own spot, rare finds x2 and +10% double there
+     finds99    at 99 rare things and the legend turn up twice as often, wherever you work
    Every gathering spot, hunting animal, crop, voyage and survey also hides its own rare thing (about 1 in 2,000), a
    curio with its own art that the museum's Lucky finds wing takes (D.DEPTH_RARE; the every-item-has-a-use rule).
    Rules: nothing here runs in a forecast (DQ.forecasting); time away (DQ.sim) rolls like live play; game rolls use
@@ -29,16 +28,23 @@ const GT = () => (S() && S().gameTime) || 0;
 const MIN = 60000;
 
 /* ---------- the saved state: S.depth ---------- */
-const blank = () => ({ v: 1, method: {}, best: {}, event: null, comm: {}, own: {}, found: {}, donated: {}, orders: {}, soil: {}, alert: {} });
+const blank = () => ({ v: 1, method: {}, best: {}, comm: {}, found: {}, donated: {}, orders: {}, soil: {}, alert: {} });
 const Z = () => { const st = S(); if (!st) return blank(); if (!st.depth || typeof st.depth !== 'object') st.depth = blank();
-  const z = st.depth; for (const [k, v] of Object.entries(blank())) if (k !== 'event' && (!z[k] || typeof z[k] !== 'object')) z[k] = v; if (z.event && typeof z.event !== 'object') z.event = null; return z; };
+  const z = st.depth; for (const [k, v] of Object.entries(blank())) if (!z[k] || typeof z[k] !== 'object') z[k] = v; return z; };
 DQ.depthState = Z;
+/* a way of working that has gone gives way to the one that does its job now (25 Dec 2026: two a skill) */
+const METHOD_NOW = { blasting: 'shoring', gloves: 'distraction', old: 'blind', quench: 'batch', sets: 'quick', decoct: 'distil', trawl: 'cargo' };
 (DQ.saveChecks = DQ.saveChecks || []).push(result => {
+  delete result.flourish;
   const z = result.depth; if (z === undefined) return; if (!z || typeof z !== 'object') { delete result.depth; return; }
-  for (const k of ['method', 'best', 'comm', 'own', 'found', 'donated', 'orders', 'soil', 'alert']) if (!z[k] || typeof z[k] !== 'object' || Array.isArray(z[k])) z[k] = {};
-  if (z.season !== undefined && typeof z.season !== 'string') delete z.season; if (z.rubble && typeof z.rubble !== 'object') z.rubble = null;
-  if (z.event && (typeof z.event !== 'object' || !Number.isFinite(z.event.left))) z.event = null;
-  if (!Number.isFinite(z.evCount) || z.evCount < 0) z.evCount = 0; else z.evCount = Math.min(D.DEPTH_EVENT_SURE || 800, Math.floor(z.evCount));
+  for (const k of ['method', 'best', 'comm', 'found', 'donated', 'orders', 'soil', 'alert']) if (!z[k] || typeof z[k] !== 'object' || Array.isArray(z[k])) z[k] = {};
+  if (z.season !== undefined && typeof z.season !== 'string') delete z.season;
+  for (const [sk, id] of Object.entries(z.method)) { const now = METHOD_NOW[id] || id; if (now === 'standard' || (D.DEPTH_METHODS[sk] || []).some(m => m.id === now)) z.method[sk] = now; else delete z.method[sk]; }
+  /* the counts of fine and prize pieces, spot events, own spots and rubble are gone (25 Dec 2026): what was made of them is
+     still in the pack; the heaviest catch and the studies finished are kept */
+  for (const k of ['event', 'evCount', 'rubble', 'grade']) delete z[k];
+  if (!(z.own && typeof z.own === 'object' && result.chart === undefined && typeof z.own.exploration === 'string')) delete z.own; /* a save from before the map: js/charts.js reads its own region, then drops it */
+  for (const [k, b] of Object.entries(z.best)) { const kg = b && +b.kg > 0 ? +b.kg : 0, done = b && +b.done > 0 ? Math.floor(+b.done) : 0; if (!kg && !done) delete z.best[k]; else { z.best[k] = {}; if (kg) z.best[k].kg = kg; if (done) z.best[k].done = done; } }
   for (const [sk, c] of Object.entries(z.comm)) if (!c || typeof c !== 'object' || !Number.isFinite(c.n) || c.n < 1 || !(CFG[sk] && CFG[sk].comm)) delete z.comm[sk];
   /* Defence and Health lost their depth (13 Dec 2026): their old bounties and counts are dropped quietly */
   for (const sk of Object.keys(z.orders)) if (!(CFG[sk] && CFG[sk].comm)) delete z.orders[sk];
@@ -103,206 +109,156 @@ addRecipe({ id: 'brew_sap_draught', skill: 'herbalism', tab: 'Field supplies', n
 addRecipe({ id: 'smelt_dust_iron', skill: 'smithing', tab: 'Bars', name: 'Sintered iron bar', lvl: 52, xp: 14, t: 2600, in: { ore_dust: 5 }, out: { bar_iron: 1 }, ev: 'smelt', depthBy: true });
 addRecipe({ id: 'craft_sinew_string', skill: 'crafting', tab: 'Leather', name: 'Sinew string', lvl: 57, xp: 10, t: 1800, in: { sinew: 1 }, out: { string: 4 }, ev: 'craft', depthBy: true });
 
-/* ---------- methods: [id, name, level, speed, double, xp, rare, note]; speed and double add, xp and rare multiply ---------- */
-const M = (id, name, l, speed, dbl, xp, rare, note, scope) => ({ id, name, lvl: l, speed, dbl, xp, rare, note, scope: scope || null });
-const STD = M('standard', 'Standard', 1, 0, 0, 1, 1, 'The usual way.');
+/* ---------- the ways of working (owner, 25 Dec 2026: two a skill beside Standard) ----------
+   `goods`: exactly that share more of whatever the work gives, after every other extra (20% gathering, 10% at a bench);
+   `finds`: rare things twice as often (at a bench, the perfect piece), and the skill's legend only turns up this way.
+   Both earn a tenth less XP. [id, name, level, kind, note] */
+const BENCH = new Set(['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting']);
+D.DEPTH_WAY = { goods: .20, bench: .10, finds: 2, xp: .9 };
+const M = (id, name, l, kind, note) => ({ id, name, lvl: l, kind, goods: 0, xp: D.DEPTH_WAY.xp, rare: kind === 'finds' ? D.DEPTH_WAY.finds : 1, note });
+const STD = { id: 'standard', name: 'Standard', lvl: 1, kind: null, goods: 0, xp: 1, rare: 1, note: 'The usual way.' };
 D.DEPTH_METHODS = {
-  fishing: [M('nets', 'Nets', 30, .10, .05, .8, .5, 'Lots of small fish at once.'), M('harpoon', 'Harpoon', 80, -.20, 0, 1.25, 2, 'One big throw at a time.')],
-  woodcutting: [Object.assign(M('coppice', 'Coppicing', 30, .15, 0, .85, .5, 'Straight young poles, cut from the same stump every time.'), { also: 'Chance of a coppice pole 50%' }), M('oldgrowth', 'Old-growth felling', 80, -.20, 0, 1.2, 2, 'Old trees take all day, and you find more in them.')],
-  mining: [M('prospect', 'Prospecting', 30, -.15, 0, 1.05, 2, 'Tap the rock and listen before you swing.'), Object.assign(M('shoring', 'Shoring', 50, .20, 0, 1, 1, 'Quick work under timber props. Now and then the shoring gives way and you spend a while clearing rubble.'), { risk: .05 }), M('blasting', 'Blasting', 60, -.05, .12, .8, .5, 'Big yields. Most of the interesting bits go up in smoke.')],
-  thieving: [M('gloves', 'Soft gloves', 30, -.10, .06, 1, 1.3, 'Slow and quiet. Pockets give up a little more.'), M('distraction', 'Distraction', 60, .15, 0, .85, .7, 'Drop an apple and lift while they bend down.'), M('disguise', 'Disguises', 80, -.15, 0, 1.2, 1.8, 'It takes a while to dress up as a baker.')],
-  farming: [M('rotation', 'Crop rotation', 30, 0, .06, .9, 1, 'Rested soil gives more. The rotation chart costs you some learning.'), M('cloches', 'Glass cloches', 80, .15, 0, .85, .6, 'Quicker and tidier under glass.')],
-  hunting: [M('fresh', 'Fresh trail', 10, .12, 0, .9, .7, 'Follow the tracks while they’re fresh.'), M('old', 'Old trail', 10, -.12, .08, 1, 1.3, 'Slower, but it leads you to where the animal sleeps.'), M('blind', 'From a blind', 30, -.20, 0, 1.2, 2, 'Sit still until something walks past.')],
-  cooking: [M('simmer', 'Slow simmer', 30, -.15, 0, 1.15, 2, 'Cook it on a low heat for a long time.'), M('preserve', 'Preserving batch', 40, -.10, .08, .9, 1, 'Salt and smoke a bigger batch.')],
-  smithing: [M('temper', 'Careful temper', 20, -.15, 0, 1.1, 2.5, 'Heat it, quench it and heat it again.'), M('batch', 'Batch work', 40, .12, .03, .85, .5, 'Several pieces in the fire at once.'), M('quench', 'Oil quench', 80, 0, .06, .85, 1.2, 'Oil cools slower than water and the piece is less likely to crack.')],
-  crafting: [M('careful', 'Careful stitching', 10, -.12, 0, 1.1, 2, 'Small stitches and straight seams.'), M('quick', 'Quick work', 30, .15, 0, .85, .5, 'Big stitches. It’ll hold.'), M('sets', 'Working in sets', 50, -.08, .07, .9, 1, 'Cut two at once from one pattern.')],
-  carpentry: [M('seasoned', 'Seasoned wood', 10, -.15, 0, 1.1, 2, 'Leave the wood until it stops moving.'), M('rough', 'Rough sawing', 40, .15, 0, .85, .5, 'Straight off the saw.')],
-  herbalism: [M('cold', 'Cold steep', 10, -.15, 0, 1.1, 2, 'Overnight in cold water.'), M('decoct', 'Decoction', 30, -.10, .07, .95, 1, 'Boil the roots down until there’s less water and more medicine.'), M('distil', 'Distilling', 50, .15, 0, .85, .6, 'Quick through the still.')],
-  enchanting: [M('slow_ink', 'Slow inking', 20, -.15, 0, 1.1, 2, 'One line at a time, left to dry.'), M('runeburn', 'Rune burning', 50, .15, 0, .85, .5, 'Burn the marks in quickly.')],
-  sailing: [M('cargo', 'Cargo runs', 20, -.15, .10, .9, 1, 'A full hold sails slower.'), M('trawl', 'Deep-sea trawl', 70, 0, .08, .85, .8, 'Tow a net behind you the whole way.'), M('stars', 'Sail by the stars', 80, -.15, 0, 1.1, 2.5, 'The long way round, at night.')],
-  exploration: [M('digs', 'Digs', 30, -.15, .05, 1, 2, 'Bring a spade and dig where it looks odd.'), M('paths', 'Hidden paths', 50, .15, 0, .85, .6, 'Take the short cuts. You see less on the way.')],
-  beastmastery: [M('gentle', 'Gentle training', 10, -.15, 0, 1.15, 1, 'Talk quietly and go slowly.'), M('coax', 'Patient coaxing', 70, -.10, .10, 1, 1, 'Wait for it to come to you. Now and then a capture try counts twice.')],
-  melee: [M('footwork', 'Footwork drills', 10, .15, 0, .85, 1, 'Light and quick on the yard.', 'drill'), M('heavy', 'Heavy drills', 20, -.15, 0, 1.15, 1, 'A weighted practice blade.', 'drill')],
-  ranged: [M('quick_nock', 'Quick nocks', 10, .15, 0, .85, 1, 'Loose as fast as you can draw.', 'drill'), M('long_draw', 'Long draws', 20, -.15, 0, 1.15, 1, 'Hold at full draw and breathe out.', 'drill')],
-  magic: [M('careful_alch', 'Careful transmuting', 20, -.15, 0, 1.15, 1, 'Say every word of the formula.', 'alch'), M('quick_alch', 'Quick transmuting', 50, .15, 0, .85, 1, 'Say it as fast as you can.', 'alch')],
+  fishing: [M('nets', 'Nets', 30, 'goods', 'Lots of small fish at once.'), M('harpoon', 'Harpoon', 80, 'finds', 'One big throw at a time.')],
+  woodcutting: [Object.assign(M('coppice', 'Coppicing', 30, 'goods', 'Straight young poles, cut from the same stump every time.'), { also: 'Coppice pole every other swing' }), M('oldgrowth', 'Old-growth felling', 80, 'finds', 'The big old ones. You find more in them.')],
+  mining: [M('prospect', 'Prospecting', 30, 'finds', 'Tap the rock and listen before you swing.'), M('shoring', 'Shoring', 50, 'goods', 'Props up first, then you can take the whole seam.')],
+  thieving: [M('distraction', 'Distraction', 60, 'goods', 'Drop an apple and lift while they bend down.'), M('disguise', 'Disguises', 80, 'finds', 'Nobody minds a baker leaning over them.')],
+  farming: [M('rotation', 'Crop rotation', 30, 'finds', 'Something different in every bed, every time. You dig up more that way.'), M('cloches', 'Glass cloches', 80, 'goods', 'Warmer and tidier under glass.')],
+  hunting: [M('fresh', 'Fresh trail', 10, 'goods', 'Follow the tracks while they’re fresh.'), M('blind', 'From a blind', 30, 'finds', 'Sit still until something walks past.')],
+  cooking: [M('simmer', 'Slow simmer', 30, 'finds', 'A low heat, and the lid on.'), M('preserve', 'Preserving batch', 40, 'goods', 'Salt and smoke a bigger batch.')],
+  smithing: [M('temper', 'Careful temper', 20, 'finds', 'Heat it, quench it and heat it again.'), M('batch', 'Batch work', 40, 'goods', 'Several pieces in the fire at once.')],
+  crafting: [M('careful', 'Careful stitching', 10, 'finds', 'Small stitches and straight seams.'), M('quick', 'Quick work', 30, 'goods', 'Big stitches. It’ll hold.')],
+  carpentry: [M('seasoned', 'Seasoned wood', 10, 'finds', 'Only wood that’s stopped moving.'), M('rough', 'Rough sawing', 40, 'goods', 'Straight off the saw.')],
+  herbalism: [M('cold', 'Cold steep', 10, 'finds', 'Overnight in cold water.'), M('distil', 'Distilling', 50, 'goods', 'Through the still, and catch every drop.')],
+  enchanting: [M('slow_ink', 'Slow inking', 20, 'finds', 'One line at a time, left to dry.'), M('runeburn', 'Rune burning', 50, 'goods', 'Burn the marks in, a few at a time.')],
+  sailing: [M('cargo', 'Cargo runs', 20, 'goods', 'Fill the hold and sit on the lid.'), M('stars', 'Sail by the stars', 80, 'finds', 'Sail at night and stop at anything odd.')],
+  exploration: [M('digs', 'Digs', 30, 'finds', 'Bring a spade and dig where it looks odd.'), M('paths', 'Hidden paths', 50, 'goods', 'Take the short cuts, and carry more back.')],
 };
+for (const [sk, list] of Object.entries(D.DEPTH_METHODS)) for (const m of list) if (m.kind === 'goods') m.goods = BENCH.has(sk) ? D.DEPTH_WAY.bench : D.DEPTH_WAY.goods;
 D.DEPTH_STANDARD = STD;
-/* XP-only skills: a "double" repeats the XP (there is no yield to double) */
-const XP_FAMILY = new Set(['research', 'beastmastery']);
 /* native: the engine already rolls DQ.dblChance for these activity kinds */
 const NATIVE = new Set(['fish', 'wood', 'mine', 'recipe']);
 
-/* ---------- conditions: the town's weather and the hour ---------- */
+/* ---------- the town's weather and the hour ---------- */
 const WEATHER = ['rain', 'mist', 'snow', 'cloud', 'clear'], PHASES = ['dawn', 'day', 'dusk', 'night'];
 D.DEPTH_COND_WORD = { rain: 'in rain', mist: 'in mist', snow: 'in snow', cloud: 'under cloud', clear: 'in clear weather', dawn: 'at dawn', day: 'by day', dusk: 'at dusk', night: 'at night' };
+/* the weather or the hour a spot's legend waits for; it decides nothing else (docs/layer-audit-2026-12-24.md) */
 const NOW_WORD = { rain: 'raining', mist: 'misty', snow: 'snowing', cloud: 'cloudy', clear: 'clear', dawn: 'dawn', day: 'day', dusk: 'dusk', night: 'night' };
 
 /* ---------- the per-skill layer settings ---------- */
 const CFG = {
-  fishing: { verb: 'Fish bite best', conds: ['rain', 'mist', 'dawn', 'dusk', 'night', 'cloud'], events: ['A shoal', 'A feeding frenzy'], by: ['fish_oil'], legend: { id: 'legend_fishing', name: 'Scale of Old Whiskers', method: 'harpoon', text: 'A gold scale as big as your palm, from a carp three generations of one family have tried to catch.' }, comm: 'deliver', givers: ['ilsa', 'mabel', 'piers'] },
-  woodcutting: { verb: 'Wood cuts cleanest', conds: ['clear', 'day', 'dawn', 'rain', 'cloud'], events: ['A bird’s nest', 'A wild hive'], by: ['resin', 'sap'], legend: { id: 'legend_woodcutting', name: 'Living heartwood', method: 'oldgrowth', text: 'The middle of a very old tree. It’s warm and smells of cut grass.' }, comm: 'deliver', givers: ['sorrel', 'wren', 'bramble'] },
-  mining: { verb: 'Seams show best', conds: ['dawn', 'day', 'dusk', 'night'], events: ['A gem pocket', 'A rich seam'], by: ['ore_dust'], legend: { id: 'legend_mining', name: 'Fallen-star iron', method: 'prospect', text: 'Heavier than it looks, and still warm from the fall.' }, comm: 'deliver', givers: ['brannoc', 'dagna', 'dunmore'] },
-  thieving: { verb: 'Pockets are easiest', conds: ['night', 'dusk', 'rain', 'mist', 'day'], events: ['A busy market', 'A festival crowd'], legend: { id: 'legend_thieving', name: 'The guildmaster’s signet', method: 'disguise', text: 'The guildmaster’s signet ring. They still think it’s down the back of the dresser.' }, comm: 'count', givers: ['whisper', 'silt'] },
-  farming: { verb: 'Crops do best', conds: ['rain', 'clear', 'dawn', 'day', 'cloud'], events: ['A bumper row'], legend: { id: 'legend_farming', name: 'Tin of heirloom seeds', method: 'rotation', text: 'Thirty kinds of seed in a tobacco tin. The labels are in somebody’s grandmother’s handwriting.' }, comm: 'deliver', givers: ['bramble', 'wren', 'mabel'] },
-  hunting: { verb: 'Game moves most', conds: ['dawn', 'dusk', 'night', 'mist', 'snow'], events: ['A herd passing'], by: ['sinew'], legend: { id: 'legend_hunting', name: 'Antler of the white stag', method: 'blind', text: 'A shed antler, white all the way through. There’s moss on one side of it.' }, comm: 'deliver', givers: ['wynn'] },
-  cooking: { verb: 'Dishes turn out best', conds: ['dawn', 'day', 'dusk', 'rain'], events: ['A rush of orders'], legend: { id: 'legend_cooking', name: 'A letter with the perfect recipe', method: 'simmer', text: 'A letter with gravy on it. “More butter” is underlined three times.' }, comm: 'deliver', givers: ['mabel', 'piers', 'brunn'] },
-  smithing: { verb: 'Steel tempers truest', conds: ['night', 'dusk', 'dawn'], events: ['A roaring forge'], legend: { id: 'legend_smithing', name: 'Edda’s maker’s mark', method: 'temper', text: 'The punch Smith Edda used to sign her best work. It says E.D.' }, comm: 'deliver', givers: ['tolla', 'grotta', 'kael', 'brannoc'] },
-  crafting: { verb: 'Work goes best', conds: ['day', 'clear', 'cloud', 'dawn'], events: ['A run of ideas'], legend: { id: 'legend_crafting', name: 'Mended relic brooch', method: 'careful', text: 'It was in three pieces. You can feel the joins with a fingernail but you can’t see them.' }, comm: 'deliver', givers: ['hettie', 'sorrel'] },
-  carpentry: { verb: 'Timber works best', conds: ['clear', 'day', 'cloud', 'dusk'], events: ['A seasoned stack'], legend: { id: 'legend_carpentry', name: 'Little figurehead', method: 'seasoned', text: 'Carved from an offcut. It looks like Harbourmaster Ilsa, hat and all.' }, comm: 'deliver', givers: ['sorrel', 'ilsa'] },
-  herbalism: { verb: 'Herbs steep best', conds: ['dawn', 'mist', 'rain', 'night'], events: ['A dew-heavy morning'], legend: { id: 'legend_herbalism', name: 'Phial of panacea', method: 'cold', text: 'One drop cures nearly everything. There are about nine drops.' }, comm: 'deliver', givers: ['alder', 'bramble'] },
-  enchanting: { verb: 'Runes take best', conds: ['night', 'mist', 'dusk', 'snow'], events: ['A humming rune'], legend: { id: 'legend_enchanting', name: 'First enchanter’s sigil', method: 'slow_ink', text: 'A brass seal from before there was a guild, with half a shopping list scratched on the back.' }, comm: 'deliver', givers: ['merrow', 'aldous', 'seren'] },
-  research: { events: ['A visiting scholar'], comm: 'count', givers: ['merrow', 'seren', 'aldous'] },
-  sailing: { verb: 'The sea is kindest', conds: ['clear', 'cloud', 'mist', 'dawn', 'day'], events: ['Whales alongside', 'A following wind'], legend: { id: 'legend_sailing', name: 'Ghost ship’s bell', method: 'stars', text: 'It rings by itself at midnight. Ilsa won’t have it in the harbour.' }, comm: 'deliver', givers: ['ilsa', 'silt'] },
-  /* the weather and hour only matter to the legend here (docs/layer-audit-2026-12-24.md): `condLegend` */
-  exploration: { condLegend: true, conds: ['clear', 'mist', 'dawn', 'dusk', 'cloud', 'snow'], legend: { id: 'legend_exploration', name: 'Map of the first road', method: 'digs', text: 'The first map of the road, with all the towns on it. Every one is spelled wrong.' }, comm: 'deliver', givers: ['merrow', 'herald', 'wren'] },
-  beastmastery: { verb: 'Beasts come out', conds: ['night', 'dusk', 'dawn', 'mist', 'rain'], events: ['A wild gathering'], comm: 'count', givers: ['bramble', 'wynn'] },
+  fishing: { conds: ['rain', 'mist', 'dawn', 'dusk', 'night', 'cloud'], by: ['fish_oil'], legend: { id: 'legend_fishing', name: 'Scale of Old Whiskers', method: 'harpoon', text: 'A gold scale as big as your palm, from a carp three generations of one family have tried to catch.' }, comm: 'deliver', givers: ['ilsa', 'mabel', 'piers'] },
+  woodcutting: { conds: ['clear', 'day', 'dawn', 'rain', 'cloud'], by: ['resin', 'sap'], legend: { id: 'legend_woodcutting', name: 'Living heartwood', method: 'oldgrowth', text: 'The middle of a very old tree. It’s warm and smells of cut grass.' }, comm: 'deliver', givers: ['sorrel', 'wren', 'bramble'] },
+  mining: { conds: ['dawn', 'day', 'dusk', 'night'], by: ['ore_dust'], legend: { id: 'legend_mining', name: 'Fallen-star iron', method: 'prospect', text: 'Heavier than it looks, and still warm from the fall.' }, comm: 'deliver', givers: ['brannoc', 'dagna', 'dunmore'] },
+  thieving: { conds: ['night', 'dusk', 'rain', 'mist', 'day'], legend: { id: 'legend_thieving', name: 'The guildmaster’s signet', method: 'disguise', text: 'The guildmaster’s signet ring. They still think it’s down the back of the dresser.' }, comm: 'count', givers: ['whisper', 'silt'] },
+  farming: { conds: ['rain', 'clear', 'dawn', 'day', 'cloud'], legend: { id: 'legend_farming', name: 'Tin of heirloom seeds', method: 'rotation', text: 'Thirty kinds of seed in a tobacco tin. The labels are in somebody’s grandmother’s handwriting.' }, comm: 'deliver', givers: ['bramble', 'wren', 'mabel'] },
+  hunting: { conds: ['dawn', 'dusk', 'night', 'mist', 'snow'], by: ['sinew'], legend: { id: 'legend_hunting', name: 'Antler of the white stag', method: 'blind', text: 'A shed antler, white all the way through. There’s moss on one side of it.' }, comm: 'deliver', givers: ['wynn'] },
+  cooking: { conds: ['dawn', 'day', 'dusk', 'rain'], legend: { id: 'legend_cooking', name: 'A letter with the perfect recipe', method: 'simmer', text: 'A letter with gravy on it. “More butter” is underlined three times.' }, comm: 'deliver', givers: ['mabel', 'piers', 'brunn'] },
+  smithing: { conds: ['night', 'dusk', 'dawn'], legend: { id: 'legend_smithing', name: 'Edda’s maker’s mark', method: 'temper', text: 'The punch Smith Edda used to sign her best work. It says E.D.' }, comm: 'deliver', givers: ['tolla', 'grotta', 'kael', 'brannoc'] },
+  crafting: { conds: ['day', 'clear', 'cloud', 'dawn'], legend: { id: 'legend_crafting', name: 'Mended relic brooch', method: 'careful', text: 'It was in three pieces. You can feel the joins with a fingernail but you can’t see them.' }, comm: 'deliver', givers: ['hettie', 'sorrel'] },
+  carpentry: { conds: ['clear', 'day', 'cloud', 'dusk'], legend: { id: 'legend_carpentry', name: 'Little figurehead', method: 'seasoned', text: 'Carved from an offcut. It looks like Harbourmaster Ilsa, hat and all.' }, comm: 'deliver', givers: ['sorrel', 'ilsa'] },
+  herbalism: { conds: ['dawn', 'mist', 'rain', 'night'], legend: { id: 'legend_herbalism', name: 'Phial of panacea', method: 'cold', text: 'One drop cures nearly everything. There are about nine drops.' }, comm: 'deliver', givers: ['alder', 'bramble'] },
+  enchanting: { conds: ['night', 'mist', 'dusk', 'snow'], legend: { id: 'legend_enchanting', name: 'First enchanter’s sigil', method: 'slow_ink', text: 'A brass seal from before there was a guild, with half a shopping list scratched on the back.' }, comm: 'deliver', givers: ['merrow', 'aldous', 'seren'] },
+  research: { comm: 'count', givers: ['merrow', 'seren', 'aldous'] },
+  sailing: { conds: ['clear', 'cloud', 'mist', 'dawn', 'day'], legend: { id: 'legend_sailing', name: 'Ghost ship’s bell', method: 'stars', text: 'It rings by itself at midnight. Ilsa won’t have it in the harbour.' }, comm: 'deliver', givers: ['ilsa', 'silt'] },
+  exploration: { conds: ['clear', 'mist', 'dawn', 'dusk', 'cloud', 'snow'], legend: { id: 'legend_exploration', name: 'Map of the first road', method: 'digs', text: 'The first map of the road, with all the towns on it. Every one is spelled wrong.' }, comm: 'deliver', givers: ['merrow', 'herald', 'wren'] },
+  beastmastery: { comm: 'count', givers: ['bramble', 'wynn'] },
   melee: { comm: 'kill', givers: ['orrin', 'hrod', 'ignis'] },
   ranged: { comm: 'kill', givers: ['wynn', 'hrod', 'vess'] },
   magic: { comm: 'kill', givers: ['merrow', 'aldous', 'seren'] },
 };
 D.DEPTH_CFG = CFG;
 
-/* ---------- skill depth: ten steps per skill, at 10, 20 ... 90 and 99 ----------
+/* ---------- what each skill opens as it grows ----------
+   Only real things to do, make, catch or choose (docs/layer-audit-2026-12-24.md): no step stands in for a gap.
    Defence and Health are attributes (AGENTS.md, 4 Dec 2026): no page, no rail row and no depth of their own. Second
    wind is automatic from Health 20 (D.SECOND_WIND); kill jobs for any weapon are the Wanted board's (js/wanted.js).
    kind 'have' names something the game already has at that level (arg.unl is checked against D.UNL[skill][lvl]). */
 const st = (l, name, kind, text, arg, sys) => ({ lvl: l, name, kind, text, arg: arg === undefined ? null : arg, sys: sys || null });
-/* stage 2 (js/depth_gather.js): a step may also open a skill's own system (sys: { id, line, card }) beside its layer */
+/* a step may also open a skill's own system (sys: { id, line, card }) beside its layer (js/depth_gather.js) */
 const SYS = (id, line, card) => ({ id, line, card: !!card });
-const RARE_TEXT = '0.05% chance at every spot';
+const LEGEND_SURE = 'can turn up a legendary find, certain within 2,500 tries.';
 D.DEPTH = {
   fishing: [
     st(10, 'More bait choices', 'signature', 'Cut bait, flies and fish-oil bait. Each fish likes one best: with it, double catch +10% and rare finds ×1.5.', { id: 'bait', line: 'each fish prefers one bait' }),
-    st(20, 'Weather and hour bites', 'cond', 'Each fish bites best in one weather or hour. Then: double catch +15%, rare finds ×3.'),
-    st(30, 'Nets and pots', 'method', 'Nets: 10% faster and double catch +5%, but 20% less XP and fewer rare finds. And three fish pots that fill while you’re away.', 'nets', SYS('pots', 'set fish pots that fill while you are away')),
-    st(40, 'Sizes and records', 'quality', 'Some catches come fine or prize, one or two extra, kept apart for better dishes. Your bests are kept per spot.'),
-    st(50, 'Shoals', 'event', 'Now and then a shoal turns up: double catch for a few casts and a small gift.'),
+    st(30, 'Nets', 'method', 'Nets: 20% more fish, but 10% less XP. And three fish pots that fill while you’re away.', 'nets', SYS('pots', 'set fish pots that fill while you are away')),
     st(60, 'Fish oil', 'byproduct', 'Spots from level 50: 5% a catch for fish oil, which Cooking presses into bait.'),
     st(70, 'Big orders', 'commission', 'Some of the notes that ask for fish now ask for three times as many, and pay for it.'),
-    st(80, 'Harpoon', 'method', 'Harpoon: 25% more XP and rare finds ×2, but 20% slower.', 'harpoon'),
-    st(90, 'Legendary fish', 'legend', 'With the harpoon, at a spot in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(99, 'Your named spot', 'own', 'Make one spot yours: there you find rare things twice as often and are 10% more likely to get a double catch.')],
+    st(80, 'Harpoon', 'method', 'Harpoon: rare finds twice as often, but 10% less XP.', 'harpoon'),
+    st(90, 'Legendary fish', 'legend', `Throwing the harpoon in a fish’s own weather or hour ${LEGEND_SURE}`),
+    st(99, 'You know the water', 'finds99', 'Rare finds and the legend turn up twice as often, wherever you fish.')],
   woodcutting: [
-    st(10, 'Log grades', 'quality', 'Some logs come fine or prize, one or two extra, kept apart for better pieces.'),
-    st(20, 'Nests and hives', 'event', 'A nest or a wild hive in the branches: double logs for a few swings and a small gift.'),
-    st(30, 'Coppicing', 'method', 'Coppicing: 15% faster and a pole with half your swings, but 15% less XP and fewer rare finds.', 'coppice'),
-    st(40, 'Records', 'record', 'Your fine and prize logs are kept per tree.'),
+    st(30, 'Coppicing', 'method', 'Coppicing: 20% more logs and a pole with every other swing, but 10% less XP.', 'coppice'),
     st(50, 'Tapping: resin and sap', 'byproduct', 'Trees from level 50: 5% a log for resin (Enchanting) or sap (Herbalism).'),
-    st(60, 'Weather and windfall', 'cond', 'Each tree cuts cleanest in one weather or hour. Then: double logs +15%, rare finds ×3.'),
     st(70, 'Big orders', 'commission', 'Some of the notes that ask for logs now ask for three times as many, and pay for it.'),
-    st(80, 'Old-growth felling', 'method', 'Old-growth felling: 20% more XP and rare finds ×2, but 20% slower. And an ancient tree to fell: hours of work, a big haul.', 'oldgrowth', SYS('ancient', 'an ancient tree to fell over many swings', true)),
-    st(90, 'Heartwood', 'legend', 'Felling old growth in a tree’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(99, 'Your own grove', 'own', 'Make one tree yours: there you find rare things twice as often and are 10% more likely to get double logs.')],
+    st(80, 'Old-growth felling', 'method', 'Old-growth felling: rare finds twice as often, but 10% less XP. And an ancient tree to fell: hours of work, a big haul.', 'oldgrowth', SYS('ancient', 'an ancient tree to fell over many swings', true)),
+    st(90, 'Heartwood', 'legend', `Felling old growth in a tree’s own weather or hour ${LEGEND_SURE}`),
+    st(99, 'You know the woods', 'finds99', 'Rare finds and the legend turn up twice as often, whatever you cut.')],
   mining: [
-    st(10, 'Ore purity', 'quality', 'Some ore comes fine or prize, one or two extra, kept apart for better bars and pieces.'),
-    st(20, 'Gem pockets', 'event', 'A gem pocket or a rich seam opens: double ore for a few swings and a small gift.'),
-    st(30, 'Prospecting', 'method', 'Prospecting: 5% more XP and rare finds ×2, but 15% slower.', 'prospect'),
-    st(40, 'Lamps and shifts', 'cond', 'Each rock shows its seams best at one hour. Then: double ore +15%, rare finds ×3.'),
-    st(50, 'Shoring', 'method', 'Shoring: 20% faster, but one swing in twenty the shoring gives way and the rubble costs three swings.', 'shoring'),
-    st(60, 'Blasting', 'method', 'Blasting: double ore +12%, but 5% slower, 20% less XP and fewer rare finds.', 'blasting'),
+    st(30, 'Prospecting', 'method', 'Prospecting: rare finds twice as often, but 10% less XP.', 'prospect'),
+    st(50, 'Shoring', 'method', 'Shoring: 20% more ore, but 10% less XP.', 'shoring'),
     st(70, 'Big orders', 'commission', 'Some of the notes that ask for ore now ask for three times as much, and pay for it.'),
     st(80, 'Ore dust', 'byproduct', 'Level 50 rocks sometimes give ore dust, which smelts into iron. And a deep shaft to dig: hours of work, a big haul.', null, SYS('shaft', 'a deep shaft to dig over many swings', true)),
-    st(90, 'Meteorites', 'legend', 'Prospecting at a rock’s own hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(99, 'Your own mine', 'own', 'Make one rock yours: there you find rare things twice as often and are 10% more likely to get double ore.')],
+    st(90, 'Meteorites', 'legend', `Prospecting at a rock’s own hour ${LEGEND_SURE}`),
+    st(99, 'You know the rock', 'finds99', 'Rare finds and the legend turn up twice as often, wherever you dig.')],
   thieving: [
     st(10, 'Read the mark', 'signature', 'Marks grow wary as you lift. Now you can see exactly how wary.', { id: 'alertness', line: 'see how wary each mark is' }),
-    st(20, 'Night shift and patrols', 'cond', 'Each mark is easiest in one weather or hour. Then: double coins +15%, rare finds ×3.'),
-    st(30, 'Tool choice', 'method', 'Soft gloves: double coins +6% and rare finds ×1.3, but 10% slower.', 'gloves'),
-    st(40, 'Busy markets', 'event', 'A crowd: double coins for a few lifts and a small gift. Get caught, though, and that town stays wary for a while.', null, SYS('notoriety', 'towns remember when you are caught')),
-    st(50, 'Clean lifts', 'quality', 'Some lifts come clean or perfect, the coins again or twice again. Your best are kept per mark.'),
-    st(60, 'Distractions', 'method', 'Distraction: 15% faster, but 15% less XP and fewer rare finds.', 'distraction'),
+    st(40, 'Notoriety', 'signature', 'Get caught, and that town stays wary for a while.', { id: 'notoriety', line: 'towns remember when you are caught' }),
+    st(60, 'Distractions', 'method', 'Distraction: 20% more coins, but 10% less XP.', 'distraction'),
     st(70, 'Big orders', 'commission', 'Some of the notes that ask for picked pockets now ask for three times as many, and pay for it.'),
-    st(80, 'Disguises', 'method', 'Disguises: 20% more XP and rare finds ×1.8, but 15% slower.', 'disguise'),
-    st(90, 'Grand heist', 'legend', 'In disguise, at a mark’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(99, 'Your hideout', 'own', 'Make one mark yours: there you find rare things twice as often and are 10% more likely to get the coins twice.')],
+    st(80, 'Disguises', 'method', 'Disguises: rare finds twice as often, but 10% less XP.', 'disguise'),
+    st(90, 'Grand heist', 'legend', `Stealing in disguise, at a mark’s own weather or hour, ${LEGEND_SURE}`),
+    st(99, 'You know every pocket', 'finds99', 'Rare finds and the legend turn up twice as often, whoever you steal from.')],
   farming: [
     st(10, 'Richer soil', 'signature', 'Compost a plot up to three times, not once. Richer soil, more crops at harvest.', { id: 'soil', line: 'compost a plot up to three times' }),
-    st(20, 'Rain and sun', 'cond', 'Each crop does best in one weather or hour. Then: double harvest +15%, rare finds ×3.'),
-    st(30, 'Crop rotation', 'method', 'Crop rotation: double harvest +6%, but 10% less XP.', 'rotation'),
-    st(40, 'Prize crops', 'quality', 'Some harvests come fine or prize, one or two extra, kept apart for better dishes and brews.'),
-    st(50, 'Bumper rows', 'event', 'A bumper row: double harvests for the next few and a small gift. And two crops side by side can cross into a new seed.', null, SYS('cross', 'neighbouring crops can cross')),
-    st(60, 'Show records', 'record', 'Your best harvests are kept per crop. And your animals raise young that inherit a trait.', null, SYS('lines', 'animals raise young with traits')),
+    st(30, 'Crop rotation', 'method', 'Crop rotation: rare finds twice as often, but 10% less XP.', 'rotation'),
+    st(50, 'Cross-breeding', 'signature', 'Two different crops side by side can cross into a new seed.', { id: 'cross', line: 'neighbouring crops can cross' }),
+    st(60, 'Livestock lines', 'signature', 'Your animals raise young that take after them.', { id: 'lines', line: 'animals raise young with traits' }),
     st(70, 'Big orders', 'commission', 'Some of the notes that ask for crops now ask for three times as many, and pay for it.'),
-    st(80, 'Glass cloches', 'method', 'Glass cloches: crops grow 15% faster, but 15% less XP and fewer rare finds.', 'cloches'),
-    st(90, 'Heirloom seeds', 'legend', 'With crop rotation, harvesting a crop in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(99, 'Prize show', 'own', 'Pick your show crop: it gives rare finds twice as often and you are 10% more likely to get a double harvest from it.')],
+    st(80, 'Glass cloches', 'method', 'Glass cloches: 20% more crops, but 10% less XP.', 'cloches'),
+    st(90, 'Heirloom seeds', 'legend', `With crop rotation, harvesting a crop in its own weather or hour ${LEGEND_SURE}`),
+    st(99, 'You know your soil', 'finds99', 'Rare finds and the legend turn up twice as often, whatever you harvest.')],
   hunting: [
-    st(10, 'Trail freshness', 'method', 'Fresh trail: 12% faster, but 10% less XP and fewer rare finds. Old trail: double drops +8% and rare finds ×1.3, but 12% slower.', ['fresh', 'old']),
-    st(20, 'Dawn and dusk game', 'cond', 'Each animal moves most in one weather or hour. Then: double drops +15%, rare finds ×3.'),
-    st(30, 'Blinds', 'method', 'From a blind: 20% more XP and rare finds ×2, but 20% slower.', 'blind'),
-    st(40, 'Trophy grades', 'quality', 'Some catches come fine or prize: one or two extra.'),
-    st(50, 'Herds', 'event', 'A herd passes: double drops for a few catches and a small gift.'),
+    st(10, 'Fresh trail', 'method', 'Fresh trail: 20% more drops, but 10% less XP.', 'fresh'),
+    st(30, 'Blinds', 'method', 'From a blind: rare finds twice as often, but 10% less XP.', 'blind'),
     st(60, 'Sinew', 'byproduct', 'Animals from level 50 sometimes give sinew, which Crafting twists into string.'),
     st(70, 'Big orders', 'commission', 'Some of the notes that ask for game now ask for three times as much, and pay for it.'),
-    st(80, 'Legendary animals', 'legend', 'From a blind, at an animal’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(90, 'Record board', 'record', 'Your fine and prize catches are kept per animal.'),
-    st(99, 'Master hunter', 'own', 'Pick one animal: when you hunt it you find rare things twice as often and are 10% more likely to get double drops.')],
+    st(80, 'Legendary animals', 'legend', `Hunting from a blind, in an animal’s own weather or hour, ${LEGEND_SURE}`),
+    st(99, 'You know the ground', 'finds99', 'Rare finds and the legend turn up twice as often, whatever you hunt.')],
   cooking: [
     st(10, 'Herb seasoning', 'signature', 'Herbs: the food heals a little more, but takes longer to cook.', { id: 'seasoning', line: 'herbs for more healing with slower cooking' }),
-    st(20, 'Masterwork dishes', 'quality', '1% of dishes are masterworks: one extra.'),
-    st(30, 'Travel meals', 'method', 'Slow simmer: 15% more XP and masterworks ×2, but 15% slower. And travel meals for a fight or the road.', 'simmer', SYS('travel_meals', 'meals for fighting or the trail')),
-    st(40, 'Preserves', 'method', 'Preserving batch: double dishes +8%, but 10% slower and 10% less XP.', 'preserve'),
-    st(50, 'Kitchen hours', 'cond', 'Each dish turns out best in one weather or hour. Then: double dishes +15%, masterworks ×3.'),
-    st(60, 'Feast days', 'event', 'A rush of orders: double dishes for a few batches and a small gift.'),
+    st(30, 'Slow simmer', 'method', 'Slow simmer: perfect plates twice as often, but 10% less XP. And travel meals for a fight or the road.', 'simmer', SYS('travel_meals', 'meals for fighting or the trail')),
+    st(40, 'Preserves', 'method', 'Preserving batch: 10% more food, but 10% less XP.', 'preserve'),
     st(70, 'Big orders', 'commission', 'Some of the notes that ask for dishes now ask for three times as many, and pay for it.'),
-    st(80, 'Perfect dishes', 'record', 'Your masterworks are kept per dish.'),
-    st(90, 'Letter recipes', 'legend', 'Slow simmering a dish in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(99, 'Your own dish', 'own', 'Pick your dish: when you cook it you make masterworks twice as often and are 10% more likely to get double dishes.')],
+    st(90, 'Letter recipes', 'legend', `Slow simmering a dish in its own weather or hour ${LEGEND_SURE}`)],
   smithing: [
-    st(10, 'Quality grades', 'quality', '1% of pieces are masterworks: one extra.'),
-    st(20, 'Tempering', 'method', 'Careful temper: 10% more XP and masterworks ×2.5, but 15% slower.', 'temper'),
-    st(30, 'Makers’ marks', 'record', 'Your masterworks are kept per piece.'),
-    st(40, 'Shared-heat alloying', 'method', 'Batch work: 12% faster and double pieces +3%, but 15% less XP and fewer masterworks. From level 41, three steel bars in one heat.', 'batch', SYS('shared_heat', 'shared-heat steel opens at 41')),
-    st(50, 'Forge hours', 'cond', 'Each piece tempers truest at one hour. Then: double pieces +15%, masterworks ×3.'),
+    st(20, 'Tempering', 'method', 'Careful temper: flawless pieces twice as often, but 10% less XP.', 'temper'),
+    st(40, 'Batch work', 'method', 'Batch work: 10% more pieces, but 10% less XP. From level 41, three steel bars in one heat.', 'batch', SYS('shared_heat', 'shared-heat steel opens at 41')),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for metalwork now ask for three times as much, and pay for it.'),
-    st(70, 'A roaring forge', 'event', 'The fire runs hot: double pieces for a few heats and a small gift.'),
-    st(80, 'Oil quench', 'method', 'Oil quench: double pieces +6% and masterworks ×1.2, but 15% less XP.', 'quench'),
-    st(90, 'A legendary piece', 'legend', 'Careful tempering at a piece’s own hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(99, 'Your legendary forge', 'own', 'Pick your piece: when you make it you make masterworks twice as often and are 10% more likely to make two at once.')],
+    st(90, 'A legendary piece', 'legend', `Careful tempering at a piece’s own hour ${LEGEND_SURE}`)],
   crafting: [
-    st(10, 'Careful stitching', 'method', 'Careful stitching: 10% more XP and masterworks ×2, but 12% slower.', 'careful'),
-    st(20, 'Quality', 'quality', '1% of pieces are masterworks: one extra.'),
-    st(30, 'Jewellery sets', 'method', 'Quick work: 15% faster, but 15% less XP and fewer masterworks. And jewellery sets: a ring and amulet of one gem give a bonus.', 'quick', SYS('jewellery_sets', 'match a ring and amulet')),
-    st(40, 'Good light', 'cond', 'Each piece goes best in one weather or hour. Then: double pieces +15%, masterworks ×3.'),
-    st(50, 'Working in sets', 'method', 'Working in sets: double pieces +7%, but 8% slower and 10% less XP.', 'sets'),
+    st(10, 'Careful stitching', 'method', 'Careful stitching: flawless pieces twice as often, but 10% less XP.', 'careful'),
+    st(30, 'Quick work', 'method', 'Quick work: 10% more pieces, but 10% less XP. And jewellery sets: a ring and amulet of one gem give a bonus.', 'quick', SYS('jewellery_sets', 'match a ring and amulet')),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for things you craft now ask for three times as many, and pay for it.'),
-    st(70, 'A run of ideas', 'event', 'Everything goes right for a while: double pieces for the next few and a small gift.'),
-    st(80, 'Masterwork records', 'record', 'Your masterworks are kept per piece.'),
-    st(90, 'Relic restoring', 'legend', 'Careful stitching in a piece’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(99, 'Your mark', 'own', 'Pick your piece: when you make it you make masterworks twice as often and are 10% more likely to make two at once.')],
+    st(90, 'Relic restoring', 'legend', `Careful stitching in a piece’s own weather or hour ${LEGEND_SURE}`)],
   carpentry: [
-    st(10, 'Seasoned wood', 'method', 'Seasoned wood: 10% more XP and masterworks ×2, but 15% slower.', 'seasoned'),
-    st(20, 'Tight joints', 'quality', '1% of jobs are masterworks: one extra. And the shallow-water refit: the skiff’s voyages 15% shorter.', null, SYS('shallow_refit', 'shorten sheltered voyages')),
-    st(30, 'Dry days', 'cond', 'Each job goes best in one weather or hour. Then: double pieces +15%, masterworks ×3.'),
-    st(40, 'Rough sawing', 'method', 'Rough sawing: 15% faster, but 15% less XP and fewer masterworks.', 'rough'),
-    st(50, 'Grade records', 'record', 'Your masterworks are kept per job.'),
+    st(10, 'Seasoned wood', 'method', 'Seasoned wood: flawless jobs twice as often, but 10% less XP.', 'seasoned'),
+    st(20, 'Shallow-water refit', 'signature', 'Refit the skiff once and its voyages are 15% shorter.', { id: 'shallow_refit', line: 'shorten sheltered voyages' }),
+    st(40, 'Rough sawing', 'method', 'Rough sawing: 10% more pieces, but 10% less XP.', 'rough'),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for planks now ask for three times as many, and pay for it.'),
     st(70, 'Joinery in Highstairs', 'have', 'Work for all six buildings in Highstairs, in magic planks.', { unl: 'Fit joinery in Highstairs' }),
-    st(80, 'A seasoned stack', 'event', 'A stack of perfect timber: double for a few jobs and a small gift.'),
-    st(90, 'A figurehead', 'legend', 'Working seasoned wood in a job’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(99, 'Flagship', 'own', 'Pick your job: when you make it you make masterworks twice as often and are 10% more likely to make two at once.')],
+    st(90, 'A figurehead', 'legend', `Working seasoned wood in a job’s own weather or hour ${LEGEND_SURE}`)],
   herbalism: [
-    st(10, 'Cold steep', 'method', 'Cold steep: 10% more XP and masterworks ×2, but 15% slower.', 'cold'),
-    st(20, 'Weather herbs', 'cond', 'Each blend steeps best in one weather or hour. Then: double brews +15%, masterworks ×3.'),
-    st(30, 'Decoctions', 'method', 'Decoction: double brews +7%, but 10% slower and 5% less XP. And Goodtrail: one brew for safer traps and better training.', 'decoct', SYS('dual_decoction', 'one brew for traps and training')),
-    st(40, 'Strength from quality', 'quality', '1% of brews are masterworks: one extra.'),
-    st(50, 'Distilling', 'method', 'Distilling: 15% faster, but 15% less XP and fewer masterworks.', 'distil'),
+    st(10, 'Cold steep', 'method', 'Cold steep: perfect brews twice as often, but 10% less XP.', 'cold'),
+    st(30, 'Goodtrail', 'signature', 'One brew for safer traps and better training.', { id: 'dual_decoction', line: 'one brew for traps and training' }),
+    st(50, 'Distilling', 'method', 'Distilling: 10% more brews, but 10% less XP.', 'distil'),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for brews now ask for three times as many, and pay for it.'),
-    st(70, 'Moon and storm herbs', 'event', 'A dew-heavy morning: double brews for a few batches and a small gift.'),
-    st(80, 'Elixir records', 'record', 'Your masterworks are kept per brew.'),
-    st(90, 'Panacea', 'legend', 'Cold steeping a blend in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(99, 'Your remedy', 'own', 'Pick your brew: when you make it you make masterworks twice as often and are 10% more likely to make two at once.')],
+    st(90, 'Panacea', 'legend', `Cold steeping a blend in its own weather or hour ${LEGEND_SURE}`)],
   enchanting: [
-    st(10, 'Working grades', 'quality', '1% of batches are masterworks: one extra.'),
-    st(20, 'Slow inking', 'method', 'Slow inking: 10% more XP and masterworks ×2, but 15% slower.', 'slow_ink'),
-    st(30, 'Quiet hours', 'cond', 'Each working takes best in one weather or hour. Then: double pieces +15%, masterworks ×3.'),
-    st(40, 'Records', 'record', 'Your masterworks are kept per working.'),
-    st(50, 'Rune burning', 'method', 'Rune burning: 15% faster, but 15% less XP and fewer masterworks.', 'runeburn'),
+    st(20, 'Slow inking', 'method', 'Slow inking: flawless workings twice as often, but 10% less XP.', 'slow_ink'),
+    st(50, 'Rune burning', 'method', 'Rune burning: 10% more pieces, but 10% less XP.', 'runeburn'),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for shards or gems now ask for three times as many, and pay for it.'),
-    st(70, 'A humming rune', 'event', 'The stone hums: double for a few workings and a small gift.'),
-    st(80, 'First enchanter’s sigil', 'legend', 'Slow inking in a working’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(90, 'Starmetal infusions', 'have', 'Starmetal gear, one piece a level from 90.', { unl: 'Starmetal dagger' }),
-    st(99, 'Your sigil', 'own', 'Pick your working: when you make it you make masterworks twice as often and are 10% more likely to make two at once.')],
+    st(80, 'First enchanter’s sigil', 'legend', `Slow inking in a working’s own weather or hour ${LEGEND_SURE}`),
+    st(90, 'Starmetal infusions', 'have', 'Starmetal gear, one piece a level from 90.', { unl: 'Starmetal dagger' })],
   research: [
     st(10, 'Tier II studies', 'have', 'A second tier of studies opens.', { unl: 'Tier II studies' }),
     st(20, 'Second study slot', 'have', 'Two studies at once, and Tier III.', { unl: 'Second study slot' }),
@@ -310,114 +266,89 @@ D.DEPTH = {
     st(40, 'Treatises on towns', 'have', 'Write a book about a town, and any shop will sell you its local supplies.', { unl: 'Write books on towns' }),
     st(50, 'Four more towns', 'have', 'Mucklefen, Smeltham, Highstairs and the Hollow Crown to write about.', { unl: 'Write four more books on towns' }),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for studies now ask for three times as many, and pay for it.'),
-    st(70, 'Visiting scholars', 'event', 'A visiting scholar now and then: your next studies give double XP, and leave a small gift.'),
     st(80, 'Treatises on materials', 'have', 'Write a book about a material and you get a new way to work it: old armour back into bars, seeds out of your own crops.', { unl: 'Write books on materials' }),
     st(90, 'Treatises on gems and seeds', 'have', 'Two more books on materials: splitting gems, and saving seed.', { unl: 'Write books on gems and seeds' }),
     st(99, 'A book about yourself', 'have', 'One more book, and a title to go with it.', { unl: 'Write a book about yourself' })],
   sailing: [
-    st(10, 'Weather routes', 'cond', 'Each island sails best in one weather or hour. Then: double loot +15%, rare finds ×3.'),
-    st(20, 'Cargo runs', 'method', 'Cargo runs: double loot +10%, but 15% slower and 10% less XP.', 'cargo'),
-    st(30, 'Cargo grades', 'quality', 'A voyage’s haul comes fine (8%, one extra) or prize (1.5%, two extra and some XP).'),
-    st(40, 'Island charts', 'record', 'Your fine and prize hauls are kept per island.'),
-    st(50, 'Sea events', 'event', 'Whales alongside or a following wind: double loot for a few voyages and a small gift.'),
+    st(20, 'Cargo runs', 'method', 'Cargo runs: 20% more cargo, but 10% less XP.', 'cargo'),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for voyages now ask for three times as many, and pay for it.'),
-    st(70, 'Deep-sea trawl', 'method', 'Deep-sea trawl: double loot +8%, but 15% less XP and fewer rare finds.', 'trawl'),
-    st(80, 'Sail by the stars', 'method', 'Sail by the stars: 10% more XP and rare finds ×2.5, but 15% slower.', 'stars'),
-    st(90, 'Ghost ship', 'legend', 'Sailing by the stars in an island’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
-    st(99, 'Your flagship', 'own', 'Pick your island: rare finds ×2 and double loot +10% there.')],
+    st(80, 'Sail by the stars', 'method', 'Sail by the stars: rare finds twice as often, but 10% less XP.', 'stars'),
+    st(90, 'Ghost ship', 'legend', `Sailing by the stars in an island’s own weather or hour ${LEGEND_SURE}`),
+    st(99, 'You know the sea', 'finds99', 'Rare finds and the legend turn up twice as often, wherever you sail.')],
   exploration: [
     st(10, 'Rebuild a ruin', 'have', 'A ruin you’ve found can be a lookout, a garden or a market stall, and it helps the towns either side.', { unl: 'Rebuild ruins' }),
-    st(20, 'Finds in stages', 'quality', 'Walks turn up good finds (8%, one extra) or remarkable ones (1.5%, two extra and some XP).'),
-    st(30, 'Digs', 'method', 'Digs: double finds +5% and rare finds ×2, but 15% slower.', 'digs'),
+    st(30, 'Digs', 'method', 'Digs: rare finds twice as often, but 10% less XP.', 'digs'),
     st(45, 'Smeltham', 'have', 'Chart Smeltham and there are three more places to find, the scrap heap among them.', { unl: 'Smeltham field chart' }),
-    st(50, 'Hidden paths', 'method', 'Hidden paths: 15% faster, but 15% less XP and fewer rare finds.', 'paths'),
+    st(50, 'Hidden paths', 'method', 'Hidden paths: 20% more to bring home, but 10% less XP.', 'paths'),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for walks now ask for three times as many, and pay for it.'),
     st(70, 'The coast path', 'have', 'A long walk through Withy Green, Mossbarrow and Saltmere, with something from each and one great landmark.', { unl: 'The coast path' }),
     st(80, 'The mountain pass', 'have', 'Cold Edge, Mucklefen and Smeltham in one walk, and a landmark a hundred feet long.', { unl: 'The mountain pass' }),
-    st(90, 'Buried by the road', 'legend', 'Digging in a town’s own weather or hour can turn up a legendary find, certain within 2,500 tries.'),
+    st(90, 'Buried by the road', 'legend', `Digging in a town’s own weather or hour ${LEGEND_SURE}`),
     st(99, 'Your name on the map', 'have', 'Your ruins do more: lookouts double rare finds, gardens grow twice as much and a stall’s walks double up 10% more often.', { unl: 'Your name on the map' })],
   beastmastery: [
-    st(10, 'Training choices', 'method', 'Gentle training: 15% more XP from capture tries, but 15% slower.', 'gentle'),
-    st(20, 'Capture by weather', 'cond', 'Each beast comes out in one weather or hour. Then: double XP +15%.'),
     st(30, 'Stronger bonds', 'have', 'Your beasts\' bonuses are 15% stronger.', { unl: 'Beast bonuses +15%' }),
     st(40, 'Skilled beasts', 'have', 'Skilled beasts can be caught.', { unl: 'Skilled beasts' }),
-    st(50, 'Wild gatherings', 'event', 'Beasts gather: double XP for a few capture tries and a small gift.'),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for goes at a wild beast now ask for three times as many, and pay for it.'),
-    st(70, 'Patient coaxing', 'method', 'Patient coaxing: 10% slower, but each capture try has a 10% chance to pay its XP twice.', 'coax'),
-    st(80, 'Master beasts', 'have', 'Master beasts can be caught.', { unl: 'Master beasts' }),
-    st(90, 'Sanctuary records', 'record', 'How many capture tries you have put into each beast.'),
-    st(99, 'Your bloodline', 'own', 'Pick one beast: with it you are 10% more likely to get double XP.')],
+    st(80, 'Master beasts', 'have', 'Master beasts can be caught.', { unl: 'Master beasts' })],
   /* Athleticism (js/athletics_data.js): every step is something the gauntlet already opens at that level */
   athletics: [
-    st(10, 'Light feet', 'have', 'Laps run 1% faster.', { unl: 'Light feet I' }),
-    st(20, 'Deep lungs', 'have', 'Athleticism XP +1%.', { unl: 'Deep lungs I' }),
+    st(15, 'Second stations', 'have', 'The sand bag, the pine log and the river stone.', { unl: 'Sand bag' }),
     st(30, 'Third stations', 'have', 'The leather bag, the oak log and the millstone.', { unl: 'Leather bag' }),
-    st(40, 'Lighter feet', 'have', 'Laps run 3% faster in all.', { unl: 'Light feet III' }),
-    st(50, 'Deeper lungs', 'have', 'Athleticism XP +3% in all.', { unl: 'Deep lungs III' }),
+    st(45, 'Fourth stations', 'have', 'The twin bags, the twin logs and the old anvil.', { unl: 'Twin bags' }),
     st(60, 'Fifth stations', 'have', 'The chain bag, the iron-shod ram and the cracked bell.', { unl: 'Chain bag' }),
-    st(70, 'Lightest feet', 'have', 'Laps run 5% faster in all.', { unl: 'Light feet V' }),
-    st(80, 'Runed stations', 'have', 'The runed bag, the runed ram and the runed block.', { unl: 'Runed bag' }),
-    st(90, 'Deepest lungs', 'have', 'Athleticism XP +6% in all.', { unl: 'Deep lungs VI' }),
-    st(99, 'Athleticism mastery', 'have', 'Laps run 3% faster again.', { unl: 'Athleticism mastery' })],
+    st(80, 'Runed stations', 'have', 'The runed bag, the runed ram and the runed block.', { unl: 'Runed bag' })],
   melee: [
-    st(10, 'Footwork drills', 'method', 'Footwork drills, in the training yard: 15% faster, but 15% less XP.', 'footwork'),
-    st(20, 'Heavy drills', 'method', 'Heavy drills, in the training yard: 15% more XP, but 15% slower.', 'heavy'),
     st(30, 'Heavy Swing', 'have', 'A combat art: +14% damage, −12% accuracy.', { unl: 'Heavy Swing' }),
     st(40, 'Bleeding Edge', 'have', 'A combat art: hits make the foe bleed.', { unl: 'Bleeding Edge' }),
     st(50, 'Guard Breaker', 'have', 'A combat art: +15% accuracy, −10% damage.', { unl: 'Guard Breaker' }),
     st(60, 'Bounties', 'commission', 'A bounty from someone you know: defeat a number of one creature.'),
     st(70, 'Cleave', 'have', 'A new ability.', { unl: 'Ability: Cleave' }),
     st(80, 'Battle Rhythm', 'have', 'Technique: +3% melee damage.', { unl: 'Battle Rhythm' }),
-    st(90, 'Bloodlust', 'have', 'A new ability and the Master’s Form art.', { unl: 'Ability: Bloodlust' }),
-    st(99, 'Melee mastery', 'have', 'You earn 3% more Melee XP.', { unl: 'Melee mastery' })],
+    st(90, 'Bloodlust', 'have', 'A new ability and the Master’s Form art.', { unl: 'Ability: Bloodlust' })],
   ranged: [
-    st(10, 'Quick nocks', 'method', 'Quick nocks, at the archery range: 15% faster, but 15% less XP.', 'quick_nock'),
-    st(20, 'Long draws', 'method', 'Long draws, at the archery range: 15% more XP, but 15% slower.', 'long_draw'),
     st(30, 'Keep Distance', 'have', 'A new ability.', { unl: 'Ability: Keep Distance' }),
     st(40, 'Yew bows', 'have', 'Yew shortbows and adamant arrows.', { unl: 'Equip: Yew shortbow' }),
     st(50, 'Magic bows', 'have', 'Magic shortbows and runite arrows.', { unl: 'Equip: Magic shortbow' }),
     st(60, 'Bounties', 'commission', 'A bounty from someone you know: defeat a number of one creature.'),
     st(70, 'Volley', 'have', 'A new ability.', { unl: 'Ability: Volley' }),
     st(80, 'Heavy Draw', 'have', 'Technique: +3% ranged damage.', { unl: 'Heavy Draw' }),
-    st(90, 'Deadeye', 'have', 'A new ability and the Starshot art.', { unl: 'Ability: Deadeye' }),
-    st(99, 'Ranged mastery', 'have', 'You earn 3% more Ranged XP.', { unl: 'Ranged mastery' })],
+    st(90, 'Deadeye', 'have', 'A new ability and the Starshot art.', { unl: 'Ability: Deadeye' })],
   magic: [
     st(10, 'Quartz runes', 'have', 'Oak staves and the quartz rune batch.', { unl: 'Quartz rune batch' }),
-    st(20, 'Careful transmuting', 'method', 'Careful transmuting, in Alchemy: 15% more XP, but 15% slower.', 'careful_alch'),
     st(30, 'Maple staves', 'have', 'Maple staves and mystic robes.', { unl: 'Equip: Maple staff' }),
     st(40, 'High Alchemy', 'have', 'Better coins from Alchemy.', { unl: 'High Alchemy' }),
-    st(50, 'Quick transmuting', 'method', 'Quick transmuting, in Alchemy: 15% faster, but 15% less XP.', 'quick_alch'),
     st(60, 'Bounties', 'commission', 'A bounty from someone you know: defeat a number of one creature.'),
     st(70, 'Overcharge', 'have', 'A new ability.', { unl: 'Ability: Overcharge' }),
     st(80, 'Kindled Runes', 'have', 'Technique: +3% spell damage.', { unl: 'Kindled Runes' }),
-    st(90, 'Spell Echo', 'have', 'A new ability.', { unl: 'Ability: Spell Echo' }),
-    st(99, 'Magic mastery', 'have', 'You earn 3% more Magic XP.', { unl: 'Magic mastery' })]
+    st(90, 'Spell Echo', 'have', 'A new ability.', { unl: 'Ability: Spell Echo' })]
 };
 /* a step that only says "A new ability." says what the ability does, from its own line (writing pass, 13 Dec 2026) */
 for (const steps of Object.values(D.DEPTH)) for (const s of steps) if (s.text === 'A new ability.') { const a = (D.ABIL || []).find(x => x && x.name === s.name); if (a && a.text) s.text = `A new ability. ${a.text}.`; }
-D.DEPTH_KINDS = ['method', 'cond', 'event', 'quality', 'record', 'commission', 'legend', 'byproduct', 'own', 'signature', 'have'];
+D.DEPTH_KINDS = ['method', 'commission', 'legend', 'byproduct', 'finds99', 'signature', 'have'];
 D.DEPTH_SKILL_NAME = sk => (D.SK[sk] || {}).name || sk;
 /* write the steps into the level-up lists (D.UNL) so level-up notes and Skill levels name them */
-/* plain words for each skill: what a double gives, and what one action is called (owner: "Chance of finding a rare ×2",
-   "Doubles your catch for 6 more casts") */
-D.DEPTH_WORDS = { fishing: ['catch', 'casts'], woodcutting: ['logs', 'swings'], mining: ['ore', 'swings'], thieving: ['coins', 'lifts'], farming: ['harvest', 'harvests'], hunting: ['drops', 'catches'],
-  cooking: ['dishes', 'batches'], smithing: ['pieces', 'heats'], crafting: ['pieces', 'pieces'], carpentry: ['pieces', 'jobs'], herbalism: ['brews', 'batches'], enchanting: ['pieces', 'workings'],
-  research: ['XP', 'studies'], sailing: ['loot', 'voyages'], exploration: ['finds', 'walks'], beastmastery: ['XP', 'capture tries'], athletics: ['XP', 'laps'], melee: ['XP', 'drills'], ranged: ['XP', 'drills'], magic: ['XP', 'casts'] };
+/* plain words for each skill: what the work gives, and what one go is called ("5% of your casts") */
+D.DEPTH_WORDS = { fishing: ['fish', 'casts'], woodcutting: ['logs', 'swings'], mining: ['ore', 'swings'], thieving: ['coins', 'lifts'], farming: ['crops', 'harvests'], hunting: ['drops', 'catches'],
+  cooking: ['food', 'batches'], smithing: ['pieces', 'heats'], crafting: ['pieces', 'jobs'], carpentry: ['pieces', 'jobs'], herbalism: ['brews', 'batches'], enchanting: ['pieces', 'workings'],
+  sailing: ['cargo', 'voyages'], exploration: ['goods', 'walks'] };
+/* the one lucky extra, in each skill's own words: [what it is called, the plural the finds way doubles at a bench] */
+D.DEPTH_LUCK = { fishing: ['specimen', 'a specimen'], woodcutting: ['flawless', 'a flawless log'], mining: ['flawless', 'a flawless piece of ore'], thieving: ['perfect', 'a perfect lift'],
+  farming: ['prize', 'a prize crop'], hunting: ['trophy', 'a trophy'], sailing: ['rich', 'a rich haul'], exploration: ['remarkable', 'a remarkable find'],
+  cooking: ['perfect', 'a perfect plate'], smithing: ['flawless', 'a flawless piece'], crafting: ['flawless', 'a flawless piece'], carpentry: ['flawless', 'a flawless job'], herbalism: ['perfect', 'a perfect brew'], enchanting: ['flawless', 'a flawless working'] };
+DQ.luckWord = sk => (D.DEPTH_LUCK[sk] || [])[1] || 'something extra';
 const words = sk => D.DEPTH_WORDS[sk] || ['yield', 'actions'];
-const rarePhrase = sk => MAKERS_SET.has(sk) ? 'Chance of a masterwork' : 'Chance of finding a rare';
-const A_DOUBLE = new Set(['catch', 'harvest']);
-const dblPhrase = sk => { const w = words(sk)[0]; return `Chance of ${A_DOUBLE.has(w) ? 'a ' : ''}double ${w}`; };
-const MAKERS_SET = new Set(['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting']);
-/* every effect of a method, as plain phrases (tooltips and announcements) */
-DQ.depthMethodWords = (sk, m) => [m.speed ? `Speed ${m.speed > 0 ? '+' : '−'}${Math.round(Math.abs(m.speed) * 100)}%` : '', m.dbl ? `${dblPhrase(sk)} +${Math.round(m.dbl * 100)}%` : '', m.xp !== 1 ? `XP ${m.xp > 1 ? '+' : '−'}${Math.round(Math.abs(m.xp - 1) * 100)}%` : '', m.rare > 1 ? `${rarePhrase(sk)} ×${m.rare}` : m.rare < 1 ? (MAKERS_SET.has(sk) ? 'Fewer masterworks' : 'Fewer rare finds') : '', m.risk ? `The shoring gives way ${Math.round(m.risk * 100)}% of swings and the rubble costs time` : '', m.also || ''].filter(Boolean).map((w, i) => i && !/^[A-Z]{2}/.test(w) ? w[0].toLowerCase() + w.slice(1) : w);
+const capFirst = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+/* what the finds way finds more of: rare things, or at a bench the perfect piece */
+const findsPhrase = sk => `${BENCH.has(sk) ? capFirst(D.DEPTH_LUCK[sk][1].slice(2)) + 's' : 'Rare finds'} twice as often`;
+/* every effect of a way of working, as plain phrases (tooltips and announcements) */
+DQ.depthMethodWords = (sk, m) => [m.goods ? `${Math.round(m.goods * 100)}% more ${words(sk)[0]}` : '', m.rare > 1 ? findsPhrase(sk) : '', m.also || '', m.xp !== 1 ? `XP −${Math.round((1 - m.xp) * 100)}%` : ''].filter(Boolean).map((w, i) => i && !/^[A-Z]{2}/.test(w) ? w[0].toLowerCase() + w.slice(1) : w);
 /* each step is announced like any unlock: a short stat line in D.UNL, so level-up notes and the "Next" preview name it */
-const unlLine = (sk, s) => { const k = s.kind, maker = ['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting'].includes(sk), C = CFG[sk] || {};
+const unlLine = (sk, s) => { const k = s.kind, C = CFG[sk] || {};
   if (k === 'signature') return [`${s.name} (${s.arg.line})`];
   if (k === 'method') return [].concat(s.arg).map(id => { const m = (D.DEPTH_METHODS[sk] || []).find(x => x.id === id); return m ? `${m.name} (${DQ.depthMethodWords(sk, m).join(', ')})` : ''; }).filter(Boolean);
-  return [{ cond: `${s.name} (${(C.verb || 'Best')} in one weather or hour)`, event: `${s.name} (Now and then, double ${words(sk)[0]} for a few ${words(sk)[1]})`, quality: maker ? `${s.name} (Now and then a masterwork: one extra)` : `${s.name} (Now and then a fine or prize find: one or two extra)`, record: `${s.name} (Your best ${words(sk)[0]} on record)`,
-    commission: C.comm === 'kill' ? `${s.name} (Townsfolk pay you to beat creatures)` : `${s.name} (Some notes on the board ask for three times as much, and pay for it)`, legend: `${s.name} (A legendary find)`, byproduct: `${s.name} (Extra materials from level 50 ${({ woodcutting: 'trees', mining: 'rocks', hunting: 'animals' })[sk] || 'spots'})`,
-    own: sk === 'beastmastery' ? `${s.name} (Your own beast: chance of double XP +10%)` : maker ? `${s.name} (Your own pick: chance of a masterwork ×2)` : `${s.name} (Your own spot: chance of finding a rare ×2)` }[k]].filter(Boolean); };
-const SYS_NAME = { pots: 'Fish pots', ancient: 'Ancient trees', shaft: 'Deep shafts', notoriety: 'Notoriety', fence: 'The fence', heist: 'Heists', cross: 'Cross-breeding', lines: 'Livestock lines', travel_meals: 'Travel meals', shared_heat: 'Shared-heat alloying', jewellery_sets: 'Jewellery sets', shallow_refit: 'Shallow-water refits', dual_decoction: 'Decoctions' };
+  return [{ commission: C.comm === 'kill' ? `${s.name} (Townsfolk pay you to beat creatures)` : `${s.name} (Some notes on the board ask for three times as much, and pay for it)`, legend: `${s.name} (A legendary find)`, byproduct: `${s.name} (Extra materials from level 50 ${({ woodcutting: 'trees', mining: 'rocks', hunting: 'animals' })[sk] || 'spots'})`,
+    finds99: `${s.name} (Rare finds twice as often)` }[k]].filter(Boolean); };
+const SYS_NAME = { pots: 'Fish pots', ancient: 'Ancient trees', shaft: 'Deep shafts', travel_meals: 'Travel meals', shared_heat: 'Shared-heat alloying', jewellery_sets: 'Jewellery sets', shallow_refit: 'Shallow-water refits' };
 // The journal lists even the systems that still need a previous step. Their
 // actual opening has its own notification, distinct from other same-level rewards.
 D.DEPTH_SYSTEM_LABELS = new Set();
@@ -431,9 +362,7 @@ for (const [sk, steps] of Object.entries(D.DEPTH)) for (const s of steps) if (s.
   }
 }
 
-// Sailing groups its original rewards into eight decisions. Each reward keeps its level.
 D.DEPTH_REWARDS = { ...D.DEPTH };
-D.SAILING_REWARDS = D.DEPTH.sailing;
 if (D.SAILING_LADDER) D.DEPTH.sailing = D.SAILING_LADDER;
 if (D.buildNoncombatLadders) {
   D.NONCOMBAT_LADDERS = D.buildNoncombatLadders(D.DEPTH_REWARDS);
@@ -478,9 +407,6 @@ DQ.depthByproductLock = id => {
 /* a skill's own system (stage 2): open once the step that carries it is reached */
 DQ.depthSys = (sk, id) => { const s = (D.DEPTH_REWARDS[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
 DQ.depthSysStep = (sk, id) => (D.DEPTH_REWARDS[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)) || null;
-/* records show from the record step, or from the quality step for skills without one */
-const recordsOn = sk => stepAt(sk, 'record') ? reached(sk, 'record') : reached(sk, 'quality');
-
 /* ---------- rare things: one per spot ---------- */
 const RARE_NAME = {
   fish: s => `Golden ${s.name.toLowerCase()}`,
@@ -508,21 +434,16 @@ for (const [sk, c] of Object.entries(CFG)) if (c.legend) { const L = c.legend;
 if (D.ITEM_CAT) D.ITEM_CAT.curio = 'jewel';
 DQ.depthRareOf = key => rareOfKey[key] || null;
 D.DEPTH_RARE_CHANCE = 1 / 2000; D.DEPTH_LEGEND_CHANCE = 1 / 2000; D.DEPTH_LEGEND_GUARANTEE = 2500;   /* owner, 4 Dec 2026: the older legends as easy as the seven new ones */
-D.DEPTH_FINE = .08; D.DEPTH_PRIZE = .015; D.DEPTH_MASTER = .01; D.DEPTH_BY = .05; D.DEPTH_EVENT = 1 / 400; D.DEPTH_EVENT_LEN = 6;
-/* spot events (owner, 4 Dec 2026): the chance climbs after 400 actions without one and is certain by 800. They never ask
-   (owner, 11 Dec 2026: fewer, weightier decisions): the event is taken at once and a small note says so */
-D.DEPTH_EVENT_PITY = 400; D.DEPTH_EVENT_SURE = 800;
-DQ.depthEventChance = n => n >= D.DEPTH_EVENT_SURE ? 1 : n <= D.DEPTH_EVENT_PITY ? D.DEPTH_EVENT : D.DEPTH_EVENT * (1 + 4 * (n - D.DEPTH_EVENT_PITY) / (D.DEPTH_EVENT_SURE - D.DEPTH_EVENT_PITY));
+D.DEPTH_BY = .05;
+/* the one lucky extra (owner, 25 Dec 2026): a go in twenty when you gather, one in sixty at a bench, gives three more */
+D.DEPTH_PRIZE = 1 / 20; D.DEPTH_MASTER = 1 / 60; D.DEPTH_PRIZE_N = 3; D.DEPTH_99 = 2;
 
-/* ---------- the chosen method and the bonuses at a spot ---------- */
+/* ---------- the chosen way of working and what it does at a spot ---------- */
 const methodsOf = sk => D.DEPTH_METHODS[sk] || [];
 DQ.depthMethods = sk => [STD, ...methodsOf(sk)];
 DQ.depthMethodOpen = (sk, m) => m.id === 'standard' || (lvl(sk) >= m.lvl && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)));
 DQ.depthMethod = sk => { const id = S() ? Z().method[sk] : null; const m = methodsOf(sk).find(x => x.id === id); return m && DQ.depthMethodOpen(sk, m) ? m : STD; };
-/* a drill or alchemy method only works there; the others whenever the skill is at work */
-const methodLive = (sk, m) => !m.scope || (DQ.act && DQ.act.kind === m.scope);
-
-const condOf = key => { const sk = skillOfKey(key), c = CFG[sk]; if (!c || !c.conds || !key || /^(drill|alch|study):/.test(key)) return null; return c.conds[hash(key) % c.conds.length]; };
+const condOf = key => { const sk = skillOfKey(key), c = CFG[sk]; if (!c || !c.conds || !key) return null; return c.conds[hash(key) % c.conds.length]; };
 DQ.depthCondOf = condOf;
 const weatherOff = () => !!(S() && S().settings && S().settings.townWeather === false);
 const alwaysDay = () => !!(S() && S().settings && S().settings.townTime === 'day');
@@ -530,15 +451,13 @@ DQ.depthNow = () => { const town = S() && S().town; let weather = 'clear', phase
   try { if (DQ.townWeather && town) weather = DQ.townWeather(town, DQ.sim.on ? DQ.sim.awayNow : undefined) || 'clear'; } catch (e) {}
   try { if (DQ.townLight && DQ.townHour) phase = DQ.townLight(DQ.townHour(DQ.sim.on ? DQ.sim.awayNow : undefined)).phase || 'day'; } catch (e) {}
   return { weather, phase }; };
-const condOn = key => { const sk = skillOfKey(key), c = condOf(key); if (!c || !(reached(sk, 'cond') || CFG[sk].condLegend && reached(sk, 'legend'))) return false; const n = DQ.depthNow(); return n.weather === c || n.phase === c; };
+const condOn = key => { const sk = skillOfKey(key), c = condOf(key); if (!c || !reached(sk, 'legend')) return false; const n = DQ.depthNow(); return n.weather === c || n.phase === c; };
 DQ.depthCondOn = condOn;
-/* +15% double and rare x3, in the skills that still have them */
-const condPays = key => condOn(key) && !CFG[skillOfKey(key)].condLegend;
-const ownHere = key => { const sk = skillOfKey(key); return !!key && reached(sk, 'own') && Z().own[sk] === key; };
-DQ.depthOwnHere = ownHere;
-/* the extra double chance the depth layers give at a spot */
-const depthDbl = (sk, key) => { const m = DQ.depthMethod(sk); return (methodLive(sk, m) ? m.dbl : 0) + (condPays(key) ? .15 : 0) + (ownHere(key) ? .10 : 0) + (DQ.depthDblExtra ? DQ.depthDblExtra(sk, key) : 0); };
-const rareMult = (sk, key) => { const m = DQ.depthMethod(sk); return (methodLive(sk, m) ? m.rare : 1) * (condPays(key) ? 3 : 1) * (ownHere(key) ? 2 : 1) * (DQ.depthRareExtra ? DQ.depthRareExtra(sk, key) : 1); };
+/* the extra double chance at a spot: a fish's favourite bait (js/depth_gather.js), a market stall's walks (js/ruins.js) */
+const depthDbl = (sk, key) => DQ.depthDblExtra ? DQ.depthDblExtra(sk, key) : 0;
+/* at 99 a skill turns rare things up twice as often wherever it works; it took the place of naming one spot your own */
+const at99 = sk => reached(sk, 'finds99') ? D.DEPTH_99 : 1;
+const rareMult = (sk, key) => DQ.depthMethod(sk).rare * at99(sk) * (DQ.depthRareExtra ? DQ.depthRareExtra(sk, key) : 1);
 DQ.depthDbl = depthDbl; DQ.depthRareMult = rareMult;
 /* field charts (polish sweep decision 27, owner, 21 Dec 2026: "Charts raise curio odds", "After 300 observations
    there"): once a town's observations reach the field guide's third rank, every rare thing at a spot in that town turns up
@@ -550,26 +469,24 @@ const spotTownOf = DQ.depthSpotTown = key => { const s = SPOT[key]; return s ? (
 DQ.chartMult = key => DQ.chartOn(spotTownOf(key)) ? D.CHART_ODDS.mult : 1;
 { const r0 = DQ.depthRareExtra; DQ.depthRareExtra = (sk, key) => (r0 ? r0(sk, key) : 1) * DQ.chartMult(key); }
 const curKey = () => (DQ.act ? DQ.depthKey(DQ.act) : null);
-let harvestKey = null, paying = false, planting = false;
+let harvestKey = null, paying = false;
 /* which spot the skill is working right now: the running activity, or a harvest in progress */
 const workingKey = sk => { if (harvestKey && sk === 'farming') return harvestKey; const k = curKey(); return k && skillOfKey(k) === sk ? k : null; };
-const working = sk => !paying && (!!workingKey(sk) || sk === 'research' || (sk === 'farming' && (!!harvestKey || planting)));
+const working = sk => !paying && (!!workingKey(sk) || (sk === 'farming' && !!harvestKey));
 
 /* ---------- the three effect wrappers ---------- */
-{ const sp0 = DQ.extraSpeed; DQ.extraSpeed = sk => (sp0 ? sp0(sk) : 0) + (sk === 'cooking' && working(sk) ? (season().speed || 0) : 0) + (() => { if (sk === 'research') return 0; const m = DQ.depthMethod(sk); if (m === STD || !methodLive(sk, m)) return 0;
-    /* farming's speed is growth: it counts when you plant; other skills while they work */
-    if (sk === 'farming') return planting ? m.speed : 0; return working(sk) ? m.speed : 0; })(); }
-{ const xp0 = DQ.extraXp; DQ.extraXp = sk => { const base = (xp0 ? xp0(sk) : 1) * (sk === 'cooking' && working(sk) ? (season().xp || 1) : 1), m = DQ.depthMethod(sk); return m === STD || !methodLive(sk, m) || !working(sk) ? base : base * m.xp; }; }
+{ const sp0 = DQ.extraSpeed; DQ.extraSpeed = sk => (sp0 ? sp0(sk) : 0) + (sk === 'cooking' && working(sk) ? (season().speed || 0) : 0); }
+{ const xp0 = DQ.extraXp; DQ.extraXp = sk => { const base = (xp0 ? xp0(sk) : 1) * (sk === 'cooking' && working(sk) ? (season().xp || 1) : 1); return working(sk) ? base * DQ.depthMethod(sk).xp : base; }; }
 { const d0 = DQ.dblChance; DQ.dblChance = sk => { const base = d0 ? d0(sk) : 0, k = workingKey(sk); if (!k || paying) return base; const kind = k.slice(0, k.indexOf(':'));
-  /* the engine rolls this for gathering and recipes (surveys are recipes); other kinds get the same chance in depthCycle */
+  /* the engine rolls this for gathering and recipes (surveys are recipes) */
   return NATIVE.has(kind) || kind === 'survey' ? base + depthDbl(sk, k) : base; }; }
-/* a slower method can make a task take longer than its base time: the engine's ceiling rises to 1.5 for that */
+/* herb seasoning can make a dish take longer than its base time: the engine's ceiling rises to 1.5 for that */
 DQ.SPEED_CEIL = 1.5;
 
 /* ---------- recording one work cycle ---------- */
 let rec = null, inDepth = 0;
 const silent = () => (DQ.sim && DQ.sim.on) || DQ.forecasting;
-DQ.depthBegin = a => { if (a && a.depthStall) { a.depthStall = 0; if (S() && Z().rubble) Z().rubble = null; } rec = DQ.forecasting || !a ? null : { a, items: [], coins: 0, xp: 0, sk: DQ.actSkill ? DQ.actSkill(a) : null }; };
+DQ.depthBegin = a => { rec = DQ.forecasting || !a ? null : { a, items: [], coins: 0, xp: 0, sk: DQ.actSkill ? DQ.actSkill(a) : null }; };
 { const g0 = DQ.grant; DQ.grant = (id, n = 1) => { if (rec && !inDepth && n > 0) rec.items.push([id, n]); return g0(id, n); }; }
 { const c0 = DQ.addCoins; DQ.addCoins = (n, o) => { if (rec && !inDepth && n > 0) rec.coins += n; return c0(n, o); }; }
 { const x0 = DQ.addXp; DQ.addXp = (sk, base, o) => { const r = x0(sk, base, o); if (rec && !inDepth && rec.sk && DQ.skId && DQ.skId(sk) === rec.sk) rec.xp += r || 0; return r; }; }
@@ -584,101 +501,76 @@ const doublable = id => { const it = D.ITEMS[id]; return !!it && !['curio', 'gea
 
 /* the main yield of a cycle: [[id, n]...] (items) or coins */
 const yieldOf = (r, key) => { const k = key.slice(0, key.indexOf(':')), sp = SPOT[key];
-  if (sp && sp.item && ['fish', 'wood', 'mine', 'crop', 'survey'].includes(sp.kind)) { const item = (sp.kind === 'survey' && DQ.walkGoods(sp.id)) || sp.item, n = r.items.filter(([id]) => id === item).reduce((t, [, q]) => t + q, 0); return n ? { items: [[item, n]] } : null; }
-  if (k === 'recipe') { const rc = D.RECIPES[key.slice(7)]; if (!rc) return null; const outs = Object.keys(rc.out); const got = r.items.filter(([id]) => outs.includes(id)); return got.length ? { items: got } : null; }
-  if (k === 'thieve') return r.coins > 0 ? { coins: r.coins, items: r.items.filter(([id]) => doublable(id)) } : null;
-  if (k === 'hunt' || k === 'sail' || k === 'field') { const got = r.items.filter(([id]) => doublable(id)); return got.length || r.coins ? { items: got, coins: k === 'sail' ? 0 : 0 } : null; }
+  /* a walk: whatever that walk brings home, and a long one brings something from every town on it (js/charts.js) */
+  if (k === 'survey') { const w = r.a && D.RECIPES[r.a.id], outs = Object.keys(w ? DQ.recipeOut(w) : {}), got = r.items.filter(([id]) => outs.includes(id)); return got.length ? { items: got } : null; }
+  if (sp && sp.item && ['fish', 'wood', 'mine', 'crop'].includes(sp.kind)) { const item = sp.item, n = r.items.filter(([id]) => id === item).reduce((t, [, q]) => t + q, 0); return n ? { items: [[item, n]] } : null; }
+  if (k === 'recipe') { const rc = D.RECIPES[key.slice(7)]; if (!rc || rc.once) return null; const outs = Object.keys(rc.out); const got = r.items.filter(([id]) => outs.includes(id)); return got.length ? { items: got } : null; }
+  if (k === 'thieve') return r.coins > 0 ? { coins: r.coins } : null;
+  if (k === 'hunt' || k === 'sail' || k === 'field') { const got = r.items.filter(([id]) => doublable(id)); return got.length ? { items: got } : null; }
   return null; };
-const doubleYield = (y, sk) => { if (!y) return; for (const [id, n] of y.items || []) if (doublable(id)) give(id, n); if (y.coins) coins(y.coins); };
+/* what a lucky piece or a goods way may add more of: anything the work gives except one-of-a-kind things. A tool counts, as a
+   smith makes those to sell as well */
+const more = id => { const it = D.ITEMS[id]; return !!it && !it.unique && !it.depthBy && !/egg/.test(id) && !['curio', 'container', 'relic', 'boat'].includes(it.type); };
 
-/* one cycle finished: rare finds, events, quality, by-products, legends, records and order progress */
+/* one cycle finished: the lucky extra, the goods way, rare finds, legends, by-products and order progress */
 DQ.depthCycle = (a, made, extra) => {
   const r = rec; rec = null;
   if (DQ.forecasting || !a || !S()) return;
   const key = (extra && extra.key) || DQ.depthKey(a); if (!key) return;
   const sk = (extra && extra.sk) || skillOfKey(key) || (DQ.actSkill && DQ.actSkill(a)); if (!sk || !D.DEPTH[sk]) return;
-  const ok = made > 0, kind = key.slice(0, key.indexOf(':')), xpFamily = XP_FAMILY.has(sk) || kind === 'capture' || kind === 'train' || kind === 'study';
-  const y = ok && r ? yieldOf(r, key) : null, z = Z();
-  /* the depth double for kinds the engine does not double itself */
-  if (ok && !NATIVE.has(kind) && kind !== 'survey' && kind !== 'drill' && kind !== 'alch') { const p = depthDbl(sk, key); if (p > 0 && chance(p)) { if (xpFamily) xp(sk, r ? r.xp : 0); else doubleYield(y, sk); } }
-  /* a spot event under way doubles the yield; it ends when its actions run out or you move on */
-  let ev = z.event;
-  /* one saved from when events asked: it is taken now */
-  if (ev && ev.pending) { delete ev.pending; delete ev.askUntil; delete ev.seen; DQ.depthEventChoose('take', true); ev = z.event; }
-  if (ev && (ev.key !== key || GT() > (ev.until || 0))) { z.event = null; if (ev.key !== key) say(`${ev.name} at ${keyName(ev.key).toLowerCase()} is over.`, ''); }
-  else if (ev && ok) { if (xpFamily) xp(sk, r ? r.xp : 0); else doubleYield(y, sk); ev.left--; if (ev.left <= 0) { z.event = null; say(`${ev.name} is over.`, ''); } }
-  /* a new event */
-  if (ok && !z.event && reached(sk, 'event') && kind !== 'drill' && kind !== 'alch') { z.evCount = (z.evCount || 0) + 1; if (chance(DQ.depthEventChance(z.evCount))) { z.evCount = 0; startEvent(sk, key, r ? r.xp : 0); } }
-  if (ok && y && !xpFamily) quality(sk, key, y, r);
+  const ok = made > 0, kind = key.slice(0, key.indexOf(':')), y = ok && r && D.DEPTH_LUCK[sk] ? yieldOf(r, key) : null;
+  if (y) { lucky(sk, key, kind, y, r); goodsWay(sk, y); }
   if (ok && SPOT[key] && SPOT[key].rare) rareRoll(sk, key, 1);
   if (ok) { DQ.legendLeadTick?.(sk, key); legendRoll(sk, key); }
   if (ok && reached(sk, 'byproduct') && byproductSpot(SPOT[key]) && chance(D.DEPTH_BY)) { const by = CFG[sk].by || []; if (by.length) { const id = by.length > 1 ? DQ.pick(by) : by[0]; give(id, 1); say(`You also get ${nm(id).toLowerCase()}.`); } }
   if (ok) DQ.orderTick(sk, key); /* js/orders.js counts lifts and tries */
-  /* Mining's shoring: now and then it gives way, and clearing the rubble costs time (the next swing takes longer) */
-  const mth = DQ.depthMethod(sk);
-  if (mth.risk && methodLive(sk, mth) && a.kind !== 'crop' && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on) && chance(mth.risk)) {
-    // depthBegin cleared the previous delay, so actDur gives one ordinary swing.
-    a.depthStall = Math.round(3 * DQ.actDur(a));
-    z.rubble = { key, at: GT() };
-    say('The shoring gives way! You spend a while clearing rubble.', 'warn');
-  }
   /* Thieving's alertness: each lift makes the mark warier; it cools while you work elsewhere */
-  if (ok && kind === 'thieve' && !DQ.unattended?.() && DQ.skillUnlocked('thieving')) { const al = z.alert || (z.alert = {}), id = key.slice(7); al[id] = { v: Math.min(ALERT_MAX, alertOf(id) + 1), t: GT() }; }
+  if (ok && kind === 'thieve' && !DQ.unattended?.() && DQ.skillUnlocked('thieving')) { const al = Z().alert, id = key.slice(7); al[id] = { v: Math.min(ALERT_MAX, alertOf(id) + 1), t: GT() }; }
 };
 const ALERT_MAX = 10, ALERT_COOL = 30000;
 const alertOf = id => { const a = (Z().alert || {})[id]; return a ? Math.max(0, a.v - (GT() - a.t) / ALERT_COOL) : 0; };
 DQ.depthAlert = alertOf;
 /* a wary mark catches you more often: 1.5% less success a point */
 if (DQ.successChance) { const sc0 = DQ.successChance; DQ.successChance = (kind, n) => { const p = sc0(kind, n); return kind === 'thieve' && n && DQ.skillUnlocked('thieving') ? Math.max(.2, p - .015 * alertOf(n.id)) : p; }; }
-/* the rubble's extra time goes on the next action only */
-if (DQ.actDur) { const ad0 = DQ.actDur; DQ.actDur = a => { const d = ad0(a); return a && a.depthStall ? d + a.depthStall : d; }; }
-const startEvent = (sk, key, xpEach) => { const c = CFG[sk] || {}, names = c.events || ['A lucky spell']; const name = names.length > 1 ? DQ.pick(names) : names[0];
-  const gift = (c.by && c.by.length && chance(.5)) ? DQ.pick(c.by) : (D.GEM_WEIGHTS ? DQ.weighted(D.GEM_WEIGHTS) : null);
-  /* being there when it starts: one extra rare roll (never while away or hidden), and the choice is yours */
-  const watching = !silent() && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on) && typeof document !== 'undefined' && !document.hidden;
-  Z().event = { sk, key, name, left: D.DEPTH_EVENT_LEN, until: GT() + 15 * MIN, gift: gift && D.ITEMS[gift] ? gift : null, at: Date.now(), xpEach: Math.max(0, Math.round(xpEach || 0)) };
-  /* it never asks (owner, 11 Dec 2026: fewer decisions): being there still adds one rare roll, and a small note says so */
-  if (watching && SPOT[key] && SPOT[key].rare) rareRoll(sk, key, 1);
-  if (DQ.sim && DQ.sim.on && !DQ.forecasting) (DQ.sim.spotEvents || (DQ.sim.spotEvents = [])).push({ name, key, gift: Z().event.gift });
-  DQ.depthEventChoose('take', true); };
-/* the event as rolled: double for the next few and, half the time, a by-product or a gem */
-DQ.depthEventChoose = (choice, auto) => { const z = Z(), ev = z.event; if (!ev || ev.choice) return false;
-  const where = keyName(ev.key).toLowerCase(), gift = ev.gift; ev.until = GT() + 15 * MIN;
-  { ev.choice = 'take'; if (gift) give(gift, 1);
-    say(`${ev.name} at ${where}! Double for the next ${D.DEPTH_EVENT_LEN}${gift ? `, and ${nm(gift).toLowerCase()}` : ''}.`);
-    note({ key: 'depthevent', icon: (D.SK[ev.sk] || {}).ic || 'star', col: '#f3d58a', title: ev.name + '!', text: `Double for the next ${D.DEPTH_EVENT_LEN} at ${where}.` });
-    if (DQ.emit && !silent()) DQ.emit('depthevent', ev); }
-  return true; };
-/* Welcome Back names the events taken while away */
-if (UI.welcomeBody && !UI.welcomeBody._spot) { const w0 = UI.welcomeBody; UI.welcomeBody = (sum, gap) => { let html = w0(sum, gap); const evs = sum && sum.spotEvents;
-  if (evs && evs.length) { const first = evs[0], more = evs.length - 1; html += `<p class="wb-spot">${ico('star')}${esc(first.name)} at ${esc(keyName(first.key).toLowerCase())}${more ? ` and ${more} more lucky ${more === 1 ? 'spell' : 'spells'}` : ''} while you were away. You took ${more ? 'them' : 'it'}: double for ${D.DEPTH_EVENT_LEN} each time.</p>`; }
+/* Welcome Back says what happened to a legend's count while away */
+if (UI.welcomeBody && !UI.welcomeBody._spot) { const w0 = UI.welcomeBody; UI.welcomeBody = (sum, gap) => { let html = w0(sum, gap);
   const legs = sum && sum.legends ? Object.values(sum.legends) : [];
   for (const r of legs) { const skn = D.SK[r.sk] ? D.SK[r.sk].name : ''; if (r.found) html += `<p class="wb-spot wb-legend">${ico('star')}A legendary find while you were away: ${esc(r.found)}.</p>`;
     else if (r.n > 0) { const it = D.ITEMS[r.id], pity = it && it.legend7 ? D.LEGEND7.pity : D.DEPTH_LEGEND_GUARANTEE, now = (Z().legendCount || {})[r.id] || 0; html += `<p class="wb-spot wb-legend">${ico('star')}${esc(skn)}’s legendary find: ${fmtN(r.n)} more ${r.n === 1 ? 'try' : 'tries'} while you were away, ${fmtN(now)} of ${fmtN(pity)}. Try ${fmtN(pity)} finds it for certain.</p>`; } }
   return html; }; UI.welcomeBody._spot = 1; }
-DQ.depthStartEvent = startEvent;
-const best = key => { const b = Z().best; return b[key] || (b[key] = { fine: 0, prize: 0, first: 0 }); };
-/* fish, logs, ore and crops keep their grade (js/depth_gather.js): a graded pool per item that makes better pieces */
-const GRADED = new Set(['fish', 'wood', 'mine', 'crop']);
-const quality = (sk, key, y, r) => {
-  const kind = key.slice(0, key.indexOf(':'));
-  if (kind === 'recipe') { if (!reached(sk, 'quality')) return; const rc = D.RECIPES[key.slice(7)]; if (!rc || rc.once) return;
-    if (chance(D.DEPTH_MASTER * rareMult(sk, key) + (DQ.depthGradeBonus ? DQ.depthGradeBonus() : 0))) { const [id] = y.items[0]; give(id, rc.out[id] || 1);
-      const b = best(key); b.master = (b.master || 0) + 1; DQ.qev('masterwork', key.slice(7)); DQ.qev('masterworkskill', sk); if (!b.first) b.first = Date.now(); say(`Masterwork! One extra ${(rc.out[id] || 1) > 1 ? 'batch of ' : ''}${nm(id).toLowerCase()}.`); }
-    return; }
-  if (!reached(sk, 'quality')) return;
-  const main = (y.items && y.items[0]) ? y.items[0][0] : null, [fineW, prizeW] = gradeWords(sk); let grade = 0;
-  if (chance(D.DEPTH_PRIZE)) { grade = 2; if (main && DQ.depthGradeAdd && GRADED.has(kind)) DQ.depthGradeAdd(main, 2); if (main) give(main, 2); else if (y.coins) coins(y.coins * 2); xp(sk, (r ? r.xp : 0) * .5); const b = best(key); b.prize++; DQ.qev('prize', key); DQ.qev('prizeskill', sk); if (!b.first) b.first = Date.now(); say(`A ${prizeW} ${main ? nm(main).toLowerCase() : 'lift'}! Two extra.`); }
-  else if (chance(D.DEPTH_FINE / (1 - D.DEPTH_PRIZE))) { grade = 1; if (main && DQ.depthGradeAdd && GRADED.has(kind)) DQ.depthGradeAdd(main, 1); if (main) give(main, 1); else if (y.coins) coins(y.coins); best(key).fine++; }
-  /* a fish or a vegetable has a size: every one is weighed, and your heaviest is kept */
-  if (kind === 'fish' || kind === 'crop') { const sp = SPOT[key], base = kind === 'fish' ? .03 * Math.pow(1.1, sp.lvl) : .15 * Math.pow(1.035, sp.lvl), kg = base * (DQ.rnd ? DQ.rnd(70, 130) : 100) / 100 * (grade === 2 ? 2.2 : grade === 1 ? 1.5 : 1), b = best(key);
-    if (!(b.kg >= kg)) { const was = b.kg; b.kg = Math.round(kg * 1000) / 1000; if (was) say(`A new best ${nm(sp.item).toLowerCase()}: ${kgTxt(kg)}.`); } }
+const best = key => { const b = Z().best; return b[key] || (b[key] = {}); };
+/* the lucky extra: three more of what the work just gave (three times the coins again for a lift), with half the XP again;
+   at a bench it is rarer and pays the XP again. Nothing about it is saved but the count a guild asks for */
+const stageEl = () => typeof document === 'undefined' ? null : document.querySelector('.card.active') || document.querySelector('.activity-stage') || document.querySelector('.nowp');
+const calm = () => (S().settings && S().settings.reduceFx) || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const luckShow = (sk, text) => { if (silent()) return; const el = stageEl(); DQ.floatAt(el, text, '#f3d58a'); if (el && !calm() && DQ.burstEl) DQ.burstEl(el, '#f3d58a', 18); DQ.sfx && DQ.sfx('gem'); DQ.emit && DQ.emit('lucky', sk); };
+/* the chance a go turns out lucky: the finds way doubles it at a bench, where there are no rare things to find */
+DQ.luckChance = sk => !D.DEPTH_LUCK[sk] ? 0 : BENCH.has(sk) ? D.DEPTH_MASTER * DQ.depthMethod(sk).rare : D.DEPTH_PRIZE;
+DQ.luckTip = sk => `${Math.round(DQ.luckChance(sk) * 1000) / 10}% of the time you get ${DQ.luckWord(sk)}: ${sk === 'thieving' ? 'three times the coins on top' : 'three more of the same'}, and ${BENCH.has(sk) ? 'the' : 'half the'} XP again`;
+const aOr = w => /^[aeiou]/i.test(w) ? 'an' : 'a';
+const luckyWhat = (sk, key, kind, thing) => { const w = D.DEPTH_LUCK[sk][0], own = D.DEPTH_LUCK[sk][1].slice(2), name = keyName(key).toLowerCase();
+  return { fish: `${w} ${name}`, wood: key === 'wood:flax' ? 'flawless bundle' : own, crop: `${w} ${thing}`, hunt: `${w} ${name}`, field: 'full trap' }[kind] || own; };
+const lucky = (sk, key, kind, y, r) => {
+  const bench = kind === 'recipe', rc = bench ? D.RECIPES[key.slice(7)] : null;
+  const main = (y.items || []).map(([id]) => id).find(more) || null, N = D.DEPTH_PRIZE_N, hit = (main || y.coins) && chance(DQ.luckChance(sk));
+  if (hit) {
+    const n = main ? N * (bench ? rc.out[main] || 1 : 1) : 0;
+    if (main) { give(main, n); y.extra = [[main, n]]; } else { coins(y.coins * N); y.coins *= 1 + N; }
+    const x = xp(sk, (r ? r.xp : 0) * (bench ? 1 : .5));
+    if (bench) { DQ.qev('masterwork', key.slice(7)); DQ.qev('masterworkskill', sk); } else { DQ.qev('prize', key); DQ.qev('prizeskill', sk); }
+    const thing = main ? nm(main).toLowerCase() : '', what = luckyWhat(sk, key, kind, thing);
+    say(`${capFirst(aOr(what))} ${what}! ${main ? `${fmt(n)} more ${thing} for the pack.` : 'Three times the coins on top.'}`);
+    luckShow(sk, `${capFirst(what)}! ${main ? `+${fmt(n)}` : ''}${x ? `${main ? ', ' : ''}+${fmt(x)} XP` : ''}`); }
+  /* a fish or a vegetable has a size: every one is weighed, and your heaviest is kept for its field guide page */
+  if (kind === 'fish' || kind === 'crop') { const sp = SPOT[key], base = kind === 'fish' ? .03 * Math.pow(1.1, sp.lvl) : .15 * Math.pow(1.035, sp.lvl), kg = base * (DQ.rnd ? DQ.rnd(70, 130) : 100) / 100 * (hit ? 2.2 : 1), b = best(key);
+    if (!(b.kg >= kg)) { const was = b.kg; b.kg = Math.round(kg * 1000) / 1000; if (was) say(`Your heaviest ${nm(sp.item).toLowerCase()} yet: ${kgTxt(kg)}.`); } }
 };
-/* each skill's own words for a fine and a prize yield */
-const GRADES = { fishing: ['good-sized', 'specimen'], woodcutting: ['sound', 'flawless'], mining: ['pure', 'flawless'], thieving: ['clean', 'perfect'], farming: ['fine', 'prize'], hunting: ['good', 'trophy'],
-  sailing: ['good', 'rich'], exploration: ['good', 'remarkable'] };
-const gradeWords = sk => GRADES[sk] || ['fine', 'prize'];
-DQ.depthGradeWords = gradeWords;
+/* the goods way: exactly its share more of everything this go gave, doubles and lucky pieces included; the part that isn't
+   a whole one is rolled, so it is never rounded away */
+const goodsWay = (sk, y) => { const share = DQ.depthMethod(sk).goods; if (!share) return;
+  const got = {}; for (const [id, n] of [...(y.items || []), ...(y.extra || [])]) if (more(id)) got[id] = (got[id] || 0) + n;
+  for (const [id, n] of Object.entries(got)) { const v = n * share, w = Math.floor(v), m = w + (chance(v - w) ? 1 : 0); if (m) give(id, m); }
+  if (y.coins) coins(y.coins * share); };
 const kgTxt = kg => kg < 1 ? `${Math.round(kg * 1000)} g` : kg < 100 ? `${(Math.round(kg * 10) / 10).toFixed(1)} kg` : `${Math.round(kg)} kg`;
 DQ.depthKg = kgTxt;
 D.DEPTH_RARE_GUARANTEE = 4000;
@@ -703,7 +595,7 @@ const legendRoll = (sk, key) => { const L = (CFG[sk] || {}).legend; if (!L || !r
   const lc = z.legendCount && typeof z.legendCount === 'object' && !Array.isArray(z.legendCount) ? z.legendCount : (z.legendCount = {});
   const tries = lc[L.id] = Math.min(D.DEPTH_LEGEND_GUARANTEE, (Number(lc[L.id]) || 0) + 1);
   awayLegend(L.id, sk);
-  if (!DQ.legendEarned?.(sk) && tries < D.DEPTH_LEGEND_GUARANTEE && !chance(D.DEPTH_LEGEND_CHANCE * (ownHere(key) ? 2 : 1) * DQ.legendBoost(sk, key))) return;
+  if (!DQ.legendEarned?.(sk) && tries < D.DEPTH_LEGEND_GUARANTEE && !chance(D.DEPTH_LEGEND_CHANCE * (lvl(sk) >= 99 ? D.DEPTH_99 : 1) * DQ.legendBoost(sk, key))) return;
   delete lc[L.id];
   awayLegend(L.id, sk, L.name);
   give(L.id, 1); z.found[L.id] = { t: Date.now(), town: S().town }; DQ.qev('legend_find', sk); say(`A legendary find: ${L.name}!`, 'quest');
@@ -727,22 +619,17 @@ DQ.depthRareInfo = id => { const r = D.DEPTH_RARE[id]; if (!r || !S()) return nu
 DQ.depthLegendOk = (sk, key) => { const L = (CFG[sk] || {}).legend; return !!L && reached(sk, 'legend') && DQ.depthMethod(sk).id === L.method && condOn(key); };
 
 /* ---------- engine hooks that live outside the activity loop ---------- */
-/* farming: a harvest (yours, not a farmhand's) is one cycle at that crop; planting carries the method's growth speed */
+/* farming: a harvest (yours, not a farmhand's) is one cycle at that crop */
 if (DQ.harvest) { const h0 = DQ.harvest; DQ.harvest = (i, o = {}) => { const p = S().farm.plots[i], cid = p && p.crop; if (o.by || !cid || DQ.forecasting || !DQ.plotRipe(p)) return h0(i, o);
   const key = 'crop:' + cid; DQ.depthBegin({ kind: 'crop', id: cid }); rec.sk = 'farming'; harvestKey = key; let ok;
   const soil = soilOf(i);
   try { ok = h0(i, o); } finally { harvestKey = null; }
   if (ok && soil > 0) { give('crop_' + cid, soil); Z().soil[i] = soil - 1; }
-  /* the harvest's own double, through DQ.dblChance like every skill (the base farm never rolled one) */
   if (ok) { harvestKey = key; try { DQ.depthCycle({ kind: 'crop', id: cid }, 1, { key, sk: 'farming' }); } finally { harvestKey = null; } } else rec = null;
   return ok; }; }
-if (DQ.plant) { const p0 = DQ.plant; DQ.plant = (i, cid, o = {}) => { if (o.by) return p0(i, cid, o); planting = true; try { return p0(i, cid, o); } finally { planting = false; } }; }
-/* the crop's double: kinds the engine does not double (crop) get depthDbl inside depthCycle; yieldOf finds the crop */
 /* Scholarship: a finished study is one cycle */
 if (DQ.qev) { const q0 = DQ.qev; DQ.qev = (ev, k, n) => { const r = q0(ev, k, n); if (ev === 'study' && !DQ.forecasting && D.TECH && D.TECH[k]) studyDone(k); return r; }; }
-const studyDone = tid => { const sk = 'research', key = 'study:' + tid, t = D.TECH[tid], gain = DQ.researchXp ? Math.round(DQ.researchXp(t) * (DQ.xpMult ? DQ.xpMult(sk) : 1)) : 0, z = Z();
-  const ev = z.event; if (ev && ev.key === 'research') { xp(sk, gain); ev.left--; if (ev.left <= 0) { z.event = null; say(`${ev.name} heads home.`, ''); } }
-  else if (!ev && reached(sk, 'event') && chance(tid === 'field_notes' ? .01 : .05)) { const gift = D.GEM_WEIGHTS ? DQ.weighted(D.GEM_WEIGHTS) : null; z.event = { sk, key: 'research', name: 'A visiting scholar', left: 3, until: GT() + 600 * MIN, gift }; if (gift) give(gift, 1); say(`A visiting scholar arrives: your next 3 studies give double XP${gift ? `, and ${nm(gift).toLowerCase()}` : ''}.`); }
+const studyDone = tid => { const sk = 'research', key = 'study:' + tid;
   const b = best(key); b.done = (b.done || 0) + 1;
   DQ.orderTick(sk, key); };
 
@@ -844,8 +731,7 @@ DQ.depthDeliver = sk => { if (DQ.forecasting || !S()) return false; const z = Z(
 /* swap an order for another, at most once every 5 minutes of play */
 DQ.depthNewOrder = sk => { if (DQ.forecasting || DQ.depthOrderWait(sk) > 0) return false; const z = Z(); z.orders[sk] = (z.orders[sk] || 0) + 1; delete z.comm[sk]; DQ.depthOrder(sk); if (z.comm[sk]) z.comm[sk].at = GT(); if (DQ.save) DQ.save(); return true; };
 
-/* ---------- own spot and museum donations ---------- */
-DQ.depthSetOwn = (sk, key) => { if (!reached(sk, 'own') || skillOfKey(key) !== sk) return false; Z().own[sk] = key; if (DQ.save) DQ.save(); return true; };
+/* ---------- museum donations ---------- */
 DQ.depthDonate = id => { if (DQ.forecasting || !D.DEPTH_RARE[id] || Z().donated[id] || DQ.have(id) < 1) return false;
   const before = JSON.parse(JSON.stringify(S())); DQ.take(id, 1); Z().donated[id] = Date.now();
   if (DQ.museumScan) DQ.museumScan(); if (DQ.fxDirty) DQ.fxDirty();
@@ -858,41 +744,30 @@ if (Array.isArray(D.WINGS) && !D.WINGS.some(w => w.id === 'rarefinds'))
 /* the find moment (js/weight.js): a rare thing found at work is an epic find, titled the first time */
 if (DQ.WEIGHT && DQ.WEIGHT.workFindChance) { const w0 = DQ.WEIGHT.workFindChance; DQ.WEIGHT.workFindChance = o => { const r = D.DEPTH_RARE[o && o.item]; if (r) return r.legend ? D.DEPTH_LEGEND_CHANCE : D.DEPTH_RARE_CHANCE; return w0(o); }; }
 
-/* ================= the page: methods, the spot's line, events, orders; each shows once its level is reached ================= */
-const KIND_LABEL = { method: 'Method', cond: 'Weather and hour', event: 'Spot events', quality: 'Quality', record: 'Records', commission: 'Orders', legend: 'Legendary find', byproduct: 'By-products', own: 'Your spot', have: 'In the game' };
+/* ================= the page: ways of working, the spot's line, orders; each shows once its level is reached ================= */
+const KIND_LABEL = { method: 'Method', commission: 'Orders', legend: 'Legendary find', byproduct: 'By-products', finds99: 'At 99', have: 'In the game' };
 DQ.depthKindLabel = KIND_LABEL;
-const pctTxt = v => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`;
-DQ.depthMethodLine = (m, sk) => m.id === 'standard' ? 'No trade-off' : DQ.depthMethodWords(sk || m.sk, m).join(', ');
+/* the heaviest one you've had, on its field guide page */
+UI.heaviestHtml = (kind, id) => { const b = S() && Z().best[kind + ':' + id]; return b && b.kg ? `<p class="gp-kg">Your heaviest: <b>${kgTxt(b.kg)}</b></p>` : ''; };
 const dateTxt = t => { try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
 const condWord = c => D.DEPTH_COND_WORD[c] || c;
 /* the condition's own name, for the chip's sentence ("Best time: Dawn"; owner, 12 Dec 2026) */
 const COND_NAME = { rain: 'Rain', mist: 'Mist', snow: 'Snow', cloud: 'Cloud', clear: 'Clear skies', dawn: 'Dawn', day: 'Day', dusk: 'Dusk', night: 'Night' };
 /* Show, don't explain (owner, 29 Nov 2026): each mechanic is a small picture with a few words; the detail lives in its
    passive tooltip. The next mechanic within reach shows as a dim, locked slot with its level. */
-const MAKERS = new Set(['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting']);
-const pc = v => Math.round(Math.abs(v) * 100);
-/* the one line on a method: its main gain, then its main cost, in plain words (the tooltip has every number) */
-const methodStat = (sk, m) => { if (m.id === 'standard') return ''; const w = DQ.depthMethodWords(sk, m);
-  const gain = [[m.rare > 1 ? (m.rare - 1) : 0, `${rarePhrase(sk)} ×${m.rare}`], [m.xp > 1 ? (m.xp - 1) * 2 : 0, `XP +${pc(m.xp - 1)}%`], [m.dbl > 0 ? m.dbl * 3 : 0, `${dblPhrase(sk)} +${pc(m.dbl)}%`], [m.speed > 0 ? m.speed * 2 : 0, `Speed +${pc(m.speed)}%`]].sort((x, y) => y[0] - x[0])[0];
-  const cost = [[m.risk ? 1 : 0, 'may give way'], [m.speed < 0 ? -m.speed * 2 : 0, 'slower'], [m.xp < 1 ? (1 - m.xp) * 2 : 0, 'less XP'], [m.rare < 1 ? (1 - m.rare) : 0, MAKERS_SET.has(sk) ? 'fewer masterworks' : 'fewer rare finds']].sort((x, y) => y[0] - x[0])[0];
-  return [gain[0] > 0 ? gain[1] : '', cost[0] > 0 ? cost[1] : ''].filter(Boolean).join(', '); };
-const methodTip = (sk, m) => m.id === 'standard' ? 'The usual way' : `${m.name}: ${DQ.statSay ? DQ.statSay(DQ.depthMethodWords(sk, m).filter(Boolean).join(', '), sk) : DQ.depthMethodWords(sk, m).join(', ')}${m.scope ? (m.scope === 'drill' ? ' (practice yard)' : ' (Alchemy)') : ''}. ${m.note}`;
+/* the one line on a way of working: what it gives and what it costs, in plain words (the tooltip has the numbers) */
+const methodStat = (sk, m) => m.id === 'standard' ? 'Quickest to level' : `${m.goods ? `${Math.round(m.goods * 100)}% more ${words(sk)[0]}` : findsPhrase(sk)}, less XP`;
+const methodTip = (sk, m) => m.id === 'standard' ? 'The usual way, and the quickest to level' : `${m.name}: ${DQ.statSay ? DQ.statSay(DQ.depthMethodWords(sk, m).join(', '), sk) : DQ.depthMethodWords(sk, m).join(', ')}. ${m.note}`;
 const METHOD_ART = {
-  nets: 'fish', harpoon: 'ranged', coppice: 'woodcutting', oldgrowth: 'woodcutting',
-  prospect: 'lens', shoring: 'shield', blasting: 'flame', gloves: 'glove',
-  distraction: 'coin', disguise: 'cloak', rotation: 'farming', cloches: 'plant',
-  fresh: 'paw', old: 'clock', blind: 'hunting', simmer: 'cooking', preserve: 'jar',
-  temper: 'hammer', batch: 'smithing', quench: 'water', careful: 'crafting', quick: 'clock',
-  sets: 'crafting', seasoned: 'woodcutting', rough: 'carpentry',
-  cold: 'snow', decoct: 'bottle', distil: 'herbalism', slow_ink: 'book', runeburn: 'rune',
-  close: 'lens', skim: 'clock', crossref: 'book', cargo: 'chest', trawl: 'fish', stars: 'star',
-  digs: 'mining', paths: 'pin', carto: 'map', gentle: 'heart', coax: 'paw', footwork: 'boot',
-  heavy: 'hammer', quick_nock: 'ranged', long_draw: 'bow', careful_alch: 'bottle', quick_alch: 'clock'
+  nets: 'fish', harpoon: 'ranged', coppice: 'woodcutting', oldgrowth: 'woodcutting', prospect: 'lens', shoring: 'shield',
+  distraction: 'coin', disguise: 'cloak', rotation: 'farming', cloches: 'plant', fresh: 'paw', blind: 'hunting',
+  simmer: 'cooking', preserve: 'jar', temper: 'hammer', batch: 'smithing', careful: 'crafting', quick: 'clock',
+  seasoned: 'woodcutting', rough: 'carpentry', cold: 'snow', distil: 'herbalism', slow_ink: 'book', runeburn: 'rune',
+  cargo: 'chest', stars: 'star', digs: 'mining', paths: 'pin'
 };
 const methodIcon = m => m.id === 'standard' ? ico('check') : DQ.artImage('icon', METHOD_ART[m.id], 16) || ico('crafting');
 /* the next step a skill will open, for its dim slot */
 const nextStep = sk => { const L = lvl(sk); return (D.DEPTH_REWARDS[sk] || []).find(x => x.kind !== 'have' && x.lvl > L) || null; };
-const lockTip = (sk, x) => `text:${D.DEPTH_SKILL_NAME(sk)} ${x.lvl}: ${x.name}`;
 /* the ways of working: a labelled dropdown once there are two or more (js/dropdown.js); before that, the dim slot of the first */
 const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return ''; const open = all.filter(m => DQ.depthMethodOpen(sk, m)), nx = nextStep(sk);
   const soon = nx && nx.kind === 'method' ? nx : null; /* no lone locked slot beside the task before any method opens (Keep it short, 6 Dec 2026) */ if (!open.length) return '';
@@ -920,44 +795,30 @@ const condPic = (c, k = 1) => { const A = DQ.pixelArt; if (!A || !A.url || !A.Sp
   else if (c === 'cloud') { cl(2, 6, cloud); }
   else if (c === 'scale') { const br = R('#c89a40'); s.line(8, 2, 8, 13, br); s.line(2, 5, 14, 5, br); s.line(2, 5, 1, 9, br); s.line(2, 5, 4, 9, br); s.line(14, 5, 12, 9, br); s.line(14, 5, 15, 9, br); s.rect(1, 9, 4, 1, br); s.rect(12, 9, 4, 1, br); s.rect(5, 13, 7, 2, br); }
   else if (c === 'eye') { s.ell(8, 8, 6.5, 4, R('#f0ece0'), { flat: true }); s.ell(8, 8, 2.6, 2.6, R('#5a8ac8')); s.dot(8, 8, R('#1a1a28')); s.dot(7, 7, R('#ffffff')); }
-  else if (c === 'rubble') { const st = R('#8c8478'), dk = R('#6a6258'); s.ell(5, 12, 3.5, 2.5, st); s.ell(11, 12, 3.5, 2.8, dk); s.ell(8, 8, 3, 2.5, st); s.ell(12, 6, 1.6, 1.4, dk); s.dot(3, 5, st); }
   else if (c === 'soil') { s.ell(8, 12, 6.5, 3, R('#6a4428')); s.line(8, 10, 8, 5, R('#5aa040')); s.ell(6, 5, 2, 1.2, R('#6ac050')); s.ell(10, 4, 2, 1.2, R('#6ac050')); }
   return s; }); };
 const condImg = (c, size = 32) => { const u = condPic(c, size % 16 === 0 ? Math.max(1, size / 16) : 1); return u ? `<img class="px dp-cpic" src="${u}" width="${size}" height="${size}" alt="">` : ico(c === 'night' || c === 'dusk' ? 'moon' : 'sun'); };
-const COND_LABEL = { rain: 'Rain', mist: 'Mist', snow: 'Snow', cloud: 'Cloud', clear: 'Clear', dawn: 'Dawn', day: 'Day', dusk: 'Dusk', night: 'Night' };
-/* the spot's weather or hour: its picture, lit when it matches now; the reasons in the tooltip */
-const condHtml = key => { const sk = skillOfKey(key), c = condOf(key), L = CFG[sk] || {}, forLegend = L.condLegend && L.legend && reached(sk, 'legend') && !Z().found[L.legend.id]; if (!c || !(L.condLegend ? forLegend : reached(sk, 'cond'))) return '';
-  const n = DQ.depthNow(), on = condOn(key), isW = WEATHER.includes(c), verb = (CFG[sk] || {}).verb || 'Best';
+/* the weather or hour a spot's legend waits for: its picture, lit when it matches now; the reasons in the tooltip */
+const condHtml = key => { const sk = skillOfKey(key), c = condOf(key), L = (CFG[sk] || {}).legend; if (!c || !L || !reached(sk, 'legend') || Z().found[L.id]) return '';
+  const n = DQ.depthNow(), on = condOn(key), isW = WEATHER.includes(c);
   const off = isW && weatherOff() && c !== 'clear' ? ' Weather is off in Settings.' : !isW && alwaysDay() && c !== 'day' ? ' Always daytime is on in Settings.' : '';
-  const bonus = sk === 'beastmastery' ? `${dblPhrase(sk)} +15%` : `${dblPhrase(sk)} +15%, ${rarePhrase(sk).toLowerCase()} ×3`;
-  return `<span class="dp-chip dp-cond ${on ? 'on' : ''}" data-dpk="cond" data-tip="text:${esc(`${forLegend ? `The legendary find only turns up ${condWord(c)}` : `${verb} ${condWord(c)}. ${condWord(c)[0].toUpperCase() + condWord(c).slice(1)}: ${bonus[0].toLowerCase() + bonus.slice(1)}`}. It is ${NOW_WORD[isW ? n.weather : n.phase] || ''} now.${off}`)}"><span class="dp-text">${forLegend ? 'Legend turns up' : isW ? 'Best weather' : 'Best time'}: <b>${esc(COND_NAME[c] || c)}</b></span>${on ? '<i class="dp-on">now ✓</i>' : ''}${condImg(c)}</span>`; };
-const eventHtml = key => { const ev = Z().event; if (!ev || (ev.key !== key && !(key === 'research' && ev.key === 'research'))) return '';
-  const w = words(ev.sk);
-  return `<span class="dp-event" data-dpk="event">${ico('star')}<b>${esc(ev.name)}!</b><span>Doubles your ${esc(w[0])} for ${ev.left} more ${esc(ev.left === 1 ? w[1].replace(/(es|s)$/, '') : w[1])}</span></span>`; };
-/* what a spot hides and keeps: its rare thing (a silhouette until found), records, the legend, its by-product */
+  return `<span class="dp-chip dp-cond ${on ? 'on' : ''}" data-dpk="cond" data-tip="text:${esc(`The legendary find only turns up ${condWord(c)}. It is ${NOW_WORD[isW ? n.weather : n.phase] || ''} now.${off}`)}"><span class="dp-text">Legend turns up: <b>${esc(COND_NAME[c] || c)}</b></span>${on ? '<i class="dp-on">now ✓</i>' : ''}${condImg(c)}</span>`; };
+/* what a spot hides: its rare thing (a silhouette until found), the legend, its by-product */
 const itemPic = (id, dim) => `<span class="activity-item-art dp-ipic ${dim ? 'blackout' : ''}" style="--art-size:32px">${DQ.itemIco ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '').replace(/ alt="[^"]*"/, dim ? ' alt=""' : '$&') : ''}</span>`; /* a silhouette is never named, alt text included */
 /* a rare find's own chance here, and what makes it likelier (walks in its town, js/ruins.js's lookouts) */
 const rareSay = key => { const x = DQ.chartMult(key), t = spotTownOf(key), why = [DQ.chartOn(t) ? 'all your walks there' : '', DQ.lookoutAt(t) ? 'a lookout' : ''].filter(Boolean);
   return `${Math.round(D.DEPTH_RARE_CHANCE * x * 1e5) / 1e3}% a try${x > 1 && why.length ? `, more than usual because of ${why.join(' and ')}` : ''}`; };
-const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid = rareOfKey[key], z = Z(), bits = [], maker = key.startsWith('recipe:');
+const findsHtml = key => { const sk = skillOfKey(key), rid = rareOfKey[key], z = Z(), bits = [], maker = key.startsWith('recipe:');
   if (rid) { const f = z.found[rid]; bits.push(f ? `<span class="dp-chip dp-rare got" data-dpk="rare" data-tip="text:${esc(nm(rid))}, found ${esc(dateTxt(f.t))}${z.donated[rid] ? ', in the museum' : ''}"><span class="dp-text">Rare find: <b>${esc(nm(rid))}</b></span>${itemPic(rid)}${z.donated[rid] ? ico('museum') : ''}</span>`
     : `<span class="dp-chip dp-rare" data-dpk="rare" data-tip="text:Something rare hides here. Chance of finding it: about ${rareSay(key)}."><span class="dp-text">Rare find: <b>???</b></span>${itemPic(rid, true)}</span>`); }
   if (SPOT[key] && SPOT[key].kind === 'survey') { const t = SPOT[key].id, n = DQ.chartObs(t), on = n >= D.CHART_ODDS.at, tn = esc((D.TOWN[t] || {}).name || t);
     bits.push(`<span class="dp-chip dp-chart ${on ? 'on' : ''}" data-dpk="chart" data-tip="text:${on ? `You know ${tn} so well that rare finds anywhere there turn up twice as often.` : `Go on ${D.CHART_ODDS.at} walks round ${tn} and rare finds anywhere there turn up twice as often.`}"><span class="dp-text">${on ? `Chart: <b>rare finds ×2</b>` : `Chart: <b class="mono">${Math.min(n, D.CHART_ODDS.at)} / ${D.CHART_ODDS.at}</b>`}</span>${ico('map')}</span>`); }
-  const [gw1, gw2] = gradeWords(sk);
-  if (b && b.kg) bits.push(`<span class="dp-chip dp-kg" data-dpk="size" data-tip="text:${esc(`Your heaviest ${nm(SPOT[key].item).toLowerCase()}: ${kgTxt(b.kg)}`)}"><span class="dp-text">Heaviest: <b>${esc(kgTxt(b.kg))}</b></span>${condImg('scale')}</span>`);
   if (key.startsWith('thieve:') && DQ.skillUnlocked('thieving')) { const v = alertOf(key.slice(7)), n = Math.round(v / 2);
     bits.push(`<span class="dp-chip dp-alert ${v >= 6 ? 'hot' : ''}" data-dpk="alert" data-tip="text:${esc(`${v < .5 ? 'Not watching you.' : v >= 6 ? 'Watching you closely: you will be caught more often.' : 'Getting wary of you.'} Try somebody else and this one calms down.`)}">${condImg('eye')}${reached('thieving', 'signature') ? `<b>${Math.ceil(v)}/10</b>` : ''}<span class="dp-pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span>`); }
-  if (recordsOn(sk) && b && (b.fine || b.prize || b.master || b.done)) bits.push(`<span class="dp-chip dp-rec" data-dpk="record" data-tip="text:${esc(maker ? `${b.master || 0} masterworks here` : key.startsWith('study:') ? `Finished ${b.done || 0} times` : `${b.fine || 0} ${gw1} and ${b.prize || 0} ${gw2} here`)}${b.first ? esc(`, first ${dateTxt(b.first)}`) : ''}">${ico('trophy')}<span>${maker ? `${fmt(b.master || 0)} masterwork${b.master === 1 ? '' : 's'}` : key.startsWith('study:') ? `${fmt(b.done || 0)} done` : `${fmt(b.fine || 0)} ${esc(gw1)}, ${fmt(b.prize || 0)} ${esc(gw2)}`}</span></span>`);
   const L = (CFG[sk] || {}).legend; if (L && reached(sk, 'legend') && (SPOT[key] || maker)) { const got = !!z.found[L.id], ok = DQ.depthLegendOk(sk, key), m = methodsOf(sk).find(x => x.id === L.method);
-    bits.push(`<span class="dp-chip dp-leg ${got ? 'got' : ok ? 'on' : ''}" data-dpk="legend" data-tip="text:${got ? esc(L.name) + ', found' : `A legendary find hides here. It needs ${esc(m ? m.name : 'the right way of working')}, in the right weather or hour. ${DQ.depthLegendTries(sk).toLocaleString('en-GB')} of ${D.DEPTH_LEGEND_GUARANTEE.toLocaleString('en-GB')} tries; the last one is certain.`}">${got ? itemPic(L.id) : ico('star')}<b>Legend${got ? '' : ` ${DQ.depthLegendTries(sk).toLocaleString('en-GB')}/${D.DEPTH_LEGEND_GUARANTEE.toLocaleString('en-GB')}`}</b></span>`); }
+    bits.push(`<span class="dp-chip dp-leg ${got ? 'got' : ok ? 'on' : ''}" data-dpk="legend" data-tip="text:${got ? esc(L.name) + ', found' : `A legendary find hides here. It needs ${esc(m ? m.name : 'the right way of working')}, in the right weather or hour${lvl(sk) >= 99 ? ', and at 99 it is twice as likely' : ''}. ${DQ.depthLegendTries(sk).toLocaleString('en-GB')} of ${D.DEPTH_LEGEND_GUARANTEE.toLocaleString('en-GB')} tries; the last one is certain.`}">${got ? itemPic(L.id) : ico('star')}<b>Legend${got ? '' : ` ${DQ.depthLegendTries(sk).toLocaleString('en-GB')}/${D.DEPTH_LEGEND_GUARANTEE.toLocaleString('en-GB')}`}</b></span>`); }
   const by = (CFG[sk] || {}).by; if (by && reached(sk, 'byproduct') && byproductSpot(SPOT[key])) bits.push(`<span class="dp-chip dp-by" data-dpk="by" data-tip="text:Sometimes you also get ${esc(by.map(id => nm(id).toLowerCase()).join(' or '))} here">${by.map(id => itemPic(id)).join('')}</span>`);
   return bits.join(''); };
-/* the next mechanic within reach, as a dim slot (methods have theirs in the method row) */
-const SOON_ICON = { cond: 'sun', event: 'star', quality: 'trophy', record: 'trophy', commission: 'quest', legend: 'star', byproduct: 'bag', own: 'pin' };
-/* nothing stands in for a mechanic that is not open yet (owner, 12 Dec 2026: no tools a player can't use); the skill's
-   "Next · Lv N" line says what comes */
-const soonHtml = () => '';
 /* the Notice board's Wanted tab (js/notice_board.js): the styles whose bounties are open */
 DQ.depthOrderSkills = () => Object.keys(STYLE_SK).filter(sk => D.SK[sk] && reached(sk, 'commission'));
 DQ.depthOrderStyle = sk => !!STYLE_SK[sk];
@@ -969,11 +830,8 @@ DQ.depthOrderInfo = sk => { const o = DQ.depthOrder(sk); if (!o) return null; co
   return { o, what, have: DQ.depthOrderProgress(sk, o), ready: DQ.depthOrderProgress(sk, o) >= o.n, wait: DQ.depthOrderWait(sk), mon: m, swapEvery: ORDER_WAIT / MIN, waitTxt: waitTxt(DQ.depthOrderWait(sk)) }; };
 /* the swap's countdown: minutes, then seconds in the last minute */
 const waitTxt = ms => ms >= MIN ? `${Math.ceil(ms / MIN)}m` : `${Math.max(1, Math.ceil(ms / 1000))}s`;
-const ownHtml = (sk, key) => { if (!reached(sk, 'own') || !key) return ''; const mine = Z().own[sk] === key, tip = sk === 'beastmastery' ? `${dblPhrase(sk)} +10%` : `${rarePhrase(sk).toLowerCase()} ×2, ${dblPhrase(sk).toLowerCase()} +10%`;
-  return mine ? `<span class="dp-chip dp-own on" data-dpk="own" data-tip="text:Your own spot: ${tip}">${ico('pin')}<b>Yours</b></span>` : `<button class="btn sm dp-own" data-dpk="own" data-do="depthown" data-a="${sk}" data-b="${esc(key)}" data-tip="text:Make this yours: ${tip}${Z().own[sk] ? ` (now ${esc(keyName(Z().own[sk]))})` : ''}">${ico('pin')}Make mine</button>`; };
-/* the parts that change while you watch (the hour, an event, an order's count) */
-const rubbleHtml = key => { const z = Z(); return z.rubble && z.rubble.key === key && DQ.act && DQ.act.depthStall ? `<span class="dp-event dp-rubble" data-dpk="rubble">${condImg('rubble')}<b>The shoring gave way</b><span>Clearing rubble</span></span>` : ''; };
-const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) + rubbleHtml(key) : sk === 'research' ? eventHtml('research') : ''}${STYLE_SK[sk] ? '' : orderLine(sk)}`;
+/* the parts that change while you watch (the hour, an order's count) */
+const liveHtml = (sk, key) => `${key ? condHtml(key) : ''}${STYLE_SK[sk] ? '' : orderLine(sk)}`;
 /* Cooking's seasoning: its own choice, separate from the method */
 const seasonHtml = sk => { if (sk !== 'cooking' || !DQ.skillUnlocked('cooking') || !UI.dropdown) return ''; const cur = season();
   return `<div class="dp-methods dp-season" data-dpk="season">${UI.dropdown({ id: 'season-cooking', label: 'Seasoning', value: (D.DEPTH_SEASONING.find(x => x.id === Z().season && seasoningOpen(x.id)) || cur).id, act: { do: 'depthseason', a: 'cooking' },
@@ -982,7 +840,7 @@ const seasonHtml = sk => { if (sk !== 'cooking' || !DQ.skillUnlocked('cooking') 
 const compostHtml = sk => { if (sk !== 'farming' || !DQ.skillUnlocked('farming')) return ''; const cost = DQ.depthCompostCost(), full = ((S().farm || {}).plots || []).every((p, i) => soilOf(i) >= soilLimit());
   return `<button class="btn sm dp-compost" data-dpk="soil" data-do="depthcompost" ${cost && !full ? '' : 'disabled'} data-tip="text:${esc(full ? 'Every plot’s soil is as rich as it gets.' : cost ? `Dig compost into your poorest plot (uses ${cost.old_bone ? 'an old bone' : 'two burnt dishes'}). Rich soil gives extra crops at harvest.` : 'Compost needs two burnt dishes or an old bone.')}">${condImg('soil')}<span><b>Compost</b><small>${fmt(DQ.have('burnt'))} burnt dishes, ${fmt(DQ.have('old_bone'))} old bones</small></span></button>`; };
 UI.depthBlock = (sk, key, o = {}) => { if (!D.DEPTH[sk] || (DQ.skillUnlocked && !DQ.skillUnlocked(sk))) return '';
-  const meth = methodsHtml(sk) + seasonHtml(sk) + compostHtml(sk), finds = `${key ? recordHtml(key) : ''}${key ? ownHtml(sk, key) : ''}${soonHtml(sk)}`, live = liveHtml(sk, key);
+  const meth = methodsHtml(sk) + seasonHtml(sk) + compostHtml(sk), finds = key ? findsHtml(key) : '', live = liveHtml(sk, key);
   if (o.part === 'choices') return meth;
   if (o.part === 'notes' ? !finds && !live : !meth && !finds && !live) return '';
   const keyArg = esc((key || '').replace(/:/g, '|'));
@@ -1003,7 +861,6 @@ UI.DO.depthseason = (sk, id) => { if (!D.DEPTH_SEASONING.some(x => x.id === id &
 UI.DO.depthcompost = () => { if (DQ.depthCompost() !== false) { DQ.sfx && DQ.sfx('wood'); rerender(); } };
 UI.DO.depthdeliver = sk => { if (DQ.depthDeliver(sk)) rerender(); };
 UI.DO.depthneworder = sk => { if (DQ.depthNewOrder(sk)) rerender(); };
-UI.DO.depthown = (sk, key) => { if (DQ.depthSetOwn(sk, key)) { DQ.sfx && DQ.sfx('perk'); rerender(); } };
 UI.DO.depthdonate = id => { if (DQ.depthDonate(id)) { DQ.toast && DQ.toast(`${nm(id)} is in the museum now.`); DQ.sfx && DQ.sfx('perk'); if (UI.render) UI.render(false); } };
 
 /* into each activity page: the skill's open mechanics and, for the chosen spot, its line */

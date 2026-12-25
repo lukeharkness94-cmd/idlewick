@@ -668,7 +668,7 @@ dated line to the history file.
   for the first time; a companion gained (caught or hatched). **Toast**: everyday news rises at the side (a level that opens something to do, make or catch, and milestones 10, 25,
   50, 75, 90 and 99; any other level goes to the bell and the rail bar's pop, and a skill's small perks are never
   announced, the progress card above Uses showing one running "Perks so far" line instead; owner, 19 Dec 2026; quests ready, new and done, mini-bosses, defeats, a stopped task, achievements, field-guide ranks,
-  finds, eggs, world events, spot events): one on screen, at most three per burst, each gone after `DQ.NOTE_TTL`, none
+  finds, eggs, world events): one on screen, at most three per burst, each gone after `DQ.NOTE_TTL`, none
   over the Combat page in a fight, on Combat they rise above the tray under the stage, never over Food (`tests/live-notes.cjs`; owner, 19 Dec 2026), and anywhere they rise above a gold button they would cover, the shop's Buy included (22 Dec 2026). Layers, low to high: the page, a world event's pill, notes, pop-ups, tooltips, the big moments, which put a tooltip away as they open. **Log**: the bell only (a stopped task, whose reason sits on the Now card as "Stopped" with Resume or a route to what
   is missing; worker jobs, furniture, rumours, bait
   and read hints, museum entries, loot). One act is one treatment (`DQ.foldNotes`): a quest hand-in that teaches a
@@ -1151,12 +1151,16 @@ dated line to the history file.
   hurries it; finished at once under calm and reduced motion). A voyage's default is the ship's last order, type and
   destination (`S.shipLast`, `DQ.voyageDefault`); before any, a trading run to the nearest island. Departures, the queue
   and time away use it, and a hero with only the skiff who always takes the default still levels Sailing to 99.
-- **Perks and flourishes** (`js/skill_perks.js`): every skill has something real to do, make, catch or choose at least every ten levels, and nothing is
-  added only to fill a gap (owner, 24 Dec 2026, docs/layer-audit-2026-12-24.md; the named +1% perks still there fold into one
-  line a skill as each programme step replaces them), plus a 99
-  capstone, written into `D.UNL`; effects go only through `DQ.extraXp`, `DQ.extraSpeed`, `DQ.dblChance`, `DQ.fx`,
-  `DQ.researchRate`, `DQ.brew`. Flourishes (`D.FLOURISH`) repeat an action's XP and output, never in forecasts or for
-  burnt food. `NO_PERKS=1` boss sims must match the default.
+- **Perks are one steady line a skill** (owner, 24 and 25 Dec 2026; `D.STEADY`, `js/skill_perks.js`): what the named +1% perks added up to grows
+  evenly with the level, on the skill's page and in its Perks pop-up as one sum (`UI.perkSum`). Every skill has something real to do, make,
+  catch or choose at least every ten levels, and nothing is added only to fill a gap (docs/layer-audit-2026-12-24.md). Effects go
+  only through `DQ.extraXp`, `DQ.extraSpeed`, `DQ.dblChance`, `DQ.fx`, `DQ.researchRate`, `DQ.brew`. `NO_PERKS=1` boss sims must
+  match the default.
+- **One lucky extra** (owner, 25 Dec 2026; `DQ.luckChance`, `DQ.luckWord` in js/depth.js, `tests/lucky-extra.cjs`): one go in twenty gives three
+  more of the same and half the XP again (a lift: its coins three times over), and at a bench one in sixty gives three more and the XP again.
+  From level 1, in every gathering and making skill, in the craft's own words (a specimen, a flawless log, a perfect plate). It took the
+  place of flourishes, fine and prize goods, the masterwork roll and spot events; don't add another. "Masterwork" is a weapon's finish and
+  nothing else.
 - **Field guide** (`js/guide_materials.js`, `js/mastery.js`; chapters and sections owner 7 Dec 2026, `js/guide_sections.js`, docs/field-guide-plan.md, `tests/guide-sections.cjs`): the rail lists chapters only (Creatures as one chapter, regions as chips inside it and the gathering chapters); each chapter has one kind of section (creatures by family with Legends for bosses and challengers, fish by habitat, trees by tier, rocks by kind, recipes by use as on the skill's page, practice by style or course), every entry in exactly one; chapters, sections and region chips count things met (the bar) and entries filled, counting only what the hero can reach: an entry once met, once its town is reached, or with no town once it is open (owner, 19 Dec 2026, polish sweep); a section's undiscovered fold into one "N still to discover here" row led by the next one or two you can meet now; near its next entry is a brass ring, not words; filters are only the region chips, Near completion, Undiscovered and a search that never matches an unmet name, and Clear resets them; a Next up strip of at most five things you can do now leads to the activity, with no pop-up or badge. a creature's full page shows it large and by itself on the
   page like a drawn plate, no frame or box (owner, 29 Nov: "a much larger view", then "I don't want them in a portrait. I
   want them by themselves like someone's taken a photo or drawn them"; 192 px on desktop, 128 px on phones, a
@@ -1350,8 +1354,8 @@ dated line to the history file.
   (owner, 22 Dec 2026; `js/kept_offers.js` `DQ.keptOffer`, `tests/rule-breaks.cjs`): its buttons are Buy and Not now, and
   Not now puts it on the Rare wares shelf of its town's shop (`S.shelf`) until it is bought, paid and handed over
   together; a new offer of this kind registers there. Boss estimates begin
-  qualitative, with details earned through a 45-second scout or a real attempt. Unattended methods cause no new
-  shoring collapse, pickpocket injury/alertness/notoriety or field-trap breakage. Source work guarantees a first rare
+  qualitative, with details earned through a 45-second scout or a real attempt. Unattended work causes no new
+  pickpocket injury, alertness or notoriety and no field-trap breakage. Source work guarantees a first rare
   find by 4,000 successful actions; existing legends also have staged quest leads. Selected side stories offer two
   approaches and permanent recipes. A restored town's festival, once funded through its world event, returns every week (`D.TOWN_OCCASIONS`). Optional paid salvage crews credit
   up to a quarter of a restoration's timber and appear at the site. Keep ordinary unlocks, consumable use, atomic
@@ -1684,8 +1688,6 @@ dated line to the history file.
   spot, at the bonus any weak spot gives and never more, and are never resisted for it. It shows on the weapon in the hero's hand
   and on the foe card, stays through every handle and finish (`S.attune`, by the plain weapon's id), and is changed for five more.
   From 22 to 46 the bench enchants five things for the hearth, once each: looks only.
-- **Steady lines** (`D.STEADY`, js/skill_perks.js): Scholarship, Enchanting, Carpentry and Exploration have no named small perks; the same
-  strength grows evenly with the level as one line. Each later step folds its own skills' the same way.
 - **Seven more legends** (owner, 4 Dec 2026: "Add seven, Muse's numbers"; `js/legends_seven.js`,
   `tests/legends-seven.cjs`): Scholarship, Beastmastery, Melee, Ranged, Magic and Athleticism each hide a legendary
   find, and Defence and Health share the old fighter's. From level 80 every finished action (a study, a session or
@@ -1721,26 +1723,27 @@ dated line to the history file.
   Old fighter's guild (Warden Ignis, invited at both 99); Athleticism's is Coach Marro's in Cold Edge. Titles already
   earned are kept (Health's included); a guild quest begun on older tasks keeps a ready claim and otherwise starts
   again on the new ones. Never reset earned ranks.
-- **Skill depth** (owner, 29 Nov; `js/depth.js`, docs/skill-depth.md): each skill has its own depth, a new mechanic
-  at 10, 20 ... 90 and 99 (`D.DEPTH`, internal data; each step is a real layer or something the game already unlocks
-  then, `have`, checked against `D.UNL`). The sixteen non-combat skills and the fighting skills (Melee, Ranged, Magic, Athleticism; 4 Dec) also show eight milestones in the perk reference, five shared and three gold-edged decisions. Individual reward gates stay in D.DEPTH_REWARDS. Each mechanic appears on its
+- **Skill depth** (owner, 29 Nov; `js/depth.js`, docs/skill-depth.md): each skill has its own depth: what it opens as it
+  grows (`D.DEPTH`, internal data; each step is a real layer or something the game already unlocks then, `have`, checked against
+  `D.UNL`), as many steps as there are real things and never padded to a round number (owner, 25 Dec 2026). The perk reference shows
+  them as milestones, with a gold edge on the skill's own decisions. Individual reward gates stay in D.DEPTH_REWARDS. Each mechanic appears on its
   page once it opens, with no placeholders for later ones, and is announced like any unlock through a stat line in
-  `D.UNL` (level-up note, "Next at level N"). The mechanics: methods (trade-offs only, through `DQ.extraSpeed`/`dblChance`/
-  `extraXp`, saved in `S.depth.method`), the spot's weather or hour (`DQ.townWeather`, `DQ.townLight`; +15% double,
-  rare x3; seasons stay visual), spot events (owner, 4 Dec 2026; `tests/spot-events.cjs`: 1 in 400 an action, climbing after
-  400 without one and certain by 800, `DQ.depthEventChance`; it never asks (owner, 11 Dec 2026): it is taken at
-  once with a small note, double for the next six and half the time a by-product or a gem, and Welcome Back names those
-  from time away; being there adds one rare roll), quality and
-  records, bounties from met townsfolk for Melee, Ranged and Magic (atomic; a swap every 5 minutes of play, the row
+  `D.UNL` (level-up note, "Next at level N"). The mechanics: **two ways of working beside Standard** (owner, 25 Dec 2026: 48 became
+  28; `D.DEPTH_METHODS`, `D.DEPTH_WAY`, saved in `S.depth.method`): in each of the fourteen gathering and making skills one gives 20%
+  more of what the work gives (10% at a bench) and one turns up rare finds (a bench: its perfect piece) twice as often; both earn 10%
+  less XP, so Standard is always the quickest to level, and neither touches speed or the double chance. The spot's own weather or hour
+  matters to its legend and nothing else (`DQ.townWeather`, `DQ.townLight`; seasons stay visual). At 99 rare finds and the legend turn up
+  twice as often wherever you work (`finds99`, in place of a spot of your own). The heaviest fish and crop of a kind is on its field
+  guide page. Bounties from met townsfolk for Melee, Ranged and Magic (atomic; a swap every 5 minutes of play, the row
   saying so while it counts down; handled on the Notice board's Wanted tab, each style's page keeping one line in its header beside its seal; no Bounties tab), counting
-  only wins with that style's weapon, `S.styleWins`), legends, by-products with recipes, and your own spot at 99. Every gathering spot, hunting
+  only wins with that style's weapon (`S.styleWins`); legends; by-products with recipes. Every gathering spot, hunting
   animal, crop, voyage and survey hides a rare curio (`D.DEPTH_RARE`, about 1 in 2,000) with its own art, donated to
   the museum's Lucky finds wing. **Field charts** (owner, 21 Dec 2026, polish sweep decision 27: "Charts raise curio odds", "After 300 observations there"; `D.CHART_ODDS`, `DQ.chartOn`, `tests/chart-odds.cjs`): once a town's observations reach 300, every spot's rare curio in that town turns up twice as often, the guarantee unchanged; the Observations detail shows "Chart: n / 300", then "Chart: rare finds ×2". A skill's legend is a 1 in 2,000 chance per try and certain within 2,500 (`D.DEPTH_LEGEND_CHANCE`,
   `D.DEPTH_LEGEND_GUARANTEE`; the count shows on its chip). Every legend, old and new, has an entry in the Museum's Lucky finds wing
   (??? until found, its count while open, its level before that) and Welcome Back says what time away did to a count
   (`DQ.depthLegendList`, `tests/legend-list.cjs`). Each skill's additions are its own (owner: "every skill's new additions to feel unique
   to the skill"): the craft's names, pictures and words, and mechanics of its own where the design calls for them
-  (catches weighed, shoring that can give way, wary marks, soil and compost per plot, seasoning). Stage 2 builds each
+  (catches weighed, wary marks, soil and compost per plot, seasoning). Stage 2 builds each
   skill's own systems in batches (owner, 30 Nov: about five skills a batch, each tested, merged and published on its
   own) behind the steps that already name them (a step's `sys`, `DQ.depthSys`; a step is reworded only to say what it
   now does). **Systems open one at a time** (owner, 13 Dec 2026, review C7; `js/depth_stages.js`, `tests/depth-stages.cjs`):
@@ -1750,16 +1753,14 @@ dated line to the history file.
   One whose level is reached while the one before is unused is "next up": not usable, named under the open one's guide
   with what to do. An open, unused system shows a short first-use guide on its page (a met giver's face, one line in
   their voice, a recipe button where there is one), and the level-up or first use that opens it is its unlock moment
-  with the same line. Older saves are seeded so nothing open closes. Perks, flourishes and level-up lines are unchanged. Batch 1, the gathering skills (`js/depth_gather.js`): fine and prize fish, logs, ore and crops kept apart
-  (`S.depth.grade`, never more than held, pack and bank together) and used first by recipes for a better masterwork
-  chance (fine +3 points, prize +8, at most +20); the bait each fish prefers (Fishing 10, replacing live bait; learned
+  with the same line. Older saves are seeded so nothing open closes. Batch 1, the gathering skills (`js/depth_gather.js`): the bait each fish prefers (Fishing 10, replacing live bait; learned
   after the catch, ♥ ✗ ?, a toggle with one bait known, the Bait dropdown with two); fish pots (Fishing 30, three, a
   catch every 10 minutes up to 6, away too); coppice poles (Woodcutting 30); an ancient tree and a deep shaft at your
   best spot (Woodcutting and Mining 80, about three hours of swings, saved, a haul, an heirloom for the museum, then a
   bigger one); notoriety per town (Thieving 40, cools with game time); cross-bred crops (Farming 50, three
   hybrids with art, growth stages and a Cooking use, never named before found) and livestock lines (60, generations and
   an inherited trait). New items have art and a use (`D.DEPTH_USES`). Nothing runs in forecasts; time away uses game
-  time. The +1% perks stay until they fold into the steps (`tests/depth.cjs`, `tests/depth-2a.cjs`).
+  time (`tests/depth.cjs`, `tests/depth-2a.cjs`).
 
 ## 6. Tests to know
 
@@ -1769,6 +1770,6 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
 `study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`. `ls tests` is the full list.

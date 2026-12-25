@@ -57,6 +57,9 @@ const audit = async (p, { all = false } = {}) => p.evaluate(async all => {
     if (kind === 'crop') return !!q(`#view .seed-choice.on[data-a="${cssId}"]`) || !!q(`#view [data-farm-target="${cssId}"]`);
     if (kind === 'animal') { const row = q(`#view #buy-${cssId}`); return !!row && !row.hidden && !row.closest('[hidden]'); }
     if (kind === 'brew') return !!q(`#view [data-do="brew"][data-a="${cssId}"]`);
+    /* Exploration has one row a town (24 Dec 2026): a walk round a town you haven't charted lands on that town's chart, which comes first */
+    const x = kind === 'recipe' && D.RECIPES[key], town = x && x.skill === 'exploration' && !x.long && (x.walk || x.town);
+    if (town && !DQ.surveyKnown(town)) return !!q(`#view [data-do="act"][data-b="survey_${CSS.escape(town)}"]`);
     return !!q(`#view [data-do="act"][data-b="${cssId}"]`);
   };
   const T = DQ.guideTopics();

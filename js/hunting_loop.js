@@ -1,7 +1,6 @@
 /* Lightweight Hunting/Crafting/Beastmastery loop. Preserve train:lure save IDs, existing eggs and all earned XP. */
 (() => {
 const Q=window.DQ,D=Q.data,UI=Q.ui,S=()=>Q.S,{esc,ico}=Q;
-if(D.FLOURISH)D.FLOURISH.hunting='Good trail!';
 Q.isFieldHunt=a=>!!a&&a.kind==='train'&&String(a.id).startsWith('lure:');
 Q.migrateHuntingLoop=st=>{if(st.hunt.loopVersion===undefined){const worked=st.act?.kind==='train'&&String(st.act.id).startsWith('lure:')||Object.keys(st.mast||{}).some(k=>k.startsWith('train:lure:'));st.hunt.legacyFieldLevel=worked?D.lvlOf(st.xp.beastmastery||0):0;if(worked)st.unlocked.hunting=true;st.hunt.loopVersion=1;}return st;};
 Q.fieldAccessLevel=()=>Math.max(Q.lvl('hunting'),S().hunt.legacyFieldLevel||0);
