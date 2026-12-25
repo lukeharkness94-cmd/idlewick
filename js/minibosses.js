@@ -46,7 +46,8 @@ mini('lanternjack', 'Lanternjack', 'saltmere', 33, 86, 8, 28, 22, [120, 240], '#
 mini('hoarfang', 'Hoarfang', 'ironpeak', 42, 150, 11, 38, 32, [200, 380], '#b8d0e0',
   [['wolf_pelt', [3, 6], 1], ['coin_pouch', [1, 2], .5], ['mithril_helm', [1, 1], .04], ['treasure_chest', [1, 1], .1]],
   { short: 'Hoarfang', req: 31, first: 'mithril_helm', special: { every: 4, mult: 1.5, name: 'Pack howl' }, won: 'The pass is quiet. The pack has gone back up the mountain.' });
-mini('cairnwarden', 'The Cairn Warden', 'ironpeak', 49, 205, 15, 42, 46, [280, 520], '#8a8f98',
+/* its health came down from 205 on 25 Dec 2026 (owner: "Ease one, label one"): 4 in 10 plain heroes beat it, against 9 in 10 or more at every other challenge */
+mini('cairnwarden', 'The Cairn Warden', 'ironpeak', 49, 164, 15, 42, 46, [280, 520], '#8a8f98',
   [['ore_coal', [6, 12], 1], ['coin_pouch', [1, 2], .5], ['mithril_shield', [1, 1], .04], ['treasure_chest', [1, 1], .12]],
   { short: 'the Cairn Warden', req: 38, first: 'mithril_shield', special: { every: 4, mult: 1.6, name: 'Rockfall' }, won: 'The cairn is a heap of stones again. The high road is open as far as the glacier.' });
 mini('bellringer', 'The Drowned Bellringer', 'gloomfen', 60, 290, 21, 56, 50, [420, 760], '#6a8a7a',

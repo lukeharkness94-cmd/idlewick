@@ -58,6 +58,7 @@ DQ.beastVictory = () => {};         // beastmastery.js: the companion's share of
 DQ.abilUnlocked = () => false;      // plan.js: which combat abilities are open
 DQ.ability = () => false;           // plan.js: whether a slotted ability is in use
 DQ.pace = () => DQ.data.PACE.steady; // plan.js: the chosen pace (data3.js has the table)
+DQ.typeRules = () => ({ acc: 1, pin: .75, kite: .7 }); // plan.js: what a weak hit, a pin and Keep Distance do to this foe
 DQ.typeMult = () => 1;              // plan.js: the weak-point and resistance multipliers
 DQ.weakOf = () => ({ weak: [], resist: [] }); // plan.js: a creature's weak points and resistances
 DQ.countsAs = (m, f, dt) => dt;    // attune.js: the damage type a hit counts as, with the elements on the weapon

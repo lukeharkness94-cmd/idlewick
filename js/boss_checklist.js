@@ -51,7 +51,8 @@ Q.bossAbility = () => {
 Q.bossFood = () => {
   const have = (Q.foods ? Q.foods() : []).reduce((n, f) => n + Q.have(f), 0), auto = S().settings.autoEat !== false;
   let lasts = ''; try { const e = Q.expedition && Q.expedition(); if (e && !e.unknown) lasts = `Food lasts about ${Q.expeditionSpan(e.minutes)}`; } catch (e) {}
-  return { done: have > 0 && auto, have, auto, lasts };
+  const plan = Q.mealPlan && boss() ? Q.mealPlan(boss()) : null; /* a first fight counts meals (owner, 25 Dec 2026) */
+  return { done: (plan ? plan.n >= plan.cap : have > 0) && auto, have, auto, lasts, plan };
 };
 Q.bossChecklist = () => {
   const b = boss(); if (!b) return null;
@@ -61,8 +62,8 @@ Q.bossChecklist = () => {
       action: a.own ? { do: 'equip', a: a.own, text: 'Equip' } : a.smith ? { do: 'skillrecipe', a: a.smith, text: 'Go to the forge' } : a.shop ? { do: 'bossshop', a: a.shop, text: 'See it in the shop' } : null },
     { key: 'ability', done: ab.done, label: ab.done ? (ab.none ? 'No abilities learned yet' : 'Ability slots filled') : `Slot ${D.AB[ab.id].name}`,
       action: ab.done ? null : { do: 'bossabil', a: ab.id, text: 'Slot it' } },
-    { key: 'food', done: f.done, label: f.have ? `${Q.fmt(f.have)} food, ${f.lasts ? f.lasts.replace(/^Food lasts/, 'lasts') : 'healing ready'}, auto-eat ${f.auto ? 'on' : 'off'}` : 'No food in your pack',
-      action: f.have && !f.auto ? { do: 'bossautoeat', a: '', text: 'Turn on auto-eat' } : !f.have ? { do: 'bossfood', a: '', text: 'Get food' } : null }
+    { key: 'food', done: f.done, label: f.have && f.plan ? `${f.plan.n < f.plan.cap ? `${f.plan.n} of ${f.plan.cap}` : f.plan.cap} meals packed, auto-eat ${f.auto ? 'on' : 'off'}` : f.have ? `${Q.fmt(f.have)} food, ${f.lasts ? f.lasts.replace(/^Food lasts/, 'lasts') : 'healing ready'}, auto-eat ${f.auto ? 'on' : 'off'}` : 'No food in your pack',
+      action: f.have && !f.auto ? { do: 'bossautoeat', a: '', text: 'Turn on auto-eat' } : !f.done ? { do: 'bossfood', a: '', text: 'Get food' } : null }
   ] };
 };
 const allDone = c => c && c.items.every(i => i.done);

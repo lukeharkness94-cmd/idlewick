@@ -41,7 +41,7 @@ dated line to the history file.
   empty list), which the file that owns it replaces as it loads. Leaving any non-core script out of index.html leaves
   its feature absent and fishing and combat whole (`tests/script-removal.cjs`, its `KNOWN` list empty). A new hook gets
   its default there; a data table read by a core file is read with a fallback.
-- **Evidence for balance changes:** combat `node scripts/sim-bosses.cjs` (COUNTER=1, COMPARE=1, PARITY=1, TOWERS=1,
+- **Evidence for balance changes:** combat `node scripts/sim-bosses.cjs` (the whole shipped game, 15 meals; COUNTER=1, HAND=1, CHAMPS=1, COMPARE=1, PARITY=1, TOWERS=1,
   NO_PERKS=1; see docs/combat-balance.md) and `node scripts/sim-uniques.cjs`; coins past hour 100
   `node scripts/sim-late-economy.cjs player checkin 45 7` and `player keen 32 7` (`rates`: an hour of the best job in each
   skill; `road`: the hours between town gates) and hours to 99 `node scripts/sim-skill-hours.cjs`, what orders pay `node scripts/sim-orders.cjs`, read against
@@ -919,9 +919,16 @@ dated line to the history file.
   three"); other skills spend them and never make them: Enchanting's Gems workings turn two of a gem into the next
   (sapphires to emerald, emeralds to ruby, rubies to diamond) and Crafting's Birch traps recipe makes fieldwork traps.
   A new art, spell or weapon must not add net power without re-running the boss and
-  PARITY sims (a plain hero, a sword in the region's gear with 15 fish, wins about 70% at every town boss's gate,
-  Grubnash included, and a prepared one about 95%; owner, 13 Dec 2026: "Rebalance to ~70%"; each boss's health edge
+  PARITY sims (a plain hero, a sword in the region's gear with 15 meals, wins about 70% at every town boss's gate,
+  Grubnash included, and one with the right weapon about 90% or better; owner, 13 and 25 Dec 2026; each boss's health edge
   is in `D.BOSS_EDGE`, js/data3.js, docs/combat-balance.md).
+- **Fifteen meals at a boss** (owner, 25 Dec 2026: "15 meals, first win only", "Soften both sides"; `D.BOSS_MEALS`,
+  `DQ.mealCap`, `DQ.mealsLeft` in js/engine.js, `DQ.mealPlan` in js/plan.js, `tests/boss-meals.cjs`): until a town boss is first
+  beaten the hero can eat 15 times in that fight, by hand and by Auto-eat, live, away and in forecasts. Once it is beaten there
+  is no limit, and challenges, champions, towers and the Bell Raids never have one. The Food panel counts the meals left
+  during the fight, the boss card and the Before checklist count the meals packed, and the advice asks for 15, then for
+  better food. On bosses and tower floors a weak spot is +20% (+40% with Elemental Focus), a resisted hit does 85%, and Pin
+  Down and Keep Distance work half as well (`D.TYPE_RULES.boss`, `DQ.typeRules`); ordinary creatures keep +50% and 50%.
 - **Defence and Health are attributes** (owner, 4 Dec 2026): neither has a rail row, a page or a stance. Every fight
   trains them (`D.ATTR_XP`, 4/3 a point of damage each, as the weapon's skill): Health is paid when the creature
   falls, Defence half on each blow turned aside and the rest for coming through the fight; a retreat or defeat pays
@@ -1500,7 +1507,8 @@ dated line to the history file.
   that earned one keeps its coins (`tests/museum-fold.cjs`).
 - **World Life** (all optional, data-driven, nothing in main progression depends on them): museum (`D.WINGS`, one
   permanent bonus per finished wing), hidden recipes (`D.SECRET_RECIPES`, never listed or sold before heard), trial
-  towers (visible but locked until Combat 10, including direct fights, `D.TOWERS`, cutaway view `js/tower_cutaway.js`, nothing may require a tower), ambient audio.
+  towers (visible but locked until Combat 10, including direct fights, `D.TOWERS`, cutaway view `js/tower_cutaway.js`, nothing may require a tower), ambient audio. The Hollow Spire's top floor is the one that says it's an optional stretch and what to bring (`stretch` in
+  `D.TOWERS`; owner, 25 Dec 2026).
 - **World events** (`js/world_events.js`; owner, 11 Dec 2026: "much less often and have much more impact"): the
   first an hour into real play (`S.playtime`), then one every 3 to 4 hours, live or for time away, and at most one
   per absence; away encounters (plan.js) wait for the first 15 minutes. Six events, each able to leave something
@@ -1763,4 +1771,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`. `ls tests` is the full list.

@@ -12,6 +12,63 @@ Evidence from the game's own fight forecast (96 seeded fights per row). Reproduc
 - `EDGE='{"oldtusk":{"hp":2.3,"hit":1.25}}' node scripts/sim-bosses.cjs`: try a boss edge in place of `D.BOSS_EDGE`;
   `ONLY=oldtusk,barnacle` limits the ladder (and every mode) to those rows
 
+## Fifteen meals and softer weak spots (25 Dec 2026, programme step 9)
+
+Owner's answers: "15 meals, first win only", "Soften both sides", "Ease floor 4, label the top"; and from 22 Dec "Soften to about
+90%", "Ease one, label one".
+
+**The simulator was wrong in three ways, all fixed.** It loaded a hand-picked list of files that left out
+js/creature_roster.js and the combat arts, so it fought old numbers (Zephyrion had 1,346 health in the simulator and
+1,235 in the game). It now loads the whole shipped game (`tests/page-harness.cjs`). The hero also carried the five
+loaves every new hero starts with on top of the 15 fish, so every "15 food" row above this section is really 20 meals;
+they are gone. And champions could never be fought in it, as nobody had beaten their kind. Rows above are kept as
+history and can't be compared with these.
+
+**What the evidence said before anything changed** (whole game, 20 meals): the plain hero won 100% of every boss fight
+with 25 fish. The right weapon won 96 to 100% at most bosses even with the weak-spot bonus taken away, because the gain
+is in no longer being resisted: a sword is resisted at six of the eight.
+
+What changed:
+
+- **Meals** (`D.BOSS_MEALS` 15, `DQ.mealCap`, `DQ.mealsLeft` in js/engine.js): 15 in a fight with a town boss until that boss is
+  first beaten, by hand and by Auto-eat, live, away and in forecasts. Rematches, challenges, champions, towers and the
+  Bell Raids have no limit.
+- **Bosses and tower floors** (`D.TYPE_RULES.boss`): weak +20% (was +30%), with Elemental Focus +40% (+60%); resisted 85%
+  (70%); no hidden 10% accuracy on a weak hit; Pin Down and Pinning Shot −12% accuracy (−25%); Keep Distance −15%
+  (−30%). Old Tusk's charge is a quarter weaker against ranged (half).
+- **Boss health** (`D.BOSS_EDGE`), tuned so a plain sword hero with 15 meals wins about 70%.
+- **The Cairn Warden** 205 health to 164 (before scaling). **The Hollow Spire**: floor 4's health ×0.79; the top floor's health
+  ×1.4 (was ×1.15), which keeps its old odds now that it resists a sword less.
+
+| Boss | Health edge | Plain | Auto | Hand-set | Hammer or dagger | Bow | Staff | Plain, +3 levels |
+|---|---|---|---|---|---|---|---|---|
+| Grubnash | 3.5 to 3.25 | 10 to 68 | 8 to 68 | no abilities yet | 98 | 100 | 97 | 100 |
+| Old Tusk | 2.3 to 2.36 | 44 to 69 | 45 to 71 | 74 to 95 | 91 | 100 | 49 | 100 |
+| Barnacle | 1.3 to 1.47 | 58 to 68 | 72 to 72 | 95 | 96 | 45 | 97 | 98 |
+| Frostmaw | 1.07 to 1.21 | 60 to 64 | 60 to 72 | 96 to 97 | 92 | 94 | 88 | 89 |
+| Morwenna | 1.9 to 1.82 | 64 to 68 | 56 to 68 | 100 to 100 | 91 | 91 | 53 | 92 |
+| Pyrrhax | 1.075 to 1.22 | 64 to 71 | 76 to 73 | 85 to 93 | 93 | 100 | 90 | 92 |
+| Zephyrion | 1.37 to 2.02 | 93 to 71 | 91 to 72 | 99 to 95 | 74 | 100 | 92 | 91 |
+| Hollow King | 1.14 to 1.25 | 67 to 74 | 66 to 67 | 88 to 90 | 81 | 100 | 92 | 84 |
+
+Win % at the gate with 15 meals. Before is c1f6c0b on the corrected simulator. Plain and Auto after: 384 fights a figure (plus or
+minus 5 points); the others 96 to 192. The other weapon kinds are held by a hero trained in them to the same level.
+
+- **Tactics**: a hand-set board is 14 to 28 points over Auto wherever there are abilities to set, both played in the same run
+  (144 fights a cell; the smallest gap is Zephyrion's, where Auto had a lucky 81%). Barnacle's two short rows were the
+  simulator only changing when Auto's own pair (Brace and Shield Bash) fires. Shield Bash and Power Strike, both on his
+  wind-up, win 95% against Auto's 74% (all 69 legal boards tried, the best three over 384 fights).
+- **Where one weapon struggles**: an archer who never swaps has 45% at Barnacle, and a staff 49% at Old Tusk and 53% at
+  Morwenna. The boss card names the weakness and offers the weapon.
+- **Bows** still win about 100% at five bosses: their two guards, softened, are worth more in long fights than any weak spot.
+- **Challenges**: Cairn Warden 33% to 75%; the others were 86 to 100% and are unchanged.
+- **The Hollow Spire** at Combat 108: floor 3 99%, floor 4 26% to 85%, the top 51% to 51% with 15 fish, 99% with 25.
+- **Champions** (first real figures, not changed): Captain Spratt (plain 4%, prepared 57%) and the Knight Who
+  Stayed (0%, 54%) are near a coin toss even for a prepared hero. The other six are won 75 to 100% by the better of the two; Old
+  Greymuzzle goes 75% to a plain sword and 46% to the simulator's magic build.
+
+These are forecasts with seeded dice, not people playing.
+
 ## Boss gates back to about 70% (13 Dec 2026, owner: "Rebalance to ~70%")
 
 The strict food ladder (4 Dec, below) had lifted the gates to 91-100% for the sim's plain hero. Each town boss now carries

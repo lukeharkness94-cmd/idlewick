@@ -31,7 +31,7 @@ const { FILES, compilePage, loadPage } = require('./page-harness.cjs');
 const vm = require('node:vm');
 /* the hooks util.js gives a safe default (DQ.fxBase is the shared builder, not a default; DQ.tips is a table) */
 const DEFAULTS = ['fx', 'sfx', 'notify', 'checkRule', 'itemBonusHtml', 'techDone', 'beastActive', 'nextEncounter', 'beastVictory', 'abilUnlocked',
-  'ability', 'pace', 'typeMult', 'weakOf', 'fxDirty', 'coinMult', 'extraXp', 'extraSpeed', 'petRoll', 'advanceWorld', 'floatAt', 'pulse', 'flash',
+  'ability', 'pace', 'typeRules', 'typeMult', 'weakOf', 'fxDirty', 'coinMult', 'extraXp', 'extraSpeed', 'petRoll', 'advanceWorld', 'floatAt', 'pulse', 'flash',
   'toast', 'noteItemGain', 'awayNotes'];
 
 function play(compiled, skip) {

@@ -411,12 +411,8 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
   /* the most useful concrete step from the real save: rest, armour you own or can afford, his weakness, food */
   const prep = DQ.prepAdvice ? DQ.prepAdvice('grubnash', f).filter(x => x.key !== 'food' && x.key !== 'level' && x.actionable!==false && !autoSets(x)) : [];
   if (prep.length && (prep[0].preparing || prep[0].afford !== false)) return step(prep[0].title, `${f ? `Your odds: about ${Math.round(f.winRate * 100)}% wins. ` : ''}${prep[0].text}`, prep[0].action || 'go', prep[0].a || 'combat');
-  const needFood = f && f.foodPerKill != null ? Math.ceil(f.foodPerKill * 1.5) : DQ.maxHp() * 2;
-  if (food < needFood) {
-    const msg = `${f ? `Your odds: about ${Math.round(f.winRate * 100)}% wins. ` : ''}Your food heals ${fmt(food)}; about ${fmt(needFood)} would see you through.`;
-    if (!DQ.have('raw_shrimp')) return task('Gather food for the fight', msg, 'fish', 'shrimp');
-    return task('Cook your provisions', msg, 'recipe', 'cook_shrimp');
-  }
+  const provisions = DQ.prepAdvice ? DQ.prepAdvice('grubnash', f).find(x => x.key === 'food') : null;
+  if (provisions) return provisionsStep(provisions, f);
   return task('Grow a little stronger', `${f ? `Your odds: about ${Math.round(f.winRate * 100)}% wins. ` : ''}Food is fine. A few more Combat levels or better gear will tip it.`, 'fight', 'mudling');
 };
 /* The forge detour before Grubnash: nothing new, only the quests and recipes already there, in order. Done for good
@@ -502,15 +498,7 @@ DQ.regionNext = () => {
   const f = DQ.bossForecast ? DQ.bossForecast(b.id) : null;
   if (f && f.winRate >= .75) return task(`Challenge ${short}`, `Your odds: about ${Math.round(f.winRate * 100)}% wins with what you have now.`, 'fight', b.id);
   const tip = DQ.prepAdvice?.(b.id, f).find(x => x.action && !x.info && x.actionable !== false && (x.afford !== false || x.preparing) && x.a !== 'combat' && !autoSets(x));
-  if (tip?.key === 'food') {
-    /* the food that heals most: what can be cooked now, unless a better fish bites here (it used to cook whatever came
-       first and then send everyone for shrimp; the defaults run met Frostmaw with sardines: 17% against 96% with salmon) */
-    const recipe = DQ.bestCookNow(), fish = DQ.bestFishHere();
-    if (recipe && (!fish || cookHeal(recipe) >= fish.heal)) return task(tip.title, tip.text, 'recipe', recipe.id);
-    if (fish) return DQ.have(fish.raw) >= 12 || (DQ.act && DQ.act.kind === 'recipe' && DQ.act.id === fish.r.id && DQ.have(fish.raw) > 0)
-      ? task(tip.title, tip.text, 'recipe', fish.r.id) : task(`Catch ${D.ITEMS[fish.raw].name.toLowerCase()} for your provisions`, tip.text, 'fish', fish.node.id);
-    return recipe ? task(tip.title, tip.text, 'recipe', recipe.id) : task('Catch shrimp for your provisions', tip.text, 'fish', 'shrimp');
-  }
+  if (tip?.key === 'food') return provisionsStep(tip);
   if (tip) return step(tip.title, `${f ? `Your odds: about ${Math.round(f.winRate * 100)}% wins. ` : ''}${tip.text}`, tip.action, tip.a);
   const food = DQ.foodStep?.(`Bring enough food to train for ${short}.`);
   return food || train('A bit more practice first. The boss preview shows what counters it, and your max hit.');
@@ -734,6 +722,15 @@ DQ.startAct = (kind, id, o = {}) => {
 DQ.bestFishHere = () => Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && r.lvl <= DQ.lvl('cooking') && Object.keys(r.in || {}).length === 1).map(r => {
     const raw = Object.keys(r.in)[0], out = Object.keys(r.out)[0], node = (D.NODES.fish || []).find(n => n.item === raw && n.lvl <= DQ.lvl('fishing') && DQ.nodeHere(n));
     return node && D.ITEMS[out] && D.ITEMS[out].heal ? { r, raw, out, node, heal: D.ITEMS[out].heal } : null; }).filter(Boolean).sort((a, b) => b.heal - a.heal)[0] || null;
+/* Food for a boss: the dish that heals most, cooked now, unless a better fish bites here (it used to cook whatever came
+   first and then send everyone for shrimp; the defaults run met Frostmaw with sardines: 17% against 96% with salmon) */
+const provisionsStep = (tip, f) => {
+  const recipe = DQ.bestCookNow(), fish = DQ.bestFishHere(), text = `${f ? `Your odds: about ${Math.round(f.winRate * 100)}% wins. ` : ''}${tip.text}`;
+  if (recipe && (!fish || cookHeal(recipe) >= fish.heal)) return task(tip.title, text, 'recipe', recipe.id);
+  if (fish) return DQ.have(fish.raw) >= D.BOSS_MEALS || (DQ.act && DQ.act.kind === 'recipe' && DQ.act.id === fish.r.id && DQ.have(fish.raw) > 0)
+    ? task(tip.title, text, 'recipe', fish.r.id) : task(`Catch ${D.ITEMS[fish.raw].name.toLowerCase()} for your provisions`, text, 'fish', fish.node.id);
+  return recipe ? task(tip.title, text, 'recipe', recipe.id) : task('Catch shrimp for your provisions', text, 'fish', 'shrimp');
+};
 const cookHeal = r => Math.max(0, ...Object.keys(r.out).map(id => D.ITEMS[id]?.heal || 0));
 DQ.bestCookNow = () => Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && DQ.canMake(r) && DQ.recipeDiscovered(r) && DQ.recipeLvlOk(r) && !DQ.recipeGate?.(r) && cookHeal(r) > 0)
   .sort((a, b) => cookHeal(b) - cookHeal(a))[0] || null;

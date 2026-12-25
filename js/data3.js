@@ -72,7 +72,14 @@ const AB = (id, name, ic, skill, lvl, style, text, extra) => Object.assign({ id,
    and the same XP per hit as Melee, so a level means the same thing whichever weapon family you train. Before this a bow or
    staff hero needed 1.5 to 4 times the fighting to reach each boss requirement (scripts/sim-bosses.cjs, EFFORT=1). */
 D.STYLE_TUNE = { meleeLevel: 4 / 3, level: 4 / 3 };
-D.TYPE_RULES = { normal: { weak: 1.5, focus: 2, resist: .5 }, boss: { weak: 1.3, focus: 1.6, resist: .7 } };
+/* Bosses and tower floors, softened 25 Dec 2026 (owner: "Soften both sides"): the right weapon won 100% of boss fights,
+   nearly all of it from no longer being resisted, so both sides came down and boss health went up (D.BOSS_EDGE).
+   `acc` is the extra chance to land a weak hit; bosses give none. `pin` and `kite` are what Pin Down (and Pinning Shot)
+   leave of a foe's accuracy, and what Keep Distance leaves of an ordinary blow. */
+D.TYPE_RULES = { normal: { weak: 1.5, focus: 2, resist: .5, acc: 1.1, pin: .75, kite: .7 }, boss: { weak: 1.2, focus: 1.4, resist: .85, acc: 1, pin: .88, kite: .85 } };
+/* the first fight against a town boss allows this many meals; after the first win there is no limit (owner, 25 Dec 2026:
+   "15 meals, first win only"). Twenty-five fish won every boss, so nothing else a hero prepared mattered. */
+D.BOSS_MEALS = 15;
 D.ABIL = [
   AB('power', 'Power Strike', 'strength', 'strength', 8, 'melee', 'Every 4th attack: 2× damage'),
   AB('bash', 'Shield Bash', 'shield', 'defence', 12, 'melee', 'Stops a special, ready again after 8 enemy attacks, needs a shield', { needShield: true }),
@@ -80,8 +87,8 @@ D.ABIL = [
   /* Second Wind left the ability list on 4 Dec 2026: from Health 20 it is automatic (engine.js, D.SECOND_WIND) */
   AB('execute', 'Executioner', 'attack', 'attack', 35, 'melee', 'Foes below 30% health: +50% damage'),
   AB('aimed', 'Aimed Shot', 'ranged', 'ranged', 4, 'ranged', 'Every 3rd shot: sure hit, 1.5× damage'),
-  AB('pin', 'Pin Down', 'arrow_ammo', 'ranged', 18, 'ranged', 'On hit: its next 2 attacks −25% accuracy, grounds Zephyrion'),
-  AB('kite', 'Keep Distance', 'bow', 'ranged', 30, 'ranged', 'Ordinary blows: damage taken −30%'),
+  AB('pin', 'Pin Down', 'arrow_ammo', 'ranged', 18, 'ranged', 'On hit: next 2 attacks −25% accuracy (bosses −12%), grounds Zephyrion'),
+  AB('kite', 'Keep Distance', 'bow', 'ranged', 30, 'ranged', 'Ordinary blows: damage taken −30% (bosses −15%)'),
   AB('focus', 'Elemental Focus', 'magic', 'magic', 8, 'magic', `Weakness hits: ${D.TYPE_RULES.normal.focus}× (bosses ${D.TYPE_RULES.boss.focus}×)`),
   AB('ward', 'Arcane Ward', 'ring_logo', 'magic', 22, 'magic', 'Stops a special, ready again after 6 enemy attacks'),
   /* levels 60 to 95 (Nov 2026): the combat skills used to unlock nothing after 60 while the last bosses need 74 to 85 */
@@ -111,7 +118,7 @@ D.AB = Object.fromEntries(D.ABIL.map(a => [a.id, a]));
 /* ---------- Boss mechanics: what each boss does and what beats it ---------- */
 D.BOSSMECH = {
   grubnash: { mech: 'enrage', text: 'Enrages below half health and hits 25% harder.', counters: ['Brace softens his War cry', 'A warhammer cracks his armour (crush)', 'Shield Bash stops the War cry'] },
-  oldtusk: { mech: 'charge', text: 'His Trampling charge is brutal up close, but only half as hard against ranged fighters.', counters: ['Fight him with a bow', 'Pierce damage (arrows) is his weakness', 'Brace'] },
+  oldtusk: { mech: 'charge', text: 'His Trampling charge is brutal up close. It hits a quarter less hard if you fight at range.', counters: ['Fight him with a bow', 'Pierce damage (arrows) is his weakness', 'Brace'] },
   barnacle: { mech: 'armour', text: 'Crusted in barnacles: slashing and arrows glance off. Cannon volleys hit hard.', counters: ['Warhammer (crush) or Storm spells', 'Shield Bash interrupts the cannon volley'] },
   frostmaw: { mech: 'freeze', text: 'Glacier slam freezes you: you lose your next blow, unless your weapon deals fire.', counters: ['Fire spells: his weakness', 'Fire Arrows break the ice', 'Arcane Ward or Brace for the slam'] },
   morwenna: { mech: 'hex', text: 'Her Hex hurts you on each of her next 4 attacks. She shrugs off spells.', counters: ['Arcane Ward stops the Hex', 'Daggers (stab) and arrows (pierce)', 'Bring plenty of food'] },
@@ -236,8 +243,8 @@ D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[
    requirement should win about 70%, a prepared one (its weakness, its counter ability, more food) about 95%, so the
    Before-boss checklist matters. Each main boss scales its health (hp) and its hits (hit); on 13 Dec only health moved,
    since the strict food ladder had lifted every gate to 91-100%. Evidence: node scripts/sim-bosses.cjs, COUNTER=1 and
-   COMPARE=1 (docs/combat-balance.md). Mini-bosses and towers are unchanged (towers scale from the unedged numbers). */
-D.BOSS_EDGE={grubnash:{hp:3.5,hit:1},oldtusk:{hp:2.3,hit:1.25},barnacle:{hp:1.3,hit:1.5},frostmaw:{hp:1.07,hit:1.05},morwenna:{hp:1.9,hit:1.28},pyrrhax:{hp:1.075,hit:1.25},zephyrion:{hp:1.37,hit:1.18},hollowking:{hp:1.14,hit:1.06}};
+   COMPARE=1 (docs/combat-balance.md). 25 Dec 2026: set again for 15 meals (D.BOSS_MEALS) and the softer weak spots. Mini-bosses and towers are unchanged (towers scale from the unedged numbers). */
+D.BOSS_EDGE={grubnash:{hp:3.25,hit:1},oldtusk:{hp:2.36,hit:1.25},barnacle:{hp:1.47,hit:1.5},frostmaw:{hp:1.21,hit:1.05},morwenna:{hp:1.82,hit:1.28},pyrrhax:{hp:1.22,hit:1.25},zephyrion:{hp:2.02,hit:1.18},hollowking:{hp:1.25,hit:1.06}};
 /* Zephyrion comes down with Highstairs (creature_roster.js D.LATE_SHIFT, 21 Dec 2026) before its edge is applied */
 (D.shiftFoe||(()=>{}))(D.MON.zephyrion,(D.LATE_SHIFT||{}).skyreach||0);
 for(const [id,e] of Object.entries(D.BOSS_EDGE)){const m=D.MON[id];if(!m||m.edged)continue;m.edged=true;m.unedged={hp:m.hp,max:m.max};/* towers scale from these, so the edge stays on the road boss */m.hp=Math.round(m.hp*e.hp);m.max=Math.max(1,Math.round(m.max*e.hit));}

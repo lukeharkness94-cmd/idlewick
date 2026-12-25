@@ -3263,6 +3263,8 @@ html.dock-fit .sidebar .dock{max-height:none!important;overflow:visible!importan
 #view .combat-x .combat-food .food-tile b{font:var(--fw-regular) var(--fs-label) var(--f-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#view .combat-x .combat-food .food-tile small{font-size:var(--fs-tag);color:var(--mute)}
 #view .combat-x .combat-food .eat-step{display:flex!important;align-items:center;justify-content:flex-start;gap:8px;margin:auto 0 0!important}
 #view .combat-x .combat-food .food-none{margin:0;color:var(--mute)}
+/* a first fight against a town boss counts its meals (owner, 25 Dec 2026) */
+#view .combat-x .combat-hud .kit-head .k .meals-left{margin-left:10px;font-size:var(--fs-meta);font-weight:var(--fw-strong)}#view .combat-x .combat-hud .kit-head .k .meals-left.out{color:var(--bad)}
 #view .combat-x .combat-abils .ab-slots{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;flex:1;align-content:start}
 #view .combat-x .combat-abils .ab-tile{display:grid!important;grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:6px 10px!important;margin:0!important;min-height:48px;width:auto!important;height:auto!important}
 #view .combat-x .combat-abils .ab-tile .ic{grid-row:1/3;width:22px;height:22px}#view .combat-x .combat-abils .ab-tile b{font:var(--fw-regular) var(--fs-label) var(--f-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#view .combat-x .combat-abils .ab-tile small{font-size:var(--fs-tag);color:var(--mute)}

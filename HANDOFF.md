@@ -18,26 +18,29 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 5. The owner keeps the long simulations for himself: leave `boss-auto`, `ui-journeys` and `ui-adventure` out of runs
    unless asked. Don't start the whole suite in a 2 GB sandbox; run it in batches (`--jobs 1`).
 
-## Where the game is (24 Dec 2026)
+## Where the game is (25 Dec 2026)
 
-- `main` is at 9388ad5 (24 Dec, programme step 7). Everything after it is on `claude/confident-darwin-sbnqyu` and
+- `main` is at c1f6c0b (25 Dec, programme step 8). Everything after it is on `claude/confident-darwin-sbnqyu` and
   goes to GitHub only when the owner says so.
 - Every system in AGENTS.md §5 is built: 22 skills, eight towns with bosses, restoration and grand openings, quests in
   three tiers, the Notice board (three people's orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
   museum, world events, the ranch, the cottage, the barber, tailor and town houses with upgrades, town improvements, and
   the Steam desktop host (App ID not set; see `desktop/STEAM.md`; launch is shelved).
-- Built so far: programme steps 0 to 8 (docs/programme-2026-12-22.md; step 8 is only on the branch), the clean-up of anything that reads as AI-made
+- Built so far: programme steps 0 to 9 (docs/programme-2026-12-22.md; step 9 is only on the branch), the clean-up of anything that reads as AI-made
   (writing, names, screens), and every picture in the game redrawn by hand in code (docs/hand-art.md).
 
 ## Open work, in order
 
-1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 8 are built and the layer audit (docs/layer-audit-2026-12-24.md) is
-   approved. Next is 9 (combat's edges), then 10 to 13 in the approved order, one step at a time; each is reported and waits
+1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 9 are built and the layer audit (docs/layer-audit-2026-12-24.md) is
+   approved. Next is 10 (late decisions in every skill, and the cuts), then 11 to 13 in the approved order, one step at a time; each is reported and waits
    for the owner. The kept methods' new numbers (audit, part 8c) wait for step 10, with the simulation shown first.
 2. **Keep the suite green** (see Known test problems).
 
-## Known test problems (last seen 24 Dec 2026)
+## Known test problems (last seen 25 Dec 2026)
 
+- Tests for programme step 9, 25 Dec (the 58 files combat, food, Home and the towers touch, plus `boss-auto`, `--jobs 2` or `3`; the
+  whole suite was not asked for): all pass on the branch. `boss-density` quoted the old food advice and was corrected. `bell-raids` is flaky
+  under load and passed alone.
 - Tests for programme step 8, 24 Dec (the files quests, orders, Home, saves and the board touch, in three runs, `--jobs 2` or `3`; the
   whole suite was not asked for): all pass on the branch, none flaky. What they had not caught, the two-hour play did: Home kept sending
   a new player for more shrimp once Mabel's eight were cooked, because it didn't know the quest's last part is a visit. It does now
@@ -119,6 +122,14 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 25 Dec (programme step 9: combat's edges). **Meals**: the first fight with a town boss allows 15 (`D.BOSS_MEALS`, `DQ.mealCap`,
+  `DQ.mealsLeft`; the count is `DQ.fight.meals`, so it starts again with the fight); the Food panel, the boss card, the Before
+  checklist, Home's steps (`provisionsStep` in js/journey.js) and the Combat help say so. **Softer weak spots** on bosses and tower
+  floors (`D.TYPE_RULES.boss`, read through `DQ.typeRules`), boss health set again in `D.BOSS_EDGE`, the Cairn Warden eased, the Hollow
+  Spire's floor 4 eased (`ease`) and its top floor labelled (`stretch`). **The boss simulator** loads the whole shipped game now; it had
+  been missing js/creature_roster.js and feeding its hero five extra loaves, so older tables can't be compared with new ones
+  (docs/combat-balance.md, first section). Champions have figures for the first time: Captain Spratt and the Knight
+  Who Stayed are near a coin toss even for a prepared hero, and nothing was changed there.
 - 24 Dec (programme step 8: quests and orders). **Quests** (`js/quest_people.js`): in 34 Working and Errand quests one objective is
   now talking to somebody, having them round, a walk or a finished building; eleven quests leave a recipe or something for sale
   (`js/secret_recipes.js`, `js/local_standing.js`); the unused endings of the `who` twists are gone. A quest already accepted keeps

@@ -152,8 +152,11 @@ UI.bossReadiness = (m, fc) => {
   { const slots = ['head', 'body', 'legs', 'shield'].filter(k => k !== 'shield' || !(S().equip.weapon && D.ITEMS[S().equip.weapon].two)), worn = slots.filter(k => S().equip[k]).length;
     rows.push(row(worn === slots.length ? 'ok' : 'warn', 'Armour', worn === slots.length ? 'Every piece worn' : `${worn} of ${slots.length} pieces worn`, pick('equip', 'buy'))); }
   { const heal = DQ.foods().reduce((hp, id) => hp + D.ITEMS[id].heal * DQ.have(id), 0), target = Math.round(DQ.maxHp() * 2.5), auto = S().settings.autoEat;
-    const low = heal < target, tone = !auto || low ? 'warn' : 'ok';
-    rows.push(row(tone, 'Food', !auto ? 'Auto-eat is off' : low ? `${fmt(heal)} of ${fmt(target)} healing` : `${fmt(heal)} healing packed`, pick('food', 'rest'))); }
+    /* the first fight against a boss allows 15 meals, so the row counts meals; after that it is all healing (owner, 25 Dec 2026) */
+    const plan = DQ.mealPlan(m), low = plan ? plan.n < plan.cap : heal < target, fix = pick('food', 'rest');
+    const better = plan && !low && plan.better && fix && fix.key === 'food' ? D.ITEMS[plan.better].name : '', tone = !auto || low ? 'warn' : better ? 'info' : 'ok';
+    rows.push(row(tone, 'Food', !auto ? 'Auto-eat is off' : plan ? (low ? `${plan.n} of the ${plan.cap} meals you can eat` : better ? `${plan.cap} meals, but ${better.toLowerCase()} heals more` : `${plan.cap} meals, healing ${fmt(plan.heal)}`) : low ? `${fmt(heal)} of ${fmt(target)} healing` : `${fmt(heal)} healing packed`, fix,
+      plan ? `You can eat ${plan.cap} times in this fight, so bring your best food. Once you’ve beaten ${m.boss.short} there’s no limit.` : '')); }
   const sp = m.boss && m.boss.special;
   if (sp) { const answers = ['bash', 'ward', 'brace'].filter(id => (S().abilities || []).includes(id) && DQ.ability(id)), B = D.BOSSMECH[m.id];
     const nth = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');

@@ -44,9 +44,10 @@ DQ.weakOf = (m, f) => {
 };
 DQ.myDtype = () => D.WTYPES[D.weaponType()].dtype; /* a staff's bolt is plain magic; the equipped spell carries the element (4 Dec 2026) */
 /* the shared damage-type rule (data3.js D.TYPE_RULES): what the engine applies and what every hint says */
-DQ.typeMult = (m, kind) => { const R = D.TYPE_RULES[m && (m.boss || m.tower) ? 'boss' : 'normal']; return kind === 'resist' ? R.resist : DQ.ability && DQ.ability('focus') ? R.focus : R.weak; };
+DQ.typeRules = m => D.TYPE_RULES[m && (m.boss || m.tower) ? 'boss' : 'normal'];
+DQ.typeMult = (m, kind) => { const R = DQ.typeRules(m); return kind === 'resist' ? R.resist : DQ.ability && DQ.ability('focus') ? R.focus : R.weak; };
 const pctUp = x => `+${Math.round((x - 1) * 100)}%`;
-DQ.typeRuleText = m => { const R = D.TYPE_RULES[m && (m.boss || m.tower) ? 'boss' : 'normal']; return `Weak spots: ${pctUp(R.weak)} damage (${pctUp(R.focus)} with Elemental Focus). Resisted: ${Math.round(R.resist * 100)}% damage.${m && (m.boss || m.tower) ? ' Bosses feel both less.' : ''}`; };
+DQ.typeRuleText = m => { const R = DQ.typeRules(m); return `Weak spots: ${pctUp(R.weak)} damage (${pctUp(R.focus)} with Elemental Focus). Resisted: ${Math.round(R.resist * 100)}% damage.${m && (m.boss || m.tower) ? ' Bosses feel both less.' : ''}`; };
 /* How your current build matches up against a monster: used by the boss intel panel */
 DQ.matchup = m => {
   const dt = DQ.myDtype(m), wr = DQ.weakOf(m), out = [];
@@ -177,6 +178,18 @@ DQ.forecast = (monId, gearId) => {
 
 /* ---------- Preparation advice: concrete next steps from the real save (health, owned gear, shop stock, coins, food) ----------
    Ordered by how much each step usually changes a fight. Never claims a purchase is affordable when it is not. */
+/* The food for a first fight against a town boss, where the hero can eat D.BOSS_MEALS times (engine.js DQ.mealCap): how
+   many meals are packed, how many count, what the best of them heal, and a better dish the hero can cook or catch now.
+   Null when nothing limits the eating. */
+DQ.mealPlan = m => {
+  const cap = DQ.mealCap(m); if (!isFinite(cap)) return null;
+  let left = cap, heal = 0, have = 0;
+  for (const id of DQ.foods().reverse()) { const n = DQ.have(id), use = Math.min(left, n); have += n; left -= use; heal += use * D.ITEMS[id].heal; }
+  const n = cap - left, cook = DQ.bestCookNow && DQ.bestCookNow(), fish = DQ.bestFishHere && DQ.bestFishHere();
+  const dishes = [cook && Object.keys(cook.out).sort((a, b) => (D.ITEMS[b].heal || 0) - (D.ITEMS[a].heal || 0))[0], fish && fish.out].filter(Boolean).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal);
+  const better = n && dishes[0] && D.ITEMS[dishes[0]].heal >= heal / n + 2 ? dishes[0] : null;
+  return { cap, have, n, heal, better };
+};
 DQ.prepAdvice = (monId, fc) => {
   const m = D.MON[monId]; if (!m) return [];
   const out = [], max = DQ.maxHp(), hp = Math.ceil(S().hp), town = S().town, coins = S().coins;
@@ -263,7 +276,11 @@ DQ.prepAdvice = (monId, fc) => {
   const heal = DQ.foods().reduce((t, id) => t + D.ITEMS[id].heal * DQ.have(id), 0);
   const need = fc && fc.foodPerKill != null && fc.wins ? Math.ceil(fc.foodPerKill * 1.5) * 3 : Math.round(max * (m.boss ? 2.5 : 1));
   const rawFish = (D.FISH_IDS || []).map(id => 'raw_' + id).find(r => DQ.have(r) && D.RECIPES['cook_' + r.slice(4)] && DQ.skillUnlocked('cooking') && DQ.lvl('cooking') >= D.RECIPES['cook_' + r.slice(4)].lvl);
-  if (heal < need) out.push({ key: 'food', title: heal ? 'Bring more food' : 'Bring food', text: `Your food restores ${fmt(heal)} health; aim for about ${fmt(need)}.${rawFish ? ` You have ${fmt(DQ.have(rawFish))} ${D.ITEMS[rawFish].name.toLowerCase()} to cook.` : ''}`, action: 'go', a: rawFish ? 'cooking' : 'fishing' });
+  const plan = DQ.mealPlan(m);
+  if (plan) { const rule = `You can eat ${plan.cap} times the first time you fight ${who}`, go = rawFish ? 'cooking' : 'fishing';
+    if (plan.n < plan.cap) out.push({ key: 'food', title: `Bring ${plan.cap} meals`, text: `${rule}, and you’ve ${plan.n ? `packed ${plan.n}` : 'nothing packed'}.${rawFish ? ` You have ${fmt(DQ.have(rawFish))} ${D.ITEMS[rawFish].name.toLowerCase()} to cook.` : ''}`, action: 'go', a: go });
+    else if (plan.better && (!fc || fc.winRate < .75)) out.push({ key: 'food', title: 'Bring better food', text: `${rule}, so make them good ones. You could cook ${D.ITEMS[plan.better].name.toLowerCase()}, which heals ${D.ITEMS[plan.better].heal}.`, action: 'go', a: go }); }
+  else if (heal < need) out.push({ key: 'food', title: heal ? 'Bring more food' : 'Bring food', text: `Your food restores ${fmt(heal)} health; aim for about ${fmt(need)}.${rawFish ? ` You have ${fmt(DQ.have(rawFish))} ${D.ITEMS[rawFish].name.toLowerCase()} to cook.` : ''}`, action: 'go', a: rawFish ? 'cooking' : 'fishing' });
   /* potions and enchantments: offered only for a boss you are likely to struggle with (or have no forecast for yet) */
   const struggling = m.boss && (!fc || fc.winRate < .8);
   if (struggling) {

@@ -624,10 +624,16 @@ const secondWind = f => { if (!f || f.sw || DQ.lvl('hitpoints') < D.SECOND_WIND.
 let FOOD_IDS = null, FOOD_N = 0;
 DQ.foodIds = () => { const ids = Object.keys(D.ITEMS); if (!FOOD_IDS || ids.length !== FOOD_N) { FOOD_N = ids.length; FOOD_IDS = ids.filter(id => D.ITEMS[id].type === 'food' && D.ITEMS[id].heal > 0); } return FOOD_IDS; };
 DQ.foods = () => DQ.foodIds().filter(id => DQ.have(id)).sort((a, b) => D.ITEMS[a].heal - D.ITEMS[b].heal);
+/* A first fight against a town boss allows D.BOSS_MEALS meals, by hand or by Auto-eat, live, away and in forecasts; the
+   count is the fight's own (f.meals), and once that boss has been beaten there is no limit (owner, 25 Dec 2026). */
+DQ.mealCap = m => m && m.boss && !(S().towns[m.town] && S().towns[m.town].boss) && !(S().beast.kills[m.id] > 0) ? D.BOSS_MEALS : Infinity;
+DQ.mealsLeft = (f = DQ.fight) => f ? Math.max(0, DQ.mealCap(D.MON[f.id]) - (f.meals || 0)) : Infinity;
+const canEat = () => DQ.foods().length > 0 && DQ.mealsLeft() > 0;
 DQ.eat = (id, auto) => {
   const it = D.ITEMS[id]; if (!it || !it.heal || !DQ.have(id)) return false;
+  if (DQ.mealsLeft() <= 0) { if (!auto) DQ.toast(`You’ve eaten ${D.BOSS_MEALS} times in this fight, and that’s the limit until you’ve beaten ${D.MON[DQ.fight.id].boss.short}`); return false; }
   if (S().hp >= DQ.maxHp() && !auto) { DQ.toast('You are already at full health'); return false; }
-  DQ.take(id, 1); const h = Math.min(Math.round(it.heal * (1 + DQ.fx().heal)), DQ.maxHp() - S().hp); S().hp += h;
+  DQ.take(id, 1); if (DQ.fight) DQ.fight.meals = (DQ.fight.meals || 0) + 1; const h = Math.min(Math.round(it.heal * (1 + DQ.fx().heal)), DQ.maxHp() - S().hp); S().hp += h;
   DQ.floatAt(document.querySelector('.hud .hp'), `${ico('heart')}+${h} health`, '#5cc08a'); DQ.sfx('eat');
   if (DQ.sim.on) DQ.sim.eaten = (DQ.sim.eaten || 0) + 1; else DQ.log(`You eat the ${it.name.toLowerCase()} and recover ${h} health.`, 'good');
   return true;
@@ -635,7 +641,7 @@ DQ.eat = (id, auto) => {
 function autoEat() {
   const s = S().settings; if (!s.autoEat) return;
   const max = DQ.maxHp(); if (S().hp > max * s.eatAt / 100) return;
-  let foods = DQ.foods(); if (!foods.length) { if (!DQ.buyFood()) return; foods = DQ.foods(); }
+  if (DQ.mealsLeft() <= 0) return; let foods = DQ.foods(); if (!foods.length) { if (!DQ.buyFood()) return; foods = DQ.foods(); }
   const miss = max - S().hp, fit = foods.filter(f => D.ITEMS[f].heal <= miss).pop() || foods[0];
   DQ.eat(fit, true);
 }
@@ -707,7 +713,7 @@ function combatRound() {
     /* bosses are counter checks, not locks: a weakness helps a lot and a resistance hurts, but less than on ordinary
        monsters, so preparation matters without guaranteeing the fight (scripts/sim-bosses.cjs COUNTER=1) */
     let mult = weak ? DQ.typeMult(m, 'weak') : resist ? DQ.typeMult(m, 'resist') : 1; tag = weak ? 'weak' : resist ? 'resist' : '';
-    let acc = ps.acc * W.acc * (weak ? 1.1 : 1), max = ps.max * W.dmg * mult * (1 + DQ.beastBonus(m.id)) * (m.boss || m.mini ? DQ.buffMult('boss') : 1), sure = false;
+    let acc = ps.acc * W.acc * (weak ? DQ.typeRules(m).acc : 1), max = ps.max * W.dmg * mult * (1 + DQ.beastBonus(m.id)) * (m.boss || m.mini ? DQ.buffMult('boss') : 1), sure = false;
     /* ability triggers and the Opening Move (js/ability_triggers.js): OA asks whether an ability acts, slotted or opening */
     const OA = id => A(id) || (DQ.opensWith ? DQ.opensWith(id) : false);
     if (OA('aimed') && (DQ.burstReady ? DQ.burstReady('aimed', 3) : f.pa % 3 === 0)) { sure = true; max *= 1.5; }
@@ -794,7 +800,7 @@ function combatRound() {
       if (!(A('thrift') && f.casts % 3 === 0) && !(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
       const el = D.SPELL_EL[sp.id], wr = DQ.weakOf(m, f), weak = wr.weak.includes(el), resist = wr.resist.includes(el);
       const smax = DQ.spellMax(sp) * (weak ? DQ.typeMult(m, 'weak') : resist ? DQ.typeMult(m, 'resist') : 1) * (rx('runesave') ? 1 + RX.dmg : 1);
-      const sAcc = (DQ.lvl('magic') * ((D.STYLE_TUNE && D.STYLE_TUNE.level) || 1) + 8) * (64 + DQ.bonus().atk) * (weak ? 1.1 : 1);
+      const sAcc = (DQ.lvl('magic') * ((D.STYLE_TUNE && D.STYLE_TUNE.level) || 1) + 8) * (64 + DQ.bonus().atk) * (weak ? DQ.typeRules(m).acc : 1);
       let sd = Math.random() < hitChance(sAcc, (m.def + 8) * (64 + m.def)) ? rnd(1, Math.max(1, Math.round(smax))) : 0;
       const sxp = Math.min(sd, Math.max(0, f.hp)) / HS; f.hp -= sd; f.lastSpell = el; if (!S().seen.spellCast) S().seen.spellCast = 1;
       DQ.splat('foe', sd || sp.name, sd ? 'hit ' + (weak ? 'weak' : resist ? 'resist' : 'spell') : 'miss', 260); DQ.sfx('cast'); if (!DQ.sim.on && !DQ.forecasting) DQ.emit('spellcast', { id: sp.id, name: sp.name, el, dmg: sd, weak, resist });
@@ -832,14 +838,14 @@ function monsterAttack(f, m, ps, sty) {
   if (special) { const sh = DQ.athShrug ? DQ.athShrug() : 0; if (sh > 0 && chance(sh)) { special = false; DQ.qev('special', '*'); fxHit('shrug'); DQ.splat('you', 'Shrugged off', 'resist', 600); if (!DQ.sim.on && !DQ.forecasting) DQ.log(`You duck under ${sp.name}. It lands as an ordinary blow.`, 'good'); } }
   if (DQ.trick && DQ.trick('heckle') && !f.heckled && f.ma >= 2) { f.heckled = 1; fxHit('heckle'); DQ.splat('you', 'Oi!', 'miss', 600); if (!DQ.sim.on) DQ.trickNote('heckled it into missing!', document.getElementById('av-foe')); return; }
   if (!special && rx('parry') && chance(RX.p)) { fxHit(RX.key); DQ.splat('you', RX.name, 'miss', 600); return; }
-  let acc = hitChance((m.att + 8) * (64 + m.att), ps.defRoll); if (f.pinned > 0) { acc *= .75; f.pinned--; } const acc0 = acc; if (U.keen) acc *= 1 - U.keen.miss;
+  let acc = hitChance((m.att + 8) * (64 + m.att), ps.defRoll); if (f.pinned > 0) { acc *= DQ.typeRules(m).pin; f.pinned--; } const acc0 = acc; if (U.keen) acc *= 1 - U.keen.miss;
   let taken = 0; const roll = Math.random(); if (!special && U.keen && roll >= acc && roll < acc0) fxHit('keen');
   if (special || roll < acc) {
     taken = special ? m.max * sp.mult : rnd(1, m.max);
     if (m.id === 'grubnash' && f.hp < m.hp * .5) taken *= 1.25;
     if (special) {
       taken *= DQ.buffMult('specialGuard');
-      if (m.id === 'oldtusk' && sty === 'ranged') taken *= .5;
+      if (m.id === 'oldtusk' && sty === 'ranged') taken *= .75;
       if (m.id === 'pyrrhax' && f.lastEl === 'frost') taken *= .5;
       if (A('brace')) { taken *= .5; DQ.planned && DQ.planned('brace', 'tell'); DQ.qev('special', '*'); }
       if (stagger) taken *= 1 - DQ.TRIG_T.stagger;
@@ -853,7 +859,7 @@ function monsterAttack(f, m, ps, sty) {
       if(sp.hex&&!stagger)f.hex=sp.hex;
       if (m.id === 'frostmaw' && !stagger) f.frozen = 1;
       if (m.id === 'morwenna' && !stagger) f.hex = 4;
-    } else { if (A('kite')) taken *= .7; if (A('fortress')) taken *= .85; if (U.hide) { taken *= .85; fxHit('hide'); } }
+    } else { if (A('kite')) taken *= DQ.typeRules(m).kite; if (A('fortress')) taken *= .85; if (U.hide) { taken *= .85; fxHit('hide'); } }
     if (f.curse) { taken *= 1 - .05 * f.curse; fxHit('cursed'); }
     if (rx('guard') && (f.guarded || 0) < RX.n) { f.guarded = (f.guarded || 0) + 1; taken *= 1 - RX.red; fxHit(RX.key); }
     if (rx('rally') && S().hp < DQ.maxHp() * RX.below) { taken *= 1 - RX.red; fxHit(RX.key); }
@@ -879,11 +885,11 @@ function monsterAttack(f, m, ps, sty) {
   if (f.hp <= 0) { kill(m); return 'dead'; }
   autoEat();
   /* Healing draught: an emergency drink once the food is gone and health is low, at most once per fight */
-  if (S().settings.autoEat && !f.drank && !DQ.foods().length && S().hp < DQ.maxHp() * .25 && DQ.have('potion_heal')) {
+  if (S().settings.autoEat && !f.drank && !canEat() && S().hp < DQ.maxHp() * .25 && DQ.have('potion_heal')) {
     f.drank = 1; const heal = DQ.brewedEffect?.('potion_heal')?.heal || .4; DQ.take('potion_heal', 1); const h = Math.min(Math.round(DQ.maxHp() * heal), DQ.maxHp() - S().hp); S().hp += h; fxHit('draught'); DQ.splat('you', 'Draught +' + h, 'heal', 950);
   }
   secondWind(f);
-  if (DQ.act && S().hp <= DQ.maxHp() * retreatFloor() && !DQ.foods().length) return withdraw('at low health with no food left');
+  if (DQ.act && S().hp <= DQ.maxHp() * retreatFloor() && !canEat()) return withdraw(DQ.foods().length ? `at low health with all ${D.BOSS_MEALS} meals eaten` : 'at low health with no food left');
 }
 /* field-guide understanding (bestiary.js): wins whose finishing blow used a weak point, and boss specials you answered */
 const beastNote = (key, id) => { const B = S().beast; const T = B[key] = B[key] || {}; T[id] = (T[id] || 0) + 1; };

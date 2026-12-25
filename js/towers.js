@@ -35,7 +35,7 @@ D.TOWERS = {
   gloomfen: { name: 'The Sunken Belfry', boss: ['tw_abbot', 'The Drowned Abbot', '#6a9a8a', 'Last rites'], prize: 'abbots_censer', up: 6 },
   emberfall: { name: 'The Cinder Stack', boss: ['tw_ashka', 'Forge-Mother Ashka', '#e0703a', 'Quench'], prize: 'ashkas_hammer', up: 10 },
   skyreach: { name: 'Bell Tower of the Winds', boss: ['tw_bellringer', 'The Last Bellringer', '#d8d0b0', 'Great peal'], prize: 'windcaller_bow' },
-  hollow: { name: 'The Hollow Spire', boss: ['tw_shadow', 'The King’s Shadow', '#7a6ab0', 'Eclipse'], prize: 'shadow_mantle', up: 11, hp: 1.15, max: 1.02 },
+  hollow: { name: 'The Hollow Spire', boss: ['tw_shadow', 'The King’s Shadow', '#7a6ab0', 'Eclipse'], prize: 'shadow_mantle', up: 11, hp: 1.4, max: 1.02, ease: { 4: .79 }, stretch: true }, /* 25 Dec 2026 (owner: "Ease floor 4, label the top"): floor 4 won 26% between two easier floors; the top keeps its old odds under the softer resistance (health ×1.15 to ×1.4) and says it's a stretch */
 };
 D.TOWER_FLOORS = 5;
 const HP = [1.6, 1.9, 2.2, 2.5], MAX = [1.05, 1.1, 1.15, 1.2];
@@ -45,7 +45,7 @@ for (const [town, T] of Object.entries(D.TOWERS)) {
   const local = D.MONLIST.filter(m => m.town === town && !m.boss && !m.mini && !m.hl && !m.huntKind && !(DQ.isAnimal && DQ.isAnimal(m.id))).sort((a, b) => a.cl - b.cl).slice(-4), boss = D.MON[D.TOWN[town].boss];
   T.town = town; T.floors = []; T.rec = Math.min(110, boss.boss.req + (T.up == null ? 8 : T.up)); /* tuned on node scripts/sim-bosses.cjs with TOWERS=1 */
   const add = (id, name, floor, base, hp, max, k, col, extra) => { const m = { id, name, town, cl: base.cl + floor * 2, hp: Math.round(base.hp * hp), max: Math.max(1, Math.round(base.max * max)), att: Math.round(base.att * k), def: Math.round(base.def * k), coins: [base.coins[0] * 3, base.coins[1] * 4], col, drops: extra.drops || [], tower: { town, floor }, mini: Object.assign({ short: name, req: 0 }, extra.mini || {}) }; D.MON[id] = m; D.MONLIST.push(m); T.floors.push(id); return m; };
-  local.forEach((b, i) => add(`tw_${town}_${i + 1}`, `${b.name} of the tower`, i + 1, b, HP[i], MAX[i], 1.08 + i * .03, b.col, { art: b.id, mini: { won: `Floor ${i + 1} of ${T.name} is clear.` }, drops: [['coin_pouch', [1, 2], .5], ['treasure_chest', [1, 1], .06 + i * .02]] }).base = b.id);
+  local.forEach((b, i) => add(`tw_${town}_${i + 1}`, `${b.name} of the tower`, i + 1, b, HP[i] * ((T.ease || {})[i + 1] || 1), MAX[i], 1.08 + i * .03, b.col, { art: b.id, mini: { won: `Floor ${i + 1} of ${T.name} is clear.` }, drops: [['coin_pouch', [1, 2], .5], ['treasure_chest', [1, 1], .06 + i * .02]] }).base = b.id);
   /* each floor's note and legend, kept under the creature it grew from (D.TOWER_FLOOR_LORE, lore.js; owner, 13 Dec 2026) */
   local.forEach((b, i) => { const L = (D.TOWER_FLOOR_LORE || {})[b.id]; if (D.LORE && L) D.LORE[`tw_${town}_${i + 1}`] = { note: L.note, legend: L.legend }; });
   const [bid, bname, bcol, sp] = T.boss;

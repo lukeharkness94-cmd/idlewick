@@ -2,36 +2,25 @@
    For each region boss, builds a hero standing exactly at the boss's combat requirement (even melee levels), wearing
    the region's melee armour with a sword of the region's metal (WEAPON=hammer or dagger for another kind), carrying 15 of the best food they could cook, then runs
    the game's own fight forecast. A second row adds 3 levels. Spikes show up as a sudden drop in the win rate.
-   Deterministic (seeded). Evidence for balancing only; it changes nothing. */
-const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
-const root = path.join(__dirname, '..', 'js');
-let seed = 7; const math = Object.create(Math); math.random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-const el = () => ({ setAttribute() {}, classList: { add() {}, remove() {}, toggle() {} }, appendChild() {}, style: {}, querySelector() {}, querySelectorAll: () => [], addEventListener() {} });
-const store = new Map();
-const ctx = vm.createContext({ console, Math: math, Date, JSON, performance: { now: () => 0 }, setTimeout: () => 0, setInterval: () => 0, clearTimeout() {}, addEventListener() {}, matchMedia: () => ({ matches: false }), innerWidth: 1200, innerHeight: 800,
-  btoa: s => Buffer.from(s, 'binary').toString('base64'), atob: s => Buffer.from(s, 'base64').toString('binary'), escape, unescape,
-  localStorage: { getItem: k => store.get(k) || null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) },
-  document: { querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, createElement: el, body: el(), addEventListener() {} } });
-ctx.window = ctx;
-const load = n => vm.runInContext(fs.readFileSync(path.join(root, n + '.js'), 'utf8'), ctx, { filename: n });
+   Evidence for balancing only; it changes nothing. */
+/* The whole shipped game, every script in index.html (25 Dec 2026). The simulator used to load a hand-picked list of files
+   that left out js/creature_roster.js, so its towers held the wrong creatures and its Zephyrion was the one from before
+   the late gates came down (1,346 health and hits of 46, where the game's has 1,235 and 44). */
+const { compilePage, loadPage } = require('../tests/page-harness.cjs');
 /* ATH=30: the hero has Athleticism and all three of its stats (Speed, Dodge, Recovery) at that level (js/athletics.js);
-   without it Athleticism is not loaded, which is the same as a hero at 1 in all three */
+   without it they are at 1, where none of them does anything */
 const ATH = +process.env.ATH || 0;
-['util', 'data', 'creatures_expanded', ...(process.env.CHAMPS ? ['creature_roster'] : []), 'skill_expansion_data', 'data2', 'data3', 'economy', 'attune_data', ...(ATH ? ['athletics_data'] : []), 'state', 'audio'].forEach(load);
-const q = ctx.DQ; q.notify = q.pulse = q.floatAt = q.flash = q.burstAt = q.burstEl = q.toast = q.go = q.splat = () => {};
-['engine', 'systems', 'plan', 'meta'].forEach(load);
-q.ui = { V: {}, DO: {}, B: {}, homeSections: [], render() {}, tabState: () => null }; q.tips = { item: () => '' }; q.goals = () => [];
-['research', 'journey'].forEach(load);
-/* the same gameplay systems the shipped page composes on top: field guide, enchantments, adventures, companion tricks */
-if (process.env.CHAMP_TUNE) q.data.CHAMPION_TUNE = JSON.parse(process.env.CHAMP_TUNE);
-for (const n of ['secret_recipes', 'lore', 'hunting', 'minibosses', 'towers', 'champions_data', 'museum', 'bestiary', 'skill_expansion', 'adventures', 'companions', 'preparation_roles', 'muse_tactics', 'combat_board', 'ability_triggers', 'attune', ...(ATH ? ['athletics'] : []), ...(process.env.NO_PERKS ? [] : ['skill_perks'])]) { try { load(n); } catch (e) { console.error('sim-bosses: could not load ' + n + ': ' + e.message); process.exit(1); } }
-const D = q.data;
-/* HELM (below): the Warden's greathelm grows with the hero's Defence (js/ledger_rewards.js) */
-if (process.env.HELM) ['kept_offers', 'ledger_rewards'].forEach(load);
+const compiled = compilePage();
+/* CHAMP_TUNE='{"champ_kettle":{...}}' tries other numbers for the champions (js/champions_data.js reads it as it loads) */
+if (process.env.CHAMP_TUNE) compiled.splice(compiled.findIndex(([f]) => f === 'js/champions_data.js'), 0, ['tune', new (require('node:vm').Script)(`DQ.data.CHAMPION_TUNE = ${JSON.stringify(JSON.parse(process.env.CHAMP_TUNE))}`)]);
+const { ctx, loadErrors } = loadPage(compiled, process.env.NO_PERKS ? 'js/skill_perks.js' : undefined);
+if (loadErrors.length) { console.error('sim-bosses: ' + loadErrors.join('; ')); process.exit(1); }
+const q = ctx.DQ, D = q.data; q.notify = q.pulse = q.floatAt = q.flash = q.burstAt = q.burstEl = q.toast = q.go = q.splat = q.save = () => {};
+D.rescaleFoes();
 /* AUTO=1: the board's Auto picks abilities (and a spell, with runes) for each boss; otherwise the loadouts below stand */
 /* HAND=1 runs each boss three ways (mode: plain, auto, hand); see the end of this file */
 let mode = null, leanFood = null;
-{ const ns = q.newState; q.newState = (...a) => { const s = ns(...a); s.settings.boardAuto = mode ? mode === 'auto' : !!process.env.AUTO;
+{ const ns = q.newState; q.newState = (...a) => { const s = ns(...a); delete s.inv.bread; /* a new hero starts with five loaves: the food column is the only food (25 Dec 2026) */ s.settings.boardAuto = mode ? mode === 'auto' : !!process.env.AUTO;
   if (ATH) { s.xp.athletics = D.XPF[ATH]; s.ath = { xp: { speed: D.XPF[ATH], dodge: D.XPF[ATH], recovery: D.XPF[ATH] }, best: {} }; } return s; }; }
 if (process.env.MELEE_K) D.STYLE_TUNE.meleeLevel = +process.env.MELEE_K;
 /* REPS=12: forecasts per row (24 fights each; 4 = 96 fights, the default) for a steadier figure while tuning */
@@ -55,6 +44,7 @@ const run = (boss, extra, useCounter) => {
   if (q.lvl('hitpoints') < 10) S.xp.hitpoints = D.XPF[10];
   if (process.env.MAGIC) { S.unlocked.magic = true; S.xp.magic = D.XPF[+process.env.MAGIC]; }
   if (boss.tower) S.towers = { [boss.tower.town]: boss.tower.floor - 1 };
+  if (boss.champ) S.beast.kills[boss.base || boss.champ.base || boss.champ] = D.CHAMPION_RULE.after; /* a champion can only be fought once its kind has been beaten that often */
   S.town = boss.town; D.TOWNS.slice(0, D.TOWN[boss.town].idx + 1).forEach(t => { S.towns[t.id] = { visited: true, boss: t.id !== boss.town }; });
   const gear = (D.TOWN_GEAR[boss.town] || []).concat(D.TOWN_GEAR[D.TOWNS[Math.max(0, D.TOWN[boss.town].idx - 1)].id] || []);
   const slots = {};
@@ -105,6 +95,9 @@ if (process.env.BOSS) Object.assign(D.MON.grubnash, JSON.parse(process.env.BOSS)
 if (process.env.EDGE) for (const [id, e] of Object.entries(JSON.parse(process.env.EDGE))) { const m = D.MON[id]; if (!m.unedged) m.unedged = { hp: m.hp, max: m.max }; m.edged = true; m.hp = Math.round(m.unedged.hp * (e.hp || 1)); m.max = Math.max(1, Math.round(m.unedged.max * (e.hit || 1))); D.BOSS_EDGE[id] = e; }
 /* BOSSES='{"oldtusk":{"max":8}}' overrides any boss's stats for tuning experiments */
 if (process.env.BOSSES) for (const [id, o] of Object.entries(JSON.parse(process.env.BOSSES))) { if (o.mult) { D.MON[id].boss.special.mult = o.mult; delete o.mult; } if (o.every) { D.MON[id].boss.special.every = o.every; delete o.every; } Object.assign(D.MON[id], o); }
+/* WEAK=1.15, FOCUS=1.3 and RESIST=.8: try another weak-spot bonus or resistance against bosses and tower floors
+   (D.TYPE_RULES.boss, js/data3.js) */
+if (process.env.RESIST) D.TYPE_RULES.boss.resist = +process.env.RESIST; if (process.env.WEAK) D.TYPE_RULES.boss.weak = +process.env.WEAK; if (process.env.FOCUS) D.TYPE_RULES.boss.focus = +process.env.FOCUS;
 /* COMPARE=1: is preparation a real choice? For each boss, four builds at the requirement (96 forecast fights each):
    general  - region melee gear, the melee abilities you would have, 15 food
    counter  - the field guide's recommendation (see counter())
@@ -189,23 +182,26 @@ const parity = boss => {
    plain  - the abilities as the game fills them, no Auto (the rows above)
    auto   - the board's Auto (its abilities and spell, the Balanced preset's triggers, no Opening Move)
    hand   - a hand-set board: Auto's abilities, each burst on the boss's special wind-up, each answer on its special,
-            and an Opening Move (HAND_OPEN, default the first burst the weapon has, else a shield bash)
+            and an Opening Move: the better of the first burst the weapon has and a shield bash, the two a player
+            would try (HAND_OPEN fixes one)
    Each at the gate's 15 food and lean (LEAN food, default 8), where Auto is not already at 90%+.
    Acceptance (owner, 13 Dec 2026): hand-set at least 10 points over Auto wherever Auto is under 90%. */
+let handOpen = null;
 function handBoard(boss) {
   const S = q.S, ab = q.boardAbilities(boss); if (ab.length) S.abilities = ab; S.settings.boardAuto = false; S.settings.abilTrig = {};
   for (const id of S.abilities) { const o = q.trigOptions(id); S.settings.abilTrig[id] = o.includes(process.env.HAND_TRIG) ? process.env.HAND_TRIG : o.includes('tell') ? 'tell' : o[0]; }
-  const ops = q.openers().filter(q.openerFits), want = process.env.HAND_OPEN;
+  const ops = q.openers().filter(q.openerFits), want = process.env.HAND_OPEN || handOpen;
   S.settings.openMove = want === 'none' ? null : ops.includes(want) ? want : ops.find(id => id !== 'bash' && id !== 'steady') || ops[0] || null;
 }
 if (process.env.HAND) {
   if (process.env.STAGGER) q.TRIG_T.stagger = +process.env.STAGGER; /* tuning: how much a burst on the wind-up takes off the special */
   const lean = process.env.LEAN != null ? +process.env.LEAN : 8, list = D.MONLIST.filter(m => m.boss && (!process.env.ONLY || process.env.ONLY.split(',').includes(m.id)));
-  console.log(`Board at each boss's gate, same gear and food (96 forecast fights a cell): win % plain / Auto / hand-set`);
+  console.log(`Board at each boss's gate, same gear and food (${24 * REPS} forecast fights a cell): win % plain / Auto / hand-set`);
   console.log('boss          req  food 15: plain  auto  hand  (+)   | food ' + String(lean).padEnd(2) + ': plain  auto  hand  (+)   | hand-set board');
-  const cell = (b, food) => { leanFood = food; const r = {}; for (const md of ['plain', 'auto', 'hand']) { mode = md; r[md] = run(b, 0).win; } mode = null; leanFood = null; return r; };
+  const cell = (b, food) => { leanFood = food; const r = {}; for (const md of ['plain', 'auto', 'hand']) { mode = md; r[md] = run(b, 0).win; }
+    if (!process.env.HAND_OPEN) { handOpen = 'bash'; const w = run(b, 0).win; if (w > r.hand) { r.hand = w; r.open = 'bash'; } handOpen = null; } mode = null; leanFood = null; return r; };
   for (const b of list) {
-    const g = cell(b, 15), l = cell(b, lean); mode = 'hand'; leanFood = 15; run(b, 0); mode = null; leanFood = null;
+    const g = cell(b, 15), l = cell(b, lean); mode = 'hand'; leanFood = 15; handOpen = g.open || null; run(b, 0); handOpen = null; mode = null; leanFood = null;
     const desc = q.S.abilities.map(id => `${D.AB[id].name} (${q.trigName(id)})`).join(', ') + (q.S.settings.openMove ? `; opens with ${D.AB[q.S.settings.openMove].name}` : '');
     const d = x => (x.hand - x.auto >= 0 ? '+' : '') + (x.hand - x.auto), ok = x => x.auto >= 90 ? 'auto 90+' : x.hand - x.auto >= 10 ? 'ok' : 'SHORT';
     console.log(`${b.id.padEnd(13)} ${String(b.boss.req).padEnd(4)}          ${String(g.plain).padStart(3)}   ${String(g.auto).padStart(3)}   ${String(g.hand).padStart(3)}  ${d(g).padStart(4)} ${ok(g).padEnd(8)}|          ${String(l.plain).padStart(3)}   ${String(l.auto).padStart(3)}   ${String(l.hand).padStart(3)}  ${d(l).padStart(4)} ${ok(l).padEnd(8)}| ${desc}`);
@@ -224,14 +220,14 @@ if (process.env.COMPARE) {
 }
 if (process.env.COUNTER) {
   console.log('Counter loadouts (field-guide advice), at the requirement and +3 levels:');
-  for (const b of D.MONLIST.filter(m => m.boss && (!process.env.ONLY || process.env.ONLY.split(',').includes(m.id)))) { const a = run(b, 0, true), c = run(b, 3, true), p = run(b, 0, false); console.log(`  ${b.id.padEnd(12)} combat ${String(a.combat).padEnd(4)} ${a.how.padEnd(44)} win ${String(a.win).padStart(3)}%  food/kill ${String(a.fpk).padEnd(5)} +3: ${String(c.win).padStart(3)}%  | plain melee ${p.win}%  (hp ${b.hp}, max ${b.max})`); }
+  for (const b of D.MONLIST.filter(m => m.boss && (!process.env.ONLY || process.env.ONLY.split(',').includes(m.id)))) { const a = run(b, 0, true), c = process.env.GATE_ONLY ? { win: '-' } : run(b, 3, true), p = process.env.GATE_ONLY ? { win: '-' } : run(b, 0, false); console.log(`  ${b.id.padEnd(12)} combat ${String(a.combat).padEnd(4)} ${a.how.padEnd(44)} win ${String(a.win).padStart(3)}%  food/kill ${String(a.fpk).padEnd(5)} +3: ${String(c.win).padStart(3)}%  | plain melee ${p.win}%  (hp ${b.hp}, max ${b.max})`); }
   process.exit(0);
 }
 console.log('boss          req  combat lv  hp  food (heal)          win%  food/kill  time   +3 levels');
 /* mini-bosses (js/minibosses.js) sit on the same ladder, in level order with the bosses */
 /* TOWERS=1: every tower floor at the tower's recommended combat level, and 10 levels under it */
 if (process.env.TOWERS) { console.log('tower floor                      rec  win% at rec  food/kill  win% 10 under');
-  for (const T of Object.values(D.TOWERS)) for (const id of T.floors) { const b = D.MON[id], a = run(b, 0), u = run(b, -10); console.log(`${(T.town + ' ' + b.tower.floor + (b.tower.floor === T.floors.length ? ' boss' : '')).padEnd(32)} ${String(T.rec).padEnd(4)} ${String(a.win).padEnd(12)} ${String(a.fpk).padEnd(10)} ${u.win}`); }
+  for (const T of Object.values(D.TOWERS).filter(t => !process.env.ONLY || process.env.ONLY.split(',').includes(t.town))) for (const id of T.floors) { const b = D.MON[id], a = run(b, 0), u = run(b, -10); console.log(`${(T.town + ' ' + b.tower.floor + (b.tower.floor === T.floors.length ? ' boss' : '')).padEnd(32)} ${String(T.rec).padEnd(4)} ${String(a.win).padEnd(12)} ${String(a.fpk).padEnd(10)} ${u.win}`); }
   process.exit(0); }
 /* CHAMPS=1: the champions (js/champions_data.js), each at its creature's level (where it is challenged from): the plain
    hero as above, 3 levels on, and the field guide's counter build (prepared) */
