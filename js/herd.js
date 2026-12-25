@@ -12,8 +12,8 @@ const H = D.HERD = { stay: 60, haul: .25, times: 2, sweet: ['grain_mash', 'clove
   towns: 3 };
 const on = () => !!S() && Q.skillUnlocked('hunting') && Q.depthSys('hunting', 'herd'), field = a => !!a && a.kind === 'train' && String(a.id).startsWith('lure:');
 const can = t => Q.townUnlocked(t) && (!Q.lureLvl || Q.lvl('hunting') >= Q.lureLvl(t));
-/* the towns it goes between. (All eight, or even four, and following it took you to the poor end of the map often enough to
-   pay less than staying in the best town; with three it always pays more; 25 Dec 2026) */
+/* the towns it goes between. An hour of following it, left to itself, against staying in the best town: all eight, a third
+   less or worse; four, 6 or 7% less; three, about the same at Hunting 50 and 7 to 15% more from 70 (25 Dec 2026) */
 const range = () => D.TOWNS.map(t => t.id).filter(can).slice(-H.towns);
 const herd = () => { const s = S(); if (!s.herd || typeof s.herd !== 'object') s.herd = { at: range()[0] || 'willowbrook', n: 0, sweet: 0, strong: 0, follow: false }; return s.herd; };
 Q.herd = () => (on() ? herd() : null);

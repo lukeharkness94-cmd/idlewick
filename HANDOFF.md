@@ -129,9 +129,9 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
   to its next mark or town without stopping. Gone: the ancient tree and deep shaft chips, the three pot chips, alertness and notoriety; an
   older save's half-cut tree, dug shafts, set pots and one bait carry over (`Q.saveChecks` in each file). **What the simulation showed**, at
   shop prices: a grove adds 4 to 14% to an hour's chopping, a mine 3 to 16% to an hour's digging, the round earns 7 to 23% more
-  coins than the best single mark while you're away and about a third more or better while you watch, and following the herd pays 2 to 10%
-  more than the best town's traps left alone, about a third more when steered. XP an hour is unchanged for wood and ore. The herd was agreed
-  for eight towns; it keeps to three because eight paid less than staying put (docs/rules-history.md). **Late processing**: butter, pumpkin mash, moonmelon
+  coins than the best single mark while you're away and about a third more or better while you watch, and following the herd left to itself pays
+  about the same as the best town's traps at Hunting 50 and 7 to 15% more from 70, about a third more when steered. XP an hour is unchanged for wood and ore. The herd was agreed
+  for eight towns; it keeps to three because following it round all eight paid 33 to 39% less than staying put (docs/rules-history.md). **Late processing**: butter, pumpkin mash, moonmelon
   syrup and starfruit wine, with three dishes.
 - 25 Dec (programme step 10a: the shared cuts). Four lucky extras are one, 48 ways of working are Standard and two others a skill, a spot's
   weather or hour helps only its legend, and 99 doubles rare finds everywhere (docs/layer-audit-2026-12-24.md, js/depth.js). Hours to 99 moved by
