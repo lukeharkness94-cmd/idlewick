@@ -115,3 +115,27 @@
 :root:root:root.short #view .stand-side{gap:7px}
 :root:root:root:root.short #view .stand-card{min-height:74px;padding:5px 10px 5px 6px!important;gap:9px}
 }
+@layer controls{
+/* the fleet's chart: the coast stays by the left edge, the paper's torn edge by the right, and the islands spread over what's between */
+:root:root #view .stand-scene-fleet .stand-bg{left:0;translate:none}
+:root:root #view .fleet-torn{position:absolute;right:0;bottom:0;pointer-events:none}
+:root:root #view .fleet-sea{position:absolute;inset:0;pointer-events:none;isolation:isolate}
+:root:root #view .fleet-sea svg{position:absolute;inset:0;width:100%;height:100%}
+:root:root #view .fleet-sea path{fill:none;stroke:#23343f;stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round}
+:root:root #view .fleet-sea path.on{stroke:#fff}
+:root:root #view .fleet-ship{position:absolute;left:0;bottom:0;will-change:transform}
+:root:root #view .fleet-ship.on{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff);z-index:2}
+:root:root #view .fleet-shoal{position:absolute;translate:-50% 0}
+:root:root #view .fleet-isle .fleet-none{display:block;width:64px;height:40px}
+:root:root #view .fleet-isle.far>.fleet-pic{opacity:.75}
+/* one card a ship, along the foot */
+:root:root #view .fleet-ships{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:9px;padding:4px 1px 4px}
+:root:root:root:root #view .fleet-ships .stand-card{min-height:76px;grid-template-columns:64px minmax(0,1fr)!important;padding:6px 10px 6px 6px!important;gap:10px}
+:root:root #view .fleet-head{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+:root:root #view .fleet-big{align-self:center}
+:root:root #view .fleet-haul{display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:6px}
+:root:root #view .fleet-haul>span{display:inline-flex;align-items:center;gap:6px;font:var(--fw-regular) var(--fs-body)/var(--lh-snug) var(--f-body)}
+:root:root #view .fleet-prog{display:grid;gap:8px}
+:root:root:root.short #view .stand-scene-fleet{height:380px}
+:root:root:root.short #view .stand-scene-fleet .stand-bg{left:-78px}
+}

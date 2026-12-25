@@ -8704,6 +8704,28 @@ html.short:root .house-use .ic{margin-top:0}
 :root:root:root.short #view .stand-side{gap:7px}
 :root:root:root:root.short #view .stand-card{min-height:74px;padding:5px 10px 5px 6px!important;gap:9px}
 }
+@layer controls{
+:root:root #view .stand-scene-fleet .stand-bg{left:0;translate:none}
+:root:root #view .fleet-torn{position:absolute;right:0;bottom:0;pointer-events:none}
+:root:root #view .fleet-sea{position:absolute;inset:0;pointer-events:none;isolation:isolate}
+:root:root #view .fleet-sea svg{position:absolute;inset:0;width:100%;height:100%}
+:root:root #view .fleet-sea path{fill:none;stroke:#23343f;stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round}
+:root:root #view .fleet-sea path.on{stroke:#fff}
+:root:root #view .fleet-ship{position:absolute;left:0;bottom:0;will-change:transform}
+:root:root #view .fleet-ship.on{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff);z-index:2}
+:root:root #view .fleet-shoal{position:absolute;translate:-50% 0}
+:root:root #view .fleet-isle .fleet-none{display:block;width:64px;height:40px}
+:root:root #view .fleet-isle.far>.fleet-pic{opacity:.75}
+:root:root #view .fleet-ships{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:9px;padding:4px 1px 4px}
+:root:root:root:root #view .fleet-ships .stand-card{min-height:76px;grid-template-columns:64px minmax(0,1fr)!important;padding:6px 10px 6px 6px!important;gap:10px}
+:root:root #view .fleet-head{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+:root:root #view .fleet-big{align-self:center}
+:root:root #view .fleet-haul{display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:6px}
+:root:root #view .fleet-haul>span{display:inline-flex;align-items:center;gap:6px;font:var(--fw-regular) var(--fs-body)/var(--lh-snug) var(--f-body)}
+:root:root #view .fleet-prog{display:grid;gap:8px}
+:root:root:root.short #view .stand-scene-fleet{height:380px}
+:root:root:root.short #view .stand-scene-fleet .stand-bg{left:-78px}
+}
 </style>
 <style>@layer controls{
 :root:root:root:root #view>.activity-workspace.bench-flow{display:grid!important;grid-template-columns:240px 330px minmax(0,900px)!important;grid-template-rows:minmax(0,1fr)!important;align-items:start!important;gap:14px!important;height:100%!important;min-height:0!important}
@@ -20640,7 +20662,7 @@ const DQ = window.DQ, D = DQ.data, { clamp } = DQ;
 const SAVE_KEY = 'dashboard-quest-save-v2';
 const RECOVERY_KEY = SAVE_KEY + '-previous';
 const UPDATE_KEY = 'dashboard-quest-before-update', UPDATE_KEEP = 2;
-DQ.SAVE_REV = 6;
+DQ.SAVE_REV = 7;
 DQ.OLD_NAMES = [['Ironpeak Hold', 'Cold Edge'], ['Emberfall Citadel', 'Smeltham'], ['Ironpeak', 'Cold Edge'], ['Emberfall', 'Smeltham'], ['Gloomfen', 'Mucklefen'], ['Skyreach', 'Highstairs'], ['Willowbrook', 'Withy Green'],
   ['Magmasmith Kael', 'Dob the smith'], ['Abbot Seren', 'Abbot Tull'], ['Gravewarden Lysa', 'Nan Poole'], ['Quartermaster Vess', 'Quartermaster Bax'], ['Wren', 'Peg'], ['Kael', 'Dob'], ['Seren', 'Tull'], ['Lysa', 'Nan'], ['Vess', 'Bax']]
   .map(([a, b]) => [new RegExp('\\b' + a + '\\b', 'g'), b]);
@@ -23254,7 +23276,7 @@ DQ.NOTE_TIERS = [
   T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$|warrant:|orders:|made:)/),
   T_(LOG, /^stopped$/),
   T_(TOAST, /^(mini:|death$|qskip$|unpaid$|firstarmour$|overflow$)/),
-  T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:|race:)/),
+  T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:|race:|wreck:)/),
   T_(TOAST, /^(discovery:|chart:|safebp:|depthrare:|dpcross:|research:|recipe:|tech:|beast:|mast:|egg:|folk:|letter:|relics:)/),
   T_(TOAST, /^(world:|depthevent$)/),
   T_(LOG, /^lvlq:/),
@@ -27711,6 +27733,7 @@ const A = DQ.pixelArt;
 
 const isTool0 = DQ.isTool; DQ.isTool = id => isTool0(id) || !!(D.ITEMS[id] && D.ITEMS[id].type === 'boat');
 DQ.boatTier = () => (D.BOATS || []).reduce((t, [id, , tier]) => DQ.have(id) > 0 ? Math.max(t, tier) : t, 0);
+const needBoat = v => (DQ.shipReaches ? D.BOATS.map(b => b[2]).find(t => DQ.shipReaches(t, v)) : 0) || v.boat;
 const boatName = tier => ((D.BOATS || []).find(b => b[2] === tier) || [, 'boat'])[1];
 
 const label0 = DQ.actLabel;
@@ -27776,9 +27799,9 @@ UI.V.carpentry = () => UI.V.recipes('carpentry');
 UI.V.sailing = () => {
   const tier = DQ.boatTier(), L = DQ.lvl('sailing');
   const choices = D.VOYAGES.map(v => { const lvlLock = L < v.lvl, boatLock = DQ.canReachIsland ? !DQ.canReachIsland(v) : tier < v.boat, chartLock=!!v.chart&&!DQ.itemDiscovered(v.chart);
-    return { id: v.id, name: v.name, artKind: 'island', locked: lvlLock||chartLock, blocked: lvlLock || boatLock||chartLock, reason: [chartLock?'Complete '+D.ITEMS[v.chart].name+' in Exploration':'',lvlLock ? `Needs Sailing ${v.lvl}` : '', boatLock ? `Needs a ${boatName(v.boat).toLowerCase()} or larger` : ''].filter(Boolean).join(', '),
-      short: chartLock?'Survey chart needed':lvlLock ? `Level ${v.lvl}` : boatLock ? boatName(v.boat) : '', caption: `Level ${v.lvl}, ${boatName(v.boat)}`, stateText: boatLock && !lvlLock ? `Needs a ${boatName(v.boat).toLowerCase()}` : '',
-      info: `${v.chart?`<p>${chartLock?'Survey needed: ':'Chart recorded: '}${esc(D.ITEMS[v.chart].name)} <button class="btn route-icon" data-do="crossrecipe" data-a="survey_${v.chart.slice(6)}" aria-label="Open the required survey">${UI.activityIcon('exploration')}</button></p>`:''}<p>${esc(v.blurb)}</p><p class="sm dim">${tier ? `Selected ship: ${esc(DQ.sailingHullName?.() || boatName(tier))}.` : 'No boat yet.'} Bigger ships, built on the ship screen, reach farther islands.</p>${(DQ.shallowRefitApplies ? DQ.shallowRefitApplies(v.id) : v.boat === 1 && DQ.itemDiscovered('shallow_refit')) ? '<p class="sm ok">Shallow-water refit active, 15% shorter base voyage</p>' : ''}<p>${(v.xp * DQ.xpMult('sailing')).toFixed(0)} XP, ${(DQ.durFor('sail', v.id) / 1000).toFixed(0)}s voyage, ${fmt(v.coins[0])}–${fmt(v.coins[1])} coins${UI.floLine ? UI.floLine('sailing') : ''}</p>${UI.goalLine ? UI.goalLine('sailing') : ''}<div class="voy-loot">${(DQ.voyageLoot?.(v.id) || v.loot).map(([k, , p]) => `<span class="voy-item" data-tip="item:${k}">${DQ.itemIco(D.ITEMS[k])}<small>${Math.round(p * 100)}%</small></span>`).join('')}</div>` }; });
+    return { id: v.id, name: v.name, artKind: 'island', locked: lvlLock||chartLock, blocked: lvlLock || boatLock||chartLock, reason: [chartLock?'Complete '+D.ITEMS[v.chart].name+' in Exploration':'',lvlLock ? `Needs Sailing ${v.lvl}` : '', boatLock ? `Needs a ${boatName(needBoat(v)).toLowerCase()} or larger` : ''].filter(Boolean).join(', '),
+      short: chartLock?'Survey chart needed':lvlLock ? `Level ${v.lvl}` : boatLock ? boatName(needBoat(v)) : '', caption: `Level ${v.lvl}, ${boatName(needBoat(v))}`, stateText: boatLock && !lvlLock ? `Needs a ${boatName(needBoat(v)).toLowerCase()}` : '',
+      info: `${v.chart?`<p>${chartLock?'Survey needed: ':'Chart recorded: '}${esc(D.ITEMS[v.chart].name)} <button class="btn route-icon" data-do="crossrecipe" data-a="survey_${v.chart.slice(6)}" aria-label="Open the required survey">${UI.activityIcon('exploration')}</button></p>`:''}<p>${esc(v.blurb)}</p><p class="sm dim">${tier ? `You’re sailing the ${esc((DQ.sailingHullName?.() || boatName(tier)).toLowerCase())}.` : 'No boat yet.'} A bigger ship gets you to islands farther out.</p>${(DQ.shallowRefitApplies ? DQ.shallowRefitApplies(v.id) : v.boat === 1 && DQ.itemDiscovered('shallow_refit')) ? '<p class="sm ok">Your shallow keel makes this trip 15% quicker</p>' : ''}<p>${(v.xp * DQ.xpMult('sailing')).toFixed(0)} XP, ${(DQ.durFor('sail', v.id) / 1000).toFixed(0)}s voyage, ${fmt(v.coins[0])}–${fmt(v.coins[1])} coins${UI.floLine ? UI.floLine('sailing') : ''}</p>${UI.goalLine ? UI.goalLine('sailing') : ''}<div class="voy-loot">${(DQ.voyageLoot?.(v.id) || v.loot).map(([k, , p]) => `<span class="voy-item" data-tip="item:${k}">${DQ.itemIco(D.ITEMS[k])}<small>${Math.round(p * 100)}%</small></span>`).join('')}</div>` }; });
   return UI.taskPanel('sailing', 'Sailing', 'sail', choices, 'Sail to');
 };
 const companionBtn = p => S().pets.active === p.id ? `<p class="comp-on">★ ${esc(p.name)} is your companion.</p>` : `<div class="btnrow"><button class="btn primary" data-do="setpet" data-a="${p.id}">Make companion</button></div><p class="sm dim">Only your companion gives its bonus${S().pets.active && D.PET[S().pets.active] ? ` (now ${esc(D.PET[S().pets.active].name)})` : ''}.</p>`;
@@ -31852,7 +31875,7 @@ Object.assign(lessons,{
  herbalism:{title:'Herbalism',text:'Steep plants into bait, scent blends, calming draughts and wards. Pick a recipe and bring its ingredients. The stronger potions open as your level grows, and studying one opens it early.',towards:'Each one helps for a while: more fish on the line, traps that break less, calmer beasts in training.',goal:'Start with reed bait, from an onion and bread. Use it from your backpack.',art:['skill','herbalism']},
  enchanting:{title:'Enchanting',text:'Turn runes into shards at the bench. Five fire shards put fire on your weapon, and creatures that are weak to fire take extra damage from it. Under Equipment you can also spend runes and a gem on a piece you’re wearing, and each rank adds to its bonuses.',towards:'Later on you can enchant things for your house.',goal:'Make five fire shards, then put them on your weapon under Equipment.',art:['skill','enchanting']},
  carpentry:{title:'Carpentry',text:'Saw logs into planks, then build things out of them. New recipes open as your Carpentry level goes up.',towards:'Planks are needed for house fittings, village projects, traps and the ships you build at Saltmere.',goal:'To begin Sailing, build a skiff on the ship screen at Saltmere: twelve ordinary planks and four lengths of string.',art:['skill','carpentry']},
- sailing:{title:'Sailing',text:'Build your ship part by part on the ship screen, then send it out. It comes back with supplies and goes again until you stop it. Bigger ships reach farther islands.',towards:'Voyages bring back cloth, gems, seeds and ore. Each Sailing level also makes you fish a bit faster.',goal:'Take the skiff to Gull Rock first and see what comes back.',art:['skill','sailing']},
+ sailing:{title:'Sailing',text:'Build your ship part by part on the ship screen, then send it out. It comes back with supplies and goes again until you stop it. Bigger ships reach farther islands. From level 25 the ships you aren’t sailing go out by themselves.',towards:'Voyages bring back cloth, gems, seeds and ore. Each Sailing level also makes you fish a bit faster.',goal:'Take the skiff to Gull Rock first and see what comes back.',art:['skill','sailing']},
  athletics:{title:'Athleticism',text:'There are three courses. The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Pick a station and run laps. Harder ones open as your Athleticism level goes up.',towards:'Speed makes your attacks quicker, Dodge gives a chance to shrug off a boss\u2019s special attack, and Recovery keeps you at full speed for longer while you’re away. Every lap is timed, and each station shows your best.',goal:'Run a few laps of each course, then stay on the one whose stat you want most.',art:['skill','athletics']},
  beastmastery:{title:'Beastmastery',text:'Catch mythical beasts and keep them at your ranch, or hatch the eggs you find while you work and fight. For each beast you need the right Beastmastery level, the trap, net or halter that suits it, and a bait from Cooking. It starts out wary, and each try you answer it with Calm, Call or Feed. A good answer brings it closer and a bad one sets it back, but it never runs off. One beast goes with you as your companion.',towards:'Each kind wants one answer when it’s wary and another when it’s curious, and you find out by trying. While you’re away it uses the answers you’ve set. Captures pay Beastmastery XP, and a higher level makes a good answer likelier to work. Your companion’s bond grows when you win fights and with drills at the ranch.',goal:'Cook seed cake, carry a wooden trap and catch a thimblefox on Beastmastery’s Capture tab.',art:['skill','beastmastery']}
 });
@@ -56264,6 +56287,69 @@ A.GAUNTLET = { sizes: { wall: [126, 176], bars: [174, 146], beam: [174, 82], ste
 <script>
 (() => {
 const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H) return;
+const { G, P, rim, pal, pic } = H;
+const q = (...a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
+const W = 1240, HT = 460;
+const SEA = pal('#a9c9cb', '#86adb6', '#6b96a4', '#547d8e', '#2f4c5b'), SAND = pal('#f0e2b4', '#dcc88f', '#bda56d', '#8f7a4e', '#4d3f2a'), LAND = pal('#c6cf8a', '#a2b36b', '#7f9455', '#5f7345', '#333f2b'), ROCK = pal('#d6d3ca', '#aeaba6', '#85858a', '#5f6069', '#33343d'), PAPER = pal('#f4e8c8', '#e2d0a2', '#c4ad7c', '#947d55', '#4b3b29'), ROOF = ['#6d4a43', '#54616b', '#7a5a3c'];
+
+const house = (g, x, y, w, h, c, r) => { g.poly(q(x,y, x + w,y, x + w,y + h, x,y + h), c); g.poly(q(x + w * .62,y, x + w,y, x + w,y + h, x + w * .62,y + h), A.mix(c, '#4a4650', .22)); g.poly(q(x - 2,y + 1, x + w * .45,y - w * .55, x + w + 2,y + 1), r); g.line(q(x - 1,y, x + w * .45,y - w * .5), A.mix(r, '#ffffff', .25)); g.poly(q(x + 4,y + h - 7, x + 7,y + h - 7, x + 7,y + h, x + 4,y + h), '#4a3a34'); g.poly(q(x + w - 6,y + 4, x + w - 3,y + 4, x + w - 3,y + 7, x + w - 6,y + 7), '#f1d487'); };
+const chart = () => { const g = new G(W, HT); g.poly(q(0,0, W,0, W,HT, 0,HT), SEA.m);
+   g.poly(q(0,0, 470,0, 430,46, 300,74, 232,140, 214,236, 268,312, 250,392, 290,HT, 0,HT), A.mix(SEA.m, SEA.l, .6)); g.poly(q(0,0, 250,0, 226,46, 186,102, 176,206, 206,286, 190,384, 214,HT, 0,HT), SEA.l);
+  g.poly(q(700,0, W,0, W,HT, 860,HT, 800,396, 880,300, 820,180, 740,110), A.mix(SEA.m, SEA.d, .55), SEA.m); g.poly(q(1010,0, W,0, W,HT, 1100,HT, 1040,350, 1110,230, 1060,110), SEA.d);
+  g.poly(q(0,100, 40,96, 92,136, 86,182, 118,222, 166,236, 164,268, 122,276, 104,318, 132,366, 104,410, 112,HT, 0,HT), SAND.m); g.poly(q(0,100, 40,96, 92,136, 86,182, 118,222, 108,230, 76,190, 78,142, 38,106, 0,110), SAND.l, SAND);
+  g.poly(q(0,90, 36,90, 78,136, 70,184, 104,226, 100,272, 90,318, 116,366, 88,410, 94,HT, 0,HT), LAND.m); g.poly(q(0,90, 36,90, 62,118, 30,130, 0,124), LAND.l, LAND); g.poly(q(0,350, 66,352, 100,374, 88,410, 94,HT, 60,HT, 40,410, 0,396), LAND.d, LAND);
+  for (const [x, y, r] of [[14, 118, 7], [28, 128, 8], [12, 138, 8], [46, 138, 6], [30, 150, 7], [16, 334, 8], [32, 344, 9], [12, 356, 8], [52, 340, 7]]) { g.ell(x, y, r, r * .86, LAND.d); g.ell(x - r * .25, y - r * .3, r * .62, r * .5, LAND.l); g.line(q(x,y + r, x,y + r + 3), '#4a3a2c'); }
+   g.line(q(0,290, 24,284, 42,262, 78,250, 104,248), SAND.l); g.line(q(0,291, 24,285, 42,263, 78,251, 104,249), SAND.d);
+   g.poly(q(98,234, 176,240, 188,248, 178,258, 98,256), ROCK.m); g.poly(q(98,234, 176,240, 186,247, 98,241), ROCK.l, ROCK); for (const x of [116, 134, 152, 168]) g.line(q(x,242, x,256), ROCK.d);
+  for (const [x, y, w, h, c, r] of [[10, 200, 17, 16, '#c98a6c', 0], [34, 192, 16, 18, '#e2d9c4', 1], [56, 208, 18, 15, '#9db3bf', 0], [8, 234, 16, 15, '#e2d9c4', 2], [32, 226, 18, 17, '#c9a15e', 0], [58, 238, 17, 14, '#d7c0ab', 1], [20, 268, 18, 15, '#9db3bf', 2], [48, 270, 17, 17, '#c98a6c', 0], [72, 264, 15, 14, '#e2d9c4', 1]]) house(g, x, y, w, h, c, ROOF[r]);
+  g.line(q(112,234, 112,212, 130,206), '#4a3a2c'); g.line(q(113,234, 113,212), '#6d553e'); g.line(q(130,206, 130,222), '#33343d'); g.poly(q(126,222, 134,222, 134,228, 126,228), P.wood.m);
+   g.poly(q(158,240, 161,188, 173,188, 177,241), '#eee8da'); g.poly(q(169,188, 173,188, 177,241, 170,241), '#c9c3b4'); g.poly(q(160,204, 174,204, 174.6,214, 159.4,214), '#b0473f'); g.poly(q(159,226, 175.6,226, 176.4,236, 158.4,236), '#b0473f'); g.poly(q(157,186, 177,186, 177,190, 157,190), ROCK.d); g.poly(q(160,176, 174,176, 174,186, 160,186), '#f1c65a'); g.line(q(167,176, 167,186), '#8a6a33'); g.poly(q(157,177, 167,168, 177,177), '#6d4a43');
+   for (const [x, y, k] of [[250, 60, 1], [330, 214, 1], [300, 356, 0], [420, 118, 1], [470, 300, 0], [560, 414, 1], [600, 210, 0], [690, 78, 1], [760, 330, 1], [840, 236, 0], [930, 90, 1], [1010, 390, 0], [1120, 60, 1], [1150, 290, 0], [380, 438, 0], [1060, 200, 1]]) { const c = x > 800 ? SEA.x : SEA.d; g.line(q(x,y, x + 6,y - 4, x + 12,y, x + 18,y - 4, x + 24,y), c); if (k) g.line(q(x + 28,y + 9, x + 34,y + 5, x + 40,y + 9), c); }
+   const V = pal('#8fb57e', '#6f9a68', '#567f58', '#3d5f48', '#22352b'); for (const [x, w] of [[886, 20], [912, 24], [942, 17]]) { g.poly(q(x,440, x + 4,427, x + w / 2,421, x + w - 4,427, x + w,440, x + w - 6,440, x + w / 2,431, x + 6,440), V.m); g.line(q(x + 4,428, x + w / 2,422), V.l); } g.poly(q(862,440, 860,418, 866,409, 879,410, 878,417, 869,418, 870,440), V.m); g.line(q(862,430, 862,418, 867,411), V.l); g.px(872, 412, '#1a1a22'); g.line(q(879,414, 884,413), '#b0473f');
+   const cx = 48, cy = 424; g.poly(q(cx,cy - 26, cx + 6,cy - 6, cx + 26,cy, cx + 6,cy + 6, cx,cy + 26, cx - 6,cy + 6, cx - 26,cy, cx - 6,cy - 6), PAPER.l); g.poly(q(cx,cy - 26, cx + 6,cy - 6, cx,cy), '#b0473f'); g.poly(q(cx,cy - 26, cx - 6,cy - 6, cx,cy), '#cf6a55'); g.poly(q(cx,cy, cx + 26,cy, cx + 6,cy + 6), PAPER.d); g.poly(q(cx,cy, cx,cy + 26, cx - 6,cy + 6), PAPER.d); g.poly(q(cx,cy, cx - 26,cy, cx - 6,cy - 6), PAPER.m); return g; };
+const shoal = k => { const g = new G(150, 74), p = [q(4,42, 12,24, 34,18, 52,6, 88,8, 112,4, 134,20, 146,38, 134,56, 104,62, 82,72, 44,66, 20,60), q(8,30, 26,12, 58,10, 78,4, 116,12, 142,26, 144,48, 120,60, 96,70, 58,66, 30,68, 6,50), q(4,34, 20,20, 46,14, 74,8, 104,10, 128,14, 146,34, 138,54, 112,68, 72,64, 40,72, 14,56)][k % 3];
+  g.poly(p, A.mix(SEA.m, SEA.l, .7)); g.poly(p.map(([x, y]) => [75 + (x - 75) * .76, 37 + (y - 37) * .72]), SEA.l); return g; };
+const torn = () => { const g = new G(34, HT), e = q(12,0, 18,38, 5,84, 17,140, 3,196, 14,250, 4,304, 18,356, 8,406, 15,HT); g.poly([...e, [34, HT], [34, 0]], PAPER.m); g.poly([...e, ...e.map(([x, y]) => [x + 4, y]).reverse()], PAPER.h); g.line(e, PAPER.d); g.poly(q(20,214, 26,208, 31,214, 31,226, 25,231, 20,225), A.mix(PAPER.m, PAPER.d, .4)); g.line(q(22,217, 25,213, 29,217), PAPER.d); g.line(q(22,222, 25,218, 29,222), PAPER.d); return g; };
+
+const HUL = pal('#a3b09a', '#7d8c7a', '#5f6e63', '#46534e', '#222b2b'), OLD = pal('#a58c6e', '#80684f', '#61503f', '#46392f', '#231c19'), WEED = pal('#a9b856', '#7f9444', '#5c733a', '#3f5530', '#1f2d20'), RAG = pal('#f0e8d2', '#d8cdb0', '#b5a98c', '#8a7f69', '#443d33');
+const wreck = (n, s) => { const w = Math.round(104 * s), h = Math.round(80 * s), g = new G(w, h), Z = a => a.map(([x, y]) => [x * s, (y + 6) * s]), poly = (p, c, o) => g.poly(Z(p), c, o), line = (p, c) => { g.line(Z(p), c); if (s > 1) g.line(Z(p).map(([x, y]) => [x + 1, y]), c); };
+  const up = n * 3.4, sea = 66, dy = 17 - up;  const at = (...a) => q(...a).map(([x, y]) => [x, y + dy]);
+   poly(at(37,48, 31,2, 34,1, 42,48), OLD.m); poly(at(37,48, 31,2, 32.4,1.6, 39,48), OLD.l, OLD); poly(at(65,48, 74,6, 77,7, 70,48), OLD.m); poly(at(65,48, 74,6, 75,6.4, 67,48), OLD.l, OLD); line(at(20,14, 46,9), OLD.d); line(at(64,18, 88,22), OLD.d);
+  poly(at(76,20, 87,22, 83,36, 77,33, 74,38, 73,26), RAG.m); poly(at(76,20, 81,21, 78,30, 74,32), RAG.l, RAG); line(at(33,4, 52,26, 58,42), OLD.x); line(at(75,8, 66,24, 56,40), OLD.x);
+  if (n > 0) { const C = HUL, cuts = [0, 34, 62, 84, 93, 98][n], hull = q(4,38, 14,42, 34,44, 62,44, 82,40, 97,32, 94,46, 86,58, 74,66, 26,66, 14,58), inside = p => p.map(([x, y]) => [Math.min(x, cuts), y]);
+    poly(at(...inside(hull).flat()), C.m); poly(at(...inside(q(4,38, 14,42, 34,44, 62,44, 82,40, 97,32, 96,38, 82,46, 62,50, 34,50, 13,48, 6,44)).flat()), C.l, C); poly(at(...inside(q(94,46, 86,58, 74,66, 26,66, 14,58, 30,61, 70,60, 86,50)).flat()), C.d, C);
+    for (const y of [50, 56]) line(at(...inside(q(8,y - 3, 30,y, 66,y, 90,y - 6)).flat()), C.d);
+     for (const [x, y, a, b] of [[20, 50, 6, 4], [46, 54, 8, 4.6], [72, 50, 7, 5]]) if (x + a < cuts) { poly(at(x - a,y, x - a * .4,y - b, x + a * .5,y - b * .8, x + a,y + b * .2, x + a * .3,y + b, x - a * .6,y + b * .8), C.x); line(at(x - 2,y - b * .7, x - 1,y + b * .8), OLD.l); line(at(x + 3,y - b * .6, x + 3,y + b * .4), OLD.m); }
+     for (const [x, y, l] of [[12, 42, 9], [30, 44, 12], [40, 44, 6], [56, 44, 10], [78, 41, 8], [90, 36, 10]]) if (x < cuts) { poly(at(x - 2,y - 1, x + 3,y - 1, x + 2,y + l * .6, x + .6,y + l, x - 1,y + l * .6), WEED.m); line(at(x - 1,y, x - .4,y + l * .6), WEED.l); }
+    if (n >= 4) poly(at(1,44, 5,42, 7,60, 2,58), OLD.m); if (n < 5) { poly(at(cuts - 1,40, cuts + 3,44, cuts - 1,49, cuts + 2,55, cuts - 1,66, cuts - 4,66, cuts - 4,40), C.x, [C.m, C.l, C.d]); } }
+   if (n < 5) { const X = '#000001'; for (let y = Math.round(sea * s); y < h; y++) for (let x = 0; x < w; x++) g.d[y * w + x] = null; }
+  g.outline(rim([[HUL], [OLD], [WEED], [RAG]], HUL.x));
+  if (n < 5) { poly(q(2,60, 16,57, 34,59, 54,57, 74,59, 92,57, 102,60, 96,66, 70,69, 36,69, 8,66), SEA.l); poly(q(2,60, 16,57, 34,59, 54,57, 74,59, 92,57, 102,60, 80,61, 54,60, 28,61), SEA.h); line(q(20,65, 40,64), SEA.d); line(q(58,66, 80,65), SEA.d); }
+  else { poly(q(0,68, 18,64, 50,66, 84,63, 104,67, 98,73, 8,73), SAND.l); poly(q(0,68, 18,64, 34,65, 26,69, 6,71), SAND.h, SAND); for (const x of [26, 74]) poly(q(x,69, x + 9,56, x + 12,57, x + 5,70), P.wood.m); }
+   poly(at(28,0, 30,-3, 33,-3, 36,0, 33,2, 30,2), '#f2efe6'); poly(at(33,-3, 36,0, 33,2), '#aab2b8'); return g; };
+const late = () => { const g = new G(64, 64), C = HUL, N = P.maple, S = P.white, D = P.dark, B = P.blue, R = P.red, Y = P.yellow, BL = P.water;
+  for (const [x, y0, x1] of [[24, 3, 25], [45, 5, 43]]) { g.poly(q(x - 1,y0, x + 1.4,y0, x1 + 2,44, x1 - 1,44), D.m); g.line(q(x - 1,y0 + 1, x1 - 1,42), D.l); }
+   g.poly(q(11,9, 38,8, 41,18, 40,29, 13,31, 14,20), S.m); g.poly(q(11,9, 25,8.6, 27,19, 14,20), S.l, S); g.poly(q(25,8.6, 38,8, 41,18, 27,19), B.l, S); g.poly(q(14,20, 27,19, 26.6,30, 13,31), Y.l, [S.m, S.l]); g.poly(q(27,19, 41,18, 40,29, 26.6,30), S.m, S); for (const y of [21, 25]) g.poly(q(28,y, 40.6,y - .8, 40.6,y + 1, 28,y + 1.8), R.m, [S.m]); for (const x of [30, 35]) g.poly(q(x,19, x + 2,19, x + 2,30, x,30), A.mix(R.m, S.m, .45), [S.m, R.m]); g.line(q(25,9, 27,19, 26.6,30), S.x); g.line(q(14,20, 27,19, 41,18), S.x); g.poly(q(9,7, 40,6, 40,8, 9,9.4), D.m); g.line(q(10,7, 39,6), D.l);
+   g.poly(q(46,13, 58,30, 46,33), S.m); g.poly(q(46,13, 51,20, 48,32, 46,33), S.l, S); g.line(q(49,25, 53,27), R.m); g.line(q(50,28, 53,25), R.m); g.poly(q(47,6, 53,7, 59,5, 57,8, 59,11, 53,11, 47,10), R.m); g.line(q(47,7, 53,8), R.l);
+  g.poly(q(2,33, 12,36, 26,38, 46,38, 62,31, 58,46, 50,57, 14,57, 6,48), C.m); g.poly(q(2,33, 12,36, 26,38, 46,38, 62,31, 60,37, 46,43, 26,43, 11,41, 4,38), C.l, C); g.poly(q(58,46, 50,57, 14,57, 6,48, 20,52, 44,52, 57,45), C.d, C); g.line(q(6,44, 20,48, 46,48, 58,42), C.d); g.poly(q(2,33, 12,36, 26,38, 46,38, 62,31, 62,33, 46,40, 26,40, 12,38, 2,35), OLD.l, C);
+  for (const p of [q(13,42, 24,43, 24,48, 14,47), q(34,44, 47,43, 47,47, 34,49), q(29,49, 39,49, 38,54, 28,54)]) { g.poly(p, N.m); g.poly([p[0], p[1], [p[1][0], p[1][1] + 2], [p[0][0], p[0][1] + 2]], N.l, N); g.dots([[p[0][0] + 1, p[0][1] + 3], [p[1][0] - 2, p[1][1] + 3]], N.x); }
+  g.poly(q(51,37, 55,35, 55,38, 51,40), Y.l); g.line(q(53,36, 53,39), C.x);
+   g.ell(33, 36.5, 6, 5.4, Y.m); g.ell(32, 35.4, 4.4, 3.8, Y.l); g.poly(q(33,36, 40,31, 41,37), D.m); g.line(q(33,36, 39,32), Y.d); g.line(q(33,36, 39,37), Y.d); g.dots([[30, 35], [32, 38], [31, 33]], Y.d); g.poly(q(26,38, 40,38, 40,43, 26,43), C.l); g.outline(rim([[C], [N, C.x], [S], [D], [Y], [B, S.x], [R, S.x], [OLD, C.x]], C.x));
+  const top = q(2,57, 8,55, 11,52, 14,55, 28,56, 32,54, 35,56, 48,55, 53,51, 57,55, 62,57); g.poly([...top, [60, 63], [4, 63]], BL.m); g.poly([...top, [62, 58.6], [2, 58.6]], BL.l); g.poly(q(9,55, 11,52, 13,55), BL.h); g.poly(q(50,55, 53,51, 55,55), BL.h); g.line(q(14,60, 24,60), BL.d); g.line(q(38,61, 50,61), BL.d); return g; };
+pic('late_arrival', late); for (let n = 0; n < 6; n++) pic('wreck_' + n, () => wreck(n, 1)); pic('wreck_big', () => wreck(5, 2));
+
+const from = (key, f) => { const c = {}; return () => c.v || (c.v = Q.standing.pic(key, f)); }, ship5 = {}, isles = {}, wr = {};
+const itemPic = id => { const u = A.itemBigUrl ? A.itemBigUrl(id) : null; return u ? { url: u, w: 64, h: 64 } : null; };
+A.FLEET = { w: W, h: HT, harbour: [186, 208], water: 206, edge: 74, chart: from('fleet:chart', chart), torn: from('fleet:torn', torn), shoal: k => (isles['s' + k] ||= Q.standing.pic('fleet:shoal' + k % 3, () => shoal(k))),
+  isles: { gull_rock: [.05, .79], reed_inlet: [.07, .21], kelp_isle: [.25, .5], smugglers_cay: [.3, .19], amber_shoals: [.33, .84], coral_reach: [.5, .43], spice_atoll: [.55, .17], storm_spire: [.6, .83], cloud_shoal: [.88, .8], sunken_crown: [.81, .2], worlds_edge: [.985, .47] }, masts: [.75, .55],
+  isle: id => (isles[id] ||= Q.standing.pic('card:isle:' + id, () => H.ISLANDS[id]())), wreck: (n, big) => (wr[n + (big ? 'b' : '')] ||= Q.standing.pic(`fleet:wreck${n}${big ? 'b' : ''}`, () => wreck(n, big ? 2 : 1))),
+  ship: id => (ship5[id] ||= id === 'late_arrival' ? Q.standing.pic('card:late', late) : itemPic(id)) };
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H) return;
 const { G, P, rim, pal, item, loc } = H;
 const q = (...a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
 const T = pal('#dfe2dc', '#b4bab9', '#8a9196', '#626974', '#333846'), L = P.leather, C = P.oak, R = P.rope || P.linen;
@@ -59478,6 +59564,8 @@ const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== 'quests') { reveal = null; U
     if (finds.length) out.push(news('star', 'Discovered:', finds.map(id => `<button class="linkish" data-do="returnpick" data-a="discovery" data-b="${esc(id)}">${esc(D.DISCOVERIES[id].name)}</button>`).join(' '), '#8fc7ff'));
     const count = {}; for (const n of done) count[n] = (count[n] || 0) + 1;
     if (done.length) out.push(news('rune', 'Research finished:', Object.entries(count).map(([n, k]) => esc(n) + (k > 1 ? ` ×${k}` : '')).join(', '), '#b9a2e0'));
+    const f = sum.fleet; if (f && f.n) { const { coins, ...got } = f.got, best = Object.entries(got).filter(([id]) => D.ITEMS[id]).sort((a, b) => b[1] * (D.ITEMS[b[0]].val || 1) - a[1] * (D.ITEMS[a[0]].val || 1)), said = best.slice(0, 3).map(([id, n]) => `${fmt(n)} ${esc(Q.countName ? Q.countName(n, D.ITEMS[id].name.toLowerCase()) : D.ITEMS[id].name.toLowerCase())}`); if (coins) said.push(`${fmt(coins)} coins`); if (best.length > 3) said.push('a few other things');
+      out.push(news('sailing', 'Your ships:', `${f.n === 1 ? 'one trip' : fmt(f.n) + ' trips'}, home with ${said.length > 1 ? said.slice(0, -1).join(', ') + ' and ' + said[said.length - 1] : said[0] || 'nothing worth writing down'}.`, '#8fc7ff')); }
     const beasts = Object.entries(sum.beasts || {}).filter(([, b]) => b.xp >= 1).map(([id, b]) => `${esc(D.PET[id]?.name || id)} +${fmt(b.xp)} bond XP${b.to > b.from ? `, bond ${b.from} to ${b.to}` : ''}`);
     const events = (sum.beastEvents || []).filter(e => ['evolution', 'milestone'].includes(e.kind)).map(e => esc(e.text));
     if (beasts.length || events.length) out.push(news('paw', 'Your beasts:', [beasts.join(', '), ...events].filter(Boolean).join('. ') + (events.length ? '' : '.'), '#9cc48a'));
@@ -69753,10 +69841,12 @@ document.addEventListener('scroll', () => { if (!UI.ddOpen) return; const dd = d
 <script>
 window.DQ.data.SAILING_LADDER = [
   {lvl:1,name:'Build the skiff',bespoke:true,text:'Fit the hull, oars and rigging as materials arrive.'},
-  {lvl:1,name:'Choose a voyage',bespoke:true,text:'Choose a harbour and a looting, exploration or trading order before departure.'},
+  {lvl:1,name:'Choose a voyage',bespoke:true,text:'Pick an island. Your ship goes there and back until you stop her.'},
   {lvl:20,name:'Outfit a second ship',bespoke:true,text:'An iron-fitted Cog reaches the next waters. Start its hull as soon as you have materials.'},
   {lvl:20,name:'Cargo runs',text:'20% more cargo, but 10% less XP.'},
+  {lvl:25,name:'The fleet',bespoke:true,text:'Every ship you’ve built and aren’t sailing yourself gets a route of her own, and brings home goods or coins.'},
   {lvl:60,name:'Big orders',text:'Some of the notes that ask for voyages now ask for three times as many, and pay for it.'},
+  {lvl:72,name:'Masts in the water',bespoke:true,text:'There’s a wreck past Coral Reach. Every trip you sail helps haul her up, and then she’s your sixth ship.'},
   {lvl:80,name:'Sail by the stars',text:'Rare finds twice as often, but 10% less XP.'},
   {lvl:90,name:'Ghost ship',text:'Sailing by the stars in an island’s own weather or hour can turn up a legendary find, certain within 2,500 tries.'},
   {lvl:99,name:'You know the sea',text:'Rare finds and the legend turn up twice as often, wherever you sail.'}
@@ -70122,7 +70212,9 @@ D.DEPTH = {
     st(99, 'A book about yourself', 'have', 'One more book, and a title to go with it.', { unl: 'Write a book about yourself' })],
   sailing: [
     st(20, 'Cargo runs', 'method', 'Cargo runs: 20% more cargo, but 10% less XP.', 'cargo'),
+    st(25, 'The fleet', 'signature', 'Every ship you’ve built and aren’t sailing yourself gets a route of her own, and brings home goods or coins.', { id: 'fleet', line: 'the ships you aren’t sailing go out by themselves' }),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for voyages now ask for three times as many, and pay for it.'),
+    st(72, 'Masts in the water', 'signature', 'There’s a wreck past Coral Reach. Every trip you sail helps haul her up, and then she’s your sixth ship.', { id: 'wreck', line: 'you can raise the wreck past Coral Reach' }),
     st(80, 'Sail by the stars', 'method', 'Sail by the stars: rare finds twice as often, but 10% less XP.', 'stars'),
     st(90, 'Ghost ship', 'legend', `Sailing by the stars in an island’s own weather or hour ${LEGEND_SURE}`),
     st(99, 'You know the sea', 'finds99', 'Rare finds and the legend turn up twice as often, wherever you sail.')],
@@ -71846,6 +71938,8 @@ const GUIDE = D.DEPTH_GUIDES = {
   jewellery_sets: { name: 'Jewellery sets', todo: 'Wear a matching ring and amulet', say: () => 'Wear a ring and an amulet with the same stone in. They work better as a pair.', seen: st => { const e = st.equip || {}; return !!e.ring && /^ring_/.test(e.ring) && e.amulet === 'amulet_' + e.ring.slice(5); } },
   shallow_refit: { name: 'Shallow-water refit', todo: 'Build the refit once', recipe: 'build_shallow_refit', say: () => 'Give the skiff a shallower keel and it’ll stop catching on the sandbars. You only have to do it once.', seen: st => seenItem(st, 'shallow_refit') },
   flask: { name: 'Your flask', todo: 'Put a brew in your flask', say: () => 'I’ve had this flask in the cupboard for years, and you’d get more use out of it than I do. Put a brew in each side and have a sip while you’re working. It’s under the potions there, on the left.', seen: st => !!(st.flask && st.flask.n && st.flask.n.some(Boolean)) },
+  fleet: { name: 'The fleet', giver: 'ilsa', todo: 'Send a second ship out', say: () => 'You’ll have two ships soon, and you can only be on one of them. I can find a crew for the other. Tell me which island she’s going to and she’ll be there and back all day.', seen: st => record(st.fleet) && Object.values(st.fleet.r || {}).some(r => r && r.n > 0) },
+  wreck: { name: 'Masts in the water', giver: 'ilsa', todo: 'Raise the wreck', say: () => 'Have you seen those two masts past Coral Reach? That’s the Late Arrival. She went down with a hold full of cheese when my mother was harbourmaster, and everybody rowed home. If you lend a hand with the ropes whenever you’re out that way, I think we could have her up.', seen: st => record(st.fleet) && !!(st.fleet.w && st.fleet.w.up) },
   race: { name: 'Races', giver: 'marro', todo: 'Race somebody', say: () => 'You! You’ve got a visitor! Fletcher Sibbie’s come all the way up from Mossbarrow and says you’re slow! A hundred laps on the sand bag! Go and see to it!', seen: st => record(st.ath) && (filled(st.ath.races) || filled(st.ath.won)) },
   dual_decoction: { name: 'Goodtrail decoction', todo: 'Brew Goodtrail once', recipe: 'brew_goodtrail', say: () => 'Brew a Goodtrail decoction. One bottle looks after your traps and your beasts.', seen: st => seenItem(st, 'trail_decoction') },
 };
@@ -73561,8 +73655,8 @@ Q.voyageLoot = id => Q.voyageFit(id).loot || D.VOYAGE[id].loot;
 const sailDur = Q.KIND_EXT.sail.dur;
 Q.KIND_EXT.sail.dur = id => Math.round(sailDur(id) * Q.voyageFit(id).time);
 function voyagePreparation(id) {
-  if (id === 'gull_rock') return lead('Bring the cargo back to the workshop. A shallow-water refit shortens future skiff voyages.',
-    recipe('View the fleet refit', 'build_shallow_refit'));
+  if (id === 'gull_rock') return lead('Fit the skiff with a shallow keel and she’ll be 15% quicker.',
+    recipe('See the shallow keel', 'build_shallow_refit'));
   if (id !== 'reed_inlet') return '';
   const selected = Q.voyageFit(id), baseTime = Q.durFor('sail',id) / selected.time;
   const text = `Shallow rig: quartz and birch, ${Math.round(baseTime / 1000)}s. Cargo hold: 2–3 cloth per trip, ${Math.round(baseTime * 1.25 / 1000)}s.`;
@@ -73633,39 +73727,12 @@ UI.DO.voyagefit = fit => {
     return give(id, n);
   };
 
-  const chart = [
-    ['Gull Coast', ['gull_rock','reed_inlet']], ['Kelp Coast',['kelp_isle']],
-    ['Smugglers’ Waters',['smugglers_cay']], ['Amber Shoals',['amber_shoals']],
-    ['Coral Sea',['coral_reach','spice_atoll']], ['Storm Coast',['storm_spire','cloud_shoal']],
-    ['Sunken Crown',['sunken_crown']], ['World’s Edge',['worlds_edge']]
-  ];
-  const coast = id => chart.findIndex(([,ports])=>ports.includes(id));
-  function fittingLevel(id, key) {
-    return (boatFor(id)[2]-1)*20 + {hold:5, arms:10, sails:15}[key];
-  }
-  const gear = {
-    hold: { name:'Cargo racks', effect:'Carry twice as many bales on trade runs.' },
-    arms: { name:'Deck weapons', effect:'A looting run brings one extra unit of its main cargo.' },
-    sails: { name:'Strong sails', effect:'Reach farther cloth markets and the first harbour of the next hull class.' }
-  };
-  const crew = {
-    lookout: { town:'willowbrook', name:'Withy Green lookout', cost:100, effect:'Double the chance to discover a recipe on exploration voyages.' },
-    broker: { town:'saltmere', name:'Saltmere broker', cost:150, effect:'Earn one extra coin per bale sold.' }
-  };
   const hull = () => boatFor(Q.S.sailingHull) && Q.have(Q.S.sailingHull) ? boatFor(Q.S.sailingHull) : D.BOATS.find(b => b[2] === Q.boatTier());
   const sailingTier = () => hull()?.[2] || 0;
+  Q.sailingHullId = () => hull()?.[0] || null;
   Q.sailingHullName = () => hull()?.[1];
   Q.shallowRefitApplies = id => Q.itemDiscovered('shallow_refit') &&
     (hull()?.[0]==='boat_skiff' || !Q.S.shipRefitVersion && D.VOYAGE[id]?.boat===1);
-  const fittings = id => Q.S.shipFittings?.[id] || {};
-  const onCrew = key => !!Q.S.sailCrew?.[key];
-
-  function fittingCost(id, key) {
-    const boat = boatFor(id), planks = Object.keys(boat[5]).find(k => k.startsWith('plank_'));
-    if (key === 'hold') return { [planks]: 4 * boat[2] };
-    if (key === 'arms') return { [(['bar_bronze','bar_iron','bar_steel','bar_mithril','bar_adamant'])[boat[2]-1]]: 2 * boat[2] };
-    return { cloth: boat[2] + 1, string: 2 * boat[2] };
-  }
   function dockTransaction(apply) {
     const before = JSON.parse(JSON.stringify(Q.S));
     apply();
@@ -73674,119 +73741,46 @@ UI.DO.voyagefit = fit => {
     Q.fxDirty();
     return false;
   }
-  function buyFitting(id, key) {
-    if (!dockOpen() || !boatFor(id) || !Q.have(id) || !Object.hasOwn(gear,key) || fittings(id)[key]) return false;
-    const cost = fittingCost(id,key);
-    if (Q.lvl('sailing') < fittingLevel(id,key) || Object.entries(cost).some(([k,n]) => Q.have(k)<n)) return false;
-    return dockTransaction(() => {
-      for (const [k,n] of Object.entries(cost)) Q.take(k,n);
-      const fleet = Q.S.shipFittings ||= {};
-      (fleet[id] ||= {})[key] = true;
-    });
-  }
-  function changeCrew(key, hire) {
-    const job = crew[key];
-    if (!job || !dockOpen() || !hull() || onCrew(key) === hire) return false;
-    if (hire && (!Q.townUnlocked(job.town) || Q.S.coins < job.cost)) return false;
-    return dockTransaction(() => {
-      const roster = Q.S.sailCrew ||= {};
-      if (hire) { Q.S.coins -= job.cost; roster[key] = true; } else delete roster[key];
-    });
-  }
   function harbourServices(id) {
     if (!Q.have(id)) return '';
-    const keel = id === 'boat_skiff' ? Q.itemDiscovered('shallow_refit') ? '<p>Shallow keel fitted: voyages take 15% less base time.</p>' :
-      '<p>Shallow keel: 15% shorter voyages <button class="btn sm" data-do="crossrecipe" data-a="build_shallow_refit">Build at the workshop</button></p>' : '';
-    const upgrades = Object.entries(gear).map(([key,g]) => {
-      const owned = fittings(id)[key], cost = fittingCost(id,key);
-      const price = Object.entries(cost).map(([k,n]) => UI.needTile(k,n,Q.have(k))).join('');
-      const level = fittingLevel(id,key);
-      const ready = Q.lvl('sailing') >= level && Object.entries(cost).every(([k,n])=>Q.have(k)>=n);
-      return `<p><b>${g.name}</b>: ${g.effect} ${owned ? 'Fitted' : `<span class="yard-cost needs">${price}</span><button class="btn sm" data-do="yardupgrade" data-a="${id}" data-b="${key}" ${ready?'':'disabled'}>Fit (Sailing ${level})</button>`}</p>`;
-    }).join('');
-    const hands = Object.entries(crew).filter(([,job])=>Q.townUnlocked(job.town)).map(([key,job]) =>
-      `<p><b>${job.name}</b>: ${job.effect} <button class="btn sm" data-do="yardcrew" data-a="${key}" data-b="${onCrew(key)?'dismiss':'hire'}" ${!onCrew(key)&&Q.S.coins<job.cost?'disabled':''}>${onCrew(key)?'Dismiss':'Hire for '+job.cost+' coins'}</button></p>`).join('');
-    const launch = hull()?.[0]===id ? 'Selected for departure' : `<button class="btn" data-do="yardselect" data-a="${id}" ${Q.act?.kind==='sail'?'disabled':''}>Use this ship</button>`;
-    return `<p>${launch}</p><h3>Fittings</h3>${keel}${upgrades}<h3>Crew</h3>${hands}`;
+    const keel = id !== 'boat_skiff' ? '' : Q.itemDiscovered('shallow_refit') ? '<p>She has a shallow keel, so her trips take 15% less time.</p>' :
+      '<p>A shallow keel would make her trips 15% quicker. <button class="btn sm" data-do="crossrecipe" data-a="build_shallow_refit">Build it in Carpentry</button></p>';
+    const launch = hull()?.[0]===id ? '<p>You sail this one yourself.</p>' : `<p><button class="btn" data-do="yardselect" data-a="${id}" ${Q.act?.kind==='sail'?'disabled data-tip="text:Finish the trip you’re on first"':''}>Sail this one yourself</button></p>`;
+    return launch + keel;
   }
   UI.DO.yardselect = id => {
     if (!boatFor(id) || !Q.have(id) || Q.act?.kind==='sail') return;
     if (dockTransaction(()=>{Q.S.sailingHull=id;})) UI.render(false);
   };
-  UI.DO.yardupgrade = (id,key) => { if (buyFitting(id,key)) UI.render(false); };
-  UI.DO.yardcrew = (key,mode) => { if (changeCrew(key,mode==='hire')) UI.render(false); };
-
-  const modes = { loot:'Loot', explore:'Explore', trade:'Trade' };
-  const lastOrder = () => { const all = Q.S.shipLast || {}, own = all[hull()?.[0]];
+  const lastTrip = () => { const all = Q.S.shipLast || {}, own = all[hull()?.[0]];
     return own || Object.values(all).filter(o => o && D.VOYAGE[o.id]).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null; };
-  const nearest = () => D.VOYAGES.filter(v => !v.chart).sort((a, b) => coast(a.id) - coast(b.id) || a.lvl - b.lvl)[0];
-  Q.voyageDefault = () => { const o = lastOrder();
-    return { id: o && D.VOYAGE[o.id] ? o.id : nearest().id, mode: o && Object.hasOwn(modes, o.mode) ? o.mode : 'trade' }; };
-  const modeFor = id => Q.S.voyageOrders?.[id] || Q.voyageDefault().mode;
-  const remember = (id, mode) => { const ship = hull()?.[0]; if (!ship || !D.VOYAGE[id] || Q.forecasting || Q.sim.on) return;
-    (Q.S.shipLast ||= {})[ship] = { id, mode: mode || modeFor(id), at: Date.now() }; };
-  const reach = v => {
-    const tier = sailingTier();
-    return v.boat <= tier || (fittings(hull()?.[0]).sails && v === D.VOYAGES.filter(other=>other.boat===tier+1).sort((a,b)=>a.lvl-b.lvl)[0]);
-  };
+  Q.voyageDefault = () => { const o = lastTrip(); return { id: o && D.VOYAGE[o.id] ? o.id : D.VOYAGES.filter(v => !v.chart).sort((a, b) => a.lvl - b.lvl)[0].id }; };
+  const remember = id => { const ship = hull()?.[0]; if (!ship || !D.VOYAGE[id] || Q.forecasting || Q.sim.on) return;
+    (Q.S.shipLast ||= {})[ship] = { id, at: Date.now() }; };
+  Q.shipReaches = (tier, v) => tier > 0 && (v.boat <= tier || v === D.VOYAGES.filter(o => o.boat === tier + 1).sort((a, b) => a.lvl - b.lvl)[0]);
+  const reach = v => Q.shipReaches(sailingTier(), v);
   Q.canReachIsland = reach;
   const sail = Q.KIND_EXT.sail, oldCheck = sail.check;
   sail.check = id => {
     const v = D.VOYAGE[id], reason = oldCheck(id);
     if (!v || Q.lvl('sailing')<v.lvl) return reason;
-    if (!reach(v)) return reason || 'Choose a larger ship or fit strong sails';
+    if (!reach(v)) return reason || 'You need a bigger ship for that';
     if (!reason || v.boat <= Q.boatTier()) return reason;
     return v.chart && !Q.itemDiscovered(v.chart) ? 'Complete the required survey first' : '';
   };
-  const prices = id => 10 + D.VOYAGES.findIndex(v=>v.id===id)%5;
-  function cargoQuote(v) {
-    const range = sailingTier() + (fittings(hull()?.[0]).sails ? 2 : 0);
-    const origins = D.VOYAGES.filter(other=>other!==v && Math.abs(coast(other.id)-coast(v.id))<=range && !sail.check(other.id)).sort((a,b)=>prices(a.id)-prices(b.id));
-    const source = origins[0];
-    if (!source) return null;
-    const buy = prices(source.id), sell = prices(v.id) + Number(onCrew('broker'));
-    const capacity = sailingTier() * (fittings(hull()?.[0]).hold ? 2 : 1);
-    return { source, buy, sell, bales:Math.min(capacity,Math.floor(Q.S.coins/buy)) };
-  }
   const research = Q.research;
   Q.research = monster => {
     const result = research(monster);
     if (!Q.S.beast.shoreSight?.[monster.id] || result.rank) return result;
     return { ...result, rank:1, next:result.T[1], need:result.T[1]-result.kills };
   };
-  const firstAction = UI.skillFirstAction;
-  UI.skillFirstAction = (sk,kind,choice) => {
-    const extra = firstAction(sk,kind,choice);
-    if (sk!=='sailing' || !D.VOYAGE[choice.id]) return extra;
-    const id = choice.id, mode = modeFor(id), quote = cargoQuote(D.VOYAGE[id]);
-    const price = quote && quote.sell>quote.buy ?
-      `Buy cloth at ${Q.esc(quote.source.name)} for ${quote.buy} coins per bale. Sell here for ${quote.sell}. Load up to ${quote.bales}.` :
-      'There’s no profitable cloth run from here yet.';
-    const info = mode==='trade' ? price : mode==='explore' ? 'Look for wildlife, local accounts and lost cooking recipes. Finds go into your field guide, Journal or recipe book.' : 'Bring home local materials. A rare local find can also turn up.';
-    const buttons = Object.entries(modes).map(([key,label])=>`<button class="btn sm ${key===mode?'on':''}" aria-pressed="${key===mode}" data-do="voyagemode" data-a="${id}" data-b="${key}" ${Q.act?.kind==='sail'&&Q.act.id===id?'disabled':''}>${label}</button>`).join('');
-    return `<div><p>${Q.esc(chart[coast(id)]?.[0] || choice.name)}, ${Q.esc(hull()?.[1] || 'Skiff')}</p><nav class="btnrow">${buttons}</nav><p>${info}</p></div>`+extra;
-  };
-  UI.DO.voyagemode = (id,mode) => {
-    if (!D.VOYAGE[id] || !Object.hasOwn(modes,mode) || sail.check(id) || Q.act?.kind==='sail'&&Q.act.id===id) return;
-    if (dockTransaction(()=>{(Q.S.voyageOrders ||= {})[id]=mode; remember(id, mode);})) UI.render(false);
-  };
+  const ASHORE = .05;
   const returned = sail.done;
   sail.done = a => {
     const v = D.VOYAGE[a.id];
     if (!v || Q.forecasting) return returned(a);
-    const mode = modeFor(v.id), quote = mode==='trade' && cargoQuote(v);
     const result = returned(a);
-    if (mode==='trade' && quote && quote.sell>quote.buy && quote.bales>0) {
-      const profit = quote.bales * (quote.sell - quote.buy);
-      Q.addCoins(profit);
-      Q.S.stats.sailingTradeProfit = (Q.S.stats.sailingTradeProfit || 0) + profit;
-    } else if (mode==='loot' && fittings(hull()?.[0]).arms) {
-      const item = Q.voyageLoot(v.id)[0]?.[0];
-      if (item) {
-        Q.grant(item,1);
-        Q.S.stats.sailingWeaponCargo = (Q.S.stats.sailingWeaponCargo || 0) + 1;
-      }
-    } else if (mode==='explore' && Q.chance(onCrew('lookout') ? .10 : .05)) {
+    if (Q.chance(ASHORE)) {
       const town = D.TOWNS[Math.min(D.TOWNS.length-1, Math.floor(v.lvl/12))];
       const seen = Q.S.beast.shoreSight ||= {};
       const animal = D.HUNT_GROUND.map(id=>D.MON[id]).find(m=>m.town===town.id && !seen[m.id] && Q.research(m).rank===0);
@@ -73797,10 +73791,21 @@ UI.DO.voyagefit = fit => {
       if (recipe) choices.push(()=>Q.learnRecipe(recipe.id));
       if (!notes[v.id]) choices.push(()=>{ notes[v.id]=true; Q.journal('discovery',v.name+'. '+v.blurb,'book'); });
       if (choices.length) Q.pick(choices)();
-
     }
     return result;
   };
+  const REFUND = { crew: { lookout: 100, broker: 150 }, bars: ['bar_bronze', 'bar_iron', 'bar_steel', 'bar_mithril', 'bar_adamant'],
+    fit(boat, key) { const t = boat[2], planks = Object.keys(boat[5]).find(k => k.startsWith('plank_')); return key === 'hold' ? { [planks]: 4 * t } : key === 'arms' ? { [this.bars[t - 1]]: 2 * t } : key === 'sails' ? { cloth: t + 1, string: 2 * t } : {}; } };
+  (Q.saveChecks = Q.saveChecks || []).push(st => {
+    let back = false;
+    for (const [id, got] of Object.entries(st.shipFittings || {})) { const boat = boatFor(id); if (!boat || !got) continue;
+      for (const key of ['hold', 'arms', 'sails']) if (got[key]) { back = true; st.bank = st.bank || {}; for (const [k, n] of Object.entries(REFUND.fit(boat, key))) st.bank[k] = (st.bank[k] || 0) + n; } }
+    for (const [key, n] of Object.entries(REFUND.crew)) if (st.sailCrew && st.sailCrew[key]) { back = true; st.coins = (st.coins || 0) + n; }
+    delete st.shipFittings; delete st.sailCrew; delete st.voyageOrders;
+    for (const o of Object.values(st.shipLast || {})) if (o && typeof o === 'object') delete o.mode;
+    if (st.stats) { delete st.stats.sailingTradeProfit; delete st.stats.sailingWeaponCargo; }
+    if (back && Array.isArray(st.bell) && Q.bellRecord) st.bell.unshift(Q.bellRecord({ kind: 'info', key: 'yardrefund', icon: 'boat', title: 'Your ships are simpler now', text: 'Cargo racks, deck weapons, strong sails and hired crew have gone. What you paid for them is back in your bank and your purse.' }));
+  });
 
   const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const fittedOf = (id, i) => Q.have(id) ? partsFor(id)[i].count : Q.S.shipyard?.[id]?.[i] || 0;
@@ -73808,7 +73813,7 @@ UI.DO.voyagefit = fit => {
   const hullName = id => (boatFor(id) || [])[1] || 'Ship';
   const lvlLine = id => { const need = needLvl(id), now = Q.lvl('sailing');
     return now >= need ? null : `Needs Sailing ${need}, ${need - now} to go`; };
-  const stateOf = id => { if (Q.have(id)) return { text: 'Moored at Saltmere', ok: true };
+  const stateOf = id => { if (Q.have(id)) { const out = Q.fleetOut?.().includes(id) && Q.fleetRoute(id).to; return { text: hull()?.[0] === id ? 'You sail this one' : out ? `Goes to ${D.VOYAGE[out].name}` : 'Moored at Saltmere', ok: true }; }
     const lock = lvlLine(id); if (lock) return { text: lock, ok: false, lock: true };
     const n = partsFor(id).filter((p, i) => fittedOf(id, i) >= p.count).length, started = (Q.S.shipyard?.[id] || []).some(v => v > 0);
     return { text: started ? `${n} of ${partsFor(id).length} parts fitted` : 'Not started' }; };
@@ -73854,13 +73859,14 @@ UI.DO.voyagefit = fit => {
       return reach && reach.ok ? `<button type="button" class="forge-opt nt-go" data-do="route" data-a="${o}" data-tip="text:${Q.esc(line)}" aria-label="${Q.esc(line)}">${pic}${txt}</button>`
         : `<span class="forge-opt" data-tip="text:${Q.esc(line)}">${pic}${txt}</span>`; }).join('') : '';
     const avail = own || lock ? 0 : Math.min(left, held(p.item)), unit = (Q.plural || (n => n))(D.ITEMS[p.item].name).toLowerCase();
-    const go = own ? `<span class="yard-done">Moored at Saltmere</span>` : !left ? ''
+    const go = own ? `<span class="yard-done">She’s finished</span>` : !left ? ''
       : `<button type="button" class="btn ${avail ? 'primary' : ''} forge-go" data-do="yardfit" data-a="${id}" data-b="${sel}" ${avail ? '' : 'aria-disabled="true"'}>${lock ? Q.esc(`Needs Sailing ${needLvl(id)}`) : avail ? `Fit ${avail} ${Q.esc(avail === 1 ? D.ITEMS[p.item].name.toLowerCase() : unit)}` : `Fit ${Q.esc(p.name.toLowerCase())}`}</button>`;
     return `<aside class="forge-picker yard-picker" aria-label="Parts"><p class="yard-k">The ${Q.esc(name.toLowerCase())}: ${nDone} of ${parts.length} parts fitted</p><div class="yard-parts">${list}</div>
       ${rows ? `<p class="yard-k">${Q.esc(p.name)}: what it takes</p><div class="forge-opts">${rows}</div>` : ''}${go ? `<div class="yard-fit">${go}</div>` : ''}</aside>`;
   }
   function voyages(sel) {
-    const own = Q.have(sel[0]), list = D.VOYAGES.filter(v => v.boat === sel[2]);
+    const own = Q.have(sel[0]), smallest = v => D.BOATS.map(b => b[2]).find(t => Q.shipReaches(t, v)), list = D.VOYAGES.filter(v => smallest(v) === sel[2]);
+    if (!list.length) return `<section class="yard-where"><p class="yard-k">She goes anywhere the caravel does, and on a route of her own she brings back two loads instead of one.</p></section>`;
     const sec = ms => { const s = Math.round(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)}m${s % 60 ? ' ' + (s % 60) + 's' : ''}` : `${s}s`; };
     const cards = list.map(v => `<div class="yard-voy"><span class="yard-voy-txt"><b>${Q.esc(v.name)}</b><small>Sailing ${v.lvl}, ${sec(v.t)}</small></span><span class="yard-loot">${v.loot.map(([k]) => { const it = D.ITEMS[k], seen = !Q.itemDiscovered || Q.itemDiscovered(k);
         return seen ? `<span class="yard-li">${Q.itemIco(it)}</span>` : `<span class="yard-li unk" data-tip="text:Not found yet" aria-label="Not found yet">?</span>`; }).join('')}</span><small class="yard-voy-line">${Q.esc(v.blurb)}</small></div>`).join('');
@@ -73868,9 +73874,9 @@ UI.DO.voyagefit = fit => {
   }
   function shipyard() {
     const selected = boatFor(UI.tab.shipyardHull) || D.BOATS.find(([id]) => !Q.have(id)) || D.BOATS[0], id = selected[0], name = selected[1];
-    const list = D.BOATS.map(([boat, label, tier, , , , col]) => { const pic = Q.pixelArt.townBoat(tier, col), st = stateOf(boat), sc = Math.max(1, Math.floor(56 / Math.max(pic.width, pic.height)));
+    const list = D.BOATS.map(([boat, label, tier, , , , col]) => { const st = stateOf(boat), big = Q.pixelArt.itemBigUrl?.(boat), pic = big ? null : Q.pixelArt.townBoat(tier, col), sc = pic ? Math.max(1, Math.floor(56 / Math.max(pic.width, pic.height))) : 1;
       return `<button type="button" class="forge-kind yard-hull ${id === boat ? 'on' : ''} ${st.lock ? 'locked' : ''}" aria-pressed="${id === boat}" data-do="yardhull" data-a="${boat}">
-        <span class="forge-kind-pic"><img class="px" src="${pic.toDataURL()}" width="${pic.width * sc}" height="${pic.height * sc}" alt=""></span>
+        <span class="forge-kind-pic"><img class="px" src="${big || pic.toDataURL()}" width="${pic ? pic.width * sc : 64}" height="${pic ? pic.height * sc : 64}" alt=""></span>
         <span><b>${st.lock ? `${Q.ico ? Q.ico('lock') : ''} ` : ''}${Q.esc(label)}</b><small class="${st.ok ? 'ok' : st.lock ? 'no' : ''}">${Q.esc(st.text)}</small></span></button>`; }).join('');
     const lock = lvlLine(id), need = needLvl(id), now = Q.lvl('sailing');
     const gate = lock ? `<div class="yard-gate"><span>${Q.ico ? Q.ico('lock') : ''} ${Q.esc(lock)}</span><span class="bar"><i style="width:${Math.round(Math.min(1, now / need) * 100)}%"></i></span></div>` : '';
@@ -73891,12 +73897,15 @@ UI.DO.voyagefit = fit => {
   const start0 = Q.startAct;
   Q.startAct = (kind, id, o) => { const r = start0(kind, id, o); if (r && kind === 'sail') remember(id); return r; };
   const sailing = UI.V.sailing;
+  const fleetTab = () => UI.fleetPage && Q.depthSysStep && Q.depthSysStep('sailing', 'fleet');
   UI.V.sailing = () => {
-    const yard = !Q.boatTier() || UI.tab.sailingDock === 'yard' || !Q.skillUnlocked('sailing');
-    if (!yard && !UI.taskChoice.sailing && !(Q.act?.kind === 'sail')) UI.taskChoice.sailing = Q.voyageDefault().id;
-    const tabs = [['yard', 'Shipyard'], ['depart', 'Departures']].map(([key, name]) =>
-      `<button class="btn ${yard === (key === 'yard') ? 'on' : ''}" role="tab" aria-selected="${yard === (key === 'yard')}" data-do="sailingdock" data-a="${key}" ${key === 'depart' && !Q.skillUnlocked('sailing') ? 'disabled title="Finish the skiff to sail"' : ''}>${name}</button>`).join('');
-    return `<nav class="btnrow sail-tabs" role="tablist" aria-label="Sailing">${tabs}</nav>` + (yard ? shipyard() : sailing());
+    const step = fleetTab(), fleetOn = !!step && Q.depthSys('sailing', 'fleet'), learned = Q.skillUnlocked('sailing');
+    const tab = !Q.boatTier() || UI.tab.sailingDock === 'yard' || !learned ? 'yard' : UI.tab.sailingDock === 'fleet' && fleetOn ? 'fleet' : 'depart';
+    if (tab === 'depart' && !UI.taskChoice.sailing && !(Q.act?.kind === 'sail')) UI.taskChoice.sailing = Q.voyageDefault().id;
+    const lock = `disabled data-tip="text:The fleet opens at Sailing ${step ? step.lvl : 25}"`;
+    const tabs = [['yard', 'Shipyard'], ['depart', 'Departures'], ...(step && learned ? [['fleet', 'The fleet']] : [])].map(([key, name]) =>
+      `<button class="btn ${tab === key ? 'on' : ''}" role="tab" aria-selected="${tab === key}" data-do="sailingdock" data-a="${key}" ${key === 'depart' && !learned ? 'disabled title="Finish the skiff to sail"' : key === 'fleet' && !fleetOn ? lock : ''}>${name}${key === 'fleet' && !fleetOn ? ` <span class="tab-lock">${Q.ico('lock')}Level ${step.lvl}</span>` : ''}</button>`).join('');
+    return `<nav class="btnrow sail-tabs" role="tablist" aria-label="Sailing">${tabs}</nav>` + (tab === 'yard' ? shipyard() : tab === 'fleet' ? UI.fleetPage() : sailing());
   };
   const locked = UI.lockedPage;
   UI.lockedPage = sk => sk === 'sailing' && dockOpen() ? shipyard() : locked(sk);
@@ -80031,6 +80040,118 @@ const wake = () => { if (live || !document.querySelector('#view .gt-run')) retur
 </script>
 <script>
 (() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui || (Q.ui = {}), S = () => Q.S, ST = Q.standing;
+if (!ST || !Q.shipReaches || !Q.depthSys) return;
+const F = D.FLEET = { slow: 15, late: { id: 'late_arrival', name: 'Late Arrival', tier: 5, hold: 2, lvl: 72, parts: 5, each: 36 * 60000, cost: { plank_yew: 24, cloth: 12, string: 12 } } };
+const LATE = F.late.id, WANT = ['goods', 'coins'], GT = () => (S() && +S().gameTime) || 0, lvl = () => Q.lvl('sailing'), record = v => !!v && typeof v === 'object' && !Array.isArray(v), num = v => (Number.isFinite(+v) && +v > 0 ? +v : 0);
+const blank = () => ({ r: {}, w: { g: 0, n: 0, up: false } });
+const fleet = () => { const s = S(); if (!record(s.fleet)) s.fleet = blank(); return s.fleet; };
+const boat = id => (id === LATE ? F.late : (b => b && { id: b[0], name: b[1], tier: b[2], hold: b[2] === 5 ? 2 : 1 })(D.BOATS.find(b => b[0] === id)));
+Q.fleetBoat = boat;
+const on = () => !!S() && Q.depthSys('sailing', 'fleet');
+Q.fleetAll = () => [...D.BOATS.filter(b => Q.have(b[0]) > 0).map(b => b[0]), ...(S() && record(S().fleet) && fleet().w.up ? [LATE] : [])];
+Q.fleetOut = () => (on() ? Q.fleetAll().filter(id => id !== Q.sailingHullId()) : []);
+const known = v => lvl() >= v.lvl && (!v.chart || !Q.itemDiscovered || Q.itemDiscovered(v.chart));
+Q.fleetReach = (id, to) => { const b = boat(id), v = D.VOYAGE[to]; return !!b && !!v && known(v) && Q.shipReaches(b.tier, v); };
+const pickFor = id => { const L = D.VOYAGES.filter(v => Q.fleetReach(id, v.id)).sort((a, b) => b.lvl - a.lvl), z = fleet().r, taken = new Set(Q.fleetOut().filter(o => o !== id && z[o]).map(o => z[o].to)); return (L.find(v => !taken.has(v.id)) || L[0] || {}).id || null; };
+Q.fleetTrip = (id, to) => Math.round(D.VOYAGE[to].t * F.slow * (id === 'boat_skiff' && Q.itemDiscovered && Q.itemDiscovered('shallow_refit') ? .85 : 1));
+
+(Q.saveChecks = Q.saveChecks || []).push(st => { if (st.fleet === undefined) return; const z = record(st.fleet) ? st.fleet : blank(), r = {}, w = record(z.w) ? z.w : {};
+  for (const [id, x] of Object.entries(record(z.r) ? z.r : {})) { if (!boat(id) || !record(x)) continue; const got = {}; for (const [k, n] of Object.entries(record(x.got) ? x.got : {})) if (D.ITEMS[k] && num(n)) got[k] = Math.floor(num(n));
+    r[id] = { to: D.VOYAGE[x.to] ? x.to : '', own: !!x.own && !!D.VOYAGE[x.to], want: WANT.includes(x.want) ? x.want : 'goods', at: num(x.at), n: Math.floor(num(x.n)), coins: Math.floor(num(x.coins)), got }; }
+  const n = Math.min(F.late.parts, Math.floor(num(w.n))); st.fleet = { r, w: { g: num(w.g), n, up: !!w.up && n === F.late.parts } }; });
+
+const route = id => { const z = fleet().r; return z[id] || (z[id] = { to: '', own: false, want: 'goods', at: GT(), n: 0, coins: 0, got: {} }); };
+Q.fleetRoute = id => { const r = route(id); return { ...r, to: r.to && Q.fleetReach(id, r.to) ? r.to : pickFor(id) }; };
+const aim = id => { const r = route(id); if (!r.own || !Q.fleetReach(id, r.to)) { r.own = false; r.to = pickFor(id) || ''; } };
+const stays = k => { const it = D.ITEMS[k]; return !!it && (it.island || it.type === 'container' || it.type === 'egg'); };
+const keep = (r, k, n) => { S().bank[k] = (S().bank[k] || 0) + n; r.got[k] = (r.got[k] || 0) + n; if (Q.rememberItem) Q.rememberItem(k); Q.invDirty = true; if (Q.sim.on && Q.sim.items) Q.sim.items[k] = (Q.sim.items[k] || 0) + n; };
+const tell = (k, n) => { if (!Q.sim.on) return; const f = Q.sim.fleet || (Q.sim.fleet = { n: 0, got: {} }); if (k) f.got[k] = (f.got[k] || 0) + n; };
+const home = (id, to) => { const r = route(id), v = D.VOYAGE[to], b = boat(id); let coins = 0; r.n++; tell();
+  for (let h = 0; h < b.hold; h++) { for (const [k, [lo, hi], p] of Q.voyageLoot(to)) { if (!Q.chance(p)) continue; const n = Q.rnd(lo, hi); if (r.want === 'coins' && !stays(k)) coins += n * (D.ITEMS[k].val || 0); else { keep(r, k, n); tell(k, n); } }
+    if (r.want === 'coins') coins += Q.rnd(v.coins[0], v.coins[1]); }
+  if (coins) { r.coins += Math.round(coins); tell('coins', Math.round(coins)); Q.addCoins(Math.round(coins), { quiet: true }); }
+  if (Q.sim.on) Q.sim.fleet.n++; Q.depthUse && Q.depthUse('sailing', 'fleet'); };
+Q.fleetPay = (id, to) => { const v = D.VOYAGE[to], b = boat(id); return Math.round(b.hold * ((v.coins[0] + v.coins[1]) / 2 + Q.voyageLoot(to).reduce((a, [k, [lo, hi], p]) => a + (stays(k) ? 0 : p * (lo + hi) / 2 * (D.ITEMS[k].val || 0)), 0))); };
+const tick = () => { if (!on()) return; const mine = Q.sailingHullId(), gt = GT();
+  for (const id of Q.fleetAll().reverse()) { if (id === mine) { const r = fleet().r[id]; if (r) { r.at = gt; if (!r.own) r.to = ''; } continue; }
+    const r = route(id); if (r.at > gt) r.at = gt; if (!r.to || !Q.fleetReach(id, r.to)) aim(id); for (let i = 0; i < 400; i++) { const to = r.to; if (!to) { r.at = gt; break; } const t = Q.fleetTrip(id, to); if (gt - r.at < t) break; r.at += t; home(id, to); aim(id); } } };
+{ const w0 = Q.advanceWorld; Q.advanceWorld = dt => { w0(dt); if (!Q.forecasting) tick(); }; }
+Q.fleetAt = id => { const to = Q.fleetRoute(id).to; if (!to) return null; const t = Q.fleetTrip(id, to), f = Math.max(0, Math.min(1, (GT() - route(id).at) / t)); return { to, f: f < .5 ? f * 2 : 2 - f * 2, back: f >= .5, left: t * (1 - f) }; };
+Q.fleetSend = (id, to) => Q.fleetOut().includes(id) && Q.fleetReach(id, to) && Q.fleetRoute(id).to !== to ? ST.atomic(() => { const r = route(id); r.to = to; r.own = true; r.at = GT(); return true; }) : false;
+Q.fleetWant = (id, want) => WANT.includes(want) && Q.fleetOut().includes(id) && route(id).want !== want ? ST.atomic(() => { route(id).want = want; return true; }) : false;
+
+const FOUND = ['her front half, with the name still on it', 'her middle, which is mostly crabs', 'the back of her, and a stove', 'the rudder and a lot of rope', 'the last of her, and what’s left of the cheese'];
+const wreckOn = () => !!S() && Q.depthSys('sailing', 'wreck');
+Q.fleetWreck = () => (wreckOn() ? fleet().w : null);
+Q.wreckWhy = () => { const w = Q.fleetWreck(); return !w || w.up ? 'She’s up already.' : w.n < F.late.parts ? 'She isn’t all up yet.' : Q.buildReason(F.late.cost) || ''; };
+const haul = ms => { if (!wreckOn()) return; const w = fleet().w; if (w.up || w.n >= F.late.parts) return; w.g += ms;
+  while (w.g >= F.late.each && w.n < F.late.parts) { w.g -= F.late.each; w.n++; const all = w.n === F.late.parts; if (all) w.g = 0;
+    ST.say(`You’ve hauled up another piece of the Late Arrival: ${FOUND[w.n - 1]}.`, 'quest');
+    ST.note({ key: 'wreck:' + w.n, kind: all ? 'unlock' : 'info', icon: 'sailing', col: '#8fc7ff', title: all ? 'The Late Arrival is up' : `The wreck: ${w.n} of ${F.late.parts} pieces up`, text: all ? `You’ve hauled up ${FOUND[4]}. Planks and cloth will get her sailing again.` : `This time it was ${FOUND[w.n - 1]}.`, ttl: 12000, burst: all }); } };
+if (Q.KIND_EXT && Q.KIND_EXT.sail) { const sail = Q.KIND_EXT.sail, d0 = sail.done; sail.done = a => { const r = d0(a); if (!Q.forecasting && D.VOYAGE[a.id]) haul(D.VOYAGE[a.id].t); return r; }; }
+Q.wreckPatch = () => { const why = Q.wreckWhy(); if (why) { Q.toast && Q.toast(why, true); return false; }
+  return ST.atomic(() => { for (const [id, n] of Object.entries(F.late.cost)) Q.take(id, n); fleet().w.up = true; route(LATE).at = GT(); Q.depthUse && Q.depthUse('sailing', 'wreck'); return true; }, 'That couldn’t be saved, so nothing was spent.'); };
+
+if (!UI.V || typeof document === 'undefined' || !ST.scene) return;
+const esc = Q.esc, A = Q.pixelArt, ART = () => A && A.FLEET, nm = id => (D.ITEMS[id] || {}).name || id, low = id => (Q.lowItem ? Q.lowItem(nm(id)) : nm(id).toLowerCase()), many = (n, id) => (Q.countName ? Q.countName(n, low(id)) : low(id));
+const the = id => (id === LATE ? 'the Late Arrival' : 'the ' + boat(id).name.toLowerCase()), The = id => { const t = the(id); return t[0].toUpperCase() + t.slice(1); };
+const sel = () => { const v = UI.tab.fleetAt, all = Q.fleetAll(); return v === 'wreck' && Q.fleetWreck() && !fleet().w.up ? 'wreck' : all.includes(v) ? v : Q.fleetOut()[0] || all[0]; };
+const secs = ms => (ms >= 60000 ? ST.span(ms) : 'a moment');
+const subOf = id => { if (id === Q.sailingHullId()) return 'You sail this one'; const r = Q.fleetRoute(id); return r.to ? D.VOYAGE[r.to].name : 'Nowhere to go yet'; };
+const leftSay = id => { const p = Q.fleetAt(id); return !p ? '' : p.back ? `On her way home, back in ${secs(p.left)}.` : `On her way out, home in ${secs(p.left)}.`; };
+UI.B = UI.B || {}; UI.B.fleetleft = (el, id) => { const t = leftSay(id); if (el.textContent !== t) el.textContent = t; };
+const goodsSay = (id, to) => { const L = Q.voyageLoot(to).filter(([k]) => !Q.itemDiscovered || Q.itemDiscovered(k)).map(([k]) => many(2, k)); const more = Q.voyageLoot(to).length > L.length;
+  return !L.length ? 'Whatever’s there, straight into your bank.' : `${(s => s[0].toUpperCase() + s.slice(1))(L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0])}${more ? ', and something you haven’t seen yet' : ''}, straight into your bank.`; };
+const gotHtml = id => { const r = route(id), L = Object.entries(r.got).sort((a, b) => b[1] - a[1]).slice(0, 4); if (!L.length && !r.coins) return '';
+  return `<div class="fleet-got"><p class="stand-left">Brought home so far</p><div class="fleet-haul">${r.coins ? `<span>${Q.ico('coin')}${Q.fmt(r.coins)}</span>` : ''}${L.map(([k, n]) => `<span>${Q.itemIco(D.ITEMS[k])}${Q.fmt(n)}</span>`).join('')}</div></div>`; };
+const wreckSide = () => { const w = fleet().w, a = ART(), done = w.n >= F.late.parts, why = done ? Q.wreckWhy() : '', im = a.wreck(w.n, true);
+  return `<h2>${w.n ? 'The Late Arrival' : 'Masts in the water'}</h2>${ST.img(im.url, im.w, im.h, 'fleet-big')}<p class="stand-say">${done ? 'She’s all up on the sand, and most of her is holes. Patch her up and she’ll take a route like the others, with room for twice as much.' : w.n ? 'She went down with a hold full of cheese, and everybody got off. Each trip you sail yourself helps haul her up.' : 'There’s a ship under those masts. Each trip you sail yourself helps haul her up, a piece at a time.'}</p>
+  ${done ? `<div class="stand-do"><div class="recipe-ingredients">${Object.entries(F.late.cost).map(([id, n]) => UI.needTile(id, n, { live: true })).join('')}</div><button class="btn primary" data-do="fleetpatch" ${why ? `disabled data-tip="text:${esc(why)}"` : ''}>Patch her up</button></div>`
+    : `<div class="fleet-prog"><span class="bar"><i style="width:${Math.round((w.n + w.g / F.late.each) / F.late.parts * 100)}%"></i></span><p class="stand-left">${w.n} of ${F.late.parts} pieces up. The next takes about ${ST.span(Math.max(60000, F.late.each - w.g))} of sailing.</p></div>`}`; };
+const shipSide = id => { const b = boat(id), im = ART().ship(id);
+  const head = `<div class="fleet-head">${ST.img(im.url, im.w, im.h)}<h2>${esc(The(id))}</h2></div>`;
+  if (id === Q.sailingHullId()) return `${head}<p class="stand-say">You sail this one yourself, so she waits for you in Saltmere.${Q.fleetOut().length ? ' Sail another ship and she’ll take a route of her own.' : ''}</p>${Q.fleetOut().length ? '' : `<p class="stand-say">Build another ship, and whichever you aren’t sailing goes out by herself.</p><button class="btn" data-do="sailingdock" data-a="yard">Go to the shipyard</button>`}`;
+  const r = Q.fleetRoute(id); if (!r.to) return `${head}<p class="stand-say">There’s nowhere she can go yet.</p>`;
+  const v = D.VOYAGE[r.to], first = Q.voyageLoot(r.to).find(([k]) => !Q.itemDiscovered || Q.itemDiscovered(k));
+  return `${head}<p class="stand-say">She goes to ${esc(v.name)} and back every ${ST.span(Q.fleetTrip(id, r.to)).replace(/^a minute$/, 'minute')}, whatever you’re doing${b.hold > 1 ? ', with room for two loads' : ''}. Pick another island on the chart to send her there.</p><p class="stand-left">What should she bring home?</p>
+  <div class="stand-cards">${ST.card({ act: 'fleetwant', a: 'goods', on: r.want === 'goods', name: 'The goods', pic: first ? Q.itemIco(D.ITEMS[first[0]]) : Q.ico('chest'), line: goodsSay(id, r.to) })}${ST.card({ act: 'fleetwant', a: 'coins', on: r.want === 'coins', name: 'The coins', pic: Q.ico('coin'), line: `The crew sell it on the way back, for about ${Q.fmt(Q.fleetPay(id, r.to))} coins a trip.` })}</div>
+  <p class="stand-left" data-b="fleetleft:${id}">${esc(leftSay(id))}</p>${gotHtml(id)}${id === LATE ? '' : `<button class="btn" data-do="yardselect" data-a="${id}" ${Q.act && Q.act.kind === 'sail' ? 'disabled data-tip="text:Finish the trip you’re on first"' : ''}>Sail this one yourself</button>`}`; };
+
+const trim = () => document.documentElement.classList.contains('short') ? 78 : 0;
+const isleAt = (xy, W, H) => { const a = ART(), c = a.water - trim(); return [c + xy[0] * (W - c - a.edge), xy[1] * H]; };
+const at = (to, f, W, H) => { const a = ART(), hx = a.harbour[0] - trim(), hy = a.harbour[1], [x, y] = isleAt(a.isles[to], W, H); return [hx + (x - hx) * f, hy + (y - 12 - hy) * f + Math.sin(f * Math.PI) * (y > hy ? 20 : -16)]; };
+const spotAt = (xy, low = 0) => { const a = ART(), c = a.water - trim(); return `left:calc(${c}px + (100% - ${c + a.edge}px)*${xy[0]});bottom:calc(${(xy[1] * 100).toFixed(1)}% - ${34 + low}px)`; };
+const sceneHtml = () => { const a = ART(), b = a.chart(), cur = sel(), out = Q.fleetOut(), seen = out.includes(cur) ? Q.fleetRoute(cur).to : null, torn = a.torn();
+  const ships = out.map(id => { const im = a.ship(id); return Q.fleetRoute(id).to && im ? `<img class="px fleet-ship ${id === cur ? 'on' : ''}" data-ship="${id}" src="${im.url}" width="${im.w}" height="${im.h}" alt="" draggable="false">` : ''; }).join('');
+  const lay = im => (im ? ST.img(im.url, im.w, im.h, 'fleet-pic') : '<span class="fleet-none"></span>'), w = Q.fleetWreck(), masts = w && !w.up;
+  const shoals = [...D.VOYAGES.map(v => a.isles[v.id]), ...(masts ? [a.masts] : [])].map((xy, k) => { const s = a.shoal(k); return `<img class="px fleet-shoal" src="${s.url}" width="${s.w}" height="${s.h}" alt="" draggable="false" style="${spotAt(xy, 20)}">`; }).join('');
+  const spots = D.VOYAGES.map(v => { const open = known(v), can = out.includes(cur) && Q.fleetReach(cur, v.id), far = open && out.includes(cur) && !can;
+    return ST.spot({ act: 'fleetisle', i: v.id, at: spotAt(a.isles[v.id]), lock: !open, on: v.id === seen, pic: lay(open ? a.isle(v.id) : null), sign: open ? v.name : lvl() < v.lvl ? `Level ${v.lvl}` : '???', cls: `fleet-isle ${far ? 'far' : ''}`, tip: !open ? (lvl() < v.lvl ? `Opens at Sailing ${v.lvl}` : `Finish the ${low(v.chart)} in Exploration first`) : far ? `Too far for ${the(cur)}` : '', name: open ? v.name : 'An island you haven’t reached' }); });
+  if (masts) spots.push(ST.spot({ act: 'fleetpick', i: 'wreck', at: spotAt(a.masts), on: cur === 'wreck', pic: lay(a.wreck(w.n)), sign: w.n ? 'The Late Arrival' : 'Masts in the water', sub: w.n < F.late.parts ? `${w.n} of ${F.late.parts} pieces up` : 'Needs patching', cls: 'fleet-isle', name: w.n ? 'The Late Arrival, a wreck' : 'Masts in the water' }));
+  return ST.scene({ id: 'fleet', url: b.url, w: b.w, h: b.h, spots, extra: `${ST.img(torn.url, torn.w, torn.h, 'fleet-torn')}<div class="fleet-sea">${shoals}<svg aria-hidden="true">${out.map(id => `<path data-line="${id}" class="${id === cur ? 'on' : ''}"/>`).join('')}</svg>${ships}</div>` }); };
+const cards = () => { const cur = sel(), all = Q.fleetAll(), w = Q.fleetWreck(); return `<div class="fleet-ships" role="group" aria-label="Your ships">${all.map(id => { const im = ART().ship(id); return `<button type="button" class="illustrated-card stand-card ${cur === id ? 'on' : ''}" data-do="fleetpick" data-a="${id}" aria-pressed="${cur === id}"><span class="stand-art">${ST.img(im.url, im.w, im.h)}</span><span class="stand-words"><b>${esc(boat(id).name)}</b><small>${esc(subOf(id))}</small></span></button>`; }).join('')}</div>`; };
+UI.fleetPage = () => { if (!ART()) return ''; const cur = sel(); return ST.page({ id: 'fleet', title: 'The fleet', line: 'Every ship you’ve built that you aren’t sailing yourself.', scene: sceneHtml(), foot: cards(), side: cur === 'wreck' ? wreckSide() : shipSide(cur) }); };
+const go = () => { Q.sfx && Q.sfx('tab'); UI.render(false); };
+Object.assign(UI.DO, {
+  fleetpick: id => { UI.tab.fleetAt = id; go(); },
+  fleetisle: to => { const id = sel(); if (id !== 'wreck' && Q.fleetSend(id, to)) go(); },
+  fleetwant: want => { if (Q.fleetWant(sel(), want)) go(); },
+  fleetpatch: () => { if (Q.wreckPatch()) { UI.tab.fleetAt = LATE; Q.sfx && Q.sfx('build'); UI.render(false); } } });
+
+const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+let live = null;
+const lines = (box, W, H) => { const k = W + 'x' + H; if (box.dataset.laid === k) return; box.dataset.laid = k; for (const p of box.querySelectorAll('path')) { const to = Q.fleetRoute(p.dataset.line).to; if (!to) continue; let d = ''; for (let i = 0; i <= 30; i++) { const [x, y] = at(to, i / 30, W, H); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + (H - y).toFixed(1); } p.setAttribute('d', d); } };
+const place = (box, now) => { const still = calm(), W = box.offsetWidth, H = box.offsetHeight; if (!W) return; lines(box, W, H); for (const im of box.querySelectorAll('.fleet-ship')) { const p = Q.fleetAt(im.dataset.ship); if (!p) continue; const [x, y] = at(p.to, p.f, W, H), bob = still ? 0 : Math.sin(now / 700 + im.width + x * .01) * 1.5; im.style.transform = `translate(${(x - 32).toFixed(1)}px,${(-y + 6 + bob).toFixed(1)}px) scaleX(${p.back ? -1 : 1})`; } };
+const start = () => { const box = document.querySelector('.fleet-sea'); if (!box || live === box) return; live = box; place(box, 0); Q.frame && Q.frame.add((dt, now) => { if (!box.isConnected || live !== box) { if (live === box) live = null; return false; } place(box, now || performance.now()); return true; }); };
+let was = ''; const sig = () => Q.fleetOut().map(id => route(id).n).join() + ':' + (Q.fleetWreck() ? fleet().w.n + '.' + Math.floor(fleet().w.g / 60000) : '');
+if (UI.upd) { const u0 = UI.upd; UI.upd = (...a) => { const r = u0(...a); if (UI.view === 'sailing' && document.querySelector('.stand-fleet')) { start(); const n = sig(); if (was && n !== was) UI.render(false); was = n; } else was = ''; return r; }; }
+if (UI.render) { const r0 = UI.render; UI.render = (...a) => { was = '' ; const r = r0(...a); start(); return r; }; }
+})();
+
+</script>
+<script>
+(() => {
 const Q = window.DQ, UI = Q && Q.ui; if (!UI || !UI.render) return;
 const gather = () => { const st = document.querySelector('#view .activity-stage'); if (!st) return;
   const sc = st.querySelector(':scope > .activity-scene'); if (!sc) return;
@@ -81517,9 +81638,9 @@ Q.tipCard = (kind, arg, h, t) => {
 (()=>{
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
-const commit=sets('gauntrace gauntrun mademake madeshow minefit potempty herdfollow ruinset townspec supperhost workstart joinfit attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput orderhand depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
-const select=sets('gauntpick boardguard boardwind benchcat castshape alchto madepick madelook flaskpick flaskbrew grovepick groveplan grovenext minepick mineuse mineore potpick potwater roundadd rounddrop roundpick keepyoung walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('gauntgo gaunttitle madeuse madeopen qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle orderroute orderswap noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback chartopen copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const commit=sets('fleetpatch gauntrace gauntrun mademake madeshow minefit potempty herdfollow ruinset townspec supperhost workstart joinfit attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput orderhand depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
+const select=sets('fleetpick fleetisle fleetwant gauntpick boardguard boardwind benchcat castshape alchto madepick madelook flaskpick flaskbrew grovepick groveplan grovenext minepick mineuse mineore potpick potwater roundadd rounddrop roundpick keepyoung walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
+const nav=sets('gauntgo gaunttitle madeuse madeopen qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle orderroute orderswap noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback chartopen copystring pastestring saveexit plan bell mute shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.stand-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';

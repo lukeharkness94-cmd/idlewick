@@ -51,6 +51,9 @@
     /* pages of notes are one entry with their count */
     const count = {}; for (const n of done) count[n] = (count[n] || 0) + 1;
     if (done.length) out.push(news('rune', 'Research finished:', Object.entries(count).map(([n, k]) => esc(n) + (k > 1 ? ` ×${k}` : '')).join(', '), '#b9a2e0'));
+    /* what the ships on a route brought back (js/fleet.js) */
+    const f = sum.fleet; if (f && f.n) { const { coins, ...got } = f.got, best = Object.entries(got).filter(([id]) => D.ITEMS[id]).sort((a, b) => b[1] * (D.ITEMS[b[0]].val || 1) - a[1] * (D.ITEMS[a[0]].val || 1)), said = best.slice(0, 3).map(([id, n]) => `${fmt(n)} ${esc(Q.countName ? Q.countName(n, D.ITEMS[id].name.toLowerCase()) : D.ITEMS[id].name.toLowerCase())}`); if (coins) said.push(`${fmt(coins)} coins`); if (best.length > 3) said.push('a few other things');
+      out.push(news('sailing', 'Your ships:', `${f.n === 1 ? 'one trip' : fmt(f.n) + ' trips'}, home with ${said.length > 1 ? said.slice(0, -1).join(', ') + ' and ' + said[said.length - 1] : said[0] || 'nothing worth writing down'}.`, '#8fc7ff')); }
     const beasts = Object.entries(sum.beasts || {}).filter(([, b]) => b.xp >= 1).map(([id, b]) => `${esc(D.PET[id]?.name || id)} +${fmt(b.xp)} bond XP${b.to > b.from ? `, bond ${b.from} to ${b.to}` : ''}`);
     /* an evolution or a bond milestone has its own words; a capture already has its own note */
     const events = (sum.beastEvents || []).filter(e => ['evolution', 'milestone'].includes(e.kind)).map(e => esc(e.text));

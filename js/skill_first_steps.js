@@ -164,8 +164,8 @@ Q.voyageLoot = id => Q.voyageFit(id).loot || D.VOYAGE[id].loot;
 const sailDur = Q.KIND_EXT.sail.dur;
 Q.KIND_EXT.sail.dur = id => Math.round(sailDur(id) * Q.voyageFit(id).time);
 function voyagePreparation(id) {
-  if (id === 'gull_rock') return lead('Bring the cargo back to the workshop. A shallow-water refit shortens future skiff voyages.',
-    recipe('View the fleet refit', 'build_shallow_refit'));
+  if (id === 'gull_rock') return lead('Fit the skiff with a shallow keel and she’ll be 15% quicker.',
+    recipe('See the shallow keel', 'build_shallow_refit'));
   if (id !== 'reed_inlet') return '';
   const selected = Q.voyageFit(id), baseTime = Q.durFor('sail',id) / selected.time;
   const text = `Shallow rig: quartz and birch, ${Math.round(baseTime / 1000)}s. Cargo hold: 2–3 cloth per trip, ${Math.round(baseTime * 1.25 / 1000)}s.`;

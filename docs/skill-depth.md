@@ -387,15 +387,17 @@ Reward checkpoints in unlock order: 10 Tier II studies · 20 Second study slot �
 | Lv | Milestone | Type | What you can do |
 |---|---|---|---|
 | 1 | Build the skiff | Skill decision | Fit the hull, oars and rigging as materials arrive. |
-| 1 | Choose a voyage | Skill decision | Choose a harbour and a looting, exploration or trading order before departure. |
+| 1 | Choose a voyage | Skill decision | Pick an island. Your ship goes there and back until you stop her. |
 | 20 | Outfit a second ship | Skill decision | An iron-fitted Cog reaches the next waters. Start its hull as soon as you have materials. |
 | 20 | Cargo runs | Shared | 20% more cargo, but 10% less XP. |
+| 25 | The fleet | Skill decision | Every ship you’ve built and aren’t sailing yourself gets a route of her own, and brings home goods or coins. |
 | 60 | Big orders | Shared | Some of the notes that ask for voyages now ask for three times as many, and pay for it. |
+| 72 | Masts in the water | Skill decision | There’s a wreck past Coral Reach. Every trip you sail helps haul her up, and then she’s your sixth ship. |
 | 80 | Sail by the stars | Shared | Rare finds twice as often, but 10% less XP. |
 | 90 | Ghost ship | Shared | Sailing by the stars in an island’s own weather or hour can turn up a legendary find, certain within 2,500 tries. |
 | 99 | You know the sea | Shared | Rare finds and the legend turn up twice as often, wherever you sail. |
 
-Reward checkpoints in unlock order: 20 Cargo runs · 60 Big orders · 80 Sail by the stars · 90 Ghost ship · 99 You know the sea.
+Reward checkpoints in unlock order: 20 Cargo runs · 25 The fleet · 60 Big orders · 72 Masts in the water · 80 Sail by the stars · 90 Ghost ship · 99 You know the sea.
 
 ### Exploration
 

@@ -7,7 +7,7 @@ const RECOVERY_KEY = SAVE_KEY + '-previous';
    system). The first time a save of another revision is opened, its untouched text is kept under UPDATE_KEY before
    anything is converted; the rolling backups (js/polish.js) never push it out. A save from before revisions has none. */
 const UPDATE_KEY = 'dashboard-quest-before-update', UPDATE_KEEP = 2;
-DQ.SAVE_REV = 6; /* 2: ten towns and people renamed (owner, 23 Dec 2026); 3: town improvements strengthen a speciality (24 Dec); 4: Exploration's walks fill in a map (24 Dec); 5: daily errands and a skill's own orders become three notes on the board (24 Dec); 6: two ways of working a skill, one lucky extra in place of grades, spot events and own spots (25 Dec) */
+DQ.SAVE_REV = 7; /* 2: ten towns and people renamed (owner, 23 Dec 2026); 3: town improvements strengthen a speciality (24 Dec); 4: Exploration's walks fill in a map (24 Dec); 5: daily errands and a skill's own orders become three notes on the board (24 Dec); 6: two ways of working a skill, one lucky extra in place of grades, spot events and own spots (25 Dec); 7: ship fittings, crew and orders refunded, beasts in five homes (25 Dec) */
 /* words a save keeps from the game (an order's giver, the bell, the journal) take the new names; nothing a player typed */
 DQ.OLD_NAMES = [['Ironpeak Hold', 'Cold Edge'], ['Emberfall Citadel', 'Smeltham'], ['Ironpeak', 'Cold Edge'], ['Emberfall', 'Smeltham'], ['Gloomfen', 'Mucklefen'], ['Skyreach', 'Highstairs'], ['Willowbrook', 'Withy Green'],
   ['Magmasmith Kael', 'Dob the smith'], ['Abbot Seren', 'Abbot Tull'], ['Gravewarden Lysa', 'Nan Poole'], ['Quartermaster Vess', 'Quartermaster Bax'], ['Wren', 'Peg'], ['Kael', 'Dob'], ['Seren', 'Tull'], ['Lysa', 'Nan'], ['Vess', 'Bax']]

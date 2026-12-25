@@ -228,6 +228,7 @@ A full test run takes about 85 minutes. I suggest one after steps 2, 5, 6, 10 an
 **Part 8c: weapons, pens and small extras**
 - Weapons have three layers: what it's made of (infused metals included), its finish (handle wood and Masterwork as one step; the wood keeps its healing) and its enchantment (inscriptions, attuning, and moving enchantments to a better weapon). Nothing is refunded or lost.
 - Farm animals and beasts share one yard: same view, controls and collecting. Habitats are the beasts' version of a pen.
+- *Settled 25 December (sailing and beasts):* at Sailing 72 a wreck is raised piece by piece and becomes the sixth ship ("Raise a wreck"). Beasts live in five homes by kind, and the choice there is which of them go out for you: one from a home, then two, then three, each bringing back its own thing ("Who goes out"). Ship fittings, hired crew and the Loot, Explore and Trade orders go, refunded; each ship on a route brings home goods or coins ("Fold into one choice").
 - Small extras: anything that never changes what the player would do is cut or folded in, with a before-and-after list approved per group. Legendary finds untouched.
 
 **Part 9: cuts, tidying and how we work**

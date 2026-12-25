@@ -187,7 +187,7 @@ DQ.NOTE_TIERS = [
   /* a stopped task says why on the Now card, with a restart (owner, 19 Dec 2026, polish sweep); the bell keeps it */
   T_(LOG, /^stopped$/),
   T_(TOAST, /^(mini:|death$|qskip$|unpaid$|firstarmour$|overflow$)/),
-  T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:|race:)/),
+  T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:|race:|wreck:)/),
   T_(TOAST, /^(discovery:|chart:|safebp:|depthrare:|dpcross:|research:|recipe:|tech:|beast:|mast:|egg:|folk:|letter:|relics:)/),
   T_(TOAST, /^(world:|depthevent$)/),
   /* log: the bell keeps them */

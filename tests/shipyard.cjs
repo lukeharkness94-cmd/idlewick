@@ -40,16 +40,15 @@ const { chromium } = require('playwright');
         yardOak:q.S.shipyard?.boat_cog?.[0] || 0, harbour:q.boatTier(), boatRecipes, boatsTab:carpentryTabs.includes('Boats'), route:src && src.page+':'+src.kind };
     });
     assert.deepEqual(results,{reloaded:true,rejected:true,cogLocked:true,before:0,rigged:true,duplicate:false,hulls:1,idle:true,yardOak:5,harbour:2,boatRecipes:0,boatsTab:false,route:'sailing:ship'});
-    /* the default order: before any, a trading run to the nearest island, shown selected on Departures */
+    /* the default trip: before any, the nearest island, shown selected on Departures; there are no orders to give (owner, 25 Dec 2026) */
     const defaults = await page.evaluate(() => {
       const q = DQ; q.S.unlocked.sailing = true; q.fxDirty(); delete q.ui.taskChoice.sailing;
       q.go('sailing'); q.ui.DO.sailingdock('depart'); q.ui.render(false);
-      const first = { ...q.voyageDefault() }, pick = q.ui.taskChoice.sailing;
-      const pressed = document.querySelector('[data-do="voyagemode"][aria-pressed="true"]')?.dataset.b;
+      const first = { ...q.voyageDefault() }, pick = q.ui.taskChoice.sailing, orders = document.querySelectorAll('[data-do="voyagemode"],[data-do="yardcrew"],[data-do="yardupgrade"]').length;
       q.ui.DO.route('boat_sloop');
-      return { first, pick, pressed, yard: q.ui.tab.sailingDock, hull: q.ui.tab.shipyardHull, view: q.ui.view };
+      return { first, pick, orders, yard: q.ui.tab.sailingDock, hull: q.ui.tab.shipyardHull, view: q.ui.view };
     });
-    assert.deepEqual(defaults, { first:{ id:'gull_rock', mode:'trade' }, pick:'gull_rock', pressed:'trade', yard:'yard', hull:'boat_sloop', view:'sailing' });
+    assert.deepEqual(defaults, { first:{ id:'gull_rock' }, pick:'gull_rock', orders:0, yard:'yard', hull:'boat_sloop', view:'sailing' });
     await page.evaluate(() => {
       DQ.go('sailing'); DQ.ui.DO.sailingdock('yard'); DQ.ui.DO.yardhull('boat_sloop');
       DQ.give('plank_maple', 10); DQ.fitShipPart('boat_sloop',0); DQ.ui.render(false);
@@ -65,40 +64,20 @@ const { chromium } = require('playwright');
     });
     assert.deepEqual(screen, { slip:true, galleon:true, picked:true, fit:true });
     if (process.env.SHOT_DIR) await page.screenshot({path:require('node:path').join(process.env.SHOT_DIR,'sailing-shipyard.png')});
+    /* every finished ship reaches the first island of the next one (strong sails used to be sold for it), and any trip can turn
+       up what the Explore order did */
     const trips = await page.evaluate(() => {
       const q = DQ, d = q.data, s = q.S;
-      s.unlocked.sailing = true;
-      s.xp.sailing = d.XPF[99]; s.xp.cooking = d.XPF[40];
-      s.coins = 10000;
+      s.unlocked.sailing = true; s.xp.sailing = d.XPF[99]; s.xp.cooking = d.XPF[40]; s.coins = 10000;
       for (const t of d.TOWNS) s.towns[t.id] = { visited:true, boss:true };
-      q.fxDirty();
-      q.ui.DO.yardselect('boat_skiff');
-      const base = q.KIND_EXT.sail.check('smugglers_cay');
-      q.give('cloth',2); q.give('string',2); q.ui.DO.yardupgrade('boat_skiff','sails');
-      const reached = q.KIND_EXT.sail.check('smugglers_cay');
-      q.give('plank_normal',4); q.ui.DO.yardupgrade('boat_skiff','hold');
-      q.give('bar_bronze',2); q.ui.DO.yardupgrade('boat_skiff','arms');
-      const c = s.coins; q.ui.DO.yardcrew('broker','hire'); q.ui.DO.yardcrew('broker','hire');
-      const paid = c-s.coins, initial = JSON.stringify(s);
-      function simulate(mode) {
-        q.S = JSON.parse(initial); q.fxDirty();
-        q.ui.DO.voyagemode('kelp_isle',mode);
-        const start = q.S.coins, initialFish = q.have('raw_mackerel'), old = Math.random;
-        let seed = 7; Math.random = () => ((seed = seed*16807%2147483647)-1)/2147483646;
-        try {
-          for (let i=0;i<100;i++) q.KIND_EXT.sail.done({kind:'sail',id:'kelp_isle'});
-        } finally { Math.random = old; }
-        return { profit:q.S.stats.sailingTradeProfit || 0, weaponCargo:q.S.stats.sailingWeaponCargo || 0, coins:q.S.coins-start, fish:q.have('raw_mackerel')-initialFish };
-      }
-      const loot = simulate('loot'), trade = simulate('trade'), explore = simulate('explore');
-      const discovered = Object.keys(q.S.shoreNotes||{}).length + Object.keys(q.S.beast.shoreSight||{}).length + Object.keys(q.S.recipes?.known||{}).length;
-      return { base,reached,paid,loot,trade,explore,discovered,rare:d.DEPTH_RARE_CHANCE };
+      q.fxDirty(); q.ui.DO.yardselect('boat_skiff');
+      const reached = q.KIND_EXT.sail.check('smugglers_cay'), far = q.KIND_EXT.sail.check('amber_shoals');
+      const start = s.coins, fish = q.have('raw_mackerel'), old = Math.random; let seed = 7; Math.random = () => ((seed = seed*16807%2147483647)-1)/2147483646;
+      try { for (let i=0;i<200;i++) q.KIND_EXT.sail.done({kind:'sail',id:'kelp_isle'}); } finally { Math.random = old; }
+      return { reached, far, coins:s.coins-start, fish:q.have('raw_mackerel')-fish, discovered:Object.keys(s.shoreNotes||{}).length + Object.keys(s.beast.shoreSight||{}).length + Object.keys(s.recipes?.known||{}).length };
     });
-    assert.ok(trips.base); assert.equal(trips.reached,''); assert.equal(trips.paid,150);
-    assert.equal(trips.trade.profit,400); assert.equal(trips.loot.profit,0);
-    assert.equal(trips.loot.weaponCargo,100); assert.equal(trips.trade.weaponCargo,0);
-    assert.ok(trips.discovered>0); assert.equal(trips.rare,1/2000);
-    console.log('100 returns per order, seed 7',JSON.stringify(trips));
-    console.log('PASS shipyard contributions, failed save rollback, skiff assembly, ships only on the ship screen, default voyage order');
+    assert.equal(trips.reached,''); assert.match(trips.far,/bigger ship/); assert.ok(trips.coins>0); assert.ok(trips.fish>0); assert.ok(trips.discovered>0);
+    console.log('200 trips to Kelp Isle, seed 7',JSON.stringify(trips));
+    console.log('PASS shipyard contributions, failed save rollback, skiff assembly, ships only on the ship screen, default trip, no orders');
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

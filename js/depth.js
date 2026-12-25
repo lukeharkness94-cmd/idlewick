@@ -293,7 +293,9 @@ D.DEPTH = {
     st(99, 'A book about yourself', 'have', 'One more book, and a title to go with it.', { unl: 'Write a book about yourself' })],
   sailing: [
     st(20, 'Cargo runs', 'method', 'Cargo runs: 20% more cargo, but 10% less XP.', 'cargo'),
+    st(25, 'The fleet', 'signature', 'Every ship you’ve built and aren’t sailing yourself gets a route of her own, and brings home goods or coins.', { id: 'fleet', line: 'the ships you aren’t sailing go out by themselves' }),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for voyages now ask for three times as many, and pay for it.'),
+    st(72, 'Masts in the water', 'signature', 'There’s a wreck past Coral Reach. Every trip you sail helps haul her up, and then she’s your sixth ship.', { id: 'wreck', line: 'you can raise the wreck past Coral Reach' }),
     st(80, 'Sail by the stars', 'method', 'Sail by the stars: rare finds twice as often, but 10% less XP.', 'stars'),
     st(90, 'Ghost ship', 'legend', `Sailing by the stars in an island’s own weather or hour ${LEGEND_SURE}`),
     st(99, 'You know the sea', 'finds99', 'Rare finds and the legend turn up twice as often, wherever you sail.')],
