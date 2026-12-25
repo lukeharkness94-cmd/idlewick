@@ -33,7 +33,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
   const where = () => p.locator('.fleet-ship[data-ship="boat_cog"]').evaluate(e => e.style.transform); const a = await where(); await p.waitForTimeout(700); assert.notEqual(await where(), a, 'she moves');
   /* with the game's clock held, only the bob is left: it goes on until calm stops it */
   await p.evaluate(() => { window.held = DQ.advanceWorld; DQ.advanceWorld = () => {}; }); await p.waitForTimeout(200); const b1 = await where(); await p.waitForTimeout(700); assert.notEqual(await where(), b1, 'a bob on the water');
-  await p.evaluate(() => { DQ.S.settings.calm = true; document.documentElement.classList.add('calm'); }); await p.waitForTimeout(400); const c = await where(); await p.waitForTimeout(700); assert.equal(await where(), c, 'still under calm');
+  await p.evaluate(() => { DQ.S.settings.reduceFx = true; document.documentElement.classList.add('calm'); }); await p.waitForTimeout(400); const c = await where(); await p.waitForTimeout(700); assert.equal(await where(), c, 'still under calm');
   await p.evaluate(() => { DQ.advanceWorld = window.held; });
 
   /* the wreck: seen from 72, five pieces, then planks and cloth */

@@ -153,8 +153,9 @@
 :root:root:root.lw-1600 #view .yard-strip .yard-tabs{gap:7px}
 :root:root:root:root.lw-1600 #view .yard-strip .yard-tabs>.btn{padding:4px 10px 5px!important}
 /* where the beasts live: each one at its real size, its name over its head when it's picked, goes out, or is with you */
-:root:root #view>.yard-strip+.stand{flex:1 1 0;height:auto;min-height:0}
-:root:root #view .stand-home>.stand-main{min-height:0}
+:root:root:root:root:root #view>.yard-strip+.stand{flex:0 1 auto!important;height:auto;min-height:0;grid-template-rows:minmax(0,1fr)}
+:root:root #view .stand-home>.stand-main{min-height:0;max-height:100%}
+:root:root #view .stand-home>.stand-side{max-height:100%}
 :root:root #view .stand-home .stand-scene{flex:0 1 var(--sh);height:auto;min-height:250px}
 :root:root:root.short #view .yard-all>.ya-n{display:none}
 :root:root:root:root #view .home-beast{left:0;bottom:0;translate:-50% 0;will-change:transform}
