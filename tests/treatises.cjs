@@ -44,7 +44,7 @@ test('the books stand in the bookcase at home', () => { hero(); stock(); const r
 /* 25 Dec 2026: since the small perks were folded in every skill (step 10a) this covers them all, so it counts what a level brings that
    isn't written as an unlock line too: an animal to hunt, a beast to befriend, a ship to build. Defence and Health are attributes. What's
    still bare is named here exactly, with the batch of step 10 that fills it, and a gap that has been filled has to leave the list. */
-const BARE = { athletics: ['15 to 30', '30 to 45', '45 to 60', '60 to 80', '80 to 99'] /* 10d */, sailing: ['65 to 78'] /* 10e */ };
+const BARE = { sailing: ['65 to 78'] /* 10e */ };
 test('something new at least every ten levels, for the skills whose small perks are folded', () => { const more = { hunting: D.HUNT_GROUND.map(id => D.MON[id].hl), beastmastery: Object.values(D.MYTHS).map(m => m.bl), sailing: Object.values(D.BOATS).map(b => +b[3] || 1) }, bare = {};
   for (const sk of Object.keys(D.STEADY)) { if (sk === 'defence' || sk === 'hitpoints') continue; const lv = [...new Set([...Object.keys(D.UNL[sk]).map(Number), ...(more[sk] || []), 99])].filter(l => l > 0).sort((a, b) => a - b); let last = 1; for (const l of lv) { if (l - last > 10) (bare[sk] = bare[sk] || []).push(`${last} to ${l}`); last = l; } }
   assert.deepEqual(JSON.parse(JSON.stringify(bare)), BARE); });

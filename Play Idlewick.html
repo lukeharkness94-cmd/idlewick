@@ -8679,6 +8679,25 @@ html.short:root .house-use .ic{margin-top:0}
 :root:root #view .fy-head{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body);color:var(--ink)}
 :root:root #view .fy-pair{display:grid;gap:9px;padding:1px 1px 4px}
 :root:root #view .fy-art img{display:block;image-rendering:pixelated}
+:root:root #view .gt-line{margin-top:4px}
+:root:root #view .gt-ghost{opacity:.42;filter:saturate(.35)}
+:root:root:root:root #view .gt-spot:not(:has(img)) .stand-sign{position:relative;left:auto;top:auto;translate:none}
+:root:root #view .gt-spot .stand-sign{padding:3px 7px 4px}
+:root:root #view .gt-spot .gt-top{position:absolute;left:50%;bottom:calc(100% - 44px);translate:-50% 0}
+:root:root #view .gt-run{position:absolute;inset:0;z-index:2;pointer-events:none}
+:root:root #view .gt-run img{position:absolute;left:0;bottom:46px;will-change:transform}
+:root:root #view .gt-who{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
+:root:root #view .gt-who b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body);color:var(--ink)}
+:root:root #view .gt-facts{margin:0;font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-body);color:var(--ink)}
+:root:root #view .gt-need{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+:root:root #view .gt-need li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:8px;background:var(--card);color:var(--ink);font:var(--fw-regular) var(--fs-body)/var(--lh-snug) var(--f-body)}
+:root:root #view .gt-need b{color:var(--red-ink,#9c3328)}
+:root:root #view .gt-need .ok b{color:var(--green-ink,#2f6b3a)}
+:root:root #view .gt-strip{display:grid;gap:6px;width:100%;max-width:var(--sw,1240px);margin:2px auto 0}
+:root:root #view .gt-lane{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center}
+:root:root #view .gt-lane b{font:var(--fw-strong) var(--fs-body)/var(--lh-snug) var(--f-body);color:var(--ink)}
+:root:root #view .gt-track{position:relative;height:50px;margin-right:52px;border-radius:8px;background:linear-gradient(#0000 0 22px,#aab0b3 22px 28px,#0000 28px)}
+:root:root #view .gt-track>i{position:absolute;top:1px;display:block;width:48px;height:48px}
 :root:root:root.short #view .stand{grid-template-columns:minmax(0,1272px) minmax(0,372px);gap:12px}
 :root:root:root:root.short #view .stand>.panel{padding:10px 12px 12px!important}
 :root:root:root.short #view .stand-main{gap:5px}
@@ -8826,6 +8845,8 @@ DQ.folkStays = () => null;
 DQ.lateGoals = () => [];
 DQ.lateStep = () => null;
 DQ.lateSwap = () => false;
+DQ.guardOut = () => 1; DQ.guardIn = () => 1; DQ.windNow = () => null;
+DQ.onLap = () => {};
 DQ.awayStamina = () => 0; 
 DQ.nextEncounter = () => null;
 DQ.beastVictory = () => {};
@@ -10426,7 +10447,7 @@ D.TECHNIQUES = [
 D.ABIL.forEach(a => { const sk = (D.SKILL_ALIAS && D.SKILL_ALIAS[a.skill]) || a.skill; ((D.UNL[sk] = D.UNL[sk] || {})[a.lvl] = D.UNL[sk][a.lvl] || []).push('Ability: ' + a.name); });
 D.TECHNIQUES.forEach(t => { ((D.UNL[t.skill] = D.UNL[t.skill] || {})[t.lvl] = D.UNL[t.skill][t.lvl] || []).push(`Technique: ${t.name} (${t.text})`); });
 D.AB = Object.fromEntries(D.ABIL.map(a => [a.id, a]));
-((D.UNL.hitpoints = D.UNL.hitpoints || {})[20] = D.UNL.hitpoints[20] || []).push('Second wind: once a fight you rally to half health instead of retreating');
+((D.UNL.hitpoints = D.UNL.hitpoints || {})[20] = D.UNL.hitpoints[20] || []).push('Second wind: once a fight you get back to half health instead of retreating');
 
 D.BOSSMECH = {
   grubnash: { mech: 'enrage', text: 'Enrages below half health and hits 25% harder.', counters: ['Brace softens his War cry', 'A warhammer cracks his armour (crush)', 'Shield Bash stops the War cry'] },
@@ -10724,8 +10745,8 @@ D.ATH = {
       ['twin', 'Twin logs', 59, 'Two logs, out of step. Watch the second one.'],
       ['ram', 'Iron-shod ram', 65, 'An oak beam with an iron cap. It used to knock castle doors in.'],
       ['runed', 'Runed ram', 72, 'The rune on the nose makes it change direction halfway.']] },
-  recovery: { id: 'recovery', name: 'The Haul', stat: 'Recovery', spec: 'lift', verb: 'Hauling', gives: 'Recovery after a defeat', col: '#8fb04a',
-    text: 'A weight on a rope, up the gantry hand over hand. Builds Recovery: a shorter rest after a defeat.',
+  recovery: { id: 'recovery', name: 'The Haul', stat: 'Recovery', spec: 'lift', verb: 'Hauling', gives: 'Longer time away', col: '#8fb04a',
+    text: 'A weight on a rope, up the gantry hand over hand. Builds Recovery: you work at full speed for longer while you’re away, and you’re quicker over a defeat.',
     rows: [
       ['sack', 'Grain sack', 48, 'A sack of barley on a rope and pulley. The miller wants it back by Friday.'],
       ['stone', 'River stone', 53, 'A boulder in a rope net. Don’t let go until it’s down.'],
@@ -10735,15 +10756,18 @@ D.ATH = {
       ['runed', 'Runed block', 79, 'A block of rune stone that gets heavier the higher it goes.']] }
 };
 D.ATH_ORDER = ['speed', 'dodge', 'recovery'];
+D.ATH_FULL = { id: 'gauntlet:85', course: 'gauntlet', full: true, v: 'full', name: 'Full gauntlet', par: 150, lvl: 85, xp: 1100, t: 14800, tier: 6, share: .5, text: 'Up the wall, along the bars, over the beam and up the steps, without stopping.' };
 D.ATH_STATIONS = {};
 for (const c of D.ATH_ORDER) { const C = D.ATH[c];
   C.rows = C.rows.map(([v, name, par, text], i) => { const [lvl, xp, t] = D.ATH_TIERS[i], row = { id: c + ':' + lvl, course: c, v, name, par, text, lvl, xp, t, tier: i }; D.ATH_STATIONS[row.id] = row; return row; }); }
+D.ATH_STATIONS[D.ATH_FULL.id] = D.ATH_FULL;
 D.ATH_FX = { speed: .001, dodge: .003, recovery: .008 };
 D.ATH_CROSS = { lvl: 5, share: .1 };
 
 const unl = (l, name) => { if (l <= 1) return; const u = D.UNL.athletics = D.UNL.athletics || {}; (u[l] = u[l] || []).push(name); };
 unl(D.ATH_CROSS.lvl, 'Cross-training (A tenth of each lap’s XP also goes to your lowest stat)');
 for (const c of D.ATH_ORDER) for (const r of D.ATH[c].rows) unl(r.lvl, `${D.ATH[c].name}: ${r.name}`);
+unl(37, 'Race Dob on the millstone'); unl(52, 'Race Corwen under the twin logs'); unl(70, 'Race Aldous on the cracked bell'); unl(85, 'Run the full gauntlet'); unl(92, 'Race the goat');
 })();
 
 </script>
@@ -23230,7 +23254,7 @@ DQ.NOTE_TIERS = [
   T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$|warrant:|orders:|made:)/),
   T_(LOG, /^stopped$/),
   T_(TOAST, /^(mini:|death$|qskip$|unpaid$|firstarmour$|overflow$)/),
-  T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:)/),
+  T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:|race:)/),
   T_(TOAST, /^(discovery:|chart:|safebp:|depthrare:|dpcross:|research:|recipe:|tech:|beast:|mast:|egg:|folk:|letter:|relics:)/),
   T_(TOAST, /^(world:|depthevent$)/),
   T_(LOG, /^lvlq:/),
@@ -24164,9 +24188,9 @@ const bank = (f, x) => { f.dxp = (f.dxp || 0) + x * D.ATTR_XP.defence; f.hxp = (
 const payBlock = f => { if (f.dxp > 0) { const x = f.dxp / 2; f.dxp -= x; f.heroXp = (f.heroXp || 0) + DQ.addXp('defence', x); } };
 const payWin = f => { if (f.dxp > 0) { f.heroXp = (f.heroXp || 0) + DQ.addXp('defence', f.dxp); f.dxp = 0; } if (f.hxp > 0) { f.heroXp = (f.heroXp || 0) + DQ.addXp('hitpoints', f.hxp); f.hxp = 0; } };
 D.SECOND_WIND = { lvl: 20, to: .5 };
-const secondWind = f => { if (!f || f.sw || DQ.lvl('hitpoints') < D.SECOND_WIND.lvl || S().hp <= 0 || S().hp > DQ.maxHp() * retreatFloor()) return false;
-  f.sw = 1; const to = Math.round(DQ.maxHp() * D.SECOND_WIND.to), h = to - S().hp; if (h <= 0) return false; S().hp = to; if (!DQ.forecasting) S().stats.rallies = (S().stats.rallies || 0) + 1;
-  if (!DQ.sim.on && !DQ.forecasting) { DQ.splat('you', 'Second wind +' + h, 'heal', 950); DQ.log(`Second wind: you rally to half health.`, 'good'); } return true; };
+const secondWind = f => { const W = DQ.windNow() || D.SECOND_WIND; if (!f || (f.sw || 0) >= (W.times || 1) || DQ.lvl('hitpoints') < D.SECOND_WIND.lvl || S().hp <= 0 || S().hp > DQ.maxHp() * retreatFloor()) return false;
+  f.sw = (f.sw || 0) + 1; const to = Math.round(DQ.maxHp() * Math.max(W.to, retreatFloor() + .08)), h = to - S().hp; if (h <= 0) return false; S().hp = to; if (W.blows) f.swing = W.blows; if (!DQ.forecasting) S().stats.rallies = (S().stats.rallies || 0) + 1;
+  if (!DQ.sim.on && !DQ.forecasting) { DQ.splat('you', 'Second wind +' + h, 'heal', 950); DQ.log(W.log && retreatFloor() < .3 ? W.log : `Second wind: you’re back to ${W.log ? 'nearly ' : ''}half your health.`, 'good'); } return true; };
 
 let FOOD_IDS = null, FOOD_N = 0;
 DQ.foodIds = () => { const ids = Object.keys(D.ITEMS); if (!FOOD_IDS || ids.length !== FOOD_N) { FOOD_N = ids.length; FOOD_IDS = ids.filter(id => D.ITEMS[id].type === 'food' && D.ITEMS[id].heal > 0); } return FOOD_IDS; };
@@ -24237,7 +24261,8 @@ function combatRound() {
     const wr = DQ.weakOf(m, f), grounded = m.id === 'zephyrion' && f.pinned > 0;
     const weak = wr.weak.includes(dtype), resist = wr.resist.includes(dtype) && !(grounded && D.PHYSICAL.includes(dtype));
     let mult = weak ? DQ.typeMult(m, 'weak') : resist ? DQ.typeMult(m, 'resist') : 1; tag = weak ? 'weak' : resist ? 'resist' : '';
-    let acc = ps.acc * W.acc * (weak ? DQ.typeRules(m).acc : 1), max = ps.max * W.dmg * mult * (1 + DQ.beastBonus(m.id)) * (m.boss || m.mini ? DQ.buffMult('boss') : 1), sure = false;
+    let acc = ps.acc * W.acc * (weak ? DQ.typeRules(m).acc : 1), max = ps.max * W.dmg * mult * (1 + DQ.beastBonus(m.id)) * (m.boss || m.mini ? DQ.buffMult('boss') : 1) * DQ.guardOut(m), sure = false;
+    if (f.swing > 0) { f.swing--; max *= (DQ.windNow() || {}).hit || 1; }
     const OA = id => A(id) || (DQ.opensWith ? DQ.opensWith(id) : false);
     if (OA('aimed') && (DQ.burstReady ? DQ.burstReady('aimed', 3) : f.pa % 3 === 0)) { sure = true; max *= 1.5; }
     if (OA('power') && (DQ.burstReady ? DQ.burstReady('power', 4) : f.pa % 4 === 0)) { max *= 2; tag = 'power'; }
@@ -24377,7 +24402,7 @@ function monsterAttack(f, m, ps, sty) {
     if (rx('guard') && (f.guarded || 0) < RX.n) { f.guarded = (f.guarded || 0) + 1; taken *= 1 - RX.red; fxHit(RX.key); }
     if (rx('rally') && S().hp < DQ.maxHp() * RX.below) { taken *= 1 - RX.red; fxHit(RX.key); }
     if (rx('dot') && RX.weaken && f.dot) taken *= 1 - RX.weaken * f.dot;
-    taken *= DQ.buffMult('guard');
+    taken *= DQ.buffMult('guard') * DQ.guardIn(m, special);
     taken = Math.max(1, Math.round(taken * (1 - ps.red) * ({ careful: .85, steady: 1, push: 1.25 }[(DQ.act && DQ.act.pace) || 'steady'])));
   }
   if (taken && !special && U.steady) { const cap = Math.max(1, Math.round(DQ.maxHp() * U.steady.cap)); if (taken > cap) { taken = cap; fxHit('steady'); } }
@@ -24581,7 +24606,7 @@ DQ.shopBuyLock = id => {
 
 
 const HOUR = 3600000;
-const awayFull = () => 2 * HOUR + Math.max(0, Math.min(HOUR, +(DQ.awayStamina ? DQ.awayStamina() : 0) || 0));
+const awayFull = () => 2 * HOUR + Math.max(0, Math.min(2 * HOUR, +(DQ.awayStamina ? DQ.awayStamina() : 0) || 0));
 const awayBands = gap => {
   let remaining = Math.min(Math.max(0, gap), OFFLINE_CAP);
   return [[awayFull(), 1], [6 * HOUR, .5], [16 * HOUR, .25]].map(([duration, rate]) => {
@@ -28603,9 +28628,9 @@ D.SKILL_GUIDE = {
   crafting: ['Leather, bows, staves, jewellery.', ['Ranged and Magic gear', 'Rings and amulets'], ['ranged', 'magic']],
   magic: ['A spell beside any weapon. Alchemy for coins.', ['Elements hit weaknesses', 'Uses Arcane runes'], []],
   melee: ['Swords, daggers, hammers.', ['Levels as you fight with them', 'Unlocks melee weapons'], []],
-  defence: ['Enemies miss more. Unlocks armour.', ['Grows with every blow you block', 'and every fight you come through'], []],
+  defence: ['Enemies miss more. Unlocks armour.', ['Grows with every blow you block', 'and every fight you come through', 'Other ways to stand at 40 and 70'], []],
   ranged: ['Bows, crossbows and throwing knives.', ['Levels as you fight with them', 'Arrows add to each shot'], []],
-  hitpoints: ['Max health.', ['Grows each time a creature falls', 'Second wind at Health 20', 'Food and resting restore it'], []],
+  hitpoints: ['Max health.', ['Grows each time a creature falls', 'Second wind at Health 20', 'Other kinds of it at 50 and 80', 'Food and resting restore it'], []],
 };
 const guideHtml = sk => {
   const g = D.SKILL_GUIDE[sk]; if (!g) return '';
@@ -31828,7 +31853,7 @@ Object.assign(lessons,{
  enchanting:{title:'Enchanting',text:'Turn runes into shards at the bench. Five fire shards put fire on your weapon, and creatures that are weak to fire take extra damage from it. Under Equipment you can also spend runes and a gem on a piece you’re wearing, and each rank adds to its bonuses.',towards:'Later on you can enchant things for your house.',goal:'Make five fire shards, then put them on your weapon under Equipment.',art:['skill','enchanting']},
  carpentry:{title:'Carpentry',text:'Saw logs into planks, then build things out of them. New recipes open as your Carpentry level goes up.',towards:'Planks are needed for house fittings, village projects, traps and the ships you build at Saltmere.',goal:'To begin Sailing, build a skiff on the ship screen at Saltmere: twelve ordinary planks and four lengths of string.',art:['skill','carpentry']},
  sailing:{title:'Sailing',text:'Build your ship part by part on the ship screen, then send it out. It comes back with supplies and goes again until you stop it. Bigger ships reach farther islands.',towards:'Voyages bring back cloth, gems, seeds and ore. Each Sailing level also makes you fish a bit faster.',goal:'Take the skiff to Gull Rock first and see what comes back.',art:['skill','sailing']},
- athletics:{title:'Athleticism',text:'The gauntlet has three courses. The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Pick a station and run laps. Harder ones open as your Athleticism level goes up.',towards:'Speed makes your attacks quicker, Dodge gives a chance to shrug off a boss\u2019s special attack, and Recovery shortens the rest after a defeat. Every lap is timed, and each station shows your best.',goal:'Run a few laps of each course, then stay on the one whose stat you want most.',art:['skill','athletics']},
+ athletics:{title:'Athleticism',text:'There are three courses. The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Pick a station and run laps. Harder ones open as your Athleticism level goes up.',towards:'Speed makes your attacks quicker, Dodge gives a chance to shrug off a boss\u2019s special attack, and Recovery keeps you at full speed for longer while you’re away. Every lap is timed, and each station shows your best.',goal:'Run a few laps of each course, then stay on the one whose stat you want most.',art:['skill','athletics']},
  beastmastery:{title:'Beastmastery',text:'Catch mythical beasts and keep them at your ranch, or hatch the eggs you find while you work and fight. For each beast you need the right Beastmastery level, the trap, net or halter that suits it, and a bait from Cooking. It starts out wary, and each try you answer it with Calm, Call or Feed. A good answer brings it closer and a bad one sets it back, but it never runs off. One beast goes with you as your companion.',towards:'Each kind wants one answer when it’s wary and another when it’s curious, and you find out by trying. While you’re away it uses the answers you’ve set. Captures pay Beastmastery XP, and a higher level makes a good answer likelier to work. Your companion’s bond grows when you win fights and with drills at the ranch.',goal:'Cook seed cake, carry a wooden trap and catch a thimblefox on Beastmastery’s Capture tab.',art:['skill','beastmastery']}
 });
 Object.assign(lessons,{
@@ -31857,7 +31882,7 @@ const STEPS={
  enchanting:[[['item','rune'],'Turn runes into shards.'],[['item','shard_fire'],'Put five on your weapon.'],[['icon','quest'],'Try this: make five fire shards.']],
  carpentry:[[['item','log_normal'],'Saw logs into planks.'],[['item','plank_normal'],'Planks build fittings, traps and boats.'],[['icon','quest'],'Try this: saw planks for the skiff at Saltmere.']],
  sailing:[[['skill','sailing'],'Build the skiff on the ship screen, then sail it.'],[['icon','chest'],'It comes back with supplies and goes again.'],[['icon','quest'],'Try this: a skiff to Gull Rock.']],
- athletics:[[['skill','athletics'],'Run laps of the three courses.'],[['icon','star'],'Speed and Dodge help in fights, Recovery after one.'],[['icon','quest'],'Try this: a lap of each course.']],
+ athletics:[[['skill','athletics'],'Run laps of the three courses.'],[['icon','star'],'Speed and Dodge help in fights, Recovery while you’re away.'],[['icon','quest'],'Try this: a lap of each course.']],
  beastmastery:[[['skill','beastmastery'],'Win a beast’s trust with the right trap and bait.'],[['icon','paw'],'Keep it at the ranch, or take it along.'],[['icon','quest'],'Try this: the first beast on the list.']],
  house:[[['skill','woodcutting'],'Buy the cottage, then add rooms and fittings.'],[['icon','star'],'Fittings give lasting bonuses.'],[['icon','quest'],'Try this: a storage chest.']],
  hirelings:[[['skill','farming'],'Hire a worker and give them a job.'],[['icon','coin'],'They gather while you do other things, for wages.'],[['icon','quest'],'Try this: a material you’re short of.']],
@@ -32216,7 +32241,7 @@ const topics = () => { const t = [];
   if (Q.KIND_EXT.capture && D.MYTHS && Q.skillUnlocked('beastmastery')) t.push({ id: 'capture', group: 'Gathering', name: 'Captures', ic: 'beastmastery', items: () => D.MYTHS.map(m => { const seen = Q.mythSeen ? Q.mythSeen(m.id) : false, open = Q.lvl('beastmastery') >= m.bl;
     return material('capture', { id: m.id, name: m.name, lvl: m.bl }, 'beastmastery', { open: open && seen, need: !open ? `Beastmastery ${m.bl}` : seen ? `Beastmastery ${m.bl}, ${D.CAPTURE_KINDS[m.kind].toLowerCase()}${Q.captureReadLine && Q.captureReadLine(m.id) ? ', ' + Q.captureReadLine(m.id) : ''}` : 'Try to catch one', art: size => Q.artImage('creature', m.id, Math.min(64, size), seen ? '' : 'sil', seen ? m.name : 'Unknown beast') }); }) });
   if (D.DRILLS) t.push({ id: 'drill', group: 'Practice', name: 'Practice yards', ic: 'attack', items: () => Object.entries(D.DRILLS).flatMap(([st, rows]) => rows.map(r => material('drill', { id: st + ':' + r.id, name: r.name, lvl: r.lvl }, st, { art: size => Q.artImage('drill', st + ':' + r.id, size, '', r.name) }))) });
-  if (D.ATH && Q.skillUnlocked('athletics')) t.push({ id: 'course', group: 'Practice', name: 'Athleticism', ic: 'athletics', items: () => D.ATH_ORDER.flatMap(c => D.ATH[c].rows.map(r => material('course', { id: r.id, name: r.name, lvl: r.lvl }, 'athletics', { course: D.ATH[c].name, art: size => Q.artImage('course', r.id, Math.min(64, size), '', r.name) }))) });
+  if (D.ATH && Q.skillUnlocked('athletics')) t.push({ id: 'course', group: 'Practice', name: 'Athleticism', ic: 'athletics', items: () => D.ATH_ORDER.flatMap(c => D.ATH[c].rows.map(r => material('course', { id: r.id, name: r.name, lvl: r.lvl }, 'athletics', { course: D.ATH[c].name, art: size => Q.artImage('course', r.id, Math.min(64, size), '', r.name) }))).concat(D.ATH_FULL && Q.gauntletUp ? [material('course', { id: D.ATH_FULL.id, name: D.ATH_FULL.name, lvl: D.ATH_FULL.lvl }, 'athletics', { course: 'All of it', open: Q.lvl('athletics') >= D.ATH_FULL.lvl && Q.gauntletUp(), need: Q.lvl('athletics') < D.ATH_FULL.lvl ? `Athleticism ${D.ATH_FULL.lvl}` : 'Win the four races', art: size => Q.artImage('course', D.ATH_FULL.id, Math.min(64, size), '', D.ATH_FULL.name) })] : []) });
   const order = ['Creatures', 'Gathering', 'Growing', 'Making', 'Practice']; t.sort((x, y) => order.indexOf(x.group) - order.indexOf(y.group));
   for (const tp of t) { const raw = tp.items; tp.items = () => raw().map(e => (e.sec = SEC.of(tp.id, e), e)).sort((a, b) => a.lvl - b.lvl); }
   return t; };
@@ -32634,7 +32659,7 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
       badge: () => { const h = foodHeal(); return { t: h ? `${h} health${S().settings.autoEat ? ', auto' : ''}` : 'None', tone: h ? '' : 'bad' }; } },
     { key: 'abilities', label: 'Abilities', bar: false, ic: 'star', title: 'Abilities', from: '.combat-col .abilp',
       badge: () => { const n = (S().abilities || []).length, m = DQ.abilSlots ? DQ.abilSlots() : 0; return m ? { t: `${n}/${m}`, tone: n < m && D.ABIL.some(a => DQ.abilUnlocked(a) && !(S().abilities || []).includes(a.id)) ? 'warn' : '' } : null; } },
-    { key: 'skills', label: 'Combat skills', bar: false, ic: 'attack', title: 'Combat skills', from: '.combat-col .fighter', badge: () => ({ t: 'Lv ' + DQ.combatLvl() }) },
+    { key: 'skills', label: 'Combat level', bar: false, ic: 'attack', title: 'Combat level', from: '.combat-col .fighter', badge: () => ({ t: 'Lv ' + DQ.combatLvl() }) },
     { key: 'boss', label: 'Boss', ic: 'trophy', title: 'Boss', from: '.combat-side .bosscard',
       badge: () => { const b = bossOf(); if (!b) return null; const done = !!(S().towns && S().towns[S().town] && S().towns[S().town].boss), ok = DQ.combatLvl() >= b.boss.req; return done ? { t: 'Defeated' } : { t: ok ? 'Ready' : `Combat ${b.boss.req}`, tone: ok ? 'ok' : '' }; } },
     { key: 'loot', label: 'Loot', ic: 'pouch', title: 'Loot', from: '.combat-side .lootp' },
@@ -32702,8 +32727,8 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
 
   const trainPanel = strip => {
     const w = strip.querySelector('.ss-weapon'), btns = [...strip.querySelectorAll('.ss-btn')];
-    const hp = `<span class="ss-hp" data-tip="text:Health is how much you can take. It grows each time a creature falls${DQ.lvl('hitpoints') >= D.SECOND_WIND.lvl ? '; once a fight, Second wind brings you back to half health instead of retreating' : '; at Health ' + D.SECOND_WIND.lvl + ' you learn Second wind'}.">${ico('hitpoints')}<span>Health <b class="mono" data-b="lvl:hitpoints"></b><span class="bar ss-xp"><i data-b="xpbar:hitpoints"></i></span></span></span>`;
-    const df = `<span class="ss-hp ss-def" data-tip="text:Defence turns blows aside and lets you wear heavier armour. It grows with every blow you block and every fight you come through.">${ico('defence')}<span>Defence <b class="mono" data-b="lvl:defence"></b><span class="bar ss-xp"><i data-b="xpbar:defence"></i></span></span></span>`;
+    const hp = `<span class="ss-hp" data-tip="text:Health is how much you can take. It grows each time a creature falls${DQ.lvl('hitpoints') >= D.SECOND_WIND.lvl ? '. When it gets low in a fight you get a second wind, and Tactics is where you choose what that does' : '; at Health ' + D.SECOND_WIND.lvl + ' you learn Second wind'}.">${ico('hitpoints')}<span>Health <b class="mono" data-b="lvl:hitpoints"></b><span class="bar ss-xp"><i data-b="xpbar:hitpoints"></i></span></span></span>`;
+    const df = `<span class="ss-hp ss-def" data-tip="text:Defence turns blows aside and lets you wear heavier armour. It grows with every blow you block and every fight you come through.${DQ.lvl('defence') >= 40 ? ' Tactics is where you choose how you stand.' : ''}">${ico('defence')}<span>Defence <b class="mono" data-b="lvl:defence"></b><span class="bar ss-xp"><i data-b="xpbar:defence"></i></span></span></span>`;
     const at = `<span class="ss-hp ss-atk" data-tip="text:Attack is your base hit: level ${DQ.attackLvl()} hits for up to ${DQ.attackLvl()} before your weapon. It rises with every fight, whatever you hold.">${ico('attack')}<span>Attack <b class="mono" data-b="attacklvl"></b><span class="bar ss-xp"><i data-b="attackbar"></i></span></span></span>`;
     const cl = `<button class="ss-cl" data-do="combatmore" data-a="skills" data-tip="text:Combat level breakdown">${ico('attack')}<span>Combat <b class="mono" data-b="combat"></b><small>Breakdown</small></span></button>`;
     return `<section class="panel hud-train"><div class="kit-head"><span class="k">Fighting style</span>${w ? w.outerHTML : ''}</div><div class="style-strip" role="group" aria-label="Fighting style"><div class="cx-styles">${btns.map(b => b.outerHTML).join('')}${cl}</div><div class="cx-stats cx-attrs">${at}${df}${hp}</div></div></section>`; };
@@ -56166,6 +56191,79 @@ make('bees', 'calm', [], [], { front: gable, side: gable });
 <script>
 (() => {
 const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H) return;
+const { G, P, rim, pal, node } = H, q = (...a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
+const W = P.wood, OK = P.oak, IR = P.iron, RO = P.rope, LI = P.linen, ST = pal('#d8d5cc', '#b3b0aa', '#8b8a8a', '#62636a', '#33343d'), MUD = pal('#8a6a4a', '#6d4f37', '#543b2a', '#3d2a20', '#241812');
+const post = (g, x0, x1, top, foot, w = 9) => { g.poly(q(x0,foot, x1,top, x1 + w,top, x0 + w,foot), W.m); g.poly(q(x0,foot, x1,top, x1 + 3,top, x0 + 3,foot), W.l); g.line(q(x1 + w - 2,top + 4, x0 + w - 2,foot - 3), W.d); };
+
+const wall = () => { const g = new G(126, 176);
+  g.poly(q(88,174, 100,46, 106,46, 98,174), W.d); g.poly(q(99,174, 104,66, 110,68, 120,174, 112,174, 107,96, 105,174), W.d);
+  post(g, 8, 10, 8, 174); post(g, 84, 82, 6, 174);
+  const y = [14, 39, 64, 88, 113, 138], tilt = [1, -1, 1, 0, -1, 2];
+  y.forEach((t, i) => { const a = 4 + (i % 2) * 3, b = 96 - (i % 3) * 3, k = tilt[i], C = i % 2 ? OK : W; g.poly(q(a,t, b,t + k, b + 1,t + 22 + k, a - 1,t + 22), C.m); g.poly(q(a,t, b,t + k, b,t + 4 + k, a,t + 5), C.l); g.poly(q(a - 1,t + 18, b,t + 18 + k, b + 1,t + 22 + k, a - 1,t + 22), C.d); g.line(q(a + 14 + i * 6,t + 11, a + 40 + i * 5,t + 10), C.d); });
+  const arrow = (x, v, dx, dy, F) => { g.poly(q(x - 2,v - 2, x + 2,v - 3, x + 2,v + 2, x - 2,v + 2), W.x); g.line(q(x,v, x + dx,v + dy), OK.h); g.line(q(x,v + 1, x + dx,v + dy + 1), OK.d); g.poly(q(x + dx - 7,v + dy - 3, x + dx + 2,v + dy - 4, x + dx + 4,v + dy, x + dx + 2,v + dy + 4, x + dx - 7,v + dy + 3), F.m); g.line(q(x + dx - 7,v + dy - 3, x + dx + 2,v + dy - 4), F.l); };
+  for (const [x, v, dx, dy, F] of [[22, 150, 17, -3, P.red], [56, 133, 18, -2, LI], [26, 107, 16, -4, P.red], [60, 93, 17, -3, P.blue], [30, 72, 17, -2, LI], [64, 52, 16, -4, P.red], [32, 33, 17, -3, P.blue]]) arrow(x, v, dx, dy, F);
+  arrow(84, 21, 15, -7, P.yellow);
+   g.line(q(48,8, 49,40, 47,78, 50,118, 48,152), RO.l); g.line(q(49,8, 50,40, 48,78, 51,118, 49,152), RO.d); g.poly(q(44,4, 54,3, 55,12, 45,13), RO.m); for (const k of [50, 92, 128]) g.poly(q(46,k, 52,k - 1, 53,k + 4, 47,k + 5), RO.m);
+  g.poly(q(45,152, 52,152, 54,162, 44,163), RO.m); return g.outline(rim([[W], [OK], [RO], [P.red], [P.blue], [LI], [P.yellow]])); };
+
+const bars = () => { const g = new G(174, 146); const leg = (x, k) => { g.poly(q(x,144, x + 5,12, x + 10,12, x + 7,144), k ? IR.d : IR.m); if (!k) g.line(q(x + 1,142, x + 6,13), IR.l); };
+  leg(18, 1); leg(150, 1); for (const y of [44, 78, 110]) { g.line(q(12,y + 4, 23,y), IR.d); g.line(q(154,y + 4, 165,y), IR.d); }
+  g.poly(q(16,8, 160,6, 160,10, 16,12), IR.d); leg(5, 0); leg(158, 0); for (const y of [44, 78, 110]) g.poly(q(11,y + 3, 22,y - 1, 22,y + 2, 11,y + 6), IR.m);
+  for (let i = 0; i < 7; i++) { const x = 28 + i * 19; if (i === 3) { g.line(q(x - 2,19, x + 2,26, x + 7,27, x + 10,9), IR.l); g.line(q(x - 2,20, x + 2,27, x + 7,28, x + 10,10), IR.d); } else { g.line(q(x - 4,19, x + 7,8), IR.l); g.line(q(x - 3,20, x + 8,9), IR.d); } }
+  g.poly(q(3,16, 169,13, 169,21, 3,24), IR.m); g.line(q(3,16, 169,13), IR.l); g.line(q(4,23, 168,20), IR.d); for (const x of [12, 50, 90, 128, 162]) g.poly(q(x,17, x + 4,17, x + 4,21, x,21), IR.h);
+   g.poly(q(114,26, 124,25, 125,40, 122,47, 119,40, 118,48, 115,47, 114,40, 111,44, 109,41, 113,34), P.leather.m); g.poly(q(114,26, 124,25, 124,30, 114,31), P.leather.l);
+  for (const x of [1, 14, 146, 154]) g.poly(q(x,145, x + 3,137, x + 13,136, x + 18,145), MUD.d); return g.outline(rim([[IR], [P.leather], [MUD]])); };
+
+const beam = () => { const g = new G(174, 82); g.poly(q(14,80, 26,71, 72,67, 122,68, 154,72, 164,80), MUD.d); g.poly(q(26,78, 48,72, 98,70, 142,74, 150,78), MUD.m); g.line(q(48,75, 74,74), MUD.l); g.line(q(98,76, 118,75), MUD.l);
+  for (const x of [16, 134]) { g.poly(q(x,79, x + 8,28, x + 14,28, x + 6,79), W.d); g.poly(q(x + 20,79, x + 10,28, x + 16,28, x + 28,79), W.m); g.line(q(x + 11,29, x + 21,78), W.l); g.poly(q(x + 5,57, x + 23,56, x + 24,61, x + 4,62), W.m); }
+  g.poly(q(2,18, 170,14, 172,20, 171,31, 3,34), OK.m); g.poly(q(2,18, 170,14, 172,20, 3,24), OK.l); g.line(q(16,30, 70,28), OK.d); g.line(q(96,27, 154,25), OK.d); g.poly(q(3,24, 8,24, 8,34, 3,34), OK.h);
+  for (const [x, k] of [[20, 0], [43, 1], [67, 0], [92, 1], [116, 0], [142, 1]]) { const y = 19 - x * .022; g.poly(k ? q(x,y + 3, x + 12,y + 1, x + 13,y + 3, x + 2,y + 5) : q(x,y - 1, x + 12,y, x + 12,y + 2, x + 1,y + 2), LI.h); }
+   g.poly(q(52,60, 96,54, 97,57, 53,63), W.l); g.poly(q(47,56, 51,55, 55,67, 51,68), P.leather.m); g.line(q(44,63, 50,62), P.leather.l); return g.outline(rim([[OK], [W], [MUD], [P.leather]])); };
+
+const steps = goat => { const g = new G(154, 132), n = 5, up = []; for (let i = 0; i < n; i++) up.push([4 + i * 12, 130 - i * 18], [4 + i * 12, 112 - i * 18]); up.push([92, 40]); for (let i = 0; i < n; i++) up.push([92 + i * 12, 40 + i * 18], [104 + i * 12, 40 + i * 18]); up.push([150, 130]); g.poly(up, ST.m);
+  for (let i = 0; i < n; i++) { const x = 4 + i * 12, y = 112 - i * 18; g.poly(q(x,y, x + 12,y, x + 12,y + 4, x,y + 4), ST.h); g.poly(q(x,y + 4, x + 4,y + 4, x + 4,y + 18, x,y + 18), ST.l, ST); } g.poly(q(52,40, 92,40, 92,44, 52,44), ST.h);
+  for (let i = 1; i < n; i++) { const x = 92 + (i - 1) * 12, y = 40 + i * 18; g.poly(q(x,y, x + 12,y, x + 12,y + 4, x,y + 4), ST.l); g.poly(q(x + 7,y + 4, x + 12,y + 4, x + 12,y + 18, x + 7,y + 18), ST.d, ST); }
+   for (const l of [q(24,112, 52,112, 52,130), q(52,112, 88,112), q(88,112, 88,94, 62,94, 62,112), q(88,94, 118,94, 118,114), q(44,78, 74,78, 74,94), q(74,78, 104,78, 104,94), q(104,114, 134,114, 134,130), q(62,60, 86,60, 86,78)]) g.line(l, ST.d, ST);
+  g.poly(q(30,130, 34,123, 42,125, 46,130), P.moss ? P.moss.m : P.green.m); g.poly(q(120,130, 124,121, 132,123, 138,130), P.moss ? P.moss.d : P.green.d);
+  if (goat) return g.outline(rim([[ST]]));
+  g.poly(q(60,39, 57,25, 83,24, 81,39), RO.m); g.poly(q(60,39, 57,25, 64,25, 66,39), RO.l); g.line(q(59,32, 82,31), RO.d); g.poly(q(55,26, 70,19, 85,25, 83,29, 58,29), P.red.m); g.poly(q(55,26, 70,19, 72,25, 58,29), P.red.l); g.line(q(61,23, 65,10, 75,10, 80,23), RO.d); return g.outline(rim([[ST], [RO], [P.red]])); };
+
+const slate = () => { const g = new G(68, 104), K = P.slate; g.poly(q(9,103, 16,4, 21,4, 16,103), W.m); g.poly(q(52,103, 45,4, 50,4, 58,103), W.d); g.line(q(10,102, 17,5), W.l); g.poly(q(2,14, 64,11, 66,58, 3,61), W.m); g.line(q(2,14, 64,11), W.l); g.poly(q(7,18, 60,16, 61,54, 8,56), K.d); g.poly(q(7,18, 60,16, 60,19, 7,21), K.x);
+   g.poly(q(12,31, 13,25, 16,24, 16,31), LI.l); g.poly(q(18,24, 21,25, 22,31, 18,31), LI.l); for (const x of [29, 34, 39]) g.line(q(x,24, x,31), LI.l); g.line(q(27,30, 42,25), LI.l); g.line(q(47,27, 55,26), LI.l);
+  for (const [y, a, b] of [[38, 24, 9], [45, 18, 11]]) { g.line(q(12,y, 12 + a,y - 1), LI.d); g.line(q(44,y - 1, 44 + b,y - 1), LI.d); } g.poly(q(11,49, 40,48, 40,52, 11,53), K.m);
+   g.line(q(35,61, 35,66), IR.l); g.poly(q(27,66, 43,66, 43,69, 27,69), OK.m); g.poly(q(27,86, 43,86, 43,89, 27,89), OK.d); g.poly(q(29,69, 41,69, 40,74, 36,78, 40,82, 41,86, 29,86, 30,82, 34,78, 30,74), P.glass.m); g.poly(q(31,70, 39,70, 38,74, 35,77, 32,74), '#e6be6a'); g.poly(q(31,86, 35,83, 39,86), '#e6be6a'); return g.outline(rim([[W], [K], [IR], [OK], [P.glass]])); };
+
+node('course:gauntlet:85', () => { const g = new G(64, 64); g.poly(q(1,62, 6,57, 58,57, 63,62), P.soil.m); g.line(q(6,57, 57,57), P.soil.l);
+  g.poly(q(5,57, 7,16, 11,16, 9,57), W.m); g.poly(q(20,57, 19,15, 23,15, 25,57), W.d); for (const [y, C] of [[18, OK], [28, W], [38, OK], [48, W]]) { g.poly(q(4,y, 24,y + 1, 25,y + 7, 4,y + 7), C.m); g.line(q(4,y, 24,y + 1), C.l); } for (const [x, y, F] of [[9, 45, P.red], [14, 34, P.blue], [9, 24, P.red]]) { g.line(q(x,y, x + 8,y - 2), OK.h); g.poly(q(x + 6,y - 4, x + 11,y - 4, x + 11,y, x + 6,y), F.m); }
+  g.line(q(30,57, 31,27), IR.m); g.line(q(31,57, 32,27), IR.d); g.line(q(46,34, 46,27), IR.m); g.poly(q(28,24, 49,23, 49,27, 28,28), IR.m); g.line(q(28,24, 49,23), IR.l); for (const x of [32, 37, 42]) g.line(q(x,27, x + 3,21), IR.l);
+  g.poly(q(38,57, 38,50, 43,50, 43,43, 48,43, 48,36, 56,36, 56,43, 60,43, 60,57), ST.m); for (const [x, y, w] of [[38, 50, 5], [43, 43, 5], [48, 36, 8]]) g.poly(q(x,y, x + w,y, x + w,y + 2, x,y + 2), ST.h); g.poly(q(56,38, 56,43, 60,43, 60,57, 55,57), ST.d); g.poly(q(49,35, 49,29, 55,29, 55,35), RO.m); g.poly(q(48,30, 52,26, 56,30), P.red.m); return g.outline(rim([[W], [OK], [IR], [ST], [RO], [P.red], [P.blue], [P.soil]], W.x)); });
+
+const FW = 1240, FHT = 372;
+const field = () => { const SC = A.SCENERY; if (!SC) return null; const p = SC.paint('ironpeak', 'course', 'course', { place: 'gauntlet' }), g = new G(FW, FHT), x0 = 470, up = FHT - p.h; for (let x = 0; x < FW; x++) { const c = p.d[x0 + x]; for (let y = 0; y < up; y++) g.d[y * FW + x] = c; for (let y = 0; y < p.h; y++) g.d[(y + up) * FW + x] = p.d[y * p.w + x0 + x]; } return g; };
+
+const RW = 84, RH = 122, OX = 6, OY = 26;
+const limb = (g, S, sl, cu, [sx, sy], [ex, ey], [hx, hy]) => { const seg = (ax, ay, bx, by, r, p) => { const d = Math.hypot(bx - ax, by - ay) || 1, u = -(by - ay) / d * r, v = (bx - ax) / d * r; g.poly([[ax + u, ay + v], [bx + u, by + v], [bx - u, by - v], [ax - u, ay - v]], p); };
+  seg(ex, ey, hx, hy, 5, S.x || S.e); g.ell(hx, hy, 5.4, 5.4, S.x || S.e); seg(sx, sy, ex, ey, 6.4, sl.x); g.ell(ex, ey, 6.2, 6.2, sl.x); seg(ex, ey, hx, hy, 3.8, S.l); g.ell(hx, hy, 4.2, 4.2, S.l); seg(sx, sy, ex, ey, 5.2, sl.m); g.ell(ex, ey, 5, 5, cu.m); g.ell(sx, sy, 5, 5, sl.m); };
+const runner = (o, pose, n) => { const HERO = H.HERO , wk = pose === 'climb' ? (n ? 0 : 2) : pose === 'hang' ? (n ? 1 : 3) : n, b = HERO.side({ ...o, weapon: null, shield: null, walk: wk, noArm: pose !== 'run' }), g = new G(RW, RH); for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (b.d[y * b.w + x]) g.d[(y + OY) * RW + x + OX] = b.d[y * b.w + x]; if (pose === 'run') return g;
+  const L = Q.heroRigLook ? Q.heroRigLook() : { sleeve: o.tunic }, S = HERO.SKIN[o.skin ?? 0] || HERO.SKIN[0], T = HERO.tones(L.sleeve || o.tunic || '#3f7fbf'), C = HERO.LIN, sh = [OX + 33, OY + 50];
+  if (pose === 'climb') { limb(g, S, T, C, [sh[0] + 5, sh[1]], [sh[0] + 17, sh[1] - (n ? 2 : 8)], [sh[0] + 27, sh[1] - (n ? 10 : 24)]); limb(g, S, T, C, sh, [sh[0] + 13, sh[1] - (n ? 9 : 1)], [sh[0] + 24, sh[1] - (n ? 27 : 9)]); }
+  else if (pose === 'hang') { const f = n ? 13 : -5, k = n ? -7 : 13; limb(g, S, T, C, [sh[0] + 2, sh[1]], [sh[0] + 2 + f * .5, sh[1] - 24], [sh[0] + 2 + f, 7]); limb(g, S, T, C, sh, [sh[0] + k * .5, sh[1] - 24], [sh[0] + k, 7]); }
+  else { const w = [0, 3, 0, -3][n]; limb(g, S, T, C, [sh[0] + 6, sh[1]], [sh[0] + 18, sh[1] - 1 - w], [sh[0] + 30, sh[1] - 4 - w * 2]); limb(g, S, T, C, sh, [sh[0] - 11, sh[1] + 1 + w], [sh[0] - 24, sh[1] - 3 + w * 2]); }
+  return g; };
+
+const page = () => Q.standing, made = { wall, bars, beam, steps: () => steps(false), stepsgoat: () => steps(true), slate };
+A.GAUNTLET = { sizes: { wall: [126, 176], bars: [174, 146], beam: [174, 82], steps: [154, 132], slate: [68, 104] }, runner: { w: RW, h: RH, foot: 0, x: OX + 36 }, G: made,
+  scene: () => page().pic('gaunt:field', field), piece: k => page().pic('gaunt:' + k, made[k]),
+  small: () => { const f = A.NODE_BIG && A.NODE_BIG['course:gauntlet:85']; return f && f.G ? page().pic('card:gaunt:small', () => f.G(), .5) : null; },
+  goat: () => { const f = A.VIEWS && A.VIEWS.side && A.VIEWS.side.goat; return f && f.G ? page().pic('card:gaunt:goat', () => f.G()) : null; },
+  goatFace: () => { const f = A.VIEWS && A.VIEWS.side && A.VIEWS.side.goat; return f && f.G ? page().pic('card:gaunt:goatface', () => { const s = f.G(), g = new G(48, 48); for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) g.d[y * 48 + x] = s.at(x + 18, y + 2); return g; }) : null; },
+  hero: (pose, n) => { const o = Q.heroOpts && Q.heroOpts(Q.S && Q.S.look); return o && H.HERO ? page().pic(`card:gaunt:run:${pose}:${n}:${JSON.stringify(o)}`, () => runner(o, pose, n)) : null; } };
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H) return;
 const { G, P, rim, pal, item, loc } = H;
 const q = (...a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
 const T = pal('#dfe2dc', '#b4bab9', '#8a9196', '#626974', '#333846'), L = P.leather, C = P.oak, R = P.rope || P.linen;
@@ -57739,6 +57837,7 @@ const heroOpts = (look, extra = {}) => {
     helm, body, legs: slotSpec('legs', eq.legs), shield: slotSpec('shield', eq.shield), weapon: slotSpec('weapon', eq.weapon), cape: !w.cloak && o.cape ? o.cape.col : null, hat: w.hat, garb: w.garb, cloak: w.cloak }, x);
 };
 const dress = o => (o.hat || o.garb || o.cloak ? { hat: o.hat, garb: o.garb, cloak: o.cloak } : {});
+Q.heroOpts = heroOpts;
 const heroUrl = (look, extra) => A.heroUrl(heroOpts(look, extra));
 Q.heroFigureUrl = look => heroUrl(look);
 const sideUrl = (look, extra = {}) => { const o = heroOpts(look, { shield: null, weapon: null }), p = extra.posture && extra.posture !== 'stand' ? extra.posture : null;
@@ -63231,7 +63330,7 @@ const shield = (b, x, y, r, p, dent) => { b.ell(x, y, r, r, IR.d); b.ell(x, y, r
 const swordUp = (b, x, y, n, p = P.steel) => { b.box(x, y + 10, 4, n, p.m); b.line([[x, y + 10], [x, y + 9 + n]], p.h); b.box(x + 1, y + 10 + n, 2, 3, p.l); b.box(x - 4, y + 7, 12, 3, P.old.m); b.box(x + 1, y - 1, 3, 8, LE.m); b.box(x, y - 4, 5, 3, P.old.l); };
 const sand = (s, L, pts, lite) => { const E = L.path; s.poly(pts, E.m, L.GR); if (lite) s.poly(lite, E.l, Object.values(E)); };
 
-places.course = (s, L, T) => { const GR = L.GR, E = L.path, F = L.fence, bk = (d, x, foot, o = {}) => d && s.put(d, x, foot, { far: [GR.x, .1], ...o }); field(s, L, T, { belts: [[-740, -330, 222, 52], [-60, 640, 219, 34, .42], [900, 1460, 223, 58]] });
+const athletics = whole => (s, L, T) => { const GR = L.GR, E = L.path, F = L.fence, bk = (d, x, foot, o = {}) => d && s.put(d, x, foot, { far: [GR.x, .1], ...o }); field(s, L, T, { belts: [[-740, -330, 222, 52], [-60, 640, 219, 34, .42], [900, 1460, 223, 58]] });
   bk(T.big, -738, 238); bk(T.low, -300, 236); bk(T.bush, -170, 234); bk(T.thin, 610, 238); bk(T.tall, 1000, 238); bk(T.big, 1180, 240, { flip: true }); bk(T.low, 1310, 238); L.ground(s, 236);
    sand(s, L, q(-420, 262, -260, 250, 60, 246, 420, 246, 720, 250, 900, 260, 980, 272, 940, 290, 820, 300, -300, 300, -430, 288, -460, 274), q(-300, 266, -120, 256, 160, 253, 440, 254, 690, 258, 820, 268, 760, 274, 420, 269, 80, 270, -200, 276)); s.poly(q(-380, 280, -160, 286, 120, 283, 480, 285, 780, 281, 900, 276, 860, 288, 480, 292, 100, 291, -260, 294), E.d, Object.values(E)); s.poly(q(-330, 284, -140, 289, 120, 287, 480, 289, 780, 285, 846, 283, 800, 290, 470, 296, 80, 295, -240, 298), E.m, Object.values(E));
   for (const [x, y] of [[-90, 262], [-52, 266], [-10, 262], [32, 267], [74, 262], [610, 263], [648, 268], [690, 264], [728, 270]]) s.poly(q(x, y, x + 3, y - 2, x + 8, y - 1, x + 8, y + 1), E.d, Object.values(E)); fence(s, L, -30, 190); post(s, F, 192, 186, 242); fence(s, L, 196, 600);
@@ -63239,6 +63338,7 @@ places.course = (s, L, T) => { const GR = L.GR, E = L.path, F = L.fence, bk = (d
   flag(s, -452, 254, 132, P.blue, 46);
    bench(s, -396, 262, 104, { pals: [LE, P.red, P.linen], more: (b, w) => { for (const [x, p] of [[20, LE], [46, P.dark], [74, LE]]) for (const k of [0, 9]) { b.poly([[x + k, 0], [x + k, 12], [x + k + 5, 12], [x + k + 5, 5], [x + k + 9, 4], [x + k + 9, 0]], k ? p.m : p.d); } b.poly(q(12, 25, 13, 29, 36, 30, 38, 25), P.linen.l); b.poly(q(30, 25, 30, 14, 37, 13, 38, 25), P.linen.m); } });
   barrel(s, -262, 262, { top: P.water.l, more: (b, w, h) => { b.line([[w * .6, h], [w * .8, h + 14]], WD.l); b.line([[w * .6 + 1, h], [w * .8 + 1, h + 14]], WD.d); } });
+  if (!whole) return;
    s.thing(-206, 256, 58, 76, g => { const K = P.slate; g.poly(q(8, 76, 14, 2, 18, 2, 14, 76), WD.m); g.poly(q(46, 76, 40, 2, 44, 2, 51, 76), WD.d); g.poly(q(2, 12, 55, 10, 56, 48, 3, 50), WD.m); g.poly(q(6, 15, 52, 13, 53, 45, 7, 47), K.d); for (const [y, w] of [[20, 26], [27, 21], [34, 30]]) { g.line(q(10, y, 10 + w, y - 1), P.linen.m); g.line(q(42, y - 1, 48, y - 1), P.linen.l); } g.poly(q(9, 39, 34, 38, 34, 43, 9, 44), K.m); g.line(q(12, 41, 22, 41), P.linen.d); }, rim([[WD], [P.slate]]));
   shadow(s, L, 640, 800, 256); s.thing(640, 254, 152, 158, g => { g.poly(q(4, 158, 12, 4, 18, 4, 12, 158), WD.m); g.line(q(12, 4, 4, 157), WD.l); g.poly(q(138, 158, 130, 4, 136, 4, 147, 158), WD.m); g.line(q(130, 4, 138, 157), WD.l); g.poly(q(4, 8, 146, 5, 146, 12, 4, 15), WD.m); g.line(q(4, 8, 146, 5), WD.l); const R = P.rope, at = (i, j) => [18 + i * 13.6 + Math.sin(j * .8 + i) * 1.6, 13 + j * 15.6 + Math.sin(i / 8 * Math.PI) * j * .8]; for (let i = 0; i <= 8; i++) g.line([0, 1, 2, 3, 4, 5, 6, 7, 8].map(j => at(i, j)), i % 2 ? R.m : R.l); for (let j = 1; j <= 8; j++) { if (j === 6) { g.line([0, 1, 2, 3].map(i => at(i, j)), R.l); g.line([5, 6, 7, 8].map(i => at(i, j)), R.l); continue; } g.line([0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => at(i, j)), j % 2 ? R.l : R.m); } g.line(q(72, 100, 74, 118, 70, 126), R.d); }, rim([[WD], [P.rope, P.rope.d]]));
   for (const [x, f, k] of [[826, 262, 0], [838, 266, 1], [852, 270, 0]]) s.thing(x, f, 74, 44, g => { g.poly(q(3, 44, 4, 2, 8, 2, 8, 44), WD.m); g.poly(q(64, 44, 64, 2, 68, 2, 69, 44), WD.d); g.poly(q(0, 4, 72, 2, 72, 11, 0, 13), k ? P.linen.l : P.red.l); g.poly(q(24, 3, 48, 3, 48, 11, 24, 12), k ? P.red.m : P.linen.l); g.line(q(0, 13, 72, 11), k ? P.linen.d : P.red.d); g.line(q(8, 28, 64, 27), WD.m); }, rim([[WD], [P.red], [P.linen]]));
@@ -63246,6 +63346,7 @@ places.course = (s, L, T) => { const GR = L.GR, E = L.path, F = L.fence, bk = (d
    bale(s, 1010, 278, 58, 22); for (const [x, f, k] of [[694, 276, 0], [722, 279, 1], [708, 262, 0]]) sack(s, x, f, k, P.hide);
   hut(s, L, 1220, 250, { w: 120, h: 86, r: 52, doors: [[24, 34, 72, P.green]], wins: [[78, 38, 24, 22]] }); reeds(s, GR, -700, 296, 10, 20, 4); reeds(s, GR, 1080, 297, 11, 22, 6); reeds(s, GR, -520, 298, 8, 18, 2); reeds(s, GR, 1340, 298, 9, 20, 9);
 };
+places.course = athletics(true); places.gauntlet = athletics(false);
 
 places.melee = (s, L, T) => { const GR = L.GR, E = L.path, F = L.fence, bk = (d, x, foot, o = {}) => d && s.put(d, x, foot, { far: [GR.x, .1], ...o }); field(s, L, T, { belts: [[-740, -600, 222, 56], [-300, 40, 221, 44], [240, 660, 219, 32, .42], [1100, 1460, 223, 60]] });
   bk(T.tall, -724, 238); bk(T.low, -286, 236); bk(T.bush, -100, 234); bk(T.low, 1130, 238); bk(T.big, 1300, 240); L.ground(s, 236);
@@ -67482,32 +67583,36 @@ const FX = () => D.ATH_FX || {};
 Q.athMult = stat => stat === 'speed' ? 1 - (FX().speed || 0) * (Q.athLvl('speed') - 1) : 1;
 Q.athShrug = () => Math.max(0, (FX().dodge || 0) * (Q.athLvl('dodge') - 1));
 Q.defeatRest = () => Math.round(REST * (1 - (FX().recovery || 0) * (Q.athLvl('recovery') - 1)) / 1000) * 1000;
+const hourAt = l => Math.round((Math.max(1, Math.min(99, l)) - 1) / 98 * 60) * 60000;
+Q.awayStamina = () => Q.skillUnlocked && Q.skillUnlocked('athletics') ? hourAt(Q.lvl('athletics')) + hourAt(Q.athLvl('recovery')) : 0;
 Q.restWords = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60; return m && r ? `${m} min ${r} s` : m ? `${m} min` : `${r} s`; };
 const pct = v => { const p = Math.round(v * 1000) / 10; return (Number.isInteger(p) ? p : p.toFixed(1)) + '%'; };
 const gain = stat => { const v = stat === 'speed' ? 1 - Q.athMult('speed') : stat === 'dodge' ? Q.athShrug() : 0; return v > 0 ? '+' + pct(v) : '+' + Math.round((FX()[stat] || 0) * 10000) / 100 + '% a level'; };
-Q.athGives = stat => stat === 'speed' ? `Attack speed ${gain('speed')}` : stat === 'dodge' ? `Chance to shrug off a boss special ${gain('dodge')}` : `Recover from a defeat in ${Q.restWords(Q.defeatRest())}`;
+Q.athGives = stat => stat === 'speed' ? `Attack speed ${gain('speed')}` : stat === 'dodge' ? `Chance to shrug off a boss special ${gain('dodge')}` : `Time away +${hourAt(Q.athLvl('recovery')) / 60000} min at full speed. Over a defeat in ${Q.restWords(Q.defeatRest())}`;
 const lowest = () => STATS.reduce((a, b) => Q.athXp(b) < Q.athXp(a) ? b : a);
+Q.athAverage = () => STATS.reduce((t, k) => t + Q.athLvl(k), 0) / STATS.length;
 const train = (stat, xp) => { const z = Z(), before = Q.athLvl(stat); z.xp[stat] = Math.min(CAP, z.xp[stat] + xp); const now = Q.athLvl(stat);
   if (now > before) { Q.fxDirty && Q.fxDirty(); if (!Q.sim.on && !Q.forecasting) Q.log(`${D.ATH[stat].stat} ${now}: ${Q.athGives(stat).replace(/^[A-Z]/, c => c.toLowerCase())}.`, 'good'); } };
 
 const row = id => D.ATH_STATIONS[id] || null;
 Q.athBest = id => (S() && Z().best[id]) || 0;
-Q.athLapTime = id => { const r = row(id); if (!r) return 0; return Math.round(r.par * (1 - .0025 * (Q.athLvl(r.course) - 1)) * Q.rnd(920, 1080) / 100) / 10; };
+Q.athLapTime = id => { const r = row(id); if (!r) return 0; return Math.round(r.par * (1 - .0025 * ((r.full ? Q.athAverage() : Q.athLvl(r.course)) - 1)) * Q.rnd(920, 1080) / 100) / 10; };
 const secs = t => t.toFixed(1) + ' s';
 Q.KIND_EXT.course = {
   valid: id => !!row(id),
   skill: 'athletics', page: 'athletics', skillFor: () => 'athletics', pageFor: () => 'athletics',
-  label: a => { const r = row(a.id); return r ? `${D.ATH[r.course].verb} the ${r.name.toLowerCase()}` : 'Running the gauntlet'; },
+  label: a => { const r = row(a.id); return r ? r.full ? 'On the gauntlet' : `${D.ATH[r.course].verb} the ${r.name.toLowerCase()}` : 'On the gauntlet'; },
   dur: id => (row(id) || { t: 4400 }).t,
   check: id => { const r = row(id); if (!r) return 'Choose a station'; if (!Q.skillUnlocked('athletics')) return `${Q.unlockHow('athletics')} to learn Athleticism`; if (Q.lvl('athletics') < r.lvl) return `Needs Athleticism ${r.lvl}`; return ''; },
   done: a => { const r = row(a.id); if (!r) return; a.count = (a.count || 0) + 1;
-    const got = Q.addXp('athletics', r.xp) || 0; train(r.course, got);
-    if (Q.lvl('athletics') >= D.ATH_CROSS.lvl) { const low = lowest(); if (low !== r.course) train(low, got * D.ATH_CROSS.share); }
+    const got = Q.addXp('athletics', r.xp) || 0; if (r.full) for (const k of STATS) train(k, got * r.share); else train(r.course, got);
+    if (!r.full && Q.lvl('athletics') >= D.ATH_CROSS.lvl) { const low = lowest(); if (low !== r.course) train(low, got * D.ATH_CROSS.share); }
     const st = S().stats; st.laps = (st.laps || 0) + 1;
     if (Q.forecasting) return;
     Q.qev && Q.qev('lap', a.id);
     const t = Q.athLapTime(a.id), z = Z(), old = z.best[a.id];
     if (t < r.par) Q.qev && Q.qev('parlap', a.id);
+    Q.onLap(a.id, t);
     if (!old || t < old) { z.best[a.id] = t; if (old && !Q.sim.on) Q.log(`${r.name}: a new best, ${secs(t)} (was ${secs(old)}).`, 'good'); }
     if (Q.eggDrop) Q.eggDrop('action'); }
 };
@@ -67515,8 +67620,8 @@ if (Q.entryPerk) { const ep0 = Q.entryPerk; Q.entryPerk = (kind, star) => kind =
 if (Q.mastVerb) { const mv0 = Q.mastVerb; Q.mastVerb = (kind, id) => kind === 'course' ? 'Run' : mv0(kind, id); }
 
 const A = Q.pixelArt;
-Q.courseArtUrl = id => { const r = row(id), rig = Q.workRig; if (!r || !A || !rig || !rig.coursePaint) return ''; const url = A.fineUrl ? (key, make) => A.fineUrl(key, 3, make) : A.url; return url('course:' + id, () => { const spr = A.Spr(64, 64); rig.coursePaint(spr, D.ATH[r.course].spec, r.v, 64, 64); return spr; }); };
-Q.courseCardUrl = id => { const r = row(id), rig = Q.workRig; if (!r || !A || !rig || !rig.coursePaint) return ''; return A.url('coursecard:' + id, () => { const spec = D.ATH[r.course].spec, [cx, top] = rig.courseCrop(spec), spr = A.Spr(32, 32); rig.coursePaint(spr, spec, r.v, 32 - 2 * cx, -top); return spr; }); };
+Q.courseArtUrl = id => { const r = row(id), rig = Q.workRig; if (!r || r.full || !A || !rig || !rig.coursePaint) return ''; const url = A.fineUrl ? (key, make) => A.fineUrl(key, 3, make) : A.url; return url('course:' + id, () => { const spr = A.Spr(64, 64); rig.coursePaint(spr, D.ATH[r.course].spec, r.v, 64, 64); return spr; }); };
+Q.courseCardUrl = id => { const r = row(id), rig = Q.workRig; if (r && r.full) { const p = A && A.GAUNTLET && A.GAUNTLET.small(); return p ? p.url : ''; } if (!r || !A || !rig || !rig.coursePaint) return ''; return A.url('coursecard:' + id, () => { const spec = D.ATH[r.course].spec, [cx, top] = rig.courseCrop(spec), spr = A.Spr(32, 32); rig.coursePaint(spr, spec, r.v, 32 - 2 * cx, -top); return spr; }); };
 Q.installCourseArt = () => { if (!A || !Q.artImage || Q.artImage._course) return; const art0 = Q.artImage;
   Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => { if (kind !== 'course') return art0(kind, id, size, cls, alt, view); if (view === 'side') { const u = Q.courseArtUrl(id); return u ? A.img(u, 64, 64, 192, cls, alt || id) : ''; } const nb = size >= 64 && A.nodeBigUrl && A.nodeBigUrl('course', id); if (nb) return A.img(nb, 64, 64, size, cls + ' px-big', alt || id); const u = Q.courseCardUrl(id); return u ? A.img(u, 32, 32, size, cls, alt || id) : ''; };
   Q.artImage._course = true; };
@@ -67528,31 +67633,30 @@ let tab = null;
 const set = (e, v) => { v = String(v); if (e.textContent !== v) e.textContent = v; };
 UI.B.athlvl = (e, a) => set(e, Q.athLvl(a));
 UI.B.athbar = (e, a) => { const w = Q.athPct(a).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; };
-Q.athShort = stat => { if (stat === 'recovery') return `Recover in ${Q.restWords(Q.defeatRest())}`;
+Q.athShort = stat => { if (stat === 'recovery') { const m = hourAt(Q.athLvl('recovery')) / 60000; return m ? `+${m} min at full speed` : 'Longer time away'; }
   const g = gain(stat); return g.endsWith('a level') ? g : `${stat === 'speed' ? 'Attack speed' : 'Shrug off'} ${g}`; };
 UI.B.athgives = (e, a) => set(e, Q.athShort(a));
 UI.B.athbest = (e, a) => set(e, Q.athBest(a) ? 'Course record ' + secs(Q.athBest(a)) : 'No lap yet');
 const statRow = (k, cur) => { const C = D.ATH[k];
-  return `<span class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? `Attack speed +${Math.round((FX().speed || 0) * 1000) / 10}% a level.` : `Chance to shrug off a boss special +${Math.round((FX().dodge || 0) * 1000) / 10}% a level (mini-bosses and tower bosses too). It lands as an ordinary blow.`}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></span>`; };
-Q.awayStamina = () => Q.skillUnlocked && Q.skillUnlocked('athletics') ? Math.round((Math.max(1, Math.min(99, Q.lvl('athletics'))) - 1) / 98 * 60) * 60000 : 0;
+  return `<span class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'Two things. Your time away stays at full speed for longer, up to an hour more at 99. And after a defeat you can’t fight for five minutes and other work goes at half speed, and each level takes 0.8% off that.' : k === 'speed' ? `Attack speed +${Math.round((FX().speed || 0) * 1000) / 10}% a level.` : `Chance to shrug off a boss special +${Math.round((FX().dodge || 0) * 1000) / 10}% a level (mini-bosses and tower bosses too). It lands as an ordinary blow.`}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></span>`; };
 UI.V.athletics = () => {
   if (!Q.skillUnlocked('athletics')) return UI.lockedPage('athletics');
-  const act = Q.act && Q.act.kind === 'course' && row(Q.act.id);
-  if (!tab) tab = act ? act.course : (row(UI.taskChoice.athletics) || {}).course || 'speed';
+  const lap = Q.act && Q.act.kind === 'course' && row(Q.act.id), act = lap && !lap.full && lap;
+  if (!tab || !D.ATH[tab]) tab = act ? act.course : (D.ATH[(row(UI.taskChoice.athletics) || {}).course] || {}).id || 'speed';
   const C = D.ATH[tab], L = Q.lvl('athletics');
   const here = k => act && act.course === k;
-  const nav = `<nav class="lr-cats panel ath-tabs" role="tablist" aria-label="Courses"><div class="phead"><h2>Gauntlet</h2></div>${STATS.map(k => { const K = D.ATH[k];
-    return `<button type="button" class="lr-cat ${k === tab ? 'on' : ''}" role="tab" aria-selected="${k === tab}" data-do="athtab" data-a="${k}"><span class="lr-c-name">${esc(K.name)}${here(k) ? '<i class="lr-dot" aria-label="Running here"></i>' : ''}</span>${statRow(k, tab)}</button>`; }).join('')}<p class="ath-stamina" data-tip="text:Stamina grows with Athleticism: the first stretch of time away runs at full speed for 2 hours at level 1 and 3 hours at 99, then half speed and a quarter as before.">${ico('clock')}<span>Time away at full speed: <b>${esc(Q.awayFullText ? Q.awayFullText() : '2 hours')}</b></span></p></nav>`;
+  const nav = `<nav class="lr-cats panel ath-tabs" role="tablist" aria-label="Courses"><div class="phead"><h2>Courses</h2></div>${STATS.map(k => { const K = D.ATH[k];
+    return `<button type="button" class="lr-cat ${k === tab ? 'on' : ''}" role="tab" aria-selected="${k === tab}" data-do="athtab" data-a="${k}"><span class="lr-c-name">${esc(K.name)}${here(k) ? '<i class="lr-dot" aria-label="Running here"></i>' : ''}</span>${statRow(k, tab)}</button>`; }).join('')}<p class="ath-stamina" data-tip="text:When you’re away you work at full speed for the first 2 hours, then at half speed, then at a quarter. Athleticism 99 adds an hour to that and so does Recovery 99.">${ico('clock')}<span>Time away at full speed: <b>${esc(Q.awayFullText ? Q.awayFullText() : '2 hours')}</b></span></p></nav>`;
   const choices = C.rows.map(r => { const locked = L < r.lvl, best = Q.athBest(r.id);
     return { id: r.id, name: r.name, artKind: 'course', artId: r.id, yieldId: null, locked, blocked: locked, reason: locked ? `Needs Athleticism ${r.lvl}` : '', short: locked ? 'Lv ' + r.lvl : '',
       caption: best ? `Course record ${secs(best)}` : `Level ${r.lvl}, ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s`,
-      info: locked ? '' : `<p>${esc(r.text)}</p><p class="activity-metrics">${(r.xp * Q.xpMult('athletics')).toFixed(1)} XP, ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s</p><p class="activity-metrics" data-tip="text:Each lap pays Athleticism XP and the same again towards ${esc(C.stat)}.${L >= D.ATH_CROSS.lvl ? ' A tenth more goes to your lowest stat.' : ''}"><span data-b="athbest:${r.id}"></span>, par ${secs(r.par)}</p>` }; });
+      info: locked ? '' : `<p>${esc(r.text)}</p><p class="activity-metrics">${(r.xp * Q.xpMult('athletics')).toFixed(1)} XP, ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s</p><p class="activity-metrics" data-tip="text:Each lap pays Athleticism XP and the same again towards ${esc(C.stat)}.${L >= D.ATH_CROSS.lvl ? ' A tenth more goes to your lowest stat.' : ''}"><span data-b="athbest:${r.id}"></span>, par ${secs(r.par)}</p>${UI.raceLine ? UI.raceLine(r.id) : ''}` }; });
   if (!choices.some(c => c.id === UI.taskChoice.athletics)) UI.taskChoice.athletics = (act && act.course === tab ? act : [...C.rows].reverse().find(r => L >= r.lvl) || C.rows[0]).id;
   return UI.taskPanel('athletics', C.name, 'course', choices, 'Run').replace('activity-workspace task-panel lr-flow lr-list">', `activity-workspace task-panel lr-flow">${nav}`)
     .replace('<h2>Stations</h2>', `<h2>${esc(C.name)}</h2>`);
 };
 UI.DO.athtab = k => { if (!D.ATH[k]) return; tab = k; UI.taskChoice.athletics = null; UI.render(false); };
-UI.focusCourse = id => { const r = row(id); if (!r) return Q.go('athletics'); tab = r.course; UI.focusTask('athletics', id); };
+UI.focusCourse = id => { const r = row(id); if (!r || r.full) return Q.go('athletics'); tab = r.course; UI.focusTask('athletics', id); };
 })();
 
 </script>
@@ -69722,7 +69826,7 @@ window.DQ.data.SAILING_LADDER = [
     athletics: [
       [1,'Pick a course','The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery.'],
       [5,'Bring up the laggard','A tenth of every lap also goes to your lowest stat.'],15,
-      [15,'Train for the next boss','Dodge helps most against a boss with a big special, and Speed in a long fight.'],30,45,60,80],
+      [15,'Train for the next boss','Dodge helps most against a boss with a big special, and Speed in a long fight.'],22,30,37,45,52,60,70,80,85,92],
     beastmastery: [
       [1,'Learn the tricks','Every companion has a trick. Its card says what.'],
       [1,'Match a trick to the job','Take the one whose trick helps what you’re about to do.'],30,40,60,
@@ -70039,10 +70143,16 @@ D.DEPTH = {
     st(80, 'Master beasts', 'have', 'Master beasts can be caught.', { unl: 'Master beasts' })],
   athletics: [
     st(15, 'Second stations', 'have', 'The sand bag, the pine log and the river stone.', { unl: 'Sand bag' }),
+    st(22, 'Races', 'signature', 'People turn up to race you at a station of their own, and build you a piece of a gauntlet if you win. Fletcher Sibbie’s first.', { id: 'race', line: 'somebody wants to race you on the sand bag and will build you a climbing wall if you win' }),
     st(30, 'Third stations', 'have', 'The leather bag, the oak log and the millstone.', { unl: 'Leather bag' }),
+    st(37, 'Dob’s race', 'have', 'A hundred hauls of the millstone against Dob, for some iron bars to swing on.', { unl: 'Race Dob on the millstone' }),
     st(45, 'Fourth stations', 'have', 'The twin bags, the twin logs and the old anvil.', { unl: 'Twin bags' }),
+    st(52, 'Corwen’s race', 'have', 'A hundred laps under the twin logs against Corwen, for a balance beam.', { unl: 'Race Corwen under the twin logs' }),
     st(60, 'Fifth stations', 'have', 'The chain bag, the iron-shod ram and the cracked bell.', { unl: 'Chain bag' }),
-    st(80, 'Runed stations', 'have', 'The runed bag, the runed ram and the runed block.', { unl: 'Runed bag' })],
+    st(70, 'Aldous’s race', 'have', 'A hundred hauls of the cracked bell against Brother Aldous, for some of the monastery’s steps.', { unl: 'Race Aldous on the cracked bell' }),
+    st(80, 'Runed stations', 'have', 'The runed bag, the runed ram and the runed block.', { unl: 'Runed bag' }),
+    st(85, 'The full gauntlet', 'have', 'All four pieces in one go. Every lap trains Speed, Dodge and Recovery together.', { unl: 'Run the full gauntlet' }),
+    st(92, 'The goat', 'have', 'Forty laps of the full gauntlet against the goat that once did it in under two minutes.', { unl: 'Race the goat' })],
   melee: [
     st(30, 'Heavy Swing', 'have', 'A combat art: +14% damage, −12% accuracy.', { unl: 'Heavy Swing' }),
     st(40, 'Bleeding Edge', 'have', 'A combat art: hits make the foe bleed.', { unl: 'Bleeding Edge' }),
@@ -71078,7 +71188,7 @@ const esc = Q.esc || (s => String(s)), ico = n => (Q.ico ? Q.ico(n) : '');
 const TABS = ST.tabs = {};
 ST.tab = o => { TABS[o.skill] = o; };
 ST.on = sk => { const t = TABS[sk]; return !!t && UI.tab['cross:' + sk] === t.id && Q.depthSys(sk, t.sys); };
-ST.go = sk => { const t = TABS[sk]; UI.tab['cross:' + sk] = t.id; Q.go(D.SK[sk].page || sk); };
+ST.go = sk => { const t = TABS[sk], page = D.SK[sk].page || sk, here = UI.view === page; UI.tab['cross:' + sk] = t.id; Q.go(page); if (here) UI.render(false); };
 const nav = (sk, t, on) => { const step = Q.depthSysStep(sk, t.sys), state = Q.depthSysState ? Q.depthSysState(sk, t.sys) : 'open', open = Q.depthSys(sk, t.sys), L = step ? step.lvl : 1;
   const why = open ? '' : state === 'next' ? `${t.first2 || 'One thing first'}` : `${t.label} opens at ${D.SK[sk].name} ${L}`;
   const b = (id, icon, label, sel, off) => `<button class="btn ${sel ? 'on' : ''}" role="tab" aria-selected="${sel}" data-do="crossview" data-a="${sk}" data-b="${id}" ${off ? `disabled data-tip="text:${esc(why)}"` : ''}>${ico(icon)}${esc(label)}${off ? ` <span class="tab-lock">${ico('lock')}${state === 'next' ? '' : `Level ${L}`}</span>` : ''}</button>`;
@@ -71736,6 +71846,7 @@ const GUIDE = D.DEPTH_GUIDES = {
   jewellery_sets: { name: 'Jewellery sets', todo: 'Wear a matching ring and amulet', say: () => 'Wear a ring and an amulet with the same stone in. They work better as a pair.', seen: st => { const e = st.equip || {}; return !!e.ring && /^ring_/.test(e.ring) && e.amulet === 'amulet_' + e.ring.slice(5); } },
   shallow_refit: { name: 'Shallow-water refit', todo: 'Build the refit once', recipe: 'build_shallow_refit', say: () => 'Give the skiff a shallower keel and it’ll stop catching on the sandbars. You only have to do it once.', seen: st => seenItem(st, 'shallow_refit') },
   flask: { name: 'Your flask', todo: 'Put a brew in your flask', say: () => 'I’ve had this flask in the cupboard for years, and you’d get more use out of it than I do. Put a brew in each side and have a sip while you’re working. It’s under the potions there, on the left.', seen: st => !!(st.flask && st.flask.n && st.flask.n.some(Boolean)) },
+  race: { name: 'Races', giver: 'marro', todo: 'Race somebody', say: () => 'You! You’ve got a visitor! Fletcher Sibbie’s come all the way up from Mossbarrow and says you’re slow! A hundred laps on the sand bag! Go and see to it!', seen: st => record(st.ath) && (filled(st.ath.races) || filled(st.ath.won)) },
   dual_decoction: { name: 'Goodtrail decoction', todo: 'Brew Goodtrail once', recipe: 'brew_goodtrail', say: () => 'Brew a Goodtrail decoction. One bottle looks after your traps and your beasts.', seen: st => seenItem(st, 'trail_decoction') },
 };
 const RECIPE_SYS = { cook_watchman_supper: 'travel_meals', cook_trail_lunch: 'travel_meals', smelt_shared_heat: 'shared_heat', build_shallow_refit: 'shallow_refit', brew_goodtrail: 'dual_decoction' };
@@ -71765,7 +71876,7 @@ DQ.depthSys = (sk, id) => !!sys0(sk, id) && prevUsed(sk, id);
 DQ.depthSysOpen = DQ.depthSys;
 DQ.depthSysState = (sk, id) => { const p = at(sk, id); if (!p || !S() || !levelIn(sk, p.s)) return 'locked'; if (!prevUsed(sk, id)) return 'next'; return U()[id] ? 'used' : 'open'; };
 
-const giverOf = sk => { const pref = ((D.DEPTH_CFG || {})[sk] || {}).givers || [], met = DQ.folkMet ? DQ.folkMet() : [], all = D.FOLK || [];
+const giverOf = sk => { const own = (ORDER[sk] || []).map(s => (GUIDE[s.id] || {}).giver).filter(Boolean), pref = ((D.DEPTH_CFG || {})[sk] || {}).givers || own, met = DQ.folkMet ? DQ.folkMet() : [], all = D.FOLK || [];
   return pref.map(id => met.find(f => f.id === id)).find(Boolean) || pref.map(id => all.find(f => f.id === id)).find(Boolean) || null; };
 const shortName = f => DQ.folkShort(f.n);
 const sayOf = id => { const g = GUIDE[id]; try { return g ? g.say() : ''; } catch (e) { return ''; } };
@@ -71893,11 +72004,12 @@ const sheet = inline => { const auto = Q.boardAuto(), pace = Q.fightPace(), W = 
   const now = `<div class="cb-now"><span>${W ? Q.itemIco(W) : ico('attack')}<b>${esc(W ? W.name : 'Bare hands')}</b></span><span>${ico('magic')}<b>${sp ? esc(sp.name) : 'No spell'}</b></span>${ab.map(a => `<span>${ico(a.ic)}<b>${esc(a.name)}</b></span>`).join('') || '<span><b>No abilities yet</b></span>'}</div>`;
   return `<div class="cb-sheet">${inline ? '' : now}
     <button class="tog cb-auto ${auto ? 'on' : ''}" data-do="boardauto" aria-pressed="${auto}"><span class="sw"></span>Auto</button>
-    <p class="cb-note">${auto ? 'Picks your abilities, their triggers and spell for each foe.' : 'You pick abilities, triggers and spell. Empty slots still fill.'}</p>
+    <p class="cb-note">${auto ? `Picks your abilities, their triggers${Q.lvl('defence') >= 70 ? ', your guard' : ''} and your spell for each foe.` : 'You pick abilities, triggers and spell. Empty slots still fill.'}</p>
     <h3>Pace</h3><div class="cb-row" role="group" aria-label="Pace">${Object.keys(D.PACE).map(k => `<button class="btn muse-choice ${pace === k ? 'on' : ''}" data-do="boardpace" data-a="${k}" aria-pressed="${pace === k}"><b>${D.PACE[k].name}</b><span>${PACE_TEXT[k]} Retreats at ${floorPct(k)}% health.</span></button>`).join('')}</div>
+    ${UI.stanceRows ? UI.stanceRows() : ''}
     <h3>Abilities</h3><div class="cb-row" role="group" aria-label="How abilities are used">${TACTICS().map(([id, name, text]) => `<button class="btn muse-choice ${Q.combatTactic() === id ? 'on' : ''}" data-do="boardtactic" data-a="${id}" aria-pressed="${Q.combatTactic() === id}"><b>${name}</b><span>${text}</span></button>`).join('')}</div>
     ${UI.trigRows ? UI.trigRows() : ''}
-    <p class="cb-note" data-tip="text:While you are away your fighter also leaves before any lethal hit.">${Q.lvl('hitpoints') >= D.SECOND_WIND.lvl ? 'Second wind: once a fight you get back to half health instead of retreating.' : `Second wind arrives at Health ${D.SECOND_WIND.lvl}.`}</p></div>`; };
+    ${UI.windRows && UI.windRows() || `<p class="cb-note">${Q.lvl('hitpoints') >= D.SECOND_WIND.lvl ? 'Second wind: once a fight you get back to half health instead of retreating.' : `Second wind arrives at Health ${D.SECOND_WIND.lvl}.`}</p>`}</div>`; };
 const open = () => Q.modal({ title: 'Your board', wide: true, body: sheet() });
 UI.boardSheet = sheet;
 const keep = fn => { const snap = JSON.stringify(S().settings); fn(); if (Q.save && Q.save() === false) S().settings = JSON.parse(snap); if (document.querySelector('.modal .cb-sheet')) open(); UI.render(false); };
@@ -72072,6 +72184,53 @@ Q.on && Q.on('abilplan', e => { if (Q.sim.on || Q.forecasting) return; const tex
 </script>
 <script>
 (() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui || (Q.ui = {}), S = () => Q.S, lvl = sk => (S() ? Q.lvl(sk) : 1);
+D.GUARDS = {
+  square: { lvl: 1, name: 'Square on', text: 'Feet planted, looking right at it.', out: 1, plain: 1, special: 1 },
+  ground: { lvl: 40, name: 'Give ground', text: 'You back off as it comes. Blows hurt a quarter less but you hit softer, so fights are longer and your food lasts. It does a lot less against a boss.', out: .86, plain: .75, special: .75, boss: { out: .93, plain: .92, special: .92 } },
+  dig: { lvl: 70, name: 'Dig in', text: 'You wait for the big one. A boss’s special hurts a quarter less, and ordinary blows hurt a tenth more.', out: 1, plain: 1.1, special: .75 },
+};
+D.WINDS = {
+  half: { lvl: 20, name: 'Back to half', text: 'Once a fight, when your health gets low, you get back to half of it.', times: 1, to: .5 },
+  swing: { lvl: 50, name: 'Come back swinging', text: 'You only get back to a third, but your next five blows hit half as hard again.', times: 1, to: 1 / 3, blows: 5, hit: 1.5, log: 'Second wind: you’re back to a third of your health, and you’re cross.' },
+  twice: { lvl: 80, name: 'Get up twice', text: 'You can do it twice in a fight, and you get back to a third each time.', times: 2, to: 1 / 3, log: 'Second wind: you’re back to a third of your health.' },
+};
+const GO = ['square', 'ground', 'dig'], WO = ['half', 'swing', 'twice'], T = { guard: [D.GUARDS, GO, 'defence', 'square'], wind: [D.WINDS, WO, 'hitpoints', 'half'] };
+const open = (kind, id) => { const [L, , sk] = T[kind]; return !!L[id] && lvl(sk) >= L[id].lvl; };
+const chosen = kind => { const id = S() && S().settings[kind]; return open(kind, id) ? id : T[kind][3]; };
+const tough = m => !!(m && (m.boss || m.mini || m.tower || m.capt)), tell = m => m && ((m.boss || m.mini || m.capt || {}).special || null);
+Q.autoGuard = m => { const sp = tell(m); if (!sp || !open('guard', 'dig')) return 'square'; const has = id => Q.ability && Q.ability(id), left = sp.mult * (has('brace') ? .5 : 1) * (has('bash') || has('ward') ? .5 : 1), plain = .3 * (sp.every - 1);
+  return left * (1 - D.GUARDS.dig.special) > plain * (D.GUARDS.dig.plain - 1) ? 'dig' : 'square'; };
+Q.guardNow = m => (Q.boardAuto && Q.boardAuto() ? Q.autoGuard(m) : chosen('guard'));
+const G = m => { const g = D.GUARDS[Q.guardNow(m)]; return g.boss && tough(m) ? g.boss : g; };
+Q.guardOut = m => G(m).out;
+Q.guardIn = (m, special) => G(m)[special ? 'special' : 'plain'];
+Q.windNow = () => D.WINDS[chosen('wind')];
+(Q.saveChecks = Q.saveChecks || []).push(st => { const s = st && st.settings; if (!s) return; if (s.guard != null && !D.GUARDS[s.guard]) delete s.guard; if (s.wind != null && !D.WINDS[s.wind]) delete s.wind; });
+{ const cap = Q.loadoutCapture; if (cap) Q.loadoutCapture = (...a) => Object.assign(cap(...a), { guard: chosen('guard'), wind: chosen('wind') }); }
+{ const app = Q.loadoutApply; if (app) Q.loadoutApply = (lo, o) => { const r = app(lo, o); if (lo && r !== false && (lo.guard || lo.wind)) { if (D.GUARDS[lo.guard]) S().settings.guard = lo.guard; if (D.WINDS[lo.wind]) S().settings.wind = lo.wind; Q.save && Q.save(); } return r; }; }
+const tell1 = (sk, L, line) => { const u = D.UNL[sk] = D.UNL[sk] || {}; (u[L] = u[L] || []).push(line); };
+tell1('defence', 40, 'Guard: Give ground'); tell1('defence', 70, 'Guard: Dig in'); tell1('hitpoints', 50, 'Second wind: Come back swinging'); tell1('hitpoints', 80, 'Second wind: Get up twice');
+
+const esc = Q.esc || (s => String(s));
+const said = t => (Q.fightPace && Q.fightPace() === 'careful' ? t.replace('a third', 'nearly half') : t);
+const row = kind => { const [L, order, sk] = T[kind], auto = kind === 'guard' && Q.boardAuto(), f = Q.fight && D.MON[Q.fight.id], cur = auto ? Q.autoGuard(f) : chosen(kind), label = kind === 'guard' ? 'Guard' : 'Second wind';
+  return `<h3>${label}</h3><div class="cb-row" role="group" aria-label="${label}">${order.map(id => { const o = L[id]; if (!open(kind, id)) return `<button class="btn muse-choice cb-shut" disabled><b>???</b><span>${esc(D.SK[sk].name)} ${o.lvl}, ${o.lvl - lvl(sk)} to go</span></button>`;
+    return `<button class="btn muse-choice ${cur === id ? 'on' : ''}" data-do="board${kind}" data-a="${id}" aria-pressed="${cur === id}"><b>${esc(o.name)}</b><span>${esc(said(o.text))}</span></button>`; }).join('')}</div>`; };
+UI.stanceRows = () => (lvl('defence') >= 20 ? row('guard') : '');
+UI.windRows = () => (lvl('hitpoints') >= D.SECOND_WIND.lvl ? row('wind') : '');
+UI.DO = UI.DO || {};
+const pick = (kind, id) => { if (!open(kind, id)) return; const st = S().settings, was = JSON.stringify([st.guard, st.wind, st.boardAuto]);
+  if (kind === 'guard' && Q.boardAuto()) { st.boardAuto = false; if (!Q.sim.on && Q.toast) Q.toast('Auto is off, so your board stays as you set it. You can turn it back on from the board button.'); }
+  st[kind] = id; if (Q.save && Q.save() === false) { const [g, w, a] = JSON.parse(was); st.guard = g == null ? undefined : g; st.wind = w == null ? undefined : w; st.boardAuto = a == null ? undefined : a; }
+  if (document.querySelector('.modal .cb-sheet') && UI.DO.board) UI.DO.board(); UI.render && UI.render(false); };
+UI.DO.boardguard = id => pick('guard', id);
+UI.DO.boardwind = id => pick('wind', id);
+})();
+
+</script>
+<script>
+(() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, { esc, ico } = DQ;
 const fightAct = () => DQ.act && DQ.act.kind === 'fight' ? DQ.act : null;
 const met = id => (S().beast.kills[id] || 0) > 0;
@@ -72134,7 +72293,7 @@ UI.cwJournal = x => {
   const m = target(), sig = JSON.stringify([S().equip.weapon, Object.keys(S().inv || {}).length, m && m.id, DQ.myDtype && DQ.myDtype(), DQ.lvl('melee'), DQ.lvl('ranged'), DQ.lvl('magic')]);
   if (gear.dataset.sig !== sig) { gear.dataset.sig = sig; gear.querySelector('.cwj-weapons')?.remove(); gear.insertAdjacentHTML('beforeend', weaponsHtml(m));
     const ww = train && train.querySelector('.ss-weapon'); train?.querySelector('.cwj-tag')?.remove(); if (ww) ww.insertAdjacentHTML('afterend', weakTag(D.ITEMS[S().equip.weapon], m)); }
-  const tsig = JSON.stringify([DQ.boardAuto(), DQ.fightPace(), DQ.combatTactic && DQ.combatTactic(), DQ.lvl('hitpoints'), S().abilities, S().settings.abilTrig, DQ.openMove && DQ.openMove(), S().equip.shield]);
+  const tsig = JSON.stringify([DQ.boardAuto(), DQ.fightPace(), DQ.combatTactic && DQ.combatTactic(), DQ.lvl('hitpoints'), DQ.lvl('defence'), S().settings.guard, S().settings.wind, DQ.fight && DQ.guardNow && DQ.guardNow(DQ.data.MON[DQ.fight.id]), S().abilities, S().settings.abilTrig, DQ.openMove && DQ.openMove(), S().equip.shield]);
   if (tac.dataset.sig !== tsig && UI.boardSheet) { tac.dataset.sig = tsig; tac.innerHTML = `<section class="panel cwj-board">${UI.boardSheet(true)}</section>`; }
   for (const p of [gear, tac, st]) p.hidden = p.dataset.k !== UI.cwjTab;
   const abils = col.querySelector('.combat-abils') || hud && hud.querySelector('.combat-abils');
@@ -75277,6 +75436,7 @@ Q.workChoices = sk => { if (!Q.skillUnlocked(sk)) return []; const out = [], add
   if (sk === 'sailing' && E.sail) for (const v of D.VOYAGES || []) if (openExt('sail', v.id)) add('sail', v.id, v.name, v.lvl);
   if (sk === 'beastmastery' && E.capture) for (const m of D.MYTHS || []) if (openExt('capture', m.id)) add('capture', m.id, Q.mythName ? Q.mythName(m.id) : m.name, m.bl);
   if (sk === 'athletics' && E.course) for (const c of Object.values(D.ATH || {})) for (const r of c.rows) if (openExt('course', r.id)) add('course', r.id, r.name, r.lvl);
+  if (sk === 'athletics' && E.course && D.ATH_FULL && openExt('course', D.ATH_FULL.id)) add('course', D.ATH_FULL.id, D.ATH_FULL.name, D.ATH_FULL.lvl);
   return out.sort((a, b) => b.lvl - a.lvl); };
 Q.workEdit = (town, fn) => { if (off() || Q.houseUse(town) !== 'work') return false; const before = copy(), h = H(town); h.work = h.work || { sk: null, lists: {} }; if (!h.work.sk) h.work.sk = firstSkill(); if (!h.work.lists) h.work.lists = {};
   if (fn(h.work, h.work.lists[h.work.sk] || (h.work.lists[h.work.sk] = [])) === false) return false; for (const k of Object.keys(h.work.lists)) if (!h.work.lists[k].length) delete h.work.lists[k];
@@ -79740,6 +79900,137 @@ D.TREATISE_KIN = kinOf;
 </script>
 <script>
 (() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui || (Q.ui = {}), S = () => Q.S, ST = Q.standing;
+if (!ST || !Q.depthSys || !D.ATH || !D.ATH_FULL) return;
+const FULL = D.ATH_FULL.id, LAPS = 100;
+const R = D.RACES = [
+  { id: 'sibbie', who: 'sibbie', short: 'Sibbie', n: 'Fletcher Sibbie', lvl: 22, at: 'speed:15', stat: 17, laps: LAPS, piece: 'wall', name: 'Climbing wall',
+    ask: 'I’ve got four pennies says I can do a hundred laps on your sand bag before you can. If I lose I’ll build you a climbing wall. I’ve got the wood already, and I’ve got more arrows than… oh, good shot! Sorry. Are you on?',
+    won: 'That’s four pennies I owe you, and I’d told Tam I’d win, so I owe Tam a pie as well. Your wall’s up! I ran out of pegs, so it’s arrows you’re standing on. One went in a bit high. Leave that one.',
+    lost: 'Ha! That’s mine. Go again? I’ll give you the same odds.' },
+  { id: 'dob', who: 'kael', short: 'Dob', n: 'Dob the smith', lvl: 37, at: 'recovery:30', stat: 30, laps: LAPS, piece: 'bars', name: 'Iron bars',
+    ask: 'I’ve come up here for the cold. It’s lovely, isn’t it? Race me on the millstone, a hundred hauls each. I’ve had all the water in your bucket, so I’m ready when you are. If you win, I’ll make you some iron bars to swing on.',
+    won: 'You beat me fair and square! I’ve put your bars up. The fourth one’s bent, because I had a go on it. Mind yourself, they’re still warm. Is there any more water?',
+    lost: 'Got you! Have a drink and we’ll go again. Actually, I’ve had the drink.' },
+  { id: 'corwen', who: 'corwen', short: 'Corwen', n: 'Fencing-master Corwen', lvl: 52, at: 'dodge:45', stat: 42, laps: LAPS, piece: 'beam', name: 'Balance beam',
+    ask: 'I am told that you are quick under the twin logs. I have been watching, and your left foot is not. Shall we do a hundred laps each? If you win I shall put up a beam for you to walk along, because you need one.',
+    won: 'I was behind at the end, so the race is yours. Well done. The beam is up, and I have chalked my own footprints on it. Please put your feet where I put mine.',
+    lost: 'That one was mine. Your left foot was late four times. Shall we begin again?' },
+  { id: 'aldous', who: 'aldous', short: 'Aldous', n: 'Brother Aldous', lvl: 70, at: 'recovery:60', stat: 58, laps: LAPS, piece: 'steps', name: 'Stone steps',
+    ask: 'It’s four hundred steps down from the monastery, and I’ve done them twice today because I forgot my lunch. It’s pea soup. Will you race me on the cracked bell? A hundred hauls. If you win… hang on… if you win I’ll bring you some of our steps. We’ve got plenty.',
+    won: 'Oh, well done. Give me a minute. I’ve brought your steps down one at a time, and I had my lunch on the top one when they were finished. I’ve left the basket up there. I’m not going back for it.',
+    lost: 'Did I win? Did I really? Oh, I need to sit down. We can go again in a minute.' },
+  { id: 'goat', who: 'marro', short: 'The goat', n: 'Coach Marro', lvl: 92, at: FULL, stat: 77, laps: 40, goat: true,
+    ask: 'A goat got loose up here and did this whole gauntlet in under two minutes! The garrison saw it! Well, it’s back! It’s been in my office and it’s eaten the register! Forty laps, you and the goat! I’m holding the glass! Go!',
+    won: 'You’ve beaten the goat! I’ve rubbed its time off the slate and put yours up! It isn’t bothered! It’s on the top step with your lunch! It lives here now!',
+    lost: 'The goat wins! The garrison’s cheering for the goat! Again!' }];
+const by = id => R.find(r => r.id === id), row = r => D.ATH_STATIONS[r.at], PIECES = R.filter(r => r.piece), rec = v => v && typeof v === 'object' && !Array.isArray(v);
+const Z = () => { const a = S().ath; if (!rec(a.races)) a.races = {}; if (!rec(a.won)) a.won = {}; return a; };
+(Q.saveChecks = Q.saveChecks || []).push(st => { const a = st && st.ath; if (!rec(a)) return; const num = v => (Number.isFinite(v) && v > 0 ? v : 0), races = {}, won = {};
+  if (rec(a.races)) for (const r of R) { const x = a.races[r.id]; if (rec(x)) races[r.id] = { lap: Math.min(r.laps - 1, Math.floor(num(x.lap))), me: num(x.me), them: num(x.them), n: Math.floor(num(x.n)) }; }
+  if (rec(a.won)) for (const r of R) if (Number.isFinite(a.won[r.id])) { won[r.id] = num(a.won[r.id]); delete races[r.id]; }
+  for (const [k, v] of [['races', races], ['won', won]]) if (Object.keys(v).length) a[k] = v; else delete a[k]; });
+Q.raceOpen = id => { const r = by(id); return !!r && !!S() && Q.skillUnlocked('athletics') && Q.depthSys('athletics', 'race') && Q.lvl('athletics') >= r.lvl && (!r.goat || Q.gauntletUp()); };
+Q.raceWon = id => !!S() && !!rec(S().ath) && !!rec(S().ath.won) && id in S().ath.won;
+Q.gauntletPieces = () => PIECES.filter(r => Q.raceWon(r.id)).length;
+Q.gauntletUp = () => Q.gauntletPieces() === PIECES.length;
+{ const c0 = Q.KIND_EXT.course.check; Q.KIND_EXT.course.check = id => c0(id) || (id === FULL && !Q.gauntletUp() ? 'All four pieces have to be up first' : ''); }
+const running = r => !!Q.act && Q.act.kind === 'course' && Q.act.id === r.at;
+Q.raceNow = () => (S() ? R.find(r => running(r) && Z().races[r.id]) || null : null);
+const theirs = r => { const p = row(r).par * (1 - .0025 * (r.stat - 1)); if (!r.goat) return Math.round(p * Q.rnd(920, 1080) / 100) / 10; return Math.round(p * .93 * (Q.rnd(1, 8) === 1 ? 1.6 : 1) * Q.rnd(880, 1120) / 100) / 10; };
+const tenth = v => Math.round(v * 10) / 10, secs = v => tenth(v).toFixed(1) + '\u00a0s';
+Q.raceUsual = (id, me) => { const r = by(id), c = D.ATH_STATIONS[r.at]; return tenth(c.par * (1 - .0025 * ((me ? (c.full ? Q.athAverage() : Q.athLvl(c.course)) : r.stat) - 1))); };
+Q.raceXp = id => { const l = by(id).lvl; return Math.round((D.XPF[l + 1] - D.XPF[l]) / 4); };
+const over = (r, s) => { const z = Z(), gap = tenth(Math.abs(s.me - s.them));
+  if (s.me > s.them) { z.races[r.id] = { lap: 0, me: 0, them: 0, n: s.n + 1 }; ST.say(`${r.short} won by ${secs(gap)}. You’re going again.`, 'info'); return; }
+  z.won[r.id] = gap; delete z.races[r.id]; Q.addXp('athletics', Q.raceXp(r.id));
+  ST.say(`You beat ${r.goat ? 'the goat' : r.short} by ${secs(gap)}.`, 'quest');
+  ST.note({ kind: 'unlock', key: 'race:' + r.id, icon: 'athletics', col: D.SK.athletics.col, title: r.goat ? 'You beat the goat' : `You beat ${r.short}`, text: r.goat ? 'Your time’s on the slate now, and the goat’s on your steps.' : `Your ${r.name.toLowerCase()}’s up on the gauntlet.`, action: { label: 'Have a look', fn: () => go(r.id) } });
+  Q.emit && Q.emit('race', { id: r.id }); if (!Q.sim.on && UI.renderHud) UI.renderHud();  };
+{ const l0 = Q.onLap; Q.onLap = (id, t) => { l0(id, t); const r = R.find(x => x.at === id), s = r && Z().races[r.id]; if (!s || Q.raceWon(r.id)) return; s.lap++; s.me = tenth(s.me + t); s.them = tenth(s.them + theirs(r)); if (s.lap >= r.laps) over(r, s); }; }
+Q.raceStart = id => { const r = by(id); if (!r || Q.forecasting || !Q.raceOpen(id) || Q.raceWon(id)) return false; const z = Z(), fresh = !z.races[id]; if (fresh) z.races[id] = { lap: 0, me: 0, them: 0, n: 0 }; if (!Q.startAct('course', r.at)) { if (fresh) delete z.races[id]; return false; } Q.depthUse && Q.depthUse('athletics', 'race'); Q.save && Q.save(false); return true; };
+{ const n0 = UI.DO && UI.DO.nowactivity; if (n0) UI.DO.nowactivity = (...x) => { const r = Q.raceNow(), full = Q.act && Q.act.id === FULL; return r || full ? go(r && !r.goat ? r.id : 'slate') : n0(...x); }; }
+{ const l0 = Q.KIND_EXT.course.label; Q.KIND_EXT.course.label = a => { const r = a && Q.act === a && Q.raceNow(); return r ? `Racing ${r.goat ? 'the goat' : r.short}` : l0(a); }; }
+if (D.QUEST_TITLES && Q.questTitleEarned) { D.QUEST_TITLES.goat = 'Quicker than the goat'; const e0 = Q.questTitleEarned; Q.questTitleEarned = id => (id === 'goat' ? Q.raceWon('goat') : e0(id)); }
+
+let go = () => {};
+if (!UI.V || !UI.V.athletics || typeof document === 'undefined' || !ST.tab) return;
+const esc = Q.esc, A = Q.pixelArt, ART = () => A && A.GAUNTLET, ico = n => (Q.ico ? Q.ico(n) : '');
+const X = { wall: .097, bars: .309, beam: .555, steps: .785, slate: .944 }, UP = 50;
+const SPOTS = [...PIECES.map(r => r.id), 'slate'];
+const sel = () => { const v = UI.tab.gauntAt; if (SPOTS.includes(v)) return v; const now = Q.raceNow(); if (now) return now.goat ? 'slate' : now.id; const r = PIECES.find(x => Q.raceOpen(x.id) && !Q.raceWon(x.id)); return r ? r.id : 'slate'; };
+go = id => { UI.tab.gauntAt = by(id) && by(id).goat ? 'slate' : id; ST.go('athletics'); };
+const metBefore = r => !Q.folkMet || Q.folkMet().some(f => f.id === r.who) || (r.who === 'marro' && Q.raceWon('sibbie')), hello = r => (!metBefore(r) && D.FOLK_HELLO && D.FOLK_HELLO[r.who] ? D.FOLK_HELLO[r.who] + ' ' : '');
+const askOf = r => hello(r) + r.ask;
+const gap = (r, s) => { const d = tenth(s.them - s.me), who = r.short; return !s.lap ? 'You’re both on the line.' : d === 0 ? 'You’re dead level.' : d > 0 ? `You’re ${secs(d)} in front.` : `${who}’s ${secs(-d)} in front.`; };
+const say = r => { const s = Z().races[r.id]; return s ? `Lap ${Math.min(r.laps, s.lap + 1)} of ${r.laps}. ${gap(r, s)}` : ''; };
+const put = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+UI.B = UI.B || {};
+UI.B.gtsay = (el, id) => { const r = by(id); if (r && S()) put(el, say(r)); };
+UI.B.gtbest = el => put(el, Q.athBest(FULL) ? secs(Q.athBest(FULL)) : 'Not run');
+UI.B.gtlane = (el, a) => { const [id, k] = String(a).split('/'), r = by(id), s = r && Z().races[id]; if (!s) return; const mine = Math.min(1, (s.lap + (running(r) ? Q.workFrac() : 0)) / r.laps), lead = s.lap ? Math.max(-.09, Math.min(.09, (s.me - s.them) / row(r).par * .06)) : 0, f = Math.max(0, Math.min(1, k === 'me' ? mine : mine + lead)), v = (f * 100).toFixed(1) + '%'; if (el.style.left !== v) el.style.left = v; };
+const face = (r, size) => { const g = r.goat && ART() && ART().goatFace(); return g ? ST.img(g.url, g.w, g.h) : Q.folkPortrait ? Q.folkPortrait(r.n, size) : ''; };
+const mine = () => { const u = Q.heroBustUrl && Q.heroBustUrl(S().look); return u ? `<img class="px" src="${u}" width="48" height="48" alt="" draggable="false">` : ''; };
+const strip = r => { const lane = (k, pic, name) => `<div class="gt-lane"><b>${esc(name)}</b><span class="gt-track"><i data-b="gtlane:${r.id}/${k}">${pic}</i></span></div>`;
+  return `<div class="gt-strip" role="group" aria-label="The race"><p class="stand-left" data-b="gtsay:${r.id}">${esc(say(r))}</p>${lane('me', mine(), 'You')}${lane('them', face(r, 48), r.short)}</div>`; };
+const sceneHtml = () => { const a = ART(), b = a.scene(), cur = sel(), goatUp = Q.raceWon('goat');
+  const spots = PIECES.map(r => { const up = Q.raceWon(r.id), open = Q.raceOpen(r.id), im = up || open ? a.piece(r.piece === 'steps' && goatUp ? 'stepsgoat' : r.piece) : null, s = Z().races[r.id];
+    return ST.spot({ act: 'gauntpick', i: r.id, at: `left:${(X[r.piece] * 100).toFixed(2)}%;bottom:${UP}px`, pic: im ? ST.img(im.url, im.w, im.h, up ? '' : 'gt-ghost') + (r.piece === 'steps' && goatUp ? goatOnTop() : '') : '', sign: !open && !up ? '???' : r.name, sub: up ? `${r.short}’s` : open ? (s ? `Racing ${r.short}` : `Beat ${r.short}`) : `Level ${r.lvl}`, lock: !up && !open, on: cur === r.id, cls: 'gt-spot', name: up ? `${r.name}, built by ${r.n}` : open ? `${r.name}: beat ${r.n} for it` : `Opens at Athleticism ${r.lvl}` }); });
+  const im = a.piece('slate'); spots.push(ST.spot({ act: 'gauntpick', i: 'slate', at: `left:${(X.slate * 100).toFixed(2)}%;bottom:${UP}px`, pic: ST.img(im.url, im.w, im.h), sign: 'The slate', sub: Q.gauntletUp() && Q.lvl('athletics') >= D.ATH_FULL.lvl ? (Q.athBest(FULL) ? secs(Q.athBest(FULL)) : 'Not run') : `Level ${D.ATH_FULL.lvl}`, bind: Q.gauntletUp() && Q.lvl('athletics') >= D.ATH_FULL.lvl ? 'gtbest' : '', on: cur === 'slate', cls: 'gt-spot gt-slate', name: 'Coach Marro’s slate: the full gauntlet' }));
+  const run = Q.act && Q.act.kind === 'course' && Q.act.id === FULL, goat = run && Z().races.goat && a.goat();
+  return ST.scene({ id: 'gaunt', url: b.url, w: b.w, h: b.h, spots, extra: run ? `<span class="gt-run" aria-hidden="true"><img class="px gt-hero" alt="" draggable="false">${goat ? `<img class="px gt-goat" src="${goat.url}" width="${goat.w}" height="${goat.h}" alt="" draggable="false">` : ''}</span>` : '' }); };
+const goatOnTop = () => { const g = ART().goat(); return g ? ST.img(g.url, g.w, g.h, 'gt-top') : ''; };
+const stop = '<button class="btn stop" data-do="stop">Stop</button>', stat = r => { const c = row(r); return c.full ? '' : D.ATH[c.course].stat; };
+const raceSide = r => { const won = Q.raceWon(r.id), open = Q.raceOpen(r.id), s = Z().races[r.id], c = row(r), on = running(r) && !!s;
+  if (!won && !open) return `<h2>Not yet</h2><p class="stand-say">Somebody will want to race you at Athleticism ${r.lvl}.</p>`;
+  const words = won ? r.won : s && s.n && s.lap < 10 ? r.lost : askOf(r);
+  const who = `<div class="gt-who">${Q.folkPortrait ? Q.folkPortrait(r.n, 64) : ''}<div><b>${esc(r.n)}</b><p class="stand-say">“${esc(words)}”</p></div></div>`;
+  if (won) return `<h2>${esc(r.name)}</h2>${who}<p class="stand-left">You won by ${secs(S().ath.won[r.id])}.</p>`;
+  const mins = Math.round(c.t * r.laps / 60000), k = stat(r);
+  return `<h2>${on ? 'Racing' : 'Race'} ${esc(r.short)}</h2>${who}<p class="gt-facts">${r.laps} laps on the ${esc(c.name.toLowerCase())}, about ${mins} minutes. ${esc(r.short)} usually takes ${secs(Q.raceUsual(r.id))} a lap by Marro’s glass, and you take ${secs(Q.raceUsual(r.id, true))}. More ${k} makes you quicker.</p>${s && !on ? `<p class="stand-left">${esc(say(r))}</p>` : ''}<div class="stand-do">${on ? stop + '<span class="stand-note">It carries on while you’re away. Lose and you go again.</span>' : `<button class="btn primary" data-do="gauntrace" data-a="${r.id}">${s ? 'Carry on the race' : `Race ${esc(r.short)}`}</button>`}</div>`; };
+const slateSide = () => { const F = D.ATH_FULL, L = Q.lvl('athletics'), n = Q.gauntletPieces(), run = Q.act && Q.act.kind === 'course' && Q.act.id === FULL, goat = by('goat'), racing = run && Z().races.goat, open = Q.raceOpen('goat'), won = Q.raceWon('goat'), waiting = Z().races.goat;
+  const who = t => `<div class="gt-who">${Q.folkPortrait ? Q.folkPortrait('Coach Marro', 64) : ''}<div><b>Coach Marro</b><p class="stand-say">“${esc(t)}”</p></div></div>`, hi = hello({ who: 'marro' });
+  if (L < F.lvl || !Q.gauntletUp()) return `<h2>The full gauntlet</h2>${who(hi + (n < 4 ? 'I want this field full! Beat people at their own stations and they’ll build you a piece each! When it’s all up, you run the lot in one go!' : 'It’s all up! Look at it! Now get fitter, and you can run the lot in one go!'))}<ul class="gt-need"><li class="${n >= 4 ? 'ok' : ''}"><span>Pieces up</span><b>${n} / 4</b></li><li class="${L >= F.lvl ? 'ok' : ''}"><span>Athleticism</span><b>${L} / ${F.lvl}</b></li></ul>`;
+  const words = open && !won ? (waiting && waiting.n && waiting.lap < 5 ? goat.lost : askOf(goat)) : won ? goat.won : hi + 'Up the wall, along the bars, over the beam, up the steps and off the end! All of it, no stopping! Every lap trains the lot!';
+  const xp = F.xp * Q.xpMult('athletics'), facts = `<p class="gt-facts">${Math.round(xp).toLocaleString('en-GB')} XP a lap, and half that to each of Speed, Dodge and Recovery. ${Q.athBest(FULL) ? `Your best is ${secs(Q.athBest(FULL))}.` : `Par is ${secs(F.par)}.`}</p>`;
+  const title = won ? `<button class="btn" data-do="gaunttitle">${S().title === 'quest:goat' ? 'Take the title off' : 'Wear “Quicker than the goat”'}</button>` : '';
+  return `<h2>The full gauntlet</h2>${who(words)}${facts}<div class="stand-do">${run ? stop + (racing ? '<span class="stand-note">It carries on while you’re away. Lose and you go again.</span>' : '') : open && !won ? `<button class="btn primary" data-do="gauntrace" data-a="goat">${waiting ? 'Carry on the race' : 'Race the goat'}</button>` : `<button class="btn primary" data-do="gauntrun">Run the full gauntlet</button>`}${title}</div>`; };
+ST.tab({ skill: 'athletics', id: 'gauntlet', sys: 'race', label: 'The gauntlet', icon: 'flag', first: ['Courses', 'athletics'], page: () => { if (!ART()) return ''; const at = sel(), r = by(at), now = Q.raceNow();
+  return ST.page({ id: 'gaunt', title: 'The gauntlet', line: Q.gauntletUp() ? 'The wall, the bars, the beam and the steps, all in one go.' : 'Beat somebody at their own station and they build you a piece of it.', scene: sceneHtml(), foot: now ? strip(now) : '', side: r ? raceSide(r) : slateSide() }); } });
+{ const v0 = UI.V.athletics; UI.V.athletics = () => ST.wrap('athletics', v0); }
+Object.assign(UI.DO, {
+  gauntpick: i => { UI.tab.gauntAt = i; Q.sfx && Q.sfx('tab'); UI.render(false); },
+  gauntrace: id => { if (Q.raceStart(id)) { UI.tab.gauntAt = by(id).goat ? 'slate' : id; UI.render(false); } },
+  gauntrun: () => { if (Q.startAct('course', FULL)) UI.render(false); },
+  gaunttitle: () => { const t = 'quest:goat', before = S().title; if (!Q.raceWon('goat')) return; Q.setTitle(before === t ? null : t); if (Q.save && Q.save() === false) S().title = before; UI.renderHud && UI.renderHud(); UI.render(false); } });
+UI.raceLine = id => { const r = R.find(x => x.at === id); if (!r || r.goat || Q.raceWon(r.id) || !Q.raceOpen(r.id)) return ''; const s = Z().races[r.id]; return `<button class="btn sm gt-line" data-do="gauntgo" data-a="${r.id}">${s ? `<span data-b="gtsay:${r.id}">${esc(say(r))}</span>` : `${esc(r.short)} wants to race you here`}</button>`; };
+UI.DO.gauntgo = id => go(id);
+{ const f0 = UI.focusCourse; UI.focusCourse = id => (id === FULL ? go('slate') : f0(id)); }
+Q.on && Q.on('race', () => { if (UI.view === 'athletics') UI.render(false); });
+
+const way = W => { const c = k => X[k] * W, w = c('wall'), b = c('bars'), m = c('beam'), s = c('steps'), P = [], add = (...a) => P.push(a);
+  add('run', -50, 0, w - 26, 0, 8); add('climb', w - 26, 0, w - 26, 142, 14); add('run', w - 26, 142, w + 14, 160, 3); add('drop', w + 14, 160, w + 62, 0, 4);
+  add('run', w + 62, 0, b - 70, 0, 5); add('hop', b - 70, 0, b - 62, 16, 1); add('hang', b - 62, 16, b + 62, 16, 15); add('drop', b + 62, 16, b + 84, 0, 2);
+  add('hop', b + 84, 0, m - 76, 64, 4); add('wobble', m - 76, 64, m + 74, 66, 15); add('drop', m + 74, 66, m + 100, 0, 3);
+  add('run', m + 100, 0, s - 74, 0, 3); for (let i = 0; i < 5; i++) add('hop', s - 74 + i * 12, i * 18, s - 62 + i * 12, 18 + i * 18, 2); add('run', s - 14, 90, s + 14, 90, 2); add('drop', s + 14, 90, s + 82, 0, 5); add('run', s + 82, 0, W + 50, 0, 7);
+  const T = P.reduce((t, p) => t + p[5], 0); let at = 0; for (const p of P) { p.push(at); at += p[5] / T; p.push(at); } return P; };
+Q.gauntletAt = (f, W) => { const P = way(W), p = P.find(x => f <= x[7]) || P[P.length - 1], k = Math.max(0, Math.min(1, (f - p[6]) / (p[7] - p[6] || 1))), x = p[1] + (p[3] - p[1]) * k, y = p[2] + (p[4] - p[2]) * k + (p[0] === 'hop' ? Math.sin(k * Math.PI) * 14 : p[0] === 'drop' ? Math.sin(k * Math.PI) * 10 : 0); return { pose: p[0], x, y, k }; };
+const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const SHOW = { run: 'run', hop: 'run', drop: 'wobble', climb: 'climb', hang: 'hang', wobble: 'wobble' };
+let live = false; const shown = {};
+const frame = () => { const box = document.querySelector('#view .gt-run'), act = Q.act; if (!box || !box.isConnected || !act || act.id !== FULL) { live = false; return false; }
+  const a = ART(), W = box.parentElement.clientWidth, still = calm(), f = still ? .985 : Q.workFrac(act), p = still ? { pose: 'run', x: X.slate * W - 66, y: 0 } : Q.gauntletAt(f, W), n = p.pose === 'climb' ? Math.floor(p.y / 20) % 2 : p.pose === 'hang' ? Math.floor(p.x / 19) % 2 : still ? 1 : Math.floor(Math.abs(p.x) / (p.pose === 'wobble' ? 14 : 16)) % 4;
+  const im = a.hero(SHOW[p.pose], n), el = box.querySelector('.gt-hero'); if (im && shown.hero !== im.url || !el.src) { el.src = im.url; el.width = im.w; el.height = im.h; shown.hero = im.url; }
+  el.style.transform = `translate(${Math.round(p.x - a.runner.x)}px,${-Math.round(p.y)}px)`;
+  const g = box.querySelector('.gt-goat'), s = Z().races.goat; if (g) { const lead = s ? Math.max(-.12, Math.min(.12, (s.me - s.them) / 150 * .1)) : 0, gf = Math.max(.001, Math.min(.999, f + lead + (still ? -.1 : .03 * Math.sin(f * 9)))), q = Q.gauntletAt(gf, W), up = q.pose === 'hang' ? 130 : q.y; g.style.transform = `translate(${Math.round(q.x - g.width / 2)}px,${-Math.round(up + (still ? 0 : Math.abs(Math.sin(q.x / 13)) * 7))}px)`; }
+  if (still) { live = false; return false; } };
+const wake = () => { if (live || !document.querySelector('#view .gt-run')) return; live = true; shown.hero = null; Q.frame.add(frame); };
+{ const r0 = UI.render; UI.render = (...a) => { const out = r0(...a); if (UI.view === 'athletics') wake(); return out; }; }
+})();
+
+</script>
+<script>
+(() => {
 const Q = window.DQ, UI = Q && Q.ui; if (!UI || !UI.render) return;
 const gather = () => { const st = document.querySelector('#view .activity-stage'); if (!st) return;
   const sc = st.querySelector(':scope > .activity-scene'); if (!sc) return;
@@ -80782,7 +81073,7 @@ DQ.unlockSay = (sk, entries) => {
     if (recipes.has(e)) { add(`You can now ${MAKE[sk] || 'make'}`, e); continue; }
     if ((m = e.match(/^Beast bonuses \+([\d.]+)%$/))) { out.push(`Your beasts' bonuses are ${m[1]}% stronger.`); continue; }
     if (/^Farm animals /.test(e)) { out.push(`Your f${e.slice(1)}.`); continue; }
-    if (/^(Put|Pick|Hire|Carve|Set|Train|Write|Fit) /.test(e)) { out.push(`You can now ${low(e)}.`); continue; }
+    if (/^(Put|Pick|Hire|Carve|Set|Train|Write|Fit|Race|Run) /.test(e)) { out.push(`You can now ${low(e)}.`); continue; }
     if (/\([^()]+\)$/.test(e) || /^(Ability|Technique): /.test(e) || (/^[^:]+: /.test(e) && !/^Equip: /.test(e) && !/^The (Bags|Pendulum|Haul): /.test(e))) { out.push(DQ.perkSay(e, sk)); continue; }
     if ((m = e.match(/^Equip: (.+)$/))) add('You can now use', m[1]);
     else if ((m = e.match(/^(.+) spell$/))) add('You can now cast', m[1]);
@@ -80905,6 +81196,8 @@ Q.unlockDestination = (sk, level, name) => {
  if (voyage) return guide('sail', voyage.id);
  const course = sk === 'athletics' && Object.values(D.ATH).flatMap(c => c.rows.map(r => ({...r, label:c.name + ': ' + r.name}))).find(r => r.lvl === level && r.label === name);
  if (course) return guide('course', course.id);
+ const race = sk === 'athletics' && ({ 37: 'dob', 52: 'corwen', 70: 'aldous', 85: 'slate', 92: 'slate' })[level];
+ if (race && /^(Race|Run) /.test(name) && U.DO.gauntgo) return route('race', race, page, () => U.DO.gauntgo(race));
  const spell = sk === 'magic' && D.SPELLS.find(s => s.lvl === level && name === s.name + ' spell');
  if (spell) return route('spell', spell.id, page, () => { U.selectStyleBook('magic'); open(page); reveal(`#view .spell[data-a="${spell.id}"]`); preview(spell.name, `${Q.movePic('magic',spell.id,spell.name)}<p>${Q.esc(D.DTYPES[D.SPELL_EL[spell.id]].name)}, hits up to ${Q.spellMax ? Q.spellMax(spell) : spell.max}</p><p>${spell.runes} Arcane rune${spell.runes === 1 ? '' : 's'} a cast, Magic ${spell.lvl}</p>`); });
  const art = D.ARTS?.[sk]?.find(a => a.lvl === level && name === a.name + ' (New combat art)');
@@ -81224,9 +81517,9 @@ Q.tipCard = (kind, arg, h, t) => {
 (()=>{
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
-const commit=sets('mademake madeshow minefit potempty herdfollow ruinset townspec supperhost workstart joinfit attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput orderhand depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
-const select=sets('benchcat castshape alchto madepick madelook flaskpick flaskbrew grovepick groveplan grovenext minepick mineuse mineore potpick potwater roundadd rounddrop roundpick keepyoung walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('madeuse madeopen qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle orderroute orderswap noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback chartopen copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const commit=sets('gauntrace gauntrun mademake madeshow minefit potempty herdfollow ruinset townspec supperhost workstart joinfit attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp yardupgrade collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput orderhand depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
+const select=sets('gauntpick boardguard boardwind benchcat castshape alchto madepick madelook flaskpick flaskbrew grovepick groveplan grovenext minepick mineuse mineore potpick potwater roundadd rounddrop roundpick keepyoung walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock voyagemode achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
+const nav=sets('gauntgo gaunttitle madeuse madeopen qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle orderroute orderswap noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback chartopen copystring pastestring saveexit plan bell mute yardcrew shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.stand-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';

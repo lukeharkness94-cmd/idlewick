@@ -33,7 +33,7 @@ const TABS = ST.tabs = {};
 /* { skill, id, label, icon, first: [label, icon], sys, page: () => html } */
 ST.tab = o => { TABS[o.skill] = o; };
 ST.on = sk => { const t = TABS[sk]; return !!t && UI.tab['cross:' + sk] === t.id && Q.depthSys(sk, t.sys); };
-ST.go = sk => { const t = TABS[sk]; UI.tab['cross:' + sk] = t.id; Q.go(D.SK[sk].page || sk); };
+ST.go = sk => { const t = TABS[sk], page = D.SK[sk].page || sk, here = UI.view === page; UI.tab['cross:' + sk] = t.id; Q.go(page); if (here) UI.render(false); };
 const nav = (sk, t, on) => { const step = Q.depthSysStep(sk, t.sys), state = Q.depthSysState ? Q.depthSysState(sk, t.sys) : 'open', open = Q.depthSys(sk, t.sys), L = step ? step.lvl : 1;
   const why = open ? '' : state === 'next' ? `${t.first2 || 'One thing first'}` : `${t.label} opens at ${D.SK[sk].name} ${L}`;
   const b = (id, icon, label, sel, off) => `<button class="btn ${sel ? 'on' : ''}" role="tab" aria-selected="${sel}" data-do="crossview" data-a="${sk}" data-b="${id}" ${off ? `disabled data-tip="text:${esc(why)}"` : ''}>${ico(icon)}${esc(label)}${off ? ` <span class="tab-lock">${ico('lock')}${state === 'next' ? '' : `Level ${L}`}</span>` : ''}</button>`;

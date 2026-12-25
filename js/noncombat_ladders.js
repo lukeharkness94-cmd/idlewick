@@ -66,7 +66,7 @@
     athletics: [
       [1,'Pick a course','The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery.'],
       [5,'Bring up the laggard','A tenth of every lap also goes to your lowest stat.'],15,
-      [15,'Train for the next boss','Dodge helps most against a boss with a big special, and Speed in a long fight.'],30,45,60,80],
+      [15,'Train for the next boss','Dodge helps most against a boss with a big special, and Speed in a long fight.'],22,30,37,45,52,60,70,80,85,92],
     beastmastery: [
       [1,'Learn the tricks','Every companion has a trick. Its card says what.'],
       [1,'Match a trick to the job','Take the one whose trick helps what you’re about to do.'],30,40,60,

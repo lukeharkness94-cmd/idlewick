@@ -88,6 +88,26 @@
 :root:root #view .fy-head{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body);color:var(--ink)}
 :root:root #view .fy-pair{display:grid;gap:9px;padding:1px 1px 4px}
 :root:root #view .fy-art img{display:block;image-rendering:pixelated}
+/* the gauntlet: four pieces and a slate, the race under them, and the hero going over the lot */
+:root:root #view .gt-line{margin-top:4px}
+:root:root #view .gt-ghost{opacity:.42;filter:saturate(.35)}
+:root:root:root:root #view .gt-spot:not(:has(img)) .stand-sign{position:relative;left:auto;top:auto;translate:none}
+:root:root #view .gt-spot .stand-sign{padding:3px 7px 4px}
+:root:root #view .gt-spot .gt-top{position:absolute;left:50%;bottom:calc(100% - 44px);translate:-50% 0}
+:root:root #view .gt-run{position:absolute;inset:0;z-index:2;pointer-events:none}
+:root:root #view .gt-run img{position:absolute;left:0;bottom:46px;will-change:transform}
+:root:root #view .gt-who{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
+:root:root #view .gt-who b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body);color:var(--ink)}
+:root:root #view .gt-facts{margin:0;font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-body);color:var(--ink)}
+:root:root #view .gt-need{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+:root:root #view .gt-need li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:8px;background:var(--card);color:var(--ink);font:var(--fw-regular) var(--fs-body)/var(--lh-snug) var(--f-body)}
+:root:root #view .gt-need b{color:var(--red-ink,#9c3328)}
+:root:root #view .gt-need .ok b{color:var(--green-ink,#2f6b3a)}
+:root:root #view .gt-strip{display:grid;gap:6px;width:100%;max-width:var(--sw,1240px);margin:2px auto 0}
+:root:root #view .gt-lane{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center}
+:root:root #view .gt-lane b{font:var(--fw-strong) var(--fs-body)/var(--lh-snug) var(--f-body);color:var(--ink)}
+:root:root #view .gt-track{position:relative;height:50px;margin-right:52px;border-radius:8px;background:linear-gradient(#0000 0 22px,#aab0b3 22px 28px,#0000 28px)}
+:root:root #view .gt-track>i{position:absolute;top:1px;display:block;width:48px;height:48px}
 /* a shorter window: the details close up so the scene and the button both stay */
 :root:root:root.short #view .stand{grid-template-columns:minmax(0,1272px) minmax(0,372px);gap:12px}
 :root:root:root:root.short #view .stand>.panel{padding:10px 12px 12px!important}

@@ -156,6 +156,7 @@ Q.workChoices = sk => { if (!Q.skillUnlocked(sk)) return []; const out = [], add
   if (sk === 'sailing' && E.sail) for (const v of D.VOYAGES || []) if (openExt('sail', v.id)) add('sail', v.id, v.name, v.lvl);
   if (sk === 'beastmastery' && E.capture) for (const m of D.MYTHS || []) if (openExt('capture', m.id)) add('capture', m.id, Q.mythName ? Q.mythName(m.id) : m.name, m.bl);
   if (sk === 'athletics' && E.course) for (const c of Object.values(D.ATH || {})) for (const r of c.rows) if (openExt('course', r.id)) add('course', r.id, r.name, r.lvl);
+  if (sk === 'athletics' && E.course && D.ATH_FULL && openExt('course', D.ATH_FULL.id)) add('course', D.ATH_FULL.id, D.ATH_FULL.name, D.ATH_FULL.lvl);
   return out.sort((a, b) => b.lvl - a.lvl); };
 Q.workEdit = (town, fn) => { if (off() || Q.houseUse(town) !== 'work') return false; const before = copy(), h = H(town); h.work = h.work || { sk: null, lists: {} }; if (!h.work.sk) h.work.sk = firstSkill(); if (!h.work.lists) h.work.lists = {};
   if (fn(h.work, h.work.lists[h.work.sk] || (h.work.lists[h.work.sk] = [])) === false) return false; for (const k of Object.keys(h.work.lists)) if (!h.work.lists[k].length) delete h.work.lists[k];

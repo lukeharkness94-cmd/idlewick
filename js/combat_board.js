@@ -45,11 +45,12 @@ const sheet = inline => { const auto = Q.boardAuto(), pace = Q.fightPace(), W = 
   const now = `<div class="cb-now"><span>${W ? Q.itemIco(W) : ico('attack')}<b>${esc(W ? W.name : 'Bare hands')}</b></span><span>${ico('magic')}<b>${sp ? esc(sp.name) : 'No spell'}</b></span>${ab.map(a => `<span>${ico(a.ic)}<b>${esc(a.name)}</b></span>`).join('') || '<span><b>No abilities yet</b></span>'}</div>`;
   return `<div class="cb-sheet">${inline ? '' : now}
     <button class="tog cb-auto ${auto ? 'on' : ''}" data-do="boardauto" aria-pressed="${auto}"><span class="sw"></span>Auto</button>
-    <p class="cb-note">${auto ? 'Picks your abilities, their triggers and spell for each foe.' : 'You pick abilities, triggers and spell. Empty slots still fill.'}</p>
+    <p class="cb-note">${auto ? `Picks your abilities, their triggers${Q.lvl('defence') >= 70 ? ', your guard' : ''} and your spell for each foe.` : 'You pick abilities, triggers and spell. Empty slots still fill.'}</p>
     <h3>Pace</h3><div class="cb-row" role="group" aria-label="Pace">${Object.keys(D.PACE).map(k => `<button class="btn muse-choice ${pace === k ? 'on' : ''}" data-do="boardpace" data-a="${k}" aria-pressed="${pace === k}"><b>${D.PACE[k].name}</b><span>${PACE_TEXT[k]} Retreats at ${floorPct(k)}% health.</span></button>`).join('')}</div>
+    ${UI.stanceRows ? UI.stanceRows() : ''}
     <h3>Abilities</h3><div class="cb-row" role="group" aria-label="How abilities are used">${TACTICS().map(([id, name, text]) => `<button class="btn muse-choice ${Q.combatTactic() === id ? 'on' : ''}" data-do="boardtactic" data-a="${id}" aria-pressed="${Q.combatTactic() === id}"><b>${name}</b><span>${text}</span></button>`).join('')}</div>
     ${UI.trigRows ? UI.trigRows() : ''}
-    <p class="cb-note" data-tip="text:While you are away your fighter also leaves before any lethal hit.">${Q.lvl('hitpoints') >= D.SECOND_WIND.lvl ? 'Second wind: once a fight you get back to half health instead of retreating.' : `Second wind arrives at Health ${D.SECOND_WIND.lvl}.`}</p></div>`; };
+    ${UI.windRows && UI.windRows() || `<p class="cb-note">${Q.lvl('hitpoints') >= D.SECOND_WIND.lvl ? 'Second wind: once a fight you get back to half health instead of retreating.' : `Second wind arrives at Health ${D.SECOND_WIND.lvl}.`}</p>`}</div>`; };
 const open = () => Q.modal({ title: 'Your board', wide: true, body: sheet() });
 UI.boardSheet = sheet;
 const keep = fn => { const snap = JSON.stringify(S().settings); fn(); if (Q.save && Q.save() === false) S().settings = JSON.parse(snap); if (document.querySelector('.modal .cb-sheet')) open(); UI.render(false); };

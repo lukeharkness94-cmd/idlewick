@@ -315,10 +315,16 @@ D.DEPTH = {
   /* Athleticism (js/athletics_data.js): every step is something the gauntlet already opens at that level */
   athletics: [
     st(15, 'Second stations', 'have', 'The sand bag, the pine log and the river stone.', { unl: 'Sand bag' }),
+    st(22, 'Races', 'signature', 'People turn up to race you at a station of their own, and build you a piece of a gauntlet if you win. Fletcher Sibbie’s first.', { id: 'race', line: 'somebody wants to race you on the sand bag and will build you a climbing wall if you win' }),
     st(30, 'Third stations', 'have', 'The leather bag, the oak log and the millstone.', { unl: 'Leather bag' }),
+    st(37, 'Dob’s race', 'have', 'A hundred hauls of the millstone against Dob, for some iron bars to swing on.', { unl: 'Race Dob on the millstone' }),
     st(45, 'Fourth stations', 'have', 'The twin bags, the twin logs and the old anvil.', { unl: 'Twin bags' }),
+    st(52, 'Corwen’s race', 'have', 'A hundred laps under the twin logs against Corwen, for a balance beam.', { unl: 'Race Corwen under the twin logs' }),
     st(60, 'Fifth stations', 'have', 'The chain bag, the iron-shod ram and the cracked bell.', { unl: 'Chain bag' }),
-    st(80, 'Runed stations', 'have', 'The runed bag, the runed ram and the runed block.', { unl: 'Runed bag' })],
+    st(70, 'Aldous’s race', 'have', 'A hundred hauls of the cracked bell against Brother Aldous, for some of the monastery’s steps.', { unl: 'Race Aldous on the cracked bell' }),
+    st(80, 'Runed stations', 'have', 'The runed bag, the runed ram and the runed block.', { unl: 'Runed bag' }),
+    st(85, 'The full gauntlet', 'have', 'All four pieces in one go. Every lap trains Speed, Dodge and Recovery together.', { unl: 'Run the full gauntlet' }),
+    st(92, 'The goat', 'have', 'Forty laps of the full gauntlet against the goat that once did it in under two minutes.', { unl: 'Race the goat' })],
   melee: [
     st(30, 'Heavy Swing', 'have', 'A combat art: +14% damage, −12% accuracy.', { unl: 'Heavy Swing' }),
     st(40, 'Bleeding Edge', 'have', 'A combat art: hits make the foe bleed.', { unl: 'Bleeding Edge' }),

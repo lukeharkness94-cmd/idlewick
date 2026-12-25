@@ -378,3 +378,32 @@ wins hardly tell the ways apart; meals and seconds do.
 
 Every way is within 3 points of the plain cast at every boss, and within 7% of its time (Thrifty up to 6% slower for its free casts, Lingering up to 7%
 quicker). It is a simulation: it can't say whether they feel different.
+
+## 25 Dec 2026: how you stand and how the second wind comes
+
+The two guards and the two extra second winds (js/stances.js) are meant to be trades. `REPS=12 GATE_ONLY=1 node
+scripts/sim-bosses.cjs`, a plain hero at each town boss's gate with 15 meals, before and after they went in: 71/71, 72/72, 65/66,
+71/67, 72/69, 74/74, 77/76, 73/76. Nobody who leaves them alone fights any differently.
+
+The bosses where all four are open, `REPS=20`, win rate:
+
+| boss | plain | Give ground | Dig in | Come back swinging | Get up twice | Auto |
+|---|---|---|---|---|---|---|
+| Pyrrhax | 69% | 77% | 75% | 73% | 72% | 74% |
+| Zephyrion | 79% | 76% | 75% | 75% | 73% | 75% |
+| Hollow King | 70% | 74% | 66% | 68% | 74% | 68% |
+
+(Give ground and Dig in are from the `REPS=12` run.) All of that is inside the few points two runs of the same code differ by. Giving
+ground makes the fights 5 to 7% longer. Digging in earns its place only when Shield Bash is left out: with Power Strike, Brace and
+Execute the three bosses go from 57%, 49% and 61% to 71%, 69% and 69%, which is about what the bash gives anyway.
+
+On ordinary creatures (heroes at 42, 60 and 80 against creatures up to 30 levels over them, 96 fights each) every fight was won either
+way. Giving ground used 10 to 50% less food and took 5 to 20% longer, so it's a choice for a long night on something hard.
+
+These are simulations. They can't say whether the choice feels worth making.
+
+After the batch: `tests/boss-auto.cjs` passes (20 rows, Auto never more than 10 points under the plain hero), and trained Athleticism
+(`ATH=30 REPS=8 GATE_ONLY=1`) wins 77 to 82% at the eight gates, so it still skips none.
+
+At the Careful pace (it retreats at 40%, so every second wind brings you to a little over that) the three kinds, `PACE=careful REPS=8`,
+Pyrrhax and the Hollow King: back to half 86% and 89%, swinging 88% and 87%, twice 92% and 90%. The card says "nearly half" there.

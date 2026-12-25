@@ -434,12 +434,18 @@ Reward checkpoints in unlock order: 30 Stronger bonds · 40 Skilled beasts · 60
 | 5 | Bring up the laggard | Skill decision | A tenth of every lap also goes to your lowest stat. |
 | 15 | Second stations | Shared | The sand bag, the pine log and the river stone. |
 | 15 | Train for the next boss | Skill decision | Dodge helps most against a boss with a big special, and Speed in a long fight. |
+| 22 | Races | Shared | People turn up to race you at a station of their own, and build you a piece of a gauntlet if you win. Fletcher Sibbie’s first. |
 | 30 | Third stations | Shared | The leather bag, the oak log and the millstone. |
+| 37 | Dob’s race | Shared | A hundred hauls of the millstone against Dob, for some iron bars to swing on. |
 | 45 | Fourth stations | Shared | The twin bags, the twin logs and the old anvil. |
+| 52 | Corwen’s race | Shared | A hundred laps under the twin logs against Corwen, for a balance beam. |
 | 60 | Fifth stations | Shared | The chain bag, the iron-shod ram and the cracked bell. |
+| 70 | Aldous’s race | Shared | A hundred hauls of the cracked bell against Brother Aldous, for some of the monastery’s steps. |
 | 80 | Runed stations | Shared | The runed bag, the runed ram and the runed block. |
+| 85 | The full gauntlet | Shared | All four pieces in one go. Every lap trains Speed, Dodge and Recovery together. |
+| 92 | The goat | Shared | Forty laps of the full gauntlet against the goat that once did it in under two minutes. |
 
-Reward checkpoints in unlock order: 15 Second stations · 30 Third stations · 45 Fourth stations · 60 Fifth stations · 80 Runed stations.
+Reward checkpoints in unlock order: 15 Second stations · 22 Races · 30 Third stations · 37 Dob’s race · 45 Fourth stations · 52 Corwen’s race · 60 Fifth stations · 70 Aldous’s race · 80 Runed stations · 85 The full gauntlet · 92 The goat.
 
 ### Melee
 

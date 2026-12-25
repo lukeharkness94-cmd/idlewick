@@ -62,6 +62,7 @@ const GUIDE = D.DEPTH_GUIDES = {
   jewellery_sets: { name: 'Jewellery sets', todo: 'Wear a matching ring and amulet', say: () => 'Wear a ring and an amulet with the same stone in. They work better as a pair.', seen: st => { const e = st.equip || {}; return !!e.ring && /^ring_/.test(e.ring) && e.amulet === 'amulet_' + e.ring.slice(5); } },
   shallow_refit: { name: 'Shallow-water refit', todo: 'Build the refit once', recipe: 'build_shallow_refit', say: () => 'Give the skiff a shallower keel and it’ll stop catching on the sandbars. You only have to do it once.', seen: st => seenItem(st, 'shallow_refit') },
   flask: { name: 'Your flask', todo: 'Put a brew in your flask', say: () => 'I’ve had this flask in the cupboard for years, and you’d get more use out of it than I do. Put a brew in each side and have a sip while you’re working. It’s under the potions there, on the left.', seen: st => !!(st.flask && st.flask.n && st.flask.n.some(Boolean)) },
+  race: { name: 'Races', giver: 'marro', todo: 'Race somebody', say: () => 'You! You’ve got a visitor! Fletcher Sibbie’s come all the way up from Mossbarrow and says you’re slow! A hundred laps on the sand bag! Go and see to it!', seen: st => record(st.ath) && (filled(st.ath.races) || filled(st.ath.won)) },
   dual_decoction: { name: 'Goodtrail decoction', todo: 'Brew Goodtrail once', recipe: 'brew_goodtrail', say: () => 'Brew a Goodtrail decoction. One bottle looks after your traps and your beasts.', seen: st => seenItem(st, 'trail_decoction') },
 };
 /* a recipe that belongs to a system waits for it to open */
@@ -96,7 +97,7 @@ DQ.depthSysOpen = DQ.depthSys;
 DQ.depthSysState = (sk, id) => { const p = at(sk, id); if (!p || !S() || !levelIn(sk, p.s)) return 'locked'; if (!prevUsed(sk, id)) return 'next'; return U()[id] ? 'used' : 'open'; };
 
 /* the giver: someone met who knows the skill (the skill's own townsfolk first), else the first of them */
-const giverOf = sk => { const pref = ((D.DEPTH_CFG || {})[sk] || {}).givers || [], met = DQ.folkMet ? DQ.folkMet() : [], all = D.FOLK || [];
+const giverOf = sk => { const own = (ORDER[sk] || []).map(s => (GUIDE[s.id] || {}).giver).filter(Boolean), pref = ((D.DEPTH_CFG || {})[sk] || {}).givers || own, met = DQ.folkMet ? DQ.folkMet() : [], all = D.FOLK || [];
   return pref.map(id => met.find(f => f.id === id)).find(Boolean) || pref.map(id => all.find(f => f.id === id)).find(Boolean) || null; };
 const shortName = f => DQ.folkShort(f.n);
 const sayOf = id => { const g = GUIDE[id]; try { return g ? g.say() : ''; } catch (e) { return ''; } };

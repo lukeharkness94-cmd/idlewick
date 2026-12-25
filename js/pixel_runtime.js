@@ -124,6 +124,7 @@ const heroOpts = (look, extra = {}) => {
 };
 /* the dress a picture is keyed by (the side views list their fields) */
 const dress = o => (o.hat || o.garb || o.cloak ? { hat: o.hat, garb: o.garb, cloak: o.cloak } : {});
+Q.heroOpts = heroOpts; /* js/hand_gauntlet_1.js draws the hero climbing and swinging */
 const heroUrl = (look, extra) => A.heroUrl(heroOpts(look, extra));
 Q.heroFigureUrl = look => heroUrl(look);
 /* at work the hero turns side-on to the job, armless: js/work_rig.js draws the arms and the tool (skill realism, 27 Nov

@@ -20,26 +20,32 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Where the game is (25 Dec 2026)
 
-- `main` is at 61d4af2 (25 Dec, programme steps 10a and 10b). Everything after it is on `claude/confident-darwin-sbnqyu` and
+- `main` is at f8607fd (25 Dec, programme steps 10a to 10c). Everything after it is on `claude/confident-darwin-sbnqyu` and
   goes to GitHub only when the owner says so.
 - Every system in AGENTS.md §5 is built: 22 skills, eight towns with bosses, restoration and grand openings, quests in
   three tiers, the Notice board (three people's orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
   museum, world events, the ranch, the cottage, the barber, tailor and town houses with upgrades, town improvements, and
   the Steam desktop host (App ID not set; see `desktop/STEAM.md`; launch is shelved).
-- Built so far: programme steps 0 to 9, and of step 10 the shared cuts, the gathering batch and the making batch (docs/programme-2026-12-22.md; the making batch is only on the branch), the clean-up of anything that reads as AI-made
+- Built so far: programme steps 0 to 9, and of step 10 the shared cuts and the gathering, making and training batches (docs/programme-2026-12-22.md; the training batch is only on the branch), the clean-up of anything that reads as AI-made
   (writing, names, screens), and every picture in the game redrawn by hand in code (docs/hand-art.md).
 
 ## Open work, in order
 
 1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 9 are built, and step 10 goes in batches the owner approves one by
-   one: the shared cuts, the gathering batch and the making batch are built. Next are training (the full gauntlet, guard stances, Second
-   Wind choices), sailing and beasts, and weapons from six systems to three last. Then the whole suite, and steps 11 to 13 in the
-   approved order. Sailing has nothing new between 65 and 78 and Athleticism only a new station every 15 levels or so; the routes and
-   the gauntlet are meant to fill them, and `BARE` in tests/treatises.cjs names both until they do.
+   one: the shared cuts and the gathering, making and training batches are built. Next are sailing and beasts, and weapons from six systems
+   to three last. Then the whole suite, and steps 11 to 13 in the
+   approved order. Sailing has nothing new between 65 and 78; the ships' routes are meant to fill it, and `BARE` in
+   tests/treatises.cjs names it until they do.
 2. **Keep the suite green** (see Known test problems).
 
 ## Known test problems (last seen 25 Dec 2026)
 
+- Tests for programme step 10d, 25 Dec (the files combat, the board, Athleticism, time away and the shared pages touch, in two runs,
+  `--jobs 3`, plus `boss-auto`; the whole suite waits for the end of step 10). 75 files, all passing by the end. Brought up to the current rule: `athletics`
+  (the full gauntlet is a station but not one of the three courses; Recovery's line and its hour away) and `treatises` (Athleticism
+  is off the list of gaps). Flaky under load, pass alone: `skill-realism`, `ability-triggers`, `ui-current`. Layout audits on Athleticism (courses, a
+  race, the goat, the goat at home) at 1920, 1440, 1280 and 1216 wide are clean but for the skill rail's rows (older, for step 12) and the
+  running-task card, which has always had less than 6px round its buttons.
 - Tests for programme step 10c, 25 Dec (148 files the making skills, Magic, the shelf at home and the towns touch, in two runs, `--jobs 3`;
   the whole suite waits for the end of step 10). Fixed for real: `depth` (Twin casting out of level order) and `quest-talk` (Brannoc's
   second guild quest never asked for anything, from 10b). Brought up to the current rule: `unique-levels` (the three designs of one piece
@@ -139,6 +145,12 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 25 Dec (programme step 10d: the training batch). **How you stand and how the second wind comes** (js/stances.js: `DQ.guardOut`,
+  `DQ.guardIn` and `DQ.windNow`, asked by js/engine.js), **the gauntlet** (js/gauntlet.js: races, the full run and the goat; art in
+  js/hand_gauntlet_1.js) and **Recovery's extra hour** (`DQ.awayStamina` in js/athletics.js). AGENTS.md section 5 has the rules, and
+  docs/combat-balance.md the boss runs: no choice beats the plain hero by more than two runs of the same code differ. A race moves in
+  `DQ.onLap(id, time)`, called by the course's own `done`, so live play and time away go through the same code. The full run is in
+  `D.ATH_STATIONS` and not in `D.ATH`: anything that means the three courses reads `D.ATH`. Hours to 99 for Athleticism are unchanged (64).
 - 25 Dec (programme step 10c: the making batch). **Made to order** (js/commissions.js), **four ways to cast** (js/spell_shapes.js; the fight
   itself is in js/engine.js, `spellHit` and `f.burn`), **Alchemy's second choice** (js/alchemy_next.js), **the flask** (js/flask.js) and
   **potions as Herbalism recipes** (js/research.js; `Q.brew` and its page are gone, an older save's counts move to the recipe). AGENTS.md

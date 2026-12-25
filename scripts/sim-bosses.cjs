@@ -21,7 +21,8 @@ D.rescaleFoes();
 /* HAND=1 runs each boss three ways (mode: plain, auto, hand); see the end of this file */
 let mode = null, leanFood = null;
 { const ns = q.newState; q.newState = (...a) => { const s = ns(...a); delete s.inv.bread; /* a new hero starts with five loaves: the food column is the only food (25 Dec 2026) */ s.settings.boardAuto = mode ? mode === 'auto' : !!process.env.AUTO;
-  if (ATH) { s.xp.athletics = D.XPF[ATH]; s.ath = { xp: { speed: D.XPF[ATH], dodge: D.XPF[ATH], recovery: D.XPF[ATH] }, best: {} }; } return s; }; }
+  if (ATH) { s.xp.athletics = D.XPF[ATH]; s.ath = { xp: { speed: D.XPF[ATH], dodge: D.XPF[ATH], recovery: D.XPF[ATH] }, best: {} }; } /* GUARD=ground or dig, WIND=swing or twice: how the hero stands and comes back, where the level allows it (js/stances.js) */
+  if (process.env.GUARD) s.settings.guard = process.env.GUARD; if (process.env.WIND) s.settings.wind = process.env.WIND; if (process.env.PACE) s.settings.fightPace = process.env.PACE; return s; }; }
 if (process.env.MELEE_K) D.STYLE_TUNE.meleeLevel = +process.env.MELEE_K;
 /* REPS=12: forecasts per row (24 fights each; 4 = 96 fights, the default) for a steadier figure while tuning */
 const REPS = +process.env.REPS || 4;
@@ -59,6 +60,7 @@ const run = (boss, extra, useCounter) => {
   const food = D.FISH_IDS.filter(id => cookLvl(id) <= L).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal)[0] || 'shrimp';
   S.inv[food] = leanFood != null ? leanFood : process.env.FOOD != null ? +process.env.FOOD : 15; const how = useCounter ? counter(boss) : 'melee'; if (process.env.NOABIL) S.abilities = []; S.abilities = (S.abilities || []).filter(a => D.AB[a] && q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots()); if (!process.env.NOABIL) { q.fxDirty(); q.fillAbilities(); } S.hp = q.maxHp(); q.fxDirty();
   if (mode === 'hand') handBoard(boss);
+  if (process.env.ABIL) S.abilities = process.env.ABIL.split(',').filter(x => D.AB[x] && q.abilUnlocked(D.AB[x])).slice(0, q.abilSlots()); /* ABIL=power,brace,execute: exactly these abilities */
   const fs4 = Array.from({ length: REPS }, () => q.forecast(boss.id)), f = fs4[0] && { trials: 24 * REPS, wins: fs4.reduce((n, x) => n + x.wins, 0), ms: fs4.reduce((n, x) => n + x.ms, 0), eaten: fs4.reduce((n, x) => n + x.eaten, 0) };
   if (f) { f.winRate = f.wins / f.trials; f.avgMs = f.wins ? f.ms / f.wins : null; f.foodPerKill = f.wins ? f.eaten / f.wins : null; }
   if (process.env.DEBUG === boss.id && !extra) console.log('run():', JSON.stringify(q.S.equip), q.S.abilities, Object.keys(q.S.inv).filter(k=>q.S.inv[k]), q.maxHp(), q.lvl('attack'), q.lvl('defence'));

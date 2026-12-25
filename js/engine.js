@@ -623,9 +623,11 @@ const payWin = f => { if (f.dxp > 0) { f.heroXp = (f.heroXp || 0) + DQ.addXp('de
 /* Second wind (owner, 4 Dec 2026): from Health 20 it is automatic. Once a fight, when health is at the retreat floor
    and food has not lifted it, the hero rallies to half health instead of leaving; it works away and in forecasts. */
 D.SECOND_WIND = { lvl: 20, to: .5 };
-const secondWind = f => { if (!f || f.sw || DQ.lvl('hitpoints') < D.SECOND_WIND.lvl || S().hp <= 0 || S().hp > DQ.maxHp() * retreatFloor()) return false;
-  f.sw = 1; const to = Math.round(DQ.maxHp() * D.SECOND_WIND.to), h = to - S().hp; if (h <= 0) return false; S().hp = to; if (!DQ.forecasting) S().stats.rallies = (S().stats.rallies || 0) + 1;
-  if (!DQ.sim.on && !DQ.forecasting) { DQ.splat('you', 'Second wind +' + h, 'heal', 950); DQ.log(`Second wind: you rally to half health.`, 'good'); } return true; };
+/* how it comes is a choice on the board from Health 50 (js/stances.js, DQ.windNow): how often in a fight, back to how
+   much, and any harder blows after it; always a little over the retreat floor, so it is never wasted */
+const secondWind = f => { const W = DQ.windNow() || D.SECOND_WIND; if (!f || (f.sw || 0) >= (W.times || 1) || DQ.lvl('hitpoints') < D.SECOND_WIND.lvl || S().hp <= 0 || S().hp > DQ.maxHp() * retreatFloor()) return false;
+  f.sw = (f.sw || 0) + 1; const to = Math.round(DQ.maxHp() * Math.max(W.to, retreatFloor() + .08)), h = to - S().hp; if (h <= 0) return false; S().hp = to; if (W.blows) f.swing = W.blows; if (!DQ.forecasting) S().stats.rallies = (S().stats.rallies || 0) + 1;
+  if (!DQ.sim.on && !DQ.forecasting) { DQ.splat('you', 'Second wind +' + h, 'heal', 950); DQ.log(W.log && retreatFloor() < .3 ? W.log : `Second wind: you’re back to ${W.log ? 'nearly ' : ''}half your health.`, 'good'); } return true; };
 
 /* every cooked dish that heals is fight food (owner, 29 Nov 2026, systems pass): fish and bread, and the pies, stews and
    Hunting's roasts too; raw crops are not. The list is built once, after every data file has loaded. */
@@ -721,7 +723,8 @@ function combatRound() {
     /* bosses are counter checks, not locks: a weakness helps a lot and a resistance hurts, but less than on ordinary
        monsters, so preparation matters without guaranteeing the fight (scripts/sim-bosses.cjs COUNTER=1) */
     let mult = weak ? DQ.typeMult(m, 'weak') : resist ? DQ.typeMult(m, 'resist') : 1; tag = weak ? 'weak' : resist ? 'resist' : '';
-    let acc = ps.acc * W.acc * (weak ? DQ.typeRules(m).acc : 1), max = ps.max * W.dmg * mult * (1 + DQ.beastBonus(m.id)) * (m.boss || m.mini ? DQ.buffMult('boss') : 1), sure = false;
+    let acc = ps.acc * W.acc * (weak ? DQ.typeRules(m).acc : 1), max = ps.max * W.dmg * mult * (1 + DQ.beastBonus(m.id)) * (m.boss || m.mini ? DQ.buffMult('boss') : 1) * DQ.guardOut(m), sure = false;
+    if (f.swing > 0) { f.swing--; max *= (DQ.windNow() || {}).hit || 1; } /* the blows after a second wind that comes back swinging */
     /* ability triggers and the Opening Move (js/ability_triggers.js): OA asks whether an ability acts, slotted or opening */
     const OA = id => A(id) || (DQ.opensWith ? DQ.opensWith(id) : false);
     if (OA('aimed') && (DQ.burstReady ? DQ.burstReady('aimed', 3) : f.pa % 3 === 0)) { sure = true; max *= 1.5; }
@@ -877,7 +880,7 @@ function monsterAttack(f, m, ps, sty) {
     if (rx('guard') && (f.guarded || 0) < RX.n) { f.guarded = (f.guarded || 0) + 1; taken *= 1 - RX.red; fxHit(RX.key); }
     if (rx('rally') && S().hp < DQ.maxHp() * RX.below) { taken *= 1 - RX.red; fxHit(RX.key); }
     if (rx('dot') && RX.weaken && f.dot) taken *= 1 - RX.weaken * f.dot;
-    taken *= DQ.buffMult('guard');
+    taken *= DQ.buffMult('guard') * DQ.guardIn(m, special); /* how the hero stands (js/stances.js) */
     taken = Math.max(1, Math.round(taken * (1 - ps.red) * ({ careful: .85, steady: 1, push: 1.25 }[(DQ.act && DQ.act.pace) || 'steady'])));
   }
   if (taken && !special && U.steady) { const cap = Math.max(1, Math.round(DQ.maxHp() * U.steady.cap)); if (taken > cap) { taken = cap; fxHit('steady'); } }
@@ -1109,8 +1112,8 @@ DQ.shopBuyLock = id => {
 
 /* ---------- Offline and catch-up simulation ---------- */
 const HOUR = 3600000;
-/* the full-speed band grows with Athleticism's stamina (polish sweep decision 27: up to an hour more at 99) */
-const awayFull = () => 2 * HOUR + Math.max(0, Math.min(HOUR, +(DQ.awayStamina ? DQ.awayStamina() : 0) || 0));
+/* the full-speed band grows with Athleticism's stamina (up to an hour more at 99) and Recovery (another; owner, 25 Dec 2026: "Longer time away") */
+const awayFull = () => 2 * HOUR + Math.max(0, Math.min(2 * HOUR, +(DQ.awayStamina ? DQ.awayStamina() : 0) || 0));
 const awayBands = gap => {
   let remaining = Math.min(Math.max(0, gap), OFFLINE_CAP);
   return [[awayFull(), 1], [6 * HOUR, .5], [16 * HOUR, .25]].map(([duration, rate]) => {

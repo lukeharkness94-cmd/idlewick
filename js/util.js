@@ -52,6 +52,8 @@ DQ.folkStays = () => null;          // house_use.js: the town somebody is lodgin
 DQ.lateGoals = () => [];            // late_goals.js: what Home offers once every boss is beaten
 DQ.lateStep = () => null;
 DQ.lateSwap = () => false;
+DQ.guardOut = () => 1; DQ.guardIn = () => 1; DQ.windNow = () => null; /* how the hero stands and gets a second wind (js/stances.js) */
+DQ.onLap = () => {}; /* a finished lap of a gauntlet station and its time (js/gauntlet.js) */
 DQ.awayStamina = () => 0; /* Athleticism's extra full-speed time away, in ms (js/athletics.js) */     // bell_raids.js: the Bell Raids tab, after the Hollow King
 DQ.nextEncounter = () => null;      // hunting.js: the creature that walks in next
 DQ.beastVictory = () => {};         // beastmastery.js: the companion's share of a win

@@ -29,6 +29,8 @@ Q.unlockDestination = (sk, level, name) => {
  if (voyage) return guide('sail', voyage.id);
  const course = sk === 'athletics' && Object.values(D.ATH).flatMap(c => c.rows.map(r => ({...r, label:c.name + ': ' + r.name}))).find(r => r.lvl === level && r.label === name);
  if (course) return guide('course', course.id);
+ const race = sk === 'athletics' && ({ 37: 'dob', 52: 'corwen', 70: 'aldous', 85: 'slate', 92: 'slate' })[level];
+ if (race && /^(Race|Run) /.test(name) && U.DO.gauntgo) return route('race', race, page, () => U.DO.gauntgo(race));
  const spell = sk === 'magic' && D.SPELLS.find(s => s.lvl === level && name === s.name + ' spell');
  if (spell) return route('spell', spell.id, page, () => { U.selectStyleBook('magic'); open(page); reveal(`#view .spell[data-a="${spell.id}"]`); preview(spell.name, `${Q.movePic('magic',spell.id,spell.name)}<p>${Q.esc(D.DTYPES[D.SPELL_EL[spell.id]].name)}, hits up to ${Q.spellMax ? Q.spellMax(spell) : spell.max}</p><p>${spell.runes} Arcane rune${spell.runes === 1 ? '' : 's'} a cast, Magic ${spell.lvl}</p>`); });
  const art = D.ARTS?.[sk]?.find(a => a.lvl === level && name === a.name + ' (New combat art)');

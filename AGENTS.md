@@ -934,19 +934,27 @@ dated line to the history file.
   during the fight, the boss card and the Before checklist count the meals packed, and the advice asks for 15, then for
   better food. On bosses and tower floors a weak spot is +20% (+40% with Elemental Focus), a resisted hit does 85%, and Pin
   Down and Keep Distance work half as well (`D.TYPE_RULES.boss`, `DQ.typeRules`); ordinary creatures keep +50% and 50%.
-- **Defence and Health are attributes** (owner, 4 Dec 2026): neither has a rail row, a page or a stance. Every fight
+- **Defence and Health are attributes** (owner, 4 Dec 2026): neither has a rail row or a page. Every fight
   trains them (`D.ATTR_XP`, 4/3 a point of damage each, as the weapon's skill): Health is paid when the creature
   falls, Defence half on each blow turned aside and the rest for coming through the fight; a retreat or defeat pays
   neither. They show on the Combat page beside Attack. **Second wind** is automatic from Health 20 (`D.SECOND_WIND`):
-  once a fight, at the retreat floor (Careful 40%, Steady 25%, Push 15%) with food unable to lift it, the hero rallies
-  to half health instead of retreating; it works away and in forecasts and takes no ability slot. They have no depth of
+  once a fight, at the retreat floor (Careful 40%, Steady 25%, Push 15%) with food unable to lift it, the hero gets back
+  to half health instead of retreating; it works away and in forecasts and takes no ability slot. **What they give as they
+  grow is a choice on the board** (owner, 25 Dec 2026, programme step 10d; `js/stances.js`, `D.GUARDS`, `D.WINDS`,
+  `tests/training-skills.cjs`), each a trade and never extra power: how you stand, from Defence 40 (Give ground: blows hurt a
+  quarter less, yours hit 14% softer; about half that each way on bosses, mini-bosses and towers) and 70 (Dig in: a special
+  hurts a quarter less, ordinary blows a tenth more), and how the second wind comes, from Health 50 (Come back swinging: back
+  to a third, then five blows half as hard again) and 80 (Get up twice: twice a fight, back to a third). Auto picks the guard
+  (Square on, or Dig in where a special still hurts after the slotted abilities) and leaves the second wind to the player;
+  choosing a guard by hand turns Auto off. Saved in `settings.guard` and `settings.wind` and with a preparation. A new one
+  needs the gate runs (`GUARD=<id>`, `WIND=<id>`, `ABIL=<ids>` with `node scripts/sim-bosses.cjs`). They have no depth of
   their own (13 Dec 2026): no steps in `D.DEPTH`, no bounties and no kill tallies; kill jobs for any weapon are the
   Wanted board's, and an old save's Defence or Health bounty is dropped on load.
 - **The board** (owner, 4 Dec 2026; `js/combat_board.js`, `tests/combat-board.cjs`): how the hero fights is one set of
   choices: the weapon, one spell (a slot in the Abilities panel with any weapon; its picker shows known spells with
   their hit and rune cost, unknown ones as ??? and a level, and No spell), the ability slots and the pace. The board
   button beside Equipped ("Auto, Steady") opens the sheet: Auto, Pace (Careful, Steady, Push with their retreat
-  floors) and how abilities are used (Balanced, Finish strong, Guarded). **Auto** is on for a new hero: as a fight
+  floors), how you stand and how the second wind comes (above) and how abilities are used (Balanced, Finish strong, Guarded). **Auto** is on for a new hero: as a fight
   starts it slots both answers to a boss's special and then the hardest hitters the weapon can use, and the known,
   affordable spell that does most against what the hero knows of the creature (`DQ.autoBoard`); a choice made by hand
   turns it off, the sheet turns it back on. Auto alone must clear every boss at its gate at least as well as the plain
@@ -969,14 +977,24 @@ dated line to the history file.
   tile says when it acts ("Every 4th attack", "Foe below half"). Saved preparations keep the triggers and Opening Move.
 - **Athleticism** (owner, 4 Dec 2026: "athleticism should be its own skill with the gauntlet ... builds speed, dodge,
   recovery"; `js/athletics_data.js`, `js/athletics.js`, `tests/athletics.cjs`): a rail skill of its own, opened at
-  Combat 5, never part of Combat level. The gauntlet is three courses, each training one stat, none of them a repeat of
+  Combat 5, never part of Combat level. It has three courses, each training one stat, none of them a repeat of
   accuracy or Defence (owner, 13 Dec 2026: "Fix all three"): the Bags build Speed (attack speed +0.1% a level, 9.8% less
   time between attacks at 99, `DQ.athMult('speed')` in `DQ.combatInterval`), the Pendulum builds Dodge (chance to shrug
   off a boss's, mini-boss's or tower boss's special +0.3% a level, 29.4% at 99, `DQ.athShrug`: the special lands as an
   ordinary blow, which can miss and leaves no freeze or hex; no roll at Dodge 1) and the Haul builds Recovery (recovering from a defeat, five minutes, 0.8% shorter a level; while recovering the hero
   can't fight, drill or scout but every other task runs at half speed and queued skills carry on: `DQ.restBars`,
   `DQ.REST_SLOW`, owner 4 Dec 2026;
-  `DQ.defeatRest`). **Stamina** (owner, 21 Dec 2026, polish sweep decision 27: "Longer full-speed time away"): the first stretch of time away that runs at full speed grows from 2 hours at Athleticism 1 to 3 at 99 (`DQ.awayStamina`, default 0 in util.js), shown under the courses; nothing else of the skill reaches outside fights. Each course has six stations at Athleticism 1, 15, 30, 45, 60 and 80 (`D.ATH`, kind `course`),
+  `DQ.defeatRest`). **Stamina** (owner, 21 Dec 2026, polish sweep decision 27: "Longer full-speed time away"): the first stretch of time away that runs at full speed grows from 2 hours at Athleticism 1 to 3 at 99, and by up to
+  another hour with Recovery (owner, 25 Dec 2026: "Longer time away"; `DQ.awayStamina`, default 0 in util.js, 4 hours at most), shown
+  under the courses; nothing else of the skill reaches outside fights. **The gauntlet** (owner, 25 Dec 2026: "Race people";
+  `js/gauntlet.js`, `D.RACES`, `js/hand_gauntlet_1.js`, `tests/training-skills.cjs`, `tests/training-skills-ui.cjs`) is the skill's
+  second tab, painted across the page: at 22, 37, 52 and 70 Sibbie, Dob, Corwen and Aldous turn up at one station each and race the
+  hero over a hundred ordinary laps there, for the ordinary XP, away too; lose and it starts again for nothing, win and it pays a
+  quarter of that level once and the piece they brought goes up for good (wall, bars, beam, steps). Their times are rolled like the
+  hero's, from a stat that gives somebody evenly trained about one race in three. With all four up the full gauntlet opens at 85
+  (`D.ATH_FULL`, kept out of `D.ATH`, so the courses stay three): it pays by the minute what the best station does and half of that to
+  each of the three stats, with the hero seen going over every piece. From 92 a goat races them round it for forty laps; beaten, it
+  gives a title and lives on the top step. Saved in `S.ath.races` and `S.ath.won`; nothing in a forecast. Each course has six stations at Athleticism 1, 15, 30, 45, 60 and 80 (`D.ATH`, kind `course`),
   each with its own name, line and drawing; a lap pays Athleticism XP and the same into its stat (`S.ath.xp`, levelled
   on `D.XPF`), and from Athleticism 5 a tenth more into the lowest stat. Each lap rolls a time around the station's par
   (quicker with the stat) and the best per station is kept (`S.ath.best`) and shown on its card. The stats reach the
@@ -1276,7 +1294,7 @@ dated line to the history file.
   selling, each item is worn, eaten, planted, opened or hatched, or is an input to a recipe, building, furniture,
   restoration, quest, lure, capture tool or bait, boat or trap. New depth (rare finds, new materials) must feed something
   elsewhere; an item nothing gives any more is removed, with its recipes and art. `tests/item-uses.cjs` lists the tables that count.
-- **Offline** (December review): first 2 hours at full speed (up to 3 with Athleticism's stamina, below), next 6 at half speed, next 16 at quarter speed (9 hours
+- **Offline** (December review): first 2 hours at full speed (up to 3 with Athleticism's stamina and 4 with Recovery's, above), next 6 at half speed, next 16 at quarter speed (9 hours
   credited maximum per absence). Prepared activities continue while their normal
   requirements and supplies allow. Regional level ceilings no longer stop legal activities. Queue stop rules and
   combat retreats still apply. **Restocking** (owner, 22 Dec 2026: "A tenth of your coins", "Fetch more, then go back";
@@ -1814,4 +1832,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`. `ls tests` is the full list.

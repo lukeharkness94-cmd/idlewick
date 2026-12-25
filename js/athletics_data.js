@@ -38,8 +38,8 @@ D.ATH = {
       ['twin', 'Twin logs', 59, 'Two logs, out of step. Watch the second one.'],
       ['ram', 'Iron-shod ram', 65, 'An oak beam with an iron cap. It used to knock castle doors in.'],
       ['runed', 'Runed ram', 72, 'The rune on the nose makes it change direction halfway.']] },
-  recovery: { id: 'recovery', name: 'The Haul', stat: 'Recovery', spec: 'lift', verb: 'Hauling', gives: 'Recovery after a defeat', col: '#8fb04a',
-    text: 'A weight on a rope, up the gantry hand over hand. Builds Recovery: a shorter rest after a defeat.',
+  recovery: { id: 'recovery', name: 'The Haul', stat: 'Recovery', spec: 'lift', verb: 'Hauling', gives: 'Longer time away', col: '#8fb04a',
+    text: 'A weight on a rope, up the gantry hand over hand. Builds Recovery: you work at full speed for longer while you’re away, and you’re quicker over a defeat.',
     rows: [
       ['sack', 'Grain sack', 48, 'A sack of barley on a rope and pulley. The miller wants it back by Friday.'],
       ['stone', 'River stone', 53, 'A boulder in a rope net. Don’t let go until it’s down.'],
@@ -49,12 +49,16 @@ D.ATH = {
       ['runed', 'Runed block', 79, 'A block of rune stone that gets heavier the higher it goes.']] }
 };
 D.ATH_ORDER = ['speed', 'dodge', 'recovery'];
+/* the full gauntlet (Athleticism 85, once its four pieces are up; js/gauntlet.js): it pays by the minute what the best
+   station does, and half a lap's XP goes to each of the three stats */
+D.ATH_FULL = { id: 'gauntlet:85', course: 'gauntlet', full: true, v: 'full', name: 'Full gauntlet', par: 150, lvl: 85, xp: 1100, t: 14800, tier: 6, share: .5, text: 'Up the wall, along the bars, over the beam and up the steps, without stopping.' };
 D.ATH_STATIONS = {};
 for (const c of D.ATH_ORDER) { const C = D.ATH[c];
   C.rows = C.rows.map(([v, name, par, text], i) => { const [lvl, xp, t] = D.ATH_TIERS[i], row = { id: c + ':' + lvl, course: c, v, name, par, text, lvl, xp, t, tier: i }; D.ATH_STATIONS[row.id] = row; return row; }); }
+D.ATH_STATIONS[D.ATH_FULL.id] = D.ATH_FULL;
 /* what each stat level above 1 gives (js/athletics.js applies them, one place each in js/engine.js): Speed takes 0.1% off
    the time between your attacks (9.8% at 99), Dodge is a 0.3% chance to shrug off a boss's, mini-boss's or tower boss's
-   special as an ordinary blow (29.4% at 99), Recovery takes 0.8% off the rest after a defeat */
+   special as an ordinary blow (29.4% at 99), Recovery takes 0.8% off the rest after a defeat and adds up to an hour of full-speed time away (DQ.awayStamina) */
 D.ATH_FX = { speed: .001, dodge: .003, recovery: .008 };
 /* cross-training (Athleticism 5): a tenth of a lap's XP also goes to your lowest stat */
 D.ATH_CROSS = { lvl: 5, share: .1 };
@@ -63,4 +67,5 @@ D.ATH_CROSS = { lvl: 5, share: .1 };
 const unl = (l, name) => { if (l <= 1) return; const u = D.UNL.athletics = D.UNL.athletics || {}; (u[l] = u[l] || []).push(name); };
 unl(D.ATH_CROSS.lvl, 'Cross-training (A tenth of each lap’s XP also goes to your lowest stat)');
 for (const c of D.ATH_ORDER) for (const r of D.ATH[c].rows) unl(r.lvl, `${D.ATH[c].name}: ${r.name}`);
+unl(37, 'Race Dob on the millstone'); unl(52, 'Race Corwen under the twin logs'); unl(70, 'Race Aldous on the cracked bell'); unl(85, 'Run the full gauntlet'); unl(92, 'Race the goat');
 })();
