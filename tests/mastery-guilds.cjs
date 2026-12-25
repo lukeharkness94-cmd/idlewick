@@ -129,7 +129,7 @@ test('titles are earned once; forecasts claim nothing; a failed save rolls a cla
   q.forecasting = true; assert.equal(q.claimQuest(g.init), false); q.forecasting = false;
   assert.ok(q.save()); deny(true); assert.equal(q.claimQuest(g.init), false); assert.equal(q.S.q[g.init].s, 'ready'); deny(false);
   q.claimQuest(g.init); assert.equal(q.guildState('fishing'), 'member');
-  q.startQuest(g.specialist); q.qev('prize', 'fish:ghostfin', 20); q.qev('potfish', '*', 36); q.claimQuest(g.specialist);
+  q.startQuest(g.specialist); q.qev('prize', 'fish:ghostfin', 20); q.qev('potfish', '*', 150); q.claimQuest(g.specialist);
   assert.equal(q.guildState('fishing'), 'specialist'); assert.equal(q.setTitle('guild:fishing'), true); assert.equal(q.heroTitle(), g.title);
 });
 

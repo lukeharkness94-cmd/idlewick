@@ -1742,8 +1742,8 @@ dated line to the history file.
   **The herd** (`js/herd.js`, Hunting 50, `S.herd`): it goes between the three furthest towns you can set field traps in, on after about sixty
   catches and never by the clock; that town's traps bring back twice as much; sweet lures send it to the next town, strong-smelling
   ones to the other; Follow it with traps goes along. (With more towns, following it paid less than staying put.) **Two young**
-  (`js/farm_young.js`, Farming 60): one keeps its mother's trait and stays unless you swap it, until the next pair; each trait has a coat
-  of its own (`Q.coatId`), the same in the yard, the panel and the pasture. A new place joins the wrapper in js/standing.js, with a
+  (`js/farm_young.js`, Farming 60): one keeps its mother's trait and stays unless you swap it, until the next pair; each trait is a breed
+  of its own in shape and coat (`Q.coatId`, `js/hand_yard_1.js`), the same in the yard, the panel and the pasture. A new place joins the wrapper in js/standing.js, with a
   painting, a rule file that needs no browser and rows in both tests.
 - **Skill depth** (owner, 29 Nov; `js/depth.js`, docs/skill-depth.md): each skill has its own depth: what it opens as it
   grows (`D.DEPTH`, internal data; each step is a real layer or something the game already unlocks then, `have`, checked against
