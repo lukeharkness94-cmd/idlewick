@@ -1,10 +1,11 @@
 /* Idlewick: the farmyard (owner, 11 Dec 2026: "buy a pen, multiple animals moving around inside; each further pen sits
    separately; pen 1 holds 2, pen 2 holds 4, pen 3 holds 6; each costs more and rarer materials"; any animal in any pen).
    Three pens: the coop comes with the farm, the paddock and the barnyard are built (js/build_costs.js D.BUILD.pen).
-   Each pen is its own fenced yard drawn in code (96 x 64 kin of the ranch's pens, js/ranch_art.js), shown at a
+   Each pen is its own fenced yard drawn in code (js/hand_places_2.js), shown at a
    whole-number scale; a yard pixel is a hero pixel, so every animal stands at its real size (DQ.realFit, js/real_scale.js)
    and wanders the yard on the one clock (DQ.frame): hens peck about, the bigger beasts amble, a hive stays put. Click an
-   animal to see it on the right (its produce, Pet, Collect, Sell); each yard collects at once. The wander is
+   animal to see it on the right (its produce, Pet, Collect, Sell); one button over the yard collects the lot, beasts' finds
+   included, and the same row of tabs leads to the beasts' homes (js/beast_homes.js). The wander is
    presentation only: nothing here is saved but each animal's pen (`a.pen`), and nothing moves under calm or reduced
    motion. tests/farm-pens.cjs. */
 (() => {
@@ -34,12 +35,12 @@ UI.farmYards = () => { const F = S().farm, L = Q.penLayout(), n = L.length, sel 
     const ready = readyLine(idx);
     return `<div class="yard" ${k === UI.farmPen ? '' : 'hidden'} data-pen="${k}" style="--yw:${P.w}"><div class="yard-scene"><img class="yard-back" src="${yardUrl(k, 'b')}" alt="" draggable="false">${an}<img class="yard-front" src="${yardUrl(k, 'f')}" alt="" draggable="false"></div>
       <div class="yard-foot"><span class="yard-name"><b>${P.name}</b><small>${idx.length} of ${cap(k)}</small></span><small class="yard-ready">${ready || (room > 0 ? (mossOpen ? 'Room for ' + room + ' more' : 'Room to spare') : 'Nothing ready yet')}</small>
-      <span class="yard-acts">${room > 0 && mossOpen ? `<button class="btn sm" data-do="yardbuy" data-a="${k}">Buy an animal</button>` : ''}<button class="btn sm primary" data-do="collectpen" data-a="${k}" ${ready ? '' : 'disabled'}>Collect</button></span></div></div>`; }).join('');
+      <span class="yard-acts">${room > 0 && mossOpen ? `<button class="btn sm" data-do="yardbuy" data-a="${k}">Buy an animal</button>` : ''}</span></div></div>`; }).join('');
   const nk = n < D.PEN_CAP.length ? n : -1, next = nk >= 0 ? D.PEN_KIND[nk] : null, cost = next && Q.buildCost('pen');
   const plan = next && cost ? `<div class="yard yard-next" data-pen="${nk}" style="--yw:${next.w}"><div class="yard-scene yard-plot"><img class="yard-back" src="${yardUrl(nk, 'b')}" alt="" draggable="false"><img class="yard-front" src="${yardUrl(nk, 'f')}" alt="" draggable="false"><span class="yard-sign"><b>${next.name}</b><small>Holds ${cap(nk)} animals</small></span></div>
       <div class="yard-foot"><span class="yard-name"><b>Build the ${next.name.toLowerCase()}</b></span>${UI.buildMats ? `<span class="build-needs">${UI.buildMats(cost, { compact: true })}</span>` : ''}<span class="yard-acts"><button class="btn sm primary" data-do="buypen">Build for ${UI.buildPrice ? UI.buildPrice(cost) : fmt(cost.coins) + ' coins'}</button></span></div></div>` : '';
-  const tabs = `<div class="pen-tabs" role="tablist" aria-label="Farm pens">${L.map((idx,k)=>`<button class="btn ${k===UI.farmPen?'on':''}" role="tab" aria-selected="${k===UI.farmPen}" data-do="farmpen" data-a="${k}"><b>${esc(D.PEN_KIND[k].name)}</b><small>${idx.length}/${cap(k)} animals <span data-b="penready:${k}"></span></small></button>`).join('')}</div>`;
-  return `${tabs}<div class="pens farm-pens" style="--k:${UI.yardK || 3}">${yards}</div>${plan?`<div class="pen-expansion"><button type="button" class="btn sm td-more" data-do="penexpand" aria-expanded="${!!UI.tab.penexpand}">Build the ${next.name.toLowerCase()}, holds ${cap(nk)} animals<span class="td-caret" aria-hidden="true">${UI.tab.penexpand ? '▴' : '▾'}</span></button><div class="pen-plan"${UI.tab.penexpand ? '' : ' hidden'}>${plan}</div></div>`:''}`; };
+  const tabs = `<div class="pen-tabs" role="tablist" aria-label="Farm pens">${L.map((idx,k)=>`<button class="btn ${k===UI.farmPen?'on':''}" role="tab" aria-selected="${k===UI.farmPen}" data-do="farmpen" data-a="${k}"><b>${esc(D.PEN_KIND[k].name)}</b><small>${idx.length} of ${cap(k)}</small></button>`).join('')}</div>`;
+  return `${UI.yardStrip ? '' : tabs}<div class="pens farm-pens" style="--k:${UI.yardK || 3}">${yards}</div>${plan?`<div class="pen-expansion"><button type="button" class="btn sm td-more" data-do="penexpand" aria-expanded="${!!UI.tab.penexpand}">Build the ${next.name.toLowerCase()}, holds ${cap(nk)} animals<span class="td-caret" aria-hidden="true">${UI.tab.penexpand ? '▴' : '▾'}</span></button><div class="pen-plan"${UI.tab.penexpand ? '' : ' hidden'}>${plan}</div></div>`:''}`; };
 /* the next pen's plan folds behind a plain toggle (no <details>), open or shut kept in memory; it spends nothing */
 UI.DO.penexpand = (a, b, el) => { UI.tab.penexpand = !UI.tab.penexpand; const open = UI.tab.penexpand, box = el && el.closest('.pen-expansion'); if (!box) return;
   const plan = box.querySelector('.pen-plan'); if (plan) plan.hidden = !open; el.setAttribute('aria-expanded', String(open)); const c = el.querySelector('.td-caret'); if (c) c.textContent = open ? '▴' : '▾'; };
@@ -48,9 +49,8 @@ UI.farmSelHtml = () => { const i = selected(); if (i == null) return ''; const a
   return `<div class="farm-sel" data-i="${i}" data-b="pen:${i}"><span class="fs-art">${Q.animalSprite(Q.coatId ? { ...AN, id: Q.coatId(a) } : AN, 64)}</span><div class="fs-t"><b>${esc(a.name)}</b><small>${AN.name}, ${(D.PEN_KIND[Q.penLayout().findIndex(l => l.includes(i))] || {}).name || ''}, ${pr.name} every ${left(Q.animalPeriod(a))}</small><span class="bar pbar"><i></i></span><small>Ready <span class="pst mono"></span><span class="tag hungrytag">Hungry</span><span class="tag happytag">Happy</span></small></div>
     <div class="fs-acts"><button class="btn sm primary" data-do="petanimal" data-a="${i}" data-tip="text:Pet ${esc(a.name)}: Speed +25% for 3 minutes">Pet</button><button class="btn sm" data-do="collect" data-a="${i}">Collect <span class="mono" data-b="pencount:${i}">${a.stored}</span></button><button class="btn sm" data-do="sellanimal" data-a="${i}" data-tip="text:Sell to make room, ${fmt(Q.animalSellPrice(i))} coins">Sell</button></div></div>`; };
 Object.assign(UI.DO, {
-  farmpen: a => { const k=+a,L=Q.penLayout(); if(!L[k])return; UI.farmPen=k;UI.farmSel=L[k][0]??null;UI.farmMarket=false;UI.render(false);document.querySelector('[data-do=farmpen][data-a="'+k+'"]')?.focus({preventScroll:true}); },
+  farmpen: a => { const k=+a,L=Q.penLayout(); if(!L[k])return; if(UI.view!=='farming'&&UI.openPen)return UI.openPen(k); /* from the beasts' page (js/beast_homes.js) */ UI.farmPen=k;UI.farmSel=L[k][0]??null;UI.farmMarket=false;UI.render(false);document.querySelector('[data-do=farmpen][data-a="'+k+'"]')?.focus({preventScroll:true}); },
   farmpick: a => { UI.farmSel = +a; UI.farmPen = Q.penLayout().findIndex(l=>l.includes(+a)); Q.sfx && Q.sfx('tab'); UI.render(false); },
-  collectpen: a => { const idx = Q.penLayout()[+a] || []; let n = 0; for (const i of idx) n += Q.collect(i); if (!n) Q.toast('Nothing to collect yet'); },
   yardbuy: a => { UI.penFor = +a; UI.DO.farmmarket && UI.DO.farmmarket('hen'); } });
 /* a sale takes its animal out of the list: keep the same animal selected, or none */
 if (Q.sellAnimal) { const s0 = Q.sellAnimal; Q.sellAnimal = i => { const r = s0(i); if (r && Number.isInteger(UI.farmSel)) UI.farmSel = UI.farmSel === i ? null : UI.farmSel > i ? UI.farmSel - 1 : UI.farmSel; return r; }; }
@@ -111,5 +111,4 @@ const step = dt => { const host = document.querySelector('#view .farm-pens'); if
 const wake = () => { if (ticking || !Q.frame) return; ticking = true; Q.frame.add(step); };
 if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); if (UI.view === 'farming') { try { fit(); } catch (e) { console.error('farm pens', e); } } return r; }; }
 addEventListener('resize', () => { if (UI.view === 'farming') requestAnimationFrame(() => { try { fit(); } catch (e) { /* the next render fits them */ } }); });
-UI.B.penready=(e,k)=>{const total=(Q.penLayout()[+k]||[]).reduce((n,i)=>n+(S().farm.animals[i]?.stored||0),0);UI.set(e,total?' - '+fmt(total)+' ready':'');};
 })();

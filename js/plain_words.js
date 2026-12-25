@@ -55,6 +55,7 @@ const RULES = [
   [/^New combat art$/, () => ({ vp: 'learn a new combat art' })],
   [/^Creature (?:study|field guide) \+([\d.]+)%$/, m => ({ vp: `fill creatures’ field-guide pages ${m[1]}% faster` })],
   [/^Animals produce \+([\d.]+)%$/, m => ({ st: `your animals produce ${m[1]}% more` })],
+  [/^[Cc]ompanion’s bonus \+([\d.]+)%$/, m => ({ st: `your companion’s bonus is ${m[1]}% stronger` })],
   [/^Study speed \+([\d.]+)%$/, m => ({ vp: `study ${m[1]}% faster` })],
   [/^Extra materials from level ([\d.]+) (\w+)$/, m => ({ vp: `get extra materials from level ${m[1]} ${m[2]}` })],
   [/^A legendary find$/, () => ({ vp: 'can turn up a legendary find' })],
@@ -105,9 +106,8 @@ DQ.unlockSay = (sk, entries) => {
   for (const raw of entries) {
     const e = String(raw); let m;
     if (recipes.has(e)) { add(`You can now ${MAKE[sk] || 'make'}`, e); continue; }
-    if ((m = e.match(/^Beast bonuses \+([\d.]+)%$/))) { out.push(`Your beasts' bonuses are ${m[1]}% stronger.`); continue; }
     if (/^Farm animals /.test(e)) { out.push(`Your f${e.slice(1)}.`); continue; }
-    if (/^(Put|Pick|Hire|Carve|Set|Train|Write|Fit|Race|Run) /.test(e)) { out.push(`You can now ${low(e)}.`); continue; }
+    if (/^(Put|Pick|Hire|Carve|Set|Train|Write|Fit|Race|Run|Build|Send|Take) /.test(e)) { out.push(`You can now ${low(e)}.`); continue; }
     if (/\([^()]+\)$/.test(e) || /^(Ability|Technique): /.test(e) || (/^[^:]+: /.test(e) && !/^Equip: /.test(e) && !/^The (Bags|Pendulum|Haul): /.test(e))) { out.push(DQ.perkSay(e, sk)); continue; }
     if ((m = e.match(/^Equip: (.+)$/))) add('You can now use', m[1]);
     else if ((m = e.match(/^(.+) spell$/))) add('You can now cast', m[1]);

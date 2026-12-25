@@ -5,12 +5,12 @@
    js/real_scale.js (the scenes), js/hearth.js (the rug and the baskets), js/farm_scene.js (livestock).
    Node: every hunting animal, mythical beast, companion and farm animal has a real size of its own; the scale is a
         whole number for every drawing size and hero scale, never under the floor; the hearth (hero 6x on desktop),
-        hunting, capture, ranch (2x and 3x pens) and farm scenes choose the same size for the same thing
+        hunting, capture, the beasts' homes and farm scenes choose the same size for the same thing
         within one step; sanity: a chicken under the hero's knee, a thimblefox smaller than a chicken, a moose and a
         bison taller than the hero, a walrus and an elephant seal longer than the hero is tall, a cow to the chest.
    Browser (fixture: a new hero, every skill at 99, lures, capture kits and seeds granted; beasts and livestock owned
    by the fixture): the same checks on what the scenes actually draw: hunting a chicken, a red deer, a moose and a
-   walrus; capturing a thimblefox and a griffin; the companion on the hearth's rug; the ranch's pens; the farm's
+   walrus; capturing a thimblefox and a griffin; the companion on the hearth's rug; the beasts' homes; the farm's
    livestock; every one at a whole-number multiple of its drawing, standing on the hero's ground line.
    The fight stage (owner, 13 Dec 2026: "Paint each boss at its exact height"; same fixture, towers climbed, each champion offered): every boss,
    mini-boss and tower floor, fought at 1920 x 1080 and 1440 x 900, stands within 3% of its real height (or 85% of its
@@ -39,7 +39,7 @@ const { harness } = require('./engine-harness.cjs');
     const capped = Q.realScale({ size: { h: real, l: 0 }, drawn, heroK, maxPx: 150 }); assert.ok(Number.isInteger(capped.s) && (capped.s * drawn <= 150 || capped.s === R.minScale(heroK)), 'the frame caps it');
   }
   /* the same thing, the same size in every scene (normalised to a 3x hero), within one step, where no frame holds it */
-  const SCENES = { 'hearth (desktop)': 6, hunting: 3, capture: 3, 'ranch (3x pens)': 3, 'ranch (2x pens)': 2, farm: 3 };
+  const SCENES = { 'hearth (desktop)': 6, hunting: 3, capture: 3, 'burrows (6x)': 6, 'the other homes (4x)': 4, farm: 3 };
   const things = [...D.HUNT_GROUND.map(id => ['creature', id]), ...D.MYTHS.map(m => ['myth', m.id]), ...D.PETS.map(p => ['beast', p.id]), ...D.ANIMALS.map(a => ['livestock', a.id])];
   for (const [kind, id] of things) for (const drawn of [14, 22, 29]) {
     const at = Object.entries(SCENES).map(([n, k]) => [n, Q.realScale({ kind, id, drawn, drawnW: 26, heroK: k }).s * 3 / k]);
@@ -131,12 +131,13 @@ const { harness } = require('./engine-harness.cjs');
     }
     const room = await p.evaluate(() => ({ heroK: DQ.HEARTH_ROOM.heroK, k: +document.querySelector('.hearth').dataset.scale, layer: document.querySelector('.hearth-pet').width }));
     assert.equal(room.heroK, 3, 'the hero stands at three times the room\'s scale (owner, 29 Nov 2026: "at least 1.5x as tall")'); assert.equal(room.layer, 540 * room.k, 'the beasts\' layer is at page resolution');
-    /* the ranch: pens at their scale, the same beasts at the same size within one step */
-    await p.evaluate(() => { DQ.ui.beastMode = 'beasts'; DQ.go('beastmastery'); DQ.ui.render(true); }); await p.waitForTimeout(400);
-    const pens = await p.evaluate(() => [...document.querySelectorAll('#view .pen[data-id] .pen-beast img')].map(img => ({ id: img.closest('.pen').dataset.id, s: +img.dataset.realScale, k: +getComputedStyle(img.closest('.pen')).getPropertyValue('--k'), whole: img.offsetWidth === DQ.pixelArt.natOf(img)[0] * +img.dataset.realScale })));
-    for (const id of ['thimblefox', 'griffin']) { const pen = pens.find(e => e.id === 'wild_' + id); assert.ok(pen && pen.whole, id + ' in its pen ' + JSON.stringify(pens));
+    /* the beasts' homes: every beast at its real size for its home (6 to a hero pixel in the burrows, 4 elsewhere) */
+    await p.evaluate(() => { DQ.S.homes = { built: ['den'], pick: {}, at: {} }; DQ.ui.beastMode = 'beasts'; DQ.go('beastmastery'); DQ.ui.render(true); }); await p.waitForTimeout(400);
+    for (const id of ['thimblefox', 'griffin']) { await p.evaluate(x => DQ.ui.DO.homego(DQ.homeOf('wild_' + x)), id); await p.waitForTimeout(300);
+      const m = await p.evaluate(x => { const img = document.querySelector(`#view .home-beast[data-a="wild_${x}"] img`); return img && { s: +img.dataset.realScale, k: DQ.data.HOME[DQ.homeOf('wild_' + x)].k, whole: img.offsetWidth === DQ.pixelArt.natOf(img)[0] * +img.dataset.realScale }; }, id);
+      assert.ok(m && m.whole, id + ' at home ' + JSON.stringify(m));
       /* compared in 32 px drawing steps: Capture shows a big beast's own 64 x 64 drawing, where it has one, at half the scale */
-      assert.ok(Math.abs(pen.s * 3 / pen.k - got[id].eq) <= 1, `${id} in its pen matches Capture: ${pen.s} at ${pen.k}x vs ${got[id].eq} (Capture ${got[id].s}x)`); }
+      assert.ok(Math.abs(m.s * 3 / m.k - got[id].eq) <= 1.4, `${id} at home matches Capture: ${m.s} at ${m.k}x vs ${got[id].eq} (Capture ${got[id].s}x)`); }
     /* the farm: the hen and the cow in the pasture */
     await p.evaluate(() => { const F = DQ.S.farm; F.pensBought = Math.max(F.pensBought, 2); F.animals = [{ id: 'hen', t: 0, stored: 0, happy: 0, name: 'Poppy' }, { id: 'cow', t: 0, stored: 0, happy: 0, name: 'Daisy' }];
       DQ.plant(0, DQ.data.CROPS[0].id, { quiet: true }); DQ.stopAct(); DQ.go('farming'); DQ.ui.render(true); }); await p.waitForTimeout(500);

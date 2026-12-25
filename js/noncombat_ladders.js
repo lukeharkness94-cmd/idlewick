@@ -69,7 +69,7 @@
       [15,'Train for the next boss','Dodge helps most against a boss with a big special, and Speed in a long fight.'],22,30,37,45,52,60,70,80,85,92],
     beastmastery: [
       [1,'Learn the tricks','Every companion has a trick. Its card says what.'],
-      [1,'Match a trick to the job','Take the one whose trick helps what you’re about to do.'],30,40,60,
+      [1,'Match a trick to the job','Take the one whose trick helps what you’re about to do.'],17,24,27,40,57,60,70,
       [75,'Choose a second companion','A second companion’s trick counts too. Pick two that suit the work.'],80],
     /* the fighting skills (owner, 4 Dec 2026, combat rework step 6) */
     melee: [

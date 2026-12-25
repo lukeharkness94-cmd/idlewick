@@ -124,7 +124,7 @@ UI.DO.hub = a => { /* Shop from the top bar opens on an upgrade that is ready, a
 const go0=UI.DO.go;UI.DO.go=(page,b,el)=>{if(el?.matches('.dk,.stab')&&UI.openMenuAction(menuTarget([page])))return;return go0(page,b,el);};
 const prevRender = UI.render;
 /* one row under the top bar (owner, 12 Dec 2026: "this doesn't need to be on two different levels"): on desktop a
-   page's own tabs (Surveys / Atlas, Ranch / Capture, a style's book and yard...) join the page bar after any group tabs,
+   page's own tabs (Surveys / Atlas, The yard / Capture, a style's book and yard...) join the page bar after any group tabs,
    with the pinned quest on the right, and nothing behind them */
 const PAGE_TABS = '.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs,.thief-tabs';
 const hoistTabs = () => { const el = $('#subnav'), t = el && $('#view') && $('#view').querySelector(PAGE_TABS); if (!t) return;

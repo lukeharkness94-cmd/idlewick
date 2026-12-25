@@ -248,7 +248,7 @@ const farmOrigins = ctx => { const p = ctx.pre, now = plotState(), out = [];
   return out; };
 const farmSink = ctx => { const p = ctx.pre, now = plotState(), list = now.map((c, i) => (!p.plots[i] && c ? i : -1)).filter(i => i >= 0); if (!list.length) return null;
   const i = list[sinkI++ % list.length], el = plotEl(i); return el; };
-for (const n of ['plot', 'plantall', 'harvestall', 'collect', 'collectpen', 'collectall']) gesture(n, { pre: farmPre, origins: ctx => farmOrigins(ctx), sink: ctx => farmSink(ctx) });
+for (const n of ['plot', 'plantall', 'harvestall', 'collect', 'yardcollect', 'collectall']) gesture(n, { pre: farmPre, origins: ctx => farmOrigins(ctx), sink: ctx => farmSink(ctx) });
 /* a quest's rewards leave their tiles in the reveal (js/quest_claim.js) as each pops in; elsewhere, the button */
 const tileAt = sel => { const el = q1('#view .quest-reveal ' + sel); if (!el) return null; const i = +el.style.getPropertyValue('--i') || 0, delay = T.reward.pop + i * T.reward.stagger; return { el, rect: { ...box(el.getBoundingClientRect()), delay }, delay }; };
 gesture('qclaim', {
@@ -260,7 +260,7 @@ gesture('qclaim', {
 /* ---------- lists that rebuild: first, last, invert, play ---------- */
 const SETS = [
   ['quest', '#view .qlist .qrow[data-a]'], ['card', '#view .illustrated-card[data-task-id]'], ['pack', '#view #packgrid .slot[data-a]', true], ['bank', '#view #bankgrid .slot[data-a]', true],
-  ['plot', '#view .plots .plot[data-i]'], ['pen', '#view .pens .pen[data-i], #view .pen-cell .pen[data-id]'], ['guide', '#view .guide-entry-list .gt[data-a]'], ['topic', '#view .guide-index .gi[data-a]']
+  ['plot', '#view .plots .plot[data-i]'], ['guide', '#view .guide-entry-list .gt[data-a]'], ['topic', '#view .guide-index .gi[data-a]']
 ];
 const MAX_GLIDES = 160;
 const measure = () => {

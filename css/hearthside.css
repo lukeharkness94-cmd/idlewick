@@ -416,15 +416,9 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .plot.ripe .ptime{color:var(--brass-hi)}
 .plot.ripe img.px{animation:bob 1.2s ease-in-out infinite}
 .plot.empty{opacity:.8}
-.plot.buyplot,.pen.buypen{border-style:dashed;background:transparent;justify-content:center}
+.plot.buyplot{border-style:dashed;background:transparent;justify-content:center}
 .pens{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.pen{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;background:linear-gradient(180deg,#26221a,#1c1914);border:1px solid #3a3326;border-radius:12px;color:var(--ink);position:relative}
-.pen .pspr{background:none;border:0;padding:0;cursor:pointer}
-.pen-t{display:flex;flex-direction:column;gap:3px;min-width:0}.pen-t small{line-height:var(--lh-snug)}
-.pen .bar{height:5px}
-.pen .tag{display:none;margin-left:4px}.pen.hungry .hungrytag{display:inline-block;color:var(--bad)}.pen.happy .happytag{display:inline-block;color:#f08aa0}
-.pen.full{border-color:var(--brass-lo)}
-.pen.emptypen,.pen.buypen{grid-template-columns:auto 1fr;opacity:.75}.pen.emptypen>span,.pen.buypen>span{font-size:var(--fs-h1);color:var(--mute);grid-row:1/3}
+
 .trough{font-size:var(--fs-meta);color:var(--mute)}
 .srow .mini{width:40px;display:grid;place-items:center}
 .rw.short{border-color:#7a2f29;color:#ffb1a8}
@@ -1469,7 +1463,7 @@ h3 { font-size:var(--fs-read); }
 /* ---------- Farming: first animal guidance and a gentle spotlight on the market row ---------- */
 .first-animal{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--brass) 55%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--brass) 8%,var(--panel2))}
 .first-animal>div{flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px}.first-animal small{color:var(--mute)}
-.pen.emptypen{cursor:pointer;text-align:left;font:inherit;color:inherit}
+
 .srow.spotlight{animation:spotlight 1.8s var(--ease-settle)}
 @keyframes spotlight{0%,35%{box-shadow:0 0 0 2px var(--brass),0 0 18px -4px var(--brass)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.srow.spotlight{animation:none;box-shadow:0 0 0 2px var(--brass)}}
@@ -2531,7 +2525,6 @@ html.lw-wide #view>.combat-dashboard{grid-template-columns:minmax(0,1100px) minm
 .wb-status.bad{color:#e2574c;border-color:color-mix(in srgb,#e2574c 50%,var(--line))}
 .wb-next{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--brass);background:color-mix(in srgb,var(--brass) 10%,var(--panel2))}
 .wb-next>div{display:grid;gap:2px;min-width:0}.wb-next .k{margin:0}.wb-next b{font-size:var(--fs-read)}.wb-next small{color:var(--mute);font-size:var(--fs-meta)}
-@media (prefers-reduced-motion:reduce){}
 /* your own supper table is 864 px wide (js/suppers.js) */
 .m-card.wide:has(.supper){width:min(912px,calc(var(--vw100,100vw) - 32px));max-width:none}
 .m-card.wide:has(.wb){width:min(900px,calc(var(--vw100,100vw) - 32px));max-width:none}
@@ -2757,8 +2750,8 @@ html.short .beast-main>.panel{padding:10px}html.short .beast-focus p{margin:5px 
 .calm #notes .note{animation:none!important}@media(prefers-reduced-motion:reduce){#notes .note{animation:none!important}}
 .foe-death-ghost{position:absolute;z-index:2;pointer-events:none;image-rendering:pixelated}.defeat-caption{position:fixed;transform:translateX(-50%);z-index:295;color:#fff0bc;background:#10242deb;border:1px solid #b89c57;border-radius:20px;padding:6px 15px;font-weight:var(--fw-strong);pointer-events:none;white-space:nowrap}
 .tech-family{min-width:0;border:1px solid var(--line2);border-radius:10px;background:var(--panel2)}.tech-ranks{display:flex;gap:5px;flex-wrap:wrap;padding:8px}.tech-family>.tech{border:0!important;box-shadow:none!important;background:transparent!important}.route-travel{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--brass);border-radius:8px;flex:none!important}.requirement-route{cursor:pointer}.requirement-route:hover,.requirement-route:focus-visible{outline:2px solid var(--brass);outline-offset:2px}.qrow.ready{border-color:var(--good)!important;}.qrow.ready .state{color:var(--good);font-weight:var(--fw-strong)}.qrow.done .state{color:var(--good)}
-.farm-estate{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1;height:100%}.estate-controls{padding:10px 14px;flex:none}.estate-controls .phead{margin-bottom:6px}.estate-controls p{margin:4px 0}.estate-actions{display:flex;gap:8px;flex-wrap:wrap}.estate-actions .farm-actions{margin:0;gap:6px}.estate-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;flex:1;min-height:0}.estate-land{position:relative;overflow:hidden;padding:10px;display:flex;flex-direction:column;min-height:0;background:#5a7948}.estate-scenery{height:80px;flex:none;background:center bottom repeat-x;background-blend-mode:multiply;image-rendering:pixelated;border-radius:8px}.estate-zones{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0;margin-top:10px}.estate-zones h3{display:flex;align-items:center;justify-content:space-between;color:#fff2d6;margin:0 0 8px}.estate-fields,.estate-pasture{display:flex;flex-direction:column;min-height:0;padding:10px;border-radius:6px}.estate-fields{background:repeating-linear-gradient(0deg,#735034 0 9px,#825c3f 9px 12px);border:3px solid #a0804d}.estate-pasture{background:#749c53;border:5px double #e4c58a}.estate-fields>.plots{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);gap:6px;flex:1;min-height:0}.estate-fields .plot{padding:5px!important;min-height:0!important;background:#523f2d;color:#fff0d1;border:1px solid #b79561}.estate-fields .plot .pspr{height:48px}.estate-fields .plot .pspr img{max-height:48px;max-width:48px}.estate-fields .plot b{font-size:var(--fs-meta)}.estate-pasture>.pens{display:grid;grid-template-columns:1fr 1fr!important;grid-auto-rows:minmax(0,1fr);gap:8px;flex:1;min-height:0}.estate-pasture .pen{display:flex;flex-direction:column;gap:3px;padding:5px!important;min-height:0!important;background:#3f6439;color:#fff1ce;border:3px double #ddc38c}.estate-pasture .pen>.pspr{width:48px;height:48px}.estate-pasture .pen>.pspr img{max-width:48px;max-height:48px}.estate-pasture .pen .pen-t small:first-of-type{display:none}.estate-pasture .pen .pen-sell{font-size:var(--fs-tag);padding:2px 6px}.estate-pasture .pen .pen-t b{font-size:var(--fs-meta)}.estate-supplies{padding:12px;min-height:0;display:flex;flex-direction:column;gap:8px}.estate-supplies .seed-choices{display:grid;grid-template-columns:1fr;gap:5px}.estate-supplies .seed-choice{padding:4px 8px}.estate-supplies .seed-choice img{max-width:32px;max-height:32px}.estate-supplies #livestock-market{padding:0}.estate-supplies .srows{gap:4px}.estate-supplies .srow{padding:6px;gap:5px}.estate-supplies .mini img{max-width:32px;max-height:32px}.estate-pages{display:inline-flex;gap:4px}.estate-pages .btn{padding:3px 8px}.farm-estate [hidden]{display:none!important}
-html.short .estate-fields .plot .pspr{height:32px}html.short .estate-fields .plot .pspr img{width:32px!important;height:32px!important}html.short .estate-pasture .pen>.pspr{height:32px;width:32px}html.short .estate-pasture .pen>.pspr img{max-height:32px;max-width:32px}html.short .estate-supplies{gap:5px;padding:8px}html.short .estate-supplies .seed-choice{padding:2px 6px}html.short .estate-controls .phead{margin:0}
+.farm-estate{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1;height:100%}.estate-controls{padding:10px 14px;flex:none}.estate-controls .phead{margin-bottom:6px}.estate-controls p{margin:4px 0}.estate-actions{display:flex;gap:8px;flex-wrap:wrap}.estate-actions .farm-actions{margin:0;gap:6px}.estate-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;flex:1;min-height:0}.estate-land{position:relative;overflow:hidden;padding:10px;display:flex;flex-direction:column;min-height:0;background:#5a7948}.estate-scenery{height:80px;flex:none;background:center bottom repeat-x;background-blend-mode:multiply;image-rendering:pixelated;border-radius:8px}.estate-zones{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0;margin-top:10px}.estate-zones h3{display:flex;align-items:center;justify-content:space-between;color:#fff2d6;margin:0 0 8px}.estate-fields,.estate-pasture{display:flex;flex-direction:column;min-height:0;padding:10px;border-radius:6px}.estate-fields{background:repeating-linear-gradient(0deg,#735034 0 9px,#825c3f 9px 12px);border:3px solid #a0804d}.estate-pasture{background:#749c53;border:5px double #e4c58a}.estate-fields>.plots{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);gap:6px;flex:1;min-height:0}.estate-fields .plot{padding:5px!important;min-height:0!important;background:#523f2d;color:#fff0d1;border:1px solid #b79561}.estate-fields .plot .pspr{height:48px}.estate-fields .plot .pspr img{max-height:48px;max-width:48px}.estate-fields .plot b{font-size:var(--fs-meta)}.estate-pasture>.pens{display:grid;grid-template-columns:1fr 1fr!important;grid-auto-rows:minmax(0,1fr);gap:8px;flex:1;min-height:0}.estate-supplies{padding:12px;min-height:0;display:flex;flex-direction:column;gap:8px}.estate-supplies .seed-choices{display:grid;grid-template-columns:1fr;gap:5px}.estate-supplies .seed-choice{padding:4px 8px}.estate-supplies .seed-choice img{max-width:32px;max-height:32px}.estate-supplies #livestock-market{padding:0}.estate-supplies .srows{gap:4px}.estate-supplies .srow{padding:6px;gap:5px}.estate-supplies .mini img{max-width:32px;max-height:32px}.estate-pages{display:inline-flex;gap:4px}.estate-pages .btn{padding:3px 8px}.farm-estate [hidden]{display:none!important}
+html.short .estate-fields .plot .pspr{height:32px}html.short .estate-fields .plot .pspr img{width:32px!important;height:32px!important}html.short .estate-supplies{gap:5px;padding:8px}html.short .estate-supplies .seed-choice{padding:2px 6px}html.short .estate-controls .phead{margin:0}
 .site-spot .site-mark{min-width:32px;white-space:nowrap;padding:4px 8px;border-radius:14px;background:#e4b052;color:#211606;font-weight:var(--fw-strong);font-size:var(--fs-meta);box-shadow:0 2px 8px #0008;border:2px solid #fff0be}.site-spot:hover .site-mark,.site-spot:focus-visible .site-mark{filter:brightness(1.15)}
 .quest-reveal{box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;min-width:0;max-width:100%;overflow:hidden}.quest-reveal .qrv-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}.quest-reveal .qrv-tile{min-width:0;padding:8px}.quest-reveal .qrv-art{height:48px}.quest-reveal .qrv-art img{max-width:48px;max-height:48px}.quest-reveal .qrv-thanks{font-size:var(--fs-body);margin:6px 0}.quest-reveal .qrv-head{gap:12px}.quest-reveal .qrv-face{max-width:64px;max-height:64px}
 .beast-list{overflow:hidden;display:flex;flex-direction:column}.beast-owned{flex:none;grid-template-columns:repeat(3,minmax(0,1fr))}.beast-owned .beast-choice{padding:4px}.beast-owned .beast-choice img{max-width:48px;max-height:48px}.beast-targets{grid-template-columns:repeat(2,minmax(0,1fr));flex:1;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}.beast-targets .beast-choice{padding:6px;min-height:0}.beast-targets .beast-choice img{max-width:48px;max-height:48px}.beast-mobile-tab{display:none}
@@ -2793,7 +2786,7 @@ html.short .estate-fields .plot .pspr{height:32px}html.short .estate-fields .plo
 @keyframes story-camera{from{transform:scale(1.04);filter:brightness(.75)}to{transform:scale(1);filter:brightness(1)}}@keyframes story-arrive{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}@keyframes restoration-reveal{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}@keyframes restoration-focus{50%{box-shadow:0 0 0 5px #e4c166,0 0 24px #e4c166}}
 .calm :is(.story-landscape,.story-hero,.story-restoration img,.restoration-highlight){animation:none!important}@media(prefers-reduced-motion:reduce){:is(.story-landscape,.story-hero,.story-restoration img,.restoration-highlight){animation:none!important}}
 /* Distinct farm workspaces, bounded tile heights and pages at every farm size. */
-.estate-section-tabs{margin:6px 0 10px}.estate-zones{grid-template-columns:1fr!important;align-items:start}.estate-zones h3{justify-content:flex-start;gap:12px;flex-wrap:wrap}.estate-zones h3>span{margin-right:auto}.estate-zones h3 .estate-expand{max-width:230px;white-space:normal}.estate-fields,.estate-pasture{height:100%;align-content:start}.estate-fields>.plots{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important;grid-auto-rows:120px;flex:0 1 auto;align-content:start;gap:8px}.estate-fields .plot{height:120px!important;min-height:120px!important;max-height:120px;display:flex;flex-direction:column;justify-content:center;gap:4px}.estate-fields .plot .pspr{height:40px}.estate-pasture>.pens{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important;grid-auto-rows:150px;flex:0 1 auto;align-content:start;gap:8px}.estate-pasture .pen{height:150px;max-height:150px;display:grid;grid-template-columns:48px 1fr;align-content:center;column-gap:8px}.estate-pasture .pen>.pspr{grid-row:1}.estate-pasture .pen .pen-t{grid-column:2;grid-row:1;min-width:0}.estate-pasture .pen .pen-t small{font-size:var(--fs-tag)}.estate-pasture .pen .pen-t b{font-size:var(--fs-label)}.estate-pasture .pen .pen-sell{font-size:var(--fs-meta)}.estate-pasture .emptypen{display:flex;gap:5px;align-items:center;justify-content:center}.estate-pasture .emptypen small{font-size:var(--fs-meta);text-align:center}.estate-supply-tabs{margin-bottom:8px}
+.estate-section-tabs{margin:6px 0 10px}.estate-zones{grid-template-columns:1fr!important;align-items:start}.estate-zones h3{justify-content:flex-start;gap:12px;flex-wrap:wrap}.estate-zones h3>span{margin-right:auto}.estate-zones h3 .estate-expand{max-width:230px;white-space:normal}.estate-fields,.estate-pasture{height:100%;align-content:start}.estate-fields>.plots{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important;grid-auto-rows:120px;flex:0 1 auto;align-content:start;gap:8px}.estate-fields .plot{height:120px!important;min-height:120px!important;max-height:120px;display:flex;flex-direction:column;justify-content:center;gap:4px}.estate-fields .plot .pspr{height:40px}.estate-pasture>.pens{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important;grid-auto-rows:150px;flex:0 1 auto;align-content:start;gap:8px}.estate-supply-tabs{margin-bottom:8px}
 .farm-estate:is([data-section="fields"],[data-section="seeds"]) :is(.estate-pasture,[data-zone="pens"]),.farm-estate:is([data-section="pens"],[data-section="animals"]) :is(.estate-fields,[data-zone="fields"]){display:none!important}
 html.short .estate-scenery{height:50px}.estate-mobile-tabs{display:none!important}.estate-supply-tabs button{pointer-events:none}.estate-supply-tabs button:not(.on){display:none}.estate-fields>.plots{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}.estate-pasture>.pens{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important}
 #app>main>#view:has(>.farm-estate){display:flex!important;flex-direction:column;overflow:hidden;gap:10px}#view>.farm-estate{height:auto;flex:1;min-height:0}#view:has(>.farm-estate)>.page-help{position:fixed;right:18px;bottom:14px;margin:0;z-index:6}.estate-supply-tabs{display:none!important}.estate-supply-title{margin:0 0 8px}
@@ -2872,69 +2865,19 @@ html.short .estate-scenery{height:50px}.estate-mobile-tabs{display:none!importan
 /* companion choice: preview by job, plain explanation of fieldwork versus expeditions */
 .beast-preview{display:grid;gap:6px}.bp-head{display:flex;gap:12px;align-items:center}.bp-art{width:72px;height:72px;display:grid;place-items:center;border-radius:12px;background:var(--panel2)}
 .bp-head h3{margin:0}.bp-line{margin:0;font-size:var(--fs-body)}.bp-fit,.bp-cmp{margin:0;font-size:var(--fs-label);color:var(--mute)}.bp-cmp{color:var(--ink)}
-.beast-howto-line{margin:-4px 0 8px;font-size:var(--fs-label);color:var(--mute)}.beast-howto-line b{color:var(--ink)}
+
 .beast-choice .bc-job{display:block;font:var(--fw-strong) var(--fs-tag) var(--f-ui);color:var(--brass-hi);font-style:normal}
 .beast-arrival{display:flex;gap:16px;align-items:center}.beast-arrival h3{margin:0 0 4px}
 
 .beast-targets{grid-auto-rows:auto;align-content:start}.beast-targets .beast-choice{min-height:0;align-content:start}
 .beast-preview{padding:12px 14px!important}.beast-preview p{margin:0}
-html.short .beast-preview .bp-fit,html.short .beast-preview .sm,html.short .beast-howto-line{display:none}
+html.short .beast-preview .bp-fit,html.short .beast-preview .sm{display:none}
 html.short .bp-art{width:56px;height:56px}
 @media (max-height:760px) {.beast-preview .bp-cmp,.beast-preview .bp-head .k{display:none}.beast-preview{padding:8px 12px!important}.beast-preview .bp-head{gap:8px}}
-/* ===== The ranch (Nov 2026): a wooden, sunlit place of its own, unlike the dark panels elsewhere ===== */
-.ranch-layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
-.ranch-board{position:relative;overflow:hidden;border-radius:16px;border:3px solid #2e2014;background:linear-gradient(180deg,#6e4e2e,#4e361e);box-shadow:inset 0 2px 0 #96724a,inset 0 0 0 2px #3a2814,0 10px 30px -12px #000}
-.ranch-board::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 44px,#0000002e 44px 46px);mix-blend-mode:multiply}
-.ranch-sign{position:absolute;left:14px;top:10px;margin:0;padding:4px 14px;font:var(--fw-strong) var(--fs-read) var(--f-display);color:#22262b;background:#f6f6f3;border:2px solid #22262b;border-radius:8px;box-shadow:0 3px 0 #22262b}
-.ranch-sign::before,.ranch-sign::after{content:"";position:absolute;top:-8px;width:3px;height:10px;background:#22262b}.ranch-sign::before{left:10px}.ranch-sign::after{right:10px}
-.pen-grid{position:relative;display:grid;grid-template-columns:repeat(3,calc(96px * var(--k)));justify-content:center;gap:12px 22px;padding:14px 14px 4px}
-.pen-cell{display:grid;gap:4px;justify-items:center;min-width:0}
-.pen{position:relative;padding:0;border:0;background:none;cursor:pointer;border-radius:6px;transition:transform var(--t-fast) var(--ease-glide),filter var(--t-fast) var(--ease-settle);display:block}
-.pen:hover{transform:translateY(-2px);filter:brightness(1.06)}
-.pen:focus-visible{outline:3px solid var(--brass-hi);outline-offset:3px}
-.pen.sel{outline:3px solid #f3d58a;outline-offset:3px;box-shadow:0 0 22px 2px #f3d58a66}
-.pen .pen-back,.pen .pen-front{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none}
-.pen .pen-front{z-index:2}
-.pen-beast{position:absolute;left:50%;bottom:calc(8px * var(--k));transform:translateX(-50%);z-index:1;line-height:0;filter:drop-shadow(0 calc(2px * var(--k)) 0 #0003);animation:pen-idle 2.6s ease-in-out infinite}
-.pen-cell:nth-child(2n) .pen-beast{animation-delay:-.9s}.pen-cell:nth-child(3n) .pen-beast{animation-delay:-1.7s}
-@keyframes pen-idle{0%,100%{transform:translateX(-50%) translateY(0)}45%{transform:translateX(-50%) translateY(calc(-2px * var(--k)))}}
-.pen.ps-drill .pen-beast{animation:pen-drill 1.8s ease-in-out infinite} /* a drill runs: the beast trots to the hurdle and back (13 Dec 2026) */
-@keyframes pen-drill{0%,100%{transform:translateX(-50%) translate(0,0)}30%{transform:translateX(-50%) translate(calc(-10px * var(--k)),calc(-4px * var(--k)))}50%{transform:translateX(-50%) translate(calc(-14px * var(--k)),0)}80%{transform:translateX(-50%) translate(calc(-4px * var(--k)),calc(-2px * var(--k)))}}
-.pen.training .pen-beast{animation:pen-hop var(--t-moment) var(--ease-settle) 4}
-@keyframes pen-hop{0%,100%{transform:translateX(-50%) translate(0,0)}35%{transform:translateX(-50%) translate(calc(-14px * var(--k)),calc(-9px * var(--k)))}65%{transform:translateX(-50%) translate(calc(-22px * var(--k)),0)}82%{transform:translateX(-50%) translate(calc(-11px * var(--k)),calc(-5px * var(--k)))}}
-.pen-flag{position:absolute;right:8px;top:8px;z-index:3;padding:2px 8px;font:var(--fw-strong) var(--fs-meta) var(--f-ui);color:#22262b;background:#f6f6f3;border:2px solid #22262b;border-radius:8px;box-shadow:0 2px 0 #22262b}
-.pen-bond{position:absolute;left:8px;top:8px;z-index:3;display:grid;gap:3px;min-width:70px;padding:3px 8px;color:#f6dc86;font:var(--fw-strong) var(--fs-meta) var(--f-ui);background:#2e2014e0;border-radius:8px;text-align:left}
-.pen-bond .bar{height:5px;background:#0006}
-.pen-bowl{position:absolute;left:8px;bottom:8px;z-index:3;display:grid;place-items:center;padding:1px 3px 3px;background:#8a6a42;border:2px solid #4a3220;border-radius:50% 50% 40% 40%;line-height:0} /* beside the beast, not over it: a small beast at its real size would hide behind a bowl at its feet (js/real_scale.js) */
-.pen-bowl .item-art{width:32px;height:32px}
-.pen-want{position:absolute;left:50%;top:calc(14px * var(--k));z-index:3;transform:translateX(-50%);font-size:var(--fs-h2);color:#ff7a9a;text-shadow:0 2px 0 #0006;animation:pen-want 1.4s ease-in-out infinite}
-@keyframes pen-want{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}50%{transform:translateX(-50%) translateY(-5px) scale(1.15)}}
-.pen.empty .pen-back,.pen.empty .pen-front{filter:grayscale(.55) brightness(.8)}.pen.empty:hover .pen-back,.pen.empty:hover .pen-front{filter:none}
-.pen-sign{white-space:nowrap;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:grid;gap:2px;padding:6px 12px;text-align:center;font:var(--fw-strong) var(--fs-body) var(--f-display);color:#22262b;background:#f6f6f3;border:2px solid #22262b;border-radius:8px;box-shadow:0 3px 0 #22262b}
-.pen-sign small{font:var(--fw-regular) var(--fs-tag) var(--f-body)}
-.pen-name{display:grid;justify-items:center;text-align:center;color:var(--ink);line-height:var(--lh-snug)} /* theme tokens: the board sits on the panel, whatever its colour (13 Dec 2026: cream on the pale panel could not be read) */.pen-name b{font:var(--fw-strong) var(--fs-body) var(--f-display)}
-.pen-name small{font-size:var(--fs-meta);color:var(--mute)}.pen-name small.ps-ready{color:var(--bad);font-weight:var(--fw-strong)}.pen-name small.ps-drill{color:var(--brass)}.pen-name small.ps-max{color:var(--good)}.pen-name small.ps-wait{color:var(--warn)}
-.pen-pages{display:flex;gap:6px;justify-content:center;margin:4px 0 0}
-.ranch-shelf{position:relative;display:flex;align-items:center;gap:12px;margin:10px 12px 0;padding:8px 12px;border-radius:10px;background:var(--ground)}
-.shelf-label{font:var(--fw-strong) var(--fs-label) var(--f-ui);color:var(--ink);white-space:nowrap}
-.shelf-items{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
-.shelf-food{display:flex;align-items:center;gap:6px;min-height:44px;padding:3px 12px 3px 6px;border-radius:9px;border:2px solid #22262b;background:#f6f6f3;color:#22262b;font:var(--fw-strong) var(--fs-label) var(--f-ui);text-align:left;cursor:pointer}
-.shelf-food>span{display:grid;line-height:var(--lh-tight)}.shelf-food small{font:var(--fw-regular) var(--fs-tag) var(--f-body);color:#575d64}.shelf-food .item-art{width:32px;height:32px}
-.shelf-food.on{background:var(--nav-on)}
-.shelf-none{font-size:var(--fs-label);color:var(--ink)}
-.ranch-empty{position:relative;display:grid;gap:10px;justify-items:center;padding:28px;color:#f6e6c0;text-align:center}
-.ranch-side{display:grid;gap:12px;min-width:0}
-.ranch-sheet{display:grid;gap:8px}
-.rs-head{display:flex;gap:12px;align-items:center}.rs-head h2{margin:2px 0 0}.rs-art{width:104px;height:104px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(ellipse at 50% 90%,#6aa24455,#0000 70%)}
-.rs-passive{margin:0}.rs-xp{color:var(--mute)}.rs-cost{margin:0}
-.rs-drills{margin:0;display:flex;align-items:center;gap:8px}.rs-pips{display:inline-flex;gap:5px}.rs-pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:transparent}.rs-pips i.on{background:var(--brass)}.rs-pips i.run{background:var(--good)}.rs-with{align-self:center;color:var(--brass-hi);font-weight:var(--fw-strong)}
-.ranch-shedcard{display:grid;gap:6px}.ranch-shedcard p{margin:0}
-.ranch-float{font:var(--fw-strong) var(--fs-read) var(--f-display);color:#fff;text-shadow:0 2px 0 #0009,0 0 8px #0006;white-space:nowrap}
-.ranch-float.xp{color:#ffe08a;font-size:var(--fs-h3)}.ranch-float.heart{color:#ff7a9a;font-size:var(--fs-h2)}.ranch-float.up{color:#9ad375;font-size:var(--fs-h2)}
-.beast-subpage.mode-shed .beast-focus,.beast-subpage.mode-shed .beast-owned-heading,.beast-subpage.mode-shed .beast-owned{display:none}
-.calm :is(.pen-beast,.pen-want){animation:none}
-@media (prefers-reduced-motion:reduce){:is(.pen-beast,.pen-want){animation:none!important}}
-.pen-sign small{color:#575d64}
+
+.rs-art{width:104px;height:104px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(ellipse at 50% 90%,#6aa24455,#0000 70%)}
+
+.rs-drills{margin:0;display:flex;align-items:center;gap:8px}.rs-pips{display:inline-flex;gap:5px}.rs-pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:transparent}.rs-pips i.on{background:var(--brass)}.rs-pips i.run{background:var(--good)}
 
 /* Decisions (Nov 2026): straight after what you earned, equal choices that say what they do, and the deal for offers */
 .event .ev-t{font-size:var(--fs-read)}.event .ev-b p{margin:2px 0 10px;font-size:var(--fs-label)}
@@ -2952,7 +2895,7 @@ html.short .bp-art{width:56px;height:56px}
 /* Livestock (Nov 2026, from the player): the market column is a third wider and holds every animal on one page */
 .farm-estate:is([data-section="pens"],[data-section="animals"]) .estate-layout{grid-template-columns:minmax(0,1fr) 430px}
  .estate-supplies #livestock-market .srow{grid-template-columns:44px minmax(0,1fr) auto auto;gap:8px;min-width:0}.estate-supplies #livestock-market .srow .price{white-space:nowrap}
-.estate-pasture .pen.emptypen b{color:var(--ink)!important}.estate-pasture .pen.emptypen small{color:var(--ink)!important;opacity:.8}.estate-pasture .pen.emptypen{opacity:1}
+
 .estate-supplies #livestock-market>h3{display:none}
 .tech-family{display:flex;flex-direction:column}.tech-family>.tech{height:auto!important;min-height:0!important;flex:1 1 auto}
 
@@ -2978,7 +2921,7 @@ html.short .bp-art{width:56px;height:56px}
 .est-count i{font:var(--fw-strong) var(--fs-tag) var(--f-ui);font-style:normal}
 .estate-mobile-tabs .est-count{padding:0 5px;font-size:var(--fs-tag);margin-left:2px}
 .estate-trough-inline{display:inline-flex;align-items:center;margin-left:6px;font-size:var(--fs-label)}.estate-trough-inline>*{margin:0!important}
-.estate-pasture .pen:not(.emptypen) .pen-t>b{color:var(--ink)!important}
+
 .est-count i{color:#2a1a06!important}
 
 /* field guide page */
@@ -3131,15 +3074,6 @@ html.lw-1600 .guide-book{grid-template-columns:200px minmax(0,1fr) 340px}
 @keyframes study-near{0%,100%{opacity:1}50%{opacity:.45}}
 .study-bar.near::after,.mast-line.near .bar i{animation:study-near 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.study-bar.near::after,.mast-line.near .bar i{animation:none}} html.calm .study-bar.near::after,html.calm .mast-line.near .bar i{animation:none}
-/* a beast's journey on its ranch sheet: egg, hatched, bond, evolved */
-.beast-journey{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px 0 8px;padding:0;position:relative}
-.beast-journey::before{content:"";position:absolute;left:12%;right:12%;top:13px;height:2px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
-.beast-journey li{display:grid;justify-items:center;gap:3px;position:relative;opacity:.5}
-.beast-journey li.on{opacity:1}
-.bj-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--panel2);border:1px solid var(--line)}
-.beast-journey li.on .bj-ic{border-color:var(--brass)}
-.bj-ic svg,.bj-ic img{width:16px;height:16px}
-.beast-journey small{font-size:var(--fs-tag);text-align:center;line-height:var(--lh-snug)}
 
 /* ---------- World Life: Museum and Trial tower (js/world_ui.js) ---------- */
 .museum,.tower-page{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;align-items:start;height:calc(var(--vh100,100vh) - 190px);min-height:400px}
@@ -4253,8 +4187,8 @@ html.short .hs-town-card .pxscene{height:132px!important}
 #view .estate-fields>.plots{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),140px))!important;justify-content:start}
 #view .estate-pasture>.pens{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),210px))!important;justify-content:start}
 #view .seed-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),140px))!important;justify-content:start}
-#view .seed-choice>span,#view .plot>b,#view .pen-t>b{white-space:nowrap!important}
-#view .pen-grid{grid-template-columns:repeat(auto-fill,calc(96px * var(--k)));justify-content:start}
+#view .seed-choice>span,#view .plot>b{white-space:nowrap!important}
+
 #view :is(.achgrid,.unlock-grid,.col-list){--packed-card-width:360px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--packed-card-width)),1fr));justify-content:start;align-content:start;gap:12px;min-width:0}
 #view .col-list{--packed-card-width:520px}
 #view .skl{--packed-card-width:360px}
@@ -4957,7 +4891,7 @@ img.pet-hand{position:fixed;z-index:60;image-rendering:pixelated;pointer-events:
 @keyframes pet-stroke{0%{opacity:0;translate:0 -6px}12%{opacity:1;translate:0 0}38%{translate:var(--stroke) 3px}50%{translate:var(--stroke) 0}62%{translate:0 0}88%{translate:var(--stroke) 3px;opacity:1}100%{translate:var(--stroke) -4px;opacity:0}}
 .petted,.petted img{animation:pet-lean 1.2s var(--ease-glide)}
 @keyframes pet-lean{0%,100%{rotate:0deg;translate:0 0}25%{rotate:-4deg;translate:0 2px}50%{rotate:2deg;translate:0 1px}75%{rotate:-4deg;translate:0 2px}}
-.pen .pspr:active,.pen .pspr.petted,.hud-pet:active,.hud-pet.petted{scale:1!important;transform:none}
+.hud-pet:active,.hud-pet.petted{scale:1!important;transform:none}
 html.calm .petted,html.calm .petted img{animation:none}
 @media (prefers-reduced-motion:reduce){.petted,.petted img,img.pet-hand{animation:none}}
 
@@ -4987,7 +4921,7 @@ html.calm .petted,html.calm .petted img{animation:none}
 .unlock-step{padding-inline:10px}
 /* hover lifts move with translate, never transform (motion rule) */
 .slot:not(.blank):hover{transform:none;translate:0 -2px}.slot:not(.blank):active{transform:none;scale:.96}
-.pen:hover{transform:none;translate:0 -2px}
+
 /* phones: the hero portrait in the top bar shows the whole 48px face, not its top-left corner */
 /* the queued task wraps rather than being cut off ("Now · then Fishing s…"), in normal case */
 .now .now-k:has(.now-next){white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
@@ -5213,10 +5147,9 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 :root.type-hearthside:not(.type-classic) .cx-head :is(.cx-tools .btn,>.btn){font-size:var(--fs-tag)!important;letter-spacing:0!important;padding-inline:8px!important}
 .cx-head .cx-chips{flex-wrap:wrap!important;row-gap:4px;align-content:center}
 /* the companion flag fits beside the bond badge, at the top, so it never covers the beast (owner, 22 Dec 2026) */
-:root.type-hearthside:not(.type-classic) .pen-flag{font-size:var(--fs-tag)!important}
+
 /* short windows: the Capture card keeps its button, the sentence under its title goes (the button says the same) */
-html.short .ranch-side .panel:last-child>p{display:none}
-html.short .ranch-side{gap:8px!important}html.short .ranch-side>.panel{padding-block:9px!important}
+
 /* phones: the fitted farm and Scholarship pages keep their controls above the bottom bar  in the pixel face */
 /* idle combat: the Where to fight window covers the stage; no scenery shows round its edge as a stray border */
 #view .combat-x.cw-idle .encounter-arena{background-image:none!important;background-color:var(--panel)!important}
@@ -5310,7 +5243,7 @@ html.short .ranch-side{gap:8px!important}html.short .ranch-side>.panel{padding-b
    captions and the hiring button fit their text. */
 :root.type-hearthside:not(.type-classic) #view .tool-families{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))!important}
 :root.type-hearthside:not(.type-classic) #view .tool-families .btn{font-size:var(--fs-tag)!important;letter-spacing:0!important;justify-content:flex-start!important;min-width:0}
-:root.type-hearthside:not(.type-classic) #view :is(.pen-collect,.pen-sell){font:var(--fw-regular) var(--fs-label)/var(--lh-tight) var(--f-body)!important;text-transform:none!important;letter-spacing:0!important;white-space:nowrap!important;min-width:max-content!important}
+
 :root.type-hearthside:not(.type-classic) #view .seed-choice{width:auto!important;max-width:none!important;flex:0 0 auto!important}
 :root.type-hearthside:not(.type-classic) #view .seed-choice small{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
 /* an equipped slot's name is a label like an empty slot's (owner, 29 Nov 2026: "the equipped items look a little cramped"): the
@@ -5320,8 +5253,7 @@ html.short .ranch-side{gap:8px!important}html.short .ranch-side>.panel{padding-b
 :root.type-hearthside:not(.type-classic) #view .cand .btn{white-space:nowrap!important;min-width:max-content!important;flex:0 0 auto}
 :root.type-hearthside:not(.type-classic) #view .shop-categories .notice-badge{position:static!important;margin-left:6px}
 /* pen buttons share one row under the animal (the sprite column was too narrow for "Collect 5") */
-#view .pen .pen-acts{grid-column:1/-1;display:flex;gap:6px;min-width:0}
-#view .pen .pen-acts .btn{flex:1 1 0;min-width:0!important;justify-content:center}
+
 :root.type-hearthside:not(.type-classic) #view .seed-choices{grid-template-columns:repeat(auto-fill,minmax(186px,1fr))!important}
 :root.type-hearthside:not(.type-classic):is(.lw-1600,.short) #view .ss-btn{padding-left:3px!important;padding-right:3px!important;gap:3px!important}
 :root.type-hearthside:not(.type-classic):is(.lw-1600,.short) #view .combat-x .ss-btn :is(svg,img,.ic){width:16px!important;height:16px!important}
@@ -5792,7 +5724,7 @@ html.short .dp-heist .dp-hn{display:none}
 .dp-bmark.like{background:#b8405e;color:#fff}
 .dp-bmark.no{background:rgba(40,36,44,.75)}
 .dp-bmark.unknown{opacity:.5}
-.pen-t .dp-line{align-self:flex-start;padding:0 6px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 30%,rgba(0,0,0,.15));font:var(--fw-regular) var(--fs-tag) var(--f-ui);color:var(--ink);white-space:nowrap;cursor:help}
+
 .nt-art{position:relative}
 .dp-gline{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px;color:var(--brass)}
 .dp-gline small{flex-basis:100%;color:var(--mute);font-size:var(--fs-tag)}
@@ -6322,8 +6254,7 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 
 /* Beastmastery on desktop: the help button sits at the right end of the Ranch / Capture tab row, so the taller
    companion panel (5 Dec 2026, larger control lettering) never pushes it below a 720px window */
-  #view:has(>.ranch-layout){position:relative}
-  #view:has(>.ranch-layout)>.page-help{position:absolute;top:0;right:0;margin:0;z-index:2}
+
 /* phones: an empty pen lays its picture beside its words (it was a tall card of mostly air), so the pasture keeps its
    last pen inside the panel with the larger control lettering (5 Dec 2026) */
 
@@ -7246,12 +7177,11 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 @layer shape {
   /* ---------- not clickable: panels are soft fills, 12px, no border ---------- */
   :is(.panel,.sidebar,.hud,.m-card,.now,.now-card,.now-empty,.qlayout,.ach,.col-row,.tech,.tech-family,.cw-area,.cw-window,
-      .toolrow,.mast-line,.item-uses,.estate-fields,.proj-line,.ranch-board,.bossrow,.explore-left,.ench-row,.cmp,.ready-line,
+      .toolrow,.mast-line,.item-uses,.estate-fields,.proj-line,.bossrow,.explore-left,.ench-row,.cmp,.ready-line,
       .tc-building,.bonuses>div,.aslot,.seg,.guide-ladder>li,.hunt-steps>span){
     border-color:transparent!important}
   :where(#tip){border-color:transparent!important}
-  :is(.panel,.sidebar,.m-card,.now,.qlayout,.ach,.col-row,.tech,.tech-family,.cw-area,.cw-window,.estate-fields,.proj-line,
-      .ranch-board,.explore-left,.ench-row,.aslot){border-radius:var(--r-panel)!important}
+  :is(.panel,.sidebar,.m-card,.now,.qlayout,.ach,.col-row,.tech,.tech-family,.cw-area,.cw-window,.estate-fields,.proj-line,.explore-left,.ench-row,.aslot){border-radius:var(--r-panel)!important}
   #hud.panel{border-radius:var(--r-panel)!important}
   /* a panel you can click is a control: the 8px corner */
   :is(button,[data-do]).panel{border-radius:var(--r-act)!important}
@@ -7259,7 +7189,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   .eq.empty:not(button,[data-do]){border-color:transparent!important;background:var(--info-fill)!important;border-radius:var(--r-act)!important}
 
   /* ---------- not clickable: labels, chips, badges, counts, tags, status pills: flat, 4px ---------- */
-  :is(.tag,.chipx,.perk,.thief-perk,.ench-gain,.rw,.sl,.lvchip,.state,.notice-badge,.ss-hp,.big,.avatar.boss,.ranch-sign,
+  :is(.tag,.chipx,.perk,.thief-perk,.ench-gain,.rw,.sl,.lvchip,.state,.notice-badge,.ss-hp,.big,.avatar.boss,
       span.chip,span.rl-i,span.qrec,.qrec:not(button),.need-tile:not(button)):not(button,[data-do],[role=button],[role=tab]){
     border-color:transparent!important;border-radius:var(--r-info)!important}
   :is(.tag,.chipx,.perk,.thief-perk,.ench-gain,.rw,.sl,.hunt-steps>span,span.rl-i):not(button,[data-do]){background-color:var(--info-fill)!important}
@@ -7355,23 +7285,22 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
     #title .title-card,#view .combat-x .boss-foot,#view .combat-x .combat-equipped,
     #view .combat-x .cw-window,#view .combat-x .cx-head,#view .combat-x .cx-stats > *,#view .skrow,.ab-add,.ab-tile,
     .ab-tile.empty,.ab-tile.on.idle,.abil,.abil-slot,.abil-slot.full,.abil.idle,.ach,.activity-scene.hunt .hunt-steptag,
-    .area-card,.arena-ctl,.aslot,.aslot.empty,.avatar,.bd-opt,.beast,.beast-choice,.bell-row,.bj-ic,.bkrow,.bonuses div,
+    .area-card,.arena-ctl,.aslot,.aslot.empty,.avatar,.bd-opt,.beast,.beast-choice,.bell-row,.bkrow,.bonuses div,
     .boss-checklist .bc-mark,.boss-checklist li,.boss-foot,.bossrow,.cache,.cand,.card,.chip,.chip-d,.chipx,.cl-num,
     .close-card,.cmp,.combat-equipped-slot,.combat-gear-item,.copy-box,.create,.creature-ability,.ct-btn,.cw-area,
     .cw-chip,.cw-drop,.cw-dt,.cw-foe-pic,.cw-quest,.cw-trackmsg,.cw-plan,.defeat-caption,.dg-row,.dg-row.more,.disc-card,.else,
-    .ench-gain,.ench-pips i,.ench-row,.est-count,.estate-fields,.estate-fields .plot,.estate-pasture,.estate-pasture .pen,
+    .ench-gain,.ench-pips i,.ench-row,.est-count,.estate-fields,.estate-fields .plot,.estate-pasture,
     .estate-route-target,.ev-deal,.ev-result,.event,.evr-tile,.explore-left,.field-tool,.fig-mark,.filter-toggle,
     .filter-toggle.on,.first-animal,.flyloot,.folk-card,.folk-head .folk-face.big,.food-tile,.furn,.gbtn,.gl-dot,
     .gladder li,.goal,.goal-choice,.gsprite,.gt,.gt.unk,.guild-row,.guild-seal,.h-lv,.h-stop,.h-task,.hfurn,
     .hfurn .pips i,.homestats div,.hq,.hroom,.hunt-kit-item,.hunt-recent i.fail,.hunt-steps > span,.hunt-track-steps li,
     .iconb,.ingredient,.intel,.item-uses,.itm,.kit-abil,.kit-abil.empty,.kit-abil.on.idle,.kit-add,
     .lad,.letter-opt,.lo-card,.lvchip,.lvlban,.m-card,.mini-card,.mq-box,.msk,.mtitle,.mu-t,.mu-t.on,.need-tile,.note,
-    .now,.now-stop,.nt-n,.pack-plus,.packchip,.painted-portrait,.pen,.pen.buypen,.perk,.petc,.pinbtn,.pinchip,
+    .now,.now-stop,.nt-n,.pack-plus,.packchip,.painted-portrait,.perk,.petc,.pinbtn,.pinchip,
     .pips i,.pk,.plot,.plot-act,.plot-act.none,.plot.buyplot,.proj-done-tag,.proj-line,.qadd,.qitem,.qr-face,.qrec,
-    .qrv-face,.qrv-tile,.quest-face,.quest-hunt,.quest-journal-layout,.ranch-board,.ranch-shedcard,.ranch-sheet,
-    .ranch-shelf,.ranch-sign,.rare-teaser,.ready-line,.region-row,.req-chip,.restoration-feedback,
+    .qrv-face,.qrv-tile,.quest-face,.quest-hunt,.quest-journal-layout,.rare-teaser,.ready-line,.region-row,.req-chip,.restoration-feedback,
     .restoration-feedback.rf-card,.return-choices > div,.route-chip,.route-travel,.rpips i,.rw.short,.save-health,
-    .scene-yield,.search,.seed-choice,.seg,.selbar,.sh-level,.shelf-food,.skill-coach,.skill-commission-locks > span,
+    .scene-yield,.search,.seed-choice,.seg,.selbar,.sh-level,.skill-coach,.skill-commission-locks > span,
     .spell,.srow,.ss-cl,.ss-hp,.ss-weapon,.stab,.stage-glyph,.story-location,.story-restoration,.story-stage,
     .story-stage-person img,.study-note,.swatch,.tab,.tabchip,.tag,.tbtn,.tech,.tech-family,.thief-perk,.thief-perk.off,
     .tile,.tile.locked,.tm-c,.toast,.tog .sw,.toolrow,.trophy,.tw-dot,.tw-floor,.tw-floor.later,.tw-n,.tw-prize,
@@ -7386,7 +7315,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   /* a selected control keeps its pixel bevel, in brass (owner, 28 Nov 2026: bevelled frames) */
   :is(.nav.on,.hub.on,.goal-choice.on,.region-row.on,.ss-btn.on,.bd-opt.on,.mini-card.on,.letter-opt.on,.beast-choice.on,.gt.on,.mu-t.sel){
     box-shadow:var(--sel-bevel)!important}
-  .pen.sel{outline:0!important}
+  
   .avatar.boss{box-shadow:0 0 28px -4px var(--c)!important}
   .plot.ripe{box-shadow:0 0 22px -6px var(--c)!important}
   :is(.pin.ready,.pinchip.ready){box-shadow:0 0 18px -6px var(--brass)!important}
@@ -7395,7 +7324,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   /* the phone detail sheet floats over the page: solid, so nothing behind it shows through */
   
   .srow.spotlight{box-shadow:0 -12px 34px -8px rgba(0,0,0,.55)!important}
-  .ranch-board{box-shadow:inset 0 2px 0 #96724a,0 10px 30px -12px #000!important}
+  
   /* selected and current states of things you can't click read as a stronger tint instead of a ring */
   .now.here{background-color:color-mix(in srgb,var(--brass) 12%,var(--panel))!important}
 
@@ -7593,7 +7522,7 @@ html.short #view .combat-targets>:is(.hud-train,.combat-abils){padding-block:6px
 /* a tooltip's title stays a pixel-face heading at 18px; the other small names that borrowed the heading face (the
    hearth's note, letters, pens, pinned quests, map labels, loot and level ribbons) are Rubik at their size */
 #tip :is(b:not(.tt-list b,.tc-f b),.tt-head b){font-size:var(--fs-read)!important}
-:root.type-hearthside :is(.hearth-note b,.letter-row b,.pen-name b,.pen-sign,.pin-t b,.ml,.mq-ribbon,.lootrow .rar,.lvlban small){font-family:var(--f-body)!important}
+:root.type-hearthside :is(.hearth-note b,.letter-row b,.pin-t b,.ml,.mq-ribbon,.lootrow .rar,.lvlban small){font-family:var(--f-body)!important}
 /* the game's name on the title card and a heading's own words stay in the pixel face */
 :root.type-hearthside :is(.logo h1,#title .logo h1){font-family:var(--f-px)!important}
 :root.type-hearthside :is(h1,h2,h3){--f-ui:var(--f-px)}
@@ -7692,7 +7621,7 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
   /* pages that lock to the window and scroll only their list keep to the window's height (playtest 12 Dec 2026: the
      Quests list could not scroll and the Shop's buy button sat below the fold) */
   :root:root:root:root #app>main>#view>:is(.qlayout,.shop-shell,.farm-estate,.tower-cutaway,.guild-layout){flex:1 1 0;min-height:0}
-  :root:root #view>:is(.chargrid,.worker-panels,.settings-workspace,.setgrid,.ranch-layout,.home-activity-details){align-items:stretch!important}
+  :root:root #view>:is(.chargrid,.worker-panels,.settings-workspace,.setgrid,.home-activity-details){align-items:stretch!important}
   :root:root #view>.chargrid:not(.character-layout)>.col,:root:root #view>.settings-workspace>.settings-col{display:flex!important;flex-direction:column;gap:var(--sp-3)}
   :root:root #view>.chargrid:not(.character-layout)>.col>:last-child,:root:root #view>.settings-workspace>.settings-col>:last-child{flex:1 0 auto}
   /* a panel whose only content is an empty page shows it centred, at twice its size */
@@ -7774,11 +7703,7 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
   :root:root #view>.toolsp .toolrow{justify-content:center!important}
   :root:root #view>.toolsp .toolrow>.btn,:root:root #view>.toolsp .toolrow>.max{margin-top:var(--sp-3)!important;align-self:center;min-width:200px}
   :root:root #view>.toolsp .toolrow .tool-next{color:var(--mute);font-size:var(--fs-meta)}
-/* the ranch on desktop */
-  :root:root #view>.ranch-layout.no-side{grid-template-columns:minmax(0,1fr)!important}
-  :root:root #view>.ranch-layout>.ranch-main,:root:root #view>.ranch-layout>.ranch-main>.ranch-board{display:flex;flex-direction:column;flex:1 0 auto}
-  :root:root #view>.ranch-layout .ranch-empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)}
-  :root:root #view>.ranch-layout.no-side .pen-grid{grid-template-columns:repeat(3,max-content)!important;justify-content:center}
+
 /* Recipe pages: the list of choices runs to the bottom of the window beside the detail. Farming: the fields board
    and the seeds column reach the bottom. Records: the skill cards share the page's height. Achievements: every card
    is listed and only the grid scrolls, under its filter tabs. Settings: both columns reach the bottom. Village: the
@@ -7947,7 +7872,7 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
  :root:root:root #view .project-card .project-detail{flex:0 1 auto!important}
  :root:root:root #view .project-card .project-actions{margin-top:16px!important;padding-top:12px!important;border-top:1px solid #b8bfc3}
  /* 19 Dec 2026, layout audits: the details under a scene scroll, so they keep a gutter for their links' drop; the
-    ranch's eggs link stays on one line */
+    yard's eggs link stays on one line */
  :root:root:root #view .activity-stage>.activity-under{padding-bottom:4px!important}
  :root:root:root #view .ranch-eggs-link{white-space:nowrap!important}
 }
@@ -7973,28 +7898,17 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
  :root:root:root #view .study-stage .recipe-ingredients{margin:2px 0!important;gap:10px!important}
  :root:root:root #view .study-stage .activity-actions{margin:14px 0 0!important;max-width:580px}
  :root:root:root #view .study-stage .activity-progress{margin-top:12px}
- :root:root:root #view>.lr-ranch.ranch-first{grid-template-columns:232px minmax(0,1fr)!important}
- :root:root:root #view .ranch-first-panel{grid-column:2!important;grid-row:1!important;justify-content:flex-start!important}
- :root:root:root #view .ranch-first-content{display:flex;align-items:flex-start;gap:22px;padding:20px 12px;max-width:850px}
- :root:root:root #view .ranch-first-art{flex:none;padding:12px;background:var(--act-fill);border-radius:var(--r-panel)}
- :root:root:root #view .ranch-first-art img{width:80px!important;height:80px!important;image-rendering:pixelated}
- :root:root:root #view .ranch-first-copy{display:flex;flex-direction:column;gap:14px;min-width:0}
- :root:root:root #view .ranch-first-copy p{margin:0;max-width:64ch}
- :root:root:root #view .ranch-first-copy .btnrow{flex-wrap:wrap;gap:10px}}
+
+ }
 
 @layer refinements{ :root:root:root #view .study-stage .study-benefit{order:-3!important}
  :root:root:root #view .study-stage .task-summary>.activity-metrics{order:-2!important}
  :root:root:root #view .study-stage .task-summary>.recipe-ingredients{order:-1!important}
- :root:root:root #view .ranch-first-panel{align-self:start!important;height:auto!important;min-height:0!important;flex:none!important}}
+ }
 /* before the first beast: the beasts you can try for now (owner, 21 Dec 2026, polish sweep step 5) */
-@layer refinements{ :root:root:root #view .ranch-first-tries{display:flex;flex-direction:column;gap:10px;padding:4px 12px 0}
- :root:root:root #view .ranch-first-tries>.k{font:var(--fw-strong) var(--fs-label)/var(--lh-tight) var(--f-body);color:var(--ink)}
- :root:root:root #view .ranch-first-cards{display:grid;grid-template-columns:repeat(auto-fill,200px);gap:12px;padding:0 0 8px}
- :root:root:root #view .ranch-try.btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:12px 10px;height:auto;min-height:0;text-align:center;white-space:normal}
- :root:root:root #view .ranch-try img{width:64px!important;height:64px!important;image-rendering:pixelated}
- :root:root:root #view .ranch-try b{font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)}
- :root:root:root #view .ranch-try small{font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:var(--mute)}
- :root:root:root #view .ranch-first-egg{margin:12px 12px 4px}}
+@layer refinements{
+
+ }
 /* 16 Dec: keep the existing farm and crafting workspaces, bring their decisions together. */
 @layer refinements{ :root:root:root #view .recipe-workbench .activity-controls{display:flex!important;flex-direction:column!important;gap:12px!important}
  :root:root:root #view .recipe-workbench .activity-controls>.phead{margin:0!important}

@@ -12,7 +12,7 @@ const DQ = window.DQ, D = DQ.data;
 for (const s of [
   { id: 'carpentry', name: 'Carpentry', col: '#c08a4a', group: 'artisan', page: 'carpentry', actionReq: { craft: 5, 'own:tool_handsaw': 1 }, blurb: 'Saw logs into planks for house fittings, town projects and ships.' },
   { id: 'sailing', name: 'Sailing', col: '#3f8fc8', group: 'gather', page: 'sailing', actionReq: { 'visit:saltmere': 1, 'own:boat_skiff': 1 }, blurb: 'Sail from Saltmere to far islands and bring back what you find.' },
-  { id: 'beastmastery', name: 'Beastmastery', col: '#d08a5a', group: 'gather', page: 'beastmastery', actionReq: { 'skill:hunting': 3, 'own:wooden_trap': 3, combat: 10 }, blurb: 'Win a mythical beast’s trust, keep it at your ranch and take one along.' }
+  { id: 'beastmastery', name: 'Beastmastery', col: '#d08a5a', group: 'gather', page: 'beastmastery', actionReq: { 'skill:hunting': 3, 'own:wooden_trap': 3, combat: 10 }, blurb: 'Win a mythical beast’s trust, give it a home and send it out for you, or take it along.' }
 ]) { D.SKILLS.push(s); D.SK[s.id] = s; }
 const icons = DQ.ICONS || {}; for (const k of ['carpentry', 'sailing', 'beastmastery', 'plank', 'boat', 'island']) if (!(k in icons)) icons[k] = 'M4 12h16';
 
@@ -67,5 +67,5 @@ D.VOYAGE = Object.fromEntries(D.VOYAGES.map(v => [v.id, v]));
 const unl = (sk, l, name) => { if (l <= 1) return; ((D.UNL[sk] = D.UNL[sk] || {})[l] = D.UNL[sk][l] || []).push(name); };
 for (const v of D.VOYAGES) unl('sailing', v.lvl, `Voyage to ${v.name}`);
 [[5, 'Sea legs: Fishing 0.3% faster per Sailing level']].forEach(([l, n]) => unl('sailing', l, n));
-[[10, 'Lay traps in Mossbarrow'], [20, 'Lay traps in Saltmere'], [30, 'Lay traps in Cold Edge'], [40, 'Lay traps in Mucklefen'], [50, 'Lay traps in Smeltham'], [60, 'Lay traps in Highstairs'], [70, 'Lay traps in the Hollow'], [10, 'Beast bonuses +5%'], [25, 'Farm animals produce faster'], [30, 'Beast bonuses +15%'], [50, 'Beast bonuses +25%'], [75, 'Beast bonuses +37%'], [99, 'Beast bonuses +50%']].forEach(([l, n]) => unl('beastmastery', l, n));
+[[10, 'Lay traps in Mossbarrow'], [20, 'Lay traps in Saltmere'], [30, 'Lay traps in Cold Edge'], [40, 'Lay traps in Mucklefen'], [50, 'Lay traps in Smeltham'], [60, 'Lay traps in Highstairs'], [70, 'Lay traps in the Hollow'], [17, 'Build the crag for winged beasts'], [24, 'Build the warm pools for spirits'], [25, 'Farm animals produce faster'], [27, 'Build the meadow for hoofed beasts'], [40, 'Send two beasts out from each home'], [57, 'Build the den for fierce beasts'], [70, 'Send three beasts out from each home'], [75, 'Take a second companion along']].forEach(([l, n]) => unl('beastmastery', l, n));
 })();

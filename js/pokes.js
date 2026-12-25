@@ -12,8 +12,8 @@
      passer-by (they stop, turn, wave and say hello for the hour; quest givers keep opening People); shoo the chickens,
      call to the sheep, splash at the ducks, say hello to the cat.
    - The farm (js/farm_scene.js): two crows on the fence posts by the scarecrow flap off, caw, and come back.
-   - The ranch (js/ranch.js): the selected beast's portrait answers a pat with its voice, a hop and a heart, and the
-     beast hops in its pen.
+   - The beasts' homes (js/beast_homes.js): the selected beast's portrait answers a pat with its voice, a hop and a heart, and the
+     beast hops at home too.
    Every poke is a real button (focusable, with a name, the hand pointer, the scene hotspots' glow on hover and focus);
    rate-limited (DQ.POKE.rate); never in a simulation, a forecast or a hidden window; it changes nothing in the save and
    draws its randomness from its own little generator, never Math.random. Under Reduce effects and reduced motion a poke
@@ -345,7 +345,7 @@ handlers.crows = el => { const FL = farms.get(el && el.parentElement); if (!FL) 
   if (!home) return; /* they are still away: nothing to shoo */
   answer('crows', o => { FL.at = sec(); FL.still = o.still; FL.key = ''; if (o.sound) play('poke_crows'); kick(followFarms); }); };
 
-/* ================= a beast at the ranch ================= */
+/* ================= a beast in the yard ================= */
 let heartUrl = '';
 const heart = () => { if (heartUrl) return heartUrl; const c = document.createElement('canvas'); c.width = 7; c.height = 6; const x = c.getContext('2d');
   ['.11.11.', '1221221', '1222221', '.12221.', '..121..', '...1...'].forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '.') return; x.fillStyle = ch === '1' ? '#6a1a24' : (i < 3 && j < 2 ? '#ff9aa8' : '#e0405a'); x.fillRect(i, j, 1, 1); }));
@@ -356,12 +356,11 @@ const popHeart = (host, k, still) => { if (!host) return; const h = document.cre
   kick(t => { if (t - at < life && h.isConnected) return true; h.remove(); return false; }); return h; };
 handlers.beast = (el, id) => { const p = D.PET[id]; if (!p) return; answer('beast', o => {
   const v = P.beastVoice({ kind: p.kind, name: p.name, capture: p.myth && D.MYTH && D.MYTH[p.myth] ? D.MYTH[p.myth].kind : '' }); if (o.sound) play(v.sound);
-  const pen = document.querySelector(`#view .pen[data-id="${CSS.escape(id)}"]`), penImg = pen && pen.querySelector('.pen-beast img'), artImg = el && el.querySelector('img');
-  const k = pen ? (+getComputedStyle(pen).getPropertyValue('--k') || 2) : 2;
-  if (!o.still && Q.personality && Q.personality.hop) { Q.personality.hop(artImg); Q.personality.hop(penImg); }
-  popHeart(el, 3, o.still); if (pen) popHeart(pen.querySelector('.pen-beast') || pen, k, o.still); }); };
+  const home = document.querySelector(`#view .home-beast[data-a="${CSS.escape(id)}"]`), homeImg = home && home.querySelector('img'), artImg = el && el.querySelector('img');
+  if (!o.still && Q.personality && Q.personality.hop) { Q.personality.hop(artImg); Q.personality.hop(homeImg); }
+  popHeart(el, 3, o.still); if (home) popHeart(home, 4, o.still); }); };
 
-/* ---------- finding the pictures after each render (only the Village scene, the farm and the ranch) ---------- */
+/* ---------- finding the pictures after each render (only the Village scene and the farm) ---------- */
 const scan = () => {
   for (const img of document.querySelectorAll('.village-scene>img.scene[data-town]')) { if (img.complete && img.naturalWidth) attachTown(img); else img.addEventListener('load', () => attachTown(img), { once: true }); }
   const sc = document.querySelector('#view .farm-work .activity-scene.farm'); if (sc) attachFarm(sc);

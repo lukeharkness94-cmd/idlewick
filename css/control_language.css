@@ -26,9 +26,7 @@
 :root:root #view .farm-estate[data-section=fields] .estate-scenery{display:block!important}
 :root:root #view .estate-pasture{display:flex;flex-direction:column;gap:12px;overflow:auto}
 :root:root #view .estate-pasture>h3{display:none}
-:root:root #view .pen-tabs{display:flex;gap:10px;flex-wrap:wrap;flex:none}
-:root:root #view .pen-tabs button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex:1;min-width:140px}
-:root:root #view .pen-tabs small{font-size:var(--fs-tag)}
+
 :root:root #view .estate-pasture>.farm-pens{display:flex!important;flex-wrap:wrap!important;align-content:flex-start;align-items:flex-start;justify-content:center;gap:12px!important}
 :root:root #view .farm-pens>.yard[hidden]{display:none!important}
 :root:root #view .farm-pens>.yard-next{--k:2;max-width:100%;margin-top:8px}
@@ -347,9 +345,9 @@
    flat. Reward chips and the coin count are plain (owner, 22 Dec 2026: gold is for the action to take
    now): quest reward chips are flat pale fills with no outline like every chip. */
 @layer controls{
-:root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row,.pen):not(.locked,[disabled],[aria-disabled=true]){box-shadow:0 3px 0 var(--card-edge),var(--card-soft)!important}
-:root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row,.pen):not(.locked,[disabled],[aria-disabled=true],[data-ui-selected=true],.selected,.on){background:var(--card)!important}
-:root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row,.pen):is([data-ui-selected=true],.selected,.on):not(.locked,[disabled],[aria-disabled=true]){box-shadow:inset 0 0 0 1px #385a73,0 3px 0 #6d8799,var(--card-soft)!important}
+:root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row):not(.locked,[disabled],[aria-disabled=true]){box-shadow:0 3px 0 var(--card-edge),var(--card-soft)!important}
+:root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row):not(.locked,[disabled],[aria-disabled=true],[data-ui-selected=true],.selected,.on){background:var(--card)!important}
+:root:root [data-ui-role=select]:is(.illustrated-card,.qrow,.gt,.guild-row,.lr-cat,.hroom,.spell,.forge-kind,.mu-next-row,.region-row):is([data-ui-selected=true],.selected,.on):not(.locked,[disabled],[aria-disabled=true]){box-shadow:inset 0 0 0 1px #385a73,0 3px 0 #6d8799,var(--card-soft)!important}
 :root:root .rewards>.k{color:var(--reward-label)!important}
 :root:root .rewards .rw{background:var(--reward-fill)!important;color:var(--reward-ink)!important}
 :root:root .h-coin b{color:var(--coin-ink)!important}

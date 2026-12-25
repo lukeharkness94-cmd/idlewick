@@ -3,7 +3,7 @@
    anvil, and workbench(), Crafting's, 128 x 128 (two to a logical px; the face and the bench top on logical rows 21 to 32,
    where the piece lies); room(kind) the workshop behind them: { wall 1100 x 900, left and right 210 x 560 }.
    A.HANDMADE.PENS: yard(k, 'b' | 'f'), the farm's three pens at four px to a yard px (72, 104 and 136 by 60), the ground
-   the animals walk on rows 33 to 50; back(roof palette) and front(), a ranch pen at two px to a pen px (96 x 64). */
+   the animals walk on rows 33 to 50. */
 (() => {
 const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H || !H.places) return;
 const { G, P, rim } = H, { q, box, thing, all, bucket, barrel, crate, broom, chain, lantern, coat, shelf, pot, book, shoe, leaf, chair } = H.places, K = '#2b1a14';
@@ -155,13 +155,5 @@ const FRONT = [
   o => { post(o, 0, 9, 58, P.wood, 0, 2.6); post(o, 133.2, 5, 58, P.wood, -.2, 2.6); rail(o, 0, 50.8, 68, 51.2); rail(o, 68, 51, 136, 50.6); for (const [x, y, l] of [[22, 49, .2], [45, 48.4, 0], [67, 49.2, -.2], [90, 48.6, .2], [112, 49, 0]]) post(o, x, y, 55, P.wood, l); wall(o, 0, 136, 54, 60, [[8, 10, 7, 12, 9, 6, 11, 8, 10, 7, 9, 12, 8, 10, 9], [5, 11, 8, 9, 12, 7, 10, 9, 6, 11, 8, 10, 7, 12, 9]]); o.p(GR.m, 28, 55, 31, 53.4, 37, 53.6, 39, 55.6, 33, 56.6); o.p(GR.l, 28, 55, 31, 53.4, 34, 53.5, 32, 55.8); o.p(GR.m, 96, 60, 97, 57.4, 101, 56.6, 104, 60); }];
 const YW = [72, 104, 136], cachedYard = {}, yard = (k, part) => cachedYard[k + part] || (cachedYard[k + part] = (() => { const o = U(YW[k], 60, 4); (part === 'b' ? YARD : FRONT)[k](o); return o.g; })());
 
-/* ---------- the ranch: a hut roofed in the beast's own colour, a bale, a trough, a log to jump ---------- */
-const penBack = roof => { const o = U(96, 64, 2); o.b(GR.m, 0, 0, 96, 64); o.p('#5d8049', 0, 0, 96, 0, 96, 6, 70, 8, 44, 6, 20, 8.4, 0, 6.6); o.p(GR.l, 0, 21, 30, 24, 60, 21, 96, 25, 96, 33, 74, 36, 50, 31, 20, 36, 0, 32); o.p(GR.d, 0, 53, 24, 56, 60, 53, 96, 57, 96, 64, 0, 64); const e = EARTH[1];
-  o.p(e.d, 19, 42.6, 26, 38, 72, 40, 77, 43.6, 69, 49.8, 53, 52.8, 34, 51.8, 22, 47.6); o.p(e.m, 19, 41, 24, 35, 36, 31.6, 50, 30.8, 65, 33, 74, 37, 76, 42, 68, 48, 53, 51, 35, 50, 23, 46); o.p(e.l, 30, 40, 37, 35, 50, 34, 60, 37, 57, 42, 44, 45, 34, 44); tufts(o, [[12, 32, 1.2], [88, 36, 1.3], [58, 25, 1], [6, 60, 1.4], [92, 60, 1.2], [42, 57, 1]]); daisies(o, [[54, 26], [90, 41], [10, 36], [84, 34], [46, 58]]);
-  rail(o, 0, 8.6, 96, 9, P.wood, 2.4); rail(o, 0, 14.4, 96, 14, P.wood, 2.4); for (const [x, y, l] of [[38, 5, .4], [54, 4, 0], [70, 5.6, -.5], [88, 4.4, .3]]) post(o, x, y, 21, P.wood, l, 3);
-  o.p(GR.x, 6, 25, 34, 24, 37, 26, 32, 27.6, 9, 28); o.t(t => { const w = P.linen, R = roof; t.p(w.m, 8, 25, 8, 12, 32, 12, 32, 25); t.b(w.l, 8, 12, 5, 13); t.b(w.d, 28.6, 12, 3.4, 13); t.p('#3a2820', 15, 25, 15, 18, 17, 15.6, 21, 15.4, 23.4, 17.6, 23.6, 25); t.b(P.wood.m, 13.6, 14, 11.6, 1.6); t.p(R.m, 4, 12.4, 11, 3.6, 28.6, 3, 36, 12, 35, 14, 5, 14.4); t.p(R.l, 4, 12.4, 11, 3.6, 17, 3.4, 13, 14.2, 5, 14.4); t.p(R.d, 25.6, 3.1, 28.6, 3, 36, 12, 35, 14, 28.6, 14); t.l(R.x, 8, 8, 32, 7.4); t.l(R.x, 14, 8, 13, 13.6); t.l(R.x, 21, 7.8, 21, 13.8); t.l(R.x, 27, 7.6, 28.4, 13.6); t.l(R.x, 18, 3.6, 17.4, 7.6); t.l(R.x, 25, 3.4, 26, 7.4); });
-  bale(o, 64, 15.4, 20, 11); straw(o, [[61, 28, 1], [68, 28.6, 0], [80, 28, 1], [86, 26, 0]]); trough(o, 66, 44.4, 22);
-  /* the log, with more toe marks on it than anybody will explain */ o.t(t => { const p = P.wood, B = P.brown; for (const x of [8.4, 26]) { t.b(p.m, x, 42, 3.4, 10.6); t.b(p.l, x, 42, 1.2, 10.6); } t.p(B.m, 5.6, 40, 32, 39.4, 32.6, 44.4, 6, 45); t.p(B.l, 5.6, 40, 32, 39.4, 32.2, 41, 5.8, 41.6); t.e(P.rope.l, 6.4, 42.4, 1.6, 2.6); t.l(P.rope.d, 6, 41.6, 6.8, 43); t.l(B.x, 13, 42.6, 18, 42.4); t.l(B.x, 21, 41, 22, 43.4); t.l(B.x, 23, 41, 24, 43.4); t.l(B.x, 25, 41, 26, 43.2); }); return o.g; };
-const penFront = () => { const o = U(96, 64, 2); post(o, 0, 8, 64, P.wood, .3, 3); post(o, 93, 9, 64, P.wood, -.3, 3); rail(o, 0, 55, 46, 54.4, P.wood, 2.4); rail(o, 46, 54.6, 96, 55, P.wood, 2.4); rail(o, 0, 59.4, 46, 59.8, P.wood, 2.4); rail(o, 46, 59.8, 96, 59.2, P.wood, 2.4); for (const [x, y, l] of [[16, 51.4, .4], [31, 50.6, 0], [46, 51.8, -.4], [63, 50.8, .3], [79, 51.6, -.3]]) post(o, x, y, 64, P.wood, l, 3); tufts(o, [[24, 64, 1.6], [56, 64, 1.3], [87, 64, 1.5]]); return o.g; };
-H.PENS = { yard, back: penBack, front: penFront };
+H.PENS = { yard };
 })();

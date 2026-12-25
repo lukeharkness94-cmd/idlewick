@@ -1,7 +1,7 @@
 /* Idlewick: things to poke, the rules (polish stage 2, owner 28 Nov 2026: "Things to poke"; docs/polish-pass.md).
    A few objects in the game's pictures answer a click or a key and do nothing else: the fire, the mantel clock, the
    candle and the sleeping companion in the hearth; the town's bell, the passers-by and the animals in a town scene; the
-   crows on the farm fence; a beast at the ranch. This file is only the timings table (seconds, read by the picture and
+   crows on the farm fence; a beast at home. This file is only the timings table (seconds, read by the picture and
    the sound alike), the layout of the targets and the decisions, as pure functions: no DOM, no audio, no Math.random,
    nothing read from or written to the save, so Node can test them (tests/polish-poke.cjs). js/pokes.js draws and wires
    what these decide; js/audio.js holds the sounds they name. */
@@ -32,7 +32,7 @@ const T = {
   animal: { look: 1.8, scatter: 1.2, voice: 0, feathers: .9 },
   /* the crows: up and off, away a while, back to the fence; under calm they are simply gone for a moment */
   crows: { caw: 0, away: 1.3, gone: 5, back: 1.5, still: 5 },
-  /* a beast at the ranch: a hop and a heart; under calm the heart shows still */
+  /* a beast at home: a hop and a heart; under calm the heart shows still */
   beast: { voice: .06, hop: .56, heart: 1.1, still: 2 },
   /* interface motion elsewhere in the polish pass: ease-out, about a quarter of a second */
   ui: .25

@@ -218,11 +218,11 @@ const both = async (p, sel, id, key = 'Enter', label) => {
     assert.equal(await p.locator('.lw-poke[data-poke="crows"]').getAttribute('aria-label'), 'Shoo the crows');
     await p.waitForTimeout(8500); st = await p.evaluate(() => DQ.pokes.state()); assert.ok(st.farms[0].every(c => c && !c.flap), 'and come back');
     await p.locator('.lw-poke[data-poke="crows"]').focus(); await p.keyboard.press('Enter'); s1 = await answered(p); assert.equal(s1.answered.crows - (s0.answered.crows || 0), 2, 'by pointer and keyboard');
-    /* the ranch */
+    /* the beasts' homes */
     await p.evaluate(() => { DQ.go('beastmastery'); DQ.ui.render(true); }); await p.waitForSelector('.rs-art.lw-poke');
-    const pat = await both(p, '.rs-art.lw-poke', 'beast', 'Enter', /^Pat /); await p.waitForTimeout(150); await shot(p, 'ranch-beast-1440');
-    const other = await p.evaluate(() => { const b = [...document.querySelectorAll('.pen[data-id]')].find(e => e.getAttribute('aria-pressed') !== 'true'); if (!b) return null; b.click(); return b.dataset.id; });
-    if (other) assert.equal(await p.evaluate(() => DQ.ui.beastSelected), other, 'a pen still selects its beast (' + pat + ')');
+    const pat = await both(p, '.rs-art.lw-poke', 'beast', 'Enter', /^Pat /); await p.waitForTimeout(150); await shot(p, 'home-beast-1440');
+    const other = await p.evaluate(() => { const b = [...document.querySelectorAll('.home-beast')].find(e => e.getAttribute('aria-pressed') !== 'true'); if (!b) return null; b.click(); return b.dataset.a; });
+    if (other) assert.equal(await p.evaluate(() => DQ.ui.beastSelected), other, 'a click still selects a beast (' + pat + ')');
     /* 1: the whole save, and the game's rolls */
     await p.waitForTimeout(500);
     /* the save itself was compared before and after every poke above (the ways in move pages, which is theirs to do) */
@@ -280,7 +280,7 @@ const both = async (p, sel, id, key = 'Enter', label) => {
           return DQ.POKE.CROWS.every(c => { const x = cv.left + c.x * k; return x > sc.left + 2 && x < sc.right - 2; }); });
       assert.ok(crowsSeen, `both crows in the farm's framing at ${w}`); await q.p.locator('.lw-poke[data-poke="crows"]').click(); await q.p.waitForTimeout(400); await shot(q.p, `farm-crows-${w}`);
       await q.p.evaluate(() => { DQ.go('beastmastery'); DQ.ui.render(true); }); await q.p.waitForSelector('.rs-art.lw-poke'); await q.p.locator('.rs-art.lw-poke').scrollIntoViewIfNeeded();
-      await q.p.locator('.rs-art.lw-poke').click(); await q.p.waitForTimeout(200); await shot(q.p, `ranch-beast-${w}`);
+      await q.p.locator('.rs-art.lw-poke').click(); await q.p.waitForTimeout(200); await shot(q.p, `home-beast-${w}`);
       assert.deepEqual(q.errors, [], `no page errors at ${w}`); await q.p.close();
     }
     console.log('PASS polish poke (browser)');

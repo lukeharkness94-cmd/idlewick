@@ -107,7 +107,7 @@ rules each stage adds; docs/rules-history.md has the decision.
   (drawing and wiring), the `poke_*` sounds in `js/audio.js` (`pokeSounds()`), `tests/polish-poke.cjs`. The hearth's
   fire (flare, sparks, crackle), mantel clock (wound to your hour, tick, tock, chime), candle (up, down) and the
   sleeper on the rug (a pat by kind; the companion's body keeps its pen); each town's bell post (its own D.TOWN_BELLS
-  bell), passers-by (a wave and a hello for the hour) and yard animals; the farm's crows; a beast at the ranch.
+  bell), passers-by (a wave and a hello for the hour) and yard animals; the farm's crows; a beast on its card in the yard.
 - Stage 3, things show where they go ("Things show where they go"): `js/travel_rules.js` (timings table, pure decisions),
   `js/travel.js` (drawing and wiring), `tests/polish-travel.cjs`. Equipping flies the item from its tile (or the bank,
   the shop, the item sheet) into its slot on the paper doll, which waits empty and settles as it lands; unequipping or a

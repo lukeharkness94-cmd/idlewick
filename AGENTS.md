@@ -154,7 +154,7 @@ dated line to the history file.
   animal, fish, tree or companion is drawn at the whole number nearest its real height (or 85% of its length) beside
   them, the fight stage's rule: never fractional, never under a little under half the hero's scale, capped by the frame
   (cap or crop, never shrink), its lowest drawn pixel on the ground line. That covers hunting's quarry, capture's beast,
-  the fish in the water, the tree, the companion in a work scene, the ranch's pens (a pen pixel is a hero pixel), the
+  the fish in the water, the tree, the companion in a work scene, the beasts' homes, the
   farm's livestock and the hearth's rug and baskets: a chicken at the shin, a moose and a bison over the hero, a
   thimblefox teapot-sized, a griffin or a kirin horse-sized. A new beast, animal, companion or work target needs a size
   there (`tests/real-scale.cjs`); one that would need 10× or more beside a 3× hero, or that its frame holds well under
@@ -387,7 +387,7 @@ dated line to the history file.
   objects in the pictures that answer a click or a key and do nothing else: the hearth's fire, mantel clock, mantel candle and
   the sleeper on the rug (a companion's body keeps the way to its pen, its head takes the pat; its voice and move by kind,
   `POKE.beastVoice`), each town scene's bell post (one stroke of that town's `D.TOWN_BELLS` bell), passers-by (a wave and
-  a hello for the hour) and yard animals, the farm's crows, the ranch sheet's beast. A poke never replaces a way in
+  a hello for the hour) and yard animals, the farm's crows, the picked beast on its card. A poke never replaces a way in
   (pick a separate target), is a real button (`.hearth-spot.lw-poke`, `data-do="poke"`, an accessible name, the scene
   glow, a 48 px target that `POKE.fitTargets` keeps from overlapping its neighbours; moving ones are one keyboard stop per
   group, arrows between them), sits where every framing shows it, is rate-limited (`POKE.rate`: a gap per poke, at most
@@ -581,10 +581,9 @@ dated line to the history file.
   and button; js/skill_expansion.js) and the farm (a click picks a plot, which says its state; its picture, state and
   one action head the right-hand column under the farm scene, above the seeds; phones keep a click that acts;
   js/ui_extra.js `UI.plotPickHtml`; plot cards are at most the production card's 180px and the field scrolls inside
-  its frame) and the ranch (your beasts in their pens at 2x in the first column, only that list scrolling; the picked
-  beast's care in the middle with no search box: a drill, going along as companion or second companion, its pen's yield; each fact said once, and the pen's tags at the top with its food in the corner, never over the beast (owner, 22 Dec 2026); the picked beast
-  with its one button, the drill queue and the food shelf on the right; phones keep the board above the sheet;
-  js/ranch.js `ranchLR`). `tests/lr-last-pages.cjs`.
+  its frame) and the beasts' homes (the row over the farm's pens and the homes, the picked home painted across the page
+  with everybody in it, and the picked beast's card on the right: who goes out, going along, a drill; each fact said once;
+  js/beast_homes.js). `tests/lr-last-pages.cjs`.
 - **Workbench** (owner, 7 Dec 2026; the skill's own extras, its method, rare find, legend, order and field notes, sit in one strip beside the picked thing's details, never under the list, 22 Dec 2026): a page reads left to right: the rail (the menu you click into), the list (the
   thing to do in it), then the thing happening with its options. An activity page is a list of rows beside one panel
   that holds the scene (one height for every work scene, gathering, recipe, thieving, hunting, capture, athletics and the practice yards alike,
@@ -1171,9 +1170,19 @@ dated line to the history file.
   ship drawn large on its slipway against Saltmere's harbour (`js/pixel_ships.js`), each part a pale ghost until fitted and filling in as its pieces
   go on; beside it every part is listed with its material and how much is fitted, a click on a part (there or on the ship) picks it, the picked part's materials follow (green enough, red short, each the route to
   its source) and one Fit button; under it, where the ship sails: each voyage's level, time, line and haul (? until found; owner, 21 Dec 2026). **Island materials** (owner, 21 Dec 2026, polish sweep decision 27: "Island-only late materials", "Masterwork II–III and town improvements"; `js/island_mats.js`, `js/pixel_island_mats.js`, `tests/island-mats.cjs`): the four late voyages each bring home one material found nowhere else, two in five voyages (Storm Spire storm glass, Cloud Shoal cloud silk, Sunken Crown crown coral, World's Edge edge pearl), each with its own drawing; Masterwork II and III and the fountain and market roof improvements ask for them, and their sources route to the voyage. Fitting saves first, then the part builds over about 3 s with its sound (a click
-  hurries it; finished at once under calm and reduced motion). A voyage's default is the ship's last order, type and
-  destination (`S.shipLast`, `DQ.voyageDefault`); before any, a trading run to the nearest island. Departures, the queue
-  and time away use it, and a hero with only the skiff who always takes the default still levels Sailing to 99.
+  hurries it; finished at once under calm and reduced motion). A voyage's default is where the ship last went and the
+  Method last chosen (`S.shipLast`, `DQ.voyageDefault`); before any, the nearest island. Departures, the queue and time away
+  use it, and a hero with only the skiff who always takes the default still levels Sailing to 99. **A ship has one choice**
+  (owner, 25 Dec 2026: "Fold into one choice"; before it each had three fittings, two hired hands and three voyage orders):
+  a finished ship reaches the first island of the next ship up, as strong sails used to let her, any trip can turn up what the
+  explore order did, and a save from before gets the materials and wages back. **The fleet** (`js/fleet.js`,
+  js/hand_fleet_1.js, `D.FLEET`, `tests/sailing-beasts.cjs`): from Sailing 25 every finished ship the hero isn't sailing
+  has a route on the Fleet tab, painted across the page: to an island and back in fifteen times the hero's own time, by game
+  time, away too, no XP, bringing home the goods (into the bank) or the coins they fetch. Until an island is picked she goes
+  to the farthest she can reach that no other ship is going to. The galleon and the wreck carry two loads. **The wreck**
+  (owner: "Raise a wreck"): from Sailing 72 every trip the hero sails helps raise two masts out of the water, five pieces
+  over about three hours, then planks and cloth make her the Late Arrival, a sixth ship. Saved in `S.fleet`; nothing in a
+  forecast.
 - **Perks are one steady line a skill** (owner, 24 and 25 Dec 2026; `D.STEADY`, `js/skill_perks.js`): what the named +1% perks added up to grows
   evenly with the level, on the skill's page and in its Perks pop-up as one sum (`UI.perkSum`). Every skill has something real to do, make,
   catch or choose at least every ten levels, and nothing is added only to fill a gap (docs/layer-audit-2026-12-24.md). Effects go
@@ -1212,7 +1221,10 @@ dated line to the history file.
   shows one pen at a time, picked from tabs of the pens you own with their ready counts (owner, 16 Dec 2026, focused
   pens), at the biggest whole-number scale that fits (2x to 8x) with a yard pixel a hero pixel, so each animal stands
   at its real size and wanders the yard on `DQ.frame` (a hive stays put; still under calm). A click selects an animal
-  for the panel on the right (Pet, Collect, Sell); each yard has its own Collect. An older save keeps every animal.
+  for the panel on the right (Pet, Collect, Sell). An older save keeps every animal. **One yard, two kinds** (owner,
+  22 and 25 Dec 2026): the farm's pens and the beasts' homes share one row of tabs over both pages (`UI.yardStrip`,
+  js/beast_homes.js; a pen's tab opens it on Farming, a home's on Beastmastery) and one gold button at its end that
+  collects the lot; no pen or home has a Collect of its own.
 - **Queue** unlocks at Hero 3; it asks how long with plain buttons.
 - **The Notice board** (owner, 21 Dec 2026, polish sweep decision 25: "Quests → Notice board", "Board picks, pages
   show progress", "One quiet progress line", "Yes, dot when ready"; `js/notice_board.js`, `tests/notice-board.cjs`): every
@@ -1343,30 +1355,39 @@ dated line to the history file.
   below Wary) and it stays; at Trusting the trap springs and its kind stays Curious, so with the answers learned a
   capture takes the tries, baits and time it did before (`DQ.captureChance`, `node scripts/model-capture-trust.cjs`;
   a species' first capture starts from Wary and takes about one try more). One bait per try, the tool used only on a
-  keep; a try that does not spring the trap pays 30% XP; a keep is a `wild_<id>` beast straight to a pen
+  keep; a try that does not spring the trap pays 30% XP; a keep is a `wild_<id>` beast straight home
   (`DQ.awardPet(id, { hatched: true })`); one you own is let go for the XP. The beast stands at its real size in the
-  scene and in its pen. Never in forecasts (which also move no trust and learn nothing). Companions caught from
+  scene and at home. Never in forecasts (which also move no trust and learn nothing). Companions caught from
   ordinary animals are let go on load (owner, 28 Nov: "Get rid"). Every companion is mythical: the bond, skill and boss
   pets that were ordinary animals are creatures of fable with the same ids and bonuses (docs/beastmastery.md). Each mythical companion has its own trick from its lore (owner, 29 Nov: a skill's speed or XP, crop growth,
   gathering, healing, damage...; `TRICK` in js/beastmastery_data.js), sized by tier. From Beastmastery 75 a second
   companion's bonus and trick count too (`DQ.setPet2`; the first stays at your side), opened by level alone; Granny
   Bramble's short side quest "Room for One More" (`js/room_for_one_more.js`, owner 13 Dec 2026: no tier, plain XP and
   coins) is offered at 75 and is done by having a second companion along. The second shows beside the first in the
-  HUD, on Hero's paper doll, on its ranch pen and Collection card, and in the first basket by the hearth's rug (the rug
-  holds one); work scenes and the fight stage keep the first only. A mythical beast kept in its pen makes its
-  kind's material every 30 minutes, up to 12 batches (`D.PEN_YIELD`, js/ranch.js). Before the first beast the Ranch shows the newest beasts you can try for now (picture, kind, level, what is missing; ??? until tried), each a route that picks it in Capture without starting a try (owner, 21 Dec 2026). Eggs hatch the four bond beasts first,
+  HUD, on Hero's paper doll, on its sign at home, and in the first basket by the hearth's rug (the rug
+  holds one); work scenes and the fight stage keep the first only. **Beasts live
+  together and go out for you** (owner, 25 Dec 2026: "Who goes out"; `js/beast_homes.js`, painted in js/hand_homes_1.js,
+  `D.HOMES`, `tests/sailing-beasts.cjs`, `tests/beast-homes-ui.cjs`): five homes by kind, the burrows from the start and the
+  crag, warm pools, meadow and den each built once from the level of the first beast that wants it (17, 24, 27, 57); until
+  then a beast shares the burrows and stays in. From each home one goes out, two from Beastmastery 40, three from 70: the
+  ones the hero says, any place left going to the most experienced. Each brings back a thing of its own every half an hour
+  of game time (`D.BEAST_FIND`, thirty different ones), six hours of it at most, collected with the farm's; a companion is
+  along with the hero, so it doesn't go out, and beasts nobody captures (eggs, bonds, gifts) stay at home. The home is one
+  painting across the page with everybody in it at their real size, wandering on `DQ.frame` (still under calm), names over
+  the picked one, the ones that go out and the companion. What a level does for a companion's bonus is one line with the
+  other steady gains, not a named perk. Saved in `S.homes`; nothing in a forecast. Before the first beast the page shows the newest beasts you can try for now (picture, kind, level, what is missing; ??? until tried), each a route that picks it in Capture without starting a try (owner, 21 Dec 2026). Eggs hatch the four bond beasts first,
   then mythical beasts you could already catch. No bond XP from captures. **Drills** (owner, 13 Dec 2026: "the
-  45-minute deliberate-training cooldown is deleted; training becomes queued drills"): feeding a beast at the ranch
+  45-minute deliberate-training cooldown is deleted; training becomes queued drills"): feeding a beast on its card
   queues a drill, up to three a beast (`DQ.DRILL`, `S.pets.drills[id] = [{ ends, food, xp }]`), each ten minutes of
   game time (live and away) and one cooked food, no coins, paid when queued; the next starts when one ends. A drill
   pays a third of the old session's bond XP (a full queue is one old session, about 50 drills to a full bond) and a
   little Beastmastery XP when it ends; a beast whose bond filled gets its food back; nothing in a forecast; time away
   pays the drills that ended (`DQ.settleDrills`). Drills and wins stay the only bond growth; ten bond levels as in
   docs/beastmastery.md.
-- **Eggs** are lucky finds: 1 in 2,000 skilling actions and 1 in 500 victories or catches (`D.EGG_DROP`), hatching at the
-  ranch after 10/30/60 minutes; all older egg sources stay and hatch only companions that exist. Expeditions are
+- **Eggs** are lucky finds: 1 in 2,000 skilling actions and 1 in 500 victories or catches (`D.EGG_DROP`), hatching in the
+  yard after 10/30/60 minutes; all older egg sources stay and hatch only companions that exist. Expeditions are
   retired: none can be sent; one already out resolves once. Only the assigned companion gives its bonus. A beast's
-  real odds and your tries show in the Museum's Menagerie card (`js/collection.js`); a hatching egg's countdown is on the Ranch.
+  real odds and your tries show in the Museum's Menagerie card (`js/collection.js`); a hatching egg's countdown is under the beasts' homes.
 
 ### Quests, story and the world
 - **Approved Muse additions** (owner, 30 Nov 2026; docs/muse-implementation.md): Combat has simple saved tactics,
@@ -1526,7 +1547,7 @@ dated line to the history file.
   page (its old id opens the Museum, `js/collection.js`): a museum entry picked shows its odds and your tries in the
   side card (`UI.museumOdds`): a beast's source in the Menagerie, a boss's rare drops in the Trophy Hall, a lucky find's
   count toward the certain one in Lucky finds (the old Rare finds wing; `DQ.depthRareInfo`); a hatching egg's
-  countdown is on the Ranch. The Hall of Creatures asks each met creature for its most likely material drop (never
+  countdown is under the beasts' homes. The Hall of Creatures asks each met creature for its most likely material drop (never
   coins, containers or gear; one under 5% asks for nothing and fills on the first defeat; `DQ.hallDrop`), given from
   the pack or bank with the gold Give button, spent and saved together or not at all, once (`S.museum.gifts`, never
   in a forecast); an unmet creature stays unnamed and asks for nothing. Achievements keep only feats: a skill's 99,
@@ -1832,4 +1853,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`. `ls tests` is the full list.

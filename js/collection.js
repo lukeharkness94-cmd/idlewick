@@ -2,7 +2,7 @@
    Collection page is gone: each museum wing's side panel shows, for the entry picked, its real odds and how many tries
    the hero has had, read from the live save: a beast's source in the Menagerie, a boss's rare drops in the Trophy
    Hall, a lucky find's count in Lucky finds, and the drop a creature's Hall of Creatures entry asks for. Hatching eggs
-   and their countdowns live on the Ranch. Nothing here changes any odds. Each try is its own roll; the meter only
+   and their countdowns live in the yard. Nothing here changes any odds. Each try is its own roll; the meter only
    compares your tries with the average needed, so a long dry streak is visible and honest. The old page id opens the
    Museum. */
 (() => {
@@ -22,9 +22,9 @@ const meter = (tries, p) => { const exp = Math.max(1, Math.round(1 / p)), pct = 
 const row = (cls, art, name, sub, right) => `<div class="mu-odds-row ${cls}"><span class="mu-odds-art">${art}</span><span class="mu-odds-t"><b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="mu-odds-o">${right}</span></div>`;
 const tries = (n, unit, p) => `<small class="mu-tries">${fmt(n)} ${unit} so far</small>${meter(n, p)}`;
 const itemArt = (id, known) => `<span class="activity-item-art ${known ? '' : 'blackout'}" style="--art-size:32px">${Q.itemIco(D.ITEMS[id])}</span>`;
-/* a beast in the Menagerie: where it comes from, its odds and your tries, or the egg warming on the Ranch */
+/* a beast in the Menagerie: where it comes from, its odds and your tries, or the egg warming in the yard */
 const beastOdds = id => { const own = S().pets.owned[id], egg = Q.eggOf && Q.eggOf(id); if (own) return '';
-  if (egg) return `<p class="mu-odds-line">An egg is warming on the Ranch, hatches in <span data-beast-due="${egg.due}">${Q.fmtTime(Math.max(0, egg.due - Date.now()))}</span></p>`;
+  if (egg) return `<p class="mu-odds-line">An egg is warming in the yard, hatches in <span data-beast-due="${egg.due}">${Q.fmtTime(Math.max(0, egg.due - Date.now()))}</span></p>`;
   const o = Q.petOdds(id); if (!o || o.where === 'Unknown') return '';
   const odds = o.price ? `${fmt(o.price)} coins` : o.luck ? (o.p ? `${oneIn(o.p)} each task, ${oneIn(o.kill)} each victory` : '') : o.per === 'try' && o.p ? `${Math.round(o.p * 100)}% chance a try` : o.trap ? `${o.tracks}/5 tracks` : o.p ? `${oneIn(o.p)} per ${o.per}` : '';
   const counted = o.p && !o.luck && o.per !== 'try' && !o.price;

@@ -139,3 +139,41 @@
 :root:root:root.short #view .stand-scene-fleet{height:380px}
 :root:root:root.short #view .stand-scene-fleet .stand-bg{left:-78px}
 }
+@layer controls{
+/* the yard: one row over the farm's pens and the beasts' homes, and the button that empties the lot (js/beast_homes.js) */
+:root:root #view .yard-strip{display:flex;align-items:center;gap:12px;flex:none;margin:0;padding:8px 10px 10px;border-radius:12px;background:var(--panel)}
+:root:root #view .farm-estate>.yard-strip{margin:0}
+:root:root #view .yard-strip>.yard-tabs{display:flex;flex:1 1 auto;flex-wrap:nowrap;gap:8px;min-width:0}
+:root:root:root:root #view .yard-strip .yard-tabs>.btn{display:grid!important;flex:0 1 auto;justify-items:center;align-content:center;gap:1px;min-width:0!important;min-height:52px!important;height:auto!important;padding:4px 14px 5px!important;border-radius:8px!important}
+:root:root #view .yard-strip .yard-tabs b{font:var(--fw-regular) var(--fs-ctl)/var(--lh-tight) var(--f-body);white-space:nowrap}
+:root:root #view .yard-strip .yard-tabs small{display:inline-flex;align-items:center;gap:4px;font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-body);white-space:nowrap;color:inherit}
+:root:root #view .yard-strip .yard-tabs small .ic{width:12px;height:12px}
+:root:root #view .yard-gap{flex:none;align-self:center;width:2px;height:34px;margin:0 4px;border-radius:4px;background:#9aa3a7}
+:root:root:root:root #view .yard-strip>.yard-all{flex:none;margin-left:auto!important;min-height:48px!important;white-space:nowrap}
+:root:root:root.lw-1600 #view .yard-strip .yard-tabs{gap:7px}
+:root:root:root:root.lw-1600 #view .yard-strip .yard-tabs>.btn{padding:4px 10px 5px!important}
+/* where the beasts live: each one at its real size, its name over its head when it's picked, goes out, or is with you */
+:root:root #view>.yard-strip+.stand{flex:1 1 0;height:auto;min-height:0}
+:root:root #view .stand-home>.stand-main{min-height:0}
+:root:root #view .stand-home .stand-scene{flex:0 1 var(--sh);height:auto;min-height:250px}
+:root:root:root.short #view .yard-all>.ya-n{display:none}
+:root:root:root:root #view .home-beast{left:0;bottom:0;translate:-50% 0;will-change:transform}
+:root:root:root:root #view .home-beast:is(:hover,:focus-visible){z-index:301!important}
+:root:root #view .home-signs{position:absolute;inset:0;z-index:310;pointer-events:none}
+:root:root #view .home-signs>.home-sign{left:0;top:auto;bottom:0;translate:none;opacity:0;transition:opacity var(--t-fast) var(--ease-settle);will-change:transform}
+:root:root #view .home-signs>.home-sign:is(.on,.says,.look){opacity:1}
+:root:root #view .home-signs>.home-sign.on{background:var(--nav-on);color:#1d2933;box-shadow:0 0 0 2px #2f4c63}
+:root:root #view .home-signs>.home-sign.look{z-index:2}
+:root:root #view .stand-scene.empty>.stand-bg{filter:saturate(.35) brightness(.72)}
+:root:root #view .home-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+:root:root:root:root #view .home-foot>.ranch-hatchery{flex:1 1 auto;margin:0!important;padding:8px 12px 10px!important;border-radius:8px;background:var(--ground)!important;box-shadow:none!important}
+:root:root #view .home-foot .ranch-eggs-link{margin:0 0 0 auto}
+:root:root #view .hb-head{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center}
+:root:root:root:root #view .hb-head .rs-art.lw-poke{width:76px!important;height:76px!important;padding:6px;display:grid;place-items:center}
+:root:root #view .hb-head .rs-art img{width:64px!important;height:64px!important}
+:root:root #view .hb-who{display:grid;gap:5px;min-width:0}
+:root:root #view .hb-bond{justify-self:start;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:var(--ink)}
+:root:root #view .hb-who>.bar{height:8px}
+:root:root #view .hb-drill .rs-drills{margin:0;display:flex;align-items:center;gap:10px;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body)}
+:root:root #view .hb-food{font:var(--fw-regular) var(--fs-body)/var(--lh-snug) var(--f-body)}
+}

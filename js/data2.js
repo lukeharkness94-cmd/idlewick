@@ -26,7 +26,7 @@ D.PETS = [
 D.PET = Object.fromEntries(D.PETS.map(p => [p.id, p]));
 /* companions are mythical only (owner, 28 Nov 2026: "Beastmastery should be mythical creatures" and "There should be
    NO animals the same in either"): the pets that were ordinary animals became small folk of fable, ids and bonuses
-   unchanged. One line of lore each, shown on the ranch. */
+   unchanged. One line of lore each, shown on its card at home. */
 const LORE = {
   biscuit: 'A brownie who tidies the woodpile at night and brings back things you’ve dropped. You pay it in biscuits.',
   toast: 'A harvest sprite. It gets up before the cockerel and warms the soil, and leaves crumbs.',

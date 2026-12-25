@@ -7,7 +7,7 @@
      (anything in D.MON: monsters, hunting animals, bosses), 'beast' (a companion, D.PET: its own size, or the mythical
      beast it was caught as), 'myth' (D.MYTHS), 'livestock' (D.ANIMALS), 'fish', 'tree' or 'rock' (work targets).
    - DQ.realScale({ kind, id, drawn, drawnW, heroK, maxPx, maxW }): the same rule for the scenes outside combat (the
-     hearth, hunting, capture, the ranch, the farm, the work scenes): { s, want, capped, wants64 }.
+     hearth, hunting, capture, the farm, the work scenes): { s, want, capped, wants64 }.
    - D.CREATURE_SIZE: every creature's size, filled on first use from the list below, then from its name, its archetype
      (js/combat_motion_rules.js) and its tier, so a new creature gets a sensible size without anyone listing it.
    - DQ.stageScale(o): the whole-number scale a sprite is drawn at so it stands its real height beside the hero.
@@ -135,13 +135,13 @@ const stageScale = ({ real, len = 0, drawn, drawnW = 0, heroDrawn = 31, heroK = 
 };
 /* ---------- the scenes outside combat ----------
    Each scene shows the hero at a whole-number page scale (heroK): the activity scenes (hunting, capture, the farm, the
-   work scenes) and a ranch pen at 3x, the hearth room at twice its own scale (the room is 3x on desktop, so the hero
+   work scenes) at 3x, the hearth room at twice its own scale (the room is 3x on desktop, so the hero
    is 6x there and 2x on a phone). Everything that stands beside the hero there is drawn at the same rule as the fight
    stage: the whole number nearest its real height (or 85% of its length) beside the hero, never under
    minScale(heroK), and never taller than the scene's frame (maxPx) or wider than its room (maxW). A thing that would
    need 10x or more beside a 3x hero (its pixels three times the hero's) or is held far under its size by the frame
    wants a bigger drawing: realScale says so (wants64), and the list is in docs/real-scale.md. */
-const SCENES = { hearth: { heroPerRoom: 2 }, hunt: { heroK: 3 }, capture: { heroK: 3 }, farm: { heroK: 3 }, work: { heroK: 3 }, ranch: { heroK: 'pen' } };
+const SCENES = { hearth: { heroPerRoom: 2 }, hunt: { heroK: 3 }, capture: { heroK: 3 }, farm: { heroK: 3 }, work: { heroK: 3 } };
 const realScale = ({ kind = 'creature', id, size, drawn, drawnW = 0, heroDrawn = 31, heroK = 3, maxPx = Infinity, maxW = Infinity } = {}) => {
   const z = size || realSize(kind, id), px = heroDrawn * heroK / HERO_H;
   let want = (z.h * px) / Math.max(1, drawn); if (z.l && drawnW) want = Math.max(want, .85 * (z.l * px) / drawnW);

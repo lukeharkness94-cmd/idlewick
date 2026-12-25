@@ -61,6 +61,7 @@ const build = (cost, apply) => {
   apply();
   if (Q.save && !Q.save()) { Q.S = before; if (Q.xpAliases) Q.xpAliases(Q.S); if (Q.fxDirty) Q.fxDirty(); Q.toast('The build could not be saved, so nothing was spent.', true); Q.emit('farm'); Q.emit('house'); return false; }
   return true; };
+Q.buildPay = build; /* the beasts' homes pay the same way (js/beast_homes.js) */
 Q.buyPlot = () => { const F = S().farm, cost = Q.buildCost('plot'); if (!cost) return Q.toast('No more land to buy', true);
   if (!build(cost, () => { F.plotsBought++; Q.syncPlots(); })) return false;
   Q.sfx('buy'); Q.log(`You fence and dig a new plot.`); Q.emit('farm'); return true; };

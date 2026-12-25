@@ -45,12 +45,13 @@ const over = (a, b) => a.l < b.r - 1 && a.r > b.l + 1 && a.t < b.b - 1 && a.b > 
     assert.ok(toast.note, 'the toast shows'); assert.ok(toast.gold.length, 'the shop has a gold button');
     assert.deepEqual(toast.gold.filter(g => over(g, toast.note)).map(g => g.x), [], 'no gold button is under the toast'); assert.ok(toast.note.t > 0, 'and it stays on the page');
     assert.equal(new Set(await p.evaluate(() => _spots)).size, 1, 'the toast stays where it was put');
-    /* 5: the Ranch */
+    /* 5: the beasts' homes */
     const ranch = await p.evaluate(async () => { const S = DQ.S; S.settings.notify = false; for (const id of ['bond_wolf', 'bond_boar', 'biscuit']) if (!S.pets.owned[id]) DQ.awardPet(id, { hatched: true }); DQ.closeModal(); DQ.S.unlocked.beastmastery = true; S.inv.bread = 40; DQ.setPet('bond_wolf'); DQ.ui.beastMode = 'beasts'; DQ.go('beastmastery'); DQ.ui.render(true); for (let i = 0; i < 6; i++) DQ.closeModal(); await new Promise(r => setTimeout(r, 200));
       const box = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, x: e.className }; };
-      return { search: !!document.querySelector('#view .activity-search, #view input[type=search]'), pens: [...document.querySelectorAll('#view .pen:not(.empty)')].map(e => ({ beast: box(e.querySelector('.pen-beast')), tags: [...e.querySelectorAll('.pen-flag,.pen-bond,.pen-bowl')].map(box) })) }; });
-    assert.ok(!ranch.search, 'no search box over two to four cards'); assert.ok(ranch.pens.length >= 3 && ranch.pens.some(x => x.tags.some(t => /pen-flag/.test(t.x))), 'beasts in their pens, one flagged');
-    for (const pen of ranch.pens) { assert.deepEqual(pen.tags.filter(t => over(t, pen.beast)).map(t => t.x), [], 'no tag over the beast'); for (const s of pen.tags) for (const t of pen.tags) if (s !== t) assert.ok(!over(s, t), `${s.x} over ${t.x}`); }
+      return { search: !!document.querySelector('#view .activity-search, #view input[type=search]'), signs: [...document.querySelectorAll('#view .home-sign.says, #view .home-sign.on')].map(e => ({ sign: box(e), beast: box(document.querySelector(`#view .home-beast[data-a="${e.dataset.for}"]`)) })) }; });
+    assert.ok(!ranch.search, 'no search box over a page of beasts'); assert.ok(ranch.signs.length >= 1, 'the companion has its sign');
+    for (const x of ranch.signs) assert.ok(x.sign.b <= x.beast.b, 'a sign stands over its beast');
+    for (const a of ranch.signs) for (const c of ranch.signs) if (a !== c) assert.ok(!over(a.sign, c.sign), 'no sign over another');
     await p.close();
     /* 4: the smallest desktop window */
     const q = await open(...MIN), cut = await q.evaluate(async () => { const bad = [];

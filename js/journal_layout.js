@@ -15,9 +15,9 @@ const gather = () => { const st = document.querySelector('#view .activity-stage'
   for (const p of parts) under.appendChild(p); };
 /* One ribbon a page (AGENTS.md section 2, Open journal): the page's own title wears the leather ribbon and no other
    heading does. An activity's list heading, the Quests and Shop headers first; otherwise the first heading of the
-   first panel on the page. Pictures (the scene, the ranch strip, the fight) and pop-ups are never searched. */
+   first panel on the page. Pictures (the scene, the fight) and pop-ups are never searched. */
 const TITLE = ['.activity-choices .phead h2', '.journal-header h2', '.shophead h2', '.shop-upgrade-header h2', '.settings-navigation h1', '.magic-heading h2', '.skillhero h2', '.phead h2', '.panel>h2', '.panel h1', '.panel h2'];
-const SKIP = '.activity-scene,.home-scene,.ranch-strip,.arena,.combat-x,.modal,[hidden]';
+const SKIP = '.activity-scene,.home-scene,.stand-scene,.arena,.combat-x,.modal,[hidden]';
 const shown = h => h.getClientRects().length && !h.closest(SKIP);
 const ribbon = () => { const v = document.getElementById('view'); if (!v) return;
   for (const h of v.querySelectorAll('.page-ribbon')) h.classList.remove('page-ribbon');

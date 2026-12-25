@@ -57,7 +57,9 @@
     const beasts = Object.entries(sum.beasts || {}).filter(([, b]) => b.xp >= 1).map(([id, b]) => `${esc(D.PET[id]?.name || id)} +${fmt(b.xp)} bond XP${b.to > b.from ? `, bond ${b.from} to ${b.to}` : ''}`);
     /* an evolution or a bond milestone has its own words; a capture already has its own note */
     const events = (sum.beastEvents || []).filter(e => ['evolution', 'milestone'].includes(e.kind)).map(e => esc(e.text));
-    if (beasts.length || events.length) out.push(news('paw', 'Your beasts:', [beasts.join(', '), ...events].filter(Boolean).join('. ') + (events.length ? '' : '.'), '#9cc48a'));
+    /* what the ones that go out have waiting (js/beast_homes.js) */
+    const wait = Q.homesReady ? Q.homesReady() : 0;
+    if (beasts.length || events.length || wait) out.push(news('paw', 'Your beasts:', [beasts.join(', '), wait ? `${wait === 1 ? 'One thing' : fmt(wait) + ' things'} to collect in the yard` : '', ...events].filter(Boolean).join('. ') + (events.length ? '' : '.'), '#9cc48a'));
     return out;
   }
   function noticed(sum) {
@@ -84,6 +86,7 @@
     if (place) return { kind: 'project', id: site.id, label: `Finish it: ${place.name}`, fn: () => UI.DO.openproject(site.id) };
     const farm = Q.actionTargets('farming') || [];
     if (farm.length) return { kind: 'farm', label: farm.some(t => t.kind === 'crop') ? 'Pick your crops' : 'Collect from your animals', fn: () => Q.go('farming') };
+    if (Q.homesReady && Q.homesReady()) return { kind: 'beasts', label: 'Collect from your beasts', fn: () => UI.DO.homego(D.HOMES.map(h => h.id).sort((a, b) => Q.homeReady(b) - Q.homeReady(a))[0]) };
     return null;
   };
   /* raw fish and meat brought home can go straight on the fire, after the task that is running */

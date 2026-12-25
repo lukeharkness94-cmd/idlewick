@@ -23,7 +23,7 @@
        afterwards, so with the answers learned a capture takes as many tries as before (DQ.captureChance);
      - one bait per try, used whether it works or not; the tool goes home with the beast you keep;
      - Beastmastery XP per try on the same scale as Hunting XP (a try that does not spring the trap pays 30%);
-     - a success keeps the beast (DQ.awardPet('wild_<id>', { hatched: true })): straight to your pens, no egg. A beast
+     - a success keeps the beast (DQ.awardPet('wild_<id>', { hatched: true })): straight home to the yard, no egg. A beast
        you already own is tagged and let go instead: full XP, no duplicate, the tool is kept.
    A beast's name stays ??? until you have tried to catch one. Never in a forecast.
 
@@ -124,11 +124,11 @@ Q.KIND_EXT.capture = {
       Q.take(K.tool, 1);
       Q.awardPet(pid(m.id), { hatched: true, quiet: true, via: 'caught' }); if (S().pets.owned[pid(m.id)]) S().pets.owned[pid(m.id)].caught = Date.now(); if (Q.migrateBeasts) Q.migrateBeasts(S());
       C.kept = (C.kept || 0) + 1; S().stats.captures = (S().stats.captures || 0) + 1; Q.qev('capture', m.id);
-      const p = D.PET[pid(m.id)], text = `You caught ${DQ.aN(m.name.toLowerCase())} alive in your ${D.ITEMS[K.tool].name.toLowerCase()}. It is in your pens.`;
+      const p = D.PET[pid(m.id)], text = `You caught ${DQ.aN(m.name.toLowerCase())} alive in your ${D.ITEMS[K.tool].name.toLowerCase()}. It’s at home in your yard now.`;
       event('capture', pid(m.id), text);
       if (!Q.sim.on) { Q.log(text, 'quest'); Q.sfx && Q.sfx('gem');
-        Q.notify({ kind: 'unlock', key: 'capture:' + m.id, art: { kind: 'creature', id: m.id }, icon: 'paw', col: p ? p.col : '#d08a5a', title: `Caught: ${m.name}`, text: `In your pens. As your companion, ${p ? p.text.charAt(0).toLowerCase() + p.text.slice(1) : 'it gives a small bonus'}.`, sound: false, burst: true, ttl: 9000,
-          action: S().pets.active === pid(m.id) ? { label: 'See the ranch', fn: () => { UI.beastMode = 'beasts'; Q.go('beastmastery'); } } : { label: 'Make companion', fn: () => Q.setPet(pid(m.id)) } });
+        Q.notify({ kind: 'unlock', key: 'capture:' + m.id, art: { kind: 'creature', id: m.id }, icon: 'paw', col: p ? p.col : '#d08a5a', title: `Caught: ${m.name}`, text: `It’s at home in your yard. As your companion, ${p ? p.text.charAt(0).toLowerCase() + p.text.slice(1) : 'it gives a small bonus'}.`, sound: false, burst: true, ttl: 9000,
+          action: S().pets.active === pid(m.id) ? { label: 'See them at home', fn: () => { UI.beastMode = 'beasts'; Q.go('beastmastery'); } } : { label: 'Make companion', fn: () => Q.setPet(pid(m.id)) } });
         Q.emit('pets'); Q.emit('capturekept', m); }
     } else if (!Q.forecasting) {
       C.released = (C.released || 0) + 1;
@@ -205,13 +205,6 @@ if (odds0) Q.petOdds = id => { const p = D.PET[id], s = (p && p.src) || {}, spec
     return { where: `Capture, Beastmastery ${m ? m.bl : '?'}${open ? '' : ' (not yet)'}`, p: open ? Q.captureChance(m.id) : 0, per: 'try', tries: rec().tries[s.myth] || 0, unit: 'tries', go: 'beastmastery' }; }
   return odds0(id); };
 
-/* a caught beast's journey starts with the catch, not an egg (eggs.js UI.beastJourney) */
-const journey0 = UI.beastJourney;
-if (journey0) UI.beastJourney = id => { const h = journey0(id), o = S().pets.owned[id]; if (!h || !o || !o.caught) return h;
-  const day = new Date(o.caught).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-  return h.replace(/<li class="on"[^>]*>[\s\S]*?<\/li>/, `<li class="on" data-tip="text:Caught alive, ${esc(day)}"><span class="bj-ic">${ico('paw')}</span><small>Caught</small></li>`)
-    .replace(/(<li class="on"[^>]*><span class="bj-ic">[\s\S]*?<\/span><small>)Hatched(<\/small>)/, '$1In your pens$2'); };
-
 /* ---------- the Capture tab ---------- */
 const tierList = i => D.MYTHS.filter(m => m.tier === i);
 const defaultTier = () => { const L = Q.lvl('beastmastery'); let t = 0; D.HUNT_TIERS.forEach((T, i) => { if (L >= T.lo) t = i; }); return t; };
@@ -250,7 +243,7 @@ UI.captureView = () => {
   const head = '';
   const choices = tierList(UI.captureTier).map(m => { const id = m.id, open = L >= m.bl, seen = Q.mythSeen(id), mineNow = owned(id), need = open ? Q.captureNeed(id) : '', trust = D.TRUST[Q.captureTrust(id)], p = D.PET[pid(id)], K = Q.captureKit(id), learned = seen ? Q.captureReadLine(id) : '';
     return { id, name: seen ? m.name : '???', artKind: 'creature', artId: id, yieldId: null, locked: !open, revealed: false, blocked: !open || !!need, reason: open ? need : `Needs Beastmastery ${m.bl}`, short: open ? '' : `Level ${m.bl}`,
-      caption: mineNow ? 'In your pens' : `${D.CAPTURE_KINDS[m.kind]}, Level ${m.bl}`, stateText: need ? need.replace(/^Needs /, 'No ') : mineNow ? `${trust}, tag & release` : trust,
+      caption: mineNow ? 'In your yard' : `${D.CAPTURE_KINDS[m.kind]}, Level ${m.bl}`, stateText: need ? need.replace(/^Needs /, 'No ') : mineNow ? `${trust}, tag & release` : trust,
       tip: learned ? `${m.name}: ${learned}` : '',
       info: `${kitLine(K)}${trustChips(id)}${open ? planBlock(id) : ''}<p class="dim">Each try, read it and answer. A right answer brings it a stage closer, a wrong one sets it back. At Trusting the ${esc(D.ITEMS[K.tool].name.toLowerCase())} springs. ${Q.captureXpShown(id, true)} Beastmastery XP a capture, ${Q.captureXpShown(id, false)} a try without one.</p>${learned ? `<p class="capture-learned">${ico('book')}${esc(learned)}</p>` : ''}${seen ? `<p class="capture-note">${esc(m.note)}</p>` : ''}<p class="capture-gives">${mineNow ? `${ico('paw')} Already yours: a capture is let go again, for the XP.` : `${ico('paw')} Caught, it goes to your pens. As your companion, ${esc(p ? p.text.charAt(0).toLowerCase() + p.text.slice(1) : 'it gives a small bonus')}.`}</p>` }; });
   if (!choices.length) return head + `<div class="activity-workspace task-panel lr-flow">${nav}${UI.emptyState('lens', 'Not a hoofprint.', `No ${esc(T.name.toLowerCase())} beasts.`)}</div>`;
@@ -302,6 +295,6 @@ Q.on('captureresult', res => {
   /* the card's stage and the learned marks are on the page: redraw them once the result has been read */
   paint(); showTimer = setTimeout(() => { showing = null; const s2 = document.querySelector('#view .activity-scene.capture'); if (s2) delete s2.dataset.result; if (UI.view === 'beastmastery' && UI.beastMode === 'capture' && !res.k && (res.reveal || res.s0 !== Math.min(1, res.s1))) UI.render(false); paint(); }, 1600);
 });
-/* a capture that keeps the beast redraws the tab, so the card says "In your pens" */
+/* a capture that keeps the beast redraws the tab, so the card says "In your yard" */
 Q.on('capturekept', () => { if (UI.view === 'beastmastery' && UI.beastMode === 'capture') setTimeout(() => UI.render(false), 1700); });
 })();

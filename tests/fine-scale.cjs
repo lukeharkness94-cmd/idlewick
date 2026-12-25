@@ -203,7 +203,7 @@ const { chromium } = require('playwright');
     await p.waitForTimeout(600); scenes.hunt = await shown('#view .activity-scene.hunt .scene-target img'); scenes.pet = await shown('#view .scene-pet img');
     await p.evaluate(() => { DQ.stopAct(); const K = DQ.captureKit('griffin'); DQ.S.inv[K.tool] = 5; DQ.S.inv[K.bait] = 20; DQ.ui.DO.capturepick('griffin'); DQ.startAct('capture', 'griffin'); DQ.ui.render(true); });
     await p.waitForTimeout(600); scenes.capture = await shown('#view .activity-scene.capture .scene-target img');
-    await p.evaluate(() => { DQ.stopAct(); DQ.ui.beastMode = 'beasts'; DQ.go('beastmastery'); DQ.ui.render(true); }); await p.waitForTimeout(600); scenes.pens = await shown('#view .pen[data-id] .pen-beast img');
+    await p.evaluate(() => { DQ.stopAct(); DQ.ui.beastMode = 'beasts'; DQ.go('beastmastery'); DQ.ui.render(true); }); await p.waitForTimeout(600); scenes.homes = await shown('#view .home-beast img');
     await p.evaluate(() => { DQ.S.beast.kills.bandit = 40; DQ.ui.openGuide('bandit'); }); await p.waitForTimeout(400); scenes.plate = await shown('.fguide .gsprite img'); await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); });
     for (const [n, list] of Object.entries(scenes)) { assert.ok(list.length, n + ' is on screen');
       for (const r of list) { assert.equal(r.perPx, 1, `${n}: one art pixel per design px ${JSON.stringify(r)}`); if (r.k > 1) assert.ok(r.fine > .2, `${n}: drawn at its detail ${JSON.stringify(r)}`); } }

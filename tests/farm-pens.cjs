@@ -54,9 +54,10 @@ const { chromium } = require('playwright');
     assert.deepEqual({ yards: r.yards, per: r.per, next: r.next }, { yards: 3, per: [2, 2, 0], next: false }, 'each pen is its own yard with its animals: ' + JSON.stringify(r));
     assert.ok(Number.isInteger(r.k) && r.k >= 2 && r.k <= 8 && r.sized, 'the yards draw at a whole-number scale and each animal at its real size: ' + JSON.stringify(r));
     await p.locator('#view [data-do=farmpen][data-a="0"]').click();
-    await p.locator('#view .yard[data-pen="0"] [data-do="collectpen"]').click();
+    /* one button over the row collects every pen, and the beasts' homes with them (owner, 25 Dec 2026; it was one a pen) */
+    assert.equal(await p.locator('#view [data-do="collectpen"], #view [data-do="collectall"]').count(), 0); await p.locator('#view [data-do="yardcollect"]').click();
     r = await p.evaluate(() => DQ.S.farm.animals.map(a => a.stored));
-    assert.deepEqual(r, [0, 0, 1, 1], 'Collect empties only its own yard');
+    assert.deepEqual(r, [0, 0, 0, 0], 'Collect everything empties every yard');
     await p.locator('#view [data-do=farmpen][data-a="1"]').click();
     await p.locator('#view .farm-an[data-i="2"]').click(); await p.waitForTimeout(200);
     r = await p.evaluate(() => ({ sel: DQ.ui.farmSel, panel: document.querySelector('#view .farm-sel')?.dataset.i, name: document.querySelector('#view .farm-sel .fs-t b')?.textContent }));

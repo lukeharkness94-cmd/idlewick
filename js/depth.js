@@ -310,9 +310,13 @@ D.DEPTH = {
     st(90, 'Buried by the road', 'legend', `Digging in a town’s own weather or hour ${LEGEND_SURE}`),
     st(99, 'Your name on the map', 'have', 'Your ruins do more: lookouts double rare finds, gardens grow twice as much and a stall’s walks double up 10% more often.', { unl: 'Your name on the map' })],
   beastmastery: [
-    st(30, 'Stronger bonds', 'have', 'Your beasts\' bonuses are 15% stronger.', { unl: 'Beast bonuses +15%' }),
-    st(40, 'Skilled beasts', 'have', 'Skilled beasts can be caught.', { unl: 'Skilled beasts' }),
+    st(17, 'The crag', 'have', 'A home for winged beasts, up in the snow above Cold Edge.', { unl: 'Build the crag for winged beasts' }),
+    st(24, 'The warm pools', 'have', 'A home for spirits, who like their water hot.', { unl: 'Build the warm pools for spirits' }),
+    st(27, 'The meadow', 'have', 'A home for hoofed beasts, with a stream through it.', { unl: 'Build the meadow for hoofed beasts' }),
+    st(40, 'Two go out', 'have', 'Two beasts from every home go out and find things for you, and skilled beasts can be caught.', { unl: 'Send two beasts out from each home' }),
+    st(57, 'The den', 'have', 'A home for fierce beasts, in the Hollow King’s old kennels.', { unl: 'Build the den for fierce beasts' }),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for goes at a wild beast now ask for three times as many, and pay for it.'),
+    st(70, 'Three go out', 'have', 'Three beasts from every home go out for you.', { unl: 'Send three beasts out from each home' }),
     st(80, 'Master beasts', 'have', 'Master beasts can be caught.', { unl: 'Master beasts' })],
   /* Athleticism (js/athletics_data.js): every step is something the gauntlet already opens at that level */
   athletics: [

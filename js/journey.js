@@ -466,7 +466,7 @@ DQ.forgeStep = req => {
    preparation from the real save (DQ.prepAdvice) until the forecast favours you. */
 /* English plurals for creature names: witches, wolves, mice; names that end in s keep it */
 /* "6 more bronze bars", "3 grain mash": countable things take their plural, stuff (ore, flax, mash, timber...) does not */
-DQ.countName = (n, name) => n > 1 && !/(ore|wheat|starfruit|flax|wool|down|timber|cloth|leather|hide|sand|clay|coal|dust|resin|sap|thatch|straw|glass|stone|silk|tallow|wax|oil|ivory|bone|fur|mash|meat|game|bait|fish|shrimp|stew|bread)$/i.test(name) ? DQ.plural(name) : name;
+DQ.countName = (n, name) => n > 1 && !/(ore|wheat|starfruit|flax|wool|down|timber|cloth|leather|hide|sand|clay|coal|dust|resin|sap|thatch|straw|glass|stone|silk|tallow|wax|oil|ivory|bone|fur|mash|meat|game|beef|pork|mutton|venison|tuna|milk|cheese|honey|bait|fish|shrimp|stew|bread)$/i.test(name) ? DQ.plural(name) : name;
 DQ.plural = n => /(ch|sh|x|ss|ato)$/i.test(n) ? n + 'es' : /wolf$/i.test(n) ? n.slice(0, -1) + 'ves' : /[^aeiou]y$/i.test(n) ? n.slice(0, -1) + 'ies' : /s$/.test(n) ? n : n + 's';
 DQ.regionBoss = () => { for (const t of D.TOWNS) { const b = D.MON[t.boss]; if (b && !(S().towns[t.id] && S().towns[t.id].boss)) return b; } return null; };
 DQ.regionNext = () => {

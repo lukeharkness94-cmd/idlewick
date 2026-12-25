@@ -17,8 +17,8 @@ for (const { name, save } of SAMPLES) {
   /* the second load only fills in empty records the first one left out; after that nothing moves, and what counts is
      checked on the last of three loads, so a conversion that ran twice would show */
   const first = copy(Q.validateSave(copy(save))), second = copy(Q.validateSave(copy(first))), a = copy(Q.validateSave(copy(second)));
-  assert.deepEqual(a, second, name + ': loading again changes nothing'); assert.equal(first.coins, save.coins);
-  assert.equal(a.rev, Q.SAVE_REV, name + ': carries the revision'); assert.equal(a.coins, save.coins, name + ': coins');
+  assert.deepEqual(a, second, name + ': loading again changes nothing'); const back = save.sailCrew ? 100 : 0; /* the hired lookout's wages, given back once (25 Dec 2026) */ assert.equal(first.coins, save.coins + back);
+  assert.equal(a.rev, Q.SAVE_REV, name + ': carries the revision'); assert.equal(a.coins, save.coins + back, name + ': coins');
   for (const [k, n] of Object.entries(save.xp)) assert.ok(a.xp[k] >= n, `${name}: ${k} XP`);
   const held = s => counts([s.inv, s.bank, Object.fromEntries(Object.values(s.equip || {}).filter(Boolean).map(id => [id, 1]))].reduce((t, bag) => { for (const [k, n] of Object.entries(bag || {})) t[k] = (t[k] || 0) + n; return t; }, {}));
   const was = held(save), now = held(a); for (const k of Object.keys(was)) assert.ok(now[k] >= was[k], `${name}: keeps ${k}`);
@@ -28,6 +28,8 @@ for (const { name, save } of SAMPLES) {
   assert.deepEqual(Object.keys(a.houses || {}).sort(), Object.keys(save.houses || {}).sort(), name + ': houses'); assert.equal((a.choices || {}).bl_ledger, (save.choices || {}).bl_ledger, name + ': the ledger choice');
   for (const id of Object.keys(save.research?.done || {})) assert.ok(a.research.done[id], `${name}: ${id} stays studied`); for (const k of ['attune', 'joinery']) if (save[k]) assert.deepEqual(a[k], save[k], `${name}: ${k}`); assert.equal(!!a.research?.notes, !!save.research?.notes, name + ': field notes');
   for (const id of Object.keys(save.decor?.owned || {})) assert.ok(a.decor.owned[id], `${name}: keeps ${id}`); if (save.decor?.rooms?.parlour) assert.deepEqual(a.decor.rooms.parlour, save.decor.rooms.parlour); if (save.research?.active?.length) assert.equal(a.research.active.length, save.research.active.length, name + ': a study in hand stays in hand');
+  /* ships and beasts (25 Dec 2026): every ship and beast stays, what was built stays built, and nobody chosen is forgotten */
+  for (const [id, o] of Object.entries(save.pets?.owned || {})) assert.equal(a.pets.owned[id].bondXp, o.bondXp, `${name}: ${id} keeps its bond`); if (save.homes) { assert.deepEqual(a.homes.built, save.homes.built); assert.deepEqual(a.homes.pick, save.homes.pick); } if (save.fleet) { assert.deepEqual(a.fleet.r.boat_cog, save.fleet.r.boat_cog); assert.deepEqual(a.fleet.w, save.fleet.w); }
   /* Exploration's map (24 Dec 2026): what was found stays found, and an old finished ruin is that town's quicker way */
   if (save.chart) for (const [t, z] of Object.entries(save.chart.t)) for (const k of ['way', 'goods', 'ruin', 'use']) assert.equal(a.chart.t[t][k], z[k], `${name}: ${t} ${k}`); for (const [t, z] of Object.entries(save.ruins || {})) if (z.stage >= 2) assert.equal(a.chart.t[t].way, Q.placeNeed(t, 'way'), `${name}: ${t}’s shortcut`);
 }

@@ -98,13 +98,12 @@ diamond), spending runes, and Crafting's plan makes birch traps.
 trip, and they stack. Each still has its own core (food heals; potions are the brewing skill's whole point). Fix to
 consider: keep travel meals to gathering effects and potions to combat ones, so the two are not the same choice.
 
-**Sailing's explore voyages and Exploration: Partial.** An explore voyage turns up wildlife, local accounts and lost
-recipes; Exploration surveys towns on land. The word is shared; the finds are not. Fix to consider: call the voyage
-order "Survey the island" or similar, so it does not read as the other skill.
+**Sailing's explore voyages and Exploration: Gone.** The explore order went on 25 Dec 2026; any trip can turn up what it did.
 
-**Farming's animals and Beastmastery's pens: Partial.** Both keep animals in pens that produce a material over time
-(farm produce; `D.PEN_YIELD` every 30 minutes for a mythical beast). Farm animals are ordinary stock for Cooking;
-ranch beasts are mythical and also give their trick. Fine as long as no material comes from both.
+**Farming's animals and Beastmastery's homes: Partial.** Both live in the same yard, behind one row of tabs and one Collect
+(25 Dec 2026). Farm animals are ordinary stock for Cooking, bought and bred; beasts are mythical, won in Capture, and the
+hero chooses which go out and what comes back (`D.BEAST_FIND`). One material comes from both, wool, because the cloud sheep
+is a sheep.
 
 **Hunting and Beastmastery: No overlap.** The owner keeps them apart: no animal is in both; Hunting takes ordinary game,
 Capture wins mythical beasts' trust and never loses one.

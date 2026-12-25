@@ -37,7 +37,7 @@ The fight stage came first (docs/combat-motion.md). This page covers everywhere 
 | Woodcutting | 3x | js/real_scale.js | the tree, as tall as the frame lets it (always capped) |
 | Work scenes | 3x | js/real_scale.js | the companion beside the hero (js/touches.js) |
 | Farm | 3x | js/farm_scene.js, js/real_scale.js | the first two animals in your pens, in the pasture behind the plot |
-| Ranch | the pen's 2x or 3x | js/real_scale.js | each beast against its pen (a pen pixel is a hero pixel: the fence is about a metre) |
+| The beasts' homes | 6x in the burrows, 4x in the other four | js/beast_homes.js | everybody in a home against each other (the burrows are drawn closer, so a thimblefox isn't a speck) |
 | Hearth | 2x the room (6x desktop, 2x phone) | js/hearth.js | the hero; the companion on the rug and the beasts in their baskets, on a layer at page resolution |
 | Town scenes | ~12 px townsfolk | js/town_life.js | hens and cats 4 px to the head, ducks 4, sheep 5 |
 
@@ -109,4 +109,4 @@ The smallest things (thimblefox, candletoad, shrimp, the sprites) sit at the flo
 
 `tests/real-scale.cjs`: Node (every hunting animal, mythical beast, companion and farm animal has its own size; whole
 numbers for every drawing and hero scale; the same thing within one step in every scene; sanity ratios) and the
-browser (what the scenes draw: hunting, capture, the hearth's rug, the ranch's pens and the farm's livestock).
+browser (what the scenes draw: hunting, capture, the hearth's rug, the beasts' homes and the farm's livestock).

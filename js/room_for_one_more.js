@@ -12,7 +12,7 @@ if (!Q.setPet2 || D.QM.room_for_one_more) return;
 const LVL = Q.SECOND_SLOT_LVL || 75, ID = 'room_for_one_more';
 const q = { id: ID, town: 'mossbarrow', name: 'Room for One More', giver: 'Granny Bramble', adv: 1, req: null, spoken: true, beastSlot: true, rtype: 'plain',
   blurb: 'You’ve always got one of your animals with you, dear, and the others stand at the fence and watch you go. I think you could manage two now. Pick another one and take it along, and see how you get on.',
-  thanks: 'There, two of them, and nobody’s sulking. Whatever the new one’s good at, dear, you’ll be good at as well. You can swap them over at the ranch whenever you like.',
+  thanks: 'There, two of them, and nobody’s sulking. Whatever the new one’s good at, dear, you’ll be good at as well. You can swap them over in the yard whenever you like.',
   obj: [{ ev: 'pet2', key: 'second', n: 1, label: 'Take a second companion along', guildPage: 'beastmastery' }],
   reward: { xp: { beastmastery: 100000 }, coins: 2500 } };
 D.QUESTS.push(q); D.QM[ID] = q;
@@ -24,7 +24,7 @@ const ready = () => Q.skillUnlocked('beastmastery') && Q.lvl('beastmastery') >= 
 const nudge = () => { if (!Q.forecasting && !(Q.sim && Q.sim.on) && Q.secondPet && Q.secondPet()) Q.qev('pet2', 'second'); };
 { const s0 = Q.setPet2; Q.setPet2 = id => { const r = s0(id); if (r && id) nudge(); return r; }; }
 { const s0 = Q.startQuest; Q.startQuest = id => { const r = s0(id); if (id === ID) nudge(); return r; }; }
-/* Continue opens the ranch on a beast that could come along; it starts nothing */
+/* Continue opens the yard on a beast that could come along; it starts nothing */
 { const c0 = UI.DO && UI.DO.questcontinue; if (c0) UI.DO.questcontinue = qid => { if (qid !== ID) return c0(qid);
   const owned = Object.keys(S().pets.owned || {}).filter(id => D.PET[id] && id !== S().pets.active);
   UI.returnTo = { page: 'quests', label: q.name }; UI.beastSelected = owned[0] || UI.beastSelected; UI.beastMode = 'beasts'; Q.go('beastmastery'); }; }

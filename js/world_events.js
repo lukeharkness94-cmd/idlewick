@@ -122,7 +122,7 @@ D.WORLD_EVENTS = [
       if (offer.kind === 'recipe' && DQ.hearRecipe) DQ.hearRecipe(offer.id);
       return { offer, text: 'A merchant has stopped to water her mule. She has one thing you won’t find in a shop. Stand on the other side from the mule.' }; },
     choices: ev => { const o = ev.offer || {}, nm = o.kind === 'recipe' ? `the ${(D.ITEMS[o.id] || {}).name || 'secret'} recipe` : o.kind === 'egg' ? DQ.aN(DQ.eggKind ? DQ.eggKind(o.id).name.toLowerCase() : 'beast egg') : DQ.aN(((D.ITEMS[o.id] || {}).name || '').toLowerCase());
-      return [{ id: 'buy', label: `Buy ${nm}`, sub: `${fmt(o.cost)} coins, ${o.kind === 'recipe' ? 'yours to make for good' : o.kind === 'egg' ? 'hatches at your ranch' : 'for jewellery'}`, can: () => S().coins >= o.cost, why: coinsWhy(o.cost),
+      return [{ id: 'buy', label: `Buy ${nm}`, sub: `${fmt(o.cost)} coins, ${o.kind === 'recipe' ? 'yours to make for good' : o.kind === 'egg' ? 'hatches in your yard' : 'for jewellery'}`, can: () => S().coins >= o.cost, why: coinsWhy(o.cost),
         run: e => { const x = e.offer; if (x.kind === 'recipe' && DQ.recipeKnown(x.id)) return 'You already know that one, so she lets you have the paper for nothing.'; pay(x.cost);
           if (x.kind === 'recipe') DQ.learnRecipe(x.id); else if (x.kind === 'egg') DQ.awardPet(x.id); else DQ.give(x.id, 1); DQ.museumCurio && DQ.museumCurio('merchant'); return `Bought ${nm}. The mule bit you.`; } },
         { id: 'no', label: 'Wave her on', sub: 'She comes this way again', run: () => 'She tips her hat and goes. It takes her a while to explain this to the mule.' }]; } },

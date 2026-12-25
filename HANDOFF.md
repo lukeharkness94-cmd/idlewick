@@ -20,22 +20,21 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Where the game is (25 Dec 2026)
 
-- `main` is at f8607fd (25 Dec, programme steps 10a to 10c). Everything after it is on `claude/confident-darwin-sbnqyu` and
-  goes to GitHub only when the owner says so.
+- `main` is at 496dd3e (25 Dec, programme steps 10a to 10d). Step 10e (sailing and beasts) is only in local commits on
+  `claude/confident-darwin-sbnqyu` until the owner says to push.
 - Every system in AGENTS.md §5 is built: 22 skills, eight towns with bosses, restoration and grand openings, quests in
   three tiers, the Notice board (three people's orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
-  museum, world events, the ranch, the cottage, the barber, tailor and town houses with upgrades, town improvements, and
+  museum, world events, the ships' fleet, the beasts' homes, the cottage, the barber, tailor and town houses with upgrades, town improvements, and
   the Steam desktop host (App ID not set; see `desktop/STEAM.md`; launch is shelved).
-- Built so far: programme steps 0 to 9, and of step 10 the shared cuts and the gathering, making and training batches (docs/programme-2026-12-22.md; the training batch is only on the branch), the clean-up of anything that reads as AI-made
+- Built so far: programme steps 0 to 9, and of step 10 the shared cuts and the gathering, making, training, and sailing and beasts batches (docs/programme-2026-12-22.md; the last is not pushed), the clean-up of anything that reads as AI-made
   (writing, names, screens), and every picture in the game redrawn by hand in code (docs/hand-art.md).
 
 ## Open work, in order
 
 1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 9 are built, and step 10 goes in batches the owner approves one by
-   one: the shared cuts and the gathering, making and training batches are built. Next are sailing and beasts, and weapons from six systems
-   to three last. Then the whole suite, and steps 11 to 13 in the
-   approved order. Sailing has nothing new between 65 and 78; the ships' routes are meant to fill it, and `BARE` in
-   tests/treatises.cjs names it until they do.
+   one: the shared cuts and the gathering, making, training, and sailing and beasts batches are built. Weapons, from six systems to
+   three, are the last. Then the whole suite, and steps 11 to 13 in the approved order. Every skill now has something real at
+   least every ten levels: `BARE` in tests/treatises.cjs is empty and stays so.
 2. **Keep the suite green** (see Known test problems).
 
 ## Known test problems (last seen 25 Dec 2026)
@@ -145,6 +144,14 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 25 Dec (programme step 10e: sailing and beasts). **The fleet** (js/fleet.js, art in js/hand_fleet_1.js) and **the beasts' homes**
+  (js/beast_homes.js, art in js/hand_homes_1.js; they were js/ranch.js and js/ranch_art.js). AGENTS.md section 5 has the rules. Ship
+  fittings, hired crew and voyage orders are gone and paid back, and what waited in the old pens goes into the bank, both in
+  `DQ.saveChecks`; `DQ.SAVE_REV` is 7. The farm's pens and the homes share one row, `UI.yardStrip`, with the only Collect
+  (`UI.DO.yardcollect`, `DQ.yardReady`). In a simulation the homes settle once a simulated minute, not every step, which had made time
+  away three times slower. js/hand_homes_1.js needs the scenery files, so its script tag comes after them. What the fleet and the
+  homes bring in is in docs/evidence-2026-12.md. The old ranch's page code in js/beastmastery.js, js/companion_choice.js and
+  js/hunting_stages.js is only the fallback when js/beast_homes.js is left out (step 13 can thin it).
 - 25 Dec (programme step 10d: the training batch). **How you stand and how the second wind comes** (js/stances.js: `DQ.guardOut`,
   `DQ.guardIn` and `DQ.windNow`, asked by js/engine.js), **the gauntlet** (js/gauntlet.js: races, the full run and the goat; art in
   js/hand_gauntlet_1.js) and **Recovery's extra hour** (`DQ.awayStamina` in js/athletics.js). AGENTS.md section 5 has the rules, and

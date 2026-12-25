@@ -11,7 +11,7 @@
    - Fishing: the fish in the water by its length (a shrimp a hand long, a shark longer than the hero is tall).
    - Woodcutting: the tree as tall as the frame lets it (every full-grown tree is taller than any stage).
    - The companion that keeps you company in a work scene (js/touches.js), standing beside the hero.
-   - The ranch's pens: each beast at its size against the fence, hut and trough (a pen pixel is a hero pixel).
+   - The beasts' homes: js/beast_homes.js sizes its own (4 to a hero pixel, 6 in the burrows).
    - The farm's livestock in the farm scene (js/farm_scene.js) and the companion on the hearth's rug (js/hearth.js)
      use DQ.realFit / DQ.realScale directly.
    Cards, the field guide, the shop and the collection keep their catalogue sizes. Presentation only: nothing is saved.
@@ -86,14 +86,10 @@ Q.petArtKey = petArtKey;
 const fitPet = sc => { const box = sc.querySelector(':scope > .scene-pet'), img = box && box.querySelector('img'), id = S().pets && S().pets.active; if (!img || !id) return;
   const r = Q.realFit(img, { kind: 'beast', id, heroK: HERO_K, maxPx: Math.min(sceneH(sc), 110), maxW: 120, ground: !box.classList.contains('floats'), art: petArtKey(id) });
   if (r) box.style.setProperty('--pet-w', Math.max(12, (r.box.x1 + 1) * r.s - 6) + 'px'); };
-/* the ranch: a pen pixel is a hero pixel (the hut's door and the fence against the beast), the pen's scale --k */
-const fitPens = () => document.querySelectorAll('#view .pen[data-id] .pen-beast img').forEach(img => { const pen = img.closest('.pen'), k = +getComputedStyle(pen).getPropertyValue('--k') || 2;
-  Q.realFit(img, { kind: 'beast', id: pen.dataset.id, heroK: k, maxPx: 54 * k, maxW: 88 * k, ground: true, art: petArtKey(pen.dataset.id) }); });
 /* the farm's livestock in the pasture (js/farm_scene.js), standing a little up the scene, behind the plot */
 const fitStock = sc => sc.querySelectorAll('.farm-animal').forEach(img => Q.realFit(img, { kind: 'livestock', id: img.dataset.id, heroK: HERO_K, maxPx: sceneH(sc) - 36, maxW: 140, ground: true, art: (img.dataset.art || img.dataset.id) === 'hen' ? 'chicken' : img.dataset.art || img.dataset.id, view: 'side' }));
 const apply = () => { const v = document.getElementById('view'); if (!v) return;
-  v.querySelectorAll('.activity-scene[data-kind]').forEach(sc => { fitScene(sc); fitPet(sc); if (sc.dataset.kind === 'farm') fitStock(sc); });
-  if (UI.view === 'beastmastery') fitPens(); };
+  v.querySelectorAll('.activity-scene[data-kind]').forEach(sc => { fitScene(sc); fitPet(sc); if (sc.dataset.kind === 'farm') fitStock(sc); }); };
 Q.realScaleApply = apply;
 const render0 = UI.render;
 UI.render = (...a) => { const r = render0(...a); try { apply(); } catch (e) { console.error('real scale', e); } return r; };

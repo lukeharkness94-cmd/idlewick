@@ -122,7 +122,7 @@ const world0=Q.advanceWorld;let wallPoll=0;
 Q.advanceWorld=dt=>{world0(dt);if(!Q.forecasting&&S()&&S().pets&&S().pets.drills&&Object.keys(S().pets.drills).length&&Q.settleDrills()&&!Q.sim.on&&UI.view==='beastmastery')UI.render(false);if(!Q.sim.on&&!Q.forecasting&&(wallPoll+=dt)>=1000){wallPoll=0;if(Q.resolveBeastTrap()&&UI.view==='beastmastery')UI.render(false);}};
 /* Training is a deliberate purchase, not an endlessly repeating paid task. Existing fieldwork lures are preserved. */
 const train0=Q.KIND_EXT.train;
-Q.KIND_EXT.train={...train0,check:id=>String(id).startsWith('lure:')?train0.check(id):'Queue drills for a beast at the ranch',done:a=>{if(String(a.id).startsWith('lure:'))return train0.done(a);Q.stopAct(true);}};
+Q.KIND_EXT.train={...train0,check:id=>String(id).startsWith('lure:')?train0.check(id):'Drill a beast on its own page in Beastmastery',done:a=>{if(String(a.id).startsWith('lure:'))return train0.done(a);Q.stopAct(true);}};
 const resume0=Q.resumeAfterLoad;
 Q.resumeAfterLoad=()=>{ensure();if(S().act?.kind==='train'&&!String(S().act.id).startsWith('lure:'))S().act=null;if(S().queue)S().queue=S().queue.filter(a=>a.kind!=='train'||String(a.id).startsWith('lure:'));return resume0();};
 const set0=Q.setPet;Q.setPet=id=>{if(id&&(!D.PET[id]||!S().pets.owned[id]))return;set0(id);if(Q.fight){Q.fight.beastClock=0;Q.fight.beastId=id;}if(UI.view==='beastmastery')UI.render(false);};

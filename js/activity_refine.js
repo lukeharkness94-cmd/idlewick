@@ -37,7 +37,7 @@ const applyFilter = () => {
 const addSearch = () => {
   const list = listOf(); if (!list || $('.rw-search', list)) return applyFilter();
   const grid = $(':scope > .illustrated-choices', list); if (!grid) return;
-  if (grid.classList.contains('ranch-list') || grid.classList.contains('join-list') || grid.classList.contains('walk-list')) return; /* a beast's care is two to four cards, a building's joinery three, and eight towns are eight towns: nothing to search (owner, 22 Dec 2026) */
+  if (grid.classList.contains('join-list') || grid.classList.contains('walk-list')) return; /* a building's joinery three, and eight towns are eight towns: nothing to search (owner, 22 Dec 2026) */
   grid.insertAdjacentHTML('beforebegin', searchHtml()); applyFilter();
 };
 UI.DO.rwunlocked = (a, b, el) => { UI.tab[key('u')] = !unlockedOnly(); if (el) el.setAttribute('aria-pressed', String(unlockedOnly())); applyFilter(); };
@@ -63,6 +63,7 @@ UI.B.rwxp = (e, sk) => { const l = Q.lvl(sk), t = maxed(sk) ? `Level ${l}, maxed
    what they add up to now */
 UI.perkSum = sk => { const fx = { ...(Q.skillPerkFx ? Q.skillPerkFx(sk) : {}) }, sp = Q.perkSpeed ? Q.perkSpeed(sk) : 0;
   if (sp) fx.speed = (fx.speed || 0) + sp; if (D.PERKS && D.GATHER_SKILLS && D.GATHER_SKILLS.includes(sk) && Q.lvl(sk) >= 99) { const c = D.PERKS.find(p => p.lvl === 99 && p.dbl); if (c) fx.dbl = (fx.dbl || 0) + c.dbl; }
+  if (sk === 'beastmastery' && Q.beastMult && Q.lvl(sk) > 1) fx.beast = Q.beastMult() - 1; /* it grows with every level (js/skills_new.js) */
   return fx; };
 UI.perkLine = sk => { const fx = UI.perkSum(sk); return Object.keys(fx).length && Q.perkText ? 'Perks so far: ' + Q.perkText(fx, sk) : ''; };
 UI.B.rwperk = (e, sk) => { const t = UI.perkLine(sk); if (e.textContent !== t) { e.textContent = t; e.hidden = !t; } };

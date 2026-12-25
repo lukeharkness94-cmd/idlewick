@@ -183,6 +183,35 @@ boss's own already lifts the plain hero to 76 to 99%; carved gateposts beside ev
 | Before | 51% | 32% | 52% | 30% | 32% | 28% |
 | After | 51% | 41% | 52% | 43% | 51% | 44% |
 
+## Ships on a route and beasts that go out (25 December, programme step 10e)
+
+What they bring in an hour of game time, whatever the hero is doing, away included. The ships are the ones a hero of that level can
+have, on the routes they pick for themselves; the beasts are the best of those they could have caught, everything they bring sold.
+
+| Sailing | Ships on a route | Coins an hour, bringing coins | Goods at their shop value | The best trip sailed by hand |
+| --- | ---: | ---: | ---: | ---: |
+| 25 | 1 | 850 | 120 | 13,600 |
+| 45 | 2 | 2,200 | 460 | 22,700 |
+| 65 | 3 | 4,900 | 2,200 | 55,600 |
+| 75, with the Late Arrival | 4 | 10,400 | 5,900 | 61,800 |
+| 85 | 5 | 18,800 | 9,300 | 92,300 |
+| 99 | 5 | 27,900 | 14,200 | 167,500 |
+
+| Beastmastery | Going out | Coins an hour |
+| --- | ---: | ---: |
+| 20 | 2 | 70 |
+| 40 | 7 | 410 |
+| 57 | 9 | 970 |
+| 75 | 15 | 2,000 |
+| 99 | 15 | 3,800 |
+
+Together that is under 32,000 an hour at the very end, against 276,000 to 505,000 for everything else a late hero does (the first table),
+so it doesn't change the finding there: coins already pile up from about hour 135. Every house's rent, at full upgrade, is 45,750. Goods
+are worth less than coins on purpose: they are for heroes who want what the island has.
+
+Hours to 99 in Sailing on the best trip at each level: 97 before the change and 97 after. The old fittings, hired crew and voyage orders
+added 1 to 3% to a trip, except deck weapons, which added 15 to 45% to its main fish and nothing else.
+
 ## The road between the gates
 
 `node scripts/sim-late-economy.cjs road`: a well-fed, well-dressed hero who does nothing but fight.

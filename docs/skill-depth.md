@@ -420,13 +420,17 @@ Reward checkpoints in unlock order: 10 Rebuild a ruin · 30 Digs · 45 Smeltham 
 |---|---|---|---|
 | 1 | Learn the tricks | Skill decision | Every companion has a trick. Its card says what. |
 | 1 | Match a trick to the job | Skill decision | Take the one whose trick helps what you’re about to do. |
-| 30 | Stronger bonds | Shared | Your beasts' bonuses are 15% stronger. |
-| 40 | Skilled beasts | Shared | Skilled beasts can be caught. |
+| 17 | The crag | Shared | A home for winged beasts, up in the snow above Cold Edge. |
+| 24 | The warm pools | Shared | A home for spirits, who like their water hot. |
+| 27 | The meadow | Shared | A home for hoofed beasts, with a stream through it. |
+| 40 | Two go out | Shared | Two beasts from every home go out and find things for you, and skilled beasts can be caught. |
+| 57 | The den | Shared | A home for fierce beasts, in the Hollow King’s old kennels. |
 | 60 | Big orders | Shared | Some of the notes that ask for goes at a wild beast now ask for three times as many, and pay for it. |
+| 70 | Three go out | Shared | Three beasts from every home go out for you. |
 | 75 | Choose a second companion | Skill decision | A second companion’s trick counts too. Pick two that suit the work. |
 | 80 | Master beasts | Shared | Master beasts can be caught. |
 
-Reward checkpoints in unlock order: 30 Stronger bonds · 40 Skilled beasts · 60 Big orders · 80 Master beasts.
+Reward checkpoints in unlock order: 17 The crag · 24 The warm pools · 27 The meadow · 40 Two go out · 57 The den · 60 Big orders · 70 Three go out · 80 Master beasts.
 
 ### Athleticism
 

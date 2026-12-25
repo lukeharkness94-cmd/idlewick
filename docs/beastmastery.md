@@ -76,14 +76,14 @@ ground" became "any animal you have hunted".
   0.75`); an escape pays 30%. Expected XP per hour is about 95% of hunting the same animal at the same level (for
   example 21.2k against 21.9k at level 3 on the chicken, 232k against 244k at level 80 on the griffin, before skill
   multipliers).
-- **A success** keeps the animal as `wild_<id>` straight in a pen (`DQ.awardPet(id, { hatched: true, quiet: true })`,
+- **A success** keeps the animal as `wild_<id>` straight home (`DQ.awardPet(id, { hatched: true, quiet: true })`,
   no egg), with a beast event, a journal line and a "Caught" note offering Make companion. If you already own that
   beast, it is checked over and let go: full XP, no duplicate, trap kept. Captures never add bond XP.
 - **Never in forecasts.** Offline catch-up uses the same task, and offline captures appear in Welcome Back as beast
   events. Live-sized steps and one long catch-up give the same result (tests/beast-capture.cjs).
-- **Expeditions**: `DQ.sendBeastTrap` always refuses; the Trapper's tab is gone (the ranch has Ranch and Capture). An
+- **Expeditions**: `DQ.sendBeastTrap` always refuses; the Trapper's tab is gone (the page has The yard and Capture). An
   expedition saved before this still resolves once at its deadline, with its original odds and pity, and its line
-  shows on the ranch card and the Capture tab until then.
+  shows under the beasts' homes and on the Capture tab until then.
 - **Lucky eggs**: every skilling action has a 1 in 2,000 chance and every victory or catch a 1 in 500 chance of an
   egg. The egg is one of the former Trapper beasts (Hearthwolf, Bramble boar, Duskwatch owl, Honeyclaw) that you do
   not own or already have in the hatchery, whose Hero level you have reached and whose town you have visited, chosen
@@ -184,7 +184,7 @@ Bait (one per try):
 ### Companions are mythical only (28 Nov 2026, coordinator follow-up)
 
 Every companion that was an ordinary animal is now a small creature of fable; ids, bonuses, tricks, passives and
-evolutions are unchanged, so saves keep them. Each has one line of lore (the tooltip on its portrait on the ranch sheet) and is drawn by
+evolutions are unchanged, so saves keep them. Each has one line of lore (the tooltip on its portrait on its card) and is drawn by
 hand, front and side (js/hand_myths_1.js to _3.js). At a full bond (`evolved:<id>`, front only; 23 Dec 2026) the four bond
 beasts are drawn grown up (js/hand_bonded_2.js: Moonmane, Briarback, Starwarden, Sunkeeper), and each of the other 47 is
 itself with the one thing the hero gave it (js/hand_bonded_1.js: Toast's nightcap, a sock on the chimehorn's horn). No two
@@ -279,7 +279,7 @@ Owner: "the 45-minute deliberate-training cooldown is deleted; training becomes 
 three drills per beast (10 minutes each, paid in food at a flat cost per drill)". The training described under
 "Decisions and tuning" (coins, two cooked food, a 45-minute wall-clock cooldown) is history.
 
-- **A drill** is queued by feeding a beast at the ranch: one cooked food, no coins, spent when queued. Up to three a
+- **A drill** is queued by feeding a beast on its card: one cooked food, no coins, spent when queued. Up to three a
   beast (`DQ.DRILL`: `ms` 10 minutes, `max` 3, `food` 1). They run one after another on game time (`S.gameTime`), live
   and while away; the next starts when one ends. Saved as `S.pets.drills[id] = [{ ends, food, xp }]`.
 - **When a drill ends** (`DQ.settleDrills`, on the world clock) it pays the bond XP stored when it was queued (the
@@ -303,14 +303,45 @@ three drills per beast (10 minutes each, paid in food at a flat cost per drill)"
 - **Room for One More** (`js/room_for_one_more.js`): from Beastmastery 75 Granny Bramble in Mossbarrow offers a short
   side quest: have a second companion along (objective `pet2`, read from the save). The second slot still opens by
   level alone; the quest only points at it and pays for using it (100,000 Beastmastery XP, 2,500 coins). No tier, so
-  Questmaster does not count it. Continue opens the ranch on a beast that could come along.
+  Questmaster does not count it. Continue opens the yard on a beast that could come along.
 - **The second companion is shown beside the first**: in the HUD, on Hero's paper doll (at the figure's other side),
-  on its ranch pen ("☆ Second companion"), on its Collection card, and in the first basket by the hearth's rug, never
+  on its sign at home ("With you"), and in the first basket by the hearth's rug, never
   hidden in "+N". The rug holds one beast. Work scenes keep the first only: the hero stands 12% into the scene and the
   first companion fills that gap at its real size, so a second would stand on it or on the work. The fight stage keeps
   the one companion that fights.
 
 Verification: `tests/beastmastery.cjs` (queueing, the cap, chaining, payment on game time, refunds, old saves, time
-away, forecasts, the pace), `tests/beast-drills.cjs` (the ranch's drills in the browser, the quest, the second
-companion's places), `tests/ranch.cjs`, `tests/beastmastery-ui.cjs`, `tests/crosslinks.cjs`. Scripted checks with
+away, forecasts, the pace), `tests/beast-drills.cjs` (the drills in the browser, the quest, the second
+companion's places), `tests/beast-homes-ui.cjs`, `tests/beastmastery-ui.cjs`, `tests/crosslinks.cjs`. Scripted checks with
 granted levels and items; whether three ten-minute drills feel like tending beasts or like a chore needs players.
+
+## Homes, and who goes out (25 December 2026)
+
+Owner: "Who goes out", over a pen a beast and a habitat with a bonus; and on 22 December "One yard, two kinds". Until then
+every owned beast had its own pen (up to thirty, plus the companions nobody captures) and made its kind's material by the
+wall clock, a Collect each, and nothing about it was a decision. `js/beast_homes.js`, painted in `js/hand_homes_1.js`.
+
+| Home | Kind | Built from | Costs |
+|---|---|---|---|
+| Burrows | small | the start | nothing |
+| The crag | winged | 17 | 1,500 coins, 15 oak planks, 6 iron bars |
+| Warm pools | spirits | 24 | 3,000 coins, 15 willow planks |
+| The meadow | hoofed | 27 | 4,000 coins, 25 willow planks, 10 string |
+| The den | fierce | 57 | 25,000 coins, 30 yew planks, 10 mithril bars |
+
+- Each level is the first beast of that kind. Until its home is built a beast shares the burrows and doesn't go out.
+- One goes out from each home, two from Beastmastery 40, three from 70. A click on a beast's card sends it out in place of
+  the last one the hero didn't choose, else the one chosen longest ago; empty places go to the most experienced. A
+  companion is with the hero, so it doesn't go out.
+- Each brings back a thing of its own (`D.BEAST_FIND`, thirty) every half an hour of game time, six hours at most. Worth
+  16 coins an hour for a thimblefox's string to 600 for a celestial unicorn's starfruit, and about 3,800 an hour with
+  fifteen of the dearest out, against 60,000 to 167,000 for sailing a ship yourself at those levels. The bond doesn't change it.
+- One button collects the farm's animals and the beasts together. Stopping one from going out, or taking it along, brings
+  in what it had.
+- **Older saves** have the homes for every kind they own already built, and what was waiting in the old pens goes to the
+  bank once, at the old amounts.
+- The five "Beast bonuses +x%" lines at 10, 30, 50, 75 and 99 were one gain that grows every level (`DQ.beastMult`, half a
+  percent a level); it is one line with the skill's other steady gains now, and the numbers are the same.
+
+Verification: `tests/sailing-beasts.cjs` (the rules, older and damaged saves, time away, forecasts), `tests/beast-homes-ui.cjs`
+(the page at four window sizes). Whether choosing who goes out is a pleasure or a chore needs players.

@@ -24,7 +24,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
    - .site-spot / .tc-room / svg: hotspots drawn on the pixel scenes (Village town scene, the tower cutaway, the SVG map);
      they glow or tint when chosen instead of floating, so the art stays as drawn
    - #av-foe in the combat stage: the creature itself is the hotspot; a box round it would frame the fight
-   - .pen-bowl / .pen-flag / .pen-sign / .work-atmosphere / .tower-cutaway / .combat-projectile: drawn scene art and
+   - .work-atmosphere / .tower-cutaway / .combat-projectile: drawn scene art and
      effects, whose dark edges are the pixel-art outline, not a frame
    Text fields count as clickable: they take the same 8px outlined shape. */
 /* - .sk-goal: the skill detail's "Next · Lv N" chip is a flat label you can click to track the perk (7 Dec 2026, 2046d09:
@@ -37,7 +37,7 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
    - .ys-hit: the ship screen's parts are hotspots on the drawn ship that glow when picked (owner, 20 Dec 2026) */
 const ALLOW_CLICK = ['.site-spot', '.tc-room', '.hearth-spot', 'svg', '.encounter-arena #av-foe', '.task-summary .sk-goal', '.rw-search', '.rw-skillname', '.lr-flow .illustrated-card.locked', '.rw-uses', '.skill-route', '.need-link', '.ys-hit'];
 /* - .bar: progress bars are drawn pixel GUI pieces (a trough with brass end caps, owner's reference GUI, 28 Nov 2026) */
-const ALLOW_FLAT = ['.bar', 'svg', '.tc-room', '.pen-bowl', '.pen-flag', '.pen-sign', '.work-atmosphere', '.tower-cutaway', '.combat-projectile', '#title', '#nowcard .now', '.rw-progress', '.rw-uses'];
+const ALLOW_FLAT = ['.bar', 'svg', '.tc-room', '.work-atmosphere', '.tower-cutaway', '.combat-projectile', '#title', '#nowcard .now', '.rw-progress', '.rw-uses'];
 /* the menus you navigate with keep their outline (css/hearthside.css lists the same) */
 const NAV = '#topnav .tnav,#pagebar button,#pagebar [data-do],#combatnav button,#combatnav [data-do],#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]';
 const problems = [];
@@ -48,7 +48,7 @@ const problems = [];
 const FRAMED = '.panel,.sidebar,#hud,#tip,#pagebar,.page-ribbon,.um-ribbon,' + /* the big moments wear the pages' slate ribbon (owner, 22 Dec 2026: all slate, boss red) */
   '.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs,.thief-tabs,.hunt-tiers,.slot,.eq,.need-tile,.ingredient,.qrv-tile,' +
   /* things you read are cream cards in an ink outline */
-  '.journal-reading,.detail-info,.help-read,.guide-ladder,.ranch-board,' +
+  '.journal-reading,.detail-info,.help-read,.guide-ladder,' +
   /* the fighter's edge drawer (16 Dec 2026) is a panel over the stage */
   '.combat-targets';
 /* later approved pieces drawn with their own one-line border, checked inside as usual: the persistent quest row

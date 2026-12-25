@@ -82,28 +82,20 @@ const { chromium } = require('playwright');
       assert.match(await p.locator('#view .plot-pick').innerText(), /Growing/, 'a growing plot waits');
       assert.ok(await p.evaluate(() => [...document.querySelectorAll('#view .plots .plot')].filter(e => e.offsetHeight).every(e => e.getBoundingClientRect().height / (DQ.zoom || 1) <= 181)), 'plot cards are no taller than 180 px');
 
-      /* (4) the ranch */
-      await p.evaluate(() => { const S = DQ.S; S.pets.drills = {}; DQ.setPet('bond_wolf'); DQ.ui.beastMode = 'beasts'; DQ.ui.beastSelected = null; DQ.ui.ranchChoice = null; S.pets.owned.wild_griffin.penAt = Date.now() - 2 * DQ.PEN_MS - 1000; DQ.go('beastmastery'); DQ.ui.render(true); });
-      assert.equal(await p.locator('#view .lr-ranch .ranch-pens .pen[data-id]').count(), 3, 'every beast has its pen in the first column');
-      await p.locator('#view .ranch-pens .pen[data-id="wild_griffin"]').click();
-      assert.equal(await p.evaluate(() => DQ.ui.beastSelected), 'wild_griffin', 'a pen click picks its beast');
-      assert.match(await p.locator('#view .ranch-sheet h2').innerText(), /Griffin/, 'the picked beast opens on the right');
-      assert.deepEqual(await p.locator('#view .lr-ranch .ranch-card').evaluateAll(es => es.map(e => e.dataset.a)), ['drill', 'companion', 'pen'], 'its care in the middle');
-      assert.ok(await onScreen('#view .ranch-sheet [data-do="beastfeed"]'), 'Queue a drill is on screen ' + w);
-      for (let i = 0; i < 3; i++) await p.locator('#view .ranch-sheet [data-do="beastfeed"][data-a="wild_griffin"]').click();
+      /* (4) the beasts' homes: one row over the page, everybody in the home, the picked one's card on the right */
+      await p.evaluate(() => { const S = DQ.S; S.pets.drills = {}; DQ.setPet('bond_wolf'); DQ.ui.beastMode = 'beasts'; DQ.ui.beastSelected = null; S.homes = { built: [], pick: {}, at: {} }; DQ.go('beastmastery'); DQ.ui.render(true); });
+      assert.equal(await p.locator('#view .home-beast').count(), 3, 'everybody is in the burrows until their own home is built');
+      await p.evaluate(() => DQ.ui.DO.beastselect('wild_griffin'));
+      assert.match(await p.locator('#view .stand-side h2').innerText(), /Griffin/, 'the picked beast opens on the right');
+      assert.ok(await onScreen('#view .stand-side [data-do="beastfeed"]'), 'its drill is on screen ' + w);
+      for (let i = 0; i < 3; i++) await p.locator('#view .stand-side [data-do="beastfeed"][data-a="wild_griffin"]').click();
       assert.equal(await p.evaluate(() => DQ.S.pets.drills.wild_griffin.length), 3, 'three drills queue on the picked beast');
-      assert.ok(await p.locator('#view .ranch-sheet [data-do="beastfeed"]').isDisabled(), 'then the button waits');
-      await p.locator('#view [data-do="ranchpick"][data-a="pen"]').click();
-      const bones = await p.evaluate(() => DQ.have(DQ.penYieldOf('wild_griffin').item));
-      await p.locator('#view .ranch-sheet [data-do="pencollect"][data-a="wild_griffin"]').click();
-      assert.ok(await p.evaluate(b => DQ.have(DQ.penYieldOf('wild_griffin').item) > b, bones), 'Collect empties the picked pen');
-      assert.equal(await p.locator('#view .ranch-card.selected').getAttribute('data-a'), 'pen', 'the pick survives a redraw');
-      await p.locator('#view [data-do="ranchpick"][data-a="companion"]').click();
-      await p.locator('#view .ranch-sheet [data-do="setpet"][data-a="wild_griffin"]').click();
-      assert.equal(await p.evaluate(() => DQ.S.pets.active), 'wild_griffin', 'Work alongside me makes it the companion');
-      assert.ok(await p.evaluate(() => { const l = document.querySelector('#view .ranch-pens .pen-grid'); return getComputedStyle(l).overflowY === 'auto' && document.scrollingElement.scrollHeight <= innerHeight + 2; }), 'only the pens scroll');
+      assert.ok(await p.locator('#view .stand-side [data-do="beastfeed"]').isDisabled(), 'then the button waits');
+      await p.locator('#view .stand-side [data-do="setpet"][data-a="wild_griffin"]').click();
+      assert.equal(await p.evaluate(() => DQ.S.pets.active), 'wild_griffin', 'Take it with you makes it the companion');
+      assert.ok(await p.evaluate(() => document.scrollingElement.scrollHeight <= innerHeight + 2 && document.querySelector('#view').scrollHeight <= document.querySelector('#view').clientHeight + 2), 'nothing scrolls but a long list');
     }
     assert.deepEqual(errors, []);
-    console.log('PASS left to right: Scholarship (tiers, studies, the picked study and Start), Enchanting (worn gear, its enchantments, the picked one and its button), the farm (a plot picked, its action on the right) and the ranch (pens, care, the picked one and its button)');
+    console.log('PASS left to right: Scholarship (tiers, studies, the picked study and Start), Enchanting (worn gear, its enchantments, the picked one and its button), the farm (a plot picked, its action on the right) and the beasts’ homes (the row, the home, the picked one’s card)');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
