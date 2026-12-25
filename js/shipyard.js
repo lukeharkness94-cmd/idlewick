@@ -154,7 +154,7 @@
   const pctOf = (id, i) => fittedOf(id, i) / partsFor(id)[i].count;
   const hullName = id => (boatFor(id) || [])[1] || 'Ship';
   const lvlLine = id => { const need = needLvl(id), now = Q.lvl('sailing');
-    return now >= need ? null : `Needs Sailing ${need}, ${need - now} to go`; };
+    return now >= need ? null : `Level ${need}, ${need - now} to go`; };
   const stateOf = id => { if (Q.have(id)) { const out = Q.fleetOut?.().includes(id) && Q.fleetRoute(id).to; return { text: hull()?.[0] === id ? 'You sail this one' : out ? `Goes to ${D.VOYAGE[out].name}` : 'Moored at Saltmere', ok: true }; }
     const lock = lvlLine(id); if (lock) return { text: lock, ok: false, lock: true };
     const n = partsFor(id).filter((p, i) => fittedOf(id, i) >= p.count).length, started = (Q.S.shipyard?.[id] || []).some(v => v > 0);

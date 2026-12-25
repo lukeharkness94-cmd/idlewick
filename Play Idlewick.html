@@ -8627,8 +8627,9 @@ html.short:root .house-use .ic{margin-top:0}
 :root:root:root:root #view .yard-strip>.yard-all{flex:none;margin-left:auto!important;min-height:48px!important;white-space:nowrap}
 :root:root:root.lw-1600 #view .yard-strip .yard-tabs{gap:7px}
 :root:root:root:root.lw-1600 #view .yard-strip .yard-tabs>.btn{padding:4px 10px 5px!important}
-:root:root #view>.yard-strip+.stand{flex:1 1 0;height:auto;min-height:0}
-:root:root #view .stand-home>.stand-main{min-height:0}
+:root:root:root:root:root #view>.yard-strip+.stand{flex:0 1 auto!important;height:auto;min-height:0;grid-template-rows:minmax(0,1fr)}
+:root:root #view .stand-home>.stand-main{min-height:0;max-height:100%}
+:root:root #view .stand-home>.stand-side{max-height:100%}
 :root:root #view .stand-home .stand-scene{flex:0 1 var(--sh);height:auto;min-height:250px}
 :root:root:root.short #view .yard-all>.ya-n{display:none}
 :root:root:root:root #view .home-beast{left:0;bottom:0;translate:-50% 0;will-change:transform}
@@ -21557,7 +21558,7 @@ const stageScale = ({ real, len = 0, drawn, drawnW = 0, heroDrawn = 31, heroK = 
   while (s > lo && (s * drawn > maxPx || (drawnW && s * drawnW > maxW))) s--;
   return s;
 };
-const SCENES = { hearth: { heroPerRoom: 2 }, hunt: { heroK: 3 }, capture: { heroK: 3 }, farm: { heroK: 3 }, work: { heroK: 3 }, ranch: { heroK: 'pen' } };
+const SCENES = { hearth: { heroPerRoom: 2 }, hunt: { heroK: 3 }, capture: { heroK: 3 }, farm: { heroK: 3 }, work: { heroK: 3 } };
 const realScale = ({ kind = 'creature', id, size, drawn, drawnW = 0, heroDrawn = 31, heroK = 3, maxPx = Infinity, maxW = Infinity } = {}) => {
   const z = size || realSize(kind, id), px = heroDrawn * heroK / HERO_H;
   let want = (z.h * px) / Math.max(1, drawn); if (z.l && drawnW) want = Math.max(want, .85 * (z.l * px) / drawnW);
@@ -48936,14 +48937,7 @@ const FRONT = [
   o => { post(o, 0, 9, 58, P.wood, 0, 2.6); post(o, 133.2, 5, 58, P.wood, -.2, 2.6); rail(o, 0, 50.8, 68, 51.2); rail(o, 68, 51, 136, 50.6); for (const [x, y, l] of [[22, 49, .2], [45, 48.4, 0], [67, 49.2, -.2], [90, 48.6, .2], [112, 49, 0]]) post(o, x, y, 55, P.wood, l); wall(o, 0, 136, 54, 60, [[8, 10, 7, 12, 9, 6, 11, 8, 10, 7, 9, 12, 8, 10, 9], [5, 11, 8, 9, 12, 7, 10, 9, 6, 11, 8, 10, 7, 12, 9]]); o.p(GR.m, 28, 55, 31, 53.4, 37, 53.6, 39, 55.6, 33, 56.6); o.p(GR.l, 28, 55, 31, 53.4, 34, 53.5, 32, 55.8); o.p(GR.m, 96, 60, 97, 57.4, 101, 56.6, 104, 60); }];
 const YW = [72, 104, 136], cachedYard = {}, yard = (k, part) => cachedYard[k + part] || (cachedYard[k + part] = (() => { const o = U(YW[k], 60, 4); (part === 'b' ? YARD : FRONT)[k](o); return o.g; })());
 
-const penBack = roof => { const o = U(96, 64, 2); o.b(GR.m, 0, 0, 96, 64); o.p('#5d8049', 0, 0, 96, 0, 96, 6, 70, 8, 44, 6, 20, 8.4, 0, 6.6); o.p(GR.l, 0, 21, 30, 24, 60, 21, 96, 25, 96, 33, 74, 36, 50, 31, 20, 36, 0, 32); o.p(GR.d, 0, 53, 24, 56, 60, 53, 96, 57, 96, 64, 0, 64); const e = EARTH[1];
-  o.p(e.d, 19, 42.6, 26, 38, 72, 40, 77, 43.6, 69, 49.8, 53, 52.8, 34, 51.8, 22, 47.6); o.p(e.m, 19, 41, 24, 35, 36, 31.6, 50, 30.8, 65, 33, 74, 37, 76, 42, 68, 48, 53, 51, 35, 50, 23, 46); o.p(e.l, 30, 40, 37, 35, 50, 34, 60, 37, 57, 42, 44, 45, 34, 44); tufts(o, [[12, 32, 1.2], [88, 36, 1.3], [58, 25, 1], [6, 60, 1.4], [92, 60, 1.2], [42, 57, 1]]); daisies(o, [[54, 26], [90, 41], [10, 36], [84, 34], [46, 58]]);
-  rail(o, 0, 8.6, 96, 9, P.wood, 2.4); rail(o, 0, 14.4, 96, 14, P.wood, 2.4); for (const [x, y, l] of [[38, 5, .4], [54, 4, 0], [70, 5.6, -.5], [88, 4.4, .3]]) post(o, x, y, 21, P.wood, l, 3);
-  o.p(GR.x, 6, 25, 34, 24, 37, 26, 32, 27.6, 9, 28); o.t(t => { const w = P.linen, R = roof; t.p(w.m, 8, 25, 8, 12, 32, 12, 32, 25); t.b(w.l, 8, 12, 5, 13); t.b(w.d, 28.6, 12, 3.4, 13); t.p('#3a2820', 15, 25, 15, 18, 17, 15.6, 21, 15.4, 23.4, 17.6, 23.6, 25); t.b(P.wood.m, 13.6, 14, 11.6, 1.6); t.p(R.m, 4, 12.4, 11, 3.6, 28.6, 3, 36, 12, 35, 14, 5, 14.4); t.p(R.l, 4, 12.4, 11, 3.6, 17, 3.4, 13, 14.2, 5, 14.4); t.p(R.d, 25.6, 3.1, 28.6, 3, 36, 12, 35, 14, 28.6, 14); t.l(R.x, 8, 8, 32, 7.4); t.l(R.x, 14, 8, 13, 13.6); t.l(R.x, 21, 7.8, 21, 13.8); t.l(R.x, 27, 7.6, 28.4, 13.6); t.l(R.x, 18, 3.6, 17.4, 7.6); t.l(R.x, 25, 3.4, 26, 7.4); });
-  bale(o, 64, 15.4, 20, 11); straw(o, [[61, 28, 1], [68, 28.6, 0], [80, 28, 1], [86, 26, 0]]); trough(o, 66, 44.4, 22);
-   o.t(t => { const p = P.wood, B = P.brown; for (const x of [8.4, 26]) { t.b(p.m, x, 42, 3.4, 10.6); t.b(p.l, x, 42, 1.2, 10.6); } t.p(B.m, 5.6, 40, 32, 39.4, 32.6, 44.4, 6, 45); t.p(B.l, 5.6, 40, 32, 39.4, 32.2, 41, 5.8, 41.6); t.e(P.rope.l, 6.4, 42.4, 1.6, 2.6); t.l(P.rope.d, 6, 41.6, 6.8, 43); t.l(B.x, 13, 42.6, 18, 42.4); t.l(B.x, 21, 41, 22, 43.4); t.l(B.x, 23, 41, 24, 43.4); t.l(B.x, 25, 41, 26, 43.2); }); return o.g; };
-const penFront = () => { const o = U(96, 64, 2); post(o, 0, 8, 64, P.wood, .3, 3); post(o, 93, 9, 64, P.wood, -.3, 3); rail(o, 0, 55, 46, 54.4, P.wood, 2.4); rail(o, 46, 54.6, 96, 55, P.wood, 2.4); rail(o, 0, 59.4, 46, 59.8, P.wood, 2.4); rail(o, 46, 59.8, 96, 59.2, P.wood, 2.4); for (const [x, y, l] of [[16, 51.4, .4], [31, 50.6, 0], [46, 51.8, -.4], [63, 50.8, .3], [79, 51.6, -.3]]) post(o, x, y, 64, P.wood, l, 3); tufts(o, [[24, 64, 1.6], [56, 64, 1.3], [87, 64, 1.5]]); return o.g; };
-H.PENS = { yard, back: penBack, front: penFront };
+H.PENS = { yard };
 })();
 
 </script>
@@ -59493,7 +59487,8 @@ const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== 'quests') { reveal = null; U
       out.push(news('sailing', 'Your ships:', `${f.n === 1 ? 'one trip' : fmt(f.n) + ' trips'}, home with ${said.length > 1 ? said.slice(0, -1).join(', ') + ' and ' + said[said.length - 1] : said[0] || 'nothing worth writing down'}.`, '#8fc7ff')); }
     const beasts = Object.entries(sum.beasts || {}).filter(([, b]) => b.xp >= 1).map(([id, b]) => `${esc(D.PET[id]?.name || id)} +${fmt(b.xp)} bond XP${b.to > b.from ? `, bond ${b.from} to ${b.to}` : ''}`);
     const events = (sum.beastEvents || []).filter(e => ['evolution', 'milestone'].includes(e.kind)).map(e => esc(e.text));
-    if (beasts.length || events.length) out.push(news('paw', 'Your beasts:', [beasts.join(', '), ...events].filter(Boolean).join('. ') + (events.length ? '' : '.'), '#9cc48a'));
+    const wait = Q.homesReady ? Q.homesReady() : 0;
+    if (beasts.length || events.length || wait) out.push(news('paw', 'Your beasts:', [beasts.join(', '), wait ? `${wait === 1 ? 'One thing' : fmt(wait) + ' things'} to collect in the yard` : '', ...events].filter(Boolean).join('. ') + (events.length ? '' : '.'), '#9cc48a'));
     return out;
   }
   function noticed(sum) {
@@ -59517,6 +59512,7 @@ const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== 'quests') { reveal = null; U
     if (place) return { kind: 'project', id: site.id, label: `Finish it: ${place.name}`, fn: () => UI.DO.openproject(site.id) };
     const farm = Q.actionTargets('farming') || [];
     if (farm.length) return { kind: 'farm', label: farm.some(t => t.kind === 'crop') ? 'Pick your crops' : 'Collect from your animals', fn: () => Q.go('farming') };
+    if (Q.homesReady && Q.homesReady()) return { kind: 'beasts', label: 'Collect from your beasts', fn: () => UI.DO.homego(D.HOMES.map(h => h.id).sort((a, b) => Q.homeReady(b) - Q.homeReady(a))[0]) };
     return null;
   };
   function cookNext(sum) {
@@ -60393,7 +60389,8 @@ Q.sendOut = id => { if (!S().pets.owned[id] || !Q.beastFind(id) || Q.homeFor(id)
     const h = Q.homeOf(id), off = Q.outInstead(id); H().pick[h] = [...(H().pick[h] || []).filter(x => x !== off && x !== id && S().pets.owned[x]), id]; settle(); return true; }); };
 Q.homeWhy = h => { const x = HOME[h]; return !x || Q.homeBuilt(h) ? 'It’s already there.' : Q.lvl('beastmastery') < x.lvl ? `Opens at Beastmastery ${x.lvl}` : Q.buildReason ? Q.buildReason(x.cost) : ''; };
 Q.buildHome = h => { if (Q.homeWhy(h) || !Q.buildPay) return false; const ok = Q.buildPay(HOME[h].cost, () => { H().built.push(h); }); if (!ok) return false; settle(); Q.sfx && Q.sfx('build'); Q.log && Q.log(`${HOME[h].name} is ready, and they’ve moved in already.`, 'quest'); return true; };
-Q.yardReady = () => { let n = 0; if (Q.skillUnlocked('farming')) for (const a of S().farm.animals) n += (a && a.stored) || 0; if (Q.skillUnlocked('beastmastery')) for (const h of D.HOMES) n += Q.homeReady(h.id); return n; };
+Q.homesReady = () => (Q.skillUnlocked('beastmastery') ? D.HOMES.reduce((n, h) => n + Q.homeReady(h.id), 0) : 0);
+Q.yardReady = () => { let n = 0; if (Q.skillUnlocked('farming')) for (const a of S().farm.animals) n += (a && a.stored) || 0; return n + Q.homesReady(); };
 Q.yardCollect = () => { if (!Q.yardReady()) return 0; return keep(() => { let n = 0; if (Q.skillUnlocked('farming')) S().farm.animals.forEach((a, i) => { n += Q.collect(i) || 0; }); if (Q.skillUnlocked('beastmastery')) for (const h of D.HOMES) for (const id of Q.homeOut(h.id)) n += empty(id); return n; }) || 0; };
 const OLD = { small: ['down', 1], winged: ['feather', 3], hoofed: ['wool', 1], spirit: ['rune', 3], fierce: ['horn', 1] };
 (Q.saveChecks = Q.saveChecks || []).push(st => { const pets = rec(st.pets) && rec(st.pets.owned) ? st.pets : null; if (!pets) return;
@@ -60456,7 +60453,7 @@ const firstTries = () => { const L = Q.lvl('beastmastery'), C = D.CAPTURE_KINDS 
   return ms.map(m => { const seen = Q.mythSeen && Q.mythSeen(m.id), need = Q.captureNeed ? Q.captureNeed(m.id) : ''; return `<button type="button" class="illustrated-card stand-card home-try" data-do="capturepick" data-a="${m.id}"><span class="stand-art">${Q.artImage('creature', m.id, 64, '', seen ? m.name : '')}</span><span class="stand-words"><b>${seen ? esc(m.name) : '???'}</b><small>Level ${m.bl}. ${need ? esc(need.replace(/^Needs ([A-Z].*)$/, (x, c) => 'Needs ' + (Q.aN ? Q.aN(lc(c)) : lc(c)))) : 'Ready to try.'}</small></span></button>`; }).join(''); };
 const firstSide = () => `<div class="phead"><h2>Your first companion</h2></div><p class="stand-say">Nobody lives here yet. Catch a beast in Capture and it comes home with you: it’ll go out and find things for you, or come along and help.</p><div class="stand-do"><button class="btn primary" data-do="beastmode" data-a="capture">Open Capture</button></div><div class="stand-cards">${firstTries()}</div>`;
 const buildSide = h => { const x = HOME[h], low = Q.lvl('beastmastery') < x.lvl, why = Q.homeWhy(h), who = D.PETS.filter(p => S().pets.owned[p.id] && Q.homeFor(p.id) === h).map(p => p.id), title = first(x.name).replace(/^warm/, 'the warm');
-  return `<div class="phead"><h2>Build ${esc(title)}</h2></div><p class="stand-say">${low ? `The first beast that’d live here can be caught at Beastmastery ${x.lvl}.` : who.length ? `${esc(the(who[0]).replace(/^./, c => c.toUpperCase()))}${who.length > 1 ? ` and ${who.length - 1} more are` : ' is'} sharing the burrows. Build this and ${who.length > 1 ? 'they’ll move in' : 'it’ll move in'}${who.some(id => Q.beastFind(id)) ? ` and start going out for you` : ''}.` : 'Whoever you catch for it moves in by themselves, and one of them goes out for you.'}</p><div class="stand-do"><div class="recipe-ingredients">${Object.entries(x.cost).filter(([k]) => k !== 'coins').map(([k, n]) => UI.needTile(k, n, { live: true })).join('')}</div><button class="btn primary" data-do="homebuild" data-a="${h}" ${why ? `disabled data-tip="text:${esc(why)}"` : ''}>${low ? esc(why) : `Build for ${UI.money(x.cost.coins)}`}</button></div>`; };
+  return `<div class="phead"><h2>Build ${esc(title)}</h2></div><p class="stand-say">${low ? `The first beast that’d live here can be caught at Beastmastery ${x.lvl}.` : who.length ? `${esc(the(who[0]).replace(/^./, c => c.toUpperCase()))}${who.length > 1 ? ` and ${who.length - 1} more are` : ' is'} sharing the burrows. Build this and ${who.length > 1 ? 'they’ll move in' : 'it’ll move in'}${who.some(id => Q.beastFind(id)) ? ` and start going out for you` : ''}.` : 'Whoever you catch for it moves straight in, and one of them goes out for you.'}</p><div class="stand-do"><div class="recipe-ingredients">${Object.entries(x.cost).filter(([k]) => k !== 'coins').map(([k, n]) => UI.needTile(k, n, { live: true })).join('')}</div><button class="btn primary" data-do="homebuild" data-a="${h}" ${why ? `disabled data-tip="text:${esc(why)}"` : ''}>${low ? esc(why) : `Build for ${UI.money(x.cost.coins)}`}</button></div>`; };
 const eggsFoot = () => { const j = S().pets.expedition, hatch = UI.hatcheryHtml ? UI.hatcheryHtml() : ''; return `<div class="home-foot">${hatch}${j && D.PET[j.species] ? `<p class="stand-say"><b>An old trap is out:</b> ${esc(D.PET[j.species].name)}, <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span> left</p>` : ''}<button class="linkish ranch-eggs-link" data-do="eggways">Where eggs come from</button></div>`; };
 const yard = () => { if (Q.migrateBeasts && Object.values(S().pets.owned).some(o => !Number.isFinite(o.bondXp))) Q.migrateBeasts(S());
   settle(); const { home, here, sel } = pickHome(), x = HOME[home], built = Q.homeBuilt(home), n = Q.homeSlots(), art = A.HOMES && A.HOMES.scene(home), next = D.HOME_SLOTS.find(l => l > Q.lvl('beastmastery'));
@@ -73806,7 +73803,7 @@ UI.DO.voyagefit = fit => {
   const pctOf = (id, i) => fittedOf(id, i) / partsFor(id)[i].count;
   const hullName = id => (boatFor(id) || [])[1] || 'Ship';
   const lvlLine = id => { const need = needLvl(id), now = Q.lvl('sailing');
-    return now >= need ? null : `Needs Sailing ${need}, ${need - now} to go`; };
+    return now >= need ? null : `Level ${need}, ${need - now} to go`; };
   const stateOf = id => { if (Q.have(id)) { const out = Q.fleetOut?.().includes(id) && Q.fleetRoute(id).to; return { text: hull()?.[0] === id ? 'You sail this one' : out ? `Goes to ${D.VOYAGE[out].name}` : 'Moored at Saltmere', ok: true }; }
     const lock = lvlLine(id); if (lock) return { text: lock, ok: false, lock: true };
     const n = partsFor(id).filter((p, i) => fittedOf(id, i) >= p.count).length, started = (Q.S.shipyard?.[id] || []).some(v => v > 0);
@@ -80154,7 +80151,7 @@ const gather = () => { const st = document.querySelector('#view .activity-stage'
   if (!under) { under = document.createElement('div'); under.className = 'activity-under'; sc.after(under); }
   for (const p of parts) under.appendChild(p); };
 const TITLE = ['.activity-choices .phead h2', '.journal-header h2', '.shophead h2', '.shop-upgrade-header h2', '.settings-navigation h1', '.magic-heading h2', '.skillhero h2', '.phead h2', '.panel>h2', '.panel h1', '.panel h2'];
-const SKIP = '.activity-scene,.home-scene,.ranch-strip,.arena,.combat-x,.modal,[hidden]';
+const SKIP = '.activity-scene,.home-scene,.stand-scene,.arena,.combat-x,.modal,[hidden]';
 const shown = h => h.getClientRects().length && !h.closest(SKIP);
 const ribbon = () => { const v = document.getElementById('view'); if (!v) return;
   for (const h of v.querySelectorAll('.page-ribbon')) h.classList.remove('page-ribbon');

@@ -39,6 +39,12 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Known test problems (last seen 25 Dec 2026)
 
+- Tests for programme step 10e, 25 Dec (the 65 or so files Sailing, the beasts, the farm, saves and the shared pages touch, in three
+  runs, `--jobs 2` or `4`; the whole suite waits for the end of step 10). All pass by the end. `shape-rule` failed for real when the old
+  ranch's styles were taken out: a rule shared with live names went with them. Every selector in the four trimmed sheets has been compared
+  with the old ones since. Flaky under load, pass alone: `polish-frame` (it times drawing) and `real-scale` (over its 20 minutes with
+  three others beside it). Layout audits on Sailing, Beastmastery and the farm's pens at 1920, 1440, 1280 and 1216 wide are clean but for
+  the skill rail's rows (older, for step 12).
 - Tests for programme step 10d, 25 Dec (the files combat, the board, Athleticism, time away and the shared pages touch, in two runs,
   `--jobs 3`, plus `boss-auto`; the whole suite waits for the end of step 10). 75 files, all passing by the end. Brought up to the current rule: `athletics`
   (the full gauntlet is a station but not one of the three courses; Recovery's line and its hour away) and `treatises` (Athleticism

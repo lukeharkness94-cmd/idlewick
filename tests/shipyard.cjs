@@ -59,7 +59,7 @@ const { chromium } = require('playwright');
       const t = s => document.querySelector(s)?.textContent.replace(/\s+/g, ' ').trim() || '';
       const galleon = t('[data-do="yardhull"][data-a="boat_galleon"]');
       document.querySelector('.ys-hit[data-do="yardpart"]:not(.on)')?.click();
-      return { slip: !!document.querySelector('.yard-slip .ys-pic'), galleon: /Needs Sailing 85/.test(galleon),
+      return { slip: !!document.querySelector('.yard-slip .ys-pic'), galleon: /Level 85/.test(galleon),
         picked: !!document.querySelector('.ys-hit.on'), fit: !!document.querySelector('[data-do="yardfit"]') };
     });
     assert.deepEqual(screen, { slip:true, galleon:true, picked:true, fit:true });
