@@ -60,6 +60,18 @@ DQ.ability = () => false;           // plan.js: whether a slotted ability is in 
 DQ.pace = () => DQ.data.PACE.steady; // plan.js: the chosen pace (data3.js has the table)
 DQ.typeRules = () => ({ acc: 1, pin: .75, kite: .7 }); // plan.js: what a weak hit, a pin and Keep Distance do to this foe
 DQ.typeMult = () => 1;              // plan.js: the weak-point and resistance multipliers
+DQ.recipeLvl = r => r.lvl;          // research.js: the level a recipe opens at (a finished study opens its potion sooner)
+DQ.recipeDbl = () => 0;             // skill_perks.js: a recipe's own chance of a second one
+DQ.alchTurn = () => null;           // alchemy_next.js: what a cast of Alchemy turns this into, when it isn't coins
+DQ.alchNeed = () => 1;              // alchemy_next.js: how many a cast uses up
+DQ.alchTurnOpen = () => false;     // alchemy_next.js: whether it can go into the next kind up at all
+DQ.spellShape = () => null;         // spell_shapes.js: how the hero casts the spell they keep ready
+DQ.spellCost = sp => sp.runes;      // spell_shapes.js: the runes a cast takes
+DQ.spellTop = sp => DQ.spellMax(sp); // spell_shapes.js: a bolt's biggest hit, cast the way the hero casts it
+DQ.spellRunesSay = sp => `${sp.runes} rune${sp.runes === 1 ? '' : 's'} a cast`; // spell_shapes.js: the same in words
+DQ.spellCasts = sp => Math.floor(DQ.have('rune') / sp.runes); // spell_shapes.js: the casts in the runes held
+DQ.spellShare = () => ({ k: 1, sure: false }); // spell_shapes.js: what a cast does against the plain one, for estimates
+DQ.spellTwin = sp => DQ.data.SPELL_EL[sp.id]; // spell_shapes.js: the second bolt's element
 DQ.weakOf = () => ({ weak: [], resist: [] }); // plan.js: a creature's weak points and resistances
 DQ.countsAs = (m, f, dt) => dt;    // attune.js: the damage type a hit counts as, with the elements on the weapon
 DQ.projectFx = id => ((DQ.data.PROJECTS || {})[id] || {}).fx || null;            // joinery.js: what a restored building does now

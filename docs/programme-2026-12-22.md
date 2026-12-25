@@ -223,6 +223,7 @@ A full test run takes about 85 minutes. I suggest one after steps 2, 5, 6, 10 an
 - Cooking, Smithing and Crafting commissions at 60, 75 and 90: a one-off piece made your way, on show in a town with your name on it; you keep the recipe.
 - Magic: shapes at 30, 50, 70 and 85 change how any spell behaves; a choice of style, not extra power.
 - Defaults told to the owner: grove and mine shaped over time around the ancient tree and deep shaft; bait remembered per fish; choose one of two young animals; a migrating herd; Athleticism's full gauntlet at 85; guard stances and Second Wind choices that Auto handles; potions open through Herbalism itself; Exploration's standing walks, landmarks and stages at 70/80/90; lookout, garden or market stall for ruins; unused quest endings removed with the first ending's words kept.
+- *Settled 25 December:* each made-to-order piece has three designs, 27 in all; the other two can be made later and swapped on show for nothing. Blending is a flask with two necks at Herbalism 45 and three at 75, sipped at work and away at half strength for twice as long. Potions open by Herbalism level at 8, 20, 40, 65 and 85, and finishing the study still opens that one early.
 
 **Part 8c: weapons, pens and small extras**
 - Weapons have three layers: what it's made of (infused metals included), its finish (handle wood and Masterwork as one step; the wood keeps its healing) and its enchantment (inscriptions, attuning, and moving enchantments to a better weapon). Nothing is refunded or lost.

@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
       const check = (label, list) => { const by = {}; for (const x of list) (by[x.lvl] = by[x.lvl] || []).push(x.name); for (const [l, n] of Object.entries(by)) if (n.length > 1) dup.push(`${label} Lv ${l}: ${n.join(', ')}`); };
       for (const [k, nodes] of Object.entries(D.NODES)) check(k, nodes);
       const fam = r => { const o = Object.keys(r.out || {})[0] || ''; const m = /^tool_([a-z]+)_/.exec(o); return m ? 'tool:' + m[1] : null; };
-      for (const [sk, list] of Object.entries(D.RLIST)) { const g = {}; for (const r of list) { if (r.secret || r.cross && r.lead) continue; const k = fam(r) || (DQ.recipeGroup(r).g + '|' + (DQ.recipeGroup(r).s || '')); (g[k] = g[k] || []).push(r); } for (const [k, rs] of Object.entries(g)) check(sk + ' ' + k, rs); }
+      for (const [sk, list] of Object.entries(D.RLIST)) { const g = {}; for (const r of list) { if (r.secret || r.made /* the three designs of one made-to-order piece open together; 25 Dec 2026 */ || r.cross && r.lead) continue; const k = fam(r) || (DQ.recipeGroup(r).g + '|' + (DQ.recipeGroup(r).s || '')); (g[k] = g[k] || []).push(r); } for (const [k, rs] of Object.entries(g)) check(sk + ' ' + k, rs); }
       const unlAt = (sk, name) => Object.entries(D.UNL[sk] || {}).filter(([, ns]) => ns.includes(name)).map(([l]) => +l);
       return { dup, kept: D.LEVEL_SPREAD.kept, tin: D.NODE['mine:tin'].lvl, copper: D.NODE['mine:copper'].lvl, flax: D.RECIPES.craft_flax_string.lvl, trap: D.RECIPES.craft_trap.lvl, tinUnl: unlAt('mining', D.NODE['mine:tin'].name) }; });
     assert.deepEqual(r.dup, [], r.dup.join('\n'));

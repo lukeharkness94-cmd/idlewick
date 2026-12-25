@@ -41,7 +41,7 @@ Q.combatSupplyStep=()=>{
   const local=(D.SHOPS[S().town]||[]).find(k=>D.ITEMS[k]?.slot==='ammo'&&Q.canEquip(k).ok);
   if(local){id=local;held=Q.have(id);}else return {title:((Q.findVerb&&Q.findVerb(id))||'Find')+' '+D.ITEMS[id].name.toLowerCase(),detail:'Here’s where to get them.',action:'route',a:id};
  }
- const recipe=Object.values(D.RECIPES).filter(r=>r.out[id]&&!r.treatise).sort((a,b)=>b.out[id]/b.t-a.out[id]/a.t).find(r=>Q.skillUnlocked(r.skill)&&Q.lvl(r.skill)>=r.lvl&&!Q.recipeGate?.(r)&&Q.recipeDiscovered(r)&&Q.canMake(r));
+ const recipe=Object.values(D.RECIPES).filter(r=>r.out[id]&&!r.treatise).sort((a,b)=>b.out[id]/b.t-a.out[id]/a.t).find(r=>Q.skillUnlocked(r.skill)&&Q.lvl(r.skill)>=Q.recipeLvl(r)&&!Q.recipeGate?.(r)&&Q.recipeDiscovered(r)&&Q.canMake(r));
  if(recipe)return {title:'Make '+D.ITEMS[id].name.toLowerCase(),detail:Q.fmt(held)+' left. You have the supplies to make another batch.',action:'journeytask',a:'recipe',b:recipe.id};
  if(style==='magic'){
   const r=D.RECIPES.craft_runes,missing=Object.entries(r.in).find(([k,n])=>Q.have(k)<n);

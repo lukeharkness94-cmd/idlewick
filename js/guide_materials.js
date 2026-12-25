@@ -6,7 +6,7 @@
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q;
 if (!Q.mastInfo) return;
-const NODE_SK = { fish: 'fishing', wood: 'woodcutting', mine: 'mining', thieve: 'thieving' }, VERB = { fish: 'caught', wood: 'cut', mine: 'mined', thieve: 'picked', recipe: 'made', crop: 'harvested', animal: 'collected', brew: 'brewed', sail: 'voyages', train: 'traps laid', drill: 'drills', course: 'laps', capture: 'coaxed' };
+const NODE_SK = { fish: 'fishing', wood: 'woodcutting', mine: 'mining', thieve: 'thieving' }, VERB = { fish: 'caught', wood: 'cut', mine: 'mined', thieve: 'picked', recipe: 'made', crop: 'harvested', animal: 'collected', sail: 'voyages', train: 'traps laid', drill: 'drills', course: 'laps', capture: 'coaxed' };
 const studyQ = m => D.QUESTS.find(q => S().q[q.id] && ['active', 'new'].includes(S().q[q.id].s) && q.obj.some((o, j) => o.ev === 'guide' && o.key === m.id && Q.objProg(q, S().q[q.id], j) < o.n));
 /* ---------- one shape for everything in the book ---------- */
 const creature = m => { const r = Q.research(m), R = D.RESEARCH.ranks, seen = r.rank > 0, sq = studyQ(m), prev = r.rank ? r.T[Math.min(r.rank, r.T.length) - 1] : 0;
@@ -31,11 +31,10 @@ const topics = () => { const t = [];
   t.push({ id: 'creatures', group: 'Creatures', name: 'Creatures', ic: 'attack', regions: true,
     items: () => D.MONLIST.filter(m => !m.tower && (!m.hl || (Q.animalListed ? Q.animalListed(m) : true))).map(creature) });
   for (const [kind, sk] of Object.entries(NODE_SK)) if ((D.NODES[kind] || []).length && Q.skillUnlocked(sk)) t.push({ id: kind, group: 'Gathering', name: D.SK[sk].name, ic: sk, regions: true, items: () => D.NODES[kind].map(x => material(kind, x, sk)) });
-  const seen = new Set(); for (const r of Object.values(D.RECIPES)) if (!seen.has(r.skill) && D.SK[r.skill] && Q.skillUnlocked(r.skill)) { seen.add(r.skill); const sk = r.skill; t.push({ id: 'recipe:' + sk, group: 'Making', name: D.SK[sk].name, ic: sk, items: () => Object.values(D.RECIPES).filter(x => x.skill === sk && (!x.secret || (Q.recipeKnown && Q.recipeKnown(x.secret)))).map(x => material('recipe', x, sk)) }); }
+  const seen = new Set(); for (const r of Object.values(D.RECIPES)) if (!seen.has(r.skill) && D.SK[r.skill] && Q.skillUnlocked(r.skill)) { seen.add(r.skill); const sk = r.skill; t.push({ id: 'recipe:' + sk, group: 'Making', name: D.SK[sk].name, ic: sk, items: () => Object.values(D.RECIPES).filter(x => x.skill === sk && (!x.made || Q.recipeShown(x)) && (!x.secret || (Q.recipeKnown && Q.recipeKnown(x.secret)))).map(x => material('recipe', x, sk)) }); }
   /* everything else you repeat: crops, livestock, potions, voyages and trap lines */
   if (Q.skillUnlocked('farming')) { t.push({ id: 'crop', group: 'Growing', name: 'Crops', ic: 'farming', items: () => D.CROPS.map(c => material('crop', c, 'farming', { itemId: 'crop_' + c.id })) });
     t.push({ id: 'animal', group: 'Growing', name: 'Livestock', ic: 'farming', items: () => D.ANIMALS.map(a => material('animal', a, 'farming', { itemId: a.prod })) }); }
-  if (D.POTION_RECIPES && Q.skillUnlocked('herbalism')) t.push({ id: 'brew', group: 'Making', name: 'Potions', ic: 'herbalism', items: () => D.POTION_RECIPES.map(r => material('brew', { id: r.id, name: (D.ITEMS[r.id] || {}).name || r.id }, 'herbalism', { itemId: r.id, lvl: 1, open: !!(Q.canBrew && Q.canBrew(r)), need: 'Research its recipe' })) });
   if (D.VOYAGES && Q.skillUnlocked('sailing')) t.push({ id: 'sail', group: 'Gathering', name: 'Sailing', ic: 'sailing', items: () => D.VOYAGES.map(v => material('sail', v, 'sailing', { art: size => Q.artImage('skill', 'sailing', Math.min(64, size), '', v.name) })) });
   if (Q.lureLvl && (Q.skillUnlocked('beastmastery')||(Q.fieldAccessLevel&&Q.skillUnlocked('hunting')))) t.push({ id: 'train', group: 'Gathering', name: 'Trap lines', ic: Q.fieldAccessLevel?'hunting':'beastmastery', items: () => D.TOWNS.map(tw => material('train', { id: 'lure:' + tw.id, name: tw.name }, Q.fieldAccessLevel?'hunting':'beastmastery', { lvl: Q.lureLvl(tw.id), open: (Q.fieldAccessLevel?Q.fieldAccessLevel():Q.lvl('beastmastery')) >= Q.lureLvl(tw.id) && !!(S().towns[tw.id] && S().towns[tw.id].visited), art: size => Q.artImage('skill', Q.fieldAccessLevel?'hunting':'beastmastery', Math.min(64, size), '', tw.name) })) });
   /* Beastmastery captures (beast_capture.js): the mythical beasts, by Beastmastery level; one is named once you have
@@ -157,7 +156,6 @@ const ROUTE = {
   /* livestock is bought and kept on the farm: the pens and their livestock market */
   animal: id => ({ label: 'Go there', page: 'farming', key: 'farmAnimal', id, go: () => { UI.farmAnimal = id; UI.estateTab = 'animals'; UI.farmMarket = !!(DQ.townUnlocked && DQ.townUnlocked('mossbarrow')); UI.estateSection = 'animals'; UI.tab.farmSection = 'livestock';
     UI.estateMarketPage = farmPage(D.ANIMALS, id, 6); open('farming'); if (UI.estateSection !== 'animals') { UI.estateSection = 'animals'; UI.render(false); } } }),
-  brew: id => ({ label: 'Go there', page: 'brewery', key: 'potion', id, go: () => { UI.tab['cross:brewery'] = 'potions'; open('brewery'); } }),
   sail: id => ({ label: 'Go there', page: 'sailing', key: 'sailing', id, go: () => { UI.tab.sailingDock = 'depart'; UI.taskChoice.sailing = id; open('sailing'); } }),
   train: id => ({ label: 'Go there', page: 'hunting', key: 'hunting', id, go: () => { UI.huntMode = 'field'; UI.taskChoice.hunting = id; open('hunting'); } }),
   capture: id => ({ label: 'Catch it', page: 'beastmastery', key: 'beastmastery', id, go: () => UI.DO.capturepick ? UI.DO.capturepick(id) : open('beastmastery') }),
@@ -167,6 +165,4 @@ const ROUTE = {
 for (const [kind, sk] of Object.entries(NODE_SK)) ROUTE[kind] = id => ({ label: 'Go there', page: D.SK[sk].page || sk, key: sk, id, go: () => { UI.taskChoice[sk] = id; UI.spot = { id, until: Date.now() + 2600 }; open(D.SK[sk].page || sk); } });
 Q.guideRoute = (kind, id) => ROUTE[kind] ? ROUTE[kind](id) : null;
 UI.DO.guidemat = (kind, id) => { const r = Q.guideRoute(kind, id); if (r) r.go(); };
-/* brewing fills a potion's page; its entries are a chance of a second bottle */
-const brew0 = Q.brew; if (brew0) Q.brew = id => { const ok = brew0(id); if (ok) { Q.mastTick({ kind: 'brew', id }); if (Q.chance(Q.mastExtra('brew', id))) { Q.give(id, 1); Q.toast && Q.toast('A second bottle!'); } } return ok; };
 })();

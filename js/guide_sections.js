@@ -42,7 +42,7 @@ const RECIPE = {
 const ORDER = {
   creatures: FAMILIES.map(f => f[0]), fish: ['Freshwater', 'Coast', 'Deep water', 'Rare & strange'],
   wood: ['Common trees', 'Seasoned trees', 'Old-growth trees', 'Special timbers'], mine: ['Ores', 'Gems', 'Stone & crystal'],
-  thieve: ['Pickpocketing', 'Burglaries', 'Heists'], sail: BANDS, train: BANDS, capture: BANDS, crop: ['Vegetables', 'Fruit', 'Herbs & flowers', 'Hybrids'], animal: ['Animals'], brew: ['Potions'],
+  thieve: ['Pickpocketing', 'Burglaries', 'Heists'], sail: BANDS, train: BANDS, capture: BANDS, crop: ['Vegetables', 'Fruit', 'Herbs & flowers', 'Hybrids'], animal: ['Animals'],
   'recipe:cooking': ['Fish', 'Roasts & game', 'Farmhouse dishes', 'Provisions & feed', 'Hunting lures', 'Bait'],
   'recipe:crafting': ['Tools', 'Weapons', 'Armour', 'Jewellery', 'Supplies & materials'],
   'recipe:smithing': ['Bars', 'Weapons', 'Armour', 'Tools', 'Other'],
@@ -58,7 +58,6 @@ const of = (topic, e) => {
   if (topic === 'thieve') { const j = ((D.NODE['thieve:' + e.key] || {}).job) || 'pick'; return j === 'heist' ? 'Heists' : j === 'burgle' ? 'Burglaries' : 'Pickpocketing'; }
   if (topic === 'crop') return CROP[e.key] || 'Vegetables';
   if (topic === 'animal') return 'Animals';
-  if (topic === 'brew') return 'Potions';
   if (topic === 'sail' || topic === 'train' || topic === 'capture') return band(e.lvl);
   if (topic === 'drill') return (D.SK[String(e.key).split(':')[0]] || {}).name || 'Practice';
   if (topic === 'course') return e.course || 'Courses';

@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/index.html'); await p.locator('#t-new').click();
     for (let i = 0; i < 8 && !(await p.evaluate(() => window.DQ && DQ.started)); i++) { const g = p.locator('#cr-go'); if (await g.count() && await g.isVisible()) await g.click(); await p.waitForTimeout(300); }
     const r = await p.evaluate(() => { let S = DQ.S; const D = DQ.data, A = DQ.pixelArt, UI = DQ.ui, out = {}; DQ.paused = true; S.tut.hidden = true; S.settings.notify = false; for (let i = 0; i < 12; i++) DQ.closeModal();
-      const towns = D.TOWNS.map(t => t.id), q = sel => [...document.querySelectorAll(sel)], W = D.WARDROBE;
+      const towns = D.TOWNS.map(t => t.id), q = sel => [...document.querySelectorAll(sel)], W = D.WARDROBE, all = [...W, ...D.WARDROBE_MADE]; /* and the nine you make yourself at Crafting's Made to order (25 Dec 2026) */
       /* the catalogue: a hat, a tunic and a cloak a town, in map order, prices rising along the road */
       out.n = W.length; out.kinds = D.WARDROBE_KINDS.map(k => k[0]).join();
       out.perTown = towns.every(t => W.filter(x => x.town === t).map(x => x.kind).join() === 'hat,tunic,cloak');
@@ -27,7 +27,7 @@ const assert = require('node:assert/strict');
       out.says = towns.every(t => D.TAILOR_SAYS[t] && D.TAILOR_SAYS[t].length > 10);
       out.sleeves = W.filter(x => x.kind === 'tunic').every(x => /^#[0-9a-f]{6}$/i.test(x.sleeve));
       /* drawn: every piece is a drawing of its kind, front and side, each its own picture */
-      out.drawnKinds = W.every(x => A.HERO_CLOTHES[x.id] === x.kind) && Object.keys(A.HERO_CLOTHES).length === W.length;
+      out.drawnKinds = all.length === W.length + 9 && all.every(x => A.HERO_CLOTHES[x.id] === x.kind) && Object.keys(A.HERO_CLOTHES).length === all.length;
       const L0 = { ...S.look }, wearing = (id, extra = {}) => ({ ...L0, ...extra, wear: id ? { [D.WARDROBE_PIECE[id].kind]: id } : undefined });
       let urls = new Set(); for (const x of W) for (const v of ['front', 'side']) urls.add(DQ.heroWardrobeUrl(wearing(x.id), v)); out.distinct = urls.size === W.length * 2;
       out.cardsDistinct = new Set(W.map(x => DQ.heroPieceUrl(wearing(x.id), x.kind))).size === W.length;

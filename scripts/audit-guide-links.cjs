@@ -44,7 +44,7 @@ const audit = async (p, { all = false } = {}) => p.evaluate(async all => {
     if (kind === 'creature') return D.MON[key].hl ? 'hunting' : 'combat';
     if (NODE_SK[kind]) return D.SK[NODE_SK[kind]].page;
     if (kind === 'recipe') { const sk = D.RECIPES[key].skill; return D.SK[sk].page || sk; }
-    return { crop: 'farming', animal: 'farming', brew: 'brewery', sail: 'sailing', train: 'hunting', capture: 'beastmastery', course: 'athletics' }[kind] || (kind === 'drill' ? String(key).split(':')[0] : null);
+    return { crop: 'farming', animal: 'farming', sail: 'sailing', train: 'hunting', capture: 'beastmastery', course: 'athletics' }[kind] || (kind === 'drill' ? String(key).split(':')[0] : null);
   };
   const expectLabel = (kind, key) => kind === 'creature' ? (D.MON[key].hl ? 'Hunt it' : 'Fight it') : kind === 'capture' ? 'Catch it' : 'Go there';
   const wait = () => new Promise(r => setTimeout(r, 30));
@@ -56,7 +56,6 @@ const audit = async (p, { all = false } = {}) => p.evaluate(async all => {
     /* a crop you hold seeds for is the chosen seed; one you don't is shown as the farm's route target */
     if (kind === 'crop') return !!q(`#view .seed-choice.on[data-a="${cssId}"]`) || !!q(`#view [data-farm-target="${cssId}"]`);
     if (kind === 'animal') { const row = q(`#view #buy-${cssId}`); return !!row && !row.hidden && !row.closest('[hidden]'); }
-    if (kind === 'brew') return !!q(`#view [data-do="brew"][data-a="${cssId}"]`);
     /* Exploration has one row a town (24 Dec 2026): a walk round a town you haven't charted lands on that town's chart, which comes first */
     const x = kind === 'recipe' && D.RECIPES[key], town = x && x.skill === 'exploration' && !x.long && (x.walk || x.town);
     if (town && !DQ.surveyKnown(town)) return !!q(`#view [data-do="act"][data-b="survey_${CSS.escape(town)}"]`);

@@ -77,9 +77,10 @@ const { chromium } = require('playwright');
       }
       for (const r of D.POTION_RECIPES) {
         saved.research.done[r.tech] = true;
-        saved.coins += r.coins;
         for (const [k,n] of Object.entries(r.in)) Q.give(k,n);
-        if (!Q.brew(r.id)) throw Error('Missing research potion '+r.id);
+        const had = Q.have(r.id);
+        brew(r.recipe);
+        if (Q.have(r.id) < had + (r.yield || 1)) throw Error('Missing potion '+r.id);
       }
       Q.ui.DO.crossrecipe('brew_goodtrail');
       Q.ui.render(true);

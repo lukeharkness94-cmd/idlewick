@@ -22,7 +22,6 @@ Q.itemNavigation=id=>{
  if(id.startsWith('seed_')||(D.ANIMALS||[]).some(a=>a.feed===id))add(use,'farm','farming','page','farming','Farming',U.activityIcon('farming'));
  for(const [pid,p]of Object.entries(D.PROJECTS))if(JSON.stringify(p.cost||p.need||{}).includes('"'+id+'"'))add(use,'projects','projects','project',pid,p.name,ico('town'));
  const tech=(D.TECHS||[]).find(t=>t.cost?.[id]);if(tech)add(use,'research','research','research',tech.id,'Scholarship',U.activityIcon('research'));
- for(const r of D.POTION_RECIPES||[]){if(r.id===id)add(get,'potion','brewery','page','brewery','Herbalism',U.activityIcon('herbalism'));if(r.in?.[id])add(use,'potion','brewery','page','brewery','Herbalism',U.activityIcon('herbalism'));}
  if(id==='feed')add(use,'farm','farming','page','farming','Livestock',U.activityIcon('farming'));
  if(it.toolSkill)add(use,'tool',D.SK[it.toolSkill].page,'page',D.SK[it.toolSkill].page,D.SK[it.toolSkill].name,U.activityIcon(it.toolSkill));
  if(it.slot||it.heal||it.type==='ammo'||it.type==='potion')add(use,'combat','combat','page','combat','Combat',U.activityIcon('combat'));

@@ -359,3 +359,22 @@ whether a shrugged special reads clearly on the stage or whether quicker attacks
 named-armour cut. Plain hero at the gate: Old Tusk 77% to 92%, Frostmaw 89% to 98%, Morwenna 84% to 97%, Pyrrhax 81% to
 98%. Old Tusk's own health and damage were left as they were: cutting them too would make a plain hero's win certain.
 This is a simulation, not a playtest; it cannot say whether the fights feel shorter.
+
+## 25 Dec 2026: four ways to cast a spell
+
+`MAGIC=gate SHAPE=<plain|heavy|linger|thrift|twin> REPS=6 node scripts/sim-bosses.cjs`: the plain hero with a sword, 15 meals and a
+spell kept ready, Magic at the boss's own gate level, cast each way (the simulation allows a way before its level, so the first
+rows show the shape of it and not something a hero could do yet). A hero with a spell ready already wins nearly every gate, so the
+wins hardly tell the ways apart; meals and seconds do.
+
+| boss | as it's written | Heavy | Lingering | Thrifty | Twin |
+|---|---|---|---|---|---|
+| Barnacle | 97%, 10.4 meals, 56 s | 99%, 10.1 meals, 55 s | 100%, 9.5 meals, 52 s | 98%, 10.2 meals, 56 s | 99%, 10.1 meals, 55 s |
+| Frostmaw | 100%, 10.5 meals, 86 s | 100%, 10.3 meals, 84 s | 100%, 9.9 meals, 80 s | 99%, 10.7 meals, 87 s | 100%, 10.1 meals, 81 s |
+| Morwenna | 99%, 9.3 meals, 55 s | 99%, 9.6 meals, 56 s | 100%, 8.9 meals, 53 s | 99%, 9.4 meals, 56 s | 99%, 9.5 meals, 55 s |
+| Pyrrhax | 99%, 9.9 meals, 75 s | 99%, 10.0 meals, 74 s | 99%, 10.1 meals, 74 s | 99%, 10.6 meals, 78 s | 99%, 9.8 meals, 74 s |
+| Zephyrion | 98%, 10.5 meals, 76 s | 99%, 10.4 meals, 75 s | 99%, 10.8 meals, 76 s | 97%, 10.8 meals, 77 s | 99%, 10.8 meals, 76 s |
+| Hollow King | 97%, 10.1 meals, 83 s | 99%, 10.6 meals, 83 s | 99%, 10.3 meals, 82 s | 99%, 11.1 meals, 88 s | 97%, 10.3 meals, 85 s |
+
+Every way is within 3 points of the plain cast at every boss, and within 7% of its time (Thrifty up to 6% slower for its free casts, Lingering up to 7%
+quicker). It is a simulation: it can't say whether they feel different.

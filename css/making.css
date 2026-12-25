@@ -1,0 +1,79 @@
+/* The making skills' own pages (programme step 10c, 25 Dec 2026): Made to order (js/commissions.js) and Your flask
+   (js/flask.js) beside a bench's categories, how a spell is cast (js/spell_shapes.js) and what alchemy makes
+   (js/alchemy_next.js). Loaded after css/standing.css, whose cards it uses. */
+@layer controls{
+:root:root:root:root #view>.activity-workspace.bench-flow{display:grid!important;grid-template-columns:240px 330px minmax(0,900px)!important;grid-template-rows:minmax(0,1fr)!important;align-items:start!important;gap:14px!important;height:100%!important;min-height:0!important}
+:root:root:root:root #view>.activity-workspace.bench-flask{grid-template-columns:240px minmax(0,900px)!important}
+:root:root:root:root:root #view:has(>.bench-flow){overflow:hidden!important}
+:root:root:root:root #view .bench-flow>:is(.panel,.lr-cats){grid-row:1!important;margin:0!important;max-height:100%;min-height:0;min-width:0}
+:root:root:root:root #view .bench-flow>.lr-cats{grid-column:1!important;align-self:stretch!important}
+:root:root:root:root #view .bench-flow>.panel:not(.lr-cats){display:flex!important;flex-direction:column;gap:12px;padding:14px 16px 16px!important;overflow-y:auto!important}
+:root:root:root:root #view .bench-flow .phead{margin:0!important;padding:0!important;border:0!important}
+:root:root:root:root #view .bench-flow h2{margin:0!important;translate:none!important}
+:root:root #view .bench-flow img{display:block;max-width:none;image-rendering:pixelated}
+:root:root #view .bench-flow p{margin:0;font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-body);color:var(--ink)}
+
+/* made to order: the town where it goes, whoever asked for it, the three designs, what it takes */
+:root:root .made-scene{position:relative;overflow:hidden;flex:0 1 300px;min-height:150px;height:300px;border-radius:8px;isolation:isolate}
+:root:root .made-land{position:absolute;width:2560px;height:1440px;left:clamp(100% - 2560px,50% - var(--mx),0px);top:clamp(100% - 1440px,50% - var(--my),0px)}
+:root:root .made-land img{position:absolute;left:0;top:0;max-width:none;image-rendering:pixelated}
+:root:root .made-tag{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:8px;background:#343b43;color:#f2f4f5;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body)}
+:root:root .made-talk{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:14px;flex:none}
+:root:root .made-talk p{margin:0;font:var(--fw-regular) var(--fs-read)/var(--lh-body) var(--f-body)}
+:root:root:root:root #view .made-designs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;flex:none;padding:1px 1px 4px}
+:root:root:root:root #view .made-designs .stand-card{align-content:center;min-height:116px}
+:root:root:root:root #view .made-got{justify-self:start!important;margin:0!important;text-align:left!important;color:#2c6a3e;font:var(--fw-strong) var(--fs-meta)/var(--lh-snug) var(--f-body)}
+:root:root #view .made-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px 14px;flex:none}
+:root:root #view .made-foot>p{grid-column:1/-1}
+:root:root #view .made-needs{display:flex;flex-wrap:wrap;gap:8px}
+:root:root:root:root #view .made-needs .need-tile{margin:0!important}
+:root:root #view .made-foot:has(.need-tile:nth-child(4)) .made-needs{grid-column:1/-1}
+:root:root #view .made-line{display:none}
+:root:root:root:root #view .made-foot>.btnrow{grid-column:2;justify-content:flex-end;flex-wrap:nowrap;margin:0!important}
+:root:root .made-done{display:flex;flex-direction:column;gap:14px}
+:root:root .made-done .made-scene{flex:none}
+:root:root .made-pay{display:flex;gap:18px;margin:0;font:var(--fw-strong) var(--fs-body)/var(--lh-snug) var(--f-body)}
+
+/* the flask: its picture, then a row a neck */
+:root:root #view .flask-body{display:grid;grid-template-columns:192px minmax(0,1fr);gap:20px;align-items:start}
+:root:root #view .flask-art{display:grid;place-items:end center;min-height:192px}
+:root:root #view .flask-necks{display:grid;gap:12px;padding:1px 1px 4px}
+:root:root:root:root #view .flask-neck{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:14px;min-height:92px;padding:10px 14px;border-radius:8px;background:var(--card);border-bottom:3px solid var(--card-edge)}
+:root:root:root:root #view .flask-neck.locked{border-bottom-color:transparent;background:#e3e6e6}
+:root:root #view .flask-art img{width:192px;height:192px;image-rendering:pixelated}
+:root:root #view .flask-pic{display:grid;place-items:center;width:64px;height:64px}
+:root:root #view .flask-pic:empty{border-radius:8px;background:var(--ground)}
+:root:root #view .flask-runs{margin:0;font:var(--fw-strong) var(--fs-body)/var(--lh-snug) var(--f-body);color:var(--ink)}
+:root:root:root:root #view .flask-words>.lw-dropdown+p{margin-top:9px}
+:root:root #view .flask-left{color:var(--ink);white-space:nowrap;font:var(--fw-regular) var(--fs-body)/var(--lh-snug) var(--f-body)}
+:root:root #view .flask-words{display:grid;gap:4px;min-width:0}
+:root:root #view .flask-words b{font:var(--fw-strong) var(--fs-body)/var(--lh-snug) var(--f-body);color:var(--ink)}
+:root:root #view .flask-words small{font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:var(--ink)}
+:root:root #view .flask-dry{color:var(--alert)!important}
+:root:root #view .flask-now{color:#2c6a3e!important;font-weight:var(--fw-strong)!important}
+
+/* how a spell is cast (the Spellbook and the board's spell picker) */
+:root:root:root:root .cast-ways{display:grid;gap:8px;width:100%;max-width:none;margin:8px 0 12px}
+:root:root:root:root .cast-ways h3{margin:0}
+:root:root:root:root .cast-ways .cast-cards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px;width:100%;max-width:none;padding:1px 1px 4px}
+:root:root:root:root:root .cast-ways .cast-card{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px;width:100%!important;height:auto!important;min-height:84px!important;padding:8px 14px!important;text-align:left!important;white-space:normal!important}
+:root:root:root:root:root .cast-ways .cast-card b{display:inline-flex;align-items:center;gap:6px;margin:0!important;text-align:left!important;font:var(--fw-strong) var(--fs-body)/var(--lh-snug) var(--f-body)!important}
+:root:root:root:root:root .cast-ways .cast-card small{margin:0!important;text-align:left!important;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body)!important;color:inherit!important;opacity:1!important}
+/* what alchemy makes */
+:root:root #view .alch-ways{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 8px 0 0}
+
+:root:root:root:root.lw-1600 #view>.activity-workspace.bench-flow{grid-template-columns:204px 280px minmax(0,900px)!important}
+:root:root:root:root.lw-1600 #view>.activity-workspace.bench-flask{grid-template-columns:204px minmax(0,900px)!important}
+:root:root:root:root.lw-1300 #view>.activity-workspace.bench-flow{grid-template-columns:204px 224px minmax(0,1fr)!important}
+:root:root:root:root.lw-1300 #view>.activity-workspace.bench-flask{grid-template-columns:204px minmax(0,1fr)!important}
+/* a category's name is never cut short: it takes a second line instead */
+:root:root:root:root:root #view .bench-flow .lr-cat .lr-c-name>span:not(.rc-art){overflow:visible;white-space:normal;line-height:var(--lh-tight)}
+/* short windows: the town's picture gives way first, and the spell's own picture stands beside its name */
+:root:root.short .made-scene{min-height:112px}
+:root:root:root:root.short #view .made-designs .stand-words small{display:none}
+:root:root.short #view .made-line{display:inline}
+:root:root:root:root.short #view .bench-flow>.panel:not(.lr-cats){gap:10px}
+:root:root:root:root.short #view .made-designs .stand-card{min-height:80px}
+:root:root:root:root.short #view .magic-spell-focus{position:relative}
+:root:root:root:root.short #view .magic-spell-focus .magic-emblem{position:absolute;top:12px;right:16px;width:96px!important;height:96px!important;padding:0;border:0}
+}

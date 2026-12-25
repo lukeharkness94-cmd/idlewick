@@ -46,8 +46,8 @@ const fx0 = DQ.fx;
 DQ.fx = () => { const f = fx0(); if (!f._skillPerks) { f._skillPerks = true; for (const sk of Object.keys(D.STEADY)) { const p = DQ.skillPerkFx(sk); for (const k of GLOBAL) if (p[k]) f[k] = (f[k] || 0) + p[k]; } } return f; };
 DQ.on && DQ.on('lvl', () => DQ.fxDirty && DQ.fxDirty());
 DQ.researchRate = () => 1 + own('research', 'rate');
-const brew0 = DQ.brew;
-if (brew0) DQ.brew = id => { const ok = brew0(id); if (ok && chance(own('herbalism', 'brew'))) { DQ.give(id, 1); if (!DQ.sim.on) DQ.toast(`There was enough left for a second ${(D.ITEMS[id] || { name: 'potion' }).name.toLowerCase()}`); } return ok; };
+/* enough left for a second bottle: the five potions only */
+{ const d0 = DQ.recipeDbl; DQ.recipeDbl = r => d0(r) + (r.potion ? own('herbalism', 'brew') : 0); }
 
 /* ---------- the skill page says what is next, and how often a go turns out lucky (js/depth.js) ---------- */
 const luckPct = sk => pct(DQ.luckChance(sk));

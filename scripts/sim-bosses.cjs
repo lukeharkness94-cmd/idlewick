@@ -42,7 +42,7 @@ const run = (boss, extra, useCounter) => {
   const setL = n => ['attack', 'strength', 'defence', 'hitpoints'].forEach(k => { S.xp[k] = D.XPF[k === 'hitpoints' ? Math.max(10, n) : n] || 0; });
   while (L < 99) { setL(L); if (q.combatLvl() >= req) break; L++; }
   if (q.lvl('hitpoints') < 10) S.xp.hitpoints = D.XPF[10];
-  if (process.env.MAGIC) { S.unlocked.magic = true; S.xp.magic = D.XPF[+process.env.MAGIC]; }
+  if (process.env.MAGIC) { S.unlocked.magic = true; S.xp.magic = D.XPF[process.env.MAGIC === 'gate' ? Math.min(99, boss.boss ? boss.boss.req : boss.mini.req) : +process.env.MAGIC]; if (process.env.SHAPE) { /* a sword and a spell kept ready, cast one of the four ways (js/spell_shapes.js); SHAPE=plain for the book's */ S.inv.rune = 99999; S.spellOn = true; S.spell = D.SPELLS.filter(x => q.lvl('magic') >= x.lvl).pop().id; if (process.env.SHAPE !== 'plain') { if (q.lvl('magic') < D.SPELL_SHAPE[process.env.SHAPE].lvl) D.SPELL_SHAPE[process.env.SHAPE].lvl = 1; S.spellShape = process.env.SHAPE; } } }
   if (boss.tower) S.towers = { [boss.tower.town]: boss.tower.floor - 1 };
   if (boss.champ) S.beast.kills[boss.base || boss.champ.base || boss.champ] = D.CHAMPION_RULE.after; /* a champion can only be fought once its kind has been beaten that often */
   S.town = boss.town; D.TOWNS.slice(0, D.TOWN[boss.town].idx + 1).forEach(t => { S.towns[t.id] = { visited: true, boss: t.id !== boss.town }; });

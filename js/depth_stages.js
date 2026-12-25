@@ -61,6 +61,7 @@ const GUIDE = D.DEPTH_GUIDES = {
   shared_heat: { name: 'Shared-heat steel', todo: 'Smelt shared-heat steel once', recipe: 'smelt_shared_heat', say: () => 'Three steel bars in one heat, and you save two coal. Don’t rush the first one.', seen: st => !!(st.mast && st.mast['recipe:smelt_shared_heat']) },
   jewellery_sets: { name: 'Jewellery sets', todo: 'Wear a matching ring and amulet', say: () => 'Wear a ring and an amulet with the same stone in. They work better as a pair.', seen: st => { const e = st.equip || {}; return !!e.ring && /^ring_/.test(e.ring) && e.amulet === 'amulet_' + e.ring.slice(5); } },
   shallow_refit: { name: 'Shallow-water refit', todo: 'Build the refit once', recipe: 'build_shallow_refit', say: () => 'Give the skiff a shallower keel and it’ll stop catching on the sandbars. You only have to do it once.', seen: st => seenItem(st, 'shallow_refit') },
+  flask: { name: 'Your flask', todo: 'Put a brew in your flask', say: () => 'I’ve had this flask in the cupboard for years, and you’d get more use out of it than I do. Put a brew in each side and have a sip while you’re working. It’s under the potions there, on the left.', seen: st => !!(st.flask && st.flask.n && st.flask.n.some(Boolean)) },
   dual_decoction: { name: 'Goodtrail decoction', todo: 'Brew Goodtrail once', recipe: 'brew_goodtrail', say: () => 'Brew a Goodtrail decoction. One bottle looks after your traps and your beasts.', seen: st => seenItem(st, 'trail_decoction') },
 };
 /* a recipe that belongs to a system waits for it to open */

@@ -88,7 +88,7 @@ Q.artsBook = style => {
       return `<button type="button" class="illustrated-card art-card ${ok ? '' : 'locked'} ${sp === cur ? 'selected' : ''}" data-do="${ok ? 'artspell' : ''}" data-a="${sp.id}" ${ok ? '' : 'disabled'} aria-pressed="${sp === cur}">${Q.movePic('magic', sp.id, ok ? sp.name : 'Unknown spell')}<b>${ok ? esc(sp.name) : '???'}</b><small>${ok ? `${esc(el.name)}, hits up to ${Q.spellMax ? Q.spellMax(sp) : sp.max}, ${sp.runes} rune${sp.runes > 1 ? 's' : ''}` : `${ico('lock')}${UI.toGo(`Level ${sp.lvl}`, 'magic')}`}</small></button>`; }).join('');
     portrait=Q.movePic('magic',cur.id,cur.name);
     const el = D.DTYPES[D.SPELL_EL[cur.id]];
-    focus = `<h2>${esc(cur.name)}</h2><p>${esc(el.name)}, hits up to ${Q.spellMax ? Q.spellMax(cur) : cur.max}, ${cur.runes} rune${cur.runes > 1 ? 's' : ''} a cast</p>`;
+    focus = `<h2>${esc(cur.name)}</h2><p>${esc(el.name)}, hits up to ${Q.spellTop(cur)}, ${Q.spellRunesSay(cur)}</p>`;
   } else {
     const cur = Q.artFor(tab); portrait=Q.movePic(tab,cur.id,cur.name);
     cards = D.ARTS[tab].map(a => { const ok = open(a), el = a.dtype && D.DTYPES[a.dtype];

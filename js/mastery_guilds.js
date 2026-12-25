@@ -47,7 +47,7 @@ D.GUILD_HYBRIDS=['honeyberry','rosehead','butterspud'];
 const TALK={
  fishing:['You are in! We meet on Mondays, and there will be a plate laid for you. Please do not mention Hobb.','Now that you are one of us, would you like to try for Master Angler? I would want to see twenty specimen ghostfin, big ones, weighed here in front of me. And bring me thirty-six fish from your pots, because I have to cook on a Monday whether anybody has had a good week or not.','Those are magnificent. I weighed them twice, and then I had one for lunch. You are a Master Angler. I have made you a plaque out of butter, and there will be a wooden one on Friday.'],
  woodcutting:['That’s all thirteen hundred, and there’s not a bad one in there. You’re one of the Timbermen now. I keep everybody’s name in a book, and I’ve put you on the line under my dad.','There’s that old tree in the middle of your grove, and I’ve never had anybody who could fell one that size. Would you like to try? It’ll take you a few hours. Check which way it’s leaning before you start, and then check it again.','It’s down, and it fell just where you said it would. And nobody was near it? Good. Then you’re a Master Feller. I’ll write it in the book, neatly.'],
- mining:['That’s good ore. You’re in the Deep Shift. There’s a peg by the door with your name on it, so hang your lamp up.','There’s one more job, if you want it. Take that shaft of yours on until you break through again. It’s slow work. Put your timber in as you go, and don’t rush the last ten feet.','You’re through! I only ever got to eighty fathoms, and then my knees went. You’re a Master Miner now. Come and tell me what’s down there.'],
+ mining:['That’s good ore. You’re in the Deep Shift. There’s a peg by the door with your name on it, so hang your lamp up.','There’s one more job, if you want it. I’d like you to take that shaft of yours on until you break through again. It’s slow work. Put your timber in as you go, and don’t rush the last ten feet.','You’re through! I only ever got to eighty fathoms, and then my knees went. You’re a Master Miner now. Come and tell me what’s down there.'],
  thieving:['Did anybody see you? No? Then you’re in. We haven’t got a book to put your name in, because who’d write that down?','There’s a vault in that castle that everybody says can’t be opened. Would you like to try it? I’d want you to do it three times, because they’ll only say the first one was luck.','Three times! And you shut the door behind you, which is good manners. You’re a master thief now. I wouldn’t tell the bank.'],
  farming:['Look at the size of those! You’re in the Growers now, dear. We meet in my kitchen, and you usually have to move a hen to sit down.','If you want to win Best in Show, dear, you’ll need something the judges haven’t seen before. Cross two of your crops and grow me three plots of whatever you get. And raise a new generation of animals in the pens, because they’ll look at those too.','You’ve won first prize, dear! Mrs Cobb’s marrow came second. She’s taken it very well, and she’s only told four people it was fixed.'],
  cooking:['Twelve hundred, and not one plate came back, love! You’re in. We lay an extra place every night in case somebody turns up, and when they don’t, it’s yours.','There’s one more thing, love, and then you’re Head Cook. I want eight perfect plates of ghostfin supper, the best you can do. Then I want a hundred watchman’s suppers and a hundred trail lunches, because the people who are out in the rain need feeding as well.','That’s it, love, you’re Head Cook, and I’ve told everybody. Orrin asked if it means he gets seconds. It does. He always could have, I just never told him.'],
@@ -110,7 +110,7 @@ Q.questBlockers=q=>q.guild?[...needs(q.guild).filter(k=>Q.lvl(k)<99).map(k=>`${D
 Q.questHidden=q=>!!(q.guild&&!invitedTo(q.guild)&&!S().q[q.id])||!!hidden0?.(q);
 /* everything a hero has ever done towards a joining task, from the records the save already keeps: the field guide's
    counts, kills by weapon style, near-level kills, finished studies. Nothing new is saved. */
-const MASTKIND={catch:'fish',chop:'wood',mine:'mine',thieve:'thieve',harvest:'crop',sail:'sail',lap:'course',trapspring:'capture',brew:'brew'};
+const MASTKIND={catch:'fish',chop:'wood',mine:'mine',thieve:'thieve',harvest:'crop',sail:'sail',lap:'course',trapspring:'capture'};
 const priorOf=(st,o)=>{const M=st?.mast||{},n=v=>Math.max(0,Math.floor(+v||0));
  if(o.ev==='did')return n(M[o.key]);
  if(o.ev==='guildfight'){const[style]=o.key.split(':'),W=st?.styleWins?.[style]||{};return D.GUILD_COURT.reduce((t,m)=>t+n(W[m]),0);}
@@ -118,8 +118,7 @@ const priorOf=(st,o)=>{const M=st?.mast||{},n=v=>Math.max(0,Math.floor(+v||0));
  if(o.ev==='kill')return n(st?.beast?.kills?.[o.key]);
  if(o.ev==='study')return n(st?.depth?.best?.['study:'+o.key]?.done);
  const made=()=>Object.values(D.RECIPES).filter(r=>r.ev===o.ev&&r.out[o.key]).reduce((t,r)=>t+n(n(M['recipe:'+r.id])*(r.burn?.7:1)),0);/* the guide counts a burnt supper too: up to 30% of them */
- if(['cook','smith','craft','carve'].includes(o.ev))return made();
- if(o.ev==='brew')return n(M['brew:'+o.key])+made();
+ if(['cook','smith','craft','carve','brew'].includes(o.ev))return made();
  return MASTKIND[o.ev]?n(M[MASTKIND[o.ev]+':'+o.key]):0;};
 Q.guildPrior=(q,i,st=S())=>q?.guildTier==='welcome'&&q.obj[i]?Math.min(q.obj[i].n,priorOf(st,q.obj[i])):0;
 const obj0=Q.objProg;
@@ -169,8 +168,6 @@ if(tick0)Q.mastTick=(a,n=1,...r)=>{const out=tick0(a,n,...r);if(a&&a.kind&&a.kin
 /* a worn piece raised to its top rank */
 const enchant0=Q.enchant;
 if(enchant0)Q.enchant=(id,...args)=>{const was=S().enchants?.[id]||0,ok=enchant0(id,...args);if(ok&&was<5&&(S().enchants?.[id]||0)>=5)Q.qev('enchanttop','*');return ok;};
-const brew0=Q.brew;
-Q.brew=(p,...args)=>{const ok=brew0(p,...args);if(ok)Q.qev('brew',p);return ok;};
 const title0=Q.setTitle,heroTitle0=Q.heroTitle;
 Q.setTitle=t=>{if(typeof t==='string'&&t.startsWith('guild:')){const sk=t.slice(6);if(Q.guildState(sk)!=='specialist')return false;S().title=t;Q.emit('title');return true;}return title0(t);};
 Q.heroTitle=()=>{const t=S().title;return typeof t==='string'&&t.startsWith('guild:')&&Q.guildState(t.slice(6))==='specialist'?Q.guildTitle(t.slice(6)):heroTitle0();};
@@ -207,7 +204,7 @@ UI.DO.questcontinue=qid=>{
  if(o.ev==='guildfight'){const[style,mon]=o.key.split(':');UI.taskChoice.combat=mon==='court'?D.GUILD_COURT[0]:mon;Q.go('combat');Q.toast('Use a '+D.SK[style].name.toLowerCase()+' weapon for this challenge.');return;}
  if(o.ev==='kill'&&(D.HUNT_GROUND||[]).includes(o.key)){UI.huntMode='ground';UI.taskChoice.hunting=o.key;Q.go('hunting');return;}
  if(o.ev==='study'){UI.tab.researchChoice=o.key;Q.go('research');return;}
- if(o.ev==='brew'&&D.POTION_RECIPES.some(r=>r.id===o.key)){const r=D.POTION_RECIPES.find(r=>r.id===o.key);if(r&&!Q.canBrew(r)){UI.tab.researchChoice=r.tech;Q.go('research');Q.toast('Research '+D.TECH[r.tech].name+' to brew this potion.');return;}UI.tab.potionChoice=o.key;Q.go('brewery');return;}
+ if(o.ev==='brew'&&D.RECIPES['brew_'+o.key]?.potion)return UI.focusTask('brewery','brew_'+o.key,'Potions','herbalism');
  if(o.ev==='guildproof'){if(o.key==='boat'&&UI.DO.shipyardopen)return UI.DO.shipyardopen('boat_skiff');if(o.key==='enchant'&&UI.DO.enchantgo)return UI.DO.enchantgo();Q.go(o.key==='enchant'?'enchanting':'carpentry');return;}
  if(o.ev==='carve'){const r=Object.values(D.RECIPES).find(r=>r.out[o.key]);if(r)return UI.focusTask('carpentry',r.id,r.tab,'carpentry');}
  if(o.ev==='sail'){UI.tab.sailing=o.key;UI.taskChoice.sailing=o.key;return UI.focusTask('sailing',o.key,null,'sailing');}

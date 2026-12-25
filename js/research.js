@@ -15,21 +15,29 @@ DQ.noteXp = L => Math.round(D.NOTE_XP.base + D.NOTE_XP.per * L * L);
 D.NOTE_XP = { base: 150, per: .7 };
 DQ.researchXp = t => t.repeatable ? DQ.noteXp(DQ.lvl ? DQ.lvl('research') : 1) : t.treatise ? Math.round(DQ.noteXp(t.lvl) * t.mins / 5 * 1.5) : t.mins * 30 * t.tier;
 
-/* ---------- Potions: made in the Brewery, drunk from your backpack ---------- */
+/* ---------- Potions: brewed on Herbalism's own bench, drunk from the backpack or sipped from the flask ----------
+   Each opens at its Herbalism level, or sooner by its study (owner, 25 Dec 2026: "Keep as a shortcut"). They take only
+   ingredients now, like every other recipe, so they sell for no more than what went into them. */
 const potion = (id, name, col, val, drink) => { D.ITEMS[id] = Object.assign({ id, name, col, val, ic: 'bottle', type: 'potion', drink }, {}); };
-potion('potion_heal', 'Healing draught', '#e2574c', 40, { heal: .4, text: 'Heals 40% of your health. With Eat automatically on, you drink one a fight when the food’s gone and you’re under 25%' });
-potion('potion_haste', 'Potion of Haste', '#5fd0ff', 120, { buff: 'slow', mult: .85, mins: 20, name: 'Haste', text: 'Tasks are 15% faster for 20 minutes' });
-potion('potion_might', 'Potion of Might', '#ff8a3a', 150, { buff: 'weak', mult: 1.15, mins: 20, name: 'Might', text: 'You hit 15% harder for 20 minutes' });
-potion('potion_fortune', 'Potion of Fortune', '#5cc08a', 400, { buff: 'luck', mult: 1.5, mins: 60, name: 'Fortune', text: 'Drop chances ×1.5 for 60 minutes' });
-potion('potion_scholar', "Scholar's tonic", '#c07aff', 600, { buff: 'xp', mult: 1.1, mins: 20, name: 'Scholar', text: '+10% XP from everything for 20 minutes' });
+potion('potion_heal', 'Healing draught', '#e2574c', 6, { heal: .4, text: 'Heals 40% of your health. With Eat automatically on, you drink one a fight when the food’s gone and you’re under 25%' });
+potion('potion_haste', 'Potion of Haste', '#5fd0ff', 50, { buff: 'slow', mult: .85, mins: 20, name: 'Haste', text: 'Tasks are 15% faster for 20 minutes' });
+potion('potion_might', 'Potion of Might', '#ff8a3a', 75, { buff: 'weak', mult: 1.15, mins: 20, name: 'Might', text: 'You hit 15% harder for 20 minutes' });
+potion('potion_fortune', 'Potion of Fortune', '#5cc08a', 33, { buff: 'luck', mult: 1.5, mins: 60, name: 'Fortune', text: 'Drop chances ×1.5 for 60 minutes' });
+potion('potion_scholar', 'Scholar’s tonic', '#c07aff', 200, { buff: 'xp', mult: 1.1, mins: 20, name: 'Scholar', text: '+10% XP from everything for 20 minutes' });
 DQ.lateRecipes && DQ.lateRecipes(); /* the hidden recipes that make a draught (js/secret_recipes.js) */
 D.POTION_RECIPES = [
-  { id: 'potion_heal', tech: 'herbalism', in: { crop_onion: 2, crop_cabbage: 1 }, coins: 30 },
-  { id: 'potion_haste', tech: 'quickening', in: { crop_goldleaf: 2, feather: 6 }, coins: 150 },
-  { id: 'potion_might', tech: 'warbrew', in: { crop_sunbloom: 2, bar_iron: 1 }, coins: 200 },
-  { id: 'potion_fortune', yield: 3, tech: 'fortune', in: { crop_moonmelon: 1, gem_sapphire: 1 }, coins: 500 },
-  { id: 'potion_scholar', tech: 'scholar', in: { crop_starfruit: 1, gem_emerald: 1 }, coins: 800 },
+  { id: 'potion_heal', tech: 'herbalism', lvl: 8, xp: 35, t: 4000, in: { crop_onion: 2, crop_cabbage: 1 } },
+  { id: 'potion_might', tech: 'warbrew', lvl: 20, xp: 55, t: 4000, in: { crop_sunbloom: 2, bar_iron: 1 } },
+  { id: 'potion_haste', tech: 'quickening', lvl: 40, xp: 105, t: 4500, in: { crop_goldleaf: 2, feather: 6 } },
+  { id: 'potion_fortune', yield: 3, tech: 'fortune', lvl: 65, xp: 150, t: 4500, in: { crop_moonmelon: 1, gem_sapphire: 1 } },
+  { id: 'potion_scholar', tech: 'scholar', lvl: 85, xp: 220, t: 4500, in: { crop_starfruit: 1, gem_emerald: 1 } }
 ];
+for (const p of D.POTION_RECIPES) { const x = D.RECIPES[p.recipe = 'brew_' + p.id] = { id: 'brew_' + p.id, skill: 'herbalism', tab: 'Potions', name: D.ITEMS[p.id].name, lvl: p.lvl, xp: p.xp, t: p.t, in: p.in, out: { [p.id]: p.yield || 1 }, ev: 'brew', cross: true, potion: p.id, early: p.tech };
+  (D.RLIST.herbalism = D.RLIST.herbalism || []).push(x); const u = D.UNL.herbalism = D.UNL.herbalism || {}; (u[p.lvl] = u[p.lvl] || []).push(x.name); }
+/* a finished study opens its potion before its level (DQ.recipeLvl, js/util.js, is what every page and route asks) */
+{ const l0 = DQ.recipeLvl; DQ.recipeLvl = r => (r && r.early && DQ.techDone(r.early) ? 1 : l0(r)); }
+/* the field guide counted a potion's batches under a name of its own; it's a recipe like the rest now */
+(DQ.saveChecks = DQ.saveChecks || []).push(st => { const M = st.mast; if (!M || typeof M !== 'object') return; for (const p of D.POTION_RECIPES) { const k = 'brew:' + p.id, n = Math.floor(+M[k] || 0); if (n > 0) M['recipe:' + p.recipe] = (Math.floor(+M['recipe:' + p.recipe]) || 0) + n; delete M[k]; } });
 
 /* ---------- The tech tree ---------- */
 const BR = { gather: ['Gathering', '#7ec36a', 'woodcutting'], craft: ['Artisans', '#e8703a', 'smithing'], combat: ['Combat', '#e0564f', 'attack'], alch: ['Alchemy', '#b08aff', 'bottle'], trade: ['Commerce', '#f3d58a', 'coin'] };
@@ -57,11 +65,11 @@ D.TECHS = [
   T('study2', 'combat', 3, 'Field guide studies II', 'Creature entries unlock another 35% sooner.', { study: .35 }, { coins: 40000, gem_emerald: 3 }, 120, ['study1']),
   T('tactics', 'combat', 3, 'Battle Plans', 'Creatures deal 3% less damage.', { dr: .03 }, { coins: 45000, bar_steel: 15 }, 120, ['medicine']),
 
-  T('herbalism', 'alch', 1, 'Healing draughts', 'Unlocks the Healing draught in the Brewery.', {}, { coins: 900, crop_onion: 10 }, 15),
-  T('quickening', 'alch', 2, 'Quickening', 'Unlocks the Potion of Haste.', {}, { coins: 6000, feather: 20 }, 45, ['herbalism']),
-  T('warbrew', 'alch', 1, 'War Brewing', 'Unlocks the Potion of Might.', {}, { coins: 6000, bar_iron: 10 }, 45, ['herbalism']) /* Tier I (owner, 13 Dec 2026: the Herbalism gap; scripts/sim-economy.cjs --herb) */,
-  T('fortune', 'alch', 3, 'Fortune Lore', 'Brew 3 Potions of Fortune per batch: 3 hours of +50% drops.', {}, { coins: 45000, gem_sapphire: 5 }, 120, ['quickening']),
-  T('scholar', 'alch', 4, 'Scholar’s Tonic', "Unlocks Scholar's tonic.", {}, { coins: 150000, gem_diamond: 2 }, 180, ['fortune']),
+  T('herbalism', 'alch', 1, 'Healing draughts', 'You can brew Healing draughts now, without waiting for Herbalism 8.', {}, { coins: 900, crop_onion: 10 }, 15),
+  T('quickening', 'alch', 2, 'Quickening', 'You can brew the Potion of Haste now, without waiting for Herbalism 40.', {}, { coins: 6000, feather: 20 }, 45, ['herbalism']),
+  T('warbrew', 'alch', 1, 'War Brewing', 'You can brew the Potion of Might now, without waiting for Herbalism 20.', {}, { coins: 6000, bar_iron: 10 }, 45, ['herbalism']) /* Tier I (owner, 13 Dec 2026: the Herbalism gap; scripts/sim-economy.cjs --herb) */,
+  T('fortune', 'alch', 3, 'Fortune Lore', 'You can brew Potions of Fortune now, without waiting for Herbalism 65.', {}, { coins: 45000, gem_sapphire: 5 }, 120, ['quickening']),
+  T('scholar', 'alch', 4, 'Scholar’s Tonic', 'You can brew Scholar’s tonic now, without waiting for Herbalism 85.', {}, { coins: 150000, gem_diamond: 2 }, 180, ['fortune']),
 
   T('routes1', 'trade', 2, 'Trade Routes I', '+3% coins from every source.', { coin: .03 }, { coins: 4000, bar_bronze: 20 }, 40),
   T('surveyor', 'trade', 2, "Surveyor's Map", '+1 farm plot.', { plots: 1 }, { coins: 5000, log_oak: 20 }, 45),
@@ -140,13 +148,6 @@ DQ.drink = id => {
   } else DQ.addBuff(d.buff, d.mult, d.mins * MIN, d.name, d.text);
   DQ.take(id, 1); DQ.sfx('eat'); DQ.toast(d.heal ? 'You feel better' : `${d.name}: ${d.text}`); DQ.emit('shop');
 };
-DQ.canBrew = r => DQ.techDone(r.tech);
-DQ.brew = id => {
-  const r = D.POTION_RECIPES.find(x => x.id === id); if (!r || !DQ.canBrew(r)) return;
-  if (S().coins < r.coins || !Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n)) return DQ.toast('You are missing coins or ingredients', true);
-  S().coins -= r.coins; Object.entries(r.in).forEach(([k, n]) => DQ.take(k, n)); DQ.give(id, r.yield || 1); DQ.recordBrew?.(id,r.yield || 1,DQ.lvl('herbalism'),1); DQ.sfx('sizzle'); DQ.emit('shop'); return true;
-};
-
 /* ---------- the Research page ---------- */
 const costChips = c => UI.needTiles(c);
 const dur = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ' ' + m % 60 + 'm' : ''}` : `${m}m`;
@@ -206,19 +207,11 @@ const studyPage = () => {
 };
 UI.B.rbar = (e, id) => { const a = R().active.find(x => x.id === id), t = D.TECH[id]; if (a) { const w = (100 - a.left / (t.mins * MIN) * 100).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; } };
 UI.B.rleft = (e, id) => { const a = R().active.find(x => x.id === id); UI.set(e, a ? `${DQ.fmtTime(Math.max(0, a.left))} left` : ''); };
-const researchPage = (potions = false) => {
-  const unlocked = D.POTION_RECIPES.filter(DQ.canBrew);
-  const selectedPotion = unlocked.find(r => r.id === UI.tab.potionChoice) || unlocked[0];
-  const brewery = `<section class="panel brewery"><div class="phead"><h2>${ico('bottle')} Brewery</h2><small>${unlocked.length ? 'Brew potions, then drink them from your backpack' : 'Research Herbalism to open it'}</small></div>${unlocked.length ? `<label class="page-picker" for="potion-choice">Potion${UI.choiceButtons(`<select id="potion-choice" data-in="potion-choice">${unlocked.map(r=>`<option value="${r.id}" ${r === selectedPotion ? 'selected' : ''}>${esc(D.ITEMS[r.id].name)}</option>`).join('')}</select>`)}</label><div class="srows">${[selectedPotion].map(r => { const it = D.ITEMS[r.id], ok = S().coins >= r.coins && Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n); return `<div class="srow ${ok ? '' : 'cant'}">${UI.itm(r.id, DQ.have(r.id))}<div class="sr-t"><b>${esc(it.name)}</b><small>${esc(DQ.brewPreview?.(r.id,1) || it.drink.text)}${r.yield ? `. Makes ${r.yield} bottles per batch` : ''}</small><span class="rws">${costChips(Object.assign({ coins: r.coins }, r.in))}</span></div><span class="btnrow"><button class="btn sm ${ok ? 'primary' : ''}" data-do="brew" data-a="${r.id}" ${ok ? '' : 'disabled'}>Brew</button>${DQ.have(r.id) ? `<button class="btn sm" data-do="drink" data-a="${r.id}">Drink (${DQ.have(r.id)})</button>` : ''}</span></div>`; }).join('')}</div>` : '<p class="dim" style="margin:0">Nothing to brew yet.</p>'}</section>`;
-  if (potions) return brewery;
-  return studyPage();
-};
-UI.V.research = () => researchPage();
-UI.V.brewery = () => researchPage(true);
+UI.V.research = () => studyPage();
 Object.assign(UI.DO, { notesstop: () => { DQ.stopNotes(); UI.render(false); }, rstart: a => { if (DQ.startResearch(a)) { UI.tab.researchChoice = a; UI.render(false); } },
   researchpick: a => { if (!D.TECH[a]) return; UI.tab.researchChoice = a; DQ.sfx && DQ.sfx('tab'); UI.render(false); },
-  researchtier: a => { UI.tab.researchTier = +a; UI.tab.researchChoice = null; UI.render(false); }, brew: a => { if (DQ.brew(a)) UI.render(false); }, drink: a => { DQ.drink(a); UI.renderHud(); UI.render(false); } });
-DQ.on('research', () => { if (['research', 'brewery'].includes(UI.view)) UI.refresh && UI.refresh(); });
+  researchtier: a => { UI.tab.researchTier = +a; UI.tab.researchChoice = null; UI.render(false); }, drink: a => { DQ.drink(a); UI.renderHud(); UI.render(false); } });
+DQ.on('research', () => { if (UI.view === 'research') UI.refresh && UI.refresh(); });
 
 /* locked until the Research hall opens, with a preview */
 const rpage = UI.V.research;

@@ -915,7 +915,12 @@ dated line to the history file.
   .65 × Attack. Old ids (attack, strength) alias to `melee`; old saves start Attack at their best style. Gear reads
   Accuracy, Attack, Defence and Spell power. Melee and Ranged pages have their book (techniques/shots, one chosen per
   style, power-neutral trade-offs) and a practice yard (drills: no Health XP, loot or kills); Magic has Spellbook
-  (opens first), Runes and Alchemy. Arcane runes are made only on Magic's Runes tab (owner, 13 Dec 2026: "Fix all
+  (opens first), Runes and Alchemy. **How you cast** (owner, 25 Dec 2026: "a choice of style, not extra power";
+  `js/spell_shapes.js`, `D.SPELL_SHAPE`, `tests/making-skills.cjs`): Magic 30, 50, 70 and 85 each open a way to cast whichever spell is
+  ready (Heavy, Lingering, Thrifty, Twin), one at a time, changed for nothing on the Spellbook; Auto leaves it alone, and each stays
+  within a few points of the plain cast at every boss (`MAGIC=gate SHAPE=<id> node scripts/sim-bosses.cjs`). From Magic 60 a cast of
+  Alchemy can turn logs or ore into the next kind the hero can already gather instead of coins, never worth more than what went in,
+  remembered for each thing (`js/alchemy_next.js`, `S.alchTo`). Arcane runes are made only on Magic's Runes tab (owner, 13 Dec 2026: "Fix all
   three"); other skills spend them and never make them: Enchanting's Gems workings turn two of a gem into the next
   (sapphires to emerald, emeralds to ruby, rubies to diamond) and Crafting's Birch traps recipe makes fieldwork traps.
   A new art, spell or weapon must not add net power without re-running the boss and
@@ -1112,7 +1117,7 @@ dated line to the history file.
   moved along the roster's level table (`D.LATE_SHIFT`, `D.shiftFoe`, js/creature_roster.js), and each boss's edge is
   tuned so the plain hero still wins about 70% at its gate.
 - **Unique levels** (`js/level_spread.js`, runs last): no two gathering spots of one kind and no two recipes in one
-  category/type share a level (tools climb per family); the opening keeps flax string at Crafting 1, the wooden trap at
+  category/type share a level (tools climb per family, and the three designs of one made-to-order piece open together); the opening keeps flax string at Crafting 1, the wooden trap at
   Crafting 2, grain mash (Hunting's lure gate) at Cooking 1 and copper at Mining 1 (tin is 2). A quest may push a skill a little further.
 - **Towns open content everywhere**: once a town is unlocked, all its gathering spots (thieving and signature ones
   too), surveys and fieldwork work from any town (`DQ.nodeRegional` is always false). Towns matter for restoration,
@@ -1154,7 +1159,7 @@ dated line to the history file.
 - **Perks are one steady line a skill** (owner, 24 and 25 Dec 2026; `D.STEADY`, `js/skill_perks.js`): what the named +1% perks added up to grows
   evenly with the level, on the skill's page and in its Perks pop-up as one sum (`UI.perkSum`). Every skill has something real to do, make,
   catch or choose at least every ten levels, and nothing is added only to fill a gap (docs/layer-audit-2026-12-24.md). Effects go
-  only through `DQ.extraXp`, `DQ.extraSpeed`, `DQ.dblChance`, `DQ.fx`, `DQ.researchRate`, `DQ.brew`. `NO_PERKS=1` boss sims must
+  only through `DQ.extraXp`, `DQ.extraSpeed`, `DQ.dblChance`, `DQ.fx`, `DQ.researchRate`. `NO_PERKS=1` boss sims must
   match the default.
 - **One lucky extra** (owner, 25 Dec 2026; `DQ.luckChance`, `DQ.luckWord` in js/depth.js, `tests/lucky-extra.cjs`): one go in twenty gives three
   more of the same and half the XP again (a lift: its coins three times over), and at a bench one in sixty gives three more and the XP again.
@@ -1169,7 +1174,7 @@ dated line to the history file.
   a legend of two to four, never the note again (owner, 13 Dec 2026; `D.LORE` in js/lore.js, the hunting animals'
   legends in `D.HUNT_LEGENDS`, a tower floor's under the creature it grew from in `D.TOWER_FLOOR_LORE`); until it is
   earned the legend's slot reads Undiscovered; a new creature needs both (`tests/muse-december.cjs`). Every fish, tree, ore, pocket,
-  recipe, crop, animal, brew, voyage and training has five (25/100/300/750/1,500: 2% faster each, 5% and 10% double at 3
+  recipe, crop, animal, voyage and training has five (25/100/300/750/1,500: 2% faster each, 5% and 10% double at 3
   and 5), counted in `S.mast`. Every guide page lists its entries left to right in unlock order (owner, 28 Nov;
   `tests/guide-order.cjs`); one near its next entry is marked where it stands, never moved to the front. A thin brass bar on the thing itself; under the action button a labelled line ("Field
   guide 1/5", "Catch 54 more, 4% faster"). Any new repeatable activity needs a topic and a truthful perk.
@@ -1543,8 +1548,10 @@ dated line to the history file.
 - **Seasons** follow the real month (`DQ.season()`): autumn leaves, spring blossom, summer butterflies, winter snow in
   the lowland towns and seasonal touches in the hearth. Visual only; no seasonal recipes or balance without the owner.
 - **Connected systems** (docs/connected-systems.md, docs/cross-skill-update.md, docs/base-game-equipment.md): shop
-  tonic 30 min, one per 6 game hours; brewing 3 bottles × 60 min; War Brewing (Potion of Might) is Tier I research
-  (owner, 13 Dec 2026), and Granny Bramble's errand The Stillroom Shelf pays Herbalism materials, two sunbloom among them;
+  tonic 30 min, one per 6 game hours. **Potions are Herbalism recipes** (owner, 25 Dec 2026: "Keep as a shortcut";
+  `D.POTION_RECIPES`, js/research.js): healing draught 8, Might 20, Haste 40, Fortune 65 (three bottles of 60 min), Scholar's tonic 85,
+  brewed at the bench for crops and one other thing and no coins, each selling for about what goes in it. Its Scholarship study opens a
+  potion before its level and is never needed. War Brewing (Potion of Might) is Tier I research (owner, 13 Dec 2026), and Granny Bramble's errand The Stillroom Shelf pays Herbalism materials, two sunbloom among them;
   sunbloom (the Might potion's crop) grows from Farming 14, and its seeds are sold in Mossbarrow at 300 coins as well as
   Mucklefen and Smeltham at 200 (`D.TOWN_PRICE`; owner, 13 Dec 2026); refits cost 75 coins + 5 runes per rank and consume the
   source enchantments, and are offered only onto a worn piece for the same slot that needs a higher level (owner, 21 Dec 2026, decision 30: "Same slot, better piece"; `Q.refitBetter`); each tower has its own preparation profile (`js/preparation_roles.js`); secret recipes may output
@@ -1667,6 +1674,21 @@ dated line to the history file.
   among them) and carve for two planks. The sign hangs on the building in the town scene (`extras.signs`); carving again
   replaces it; a damaged building shows none until repaired. Appearance only: no XP, bonus or unlock. Saved in
   `S.signs`, spent and saved together.
+- **Made to order** (owner, 22 and 25 Dec 2026: "A named piece on show", "Pick one of three"; `js/commissions.js`,
+  `js/commission_data.js`, drawings in `js/hand_showpieces_1.js` to `_3.js` and `js/hand_dress_2.js`, where each stands
+  `js/commission_art.js`, `tests/making-skills.cjs`, `tests/making-skills-ui.cjs`): a category at the foot of Cooking's, Smithing's and
+  Crafting's first column. At 60, 75 and 90 somebody asks for a one-off piece for their town; the hero picks one of three designs and
+  makes it once, and it stands in that town's scene with their name on it (`extras.made`, in the scene's cache key). The first piece pays
+  coins and 15% of that level. They keep the pattern: a dish to cook from then on, a piece of decor or something to wear, none of it any
+  stronger than what they could make already. The other two can be made whenever they like, and which is on show changes for nothing.
+  The costs are what asks for by-products (fish oil, resin, sap, ore dust, sinew), so each stays in at least one. Saved in `S.made`
+  ({ id: { d: [designs], up } }), spent and saved together, nothing in a forecast. A new piece needs three designs drawn for the card, the
+  scene and (worn) the hero, and lines for the ask and the thanks.
+- **Your flask** (owner, 25 Dec 2026: "A flask you sip from"; `js/flask.js`, `js/hand_flask_1.js`, same tests): from Herbalism 45, two
+  necks, three from 75, each filled from one kind of brew. The hero sips it at a job the brew helps with, live or away: half as strong as
+  a bottle drunk by hand and twice as long. It stops when the bottles run out and never brews or buys; a bottle drunk by hand goes first;
+  healing draughts stay out of it. Saved in `S.flask`; a forecast shows it and uses nothing. A new brew with a new kind of help gets a
+  line in `HELP` there.
 - **Joinery** (owner, 22 and 24 Dec 2026; `js/joinery_data.js`, `js/joinery.js`, art in `js/hand_joinery_1.js` and `_2.js`,
   `tests/joinery.cjs`): Carpentry has two tabs, Bench and Joinery. Each of the 48 restored buildings takes one piece of
   joinery from three (`D.JOINERY`): carved gateposts make its own bonus 1.4 times as strong, the other two swap it for a
@@ -1792,4 +1814,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `gathering-places`, `gathering-places-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`. `ls tests` is the full list.

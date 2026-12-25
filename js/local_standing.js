@@ -59,7 +59,6 @@ Q.buyLocalSupply=(key,n=1)=>{
  const before=JSON.parse(JSON.stringify(S()));S().coins-=cost;Q.give(o.item,n);S().stats.bought+=n;
  if(!Q.save()){Q.S=before;Q.fxDirty();Q.invDirty=true;return false;}Q.sfx('buy');Q.emit('shop');return true;
 };
-const brew0=Q.brew;Q.brew=id=>{const before=JSON.parse(JSON.stringify(S())),ok=brew0(id);if(!ok)return ok;if(!Q.save()){Q.S=before;Q.fxDirty();Q.invDirty=true;return false;}return true;};
 Q.projectLegacyText=id=>S().legacyRestoration?.[id]?`Kept from your earlier restoration: ${D.PROJECTS[id].legacyReward}`:'';
 const tabs0=UI.shopTabs;UI.shopTabs=tab=>tabs0(tab).replace('</div>',`<button class="tab ${tab==='local'?'on':''}" data-do="shoptab" data-a="local" data-tip="text:Local standing ${Q.localStanding()}">Local supplies</button></div>`);
 const shop0=UI.V.shop;

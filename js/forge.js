@@ -266,6 +266,7 @@ UI.openForge = (o = {}) => { const sk = o.sk || (o.base && Object.keys(STATIONS)
   use(sk); F.open = true; const K = o.base ? KINDS.find(k => !k.tool && k.test(o.base)) : o.kind ? kindOf(o.kind) : null;
   if (K) { resetFor(K.id); if (o.base) F.metal = o.base; } else if (!F.kind) resetFor(KINDS[0].id);
   if (UI.view !== ST.sk) Q.go(ST.sk); else redraw(); };
+UI.closeForge = sk => { if (STATIONS[sk]) STATIONS[sk].state().open = false; };
 UI.openWorkbench = (o = {}) => UI.openForge({ ...o, sk: 'crafting' });
 const tab0 = UI.DO.tab; if (tab0) UI.DO.tab = (a, b, el) => { if (STATIONS[a]) STATIONS[a].state().open = false; return tab0(a, b, el); };
 const ACTS = {

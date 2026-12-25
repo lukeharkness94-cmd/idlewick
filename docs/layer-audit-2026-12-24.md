@@ -56,7 +56,8 @@ grove, the mine, the pots, the ruin, the commissions with your name on. It also 
 moves with it. Steps 7 and 10.
 
 **By-products (fish oil, resin, sap, ore dust, sinew). Give them a job or cut them.** Each has a single recipe. The commissions at
-60, 75 and 90 ask for them; any that no commission uses goes, with its recipe. Step 10.
+60, 75 and 90 ask for them; any that no commission uses goes, with its recipe. Step 10. (Built 25 December: the commissions ask for
+all five, so all five stay.)
 
 **Fine and prize counts per spot. Cut.** The heaviest fish and vegetable move from the work page to their field guide page.
 

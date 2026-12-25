@@ -15,7 +15,7 @@ UI.DO.questcontinue=id=>{
  const kind={catch:'fish',chop:'wood',mine:'mine',thieve:'thieve'}[o.ev];
  if(kind){const node=o.key==='*'?D.NODES[kind].find(n=>Q.nodeHere(n)&&Q.lvl(n.skill)>=n.lvl)||D.NODES[kind][0]:D.NODE[kind+':'+o.key];if(node)return UI.focusTask(D.SK[node.skill].page,node.id,null,node.skill);}
  const skill={cook:'cooking',smelt:'smithing',smith:'smithing',craft:'crafting'}[o.ev];
- if(skill){const candidates=Q.questRecipeCandidates?Q.questRecipeCandidates(o):Object.values(D.RECIPES).filter(r=>r.ev===o.ev&&(o.key==='*'||Object.keys(r.out)[0]===o.key));const r=candidates.find(r=>Q.skillUnlocked(r.skill)&&Q.lvl(r.skill)>=r.lvl&&Q.recipeDiscovered(r)&&!Q.recipeGate?.(r))||candidates[0];if(r)return UI.focusTask(D.SK[r.skill].page,r.id,r.tab,r.skill);}
+ if(skill){const candidates=Q.questRecipeCandidates?Q.questRecipeCandidates(o):Object.values(D.RECIPES).filter(r=>r.ev===o.ev&&(o.key==='*'||Object.keys(r.out)[0]===o.key));const r=candidates.find(r=>Q.skillUnlocked(r.skill)&&Q.lvl(r.skill)>=Q.recipeLvl(r)&&Q.recipeDiscovered(r)&&!Q.recipeGate?.(r))||candidates[0];if(r)return UI.focusTask(D.SK[r.skill].page,r.id,r.tab,r.skill);}
  if(o.ev==='harvest'&&o.key!=='*'&&D.ITEMS['crop_'+o.key])return UI.DO.route('crop_'+o.key);
  return continue0(id);
 };

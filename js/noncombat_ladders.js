@@ -31,20 +31,24 @@
     cooking: [
       [1,'Season for practice','Pepper: more XP for one ground pepper a dish. Plain: neither.'],
       [10,'Season for healing','Herbs: the food heals more, but takes longer to cook.'],30,
-      [30,'Pack a travel meal','Cook a meal for the road. Only one travel meal works at a time.'],40,70,90],
+      [30,'Pack a travel meal','Cook a meal for the road. Only one travel meal works at a time.'],40,60,
+      [60,'Pick a shape for it','Three pies to choose from. You can bake the other two later and swap which one is in the window.'],70,75,90],
     smithing: [
       20,40,[41,'Share a furnace heat','Three iron ore and four coal make three steel bars in one heat.'],
-      [41,'Count your coal','One shared heat saves two coal. Smelt singly when you only need one bar.'],60,90],
+      [41,'Count your coal','One shared heat saves two coal. Smelt singly when you only need one bar.'],60,
+      [60,'Pick what goes up','A sword, an axe or a flail. You can make the other two later and swap which one is on the wall.'],75,90],
     crafting: [
       10,30,[30,'Start a gem set','Pick the gemstone for the style bonus you want.'],
       [30,'Match the second piece','Wear a ring and an amulet of the same gem and the bonus switches on.'],
-      60,90],
+      60,[60,'Pick a hat for him','Three hats to choose from. You can make the other two later and swap which one he’s wearing.'],75,90],
     carpentry: [
       10,[20,'Fit the skiff once','Eight birch logs, three bronze bars and four string. It’s kept for good, and every skiff voyage is 15% shorter.'],
       [20,'Skiff or bigger ship','The refit only helps the skiff. A bigger ship may still be quicker.'],40,60,70,90],
     herbalism: [
       [1,'Stronger with practice','A brew grows stronger with your level. The batch shows how strong before you start.'],10,
-      [30,'Blend Goodtrail','Trail scent blend and calming draught in one bottle: safer traps and better training.'],50,60,90,
+      [30,'Blend Goodtrail','Trail scent blend and calming draught in one bottle: safer traps and better training.'],
+      [45,'Fill your flask','Put two brews in it and you sip them while you work, away too. Each is half as strong and lasts twice as long.'],50,60,
+      [75,'Fill the third neck','Three brews at once. Pick ones that suit the same job, or one for each job you do.'],90,
       [99,'Full strength','Anything you brew now is 10% stronger than at the recipe’s first level.']],
     enchanting: [
       [1,'Inscribe a piece','Pick the exact piece you wear. The inscription stays on that one.'],
@@ -79,7 +83,12 @@
     magic: [
       [1,'Ready a spell beside any weapon','Pick one spell you know on the Combat page. It casts by itself for runes, whatever you hold.'],
       10,[20,'Sit the examination','Warm up with alchemy or in fights, then work twelve castings in front of the examiners.'],
-      30,40,60,70,[80,'Look for the spark that wouldn’t go out','Every win with a staff or wand is a 0.05% chance of a legendary find, yours by 2,500 wins.'],90]
+      30,[30,'Cast it heavy','Save a spell up: it comes half as often and hits more than twice as hard. It suits long fights.'],40,
+      [50,'Let it linger','A spell that always lands and does its damage over three blows. It suits anything you keep missing.'],
+      60,[60,'Turn it into the next','Alchemy can make coins, or turn logs and ore into the next kind up. You choose.'],70,
+      [70,'Cast it thrifty','Every other cast is free, for a quarter less damage. It suits a long night’s fighting.'],
+      [80,'Look for the spark that wouldn’t go out','Every win with a staff or wand is a 0.05% chance of a legendary find, yours by 2,500 wins.'],
+      [85,'Cast two at once','Two smaller bolts, the second in another element you know. It suits a weak spot you’ve found.'],90]
   };
   D.buildNoncombatLadders = rewards => {
     const ladders = {};

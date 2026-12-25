@@ -20,25 +20,35 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Where the game is (25 Dec 2026)
 
-- `main` is at 86aeacf (25 Dec, programme step 9). Everything after it is on `claude/confident-darwin-sbnqyu` and
+- `main` is at 61d4af2 (25 Dec, programme steps 10a and 10b). Everything after it is on `claude/confident-darwin-sbnqyu` and
   goes to GitHub only when the owner says so.
 - Every system in AGENTS.md §5 is built: 22 skills, eight towns with bosses, restoration and grand openings, quests in
   three tiers, the Notice board (three people's orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
   museum, world events, the ranch, the cottage, the barber, tailor and town houses with upgrades, town improvements, and
   the Steam desktop host (App ID not set; see `desktop/STEAM.md`; launch is shelved).
-- Built so far: programme steps 0 to 9, and of step 10 the shared cuts and the gathering batch (docs/programme-2026-12-22.md; step 10 is only on the branch), the clean-up of anything that reads as AI-made
+- Built so far: programme steps 0 to 9, and of step 10 the shared cuts, the gathering batch and the making batch (docs/programme-2026-12-22.md; the making batch is only on the branch), the clean-up of anything that reads as AI-made
   (writing, names, screens), and every picture in the game redrawn by hand in code (docs/hand-art.md).
 
 ## Open work, in order
 
 1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 9 are built, and step 10 goes in batches the owner approves one by
-   one: the shared cuts and the gathering batch are built. Next are the making batch (a named piece on show from Cooking, Smithing and
-   Crafting at 60, 75 and 90; spell shapes; blending herbs), training (the full gauntlet, guard stances, Second Wind choices), sailing
-   and beasts, and weapons from six systems to three last. Then the whole suite, and steps 11 to 13 in the approved order.
+   one: the shared cuts, the gathering batch and the making batch are built. Next are training (the full gauntlet, guard stances, Second
+   Wind choices), sailing and beasts, and weapons from six systems to three last. Then the whole suite, and steps 11 to 13 in the
+   approved order. Sailing has nothing new between 65 and 78 and Athleticism only a new station every 15 levels or so; the routes and
+   the gauntlet are meant to fill them, and `BARE` in tests/treatises.cjs names both until they do.
 2. **Keep the suite green** (see Known test problems).
 
 ## Known test problems (last seen 25 Dec 2026)
 
+- Tests for programme step 10c, 25 Dec (148 files the making skills, Magic, the shelf at home and the towns touch, in two runs, `--jobs 3`;
+  the whole suite waits for the end of step 10). Fixed for real: `depth` (Twin casting out of level order) and `quest-talk` (Brannoc's
+  second guild quest never asked for anything, from 10b). Brought up to the current rule: `unique-levels` (the three designs of one piece
+  open together), `treatises` (its every-ten-levels check now covers every skill and names the gaps left: Athleticism 15 to 99, Sailing 65
+  to 78), `help-lines`, `decor`, `fine-scale` and `suppers` (nine more pieces for the shelf), and `ui-effects` (Early riser is 10% of the
+  crop's own time; as a share of an already shorter wait it reads 12%). Flaky under load, pass alone: `quest-combat-controls`,
+  `combat-motion`, `skill-realism`, `world-life`. Layout audits on Cooking, Smithing, Crafting, Herbalism and Magic at 1920, 1440, 1280 and
+  1216 wide are clean but for the skill rail's rows and the purse at the smallest window (older, for step 12). `boss-auto` was not run: Auto
+  never picks a way of casting.
 - Tests for programme steps 10a and 10b, 25 Dec (79 files the gathering skills touch, `--jobs 3`; the whole suite waits for the end of
   step 10): 75 passed first time and four failed for real, all fixed since. The hardy and calm animals were only recoloured, so each is
   now a breed with its own shape (`hand-art`); the herd's note had no tier (`note-tiers`); `mastery-guilds` counted 36 pot fish where the
@@ -129,6 +139,12 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 25 Dec (programme step 10c: the making batch). **Made to order** (js/commissions.js), **four ways to cast** (js/spell_shapes.js; the fight
+  itself is in js/engine.js, `spellHit` and `f.burn`), **Alchemy's second choice** (js/alchemy_next.js), **the flask** (js/flask.js) and
+  **potions as Herbalism recipes** (js/research.js; `Q.brew` and its page are gone, an older save's counts move to the recipe). AGENTS.md
+  section 5 has the rules. js/bench_tabs.js (`ST.cat`) is how a skill's first column takes a category that isn't a list of recipes.
+  A studied potion opens early through `DQ.recipeLvl(r)`: ask that, never `r.lvl`, whether a recipe is open. Potions cost no coins to
+  brew now and sell for about what goes in them.
 - 25 Dec (programme step 10b: the gathering batch). **Places of your own**: the grove, the mine, the fish pots by water, a round of
   marks, the herd, one of two young, and a bait for each fish (AGENTS.md section 5 has the rules and the files). They work from the end of
   `DQ.depthCycle`, each wrapping it, so live play and time away go through the same code; `a.moveTo` in js/engine.js is how a task moves on

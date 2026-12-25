@@ -537,6 +537,8 @@ function planStage(K, P, extras, drawHouse, drawSites) {
   K.spec = extras.spec || ''; if (imp.length) IMP.stand(K, P, imp, siteLayout(K.town));
   /* and what the town has made its name for (js/town_spec_art.js) */
   if (extras.spec && A.TOWN_SPEC_ART) A.TOWN_SPEC_ART.stand(K, P, extras.spec, siteLayout(K.town));
+  /* and the pieces somebody asked you to make (js/commission_art.js) */
+  if (A.MADE) A.MADE.stand(K, extras.made);
   drawHouse(); drawSites();
   /* the things you own: boats moored off the quay, traps where you lay them */
   if (P.boats) { let bx = P.boats.x0; const boats = (extras.boats || []).length ? extras.boats : [1];

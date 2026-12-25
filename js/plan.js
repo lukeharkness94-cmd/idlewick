@@ -127,7 +127,7 @@ DQ.advanceQueue = () => {
 DQ.supplyInfo = a => {
   a = a || DQ.act; if (!a) return null;
   if (a.kind === 'recipe') { const r = D.RECIPES[a.id]; const uses = Object.entries(DQ.recipeIn(r)); if (!uses.length) return null; /* a walk with lunch laid on */ const n = Math.min(...uses.map(([k, q]) => Math.floor(DQ.have(k) / q))); return { n, label: `materials for ${fmt(n)} more`, ms: n * (a.dur || DQ.durFor('recipe', a.id)) }; }
-  if (a.kind === 'alch') { const al = DQ.alchSpell(); const n = al ? Math.min(DQ.have(a.id), Math.floor(DQ.have('rune') / al.runes)) : 0; return { n, label: `${fmt(n)} casts left`, ms: n * (a.dur || 2600) }; }
+  if (a.kind === 'alch') { const al = DQ.alchSpell(); const n = al ? Math.min(Math.floor(DQ.have(a.id) / DQ.alchNeed(a.id)), Math.floor(DQ.have('rune') / al.runes)) : 0; return { n, label: `${fmt(n)} casts left`, ms: n * (a.dur || 2600) }; }
   if (a.kind === 'fight' || a.kind === 'thieve') {
     const heal = DQ.foods().reduce((t, id) => t + D.ITEMS[id].heal * DQ.have(id), 0);
     const st = DQ.weaponStyle(); let extra = '';
@@ -286,7 +286,7 @@ DQ.prepAdvice = (monId, fc) => {
   if (struggling) {
     const active = t => DQ.buffs().some(b => b.type === t || b.effects?.[t] != null);
     if (DQ.have('potion_might') && !active('weak')) out.push({ key: 'potion', title: 'Drink a Potion of Might before the fight', text: 'You hit 15% harder for 20 minutes. You have ' + DQ.have('potion_might') + '.', action: 'go', a: 'character' });
-    else if (!DQ.have('potion_might') && DQ.skillUnlocked('herbalism') && DQ.techDone && DQ.techDone('warbrew')) { const r = D.POTION_RECIPES.find(x => x.id === 'potion_might'), ok = Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n) && S().coins >= r.coins; out.push({ key: 'potion', title: ok ? 'Brew a Potion of Might' : 'Gather for a Potion of Might', text: `+15% damage for 20 minutes. ${Object.entries(r.in).map(([k, n]) => `${DQ.have(k)}/${n} ${D.ITEMS[k].name.toLowerCase()}`).join(', ')}, ${fmt(r.coins)} coins.`, action: 'go', a: 'brewery' }); }
+    else if (!DQ.have('potion_might') && DQ.skillUnlocked('herbalism') && DQ.recipeLvlOk(D.RECIPES.brew_potion_might)) { const r = D.RECIPES.brew_potion_might, ok = DQ.canMake(r); out.push({ key: 'potion', title: ok ? 'Brew a Potion of Might' : 'Gather for a Potion of Might', text: `+15% damage for 20 minutes. ${Object.entries(r.in).map(([k, n]) => `${DQ.have(k)}/${n} ${D.ITEMS[k].name.toLowerCase()}`).join(', ')}.`, action: 'journeytask', a: 'recipe', b: r.id }); }
     if (DQ.have('potion_haste') && !active('slow')) out.push({ key: 'potion', title: 'Drink a Potion of Haste', text: 'You attack 15% faster for 20 minutes. You have ' + DQ.have('potion_haste') + '.', action: 'go', a: 'character' });
     if (DQ.skillUnlocked('enchanting') && DQ.enchantPlan) { const e = DQ.enchantPlan().find(p => p.ready); if (e) out.push({ key: 'enchant', title: `Enchant your ${e.it.name.toLowerCase()}`, text: `+1 to each bonus, about +${Math.round(e.gain * 100)}%, ${e.runes} runes + ${D.ITEMS[e.need].name.toLowerCase()}`, action: 'enchantgo' }); }
   }

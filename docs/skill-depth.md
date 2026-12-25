@@ -284,10 +284,13 @@ Reward checkpoints in unlock order: 10 Fresh trail · 30 Blinds · 50 The herd �
 | 30 | Slow simmer | Shared | Perfect plates twice as often, but 10% less XP. |
 | 30 | Pack a travel meal | Skill decision | Cook a meal for the road. Only one travel meal works at a time. |
 | 40 | Preserves | Shared | 10% more food, but 10% less XP. |
+| 60 | A pie for the window | Shared | Chef Piers wants a pie for his window in Saltmere, in the shape of something. You pick the shape and keep the recipe. |
+| 60 | Pick a shape for it | Skill decision | Three pies to choose from. You can bake the other two later and swap which one is in the window. |
 | 70 | Big orders | Shared | Some of the notes that ask for dishes now ask for three times as many, and pay for it. |
-| 90 | Letter recipes | Shared | Slow simmering a dish in its own weather or hour can turn up a legendary find, certain within 2,500 tries. |
+| 75 | A midwinter cake | Shared | Dagna wants a cake for midwinter in Cold Edge. You pick the shape and keep the recipe. |
+| 90 | The long table | Shared | Hester wants something for the long table at the Hollow Crown. You pick what it is and keep the recipe. |
 
-Reward checkpoints in unlock order: 10 Herb seasoning · 30 Slow simmer · 40 Preserves · 70 Big orders · 90 Letter recipes.
+Reward checkpoints in unlock order: 10 Herb seasoning · 30 Slow simmer · 40 Preserves · 60 A pie for the window · 70 Big orders · 75 A midwinter cake · 90 The long table · 90 Letter recipes.
 
 ### Smithing
 
@@ -297,10 +300,12 @@ Reward checkpoints in unlock order: 10 Herb seasoning · 30 Slow simmer · 40 Pr
 | 40 | Batch work | Shared | Batch work: 10% more pieces, but 10% less XP. |
 | 41 | Share a furnace heat | Skill decision | Three iron ore and four coal make three steel bars in one heat. |
 | 41 | Count your coal | Skill decision | One shared heat saves two coal. Smelt singly when you only need one bar. |
-| 60 | Big orders | Shared | Some of the notes that ask for metalwork now ask for three times as much, and pay for it. |
-| 90 | A legendary piece | Shared | Careful tempering at a piece’s own hour can turn up a legendary find, certain within 2,500 tries. |
+| 60 | Two empty hooks | Shared | Quartermaster Bax has two hooks on Smeltham’s wall and nothing to hang on them. You pick what goes up, and keep one. |
+| 60 | Pick what goes up | Skill decision | A sword, an axe or a flail. You can make the other two later and swap which one is on the wall. |
+| 75 | A weathervane | Shared | Elder Peg wants a weathervane for the church in Withy Green. You pick what’s on it, and keep one. |
+| 90 | A crown | Shared | The Last Herald wants a crown to stand in front of the castle. You pick the sort, and keep one. |
 
-Reward checkpoints in unlock order: 20 Tempering · 40 Batch work · 60 Big orders · 90 A legendary piece.
+Reward checkpoints in unlock order: 20 Tempering · 40 Batch work · 60 Two empty hooks · 60 Big orders · 75 A weathervane · 90 A crown · 90 A legendary piece.
 
 ### Crafting
 
@@ -310,10 +315,12 @@ Reward checkpoints in unlock order: 20 Tempering · 40 Batch work · 60 Big orde
 | 30 | Quick work | Shared | 10% more pieces, but 10% less XP. |
 | 30 | Start a gem set | Skill decision | Pick the gemstone for the style bonus you want. |
 | 30 | Match the second piece | Skill decision | Wear a ring and an amulet of the same gem and the bonus switches on. |
-| 60 | Big orders | Shared | Some of the notes that ask for things you craft now ask for three times as many, and pay for it. |
-| 90 | Relic restoring | Shared | Careful stitching in a piece’s own weather or hour can turn up a legendary find, certain within 2,500 tries. |
+| 60 | A hat for the scarecrow | Shared | Mossbarrow’s scarecrow has nothing on his head. You pick the hat, and make one for yourself. |
+| 60 | Pick a hat for him | Skill decision | Three hats to choose from. You can make the other two later and swap which one he’s wearing. |
+| 75 | A coat for the figurehead | Shared | The carved lady by Mucklefen’s ferry has no coat. You pick one, and make a second for yourself. |
+| 90 | A cloak for the stone monk | Shared | He has stood at the top of the steps in Highstairs since he was carved. You pick the cloak, and make a second for yourself. |
 
-Reward checkpoints in unlock order: 10 Careful stitching · 30 Quick work · 60 Big orders · 90 Relic restoring.
+Reward checkpoints in unlock order: 10 Careful stitching · 30 Quick work · 60 A hat for the scarecrow · 60 Big orders · 75 A coat for the figurehead · 90 A cloak for the stone monk · 90 Relic restoring.
 
 ### Carpentry
 
@@ -336,12 +343,14 @@ Reward checkpoints in unlock order: 10 Seasoned wood · 20 Shallow-water refit �
 | 1 | Stronger with practice | Skill decision | A brew grows stronger with your level. The batch shows how strong before you start. |
 | 10 | Cold steep | Shared | Perfect brews twice as often, but 10% less XP. |
 | 30 | Blend Goodtrail | Skill decision | Trail scent blend and calming draught in one bottle: safer traps and better training. |
+| 45 | Fill your flask | Skill decision | Put two brews in it and you sip them while you work, away too. Each is half as strong and lasts twice as long. |
 | 50 | Distilling | Shared | 10% more brews, but 10% less XP. |
 | 60 | Big orders | Shared | Some of the notes that ask for brews now ask for three times as many, and pay for it. |
+| 75 | Fill the third neck | Skill decision | Three brews at once. Pick ones that suit the same job, or one for each job you do. |
 | 90 | Panacea | Shared | Cold steeping a blend in its own weather or hour can turn up a legendary find, certain within 2,500 tries. |
 | 99 | Full strength | Skill decision | Anything you brew now is 10% stronger than at the recipe’s first level. |
 
-Reward checkpoints in unlock order: 10 Cold steep · 30 Goodtrail · 50 Distilling · 60 Big orders · 90 Panacea.
+Reward checkpoints in unlock order: 10 Cold steep · 30 Goodtrail · 45 Your flask · 50 Distilling · 60 Big orders · 75 A third neck · 90 Panacea.
 
 ### Enchanting
 
@@ -470,10 +479,15 @@ Reward checkpoints in unlock order: 30 Keep Distance · 40 Yew bows · 50 Magic 
 | 10 | Quartz runes | Shared | Oak staves and the quartz rune batch. |
 | 20 | Sit the examination | Skill decision | Warm up with alchemy or in fights, then work twelve castings in front of the examiners. |
 | 30 | Maple staves | Shared | Maple staves and mystic robes. |
+| 30 | Cast it heavy | Skill decision | Save a spell up: it comes half as often and hits more than twice as hard. It suits long fights. |
 | 40 | High Alchemy | Shared | Better coins from Alchemy. |
+| 50 | Let it linger | Skill decision | A spell that always lands and does its damage over three blows. It suits anything you keep missing. |
 | 60 | Bounties | Shared | A bounty from someone you know: defeat a number of one creature. |
-| 70 | Overcharge | Shared | A new ability. Every 5th attack: 2× damage. |
+| 60 | Turn it into the next | Skill decision | Alchemy can make coins, or turn logs and ore into the next kind up. You choose. |
+| 70 | Thrifty casting | Shared | Every other cast costs you no runes, for a quarter less damage. |
+| 70 | Cast it thrifty | Skill decision | Every other cast is free, for a quarter less damage. It suits a long night’s fighting. |
 | 80 | Look for the spark that wouldn’t go out | Skill decision | Every win with a staff or wand is a 0.05% chance of a legendary find, yours by 2,500 wins. |
+| 85 | Cast two at once | Skill decision | Two smaller bolts, the second in another element you know. It suits a weak spot you’ve found. |
 | 90 | Spell Echo | Shared | A new ability. 20% chance: extra hit for half damage. |
 
-Reward checkpoints in unlock order: 10 Quartz runes · 30 Maple staves · 40 High Alchemy · 60 Bounties · 70 Overcharge · 80 Kindled Runes · 90 Spell Echo.
+Reward checkpoints in unlock order: 10 Quartz runes · 30 Maple staves · 30 Heavy casting · 40 High Alchemy · 50 Lingering casting · 60 Bounties · 60 Turn it into the next · 70 Thrifty casting · 70 Overcharge · 80 Kindled Runes · 85 Twin casting · 90 Spell Echo.

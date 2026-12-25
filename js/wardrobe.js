@@ -71,7 +71,7 @@ const reached = town => !town || !!(S().towns && S().towns[town]);
 Q.wardrobeOwns = id => !!D.WARDROBE_PIECE[id] && WD().owned.includes(id);
 Q.wardrobeWearing = () => { const w = (S().look && S().look.wear) || {}; return Object.fromEntries(KINDS.map(k => [k, ofKind(w[k], k) ? w[k] : null])); };
 Q.wardrobeWhy = id => { if (off()) return 'Not in a forecast.'; const p = D.WARDROBE_PIECE[id]; if (!p) return 'No such piece.';
-  if (Q.wardrobeOwns(id)) return ''; if (!reached(p.town)) return 'No such piece.'; if (p.town !== S().town) return `Sold in ${D.TOWN[p.town].name}.`;
+  if (Q.wardrobeOwns(id)) return ''; if (p.made || !reached(p.town)) return 'No such piece.'; if (p.town !== S().town) return `Sold in ${D.TOWN[p.town].name}.`;
   if (S().coins < p.price) return `You need ${fmt(p.price - S().coins)} more coins.`; return ''; };
 /* wear a piece (buying it first if it is not owned: spent and saved together or not at all), or take a kind off (id null) */
 Q.wardrobeWear = (kind, id) => { if (!KINDS.includes(kind)) return false; if (off()) return false;
@@ -96,7 +96,7 @@ const townWord = town => `${D.TOWN[town].name}’s tailor`;
 const kindName = kind => D.WARDROBE_KINDS.find(k => k[0] === kind);
 /* the pieces you can see: owned or sold in a town you have reached (a town not reached yet keeps its stock to itself);
    owned and this town's first, then the rest in map order */
-const shown = kind => { const xs = D.WARDROBE.filter(p => p.kind === kind && (Q.wardrobeOwns(p.id) || reached(p.town)));
+const shown = kind => { const xs = [...(D.WARDROBE_MADE || []).filter(p => p.kind === kind && Q.wardrobeOwns(p.id)) /* a pattern of your own (js/commissions.js), never sold */, ...D.WARDROBE.filter(p => p.kind === kind && (Q.wardrobeOwns(p.id) || reached(p.town)))];
   const near = p => Q.wardrobeOwns(p.id) || p.town === S().town; return [...xs.filter(near), ...xs.filter(p => !near(p))]; };
 const card = (kind, p, sel, worn) => { const id = p ? p.id : 'none', owns = !p || Q.wardrobeOwns(p.id), here = !!p && p.town === S().town;
   const L = Object.assign({}, S().look, { wear: { [kind]: p ? p.id : null } }), name = p ? p.name : kindName(kind)[2];

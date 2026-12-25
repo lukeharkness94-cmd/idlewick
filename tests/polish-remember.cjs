@@ -53,7 +53,7 @@ const { harness } = require('./engine-harness.cjs');
   const E = (key, o) => Object.assign({ topic: 'fish', key, name: key, kind: 'fish', lvl: 1, order: 0, filled: 5, total: 5, locked: false, known: true }, o);
   const pins = R.guidePins([E('a', { lvl: 5 }), E('b', { filled: 4 }), E('c', { locked: true }), E('d', { name: '???' }), E('e', { known: false }), E('f', { lvl: 40, kind: 'creature', filled: 6, total: 6 }), E('g', { lvl: 5, order: 3 })]);
   eq(pins.map(p => p.key), ['f', 'g', 'a'], 'only finished, known and open entries; the highest level first');
-  for (const k of ['creature', 'fish', 'wood', 'mine', 'thieve', 'recipe', 'crop', 'animal', 'brew', 'sail', 'train', 'capture', 'drill', 'other']) { const s = R.SKETCHES[R.sketchOf(k)];
+  for (const k of ['creature', 'fish', 'wood', 'mine', 'thieve', 'recipe', 'crop', 'animal', 'sail', 'train', 'capture', 'drill', 'other']) { const s = R.SKETCHES[R.sketchOf(k)];
     assert.ok(s && s.length === 6 && s.every(l => l.length === 7) && s.join('').includes('x'), 'a 7 x 6 sketch for ' + k); }
   /* the boots wear with the road */
   eq([0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => R.bootWear(n, 8)), [0, 0, 1, 1, 2, 2, 3, 3, 4]);

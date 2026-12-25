@@ -552,11 +552,13 @@ Q.on('splat', (side, text, kind = '', delay = 0) => {
    readable"): a bolt in the spell's colour leaves a glow over the hero's head and lands on the creature as its number
    shows, and a label names the spell and how it landed. Display only: the engine has already settled the cast. */
 Q.on('spellcast', e => { if (!e || UI.view !== 'combat' || document.hidden) return; const col = SPELL_COL[e.el] || '#c3ace7';
-  const label = () => { const el = document.getElementById('av-foe'); if (el && Q.floatAt) Q.floatAt(el, `<span class="fl-spell">${Q.esc(e.name)}${e.dmg ? e.weak ? ', weak spot' : e.resist ? ', resisted' : '' : ' missed'}</span>`, col); };
-  if (!live() || !ensure()) { setTimeout(label, 260); return; } const t0 = pnow(), land = t0 + 260;
-  const a = heroPoint(12, 36), b = foeChest(); if (a) burst(...toFx(a[0], a[1]), [col, '#ffffff'], 5, { speed: 12, spread: 6.2, g: 0, life: .3 });
-  if (a && b && fx.cv) shoot('bolt', toFx(a[0], a[1]), toFx(b[0] + (e.dmg ? 0 : -14), b[1] + (e.dmg ? 0 : -10)), t0, land, col);
-  later(land, () => { const c = foeChest(); if (e.dmg && c) burst(...toFx(c[0], c[1]), [col, '#ffffff'], 7, { speed: 44, dir: Math.PI * .15, spread: 2.4 });
+  const label = () => { const el = document.getElementById('av-foe'); if (el && Q.floatAt) Q.floatAt(el, `<span class="fl-spell">${Q.esc(e.name)}${e.lasts ? ', lingering' : e.dmg ? e.weak ? ', weak spot' : e.resist ? ', resisted' : '' : ' missed'}</span>`, col); };
+  if (!live() || !ensure()) { setTimeout(label, 260); return; }
+  /* how it's cast (js/spell_shapes.js): a heavy one is a fatter bolt, a twin's second follows the first, a lingering one always lands and smoulders */
+  const hit = !!e.dmg || !!e.lasts, now0 = pnow(), late = e.shape === 'twin' && now0 - (M.twinAt || -1e9) < 60 ? 150 : 0, t0 = now0 + late, land = t0 + 260; if (e.shape === 'twin') M.twinAt = late ? -1e9 : now0;
+  const a = heroPoint(12, 36), b = foeChest(); if (a) burst(...toFx(a[0], a[1]), [col, '#ffffff'], e.shape === 'heavy' ? 12 : 5, { speed: 12, spread: 6.2, g: 0, life: .3 });
+  if (a && b && fx.cv) for (const o of e.shape === 'heavy' ? [-3, 0, 3] : [0]) shoot('bolt', toFx(a[0], a[1] + o), toFx(b[0] + (hit ? 0 : -14), b[1] + o + (hit ? 0 : -10)), t0, land, col);
+  later(land, () => { const c = foeChest(); if (hit && c) burst(...toFx(c[0], c[1]), [col, '#ffffff'], e.shape === 'heavy' ? 16 : 7, e.lasts ? { speed: 10, dir: -Math.PI / 2, spread: 2.2, g: -24, life: 1.1, rise: 1 } : { speed: 44, dir: Math.PI * .15, spread: 2.4 });
     label(); });
 });
 Q.on('spelldry', e => { if (UI.view !== 'combat' || document.hidden) return; const el = document.getElementById('av-you'); if (el && Q.floatAt) Q.floatAt(el, `<span class="fl-spell">Out of runes</span>`, '#e8d8c0'); });

@@ -309,7 +309,7 @@ DQ.cookingDiscovery = r => {
  return {known:nodes.every(known),node,reason:`Catch ${D.ITEMS[node.item].name} first, Fishing ${node.lvl}`};
 };
 DQ.recipeDiscovered = r => !DQ.recipeDiscovery(r);
-DQ.recipeLvlOk = r => !!r && (DQ.lvl(r.skill) >= r.lvl || (r.skill === 'cooking' && !!r.burn && Object.keys(r.in || {}).some(k => /^raw_/.test(k) && DQ.have(k) > 0)));
+DQ.recipeLvlOk = r => !!r && (DQ.lvl(r.skill) >= DQ.recipeLvl(r) || (r.skill === 'cooking' && !!r.burn && Object.keys(r.in || {}).some(k => /^raw_/.test(k) && DQ.have(k) > 0)));
 DQ.burnChance = r => { const gap = DQ.lvl('cooking') - r.lvl; return gap >= 0 ? clamp(.30 - gap * .025 - DQ.fx().burn, .01, .30) : clamp(.30 - gap * .04 - DQ.fx().burn, .01, .85); };
 DQ.canMake = r => !(DQ.recipeGate&&DQ.recipeGate(r)) && Object.entries(DQ.recipeIn(r)).every(([k, n]) => DQ.have(k) >= n);
 const meleeSkill = () => ({ accurate: 'melee', aggressive: 'melee', defensive: 'defence' }[S().style.melee]);
@@ -336,6 +336,7 @@ DQ.startAct = (kind, id, o = {}) => {
   } else if (kind === 'alch') {
     if (!DQ.skillUnlocked('magic') || DQ.lvl('magic') < D.ALCH[0].lvl) return bad(`Alchemy needs Magic ${D.ALCH[0].lvl}`);
     if (DQ.have('rune') < 2) return bad('You need Arcane runes. The shop sells them.');
+    if (DQ.have(id) < DQ.alchNeed(id)) return bad(`You need ${DQ.alchNeed(id)} ${itemName(id).toLowerCase()} for that`);
   } else if (kind === 'fight') {
     const preparation = DQ.openingCombatNeed?.();
     if (preparation) return bad(preparation.detail);
@@ -500,7 +501,7 @@ function recipeDone(r) {
   const taster = DQ.trick && DQ.trick('taster'); if (taster && r.burn && DQ.act && DQ.act.count === 1) fxHit('taster');
   if (r.burn && !(taster && DQ.act && DQ.act.count === 1) && chance(Math.min(.92, DQ.burnChance(r) * DQ.pace().risk * (taster ? .75 : 1)))) { DQ.grant('burnt'); S().stats.burn++; DQ.floatAt(document.querySelector('.card.active'), 'Burnt!', '#e2574c'); DQ.sfx('hurt'); }
   else {
-    const dbl = !r.once && chance(DQ.dblChance(r.skill) + (DQ.mastExtra ? DQ.mastExtra('recipe', r.id) : 0)) ? 2 : 1;
+    const dbl = !r.once && chance(DQ.dblChance(r.skill) + (DQ.mastExtra ? DQ.mastExtra('recipe', r.id) : 0) + DQ.recipeDbl(r)) ? 2 : 1;
     /* what the recipe makes this time (js/custom_weapons.js: a weapon forged with a fitted handle); the quest event below
        still names the recipe's own output */
     const out = DQ.recipeOut ? DQ.recipeOut(r) : r.out, outShown = Object.keys(out)[0];
@@ -519,14 +520,16 @@ function recipeDone(r) {
 }
 DQ.alchSpell = () => [...D.ALCH].reverse().find(a => DQ.lvl('magic') >= a.lvl);
 function alchDone(id) {
-  const a = DQ.alchSpell(), it = D.ITEMS[id];
-  if (a && DQ.have(id) > 0 && DQ.have('rune') < a.runes && DQ.supplyOut(DQ.act) === 'away') return;
-  if (!a || DQ.have(id) < 1 || DQ.have('rune') < a.runes || DQ.isEquipped(id)) return DQ.stopAct(false, DQ.have(id) < 1 ? `No ${it.name.toLowerCase()} left to transmute.` : 'Out of Arcane runes.');
-  DQ.take(id, 1); DQ.take('rune', a.runes);
-  const c = Math.round(it.val * a.mult); DQ.addCoins(c);
-  const x = DQ.addXp('magic', a.xp); floatXp('magic', x); DQ.floatAt(document.querySelector('.card.active'), `${ico('coin')}+${c} coins`, '#f3d58a');
+  /* a few of one kind can go into one of the next instead of coins (js/alchemy_next.js) */
+  const a = DQ.alchSpell(), it = D.ITEMS[id], turn = DQ.alchTurn(id), need = DQ.alchNeed(id), short = () => (DQ.have(id) < 1 ? `no ${it.name.toLowerCase()} left` : `not enough ${it.name.toLowerCase()} left`);
+  if (a && DQ.have(id) >= need && DQ.have('rune') < a.runes && DQ.supplyOut(DQ.act) === 'away') return;
+  if (!a || DQ.have(id) < need || DQ.have('rune') < a.runes || DQ.isEquipped(id)) return DQ.stopAct(false, DQ.have(id) < need ? `${short()[0].toUpperCase()}${short().slice(1)} to transmute.` : 'Out of Arcane runes.');
+  DQ.take(id, need); DQ.take('rune', a.runes);
+  const x = DQ.addXp('magic', a.xp); floatXp('magic', x);
+  if (turn) { DQ.grant(turn.to, 1); DQ.floatAt(document.querySelector('.card.active'), `+1 ${itemName(turn.to)}`, '#f3d58a'); }
+  else { const c = Math.round(it.val * a.mult); DQ.addCoins(c); DQ.floatAt(document.querySelector('.card.active'), `${ico('coin')}+${c} coins`, '#f3d58a'); }
   S().stats.alch++; DQ.sfx('cast'); if (DQ.act) DQ.act.count++;
-  if (DQ.have(id) < 1 || DQ.have('rune') < a.runes && !DQ.supplyOut(DQ.act)) DQ.stopAct(false, DQ.have(id) < 1 ? `Finished: no ${it.name.toLowerCase()} left.` : 'Out of Arcane runes.');
+  if (DQ.have(id) < need || DQ.have('rune') < a.runes && !DQ.supplyOut(DQ.act)) DQ.stopAct(false, DQ.have(id) < need ? `Finished: ${short()}.` : 'Out of Arcane runes.');
 }
 DQ.isEquipped = id => Object.values(S().equip).includes(id);
 
@@ -577,6 +580,11 @@ DQ.pstats = () => {
   const f = DQ.fx(), raw = max * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'); max = Math.max(1, Math.round(raw));
   return { style: st, acc, max, maxRaw: raw, base: A, gear: b.str, defRoll, red: Math.min(.75, b.def / (b.def + 320) + f.dr + T.dr), spell: DQ.castSpell ? DQ.castSpell() : null, tech: T };
 };
+/* what a spell's bolt (or a lingering one's burn) does when it lands: health, XP and the number over the creature */
+const spellHit = (m, f, sp, sd, o) => { const HS = DQ.hpScale(m), sxp = Math.min(sd, Math.max(0, f.hp)) / HS; f.hp -= sd;
+  DQ.splat('foe', sd || sp.name, sd ? 'hit ' + (o.weak ? 'weak' : o.resist ? 'resist' : 'spell') : 'miss', 260); if (!o.tick) DQ.sfx('cast');
+  if (!o.tick && !DQ.sim.on && !DQ.forecasting) DQ.emit('spellcast', { id: sp.id, name: sp.name, el: o.el, dmg: sd, weak: o.weak, resist: o.resist, shape: o.shape || null });
+  if (sxp) { f.heroXp = (f.heroXp || 0) + DQ.addXp('magic', sxp * D.ATTR_XP.style); bank(f, sxp); } };
 /* ---- The equipped spell ----
    One spell rides along with any weapon and casts itself on its own timer (D.SPELL_CAST), a few runes a cast. Its hit
    comes from Magic level and the spell, with robes' magic bonus on top; out of runes it rests and the fight goes on. */
@@ -584,11 +592,12 @@ DQ.pstats = () => {
    for the same fight in half the wait (4 Dec 2026), so Mossbarrow's ordinary creatures teach twice as fast */
 D.TRAIN_PACE = { mossbarrow: 2 };
 D.SPELL_CAST = 7200;
+D.SPELL_SHAPE = D.SPELL_SHAPE || {}; // spell_shapes.js: what each way of casting does
 DQ.spellOn = () => S().spellOn !== false;
 DQ.spellKnown = () => { const sp = D.SPELLS.find(s => s.id === S().spell); return sp && DQ.lvl('magic') >= sp.lvl ? sp : [...D.SPELLS].reverse().find(s => DQ.lvl('magic') >= s.lvl) || null; };
-DQ.castSpell = () => { if (!DQ.spellOn()) return null; const sp = DQ.spellKnown(); return sp && DQ.have('rune') >= sp.runes ? sp : null; };
+DQ.castSpell = () => { if (!DQ.spellOn()) return null; const sp = DQ.spellKnown(); return sp && DQ.have('rune') >= DQ.spellCost(sp) ? sp : null; };
 DQ.spellMax = sp => { if (!sp) return 0; const T = DQ.tech ? DQ.tech('magic') : { dmg: 0 }, f = DQ.fx(); return Math.max(1, Math.round((DQ.lvl('magic') * .6 + sp.max * .45 + DQ.bonus().mag / 12) * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'))); };
-DQ.spellEvery = sp => Math.round(((sp && sp.cast) || D.SPELL_CAST) * (DQ.ability && DQ.ability('attune') ? .75 : 1));
+DQ.spellEvery = sp => Math.round(((sp && sp.cast) || D.SPELL_CAST) * (DQ.ability && DQ.ability('attune') ? .75 : 1) * ((D.SPELL_SHAPE[DQ.spellShape()] || {}).slow || 1));
 /* ---- Creature health under the new hit ----
    Hits grew (a level-18 hero hit for 8, now about 22) while the hero's health and what creatures hit for stayed, so each
    creature's health is multiplied by how much a plain hero of its level gained: every fight takes as long as it did.
@@ -795,15 +804,20 @@ function combatRound() {
   if (!DQ.sim.on && !DQ.forecasting) { const now = Date.now(), gain = DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000; f.stRate = f.stAt && now > f.stAt ? gain / (now - f.stAt) : 0; f.stGain = gain; f.stAt = now; }
   if (f.hp > 0) { const sp = DQ.castSpell();
     if (!sp) { if (DQ.spellOn() && DQ.spellKnown() && !f.dry && S().seen.spellCast && !DQ.sim.on && !DQ.forecasting) { f.dry = 1; DQ.log('Out of Arcane runes: your spell rests until you have more.'); DQ.emit('spelldry', { name: DQ.spellKnown().name }); } f.st = Math.min(f.st, DQ.spellEvery(DQ.spellKnown())); }
-    else if (f.st >= DQ.spellEvery(sp)) { f.st -= DQ.spellEvery(sp); f.casts = (f.casts || 0) + 1;
-      if (!(A('thrift') && f.casts % 3 === 0) && !(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
-      const el = D.SPELL_EL[sp.id], wr = DQ.weakOf(m, f), weak = wr.weak.includes(el), resist = wr.resist.includes(el);
-      const smax = DQ.spellMax(sp) * (weak ? DQ.typeMult(m, 'weak') : resist ? DQ.typeMult(m, 'resist') : 1) * (rx('runesave') ? 1 + RX.dmg : 1);
-      const sAcc = (DQ.lvl('magic') * ((D.STYLE_TUNE && D.STYLE_TUNE.level) || 1) + 8) * (64 + DQ.bonus().atk) * (weak ? DQ.typeRules(m).acc : 1);
-      let sd = Math.random() < hitChance(sAcc, (m.def + 8) * (64 + m.def)) ? rnd(1, Math.max(1, Math.round(smax))) : 0;
-      const sxp = Math.min(sd, Math.max(0, f.hp)) / HS; f.hp -= sd; f.lastSpell = el; if (!S().seen.spellCast) S().seen.spellCast = 1;
-      DQ.splat('foe', sd || sp.name, sd ? 'hit ' + (weak ? 'weak' : resist ? 'resist' : 'spell') : 'miss', 260); DQ.sfx('cast'); if (!DQ.sim.on && !DQ.forecasting) DQ.emit('spellcast', { id: sp.id, name: sp.name, el, dmg: sd, weak, resist });
-      if (sxp) { f.heroXp = (f.heroXp || 0) + DQ.addXp('magic', sxp * D.ATTR_XP.style); bank(f, sxp); } } }
+    else if (f.st >= DQ.spellEvery(sp)) { f.st -= DQ.spellEvery(sp); f.casts = (f.casts || 0) + 1; const shape = DQ.spellShape(), sh = (shape && D.SPELL_SHAPE[shape]) || null;
+      if (!(A('thrift') && f.casts % 3 === 0) && !(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true)) && !(sh && sh.free && f.casts % sh.free === 0)) DQ.take('rune', DQ.spellCost(sp));
+      /* as it's written, one bolt; the shapes (js/spell_shapes.js) send it as two, make it sure, or let it burn on */
+      const el0 = D.SPELL_EL[sp.id], bolts = sh && sh.twin ? [[el0, sh.k], [DQ.spellTwin(sp, m), sh.k]] : [[el0, sh ? sh.k : 1]];
+      for (const [el, k] of bolts) { if (f.hp <= 0) break;
+        const wr = DQ.weakOf(m, f), weak = wr.weak.includes(el), resist = wr.resist.includes(el);
+        const smax = DQ.spellMax(sp) * k * (weak ? DQ.typeMult(m, 'weak') : resist ? DQ.typeMult(m, 'resist') : 1) * (rx('runesave') ? 1 + RX.dmg : 1);
+        const sAcc = (DQ.lvl('magic') * ((D.STYLE_TUNE && D.STYLE_TUNE.level) || 1) + 8) * (64 + DQ.bonus().atk) * (weak ? DQ.typeRules(m).acc : 1);
+        let sd = (sh && sh.sure) || Math.random() < hitChance(sAcc, (m.def + 8) * (64 + m.def)) ? rnd(1, Math.max(1, Math.round(smax))) : 0;
+        f.lastSpell = el; if (!S().seen.spellCast) S().seen.spellCast = 1;
+        if (sh && sh.over) { f.burn = { n: sh.over, d: (sd + (f.burn ? f.burn.n * f.burn.d : 0)) / sh.over, el, weak, resist, name: sp.name }; /* cast again before it's burnt out, and what was left goes in with it */ if (!DQ.sim.on && !DQ.forecasting) DQ.emit('spellcast', { id: sp.id, name: sp.name, el, dmg: 0, lasts: true, weak, resist, shape }); DQ.sfx('cast'); break; }
+        spellHit(m, f, sp, sd, { el, weak, resist, shape }); } }
+    /* a spell that lingers does its damage over the blows after it */
+    const bn = f.burn; if (bn && bn.n > 0 && f.hp > 0) { bn.n--; spellHit(m, f, { name: bn.name }, Math.max(1, Math.round(bn.d)), { el: bn.el, weak: bn.weak, resist: bn.resist, tick: true }); if (!bn.n) f.burn = null; } }
   if (f.hp <= 0) return kill(m);
   if (DQ.beastAttack) { f.hp -= DQ.beastAttack(f, m); if (f.hp <= 0) return kill(m); }
   /* the monster attacks on its own clock: faster weapons get more swings in between */
@@ -966,7 +980,7 @@ function kill(m) {
     DQ.act.id = next.id; S().act.id = next.id; f.id = next.id; f.hp = next.hp; if (DQ.act.track) f.tracking = DQ.trackRounds(); else DQ.act.restNext = DQ.fightRest(next);
     if (!DQ.sim.on) { DQ.log(`You encounter ${/^[AEIOU]/.test(next.name) ? 'an' : 'a'} ${next.name.toLowerCase()}.`); DQ.emit('encounter', next); }
   } else { f.hp = m.hp; if (DQ.act) DQ.act.restNext = DQ.fightRest(m); }
-  f.round = 0;
+  f.round = 0; f.burn = null; /* a lingering spell stays with the creature it was cast on */
   f.heroXp = 0; // Keep the companion cadence across consecutive encounters.
 }
 
@@ -986,7 +1000,7 @@ function complete() {
   else gatherDone(a.kind, D.NODE[a.kind + ':' + a.id]);
   if (DQ.depthCycle) DQ.depthCycle(a, a.count - beforeCount);
   if (a.kind === 'recipe' && a.count > beforeCount) DQ.walkDone(a.id);
-  if (brew && a.count > beforeCount) for (const [id,before] of batch) DQ.recordBrew?.(id,DQ.have(id)-before,brewerLevel,brew.lvl);
+  if (brew && a.count > beforeCount) for (const [id,before] of batch) DQ.recordBrew?.(id,DQ.have(id)-before,brewerLevel,DQ.recipeLvl(brew));
   DQ.companionActivity?.(a, a.count - beforeCount);
   if (a.count > beforeCount && DQ.mastTick) DQ.mastTick(a);
   DQ.checkActionUnlocks?.();

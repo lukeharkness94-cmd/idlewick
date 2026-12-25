@@ -122,9 +122,10 @@ const fs=require('node:fs');
    /* Night study: research progresses 10% faster through the live research tick */
    const T=D.TECHS.find(t=>!t.repeatable&&t.tier===1),run=pet=>{window.__setup('willowbrook',['rune_sword'],pet);S.research.active=[{id:T.id,left:T.mins*60000}];S.research.done={};for(let i=0;i<60;i++)DQ.advanceWorld(1000);return T.mins*60000-S.research.active[0].left;};
    const n0=run(null),n1=run('quill');
-   return {g0,g1,d0,d1,d2,r0,r1,n0,n1};});
+   return {g0,g1,gx:crop.secs*1000*DQ.speedMult('farming'),d0,d1,d2,r0,r1,n0,n1};});
   assert.ok(Math.abs(rates.n1/rates.n0-1.1)<.01,`Night study: research 10% faster (${rates.n0} → ${rates.n1})`);
-  assert.ok(Math.abs(rates.g1/rates.g0-.9)<.02,'Early riser: crops ripen 10% sooner');
+  /* of the crop's own time, on top of whatever Farming gives: as a share of an already shorter wait it reads as 12% (25 Dec 2026, once Farming's small perks grew evenly and the share passed the old check's margin) */
+  assert.ok(Math.abs((rates.g0-rates.g1)/rates.gx-.1)<.005,'Early riser: crops ripen 10% sooner '+JSON.stringify(rates));
   assert.ok(rates.d1<rates.d0&&rates.d2>rates.d1,'Tailwind: first ten actions faster, then normal');
   assert.equal(rates.r1,rates.r0+1,"Will-o'-wisp: one stage early");
 

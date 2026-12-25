@@ -21,8 +21,6 @@ const oldKill=DQ.recordKill;
 DQ.recordKill=(m,drops)=>{const first=!(S().beast.kills[m.id]||0);oldKill(m,drops);if(first&&DQ.skillUnlocked('exploration'))DQ.addXp('exploration',Math.max(5,m.cl*2));};
 const oldTravel=DQ.travel;
 DQ.travel=id=>{const first=!(S().towns[id]?.visited);const out=oldTravel(id);if(first&&S().town===id&&DQ.skillUnlocked('exploration'))DQ.addXp('exploration',30);return out;};
-const oldBrew=DQ.brew;
-DQ.brew=id=>{if(!DQ.skillUnlocked('herbalism'))return DQ.toast(`Herbalism is locked. ${DQ.unlockHow('herbalism')}.`,true);const ok=oldBrew(id);if(ok){S().stats.brew++;DQ.addXp('herbalism',12);DQ.emit('lvl');}return ok;};
 
 const enc=st=>st.replace(/:/g,'|'),dec=st=>st.replace(/\|/g,':');
 UI.B.unlockcount=(e,sk,stat)=>{const r=DQ.actionProgress(sk).find(r=>r.stat===dec(stat));if(r)UI.set(e,r.kind==='level'?`${r.have}/${r.need}`:`${r.have}/${r.need}`);};
@@ -60,7 +58,7 @@ DQ.tips.rail=sk=>{const s=D.SK[sk];if(!s)return '';const lock=!DQ.skillUnlocked(
   return head+`<div class="tt-xp"><span class="bar"><i style="width:${DQ.pctNext(sk).toFixed(1)}%;background:${s.col}"></i></span><small>${L>=99?'Maximum level':`${fmt(need)} XP to level ${L+1}`}</small></div>${nx?`<div class="tt-k">At level ${nx.lvl}</div><ul class="tt-list">${String(nx.what).split(/, (?![^()]*\))/).slice(0,4).map(n=>/\(.+\)$/.test(n)&&!/^Technique:/.test(n)?`<li><span class="tt-pic">${ico('star')}</span><span class="tt-l">${esc(n)}</span></li>`:`<li><span class="tt-pic blackout">${nextArt(sk,n)}</span><span class="tt-l">???</span></li>`).join('')}</ul>`:''}`;};
 UI.unlocksAheadPanel=()=>{const statSkill={harvest:'farming',craft:'crafting',smith:'smithing',cook:'cooking',mine:'mining'},blocked=x=>{const [k,a]=x.stat.split(':'),need=k==='skill'?a:statSkill[k]||(k==='own'||k==='use'?(Object.values(D.RECIPES).find(r=>r.out[a])||{}).skill:null);return need&&!DQ.skillUnlocked(need)&&x.have<x.need?2:0;},near=sk=>-DQ.actionProgress(sk.id).reduce((a,x)=>a+(1-Math.min(1,x.have/x.need))*(x.kind==='level'?1.5:1)+blocked(x),0),all=D.SKILLS.filter(s=>s.actionReq&&!DQ.skillUnlocked(s.id)).sort((a,b)=>near(b)-near(a)),locked=UI.view==='overview'?all.slice(0,2):all,more=all.length-locked.length;if(!locked.length&&UI.closeToPanel)return UI.closeToPanel();return `<section class="panel unlock-roadmap"><div class="phead"><div><span class="k">Progression</span><h2>${locked.length?'Unlocks ahead':'Action skills discovered'}</h2></div><button class="btn sm" data-do="go" data-a="skillsummary">All skills</button></div>${locked.length?`<p class="hint">${more?`Your two nearest. ${more} more in All skills.`:'Complete their requirements in any order.'}</p><div class="unlock-grid">${locked.map(sk=>`<article style="--c:${sk.col}"><div class="unlock-title">${ico('lock')}<span><b>${esc(sk.name)}</b><small>${esc(sk.blurb)}</small></span></div>${reqHtml(sk)}</article>`).join('')}</div>`:'<p>Every action-earned skill is unlocked. Their next levels remain visible in the Skills menu.</p>'}</section>`;};
 /* once every skill is open, Home shows what is nearest: the next level that opens something, and the field guide entries nearly earned */
-UI.closeToPanel=()=>{const KS={fish:'fishing',wood:'woodcutting',mine:'mining',thieve:'thieving',crop:'farming',animal:'farming',brew:'herbalism',sail:'sailing',train:'beastmastery'},emb=sk=>{const x=D.SKILLS.find(s=>s.id===sk);return x?DQ.artImage('skill',x.id,32,'skill-emblem',x.name):ico('book');};
+UI.closeToPanel=()=>{const KS={fish:'fishing',wood:'woodcutting',mine:'mining',thieve:'thieving',crop:'farming',animal:'farming',sail:'sailing',train:'beastmastery'},emb=sk=>{const x=D.SKILLS.find(s=>s.id===sk);return x?DQ.artImage('skill',x.id,32,'skill-emblem',x.name):ico('book');};
  const lv=D.SKILLS.filter(sk=>DQ.skillUnlocked(sk.id)&&UI.nextUnlock).map(sk=>{const nx=UI.nextUnlock(sk.id);if(!nx)return null;const L=DQ.lvl(sk.id),a=D.XPF[L]||0,b=D.XPF[nx.lvl]||0,xp=S().xp[sk.id]||0;return{sk,nx,pct:b>a?Math.round((xp-a)/(b-a)*100):0};}).filter(Boolean).sort((a,b)=>b.pct-a.pct||a.nx.lvl-b.nx.lvl).slice(0,3);
  const ms=Object.keys(S().mast||{}).map(k=>{const i=k.indexOf(':'),kind=k.slice(0,i),id=k.slice(i+1);if(kind==='fight'||kind==='alch')return null;const m=DQ.mastInfo(kind,id);if(!m.next)return null;const sk=kind==='recipe'?(D.RECIPES&&D.RECIPES[id]||{}).skill:DQ.KIND_EXT?.[kind]?.skillFor?.(id)||KS[kind];return{kind,id,m,sk,name:DQ.mastName(kind,id)||id};}).filter(Boolean).sort((a,b)=>b.m.pct-a.m.pct).slice(0,3);
  if(!lv.length&&!ms.length)return '';
@@ -122,17 +120,4 @@ UI.V.enchanting=()=>{const names=UI.statNames||{},plan=DQ.enchantPlan(),best=pla
  return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-enchant">${nav}${detail}${cards}</div><section data-reference="true" class="panel reference-panel" id="enchanting-progress"><h3>Skill progress</h3>${hero('enchanting')}</section>`;};
 Object.assign(UI.DO,{enchantitem:a=>{UI.tab.enchantItem=a;UI.tab.enchantChoice=null;DQ.sfx&&DQ.sfx('tab');UI.render(false);},enchantpick:a=>{UI.tab.enchantChoice=a;DQ.sfx&&DQ.sfx('tab');UI.render(false);}});
 Object.assign(UI.DO,{enchant:id=>{if(DQ.enchant(id))UI.render(false);}});
-const brewery=UI.V.brewery;
-/* Herbalism: a short path to the first useful potion, shown until Potion of Might is brewable */
-const herbGoals=()=>{const done=id=>DQ.techDone&&DQ.techDone(id),R=D.POTION_RECIPES.find(r=>r.id==='potion_heal'),M=D.POTION_RECIPES.find(r=>r.id==='potion_might');
- if(done('warbrew'))return '';
- const mats=r=>UI.needTiles(Object.assign({},r.in,{coins:r.coins}));
- const step=(on,doneNow,title,body,btn)=>`<li class="${doneNow?'done':on?'now':''}"><b>${doneNow?'✓ ':''}${title}</b><small>${body}</small>${on&&!doneNow&&btn?btn:''}</li>`;
- const r1=done('herbalism'),scholar=DQ.skillUnlocked('research');
- return `<section class="panel herb-goals"><div class="phead"><h2>First goals</h2></div><ol class="herb-path">
-  ${step(true,r1,'Research Herbalism',scholar?'In Scholarship: 900 coins and 10 onions.':`Learn Scholarship first: ${DQ.unlockHow('research')}.`,scholar?'<button class="btn sm" data-do="go" data-a="research">Open Scholarship</button>':'')}
-  ${step(r1,DQ.have('potion_heal')>0,'Brew a Healing draught',`Heals 40%. You drink it once a fight, when your food’s gone and your health is low. <span class="rws">${mats(R)}</span>`)}
-  ${step(r1,false,'Next: War Brewing, then the Potion of Might','+15% damage for 20 min. For a boss you keep losing to. Scholarship, Tier I: 6,000 coins and 10 iron bars.')}
- </ol></section>`;};
-UI.V.brewery=()=>DQ.skillUnlocked('herbalism')?`${hero('herbalism')}${herbGoals()}${brewery()}`:UI.lockedPage('herbalism');
 })();

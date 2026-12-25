@@ -183,7 +183,7 @@ DQ.NOTE_TIERS = [
   T_(BIG, /^(lvlsys|sysopen):/, 'Something new'),
   /* toast: everyday news */
   T_(TOAST, /^(lvl:|adv$|perk:|mastery$|creature:)/),
-  T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$|warrant:|orders:)/),
+  T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$|warrant:|orders:|made:)/),
   /* a stopped task says why on the Now card, with a restart (owner, 19 Dec 2026, polish sweep); the bell keeps it */
   T_(LOG, /^stopped$/),
   T_(TOAST, /^(mini:|death$|qskip$|unpaid$|firstarmour$|overflow$)/),
@@ -192,7 +192,7 @@ DQ.NOTE_TIERS = [
   T_(TOAST, /^(world:|depthevent$)/),
   /* log: the bell keeps them */
   T_(LOG, /^lvlq:/),
-  T_(LOG, /^(parcel:|worldaway:|worker-done:|w:|furn:|museum$|rumour:|restock$|lure:|read:|dpbait:|dpline:|herd$|offline$|qnext$|taskdone$|chest$|drop:|rare:)/),
+  T_(LOG, /^(parcel:|worldaway:|worker-done:|w:|furn:|museum$|rumour:|restock$|lure:|read:|dpbait:|dpline:|herd$|flaskout:|offline$|qnext$|taskdone$|chest$|drop:|rare:)/),
 ];
 const NOTE_KIND = { level: TOAST, adv: TOAST, perk: TOAST, quest: TOAST, boss: TOAST, death: TOAST, warn: TOAST, ach: TOAST, folk: TOAST, discovery: TOAST, event: TOAST, unlock: TOAST, loot: LOG, info: LOG };
 /* a level that opens a skill's own Stage 2 system is that system's big moment (one treatment, not a level note too) */

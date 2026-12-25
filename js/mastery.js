@@ -24,13 +24,13 @@ const SPEED_WORD = { crop: 'faster growth', animal: 'faster produce', sail: 'fas
 const key = (kind, id) => kind + ':' + id;
 DQ.mastCount = (kind, id) => ((S().mast || {})[key(kind, id)]) || 0;
 DQ.mastStars = (kind, id) => { const n = DQ.mastCount(kind, id); let s = 0; while (s < STEPS.length && n >= STEPS[s]) s++; return s; };
-DQ.mastSpeed = (kind, id) => kind === 'fight' || kind === 'brew' ? 0 : .02 * DQ.mastStars(kind, id);
-DQ.mastExtra = (kind, id) => { if (kind === 'brew') return .02 * DQ.mastStars(kind, id); if (!YIELD_KINDS.includes(kind)) return 0; const s = DQ.mastStars(kind, id); return s >= 5 ? .1 : s >= 3 ? .05 : 0; };
+DQ.mastSpeed = (kind, id) => kind === 'fight' ? 0 : .02 * DQ.mastStars(kind, id);
+DQ.mastExtra = (kind, id) => { if (!YIELD_KINDS.includes(kind)) return 0; const s = DQ.mastStars(kind, id); return s >= 5 ? .1 : s >= 3 ? .05 : 0; };
 DQ.mastInfo = (kind, id) => { const n = DQ.mastCount(kind, id), stars = DQ.mastStars(kind, id), next = STEPS[stars] || null, prev = stars ? STEPS[stars - 1] : 0;
-  return { n, stars, next, pct: next ? Math.round((n - prev) / (next - prev) * 100) : 100, speed: Math.round(DQ.mastSpeed(kind, id) * 100), extra: Math.round(DQ.mastExtra(kind, id) * 100), yields: YIELD_KINDS.includes(kind) || kind === 'brew' }; };
+  return { n, stars, next, pct: next ? Math.round((n - prev) / (next - prev) * 100) : 100, speed: Math.round(DQ.mastSpeed(kind, id) * 100), extra: Math.round(DQ.mastExtra(kind, id) * 100), yields: YIELD_KINDS.includes(kind) }; };
 DQ.mastPerk = (kind, star) => star === 3 && YIELD_KINDS.includes(kind) ? '2% faster and a 5% chance of an extra one' : star === 5 && YIELD_KINDS.includes(kind) ? '2% faster and a 10% chance of an extra one' : '2% faster';
 DQ.mastTotal = () => Object.keys(S().mast || {}).reduce((t, k) => { const i = k.indexOf(':'); return t + DQ.mastStars(k.slice(0, i), k.slice(i + 1)); }, 0);
-DQ.mastName = (kind, id) => kind === 'crop' ? (D.CROP[id] || {}).name : kind === 'animal' ? (D.ANIMAL[id] || {}).name : kind === 'brew' ? (D.ITEMS[id] || {}).name : (DQ.actLabel ? DQ.actLabel({ kind, id }) : id);
+DQ.mastName = (kind, id) => kind === 'crop' ? (D.CROP[id] || {}).name : kind === 'animal' ? (D.ANIMAL[id] || {}).name : (DQ.actLabel ? DQ.actLabel({ kind, id }) : id);
 DQ.mastTick = (a, n = 1) => {
   if (!a || a.kind === 'fight' || a.kind === 'alch') return;
   const M = S().mast = S().mast || {}, k = key(a.kind, a.id), before = DQ.mastStars(a.kind, a.id);
@@ -56,13 +56,13 @@ DQ.mastTick = (a, n = 1) => {
    progress to the next field-guide entry. The selected task also shows five pips. Details live in the tooltip and on
    the field guide page. DQ.studyBar is shared with creatures (js/where.js). */
 DQ.ENTRY_NAMES = ['Notes', 'Quicker hands', 'Keen eye', 'Second nature', 'Mastered'];
-DQ.entryPerk = (kind, star) => { if (kind === 'brew') return `${star * 2}% chance of a double`; const y = YIELD_KINDS.includes(kind), w = SPEED_WORD[kind] || 'faster'; return `${star === 1 ? 'Shows its uses, ' : ''}${star * 2}% ${w}${y && star >= 5 ? ', 10% chance of a double' : y && star >= 3 ? ', 5% chance of a double' : ''}`; };
+DQ.entryPerk = (kind, star) => { const y = YIELD_KINDS.includes(kind), w = SPEED_WORD[kind] || 'faster'; return `${star === 1 ? 'Shows its uses, ' : ''}${star * 2}% ${w}${y && star >= 5 ? ', 10% chance of a double' : y && star >= 3 ? ', 5% chance of a double' : ''}`; };
 DQ.studyBar = (pct, full, tip) => `<i class="study-bar ${full ? 'full' : pct >= 90 ? 'near' : ''}" style="--p:${Math.max(0, Math.min(100, Math.round(pct)))}%" ${tip ? `data-tip="text:${DQ.esc(tip)}"` : ''} aria-hidden="true"></i>`;
 /* the verb for "N more": Catch 54 more, Mine 12 more, Cook 30 more (owner, 22 Nov) */
 const RECIPE_VERB = { cooking: 'Cook', smithing: 'Smith', crafting: 'Craft', herbalism: 'Brew', enchanting: 'Enchant', carpentry: 'Build', magic: 'Make', farming: 'Make', exploration: 'Go on' };
 DQ.mastVerb = (kind, id) => { if (kind === 'recipe') { const r = D.RECIPES[id]; if (r && /^smelt_/.test(r.id)) return 'Smelt'; return (r && RECIPE_VERB[r.skill]) || 'Make'; }
   if (kind === 'thieve' && D.THIEF_JOB) { const n = D.NODE['thieve:' + id]; return (D.THIEF_JOB[(n && n.job) || 'pick'] || D.THIEF_JOB.pick).verb; }
-  return ({ fish: 'Catch', wood: 'Chop', mine: 'Mine', thieve: 'Pick', crop: 'Harvest', animal: 'Collect', brew: 'Brew', sail: 'Sail', train: 'Set traps', fight: 'Defeat', drill: 'Practise' })[kind] || 'Do'; };
+  return ({ fish: 'Catch', wood: 'Chop', mine: 'Mine', thieve: 'Pick', crop: 'Harvest', animal: 'Collect', sail: 'Sail', train: 'Set traps', fight: 'Defeat', drill: 'Practise' })[kind] || 'Do'; };
 /* the line under an action button keeps one line (text fit, 29 Nov 2026): the first entry's "Shows its uses" is left to the
    tooltip (DQ.mastTip, full) */
 DQ.mastNext = (kind, id, full) => { const m = DQ.mastInfo(kind, id), discovery = DQ.studyDiscovery?.(kind, id), v = DQ.mastVerb(kind, id);

@@ -1085,7 +1085,8 @@ test('field-guide entries: counts fill them, each makes that one task faster, an
   assert.equal(q.mastStars('fish','shrimp'),0);const d0=q.durFor('fish','shrimp');
   S.mast={'fish:shrimp':25};assert.equal(q.mastStars('fish','shrimp'),1);assert.ok(q.durFor('fish','shrimp')<d0,'one entry: faster');
   S.mast['fish:shrimp']=1500;assert.equal(q.mastStars('fish','shrimp'),5);assert.equal(q.mastExtra('fish','shrimp'),.1);assert.ok(Math.abs(q.durFor('fish','shrimp')/d0-.9)<.02,'five entries: 10% faster');
-  assert.equal(q.mastSpeed('brew','potion_might'),0,'potions have no timer');S.mast['brew:potion_might']=100;assert.equal(q.mastExtra('brew','potion_might'),.04);
+  /* potions are recipes on the bench since 25 Dec 2026: an older save's batches carry over to the recipe's entry */
+  S.mast['brew:potion_might']=100;q.S=q.validateSave(JSON.parse(JSON.stringify(S)));assert.equal(q.S.mast['brew:potion_might'],undefined);assert.equal(q.mastStars('recipe','brew_potion_might'),2);q.S=S;delete S.mast['brew:potion_might'];
   /* doing the task counts it; a fight does not */
   S.mast={};assert.ok(q.startAct('fish','shrimp',{quiet:true}));q.simulate(5*60000);q.stopAct(true);assert.ok(S.mast['fish:shrimp']>10,'catches are counted');
   assert.equal(Object.keys(S.mast).some(k=>k.startsWith('fight:')),false);

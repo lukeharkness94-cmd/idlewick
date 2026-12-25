@@ -49,7 +49,7 @@ const nodeFor = id => { let best = null;
   for (const kind of GATHER) for (const n of D.NODES[kind] || []) { if (n.item !== id || !Q.skillUnlocked(n.skill) || Q.lvl(n.skill) < n.lvl || !Q.nodeHere(n)) continue;
     const ms = Q.durFor(kind, n.id); if (!best || ms < best.ms) best = { kind, id: n.id, ms }; }
   return best; };
-const canWork = r => !r.once && Q.skillUnlocked(r.skill) && Q.lvl(r.skill) >= r.lvl && !Q.recipeGate?.(r) && (!Q.recipeUsable || Q.recipeUsable(r)) && !Q.recipeDiscovery(r);
+const canWork = r => !r.once && Q.skillUnlocked(r.skill) && Q.lvl(r.skill) >= Q.recipeLvl(r) && !Q.recipeGate?.(r) && (!Q.recipeUsable || Q.recipeUsable(r)) && !Q.recipeDiscovery(r);
 const recipesFor = id => Object.values(D.RECIPES).filter(r => r.out[id] && !r.treatise && Object.keys(r.in).every(plain) && canWork(r));
 const spare = (id, ctx) => Math.max(0, Q.have(id) - (ctx.used[id] || 0));
 const copy = c => ({ left: c.left, ms: c.ms, used: { ...c.used } });
@@ -77,7 +77,7 @@ const lures = id => { const sel = (S().hunt?.lureSel || {})[id]; if (sel && D.IT
   const fav = Q.huntFavourite?.(id), all = Object.keys(D.HUNT_LURE || {}); return fav ? [fav, ...all.filter(l => l !== fav)] : all; };
 const NEEDS = {
   recipe: t => { const r = D.RECIPES[t.id], left = t.limit ? t.limit - (t.count || 0) : Infinity; return r && !r.once && canWork(r) ? [each(Q.recipeIn(r), Math.max(1, Math.min(left, batch('recipe', r.id))))] : null; },
-  alch: t => { const a = Q.alchSpell?.(), n = Q.have(t.id); return a && n > 0 ? [each({ rune: a.runes }, Math.min(n, batch('alch', t.id)))] : null; },
+  alch: t => { const a = Q.alchSpell?.(), n = Math.floor(Q.have(t.id) / Q.alchNeed(t.id)); return a && n > 0 ? [each({ rune: a.runes }, Math.min(n, batch('alch', t.id)))] : null; },
   hunt: t => lures(t.id).map(l => each({ [l]: 1 }, batch('hunt', t.id))),
   capture: t => { const K = Q.captureKit?.(t.id), n = K && batch('capture', t.id); return K ? [{ most: n, of: k => ({ [K.tool]: 1, [K.bait]: k }) }] : null; },
   thieve: t => { const n = D.NODE['thieve:' + t.id]; return n && n.kit && !Q.thiefWay?.('heist')?.crew ? [each(n.kit, 6)] : null; }
@@ -130,7 +130,7 @@ Q.supplyOut = (a, alts) => { if (!a || a !== Q.act || Q.forecasting) return '';
 /* a queued task that only lacks what it uses. The player set it up to run by itself, so it may buy at once; it goes
    out for the rest only when nobody is there. */
 const onlyShort = t => { if (t.kind === 'recipe') { const r = D.RECIPES[t.id]; return !!r && canWork(r) && !Q.canMake(r); }
-  if (t.kind === 'alch') { const a = Q.alchSpell?.(); return !!a && Q.have(t.id) > 0 && Q.have('rune') < a.runes; }
+  if (t.kind === 'alch') { const a = Q.alchSpell?.(); return !!a && Q.have(t.id) >= Q.alchNeed(t.id) && Q.have('rune') < a.runes; }
   const why = Q.KIND_EXT[t.kind]?.check?.(t.id); if (!why) return false;
   return t.kind === 'hunt' ? why === Q.huntKitNeed(t.id) : t.kind === 'capture' ? why === Q.captureNeed(t.id) && !/Beastmastery/.test(why) : false; };
 Q.supplyStart = t => { if (!allowed() || !NEEDS[t.kind] || !onlyShort(t)) return false; const alts = NEEDS[t.kind](t); if (!alts || !alts.length || buyFor(alts) || !away()) return false;

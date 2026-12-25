@@ -20,8 +20,8 @@ DQ.sourceOf = id => {
   const animal = (D.ANIMALS || []).find(a => a.prod === id); if (animal) return { kind: 'animal', page: 'farming', skill: 'farming', lvl:animal.lvl, name: animal.name };
   const recipes = Object.values(D.RECIPES || {}).filter(r => r.out && r.out[id] && !r.treatise /* a treatise's recipe turns one thing into another both ways (js/treatises.js), so it is never where a thing comes from */ && (!r.secret || DQ.recipeUsable?.(r))).sort((a,b)=>a.lvl-b.lvl);
   const recipe=recipes.find(r=>Object.keys(r.out)[0]===id);
-  const recipeSource=r=>({kind:'recipe',id:r.id,page:D.SK[r.skill].page,skill:r.skill,lvl:r.lvl,town:r.town,name:r.name});
-  const readyRecipe=recipes.find(r=>Object.keys(r.out)[0]===id&&DQ.skillUnlocked(r.skill)&&DQ.lvl(r.skill)>=r.lvl&&!(DQ.recipeGate?.(r))&&!DQ.recipeDiscovery?.(r));
+  const recipeSource=r=>({kind:'recipe',id:r.id,page:D.SK[r.skill].page,skill:r.skill,lvl:DQ.recipeLvl(r),town:r.town,name:r.name});
+  const readyRecipe=recipes.find(r=>Object.keys(r.out)[0]===id&&DQ.skillUnlocked(r.skill)&&DQ.lvl(r.skill)>=DQ.recipeLvl(r)&&!(DQ.recipeGate?.(r))&&!DQ.recipeDiscovery?.(r));
   if(readyRecipe)return recipeSource(readyRecipe);
   const shops = Object.entries(D.SHOPS || {}).filter(([,list])=>list.includes(id)).map(([town])=>town);
   const shop=shops.find(t=>t===S().town)||shops.find(t=>DQ.townUnlocked(t));
@@ -46,7 +46,7 @@ DQ.sourceOf = id => {
   if(shops.length)return {kind:'shop',page:'shop',town:shops[0],name:'Shop'};
   if(monsters.length)return DQ.isAnimal?.(monsters[0].id) ? hunt(monsters[0]) : fight(monsters[0]);
   // Incidental outputs must not outrank a direct source or send a survey's feather requirement back to itself.
-  const secondary=recipes.find(r=>DQ.skillUnlocked(r.skill)&&DQ.lvl(r.skill)>=r.lvl&&!DQ.recipeGate?.(r)&&!DQ.recipeDiscovery?.(r));
+  const secondary=recipes.find(r=>DQ.skillUnlocked(r.skill)&&DQ.lvl(r.skill)>=DQ.recipeLvl(r)&&!DQ.recipeGate?.(r)&&!DQ.recipeDiscovery?.(r));
   if(secondary)return recipeSource(secondary);
   return DQ.depthByproductSource?.(id) || null;
 };
@@ -177,7 +177,7 @@ DQ.sourcesOf = id => {
   }
   for (const r of Object.values(D.RECIPES).filter(r => r.out && r.out[id]).sort((a, b) => a.lvl - b.lvl).slice(0, 2)) {
     const ing = Object.entries(r.in).map(([k, n]) => `${DQ.fmt(Math.min(DQ.have(k), n))}/${n} ${D.ITEMS[k] ? D.ITEMS[k].name.toLowerCase() : k}`).join(', ');
-    out.push({ pic: DQ.artImage('skill', r.skill, 32, '', ''), text: `Make: ${D.SK[r.skill].name} ${r.lvl}${!DQ.skillUnlocked(r.skill) ? ' (not learned yet)' : DQ.lvl(r.skill) < r.lvl ? ` (you are ${DQ.lvl(r.skill)})` : ''}`, note: ing, ok: DQ.skillUnlocked(r.skill) && DQ.lvl(r.skill) >= r.lvl && DQ.canMake && DQ.canMake(r) });
+    out.push({ pic: DQ.artImage('skill', r.skill, 32, '', ''), text: `Make: ${D.SK[r.skill].name} ${r.lvl}${!DQ.skillUnlocked(r.skill) ? ' (not learned yet)' : DQ.lvl(r.skill) < DQ.recipeLvl(r) ? ` (you are ${DQ.lvl(r.skill)})` : ''}`, note: ing, ok: DQ.skillUnlocked(r.skill) && DQ.lvl(r.skill) >= DQ.recipeLvl(r) && DQ.canMake && DQ.canMake(r) });
   }
   const shops = Object.entries(D.SHOPS || {}).filter(([t, l]) => l.includes(id) && DQ.townUnlocked(t)).map(([t]) => D.TOWN[t].name);
   if (shops.length) out.push({ pic: DQ.ico('shop'), text: 'Buy in the shop', note: `${shops.slice(0, 3).join(', ')}${shops.length > 3 ? '…' : ''}`, ok: shops.includes(D.TOWN[S().town].name) });

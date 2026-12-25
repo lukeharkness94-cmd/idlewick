@@ -239,17 +239,26 @@ D.DEPTH = {
     st(10, 'Herb seasoning', 'signature', 'Herbs: the food heals a little more, but takes longer to cook.', { id: 'seasoning', line: 'herbs for more healing with slower cooking' }),
     st(30, 'Slow simmer', 'method', 'Slow simmer: perfect plates twice as often, but 10% less XP. And travel meals for a fight or the road.', 'simmer', SYS('travel_meals', 'meals for fighting or the trail')),
     st(40, 'Preserves', 'method', 'Preserving batch: 10% more food, but 10% less XP.', 'preserve'),
+    st(60, 'A pie for the window', 'more', 'Chef Piers wants a pie for his window in Saltmere, in the shape of something. You pick the shape and keep the recipe.', { line: 'you can bake a pie for a window in Saltmere' }),
     st(70, 'Big orders', 'commission', 'Some of the notes that ask for dishes now ask for three times as many, and pay for it.'),
+    st(75, 'A midwinter cake', 'more', 'Dagna wants a cake for midwinter in Cold Edge. You pick the shape and keep the recipe.', { line: 'you can bake a midwinter cake for Cold Edge' }),
+    st(90, 'The long table', 'more', 'Hester wants something for the long table at the Hollow Crown. You pick what it is and keep the recipe.', { line: 'you can cook for the long table at the Hollow Crown' }),
     st(90, 'Letter recipes', 'legend', `Slow simmering a dish in its own weather or hour ${LEGEND_SURE}`)],
   smithing: [
     st(20, 'Tempering', 'method', 'Careful temper: flawless pieces twice as often, but 10% less XP.', 'temper'),
     st(40, 'Batch work', 'method', 'Batch work: 10% more pieces, but 10% less XP. From level 41, three steel bars in one heat.', 'batch', SYS('shared_heat', 'shared-heat steel opens at 41')),
+    st(60, 'Two empty hooks', 'more', 'Quartermaster Bax has two hooks on Smeltham’s wall and nothing to hang on them. You pick what goes up, and keep one.', { line: 'you can make something to hang on Smeltham’s wall' }),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for metalwork now ask for three times as much, and pay for it.'),
+    st(75, 'A weathervane', 'more', 'Elder Peg wants a weathervane for the church in Withy Green. You pick what’s on it, and keep one.', { line: 'you can make a weathervane for the church in Withy Green' }),
+    st(90, 'A crown', 'more', 'The Last Herald wants a crown to stand in front of the castle. You pick the sort, and keep one.', { line: 'you can make a crown for the Hollow Crown' }),
     st(90, 'A legendary piece', 'legend', `Careful tempering at a piece’s own hour ${LEGEND_SURE}`)],
   crafting: [
     st(10, 'Careful stitching', 'method', 'Careful stitching: flawless pieces twice as often, but 10% less XP.', 'careful'),
     st(30, 'Quick work', 'method', 'Quick work: 10% more pieces, but 10% less XP. And jewellery sets: a ring and amulet of one gem give a bonus.', 'quick', SYS('jewellery_sets', 'match a ring and amulet')),
+    st(60, 'A hat for the scarecrow', 'more', 'Mossbarrow’s scarecrow has nothing on his head. You pick the hat, and make one for yourself.', { line: 'you can make a hat for the scarecrow in Mossbarrow' }),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for things you craft now ask for three times as many, and pay for it.'),
+    st(75, 'A coat for the figurehead', 'more', 'The carved lady by Mucklefen’s ferry has no coat. You pick one, and make a second for yourself.', { line: 'you can make a coat for the figurehead in Mucklefen' }),
+    st(90, 'A cloak for the stone monk', 'more', 'He has stood at the top of the steps in Highstairs since he was carved. You pick the cloak, and make a second for yourself.', { line: 'you can make a cloak for the stone monk in Highstairs' }),
     st(90, 'Relic restoring', 'legend', `Careful stitching in a piece’s own weather or hour ${LEGEND_SURE}`)],
   carpentry: [
     st(10, 'Seasoned wood', 'method', 'Seasoned wood: flawless jobs twice as often, but 10% less XP.', 'seasoned'),
@@ -261,8 +270,10 @@ D.DEPTH = {
   herbalism: [
     st(10, 'Cold steep', 'method', 'Cold steep: perfect brews twice as often, but 10% less XP.', 'cold'),
     st(30, 'Goodtrail', 'signature', 'One brew for safer traps and better training.', { id: 'dual_decoction', line: 'one brew for traps and training' }),
+    st(45, 'Your flask', 'signature', 'A leather flask with two necks. Put a brew in each and you sip them while you work.', { id: 'flask', line: 'you have a flask to sip two brews from while you work' }),
     st(50, 'Distilling', 'method', 'Distilling: 10% more brews, but 10% less XP.', 'distil'),
     st(60, 'Big orders', 'commission', 'Some of the notes that ask for brews now ask for three times as many, and pay for it.'),
+    st(75, 'A third neck', 'more', 'Your flask takes three brews at once.', { line: 'your flask takes three brews' }),
     st(90, 'Panacea', 'legend', `Cold steeping a blend in its own weather or hour ${LEGEND_SURE}`)],
   enchanting: [
     st(20, 'Slow inking', 'method', 'Slow inking: flawless workings twice as often, but 10% less XP.', 'slow_ink'),
@@ -327,10 +338,15 @@ D.DEPTH = {
   magic: [
     st(10, 'Quartz runes', 'have', 'Oak staves and the quartz rune batch.', { unl: 'Quartz rune batch' }),
     st(30, 'Maple staves', 'have', 'Maple staves and mystic robes.', { unl: 'Equip: Maple staff' }),
+    st(30, 'Heavy casting', 'more', 'You can save a spell up, so it comes half as often and hits more than twice as hard.', { line: 'you can save a spell up and hit harder with it' }),
     st(40, 'High Alchemy', 'have', 'Better coins from Alchemy.', { unl: 'High Alchemy' }),
+    st(50, 'Lingering casting', 'more', 'A spell can land every time and do its damage over three blows.', { line: 'you can make a spell that never misses and burns on' }),
     st(60, 'Bounties', 'commission', 'A bounty from someone you know: defeat a number of one creature.'),
+    st(60, 'Turn it into the next', 'more', 'Alchemy can turn logs and ore into the next kind up, for as much as they were worth.', { line: 'Alchemy can turn logs and ore into the next kind up' }),
+    st(70, 'Thrifty casting', 'more', 'Every other cast costs you no runes, for a quarter less damage.', { line: 'you can cast every other spell for no runes' }),
     st(70, 'Overcharge', 'have', 'A new ability.', { unl: 'Ability: Overcharge' }),
     st(80, 'Kindled Runes', 'have', 'Technique: +3% spell damage.', { unl: 'Kindled Runes' }),
+    st(85, 'Twin casting', 'more', 'A spell can go as two smaller bolts, the second in another element you know.', { line: 'you can cast two elements at once' }),
     st(90, 'Spell Echo', 'have', 'A new ability.', { unl: 'Ability: Spell Echo' })]
 };
 /* a step that only says "A new ability." says what the ability does, from its own line (writing pass, 13 Dec 2026) */
@@ -357,7 +373,7 @@ DQ.depthMethodWords = (sk, m) => [m.goods ? `${Math.round(m.goods * 100)}% more 
 const unlLine = (sk, s) => { const k = s.kind, C = CFG[sk] || {};
   if (k === 'signature' || k === 'more') return [`${s.name} (${s.arg.line})`];
   if (k === 'method') return [].concat(s.arg).map(id => { const m = (D.DEPTH_METHODS[sk] || []).find(x => x.id === id); return m ? `${m.name} (${DQ.depthMethodWords(sk, m).join(', ')})` : ''; }).filter(Boolean);
-  return [{ commission: C.comm === 'kill' ? `${s.name} (Townsfolk pay you to beat creatures)` : `${s.name} (Some notes on the board ask for three times as much, and pay for it)`, legend: `${s.name} (A legendary find)`, byproduct: `${s.name} (Extra materials from level 50 ${({ woodcutting: 'trees', mining: 'rocks', hunting: 'animals' })[sk] || 'spots'})`,
+  return [{ commission: C.comm === 'kill' ? `${s.name} (Townsfolk pay you to beat creatures)` : `${s.name} (Some notes on the board ask and pay for three times as much)`, legend: `${s.name} (A legendary find)`, byproduct: `${s.name} (Extra materials from level 50 ${({ woodcutting: 'trees', mining: 'rocks', hunting: 'animals' })[sk] || 'spots'})`,
     finds99: `${s.name} (Rare finds twice as often)` }[k]].filter(Boolean); };
 const SYS_NAME = { pots: 'Fish pots', travel_meals: 'Travel meals', shared_heat: 'Shared-heat alloying', jewellery_sets: 'Jewellery sets', shallow_refit: 'Shallow-water refits' };
 // The journal lists even the systems that still need a previous step. Their

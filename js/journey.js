@@ -300,7 +300,7 @@ const workFor = (item, n, gap, depth = 0, why = '') => {
   if (!ok) { /* a recipe that only waits for an ingredient never held yet: that ingredient is the step (copper ore for a bronze bar) */
     if (depth > 2) return null;
     if (src.skill && D.SK[src.skill] && D.SK[src.skill].actionReq && !DQ.skillUnlocked(src.skill)) return learnStep(src.skill, depth);
-    const r = src.kind === 'recipe' && D.RECIPES[src.id]; if (!r || !DQ.skillUnlocked(r.skill) || DQ.lvl(r.skill) < r.lvl || (DQ.recipeGate && DQ.recipeGate(r))) return null;
+    const r = src.kind === 'recipe' && D.RECIPES[src.id]; if (!r || !DQ.skillUnlocked(r.skill) || DQ.lvl(r.skill) < DQ.recipeLvl(r) || (DQ.recipeGate && DQ.recipeGate(r))) return null;
     for (const [k, c] of Object.entries(r.in)) { if (DQ.itemDiscovered(k)) continue; const want = c * Math.ceil(gap / (r.out[item] || 1)), got = DQ.have(k);
       const now = workFor(k, want, want - got, depth + 1, `${fmt(got)} / ${fmt(want)} ${D.ITEMS[k].name.toLowerCase()} for the ${name}.`); if (now) return now; }
     return null; }
