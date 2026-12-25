@@ -12,7 +12,7 @@ const scan = (min) => {
   const z = +DQ.zoom || 1;
   const CTL = 'button, a[href], input, textarea, [role="button"], [role="tab"], [role="option"], [data-do]';
   /* a picture in a scene glows instead of keeping a frame (AGENTS: pixel-scene hotspots) */
-  const SCENE = '.lw-poke, .hearth-spot, .ys-hit, .yard-slip, .site-spot, .site-sign, svg, .map-wrap, .tc-room, .town-scene, .hearth, .cm-stage, .encounter-arena, .tw-folk, [data-noaudit]';
+  const SCENE = '.lw-poke, .hearth-spot, .ys-hit, .yard-slip, .site-spot, .site-sign, .stand-spot, .farm-an, svg, .map-wrap, .tc-room, .town-scene, .hearth, .cm-stage, .encounter-arena, .tw-folk, [data-noaudit]';
   /* joined controls: their segments touch by design and act as one control */
   /* a drawer or pop-up slid over the page is its own layer: what lies under its edge is covered, not crowded */
   const RAIL = 4;

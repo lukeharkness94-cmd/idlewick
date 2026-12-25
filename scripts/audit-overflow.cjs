@@ -38,8 +38,9 @@ const SIZES = (process.env.SIZES || '1920x1080,1440x900').split(',').map(s => s.
           /* a scrolling list between the text and its box is where it lives: text below its fold is not a spill */
           let scrolls = false; for (let a = e.parentElement; a && a !== box; a = a.parentElement) { const c = getComputedStyle(a); if (/(auto|scroll)/.test(c.overflowY + c.overflowX)) { scrolls = true; break; } }
           if (scrolls) continue;
-          /* the Village map's site labels are pills drawn over the scene, wider than their hotspot on purpose */
-          if (box.classList.contains('site-spot')) continue;
+          /* the Village map's site labels and the signs in a skill's own place (js/standing.js) are drawn over the scene, beside
+             or wider than their hotspot on purpose; tests/gathering-places-ui.cjs keeps those signs inside the picture and off each other */
+          if (box.matches('.site-spot, .stand-spot')) continue;
           const r = e.getBoundingClientRect(), bb = box.getBoundingClientRect(), cs = getComputedStyle(box);
           /* range of the text itself (an inline span can be wider than its words) */
           const rg = document.createRange(); rg.selectNodeContents(e); const tr = rg.getBoundingClientRect();

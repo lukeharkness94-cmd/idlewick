@@ -187,7 +187,7 @@ Defence and Health are attributes and have no steps of their own (AGENTS.md, Def
 | 10 | Find each fish’s bait | Skill decision | Every fish likes one bait best. Try them all, and each fish keeps the one you settle on. |
 | 30 | Nets | Shared | 20% more fish, but 10% less XP. |
 | 30 | Set pots for later | Skill decision | Put three pots in the shallows. They fill while you do something else. |
-| 60 | Move a pot to the weed beds | Skill decision | Shellfish live in the weed. A pot there takes longer to fill, and it’s worth more. |
+| 60 | Pot in the weed beds | Skill decision | Shellfish live in the weed. A pot there takes longer to fill, and it’s worth more. |
 | 70 | Big orders | Shared | Some of the notes that ask for fish now ask for three times as many, and pay for it. |
 | 80 | Harpoon | Shared | Rare finds twice as often, but 10% less XP. |
 | 85 | Leave a pot out overnight | Skill decision | Deep water has the big fish in it. A pot takes eight hours to fill. |

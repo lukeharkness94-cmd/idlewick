@@ -3,7 +3,7 @@
    1 each skill's second tab: a lock and a level before it opens; then it opens by a click and back again
    2 the grove, the mine, the pots, the herd, the round and two young: pick the thing, change its plan, and the game has changed;
      the picture says so too
-   3 nothing on the pages is cut off, no sign leaves its picture, nothing scrolls sideways, no page errors
+   3 nothing on the pages is cut off, no sign leaves its picture or covers another, nothing scrolls sideways, no page errors
    4 a hardy cow is the same cow in the yard, in the panel and in the pasture */
 const { chromium } = require('playwright'), assert = require('node:assert/strict'), path = require('path');
 (async () => {
@@ -30,6 +30,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     const fits = async where => { const bad = await p.evaluate(() => { const out = [], v = document.querySelector('#view'), sc = v.querySelector('.stand-scene, .hd-map'), R = sc && sc.getBoundingClientRect();
         if (document.documentElement.scrollWidth > innerWidth + 1) out.push('the page scrolls sideways');
         if (R) for (const s of sc.querySelectorAll('.stand-sign, .hd-town b')) { const r = s.getBoundingClientRect(); if (r.width && (r.left < R.left - 1 || r.right > R.right + 1 || r.top < R.top - 1 || r.bottom > R.bottom + 1)) out.push(`"${s.textContent.trim()}" leaves the picture`); if (s.scrollWidth > s.clientWidth + 1) out.push(`"${s.textContent.trim()}" is cut`); }
+        if (R) { const signs = [...sc.querySelectorAll('.stand-sign, .hd-town b')].map(e => [e.textContent.trim(), e.getBoundingClientRect()]).filter(([, r]) => r.width); signs.forEach(([t, r], i) => { for (const [u, q] of signs.slice(i + 1)) if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1) out.push(`"${t}" covers "${u}"`); }); }
         const side = v.querySelector('.stand-side'); if (side) for (const e of side.querySelectorAll('button, h2, p')) { const r = e.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) out.push(`${e.className || e.tagName} "${e.textContent.trim().slice(0, 30)}" is off the window`); }
         return out; }); assert.deepEqual(bad, [], where); };
 

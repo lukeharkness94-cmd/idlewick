@@ -10,7 +10,7 @@
     fishing: [
       [10,'Find each fish’s bait','Every fish likes one bait best. Try them all, and each fish keeps the one you settle on.'],
       30,[30,'Set pots for later','Put three pots in the shallows. They fill while you do something else.'],
-      [60,'Move a pot to the weed beds','Shellfish live in the weed. A pot there takes longer to fill, and it’s worth more.'],70,80,
+      [60,'Pot in the weed beds','Shellfish live in the weed. A pot there takes longer to fill, and it’s worth more.'],70,80,
       [85,'Leave a pot out overnight','Deep water has the big fish in it. A pot takes eight hours to fill.'],90,99],
     woodcutting: [
       30,[30,'Poles for pots','Four poles and two string make a fish pot at Crafting 30.'],

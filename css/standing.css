@@ -5,8 +5,8 @@
 :root:root #view .stand{display:grid;grid-template-columns:minmax(0,1272px) minmax(0,420px);gap:14px;align-items:start;height:100%;min-height:0}
 :root:root:root:root #view .stand>.panel{margin:0!important;padding:14px 16px 16px!important;max-height:100%;min-width:0}
 :root:root #view .stand-main{display:flex;flex-direction:column;gap:8px}
-:root:root:root:root #view .stand .phead{margin:0!important;padding:0!important;border:0!important}
-:root:root:root:root #view .stand h2{margin:0!important}
+:root:root:root:root #view .stand .phead{margin:0 0 4px!important;padding:0!important;border:0!important}
+:root:root:root:root #view .stand h2{margin:0!important;translate:none!important}
 :root:root #view .stand-line,:root:root #view .stand-say,:root:root #view .stand-left{margin:0;font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-body);color:var(--ink)}
 :root:root #view .stand-left{font-weight:var(--fw-strong)}
 :root:root #view .stand-side{display:flex;flex-direction:column;gap:10px;overflow-y:auto}

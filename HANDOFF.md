@@ -39,6 +39,12 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Known test problems (last seen 25 Dec 2026)
 
+- Tests for programme steps 10a and 10b, 25 Dec (79 files the gathering skills touch, `--jobs 3`; the whole suite waits for the end of
+  step 10): 75 passed first time and four failed for real, all fixed since. The hardy and calm animals were only recoloured, so each is
+  now a breed with its own shape (`hand-art`); the herd's note had no tier (`note-tiers`); `mastery-guilds` counted 36 pot fish where the
+  guild now asks for 150; `farm-crafting-polish` still expected Exploration to be a workbench and had failed since step 7. Layout audits
+  on the six gathering pages at 1920, 1440, 1280 and 1216 wide are clean, except the skill rail's rows, 1px too close to their group
+  headings at 1280 x 800 (older, for step 12).
 - Tests for programme step 9, 25 Dec (the 58 files combat, food, Home and the towers touch, plus `boss-auto`, `--jobs 2` or `3`; the
   whole suite was not asked for): all pass on the branch. `boss-density` quoted the old food advice and was corrected. `bell-raids` is flaky
   under load and passed alone.
