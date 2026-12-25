@@ -20,20 +20,21 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Where the game is (25 Dec 2026)
 
-- `main` is at c1f6c0b (25 Dec, programme step 8). Everything after it is on `claude/confident-darwin-sbnqyu` and
+- `main` is at 86aeacf (25 Dec, programme step 9). Everything after it is on `claude/confident-darwin-sbnqyu` and
   goes to GitHub only when the owner says so.
 - Every system in AGENTS.md §5 is built: 22 skills, eight towns with bosses, restoration and grand openings, quests in
   three tiers, the Notice board (three people's orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
   museum, world events, the ranch, the cottage, the barber, tailor and town houses with upgrades, town improvements, and
   the Steam desktop host (App ID not set; see `desktop/STEAM.md`; launch is shelved).
-- Built so far: programme steps 0 to 9 (docs/programme-2026-12-22.md; step 9 is only on the branch), the clean-up of anything that reads as AI-made
+- Built so far: programme steps 0 to 9, and of step 10 the shared cuts and the gathering batch (docs/programme-2026-12-22.md; step 10 is only on the branch), the clean-up of anything that reads as AI-made
   (writing, names, screens), and every picture in the game redrawn by hand in code (docs/hand-art.md).
 
 ## Open work, in order
 
-1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 9 are built and the layer audit (docs/layer-audit-2026-12-24.md) is
-   approved. Next is 10 (late decisions in every skill, and the cuts), then 11 to 13 in the approved order, one step at a time; each is reported and waits
-   for the owner. The kept methods' new numbers (audit, part 8c) wait for step 10, with the simulation shown first.
+1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 9 are built, and step 10 goes in batches the owner approves one by
+   one: the shared cuts and the gathering batch are built. Next are the making batch (a named piece on show from Cooking, Smithing and
+   Crafting at 60, 75 and 90; spell shapes; blending herbs), training (the full gauntlet, guard stances, Second Wind choices), sailing
+   and beasts, and weapons from six systems to three last. Then the whole suite, and steps 11 to 13 in the approved order.
 2. **Keep the suite green** (see Known test problems).
 
 ## Known test problems (last seen 25 Dec 2026)
@@ -122,6 +123,19 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 25 Dec (programme step 10b: the gathering batch). **Places of your own**: the grove, the mine, the fish pots by water, a round of
+  marks, the herd, one of two young, and a bait for each fish (AGENTS.md section 5 has the rules and the files). They work from the end of
+  `DQ.depthCycle`, each wrapping it, so live play and time away go through the same code; `a.moveTo` in js/engine.js is how a task moves on
+  to its next mark or town without stopping. Gone: the ancient tree and deep shaft chips, the three pot chips, alertness and notoriety; an
+  older save's half-cut tree, dug shafts, set pots and one bait carry over (`Q.saveChecks` in each file). **What the simulation showed**, at
+  shop prices: a grove adds 4 to 14% to an hour's chopping, a mine 3 to 16% to an hour's digging, the round earns 7 to 23% more
+  coins than the best single mark while you're away and about a third more or better while you watch, and following the herd pays 2 to 10%
+  more than the best town's traps left alone, about a third more when steered. XP an hour is unchanged for wood and ore. The herd was agreed
+  for eight towns; it keeps to three because eight paid less than staying put (docs/rules-history.md). **Late processing**: butter, pumpkin mash, moonmelon
+  syrup and starfruit wine, with three dishes.
+- 25 Dec (programme step 10a: the shared cuts). Four lucky extras are one, 48 ways of working are Standard and two others a skill, a spot's
+  weather or hour helps only its legend, and 99 doubles rare finds everywhere (docs/layer-audit-2026-12-24.md, js/depth.js). Hours to 99 moved by
+  a few per cent either way (`scripts/sim-skill-hours.cjs`). `DQ.SAVE_REV` is 6.
 - 25 Dec (programme step 9: combat's edges). **Meals**: the first fight with a town boss allows 15 (`D.BOSS_MEALS`, `DQ.mealCap`,
   `DQ.mealsLeft`; the count is `DQ.fight.meals`, so it starts again with the fight); the Food panel, the boss card, the Before
   checklist, Home's steps (`provisionsStep` in js/journey.js) and the Combat help say so. **Softer weak spots** on bosses and tower

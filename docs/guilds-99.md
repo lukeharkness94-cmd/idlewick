@@ -4,8 +4,8 @@ Owner's answers: every guild rewritten ("Top tier + a late system"), Defence and
 Athleticism gets a guild that asks for par times on the top course.
 
 **Shape.** Each guild keeps its master, town, voice, title and two quests. *Joining* asks for the skill's best content.
-The *specialist trial* asks for one of the skill's late systems, used for real. A quest takes two hours at most at level 99 with the best tools, the
-ancient tree and the deep shaft three (`node scripts/sim-guilds.cjs` times all 42 on the real engine; `tests/guild-sizing.cjs`
+The *specialist trial* asks for one of the skill's late systems, used for real. A quest takes two hours at most at level 99 with the best tools
+(`node scripts/sim-guilds.cjs` times all 42 on the real engine; `tests/guild-sizing.cjs`
 keeps them there). Most take under an hour, all 42 about 31, and none was made longer to fill the time.
 
 **What counts** (owner, 22 Dec 2026: "All of it, to join"). A joining quest counts everything the hero has already done, read from
@@ -16,8 +16,8 @@ when it is taken on. Every guild also has a line of its own (`ABOUT`), shown on 
 | Guild (master) | Joining: best content | Specialist: late system |
 |---|---|---|
 | Fishing (Chef Piers) | Catch ghostfin and void eels | Land 20 specimen ghostfin; empty your fish pots |
-| Woodcutting (Foreman Dunmore) | Cut wraithbark and gloomwood logs | Fell an ancient tree |
-| Mining (Old Brannoc) | Mine nullite and voidstone | Dig a deep shaft to the bottom |
+| Woodcutting (Foreman Dunmore) | Cut wraithbark and gloomwood logs | Fell the old oak in your grove |
+| Mining (Old Brannoc) | Mine nullite and voidstone | Break through once more in your own mine |
 | Thieving (Whisper) | Clean lifts from the steward; rob the royal vault room by room | Crack the castle's last vault |
 | Farming (Granny Bramble) | Harvest starfruit and moonmelon | Harvest a cross-bred crop; raise a new generation of livestock |
 | Cooking (Mabel) | Cook ghostfin suppers | Cook masterwork ghostfin suppers; cook travel meals |
@@ -42,7 +42,7 @@ when it is taken on. Every guild also has a line of its own (`ABOUT`), shown on 
 already in progress keeps its old objectives so no work is lost.
 
 **Built new.** Counters where the game keeps none: fish pots emptied, Dodge shrugs. Everything else reads the save's
-existing records (field-guide counts, ancient tree and shaft counts, heist locks, trials, best lap
+existing records (field-guide counts, the old oak and mine counts, heist locks, trials, best lap
 times, kills by style, near-level kills).
 
 **Not covered by this step.** Carpentry has nothing above level 82 and Scholarship nothing above 30, so their joining

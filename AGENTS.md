@@ -1179,7 +1179,8 @@ dated line to the history file.
   pepper vines (Farming 3), oats (6) and flax (8) are crops; the farm's third tab, Processing (locked until Farming 3),
   is Farming's own recipe list read left to right, paying Farming XP: dry pepper berries to peppercorns and grind them,
   roll oats, thresh flax to flaxseed and fibre, press the seed to linseed oil. Porridge is cooked on Cooking's list.
-  Pepper seasoning is +8% Cooking XP with no extra burn chance (food still burns at its usual rate), and each dish uses one ground pepper; with none held the dish
+  Later goods go through the same list, each with a dish: butter (25, shortbread), pumpkin mash (45, feed), moonmelon syrup (68, a syrup
+  sponge) and starfruit wine (88, a trifle). Pepper seasoning is +8% Cooking XP with no extra burn chance (food still burns at its usual rate), and each dish uses one ground pepper; with none held the dish
   cooks plain. Carpentry oils a plain plank with linseed oil; an oiled plank counts as willow planks
   (`D.SUBSTITUTE`) for the hearth, the boathouse and the Cog, and is asked for nowhere else.
 - **Pens** (owner, 11 Dec 2026; js/farm_pens.js, `tests/farm-pens.cjs`): three pens, each its own fenced yard drawn in
@@ -1355,7 +1356,7 @@ dated line to the history file.
   Not now puts it on the Rare wares shelf of its town's shop (`S.shelf`) until it is bought, paid and handed over
   together; a new offer of this kind registers there. Boss estimates begin
   qualitative, with details earned through a 45-second scout or a real attempt. Unattended work causes no new
-  pickpocket injury, alertness or notoriety and no field-trap breakage. Source work guarantees a first rare
+  pickpocket injury, makes no mark warier and breaks no field trap. Source work guarantees a first rare
   find by 4,000 successful actions; existing legends also have staged quest leads. Selected side stories offer two
   approaches and permanent recipes. A restored town's festival, once funded through its world event, returns every week (`D.TOWN_OCCASIONS`). Optional paid salvage crews credit
   up to a quarter of a restoration's timber and appear at the site. Keep ordinary unlocks, consumable use, atomic
@@ -1713,9 +1714,9 @@ dated line to the history file.
   drawings and a spot for each on the map, clear of the towns and the names.
 - **Mastery guilds** (`js/mastery_guilds.js`, owner, 21 Dec 2026; docs/guilds-99.md, `tests/mastery-guilds.cjs`): 21 optional
   guilds, two quests each, invited at the skill's 99. Joining asks for the skill's best content, the specialist trial for
-  one of its late systems used for real (prize catches, fish pots, the ancient tree and deep shaft, the last vault,
+  one of its late systems used for real (prize catches, fish pots, the grove's old oak and your own mine, the last vault,
   hybrids and livestock lines, masterworks, the top trial ranks, orders, captures, drills, par laps, boss specials),
-  each two hours at most at 99 with the best tools (the ancient tree and deep shaft three; `scripts/sim-guilds.cjs`,
+  each two hours at most at 99 with the best tools (`scripts/sim-guilds.cjs`,
   `tests/guild-sizing.cjs`). A joining quest counts everything the hero has already done, shown before it is accepted
   (owner, 22 Dec 2026: "All of it, to join"; `DQ.guildPrior`, from the save's own records); the specialist trial counts from
   when it is taken. Each guild has a line of its own (`ABOUT`). A few objectives are
@@ -1723,6 +1724,27 @@ dated line to the history file.
   Old fighter's guild (Warden Ignis, invited at both 99); Athleticism's is Coach Marro's in Cold Edge. Titles already
   earned are kept (Health's included); a guild quest begun on older tasks keeps a ready claim and otherwise starts
   again on the new ones. Never reset earned ranks.
+- **Places of your own** (owner, 25 Dec 2026: "Set a plan, it runs", "Your lure steers it"; `js/standing.js` what they share,
+  `css/standing.css`, drawings in `js/hand_grove_1.js`, `js/hand_mine_1.js`, `js/hand_pots_1.js`, `js/hand_herd_1.js` and
+  `js/hand_yard_1.js`; `tests/gathering-places.cjs`, `tests/gathering-places-ui.cjs`): a gathering skill's second tab is a place
+  painted across the page, with each thing in it a button under its sign, and beside it the picked one's plan. A plan keeps going,
+  away too, until it's changed; nothing in a forecast; none of it gives XP except the pots' half. Work is counted in the job's own
+  time (`ST.work`), so a better tool moves it on faster. **The grove** (`js/grove.js`, Woodcutting 50, `S.grove`): three places, five at
+  65, six at 80, round a very old oak. Each tree is felled (40 logs), coppiced (10 logs and 8 poles, three times as often) or left
+  standing (its neighbours grow half as fast again, and birds nest in it), and you can say what goes in next. From 80 the oak itself:
+  a long job, a haul, an heirloom the first time and a slightly bigger one behind it. **The mine** (`js/mine.js`, Mining 50,
+  `S.mine`): every rock digs it, three floors at 50, six at 65, eight at 80, then a seam that gives a haul each time. A floor is a cart
+  track (one more ore in sixty), a side tunnel (a second ore of your choosing) or lamps (gems); changing one costs planks and bars.
+  **The pots** (`js/fish_pots.js`, Fishing 30, `S.depth.pots`): three, each in the shallows, the weed beds (60) or deep water (85); a
+  fish a minute up to 120, 240 or 480, the best three you can catch there, half the XP, one button to empty them. **Your round**
+  (`js/thief_round.js`, Thieving 40, `S.thief`): each mark has one meter, wariness, which wears off in under a minute; three marks (four at
+  60, five at 80) take turns, the hero moving on when one gets wary, and none of them pays less than four fifths of the richest.
+  **The herd** (`js/herd.js`, Hunting 50, `S.herd`): it goes between the three furthest towns you can set field traps in, on after about sixty
+  catches and never by the clock; that town's traps bring back twice as much; sweet lures send it to the next town, strong-smelling
+  ones to the other; Follow it with traps goes along. (With more towns, following it paid less than staying put.) **Two young**
+  (`js/farm_young.js`, Farming 60): one keeps its mother's trait and stays unless you swap it, until the next pair; each trait has a coat
+  of its own (`Q.coatId`), the same in the yard, the panel and the pasture. A new place joins the wrapper in js/standing.js, with a
+  painting, a rule file that needs no browser and rows in both tests.
 - **Skill depth** (owner, 29 Nov; `js/depth.js`, docs/skill-depth.md): each skill has its own depth: what it opens as it
   grows (`D.DEPTH`, internal data; each step is a real layer or something the game already unlocks then, `have`, checked against
   `D.UNL`), as many steps as there are real things and never padded to a round number (owner, 25 Dec 2026). The perk reference shows
@@ -1753,13 +1775,11 @@ dated line to the history file.
   One whose level is reached while the one before is unused is "next up": not usable, named under the open one's guide
   with what to do. An open, unused system shows a short first-use guide on its page (a met giver's face, one line in
   their voice, a recipe button where there is one), and the level-up or first use that opens it is its unlock moment
-  with the same line. Older saves are seeded so nothing open closes. Batch 1, the gathering skills (`js/depth_gather.js`): the bait each fish prefers (Fishing 10, replacing live bait; learned
-  after the catch, ♥ ✗ ?, a toggle with one bait known, the Bait dropdown with two); fish pots (Fishing 30, three, a
-  catch every 10 minutes up to 6, away too); coppice poles (Woodcutting 30); an ancient tree and a deep shaft at your
-  best spot (Woodcutting and Mining 80, about three hours of swings, saved, a haul, an heirloom for the museum, then a
-  bigger one); notoriety per town (Thieving 40, cools with game time); cross-bred crops (Farming 50, three
+  with the same line. Older saves are seeded so nothing open closes. Batch 1 (`js/depth_gather.js`): the bait each fish prefers (Fishing 10; learned
+  after the catch, ♥ ✗ ?; the Bait dropdown sets it for that fish and it stays set, away too: one bait, none, or Try them all,
+  which works through them until it finds the favourite); coppice poles (Woodcutting 30); cross-bred crops (Farming 50, three
   hybrids with art, growth stages and a Cooking use, never named before found) and livestock lines (60, generations and
-  an inherited trait). New items have art and a use (`D.DEPTH_USES`). Nothing runs in forecasts; time away uses game
+  an inherited trait; below). New items have art and a use (`D.DEPTH_USES`). Nothing runs in forecasts; time away uses game
   time (`tests/depth.cjs`, `tests/depth-2a.cjs`).
 
 ## 6. Tests to know
@@ -1772,4 +1792,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `gathering-places`, `gathering-places-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`. `ls tests` is the full list.

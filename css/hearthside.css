@@ -5773,10 +5773,6 @@ html.calm :is(.depth,.activity-preparation) .just-unlocked{animation:none;box-sh
 .dp-m.dp-bait.on{background:var(--nav-on,var(--brass))}
 .dp-m.dp-bait .dp-ipic{display:inline-flex;width:32px;height:32px}
 .dp-bait.idle{opacity:.7}
-.dp-potrow{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
-.dp-pot{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:2px 8px 2px 4px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.2);border:0;color:var(--mute);font:var(--fw-regular) var(--fs-tag) var(--f-ui);cursor:pointer}
-.dp-pot.ready{background:color-mix(in srgb,var(--good) 24%,rgba(0,0,0,.2));color:var(--ink)}
-.dp-pot .dp-ipic,.dp-potset .dp-ipic,.dp-fence .dp-ipic{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center}
 .dp-fence.idle{opacity:.7}
 .dp-lt{display:flex;flex-direction:column;gap:3px;min-width:132px}
 .dp-lbar{display:block;height:7px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden}
