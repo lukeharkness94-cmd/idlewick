@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
     await go(() => { const c = DQ.data.CHART.towns.willowbrook.cost; for (const [id, n] of Object.entries(c)) if (id === 'coins') DQ.S.coins = n + 5; else DQ.give(id, n); DQ.ui.render(true); });
     await page.locator('.ch-use').filter({ hasText: 'Garden' }).click(); assert.equal(await go(() => DQ.ruinUse('willowbrook')), null, 'picking builds nothing'); assert.match(await build.innerText(), /Build a garden/);
     /* more than half the coins: held, as every big buy is */
-    const box = await build.boundingBox(); await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up(); await page.waitForTimeout(150);
+    await build.hover(); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up(); await page.waitForTimeout(150);
     assert.deepEqual(await go(() => [DQ.ruinUse('willowbrook'), DQ.S.coins]), ['garden', 5]); assert.equal(await build.count(), 0, 'nothing to press for the use it has');
     await page.locator('.ch-use').filter({ hasText: 'Market stall' }).click(); await page.getByRole('button', { name: 'Make it a market stall' }).click(); assert.deepEqual(await go(() => [DQ.ruinUse('willowbrook'), DQ.S.coins]), ['stall', 5]);
     await page.getByText('The stall does lunch').waitFor(); assert.equal(await page.locator('.ch-do .need-tile').count(), 0, 'no bread needed');

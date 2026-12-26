@@ -4966,7 +4966,7 @@ html.calm .petted,html.calm .petted img{animation:none}
 .home-scene>.home-viewswap{left:auto;right:12px;bottom:auto;top:12px;z-index:6}
 html.calm .hearth>.hearth-dim{transition:none}
 /* the room fills up (js/hearth.js keepsakes, js/hearth_letters.js): "+N" on a full row is a flat label, not a frame */
-.hearth-spot .hearth-more{position:absolute;right:-2px;bottom:-4px;padding:1px 4px;border-radius:var(--r-info,4px);font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-ui);color:#3a2a18;background:#f4dc8a;pointer-events:none}
+.hearth-spot .hearth-more{position:absolute;right:0;bottom:-4px;padding:1px 4px;border-radius:var(--r-info,4px);font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-ui);color:#3a2a18;background:#f4dc8a;pointer-events:none}
 .hearth-spot.hearth-letter:not(:hover):not(:focus-visible){box-shadow:0 0 14px 1px rgba(255,214,140,.28)!important}
 html.calm .hearth-spot.hearth-letter{transition:none}
 /* townsfolk you know, walking the town scene: an invisible hover target that glows (js/town_walkers.js) */
@@ -7462,7 +7462,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 /* the pixel face sits in a tight line box: 18px lettering does not make a compact button taller than its minimum */
 :root.type-hearthside :is(.btn.sm,#view .cw-window .btn){line-height:var(--lh-tight)}
 /* short windows: Where to fight's rows sit a little closer so every creature's level button stays whole */
-html.short #view .combat-x .cw-window{gap:3px;padding-block:6px}
+html.short #view .combat-x .cw-window{gap:3px;padding-block:6px 9px}
   html.short #view .combat-x .cw-selection .btn{min-height:40px!important;padding-block:4px!important}
   html.short #view .combat-x .cw-area{padding-block:2px!important}
   html.short #view .combat-x .cw-window .btn.sm{min-height:30px!important;padding-block:3px!important}

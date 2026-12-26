@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
       DQ.go('settings');
     });
     const standardZoom = await page.evaluate(() => DQ.zoom);
-    await page.getByRole('button', {name: 'Larger', exact: true}).click();
+    await page.getByRole('button', {name: 'Large', exact: true}).click(); /* 115%, called Larger until 26 Dec 2026 */
     assert.ok(Math.abs(await page.evaluate(() => DQ.zoom) / standardZoom - 1.15) < 0.001);
     assert.equal(await page.evaluate(() => DQ.S.settings.uiScale), 1.15);
     await page.waitForFunction(() => {

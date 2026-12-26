@@ -228,8 +228,10 @@ UI.DO.nowactivity = () => {
 /* ---------- Top bar ---------- */
 /* the running task's quest objective is met: a line under it names the next one (js/quest_tracker.js; '' until it loads) */
 UI.nowNudge = UI.nowNudge || (() => '');
-UI.fitNowName = (b, names) => { if (!b) return; const fits = () => b.scrollHeight <= b.clientHeight + 1 && b.scrollWidth <= b.clientWidth + 1; b.classList.remove('long', 'longest');
-  for (const n of names) { b.textContent = n; if (fits()) return; } b.classList.add('long'); if (!fits()) b.classList.add('longest'); };
+UI.fitNowName = (b, names) => { if (!b) return; const fits = () => b.scrollHeight <= b.clientHeight + 1 && b.scrollWidth <= b.clientWidth + 1; b.classList.remove('small', 'long', 'longest');
+  /* the whole of it first, then in slightly smaller letters, then the name alone, then the name on three lines */
+  b.textContent = names[0]; if (fits()) return; b.classList.add('small'); if (fits()) return; b.classList.remove('small');
+  for (const n of names.slice(1)) { b.textContent = n; if (fits()) return; } b.classList.add('long'); if (!fits()) b.classList.add('longest'); };
 UI.renderHud = () => {
   /* a task that stopped for want of an input is not offered as Resume (it would only say materials are missing): the
      main action is the route to the missing item, named with the verb that gets it ("Catch Raw shrimp") */

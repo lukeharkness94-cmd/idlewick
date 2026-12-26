@@ -19,8 +19,9 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/index.html';
     /* a running fight */
     const fight = await p.evaluate(async () => { const Q = DQ, S = Q.S; S.town = 'emberfall'; S.settings.autoBoard = false; S.hp = Q.maxHp(); Q.go('combat'); const area = Q.combatAreas(S.town)[0]; Q.startHunt(area.id, area.monsters[0].id, true); Q.advanceTime(4300, true); for (let i = 0; i < 6; i++) Q.closeModal(); Q.ui.render(true); await new Promise(r => setTimeout(r, 300));
       const R = s => document.querySelector(s).getBoundingClientRect(), st = R('#view .encounter-arena'), hud = R('#view .combat-hud'), eat = R('#view .combat-food .eat-step'), more = document.querySelector('#view .combat-food .food-more'), name = document.querySelector('#nowcard .now-go b');
-      const card = document.querySelector('#view .cw-foe'), bar = [...document.querySelectorAll('#view .encounter-arena>.side')].pop().getBoundingClientRect();
-      return { stage: Math.round(st.height), gap: Math.round(hud.top - st.bottom), foot: Math.round(innerHeight - Math.max(eat.bottom, more ? more.getBoundingClientRect().bottom : 0)), foods: document.querySelectorAll('#view .combat-food .food-tile').length, card: card && card.getBoundingClientRect().width < bar.width, zoom: Q.zoom, now: name.textContent }; });
+      const card = document.querySelector('#view .cw-foe'), foe = document.querySelector('#av-foe').getBoundingClientRect();
+      return { stage: Math.round(st.height), gap: Math.round(hud.top - st.bottom), foot: Math.round(innerHeight - Math.max(eat.bottom, more ? more.getBoundingClientRect().bottom : 0)), foods: document.querySelectorAll('#view .combat-food .food-tile').length, card: card && card.getBoundingClientRect().left > foe.left + foe.width / 2, zoom: Q.zoom, now: name.textContent }; });
+    assert.ok(fight.card, `the foe card leaves the creature in view ${at}`);
     assert.ok(fight.gap >= 4, `the tray starts below the stage (${fight.gap}) ${at}`);
     assert.ok(fight.stage / fight.zoom >= 230, `the stage has room for two fighters (${fight.stage}) ${at}`);
     assert.ok(fight.foot >= 6, `Eat below and "+ more" are on the page (${fight.foot}) ${at}`);

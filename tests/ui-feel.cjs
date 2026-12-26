@@ -159,6 +159,15 @@ const fresh = async (b, opts = {}) => {
     const hb2 = await p.locator(sel).first().boundingBox();
     await p.mouse.move(hb2.x + hb2.width / 2, hb2.y + hb2.height / 2); await p.mouse.down(); await p.waitForTimeout(750); await p.mouse.up(); await p.waitForTimeout(150);
     assert.ok(await coins() < 30000, 'holding the pointer for 0.6 s confirms');
+    /* the page drawing itself again under a held button (26 Dec 2026): the hold carries on with the new one and buys once;
+       if the button now costs something else, nothing is bought */
+    const midHold = async change => { await p.evaluate(() => { DQ.S.coins = 30000; DQ.ui.render(true); }); const h = await p.locator(sel).first().boundingBox();
+      await p.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await p.mouse.down(); await p.waitForTimeout(200);
+      const drawn = await p.evaluate(([sel, change]) => { const old = document.querySelector(sel); DQ.ui.render(true); if (old.isConnected) old.replaceWith(old.cloneNode(true)); if (change) for (const m of document.querySelectorAll(sel + ' .money')) m.dataset.coins = 29000; DQ.ui.markHolds(); return !old.isConnected; }, [sel, change]);
+      await p.waitForTimeout(700); await p.mouse.up(); await p.waitForTimeout(150); return [drawn, 30000 - await coins()]; };
+    const price = await p.evaluate(sel => { DQ.S.coins = 30000; DQ.ui.render(true); return Math.max(...[...document.querySelector(sel).querySelectorAll('.money')].map(m => +m.dataset.coins)); }, sel);
+    assert.deepEqual(await midHold(false), [true, price], 'a redraw under the finger doesn’t lose the purchase, or make it twice');
+    assert.deepEqual(await midHold(true), [true, 0], 'a price that changed under the finger buys nothing');
     await p.evaluate(() => { DQ.S.coins = 30000; DQ.ui.render(true); });
     const one = p.locator('#view [data-do="buy"][data-b="1"]:not([data-hold])').first(); const c2 = await coins(); await one.click(); await p.waitForTimeout(150);
     assert.ok(await coins() < c2, 'a small buy is one click');

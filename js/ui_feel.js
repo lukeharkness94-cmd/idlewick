@@ -264,11 +264,22 @@ let hold = null, confirming = false, swallowUntil = 0, lastHint = 0;
 const startHold = (el, via) => {
   cancelHold(); feel.holds++;
   el.classList.remove('holding'); void el.offsetWidth; el.classList.add('holding');
-  hold = { el, via, done: false, timer: setTimeout(() => completeHold(), HOLD_MS) };
+  hold = { el, via, done: false, at: performance.now(), cost: valueOf(el), timer: setTimeout(() => completeHold(), HOLD_MS) };
 };
 const cancelHold = () => { if (!hold) return; clearTimeout(hold.timer); if (!hold.done) hold.el.classList.remove('holding'); hold = null; };
+/* the page may draw itself again under a held button (a kill, a crop, coins coming in): the hold goes on with the same
+   button in its place, as full as it was, so long as it still does the same thing for the same coins (26 Dec 2026) */
+const keepHold = () => {
+  if (!hold || hold.done || hold.el.isConnected && valueOf(hold.el) === hold.cost) return; const was = hold.el;
+  const like = (...keys) => [...document.querySelectorAll('[data-hold="1"]')].filter(e => !e.disabled && keys.every(k => e.dataset[k] === was.dataset[k]));
+  const el = like('do', 'a', 'b', 'c').find(e => valueOf(e) === hold.cost);
+  /* it's a different amount or price now (a Max buy as coins come in): nothing is bought, and it says to hold again */
+  if (!el) { cancelHold(); if (like('do', 'a').length) tellHold(); return; }
+  hold.el = el; void el.offsetWidth; el.classList.add('holding');
+  for (const an of el.getAnimations({ subtree: true })) if (an.transitionProperty === 'scale' && an.effect.pseudoElement) an.currentTime = performance.now() - hold.at;
+};
 const completeHold = () => {
-  const h = hold; if (!h || h.done) return; h.done = true;
+  keepHold(); const h = hold; if (!h || h.done) return; h.done = true;
   const el = h.el; el.classList.remove('holding'); el.classList.add('hold-done'); setTimeout(() => el.classList.remove('hold-done'), 400);
   if (!el.isConnected || el.disabled) return;
   confirming = true; swallowUntil = Infinity;
@@ -302,7 +313,7 @@ document.addEventListener('click', e => {
 
 /* keep the marks (and the pointer) current as pages draw and coins change */
 const render0 = UI.render;
-UI.render = (...a) => { const r = render0(...a); try { mark(); if (cursorOn !== cursorWanted()) UI.applyCursor(); } catch (e) { console.error(e); } return r; };
+UI.render = (...a) => { const r = render0(...a); try { mark(); keepHold(); if (cursorOn !== cursorWanted()) UI.applyCursor(); } catch (e) { console.error(e); } return r; };
 const modal0 = DQ.modal;
 if (modal0) DQ.modal = (...a) => { const r = modal0(...a); try { mark(); } catch (e) { console.error(e); } return r; };
 DQ.on('ui', () => { try { mark(); } catch (e) { /* a page mid-redraw */ } });

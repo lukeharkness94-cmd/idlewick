@@ -636,7 +636,7 @@ dated line to the history file.
   (`js/usability.js`). **Hold to confirm only past half your coins** (owner, 11 Dec 2026: "Only when the purchase would
   get rid of more than half of their money do they need to hold down to buy something (make this a rule across the
   whole game)"): any buy or build costing more than half the coins you hold (`DQ.bigSpend`) needs a 0.6 s
-  press-and-hold (pointer, Enter or Space) that fills the button from the left; letting go early cancels, a click
+  press-and-hold (pointer, Enter or Space) that fills the button from the left, and carries on if the page redraws under it (26 Dec 2026); letting go early cancels, a click
   explains, screen readers get `#lw-hold-hint`; anything else is one click. Prices inside
   buttons use `UI.money` (its `data-coins` is what the check reads).
 - **A full backpack** (owner, 22 Dec 2026: "Amber Full tag", "Once each time it fills") is said by the top bar's Backpack

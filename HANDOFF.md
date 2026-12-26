@@ -168,6 +168,8 @@ Full text of each is in `docs/handoff-archive.md` under the same heading.
   recipes (Enchanting, the farm's bench, two brews), which read "undefined …" while they were made. A page's first-visit arrows count
   as seen once they have been on screen. The last phone code went (the town's drag-to-pan, the bottom bar's list).
   **scripts/audit-cut.cjs** finds text cut short; **scripts/late-hero.cjs** is the late hero it and `LATE=1` use.
+  A redraw in the middle of a press-and-hold used to lose the purchase without a word; js/ui_feel.js `keepHold` moves the hold to
+  the new button when it does the same thing for the same coins, and buys nothing when the price has changed.
   Not built, as agreed: text tokens at 15 and 17. Already right: the world card's and tooltips' layers, the desktop minimum window.
 - 26 Dec (programme step 11: finds on show, letters that notice, feats). **js/on_show.js** holds the four shelf places (`S.show`) and
   the walls (`S.houses[town].trophy`) under one key per thing (`relic: curio: find: exhibit: champ: wing: fitting: trophy:`):
