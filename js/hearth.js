@@ -89,7 +89,8 @@ Q.hearthKeep = () => { const st = S(), out = [];
   put('rack', (D.RARE_WEAPONS || []).filter(id => D.ITEMS[id] && ownedAnywhere(id)).map(id => ({ key: 'rack:' + id, id, name: D.ITEMS[id].name, label: `${D.ITEMS[id].name}: ${Object.values(st.equip || {}).includes(id) ? 'in your hand' : (Q.have && Q.have(id)) ? 'in your pack' : 'in the bank'}`, act: ['hearthgo', 'gear:' + id] })));
   /* museum pieces: a medal for each finished wing, then the relics and curiosities you have found */
   const mu = st.museum || {}, got = mu.got || {};
-  put('shelf', [].concat((D.WINGS || []).filter(w => (mu.wings || {})[w.id]).map(w => ({ key: 'wing:' + w.id, id: w.id, medal: true, name: w.name, label: `${w.name} complete. ${w.gives}`, act: ['hearthgo', 'museum:'] })),
+  if (Q.shelfNow) for (const e of Q.shelfNow()) out.push(Object.assign({ row: 'shelf', x: ROWS.shelf.slots[e.slot][0], y: ROWS.shelf.slots[e.slot][1], w: ROWS.shelf.w, h: ROWS.shelf.h }, e)); /* the four things you put there (js/on_show.js); without it the shelf fills itself */
+  else put('shelf', [].concat((D.WINGS || []).filter(w => (mu.wings || {})[w.id]).map(w => ({ key: 'wing:' + w.id, id: w.id, medal: true, name: w.name, label: `${w.name} complete. ${w.gives}`, act: ['hearthgo', 'museum:'] })),
     Object.values(D.ITEMS).filter(it => it.type === 'relic' && got['r:' + it.id]).map(it => ({ key: 'relic:' + it.id, id: it.id, name: it.name, label: `${it.name}, in the museum since ${dayOf(got['r:' + it.id])}`, act: ['hearthgo', 'museum:r:' + it.id] })),
     (D.CURIOS || []).filter(c => got['x:' + c.id]).map(c => ({ key: 'curio:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name}: ${c.text}`, act: ['hearthgo', 'museum:x:' + c.id] })),
     /* what quests leave in the house (js/quest_story.js): the last bloom, the Questmaster's cup */
@@ -125,10 +126,11 @@ const drawKeep = async (x, K, list) => { const H = RM(); if (!H) return; const a
       /* the boss's head at the room's own detail */
       const im = await load(K > 1 && A.creatureFineUrl ? A.creatureFineUrl(e.id, 'front', K, false) : A.creatureUrl ? A.creatureUrl(e.id) : null), h = im && head(im);
       if (h) x.drawImage(h.c, h.sx, h.sy, 16 * h.kk, 13 * h.kk, e.x + 2, e.y + 3, 16, 13); }
-    else if (e.row === 'rack' || (e.row === 'shelf' && !e.medal && !e.curio)) { if (e.more) { at(H.tag(16, 12), e.x + 4, e.y + 7); continue; }
+    else if (e.row === 'rack' || (e.row === 'shelf' && !e.medal && !e.curio && !e.exhibit)) { if (e.more) { at(H.tag(16, 12), e.x + 4, e.y + 7); continue; }
       const im = await load(itemArt(e.id, K)); if (im) x.drawImage(im, e.x, e.y, 16, 16); }
     else if (e.medal) at(H.medal(Math.max(0, (D.WINGS || []).findIndex(w => w.id === e.id))), e.x, e.y);
     else if (e.curio) at(H.curio(e.id), e.x, e.y);
+    else if (e.exhibit) { const im = Q.showUrl && await load(Q.showUrl({ kind: 'exhibit', key: e.key, id: e.id }, K)); if (im) x.drawImage(im, e.x, e.y, 16, 16); }
     /* a basket's back and its blanket; the sleeper and the woven front are on the beasts' layer (petPaint), but the
        "+N" basket has nobody in it */
     else if (e.row === 'bed') { const base = e.y + 26, n = bedOf(e); at(H.basketBack(n), e.x - 1, base - 13); if (e.more) at(H.basketFront(n), e.x - 1, base - 9); } }

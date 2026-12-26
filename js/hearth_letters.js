@@ -56,8 +56,10 @@ Q.letterWrite = (o = {}) => { if (!S() || Q.forecasting || (Q.sim && Q.sim.on)) 
   const sent = id => L.list.filter(l => l.from === id).length, usedLines = id => L.list.filter(l => l.from === id && l.kind === 'gossip').map(l => l.text);
   /* tips and gossip take turns (a tip first); a tip goes to whoever knows that trade, if you have met them */
   const T = tips(), wantTip = o.kind ? o.kind !== 'gossip' : L.list.length % 2 === 0;
-  let from, kind = 'gossip', text = '', page = null, go = null;
-  if (wantTip && T.length) { const lastKind = (L.list.filter(l => l.kind !== 'gossip').slice(-1)[0] || {}).kind;
+  let from, kind = 'gossip', text = '', page = null, go = null, about = null;
+  /* what's on show at home or on a wall gets a mention from somebody, one letter in three at most (js/show_letters.js) */
+  if (Q.showNotice && (o.kind === 'show' || !o.kind && !L.list.slice(-2).some(l => l.kind === 'show'))) { about = Q.showNotice(met, L.list); if (about) { from = about.from; kind = 'show'; text = about.text; } }
+  if (!text && wantTip && T.length) { const lastKind = (L.list.filter(l => l.kind !== 'gossip').slice(-1)[0] || {}).kind;
     /* something not said lately, from someone whose trade it is, and not the same kind of tip twice running */
     let pool = o.kind && o.kind !== 'tip' ? T.filter(x => x.kind === o.kind) : T.filter(t => !L.list.slice(-6).some(l => l.text === t.text));
     if (!pool.length) pool = T; const own = pool.filter(t => (t.who || []).some(id => met.includes(id))); if (own.length) pool = own; const other = pool.filter(t => t.kind !== lastKind); if (other.length) pool = other;
@@ -67,7 +69,7 @@ Q.letterWrite = (o = {}) => { if (!S() || Q.forecasting || (Q.sim && Q.sim.on)) 
     const lines = D.FOLK_LETTERS[from].gossip, unused = lines.filter(g => !usedLines(from).includes(g)); text = pick(unused.length ? unused : lines); }
   const V = D.FOLK_LETTERS[from], n = L.list.length + 1;
   const letter = { id: 'L' + n + '-' + Date.now().toString(36), from, kind, hi: V.hi, text, bye: V.bye, at: Date.now(), town: S().town, read: false };
-  if (page) Object.assign(letter, { page, go });
+  if (page) Object.assign(letter, { page, go }); if (about) Object.assign(letter, { thing: about.thing, line: about.line });
   L.list.push(letter);
   if (!o.quiet) { const f = folk(from); Q.notify && Q.notify({ kind: 'info', key: 'letter:' + letter.id, icon: 'quest', col: '#d8a64a', page: 'overview', title: `A letter from ${f.n}`, text: 'It is waiting on your desk at home.', sound: false, ttl: 6000 }); }
   Q.save && Q.save(); if (UI.view === 'overview' || UI.view === 'journal') UI.render(true); return letter; };
@@ -90,6 +92,7 @@ const giftHtml = g => { const L = Object.entries(g).filter(([id]) => D.ITEMS[id]
 UI.DO.letteropen = id => { const L = box(), l = L.list.find(x => x.id === id) || Q.lettersWaiting()[0]; if (!l) return; const f = folk(l.from) || { n: 'A friend' };
   if (!l.read) { l.read = true; l.readAt = Date.now(); Q.save && Q.save(); }
   const acts = [{ label: Q.lettersWaiting().length ? 'Next letter' : 'Keep it in the Journal', primary: true, role: 'plain', fn: () => { const nx = Q.lettersWaiting()[0]; if (nx) { setTimeout(() => UI.DO.letteropen(nx.id), 0); } } }];
+  const wall = l.thing && Q.showAt && Q.showAt(l.thing); if (/^house:/.test(wall || '')) acts.unshift({ label: 'See it on the wall', fn: () => { UI.tab.houseTab = 'decor'; UI.DO.housepick(wall.slice(6)); } });
   if (l.page && l.go) acts.unshift({ label: l.go, fn: () => { Q.go(l.page); } });
   Q.modal({ title: `A letter from ${f.n}`, body: Q.letterHtml(l), actions: acts });
   if (UI.view === 'overview' || UI.view === 'journal') UI.render(true); };

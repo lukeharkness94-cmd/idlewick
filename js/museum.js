@@ -20,7 +20,7 @@ D.WINGS = [
   { id: 'trophies', name: 'Trophy Hall', bonus: { dmg: .01 }, gives: 'Damage +1%',
     entries: () => D.MONLIST.filter(m => (m.boss || m.mini) && !m.champ).sort((a, b) => a.cl - b.cl).map(m => ({ key: 't:' + m.id, name: m.name, text: (m.mini && m.mini.won) || lore(m.id), mon: m.id, tower: !!m.tower, have: () => (S().beast.kills[m.id] || 0) > 0 })) },
   { id: 'curios', name: 'Curiosities', bonus: { speedAll: .01 }, gives: 'Every task 1% faster',
-    entries: () => (D.CURIOS || []).map(c => ({ key: 'x:' + c.id, name: c.name, text: c.text, ic: c.ic, have: () => !!((S().museum || {}).curios || {})[c.id] })) },
+    entries: () => (D.CURIOS || []).map(c => ({ key: 'x:' + c.id, name: c.name, text: c.text, ic: c.ic, art: k => (DQ.curioUrl ? DQ.curioUrl(c.id, k) : ''), have: () => !!((S().museum || {}).curios || {})[c.id] })) },
 ];
 /* things that only an event or a secret can add (js/world_events.js, js/secret_recipes.js) */
 D.CURIOS = [

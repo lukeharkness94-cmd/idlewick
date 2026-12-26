@@ -4591,6 +4591,8 @@ html.calm .stage-track i{transition:none}@media(prefers-reduced-motion:reduce){.
 .cx-chips [data-do="combatgear"]{display:inline-flex;align-items:center;gap:4px}.cx-chips [data-do="combatgear"] img{width:16px!important;height:16px!important}
 .combat-gear{display:flex;flex-direction:column;gap:16px;min-width:0}.combat-gear-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.combat-gear-slots .btn{display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px 8px;white-space:normal;text-align:left;min-width:0;padding:10px}.combat-gear-slots .btn>img,.combat-gear-slots .btn>.ic{grid-row:1/3;width:32px!important;height:32px!important}.combat-gear-slots small{font-size:var(--fs-tag);overflow-wrap:anywhere}.combat-gear-options{display:flex;flex-direction:column;gap:8px;max-height:270px;overflow-y:auto}.combat-gear-item{display:flex;align-items:center;gap:12px;padding:8px;border:1px solid var(--line);border-radius:8px}.combat-gear-item>img{width:48px!important;height:48px!important}.combat-gear-item>div{display:flex;flex-direction:column;gap:4px;flex:1}.combat-gear-item small{font-size:var(--fs-meta)}
 .plots .plot{position:relative}.plot-plan.btn{position:absolute;right:4px;top:4px;min-width:28px;min-height:28px;padding:3px}.plot-plan .ic{width:16px!important;height:16px!important}
+.show-pick{display:grid;gap:8px;width:100%;margin-top:10px}.show-pick h3{margin:0}.show-pick .k{font-size:var(--fs-label)}.mu-card .show-note{margin:-4px 0 0;font-size:var(--fs-body)}
+.show-row{display:grid;grid-template-columns:repeat(4,64px);gap:8px;justify-content:start}.show-row.show-walls{grid-template-columns:repeat(3,minmax(0,1fr))}
 .collection-titles{display:flex;flex-direction:column;gap:8px;margin-top:18px}.collection-titles h3{margin:0}.collection-titles small{font-size:var(--fs-tag)}
 
 .gear-purpose{display:block;color:var(--mute);font-size:var(--fs-meta);line-height:var(--lh-body);margin:6px 0}
@@ -8653,6 +8655,10 @@ html.short:root .house-use .ic{margin-top:0}
 :root:root #view .hb-who>.bar{height:8px}
 :root:root #view .hb-drill .rs-drills{margin:0;display:flex;align-items:center;gap:10px;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body)}
 :root:root #view .hb-food{font:var(--fw-regular) var(--fs-body)/var(--lh-snug) var(--f-body)}
+:root:root:root:root #view .show-spot{display:grid!important;justify-items:center;align-content:start;gap:4px;width:100%;min-width:0;min-height:64px;padding:8px 2px!important;margin:0!important}
+:root:root #view .show-spot .show-art{display:grid;place-items:center;width:48px;height:48px}
+:root:root #view .show-spot .show-art :is(img,.trophy-art,span){display:block;max-width:none;image-rendering:pixelated}
+:root:root #view .show-spot small{font:var(--fw-regular) var(--fs-meta)/var(--lh-tight) var(--f-body);color:var(--ink);text-align:center;white-space:normal}
 }
 </style>
 <style>@layer controls{
@@ -25812,7 +25818,7 @@ D.WINGS = [
   { id: 'trophies', name: 'Trophy Hall', bonus: { dmg: .01 }, gives: 'Damage +1%',
     entries: () => D.MONLIST.filter(m => (m.boss || m.mini) && !m.champ).sort((a, b) => a.cl - b.cl).map(m => ({ key: 't:' + m.id, name: m.name, text: (m.mini && m.mini.won) || lore(m.id), mon: m.id, tower: !!m.tower, have: () => (S().beast.kills[m.id] || 0) > 0 })) },
   { id: 'curios', name: 'Curiosities', bonus: { speedAll: .01 }, gives: 'Every task 1% faster',
-    entries: () => (D.CURIOS || []).map(c => ({ key: 'x:' + c.id, name: c.name, text: c.text, ic: c.ic, have: () => !!((S().museum || {}).curios || {})[c.id] })) },
+    entries: () => (D.CURIOS || []).map(c => ({ key: 'x:' + c.id, name: c.name, text: c.text, ic: c.ic, art: k => (DQ.curioUrl ? DQ.curioUrl(c.id, k) : ''), have: () => !!((S().museum || {}).curios || {})[c.id] })) },
 ];
 D.CURIOS = [
   { id: 'star', name: 'A fallen star', ic: 'gem', text: 'Still warm, and a lot heavier than it looks.' },
@@ -60899,6 +60905,8 @@ UI.V.museum = () => { if (!Q.museumProgress) return ''; Q.museumScan({ quiet: tr
   const next = cand.sort((a, b) => a.d - b.d).slice(0, 3), nextKey = new Map(next.map(n => [n.e.key, n]));
   const rank = e => Q.museumHas(e.key) ? 0 : nextKey.has(e.key) ? 1 : 2;
   let sel = null; for (const p of P) for (const e of p.list) if (e.key === UI.museumSel) sel = { e, p };
+  const keeps = (Q.showKeepsakes ? Q.showKeepsakes() : []).map(x => ({ key: x.key, name: x.name, text: x.text, keep: true, art: k => Q.showUrl ? Q.showUrl(x, 2 * k) : '' })), KP = { wing: { id: 'keeps', name: 'Keepsakes' } };
+  if (!sel) { const e = keeps.find(x => x.key === UI.museumSel); if (e) sel = { e, p: KP }; }
   const wings = P.map(p => `<section class="mu-wing ${p.done ? 'done' : ''}"><div class="mu-head"><h3>${esc(p.wing.name)}</h3><span class="mu-n">${p.done ? 'All' : p.got + ' of'} ${p.total} found</span><span class="mu-gives ${p.done ? 'ok' : ''}">${p.done ? '✓ ' : 'When it’s full: '}${esc(p.wing.gives)}</span></div>
     <div class="mu-tiles">${(() => { const all = UI.museumAll.has(p.wing.id), sorted = p.list.map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([e]) => e);
       const shown = all ? sorted : sorted.filter(e => rank(e) < 2 || sel && sel.e.key === e.key), rest = sorted.filter(e => !shown.includes(e));
@@ -60906,11 +60914,12 @@ UI.V.museum = () => { if (!Q.museumProgress) return ''; Q.museumScan({ quiet: tr
       const strip = rest.length ? `<div class="mu-rest"><span class="mu-rest-strip" aria-hidden="true">${rest.slice(0, 10).map(e => `<span>${art(e, false)}</span>`).join('')}</span><span class="mu-rest-txt"><b>${fmt(rest.length)} still to find</b><button type="button" class="mu-rest-more" data-do="museumall" data-a="${esc(p.wing.id)}">Show all</button></span></div>`
         : all && p.total - p.got > 0 ? `<button type="button" class="mu-rest-more mu-rest-less" data-do="museumall" data-a="${esc(p.wing.id)}">Show fewer</button>` : '';
       return shown.map(tile).join('') + strip; })()}</div></section>`).join('');
-  const card = sel ? (() => { const k = Q.museumHas(sel.e.key), when = (S().museum.got || {})[sel.e.key], h = !k && nextHow(sel.e, sel.p.wing), odds = UI.museumOdds ? UI.museumOdds(sel.e, sel.p.wing) : '';
+  const keepRow = keeps.length ? `<section class="mu-wing mu-keeps"><div class="mu-head"><h3>Keepsakes</h3><span class="mu-n">${keeps.length}</span><span class="mu-gives">From champions, quests and full wings</span></div><div class="mu-tiles">${keeps.map(e => `<button class="mu-t on ${sel && sel.e.key === e.key ? 'sel' : ''}" data-do="museumpick" data-a="${esc(e.key)}" aria-label="${esc(e.name)}">${art(e, true)}</button>`).join('')}</div></section>` : '';
+  const card = sel ? (() => { const k = !!sel.e.keep || Q.museumHas(sel.e.key), when = (S().museum.got || {})[sel.e.key], h = !k && nextHow(sel.e, sel.p.wing), odds = UI.museumOdds ? UI.museumOdds(sel.e, sel.p.wing) : '';
     const line = k || met(sel.e) ? sel.e.text || '' : odds && sel.p.wing.id !== 'trophies' ? '' : h ? h.how : 'Not found yet.';
-    return `<aside class="panel mu-card"><span class="mu-big">${art(sel.e, k || met(sel.e), true)}</span><span class="k">${esc(sel.p.wing.name)}</span><h2>${esc(shownName(sel.e, sel.p.wing, k))}</h2>${line ? `<p>${esc(line)}</p>` : ''}${k && when > 1e11 ? `<small class="dim">Added ${new Date(when).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>` : ''}${odds}</aside>`; })()
+    return `<aside class="panel mu-card"><span class="mu-big">${art(sel.e, k || met(sel.e), true)}</span><span class="k">${esc(sel.p.wing.name)}</span><h2>${esc(shownName(sel.e, sel.p.wing, k))}</h2>${line ? `<p>${esc(line)}</p>` : ''}${k && when > 1e11 ? `<small class="dim">Added ${new Date(when).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>` : ''}${odds}${k && UI.showHtml ? UI.showHtml(sel.e.key) : ''}</aside>`; })()
     : `<aside class="panel mu-card"><span class="k">Museum: ${tot} of ${all}</span><h2>Next to find</h2>${next.length ? `<div class="mu-next">${next.map(n => `<button class="mu-next-row" data-do="museumpick" data-a="${esc(n.e.key)}"><span class="mu-next-art">${art(n.e, met(n.e))}</span><span><b>${esc(shownName(n.e, n.p.wing, false))}</b><small>${esc(n.how)}</small></span></button>`).join('')}</div>` : `<p>Keep exploring: new things turn up as you go.</p>`}</aside>`;
-  return `<div class="museum"><section class="panel mu-main">${wings}</section>${card}</div>`; };
+  return `<div class="museum"><section class="panel mu-main">${wings}${keepRow}</section>${card}</div>`; };
 UI.DO.museumall = w => { if (UI.museumAll.has(w)) UI.museumAll.delete(w); else UI.museumAll.add(w); UI.render(false); };
 UI.DO.museumgive = id => { const want = Q.hallDrop && Q.hallDrop(id); if (Q.museumGive && Q.museumGive(id)) { Q.toast && Q.toast(`${D.MON[id].name}’s ${D.ITEMS[want.id].name.toLowerCase()} is on show in the Hall of Creatures.`); Q.sfx && Q.sfx('perk'); } UI.render(false); };
 UI.DO.museumpick = a => { UI.museumSel = UI.museumSel === a ? null : a; UI.render(false); };
@@ -69068,7 +69077,8 @@ Q.hearthKeep = () => { const st = S(), out = [];
     return { key: 'trophy:' + m.id, id: m.id, name: nm, label: `${possess(nm)} ${TROPHY[m.id] || 'trophy'}, beaten${at ? ' ' + dayOf(at) : ''}`, act: ['hearthgo', 'museum:trophies'] }; }));
   put('rack', (D.RARE_WEAPONS || []).filter(id => D.ITEMS[id] && ownedAnywhere(id)).map(id => ({ key: 'rack:' + id, id, name: D.ITEMS[id].name, label: `${D.ITEMS[id].name}: ${Object.values(st.equip || {}).includes(id) ? 'in your hand' : (Q.have && Q.have(id)) ? 'in your pack' : 'in the bank'}`, act: ['hearthgo', 'gear:' + id] })));
   const mu = st.museum || {}, got = mu.got || {};
-  put('shelf', [].concat((D.WINGS || []).filter(w => (mu.wings || {})[w.id]).map(w => ({ key: 'wing:' + w.id, id: w.id, medal: true, name: w.name, label: `${w.name} complete. ${w.gives}`, act: ['hearthgo', 'museum:'] })),
+  if (Q.shelfNow) for (const e of Q.shelfNow()) out.push(Object.assign({ row: 'shelf', x: ROWS.shelf.slots[e.slot][0], y: ROWS.shelf.slots[e.slot][1], w: ROWS.shelf.w, h: ROWS.shelf.h }, e));
+  else put('shelf', [].concat((D.WINGS || []).filter(w => (mu.wings || {})[w.id]).map(w => ({ key: 'wing:' + w.id, id: w.id, medal: true, name: w.name, label: `${w.name} complete. ${w.gives}`, act: ['hearthgo', 'museum:'] })),
     Object.values(D.ITEMS).filter(it => it.type === 'relic' && got['r:' + it.id]).map(it => ({ key: 'relic:' + it.id, id: it.id, name: it.name, label: `${it.name}, in the museum since ${dayOf(got['r:' + it.id])}`, act: ['hearthgo', 'museum:r:' + it.id] })),
     (D.CURIOS || []).filter(c => got['x:' + c.id]).map(c => ({ key: 'curio:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name}: ${c.text}`, act: ['hearthgo', 'museum:x:' + c.id] })),
     (Q.questFittings ? Q.questFittings() : []).map(c => ({ key: 'fitting:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name}: ${c.text}`, act: ['hearthgo', 'quests:'] })),
@@ -69095,10 +69105,11 @@ const drawKeep = async (x, K, list) => { const H = RM(); if (!H) return; const a
     if (e.row === 'trophy') { at(H.plaque(ROWS.trophy.slots.findIndex(([X, Y]) => X === e.x && Y === e.y)), e.x, e.y); if (e.more) { at(H.tag(16, 12), e.x + 6, e.y + 6); continue; }
       const im = await load(K > 1 && A.creatureFineUrl ? A.creatureFineUrl(e.id, 'front', K, false) : A.creatureUrl ? A.creatureUrl(e.id) : null), h = im && head(im);
       if (h) x.drawImage(h.c, h.sx, h.sy, 16 * h.kk, 13 * h.kk, e.x + 2, e.y + 3, 16, 13); }
-    else if (e.row === 'rack' || (e.row === 'shelf' && !e.medal && !e.curio)) { if (e.more) { at(H.tag(16, 12), e.x + 4, e.y + 7); continue; }
+    else if (e.row === 'rack' || (e.row === 'shelf' && !e.medal && !e.curio && !e.exhibit)) { if (e.more) { at(H.tag(16, 12), e.x + 4, e.y + 7); continue; }
       const im = await load(itemArt(e.id, K)); if (im) x.drawImage(im, e.x, e.y, 16, 16); }
     else if (e.medal) at(H.medal(Math.max(0, (D.WINGS || []).findIndex(w => w.id === e.id))), e.x, e.y);
     else if (e.curio) at(H.curio(e.id), e.x, e.y);
+    else if (e.exhibit) { const im = Q.showUrl && await load(Q.showUrl({ kind: 'exhibit', key: e.key, id: e.id }, K)); if (im) x.drawImage(im, e.x, e.y, 16, 16); }
     else if (e.row === 'bed') { const base = e.y + 26, n = bedOf(e); at(H.basketBack(n), e.x - 1, base - 13); if (e.more) at(H.basketFront(n), e.x - 1, base - 9); } }
   if (Q.hearthKeepDraw) await Q.hearthKeepDraw(x, { K, at }, list, load); };
 const bedOf = e => Math.max(0, ROWS.bed.slots.findIndex(([X]) => X === e.x));
@@ -69296,8 +69307,9 @@ Q.letterWrite = (o = {}) => { if (!S() || Q.forecasting || (Q.sim && Q.sim.on)) 
   if (!o.force && Q.lettersWaiting().filter(l => l.kind !== 'lodger').length >= CAP) return null;
   const sent = id => L.list.filter(l => l.from === id).length, usedLines = id => L.list.filter(l => l.from === id && l.kind === 'gossip').map(l => l.text);
   const T = tips(), wantTip = o.kind ? o.kind !== 'gossip' : L.list.length % 2 === 0;
-  let from, kind = 'gossip', text = '', page = null, go = null;
-  if (wantTip && T.length) { const lastKind = (L.list.filter(l => l.kind !== 'gossip').slice(-1)[0] || {}).kind;
+  let from, kind = 'gossip', text = '', page = null, go = null, about = null;
+  if (Q.showNotice && (o.kind === 'show' || !o.kind && !L.list.slice(-2).some(l => l.kind === 'show'))) { about = Q.showNotice(met, L.list); if (about) { from = about.from; kind = 'show'; text = about.text; } }
+  if (!text && wantTip && T.length) { const lastKind = (L.list.filter(l => l.kind !== 'gossip').slice(-1)[0] || {}).kind;
     let pool = o.kind && o.kind !== 'tip' ? T.filter(x => x.kind === o.kind) : T.filter(t => !L.list.slice(-6).some(l => l.text === t.text));
     if (!pool.length) pool = T; const own = pool.filter(t => (t.who || []).some(id => met.includes(id))); if (own.length) pool = own; const other = pool.filter(t => t.kind !== lastKind); if (other.length) pool = other;
     const top = pool.filter(t => t.top); const t = pick(top.length ? top : pool);
@@ -69306,7 +69318,7 @@ Q.letterWrite = (o = {}) => { if (!S() || Q.forecasting || (Q.sim && Q.sim.on)) 
     const lines = D.FOLK_LETTERS[from].gossip, unused = lines.filter(g => !usedLines(from).includes(g)); text = pick(unused.length ? unused : lines); }
   const V = D.FOLK_LETTERS[from], n = L.list.length + 1;
   const letter = { id: 'L' + n + '-' + Date.now().toString(36), from, kind, hi: V.hi, text, bye: V.bye, at: Date.now(), town: S().town, read: false };
-  if (page) Object.assign(letter, { page, go });
+  if (page) Object.assign(letter, { page, go }); if (about) Object.assign(letter, { thing: about.thing, line: about.line });
   L.list.push(letter);
   if (!o.quiet) { const f = folk(from); Q.notify && Q.notify({ kind: 'info', key: 'letter:' + letter.id, icon: 'quest', col: '#d8a64a', page: 'overview', title: `A letter from ${f.n}`, text: 'It is waiting on your desk at home.', sound: false, ttl: 6000 }); }
   Q.save && Q.save(); if (UI.view === 'overview' || UI.view === 'journal') UI.render(true); return letter; };
@@ -69326,6 +69338,7 @@ const giftHtml = g => { const L = Object.entries(g).filter(([id]) => D.ITEMS[id]
 UI.DO.letteropen = id => { const L = box(), l = L.list.find(x => x.id === id) || Q.lettersWaiting()[0]; if (!l) return; const f = folk(l.from) || { n: 'A friend' };
   if (!l.read) { l.read = true; l.readAt = Date.now(); Q.save && Q.save(); }
   const acts = [{ label: Q.lettersWaiting().length ? 'Next letter' : 'Keep it in the Journal', primary: true, role: 'plain', fn: () => { const nx = Q.lettersWaiting()[0]; if (nx) { setTimeout(() => UI.DO.letteropen(nx.id), 0); } } }];
+  const wall = l.thing && Q.showAt && Q.showAt(l.thing); if (/^house:/.test(wall || '')) acts.unshift({ label: 'See it on the wall', fn: () => { UI.tab.houseTab = 'decor'; UI.DO.housepick(wall.slice(6)); } });
   if (l.page && l.go) acts.unshift({ label: l.go, fn: () => { Q.go(l.page); } });
   Q.modal({ title: `A letter from ${f.n}`, body: Q.letterHtml(l), actions: acts });
   if (UI.view === 'overview' || UI.view === 'journal') UI.render(true); };
@@ -75390,7 +75403,7 @@ D.WORKSHOP_SKILLS = ['fishing', 'woodcutting', 'mining', 'farming', 'hunting', '
 (Q.houseFields = Q.houseFields || []).push((out, h, t, st) => { const gt = Math.max(0, +st.gameTime || 0);
   if (h.use === 'guest' || h.use === 'work') out.use = h.use;
   if (FOLK[h.lodger] && FOLK[h.lodger].town !== t) { out.lodger = h.lodger; out.mail = Number.isFinite(+h.mail) ? Math.min(gt, Math.max(0, +h.mail)) : gt; }
-  if (typeof h.trophy === 'string' && /^(trophy|champ):/.test(h.trophy) && D.MON[h.trophy.split(':')[1]]) out.trophy = h.trophy;
+  if (typeof h.trophy === 'string' && (/^(trophy|champ):/.test(h.trophy) && D.MON[h.trophy.split(':')[1]] || /^(relic|curio|find|exhibit|wing|fitting):[\w-]+$/.test(h.trophy))) out.trophy = h.trophy;
   const w = h.work; if (!w || typeof w !== 'object') return; const lists = {};
   if (w.lists && typeof w.lists === 'object') for (const sk of D.WORKSHOP_SKILLS) { const L = Array.isArray(w.lists[sk]) ? w.lists[sk].filter(j => known(j) && jobSkill(j) === sk).slice(0, U.jobs).map(j => ({ kind: j.kind, id: j.id, rule: RULES().includes(j.rule) ? j.rule : U.rule })) : []; if (L.length) lists[sk] = L; }
   out.work = { sk: D.WORKSHOP_SKILLS.includes(w.sk) ? w.sk : null, lists }; if (w.loop) out.work.loop = true; });
@@ -75465,8 +75478,9 @@ Q.lodgerPost = town => { const h = H(town), id = h && h.lodger, f = FOLK[id]; if
   const parcel = () => { Q.notify({ kind: 'info', key: 'parcel:' + id, icon: 'bag', col: '#d8a64a', page: 'houses', title: `A parcel from ${f.n}`, text: `${Q.cap ? Q.cap(goodsText({ [p.id]: p.n })) : goodsText({ [p.id]: p.n })}. It’s in your pack.`, sound: false }); return null; };
   if (!L || !V) return parcel();
   const open = L.list.find(l => l.kind === 'lodger' && l.from === id && !l.read); if (open) { open.gift[p.id] = (open.gift[p.id] || 0) + p.n; return parcel(); }
-  const had = L.list.filter(l => l.from === id).map(l => l.text), text = [...((D.LODGER_LINES || {})[id] || []), ...V.gossip].find(t => !had.includes(t)); if (!text) return parcel();
-  const letter = { id: 'L' + (L.list.length + 1) + '-' + Date.now().toString(36), from: id, kind: 'lodger', hi: V.hi, text, bye: V.bye, at: Date.now(), town, read: false, gift: { [p.id]: p.n } };
+  const note = Q.showNotice && Q.showNotice([id], L.list, { who: id, town });
+  const had = L.list.filter(l => l.from === id).map(l => l.text), text = note ? note.text : [...((D.LODGER_LINES || {})[id] || []), ...V.gossip].find(t => !had.includes(t)); if (!text) return parcel();
+  const letter = { id: 'L' + (L.list.length + 1) + '-' + Date.now().toString(36), from: id, kind: 'lodger', hi: V.hi, text, bye: V.bye, at: Date.now(), town, read: false, gift: { [p.id]: p.n } }; if (note) Object.assign(letter, { thing: note.thing, line: note.line });
   L.list.push(letter);
   Q.notify({ kind: 'info', key: 'letter:' + letter.id, icon: 'quest', col: '#d8a64a', page: 'overview', title: `A letter from ${f.n}`, text: `It came with ${goodsText(letter.gift)}, which are in your pack. The letter is on your desk at home.`, sound: false, ttl: 6000 });
   return letter; };
@@ -75510,7 +75524,7 @@ const keep0 = Q.hearthKeep, onWall = () => { const o = {}; for (const [t, h] of 
 Q.trophyChoices = () => { if (!S()) return []; const bosses = D.TOWNS.filter(t => S().towns && S().towns[t.id] && S().towns[t.id].boss && D.MON[t.boss]).map(t => { const m = D.MON[t.boss]; return { key: 'trophy:' + m.id, id: m.id, boss: true, name: `${(m.boss && m.boss.short) || m.name} trophy` }; });
   return bosses.concat((Q.champKeeps ? Q.champKeeps() : []).map(c => ({ key: c.key, id: c.id, name: c.name }))); };
 Q.trophyAt = key => onWall()[key] || null;
-Q.houseTrophy = town => { const k = Q.houseOwned(town) && H(town).trophy; return k ? Q.trophyChoices().find(x => x.key === k) || null : null; };
+Q.houseTrophy = town => { const k = Q.houseOwned(town) && H(town).trophy; return k ? (Q.showThing ? Q.showThing(k) : Q.trophyChoices().find(x => x.key === k)) || null : null; };
 Q.houseHang = (town, key) => { if (off() || !Q.houseOwned(town)) return false; const h = H(town); if ((h.trophy || null) === (key || null) || key && !Q.trophyChoices().some(x => x.key === key)) return false;
   const before = copy(), was = key && Q.trophyAt(key); if (was) delete H(was).trophy; if (key) h.trophy = key; else delete h.trophy;
   if (!commit(before, 'That could not be saved, so nothing has moved.')) return false; if (Q.sfx) Q.sfx('equip'); return true; };
@@ -75522,7 +75536,7 @@ const HX = () => (A.ROOMS && A.ROOMS.house) || {};
 const WALL = { x: 39, y: 3 }, GUEST = { x: 97, y: 49 / 3 };
 const at = (x, y, w, h) => `left:calc(${x}px*var(--hk));top:calc(${y}px*var(--hk));width:calc(${w}px*var(--hk));height:calc(${h}px*var(--hk))`;
 const pic = (u, x, y, w, h, z, extra = '') => u ? `<img class="pxa hs-part" ${extra} src="${u}" style="${at(x, y, w, h)};z-index:${z}" alt="" draggable="false">` : '';
-const trophyPic = (t, big) => t.boss ? { u: A.trophyFineUrl ? A.trophyFineUrl(t.id, false, big) : A.trophyUrl(t.id, false), w: 40, h: 44 } : { u: big > 1 && A.itemBigUrl ? A.itemBigUrl(t.id) : Q.itemFineUrl(t.id, 2), w: 32, h: 32 };
+const trophyPic = (t, big) => t.boss ? { u: A.trophyFineUrl ? A.trophyFineUrl(t.id, false, big) : A.trophyUrl(t.id, false), w: 40, h: 44 } : { u: Q.showUrl && t.kind ? Q.showUrl(t, 2 * big) : big > 1 && A.itemBigUrl ? A.itemBigUrl(t.id) : Q.itemFineUrl(t.id, 2), w: 32, h: 32 };
 UI.houseSceneMore = (town, rk) => { const K = A.fineK ? A.fineK(rk) : 1, two = rk / 3, use = Q.houseUse(town), X = HX(), h = H(town), dec = Q.decorRoom ? Q.decorRoom('house:' + town) : [], out = [];
   const t = Q.houseTrophy(town); if (t) { const p = trophyPic(t, two), w = p.w / 3, hh = p.h / 3; if (t.boss) out.push(pic(p.u, WALL.x, WALL.y, w, hh, 1)); else { if (X.bracket) out.push(pic(part('bracket', () => X.bracket(), 16, 4, K), WALL.x - 1, WALL.y + 12, 16, 4, 1)); out.push(pic(p.u, WALL.x + 5 / 3, WALL.y + 37 / 3 - hh, w, hh, 1)); } }
   const f = use === 'guest' && FOLK[h.lodger];
@@ -75566,9 +75580,9 @@ const workHtml = t => { const sk = Q.workSkill(t), L = Q.workList(t), all = Q.wo
       <div class="btnrow work-go">${go}<button class="btn sm ${loop ? 'on' : ''}" data-do="workloop" data-a="${t}" aria-pressed="${loop}" data-tip="text:When the last job is done, start again from the first. It ends when nothing on the list can be started, or when you stop it.">Go round again</button></div>
       ${rows ? `<ol>${rows}</ol>` : `<p class="house-note">Nothing on the list yet. Pick up to ${U.jobs} jobs, and they’ll be done in this order.</p>`}</section>
     <section class="work-add" aria-label="Add a job"><div class="work-head"><b>Add a job</b></div><div class="work-grid">${shown.map(c => `<button class="work-pick" data-do="workadd" data-a="${t}" data-b="${esc(c.kind + '|' + c.id)}" ${full ? 'disabled' : ''} aria-label="Add ${esc(c.name)}">${jobArt(c, 64)}<b>${esc(c.name)}</b></button>`).join('')}</div>${all.length > SHOWN ? `<button class="btn sm" data-do="tab" data-a="workMore" data-b="${more ? '' : sk}">${more ? 'Show fewer' : `+ ${all.length - SHOWN} more`}</button>` : ''}</section></div>`; };
-const wallExtra = t => ({ slots: [{ name: 'Wall' }], note: 'A boss’s trophy or a champion’s keepsake. While it’s here, it isn’t on the wall at home.', html: () => { const cur = H(t).trophy || null, all = Q.trophyChoices(), card = (key, art, name, state, btn) => `<div class="hfurn decor-card ${key === cur ? 'here' : ''} ${key ? 'placed' : 'decor-none'}" data-trophy="${esc(key || '')}"><span class="hf-art">${art}</span><b>${esc(name)}</b>${state}${btn}</div>`;
-    const none = card(null, '<i class="decor-gap" aria-hidden="true"></i>', 'Empty', all.length ? '' : '<small class="hf-now">Beat a town’s boss and you can hang up its trophy.</small>', `<button class="btn sm" data-do="househang" data-a="${t}" data-b="" ${cur ? '' : 'disabled'}>Leave empty</button>`);
-    return none + all.map(x => { const on = x.key === cur, el = !on && Q.trophyAt(x.key), p = trophyPic(x, 2); return card(x.key, x.boss ? Q.trophyArt(x.id, 64) : `<img class="px" src="${p.u}" width="64" height="64" alt="" draggable="false">`, x.name, `<small class="${on ? 'ok' : 'hf-next'}">${on ? 'On this wall' : el ? `At your ${esc(townName(el))} house` : 'At home, by the fire'}</small>`, on ? `<button class="btn sm" data-do="househang" data-a="${t}" data-b="">Take down</button>` : `<button class="btn sm primary" data-do="househang" data-a="${t}" data-b="${esc(x.key)}">Hang here</button>`); }).join(''); } });
+const wallExtra = t => ({ slots: [{ name: 'Wall' }], note: Q.wallChoices ? 'A trophy, a keepsake or anything you’ve found. Each thing is in one place at a time.' : 'A boss’s trophy or a champion’s keepsake. While it’s here, it isn’t on the wall at home.', html: () => { const cur = H(t).trophy || null, all = Q.wallChoices ? Q.wallChoices(t) : Q.trophyChoices(), found = Q.showFinds ? Q.showFinds().length : 0, card = (key, art, name, state, btn) => `<div class="hfurn decor-card ${key === cur ? 'here' : ''} ${key ? 'placed' : 'decor-none'}" data-trophy="${esc(key || '')}"><span class="hf-art">${art}</span><b>${esc(name)}</b>${state}${btn}</div>`;
+    const none = card(null, '<i class="decor-gap" aria-hidden="true"></i>', 'Empty', all.length ? '' : `<small class="hf-now">Beat a town’s boss and you can hang up its trophy${Q.wallChoices ? ', or find something for the Museum' : ''}.</small>`, `<button class="btn sm" data-do="househang" data-a="${t}" data-b="" ${cur ? '' : 'disabled'}>Leave empty</button>`);
+    return none + all.map(x => { const on = x.key === cur, el = !on && Q.trophyAt(x.key), p = trophyPic(x, 2); return card(x.key, x.boss ? Q.trophyArt(x.id, 64) : `<img class="px" src="${p.u}" width="64" height="64" alt="" draggable="false">`, x.name, `<small class="${on ? 'ok' : 'hf-next'}">${on ? 'On this wall' : Q.showWhere ? esc(Q.showWhere(x.key)) : el ? `At your ${esc(townName(el))} house` : 'At home, by the fire'}</small>`, on ? `<button class="btn sm" data-do="househang" data-a="${t}" data-b="">Take down</button>` : `<button class="btn sm primary" data-do="househang" data-a="${t}" data-b="${esc(x.key)}">Hang here</button>`); }).join('') + (found > 12 ? `<div class="hfurn decor-card decor-none"><span class="hf-art">${ico('museum')}</span><b>Everything you’ve found</b><small class="hf-now">${fmt(found)} things to choose from.</small><button class="btn sm" data-do="showmuseum">Choose from the Museum</button></div>` : ''); } });
 UI.houseBody = t => { const tab = TABS.some(x => x[0] === UI.tab.houseTab) ? UI.tab.houseTab : 'use', u = Q.houseUse(t);
   const tabs = `<div class="tabs house-tabs">${TABS.map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="tab" data-a="houseTab" data-b="${k}" aria-pressed="${tab === k}">${n}</button>`).join('')}</div>`;
   const body = tab === 'decor' && UI.decorPanel ? UI.decorPanel({ id: 'house:' + t }, wallExtra(t)) : tab === 'ups' ? UI.houseUpsHtml(t) + ((u === 'strong' || Q.safeBlueprint && Q.safeBlueprint(t)) && UI.houseSafeHtml ? UI.houseSafeHtml(t) : '') : usesHtml(t) + (u === 'guest' ? guestHtml(t) : u === 'work' ? workHtml(t) : '');
@@ -77917,6 +77931,177 @@ const card = id => { UI.tab = UI.tab || {}; UI.tab.questSelected = id; UI.questT
     if (o && o.ev === 'restored' && UI.DO.openproject) { const open = Object.entries(D.PROJECTS).filter(([k, p]) => p.town === o.key && !p.relic && !S().projects[k]).map(([k]) => k);
       const pick = open.find(k => Q.projectState && Q.projectState(k) === 'ready') || open.find(k => k === S().pinnedProject) || open[0]; if (pick) return UI.DO.openproject(pick); }
     return c0 && c0(id, ...rest); }; }
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc } = Q;
+const N = 4, KIND = /^(relic|curio|find|exhibit|champ|wing|fitting|trophy):./;
+const off = () => !S() || Q.forecasting || (Q.sim && Q.sim.on);
+const got = () => ((S() && S().museum) || {}).got || {}, houses = () => (S() && S().houses) || {};
+const FROM = { r: 'relic', x: 'curio', d: 'find', bell: 'exhibit' }, TO = { relic: 'r', curio: 'x', find: 'd', exhibit: 'bell' };
+const split = k => { const i = String(k).indexOf(':'); return [k.slice(0, i), k.slice(i + 1)]; };
+Q.showKeyOf = mkey => { const [a, id] = split(String(mkey || '')); if (a === 't') return D.TOWNS.some(t => t.boss === id) ? 'trophy:' + id : null; return FROM[a] ? `${FROM[a]}:${id}` : KIND.test(String(mkey || '')) ? mkey : null; };
+Q.showMuseumKey = key => { const [a, id] = split(String(key || '')); return a === 'trophy' ? 't:' + id : TO[a] ? `${TO[a]}:${id}` : key; };
+Q.showKeepsakes = () => { if (!S()) return []; const w = ((S().museum || {}).wings) || {};
+  return [].concat((D.WINGS || []).filter(x => w[x.id]).map(x => ({ key: 'wing:' + x.id, id: x.id, kind: 'wing', name: `${x.name} medal`, text: `For filling the wing. ${x.gives}.` })),
+    (Q.questFittings ? Q.questFittings() : []).map(c => ({ key: 'fitting:' + c.id, id: c.id, kind: 'fitting', name: c.name, text: c.text })),
+    (Q.champKeeps ? Q.champKeeps() : []).map(c => ({ key: c.key, id: c.id, kind: 'champ', name: c.name, text: String(c.label || '').replace(c.name + ': ', '') }))); };
+Q.showThing = key => { if (!S() || !KIND.test(String(key || ''))) return null; const [kind, id] = split(key);
+  if (kind === 'trophy') { const t = D.TOWNS.find(x => x.boss === id), m = D.MON[id]; return t && m && S().towns && S().towns[t.id] && S().towns[t.id].boss ? { key, id, kind, boss: true, name: `${(m.boss && m.boss.short) || m.name} trophy`, text: '' } : null; }
+  if (TO[kind]) { if (!got()[`${TO[kind]}:${id}`]) return null;
+    if (kind === 'curio') { const c = (D.CURIOS || []).find(x => x.id === id); return c ? { key, id, kind, name: c.name, text: c.text } : null; }
+    if (kind === 'exhibit') { const e = ((D.RAIDS || {}).exhibits || []).find(x => x.id === id); return e ? { key, id, kind, name: e.name, text: e.text } : null; }
+    const it = D.ITEMS[id]; return it ? { key, id, kind, name: it.name, text: it.desc || '' } : null; }
+  return Q.showKeepsakes().find(x => x.key === key) || null; };
+Q.showFinds = () => Object.entries(got()).map(([k, at]) => ({ k: Q.showKeyOf(k), at })).filter(x => x.k && !/^trophy:/.test(x.k)).sort((a, b) => b.at - a.at).map(x => Q.showThing(x.k)).filter(Boolean);
+
+const blank = () => ({ shelf: Array(N).fill(null), had: [] });
+const onWall = key => Object.keys(houses()).find(t => houses()[t] && houses()[t].trophy === key) || null;
+Q.showAt = key => { if (!S() || !key) return null; const i = ((S().show || {}).shelf || []).indexOf(key); if (i >= 0) return 'shelf:' + i; const t = onWall(key); return t ? 'house:' + t : null; };
+const there = place => { const [a, b] = split(place); return a === 'shelf' ? Q.showShelf()[+b] || null : (houses()[b] || {}).trophy || null; };
+const set = (place, key) => { const [a, b] = split(place); if (a === 'shelf') S().show.shelf[+b] = key; else if (key) houses()[b].trophy = key; else delete houses()[b].trophy; };
+const fits = (key, place) => !!place && !(/^shelf:/.test(place) && /^trophy:/.test(key));
+const settle = () => { if (off()) return (S() && S().show) || blank(); let z = S().show; const keeps = Q.showKeepsakes().map(x => x.key);
+  if (!z) { z = S().show = blank(); const g = got(), list = [].concat(keeps.filter(k => /^wing:/.test(k)), Object.values(D.ITEMS).filter(it => it.type === 'relic' && g['r:' + it.id]).map(it => 'relic:' + it.id), (D.CURIOS || []).filter(c => g['x:' + c.id]).map(c => 'curio:' + c.id), keeps.filter(k => !/^wing:/.test(k)), Q.showFinds().map(x => x.key));
+    for (const k of new Set(list)) { const i = z.shelf.indexOf(null); if (i < 0) break; if (!onWall(k)) z.shelf[i] = k; } z.had = keeps; return z; }
+  for (const k of keeps) if (!z.had.includes(k)) { z.had.push(k); offer(k); }
+  return z; };
+const offer = key => { const z = S().show, i = z.shelf.indexOf(null); if (i >= 0 && !Q.showAt(key)) z.shelf[i] = key; };
+Q.showShelf = () => (settle().shelf || []).slice(0, N);
+Q.showPut = (key, place) => { if (off() || !Q.showThing(key)) return false; settle();
+  if (place && !(/^shelf:[0-3]$/.test(place) || /^house:/.test(place) && Q.houseOwned && Q.houseOwned(place.slice(6)))) return false;
+  const was = Q.showAt(key); if (was === (place || null) || place && !fits(key, place)) return false;
+  const before = JSON.parse(JSON.stringify(S())), other = place ? there(place) : null;
+  if (was) set(was, null); if (place) set(place, key); if (other && was && fits(other, was)) set(was, other);
+  if (Q.save && Q.save() === false) { Q.S = before; if (Q.xpAliases) Q.xpAliases(Q.S); if (Q.fxDirty) Q.fxDirty(); Q.invDirty = true; if (Q.toast) Q.toast('That could not be saved, so nothing has moved.', true); return false; }
+  if (Q.sfx) Q.sfx('equip'); return true; };
+{ const scan0 = Q.museumScan; if (scan0) Q.museumScan = (...a) => { const had = !!(S() && S().show), fresh = scan0(...a) || []; if (off()) return fresh; if (!had) { if (fresh.length) settle(); return fresh; }
+  settle(); for (const f of fresh) { const k = Q.showKeyOf(f.entry && f.entry.key); if (k && !/^trophy:/.test(k)) offer(k); } return fresh; }; }
+
+(Q.saveChecks = Q.saveChecks || []).push(st => { const z = st.show; if (z === undefined) return; if (!z || typeof z !== 'object' || Array.isArray(z)) { delete st.show; return; }
+  const list = L => [...new Set((Array.isArray(L) ? L : []).filter(k => typeof k === 'string' && KIND.test(k)))], walls = new Set(Object.values(st.houses || {}).map(h => h && h.trophy).filter(Boolean)), seen = new Set(), src = Array.isArray(z.shelf) ? z.shelf : [];
+  st.show = { shelf: Array.from({ length: N }, (_, i) => { const k = src[i]; if (typeof k !== 'string' || !KIND.test(k) || /^trophy:/.test(k) || seen.has(k) || walls.has(k)) return null; seen.add(k); return k; }), had: list(z.had) }; });
+
+const DAY = t => t > 1e11 ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+Q.shelfNow = () => Q.showShelf().map((k, i) => { const x = k && Q.showThing(k); if (!x) return null; const at = DAY(got()[Q.showMuseumKey(k)]);
+  return { key: k, id: x.id, slot: i, medal: x.kind === 'wing', curio: x.kind === 'curio' || x.kind === 'fitting', exhibit: x.kind === 'exhibit', name: x.name, label: `${x.name}${at ? `, found ${at}` : ''}`, act: ['hearthgo', 'museum:' + Q.showMuseumKey(k)] }; }).filter(Boolean);
+Q.houseHang = (town, key) => { if (off() || !Q.houseOwned || !Q.houseOwned(town)) return false; const cur = houses()[town].trophy || null; return key ? Q.showPut(key, 'house:' + town) : cur ? Q.showPut(cur, null) : false; };
+const NEW = 12;
+Q.wallChoices = town => { const list = (Q.trophyChoices ? Q.trophyChoices() : []).map(c => Q.showThing(c.key)).filter(Boolean), has = k => list.some(x => x.key === k), cur = Q.showThing((houses()[town] || {}).trophy); if (cur) { const i = list.findIndex(x => x.key === cur.key); if (i >= 0) list.splice(i, 1); list.unshift(cur); }
+  let n = 0; for (const x of Q.showFinds()) { if (n >= NEW) break; if (!has(x.key)) { list.push(x); n++; } } return list; };
+Q.showWhere = key => { const at = Q.showAt(key); if (!at) return /^trophy:/.test(key) ? 'At home, by the fire' : 'Put away'; return /^shelf:/.test(at) ? 'On the shelf at home' : `At your ${D.TOWN[at.slice(6)].name.replace(/^The /, '')} house`; };
+
+const A = Q.pixelArt; if (!A || !UI || typeof document === 'undefined' || !document.createElement('canvas').getContext) return;
+const made = {}, sheet = (key, g, k) => { const ck = key + '@' + k; if (made[ck] !== undefined) return made[ck]; if (!g || !A.ROOMS || !A.ROOMS.canvas) return ''; const u = A.ROOMS.canvas(g, 16 * k, 16 * k).toDataURL(); if (A.setLogical) A.setLogical(u, 16, 16); return (made[ck] = u); };
+const HR = () => (A.ROOMS && A.ROOMS.hearth) || {}, HM = () => A.HANDMADE || {};
+Q.showUrl = (x, k = 2) => { if (!x) return ''; k = Math.max(1, Math.round(k));
+  if (x.kind === 'curio' || x.kind === 'fitting') return HR().curio ? sheet(x.key, HR().curio(x.id), k) : '';
+  if (x.kind === 'wing') return HR().medal ? sheet(x.key, HR().medal(Math.max(0, (D.WINGS || []).findIndex(w => w.id === x.id))), k) : '';
+  if (x.kind === 'exhibit') { const f = HM().EXHIBITS && HM().EXHIBITS[x.id]; return f ? sheet(x.key, f(), k) : ''; }
+  if (x.kind === 'trophy') return '';
+  return k === 4 && A.itemBigUrl ? A.itemBigUrl(x.id) || Q.itemFineUrl(x.id, 4) : Q.itemFineUrl(x.id, k); };
+const pic = (x, px) => x.kind === 'trophy' ? Q.trophyArt(x.id, px) : `<img class="px" src="${Q.showUrl(x, px / 16)}" width="${px}" height="${px}" alt="" draggable="false">`;
+UI.showPic = pic;
+Q.curioUrl = (id, k = 1) => HR().curio ? sheet('curio:' + id, HR().curio(id), 2 * k) : '';
+
+const townName = t => D.TOWN[t] ? D.TOWN[t].name.replace(/^The /, '') : t;
+const spot = (x, place, label, name) => { const here = there(place), o = here && Q.showThing(here), on = here === x.key, tip = on ? `${label}. Click to put it away` : o ? `${label}: ${o.name}. Click to put this here instead` : `${label}, empty`;
+  return `<button type="button" class="show-spot ${on ? 'on' : ''} ${o ? '' : 'empty'}" data-do="showput" data-a="${esc(x.key)}" data-b="${esc(place)}" aria-pressed="${on}" aria-label="${esc(tip)}" data-tip="text:${esc(tip)}"><span class="show-art">${o ? pic(o, 48) : '<i class="decor-gap" aria-hidden="true"></i>'}</span>${name ? `<small>${esc(name)}</small>` : ''}</button>`; };
+UI.showHtml = mkey => { const key = Q.showKeyOf(mkey), x = key && Q.showThing(key); if (!x) return ''; const own = Q.housesOwned ? Q.housesOwned() : [], boss = x.kind === 'trophy'; if (boss && !own.length) return '';
+  const shelf = boss ? '' : `<span class="k">Shelf at home</span><div class="show-row" role="group" aria-label="Shelf at home">${Array.from({ length: N }, (_, i) => spot(x, 'shelf:' + i, `Shelf at home, place ${i + 1}`)).join('')}</div>`;
+  const walls = own.length ? `<span class="k">${own.length > 1 ? 'Wall of a town house' : 'Wall of your town house'}</span><div class="show-row show-walls" role="group" aria-label="Wall of a town house">${own.map(t => spot(x, 'house:' + t, `${townName(t)} house`, townName(t))).join('')}</div>` : '';
+  return `<section class="show-pick"><h3>Put it on show</h3>${boss ? `<p class="show-note">${onWall(key) ? '' : 'It’s over the fire at home.'}</p>` : ''}${shelf}${walls}</section>`; };
+UI.DO = UI.DO || {};
+UI.DO.showput = (key, place) => { const was = Q.showAt(key), sc = document.querySelector('.mu-card'), top = sc ? sc.scrollTop : 0; if (!Q.showPut(key, was === place ? null : place)) return; if (Q.sceneDirty) Q.sceneDirty();
+  UI.render(false); const s2 = document.querySelector('.mu-card'); if (s2) s2.scrollTop = top; const b = document.querySelector(`.show-spot[data-b="${place}"]`); if (b) b.focus({ preventScroll: true }); };
+UI.DO.showmuseum = () => { UI.museumSel = null; Q.go('museum'); };
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, D = Q.data, S = () => Q.S;
+const L = D.SHOW_LETTERS = [
+  ['merrow', 'curio:star', 'I put my hand near the fallen star {at}, and it’s still warm. I’ve read everything we have about stars (it’s one page, and half of it is about a horse) and it doesn’t say how long they take to cool. Could you keep a note for me? Mondays would do.'],
+  ['ilsa', 'curio:traveller', 'I’ve seen the stranger’s map {at}. They’ve put my harbour on the wrong side of the hill. Two ships this month have asked me the way to the other Saltmere, so now I know who they’ve been talking to.'],
+  ['orrin', 'curio:bandits', 'I have read both sides of the toll board {at}. A cart is two pence on the front and five on the back. I have told the Fenwicks, who paid five.'],
+  ['grotta', 'curio:raid', 'I saw the gate bar {at}. Whoever made it knew the job. It bent and it held. I could straighten it for you, but I would sooner you left it.'],
+  ['vess', 'curio:merchant', 'I’ve seen the mule’s bell {at}. The merchant has been through our gate since then, and I had to count the mule twice because I didn’t hear it come in. If you see them, please say the new bell is too quiet.'],
+  ['hettie', 'curio:festival', 'That festival ribbon {at} has a stain on it, dear. It’s Mabel’s elderflower, I’d know it anywhere. A bit of salt will lift it, and don’t tell her I said so.'],
+  ['piers', 'curio:recipes', 'I have seen the cook’s secret {at}. I did not read it. I looked at the ceiling. There are four people coming to dinner on Monday, and I should very much like to read it.'],
+  ['rook', 'exhibit:whistle', 'I saw the captain’s whistle {at}. I got it as far as my mouth once and couldn’t do it. He blew that on our hill, and my dad went up the belfry stairs. Please leave it where it is. I’m glad it’s with somebody who won’t blow it.'],
+  ['herald', 'fitting:bloom', 'I saw the flower {at}. There used to be a whole bank of them under the King’s window, and I was asked to water it on Thursdays. I am sorry, that was some time ago. Does yours like Thursdays?'],
+  ['wren', 'fitting:questmaster', 'That cup {at} was my idea, pet. The smith wanted to do you a plate, and I said you’d only eat off it. I’ve told Mabel it wants dusting on Fridays, and she’s told me whose job that is.'],
+  ['orrin', 'trophy:grubnash', 'I have looked at Grubnash {at}. I stood to attention, out of habit, and then I told him about the Fenwicks’ washing. He took four sheets, and we have had three of them back.'],
+  ['bramble', 'trophy:oldtusk', 'That’s Old Tusk {at}, isn’t it? He had my whole row of leeks two years running, and Peter still won’t go past the gate. I’ve told Peter he can come out now, dear, and he’s having a think about it.'],
+  ['tolla', 'trophy:barnacle', 'I saw Barnacle {at}. He owes me for eleven hull plates, two days’ work and a box of nails, so that’s four hundred and ten coins. I don’t suppose he left anything in the hat?'],
+  ['brunn', 'trophy:frostmaw', 'You’ve got Frostmaw {at}! I laughed so hard that I dropped a ladle. Did I ever tell you about the winter he got into the brewhouse? There were nine of us and only the one door, and, oh, that’s the soup. I’ll tell you when you’re next in.'],
+  ['alder', 'trophy:morwenna', 'I’ve seen Morwenna {at}. Don’t eat your tea under her, it’s bad for the stomach. If you’ve been sleeping in that room, take mint and honey, and turn her to face the window.'],
+  ['kael', 'trophy:pyrrhax', 'I saw Pyrrhax {at}. Mind yourself when you take that down, it must weigh a ton. I’ve been frightened of that face since I was six, so I gave it a wave. Then I had three mugs of water and went back and waved again.'],
+  ['seren', 'trophy:zephyrion', 'May I ask you something? When you sit under Zephyrion {at}, is it quiet? He kept us all awake for years. On Thursday I slept right through until the bell, and I had forgotten what that was like.'],
+  ['warden', 'trophy:hollowking', 'I saw the King {at}. I used to stand at his door. He looks smaller now. Thank you for hanging him near a window. He did not like the dark.'],
+  ['ilsa', 'fish', 'I came up with the accounts on Tuesday and saw {it} {at}. Every boat in the harbour has asked me what you caught it on, and I’ve told them worms. Please don’t say otherwise until the Grey Gannet has sailed.'],
+  ['piers', 'fish', 'I have seen {it} {at}, and I stood in front of it for some time. I know that it is gold and that one cannot cook it. I have written down a sauce anyway, with butter and a little dill.'],
+  ['sorrel', 'heart', 'Sorry to bother you with this. I saw {it} {at}, and I counted the rings while my tea was cooling. I got to two hundred and eleven. I could be out by one or two, because there’s a knot in the way.'],
+  ['wynn', 'heart', 'I saw {it} {at}. I thought it was a loaf. I did pick it up, sorry. There’s a beetle hole in the back, so something lived in it once.'],
+  ['brannoc', 'geode', 'I had a look at {it} {at}. I’ve been breaking rocks for forty years and I’ve never had one open like that. I’d have sold it, but I think you’re right to keep it.'],
+  ['dagna', 'geode', 'Right. I saw {it} {at}. Is it held up with pegs, or only nails? Because I’d want pegs with a rock that weight, and I’d want nobody sitting under it. Go and look, and then write and tell me.'],
+  ['whisper', 'cameo', 'Is that {it} {at}? I know who dropped it. Shall I tell you what they’re offering for it? It’s fourpence and a pie, so I’d leave it where it is.'],
+  ['hettie', 'cameo', 'I saw {it} {at}, dear, and I know whose collar it belongs on. She told the whole church that it was at the jeweller’s. I won’t say a word to her, and don’t you either.'],
+  ['wynn', 'animal', 'I saw {it} {at}. It’s very, um. They’ve got the head right. People always get the head wrong. I sat and looked at it until my tea went cold.'],
+  ['bramble', 'animal', 'I saw {it} {at} and I told Duchess about it, dear. She’d like to know why nobody has done one of her. I said she would have to sit still for it, so I don’t think we’ll hear any more.'],
+  ['bramble', 'crop', 'Peter has found out about {it} {at}, so I’m keeping the gate shut. I grew one nearly as big the year the roof came off, dear, but it was only an ordinary one and we ate it.'],
+  ['mabel', 'crop', 'I saw {it} {at} and I stood there working out how many it would feed, and I’d got to thirty with gravy before I remembered it’s gold, love, and now I can’t look at it without wanting my dinner.'],
+  ['ilsa', 'sail', 'I saw {it} {at} when I brought the tide tables round. The captain of the Plover says he nearly had one of those in the spring. He says that about everything, so I’ve charged him the usual mooring.'],
+  ['silt', 'sail', 'I’ve had a good look at {it} {at}, duck. I know two people who’d pay for that, and one of them still owes me for a boat. You hang on to it until he’s settled up with me.'],
+  ['aldous', 'fossil', 'I stopped at your place to get my breath back, and I saw {it} {at}. We’ve got one like it holding the refectory door open. I’ve asked the Abbot if we ought to be more careful with it, and she’s thinking. It was barley soup today.'],
+  ['merrow', 'fossil', 'I have been to see {it} {at}. I’ve drawn it (twice, because the first one was mostly my thumb) and put it in the catalogue under snails, since that drawer had room. It may not be a snail.'],
+  ['rook', 'exhibit', 'I’ve been to look at {it} {at}. I had it down in my notes under the wrong town, so I’ve crossed that out and written it in again. I stayed about ten minutes. I hope you don’t mind.'],
+  ['wren', 'exhibit', 'I saw {it} {at}, pet. It made me think of Rook’s mother. She used to dry the bell ropes by my fire, two at a time, and she always put a sheet down first.'],
+  ['sibbie', 'champ', 'I had twopence on you losing that one, and then I saw {it} {at}, so I’ve had to pay Tam. I’ve told everybody that I know you, and, hang on, that was a lovely shot. Anyway, well done.'],
+  ['corwen', 'champ', 'I have seen {it} {at}, so I understand that you won. I asked somebody who was there about your back foot, and they say it moved. Congratulations, and please practise that.'],
+  ['pell', 'wing', 'I’ve seen {it} {at}. A full wing is ten out of ten, and I don’t give tens. Then I went and read the labels, and there’s an apostrophe missing from one of them, so you’ve got nine.'],
+  ['mabel', 'any', 'I popped in to see to your fire and there was {it} {at}, so I dusted round it, and then the baker’s boy wanted to see it as well, and he’d told half the street before I’d got my coat on, so you might get people knocking, love.'],
+  ['wren', 'any', 'I came round to see if you’d eaten, pet, and you were out, and I saw {it} {at}. I sat down to look at it and I must have dropped off, because it was dark when I got up. I’ve borrowed your lantern.'],
+  ['brannoc', 'any', 'I saw {it} {at}. It wants something deeper to stand on, and I’ve got a bit of ash that would do. I’ll bring it round on Thursday if I remember. If I don’t, it’s behind my door.'],
+  ['hrod', 'any', 'I have seen {it} {at}. Two of my men asked if they could see it as well, so I let them go together, in daylight, and they were back before the snow. They have talked about it at every breakfast since.'],
+  ['marro', 'any', 'I RAN all the way round to see {it} {at}! Then I ran home, and I’d forgotten which way it was facing, so I ran back. That’s nine miles. You could have done them with me!'],
+  ['dunmore', 'any', 'I saw {it} {at}. It’s level. No, it’s a touch low on the left, I checked with a string. My dad used a folded bit of card for that, so I’ve left you a bit of card.'],
+  ['lysa', 'any', 'I saw {it} {at}. Wilf would have liked that. He collected spoons, and we buried him with the good ones. I stopped for a minute and told him about it.'],
+  ['vess', 'any', 'I saw {it} {at}, so I’ve put it on your list. That’s one. I’ll count it again in the spring, and I’d like there to be one then as well, in the same condition.'],
+  ['ignis', 'any', 'I saw {it} {at}, and I also saw that your back window doesn’t lock. That worried me, so I’ve asked the patrol to walk past twice a night. Please get the window seen to.'],
+  ['hester', 'any', 'There’s a gentleman in room two who walked here from Highstairs, because somebody told him about {it} {at}. I’ve given him the lamb and a map to yours. It’s fourpence with breakfast, and he’ll be with you on Friday.'],
+  ['sibbie', 'any', 'Tam says {it} {at} is a copy, and I’ve got threepence on it being real. Could you tell him? I’d ask him to come and look, but he’s about to shoot, and, oh, that’s gone in the pond.'],
+  ['whisper', 'any', 'I let myself in to look at {it} {at}. Did you know your door sticks? It doesn’t now. I haven’t taken anything, and you can count if you like. I did.'],
+  ['orrin', 'any', 'I have seen {it} {at}, and I have entered it in the watch book with a drawing. If it is ever stolen, we shall know what to look for. My nephew did the drawing, and he has given it a hat.'],
+  ['hettie', 'any', 'I saw {it} {at} with nothing under it, dear. I’ve cut you a piece of green felt. It’s off the end of Orrin’s curtains, so if he asks, you’ve no idea where it came from.'],
+  ['grotta', 'any', 'I saw {it} {at}. It is good. I looked at it for a while. I have nothing to add, but I wanted to write and say so.'],
+  ['tolla', 'any', 'I saw {it} {at}, and it’s held up with two bent nails. I can do you a proper bracket, iron, black finish, ready by Friday, for eleven coins. It’s ten if I can have the nails.'],
+  ['warden', 'any', 'I saw {it} {at}. I do not often go into houses. It was warm. I looked at it for a long time, and then I put the chair back where it was.'],
+  ['seren', 'any', 'Where did you find {it}? I saw it {at}, and I’ve asked everybody at supper to guess. So far we’ve had a ditch, a wedding and the sea. I’d like to know who’s won.'],
+  ['alder', 'any', 'I saw {it} {at}. You’ll have a stiff neck from looking up at it, whether you’ve noticed yet or not. Goose fat and a warm scarf, and lie on your back for an hour.'],
+  ['brunn', 'any', 'I told the whole table about {it} {at}, and they all wanted to know how you got it, so I’ve been telling them. There was a storm, wasn’t there? There’s a storm in it now. And a bear, because, hang on, the pan’s catching.'],
+].map(([who, about, text], i) => ({ id: `${who}:${about}`, who, about, text }));
+
+const KIND = { fishing: 'fish', woodcutting: 'heart', mining: 'geode', thieving: 'cameo', hunting: 'animal', farming: 'crop', sailing: 'sail', exploration: 'fossil' };
+const NAMED = { heart: /heart$/i, geode: /geode$/i, cameo: /cameo$/i, animal: /trophy$/i, fossil: /^fossil/i, crop: /^(golden|solid-gold)/i, fish: /^golden/i };
+Q.showKind = x => { if (!x) return 'any'; if (x.kind !== 'find') return ({ exhibit: 'exhibit', champ: 'champ', wing: 'wing', trophy: 'trophy' })[x.kind] || 'any';
+  const r = (D.DEPTH_RARE || {})[x.id], k = r && KIND[r.skill]; return k && !r.legend && (!NAMED[k] || NAMED[k].test(x.name)) ? k : 'any'; };
+Q.showCalled = x => { if (!x) return ''; const n = x.name; if (x.kind === 'wing') { const w = (D.WINGS || []).find(v => v.id === x.id); return `the medal for ${w && /^(Lucky|Curios)/.test(w.name) ? '' : 'the '}${w ? w.name.replace(/^The /, '') : 'Museum'}`; }
+  if (/lost cameo$/i.test(n)) return 'the lost cameo'; if (/^(Edda|Greymuzzle|Spratt|Cinderjaw|Sir Rattlesby)’s /.test(n)) return n;
+  const bare = n.replace(/^(An?|The) /, ''); if (/^(Miller|Lamplighter)’s /.test(bare)) return 'the ' + bare.toLowerCase();
+  return 'the ' + (/^King’s/.test(bare) ? bare : Q.lowItem ? Q.lowItem(bare) : bare.toLowerCase()); };
+const town = t => (D.TOWN[t] ? D.TOWN[t].name.replace(/^The /, '') : t);
+const where = (at, lodger) => /^shelf:/.test(at) ? 'on your shelf at home' : lodger ? 'on the wall here' : `on the wall of your ${town(at.slice(6))} house`;
+Q.showSay = (line, x, at, lodger) => line.text.replace('{it}', Q.showCalled(x)).replace('{at}', where(at, lodger));
+Q.showNotice = (met, letters, only = null) => { if (!S() || !Q.showAt || Q.forecasting) return null; const told = new Set(letters.map(l => l.thing).filter(Boolean)), used = new Set(letters.map(l => l.line).filter(Boolean)), sent = id => letters.filter(l => l.from === id).length;
+  const walls = Object.entries(S().houses || {}).filter(([t, h]) => h && h.trophy && (!only || t === only.town)).map(([t, h]) => [h.trophy, 'house:' + t]), shelf = only ? [] : Q.showShelf().map((k, i) => [k, 'shelf:' + i]);
+  let best = null; for (const [key, at] of walls.concat(shelf)) { const x = key && !told.has(key) && Q.showThing(key); if (!x) continue; const kind = Q.showKind(x);
+    for (const l of L) { if (used.has(l.id) || !(only ? l.who === only.who : met.includes(l.who))) continue; const fit = l.about === key ? 3 : l.about === kind ? 2 : l.about === 'any' ? 1 : 0; if (!fit) continue;
+      const score = fit * 100 - sent(l.who); if (!best || score > best.score) best = { score, from: l.who, thing: key, line: l.id, text: Q.showSay(l, x, at, !!only) }; } }
+  if (best) delete best.score; return best; };
 })();
 
 </script>
@@ -81788,8 +81973,8 @@ Q.tipCard = (kind, arg, h, t) => {
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
 const commit=sets('yardcollect homebuild fleetpatch gauntrace gauntrun mademake madeshow minefit potempty herdfollow ruinset townspec supperhost workstart joinfit attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput orderhand depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
-const select=sets('beastout homego fleetpick fleetisle fleetwant gauntpick boardguard boardwind benchcat castshape alchto madepick madelook flaskpick flaskbrew grovepick groveplan grovenext minepick mineuse mineore potpick potwater roundadd rounddrop roundpick keepyoung walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgeinfuse forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('homecatch gauntgo gaunttitle madeuse madeopen qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle orderroute orderswap noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback chartopen copystring pastestring saveexit plan bell mute shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const select=sets('showput beastout homego fleetpick fleetisle fleetwant gauntpick boardguard boardwind benchcat castshape alchto madepick madelook flaskpick flaskbrew grovepick groveplan grovenext minepick mineuse mineore potpick potwater roundadd rounddrop roundpick keepyoung walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgeinfuse forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
+const nav=sets('showmuseum homecatch gauntgo gaunttitle madeuse madeopen qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle orderroute orderswap noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback chartopen copystring pastestring saveexit plan bell mute shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.stand-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';

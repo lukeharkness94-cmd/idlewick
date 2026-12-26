@@ -177,4 +177,9 @@
 :root:root #view .hb-who>.bar{height:8px}
 :root:root #view .hb-drill .rs-drills{margin:0;display:flex;align-items:center;gap:10px;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body)}
 :root:root #view .hb-food{font:var(--fw-regular) var(--fs-body)/var(--lh-snug) var(--f-body)}
+/* on show (js/on_show.js): a place on the shelf or a wall, and what stands there now */
+:root:root:root:root #view .show-spot{display:grid!important;justify-items:center;align-content:start;gap:4px;width:100%;min-width:0;min-height:64px;padding:8px 2px!important;margin:0!important}
+:root:root #view .show-spot .show-art{display:grid;place-items:center;width:48px;height:48px}
+:root:root #view .show-spot .show-art :is(img,.trophy-art,span){display:block;max-width:none;image-rendering:pixelated}
+:root:root #view .show-spot small{font:var(--fw-regular) var(--fs-meta)/var(--lh-tight) var(--f-body);color:var(--ink);text-align:center;white-space:normal}
 }
