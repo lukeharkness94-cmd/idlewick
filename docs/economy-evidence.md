@@ -251,3 +251,21 @@ over a shop's price for the same goods.
 So orders add about a fifth of what the best job earns, to somebody who does nothing else and never walks anywhere, and each pays the
 work's XP once more. A hero who leaves the game for an hour gets three notes done at most. The sim can't say how it feels to be asked.
 
+### With craft towns (26 Dec 2026)
+
+`CRAFT=1 node scripts/sim-orders.cjs 100`: a hundred hours of nothing but orders at each level, one job at a time. The bonus is the most a
+hero could have by then, every town reached restored, given all five improvements and made a craft town. "As they come" does the first
+note each time; "picking" does the best paid of the three for its time and swaps the worst every five minutes. All coins an hour, the goods' own worth included.
+
+| Level | Bonus | As they come, plain | with the bonus | Picking, plain | with the bonus | Best job, ordinary shop | Best job, market town |
+|---|---|---|---|---|---|---|---|
+| 25 | 40% | 6,300 | 8,800 | 10,500 | 14,800 | 27,700 | 31,900 |
+| 45 | 50% | 17,000 | 25,600 | 36,700 | 55,000 | 68,200 | 78,400 |
+| 65 | 60% | 28,800 | 46,000 | 70,100 | 112,200 | 184,700 | 212,400 |
+| 80 | 70% | 46,900 | 79,700 | 138,400 | 235,200 | 184,700 | 212,400 |
+| 95 | 80% | 75,100 | 135,200 | 228,000 | 410,400 | 337,500 | 388,100 |
+
+Taking orders as they come never reaches the best job. Picking them beats it only from about 80, by 6 to 11% over a market town's prices,
+and needs somebody at the screen for each one (13 to 16 an hour). Limits: no tools, travel or choosing time; the time for a kill,
+a lift or a lap is an estimate; up to a fifth of the notes at 25, and 2 to 8% later, have goods the sim can't time and are swapped away.
+

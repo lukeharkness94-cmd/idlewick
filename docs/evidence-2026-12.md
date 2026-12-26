@@ -125,6 +125,7 @@ that touches coins most, so it is the worst case.
 One run of each, and the two players' days drift apart after the first week, so read it as "about a tenth more coins". It doesn't change
 the finding above: coins pile up from about hour 135 whatever a town is known for. Craft towns can't be tested this way, because
 neither player takes orders; each fully improved craft town adds 10% to what an order pays, so 80% with all eight.
+They have a test of their own in docs/economy-evidence.md (With craft towns).
 
 ### Left out
 

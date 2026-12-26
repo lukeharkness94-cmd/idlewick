@@ -20,8 +20,8 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Where the game is (26 Dec 2026)
 
-- `main` and `claude/confident-darwin-sbnqyu` hold the programme up to step 12 (c9f48ea). Step 13 (housekeeping, the last step) is in
-  local commits on that branch until the owner says to push. Nothing is pushed without the owner's word.
+- `main` and `claude/confident-darwin-sbnqyu` hold the whole programme, step 13 included (9505370, pushed 26 Dec). Nothing is
+  pushed without the owner's word.
 - Every system in AGENTS.md §5 is built: 22 skills, eight towns with bosses, restoration and grand openings, quests in
   three tiers, the Notice board (three people's orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
   museum, world events, the ships' fleet, the beasts' homes, the cottage, the barber, tailor and town houses with upgrades, town
