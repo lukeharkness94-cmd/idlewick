@@ -8732,11 +8732,11 @@ html.short:root .house-use .ic{margin-top:0}
 :root:root:root:root.lw-1800 #view .forge-foot .need-tiles{grid-column:1/-1;display:flex!important;flex-wrap:wrap;margin:0!important;gap:8px!important;justify-content:flex-start}
 :root:root.lw-1800 #view .forge-foot>.forge-go{grid-column:2}
 :root:root.lw-1800 #view .forge-foot>.forge-cost>p{grid-column:1}
-:root:root.lw-1800 #view .forge-opts{gap:6px!important}
+:root:root.lw-1800 #view .forge-opts{gap:8px!important}
 :root:root.short #view .forge-kind{gap:8px!important;padding-right:6px!important}
 :root:root.short #view .forge-kind-pic{width:64px!important}
 
-:root:root:root:root #view>.activity-workspace.bench-ench{grid-template-columns:240px minmax(0,1080px)!important}
+:root:root:root:root #view>.activity-workspace.bench-ench{grid-template-columns:272px minmax(0,1080px)!important}
 :root:root:root:root #view .bench-ench>.ench-bench{grid-column:2!important;gap:10px!important}
 :root:root #view .ench-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;flex:none}
 :root:root:root:root #view .ench-head .lr-portrait{display:grid!important;place-items:center;width:104px;height:104px;min-height:0!important;margin:0!important;padding:0;border-radius:8px;background:#c3c7c9;box-shadow:inset 0 0 0 2px #8b9198}
@@ -8753,8 +8753,11 @@ html.short:root .house-use .ic{margin-top:0}
 :root:root:root:root #view .ench-foot .recipe-ingredients{margin:10px 0 0!important}
 :root:root:root:root #view .ench-foot .activity-actions{margin:0!important;padding:0!important}
 :root:root:root:root #view .ench-foot .task-primary{min-width:220px;width:auto!important}
-:root:root:root:root.lw-1600 #view>.activity-workspace.bench-ench{grid-template-columns:204px minmax(0,1080px)!important}
-:root:root:root:root.lw-1300 #view>.activity-workspace.bench-ench{grid-template-columns:204px minmax(0,1fr)!important}
+:root:root:root:root.lw-1600 #view>.activity-workspace.bench-ench{grid-template-columns:240px minmax(0,1080px)!important}
+:root:root:root:root.lw-1600 #view .ench-row-element .ench-opt{gap:8px!important;padding-right:4px!important}
+:root:root:root:root.lw-1600 #view .ench-row-element .forge-opt-pic{width:44px!important;height:44px!important}
+:root:root:root:root.lw-1600 #view .ench-row-element .forge-opt-pic :is(img,.activity-item-art){width:32px!important;height:32px!important}
+:root:root:root:root.lw-1300 #view>.activity-workspace.bench-ench{grid-template-columns:240px minmax(0,1fr)!important}
 
 :root:root.short .made-scene{min-height:112px}
 :root:root:root:root.short #view .made-designs .stand-words small{display:none}
@@ -76413,6 +76416,11 @@ if (shopV0) UI.V.shop = (...a) => { const h = shopV0(...a), id = UI.shopTab === 
   return h.includes('</div><div class="shop-detail-actions">') ? h.replace('</div><div class="shop-detail-actions">', line + '</div><div class="shop-detail-actions">') : h; };
 UI.DO.cwforge = rid => { const r = D.RECIPES[rid]; if (!r) return; const base = recipeBase(r); UI.returnTo = { page: UI.view, label: 'Shop' };
   if (base && UI.openForge) return UI.openForge({ base }); UI.focusTask(D.SK[r.skill].page, rid); };
+const finished = r => { baseSet(); const from = Object.keys(INTO).find(k => INTO[k] === r); return from ? Q.weaponCopies(from).filter(c => c.id !== from).sort((a, b) => D.ITEMS[b.id].build.mw - D.ITEMS[a.id].build.mw)[0] || null : null; };
+if (UI.recipeGateLinks) { const links0 = UI.recipeGateLinks; UI.recipeGateLinks = r => { const h = links0(r), c = r && /^infuse_/.test(r.id) ? finished(r) : null; if (!c || !UI.openForge) return h;
+  const rec = Q.customRecipeOf(Q.baseOf(rootOf(Q.baseOf(c.id)))), sk = D.SK[rec ? rec.skill : 'smithing'], b = D.ITEMS[c.id].build, on = [b.grip ? `${WOOD_NAME[b.grip].toLowerCase()} ${Q.gripPart(c.id)}` : '', b.mw ? Q.mwName(b.mw) : ''].filter(Boolean).join(' and ');
+  return h + `<p class="cw-shop">To keep the ${esc(on)} on your ${esc(Q.lowItem(D.ITEMS[c.id].name))}, turn it into ${esc(D.ITEMS[Q.infuseTo(c.id)].name.split(/[ -]/)[0].toLowerCase())} at the ${sk.id === 'crafting' ? 'workbench' : 'forge'}. <button type="button" class="route-chip route-icon skill-route" data-do="cwinfuse" data-a="${r.id}" aria-label="Open your ${esc(Q.lowItem(D.ITEMS[c.id].name))} at ${esc(sk.name)}">${UI.activityIcon(sk.page)}<span class="route-label">${esc(sk.name)}</span></button></p>`; }; }
+UI.DO.cwinfuse = rid => { const r = D.RECIPES[rid], c = r && finished(r); if (!c || !UI.openForge) return; UI.returnTo = { page: UI.view, label: 'Enchanting' }; UI.openForge({ base: rootOf(Q.baseOf(c.id)), from: c.place + '|' + c.id, to: Q.infuseTo(c.id) }); };
 })();
 
 </script>
@@ -76762,11 +76770,12 @@ const big = (id, layer) => { const a = A(); if (!id) return '';
   if (layer === 'blade' && a.customLayerUrl) return a.customLayerUrl(Q.buildId(Q.baseOf(id), 'oak', false), 'blade');
   return a.itemBigUrl ? a.itemBigUrl(id) || a.itemUrl(id) : ''; };
 const toolBig = (id, wood, oil, layer) => A().toolKitUrl ? A().toolKitUrl(id, wood, oil, layer, true) : big(id);
+const lit = (id, from) => { const a = A(), els = Q.elementsOn(from), k = els.length && a.withElements ? a.withElements(id, els) : id; return a.ITEM_BIG && a.ITEM_BIG[k] ? k : id; };
 const pieceLayers = p => { const K = kindOf(F.kind);
   const shadowId = p.id || (K.tool ? Q.toolIdAt(F.kind, D.TOOL_ORDER[0]) : (weaponBases(F.kind)[0] || {}).id);
   if (K.tool) { const id = p.id; return { shadow: big(shadowId), head: id && toolBig(id, F.wood, F.oil, 'head'), grip: id && toolBig(id, F.wood, F.oil, 'grip'), whole: id && toolBig(id, F.wood, F.oil, 'whole') }; }
   const id = p.id, b = id && Q.buildOf(id);
-  return { shadow: big(shadowId), head: id && (b && (b.grip || b.mw) ? big(id, 'blade') : big(Q.buildId(id, 'oak', false), 'blade')), grip: id && (b && (b.grip || b.mw) ? big(id, 'grip') : big(Q.buildId(id, 'oak', false), 'grip')), whole: id && big(id) }; };
+  return { shadow: big(shadowId), head: id && (b && (b.grip || b.mw) ? big(id, 'blade') : big(Q.buildId(id, 'oak', false), 'blade')), grip: id && (b && (b.grip || b.mw) ? big(id, 'grip') : big(Q.buildId(id, 'oak', false), 'grip')), whole: id && big(p.turn ? lit(id, p.from.id) : id) }; };
 const img = (src, cls, size = 128) => src ? `<img class="px ${cls}" src="${src}" width="${size}" height="${size}" alt="" draggable="false">` : '';
 
 const NAMES = () => UI.statNames || { atk: 'Accuracy', str: 'Attack', def: 'Defence', mag: 'Spell power' };
@@ -76909,6 +76918,7 @@ UI.openForge = (o = {}) => { const sk = o.sk || (o.base && Object.keys(STATIONS)
     || (o.kind && Object.keys(STATIONS).find(k => STATIONS[k].kinds.some(K => K.id === o.kind))) || (STATIONS[UI.view] ? UI.view : 'smithing');
   use(sk); F.open = true; const K = o.base ? KINDS.find(k => !k.tool && k.test(o.base)) : o.kind ? kindOf(o.kind) : null;
   if (K) { resetFor(K.id); if (o.base) F.metal = o.base; } else if (!F.kind) resetFor(KINDS[0].id);
+  if (K && o.from) { F.from = o.from; const c = copySel(), b = c && Q.buildOf(c.id); if (b) { F.metal = null; F.wood = b.grip; F.mw = b.mw | 0; F.part = 'metal'; const r = Q.infuseRecipe(c.id); F.to = o.to && Q.infuseTo(c.id) === o.to && Q.skillUnlocked('enchanting') && Q.recipeLvlOk(r) ? o.to : null; } else F.from = null; }
   if (UI.view !== ST.sk) Q.go(ST.sk); else redraw(); };
 UI.closeForge = sk => { if (STATIONS[sk]) STATIONS[sk].state().open = false; };
 UI.openWorkbench = (o = {}) => UI.openForge({ ...o, sk: 'crafting' });
@@ -76934,8 +76944,8 @@ const ACTS = {
       try { if ((F.wood || null) !== (b.grip || null)) { res = Q.refitWeapon(c.id, c.place, F.wood); fail = !res.ok; }
         if (!fail && (F.mw | 0) > (b.mw | 0)) { const r2 = Q.finishWeapon(res.id, c.place); fail = !r2.ok; res = r2; }
         if (!fail && p.turn) { const r3 = Q.infuseWeapon(res.id, c.place); fail = !r3.ok; res = r3; } } finally { Q.save = save0; }
-      if (fail) { Q.S = before; Q.invDirty = true; if (res && res.reason) Q.toast && Q.toast(res.reason, true); return; }
-      if (Q.save && Q.save() === false) { Q.S = before; Q.invDirty = true; Q.toast && Q.toast('The forge could not be saved, so nothing changed.', true); return; }
+      if (fail) { Q.S = before; Q.fxDirty(); Q.invDirty = true; if (res && res.reason) Q.toast && Q.toast(res.reason, true); return; }
+      if (Q.save && Q.save() === false) { Q.S = before; Q.fxDirty(); Q.invDirty = true; Q.toast && Q.toast('The forge could not be saved, so nothing changed.', true); return; }
       F.from = c.place + '|' + res.id; F.to = null; if (res.back) Q.toast && Q.toast('Both had an enchantment. The stronger one stays, and the other’s runes and gems are in your bank.'); }
     else res = Q.forgeWeapon(p.base, F.wood, F.mw);
     if (!res || !res.ok) { if (res && res.reason) Q.toast && Q.toast(res.reason, true); return; }

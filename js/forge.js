@@ -111,12 +111,14 @@ const big = (id, layer) => { const a = A(); if (!id) return '';
   if (layer === 'blade' && a.customLayerUrl) return a.customLayerUrl(Q.buildId(Q.baseOf(id), 'oak', false), 'blade');
   return a.itemBigUrl ? a.itemBigUrl(id) || a.itemUrl(id) : ''; };
 const toolBig = (id, wood, oil, layer) => A().toolKitUrl ? A().toolKitUrl(id, wood, oil, layer, true) : big(id);
+/* a weapon being turned into another metal takes its element along, so the picture shows it already on */
+const lit = (id, from) => { const a = A(), els = Q.elementsOn(from), k = els.length && a.withElements ? a.withElements(id, els) : id; return a.ITEM_BIG && a.ITEM_BIG[k] ? k : id; };
 /* the piece in its parts: the shadow, the head or blade, the handle, the finish, the whole */
 const pieceLayers = p => { const K = kindOf(F.kind);
   const shadowId = p.id || (K.tool ? Q.toolIdAt(F.kind, D.TOOL_ORDER[0]) : (weaponBases(F.kind)[0] || {}).id);
   if (K.tool) { const id = p.id; return { shadow: big(shadowId), head: id && toolBig(id, F.wood, F.oil, 'head'), grip: id && toolBig(id, F.wood, F.oil, 'grip'), whole: id && toolBig(id, F.wood, F.oil, 'whole') }; }
   const id = p.id, b = id && Q.buildOf(id);
-  return { shadow: big(shadowId), head: id && (b && (b.grip || b.mw) ? big(id, 'blade') : big(Q.buildId(id, 'oak', false), 'blade')), grip: id && (b && (b.grip || b.mw) ? big(id, 'grip') : big(Q.buildId(id, 'oak', false), 'grip')), whole: id && big(id) }; };
+  return { shadow: big(shadowId), head: id && (b && (b.grip || b.mw) ? big(id, 'blade') : big(Q.buildId(id, 'oak', false), 'blade')), grip: id && (b && (b.grip || b.mw) ? big(id, 'grip') : big(Q.buildId(id, 'oak', false), 'grip')), whole: id && big(p.turn ? lit(id, p.from.id) : id) }; };
 const img = (src, cls, size = 128) => src ? `<img class="px ${cls}" src="${src}" width="${size}" height="${size}" alt="" draggable="false">` : '';
 
 /* ---------- the numbers along the bottom: what the piece will do ---------- */

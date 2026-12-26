@@ -86,12 +86,12 @@
 :root:root:root:root.lw-1800 #view .forge-foot .need-tiles{grid-column:1/-1;display:flex!important;flex-wrap:wrap;margin:0!important;gap:8px!important;justify-content:flex-start}
 :root:root.lw-1800 #view .forge-foot>.forge-go{grid-column:2}
 :root:root.lw-1800 #view .forge-foot>.forge-cost>p{grid-column:1}
-:root:root.lw-1800 #view .forge-opts{gap:6px!important}
+:root:root.lw-1800 #view .forge-opts{gap:8px!important}
 :root:root.short #view .forge-kind{gap:8px!important;padding-right:6px!important}
 :root:root.short #view .forge-kind-pic{width:64px!important}
 
 /* the enchanting bench (js/skill_expansion.js): one panel, a row each for strength, element and inscription */
-:root:root:root:root #view>.activity-workspace.bench-ench{grid-template-columns:240px minmax(0,1080px)!important}
+:root:root:root:root #view>.activity-workspace.bench-ench{grid-template-columns:272px minmax(0,1080px)!important}
 :root:root:root:root #view .bench-ench>.ench-bench{grid-column:2!important;gap:10px!important}
 :root:root #view .ench-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;flex:none}
 :root:root:root:root #view .ench-head .lr-portrait{display:grid!important;place-items:center;width:104px;height:104px;min-height:0!important;margin:0!important;padding:0;border-radius:8px;background:#c3c7c9;box-shadow:inset 0 0 0 2px #8b9198}
@@ -108,8 +108,11 @@
 :root:root:root:root #view .ench-foot .recipe-ingredients{margin:10px 0 0!important}
 :root:root:root:root #view .ench-foot .activity-actions{margin:0!important;padding:0!important}
 :root:root:root:root #view .ench-foot .task-primary{min-width:220px;width:auto!important}
-:root:root:root:root.lw-1600 #view>.activity-workspace.bench-ench{grid-template-columns:204px minmax(0,1080px)!important}
-:root:root:root:root.lw-1300 #view>.activity-workspace.bench-ench{grid-template-columns:204px minmax(0,1fr)!important}
+:root:root:root:root.lw-1600 #view>.activity-workspace.bench-ench{grid-template-columns:240px minmax(0,1080px)!important}
+:root:root:root:root.lw-1600 #view .ench-row-element .ench-opt{gap:8px!important;padding-right:4px!important}
+:root:root:root:root.lw-1600 #view .ench-row-element .forge-opt-pic{width:44px!important;height:44px!important}
+:root:root:root:root.lw-1600 #view .ench-row-element .forge-opt-pic :is(img,.activity-item-art){width:32px!important;height:32px!important}
+:root:root:root:root.lw-1300 #view>.activity-workspace.bench-ench{grid-template-columns:240px minmax(0,1fr)!important}
 
 /* short windows: the town's picture gives way first, and the spell's own picture stands beside its name */
 :root:root.short .made-scene{min-height:112px}

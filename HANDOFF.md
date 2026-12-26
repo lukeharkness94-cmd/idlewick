@@ -37,8 +37,13 @@ session adds its entry under "Recent sessions" and moves entries older than abou
    least every ten levels: `BARE` in tests/treatises.cjs is empty and stays so.
 2. **Keep the suite green** (see Known test problems).
 
-## Known test problems (last seen 25 Dec 2026)
+## Known test problems (last seen 26 Dec 2026)
 
+- Tests for programme step 10f, 26 Dec (57 files the forge, Enchanting, gear, saves and the shared pages touch, in five runs, `--jobs 2`
+  or `3`). All pass, none flaky. Brought up to the current rule: `custom-weapons` (short names; voidsteel and starmetal take finishes), `attune`
+  (an element's tile is its name), `gear-inscriptions` (a different inscription swaps), `crosslinks` (moving an enchantment takes all of it),
+  `farm-crafting-polish` and `finish-step` (one panel, the finish on its own line). Every weapon's combat numbers were compared with the ones
+  before, plain and enchanted: 401 the same, none different, so `boss-auto` was not run.
 - Tests for programme step 10e, 25 Dec (the 65 or so files Sailing, the beasts, the farm, saves and the shared pages touch, in three
   runs, `--jobs 2` or `4`; the whole suite waits for the end of step 10). All pass by the end. `shape-rule` failed for real when the old
   ranch's styles were taken out: a rule shared with live names went with them. Every selector in the four trimmed sheets has been compared
