@@ -286,7 +286,7 @@ UI.selbarHtml = (id, from) => {
   else b.push(`<button class="btn sm" data-do="sell" data-a="${id}" data-b="1" data-from="${from}">Sell ${UI.money(it.val || 0)}</button>`);
   if (n > 1 && DQ.sellable(id) && !(DQ.opensFrom && DQ.opensFrom(id))) b.push(`<button class="btn sm" data-do="sell" data-a="${id}" data-b="all" data-from="${from}">Sell all ${UI.money((it.val || 0) * n)}</button>`);
   if (n > 2 && DQ.sellable(id) && !(DQ.opensFrom && DQ.opensFrom(id))) b.push(`<button class="btn sm" data-do="sell" data-a="${id}" data-b="keep1" data-from="${from}">Sell all but 1 ${UI.money((it.val || 0) * (n - 1))}</button>`);
-  return `<span class="sb-ic" style="--c:${it.col}">${DQ.itemIco(it)}</span><span class="sb-n"><b style="color:${it.col}">${esc(it.name)}</b> <small class="mono dim">x${fmt(n)}</small><span class="sb-l">${line}</span></span><span class="sb-b">${b.join('')}</span>`;
+  return `<span class="sb-ic" style="--c:${it.col}">${DQ.itemIco(it)}</span><span class="sb-n"><b style="color:${it.col}">${esc(DQ.fullName(id))}</b> <small class="mono dim">x${fmt(n)}</small><span class="sb-l">${line}</span></span><span class="sb-b">${b.join('')}</span>`;
 };
 const syncSheet = () => {
   const open = !!(UI.sel && DQ.have(UI.sel) && ['character', 'bank'].includes(UI.view)), d = $('#detailbox'), sb = $('#selbar');

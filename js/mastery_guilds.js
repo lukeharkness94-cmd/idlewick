@@ -130,7 +130,7 @@ const PROOF={
  bondfull:()=>Object.keys(S().pets?.owned||{}).some(id=>Q.petLevel&&Q.petLevel(id)>=10)
 };
 Q.guildProof=PROOF;
-Q.objProg=(q,st,i)=>{const o=q.obj[i];if(!st&&q.guildTier==='welcome')return Q.guildPrior(q,i);if(o.ev==='gproof')return st&&PROOF[o.key]?.()?1:0;if(o.ev==='guildproof')return !st?0:o.key==='enchant'?Math.min(o.n,Math.max(0,...Object.entries(S().enchants||{}).filter(([item])=>Q.have(item)>0||Object.values(S().equip||{}).includes(item)).map(([,rank])=>rank))):o.key==='boat'?(['boat_skiff','boat_cog','boat_sloop','boat_caravel','boat_galleon'].some(k=>Q.have(k)>0)?1:0):0;return obj0(q,st,i);};
+Q.objProg=(q,st,i)=>{const o=q.obj[i];if(!st&&q.guildTier==='welcome')return Q.guildPrior(q,i);if(o.ev==='gproof')return st&&PROOF[o.key]?.()?1:0;if(o.ev==='guildproof')return !st?0:o.key==='enchant'?Math.min(o.n,Math.max(0,...Object.entries(S().enchants||{}).filter(([item])=>Q.heldKind(item)).map(([,rank])=>rank))):o.key==='boat'?(['boat_skiff','boat_cog','boat_sloop','boat_caravel','boat_galleon'].some(k=>Q.have(k)>0)?1:0):0;return obj0(q,st,i);};
 Q.guildState=sk=>{const g=D.MASTERY_GUILDS[sk],r=D.GUILD_RETIRED[sk];if(!g)return r&&S().q[r.quest]?.s==='done'?'specialist':'unknown';return S().q[g.specialist]?.s==='done'?'specialist':S().q[g.init]?.s==='done'?'member':invitedTo(sk)?'invited':'locked';};
 Q.guildTitle=sk=>(D.MASTERY_GUILDS[sk]||D.GUILD_RETIRED[sk]||{}).title||'';
 const start0=Q.startQuest,claim0=Q.claimQuest;
@@ -167,7 +167,7 @@ const tick0=Q.mastTick;
 if(tick0)Q.mastTick=(a,n=1,...r)=>{const out=tick0(a,n,...r);if(a&&a.kind&&a.kind!=='fight')qev0('did',a.kind+':'+a.id,n>=1?n:0);return out;};
 /* a worn piece raised to its top rank */
 const enchant0=Q.enchant;
-if(enchant0)Q.enchant=(id,...args)=>{const was=S().enchants?.[id]||0,ok=enchant0(id,...args);if(ok&&was<5&&(S().enchants?.[id]||0)>=5)Q.qev('enchanttop','*');return ok;};
+if(enchant0)Q.enchant=(id,...args)=>{const was=Q.rankOf(id),ok=enchant0(id,...args);if(ok&&was<5&&Q.rankOf(id)>=5)Q.qev('enchanttop','*');return ok;};
 const title0=Q.setTitle,heroTitle0=Q.heroTitle;
 Q.setTitle=t=>{if(typeof t==='string'&&t.startsWith('guild:')){const sk=t.slice(6);if(Q.guildState(sk)!=='specialist')return false;S().title=t;Q.emit('title');return true;}return title0(t);};
 Q.heroTitle=()=>{const t=S().title;return typeof t==='string'&&t.startsWith('guild:')&&Q.guildState(t.slice(6))==='specialist'?Q.guildTitle(t.slice(6)):heroTitle0();};

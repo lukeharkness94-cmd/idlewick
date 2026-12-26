@@ -61,7 +61,7 @@ if (!UI) return;
 const WHY = { worse: id => { const it = D.ITEMS[id], cur = D.ITEMS[S().equip[it.slot]]; return cur ? `Worse than your ${cur.name.replace(/^./, c => c.toLowerCase())}` : 'Worse than what you wear'; },
   worn: () => 'Extra copy; you wear one', extra: () => 'Extra copy; you keep one', junk: () => 'Junk' };
 UI.spareSheet = quote => {
-  const row = r => `<li class="spare-row"><span class="spare-ic">${Q.itemIco(D.ITEMS[r.id])}</span><span class="spare-t"><b>${esc(D.ITEMS[r.id].name)}${r.n > 1 ? ` ×${fmt(r.n)}` : ''}</b><small>${esc(WHY[r.why](r.id))}</small></span>${UI.money(r.coins)}</li>`;
+  const row = r => `<li class="spare-row"><span class="spare-ic">${Q.itemIco(D.ITEMS[r.id])}</span><span class="spare-t"><b>${esc(Q.fullName(r.id))}${r.n > 1 ? ` ×${fmt(r.n)}` : ''}</b><small>${esc(WHY[r.why](r.id))}</small></span>${UI.money(r.coins)}</li>`;
   return `<div class="spare-sheet"><p>Keeps what you wear, one of each other piece, rare finds, ammo, food, materials and anything still needed.</p>
     <ul class="spare-list">${quote.rows.map(row).join('')}</ul>
     <div class="spare-foot"><button class="btn primary" data-do="sellspare" data-a="go">Sell ${fmt(quote.quantity)} ${quote.quantity === 1 ? 'item' : 'items'} for ${UI.money(quote.coins)}</button></div></div>`;

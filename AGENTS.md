@@ -577,8 +577,8 @@ dated line to the history file.
   left-to-right ethos of clicking. Things only open on the right-hand side as you select them"; 13 Dec: the last pages):
   the gathering lists (`UI.LR_LIST`), the recipe skills with Enchanting's Inscribe & infuse (`LR_RECIPES`), Scholarship
   (tiers, that tier's studies, then the picked study's detail with its emblem at 2×, Start and what it leads to (??? while locked), and the study slots as a row of cards under it; owner, 21 Dec 2026; js/research.js),
-  Enchanting's equipment (the worn gear, the picked piece's next rank, inscriptions and refits, the picked one's cost
-  and button; js/skill_expansion.js) and the farm (a click picks a plot, which says its state; its picture, state and
+  Enchanting's equipment (the worn gear, then the picked piece in one panel; see Weapons made your own below;
+  js/skill_expansion.js) and the farm (a click picks a plot, which says its state; its picture, state and
   one action head the right-hand column under the farm scene, above the seeds; phones keep a click that acts;
   js/ui_extra.js `UI.plotPickHtml`; plot cards are at most the production card's 180px and the field scrolls inside
   its frame) and the beasts' homes (the row over the farm's pens and the homes, the picked home painted across the page
@@ -1153,7 +1153,7 @@ dated line to the history file.
   whole tool or commissions a head for its metal plus 25%; smithing a head costs the metal alone and shows the saving.
   The skill page says "Extra log in 3 chops". Past astral (wear 60) come two infused tiers made at the enchanting table (owner, 29 Nov; js/infused_gear.js):
   Voidsteel (wear 75; astral piece + voidstone + runes, Enchanting 75-84) and Starmetal (wear 90; voidsteel piece +
-  nullite + runes, Enchanting 90-99), ten pieces each including arrows, a bow and a staff, drawn by the weapon and
+  nullite + runes, Enchanting 90-99), ten pieces each including arrows, a bow and a staff (a weapon of the hero's own is turned into them at the forge, below), drawn by the weapon and
   armour painters. Anything you can craft, buy, upgrade or get
   from a quest is named for its alloy or wood (Iron sword, Runite dagger, Oak shortbow, Fine steel longsword); named
   weapons exist only as rare drops from rare creatures, mini-bosses, bosses and towers, or from a region's finished
@@ -1266,26 +1266,38 @@ dated line to the history file.
   best plain smithed helm, never under 6. **Food is a strict
   ladder** (owner, 4 Dec): each fish heals one more than the one before it in Cooking order (shrimp 3 to ghostfin 31),
   so a later catch is never worse food than an earlier one; a new food takes its place on the ladder.
-- **Weapons made your own** (owner, 18 Dec 2026; `js/custom_weapons.js`, `js/pixel_custom_weapons.js`,
-  `tests/custom-weapons.cjs`): every smithed or crafted weapon on the standard ladders (bronze to astral, normal to
-  elder, the fine bridges; never named, infused or hornbow) takes a grip of oak, willow, maple, yew, magic or elder
+- **Weapons made your own** (owner, 18 and 26 Dec 2026; `js/custom_weapons.js`, `js/enchantment.js`,
+  `js/pixel_custom_weapons.js`, `tests/custom-weapons.cjs`, `tests/weapon-layers.cjs`): a weapon has three layers, and none
+  ever takes anything off another. **The metal**: any on the standard ladders, and from the forge or the Workbench your own
+  astral or elder weapon is turned into voidsteel and then starmetal for the infusion's own ore, runes, Enchanting level and XP
+  (`Q.infuseWeapon`), worn, packed or banked, keeping everything on it; a worn one waits until the hero could wield the result.
+  Enchanting's Infusions list stays, for plain pieces and armour. **The finish**: a handle and Masterwork, below. **The
+  enchantment**: strength +1 to +5, one or two elements and one inscription, on one panel of three rows with one button
+  (Enchanting, Equipment). It belongs to the weapon whatever its handle, finish or metal (`S.enchants` and `S.attune` are kept by the
+  plain weapon's id, read through `DQ.rankOf` and `DQ.elementsOn`, never directly); a different inscription takes the old one's
+  place for the same 5 runes and a sapphire; moving an old weapon's enchantment takes all of it in one go; when two meet the
+  stronger strength stays and the other's runes and gems come back. A new layer isn't added to a weapon: it goes in one of these.
+  **The name is the weapon's own** ("Astral sword"), with the handle and finish on the line under it (`Q.buildLine`) and the
+  enchantment under that (`Q.enchLine`); a list or note with only one line puts the finish after the name (`Q.fullName`).
+  Every smithed or crafted weapon on the standard ladders (bronze to astral, normal to
+  elder, the fine bridges, and the two infused tiers; never named or hornbow) takes a grip of oak, willow, maple, yew, magic or elder
   wood (a handle on swords, daggers, warhammers and knives, a stock on bows and crossbows, a haft on staves and wands)
   and a masterwork finish. Each build is its own item (`<base>__<wood>`, `__mw`) with the base's stats, level, kind
-  and rarity, its own name ("Masterwork iron sword (oak handle)") and its own drawing, the grip and gilt drawn over the
+  and rarity and its own drawing, the grip and gilt drawn over the
   base's. A grip is chosen at the forge (two planks a weapon) for a new weapon or refitted onto any copy held, worn or
   banked (two planks; back to plain is free); the finish is paid once (5× the weapon's shop price and two of its
   metal's bars) and needs the anvil for its tier (`D.CUSTOM_WEAPON.anvil`); both keep the copy's inscription and save
   together or not at all. A grip heals in ordinary fights (`D.GRIPS`: oak 1 HP every 5 wins up to elder 3 every 3,
-  never above full, `S.grip`); the finish is +5% combat XP in ordinary fights. **Masterwork II and III** (owner, 21 Dec 2026, polish sweep decision 23: "Higher masterwork tiers") are laid on the finish before, on a copy held, for three times its coins and twice its bars (astral sword: 360,000, then 1.1M, then 3.2M coins), and raise it to +7% and +10%, Masterwork II also taking two crown coral and III two edge pearls (below); each shows on the weapon (a thin gold inlay down the blade, then a broad bright one; a bow's tips, then its limbs) and is its own id (`__mw2`, `__mw3`). Neither adds damage or works against a
+  never above full, `S.grip`); the finish is +5% combat XP in ordinary fights. **Masterwork II and III** (owner, 21 Dec 2026, polish sweep decision 23: "Higher masterwork tiers") are laid on the finish before, on a copy held, for three times its coins and twice its bars (astral sword: 360,000, then 1.1M, then 3.2M coins; a voidsteel or starmetal one costs what the astral or elder weapon it began as does), and raise it to +7% and +10%, Masterwork II also taking two crown coral and III two edge pearls (below); each shows on the weapon (a thin gold inlay down the blade, then a broad bright one; a bow's tips, then its limbs; on starmetal, gold already, the lines are cut in dark metal) and is its own id (`__mw2`, `__mw3`). Neither adds damage or works against a
   boss, mini-boss, tower or champion. A shop's weapon links to its recipe.
 - **The forge** (owner, 18 Dec 2026; `js/forge.js`, the forge block in css/hearthside.css): Smithing's first
   column has a Forge category ("Your own") beside the plain recipes, which stay for batches. Its list picks the kind
   (sword, dagger, warhammer, knives, axe, pickaxe); the bench is a big anvil, no hero, at a whole-number scale with the
   piece's shadow on it: the top half picks the blade's or head's metal, the bottom half the handle's wood. The card
-  beside it shows the choices for the part clicked (a tool's Head, Handle or Oil; a weapon's Blade or Finish, the Finish tab holding the handle's woods, the ones not yet usable after the next folded into one line, then the Masterwork tiers, and opened by the anvil's lower half; owner, 21 Dec 2026, polish sweep decision 30: "One Finish tab, two rows"): each row its picture, name
+  beside it shows the choices for the part clicked (a tool's Head, Handle or Oil; a weapon's Blade or Finish). Blade lists your own weapons of that kind, what the picked one can be turned into, then new ones; Finish has a tile for each handle's wood, a line saying what the picked one heals, and the three Masterworks, all in view at 1440 × 900 and up (owner, 21 and 26 Dec 2026), and the anvil's lower half opens it. A new metal, a handle and a finish can be picked together and are one spend. Each row its picture, name
   and one green or red line (you have enough, need N more, or the Mining, Carpentry or Smithing level that gets it),
   usable rows first and undiscovered ones as ???; the bonuses are not repeated on the rows. The bench is titled with
-  the piece (Iron sword) and its button names it (Forge iron sword, Make oak shortbow, Rework iron sword); a weapon
+  the piece (Iron sword) and its button names it (Forge iron sword, Make oak shortbow, Infuse astral sword, Finish astral sword, Fit yew handle), with a line under the costs saying what stays on it; a weapon
   kind's card is its picture and name, with no count of metals (owner, 18 Dec 2026, desktop polish Pass 2). Below, a
   tool's strip of numbers in the item's own words ("1 extra ore every 8 swings", seconds per action, Smithing XP); a
   weapon's one line with the best comparison and the wield level ("+2 Attack vs worn. Wield at Melee 10") and the
@@ -1592,8 +1604,8 @@ dated line to the history file.
   brewed at the bench for crops and one other thing and no coins, each selling for about what goes in it. Its Scholarship study opens a
   potion before its level and is never needed. War Brewing (Potion of Might) is Tier I research (owner, 13 Dec 2026), and Granny Bramble's errand The Stillroom Shelf pays Herbalism materials, two sunbloom among them;
   sunbloom (the Might potion's crop) grows from Farming 14, and its seeds are sold in Mossbarrow at 300 coins as well as
-  Mucklefen and Smeltham at 200 (`D.TOWN_PRICE`; owner, 13 Dec 2026); refits cost 75 coins + 5 runes per rank and consume the
-  source enchantments, and are offered only onto a worn piece for the same slot that needs a higher level (owner, 21 Dec 2026, decision 30: "Same slot, better piece"; `Q.refitBetter`); each tower has its own preparation profile (`js/preparation_roles.js`); secret recipes may output
+  Mucklefen and Smeltham at 200 (`D.TOWN_PRICE`; owner, 13 Dec 2026); moving an enchantment costs 75 coins + 5 runes per rank and takes all of
+  it off the old piece (js/enchantment.js), and it is offered only onto a worn piece for the same slot that needs a higher level (owner, 21 Dec 2026, decision 30: "Same slot, better piece"; `Q.refitBetter`); each tower has its own preparation profile (`js/preparation_roles.js`); secret recipes may output
   existing items and `DQ.migrateDiscoveries` grants ones earned by mastery; plots keep a saved next crop. Purchases,
   brewing, claims and choices save atomically and roll back on a failed save; forecasts never change anything.
 - **Hunting stage strips** (js/hunting_stages.js) show only real progress (fight health, the trap cycle, the running
@@ -1851,6 +1863,6 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `weapon-layers`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
 `study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`. `ls tests` is the full list.

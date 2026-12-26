@@ -38,8 +38,8 @@ DQ.loadoutApply = (lo, { remember = true } = {}) => {
   if (remember) S().loadoutPrev = DQ.loadoutCapture('Previous preparation');
   for (const r of p.rows) {
     if (r.status === 'remove') { if (r.slot === 'ammo') DQ.unequip('ammo'); else DQ.unequip(r.slot); continue; }
-    if (r.status === 'bank') { const before = S().inv[r.to] || 0; DQ.withdraw(r.to, r.slot === 'ammo' ? S().bank[r.to] : 1); if ((S().inv[r.to] || 0) <= before) { skipped.push(`${D.ITEMS[r.to].name} (no backpack room)`); continue; } }
-    if (r.status === 'equip' || r.status === 'bank') { const res = DQ.equipItem(r.to); if (res && res.ok === false) skipped.push(`${D.ITEMS[r.to].name} (${res.why})`); continue; }
+    if (r.status === 'bank') { const before = S().inv[r.to] || 0; DQ.withdraw(r.to, r.slot === 'ammo' ? S().bank[r.to] : 1); if ((S().inv[r.to] || 0) <= before) { skipped.push(`${DQ.fullName(r.to)} (no backpack room)`); continue; } }
+    if (r.status === 'equip' || r.status === 'bank') { const res = DQ.equipItem(r.to); if (res && res.ok === false) skipped.push(`${DQ.fullName(r.to)} (${res.why})`); continue; }
     if (r.status === 'missing') skipped.push(`${D.ITEMS[r.to] ? D.ITEMS[r.to].name : r.to} (not owned)`);
     if (r.status === 'locked') skipped.push(`${D.ITEMS[r.to] ? D.ITEMS[r.to].name : r.to} (${r.why})`);
   }
@@ -59,7 +59,7 @@ DQ.buildText = () => {
   const st = S(), L = DQ.lvl, it = id => D.ITEMS[id], lines = [];
   const style = DQ.weaponStyle(), main = style === 'melee' ? `Melee ${L('melee')}` : style === 'ranged' ? `Ranged ${L('ranged')}` : `Magic ${L('magic')}`;
   lines.push(`Idlewick build, combat ${DQ.combatLvl()} (${main}, Defence ${L('defence')}, Health ${L('hitpoints')})`);
-  for (const sl of GEAR) { const id = st.equip[sl]; if (!id) continue; const x = it(id), e = (st.enchants || {})[id]; lines.push(`- ${DQ.SLOT_NAMES ? DQ.SLOT_NAMES[sl] : sl}: ${x.name}${e ? ` +${e}` : ''}${x.unique ? ` — ${x.unique.name}: ${x.unique.text}` : ''}`); }
+  for (const sl of GEAR) { const id = st.equip[sl]; if (!id) continue; const x = it(id), e = DQ.enchLine(id, 'worn'); lines.push(`- ${DQ.SLOT_NAMES ? DQ.SLOT_NAMES[sl] : sl}: ${DQ.fullName(id)}${e ? `, ${e}` : ''}${x.unique ? ` — ${x.unique.name}: ${x.unique.text}` : ''}`); }
   if (st.ammo.id) lines.push(`- Ammunition: ${it(st.ammo.id).name}`);
   const ab = (st.abilities || []).filter(id => D.AB[id]).map(id => D.AB[id].name); if (ab.length) lines.push(`- Abilities: ${ab.join(', ')}`);
   if (style === 'magic' && st.spell) { const sp = D.SPELLS.find(x => x.id === st.spell); if (sp) lines.push(`- Spell: ${sp.name}`); }

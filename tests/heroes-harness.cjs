@@ -54,6 +54,12 @@ function heroes(Q) {
     s.pets.owned = { wild_kirin: { bondXp: 700, penAt: 1764000000000 - 95 * 60000 }, wild_bellhare: { bondXp: 0 }, bond_wolf: { bondXp: 300 } }; s.pets.active = 'bond_wolf'; });
   make('late, a fleet and homes', 90, 8, s => { route(s, 'kitchen'); s.coins = 900000; for (const b of D.BOATS) s.inv[b[0]] = 1; s.sailingHull = 'boat_galleon'; s.fleet = { r: { boat_cog: { to: 'gull_rock', own: true, want: 'coins', at: 0, n: 12, coins: 900, got: { cloth: 4 } } }, w: { g: 60000, n: 3, up: false } };
     for (const m of D.MYTHS.slice(0, 20)) s.pets.owned['wild_' + m.id] = { bondXp: 40 }; s.pets.active = 'wild_kirin'; s.homes = { built: ['crag', 'meadow'], pick: { burrows: ['wild_bellhare'] }, at: { wild_bellhare: 0 } }; });
+  /* weapons before step 10f: a rank on a weapon that has since had a handle and Masterwork, a second rank on the finished
+     one, and a rank left behind on a bow and a helm that were infused; and after it: one of each on a weapon of three layers */
+  make('late, stranded enchantments', 95, 8, s => { route(s, 'kitchen'); s.rev = 7; s.coins = 500000; s.equip = { weapon: 'astral_sword__yew__mw2', head: 'voidsteel_helm' }; s.inv = { voidsteel_bow: 1, iron_sword__oak: 1 }; s.bank = { rune: 40 };
+    s.enchants = { astral_sword: 3, astral_sword__yew__mw2: 2, bow_elder: 4, astral_helm: 1, iron_sword: 2 }; });
+  make('late, a finished starmetal sword', 99, 8, s => { route(s, 'timber'); s.rev = 8; s.coins = 700000; s.equip = { weapon: 'starmetal_sword__elder__mw3' }; s.enchants = { starmetal_sword: 5 }; s.attune = { starmetal_sword: ['fire', 'frost'] };
+    s.gearInscriptions = [{ item: 'starmetal_sword__elder__mw3', effect: 'homeward', serial: 1, place: 'worn' }]; s.nextInscription = 1; });
   return out;
 }
 module.exports = { heroes };

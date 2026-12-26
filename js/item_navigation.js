@@ -32,7 +32,8 @@ Q.itemNavigation=id=>{
  if(it.slot)add(use,'gear','character','page','character','Equipment',ico('bag'));
  for(const x of Q.usesOf(id)){const a=x.go,page=({project:'projects',quest:'quests',research:'research',boat:'sailing',farm:'farming'})[x.k]||a?.page||a?.a;if(a&&!use.some(r=>r.page===page))add(use,page,page,a.do==='openproject'?'project':'page',x.k==='boat'?'sailing':a.a,a.label,U.activityIcon(page));}
  if(Q.recoveryOffers?.().includes(id))add(get,'recovery','shop','recovery',id,'Buy back',ico('bag'));
- return {get,use};
+ /* a weapon with a handle or a finish comes from wherever the plain one does */
+ return {get:it.build?Q.itemNavigation(Q.baseOf(id)).get:get,use};
 };
 const itemArt=Q.itemIco;Q.itemIco=it=>{const h=itemArt(it);return it?h.replace('<img ',`<img data-tip="item:${it.id}" `):h;};
 const prepare=Q.prepareTips;Q.prepareTips=root=>{root?.querySelectorAll('[data-tip^="item:"]').forEach(e=>{if(e.closest('.blackout,.sil,.choice-art:has(.blackout)'))return;const b=e.closest('button');if(b&&!b.dataset.tip)b.dataset.tip=e.dataset.tip;});prepare?.(root);};

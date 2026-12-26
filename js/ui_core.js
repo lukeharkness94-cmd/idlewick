@@ -167,8 +167,10 @@ DQ.tips.item = id => {
   if(it.type==='tool'&&!it.toolSkill&&it.sub)extra+=`<div>${esc(it.sub)}</div>`;
   if (it.type === 'tool' && it.toolSkill) extra += `<div>${Math.round(D.TOOL_SPEED[it.tier] * 100)}% faster ${D.SK[it.toolSkill].name.toLowerCase()}</div>`;
   if(it.type==='tool'&&it.purpose)extra+=`<div>${esc(it.purpose)}</div>`;
+  /* a weapon's handle and finish, then its enchantment, each on a line under the name */
+  const made = [DQ.buildLine(id), DQ.enchLine(id)].filter(Boolean).map(t => `<div class="tip-made">${esc(t)}</div>`).join('');
   const own = DQ.have(id);
-  return `<b style="color:${it.col}">${esc(it.name)}${it.rare ? ' ★' : ''}</b><em>${DQ.itemRarityName ? `<span class="tip-rar" data-rar="${DQ.itemRarity(id)}">${esc(DQ.itemRarityName(id))}</span>${kind ? ' ' : ''}` : ''}${DQ.itemRarityName && kind ? kind[0].toLowerCase() + kind.slice(1) : kind}</em>${bonus ? `<div class="stat-l">${bonus}</div>` : ''}${extra}${reqLine(it)}<div class="dim">${DQ.worthText(id)}${own ? `. You have ${fmt(own)}` : ''}</div>`;
+  return `<b style="color:${it.col}">${esc(it.name)}${it.rare ? ' ★' : ''}</b><em>${DQ.itemRarityName ? `<span class="tip-rar" data-rar="${DQ.itemRarity(id)}">${esc(DQ.itemRarityName(id))}</span>${kind ? ' ' : ''}` : ''}${DQ.itemRarityName && kind ? kind[0].toLowerCase() + kind.slice(1) : kind}</em>${made}${bonus ? `<div class="stat-l">${bonus}</div>` : ''}${extra}${reqLine(it)}<div class="dim">${DQ.worthText(id)}${own ? `. You have ${fmt(own)}` : ''}</div>`;
 };
 DQ.tips.skill = sk => {
   const s = D.SK[sk], l = DQ.lvl(sk); if (!DQ.skillUnlocked(sk)) return `<b>${s.name}</b><div class="bad">${DQ.unlockHow(sk)} to learn it.</div>${s.quest ? `<div class="dim">${D.QM[s.quest].giver}, ${D.TOWN[D.QM[s.quest].town].name}</div>` : ''}`;

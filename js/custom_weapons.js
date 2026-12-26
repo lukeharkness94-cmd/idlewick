@@ -3,7 +3,12 @@
    Every weapon on the standard ladders (the swords, daggers, warhammers and throwing knives smithed from bronze to
    astral, the fine and tempered bridges between them, and the bows, crossbows, staves and wands crafted from wood) can
    take a fitted grip of a chosen wood (a handle on a blade or hammer or a set of knives, a stock on a bow or crossbow, a
-   haft on a staff or wand) and a masterwork finish. Named weapons, the infused tiers and the hornbows are left as they are.
+   haft on a staff or wand) and a masterwork finish. Named weapons and the hornbows are left as they are.
+   Three layers (owner, 26 Dec 2026, programme step 10f: "weapons from six systems to three"): the metal (voidsteel and
+   starmetal are what an astral or elder weapon of yours is turned into, Q.infuseWeapon), the finish (the handle and
+   Masterwork together) and the enchantment (js/enchantment.js: strength, elements and inscription). None takes anything
+   off another. The name is the weapon's own ("Astral sword"); Q.buildLine says the handle and finish under it, and
+   Q.fullName puts them after it where there is only one line.
    Each build is its own item, named from its id: `<base>__<wood>`, `<base>__mw` or `<base>__<wood>__mw`. Its record is
    made the first time the id is needed (a forge, a refit, a finish, or a save that holds one), so the pack, bank,
    equipment, selling and saves all work as they do for any item. Its stats are exactly the base weapon's: the metal or
@@ -40,11 +45,14 @@ Q.mwXp = n => D.CUSTOM_WEAPON.mwXps[n | 0] || 0;
 const COMBAT = new Set(['melee', 'ranged', 'magic', 'defence', 'hitpoints']);
 
 /* ---------- which weapons, and the build ids ---------- */
-let bases = null;
+let bases = null; const INTO = {}, FROM = {}; /* what a weapon is infused into, by recipe, and what an infused one was */
 const baseSet = () => { if (bases) return bases; bases = new Set(); const made = new Set();
   for (const r of Object.values(D.RECIPES)) if (r.skill === 'smithing' || r.skill === 'crafting') for (const k of Object.keys(r.out || {})) made.add(k);
   for (const it of Object.values(D.ITEMS)) if (it && it.slot === 'weapon' && it.type === 'gear' && !it.unique && !it.build && Number.isInteger(it.tier) && it.tier >= 0 && it.tier < D.TIERS.length && made.has(it.id)) bases.add(it.id);
+  for (const r of Object.values(D.RECIPES)) if (/^infuse_/.test(r.id)) { const to = Object.keys(r.out)[0], from = Object.keys(r.in).find(k => D.ITEMS[k] && D.ITEMS[k].slot === 'weapon'); if (from && D.ITEMS[to]) { INTO[from] = r; FROM[to] = from; bases.add(to); } }
   return bases; };
+/* the astral or elder weapon an infused one began as: its anvil, its bars and its Masterwork prices are that one's */
+const rootOf = base => { baseSet(); while (FROM[base]) base = FROM[base]; return base; };
 Q.customBase = id => baseSet().has(id);
 Q.buildOf = id => { if (typeof id !== 'string') return null; const it = D.ITEMS[id]; if (it && it.build) return it.build;
   if (baseSet().has(id)) return { base: id, grip: null, mw: 0 };
@@ -59,12 +67,16 @@ Q.gripPart = id => { const b = Q.buildOf(id); return b ? partOf(D.ITEMS[b.base])
 const lc = t => t.charAt(0).toLowerCase() + t.slice(1);
 const plankVal = w => (D.ITEMS['plank_' + w] && D.ITEMS['plank_' + w].val) || 1;
 Q.gripLine = w => { const g = D.GRIPS[w]; return g ? `Heals ${g.heal} HP every ${g.every} ordinary wins` : 'No heal'; };
+/* the handle and finish in words, and the whole name on one line for lists and notes that have only one */
+Q.buildLine = id => { const b = D.ITEMS[id] && D.ITEMS[id].build; return b ? [b.grip ? `${WOOD_NAME[b.grip]} ${Q.gripPart(id)}` : '', b.mw ? Q.mwName(b.mw) : ''].filter(Boolean).join(', ') : ''; };
+Q.fullName = id => { const it = D.ITEMS[id]; if (!it) return ''; const l = Q.buildLine(id); return l ? `${it.name}, ${/^Masterwork/.test(l) ? l : lc(l)}` : it.name; };
+/* a weapon with a handle or a finish comes from wherever the plain one does */
+if (Q.sourceOf) { const source0 = Q.sourceOf; Q.sourceOf = id => source0(D.ITEMS[id] && D.ITEMS[id].build ? Q.baseOf(id) : id); }
 /* make the record for a build id the first time it is needed; false for anything that is not one */
 Q.ensureBuild = id => { if (D.ITEMS[id]) return true; const b = Q.buildOf(id); if (!b || (!b.grip && !b.mw)) return false;
-  const base = D.ITEMS[b.base], part = partOf(base);
-  let name = base.name + (b.grip ? ` (${WOOD_NAME[b.grip].toLowerCase()} ${part})` : ''); if (b.mw) name = Q.mwName(b.mw) + ' ' + lc(name);
-  const line = [b.grip ? `${WOOD_NAME[b.grip]} ${part}: ${lc(Q.gripLine(b.grip))}.` : '', b.mw ? `${Q.mwName(b.mw)}: +${Math.round(Q.mwXp(b.mw) * 100)}% combat XP in ordinary fights.` : ''].filter(Boolean).join(' ');
-  const it = D.ITEMS[id] = { ...base, id, name, build: { ...b }, b: { ...base.b }, flavour: line,
+  const base = D.ITEMS[b.base];
+  const line = [b.grip ? `${Q.gripLine(b.grip)}.` : '', b.mw ? `+${Math.round(Q.mwXp(b.mw) * 100)}% combat XP in ordinary fights.` : ''].filter(Boolean).join(' ');
+  const it = D.ITEMS[id] = { ...base, id, build: { ...b }, b: { ...base.b }, flavour: line,
     val: base.val + (b.grip ? D.CUSTOM_WEAPON.planks * plankVal(b.grip) : 0) + (b.mw ? base.val * b.mw : 0) };
   if (base.b0) it.b0 = { ...base.b0 }; if (base.req) it.req = { ...base.req }; delete it.artBase;
   if (Q.pixelArt && Q.pixelArt.buildArt) Q.pixelArt.buildArt(id);
@@ -102,9 +114,9 @@ Q.weaponCopies = base => { const out = [], st = S();
   for (const id of family(base)) { if (st.equip.weapon === id) out.push({ id, place: 'worn', n: 1 }); if (st.inv[id]) out.push({ id, place: 'pack', n: st.inv[id] }); if (st.bank[id]) out.push({ id, place: 'bank', n: st.bank[id] }); }
   return out; };
 const anvilOwned = () => (S().smithGear || {}).anvil || 0;
-Q.mwAnvil = id => D.CUSTOM_WEAPON.anvil[Math.max(0, Math.min(6, D.ITEMS[Q.baseOf(id)].tier | 0))];
+Q.mwAnvil = id => D.CUSTOM_WEAPON.anvil[Math.max(0, Math.min(6, D.ITEMS[rootOf(Q.baseOf(id))].tier | 0))];
 /* the cost of laying finish n (1 to 3) on the one before it */
-Q.mwCost = (id, n = 1) => { const base = D.ITEMS[Q.baseOf(id)], C = D.CUSTOM_WEAPON; n = Math.max(1, Math.min(MW.length, n | 0));
+Q.mwCost = (id, n = 1) => { const base = D.ITEMS[rootOf(Q.baseOf(id))], C = D.CUSTOM_WEAPON; n = Math.max(1, Math.min(MW.length, n | 0));
   return { coins: C.mwPrice * (base.buy || base.val * 3) * Math.pow(C.mwStep, n - 1), ['bar_' + D.TIERS[base.tier].id]: C.mwBarsAt[n] }; };
 Q.refitCost = (id, w) => { const b = Q.buildOf(id); return b && w !== b.grip ? plankCost(w) : null; };
 const short = cost => Object.entries(cost).find(([k, n]) => (k === 'coins' ? S().coins : Q.have(k)) < n);
@@ -131,6 +143,27 @@ Q.finishWeapon = (id, place) => { if (Q.forecasting || (Q.sim && Q.sim.on)) retu
   const before = JSON.parse(JSON.stringify(S())); pay(cost); if (!swap(id, to, place)) { Q.S = before; return { ok: false, reason: 'That copy has moved.' }; }
   if (!commit(before, 'The finish could not be saved, so nothing changed.')) return { ok: false };
   return { ok: true, id: to }; };
+
+/* your own weapon turned into the next metal: the infusion's ore and runes at its Enchanting level, for its XP. The handle
+   and Masterwork stay on it, and its enchantment goes with it (js/enchantment.js) */
+Q.infuseRecipe = id => { const base = Q.baseOf(id); baseSet(); return INTO[base] || null; };
+Q.infuseTo = id => { const r = Q.infuseRecipe(id); return r ? Object.keys(r.out)[0] : null; };
+Q.infuseCost = id => { const r = Q.infuseRecipe(id); if (!r) return null; const c = { ...r.in }; delete c[Q.baseOf(id)]; return c; };
+/* why it can't be done yet, or nothing */
+Q.infuseWhy = (id, place) => { const r = Q.infuseRecipe(id), to = Q.infuseTo(id); if (!r) return 'There’s no metal past this one.';
+  if (!Q.skillUnlocked('enchanting')) return 'Learn Enchanting first.'; if (!Q.recipeLvlOk(r)) return `Needs Enchanting ${r.lvl}.`;
+  const unknown = Q.itemDiscovered && Object.keys(Q.infuseCost(id)).find(k => !Q.itemDiscovered(k)); if (unknown) return `${Q.findVerb ? Q.findVerb(unknown) : 'Find'} ${Q.lowItem(D.ITEMS[unknown].name)} first.`;
+  if (place === 'worn') { const gap = Object.entries(D.ITEMS[to].req || {}).find(([sk, l]) => Q.lvl(sk) < l); if (gap) return `You couldn’t hold it before ${D.SK[gap[0]].name} ${gap[1]}. Take it off first.`; }
+  return ''; };
+Q.infuseWeapon = (id, place) => { if (Q.forecasting || (Q.sim && Q.sim.on)) return { ok: false };
+  const b = Q.buildOf(id), r = Q.infuseRecipe(id); if (!b || !r) return { ok: false }; const why = Q.infuseWhy(id, place); if (why) return { ok: false, reason: why };
+  const cost = Q.infuseCost(id), miss = short(cost); if (miss) return { ok: false, reason: `You need ${miss[1]} ${D.ITEMS[miss[0]].name.toLowerCase()}.` };
+  const base = Q.infuseTo(id), to = Q.buildId(base, b.grip, b.mw); if (to !== base) Q.ensureBuild(to);
+  const before = JSON.parse(JSON.stringify(S())); pay(cost); if (!swap(id, to, place)) { Q.S = before; return { ok: false, reason: 'That copy has moved.' }; }
+  const kept = Q.mergeEnchant ? Q.mergeEnchant(S(), b.base, base) : { back: 0 };
+  if (Q.rememberItem) Q.rememberItem(to); Q.addXp(r.skill, r.xp); S().stats[r.ev] = (S().stats[r.ev] || 0) + 1; Q.qev(r.ev, base, 1);
+  if (!commit(before, 'The infusion could not be saved, so nothing changed.')) return { ok: false };
+  return { ok: true, id: to, back: kept.back }; };
 
 /* a new weapon at the forge: the recipe's own inputs, two planks for a grip, and for a masterwork the finish's coins and
    bars at the anvil for its tier; one piece, the recipe's XP and its quest event, all saved together or not at all */
@@ -159,4 +192,11 @@ if (shopV0) UI.V.shop = (...a) => { const h = shopV0(...a), id = UI.shopTab === 
   return h.includes('</div><div class="shop-detail-actions">') ? h.replace('</div><div class="shop-detail-actions">', line + '</div><div class="shop-detail-actions">') : h; };
 UI.DO.cwforge = rid => { const r = D.RECIPES[rid]; if (!r) return; const base = recipeBase(r); UI.returnTo = { page: UI.view, label: 'Shop' };
   if (base && UI.openForge) return UI.openForge({ base }); UI.focusTask(D.SK[r.skill].page, rid); };
+/* Enchanting's Infusions list uses up a plain weapon. A hero whose own one has a handle or a finish is sent to the forge,
+   which turns that very copy and keeps what is on it */
+const finished = r => { baseSet(); const from = Object.keys(INTO).find(k => INTO[k] === r); return from ? Q.weaponCopies(from).filter(c => c.id !== from).sort((a, b) => D.ITEMS[b.id].build.mw - D.ITEMS[a.id].build.mw)[0] || null : null; };
+if (UI.recipeGateLinks) { const links0 = UI.recipeGateLinks; UI.recipeGateLinks = r => { const h = links0(r), c = r && /^infuse_/.test(r.id) ? finished(r) : null; if (!c || !UI.openForge) return h;
+  const rec = Q.customRecipeOf(Q.baseOf(rootOf(Q.baseOf(c.id)))), sk = D.SK[rec ? rec.skill : 'smithing'], b = D.ITEMS[c.id].build, on = [b.grip ? `${WOOD_NAME[b.grip].toLowerCase()} ${Q.gripPart(c.id)}` : '', b.mw ? Q.mwName(b.mw) : ''].filter(Boolean).join(' and ');
+  return h + `<p class="cw-shop">To keep the ${esc(on)} on your ${esc(Q.lowItem(D.ITEMS[c.id].name))}, turn it into ${esc(D.ITEMS[Q.infuseTo(c.id)].name.split(/[ -]/)[0].toLowerCase())} at the ${sk.id === 'crafting' ? 'workbench' : 'forge'}. <button type="button" class="route-chip route-icon skill-route" data-do="cwinfuse" data-a="${r.id}" aria-label="Open your ${esc(Q.lowItem(D.ITEMS[c.id].name))} at ${esc(sk.name)}">${UI.activityIcon(sk.page)}<span class="route-label">${esc(sk.name)}</span></button></p>`; }; }
+UI.DO.cwinfuse = rid => { const r = D.RECIPES[rid], c = r && finished(r); if (!c || !UI.openForge) return; UI.returnTo = { page: UI.view, label: 'Enchanting' }; UI.openForge({ base: rootOf(Q.baseOf(c.id)), from: c.place + '|' + c.id, to: Q.infuseTo(c.id) }); };
 })();

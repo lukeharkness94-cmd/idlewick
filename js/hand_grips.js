@@ -19,9 +19,10 @@ const GRAIN = {
   elder: (u, v, t) => (Math.floor(u) % 6 === 2 && Math.abs(v) < .7 ? 'x' : Math.floor(u) % 6 === 3 && Math.abs(v) < .7 ? 'h' : t) }; /* pith holes */
 const oiled = p => { const o = {}; for (const k in p) o[k] = k === 'x' ? p[k] : mix(p[k], '#8a3f12', .3); return o; };
 
-const paint = (g0, spec, grip, mw) => { const g = new G(g0.w, g0.h), W = g0.w; g.d = g0.d.slice(); const kind = new Int8Array(g.d.length), GO = P.gold, KN = spec.all || [spec], name = grip && String(grip).split(':')[0], WO = name && P[name] && (String(grip).includes(':') ? oiled(P[name]) : P[name]);
+const paint = (g0, spec, grip, mw) => { const g = new G(g0.w, g0.h), W = g0.w; g.d = g0.d.slice(); const kind = new Int8Array(g.d.length), GO = P[spec.lay] || P.gold, KN = spec.all || [spec], name = grip && String(grip).split(':')[0], WO = name && P[name] && (String(grip).includes(':') ? oiled(P[name]) : P[name]);
   const edge = (x, y) => !g0.at(x - 1, y) || !g0.at(x + 1, y) || !g0.at(x, y - 1) || !g0.at(x, y + 1);
-  /* gold keeps the light that was on the metal under it */
+  /* gold keeps the light that was on the metal under it. Starmetal is gold already, so its lines are cut down to the dark
+     metal it was made from */
   const gild = test => { const on = []; let lo = 255, hi = 0; for (let y = 0; y < g.h; y++) for (let x = 0; x < W; x++) { const c = g0.at(x, y); if (!c || edge(x, y) || !test(x, y)) continue; on.push([x, y]); const l = L(c); lo = Math.min(lo, l); hi = Math.max(hi, l); }
     for (const [x, y] of on) { const t = hi > lo ? (L(g0.at(x, y)) - lo) / (hi - lo) : .5; g.px(x, y, t > .92 ? GO.h : t > .55 ? GO.l : t > .22 ? GO.m : GO.d); kind[y * W + x] = 2; } };
   for (const s of KN) { const f = frame(s.grip), b = frame(s.blade), half = s.width / 2 + 1.6, inner = Math.max(1, s.width / 2 - .6);
@@ -37,6 +38,6 @@ const paint = (g0, spec, grip, mw) => { const g = new G(g0.w, g0.h), W = g0.w; g
   return { g, kind }; };
 
 const layerOf = ({ g, kind }, layer) => { if (!layer || layer === 'whole') return g; for (let i = 0; i < g.d.length; i++) if (layer === 'blade' ? kind[i] : kind[i] !== (layer === 'grip' ? 1 : 2)) g.d[i] = null; return g; };
-H.build = (base, grip, mw, layer) => { const f = H.made.item[base], k = kindOf(base), s = H.ARMS && H.ARMS[k]; if (!f || !s) return null; return layerOf(paint(f.G(), Object.assign({ kind: k }, s, s.all ? { all: s.all.map(a => Object.assign({ kind: k }, a)) } : {}), grip, +mw || 0), layer); };
+H.build = (base, grip, mw, layer) => { const f = H.made.item[base], k = kindOf(base), s = H.ARMS && H.ARMS[k]; if (!f || !s) return null; return layerOf(paint(f.G(), Object.assign({ kind: k, lay: /^starmetal_(?!staff)/.test(base) ? 'voidsteel' : 'gold' }, s, s.all ? { all: s.all.map(a => Object.assign({ kind: k }, a)) } : {}), grip, +mw || 0), layer); };
 H.toolBuild = (id, grip, layer) => { const f = H.made.item[id], s = H.TOOLS && H.TOOLS[/pick/.test(id) ? 'pick' : 'axe']; if (!f || !s) return null; return layerOf(paint(f.G(), Object.assign({ kind: 'tool' }, s), grip, 0), layer === 'head' ? 'blade' : layer); };
 })();

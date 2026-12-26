@@ -95,12 +95,16 @@
   Q.inscribePiece = (id,key) => {
     const effect = Object.hasOwn(effects,key) && effects[key], it = D.ITEMS[id];
     if (!effect || Q.forecasting || it?.type!=='gear' || Q.S.equip[it.slot]!==id ||
-        !Q.skillUnlocked('enchanting') || worn(id) || Q.have('rune')<5 || !Q.have('gem_sapphire')) return false;
-    const before = JSON.parse(JSON.stringify(Q.S));
+        !Q.skillUnlocked('enchanting') || worn(id)?.effect===key || Q.have('rune')<5 || !Q.have('gem_sapphire')) return false;
+    const before = JSON.parse(JSON.stringify(Q.S)), old = worn(id);
     Q.take('rune',5);
     Q.take('gem_sapphire',1);
-    Q.S.nextInscription = (Q.S.nextInscription || 0)+1;
-    (Q.S.gearInscriptions ||= []).push({item:id,effect:key,serial:Q.S.nextInscription,place:'worn'});
+    /* a piece carries one: a different one takes its place for the same price (owner, 26 Dec 2026) */
+    if (old) old.effect = key;
+    else {
+      Q.S.nextInscription = (Q.S.nextInscription || 0)+1;
+      (Q.S.gearInscriptions ||= []).push({item:id,effect:key,serial:Q.S.nextInscription,place:'worn'});
+    }
     if (!Q.save()) { Q.S=before; Q.xpAliases?.(before); Q.fxDirty(); return false; }
     Q.invDirty = true;
     return true;
@@ -131,7 +135,7 @@
   const tip = Q.tips.item;
   Q.tips.item = id => {
     const h = tip(id);
-    if (!h || !Q.S?.gearInscriptions) return h;
+    if (!h || !Q.S?.gearInscriptions || Q.enchLineAll(id)) return h;
     return h + ['worn','pack','bank'].flatMap(place => pieces(id,place).map(p=>'<div>'+effects[p.effect].name+', '+place+'</div>')).join('');
   };
 })();

@@ -495,6 +495,7 @@ function recipeDone(r) {
     const missing = missingRecipeInput(r);
     return DQ.stopAct(false, missing ? `Out of ${itemName(missing).toLowerCase()}.` : 'Recipe requirements changed.');
   } }
+  const carry = DQ.infuseCarry(r);
   Object.entries(DQ.recipeIn(r)).forEach(([k, n]) => DQ.take(k, n));
   const outId = Object.keys(r.out)[0];
   if (DQ.act) DQ.act.count++;
@@ -505,7 +506,7 @@ function recipeDone(r) {
     /* what the recipe makes this time (js/custom_weapons.js: a weapon forged with a fitted handle); the quest event below
        still names the recipe's own output */
     const out = DQ.recipeOut ? DQ.recipeOut(r) : r.out, outShown = Object.keys(out)[0];
-    Object.entries(out).forEach(([k, n]) => DQ.grant(k, n * dbl));
+    Object.entries(out).forEach(([k, n]) => DQ.grant(k, n * dbl)); if (carry) carry();
     if (DQ.trick && DQ.trick('bellows') && r.skill === 'smithing' && r.tab === 'Bars' && chance(.1)) { fxHit('bellows'); Object.entries(r.out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('an extra bar!'); }
     if (!r.once && DQ.trick && DQ.trick('echo') && chance(1 / 20)) { fxHit('echo'); Object.entries(out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('echo! a free one'); }
     const x = DQ.addXp(r.skill, r.xp); floatXp(r.skill, x); floatItem(outShown, out[outShown] * dbl);

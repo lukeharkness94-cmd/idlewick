@@ -14,6 +14,8 @@ const s0 = A.itemSprite; A.itemSprite = id => { const it = D.ITEMS[id], b = it &
 /* one layer alone, for the forge's preview; a finish not yet bought shows as a faint gold ghost */
 A.customLayerUrl = (id, layer) => { const it = D.ITEMS[id], b = it && it.build; if (!b || !can(b.base)) return A.itemBigUrl(id) || A.itemUrl(id);
   return A.url('cwl:' + layer + ':' + id, drawnAt(() => layer === 'finish' && !b.mw ? H.build(b.base, null, 1, 'finish').swap(() => '#e8c86a60') : H.build(b.base, b.grip, b.mw, layer))); };
+/* the weapon as it comes, whatever is on yours, for the forge's Plain tile */
+A.plainWeaponUrl = base => can(base) ? A.url('cwp:' + base, drawnAt(() => H.build(base, null, 0))) : '';
 /* an axe or pickaxe with its fitted handle (js/modular_tools.js): the tool's own drawing with the handle in the wood,
    oiled or not; layer 'head' (the handle cut out), 'grip' (the handle alone) or 'whole'; at 64 x 64 when big */
 A.toolKitUrl = (id, wood, oiled, layer = 'whole', big = false) => { const g = wood ? wood + (oiled ? ':oil' : '') : null, own = () => big ? (A.itemBigUrl(id) || A.itemUrl(id)) : A.itemUrl(id);

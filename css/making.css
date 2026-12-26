@@ -68,6 +68,49 @@
 :root:root:root:root.lw-1300 #view>.activity-workspace.bench-flask{grid-template-columns:204px minmax(0,1fr)!important}
 /* a category's name is never cut short: it takes a second line instead */
 :root:root:root:root:root #view .bench-flow .lr-cat .lr-c-name>span:not(.rc-art){overflow:visible;white-space:normal;line-height:var(--lh-tight)}
+/* a weapon's Finish at the forge and the workbench (js/forge.js): a tile a wood, four across, then Masterwork */
+:root:root:root:root #view .forge-woods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+:root:root:root:root #view .forge-wood{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;min-height:0!important;padding:8px 4px!important;border-radius:8px;border:1px solid #9aa0a6;background:#f6f6f3;color:var(--ink);text-align:center}
+:root:root:root:root #view .forge-wood.on{background:var(--nav-on);border-color:#4d7394;box-shadow:inset 0 0 0 1px #4d7394}
+:root:root:root:root #view .forge-wood b{font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body)!important}
+:root:root:root:root #view .forge-wood.short:not(.on) .forge-opt-pic img{opacity:.55}
+:root:root #view :is(.forge-say,.forge-keeps){margin:0;font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-body);color:var(--ink)}
+:root:root.lw-1800 #view .forge-woods .forge-opt-pic{width:48px!important;height:44px!important}
+:root:root.lw-1800 #view .forge-woods .forge-opt-pic img{width:32px!important;height:32px!important}
+:root:root.lw-1800 #view .forge-woods .forge-wood{padding:6px 4px!important;gap:4px}
+:root:root.short #view .forge-woods .forge-opt-pic{width:44px!important;height:40px!important}
+/* laptops: the costs take a line of their own, with the sentence and the button on the one under it, so Masterwork III
+   stays in view beside the handles */
+:root:root.lw-1800 #view .forge-foot{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center!important;gap:8px 16px!important}
+:root:root.lw-1800 #view .forge-foot>.forge-cost{display:contents!important}
+:root:root:root:root.lw-1800 #view .forge-foot .need-tiles{grid-column:1/-1;display:flex!important;flex-wrap:wrap;margin:0!important;gap:8px!important;justify-content:flex-start}
+:root:root.lw-1800 #view .forge-foot>.forge-go{grid-column:2}
+:root:root.lw-1800 #view .forge-foot>.forge-cost>p{grid-column:1}
+:root:root.lw-1800 #view .forge-opts{gap:6px!important}
+:root:root.short #view .forge-kind{gap:8px!important;padding-right:6px!important}
+:root:root.short #view .forge-kind-pic{width:64px!important}
+
+/* the enchanting bench (js/skill_expansion.js): one panel, a row each for strength, element and inscription */
+:root:root:root:root #view>.activity-workspace.bench-ench{grid-template-columns:240px minmax(0,1080px)!important}
+:root:root:root:root #view .bench-ench>.ench-bench{grid-column:2!important;gap:10px!important}
+:root:root #view .ench-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;flex:none}
+:root:root:root:root #view .ench-head .lr-portrait{display:grid!important;place-items:center;width:104px;height:104px;min-height:0!important;margin:0!important;padding:0;border-radius:8px;background:#c3c7c9;box-shadow:inset 0 0 0 2px #8b9198}
+:root:root:root:root #view .ench-head p{margin:4px 0 0!important}
+:root:root:root:root #view .ench-bench h3.forge-sub{color:var(--ink)!important;font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)!important}
+:root:root:root:root #view .ench-bench .forge-sub{margin:6px 0 0!important}
+:root:root #view .ench-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:none}
+:root:root #view .ench-row-element{grid-template-columns:repeat(4,minmax(0,1fr))}
+:root:root:root:root #view .ench-opt{min-width:0;min-height:0!important}
+:root:root:root:root #view .ench-opt .activity-item-art,:root:root:root:root #view .ench-opt .forge-opt-pic img{width:48px;height:48px}
+:root:root #view .ench-opt .ench-pips{gap:2px}
+:root:root:root:root #view .ench-opt.locked:not(.on){background:var(--ground)!important;box-shadow:none!important;border-style:dashed!important;color:#5d646b!important}
+:root:root #view .ench-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px 20px;flex:none;margin-top:8px;padding-top:14px;border-top:1px solid #b9bdc2}
+:root:root:root:root #view .ench-foot .recipe-ingredients{margin:10px 0 0!important}
+:root:root:root:root #view .ench-foot .activity-actions{margin:0!important;padding:0!important}
+:root:root:root:root #view .ench-foot .task-primary{min-width:220px;width:auto!important}
+:root:root:root:root.lw-1600 #view>.activity-workspace.bench-ench{grid-template-columns:204px minmax(0,1080px)!important}
+:root:root:root:root.lw-1300 #view>.activity-workspace.bench-ench{grid-template-columns:204px minmax(0,1fr)!important}
+
 /* short windows: the town's picture gives way first, and the spell's own picture stands beside its name */
 :root:root.short .made-scene{min-height:112px}
 :root:root:root:root.short #view .made-designs .stand-words small{display:none}

@@ -79,6 +79,16 @@ DQ.countsAs = (m, f, dt) => dt;    // attune.js: the damage type a hit counts as
 DQ.projectFx = id => ((DQ.data.PROJECTS || {})[id] || {}).fx || null;            // joinery.js: what a restored building does now
 DQ.projectGain = id => ((DQ.data.PROJECTS || {})[id] || {}).reward || '';         // joinery.js: the same in words
 DQ.elementsOn = () => [];          // attune.js: the elements on a weapon
+/* a weapon's strength is kept by its kind, whatever its handle and finish (js/enchantment.js, js/custom_weapons.js) */
+DQ.enchKey = id => { const it = DQ.data.ITEMS[id]; return it && it.build ? it.build.base : id; };
+DQ.rankOf = (id, st = DQ.S) => (id && st && st.enchants && st.enchants[DQ.enchKey(id)]) || 0;
+DQ.heldKind = k => [...Object.values(DQ.S.equip || {}), ...Object.keys(DQ.S.inv), ...Object.keys(DQ.S.bank)].some(id => id && DQ.enchKey(id) === k);
+DQ.refitOptions = DQ.refitRows = () => []; // enchantment.js: what an enchanted piece you hold could give a worn one
+DQ.enchLine = () => '';             // enchantment.js: a piece's enchantment in words, "+3, fire, Homeward"
+DQ.enchLineAll = () => false;       // enchantment.js: whether that line already names every inscription on it
+DQ.infuseCarry = () => null;        // enchantment.js: the enchantment of a piece that goes into an infusion
+DQ.buildLine = () => '';            // custom_weapons.js: a weapon's handle and finish in words, "Yew handle, Masterwork II"
+DQ.fullName = id => (DQ.data.ITEMS[id] || {}).name || ''; // custom_weapons.js: the name with both after it, for one-line lists
 DQ.fxDirty = () => {};              // systems.js: the effects cache
 DQ.coinMult = () => 1;              // systems.js: house and trophy coin bonuses
 DQ.recipeOut = r => r.out;           // what a recipe makes this time

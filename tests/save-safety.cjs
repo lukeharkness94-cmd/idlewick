@@ -33,6 +33,11 @@ for (const { name, save } of SAMPLES) {
   /* Exploration's map (24 Dec 2026): what was found stays found, and an old finished ruin is that town's quicker way */
   if (save.chart) for (const [t, z] of Object.entries(save.chart.t)) for (const k of ['way', 'goods', 'ruin', 'use']) assert.equal(a.chart.t[t][k], z[k], `${name}: ${t} ${k}`); for (const [t, z] of Object.entries(save.ruins || {})) if (z.stage >= 2) assert.equal(a.chart.t[t].way, Q.placeNeed(t, 'way'), `${name}: ${t}’s shortcut`);
 }
+/* one enchantment a weapon (26 Dec 2026): a rank follows the handle, the finish and the metal, the higher of two stays and
+   the other's 15 runes and gems come back, once */
+{ const a = copy(Q.validateSave(copy(SAMPLES.find(h => h.name === 'late, stranded enchantments').save))); assert.deepEqual(a.enchants, { astral_sword: 3, iron_sword: 2, voidsteel_bow: 4, voidsteel_helm: 1 });
+  assert.equal(a.bank.rune, 55); assert.equal(a.bank.gem_sapphire, 1); assert.equal(a.bank.gem_emerald, 1); assert.equal(a.bell[0].key, 'enchantkept');
+  const b = copy(Q.validateSave(copy(SAMPLES.find(h => h.name === 'late, a finished starmetal sword').save))); assert.equal(b.equip.weapon, 'starmetal_sword__elder__mw3'); assert.deepEqual(b.enchants, { starmetal_sword: 5 }); assert.equal(b.gearInscriptions.length, 1); }
 /* a method that was cut leaves its hero on the ordinary one, not without one */
 { Q.S = Q.validateSave(copy(SAMPLES.find(h => h.name === 'combat 50, cut methods').save)); for (const sk of ['carpentry', 'research']) assert.equal(Q.depthMethod(sk).id, 'standard', sk); }
 

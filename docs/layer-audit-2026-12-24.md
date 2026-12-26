@@ -109,6 +109,9 @@ nothing; and Shoring never collapses while the player is away, so away it is sim
 Every weapon already made keeps everything it has. Axes and pickaxes keep head, handle and oil. The conversion of saved weapons is
 step 10's riskiest piece and gets its own test with the nine sample heroes.
 
+Built 26 Dec 2026 (step 10f). Two things the audit missed turned up on the way and are fixed by it: fitting a handle or a finish lost the
+weapon's rank, and infusing one stranded it.
+
 ## Keep
 
 - **Curios** (197, one a spot, 1 in 2,000): a reason to work a different spot, and the museum's Lucky finds wing.

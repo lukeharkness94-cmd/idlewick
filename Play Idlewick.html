@@ -6812,6 +6812,7 @@ html.calm #view .combat-x.cwj.cwj-slide>.combat-targets{transition:none}
 .cw-peek-close{margin-left:auto}
 #view .combat-x.cwj:not(.cwj-slide){grid-template-columns:300px minmax(0,1fr)!important}
 .cwj-wpn-n{overflow:hidden}
+.cwj-wpn-n>small{font-size:var(--fs-meta);color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #view .combat-x.cwj .cx-head>.cx-title{flex:none}
 #view .combat-x.cwj .cx-head:has(.cwj-strip)>.cx-title .lvchip{display:none}
 #view .combat-x.cwj .cw-next .kit-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -8185,6 +8186,7 @@ html.calm .dk.lvl-pop,html.calm #combatnav .combat-entry.lvl-pop{animation:none}
 #tip .tc-pic.sil img{filter:brightness(0);opacity:.45}
 #tip .tc-id{min-width:0}
 #tip b.tc-name{display:block;font:var(--fw-strong) var(--fs-label)/var(--lh-tight) var(--f-ui)!important;color:#1d232a!important}
+#tip .tc-made{display:block;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-ui);margin-top:3px}
 #tip .tc-kind{display:block;font:var(--fw-regular) var(--fs-tag)/var(--lh-snug) var(--f-ui);color:#545b63;margin-top:3px}
 #tip .tc-line{font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-ui);color:#2a3038;margin:10px 0 0}
 #tip .tc-flav{font:italic var(--fw-regular) var(--fs-tag)/var(--lh-body) var(--f-ui);color:#545b63;margin:4px 0 0}
@@ -8715,6 +8717,45 @@ html.short:root .house-use .ic{margin-top:0}
 :root:root:root:root.lw-1300 #view>.activity-workspace.bench-flow{grid-template-columns:204px 224px minmax(0,1fr)!important}
 :root:root:root:root.lw-1300 #view>.activity-workspace.bench-flask{grid-template-columns:204px minmax(0,1fr)!important}
 :root:root:root:root:root #view .bench-flow .lr-cat .lr-c-name>span:not(.rc-art){overflow:visible;white-space:normal;line-height:var(--lh-tight)}
+:root:root:root:root #view .forge-woods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+:root:root:root:root #view .forge-wood{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;min-height:0!important;padding:8px 4px!important;border-radius:8px;border:1px solid #9aa0a6;background:#f6f6f3;color:var(--ink);text-align:center}
+:root:root:root:root #view .forge-wood.on{background:var(--nav-on);border-color:#4d7394;box-shadow:inset 0 0 0 1px #4d7394}
+:root:root:root:root #view .forge-wood b{font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body)!important}
+:root:root:root:root #view .forge-wood.short:not(.on) .forge-opt-pic img{opacity:.55}
+:root:root #view :is(.forge-say,.forge-keeps){margin:0;font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--f-body);color:var(--ink)}
+:root:root.lw-1800 #view .forge-woods .forge-opt-pic{width:48px!important;height:44px!important}
+:root:root.lw-1800 #view .forge-woods .forge-opt-pic img{width:32px!important;height:32px!important}
+:root:root.lw-1800 #view .forge-woods .forge-wood{padding:6px 4px!important;gap:4px}
+:root:root.short #view .forge-woods .forge-opt-pic{width:44px!important;height:40px!important}
+:root:root.lw-1800 #view .forge-foot{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center!important;gap:8px 16px!important}
+:root:root.lw-1800 #view .forge-foot>.forge-cost{display:contents!important}
+:root:root:root:root.lw-1800 #view .forge-foot .need-tiles{grid-column:1/-1;display:flex!important;flex-wrap:wrap;margin:0!important;gap:8px!important;justify-content:flex-start}
+:root:root.lw-1800 #view .forge-foot>.forge-go{grid-column:2}
+:root:root.lw-1800 #view .forge-foot>.forge-cost>p{grid-column:1}
+:root:root.lw-1800 #view .forge-opts{gap:6px!important}
+:root:root.short #view .forge-kind{gap:8px!important;padding-right:6px!important}
+:root:root.short #view .forge-kind-pic{width:64px!important}
+
+:root:root:root:root #view>.activity-workspace.bench-ench{grid-template-columns:240px minmax(0,1080px)!important}
+:root:root:root:root #view .bench-ench>.ench-bench{grid-column:2!important;gap:10px!important}
+:root:root #view .ench-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;flex:none}
+:root:root:root:root #view .ench-head .lr-portrait{display:grid!important;place-items:center;width:104px;height:104px;min-height:0!important;margin:0!important;padding:0;border-radius:8px;background:#c3c7c9;box-shadow:inset 0 0 0 2px #8b9198}
+:root:root:root:root #view .ench-head p{margin:4px 0 0!important}
+:root:root:root:root #view .ench-bench h3.forge-sub{color:var(--ink)!important;font:var(--fw-strong) var(--fs-label)/var(--lh-snug) var(--f-body)!important}
+:root:root:root:root #view .ench-bench .forge-sub{margin:6px 0 0!important}
+:root:root #view .ench-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:none}
+:root:root #view .ench-row-element{grid-template-columns:repeat(4,minmax(0,1fr))}
+:root:root:root:root #view .ench-opt{min-width:0;min-height:0!important}
+:root:root:root:root #view .ench-opt .activity-item-art,:root:root:root:root #view .ench-opt .forge-opt-pic img{width:48px;height:48px}
+:root:root #view .ench-opt .ench-pips{gap:2px}
+:root:root:root:root #view .ench-opt.locked:not(.on){background:var(--ground)!important;box-shadow:none!important;border-style:dashed!important;color:#5d646b!important}
+:root:root #view .ench-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px 20px;flex:none;margin-top:8px;padding-top:14px;border-top:1px solid #b9bdc2}
+:root:root:root:root #view .ench-foot .recipe-ingredients{margin:10px 0 0!important}
+:root:root:root:root #view .ench-foot .activity-actions{margin:0!important;padding:0!important}
+:root:root:root:root #view .ench-foot .task-primary{min-width:220px;width:auto!important}
+:root:root:root:root.lw-1600 #view>.activity-workspace.bench-ench{grid-template-columns:204px minmax(0,1080px)!important}
+:root:root:root:root.lw-1300 #view>.activity-workspace.bench-ench{grid-template-columns:204px minmax(0,1fr)!important}
+
 :root:root.short .made-scene{min-height:112px}
 :root:root:root:root.short #view .made-designs .stand-words small{display:none}
 :root:root.short #view .made-line{display:inline}
@@ -8820,6 +8861,15 @@ DQ.countsAs = (m, f, dt) => dt;
 DQ.projectFx = id => ((DQ.data.PROJECTS || {})[id] || {}).fx || null;
 DQ.projectGain = id => ((DQ.data.PROJECTS || {})[id] || {}).reward || '';
 DQ.elementsOn = () => [];
+DQ.enchKey = id => { const it = DQ.data.ITEMS[id]; return it && it.build ? it.build.base : id; };
+DQ.rankOf = (id, st = DQ.S) => (id && st && st.enchants && st.enchants[DQ.enchKey(id)]) || 0;
+DQ.heldKind = k => [...Object.values(DQ.S.equip || {}), ...Object.keys(DQ.S.inv), ...Object.keys(DQ.S.bank)].some(id => id && DQ.enchKey(id) === k);
+DQ.refitOptions = DQ.refitRows = () => [];
+DQ.enchLine = () => '';
+DQ.enchLineAll = () => false;
+DQ.infuseCarry = () => null;
+DQ.buildLine = () => '';
+DQ.fullName = id => (DQ.data.ITEMS[id] || {}).name || '';
 DQ.fxDirty = () => {};
 DQ.coinMult = () => 1;
 DQ.recipeOut = r => r.out;
@@ -20588,7 +20638,7 @@ const DQ = window.DQ, D = DQ.data, { clamp } = DQ;
 const SAVE_KEY = 'dashboard-quest-save-v2';
 const RECOVERY_KEY = SAVE_KEY + '-previous';
 const UPDATE_KEY = 'dashboard-quest-before-update', UPDATE_KEEP = 2;
-DQ.SAVE_REV = 7;
+DQ.SAVE_REV = 8;
 DQ.OLD_NAMES = [['Ironpeak Hold', 'Cold Edge'], ['Emberfall Citadel', 'Smeltham'], ['Ironpeak', 'Cold Edge'], ['Emberfall', 'Smeltham'], ['Gloomfen', 'Mucklefen'], ['Skyreach', 'Highstairs'], ['Willowbrook', 'Withy Green'],
   ['Magmasmith Kael', 'Dob the smith'], ['Abbot Seren', 'Abbot Tull'], ['Gravewarden Lysa', 'Nan Poole'], ['Quartermaster Vess', 'Quartermaster Bax'], ['Wren', 'Peg'], ['Kael', 'Dob'], ['Seren', 'Tull'], ['Lysa', 'Nan'], ['Vess', 'Bax']]
   .map(([a, b]) => [new RegExp('\\b' + a + '\\b', 'g'), b]);
@@ -24043,6 +24093,7 @@ function recipeDone(r) {
     const missing = missingRecipeInput(r);
     return DQ.stopAct(false, missing ? `Out of ${itemName(missing).toLowerCase()}.` : 'Recipe requirements changed.');
   } }
+  const carry = DQ.infuseCarry(r);
   Object.entries(DQ.recipeIn(r)).forEach(([k, n]) => DQ.take(k, n));
   const outId = Object.keys(r.out)[0];
   if (DQ.act) DQ.act.count++;
@@ -24051,7 +24102,7 @@ function recipeDone(r) {
   else {
     const dbl = !r.once && chance(DQ.dblChance(r.skill) + (DQ.mastExtra ? DQ.mastExtra('recipe', r.id) : 0) + DQ.recipeDbl(r)) ? 2 : 1;
     const out = DQ.recipeOut ? DQ.recipeOut(r) : r.out, outShown = Object.keys(out)[0];
-    Object.entries(out).forEach(([k, n]) => DQ.grant(k, n * dbl));
+    Object.entries(out).forEach(([k, n]) => DQ.grant(k, n * dbl)); if (carry) carry();
     if (DQ.trick && DQ.trick('bellows') && r.skill === 'smithing' && r.tab === 'Bars' && chance(.1)) { fxHit('bellows'); Object.entries(r.out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('an extra bar!'); }
     if (!r.once && DQ.trick && DQ.trick('echo') && chance(1 / 20)) { fxHit('echo'); Object.entries(out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('echo! a free one'); }
     const x = DQ.addXp(r.skill, r.xp); floatXp(r.skill, x); floatItem(outShown, out[outShown] * dbl);
@@ -25950,8 +26001,9 @@ DQ.tips.item = id => {
   if(it.type==='tool'&&!it.toolSkill&&it.sub)extra+=`<div>${esc(it.sub)}</div>`;
   if (it.type === 'tool' && it.toolSkill) extra += `<div>${Math.round(D.TOOL_SPEED[it.tier] * 100)}% faster ${D.SK[it.toolSkill].name.toLowerCase()}</div>`;
   if(it.type==='tool'&&it.purpose)extra+=`<div>${esc(it.purpose)}</div>`;
+  const made = [DQ.buildLine(id), DQ.enchLine(id)].filter(Boolean).map(t => `<div class="tip-made">${esc(t)}</div>`).join('');
   const own = DQ.have(id);
-  return `<b style="color:${it.col}">${esc(it.name)}${it.rare ? ' ★' : ''}</b><em>${DQ.itemRarityName ? `<span class="tip-rar" data-rar="${DQ.itemRarity(id)}">${esc(DQ.itemRarityName(id))}</span>${kind ? ' ' : ''}` : ''}${DQ.itemRarityName && kind ? kind[0].toLowerCase() + kind.slice(1) : kind}</em>${bonus ? `<div class="stat-l">${bonus}</div>` : ''}${extra}${reqLine(it)}<div class="dim">${DQ.worthText(id)}${own ? `. You have ${fmt(own)}` : ''}</div>`;
+  return `<b style="color:${it.col}">${esc(it.name)}${it.rare ? ' ★' : ''}</b><em>${DQ.itemRarityName ? `<span class="tip-rar" data-rar="${DQ.itemRarity(id)}">${esc(DQ.itemRarityName(id))}</span>${kind ? ' ' : ''}` : ''}${DQ.itemRarityName && kind ? kind[0].toLowerCase() + kind.slice(1) : kind}</em>${made}${bonus ? `<div class="stat-l">${bonus}</div>` : ''}${extra}${reqLine(it)}<div class="dim">${DQ.worthText(id)}${own ? `. You have ${fmt(own)}` : ''}</div>`;
 };
 DQ.tips.skill = sk => {
   const s = D.SK[sk], l = DQ.lvl(sk); if (!DQ.skillUnlocked(sk)) return `<b>${s.name}</b><div class="bad">${DQ.unlockHow(sk)} to learn it.</div>${s.quest ? `<div class="dim">${D.QM[s.quest].giver}, ${D.TOWN[D.QM[s.quest].town].name}</div>` : ''}`;
@@ -26472,7 +26524,7 @@ const equipCell = slot => {
   const id = slot === 'ammo' ? S().ammo.id : S().equip[slot];
   if (!id) return `<div class="eq empty" role="img" aria-label="${DQ.SLOT_NAMES[slot]} slot, empty" data-tip="text:${DQ.SLOT_NAMES[slot]} slot (empty)">${ico({ head: 'helm', amulet: 'amulet', weapon: 'sword', body: 'body', shield: 'shield', legs: 'legs', ring: 'ring', ammo: 'arrow_ammo' }[slot])}<small>${DQ.SLOT_NAMES[slot]}</small></div>`;
   const it = D.ITEMS[id];
-  return `<button class="eq" style="--c:${it.col}" data-do="unequip" data-a="${slot}" aria-label="${DQ.SLOT_NAMES[slot]}: ${esc(it.name)}. Unequip" data-tip="item:${id}">${DQ.itemIco(it)}${slot === 'ammo' ? `<b class="mono">${fmtK(S().ammo.n)}</b>` : ''}<small>${DQ.wornInscription?.(id)||DQ.SLOT_NAMES[slot]}</small></button>`;
+  return `<button class="eq" style="--c:${it.col}" data-do="unequip" data-a="${slot}" aria-label="${DQ.SLOT_NAMES[slot]}: ${esc(DQ.fullName(id))}. Unequip" data-tip="item:${id}">${DQ.itemIco(it)}${slot === 'ammo' ? `<b class="mono">${fmtK(S().ammo.n)}</b>` : ''}<small>${DQ.wornInscription?.(id)||DQ.SLOT_NAMES[slot]}</small></button>`;
 };
 UI.equipmentDoll = (cell = equipCell) => `<div class="doll paper-doll" role="group" aria-label="Equipment around your hero"><div class="dollc">${UI.heroFigure()}</div>${SLOT_LAYOUT.map(sl => `<div class="ds ds-${sl}">${cell(sl)}</div>`).join('')}</div>`;
 const SORTS = [['kind', 'Kind', 'Armour, weapons, food, materials…'], ['rarity', 'Rarity', 'Rarest first'], ['value', 'Value', 'Highest sale price first'], ['amount', 'Amount', 'Biggest stack first'], ['name', 'Name', 'A to Z']];
@@ -26484,13 +26536,13 @@ UI.storeControls = (store, cur, where) => { const ids = Object.keys(store).filte
   return `<div class="store-controls">${UI.dropdown({ id: where + '-show', label: 'Show', value: cur, options: show, act: { do: 'storeshow', a: where } })}${UI.dropdown({ id: where + '-sort', label: 'Sort', value: sortKey(), options: SORTS.map(([value, label, tip]) => ({ value, label, tip })), act: { do: 'storesort', a: where } })}</div>`; };
 UI.packSorted = () => Object.keys(S().inv).filter(id => !DQ.isTool(id)).sort(sorter(S().inv));
 UI.packFilter = 'all'; UI.packQ = '';
-UI.packVisible = () => UI.packSorted().filter(id => inCat(id, UI.packFilter) && D.ITEMS[id].name.toLowerCase().includes(UI.packQ.toLowerCase()));
+UI.packVisible = () => UI.packSorted().filter(id => inCat(id, UI.packFilter) && DQ.fullName(id).toLowerCase().includes(UI.packQ.toLowerCase()));
 UI.inventoryPicker = () => '';
 UI.packGrid = () => {
   const ids = UI.packVisible();
   if (!ids.length) return UI.packSorted().length ? UI.emptyState('lens', 'You’ve checked the side pocket as well.', 'No matches.', 'sm') : UI.emptyState('crate', 'Crumbs, and a button off your coat.', 'Your backpack is empty.', 'sm');
   const free = ids.length === UI.packSorted().length ? Math.max(0, DQ.packMax() - DQ.packSlots()) : 0;
-  return ids.map(id => { const spare = D.ITEMS[id].slot !== 'ammo' && S().equip[D.ITEMS[id].slot] === id; return `<button class="slot ${UI.sel === id && UI.selFrom === 'pack' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="pack" data-tip="item:${id}" aria-label="${esc(D.ITEMS[id].name)}, ${S().inv[id]} ${spare ? 'spare copies' : 'in backpack'}">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().inv[id])}</span>${spare ? '<span class="spare-tag">Spare</span>' : ''}${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`; }).join('') + '<span class="slot-free" aria-hidden="true"></span>'.repeat(free);
+  return ids.map(id => { const spare = D.ITEMS[id].slot !== 'ammo' && S().equip[D.ITEMS[id].slot] === id; return `<button class="slot ${UI.sel === id && UI.selFrom === 'pack' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="pack" data-tip="item:${id}" aria-label="${esc(DQ.fullName(id))}, ${S().inv[id]} ${spare ? 'spare copies' : 'in backpack'}">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().inv[id])}</span>${spare ? '<span class="spare-tag">Spare</span>' : ''}${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`; }).join('') + '<span class="slot-free" aria-hidden="true"></span>'.repeat(free);
 };
 UI.detail = (id, from) => {
   if (!id || !DQ.have(id)) return `<div class="detail detail-empty">${UI.emptyState('lens', 'Nothing in hand yet.', 'Click an item to see what it does and use it.')}</div>`;
@@ -26504,7 +26556,7 @@ UI.detail = (id, from) => {
   if (DQ.opensFrom && DQ.opensFrom(id)) {  }
   else if (!DQ.sellable(id)) btns.push(`<p class="keepsake-note">${ico('lock')} ${esc(DQ.KEEPSAKE_NOTE)}</p>`);
   else btns.push(`<button class="btn" data-do="sell" data-a="${id}" data-b="1" data-from="${from}">Sell 1 ${UI.money(DQ.sellPrice(id))}</button>${n > 1 ? `<button class="btn" data-do="sell" data-a="${id}" data-b="all" data-from="${from}">Sell all ${UI.money(DQ.sellPrice(id) * n)}</button>` : ''}${n > 2 ? `<button class="btn" data-do="sell" data-a="${id}" data-b="keep1" data-from="${from}">Sell all but 1 ${UI.money(DQ.sellPrice(id) * (n - 1))}</button>` : ''}`);
-  return `<div class="detail"><div class="dt-h">${itm(id)}<div><b>${esc(it.name)}</b><small>${fmt(n)} in ${from === 'bank' ? 'bank' : 'pack'}</small></div></div><div class="btnrow wrap">${btns.join('')}</div>${UI.bundleLinks?.(id)||''}<div class="detail-info">${(DQ.tips && DQ.tips.item ? DQ.tips.item(id).replace(/\. You have [\d,]+/, '') : '') || `<p class="sm">${UI.itemSub(it) || DQ.cap(it.type)}</p>`}</div></div>`;
+  return `<div class="detail"><div class="dt-h">${itm(id)}<div><b>${esc(it.name)}</b>${[DQ.buildLine(id), DQ.enchLine(id)].filter(Boolean).map(t => `<small>${esc(t)}</small>`).join('')}<small>${fmt(n)} in ${from === 'bank' ? 'bank' : 'pack'}</small></div></div><div class="btnrow wrap">${btns.join('')}</div>${UI.bundleLinks?.(id)||''}<div class="detail-info">${(DQ.tips && DQ.tips.item ? DQ.tips.item(id).replace(/\. You have [\d,]+/, '').replace(/<div class="tip-made">[^<]*<\/div>/g, '') : '') || `<p class="sm">${UI.itemSub(it) || DQ.cap(it.type)}</p>`}</div></div>`;
 };
 UI.V.character = () => {
   const s = S(), b = DQ.bonus(), ps = DQ.pstats(), marks = DQ.heroMarks();
@@ -26519,8 +26571,8 @@ UI.V.character = () => {
     <section class="panel" id="detailbox">${UI.detail(UI.sel, UI.selFrom)}</section></div></div>`;
 };
 
-const bankIds = () => Object.keys(S().bank).filter(id => !DQ.isTool(id) && inCat(id, UI.bankFilter) && D.ITEMS[id].name.toLowerCase().includes(UI.bankQ.toLowerCase())).sort(sorter(S().bank));
-UI.bankGrid = () => { const ids = bankIds(); return ids.length ? ids.map(id => `<button class="slot ${UI.sel === id && UI.selFrom === 'bank' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="bank" data-tip="item:${id}" aria-label="${esc(D.ITEMS[id].name)}, ${S().bank[id]} in bank">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().bank[id])}</span>${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`).join('') : (Object.keys(S().bank).length ? UI.emptyState('lens', 'You’ve had it all out and put it back.', 'Nothing matches that filter.') : UI.emptyState('cobweb', 'There’s a spider in the corner. That’s all.', 'Your bank is empty. Anything your pack can’t hold comes here.')); };
+const bankIds = () => Object.keys(S().bank).filter(id => !DQ.isTool(id) && inCat(id, UI.bankFilter) && DQ.fullName(id).toLowerCase().includes(UI.bankQ.toLowerCase())).sort(sorter(S().bank));
+UI.bankGrid = () => { const ids = bankIds(); return ids.length ? ids.map(id => `<button class="slot ${UI.sel === id && UI.selFrom === 'bank' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="bank" data-tip="item:${id}" aria-label="${esc(DQ.fullName(id))}, ${S().bank[id]} in bank">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().bank[id])}</span>${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`).join('') : (Object.keys(S().bank).length ? UI.emptyState('lens', 'You’ve had it all out and put it back.', 'Nothing matches that filter.') : UI.emptyState('cobweb', 'There’s a spider in the corner. That’s all.', 'Your bank is empty. Anything your pack can’t hold comes here.')); };
 UI.V.bank = () => `<section class="panel shophead"><div><h2>Bank</h2><small class="dim">Tasks take from here too</small></div><button class="btn" data-do="depositall">${ico('bank')}Deposit backpack</button></section>
   <div class="chargrid bank-layout"><section class="panel"><div class="phead bank-filters">${UI.storeControls(S().bank, UI.bankFilter, 'bank')}<input id="bankq" class="search" data-in="bankq" placeholder="Search" value="${esc(UI.bankQ)}" aria-label="Search bank"></div>${UI.inventoryPicker('bank')}<div class="slots big" id="bankgrid">${UI.bankGrid()}</div></section>
   <section class="panel" id="detailbox">${UI.detail(UI.sel, UI.selFrom)}</section></div>`;
@@ -26639,7 +26691,7 @@ const DO = {
     const from = el && el.dataset.from, store = from === 'pack' ? S().inv : from === 'bank' ? S().bank : null;
     const available = store ? store[a] || 0 : DQ.have(a), n = Math.min(b === 'all' ? available : b === 'keep1' ? Math.max(0, available - 1) : +b, available);
     const coins = DQ.sell(a, n, from, b === 'all' || b === 'keep1');
-    if (coins !== undefined) DQ.log(`You sell ${n}× ${D.ITEMS[a].name.toLowerCase()} for ${DQ.nOf(fmt(coins), 'coin')}.`, 'good');
+    if (coins !== undefined) DQ.log(`You sell ${n}× ${DQ.lowItem(DQ.fullName(a))} for ${DQ.nOf(fmt(coins), 'coin')}.`, 'good');
     if (!(store ? store[a] : DQ.have(a)) && UI.sel === a) UI.sel = null;
     UI.render(false);
   },
@@ -26662,7 +26714,7 @@ const DO = {
     ] });
   },
   sel: (a, b) => { UI.sel = a; UI.selFrom = b || 'pack'; DQ.sfx('tab'); $$('.slot.sel').forEach(e => e.classList.remove('sel')); const el = $(`.slot[data-a="${a}"][data-b="${UI.selFrom}"]`); if (el) el.classList.add('sel'); const d = $('#detailbox'); if (d) d.innerHTML = UI.detail(a, UI.selFrom); },
-  equip: a => { const r = DQ.equipItem(a); if (!r.ok) return DQ.toast(r.why, true); DQ.log(`You equip ${D.ITEMS[a].name.toLowerCase()}.`); UI.sel = null; UI.renderHud(); UI.render(false); },
+  equip: a => { const r = DQ.equipItem(a); if (!r.ok) return DQ.toast(r.why, true); DQ.log(`You equip ${DQ.lowItem(DQ.fullName(a))}.`); UI.sel = null; UI.renderHud(); UI.render(false); },
   unequip: a => { if (DQ.unequip(a)) { UI.renderHud(); UI.render(false); } },
   deposit: (a, b) => { DQ.deposit(a, b === 'all' ? S().inv[a] : +b); UI.sel = null; UI.render(false); },
   withdraw: (a, b) => { const r = DQ.withdraw(a, b === 'all' ? S().bank[a] : +b); if (r < 0) DQ.toast('Your backpack is full', true); if (!S().bank[a]) UI.sel = null; UI.render(false); },
@@ -29627,7 +29679,7 @@ UI.selbarHtml = (id, from) => {
   else b.push(`<button class="btn sm" data-do="sell" data-a="${id}" data-b="1" data-from="${from}">Sell ${UI.money(it.val || 0)}</button>`);
   if (n > 1 && DQ.sellable(id) && !(DQ.opensFrom && DQ.opensFrom(id))) b.push(`<button class="btn sm" data-do="sell" data-a="${id}" data-b="all" data-from="${from}">Sell all ${UI.money((it.val || 0) * n)}</button>`);
   if (n > 2 && DQ.sellable(id) && !(DQ.opensFrom && DQ.opensFrom(id))) b.push(`<button class="btn sm" data-do="sell" data-a="${id}" data-b="keep1" data-from="${from}">Sell all but 1 ${UI.money((it.val || 0) * (n - 1))}</button>`);
-  return `<span class="sb-ic" style="--c:${it.col}">${DQ.itemIco(it)}</span><span class="sb-n"><b style="color:${it.col}">${esc(it.name)}</b> <small class="mono dim">x${fmt(n)}</small><span class="sb-l">${line}</span></span><span class="sb-b">${b.join('')}</span>`;
+  return `<span class="sb-ic" style="--c:${it.col}">${DQ.itemIco(it)}</span><span class="sb-n"><b style="color:${it.col}">${esc(DQ.fullName(id))}</b> <small class="mono dim">x${fmt(n)}</small><span class="sb-l">${line}</span></span><span class="sb-b">${b.join('')}</span>`;
 };
 const syncSheet = () => {
   const open = !!(UI.sel && DQ.have(UI.sel) && ['character', 'bank'].includes(UI.view)), d = $('#detailbox'), sb = $('#selbar');
@@ -30220,42 +30272,39 @@ DQ.explorationSummary=town=>{
  return {creatures,found,quests,completed,visited:!!S().towns[town]?.visited,boss:!!S().towns[town]?.boss};
 };
 const gems=['gem_sapphire','gem_emerald','gem_ruby','gem_diamond','gem_diamond'];
-DQ.enchant=id=>{const rank=S().enchants[id]||0,need=gems[rank];if(!DQ.skillUnlocked('enchanting')||rank>=5)return false;if(!Object.values(S().equip).includes(id))return DQ.toast('Equip the item first',true);if(DQ.have('rune')<5*(rank+1)||!DQ.have(need))return DQ.toast(`Needs ${5*(rank+1)} runes and 1 ${(D.ITEMS[need]?.name||need).toLowerCase()}.`,true);DQ.take('rune',5*(rank+1));DQ.take(need,1);S().enchants[id]=rank+1;S().stats.enchant++;DQ.addXp('enchanting',20*(rank+1));DQ.sfx('unlock');DQ.toast(`${D.ITEMS[id].name} is now enchanted to +${rank+1}.`);DQ.emit('lvl');return true;};
+DQ.rankCost=n=>{const c={rune:0};for(let i=0;i<Math.min(5,n);i++){c.rune+=5*(i+1);c[gems[i]]=(c[gems[i]]||0)+1;}return c;};
+DQ.enchant=id=>{const rank=DQ.rankOf(id),need=gems[rank];if(!DQ.skillUnlocked('enchanting')||rank>=5)return false;if(!Object.values(S().equip).includes(id))return DQ.toast('Equip the item first',true);if(DQ.have('rune')<5*(rank+1)||!DQ.have(need))return DQ.toast(`Needs ${5*(rank+1)} runes and 1 ${(D.ITEMS[need]?.name||need).toLowerCase()}.`,true);DQ.take('rune',5*(rank+1));DQ.take(need,1);S().enchants[DQ.enchKey(id)]=rank+1;S().stats.enchant++;DQ.addXp('enchanting',20*(rank+1));DQ.sfx('unlock');DQ.toast(`${D.ITEMS[id].name} is now enchanted to +${rank+1}.`);DQ.emit('lvl');return true;};
 const baseBonus=DQ.bonus;
-DQ.bonus=()=>{const out=baseBonus();for(const [slot,id] of Object.entries(S().equip)){if(slot==='ammo')continue;const rank=S().enchants[id]||0,b=D.ITEMS[id]?.b||{};for(const k of Object.keys(b))out[k]+=rank;}return out;};
-DQ.enchantPlan=()=>Object.entries(S().equip).filter(([slot,id])=>slot!=='ammo'&&D.ITEMS[id]&&Object.keys(D.ITEMS[id].b||{}).length).map(([slot,id])=>{const it=D.ITEMS[id],r=S().enchants[id]||0,b=it.b||{},keys=Object.keys(b),total=keys.reduce((n,k)=>n+Math.abs(b[k]),0)+keys.length*r,need=gems[r],runes=5*(r+1);return {slot,id,it,rank:r,keys,gain:total?keys.length/total:0,need,runes,ready:r<5&&DQ.have('rune')>=runes&&DQ.have(need)>0};}).sort((a,b)=>b.gain-a.gain||(a.slot==='weapon'?-1:b.slot==='weapon'?1:0));
+DQ.bonus=()=>{const out=baseBonus();for(const [slot,id] of Object.entries(S().equip)){if(slot==='ammo')continue;const rank=DQ.rankOf(id),b=D.ITEMS[id]?.b||{};for(const k of Object.keys(b))out[k]+=rank;}return out;};
+DQ.enchantPlan=()=>Object.entries(S().equip).filter(([slot,id])=>slot!=='ammo'&&D.ITEMS[id]&&Object.keys(D.ITEMS[id].b||{}).length).map(([slot,id])=>{const it=D.ITEMS[id],r=DQ.rankOf(id),b=it.b||{},keys=Object.keys(b),total=keys.reduce((n,k)=>n+Math.abs(b[k]),0)+keys.length*r,need=gems[r],runes=5*(r+1);return {slot,id,it,rank:r,keys,gain:total?keys.length/total:0,need,runes,ready:r<5&&DQ.have('rune')>=runes&&DQ.have(need)>0};}).sort((a,b)=>b.gain-a.gain||(a.slot==='weapon'?-1:b.slot==='weapon'?1:0));
 const bigArt=id=>D.ITEMS[id]?(DQ.pixelArt.hasItemBig&&DQ.pixelArt.hasItemBig(id)?DQ.artImage('item',id,64,'',''):`<span class="activity-item-art" style="--art-size:64px">${DQ.itemIco(D.ITEMS[id])}</span>`):'';
-const pips=r=>`<span class="ench-pips" role="img" aria-label="Rank ${r} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span>`;
-DQ.enchantChoices=id=>{const p=DQ.enchantPlan().find(x=>x.id===id),INS=DQ.INSCRIPTIONS||{},cur=DQ.wornInscription?DQ.wornInscription(id):'',insReady=DQ.have('rune')>=5&&DQ.have('gem_sapphire')>=1,out=[];
- if(p)out.push({key:'rank',p,name:p.rank>=5?'Fully enchanted':`Enchant to +${p.rank+1}`,art:id,caption:p.rank>=5?'+5, the most it takes':'Every bonus +1',st:p.rank>=5?'done':p.ready?'open':'missing'});
- for(const [k,e] of Object.entries(INS)){const mine=cur===e.name;out.push({key:'ins:'+k,ins:k,e,name:e.name,art:k==='ward'?'gem_sapphire':'rune',caption:e.short||e.text,st:mine?'done':cur?'locked':insReady?'open':'missing',why:cur&&!mine?`This piece bears ${cur}`:''});}
- for(const o of (DQ.refitOptions?DQ.refitOptions():[]).filter(o=>o.to===id))out.push({key:'refit:'+o.from,o,name:`Refit from ${D.ITEMS[o.from].name}`,art:o.from,caption:`Moves its +${o.rank} here`,st:DQ.canAfford(o.cost)?'open':'missing'});
+const pips=r=>`<span class="ench-pips" role="img" aria-label="Strength ${r} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span>`;
+const low=id=>DQ.lowItem(D.ITEMS[id].name);
+const costWord=cost=>{const m=Object.entries(cost||{}).find(([k,n])=>(k==='coins'?S().coins:DQ.have(k))<n);if(!m)return 'You have enough';if(m[0]==='coins')return 'Needs coins';const n=m[1]-DQ.have(m[0]),nm=low(m[0]);return `Need ${n} more ${n>1&&DQ.plural?DQ.plural(nm):nm}`;};
+DQ.enchantChoices=id=>{const p=DQ.enchantPlan().find(x=>x.id===id),INS=DQ.INSCRIPTIONS||{},cur=DQ.wornInscription?DQ.wornInscription(id):'',names=UI.statNames||{},out=[];
+ if(p){const max=p.rank>=5;out.push({key:'rank',group:'strength',p,pips:p.rank,name:`+${Math.min(5,p.rank+1)}`,st:max?'done':p.ready?'open':'missing',sub:max?'The most it takes':p.keys.map(k=>`${names[k]||k} ${(p.it.b[k]||0)+p.rank} to ${(p.it.b[k]||0)+p.rank+1}`).join(', '),
+  note:max?'It can’t get any stronger.':`Adds 1 to ${p.keys.length>1?'everything it gives you':(names[p.keys[0]]||p.keys[0])}, up to +5.`,cost:max?null:{rune:p.runes,[p.need]:1},act:['enchant',id],label:max?'Fully enchanted':`Enchant to +${p.rank+1}`});}
+ for(const o of DQ.refitRows(id))out.push({key:'refit:'+o.from,group:'strength',o,art:o.from,name:`Move it from your ${low(o.from)}`,st:o.why?'locked':DQ.canAfford(o.cost)?'open':'missing',sub:o.why||o.has,
+  note:o.why?`${o.why}.`:`Your ${low(id)} would have ${o.after}${o.was?`, in place of ${o.was}`:''}. Your ${low(o.from)} loses it.`,cost:o.why?null:o.cost,act:['refitenchant',o.from,id],label:'Move it here'});
+ for(const [k,e] of Object.entries(INS)){const mine=cur===e.name,cost={rune:5,gem_sapphire:1};out.push({key:'ins:'+k,group:'inscription',ins:k,name:e.name,art:k==='ward'?'gem_sapphire':'rune',st:mine?'done':DQ.canAfford(cost)?'open':'missing',sub:mine?'On it':'',note:e.text+(cur&&!mine?` It takes the place of ${cur}.`:''),cost:mine?null:cost,act:['inscribepiece',id,k],label:mine?'Inscribed':`Inscribe ${e.name}`});}
  return out;};
-UI.V.enchanting=()=>{const names=UI.statNames||{},plan=DQ.enchantPlan(),best=plan.find(p=>p.rank<5);
+const GROUPS=[['strength','Strength'],['element','Element'],['inscription','Inscription']];
+UI.V.enchanting=()=>{const plan=DQ.enchantPlan(),best=plan.find(p=>p.rank<5);
  const worn=Object.entries(S().equip).filter(([slot,id])=>slot!=='ammo'&&D.ITEMS[id]&&D.ITEMS[id].type==='gear').map(([slot,id])=>id);
  const id=UI.tab.enchantItem=worn.includes(UI.tab.enchantItem)?UI.tab.enchantItem:(best&&best.id)||worn[0]||null;
- const list=id?DQ.enchantChoices(id):[],ORDER={open:0,missing:1,done:2,locked:3},sorted=list.map((c,i)=>({c,i})).sort((a,b)=>ORDER[a.c.st]-ORDER[b.c.st]||a.i-b.i).map(x=>x.c);
- const pick=sorted.find(c=>c.key===UI.tab.enchantChoice)||sorted.find(c=>c.key==='rank'&&c.st!=='done')||sorted.find(c=>c.st==='open')||sorted[0]||null;UI.tab.enchantChoice=pick&&pick.key;
- const itemBtn=w=>{const p=plan.find(x=>x.id===w),r=S().enchants[w]||0,on=w===id,ins=DQ.wornInscription?DQ.wornInscription(w):'';
-  return `<button type="button" class="lr-cat ${on?'on':''}" role="tab" aria-selected="${on}" data-do="enchantitem" data-a="${w}"><span class="lr-c-name"><span class="rc-art">${DQ.itemIco(D.ITEMS[w])}</span><span>${esc(D.ITEMS[w].name)}</span>${p&&p.ready&&p.rank<5?'<i class="lr-dot" aria-label="Ready to enchant"></i>':''}</span><small class="mono">${p?`+${r}`:'No bonus'}</small><small class="lr-c-count">${p===best?'Best first':ins?esc(ins):''}</small>${p?`<span class="bar" data-tip="text:Rank ${r} of 5"><i style="width:${r*20}%"></i></span>`:''}</button>`;};
+ const list=id?DQ.enchantChoices(id):[];
+ const pick=list.find(c=>c.key===UI.tab.enchantChoice)||list.find(c=>c.key==='rank'&&c.st!=='done')||list.find(c=>c.st==='open')||list[0]||null;UI.tab.enchantChoice=pick&&pick.key;
+ const itemBtn=w=>{const p=plan.find(x=>x.id===w),r=DQ.rankOf(w),on=w===id,ins=DQ.wornInscription?DQ.wornInscription(w):'';
+  return `<button type="button" class="lr-cat ${on?'on':''}" role="tab" aria-selected="${on}" data-do="enchantitem" data-a="${w}"><span class="lr-c-name"><span class="rc-art">${DQ.itemIco(D.ITEMS[w])}</span><span>${esc(D.ITEMS[w].name)}</span>${p&&p.ready&&p.rank<5?'<i class="lr-dot" aria-label="Ready to enchant"></i>':''}</span><small class="mono">${p?`+${r}`:'No bonus'}</small><small class="lr-c-count">${p===best?'Best first':ins?esc(ins):''}</small>${p?`<span class="bar" data-tip="text:Strength ${r} of 5"><i style="width:${r*20}%"></i></span>`:''}</button>`;};
  const nav=`<nav class="lr-cats panel" role="tablist" aria-label="Worn gear"><div class="phead"><h2>Worn gear</h2></div>${worn.map(itemBtn).join('')||'<p class="dim">Nothing worn.</p>'}</nav>`;
- const card=c=>{const on=pick&&c.key===pick.key,lock=c.st==='locked';
-  return `<button class="illustrated-card ench-card ${on?'selected':''} ${lock||c.st==='missing'?'missing':''}" data-task-id="${esc(c.key)}" data-page="enchanting" data-do="enchantpick" data-a="${esc(c.key)}" aria-pressed="${on}" ${lock?`data-tip="text:${esc(c.why)}"`:''}><span class="choice-art">${bigArt(c.art)}</span><b>${esc(c.name)}</b><small>${esc(lock?c.why:c.caption)}</small>${lock?'':`<span class="choice-state">${c.st==='done'?ico('check')+(c.ins?' Inscribed':' Done'):c.st==='missing'?'Missing items':''}</span>`}</button>`;};
- const cards=`<section class="panel activity-choices"><div class="phead"><h2>Enchantments</h2></div><div class="illustrated-choices ench-list">${sorted.map(card).join('')||UI.emptyState('shelf','There’s nothing on the table.','Wear a weapon or armour to enchant it.')}</div></section>`;
- let detail='';
- if(pick){let btn,body;
-  if(pick.key==='rank'){const p=pick.p,max=p.rank>=5;
-   btn=`<button class="btn primary task-primary" data-do="enchant" data-a="${id}" ${max||!p.ready?'disabled':''}>${max?'Fully enchanted':p.ready?`Enchant to +${p.rank+1}`:'Missing items'}</button>`;
-   body=`<p>${pips(p.rank)} <span data-tip="text:Each rank adds 1 to every bonus the item has, up to +5">Rank ${p.rank} of 5</span></p>${max?'':`<div class="ench-gains">${p.keys.map(k=>{const v=(p.it.b[k]||0)+p.rank;return `<span class="ench-gain"><small>${esc(names[k]||k)}</small><b>${v}</b><i>→</i><b class="up">${v+1}</b></span>`;}).join('')}<small class="dim">about ${Math.round(p.gain*100)}% stronger</small></div><div class="recipe-ingredients">${UI.needTile('rune',p.runes,{live:true})}${p.need?UI.needTile(p.need,1,{live:true}):''}</div>`}`;}
-  else if(pick.detail)({btn,body}=pick.detail(pick,id));
-  else if(pick.ins){const ready=pick.st==='open';
-   btn=`<button class="btn primary task-primary" data-do="inscribepiece" data-a="${id}" data-b="${pick.ins}" ${ready?'':'disabled'}>${pick.st==='done'?'Inscribed':pick.st==='locked'?'Already inscribed':ready?`Inscribe ${esc(pick.name)}`:'Missing items'}</button>`;
-   body=`<p>${esc(pick.e.text)}</p>${pick.st==='locked'?`<p class="locked-why">${ico('lock')} ${esc(pick.why)}</p>`:pick.st==='done'?'':`<div class="recipe-ingredients">${UI.needTile('rune',5,{live:true})}${UI.needTile('gem_sapphire',1,{live:true})}</div>`}`;}
-  else{const o=pick.o;
-   btn=`<button class="btn primary task-primary" data-do="refitenchant" data-a="${o.from}" data-b="${id}" ${DQ.canAfford(o.cost)?'':'disabled'}>${DQ.canAfford(o.cost)?`Refit +${o.rank}`:'Missing items'}</button>`;
-   body=`<p data-tip="text:Every copy you own of the old one loses its enchantment too.">Moves ${esc(D.ITEMS[o.from].name)}’s +${o.rank} to this piece. The ${esc(D.ITEMS[o.from].name.toLowerCase())} loses it.</p><div class="recipe-ingredients">${Object.entries(o.cost).map(([k,n])=>UI.needTile(k,n,{live:true})).join('')}</div>`;}
-  detail=`<section class="panel activity-stage ench-stage"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="lr-portrait" aria-hidden="true">${pick&&pick.el&&pick.st!=='locked'&&DQ.elementArt&&DQ.elementArt(id,pick.el)||bigArt(id)}</div><h2>${esc(D.ITEMS[id].name)}</h2></div></div><div class="activity-detail"><div class="task-summary"><h3 class="enchant-operation">${esc(pick.name)}</h3>${body}</div><div class="activity-actions">${btn}</div></div></div></section>`;}
- return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-enchant">${nav}${detail}${cards}</div><section data-reference="true" class="panel reference-panel" id="enchanting-progress"><h3>Skill progress</h3>${hero('enchanting')}</section>`;};
+ const tile=c=>{const on=c===pick,word=c.sub||costWord(c.cost),tone=c.st==='done'||(!c.sub&&c.st==='open')?'ok':!c.sub&&c.st==='missing'?'no':'';
+  return `<button type="button" class="forge-opt ench-opt ${on?'on':''} ${c.st==='locked'?'locked':''}" data-do="enchantpick" data-a="${esc(c.key)}" data-task-id="${esc(c.key)}" aria-pressed="${on}"><span class="forge-opt-pic">${c.pips!=null?pips(c.pips):bigArt(c.art)}</span><span class="forge-opt-txt"><b>${esc(c.name)}</b><small class="${tone}">${esc(word)}</small></span></button>`;};
+ let panel=`<section class="panel ench-stage ench-bench">${UI.emptyState('shelf','There’s nothing on the table.','Wear a weapon or armour to enchant it.')}</section>`;
+ if(pick){const made=DQ.buildLine(id),has=DQ.enchLine(id,'worn'),ready=pick.st==='open';
+  panel=`<section class="panel ench-stage ench-bench" aria-label="${esc(D.ITEMS[id].name)}"><div class="ench-head"><div class="lr-portrait" aria-hidden="true">${pick.el&&pick.st!=='locked'&&DQ.elementArt&&DQ.elementArt(id,pick.el)||bigArt(id)}</div><div><h2>${esc(D.ITEMS[id].name)}</h2>${made?`<p>${esc(made)}</p>`:''}<p class="ench-has">${esc(has||'No enchantment yet')}</p></div></div>
+   ${GROUPS.map(([g,n])=>{const l=list.filter(c=>c.group===g);return l.length?`<h3 class="forge-sub">${n}</h3><div class="ench-row-${g} ench-tiles">${l.map(tile).join('')}</div>`:'';}).join('')}
+   <div class="ench-foot"><div class="ench-does"><p>${esc(pick.note)}</p>${pick.cost?`<div class="recipe-ingredients">${Object.entries(pick.cost).map(([k,n])=>UI.needTile(k,n,{live:true})).join('')}</div>`:''}</div><div class="activity-actions"><button class="btn primary task-primary" data-do="${pick.act[0]}" ${pick.act[1]?`data-a="${esc(pick.act[1])}"`:''} ${pick.act[2]?`data-b="${esc(pick.act[2])}"`:''} ${ready?'':'disabled'}>${esc(pick.label)}</button></div></div></section>`;}
+ return `<div class="activity-workspace task-panel lr-flow bench-flow bench-ench lr-enchant">${nav}${panel}</div>`;};
 Object.assign(UI.DO,{enchantitem:a=>{UI.tab.enchantItem=a;UI.tab.enchantChoice=null;DQ.sfx&&DQ.sfx('tab');UI.render(false);},enchantpick:a=>{UI.tab.enchantChoice=a;DQ.sfx&&DQ.sfx('tab');UI.render(false);}});
 Object.assign(UI.DO,{enchant:id=>{if(DQ.enchant(id))UI.render(false);}});
 })();
@@ -32404,8 +32453,8 @@ DQ.loadoutApply = (lo, { remember = true } = {}) => {
   if (remember) S().loadoutPrev = DQ.loadoutCapture('Previous preparation');
   for (const r of p.rows) {
     if (r.status === 'remove') { if (r.slot === 'ammo') DQ.unequip('ammo'); else DQ.unequip(r.slot); continue; }
-    if (r.status === 'bank') { const before = S().inv[r.to] || 0; DQ.withdraw(r.to, r.slot === 'ammo' ? S().bank[r.to] : 1); if ((S().inv[r.to] || 0) <= before) { skipped.push(`${D.ITEMS[r.to].name} (no backpack room)`); continue; } }
-    if (r.status === 'equip' || r.status === 'bank') { const res = DQ.equipItem(r.to); if (res && res.ok === false) skipped.push(`${D.ITEMS[r.to].name} (${res.why})`); continue; }
+    if (r.status === 'bank') { const before = S().inv[r.to] || 0; DQ.withdraw(r.to, r.slot === 'ammo' ? S().bank[r.to] : 1); if ((S().inv[r.to] || 0) <= before) { skipped.push(`${DQ.fullName(r.to)} (no backpack room)`); continue; } }
+    if (r.status === 'equip' || r.status === 'bank') { const res = DQ.equipItem(r.to); if (res && res.ok === false) skipped.push(`${DQ.fullName(r.to)} (${res.why})`); continue; }
     if (r.status === 'missing') skipped.push(`${D.ITEMS[r.to] ? D.ITEMS[r.to].name : r.to} (not owned)`);
     if (r.status === 'locked') skipped.push(`${D.ITEMS[r.to] ? D.ITEMS[r.to].name : r.to} (${r.why})`);
   }
@@ -32424,7 +32473,7 @@ DQ.buildText = () => {
   const st = S(), L = DQ.lvl, it = id => D.ITEMS[id], lines = [];
   const style = DQ.weaponStyle(), main = style === 'melee' ? `Melee ${L('melee')}` : style === 'ranged' ? `Ranged ${L('ranged')}` : `Magic ${L('magic')}`;
   lines.push(`Idlewick build, combat ${DQ.combatLvl()} (${main}, Defence ${L('defence')}, Health ${L('hitpoints')})`);
-  for (const sl of GEAR) { const id = st.equip[sl]; if (!id) continue; const x = it(id), e = (st.enchants || {})[id]; lines.push(`- ${DQ.SLOT_NAMES ? DQ.SLOT_NAMES[sl] : sl}: ${x.name}${e ? ` +${e}` : ''}${x.unique ? ` — ${x.unique.name}: ${x.unique.text}` : ''}`); }
+  for (const sl of GEAR) { const id = st.equip[sl]; if (!id) continue; const x = it(id), e = DQ.enchLine(id, 'worn'); lines.push(`- ${DQ.SLOT_NAMES ? DQ.SLOT_NAMES[sl] : sl}: ${DQ.fullName(id)}${e ? `, ${e}` : ''}${x.unique ? ` — ${x.unique.name}: ${x.unique.text}` : ''}`); }
   if (st.ammo.id) lines.push(`- Ammunition: ${it(st.ammo.id).name}`);
   const ab = (st.abilities || []).filter(id => D.AB[id]).map(id => D.AB[id].name); if (ab.length) lines.push(`- Abilities: ${ab.join(', ')}`);
   if (style === 'magic' && st.spell) { const sp = D.SPELLS.find(x => x.id === st.spell); if (sp) lines.push(`- Spell: ${sp.name}`); }
@@ -42283,7 +42332,7 @@ const GRAIN = {
   elder: (u, v, t) => (Math.floor(u) % 6 === 2 && Math.abs(v) < .7 ? 'x' : Math.floor(u) % 6 === 3 && Math.abs(v) < .7 ? 'h' : t) };
 const oiled = p => { const o = {}; for (const k in p) o[k] = k === 'x' ? p[k] : mix(p[k], '#8a3f12', .3); return o; };
 
-const paint = (g0, spec, grip, mw) => { const g = new G(g0.w, g0.h), W = g0.w; g.d = g0.d.slice(); const kind = new Int8Array(g.d.length), GO = P.gold, KN = spec.all || [spec], name = grip && String(grip).split(':')[0], WO = name && P[name] && (String(grip).includes(':') ? oiled(P[name]) : P[name]);
+const paint = (g0, spec, grip, mw) => { const g = new G(g0.w, g0.h), W = g0.w; g.d = g0.d.slice(); const kind = new Int8Array(g.d.length), GO = P[spec.lay] || P.gold, KN = spec.all || [spec], name = grip && String(grip).split(':')[0], WO = name && P[name] && (String(grip).includes(':') ? oiled(P[name]) : P[name]);
   const edge = (x, y) => !g0.at(x - 1, y) || !g0.at(x + 1, y) || !g0.at(x, y - 1) || !g0.at(x, y + 1);
   const gild = test => { const on = []; let lo = 255, hi = 0; for (let y = 0; y < g.h; y++) for (let x = 0; x < W; x++) { const c = g0.at(x, y); if (!c || edge(x, y) || !test(x, y)) continue; on.push([x, y]); const l = L(c); lo = Math.min(lo, l); hi = Math.max(hi, l); }
     for (const [x, y] of on) { const t = hi > lo ? (L(g0.at(x, y)) - lo) / (hi - lo) : .5; g.px(x, y, t > .92 ? GO.h : t > .55 ? GO.l : t > .22 ? GO.m : GO.d); kind[y * W + x] = 2; } };
@@ -42300,7 +42349,7 @@ const paint = (g0, spec, grip, mw) => { const g = new G(g0.w, g0.h), W = g0.w; g
   return { g, kind }; };
 
 const layerOf = ({ g, kind }, layer) => { if (!layer || layer === 'whole') return g; for (let i = 0; i < g.d.length; i++) if (layer === 'blade' ? kind[i] : kind[i] !== (layer === 'grip' ? 1 : 2)) g.d[i] = null; return g; };
-H.build = (base, grip, mw, layer) => { const f = H.made.item[base], k = kindOf(base), s = H.ARMS && H.ARMS[k]; if (!f || !s) return null; return layerOf(paint(f.G(), Object.assign({ kind: k }, s, s.all ? { all: s.all.map(a => Object.assign({ kind: k }, a)) } : {}), grip, +mw || 0), layer); };
+H.build = (base, grip, mw, layer) => { const f = H.made.item[base], k = kindOf(base), s = H.ARMS && H.ARMS[k]; if (!f || !s) return null; return layerOf(paint(f.G(), Object.assign({ kind: k, lay: /^starmetal_(?!staff)/.test(base) ? 'voidsteel' : 'gold' }, s, s.all ? { all: s.all.map(a => Object.assign({ kind: k }, a)) } : {}), grip, +mw || 0), layer); };
 H.toolBuild = (id, grip, layer) => { const f = H.made.item[id], s = H.TOOLS && H.TOOLS[/pick/.test(id) ? 'pick' : 'axe']; if (!f || !s) return null; return layerOf(paint(f.G(), Object.assign({ kind: 'tool' }, s), grip, 0), layer === 'head' ? 'blade' : layer); };
 })();
 
@@ -61524,7 +61573,7 @@ const PROOF={
  bondfull:()=>Object.keys(S().pets?.owned||{}).some(id=>Q.petLevel&&Q.petLevel(id)>=10)
 };
 Q.guildProof=PROOF;
-Q.objProg=(q,st,i)=>{const o=q.obj[i];if(!st&&q.guildTier==='welcome')return Q.guildPrior(q,i);if(o.ev==='gproof')return st&&PROOF[o.key]?.()?1:0;if(o.ev==='guildproof')return !st?0:o.key==='enchant'?Math.min(o.n,Math.max(0,...Object.entries(S().enchants||{}).filter(([item])=>Q.have(item)>0||Object.values(S().equip||{}).includes(item)).map(([,rank])=>rank))):o.key==='boat'?(['boat_skiff','boat_cog','boat_sloop','boat_caravel','boat_galleon'].some(k=>Q.have(k)>0)?1:0):0;return obj0(q,st,i);};
+Q.objProg=(q,st,i)=>{const o=q.obj[i];if(!st&&q.guildTier==='welcome')return Q.guildPrior(q,i);if(o.ev==='gproof')return st&&PROOF[o.key]?.()?1:0;if(o.ev==='guildproof')return !st?0:o.key==='enchant'?Math.min(o.n,Math.max(0,...Object.entries(S().enchants||{}).filter(([item])=>Q.heldKind(item)).map(([,rank])=>rank))):o.key==='boat'?(['boat_skiff','boat_cog','boat_sloop','boat_caravel','boat_galleon'].some(k=>Q.have(k)>0)?1:0):0;return obj0(q,st,i);};
 Q.guildState=sk=>{const g=D.MASTERY_GUILDS[sk],r=D.GUILD_RETIRED[sk];if(!g)return r&&S().q[r.quest]?.s==='done'?'specialist':'unknown';return S().q[g.specialist]?.s==='done'?'specialist':S().q[g.init]?.s==='done'?'member':invitedTo(sk)?'invited':'locked';};
 Q.guildTitle=sk=>(D.MASTERY_GUILDS[sk]||D.GUILD_RETIRED[sk]||{}).title||'';
 const start0=Q.startQuest,claim0=Q.claimQuest;
@@ -61552,7 +61601,7 @@ Q.qev=(ev,key,n=1)=>{qev0(ev,key,n);
 const tick0=Q.mastTick;
 if(tick0)Q.mastTick=(a,n=1,...r)=>{const out=tick0(a,n,...r);if(a&&a.kind&&a.kind!=='fight')qev0('did',a.kind+':'+a.id,n>=1?n:0);return out;};
 const enchant0=Q.enchant;
-if(enchant0)Q.enchant=(id,...args)=>{const was=S().enchants?.[id]||0,ok=enchant0(id,...args);if(ok&&was<5&&(S().enchants?.[id]||0)>=5)Q.qev('enchanttop','*');return ok;};
+if(enchant0)Q.enchant=(id,...args)=>{const was=Q.rankOf(id),ok=enchant0(id,...args);if(ok&&was<5&&Q.rankOf(id)>=5)Q.qev('enchanttop','*');return ok;};
 const title0=Q.setTitle,heroTitle0=Q.heroTitle;
 Q.setTitle=t=>{if(typeof t==='string'&&t.startsWith('guild:')){const sk=t.slice(6);if(Q.guildState(sk)!=='specialist')return false;S().title=t;Q.emit('title');return true;}return title0(t);};
 Q.heroTitle=()=>{const t=S().title;return typeof t==='string'&&t.startsWith('guild:')&&Q.guildState(t.slice(6))==='specialist'?Q.guildTitle(t.slice(6)):heroTitle0();};
@@ -64743,11 +64792,6 @@ U.DO.plotplan=i=>{if(!known('irrigation_frame')||!S().farm.plots[+i])return;Q.mo
 U.DO.setplotplan=(i,crop)=>{const p=S().farm.plots[+i];if(!known('irrigation_frame')||!p||crop&&(!D.CROP[crop]||Q.lvl('farming')<D.CROP[crop].lvl))return;const old=p.nextCrop;p.nextCrop=crop||null;if(!Q.save())p.nextCrop=old;Q.closeModal();U.render(false);};
 if(U.render){const render0=U.render;U.render=function(...args){const out=render0.apply(this,args);if(U.view==='farming'&&known('irrigation_frame'))for(const el of document.querySelectorAll('.plots .plot[data-i]')){if(el.querySelector('[data-do="plotplan"]'))continue;const i=el.dataset.i,plan=S().farm.plots[+i]?.nextCrop;el.insertAdjacentHTML('beforeend',`<button class="plot-plan btn route-icon" data-do="plotplan" data-a="${i}" aria-label="Planting plan for plot ${+i+1}" data-tip="text:${plan?'Next crop: '+esc(D.CROP[plan].name):'Choose this plot’s planting plan'}">${ico('gear')}</button>`);}return out;};}
 Q.makeFeed=()=>{const id=['crop_potato','crop_onion','crop_cabbage','crop_wheat'].find(k=>Q.have(k)>0);if(!id)return Q.toast('Gather potatoes, onions, cabbages or wheat first',true);const n=Math.min(5,Q.have(id)),before=JSON.parse(JSON.stringify(S()));Q.take(id,n);S().farm.feed+=n*3;if(!Q.save()){Q.S=before;Q.xpAliases?.(Q.S);Q.fxDirty();return false;}Q.toast(`Added ${n*3} feed using ${n} ${D.ITEMS[id].name.toLowerCase()}.`);Q.emit('farm');return true;};
-const gearLv=id=>Math.max(0,...Object.values((D.ITEMS[id]||{}).req||{}).filter(n=>typeof n==='number'));
-Q.refitBetter=(from,to)=>!!(D.ITEMS[from]&&D.ITEMS[to]&&D.ITEMS[from].slot===D.ITEMS[to].slot&&gearLv(to)>gearLv(from));
-Q.refitOptions=()=>Object.entries(S().enchants||{}).filter(([id,rank])=>rank>0&&(Q.have(id)>0||Object.values(S().equip).includes(id))).flatMap(([from,rank])=>Object.values(S().equip).filter(to=>to!==from&&D.ITEMS[to]?.type==='gear'&&(S().enchants[to]||0)<rank&&Q.refitBetter(from,to)).map(to=>({from,to,rank,cost:{coins:rank*75,rune:rank*5}})));
-Q.refitEnchantment=(from,to)=>{if(Q.forecasting||!Q.skillUnlocked('enchanting'))return false;const o=Q.refitOptions().find(o=>o.from===from&&o.to===to);if(!o||!Q.canAfford(o.cost))return false;const before=JSON.parse(JSON.stringify(S()));S().coins-=o.cost.coins;Q.take('rune',o.cost.rune);delete S().enchants[from];S().enchants[to]=o.rank;Q.fxDirty();if(!Q.save()){Q.S=before;Q.xpAliases?.(Q.S);Q.fxDirty();return false;}Q.emit('shop');return true;};
-
 U.DO.runesupply=()=>{U.returnTo={page:'magic',label:'Magic'};U.routeShopItem='rune';U.shopSelected.buy='rune';U.shopTab='buy';Q.go('shop');};
 const uses0=Q.usesOf;Q.usesOf=id=>{const it=D.ITEMS[id],out=uses0?uses0(id):[];if(it?.drink&&it.crossArt)out.unshift({k:'preparation',text:it.drink.text,go:{do:'go',a:id==='trail_ration'?'sailing':id==='reed_bait'?'fishing':id==='calming_draught'?'beastmastery':id==='field_ward'?'combat':'hunting',label:'Prepare'}});return out.slice(0,3);};
 const collectionTitles={curator:'Field curator',mapmaker:'Mapmaker'};
@@ -65384,7 +65428,7 @@ Q.itemNavigation=id=>{
  if(it.slot)add(use,'gear','character','page','character','Equipment',ico('bag'));
  for(const x of Q.usesOf(id)){const a=x.go,page=({project:'projects',quest:'quests',research:'research',boat:'sailing',farm:'farming'})[x.k]||a?.page||a?.a;if(a&&!use.some(r=>r.page===page))add(use,page,page,a.do==='openproject'?'project':'page',x.k==='boat'?'sailing':a.a,a.label,U.activityIcon(page));}
  if(Q.recoveryOffers?.().includes(id))add(get,'recovery','shop','recovery',id,'Buy back',ico('bag'));
- return {get,use};
+ return {get:it.build?Q.itemNavigation(Q.baseOf(id)).get:get,use};
 };
 const itemArt=Q.itemIco;Q.itemIco=it=>{const h=itemArt(it);return it?h.replace('<img ',`<img data-tip="item:${it.id}" `):h;};
 const prepare=Q.prepareTips;Q.prepareTips=root=>{root?.querySelectorAll('[data-tip^="item:"]').forEach(e=>{if(e.closest('.blackout,.sil,.choice-art:has(.blackout)'))return;const b=e.closest('button');if(b&&!b.dataset.tip)b.dataset.tip=e.dataset.tip;});prepare?.(root);};
@@ -72342,7 +72386,7 @@ UI.cwWeakHint = m => {
   const best = owned().map(id => D.ITEMS[id]).filter(it => wearable(it) && w.weak.includes(countDt(it, m)))
     .map(it => ({ it, hit: hitOn(it, m, countDt(it, m)) })).filter(x => x.hit > now).sort((a, b) => b.hit - a.hit)[0];
   if (best) { const dt = countDt(best.it, m);
-    return `<div class="cw-weak"><button type="button" class="btn sm primary" data-do="combatequip" data-a="${best.it.id}" data-tip="text:${esc(best.it.name)} deals ${esc(D.DTYPES[dt].name)}: ${esc(multText(m, dt))} and +10% to hit against the ${short(m)}">${DQ.itemIco(best.it)}Use ${esc(best.it.name)} (${esc(multText(m, dt))})</button></div>`; }
+    return `<div class="cw-weak"><button type="button" class="btn sm primary" data-do="combatequip" data-a="${best.it.id}" data-tip="text:${esc(DQ.fullName(best.it.id))} deals ${esc(D.DTYPES[dt].name)}: ${esc(multText(m, dt))} and +10% to hit against the ${short(m)}">${DQ.itemIco(best.it)}Use ${esc(best.it.name)} (${esc(multText(m, dt))})</button></div>`; }
   const el = DQ.attuneFor && DQ.attuneFor(m); if (el) return `<div class="cw-weak"><button type="button" class="btn sm" data-do="attunego" data-a="${el}" data-tip="text:At the enchanting bench. Your hits would count as ${esc(D.DTYPES[el].name.toLowerCase())}: ${esc(multText(m, el))} on every hit">${ico('enchanting')}Put ${esc(D.DTYPES[el].name.toLowerCase())} on your ${esc(cur ? cur.name.toLowerCase() : 'weapon')}</button></div>`;
   const sp = DQ.skillUnlocked('magic') && (D.SPELLS || []).filter(s => DQ.lvl('magic') >= s.lvl && w.weak.includes(D.SPELL_EL[s.id])).pop(), on = DQ.spellOn() && DQ.spellKnown();
   if (sp && !(on && on.id === sp.id)) return `<div class="cw-weak"><button type="button" class="btn sm" data-do="boardspell" data-a="${sp.id}" data-tip="text:${esc(sp.name)} is ${esc(D.DTYPES[D.SPELL_EL[sp.id]].name)} magic: ${esc(multText(m, D.SPELL_EL[sp.id]))} on its spell hits">${ico('magic')}Ready ${esc(sp.name)}</button></div>`;
@@ -72357,7 +72401,7 @@ const weakTag = (it, m) => { if (!m || !it) return ''; const dt = countDt(it, m)
 const weaponsHtml = m => { const list = owned().map(id => D.ITEMS[id]).sort((a, b) => (wearable(b) - wearable(a)) || (((b.b && b.b.str) || 0) - ((a.b && a.b.str) || 0)));
   if (!list.length) return `<section class="panel cwj-weapons"><div class="kit-head"><span class="k">Other weapons</span></div><p class="cwj-none">No spare weapons yet. Smithing, Crafting and the shop make more.</p></section>`;
   const rows = list.map(it => { const ok = wearable(it), req = Object.entries(it.req || {}).find(([k, v]) => DQ.lvl(k) < v);
-    return `<div class="cwj-wpn" data-tip="item:${it.id}">${DQ.itemIco(it)}<span class="cwj-wpn-n"><b>${esc(it.name)}</b>${weakTag(it, m)}</span>${ok ? `<button type="button" class="btn sm" data-do="combatequip" data-a="${it.id}">Equip</button>` : `<span class="cwj-req">${esc(D.SK[req[0]] ? D.SK[req[0]].name : req[0])} ${req[1]}</span>`}</div>`; }).join('');
+    return `<div class="cwj-wpn" data-tip="item:${it.id}">${DQ.itemIco(it)}<span class="cwj-wpn-n"><b>${esc(it.name)}</b>${DQ.buildLine(it.id) ? `<small>${esc(DQ.buildLine(it.id))}</small>` : ''}${weakTag(it, m)}</span>${ok ? `<button type="button" class="btn sm" data-do="combatequip" data-a="${it.id}">Equip</button>` : `<span class="cwj-req">${esc(D.SK[req[0]] ? D.SK[req[0]].name : req[0])} ${req[1]}</span>`}</div>`; }).join('');
   return `<section class="panel cwj-weapons"><div class="kit-head"><span class="k">Other weapons</span></div><div class="cwj-wlist">${rows}</div></section>`; };
 const tabsHtml = () => `<div class="cwj-tabs" role="tablist" aria-label="Your fighter">${TABS.map(([k, n, ic]) => `<button type="button" class="btn sm ${UI.cwjTab === k ? 'on' : ''}" role="tab" aria-selected="${UI.cwjTab === k}" data-do="cwjtab" data-a="${k}">${ico(ic)}${n}</button>`).join('')}</div>`;
 const pane = (col, k) => { let p = col.querySelector(`:scope>.cwj-pane[data-k="${k}"]`); if (!p) { col.insertAdjacentHTML('beforeend', `<div class="cwj-pane" data-k="${k}" role="tabpanel"></div>`); p = col.querySelector(`:scope>.cwj-pane[data-k="${k}"]`); } return p; };
@@ -75974,12 +76018,15 @@ UI.DO.supperkeep = () => { if (S().house && S().house.owned) { UI.tab.houseView 
   Q.inscribePiece = (id,key) => {
     const effect = Object.hasOwn(effects,key) && effects[key], it = D.ITEMS[id];
     if (!effect || Q.forecasting || it?.type!=='gear' || Q.S.equip[it.slot]!==id ||
-        !Q.skillUnlocked('enchanting') || worn(id) || Q.have('rune')<5 || !Q.have('gem_sapphire')) return false;
-    const before = JSON.parse(JSON.stringify(Q.S));
+        !Q.skillUnlocked('enchanting') || worn(id)?.effect===key || Q.have('rune')<5 || !Q.have('gem_sapphire')) return false;
+    const before = JSON.parse(JSON.stringify(Q.S)), old = worn(id);
     Q.take('rune',5);
     Q.take('gem_sapphire',1);
-    Q.S.nextInscription = (Q.S.nextInscription || 0)+1;
-    (Q.S.gearInscriptions ||= []).push({item:id,effect:key,serial:Q.S.nextInscription,place:'worn'});
+    if (old) old.effect = key;
+    else {
+      Q.S.nextInscription = (Q.S.nextInscription || 0)+1;
+      (Q.S.gearInscriptions ||= []).push({item:id,effect:key,serial:Q.S.nextInscription,place:'worn'});
+    }
     if (!Q.save()) { Q.S=before; Q.xpAliases?.(before); Q.fxDirty(); return false; }
     Q.invDirty = true;
     return true;
@@ -76010,7 +76057,7 @@ UI.DO.supperkeep = () => { if (S().house && S().house.owned) { UI.tab.houseView 
   const tip = Q.tips.item;
   Q.tips.item = id => {
     const h = tip(id);
-    if (!h || !Q.S?.gearInscriptions) return h;
+    if (!h || !Q.S?.gearInscriptions || Q.enchLineAll(id)) return h;
     return h + ['worn','pack','bank'].flatMap(place => pieces(id,place).map(p=>'<div>'+effects[p.effect].name+', '+place+'</div>')).join('');
   };
 })();
@@ -76020,7 +76067,7 @@ UI.DO.supperkeep = () => { if (S().house && S().house.owned) { UI.tab.houseView 
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico } = Q; if (!D.ELEMENT) return;
 const EL = D.ELEMENTS || [], AT = D.ATTUNE || { cost: 5, xp: 20, twin: 62 }, elName = e => D.DTYPES[e].name.toLowerCase();
-const key = Q.attuneKey = id => { const it = D.ITEMS[id]; return it && it.build ? it.build.base : id; };
+const key = Q.attuneKey = id => Q.enchKey(id);
 const isWeapon = id => { const it = D.ITEMS[id]; return !!it && it.slot === 'weapon'; };
 Q.elementsOn = id => { const w = id || (S() && S().equip && S().equip.weapon), a = w && S().attune && S().attune[key(w)]; return Array.isArray(a) ? a : []; };
 Q.countsAs = (m, f, dt, id) => { const els = Q.elementsOn(id); if (!els.length || !m) return dt; const w = Q.weakOf(m, f).weak; return w.includes(dt) ? dt : els.find(e => w.includes(e)) || dt; };
@@ -76046,15 +76093,14 @@ const adv0 = Q.prepAdvice; if (adv0) Q.prepAdvice = (id, ...a) => { const list =
   if (i >= 0) list.splice(i, 1, it); else list.push(it); return list; };
 
 const weakTo = e => D.MONLIST.concat(D.TOWNS.map(t => D.MON[t.boss])).filter((m, i, a) => m && a.indexOf(m) === i && !m.tower && !m.huntKind && !m.champ && Q.weakKnown(m) && (m.boss ? S().towns[m.town] && S().towns[m.town].visited : true) && (D.WEAK[m.id] || { weak: [] }).weak.includes(e)).sort((a, b) => !!b.boss - !!a.boss || b.cl - a.cl);
-const weakLine = e => { const l = weakTo(e); if (!l.length) return ''; const n = l.slice(0, 3).map(m => (m.boss && m.boss.short) || m.name), more = l.length - n.length; return `Weak to ${elName(e)}: ${n.join(', ')}${more > 0 ? ` and ${more} more you know` : ''}.`; };
+const weakLine = e => { const l = weakTo(e); if (!l.length) return ''; const n = l.slice(0, 3).map(m => (m.boss && m.boss.short) || m.name), more = l.length - n.length; return ` You know ${n.join(', ')}${more > 0 ? ` and ${more} more` : ''} ${l.length === 1 ? 'is' : 'are'} weak to it.`; };
+const up = t => t[0].toUpperCase() + t.slice(1);
 const choices0 = Q.enchantChoices; if (choices0) Q.enchantChoices = id => { const out = choices0(id); if (!isWeapon(id)) return out; const on = Q.elementsOn(id), L = Q.lvl('enchanting'); let shut = 0;
-  for (const e of EL) { const open = L >= e.lvl; if (!open && shut++) continue; const p = Q.attunePlan(id, e.id), done = on.includes(e.id);
-    out.push({ key: 'el:' + e.id, el: e.id, name: open ? `Put ${elName(e.id)} on it` : '???', art: e.shard, caption: done ? 'Its hits count as ' + elName(e.id) : `Hits count as ${elName(e.id)} too`, st: !open ? 'locked' : done ? 'done' : p.ok ? 'open' : 'missing', why: open ? '' : `Level ${e.lvl}, ${e.lvl - L} to go`, detail: view }); }
+  for (const e of EL) { const open = L >= e.lvl; if (!open && shut++) continue; const p = Q.attunePlan(id, e.id), done = on.includes(e.id), n = elName(e.id), cost = { [e.shard]: AT.cost };
+    const put = done ? '' : p.drops ? ` It takes the place of the ${elName(p.drops)}.${L < AT.twin ? ` A weapon holds two from Enchanting ${AT.twin}.` : ''}` : on.length ? ` It goes beside the ${elName(on[0])}.` : '';
+    out.push(open ? { key: 'el:' + e.id, group: 'element', el: e.id, name: up(n), art: e.shard, st: done ? 'done' : p.ok ? 'open' : 'missing', sub: done ? 'On it' : '', note: `Your hits count as ${n} too, so anything weak to ${n} takes the extra damage.${put}${weakLine(e.id)}`, cost: done ? null : cost, act: ['attune', id, e.id], label: done ? `${up(n)} is on it` : `Put ${n} on it` }
+      : { key: 'el:' + e.id, group: 'element', el: e.id, name: '???', art: '', st: 'locked', sub: `Enchanting ${e.lvl}, ${e.lvl - L} to go`, note: `Another element opens at Enchanting ${e.lvl}.`, act: ['attune'], label: `Enchanting ${e.lvl}` }); }
   return out; };
-const view = (c, id) => { const w = D.ITEMS[id].name.toLowerCase(), n = elName(c.el), e = D.ELEMENT[c.el]; if (c.st === 'locked') return { btn: `<button class="btn primary task-primary" data-do="attune" disabled>Enchanting ${e.lvl}</button>`, body: `<p class="locked-why">${ico('lock')} ${esc(c.why)}</p>` };
-  const p = Q.attunePlan(id, c.el), who = weakLine(c.el);
-  return { btn: `<button class="btn primary task-primary" data-do="attune" data-a="${esc(id)}" data-b="${c.el}" ${p.ok ? '' : 'disabled'}>${c.st === 'done' ? `${esc(Q.cap ? Q.cap(n) : n[0].toUpperCase() + n.slice(1))} is on it` : p.ok ? `Put ${n} on it` : 'Missing items'}</button>`,
-    body: `<p>Your hits with the ${esc(w)} count as ${n} as well, so a creature that’s weak to ${n} takes the extra damage. It stays on until you change it.${p.drops && c.st !== 'done' ? ` It takes the place of ${elName(p.drops)}.` : ''}</p>${who ? `<p class="ench-weak">${esc(who)}</p>` : ''}${c.st === 'done' ? '' : `<div class="recipe-ingredients">${UI.needTile(e.shard, AT.cost, { live: true })}</div>`}` }; };
 if (UI && UI.DO) Object.assign(UI.DO, {
   enchantgo: () => { UI.tab['cross:enchanting'] = 'equipment'; Q.go('enchanting'); UI.render(false); },
   attune: (id, e) => { if (Q.attune(id, e)) UI.render(false); },
@@ -76062,6 +76108,71 @@ if (UI && UI.DO) Object.assign(UI.DO, {
 });
 
 Q.on && Q.on('elhit', e => { if (Q.sim.on || Q.forecasting || !Q.stageSay) return; Q.stageSay(ico(D.DTYPES[e.el].ic), `${D.DTYPES[e.el].name} finds its weak spot`); });
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, D = Q.data, S = () => Q.S;
+const record = o => !!o && typeof o === 'object' && !Array.isArray(o);
+const key = id => Q.enchKey(id), gear = id => { const it = D.ITEMS[id]; return !!it && it.type === 'gear' && it.slot !== 'ammo'; };
+const elName = e => D.DTYPES[e] ? D.DTYPES[e].name.toLowerCase() : e;
+const effect = p => (Q.INSCRIPTIONS || {})[p && p.effect] || null;
+
+const PLACES = ['worn', 'pack', 'bank'];
+const inPlace = (st, place) => place === 'worn' ? Object.entries(st.equip || {}).filter(([s, id]) => s !== 'ammo' && id).map(([, id]) => [id, 1]) : Object.entries((place === 'pack' ? st.inv : st.bank) || {});
+const copies = (k, st = S()) => PLACES.flatMap(place => inPlace(st, place).filter(([id, n]) => n > 0 && key(id) === k).map(([id, n]) => ({ id, place, n })));
+const marked = (test, st = S()) => (Array.isArray(st.gearInscriptions) ? st.gearInscriptions : []).filter(p => p && test(p));
+const inscribed = k => { const l = marked(p => key(p.item) === k); return PLACES.map(pl => l.find(p => p.place === pl)).find(Boolean) || null; };
+Q.enchantOf = id => { const k = key(id); return { rank: Q.rankOf(k), els: Q.elementsOn(k).slice(), ins: inscribed(k) }; };
+const words = (rank, els, ins) => [rank ? '+' + rank : '', ...els.map(elName), ins && effect(ins) ? effect(ins).name : ''].filter(Boolean).join(', ');
+Q.enchLine = (id, place) => { if (!S() || !gear(id)) return ''; const here = place ? [place] : PLACES;
+  const held = here.reduce((n, pl) => n + inPlace(S(), pl).filter(([i]) => i === id).reduce((a, [, x]) => a + x, 0), 0), m = marked(p => p.item === id && here.includes(p.place));
+  return words(Q.rankOf(id), Q.elementsOn(id), held && m.length === held && m.every(p => p.effect === m[0].effect) ? m[0] : null); };
+Q.enchLineAll = id => { const m = marked(p => p.item === id); return !!m.length && Q.enchLine(id).endsWith((effect(m[0]) || {}).name); };
+
+const gearLv = id => Math.max(0, ...Object.values((D.ITEMS[id] || {}).req || {}).filter(n => typeof n === 'number'));
+Q.refitBetter = (from, to) => !!(D.ITEMS[from] && D.ITEMS[to] && D.ITEMS[from].slot === D.ITEMS[to].slot && gearLv(to) > gearLv(from));
+const heldKinds = () => [...new Set(PLACES.flatMap(pl => inPlace(S(), pl).filter(([id, n]) => n > 0 && gear(id)).map(([id]) => key(id))))];
+Q.refitRows = to => { if (!gear(to)) return []; const mine = Q.enchantOf(to), was = words(mine.rank, mine.els, mine.ins);
+  return heldKinds().filter(k => k !== key(to) && Q.refitBetter(k, to)).map(from => { const e = Q.enchantOf(from); if (!e.rank && !e.els.length && !e.ins) return null;
+    const els = e.els.length ? e.els : mine.els, ins = e.ins || mine.ins, after = words(e.rank, els, ins), n = Math.max(1, e.rank);
+    const why = e.rank < mine.rank ? `It has ${e.rank ? '+' + e.rank : 'no strength'}, less than this one` : after === was ? 'It has nothing this one lacks' : '';
+    return { from, to, rank: e.rank, els, ins, has: words(e.rank, e.els, e.ins), after, was, why, cost: { coins: n * 75, rune: n * 5 } }; }).filter(Boolean); };
+Q.refitOptions = () => inPlace(S(), 'worn').flatMap(([to]) => Q.refitRows(to)).filter(o => !o.why);
+const undo = before => { Q.S = before; if (Q.xpAliases) Q.xpAliases(Q.S); Q.fxDirty(); Q.invDirty = true; };
+Q.refitEnchantment = (from, to) => { if (Q.forecasting || !Q.skillUnlocked('enchanting')) return false;
+  const k = key(from), o = Q.refitOptions().find(o => o.from === k && o.to === to); if (!o || !Q.canAfford(o.cost)) return false;
+  const before = JSON.parse(JSON.stringify(S())), st = S(), t = key(to), ench = st.enchants || (st.enchants = {});
+  st.coins -= o.cost.coins; Q.take('rune', o.cost.rune);
+  delete ench[k]; if (o.rank) ench[t] = o.rank;
+  if (st.attune) delete st.attune[k]; if (o.els.length) (st.attune = st.attune || {})[t] = o.els.slice();
+  if (o.ins && key(o.ins.item) === k) { st.gearInscriptions = st.gearInscriptions.filter(p => p === o.ins || !(p.item === to && p.place === 'worn')); o.ins.item = to; o.ins.place = 'worn'; }
+  Q.fxDirty(); Q.invDirty = true; if (!Q.save()) { undo(before); return false; }
+  Q.toast(`Your ${Q.lowItem(D.ITEMS[to].name)} now has ${o.after}.`); Q.emit('shop'); return true; };
+
+Q.mergeEnchant = (st, from, to) => { const E = record(st.enchants) ? st.enchants : {}, T = record(st.attune) ? st.attune : {}, a = E[from] | 0, b = E[to] | 0, out = { moved: !!(a || T[from]), back: 0 };
+  if (a) { const low = Math.min(a, b); if (low) { out.back = low; st.bank = record(st.bank) ? st.bank : {}; for (const [id, n] of Object.entries(Q.rankCost(low))) st.bank[id] = (st.bank[id] || 0) + n; } E[to] = Math.max(a, b); }
+  delete E[from];
+  if (Array.isArray(T[from])) { T[to] = [...new Set([...T[from], ...(Array.isArray(T[to]) ? T[to] : [])])].slice(0, 2); delete T[from]; }
+  return out; };
+Q.infuseCarry = r => { if (!r || !/^infuse_/.test(r.id)) return null; const from = Object.keys(r.in).find(gear), to = Object.keys(r.out)[0]; if (!from || !gear(to)) return null;
+  const was = marked(p => p.item === from).slice();
+  return () => { const st = S(), now = new Set(marked(p => p.item === from)), lost = was.find(p => !now.has(p));
+    if (lost) { const place = (st.inv[to] || 0) > marked(p => p.item === to && p.place === 'pack').length ? 'pack' : 'bank'; if (((place === 'pack' ? st.inv : st.bank)[to] || 0) > marked(p => p.item === to && p.place === place).length) st.gearInscriptions.push({ ...lost, item: to, place }); }
+    if (!copies(from).length) { Q.mergeEnchant(st, from, to); Q.fxDirty(); } }; };
+
+const kindOf = id => { const b = Q.buildOf && Q.buildOf(id); return b ? b.base : id; };
+(Q.savePrechecks = Q.savePrechecks || []).push(o => { if (!record(o) || o.rev >= 8 || !record(o.enchants)) return; const named = []; let back = false;
+  for (const [id, n] of Object.entries(o.enchants)) { const k = kindOf(id); if (k === id) continue; if (!Number.isInteger(n) || n < 1) { delete o.enchants[id]; continue; }
+    const r = Q.mergeEnchant(o, id, k); back = back || !!r.back; if (!named.includes(k)) named.push(k); }
+  const held = new Set([...Object.values(record(o.equip) ? o.equip : {}), ...Object.keys(record(o.inv) ? o.inv : {}), ...Object.keys(record(o.bank) ? o.bank : {})].filter(id => typeof id === 'string').map(kindOf));
+  const next = {}; for (const r of Object.values(D.RECIPES)) if (/^infuse_/.test(r.id)) { const a = Object.keys(r.in).find(gear); if (a) next[a] = Object.keys(r.out)[0]; }
+  for (const from of Object.keys(next)) { if (held.has(from) || !(o.enchants[from] || (record(o.attune) && o.attune[from]))) continue; let to = next[from]; while (to && !held.has(to)) to = next[to]; if (!to) continue;
+    const r = Q.mergeEnchant(o, from, to); back = back || !!r.back; const i = named.indexOf(from); if (i >= 0) named.splice(i, 1); if (!named.includes(to)) named.push(to); }
+  const seen = named.filter(k => held.has(k) && o.enchants[k]); if (!(seen.length || back) || !Array.isArray(o.bell) || !Q.bellRecord) return;
+  const list = seen.map(k => `your ${Q.lowItem(D.ITEMS[k].name)} is +${o.enchants[k]}`), said = list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0] || '';
+  o.bell.unshift(Q.bellRecord({ kind: 'info', key: 'enchantkept', icon: 'enchanting', title: 'Your enchantments are back', text: `A weapon keeps its enchantment now, whatever you do to its handle, finish or metal.${said ? ' ' + Q.cap(said) + '.' : ''}${back ? ' The runes and gems from a second one are in your bank.' : ''}` })); });
 })();
 
 </script>
@@ -76174,11 +76285,13 @@ Q.mwName = n => n ? 'Masterwork' + ROMAN[n] : 'Plain';
 Q.mwXp = n => D.CUSTOM_WEAPON.mwXps[n | 0] || 0;
 const COMBAT = new Set(['melee', 'ranged', 'magic', 'defence', 'hitpoints']);
 
-let bases = null;
+let bases = null; const INTO = {}, FROM = {};
 const baseSet = () => { if (bases) return bases; bases = new Set(); const made = new Set();
   for (const r of Object.values(D.RECIPES)) if (r.skill === 'smithing' || r.skill === 'crafting') for (const k of Object.keys(r.out || {})) made.add(k);
   for (const it of Object.values(D.ITEMS)) if (it && it.slot === 'weapon' && it.type === 'gear' && !it.unique && !it.build && Number.isInteger(it.tier) && it.tier >= 0 && it.tier < D.TIERS.length && made.has(it.id)) bases.add(it.id);
+  for (const r of Object.values(D.RECIPES)) if (/^infuse_/.test(r.id)) { const to = Object.keys(r.out)[0], from = Object.keys(r.in).find(k => D.ITEMS[k] && D.ITEMS[k].slot === 'weapon'); if (from && D.ITEMS[to]) { INTO[from] = r; FROM[to] = from; bases.add(to); } }
   return bases; };
+const rootOf = base => { baseSet(); while (FROM[base]) base = FROM[base]; return base; };
 Q.customBase = id => baseSet().has(id);
 Q.buildOf = id => { if (typeof id !== 'string') return null; const it = D.ITEMS[id]; if (it && it.build) return it.build;
   if (baseSet().has(id)) return { base: id, grip: null, mw: 0 };
@@ -76193,11 +76306,13 @@ Q.gripPart = id => { const b = Q.buildOf(id); return b ? partOf(D.ITEMS[b.base])
 const lc = t => t.charAt(0).toLowerCase() + t.slice(1);
 const plankVal = w => (D.ITEMS['plank_' + w] && D.ITEMS['plank_' + w].val) || 1;
 Q.gripLine = w => { const g = D.GRIPS[w]; return g ? `Heals ${g.heal} HP every ${g.every} ordinary wins` : 'No heal'; };
+Q.buildLine = id => { const b = D.ITEMS[id] && D.ITEMS[id].build; return b ? [b.grip ? `${WOOD_NAME[b.grip]} ${Q.gripPart(id)}` : '', b.mw ? Q.mwName(b.mw) : ''].filter(Boolean).join(', ') : ''; };
+Q.fullName = id => { const it = D.ITEMS[id]; if (!it) return ''; const l = Q.buildLine(id); return l ? `${it.name}, ${/^Masterwork/.test(l) ? l : lc(l)}` : it.name; };
+if (Q.sourceOf) { const source0 = Q.sourceOf; Q.sourceOf = id => source0(D.ITEMS[id] && D.ITEMS[id].build ? Q.baseOf(id) : id); }
 Q.ensureBuild = id => { if (D.ITEMS[id]) return true; const b = Q.buildOf(id); if (!b || (!b.grip && !b.mw)) return false;
-  const base = D.ITEMS[b.base], part = partOf(base);
-  let name = base.name + (b.grip ? ` (${WOOD_NAME[b.grip].toLowerCase()} ${part})` : ''); if (b.mw) name = Q.mwName(b.mw) + ' ' + lc(name);
-  const line = [b.grip ? `${WOOD_NAME[b.grip]} ${part}: ${lc(Q.gripLine(b.grip))}.` : '', b.mw ? `${Q.mwName(b.mw)}: +${Math.round(Q.mwXp(b.mw) * 100)}% combat XP in ordinary fights.` : ''].filter(Boolean).join(' ');
-  const it = D.ITEMS[id] = { ...base, id, name, build: { ...b }, b: { ...base.b }, flavour: line,
+  const base = D.ITEMS[b.base];
+  const line = [b.grip ? `${Q.gripLine(b.grip)}.` : '', b.mw ? `+${Math.round(Q.mwXp(b.mw) * 100)}% combat XP in ordinary fights.` : ''].filter(Boolean).join(' ');
+  const it = D.ITEMS[id] = { ...base, id, build: { ...b }, b: { ...base.b }, flavour: line,
     val: base.val + (b.grip ? D.CUSTOM_WEAPON.planks * plankVal(b.grip) : 0) + (b.mw ? base.val * b.mw : 0) };
   if (base.b0) it.b0 = { ...base.b0 }; if (base.req) it.req = { ...base.req }; delete it.artBase;
   if (Q.pixelArt && Q.pixelArt.buildArt) Q.pixelArt.buildArt(id);
@@ -76228,8 +76343,8 @@ Q.weaponCopies = base => { const out = [], st = S();
   for (const id of family(base)) { if (st.equip.weapon === id) out.push({ id, place: 'worn', n: 1 }); if (st.inv[id]) out.push({ id, place: 'pack', n: st.inv[id] }); if (st.bank[id]) out.push({ id, place: 'bank', n: st.bank[id] }); }
   return out; };
 const anvilOwned = () => (S().smithGear || {}).anvil || 0;
-Q.mwAnvil = id => D.CUSTOM_WEAPON.anvil[Math.max(0, Math.min(6, D.ITEMS[Q.baseOf(id)].tier | 0))];
-Q.mwCost = (id, n = 1) => { const base = D.ITEMS[Q.baseOf(id)], C = D.CUSTOM_WEAPON; n = Math.max(1, Math.min(MW.length, n | 0));
+Q.mwAnvil = id => D.CUSTOM_WEAPON.anvil[Math.max(0, Math.min(6, D.ITEMS[rootOf(Q.baseOf(id))].tier | 0))];
+Q.mwCost = (id, n = 1) => { const base = D.ITEMS[rootOf(Q.baseOf(id))], C = D.CUSTOM_WEAPON; n = Math.max(1, Math.min(MW.length, n | 0));
   return { coins: C.mwPrice * (base.buy || base.val * 3) * Math.pow(C.mwStep, n - 1), ['bar_' + D.TIERS[base.tier].id]: C.mwBarsAt[n] }; };
 Q.refitCost = (id, w) => { const b = Q.buildOf(id); return b && w !== b.grip ? plankCost(w) : null; };
 const short = cost => Object.entries(cost).find(([k, n]) => (k === 'coins' ? S().coins : Q.have(k)) < n);
@@ -76255,6 +76370,24 @@ Q.finishWeapon = (id, place) => { if (Q.forecasting || (Q.sim && Q.sim.on)) retu
   const before = JSON.parse(JSON.stringify(S())); pay(cost); if (!swap(id, to, place)) { Q.S = before; return { ok: false, reason: 'That copy has moved.' }; }
   if (!commit(before, 'The finish could not be saved, so nothing changed.')) return { ok: false };
   return { ok: true, id: to }; };
+
+Q.infuseRecipe = id => { const base = Q.baseOf(id); baseSet(); return INTO[base] || null; };
+Q.infuseTo = id => { const r = Q.infuseRecipe(id); return r ? Object.keys(r.out)[0] : null; };
+Q.infuseCost = id => { const r = Q.infuseRecipe(id); if (!r) return null; const c = { ...r.in }; delete c[Q.baseOf(id)]; return c; };
+Q.infuseWhy = (id, place) => { const r = Q.infuseRecipe(id), to = Q.infuseTo(id); if (!r) return 'There’s no metal past this one.';
+  if (!Q.skillUnlocked('enchanting')) return 'Learn Enchanting first.'; if (!Q.recipeLvlOk(r)) return `Needs Enchanting ${r.lvl}.`;
+  const unknown = Q.itemDiscovered && Object.keys(Q.infuseCost(id)).find(k => !Q.itemDiscovered(k)); if (unknown) return `${Q.findVerb ? Q.findVerb(unknown) : 'Find'} ${Q.lowItem(D.ITEMS[unknown].name)} first.`;
+  if (place === 'worn') { const gap = Object.entries(D.ITEMS[to].req || {}).find(([sk, l]) => Q.lvl(sk) < l); if (gap) return `You couldn’t hold it before ${D.SK[gap[0]].name} ${gap[1]}. Take it off first.`; }
+  return ''; };
+Q.infuseWeapon = (id, place) => { if (Q.forecasting || (Q.sim && Q.sim.on)) return { ok: false };
+  const b = Q.buildOf(id), r = Q.infuseRecipe(id); if (!b || !r) return { ok: false }; const why = Q.infuseWhy(id, place); if (why) return { ok: false, reason: why };
+  const cost = Q.infuseCost(id), miss = short(cost); if (miss) return { ok: false, reason: `You need ${miss[1]} ${D.ITEMS[miss[0]].name.toLowerCase()}.` };
+  const base = Q.infuseTo(id), to = Q.buildId(base, b.grip, b.mw); if (to !== base) Q.ensureBuild(to);
+  const before = JSON.parse(JSON.stringify(S())); pay(cost); if (!swap(id, to, place)) { Q.S = before; return { ok: false, reason: 'That copy has moved.' }; }
+  const kept = Q.mergeEnchant ? Q.mergeEnchant(S(), b.base, base) : { back: 0 };
+  if (Q.rememberItem) Q.rememberItem(to); Q.addXp(r.skill, r.xp); S().stats[r.ev] = (S().stats[r.ev] || 0) + 1; Q.qev(r.ev, base, 1);
+  if (!commit(before, 'The infusion could not be saved, so nothing changed.')) return { ok: false };
+  return { ok: true, id: to, back: kept.back }; };
 
 Q.forgeCost = (base, w, mw) => { const r = Q.customRecipeOf(base); if (!r) return null; const c = { ...r.in };
   for (const [k, n] of Object.entries(plankCost(WOODS.includes(w) ? w : null))) c[k] = (c[k] || 0) + n;
@@ -76292,6 +76425,7 @@ A.buildArt = id => { const it = D.ITEMS[id], b = it && it.build; if (!b || A.ITE
 const s0 = A.itemSprite; A.itemSprite = id => { const it = D.ITEMS[id], b = it && it.build; return s0(b ? b.base : id); };
 A.customLayerUrl = (id, layer) => { const it = D.ITEMS[id], b = it && it.build; if (!b || !can(b.base)) return A.itemBigUrl(id) || A.itemUrl(id);
   return A.url('cwl:' + layer + ':' + id, drawnAt(() => layer === 'finish' && !b.mw ? H.build(b.base, null, 1, 'finish').swap(() => '#e8c86a60') : H.build(b.base, b.grip, b.mw, layer))); };
+A.plainWeaponUrl = base => can(base) ? A.url('cwp:' + base, drawnAt(() => H.build(base, null, 0))) : '';
 A.toolKitUrl = (id, wood, oiled, layer = 'whole', big = false) => { const g = wood ? wood + (oiled ? ':oil' : '') : null, own = () => big ? (A.itemBigUrl(id) || A.itemUrl(id)) : A.itemUrl(id);
   if ((!g && layer === 'whole') || !(H && H.toolBuild && H.toolBuild(id, null))) return own();
   return A.url('tkit:' + (big ? 'b:' : '') + layer + ':' + id + ':' + (g || 'basic'), drawnAt(() => H.toolBuild(id, g, layer), !big)); };
@@ -76548,7 +76682,7 @@ UI.DO.forgeopen = fam => { if (!UI.openForge) return; UI.returnTo = { page: UI.v
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, esc = Q.esc; if (!UI || !UI.V || !UI.V.recipes) return;
 const A = () => Q.pixelArt || {};
 D.FORGE = { buildMs: 6000, stages: 3 };
-const fresh = kind => ({ open: false, kind, metal: null, wood: null, mw: false, oil: false, from: null, build: null, part: 'metal' });
+const fresh = kind => ({ open: false, kind, metal: null, wood: null, mw: false, oil: false, from: null, to: null, build: null, part: 'metal' });
 UI.forge = UI.forge || fresh('sword'); UI.workbench = UI.workbench || fresh('bow');
 const SMITH_KINDS = [
   { id: 'sword', name: 'Sword', test: id => !/dagger|hammer|knives/.test(id) },
@@ -76580,6 +76714,9 @@ const weaponBases = kind => { let cache = caches[ST.sk]; if (!cache) { cache = c
     for (const k of Object.keys(cache)) cache[k].sort((a, b) => a.r.lvl - b.r.lvl || a.id.localeCompare(b.id)); }
   return cache[kind] || []; };
 const metalLabel = name => name.replace(ST.label, '');
+const mine = kind => { const own = weaponBases(kind).map(b => b.id), all = own.slice(); for (const id of own) { let to = Q.infuseTo && Q.infuseTo(id); while (to && !all.includes(to)) { all.push(to); to = Q.infuseTo(to); } }
+  return Q.weaponCopies ? all.flatMap(id => Q.weaponCopies(id)) : []; };
+const tierName = id => D.ITEMS[id].name.split(/[ -]/)[0];
 const metals = kind => { const K = kindOf(kind);
   const rows = K.tool ? D.TOOL_ORDER.map((t, i) => { const id = Q.toolIdAt(kind, t); return { key: String(t), tier: t, id, r: D.RECIPES['smith_' + id], label: D.TOOL_MATERIAL[i] }; })
     : weaponBases(kind).map(b => ({ key: b.id, id: b.id, r: b.r, label: metalLabel(D.ITEMS[b.id].name) }));
@@ -76595,7 +76732,7 @@ const tiles = cost => { const c = { ...cost }; delete c.coins; return Object.key
 
 const copySel = () => { if (!F.from) return null; const i = F.from.indexOf('|'); return { place: F.from.slice(0, i), id: F.from.slice(i + 1) }; };
 const kitNow = kind => Q.toolKit(kind);
-const resetFor = kind => { F.kind = kind; F.from = null; F.build = null; F.part = 'metal';
+const resetFor = kind => { F.kind = kind; F.from = null; F.to = null; F.build = null; F.part = 'metal';
   if (kindOf(kind).tool) { const k = kitNow(kind), t = toolTier(kind); F.metal = t ? String(t) : null; F.wood = k.handle; F.oil = k.oiled; F.mw = 0; }
   else { F.metal = null; F.wood = null; F.mw = 0; F.oil = false; } };
 const plan = () => { const K = kindOf(F.kind);
@@ -76603,13 +76740,14 @@ const plan = () => { const K = kindOf(F.kind);
     const miss = !p.reasons.length && short(p.cost); return { tool: true, id, cost: p.cost, head: p.head, why: p.reasons[0] || (miss ? need(miss) : ''), ready: !p.reasons.length && !miss, changed: !!(p.head || p.handle || p.oil) }; }
   const c = copySel();
   if (c) { const b = Q.buildOf(c.id); if (!b) return { why: 'That copy has moved.' };
-    const has = b.mw | 0, lvl = Math.max(has, F.mw | 0), to = Q.buildId(b.base, F.wood, lvl); if (to !== b.base) Q.ensureBuild(to);
+    const turn = F.to && F.to === Q.infuseTo(c.id) ? F.to : null, base = turn || b.base;
+    const has = b.mw | 0, lvl = Math.max(has, F.mw | 0), to = Q.buildId(base, F.wood, lvl); if (to !== base) Q.ensureBuild(to);
     const cost = {}; const add = x => { for (const [k, n] of Object.entries(x || {})) cost[k] = (cost[k] || 0) + n; };
     if ((F.wood || null) !== (b.grip || null)) add(F.wood ? { ['plank_' + F.wood]: D.CUSTOM_WEAPON.planks } : {});
-    const fin = lvl > has; if (fin) add(Q.mwCost(c.id, has + 1));
+    const fin = lvl > has; if (fin) add(Q.mwCost(c.id, has + 1)); if (turn) add(Q.infuseCost(c.id));
     const anvil = (S().smithGear || {}).anvil || 0, needA = Q.mwAnvil(c.id);
-    const why = to === c.id ? 'Pick a new handle or the finish.' : fin && anvil < needA ? `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', needA).toLowerCase() : 'anvil'}.` : short(cost) ? need(short(cost)) : '';
-    return { rework: true, from: c, id: to, cost, why, ready: !why, base: b.base }; }
+    const why = to === c.id ? '' : turn && Q.infuseWhy(c.id, c.place) ? Q.infuseWhy(c.id, c.place) : fin && anvil < needA ? `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', needA).toLowerCase() : 'anvil'}.` : short(cost) ? need(short(cost)) : '';
+    return { rework: true, from: c, id: to, cost, why, ready: to !== c.id && !why, base: b.base, turn, fin, idle: to === c.id }; }
   const pickWhy = `Pick a ${ST.topWhat} for the ${ST.top === 'body' ? kindOf(F.kind).name.toLowerCase() : 'blade'}.`;
   if (!F.metal) return { why: pickWhy };
   const m = metals(F.kind).find(x => x.key === F.metal); if (!m) return { why: pickWhy };
@@ -76642,6 +76780,7 @@ const numbersWeapon = p => { const id = p.id || p.base; if (!id) return '';
   const b = Q.buildOf(id) || {}, g = b.grip && D.GRIPS[b.grip];
   rows.push(li(b.grip ? `${WN(b.grip)} ${Q.gripPart(id)}` : 'Plain ' + Q.gripPart(id), g ? `Heals ${g.heal} HP every ${g.every} wins` : 'No heal'));
   if (b.mw) rows.push(li(Q.mwName(b.mw), `+${Math.round(Q.mwXp(b.mw) * 100)}% combat XP`));
+  if (p.turn) rows.push(li('Enchanting XP', String(Math.round(Q.infuseRecipe(p.from.id).xp * (Q.xpMult ? Q.xpMult('enchanting') : 1)))));
   if (p.r) rows.push(li(`${skName()} XP`, String(Math.round(p.r.xp * (Q.xpMult ? Q.xpMult(ST.sk) : 1)))));
   const st = Object.entries(it.b || {}).filter(([, v]) => v).map(([k, v]) => ({ k, v, d: w ? v - ((w.b || {})[k] || 0) : null }));
   const best = w ? st.filter(x => x.d).sort((a, b) => b.d - a.d)[0] : st.sort((a, b) => b.v - a.v)[0];
@@ -76688,13 +76827,14 @@ const stageHtml = p => { const K = kindOf(F.kind), L = pieceLayers(p), sh = shad
     ${img(sh.top, 'fp-sh fp-sh-top', 64)}${img(sh.bot, 'fp-sh fp-sh-bot', 64)}${img(L.head, 'fp-head', 64)}${img(L.grip, 'fp-grip', 64)}${img(L.whole, 'fp-whole', 64)}
     ${b ? '' : hit('top', ST.top === 'body' ? `Choose what the ${top} is made of` : `Choose the ${top}'s metal`) + hit('bot', K.tool ? `Choose the ${part}'s wood` : `Choose the ${part}'s wood and the finish`)}</div>`;
   const anvil = `<img class="px forge-anvil" src="${stationUrl()}" width="64" height="64" alt="" draggable="false">`;
-  const name = p.id ? D.ITEMS[p.id].name : ST.top === 'body' ? `Choose what the ${top} is made of` : `Choose a metal for the ${top}`;
+  const name = p.id ? (Q.buildLine(p.id) || D.ITEMS[p.id].name) : ST.top === 'body' ? `Choose what the ${top} is made of` : `Choose a metal for the ${top}`;
   const cap = name !== buildName(p) ? `<b class="forge-name">${esc(name)}</b>` : '';
   return `<div class="forge-stage" aria-label="${ST.place}">${roomHtml()}<div class="forge-rig">${piece}${anvil}</div>${cap}</div>`; };
 
-const optRow = (act, val, on, pic, name, st, opts = {}) => `<button type="button" class="forge-opt ${on ? 'on' : ''} ${opts.locked ? 'locked' : ''}" data-do="${act}" data-a="${esc(String(val))}" aria-pressed="${on}"${opts.locked ? ' aria-disabled="true"' : ''}>
+const optRow = (act, val, on, pic, name, st, opts = {}) => `<button type="button" class="forge-opt ${on ? 'on' : ''} ${opts.locked ? 'locked' : ''}" data-do="${act}" data-a="${esc(String(val))}" aria-pressed="${on}"${opts.locked || opts.done ? ' aria-disabled="true"' : ''}${opts.tip ? ` data-tip="text:${esc(opts.tip)}"` : ''}>
   <span class="forge-opt-pic">${pic || ''}</span><span class="forge-opt-txt"><b>${esc(name)}</b>${st ? `<small class="${st.ok ? 'ok' : st.ok === false ? 'no' : ''}">${esc(st.text)}</small>` : ''}</span></button>`;
 const icoBig = id => id ? img(big(id), '', 48) : '';
+const plainPic = p => { const base = p.base || p.id ? Q.baseOf(p.base || p.id) : (weaponBases(F.kind)[0] || {}).id; return base && A().plainWeaponUrl ? img(A().plainWeaponUrl(base), '', 48) : ''; };
 const pickerHtml = p => { const K = kindOf(F.kind), part = K.tool ? F.part || 'metal' : F.part === 'wood' || F.part === 'finish' ? 'finish' : 'metal', cur = K.tool ? toolTier(F.kind) : 0, fromB = !K.tool && copySel() && Q.buildOf(copySel().id);
   const gp = K.tool ? 'handle' : (p.id || p.base || (weaponBases(F.kind)[0] || {}).id ? Q.gripPart(p.id || p.base || weaponBases(F.kind)[0].id) : 'handle');
   const tabs = [['metal', K.tool ? 'Head' : ST.topTab], ['wood', gp.charAt(0).toUpperCase() + gp.slice(1)], K.tool ? ['oil', 'Oil'] : null].filter(Boolean);
@@ -76702,34 +76842,35 @@ const pickerHtml = p => { const K = kindOf(F.kind), part = K.tool ? F.part || 'm
   const head = `<div class="forge-tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="forge-tab ${part === k ? 'on' : ''}" aria-selected="${part === k}" data-do="forgepart" data-a="${k}">${esc(n)}</button>`).join('')}</div>`;
   let rows = '';
   if (part === 'metal') {
-    if (!K.tool) { const copies = Q.weaponCopies ? weaponBases(F.kind).flatMap(x => Q.weaponCopies(x.id)) : [];
-      for (const c of copies) rows += optRow('forgefrom', c.place + '|' + c.id, F.from === c.place + '|' + c.id, icoBig(c.id), D.ITEMS[c.id].name, { text: `Rework your ${{ worn: 'worn one', pack: 'copy in the backpack', bank: 'copy in the bank' }[c.place]}` });
-      if (copies.length) rows = `<p class="forge-sub">Yours</p>${rows}<p class="forge-sub">New</p>`; }
+    if (!K.tool) { const copies = mine(F.kind), c = copySel();
+      for (const x of copies) rows += optRow('forgefrom', x.place + '|' + x.id, F.from === x.place + '|' + x.id, icoBig(x.id), D.ITEMS[x.id].name, { text: [{ worn: 'Worn', pack: 'In the backpack', bank: 'In the bank' }[x.place], Q.buildLine(x.id)].filter(Boolean).join('. ') });
+      let next = c && fromB && Q.infuseTo(c.id), turns = ''; for (let i = 0, was = c && c.id; next; i++, was = next, next = Q.infuseTo(next)) { const r = Q.infuseRecipe(was), dark = Object.keys(Q.infuseCost(was)).find(k => Q.itemDiscovered && !Q.itemDiscovered(k)), lvl = r.lvl, short = !Q.skillUnlocked('enchanting') || !Q.recipeLvlOk(r);
+        const st = i ? { ok: null, text: `After ${tierName(was).toLowerCase()}, Enchanting ${lvl}` } : dark ? { ok: false, text: `${Q.findVerb ? Q.findVerb(dark) : 'Find'} ${Q.lowItem(D.ITEMS[dark].name)} first` } : short ? { ok: false, text: `Needs Enchanting ${lvl}` } : status(Q.infuseCost(was));
+        turns += optRow('forgeinfuse', next, F.to === next, dark ? '' : icoBig(next), dark ? '???' : tierName(next), st, { locked: !!(i || dark || short) }); }
+      if (copies.length) rows = `<p class="forge-sub">Yours</p>${rows}${turns ? `<p class="forge-sub">Turn it into</p>${turns}` : ''}<p class="forge-sub">${c ? 'Or start a new one' : 'New'}</p>`; }
     const rank = m => (K.tool && m.tier === cur) || m.open ? 0 : m.known ? 1 : 2;
-    for (const m of metals(F.kind).map((m, i) => [m, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0])) { const lower = K.tool && cur && m.tier < cur, mine = K.tool && m.tier === cur;
+    for (const m of metals(F.kind).map((m, i) => [m, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0])) { const lower = K.tool && cur && m.tier < cur, own = K.tool && m.tier === cur;
       if (lower) continue;
       if (!m.known) { rows += optRow('forgemetal', m.key, false, '', '???', { ok: false, text: m.why }, { locked: true }); continue; }
-      const cost = K.tool ? (mine ? {} : Q.toolPlan(F.kind, { tier: m.tier, wood: F.wood, oil: false }).cost) : Q.forgeCost(m.id, null, false);
-      const st = mine ? { ok: true, text: 'Your head now' } : status(K.tool ? Q.headMetal(m.id) : cost, m.open ? 0 : (m.r ? m.r.lvl : 0));
-      rows += optRow('forgemetal', m.key, F.metal === m.key && !fromB, icoBig(m.id), m.label, st, { locked: !m.open && !mine || !!fromB }); } }
-  if (part === 'wood' || (!K.tool && part === 'finish')) { if (!K.tool) rows += `<p class="forge-sub">${esc(gp.charAt(0).toUpperCase() + gp.slice(1))}</p>`; const k = K.tool ? kitNow(F.kind) : null, curW = K.tool ? k.handle : fromB ? fromB.grip : null;
-    rows += optRow('forgewood', 'basic', !F.wood, '', K.tool ? 'Basic' : 'Plain', { ok: true, text: curW ? 'Free' : K.tool ? 'The one it has' : 'No planks' });
-    let shut = 0, hidden = 0;
-    for (const w of WOODS()) { const pl = 'plank_' + w, owned = curW === w, st = owned ? { ok: true, text: 'The one it has' } : status({ [pl]: K.tool ? D.MODULAR_TOOL.planks : D.CUSTOM_WEAPON.planks });
-      if (!K.tool && !owned && !st.ok && F.wood !== w && shut++ >= 1) { hidden++; continue; }
-      rows += optRow('forgewood', w, F.wood === w, icoBig(pl), WN(w), st); }
-    if (hidden) rows += `<p class="forge-sub forge-note">+${hidden} more ${hidden === 1 ? 'wood' : 'woods'} as Carpentry grows</p>`; }
+      const cost = K.tool ? (own ? {} : Q.toolPlan(F.kind, { tier: m.tier, wood: F.wood, oil: false }).cost) : Q.forgeCost(m.id, null, false);
+      const st = own ? { ok: true, text: 'Your head now' } : status(K.tool ? Q.headMetal(m.id) : cost, m.open ? 0 : (m.r ? m.r.lvl : 0));
+      rows += optRow('forgemetal', m.key, F.metal === m.key && !fromB, icoBig(m.id), m.label, st, { locked: !m.open && !own }); } }
+  if (K.tool && part === 'wood') { const k = kitNow(F.kind), curW = k.handle;
+    rows += optRow('forgewood', 'basic', !F.wood, '', 'Basic', { ok: true, text: curW ? 'Free' : 'The one it has' });
+    for (const w of WOODS()) { const pl = 'plank_' + w; rows += optRow('forgewood', w, F.wood === w, icoBig(pl), WN(w), curW === w ? { ok: true, text: 'The one it has' } : status({ [pl]: D.MODULAR_TOOL.planks })); } }
+  if (!K.tool && part === 'finish') { const has = fromB ? fromB.grip : null, heals = w => { const g = D.GRIPS[w]; return `${g.heal} HP every ${g.every} ordinary wins`; }, tile = (w, pic, name) => { const st = !w ? { ok: true, text: has ? 'Free' : 'No planks' } : has === w ? { ok: true, text: 'The one it has' } : status({ ['plank_' + w]: D.CUSTOM_WEAPON.planks });
+      return `<button type="button" class="forge-wood ${(F.wood || null) === w ? 'on' : ''} ${st.ok ? '' : 'short'}" data-do="forgewood" data-a="${w || 'basic'}" aria-pressed="${(F.wood || null) === w}" data-tip="text:${esc(w ? `Heals ${heals(w)}. ${st.text}` : `Heals nothing. ${st.text}`)}"><span class="forge-opt-pic">${pic}</span><b>${esc(name)}</b></button>`; };
+    rows += `<p class="forge-sub">${esc(gp.charAt(0).toUpperCase() + gp.slice(1))}</p><div class="forge-woods">${tile(null, plainPic(p), 'Plain')}${WOODS().map(w => tile(w, icoBig('plank_' + w), WN(w))).join('')}</div>`;
+    rows += `<p class="forge-say">${F.wood ? `${WN(F.wood)} heals ${heals(F.wood)}.` : 'A plain one heals nothing.'}${has && has !== F.wood ? ` The ${has} on it now heals ${D.GRIPS[has].heal} every ${D.GRIPS[has].every}.` : ''}</p>`; }
   if (part === 'oil') { const k = kitNow(F.kind);
     rows += optRow('forgeoil', 0, !F.oil, '', 'None', null, { locked: k.oiled });
     rows += optRow('forgeoil', 1, F.oil, icoBig(D.MODULAR_TOOL.oil), 'Linseed oil', k.oiled ? { ok: true, text: 'Already in the wood' } : status(Q.oilCost()));
     rows += `<p class="forge-sub forge-note">Oiled once, for good: the extra comes 20% sooner.</p>`; }
   if (!K.tool && part === 'finish') { rows += `<p class="forge-sub">Masterwork</p>`; const anv = (S().smithGear || {}).anvil || 0, baseId = p.base || (p.from && Q.baseOf(p.from.id)), needA = baseId ? Q.mwAnvil(baseId) : 1, hasMw = fromB && fromB.mw;
     const has = hasMw | 0, sel = Math.max(has, F.mw | 0);
-    rows += optRow('forgefinish', 0, !sel, '', 'Plain', null, { locked: has > 0 });
     for (let n = 1; n <= Q.mwTop; n++) { const done = n <= has, next = n === has + 1 && (n === 1 || fromB);
-      const st = done ? { ok: true, text: 'Already finished' } : !next ? { ok: false, text: n > 1 && !fromB ? `Forge it, then add ${Q.mwName(n - 1)} first` : `Add ${Q.mwName(n - 1)} first` } : anv < needA ? { ok: false, text: `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', needA).toLowerCase() : 'anvil'}` } : baseId ? status(Q.mwCost(baseId, n)) : null;
-      rows += optRow('forgefinish', n, sel === n, Q.ico ? Q.ico('star') : '', `${Q.mwName(n)}, +${Math.round(Q.mwXp(n) * 100)}% XP`, st, { locked: !done && (!next || anv < needA) }); }
-    rows += `<p class="forge-sub forge-note">Gilt and a fine edge: more combat XP in ordinary fights. Each finish is laid on the one before.</p>`; }
+      const st = done ? { ok: true, text: 'Already on it' } : !next ? { ok: null, text: n > 1 && !fromB ? `Make it first, then add ${Q.mwName(n - 1)}` : `After ${Q.mwName(n - 1)}` } : anv < needA ? { ok: false, text: `Needs the ${Q.smithGearName ? Q.smithGearName('anvil', needA).toLowerCase() : 'anvil'}` } : baseId ? status(Q.mwCost(baseId, n)) : null;
+      rows += optRow('forgefinish', n, !done && sel === n, Q.ico ? Q.ico('star') : '', `${Q.mwName(n)}, +${Math.round(Q.mwXp(n) * 100)}% XP`, st, { locked: !done && (!next || anv < needA), done, tip: `+${Math.round(Q.mwXp(n) * 100)}% combat XP in ordinary fights` }); } }
   return `<aside class="forge-picker" aria-label="Choices">${head}<div class="forge-opts">${rows}</div></aside>`; };
 
 const ico16 = id => D.ITEMS[id] && Q.itemIco ? Q.itemIco(D.ITEMS[id]) : '';
@@ -76740,14 +76881,19 @@ const kindsPanel = () => { const rows = KINDS.map(K => { const ms = metals(K.id)
     return `<button type="button" class="forge-kind ${on ? 'on' : ''}" data-do="forgekind" data-a="${K.id}" aria-pressed="${on}">${pic}<span><b>${esc(K.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`; }).join('');
   return `<section class="panel forge-kinds" aria-label="What to make"><div class="phead"><h2>Make</h2></div><div class="forge-kind-list">${rows}</div></section>`; };
 const buildName = p => { const id = p.tool ? p.id : p.rework ? p.base : p.base || p.id; return id && D.ITEMS[id] ? D.ITEMS[id].name : ''; };
+const said = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || '';
+const keeps = p => { const b = Q.buildOf(p.from.id), on = [b.grip && b.grip === (F.wood || null) ? `its ${WN(b.grip).toLowerCase()} ${Q.gripPart(p.from.id)}` : '', b.mw && !p.fin ? Q.mwName(b.mw) : '', Q.enchLine(p.from.id, p.from.place)].filter(Boolean);
+  if (p.idle) { const l = [Q.infuseTo(p.from.id) ? 'the next metal' : '', `a new ${Q.gripPart(p.from.id)}`, (b.mw | 0) < Q.mwTop ? 'the next finish' : ''].filter(Boolean); return `Pick ${l.length > 1 ? l.slice(0, -1).join(', ') + ' or ' + l[l.length - 1] : l[0]}.`; }
+  const others = p.turn && Q.rankOf(b.base) && mine(F.kind).filter(c => Q.baseOf(c.id) === b.base).reduce((n, c) => n + c.n, 0) > 1;
+  return (on.length ? `It keeps ${said(on.join(', ').split(', '))}.` : '') + (others ? ` Your other ${Q.lowItem(D.ITEMS[b.base].name)} loses the enchantment.` : ''); };
 const bench = () => { const K = kindOf(F.kind), p = plan(), b = F.build;
   const coins = (p.cost || {}).coins || 0, saving = K.tool && p.head && toolTier(F.kind) ? Q.headSaving(p.head) : null;
   const save = saving && Object.keys(saving).length ? `<p class="forge-save">Head only: saves ${Object.entries(saving).map(([k, n]) => `${n} ${esc(D.ITEMS[k].name.toLowerCase())}`).join(', ')} against the whole tool</p>` : '';
   const thing = buildName(p), low = thing ? thing.charAt(0).toLowerCase() + thing.slice(1) : '';
-  const label = b ? ST.going : K.tool ? (p.head && !toolTier(F.kind) ? (low ? `Forge ${low}` : 'Forge tool') : p.head ? (low ? `Forge ${low} head` : 'Forge head') : 'Fit handle') : p.rework ? (low ? `Rework ${low}` : 'Rework') : low ? `${ST.go} ${low}` : ST.go;
+  const label = b ? ST.going : K.tool ? (p.head && !toolTier(F.kind) ? (low ? `Forge ${low}` : 'Forge tool') : p.head ? (low ? `Forge ${low} head` : 'Forge head') : 'Fit handle') : p.rework ? (p.turn ? `Infuse ${low}` : p.fin ? `Finish ${low}` : p.idle ? `Rework ${low}` : F.wood ? `Fit ${WN(F.wood).toLowerCase()} ${Q.gripPart(p.id)}` : `Fit plain ${Q.gripPart(p.id)}`) : low ? `${ST.go} ${low}` : ST.go;
   const go = `<button type="button" class="btn ${p.ready && !b ? 'primary' : ''} forge-go" data-do="forgego" ${p.ready && !b ? '' : 'aria-disabled="true"'}${p.why ? ` data-tip="text:${esc(p.why)}"` : ''}>${esc(label)}${coins && !b ? ' ' + (UI.money ? UI.money(coins) : coins) : ''}</button>`;
-  const foot = `<div class="forge-foot"><div class="forge-cost">${p.cost && Object.keys(p.cost).length ? tiles(p.cost) : ''}${save}${p.why && (F.metal || p.rework) ? `<p class="forge-why">${esc(p.why)}</p>` : ''}</div>${go}</div>`;
-  return `<section class="panel forge-bench" aria-label="${ST.place}"><div class="phead"><h2>${esc(thing || K.name)}</h2></div><div class="forge-main">${stageHtml(p)}${pickerHtml(p)}</div>${K.tool ? numbersTool(p) : numbersWeapon(p)}${foot}</section>`; };
+  const foot = `<div class="forge-foot"><div class="forge-cost">${p.cost && Object.keys(p.cost).length ? tiles(p.cost) : ''}${save}${p.why && (F.metal || p.rework) ? `<p class="forge-why">${esc(p.why)}</p>` : p.rework ? `<p class="forge-keeps">${esc(keeps(p))}</p>` : ''}</div>${go}</div>`;
+  return `<section class="panel forge-bench" aria-label="${ST.place}"><div class="phead"><h2>${esc(p.turn ? `${thing} to ${Q.lowItem(D.ITEMS[p.turn].name)}` : thing || K.name)}</h2></div><div class="forge-main">${stageHtml(p)}${pickerHtml(p)}</div>${K.tool ? numbersTool(p) : numbersWeapon(p)}${foot}</section>`; };
 
 const navButton = on => `<button class="lr-cat forge-cat ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-do="forgeopen" aria-label="${ST.navName}"><span class="lr-c-name"><span class="rc-art">${Q.ico ? Q.ico(ST.icon) : ''}</span><span>Your own</span></span></button>`;
 const v0 = UI.V.recipes;
@@ -76771,24 +76917,26 @@ const ACTS = {
   forgecompare: () => { UI.tab.forgeCompare = !UI.tab.forgeCompare; redraw(); },
   forgeopen: () => { if (F.open) return; F.open = true; if (!F.kind || (kindOf(F.kind).tool && F.metal == null)) resetFor(F.kind || KINDS[0].id); Q.sfx && Q.sfx('page'); redraw(); },
   forgekind: id => { if (!KINDS.some(k => k.id === id)) return; resetFor(id); Q.sfx && Q.sfx('tab'); redraw(); },
-  forgemetal: key => { if (F.build) return; const m = metals(F.kind).find(x => x.key === key); if (!m || !m.open || copySel()) return;
+  forgemetal: key => { if (F.build) return; const m = metals(F.kind).find(x => x.key === key); if (!m || !m.open) return; if (copySel()) { F.from = null; F.to = null; F.wood = null; F.mw = 0; }
     if (kindOf(F.kind).tool && toolTier(F.kind) && m.tier < toolTier(F.kind)) return; const first = !F.metal; F.metal = key; if (first && !kindOf(F.kind).tool) F.part = 'wood'; Q.sfx && Q.sfx('tab'); redraw(); },
   forgepart: v => { if (F.build || !['metal', 'wood', 'oil', 'finish'].includes(v)) return; F.part = v; Q.sfx && Q.sfx('tab'); redraw(); },
   forgewood: w => { if (F.build) return; F.wood = WOODS().includes(w) ? w : null; Q.sfx && Q.sfx('tab'); redraw(); },
   forgefinish: v => { if (F.build) return; const c = copySel(), b = c && Q.buildOf(c.id), has = b ? b.mw | 0 : 0, n = +v | 0;
-    if (n < has || n > has + 1 || (!c && n > 1)) return; F.mw = n; Q.sfx && Q.sfx('tab'); redraw(); },
+    if (n <= has || n > has + 1 || (!c && n > 1)) return; F.mw = (F.mw | 0) === n ? has : n; Q.sfx && Q.sfx('tab'); redraw(); },
+  forgeinfuse: id => { if (F.build) return; const c = copySel(); if (!c || Q.infuseTo(c.id) !== id || !Q.recipeLvlOk(Q.infuseRecipe(c.id)) || !Q.skillUnlocked('enchanting')) return; F.to = F.to === id ? null : id; Q.sfx && Q.sfx('tab'); redraw(); },
   forgeoil: v => { if (F.build) return; if (kitNow(F.kind).oiled) return; F.oil = v === '1'; Q.sfx && Q.sfx('tab'); redraw(); },
-  forgefrom: v => { if (F.build) return; if (v === 'new') { resetFor(F.kind); } else { F.from = v; const b = Q.buildOf(copySel().id); F.metal = null; F.wood = b ? b.grip : null; F.mw = b ? b.mw | 0 : 0; } Q.sfx && Q.sfx('tab'); redraw(); },
+  forgefrom: v => { if (F.build) return; if (v === 'new') { resetFor(F.kind); } else { F.from = v; F.to = null; const b = Q.buildOf(copySel().id); F.metal = null; F.wood = b ? b.grip : null; F.mw = b ? b.mw | 0 : 0; } Q.sfx && Q.sfx('tab'); redraw(); },
   forgego: () => { if (F.build) { hurry(); return; } const p = plan(); if (!p.ready) { if (p.why) Q.toast && Q.toast(p.why, true); return; }
     let res;
     if (p.tool) res = Q.forgeToolKit(F.kind, { tier: +F.metal, wood: F.wood, oil: F.oil });
     else if (p.rework) { const c = p.from, b = Q.buildOf(c.id); res = { ok: true, id: c.id };
       const before = JSON.parse(JSON.stringify(S())), save0 = Q.save; let fail = false; Q.save = () => true;
       try { if ((F.wood || null) !== (b.grip || null)) { res = Q.refitWeapon(c.id, c.place, F.wood); fail = !res.ok; }
-        if (!fail && (F.mw | 0) > (b.mw | 0)) { const r2 = Q.finishWeapon(res.id, c.place); fail = !r2.ok; if (!fail) res = r2; else res = r2; } } finally { Q.save = save0; }
+        if (!fail && (F.mw | 0) > (b.mw | 0)) { const r2 = Q.finishWeapon(res.id, c.place); fail = !r2.ok; res = r2; }
+        if (!fail && p.turn) { const r3 = Q.infuseWeapon(res.id, c.place); fail = !r3.ok; res = r3; } } finally { Q.save = save0; }
       if (fail) { Q.S = before; Q.invDirty = true; if (res && res.reason) Q.toast && Q.toast(res.reason, true); return; }
       if (Q.save && Q.save() === false) { Q.S = before; Q.invDirty = true; Q.toast && Q.toast('The forge could not be saved, so nothing changed.', true); return; }
-      F.from = c.place + '|' + res.id; }
+      F.from = c.place + '|' + res.id; F.to = null; if (res.back) Q.toast && Q.toast('Both had an enchantment. The stronger one stays, and the other’s runes and gems are in your bank.'); }
     else res = Q.forgeWeapon(p.base, F.wood, F.mw);
     if (!res || !res.ok) { if (res && res.reason) Q.toast && Q.toast(res.reason, true); return; }
     startBuild(); UI.renderHud && UI.renderHud(); UI.renderRail && UI.renderRail(); redraw(); }
@@ -79769,7 +79917,7 @@ if (!UI) return;
 const WHY = { worse: id => { const it = D.ITEMS[id], cur = D.ITEMS[S().equip[it.slot]]; return cur ? `Worse than your ${cur.name.replace(/^./, c => c.toLowerCase())}` : 'Worse than what you wear'; },
   worn: () => 'Extra copy; you wear one', extra: () => 'Extra copy; you keep one', junk: () => 'Junk' };
 UI.spareSheet = quote => {
-  const row = r => `<li class="spare-row"><span class="spare-ic">${Q.itemIco(D.ITEMS[r.id])}</span><span class="spare-t"><b>${esc(D.ITEMS[r.id].name)}${r.n > 1 ? ` ×${fmt(r.n)}` : ''}</b><small>${esc(WHY[r.why](r.id))}</small></span>${UI.money(r.coins)}</li>`;
+  const row = r => `<li class="spare-row"><span class="spare-ic">${Q.itemIco(D.ITEMS[r.id])}</span><span class="spare-t"><b>${esc(Q.fullName(r.id))}${r.n > 1 ? ` ×${fmt(r.n)}` : ''}</b><small>${esc(WHY[r.why](r.id))}</small></span>${UI.money(r.coins)}</li>`;
   return `<div class="spare-sheet"><p>Keeps what you wear, one of each other piece, rare finds, ammo, food, materials and anything still needed.</p>
     <ul class="spare-list">${quote.rows.map(row).join('')}</ul>
     <div class="spare-foot"><button class="btn primary" data-do="sellspare" data-a="go">Sell ${fmt(quote.quantity)} ${quote.quantity === 1 ? 'item' : 'items'} for ${UI.money(quote.coins)}</button></div></div>`;
@@ -81532,7 +81680,7 @@ const item = (id, h) => {
   const it = D.ITEMS[id]; if (!it || !h) return h;
   const f = frag(h);
   const name = take(f, ':scope > b'), em = take(f, ':scope > em'), gp = take(f, '.gear-purpose'), flav = take(f, '.flav'), purpose = take(f, '.item-purpose');
-  const stat = take(f, '.stat-l'), cmp = take(f, '.cmpline');
+  const stat = take(f, '.stat-l'), cmp = take(f, '.cmpline'), made = [...f.querySelectorAll('.tip-made')]; made.forEach(e => e.remove());
   const worth = [...f.querySelectorAll(':scope > .dim')].find(e => /^Worth/.test(e.textContent.trim())); if (worth) worth.remove();
   const routes = [...f.querySelectorAll('.item-route-section')]; routes.forEach(e => e.remove());
   const tail = [...f.querySelectorAll('.item-origin, .uses')]; tail.forEach(e => e.remove());
@@ -81552,7 +81700,7 @@ const item = (id, h) => {
   const say = html(purpose) || html(flav) || lead, more = purpose && flav ? `<p class="tc-flav">${html(flav)}</p>` : '';
   const footer = [...routes.map(s => { const k = s.querySelector('.tt-k'), label = /where/i.test(k ? k.textContent : '') ? 'Used in' : 'Get it'; const icons = s.querySelector('.item-route-icons'); return `<div class="tc-icons"><span>${label}</span>${icons ? icons.outerHTML : ''}</div>`; }),
     ...tail.map(e => e.outerHTML), worth ? `<div class="tc-worth">${html(worth)}</div>` : ''].filter(Boolean);
-  return card('item', head(art('item', id), name ? html(name) : esc(it.name), html(em)) + line(say) + more + facts(rows) + st + notes(rest(f)) + foot(footer));
+  return card('item', head(art('item', id), name ? html(name) : esc(it.name), html(em)).replace(/<\/span><\/div>$/, made.map(e => `<span class="tc-made">${html(e)}</span>`).join('') + '</span></div>') + line(say) + more + facts(rows) + st + notes(rest(f)) + foot(footer));
 };
 
 const mon = (id, h) => {
@@ -81630,7 +81778,7 @@ Q.tipCard = (kind, arg, h, t) => {
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
 const commit=sets('yardcollect homebuild fleetpatch gauntrace gauntrun mademake madeshow minefit potempty herdfollow ruinset townspec supperhost workstart joinfit attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput orderhand depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
-const select=sets('beastout homego fleetpick fleetisle fleetwant gauntpick boardguard boardwind benchcat castshape alchto madepick madelook flaskpick flaskbrew grovepick groveplan grovenext minepick mineuse mineore potpick potwater roundadd rounddrop roundpick keepyoung walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
+const select=sets('beastout homego fleetpick fleetisle fleetwant gauntpick boardguard boardwind benchcat castshape alchto madepick madelook flaskpick flaskbrew grovepick groveplan grovenext minepick mineuse mineore potpick potwater roundadd rounddrop roundpick keepyoung walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgeinfuse forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
 const nav=sets('homecatch gauntgo gaunttitle madeuse madeopen qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle orderroute orderswap noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback chartopen copystring pastestring saveexit plan bell mute shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;

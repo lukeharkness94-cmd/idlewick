@@ -10,7 +10,7 @@
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico } = Q; if (!D.ELEMENT) return;
 const EL = D.ELEMENTS || [], AT = D.ATTUNE || { cost: 5, xp: 20, twin: 62 }, elName = e => D.DTYPES[e].name.toLowerCase();
-const key = Q.attuneKey = id => { const it = D.ITEMS[id]; return it && it.build ? it.build.base : id; };
+const key = Q.attuneKey = id => Q.enchKey(id);
 const isWeapon = id => { const it = D.ITEMS[id]; return !!it && it.slot === 'weapon'; };
 /* the elements on a weapon (the one in the hero's hand when none is named), oldest first */
 Q.elementsOn = id => { const w = id || (S() && S().equip && S().equip.weapon), a = w && S().attune && S().attune[key(w)]; return Array.isArray(a) ? a : []; };
@@ -43,18 +43,17 @@ const adv0 = Q.prepAdvice; if (adv0) Q.prepAdvice = (id, ...a) => { const list =
   const w = D.ITEMS[S().equip.weapon], it = { key: 'weak', title: `Put ${elName(e)} on your ${w.name.toLowerCase()}`, text: `${(m.boss && m.boss.short) || m.name} is weak to ${elName(e)}. ${AT.cost} ${D.ITEMS[D.ELEMENT[e].shard].name.toLowerCase()}s, at the enchanting bench.`, action: 'attunego', a: e };
   if (i >= 0) list.splice(i, 1, it); else list.push(it); return list; };
 
-/* ---------- the bench: four more cards for the weapon ---------- */
+/* ---------- the bench: the weapon's Element row (js/skill_expansion.js lays the panel out) ---------- */
 /* creatures you know to be weak to it, the road's order, bosses first */
 const weakTo = e => D.MONLIST.concat(D.TOWNS.map(t => D.MON[t.boss])).filter((m, i, a) => m && a.indexOf(m) === i && !m.tower && !m.huntKind && !m.champ && Q.weakKnown(m) && (m.boss ? S().towns[m.town] && S().towns[m.town].visited : true) && (D.WEAK[m.id] || { weak: [] }).weak.includes(e)).sort((a, b) => !!b.boss - !!a.boss || b.cl - a.cl);
-const weakLine = e => { const l = weakTo(e); if (!l.length) return ''; const n = l.slice(0, 3).map(m => (m.boss && m.boss.short) || m.name), more = l.length - n.length; return `Weak to ${elName(e)}: ${n.join(', ')}${more > 0 ? ` and ${more} more you know` : ''}.`; };
+const weakLine = e => { const l = weakTo(e); if (!l.length) return ''; const n = l.slice(0, 3).map(m => (m.boss && m.boss.short) || m.name), more = l.length - n.length; return ` You know ${n.join(', ')}${more > 0 ? ` and ${more} more` : ''} ${l.length === 1 ? 'is' : 'are'} weak to it.`; };
+const up = t => t[0].toUpperCase() + t.slice(1);
 const choices0 = Q.enchantChoices; if (choices0) Q.enchantChoices = id => { const out = choices0(id); if (!isWeapon(id)) return out; const on = Q.elementsOn(id), L = Q.lvl('enchanting'); let shut = 0;
-  for (const e of EL) { const open = L >= e.lvl; if (!open && shut++) continue; const p = Q.attunePlan(id, e.id), done = on.includes(e.id);
-    out.push({ key: 'el:' + e.id, el: e.id, name: open ? `Put ${elName(e.id)} on it` : '???', art: e.shard, caption: done ? 'Its hits count as ' + elName(e.id) : `Hits count as ${elName(e.id)} too`, st: !open ? 'locked' : done ? 'done' : p.ok ? 'open' : 'missing', why: open ? '' : `Level ${e.lvl}, ${e.lvl - L} to go`, detail: view }); }
+  for (const e of EL) { const open = L >= e.lvl; if (!open && shut++) continue; const p = Q.attunePlan(id, e.id), done = on.includes(e.id), n = elName(e.id), cost = { [e.shard]: AT.cost };
+    const put = done ? '' : p.drops ? ` It takes the place of the ${elName(p.drops)}.${L < AT.twin ? ` A weapon holds two from Enchanting ${AT.twin}.` : ''}` : on.length ? ` It goes beside the ${elName(on[0])}.` : '';
+    out.push(open ? { key: 'el:' + e.id, group: 'element', el: e.id, name: up(n), art: e.shard, st: done ? 'done' : p.ok ? 'open' : 'missing', sub: done ? 'On it' : '', note: `Your hits count as ${n} too, so anything weak to ${n} takes the extra damage.${put}${weakLine(e.id)}`, cost: done ? null : cost, act: ['attune', id, e.id], label: done ? `${up(n)} is on it` : `Put ${n} on it` }
+      : { key: 'el:' + e.id, group: 'element', el: e.id, name: '???', art: '', st: 'locked', sub: `Enchanting ${e.lvl}, ${e.lvl - L} to go`, note: `Another element opens at Enchanting ${e.lvl}.`, act: ['attune'], label: `Enchanting ${e.lvl}` }); }
   return out; };
-const view = (c, id) => { const w = D.ITEMS[id].name.toLowerCase(), n = elName(c.el), e = D.ELEMENT[c.el]; if (c.st === 'locked') return { btn: `<button class="btn primary task-primary" data-do="attune" disabled>Enchanting ${e.lvl}</button>`, body: `<p class="locked-why">${ico('lock')} ${esc(c.why)}</p>` };
-  const p = Q.attunePlan(id, c.el), who = weakLine(c.el);
-  return { btn: `<button class="btn primary task-primary" data-do="attune" data-a="${esc(id)}" data-b="${c.el}" ${p.ok ? '' : 'disabled'}>${c.st === 'done' ? `${esc(Q.cap ? Q.cap(n) : n[0].toUpperCase() + n.slice(1))} is on it` : p.ok ? `Put ${n} on it` : 'Missing items'}</button>`,
-    body: `<p>Your hits with the ${esc(w)} count as ${n} as well, so a creature that’s weak to ${n} takes the extra damage. It stays on until you change it.${p.drops && c.st !== 'done' ? ` It takes the place of ${elName(p.drops)}.` : ''}</p>${who ? `<p class="ench-weak">${esc(who)}</p>` : ''}${c.st === 'done' ? '' : `<div class="recipe-ingredients">${UI.needTile(e.shard, AT.cost, { live: true })}</div>`}` }; };
 if (UI && UI.DO) Object.assign(UI.DO, {
   /* the equipment side of the page, for advice about a rank */
   enchantgo: () => { UI.tab['cross:enchanting'] = 'equipment'; Q.go('enchanting'); UI.render(false); },

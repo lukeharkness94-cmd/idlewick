@@ -204,7 +204,7 @@ const equipCell = slot => {
   const id = slot === 'ammo' ? S().ammo.id : S().equip[slot];
   if (!id) return `<div class="eq empty" role="img" aria-label="${DQ.SLOT_NAMES[slot]} slot, empty" data-tip="text:${DQ.SLOT_NAMES[slot]} slot (empty)">${ico({ head: 'helm', amulet: 'amulet', weapon: 'sword', body: 'body', shield: 'shield', legs: 'legs', ring: 'ring', ammo: 'arrow_ammo' }[slot])}<small>${DQ.SLOT_NAMES[slot]}</small></div>`;
   const it = D.ITEMS[id];
-  return `<button class="eq" style="--c:${it.col}" data-do="unequip" data-a="${slot}" aria-label="${DQ.SLOT_NAMES[slot]}: ${esc(it.name)}. Unequip" data-tip="item:${id}">${DQ.itemIco(it)}${slot === 'ammo' ? `<b class="mono">${fmtK(S().ammo.n)}</b>` : ''}<small>${DQ.wornInscription?.(id)||DQ.SLOT_NAMES[slot]}</small></button>`;
+  return `<button class="eq" style="--c:${it.col}" data-do="unequip" data-a="${slot}" aria-label="${DQ.SLOT_NAMES[slot]}: ${esc(DQ.fullName(id))}. Unequip" data-tip="item:${id}">${DQ.itemIco(it)}${slot === 'ammo' ? `<b class="mono">${fmtK(S().ammo.n)}</b>` : ''}<small>${DQ.wornInscription?.(id)||DQ.SLOT_NAMES[slot]}</small></button>`;
 };
 /* Shared paper-doll layout: Hero and combat use the same figure, slot order and visual states. */
 UI.equipmentDoll = (cell = equipCell) => `<div class="doll paper-doll" role="group" aria-label="Equipment around your hero"><div class="dollc">${UI.heroFigure()}</div>${SLOT_LAYOUT.map(sl => `<div class="ds ds-${sl}">${cell(sl)}</div>`).join('')}</div>`;
@@ -220,7 +220,7 @@ UI.storeControls = (store, cur, where) => { const ids = Object.keys(store).filte
   return `<div class="store-controls">${UI.dropdown({ id: where + '-show', label: 'Show', value: cur, options: show, act: { do: 'storeshow', a: where } })}${UI.dropdown({ id: where + '-sort', label: 'Sort', value: sortKey(), options: SORTS.map(([value, label, tip]) => ({ value, label, tip })), act: { do: 'storesort', a: where } })}</div>`; };
 UI.packSorted = () => Object.keys(S().inv).filter(id => !DQ.isTool(id)).sort(sorter(S().inv));
 UI.packFilter = 'all'; UI.packQ = '';
-UI.packVisible = () => UI.packSorted().filter(id => inCat(id, UI.packFilter) && D.ITEMS[id].name.toLowerCase().includes(UI.packQ.toLowerCase()));
+UI.packVisible = () => UI.packSorted().filter(id => inCat(id, UI.packFilter) && DQ.fullName(id).toLowerCase().includes(UI.packQ.toLowerCase()));
 /* Item cards already provide the complete visible inventory selector. */
 UI.inventoryPicker = () => '';
 UI.packGrid = () => {
@@ -228,7 +228,7 @@ UI.packGrid = () => {
   if (!ids.length) return UI.packSorted().length ? UI.emptyState('lens', 'You’ve checked the side pocket as well.', 'No matches.', 'sm') : UI.emptyState('crate', 'Crumbs, and a button off your coat.', 'Your backpack is empty.', 'sm');
   /* the free slots show as empty cells while the whole pack is listed, so the grid shows the backpack's size (owner, 12 Dec 2026: no blank space) */
   const free = ids.length === UI.packSorted().length ? Math.max(0, DQ.packMax() - DQ.packSlots()) : 0;
-  return ids.map(id => { const spare = D.ITEMS[id].slot !== 'ammo' && S().equip[D.ITEMS[id].slot] === id; return `<button class="slot ${UI.sel === id && UI.selFrom === 'pack' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="pack" data-tip="item:${id}" aria-label="${esc(D.ITEMS[id].name)}, ${S().inv[id]} ${spare ? 'spare copies' : 'in backpack'}">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().inv[id])}</span>${spare ? '<span class="spare-tag">Spare</span>' : ''}${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`; }).join('') + '<span class="slot-free" aria-hidden="true"></span>'.repeat(free);
+  return ids.map(id => { const spare = D.ITEMS[id].slot !== 'ammo' && S().equip[D.ITEMS[id].slot] === id; return `<button class="slot ${UI.sel === id && UI.selFrom === 'pack' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="pack" data-tip="item:${id}" aria-label="${esc(DQ.fullName(id))}, ${S().inv[id]} ${spare ? 'spare copies' : 'in backpack'}">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().inv[id])}</span>${spare ? '<span class="spare-tag">Spare</span>' : ''}${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`; }).join('') + '<span class="slot-free" aria-hidden="true"></span>'.repeat(free);
 };
 UI.detail = (id, from) => {
   if (!id || !DQ.have(id)) return `<div class="detail detail-empty">${UI.emptyState('lens', 'Nothing in hand yet.', 'Click an item to see what it does and use it.')}</div>`;
@@ -242,7 +242,7 @@ UI.detail = (id, from) => {
   if (DQ.opensFrom && DQ.opensFrom(id)) { /* worth nothing unopened: Open is the action */ }
   else if (!DQ.sellable(id)) btns.push(`<p class="keepsake-note">${ico('lock')} ${esc(DQ.KEEPSAKE_NOTE)}</p>`);
   else btns.push(`<button class="btn" data-do="sell" data-a="${id}" data-b="1" data-from="${from}">Sell 1 ${UI.money(DQ.sellPrice(id))}</button>${n > 1 ? `<button class="btn" data-do="sell" data-a="${id}" data-b="all" data-from="${from}">Sell all ${UI.money(DQ.sellPrice(id) * n)}</button>` : ''}${n > 2 ? `<button class="btn" data-do="sell" data-a="${id}" data-b="keep1" data-from="${from}">Sell all but 1 ${UI.money(DQ.sellPrice(id) * (n - 1))}</button>` : ''}`);
-  return `<div class="detail"><div class="dt-h">${itm(id)}<div><b>${esc(it.name)}</b><small>${fmt(n)} in ${from === 'bank' ? 'bank' : 'pack'}</small></div></div><div class="btnrow wrap">${btns.join('')}</div>${UI.bundleLinks?.(id)||''}<div class="detail-info">${(DQ.tips && DQ.tips.item ? DQ.tips.item(id).replace(/\. You have [\d,]+/, '') : '') || `<p class="sm">${UI.itemSub(it) || DQ.cap(it.type)}</p>`}</div></div>`;
+  return `<div class="detail"><div class="dt-h">${itm(id)}<div><b>${esc(it.name)}</b>${[DQ.buildLine(id), DQ.enchLine(id)].filter(Boolean).map(t => `<small>${esc(t)}</small>`).join('')}<small>${fmt(n)} in ${from === 'bank' ? 'bank' : 'pack'}</small></div></div><div class="btnrow wrap">${btns.join('')}</div>${UI.bundleLinks?.(id)||''}<div class="detail-info">${(DQ.tips && DQ.tips.item ? DQ.tips.item(id).replace(/\. You have [\d,]+/, '').replace(/<div class="tip-made">[^<]*<\/div>/g, '') : '') || `<p class="sm">${UI.itemSub(it) || DQ.cap(it.type)}</p>`}</div></div>`;
 };
 UI.V.character = () => {
   const s = S(), b = DQ.bonus(), ps = DQ.pstats(), marks = DQ.heroMarks();
@@ -258,8 +258,8 @@ UI.V.character = () => {
 };
 
 /* ---------- Bank ---------- */
-const bankIds = () => Object.keys(S().bank).filter(id => !DQ.isTool(id) && inCat(id, UI.bankFilter) && D.ITEMS[id].name.toLowerCase().includes(UI.bankQ.toLowerCase())).sort(sorter(S().bank));
-UI.bankGrid = () => { const ids = bankIds(); return ids.length ? ids.map(id => `<button class="slot ${UI.sel === id && UI.selFrom === 'bank' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="bank" data-tip="item:${id}" aria-label="${esc(D.ITEMS[id].name)}, ${S().bank[id]} in bank">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().bank[id])}</span>${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`).join('') : (Object.keys(S().bank).length ? UI.emptyState('lens', 'You’ve had it all out and put it back.', 'Nothing matches that filter.') : UI.emptyState('cobweb', 'There’s a spider in the corner. That’s all.', 'Your bank is empty. Anything your pack can’t hold comes here.')); };
+const bankIds = () => Object.keys(S().bank).filter(id => !DQ.isTool(id) && inCat(id, UI.bankFilter) && DQ.fullName(id).toLowerCase().includes(UI.bankQ.toLowerCase())).sort(sorter(S().bank));
+UI.bankGrid = () => { const ids = bankIds(); return ids.length ? ids.map(id => `<button class="slot ${UI.sel === id && UI.selFrom === 'bank' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="bank" data-tip="item:${id}" aria-label="${esc(DQ.fullName(id))}, ${S().bank[id]} in bank">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().bank[id])}</span>${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`).join('') : (Object.keys(S().bank).length ? UI.emptyState('lens', 'You’ve had it all out and put it back.', 'Nothing matches that filter.') : UI.emptyState('cobweb', 'There’s a spider in the corner. That’s all.', 'Your bank is empty. Anything your pack can’t hold comes here.')); };
 UI.V.bank = () => `<section class="panel shophead"><div><h2>Bank</h2><small class="dim">Tasks take from here too</small></div><button class="btn" data-do="depositall">${ico('bank')}Deposit backpack</button></section>
   <div class="chargrid bank-layout"><section class="panel"><div class="phead bank-filters">${UI.storeControls(S().bank, UI.bankFilter, 'bank')}<input id="bankq" class="search" data-in="bankq" placeholder="Search" value="${esc(UI.bankQ)}" aria-label="Search bank"></div>${UI.inventoryPicker('bank')}<div class="slots big" id="bankgrid">${UI.bankGrid()}</div></section>
   <section class="panel" id="detailbox">${UI.detail(UI.sel, UI.selFrom)}</section></div>`;
@@ -384,7 +384,7 @@ const DO = {
     const from = el && el.dataset.from, store = from === 'pack' ? S().inv : from === 'bank' ? S().bank : null;
     const available = store ? store[a] || 0 : DQ.have(a), n = Math.min(b === 'all' ? available : b === 'keep1' ? Math.max(0, available - 1) : +b, available); /* keep1: Sell all but 1 (owner, 26 Nov) */
     const coins = DQ.sell(a, n, from, b === 'all' || b === 'keep1');
-    if (coins !== undefined) DQ.log(`You sell ${n}× ${D.ITEMS[a].name.toLowerCase()} for ${DQ.nOf(fmt(coins), 'coin')}.`, 'good');
+    if (coins !== undefined) DQ.log(`You sell ${n}× ${DQ.lowItem(DQ.fullName(a))} for ${DQ.nOf(fmt(coins), 'coin')}.`, 'good');
     if (!(store ? store[a] : DQ.have(a)) && UI.sel === a) UI.sel = null;
     UI.render(false);
   },
@@ -408,7 +408,7 @@ const DO = {
   },
   sel: (a, b) => { UI.sel = a; UI.selFrom = b || 'pack'; DQ.sfx('tab'); $$('.slot.sel').forEach(e => e.classList.remove('sel')); const el = $(`.slot[data-a="${a}"][data-b="${UI.selFrom}"]`); if (el) el.classList.add('sel'); const d = $('#detailbox'); if (d) d.innerHTML = UI.detail(a, UI.selFrom); },
   /* equip, unequip and bank moves sound by the item's material (js/audio.js wraps the moves themselves) */
-  equip: a => { const r = DQ.equipItem(a); if (!r.ok) return DQ.toast(r.why, true); DQ.log(`You equip ${D.ITEMS[a].name.toLowerCase()}.`); UI.sel = null; UI.renderHud(); UI.render(false); },
+  equip: a => { const r = DQ.equipItem(a); if (!r.ok) return DQ.toast(r.why, true); DQ.log(`You equip ${DQ.lowItem(DQ.fullName(a))}.`); UI.sel = null; UI.renderHud(); UI.render(false); },
   unequip: a => { if (DQ.unequip(a)) { UI.renderHud(); UI.render(false); } },
   deposit: (a, b) => { DQ.deposit(a, b === 'all' ? S().inv[a] : +b); UI.sel = null; UI.render(false); },
   withdraw: (a, b) => { const r = DQ.withdraw(a, b === 'all' ? S().bank[a] : +b); if (r < 0) DQ.toast('Your backpack is full', true); if (!S().bank[a]) UI.sel = null; UI.render(false); },

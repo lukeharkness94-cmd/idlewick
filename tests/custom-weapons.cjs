@@ -1,5 +1,6 @@
 /* Weapons made your own (owner, 18 Dec 2026, Step 5; js/custom_weapons.js, js/pixel_custom_weapons.js):
-   1  the standard ladders' weapons take a grip and a finish; named weapons, the infused tiers and the hornbows do not
+   1  the standard ladders' weapons and the infused tiers above them (26 Dec 2026) take a grip and a finish; named weapons
+      and the hornbows do not
    2  a build is its own item with the base weapon's stats, equip level, style and kind; rarity follows the blade
    3  the forge makes the build at once for the recipe's metal and two planks of the wood; no planks, no build; the quest
       event names the recipe's own weapon; the plain recipe still makes the plain weapon
@@ -26,13 +27,13 @@ const assert = require('node:assert/strict');
       const S = () => DQ.S, D = DQ.data, UI = DQ.ui, out = {}; DQ.paused = true; S().tut.hidden = true; S().settings.notify = false; for (let i = 0; i < 12; i++) DQ.closeModal();
       const wait = ms => new Promise(r => setTimeout(r, ms));
       /* 1 which weapons */
-      out.bases = ['bronze_sword', 'astral_hammer', 'iron_knives', 'fine_sword_15', 'bow_elder', 'crossbow_oak', 'staff_normal', 'wand_magic'].map(DQ.customBase);
-      out.notBases = ['barnacle_cutlass', 'voidsteel_sword', 'starmetal_bow', 'hornbow_yew', 'arrow_bronze', 'bronze_helm'].map(DQ.customBase);
+      out.bases = ['bronze_sword', 'astral_hammer', 'iron_knives', 'fine_sword_15', 'bow_elder', 'crossbow_oak', 'staff_normal', 'wand_magic', 'voidsteel_sword', 'starmetal_bow'].map(DQ.customBase);
+      out.notBases = ['barnacle_cutlass', 'hornbow_yew', 'arrow_bronze', 'bronze_helm'].map(DQ.customBase);
       out.badIds = ['iron_sword__teak', 'iron_sword__mw__oak', 'iron_sword__oak__oak', 'barnacle_cutlass__oak', 'bronze_helm__oak'].map(id => DQ.ensureBuild(id) || !!D.ITEMS[id]);
       /* 2 a build is the base weapon */
       DQ.ensureBuild('iron_sword__oak__mw'); const a = D.ITEMS.iron_sword, b = D.ITEMS.iron_sword__oak__mw;
-      out.same = [JSON.stringify(a.b) === JSON.stringify(b.b), JSON.stringify(a.req) === JSON.stringify(b.req), a.style === b.style, a.slot === b.slot, a.tier === b.tier, b.name, DQ.itemRarityTier('iron_sword__oak__mw') === DQ.itemRarityTier('iron_sword')];
-      out.names = ['bow_oak__yew', 'staff_oak__elder', 'iron_knives__maple'].map(id => (DQ.ensureBuild(id), D.ITEMS[id].name));
+      out.same = [JSON.stringify(a.b) === JSON.stringify(b.b), JSON.stringify(a.req) === JSON.stringify(b.req), a.style === b.style, a.slot === b.slot, a.tier === b.tier, b.name + '. ' + DQ.buildLine(b.id), DQ.itemRarityTier('iron_sword__oak__mw') === DQ.itemRarityTier('iron_sword')];
+      out.names = ['bow_oak__yew', 'staff_oak__elder', 'iron_knives__maple'].map(id => (DQ.ensureBuild(id), DQ.fullName(id)));
       /* 3 forge your own */
       S().unlocked.smithing = true; DQ.addXp('smithing', 80000); DQ.addXp('melee', 20000); DQ.addXp('hitpoints', 20000); DQ.give('bar_iron', 10);
       out.noPlanks = DQ.forgeWeapon('iron_sword', 'oak', false).ok;
@@ -52,7 +53,7 @@ const assert = require('node:assert/strict');
       /* Masterwork II and III: each laid on the one before, three times the coins and twice the bars; no fourth */
       S().coins = 1e7; DQ.give('bar_iron', 20); DQ.give('crown_coral', 2); DQ.give('edge_pearl', 2); const c2 = DQ.mwCost('iron_sword__oak__mw', 2), c3 = DQ.mwCost('iron_sword__oak__mw', 3);
       const f2 = DQ.finishWeapon('iron_sword__oak__mw', 'pack'), f3 = DQ.finishWeapon('iron_sword__oak__mw2', 'pack'), f4 = DQ.finishWeapon('iron_sword__oak__mw3', 'pack');
-      out.higher = [c2.coins === 3 * cost.coins, c3.coins === 9 * cost.coins, c2.bar_iron, c3.bar_iron, f2.id, f3.id, f4.ok, D.ITEMS.iron_sword__oak__mw3.name, DQ.pack('iron_sword__oak__mw3')];
+      out.higher = [c2.coins === 3 * cost.coins, c3.coins === 9 * cost.coins, c2.bar_iron, c3.bar_iron, f2.id, f3.id, f4.ok, DQ.fullName('iron_sword__oak__mw3'), DQ.pack('iron_sword__oak__mw3')];
       DQ.take('iron_sword__oak__mw3', 1); DQ.ensureBuild('iron_sword__oak__mw'); DQ.give('iron_sword__oak__mw', 1); S().coins = 0;
       out.twice = DQ.finishWeapon('iron_sword__oak__mw', 'pack').ok;
       DQ.deposit('iron_sword', 1); DQ.deposit('iron_sword__oak__mw', 1); out.banked = [S().bank.iron_sword, S().bank.iron_sword__oak__mw, DQ.pack('iron_sword'), DQ.pack('iron_sword__oak__mw')];
@@ -106,12 +107,12 @@ const assert = require('node:assert/strict');
       out.shopBench = [!!bl, UI.view, UI.workbench.open, UI.workbench.kind, UI.workbench.metal];
       return out;
     });
-    assert.deepEqual(r.bases, [true, true, true, true, true, true, true, true], 'the standard ladders take grips: ' + r.bases);
-    assert.deepEqual(r.notBases, [false, false, false, false, false, false], 'named, infused, hornbows and other gear do not: ' + r.notBases);
+    assert.deepEqual(r.bases, [true, true, true, true, true, true, true, true, true, true], 'the standard ladders and the infused tiers take grips: ' + r.bases);
+    assert.deepEqual(r.notBases, [false, false, false, false], 'named, hornbows and other gear do not: ' + r.notBases);
     assert.deepEqual(r.badIds, [false, false, false, false, false], 'malformed build ids make nothing: ' + r.badIds);
     assert.deepEqual(r.same.slice(0, 5), [true, true, true, true, true], 'a build has the base weapon\'s stats, level, style and slot');
-    assert.equal(r.same[5], 'Masterwork iron sword (oak handle)'); assert.equal(r.same[6], true, 'rarity follows the blade');
-    assert.deepEqual(r.names, ['Oak shortbow (yew stock)', 'Oak staff (elder haft)', 'Iron throwing knives (maple handle)']);
+    assert.equal(r.same[5], 'Iron sword. Oak handle, Masterwork', 'the name is the weapon’s own and the handle and finish go under it'); assert.equal(r.same[6], true, 'rarity follows the blade');
+    assert.deepEqual(r.names, ['Oak shortbow, yew stock', 'Oak staff, elder haft', 'Iron throwing knives, maple handle']);
     assert.equal(r.noPlanks, false, 'a grip needs its planks');
     assert.deepEqual(r.forged, [true, 1, 0, true, 0], 'one oak-handled sword for two planks, counted as an iron sword: ' + r.forged);
     assert.deepEqual(r.plainRecipe, [true, 'iron_sword'], 'the plain recipe still makes the plain sword: ' + r.plainRecipe);
@@ -119,7 +120,7 @@ const assert = require('node:assert/strict');
     assert.equal(r.noAnvil.ok, false); assert.match(r.noAnvil.reason, /anvil/i, 'the finish needs the anvil for its tier');
     assert.deepEqual(r.finish, [true, 'iron_sword__oak__mw', 1, 0, true, true, true], 'the finish is paid once and swaps the copy: ' + r.finish);
     assert.equal(r.twice, false, 'with too few coins the next finish is refused');
-    assert.deepEqual(r.higher, [true, true, 4, 8, 'iron_sword__oak__mw2', 'iron_sword__oak__mw3', false, 'Masterwork III iron sword (oak handle)', 1], 'Masterwork II and III: ' + r.higher);
+    assert.deepEqual(r.higher, [true, true, 4, 8, 'iron_sword__oak__mw2', 'iron_sword__oak__mw3', false, 'Iron sword, oak handle, Masterwork III', 1], 'Masterwork II and III: ' + r.higher);
     assert.deepEqual(r.xpUp, [0.07, 0.1], 'II and III: +7% and +10% combat XP in ordinary fights');
     assert.deepEqual(r.banked, [1, 1, 0, 0]); assert.equal(r.equip, true);
     assert.deepEqual([r.saved, r.loaded], [true, true]);

@@ -26,7 +26,7 @@ const item = (id, h) => {
   const it = D.ITEMS[id]; if (!it || !h) return h;
   const f = frag(h);
   const name = take(f, ':scope > b'), em = take(f, ':scope > em'), gp = take(f, '.gear-purpose'), flav = take(f, '.flav'), purpose = take(f, '.item-purpose');
-  const stat = take(f, '.stat-l'), cmp = take(f, '.cmpline');
+  const stat = take(f, '.stat-l'), cmp = take(f, '.cmpline'), made = [...f.querySelectorAll('.tip-made')]; made.forEach(e => e.remove());
   const worth = [...f.querySelectorAll(':scope > .dim')].find(e => /^Worth/.test(e.textContent.trim())); if (worth) worth.remove();
   const routes = [...f.querySelectorAll('.item-route-section')]; routes.forEach(e => e.remove());
   const tail = [...f.querySelectorAll('.item-origin, .uses')]; tail.forEach(e => e.remove());
@@ -48,7 +48,7 @@ const item = (id, h) => {
   const say = html(purpose) || html(flav) || lead, more = purpose && flav ? `<p class="tc-flav">${html(flav)}</p>` : '';
   const footer = [...routes.map(s => { const k = s.querySelector('.tt-k'), label = /where/i.test(k ? k.textContent : '') ? 'Used in' : 'Get it'; const icons = s.querySelector('.item-route-icons'); return `<div class="tc-icons"><span>${label}</span>${icons ? icons.outerHTML : ''}</div>`; }),
     ...tail.map(e => e.outerHTML), worth ? `<div class="tc-worth">${html(worth)}</div>` : ''].filter(Boolean);
-  return card('item', head(art('item', id), name ? html(name) : esc(it.name), html(em)) + line(say) + more + facts(rows) + st + notes(rest(f)) + foot(footer));
+  return card('item', head(art('item', id), name ? html(name) : esc(it.name), html(em)).replace(/<\/span><\/div>$/, made.map(e => `<span class="tc-made">${html(e)}</span>`).join('') + '</span></div>') + line(say) + more + facts(rows) + st + notes(rest(f)) + foot(footer));
 };
 
 /* ---------- creatures ---------- */
