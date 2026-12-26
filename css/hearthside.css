@@ -4942,7 +4942,7 @@ html.calm .petted,html.calm .petted img{animation:none}
 .home-scene>.home-viewswap{left:auto;right:12px;bottom:auto;top:12px;z-index:6}
 html.calm .hearth>.hearth-dim{transition:none}
 /* the room fills up (js/hearth.js keepsakes, js/hearth_letters.js): "+N" on a full row is a flat label, not a frame */
-.hearth-spot .hearth-more{position:absolute;right:0;bottom:-4px;padding:1px 4px;border-radius:var(--r-info,4px);font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-ui);color:#3a2a18;background:#f4dc8a;pointer-events:none}
+.hearth-spot .hearth-more{position:absolute;left:50%;translate:-50% 0;bottom:-1px;padding:1px 3px;border-radius:var(--r-info,4px);font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-ui);color:#3a2a18;background:#f4dc8a;pointer-events:none}
 .hearth-spot.hearth-letter:not(:hover):not(:focus-visible){box-shadow:0 0 14px 1px rgba(255,214,140,.28)!important}
 html.calm .hearth-spot.hearth-letter{transition:none}
 /* townsfolk you know, walking the town scene: an invisible hover target that glows (js/town_walkers.js) */

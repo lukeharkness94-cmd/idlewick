@@ -411,7 +411,10 @@ html.short.lw-1600:root:root #view>.character-layout>.col>.char-side-tabs>.btn{p
 :root.lw-1600 #view .combat-abils .ab-slots>.ab-tile>.ic{grid-column:1!important;grid-row:2!important;width:20px!important;height:20px!important;align-self:start!important}
 :root.lw-1600 #view .combat-abils .ab-slots>.ab-tile>small{font-size:var(--fs-meta)!important;line-height:var(--lh-snug)!important}
 /* the Bell Raids: the line under Start stays on the panel, and the Bell Room's shelf is three across */
-:root.lw-1600 #view>.br-page{grid-template-columns:336px 470px minmax(0,1fr)!important}
+:root.lw-1600 #view>.br-page{grid-template-columns:316px 502px minmax(0,1fr)!important}
+:root.lw-1600 #view>.br-page .br-floor{grid-template-columns:32px 40px minmax(0,1fr) auto!important;gap:8px!important}
+:root.lw-1600 #view>.br-page .br-list{padding-left:76px!important}
+:root.lw-1600 #view>.br-page .br-next{padding-inline:6px!important}
 :root.lw-1600.short #view>.br-page .br-col{gap:8px!important;padding:14px 16px!important}
 :root.lw-1600.short #view>.br-page .br-twists{gap:6px!important}
 :root.lw-1600.short #view>.br-page .br-run{padding-block:12px!important}
