@@ -5,7 +5,8 @@
    (settings.autoRestock) turns all of it off; a forecast never does any of it.
 
    The engine asks in a few places and works without this file (safe defaults in js/util.js):
-     Q.supplyOut(a, alts)  the running task has run dry: 'bought' (carry on), 'away' (off to fetch it) or ''
+     Q.supplyOut(a, alts)  the running task has run dry: 'bought' (carry on), 'away' (off to fetch it), 'done' (it has
+                           reached the end it was set, so it needs nothing more and stops as finished) or ''
      Q.supplyStart(task)   a queued task about to start short: true when the hero has gone to fetch first
      Q.buyFood()           an ordinary fight with nothing left to eat
      Q.refeed()            a retreat with the food gone
@@ -72,12 +73,13 @@ const planAll = (needs, left, depth) => { const ctx = { left, ms: 0, used: {} },
 
 /* ---------- what each kind of work uses, as alternatives: { of(k): what k more goes need, most: k } ---------- */
 const batch = (kind, id) => Math.max(R.least, Math.min(R.most, Math.round(R.minutes * 60000 / Math.max(300, Q.durFor(kind, id)))));
+const goes = t => Math.max(1, Math.min(Q.goesLeft(t), batch(t.kind, t.id))); /* never more than the task has left to do */
 const each = (per, most) => ({ most, of: k => Object.fromEntries(Object.entries(per).map(([id, n]) => [id, n * k])) });
 const lures = id => { const sel = (S().hunt?.lureSel || {})[id]; if (sel && D.ITEMS[sel]) return [sel];
   const fav = Q.huntFavourite?.(id), all = Object.keys(D.HUNT_LURE || {}); return fav ? [fav, ...all.filter(l => l !== fav)] : all; };
 const NEEDS = {
-  recipe: t => { const r = D.RECIPES[t.id], left = t.limit ? t.limit - (t.count || 0) : Infinity; return r && !r.once && canWork(r) ? [each(Q.recipeIn(r), Math.max(1, Math.min(left, batch('recipe', r.id))))] : null; },
-  alch: t => { const a = Q.alchSpell?.(), n = Math.floor(Q.have(t.id) / Q.alchNeed(t.id)); return a && n > 0 ? [each({ rune: a.runes }, Math.min(n, batch('alch', t.id)))] : null; },
+  recipe: t => { const r = D.RECIPES[t.id]; return r && !r.once && canWork(r) ? [each(Q.recipeIn(r), goes(t))] : null; },
+  alch: t => { const a = Q.alchSpell?.(), n = Math.floor(Q.have(t.id) / Q.alchNeed(t.id)); return a && n > 0 ? [each({ rune: a.runes }, Math.min(n, goes(t)))] : null; },
   hunt: t => lures(t.id).map(l => each({ [l]: 1 }, batch('hunt', t.id))),
   capture: t => { const K = Q.captureKit?.(t.id), n = K && batch('capture', t.id); return K ? [{ most: n, of: k => ({ [K.tool]: 1, [K.bait]: k }) }] : null; },
   thieve: t => { const n = D.NODE['thieve:' + t.id]; return n && n.kit && !Q.thiefWay?.('heist')?.crew ? [each(n.kit, 6)] : null; }
@@ -100,7 +102,7 @@ const tripFor = alts => { const left = Math.min(purse().left, S().coins);
     return p.steps; }
   return null; };
 const snap = a => ({ kind: a.kind, id: a.id, area: a.area || null, target: a.target || null, questTarget: !!a.questTarget, track: !!a.track, pace: a.pace || 'steady', rule: a.rule || 'none',
-  count: a.count || 0, limit: a.limit || 0, elapsed: a.elapsed || 0, lvlTarget: a.lvlTarget || 0, preferredAmmo: a.preferredAmmo || null, fetchedAt: a.count || 0 });
+  count: a.count || 0, got: a.got || 0, burnt: a.burnt || 0, limit: a.limit || 0, elapsed: a.elapsed || 0, lvlTarget: a.lvlTarget || 0, preferredAmmo: a.preferredAmmo || null, fetchedAt: a.count || 0 });
 
 /* ---------- the trip itself: one step at a time, then back ---------- */
 const back = f => { Q.act = null; Q.fight = null;
@@ -120,7 +122,9 @@ Q.fetchTick = a => { const f = a.fetch; if (!f || !f.now || Q.act !== a) return;
 
 /* with work waiting in the queue and no end set, running out is the end of this task */
 const wantsMore = a => !((S().queue || []).length && (a.rule || 'none') === 'none' && !a.limit) && !(a.fetchedAt >= 0 && a.fetchedAt === a.count);
-Q.supplyOut = (a, alts) => { if (!a || a !== Q.act || Q.forecasting) return '';
+Q.supplyOut = (a, alts) => { if (!a || a !== Q.act) return '';
+  if (!a.fetch && Q.ruleMet(a, a.dur)) return 'done';
+  if (Q.forecasting) return '';
   if (a.fetch) { settle(a.fetch); next(a.fetch); return 'away'; }
   if (!away() || !wantsMore(a)) return '';
   alts = alts || NEEDS[a.kind]?.(a); if (!alts || !alts.length) return '';
@@ -133,10 +137,12 @@ const onlyShort = t => { if (t.kind === 'recipe') { const r = D.RECIPES[t.id]; r
   if (t.kind === 'alch') { const a = Q.alchSpell?.(); return !!a && Q.have(t.id) >= Q.alchNeed(t.id) && Q.have('rune') < a.runes; }
   const why = Q.KIND_EXT[t.kind]?.check?.(t.id); if (!why) return false;
   return t.kind === 'hunt' ? why === Q.huntKitNeed(t.id) : t.kind === 'capture' ? why === Q.captureNeed(t.id) && !/Beastmastery/.test(why) : false; };
+/* it hasn't started, so the level it is after is worked out here and goes along on the trip */
+const nextLevel = t => { const sk = Q.actSkill(t); return sk ? Math.min(99, Q.lvl(sk) + 1) : 0; };
 Q.supplyStart = t => { if (!allowed() || !NEEDS[t.kind] || !onlyShort(t)) return false; const alts = NEEDS[t.kind](t); if (!alts || !alts.length || buyFor(alts) || !away()) return false;
-  const steps = tripFor(alts); return !!steps && steps.length > 0 && setOut(Object.assign(snap(t), { fetchedAt: -1 }), steps); };
+  const steps = tripFor(alts); return !!steps && steps.length > 0 && setOut(Object.assign(snap(t), { fetchedAt: -1, lvlTarget: nextLevel(t) }), steps); };
 /* bait is a help and never a need: it is topped up, and with none to be had the fishing goes on without */
-Q.supplyBait = id => { const a = Q.act; return !!a && a.kind === 'fish' && !a.fetch && !!Q.supplyOut(a, [each({ [id]: 1 }, batch('fish', a.id))]); };
+Q.supplyBait = id => { const a = Q.act; return !!a && a.kind === 'fish' && !a.fetch && !!Q.supplyOut(a, [each({ [id]: 1 }, goes(a))]); };
 
 /* ---------- fights: food ---------- */
 const special = m => !!(m.boss || m.mini || m.tower || m.champ);

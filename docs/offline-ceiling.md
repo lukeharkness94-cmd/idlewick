@@ -9,8 +9,8 @@ What a closed game, or a hidden one, credits. The code is `awayBands` in js/engi
 | The next 16 hours | a quarter | 4 hours |
 | After that | none | none |
 
-So six hours away is worth four hours of work at the start, and one absence never more than nine hours, or eleven with all of
-Athleticism's stamina.
+So six hours away is worth four hours of work at the start, and one absence never more than nine hours, 9¾ with
+Athleticism at 99 or 10½ with its Recovery at 99 too (the longer start takes the place of half-speed hours).
 
 - **No level stops work.** A regional ceiling was tried in November and taken out on 30 November 2026: anything the hero may do
   at the screen carries on without them, whatever the level. The experiment and its figures are in docs/handoff-archive.md.

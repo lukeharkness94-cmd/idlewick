@@ -8,7 +8,7 @@
    - extra copies of any other gear: all but one (the worn copy counts as that one).
    Never spare: anything worn, ammo, tools, food, potions, materials, rare-or-better gear (DQ.itemRarityTier >= 2),
    named or unique pieces, keepsakes, inscribed copies, a weapon of another fighting style than the one in hand
-   (it is kept as that style's one copy), and anything a quest, recipe, bundle or restoration still asks for. Nothing
+   (it is kept as that style's one copy), as many as somebody's order on the Notice board asks for, and anything a quest, recipe, bundle or restoration still asks for. Nothing
    in a forecast or simulation; the quote is read again before selling and the sale stops if it changed. */
 (() => {
 const Q = window.DQ, D = Q && Q.data, UI = Q && Q.ui; if (!Q || !D) return;
@@ -24,10 +24,13 @@ const needed = () => {
 };
 const blocked = (id, need) => need.has(id) || (Q.bundleNeeds?.(id) || []).length > 0 ||
   Object.keys(D.PROJECTS || {}).some(p => (Q.projectNeed(p) || {})[id] > 0);
+/* what the notes on the board are waiting for, pack and bank together: only that many stay, and handing in or swapping the
+   note lets go of them */
+const ordered = () => { const want = {}; for (const o of (S().orders || {}).slots || []) if (o && o.key) want[o.key] = (want[o.key] || 0) + o.n; return want; };
 const inscribed = (id, place) => (S().gearInscriptions || []).filter(p => p.item === id && p.place === place).length;
 const gearKind = it => !!it && !!it.slot && it.slot !== 'ammo' && it.type !== 'tool' && it.type !== 'ammo' && it.type !== 'relic';
 Q.spareSale = () => {
-  const s = S(), need = needed(), worn = new Set(Object.values(s.equip || {}).filter(Boolean)), rows = [];
+  const s = S(), need = needed(), want = ordered(), worn = new Set(Object.values(s.equip || {}).filter(Boolean)), rows = [];
   for (const id of Object.keys({ ...s.inv, ...s.bank })) {
     const it = D.ITEMS[id]; if (!it || !Q.sellable(id)) continue;
     if (it.type === 'junk') continue;   /* junk follows the old Sell junk's own rules, below */
@@ -36,7 +39,7 @@ Q.spareSale = () => {
     const total = ordinary.pack + ordinary.bank; if (!total) continue;
     const otherStyle = it.slot === 'weapon' && s.equip.weapon && (it.style || 'melee') !== Q.weaponStyle();
     const worse = !worn.has(id) && !otherStyle && Q.gearVerdict(id) === 'down';
-    const keep = worn.has(id) || worse ? 0 : 1, n = total - keep;
+    const keep = Math.max(worn.has(id) || worse ? 0 : 1, want[id] || 0), n = total - keep;
     if (n > 0) rows.push({ id, n, why: worse ? 'worse' : worn.has(id) ? 'worn' : 'extra', pack: Math.min(n, ordinary.pack), bank: Math.max(0, n - ordinary.pack) });
   }
   for (const [id, n] of Q.junkSale().entries) rows.push({ id, n, why: 'junk' });

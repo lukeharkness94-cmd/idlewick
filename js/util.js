@@ -38,6 +38,7 @@ DQ.fx = () => DQ.fxBase();          // systems.js: the house, projects and resea
 DQ.sfx = () => {};                  // audio.js
 DQ.notify = () => {};               // fx.js
 DQ.checkRule = () => {};            // plan.js: a queued task's stop rule
+DQ.ruleMet = () => false; DQ.goesLeft = () => Infinity; // plan.js: whether it ends here, and how many goes it has left
 DQ.itemBonusHtml = () => '';        // meta.js
 DQ.techDone = () => false;          // research.js
 DQ.beastActive = () => null;        // beastmastery.js: the companion at your side

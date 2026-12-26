@@ -589,7 +589,7 @@ const lucky = (sk, key, kind, y, r) => {
   const main = (y.items || []).map(([id]) => id).find(more) || null, N = D.DEPTH_PRIZE_N, hit = (main || y.coins) && chance(DQ.luckChance(sk));
   if (hit) {
     const n = main ? N * (bench ? rc.out[main] || 1 : 1) : 0;
-    if (main) { give(main, n); y.extra = [[main, n]]; } else { coins(y.coins * N); y.coins *= 1 + N; }
+    if (main) { give(main, n); y.extra = [[main, n]]; if (bench && DQ.act) DQ.act.got = (DQ.act.got || 0) + n; } else { coins(y.coins * N); y.coins *= 1 + N; }
     const x = xp(sk, (r ? r.xp : 0) * (bench ? 1 : .5));
     if (bench) { DQ.qev('masterwork', key.slice(7)); DQ.qev('masterworkskill', sk); } else { DQ.qev('prize', key); DQ.qev('prizeskill', sk); }
     const thing = main ? nm(main).toLowerCase() : '', what = luckyWhat(sk, key, kind, thing);

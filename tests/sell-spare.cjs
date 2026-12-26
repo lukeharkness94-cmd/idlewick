@@ -46,6 +46,11 @@ const assert = require('node:assert/strict');
     await p.locator('#view [data-do="sellspare"]').first().click(); await p.waitForTimeout(300);
     const go = p.locator('.spare-foot [data-do="sellspare"]'); assert.equal(await go.getAttribute('data-hold'), null, 'a sale does not hold');
     await go.click(); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => DQ.S.inv.steel_sword), 1, 'one click sells, keeping one');
+    /* what somebody's order asks for stays, from the pack and the bank; the rest goes, and so does all of it once the order changes */
+    const o = await p.evaluate(() => { const S = DQ.S, was = S.orders.slots; S.inv = { flint_charm: 3 }; S.bank = { flint_charm: 3 }; const n = () => (DQ.spareSale().rows.find(r => r.id === 'flint_charm') || { n: 0 }).n;
+      S.orders.slots = [{ id: 'hettie_trinket', who: 'hettie', sk: 'crafting', key: 'flint_charm', n: 4, coins: 60, xp: 100, at: 1, done: 0 }]; const ordered = n(); S.inv = { flint_charm: 2 }; S.bank = { flint_charm: 2 }; const exact = n(); const byHand = DQ.sell('flint_charm', 1, 'pack', true) > 0 && DQ.have('flint_charm') === 3;
+      S.orders.slots = []; const free = n(); S.orders.slots = was; S.bank = {}; return { ordered, exact, byHand, free }; });
+    assert.deepEqual(o, { ordered: 2, exact: 0, byHand: true, free: 2 }, 'an order keeps its number and no more; selling by hand is still yours to do');
     /* nothing spare: the button is off */
     await p.evaluate(() => { DQ.closeModal(); DQ.S.inv = {}; DQ.ui.render(false); }); await p.waitForTimeout(200);
     assert.ok(await p.locator('#view [data-do="sellspare"]').first().isDisabled());

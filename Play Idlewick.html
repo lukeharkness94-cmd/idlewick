@@ -8837,6 +8837,7 @@ DQ.fx = () => DQ.fxBase();
 DQ.sfx = () => {};
 DQ.notify = () => {};
 DQ.checkRule = () => {};
+DQ.ruleMet = () => false; DQ.goesLeft = () => Infinity;
 DQ.itemBonusHtml = () => '';
 DQ.techDone = () => false;
 DQ.beastActive = () => null;
@@ -24054,7 +24055,7 @@ function gatherDone(kind, n) {
   }
 }
 function thieveDone(n) {
-  const need = DQ.heistNeed && DQ.heistNeed(n); if (need) { const more = DQ.supplyOut(DQ.act); if (more === 'away') return; if (!more) return DQ.stopAct(false, need); }
+  const need = DQ.heistNeed && DQ.heistNeed(n); if (need) { const more = DQ.supplyOut(DQ.act); if (more === 'away' || more === 'done') return; if (!more) return DQ.stopAct(false, need); }
   const st = (DQ.thiefStep && DQ.thiefStep(n)) || { xp: 1, coins: 1, loot: 1, pay: 0 };
   if (chance(DQ.riskFail(DQ.successChance('thieve', n)))) { if (DQ.act) DQ.act.count++;
     const c = st.coins ? Math.round(rnd(n.cmin, n.cmax) * st.coins * DQ.coinMult()) : 0; if (c) DQ.addCoins(c); DQ.petRoll('skill', 'thieving');
@@ -24075,8 +24076,10 @@ function thieveDone(n) {
   }
 }
 const missingRecipeInput = r => Object.entries(DQ.recipeIn(r)).find(([id, n]) => DQ.have(id) < n)?.[0];
+const batchSay = r => { const got = DQ.act.got || 0, burnt = DQ.act.burnt || 0;
+  return `${fmt(got)} ${r.name.toLowerCase()} made${burnt ? ` and ${fmt(burnt)} burnt` : ', as planned'}.${got ? ' Your pack is ready.' : ''}`; };
 function recipeDone(r) {
-  if (!DQ.canMake(r)) { const more = DQ.supplyOut(DQ.act); if (more === 'away') return; if (!more) {
+  if (!DQ.canMake(r)) { const more = DQ.supplyOut(DQ.act); if (more === 'away' || more === 'done') return; if (!more) {
     const missing = missingRecipeInput(r);
     return DQ.stopAct(false, missing ? `Out of ${itemName(missing).toLowerCase()}.` : 'Recipe requirements changed.');
   } }
@@ -24085,18 +24088,20 @@ function recipeDone(r) {
   const outId = Object.keys(r.out)[0];
   if (DQ.act) DQ.act.count++;
   const taster = DQ.trick && DQ.trick('taster'); if (taster && r.burn && DQ.act && DQ.act.count === 1) fxHit('taster');
-  if (r.burn && !(taster && DQ.act && DQ.act.count === 1) && chance(Math.min(.92, DQ.burnChance(r) * DQ.pace().risk * (taster ? .75 : 1)))) { DQ.grant('burnt'); S().stats.burn++; DQ.floatAt(document.querySelector('.card.active'), 'Burnt!', '#e2574c'); DQ.sfx('hurt'); }
+  if (r.burn && !(taster && DQ.act && DQ.act.count === 1) && chance(Math.min(.92, DQ.burnChance(r) * DQ.pace().risk * (taster ? .75 : 1)))) { DQ.grant('burnt'); S().stats.burn++; if (DQ.act) DQ.act.burnt = (DQ.act.burnt || 0) + 1; DQ.floatAt(document.querySelector('.card.active'), 'Burnt!', '#e2574c'); DQ.sfx('hurt'); }
   else {
     const dbl = !r.once && chance(DQ.dblChance(r.skill) + (DQ.mastExtra ? DQ.mastExtra('recipe', r.id) : 0) + DQ.recipeDbl(r)) ? 2 : 1;
     const out = DQ.recipeOut ? DQ.recipeOut(r) : r.out, outShown = Object.keys(out)[0];
+    const had = DQ.have(outShown);
     Object.entries(out).forEach(([k, n]) => DQ.grant(k, n * dbl)); if (carry) carry();
     if (DQ.trick && DQ.trick('bellows') && r.skill === 'smithing' && r.tab === 'Bars' && chance(.1)) { fxHit('bellows'); Object.entries(r.out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('an extra bar!'); }
     if (!r.once && DQ.trick && DQ.trick('echo') && chance(1 / 20)) { fxHit('echo'); Object.entries(out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('echo! a free one'); }
+    if (DQ.act) DQ.act.got = (DQ.act.got || 0) + Math.max(0, DQ.have(outShown) - had);
     const x = DQ.addXp(r.skill, r.xp); floatXp(r.skill, x); floatItem(outShown, out[outShown] * dbl);
     S().stats[r.ev] = (S().stats[r.ev]||0)+1; DQ.qev(r.ev, outId, 1); DQ.petRoll('skill', r.skill); DQ.sfx({ cooking: 'sizzle', smithing: 'anvil', crafting: 'stitch', herbalism:'sizzle', enchanting:'cast', exploration:'start', carpentry:'wood', farming:'grind' }[r.skill]);
   }
   const made = DQ.act ? DQ.act.count : 0;
-  if (DQ.act && DQ.act.limit && made >= DQ.act.limit) DQ.stopAct(false, r.walk || r.long ? `${made} ${made === 1 ? 'walk' : 'walks'} done, as planned.` : `${made} ${r.name.toLowerCase()} made, as planned. Your pack is ready.`, true);
+  if (DQ.act && DQ.act.limit && made >= DQ.act.limit) DQ.stopAct(false, r.walk || r.long ? `${made} ${made === 1 ? 'walk' : 'walks'} done, as planned.` : batchSay(r), true);
   else if (!DQ.canMake(r) && !DQ.supplyOut(DQ.act)) {
     const missing = missingRecipeInput(r);
     DQ.stopAct(false, missing ? `Out of ${itemName(missing).toLowerCase()}.` : 'Recipe requirements changed.');
@@ -24105,7 +24110,7 @@ function recipeDone(r) {
 DQ.alchSpell = () => [...D.ALCH].reverse().find(a => DQ.lvl('magic') >= a.lvl);
 function alchDone(id) {
   const a = DQ.alchSpell(), it = D.ITEMS[id], turn = DQ.alchTurn(id), need = DQ.alchNeed(id), short = () => (DQ.have(id) < 1 ? `no ${it.name.toLowerCase()} left` : `not enough ${it.name.toLowerCase()} left`);
-  if (a && DQ.have(id) >= need && DQ.have('rune') < a.runes && DQ.supplyOut(DQ.act) === 'away') return;
+  if (a && DQ.have(id) >= need && DQ.have('rune') < a.runes && ['away', 'done'].includes(DQ.supplyOut(DQ.act))) return;
   if (!a || DQ.have(id) < need || DQ.have('rune') < a.runes || DQ.isEquipped(id)) return DQ.stopAct(false, DQ.have(id) < need ? `${short()[0].toUpperCase()}${short().slice(1)} to transmute.` : 'Out of Arcane runes.');
   DQ.take(id, need); DQ.take('rune', a.runes);
   const x = DQ.addXp('magic', a.xp); floatXp('magic', x);
@@ -24151,7 +24156,8 @@ D.SPELL_CAST = 7200;
 D.SPELL_SHAPE = D.SPELL_SHAPE || {};
 DQ.spellOn = () => S().spellOn !== false;
 DQ.spellKnown = () => { const sp = D.SPELLS.find(s => s.id === S().spell); return sp && DQ.lvl('magic') >= sp.lvl ? sp : [...D.SPELLS].reverse().find(s => DQ.lvl('magic') >= s.lvl) || null; };
-DQ.castSpell = () => { if (!DQ.spellOn()) return null; const sp = DQ.spellKnown(); return sp && DQ.have('rune') >= DQ.spellCost(sp) ? sp : null; };
+DQ.castFree = n => { const sh = D.SPELL_SHAPE && D.SPELL_SHAPE[DQ.spellShape()]; return n % 3 === 0 && (S().abilities || []).includes('thrift') || !!(sh && sh.free && n % sh.free === 0); };
+DQ.castSpell = () => { if (!DQ.spellOn()) return null; const sp = DQ.spellKnown(); return sp && (DQ.have('rune') >= DQ.spellCost(sp) || DQ.fight && DQ.castFree((DQ.fight.casts || 0) + 1)) ? sp : null; };
 DQ.spellMax = sp => { if (!sp) return 0; const T = DQ.tech ? DQ.tech('magic') : { dmg: 0 }, f = DQ.fx(); return Math.max(1, Math.round((DQ.lvl('magic') * .6 + sp.max * .45 + DQ.bonus().mag / 12) * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'))); };
 DQ.spellEvery = sp => Math.round(((sp && sp.cast) || D.SPELL_CAST) * (DQ.ability && DQ.ability('attune') ? .75 : 1) * ((D.SPELL_SHAPE[DQ.spellShape()] || {}).slow || 1));
 const oldMax = Lv => { const P = along(LADDER.melee, Math.min(60, Lv), 1, 0), tierP = [...LADDER.melee].reverse().find(t => t[1] <= Lv) || LADDER.melee[0]; return Math.floor(2 + (Lv * 4 / 3 + 8) * (64 + Math.round(tierP[0] * .85)) / DMG_DIV); };
@@ -24318,7 +24324,7 @@ function combatRound() {
   if (f.hp > 0) { const sp = DQ.castSpell();
     if (!sp) { if (DQ.spellOn() && DQ.spellKnown() && !f.dry && S().seen.spellCast && !DQ.sim.on && !DQ.forecasting) { f.dry = 1; DQ.log('Out of Arcane runes: your spell rests until you have more.'); DQ.emit('spelldry', { name: DQ.spellKnown().name }); } f.st = Math.min(f.st, DQ.spellEvery(DQ.spellKnown())); }
     else if (f.st >= DQ.spellEvery(sp)) { f.st -= DQ.spellEvery(sp); f.casts = (f.casts || 0) + 1; const shape = DQ.spellShape(), sh = (shape && D.SPELL_SHAPE[shape]) || null;
-      if (!(A('thrift') && f.casts % 3 === 0) && !(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true)) && !(sh && sh.free && f.casts % sh.free === 0)) DQ.take('rune', DQ.spellCost(sp));
+      if (!DQ.castFree(f.casts) && !(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', DQ.spellCost(sp));
       const el0 = D.SPELL_EL[sp.id], bolts = sh && sh.twin ? [[el0, sh.k], [DQ.spellTwin(sp, m), sh.k]] : [[el0, sh ? sh.k : 1]];
       for (const [el, k] of bolts) { if (f.hp <= 0) break;
         const wr = DQ.weakOf(m, f), weak = wr.weak.includes(el), resist = wr.resist.includes(el);
@@ -24506,7 +24512,7 @@ function complete() {
   if (DQ.act === a) { a.elapsed += a.dur; a.restDebt = Math.max(0, (a.restDebt || 0) - (a.repay || 0)); a.rest = a.restNext || 0; a.restNext = 0; a.repay = 0;
     if (a.kind === 'fight') a.rest = Math.min(a.rest, Math.round(DQ.actDur(a) * .5));
     else if (a.rest || a.restDebt) { a.restDebt += a.rest; a.repay = Math.min(a.restDebt, Math.round((DQ.actDur(a) - a.rest) * .3)); }
-    S().act && Object.assign(S().act, { count: a.count, elapsed: a.elapsed }); a.dur = DQ.actDur(a); if (a.fetch) DQ.fetchTick(a); else DQ.checkRule();
+    S().act && Object.assign(S().act, { count: a.count, elapsed: a.elapsed, got: a.got || 0, burnt: a.burnt || 0 }); a.dur = DQ.actDur(a); if (a.fetch) DQ.fetchTick(a); else DQ.checkRule();
     if (a.moved) { delete a.moved; if (!DQ.sim.on && !DQ.forecasting) DQ.emit('act'); } }
 }
 
@@ -24740,7 +24746,7 @@ DQ.resumeAct = s => {
     try {
       let ok = false; const k = s.kind;
       if (k === 'recipe') ok = !!D.RECIPES[s.id]; else if (k === 'alch') ok = !!D.ITEMS[s.id]; else if (k === 'fight') ok = !!D.MON[s.id] && (D.MON[s.id].raid || D.MON[s.id].town === S().town) && (!DQ.isAnimal?.(s.id) || DQ.questWantsAnimal(s.id)); else if (EXT[k]) ok = !EXT[k].check(s.id); else ok = !!D.NODE[k + ':' + s.id] && DQ.nodeHere(D.NODE[k + ':' + s.id]);
-      if (ok) { DQ.act = { kind: k, id: s.id, area: s.area || null, target: s.target || null, questTarget: !!s.questTarget, track: !!s.track, t0: Date.now(), pace: s.pace || 'steady', rule: s.rule || 'none', count: s.count || 0, limit: s.limit || 0, elapsed: s.elapsed || 0, lvlTarget: s.lvlTarget || 0, progress: s.progress || 0, fetch: s.fetch || null, fetchedAt: Number.isFinite(s.fetchedAt) ? s.fetchedAt : -1, preferredAmmo: s.preferredAmmo || S().ammo.id }; DQ.act.dur = DQ.actDur(DQ.act); DQ.act.t0 -= DQ.act.progress; if (k === 'fight') DQ.fight = { id: s.id, hp: D.MON[s.id].hp, round: 0, mt: 0, ma: 0, pa: 0, phase: 0, tracking: s.track ? DQ.trackRounds() : 0 }; }
+      if (ok) { DQ.act = { kind: k, id: s.id, area: s.area || null, target: s.target || null, questTarget: !!s.questTarget, track: !!s.track, t0: Date.now(), pace: s.pace || 'steady', rule: s.rule || 'none', count: s.count || 0, got: s.got || 0, burnt: s.burnt || 0, limit: s.limit || 0, elapsed: s.elapsed || 0, lvlTarget: s.lvlTarget || (s.rule === 'level' && DQ.actSkill(s) ? Math.min(99, DQ.lvl(DQ.actSkill(s)) + 1) : 0), progress: s.progress || 0, fetch: s.fetch || null, fetchedAt: Number.isFinite(s.fetchedAt) ? s.fetchedAt : -1, preferredAmmo: s.preferredAmmo || S().ammo.id }; DQ.act.dur = DQ.actDur(DQ.act); DQ.act.t0 -= DQ.act.progress; if (k === 'fight') DQ.fight = { id: s.id, hp: D.MON[s.id].hp, round: 0, mt: 0, ma: 0, pa: 0, phase: 0, tracking: s.track ? DQ.trackRounds() : 0 }; }
     } catch (e) {}
     if (!DQ.act) S().act = null;
   }
@@ -25106,13 +25112,17 @@ DQ.ruleProgress = a => {
   if (R.type === 'count') return [Math.min(a.count, R.n), R.n, ''];
   const sk = DQ.actSkill(a); return sk ? [DQ.lvl(sk), a.lvlTarget, 'lvl'] : null;
 };
+DQ.ruleMet = (a, extra = 0) => {
+  const R = DQ.parseRule(a.rule);
+  if (R.type === 'time') return a.elapsed + extra >= R.n * 60000;
+  if (R.type === 'count') return a.count >= R.n;
+  if (R.type === 'level') { const sk = DQ.actSkill(a); return !!sk && a.lvlTarget > 0 && DQ.lvl(sk) >= a.lvlTarget; }
+  return false;
+};
+DQ.goesLeft = a => { const R = DQ.parseRule(a.rule), done = a.count || 0; return Math.max(0, Math.min(R.type === 'count' ? R.n - done : Infinity, a.limit ? a.limit - done : Infinity)); };
 DQ.checkRule = () => {
   const a = DQ.act; if (!a) return;
-  const R = DQ.parseRule(a.rule); let done = false;
-  if (R.type === 'time') done = a.elapsed >= R.n * 60000;
-  else if (R.type === 'count') done = a.count >= R.n;
-  else if (R.type === 'level') { const sk = DQ.actSkill(a); done = sk && DQ.lvl(sk) >= a.lvlTarget; }
-  if (done) {
+  if (DQ.ruleMet(a)) { const R = DQ.parseRule(a.rule);
     const label = DQ.actLabel();
     const reason = R.type === 'level' ? `${label} stopped at level ${a.lvlTarget}.` : `Finished ${label.toLowerCase()}.`;
     DQ.stopAct(true, reason, true);
@@ -32527,6 +32537,7 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
   const foodPill = (heal, tight) => { if (isFinite(DQ.mealsLeft())) return '';  let e = null; try { e = DQ.expedition && DQ.expedition(); } catch (x) { e = null; }
     if (!heal) return `<button class="rl-i warn" data-do="planfood" data-a="60" data-tip="text:No food packed. Plan some for a longer trip">! ${ico('food')} None</button>`;
     if (!e || e.unknown) return `<button class="rl-i ok" data-do="planfood" data-a="60" data-tip="text:Food heals ${heal} health in all">✓ ${ico('food')} ${heal} hp</button>`;
+    if (e.died) return `<button class="rl-i warn" data-do="planfood" data-a="60" data-tip="text:${esc(DQ.monName(e.m))} beats you however much you eat. Wear better armour or pick a weaker creature">! ${ico('food')} Too strong</button>`;
     const low = e.minutes < 30, long = DQ.expeditionSpan(e.minutes), said = (/^\d/.test(long) ? 'about ' : '') + long; return `<button class="rl-i ${low ? 'warn' : 'ok'}" data-do="planfood" data-a="60" data-tip="text:Food lasts ${esc(said)} vs ${esc(DQ.monName(e.m))}. Click to plan">${low ? '!' : '✓'} ${ico('food')} ${esc(said.replace(/^./, c => c.toUpperCase()))}</button>`; };
   const areaKey = () => { const a = DQ.act && DQ.act.kind === 'fight' && DQ.act.area, R = DQ.backdropKeys ? DQ.backdropKeys() : [];
     if (a && R.includes(a)) return a; const m = focus(), ar = m && DQ.areaForMonster && DQ.areaForMonster(m.id); if (ar && R.includes(ar.id)) return ar.id;
@@ -60143,7 +60154,7 @@ const meals = () => (Q.foods ? Q.foods() : []).reduce((n, f) => n + Q.have(f), 0
 const LENGTHS = [[30, '30 minutes'], [60, '1 hour'], [120, '2 hours'], [240, 'Overnight (4 hours)']];
 const span = min => !isFinite(min) ? 'all day' : min < 1 ? 'under a minute' : min < 90 ? `${Math.round(min)} min` : `${(min / 60).toFixed(min < 600 ? 1 : 0).replace(/\.0$/, '')} h`;
 Q.expeditionSpan = span;
-const rateCache = { key: '', at: 0, res: null };
+const rateCache = { key: '', who: '', at: 0, res: null }, special = m => !!(m.boss || m.mini || m.champ || m.tower);
 const dryRun = monId => {
   const snap = JSON.stringify(S()), act = Q.act, fight = Q.fight, hist = JSON.stringify(Q.hist), awayDone = Q.awayDone, res = { eaten: 0, ms: 0, died: false };
   Q.forecasting = true; const orig = Q.S;
@@ -60152,15 +60163,15 @@ const dryRun = monId => {
     const carried = (Q.foods ? Q.foods() : []); for (const f of (carried.length ? carried : ['shrimp'])) if (D.ITEMS[f]) Q.S.inv[f] = (Q.S.inv[f] || 0) + 999;
     Q.S.hp = Q.maxHp(); Q.fxDirty(); Q.act = null; Q.fight = null;
     if (!Q.startAct('fight', monId, { quiet: true })) { res.blocked = true; } else {
-      while (res.ms < 10 * 60000) { const sum = Q.simulate(5000); res.ms += 5000; res.eaten += sum.eaten || 0; if (sum.died) { res.died = true; break; } if (!Q.act) break; } }
+      while (res.ms < 10 * 60000) { const sum = Q.simulate(5000); res.ms += 5000; res.eaten += sum.eaten || 0; if (sum.died) { res.died = true; break; } if (!Q.act) { res.died = !special(D.MON[monId]); break; } } }
   }); } finally { Q.S = orig; Q.act = act; Q.fight = fight; Q.hist = JSON.parse(hist); Q.forecasting = false; Q.awayDone = awayDone; Q.fxDirty(); }
   return res;
 };
 Q.expedition = () => {
   const m = Q.combatFocus && Q.combatFocus(); if (!m || m.town !== S().town || Q.forecasting) return null;
-  const have = meals(), key = JSON.stringify([m.id, Q.combatLvl(), S().equip, Q.maxHp(), S().abilities, S().style, S().town]);
+  const s = S(), have = meals(), who = JSON.stringify([m.id, s.equip, s.ammo && s.ammo.id, Q.foods ? Q.foods() : [], s.abilities, s.style, s.spell, s.defPace, s.settings, s.town]), key = who + JSON.stringify([Q.combatLvl(), Q.maxHp()]);
   let r = rateCache.res;
-  if (rateCache.key !== key && (Date.now() - rateCache.at > 2500 || !r)) { rateCache.key = key; rateCache.at = Date.now(); try { r = rateCache.res = dryRun(m.id); } catch (e) { r = rateCache.res = null; } }
+  if (rateCache.key !== key && (rateCache.who !== who || Date.now() - rateCache.at > 2500 || !r)) { rateCache.key = key; rateCache.who = who; rateCache.at = Date.now(); try { r = rateCache.res = dryRun(m.id); } catch (e) { r = rateCache.res = null; } }
   if (!r || r.blocked || !r.ms) return { m, have, unknown: true };
   const perMin = r.eaten / (r.ms / 60000);
   return { m, have, perMin, minutes: perMin > .01 ? have / perMin : Infinity, died: r.died };
@@ -60175,14 +60186,16 @@ UI.DO.planfood = len => {
   const e = Q.expedition(); if (!e) return; const min = +len || 60;
   const need = e.unknown ? null : Math.ceil(e.perMin * min), short = need == null ? 0 : Math.max(0, need - e.have), src = source();
   const chips = LENGTHS.map(([m, l]) => `<button class="chip ${m === min ? 'on' : ''}" data-do="planfood" data-a="${m}" aria-pressed="${m === min}">${esc(l)}</button>`).join('');
-  const verdict = e.unknown ? `<p>No estimate yet: pick a creature in this area and the plan will use your real gear.</p>`
+  const verdict = e.died ? `<p>${esc(DQ.monName(e.m))} beats you however much you eat. Wear better armour or pick a weaker creature first.</p>`
+    : e.unknown ? `<p>No estimate yet: pick a creature in this area and the plan will use your real gear.</p>`
     : need === 0 ? `<p class="ok">${esc(DQ.monName(e.m))} barely scratches you. No food needed for ${esc(span(min))}.</p>`
     : short === 0 ? `<p class="ok">You carry <b>${fmt(e.have)}</b> meals; ${esc(span(min))} of ${esc(DQ.monName(e.m))} needs about <b>${fmt(need)}</b>. You are ready.</p>`
     : `<p>${esc(span(min))} of ${esc(DQ.monName(e.m))} needs about <b>${fmt(need)}</b> meals. You carry <b>${fmt(e.have)}</b>: <b>${fmt(short)} more</b> to be safe.</p>`;
   let act = '';
-  if (short > 0 && src) {
-    const can = Math.floor(src.held / src.per), n = Math.min(short, can), name = D.ITEMS[src.out].name.toLowerCase();
-    act = n > 0 ? `<div class="btnrow"><button class="btn primary" data-do="planfoodgo" data-a="${src.r.id}|${n}">Cook ${fmt(n)} ${esc(name)}${n < short ? ` (you hold fish for ${fmt(can)})` : ''}</button></div>`
+  if (e.died) act = '';
+  else if (short > 0 && src) {
+    const can = Math.floor(src.held / src.per), burn = src.r.burn ? Math.min(.92, Q.burnChance(src.r) * (D.PACE[S().defPace] || D.PACE.steady).risk) : 0, n = Math.min(Math.ceil(short / (1 - burn)), can), lost = Math.round(n * burn), name = D.ITEMS[src.out].name.toLowerCase();
+    act = n > 0 ? `<div class="btnrow"><button class="btn primary" data-do="planfoodgo" data-a="${src.r.id}|${n}">Cook ${fmt(n)} ${esc(name)}${n === can && n * (1 - burn) < short ? ` (all the fish you hold)` : ''}</button></div>${lost ? `<p class="sm dim">About ${fmt(lost)} will burn.</p>` : ''}`
       : src.node ? `<div class="btnrow"><button class="btn primary" data-do="planfoodfish" data-a="${src.node.id}">Catch ${esc(D.ITEMS[src.raw].name.toLowerCase())}</button></div><p class="sm dim">Catch about ${fmt(short * src.per)}, then plan again to cook them as one batch.</p>` : '';
   } else if (short > 0) act = `<p class="sm dim">Nothing you can cook here yet. The shop sells bread.</p>`;
   Q.closeModal && Q.closeModal();
@@ -68311,7 +68324,7 @@ Q.bossAbility = () => {
 };
 Q.bossFood = () => {
   const have = (Q.foods ? Q.foods() : []).reduce((n, f) => n + Q.have(f), 0), auto = S().settings.autoEat !== false;
-  let lasts = ''; try { const e = Q.expedition && Q.expedition(); if (e && !e.unknown) lasts = `Food lasts about ${Q.expeditionSpan(e.minutes)}`; } catch (e) {}
+  let lasts = ''; try { const e = Q.expedition && Q.expedition(); if (e && !e.unknown && !e.died) lasts = `Food lasts about ${Q.expeditionSpan(e.minutes)}`; } catch (e) {}
   const plan = Q.mealPlan && boss() ? Q.mealPlan(boss()) : null;
   return { done: (plan ? plan.n >= plan.cap : have > 0) && auto, have, auto, lasts, plan };
 };
@@ -70291,7 +70304,7 @@ const lucky = (sk, key, kind, y, r) => {
   const main = (y.items || []).map(([id]) => id).find(more) || null, N = D.DEPTH_PRIZE_N, hit = (main || y.coins) && chance(DQ.luckChance(sk));
   if (hit) {
     const n = main ? N * (bench ? rc.out[main] || 1 : 1) : 0;
-    if (main) { give(main, n); y.extra = [[main, n]]; } else { coins(y.coins * N); y.coins *= 1 + N; }
+    if (main) { give(main, n); y.extra = [[main, n]]; if (bench && DQ.act) DQ.act.got = (DQ.act.got || 0) + n; } else { coins(y.coins * N); y.coins *= 1 + N; }
     const x = xp(sk, (r ? r.xp : 0) * (bench ? 1 : .5));
     if (bench) { DQ.qev('masterwork', key.slice(7)); DQ.qev('masterworkskill', sk); } else { DQ.qev('prize', key); DQ.qev('prizeskill', sk); }
     const thing = main ? nm(main).toLowerCase() : '', what = luckyWhat(sk, key, kind, thing);
@@ -72750,12 +72763,13 @@ const planAll = (needs, left, depth) => { const ctx = { left, ms: 0, used: {} },
   return { steps, ms: ctx.ms }; };
 
 const batch = (kind, id) => Math.max(R.least, Math.min(R.most, Math.round(R.minutes * 60000 / Math.max(300, Q.durFor(kind, id)))));
+const goes = t => Math.max(1, Math.min(Q.goesLeft(t), batch(t.kind, t.id)));
 const each = (per, most) => ({ most, of: k => Object.fromEntries(Object.entries(per).map(([id, n]) => [id, n * k])) });
 const lures = id => { const sel = (S().hunt?.lureSel || {})[id]; if (sel && D.ITEMS[sel]) return [sel];
   const fav = Q.huntFavourite?.(id), all = Object.keys(D.HUNT_LURE || {}); return fav ? [fav, ...all.filter(l => l !== fav)] : all; };
 const NEEDS = {
-  recipe: t => { const r = D.RECIPES[t.id], left = t.limit ? t.limit - (t.count || 0) : Infinity; return r && !r.once && canWork(r) ? [each(Q.recipeIn(r), Math.max(1, Math.min(left, batch('recipe', r.id))))] : null; },
-  alch: t => { const a = Q.alchSpell?.(), n = Math.floor(Q.have(t.id) / Q.alchNeed(t.id)); return a && n > 0 ? [each({ rune: a.runes }, Math.min(n, batch('alch', t.id)))] : null; },
+  recipe: t => { const r = D.RECIPES[t.id]; return r && !r.once && canWork(r) ? [each(Q.recipeIn(r), goes(t))] : null; },
+  alch: t => { const a = Q.alchSpell?.(), n = Math.floor(Q.have(t.id) / Q.alchNeed(t.id)); return a && n > 0 ? [each({ rune: a.runes }, Math.min(n, goes(t)))] : null; },
   hunt: t => lures(t.id).map(l => each({ [l]: 1 }, batch('hunt', t.id))),
   capture: t => { const K = Q.captureKit?.(t.id), n = K && batch('capture', t.id); return K ? [{ most: n, of: k => ({ [K.tool]: 1, [K.bait]: k }) }] : null; },
   thieve: t => { const n = D.NODE['thieve:' + t.id]; return n && n.kit && !Q.thiefWay?.('heist')?.crew ? [each(n.kit, 6)] : null; }
@@ -72776,7 +72790,7 @@ const tripFor = alts => { const left = Math.min(purse().left, S().coins);
     return p.steps; }
   return null; };
 const snap = a => ({ kind: a.kind, id: a.id, area: a.area || null, target: a.target || null, questTarget: !!a.questTarget, track: !!a.track, pace: a.pace || 'steady', rule: a.rule || 'none',
-  count: a.count || 0, limit: a.limit || 0, elapsed: a.elapsed || 0, lvlTarget: a.lvlTarget || 0, preferredAmmo: a.preferredAmmo || null, fetchedAt: a.count || 0 });
+  count: a.count || 0, got: a.got || 0, burnt: a.burnt || 0, limit: a.limit || 0, elapsed: a.elapsed || 0, lvlTarget: a.lvlTarget || 0, preferredAmmo: a.preferredAmmo || null, fetchedAt: a.count || 0 });
 
 const back = f => { Q.act = null; Q.fight = null;
   if (!Q.resumeAct(f.back)) { const why = 'Ran short, and couldn’t get enough to carry on.'; S().lastPlannedStop = why; Q.recordTaskStop(f.back, why); Q.advanceQueue?.(); Q.emit('act'); return; }
@@ -72794,7 +72808,9 @@ const setOut = (task, steps) => { const buys = steps.filter(s => s.buy), work = 
 Q.fetchTick = a => { const f = a.fetch; if (!f || !f.now || Q.act !== a) return; if (Q.have(f.now.item) >= f.now.goal) { settle(f); next(f); } };
 
 const wantsMore = a => !((S().queue || []).length && (a.rule || 'none') === 'none' && !a.limit) && !(a.fetchedAt >= 0 && a.fetchedAt === a.count);
-Q.supplyOut = (a, alts) => { if (!a || a !== Q.act || Q.forecasting) return '';
+Q.supplyOut = (a, alts) => { if (!a || a !== Q.act) return '';
+  if (!a.fetch && Q.ruleMet(a, a.dur)) return 'done';
+  if (Q.forecasting) return '';
   if (a.fetch) { settle(a.fetch); next(a.fetch); return 'away'; }
   if (!away() || !wantsMore(a)) return '';
   alts = alts || NEEDS[a.kind]?.(a); if (!alts || !alts.length) return '';
@@ -72805,9 +72821,10 @@ const onlyShort = t => { if (t.kind === 'recipe') { const r = D.RECIPES[t.id]; r
   if (t.kind === 'alch') { const a = Q.alchSpell?.(); return !!a && Q.have(t.id) >= Q.alchNeed(t.id) && Q.have('rune') < a.runes; }
   const why = Q.KIND_EXT[t.kind]?.check?.(t.id); if (!why) return false;
   return t.kind === 'hunt' ? why === Q.huntKitNeed(t.id) : t.kind === 'capture' ? why === Q.captureNeed(t.id) && !/Beastmastery/.test(why) : false; };
+const nextLevel = t => { const sk = Q.actSkill(t); return sk ? Math.min(99, Q.lvl(sk) + 1) : 0; };
 Q.supplyStart = t => { if (!allowed() || !NEEDS[t.kind] || !onlyShort(t)) return false; const alts = NEEDS[t.kind](t); if (!alts || !alts.length || buyFor(alts) || !away()) return false;
-  const steps = tripFor(alts); return !!steps && steps.length > 0 && setOut(Object.assign(snap(t), { fetchedAt: -1 }), steps); };
-Q.supplyBait = id => { const a = Q.act; return !!a && a.kind === 'fish' && !a.fetch && !!Q.supplyOut(a, [each({ [id]: 1 }, batch('fish', a.id))]); };
+  const steps = tripFor(alts); return !!steps && steps.length > 0 && setOut(Object.assign(snap(t), { fetchedAt: -1, lvlTarget: nextLevel(t) }), steps); };
+Q.supplyBait = id => { const a = Q.act; return !!a && a.kind === 'fish' && !a.fetch && !!Q.supplyOut(a, [each({ [id]: 1 }, goes(a))]); };
 
 const special = m => !!(m.boss || m.mini || m.tower || m.champ);
 const foe = () => { const a = Q.act; return a && a.kind === 'fight' && !a.fetch ? D.MON[a.id] : null; };
@@ -79820,10 +79837,11 @@ const needed = () => {
 };
 const blocked = (id, need) => need.has(id) || (Q.bundleNeeds?.(id) || []).length > 0 ||
   Object.keys(D.PROJECTS || {}).some(p => (Q.projectNeed(p) || {})[id] > 0);
+const ordered = () => { const want = {}; for (const o of (S().orders || {}).slots || []) if (o && o.key) want[o.key] = (want[o.key] || 0) + o.n; return want; };
 const inscribed = (id, place) => (S().gearInscriptions || []).filter(p => p.item === id && p.place === place).length;
 const gearKind = it => !!it && !!it.slot && it.slot !== 'ammo' && it.type !== 'tool' && it.type !== 'ammo' && it.type !== 'relic';
 Q.spareSale = () => {
-  const s = S(), need = needed(), worn = new Set(Object.values(s.equip || {}).filter(Boolean)), rows = [];
+  const s = S(), need = needed(), want = ordered(), worn = new Set(Object.values(s.equip || {}).filter(Boolean)), rows = [];
   for (const id of Object.keys({ ...s.inv, ...s.bank })) {
     const it = D.ITEMS[id]; if (!it || !Q.sellable(id)) continue;
     if (it.type === 'junk') continue;
@@ -79832,7 +79850,7 @@ Q.spareSale = () => {
     const total = ordinary.pack + ordinary.bank; if (!total) continue;
     const otherStyle = it.slot === 'weapon' && s.equip.weapon && (it.style || 'melee') !== Q.weaponStyle();
     const worse = !worn.has(id) && !otherStyle && Q.gearVerdict(id) === 'down';
-    const keep = worn.has(id) || worse ? 0 : 1, n = total - keep;
+    const keep = Math.max(worn.has(id) || worse ? 0 : 1, want[id] || 0), n = total - keep;
     if (n > 0) rows.push({ id, n, why: worse ? 'worse' : worn.has(id) ? 'worn' : 'extra', pack: Math.min(n, ordinary.pack), bank: Math.max(0, n - ordinary.pack) });
   }
   for (const [id, n] of Q.junkSale().entries) rows.push({ id, n, why: 'junk' });

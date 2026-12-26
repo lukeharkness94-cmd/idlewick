@@ -1260,7 +1260,7 @@ dated line to the history file.
   `tests/sell-spare.cjs`) in the backpack's header sells junk (Sell junk's rules), gear worse than what is worn and extra
   copies beyond one (a worn piece is its one), after a sheet listing each thing, why and the total; never worn gear,
   ammo, tools, food, potions, materials, rare-or-better or named gear, inscribed copies, a weapon of another style,
-  or anything a quest, recipe, bundle or restoration needs; big sales hold to confirm; a changed list is shown again. Gear arrows (`DQ.gearVerdict`/`gearMark`) sum stat changes against what is
+  or anything a quest, recipe, bundle or restoration needs, and keeps as many as an order on the Notice board asks for (26 Dec 2026); big sales hold to confirm; a changed list is shown again. Gear arrows (`DQ.gearVerdict`/`gearMark`) sum stat changes against what is
   worn, in the backpack, bank, shop, recipe cards and tooltips; the shop and the item's own panel give the full
   comparison, while a skill page's selected recipe shows only what it changes as chips ("+1 Accuracy", "−1 Attack",
   `UI.gearChange`; owner, 12 Dec 2026: "far too much information on the skills screens").
@@ -1324,7 +1324,7 @@ dated line to the history file.
   restoration, quest, lure, capture tool or bait, boat or trap. New depth (rare finds, new materials) must feed something
   elsewhere; an item nothing gives any more is removed, with its recipes and art. `tests/item-uses.cjs` lists the tables that count.
 - **Offline** (December review): first 2 hours at full speed (up to 3 with Athleticism's stamina and 4 with Recovery's, above), next 6 at half speed, next 16 at quarter speed (9 hours
-  credited at most in one absence, 11 with all of Athleticism's stamina). Prepared activities continue while their normal
+  credited at most in one absence, 9¾ with Athleticism at 99, 10½ with its Recovery at 99 too). Prepared activities continue while their normal
   requirements and supplies allow. Regional level ceilings no longer stop legal activities. Queue stop rules and
   combat retreats still apply. **Restocking** (owner, 22 Dec 2026: "A tenth of your coins", "Fetch more, then go back";
   `js/restock.js`, `tests/restock.cjs`): with nobody at the screen, work that runs out of what it uses (ingredients, runes for
@@ -1334,7 +1334,8 @@ dated line to the history file.
   open-ended task with something queued behind it moves on instead. Food is never bought in the middle of a boss,
   mini-boss, tower or champion fight, nor at all in the Bell Raids. The Now card says what the hero goes back to, Welcome Back and
   the bell list what was bought and fetched, Settings → Gameplay turns it off, and a forecast never does any of it. A new
-  kind of work that uses things up gets a row in `NEEDS` there. Only a closed game opens Welcome Back (owner, 7 Dec 2026): time the game spent open but
+  kind of work that uses things up gets a row in `NEEDS` there. Work that has just reached the end it was set (a count, a time, a level or
+  a batch) needs nothing more and buys nothing, and a count fetches only what it has left to do (26 Dec 2026; `DQ.ruleMet`, `DQ.goesLeft`). Only a closed game opens Welcome Back (owner, 7 Dec 2026): time the game spent open but
   hidden (another Space, minimised, a sleeping laptop) is caught up by the same rules, quietly (`tests/hidden-not-away.cjs`). Keep return summaries explicit about supplies or rules that stop a task.
 
 ### Hunting and Beastmastery (owner, 26 and 28 Nov: two separate things, no animal in both)

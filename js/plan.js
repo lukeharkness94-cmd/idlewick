@@ -86,13 +86,20 @@ DQ.ruleProgress = a => {
   if (R.type === 'count') return [Math.min(a.count, R.n), R.n, ''];
   const sk = DQ.actSkill(a); return sk ? [DQ.lvl(sk), a.lvlTarget, 'lvl'] : null;
 };
+/* has the task reached the end it was set? `extra` is the action just finishing, whose time isn't counted yet: asked
+   before anything more is bought or fetched for it (js/restock.js) */
+DQ.ruleMet = (a, extra = 0) => {
+  const R = DQ.parseRule(a.rule);
+  if (R.type === 'time') return a.elapsed + extra >= R.n * 60000;
+  if (R.type === 'count') return a.count >= R.n;
+  if (R.type === 'level') { const sk = DQ.actSkill(a); return !!sk && a.lvlTarget > 0 && DQ.lvl(sk) >= a.lvlTarget; }
+  return false;
+};
+/* the goes a task has left before its count or its batch is done, so no more is fetched than it will use */
+DQ.goesLeft = a => { const R = DQ.parseRule(a.rule), done = a.count || 0; return Math.max(0, Math.min(R.type === 'count' ? R.n - done : Infinity, a.limit ? a.limit - done : Infinity)); };
 DQ.checkRule = () => {
   const a = DQ.act; if (!a) return;
-  const R = DQ.parseRule(a.rule); let done = false;
-  if (R.type === 'time') done = a.elapsed >= R.n * 60000;
-  else if (R.type === 'count') done = a.count >= R.n;
-  else if (R.type === 'level') { const sk = DQ.actSkill(a); done = sk && DQ.lvl(sk) >= a.lvlTarget; }
-  if (done) {
+  if (DQ.ruleMet(a)) { const R = DQ.parseRule(a.rule);
     const label = DQ.actLabel();
     const reason = R.type === 'level' ? `${label} stopped at level ${a.lvlTarget}.` : `Finished ${label.toLowerCase()}.`;
     DQ.stopAct(true, reason, true);

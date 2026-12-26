@@ -50,7 +50,7 @@ Q.bossAbility = () => {
 /* (c) food */
 Q.bossFood = () => {
   const have = (Q.foods ? Q.foods() : []).reduce((n, f) => n + Q.have(f), 0), auto = S().settings.autoEat !== false;
-  let lasts = ''; try { const e = Q.expedition && Q.expedition(); if (e && !e.unknown) lasts = `Food lasts about ${Q.expeditionSpan(e.minutes)}`; } catch (e) {}
+  let lasts = ''; try { const e = Q.expedition && Q.expedition(); if (e && !e.unknown && !e.died) lasts = `Food lasts about ${Q.expeditionSpan(e.minutes)}`; } catch (e) {}
   const plan = Q.mealPlan && boss() ? Q.mealPlan(boss()) : null; /* a first fight counts meals (owner, 25 Dec 2026) */
   return { done: (plan ? plan.n >= plan.cap : have > 0) && auto, have, auto, lasts, plan };
 };

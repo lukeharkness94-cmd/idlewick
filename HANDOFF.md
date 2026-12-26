@@ -31,7 +31,20 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Open work
 
-Nothing is agreed and unbuilt. Waiting on the owner's view once they've played it, none of it blocking:
+**The five-stage plan from the 26 Dec review** (approved 26 Dec; nothing is pushed without the owner's word). Stage 1, walk-away play and
+honest numbers, is built. Still to come:
+
+- **2 Everyday screens**: gathering pages at 2560 × 1440 (`density-roomy` squeezes the panel to 449 px), the quest row's ready button becomes a
+  pale **View reward** that opens the quest (gold Claim reward stays there; replaces the 16 Dec rule), Tab behind the opening story, the
+  weapon note's contrast, the way back to the Notice board, XP rising from another skill's picture.
+- **3 Fish and motion**: every fish is drawn about 64 px long; show three at true size first. Trace slow frames and page redraws.
+- **4 Herbalism supply**: with nobody at the screen, buy crops already grown at a mark-up ("Buy while away"). Show the simulated price and
+  spending limit before building it. The recorded 93 hours to 99 left out growing the crops.
+- **5 Opening**: "New item discovered" and Field guide entries go to the bell only, always; the bell must make it much more obvious that
+  something landed (owner: "I don't want a load of stuff to be missed"), so show mock-ups first. Then short first goes at Smithing,
+  Crafting, Thieving and Magic.
+
+Waiting on the owner's view once they've played it, none of it blocking:
 
 - Is choosing which beasts go out fun or a chore, and are fleet trips the right length (fifteen times the hero's own)?
 - Craft towns together pay up to 80% more on orders (eight at 10%); no simulation has played a hero with all eight.
@@ -105,6 +118,9 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same date.
 
+- 26 Dec (review stage 1: walk-away play and honest numbers). Restocking stops at the end a task was set (`DQ.ruleMet`, `DQ.goesLeft`),
+  levels survive a fetch, the food plan says when food won't be enough, batches say what was made and burnt, Thrifty's last free cast
+  goes, Sell spare keeps what an order asks for. Tests: restock, sell-spare, making-skills.
 - 26 Dec (programme step 13: housekeeping). Code left behind by replaced pages is out, with tests/dead-ends.cjs to keep it
   out; gear made from other gear is never shown as less rare than it (js/item_rarity.js); cameos named for their owner; small faults at
   1216 × 740 and 1280 × 800 fixed (end of css/control_language.css, tests/small-windows.cjs); AGENTS.md, this file and the time-away

@@ -465,7 +465,7 @@ function gatherDone(kind, n) {
   }
 }
 function thieveDone(n) {
-  const need = DQ.heistNeed && DQ.heistNeed(n); if (need) { const more = DQ.supplyOut(DQ.act); if (more === 'away') return; if (!more) return DQ.stopAct(false, need); }
+  const need = DQ.heistNeed && DQ.heistNeed(n); if (need) { const more = DQ.supplyOut(DQ.act); if (more === 'away' || more === 'done') return; if (!more) return DQ.stopAct(false, need); }
   /* a burglary's room or a heist's tumbler is a share of the target's own figures (js/thieving_jobs.js), worked out
      before the roll; a pickpocket is the whole of them */
   const st = (DQ.thiefStep && DQ.thiefStep(n)) || { xp: 1, coins: 1, loot: 1, pay: 0 };
@@ -489,8 +489,11 @@ function thieveDone(n) {
   }
 }
 const missingRecipeInput = r => Object.entries(DQ.recipeIn(r)).find(([id, n]) => DQ.have(id) < n)?.[0];
+/* a finished batch says what came out of it, not how many goes it took: doubles count, burnt ones are said apart */
+const batchSay = r => { const got = DQ.act.got || 0, burnt = DQ.act.burnt || 0;
+  return `${fmt(got)} ${r.name.toLowerCase()} made${burnt ? ` and ${fmt(burnt)} burnt` : ', as planned'}.${got ? ' Your pack is ready.' : ''}`; };
 function recipeDone(r) {
-  if (!DQ.canMake(r)) { const more = DQ.supplyOut(DQ.act); if (more === 'away') return; if (!more) {
+  if (!DQ.canMake(r)) { const more = DQ.supplyOut(DQ.act); if (more === 'away' || more === 'done') return; if (!more) {
     const missing = missingRecipeInput(r);
     return DQ.stopAct(false, missing ? `Out of ${itemName(missing).toLowerCase()}.` : 'Recipe requirements changed.');
   } }
@@ -499,20 +502,22 @@ function recipeDone(r) {
   const outId = Object.keys(r.out)[0];
   if (DQ.act) DQ.act.count++;
   const taster = DQ.trick && DQ.trick('taster'); if (taster && r.burn && DQ.act && DQ.act.count === 1) fxHit('taster');
-  if (r.burn && !(taster && DQ.act && DQ.act.count === 1) && chance(Math.min(.92, DQ.burnChance(r) * DQ.pace().risk * (taster ? .75 : 1)))) { DQ.grant('burnt'); S().stats.burn++; DQ.floatAt(document.querySelector('.card.active'), 'Burnt!', '#e2574c'); DQ.sfx('hurt'); }
+  if (r.burn && !(taster && DQ.act && DQ.act.count === 1) && chance(Math.min(.92, DQ.burnChance(r) * DQ.pace().risk * (taster ? .75 : 1)))) { DQ.grant('burnt'); S().stats.burn++; if (DQ.act) DQ.act.burnt = (DQ.act.burnt || 0) + 1; DQ.floatAt(document.querySelector('.card.active'), 'Burnt!', '#e2574c'); DQ.sfx('hurt'); }
   else {
     const dbl = !r.once && chance(DQ.dblChance(r.skill) + (DQ.mastExtra ? DQ.mastExtra('recipe', r.id) : 0) + DQ.recipeDbl(r)) ? 2 : 1;
     /* what the recipe makes this time (js/custom_weapons.js: a weapon forged with a fitted handle); the quest event below
        still names the recipe's own output */
     const out = DQ.recipeOut ? DQ.recipeOut(r) : r.out, outShown = Object.keys(out)[0];
+    const had = DQ.have(outShown);
     Object.entries(out).forEach(([k, n]) => DQ.grant(k, n * dbl)); if (carry) carry();
     if (DQ.trick && DQ.trick('bellows') && r.skill === 'smithing' && r.tab === 'Bars' && chance(.1)) { fxHit('bellows'); Object.entries(r.out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('an extra bar!'); }
     if (!r.once && DQ.trick && DQ.trick('echo') && chance(1 / 20)) { fxHit('echo'); Object.entries(out).forEach(([k, n]) => DQ.grant(k, n)); DQ.trickNote('echo! a free one'); }
+    if (DQ.act) DQ.act.got = (DQ.act.got || 0) + Math.max(0, DQ.have(outShown) - had);
     const x = DQ.addXp(r.skill, r.xp); floatXp(r.skill, x); floatItem(outShown, out[outShown] * dbl);
     S().stats[r.ev] = (S().stats[r.ev]||0)+1; DQ.qev(r.ev, outId, 1); DQ.petRoll('skill', r.skill); DQ.sfx({ cooking: 'sizzle', smithing: 'anvil', crafting: 'stitch', herbalism:'sizzle', enchanting:'cast', exploration:'start', carpentry:'wood', farming:'grind' }[r.skill]);
   }
   const made = DQ.act ? DQ.act.count : 0;
-  if (DQ.act && DQ.act.limit && made >= DQ.act.limit) DQ.stopAct(false, r.walk || r.long ? `${made} ${made === 1 ? 'walk' : 'walks'} done, as planned.` : `${made} ${r.name.toLowerCase()} made, as planned. Your pack is ready.`, true);
+  if (DQ.act && DQ.act.limit && made >= DQ.act.limit) DQ.stopAct(false, r.walk || r.long ? `${made} ${made === 1 ? 'walk' : 'walks'} done, as planned.` : batchSay(r), true);
   else if (!DQ.canMake(r) && !DQ.supplyOut(DQ.act)) {
     const missing = missingRecipeInput(r);
     DQ.stopAct(false, missing ? `Out of ${itemName(missing).toLowerCase()}.` : 'Recipe requirements changed.');
@@ -522,7 +527,7 @@ DQ.alchSpell = () => [...D.ALCH].reverse().find(a => DQ.lvl('magic') >= a.lvl);
 function alchDone(id) {
   /* a few of one kind can go into one of the next instead of coins (js/alchemy_next.js) */
   const a = DQ.alchSpell(), it = D.ITEMS[id], turn = DQ.alchTurn(id), need = DQ.alchNeed(id), short = () => (DQ.have(id) < 1 ? `no ${it.name.toLowerCase()} left` : `not enough ${it.name.toLowerCase()} left`);
-  if (a && DQ.have(id) >= need && DQ.have('rune') < a.runes && DQ.supplyOut(DQ.act) === 'away') return;
+  if (a && DQ.have(id) >= need && DQ.have('rune') < a.runes && ['away', 'done'].includes(DQ.supplyOut(DQ.act))) return;
   if (!a || DQ.have(id) < need || DQ.have('rune') < a.runes || DQ.isEquipped(id)) return DQ.stopAct(false, DQ.have(id) < need ? `${short()[0].toUpperCase()}${short().slice(1)} to transmute.` : 'Out of Arcane runes.');
   DQ.take(id, need); DQ.take('rune', a.runes);
   const x = DQ.addXp('magic', a.xp); floatXp('magic', x);
@@ -589,7 +594,9 @@ D.SPELL_CAST = 7200;
 D.SPELL_SHAPE = D.SPELL_SHAPE || {}; // spell_shapes.js: what each way of casting does
 DQ.spellOn = () => S().spellOn !== false;
 DQ.spellKnown = () => { const sp = D.SPELLS.find(s => s.id === S().spell); return sp && DQ.lvl('magic') >= sp.lvl ? sp : [...D.SPELLS].reverse().find(s => DQ.lvl('magic') >= s.lvl) || null; };
-DQ.castSpell = () => { if (!DQ.spellOn()) return null; const sp = DQ.spellKnown(); return sp && DQ.have('rune') >= DQ.spellCost(sp) ? sp : null; };
+/* a cast that costs nothing needs no rune in the pack either, so the last free one still goes (n: which cast of the fight) */
+DQ.castFree = n => { const sh = D.SPELL_SHAPE && D.SPELL_SHAPE[DQ.spellShape()]; return n % 3 === 0 && (S().abilities || []).includes('thrift') || !!(sh && sh.free && n % sh.free === 0); };
+DQ.castSpell = () => { if (!DQ.spellOn()) return null; const sp = DQ.spellKnown(); return sp && (DQ.have('rune') >= DQ.spellCost(sp) || DQ.fight && DQ.castFree((DQ.fight.casts || 0) + 1)) ? sp : null; };
 DQ.spellMax = sp => { if (!sp) return 0; const T = DQ.tech ? DQ.tech('magic') : { dmg: 0 }, f = DQ.fx(); return Math.max(1, Math.round((DQ.lvl('magic') * .6 + sp.max * .45 + DQ.bonus().mag / 12) * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'))); };
 DQ.spellEvery = sp => Math.round(((sp && sp.cast) || D.SPELL_CAST) * (DQ.ability && DQ.ability('attune') ? .75 : 1) * ((D.SPELL_SHAPE[DQ.spellShape()] || {}).slow || 1));
 /* ---- Creature health under the new hit ----
@@ -802,7 +809,7 @@ function combatRound() {
   if (f.hp > 0) { const sp = DQ.castSpell();
     if (!sp) { if (DQ.spellOn() && DQ.spellKnown() && !f.dry && S().seen.spellCast && !DQ.sim.on && !DQ.forecasting) { f.dry = 1; DQ.log('Out of Arcane runes: your spell rests until you have more.'); DQ.emit('spelldry', { name: DQ.spellKnown().name }); } f.st = Math.min(f.st, DQ.spellEvery(DQ.spellKnown())); }
     else if (f.st >= DQ.spellEvery(sp)) { f.st -= DQ.spellEvery(sp); f.casts = (f.casts || 0) + 1; const shape = DQ.spellShape(), sh = (shape && D.SPELL_SHAPE[shape]) || null;
-      if (!(A('thrift') && f.casts % 3 === 0) && !(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true)) && !(sh && sh.free && f.casts % sh.free === 0)) DQ.take('rune', DQ.spellCost(sp));
+      if (!DQ.castFree(f.casts) && !(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', DQ.spellCost(sp));
       /* as it's written, one bolt; the shapes (js/spell_shapes.js) send it as two, make it sure, or let it burn on */
       const el0 = D.SPELL_EL[sp.id], bolts = sh && sh.twin ? [[el0, sh.k], [DQ.spellTwin(sp, m), sh.k]] : [[el0, sh ? sh.k : 1]];
       for (const [el, k] of bolts) { if (f.hp <= 0) break;
@@ -1014,7 +1021,7 @@ function complete() {
        30% quicker until it is paid back (a run of 5 logs or 6 ores repays it whole) */
     if (a.kind === 'fight') a.rest = Math.min(a.rest, Math.round(DQ.actDur(a) * .5));
     else if (a.rest || a.restDebt) { a.restDebt += a.rest; a.repay = Math.min(a.restDebt, Math.round((DQ.actDur(a) - a.rest) * .3)); }
-    S().act && Object.assign(S().act, { count: a.count, elapsed: a.elapsed }); a.dur = DQ.actDur(a); if (a.fetch) DQ.fetchTick(a); else DQ.checkRule();
+    S().act && Object.assign(S().act, { count: a.count, elapsed: a.elapsed, got: a.got || 0, burnt: a.burnt || 0 }); a.dur = DQ.actDur(a); if (a.fetch) DQ.fetchTick(a); else DQ.checkRule();
     if (a.moved) { delete a.moved; if (!DQ.sim.on && !DQ.forecasting) DQ.emit('act'); } }
 }
 
@@ -1275,7 +1282,7 @@ DQ.resumeAct = s => {
     try {
       let ok = false; const k = s.kind;
       if (k === 'recipe') ok = !!D.RECIPES[s.id]; else if (k === 'alch') ok = !!D.ITEMS[s.id]; else if (k === 'fight') ok = !!D.MON[s.id] && (D.MON[s.id].raid || D.MON[s.id].town === S().town) && (!DQ.isAnimal?.(s.id) || DQ.questWantsAnimal(s.id)); else if (EXT[k]) ok = !EXT[k].check(s.id); else ok = !!D.NODE[k + ':' + s.id] && DQ.nodeHere(D.NODE[k + ':' + s.id]);
-      if (ok) { DQ.act = { kind: k, id: s.id, area: s.area || null, target: s.target || null, questTarget: !!s.questTarget, track: !!s.track, t0: Date.now(), pace: s.pace || 'steady', rule: s.rule || 'none', count: s.count || 0, limit: s.limit || 0, elapsed: s.elapsed || 0, lvlTarget: s.lvlTarget || 0, progress: s.progress || 0, fetch: s.fetch || null, fetchedAt: Number.isFinite(s.fetchedAt) ? s.fetchedAt : -1, preferredAmmo: s.preferredAmmo || S().ammo.id }; DQ.act.dur = DQ.actDur(DQ.act); DQ.act.t0 -= DQ.act.progress; if (k === 'fight') DQ.fight = { id: s.id, hp: D.MON[s.id].hp, round: 0, mt: 0, ma: 0, pa: 0, phase: 0, tracking: s.track ? DQ.trackRounds() : 0 }; }
+      if (ok) { DQ.act = { kind: k, id: s.id, area: s.area || null, target: s.target || null, questTarget: !!s.questTarget, track: !!s.track, t0: Date.now(), pace: s.pace || 'steady', rule: s.rule || 'none', count: s.count || 0, got: s.got || 0, burnt: s.burnt || 0, limit: s.limit || 0, elapsed: s.elapsed || 0, lvlTarget: s.lvlTarget || (s.rule === 'level' && DQ.actSkill(s) ? Math.min(99, DQ.lvl(DQ.actSkill(s)) + 1) : 0), progress: s.progress || 0, fetch: s.fetch || null, fetchedAt: Number.isFinite(s.fetchedAt) ? s.fetchedAt : -1, preferredAmmo: s.preferredAmmo || S().ammo.id }; DQ.act.dur = DQ.actDur(DQ.act); DQ.act.t0 -= DQ.act.progress; if (k === 'fight') DQ.fight = { id: s.id, hp: D.MON[s.id].hp, round: 0, mt: 0, ma: 0, pa: 0, phase: 0, tracking: s.track ? DQ.trackRounds() : 0 }; }
     } catch (e) {}
     if (!DQ.act) S().act = null;
   }
