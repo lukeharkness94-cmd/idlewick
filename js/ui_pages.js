@@ -557,7 +557,7 @@ UI.init = () => {
   });
   DQ.on('ui', () => {
     UI.upd();
-    if (DQ.invDirty) { DQ.invDirty = false; const ae = document.activeElement; /* keep typing in a search box undisturbed while loot arrives */ if (ae && (ae.id === 'packq' || ae.id === 'bankq')) { const g = $(ae.id === 'packq' ? '#packgrid' : '#bankgrid'); if (g) g.innerHTML = ae.id === 'packq' ? UI.packGrid() : UI.bankGrid(); } else if (['character', 'bank', 'shop', 'magic', 'cooking', 'smithing', 'crafting'].includes(UI.view)) refresh(); }
+    if (DQ.invDirty) { DQ.invDirty = false; const ae = document.activeElement; /* keep typing in a search box undisturbed while loot arrives */ if (ae && (ae.id === 'packq' || ae.id === 'bankq')) { const g = $(ae.id === 'packq' ? '#packgrid' : '#bankgrid'); if (g) g.innerHTML = ae.id === 'packq' ? UI.packGrid() : UI.bankGrid(); } else if (['character', 'bank', 'shop', 'magic', 'cooking', 'smithing', 'crafting'].includes(UI.view) && !(UI.patchCounts && UI.patchCounts())) refresh(); }
     if (UI.view === 'combat') { const s = sig(); if (s !== foodSig) { foodSig = s; const f = $('#foodbox'); if (f) { f.innerHTML = UI.foodChips(); UI.upd(); } } }
     if (UI.view === 'activity' && ++slow % 4 === 0) UI.chart();
   });

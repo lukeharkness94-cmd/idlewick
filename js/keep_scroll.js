@@ -10,12 +10,13 @@ const find = (root, path) => { let el = root; for (const step of path.split('/')
 const save = () => { const root = document.getElementById('view'); if (!root) return null; const out = [[ '', root.scrollTop, root.scrollLeft ]];
   for (const el of root.querySelectorAll('*')) if (el.scrollTop > 0 || el.scrollLeft > 0) { const p = pathOf(el, root); if (p) out.push([p, el.scrollTop, el.scrollLeft]); }
   return out; };
-const restore = list => { const root = document.getElementById('view'); if (!root || !list) return; for (const [p, top, left] of list) { const el = p ? find(root, p) : root; if (el) {el.scrollTop=top;el.scrollLeft=left||0;} } };
+/* `still`: the same page, not scrolled: a write of 0 over 0 would only make the browser lay the new page out early */
+const restore = (list, still) => { const root = document.getElementById('view'); if (!root || !list) return; UI.markPage && UI.markPage(); for (const [p, top, left] of list) { if (!p && !top && !left && still) continue; const el = p ? find(root, p) : root; if (el) {el.scrollTop=top;el.scrollLeft=left||0;} } };
 const render0 = UI.render, memory=new Map(); let generation=0;
 UI.render = (fresh, ...rest) => {
-  if(lastView)memory.set(lastView,save());const destination=UI.view,kept=memory.get(destination),token=++generation;
+  if(lastView)memory.set(lastView,save());const same=lastView===UI.view,destination=UI.view,kept=memory.get(destination),token=++generation;
   const r = render0(fresh, ...rest); lastView = UI.view;
-  if (kept) { restore(kept); requestAnimationFrame(() => {if(generation===token&&UI.view===destination)restore(kept);}); }
+  if (kept) { restore(kept, same); requestAnimationFrame(() => {if(generation===token&&UI.view===destination)restore(kept);}); }
   pan();
   return r;
 };

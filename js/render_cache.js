@@ -22,6 +22,8 @@ const remember = (name, keyOf, copy) => {
 remember('sourceOf', id => typeof id === 'string' ? id : null, false);
 remember('questRecipeCandidates', o => o && typeof o === 'object' ? `${o.ev}|${o.key}|${o.n > 1 ? 'n' : '1'}` : null, true);
 const clear = () => caches.forEach(m => m.clear());
+/* the same memory for a page's text built outside a draw (js/count_patch.js) */
+DQ.withDrawMemory = f => { if (!depth) clear(); depth++; try { return f(); } finally { depth--; if (!depth) clear(); } };
 const render0 = UI.render;
 UI.render = (...a) => {
   if (!depth) clear();

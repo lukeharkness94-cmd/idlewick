@@ -39,6 +39,11 @@ const tip0 = Q.tips.item;
 Q.tips.item = id => { const h = tip0(id); if (!h) return h; const u = Q.usesOf(id); if (!u.length) return h;
   const add = `<div class="tt-k">Why you need it</div><ul class="tt-list">${u.map(x => `<li class="ok"><span class="tt-l">${esc(x.text)}</span></li>`).join('')}</ul>`; return h.replace(/<\/div>\s*$/, add + '</div>'); };
 /* on the activity page: under the selected task, the item it makes and why you want it now */
+/* the same list kept true while only counts move (js/count_patch.js): changed only when it would read differently */
+UI.freshUses = () => { const sc = document.querySelector('#view .activity-scene[data-task]'), had = document.querySelector('#view .item-uses'); if (!sc || !had) return true;
+  const id = itemOf(sc), t = document.createElement('template'); t.innerHTML = id && Q.usesHtml(id) || ''; const now = t.content.firstElementChild; if (!now) return false;
+  const texts = e => [...e.querySelectorAll('li>span:first-child')], a = texts(had), b = texts(now); if (a.length !== b.length || had.querySelectorAll('button').length !== now.querySelectorAll('button').length) return false;
+  a.forEach((e, i) => { if (e.textContent !== b[i].textContent) e.textContent = b[i].textContent; }); return true; };
 const itemOf = el => { const kind = el.dataset.kind, task = el.dataset.task; if (!task) return null;
   if (kind === 'recipe') { const r = D.RECIPES[task]; return r ? Object.keys(r.out)[0] : null; }
   const n = D.NODE && D.NODE[kind + ':' + task]; return n ? n.item : null; };

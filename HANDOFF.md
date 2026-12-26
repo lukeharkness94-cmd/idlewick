@@ -32,9 +32,8 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 ## Open work
 
 **The five-stage plan from the 26 Dec review** (approved 26 Dec; nothing is pushed without the owner's word). Stage 1, walk-away play and
-honest numbers, and stage 2, everyday screens, are built. Still to come:
+honest numbers, stage 2, everyday screens, and stage 3, fish and motion, are built. Still to come:
 
-- **3 Fish and motion**: every fish is drawn about 64 px long; show three at true size first. Trace slow frames and page redraws.
 - **4 Herbalism supply**: with nobody at the screen, buy crops already grown at a mark-up ("Buy while away"). Show the simulated price and
   spending limit before building it. The recorded 93 hours to 99 left out growing the crops.
 - **5 Opening**: "New item discovered" and Field guide entries go to the bell only, always; the bell must make it much more obvious that
@@ -58,9 +57,9 @@ XP taper, changing rent.
   are steadied: `page-memory` looked once while the last fight page was still being let go (the step 12 build does the same; nothing
   grows over six rounds), and `progress-digest` counted a note that landed while the bell was open. All three pass since.
 - **Flaky on a busy machine, pass alone**: `ui-feel`, `combat-journal`, `world-life`, `opening-routes-ui`, `quest-combat-controls`,
-  `skill-realism`, `combat-motion`, `ability-triggers`, `ui-current`, `player-feedback-ui`, `bell-raids`, `polish-frame`, `real-scale`.
+  `ability-triggers`, `ui-current`, `player-feedback-ui`, `bell-raids`, `polish-frame`, `real-scale`.
   Each reads something that lasts a fraction of a second, or times the drawing. Say so when one turns up; steady it when you next
-  touch that area.
+  touch that area. `skill-realism` and `combat-motion` now take a sample again when the machine itself stopped drawing during it.
 - `ui-effects` takes 15 minutes and `real-scale` about 5 alone; both are on the runner's slow list.
 - What each run since 20 Dec found is in docs/handoff-archive.md (Test runs, 20 to 26 Dec 2026).
 
@@ -115,6 +114,11 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same date.
 
+- 26 Dec (review stage 3: fish and motion). All 29 fish in the water are drawn at their true length beside the hero, facing the hook
+  (`A.SWIM`, js/hand_swim_1.js, placed by `fitSwim` in js/real_scale.js); cards still fill their box. Slow frames had three causes: a few
+  `:has()` rules that made any small change restyle 1,350 elements (js/page_marks.js), a measurement of the page every frame
+  (`findStage`, js/strike_sync.js), and Cooking, Smithing and Crafting drawing the whole page again for every finished item
+  (js/count_patch.js). `tests/swim-fish.cjs`, `tests/style-cost.cjs`. Measured without a graphics card; a 144 Hz screen is still for the owner to judge.
 - 26 Dec (review stage 2: everyday screens). Fishing, Woodcutting, Mining and Thieving fill a 2560 x 1440 window (a three-column rule meant for
   recipe pages had squeezed their panel to 449 px). A finished quest's row says View reward and opens its card (`U.DO.questview`); the
   reward is claimed there. The way back is a trail (`UI.returnTo` in js/routes.js, `UI.placeName`), Tab stays on the opening

@@ -14,9 +14,12 @@ const DQ = window.DQ, D = DQ.data, UI = DQ.ui;
 const R = () => DQ.workRig;
 /* the working stage inside #view (what '#view .activity-stage.working' finds), from a live list the browser keeps
    current, so a frame never searches the whole page (27 Nov 2026: that search was the biggest per-frame cost in a fight) */
-let viewEl = null, stages = null;
+let viewEl = null, stages = null, seenStage = null, seenAt = 0;
 const findStage = () => { const v = document.getElementById('view'); if (v !== viewEl) { viewEl = v; stages = v ? v.getElementsByClassName('activity-stage') : null; }
-  if (stages) for (const s of stages) if (s.classList.contains('working') && s.querySelector('.activity-scene')?.clientHeight) return s; return null; };
+  /* whether it shows is measured when it first appears and twice a second after: a measurement every frame made the browser
+     lay the page out again each time (a third of the Mining page's work, 26 Dec 2026) */
+  const t = performance.now(); if (seenStage && t - seenAt < 500 && seenStage.isConnected && seenStage.classList.contains('working')) return seenStage; seenStage = null;
+  if (stages) for (const s of stages) if (s.classList.contains('working') && s.querySelector('.activity-scene')?.clientHeight) { seenStage = s; seenAt = t; return s; } return null; };
 /* the cycle. An action that opens with a rest (a new tree or rock arriving, js/engine.js DQ.REST_MS) holds the ready
    pose through it, then works. Beat work divides the rest of the action into whole strikes: for trees and rocks a fixed
    number per item by how hard it is (owner, 6 Dec 2026: "hitting different minerals should require a different number

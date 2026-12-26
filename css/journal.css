@@ -349,7 +349,7 @@
 /* short windows (Larger size on a 1280 × 720 laptop): the warrant shares the Explore / Track row so the creatures above keep
    their names; its quote and small print go to the tooltip-free minimum (the count names the creature) */
   html.short #view .combat-x .cw-window:has(>.wanted-strip){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:12px}
-  html.short #view .combat-x .cw-window:has(>.wanted-strip)>*{grid-column:1/-1}
+  html.short #view .combat-x .cw-window[data-has~="wanted-strip"]>*{grid-column:1/-1}
   html.short #view .combat-x .cw-window:has(>.wanted-strip)>.cw-head{grid-row:1}
   html.short #view .combat-x .cw-window:has(>.wanted-strip)>.fight-supply{grid-row:2}
   html.short #view .combat-x .cw-window:has(>.wanted-strip)>.cw-areas{grid-row:3}
@@ -561,7 +561,7 @@ html:not(.lw-1600):root:root #view .lr-recipes .activity-stage>.activity-caption
 @layer journal{:root:root:root:root #view .activity-choices .illustrated-card:not(.locked){height:auto!important;min-height:80px!important;padding-block:6px!important;max-height:none!important;grid-template-rows:max-content max-content max-content!important}}
 /* the shop's frame (owner, 11 Dec 2026): categories down the left, on Skill upgrades the skills beside them, then the
    shelf and its detail; only the shelf's cards scroll (js/shop_shell.js) */
-@layer journal{:root:root #view:has(> .shop-shell)>*{flex:none;margin:0}
+@layer journal{:root:root #view[data-has~="shop-shell"]>*{flex:none;margin:0}
 :root:root #view>.shop-shell{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr);gap:8px;align-items:stretch}
 :root:root #view>.shop-shell.with-skills{grid-template-columns:232px 220px minmax(0,1fr)}
 :root:root.lw-1600 #view>.shop-shell{grid-template-columns:224px minmax(0,1fr)}

@@ -96,7 +96,7 @@ dated line to the history file.
   computed light, checkers, bands that follow the outline, glints, sparkles, white rims, mirrored halves, or one body in a
   new hat. `docs/hand-art.md` is the guide and is read before drawing anything. The kit is `js/hand_kit.js`
   (`A.HANDMADE`: `own` a creature front and side, `item`, `node`, `icon`, `emblem`, `pic`); the drawings are in the numbered
-  `js/hand_<family>_<n>.js` files (wild, beasts, people, bosses, towers, myths, arms, armour, tools, larder, stores, curios,
+  `js/hand_<family>_<n>.js` files (wild, beasts, people, bosses, towers, myths, arms, armour, tools, larder, swim, stores, curios,
   icons, land, marks, home, places, rooms, work, thieving, ships, opening), the villagers in `js/pixel_faces.js`, and
   `js/hand_route.js`, the last of the art, puts them on top of anything older. `node scripts/hand-sheet.cjs <out.png> 4 6
   <id> ...` draws a contact sheet: look at every drawing you make, large and at half size. **Marks are invented**: runes,
@@ -119,8 +119,8 @@ dated line to the history file.
   `tests/drill-art.cjs`) draw each target once on a geometry: the 64 × 64 for its card and guide entry, and a taller
   drawing at the scene's pixel size for the yard itself (`A.drillScene`: dummies 1.5×, chest high or more; the butts 2×,
   chest high; the range's frames 1.5×), which the work rig stands on the ground line in place of a painted station. **Every card picture is shown at exactly 64 px** (1×), so every card on every page has one pixel size and
-  one picture size; a subject's real size is drawn inside its canvas (a minnow small, an oak filling it), never by
-  enlarging the picture. Small slots (backpack, bank, chips) keep the 16 × 16 sprite. Reuse the same subject art
+  one picture size; a subject's real size is drawn inside its canvas, never by enlarging the picture, except that a fish's
+  card fills its box so you can tell them apart (its true size is in the water, below; 26 Dec 2026). Small slots (backpack, bank, chips) keep the 16 × 16 sprite. Reuse the same subject art
   wherever the view is the same, including Fishing and the Field Guide. Interface icons and full scene backgrounds have
   their own formats. See `docs/pixel-art-style.md`.
 - **One pixel size, the 64 × 64 items' fine look, at whole-number scales** (owner, 5 Dec 2026: "Everything, scenes
@@ -156,7 +156,8 @@ dated line to the history file.
   them, the fight stage's rule: never fractional, never under a little under half the hero's scale, capped by the frame
   (cap or crop, never shrink), its lowest drawn pixel on the ground line. That covers hunting's quarry, capture's beast,
   the fish in the water, the tree, the companion in a work scene, the beasts' homes, the
-  farm's livestock and the hearth's rug and baskets: a chicken at the shin, a moose and a bison over the hero, a
+  farm's livestock and the hearth's rug and baskets (a fish in the water has its own drawing at its true length, facing the hook,
+  `js/hand_swim_1.js`, `tests/swim-fish.cjs`; a new fish needs one; 26 Dec 2026): a chicken at the shin, a moose and a bison over the hero, a
   thimblefox teapot-sized, a griffin or a kirin horse-sized. A new beast, animal, companion or work target needs a size
   there (`tests/real-scale.cjs`); one that would need 10× or more beside a 3× hero, or that its frame holds well under
   its size, goes on docs/real-scale.md's list of things that want a bigger drawing. Cards, the field guide, the shop and
@@ -339,7 +340,10 @@ dated line to the history file.
   no stepped easing or 60 Hz loops; hover lifts use `translate`, not `transform`; everything transform/opacity only and
   off under `html.calm` and `prefers-reduced-motion`. Continuous script animation subscribes to the one clock
   `DQ.frame.add(fn)` (js/util.js; `fn(dt, now)`, return false to stop; paused while hidden, no catch-up), never its own
-  requestAnimationFrame loop or interval, and per-frame work never searches the whole page. Changing page has no
+  requestAnimationFrame loop or interval, and per-frame work never searches the whole page or measures it. **Small changes stay
+  small** (26 Dec 2026; `tests/style-cost.cjs`): no `:has()` rule ends in `> *`, `> :not(…)` or `[class*=…]`, since one makes every spark and number restyle
+  the whole page; mark what the page holds in js/page_marks.js and read `[data-has~="…"]`. A finished item at a bench changes its counts in
+  place (`UI.patchCounts`, js/count_patch.js); a line added to a recipe page after it is drawn needs its own refresh there, as `UI.freshUses` does. Changing page has no
   animation (owner, 11 Dec 2026: "remove screen-change animations"): no page turn or entrance, the new page is simply
   there (`UI.pageTurnsOn` is false; `tests/motion-clock.cjs`). In-world motion is unaffected. Characters and animals have idle life (`js/personality.js`, owner
   27 Nov): the hero breathes, blinks, fidgets when idle and wipes their brow between strikes (never over one); the
@@ -1872,4 +1876,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `weapon-layers`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`, `on-show`, `show-letters`, `feats`, `choice-keys`, `shop-can-buy`, `small-windows`, `everyday-screens`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `swim-fish`, `style-cost`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`, `on-show`, `show-letters`, `feats`, `choice-keys`, `shop-can-buy`, `small-windows`, `everyday-screens`. `ls tests` is the full list.

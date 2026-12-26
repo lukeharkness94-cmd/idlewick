@@ -33,17 +33,21 @@ const { chromium } = require('playwright');
     assert.ok(Math.abs(heights.trestle - 1 - 12) <= 2, 'the board on the trestles is at belt height ' + JSON.stringify(heights));
 
     /* (2) one ground line, (3) contact, (4) sounds on their frames */
-    const run = (kind, id, page, ms) => p.evaluate(([kind, id, page, ms]) => new Promise(res => {
+    const sample = (kind, id, page, ms) => p.evaluate(([kind, id, page, ms]) => new Promise(res => {
       const D = DQ.data; DQ.stopAct(true); if (kind === 'recipe') { const g = DQ.recipeGroup(D.RECIPES[id]), sk = D.RECIPES[id].skill; DQ.ui.tab[sk] = g.g; DQ.ui.tab[sk + 'sub'] = g.s || null; }
       DQ.ui.taskChoice[page] = id; DQ.go(page); DQ.startAct(kind, id, { quiet: true }); DQ.ui.render(true);
-      const log = [], s0 = DQ.sfxStrike; DQ.sfxStrike = name => { const w = document.querySelector('#view .scene-worker'), r = DQ.workRig.live; log.push({ name, frame: w ? +w.dataset.frame : null, want: r && r.lastStrike ? r.lastStrike.want : null }); };
+      const log = [], s0 = DQ.sfxStrike; let gap = 0, prev = performance.now(), on = true; const eye = () => { const n = performance.now(); gap = Math.max(gap, n - prev); prev = n; if (on) requestAnimationFrame(eye); }; requestAnimationFrame(eye); DQ.sfxStrike = name => { const w = document.querySelector('#view .scene-worker'), r = DQ.workRig.live; log.push({ name, frame: w ? +w.dataset.frame : null, want: r && r.lastStrike ? r.lastStrike.want : null }); };
       const t0 = performance.now(), wait = () => (log.length >= 2 || performance.now() - t0 > ms * 3) ? done() : setTimeout(wait, 200); /* a busy machine strikes less often: give it up to 3x to land two */
-      const done = () => { DQ.sfxStrike = s0; const r = DQ.workRig.live, sc = document.querySelector('#view .activity-scene'), w = sc && sc.querySelector('.scene-worker'), body = w && w.querySelector('img');
+      const done = () => { on = false; DQ.sfxStrike = s0; const r = DQ.workRig.live, sc = document.querySelector('#view .activity-scene'), w = sc && sc.querySelector('.scene-worker'), body = w && w.querySelector('img');
         const rect = el => el.getBoundingClientRect(), tgt = sc && sc.querySelector('.scene-target img'), st = sc && sc.querySelector('.work-station');
         let low = null; if (tgt && tgt.naturalWidth && !sc.querySelector('.scene-target.on-station')) { const c = document.createElement('canvas'); c.width = tgt.naturalWidth; c.height = tgt.naturalHeight; const x = c.getContext('2d'); x.drawImage(tgt, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
           let row = -1; for (let y = c.height - 1; y >= 0 && row < 0; y--) for (let i = 0; i < c.width; i++) if (d[(y * c.width + i) * 4 + 3] > 40) { row = y; break; } const R = rect(tgt); low = R.top + (row + 1) * R.height / c.height; }
-        res({ spec: r && r.spec.id, log, beats: r ? r.spec.beats.map(b => [b.sfx, DQ.workRig.frameOf(b.at)]) : [], feet: body && rect(body).bottom, worker: w && rect(w).bottom, low, station: st && rect(st).bottom, edgeX: r && r.ctx.edgeX, contact: r && r.contactStage, bx: r && r.bx, frames: r && r.spec ? DQ.workRig.FRAMES : 0 }); }; setTimeout(wait, ms);
+        res({ gap: Math.round(gap), spec: r && r.spec.id, log, beats: r ? r.spec.beats.map(b => [b.sfx, DQ.workRig.frameOf(b.at)]) : [], feet: body && rect(body).bottom, worker: w && rect(w).bottom, low, station: st && rect(st).bottom, edgeX: r && r.ctx.edgeX, contact: r && r.contactStage, bx: r && r.bx, frames: r && r.spec ? DQ.workRig.FRAMES : 0 }); }; setTimeout(wait, ms);
     }), [kind, id, page, ms]);
+    /* a machine that stops drawing for longer than a swing's strike lasts can step over the very frame this reads (26 Dec
+       2026): such a sample says nothing about the game, so it is taken again, twice at most, and the last is judged as it is */
+    const run = async (...a) => { let r; for (let i = 0; i < 3; i++) { r = await sample(...a); if (r.gap < 200) break; console.log(`${a[1]}: the machine stopped drawing for ${r.gap} ms, sampled again`); } return r; };
+    await sample('wood', 'normal', 'woodcutting', 900); /* the first scene of a session starts the rig and the sound */
     const scale = await p.evaluate(() => { const v = document.querySelector('#view'); return v ? (v.getBoundingClientRect().width / v.offsetWidth) || 1 : 1; });
     const near = (a, b2, tol, what) => assert.ok(a != null && b2 != null && Math.abs(a - b2) <= tol * scale + .5, `${what}: ${a} vs ${b2}`);
     const D = await p.evaluate(() => ({ forge: DQ.data.RLIST.smithing.find(r => !/smelt/.test(r.id)).id, mine: DQ.data.NODES.mine[0].id, thieve: DQ.data.NODES.thieve[0].id }));

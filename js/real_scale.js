@@ -8,7 +8,7 @@
    lowest drawn pixel on the scene's ground line, never fractional, capped by the frame.
    - Hunting and Capture: the quarry or the beast in the activity scene (a chicken at the shin, a moose over the hero);
      a big one steps back so it never stands in the hero.
-   - Fishing: the fish in the water by its length (a shrimp a hand long, a shark longer than the hero is tall).
+   - Fishing: the fish in the water, its own drawing at its real length (js/hand_swim_1.js), its mouth at the hook.
    - Woodcutting: the tree as tall as the frame lets it (every full-grown tree is taller than any stage).
    - The companion that keeps you company in a work scene (js/touches.js), standing beside the hero.
    - The beasts' homes: js/beast_homes.js sizes its own (4 to a hero pixel, 6 in the burrows).
@@ -50,10 +50,19 @@ const HERO_K = 3, GROUND = 12;
 const sceneH = sc => Math.max(96, (sc.offsetHeight || 160) - GROUND);
 /* hunting, capture, fishing and woodcutting: the scene's target */
 const KINDS = { hunt: 'creature', capture: 'myth', fish: 'fish', wood: 'tree' };
+/* a fish in the water (owner, 26 Dec 2026): drawn at its real length, so shown at 1x. The rig (js/work_rig.js)
+   puts its mouth at the hook from these: how long it is (reach), how much lower a deep one swims so its back stays under
+   the surface (deep, let go as the rod lifts it), how much higher a small one hangs from the line (up) and how far it can come up from without leaving the picture (dive). */
+const fitSwim = (sc, tgt, img, id) => { const z = A.SWIM[id], u = A.swimUrl(id); if (img.getAttribute('src') !== u) img.src = u;
+  if (img.getAttribute('width') !== String(z.w)) { img.setAttribute('width', z.w); img.setAttribute('height', z.h);
+    for (const [p, v] of [['width', z.w + 'px'], ['height', z.h + 'px'], ['max-width', 'none'], ['max-height', 'none']]) img.style.setProperty(p, v, 'important'); }
+  img.dataset.snapped = 1; img.dataset.realScale = 1; const deep = Math.max(0, Math.round(z.h / 2) - 8);
+  tgt.dataset.reach = Math.round(z.w / 2) - 2; tgt.dataset.deep = deep; tgt.dataset.up = Math.max(0, 14 - Math.round(z.h / 2)); tgt.dataset.dive = Math.max(1, Math.min(10, Math.round((50 - deep - z.h / 2) / HERO_K))); };
 const fitScene = sc => {
   const kind = sc.dataset.kind, k = KINDS[kind]; if (!k) return;
   const tgt = sc.querySelector(':scope > .scene-target'), img = tgt && tgt.querySelector('img'); if (!img || tgt.classList.contains('on-station')) return;
   const id = sc.dataset.task, W = sc.offsetWidth || 450;
+  if (kind === 'fish' && A.swimUrl && A.SWIM[id]) return fitSwim(sc, tgt, img, id);
   /* a big creature with a 64 x 64 side drawing (js/pixel_big_beasts.js) stands in it, at half the scale, so its pixels
      match the hero's (owner, 29 Nov 2026) */
   /* a tree as tall as the stage (js/pixel_nodes.js A.treeTallUrl): trunk and lower crown at the scene's own 3x */

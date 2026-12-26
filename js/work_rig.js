@@ -494,13 +494,13 @@ const show = (rig, t) => {
   if (i === rig.frame && wipe === rig.wipe) return i;
   const f = drawFrame(spec, ctx, i, wipe); rig.frame = i; rig.wipe = wipe; rig.worker.dataset.frame = i;
   if (rig.catchSprite) {
-    const phase = i / FRAMES, swim = Math.max(0, 1 - phase / .8);
+    const phase = i / FRAMES, swim = Math.max(0, 1 - phase / .8), fish = rig.catchSprite.dataset, dive = +fish.dive || 10;
     // The arm canvas stops at the feet. Continue the line down to the surface
     // on the splash layer, where it stays aligned through the float's dip.
     rig.fx.classList.toggle('float-down', phase >= .24 && phase <= .8);
     rig.fx.style.setProperty('--dip', Math.round((f.contact[1] - 31) * PX) + 'px');
-    const dx = (rig.bx + f.contact[0] + 27 * swim) * PX;
-    const dy = (spec.ground + 32 - f.contact[1] - 5 - swim * (10 + 2 * Math.sin(phase * 15))) * PX;
+    const lift = Math.max(0, Math.min(1, (30 - f.contact[1]) / 8)), dx = (rig.bx + f.contact[0] + 27 * swim) * PX + (+fish.reach || 0); /* js/real_scale.js fitSwim */
+    const dy = (spec.ground + 32 - f.contact[1] - 5 - swim * (dive + Math.min(2, dive / 2) * Math.sin(phase * 15))) * PX - (+fish.deep || 0) * (1 - lift) + (+fish.up || 0) * lift;
     rig.catchSprite.style.transform = `translate(calc(-50% + ${Math.round(dx)}px), calc(50% - ${Math.round(dy)}px))`;
     rig.catchSprite.dataset.hooked = phase >= .8 ? 'yes' : 'no';
   }

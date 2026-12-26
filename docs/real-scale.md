@@ -33,7 +33,7 @@ The fight stage came first (docs/combat-motion.md). This page covers everywhere 
 |---|---|---|---|
 | Hunting | 3x | js/real_scale.js | the quarry; a big one stands back from the hero |
 | Capture | 3x | js/real_scale.js | the mythical beast; a big one stands back |
-| Fishing | 3x | js/real_scale.js | the fish in the water by its length, past the end of the jetty |
+| Fishing | 3x | js/real_scale.js, js/hand_swim_1.js | the fish in the water: its own drawing at its real length (about 51 px a metre; sardines and smaller a little over), its mouth at the hook |
 | Woodcutting | 3x | js/real_scale.js | the tree, as tall as the frame lets it (always capped) |
 | Work scenes | 3x | js/real_scale.js | the companion beside the hero (js/touches.js) |
 | Farm | 3x | js/farm_scene.js, js/real_scale.js | the first two animals in your pens, in the pasture behind the plot |
