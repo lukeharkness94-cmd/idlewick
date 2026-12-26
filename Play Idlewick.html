@@ -6732,6 +6732,8 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
   --ink:#eef2f4;--mute:#c9d4dd;--good:#a9dba4;--bad:#ffb3a6;translate:none!important}
 #view .combat-d .encounter-arena>.side>.cw-foe:not(:hover):not(:focus-within){width:fit-content;max-width:var(--hud-w)}
 html.short #view .combat-d .encounter-arena>.side>.cw-foe{top:-6px;padding:6px 8px!important;gap:4px}
+html.short.lw-1600 #view .combat-d .encounter-arena>.side>.cw-foe:not(:hover):not(:focus-within){max-width:276px}
+html.short.lw-1600 #view .combat-d .encounter-arena>.side>.cw-foe:not(:hover):not(:focus-within)>.cw-ft-row{flex-wrap:wrap;padding-right:14px}
 #view .combat-d .encounter-arena>.side>.cw-foe .cw-ft-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #view .combat-d .encounter-arena>.side>.cw-foe .cw-ft-row:empty{display:none}
 #view .combat-d .encounter-arena>.side>.cw-foe .cw-chip{padding:1px 8px;border:0;border-radius:var(--r-info,8px);background:#526272!important;color:#eef2f4;font:var(--fw-regular) var(--fs-meta)/var(--lh-read) var(--f-body)}
@@ -7649,7 +7651,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 :root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog):not(.linkish,.rl-i,.tog){--f-ui:var(--f-px);
   --fs-tag:var(--fs-ctl);--fs-meta:var(--fs-ctl);--fs-label:var(--fs-ctl);--fs-body:var(--fs-ctl)}
 :root.type-hearthside :is(.btn.sm,#view .cw-window .btn){line-height:var(--lh-tight)}
-html.short #view .combat-x .cw-window{gap:3px;padding-block:6px}
+html.short #view .combat-x .cw-window{gap:3px;padding-block:6px 9px}
   html.short #view .combat-x .cw-selection .btn{min-height:40px!important;padding-block:4px!important}
   html.short #view .combat-x .cw-area{padding-block:2px!important}
   html.short #view .combat-x .cw-window .btn.sm{min-height:30px!important;padding-block:3px!important}

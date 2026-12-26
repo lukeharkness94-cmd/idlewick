@@ -6274,6 +6274,8 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 /* as wide as its two facts, on the far side of the stage: a creature that stands close to you keeps its head in view (26 Dec 2026) */
 #view .combat-d .encounter-arena>.side>.cw-foe:not(:hover):not(:focus-within){width:fit-content;max-width:var(--hud-w)}
 html.short #view .combat-d .encounter-arena>.side>.cw-foe{top:-6px;padding:6px 8px!important;gap:4px}
+html.short.lw-1600 #view .combat-d .encounter-arena>.side>.cw-foe:not(:hover):not(:focus-within){max-width:276px}
+html.short.lw-1600 #view .combat-d .encounter-arena>.side>.cw-foe:not(:hover):not(:focus-within)>.cw-ft-row{flex-wrap:wrap;padding-right:14px}
 #view .combat-d .encounter-arena>.side>.cw-foe .cw-ft-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #view .combat-d .encounter-arena>.side>.cw-foe .cw-ft-row:empty{display:none}
 #view .combat-d .encounter-arena>.side>.cw-foe .cw-chip{padding:1px 8px;border:0;border-radius:var(--r-info,8px);background:#526272!important;color:#eef2f4;font:var(--fw-regular) var(--fs-meta)/var(--lh-read) var(--f-body)}
