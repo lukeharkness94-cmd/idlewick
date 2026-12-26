@@ -1542,13 +1542,18 @@ button.eq:hover{transform:translateY(-2px);border-color:var(--c)}
 .slot.sel{border-color:var(--brass);box-shadow:0 0 0 2px #d8a64a40}
 .slot .n{position:absolute;top:3px;left:5px;font-size:var(--fs-tag);color:var(--brass-hi)}
 .detail .dt-h{display:flex;align-items:center;gap:12px;margin-bottom:8px}.detail .dt-h small{display:block}
-.achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.ach{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
-.ach.ok{background:#e8f2e6;border-color:#8db58c}
-.ach .ai{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:var(--fs-h3);background:var(--ground);color:var(--mute)}
-.achgrid .ach .ai .ic.pxi{width:32px!important;height:32px!important}
-.ach .ach-foot{display:flex;justify-content:space-between;gap:12px}.ach .ach-foot span{display:inline-flex;align-items:center;gap:4px}
-.ach b{display:block;line-height:var(--lh-snug)}.ach small{display:block}.ach .bar{margin:6px 0 4px;height:5px}
+.ach-page{display:grid;gap:var(--sp-3);align-content:start;min-width:0}
+.ach-page>.panel{display:grid;gap:12px;padding:16px}.ach-page header{display:flex;align-items:center;gap:14px}.ach-page header h2{margin:0}.ach-page header>span{font-size:var(--fs-label)}
+.ach-page ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lv99s{grid-template-columns:repeat(auto-fill,minmax(116px,1fr))}.feats{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));grid-auto-rows:1fr}
+.lv99,.feat{border:1px solid var(--line);border-radius:12px;color:var(--ink);background:transparent}
+.lv99{display:grid;justify-items:center;gap:6px;padding:12px 6px 10px;font-size:var(--fs-label);line-height:var(--lh-tight);text-align:center}
+.lv99 .ic,.lv99 .ic.pxi{width:32px!important;height:32px!important}
+.feat{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;padding:10px 12px}
+.feat-pic{width:76px;height:76px;display:grid;place-items:center;border-radius:8px;background:var(--ground)}
+.feat-say{display:grid;gap:3px;min-width:0}.feat-say b{font-weight:var(--fw-strong);font-size:var(--fs-label);line-height:var(--lh-snug)}.feat-say>span{font-size:var(--fs-body);line-height:var(--lh-snug)}.feat-say small{font-size:var(--fs-meta)}.feat-say small.ok{color:var(--good)}
+.lv99.got,.feat.got{background:var(--card);border-bottom:3px solid var(--card-edge)}
+.lv99:not(.got) .ic{filter:grayscale(1) opacity(.45)}.feat:not(.got) .feat-pic img{filter:brightness(0) opacity(.5)}
 .setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:start}
 .stack{display:flex;flex-direction:column;gap:14px}
 .slide{display:grid;grid-template-columns:130px 1fr 44px;gap:12px;align-items:center;font-size:var(--fs-label)}
@@ -2545,13 +2550,13 @@ body[data-page="quests"] .quest.ready { animation:none; }
  .sidebar .dock .dk.locked{min-height:44px;padding:6px 10px;opacity:.8}
  .sidebar .dock .dk.locked>.skill-emblem{width:28px;height:28px}
  .sidebar .dock .dk .dk-top>.ic{width:16px;height:16px;flex:none;color:var(--mute)}
-.illustrated-choices,.area-grid,.goals,.beasts,.pets,.achgrid,.unlock-grid{grid-auto-rows:1fr;align-items:stretch}
+.illustrated-choices,.area-grid,.goals,.beasts,.pets,.unlock-grid{grid-auto-rows:1fr;align-items:stretch}
 .illustrated-card{height:224px;justify-content:flex-start;overflow:hidden}
 .illustrated-card .choice-art{height:112px;min-height:112px;display:grid;place-items:center;width:100%}
 .illustrated-card .choice-art img{max-width:100%;max-height:108px;width:auto;height:auto;object-fit:contain}
 .illustrated-card>b{display:flex;align-items:center;justify-content:center;min-height:38px}
 .illustrated-card>.choice-state{margin-top:auto}
-.area-grid>.area-card,.goals>.goal,.beasts>.beast,.pets>.petc,.achgrid>.ach,.unlock-grid>article{height:100%;box-sizing:border-box}
+.area-grid>.area-card,.goals>.goal,.beasts>.beast,.pets>.petc,.unlock-grid>article{height:100%;box-sizing:border-box}
 .area-grid>.area-card{display:flex;flex-direction:column}
 .area-grid>.area-card .encounter-list{flex:1}
 .tech{height:100%;box-sizing:border-box}.tech .tf{margin-top:auto}
@@ -5011,11 +5016,10 @@ html.short .hs-town-card .pxscene{height:132px!important}
 #view .seed-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),140px))!important;justify-content:start}
 #view .seed-choice>span,#view .plot>b{white-space:nowrap!important}
 
-#view :is(.achgrid,.unlock-grid,.col-list){--packed-card-width:360px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--packed-card-width)),1fr));justify-content:start;align-content:start;gap:12px;min-width:0}
+#view :is(.unlock-grid,.col-list){--packed-card-width:360px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--packed-card-width)),1fr));justify-content:start;align-content:start;gap:12px;min-width:0}
 #view .col-list{--packed-card-width:520px}
 #view .skl{--packed-card-width:360px}
-#view .hfurn>b,#view .ach h3,#view .col-t>b{white-space:nowrap;word-break:normal;overflow-wrap:normal}
-#view .ach>div>b{white-space:nowrap}
+#view .hfurn>b,#view .col-t>b{white-space:nowrap;word-break:normal;overflow-wrap:normal}
 #view .mu-tiles{grid-template-columns:repeat(auto-fill,48px);justify-content:start}
 #view .skrow small.sk-next{overflow:visible;text-overflow:clip}
 #view .hfurn-grid{--packed-card-width:260px}
@@ -5035,7 +5039,7 @@ html.short .hs-town-card .pxscene{height:132px!important}
 #view .visual-shop:has(.stock-item .req-chips){--catalogue-card-height:200px}
 #view .visual-shop .stock-item{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
 #view .visual-shop .stock-item>.illustrated-card.illustrated-card{height:auto!important;max-height:none!important;align-self:stretch}
-#view :is(.achgrid,.unlock-grid,.col-list,.hfurn-grid,.scholarship-grid,.techgrid,.skl,.magic-spell-choices .spells){gap:8px}
+#view :is(.unlock-grid,.col-list,.hfurn-grid,.scholarship-grid,.techgrid,.skl,.magic-spell-choices .spells){gap:8px}
 #view .col-list{--packed-card-width:440px}
 #view .toolrows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px}
 #view .toolrow{padding:10px;gap:10px;min-height:64px}
@@ -7415,12 +7419,12 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   --act-lift:0 1px 2px rgba(0,0,0,.35),0 4px 10px -6px rgba(0,0,0,.65);--act-lift-hi:0 2px 4px rgba(0,0,0,.4),0 9px 18px -8px rgba(0,0,0,.7)}
 
 @layer shape {
-  :is(.panel,.sidebar,.hud,.m-card,.now,.now-card,.now-empty,.qlayout,.ach,.col-row,.tech,.tech-family,.cw-area,.cw-window,
+  :is(.panel,.sidebar,.hud,.m-card,.now,.now-card,.now-empty,.qlayout,.col-row,.tech,.tech-family,.cw-area,.cw-window,
       .toolrow,.mast-line,.item-uses,.estate-fields,.proj-line,.bossrow,.explore-left,.ench-row,.cmp,.ready-line,
       .tc-building,.bonuses>div,.aslot,.seg,.guide-ladder>li,.hunt-steps>span){
     border-color:transparent!important}
   :where(#tip){border-color:transparent!important}
-  :is(.panel,.sidebar,.m-card,.now,.qlayout,.ach,.col-row,.tech,.tech-family,.cw-area,.cw-window,.estate-fields,.proj-line,.explore-left,.ench-row,.aslot){border-radius:var(--r-panel)!important}
+  :is(.panel,.sidebar,.m-card,.now,.qlayout,.col-row,.tech,.tech-family,.cw-area,.cw-window,.estate-fields,.proj-line,.explore-left,.ench-row,.aslot){border-radius:var(--r-panel)!important}
   #hud.panel{border-radius:var(--r-panel)!important}
   :is(button,[data-do]).panel{border-radius:var(--r-act)!important}
   .eq.empty:not(button,[data-do]){border-color:transparent!important;background:var(--info-fill)!important;border-radius:var(--r-act)!important}
@@ -7487,7 +7491,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   :is(#combatnav .cg-tile,#combatnav .combat-entry,#fx .fl,#hud .h-stop,#title .cr-greet,#title .cr-letter,#title .cr-slot,
     #title .title-card,#view .combat-x .boss-foot,#view .combat-x .combat-equipped,
     #view .combat-x .cw-window,#view .combat-x .cx-head,#view .combat-x .cx-stats > *,#view .skrow,.ab-add,.ab-tile,
-    .ab-tile.empty,.ab-tile.on.idle,.abil,.abil-slot,.abil-slot.full,.abil.idle,.ach,.activity-scene.hunt .hunt-steptag,
+    .ab-tile.empty,.ab-tile.on.idle,.abil,.abil-slot,.abil-slot.full,.abil.idle,.activity-scene.hunt .hunt-steptag,
     .area-card,.arena-ctl,.aslot,.aslot.empty,.avatar,.bd-opt,.beast,.beast-choice,.bell-row,.bkrow,.bonuses div,
     .boss-checklist .bc-mark,.boss-checklist li,.boss-foot,.bossrow,.cache,.cand,.card,.chip,.chip-d,.chipx,.cl-num,
     .close-card,.cmp,.combat-equipped-slot,.combat-gear-item,.copy-box,.create,.creature-ability,.ct-btn,.cw-area,
@@ -7791,7 +7795,7 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
   :root:root #view>.skill-summary>.skill-summary-scroll{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
   :root:root #view>.skill-summary .skl{flex:1 0 auto;grid-auto-rows:1fr;align-content:stretch}
   :root:root #view>.skill-summary .skl>*{align-content:center}
-  :root:root #view>.achgrid{flex:1 1 0!important;min-height:0;overflow-y:auto;align-content:start;scrollbar-width:thin;padding-bottom:var(--sp-2)}
+  :root:root #view>.ach-page{flex:1 1 0!important;min-height:0;overflow-y:auto;align-content:start;scrollbar-width:thin;padding-bottom:var(--sp-2)}
   :root:root #view>.settings-workspace{align-content:stretch!important;grid-template-rows:minmax(0,1fr)!important}
   :root:root #view>.settings-workspace>.settings-col>.settings-card:last-child{flex:1 0 auto}
   :root:root #view>.village-projects{align-items:stretch!important}
@@ -9817,34 +9821,11 @@ D.SKILLS.forEach(s => { if (s.quest) s.questName = D.QM[s.quest].name; });
 const A = D.ACH = [];
 const S = () => DQ.S;
 const ach = (id, name, desc, goal, val, coins, ic = 'trophy') => A.push({ id, name, desc, goal, val, coins, ic });
-D.SKILLS.forEach(s => [[99, 'Master', 15000]].forEach(([l, t, c]) =>
-  ach(`${s.id}_${l}`, `${s.name} ${t}`, `Reach ${s.name} level ${l}.`, l, () => DQ.lvl(s.id), c, s.id)));
-const cnt = (key, label, say, goals, ic) => goals.forEach((g, i) => ach(`${key}_${g}`, `${label} ${['I', 'II', 'III'][i]}`, `${say.replace('#', DQ.fmt(g))}.`, g, () => S().stats[key] || 0, [100, 800, 6000][i], ic));
-cnt('catch', 'Angler', 'Catch # fish', [100, 1000, 10000], 'fishing');
-cnt('chop', 'Lumberjack', 'Chop # logs', [100, 1000, 10000], 'woodcutting');
-cnt('mine', 'Prospector', 'Mine # ores', [100, 1000, 10000], 'mining');
-cnt('thieve', 'Cutpurse', 'Steal something # times', [50, 500, 5000], 'thieving');
-cnt('cook', 'Chef', 'Cook # dishes', [100, 1000, 10000], 'cooking');
-cnt('smelt', 'Furnace Hand', 'Smelt # bars', [50, 500, 5000], 'smithing');
-cnt('smith', 'Hammerhand', 'Smith # pieces', [25, 250, 2500], 'smithing');
-cnt('craft', 'Artisan', 'Craft # things', [25, 250, 2500], 'crafting');
-cnt('kill', 'Slayer', 'Defeat # creatures', [50, 500, 5000], 'attack');
-[50, 500, 5000].forEach(g => { const a = A.find(x => x.id === 'kill_' + g); a.desc = `Defeat ${DQ.fmt(g)} creatures near your level.`; a.val = () => (S().fairKills && S().fairKills.n) || 0; });
-cnt('harvest', 'Green Thumb', 'Harvest # crops', [50, 500, 5000], 'farming');
-cnt('collect', 'Rancher', 'Collect from your animals # times', [25, 250, 2500], 'farming');
-cnt('alch', 'Alchemist', 'Cast alchemy # times', [25, 250, 2500], 'magic');
-[1000, 100000, 10000000].forEach((g, i) => ach(`earn_${g}`, ['Pocket Change', 'Well Off', 'Tycoon'][i], `Earn ${DQ.fmt(g)} coins in total.`, g, () => S().stats.earned, [100, 2000, 50000][i], 'coin'));
+D.SKILLS.forEach(s => ach(`${s.id}_99`, `${s.name} Master`, `Reach ${s.name} level 99.`, 99, () => DQ.lvl(s.id), 15000, s.id));
 ach('adv_99', 'Paragon', 'Reach Hero level 99.', 99, () => DQ.advLvl(), 100000, 'star');
 ach('visit_all', 'Well Travelled', 'Visit every town.', D.TOWNS.length, () => Object.values(S().towns).filter(t => t.visited).length, 5000, 'map');
 ach(`quests_${D.QUESTS.length}`, 'Questmaster', `Complete ${D.QUESTS.length} quests.`, D.QUESTS.length, () => Object.values(S().q).filter(q => q.s === 'done').length, 25000, 'quest');
-ach('first_buy', 'Open for Business', 'Buy something from a shop.', 1, () => S().stats.bought, 50, 'shop');
-ach('first_sell', 'Fair Trade', 'Sell an item.', 1, () => S().stats.sold, 25, 'coin');
-ach('first_equip', 'Dressed for the Part', 'Equip a piece of gear.', 1, () => S().stats.equipped, 50, 'shield');
-ach('tool_upgrade', 'Right Tool for the Job', 'Buy an upgraded tool.', 1, () => S().stats.tools, 200, 'hammer');
 ach('die_1', 'Oh Dear', 'Be defeated for the first time.', 1, () => S().stats.deaths, 25, 'skull');
-ach('die_10', 'Persistent', 'Be defeated 10 times.', 10, () => S().stats.deaths, 250, 'skull');
-ach('rare_drop', 'Lucky Day', 'Find a rare item.', 1, () => S().stats.rare, 500, 'gem');
-ach('dbl_xp', 'Quick Study', 'Reach level 50 in any skill.', 50, () => DQ.maxLvl(), 2000, 'star');
 
 D.UNL = {};
 const unl = (sk, l, name) => { if (l <= 1) return; ((D.UNL[sk] = D.UNL[sk] || {})[l] = D.UNL[sk][l] || []).push(name); };
@@ -23876,7 +23857,7 @@ DQ.checkAch = () => {
       try { window.dqNative && window.dqNative.achievement(a.id); } catch (e) {}
     }
   }
-  fresh.forEach((a, i) => DQ.notify({ kind: 'ach', key: 'ach:' + a.id, icon: a.ic, col: '#f3d58a', title: `Achievement: ${a.name}`, text: `${a.desc} +${fmt(a.coins)} coins.`, action: { label: 'View achievements', fn: () => DQ.go('achievements') }, sound: DQ.sim.settling || i ? false : 'ach', ttl: 8000 }));
+  fresh.forEach((a, i) => DQ.notify({ kind: 'ach', key: 'ach:' + a.id, icon: a.ic, col: '#f3d58a', title: `Achievement: ${a.name}`, text: `${a.did || a.desc} +${fmt(a.coins)} coins.`, action: { label: 'View achievements', fn: () => DQ.go('achievements') }, sound: DQ.sim.settling || i ? false : 'ach', ttl: 8000 }));
   if (fresh.length) DQ.emit('ach');
   DQ.achDirty = false;
 };
@@ -26351,7 +26332,7 @@ UI.needTiles=(cost,o)=>`<span class="need-tiles">${Object.entries(cost||{}).map(
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, { $, $$, ico, fmt, fmtK, esc, clamp } = DQ;
 const S = () => DQ.S, { itm } = UI;
-Object.assign(UI, { mapSel: null, shopTab: 'buy', shopQty: 1, bankFilter: 'all', bankQ: '', questTab: null, achFilter: 'todo', selFrom: 'pack', traveling: false });
+Object.assign(UI, { mapSel: null, shopTab: 'buy', shopQty: 1, bankFilter: 'all', bankQ: '', questTab: null, selFrom: 'pack', traveling: false });
 const CAT = { all: 'All', armour: 'Armour', weapon: 'Weapons', jewel: 'Jewellery', tool: 'Tools', food: 'Food', potion: 'Potions', resource: 'Materials', craft: 'Crafting items', gem: 'Gems', farm: 'Farming', other: 'Other' };
 const CAT_ORDER = Object.keys(CAT);
 const ING = new Set(); Object.values(D.RECIPES).forEach(r => Object.keys(r.in).forEach(k => ING.add(k)));
@@ -26586,13 +26567,7 @@ UI.V.bank = () => `<section class="panel shophead"><div><h2>Bank</h2><small clas
   <div class="chargrid bank-layout"><section class="panel"><div class="phead bank-filters">${UI.storeControls(S().bank, UI.bankFilter, 'bank')}<input id="bankq" class="search" data-in="bankq" placeholder="Search" value="${esc(UI.bankQ)}" aria-label="Search bank"></div>${UI.inventoryPicker('bank')}<div class="slots big" id="bankgrid">${UI.bankGrid()}</div></section>
   <section class="panel" id="detailbox">${UI.detail(UI.sel, UI.selFrom)}</section></div>`;
 
-UI.V.achievements = () => {
-  const f = UI.achFilter || 'todo', done = D.ACH.filter(a => S().ach[a.id]).length;
-  const list = D.ACH.filter(a => f === 'all' || (f === 'done' ? S().ach[a.id] : !S().ach[a.id])).sort((a, b) => (!!S().ach[b.id] - !!S().ach[a.id]) || (Math.min(1, b.val() / b.goal) - Math.min(1, a.val() / a.goal)));
-  const cut = false, shown = cut ? list.slice(0, 12) : list;
-  return `<section class="panel shophead"><div><h2>${done} of ${D.ACH.length} earned</h2></div><div class="tabs">${[['all', 'All'], ['todo', 'In progress'], ['done', 'Earned']].map(([k, n]) => `<button class="tab ${f === k ? 'on' : ''}" data-do="achfilter" data-a="${k}">${n}</button>`).join('')}</div></section>
-    <div class="achgrid">${shown.map(a => { const v = Math.min(a.goal, a.val() || 0), ok = !!S().ach[a.id]; return `<div class="ach ${ok ? 'ok' : ''}"><span class="ai">${ico(ok ? a.ic : a.ic)}</span><div><b>${a.name}</b><small>${a.desc}</small><span class="bar"><i style="width:${v / a.goal * 100}%"></i></span><small class="ach-foot"><span>${ok ? 'Earned' : `${fmtK(v)} of ${fmtK(a.goal)}`}</span><span>${ico('coin')}${fmt(a.coins)}</span></small></div></div>`; }).join('') || (f === 'done' ? UI.emptyState('shelf', 'A shelf, dusted and waiting.', 'Achievements you earn are kept here.') : UI.emptyState('shelf', 'The shelf’s starting to bend.', 'You’ve earned every achievement.'))}</div>${cut ? `<div class="btnrow" style="justify-content:center;margin-top:12px"><button class="btn" data-do="achall">Show all ${list.length} in progress</button></div>` : ''}`;
-};
+UI.V.achievements = () => `<section class="panel"><h2>Achievements</h2><p>${D.ACH.filter(a => S().ach[a.id]).length} of ${D.ACH.length} done</p></section>`;
 
 const tog = (k, label, sub) => `<button class="tog ${(k === 'unlockReveals' ? !(S().settings[k] === false && S().settings.unlockRevealsChosen) : S().settings[k]) ? 'on' : ''}" data-do="set" data-a="${k}"><span class="sw"></span><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
 const slider = (k, label) => `<label class="slide"><span>${label}</span><input type="range" min="0" max="100" value="${Math.round(S().settings[k] * 100)}" data-in="${k}" aria-label="${label}"><b class="mono">${Math.round(S().settings[k] * 100)}%</b></label>`;
@@ -26620,7 +26595,6 @@ function welcome(sum, gap) {
 const refresh = () => { if(UI.view==='combat'&&UI.updateEncounter){UI.updateEncounter();return;} if (UI._rt) return; UI._rt = setTimeout(() => { UI._rt = 0; if(UI.view==='combat'&&UI.updateEncounter)UI.updateEncounter();else UI.render(false); }, 120); };
 UI.refresh = refresh;
 const DO = {
-  achall: () => { UI.achAll = true; UI.render(false); },
   noop: () => {}, go: a => DQ.go(a),
   taskmap: town => { UI.mapSel = town; DQ.go('map'); },
   lockedmore: key => { (UI.lockedOpen = UI.lockedOpen || {})[key] = !UI.lockedOpen[key]; UI.render(false); },
@@ -26732,7 +26706,6 @@ const DO = {
   packfilter: a => { UI.packFilter = a; UI.render(false); },
   storeshow: (where, v) => { if (where === 'bank') UI.bankFilter = v; else UI.packFilter = v; UI.render(false); },
   storesort: (where, v) => { if (!SORTS.some(([id]) => id === v)) return; S().settings.packSort = v; DQ.save(); UI.render(false); },
-  achfilter: a => { UI.achFilter = a; UI.render(false); },
   hidetut: () => { S().tut.hidden = true; UI.render(false); },
   set: a => { const s = S().settings; if (a === 'unlockReveals') { const on = !(s[a] === false && s.unlockRevealsChosen); s[a] = !on; s.unlockRevealsChosen = true; } else s[a] = !s[a]; DQ.audioApply(); DQ.musicRefresh(); UI.renderHud(); UI.render(false); },
   tasksound: a => { S().settings.taskSounds = a; DQ.audioInit(); UI.render(false); },
@@ -31868,7 +31841,7 @@ Object.assign(lessons,{
  hirelings:{towards:'Give them a number and they stop when they reach it. Everything they gather goes in your bank and stays there.',title:'Workers',text:'Hire somebody and give them a job. They gather while you do other things, for as long as you can pay their wages.',goal:'Pick something you’re short of, check the wage and put somebody on it.',art:['skill','farming']},
  research:{towards:'A finished study teaches you a recipe or gives you a lasting bonus, and it says which before you pay. From level 40 you write books of your own.',title:'Scholarship',text:'Pick a study and pay for it, and it runs by itself. You can have one going in each slot, or leave Field notes in there and they carry on.',goal:'Start one you can afford, then get on with something else while it runs.',art:['item','rune']},
  museum:{title:'The museum',text:'Every creature you meet, beast you raise, relic you find and trophy you earn gets a place here. The Hall of Creatures also asks for one drop from each creature.',towards:'Fill a whole wing and you get a small permanent bonus.',goal:'Look for the wing closest to full and see what it needs.'},
- achievements:{title:'Achievements',text:'Things you reach just by playing: catches, kills, restorations and some odder ones.',towards:'Some come with a title you can wear.',goal:'Find the one closest to done.'},
+ achievements:{title:'Achievements',text:'A tile for every skill you take to 99, and seventeen things you only do once.',towards:'Each one pays coins the moment you do it.',goal:'Pick one you’d like to do, and have a go.'},
  bestiary:{towards:'A creature’s page tells you its weaknesses, drops, habits and story. Any other page makes that work a little quicker.',title:'Your field guide',text:'Everything you fight, catch, gather and make has a page here that fills in as you go. Click one to see what you know and what comes next.',goal:'Choose something you’ve met and check how close you are to its next entry.',art:['creature','lanternmoth']}
 });
 const STEPS={
@@ -31895,7 +31868,7 @@ const STEPS={
  hirelings:[[['skill','farming'],'Hire a worker and give them a job.'],[['icon','coin'],'They gather while you do other things, for wages.'],[['icon','quest'],'Try this: a material you’re short of.']],
  research:[[['item','rune'],'Pay for a study and it runs by itself.'],[['icon','book'],'Studies teach you things. Field notes are for the XP.'],[['icon','quest'],'Try this: a study you can afford.']],
  museum:[[['icon','museum'],'Everything you find gets a spot here.'],[['icon','star'],'Fill a wing for a small lasting bonus.'],[['icon','quest'],'Try this: the wing closest to full.']],
- achievements:[[['icon','trophy'],'Milestones tick themselves off as you play.'],[['icon','star'],'Some give a title to wear.'],[['icon','quest'],'Try this: the one closest to done.']],
+ achievements:[[['icon','trophy'],'Feats are things you only do once.'],[['icon','star'],'Every skill has a tile for level 99.'],[['icon','quest'],'Try this: pick a feat you’d like to do.']],
  bestiary:[[['icon','book'],'Everything you do fills its page here.'],[['creature','lanternmoth'],'Each new entry tells you more about it.'],[['icon','quest'],'Try this: the page closest to its next entry.']]
 };
 for(const k of Object.keys(STEPS))if(lessons[k])lessons[k].steps=STEPS[k];
@@ -31954,7 +31927,6 @@ const TIPS={
   hirelings:{tips:[['#view [data-do="hire"]','Hire someone'],['#view [data-do="refreshboard"]','New faces, for a fee']]},
   research:{tips:[['#view .study-card[aria-pressed="true"],#view .study-card.selected,#view .study-card','Pick a study'],['#view [data-do="rstart"]','Runs by itself']]},
   museum:{tips:[['#view aside.mu-card','Things you could add next','below']]},
-  achievements:{tips:[['#view [data-do="achfilter"].on','Closest to done']]},
   bestiary:{tips:[['#view .gi.on','Chapters'],['#view .gt.on','Fills in as you play']]}
 };
 let tipBox=null,tipLesson=null,tipSig='';
@@ -56258,6 +56230,107 @@ A.GAUNTLET = { sizes: { wall: [126, 176], bars: [174, 146], beam: [174, 82], ste
   goat: () => { const f = A.VIEWS && A.VIEWS.side && A.VIEWS.side.goat; return f && f.G ? page().pic('card:gaunt:goat', () => f.G()) : null; },
   goatFace: () => { const f = A.VIEWS && A.VIEWS.side && A.VIEWS.side.goat; return f && f.G ? page().pic('card:gaunt:goatface', () => { const s = f.G(), g = new G(48, 48); for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) g.d[y * 48 + x] = s.at(x + 18, y + 2); return g; }) : null; },
   hero: (pose, n) => { const o = Q.heroOpts && Q.heroOpts(Q.S && Q.S.look); return o && H.HERO ? page().pic(`card:gaunt:run:${pose}:${n}:${JSON.stringify(o)}`, () => runner(o, pose, n)) : null; } };
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt, H = A && A.HANDMADE; if (!H) return;
+const { G, P, rim, pic, loc } = H, box = (g, x0, y0, x1, y1, c, on) => g.poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], c, on);
+const lay = (g, ps, f) => { const h = new G(); f(h); return g.lay(h.outline(rim(ps.map(p => [p, p.x]), ps[0].x))); };
+const D = (id, f) => pic('feat:' + id, () => { const g = new G(); f(g); return g; });
+
+D('boots', g => { const L = P.leather, B = P.brown, R = P.red, S = P.linen;
+  const boot = (ox, oy, open) => { const at = a => a.map(([x, y]) => [x + ox, y + oy]);
+    lay(g, [L, B, P.dark], h => { h.poly(at([[4, 5], [17, 3], [19, 24], [27, 30], [32, 35], [33, 42], [5, 42], [6, 26]]), L.m); h.poly(at([[4, 5], [9, 4], [11, 25], [8, 42], [5, 42], [6, 26]]), L.l); h.poly(at([[14, 3], [17, 3], [19, 24], [27, 30], [32, 35], [33, 42], [26, 42], [24, 34], [16, 29]]), L.d, L);
+      h.poly(at([[3, 4], [17, 1], [18, 7], [4, 10]]), B.m); h.poly(at([[3, 4], [10, 2.4], [11, 8.4], [4, 10]]), B.l); h.poly(at([[4, 42], [34, 42], [34, 46], [16, 46], [15, 44], [12, 44], [12, 46], [4, 46]]), P.dark.m); h.line(at([[5, 42], [33, 42]]), P.dark.l);
+      if (open) { h.poly(at([[25, 40], [34, 38], [35, 41], [27, 43]]), P.dark.x); h.line(at([[27, 41], [33, 40]]), S.m); }
+      for (const [x, y] of [[13, 14], [14, 19], [16, 24]]) h.line(at([[x - 3, y + 1], [x + 2, y]]), S.m); h.line(at([[13, 15], [16, 23]]), S.d); }); };
+  boot(27, 12, false); boot(2, 15, true);
+  lay(g, [R], h => { h.poly([[41, 30], [48, 29], [50, 36], [43, 38]], R.m); h.poly([[41, 30], [45, 29.4], [45, 37], [43, 38]], R.l); }); g.dots([[42, 32], [43, 35], [47, 31], [48, 34], [45, 36]], S.l);
+  lay(g, [S], h => h.line([[15, 30], [8, 33], [6, 39], [9, 42]], S.l)); });
+
+D('dented', g => { const I = P.steel, W = P.white, L = P.leather, R = P.ruby;
+  lay(g, [L], h => { h.poly([[8, 38], [12, 38], [15, 52], [24, 59], [21, 61], [11, 55]], L.m); h.line([[10, 40], [13, 52], [21, 59]], L.l); });
+  lay(g, [I], h => { h.poly([[4, 40], [5, 25], [11, 14], [20, 8], [31, 7], [36, 12], [34, 19], [41, 22], [48, 17], [53, 26], [55, 40], [47, 44], [30, 46], [12, 44]], I.m); h.poly([[4, 40], [5, 25], [11, 14], [20, 8], [31, 7], [24, 14], [16, 24], [13, 43], [12, 44]], I.l); h.poly([[48, 17], [53, 26], [55, 40], [47, 44], [38, 45], [44, 36], [44, 27]], I.d);
+    h.poly([[36, 12], [34, 19], [41, 22], [48, 17], [46, 26], [39, 29], [30, 24], [31, 15]], I.d); h.poly([[34, 19], [41, 22], [46, 19], [44, 25], [38, 26], [33, 22]], I.x); h.line([[30, 24], [26, 29], [27, 33]], I.d);
+    h.poly([[2, 38], [13, 41], [30, 43], [47, 41], [57, 37], [58, 42], [47, 47], [30, 49], [12, 47], [2, 43]], I.l); h.poly([[30, 43], [47, 41], [57, 37], [58, 42], [47, 47], [30, 49]], I.m); h.dots([[8, 42], [18, 45], [30, 46], [42, 45], [52, 42]], I.x); });
+  lay(g, [W, R], h => { h.poly([[33, 61], [34, 56], [49, 58], [62, 57], [62, 61]], W.l); h.line([[36, 60], [60, 60]], W.d); });
+  lay(g, [W], h => { h.ell(46, 50, 10, 9.6, W.m); h.poly([[36, 50], [38, 43], [46, 40], [50, 41], [42, 47], [41, 58], [38, 56]], W.l); h.poly([[52, 42], [57, 50], [53, 58], [46, 60], [49, 54], [51, 48]], W.d, W); h.ell(46, 50, 5.6, 5.4, W.d, W); h.ell(46, 50, 4.4, 4.2, W.m, W); h.ell(46, 50, 1.8, 1.8, W.x, W); }); });
+
+D('map', g => { const S = P.paper, W = P.water, N = P.green, T = P.stone, R = P.red, O = P.soil;
+  lay(g, [S], h => { h.poly([[3, 14], [18, 10], [32, 13], [47, 9], [61, 13], [60, 34], [61, 53], [46, 50], [32, 54], [18, 51], [4, 55], [5, 35]], S.m); h.poly([[3, 14], [18, 10], [18, 51], [4, 55], [5, 35]], S.l); h.poly([[32, 13], [47, 9], [46, 50], [32, 54]], S.l); h.poly([[18, 10], [21, 10.8], [21, 51.6], [18, 51]], S.d); h.poly([[47, 9], [50, 10], [49, 50.7], [46, 50]], S.d);
+    h.poly([[45, 39], [51, 35], [60, 37], [61, 53], [46, 50], [32, 54], [30, 52], [38, 46]], W.l, S); h.line([[49, 43], [53, 42]], W.m); h.line([[51, 47], [56, 46]], W.m); h.line([[40, 49], [44, 48]], W.m);
+    h.poly([[8, 21], [14, 17], [22, 19], [26, 25], [20, 29], [11, 28]], N.l, S); h.poly([[14, 24], [22, 21], [26, 25], [20, 29], [11, 28]], N.m, N); for (const x of [36, 42, 52]) { h.poly([[x, 26], [x + 4, 17 + x % 3], [x + 8, 26]], T.m); h.poly([[x, 26], [x + 4, 17 + x % 3], [x + 4, 26]], T.l); }
+    for (let i = 0; i < 4; i++) h.poly([[27 + i, 30 + i], [29 + i, 30], [30 + i, 34]], N.d); h.ell(12, 45, 5, 4, O.l, S); h.ell(12, 45, 3.8, 2.9, S.l, O); });
+  const road = [[9, 38], [15, 35], [22, 37], [28, 40], [33, 34], [38, 30], [45, 31], [51, 29], [56, 23]]; for (let i = 0; i + 1 < road.length; i++) { const [a, b] = [road[i], road[i + 1]]; g.line([a, [a[0] + (b[0] - a[0]) * .55, a[1] + (b[1] - a[1]) * .55]], R.m); g.line([[a[0], a[1] + 1], [a[0] + (b[0] - a[0]) * .55, a[1] + 1 + (b[1] - a[1]) * .55]], R.d); }
+  for (const [x, y, p] of [[9, 36, P.blue], [33, 32, P.yellow], [57, 21, R]]) lay(g, [p, P.iron], h => { h.line([[x, y - 4], [x, y + 1]], P.iron.d); h.ell(x + .5, y - 6, 3, 3, p.m); h.poly([[x - 2, y - 8], [x + 1, y - 9], [x, y - 6], [x - 2, y - 5]], p.l, p); }); });
+
+D('table', g => { const W = P.oak, T = P.wood, C = P.white, M = P.teal, F = P.fire, B = P.blue;
+  lay(g, [T], h => { h.poly([[46, 14], [59, 12], [60, 37], [47, 38]], T.m); h.poly([[49, 18], [52, 17.6], [53, 37], [50, 37]], T.x); h.poly([[55, 17], [57, 16.8], [58, 37], [56, 37]], T.x); h.poly([[46, 14], [59, 12], [59, 16], [46, 18]], T.l); h.poly([[44, 38], [61, 37], [62, 41], [45, 42]], T.l); h.poly([[45, 41], [48, 41], [47, 61], [44, 61]], T.m); h.poly([[58, 41], [61, 41], [63, 61], [60, 61]], T.d); });
+  lay(g, [W], h => { h.poly([[8, 40], [13, 40], [12, 61], [7, 61]], W.m); h.poly([[42, 40], [47, 40], [49, 61], [44, 61]], W.d); h.poly([[12, 44], [43, 44], [43, 48], [12, 48]], W.d); });
+  lay(g, [W], h => { h.poly([[6, 33], [47, 33], [53, 40], [2, 40]], W.l); h.poly([[2, 40], [53, 40], [53, 44], [2, 44]], W.m); h.poly([[40, 40], [53, 40], [53, 44], [38, 44]], W.d); h.line([[10, 36], [24, 36]], W.m); h.line([[30, 38], [45, 38]], W.m); });
+  lay(g, [C, F], h => { h.poly([[24, 15], [29, 15], [29, 34], [23, 34]], C.m); h.poly([[24, 15], [26, 15], [26, 34], [23, 34]], C.l); h.poly([[29, 19], [31, 21], [30, 25], [29, 25]], C.d); h.poly([[21, 33], [32, 33], [30, 37], [23, 37]], P.iron.m); h.poly([[24, 13], [26, 5], [29, 11], [28, 15], [25, 15]], F.m); h.poly([[25, 13], [26, 9], [28, 13], [27, 15]], F.h); });
+  const mug = (x, y, p, away) => lay(g, [p], h => { const s = away ? 1 : -1; h.poly(s > 0 ? [[x + 8, y + 2], [x + 12, y + 3], [x + 12, y + 7], [x + 8, y + 9], [x + 8, y + 7], [x + 10, y + 6], [x + 10, y + 4], [x + 8, y + 4]] : [[x, y + 2], [x - 4, y + 3], [x - 4, y + 7], [x, y + 9], [x, y + 7], [x - 2, y + 6], [x - 2, y + 4], [x, y + 4]], p.m); h.poly([[x, y], [x + 9, y], [x + 8, y + 12], [x + 1, y + 12]], p.m); h.poly([[x, y], [x + 4, y], [x + 4, y + 12], [x + 1, y + 12]], p.l); h.poly([[x, y], [x + 9, y], [x + 8, y + 2], [x + 1, y + 2]], p.d); });
+  mug(9, 24, B, false); mug(35, 25, M, true);
+  lay(g, [C], h => { h.poly([[14, 38], [22, 36.6], [32, 38], [31, 40], [22, 41.6], [15, 40]], C.l); h.line([[18, 39], [28, 39]], C.d); }); });
+
+D('books', g => { const S = P.paper, all = [[7, 53, 50, 8, P.red, 0], [11, 45, 46, 8, P.blue, 1], [5, 38, 48, 7, P.green, 0], [13, 30, 43, 8, P.brown, 1], [9, 23, 42, 7, P.purple, 0], [15, 15, 38, 8, P.teal, 0]];
+  for (const [x, y, w, t, p, flip] of all) lay(g, [p, S], h => { box(h, x, y, x + w, y + t, p.m); box(h, x, y, x + w, y + 2, p.l); box(h, x, y + t - 2, x + w, y + t, p.d); const e = flip ? x : x + w - 9; box(h, flip ? x : x + 8, y + 2, flip ? x + w - 8 : x + w, y + t - 2, S.l); h.line([[flip ? x + 2 : x + 10, y + 3], [flip ? x + w - 12 : x + w - 3, y + 3]], S.d); box(h, flip ? x + w - 8 : x, y, flip ? x + w : x + 8, y + t, p.m); box(h, flip ? x + w - 8 : x, y, flip ? x + w - 5 : x + 3, y + t, p.l); h.line([[flip ? x + w - 3 : x + 5, y + 2], [flip ? x + w - 3 : x + 5, y + t - 3]], P.gold.m); });
+  lay(g, [P.green], h => { h.poly([[54, 41], [59, 42], [60, 49], [57, 52], [56, 46], [53, 43]], P.green.l); h.line([[55, 42], [58, 49]], P.green.d); });
+  lay(g, [P.brown, S], h => { const q = loc(17, 13, -9); h.poly(q([[0, 0], [30, 0], [30, -6], [0, -6]]), P.brown.m); h.poly(q([[2, -1.6], [30, -1.6], [30, -4.6], [2, -4.6]]), S.l); h.poly(q([[0, 0], [5, 0], [5, -6], [0, -6]]), P.brown.l); });
+  lay(g, [P.white, P.black], h => { h.poly([[33, 8], [47, 1], [50, 2], [46, 6], [37, 9]], P.white.l); h.line([[32, 9], [46, 3]], P.white.d); }); });
+
+D('bells', g => { const W = P.dark, O = P.rope;
+  const bell = (x, y, s, p, chip) => { lay(g, [O], h => h.line([[x, 11], [x, y + 1]], O.m)); lay(g, [P.iron], h => h.ell(x + .5, y + 15 * s, 2.4, 2.4, P.iron.m));
+    lay(g, [p], h => { h.poly([[x - 2, y], [x + 3, y], [x + 5 * s, y + 4 * s], [x + 6 * s, y + 10 * s], [x + 9 * s, y + 14 * s], [x - 8 * s, y + 14 * s], [x - 5 * s, y + 10 * s], [x - 4 * s, y + 4 * s]], p.m); h.poly([[x - 2, y], [x, y], [x - 1, y + 5 * s], [x - 2 * s, y + 10 * s], [x - 3 * s, y + 14 * s], [x - 8 * s, y + 14 * s], [x - 5 * s, y + 10 * s], [x - 4 * s, y + 4 * s]], p.l); h.poly([[x + 3, y + 2], [x + 5 * s, y + 4 * s], [x + 6 * s, y + 10 * s], [x + 9 * s, y + 14 * s], [x + 5 * s, y + 14 * s], [x + 3 * s, y + 8 * s]], p.d, p);
+      h.line([[x - 6 * s, y + 11 * s], [x + 6 * s, y + 11 * s]], p.d); if (chip) { for (const [a, b] of [[4, 13], [5, 13], [5, 12], [6, 13], [4, 14], [5, 14], [6, 14], [3, 14]]) h.px(x + a * s, y + b * s, null); } }); };
+  lay(g, [W], h => { h.poly([[2, 7], [61, 5], [62, 10], [2, 12]], W.m); h.poly([[2, 7], [61, 5], [61, 7], [2, 9]], W.l); h.dots([[8, 9], [30, 9], [55, 8]], P.iron.l); });
+  bell(43, 42, 1, P.copper); bell(13, 16, 1.15, P.bronze); bell(48, 15, 1.3, P.steel, true); bell(24, 37, 1.3, P.gold);
+  lay(g, [O], h => { h.poly([[9, 8], [15, 7], [16, 11], [10, 12]], O.l); h.poly([[21, 7], [26, 7], [27, 11], [22, 11]], O.l); h.poly([[44, 6], [50, 6], [50, 10], [45, 10]], O.l); }); });
+
+D('wall', g => { const T = P.stone, M = P.linen, W = P.wood, I = P.steel, R = P.red;
+  const rows = [[54, 7, [3, 17, 32, 47, 61]], [47, 7, [3, 10, 25, 39, 54, 61]], [40, 7, [3, 18, 31, 46, 61]], [33, 7, [3, 11, 26, 40, 53]], [26, 7, [3, 19, 33, 41]]]; lay(g, [M], h => { h.poly([[3, 26], [42, 26], [42, 33], [54, 33], [54, 40], [61, 40], [61, 61], [3, 61]], M.d); });
+  rows.forEach(([y, t, xs], r) => { for (let i = 0; i + 1 < xs.length; i++) { const a = xs[i], b = xs[i + 1] - 1, red = r === 2 && i === 1, p = red ? R : T, k = (r * 3 + i * 2) % 5; box(g, a, y, b, y + t - 1, p.m); g.poly([[a, y], [b, y], [b - 2, y + 2], [a + 2 + k % 2, y + 2], [a + 1, y + t - 2], [a, y + t - 1]], p.l); g.line([[a + 3, y + t - 2], [b - 1, y + t - 2]], p.d); if (k === 2) g.line([[a + 5, y + 3], [a + 8, y + 4]], p.d); } });
+  lay(g, [M], h => { h.poly([[2, 24], [12, 21], [24, 23], [34, 21], [43, 24], [42, 27], [3, 27]], M.m); h.poly([[2, 24], [12, 21], [24, 23], [22, 25], [8, 25]], M.l); }); g.dots([[31, 24], [32, 24], [31, 25], [32, 25], [29, 23], [31, 22], [33, 22], [34, 23]], M.x);
+  lay(g, [I, W], h => { const q = loc(16, 25, -48); h.poly(q([[-1, 0], [5, -5], [12, -5.4], [14, 0], [12, 5.4], [5, 5]]), I.m); h.poly(q([[-1, 0], [5, -5], [12, -5.4], [14, 0]]), I.l); h.poly(q([[13, -1], [17, -1], [17, 1], [13, 1]]), I.d); h.poly(q([[16, -2], [26, -2.4], [27, 0], [26, 2.4], [16, 2]]), W.m); h.poly(q([[16, -2], [26, -2.4], [27, 0], [16, 0]]), W.l); });
+  lay(g, [T], h => { h.poly([[45, 27], [56, 24], [59, 30], [48, 33.4]], T.m); h.poly([[45, 27], [56, 24], [57, 26], [46, 29]], T.l); }); });
+
+D('keys', g => { const O = P.iron, S = P.paper;
+  const key = (deg, n, p, bow, bits) => lay(g, [p], h => { const q = loc(31, 16, deg); h.poly(q([[8, -4], [12, -6], [17, -4.6], [19, 0], [17, 4.6], [12, 6], [8, 4], [7, 0]]), p.m); h.poly(q([[8, -4], [12, -6], [17, -4.6], [19, 0], [8, 0]]), p.l, p); bow(h, q, p); h.poly(q([[18, -1.6], [n, -1.6], [n, 1.6], [18, 1.6]]), p.m); h.line(q([[19, -1], [n - 1, -1]]), p.l); for (const [u, v] of bits) h.poly(q([[u, 1], [u + 2.4, 1], [u + 2.4, v], [u, v]]), p.d); });
+  const round = (h, q, p) => h.poly(q([[10.6, -2.4], [14.6, -2.4], [15.6, 0], [14.6, 2.4], [10.6, 2.4], [9.6, 0]]), null), heart = (h, q) => { h.poly(q([[10, -3], [13, -3.4], [13, -.6], [10, -.6]]), null); h.poly(q([[10, .8], [13, .8], [13, 3.4], [10, 3]]), null); };
+  key(163, 29, P.old, round, [[22, 4], [26, 3.4]]); key(14, 28, P.copper, heart, [[22, 4], [25, 5]]); key(143, 34, P.bronze, heart, [[27, 5], [31, 4]]); key(37, 34, P.iron, round, [[26, 5], [30, 4]]); key(124, 43, P.steel, round, [[34, 5], [39, 5]]); key(57, 44, P.gold, round, [[36, 5], [40, 6]]); key(106, 45, P.iron, heart, [[36, 5], [41, 5]]); key(81, 45, P.bronze, round, [[36, 6], [41, 4]]);
+  lay(g, [O], h => { h.ell(31, 15, 13, 12.4, O.m); h.ell(31, 15, 10, 9.4, null); for (let y = 0; y < 30; y++) for (let x = 0; x < 64; x++) if (((x + .5 - 31) / 10) ** 2 + ((y + .5 - 15) / 9.4) ** 2 <= 1) h.d[y * 64 + x] = null; h.poly([[18, 15], [20, 7], [28, 2.4], [34, 3], [26, 6], [21, 15]], O.l, O); h.poly([[44, 15], [42, 22], [34, 28], [30, 27], [38, 23], [41, 15]], O.d, O); });
+  lay(g, [S, P.red], h => { h.line([[41, 12], [46, 12]], P.red.m); h.poly([[46, 9], [50, 6], [61, 9], [60, 18], [49, 16], [45, 13]], S.l); h.poly([[49, 14], [60, 16], [60, 18], [49, 16]], S.d); h.line([[51, 10], [57, 11]], P.blue.d); h.line([[50, 12], [55, 13]], P.blue.d); }); });
+
+D('guide', g => { const S = P.paper, C = P.green, B = P.brown, R = P.red;
+  lay(g, [C], h => { h.poly([[1, 22], [31, 28], [62, 20], [62, 56], [32, 62], [2, 58]], C.d); });
+  lay(g, [S], h => { h.poly([[4, 16], [14, 13], [25, 16], [31, 22], [31, 58], [24, 53], [14, 51], [5, 54]], S.l); h.poly([[31, 22], [38, 15], [50, 12], [59, 15], [58, 52], [49, 50], [39, 53], [31, 58]], S.m); h.poly([[24, 16], [31, 22], [31, 58], [27, 55], [27, 20]], S.d); h.poly([[31, 22], [35, 18], [34, 56], [31, 58]], S.d);
+     for (let y = 0; y < 26; y++) for (let x = 0; x < 64; x++) if (((x - 59) / 6) ** 2 + ((y - 15) / 7) ** 2 <= 1) h.d[y * 64 + x] = null; h.dots([[54, 19], [53, 16], [57, 22]], S.d); });
+   const W = B.d; g.line([[8, 34], [11, 29], [12, 25], [14, 29], [21, 29], [24, 33], [23, 36], [20, 36]], W); g.line([[8, 34], [10, 37], [19, 37]], W); for (const x of [10, 13, 16, 19]) g.line([[x, 37], [x - 1, 42]], W); g.line([[23, 30], [26, 25]], W); g.px(10, 32, W); g.line([[7, 46], [23, 46]], S.d); g.line([[8, 49], [18, 48]], S.d);
+  for (const y of [21, 25, 29]) g.line([[39, y], [50 - y % 3, y - 1]], S.d);
+   const M = P.soil; g.poly([[43, 41], [46, 37], [51, 37], [54, 41], [53, 45], [48, 44], [44, 46]], M.m); for (const [x, y] of [[42, 35], [46, 32], [51, 32], [55, 35]]) g.poly([[x - 1, y], [x + 1, y - 2], [x + 2, y + 1], [x, y + 3]], M.m); g.line([[38, 48], [41, 49]], M.l); g.px(57, 43, M.l);
+  lay(g, [R], h => { h.poly([[29, 23], [33, 23], [33, 61], [31, 58], [29, 61]], R.m); h.poly([[29, 23], [31, 24], [31, 58], [29, 61]], R.l); }); });
+
+D('statue', g => { const T = P.stone, L = P.slate, N = P.green;
+  lay(g, [T], h => { h.poly([[14, 52], [49, 52], [52, 61], [11, 61]], T.m); h.poly([[14, 52], [24, 52], [22, 61], [11, 61]], T.l); h.poly([[42, 52], [49, 52], [52, 61], [44, 61]], T.d); h.poly([[17, 44], [46, 44], [47, 52], [16, 52]], T.l); h.poly([[37, 44], [46, 44], [47, 52], [37, 52]], T.m); h.line([[17, 51], [46, 51]], T.d); });
+  lay(g, [T], h => { h.poly([[44, 15], [47, 14], [49, 44], [45, 44]], T.m); h.line([[45, 16], [46, 43]], T.l); h.poly([[41, 22], [51, 21], [51, 24], [41, 25]], T.d); });
+  lay(g, [T], h => { h.poly([[22, 24], [30, 21], [38, 23], [42, 28], [47, 27], [48, 31], [40, 34], [38, 32], [39, 44], [32, 44], [31, 37], [29, 44], [21, 44], [23, 34], [18, 36], [15, 31], [18, 26]], T.m); h.poly([[22, 24], [30, 21], [29, 30], [27, 37], [26, 44], [21, 44], [23, 34], [18, 36], [15, 31], [18, 26]], T.l); h.poly([[38, 23], [42, 28], [47, 27], [48, 31], [40, 34], [38, 32], [39, 44], [35, 44], [35, 33]], T.d, T); h.line([[23, 34], [38, 33]], T.d); h.line([[18, 31], [22, 30]], T.d); });
+  lay(g, [T], h => { h.poly([[21, 11], [24, 7], [32, 6], [38, 9], [39, 16], [41, 18], [39, 20], [37, 23], [30, 25], [24, 23], [21, 18]], T.m); h.poly([[21, 11], [24, 7], [32, 6], [30, 11], [26, 13], [26, 23], [24, 23], [21, 18]], T.l); h.poly([[37, 9], [39, 16], [41, 18], [39, 20], [37, 23], [32, 24.6], [35, 19], [35, 12]], T.d, T); h.line([[28, 15], [31, 15]], T.x); h.px(36, 15, T.x); h.poly([[32, 15], [35, 15], [37, 19], [32, 19.6]], T.l); h.line([[29, 21], [35, 21]], T.x); h.px(29, 20, T.x); });
+  lay(g, [L, P.orange], h => { h.poly([[20, 6], [24, 2], [28, 2], [29, 4], [31, 4], [29, 6], [27, 8], [20, 8], [14, 6]], L.m); h.poly([[14, 6], [20, 5], [25, 6], [24, 8], [19, 8]], L.d); h.poly([[25, 4], [28, 3], [28, 5], [26, 6]], L.l); h.px(27, 3, P.orange.m); });
+  g.dots([[24, 12], [24, 13], [25, 14]], P.white.h); lay(g, [N], h => { h.poly([[11, 61], [13, 55], [17, 57], [21, 54], [22, 59], [26, 61]], N.m); h.poly([[11, 61], [13, 55], [15, 58], [14, 61]], N.l); }); });
+D('cup', g => { const O = P.gold, B = P.dark, S = P.silver;
+  lay(g, [P.red, P.yellow], h => { h.poly([[34, 4], [37, 3], [36, 20], [33, 20]], P.red.m); h.poly([[34, 4], [35, 1], [37, 3]], P.sand.h); h.poly([[41, 7], [44, 8], [40, 20], [37, 20]], P.yellow.m); h.poly([[41, 7], [43.6, 5], [44, 8]], P.sand.h); });
+  lay(g, [S], h => { h.poly([[24, 5], [27, 2], [30, 4], [30, 9], [28, 11], [29, 20], [26, 20], [25, 11], [23, 9]], S.m); h.poly([[25, 5], [27, 3], [28, 5], [27, 9], [25, 9]], S.d); });
+  lay(g, [O], h => { h.poly([[14, 18], [7, 18], [4, 22], [5, 30], [10, 35], [18, 37], [18, 33], [12, 31], [9, 28], [8, 23], [10, 21], [15, 22]], O.m); h.poly([[49, 18], [57, 17], [60, 21], [59, 29], [54, 35], [45, 37], [45, 33], [51, 31], [55, 27], [56, 22], [54, 20], [49, 22]], O.d); });
+  lay(g, [O], h => { h.poly([[12, 14], [52, 14], [50, 27], [46, 36], [38, 41], [36, 48], [28, 48], [26, 41], [18, 36], [14, 27]], O.m); h.poly([[12, 14], [24, 14], [23, 30], [28, 41], [30, 48], [28, 48], [26, 41], [18, 36], [14, 27]], O.l); h.poly([[45, 17], [52, 17], [50, 27], [46, 36], [38, 41], [36, 48], [34, 48], [35, 40], [42, 32]], O.d); h.poly([[11, 13], [53, 13], [52, 18], [12, 18]], O.l); h.poly([[38, 13], [53, 13], [52, 18], [38, 18]], O.m); h.line([[14, 18], [50, 18]], O.d); h.line([[28, 44], [36, 44]], O.d); h.poly([[28, 24], [35, 23], [38, 27], [35, 32], [29, 32], [26, 28]], O.d); h.poly([[29, 25], [34, 24], [36, 27], [34, 31], [30, 31], [28, 28]], O.l); });
+  lay(g, [B], h => { h.poly([[20, 48], [44, 48], [46, 54], [18, 54]], B.l); h.poly([[15, 54], [49, 54], [51, 61], [13, 61]], B.m); h.poly([[38, 48], [44, 48], [51, 61], [41, 61]], B.d, B); }); lay(g, [O], h => { h.poly([[25, 55], [39, 55], [39, 59], [25, 59]], O.m); h.line([[27, 57], [35, 57]], O.d); }); });
+
+D('medal', g => { const B = P.blue, S = P.sand, O = P.gold;
+  lay(g, [B, S], h => { h.poly([[17, 2], [47, 3], [45, 30], [32, 38], [19, 30]], B.m); h.poly([[17, 2], [25, 2.3], [25, 34], [19, 30]], B.l); h.poly([[27, 2.4], [37, 2.7], [37, 35], [32, 38], [27, 35]], S.l); h.poly([[33, 2.6], [37, 2.7], [37, 35], [33, 37]], S.m); h.poly([[41, 3], [47, 3], [45, 30], [41, 33]], B.d); h.poly([[17, 12], [47, 15], [47, 18], [17, 15]], B.d, B); h.poly([[27, 13], [37, 14], [37, 17], [27, 16]], S.d, S); });
+  lay(g, [O], h => { h.poly([[28, 33], [36, 33], [37, 38], [27, 38]], O.d); });
+  lay(g, [O], h => { h.poly([[32, 36], [38, 38], [44, 38], [46, 44], [50, 49], [46, 54], [44, 60], [38, 59], [32, 62], [26, 59], [20, 60], [18, 54], [14, 49], [18, 44], [20, 38], [26, 38]], O.m); h.poly([[32, 36], [26, 38], [20, 38], [18, 44], [14, 49], [18, 54], [22, 46], [32, 40]], O.l); h.poly([[46, 44], [50, 49], [46, 54], [44, 60], [38, 59], [32, 62], [32, 58], [42, 54]], O.d);
+    h.ell(32, 49, 9.6, 9.2, O.d, O); h.ell(31.6, 48.6, 8.6, 8.2, O.l, O); h.poly([[24, 46], [32, 41], [40, 46]], O.d); for (const x of [25, 29, 33, 37]) h.poly([[x, 47], [x + 2, 47], [x + 2, 53], [x, 53]], O.d); h.poly([[24, 53], [40, 53], [41, 55], [23, 55]], O.d); }); });
 })();
 
 </script>
@@ -81779,7 +81852,7 @@ function prepare(root){if(!root)return;
   nav.setAttribute('role','group');const list=document.createElement('div');list.setAttribute('role','tablist');list.setAttribute('aria-label',nav.getAttribute('aria-label')||'Choices');list.style.display='contents';nav.insertBefore(list,tabs[0]);for(const t of tabs)list.appendChild(t);
  });
  root.querySelectorAll('[aria-hidden="true"] [tabindex]').forEach(e=>e.removeAttribute('tabindex'));
- root.querySelectorAll('.achgrid').forEach(e=>{e.tabIndex=0;e.setAttribute('aria-label','Achievements');});
+ root.querySelectorAll('.ach-page').forEach(e=>{e.tabIndex=0;e.setAttribute('aria-label','Achievements');});
 }
 const render=U.render;U.render=(...a)=>{const r=render(...a);const v=document.getElementById('view');if(v){v.tabIndex=0;v.setAttribute('aria-label','Current page');}prepare(v);prepare(document.getElementById('pagebar'));return r;};
 const modal=Q.modal;Q.modal=(...a)=>{const r=modal(...a);prepare(document.querySelector('.modal:last-of-type'));return r;};
@@ -81851,6 +81924,53 @@ const worn = (id, as) => { const els = as || (Q.elementsOn && id ? Q.S && Q.elem
   const k = id + '~' + els.join('.'); if (!H.made.item[k]) { const list = els.slice(), b = Q.attuneKey ? Q.attuneKey(id) : id; A.ITEM_BIG[k] = H.made.item[k] = H.spr(() => H.withElement(f.G(), b, list)); } return k; };
 for (const [o, n] of [[A, 'itemUrl'], [A, 'itemBigUrl'], [Q, 'itemFineUrl']]) { const f0 = o[n]; if (f0) o[n] = (id, ...a) => f0(worn(id), ...a); }
 A.withElements = (id, els) => worn(id, els);
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S; if (!D.ACH) return;
+const has = v => (v ? 1 : 0), call = (f, ...a) => (typeof Q[f] === 'function' ? Q[f](...a) : 0), num = n => Q.fmt(n);
+for (const s of D.SKILLS) if (!D.ACH.some(a => a.id === s.id + '_99')) { const like = D.ACH.find(a => a.id === 'fishing_99'); D.ACH.push({ id: s.id + '_99', name: `${s.name} Master`, desc: `Reach ${s.name} level 99.`, goal: 99, val: () => Q.lvl(s.id), coins: like ? like.coins : 5250, ic: s.id }); }
+const sites = () => Object.entries(D.PROJECTS || {}).filter(([, p]) => !p.relic).map(([id]) => id), champs = () => Object.keys(D.CHAMPIONS || {}).length ? Object.values(D.MON).filter(m => m.champ) : [];
+const places = () => D.TOWNS.length * 3 + ((D.CHART || {}).long || []).length, folk = () => Object.keys(D.SUPPERS || {}).length;
+const FEATS = [
+  ['visit_all', 'Well Travelled', 'Visit all eight towns.', 'You’ve been to all eight towns.', 0, 0, 0, 'feat:boots'],
+  [(D.ACH.find(a => a.name === 'Questmaster') || {}).id, 'Questmaster', () => `Do all ${call('questmasterGoal')} of the towns’ quests.`, () => `You’ve done all ${call('questmasterGoal')} of the towns’ quests.`, 0, 0, 0, 'feat:cup'],
+  ['die_1', 'Oh Dear', 'Get knocked out. It comes to everybody.', 'You’ve been knocked out. Everybody has one of these.', 0, 0, 0, 'feat:dented'],
+  ['feat_champions', 'Every champion', 'Beat the champion of every town.', 'You’ve beaten all eight.', champs().length, () => champs().filter(m => Q.champBeaten(m.id)).length, 5000, 'item:keep_champ_shriek'],
+  ['feat_wing', 'A full wing', 'Fill a wing of the Museum.', 'You’ve filled a wing of the Museum.', 1, () => has(Object.keys((S().museum || {}).wings || {}).length), 2500, 'feat:medal'],
+  ['legend_hunter', 'Legend Hunter', 'Earn the legends of five creatures near your level.', 'You’ve earned five legends from creatures near your level.', 0, 0, 0, 'feat:guide'],
+  ['feat_houses', 'A house in every town', 'Buy all eight.', 'You own all eight. That’s a lot of keys.', D.TOWNS.length, () => (Q.housesOwned ? Q.housesOwned().length : 0), 5000, 'feat:keys'],
+  ['feat_towns', 'Every town mended', () => `Restore all ${sites().length} buildings.`, () => `All ${sites().length} buildings are mended.`, sites().length, () => sites().filter(id => S().projects[id]).length, 10000, 'feat:wall'],
+  ['feat_oak', 'The old oak', 'Fell the oak in the middle of your grove.', 'You felled it. There’s a bigger one behind.', 1, () => has(((S().grove || {}).old || {}).n), 2500, 'item:heir_ring_slab'],
+  ['feat_mine', 'Bottom of the mine', 'Dig your mine down to the last floor.', 'You dug all the way down, and there was a lamp still lit.', 1, () => has((S().mine || {}).lamp), 2500, 'item:heir_deep_lamp'],
+  ['feat_wreck', 'The Late Arrival', 'Raise the wreck past Coral Reach and make her sail.', 'She’s up, she’s patched and she sails.', 1, () => has(((S().fleet || {}).w || {}).up), 5000, 'ship'],
+  ['feat_goat', 'Quicker than the goat', 'Beat the goat round the full gauntlet.', 'You beat the goat. It still had your lunch.', 1, () => has(call('raceWon', 'goat')), 5000, 'goat'],
+  ['feat_map', 'The whole map', 'Find every place on the map and walk the three long roads.', 'You’ve found every place on the map, and walked all three long roads.', places(), () => D.TOWNS.reduce((n, t) => n + call('placesFound', t.id), 0) + ((D.CHART || {}).long || []).filter(w => Q.longFound(w.id)).length, 5000, 'feat:map'],
+  ['feat_stories', 'Everybody’s stories', () => `Have all ${folk()} people round until they’ve each told you three stories.`, () => `You’ve heard three stories from every one of them.`, folk() * 3, () => (Q.supperCount ? Q.supperCount().have : 0), 5000, 'feat:table'],
+  ['feat_books', 'Every book', () => `Write all ${(D.TREATISES || []).length} books.`, () => `You’ve written all ${(D.TREATISES || []).length}. They’re on your shelf at home.`, (D.TREATISES || []).length, () => (Q.treatisesWritten ? Q.treatisesWritten().length : 0), 5000, 'feat:books'],
+  ['feat_bells', 'Four small bells', 'Clear floor 50 of the Bell Raids under each twist.', 'All four hang over your notice board.', ((D.RAIDS || {}).mods || []).length, () => Q.raidBells().length, 10000, 'feat:bells'],
+  ['adv_99', 'Paragon', 'Reach Hero level 99.', 'You’re Hero level 99. They’ve put up a statue, and the nose is wrong.', 0, 0, 0, 'feat:statue'],
+];
+const say = t => (typeof t === 'function' ? t() : t), ORDER = D.FEATS = [];
+for (const [id, name, desc, did, goal, val, coins, pic] of FEATS) { let a = id && D.ACH.find(x => x.id === id);
+  if (!a) { if (!goal) continue; a = { id, goal, val, coins, ic: 'trophy' }; D.ACH.push(a); }
+  a.name = name; a.desc = say(desc); a.did = say(did); a.pic = pic; ORDER.push(a.id); }
+
+if (!UI || !UI.V) return;
+const A = Q.pixelArt, esc = Q.esc, px = url => url ? `<img class="px" src="${url}" width="64" height="64" alt="" draggable="false">` : '';
+const drawn = {};
+Q.featPic = a => { const p = a.pic || ''; if (drawn[p]) return drawn[p]; let h = ''; const ST = Q.standing, H = A && A.HANDMADE, [kind, ...rest] = p.split(':'), id = rest.join(':'); const hand = k => { const f = H && H.made.pic[k], r = f && ST && ST.pic && ST.pic('card:' + k, f); return r ? r.url : ''; };
+  if (kind === 'feat') h = px(hand(p)); else if (kind === 'item') h = px(A && A.itemBigUrl && A.itemBigUrl(id)); else if (kind === 'ship') h = px(hand('late_arrival'));
+  else if (kind === 'goat') { const g = A && A.GAUNTLET && A.GAUNTLET.goat && A.GAUNTLET.goat(); h = px(g && g.url); }
+  if (h) drawn[p] = h; return h || Q.ico(a.ic); };
+const when = t => t > 1e6 ? `Done ${new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : 'Done';
+UI.V.achievements = () => { const got = S().ach || {}, sk = D.SKILLS.map(s => D.ACH.find(a => a.id === s.id + '_99')).filter(Boolean), feats = ORDER.map(id => D.ACH.find(a => a.id === id)), done = l => l.filter(a => got[a.id]).length;
+  const tile = a => { const id = a.id.slice(0, -3), ok = !!got[a.id]; return `<li class="lv99 ${ok ? 'got' : ''}" data-tip="text:${ok ? `${when(got[a.id])}. It paid ${num(a.coins)} coins.` : `Reach level 99 for ${num(a.coins)} coins. You’re at ${Q.lvl(id)}.`}">${Q.ico(D.SK[id].ic || id)}<span>${esc(D.SK[id].name)}</span></li>`; };
+  const card = a => { const ok = !!got[a.id], n = Math.min(a.goal, Math.floor(a.val() || 0)); return `<li class="feat ${ok ? 'got' : ''}" data-tip="text:${ok ? `${when(got[a.id])}. It paid ${num(a.coins)} coins.` : `Worth ${num(a.coins)} coins.`}"><span class="feat-pic">${Q.featPic(a)}</span><span class="feat-say"><b>${esc(a.name)}</b><span>${esc(ok ? a.did : a.desc)}</span>${ok ? '<small class="ok">✓ Done</small>' : a.goal > 1 && n ? `<small>${num(n)} of ${num(a.goal)}</small>` : ''}</span></li>`; };
+  return `<div class="ach-page"><section class="panel"><header><h2>Level 99</h2><span>${done(sk)} of ${sk.length}</span></header><ul class="lv99s">${sk.map(tile).join('')}</ul></section>
+    <section class="panel"><header><h2>Feats</h2><span>${done(feats)} of ${feats.length}</span></header><ul class="feats">${feats.slice().sort((a, b) => !!got[b.id] - !!got[a.id]).map(card).join('')}</ul></section></div>`; };
 })();
 
 </script>
@@ -81973,8 +82093,8 @@ Q.tipCard = (kind, arg, h, t) => {
 const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
 const commit=sets('yardcollect homebuild fleetpatch gauntrace gauntrun mademake madeshow minefit potempty herdfollow ruinset townspec supperhost workstart joinfit attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp collect petanimal petpet setpet2 equipcopy planfoodgo depthpotset filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall collectanimal feedall quickfeed enchant enchantgem infuse buy buyupgrade buyrare buyfood buysupply buyseed buytool buyhouse hire projectgive projectnext completeproject finishproject yardfit yardbuild yardrepair pcgo sailinglaunch sailstart hunttrack huntstart capturestart trialstart trialenter wantedtake claimquest acceptquest qaccept qclaim eat equip unequip bankdeposit bankwithdraw brew researchstart repairhouse qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beasttrain beastsend beastfeed returnpet pencollect collectpen collectall drink trophy opencontainer decorbuy decorput orderhand depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
-const select=sets('showput beastout homego fleetpick fleetisle fleetwant gauntpick boardguard boardwind benchcat castshape alchto madepick madelook flaskpick flaskbrew grovepick groveplan grovenext minepick mineuse mineore potpick potwater roundadd rounddrop roundpick keepyoung walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgeinfuse forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock achfilter guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
-const nav=sets('showmuseum homecatch gauntgo gaunttitle madeuse madeopen qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle orderroute orderswap noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback chartopen copystring pastestring saveexit plan bell mute shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share achall dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const select=sets('showput beastout homego fleetpick fleetisle fleetwant gauntpick boardguard boardwind benchcat castshape alchto madepick madelook flaskpick flaskbrew grovepick groveplan grovenext minepick mineuse mineore potpick potwater roundadd rounddrop roundpick keepyoung walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgeinfuse forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer beasttier beastpage beasttarget signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait depthpot decorslot guidetown farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat shopshowowned rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick qtselect pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel seedpick beasttab tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode beasttab huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab artstab thieftab sailingdock guidefilter qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor hapt');
+const nav=sets('showmuseum homecatch gauntgo gaunttitle madeuse madeopen qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthown depthneworder boardfight tuckguide museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle orderroute orderswap noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastpenpage ranchpick beastgo routeback chartopen copystring pastestring saveexit plan bell mute shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject pinquest board gateview rmopen guide projectsource openevent eventback nextdecision combatmore combatgearpick cwjslide planfood queueadd lockedmore rwtips guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.stand-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';

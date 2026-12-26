@@ -1,7 +1,6 @@
 /* One home per question (owner, 21 Dec 2026, polish sweep decision 24): the Collection page is folded into the Museum
    (each wing's side card shows the picked entry's odds and tries), the Hall of Creatures asks each met creature for one
-   of its own drops, given from the pack, and achievements are feats only (a skill's 99, Paragon, Questmaster, Legend
-   Hunter and the volume counts stay; the level steps, boss wins, quest counts and field-guide counts are retired).
+   of its own drops, given from the pack, and achievements are feats only (tests/feats.cjs; the I, II and III counters went on 26 Dec 2026).
    Start a local server, then: IDLEWICK_URL=http://127.0.0.1:8765/index.html node tests/museum-fold.cjs */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -35,10 +34,10 @@ const assert = require('node:assert/strict');
       const c = view().querySelector('.mu-card').getBoundingClientRect(); out.fits = c.bottom <= innerHeight + 1;
       /* achievements: feats only */
       const ids = new Set(D.ACH.map(a => a.id)); out.achN = D.ACH.length;
-      out.retired = ['fishing_10', 'fishing_30', 'fishing_60', 'adv_10', 'adv_75', 'boss_grubnash', 'quests_1', 'quests_5', 'quests_10', 'field_notes', 'naturalist', 'lorekeeper', 'beast_master'].filter(x => ids.has(x));
-      out.kept = ['fishing_99', 'adv_99', 'legend_hunter', 'kill_50', 'catch_100', 'visit_all', 'dbl_xp'].filter(x => !ids.has(x)); out.qm = D.ACH.some(a => a.name === 'Questmaster');
+      out.retired = ['fishing_10', 'fishing_30', 'fishing_60', 'adv_10', 'adv_75', 'boss_grubnash', 'quests_1', 'quests_5', 'quests_10', 'field_notes', 'naturalist', 'lorekeeper', 'beast_master', 'kill_50', 'catch_100', 'dbl_xp', 'first_buy', 'earn_1000'].filter(x => ids.has(x));
+      out.kept = ['fishing_99', 'athletics_99', 'adv_99', 'legend_hunter', 'visit_all', 'die_1'].filter(x => !ids.has(x)); out.qm = D.ACH.some(a => a.name === 'Questmaster');
       /* an old save that earned a retired one keeps it quietly and the page still draws */
-      S.ach.boss_grubnash = 1; S.ach.fishing_10 = 1; const coins = S.coins; DQ.checkAch(); out.coinsKept = S.coins >= coins; DQ.go('achievements'); UI.render(true); out.achHead = view().querySelector('.shophead h2').textContent;
+      S.ach.boss_grubnash = 1; S.ach.fishing_10 = 1; const coins = S.coins; DQ.checkAch(); out.coinsKept = S.coins >= coins; DQ.go('achievements'); UI.render(true); out.achHead = [...view().querySelectorAll('.ach-page header')].map(h => h.textContent).join(', ');
       /* an old save's broken gifts are cleaned */
       S.museum.gifts = [1, 2]; out.giftsClean = !DQ.hallGiven('goblin') && !Array.isArray(S.museum.gifts);
       return out; });
@@ -54,7 +53,7 @@ const assert = require('node:assert/strict');
     assert.match(r.beast, /How to get one/); assert.match(r.beast, /chance per/);
     assert.ok(r.fits, 'the side card fits the window');
     assert.deepEqual(r.retired, [], 'retired achievements are gone'); assert.deepEqual(r.kept, [], 'feats stay'); assert.ok(r.qm, 'Questmaster stays');
-    assert.ok(r.achN >= 55 && r.achN <= 75, 'about 65 achievements: ' + r.achN); assert.ok(r.coinsKept); assert.match(r.achHead, /of \d+ earned/);
+    assert.equal(r.achN, 39, 'a tile for each of the 22 skills and seventeen feats'); assert.ok(r.coinsKept); assert.match(r.achHead, /Level 99\d+ of 22, Feats\d+ of 17/);
     assert.ok(r.giftsClean);
     assert.deepEqual(errors, []);
     console.log('PASS museum fold: Collection folded into the Museum, the hall asks for drops, achievements are feats');

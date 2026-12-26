@@ -6,7 +6,7 @@
       offline simulation or a forecast, none under Reduce effects
    3  work XP drifts into its skill's rail row, whose bar waits for it and then fills to the real value
    4  the quill pointer is on for a mouse and off when the Settings switch is off
-   14 empty pages show a pixel picture and a one-liner (bank, backpack, quests, achievements, journal, activity)
+   14 empty pages show a pixel picture and a one-liner (bank, backpack, quests, journal, activity; Achievements is never empty since 26 Dec 2026)
    15 a big spend needs a 0.6 s hold that fills the button; a click or an early release spends nothing; a held Enter
       confirms; small buys stay one click; screen readers get the hint */
 const assert = require('node:assert/strict');
@@ -126,12 +126,11 @@ const fresh = async (b, opts = {}) => {
       DQ.go('character'); DQ.ui.render(true); out.pack = look();
       DQ.go('quests'); DQ.ui.DO.qtab('done'); out.quests = look();
       DQ.ui.DO.qtab('current'); out.questsText = document.querySelector('#view').textContent.includes('undefined');
-      const ach = DQ.S.ach; DQ.S.ach = {}; DQ.go('achievements'); DQ.ui.DO.achfilter('done'); out.ach = look(); DQ.S.ach = ach;
       DQ.S.journal = []; const jb = DQ.journalBackfill; DQ.journalBackfill = () => {}; DQ.go('journal'); DQ.ui.render(true); out.journal = look(); DQ.journalBackfill = jb;
       DQ.S.inbox = []; DQ.go('activity'); DQ.ui.render(true); out.activity = look();
       return out;
     });
-    for (const k of ['bank', 'pack', 'quests', 'ach', 'journal', 'activity']) { assert.ok(empty[k] && empty[k].art, `${k}: a pixel picture`); assert.ok(empty[k].line.length > 12, `${k}: a one-liner`); }
+    for (const k of ['bank', 'pack', 'quests', 'journal', 'activity']) { assert.ok(empty[k] && empty[k].art, `${k}: a pixel picture`); assert.ok(empty[k].line.length > 12, `${k}: a one-liner`); }
     assert.equal(empty.bank.line, 'There’s a spider in the corner. That’s all.');
     assert.equal(empty.questsText, false, 'no "undefined" on an empty quest tab');
     const art = await p.evaluate(() => DQ.EMPTY_ART.map(k => { const d = document.createElement('div'); d.innerHTML = DQ.emptyArt(k, 72); const i = d.querySelector('img'); return [k, +i.width, +i.height]; }));

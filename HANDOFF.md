@@ -26,14 +26,15 @@ session adds its entry under "Recent sessions" and moves entries older than abou
   three tiers, the Notice board (three people's orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
   museum, world events, the ships' fleet, the beasts' homes, the cottage, the barber, tailor and town houses with upgrades, town improvements, and
   the Steam desktop host (App ID not set; see `desktop/STEAM.md`; launch is shelved).
-- Built so far: programme steps 0 to 10 (docs/programme-2026-12-22.md), the clean-up of anything that reads as AI-made
+- Built so far: programme steps 0 to 11 (docs/programme-2026-12-22.md), the clean-up of anything that reads as AI-made
   (writing, names, screens), and every picture in the game redrawn by hand in code (docs/hand-art.md).
 
 ## Open work, in order
 
-1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 10 are built. Step 11 is under way: Museum finds on show on Home's shelf
-   and the walls of town houses, letters that notice them, and achievements as feats in place of counters (the owner's choices, 26 Dec).
-   Then steps 12 and 13. Every skill has something real at least every ten levels: `BARE` in tests/treatises.cjs is empty and stays so.
+1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 11 are built (step 11 on 26 Dec: four places on Home's shelf and a wall
+   in each town house for anything found, letters that notice, achievements as 22 tiles and seventeen feats). Next is step 12 (interface
+   edges and accessibility), then step 13 (housekeeping and a full suite). Every skill has something real at least every ten levels:
+   `BARE` in tests/treatises.cjs is empty and stays so.
 2. **Keep the suite green** (see Known test problems).
 
 ## Known test problems (last seen 26 Dec 2026)
@@ -157,6 +158,15 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 26 Dec (programme step 11: finds on show, letters that notice, feats). **js/on_show.js** holds the four shelf places (`S.show`) and
+  the walls (`S.houses[town].trophy`) under one key per thing (`relic: curio: find: exhibit: champ: wing: fitting: trophy:`):
+  `Q.showPut(key, place)` moves, swaps or puts away and saves or rolls back, `Q.showThing(key)` is null for anything not found,
+  `Q.shelfNow` is what js/hearth.js draws, `UI.showHtml` the Museum's Put it on show. An older save's shelf keeps what it showed.
+  **js/show_letters.js** is 59 lines from all 34 people (`D.SHOW_LETTERS`: for one thing, for a kind of thing, for anything), asked by
+  `Q.letterWrite` about one letter in three and by a lodger's post; a letter keeps `thing` and `line` so neither comes twice.
+  **js/feats.js** adds the eight missing level-99 tiles and twelve feats to js/data.js's list and draws the page; twelve pictures are
+  in js/hand_feats_1.js. The counters' coins (about 48,000 in all) went and the new feats pay 62,500 and the eight tiles 42,000.
+  Not built, as agreed: champion rematches, Bell Raid crews' creature abilities. Legend leads needed nothing.
 - 26 Dec (programme step 10f: weapons from six systems to three). **js/enchantment.js** holds what belongs to a weapon whatever its
   build: `Q.rankOf`, `Q.enchLine`, moving (`Q.refitRows`, `Q.refitEnchantment`), merging (`Q.mergeEnchant`), what the Infusions list
   carries along (`Q.infuseCarry`, called by `recipeDone`) and the save conversion, a `DQ.savePrechecks` entry for saves before

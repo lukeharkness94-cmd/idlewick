@@ -1,5 +1,5 @@
-/* node tests/kills-bell.cjs — owner, 5 Dec 2026: kill achievements count only creatures near your level (within 5 of
-   your Combat level), and the bell keeps its newest 50 notes in the save. */
+/* node tests/kills-bell.cjs — owner, 5 Dec 2026: only creatures near your level (within 5 of your Combat level) count
+   toward Legend Hunter; the Slayer counters went with the other I, II and III ones (26 Dec 2026, js/feats.js). And the bell keeps its newest 50 notes in the save. */
 const assert = require('node:assert/strict');
 const { harness } = require('./engine-harness.cjs');
 let tests = 0;
@@ -15,27 +15,25 @@ function defeat(q, id) {
 }
 const level = (q, lv) => { for (const k of ['melee', 'defence', 'hitpoints']) q.S.xp[k] = q.data.XPF[lv]; q.S.atkXp = q.data.XPF[lv]; };
 
-test('rats at a high Combat level add to the kill counts but not the kill achievements', () => {
+test('rats at a high Combat level add to the kill counts but not the near-level count', () => {
   const { q } = harness(); const D = q.data;
   level(q, 40); assert.ok(q.combatLvl() - 5 > D.MON.rat.cl, 'the rat is well below the hero');
   q.S.q.miners_pick = { s: 'active', p: [0, 0] };
   for (let i = 0; i < 3; i++) defeat(q, 'rat');
   assert.equal(q.S.beast.kills.rat, 3, 'the per-creature count still rises');
   assert.equal(q.S.q.miners_pick.p[1], 3, 'the quest kill count still rises');
-  assert.equal(q.S.fairKills.n, 0, 'the achievement count does not');
+  assert.equal(q.S.fairKills.n, 0, 'the near-level count does not');
   assert.equal(q.S.fairKills.by.rat || 0, 0);
-  assert.equal(D.ACH.find(a => a.id === 'kill_50').val(), 0);
-  assert.equal(D.ACH.find(a => a.id === 'kill_500').desc, 'Defeat 500 creatures near your level.');
+  assert.ok(!D.ACH.some(a => /^kill_/.test(a.id)), 'no Slayer counter is left');
 });
 
-test('near-level and stronger creatures count towards the kill achievements', () => {
+test('near-level and stronger creatures count towards the near-level count', () => {
   const { q } = harness(); const D = q.data;
   const cl = q.combatLvl(); assert.ok(D.MON.rat.cl >= cl - 5, 'a new hero is near the rat');
   q.S.q.miners_pick = { s: 'active', p: [0, 0] };
   defeat(q, 'rat'); defeat(q, 'rat');
   assert.equal(q.S.fairKills.n, 2); assert.equal(q.S.fairKills.by.rat, 2);
   assert.equal(q.S.beast.kills.rat, 2); assert.equal(q.S.q.miners_pick.p[1], 2);
-  assert.equal(D.ACH.find(a => a.id === 'kill_50').val(), 2);
   /* the edge: exactly five below counts, six below does not; a stronger creature always counts */
   level(q, 30); const c = q.combatLvl();
   assert.equal(q.fairKill({ cl: c - 5 }), true); assert.equal(q.fairKill({ cl: c - 6 }), false); assert.equal(q.fairKill({ cl: c + 30 }), true);
@@ -49,11 +47,8 @@ test('time away counts near-level defeats the same way', () => {
   assert.equal(q.S.fairKills.by.rat, q.S.beast.kills.rat, 'every one near level, every one counted');
 });
 
-test('kill achievements pay only from near-level defeats; an earned one is never taken away', () => {
+test('an earned achievement is never taken away, retired or not', () => {
   const { q } = harness(); const D = q.data;
-  q.S.stats.kill = 5000; q.S.fairKills = { n: 10, by: {} }; q.checkAch();
-  assert.ok(!q.S.ach.kill_50, 'five thousand rats are not fifty near-level defeats');
-  q.S.fairKills.n = 50; q.checkAch(); assert.ok(q.S.ach.kill_50);
   /* an old save that earned it before the rule keeps it */
   const old = JSON.parse(JSON.stringify(q.S)); delete old.fairKills; old.ach.kill_500 = 123; old.stats.kill = 600; old.beast.kills = { rat: 600 };
   for (const k of ['melee', 'defence', 'hitpoints']) old.xp[k] = D.XPF[40]; old.atkXp = D.XPF[40];

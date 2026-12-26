@@ -296,13 +296,19 @@ button.eq:hover{transform:translateY(-2px);border-color:var(--c)}
 .slot.sel{border-color:var(--brass);box-shadow:0 0 0 2px #d8a64a40}
 .slot .n{position:absolute;top:3px;left:5px;font-size:var(--fs-tag);color:var(--brass-hi)}
 .detail .dt-h{display:flex;align-items:center;gap:12px;margin-bottom:8px}.detail .dt-h small{display:block}
-.achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.ach{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
-.ach.ok{background:#e8f2e6;border-color:#8db58c}
-.ach .ai{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:var(--fs-h3);background:var(--ground);color:var(--mute)}
-.achgrid .ach .ai .ic.pxi{width:32px!important;height:32px!important}
-.ach .ach-foot{display:flex;justify-content:space-between;gap:12px}.ach .ach-foot span{display:inline-flex;align-items:center;gap:4px}
-.ach b{display:block;line-height:var(--lh-snug)}.ach small{display:block}.ach .bar{margin:6px 0 4px;height:5px}
+/* achievements (js/feats.js, owner 26 Dec 2026): a tile for each skill at 99, then the feats; white is done, flat is not yet */
+.ach-page{display:grid;gap:var(--sp-3);align-content:start;min-width:0}
+.ach-page>.panel{display:grid;gap:12px;padding:16px}.ach-page header{display:flex;align-items:center;gap:14px}.ach-page header h2{margin:0}.ach-page header>span{font-size:var(--fs-label)}
+.ach-page ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lv99s{grid-template-columns:repeat(auto-fill,minmax(116px,1fr))}.feats{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));grid-auto-rows:1fr}
+.lv99,.feat{border:1px solid var(--line);border-radius:12px;color:var(--ink);background:transparent}
+.lv99{display:grid;justify-items:center;gap:6px;padding:12px 6px 10px;font-size:var(--fs-label);line-height:var(--lh-tight);text-align:center}
+.lv99 .ic,.lv99 .ic.pxi{width:32px!important;height:32px!important}
+.feat{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;padding:10px 12px}
+.feat-pic{width:76px;height:76px;display:grid;place-items:center;border-radius:8px;background:var(--ground)}
+.feat-say{display:grid;gap:3px;min-width:0}.feat-say b{font-weight:var(--fw-strong);font-size:var(--fs-label);line-height:var(--lh-snug)}.feat-say>span{font-size:var(--fs-body);line-height:var(--lh-snug)}.feat-say small{font-size:var(--fs-meta)}.feat-say small.ok{color:var(--good)}
+.lv99.got,.feat.got{background:var(--card);border-bottom:3px solid var(--card-edge)}
+.lv99:not(.got) .ic{filter:grayscale(1) opacity(.45)}.feat:not(.got) .feat-pic img{filter:brightness(0) opacity(.5)}
 .setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:start}
 .stack{display:flex;flex-direction:column;gap:14px}
 .slide{display:grid;grid-template-columns:130px 1fr 44px;gap:12px;align-items:center;font-size:var(--fs-label)}
@@ -1383,13 +1389,13 @@ body[data-page="quests"] .quest.ready { animation:none; }
  .sidebar .dock .dk.locked>.skill-emblem{width:28px;height:28px}
  .sidebar .dock .dk .dk-top>.ic{width:16px;height:16px;flex:none;color:var(--mute)}
 /* Repeated cards share a height across every row of their catalogue. */
-.illustrated-choices,.area-grid,.goals,.beasts,.pets,.achgrid,.unlock-grid{grid-auto-rows:1fr;align-items:stretch}
+.illustrated-choices,.area-grid,.goals,.beasts,.pets,.unlock-grid{grid-auto-rows:1fr;align-items:stretch}
 .illustrated-card{height:224px;justify-content:flex-start;overflow:hidden}
 .illustrated-card .choice-art{height:112px;min-height:112px;display:grid;place-items:center;width:100%}
 .illustrated-card .choice-art img{max-width:100%;max-height:108px;width:auto;height:auto;object-fit:contain}
 .illustrated-card>b{display:flex;align-items:center;justify-content:center;min-height:38px}
 .illustrated-card>.choice-state{margin-top:auto}
-.area-grid>.area-card,.goals>.goal,.beasts>.beast,.pets>.petc,.achgrid>.ach,.unlock-grid>article{height:100%;box-sizing:border-box}
+.area-grid>.area-card,.goals>.goal,.beasts>.beast,.pets>.petc,.unlock-grid>article{height:100%;box-sizing:border-box}
 .area-grid>.area-card{display:flex;flex-direction:column}
 .area-grid>.area-card .encounter-list{flex:1}
 .tech{height:100%;box-sizing:border-box}.tech .tf{margin-top:auto}
@@ -4192,11 +4198,10 @@ html.short .hs-town-card .pxscene{height:132px!important}
 #view .seed-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),140px))!important;justify-content:start}
 #view .seed-choice>span,#view .plot>b{white-space:nowrap!important}
 
-#view :is(.achgrid,.unlock-grid,.col-list){--packed-card-width:360px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--packed-card-width)),1fr));justify-content:start;align-content:start;gap:12px;min-width:0}
+#view :is(.unlock-grid,.col-list){--packed-card-width:360px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--packed-card-width)),1fr));justify-content:start;align-content:start;gap:12px;min-width:0}
 #view .col-list{--packed-card-width:520px}
 #view .skl{--packed-card-width:360px}
-#view .hfurn>b,#view .ach h3,#view .col-t>b{white-space:nowrap;word-break:normal;overflow-wrap:normal}
-#view .ach>div>b{white-space:nowrap}
+#view .hfurn>b,#view .col-t>b{white-space:nowrap;word-break:normal;overflow-wrap:normal}
 #view .mu-tiles{grid-template-columns:repeat(auto-fill,48px);justify-content:start}
 #view .skrow small.sk-next{overflow:visible;text-overflow:clip}
 #view .hfurn-grid{--packed-card-width:260px}
@@ -4219,7 +4224,7 @@ html.short .hs-town-card .pxscene{height:132px!important}
 #view .visual-shop:has(.stock-item .req-chips){--catalogue-card-height:200px}
 #view .visual-shop .stock-item{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
 #view .visual-shop .stock-item>.illustrated-card.illustrated-card{height:auto!important;max-height:none!important;align-self:stretch}
-#view :is(.achgrid,.unlock-grid,.col-list,.hfurn-grid,.scholarship-grid,.techgrid,.skl,.magic-spell-choices .spells){gap:8px}
+#view :is(.unlock-grid,.col-list,.hfurn-grid,.scholarship-grid,.techgrid,.skl,.magic-spell-choices .spells){gap:8px}
 #view .col-list{--packed-card-width:440px}
 #view .toolrows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px}
 #view .toolrow{padding:10px;gap:10px;min-height:64px}
@@ -7180,12 +7185,12 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 
 @layer shape {
   /* ---------- not clickable: panels are soft fills, 12px, no border ---------- */
-  :is(.panel,.sidebar,.hud,.m-card,.now,.now-card,.now-empty,.qlayout,.ach,.col-row,.tech,.tech-family,.cw-area,.cw-window,
+  :is(.panel,.sidebar,.hud,.m-card,.now,.now-card,.now-empty,.qlayout,.col-row,.tech,.tech-family,.cw-area,.cw-window,
       .toolrow,.mast-line,.item-uses,.estate-fields,.proj-line,.bossrow,.explore-left,.ench-row,.cmp,.ready-line,
       .tc-building,.bonuses>div,.aslot,.seg,.guide-ladder>li,.hunt-steps>span){
     border-color:transparent!important}
   :where(#tip){border-color:transparent!important}
-  :is(.panel,.sidebar,.m-card,.now,.qlayout,.ach,.col-row,.tech,.tech-family,.cw-area,.cw-window,.estate-fields,.proj-line,.explore-left,.ench-row,.aslot){border-radius:var(--r-panel)!important}
+  :is(.panel,.sidebar,.m-card,.now,.qlayout,.col-row,.tech,.tech-family,.cw-area,.cw-window,.estate-fields,.proj-line,.explore-left,.ench-row,.aslot){border-radius:var(--r-panel)!important}
   #hud.panel{border-radius:var(--r-panel)!important}
   /* a panel you can click is a control: the 8px corner */
   :is(button,[data-do]).panel{border-radius:var(--r-act)!important}
@@ -7288,7 +7293,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   :is(#combatnav .cg-tile,#combatnav .combat-entry,#fx .fl,#hud .h-stop,#title .cr-greet,#title .cr-letter,#title .cr-slot,
     #title .title-card,#view .combat-x .boss-foot,#view .combat-x .combat-equipped,
     #view .combat-x .cw-window,#view .combat-x .cx-head,#view .combat-x .cx-stats > *,#view .skrow,.ab-add,.ab-tile,
-    .ab-tile.empty,.ab-tile.on.idle,.abil,.abil-slot,.abil-slot.full,.abil.idle,.ach,.activity-scene.hunt .hunt-steptag,
+    .ab-tile.empty,.ab-tile.on.idle,.abil,.abil-slot,.abil-slot.full,.abil.idle,.activity-scene.hunt .hunt-steptag,
     .area-card,.arena-ctl,.aslot,.aslot.empty,.avatar,.bd-opt,.beast,.beast-choice,.bell-row,.bkrow,.bonuses div,
     .boss-checklist .bc-mark,.boss-checklist li,.boss-foot,.bossrow,.cache,.cand,.card,.chip,.chip-d,.chipx,.cl-num,
     .close-card,.cmp,.combat-equipped-slot,.combat-gear-item,.copy-box,.create,.creature-ability,.ct-btn,.cw-area,
@@ -7721,7 +7726,7 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
   :root:root #view>.skill-summary>.skill-summary-scroll{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
   :root:root #view>.skill-summary .skl{flex:1 0 auto;grid-auto-rows:1fr;align-content:stretch}
   :root:root #view>.skill-summary .skl>*{align-content:center}
-  :root:root #view>.achgrid{flex:1 1 0!important;min-height:0;overflow-y:auto;align-content:start;scrollbar-width:thin;padding-bottom:var(--sp-2)}
+  :root:root #view>.ach-page{flex:1 1 0!important;min-height:0;overflow-y:auto;align-content:start;scrollbar-width:thin;padding-bottom:var(--sp-2)}
   :root:root #view>.settings-workspace{align-content:stretch!important;grid-template-rows:minmax(0,1fr)!important}
   :root:root #view>.settings-workspace>.settings-col>.settings-card:last-child{flex:1 0 auto}
   :root:root #view>.village-projects{align-items:stretch!important}

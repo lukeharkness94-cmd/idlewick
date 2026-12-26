@@ -32,9 +32,9 @@ const assert = require('node:assert/strict');
     await p.evaluate(() => { const card = '<section class="panel bosscard"><h2>Grubnash</h2></section>'; DQ.modal({ title: 'Boss', body: card }); }); assert.equal(await title(), RED, 'a boss card is red'); await p.evaluate(() => DQ.closeModal());
 
     /* light cards, dark ink */
-    const light = await p.evaluate(() => { DQ.go('achievements'); DQ.ui.render(true); const lum = c => { const [r, g, b, a = 1] = c.match(/[\d.]+/g).map(Number); return a < 1 ? 0 : (r + g + b) / 3; };
-      const a = document.querySelector('#view .ach'), s = getComputedStyle(a); const g = document.createElement('div'); g.className = 'dp-guide'; g.textContent = 'x'; document.querySelector('#view').append(g); const gs = getComputedStyle(g), out = { ach: lum(s.backgroundColor), op: s.opacity, ink: lum(getComputedStyle(a.querySelector('small')).color), guide: lum(gs.backgroundColor), gink: lum(gs.color) }; g.remove(); return out; });
-    assert.ok(light.ach > 220 && light.op === '1' && light.ink < 110, 'achievements are light cards: ' + JSON.stringify(light));
+    const light = await p.evaluate(() => { DQ.S.ach.die_1 = 1; DQ.go('achievements'); DQ.ui.render(true); const lum = c => { const [r, g, b, a = 1] = c.match(/[\d.]+/g).map(Number); return a < 1 ? 0 : (r + g + b) / 3; };
+      const a = document.querySelector('#view .feat.got'), s = getComputedStyle(a); const g = document.createElement('div'); g.className = 'dp-guide'; g.textContent = 'x'; document.querySelector('#view').append(g); const gs = getComputedStyle(g), out = { ach: lum(s.backgroundColor), op: s.opacity, ink: lum(getComputedStyle(a.querySelector('small')).color), guide: lum(gs.backgroundColor), gink: lum(gs.color) }; g.remove(); return out; });
+    assert.ok(light.ach > 220 && light.op === '1' && light.ink < 110, 'a feat you have done is a light card: ' + JSON.stringify(light));
     assert.ok(light.guide > 220 && light.gink < 80, 'first-use guides are light cards: ' + JSON.stringify(light));
     assert.deepEqual(errors, []);
     console.log(`PASS one look: ${pages.length} pages share the desk, the heading face and the slate ribbon; pop-ups slate, boss cards red; achievements and guides are light cards`);

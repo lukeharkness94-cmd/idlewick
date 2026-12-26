@@ -2,7 +2,7 @@
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, { $, $$, ico, fmt, fmtK, esc, clamp } = DQ;
 const S = () => DQ.S, { itm } = UI;
-Object.assign(UI, { mapSel: null, shopTab: 'buy', shopQty: 1, bankFilter: 'all', bankQ: '', questTab: null, achFilter: 'todo', selFrom: 'pack', traveling: false });
+Object.assign(UI, { mapSel: null, shopTab: 'buy', shopQty: 1, bankFilter: 'all', bankQ: '', questTab: null, selFrom: 'pack', traveling: false });
 const CAT = { all: 'All', armour: 'Armour', weapon: 'Weapons', jewel: 'Jewellery', tool: 'Tools', food: 'Food', potion: 'Potions', resource: 'Materials', craft: 'Crafting items', gem: 'Gems', farm: 'Farming', other: 'Other' };
 const CAT_ORDER = Object.keys(CAT);
 const ING = new Set(); Object.values(D.RECIPES).forEach(r => Object.keys(r.in).forEach(k => ING.add(k)));
@@ -264,14 +264,8 @@ UI.V.bank = () => `<section class="panel shophead"><div><h2>Bank</h2><small clas
   <div class="chargrid bank-layout"><section class="panel"><div class="phead bank-filters">${UI.storeControls(S().bank, UI.bankFilter, 'bank')}<input id="bankq" class="search" data-in="bankq" placeholder="Search" value="${esc(UI.bankQ)}" aria-label="Search bank"></div>${UI.inventoryPicker('bank')}<div class="slots big" id="bankgrid">${UI.bankGrid()}</div></section>
   <section class="panel" id="detailbox">${UI.detail(UI.sel, UI.selFrom)}</section></div>`;
 
-/* ---------- Achievements ---------- */
-UI.V.achievements = () => {
-  const f = UI.achFilter || 'todo', done = D.ACH.filter(a => S().ach[a.id]).length;
-  const list = D.ACH.filter(a => f === 'all' || (f === 'done' ? S().ach[a.id] : !S().ach[a.id])).sort((a, b) => (!!S().ach[b.id] - !!S().ach[a.id]) || (Math.min(1, b.val() / b.goal) - Math.min(1, a.val() / a.goal)));
-  const cut = false, shown = cut ? list.slice(0, 12) : list;
-  return `<section class="panel shophead"><div><h2>${done} of ${D.ACH.length} earned</h2></div><div class="tabs">${[['all', 'All'], ['todo', 'In progress'], ['done', 'Earned']].map(([k, n]) => `<button class="tab ${f === k ? 'on' : ''}" data-do="achfilter" data-a="${k}">${n}</button>`).join('')}</div></section>
-    <div class="achgrid">${shown.map(a => { const v = Math.min(a.goal, a.val() || 0), ok = !!S().ach[a.id]; return `<div class="ach ${ok ? 'ok' : ''}"><span class="ai">${ico(ok ? a.ic : a.ic)}</span><div><b>${a.name}</b><small>${a.desc}</small><span class="bar"><i style="width:${v / a.goal * 100}%"></i></span><small class="ach-foot"><span>${ok ? 'Earned' : `${fmtK(v)} of ${fmtK(a.goal)}`}</span><span>${ico('coin')}${fmt(a.coins)}</span></small></div></div>`; }).join('') || (f === 'done' ? UI.emptyState('shelf', 'A shelf, dusted and waiting.', 'Achievements you earn are kept here.') : UI.emptyState('shelf', 'The shelf’s starting to bend.', 'You’ve earned every achievement.'))}</div>${cut ? `<div class="btnrow" style="justify-content:center;margin-top:12px"><button class="btn" data-do="achall">Show all ${list.length} in progress</button></div>` : ''}`;
-};
+/* ---------- Achievements ---------- (js/feats.js draws the page; this one stands in if it is left out) */
+UI.V.achievements = () => `<section class="panel"><h2>Achievements</h2><p>${D.ACH.filter(a => S().ach[a.id]).length} of ${D.ACH.length} done</p></section>`;
 
 /* ---------- Settings ---------- */
 const tog = (k, label, sub) => `<button class="tog ${(k === 'unlockReveals' ? !(S().settings[k] === false && S().settings.unlockRevealsChosen) : S().settings[k]) ? 'on' : ''}" data-do="set" data-a="${k}"><span class="sw"></span><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
@@ -304,7 +298,6 @@ function welcome(sum, gap) {
 const refresh = () => { if(UI.view==='combat'&&UI.updateEncounter){UI.updateEncounter();return;} if (UI._rt) return; UI._rt = setTimeout(() => { UI._rt = 0; if(UI.view==='combat'&&UI.updateEncounter)UI.updateEncounter();else UI.render(false); }, 120); };
 UI.refresh = refresh;
 const DO = {
-  achall: () => { UI.achAll = true; UI.render(false); },
   noop: () => {}, go: a => DQ.go(a),
   taskmap: town => { UI.mapSel = town; DQ.go('map'); },
   lockedmore: key => { (UI.lockedOpen = UI.lockedOpen || {})[key] = !UI.lockedOpen[key]; UI.render(false); },
@@ -417,7 +410,6 @@ const DO = {
   packfilter: a => { UI.packFilter = a; UI.render(false); },
   storeshow: (where, v) => { if (where === 'bank') UI.bankFilter = v; else UI.packFilter = v; UI.render(false); },
   storesort: (where, v) => { if (!SORTS.some(([id]) => id === v)) return; S().settings.packSort = v; DQ.save(); UI.render(false); },
-  achfilter: a => { UI.achFilter = a; UI.render(false); },
   hidetut: () => { S().tut.hidden = true; UI.render(false); },
   set: a => { const s = S().settings; if (a === 'unlockReveals') { const on = !(s[a] === false && s.unlockRevealsChosen); s[a] = !on; s.unlockRevealsChosen = true; } else s[a] = !s[a]; DQ.audioApply(); DQ.musicRefresh(); UI.renderHud(); UI.render(false); },
   tasksound: a => { S().settings.taskSounds = a; DQ.audioInit(); UI.render(false); },

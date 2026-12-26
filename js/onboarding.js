@@ -30,7 +30,7 @@ Object.assign(lessons,{
  hirelings:{towards:'Give them a number and they stop when they reach it. Everything they gather goes in your bank and stays there.',title:'Workers',text:'Hire somebody and give them a job. They gather while you do other things, for as long as you can pay their wages.',goal:'Pick something you’re short of, check the wage and put somebody on it.',art:['skill','farming']},
  research:{towards:'A finished study teaches you a recipe or gives you a lasting bonus, and it says which before you pay. From level 40 you write books of your own.',title:'Scholarship',text:'Pick a study and pay for it, and it runs by itself. You can have one going in each slot, or leave Field notes in there and they carry on.',goal:'Start one you can afford, then get on with something else while it runs.',art:['item','rune']},
  museum:{title:'The museum',text:'Every creature you meet, beast you raise, relic you find and trophy you earn gets a place here. The Hall of Creatures also asks for one drop from each creature.',towards:'Fill a whole wing and you get a small permanent bonus.',goal:'Look for the wing closest to full and see what it needs.'},
- achievements:{title:'Achievements',text:'Things you reach just by playing: catches, kills, restorations and some odder ones.',towards:'Some come with a title you can wear.',goal:'Find the one closest to done.'},
+ achievements:{title:'Achievements',text:'A tile for every skill you take to 99, and seventeen things you only do once.',towards:'Each one pays coins the moment you do it.',goal:'Pick one you’d like to do, and have a go.'},
  bestiary:{towards:'A creature’s page tells you its weaknesses, drops, habits and story. Any other page makes that work a little quicker.',title:'Your field guide',text:'Everything you fight, catch, gather and make has a page here that fills in as you go. Click one to see what you know and what comes next.',goal:'Choose something you’ve met and check how close you are to its next entry.',art:['creature','lanternmoth']}
 });
 /* the first visit is three pictures and three short lines (owner, 6 Dec 2026: "Make the screen you're shown when you
@@ -60,7 +60,7 @@ const STEPS={
  hirelings:[[['skill','farming'],'Hire a worker and give them a job.'],[['icon','coin'],'They gather while you do other things, for wages.'],[['icon','quest'],'Try this: a material you’re short of.']],
  research:[[['item','rune'],'Pay for a study and it runs by itself.'],[['icon','book'],'Studies teach you things. Field notes are for the XP.'],[['icon','quest'],'Try this: a study you can afford.']],
  museum:[[['icon','museum'],'Everything you find gets a spot here.'],[['icon','star'],'Fill a wing for a small lasting bonus.'],[['icon','quest'],'Try this: the wing closest to full.']],
- achievements:[[['icon','trophy'],'Milestones tick themselves off as you play.'],[['icon','star'],'Some give a title to wear.'],[['icon','quest'],'Try this: the one closest to done.']],
+ achievements:[[['icon','trophy'],'Feats are things you only do once.'],[['icon','star'],'Every skill has a tile for level 99.'],[['icon','quest'],'Try this: pick a feat you’d like to do.']],
  bestiary:[[['icon','book'],'Everything you do fills its page here.'],[['creature','lanternmoth'],'Each new entry tells you more about it.'],[['icon','quest'],'Try this: the page closest to its next entry.']]
 };
 for(const k of Object.keys(STEPS))if(lessons[k])lessons[k].steps=STEPS[k];
@@ -125,7 +125,6 @@ const TIPS={
   hirelings:{tips:[['#view [data-do="hire"]','Hire someone'],['#view [data-do="refreshboard"]','New faces, for a fee']]},
   research:{tips:[['#view .study-card[aria-pressed="true"],#view .study-card.selected,#view .study-card','Pick a study'],['#view [data-do="rstart"]','Runs by itself']]},
   museum:{tips:[['#view aside.mu-card','Things you could add next','below']]},
-  achievements:{tips:[['#view [data-do="achfilter"].on','Closest to done']]},
   bestiary:{tips:[['#view .gi.on','Chapters'],['#view .gt.on','Fills in as you play']]}
 };
 let tipBox=null,tipLesson=null,tipSig='';

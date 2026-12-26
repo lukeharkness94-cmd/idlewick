@@ -825,40 +825,14 @@ D.SKILLS.forEach(s => { if (s.quest) s.questName = D.QM[s.quest].name; });
 const A = D.ACH = [];
 const S = () => DQ.S;
 const ach = (id, name, desc, goal, val, coins, ic = 'trophy') => A.push({ id, name, desc, goal, val, coins, ic });
-/* feats only (owner, 21 Dec 2026, polish sweep decision 24: "Retire the repeats", "Keep the 99s only"): levels are
-   Records' to count, so a skill keeps only its 99, the Hero only Paragon; boss wins are the Trophy Hall's, quest counts
-   the Quests page's (Questmaster stays) and the field guide's entries its own (Legend Hunter stays, js/bestiary.js).
-   An achievement retired here keeps its coins in a save that earned it; S.ach keeps the id and nothing reads it. */
-D.SKILLS.forEach(s => [[99, 'Master', 15000]].forEach(([l, t, c]) =>
-  ach(`${s.id}_${l}`, `${s.name} ${t}`, `Reach ${s.name} level ${l}.`, l, () => DQ.lvl(s.id), c, s.id)));
-const cnt = (key, label, say, goals, ic) => goals.forEach((g, i) => ach(`${key}_${g}`, `${label} ${['I', 'II', 'III'][i]}`, `${say.replace('#', DQ.fmt(g))}.`, g, () => S().stats[key] || 0, [100, 800, 6000][i], ic));
-cnt('catch', 'Angler', 'Catch # fish', [100, 1000, 10000], 'fishing');
-cnt('chop', 'Lumberjack', 'Chop # logs', [100, 1000, 10000], 'woodcutting');
-cnt('mine', 'Prospector', 'Mine # ores', [100, 1000, 10000], 'mining');
-cnt('thieve', 'Cutpurse', 'Steal something # times', [50, 500, 5000], 'thieving');
-cnt('cook', 'Chef', 'Cook # dishes', [100, 1000, 10000], 'cooking');
-cnt('smelt', 'Furnace Hand', 'Smelt # bars', [50, 500, 5000], 'smithing');
-cnt('smith', 'Hammerhand', 'Smith # pieces', [25, 250, 2500], 'smithing');
-cnt('craft', 'Artisan', 'Craft # things', [25, 250, 2500], 'crafting');
-cnt('kill', 'Slayer', 'Defeat # creatures', [50, 500, 5000], 'attack');
-/* near level only (owner, 5 Dec 2026: they could be earned in forty minutes on starter rats): a defeat counts when the
-   creature is no more than 5 levels below your Combat level (DQ.fairKill, S.fairKills) */
-[50, 500, 5000].forEach(g => { const a = A.find(x => x.id === 'kill_' + g); a.desc = `Defeat ${DQ.fmt(g)} creatures near your level.`; a.val = () => (S().fairKills && S().fairKills.n) || 0; });
-cnt('harvest', 'Green Thumb', 'Harvest # crops', [50, 500, 5000], 'farming');
-cnt('collect', 'Rancher', 'Collect from your animals # times', [25, 250, 2500], 'farming');
-cnt('alch', 'Alchemist', 'Cast alchemy # times', [25, 250, 2500], 'magic');
-[1000, 100000, 10000000].forEach((g, i) => ach(`earn_${g}`, ['Pocket Change', 'Well Off', 'Tycoon'][i], `Earn ${DQ.fmt(g)} coins in total.`, g, () => S().stats.earned, [100, 2000, 50000][i], 'coin'));
+/* feats only (owner, 21 and 26 Dec 2026): a skill's 99, Paragon and things you do once. These need nothing but the engine;
+   js/feats.js adds the rest and draws the page. One retired here keeps its coins in a save that earned it: S.ach keeps the
+   id and nothing reads it. */
+D.SKILLS.forEach(s => ach(`${s.id}_99`, `${s.name} Master`, `Reach ${s.name} level 99.`, 99, () => DQ.lvl(s.id), 15000, s.id));
 ach('adv_99', 'Paragon', 'Reach Hero level 99.', 99, () => DQ.advLvl(), 100000, 'star');
 ach('visit_all', 'Well Travelled', 'Visit every town.', D.TOWNS.length, () => Object.values(S().towns).filter(t => t.visited).length, 5000, 'map');
 ach(`quests_${D.QUESTS.length}`, 'Questmaster', `Complete ${D.QUESTS.length} quests.`, D.QUESTS.length, () => Object.values(S().q).filter(q => q.s === 'done').length, 25000, 'quest');
-ach('first_buy', 'Open for Business', 'Buy something from a shop.', 1, () => S().stats.bought, 50, 'shop');
-ach('first_sell', 'Fair Trade', 'Sell an item.', 1, () => S().stats.sold, 25, 'coin');
-ach('first_equip', 'Dressed for the Part', 'Equip a piece of gear.', 1, () => S().stats.equipped, 50, 'shield');
-ach('tool_upgrade', 'Right Tool for the Job', 'Buy an upgraded tool.', 1, () => S().stats.tools, 200, 'hammer');
 ach('die_1', 'Oh Dear', 'Be defeated for the first time.', 1, () => S().stats.deaths, 25, 'skull');
-ach('die_10', 'Persistent', 'Be defeated 10 times.', 10, () => S().stats.deaths, 250, 'skull');
-ach('rare_drop', 'Lucky Day', 'Find a rare item.', 1, () => S().stats.rare, 500, 'gem');
-ach('dbl_xp', 'Quick Study', 'Reach level 50 in any skill.', 50, () => DQ.maxLvl(), 2000, 'star');
 
 /* ---------- Unlock index: what appears at each skill level ---------- */
 D.UNL = {};

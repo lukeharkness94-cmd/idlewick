@@ -241,7 +241,7 @@ DQ.checkAch = () => {
   }
   /* no activity digest (owner, 4 Dec 2026): each achievement rises as its own note under the live-notes limits
      (one on screen, three a burst, the rest straight to the bell); only the first chimes */
-  fresh.forEach((a, i) => DQ.notify({ kind: 'ach', key: 'ach:' + a.id, icon: a.ic, col: '#f3d58a', title: `Achievement: ${a.name}`, text: `${a.desc} +${fmt(a.coins)} coins.`, action: { label: 'View achievements', fn: () => DQ.go('achievements') }, sound: DQ.sim.settling || i ? false : 'ach', ttl: 8000 }));
+  fresh.forEach((a, i) => DQ.notify({ kind: 'ach', key: 'ach:' + a.id, icon: a.ic, col: '#f3d58a', title: `Achievement: ${a.name}`, text: `${a.did || a.desc} +${fmt(a.coins)} coins.`, action: { label: 'View achievements', fn: () => DQ.go('achievements') }, sound: DQ.sim.settling || i ? false : 'ach', ttl: 8000 }));
   if (fresh.length) DQ.emit('ach');
   DQ.achDirty = false;
 };

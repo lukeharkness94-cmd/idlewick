@@ -779,9 +779,14 @@ dated line to the history file.
   Dec 2026: "Step outside = Town projects"): "Step outside" and the window go to Town → Town projects for the current
   town, as the top bar's Town does, and Home has no town view; automated browsers see the room held still, as under
   calm, unless `localStorage['idlewick.hearth'] = '1'`). The room fills up from the save (owner 27 Nov, `DQ.hearthKeep`): a trophy
-  over the fire per boss beaten (dated from `S.trophies`), owned named weapons on a rack, finished museum wings, relics
-  and curiosities on a shelf, a basket per beast kept (the companion stays on the rug); fixed slots, a full row ends in
-  "+N", each one a hotspot that opens its page. **The world remembers** (polish stage 7, 29 Nov; js/remember_rules.js
+  over the fire per boss beaten (dated from `S.trophies`), owned named weapons on a rack, a basket per beast kept (the companion stays on the rug); fixed slots, a full row ends in
+  "+N", each one a hotspot that opens its page. **The shelf is yours to fill** (owner, 26 Dec 2026: "Shelf and house walls";
+  `js/on_show.js`, `tests/on-show.cjs`): it has four places, chosen in the Museum (Put it on show, on anything found: a curio, a
+  relic, a Bell Room piece, a champion's keepsake, a wing's medal, a quest's keepsake, the last three in the Museum's Keepsakes
+  row), and each town house's wall is one more, for any of those or a boss's trophy. One thing, one place; changed for nothing; no
+  bonus; a new find takes an empty place and never moves another. Saved in `S.show` and `S.houses[town].trophy`. **People notice**
+  (`js/show_letters.js`, `tests/show-letters.cjs`): about one letter in three is somebody mentioning what is on show, each thing once,
+  and a lodger writes about what hangs over their own table; a new person needs a line there that works for anything. **The world remembers** (polish stage 7, 29 Nov; js/remember_rules.js
   `DQ.REMEMBER` holds the timings table `T`, the one layout table (`FIXED`: the room's furniture, hero and rug; `SLOTS`:
   the new keepsakes) and the pure decisions, js/remember.js draws them into the room through `DQ.hearthKeep` and
   `DQ.hearthKeepDraw`; `tests/polish-remember.cjs`, `tests/hearth-overlap.cjs`): the best tool you own of each family
@@ -1075,12 +1080,11 @@ dated line to the history file.
   `DQ.uniqueFx` key: Tally, Night watch, Steady light, Cloudwatch, Served in full), with `node scripts/sim-uniques.cjs`
   evidence; it is given with the last warrant's purse, atomically, with its picture on the pop-up.
   The weapon-only bounties of `js/depth.js` are separate and live on the style pages.
-- **Kill achievements count near-level defeats** (owner, 5 Dec 2026: "Count near-level only"): Slayer I-III and Legend
-  Hunter count a defeat only when the creature is no more than 5 levels below the hero's Combat level (`DQ.fairKill`;
-  a stronger one always counts), in `S.fairKills` (total and per creature) beside the ordinary counts, which stay as
-  they are for quests, the field guide, titles and stars. Live play and time away count alike; forecasts change
-  nothing. A save from before the rule is seeded only with kills of creatures still within 5 of its Combat level (they
-  were near level at every earlier kill); an achievement already earned is never taken away (`tests/kills-bell.cjs`).
+- **Legend Hunter counts near-level defeats** (owner, 5 Dec 2026: "Count near-level only"): a defeat counts only when the
+  creature is no more than 5 levels below the hero's Combat level (`DQ.fairKill`; a stronger one always counts), in
+  `S.fairKills` (total and per creature) beside the ordinary counts, which stay as they are for quests, the field guide, titles
+  and stars; the Old fighter's guild reads it too. Live play and time away count alike; forecasts change nothing. A save from
+  before the rule is seeded only with kills of creatures still within 5 of its Combat level (`tests/kills-bell.cjs`).
 - **No skill waits on a quest** (owner, 4 Dec: "no quests should be required to be completed to unlock skills"): every
   skill opens by level or by doing (`actionReq`; Smithing: hold 5 copper and 5 tin ore, Crafting: hold 10 flax fibres,
   Thieving: Hero 13 and a visit to Mossbarrow). A main quest may still teach its skill on hand-in if the hero has not
@@ -1562,10 +1566,11 @@ dated line to the history file.
   countdown is under the beasts' homes. The Hall of Creatures asks each met creature for its most likely material drop (never
   coins, containers or gear; one under 5% asks for nothing and fills on the first defeat; `DQ.hallDrop`), given from
   the pack or bank with the gold Give button, spent and saved together or not at all, once (`S.museum.gifts`, never
-  in a forecast); an unmet creature stays unnamed and asks for nothing. Achievements keep only feats: a skill's 99,
-  Paragon (Hero 99), Questmaster, Legend Hunter, Quick Study, the volume counts (Angler, Slayer near level...), firsts,
-  coins earned and Well Travelled; level steps, boss wins, quest counts and field-guide counts are retired, and a save
-  that earned one keeps its coins (`tests/museum-fold.cjs`).
+  in a forecast); an unmet creature stays unnamed and asks for nothing. **Achievements are feats** (owner, 26 Dec 2026:
+  "Swap them for feats"; `js/feats.js`, drawings in `js/hand_feats_1.js`, `tests/feats.cjs`): a tile for each of the 22 skills at 99
+  and seventeen things you do once (the old oak, the goat, the whole map, everybody's stories...), each a picture of its own, a
+  silhouette until done, read from what its own system saves and paid once, so an older save is paid for what it had done. No
+  counters, no I, II and III, no bars. One retired keeps its coins in a save that earned it. A new late system may bring one feat.
 - **World Life** (all optional, data-driven, nothing in main progression depends on them): museum (`D.WINGS`, one
   permanent bonus per finished wing), hidden recipes (`D.SECRET_RECIPES`, never listed or sold before heard), trial
   towers (visible but locked until Combat 10, including direct fights, `D.TOWERS`, cutaway view `js/tower_cutaway.js`, nothing may require a tower), ambient audio. The Hollow Spire's top floor is the one that says it's an optional stretch and what to bring (`stretch` in
@@ -1682,7 +1687,7 @@ dated line to the history file.
   **Workshop**: half the rent to the purse, a bench for one of 16 skills in the room and a list of up to six jobs for it, each
   with how long, started in one click there or from the skill's page (`Q.workStart`; the queue runs it, and Go round again
   repeats it). Every house also has two decor spots (the right one gives way to a strongroom's safe) and one place on the
-  wall for a boss's trophy or a champion's keepsake, which then leaves the hearth: one thing, one place. Welcome Back says when rent is
+  wall for a trophy, a keepsake or anything you've found (js/on_show.js, above), which then leaves the hearth: one thing, one place. Welcome Back says when rent is
   waiting; the Town menu shows a dot only when a strongbox is full. **Each house takes three upgrades** (owner, 21 Dec
   2026, polish sweep decision 23: "House upgrades", "Small bonuses + visible"; `D.HOUSE_UPS`), bought in order for 1,
   1.2 and 1.5 times the house's coins and materials: each adds half the base rent and 8 hours to the strongbox (24, 32,
@@ -1865,4 +1870,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `weapon-layers`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`, `on-show`, `show-letters`, `feats`. `ls tests` is the full list.
