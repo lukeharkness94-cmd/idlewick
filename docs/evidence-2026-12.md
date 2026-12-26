@@ -217,7 +217,8 @@ added 1 to 3% to a trip, except deck weapons, which added 15 to 45% to its main 
 The end of step 9 (86aeacf) against the end of step 10 (80f0089): the shared cuts, the places of your own, the made-to-order pieces, the
 training choices, the fleet and the beasts' homes, and the weapons.
 
-**Hours to 99** (`sim-skill-hours.cjs`, the best repeatable job at each level, no tools). Nothing moves by more than 3% on the way to 99.
+**Hours to 99** (`sim-skill-hours.cjs`, the best repeatable job at each level, no tools). Every road to 99 is within 5% of what it was
+(Crafting and Cooking move most, about 4%); Thieving reaches 60 four hours sooner.
 Sailing and Beastmastery are measured in their own section above.
 
 | Skill | To 30, before | after | To 60, before | after | To 99, before | after |
