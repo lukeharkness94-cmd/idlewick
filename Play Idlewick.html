@@ -1546,13 +1546,13 @@ button.eq:hover{transform:translateY(-2px);border-color:var(--c)}
 .ach-page>.panel{display:grid;gap:12px;padding:16px}.ach-page header{display:flex;align-items:center;gap:14px}.ach-page header h2{margin:0}.ach-page header>span{font-size:var(--fs-label)}
 .ach-page ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .lv99s{grid-template-columns:repeat(auto-fill,minmax(116px,1fr))}.feats{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));grid-auto-rows:1fr}
-.lv99,.feat{border:1px solid var(--line);border-radius:12px;color:var(--ink);background:transparent}
+.lv99,.feat{border-radius:12px;color:var(--ink);background:rgba(34,38,43,.055)}
 .lv99{display:grid;justify-items:center;gap:6px;padding:12px 6px 10px;font-size:var(--fs-label);line-height:var(--lh-tight);text-align:center}
 .lv99 .ic,.lv99 .ic.pxi{width:32px!important;height:32px!important}
 .feat{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;padding:10px 12px}
 .feat-pic{width:76px;height:76px;display:grid;place-items:center;border-radius:8px;background:var(--ground)}
 .feat-say{display:grid;gap:3px;min-width:0}.feat-say b{font-weight:var(--fw-strong);font-size:var(--fs-label);line-height:var(--lh-snug)}.feat-say>span{font-size:var(--fs-body);line-height:var(--lh-snug)}.feat-say small{font-size:var(--fs-meta)}.feat-say small.ok{color:var(--good)}
-.lv99.got,.feat.got{background:var(--card);border-bottom:3px solid var(--card-edge)}
+.lv99.got,.feat.got{background:var(--card);box-shadow:var(--card-soft)}
 .lv99:not(.got) .ic{filter:grayscale(1) opacity(.45)}.feat:not(.got) .feat-pic img{filter:brightness(0) opacity(.5)}
 .setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:start}
 .stack{display:flex;flex-direction:column;gap:14px}
@@ -81945,9 +81945,9 @@ const FEATS = [
   ['feat_towns', 'Every town mended', () => `Restore all ${sites().length} buildings.`, () => `All ${sites().length} buildings are mended.`, sites().length, () => sites().filter(id => S().projects[id]).length, 10000, 'feat:wall'],
   ['feat_oak', 'The old oak', 'Fell the oak in the middle of your grove.', 'You felled it. There’s a bigger one behind.', 1, () => has(((S().grove || {}).old || {}).n), 2500, 'item:heir_ring_slab'],
   ['feat_mine', 'Bottom of the mine', 'Dig your mine down to the last floor.', 'You dug all the way down, and there was a lamp still lit.', 1, () => has((S().mine || {}).lamp), 2500, 'item:heir_deep_lamp'],
-  ['feat_wreck', 'The Late Arrival', 'Raise the wreck past Coral Reach and make her sail.', 'She’s up, she’s patched and she sails.', 1, () => has(((S().fleet || {}).w || {}).up), 5000, 'ship'],
+  ['feat_wreck', 'The Late Arrival', 'Raise a wreck from the sea bed and make her sail.', 'She’s up, she’s patched and she sails.', 1, () => has(((S().fleet || {}).w || {}).up), 5000, 'ship'],
   ['feat_goat', 'Quicker than the goat', 'Beat the goat round the full gauntlet.', 'You beat the goat. It still had your lunch.', 1, () => has(call('raceWon', 'goat')), 5000, 'goat'],
-  ['feat_map', 'The whole map', 'Find every place on the map and walk the three long roads.', 'You’ve found every place on the map, and walked all three long roads.', places(), () => D.TOWNS.reduce((n, t) => n + call('placesFound', t.id), 0) + ((D.CHART || {}).long || []).filter(w => Q.longFound(w.id)).length, 5000, 'feat:map'],
+  ['feat_map', 'The whole map', 'Find every place on the map and do the three long walks.', 'You’ve found every place on the map and done all three long walks.', places(), () => D.TOWNS.reduce((n, t) => n + call('placesFound', t.id), 0) + ((D.CHART || {}).long || []).filter(w => Q.longFound(w.id)).length, 5000, 'feat:map'],
   ['feat_stories', 'Everybody’s stories', () => `Have all ${folk()} people round until they’ve each told you three stories.`, () => `You’ve heard three stories from every one of them.`, folk() * 3, () => (Q.supperCount ? Q.supperCount().have : 0), 5000, 'feat:table'],
   ['feat_books', 'Every book', () => `Write all ${(D.TREATISES || []).length} books.`, () => `You’ve written all ${(D.TREATISES || []).length}. They’re on your shelf at home.`, (D.TREATISES || []).length, () => (Q.treatisesWritten ? Q.treatisesWritten().length : 0), 5000, 'feat:books'],
   ['feat_bells', 'Four small bells', 'Clear floor 50 of the Bell Raids under each twist.', 'All four hang over your notice board.', ((D.RAIDS || {}).mods || []).length, () => Q.raidBells().length, 10000, 'feat:bells'],
