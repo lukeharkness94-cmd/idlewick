@@ -212,6 +212,52 @@ are worth less than coins on purpose: they are for heroes who want what the isla
 Hours to 99 in Sailing on the best trip at each level: 97 before the change and 97 after. The old fittings, hired crew and voyage orders
 added 1 to 3% to a trip, except deck weapons, which added 15 to 45% to its main fish and nothing else.
 
+## Step 10, end to end (26 December)
+
+The end of step 9 (86aeacf) against the end of step 10 (80f0089): the shared cuts, the places of your own, the made-to-order pieces, the
+training choices, the fleet and the beasts' homes, and the weapons.
+
+**Hours to 99** (`sim-skill-hours.cjs`, the best repeatable job at each level, no tools). Nothing moves by more than 3% on the way to 99.
+Sailing and Beastmastery are measured in their own section above.
+
+| Skill | To 30, before | after | To 60, before | after | To 99, before | after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fishing | 1 | 1 | 12 | 12 | 80 | 81 |
+| Woodcutting | 2 | 2 | 14 | 14 | 80 | 80 |
+| Mining | 2 | 2 | 21 | 21 | 131 | 133 |
+| Thieving | 3 | 3 | 35 | 31 | 228 | 222 |
+| Cooking | 1 | 1 | 9 | 9 | 55 | 53 |
+| Smithing | 1 | 1 | 8 | 8 | 24 | 24 |
+| Crafting | 1 | 1 | 7 | 7 | 23 | 22 |
+| Carpentry | 2 | 2 | 16 | 16 | 84 | 86 |
+| Herbalism | 2 | 2 | 21 | 20 | 95 | 93 |
+| Enchanting | 2 | 2 | 21 | 21 | 85 | 84 |
+| Exploration | 2 | 1 | 20 | 19 | 116 | 114 |
+| Athleticism | 2 | 2 | 15 | 15 | 66 | 64 |
+| Scholarship | 9 | 9 | 55 | 55 | 189 | 193 |
+
+**Coins** (`sim-late-economy.cjs`, one run each, so a tenth either way is luck). The players use none of the new places, so this shows
+what the cuts did and nothing about what the places add.
+
+| | Before | After |
+| --- | ---: | ---: |
+| Keen, 32 days: hours of work, coins held | 468, 58.5 million | 478, 59.5 million |
+| Check-in, 45 days: hours of work, coins held | 456, 46.5 million | 465, 39.9 million |
+
+Nothing waits for coins from about 145 hours (keen) and 180 (check-in), as before.
+
+**Bosses** (`REPS=40 sim-bosses.cjs`, 960 fights a row, a plain hero with 15 meals at each gate).
+
+| | Grubnash | Old Tusk | Barnacle | Frostmaw | Morwenna | Pyrrhax | Zephyrion | Hollow King |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before | 69% | 72% | 67% | 68% | 70% | 74% | 74% | 71% |
+| After | 69% | 70% | 68% | 68% | 67% | 73% | 73% | 70% |
+
+**Weapons.** The combat numbers of every weapon, plain, finished and enchanted (401 setups), are the same before and after the weapons step.
+
+**What a player meets**, before the programme and now: automatic perks with names, 203 and none (one steady line a skill); lucky extras an
+action can roll, four and one; ways of working beside Standard, 48 over 19 skills and 28 over 14; systems on one weapon, six and three.
+
 ## The road between the gates
 
 `node scripts/sim-late-economy.cjs road`: a well-fed, well-dressed hero who does nothing but fight.
