@@ -237,7 +237,7 @@ function start(isNew) {
   DQ.resumeAfterLoad(); DQ.ui.init();
   const h = location.hash.slice(1); if (h && (DQ.ui.V[h] || D.SK[h]) && !isNew) { DQ.ui.view = h; DQ.ui.render(true); }
   if (!isNew && away > 30000) { const sum = DQ.simulateAway(away, { report: true }); DQ.makeAwayEvents(sum, away); DQ.emit('welcome', sum, away); }
-  S.tele = S.tele || { adv: {}, skill: {}, first: {}, away: [], sessions: 0 }; S.tele.sessions++; DQ.sessMs = 0; DQ.sessStart = Date.now();
+  S.tele = S.tele || { adv: {}, skill: {}, first: {}, away: [], sessions: 0 }; S.tele.sessions++; DQ.sessMs = 0;
   DQ.startLoop(); DQ.checkAch();
   if (isNew) {
     DQ.log(`Welcome to Withy Green, ${S.name}. Peg and Mabel both need a hand. Choose a village job to begin.`);

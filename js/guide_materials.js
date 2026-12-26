@@ -54,18 +54,14 @@ Q.guideTopics = topics;
 /* older links named a topic per town, per style or per course; they land on the chapter (with its region chip) */
 const ALIAS = id => { id = String(id || ''); if (id.startsWith('c:')) return { topic: 'creatures', region: id.slice(2) };
   if (id.startsWith('drill:')) return { topic: 'drill' }; if (id.startsWith('course:')) return { topic: 'course' }; return { topic: id }; };
-Q.guideAlias = ALIAS;
 /* ---------- counts: things met (the bar) and entries filled (the completionist layer) ---------- */
 /* the counts cover what you can reach (owner, 19 Dec 2026, polish sweep: a new hero read "0 of 146 met"): an entry counts
    once met, or once its town is reached (the hunting ground's by Hunting level), or, with no town, once it is open */
 const reached = e => e.met || (e.town === 'hunt' ? !e.locked : e.town ? !!(S().towns[e.town] && S().towns[e.town].visited) : !e.locked);
-Q.guideCounts = reached;
 const count = all => { const list = all.filter(reached); return { met: list.filter(e => e.met).length, n: list.length, filled: list.reduce((a, e) => a + e.filled, 0), total: list.reduce((a, e) => a + e.total, 0) }; };
 const countLine = c => `${fmt(c.met)} of ${fmt(c.n)} met, ${fmt(c.filled)} of ${fmt(c.total)} entries`;
-Q.guideCount = count;
 /* near its next entry: met, not full, at least three quarters of the way */
 const isNear = e => e.met && e.filled < e.total && e.pct >= 75;
-Q.guideNear = isNear;
 /* ---------- filters, per chapter: region, near completion, undiscovered (saved); search (this visit only) ---------- */
 UI.guideQ = UI.guideQ || {}; UI.guideExpanded = UI.guideExpanded || new Set();
 const filt = id => { const st = S().settings || {}; st.guideFilter = st.guideFilter || {}; return st.guideFilter[id] = st.guideFilter[id] || {}; };
@@ -97,11 +93,10 @@ const pageOf = e => { const nextI = e.ladder.findIndex(l => !l.done), sq = e.que
   const act = e.kind === 'creature' ? (`<button class="btn primary" data-do="guide" data-a="${e.key}">${sq ? `Read it for ${esc(sq.giver)}` : 'Read the full page'}</button>${e.m && e.m.hl ? `<button class="btn" data-do="guidemat" data-a="creature" data-b="${esc(e.key)}">Hunt it</button>` : ''}${e.locked ? `<span class="tag">${ico('lock')} ${esc(e.need)}</span>` : ''}`) : e.locked ? `<span class="tag">${ico('lock')} ${esc(e.need)}</span>` : `<button class="btn primary" data-do="guidemat" data-a="${e.kind}" data-b="${esc(e.key)}">${esc((Q.guideRoute(e.kind, e.key) || {}).label || 'Go there')}</button>`;
   const discovery=Q.studyDiscovery?.(e.kind,e.key),discoveryHtml=discovery&&e.known?`<p class="guide-discovery">${ico('book')} ${esc(discovery.text)}, ${fmt(discovery.left)} more field-guide progress</p>`:'';
   return `<section class="panel guide-page ${e.filled >= e.total ? 'full' : ''}"><div class="gp-head"><span class="gp-art" data-kind="${e.kind}" data-key="${esc(e.key)}" data-locked="${e.locked || (e.kind === 'creature' && !e.known) ? 1 : 0}">${e.art(96)}</span><div><span class="k">${e.filled} of ${e.total} entries</span><h2>${esc(e.name)}</h2><small>${esc(e.sub)}</small></div></div>${sq ? `<p class="study-tag">${ico('quest')}${esc(sq.giver)} asks you to read this</p>` : ''}${Q.ui.heaviestHtml ? Q.ui.heaviestHtml(e.kind, e.key) : ''}${discoveryHtml}${Q.ui.rareProgressHtml && e.known ? Q.ui.rareProgressHtml(e.kind, e.key) : ''}<ol class="guide-ladder">${rows}</ol><div class="btnrow">${act}</div></section>`; };
-const page0 = UI.V.bestiary;
 UI.guideSel = {};
 UI.V.bestiary = () => {
   const T = topics(), al = ALIAS(UI.guideTopic); if (al.region && al.topic === 'creatures') filt('creatures').region = al.region;
-  let topic = T.find(t => t.id === al.topic) || T[0]; if (!topic) return page0();
+  let topic = T.find(t => t.id === al.topic) || T[0]; if (!topic) return '';
   if (UI.guideTopic !== topic.id) { const old = UI.guideTopic; UI.guideTopic = topic.id; if (old && UI.guideSel[old] && !UI.guideSel[topic.id]) UI.guideSel[topic.id] = UI.guideSel[old]; }
   const lists = T.map(t => ({ t, items: t.id === topic.id ? null : t.items() })); const items = topic.items(); lists.find(x => x.t === topic).items = items;
   const F = filt(topic.id), regions = regionsOf(topic, items); if (F.region && !regions.includes(F.region)) delete F.region;
@@ -121,7 +116,7 @@ UI.V.bestiary = () => {
     <section class="panel guide-album"><div class="phead"><h2>${esc(topic.name)}</h2></div><p class="ga-count">${F.region ? `<b>${esc(townName(F.region))}</b>, ` : ''}${countLine(c)}</p><div class="gf-bar">${chips}${tools}</div>
       <div class="ga-body">${body || empty}</div></section>
     ${sel ? pageOf(sel) : ''}</div>`; };
-UI.DO.guidetopic = a => { UI.guideTopic = a; UI.beastTab = null; UI.render(false); };
+UI.DO.guidetopic = a => { UI.guideTopic = a; UI.render(false); };
 UI.DO.guidepick = a => { UI.guideSel[UI.guideTopic] = a; UI.render(false); };
 UI.DO.guidemore = a => { UI.guideExpanded.has(a) ? UI.guideExpanded.delete(a) : UI.guideExpanded.add(a); UI.render(false); };
 UI.DO.guideregion = a => { const F = filt(UI.guideTopic); if (a) F.region = a; else delete F.region; Q.save && Q.save(); UI.render(false); };
@@ -133,7 +128,6 @@ let searchT = 0;
 document.addEventListener('input', ev => { const el = ev.target; if (!el || !el.matches || !el.matches('[data-guide-search]')) return; const id = el.dataset.guideSearch; UI.guideQ[id] = el.value;
   clearTimeout(searchT); searchT = setTimeout(() => { const at = el.selectionStart; UI.render(false); const box = document.querySelector(`[data-guide-search="${CSS.escape(id)}"]`); if (box) { box.focus({ preventScroll: true }); try { box.setSelectionRange(at, at); } catch (e) {} } }, 160); });
 /* older links that named a region still land on it */
-UI.DO.guidetown = id => { UI.guideTopic = 'c:' + id; UI.render(false); };
 /* a material's page takes you to it, selected, like any other route */
 /* where every entry's button goes (owner, 6 Dec 2026: "on a chicken it still says 'fight it' and takes you to the combat
    even though a chicken isn't something to fight anymore ... check all the links take you to the right place"): one

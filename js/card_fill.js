@@ -27,5 +27,4 @@ const fill = () => { for (const im of document.querySelectorAll('#view .illustra
   filled(id, view).then(r => { if (!r || !im.isConnected) return; const n = document.createElement('img'); n.className = 'card-fill'; n.src = r.src; n.alt = im.alt; n.draggable = false;
     n.style.setProperty('width', r.w + 'px', 'important'); n.style.setProperty('height', r.h + 'px', 'important'); n.style.objectFit = 'none'; im.replaceWith(n); /* beats the catalogue's 80 x 64 picture rule, which stretched it (sweep, 12 Dec 2026) */ }); } };
 const r0 = UI.render; if (r0) UI.render = (...a) => { const r = r0(...a); try { fill(); } catch (e) { /* the card keeps its plain drawing */ } return r; };
-Q.cardFill = { filled, BOX };
 })();

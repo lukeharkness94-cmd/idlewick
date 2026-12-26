@@ -56,25 +56,11 @@ DQ.fairLegends = () => D.MONLIST.filter(m => DQ.fairResearchRank(m) >= 6).length
   .forEach(([id, name, desc, goal, val, coins]) => D.ACH.push({ id, name, desc, goal, val, coins, ic: 'book' }));
 
 /* ---------- the monsters page, as a field guide ---------- */
-const pips = r => `<span class="rpips" aria-label="Research ${r.rank} of 6">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= r.rank ? 'on' : ''}"></i>`).join('')}</span>`;
 /* an animal on the hunting ground is caught, not defeated (6 Dec 2026) */
 const more = (m, n) => m && m.hl ? `${fmt(n)} more caught` : `${fmt(n)} more defeat${n > 1 ? 's' : ''}`;
 /* the next entry leads, its count after; caught or defeats is in the tooltip (owner, 12 Dec 2026: "Sighted in 1 more") */
 const nextLine = (m, r) => r.next == null ? 'All entries filled' : `${RANKS[r.rank][1]} in ${fmt(r.need)} more`;
 const nextTip = (m, r) => r.next == null ? '' : ` data-tip="text:${more(m, r.need)}"`;
-const origBest = UI.V.bestiary;
-UI.V.bestiary = () => {
-  if (UI.beastTab !== 'monsters') return origBest();
-  const B = S().beast, tot = DQ.researchTotals(), stars = id => '★'.repeat(DQ.beastStars(id)) + '☆'.repeat(3 - DQ.beastStars(id));
-  const groups = D.TOWNS.map(t => `<div class="sgroup"><div class="k">${DQ.townUnlocked(t.id) ? esc(t.name) : '???'}</div><div class="beasts">${D.MONLIST.filter(m => m.town === t.id).map(m => {
-    const r = DQ.research(m), seen = r.rank >= 1;
-    return `<button class="beast ${seen ? '' : 'unk'} ${m.boss ? 'bossb' : ''}" style="--c:${m.col}" data-do="guide" data-a="${m.id}">${DQ.monSprite(m, 72, seen ? 'bob' : 'sil')}<div><b>${seen ? esc(m.name) : '???'}</b>${pips(r)}<small>${seen ? `Lv ${m.cl}, ${fmt(r.kills)} defeated, <span class="stars" data-tip="text:10 / 50 / 250 defeats: +4% damage each vs this creature, title at the last (bosses: trophy at 10, title at 50)">${stars(m.id)}</span>` : 'Defeat it to add it to the guide'}</small><small class="dim"${seen ? nextTip(m, r) : ''}>${seen ? nextLine(m, r) : ''}</small></div></button>`;
-  }).join('')}</div></div>`).join('');
-  const ladder = RANKS.map((x, i) => `<span class="lad" data-tip="text:${esc(x[2])}"><b>${i + 1}</b>${x[1]}<small>${D.RESEARCH.regular[i]} defeat${D.RESEARCH.regular[i] > 1 ? 's' : ''}</small></span>`).join('');
-  return `<section class="panel shophead"><div><span class="k">Field guide</span><h2>${tot.sighted} of ${D.MONLIST.length} creatures met, ${tot.done} fully researched</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${UI.beastTab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section>
-    <section class="panel"><div class="phead"><h2>Field guide</h2></div>${groups}
-      <div class="ladder"><div class="k">How entries fill</div><p class="sm dim" style="margin:4px 0 8px">Each new entry pays a few coins. Bosses are studied faster.</p><div class="lads">${ladder}</div></div></section>`;
-};
 
 /* ---------- one monster's entry ---------- */
 const RAR_COL = { common: '#c9c3b3', uncommon: '#5cc08a', rare: '#5f9bff', epic: '#c07aff' };

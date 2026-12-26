@@ -29,7 +29,6 @@ Q.handleEvery = (w, oiled) => { const n = D.HANDLES[w]; return n ? (oiled ? Math
 Q.toolEvery = fam => { const k = Q.toolKit(fam); return Q.handleEvery(k.handle, k.oiled); };
 /* successful actions until the next extra one ("Extra log in 3 chops"); 0 with the basic handle */
 Q.toolExtraIn = fam => { const e = Q.toolEvery(fam); return e ? Math.max(1, e - Q.toolKit(fam).n) : 0; };
-Q.toolFamOf = sk => Object.keys(FAM).find(f => FAM[f] === sk) || null;
 const tierOf = fam => Q.toolTier(FAM[fam]) || 0;
 Q.toolIdAt = (fam, t) => 'tool_' + fam + '_' + t;
 

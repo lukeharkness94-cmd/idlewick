@@ -8,7 +8,7 @@ D.TRICKS = {
   biscuit: { key: 'fetch', name: 'Fetch', text: '2.5% chance of +1 resource a gather' },
   toast: { key: 'riser', name: 'Early riser', text: 'crops grow 10% faster' },
   bubbles: { key: 'school', name: 'School spotter', text: '8.3% chance of a double catch' },
-  acorn: { key: 'nuts', name: 'Nut stash', text: "2× bird's nests" },
+  acorn: { key: 'nuts', name: 'Nut stash', text: "2× bird’s nests" },
   nugget: { key: 'seam', name: 'Seam sense', text: '2× mining gems' },
   whiskers: { key: 'paws', name: 'Light fingers', text: 'first failed pickpocket each minute: no damage' },
   cinder: { key: 'bellows', name: 'Bellows', text: '10% chance of +1 bar a smelt' },

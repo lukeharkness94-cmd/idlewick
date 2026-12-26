@@ -1,9 +1,9 @@
 /* Nothing is locked away and nothing is hidden (owner, 22 Dec 2026, programme step 1): node tests/rule-breaks.cjs
-   1  Mother Silt's Ledger names both rewards and what they do before you confirm, and never says they are the same
+   1  Mother Silt’s Ledger names both rewards and what they do before you confirm, and never says they are the same
    2  the one you turned down is offered once the bells are home, for 5,000 coins; Not now leaves it on Saltmere's Rare
       wares shelf until it is bought, paid and handed over together; older heroes get the offer; it is never paid twice
    3  the First Steps gift: No thanks is gone, Not now leaves it on Mossbarrow's shelf, and a hero who declined is asked again
-   4  the Warden's greathelm grows with Defence, one step behind the best smithed helm, never under +6; the knot is as it was
+   4  the Warden’s greathelm grows with Defence, one step behind the best smithed helm, never under +6; the knot is as it was
    5  every boss's words name its real gate */
 const assert = require('node:assert/strict');
 const { compilePage, loadPage } = require('./page-harness.cjs'), { heroes } = require('./heroes-harness.cjs');

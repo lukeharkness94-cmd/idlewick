@@ -222,7 +222,6 @@ Q.hearthPlaceNow = () => st.place || null;
 Q.HEARTH_ROOM = { w: RW, h: RH, oy: OY, hero: HERO, heroK: HERO_K, fire: FIRE, pet: PET, window: SPOTS.window, spots: SPOTS, rows: ROWS, letter: LETTER, rug: RUG };
 Q.hearthRoomUrl = (town, hour = 9, weather = 'clear', k = 1) => { const L = Q.townLight ? Q.townLight(hour) : { dark: 0, warm: 0 }, tint = Q.townTint ? Q.townTint(hour) : [255, 255, 255];
   return room(town, { dark: L.dark, warm: L.warm, tint }, weather, Q.season(), null, [], 0, { noHero: true, k }); };
-Q.hearthLightsDraw = lights;
 
 /* ---------- the Home card ---------- */
 const st = { key: '', url: '', busy: false, raf: 0, last: 0, t: 0 };

@@ -197,7 +197,6 @@ const fitVillage = () => { const sc = document.querySelector('.village-scene'), 
   if (img.naturalWidth && swapK(img, Math.min(5, k), 'village', fitVillage)) return;
   sc.style.width = w + 'px'; sc.style.height = h + 'px'; sc.dataset.scale = k; img.dataset.scale = k;
   for (const L of layers) if (L.img === img) fit(L); };
-Q.fitVillageScene = fitVillage;
 let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => fitVillage()); });
 
 const render0 = UI.render;

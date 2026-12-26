@@ -58,7 +58,6 @@ const art = (kind, i, size = 64) => !(A && A.url) ? UI.activityIcon('smithing') 
    the work rig (js/work_rig.js) draws the hero's hammer and the anvil at the hero's own 3x scale (skill realism, 27 Nov
    2026: the 64 px anvil overlay here stood at 4x beside the 3x hero) in the metal of the best one owned, else bronze
    for the hammer and plain iron for the anvil; the piece being made rests on its face. */
-Q.smithSceneArt = (kind, size) => art(kind, Math.max(0, owned(kind) - 1), size);
 Q.smithMetalCol = kind => owned(kind) ? METALS[owned(kind) - 1][2] : kind === 'hammer' ? METALS[0][2] : '#6a6e76';
 /* the shelf */
 let pick = null; /* {kind, rank} */
@@ -71,7 +70,6 @@ const view = () => {
   /* bought ranks leave the shelf; Only what I can buy hides the rest that can't be bought yet (owner, 11 Dec 2026) */
   const only = UI.shopHideLocked ? UI.shopHideLocked() : false;
   const open = (k, r) => r > owned(k) && (!only || Q.smithGear(k, r).ready);
-  const hidden = ['anvil', 'hammer'].reduce((n, k) => n + METALS.filter((_, i) => !open(k, i + 1)).length, 0);
   const shelf = k => { const rs = METALS.map((_, i) => i + 1).filter(r => open(k, r)); return `<h3 class="smith-shelf-h">${esc(D.SMITH_GEAR[k].label)} <small>${esc(D.SMITH_GEAR[k].buff)}</small></h3>${rs.length ? `<div class="illustrated-choices commission-ranks smith-gear">${rs.map(r => card(k, r)).join('')}</div>` : `<p class="dim smith-shelf-none">${owned(k) >= METALS.length ? 'Every ' + D.SMITH_GEAR[k].name + ' bought.' : 'Nothing here you can buy yet.'}</p>`}`; };
   const toggle = UI.hideLockedToggle ? UI.hideLockedToggle() : '';
   const reqs = `<div class="commission-prerequisites"><span class="${Q.lvl('smithing') >= st.need ? 'ok' : 'bad'}">${UI.activityIcon('smithing')}<span>Smithing</span><b>${Q.lvl('smithing')} / ${st.need}</b></span>${st.previous ? `<span class="${have >= st.previous ? 'ok' : 'bad'}">${art(pick.kind, st.previous - 1, 32)}<span>${esc(Q.smithGearName(pick.kind, st.previous))}</span><b>${have >= st.previous ? 1 : 0} / 1</b></span>` : ''}</div>`;

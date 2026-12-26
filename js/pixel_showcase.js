@@ -24,7 +24,7 @@ UI.V.showcase = () => {
     .filter(id => D().ITEMS[id]).map(id => fig(A.itemUrl(id), 16, 16, 3, D().ITEMS[id].name)).join('');
   const named = Object.keys(D().ITEMS).filter(id => D().ITEMS[id].unique).slice(0, 8).map(id => fig(A.itemUrl(id), 16, 16, 3, D().ITEMS[id].name)).join('');
   return `<section class="panel pxs-head"><div class="phead"><h2>Pixel-art showcase</h2><small>The style guide, shown at in-game sizes</small></div>
-      <p class="dim">Chunky, outlined pixel art drawn in code. Light comes from the top left; every material is a five-step ramp whose shadows lean cool and lights lean warm; round forms are lit as spheres; every silhouette is outlined in its own material's darkest colour. Sprites are shown at whole-number scales so every pixel stays crisp.</p></section>
+      <p class="dim">Chunky, outlined pixel art drawn in code. Light comes from the top left; every material is a five-step ramp whose shadows lean cool and lights lean warm; round forms are lit as spheres; every silhouette is outlined in its own material’s darkest colour. Sprites are shown at whole-number scales so every pixel stays crisp.</p></section>
     ${group('Hero: three faces', faces + kitted)}
     ${group('The hero at work (side-on, the work rig draws the arms and tool)', side)}
     ${group('Animation', anim)}

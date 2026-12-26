@@ -73,7 +73,6 @@ UI.eventArt = e => { if (!e || e.type !== 'world') return ''; Q.inboxRefresh && 
 UI.festivalTag = () => { if (!Q.S || !Q.festivalToday || !Q.festivalToday(S().town)) return ''; return `<span class="market-tag festival-tag" data-tip="text:${esc(Q.festivalLine(S().town))}">${ico('star')}Festival today</span>`; };
 Q.worldShow = id => { if (UI.DO.openevent) UI.DO.openevent(id); };
 UI.DO.worldopen = id => { const L = Q.worldWaiting ? Q.worldWaiting() : []; const e = L.find(x => String(x.id) === String(id)) || L[L.length - 1]; if (e) UI.DO.openevent(e.id); };
-UI.DO.worldchoose = a => { Q.worldChoose(a); UI.worldCard(); UI.render && UI.render(false); };
 UI.DO.worldclose = () => { WS().result = null; UI.worldCard(); };
 Q.on('world', () => UI.worldCard());
 /* ---------- damaged buildings: on the Village page only, as a card over the page (it moves nothing), one Repair each ---------- */
@@ -95,7 +94,6 @@ const marks = () => { if (!Q.S) return; const L = (Q.worldWaiting ? Q.worldWaiti
     for (const [fx, fy] of [[.5, .56], [.36, .5], [.64, .5], [.5, .3], [.25, .72], [.75, .72]]) {
       b.style.left = (im.offsetLeft + im.offsetWidth * fx) + 'px'; b.style.top = (im.offsetTop + im.offsetHeight * fy) + 'px';
       const r = b.getBoundingClientRect(); if (!others.some(o => o.left < r.right + 6 && o.right > r.left - 6 && o.top < r.bottom + 6 && o.bottom > r.top - 6)) break; } } };
-Q.worldMarks = marks;
 const render0 = UI.render; UI.render = f => { render0(f); try { UI.worldCard(); marks(); } catch (e) {} };
 Q.on('inbox', () => { try { marks(); } catch (e) {} });
 /* ---------- welcome back: new museum entries from the time away, as one line ---------- */

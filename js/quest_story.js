@@ -8,7 +8,7 @@
    you, a thing to wear, a trick for your companion and a fitting for the house. All of them are read from the quest
    being done, so nothing new is saved and a hero who finished one before keeps what it now gives.
 
-   Questmaster: every tiered quest done (the 64 and the nine relic chapters) pays the old 25,000 coins through its
+   Questmaster: every tiered quest done (80 of them) pays the old 25,000 coins through its
    achievement, earns the title "Questmaster of Idlewick", puts a cup on the hearth's shelf and opens a last chain of
    three, The Wick at Rest. */
 (() => {

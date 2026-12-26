@@ -34,13 +34,6 @@ DQ.depthGather = Z;
   if (z.bait && D.FISH_BAITS.includes(z.bait)) for (const n of D.NODES.fish) if (z.baitBy[n.id] === undefined && (z.baitKnown[n.id] || {})[z.bait] !== 0) z.baitBy[n.id] = z.bait;
   delete z.bait; for (const [f, b] of Object.entries(z.baitBy)) if (!D.NODE['fish:' + f] || !(b === 'try' || D.FISH_BAITS.includes(b))) delete z.baitBy[f];
   delete z.heist; delete z.heistAt; delete z.heists; });
-/* one atomic step: change, save, or put everything back */
-const atomic = (fn, fail) => { if (DQ.forecasting || !S()) return false; const before = JSON.parse(JSON.stringify(S())); let r;
-  try { r = fn(); } catch (e) { r = false; }
-  if (r === false || r == null) { restore(before); return false; }
-  if (DQ.save && !DQ.save()) { restore(before); DQ.toast && DQ.toast(fail || 'That couldn’t be saved, so nothing has changed. Please try again.', true); return false; }
-  return r; };
-const restore = before => { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; };
 const addItem = (id, o) => { if (!D.ITEMS[id]) D.ITEMS[id] = Object.assign({ id, buy: 0 }, o); return D.ITEMS[id]; };
 const addRecipe = r => DQ.depthAddRecipe && DQ.depthAddRecipe(r);
 /* the uses the every-item-has-a-use rule counts (tests/item-uses.cjs reads D.DEPTH_USES) */
@@ -113,7 +106,6 @@ addRecipe({ id: 'cook_rosehead_wraps', skill: 'cooking', tab: 'Farmhouse', name:
 addRecipe({ id: 'cook_honeyberry_cake', skill: 'cooking', tab: 'Farmhouse', name: 'Honeyberry cake', lvl: 61, xp: 140, t: 3200, in: { crop_honeyberry: 2, crop_wheat: 1, egg: 1 }, out: { berry_cake: 2 }, ev: 'cook', burn: true });
 D.CROSS_CHANCE = .25;
 const hybridOf = (a, b) => HYB.find(h => (h.a === a && h.b === b) || (h.a === b && h.b === a)) || null;
-DQ.depthHybridOf = hybridOf;
 /* a neighbour that grew beside it this cycle: a different crop, at least half grown */
 const crossAt = (i, cid) => { const plots = S().farm.plots, out = [];
   for (const j of [i - 1, i + 1]) { const q = plots[j]; if (!q || !q.crop || q.crop === cid) continue; if (!DQ.plotRipe(q) && (DQ.plotPct ? DQ.plotPct(q) : 0) < .5) continue; const h = hybridOf(cid, q.crop); if (h) out.push(h); } return out; };
@@ -159,9 +151,6 @@ if (DQ.advanceWorld) { const w0 = DQ.advanceWorld; DQ.advanceWorld = dt => { con
 const A = DQ.pixelArt;
 const pic = (name, size = 32) => { const H = A && A.HANDMADE, hand = H && H.CONDS && H.CONDS[name], draw = hand ? () => H.sprOf(hand(), 16, 16) : PIC[name]; /* by hand, js/hand_places_4.js */
   const fk = size >= 32 && size % 16 === 0 ? size / 16 : 1, u = draw && A && A.url ? (fk > 1 && A.fineUrl ? A.fineUrl('dg:' + name, fk, draw) : A.url('dg:' + name, draw)) : ''; /* drawn at the detail it is shown */ return u ? `<img class="px ${size >= 32 ? 'dp-cpic ' : ''}dg-pic" src="${u}" width="${size}" height="${size}" alt="">` : ico('star'); };
-const itemPic = (id, dim) => `<span class="activity-item-art dp-ipic ${dim ? 'blackout' : ''}" style="--art-size:32px">${DQ.itemIco && D.ITEMS[id] ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '') : ''}</span>`;
-const pips = (v, n = 5) => `<span class="dp-pips">${Array.from({ length: n }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</span>`;
-const dur = ms => { const m = Math.ceil(ms / MIN); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
 /* Fishing: the bait (a toggle with one bait known, a labelled dropdown with two or more) */
 const knownBaits = () => D.FISH_BAITS.filter(b => baitAllowed(b) && (DQ.have(b) > 0 || DQ.itemDiscovered(b)));
 const baitHtml = key => { const fish = key && key.startsWith('fish:') ? key.slice(5) : null; if (!baitOn() || !fish) return ''; const known = knownBaits(), set = DQ.baitFor(fish), cur = set === 'try' || known.includes(set) ? set : null;

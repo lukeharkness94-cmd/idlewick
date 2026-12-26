@@ -116,7 +116,7 @@ function onAdv(from, to) {
   if (!DQ.sim.on) {
     DQ.log(`Hero level ${to} reached.`, 'quest'); DQ.emit('herolevel', from, to); /* live play only: js/weight.js answers it */
   }
-  DQ.notify({ kind: 'adv', key: 'adv', news: gains.length > 0, icon: 'star', col: '#d8a64a', title: `Hero level ${to}!`, text: (gains.length ? `You've unlocked ${gains.length > 1 ? gains.slice(0, -1).join(', ') + ' and ' + gains[gains.length - 1] : gains[0]}. ` : '') + `You now earn ${((to - 1) * .25).toFixed(1).replace(".0", "")}% more XP in every skill.`, sound: 'level', ttl: 14000, burst: true, from, to, gains: gains.slice() });
+  DQ.notify({ kind: 'adv', key: 'adv', news: gains.length > 0, icon: 'star', col: '#d8a64a', title: `Hero level ${to}!`, text: (gains.length ? `You’ve unlocked ${gains.length > 1 ? gains.slice(0, -1).join(', ') + ' and ' + gains[gains.length - 1] : gains[0]}. ` : '') + `You now earn ${((to - 1) * .25).toFixed(1).replace(".0", "")}% more XP in every skill.`, sound: 'level', ttl: 14000, burst: true, from, to, gains: gains.slice() });
   DQ.achDirty = true; checkQuests(); DQ.emit('lvl');
 }
 DQ.addCoins = (n, o = {}) => {
@@ -274,7 +274,6 @@ DQ.successChance = (kind, n) => {
    short, up to 85%. (Was 55% at level, falling 2% per level.) */
 /* Cooking discovers fish through actual acquisition/history, never through Cooking level alone. */
 DQ.rememberItem = id => {if(D.ITEMS[id]){const seen=S().seen.items||(S().seen.items={}),fresh=!seen[id];seen[id]=1;if(fresh&&!DQ.forecasting&&!DQ.sim.on)DQ.emit('itemfound',id);}};
-DQ.rememberFish = id => {if((D.NODES.fish||[]).some(n=>n.item===id||n.item==='raw_'+id))DQ.rememberItem(id);};
 DQ.itemDiscovered = id => {
  if(id==='coins')return true;
  if(S().seen.items?.[id]||DQ.have(id)>0||Object.values(S().equip).includes(id))return true;
@@ -457,7 +456,7 @@ function gatherDone(kind, n) {
     }
   } else if (kind === 'wood') {
     if (chance((ECON().woodNestChance || 0) * (1 + DQ.fx().find) * (T('nuts') ? 2 : 1))) { if (T('nuts')) fxHit('nuts');
-      if (chance(.5)) { const c = Math.max(1, Math.round(rnd(15, 45) * k)); DQ.addCoins(c); DQ.log(`A bird's nest holds ${c} coins.`, 'good'); DQ.floatAt(document.querySelector('.card.active'), `${ico('nest')}+${c} coins`, '#f3d58a'); DQ.sfx('coin'); }
+      if (chance(.5)) { const c = Math.max(1, Math.round(rnd(15, 45) * k)); DQ.addCoins(c); DQ.log(`A bird’s nest holds ${c} coins.`, 'good'); DQ.floatAt(document.querySelector('.card.active'), `${ico('nest')}+${c} coins`, '#f3d58a'); DQ.sfx('coin'); }
       else { const g = DQ.weighted(D.GEM_WEIGHTS); DQ.grant(g); DQ.log(`A bird’s nest holds ${DQ.aN(itemName(g).toLowerCase())}.`, 'good'); DQ.sfx('gem'); }
     }
   } else if (kind === 'mine') {
@@ -539,12 +538,6 @@ DQ.isEquipped = id => Object.values(S().equip).includes(id);
    fires in live play, offline catch-up and forecasts, and the arena shows the moment it happens */
 const fxHit = (k, n = 1) => { DQ.companionContribution?.(k); const H = DQ.effectHits = DQ.effectHits || {}; H[k] = (H[k] || 0) + n; };
 DQ.fxHit = fxHit;
-const pickSpell = () => {
-  const sp = D.SPELLS.find(s => s.id === S().spell);
-  const ok = s => s && DQ.lvl('magic') >= s.lvl && DQ.have('rune') >= s.runes;
-  if (ok(sp)) return sp;
-  return [...D.SPELLS].reverse().find(ok) || null;
-};
 /* nothing is needed to start a fight any more: arrows and runes add to it (4 Dec 2026) */
 DQ.fightSupplyNeed = () => null;
 /* ---- The hit (owner, 4 Dec 2026) ----

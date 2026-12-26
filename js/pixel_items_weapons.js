@@ -315,7 +315,7 @@ function dbow(s, r, o) { const [x0, y0] = o.lo || [2, 14], [x1, y1] = o.hi || [1
 const where = (list, f) => list.filter(([x, y]) => f(x, y));
 const NAMED = {
   /* ---------- swords ---------- */
-  barnacle_cutlass: s => { const m = metal('#6fc7d8'), br = BRASS; /* Captain Barnacle's cutlass: a curved, clipped blade, a brass knuckle-bow, barnacles */
+  barnacle_cutlass: s => { const m = metal('#6fc7d8'), br = BRASS; /* Captain Barnacle’s cutlass: a curved, clipped blade, a brass knuckle-bow, barnacles */
     const [gx, gy] = blade(s, { r: m, base: 9, w: 3, curve: y => Math.round(Math.sin((9 - y) / 8 * Math.PI) * 1.2) });
     for (const [x, y] of [[10, 5], [8, 7]]) { s.fix(x, y, '#e8e0c8'); s.fix(x + 1, y, '#a89a80'); }
     hilt(s, gx, gy, { r: br, n: 2 }, { r: LEATHER_D }, { r: br });
@@ -459,7 +459,7 @@ const NAMED = {
     fill(s, where(pts, (x, y) => x + y >= 6 && x + y <= 8 && x < 5), rp('#3a2028'), 3, 1);
     for (const [x, y] of [[9, 7], [6, 10], [11, 5]]) s.fix(x, y, '#8ad060'); },
   /* ---------- staves ---------- */
-  witch_staff: s => { const w = ramp('#4a3a3a', { hi: .36, gl: .6 }), m = rp('#5a7a4a'); /* Morwenna's bog staff: gnarled, mossy, a violet orb hung in its crook */
+  witch_staff: s => { const w = ramp('#4a3a3a', { hi: .36, gl: .6 }), m = rp('#5a7a4a'); /* Morwenna’s bog staff: gnarled, mossy, a violet orb hung in its crook */
     haft(s, 14, 5, w); for (const [x, y, v] of [[9, 5, 3], [8, 4, 3], [8, 3, 4], [9, 2, 4], [10, 1, 3], [11, 1, 3], [12, 1, 2], [13, 2, 2], [13, 3, 1]]) T(s, x, y, w, v);
     T(s, 13, 4, CORD, 2); orb(s, 12.5, 6, '#b79cff', 1.7); for (const [x, y] of [[6, 9], [5, 10], [9, 2]]) T(s, x, y, m, 3); s.fix(4, 11, '#7a9a5a'); },
   stormcaller_staff: s => { const w = rp('#6a5a8a'); /* stolen from a weather-witch: a storm-blue orb, a bolt crackling off it */

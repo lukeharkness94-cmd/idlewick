@@ -4,7 +4,7 @@
    One figure per item, worked out once from the game's own tables: how far into the game its EASIEST source is (the
    level of the spot, recipe, crop, animal or hunt; the town of the shop that sells it; the creature that drops it), plus
    how unlikely that drop is (the D.RARITY bands of its chance). Gear is never rarer than its wear level allows, so an
-   early boss's helmet is rare at best. The legends each skill hides are mythical.
+   early boss's helmet is rare at best, and never falls when one piece is turned into the next. The legends each skill hides are mythical.
    Pure data and a lookup, plus the same light decorator as item_category.js: it stamps data-rar on item tiles as they
    are drawn. css/hearthside.css (slot cells) frames a tile in its rarity's colour. tests/item-rarity.cjs. */
 (() => {
@@ -32,6 +32,9 @@ const build = () => { const best = {}, put = (id, e) => { if (D.ITEMS[id] && (be
     if (it.type === 'gear' || it.type === 'ammo') { const w = wear(it); e = e === undefined ? w + 20 : Math.min(e, w + 45); if (it.unique || it.rare) e = Math.max(e, Math.min(w + 45, 40)); }
     else if (e === undefined) { const v = it.val || 0; e = v < 50 ? 0 : v < 300 ? 20 : v < 1500 ? 40 : v < 8000 ? 60 : 80; }
     out[id] = tierOf(e); }
+  /* a piece made out of another piece is never less rare than the one it was made from: voidsteel from astral (owner, 26 Dec 2026) */
+  const made = Object.values(D.RECIPES || {}).map(r => [Object.keys(r.out || {})[0], Object.keys(r.in || {}).filter(i => D.ITEMS[i] && /^(gear|ammo)$/.test(D.ITEMS[i].type))]).filter(([o, from]) => from.length && D.ITEMS[o] && /^(gear|ammo)$/.test(D.ITEMS[o].type));
+  for (let again = true, n = 0; again && n < 9; n++) { again = false; for (const [o, from] of made) for (const i of from) if (out[i] > out[o]) { out[o] = out[i]; again = true; } }
   return out; };
 /* 0 common … 5 mythical */
 DQ.itemRarityTier = id => { if (!D.ITEMS[id]) return 0; memo = memo || build(); return memo[id] || 0; };

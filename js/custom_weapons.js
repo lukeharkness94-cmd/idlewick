@@ -118,7 +118,6 @@ Q.mwAnvil = id => D.CUSTOM_WEAPON.anvil[Math.max(0, Math.min(6, D.ITEMS[rootOf(Q
 /* the cost of laying finish n (1 to 3) on the one before it */
 Q.mwCost = (id, n = 1) => { const base = D.ITEMS[rootOf(Q.baseOf(id))], C = D.CUSTOM_WEAPON; n = Math.max(1, Math.min(MW.length, n | 0));
   return { coins: C.mwPrice * (base.buy || base.val * 3) * Math.pow(C.mwStep, n - 1), ['bar_' + D.TIERS[base.tier].id]: C.mwBarsAt[n] }; };
-Q.refitCost = (id, w) => { const b = Q.buildOf(id); return b && w !== b.grip ? plankCost(w) : null; };
 const short = cost => Object.entries(cost).find(([k, n]) => (k === 'coins' ? S().coins : Q.have(k)) < n);
 const pay = cost => { for (const [k, n] of Object.entries(cost)) k === 'coins' ? (S().coins -= n) : Q.take(k, n); };
 /* swap one copy in its place for another id; an inscription on that copy goes with it */

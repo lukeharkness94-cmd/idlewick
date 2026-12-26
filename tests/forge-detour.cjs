@@ -1,5 +1,5 @@
 /* The forge detour before Grubnash (owner, 20 Dec 2026, polish sweep step 3): from Combat 5 Home steps through
-   A Miner's Pick, Mining 2, The Cold Forge (which now pays Smithing to level 3), a bronze helm smithed from its bars
+   A Miner’s Pick, Mining 2, The Cold Forge (which now pays Smithing to level 3), a bronze helm smithed from its bars
    and worn; the Before <boss> checklist offers a piece the hero can smith ahead of buying one; Mossbarrow offers a
    restoration after 10 minutes without a reward (30 elsewhere). Node only: the whole game in tests/page-harness.cjs. */
 const assert = require('node:assert/strict');
@@ -31,7 +31,7 @@ assert.doesNotMatch(next().title, /Miner/);
 S = hero(6);
 assert.ok(Q.combatLvl() >= 5 && Q.combatLvl() < D.MON.grubnash.boss.req, 'combat between 5 and Grubnash');
 let n = next();
-assert.equal(n.action, 'qstart'); assert.equal(n.a, 'miners_pick'); assert.match(n.title, /A Miner's Pick/);
+assert.equal(n.action, 'qstart'); assert.equal(n.a, 'miners_pick'); assert.match(n.title, /A Miner’s Pick/);
 S.q.miners_pick = { s: 'active', p: [0, 0] };
 n = next(); assert.equal(n.action, 'journeytask'); assert.equal(n.a, 'wood', 'first objective: chop the pit props');
 S.q.miners_pick = { s: 'ready', p: [10, 4] };

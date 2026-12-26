@@ -88,7 +88,7 @@ const fs=require('node:fs');
   const gale=await page.evaluate(()=>{window.__setup('willowbrook',['rune_sword'],null);const a=DQ.combatInterval();window.__setup('willowbrook',['rune_sword','storm_feather'],null);const b=DQ.combatInterval();
    DQ.startAct('fight','goblin',{quiet:true});const live=DQ.act.dur;DQ.stopAct(true);return {a,b,live,text:DQ.combatSpeedText()};});
   assert.ok(Math.abs(gale.b/gale.a-.9)<.01,`Gale: ${gale.a}ms → ${gale.b}ms`);assert.equal(gale.live,gale.b,'the running fight uses the faster interval');assert.match(gale.text,/Gale/);
-  /* Smuggler's luck: +5% coins on the real coin multiplier */
+  /* Smuggler’s luck: +5% coins on the real coin multiplier */
   const coin=await page.evaluate(()=>{window.__setup('willowbrook',['rune_sword'],null);const a=DQ.coinMult();window.__setup('willowbrook',['rune_sword','smugglers_knot'],null);return [a,DQ.coinMult()];});
   assert.ok(Math.abs(coin[1]-coin[0]-.05)<1e-9,'Smuggler’s luck: +5% coins');
 

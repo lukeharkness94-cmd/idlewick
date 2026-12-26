@@ -11,8 +11,9 @@ dated line to the history file.
 
 - **GitHub `main` is the only source of truth** (https://github.com/lukeharkness94-cmd/idlewick). Start every session from
   `git pull origin main`, never from a zip, export, sandbox copy or old folder. Work on a short-lived branch
-  (`claude/…`, `codex/…`, `chatgpt/…`), push it before the session ends, and merge to `main` as soon as the checks below
-  pass, so the owner can play it.
+  (`claude/…`, `codex/…`, `chatgpt/…`), and merge to `main` once the checks below pass and the owner has said yes.
+  **Nothing is pushed, merged or released without the owner's word, the branch included** (owner, 21 Dec 2026: "Don't push to
+  GitHub, submit, or release anything without me saying so"): commit locally as you go and ask at the end of each piece.
   Do not recreate the old `work` branch. Work that exists only in a sandbox or chat does not count; if you cannot push,
   say so plainly and hand over a patch or branch name.
 - **The source is `index.html`, `js/` and `css/`.** `Play Idlewick.html` is generated: rebuild it with
@@ -22,9 +23,9 @@ dated line to the history file.
 - **Regression checks after every major change.** Before handing off a build with major changes, run `node
   tests/regression.cjs` and the browser or integration tests for affected systems and the player journeys that use them.
   Rerun the affected checks after fixes and report the results and any outstanding failures with the build.
-- **Merge early; the whole suite only when the owner asks** (owner, 7 Dec 2026: "make commits and merge earlier too as
+- **Small pieces; the whole suite only when the owner asks** (owner, 7 Dec 2026: "make commits and merge earlier too as
   the tests take a long time before I can test the game"; 20 Dec 2026: "Don't run a full suite after every change. Only
-  when I say so"). Commit each finished piece; merge it to `main` once `node tests/regression.cjs` and the tests for the
+  when I say so"). Commit each finished piece and ask to push it once `node tests/regression.cjs` and the tests for the
   systems it touches pass. Run the whole suite only when the owner asks, and fix anything it finds in the next change,
   reporting it. `node scripts/run-tests.cjs` builds the game once, serves
   it as built from its own server on a free port (no rebuild per request), runs every file in `tests/` several at a time (half the CPU cores, 2 to 4;
@@ -64,11 +65,12 @@ dated line to the history file.
   under test, and report unresolved failures and limits.
 - **Fresh-start design** (owner, 5 Dec 2026: "treat every update like no one is playing and can play again from the start"):
   judge every change from a new character, as if nobody is mid-game. Don't keep content, items, recipes or migrations
-  alive only for old saves: remove what nothing gives or uses any more. Old saves should still load without errors
-  (drop unknown ids quietly), never silently erase a hero, make any reset explicit.
+  alive only for old saves: remove what nothing gives or uses any more. Old saves still load without errors
+  (drop unknown ids quietly) and lose nothing they earned: what a change takes away is carried over or paid back (owner, 21 Dec
+  2026: "existing players lose nothing"). Never silently erase a hero; make any reset explicit.
 - **Never commit** personal saves, credentials, test sessions, screenshots or machine-specific configuration (agent
   worktrees under `.claude/worktrees/` are ignored).
-- **Release target:** Steam on Windows x64 and macOS (Intel and Apple Silicon) with shared Cloud saves. Keep the desktop
+- **Release target** (the launch is shelved; owner, 21 Dec 2026: no Steam work unless asked): Steam on Windows x64 and macOS (Intel and Apple Silicon) with shared Cloud saves. Keep the desktop
   storage bridge and the save schema and file names; browser storage is a preview fallback. Read desktop/STEAM.md
   before touching persistence or packaging. Never claim Steam Cloud is active or native builds are validated without
   the real App ID and platform tests.
@@ -81,8 +83,8 @@ dated line to the history file.
 
 ## Display information density
 
-- Owner,16 Dec2026:1920x1080 is the baseline information layout. Higher-resolution windows should expose useful secondary information, not only enlarge the same UI; smaller windows condense secondary content into explicit details/dropdowns and supporting tooltips. Respect the player's Interface size and actual available panel space. Mandatory requirements, blockers and primary actions remain visible. Advice must never look like a new gameplay gate.
-- Approved rollout16Dec2026: preserve the boss information tiers; cap default high-resolution enlargement at115% before exposing more content, with Interface size still respected. Shared source/return navigation uses shadowed original skill art plus destination labels. Remove active encounter duplicate titles, not required context. Farm focuses one pen with live ready-count tabs; care and market separate. Scholarship uses book/numeral tier markers and selected-study/active-slot desk. Magic, techniques and Enchanting use available workspace for known effects, costs and original art.
+- Owner, 16 Dec 2026: 1920 × 1080 is the baseline information layout. Higher-resolution windows should expose useful secondary information, not only enlarge the same UI; smaller windows condense secondary content into explicit details/dropdowns and supporting tooltips. Respect the player's Interface size and actual available panel space. Mandatory requirements, blockers and primary actions remain visible. Advice must never look like a new gameplay gate.
+- Approved rollout, 16 Dec 2026: preserve the boss information tiers; cap default high-resolution enlargement at 115% before exposing more content, with Interface size still respected. Shared source/return navigation uses shadowed original skill art plus destination labels. Remove active encounter duplicate titles, not required context. Farm focuses one pen with live ready-count tabs; care and market separate. Scholarship uses book/numeral tier markers and selected-study/active-slot desk. Magic, techniques and Enchanting use available workspace for known effects, costs and original art.
 
 ## 2. Look and art
 
@@ -127,11 +129,10 @@ dated line to the history file.
   `A.atScale(k)` / `A.fineUrl(key, k, make)` (js/pixelart.js; the town painter, the BossPainter and the hand-drawn
   creatures' kit honour it), so a 3× work scene, a 2× town or a 6× fighter still has one art pixel per design px.
   Outlines are one fine pixel, as on the items. Never fractional scaling: show every picture at a whole-number multiple
-  of its logical size and crop rather than shrink or stretch. The one exception is the Village's town scene on desktop
+  of its logical size and crop rather than shrink or stretch. The one exception is the Village's town scene
   (owner, 6 Dec: "don't want to scroll around the town map. Make it adapt to the screen size and UI i'm using"): the
   whole town fits its panel's width and the window's height, drawn at the detail the screen shows (window zoom ×
-  device pixels) and smoothed down to the fitted size, with nothing to pan (js/town_walkers.js `fitVillage`); phones
-  keep the whole scale and pan sideways. The logical size is the one
+  device pixels) and smoothed down to the fitted size, with nothing to pan (js/town_walkers.js `fitVillage`). The logical size is the one
   source of a picture's natural size: read it with `A.natOf(img)` / `A.logicalOf(url)`, never `naturalWidth`, which
   counts the fine pixels. Drawn caches are least-recently-used within a byte budget (`A.lru`). `SMOOTH = false`
   (pixelart.js) and `HIRES_ON = false` (hires.js) stay off; `localStorage['idlewick.fine'] = '0'` is only a debug
@@ -228,7 +229,7 @@ dated line to the history file.
   at their real growth stage on the ground line, the first two animals in your pens in the pasture behind the plot at
   their real size, and, while anything grows, the hero hoeing between the rows
   (`SPEC.hoe`, driven through `DQ.farmWork` by the strike clock when no activity stage is in view); nothing growing,
-  no hero. Not shown on phones (`tests/farm-scene.cjs`). The page backdrop (`js/backdrop.js`, owner 29 Nov: no backdrop setting) is the live scene for where you are: the
+  no hero (`tests/farm-scene.cjs`). The page backdrop (`js/backdrop.js`, owner 29 Nov: no backdrop setting) is the live scene for where you are: the
   current town's own top-down scene (`DQ.sceneUrl`, as restored), a skill page's workplace; combat shows
   the area's own scene (two per region, keyed like `saltmere:1`); a new area needs a recipe there. The town backdrop
   lives (owner 29 Nov, "do 2-5"): a fixed layer behind the page carries the town's own town_life (hour, lit windows,
@@ -320,7 +321,7 @@ dated line to the history file.
   `DQ.itemRarity`, `tests/item-rarity.cjs`): common has the plain ink frame, uncommon green, rare blue, elite purple,
   legendary yellow, mythical a pale gold frame that glows. The item tooltip names the tier in its header, in the frame's colour. The tier comes from how the item is got (its best drop
   chance or the level that makes it), capped by how early it can be worn, so an early boss helm is rare at best; the
-  skills' legends are mythical. The category (`D.ITEM_CAT`, js/item_category.js, `data-cat`,
+  skills' legends are mythical. Gear made from other gear is never a lesser tier than what went into it. The category (`D.ITEM_CAT`, js/item_category.js, `data-cat`,
   `tests/item-category.cjs`) is still stamped and names the item's kind in its tooltip; stack counts sit on a pale
   plate in dark ink; selection is steel blue on top; the
   doll's figure stands in a sunk dark well. **Stat rows** (gear bonuses, item comparisons) alternate faint bands with
@@ -352,8 +353,8 @@ dated line to the history file.
   rises from whoever was hit, below the foe's card and never behind it, a critical is said with its number ("46
   critical"), and words (the companion's hit as a whole number, an ability, a weapon's trick) are small still lines beside the hero.
   Feedback that travels (owner, 27 Nov; js/ui_feel.js, `tests/ui-feel.cjs`): items a work action yields fly from the
-  work scene to the backpack chip (the Hero portrait on phones), which gulps, at most one flight per 0.6 s with bursts
-  merged; work and fight XP drifts into its skill's rail row (the phone bar's Skills tab) after `UI.afterImpact`, and the
+  work scene to the top bar's Backpack, which gulps, at most one flight per 0.6 s with bursts
+  merged; work and fight XP drifts into its skill's rail row after `UI.afterImpact`, and the
   row's bar fills when it lands: rail bars (the Combat group's too, short windows included) are drawn at the real XP
   fraction, keep their width through redraws while XP is in the air and catch up as each flight lands, so in a fight
   they move with every gain (13 Dec 2026). None of it in simulations, forecasts, under a pop-up, calm or reduced motion.
@@ -398,9 +399,9 @@ dated line to the history file.
   render wrapper is outermost; `tests/polish-travel.cjs`): objects keep their identity. What moved is read from the save
   before and after a button's action (`TRAVEL.moves`) and flies from where it was to where it is kept, item art at a
   whole-number scale, 0.35-0.7 s: equipping into its doll slot (which waits empty, then settles), unequips and swaps back
-  to the pack, bank moves between pack and bank (or the bank button / backpack chip when the other grid is not on the
+  to the pack, bank moves between pack and bank (or the bank button / top bar's Backpack when the other grid is not on the
   page), sales to the purse, harvests and quest rewards to the pack, purse and rail, restoration deliveries to the
-  site's sign; phones fly to the Hero portrait. A burst is a short stream (`TRAVEL.burst`: same item merged, at most 8,
+  site's sign. A burst is a short stream (`TRAVEL.burst`: same item merged, at most 8,
   under 12 in the air) and the material sound is held until the first arrival. Lists that rebuild glide with stable
   keys (`TRAVEL.KEYS`: quests, choice cards, backpack and bank tiles, plots, pens, the guide's entries and topics),
   ease-out about 0.25 s: a moved thing glides from its old place, a new one rises in, one that went fades where it stood;
@@ -492,7 +493,7 @@ dated line to the history file.
 
 ## 3. Screen layout
 
-- **Design size 1920 × 1080.** On desktop (> 860px) `js/scale.js` fits innerWidth / 1920 (capped at innerHeight /
+- **Design size 1920 × 1080.** `js/scale.js` fits innerWidth / 1920 (capped at innerHeight /
   1080 and at 115% when above 1, larger windows gaining layout room instead; owner, 16 Dec 2026; `html.lw-wide` over 2300 page px), floors that fit at 85%, then applies Settings → Interface size
   (Smaller 90%, Standard 100%, Large 115%, Larger 130%, Largest 150%; js/uiscale_setting.js) with the same readability floor and
   a ceiling (the desktop app's window stops shrinking at 1216 × 740, the smallest that cuts nothing off; 22 Dec 2026): a step never leaves a page smaller than 1360 × 804 design px, the smallest the layout holds with a late hero (26 Dec
@@ -502,23 +503,21 @@ dated line to the history file.
   **Names are never cut off** (26 Dec 2026): a long name takes a second line and the cards beside it grow with it; a caption cut short has its full text in the
   tooltip (`node scripts/audit-cut.cjs`, every page and every town's creatures). The workspace and rail adapt
   with `html.lw-1600` / `html.lw-1300` / `html.short` (page height under 1000) / `html.mid-h` (1000–1060) instead of smaller text. Use `--vh`/`--vh100`/`--vw100`, never raw
-  vh/vw, and `DQ.toPage()` for screen-to-page coordinates. Neither the CSS nor the scripts have a phone layout (polish sweep step 4; the scripts' 860 px branches went 20 Dec 2026), so a note elsewhere that phones keep something describes behaviour that is gone.
+  vh/vw, and `DQ.toPage()` for screen-to-page coordinates. There is no phone layout anywhere (owner, 11 Dec 2026).
 - **Title screen** (owner, 19 Dec 2026, polish sweep concept B; css/journal.css): no card. The game's name, pale
   and large with a glowing candle, stands over the darkened, vignetted town with the line under it; Continue is the gold
   way in when there is a save (New game a pale outline beside it), otherwise New game is gold. The title's buttons are
   its own art, outside the control roles (`js/control_language.js`). The letter and the reply keep their sheets.
-- **Shell** (five places, owner 27 Nov; docs/navigation-review.md): the desktop top bar holds the page menu, Home,
+- **Shell** (owner 27 Nov; docs/navigation-review.md): the top bar holds the page menu, Home,
   Quests, Town (projects, shop, house, workers, map), Shop, Backpack (owner, 5 Dec: the Hero page's backpack, with the
-  pack's count; gained items fly to it; it replaces the HUD's backpack chip on desktop) and Journal, four places (owner, 29 Nov: Field guide; Museum;
+  pack's count; gained items fly to it) and Journal, four places (owner, 29 Nov: Field guide; Museum;
   Story; Records, the skill levels (each card names only its next unlock, the rest in its tooltip; owner, 19 Dec 2026) with the mastery guilds and Achievements; a group's second pages are small
-  tabs beside their main one, shown on every Journal page (owner, 18 Dec 2026); every boss win shows once, in the Museum's Trophy Hall, and the hearth's trophies open it); Skills is not in it on desktop because the left rail lists every skill (owner, 28 Nov: "we
-  don't need skills at the top on desktop, we do need shop though"); phones keep Home, Skills, Quests, Town, Journal
-  in the bottom bar. On desktop the six sit centred in a slim top bar (64 design px; owner, 7 Dec 2026: the top menu stays at the
+  tabs beside their main one, shown on every Journal page (owner, 18 Dec 2026); every boss win shows once, in the Museum's Trophy Hall, and the hearth's trophies open it); Skills is not in it because the left rail lists every skill (owner, 28 Nov: "we
+  don't need skills at the top on desktop, we do need shop though"). The six sit centred in a slim top bar (64 design px; owner, 7 Dec 2026: the top menu stays at the
   top): plain icon-and-word links with no chrome, 32px icons, the page you're on marked by a brass underline; the HUD's other parts keep their
   places (css/hearthside.css, Materials by role). Every Journal tab has its own icon (guide, chest, trophy, museum, levels, medal, story); `js/shell.js` `HUBS`/`TOP`/`TOP_DESK`, with old ids (world, village, shop, guide) redirected. The top bar's Backpack is the one way to the
   Hero pages (backpack and equipment, tools, bank); the portrait only shows the hero, their level and health (owner, 22 Dec 2026: one home per thing). Exploration sits with the skills. A menu shows a dot only for
-  something to do now (a quest to hand in, a site to finish, a crop to pick, a decision waiting), never a number. Phones
-  use the same five in the bottom bar and a header of portrait, coins and bell. The 236px left rail holds the Now card (the one place the running task shows: its progress, Stop/Retreat, "then …" for the
+  something to do now (a quest to hand in, a site to finish, a crop to pick, a decision waiting), never a number. The 236px left rail holds the Now card (the one place the running task shows: its progress, Stop/Retreat, "then …" for the
   queue, the XP an hour in its tooltip; a name too long for "Fighting …" stands alone, never cut, `UI.fitNowName`), then **Combat** with Melee, Ranged and Magic as rows of their own beneath it, then every other skill in
   three labelled groups (owner, 7 Dec 2026: "I like the skills being broken down"; `UI.DOCK_GROUPS`, js/shell.js):
   Gathering, Making, Venturing; a new skill joins a group there. The rail lists the skills you have learned and the two
@@ -528,13 +527,13 @@ dated line to the history file.
   learned skill's row slides in (still under calm and reduced motion); a group with nothing to show has no heading.
   Rail rows are flat (no button chrome; the current one pale steel, the working one a short bar at its left edge, pale on the slate),
   share the window height as if every skill were listed, so no row changes size as skills arrive (`UI.fitDock`, 32–64
-  page px, 28 on short windows) and show icon, name, level or lock and one bar; the order inside a group is fixed. Never shrink text or icons to fit. Phones keep the bottom bar.
+  page px, 28 on short windows) and show icon, name, level or lock and one bar; the order inside a group is fixed. Never shrink text or icons to fit.
 - **Nothing you act on scrolls away**, and starting work never moves it (owner, 11 Dec 2026: the Chop button jumped when
   work began): an activity page shows its scene beside the task idle and working alike. Desktop pages lock to the window: activity pages scroll only their list of
   choices; Quests is a scrolling list beside the selected quest; Scholarship, Exploration, Shop, Map and Skill levels
   scroll only their long list. Only useful-but-not-actionable information may sit behind a click. Page tabs and "Back to …" (a pale outlined chip with the destination's icon, readable on the slate bar, with a pale focus ring; owner, 18 Dec 2026)
   share one `#pagebar` row (owner, 12 Dec 2026: "this doesn't need to be on two different levels. We
-  need to make this top menu area a lot cleaner"): on desktop a page's own tabs (Walks / Atlas, a style's book and
+  need to make this top menu area a lot cleaner"): a page's own tabs (Walks / Atlas, a style's book and
   yard...) join it after the group tabs, a tab that repeats a group tab is dropped, and nothing is drawn behind the
   row; the current tab, the page you are on included, is the pale steel chip in dark ink (`hoistTabs`, js/shell.js; owner, 20 Dec 2026). Accepted quests are no longer pinned in this
   row: they live in the permanent quest row above it (`#quest-strip`, js/quest_tracker.js; owner, 16 Dec 2026). `tests/ui-fit.cjs` checks it at 1440 × 900.
@@ -567,7 +566,7 @@ dated line to the history file.
   unrelated choices into one; a category with a single option is a plain label or button; two or three options may
   stay buttons. **A list of choices is one Tab stop** (26 Dec 2026; `js/choice_keys.js`, `tests/choice-keys.cjs`): the arrow keys, Home and End move between its cards by where they stand, Enter picks,
   and only a list whose options are set as you land (radio buttons) picks by moving; a new list of cards joins `UI.choiceLists`. Keep the illustrated task cards and big action target; keep the tree and logs, ore rocks, crafting output
-  and the actual enemy visible. On desktop, keep the task identity and Start or Stop within the workbench when details
+  and the actual enemy visible. Keep the task identity and Start or Stop within the workbench when details
   scroll. Put required inputs first in the details area and keep live preparation accessible beside the selected task.
   Keep conditions and records visually quieter in the activity catalogue.
 - **Category buttons** above a list name the category and nothing else, plus "N ready" when it has recipes you can
@@ -582,7 +581,7 @@ dated line to the history file.
   (tiers, that tier's studies, then the picked study's detail with its emblem at 2×, Start and what it leads to (??? while locked), and the study slots as a row of cards under it; owner, 21 Dec 2026; js/research.js),
   Enchanting's equipment (the worn gear, then the picked piece in one panel; see Weapons made your own below;
   js/skill_expansion.js) and the farm (a click picks a plot, which says its state; its picture, state and
-  one action head the right-hand column under the farm scene, above the seeds; phones keep a click that acts;
+  one action head the right-hand column under the farm scene, above the seeds;
   js/ui_extra.js `UI.plotPickHtml`; plot cards are at most the production card's 180px and the field scrolls inside
   its frame) and the beasts' homes (the row over the farm's pens and the homes, the picked home painted across the page
   with everybody in it, and the picked beast's card on the right: who goes out, going along, a drill; each fact said once;
@@ -625,7 +624,7 @@ dated line to the history file.
   tier needs the one before it** (tools, workshop ranks, anvils and hammers: "need the previous upgrade to buy the
   next"; `DQ.toolPrevTier`). One switch, **Only what I can buy** (`settings.shopHideLocked`, off by default), hides what
   can't be bought yet on every shelf that sells upgrades or goods (26 Dec 2026; `UI.shopCan`, `tests/shop-can-buy.cjs`); the thing picked stays listed, so a purchase never puts another Buy under the pointer. A card's edge is green only when it can be bought, and otherwise says why in a few words ("Needs Bronze
-  axe", "Level 25", "Needs coins"). On desktop Shop is its own place in the top bar, so it shows no Town tabs and Town's
+  axe", "Level 25", "Needs coins"). Shop is its own place in the top bar, so it shows no Town tabs and Town's
   tabs leave it out. Keep the selected benefit and cost together. Nothing is bought in one click from outside its own
   page (no "Ready now" strip, no Upgrade shortcut on skill pages). A purchase button is gold exactly when it will buy and
   flat when it can't (`UI.markHolds`, js/ui_feel.js). The panel is headed with the item's own name, a card's box grows to
@@ -693,7 +692,7 @@ dated line to the history file.
   (combat skills with Breakdown, Attack, Defence, Health). On every desktop size it slides out over the
   stage from "Your fighter" in the header as an edge drawer (Escape or its close button puts it away), so the fight
   keeps the page's width (owner, 16 Dec 2026, restrained desktop polish; it was docked as a column on large pages). The stage is the **Where to fight** window out of combat (areas with their combat
-  range, creature portraits that open the field entry and odds) or the fight itself. On desktop, select an area or creature
+  range, creature portraits that open the field entry and odds) or the fight itself. Select an area or creature
   and use the shared Explore and Track buttons. In a fight the header carries the area's creatures in a strip, each one
   click to track (unmet ones as silhouettes), and an Areas tile that opens Where to fight over the stage while the fight
   carries on; a header that cannot hold the strip shows its reference buttons as icons, then drops the area line, then
@@ -703,7 +702,7 @@ dated line to the history file.
   creature itself"): two rows, "You deal <type>" with weaknesses and resistances, then its attack speed, biggest hit and
   drops found (name, level and health are on the bar already); during a fight it shows only the first row and the
   weak-spot button, and the rest opens on hover or keyboard focus, only as wide as those two and on the far side of the stage, so it never covers the creature (owner, 19 Dec 2026:
-  "this screen covers the monster!"); phones keep it in the row below. **Weak spots are shown
+  "this screen covers the monster!"). **Weak spots are shown
   where they can be used** (owner, 7 Dec 2026): every weapon kind of a tier has the same stats, so when the hero does
   not hit the creature's weak spot the foe card offers one button: wear the owned weapon that would hit hardest there
   ("Use Bronze sword, ×1.5 damage"), else ready a known spell of that element, else name the kind that deals it with a
@@ -716,8 +715,7 @@ dated line to the history file.
   chosen town's stops along a dashed road, three a row: its two areas with their level range and creatures (unmet ones
   silhouettes), its challenges, boss and tower, and the road on with both ways through. A click selects: an area or
   creature in Where to fight (over a running fight), a challenge or the boss under the stage, the tower's page. It never
-  starts a fight; a stop in another town waits for an explicit Travel. Escape or Close puts it away. Level tags are flat labels. Phones stack Where to fight, Your
-  fighter, then This fight and Food. **The fight is a real exchange of blows** (owner, 28 Nov:
+  starts a fight; a stop in another town waits for an explicit Travel. Escape or Close puts it away. Level tags are flat labels. **The fight is a real exchange of blows** (owner, 28 Nov:
   "I want combat to feel immersive and like I'm watching a real fight between myself and these creatures";
   `js/combat_motion_rules.js` pure rules and the timings table `DQ.COMBAT_MOTION.T`, `js/combat_motion.js` drawing and
   wiring, docs/combat-motion.md, `tests/combat-motion.cjs`): the hero stands side-on with the weapon actually in hand
@@ -734,8 +732,8 @@ dated line to the history file.
   (`UI.stageOutroUntil`). Under calm and reduced motion each state is one still pose. **Real sizes** (owner, 28 Nov:
   "presume the main character is around 6 ft tall, a lot of the bosses should be larger ... some of the small creatures
   should be barely up to his knee"; `js/real_size.js`, `DQ.realSize(kind, id)` in metres, `D.CREATURE_SIZE`, for the
-  skills and the home room too): the hero is 1.83 m at the stage scale (5× at 1920, 4× laptops, 3× short windows and
-  phones; an ordinary creature up to 2.4 m is fought in close-up one step larger, 6×/5×/4×/4×, with small creatures
+  skills and the home room too): the hero is 1.83 m at the stage scale (5× at 1920, 4× laptops, 3× short windows;
+  an ordinary creature up to 2.4 m is fought in close-up one step larger, 6×/5×/4×, with small creatures
   at least half the hero's scale, while bosses, mini-bosses, tower floors and taller creatures keep the wide stage so
   they tower: `CM.closeUp`, `.cx-close`, owner 29 Nov) and each fighter is drawn at its own whole-number scale for its real height (`DQ.stageScale`: rats at the
   shin, goblins at the chest, wolves at the waist, trolls and bosses towering; never under 2× beside a 5× hero), on one
@@ -1173,7 +1171,7 @@ dated line to the history file.
   named parts taking the materials other skills make (`D.BOATS`: planks, string, cloth, bars); no Carpentry recipe makes
   a whole boat and every route to a boat opens its hull there. **The ship screen reads like the forge** (owner, 20 Dec
   2026): the hulls in a column, each saying its Sailing level with a lock and "N to go" until reached (skiff 1, cog 25,
-  sloop 45, caravel 65, galleon 85; `D.BOATS` index 3, `DQ.shipLevel`), and no part is fitted before it; the chosen
+  sloop 45, caravel 65, galleon 85; `D.BOATS` index 3), and no part is fitted before it; the chosen
   ship drawn large on its slipway against Saltmere's harbour (`js/pixel_ships.js`), each part a pale ghost until fitted and filling in as its pieces
   go on; beside it every part is listed with its material and how much is fitted, a click on a part (there or on the ship) picks it, the picked part's materials follow (green enough, red short, each the route to
   its source) and one Fit button; under it, where the ship sails: each voyage's level, time, line and haul (? until found; owner, 21 Dec 2026). **Island materials** (owner, 21 Dec 2026, polish sweep decision 27: "Island-only late materials", "Masterwork II–III and town improvements"; `js/island_mats.js`, `js/pixel_island_mats.js`, `tests/island-mats.cjs`): the four late voyages each bring home one material found nowhere else, two in five voyages (Storm Spire storm glass, Cloud Shoal cloud silk, Sunken Crown crown coral, World's Edge edge pearl), each with its own drawing; Masterwork II and III and the fountain and market roof improvements ask for them, and their sources route to the voyage. Fitting saves first, then the part builds over about 3 s with its sound (a click
@@ -1202,7 +1200,7 @@ dated line to the history file.
   nothing else.
 - **Field guide** (`js/guide_materials.js`, `js/mastery.js`; chapters and sections owner 7 Dec 2026, `js/guide_sections.js`, docs/field-guide-plan.md, `tests/guide-sections.cjs`): the rail lists chapters only (Creatures as one chapter, regions as chips inside it and the gathering chapters); each chapter has one kind of section (creatures by family with Legends for bosses and challengers, fish by habitat, trees by tier, rocks by kind, recipes by use as on the skill's page, practice by style or course), every entry in exactly one; chapters, sections and region chips count things met (the bar) and entries filled, counting only what the hero can reach: an entry once met, once its town is reached, or with no town once it is open (owner, 19 Dec 2026, polish sweep); a section's undiscovered fold into one "N still to discover here" row led by the next one or two you can meet now; near its next entry is a brass ring, not words; filters are only the region chips, Near completion, Undiscovered and a search that never matches an unmet name, and Clear resets them; a Next up strip of at most five things you can do now leads to the activity, with no pop-up or badge. a creature's full page shows it large and by itself on the
   page like a drawn plate, no frame or box (owner, 29 Nov: "a much larger view", then "I don't want them in a portrait. I
-  want them by themselves like someone's taken a photo or drawn them"; 192 px on desktop, 128 px on phones, a
+  want them by themselves like someone's taken a photo or drawn them"; 192 px, a
   whole-number scale of its drawing, a soft ground shadow; `tests/guide-portrait.cjs`); creatures have six entries. Every
   creature (hunting animals, mini-bosses, bosses and tower floors too) has its own field note of one to three sentences and
   a legend of two to four, never the note again (owner, 13 Dec 2026; `D.LORE` in js/lore.js, the hunting animals'
@@ -1312,7 +1310,7 @@ dated line to the history file.
   costs and one button. Forging spends and saves at once, then the piece is built over
   about 6 s in three stages with anvil strikes (a click hurries it; still under calm and reduced motion).
   **Crafting's Workbench** (owner, 18 Dec 2026, polled with the forge: "Matching bench in Crafting") is the same page in
-  Crafting's first column ("Your own", `UI.workbench`, `UI.openWorkbench`): the kinds are bow, crossbow, staff and
+  Crafting's first column ("Your own", `UI.workbench`): the kinds are bow, crossbow, staff and
   wand, the bench a 64 × 64 bowyer's bench with its leg vise, hung drawknife and rasp, string, glue and shavings (`A.workbenchBig`, js/pixel_smith_gear.js) with no hero; the top half picks
   what the body is made of (Body), the bottom half the stock's or haft's wood, then the same finish, which still needs
   the Smithing anvil for its tier; one Make button, Crafting XP, a knife's sound and no forge fire. A shop's bow, staff,
@@ -1326,7 +1324,7 @@ dated line to the history file.
   restoration, quest, lure, capture tool or bait, boat or trap. New depth (rare finds, new materials) must feed something
   elsewhere; an item nothing gives any more is removed, with its recipes and art. `tests/item-uses.cjs` lists the tables that count.
 - **Offline** (December review): first 2 hours at full speed (up to 3 with Athleticism's stamina and 4 with Recovery's, above), next 6 at half speed, next 16 at quarter speed (9 hours
-  credited maximum per absence). Prepared activities continue while their normal
+  credited at most in one absence, 11 with all of Athleticism's stamina). Prepared activities continue while their normal
   requirements and supplies allow. Regional level ceilings no longer stop legal activities. Queue stop rules and
   combat retreats still apply. **Restocking** (owner, 22 Dec 2026: "A tenth of your coins", "Fetch more, then go back";
   `js/restock.js`, `tests/restock.cjs`): with nobody at the screen, work that runs out of what it uses (ingredients, runes for
@@ -1432,7 +1430,7 @@ dated line to the history file.
   (`D.QUEST_TOWN_MAT`). Every quest record declares its reward type (`rtype`, one of `D.QUEST_RTYPES`) and
   `python3 scripts/package-game.py` refuses to build when one is missing or does not match what the quest pays
   (`scripts/check-quest-rewards.cjs`); a new quest declares one. Reward XP names today's skills (Melee, never Attack
-  or Strength). **Working quests** (`js/quest_choices.js`, `tests/quest-choices.cjs`): twelve have a twist
+  or Strength). **Working quests** (`js/quest_choices.js`, `tests/quest-choices.cjs`): sixteen quests have a twist
   (`D.QUEST_TWISTS`): a second way to meet one objective (asked on acceptance; the first way counts meanwhile). **No
   choice that changes nothing** (owner, 18 and 22 Dec 2026: who gets the goods is never asked, and the other endings that were
   written for it are gone; an older save's pick is only kept in the save). **One objective in three is about people and places**
@@ -1464,7 +1462,7 @@ dated line to the history file.
   js/adventures.js): the clue follows the quest's ending, on the hand-in and
   the finished card, and the Journal keeps the whole clue (`tests/story-thread.cjs`). A new town's boss quest gets a
   clue there. **The late quests** (owner, 21 Dec 2026, polish sweep decision 28: "Highstairs 3, Hollow 4", "Town trades", "The one lit inn", "Hester, the innkeeper"; `tests/late-quests.cjs`): Highstairs' teahouse, apiary and flags (Tea for the Long Stair, The Apiary Roof, Silk for the Flags, whose cloud silk js/island_mats.js adds) and the Hollow Crown's one lit inn, kept by Hester for whoever comes next (Firewood and Soup, Rooms for the Road, The King's Ledgers, and A Lamp in Every Window, where she comes round to your hearth); tiered like the rest. **Questmaster**: all 80 tiered quests done pays the achievement's 25,000 coins, the title "Questmaster of
-  Idlewick" and a cup on the hearth's shelf, and opens The Wick at Rest (three quests from Peg and Mabel, the last
+  Idlewick" and a cup for the hearth's shelf, and opens The Wick at Rest (three quests from Peg and Mabel, the last
   earning "Keeper of the Wick"). **Quest pictures**: `D.QUEST_PICTURES` and the reward-choice item give a quest its
   own picture, the objective rows remain the fallback, and docs/quest-pictures.md is the audit
   (`node scripts/document-quest-pictures.cjs`). Continue names and selects the next objective without starting it.
@@ -1592,7 +1590,7 @@ dated line to the history file.
   `S.inbox`, and its town's scene shows a brass marker over the square (`js/world_ui.js` marks, placed clear of the
   site signs); the toast, the marker or its Activity card opens its full-screen scene, with work running behind it;
   Decide later or Escape keeps it. Choices resolve atomically, unaffordable ones show why, fights need the event's
-  town, every event has a free choice; each event's first lasting result puts its curio on the hearth's shelf
+  town, every event has a free choice; each event's first lasting result leaves its curio for the hearth's shelf
   (`D.CURIOS`). What lasts is saved in `S.worldKept`. Buildings can be damaged, never destroyed; repair is cheap. No
   spendable reputation.
 - **Away encounters** (plan.js, 21 types): least-seen first, never discarded at capacity, outcomes replace their slot,
@@ -1866,7 +1864,7 @@ dated line to the history file.
 ## 6. Tests to know
 
 The runner covers everything; these are the ones to read when you touch an area. Engine and saves:
-`tests/regression.cjs`, `restock` (Node only), `script-removal` (each non-core script left out in turn; Node only) and `action-names` (one owner per button action; Node only). Docs: `skill-depth-doc`. Layout and rules: `ui-fit`, `type-scale`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
+`tests/regression.cjs`, `restock` (Node only), `script-removal` (each non-core script left out in turn; Node only) and `action-names` (one owner per button action), `hook-callers` and `dead-ends` (no hook, button, action or page left behind; Node only). Docs: `skill-depth-doc`. Layout and rules: `ui-fit`, `type-scale`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups), `scripts/audit-shadows.cjs` (shadows cut off). Art: `hand-art` (every picture drawn by hand, front and side one animal, none twice), `art-pixel`, `creature-polish-2` (small animals), `creature-polish-4` (the towns' people), `villager-faces`, `drill-art`. Pages: `markup-balance` (every page's tags close, six heroes). Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,

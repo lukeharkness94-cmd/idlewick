@@ -169,7 +169,6 @@ A.decorRoomUrl = (id, k = 1) => { const draw = A.ROOMS && A.ROOMS.cottage && A.R
 /* the scale the room picture is shown at (css/hearthside.css .room-scene --rk): 4 on the Fittings tab and on short or
    narrower windows, else 6 */
 const sceneK = decorTab => { const h = document.documentElement.classList; return !decorTab || h.contains('short') || h.contains('lw-1600') ? 4 : 6; };
-DQ.decorSceneK = sceneK;
 
 /* ---------- the save ---------- */
 const row = room => Array.from({ length: slotsOf(room || '').length }, () => null);

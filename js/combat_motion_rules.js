@@ -398,7 +398,6 @@ const heroPose = (move, state, t, o = {}) => {
   }
   return idle;
 };
-const HERO_STILL = { idle: 0, track: 0, approach: 1, windup: .2, attack: null, recover: null, flinch: .2, stagger: .2, dodge: .3, block: .5, eat: .34, victory: .5, defeat: 1, retreat: 1 };
 /* the moment a still pose shows: for an attack, the blow at the instant it lands (or the arrow loosed) */
 const heroStill = (move, state, o = {}) => { const H = T.hero;
   if (state === 'windup' || state === 'attack' || state === 'recover') return move === 'bow' || move === 'throw' || move === 'crossbow' ? H[move].strike[1] - .002 : move === 'staff' || move === 'wand' ? H[move].strike[1] : H[move].impact;

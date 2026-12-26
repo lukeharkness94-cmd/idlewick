@@ -75,13 +75,13 @@ const L = D.SHOW_LETTERS = [
 ].map(([who, about, text], i) => ({ id: `${who}:${about}`, who, about, text }));
 
 const KIND = { fishing: 'fish', woodcutting: 'heart', mining: 'geode', thieving: 'cameo', hunting: 'animal', farming: 'crop', sailing: 'sail', exploration: 'fossil' };
-const NAMED = { heart: /heart$/i, geode: /geode$/i, cameo: /cameo$/i, animal: /trophy$/i, fossil: /^fossil/i, crop: /^(golden|solid-gold)/i, fish: /^golden/i };
+const NAMED = { heart: /heart$/i, geode: /geode$/i, cameo: /cameo/i, animal: /trophy$/i, fossil: /^fossil/i, crop: /^(golden|solid-gold)/i, fish: /^golden/i };
 /* what kind of thing it is, for the lines above; a legend or an heirloom that looks like none of them is just a thing */
 Q.showKind = x => { if (!x) return 'any'; if (x.kind !== 'find') return ({ exhibit: 'exhibit', champ: 'champ', wing: 'wing', trophy: 'trophy' })[x.kind] || 'any';
   const r = (D.DEPTH_RARE || {})[x.id], k = r && KIND[r.skill]; return k && !r.legend && (!NAMED[k] || NAMED[k].test(x.name)) ? k : 'any'; };
 /* the thing inside a sentence: "the golden shrimp", "Edda’s maker’s mark", "the medal for the Trophy Hall" */
 Q.showCalled = x => { if (!x) return ''; const n = x.name; if (x.kind === 'wing') { const w = (D.WINGS || []).find(v => v.id === x.id); return `the medal for ${w && /^(Lucky|Curios)/.test(w.name) ? '' : 'the '}${w ? w.name.replace(/^The /, '') : 'Museum'}`; }
-  if (/lost cameo$/i.test(n)) return 'the lost cameo'; if (/^(Edda|Greymuzzle|Spratt|Cinderjaw|Sir Rattlesby)’s /.test(n)) return n;
+  if (/lost cameo/i.test(n)) return 'the lost cameo'; if (/^(Edda|Greymuzzle|Spratt|Cinderjaw|Sir Rattlesby)’s /.test(n)) return n;
   const bare = n.replace(/^(An?|The) /, ''); if (/^(Miller|Lamplighter)’s /.test(bare)) return 'the ' + bare.toLowerCase();
   return 'the ' + (/^King’s/.test(bare) ? bare : Q.lowItem ? Q.lowItem(bare) : bare.toLowerCase()); };
 const town = t => (D.TOWN[t] ? D.TOWN[t].name.replace(/^The /, '') : t);

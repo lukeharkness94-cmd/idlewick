@@ -71,7 +71,6 @@ Q.houseHours = (town, gt = GT()) => { const h = S() && Z()[town]; if (!h || !Q.h
 Q.houseBox = town => Q.houseHours(town) * Q.houseRent(town);
 Q.houseFull = town => Q.houseOwned(town) && Q.houseHours(town) >= Q.houseCap(town);
 /* game time to the next coin drop (0 when the strongbox is full) */
-Q.houseNextIn = town => { const h = S() && Z()[town]; if (!h || Q.houseFull(town)) return 0; return HOUR - (Math.max(0, GT() - h.last) % HOUR); };
 Q.housesOwned = () => D.TOWNS.map(t => t.id).filter(Q.houseOwned);
 Q.housesWaiting = () => Q.housesOwned().reduce((n, t) => n + Q.houseBox(t), 0);
 Q.housesRentHour = () => Q.housesOwned().reduce((n, t) => n + Q.houseRent(t), 0);

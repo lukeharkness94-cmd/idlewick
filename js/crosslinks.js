@@ -54,7 +54,6 @@ if(U.render){const render0=U.render;U.render=function(...args){const out=render0
 // Quick feed no longer consumes the entire pantry. Normal recipes support larger planned batches.
 Q.makeFeed=()=>{const id=['crop_potato','crop_onion','crop_cabbage','crop_wheat'].find(k=>Q.have(k)>0);if(!id)return Q.toast('Gather potatoes, onions, cabbages or wheat first',true);const n=Math.min(5,Q.have(id)),before=JSON.parse(JSON.stringify(S()));Q.take(id,n);S().farm.feed+=n*3;if(!Q.save()){Q.S=before;Q.xpAliases?.(Q.S);Q.fxDirty();return false;}Q.toast(`Added ${n*3} feed using ${n} ${D.ITEMS[id].name.toLowerCase()}.`);Q.emit('farm');return true;};
 // Keep preparatory resources visible in the ordinary inventory use hints.
-U.DO.runesupply=()=>{U.returnTo={page:'magic',label:'Magic'};U.routeShopItem='rune';U.shopSelected.buy='rune';U.shopTab='buy';Q.go('shop');};
 /* the spellbook's rune requirement already carries its own route; no second or third buy button (20 Nov) */
 const uses0=Q.usesOf;Q.usesOf=id=>{const it=D.ITEMS[id],out=uses0?uses0(id):[];if(it?.drink&&it.crossArt)out.unshift({k:'preparation',text:it.drink.text,go:{do:'go',a:id==='trail_ration'?'sailing':id==='reed_bait'?'fishing':id==='calming_draught'?'beastmastery':id==='field_ward'?'combat':'hunting',label:'Prepare'}});return out.slice(0,3);};
 // Optional collection recognition uses the existing worn-title field, never another reward currency.

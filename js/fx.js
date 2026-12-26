@@ -98,7 +98,6 @@ const press = b => { const r = b.getBoundingClientRect(); lastPress.rect = { lef
    (a press elsewhere, Escape, a scroll or another page); the press keeps its focus */
 let blockNote = null;
 const dropBlock = () => { if (!blockNote) return; const { box, el } = blockNote; blockNote = null; box.remove(); if (el && el.getAttribute('aria-describedby') === 'lw-blocked') el.removeAttribute('aria-describedby'); };
-DQ.dropBlockedNote = dropBlock;
 const blockAt = msg => {
   const r0 = lastPress.el && lastPress.el.isConnected ? lastPress.el.getBoundingClientRect() : lastPress.rect; if (!r0 || !r0.width) return false;
   dropBlock();
@@ -146,7 +145,7 @@ DQ.toast = (msg, bad) => {
    waiting (three in any burst), the rest go straight to the bell; every note leaves after NOTE_TTL, whatever its kind;
    and none overlays the Combat page during a fight (its Food and ability panels sit where notes rise). */
 const queue = [], MAX_NOW = 1, MAX_WAIT = 2, NOTE_TTL = 6000;
-DQ.NOTE_TTL = NOTE_TTL; DQ.NOTE_CAP = MAX_NOW + MAX_WAIT;
+DQ.NOTE_TTL = NOTE_TTL;
 const inFight = () => DQ.ui && DQ.ui.view === 'combat' && DQ.act && DQ.act.kind === 'fight';
 const live = () => $$('.note', notesEl).filter(n => !n.classList.contains('out'));
 const nowLive = () => live().length;
@@ -494,7 +493,7 @@ function inferActions(o) {
   if (k === 'taskdone' || k === 'qnext' || k === 'qskip' || k === 'offline') return [{ label: 'Open plan', fn: () => DQ.ui.openPlan() }];
   if (k === 'bond') return [{ label: 'Open Beastmastery', fn: go('beastmastery') }];
   if (k.startsWith('folk:')) return [{ label: 'Open People', fn: go('people') }];
-  if (k.startsWith('beast:')) return [{ label: 'Open Field guide', fn: go('bestiary', () => { DQ.ui.beastTab = null; }) }];
+  if (k.startsWith('beast:')) return [{ label: 'Open Field guide', fn: go('bestiary') }];
   if (k === 'house' || k.startsWith('furn:')) return [{ label: 'Open house', fn: go('house') }];
   if (k.startsWith('w:') || k === 'unpaid') return [{ label: 'Open workers', fn: go('hirelings') }];
   if (k.startsWith('boss:')) return [{ label: 'Open map', fn: go('map') }];

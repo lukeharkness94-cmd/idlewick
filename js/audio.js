@@ -1028,7 +1028,6 @@ DQ.musicRefresh = () => { applyVolumes(); if (S().music && ctx) musicStep(); els
 /* a level meter on the music bus, made on first use (tests check no theme clips or goes silent) */
 let meter = null; DQ.musicLevel = () => { if (!ctx) return null; if (!meter) { meter = ctx.createAnalyser(); meter.fftSize = 2048; musG.connect(meter); } const d = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(d); let pk = 0, sq = 0; for (const x of d) { pk = Math.max(pk, Math.abs(x)); sq += x * x; } return { peak: pk, rms: Math.sqrt(sq / d.length) }; };
 /* a copy of everything the game plays, as a media stream (used to record samples of the themes) */
-DQ.audioTap = () => { init(); const d = ctx.createMediaStreamDestination(); master.connect(d); return d.stream; };
 DQ.musicNow = () => ({ theme: themeId, want: DQ.musicTheme(), root: theme ? theme.root : null, bpm: theme ? theme.bpm : null, running: !!seqTimer,
   key: theme ? theme.key : null, variant: theme ? (theme.night ? 'night' : 'day') : null, season: theme ? theme.season || null : null, gain: theme ? theme.gain || 1 : null, cutoff: theme ? theme.cutoff || null : null,
   layer: theme && theme.id === 'boss' ? bossLv : null, pending: pending ? build(pending.id, pending.mood).key : null, bar, untilRest, restLeft, cadence: cadenceReq || (ctx ? ctx.currentTime < cadenceEnd : false),

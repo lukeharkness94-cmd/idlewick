@@ -27,7 +27,6 @@
   /* the Sailing level a hull needs before its parts can be fitted (owner, 20 Dec 2026: a real requirement, shown
      wherever the ship is; the skiff needs Sailing 1, since finishing it is how Sailing is learned) */
   const needLvl = id => (boatFor(id) || [])[3] || 1;
-  Q.shipLevel = needLvl;
 
   Q.fitShipPart = (id, index) => {
     if (!dockOpen() || !boatFor(id) || Q.have(id) || Q.forecasting || Q.sim.on || !Number.isInteger(index)) return false;
@@ -152,7 +151,6 @@
   const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const fittedOf = (id, i) => Q.have(id) ? partsFor(id)[i].count : Q.S.shipyard?.[id]?.[i] || 0;
   const pctOf = (id, i) => fittedOf(id, i) / partsFor(id)[i].count;
-  const hullName = id => (boatFor(id) || [])[1] || 'Ship';
   const lvlLine = id => { const need = needLvl(id), now = Q.lvl('sailing');
     return now >= need ? null : `Level ${need}, ${need - now} to go`; };
   const stateOf = id => { if (Q.have(id)) { const out = Q.fleetOut?.().includes(id) && Q.fleetRoute(id).to; return { text: hull()?.[0] === id ? 'You sail this one' : out ? `Goes to ${D.VOYAGE[out].name}` : 'Moored at Saltmere', ok: true }; }

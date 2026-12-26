@@ -120,7 +120,6 @@ Q.depthAddRecipe({
 const knows = Q.knows;
 Q.knows = (m, key) => knows(m, key) || key === 'weak' && m.id === 'goblin' && Q.techDone('goblin_counter');
 
-UI.DO.skillgoblin = () => UI.openGuide('goblin');
 
 /* A local side story closes part of the gap between the smokehouse and Barnacle. */
 const patrol = {

@@ -37,6 +37,5 @@ const init = () => {
   addEventListener('resize', scan);
   scan();
 };
-Q.uiGlyphs = { scan, paint };
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
 })();

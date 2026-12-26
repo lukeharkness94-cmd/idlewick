@@ -208,7 +208,6 @@
     root.style.setProperty('--backdrop', `url('${url}')`); root.style.setProperty('--backdrop-size', size); root.dataset.backdropK = town ? 't' + tk : k;
   };
   let rs = 0; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(apply, 150); });
-  DQ.applyBackdrop = apply;
   const render = UI.render; UI.render = fresh => { render(fresh); apply(); };
   for (const ev of ['act', 'travel', 'settings', 'project']) DQ.on && DQ.on(ev, apply);
 })();

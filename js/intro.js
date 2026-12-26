@@ -476,7 +476,6 @@ DQ.playIntro = (opts = {}) => {
 /* for tests and the screenshots: where the opening is, what it has said, and a way to jump ahead */
 DQ.introState = () => R ? { beat: R.beat && R.beat.id, reached: R.reached.slice(), bt: Math.round(R.bt * 100) / 100, wait: R.wait, still: R.still, touched: R.touched, skip: !R.skip.hidden, said: R.said.slice(), hour: R.hour, weather: R.weather, dist: R.road ? Math.round(R.road.dist) : null, talk: !!(DQ.storyActive && DQ.storyActive()) } : null;
 DQ.introJump = (id, at = 0) => { if (!R) return false; let n = 0; while (R && !R.ended && R.beat && R.beat.id !== id && n++ < 12) R.next(); if (R && R.beat && R.beat.id === id) { R.bt = at; return true; } return false; };
-DQ.INTRO_BEATS = BEATS.map(b => b.id);
 
 /* a new hero sees it once; automated browsers skip it unless a test asks (localStorage idlewick.intro = 1) */
 DQ.introWanted = ({ letter = false } = {}) => {

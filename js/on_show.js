@@ -90,7 +90,6 @@ Q.showUrl = (x, k = 2) => { if (!x) return ''; k = Math.max(1, Math.round(k));
   if (x.kind === 'trophy') return '';
   return k === 4 && A.itemBigUrl ? A.itemBigUrl(x.id) || Q.itemFineUrl(x.id, 4) : Q.itemFineUrl(x.id, k); };
 const pic = (x, px) => x.kind === 'trophy' ? Q.trophyArt(x.id, px) : `<img class="px" src="${Q.showUrl(x, px / 16)}" width="${px}" height="${px}" alt="" draggable="false">`;
-UI.showPic = pic;
 /* the curiosities have a drawing of their own on the shelf, so the Museum shows the same one */
 Q.curioUrl = (id, k = 1) => HR().curio ? sheet('curio:' + id, HR().curio(id), 2 * k) : '';
 

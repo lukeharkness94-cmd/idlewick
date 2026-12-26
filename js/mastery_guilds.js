@@ -3,7 +3,6 @@
 const Q=window.DQ,D=Q.data,UI=Q.ui,S=()=>Q.S,{esc,ico}=Q;
 const task=(ev,key,n,label,page)=>({ev,key,n,label,...(page?{guildPage:page}:{})});
 const work=(ev,key,n,label)=>task(ev,key,n,label);
-const combat=(sk,key,n,label)=>task('guildfight',sk+':'+key,n,label,'combat');
 const g=(name,master,town,title,offer,trial,pursuit,advanced)=>({name,master,town,title,offer,trial,pursuit,advanced});
 /* Rewritten 21 Dec 2026 (polish sweep step 7, docs/guilds-99.md): joining asks for the skill's best content, the
    specialist trial for one of its late systems used for real. Joining counts everything the hero has ever done
@@ -208,7 +207,7 @@ UI.DO.questcontinue=qid=>{
  if(o.ev==='guildproof'){if(o.key==='boat'&&UI.DO.shipyardopen)return UI.DO.shipyardopen('boat_skiff');if(o.key==='enchant'&&UI.DO.enchantgo)return UI.DO.enchantgo();Q.go(o.key==='enchant'?'enchanting':'carpentry');return;}
  if(o.ev==='carve'){const r=Object.values(D.RECIPES).find(r=>r.out[o.key]);if(r)return UI.focusTask('carpentry',r.id,r.tab,'carpentry');}
  if(o.ev==='sail'){UI.tab.sailing=o.key;UI.taskChoice.sailing=o.key;return UI.focusTask('sailing',o.key,null,'sailing');}
- if(o.ev==='train'&&o.key!=='*'){UI.beastSelected=o.key;UI.beastTarget=o.key;UI.beastMode=S().pets.owned[o.key]?'beasts':'shed';Q.go('beastmastery');return;}
+ if(o.ev==='train'&&o.key!=='*'){UI.beastSelected=o.key;UI.beastMode=S().pets.owned[o.key]?'beasts':'shed';Q.go('beastmastery');return;}
  if(o.ev==='collect'&&D.ITEMS[o.key])return UI.DO.route(o.key);
  if(o.ev==='lap'||o.ev==='parlap'){UI.taskChoice.athletics=o.key;return Q.go('athletics');}
  if(o.guildPage&&!['catch','chop','mine','thieve','cook','smelt','smith','craft','carve','harvest','sail','brew'].includes(o.ev)){const pg=D.SK[o.guildPage]?.page||o.guildPage;return Q.go(pg);}

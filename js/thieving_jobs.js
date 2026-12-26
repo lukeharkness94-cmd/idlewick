@@ -62,11 +62,11 @@ D.BURGLE_PLAN = {
   harbourhouse: { look: 'harbour', floors: [[R('Front office', 3.4, 'desk', ['window', 'chair']), R('Chart room', 3.4, 'shelf', ['table', 'lamp'])],
     [R('Parlour', 2.4, 'cabinet', ['window']), R('Strong closet', 2.0, 'strongbox', [], 1), R('Bedroom', 2.4, 'chest', ['bed'])]] },
   armoury: { look: 'fort', floors: [[R('Guardroom', 3.4, 'rack', ['table', 'torch']), R('Forge store', 3.4, 'crates', ['anvil'], 1)],
-    [R("Captain's room", 2.2, 'chest', ['banner']), R('Quartermaster', 2.2, 'desk', ['lamp']), R('Armour hall', 2.4, 'cabinet', ['torch'])]] },
+    [R("Captain’s room", 2.2, 'chest', ['banner']), R('Quartermaster', 2.2, 'desk', ['lamp']), R('Armour hall', 2.4, 'cabinet', ['torch'])]] },
   witch: { look: 'hut', floors: [[R('Larder', 2.4, 'barrels', ['herbs']), R('Herb room', 2.8, 'shelf', ['herbs'], 1), R('Brewing room', 3.2, 'cauldron', ['candles']), R('Hidey-hole', 2.0, 'chest', ['cobweb'])]] },
-  hoard: { look: 'cave', floors: [[R('Cave mouth', 3.0, 'sacks', ['bones']), R('Gallery', 3.4, 'coins', ['goldpile']), R('Gem chamber', 3.0, 'geode', ['crystals'], 1), R('Deep hoard', 3.6, 'coins', ['goldpile', 'bones']), R("Wyrm's bed", 3.2, 'chest', ['goldpile'], 1)]] },
+  hoard: { look: 'cave', floors: [[R('Cave mouth', 3.0, 'sacks', ['bones']), R('Gallery', 3.4, 'coins', ['goldpile']), R('Gem chamber', 3.0, 'geode', ['crystals'], 1), R('Deep hoard', 3.6, 'coins', ['goldpile', 'bones']), R("Wyrm’s bed", 3.2, 'chest', ['goldpile'], 1)]] },
   abbot: { look: 'abbey', floors: [[R('Refectory', 3.4, 'dresser', ['table', 'window']), R('Scriptorium', 3.2, 'desk', ['bookcase', 'candles'])],
-    [R("Abbot's cell", 2.4, 'chest', ['bed'], 1), R('Chapel', 2.0, 'altar', ['window']), R('Vestry', 2.2, 'wardrobe', ['candles'])]] },
+    [R("Abbot’s cell", 2.4, 'chest', ['bed'], 1), R('Chapel', 2.0, 'altar', ['window']), R('Vestry', 2.2, 'wardrobe', ['candles'])]] },
   vault: { look: 'vault', floors: [[R('Gatehouse', 2.8, 'desk', ['torch']), R('Plate room', 2.8, 'shelf', []), R('Coin room', 3.0, 'coins', ['goldpile']), R('Jewel room', 2.8, 'cabinet', ['torch'], 1), R('Crown room', 2.8, 'altar', ['banner']), R('Last strongroom', 3.0, 'chest', ['goldpile'], 1)]] },
 };
 /* the walking order and each room's time (tw) by its work, scaled so the rooms of a building take as long as that
@@ -133,7 +133,6 @@ Q.heistPay = (n, f = 1) => { if (!n || n.job !== 'heist') return;
   const mat = D.QUEST_TOWN_MAT && D.QUEST_TOWN_MAT[n.town], k = some(D.HEIST_HAUL * f); if (mat && D.ITEMS[mat[0]] && k) Q.grant(mat[0], k);
   if (D.GEM_WEIGHTS && Q.chance(D.HEIST_GEM * f)) Q.grant(Q.weighted(D.GEM_WEIGHTS));
   if (!Q.forecasting && !(Q.sim && Q.sim.on) && Q.emit) Q.emit('thiefopen', n.id); };
-Q.thiefSome = some;
 
 /* ---------- the engine's view of one action (js/engine.js thieveDone) ----------
    thiefStep(n): what a success here is worth, worked out before the roll ({ xp, coins, loot, pay } as shares of the
@@ -186,7 +185,6 @@ const label0 = Q.actLabel; Q.actLabel = a => { a = a || Q.act; if (!a || a.kind 
 Q.burgleLine = id => { const B = Q.burgleInfo(id); return B && B.room ? `Room ${B.step + 1} of ${B.n}, ${B.room.name}` : ''; };
 Q.lockLine = id => { const L = Q.lockInfo(id); if (!L) return ''; return L.open ? `Combination known: ${Math.round(D.HEIST_KNOWN.speed * 100)}% quicker` : `Tumblers ${L.known} of ${L.T}`; };
 const pips = id => { const L = Q.lockInfo(id); if (!L) return ''; return `<span class="lock-pips" role="img" aria-label="${esc(Q.lockLine(id))}">${Array.from({ length: L.T }, (_, i) => `<i class="${i < L.known ? 'on' : ''}"></i>`).join('')}</span>`; };
-UI.lockPips = pips;
 
 /* ---------- the page (browser only) ---------- */
 if (!UI.V || typeof document === 'undefined') return;
@@ -214,7 +212,6 @@ const tabNow = () => { const sel = D.NODE['thieve:' + (UI.taskChoice || {}).thie
   if (!UI.thiefTab) { const a = Q.act && Q.act.kind === 'thieve' && D.NODE['thieve:' + Q.act.id]; UI.thiefTab = a ? jobOf(a) : 'pick'; }
   if (!tabOpen(UI.thiefTab) && !(sel && jobOf(sel) === UI.thiefTab)) UI.thiefTab = 'pick';
   return UI.thiefTab; };
-UI.thiefTabNow = tabNow;
 const tabsHtml = cur => `<nav class="btnrow thief-tabs" role="tablist" aria-label="Thieving">${TABS.map(job => { const J = D.THIEF_JOB[job], open = tabOpen(job);
   return `<button class="btn ${job === cur ? 'on' : ''}" role="tab" aria-selected="${job === cur}" data-do="thieftab" data-a="${job}" ${open ? '' : `disabled data-tip="text:${esc(J.tab)} opens at Thieving ${J.lvl}"`}>${ico({ pick: 'pickpocket', burgle: 'burglary', heist: 'heist' }[job])}${esc(J.tab)}${open ? "" : ` <span class="tab-lock">${ico('lock')}Level ${J.lvl}</span>`}</button>`; }).join('')}</nav>`;
 UI.DO.thieftab = job => { if (!D.THIEF_JOB[job] || !tabOpen(job)) return; UI.thiefPick[UI.thiefTab] = (UI.taskChoice || {}).thieving; UI.thiefTab = job;

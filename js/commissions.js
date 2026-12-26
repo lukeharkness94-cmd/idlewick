@@ -52,7 +52,6 @@ Q.showPiece = id => { const c = D.COMMISSION_OF[id]; if (!c || !Q.madeHas(id) ||
 if (!UI.V || typeof document === 'undefined' || !ST.cat) return;
 const esc = Q.esc, ico = n => (Q.ico ? Q.ico(n) : ''), A = Q.pixelArt, folk = c => (D.FOLK || []).find(f => f.id === c.who) || { n: '' };
 const art = id => { const g = A && A.HANDMADE && A.HANDMADE.made.item[id], p = g && g.G && ST.pic('card:made:' + id, g.G, 1); return p ? ST.img(p.url, 64, 64) : ''; };
-UI.madeArt = art;
 const mine = sk => D.COMMISSIONS.filter(c => c.skill === sk), pickC = sk => { const l = mine(sk), t = UI.tab['made:' + sk]; return l.find(c => c.id === t) || l.find(c => !Q.madeLock(c) && !got(c.id)) || l.filter(c => !Q.madeLock(c)).pop() || l[0]; };
 const pickD = c => { const t = UI.tab['madeas:' + c.id]; return c.designs.find(x => x.id === t) || c.designs.find(x => got(c.id) && got(c.id).up === x.id) || c.designs[0]; };
 /* the town at 4x around the place it stands, with the picked one in it (js/commission_art.js) */

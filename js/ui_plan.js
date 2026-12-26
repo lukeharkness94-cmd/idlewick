@@ -50,13 +50,6 @@ const replan = () => { const b = $('#planbody'); if (b) b.innerHTML = UI.planHtm
 DQ.on('queue', replan);
 
 /* ---------- Now playing: compact plan summary on the overview ---------- */
-UI.planSummary = () => {
-  const a = DQ.act, Q = S().queue || []; if (!a && !Q.length) return '';
-  const prog = a && DQ.ruleProgress(a), sup = a && DQ.supplyInfo(a);
-  return `<div class="plansum">${a ? `<span class="tag">${D.PACE[a.pace || 'steady'].name}</span> <span class="sm">${DQ.ruleText(a.rule, a)}${prog ? `, <span class="mono">${fmt(prog[0])}/${fmt(prog[1])}</span>` : ''}</span>` : ''}
-    ${sup ? `<div class="sm dim">${ico('bag')} ${sup.label}</div>` : ''}${Q.length ? `<div class="sm dim">Up next: ${Q.slice(0, 2).map(t => DQ.actLabel(t)).join(', ')}${Q.length > 2 ? '…' : ''}</div>` : ''}
-    <button class="btn sm" data-do="plan">${ico('clock')} Plan and queue</button></div>`;
-};
 
 /* ---------- Decisions from time away ---------- */
 /* the outcome of each choice made here, as a card in its place: what you chose, what happened, and tiles for every

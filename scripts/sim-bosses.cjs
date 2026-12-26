@@ -104,7 +104,7 @@ if (process.env.RESIST) D.TYPE_RULES.boss.resist = +process.env.RESIST; if (proc
    general  - region melee gear, the melee abilities you would have, 15 food
    counter  - the field guide's recommendation (see counter())
    alt      - general, plus what a melee player can prepare without a new style: Potion of Might and Haste, +3 enchantments
-              on weapon and body armour, a defensive unique (Warden's greathelm once The Silent Bells is possible), the
+              on weapon and body armour, a defensive unique (Warden’s greathelm once The Silent Bells is possible), the
               Gobbo companion's heckle, and 25 food
    over     - general at +5 levels in every melee skill
    Preparation cost is estimated from the game's own numbers: XP to train, shop prices, gems, food. */
@@ -134,13 +134,13 @@ const compare = boss => {
     for (const id of [S.equip.weapon, S.equip.body].filter(Boolean)) S.enchants[id] = 3;
     S.gameTime = S.gameTime || 0; S.buffs = [{ type: 'weak', mult: 1.15, until: S.gameTime + 20 * 60000, name: 'Might' }, { type: 'slow', mult: .85, until: S.gameTime + 20 * 60000, name: 'Haste' }];
     S.pets.owned.gobbo = { aff: 0, found: 1 }; S.pets.active = 'gobbo'; },
-    `Might + Haste (${D.ITEMS.potion_might.val + D.ITEMS.potion_haste.val} coins of potions), +3 enchants (2 sapphires, 2 emeralds, 2 rubies), ${helm.length ? "Warden's greathelm (The Silent Bells), " : ''}Gobbo, 25 food`);
+    `Might + Haste (${D.ITEMS.potion_might.val + D.ITEMS.potion_haste.val} coins of potions), +3 enchants (2 sapphires, 2 emeralds, 2 rubies), ${helm.length ? "Warden’s greathelm (The Silent Bells), " : ''}Gobbo, 25 food`);
   if (process.env.PARTS) {
     res('+potions', S => { general(S); town(S); gearUp(S); foodFor(S, 15); S.gameTime = S.gameTime || 0; S.buffs = [{ type: 'weak', mult: 1.15, until: S.gameTime + 20 * 60000, name: 'Might' }, { type: 'slow', mult: .85, until: S.gameTime + 20 * 60000, name: 'Haste' }]; }, 'Might + Haste only');
     /* Might alone (13 Dec 2026): the first Might potion now comes about four hours in (sunbloom at Farming 14) */
     res('+might', S => { general(S); town(S); gearUp(S); foodFor(S, 15); S.gameTime = S.gameTime || 0; S.buffs = [{ type: 'weak', mult: 1.15, until: S.gameTime + 20 * 60000, name: 'Might' }]; }, 'Might only');
     res('+enchant', S => { general(S); town(S); S.unlocked.enchanting = true; S.xp.enchanting = D.XPF[40]; gearUp(S); foodFor(S, 15); for (const id of [S.equip.weapon, S.equip.body].filter(Boolean)) S.enchants[id] = 3; }, '+3 enchants only');
-    if (helm.length) res('+helm', S => { general(S); town(S); gearUp(S, helm); foodFor(S, 15); }, "Warden's greathelm only");
+    if (helm.length) res('+helm', S => { general(S); town(S); gearUp(S, helm); foodFor(S, 15); }, "Warden’s greathelm only");
     res('+food', S => { general(S); town(S); gearUp(S); foodFor(S, 25); }, '25 food only');
     res('+gobbo', S => { general(S); town(S); gearUp(S); foodFor(S, 15); S.pets.owned.gobbo = { aff: 0, found: 1 }; S.pets.active = 'gobbo'; }, 'Gobbo only');
     res('noabil', S => { general(S); town(S); gearUp(S); foodFor(S, 15); S.abilities = []; }, 'general without any abilities (the old "plain melee")');

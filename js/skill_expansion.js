@@ -68,7 +68,6 @@ UI.homeSections.push(UI.unlocksAheadPanel);
 DQ.on('lvl',()=>DQ.checkActionUnlocks());DQ.on('quests',()=>DQ.checkActionUnlocks());
 {const r0=UI.render;UI.render=f=>{try{DQ.checkActionUnlocks();}catch(e){}return r0(f);};}
 
-const hero=sk=>UI.skillHero?UI.skillHero(sk):`<section class="panel"><h2>${D.SK[sk].name}</h2></section>`;
 DQ.explorationSummary=town=>{
  /* animals live on the one hunting ground now, not in a town (26 Nov 2026): DQ.huntingSummary counts them */
  const creatures=D.MONLIST.filter(m=>m.town===town&&!m.hl),found=creatures.filter(m=>(S().beast.kills[m.id]||0)>0);

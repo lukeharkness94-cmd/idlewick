@@ -89,7 +89,6 @@ DQ.lessonForPage=page=>{
   if(skill==='house'&&DQ.advLvl()<D.HOUSE.adv||skill==='hirelings'&&DQ.advLvl()<D.HIRE.adv||skill==='research'&&!DQ.skillUnlocked('research'))return null;
   return {id:skill,...lessons[skill]};
 };
-DQ.lessonInfo=id=>{DQ.initGuides();return lessons[id]||null;};
 DQ.acknowledgeLesson=id=>{DQ.initGuides();if(!lessons[id])return false;S().tut.done['lesson:'+id]=true;delete S().seen['tutorial:'+id];DQ.save();return true;};
 const intro=()=>`<section class="panel first-play-guide"><div class="first-play-art">${DQ.monSprite(D.MON.mudling||D.MON.chicken,96)}</div><div><span class="k">A short introduction</span><h2>Welcome to Withy Green</h2><p>Gather things, make them into other things, and use those to mend the village. Pick one task at a time. It carries on while you look round, and after you close the game.</p><div class="first-play-path"><span>Gather</span> → <span>Make &amp; equip</span> → <span>Fight &amp; restore</span></div><div class="btnrow wrap"><button class="btn primary" data-do="introstart">${S().q.first_steps?.s==='done'?'Explore activities':'Start First Steps'}</button><button class="btn sm" data-do="introskip">Skip introduction</button></div></div></section>`;
 /* a first visit points at the page's key controls with small arrows and a few words (owner, 19 Dec 2026: "use arrows or
@@ -151,7 +150,6 @@ const watch=()=>{if(watching||!DQ.frame)return;watching=true;DQ.frame.add((dt,no
 /* a page's arrows are done with once they've been put away after being on screen. A pop-up that hid them, or leaving before
    any of them found a clear spot, keeps them for the next visit (26 Dec 2026; opening the page used to be enough) */
 function dropTips(done){const shown=!!(tipBox&&tipBox.childElementCount);tipSig='';if(done&&shown&&tipLesson)DQ.acknowledgeLesson(tipLesson);if(tipBox){tipBox.remove();tipBox=null;}if(done&&tipLesson&&S().tut.inline===tipLesson){delete S().tut.inline;DQ.save();}tipLesson=null;}
-DQ.dropFirstTips=()=>dropTips(true);
 function placeTips(id){const T=TIPS[id];
   /* they wait while a pop-up or a big moment is up, so its own click never sweeps them away unseen */
   if(document.querySelector('.modal,#intro,.unlock-moment,.chest-moment')){if(tipBox){tipBox.remove();tipBox=null;tipSig='';}tipLesson=id;watch();return;}
@@ -205,7 +203,6 @@ UI.render=fresh=>{
 };
 let firstSeenView=null;
 Object.assign(UI.DO,{
-  tuckguide:()=>dropTips(true),
   introskip:()=>{S().tut.done.intro=true;DQ.save();UI.render(false);},
   introstart:()=>{S().tut.done.intro=true;DQ.save();if(DQ.questState(D.QM.first_steps)==='new')DQ.startQuest('first_steps');if(!DQ.openingChoiceRequired?.())DQ.go('fishing');},
   resetguides:()=>{S().tut={...S().tut,done:{},hidden:false,version:1,restarted:true};DQ.save();DQ.go('overview');UI.render(false);},

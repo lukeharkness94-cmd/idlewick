@@ -273,8 +273,6 @@ const snapEls = els => {
     el.style.setProperty('width', w + 'px', 'important'); el.style.setProperty('height', h + 'px', 'important'); el.style.setProperty('flex-shrink', '0'); el.style.setProperty('max-width', 'none', 'important'); el.style.setProperty('max-height', 'none', 'important'); el.dataset.snapped = 1; }
   return els.length;
 };
-/* every sprite under root (the whole page by default), measured now: for tests */
-const snapAll = root => snapEls([...(root || document).querySelectorAll(SEL)]);
 const collect = node => { if (node.nodeType !== 1) return; if (node.matches(SEL)) watch(node); if (node.firstElementChild) for (const el of node.querySelectorAll(SEL)) watch(el); };
 const observed = records => { for (const r of records) { if (r.type === 'childList') { for (const n of r.addedNodes) collect(n); }
   else if (r.target.matches && r.target.matches(SEL)) { watch(r.target, true); if (r.attributeName === 'src' && r.target.tagName === 'IMG') onLoad(r.target); } } };
@@ -287,7 +285,6 @@ if (typeof MutationObserver === 'function' && typeof ResizeObserver === 'functio
 }
 /* for tests and docs/motion-performance.md: batches measured, sprites measured, time spent, sprites waiting to be shown */
 Q.snapStats = () => ({ flushes: stats.flushes, measured: stats.measured, ms: Math.round(stats.ms * 10) / 10, unsized: [...document.querySelectorAll(SEL)].filter(el => !el.offsetWidth).length });
-Q.snapPixels = snapAll;
 /* a creature whose box the stylesheet makes larger than the size it was asked for (the Where to fight portraits: 40 in
    markup, 64 where the column is tall enough) is given the drawing at the detail it is shown at once the page is laid
    out (A.creatureFineUrl); looked at after each render, never per frame */

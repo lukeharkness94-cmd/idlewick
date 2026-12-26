@@ -72,7 +72,6 @@ DQ.addXp = (skill, ...args) => {
   return result;
 };
 DQ.towerFloor = town => ((S().towers || {})[town]) || 0;
-DQ.towerNext = town => { const T = D.TOWERS[town]; return T && DQ.towerFloor(town) < T.floors.length ? D.MON[T.floors[DQ.towerFloor(town)]] : null; };
 DQ.towerDone = town => !!D.TOWERS[town] && DQ.towerFloor(town) >= D.TOWERS[town].floors.length;
 const start0 = DQ.startAct;
 DQ.startAct = (kind, id, o = {}) => { const m = kind === 'fight' && D.MON[id];

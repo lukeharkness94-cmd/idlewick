@@ -5,7 +5,6 @@ const DQ = window.DQ, D = DQ.data, UI = DQ.ui;
 const T = DQ.SPRITES;
 
 /* ---------- Hero bust: hair or helmet, tunic or armour ---------- */
-const head = (a, b, c) => [a, b, c];
 const hero = top => [
   '................',
   '.....kkkkkk.....',
@@ -24,7 +23,6 @@ const hero = top => [
 ];
 T.hero = hero(['....k' + 'hhhhhh' + 'k....', '...k' + 'hhhhhhhh' + 'k...', '...k' + 'hssssssh' + 'k...']);
 T.heroHelm = hero(['....k' + 'nmmmmm' + 'k....', '...k' + 'nmmmmmmm' + 'k...', '...k' + 'mmmMMmmm' + 'k...']);
-const ORIG_PORTRAIT = UI.portrait;
 UI.portrait = (px = 48, cls = '') => {
   const L = DQ.S.look, eq = DQ.S.equip, I = D.ITEMS;
   const pal = { p: eq.body ? I[eq.body].col : L.tunic, s: L.skin, h: L.hair, m: eq.head ? I[eq.head].col : undefined };

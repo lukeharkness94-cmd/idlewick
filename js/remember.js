@@ -58,7 +58,7 @@ Q.hearthKeep = () => { const out = keep0(); if (off()) return out;
     return out.concat(R.plan({ tools, pages: pagesNow(), slips: slipsNow(), bells: Q.raidBells ? Q.raidBells() : [], books: Q.treatisesWritten ? Q.treatisesWritten() : [], magic: Q.houseMagic ? Q.houseMagic() : [], reached: reachedNow(), total: (D.TOWNS || []).length || 8 })); }
   catch (e) { console.error('remember', e); return out; } };
 UI.DO.rememberguide = a => { const s = String(a || ''), i = s.indexOf('|'); if (i < 0) return; const topic = s.slice(0, i), key = s.slice(i + 1);
-  UI.beastTab = null; UI.guideTopic = topic; (UI.guideSel = UI.guideSel || {})[topic] = key; Q.go('bestiary'); };
+  UI.guideTopic = topic; (UI.guideSel = UI.guideSel || {})[topic] = key; Q.go('bestiary'); };
 
 /* ---------- drawing, in room pixels inside the room's translated canvas (js/hearth.js room()) ---------- */
 const imgs = {};

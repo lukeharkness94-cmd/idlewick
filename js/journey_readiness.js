@@ -17,54 +17,6 @@ Q.prepAdvice=(...args)=>{
  // A counter already in your pack or a usable ability takes priority over a blocked shopping recommendation.
  return [...rows.filter(x=>!x.preparing),...rows.filter(x=>x.preparing)];
 };
-Q.combatSupplyStep=()=>{
- return null; /* 4 Dec 2026: arrows and runes are a bonus; no weapon needs a supply to fight */
- const style=Q.weaponStyle();if(!['ranged','magic'].includes(style))return null;
- let id='rune',held=Q.have(id);
- if(style==='ranged'){
-  const owned=Object.keys({...S().inv,...S().bank}).find(k=>D.ITEMS[k]?.slot==='ammo'&&Q.have(k)>0&&Q.canEquip(k).ok);
-  held=(S().ammo.n||0)+(S().ammo.id?Q.have(S().ammo.id):0);id=S().ammo.id||owned||'arrow_bronze';
-  if(held<20&&owned&&owned!==S().ammo.id)return {title:'Equip '+D.ITEMS[owned].name,detail:'You already have arrows. Equip them to continue Ranged training.',action:'equip',a:owned};
- }
- // Once the rune-material introduction is accepted, finish it before resuming the boss route.
- // Its combat objective still needs casting supplies; never point an empty staff at rats.
- if(style==='magic'&&!Q.skillUnlocked('mining')){
-  const q=D.QM.miners_pick,state=Q.questState(q);
-  if(state==='ready')return {title:'Collect your mining pick',detail:'Mine copper for your own Magic supplies.',action:'qclaim',a:q.id};
-  if(state==='active'){const o=q.obj.find((o,i)=>Q.objProg(q,S().q[q.id],i)<o.n);
-   if(o?.ev==='chop')return {title:o.label,detail:'Earn your pickaxe, then mine copper for Magic.',action:'journeytask',a:'wood',b:o.key};
-   if(o?.ev==='kill'&&held>=20)return {title:o.label,detail:'You have runes to spare. Earn your pickaxe, then make more in Magic.',action:'huntquest',a:o.key};
-  }
- }
- if(held>=20)return null;
- if(style==='ranged'&&!(D.SHOPS[S().town]||[]).includes(id)){
-  const local=(D.SHOPS[S().town]||[]).find(k=>D.ITEMS[k]?.slot==='ammo'&&Q.canEquip(k).ok);
-  if(local){id=local;held=Q.have(id);}else return {title:((Q.findVerb&&Q.findVerb(id))||'Find')+' '+D.ITEMS[id].name.toLowerCase(),detail:'Here’s where to get them.',action:'route',a:id};
- }
- const recipe=Object.values(D.RECIPES).filter(r=>r.out[id]&&!r.treatise).sort((a,b)=>b.out[id]/b.t-a.out[id]/a.t).find(r=>Q.skillUnlocked(r.skill)&&Q.lvl(r.skill)>=Q.recipeLvl(r)&&!Q.recipeGate?.(r)&&Q.recipeDiscovered(r)&&Q.canMake(r));
- if(recipe)return {title:'Make '+D.ITEMS[id].name.toLowerCase(),detail:Q.fmt(held)+' left. You have the supplies to make another batch.',action:'journeytask',a:'recipe',b:recipe.id};
- if(style==='magic'){
-  const r=D.RECIPES.craft_runes,missing=Object.entries(r.in).find(([k,n])=>Q.have(k)<n);
-  if(missing){const src=Q.sourceOf(missing[0]);
-   if(src?.id&&src.skill&&Q.skillUnlocked(src.skill)&&Q.lvl(src.skill)>=(src.lvl||1))return {title:'Gather '+D.ITEMS[missing[0]].name.toLowerCase()+' for runes',detail:Q.have(missing[0])+' / '+missing[1]+'. Inscribe a batch in Magic instead of buying casting supplies.',action:'journeytask',a:src.kind,b:src.id};
-   if(src?.skill==='mining'&&!Q.skillUnlocked('mining')){
-    const q=D.QM.miners_pick,state=Q.questState(q);
-    if(state==='new'||state==='ready')return {title:state==='new'?'Learn to mine your rune materials':'Collect your mining pick',detail:'A pickaxe gets you copper, and copper makes runes.',action:state==='new'?'qstart':'qclaim',a:q.id};
-   }
-  }
- }
- // A low-stock reminder must not trap a player in repeated one-item purchases.
- // Let the remaining supplies work when a useful refill is unaffordable.
- const price=Q.buyPrice(id);if(held>0&&S().coins<price*10)return null;
- const qty=[100,10,1].find(n=>S().coins>=price*n);
- if(!qty)return {title:'Fund your combat supplies',detail:'You need '+D.ITEMS[id].name.toLowerCase()+'. Sell spare supplies or claim a quest reward before continuing.',action:'journeysell',a:id};
- return {title:'Restock '+D.ITEMS[id].name.toLowerCase(),detail:Q.fmt(held)+' left, '+qty+' cost '+Q.fmt(price*qty)+' coins. Your chosen fighting style needs these supplies.',action:'journeysupply',a:id,b:String(qty)};
-};
-const next=Q.journeyNext;
-Q.journeyNext=(id=S().journey||'boss')=>{
- const step=next(id);if(id!=='boss'||S().q.first_steps?.s!=='done'||['qstart','qclaim'].includes(step.action)||!Q.regionBoss())return step;
- return Q.combatSupplyStep()||step;
-};
 const regional=Q.regionNext;
 Q.regionNext=()=>{
  const ready=D.QUESTS.find(q=>!q.guild&&q.obj.some(o=>o.ev==='boss')&&Q.questState(q)==='ready');
@@ -93,5 +45,4 @@ Q.regionNext=()=>{
 U.DO.journeysupply=(id,qty)=>{
  if(!D.ITEMS[id])return;U.skillCommissionSelected=null;U.shopTab='buy';U.shopCategory=D.ITEMS[id].slot==='ammo'?'equipment':'supplies';U.shopSupplyFilter=null;U.shopQty=[1,10,100].includes(+qty)?+qty:1;U.shopSelected.buy=id;U.routeShopItem=id;U.shopSeedsOnly=false;U.returnTo={page:'overview',label:'Home'};Q.go('shop');
 };
-U.DO.journeysell=()=>{U.skillCommissionSelected=null;U.shopTab='sell';U.returnTo={page:'overview',label:'Your goal'};Q.go('shop');};
 })();

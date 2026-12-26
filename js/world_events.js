@@ -27,15 +27,13 @@ const W = DQ.worldState = { played: 0, next: 0, active: null, result: null, fire
 const span = () => GAP[0] + Math.random() * (GAP[1] - GAP[0]);
 const reset = () => { W.played = 0; W.next = FIRST + Math.random() * 30 * MIN; W.active = null; W.result = null; W.away = 0; W.awayNext = 0; W.open = null; };
 reset();
-DQ.WORLD_CAP = CAP; DQ.WORLD_IDLE = IDLE;
+DQ.WORLD_CAP = CAP;
 const townOf = t => D.TOWN[t] ? t : S().town;
 const scale = (n, t) => Math.round(n * Math.pow(D.TOWN[townOf(t)].idx + 1, 1.5));
 /* the toughest creature you would actually fight here: not a boss, challenge, tower floor or hunting-ground animal
    (since the 23 Nov hunting tiers a Master animal of level 121 lived in Withy Green and made a level-125 bandit) */
 const topCreature = () => D.MONLIST.filter(m => m.town === S().town && !m.boss && !m.mini && !m.tower && !m.event && !m.hl && !m.huntKind).sort((a, b) => b.cl - a.cl)[0];
 const restored = t => Object.entries(D.PROJECTS || {}).filter(([id, p]) => p.town === townOf(t) && S().projects[id] && !(S().damaged || {})[id]);
-const cooked = () => (DQ.foods ? DQ.foods() : []).filter(id => DQ.have(id) > 0);
-const stack = () => Object.entries(S().inv || {}).filter(([id, n]) => D.ITEMS[id] && n >= 10 && ['resource', 'raw', 'food'].includes(D.ITEMS[id].type) && DQ.sellable(id) && !D.ITEMS[id].secret).sort((a, b) => b[1] - a[1])[0];
 const pay = n => { if (S().coins < n) return false; S().coins -= n; return true; };
 const journal = (ev, msg) => { if (DQ.journal) DQ.journal('event', `${ev.title}: ${msg}`, ev.ic); DQ.log && DQ.log(`${ev.title}: ${msg}`, 'quest'); };
 const short = id => DQ.projectPlace ? DQ.projectPlace(id) : D.PROJECTS[id].name.replace(/^.*? the /, 'the ');
@@ -213,7 +211,6 @@ const startDoing = ({ def, ctx, r, cid }) => { W.active = Object.assign({ def, a
   const ok = res0(id, opt), job = pending; pending = null; if (ok && job) startDoing(job); DQ.emit('world'); return ok; }; }
 /* compatibility: the newest waiting world event */
 const newest = () => waiting().slice(-1)[0];
-DQ.worldChoices = () => { const e = newest(); return e ? choicesOf(e) : []; };
 DQ.worldChoose = cid => { const e = newest(); return e ? DQ.resolveEvent(e.id, cid) : false; };
 /* an event under way (a fight or ore to mine) finishes here */
 const finish = (msg, bad) => { const ev = W.active; if (!ev) return; journal(ev.def, msg); W.result = { title: ev.def.title, ic: ev.def.ic, col: ev.def.col, msg, bad: !!bad, until: W.played + 20000 }; W.active = null; if (DQ.S) delete S().worldDoing; DQ.emit('world'); };

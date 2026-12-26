@@ -1,7 +1,7 @@
-/* Idlewick: Mother Silt's Ledger pays what it says (owner, 22 Dec 2026). The decision shows both rewards and what they do
+/* Idlewick: Mother Silt’s Ledger pays what it says (owner, 22 Dec 2026). The decision shows both rewards and what they do
    before you confirm (js/adventures.js DQ.questChoiceSub). Once The Bells Below the Tide is handed in, the one you turned
    down can be bought from the person you turned down, for as long as you like (js/kept_offers.js).
-   The Warden's greathelm keeps pace: its Defence follows the hero's Defence level, one step behind the best helm the anvil
+   The Warden’s greathelm keeps pace: its Defence follows the hero's Defence level, one step behind the best helm the anvil
    makes for that level, and never under the +6 it is given with. The two infused helms past astral are enchanted, not
    smithed, and stay ahead of it: a step behind those lifted a plain hero 15 to 20 points at the last five bosses. Its evidence is HELM=wardens_greathelm node
    scripts/sim-bosses.cjs (docs/combat-balance.md). The smuggler's knot is unchanged. */

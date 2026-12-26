@@ -2,7 +2,7 @@
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, { $, $$, ico, fmt, fmtK, esc, clamp } = DQ;
 const S = () => DQ.S, set = UI.set;
-Object.assign(UI, { seed: null, beastTab: 'monsters' });
+Object.assign(UI, { seed: null });
 const GT = () => S().gameTime || 0;
 const left = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`; };
 /* one robin a farm: it keeps to the first empty plot, and the others show the spade by itself */
@@ -160,31 +160,6 @@ UI.V.hirelings = () => {
 };
 
 /* ---------- Bestiary and creatures ---------- */
-UI.V.bestiary = () => {
-  const tab = UI.beastTab, B = S().beast;
-  let body;
-  if (tab === 'monsters') {
-    body = D.TOWNS.map(t => `<div class="sgroup"><div class="k">${DQ.townUnlocked(t.id) ? t.name : '???'}</div><div class="beasts">${D.MONLIST.filter(m => m.town === t.id).map(m => {
-      const k = B.kills[m.id] || 0, known = k > 0, st = DQ.beastStars(m.id);
-      const kn = m.drops.filter(([id]) => B.drops[m.id + ':' + id]), unk = m.drops.length - kn.length;
-      const drops = kn.map(([id]) => `<span class="itm sm" style="--c:${D.ITEMS[id].col}" data-tip="item:${id}">${ico(D.ITEMS[id].ic)}</span>`).join('') + (unk ? `<small class="dim unkn" data-tip="text:${unk} undiscovered drop${unk > 1 ? 's' : ''}">${unk} drop${unk > 1 ? 's' : ''} not found yet</small>` : '');
-      return `<div class="beast ${known ? '' : 'unk'} ${m.boss ? 'bossb' : ''}" style="--c:${m.col}">${DQ.monSprite(m, 72, known ? 'bob' : 'sil')}<div><b>${known ? esc(m.name) : '???'}</b><small>${known ? `Lv ${m.cl}, ${m.hp} health, max ${m.max}` : 'Defeat one to learn more'}</small><small class="mono">${fmt(k)} defeated <span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span></small>${known ? `<div class="drops">${drops || '<small class="dim">No drops</small>'}</div>` : ''}</div></div>`;
-    }).join('')}</div></div>`).join('');
-    body = `<p class="hint" style="margin-top:0">Stars at 10 / 50 / 250 defeats: +4% damage each.</p>${body}`;
-  } else {
-    const act = S().pets.active, collection=DQ.collectiblePets?DQ.collectiblePets():D.PETS;
-    const chosenPet = collection.find(p=>p.id===UI.tab.petChoice) || collection.find(p=>p.id===act) || collection[0];
-    body = `<label class="page-picker" for="pet-choice">Creature${UI.choiceButtons(`<select id="pet-choice" data-in="pet-choice">${collection.map(p => `<option value="${p.id}" ${p === chosenPet ? 'selected' : ''}>${S().pets.owned[p.id] ? p.name : p.kind}</option>`).join('')}</select>`)}</label><div class="pets">${[chosenPet].map(p => {
-      const own = S().pets.owned[p.id], lv = DQ.petLevel(p.id), s = p.src;
-      const hint = s.type === 'hunt' ? `Can join you while hunting ${D.MON[s.mon].name}` : s.type === 'shop' ? `Found in ${D.TOWN[s.town].name} for ${fmt(s.price)} coins` : s.type === 'boss' ? `Sometimes joins you after defeating ${D.MON[s.mon].name}` : s.type === 'harvest' ? 'Hides among ripe crops' : `Found while ${D.SK[s.skill].name.toLowerCase() === 'thieving' ? 'thieving' : 'training ' + D.SK[s.skill].name}`;
-      const shopBtn = !own && s.type === 'shop' && DQ.townUnlocked(s.town) ? `<button class="btn sm ${S().coins >= s.price ? 'primary' : ''}" data-do="buypet" data-a="${p.id}">Adopt for ${fmt(s.price)}</button>` : '';
-      const abilities=own&&DQ.creatureAbilities?DQ.creatureAbilities(p.id).map(a=>`<span class="creature-ability ${a.open?'open':'locked'}"><b>Lv ${a.lv}: ${a.name}</b><small>${a.open?a.text:'Locked'}</small></span>`).join(''):'';
-      return `<div class="petc ${own ? '' : 'unk'} ${act === p.id ? 'on' : ''}" style="--c:${p.col}">${DQ.petSprite(p, 64, own ? 'bob' : 'sil')}<b>${own ? p.name : '???'}</b><small>${own ? `${p.kind}, level ${lv}` : hint}</small>${own ? `<small class="ok">${p.text}</small><div class="creature-abilities">${abilities}</div>${act === p.id ? '<span class="tag">★ Companion</span>' : DQ.secondPet && DQ.secondPet() === p.id ? '<span class="tag">☆ Second companion</span>' : `<button class="btn sm" data-do="setpet" data-a="${p.id}">Make companion</button>`}` : shopBtn}</div>`;
-    }).join('')}</div>`;
-  }
-  const collection=DQ.collectiblePets?DQ.collectiblePets():D.PETS, known=D.MONLIST.filter(m=>B.kills[m.id]).length, pets=collection.filter(p=>S().pets.owned[p.id]).length;
-  return `<section class="panel shophead"><div><span class="k">Field guide</span><h2>${known} of ${D.MONLIST.length} monsters, ${pets} of ${collection.length} beasts</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel">${body}</section>`;
-};
 
 /* ---------- Actions ---------- */
 const R = () => UI.render(false);
@@ -205,7 +180,6 @@ Object.assign(UI.DO, {
   hire: a => DQ.hire(+a), dismiss: a => DQ.modal({ title: 'Dismiss this worker?', body: '<p>They’ll leave, and take what they’ve learned with them.</p>', actions: [{ label: 'Dismiss', primary: true, role: 'danger', fn: () => DQ.dismiss(a) }, { label: 'Keep them' }] }),
   assign: (a, b) => DQ.assign(a, b || null),
   refreshboard: () => DQ.refreshBoard(GT() - S().hire.at < 600000),
-  beasttab: a => { UI.beastTab = a; R(); },
   setpet: a => { DQ.setPet(a); DQ.sfx('perk'); UI.renderHud(); R(); },
   setpet2: a => { if (DQ.setPet2(a)) { DQ.sfx('perk'); UI.renderHud(); R(); } },
   buypet: a => { const p = D.PET[a]; if (S().coins < p.src.price) return DQ.toast('Not enough coins', true); S().coins -= p.src.price; DQ.awardPet(a); UI.renderHud(); R(); },

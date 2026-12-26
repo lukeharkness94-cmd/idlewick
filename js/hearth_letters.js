@@ -14,7 +14,6 @@ const box = () => { const st = S(); if (!st.letters || typeof st.letters !== 'ob
   const L = st.letters; if (!(L.played >= 0)) L.played = 0; if (!L.next) L.next = L.played + span(FIRST); return L; };
 Q.lettersWaiting = () => (S() ? box().list.filter(l => !l.read) : []);
 Q.lettersRead = () => (S() ? box().list.filter(l => l.read) : []);
-Q.LETTER_RULES = { first: FIRST, gap: GAP, cap: CAP };
 
 /* ---------- what a letter can truthfully say right now ---------- */
 const folk = id => D.FOLK.find(f => f.id === id);

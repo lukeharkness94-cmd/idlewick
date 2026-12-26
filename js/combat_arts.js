@@ -73,8 +73,6 @@ Q.artHit = (ps, dealt, m, f, max) => { const a = ps && ps.art; if (!a) return de
   if (a.twice && f.pa % a.twice === 0) { dealt += Q.rnd(1, Math.max(1, Math.round(max))); Q.splat('foe', a.name, 'hit', 180); }
   return dealt; };
 /* ---------- the page: Combat → Combat arts ---------- */
-const SK_ICON = { melee: 'attack', ranged: 'ranged', magic: 'magic' };
-let tab = null;
 /* each technique, shot and spell has its own 64 x 64 drawing of the move (js/pixel_items_big_arts.js, owner 12 Dec
    2026), shown at 1x on its card; a locked one is the card's silhouette */
 Q.movePic = (style, id, alt = '') => { const A = Q.pixelArt, u = A && A.artBigUrl && A.artBigUrl(style, id); return u ? A.img(u, 64, 64, 64, 'px-big move-pic', alt) : ''; };
@@ -111,7 +109,6 @@ UI.V.arts = () => {
   return UI.V[style]();
 };
 Object.assign(UI.DO, {
-  artstab: k => { if (['melee', 'ranged', 'magic'].includes(k)) { tab = k; UI.render(false); } },
   artpick: (style, id) => { if (Q.setArt(style, id)) { Q.sfx && Q.sfx('tab'); UI.render(false); } },
   artspell: id => { const sp = D.SPELLS.find(s => s.id === id); if (!sp || Q.lvl('magic') < sp.lvl) return; S().spell = id; S().spellOn = true; Q.save(); Q.sfx && Q.sfx('tab'); UI.render(false); }
 });

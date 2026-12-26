@@ -116,8 +116,7 @@ Object.assign(UI.DO, {
     if (src.id && ['fish', 'wood', 'mine', 'thieve', 'recipe', 'fight'].includes(src.kind)) UI.taskChoice[src.page] = src.id;
     go(src.page);
   },
-  routeback: () => { const r = UI.returnTo; UI.returnTo = null; UI.routeSource = null; if (r) go(r.page); else UI.render(false); },
-  routeclose: () => { UI.returnTo = null; UI.routeSource = null; UI.render(false); }
+  routeback: () => { const r = UI.returnTo; UI.returnTo = null; UI.routeSource = null; if (r) go(r.page); else UI.render(false); }
 });
 const render0 = UI.render;
 UI.render = fresh => {

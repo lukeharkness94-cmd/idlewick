@@ -87,16 +87,5 @@ UI.V.sailing = () => {
       info: `${v.chart?`<p>${chartLock?'Survey needed: ':'Chart recorded: '}${esc(D.ITEMS[v.chart].name)} <button class="btn route-icon" data-do="crossrecipe" data-a="survey_${v.chart.slice(6)}" aria-label="Open the required survey">${UI.activityIcon('exploration')}</button></p>`:''}<p>${esc(v.blurb)}</p><p class="sm dim">${tier ? `You’re sailing the ${esc((DQ.sailingHullName?.() || boatName(tier)).toLowerCase())}.` : 'No boat yet.'} A bigger ship gets you to islands farther out.</p>${(DQ.shallowRefitApplies ? DQ.shallowRefitApplies(v.id) : v.boat === 1 && DQ.itemDiscovered('shallow_refit')) ? '<p class="sm ok">Your shallow keel makes this trip 15% quicker</p>' : ''}<p>${(v.xp * DQ.xpMult('sailing')).toFixed(0)} XP, ${(DQ.durFor('sail', v.id) / 1000).toFixed(0)}s voyage, ${fmt(v.coins[0])}–${fmt(v.coins[1])} coins${UI.floLine ? UI.floLine('sailing') : ''}</p>${UI.goalLine ? UI.goalLine('sailing') : ''}<div class="voy-loot">${(DQ.voyageLoot?.(v.id) || v.loot).map(([k, , p]) => `<span class="voy-item" data-tip="item:${k}">${DQ.itemIco(D.ITEMS[k])}<small>${Math.round(p * 100)}%</small></span>`).join('')}</div>` }; });
   return UI.taskPanel('sailing', 'Sailing', 'sail', choices, 'Sail to');
 };
-/* one clear way to choose who comes with you (a second companion counts from Beastmastery 75, js/beastmastery.js) */
-const companionBtn = p => S().pets.active === p.id ? `<p class="comp-on">★ ${esc(p.name)} is your companion.</p>` : `<div class="btnrow"><button class="btn primary" data-do="setpet" data-a="${p.id}">Make companion</button></div><p class="sm dim">Only your companion gives its bonus${S().pets.active && D.PET[S().pets.active] ? ` (now ${esc(D.PET[S().pets.active].name)})` : ''}.</p>`;
-UI.V.beastmastery = () => {
-  const L = DQ.lvl('beastmastery'), traps = DQ.have('wooden_trap');
-  /* trap lines: one card per region, its signature companion as the picture (silhouette until befriended) */
-  const lures = D.TOWNS.map(t => { const sig = DQ.signatureOf(t.id), lvl = DQ.lureLvl(t.id), seen = S().towns[t.id] && S().towns[t.id].visited, lvlLock = L < lvl, got = sig && S().pets.owned[sig.id];
-    return { id: 'lure:' + t.id, name: seen ? `Lay traps in ${t.name}` : '???', artKind: 'creature', artId: sig ? (A && A.hasCreature(sig.id) ? sig.id : sig.mon) : 'chicken', locked: lvlLock || !seen, blackout: !seen, blocked: lvlLock || !seen || !traps,
-      reason: [!seen ? `Reach ${t.name}` : '', lvlLock ? `Needs Beastmastery ${lvl}` : '', !traps ? 'Needs a wooden trap' : ''].filter(Boolean).join(', '),
-      short: !seen ? `Reach ${t.name}` : lvlLock ? `Level ${lvl}` : '', caption: got ? `${esc(sig.name)} hatched` : `${sig ? esc(sig.name) : 'Wild'} egg`, stateText: got ? 'Hatched, loot only' : `${(DQ.befriendChance(t.id) * 100).toFixed(1)}% per trap`,
-      info: `${got ? companionBtn(sig) : ''}<p>Lay traps around ${esc(t.name)}. ${got ? 'You have this region’s wild beast. Traps now bring loot only.' : `Each trap has a ${(DQ.befriendChance(t.id) * 100).toFixed(1)}% chance of <b>${sig ? esc(sig.name) : 'the wild beast'}</b>’s egg; otherwise loot.`}</p><p>${traps} wooden trap${traps === 1 ? '' : 's'}, about 1 in 4 breaks, 8s per trap</p>` }; });
-  return UI.taskPanel('beastmastery', 'Fieldwork', 'train', lures, '');
-};
+UI.V.beastmastery = () => UI.lockedPage('beastmastery');   /* until js/beast_homes.js brings its page */
 })();

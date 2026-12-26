@@ -17,6 +17,9 @@ for (const x of things) { const it = Q.showCalled(x); assert.ok(/^(the |Edda|Gre
   for (const l of L.filter(l => l.about === x.key || l.about === Q.showKind(x) || l.about === 'any')) for (const [at, lodger] of [['shelf:0'], ['house:hollow'], ['house:saltmere', true]]) { const t = Q.showSay(l, x, at, lodger); assert.ok(!/[{}]|undefined|\bnull\b| {2}/.test(t), l.id + ': ' + t); } }
 for (const about of new Set(L.map(l => l.about).filter(a => a.includes(':')))) assert.ok(about.startsWith('trophy:') ? D.TOWNS.some(t => t.boss === about.slice(7)) : about.startsWith('fitting:') || things.some(x => x.key === about), about + ' exists');
 for (const t of D.TOWNS) assert.ok(L.some(l => l.about === 'trophy:' + t.boss), t.name + '’s boss gets a mention');
+/* a cameo is named for the person who lost it, or the place it was lost (26 Dec 2026: "Tollkeeper's cottage lost cameo") */
+{ const cam = Object.keys(D.DEPTH_RARE).map(i => D.ITEMS[i].name).filter(n => /cameo/i.test(n)); assert.ok(cam.length > 20); for (const n of cam) assert.match(n, /^(Lost cameo from the [a-z’ -]+|[A-Z][a-z]+(?: [a-z]+)*’s lost cameo)$/, n);
+  assert.ok(cam.includes('Farmer’s lost cameo') && cam.includes('Lost cameo from the tollkeeper’s cottage'), cam.slice(0, 4).join()); }
 /* 3 */
 Q.folkMet = () => D.FOLK; const M = Q.S.museum = { got: {}, wings: {}, curios: {}, gifts: {} }; Q.S.letters = { list: [], played: 0, next: 1e9 }; Q.S.show = { shelf: [null, null, null, null], had: [] };
 const write = () => { const l = Q.letterWrite({ force: true, quiet: true }); l.read = true; return l; };

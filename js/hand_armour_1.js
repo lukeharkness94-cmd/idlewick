@@ -235,7 +235,7 @@ item('squeaks_crown', () => { const g = new G(), T = pal('#f6e6a0', '#dfbf62', '
   g.poly([[12, 47], [23, 50], [23, 55], [13, 52]], R.m); g.poly([[12, 47], [23, 50], [23, 52], [12, 49]], R.l); g.line([[15, 50], [20, 52]], P.linen.l); g.poly(sm([[27, 51], [31, 50], [34, 53], [32, 57], [28, 56]]), P.water.d); g.poly(sm([[27, 51], [31, 50], [32, 52], [28, 54]]), P.water.l); g.line([[47, 49], [51, 45]], P.linen.l); g.line([[48, 45], [52, 50]], P.linen.l); g.line([[52, 48], [56, 44]], P.linen.l); g.line([[53, 44], [57, 48]], P.linen.l); g.line([[57, 48], [61, 53], [59, 57]], P.linen.m);
   return done(g, T, Y, R, I); });
 
-/* Grubnash's war-helm: half a cauldron, two horns that never met, and a spoon in case */
+/* Grubnash’s war-helm: half a cauldron, two horns that never met, and a spoon in case */
 item('chief_helm', () => { const g = new G(), C = pal('#cbdc9b', '#9dbd74', '#729456', '#4f6c43', '#283a27'), N = P.bone, L = P.leather, W = P.wood;
   on(g, W, [[41, 12, 1], [47, 1, 1], [51, 2, 1], [46, 15, 1]], []); on(g, W, [[44, 6], [45, 2], [49, 1], [53, 3], [53, 8], [49, 11]], [['l', [[44, 6], [45, 2], [50, 2], [47, 8]]]]);
   on(g, N, [[16, 26, 1], [8, 26], [3, 18], [2, 5, 1], [8, 13], [14, 16], [21, 14, 1]], [['l', [[16, 21, 1], [9, 20], [4, 12], [2, 5, 1], [8, 13], [14, 16], [21, 14, 1]]], ['d', [[16, 26, 1], [8, 26], [3, 18], [10, 22]]]]); g.line([[11, 15], [9, 23]], N.d); g.line([[7, 12], [4, 18]], N.d);
@@ -247,7 +247,7 @@ item('chief_helm', () => { const g = new G(), C = pal('#cbdc9b', '#9dbd74', '#72
   for (const [x, y, n, w] of [[9, 45, 8, 5], [16, 48, 12, 6], [27, 49, 13, 7], [36, 49, 7, 5], [44, 47, 12, 6], [52, 45, 7, 5]]) { g.poly([[x, y], [x + w, y], [x + w / 2 + .5, y + n]], N.l); g.poly([[x + w - 1.5, y], [x + w, y], [x + w / 2 + .5, y + n]], N.d); } g.dots([[41, 49], [42, 49], [41, 50]], L.x); g.line([[8, 44], [20, 48], [38, 49], [58, 43]], L.x);
   return done(g, C, N, L, W, P.iron, P.rope); });
 
-/* the Warden's greathelm: off the sea wall, limpets and all, with somebody else's name sewn in */
+/* the Warden’s greathelm: off the sea wall, limpets and all, with somebody else's name sewn in */
 item('wardens_greathelm', () => { const g = new G(), T = pal('#d0d8dd', '#9dabb8', '#738396', '#525f74', '#2a3243'), B = P.blue, N = P.linen;
   on(g, B, [[38, 12, 1], [38, 5], [45, 1], [55, 2], [62, 8, 1], [58, 13], [61, 19, 1], [52, 18], [44, 15, 1]], [['l', [[38, 12, 1], [38, 5], [45, 1], [54, 2], [46, 6]]], ['d', [[62, 8, 1], [58, 13], [61, 19, 1], [52, 18], [48, 14], [54, 10]]]]); g.line([[41, 12], [47, 7], [58, 8]], B.x);
   on(g, T, [[14, 14, 1], [30, 9], [47, 13, 1], [53, 32], [54, 49, 1], [48, 55], [28, 62, 1], [10, 53, 1], [9, 34]], [['l', [[14, 14, 1], [28, 15, 1], [24, 34], [26, 61, 1], [10, 53, 1], [9, 34]]], ['d', [[42, 13, 1], [47, 13, 1], [53, 32], [54, 49, 1], [48, 55], [40, 58], [43, 36]]]]); g.poly(sm([[14, 14, 1], [30, 9], [47, 13, 1], [28, 17, 1]]), T.h); g.line([[14, 15], [28, 18], [47, 14]], T.x);

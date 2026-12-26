@@ -175,7 +175,7 @@ item('starmetal_staff', () => { const g = new G(), f = S(g), T = P.starmetal, O 
   return done(g, T, O, K, B); });
 
 /* ---------- staves with a name ---------- */
-/* Morwenna's Hexstaff: hooked for lifting lids off, with a jar of something that has eyes */
+/* Morwenna’s Hexstaff: hooked for lifting lids off, with a jar of something that has eyes */
 item('witch_staff', () => { const g = new G(), f = S(g), W = pal('#8a7a86', '#5e4f60', '#443947', '#2e2734', '#16121c'), J = P.green, R = P.rope, K = P.cork || P.wood;
   rod(f, [[0, 2, 2.4], [10, -1, 2.4], [22, 1.6, 2.6], [34, -2, 2.8], [46, 0, 3], [56, -2, 2.8], [62, 2, 2.4], [61, 8, 1.8], [57, 10, .8]], W); rod(f, [[45, -2, 2.4], [51, -8, 1.6], [57, -9, .6]], W); rod(f, [[31, -2, 2], [35, -8, 1.4], [33, -12, .6]], W); f.n([[14, 1], [20, 2.4]], W.x); f.n([[37, -1], [43, 0]], W.x); f.p([[24, -4], [28, -5], [28, 4], [24, 5]], R.m); f.p([[24, -4], [28, -5], [28, 0], [24, 1]], R.l); f.n([[26, -4], [26, 4]], R.x);
   const [[x, y]] = f.at([[58, 9.6]]); g.line([[x, y - 1], [x, y + 5]], R.x); g.poly([[x - 3, y + 4], [x + 4, y + 4], [x + 4, y + 8], [x - 3, y + 8]], K.m); g.poly([[x - 4, y + 8], [x + 5, y + 8], [x + 7, y + 11], [x + 7, y + 20], [x + 4, y + 23], [x - 4, y + 23], [x - 7, y + 20], [x - 7, y + 11]], J.m); g.poly([[x - 4, y + 8], [x + 1, y + 8], [x - 2, y + 22], [x - 5, y + 22], [x - 7, y + 20], [x - 7, y + 11]], J.l); g.poly([[x - 6, y + 11], [x + 6, y + 11], [x + 6, y + 13], [x - 6, y + 13]], J.h); for (const [a, b] of [[-3, 16], [3, 18]]) { g.ell(x + a, y + b, 2.2, 2.2, P.yellow.l); g.dots([[x + a, y + b]], J.x); }

@@ -13,7 +13,6 @@ const VERB = { fishing: 'fish', woodcutting: 'chop', mining: 'mine', smithing: '
   defence: 'train', hitpoints: 'train' };
 const verb = sk => VERB[sk] || 'work';
 const skName = sk => (D.SK && D.SK[sk] && D.SK[sk].name) || '';
-const times = n => +n === 2 ? 'twice as' : +n === 3 ? 'three times as' : `${n} times as`;
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const low = s => s && !/^[A-Z]{2}/.test(s) && !new RegExp(`^(${SKN()})\\b`).test(s) ? s[0].toLowerCase() + s.slice(1) : s;
 
@@ -47,7 +46,7 @@ const RULES = [
   [/^(?:\w+ )?regen \+([\d.]+)%$/, m => ({ vp: `recover health ${m[1]}% faster` })],
   [/^Damage taken [−-]([\d.]+)%$|^[−-]([\d.]+)% damage taken$/, m => ({ vp: `take ${m[1] || m[2]}% less damage` })],
   [/^Damage \+([\d.]+)%$/, m => ({ vp: `deal ${m[1]}% more damage` })],
-  [/^Boss specials: [−-]([\d.]+)% damage$/, m => ({ vp: `take ${m[1]}% less damage from bosses' special attacks` })],
+  [/^Boss specials: [−-]([\d.]+)% damage$/, m => ({ vp: `take ${m[1]}% less damage from bosses’ special attacks` })],
   [/^\+([\d.]+)% (melee|ranged|spell) damage and accuracy$/, m => ({ vp: `deal ${m[1]}% more ${m[2]} damage and hit ${m[1]}% more often` })],
   [/^\+([\d.]+)% (melee|ranged|spell) damage$/, m => ({ vp: `deal ${m[1]}% more ${m[2]} damage` })],
   [/^\+([\d.]+)% (melee|ranged|spell) accuracy$/, m => ({ vp: `hit ${m[1]}% more often with ${m[2] === 'spell' ? 'spells' : m[2] + ' weapons'}` })],
@@ -90,7 +89,7 @@ DQ.statSay = (stats, sk) => {
 DQ.perkSay = (entry, sk) => {
   const e = String(entry), m = e.match(/^(.*?) \(([^()]+)\)$/);
   if (m) { const name = m[1].replace(/^Technique: /, ''), s = low(DQ.statSay(m[2], sk)); return /^Technique: /.test(m[1]) ? `New technique, ${name}: ${s}.` : `${name}: ${s}.`; }
-  const t = e.match(/^Ability: (.+)$/); if (t) return `You've learned a new ability, ${t[1]}.`;
+  const t = e.match(/^Ability: (.+)$/); if (t) return `You’ve learned a new ability, ${t[1]}.`;
   const c = e.match(/^([^:]+): (.+)$/); if (c) return `${c[1]}: ${low(c[2].replace(/\.$/, ''))}.`;
   return `${e}.`;
 };
@@ -117,7 +116,7 @@ DQ.unlockSay = (sk, entries) => {
     else if ((m = e.match(/^The (Bags|Pendulum|Haul): (.+)$/))) add('New stations:', `${m[2]} on the ${m[1]}`);
     else if (nodes.has(e)) { if (GATHER[sk]) add(`You can now ${GATHER[sk]}`, sk === 'thieving' ? 'the ' + e : e); else if (/ (tree|rock)$/.test(e)) add(`You can now ${sk === 'mining' ? 'mine' : 'chop'}`, 'the ' + e); else add('You can now gather', e); }
     else if (recipes.has(e)) add(`You can now ${MAKE[sk] || 'make'}`, e);
-    else add(`You've unlocked`, e);
+    else add(`You’ve unlocked`, e);
   }
   const lead = [...groups].map(([k, v]) => `${k} ${list(v)}.`);
   return [...lead, ...out].join(' ');
@@ -128,7 +127,7 @@ const TRICK_SAY = {
   biscuit: 'Each gather has a 2.5% chance of one extra resource.',
   toast: 'Your crops grow 10% faster.',
   bubbles: 'You have an 8.3% chance of catching two fish at once.',
-  acorn: "You find twice as many birds' nests.",
+  acorn: "You find twice as many birds’ nests.",
   nugget: 'You find twice as many gems while mining.',
   whiskers: 'Your first failed pickpocket each minute does you no harm.',
   cinder: 'Each smelt has a 10% chance of an extra bar.',
@@ -137,7 +136,7 @@ const TRICK_SAY = {
   gobbo: 'The enemy skips its second attack in every fight.',
   tusky: 'Each fight opens with a free hit worth half your max hit.',
   bill: 'Coin pouches hold 50% more coins.',
-  frostling: "Bosses' special attacks deal 20% less damage to you.",
+  frostling: "Bosses’ special attacks deal 20% less damage to you.",
   bogwisp: 'Field guide entries unlock one stage early.',
   wyrmling: 'Every 6th attack adds a fire hit.',
   stormchick: 'The first 10 actions of each task are 25% faster.',

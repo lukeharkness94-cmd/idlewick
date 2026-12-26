@@ -46,20 +46,4 @@ Q.tips.item=id=>{
  const routes=Q.itemNavigation(id),row=(key,title)=>`<section class="item-route-section"><div class="tt-k">${title}</div><div class="item-route-icons">${routes[key].map((r,i)=>`<span class="item-route-icon" role="img" aria-label="${esc(r.label)}" title="${esc(r.label)}">${r.pic}</span>`).join('')||`<span class="item-route-none" role="img" aria-label="${key==='get'?'No source listed':'No other use listed'}" title="${key==='get'?'No source listed':'No other use listed'}">${ico('lock')}</span>`}</div></section>`;
  return t.innerHTML+row('get','How to get it')+row('use',"Where it’s used");
 };
-U.DO.itemnav=(id,index)=>{
- const [side,i]=index.split(':'),r=Q.itemNavigation(id)[side]?.[+i];if(!r)return;Q.hideTip();
- if(r.kind==='recipe'){const recipe=D.RECIPES[r.target];U.routeSource={kind:'recipe',id:r.target,page:r.page,skill:recipe.skill,town:recipe.town,item:id};return U.DO.userecipe(r.target);}
- if(r.kind==='node'){const n=D.NODE[r.target];U.routeSource={kind:n.kind,id:n.id,page:r.page,skill:n.skill,town:n.town,item:id};U.returnTo={page:U.view,label:Q.cap(U.view)};return U.focusTask(D.SK[n.skill].page,n.id,null,n.skill);}
- if(r.kind==='creature')return U.DO.guide(r.target);
- if(r.kind==='quest')return U.DO.openquest(r.target);
- if(r.kind==='project')return U.DO.openproject(r.target);
- if(r.kind==='recovery')return U.DO.shoprecovery();
- if(r.kind==='shop'){const towns=Object.keys(D.SHOPS).filter(t=>D.SHOPS[t].includes(id));U.routeSource={kind:'shop',page:'shop',item:id,town:towns.includes(Q.S.town)?Q.S.town:towns[0]};U.skillCommissionSelected=null;U.shopSeedsOnly=false;U.shopTab='buy';U.shopSelected.buy=id;U.routeShopItem=id;return U.view==='shop'?U.render(false):Q.go('shop');}
- if(r.kind==='sell'){U.shopTab='sell';U.shopSelected.sell=id;return U.view==='shop'?U.render(false):Q.go('shop');}
- const kept=r.kind==='rare'&&Q.keptTownOf(id);if(kept){if(kept.town!==Q.S.town){U.tab.mapTown=kept.town;return Q.go('map');}U.shopTab='rare';U.tab.rareChoice='kept:'+kept.key;return U.view==='shop'?U.render(false):Q.go('shop');}
- if(r.kind==='rare'){const towns=Object.keys(D.TOWN_RARE_GEAR).filter(t=>(D.TOWN_RARE_GEAR[t]||[]).includes(id)||(D.TOWN_SPECIALS[t]||[]).includes(id));if(!towns.includes(Q.S.town)){U.tab.mapTown=towns[0];return Q.go('map');}U.shopTab='rare';U.tab.rareChoice=(Object.values(D.TOWN_RARE_GEAR).some(s=>s.includes(id))?'gear:':'mat:')+id;return U.view==='shop'?U.render(false):Q.go('shop');}
- if(r.kind==='research'){U.tab.researchChoice=r.target;return Q.go('research');}
- if(r.kind==='tower'){if(r.target===Q.S.town)return Q.go('tower');U.tab.mapTown=r.target;return Q.go('map');}
- Q.go(r.page);
-};
 })();

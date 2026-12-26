@@ -51,7 +51,6 @@ Q.farmWork = () => {
   if (!sc.querySelector('.scene-worker') || !stageEl.offsetParent) return null;
   return { act: ACT, stage: stageEl };
 };
-Q.farmAct = ACT;
 /* the Farming page: the scene heads the right-hand column (beside the fields it shows) */
 const render0 = UI.render;
 UI.render = (...a) => { const r = render0(...a); try { if (UI.view === 'farming') { const col = document.querySelector('#view .estate-supplies');

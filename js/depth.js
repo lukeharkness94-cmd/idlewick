@@ -447,11 +447,13 @@ DQ.depthByproductLock = id => {
 DQ.depthSys = (sk, id) => { const s = (D.DEPTH_REWARDS[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
 DQ.depthSysStep = (sk, id) => (D.DEPTH_REWARDS[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)) || null;
 /* ---------- rare things: one per spot ---------- */
+const PERSON_MARK = new Set(['villager', 'farmer', 'farmhand', 'dockhand', 'dwarf', 'cultist', 'fireguard', 'monk', 'steward']);
 const RARE_NAME = {
   fish: s => `Golden ${s.name.toLowerCase()}`,
   wood: s => s.id === 'flax' ? 'Silk-flax sheaf' : s.id === 'normal' ? 'Petrified old-tree heart' : s.id === 'magic' ? 'Petrified magic-tree heart' : `Petrified ${s.name.replace(/ tree$/i, '').toLowerCase()} heart`,
   mine: s => `Starlit ${s.name.replace(/ (rock|ore|deposit|vein)$/i, '').toLowerCase()} geode`,
-  thieve: s => `${/^(the |a )/i.test(s.name) ? '' : 'The '}${s.name.toLowerCase().replace(/^./, c => c.toUpperCase())}’s lost cameo`,
+  thieve: s => { const n = s.name.replace(/'/g, '’'); /* a person's is theirs; a place's is from there (owner, 26 Dec 2026) */
+    return PERSON_MARK.has(s.id) ? `${n}’s lost cameo` : `Lost cameo from the ${n.toLowerCase()}`; },
   hunt: s => `Golden ${s.name.toLowerCase()} trophy`,
   crop: s => s.id === 'goldleaf' ? 'Solid-gold goldleaf' : `Golden ${s.name.toLowerCase()}`,
   sail: s => ({ gull_rock: 'Pearl-white gull quill', kelp_isle: 'Kelp-crowned mackerel', smugglers_cay: 'Smuggler’s gilded purse', amber_shoals: 'Amber with a fly in it', coral_reach: 'Coral-set emerald', spice_atoll: 'Saffron seed of the atoll', storm_spire: 'Lightning-glass ray', sunken_crown: 'Drowned king’s strongbox', worlds_edge: 'Edge-of-the-world stone', reed_inlet: 'Silver birch from the inlet', cloud_shoal: 'Cloud-caught moonstone' })[s.id] || `Treasure of ${s.name}`,
@@ -604,7 +606,6 @@ const goodsWay = (sk, y) => { const share = DQ.depthMethod(sk).goods; if (!share
   for (const [id, n] of Object.entries(got)) { const v = n * share, w = Math.floor(v), m = w + (chance(v - w) ? 1 : 0); if (m) give(id, m); }
   if (y.coins) coins(y.coins * share); };
 const kgTxt = kg => kg < 1 ? `${Math.round(kg * 1000)} g` : kg < 100 ? `${(Math.round(kg * 10) / 10).toFixed(1)} kg` : `${Math.round(kg)} kg`;
-DQ.depthKg = kgTxt;
 D.DEPTH_RARE_GUARANTEE = 4000;
 const rareRoll = (sk, key, n, advance = true) => {
   const id = rareOfKey[key]; if (!id) return;
@@ -616,7 +617,6 @@ const foundRare = (id, key, sk) => { const z = Z(), first = !z.found[id]; give(i
   if (first) z.found[id] = { t: Date.now(), town: S().town };
   say(`${first ? 'A rare find' : 'Another rare find'} at ${keyName(key).toLowerCase()}: ${nm(id)}!`, 'quest');
   note({ key: 'depthrare:' + id, kind: 'discovery', first, art: { kind: 'item', id }, icon: 'gem', col: '#f3d58a', title: first ? 'Rare find!' : 'Rare find again', text: z.donated[id] ? `${nm(id)}. The museum has one, so this is spare.` : `${nm(id)}. The museum would love it.`, ttl: 9000, action: { label: 'Backpack', fn: () => DQ.go && DQ.go('character') } }); };
-DQ.depthFoundRare = foundRare;
 const fmtN = n => Number(n).toLocaleString('en-GB');
 /* time away keeps what happened to a legend's count, for Welcome Back */
 const awayLegend = (id, sk, found) => { if (!(DQ.sim && DQ.sim.on) || DQ.forecasting) return; const m = DQ.sim.legends || (DQ.sim.legends = {}), r = m[id] || (m[id] = { id, sk, n: 0 }); if (found) r.found = found; else r.n++; };
@@ -703,7 +703,6 @@ DQ.depthSeason = season;
 /* ---------- commissions and bounties ---------- */
 const met = () => (DQ.folkMet ? DQ.folkMet() : []);
 const giverFor = sk => { const all = met(); if (!all.length) return null; const pref = (CFG[sk] || {}).givers || []; return all.find(f => pref.includes(f.id)) || all[hash(sk) % all.length]; };
-const XPOF = (sk, key) => { const s = SPOT[key]; if (!s) return 0; const n = D.NODE && D.NODE[key]; if (n) return n.xp || 0; if (s.kind === 'sail') return (D.VOYAGE[s.id] || {}).xp || 0; if (s.kind === 'crop') return (D.CROP[s.id] || {}).hxp || 0; if (s.kind === 'survey') return (D.RECIPES[s.recipe] || {}).xp || 0; if (s.kind === 'hunt') return DQ.huntXp ? DQ.huntXp(s.id, true) : 0; return 0; };
 /* what a skill can deliver right now: [{ item, each (per action), xp (per action), lvl }] */
 const deliverables = (sk, all) => { const L = lvl(sk), out = [];
   if (['fishing', 'woodcutting', 'mining'].includes(sk)) { const kind = { fishing: 'fish', woodcutting: 'wood', mining: 'mine' }[sk];
@@ -722,7 +721,6 @@ const killables = sk => { const cl = DQ.combatLvl ? DQ.combatLvl() : lvl(sk), ki
     .sort((a, b) => (b.cl || 0) - (a.cl || 0)).slice(0, 6); };
 /* a creature already on another style's bounty is used only when there is no other */
 const killablesFor = sk => { const own = killables(sk); if (own.length) return own; const keep = Z().comm; const saved = {}; for (const [k, c] of Object.entries(keep)) if (k !== sk && c.mon) { saved[k] = c; delete keep[k]; } try { return killables(sk); } finally { Object.assign(keep, saved); } };
-DQ.depthKillables = killables;
 /* a new bounty, chosen without dice: the next creature in turn from the ones you can beat now. What people want made or gathered
    is on the Notice board, three notes at a time (js/orders.js; owner, 24 Dec 2026) */
 const makeOrder = sk => { const c = CFG[sk]; if (!c || !c.comm) return null; const f = giverFor(sk); if (!f) return null; const z = Z(), done = z.orders[sk] || 0, L = lvl(sk);
@@ -777,8 +775,6 @@ if (Array.isArray(D.WINGS) && !D.WINGS.some(w => w.id === 'rarefinds'))
 if (DQ.WEIGHT && DQ.WEIGHT.workFindChance) { const w0 = DQ.WEIGHT.workFindChance; DQ.WEIGHT.workFindChance = o => { const r = D.DEPTH_RARE[o && o.item]; if (r) return r.legend ? D.DEPTH_LEGEND_CHANCE : D.DEPTH_RARE_CHANCE; return w0(o); }; }
 
 /* ================= the page: ways of working, the spot's line, orders; each shows once its level is reached ================= */
-const KIND_LABEL = { method: 'Method', commission: 'Orders', legend: 'Legendary find', byproduct: 'By-products', finds99: 'At 99', have: 'In the game' };
-DQ.depthKindLabel = KIND_LABEL;
 /* the heaviest one you've had, on its field guide page */
 UI.heaviestHtml = (kind, id) => { const b = S() && Z().best[kind + ':' + id]; return b && b.kg ? `<p class="gp-kg">Your heaviest: <b>${kgTxt(b.kg)}</b></p>` : ''; };
 const dateTxt = t => { try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
@@ -811,7 +807,6 @@ const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return '
   const b = m => `<button class="btn sm dp-m ${cur.id === m.id ? 'on' : ''}" data-dpk="method:${m.id}" data-do="depthmethod" data-a="${sk}" data-b="${m.id}" aria-pressed="${cur.id === m.id}" data-tip="text:${esc(methodTip(sk, m))}">${methodIcon(m)}<span><b>${esc(m.name)}</b><small>${esc(methodStat(sk, m))}</small></span></button>`;
   return `<div class="dp-methods" role="group" aria-label="Method">${list.map(b).join('')}</div>`; };
 /* weather and hour pictures: drawn by hand at 32 x 32 (js/hand_places_4.js, H.CONDS); what follows is for when that file is absent */
-const CONDPIC = {};
 /* k > 1: drawn at k times the detail for a box that shows it at k x (A.fineUrl) */
 const condPic = (c, k = 1) => { const A = DQ.pixelArt; if (!A || !A.url || !A.Spr) return ''; const H = A.HANDMADE, hand = H && H.CONDS && H.CONDS[c];
   if (hand) { const f = () => H.sprOf(hand(), 16, 16); return k > 1 && A.fineUrl ? A.fineUrl('depthcond:' + c, k, f) : A.url('depthcond:' + c, f); }
@@ -852,7 +847,6 @@ const findsHtml = key => { const sk = skillOfKey(key), rid = rareOfKey[key], z =
   return bits.join(''); };
 /* the Notice board's Wanted tab (js/notice_board.js): the styles whose bounties are open */
 DQ.depthOrderSkills = () => Object.keys(STYLE_SK).filter(sk => D.SK[sk] && reached(sk, 'commission'));
-DQ.depthOrderStyle = sk => !!STYLE_SK[sk];
 /* a page keeps one quiet line for its bounty, or for a note on the board that wants its work (js/notice_board.js) */
 const orderLine = sk => { if (!UI.boardLine) return ''; const l = STYLE_SK[sk] ? (DQ.depthOrder(sk) ? UI.boardLine('wanted', sk) : '') : DQ.orderFor(sk) ? UI.boardLine('orders', sk) : ''; return l ? `<div class="dp-order-line" data-dpk="order">${l}</div>` : ''; };
 /* a bounty in words for the board's card: who asks, and for what */
@@ -883,7 +877,6 @@ let dpSeen = { page: null, keys: new Set() };
 const unlockMoment = () => { try { if (typeof document === 'undefined') return; const page = UI.view, keys = new Set([...document.querySelectorAll('#view :is(.depth,.activity-preparation) [data-dpk]')].map(e => e.dataset.dpk));
     if (page === dpSeen.page) { const fresh = [...keys].filter(k => !dpSeen.keys.has(k)); if (fresh.length) { requestAnimationFrame(() => { for (const k of fresh) { const e = document.querySelector(`#view :is(.depth,.activity-preparation) [data-dpk="${k}"]`); if (!e) continue; e.classList.remove('just-unlocked'); void e.offsetWidth; e.classList.add('just-unlocked'); setTimeout(() => e.isConnected && e.classList.remove('just-unlocked'), 2400); } }); DQ.sfx && DQ.sfx('unlock'); } }
     dpSeen = { page, keys }; } catch (e) {} };
-DQ.depthUnlockMoment = unlockMoment;
 UI.DO = UI.DO || {};
 const rerender = () => { if (UI.render) UI.render(false); };
 UI.DO.depthmethod = (sk, id) => { if (!D.DEPTH_METHODS[sk]) return; const m = id === 'standard' ? STD : methodsOf(sk).find(x => x.id === id); if (!m || !DQ.depthMethodOpen(sk, m)) return; Z().method[sk] = m.id;

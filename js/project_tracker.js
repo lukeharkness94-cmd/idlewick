@@ -106,11 +106,6 @@ UI.DO.rwproject = id => {
     actions: [{ label: `Travel to ${town}`, primary: true, fn: () => { Q.closeModal(); Q.travel(p.town); UI.tab.projectChoice = id; Q.go('projects'); } }, { label: 'Stay here' }] });
 };
 /* a material opens where it comes from: the first source route of the item navigation (a gathering spot, a recipe...) */
-UI.DO.rwsource = item => {
-  closePicker(); const routes = Q.itemNavigation ? Q.itemNavigation(item).get : [];
-  if (routes.length) return UI.DO.itemnav(item, 'get:0');
-  const id = pinned(); if (id) UI.DO.rwproject(id);
-};
 
 /* ---------- Keyboard and outside clicks for the picker ---------- */
 document.addEventListener('keydown', e => {

@@ -29,7 +29,6 @@ const H = () => { const h = S().hunt = S().hunt || {}; if (!h.lures || typeof h.
 /* true = it likes this lure, false = it ignores it, undefined = not tried on this animal yet */
 Q.lureKnown = (id, lure) => { const r = H().lures[id]; return r && lure in r ? !!r[lure] : undefined; };
 Q.huntFavourite = id => { const r = H().lures[id] || {}; return Object.keys(r).find(k => r[k]) || null; };
-Q.huntLureFound = id => { const m = animal(id); return !!m && !!Q.huntFavourite(id); };
 /* the lure the next hunt lays: the one you picked while you hold it; with none picked, the favourite you have found,
    else a lure you have not tried on it yet, else any you hold */
 Q.huntLure = id => { const h = H(), sel = h.lureSel[id], held = l => Q.have(l) > 0;
@@ -242,7 +241,6 @@ UI.V.hunting = () => {
 const tabs = () => `<nav class="hunt-mode-tabs btnrow" role="tablist"><button class="btn ${UI.huntMode !== 'field' ? 'on' : ''}" role="tab" aria-selected="${UI.huntMode !== 'field'}" data-do="huntmode" data-a="ground">${ico('paw')}Hunting ground</button><button class="btn ${UI.huntMode === 'field' ? 'on' : ''}" role="tab" aria-selected="${UI.huntMode === 'field'}" data-do="huntmode" data-a="field">${ico('nest')}Fieldwork</button></nav>`;
 if (UI.huntMode === undefined) UI.huntMode = 'ground';
 /* the stage says which step the hunt is on */
-UI.B.huntstep = e => { const s = Q.huntStep(); UI.set(e, s ? s[0] : ''); };
 Q.on('ui', () => { if (UI.view !== 'hunting' || !Q.act || Q.act.kind !== 'hunt') return; const sc = document.querySelector('#view .activity-scene.hunt'); if (!sc || sc.dataset.task !== Q.act.id) return;
   let t = sc.querySelector('.hunt-steptag'); if (!t) { sc.insertAdjacentHTML('beforeend', '<span class="hunt-steptag" role="status"></span>'); t = sc.querySelector('.hunt-steptag'); }
   const s = Q.huntStep(); if (s && t.dataset.s !== s[0]) { t.dataset.s = s[0]; t.innerHTML = `${ico(s[2])}${s[0]}`; sc.dataset.step = D.HUNT_STEPS.indexOf(s); } });

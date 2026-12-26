@@ -49,7 +49,6 @@ D.CAPTURE_TELLS = {
   for (const m of D.MYTHS) m.reads = [0, 1].map(st => D.READS[h(m.id + ':' + st) % 3].id); }
 D.EGG_DROP = { action: 1 / 2000, kill: 1 / 500 };
 const myth = id => D.MYTH[id] || null;
-Q.isMyth = id => !!myth(id);
 const pid = id => 'wild_' + id;
 const owned = id => !!(S().pets.owned[pid(id)] || (Q.eggOf && Q.eggOf(pid(id))));
 const rec = () => { const p = S().pets; const C = p.capture = p.capture && typeof p.capture === 'object' ? p.capture : {}; C.recent = Array.isArray(C.recent) ? C.recent : []; C.tries = C.tries && typeof C.tries === 'object' ? C.tries : {}; for (const k of ['trust', 'reads', 'plan']) C[k] = C[k] && typeof C[k] === 'object' ? C[k] : {}; return C; };

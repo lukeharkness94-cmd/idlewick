@@ -5,7 +5,6 @@
    docs/evidence-2026-12.md. */
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui || {}, S = () => DQ.S;
-const chance = p => Math.random() < p;
 
 /* what each skill's level adds up to by 99, growing evenly from nothing at level 1 */
 D.STEADY = {

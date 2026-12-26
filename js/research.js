@@ -72,9 +72,9 @@ D.TECHS = [
   T('scholar', 'alch', 4, 'Scholar’s Tonic', 'You can brew Scholar’s tonic now, without waiting for Herbalism 85.', {}, { coins: 150000, gem_diamond: 2 }, 180, ['fortune']),
 
   T('routes1', 'trade', 2, 'Trade Routes I', '+3% coins from every source.', { coin: .03 }, { coins: 4000, bar_bronze: 20 }, 40),
-  T('surveyor', 'trade', 2, "Surveyor's Map", '+1 farm plot.', { plots: 1 }, { coins: 5000, log_oak: 20 }, 45),
+  T('surveyor', 'trade', 2, "Surveyor’s Map", '+1 farm plot.', { plots: 1 }, { coins: 5000, log_oak: 20 }, 45),
   T('routes2', 'trade', 3, 'Trade Routes II', '+4% coins from every source.', { coin: .04 }, { coins: 40000, bar_iron: 25 }, 120, ['routes1']),
-  T('guild', 'trade', 3, "Workers' Guild", '+1 worker bed.', { workers: 1 }, { coins: 35000, cloth: 10 }, 100, ['routes1']),
+  T('guild', 'trade', 3, "Workers’ Guild", '+1 worker bed.', { workers: 1 }, { coins: 35000, cloth: 10 }, 100, ['routes1']),
 ];
 D.TECHS.push({...T('field_notes','gather',1,'Field notes','Write down whatever you notice. Once started, your notes fill any free slot and carry on until you stop them.',{}, {coins:35},5),repeatable:true});
 D.TECH = Object.fromEntries(D.TECHS.map(t => [t.id, t]));
@@ -149,7 +149,6 @@ DQ.drink = id => {
   DQ.take(id, 1); DQ.sfx('eat'); DQ.toast(d.heal ? 'You feel better' : `${d.name}: ${d.text}`); DQ.emit('shop');
 };
 /* ---------- the Research page ---------- */
-const costChips = c => UI.needTiles(c);
 const dur = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ' ' + m % 60 + 'm' : ''}` : `${m}m`;
 /* Scholarship reads left to right (owner, 11 Dec 2026, "a left-to-right ethos of clicking"; 13 Dec: yes to Scholarship):
    the tiers in a column with the study slots under them, that tier's studies, and the picked study's detail and Start

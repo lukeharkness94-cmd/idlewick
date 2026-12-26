@@ -372,7 +372,6 @@ DQ.xpAliases = S => { if (!S || !S.xp) return; for (const k of ['attack', 'stren
   if (Object.prototype.hasOwnProperty.call(S.xp, k)) delete S.xp[k];
   Object.defineProperty(S.xp, k, { get() { return this.melee || 0; }, set(v) { this.melee = v; }, enumerable: false, configurable: true }); } };
 DQ.xpAliases(DQ.S);
-DQ.maxLvl = () => Math.max(...D.SKILLS.map(s => DQ.lvl(s.id)));
 DQ.totalLvl = () => D.SKILLS.reduce((a, s) => a + DQ.lvl(s.id), 0);
 DQ.totalXp = () => D.SKILLS.reduce((a, s) => a + (DQ.S.xp[s.id] || 0), 0) + (DQ.S.xpLegacy || 0) - D.XPF[10]; /* xpLegacy: the lower of an old save's Attack and Strength, so Hero level never drops */
 DQ.advLvl = () => { const t = DQ.totalXp(); let l = 1; while (l < 99 && t >= D.advReq(l + 1)) l++; return l; };

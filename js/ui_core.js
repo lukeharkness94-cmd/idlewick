@@ -76,7 +76,6 @@ const B = UI.B = {
   totlvl: e => set(e, DQ.totalLvl()),
   advbar: e => { const w = DQ.advProgress().pct.toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; },
   advline: e => { const p = DQ.advProgress(); set(e, p.need > 0 ? `${Math.floor(p.pct)}%` : 'Max'); const h = e.closest('.h-name'); if (h) h.dataset.tip = p.need > 0 ? `text:Hero level ${DQ.advLvl()}: ${fmt(p.need)} XP to level ${DQ.advLvl() + 1}` : 'text:Hero level maxed'; },
-  advbonus: e => set(e, `+${((DQ.advLvl() - 1) * .25).toFixed(1).replace(".0", "")}% XP everywhere`),
   hptxt: e => set(e, `${Math.ceil(S().hp)} / ${DQ.maxHp()}`),
   hpbar: e => { const p = clamp(S().hp / DQ.maxHp() * 100, 0, 100); e.style.width = p + '%'; const h = e.closest('.hp'); if (h) h.classList.toggle('low', p < 30); },
   count: (e, a) => set(e, fmtK(DQ.have(a))),
@@ -85,8 +84,6 @@ const B = UI.B = {
   fhptxt: e => { if (DQ.fight) set(e, `${Math.ceil(Math.max(0, DQ.fight.hp))} / ${D.MON[DQ.fight.id].hp}`); },
   qbar: (e, a, b) => { const q = D.QM[a], st = S().q[a]; e.style.width = clamp(DQ.objProg(q, st, +b) / q.obj[b].n * 100, 0, 100) + '%'; },
   qtxt: (e, a, b) => { const q = D.QM[a], st = S().q[a]; set(e, `${fmt(DQ.objProg(q, st, +b))} / ${fmt(q.obj[b].n)}`); },
-  qall: (e, a) => { const q = D.QM[a], st = S().q[a]; let d = 0, t = 0; q.obj.forEach((o, i) => { d += Math.min(o.n, DQ.objProg(q, st, i)); t += o.n; }); e.style.width = (d / t * 100) + '%'; },
-  qbadge: e => { const n = D.QUESTS.filter(q => DQ.questState(q) === 'ready').length; set(e, n); e.classList.toggle('show', n > 0); },
   ammo: e => { const a = S().ammo; set(e, a.id ? `${fmtK(a.n)} ${D.ITEMS[a.id].name.toLowerCase()} (+${fmtK(DQ.have(a.id))} spare)` : 'None equipped'); },
   runes: e => set(e, fmtK(DQ.have('rune'))),
   packn: e => set(e, `${DQ.packSlots()} / ${DQ.packMax()}`),
@@ -465,7 +462,6 @@ UI.V.combat = () => {
       ${UI.bossIntel(boss)}
       <div class="bc-acts">${UI.bossActs(boss)}<button class="btn ${ok ? 'primary' : ''} bc-btn" ${ok ? `data-do="act" data-a="fight" data-b="${boss.id}"` : 'disabled'}>${on ? 'Retreat' : ok ? 'Challenge' : `Combat ${req}`}</button></div><span class="progw"><i data-prog="fight:${boss.id}"></i></span></section>`;
   }
-  const Lv = DQ.lvl;
   /* Your fighter: combat level, weapon and every combat skill exactly once, each beside what it does for you now
      and the button that makes your fights train it. */
   const trainBtn = (value, label) => `<button type="button" class="choice-button ftr-train ${cur === value ? 'on' : ''}" data-do="style" data-a="${st}" data-b="${value}" aria-pressed="${cur === value}">${cur === value ? 'Training' : 'Train'}<small>${label}</small></button>`;
@@ -535,12 +531,4 @@ UI.chart = () => {
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, { ico, fmt } = DQ;
 UI.petBadge = () => { const p = S().pets.active && D.PET[S().pets.active]; return p ? `<button class="hud-pet" data-do="petpet" data-tip="text:${p.name} the ${p.kind.toLowerCase()}. ${p.text}.">${DQ.petSprite(p, 34, 'bob')}</button>` : ''; };
-UI.homestead = () => {
-  if (!DQ.skillUnlocked('farming')) return '';
-  const F = S().farm, ripe = F.plots.filter(p => DQ.plotRipe(p)).length, growing = F.plots.filter(p => p.crop && !DQ.plotRipe(p)).length, stored = F.animals.reduce((a, x) => a + x.stored, 0);
-  const w = S().workers.filter(x => x.task && !x.unpaid).length;
-  return `<section class="panel"><div class="phead"><h2>Homestead</h2><button class="btn sm" data-do="go" data-a="farming">Open farm</button></div><div class="homestats">
-    <div class="${ripe ? 'hot' : ''}">${ico('crop')}<b class="mono">${ripe}</b><small>ready to harvest</small></div><div>${ico('seed')}<b class="mono">${growing}</b><small>growing</small></div>
-    <div class="${stored ? 'hot' : ''}">${ico('egg')}<b class="mono">${stored}</b><small>produce to collect</small></div><div>${ico('users')}<b class="mono">${w}</b><small>workers working</small></div></div></section>`;
-};
 })();

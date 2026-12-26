@@ -88,7 +88,6 @@ Object.assign(UI.DO, {
   bkrestore: a => DQ.modal({ title: 'Restore this backup?', body: '<p>This replaces your current game with the backup. Your current game is saved as a backup first, so you can switch back.</p>', actions: [{ label: 'Restore', primary: true, fn: () => { if (DQ.restoreBackup(+a)) { DQ.act = null; DQ.S = null; location.reload(); } else DQ.toast('That save could not be opened. Nothing has changed.', true); } }, { label: 'Cancel' }] }),
   awaydismiss: () => { if (S().lastAway) S().lastAway.gone = true; UI.render(false); },
   bklater: () => { S().snoozeBk = Date.now() + 3 * 864e5; UI.render(false); },
-  guideoff: () => { S().seenTabs.guideOff = 1; UI.render(false); },
 });
 /* erasing a game keeps one last backup, so a mis-tap is not final */
 const nd = UI.DO.newgame; if (nd) UI.DO.newgame = (...a) => { DQ.backup('before erase'); return nd(...a); };
@@ -122,7 +121,6 @@ Object.assign(UI.DO, { bell: () => DQ.openBell() });
 
 /* ---------- Balance sheet (Settings > Show tuning tools) ---------- */
 const hours = ms => ms == null || !isFinite(ms) ? 'n/a' : ms < 60000 ? '<1 min' : DQ.fmtTime(ms);
-const kindName = { fish: 'Fishing', wood: 'Woodcutting', mine: 'Mining', thieve: 'Thieving' };
 DQ.balanceRows = () => D.SKILLS.filter(s => s.group === 'gather' && DQ.skillUnlocked(s.id)).map(s => {
   const kind = Object.keys(D.NODES).find(k => D.NODES[k].length && D.NODES[k][0].skill === s.id); if (!kind) return null;
   const L = DQ.lvl(s.id); let best = null;

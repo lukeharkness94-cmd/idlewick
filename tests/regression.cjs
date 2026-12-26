@@ -583,7 +583,7 @@ test('unique gear: effects are real, first copies have a bad-luck guarantee, sta
  assert.ok(heals('leechfang')>0,'Leech heals during the fight');assert.equal(heals('iron_dagger'),0,'and an ordinary dagger does not');
  /* swift and fortune */
  S.equip.weapon='bronze_sword';const base=q.combatInterval();S.equip.ring='storm_feather';assert.ok(q.combatInterval()<base,'Gale: faster attacks');
- S.equip.ring='smugglers_knot';q.fxDirty();assert.ok(q.coinMult()>1.04,"Smuggler's luck: +5% coins");delete S.equip.ring;
+ S.equip.ring='smugglers_knot';q.fxDirty();assert.ok(q.coinMult()>1.04,"Smuggler’s luck: +5% coins");delete S.equip.ring;
  /* bad-luck guarantee: the first Leechfang drops by 2.5x the expected defeats */
  S.recoveryLeft=0;for(const k of ['attack','strength','defence','hitpoints'])S.xp[k]=D.XPF[40];
  S.equip.weapon='iron_sword';S.hp=q.maxHp();S.inv.trout=500;S.settings.autoEat=true;q.fxDirty();q.startAct('fight','wolf',{quiet:true});

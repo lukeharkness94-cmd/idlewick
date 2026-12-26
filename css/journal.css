@@ -279,8 +279,6 @@
 :root .wb-noticed li>.ic{flex:none}
 :root .wb-noticed .wb-more{margin:4px 2px 0;font-size:var(--fs-meta);color:var(--mute)}
 /* Shop: Ready now, then one skill dropdown */
-:root .shop-ready-now{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
-:root .shop-ready-now>b{font:var(--fw-strong) var(--fs-label) var(--f-body);color:var(--ink);margin-right:4px}
 :root .shop-ready-buy{display:inline-flex;align-items:center;gap:6px}
 :root #skilldock.dock-nohead .dk-h{display:none!important}
 /* Where to fight sits on the oak stage: its supply hint reads in cream at the meta size, not red on wood (check-in plan, 7 Dec 2026), and a disabled Explore or Track keeps its label legible */

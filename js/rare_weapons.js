@@ -1,9 +1,9 @@
 /* Idlewick: the named weapons (owner, 27 Nov 2026: "bring all the retired names as rare drops with unique art - make them
    all feel genuinely unique and cool").
-   The fantasy names that used to sit on smithed gear (Soldier's Blade, Glacier Fang, Starsunder...) are now rare drops
+   The fantasy names that used to sit on smithed gear (Soldier’s Blade, Glacier Fang, Starsunder...) are now rare drops
    from one fitting creature each: a regular creature (about 1 in 120 to 1 in 260), a mini-boss (1 in 25), a tower
    boss (1 in 12) or the Hollow King (1 in 40). The engine's bad-luck guarantee gives the first copy after about 2.5x
-   the expected number of victories. Viper's kiss already existed as a drop, so 29 names come back here.
+   the expected number of victories. Viper’s kiss already existed as a drop, so 29 names come back here.
    Stats sit a little under the smithed weapon of the same level (stat(), 92%), so wearing one is a choice; what makes
    each one worth it is its signature: `unique.fx` names a mechanic the combat engine applies with this weapon's own
    numbers (engine.js, DQ.rareFx). Art: js/pixel_items.js (one hand-drawn sprite per weapon). Balance evidence:
@@ -37,17 +37,17 @@ const W = [
   ['alley_knife', 'Alley Knife', 'dagger', 6, 'goblin_raider', 1 / 120, '#8a7a6a',
     { key: 'pickpocket', name: 'Pickpocket', fx: 'steal', coin: .4, pouch: .08, text: '+40% coins from victories, 8% chance of an extra coin pouch' },
     'emptying pockets mid-fight', 'A narrow blade with a cord grip. Somebody has filed the maker’s name off.'],
-  ['acolytes_staff', "Acolyte's Staff", 'staff', 6, 'goblin_hexer', 1 / 120, '#c8a86a',
+  ['acolytes_staff', "Acolyte’s Staff", 'staff', 6, 'goblin_hexer', 1 / 120, '#c8a86a',
     { key: 'study', name: 'Diligent study', fx: 'scholar', m: 1.15, text: '+15% combat XP' },
     'levelling faster while the fights are easy', 'A temple apprentice’s practice staff, chewed at one end and stained with soup at the other.'],
-  ['smiths_maul', "Smith's Maul", 'hammer', 9, 'goblin_brute', 1 / 130, '#a86a3a',
+  ['smiths_maul', "Smith’s Maul", 'hammer', 9, 'goblin_brute', 1 / 130, '#a86a3a',
     { key: 'truestrike', name: 'True strike', fx: 'floor', f: .4, text: 'Every hit lands for at least 40% of max hit' },
     'steady damage with no feeble hits', 'Lost from Withy Green’s smithy in the spring raid. E.D. is stamped under the head.'],
   /* Mossbarrow */
-  ['hunters_bow', "Hunter's Bow", 'bow', 11, 'poacher', 1 / 140, '#8a6a3a',
+  ['hunters_bow', "Hunter’s Bow", 'bow', 11, 'poacher', 1 / 140, '#8a6a3a',
     { key: 'fielddress', name: 'Field dressing', fx: 'feast', heal: .12, text: 'Heal 12% of max health on each victory' },
     'long runs of short fights', 'The poacher looked after this better than his boots. There’s a tally of rabbits on the grip.'],
-  ['soldiers_blade', "Soldier's Blade", 'sword', 13, 'barrow_ghoul', 1 / 150, '#9aa4b0',
+  ['soldiers_blade', "Soldier’s Blade", 'sword', 13, 'barrow_ghoul', 1 / 150, '#9aa4b0',
     { key: 'holdline', name: 'Hold the line', fx: 'rally', below: .5, red: .25, text: 'Below half health: take 25% less damage' },
     'long fights where your health runs low', 'Buried with a soldier, and used as a spade by the ghoul.'],
   ['quickfang', 'Quickfang', 'dagger', 16, 'dire_wolf', 1 / 160, '#d8d0c0',
@@ -66,7 +66,7 @@ const W = [
   ['spellstring', 'Spellstring', 'bow', 23, 'sea_hag', 1 / 180, '#8a6ac8',
     { key: 'runedstring', name: 'Runed string', fx: 'spellshot', p: .25, f: .4, text: '25% chance: a bolt of your strongest spell’s element for up to 40% of max hit' },
     'enemies weak to magic', 'A green kelp string with runes knotted into it. It smells of low tide.'],
-  ['knights_longsword', "Knight's Longsword", 'sword', 25, 'brinemaw', 1 / 25, '#c8d0e0',
+  ['knights_longsword', "Knight’s Longsword", 'sword', 25, 'brinemaw', 1 / 25, '#c8d0e0',
     { key: 'parry', name: 'Parry', fx: 'parry', p: .15, text: '15% chance to turn aside an ordinary hit' },
     'enemies that hit hard and often', 'The Brinemaw swallowed a knight and kept the sword. It’s in very good condition.'],
   ['nightglint', 'Nightglint', 'dagger', 29, 'lanternjack', 1 / 25, '#3a3a6a',

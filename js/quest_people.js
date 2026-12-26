@@ -20,10 +20,8 @@ const rec = id => (S() && S().q && S().q[id]) || null;
 const shortName = n => n === 'The Last Warden' ? 'the Warden' : Q.folkShort ? Q.folkShort(n) : n;
 const townName = t => D.TOWN[t].name.replace(/^The /, 'the ');
 const count = (n, k) => (Q.countName ? Q.countName(n, (D.ITEMS[k] || { name: k }).name) : (D.ITEMS[k] || { name: k }).name).toLowerCase();
-const iname = k => (D.ITEMS[k] || { name: k }).name.toLowerCase();
 
 /* ---------- the pieces ---------- */
-const O = (ev, key, n, label) => ({ ev, key, n, label });
 const talk = (key, label, ...lines) => ({ ev: 'talk', key, n: 1, label, lines });
 const take = (key, item, n, label, ...lines) => ({ ev: 'talk', key, n: 1, label, give: { item, n }, lines });
 const walk = (town, n = 2) => ({ ev: 'walk', key: town, n, label: `Walk round ${townName(town)} ${n === 2 ? 'twice' : n + ' times'}` });

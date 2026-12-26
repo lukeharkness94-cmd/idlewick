@@ -20,5 +20,4 @@ UI.areaPanel = town => {
   return `<section class="panel activity-choices hunt-areas where"><div class="phead"><div><span class="k">Hunting</span><h2>Choose an area</h2></div><small>${esc(D.TOWN[town].name)}</small></div>
     ${quest}<div class="wh-areas">${cards}</div>${tiles ? `<div class="wh-minis-h k">Challenges</div><div class="wh-minis">${tiles}</div>` : ''}</section>`;
 };
-UI.DO.huntpreview = id => { if (!D.MON[id]) return; UI.taskChoice.combat = id; UI.render(false); };
 })();

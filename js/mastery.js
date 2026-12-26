@@ -28,7 +28,6 @@ DQ.mastSpeed = (kind, id) => kind === 'fight' ? 0 : .02 * DQ.mastStars(kind, id)
 DQ.mastExtra = (kind, id) => { if (!YIELD_KINDS.includes(kind)) return 0; const s = DQ.mastStars(kind, id); return s >= 5 ? .1 : s >= 3 ? .05 : 0; };
 DQ.mastInfo = (kind, id) => { const n = DQ.mastCount(kind, id), stars = DQ.mastStars(kind, id), next = STEPS[stars] || null, prev = stars ? STEPS[stars - 1] : 0;
   return { n, stars, next, pct: next ? Math.round((n - prev) / (next - prev) * 100) : 100, speed: Math.round(DQ.mastSpeed(kind, id) * 100), extra: Math.round(DQ.mastExtra(kind, id) * 100), yields: YIELD_KINDS.includes(kind) }; };
-DQ.mastPerk = (kind, star) => star === 3 && YIELD_KINDS.includes(kind) ? '2% faster and a 5% chance of an extra one' : star === 5 && YIELD_KINDS.includes(kind) ? '2% faster and a 10% chance of an extra one' : '2% faster';
 DQ.mastTotal = () => Object.keys(S().mast || {}).reduce((t, k) => { const i = k.indexOf(':'); return t + DQ.mastStars(k.slice(0, i), k.slice(i + 1)); }, 0);
 DQ.mastName = (kind, id) => kind === 'crop' ? (D.CROP[id] || {}).name : kind === 'animal' ? (D.ANIMAL[id] || {}).name : (DQ.actLabel ? DQ.actLabel({ kind, id }) : id);
 DQ.mastTick = (a, n = 1) => {

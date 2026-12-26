@@ -18,7 +18,6 @@ const LATE = F.late.id, WANT = ['goods', 'coins'], GT = () => (S() && +S().gameT
 const blank = () => ({ r: {}, w: { g: 0, n: 0, up: false } });
 const fleet = () => { const s = S(); if (!record(s.fleet)) s.fleet = blank(); return s.fleet; };
 const boat = id => (id === LATE ? F.late : (b => b && { id: b[0], name: b[1], tier: b[2], hold: b[2] === 5 ? 2 : 1 })(D.BOATS.find(b => b[0] === id)));
-Q.fleetBoat = boat;
 const on = () => !!S() && Q.depthSys('sailing', 'fleet');
 /* every ship you have, yours first to last, and the ones with a route */
 Q.fleetAll = () => [...D.BOATS.filter(b => Q.have(b[0]) > 0).map(b => b[0]), ...(S() && record(S().fleet) && fleet().w.up ? [LATE] : [])];

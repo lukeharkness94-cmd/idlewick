@@ -149,33 +149,33 @@ const ORES = [
 const THIEF = [
   ['villager', 'Villager', 'willowbrook', 1, 23, 2400, 4, 8, 2, null, 'pick', null],
   ['farmer', 'Farmer', 'willowbrook', 3, 25, 2400, 5, 11, 2, ['bread', 0.12], 'pick', null],
-  ['tollhouse', "Tollkeeper's cottage", 'willowbrook', 6, 80, 7000, 16, 38, 4, ['flax', 0.35], 'burgle', null],
+  ['tollhouse', "Tollkeeper’s cottage", 'willowbrook', 6, 80, 7000, 16, 38, 4, ['flax', 0.35], 'burgle', null],
   ['farmhand', 'Farmhand', 'mossbarrow', 8, 29, 2400, 8, 18, 3, ['seed_potato', 0.2], 'pick', null],
   ['millhouse', 'Mill house', 'willowbrook', 10, 91, 7000, 22, 52, 4, ['bread', 0.4], 'burgle', null],
   ['market', 'Market stall', 'mossbarrow', 12, 35, 2400, 11, 25, 3, ['seed_strawberry', 0.08], 'pick', null],
-  ['strongbox', "Miller's strongbox", 'willowbrook', 15, 675, 40000, 200, 465, 7, null, 'heist', { string: 2, bread: 1 }],
+  ['strongbox', "Miller’s strongbox", 'willowbrook', 15, 675, 40000, 200, 465, 7, null, 'heist', { string: 2, bread: 1 }],
   ['granary', 'Granary loft', 'mossbarrow', 17, 123, 7000, 44, 102, 6, ['cowhide', 0.3], 'burgle', null],
   ['fairtakings', 'Harvest-fair takings', 'mossbarrow', 19, 734, 40000, 294, 686, 8, null, 'heist', { string: 2, bar_bronze: 1 }],
   ['dockhand', 'Dockhand', 'saltmere', 21, 46, 2400, 25, 59, 4, ['raw_trout', 0.1], 'pick', null],
-  ['netshack', "Net-mender's shack", 'saltmere', 23, 139, 7000, 75, 174, 6, ['raw_trout', 0.35], 'burgle', null],
+  ['netshack', "Net-mender’s shack", 'saltmere', 23, 139, 7000, 75, 174, 6, ['raw_trout', 0.35], 'burgle', null],
   ['merchant', 'Merchant stall', 'saltmere', 25, 49, 2400, 34, 80, 4, ['rune', 0.2], 'pick', null],
-  ['harbourhouse', "Harbourmaster's house", 'saltmere', 28, 151, 7000, 104, 242, 7, ['gem_sapphire', 0.08], 'burgle', null],
+  ['harbourhouse', "Harbourmaster’s house", 'saltmere', 28, 151, 7000, 104, 242, 7, ['gem_sapphire', 0.08], 'burgle', null],
   ['harboursafe', 'Harbour office safe', 'saltmere', 30, 895, 40000, 647, 1509, 10, null, 'heist', { string: 3, bar_iron: 1 }],
   ['dwarf', 'Dwarven miner', 'ironpeak', 34, 58, 2400, 57, 132, 6, ['ore_gold', 0.08], 'pick', null],
   ['armoury', 'Armoury', 'ironpeak', 38, 183, 7000, 167, 390, 10, ['bar_steel', 0.12], 'burgle', null],
   ['assay', 'Assay vault', 'ironpeak', 43, 1103, 40000, 1155, 2695, 15, null, 'heist', { string: 3, bar_steel: 1 }],
   ['cultist', 'Cultist', 'gloomfen', 47, 68, 2400, 96, 225, 8, ['rune', 0.25], 'pick', null],
-  ['witch', "Witch's hut", 'gloomfen', 51, 201, 7000, 276, 645, 13, ['bogscale', 0.15], 'burgle', null],
-  ['reliquary', "Cult's reliquary", 'gloomfen', 56, 1180, 40000, 1806, 4214, 20, null, 'heist', { string: 4, rune: 4 }],
+  ['witch', "Witch’s hut", 'gloomfen', 51, 201, 7000, 276, 645, 13, ['bogscale', 0.15], 'burgle', null],
+  ['reliquary', "Cult’s reliquary", 'gloomfen', 56, 1180, 40000, 1806, 4214, 20, null, 'heist', { string: 4, rune: 4 }],
   ['fireguard', 'Citadel guard', 'emberfall', 61, 72, 2400, 155, 362, 11, ['ember_core', 0.04], 'pick', null],
-  ['hoard', "Dragon's hoard", 'emberfall', 66, 215, 7000, 529, 1234, 19, ['gem_diamond', 0.06], 'burgle', null],
+  ['hoard', "Dragon’s hoard", 'emberfall', 66, 215, 7000, 529, 1234, 19, ['gem_diamond', 0.06], 'burgle', null],
   ['countinghouse', 'Counting house', 'emberfall', 71, 1261, 40000, 3843, 8967, 28, null, 'heist', { string: 4, bar_mithril: 1 }],
   ['monk', 'Wandering monk', 'skyreach', 76, 79, 2400, 342, 798, 16, ['rune', 0.3], 'pick', null],
-  ['abbot', "Abbot's cell", 'skyreach', 81, 241, 7000, 1172, 2734, 29, ['drakehide', 0.12], 'burgle', null],
+  ['abbot', "Abbot’s cell", 'skyreach', 81, 241, 7000, 1172, 2734, 29, ['drakehide', 0.12], 'burgle', null],
   ['treasury', 'Monastery treasury', 'skyreach', 86, 1449, 40000, 8400, 19600, 45, null, 'heist', { string: 5, bar_adamant: 1 }],
   ['steward', 'Castle steward', 'hollow', 90, 94, 2400, 797, 1860, 25, ['gem_ruby', 0.06], 'pick', null],
   ['vault', 'Royal vault', 'hollow', 94, 290, 7000, 2679, 6250, 41, ['gem_diamond', 0.08], 'burgle', null],
-  ['lastvault', "Castle's last vault", 'hollow', 98, 1740, 40000, 17976, 41944, 58, null, 'heist', { string: 5, bar_adamant: 2, rune: 6 }],
+  ['lastvault', "Castle’s last vault", 'hollow', 98, 1740, 40000, 17976, 41944, 58, null, 'heist', { string: 5, bar_adamant: 2, rune: 6 }],
 ];
 
 D.NODES = { fish: [], wood: [], mine: [], thieve: [] };
@@ -420,12 +420,12 @@ D.CHARMS.forEach(([ore, name, skill, kind, amt]) => {
 D.RECIPES.craft_pine_shield.in.wolf_pelt = 1; D.RECIPES.craft_wraithbark_shield.in.log_gloomwood = 2;
 
 /* Boss trophies */
-mk('chief_helm', { name: "Grubnash's war-helm", ic: 'helm', col: '#8fbf6a', val: 600, type: 'gear', slot: 'head', req: { defence: 5 }, b: { def: 2, str: 3 }, rare: 1 });
-mk('barnacle_cutlass', { name: "Barnacle's cutlass", ic: 'sword', col: '#6fc7d8', val: 2400, type: 'gear', slot: 'weapon', style: 'melee', req: { attack: 22 }, b: { atk: 26, str: 24 }, rare: 1 });
+mk('chief_helm', { name: "Grubnash’s war-helm", ic: 'helm', col: '#8fbf6a', val: 600, type: 'gear', slot: 'head', req: { defence: 5 }, b: { def: 2, str: 3 }, rare: 1 });
+mk('barnacle_cutlass', { name: "Barnacle’s cutlass", ic: 'sword', col: '#6fc7d8', val: 2400, type: 'gear', slot: 'weapon', style: 'melee', req: { attack: 22 }, b: { atk: 26, str: 24 }, rare: 1 });
 /* Captain Hrod's watch-lamp: kept from Cold Edge's closing quest (js/quest_story.js), a little under Frostmaw's pendant */
 mk('watch_lamp', { name: 'Long Night watch-lamp', ic: 'amulet', col: '#f0b848', val: 3000, type: 'gear', slot: 'amulet', b: { atk: 3, str: 3, def: 6, rng: 3, mag: 3 }, rare: 1, flavour: 'Captain Hrod’s grandfather carried it on the long night watch.' });
 mk('frostmaw_pendant', { name: 'Frostmaw pendant', ic: 'amulet', col: '#bfe6ff', val: 6000, type: 'gear', slot: 'amulet', b: { atk: 7, str: 7, def: 8, rng: 5, mag: 5 }, rare: 1 });
-mk('witch_staff', { name: "Morwenna's bog staff", ic: 'staff', col: '#b79cff', val: 14000, type: 'gear', slot: 'weapon', style: 'magic', req: { magic: 38 }, b: { mag: 58 }, rare: 1 });
+mk('witch_staff', { name: "Morwenna’s bog staff", ic: 'staff', col: '#b79cff', val: 14000, type: 'gear', slot: 'weapon', style: 'magic', req: { magic: 38 }, b: { mag: 58 }, rare: 1 });
 mk('emberfang_bow', { name: 'Emberfang bow', ic: 'bow', col: '#ff8a4a', val: 45000, type: 'gear', slot: 'weapon', style: 'ranged', req: { ranged: 52 }, b: { rng: 84 }, rare: 1 });
 
 /* Tools: tier 0 is free and always owned */
@@ -548,15 +548,15 @@ Object.entries({
 }).forEach(([id, u]) => { if (ITEMS[id]) ITEMS[id].unique = u; });
 const uq = (id, o) => mk(id, Object.assign({ type: 'gear', rare: 1 }, o));
 uq('leechfang', { name: 'Leechfang', ic: 'dagger', col: '#9a3a4a', val: 400, slot: 'weapon', wtype: 'dagger', style: 'melee', req: { attack: 12 }, b: { atk: 10, str: 5 }, unique: U('lifesteal', 'Leech', '20% lifesteal'), flavour: 'Always slightly warm. A pedlar sold it to a man in Mossbarrow, who was found by the wolves.' });
-uq('wyrdwood_bow', { name: 'Wyrdwood longbow', ic: 'bow', col: '#6a8a4a', val: 450, slot: 'weapon', style: 'ranged', req: { ranged: 14 }, b: { rng: 11 }, unique: U('marked', "Hunter's mark", 'First 3 shots each fight: sure hit, +50% damage'), flavour: 'Cut from a tree in the middle of a wheat field, the one the scarecrows stand round.' });
+uq('wyrdwood_bow', { name: 'Wyrdwood longbow', ic: 'bow', col: '#6a8a4a', val: 450, slot: 'weapon', style: 'ranged', req: { ranged: 14 }, b: { rng: 11 }, unique: U('marked', "Hunter’s mark", 'First 3 shots each fight: sure hit, +50% damage'), flavour: 'Cut from a tree in the middle of a wheat field, the one the scarecrows stand round.' });
 uq('thornback_buckler', { name: 'Thornback buckler', ic: 'shield', col: '#c87a5a', val: 500, slot: 'shield', req: { defence: 15 }, b: { def: 5 }, unique: U('thorns', 'Thorns', 'Reflects 35% of damage taken'), flavour: 'A whole rock crab shell strapped to a board. It still smells of low tide.' });
-uq('vipers_kiss', { name: "Viper's kiss", ic: 'sword', col: '#5aa86a', val: 900, slot: 'weapon', wtype: 'sword', style: 'melee', req: { attack: 20 }, b: { atk: 13, str: 10 }, unique: U('poison', 'Venom', 'On hit: poison stack (max 3), each deals 12% of max hit per enemy attack'), flavour: 'A thin blade with a groove for the poison. Bandits on the coast road carry them up the left sleeve.' });
+uq('vipers_kiss', { name: "Viper’s kiss", ic: 'sword', col: '#5aa86a', val: 900, slot: 'weapon', wtype: 'sword', style: 'melee', req: { attack: 20 }, b: { atk: 13, str: 10 }, unique: U('poison', 'Venom', 'On hit: poison stack (max 3), each deals 12% of max hit per enemy attack'), flavour: 'A thin blade with a groove for the poison. Bandits on the coast road carry them up the left sleeve.' });
 uq('gale_sabre', { name: 'Gale sabre', ic: 'sword', col: '#8fd0e0', val: 1400, slot: 'weapon', wtype: 'sword', style: 'melee', req: { attack: 28 }, b: { atk: 20, str: 16 }, unique: U('twin', 'Twin cut', '20% chance: hit twice'), flavour: 'So light that new owners tend to swing it into the ceiling.' });
-uq('wardens_greathelm', { name: "Warden's greathelm", ic: 'helm', col: '#7a8aa0', val: 1500, slot: 'head', req: { defence: 25 }, b: { def: 6 }, unique: U('bulwark', 'Bulwark', 'Boss specials: −35% damage'), flavour: 'Saltmere’s harbour wardens wore these on the sea wall. Yours has somebody else’s name in it.' });
-uq('smugglers_knot', { name: "Smuggler's knot", ic: 'ring', col: '#b89a5a', val: 1500, slot: 'ring', b: {}, unique: U('fortune', "Smuggler's luck", '+25% drop chance, +5% coins'), flavour: 'A ring of tarred rope. Show it in the coves and somebody will put the kettle on.' });
+uq('wardens_greathelm', { name: "Warden’s greathelm", ic: 'helm', col: '#7a8aa0', val: 1500, slot: 'head', req: { defence: 25 }, b: { def: 6 }, unique: U('bulwark', 'Bulwark', 'Boss specials: −35% damage'), flavour: 'Saltmere’s harbour wardens wore these on the sea wall. Yours has somebody else’s name in it.' });
+uq('smugglers_knot', { name: "Smuggler’s knot", ic: 'ring', col: '#b89a5a', val: 1500, slot: 'ring', b: {}, unique: U('fortune', "Smuggler’s luck", '+25% drop chance, +5% coins'), flavour: 'A ring of tarred rope. Show it in the coves and somebody will put the kettle on.' });
 uq('thunderclap_maul', { name: 'Thunderclap maul', ic: 'hammer', col: '#c8b860', val: 4000, slot: 'weapon', wtype: 'hammer', style: 'melee', req: { attack: 40 }, b: { atk: 24, str: 38 }, unique: U('stun', 'Thunderclap', '12% chance on hit: stun (enemy skips an attack)'), flavour: 'Trolls use it to break the ice on ponds, so they can get at the fish.' });
 uq('stormcaller_staff', { name: 'Stormcaller staff', ic: 'staff', col: '#9ab8ff', val: 3500, slot: 'weapon', style: 'magic', req: { magic: 30 }, b: { mag: 25 }, unique: U('arc', 'Arc', '20% chance: extra hit for half damage'), flavour: 'It belonged to a weather-witch in the next valley. Raiders took it, and it has rained on them since.' });
-uq('berserkers_torc', { name: "Berserker's torc", ic: 'amulet', col: '#c86a3a', val: 6000, slot: 'amulet', b: { str: 6 }, unique: U('fury', 'Fury', '+10% damage, up to +40% at low health'), flavour: 'Came out of the fen on a very old skeleton. It took two people to undo the clasp.' });
+uq('berserkers_torc', { name: "Berserker’s torc", ic: 'amulet', col: '#c86a3a', val: 6000, slot: 'amulet', b: { str: 6 }, unique: U('fury', 'Fury', '+10% damage, up to +40% at low health'), flavour: 'Came out of the fen on a very old skeleton. It took two people to undo the clasp.' });
 uq('salamander_coat', { name: 'Salamander coat', ic: 'body', col: '#e0703a', val: 20000, slot: 'body', req: { defence: 70 }, b: { def: 40 }, lth: 1, unique: U('laststand', 'Last stand', 'Survive one fatal blow per fight on 1 health'), flavour: 'Drake leather, singed at the hem. It has been on fire at least twice.' });
 /* what each signature effect is good for: shown with the item so a find can suggest a plan */
 D.UNIQUE_USE = { lifesteal: 'long fights when food is short', marked: 'a fast opening against tough targets', thorns: 'enemies that hit often', poison: 'long boss fights', twin: 'quick kills and steady damage', bulwark: 'bosses with heavy special attacks', fortune: 'collecting drops and coins in easy fights', stun: 'bosses that hit hard', arc: 'magic users who want more damage', fury: 'fighting on at low health', laststand: 'a safety net in a fight you might lose', roar: 'a safer start to a fight', hide: 'enemies that land many small hits', riposte: 'trading blows with hard hitters', slow: 'long fights and quick attackers', curse: 'mages in long fights', ember: 'fire-weak enemies, with a bow', swift: 'every kind of fight', sovereign: 'long boss fights' };
@@ -596,9 +596,9 @@ D.QUESTS = [
     [{ ev: 'kill', key: 'goblin', n: 6, label: 'Defeat 6 goblins' }], { xp: { melee: 250, hitpoints: 120 }, coins: 120 }),
   Q('hungry_cook', 'willowbrook', 'The Hungry Cook', 'Mabel the Cook', 3, null, 'I’ve told everybody whose farm got raided to come here for their supper, love, and that’s fourteen people. They’re bringing bread and potatoes, but nobody’s got any fish. Could you cook me eight shrimp? Keep the heat low and don’t walk off and leave them, because they burn in no time.',
     [{ ev: 'cook', key: 'shrimp', n: 8, label: 'Cook 8 shrimp' }], { xp: { cooking: 350 }, coins: 150 }),
-  Q('miners_pick', 'willowbrook', "A Miner's Pick", 'Old Brannoc', 6, null, 'Brannoc lost his pickaxe and his patience. Show him how it is done.',
+  Q('miners_pick', 'willowbrook', "A Miner’s Pick", 'Old Brannoc', 6, null, 'Brannoc lost his pickaxe and his patience. Show him how it is done.',
     [{ ev: 'mine', key: 'copper', n: 6, label: 'Mine 6 copper ore' }, { ev: 'mine', key: 'tin', n: 6, label: 'Mine 6 tin ore' }], { xp: { mining: 300 }, coins: 150, items: { 'tool_pick_0.5': 1 } }),
-  Q('chiefs_end', 'willowbrook', "The Chief's Last Stand", 'Sergeant Orrin', 6, 'goblin_menace', 'Grubnash has dug himself into the hill fort and decided that makes him a king. His goblins are using it as a base for the farm raids. We need him out of there. You need combat level 8 to face him, and I’d take plenty of food. Watch for his war cry; he wants you frightened enough to make a mistake.',
+  Q('chiefs_end', 'willowbrook', "The Chief’s Last Stand", 'Sergeant Orrin', 6, 'goblin_menace', 'Grubnash has dug himself into the hill fort and decided that makes him a king. His goblins are using it as a base for the farm raids. We need him out of there. You need combat level 8 to face him, and I’d take plenty of food. Watch for his war cry; he wants you frightened enough to make a mistake.',
     [{ ev: 'boss', key: 'grubnash', n: 1, label: 'Defeat Grubnash the Goblin Chief' }], { xp: { melee: 1600, defence: 400 }, coins: 400 }),
 
   Q('seeds_of_hope', 'mossbarrow', 'Seeds of Hope', 'Granny Bramble', 10, null, 'You can have that patch by the wall, dear, if you’d like to grow something. Potatoes would be best, they do well there. Bring me five when they’re ready and I’ll know you’ve got the hang of it. My two goats will come and watch you. They’re called Peter and Barbara, and Peter will eat anything, so don’t put your lunch down.',
@@ -626,7 +626,7 @@ D.QUESTS = [
     [{ ev: 'cook', key: '*', n: 10, label: 'Cook 10 dishes' }], { xp: { cooking: 900 }, coins: 350 }),
   Q('forged_in_salt', 'saltmere', 'Forged in Salt', 'Smith Tolla', 11, 'mq_smithing', 'The boats need new fittings, and they want them by Thursday. I can’t get it all done by myself in time. Could you smelt eight bars for me, and then smith four pieces? Do the bars first, or you’ll have nothing to make them out of.',
     [{ ev: 'smelt', key: '*', n: 8, label: 'Smelt 8 bars' }, { ev: 'smith', key: '*', n: 4, label: 'Smith 4 items' }], { xp: { smithing: 1200 }, coins: 500 }),
-  Q('captains_bane', 'saltmere', "Captain's Bane", 'Harbourmaster Ilsa', 16, 'crab_cull', 'There’s a pirate called Captain Barnacle who’s stopping every ship that comes into the bay and making them pay. Two ships have never come back, and I knew both of their captains. I’ve also heard he’s got something in his hold that sounds a lot like a stolen bell. Will you go after him? You need combat level 25 to challenge him.',
+  Q('captains_bane', 'saltmere', "Captain’s Bane", 'Harbourmaster Ilsa', 16, 'crab_cull', 'There’s a pirate called Captain Barnacle who’s stopping every ship that comes into the bay and making them pay. Two ships have never come back, and I knew both of their captains. I’ve also heard he’s got something in his hold that sounds a lot like a stolen bell. Will you go after him? You need combat level 25 to challenge him.',
     [{ ev: 'boss', key: 'barnacle', n: 1, label: 'Defeat Captain Barnacle' }], { xp: { melee: 5000, defence: 2500 }, coins: 1000 }),
 
   Q('deep_vein', 'ironpeak', 'The Deep Vein', 'Foreman Dagna', 22, null, 'We’re short of coal, and there’s some gold down in the old workings that I’d like to have out. Could you fetch me ten coal and four gold ore? If a prop creaks, come out. If your lamp burns blue, come out. I’ll be up here with the book until you’re back.',
@@ -646,7 +646,7 @@ D.QUESTS = [
     [{ ev: 'kill', key: 'zombie', n: 20, label: 'Defeat 20 bog zombies' }, { ev: 'kill', key: 'skeleton', n: 20, label: 'Defeat 20 marsh skeletons' }], { xp: { defence: 15000, hitpoints: 6000 }, coins: 3500 }),
   Q('swamp_supper', 'gloomfen', 'Swamp Supper', 'Mother Alder', 54, null, 'People come in off the ferry cold and hungry, and I like to give them something hot. Monkfish is the best thing for them, it’s good for the blood. Could you catch twelve for me and cook them? And have some yourself, because I don’t think you’re eating properly.',
     [{ ev: 'catch', key: 'monkfish', n: 12, label: 'Catch 12 monkfish' }, { ev: 'cook', key: 'monkfish', n: 12, label: 'Cook 12 monkfish' }], { xp: { fishing: 20000, cooking: 20000 }, coins: 4000 }),
-  Q('witchs_bane', 'gloomfen', "Witch's Bane", 'Nan Poole', 58, 'bone_collector', 'It’s Morwenna who’s waking them up. She’s a witch, and she’s my sister. I went to ask her to stop, and I took a cake, but she wouldn’t listen. Would you go and stop her for me? You need combat level 65 to challenge her. It won’t be safe, love, so please make sure you come back.',
+  Q('witchs_bane', 'gloomfen', "Witch’s Bane", 'Nan Poole', 58, 'bone_collector', 'It’s Morwenna who’s waking them up. She’s a witch, and she’s my sister. I went to ask her to stop, and I took a cake, but she wouldn’t listen. Would you go and stop her for me? You need combat level 65 to challenge her. It won’t be safe, love, so please make sure you come back.',
     [{ ev: 'boss', key: 'morwenna', n: 1, label: 'Defeat Morwenna the Bog Witch' }], { xp: { melee: 60000, defence: 30000 }, coins: 8000 }),
 
   Q('forge_of_embers', 'emberfall', 'Forge of Embers', 'Dob the smith', 64, null, 'There’s runite ore down in the lava tubes, and I can’t get to it, because my gloves caught fire! Would you fetch me five lumps? Wrap your hands up, take plenty of water, and mind yourself on the left, it’s all runny down there.',

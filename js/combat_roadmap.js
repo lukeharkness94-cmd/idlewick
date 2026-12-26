@@ -84,7 +84,6 @@ const place = () => { const live = UI.view === 'combat' && document.querySelecto
     const html = drawerHtml(!!dr && dr.classList.contains('open')); if (dr) dr.outerHTML = html; else live.insertAdjacentHTML('beforeend', html); dr = live.querySelector(':scope>.rm-drawer'); dr.dataset.sig = s;
     dr.querySelector('.rm-region').scrollTop = scroll; if (f) dr.querySelector(`[data-a="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); }
   dr.inert = false; requestAnimationFrame(() => { dr.classList.add('open'); drawPath(dr.querySelector('.rm-road')); }); };
-UI.rmPlace = place;
 
 /* ---------- picking ---------- */
 const close = (focus = true) => { UI.rmOpen = false; UI.rmSel = null; UI.rmBar = null; place(); if (focus) document.querySelector('#view .rm-open')?.focus({ preventScroll: true }); };

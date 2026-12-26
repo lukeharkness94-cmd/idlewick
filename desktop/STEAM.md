@@ -56,11 +56,10 @@ macOS machine and no `desktop/node_modules`):
 It exists. `DQ.exportSave()` (`js/state.js`) turns the whole hero into one line of text: the save's JSON, UTF-8, then
 base64. `DQ.importSave(text)` reads it back, checks it like a loaded save, keeps a backup of the hero it replaces
 (`js/polish.js`) and writes it through the same storage, so it works the same in a browser and on the desktop. The
-player uses it from Settings → Saves & backups: **Copy save string** and **Import save string**
-(`js/settings_layout.js`), or **Download backup file** and **Load from file** (`js/polish.js`), which write and read
-the same string as a `.txt` file. That is the only way to bring a browser hero into a Steam profile.
+player uses it from Settings → Saves & backups: **Save to file** and **Load from file**, which write and read the string as a
+`.txt` file, or **Copy as text** and **Paste text** (`js/settings_layout.js`, `js/polish.js`, `DQ.loadSaveDialog` in `js/boot.js`). That is the only way to bring a browser hero into a Steam profile.
 `tests/regression.cjs` checks that a string round-trips, that a bad or hostile one is refused and that a failed write
-imports nothing; the buttons themselves are Verified (code) only.
+imports nothing; `tests/save-preview-ui.cjs` presses the buttons in a browser.
 
 ## Required Steamworks configuration
 

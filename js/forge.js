@@ -243,7 +243,6 @@ const pickerHtml = p => { const K = kindOf(F.kind), part = K.tool ? F.part || 'm
   return `<aside class="forge-picker" aria-label="Choices">${head}<div class="forge-opts">${rows}</div></aside>`; };
 
 /* ---------- the page ---------- */
-const ico16 = id => D.ITEMS[id] && Q.itemIco ? Q.itemIco(D.ITEMS[id]) : '';
 const kindsPanel = () => { const rows = KINDS.map(K => { const ms = metals(K.id), first = K.tool ? Q.toolIdAt(K.id, toolTier(K.id) || D.TOOL_ORDER[0]) : (ms[0] || {}).id;
     const open = ms.filter(m => m.open).length, mine = K.tool && toolTier(K.id), on = F.kind === K.id;
     const pic = first ? `<span class="forge-kind-pic ${mine ? '' : 'shadow'}">${img(big(first), '', 64)}</span>` : '';
@@ -289,7 +288,6 @@ UI.openForge = (o = {}) => { const sk = o.sk || (o.base && Object.keys(STATIONS)
   if (K && o.from) { F.from = o.from; const c = copySel(), b = c && Q.buildOf(c.id); if (b) { F.metal = null; F.wood = b.grip; F.mw = b.mw | 0; F.part = 'metal'; const r = Q.infuseRecipe(c.id); F.to = o.to && Q.infuseTo(c.id) === o.to && Q.skillUnlocked('enchanting') && Q.recipeLvlOk(r) ? o.to : null; } else F.from = null; }
   if (UI.view !== ST.sk) Q.go(ST.sk); else redraw(); };
 UI.closeForge = sk => { if (STATIONS[sk]) STATIONS[sk].state().open = false; };
-UI.openWorkbench = (o = {}) => UI.openForge({ ...o, sk: 'crafting' });
 const tab0 = UI.DO.tab; if (tab0) UI.DO.tab = (a, b, el) => { if (STATIONS[a]) STATIONS[a].state().open = false; return tab0(a, b, el); };
 const ACTS = {
   forgecompare: () => { UI.tab.forgeCompare = !UI.tab.forgeCompare; redraw(); },

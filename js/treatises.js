@@ -93,7 +93,6 @@ const nm = id => D.ITEMS[id].name;
 for (const c of (D.CROPS || []).slice().sort((a, b) => a.lvl - b.lvl)) add('mat_seeds', 'farming', 'seed_from_' + c.id, `${c.name} seed`, c.lvl, Math.round(8 + c.lvl * .35), 1800, { ['crop_' + c.id]: 1 }, { ['seed_' + c.id]: 1 }, 'process', 'Save');
 const sync = st => { const done = (st && st.research && st.research.done) || {}; for (const r of Object.values(RECS)) { const L = D.RLIST[r.skill] = D.RLIST[r.skill] || [], i = L.indexOf(r);
   if (done[r.treatise]) { D.RECIPES[r.id] = r; if (i < 0) L.push(r); } else { delete D.RECIPES[r.id]; if (i >= 0) L.splice(i, 1); } } };
-Q.treatiseRecipes = () => sync(S());
 { const new0 = Q.newState; if (new0) Q.newState = (...a) => { const st = new0(...a); sync(st); return st; }; }
 Q.on('research', () => sync(S()));
 { const group0 = Q.recipeGroup; if (group0) Q.recipeGroup = r => (r && r.treatise ? { g: r.tab } : group0(r)); }

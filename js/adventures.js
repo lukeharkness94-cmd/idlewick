@@ -103,7 +103,7 @@ const B = (id, town, name, giver, adv, req, blurb, obj, reward, stage, extra) =>
   B('bl_road', 'saltmere', 'Salt on the Boots', 'Harbourmaster Ilsa', 20, 'bl_silence', '',
     [{ ev: 'guide', key: 'bandit', n: 1, label: 'Study the coast-road bandits in your field guide' }, { ev: 'kill', key: 'bandit', n: 12, label: 'Clear 12 bandits from the coast road' }],
     { xp: { melee: 2000, defence: 1000 }, coins: 900 }, 2),
-  B('bl_ledger', 'saltmere', "Mother Silt's Ledger", 'Harbourmaster Ilsa', 22, 'bl_road', 'There’s a woman called Mother Silt who runs the smugglers’ coves, and she writes everything down in a ledger. If your bell went through there, it’ll be in that book. Would you go and fish there for a while, twenty-five catches or so, and watch who comes and goes? Then take the ledger off them. There are about ten of them. I’ve wanted to read that book since I got this job.',
+  B('bl_ledger', 'saltmere', "Mother Silt’s Ledger", 'Harbourmaster Ilsa', 22, 'bl_road', 'There’s a woman called Mother Silt who runs the smugglers’ coves, and she writes everything down in a ledger. If your bell went through there, it’ll be in that book. Would you go and fish there for a while, twenty-five catches or so, and watch who comes and goes? Then take the ledger off them. There are about ten of them. I’ve wanted to read that book since I got this job.',
     [{ ev: 'catch', key: '*', n: 25, label: 'Fish 25 catches at the coves while you watch' }, { ev: 'kill', key: 'smuggler', n: 10, label: 'Take the ledger from the smugglers (10 defeated)' }],
     { xp: { melee: 2000, fishing: 1200 }, coins: 1200 }, 3, {
       choices: [

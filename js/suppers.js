@@ -21,7 +21,6 @@ const Z = () => { const s = S(); if (!s.suppers || typeof s.suppers !== 'object'
 
 Q.supperTold = id => (S() && Z().told[id]) || 0;
 Q.supperDish = id => { const s = D.SUPPERS[id], n = Q.supperTold(id); return s && n < FULL ? s.ask[n] : null; };
-Q.supperNeed = EACH;
 /* how long the plates still want washing, in game time */
 Q.supperWait = () => { const l = S() && Z().last; return l == null ? 0 : Math.max(0, HOUR - ((+S().gameTime || 0) - l)); };
 const known = id => Q.folkMet().some(f => f.id === id), rook = id => id === 'rook' && Q.rookBeat && Q.rookBeat() < ROOK;

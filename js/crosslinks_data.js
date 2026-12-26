@@ -41,7 +41,7 @@ D.SURVEYS=D.TOWNS.map((t,i)=>{
  return{id,town:t.id,lvl,material};
 });
 for(const [id,base,town,chart,lvl]of [['reed_inlet','gull_rock','saltmere','chart_saltmere',18],['cloud_shoal','storm_spire','skyreach','chart_skyreach',68]]){
- const v={...D.VOYAGE[base],id,name:id==='reed_inlet'?'Reed Inlet':'Cloud Shoal',lvl,chart,loot:D.VOYAGE[base].loot.map(x=>[x[0],[...x[1]],x[2]]),blurb:'An optional charted route. Your existing boats and voyage rules apply.'};v.xp=Math.round(v.t/1000*(6+lvl*.42));
+ const v={...D.VOYAGE[base],id,name:id==='reed_inlet'?'Reed Inlet':'Cloud Shoal',lvl,chart,loot:D.VOYAGE[base].loot.map(x=>[x[0],[...x[1]],x[2]])};v.xp=Math.round(v.t/1000*(6+lvl*.42));
  v.loot=id==='reed_inlet'?[['ore_quartz',[2,4],1],['log_birch',[2,4],.8],['cloth',[1,2],.2]]:[['ore_moonstone',[2,4],.8],['ore_skyglass',[1,2],.5],['cloth',[2,4],.8]];
  v.blurb=id==='reed_inlet'?'A quiet inlet with quartz in the banks and birch driftwood on the tideline.':'Moonstone and skyglass in the shallows, and sailcloth off the wrecks.';
  D.VOYAGES.push(v);D.VOYAGE[id]=v;

@@ -83,7 +83,7 @@ const OLD = { small: ['down', 1], winged: ['feather', 3], hoofed: ['wool', 1], s
 /* ================= the page ================= */
 const A = Q.pixelArt;
 if (!UI.V || !D.BEAST_SPECIES || !A || typeof document === 'undefined') return;
-const { esc, ico, fmt } = Q, MAX = 10, lc = s => String(s).toLowerCase(), first = s => s[0].toLowerCase() + s.slice(1), page0 = UI.V.beastmastery;
+const { esc, ico, fmt } = Q, MAX = 10, lc = s => String(s).toLowerCase(), first = s => s[0].toLowerCase() + s.slice(1);
 const nameOf = id => { const o = S().pets.owned[id]; return o && o.evolved && Q.beastSpec && Q.beastSpec(id) ? Q.beastSpec(id).evolution : D.PET[id].name; };
 /* "the kirin", "Biscuit": a mythical beast is one of its kind, the rest have names of their own */
 const the = id => (mythOf(id) ? 'the ' + lc(nameOf(id)) : nameOf(id));
@@ -148,7 +148,7 @@ const yard = () => { if (Q.migrateBeasts && Object.values(S().pets.owned).some(o
     scene: art ? Q.standing.scene({ id: 'home' + (built ? '' : ' empty'), url: art.url, w: art.w, h: art.h, spots: here.map(id => beastSpot(id, sel)), extra: `<div class="home-signs" aria-hidden="true">${here.map(id => beastSign(id, sel)).join('')}</div>` }) : `<div class="stand-scene">${here.map(id => beastSpot(id, sel)).join('')}</div>`,
     foot: eggsFoot(), side: !built ? buildSide(home) : sel ? beastSide(sel) : none ? firstSide() : `<div class="phead"><h2>Nobody’s moved in</h2></div><p class="stand-say">It’s ready for ${lc((D.CAPTURE_KINDS || {})[x.kind] || 'a beast')}. Catch one in Capture and it’ll come straight here.</p><div class="stand-do"><button class="btn" data-do="homecatch" data-a="${home}">See who you could catch</button></div>` }); };
 const tabs = v => `<div class="beast-tabs btnrow ranch-tabs" role="tablist">${[['yard', 'The yard'], ['capture', 'Capture']].map(([k, l]) => `<button class="btn ${v === k ? 'on' : ''}" role="tab" aria-selected="${v === k}" data-do="beastmode" data-a="${k}">${l}</button>`).join('')}</div>`;
-UI.V.beastmastery = () => { if (!Q.skillUnlocked('beastmastery') || !Q.standing || !Q.standing.page) return page0(); const v = view(); return tabs(v) + (v === 'capture' ? UI.captureView() : yard()); };
+UI.V.beastmastery = () => { if (!Q.skillUnlocked('beastmastery')) return UI.lockedPage('beastmastery'); if (!Q.standing || !Q.standing.page) return UI.captureView ? UI.captureView() : ''; const v = view(); return tabs(v) + (v === 'capture' ? UI.captureView() : yard()); };
 
 /* ---------- what the buttons do ---------- */
 const sel0 = UI.DO.beastselect;
@@ -204,6 +204,5 @@ const wake = () => { const sc = box(); if (!sc || live === sc || !Q.frame) retur
 if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); if (UI.view === 'beastmastery') { try { fit(); } catch (e) { console.error('homes', e); } } return r; }; }
 /* a name shows while you point at somebody, or reach them by keyboard */
 for (const [ev, on] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) document.addEventListener(ev, e => { const el = UI.view === 'beastmastery' && e.target.closest && e.target.closest('.home-beast'), g = el && el.parentElement.querySelector(`.home-sign[data-for="${CSS.escape(el.dataset.a)}"]`); if (g) g.classList.toggle('look', !!on); });
-Q.fitHomes = fit;
 addEventListener('resize', () => { if (UI.view === 'beastmastery') requestAnimationFrame(() => { try { fit(); } catch (e) { /* the next render fits them */ } }); });
 })();

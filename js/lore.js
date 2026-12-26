@@ -6,12 +6,12 @@ const DQ = window.DQ, D = DQ.data;
 /* Owner, 27 Nov 2026: "The rare named weapons should only be get-able from drops from rare combat fights, bosses etc -
    rare loot drops. The craftable and upgradeable ones should follow the relevant smithing alloy naming convention."
    So every smithed weapon keeps its base name from the data (Iron sword, Steel dagger, Mithril warhammer, Oak shortbow,
-   Yew staff); only plain wood reads "Wooden". Named weapons (Saltbitten Cutlass, Leechfang, Morwenna's Hexstaff...)
+   Yew staff); only plain wood reads "Wooden". Named weapons (Saltbitten Cutlass, Leechfang, Morwenna’s Hexstaff...)
    exist only as rare drops, never in a recipe, a shop or a quest reward (tests/weapon-names.cjs). */
 const T = ['bronze', 'iron', 'steel', 'mithril', 'adamant', 'rune', 'astral'];
 const W = {
   bow_normal: 'Wooden shortbow', staff_normal: 'Wooden staff',
-  barnacle_cutlass: 'Saltbitten Cutlass', witch_staff: "Morwenna's Hexstaff", emberfang_bow: 'Emberfang, the Wyrm Bow',
+  barnacle_cutlass: 'Saltbitten Cutlass', witch_staff: "Morwenna’s Hexstaff", emberfang_bow: 'Emberfang, the Wyrm Bow',
 };
 D.WEAPON_NAMES = W;
 const FL_METAL = ['Plain and practical.', 'Issued to town guards.', 'The guard have asked for these every year since the last war.', 'Half the weight of steel, and it doesn’t rust.', 'Green, cold and very hard to scratch. It takes a smith all day.', 'There are runes along it. Most of them are the smith’s initials.', 'Forged from metal that fell out of the sky on to somebody’s barn.'];

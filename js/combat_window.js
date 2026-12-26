@@ -98,10 +98,6 @@ const foeHtml = id => {
   return `<section class="cw-foe" tabindex="0" aria-label="How the ${esc(m.name)} fights"><div class="cw-ft-row">${types.join('')}${tracking}</div><div class="cw-ft-row">${how.join('')}${dropRow}</div>${UI.wantedFoeRow ? UI.wantedFoeRow(m.id) : ''}${UI.cwWeakHint ? UI.cwWeakHint(m) : ''}</section>`;
 };
 /* the card's own creature: while the stage still shows a beaten one, it reads 0, not the next creature's full health */
-const cardHp = e => { const id = e.closest('.cw-foe')?.dataset.sig?.split(':')[0], f = DQ.fight, m = D.MON[id || (f && f.id)];
-  return m ? { m, hp: f && f.id === m.id ? Math.max(0, f.hp) : 0 } : null; };
-UI.B.cwfoehp = e => { const c = cardHp(e); e.style.width = c ? Math.round(c.hp / c.m.hp * 100) + '%' : '0%'; };
-UI.B.cwfoehptxt = e => { const c = cardHp(e); UI.set(e, c ? `${Math.ceil(c.hp)} / ${c.m.hp}` : ''); };
 UI.DO.cwtab = t => { UI.cwTab = t === 'hunt' ? 'hunt' : 'areas'; document.querySelector('#view .cw-window')?.remove(); UI.render(false); };
 UI.DO.huntground = () => { UI.cwTab = 'hunt'; document.querySelector('#view .cw-window')?.remove(); if (UI.view === 'combat') UI.render(false); else DQ.go('combat'); };
 UI.DO.cwchoose = (area, id) => {

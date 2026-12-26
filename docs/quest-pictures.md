@@ -13,15 +13,15 @@ The audit of 4 December 2026 (quest rewrite). One line a quest: the picture it n
 | The Drowned Library | Magic | Archivist Merrow, Saltmere | salt wind, working harbour | Own picture |
 | First Steps | Catch 5 shrimp; Chop 5 logs | Elder Peg, Withy Green | homely, early evening | Objective rows |
 | Goblin Menace | Defeat 6 goblins | Sergeant Orrin, Withy Green | homely, early evening | Objective rows |
-| The Chief's Last Stand | Defeat Grubnash the Goblin Chief | Sergeant Orrin, Withy Green | homely, early evening | Objective rows |
+| The Chief’s Last Stand | Defeat Grubnash the Goblin Chief | Sergeant Orrin, Withy Green | homely, early evening | Objective rows |
 | Tusks and Trouble | Roast boar | Hunter Wynn, Mossbarrow | harvest gold, a little mischief | Own picture |
 | King of the Wood | Potion of Might | Hunter Wynn, Mossbarrow | harvest gold, a little mischief | Own picture |
 | Geese on the Jetty | Mackerel pie | Harbourmaster Ilsa, Saltmere | salt wind, working harbour | Own picture |
-| Captain's Bane | Treasure chest | Harbourmaster Ilsa, Saltmere | salt wind, working harbour | Own picture |
+| Captain’s Bane | Treasure chest | Harbourmaster Ilsa, Saltmere | salt wind, working harbour | Own picture |
 | Trollbane | Healing draught | Captain Hrod, Cold Edge | cold and stubborn, firelit | Own picture |
 | The Frostmaw Hunt | Sapphire | Captain Hrod, Cold Edge | cold and stubborn, firelit | Own picture |
 | Bone Collector | Potion of Fortune | Nan Poole, Mucklefen | mist and lantern light, gentle | Own picture |
-| Witch's Bane | Emerald | Nan Poole, Mucklefen | mist and lantern light, gentle | Own picture |
+| Witch’s Bane | Emerald | Nan Poole, Mucklefen | mist and lantern light, gentle | Own picture |
 | The Drakehide Deal | Adamant arrows | Quartermaster Bax, Smeltham | forge glow, dry humour | Own picture |
 | Cloud Harvest | Honey truffle roast | Brother Aldous, Highstairs | thin air, quiet and bright | Own picture |
 | Stormbreaker | Diamond | Abbot Tull, Highstairs | thin air, quiet and bright | Own picture |
@@ -69,7 +69,7 @@ The audit of 4 December 2026 (quest rewrite). One line a quest: the picture it n
 | Quest | Subject | Giver | Mood | Picture |
 |---|---|---|---|---|
 | The Hungry Cook | Cook 8 shrimp; Take 2 cooked shrimp to Sergeant Orrin | Mabel the Cook, Withy Green | homely, early evening | Objective rows |
-| A Miner's Pick | Copper pickaxe | Old Brannoc, Withy Green | homely, early evening | Objective rows |
+| A Miner’s Pick | Copper pickaxe | Old Brannoc, Withy Green | homely, early evening | Objective rows |
 | Furs for the Long Night | Potion of Haste | Hearthkeeper Brunn, Cold Edge | cold and stubborn, firelit | Own picture |
 | Lanterns over the Bog | Lantern tea | Boatwright Sorrel, Mucklefen | mist and lantern light, gentle | Own picture |
 | Ash and Glass | Treasure chest | Dob the smith, Smeltham | forge glow, dry humour | Own picture |

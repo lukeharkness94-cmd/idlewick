@@ -194,5 +194,4 @@ DQ.heroBustUrl = look => {
   return cache.get(k);
 };
 DQ.heroUrl = (look) => DQ.heroBustUrl(look);
-DQ.heroGearKey = () => key(DQ.heroLook(DQ.S.look || {}));
 })();

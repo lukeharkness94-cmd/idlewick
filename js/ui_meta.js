@@ -62,12 +62,6 @@ const HUDB = {
 };
 UI.B.hud = (e, k) => HUDB[k] && HUDB[k](e);
 Object.assign(UI.B, {
-  hudq: e => {
-    const a = DQ.act, L = a ? DQ.questLinks(a.kind, a.id) : []; e.hidden = !L.length; if (!L.length) { e._p = ''; return; }
-    const f = L[0], t = `\u2605 ${f.q.name} ${f.pr}/${f.o.n}${L.length > 1 ? ` +${L.length - 1}` : ''}`;
-    UI.set(e, t); e.dataset.tip = `text:Quest: ${f.q.name}. ${f.o.label}`;
-    if (e._p && e._p !== t) { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } e._p = t;
-  },
   qlink: (e, kind, id) => {
     const L = DQ.questLinks(kind, id); e.hidden = !L.length; if (!L.length) return;
     const f = L[0]; UI.set(e, `\u2605 Quest: ${f.q.name} ${f.pr}/${f.o.n}${L.length > 1 ? ` +${L.length - 1}` : ''}`);
@@ -202,7 +196,6 @@ UI.V.tools = () => UI.toolsPanel();
 
 /* ---------- Item comparison in the item panel and in tooltips ---------- */
 const sg = n => (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n);
-const arrow = d => d > 0 ? '\u25B2' : d < 0 ? '\u25BC' : '=';
 UI.compareHtml = id => {
   const c = DQ.compareItem(id); if (!c) return '';
   if (c.same) return `<div class="cmp"><span class="k">Currently equipped, ${esc(DQ.SLOT_NAMES[c.slot])}</span></div>`;

@@ -202,5 +202,4 @@
   };
   /* backdrop.js hands detail() its toolkit, the canvas included (glows, light beams) */
   for (const [k, r] of Object.entries(S)) DQ.registerBackdrop(k, r);
-  DQ.COMBAT_GROUND_ROW = G;
 })();

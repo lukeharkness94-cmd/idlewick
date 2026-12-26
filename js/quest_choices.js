@@ -160,12 +160,10 @@ const objText = o => o ? (o.label || `${o.n} ${o.key}`) : '';
 const twistSays = (id, p) => { const t = TW[id], r = rec(id); if (!t) return '';
   if (p === 'a') return objText(t.a.obj);
   return `Instead: ${objText(t.b.obj)}${r && r.p && r.p[t.i] > 0 ? ' (starts this step again)' : ''}`; };
-DQ.questTwistSays = twistSays;
 const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r) return '';
   if (due(id, r)) { const best = DQ.questTwistBest(id);
     return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b>${UI.pickConfirm({ key: 'qtw:' + id, act: 'qtwist', a: id, def: best, confirm: 'Choose', label: t.ask, opts: ['a', 'b'].map(p => ({ id: p, label: t[p].label, sub: twistSays(id, p) })), note: 'After a minute the highlighted one is chosen.' })}</div>`; }
   const p = DQ.questTwistPick(id); return p ? `<div class="quest-twist"><span class="k">Your call</span><span>${esc(t[p].label)}</span></div>` : ''; };
-UI.questTwistHtml = twistHtml;
 /* the quest card: gear the quest hands over whichever reward is chosen is shown as itself, then the two rewards */
 { const rw0 = UI.rewards; UI.rewards = r => { if (!r || !r.choice) return rw0(r);
     const keep = {}; for (const [k, n] of Object.entries(r.choice[1].items || {})) if (gearLike(k) && (r.choice[0].items || {})[k]) keep[k] = n;

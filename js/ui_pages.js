@@ -10,11 +10,6 @@ const catOf = it => it.type === 'tool' ? 'tool' : it.type === 'ammo' ? 'weapon' 
 /* "Crafting items" is a lens, not a box: anything that some recipe uses, wherever it also sits (ores, logs, bars, fish, crops …) */
 const inCat = (id, f) => f === 'all' || (f === 'craft' ? ING.has(id) : catOf(D.ITEMS[id]) === f);
 const byCat = (a, b) => CAT_ORDER.indexOf(catOf(D.ITEMS[a])) - CAT_ORDER.indexOf(catOf(D.ITEMS[b])) || D.ITEMS[a].name.localeCompare(D.ITEMS[b].name);
-UI.catTabs = (store, cur, act) => {
-  const ids = Object.keys(store).filter(id => !DQ.isTool(id));
-  return Object.entries(CAT).filter(([id]) => id !== 'tool').map(([id, label]) =>
-    `<button class="tab ${cur === id ? 'on' : ''}" data-do="${act}" data-a="${id}" aria-pressed="${cur === id}">${label} (${ids.filter(item => inCat(item, id)).length})</button>`).join('');
-};
 
 /* ---------- Map ---------- */
 const MAP_LAND = 'M40 330C50 210 170 130 320 110C470 90 590 56 760 70C900 82 950 190 944 300C938 404 884 462 760 452C640 470 520 430 400 450C280 480 140 470 80 420C52 394 40 362 40 330Z';
@@ -80,9 +75,6 @@ UI.V.map = () => {
         <div class="bossrow ${done ? 'done' : ''}"><div class="avatar boss sm" style="--c:${boss.col}">${DQ.monSprite(boss, 40)}</div><div><b>${esc(boss.name)}</b><small>${done ? 'Defeated' : `Combat level ${boss.boss.req} to challenge`}</small></div></div>${UI.leftToExplore(sel)}`
         : `<p>${prev ? `Defeat <b>${esc(D.MON[prev.boss].name)}</b> in ${prev.name} to open this road.` : ''}</p>${prev && DQ.townUnlocked(prev.id) ? `<p class="sm dim">You need combat level ${D.MON[prev.boss].boss.req} to face them. You are ${DQ.combatLvl()}.</p>` : ''}`}
       </div></section></div>`;
-};
-UI.after.map = () => {
-  const pin = $('#hero-pin'); if (pin) UI.pinAt = pin;
 };
 UI.travelAnim = to => {
   if (UI.traveling) return; const from = S().town; if (from === to) return;
@@ -410,11 +402,8 @@ const DO = {
   deposit: (a, b) => { DQ.deposit(a, b === 'all' ? S().inv[a] : +b); UI.sel = null; UI.render(false); },
   withdraw: (a, b) => { const r = DQ.withdraw(a, b === 'all' ? S().bank[a] : +b); if (r < 0) DQ.toast('Your backpack is full', true); if (!S().bank[a]) UI.sel = null; UI.render(false); },
   depositall: () => { Object.keys(S().inv).filter(id => !DQ.isTool(id)).forEach(id => DQ.deposit(id, S().inv[id])); UI.sel = null; UI.render(false); },
-  bankfilter: a => { UI.bankFilter = a; UI.render(false); },
-  packfilter: a => { UI.packFilter = a; UI.render(false); },
   storeshow: (where, v) => { if (where === 'bank') UI.bankFilter = v; else UI.packFilter = v; UI.render(false); },
   storesort: (where, v) => { if (!SORTS.some(([id]) => id === v)) return; S().settings.packSort = v; DQ.save(); UI.render(false); },
-  hidetut: () => { S().tut.hidden = true; UI.render(false); },
   set: a => { const s = S().settings; if (a === 'unlockReveals') { const on = !(s[a] === false && s.unlockRevealsChosen); s[a] = !on; s.unlockRevealsChosen = true; } else s[a] = !s[a]; DQ.audioApply(); DQ.musicRefresh(); UI.renderHud(); UI.render(false); },
   tasksound: a => { S().settings.taskSounds = a; DQ.audioInit(); UI.render(false); },
   savenow: () => { const ok = DQ.save(); DQ.toast(ok ? (DQ.saveLocation() === 'desktop' ? 'Saved on this device' : 'Saved in this browser location') : (DQ.saveHealth || 'Save failed. Save to file before closing.'), !ok); },

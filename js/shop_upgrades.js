@@ -56,13 +56,9 @@ const railOrder=()=>{const ids=['melee','ranged','magic',...(UI.skillDockOrder?U
 UI.shelfSkill=sk=>sk!=='defence'&&sk!=='hitpoints';
 const familyNav=()=>{
  const at=railOrder(),skills=[...families.map(f=>({...f, action:'toolfamily', ready:readyCount(f.ids)})),...UI.shopSkillExtraNav()].filter(f=>UI.shelfSkill(f.sk)).sort((a,b)=>at(a.sk)-at(b.sk));
- /* one dropdown in rail order instead of a wall of seventeen buttons, and first a Ready now shelf: every next upgrade
-    you can afford, bought in one click (check-in plan, 7 Dec 2026; big spends still hold to confirm) */
+ /* one dropdown in rail order instead of a wall of seventeen buttons */
  const cur=skills.find(f=>f.key===(UI.skillCommissionSelected||UI.shopToolFamily))||skills[0];
  const opts=skills.map(f=>({value:f.key,label:f.label,icon:Q.skillUnlocked(f.sk)?UI.activityIcon(f.sk):ico('lock'),note:!Q.skillUnlocked(f.sk)?'Not learned yet':f.ready?f.ready+' ready':''}));
- void at;const READY_CAP=0; /* a shelf, not a wall: the first six in rail order, the rest counted */
- const readyNow=[...families.map(f=>{const id=f.ids.find(id=>!Q.toolUpgradeOwned(id));return id&&UI.shelfSkill(f.sk)&&Q.shopUpgradeState(id).ready?{sk:f.sk,html:`<button class="btn primary sm shop-ready-buy" data-do="buyupgrade" data-a="${id}" data-tip="item:${id}">${Q.itemIco(D.ITEMS[id])}<span>${esc(D.ITEMS[id].name)}</span>${UI.money(Q.buyPrice(id))}</button>`}:null;}),
-  ...UI.shopSkillExtraNav().filter(f=>f.ready&&UI.shelfSkill(f.sk)).map(f=>{const st=Q.skillCommission(f.sk);return {sk:f.sk,html:`<button class="btn primary sm shop-ready-buy" data-do="buycommission" data-a="${f.sk}" data-tip="text:${esc(D.SKILL_COMMISSIONS[f.sk].name)} ${st.next}: ${esc(f.label)} XP +${3*st.next}%">${UI.activityIcon(f.sk)}<span>${esc(D.SKILL_COMMISSIONS[f.sk].name)} ${st.next}</span>${UI.money(st.cost.coins)}</button>`};})].filter(Boolean).sort((a,b)=>at(a.sk)-at(b.sk));
  /* no one-click strip (owner, 11 Dec 2026: "I don't like the fact you can instantly buy ... I want people to be able to visit
     every page in the shop"): every upgrade is bought from its own page, whose button is gold when you can buy it */
  return `<div class="shop-skill-browser"><nav id="shop-skill-families" class="tool-families shop-skill-pick" aria-label="Skill upgrades">${UI.dropdown({id:'shopskill',label:'Skill',value:cur&&cur.key,options:opts,act:{do:'shopskillpick',a:''}})}</nav></div>`;
@@ -71,7 +67,6 @@ const familyNav=()=>{
 UI.DO.shopskillpick=(a,key)=>{const f=families.find(f=>f.key===key),sk=f?f.sk:key;if(!Q.skillUnlocked(sk))return Q.toast('Learn '+D.SK[sk].name+' first',true);UI.skillCommissionRank=null;if(f)UI.DO.toolfamily(key);else UI.DO.skillcommission(key);};
 /* bought upgrades leave the shelf (owner, 11 Dec 2026: "bought upgrades no longer show"), and one switch, off by default,
    hides what can't be bought yet ("option to hide unbuyable") */
-UI.showOwned=()=>false;
 UI.shopHideLocked=()=>!!Q.S.settings.shopHideLocked;
 UI.SHOP_TIERS_SHOWN=3;
 UI.hideLockedToggle=()=>{const on=UI.shopHideLocked();return `<button class="filter-toggle shop-hide-locked ${on?'on':''}" role="switch" aria-checked="${on}" data-do="shophidelocked"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Only what I can buy</span></button>`;};
@@ -82,7 +77,6 @@ UI.shopAllHidden=()=>UI.emptyState('shelf','It’s all hidden at the moment.','T
 UI.DO.shophidelocked=()=>{Q.S.settings.shopHideLocked=!UI.shopHideLocked();if(UI.shopHideLocked()){UI.shopPinned=null;const b=UI.shopSelected.buy;if(b&&!UI.shopCan.buy(b))UI.shopSelected.buy=null;if(UI.localSupply&&!UI.shopCan.local((D.LOCAL_SUPPLIES||[]).find(o=>o.id===UI.localSupply)))UI.localSupply=null;UI.rareFresh=true;}Q.save&&Q.save();UI.render(false);document.querySelector('[data-do="shophidelocked"]')?.focus({preventScroll:true});};
 /* why the next tier can't be bought yet, in a few words */
 UI.toolStateText=(id,st)=>st.ready?'Ready to buy':!st.prevOwned?'Needs '+D.ITEMS[st.prev].name:st.lock?'Learn '+D.SK[st.lock].name:!st.reachable?'Reach '+D.TOWN[st.region].name:!st.gold&&!st.materials?'Needs coins and materials':!st.gold?'Needs coins':'Needs materials';
-UI.ownedToggle=n=>n?`<button class="filter-toggle ${UI.showOwned()?'on':''}" role="switch" aria-checked="${UI.showOwned()}" data-do="shopshowowned"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Show owned</span><b>${UI.showOwned()?'On':'Off'}</b></button>`:'';
 const shopHeader=()=>{const t=document.createElement('template');t.innerHTML=UI.shopTabs(UI.shopTab);const categories=t.content.querySelector('.shop-categories');const primary=categories?.outerHTML||'';categories?.remove();return `<section class="panel shop-upgrade-header"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small>${UI.marketTag?UI.marketTag():''}${UI.festivalTag?UI.festivalTag():''}</div>${primary}<div class="shop-shelf-actions">${t.innerHTML}</div></section>`;};
 UI.shopHeader=shopHeader;
 // One scaffold for every shelf: navigation never sits inside a changing item panel.
@@ -106,10 +100,10 @@ const shop0=UI.V.shop;
 UI.V.shop=()=>{
  if(UI.routeShopItem&&D.ITEMS[UI.routeShopItem]){const it=D.ITEMS[UI.routeShopItem];UI.shopCategory=UI.shopCatOf(UI.routeShopItem);if(it.toolSkill)UI.shopToolFamily=Q.toolKey(it.toolSkill);if(it.type==='tool')UI.shopPinned=UI.routeShopItem;UI.shopReveal=UI.routeShopItem;UI.routeShopItem=null;}
  if(UI.shopTab!=='buy'||UI.shopCategory!=='tools')return stableShop(shop0());
- /* every tier stays on the shelf; the "Available only" switch (like Ready to make) hides tiers that need a region or skill you don't have yet */
+ /* every tier stays on the shelf unless "Only what I can buy" is on */
  const F=families.find(f=>f.key===UI.shopToolFamily)||families[0],open=id=>Q.shopUpgradeState(id).ready,/* 27 Nov 2026 audit: owned tiers stay on the shelf marked Owned (they used to vanish, so a purchase moved the
     selection onto the next tier under a "Bought" label); a route to a tool keeps that tool on the shelf even with
-    Available only on, until the player picks another card or flips the switch */
+    "Only what I can buy" on, until the player picks another card or flips the switch */
  owned=Q.toolUpgradeOwned,all=F.ids.filter(id=>D.ITEMS[id]&&!owned(id)),had=F.ids.filter(owned),ids0=UI.shopHideLocked()?all.filter(id=>open(id)||id===UI.shopPinned):all,
  /* the next three tiers, then "+ N more as you grow" (owner, 19 Dec 2026, polish sweep: a new hero saw every axe up to
     Runic); a tier you were sent to or picked stays listed */
@@ -121,15 +115,9 @@ UI.V.shop=()=>{
  const toggle=all.length?UI.hideLockedToggle():'';
  return stableShop(`<div class="visual-shop shop-tools"><section class="panel shop-stock">${all.length||had.length?toggle:''}<div class="illustrated-choices">${ids.map(id=>{const it=D.ITEMS[id],state=Q.shopUpgradeState(id),have=owned(id);return `<button class="illustrated-card ${id===selected?'selected':''} ${have?'owned':''} ${state.ready?'can-buy':''}" data-tool="${id}" data-do="shopselect" data-a="${id}" aria-pressed="${id===selected}"><span class="choice-art">${Q.itemIco(it)}</span><b>${esc(it.name)}</b><small>${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster</small><span class="stock-price">${have?'':UI.shopCardCost(id)}</span><span class="choice-state ${state.ready?'ok':''}">${UI.toolStateText(id,state)}</span></button>`;}).join('')+moreBtn||(all.length?UI.emptyState('shelf','It’s all hidden at the moment.','Turn off Only what I can buy to see it.','sm'):UI.emptyState('shelf','Every hook on this shelf is empty.','You’ve bought every upgrade here.','sm'))}</div></section><section class="panel shop-task">${detail}</section></div>`);
 };
-/* "Available only" per shelf family (Part C Task 23): ON by default until the hero owns something from that family, then
-   whatever the player last chose; the choice is kept in settings.availOnly, so it lasts between sessions. */
 /* every tier stays on the shelf (owner, 11 Dec 2026: "visit every page in the shop"); the old Available only switch is gone */
-UI.availOnly=()=>false;
-UI.setAvailOnly=(fam,on)=>{(Q.S.settings.availOnly=Q.S.settings.availOnly||{})[fam]=!!on;Q.save&&Q.save();};
 Object.assign(UI.DO,{
  shopcategory:id=>{if(!['tools','equipment','food','supplies'].includes(id))return;UI.shopTab='buy';UI.shopCategory=id;UI.shopSelected.buy=null;if(id==='tools'){const f=families.find(f=>f.ids.some(id=>Q.shopUpgradeState(id).ready));if(f){UI.shopToolFamily=f.key;selectReadyTool(f.key);}else{const skill=UI.shopSkillExtraNav().find(f=>f.ready);if(skill)return UI.DO.skillcommission(skill.key);}}UI.render(false);},
- shopshowowned:()=>{Q.S.settings.showOwned=!Q.S.settings.showOwned;Q.save&&Q.save();UI.render(false);document.querySelector('[data-do="shopshowowned"]')?.focus({preventScroll:true});},
- shopavailonly:(fam,now)=>{UI.shopPinned=null;if(fam){UI.setAvailOnly(fam,now!=="1");}else UI.shopAvailableOnly=!UI.shopAvailableOnly;UI.render(false);},
  shoptoolmore:fam=>{(UI.shopToolMore=UI.shopToolMore||{})[fam]=!(UI.shopToolMore||{})[fam];UI.render(false);document.querySelector('[data-do="shoptoolmore"]')?.focus({preventScroll:true});},
  toolfamily:id=>{if(!families.some(f=>f.key===id))return;UI.shopTab='buy';UI.shopCategory='tools';UI.shopToolFamily=id;selectReadyTool(id);UI.render(false);},
  toolshop:id=>{const it=D.ITEMS[id];UI.shopTab='buy';UI.shopCategory='tools';UI.shopToolFamily=Q.toolKey(it?.toolSkill)||'axe';UI.shopSelected.buy=id;if(UI.view==='shop')UI.render(false);else Q.go('shop');},
