@@ -71,11 +71,11 @@ const allDone = c => c && c.items.every(i => i.done);
 UI.DO.bossabil = id => { if (D.AB[id] && Q.toggleAbility(id)) { Q.sfx && Q.sfx('equip'); Q.save && Q.save(); } UI.render(false); };
 UI.DO.bossautoeat = () => { S().settings.autoEat = true; Q.save && Q.save(); UI.render(false); };
 UI.DO.bossshop = id => { UI.shopTab = 'buy'; UI.shopCategory = 'equipment'; UI.skillCommissionSelected = null; UI.shopSeedsOnly = false; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = id; UI.routeShopItem = id;
-  UI.returnTo = { page: UI.view, label: UI.view === 'overview' ? 'Home' : Q.cap(UI.view) }; Q.go('shop'); };
+  UI.returnTo = { page: UI.view, label: UI.placeName(UI.view) }; Q.go('shop'); };
 UI.DO.bossfood = () => { const r = Q.bestCookNow ? Q.bestCookNow() : null; /* the dish that heals most, not the first in the book */
   if (r && UI.focusTask) return UI.focusTask('cooking', r.id, r.tab, 'cooking');
   UI.shopTab = 'buy'; UI.shopCategory = 'supplies'; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = 'bread'; Q.go('shop'); };
-UI.DO.localroute = (id, n) => { UI.shopTab = 'local'; UI.localSupply = id; UI.localTown = null; UI.localQty = +n || 1; UI.returnTo = { page: UI.view, label: 'Home' }; Q.go('shop'); };
+UI.DO.localroute = (id, n) => { UI.shopTab = 'local'; UI.localSupply = id; UI.localTown = null; UI.localQty = +n || 1; UI.returnTo = { page: UI.view, label: UI.placeName(UI.view) }; Q.go('shop'); };
 UI.DO.bossprepskip = id => { prep()[id || (boss() || {}).id] = 'skip'; Q.save && Q.save(); UI.render(false); };
 /* ---------- Next step: challenges on the way, then the checklist, then the boss ---------- */
 const minisFor = town => D.MONLIST.filter(m => m.mini && !m.tower && !m.champ && m.town === town).sort((a, c) => (a.mini.req || 0) - (c.mini.req || 0));

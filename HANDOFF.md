@@ -32,11 +32,8 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 ## Open work
 
 **The five-stage plan from the 26 Dec review** (approved 26 Dec; nothing is pushed without the owner's word). Stage 1, walk-away play and
-honest numbers, is built. Still to come:
+honest numbers, and stage 2, everyday screens, are built. Still to come:
 
-- **2 Everyday screens**: gathering pages at 2560 × 1440 (`density-roomy` squeezes the panel to 449 px), the quest row's ready button becomes a
-  pale **View reward** that opens the quest (gold Claim reward stays there; replaces the 16 Dec rule), Tab behind the opening story, the
-  weapon note's contrast, the way back to the Notice board, XP rising from another skill's picture.
 - **3 Fish and motion**: every fish is drawn about 64 px long; show three at true size first. Trace slow frames and page redraws.
 - **4 Herbalism supply**: with nobody at the screen, buy crops already grown at a mark-up ("Buy while away"). Show the simulated price and
   spending limit before building it. The recorded 93 hours to 99 left out growing the crops.
@@ -118,6 +115,11 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same date.
 
+- 26 Dec (review stage 2: everyday screens). Fishing, Woodcutting, Mining and Thieving fill a 2560 x 1440 window (a three-column rule meant for
+  recipe pages had squeezed their panel to 449 px). A finished quest's row says View reward and opens its card (`U.DO.questview`); the
+  reward is claimed there. The way back is a trail (`UI.returnTo` in js/routes.js, `UI.placeName`), Tab stays on the opening
+  (`inert` on what is behind, js/intro.js), XP rises from the running task or the Now card (`xpSource`, js/ui_feel.js), the reply's weapon
+  note can be read, and the "left you a note" toast opens the Notice board. `tests/everyday-screens.cjs`.
 - 26 Dec (review stage 1: walk-away play and honest numbers). Restocking stops at the end a task was set (`DQ.ruleMet`, `DQ.goesLeft`),
   levels survive a fetch, the food plan says when food won't be enough, batches say what was made and burnt, Thrifty's last free cast
   goes, Sell spare keeps what an order asks for. Tests: restock, sell-spare, making-skills.

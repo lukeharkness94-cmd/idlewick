@@ -105,8 +105,16 @@ UI.routeChip = id => {
 };
 
 /* follow a route, remembering where you came from */
-const titleOf = page => (D.SK[page] && D.SK[page].name) || ({ overview: 'Home', projects: 'Town projects', research: 'Scholarship', character: 'Inventory', quests: 'Quests', combat: 'Combat', brewery: 'Brewery', enchanting: 'Enchanting', shop: 'Shop', map: 'Map' })[page] || 'previous page';
-UI.returnTo = null;
+const PLACES = { overview: 'Home', projects: 'Town projects', research: 'Scholarship', character: 'Inventory', quests: 'Quests', noticeboard: 'Notice board', people: 'People', combat: 'Combat', brewery: 'Brewery', enchanting: 'Enchanting', shop: 'Shop', map: 'Map', house: 'House', houses: 'Houses', hirelings: 'Workers', bank: 'Bank', tools: 'Tools', bestiary: 'Field guide', museum: 'Museum', achievements: 'Achievements', skillsummary: 'Skill levels', mastery: 'Mastery guilds', journal: 'Story', tower: 'Trial tower', bellraids: 'Bell Raids', activity: 'Activity', settings: 'Settings' };
+const titleOf = page => (D.SK[page] && D.SK[page].name) || PLACES[page] || ((Object.values(D.SK).find(s => s.page === page) || {}).name) || 'the last page';
+UI.placeName = titleOf;
+/* The way back is a short trail, so a detour from a detour still leads to where you began: Notice board, Cooking, Fishing
+   and back again (26 Dec 2026). Setting UI.returnTo adds a step and null forgets the trail; coming to a page that is on
+   it drops that step and the ones after it. */
+let trail = [];
+const TRAIL = 6;
+Object.defineProperty(UI, 'returnTo', { configurable: true, get: () => trail[trail.length - 1] || null,
+  set: r => { if (!r) { trail = []; return; } const i = trail.findIndex(x => x.page === r.page); if (i >= 0) trail.length = i; trail.push(r); if (trail.length > TRAIL) trail.shift(); } });
 const go = page => { DQ.go(page); };
 Object.assign(UI.DO, {
   route: id => {
@@ -116,15 +124,15 @@ Object.assign(UI.DO, {
     if (src.id && ['fish', 'wood', 'mine', 'thieve', 'recipe', 'fight'].includes(src.kind)) UI.taskChoice[src.page] = src.id;
     go(src.page);
   },
-  routeback: () => { const r = UI.returnTo; UI.returnTo = null; UI.routeSource = null; if (r) go(r.page); else UI.render(false); }
+  routeback: () => { const r = trail.pop(); UI.routeSource = null; if (r) go(r.page); else UI.render(false); }
 });
 const render0 = UI.render;
 UI.render = fresh => {
   render0(fresh);
   /* the return link sits in the page bar beside the page tabs and pinned quest, not as a row of its own */
   const bar = $('#routebar') || $('#view'); if (bar && bar.id === 'routebar') bar.innerHTML = '';
+  const here = trail.findIndex(x => x.page === UI.view); if (here >= 0) trail.length = here;
   const r = UI.returnTo; if (!r) return;
-  if (r.page === UI.view) { UI.returnTo = null; return; }
   if (!bar || bar.querySelector('.returnbar')) return;
   bar.insertAdjacentHTML('afterbegin', `<div class="returnbar" role="navigation" aria-label="Return"><button class="btn sm skill-route" data-do="routeback" aria-label="Back to ${esc(r.label)}">${UI.activityIcon(r.page)}<span>Back to ${esc(r.label)}</span></button></div>`);
   /* no dismiss cross (owner, 7 Dec 2026: "a random cross that's not only out of its box but also does nothing"): the bar

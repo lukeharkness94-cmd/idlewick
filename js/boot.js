@@ -172,7 +172,7 @@ function create(previous = DQ.S) {
           <button type="button" class="btn primary" id="cr-go">${ico('quest')}<span>Seal and send</span></button></div></div></div>`;
     $('#cr-signature').textContent = heroName();
     words(); renderKit();
-    $('#cr-heading').focus({ preventScroll: true });
+    $('#cr-heading').focus({ preventScroll: true, focusVisible: false });
   };
   const heroName = () => name.trim().slice(0, 20) || 'Adventurer';
   const showError = message => {

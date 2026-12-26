@@ -4348,7 +4348,7 @@ html.calm .events .ev-result{animation:none}
 #title .cr-mirror #cr-dice{width:100%;min-height:44px}
 #title .cr-form{display:grid;gap:14px;min-width:0;justify-items:center}
 #title .cr-form .lw-sheet{width:100%}
-#title .cr-note{margin:-4px 0 0;color:var(--ink);opacity:.9;font-size:var(--fs-body);text-align:center}
+#title .cr-note{margin:-4px 0 0;color:#f6f6f3;text-shadow:0 1px 3px #000,0 0 8px #000;font-size:var(--fs-body);text-align:center}
 #title #cr-save-status{margin:0;color:#ffb4a0;font-size:var(--fs-body)}
 /* written into the letter */
 .lw-sheet .lw-blank{display:inline-block;vertical-align:baseline}

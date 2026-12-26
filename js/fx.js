@@ -468,6 +468,7 @@ DQ.openBell = () => {
 };
 /* Every notification gets somewhere to go. Explicit actions win; otherwise infer from what it is about. */
 const go = (page, extra) => () => { if (extra) extra(); DQ.go(page); };
+DQ.noteActions = o => inferActions(o); /* what a note's button does, for the tests */
 function inferActions(o) {
   if (o.actions) return o.actions; if (o.action) return [o.action];
   const k = o.key || '', D = DQ.data, txt = (o.text || '') + ' ' + o.title;
@@ -478,6 +479,7 @@ function inferActions(o) {
     const r = DQ.unlockDestination?.(sk, Number(level), name);
     return D.SK[sk] ? [{label:'Open ' + D.SK[sk].name, fn:() => { r ? r.go() : DQ.go(skillPage(sk)); }}] : []; }
   if (k.startsWith('lvl:') || k.startsWith('perk:')) { const sk = k.startsWith('lvl:') ? k.slice(4) : Object.keys(D.SK).find(s => k.startsWith('perk:' + s)); return [{ label: `Open ${D.SK[sk] ? D.SK[sk].name : 'skill'}`, fn: go(skillPage(sk)) }]; }
+  if (k.startsWith('orders:')) return [{ label: 'Open Notice board', fn: go('noticeboard') }];
   if (k === 'adv') return [{ label: 'See your skills', fn: go('skillsummary') }];
   if (k.startsWith('ach')) return [{ label: 'View achievements', fn: go('achievements') }];
   if (k.startsWith('qd:') || k.startsWith('qr') || k.startsWith('q')) return [{ label: 'Open quests', fn: go('quests') }];

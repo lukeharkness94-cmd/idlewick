@@ -20,7 +20,7 @@ UI.DO.qclaim = (a, choice) => {
     UI.questRevealId = a;
     reveal = { id: a, at: 0, sel: selected, tab, height: rect ? rect.height / (DQ.zoom || 1) : 0 };
     UI.pageNotice = null;
-    if (card) { const t = document.createElement('template'); t.innerHTML = html(); card.replaceWith(t.content.firstElementChild); }
+    if (card) { const t = document.createElement('template'); t.innerHTML = html(); const held = card.contains(document.activeElement), shown = t.content.firstElementChild; card.replaceWith(shown); if (held) { shown.tabIndex = -1; shown.focus({ preventScroll: true }); } /* a keyboard hand-in stays on the reward */ }
     else UI.render(false);
     /* the handed-in quest leaves the Current list now, and the tab counts follow (audit, 5 Dec 2026: Current kept
        counting it until the next full redraw) */

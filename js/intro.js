@@ -416,6 +416,8 @@ DQ.playIntro = (opts = {}) => {
   const box = el('div'); box.id = 'intro'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'The story so far');
   box.innerHTML = `<div class="op-stage"></div><div class="op-say empty" aria-live="polite"></div><button class="btn sm op-skip" type="button" data-op="skip" hidden>${opts.prelude ? 'Skip to the letter' : 'Skip'}</button>`;
   document.body.appendChild(box);
+  /* what is behind the story can't be reached while it plays: Tab used to land on New game and Load a save (26 Dec 2026) */
+  const behind = [...document.body.children].filter(e => e !== box && !e.inert && (e.id === 'title' || e.id === 'app')); behind.forEach(e => { e.inert = true; });
   /* the game under the opening is not painted while it plays (its Home scene would otherwise be drawn, unseen, every frame) */
   setTimeout(() => { if (document.getElementById('intro') === box && !box.classList.contains('out')) root.classList.add('op-playing'); }, 950);
   R = { el: box, stage: box.querySelector('.op-stage'), sayEl: box.querySelector('.op-say'), skip: box.querySelector('.op-skip'), still: calm(), bi: -1, bt: 0, clock: 0, wait: false, beat: null, fired: new Set(), shots: new Set(), bubbles: [], said: [], reached: [], hour: 12, weather: 'clear', touched: false, holding: false, hurried: false, ended: false, opts };
@@ -440,6 +442,7 @@ DQ.playIntro = (opts = {}) => {
   const touch = () => { if (R.touched) return; R.touched = true; R.skip.hidden = false; requestAnimationFrame(() => R.skip.classList.add('on')); if (DQ.audioInit) DQ.audioInit(); };
   const finish = result => { if (!R || R.ended) return; const r = R; r.ended = true;
     if (DQ.storyActive && DQ.storyActive() && DQ.storyActive().id === 'opening_home') DQ.closeModal();
+    behind.forEach(e => { e.inert = false; });
     if (!opts.prelude) { S().seen = S().seen || {}; S().seen.intro = 1; if (DQ.save) DQ.save(); try { localStorage.setItem('idlewick.introSeenHere', '1'); } catch (e) {} } /* a new hero's prelude saves nothing: there is no hero yet */
     DQ.musicMode && DQ.musicMode('game'); DQ.musicDim && DQ.musicDim(1);
     document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); removeEventListener('resize', onResize);
@@ -458,6 +461,7 @@ DQ.playIntro = (opts = {}) => {
   const onKey = e => { if (!R || R.ended || !document.getElementById('intro')) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return opts.prelude ? (R.beat && R.beat.id === 'letter' && R.letterBox && R.letterBox.querySelector('.lw-actions') ? finish('back') : toLetter()) : finish(); }
     if (DQ.storyActive && DQ.storyActive()) return; /* the conversation screen owns its keys */
+    if (e.key === 'Tab') { e.preventDefault(); touch(); const L = [...box.querySelectorAll('button')].filter(x => !x.hidden && !x.disabled && x.getClientRects().length), i = L.indexOf(document.activeElement); if (L.length) L[(i + (e.shiftKey ? (i < 0 ? 0 : -1) : 1) + L.length) % L.length].focus({ preventScroll: true }); return; }
     const go = e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight'; if (!go) return;
     if (e.target && e.target.closest && e.target.closest('#intro button')) { touch(); return; } /* a focused button presses itself */
     e.preventDefault(); e.stopPropagation(); touch();

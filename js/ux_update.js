@@ -12,7 +12,7 @@ UI.lockedPage=sk=>{const h=locked0(sk),r=UI.routePreview;if(!r||r.skill!==sk||r.
  const recipe=D.RECIPES[r.id],node=Object.values(D.NODE).find(n=>n.id===r.id&&n.skill===sk);if(!recipe&&!node)return h;
  const hidden=recipe&&!Q.recipeDiscovered(recipe),name=hidden?'???':recipe?.name||node.name,art=hidden?'':recipe?Q.itemIco(D.ITEMS[Object.keys(recipe.out)[0]]):Q.artImage(node.kind||({fishing:'fish',mining:'mine',woodcutting:'wood',thieving:'thieve'}[sk]),r.id,64);
  return h+`<section class="panel routed-locked" data-routed-task="${r.id}"><h3>${esc(name)}</h3>${art}<p>${esc(hidden?Q.recipeDiscovery(recipe).reason:Q.unlockHow(sk))}</p><button class="btn" disabled>${esc(name)}, learn ${D.SK[sk].name} first</button></section>`;};
-UI.DO.route=id=>{const src=Q.sourceOf(id);if(!src)return;if(UI.view!==src.page)UI.returnTo={page:UI.view,label:({projects:'Town projects',quests:'Quests',character:'Inventory'})[UI.view]||D.SK[UI.view]?.name||'previous task'};
+UI.DO.route=id=>{const src=Q.sourceOf(id);if(!src)return;if(UI.view!==src.page)UI.returnTo={page:UI.view,label:UI.placeName(UI.view)};
  if(src.kind==='shop'){UI.shopSelected.buy=id;UI.shopTab='buy';UI.sel=id;UI.routeShopItem=id;}
  if(src.kind==='farm'){UI.seed=id.replace(/^crop_|^seed_/,'');UI.farmRoute=UI.seed;UI.estateTab='seeds';UI.estateSection='seeds';const seeds=D.CROPS.filter(c=>Q.have('seed_'+c.id));UI.estateSeedPage=Math.max(0,Math.floor(seeds.findIndex(c=>c.id===UI.seed)/(6)));}
  if(src.kind==='animal'){UI.farmAnimal=D.ANIMALS.find(a=>a.prod===id)?.id;UI.estateTab='animals';UI.estateSection='animals';UI.estateMarketPage=Math.max(0,Math.floor(D.ANIMALS.findIndex(a=>a.id===UI.farmAnimal)/(4)));}

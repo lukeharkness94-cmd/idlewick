@@ -184,7 +184,8 @@
 :root.short:root:root #view .magic-spell-focus{gap:10px}
 :root.density-roomy:root:root #view :is(.arts-grid,.magic-spell-choices .spells){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
 :root.density-expansive:root:root #view :is(.arts-grid,.magic-spell-choices .spells){grid-template-columns:repeat(3,minmax(0,1fr))!important}
-:root.density-roomy:root:root #view>.activity-workspace.lr-flow{grid-template-columns:240px 390px minmax(0,1fr)!important}
+:root.density-roomy:root:root #view>.activity-workspace.lr-flow:not(.lr-list){grid-template-columns:240px 390px minmax(0,1fr)!important}
+:root.density-roomy:root:root #view>.activity-workspace.lr-flow.lr-list{grid-template-columns:390px minmax(0,1fr)!important}
 :root.density-roomy:root:root #view .study-desk{grid-template-columns:minmax(0,1fr) 240px}
 
 }
@@ -337,6 +338,9 @@
 :root .qt-objective.met .qt-art{border-color:#7ca98a;background:#d3e5d7}
 :root #quest-strip.qt-complete{background:#dcebe0!important}
 :root .qt-ready{display:flex;gap:10px;align-items:center;line-height:var(--lh-tight)}
+:root .qt-ready[data-view]{cursor:var(--cur-hand,pointer)}:root .qt-ready[data-view]:hover b{text-decoration:underline}
+:root #quest-strip [data-qt-details][hidden]{display:none!important}
+:root .quest-journal[tabindex="-1"]:focus,:root .quest-reveal[tabindex="-1"]:focus{outline:none}:root .quest-journal[tabindex="-1"]:focus-visible,:root .quest-reveal[tabindex="-1"]:focus-visible{outline:2px solid #3e5a73;outline-offset:-2px}
 :root .qt-ready>span:last-child{display:flex;flex-direction:column;gap:3px}
 :root .qt-ready small{font-size:var(--fs-tag);font-weight:var(--fw-regular)}
 :root .qt-ready-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#bfddc7}
@@ -5196,7 +5200,7 @@ html.calm .events .ev-result{animation:none}
 #title .cr-mirror #cr-dice{width:100%;min-height:44px}
 #title .cr-form{display:grid;gap:14px;min-width:0;justify-items:center}
 #title .cr-form .lw-sheet{width:100%}
-#title .cr-note{margin:-4px 0 0;color:var(--ink);opacity:.9;font-size:var(--fs-body);text-align:center}
+#title .cr-note{margin:-4px 0 0;color:#f6f6f3;text-shadow:0 1px 3px #000,0 0 8px #000;font-size:var(--fs-body);text-align:center}
 #title #cr-save-status{margin:0;color:#ffb4a0;font-size:var(--fs-body)}
 .lw-sheet .lw-blank{display:inline-block;vertical-align:baseline}
 .lw-sheet .lw-blank input{width:11ch;min-height:40px;padding:0 4px;margin:0;border:0;border-bottom:2px dashed #8a6a3e;border-radius:0;background:transparent;color:#2a1a0c;font:var(--fw-regular) var(--fs-h3)/var(--lh-tight) var(--f-display);text-align:center}
@@ -23465,6 +23469,7 @@ DQ.openBell = () => {
   $$('.bell-row .btn').forEach(b => b.onclick = () => { const e = L[+b.dataset.i], a = e && inferActions(e.o)[0]; DQ.closeModal(); a && a.fn && a.fn(); });
 };
 const go = (page, extra) => () => { if (extra) extra(); DQ.go(page); };
+DQ.noteActions = o => inferActions(o);
 function inferActions(o) {
   if (o.actions) return o.actions; if (o.action) return [o.action];
   const k = o.key || '', D = DQ.data, txt = (o.text || '') + ' ' + o.title;
@@ -23475,6 +23480,7 @@ function inferActions(o) {
     const r = DQ.unlockDestination?.(sk, Number(level), name);
     return D.SK[sk] ? [{label:'Open ' + D.SK[sk].name, fn:() => { r ? r.go() : DQ.go(skillPage(sk)); }}] : []; }
   if (k.startsWith('lvl:') || k.startsWith('perk:')) { const sk = k.startsWith('lvl:') ? k.slice(4) : Object.keys(D.SK).find(s => k.startsWith('perk:' + s)); return [{ label: `Open ${D.SK[sk] ? D.SK[sk].name : 'skill'}`, fn: go(skillPage(sk)) }]; }
+  if (k.startsWith('orders:')) return [{ label: 'Open Notice board', fn: go('noticeboard') }];
   if (k === 'adv') return [{ label: 'See your skills', fn: go('skillsummary') }];
   if (k.startsWith('ach')) return [{ label: 'View achievements', fn: go('achievements') }];
   if (k.startsWith('qd:') || k.startsWith('qr') || k.startsWith('q')) return [{ label: 'Open quests', fn: go('quests') }];
@@ -31260,8 +31266,13 @@ UI.routeChip = id => {
   return `<button class="route-chip route-icon skill-route" data-do="route" data-a="${id}" data-tip="text:${esc(label)}" aria-label="${esc(label)}">${UI.activityIcon(src.page)}<span class="route-label">${esc(destination)}</span></button>`;
 };
 
-const titleOf = page => (D.SK[page] && D.SK[page].name) || ({ overview: 'Home', projects: 'Town projects', research: 'Scholarship', character: 'Inventory', quests: 'Quests', combat: 'Combat', brewery: 'Brewery', enchanting: 'Enchanting', shop: 'Shop', map: 'Map' })[page] || 'previous page';
-UI.returnTo = null;
+const PLACES = { overview: 'Home', projects: 'Town projects', research: 'Scholarship', character: 'Inventory', quests: 'Quests', noticeboard: 'Notice board', people: 'People', combat: 'Combat', brewery: 'Brewery', enchanting: 'Enchanting', shop: 'Shop', map: 'Map', house: 'House', houses: 'Houses', hirelings: 'Workers', bank: 'Bank', tools: 'Tools', bestiary: 'Field guide', museum: 'Museum', achievements: 'Achievements', skillsummary: 'Skill levels', mastery: 'Mastery guilds', journal: 'Story', tower: 'Trial tower', bellraids: 'Bell Raids', activity: 'Activity', settings: 'Settings' };
+const titleOf = page => (D.SK[page] && D.SK[page].name) || PLACES[page] || ((Object.values(D.SK).find(s => s.page === page) || {}).name) || 'the last page';
+UI.placeName = titleOf;
+let trail = [];
+const TRAIL = 6;
+Object.defineProperty(UI, 'returnTo', { configurable: true, get: () => trail[trail.length - 1] || null,
+  set: r => { if (!r) { trail = []; return; } const i = trail.findIndex(x => x.page === r.page); if (i >= 0) trail.length = i; trail.push(r); if (trail.length > TRAIL) trail.shift(); } });
 const go = page => { DQ.go(page); };
 Object.assign(UI.DO, {
   route: id => {
@@ -31271,14 +31282,14 @@ Object.assign(UI.DO, {
     if (src.id && ['fish', 'wood', 'mine', 'thieve', 'recipe', 'fight'].includes(src.kind)) UI.taskChoice[src.page] = src.id;
     go(src.page);
   },
-  routeback: () => { const r = UI.returnTo; UI.returnTo = null; UI.routeSource = null; if (r) go(r.page); else UI.render(false); }
+  routeback: () => { const r = trail.pop(); UI.routeSource = null; if (r) go(r.page); else UI.render(false); }
 });
 const render0 = UI.render;
 UI.render = fresh => {
   render0(fresh);
   const bar = $('#routebar') || $('#view'); if (bar && bar.id === 'routebar') bar.innerHTML = '';
+  const here = trail.findIndex(x => x.page === UI.view); if (here >= 0) trail.length = here;
   const r = UI.returnTo; if (!r) return;
-  if (r.page === UI.view) { UI.returnTo = null; return; }
   if (!bar || bar.querySelector('.returnbar')) return;
   bar.insertAdjacentHTML('afterbegin', `<div class="returnbar" role="navigation" aria-label="Return"><button class="btn sm skill-route" data-do="routeback" aria-label="Back to ${esc(r.label)}">${UI.activityIcon(r.page)}<span>Back to ${esc(r.label)}</span></button></div>`);
 };
@@ -59374,7 +59385,7 @@ UI.DO.qclaim = (a, choice) => {
     UI.questRevealId = a;
     reveal = { id: a, at: 0, sel: selected, tab, height: rect ? rect.height / (DQ.zoom || 1) : 0 };
     UI.pageNotice = null;
-    if (card) { const t = document.createElement('template'); t.innerHTML = html(); card.replaceWith(t.content.firstElementChild); }
+    if (card) { const t = document.createElement('template'); t.innerHTML = html(); const held = card.contains(document.activeElement), shown = t.content.firstElementChild; card.replaceWith(shown); if (held) { shown.tabIndex = -1; shown.focus({ preventScroll: true }); }  }
     else UI.render(false);
     const row = document.querySelector('.qrow[data-a="' + a + '"]');
     if (row && UI.questGroups && !UI.questGroups[tab]?.(q)) { const head = row.previousElementSibling?.matches?.('.journal-section') && !row.nextElementSibling?.matches?.('.qrow') ? row.previousElementSibling : null; row.remove(); head?.remove(); }
@@ -59856,7 +59867,7 @@ UI.lockedPage=sk=>{const h=locked0(sk),r=UI.routePreview;if(!r||r.skill!==sk||r.
  const recipe=D.RECIPES[r.id],node=Object.values(D.NODE).find(n=>n.id===r.id&&n.skill===sk);if(!recipe&&!node)return h;
  const hidden=recipe&&!Q.recipeDiscovered(recipe),name=hidden?'???':recipe?.name||node.name,art=hidden?'':recipe?Q.itemIco(D.ITEMS[Object.keys(recipe.out)[0]]):Q.artImage(node.kind||({fishing:'fish',mining:'mine',woodcutting:'wood',thieving:'thieve'}[sk]),r.id,64);
  return h+`<section class="panel routed-locked" data-routed-task="${r.id}"><h3>${esc(name)}</h3>${art}<p>${esc(hidden?Q.recipeDiscovery(recipe).reason:Q.unlockHow(sk))}</p><button class="btn" disabled>${esc(name)}, learn ${D.SK[sk].name} first</button></section>`;};
-UI.DO.route=id=>{const src=Q.sourceOf(id);if(!src)return;if(UI.view!==src.page)UI.returnTo={page:UI.view,label:({projects:'Town projects',quests:'Quests',character:'Inventory'})[UI.view]||D.SK[UI.view]?.name||'previous task'};
+UI.DO.route=id=>{const src=Q.sourceOf(id);if(!src)return;if(UI.view!==src.page)UI.returnTo={page:UI.view,label:UI.placeName(UI.view)};
  if(src.kind==='shop'){UI.shopSelected.buy=id;UI.shopTab='buy';UI.sel=id;UI.routeShopItem=id;}
  if(src.kind==='farm'){UI.seed=id.replace(/^crop_|^seed_/,'');UI.farmRoute=UI.seed;UI.estateTab='seeds';UI.estateSection='seeds';const seeds=D.CROPS.filter(c=>Q.have('seed_'+c.id));UI.estateSeedPage=Math.max(0,Math.floor(seeds.findIndex(c=>c.id===UI.seed)/(6)));}
  if(src.kind==='animal'){UI.farmAnimal=D.ANIMALS.find(a=>a.prod===id)?.id;UI.estateTab='animals';UI.estateSection='animals';UI.estateMarketPage=Math.max(0,Math.floor(D.ANIMALS.findIndex(a=>a.id===UI.farmAnimal)/(4)));}
@@ -65755,6 +65766,7 @@ DQ.playIntro = (opts = {}) => {
   const box = el('div'); box.id = 'intro'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'The story so far');
   box.innerHTML = `<div class="op-stage"></div><div class="op-say empty" aria-live="polite"></div><button class="btn sm op-skip" type="button" data-op="skip" hidden>${opts.prelude ? 'Skip to the letter' : 'Skip'}</button>`;
   document.body.appendChild(box);
+  const behind = [...document.body.children].filter(e => e !== box && !e.inert && (e.id === 'title' || e.id === 'app')); behind.forEach(e => { e.inert = true; });
   setTimeout(() => { if (document.getElementById('intro') === box && !box.classList.contains('out')) root.classList.add('op-playing'); }, 950);
   R = { el: box, stage: box.querySelector('.op-stage'), sayEl: box.querySelector('.op-say'), skip: box.querySelector('.op-skip'), still: calm(), bi: -1, bt: 0, clock: 0, wait: false, beat: null, fired: new Set(), shots: new Set(), bubbles: [], said: [], reached: [], hour: 12, weather: 'clear', touched: false, holding: false, hurried: false, ended: false, opts };
   if (R.still) box.classList.add('op-still');
@@ -65775,6 +65787,7 @@ DQ.playIntro = (opts = {}) => {
   const touch = () => { if (R.touched) return; R.touched = true; R.skip.hidden = false; requestAnimationFrame(() => R.skip.classList.add('on')); if (DQ.audioInit) DQ.audioInit(); };
   const finish = result => { if (!R || R.ended) return; const r = R; r.ended = true;
     if (DQ.storyActive && DQ.storyActive() && DQ.storyActive().id === 'opening_home') DQ.closeModal();
+    behind.forEach(e => { e.inert = false; });
     if (!opts.prelude) { S().seen = S().seen || {}; S().seen.intro = 1; if (DQ.save) DQ.save(); try { localStorage.setItem('idlewick.introSeenHere', '1'); } catch (e) {} }
     DQ.musicMode && DQ.musicMode('game'); DQ.musicDim && DQ.musicDim(1);
     document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); removeEventListener('resize', onResize);
@@ -65793,6 +65806,7 @@ DQ.playIntro = (opts = {}) => {
   const onKey = e => { if (!R || R.ended || !document.getElementById('intro')) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return opts.prelude ? (R.beat && R.beat.id === 'letter' && R.letterBox && R.letterBox.querySelector('.lw-actions') ? finish('back') : toLetter()) : finish(); }
     if (DQ.storyActive && DQ.storyActive()) return;
+    if (e.key === 'Tab') { e.preventDefault(); touch(); const L = [...box.querySelectorAll('button')].filter(x => !x.hidden && !x.disabled && x.getClientRects().length), i = L.indexOf(document.activeElement); if (L.length) L[(i + (e.shiftKey ? (i < 0 ? 0 : -1) : 1) + L.length) % L.length].focus({ preventScroll: true }); return; }
     const go = e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight'; if (!go) return;
     if (e.target && e.target.closest && e.target.closest('#intro button')) { touch(); return; }
     e.preventDefault(); e.stopPropagation(); touch();
@@ -68344,11 +68358,11 @@ const allDone = c => c && c.items.every(i => i.done);
 UI.DO.bossabil = id => { if (D.AB[id] && Q.toggleAbility(id)) { Q.sfx && Q.sfx('equip'); Q.save && Q.save(); } UI.render(false); };
 UI.DO.bossautoeat = () => { S().settings.autoEat = true; Q.save && Q.save(); UI.render(false); };
 UI.DO.bossshop = id => { UI.shopTab = 'buy'; UI.shopCategory = 'equipment'; UI.skillCommissionSelected = null; UI.shopSeedsOnly = false; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = id; UI.routeShopItem = id;
-  UI.returnTo = { page: UI.view, label: UI.view === 'overview' ? 'Home' : Q.cap(UI.view) }; Q.go('shop'); };
+  UI.returnTo = { page: UI.view, label: UI.placeName(UI.view) }; Q.go('shop'); };
 UI.DO.bossfood = () => { const r = Q.bestCookNow ? Q.bestCookNow() : null;
   if (r && UI.focusTask) return UI.focusTask('cooking', r.id, r.tab, 'cooking');
   UI.shopTab = 'buy'; UI.shopCategory = 'supplies'; UI.shopSelected = UI.shopSelected || {}; UI.shopSelected.buy = 'bread'; Q.go('shop'); };
-UI.DO.localroute = (id, n) => { UI.shopTab = 'local'; UI.localSupply = id; UI.localTown = null; UI.localQty = +n || 1; UI.returnTo = { page: UI.view, label: 'Home' }; Q.go('shop'); };
+UI.DO.localroute = (id, n) => { UI.shopTab = 'local'; UI.localSupply = id; UI.localTown = null; UI.localQty = +n || 1; UI.returnTo = { page: UI.view, label: UI.placeName(UI.view) }; Q.go('shop'); };
 UI.DO.bossprepskip = id => { prep()[id || (boss() || {}).id] = 'skip'; Q.save && Q.save(); UI.render(false); };
 const minisFor = town => D.MONLIST.filter(m => m.mini && !m.tower && !m.champ && m.town === town).sort((a, c) => (a.mini.req || 0) - (c.mini.req || 0));
 const beaten = m => !!(S().minis && S().minis[m.id]) || (S().beast.kills[m.id] || 0) > 0;
@@ -73324,7 +73338,7 @@ const recipe = (label, id) => D.RECIPES[id] ? action(label, 'skillrecipe', id) :
 UI.DO.skillrecipe = id => {
   const r = D.RECIPES[id];
   if (!r) return;
-  if (UI.view !== D.SK[r.skill].page) UI.returnTo = { page:UI.view, label:D.SK[UI.view]?.name || 'Previous activity' };
+  if (UI.view !== D.SK[r.skill].page) UI.returnTo = { page:UI.view, label:UI.placeName(UI.view) };
   UI.DO.crossrecipe(id);
 };
 
@@ -79585,9 +79599,11 @@ DQ.grant = (id, n = 1) => {
   return r;
 };
 const packTarget = () => [document.querySelector('#hud .tnav-pack'), document.querySelector('#hud .h-hero')].find(shown) || null;
+const ours = scene => { const a = DQ.act; if (!a) return true; const st = scene.closest('.activity-stage'); return st && scene.dataset.task ? st.classList.contains('working') || (scene.dataset.kind === a.kind && scene.dataset.task === String(a.id)) : UI.view === (D.SK[DQ.actSkill && DQ.actSkill()] || {}).page; };
+const xpSource = sk => { const s = D.SK[sk], from = sceneSource(null); if (from) return from; const mine = DQ.act && (DQ.act.kind === 'fight' || !s || s.page !== UI.view || (DQ.actSkill && DQ.actSkill() === sk)), now = document.getElementById('nowcard'); return mine && shown(now) ? now : null; };
 const sceneSource = ev => {
   const scene = document.querySelector('#view .activity-scene');
-  if (scene && (!ev || scene.dataset.kind === ev.kind)) { const t = scene.querySelector('.scene-target'); if (shown(t)) return t; }
+  if (scene && (!ev || scene.dataset.kind === ev.kind) && ours(scene)) { const t = scene.querySelector('.scene-target'); if (shown(t)) return t; }
   const card = document.querySelector('#view .illustrated-card.active, #view .card.active'); return shown(card) ? card : null;
 };
 const spriteOf = id => { const A = DQ.pixelArt, u = A && A.itemUrl && A.itemUrl(id); if (u) return u;
@@ -79663,7 +79679,7 @@ const arrive = row => { if (!row) return; row.classList.remove('xp-arrive'); voi
 DQ.flowXp = (sk, amount, fromEl) => {
   if (quiet() || covered() || !(amount > 0)) return false;
   sk = DQ.skId ? DQ.skId(sk) : sk; const s = D.SK[sk]; if (!s) return false;
-  const from = fromEl && shown(fromEl) ? fromEl : sceneSource(null), to = railRow(sk);
+  const from = fromEl && shown(fromEl) ? fromEl : xpSource(sk), to = railRow(sk);
   if (!from || !to) return false;
   const fx = document.getElementById('fx'); if (!fx) return false;
   holdBar(sk); feel.flows++;
@@ -81548,15 +81564,18 @@ const accepted=()=>D.QUESTS.filter(q=>['active','ready'].includes(Q.questState(q
 function update(){const box=document.getElementById('quest-strip');if(!box||!Q.S)return;const qs=accepted(),pins=Q.S.pins||[],q=qs.find(q=>pins[0]===q.id)||qs.find(q=>pins.includes(q.id))||qs[0];
  const first=!qs.length&&D.QM.first_steps&&Q.questState(D.QM.first_steps)==='new';
  const sig=JSON.stringify([qs.map(x=>[x.id,Q.questState(x)]),q?.id,first]);
- if(sig!==signature||!box.firstChild){signature=sig;const focused=box.contains(document.activeElement);box.innerHTML=qs.length?`<div class="qt-choice"><span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span>${qs.length>1&&U.dropdown?U.dropdown({id:'questrow',label:'Quest',value:q.id,act:{do:'qtpick',a:'row'},options:qs.map(x=>({value:x.id,label:x.name,note:Q.questState(x)==='ready'?'Ready to return':''}))}):`<b class="qt-name">${Q.esc(q.name)}</b>`}</div><div class="qt-objectives" aria-live="off"></div><button class="btn qt-act" data-do="questcontinue" data-a="${Q.esc(q.id)}">Next step</button><button class="btn" data-do="openquest" data-a="${Q.esc(q.id)}" aria-label="Open tracked quest details">Details</button>`:first?`<span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span><span class="qt-empty">${Q.esc(D.QM.first_steps.name)}</span><button class="btn qt-first" data-do="qstart" data-a="first_steps">Choose your first job</button>`:`<span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span><span class="qt-empty">Your next chapter</span><span class="qt-hint">Accept a quest to track your next steps here.</span><button class="btn" data-do="go" data-a="quests">Find a quest</button>`;if(focused)box.querySelector('.lw-dd-btn,button')?.focus({preventScroll:true});}
+ if(sig!==signature||!box.firstChild){signature=sig;const focused=box.contains(document.activeElement);box.innerHTML=qs.length?`<div class="qt-choice"><span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span>${qs.length>1&&U.dropdown?U.dropdown({id:'questrow',label:'Quest',value:q.id,act:{do:'qtpick',a:'row'},options:qs.map(x=>({value:x.id,label:x.name,note:Q.questState(x)==='ready'?'Ready to return':''}))}):`<b class="qt-name">${Q.esc(q.name)}</b>`}</div><div class="qt-objectives" aria-live="off"></div><button class="btn qt-act" data-do="questcontinue" data-a="${Q.esc(q.id)}">Next step</button><button class="btn" data-do="openquest" data-a="${Q.esc(q.id)}" aria-label="Open tracked quest details" data-qt-details>Details</button>`:first?`<span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span><span class="qt-empty">${Q.esc(D.QM.first_steps.name)}</span><button class="btn qt-first" data-do="qstart" data-a="first_steps">Choose your first job</button>`:`<span class="qt-emblem" aria-hidden="true">${Q.ico('quest')}</span><span class="qt-empty">Your next chapter</span><span class="qt-hint">Accept a quest to track your next steps here.</span><button class="btn" data-do="go" data-a="quests">Find a quest</button>`;if(focused)box.querySelector('.lw-dd-btn,button')?.focus({preventScroll:true});}
  if(!q)box.classList.remove('qt-complete');
- if(q){const progress=U.questProgress(q),target=box.querySelector('.qt-objectives'),ready=progress.state==='ready';const html=ready?`<span class="qt-ready"><span class="qt-ready-icon" aria-hidden="true">${Q.ico('check')}</span><span><b>Quest complete</b><small>Return to ${Q.esc(q.giver)}</small></span></span>`:(()=>{const now=q.obj.findIndex((o,j)=>progress.values[j]<o.n);return q.obj.map((o,j)=>{const n=progress.values[j],met=n>=o.n,pct=Math.min(100,n/o.n*100);return `<span class="qt-objective${met?' met':''}${j===now?' qt-now':''}"${j===now?' aria-current="step"':''} title="${Q.esc(o.label)} - ${Q.fmt(n)}/${Q.fmt(o.n)}">${art(o)}<span class="qt-objective-copy"><span class="qt-objective-line"><span>${Q.esc(o.label)}</span><b>${met?'&#10003; ':''}${Q.fmt(n)}<em>/${Q.fmt(o.n)}</em></b></span><span class="qt-meter" role="progressbar" aria-label="${Q.esc(o.label)}" aria-valuemin="0" aria-valuemax="${o.n}" aria-valuenow="${n}"><i style="width:${pct}%"></i></span></span></span>`;}).join('');})();box.classList.toggle('qt-complete',ready);if(target.innerHTML!==html)target.innerHTML=html;const action=box.querySelector('.qt-act');const text=ready?'Claim reward':'Next step';action.dataset.do=ready?'qclaim':'questcontinue';if(action.textContent!==text)action.textContent=text;}
+ if(q){const progress=U.questProgress(q),target=box.querySelector('.qt-objectives'),ready=progress.state==='ready';const html=ready?`<span class="qt-ready" data-view="${Q.esc(q.id)}"><span class="qt-ready-icon" aria-hidden="true">${Q.ico('check')}</span><span><b>Quest complete</b><small>Return to ${Q.esc(q.giver)}</small></span></span>`:(()=>{const now=q.obj.findIndex((o,j)=>progress.values[j]<o.n);return q.obj.map((o,j)=>{const n=progress.values[j],met=n>=o.n,pct=Math.min(100,n/o.n*100);return `<span class="qt-objective${met?' met':''}${j===now?' qt-now':''}"${j===now?' aria-current="step"':''} title="${Q.esc(o.label)} - ${Q.fmt(n)}/${Q.fmt(o.n)}">${art(o)}<span class="qt-objective-copy"><span class="qt-objective-line"><span>${Q.esc(o.label)}</span><b>${met?'&#10003; ':''}${Q.fmt(n)}<em>/${Q.fmt(o.n)}</em></b></span><span class="qt-meter" role="progressbar" aria-label="${Q.esc(o.label)}" aria-valuemin="0" aria-valuemax="${o.n}" aria-valuenow="${n}"><i style="width:${pct}%"></i></span></span></span>`;}).join('');})();box.classList.toggle('qt-complete',ready);if(target.innerHTML!==html)target.innerHTML=html;const action=box.querySelector('.qt-act');const text=ready?'View reward':'Next step';action.dataset.do=ready?'questview':'questcontinue';if(action.textContent!==text)action.textContent=text;const more=box.querySelector('[data-qt-details]');if(more)more.hidden=ready;}
  U.prepareControlLanguage?.();}
 U.renderPins=()=>{const pins=document.getElementById('pins');if(pins)pins.replaceChildren();update();U.renderTracker?.();};
 U.DO.qtpick=(a,id)=>{if(!accepted().some(q=>q.id===id))return;Q.S.pins=[id,...(Q.S.pins||[]).filter(x=>x!==id)].slice(0,3);Q.save();signature='';update();document.querySelector('#quest-strip .lw-dd-btn')?.focus({preventScroll:true});};
 Q.on('ui',update);Q.on('quests',()=>{signature='';update();});
 const render=U.render;U.render=(...a)=>{const r=render(...a);update();return r;};
 U.updateQuestTracker=update;
+document.addEventListener('click',e=>{const w=e.target.closest?.('#quest-strip .qt-ready[data-view]');if(w)U.DO.questview(w.dataset.view);});
+U.DO.questview=id=>{const q=D.QM[id];if(!q)return;if(U.view!=='quests')U.returnTo={page:U.view,label:U.placeName(U.view)};U.DO.openquest(id);
+ document.querySelector('.qrow.on')?.scrollIntoView({block:'nearest'});const card=document.getElementById('q-'+id);if(!card)return;card.tabIndex=-1;card.setAttribute('aria-label',q.name+(Q.questState(q)==='ready'?', ready to hand in':''));card.focus({preventScroll:true});const box=card.closest('.qdetail');if(box)box.scrollTop=0;};
 let nudge=null;const actKey=()=>Q.act?Q.act.kind+':'+Q.act.id:'';
 Q.on('objdone',(qid,i,next)=>{if(Q.sim?.on||Q.forecasting||!actKey())return;nudge={q:qid,i,next,act:actKey()};U.renderHud?.();signature='';update();});
 const live=()=>{if(!nudge||!Q.S)return null;const q=D.QM[nudge.q],st=q&&Q.S.q[q.id];
@@ -81774,7 +81793,7 @@ const Q=window.DQ,U=Q.ui;
 const sets=s=>new Set(s.split(' '));
 const commit=sets('yardcollect homebuild fleetpatch gauntrace gauntrun mademake madeshow minefit potempty herdfollow ruinset townspec supperhost workstart joinfit attune tasteplant tasteharvest housesafe raidstart museumgive forgego commissionhead poke resetguides combatequip housebuy houseup townimp collect petanimal petpet setpet2 equipcopy planfoodgo filltrough makefeed refreshboard recoverloot depositall sellall sellspare sell deposit withdraw userecipe villageproceeds act rstart plot plantall harvestall buyplot buypen buyanimal collectall enchant infuse buy buyupgrade buyhouse hire projectgive projectnext yardfit pcgo hunttrack wantedtake qclaim eat equip unequip brew qstart qclaim projectfinish resume buycommission rarebuy localbuy buysmithgear signcarve beastfeed returnpet collectall drink trophy opencontainer decorbuy decorput orderhand depthdeliver depthdonate houserent loapply losave guildwear inscribepiece refitenchant furnish buildroom assign buypet wear report travel routetravel rmtravel wantedhand workerfill repair setpet trialgo towerfight farmmarket dlsave export savenow depthcompost journeytask journeytravel journeytrain');
 const select=sets('showput beastout homego fleetpick fleetisle fleetwant gauntpick boardguard boardwind benchcat castshape alchto madepick madelook flaskbrew grovepick groveplan grovenext minepick mineuse mineore potpick potwater roundadd rounddrop roundpick keepyoung walklook walkcarry ruinpick houseuse houseinvite househang worksk workrule workloop joinsite joinpick beastfood raidpick raidtwist boardtab townimppick forgepart forgekind forgemetal forgeinfuse forgewood forgefinish forgeoil forgefrom barbercut barberdye captureplan capturetier captureanswer signpick signmotif boardauto boardpace boardtactic boardspell combatgearslot rmtown trialpick setplotplan plotplan depthmethod depthbait decorslot farmpick guidepick guidetopic huntkit huntlure hunttier fieldcraft localpick localqty settactic toggleguides devtog tasksound sndcat rareselect smithgearpick thiefway choose style qselect sel setlevelstop queuepick tailorpick tailorkind tailorover workerbatches workerfinite workerendless museumpick abil abilswap artspell eatstep pin rwpick pcpick fieldfocus yardselect guildselect beastselect rmpick mapsel tab taskselect researchpick researchtier enchantpick enchantitem spell spellpick artpick seed plotpick athtab styletab estatesection beastmode huntmode guildmode shoptab shopcategory shopskill shopselect housepick yardhull yardpart settingsgroup cwchoose huntarea huntground shophidelocked readyonly rwunlocked cwjtab crossview cwtab thieftab sailingdock qtab autoeat autoreplant spelltoggle set numbernotation uiscale townclock townweather quillcursor');
-const nav=sets('showmuseum homecatch gauntgo gaunttitle madeuse madeopen qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthneworder boardfight museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle orderroute orderswap noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastgo routeback chartopen copystring pastestring saveexit plan bell mute shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject board gateview rmopen guide openevent combatmore combatgearpick cwjslide planfood queueadd lockedmore guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
+const nav=sets('questview showmuseum homecatch gauntgo gaunttitle madeuse madeopen qtalk townspecpick supperread supperkeep workadd workup workdel housepick joingo focusrecipe attunego enchantgo depthneworder boardfight museumall farmmarket farmcare rwclear discovery captureworked beasttitle signs cwpeek rmclose routefight huntexplore capturepick collectiontitle orderroute orderswap noticeopen planfoodfish folk guidemore shoptoolmore guidenext guideclear bossprepskip hub homesuggestion yardbuy introreplay copystory journalmore returnpick choosegoal loprev copybuild projectshop openingpick tactics introskip ulsave import bkrestore awaydismiss bklater rwchoose rwproject qtitle beastgo routeback chartopen copystring pastestring saveexit plan bell mute shoprecovery commissionrank voyagefit storychoose storyadvance storyskip storyopen storypage restorationdismiss storyarchive dismiss showitem desel unpin folkfrom magicrunes share dismissnotice qup qdel qclear decide scoutboss forecast wanteddrop workerrequest worldclose newunlock go route taskmap perktrack skillupgrades skillrecipe shopseeds shipyardopen projectcrew projectpick projectpin pinproject board gateview rmopen guide openevent combatmore combatgearpick cwjslide planfood queueadd lockedmore guildquest huntquest questcontinue openquest openproject estatepage estatetab eggways bedsgo guidemat guideregion guidefilt letteropen houseroom nowactivity crossrecipe destination storynext qrevealdone qhost introstart towerselect grandopen combatgear spellpick');
 const selectors='button';
 function role(e){const act=e.dataset.do;
  if(e.closest('#hud,.sidebar')||e.matches('.cr-mirror .swatch:not(.txt-swatch),.forge-hit,.ys-hit,.need-tile,.need-link,.rw-need,.map-pin,.town-hotspot,.project-hotspot,.hearth-spot,.site-spot,.stand-spot,.tc-room,.lw-poke,.lr-portrait,.inv-slot,.equip-slot,.slot,.eq,.plot,.dk,.dk-discover,.tnav,#title .tmenu>.tbtn')||e.closest('.town-scene,.worldmap,.inventory-grid,.inv-grid'))return 'art';
@@ -82010,7 +82029,7 @@ function create(previous = DQ.S) {
           <button type="button" class="btn primary" id="cr-go">${ico('quest')}<span>Seal and send</span></button></div></div></div>`;
     $('#cr-signature').textContent = heroName();
     words(); renderKit();
-    $('#cr-heading').focus({ preventScroll: true });
+    $('#cr-heading').focus({ preventScroll: true, focusVisible: false });
   };
   const heroName = () => name.trim().slice(0, 20) || 'Adventurer';
   const showError = message => {

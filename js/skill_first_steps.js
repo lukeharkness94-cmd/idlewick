@@ -9,7 +9,7 @@ const recipe = (label, id) => D.RECIPES[id] ? action(label, 'skillrecipe', id) :
 UI.DO.skillrecipe = id => {
   const r = D.RECIPES[id];
   if (!r) return;
-  if (UI.view !== D.SK[r.skill].page) UI.returnTo = { page:UI.view, label:D.SK[UI.view]?.name || 'Previous activity' };
+  if (UI.view !== D.SK[r.skill].page) UI.returnTo = { page:UI.view, label:UI.placeName(UI.view) };
   UI.DO.crossrecipe(id);
 };
 

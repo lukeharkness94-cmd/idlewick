@@ -66,9 +66,13 @@ DQ.grant = (id, n = 1) => {
   return r;
 };
 const packTarget = () => [document.querySelector('#hud .tnav-pack'), document.querySelector('#hud .h-hero')].find(shown) || null;
+const ours = scene => { const a = DQ.act; if (!a) return true; const st = scene.closest('.activity-stage'); return st && scene.dataset.task ? st.classList.contains('working') || (scene.dataset.kind === a.kind && scene.dataset.task === String(a.id)) : UI.view === (D.SK[DQ.actSkill && DQ.actSkill()] || {}).page; };
+/* the running task's XP rises from its own picture, or from the Now card when that picture isn't on the page */
+const xpSource = sk => { const s = D.SK[sk], from = sceneSource(null); if (from) return from; const mine = DQ.act && (DQ.act.kind === 'fight' || !s || s.page !== UI.view || (DQ.actSkill && DQ.actSkill() === sk)), now = document.getElementById('nowcard'); return mine && shown(now) ? now : null; };
 const sceneSource = ev => {
   const scene = document.querySelector('#view .activity-scene');
-  if (scene && (!ev || scene.dataset.kind === ev.kind)) { const t = scene.querySelector('.scene-target'); if (shown(t)) return t; }
+  /* only the picture of what the hero is doing: another page's picture, or another fish's, has earned nothing (26 Dec 2026) */
+  if (scene && (!ev || scene.dataset.kind === ev.kind) && ours(scene)) { const t = scene.querySelector('.scene-target'); if (shown(t)) return t; }
   const card = document.querySelector('#view .illustrated-card.active, #view .card.active'); return shown(card) ? card : null;
 };
 const spriteOf = id => { const A = DQ.pixelArt, u = A && A.itemUrl && A.itemUrl(id); if (u) return u;
@@ -151,7 +155,7 @@ const arrive = row => { if (!row) return; row.classList.remove('xp-arrive'); voi
 DQ.flowXp = (sk, amount, fromEl) => {
   if (quiet() || covered() || !(amount > 0)) return false;
   sk = DQ.skId ? DQ.skId(sk) : sk; const s = D.SK[sk]; if (!s) return false;
-  const from = fromEl && shown(fromEl) ? fromEl : sceneSource(null), to = railRow(sk);
+  const from = fromEl && shown(fromEl) ? fromEl : xpSource(sk), to = railRow(sk);
   if (!from || !to) return false;
   const fx = document.getElementById('fx'); if (!fx) return false;
   holdBar(sk); feel.flows++;
