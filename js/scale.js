@@ -1,21 +1,23 @@
 /* Desktop scaling with a readability floor.
    The game is designed at 1920 × 1080. Larger desktops add useful layout room after a modest 115% zoom cap, never more than
    height / 1080 (so an ultrawide screen gains width rather than giant text; height never shrinks a 1920 screen), times the player's Interface size
-   (Settings: 90%, 100%, 115%, 130%; js/uiscale_setting.js) so the layout and pixel
+   (Settings: 90%, 100%, 115%, 130%, 150%; js/uiscale_setting.js) so the layout and pixel
    art fill the screen. Narrower desktops zoom down only as far as MIN_ZOOM; below that the page stays at MIN_ZOOM and
    the layout itself adapts (wrapping columns, compact rows) instead of shrinking text and controls further.
    At 85% the 18px reading text renders at 15.3px, a control's 18px pixel lettering at 15.3px and the 14px tags at 11.9px
-   screen px; Interface size above 100% raises every one of them, up to the smallest page the layout holds (1176 x 736
-   design px): Largest is the full 130% at 1920 x 1080 and stops at 104% zoom (1309 x 736) on a 1366 x 768 laptop.
+   screen px; Interface size above 100% raises every one of them, up to the smallest page the layout holds (1360 x 804
+   design px): Larger is the full 130% at 1920 x 1080, Largest the full 150% from 2560 x 1440 up, and a 1366 x 768 laptop
+   stops at 96% zoom (112% of its fitted size).
    CSS zoom does not rescale vh/vw units, so --vh / --vh100 / --vw100 carry the scaled viewport for the stylesheet,
    and DQ.toPage() converts screen coordinates (getBoundingClientRect, mouse events) into page pixels for anything
    placed by script. Classes on <html>: scaled (desktop), short (page height under 1000px), mid-h (1000-1060), lw-1800 / lw-1600 / lw-1300 (page
    width under 1800 / 1600 / 1300 page pixels: layouts drop to fewer columns), lw-wide (over 2300 page pixels: ultrawide). */
 (() => {
   const DQ = window.DQ, root = document.documentElement, BASE = 1920, BASE_H = 1080, MIN_ZOOM = 0.85,
-    /* the smallest page the desktop layout holds (a 1280 x 720 laptop at Larger; the top bar from a 1000px window at 85%):
-       a larger Interface size stops growing there instead of pushing the rail and the combat column off the window */
-    MIN_PAGE_W = 1176, MIN_PAGE_H = 736;
+    /* the smallest page the desktop layout holds, measured with a late hero (26 Dec 2026; it was 1176 x 736, which cut
+       Journal off beside a full purse and hid the creatures' names and the last foods on Combat): a larger Interface size
+       stops growing there instead of pushing anything off the window */
+    MIN_PAGE_W = 1360, MIN_PAGE_H = 804;
   DQ.zoom = 1;
   DQ.toPage = v => v / DQ.zoom;
   /* the zoom a given Interface size step gives on this window (Settings greys out a step that changes nothing) */

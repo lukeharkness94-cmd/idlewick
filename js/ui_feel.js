@@ -4,10 +4,10 @@
    1. Buttons that press: a control sinks a pixel and its shadow softens while held, then springs back. A drag or a
       scroll lets go of it at once. Enter and Space press too. (css/hearthside.css, "press")
    2. Gathered items fly to the backpack: work that yields items (logs, ore, fish, crafted output, hunting catches)
-      sends a small copy of the item from the work scene to the backpack chip (the Hero portrait on phones), which gulps.
+      sends a small copy of the item from the work scene to the backpack chip, which gulps.
       At most one flight every 0.6 s; a burst merges into the next flight. Never in simulations or forecasts.
    3. XP flows to its skill: the "+XP" from work (and the fight's XP, after the blow lands) drifts into that skill's row
-      in the rail (the Skills tab of the phone bar) and the row's bar fills as it arrives.
+      in the rail and the row's bar fills as it arrives.
    4. A quill pointer: a pixel quill drawn in code (js/pixel_feel.js), a pointing hand over controls; desktop pointers
       only; Settings > Display > "Pixel pointer" turns it off. The quill is retired: the pointing hand is used everywhere.
    15. Hold to confirm big spends: a buy or sale worth 10,000 coins or more, or 1,000+ that is a quarter of your coins,

@@ -159,7 +159,11 @@
     const lock = lvlLine(id); if (lock) return { text: lock, ok: false, lock: true };
     const n = partsFor(id).filter((p, i) => fittedOf(id, i) >= p.count).length, started = (Q.S.shipyard?.[id] || []).some(v => v > 0);
     return { text: started ? `${n} of ${partsFor(id).length} parts fitted` : 'Not started' }; };
-  const scaleFor = tier => { const z = Q.pixelArt.shipSize ? Q.pixelArt.shipSize(tier) : { w: 60, h: 40 }; return Math.max(2, Math.min(8, Math.floor(Math.min(760 / z.w, 440 / z.h)))); };
+  const scaleFor = tier => { const z = Q.pixelArt.shipSize ? Q.pixelArt.shipSize(tier) : { w: 60, h: 40 }; 
+    /* beside the ship stand the rail, the list of ships and the parts, about 1120 px of the page: where what's left won't hold
+       the drawing at 2×, the whole ship shows at 1× (26 Dec 2026; the smallest windows cut her bow and half her parts off) */
+    const room = innerWidth / (Q.zoom || 1) - 1120, k = Math.max(2, Math.min(8, Math.floor(Math.min(760 / z.w, 440 / z.h))));
+    return room < z.w * k * .85 ? Math.max(1, Math.min(k, Math.floor(room / z.w))) : k; };
   /* the layer's box in the drawing, for its button and its fill (fraction of the whole picture) */
   const boxCache = new Map();
   const boxOf = (cv, key) => { if (boxCache.has(key)) return boxCache.get(key); const x = cv.getContext('2d'), { width: w, height: h } = cv, d = x.getImageData(0, 0, w, h).data;

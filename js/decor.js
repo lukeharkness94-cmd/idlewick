@@ -166,9 +166,9 @@ const rooms = {};
 A.decorRoomUrl = (id, k = 1) => { const draw = A.ROOMS && A.ROOMS.cottage && A.ROOMS.cottage[id]; if (!draw) return ''; const K = A.fineK ? A.fineK(k) : 1, ck = id + '@' + K; if (rooms[ck]) return rooms[ck]; const t0 = performance.now();
   const c = A.ROOMS.canvas(draw(), RW * K, RH * K), u = c.toDataURL(); if (K > 1) { if (A.setLogical) A.setLogical(u, RW, RH); if (A.fineNote) A.fineNote({ what: 'decor-room', key: id, k: K, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); }
   return (rooms[ck] = u); };
-/* the scale the room picture is shown at (css/hearthside.css .room-scene --rk): 2 on phones, 4 on the Fittings tab and on
-   short or narrower windows, else 6 */
-const sceneK = decorTab => { const m = window.matchMedia; const h = document.documentElement.classList; return !decorTab || h.contains('short') || h.contains('lw-1600') ? 4 : 6; };
+/* the scale the room picture is shown at (css/hearthside.css .room-scene --rk): 4 on the Fittings tab and on short or
+   narrower windows, else 6 */
+const sceneK = decorTab => { const h = document.documentElement.classList; return !decorTab || h.contains('short') || h.contains('lw-1600') ? 4 : 6; };
 DQ.decorSceneK = sceneK;
 
 /* ---------- the save ---------- */

@@ -494,11 +494,13 @@ dated line to the history file.
 
 - **Design size 1920 × 1080.** On desktop (> 860px) `js/scale.js` fits innerWidth / 1920 (capped at innerHeight /
   1080 and at 115% when above 1, larger windows gaining layout room instead; owner, 16 Dec 2026; `html.lw-wide` over 2300 page px), floors that fit at 85%, then applies Settings → Interface size
-  (Smaller 90%, Standard 100%, Larger 115%, Largest 130%; js/uiscale_setting.js) with the same readability floor and
-  a ceiling (the desktop app's window stops shrinking at 1216 × 740, the smallest that cuts nothing off; 22 Dec 2026): a step never leaves a page smaller than 1176 × 736 design px, the smallest the layout holds (rail, combat
-  column, top signboard). Largest is the full 130% at 1920 × 1080 and stops at 104% zoom on a 1366 × 768 laptop (1280 ×
-  720 tops out at Larger). A step that would look the same as its neighbour on the window is greyed out with a one-line reason (`DQ.zoomFor`). Every step holds there without two-line labels, clipping or overflow
-  (`UISCALE=1.3 node scripts/audit-overflow.cjs`, `audit-wrap.cjs`). The workspace and rail adapt
+  (Smaller 90%, Standard 100%, Large 115%, Larger 130%, Largest 150%; js/uiscale_setting.js) with the same readability floor and
+  a ceiling (the desktop app's window stops shrinking at 1216 × 740, the smallest that cuts nothing off; 22 Dec 2026): a step never leaves a page smaller than 1360 × 804 design px, the smallest the layout holds with a late hero (26 Dec
+  2026). Larger is the full 130% at 1920 × 1080, Largest the full 150% from 2560 × 1440 up, and a 1366 × 768 laptop stops at
+  112% of its fitted size. A step within 5% of its neighbour on the window is greyed out with a one-line reason (`DQ.zoomFor`). Every step holds there without two-line labels, clipping or overflow
+  (`UISCALE=1.3 node scripts/audit-overflow.cjs`, `audit-wrap.cjs`; `LATE=1` for a late hero with the longest names, scripts/late-hero.cjs).
+  **Names are never cut off** (26 Dec 2026): a long name takes a second line and the cards beside it grow with it; a caption cut short has its full text in the
+  tooltip (`node scripts/audit-cut.cjs`, every page and every town's creatures). The workspace and rail adapt
   with `html.lw-1600` / `html.lw-1300` / `html.short` (page height under 1000) / `html.mid-h` (1000–1060) instead of smaller text. Use `--vh`/`--vh100`/`--vw100`, never raw
   vh/vw, and `DQ.toPage()` for screen-to-page coordinates. Neither the CSS nor the scripts have a phone layout (polish sweep step 4; the scripts' 860 px branches went 20 Dec 2026), so a note elsewhere that phones keep something describes behaviour that is gone.
 - **Title screen** (owner, 19 Dec 2026, polish sweep concept B; css/journal.css): no card. The game's name, pale
@@ -517,7 +519,7 @@ dated line to the history file.
   Hero pages (backpack and equipment, tools, bank); the portrait only shows the hero, their level and health (owner, 22 Dec 2026: one home per thing). Exploration sits with the skills. A menu shows a dot only for
   something to do now (a quest to hand in, a site to finish, a crop to pick, a decision waiting), never a number. Phones
   use the same five in the bottom bar and a header of portrait, coins and bell. The 236px left rail holds the Now card (the one place the running task shows: its progress, Stop/Retreat, "then …" for the
-  queue, the XP an hour in its tooltip), then **Combat** with Melee, Ranged and Magic as rows of their own beneath it, then every other skill in
+  queue, the XP an hour in its tooltip; a name too long for "Fighting …" stands alone, never cut, `UI.fitNowName`), then **Combat** with Melee, Ranged and Magic as rows of their own beneath it, then every other skill in
   three labelled groups (owner, 7 Dec 2026: "I like the skills being broken down"; `UI.DOCK_GROUPS`, js/shell.js):
   Gathering, Making, Venturing; a new skill joins a group there. The rail lists the skills you have learned and the two
   nearest to learning (most of their requirement met, then rail order), with their lock and requirement bar; the rest
@@ -563,7 +565,8 @@ dated line to the history file.
   about 20 ms apart, all in within 0.12 s, closes at once, and nothing moves under calm or reduced motion; the bell's
   list opens the same way and the quest row's picker does not animate; owner, 18 Dec 2026, `UI.ddMotion`). Never merge
   unrelated choices into one; a category with a single option is a plain label or button; two or three options may
-  stay buttons. Keep the illustrated task cards and big action target; keep the tree and logs, ore rocks, crafting output
+  stay buttons. **A list of choices is one Tab stop** (26 Dec 2026; `js/choice_keys.js`, `tests/choice-keys.cjs`): the arrow keys, Home and End move between its cards by where they stand, Enter picks,
+  and only a list whose options are set as you land (radio buttons) picks by moving; a new list of cards joins `UI.choiceLists`. Keep the illustrated task cards and big action target; keep the tree and logs, ore rocks, crafting output
   and the actual enemy visible. On desktop, keep the task identity and Start or Stop within the workbench when details
   scroll. Put required inputs first in the details area and keep live preparation accessible beside the selected task.
   Keep conditions and records visually quieter in the activity catalogue.
@@ -621,7 +624,7 @@ dated line to the history file.
   included. Every upgrade not yet bought is on its shelf in tier order, the next three shown and the rest behind "+ N more as you grow" (`UI.SHOP_TIERS_SHOWN`; a tier you were sent to stays listed; owner, 19 Dec 2026); **bought upgrades leave the shelf**, and **each
   tier needs the one before it** (tools, workshop ranks, anvils and hammers: "need the previous upgrade to buy the
   next"; `DQ.toolPrevTier`). One switch, **Only what I can buy** (`settings.shopHideLocked`, off by default), hides what
-  can't be bought yet. A card's edge is green only when it can be bought, and otherwise says why in a few words ("Needs Bronze
+  can't be bought yet on every shelf that sells upgrades or goods (26 Dec 2026; `UI.shopCan`, `tests/shop-can-buy.cjs`); the thing picked stays listed, so a purchase never puts another Buy under the pointer. A card's edge is green only when it can be bought, and otherwise says why in a few words ("Needs Bronze
   axe", "Level 25", "Needs coins"). On desktop Shop is its own place in the top bar, so it shows no Town tabs and Town's
   tabs leave it out. Keep the selected benefit and cost together. Nothing is bought in one click from outside its own
   page (no "Ready now" strip, no Upgrade shortcut on skill pages). A purchase button is gold exactly when it will buy and
@@ -699,7 +702,7 @@ dated line to the history file.
   slate card, like the health bars above it (22 Dec 2026), hung under the creature's health bar on the stage (owner, 6 Dec 2026: "nice and simple ... nearer the
   creature itself"): two rows, "You deal <type>" with weaknesses and resistances, then its attack speed, biggest hit and
   drops found (name, level and health are on the bar already); during a fight it shows only the first row and the
-  weak-spot button, and the rest opens on hover or keyboard focus, so it never covers the creature (owner, 19 Dec 2026:
+  weak-spot button, and the rest opens on hover or keyboard focus, only as wide as those two and on the far side of the stage, so it never covers the creature (owner, 19 Dec 2026:
   "this screen covers the monster!"); phones keep it in the row below. **Weak spots are shown
   where they can be used** (owner, 7 Dec 2026): every weapon kind of a tier has the same stats, so when the hero does
   not hit the creature's weak spot the foe card offers one button: wear the owned weapon that would hit hardest there
@@ -707,7 +710,7 @@ dated line to the history file.
   route to one; the worn weapon and Other weapons carry "×1.5 vs <creature>" or "×0.5 vs <creature>" tags for the
   creature in view, and the strip marks met creatures that are weak to (✓) or resist (✗) your hits. Under the stage:
   **This fight** (the next fight or boss, challenges out of a fight), **Abilities** (headed by the spell, the board
-  button, which opens the Tactics tab, and Manage) and **Food** ("+N HP each", auto-eat; white cards two across, six shown and the rest behind "+ N more" in the same space, so the tray never grows; owner, 22 Dec 2026: "Slate card, six foods"; `tests/fight-tray.cjs`). **The road map** (owner, 6 Dec 2026: "I like
+  button, which opens the Tactics tab, and Manage) and **Food** ("+N HP each", auto-eat; white cards two across, six shown (four on pages under 860 design px tall, and in a fight on any short page, so the tray never climbs over the stage; `tests/small-windows.cjs`) and the rest behind "+ N more" in the same space, so the tray never grows; owner, 22 Dec 2026: "Slate card, six foods"; `tests/fight-tray.cjs`). **The road map** (owner, 6 Dec 2026: "I like
   B3's road map"; `js/combat_roadmap.js`, `tests/combat-roadmap.cjs`): Road map on This fight's heading opens a drawer
   over the stage and the tray: the eight towns down the left (where you are, boss beaten, road open or closed), and the
   chosen town's stops along a dashed road, three a row: its two areas with their level range and creatures (unmet ones
@@ -1535,7 +1538,7 @@ dated line to the history file.
   control (only empty space or a picture), and never at a disabled or locked control; an arrow with no clear spot on any
   side is left out (owner, 21 Dec 2026); Combat's wait for the first fight
   (Areas, Food, Retreat). They take no clicks, wait while a pop-up or big moment is up, and any click, key or leaving
-  the page puts them away for good; Help keeps the three picture steps and the full text (`STEPS`). **A routine unlock has one home** (owner, 18 Dec 2026, replacing 15 Dec): a new fish, rock, recipe, crop, spell,
+  the page puts them away for good once they've been on screen (a pop-up that hides them doesn't count); Help keeps the three picture steps and the full text (`STEPS`). **A routine unlock has one home** (owner, 18 Dec 2026, replacing 15 Dec): a new fish, rock, recipe, crop, spell,
   art or ability gets no pop-up, side card or panel: the level's toast names what opened (with no button when you are
   already on its page), the bell keeps it, and one readable "New" label in a quiet slate outline sits in the top-right of
   its row (`.unlock-new-badge`; never a yellow dot, brown or the blue of selection) until that row is explicitly selected
@@ -1870,4 +1873,4 @@ The runner covers everything; these are the ones to read when you touch an area.
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `page-memory` (a page you left is let go), `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `chart-odds`, `house-safes`, `island-mats`, `finish-step`, `late-quests`, `beast-drills`, `lucky-extra`, `depth-stages`, `legends-seven`, `item-rarity`, `weapon-layers`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `notice-board`, `bell-raids`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`, `skill-lines`, `town-lines`, `ability-lines`, `quest-talk`. The 16 Dec 2026 interface work: `control-language`, `quest-combat-controls`, `illustrated-tracker`,
 `look-match`, `fight-tray`, `tidy-pages`, `boss-entry`, `boss-density`, `unlock-new`, `unlock-routing`, `unlock-destinations`, `farm-crafting-polish`,
-`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`, `on-show`, `show-letters`, `feats`. `ls tests` is the full list.
+`study-ranch-polish`, `visual-rollout`. The second polish sweep (22 Dec 2026): `fight-tray`, `tidy-pages`, `skill-tastes`, `late-goals`. The programme (docs/programme-2026-12-22.md): `save-safety`, `rule-breaks`, `home-steps`, `boss-meals`, `action-gold` (runs `scripts/audit-colours.cjs`), `hook-callers`, `small-faults`, `late-prices`, `gathering-places`, `gathering-places-ui`, `making-skills`, `making-skills-ui`, `training-skills`, `training-skills-ui`, `sailing-beasts`, `beast-homes-ui`, `treatises`, `attune`, `joinery`, `house-use`, `town-spec`, `suppers`, `charts`, `staged-ruins` (Exploration's page), `quest-people`, `orders`, `on-show`, `show-letters`, `feats`, `choice-keys`, `shop-can-buy`, `small-windows`. `ls tests` is the full list.

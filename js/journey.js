@@ -628,7 +628,7 @@ UI.projectsPanel = () => {
   const actions = done ? '' : `<div class="btnrow project-actions">${canFinish ? `<button class="btn primary" data-do="projectfinish" data-a="${id}">Finish restoration</button>` : canGive ? `<button class="btn primary" data-do="projectgive" data-a="${id}" aria-label="Deliver what you have">Deliver what you have</button>` : `<button class="btn primary" data-do="projectnext" data-a="${id}">Work on this project</button>`}${UI.projectLabourHtml?.(id) || ''}</div>`;
   return `<div class="village-projects"><section class="panel town-projects village-map"><div class="phead"><h2>${esc(D.TOWN[town].name)}</h2></div>
       <div class="village-pan"><div class="village-scene">${UI.scene(town, '', (DQ.sceneK && DQ.sceneK.village) || 2)}${spots}</div></div>${legend}
-      ${S().villageProceedsAt ? `<button class="btn sm" data-do="villageproceeds" ${DQ.villageProceeds() ? '' : 'disabled'}>Collect the town’s takings: ${fmt(DQ.villageProceeds())} coins</button>` : ''}
+      ${S().villageProceedsAt && DQ.villageProceeds() ? `<button class="btn sm" data-do="villageproceeds">Collect the town’s takings: ${fmt(DQ.villageProceeds())} coins</button>` : ''}
       ${changes.length ? `<div class="village-changes">${changes.map(q=>`<p class="village-change">✓ ${esc(D.QM[q].name)}. ${esc(DQ.questImpact(q))}</p>`).join('')}</div>` : ''}</section>
     <section class="panel project-card ${done ? 'done' : ''}"><div class="phead"><div>${siteNow}<h2>${esc(project.name)}</h2></div>${pinButton(id, true)}</div>
       <div class="project-detail">${story}${lines}</div>${actions}${done && UI.joineryLine ? UI.joineryLine(id) : ''}

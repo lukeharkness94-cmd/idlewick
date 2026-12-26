@@ -75,7 +75,11 @@ UI.showOwned=()=>false;
 UI.shopHideLocked=()=>!!Q.S.settings.shopHideLocked;
 UI.SHOP_TIERS_SHOWN=3;
 UI.hideLockedToggle=()=>{const on=UI.shopHideLocked();return `<button class="filter-toggle shop-hide-locked ${on?'on':''}" role="switch" aria-checked="${on}" data-do="shophidelocked"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Only what I can buy</span></button>`;};
-UI.DO.shophidelocked=()=>{Q.S.settings.shopHideLocked=!UI.shopHideLocked();Q.save&&Q.save();UI.render(false);document.querySelector('[data-do="shophidelocked"]')?.focus({preventScroll:true});};
+/* what "can buy" means on each shelf, for one of the thing */
+UI.shopCan={buy:id=>!Q.shopBuyLock(id)&&Q.buyMax(id)>0,local:o=>!!o&&!Q.localSupplyReason(o)&&S().coins>=Q.localSupplyPrice(o)&&!(o.carry&&Q.have(o.item)>=o.carry),rare:c=>!!c&&!c.locked&&!c.owned&&S().coins>=c.price};
+UI.shopAllHidden=()=>UI.emptyState('shelf','It’s all hidden at the moment.','Turn off Only what I can buy to see it.','sm');
+/* switching it on lets go of a pick that can't be bought, which would otherwise stay on its shelf */
+UI.DO.shophidelocked=()=>{Q.S.settings.shopHideLocked=!UI.shopHideLocked();if(UI.shopHideLocked()){UI.shopPinned=null;const b=UI.shopSelected.buy;if(b&&!UI.shopCan.buy(b))UI.shopSelected.buy=null;if(UI.localSupply&&!UI.shopCan.local((D.LOCAL_SUPPLIES||[]).find(o=>o.id===UI.localSupply)))UI.localSupply=null;UI.rareFresh=true;}Q.save&&Q.save();UI.render(false);document.querySelector('[data-do="shophidelocked"]')?.focus({preventScroll:true});};
 /* why the next tier can't be bought yet, in a few words */
 UI.toolStateText=(id,st)=>st.ready?'Ready to buy':!st.prevOwned?'Needs '+D.ITEMS[st.prev].name:st.lock?'Learn '+D.SK[st.lock].name:!st.reachable?'Reach '+D.TOWN[st.region].name:!st.gold&&!st.materials?'Needs coins and materials':!st.gold?'Needs coins':'Needs materials';
 UI.ownedToggle=n=>n?`<button class="filter-toggle ${UI.showOwned()?'on':''}" role="switch" aria-checked="${UI.showOwned()}" data-do="shopshowowned"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Show owned</span><b>${UI.showOwned()?'On':'Off'}</b></button>`:'';

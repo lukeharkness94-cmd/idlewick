@@ -261,7 +261,7 @@ DQ.actLabel = a => {
   if (a.kind === 'thieve') return `Pickpocketing: ${D.NODE['thieve:' + a.id].name.toLowerCase()}`;
   if (a.kind === 'alch') return `Alchemy on ${itemName(a.id).toLowerCase()}`;
   if (a.kind === 'fight') return `${D.MON[a.id].boss ? 'Challenging' : 'Fighting'} ${D.MON[a.id].name}`;
-  const r = D.RECIPES[a.id]; return { cooking: 'Cooking', smithing: 'Making', crafting: 'Crafting' }[r.skill] + ' ' + r.name.toLowerCase();
+  const r = D.RECIPES[a.id]; return ({ cooking: 'Cooking', crafting: 'Crafting', enchanting: r.tab === 'Infusions' ? 'Infusing' : 0 }[r.skill] || 'Making') + ' ' + r.name.toLowerCase();
 };
 const baseDur = (kind, id) => kind === 'recipe' ? D.RECIPES[id].t : kind === 'alch' ? 2600 : kind === 'fight' ? 2000 : D.NODE[kind + ':' + id].t;
 DQ.durFor = (kind, id) => { if (EXT[kind]) return Math.round(EXT[kind].dur(id) * DQ.speedMult(EXT[kind].skillFor?.(id) || EXT[kind].skill)); const sk = kind === 'recipe' ? D.RECIPES[id].skill : KIND_SKILL[kind]; return Math.round(baseDur(kind, id) * (sk ? DQ.speedMult(sk) : 1)); };

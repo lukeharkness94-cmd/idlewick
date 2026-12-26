@@ -99,7 +99,7 @@ const addShot = cls => { const s = el('div', 'op-shot ' + cls); R.stage.appendCh
 const dropShot = s => { if (!s) return; s.classList.remove('on'); s.classList.add('off'); setTimeout(() => s.remove(), R && !R.still ? 700 : 0); };
 
 /* the narrator: one line at a time, large, on its own dark backing */
-const say = (text, pos = 'bottom') => { const box = R.sayEl; box.dataset.pos = R.box.phone ? 'bottom' : pos; const old = box.querySelector('p.on'); if (old) { old.classList.remove('on'); old.classList.add('gone'); setTimeout(() => old.remove(), R.still ? 0 : 400); }
+const say = (text, pos = 'bottom') => { const box = R.sayEl; box.dataset.pos = pos; const old = box.querySelector('p.on'); if (old) { old.classList.remove('on'); old.classList.add('gone'); setTimeout(() => old.remove(), R.still ? 0 : 400); }
   box.classList.toggle('empty', !text); if (!text) return; const p = el('p', R.still ? 'on' : ''); p.textContent = text; box.appendChild(p); if (!R.still) requestAnimationFrame(() => p.classList.add('on')); R.said.push(text); };
 /* a speech bubble over a townsperson (or a fixed point), following them as they walk */
 const bubble = (text, at, secs = 3.4) => { const b = el('div', 'op-bubble'); b.textContent = text; b.setAttribute('role', 'note'); R.el.appendChild(b); const B = { b, at, until: R.clock + secs, half: b.offsetWidth / 2 }; R.bubbles.push(B); placeBubble(B); R.said.push(text);
@@ -125,7 +125,7 @@ function townShot(o) {
   const site = bellSite();
   T.people = () => (T.walk ? T.walk.L.walkers : T.cast);
   /* the wide shot covers the screen at the smallest whole scale; the close shot is twice that; far is one step out */
-  T.kFor = mode => { const { w, h, phone } = R.box, base = phone ? clamp(Math.floor((h * .86) / 360), 2, 3) : Math.max(1, Math.ceil(Math.max(w / 640, h / 360) - .02));
+  T.kFor = mode => { const { w, h } = R.box, base = Math.max(1, Math.ceil(Math.max(w / 640, h / 360) - .02));
     return mode === 'close' ? Math.min(8, base * 2) : mode === 'far' ? Math.max(1, base - 1) : base; };
   T.layout = () => { T.k = T.kFor(T.mode); const fw = Math.max(1, Math.ceil(R.box.w)), fh = Math.max(1, Math.ceil(R.box.h));
     for (const c of [frame, props, mid]) if (c.width !== fw || c.height !== fh) { c.width = fw; c.height = fh; } size(frame, fw, fh); T.drawn = ''; T.at = '';
@@ -137,9 +137,9 @@ function townShot(o) {
     T.walk = DQ.townWalkersMount && !R.still ? DQ.townWalkersMount(img, { walkers }) : null; T.life = mountLife(T.share); T.ready = true; T.lightKey = ''; T.drawn = ''; T.repaint();
     if (T.cutWait) { T.cutWait = false; frame.classList.remove('cut'); }
     const done = T.onReady; T.onReady = null; if (done) done(); });
-  T.place = () => { const { w, h, phone } = R.box, k = T.k, W = 640 * k, H = 360 * k;
+  T.place = () => { const { w, h } = R.box, k = T.k, W = 640 * k, H = 360 * k;
     T.tx = Math.round(W <= w ? (w - W) / 2 : clamp(w / 2 - T.cam.x * k, w - W, 0));
-    T.ty = Math.round(H <= h ? (phone ? Math.max(0, (h - H) * .22) : (h - H) / 2) : clamp(h * T.ay - T.cam.y * k, h - H, 0));
+    T.ty = Math.round(H <= h ? (h - H) / 2 : clamp(h * T.ay - T.cam.y * k, h - H, 0));
     T.at = T.tx + ',' + T.ty + ',' + k; };
   /* a cut to another framing: a quick dip, then the new scale and camera */
   T.view = (mode, focus, anchorY, onCut) => { const go = () => { if (onCut) onCut(); T.mode = mode; if (focus) { T.cam = { x: focus[0], y: focus[1] }; T.want = { x: focus[0], y: focus[1] }; } if (anchorY) T.ay = anchorY; T.layout(); if (!T.cutWait) frame.classList.remove('cut'); };
@@ -193,7 +193,7 @@ const castOf = (n, seed) => { const list = DQ.townWalkersMake ? DQ.townWalkersMa
 
 /* ---------- the bell, close up, in a framed window of its own ---------- */
 const inset = (state, i = 2, sky = 'noon') => { let box = R.inset; if (!box) { box = R.inset = el('div', 'op-inset'); box.setAttribute('aria-hidden', 'true'); box.appendChild(canvasEl(64, 64, 'op-bellcv')); R.el.appendChild(box); }
-  const k = R.box.phone ? 3 : clamp(Math.floor(R.box.h / 260), 3, 5), c = box.firstChild; if (+box.dataset.k !== k) { box.dataset.k = k; size(c, 64 * k, 64 * k); } if (!box.classList.contains('on')) box.classList.add('on');
+  const k = clamp(Math.floor(R.box.h / 260), 3, 5), c = box.firstChild; if (+box.dataset.k !== k) { box.dataset.k = k; size(c, 64 * k, 64 * k); } if (!box.classList.contains('on')) box.classList.add('on');
   /* the pigeon on the roof (R.pigeon: where it is, sitting or which wingbeat) is drawn over the belfry */
   const pg = R.pigeon, key = state + i + sky + '|' + (pg ? `${Math.round(pg.x)},${Math.round(pg.y)},${pg.frame}` : '-');
   if (box.dataset.key !== key + k) { box.dataset.key = key + k; const K = fk(k), x = fit(c, 64, 64, K); x.clearRect(0, 0, c.width, c.height); const art = A().openingBelfry && A().openingBelfry(state, i, sky, K); if (art) x.drawImage(art, 0, 0);
@@ -344,7 +344,7 @@ const BEATS = [
       R.wren = { x: 346, y: 244, dir: -1, pace: 0, walked: 0, rest: 1e9, face: -1, script: true, look: (DQ.townGiverLook && DQ.townGiverLook(wren)) || { skin: '#e8b98e', hair: '#c8c4bc', hs: 'long', cloth: '#5a7a4a' } };
       if (R.still) R.hero.x = 322;
       /* the well and the two of them sit in the upper part of the screen, above the conversation panel */
-      R.town = townShot({ scene: nowScene, belfry: 'rope', view: 'wide', anchorY: R.box.phone ? .27 : .36, cast: cast.concat([R.wren, R.hero]), focus: [320, 244] }); say(WORDS.home); if (R.still) setTimeout(() => meet(), 1200); },
+      R.town = townShot({ scene: nowScene, belfry: 'rope', view: 'wide', anchorY: .36, cast: cast.concat([R.wren, R.hero]), focus: [320, 244] }); say(WORDS.home); if (R.still) setTimeout(() => meet(), 1200); },
     cues: [[1.4, () => { const T = R.town; if (T) T.view('close', [R.still ? 334 : clamp(R.hero.x + 60, 0, 640), 240]); }], [9, () => { if (R.met == null && R.hero) { R.hero.x = 322; R.hero.goal = null; R.hero.rest = 1e9; meet(); } }]],
     hurry() { if (R.met == null && R.hero) { R.hero.x = 322; R.hero.goal = null; R.hero.rest = 1e9; R.hero.face = 1; meet(); } return true; },
     update(dt) { if (R.well) return R.well.update(dt); const T = R.town; if (!T) return; if (R.hero && T.mode === 'close') T.want = { x: R.met != null ? 334 : clamp(R.hero.x + 60, 0, 640), y: 240 }; T.update(dt); /* the camera walks in with the hero, then settles on the two of them */
@@ -360,8 +360,7 @@ const openPrompt = () => { if (R.prompt || !R.room) return; const b = el('button
   b.type = 'button'; b.dataset.op = 'open'; b.innerHTML = `${DQ.ico ? DQ.ico('quest') : ''}<span>Open Peg’s letter</span>`; R.el.appendChild(b);
   /* beside the letter on the boards */
   const k = R.room.k, bw = b.offsetWidth, bh = b.offsetHeight;
-  if (R.box.phone) { b.style.left = Math.round(clamp(x, bw / 2 + 10, R.box.w - bw / 2 - 10)) + 'px'; b.style.top = Math.round(clamp(y - bh - 10, 10, R.box.h - bh - 10)) + 'px'; }
-  else { b.style.translate = '0 0'; b.style.left = Math.round(Math.min(x + 9 * k + 12, R.box.w - bw - 10)) + 'px'; b.style.top = Math.round(y + 6 * k - bh / 2) + 'px'; }
+  b.style.translate = '0 0'; b.style.left = Math.round(Math.min(x + 9 * k + 12, R.box.w - bw - 10)) + 'px'; b.style.top = Math.round(y + 6 * k - bh / 2) + 'px';
   R.prompt = b; if (R.still) b.classList.add('on'); else requestAnimationFrame(() => b.classList.add('on')); };
 /* Peg's letter, as a letter (owner, 6 Dec 2026: "It should be more like a letter"): one folded sheet, the broken wax
    seal at its top fold, the dateline, the lines in her voice, her name signed by hand and the P.S. under it; no portrait
@@ -383,7 +382,7 @@ const openLetter = () => { const name = (S().name || '').trim(), /* before the h
   const halves = ['l', 'r'].map(s => { const c = canvasEl(7, 12, 'op-seal op-seal-' + s), a = A().openingSealHalf && A().openingSealHalf(s, K); if (a) fit(c, 7, 12, K).drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); c.style.left = `calc(50% + ${(s === 'l' ? 17 : 24) * kB - 24 * kB}px)`; c.style.top = `calc(50% + ${(14 + 9) * kB - 23 * kB}px)`; return c; });
   const paper = el('div', 'letter-paper op-letter', letterHtml(name));
   paper.setAttribute('role', 'article'); paper.setAttribute('aria-label', 'Peg’s letter');
-  box.append(env, ...halves, paper); R.el.appendChild(box); R.letterBox = box; R.paper = paper; R.envCv = env; DQ.paintLetterSeal(paper, R.box.phone ? 2 : 3);
+  box.append(env, ...halves, paper); R.el.appendChild(box); R.letterBox = box; R.paper = paper; R.envCv = env; DQ.paintLetterSeal(paper, 3);
   if (R.still) { box.classList.add('cracked', 'on'); draw(true); paper.classList.add('on'); paper.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); replyBar(); }
   else requestAnimationFrame(() => box.classList.add('on')); };
 /* a new hero's opening stops on the letter: write back (character creation, js/boot.js) or go back to the title */
@@ -405,12 +404,12 @@ const talk = () => { if (R.talked) return; R.talked = true; R.wait = true; say(n
 /* the title moment */
 const showTitle = () => { const t = el('div', 'op-title', `<div class="op-titlecard"><div class="logo">${DQ.ico ? DQ.ico('candle') : ''}<h1>Idlewick</h1></div><p class="op-tag">Mend the towns, find the missing bells, put the kettle on.</p>
   <div class="op-goal"><p>${esc(WORDS.goal)}</p><p>${esc(WORDS.word)}</p></div><button class="tbtn primary" type="button" data-op="begin" data-ui-act="commit"><span>Begin</span></button></div>`);
-  const ic = t.querySelector('.logo .ic'), icn = R.box.phone ? 48 : 64; if (ic) for (const p of ['width', 'height']) ic.style.setProperty(p, icn + 'px', 'important'); /* the candle at a whole multiple of its 16 px drawing */
+  const ic = t.querySelector('.logo .ic'), icn = 64; if (ic) for (const p of ['width', 'height']) ic.style.setProperty(p, icn + 'px', 'important'); /* the candle at a whole multiple of its 16 px drawing */
   R.el.appendChild(t); R.titleEl = t; R.said.push(WORDS.goal, WORDS.word); if (R.still) t.classList.add('on'); else requestAnimationFrame(() => t.classList.add('on'));
   setTimeout(() => { const b = t.querySelector('[data-op="begin"]'); if (b && R && !R.ended) b.focus({ preventScroll: true }); }, R.still ? 0 : 900); };
 
 /* ---------- playing it ---------- */
-const measure = () => { if (!R) return; R.box = { w: R.el.clientWidth || 1280, h: R.el.clientHeight || 720, phone: false }; };
+const measure = () => { if (!R) return; R.box = { w: R.el.clientWidth || 1280, h: R.el.clientHeight || 720 }; };
 DQ.playIntro = (opts = {}) => {
   const beats = opts.arrival ? BEATS.filter(b => b.id === 'road' || b.id === 'home') : opts.prelude ? BEATS.slice(0, BEATS.findIndex(b => b.id === 'letter') + 1) : BEATS;
   if (document.getElementById('intro')) return;
@@ -469,7 +468,7 @@ DQ.playIntro = (opts = {}) => {
   const onResize = () => { measure(); for (const s of R.shots) s.layout && s.layout(); if (R.inset && R.inset.classList.contains('on')) { const key = R.inset.dataset.key; delete R.inset.dataset.key; const m = /^(bell|rope)(\d)(\w+)$/.exec(key || ''); if (m) inset(m[1], +m[2], m[3]); } };
   document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKeyUp, true); addEventListener('resize', onResize);
   /* draw the pictures it needs ahead of time, a few at once, so no beat waits on a painter */
-  { const box = R.box, base = box.phone ? clamp(Math.floor((box.h * .86) / 360), 2, 3) : Math.max(1, Math.ceil(Math.max(box.w / 640, box.h / 360) - .02)), wide = fk(base), close = fk(Math.min(8, base * 2)), far = fk(Math.max(1, base - 1));
+  { const box = R.box, base = Math.max(1, Math.ceil(Math.max(box.w / 640, box.h / 360) - .02)), wide = fk(base), close = fk(Math.min(8, base * 2)), far = fk(Math.max(1, base - 1));
     const jobs = opts.arrival ? [() => A().openingWell && A().openingWell(DQ.season ? DQ.season() : 'autumn'), () => nowScene(wide), () => nowScene(close), () => nowScene(far)] : [() => pastScene(close), () => ruinScene(wide), ...['sky', 'far', 'mid', 'near'].map(() => () => A().openingRoadStep && A().openingRoadStep(DQ.season ? DQ.season() : 'autumn')), () => A().openingRoom && A().openingRoom(), () => A().openingWell && A().openingWell(DQ.season ? DQ.season() : 'autumn'), () => nowScene(wide), () => nowScene(close), () => nowScene(far)];
     const run = () => { const job = jobs.shift(); if (!job || !R) return; try { job(); } catch (e) { console.error('opening', e); } setTimeout(run, 30); }; setTimeout(run, 0); } /* one at a time, so the beats keep moving */
   R.next(); DQ.frame.add(R.frameFn);

@@ -71,9 +71,12 @@ const sig = () => JSON.stringify([DQ.towerOpen?.(), UI.rmTown, UI.rmSel, UI.rmBa
 /* placed over the stage and the tray, kept across the page's redraws */
 const place = () => { const live = UI.view === 'combat' && document.querySelector('#view .combat-x .combat-live'); if (!live) return;
   /* the tray's button: on the next-fight panel's heading */
-  const kh = live.querySelector('.combat-hud .cw-next .kit-head');
-  if (kh && !kh.querySelector('.rm-open')) kh.insertAdjacentHTML('beforeend', `<button type="button" class="btn sm rm-open" data-do="rmopen" aria-expanded="false" aria-label="Road map">${ico('map')}<span class="rm-ol">Road map</span></button>`);
-  const ob = kh && kh.querySelector('.rm-open'); if (ob) ob.setAttribute('aria-expanded', String(!!UI.rmOpen));
+  const x = live.closest('.combat-x'), kh = live.querySelector('.combat-hud .cw-next .kit-head');
+  /* at the larger interface sizes on a short page that heading gives its room to the challenges, so the button moves up to
+     the header's own row (26 Dec 2026; it used to go missing) */
+  const cl = document.documentElement.classList, up = cl.contains('short') && cl.contains('ui-enlarged') && !x.classList.contains('cw-fighting') && x.querySelector('.combat-hud>.cw-next .wh-minis') && x.querySelector('.cx-tools');
+  if (kh && !x.querySelector('.rm-open')) (up || kh).insertAdjacentHTML('beforeend', `<button type="button" class="btn sm rm-open" data-do="rmopen" aria-expanded="false" aria-label="Road map">${ico('map')}<span class="${up ? 'cx-tl' : 'rm-ol'}">Road map</span></button>`);
+  const ob = x.querySelector('.rm-open'); if (ob) ob.setAttribute('aria-expanded', String(!!UI.rmOpen));
   live.classList.add('rm-host');
   let dr = live.querySelector(':scope>.rm-drawer');
   if (!UI.rmOpen) { if (dr) { dr.classList.remove('open'); dr.inert = true; } return; }

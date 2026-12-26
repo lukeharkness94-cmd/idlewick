@@ -104,17 +104,15 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 /* Measured from the approved screens (reference/*.json) and not in the supplied sheet: the top bar's places sit
    left after the hero (4 px apart, 46 px tall), and the list title sits on its panel rather than lifted onto its edge. */
 @layer refinements{
-@media(min-width:1301px){
-:root[data-project-tracker][data-project-tracker] #hud #topnav{gap:4px!important;justify-content:flex-start!important;align-self:center!important}
-:root[data-project-tracker][data-project-tracker] #hud #topnav>.tnav{height:46px!important;min-height:46px!important;letter-spacing:0!important}
-}
+/* by the page's own width, not the window's: a larger Interface size stacks the places as a small window does (26 Dec 2026) */
+:root[data-project-tracker][data-project-tracker]:not(.lw-1600) #hud #topnav{gap:4px!important;justify-content:flex-start!important;align-self:center!important}
+:root[data-project-tracker][data-project-tracker]:not(.lw-1600) #hud #topnav>.tnav{height:46px!important;min-height:46px!important;letter-spacing:0!important}
 @media(min-width:1551px){:root[data-project-tracker][data-project-tracker] #hud #topnav>.tnav{gap:8px!important}}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-choices .page-ribbon{translate:none!important;gap:10px!important}
 /* Controls keep their distance (AGENTS §2): the filled tab row keeps its tabs 6px inside its fill, and the list's search,
    Unlocked and tips buttons stand --ctl-gap apart. */
 :root[data-project-tracker][data-project-tracker] #pagebar:not(:empty){padding:6px!important}
 :root[data-project-tracker][data-project-tracker] .rw-search{gap:var(--ctl-gap,8px)!important}
-/* Phones (not in the reference): the strip wraps so its materials keep their names and the action stays on screen. */
 }
 
 /* the need itself is the route (18 Dec 2026): same tile as before, a hover ring says it can be clicked */

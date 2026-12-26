@@ -23,7 +23,6 @@ UI.V.farming = () => {
   const tabs = t.content.querySelector('.estate-section-tabs'); if (!tabs) return h;
   if (proc) for (const b of tabs.querySelectorAll('.btn')) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }
   tabs.insertAdjacentHTML('beforeend', button(proc));
-  const mob = t.content.querySelector('.estate-mobile-tabs'); if (mob && open()) mob.insertAdjacentHTML('beforeend', `<button class="btn sm ${proc ? 'on' : ''}" data-do="estatesection" data-a="process" aria-pressed="${proc}">${Q.itemIco(D.ITEMS.ground_pepper)}Processing</button>`);
   if (!proc) return t.innerHTML;
   /* the bench: the farm's header with its tabs, then the recipe page as any skill's (its workspace sits directly in
      the page, where the left-to-right layout is styled) */

@@ -75,7 +75,7 @@ DQ.openCache = grand => {
 const RAR = { rare: '#5f9bff', epic: '#c07aff', uncommon: '#5cc08a' };
 UI.rarePage = () => {
   const offers = DQ.rareOffers(), qty = UI.shopQty;
-  const choices = [
+  const all = [
     /* offers put off with Not now wait here, first on the shelf, until they are bought (js/kept_offers.js) */
     ...DQ.keptOffers().map(o => ({ ...o, key: 'kept:' + o.key, id: o.item, kept: true, text: `${o.giver} left this here for you.`, does: o.text, count: 1 })),
     ...offers.gear.map(g => ({ ...g, key: 'gear:' + g.id, name: D.ITEMS[g.id].name, owned: DQ.rareSold(g.id), text: g.trophy ? 'A replacement boss trophy. Defeat the town boss to unlock it.' : 'Local masterwork, one of each', count: 1 })),
@@ -83,10 +83,16 @@ UI.rarePage = () => {
     ...offers.caches.map(c => ({ key: 'cache:' + c.k, name: c.name, price: c.price, locked: !c.open, text: c.open ? 'Coins, gems and sometimes a piece of local gear.' : 'Sold in ' + c.need, count: 1 })),
     { key: 'tonic:luck', name: 'Fortune tonic', price: offers.tonic.price, locked: !offers.tonic.open, text: offers.tonic.open ? 'Drops are 1.5 times as likely for 30 minutes. You can buy one every 6 game hours, whichever town you’re in. Brew Potion of Fortune if you want more.' : offers.tonic.need, count: 1 }
   ];
-  const selected = choices.find(c => c.key === UI.tab.rareChoice) || choices[0];
+  /* Only what I can buy (js/shop_upgrades.js): the one picked stays until another is, or until the switch goes on */
+  const toggle = UI.hideLockedToggle ? UI.hideLockedToggle() : '', only = toggle && UI.shopHideLocked(), T = UI.tab;
+  if (UI.rareFresh) { UI.rareFresh = false; if (!UI.shopCan.rare(all.find(c => c.key === T.rareChoice))) T.rareChoice = null; }
+  const choices = only ? all.filter(c => UI.shopCan.rare(c) || c.key === T.rareChoice) : all;
+  const stock = cards => `<div class="visual-shop"><section class="panel shop-stock"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small></div>${UI.shopTabs('rare')}${toggle}<div class="illustrated-choices">${cards}</div></section><section class="panel shop-task">`;
+  if (!choices.length) return stock(UI.shopAllHidden()) + '<div class="phead"><h2>Nothing you can buy yet</h2></div></section></div>';
+  const selected = choices.find(c => c.key === T.rareChoice) || choices[0]; if (only) T.rareChoice = selected.key;
   const cost = selected.price * selected.count, affordable = S().coins >= cost;
   const disabled = selected.locked || selected.owned || !affordable;
-  return `<div class="visual-shop"><section class="panel shop-stock"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small></div>${UI.shopTabs('rare')}<div class="illustrated-choices">${choices.map(c=>`<button class="illustrated-card ${c===selected?'selected':''}" data-do="rareselect" data-a="${c.key}" aria-pressed="${c===selected}"><span class="choice-art">${c.kept&&!c.id?DQ.keptArt(c.art):DQ.itemIco(D.ITEMS[c.id||(c.key.startsWith('cache:')?'treasure_chest':'potion_fortune')])}</span>${c.id && DQ.gearMark ? DQ.gearMark(c.id) : ''}<b>${esc(c.name)}</b>${c.id&&DQ.itemReqs(c.id).length?`<span class="req-chips">${UI.reqChips(c.id)}</span>`:''}<span class="stock-price">${UI.money(c.price)}</span>${c.owned||c.locked?'<small>'+(c.owned?'Owned':'Locked')+'</small>':''}</button>`).join('')}</div></section><section class="panel shop-task"><div class="phead"><h2>${esc(selected.name)}</h2></div>
+  return `${stock(choices.map(c=>`<button class="illustrated-card ${c===selected?'selected':''}" data-do="rareselect" data-a="${c.key}" aria-pressed="${c===selected}"><span class="choice-art">${c.kept&&!c.id?DQ.keptArt(c.art):DQ.itemIco(D.ITEMS[c.id||(c.key.startsWith('cache:')?'treasure_chest':'potion_fortune')])}</span>${c.id && DQ.gearMark ? DQ.gearMark(c.id) : ''}<b>${esc(c.name)}</b>${c.id&&DQ.itemReqs(c.id).length?`<span class="req-chips">${UI.reqChips(c.id)}</span>`:''}<span class="stock-price">${UI.money(c.price)}</span>${c.owned||c.locked?'<small>'+(c.owned?'Owned':'Locked')+'</small>':''}</button>`).join(''))}<div class="phead"><h2>${esc(selected.name)}</h2></div>
     <div class="shop-workspace"><div class="shop-purchase">${selected.id ? UI.shopPreview(selected.id) : ''}${selected.kept && !selected.id ? `<div class="shop-item-preview"><span class="shop-item-art">${DQ.keptArt(selected.art)}</span><div><p class="item-base-stats">${esc(selected.does)}</p></div></div>` : ''}<div class="shop-controls"><label for="shop-quantity">Quantity${UI.choiceButtons(`<select id="shop-quantity" data-in="shop-quantity" ${selected.key.startsWith('mat:') ? '' : 'disabled'}>${[1,10,100].map(n => `<option value="${n}" ${selected.count === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}</label></div>
     <div class="shop-action"><button class="btn primary" data-do="rarebuy" data-a="${selected.key}" ${disabled ? 'disabled' : ''}>${selected.owned ? 'Owned' : selected.locked ? 'Locked' : selected.key.startsWith('cache:') ? 'Open' : selected.key.startsWith('tonic:') ? 'Drink' : 'Buy'}${selected.key.startsWith('mat:')?' ×'+selected.count:''} ${UI.money(cost)}</button></div>
     ${selected.text ? `<p class="sm">${esc(selected.text)}</p>` : ''}${!affordable ? `<p class="bad sm">Need ${UI.money(cost - S().coins)} more.</p>` : ''}

@@ -1,5 +1,5 @@
 /* Idlewick: the app shell. Five places in the top bar on desktop (Home, Quests, Town, Shop, Journal; Skills lives in
-   the left rail), the same five with Skills for Shop in the phone bar, tabs inside each, and Hero as the portrait.
+   the left rail), tabs inside each, and Hero as the portrait.
    HUBS below also keeps the older hub ids so old links land in their new place. */
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, { $, $$, ico, fmt, fmtK, esc, clamp } = DQ;
@@ -19,13 +19,11 @@ const HUBS = [
   { id: 'journal', name: 'Journal', ic: 'book', pages: ['bestiary', 'achievements', 'museum', 'skillsummary', 'mastery', 'journal'] },
   { id: 'hero', name: 'Hero', ic: 'bag', pages: ['character', 'tools', 'bank', 'settings'] },
 ];
-/* the page menu along the top (desktop) and the bottom bar (phones): the same five */
-const TOP = ['home', 'skills', 'quests', 'town', 'journal'];
-/* desktop's top bar (owner, 28 Nov 2026: "we don't need skills at the top on desktop, we do need shop though"): the
-   left rail already lists every skill and Combat, so the top bar swaps Skills for the Shop; phones keep the five above */
+/* the page menu along the top (owner, 28 Nov 2026: "we don't need skills at the top on desktop, we do need shop though"): the
+   left rail already lists every skill and Combat, so the top bar has the Shop in its place */
 const TOP_DESK = ['home', 'quests', 'town', 'shop', 'backpack', 'journal'];
 /* the backpack is a sixth place on desktop (owner, 5 Dec 2026: "We should add backpack to the top menu"): it opens the
-   Hero page's backpack and carries the pack's count, and is where gained items fly; phones keep the portrait */
+   Hero page's backpack and carries the pack's count, and is where gained items fly */
 const PACK_ENTRY = { id: 'backpack', name: 'Backpack', ic: 'bag', pages: ['character'] };
 const SHOP_ENTRY = { id: 'shop', name: 'Shop', ic: 'shop', pages: ['shop'] };
 const ALIAS = { world: ['town', 'map'], village: ['town', 'projects'], shop: ['town', 'shop'], guide: ['journal', 'bestiary'] };
@@ -72,7 +70,7 @@ UI.B.notice = (e, page) => {
   e.setAttribute('aria-label', quests ? n + ' current quests' : n + ' available actions');
 };
 /* a dot only for something you can do now: a quest to hand in, a site to finish, a crop to pick, a decision waiting;
-   not new quests on offer or things the shop could sell you (owner, 27 Nov 2026: the phone bar was "very busy") */
+   not new quests on offer or things the shop could sell you (owner, 27 Nov 2026) */
 DQ.nowCount = pages => pages.flatMap(p => DQ.actionTargets ? DQ.actionTargets(p) : []).filter(t => t.kind !== 'quest-new' && t.page !== 'shop').length + (pages.includes('activity') ? (S().inbox || []).length : 0);
 UI.B.hubdot = (e, h) => {
   let n = 0, live = false;
@@ -230,6 +228,8 @@ UI.DO.nowactivity = () => {
 /* ---------- Top bar ---------- */
 /* the running task's quest objective is met: a line under it names the next one (js/quest_tracker.js; '' until it loads) */
 UI.nowNudge = UI.nowNudge || (() => '');
+UI.fitNowName = (b, names) => { if (!b) return; const fits = () => b.scrollHeight <= b.clientHeight + 1 && b.scrollWidth <= b.clientWidth + 1; b.classList.remove('long', 'longest');
+  for (const n of names) { b.textContent = n; if (fits()) return; } b.classList.add('long'); if (!fits()) b.classList.add('longest'); };
 UI.renderHud = () => {
   /* a task that stopped for want of an input is not offered as Resume (it would only say materials are missing): the
      main action is the route to the missing item, named with the verb that gets it ("Catch Raw shrimp") */
@@ -245,6 +245,9 @@ UI.renderHud = () => {
   UI.hudFoe = fight ? fight.id : null;
   const label = fight ? `${fight.boss ? 'Challenging' : 'Fighting'} ${fight.name}` : a ? DQ.actLabel().replace(/ rock$/, '') : '';
   const taskArt = a && (fight ? DQ.monSprite(fight, 48) : a.kind === 'recipe' ? DQ.itemIco(D.ITEMS[Object.keys(DQ.recipeOut(D.RECIPES[a.id]))[0]]) : a.kind === 'alch' ? DQ.itemIco(D.ITEMS[a.id]) : (() => { const n = (D.NODES[a.kind] || []).find(x => x.id === a.id); return n && D.ITEMS[n.item] ? DQ.itemIco(D.ITEMS[n.item]) : DQ.artImage(a.kind, a.id, 48, '', DQ.actLabel()); })());
+  /* a name is never cut off (26 Dec 2026): where "Fighting Lava hound" has no room the card says Lava hound, and a boss goes by
+     the short name everybody uses */
+  const nowNames = fight ? [label, fight.name, (fight.boss && fight.boss.short) || fight.name.replace(/ of the tower$/, '')] : [label, label.replace(/^\S+ /, '')].map((s, i) => i ? s.charAt(0).toUpperCase() + s.slice(1) : s);
   /* the running task shows here and nowhere else (owner, 22 Dec 2026); its hourly rate is this card's tooltip */
   const rate = a && UI.actRate ? UI.actRate() : '';
   const nowEl = $('#nowcard');
@@ -254,6 +257,7 @@ UI.renderHud = () => {
       <span class="bar prog" role="img" aria-label="This action"><i data-prog="@"></i></span>
       ${UI.nowNudge()}<span class="now-f"><button class="now-plan" data-do="plan" data-tip="text:Pace, stop rule and queue"><span data-b="hud:count"></span><span class="hq hb" data-b="hudbuff" hidden></span></button><button class="now-stop" data-do="stop" aria-label="${fight ? 'Retreat' : 'Stop this task'}" data-tip="text:${fight ? 'Retreat' : 'Stop this task'} (Space)"><i class="stop-sq" aria-hidden="true"></i><span class="now-sl">${fight ? 'Retreat' : 'Stop'}</span></button></span></div>`
     : `<div class="now idle${S().lastPlannedStop ? ' stopped' : ''}"><span class="now-k">Now</span><b class="now-idle">${S().lastPlannedStop ? 'Stopped' : 'Nothing running'}</b>${S().lastPlannedStop ? `<small class="now-why" data-tip="text:${esc(S().lastPlannedStop)}">${esc(S().lastPlannedStop)}</small>` : ''}${S().lastAct ? resumeBtn() : `<small>${DQ.data.QM.first_steps && DQ.questState(DQ.data.QM.first_steps) === 'new' ? 'Start with Home\u2019s next step' : 'Pick a skill below to start'}</small>`}</div>`;
+  UI.fitNowName(nowEl && nowEl.querySelector('.now-go b'), nowNames);
   $('#hud').innerHTML = `<div class="h-hero" data-tip="text:Hero level">${UI.portrait(48)}<span class="h-lv mono" data-b="adv"></span></div>
     <div class="h-name"><b>${esc(S().name)}</b><span class="bar" role="img" aria-label="Hero level progress"><i data-b="advbar"></i></span><small>${DQ.heroTitle() ? `<i class="h-title">${esc(DQ.heroTitle())}</i>` : `Hero level <span data-b="adv"></span>, <span data-b="advline"></span>`}</small><div class="hp h-hp" data-tip="text:Health"><span class="bar" role="img" aria-label="Health"><i data-b="hpbar"></i></span><small class="mono" data-b="hptxt"></small></div></div>
     ${UI.petBadge ? UI.petBadge() : ''}${topNav()}
@@ -378,10 +382,10 @@ UI.B.packchip = e => { const n = DQ.packSlots(), m = DQ.packMax(), full = n >= m
     const n = Math.max(rows.length, UI.skillDockOrder ? UI.skillDockOrder().length : rows.length);
     const avail = bottom - top - fixed - gap * Math.max(0, n - 1);
     /* 32 since Athleticism made seventeen rows (4 Dec 2026): at 1280 x 720 seventeen rows of 34 ran 20 px past the window */
-    /* 28 on short windows since the rail gained its group headings and Combat's three style rows (7 Dec 2026): with a task
+    /* 27 since 26 Dec 2026, so the group headings stand 6 px clear of the rows either side of them; 28 on short windows since the rail gained its group headings and Combat's three style rows (7 Dec 2026): with a task
        running, rows of 30 ran 31 px past a 1280 x 720 window */
     const floor = rows.length ? parseFloat(getComputedStyle(rows[0]).minHeight) || 0 : 0; /* a stylesheet's own floor for a row, when it has one */
-    const minimum = Math.max(floor, document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 28 : 32);
+    const minimum = Math.max(floor, document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 27 : 32);
     if (heads.length && Math.floor(avail / n) < minimum) {
       /* the room the headings gave back, measured before they are hidden (12 Dec 2026: measured after, it counted only their
          gaps and the rows came out two or three pixels short, leaving the rail well above the bottom on laptops) */
@@ -397,7 +401,7 @@ UI.B.packchip = e => { const n = DQ.packSlots(), m = DQ.packMax(), full = n >= m
     el.style.setProperty('--dk-h', h + 'px'); document.documentElement.classList.add('dock-fit');
     /* a row cannot go under its emblem's height, so if the rail still runs past its foot, take the rest from the rows */
     const side = el.closest('aside.sidebar'), rows = el.querySelectorAll('.dk').length, over = side ? side.scrollHeight - side.clientHeight : 0;
-    if (over > 1 && rows && h > 28 && !set.busy) { set.busy = true; set(h - Math.ceil(over / rows)); set.busy = false; }
+    if (over > 1 && rows && h > 27 && !set.busy) { set.busy = true; set(h - Math.ceil(over / rows)); set.busy = false; }
   };
   const render0 = UI.renderDock;
   UI.renderDock = () => { render0(); requestAnimationFrame(fit); };

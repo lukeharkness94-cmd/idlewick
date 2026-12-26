@@ -31,9 +31,9 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Open work, in order
 
-1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 11 are built (step 11 on 26 Dec: four places on Home's shelf and a wall
-   in each town house for anything found, letters that notice, achievements as 22 tiles and seventeen feats). Next is step 12 (interface
-   edges and accessibility), then step 13 (housekeeping and a full suite). Every skill has something real at least every ten levels:
+1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 12 are built (step 12 on 26 Dec: "Only what I can buy" on every shelf,
+   arrow keys in lists, bigger Interface sizes, names never cut, small windows). Next is step 13 (housekeeping and a full suite).
+   Every skill has something real at least every ten levels:
    `BARE` in tests/treatises.cjs is empty and stays so.
 2. **Keep the suite green** (see Known test problems).
 
@@ -158,6 +158,17 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same heading.
 
+- 26 Dec (programme step 12: interface edges and accessibility). **js/choice_keys.js** gives each list of choices one Tab stop and the
+  arrow keys (`UI.choiceLists` names the lists). **js/shop_upgrades.js** `UI.shopCan` says what can be bought on each shelf and the
+  switch hides the rest everywhere. **js/scale.js** `MIN_PAGE_W/H` is 1360 × 804, the smallest page a late hero's things fit, and
+  js/uiscale_setting.js has five sizes to 150%. A bigger size makes the page narrower while the window stays wide, so a rule for
+  narrow pages reads `html.lw-1800/.lw-1600/.short`, never `@media (width)` (css/project_tracker.css had one that cut the top menu).
+  In a fight on a short page the tray shows four foods, the foe card is as wide as its two facts and the weak-spot button names the
+  kind of weapon ("Put frost on your staff"). `UI.fitNowName` keeps the Now card's names whole; `DQ.actLabel` had no word for 45
+  recipes (Enchanting, the farm's bench, two brews), which read "undefined …" while they were made. A page's first-visit arrows count
+  as seen once they have been on screen. The last phone code went (the town's drag-to-pan, the bottom bar's list).
+  **scripts/audit-cut.cjs** finds text cut short; **scripts/late-hero.cjs** is the late hero it and `LATE=1` use.
+  Not built, as agreed: text tokens at 15 and 17. Already right: the world card's and tooltips' layers, the desktop minimum window.
 - 26 Dec (programme step 11: finds on show, letters that notice, feats). **js/on_show.js** holds the four shelf places (`S.show`) and
   the walls (`S.houses[town].trophy`) under one key per thing (`relic: curio: find: exhibit: champ: wing: fitting: trophy:`):
   `Q.showPut(key, place)` moves, swaps or puts away and saves or rolls back, `Q.showThing(key)` is null for anything not found,

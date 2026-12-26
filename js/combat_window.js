@@ -66,8 +66,9 @@ const windowHtml = () => {
   const champ = UI.champControls ? UI.champControls(area, needsSupply) : '';
   const controls = champ || (selected ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button>${UI.afterPick && met(selected.id) ? UI.afterPick(selected.id) : ''}</div>` : '');
   /* Rook's line shares the Explore / Track row, so the creatures above keep their names (22 Dec 2026) */
-  const line = UI.boardLine ? UI.boardLine('wanted') : '', foot = controls && line ? controls.replace(/<\/div>$/, line + '</div>') : controls + line;
-  return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head">${quest}${wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${UI.boardLine ? '' : UI.wantedStrip ? UI.wantedStrip() : ''}${foot}</div>`;
+  /* on short windows the way to the hunting ground shares it too, so a whole row goes to the creatures (26 Dec 2026) */
+  const low = !quest && controls && document.documentElement.classList.contains('short'), line = (low ? wtabs : '') + (UI.boardLine ? UI.boardLine('wanted') : ''), foot = controls && line ? controls.replace(/<\/div>$/, line + '</div>') : controls + line;
+  return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head">${quest}${low ? '' : wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${UI.boardLine ? '' : UI.wantedStrip ? UI.wantedStrip() : ''}${foot}</div>`;
 };
 /* the creature the stage is showing: the engine rolls the next creature at once, but the stage (and its header) keep the
    last one until its fall has played out (UI.updateEncounter waits for the hold), so the foe card and the rail's Now
@@ -143,7 +144,7 @@ const shape = () => {
   const body = next && next.querySelector('.cw-next-body'), label = next && next.querySelector('.kit-head .k');
   if (act) {
     if (where) where.remove();
-    /* on desktop the foe card hangs under the creature's health bar on the stage; on phones it stays in the row below */
+    /* the foe card hangs under the creature's health bar on the stage */
     const shown = UI.shownFoeId(), old = x.querySelector('.cw-foe'), html = foeHtml(shown), sig = [shown, !!act.track, S().equip.weapon, DQ.spellOn() && S().spell, Object.keys(S().inv || {}).length, UI.wantedSig ? UI.wantedSig() : ''].join(':');
     const sides = arena ? arena.querySelectorAll(':scope>.side') : [], home = (x.closest('.combat-d') && sides.length > 1 ? sides[sides.length - 1] : null) || body;
     if (!old || old.dataset.sig !== sig || !home || !home.contains(old)) { if (old) old.remove(); if (html && home) { home.insertAdjacentHTML(home === body ? 'afterbegin' : 'beforeend', html); const n = home.querySelector('.cw-foe'); if (n) n.dataset.sig = sig; } }

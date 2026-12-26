@@ -82,7 +82,6 @@
 :root:root:root #view .lr-join .lr-cats .lw-dd-k{display:none}
 :root:root:root #view .lr-join .lr-cats .lw-dropdown,:root:root:root #view .lr-join .lr-cats .lw-dd-btn{width:100%}
 :root:root:root #view .project-card .proj-join{margin-top:12px}
-:root:root:root #view .ench-gains{display:flex;flex-wrap:wrap;gap:12px}
 :root:root:root #view .ench-gain{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:12px;background:#cbded455;border-radius:6px}
 :root:root:root #view .ench-gain small{grid-column:1/-1}
 :root.short:root:root #view :is(.arts-focus,.magic-spell-focus){padding:16px!important;min-height:0}
@@ -115,7 +114,7 @@
 
 /* ---- css/control_language.css ---- */
 /* Semantic controls own their appearance across all skill layouts. Loaded before other layers so these important
-   role rules win over old per-page skins; no gameplay or phone-layout rules live here. */
+   role rules win over old per-page skins; no gameplay rules live here. */
 @layer controls{
 :root{--ui-regular:48px;--ui-compact:40px}
 :root [data-ui-role]{font-family:var(--f-body)!important;font-size:var(--fs-ctl)!important;font-weight:var(--fw-strong)!important;line-height:var(--lh-snug)!important;letter-spacing:normal!important;text-transform:none!important;color:var(--ui-ink)!important;--ink:var(--ui-ink)!important;--ctl-ink:var(--ui-ink)!important;--mute:#454b51!important;border:1px solid var(--ui-control-line)!important;border-radius:8px!important;background:var(--ui-control)!important;box-shadow:0 2px 0 #b6bfc4!important;text-shadow:none!important;opacity:1!important;transition:background-color var(--t-fast) var(--ease-settle),box-shadow var(--t-fast) var(--ease-settle)!important}
@@ -140,7 +139,7 @@
 :root #pagebar [data-ui-role]:hover:not([data-ui-selected=true],.on,[aria-current=page],[aria-selected=true]){background:#ffffff18!important}
 /* Passive requirements are not buttons; source icons remain distinct neutral navigation controls. */
 :root .need-tile{font-size:var(--fs-label)!important}
-:root .activity-metrics,:root .locked-why,:root .study-benefit,:root .ench-gains{font-size:var(--fs-ctl)!important;line-height:var(--lh-body)!important}
+:root .activity-metrics,:root .locked-why,:root .study-benefit{font-size:var(--fs-ctl)!important;line-height:var(--lh-body)!important}
 /* Existing Magic renderer is scene-first, list-second. Put its real list left and the complete stage right. */
 :root #view .magic-task .magic-body>.activity-workspace{display:grid!important;grid-template-columns:minmax(280px,340px) minmax(0,1fr)!important;gap:12px!important;min-width:0!important}
 :root #view .magic-task .activity-workspace>.activity-toolbar{grid-column:1/-1!important;grid-row:1!important}
@@ -266,6 +265,19 @@
 :root #view .combat-abils .ab-tile{column-gap:10px!important;padding-inline:10px!important}
 :root #view .combat-food .food-tile{grid-template-columns:32px minmax(0,1fr)!important;gap:10px!important;padding:7px 10px!important}
 :root #view .combat-food .food-tile>.ic{width:28px!important;height:28px!important;grid-column:1!important;grid-row:1!important;align-self:center!important}
+/* small windows (26 Dec 2026): a full larder ran the tray off the bottom of the page, "+ more" and Eat below with it, and in a
+   fight the tray pushed the stage down to a strip and climbed over it. Food's last two controls share a row and it takes the
+   width the others don't use, so long names need two lines; in a fight "This fight" is the one with room to spare. */
+:root.short.lw-1600 #view .combat-x.cwj:not(.cw-fighting) .combat-hud{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr)!important}
+:root.short.lw-1600 #view .combat-x.cwj.cw-fighting .combat-hud{grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1.1fr)!important}
+:root.short.lw-1600 #view .combat-x .combat-hud>.combat-food{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-content:start}
+:root.short.lw-1600 #view .combat-x .combat-food>*{grid-column:1/-1}
+:root.short.lw-1600 #view .combat-x .combat-food>.food-more{grid-column:1;width:auto!important}
+:root.short.lw-1600 #view .combat-x .combat-food>.food-more~.eat-step{grid-column:2}
+:root #nowcard .now-go b.long{--fs-label:initial!important;font-size:var(--fs-label)!important;-webkit-line-clamp:3!important}:root #nowcard .now-go b.longest{--fs-tag:initial!important;font-size:var(--fs-tag)!important;font-weight:var(--fw-regular)!important}
+:root.short.lw-1600 #view .combat-food .food-tile{padding:4px 8px!important}
+:root.short.lw-1600 #view .cw-area-choice{gap:4px!important}:root.short.lw-1600 #view .cw-area-choice small>.ic{display:none!important}:root.short.lw-1600 #view .cw-area-choice :is(b,small){white-space:nowrap}
+:root.short.lw-1600 #view .cw-area-h>.cw-champ{padding-inline:8px!important}
 :root #view .combat-food .food-tile>span:not(.ic){grid-column:2!important;min-width:0!important}
 :root .need-tile{column-gap:8px!important}
 :root .need-tile>.ic{flex:none!important;margin:0!important}
@@ -377,3 +389,14 @@
 /* the Museum's strip of things still to find: dark silhouettes only, never their colours */
 @layer rollout{:root:root:root:root #view .mu-rest-strip :is(img,canvas,svg,.item-art){width:36px!important;height:36px!important;filter:brightness(0)!important;opacity:.5!important}
 :root:root:root:root #view .mu-rest-strip .mu-ic{opacity:1!important;filter:brightness(0) opacity(.5)!important}}
+/* step 12 (26 Dec 2026): a recipe column's line on what a locked bench waits for wraps inside its card, and the backpack's two
+   small side buttons stay inside their panel in the smallest windows */
+@layer controls{:root:root:root:root #view .lr-recipes .lr-cat .lr-c-count{white-space:normal!important;min-width:0;text-align:left}
+/* on a short page the farm shows a whole row of plots, and the skill's extras under it scroll instead */
+:root:root:root.short #view>.farm-estate[data-section="fields"] .estate-land>.estate-zones{flex:1 0 254px!important}
+:root:root:root.short #view>.farm-estate[data-section="fields"] .estate-fields>.plots{grid-auto-rows:152px!important}
+:root:root:root.short #view>.farm-estate[data-section="fields"] .estate-land>.dp-farm{flex:0 1 auto!important;min-height:0!important;overflow-y:auto!important;scrollbar-width:thin}
+:root:root #view div:has(>.page-ribbon+[data-do=qtitle]){display:flex!important;flex-flow:row wrap!important;align-items:center!important;gap:8px 14px!important}
+:root:root #view .quest-journal-layout .qrow>.state.new{padding:1px 7px!important}
+html.short.lw-1600:root:root #view>.character-layout>.col>.char-side-tabs{gap:6px!important}
+html.short.lw-1600:root:root #view>.character-layout>.col>.char-side-tabs>.btn{padding-inline:4px!important}}

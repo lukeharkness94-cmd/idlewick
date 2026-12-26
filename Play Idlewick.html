@@ -178,7 +178,6 @@
 :root:root:root #view .lr-join .lr-cats .lw-dd-k{display:none}
 :root:root:root #view .lr-join .lr-cats .lw-dropdown,:root:root:root #view .lr-join .lr-cats .lw-dd-btn{width:100%}
 :root:root:root #view .project-card .proj-join{margin-top:12px}
-:root:root:root #view .ench-gains{display:flex;flex-wrap:wrap;gap:12px}
 :root:root:root #view .ench-gain{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:12px;background:#cbded455;border-radius:6px}
 :root:root:root #view .ench-gain small{grid-column:1/-1}
 :root.short:root:root #view :is(.arts-focus,.magic-spell-focus){padding:16px!important;min-height:0}
@@ -230,7 +229,7 @@
 :root #pagebar [data-ui-role]:is([data-ui-selected=true],.on,[aria-current=page],[aria-selected=true]){background:#d6e4f0!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important;border-color:transparent!important;box-shadow:none!important}
 :root #pagebar [data-ui-role]:hover:not([data-ui-selected=true],.on,[aria-current=page],[aria-selected=true]){background:#ffffff18!important}
 :root .need-tile{font-size:var(--fs-label)!important}
-:root .activity-metrics,:root .locked-why,:root .study-benefit,:root .ench-gains{font-size:var(--fs-ctl)!important;line-height:var(--lh-body)!important}
+:root .activity-metrics,:root .locked-why,:root .study-benefit{font-size:var(--fs-ctl)!important;line-height:var(--lh-body)!important}
 :root #view .magic-task .magic-body>.activity-workspace{display:grid!important;grid-template-columns:minmax(280px,340px) minmax(0,1fr)!important;gap:12px!important;min-width:0!important}
 :root #view .magic-task .activity-workspace>.activity-toolbar{grid-column:1/-1!important;grid-row:1!important}
 :root #view .magic-task .activity-workspace>.activity-choices{grid-column:1!important;grid-row:2!important;min-width:0!important;max-width:100%!important}
@@ -350,6 +349,16 @@
 :root #view .combat-abils .ab-tile{column-gap:10px!important;padding-inline:10px!important}
 :root #view .combat-food .food-tile{grid-template-columns:32px minmax(0,1fr)!important;gap:10px!important;padding:7px 10px!important}
 :root #view .combat-food .food-tile>.ic{width:28px!important;height:28px!important;grid-column:1!important;grid-row:1!important;align-self:center!important}
+:root.short.lw-1600 #view .combat-x.cwj:not(.cw-fighting) .combat-hud{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr)!important}
+:root.short.lw-1600 #view .combat-x.cwj.cw-fighting .combat-hud{grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1.1fr)!important}
+:root.short.lw-1600 #view .combat-x .combat-hud>.combat-food{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-content:start}
+:root.short.lw-1600 #view .combat-x .combat-food>*{grid-column:1/-1}
+:root.short.lw-1600 #view .combat-x .combat-food>.food-more{grid-column:1;width:auto!important}
+:root.short.lw-1600 #view .combat-x .combat-food>.food-more~.eat-step{grid-column:2}
+:root #nowcard .now-go b.long{--fs-label:initial!important;font-size:var(--fs-label)!important;-webkit-line-clamp:3!important}:root #nowcard .now-go b.longest{--fs-tag:initial!important;font-size:var(--fs-tag)!important;font-weight:var(--fw-regular)!important}
+:root.short.lw-1600 #view .combat-food .food-tile{padding:4px 8px!important}
+:root.short.lw-1600 #view .cw-area-choice{gap:4px!important}:root.short.lw-1600 #view .cw-area-choice small>.ic{display:none!important}:root.short.lw-1600 #view .cw-area-choice :is(b,small){white-space:nowrap}
+:root.short.lw-1600 #view .cw-area-h>.cw-champ{padding-inline:8px!important}
 :root #view .combat-food .food-tile>span:not(.ic){grid-column:2!important;min-width:0!important}
 :root .need-tile{column-gap:8px!important}
 :root .need-tile>.ic{flex:none!important;margin:0!important}
@@ -439,6 +448,14 @@
 :root:root:root:root #view .lr-study .study-slot.empty>small{grid-area:t;white-space:normal!important;min-width:0;font:var(--fw-regular) var(--fs-meta)/var(--lh-snug) var(--f-body);color:#4a5560}}
 @layer rollout{:root:root:root:root #view .mu-rest-strip :is(img,canvas,svg,.item-art){width:36px!important;height:36px!important;filter:brightness(0)!important;opacity:.5!important}
 :root:root:root:root #view .mu-rest-strip .mu-ic{opacity:1!important;filter:brightness(0) opacity(.5)!important}}
+@layer controls{:root:root:root:root #view .lr-recipes .lr-cat .lr-c-count{white-space:normal!important;min-width:0;text-align:left}
+:root:root:root.short #view>.farm-estate[data-section="fields"] .estate-land>.estate-zones{flex:1 0 254px!important}
+:root:root:root.short #view>.farm-estate[data-section="fields"] .estate-fields>.plots{grid-auto-rows:152px!important}
+:root:root:root.short #view>.farm-estate[data-section="fields"] .estate-land>.dp-farm{flex:0 1 auto!important;min-height:0!important;overflow-y:auto!important;scrollbar-width:thin}
+:root:root #view div:has(>.page-ribbon+[data-do=qtitle]){display:flex!important;flex-flow:row wrap!important;align-items:center!important;gap:8px 14px!important}
+:root:root #view .quest-journal-layout .qrow>.state.new{padding:1px 7px!important}
+html.short.lw-1600:root:root #view>.character-layout>.col>.char-side-tabs{gap:6px!important}
+html.short.lw-1600:root:root #view>.character-layout>.col>.char-side-tabs>.btn{padding-inline:4px!important}}
 </style>
 <style>
 @layer refinements{
@@ -541,10 +558,8 @@ background:#3c4a59!important;box-shadow:0 2px 0 #10192380,inset 0 1px #ffffff1f!
 }
 
 @layer refinements{
-@media(min-width:1301px){
-:root[data-project-tracker][data-project-tracker] #hud #topnav{gap:4px!important;justify-content:flex-start!important;align-self:center!important}
-:root[data-project-tracker][data-project-tracker] #hud #topnav>.tnav{height:46px!important;min-height:46px!important;letter-spacing:0!important}
-}
+:root[data-project-tracker][data-project-tracker]:not(.lw-1600) #hud #topnav{gap:4px!important;justify-content:flex-start!important;align-self:center!important}
+:root[data-project-tracker][data-project-tracker]:not(.lw-1600) #hud #topnav>.tnav{height:46px!important;min-height:46px!important;letter-spacing:0!important}
 @media(min-width:1551px){:root[data-project-tracker][data-project-tracker] #hud #topnav>.tnav{gap:8px!important}}
 :root[data-project-tracker][data-project-tracker] .lr-flow .activity-choices .page-ribbon{translate:none!important;gap:10px!important}
 :root[data-project-tracker][data-project-tracker] #pagebar:not(:empty){padding:6px!important}
@@ -744,7 +759,7 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
 :root.short #combatnav .cg-tile :is(.cg-t,.bar){grid-column:2!important;grid-row:1!important}
 :root.short #combatnav .cg-tile .bar{align-self:end!important;height:3px!important;margin:0 0 -1px!important}
 :root.short #combatnav .combat-entry{height:32px!important}
-:root.short #skilldock .dk-group{padding-top:2px!important;line-height:var(--lh-tight)!important}
+:root.short #skilldock .dk-group{padding:3.5px 0 2.5px 8px!important;line-height:var(--lh-tight)!important}
 :root .workspace-options{align-self:stretch!important;min-height:0!important;max-height:100%!important}
 :root .activity-choices{max-height:100%!important;min-height:0!important}
 
@@ -826,8 +841,7 @@ html:root:root body #rw-strip button.rw-need.rw-go:is(:hover,:focus-visible) .rw
 :root .wt-who{display:grid;line-height:var(--lh-tight)}
 :root .wt-title{font-family:var(--f-px);font-weight:var(--fw-regular);font-size:var(--fs-h2)}
 :root .wanted-strip :is(.wt-who,.wt-count,.wt-pay) small{font-size:var(--fs-meta)!important;color:#4d4232!important;opacity:1!important}
-:root .wt-line{margin:0;font-size:var(--fs-body);font-style:italic;line-height:var(--lh-snug);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-:root .wt-mid:has(.wt-tally) .wt-line{-webkit-line-clamp:1}
+:root .wt-line{margin:0;font-size:var(--fs-body);font-style:italic;line-height:var(--lh-snug)}
 :root .wt-count{display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:center}
 :root .wt-count b{font-size:var(--fs-h3);font-weight:var(--fw-strong);white-space:nowrap}
 :root .wt-mid{display:grid;gap:4px}:root .wt-num{display:grid;line-height:var(--lh-tight)}
@@ -1237,7 +1251,7 @@ html:not(.lw-1600):root:root #view .lr-recipes .activity-stage>.activity-caption
 @property --fs-meta{syntax:'<length>';inherits:false;initial-value:14px}
 @property --fs-label{syntax:'<length>';inherits:false;initial-value:16px}
 @property --fs-body{syntax:'<length>';inherits:false;initial-value:16px}
-:root{--fs-tag:14px;--fs-meta:14px;--fs-label:16px;--fs-body:16px;--fs-ctl:18px;--fs-read:18px;--fs-h3:20px;--fs-h2:24px;--fs-h1:32px;--fs-display:32px;--fs-hero:40px;--fs-big:48px;--fs-title:76px;--fs-title-phone:52px}
+:root{--fs-tag:14px;--fs-meta:14px;--fs-label:16px;--fs-body:16px;--fs-ctl:18px;--fs-read:18px;--fs-h3:20px;--fs-h2:24px;--fs-h1:32px;--fs-display:32px;--fs-hero:40px;--fs-big:48px;--fs-title:76px}
 
 :root{--lh-tight:1.1;--lh-snug:1.25;--lh-body:1.4;--lh-read:1.5;--fw-regular:400;--fw-strong:600;--fw-heading:700;--ls-caps:.08em}
 b,strong{font-weight:var(--fw-strong)}
@@ -2051,7 +2065,6 @@ h2{font-size:var(--fs-h2)}h3{font-size:var(--fs-read)}
 .aslot{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:10px;background:var(--ground);border:1px solid color-mix(in srgb,var(--c,var(--line2)) 55%,var(--line))}
 .aslot.empty{border-style:dashed;opacity:.85}.aslot small{color:var(--dim)}
 .tbar{display:flex;align-items:center;gap:10px}.tbar .bar{flex:1;height:8px}.tbar .bar i{background:var(--c,var(--brass))}.tbar small{white-space:nowrap}
-.techbranch .phead h2{display:flex;align-items:center;gap:8px;color:var(--ink)}.techbranch .phead h2 .ic{color:var(--c)}
 .techgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .tech{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:10px;background:var(--panel2);border:1px solid color-mix(in srgb,var(--c) 40%,var(--line))}
 .tech p{margin:0;font-size:var(--fs-meta);color:var(--ink)}.tech .th{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tech .th small{color:var(--dim)}
@@ -2264,7 +2277,7 @@ body[data-page="quests"] .quest.ready { animation:none; }
 .shop-workspace > *,.combat-workspace > *,.worker-panels > *{ min-width: 0; }
 .shop-comparison:empty { display: none; }
 .shop-comparison .cmp { margin-top: 12px; }
-.worker-mobile-tabs,.character-mobile-tabs{ display: none; }
+
   .shop-workspace:has(.shop-comparison:not(:empty)) { grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr); gap: 28px; }
   .shop-task { max-width: none; }
   .combat-workspace { grid-template-columns: minmax(0, 1.15fr) minmax(300px, 1fr); }
@@ -2878,15 +2891,11 @@ body[data-tod="night"] .tod-tint{background:linear-gradient(#0a1440a0,#1a2450b0)
 .door-note{order:9;justify-self:start;padding:12px 16px;background:#fbfbf9;color:#22262b;border-radius:8px;box-shadow:0 3px 0 var(--card-edge);font-style:italic;max-width:520px}
 .door-note p{margin:0 0 4px}.door-note small{color:#4a545b;font-style:normal}
 .wb-digest .wb-encounter-count{justify-self:start}.wb-cook{order:8;justify-self:start}.wb-noticed .linkish{padding:0 2px}
-.night-home{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:linear-gradient(#0e1838,#182448);border-color:#2a3a6a}
-.night-home p{margin:4px 0 0;color:#d8dcf0}.night-home .k{color:#9ab0ff}
-.nh-art{position:relative;display:block}.nh-art img{width:96px!important;height:80px!important}
-.nh-glow{position:absolute;inset:30% 30% 20% 30%;background:radial-gradient(#ffd060a0,transparent 70%);animation:tell-pulse 3s ease-in-out infinite}
 .nh-fire .ic{width:32px;height:32px}
 .t-last{display:block;color:var(--brass);margin-top:2px}
-.calm .weather,.calm .scene-folk,.calm .scene-pet.hop,.calm .slot[data-fresh],.calm #av-foe.tell::before,.calm .encounter-arena.shake,.calm .nh-glow{animation:none!important}
+.calm .weather,.calm .scene-folk,.calm .scene-pet.hop,.calm .slot[data-fresh],.calm #av-foe.tell::before,.calm .encounter-arena.shake{animation:none!important}
 .calm .weather{display:none}
-@media (prefers-reduced-motion:reduce){.weather{display:none}.scene-folk,.scene-pet.hop,.slot[data-fresh],#av-foe.tell::before,.encounter-arena.shake,.nh-glow{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.weather{display:none}.scene-folk,.scene-pet.hop,.slot[data-fresh],#av-foe.tell::before,.encounter-arena.shake{animation:none!important}}
 .scene-pet.floats{bottom:70px;animation:folk-idle 2.4s ease-in-out infinite}
 .herb-path{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
 .herb-path li{display:flex;flex-direction:column;gap:3px}.herb-path li small{color:var(--dim)}
@@ -3341,7 +3350,7 @@ html.has-backdrop .sidebar .dock .dk-h{background:none!important}
 .quest-face .folk-face{width:96px;height:96px}
 .folk-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,520px);gap:14px;align-items:start;min-height:0}
 .folk-list{margin:0;min-width:0}
-.folk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.folk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:10px}
 .folk-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);cursor:pointer;text-align:center}
 .folk-card .folk-face{width:64px;height:64px;border-radius:10px;background:color-mix(in srgb,var(--brass) 10%,var(--ground))}
 .folk-card b{font:var(--fw-strong) var(--fs-label) var(--f-ui)}.folk-card small{color:var(--mute);font-size:var(--fs-tag)}
@@ -3413,7 +3422,6 @@ html.lw-wide #view>.combat-dashboard{grid-template-columns:minmax(0,1100px) minm
 .village-map{min-width:0;text-align:center}
 .village-map .phead{text-align:left}
 .village-pan{position:relative;overflow:auto;max-height:calc(var(--vh100, 100vh) - 380px);border-radius:10px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--brass,#c8a04a) transparent;cursor:grab;line-height:0}
-.village-pan.dragging{cursor:grabbing;user-select:none}
 .village-scene{position:relative;display:block;line-height:0;margin:0;width:100%}
 .village-scene>img.scene{display:block;width:100%;height:auto!important;aspect-ratio:16/9;border-radius:0}
 .village-scene[data-scale]>img.scene{height:100%!important;aspect-ratio:auto}
@@ -3749,7 +3757,7 @@ html.short .estate-fields .plot .pspr{height:32px}html.short .estate-fields .plo
 .quest-reveal{box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;min-width:0;max-width:100%;overflow:hidden}.quest-reveal .qrv-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}.quest-reveal .qrv-tile{min-width:0;padding:8px}.quest-reveal .qrv-art{height:48px}.quest-reveal .qrv-art img{max-width:48px;max-height:48px}.quest-reveal .qrv-thanks{font-size:var(--fs-body);margin:6px 0}.quest-reveal .qrv-head{gap:12px}.quest-reveal .qrv-face{max-width:64px;max-height:64px}
 .beast-list{overflow:hidden;display:flex;flex-direction:column}.beast-owned{flex:none;grid-template-columns:repeat(3,minmax(0,1fr))}.beast-owned .beast-choice{padding:4px}.beast-owned .beast-choice img{max-width:48px;max-height:48px}.beast-targets{grid-template-columns:repeat(2,minmax(0,1fr));flex:1;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}.beast-targets .beast-choice{padding:6px;min-height:0}.beast-targets .beast-choice img{max-width:48px;max-height:48px}.beast-mobile-tab{display:none}
 .battle-companion{position:absolute;left:26%;bottom:90px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}.battle-companion img{max-width:48px;max-height:48px}.battle-companion small{font-size:var(--fs-tag);color:var(--ink);background:var(--panel2);padding:2px 5px;border-radius:6px}
-.estate-mobile-tabs{display:none}.estate-action-group{display:contents}
+.estate-action-group{display:contents}
 #combatnav .combat-entry .hubdot.live{left:0;right:auto;top:6px;bottom:6px;width:3px;height:auto;border-radius:2px;animation:none;box-shadow:none}
 .routed-locked{flex:none!important;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.routed-locked h3{margin:0}.routed-locked p{margin:0}.routed-locked img{max-width:48px;max-height:48px}
 
@@ -3778,14 +3786,14 @@ html.short .estate-fields .plot .pspr{height:32px}html.short .estate-fields .plo
 .calm :is(.story-landscape,.story-hero,.story-restoration img,.restoration-highlight){animation:none!important}@media(prefers-reduced-motion:reduce){:is(.story-landscape,.story-hero,.story-restoration img,.restoration-highlight){animation:none!important}}
 .estate-section-tabs{margin:6px 0 10px}.estate-zones{grid-template-columns:1fr!important;align-items:start}.estate-zones h3{justify-content:flex-start;gap:12px;flex-wrap:wrap}.estate-zones h3>span{margin-right:auto}.estate-zones h3 .estate-expand{max-width:230px;white-space:normal}.estate-fields,.estate-pasture{height:100%;align-content:start}.estate-fields>.plots{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important;grid-auto-rows:120px;flex:0 1 auto;align-content:start;gap:8px}.estate-fields .plot{height:120px!important;min-height:120px!important;max-height:120px;display:flex;flex-direction:column;justify-content:center;gap:4px}.estate-fields .plot .pspr{height:40px}.estate-pasture>.pens{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important;grid-auto-rows:150px;flex:0 1 auto;align-content:start;gap:8px}.estate-supply-tabs{margin-bottom:8px}
 .farm-estate:is([data-section="fields"],[data-section="seeds"]) :is(.estate-pasture,[data-zone="pens"]),.farm-estate:is([data-section="pens"],[data-section="animals"]) :is(.estate-fields,[data-zone="fields"]){display:none!important}
-html.short .estate-scenery{height:50px}.estate-mobile-tabs{display:none!important}.estate-supply-tabs button{pointer-events:none}.estate-supply-tabs button:not(.on){display:none}.estate-fields>.plots{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}.estate-pasture>.pens{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important}
+html.short .estate-scenery{height:50px}.estate-supply-tabs button{pointer-events:none}.estate-supply-tabs button:not(.on){display:none}.estate-fields>.plots{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}.estate-pasture>.pens{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important}
 #app>main>#view:has(>.farm-estate){display:flex!important;flex-direction:column;overflow:hidden;gap:10px}#view>.farm-estate{height:auto;flex:1;min-height:0}#view:has(>.farm-estate)>.page-help{position:fixed;right:18px;bottom:14px;margin:0;z-index:6}.estate-supply-tabs{display:none!important}.estate-supply-title{margin:0 0 8px}
 .estate-zones{align-items:stretch}.estate-fields,.estate-pasture{width:100%;min-width:0}
 
 .story-line:focus-visible{outline:none}
-.mobile-skill-switch,.mobile-combat-switch{display:none!important}
+
 .estate-section-tabs .btn.on{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 15%,var(--panel2));box-shadow:inset 0 -2px var(--brass)}
-.estate-mobile-tabs .btn:is([data-a="fields"],[data-a="seeds"]){border-bottom-color:#c6a16d}.estate-mobile-tabs .btn:is([data-a="pens"],[data-a="animals"]){border-bottom-color:#8bb277}
+
 .estate-pages{align-items:center;white-space:nowrap}.estate-pages>span{font:var(--fw-regular) var(--fs-meta) var(--f-ui);color:var(--ink)}
 .story-error{color:var(--bad);font-size:var(--fs-body);margin:0}
 .estate-section-tabs{gap:10px}.estate-section-tabs .btn{min-height:58px;padding:7px 14px;gap:10px;justify-content:flex-start;transition:background-color var(--t-base) var(--ease-settle),border-color var(--t-base) var(--ease-settle),box-shadow var(--t-base) var(--ease-settle)}.estate-section-tabs .btn>span{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.estate-section-tabs .btn b{font-size:var(--fs-read)}.estate-section-tabs .btn small{font:var(--fw-regular) var(--fs-meta) var(--f-body);color:var(--mute)}.estate-section-tabs .btn img{width:32px;height:32px;object-fit:contain;flex:none;image-rendering:pixelated}.estate-section-tabs [data-a="fields"]{border-color:#a78955;border-radius:6px;background:linear-gradient(135deg,color-mix(in srgb,#b68b41 20%,var(--panel)),var(--panel2))}.estate-section-tabs [data-a="pens"]{border-color:#5f9a86;border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,#589d82 20%,var(--panel)),var(--panel2))}.estate-section-tabs [data-a="fields"].on{border-color:#e2b967;box-shadow:inset 0 -3px #e2b967;background:linear-gradient(135deg,color-mix(in srgb,#bd944e 30%,var(--panel)),var(--panel2))}.estate-section-tabs [data-a="pens"].on{border-color:#a6d9be;box-shadow:inset 0 -3px #a6d9be;background:linear-gradient(135deg,color-mix(in srgb,#599d80 30%,var(--panel)),var(--panel2))}
@@ -3895,7 +3903,6 @@ html.short .bp-art{width:56px;height:56px}
 
 .est-count{display:inline-flex;align-items:baseline;gap:4px;margin-left:auto;padding:2px 9px;border-radius:999px;font:var(--fw-strong) var(--fs-label) var(--f-ui);font-style:normal;color:#2a1a06!important;background:#f3d58a!important;border:1px solid #b8862f}
 .est-count i{font:var(--fw-strong) var(--fs-tag) var(--f-ui);font-style:normal}
-.estate-mobile-tabs .est-count{padding:0 5px;font-size:var(--fs-tag);margin-left:2px}
 .estate-trough-inline{display:inline-flex;align-items:center;margin-left:6px;font-size:var(--fs-label)}.estate-trough-inline>*{margin:0!important}
 
 .est-count i{color:#2a1a06!important}
@@ -3913,7 +3920,6 @@ html.short .bp-art{width:56px;height:56px}
 .ench-item .pxi,.ench-item img{width:48px;height:48px}
 .ench-main{display:grid;gap:6px;min-width:0}.ench-name{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .ench-pips{display:inline-flex;gap:3px}.ench-pips i{width:10px;height:10px;transform:rotate(45deg);border:1px solid #9d7ce8;background:transparent}.ench-pips i.on{background:#b48cff;box-shadow:0 0 6px #b48cff88}
-.ench-gains{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .ench-gain{display:inline-flex;align-items:baseline;gap:5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);font-size:var(--fs-label)}.ench-gain small{font-size:var(--fs-tag);color:var(--mute)}.ench-gain i{font-style:normal;color:var(--mute)}.ench-gain .up{color:var(--good)}
 .need-tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .need-tile{display:inline-grid;grid-template-columns:auto auto;align-items:center;gap:8px;padding:5px 10px 5px 6px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2)}
@@ -4007,7 +4013,7 @@ html:not(.short) .combat-d .where .wh-heads>.wh-head img{width:40px!important;he
 .guide-index{display:flex;flex-direction:column;gap:4px}
 .gi-group{margin:10px 0 2px;font:var(--fw-strong) var(--fs-label) var(--f-ui);color:var(--ink)}
 .gi{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:2px 8px;padding:6px 8px;border:1px solid transparent;border-radius:8px;background:none;color:inherit;text-align:left;cursor:pointer}
-.gi svg,.gi img{width:22px;height:22px}.gi b{font:var(--fw-regular) var(--fs-body) var(--f-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gi em{font-style:normal;font-size:var(--fs-tag);color:var(--mute)}
+.gi svg,.gi img{width:22px;height:22px}.gi b{font:var(--fw-regular) var(--fs-body) var(--f-ui)}.gi em{font-style:normal;font-size:var(--fs-tag);color:var(--mute)}
 .gi .bar{grid-column:1/-1;height:3px}.gi .bar i{background:var(--brass)}
 .gi:hover{border-color:var(--line)}.gi.on{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 14%,transparent)}
 .ga-k{margin:10px 0 6px}
@@ -5466,7 +5472,6 @@ html.calm .activity-scene.hunt .scene-target,html.calm .activity-scene.hunt .hun
 .fight-supply{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;color:var(--bad);font-size:var(--fs-meta)}
 
 #skilldock .dk-requirements{width:100%;margin-block:2px;white-space:normal}
-.phone-skill-picker .dk-requirements{grid-column:1/-1}
 .skill-requirement-group{margin-top:16px}
 .skill-requirement-group h3{margin:0 0 8px}
  #view>.skill-summary{min-height:0;max-height:100%;display:flex;flex-direction:column}
@@ -5538,7 +5543,7 @@ html:has(.home-glance) #hud .h-stats{display:revert}
 #fx .fl{background:rgba(22,17,12,.82);padding:2px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18);text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 1px 6px #000;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 #fx .fl.over-fighter{translate:0 -100%}
 
-#nowcard .now-go b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:clip;overflow-wrap:normal;word-break:normal;line-height:var(--lh-tight);margin-right:-10px;padding-right:10px}
+#nowcard .now-go b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:clip;overflow-wrap:normal;word-break:normal;line-height:var(--lh-tight);margin-right:-10px;padding-right:2px}
 
 body:has(.modal) #toastlayer .toast{top:calc(14px + env(safe-area-inset-top,0px));bottom:auto}
 
@@ -5683,7 +5688,7 @@ html.calm .petted,html.calm .petted img{animation:none}
 .hearth-note:hover{translate:0 -1px}
 .home-scene>.home-viewswap{left:auto;right:12px;bottom:auto;top:12px;z-index:6}
 html.calm .hearth>.hearth-dim{transition:none}
-.hearth-spot .hearth-more{position:absolute;right:-4px;bottom:-4px;padding:1px 5px;border-radius:var(--r-info,4px);font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-ui);color:#3a2a18;background:#f4dc8a;pointer-events:none}
+.hearth-spot .hearth-more{position:absolute;right:-2px;bottom:-4px;padding:1px 4px;border-radius:var(--r-info,4px);font:var(--fw-strong) var(--fs-tag)/var(--lh-snug) var(--f-ui);color:#3a2a18;background:#f4dc8a;pointer-events:none}
 .hearth-spot.hearth-letter:not(:hover):not(:focus-visible){box-shadow:0 0 14px 1px rgba(255,214,140,.28)!important}
 html.calm .hearth-spot.hearth-letter{transition:none}
 .hearth-spot.town-giver{z-index:4}
@@ -6198,7 +6203,6 @@ html.calm :is(.depth,.activity-preparation) .just-unlocked{animation:none;box-sh
 .dp-m.dp-bait.on{background:var(--nav-on,var(--brass))}
 .dp-m.dp-bait .dp-ipic{display:inline-flex;width:32px;height:32px}
 .dp-bait.idle{opacity:.7}
-.dp-fence.idle{opacity:.7}
 .dp-lt{display:flex;flex-direction:column;gap:3px;min-width:132px}
 .dp-lbar{display:block;height:7px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden}
 .dp-lbar i{display:block;height:100%;background:var(--brass);border-radius:4px}
@@ -6320,7 +6324,6 @@ html.short .combat-equipped h3{justify-content:flex-start;gap:6px}html.short .mu
 .first-study .btn{min-height:44px}
 .dp-farm .first-action{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px}
 
-.phone-skill-picker button[data-do=pickphoneskill] span{font-size:var(--fs-read)}
 
 #view .activity-caption :is(.activity-metrics,.flo-chance),
 #view :is(.sh-flo,.sh-next-line,.sh-next-k){
@@ -6463,10 +6466,12 @@ html.short .combat-equipped h3{justify-content:flex-start;gap:6px}html.short .mu
   html.short .cw-window .cw-area-choice{min-height:32px}
   html.short .cw-window .cw-creature-choice{min-height:34px}
   html.short .cw-window .cw-head .btn.sm{min-height:28px}
+  .cw-selection>.cw-tabs{margin-left:auto}.cw-selection>.cw-tabs+*{margin-left:0!important}
   .cw-selection>.btn{min-height:40px;white-space:nowrap}
   .cw-area-choice,.cw-creature-choice{display:flex;align-items:center;gap:6px;min-width:0}
   .cw-area-choice{width:100%;justify-content:space-between;min-height:36px;padding:3px 6px;text-align:left}
-  .cw-creature-choice{flex-direction:column;justify-content:center;width:100%;gap:0;min-height:38px;padding:2px}
+  .cw-creature-choice{flex-direction:column;justify-content:center;width:100%;gap:0;min-height:38px;padding:2px;flex:1 0 auto}
+  #view .cw-window .cw-creature-choice>b{white-space:normal;overflow:visible;line-height:var(--lh-tight)}
   .cw-creature-choice[aria-pressed=true],.cw-area-choice[aria-pressed=true]{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 24%,var(--panel2))}
   .cw-window:not(.cw-window-hunt) .cw-areas{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-content:start}
   .cw-window:not(.cw-window-hunt) .cw-mons{grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:4px}
@@ -6725,6 +6730,7 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 
 #view .combat-d .encounter-arena>.side>.cw-foe{position:absolute;top:-4px;right:0;left:auto;z-index:3;width:var(--hud-w);box-sizing:border-box;display:flex!important;flex-direction:column;gap:6px;margin:0;padding:8px 10px!important;border:0;border-radius:10px;background:#3c4a59;box-shadow:0 3px 0 rgba(10,16,24,.5);color:#eef2f4;
   --ink:#eef2f4;--mute:#c9d4dd;--good:#a9dba4;--bad:#ffb3a6;translate:none!important}
+#view .combat-d .encounter-arena>.side>.cw-foe:not(:hover):not(:focus-within){width:fit-content;max-width:var(--hud-w)}
 html.short #view .combat-d .encounter-arena>.side>.cw-foe{top:-6px;padding:6px 8px!important;gap:4px}
 #view .combat-d .encounter-arena>.side>.cw-foe .cw-ft-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #view .combat-d .encounter-arena>.side>.cw-foe .cw-ft-row:empty{display:none}
@@ -7526,7 +7532,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   :is(.pin.ready,.pinchip.ready){box-shadow:0 0 18px -6px var(--brass)!important}
   .goal.ready{box-shadow:0 0 20px -8px var(--c)!important}
   .carrot.ready{box-shadow:0 0 22px -8px var(--brass)!important}
-  
+    
   .srow.spotlight{box-shadow:0 -12px 34px -8px rgba(0,0,0,.55)!important}
   
   .now.here{background-color:color-mix(in srgb,var(--brass) 12%,var(--panel))!important}
@@ -7715,7 +7721,7 @@ html.lw-1600 #hud .topnav>.tnav-pack.near .tnav-n{color:#6d4708}
 html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
 
   :root:root #app>main>#view:not(:has(> .scholarship-grid)){display:flex;flex-direction:column}
-  :root:root #app>main>#view>:nth-last-child(1 of :not(.page-help,[hidden],.character-mobile-tabs)){flex:1 0 auto}
+  :root:root #app>main>#view>:nth-last-child(1 of :not(.page-help,[hidden])){flex:1 0 auto}
   :root:root:root:root #app>main>#view>:is(.qlayout,.shop-shell,.farm-estate,.tower-cutaway,.guild-layout){flex:1 1 0;min-height:0}
   :root:root #view>:is(.chargrid,.worker-panels,.settings-workspace,.setgrid,.home-activity-details){align-items:stretch!important}
   :root:root #view>.chargrid:not(.character-layout)>.col,:root:root #view>.settings-workspace>.settings-col{display:flex!important;flex-direction:column;gap:var(--sp-3)}
@@ -7745,6 +7751,7 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
   :root:root #view>.character-layout .equip-fightline{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px}
   :root:root #view>.character-layout .equip-fightline>.nw{grid-column:1}
   :root:root #view>.character-layout .equip-fightline>.linkish{grid-column:2;grid-row:1/3}
+  @container (max-width:230px){:root:root #view>.character-layout .equip-fightline>.linkish{grid-column:1;grid-row:auto;justify-self:start;margin-top:6px}}
   :root:root #view #packgrid>.slot-free{border-radius:8px;background:rgb(0 0 0/.06);box-shadow:inset 0 0 0 2px rgb(0 0 0/.08)}
   :root:root #view #detailbox:has(> .detail-empty){display:flex!important;flex-direction:column}
   :root:root #view #detailbox>.detail-empty{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
@@ -9055,7 +9062,7 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
 <script>
 (() => {
   const DQ = window.DQ, root = document.documentElement, BASE = 1920, BASE_H = 1080, MIN_ZOOM = 0.85,
-    MIN_PAGE_W = 1176, MIN_PAGE_H = 736;
+    MIN_PAGE_W = 1360, MIN_PAGE_H = 804;
   DQ.zoom = 1;
   DQ.toPage = v => v / DQ.zoom;
   const zoomFor = pref => {
@@ -23581,7 +23588,7 @@ addEventListener('keydown', e => {
   if (!modalEl) return;
   if (e.key === 'Escape' && modalEl.dataset.sticky !== 'true') { e.preventDefault(); DQ.closeModal(); }
   if (e.key !== 'Tab') return;
-  const controls = [...modalEl.querySelectorAll('button, input, select, textarea, a[href], [tabindex="0"]')].filter(el => !el.disabled && el.offsetParent);
+  const controls = [...modalEl.querySelectorAll('button, input, select, textarea, a[href], [tabindex="0"]')].filter(el => !el.disabled && el.tabIndex >= 0 && el.offsetParent);
   const first = controls[0], last = controls[controls.length - 1];
   if (!first) { e.preventDefault(); return; }
   if (e.shiftKey && (document.activeElement === first || !modalEl.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
@@ -23874,7 +23881,7 @@ DQ.actLabel = a => {
   if (a.kind === 'thieve') return `Pickpocketing: ${D.NODE['thieve:' + a.id].name.toLowerCase()}`;
   if (a.kind === 'alch') return `Alchemy on ${itemName(a.id).toLowerCase()}`;
   if (a.kind === 'fight') return `${D.MON[a.id].boss ? 'Challenging' : 'Fighting'} ${D.MON[a.id].name}`;
-  const r = D.RECIPES[a.id]; return { cooking: 'Cooking', smithing: 'Making', crafting: 'Crafting' }[r.skill] + ' ' + r.name.toLowerCase();
+  const r = D.RECIPES[a.id]; return ({ cooking: 'Cooking', crafting: 'Crafting', enchanting: r.tab === 'Infusions' ? 'Infusing' : 0 }[r.skill] || 'Making') + ' ' + r.name.toLowerCase();
 };
 const baseDur = (kind, id) => kind === 'recipe' ? D.RECIPES[id].t : kind === 'alch' ? 2600 : kind === 'fight' ? 2000 : D.NODE[kind + ':' + id].t;
 DQ.durFor = (kind, id) => { if (EXT[kind]) return Math.round(EXT[kind].dur(id) * DQ.speedMult(EXT[kind].skillFor?.(id) || EXT[kind].skill)); const sk = kind === 'recipe' ? D.RECIPES[id].skill : KIND_SKILL[kind]; return Math.round(baseDur(kind, id) * (sk ? DQ.speedMult(sk) : 1)); };
@@ -26449,19 +26456,21 @@ UI.panelBuy = id => { const it = D.ITEMS[id]; if (!it || !it.slot || it.type ===
 UI.V.shop = () => {
   const tab = UI.shopTab, buying = tab === 'buy', qty = UI.shopQty;
   const stock = buying ? D.SHOPS[S().town] : [], held = stock.filter(id => DQ.lockedSkillFor(id));
-  const ids = buying ? stock.filter(id => (!UI.shopCatalogFilter||UI.shopCatalogFilter(id))) : Object.keys({ ...S().inv, ...S().bank }).filter(DQ.sellable);
+  let ids = buying ? stock.filter(id => (!UI.shopCatalogFilter||UI.shopCatalogFilter(id))) : Object.keys({ ...S().inv, ...S().bank }).filter(DQ.sellable);
   if(buying&&UI.shopCategory==='equipment')ids.sort((a,b)=>Math.max(1,...Object.values(D.ITEMS[a].req||{}))-Math.max(1,...Object.values(D.ITEMS[b].req||{}))||DQ.buyPrice(a)-DQ.buyPrice(b)||D.ITEMS[a].name.localeCompare(D.ITEMS[b].name));
+  const stocked = ids.length, hideable = buying && stocked && UI.hideLockedToggle;
+  if (hideable && UI.shopHideLocked()) ids = ids.filter(x => UI.shopCan.buy(x) || x === UI.shopSelected.buy);
   const later = [...new Set(held.map(DQ.lockedSkillFor))].map(sk => `<p class="shop-later">${ico('lock')} <b>${D.SK[sk].name}</b> gear is sold here once you learn ${D.SK[sk].name}. ${esc(DQ.skillTeacher(sk))}.</p>`).join('');
   const id = ids.includes(UI.shopSelected[tab]) ? UI.shopSelected[tab] : ids[0], it = id && D.ITEMS[id];
   UI.shopSelected[tab] = id;
   const owned = it ? DQ.have(id) : 0, tool = it && it.type === 'tool', count = tool ? 1 : qty;
   const cost = it ? (buying ? DQ.buyPrice(id) * count : DQ.sellPrice(id) * Math.min(count, owned)) : 0;
 
-  return `<div class="visual-shop"><section class="panel shop-stock"><div class="phead"><h2>Shop</h2><small>${D.TOWN[S().town].name}</small></div>${UI.shopTabs(tab)}<div class="illustrated-choices">${ids.map(item=>`<div class="stock-item"><button class="illustrated-card ${item===id?'selected':''}" data-do="shopselect" data-a="${item}" aria-pressed="${item===id}"><span class="choice-art">${DQ.itemIco(D.ITEMS[item])}</span>${DQ.gearMark ? DQ.gearMark(item) : ''}<b>${esc(D.ITEMS[item].name)}</b>${DQ.itemBonusHtml(item)}${UI.bundleLabel?.(item)||''}<span class="stock-price">${buying&&UI.shopCardCost?UI.shopCardCost(item):UI.money(buying?DQ.buyPrice(item):DQ.sellPrice(item))}</span>${buying&&DQ.itemReqs(item).length?`<span class="req-chips">${UI.reqChips(item)}</span>`:''}${buying?'':'<small>'+DQ.have(item)+' held</small>'}</button>${buying ? UI.inlineBuy(item) : ''}</div>`).join('')}</div></section><section class="panel shop-task"><div class="phead"><h2>${it ? esc(it.name) : buying ? 'Buy' : 'Sell'}</h2></div>
+  return `<div class="visual-shop"><section class="panel shop-stock"><div class="phead"><h2>Shop</h2><small>${D.TOWN[S().town].name}</small></div>${UI.shopTabs(tab)}${hideable?UI.hideLockedToggle():''}<div class="illustrated-choices">${ids.map(item=>`<div class="stock-item"><button class="illustrated-card ${item===id?'selected':''}" data-do="shopselect" data-a="${item}" aria-pressed="${item===id}"><span class="choice-art">${DQ.itemIco(D.ITEMS[item])}</span>${DQ.gearMark ? DQ.gearMark(item) : ''}<b>${esc(D.ITEMS[item].name)}</b>${DQ.itemBonusHtml(item)}${UI.bundleLabel?.(item)||''}<span class="stock-price">${buying&&UI.shopCardCost?UI.shopCardCost(item):UI.money(buying?DQ.buyPrice(item):DQ.sellPrice(item))}</span>${buying&&DQ.itemReqs(item).length?`<span class="req-chips">${UI.reqChips(item)}</span>`:''}${buying?'':'<small>'+DQ.have(item)+' held</small>'}</button>${buying ? UI.inlineBuy(item) : ''}</div>`).join('')||(hideable?UI.shopAllHidden():'')}</div></section><section class="panel shop-task"><div class="phead"><h2>${it ? esc(it.name) : hideable ? 'Nothing you can buy yet' : buying ? 'Buy' : 'Sell'}</h2></div>
     ${it ? `<div class="shop-workspace"><div class="shop-purchase">${UI.shopPreview(id)}${UI.bundleLinks?.(id)||''}${buying&&DQ.shopMaterialCost?UI.needTiles(Object.fromEntries(Object.entries(DQ.shopMaterialCost(id)).map(([k,n])=>[k,n*count]))):''}${buying ? UI.panelBuy(id) : `<div class="shop-controls"><label for="shop-quantity">Quantity${UI.choiceButtons(`<select id="shop-quantity" data-in="shop-quantity" ${tool ? 'disabled' : ''}>${[1,10,100].map(n=>`<option value="${n}" ${count === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}</label></div>
       <div class="btnrow wrap shop-action"><button class="btn primary" data-do="${buying ? 'buy' : 'sell'}" data-a="${id}" ${buying ? '' : `data-b="${count}"`} >${tool && owned && buying ? 'Already owned' : (buying ? 'Buy' : 'Sell')+' ×'+(buying?count:Math.min(count,owned))} ${tool && owned && buying ? '' : UI.money(cost)}</button>${!buying ? `<button class="btn" data-do="sell" data-a="${id}" data-b="all">Sell all ${UI.money(DQ.sellPrice(id) * owned)}</button>` : ''}</div>`}
       ${buying && S().coins < cost && (!it.slot || it.type === 'ammo') ? `<p class="bad">Need ${UI.money(cost - S().coins)} more.</p>` : ''}
-      </div><div class="shop-comparison">${UI.compareHtml ? UI.compareHtml(id) : ''}</div></div>` : UI.emptyState('crate', 'The shopkeeper looks into your empty sack.', 'You’ve nothing to sell. Gather something, or fetch it from the bank.')}
+      </div><div class="shop-comparison">${UI.compareHtml ? UI.compareHtml(id) : ''}</div></div>` : hideable ? '' : UI.emptyState('crate', 'The shopkeeper looks into your empty sack.', 'You’ve nothing to sell. Gather something, or fetch it from the bank.')}
     ${later}</section></div>`;
 };
 
@@ -26550,7 +26559,7 @@ UI.detail = (id, from) => {
 };
 UI.V.character = () => {
   const s = S(), b = DQ.bonus(), ps = DQ.pstats(), marks = DQ.heroMarks();
-  return `<div class="tabs character-mobile-tabs"><button class="tab ${UI.tab.characterPanel === 'equipment' ? '' : 'on'}" data-do="tab" data-a="characterPanel" data-b="pack">Backpack</button><button class="tab ${UI.tab.characterPanel === 'equipment' ? 'on' : ''}" data-do="tab" data-a="characterPanel" data-b="equipment">Equipment</button></div><div class="chargrid character-layout ${UI.tab.characterPanel === 'equipment' ? 'show-equipment' : ''}"><section class="panel paper"><div class="phead"><h2>Equipment</h2></div>
+  return `<div class="chargrid character-layout ${UI.tab.characterPanel === 'equipment' ? 'show-equipment' : ''}"><section class="panel paper"><div class="phead"><h2>Equipment</h2></div>
       ${UI.equipmentDoll()}
       <section data-reference="true" class="equipment-stats" id="equipment-stats"><h3 id="equipment-stats-toggle">Gear bonuses</h3>
         <div class="bonuses">${[['Accuracy', b.atk, 'attack'], ['Attack', b.str, 'strength'], ['Defence', b.def, 'defence'], ['Spell power', b.mag, 'magic']].map(([n, v, sk]) => `<div style="--c:${D.SK[sk].col}">${ico(sk)}<span>${n}</span><b class="mono ${v > 0 ? 'up' : v < 0 ? 'down' : 'zero'}">+${v}</b></div>`).join('')}</div>
@@ -27912,11 +27921,9 @@ UI.V.hirelings = () => {
     return `<div class="cand" style="--c:${candidateSkill.col}"><span class="w-ic">${(DQ.workerArt && DQ.workerArt(candidate.skill)) || ico(candidate.skill)}</span><div><b>${esc(candidate.name)}</b><small>${candidateSkill.name}, level ${candidate.lvl}</small><small><b>${trait[0]}</b>, ${trait[3]}</small><small class="mono" data-tip="text:Wage: ${candidate.wage} coins a minute">${ico('coin')}${candidate.wage}/min</small></div><button class="btn ${canHire ? 'primary' : ''}" data-do="hire" data-a="${i}" ${canHire ? '' : `disabled data-tip="text:${ws.length >= slots ? 'Every bed is taken' : 'Not enough coins'}"`}>Hire for ${fmt(candidate.fee)}</button></div>`;
   }).join('') : '<p>No candidates right now.</p>';
   const free = GT() - S().hire.at >= 600000;
-  const hiring = UI.tab.workersView === 'hire' || !ws.length;
   return `<section class="panel shophead"><div><span class="k">Workers</span><h2>${ws.length} of ${slots} bed${slots > 1 ? 's' : ''} filled</h2><small class="dim">Items go to your bank. Wages are paid by the minute</small></div></section>
-    <div class="tabs worker-mobile-tabs"><button class="tab ${hiring ? '' : 'on'}" data-do="tab" data-a="workersView" data-b="team">Your team</button><button class="tab ${hiring ? 'on' : ''}" data-do="tab" data-a="workersView" data-b="hire">Hire</button></div>
-    <div class="worker-panels"><div class="worker-team ${hiring ? 'mobile-hide' : ''}">${mine ? `<label class="panel page-picker" for="worker-choice">Worker${UI.choiceButtons(`<select id="worker-choice" data-in="worker-choice">${ws.map(w=>`<option value="${w.id}" ${w === selectedWorker ? 'selected' : ''}>${esc(w.name)}, ${D.SK[w.skill].name}</option>`).join('')}</select>`)}</label>${mine}` : `<section class="panel">${UI.emptyState('table', 'Two stools and one mug.', 'You haven’t hired anybody yet.')}</section>`}</div>
-    <section class="panel worker-board ${hiring ? '' : 'mobile-hide'}"><div class="phead"><h2>Hiring board</h2><span class="btnrow"><small class="mono" data-b="hirewait"></small><button class="btn sm" data-do="refreshboard">${free ? 'Refresh (free)' : 'Refresh for 100'}</button></span></div><div class="cands">${cands}</div></section></div>`;
+    <div class="worker-panels"><div class="worker-team">${mine ? `<label class="panel page-picker" for="worker-choice">Worker${UI.choiceButtons(`<select id="worker-choice" data-in="worker-choice">${ws.map(w=>`<option value="${w.id}" ${w === selectedWorker ? 'selected' : ''}>${esc(w.name)}, ${D.SK[w.skill].name}</option>`).join('')}</select>`)}</label>${mine}` : `<section class="panel">${UI.emptyState('table', 'Two stools and one mug.', 'You haven’t hired anybody yet.')}</section>`}</div>
+    <section class="panel worker-board"><div class="phead"><h2>Hiring board</h2><span class="btnrow"><small class="mono" data-b="hirewait"></small><button class="btn sm" data-do="refreshboard">${free ? 'Refresh (free)' : 'Refresh for 100'}</button></span></div><div class="cands">${cands}</div></section></div>`;
 };
 
 UI.V.bestiary = () => {
@@ -29084,7 +29091,6 @@ const HUBS = [
   { id: 'journal', name: 'Journal', ic: 'book', pages: ['bestiary', 'achievements', 'museum', 'skillsummary', 'mastery', 'journal'] },
   { id: 'hero', name: 'Hero', ic: 'bag', pages: ['character', 'tools', 'bank', 'settings'] },
 ];
-const TOP = ['home', 'skills', 'quests', 'town', 'journal'];
 const TOP_DESK = ['home', 'quests', 'town', 'shop', 'backpack', 'journal'];
 const PACK_ENTRY = { id: 'backpack', name: 'Backpack', ic: 'bag', pages: ['character'] };
 const SHOP_ENTRY = { id: 'shop', name: 'Shop', ic: 'shop', pages: ['shop'] };
@@ -29250,6 +29256,8 @@ UI.DO.nowactivity = () => {
   UI.focusTask(page, a.id);
 };
 UI.nowNudge = UI.nowNudge || (() => '');
+UI.fitNowName = (b, names) => { if (!b) return; const fits = () => b.scrollHeight <= b.clientHeight + 1 && b.scrollWidth <= b.clientWidth + 1; b.classList.remove('long', 'longest');
+  for (const n of names) { b.textContent = n; if (fits()) return; } b.classList.add('long'); if (!fits()) b.classList.add('longest'); };
 UI.renderHud = () => {
   const missingInput = () => { const l = S().lastAct; if (!l) return null;
     if (l.kind === 'recipe') { const r = D.RECIPES[l.id]; if (!r || DQ.canMake(r)) return null; const m = Object.entries(DQ.recipeIn(r)).find(([k, n]) => DQ.have(k) < n); return m ? m[0] : null; }
@@ -29262,6 +29270,7 @@ UI.renderHud = () => {
   UI.hudFoe = fight ? fight.id : null;
   const label = fight ? `${fight.boss ? 'Challenging' : 'Fighting'} ${fight.name}` : a ? DQ.actLabel().replace(/ rock$/, '') : '';
   const taskArt = a && (fight ? DQ.monSprite(fight, 48) : a.kind === 'recipe' ? DQ.itemIco(D.ITEMS[Object.keys(DQ.recipeOut(D.RECIPES[a.id]))[0]]) : a.kind === 'alch' ? DQ.itemIco(D.ITEMS[a.id]) : (() => { const n = (D.NODES[a.kind] || []).find(x => x.id === a.id); return n && D.ITEMS[n.item] ? DQ.itemIco(D.ITEMS[n.item]) : DQ.artImage(a.kind, a.id, 48, '', DQ.actLabel()); })());
+  const nowNames = fight ? [label, fight.name, (fight.boss && fight.boss.short) || fight.name.replace(/ of the tower$/, '')] : [label, label.replace(/^\S+ /, '')].map((s, i) => i ? s.charAt(0).toUpperCase() + s.slice(1) : s);
   const rate = a && UI.actRate ? UI.actRate() : '';
   const nowEl = $('#nowcard');
   if (nowEl) nowEl.innerHTML = a ? `<div class="now" style="--c:${s ? s.col : '#d8a64a'}">
@@ -29270,6 +29279,7 @@ UI.renderHud = () => {
       <span class="bar prog" role="img" aria-label="This action"><i data-prog="@"></i></span>
       ${UI.nowNudge()}<span class="now-f"><button class="now-plan" data-do="plan" data-tip="text:Pace, stop rule and queue"><span data-b="hud:count"></span><span class="hq hb" data-b="hudbuff" hidden></span></button><button class="now-stop" data-do="stop" aria-label="${fight ? 'Retreat' : 'Stop this task'}" data-tip="text:${fight ? 'Retreat' : 'Stop this task'} (Space)"><i class="stop-sq" aria-hidden="true"></i><span class="now-sl">${fight ? 'Retreat' : 'Stop'}</span></button></span></div>`
     : `<div class="now idle${S().lastPlannedStop ? ' stopped' : ''}"><span class="now-k">Now</span><b class="now-idle">${S().lastPlannedStop ? 'Stopped' : 'Nothing running'}</b>${S().lastPlannedStop ? `<small class="now-why" data-tip="text:${esc(S().lastPlannedStop)}">${esc(S().lastPlannedStop)}</small>` : ''}${S().lastAct ? resumeBtn() : `<small>${DQ.data.QM.first_steps && DQ.questState(DQ.data.QM.first_steps) === 'new' ? 'Start with Home\u2019s next step' : 'Pick a skill below to start'}</small>`}</div>`;
+  UI.fitNowName(nowEl && nowEl.querySelector('.now-go b'), nowNames);
   $('#hud').innerHTML = `<div class="h-hero" data-tip="text:Hero level">${UI.portrait(48)}<span class="h-lv mono" data-b="adv"></span></div>
     <div class="h-name"><b>${esc(S().name)}</b><span class="bar" role="img" aria-label="Hero level progress"><i data-b="advbar"></i></span><small>${DQ.heroTitle() ? `<i class="h-title">${esc(DQ.heroTitle())}</i>` : `Hero level <span data-b="adv"></span>, <span data-b="advline"></span>`}</small><div class="hp h-hp" data-tip="text:Health"><span class="bar" role="img" aria-label="Health"><i data-b="hpbar"></i></span><small class="mono" data-b="hptxt"></small></div></div>
     ${UI.petBadge ? UI.petBadge() : ''}${topNav()}
@@ -29375,7 +29385,7 @@ UI.B.packchip = e => { const n = DQ.packSlots(), m = DQ.packMax(), full = n >= m
     const n = Math.max(rows.length, UI.skillDockOrder ? UI.skillDockOrder().length : rows.length);
     const avail = bottom - top - fixed - gap * Math.max(0, n - 1);
     const floor = rows.length ? parseFloat(getComputedStyle(rows[0]).minHeight) || 0 : 0;
-    const minimum = Math.max(floor, document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 28 : 32);
+    const minimum = Math.max(floor, document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 27 : 32);
     if (heads.length && Math.floor(avail / n) < minimum) {
       const back = heads.reduce((height, element) => height + element.getBoundingClientRect().height / z + gap, 0);
       el.classList.add('dock-nohead');
@@ -29387,7 +29397,7 @@ UI.B.packchip = e => { const n = DQ.packSlots(), m = DQ.packMax(), full = n >= m
   const set = h => { const el = document.getElementById('skilldock');
     el.style.setProperty('--dk-h', h + 'px'); document.documentElement.classList.add('dock-fit');
     const side = el.closest('aside.sidebar'), rows = el.querySelectorAll('.dk').length, over = side ? side.scrollHeight - side.clientHeight : 0;
-    if (over > 1 && rows && h > 28 && !set.busy) { set.busy = true; set(h - Math.ceil(over / rows)); set.busy = false; }
+    if (over > 1 && rows && h > 27 && !set.busy) { set.busy = true; set(h - Math.ceil(over / rows)); set.busy = false; }
   };
   const render0 = UI.renderDock;
   UI.renderDock = () => { render0(); requestAnimationFrame(fit); };
@@ -29773,17 +29783,22 @@ DQ.openCache = grand => {
 const RAR = { rare: '#5f9bff', epic: '#c07aff', uncommon: '#5cc08a' };
 UI.rarePage = () => {
   const offers = DQ.rareOffers(), qty = UI.shopQty;
-  const choices = [
+  const all = [
     ...DQ.keptOffers().map(o => ({ ...o, key: 'kept:' + o.key, id: o.item, kept: true, text: `${o.giver} left this here for you.`, does: o.text, count: 1 })),
     ...offers.gear.map(g => ({ ...g, key: 'gear:' + g.id, name: D.ITEMS[g.id].name, owned: DQ.rareSold(g.id), text: g.trophy ? 'A replacement boss trophy. Defeat the town boss to unlock it.' : 'Local masterwork, one of each', count: 1 })),
     ...offers.mats.map(m => ({ ...m, key: 'mat:' + m.id, name: D.ITEMS[m.id].name, count: qty })),
     ...offers.caches.map(c => ({ key: 'cache:' + c.k, name: c.name, price: c.price, locked: !c.open, text: c.open ? 'Coins, gems and sometimes a piece of local gear.' : 'Sold in ' + c.need, count: 1 })),
     { key: 'tonic:luck', name: 'Fortune tonic', price: offers.tonic.price, locked: !offers.tonic.open, text: offers.tonic.open ? 'Drops are 1.5 times as likely for 30 minutes. You can buy one every 6 game hours, whichever town you’re in. Brew Potion of Fortune if you want more.' : offers.tonic.need, count: 1 }
   ];
-  const selected = choices.find(c => c.key === UI.tab.rareChoice) || choices[0];
+  const toggle = UI.hideLockedToggle ? UI.hideLockedToggle() : '', only = toggle && UI.shopHideLocked(), T = UI.tab;
+  if (UI.rareFresh) { UI.rareFresh = false; if (!UI.shopCan.rare(all.find(c => c.key === T.rareChoice))) T.rareChoice = null; }
+  const choices = only ? all.filter(c => UI.shopCan.rare(c) || c.key === T.rareChoice) : all;
+  const stock = cards => `<div class="visual-shop"><section class="panel shop-stock"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small></div>${UI.shopTabs('rare')}${toggle}<div class="illustrated-choices">${cards}</div></section><section class="panel shop-task">`;
+  if (!choices.length) return stock(UI.shopAllHidden()) + '<div class="phead"><h2>Nothing you can buy yet</h2></div></section></div>';
+  const selected = choices.find(c => c.key === T.rareChoice) || choices[0]; if (only) T.rareChoice = selected.key;
   const cost = selected.price * selected.count, affordable = S().coins >= cost;
   const disabled = selected.locked || selected.owned || !affordable;
-  return `<div class="visual-shop"><section class="panel shop-stock"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small></div>${UI.shopTabs('rare')}<div class="illustrated-choices">${choices.map(c=>`<button class="illustrated-card ${c===selected?'selected':''}" data-do="rareselect" data-a="${c.key}" aria-pressed="${c===selected}"><span class="choice-art">${c.kept&&!c.id?DQ.keptArt(c.art):DQ.itemIco(D.ITEMS[c.id||(c.key.startsWith('cache:')?'treasure_chest':'potion_fortune')])}</span>${c.id && DQ.gearMark ? DQ.gearMark(c.id) : ''}<b>${esc(c.name)}</b>${c.id&&DQ.itemReqs(c.id).length?`<span class="req-chips">${UI.reqChips(c.id)}</span>`:''}<span class="stock-price">${UI.money(c.price)}</span>${c.owned||c.locked?'<small>'+(c.owned?'Owned':'Locked')+'</small>':''}</button>`).join('')}</div></section><section class="panel shop-task"><div class="phead"><h2>${esc(selected.name)}</h2></div>
+  return `${stock(choices.map(c=>`<button class="illustrated-card ${c===selected?'selected':''}" data-do="rareselect" data-a="${c.key}" aria-pressed="${c===selected}"><span class="choice-art">${c.kept&&!c.id?DQ.keptArt(c.art):DQ.itemIco(D.ITEMS[c.id||(c.key.startsWith('cache:')?'treasure_chest':'potion_fortune')])}</span>${c.id && DQ.gearMark ? DQ.gearMark(c.id) : ''}<b>${esc(c.name)}</b>${c.id&&DQ.itemReqs(c.id).length?`<span class="req-chips">${UI.reqChips(c.id)}</span>`:''}<span class="stock-price">${UI.money(c.price)}</span>${c.owned||c.locked?'<small>'+(c.owned?'Owned':'Locked')+'</small>':''}</button>`).join(''))}<div class="phead"><h2>${esc(selected.name)}</h2></div>
     <div class="shop-workspace"><div class="shop-purchase">${selected.id ? UI.shopPreview(selected.id) : ''}${selected.kept && !selected.id ? `<div class="shop-item-preview"><span class="shop-item-art">${DQ.keptArt(selected.art)}</span><div><p class="item-base-stats">${esc(selected.does)}</p></div></div>` : ''}<div class="shop-controls"><label for="shop-quantity">Quantity${UI.choiceButtons(`<select id="shop-quantity" data-in="shop-quantity" ${selected.key.startsWith('mat:') ? '' : 'disabled'}>${[1,10,100].map(n => `<option value="${n}" ${selected.count === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}</label></div>
     <div class="shop-action"><button class="btn primary" data-do="rarebuy" data-a="${selected.key}" ${disabled ? 'disabled' : ''}>${selected.owned ? 'Owned' : selected.locked ? 'Locked' : selected.key.startsWith('cache:') ? 'Open' : selected.key.startsWith('tonic:') ? 'Drink' : 'Buy'}${selected.key.startsWith('mat:')?' ×'+selected.count:''} ${UI.money(cost)}</button></div>
     ${selected.text ? `<p class="sm">${esc(selected.text)}</p>` : ''}${!affordable ? `<p class="bad sm">Need ${UI.money(cost - S().coins)} more.</p>` : ''}
@@ -31143,7 +31158,7 @@ UI.projectsPanel = () => {
   const actions = done ? '' : `<div class="btnrow project-actions">${canFinish ? `<button class="btn primary" data-do="projectfinish" data-a="${id}">Finish restoration</button>` : canGive ? `<button class="btn primary" data-do="projectgive" data-a="${id}" aria-label="Deliver what you have">Deliver what you have</button>` : `<button class="btn primary" data-do="projectnext" data-a="${id}">Work on this project</button>`}${UI.projectLabourHtml?.(id) || ''}</div>`;
   return `<div class="village-projects"><section class="panel town-projects village-map"><div class="phead"><h2>${esc(D.TOWN[town].name)}</h2></div>
       <div class="village-pan"><div class="village-scene">${UI.scene(town, '', (DQ.sceneK && DQ.sceneK.village) || 2)}${spots}</div></div>${legend}
-      ${S().villageProceedsAt ? `<button class="btn sm" data-do="villageproceeds" ${DQ.villageProceeds() ? '' : 'disabled'}>Collect the town’s takings: ${fmt(DQ.villageProceeds())} coins</button>` : ''}
+      ${S().villageProceedsAt && DQ.villageProceeds() ? `<button class="btn sm" data-do="villageproceeds">Collect the town’s takings: ${fmt(DQ.villageProceeds())} coins</button>` : ''}
       ${changes.length ? `<div class="village-changes">${changes.map(q=>`<p class="village-change">✓ ${esc(D.QM[q].name)}. ${esc(DQ.questImpact(q))}</p>`).join('')}</div>` : ''}</section>
     <section class="panel project-card ${done ? 'done' : ''}"><div class="phead"><div>${siteNow}<h2>${esc(project.name)}</h2></div>${pinButton(id, true)}</div>
       <div class="project-detail">${story}${lines}</div>${actions}${done && UI.joineryLine ? UI.joineryLine(id) : ''}
@@ -31946,7 +31961,7 @@ const watch=()=>{if(watching||!DQ.frame)return;watching=true;DQ.frame.add((dt,no
   const id=S().tut&&S().tut.inline;if(!id||id!==tipLesson||pageLesson(UI.view)!==id){dropTips(!!tipBox);watching=false;return false;}
   const T=TIPS[id];if(tipBox&&T.need&&!firstVisible(T.need)){dropTips(true);watching=false;return false;}
   placeTips(id);return true;});};
-function dropTips(done){tipSig='';if(tipBox){tipBox.remove();tipBox=null;}if(done&&tipLesson&&S().tut.inline===tipLesson){delete S().tut.inline;DQ.save();}tipLesson=null;}
+function dropTips(done){const shown=!!(tipBox&&tipBox.childElementCount);tipSig='';if(done&&shown&&tipLesson)DQ.acknowledgeLesson(tipLesson);if(tipBox){tipBox.remove();tipBox=null;}if(done&&tipLesson&&S().tut.inline===tipLesson){delete S().tut.inline;DQ.save();}tipLesson=null;}
 DQ.dropFirstTips=()=>dropTips(true);
 function placeTips(id){const T=TIPS[id];
   if(document.querySelector('.modal,#intro,.unlock-moment,.chest-moment')){if(tipBox){tipBox.remove();tipBox=null;tipSig='';}tipLesson=id;watch();return;}
@@ -31986,7 +32001,7 @@ UI.render=fresh=>{
   const view=document.getElementById('view');if(!view)return;
   if(UI.view==='overview'&&!S().tut.hidden&&!S().tut.done.intro&&S().tut.restarted)view.insertAdjacentHTML('afterbegin',intro());
   if(fresh!==false&&UI.view!==firstSeenView){firstSeenView=UI.view;const L=DQ.lessonForPage(UI.view);
-    if(L&&DQ.unlockRevealsOn&&DQ.unlockRevealsOn()&&DQ.allowAutomaticReveal&&DQ.allowAutomaticReveal()){DQ.acknowledgeLesson(L.id);S().tut.inline=L.id;DQ.save();}}
+    if(L&&DQ.unlockRevealsOn&&DQ.unlockRevealsOn()&&DQ.allowAutomaticReveal&&DQ.allowAutomaticReveal()){if(!TIPS[L.id])DQ.acknowledgeLesson(L.id);S().tut.inline=L.id;DQ.save();}}
   const open=S().tut.inline;
   if(open&&open===pageLesson(UI.view)&&TIPS[open]){placeTips(open);return;}
   dropTips(!!tipBox);
@@ -32573,11 +32588,6 @@ UI.render = fresh => {
 const pack0 = UI.packGrid;
 if (pack0) UI.packGrid = () => { const h = pack0(), id = S().freshUnique; return id ? h.replace(`data-a="${id}" data-b="pack"`, `data-a="${id}" data-b="pack" data-fresh="1"`) : h; };
 
-const nightHtml = () => {
-  const owned = S().house && S().house.owned, act = DQ.act ? DQ.actLabel().toLowerCase() : '';
-  return `<section class="panel night-home" aria-label="Night">${owned && DQ.cottageArt ? `<span class="nh-art">${DQ.cottageArt(2)}<i class="nh-glow"></i></span>` : `<span class="nh-art nh-fire">${ico('fire')}</span>`}<div><span class="k">Night in ${esc(D.TOWN[S().town].name)}</span><p>${owned ? `The cottage windows glow. ${esc(S().name)} rests by the fire` : `${esc(S().name)} warms their hands at the inn’s hearth`}${act ? `, while the night shift carries on ${esc(act)}` : ''}.</p></div></section>`;
-};
-
 DQ.on('bossTell', (m, next) => { const foe = document.getElementById('av-foe'); if (!foe) return; foe.classList.toggle('tell', !!next); });
 
 DQ.titleNod = q => {
@@ -32734,13 +32744,13 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
     return `<section class="panel combat-abils"><div class="kit-head"><span class="k"${slots < 4 ? ` data-tip="text:Slot ${slots + 1} opens at Combat ${slots < 3 ? 40 : 70}"` : ''}>Abilities <b class="mono">${on.length}/${slots}</b></span><button class="linkish" data-do="combatmore" data-a="abilities">Manage</button></div>
       ${on.length ? `<div class="ab-slots">${slotHtml}</div>` : spare.length ? `<button class="btn sm ab-none" data-do="combatmore" data-a="abilities">${ico('star')}<span>${DQ.boardAuto && DQ.boardAuto() ? 'Auto picks them each fight' : 'Choose abilities'}</span></button>` : ''}${nextSlot}${ready.length ? '' : nxt}</section>`;
   };
-  const FOOD_SHOWN = 6;
+  const foodShown = () => { const h = innerHeight / (DQ.zoom || 1); return h < 860 || h < 1000 && DQ.act && DQ.act.kind === 'fight' ? 4 : 6; };
   UI.DO.foodmore = () => { const t = document.querySelector('#view .combat-food .food-tiles'); UI.foodAll = UI.foodAll ? 0 : Math.max(60, t ? t.offsetHeight : 160); UI.render(false);
-    const list = UI.foodAll && document.querySelector('#view .combat-food .food-tiles'), next = list && list.children[FOOD_SHOWN]; if (next) list.scrollTop = next.offsetTop - list.children[0].offsetTop; };
+    const list = UI.foodAll && document.querySelector('#view .combat-food .food-tiles'), next = list && list.children[foodShown()]; if (next) list.scrollTop = next.offsetTop - list.children[0].offsetTop; };
   const foodPanel = () => {
     const foods = (DQ.foods ? DQ.foods() : []).filter(id => DQ.have(id) > 0), heal = foodHeal(), at = S().settings.eatAt || 50;
-    const all = !!UI.foodAll && foods.length > FOOD_SHOWN, hidden = foods.length - FOOD_SHOWN;
-    const tiles = (all ? foods : foods.slice(0, FOOD_SHOWN)).map(id => { const it = D.ITEMS[id]; return `<button class="food-tile" data-do="eat" data-a="${id}" data-tip="item:${id}">${DQ.itemIco(it)}<span><b>${esc(it.name)} <span class="mono" data-b="count:${id}"></span></b><small>+${it.heal} HP each</small></span></button>`; }).join('');
+    const all = !!UI.foodAll && foods.length > foodShown(), hidden = foods.length - foodShown();
+    const tiles = (all ? foods : foods.slice(0, foodShown())).map(id => { const it = D.ITEMS[id]; return `<button class="food-tile" data-do="eat" data-a="${id}" data-tip="item:${id}">${DQ.itemIco(it)}<span><b>${esc(it.name)} <span class="mono" data-b="count:${id}"></span></b><small>+${it.heal} HP each</small></span></button>`; }).join('');
     return `<section class="panel combat-food"><div class="kit-head"><span class="k" data-tip="text:Your food heals ${heal} health in all">Food${isFinite(DQ.mealsLeft()) ? `<b class="meals-left" data-b="mealsleft" data-tip="text:You can eat ${D.BOSS_MEALS} times the first time you fight a town’s boss. After you’ve beaten it, eat as much as you like."></b>` : ''}</span><button class="tog ${S().settings.autoEat ? 'on' : ''}" data-do="autoeat" aria-pressed="${!!S().settings.autoEat}"><span class="sw"></span>Auto-eat</button></div>
       <div class="food-tiles${all ? ' all' : ''}"${all && UI.foodAll > 1 ? ` style="max-height:${UI.foodAll}px"` : ''}>${tiles || `<div class="food-none">${UI.emptyState('plate', 'An empty plate.', 'No food packed. Cook fish or buy bread.', 'row')}</div>`}</div>${hidden > 0 ? `<button type="button" class="btn sm food-more" data-do="foodmore" aria-expanded="${all}">${all ? 'Show fewer' : `+ ${hidden} more`}</button>` : ''}
       <div class="eat-step" role="group" aria-label="Eat below this health"><span>Eat below</span><button type="button" class="btn sm" data-do="eatstep" data-a="-10" aria-label="Eat at lower health">−</button><output class="mono">${at}%</output><button type="button" class="btn sm" data-do="eatstep" data-a="10" aria-label="Eat at higher health">+</button></div></section>`;
@@ -58552,12 +58562,12 @@ if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div 
 <script>
 (() => {
   const DQ = window.DQ, UI = DQ.ui;
-  const OPTS = [[0.9, 'Smaller'], [1, 'Standard'], [1.15, 'Larger'], [1.3, 'Largest']];
+  const OPTS = [[0.9, 'Smaller'], [1, 'Standard'], [1.15, 'Large'], [1.3, 'Larger'], [1.5, 'Largest']];
   UI.DO.uiscale = v => { DQ.S.settings.uiScale = +v; DQ.applyScale && DQ.applyScale(); UI.fitDock?.(); DQ.save && DQ.save(); UI.render(false); };
   const settings0 = UI.V.settings;
   if (settings0) UI.V.settings = () => { const cur = +(DQ.S.settings.uiScale || 1);
-    return settings0() + `<section class="panel ui-size"><div class="phead"><h2>Interface size</h2><small>Fits your screen automatically, then this</small></div><div class="btnrow wrap">${OPTS.map(([v, n], i) => { const on = Math.abs(cur - v) < .01, same = !on && DQ.zoomFor && OPTS.some(([w], j) => j !== i && Math.abs(DQ.zoomFor(w) - DQ.zoomFor(v)) < .005 && (v > 1 ? w < v : w > v));
-      return `<button class="btn ${on ? 'on' : ''}" data-do="uiscale" data-a="${v}" aria-pressed="${on}" ${same ? 'disabled' : ''} data-tip="text:${same ? 'This window is too small for it to get any bigger' : `${Math.round(v * 100)}% of the size that fits your screen`}">${n}</button>`; }).join('')}</div>${OPTS.some(([v]) => v > 1 && DQ.zoomFor && Math.abs(DQ.zoomFor(v) - DQ.zoomFor(OPTS.filter(o => o[0] < v).pop()[0])) < .005) ? '<small class="dim">Greyed steps would look the same on this window.</small>' : ''}</section>`; };
+    return settings0() + `<section class="panel ui-size"><div class="phead"><h2>Interface size</h2><small>Fits your screen automatically, then this</small></div><div class="btnrow wrap">${OPTS.map(([v, n], i) => { const on = Math.abs(cur - v) < .01, same = !on && DQ.zoomFor && OPTS.some(([w], j) => j !== i && Math.abs(DQ.zoomFor(w) - DQ.zoomFor(v)) < .05 && (v > 1 ? w < v : w > v));
+      return `<button class="btn ${on ? 'on' : ''}" data-do="uiscale" data-a="${v}" aria-pressed="${on}" ${same ? 'disabled' : ''} data-tip="text:${same ? 'This window is too small for it to get any bigger' : `${Math.round(v * 100)}% of the size that fits your screen`}">${n}</button>`; }).join('')}</div>${OPTS.some(([v]) => v > 1 && DQ.zoomFor && Math.abs(DQ.zoomFor(v) - DQ.zoomFor(OPTS.filter(o => o[0] < v).pop()[0])) < .05) ? '<small class="dim">Greyed steps would look the same on this window.</small>' : ''}</section>`; };
 })();
 
 </script>
@@ -59844,7 +59854,7 @@ UI.V.farming=()=>{
  const cnt=(n,t)=>n?`<em class="est-count" aria-label="${n} ${t}">${n}<i>${t}</i></em>`:'';
  const routeCrop=D.CROP[UI.farmRoute],routeSeed=routeCrop&&!Q.have('seed_'+routeCrop.id)?`<div class="estate-route-target" data-farm-target="${routeCrop.id}">${Q.itemIco(D.ITEMS['crop_'+routeCrop.id])}<b>${esc(routeCrop.name)}</b><small>Farming ${routeCrop.lvl}, needs seeds before planting</small><button class="btn" data-do="route" data-a="seed_${routeCrop.id}">Get ${esc(routeCrop.name.toLowerCase())} seeds</button></div>`:'';
  const bg=headlandUrl();
- return `<div class="farm-estate" data-section="${UI.estateSection}"><section class="panel estate-controls"><div class="phead"><h2>Your farm</h2></div><div class="estate-section-tabs btnrow"><button class="btn ${['fields','seeds'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="fields" aria-pressed="${['fields','seeds'].includes(UI.estateSection)}">${Q.itemIco(D.ITEMS.crop_wheat)}<span><b>Crops & fields</b></span>${cnt(nRipe,'ripe')}</button><button class="btn ${['pens','animals'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="pens" aria-pressed="${['pens','animals'].includes(UI.estateSection)}">${Q.animalSprite(D.ANIMAL.cow,32)}<span><b>Livestock & pens</b></span>${cnt(nProd,'to collect')}</button></div><div class="estate-mobile-tabs btnrow">${['fields','pens','seeds','animals'].map(k=>`<button class="btn sm ${UI.estateSection===k?'on':''}" data-do="estatesection" data-a="${k}" aria-pressed="${UI.estateSection===k}">${k==='animals'?Q.animalSprite(D.ANIMAL.cow,32):ico(({fields:'crop',pens:'barn',seeds:'seed'})[k])}${({fields:'Fields',pens:'Pens',seeds:'Seeds',animals:'Livestock'})[k]}${k==='fields'&&nRipe||k==='pens'&&nProd?`<em class="est-count">${k==='fields'?nRipe:nProd}</em>`:''}</button>`).join('')}</div><div class="estate-actions">${headerActions}</div></section>${UI.yardStrip&&['pens','animals'].includes(UI.estateSection)?UI.yardStrip('pen:'+(UI.farmPen||0)):''}<div class="estate-layout"><section class="panel estate-land">${bg?`<div class="estate-scenery" style="background-image:url('${bg}');background-color:${UI.headlandTint()}" role="img" aria-label="The top of the field, with beehives, a hand cart and a sheepdog, and Withy Green behind"></div>`:''}<div class="estate-zones"><div class="estate-fields"><h3><span>Fields: ${Q.S.farm.plots.length} plots</span>${pager('fields',fp.p,fp.pages)}${buyPlot?.outerHTML||''}${buyPlot&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('plot'),{compact:true})}</span>`:''}</h3>${plots.outerHTML}</div><div class="estate-pasture"><h3><span>Pasture: ${Q.penCount()} of ${D.PEN_CAP.length} pens</span>${pager('pens',pp.p,pp.pages)}${buyPen?.outerHTML||''}${buyPen&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('pen'),{compact:true})}</span>`:''}</h3>${pens.outerHTML}${animals.querySelector('.pen-expansion')?.outerHTML||''}</div></div></section><section class="panel estate-supplies">${UI.estateTab!=='seeds'&&!UI.farmMarket&&UI.farmSelHtml?UI.farmSelHtml():''}<h3 class="estate-supply-title">${UI.estateTab==='seeds'?'Seeds & planting':UI.farmMarket?'Livestock market':'Animal care'}</h3><div class="btnrow estate-supply-tabs"><button class="btn ${UI.estateTab==='seeds'?'on':''}" data-do="estatetab" data-a="seeds">Seeds & planting</button><button class="btn ${UI.estateTab==='animals'?'on':''}" data-do="estatetab" data-a="animals">Livestock</button></div>${UI.estateTab==='seeds'?`${routeSeed}${seeds&&seeds.children.length?seeds.outerHTML:'<div class="seeds-none"><p>No seeds yet. Shops in each town sell them.</p><button class="btn estate-buy-seeds" data-do="shopseeds">Buy seeds</button></div>'}${desktop&&UI.plotPickHtml?UI.plotPickHtml():''}${fieldActions}${settings?.outerHTML||''}${seeds&&seeds.children.length?'<button class="btn estate-buy-seeds" data-do="shopseeds">Buy seeds</button>':''}`:`${UI.farmMarket?`<button class="btn skill-route" data-do="farmcare">${Q.artImage('skill','farming',32)}<span>Back to animal care</span></button>${market?.outerHTML||''}${pager('market',mp,Math.ceil(marketItems.length/(6)))}`:`${Q.S.farm.animals.length?'':'<p>Select an animal or visit the market to fill your pen.</p>'}<button class="btn skill-route" data-do="farmmarket">${Q.artImage('skill','farming',32)}<span>Livestock market</span></button>`}`}</section></div></div>`;
+ return `<div class="farm-estate" data-section="${UI.estateSection}"><section class="panel estate-controls"><div class="phead"><h2>Your farm</h2></div><div class="estate-section-tabs btnrow"><button class="btn ${['fields','seeds'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="fields" aria-pressed="${['fields','seeds'].includes(UI.estateSection)}">${Q.itemIco(D.ITEMS.crop_wheat)}<span><b>Crops & fields</b></span>${cnt(nRipe,'ripe')}</button><button class="btn ${['pens','animals'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="pens" aria-pressed="${['pens','animals'].includes(UI.estateSection)}">${Q.animalSprite(D.ANIMAL.cow,32)}<span><b>Livestock & pens</b></span>${cnt(nProd,'to collect')}</button></div><div class="estate-actions">${headerActions}</div></section>${UI.yardStrip&&['pens','animals'].includes(UI.estateSection)?UI.yardStrip('pen:'+(UI.farmPen||0)):''}<div class="estate-layout"><section class="panel estate-land">${bg?`<div class="estate-scenery" style="background-image:url('${bg}');background-color:${UI.headlandTint()}" role="img" aria-label="The top of the field, with beehives, a hand cart and a sheepdog, and Withy Green behind"></div>`:''}<div class="estate-zones"><div class="estate-fields"><h3><span>Fields: ${Q.S.farm.plots.length} plots</span>${pager('fields',fp.p,fp.pages)}${buyPlot?.outerHTML||''}${buyPlot&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('plot'),{compact:true})}</span>`:''}</h3>${plots.outerHTML}</div><div class="estate-pasture"><h3><span>Pasture: ${Q.penCount()} of ${D.PEN_CAP.length} pens</span>${pager('pens',pp.p,pp.pages)}${buyPen?.outerHTML||''}${buyPen&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('pen'),{compact:true})}</span>`:''}</h3>${pens.outerHTML}${animals.querySelector('.pen-expansion')?.outerHTML||''}</div></div></section><section class="panel estate-supplies">${UI.estateTab!=='seeds'&&!UI.farmMarket&&UI.farmSelHtml?UI.farmSelHtml():''}<h3 class="estate-supply-title">${UI.estateTab==='seeds'?'Seeds & planting':UI.farmMarket?'Livestock market':'Animal care'}</h3><div class="btnrow estate-supply-tabs"><button class="btn ${UI.estateTab==='seeds'?'on':''}" data-do="estatetab" data-a="seeds">Seeds & planting</button><button class="btn ${UI.estateTab==='animals'?'on':''}" data-do="estatetab" data-a="animals">Livestock</button></div>${UI.estateTab==='seeds'?`${routeSeed}${seeds&&seeds.children.length?seeds.outerHTML:'<div class="seeds-none"><p>No seeds yet. Shops in each town sell them.</p><button class="btn estate-buy-seeds" data-do="shopseeds">Buy seeds</button></div>'}${desktop&&UI.plotPickHtml?UI.plotPickHtml():''}${fieldActions}${settings?.outerHTML||''}${seeds&&seeds.children.length?'<button class="btn estate-buy-seeds" data-do="shopseeds">Buy seeds</button>':''}`:`${UI.farmMarket?`<button class="btn skill-route" data-do="farmcare">${Q.artImage('skill','farming',32)}<span>Back to animal care</span></button>${market?.outerHTML||''}${pager('market',mp,Math.ceil(marketItems.length/(6)))}`:`${Q.S.farm.animals.length?'':'<p>Select an animal or visit the market to fill your pen.</p>'}<button class="btn skill-route" data-do="farmmarket">${Q.artImage('skill','farming',32)}<span>Livestock market</span></button>`}`}</section></div></div>`;
 };
 const switchSection=a=>{
  if(!['fields','pens','seeds','animals'].includes(a))return;
@@ -59896,7 +59906,6 @@ UI.V.farming = () => {
   const tabs = t.content.querySelector('.estate-section-tabs'); if (!tabs) return h;
   if (proc) for (const b of tabs.querySelectorAll('.btn')) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }
   tabs.insertAdjacentHTML('beforeend', button(proc));
-  const mob = t.content.querySelector('.estate-mobile-tabs'); if (mob && open()) mob.insertAdjacentHTML('beforeend', `<button class="btn sm ${proc ? 'on' : ''}" data-do="estatesection" data-a="process" aria-pressed="${proc}">${Q.itemIco(D.ITEMS.ground_pepper)}Processing</button>`);
   if (!proc) return t.innerHTML;
   const est = t.content.querySelector('.farm-estate'); if (!est) return t.innerHTML;
   for (const el of est.querySelectorAll('.estate-actions')) el.remove();
@@ -61241,11 +61250,15 @@ const shop0=UI.V.shop;
 UI.V.shop=()=>{
  if(UI.shopTab!=='local')return shop0();
  const towns=[S().town,...D.TOWNS.map(t=>t.id).filter(t=>t!==S().town&&Q.supplyAnywhere(t))],asked=(D.LOCAL_SUPPLIES.find(o=>o.id===UI.localSupply)||{}).town,town=towns.includes(UI.localTown)?UI.localTown:towns.includes(asked)?asked:S().town;UI.localTown=town;
- const shut=o=>o.quest?S().q[o.quest]?.s!=='done':!S().projects[o.project],offers=D.LOCAL_SUPPLIES.filter(o=>o.town===town).sort((a,b)=>shut(a)-shut(b)),o=offers.find(o=>o.id===UI.localSupply)||offers[0];if(!o)return shop0();
+ const shut=o=>o.quest?S().q[o.quest]?.s!=='done':!S().projects[o.project],all=D.LOCAL_SUPPLIES.filter(o=>o.town===town).sort((a,b)=>shut(a)-shut(b));if(!all.length)return shop0();
+ const toggle=UI.hideLockedToggle?UI.hideLockedToggle():'',only=toggle&&UI.shopHideLocked(),offers=only?all.filter(x=>UI.shopCan.local(x)||x.id===UI.localSupply):all;
+ const from=towns.length>1?`<div class="btnrow local-from">${UI.dropdown({id:'local-town',label:'Supplies from',value:town,act:{do:'localtown',a:''},options:towns.map(t=>({value:t,label:D.TOWN[t].name}))})}</div>`:'';
+ const stock=cards=>`<div class="visual-shop"><section class="panel shop-stock local-stock"><div class="phead"><h2>${esc(D.TOWN[town].name)} supplies</h2><small>Standing ${Q.localStanding(town)}</small></div>${UI.shopTabs('local')}${from}${toggle}<div class="illustrated-choices">${cards}</div></section><section class="panel shop-task">`;
+ if(!offers.length)return stock(UI.shopAllHidden())+'<h2>Nothing you can buy yet</h2></section></div>';
+ const o=offers.find(o=>o.id===UI.localSupply)||offers[0];if(only)UI.localSupply=o.id;
  const it=D.ITEMS[o.item],why=Q.localSupplyReason(o),n=[1,5,10].includes(UI.localQty)?UI.localQty:1,cost=Q.localSupplyPrice(o)*n,carry=o.carry&&Q.have(o.item)+n>o.carry,available=!why&&!carry&&S().coins>=cost;
  const needs=o.quest?(S().q[o.quest]?.s==='done'?[]:[esc(`Finish “${supplyName(o)}”`)]):[S().projects[o.project]?'':esc(D.PROJECTS[o.project].name),S().damaged?.[o.project]?esc(D.PROJECTS[o.project].name)+' needs repair':'',Q.localStanding(town)<o.standing?`Standing ${Q.localStanding(town)} / ${o.standing}`:''].filter(Boolean);
- const from=towns.length>1?`<div class="btnrow local-from">${UI.dropdown({id:'local-town',label:'Supplies from',value:town,act:{do:'localtown',a:''},options:towns.map(t=>({value:t,label:D.TOWN[t].name}))})}</div>`:'';
- return `<div class="visual-shop"><section class="panel shop-stock local-stock"><div class="phead"><h2>${esc(D.TOWN[town].name)} supplies</h2><small>Standing ${Q.localStanding(town)}</small></div>${UI.shopTabs('local')}${from}<div class="illustrated-choices">${offers.map(x=>`<button class="illustrated-card ${x.id===o.id?'selected':''}" data-do="localpick" data-a="${x.id}" aria-pressed="${x.id===o.id}"><span class="choice-art">${Q.itemIco(D.ITEMS[x.item])}</span><b>${esc(D.ITEMS[x.item].name)}</b><span class="choice-state" data-tip="text:${x.quest?`From ${esc(x.who)}, for finishing “${esc(supplyName(x))}”`:`${esc(supplyName(x))}, ${x.standing} standing`}">${esc(Q.localSupplyReason(x)||'Available for '+fmt(Q.localSupplyPrice(x))+' coins')}</span></button>`).join('')}</div></section><section class="panel shop-task"><h2>${esc(it.name)}</h2><div class="local-picture">${Q.itemIco(it)}</div>${needs.length?`<p class="warn">${needs.join('<br>')}</p>`:''}${o.quest?(S().q[o.quest]?.s==='done'?`<p>From ${esc(o.who)}.</p>`:`<button class="btn" data-do="openquest" data-a="${o.quest}">Open quest</button>`):!S().projects[o.project]||S().damaged?.[o.project]?`<button class="btn" data-do="openproject" data-a="${o.project}">Open building</button>`:''}${o.carry?`<p>Carry up to ${o.carry}.</p>`:''}<div class="btnrow">${[1,5,10].map(v=>`<button class="btn ${n===v?'on':''}" data-do="localqty" data-a="${v}">${v}</button>`).join('')}</div><button class="btn primary" data-do="localbuy" data-a="${o.id}" data-b="${n}" ${available?'':'disabled'}>${!why&&carry?'Food reserve full':`Buy ${n} for ${fmt(cost)} coins`}</button>${Q.have(o.item)?`<small>${Q.have(o.item)} held</small>`:''}</section></div>`;
+ return `${stock(offers.map(x=>`<button class="illustrated-card ${x.id===o.id?'selected':''}" data-do="localpick" data-a="${x.id}" aria-pressed="${x.id===o.id}"><span class="choice-art">${Q.itemIco(D.ITEMS[x.item])}</span><b>${esc(D.ITEMS[x.item].name)}</b><span class="choice-state" data-tip="text:${x.quest?`From ${esc(x.who)}, for finishing “${esc(supplyName(x))}”`:`${esc(supplyName(x))}, ${x.standing} standing`}">${esc(Q.localSupplyReason(x)||'Available for '+fmt(Q.localSupplyPrice(x))+' coins')}</span></button>`).join(''))}<h2>${esc(it.name)}</h2><div class="local-picture">${Q.itemIco(it)}</div>${needs.length?`<p class="warn">${needs.join('<br>')}</p>`:''}${o.quest?(S().q[o.quest]?.s==='done'?`<p>From ${esc(o.who)}.</p>`:`<button class="btn" data-do="openquest" data-a="${o.quest}">Open quest</button>`):!S().projects[o.project]||S().damaged?.[o.project]?`<button class="btn" data-do="openproject" data-a="${o.project}">Open building</button>`:''}${o.carry?`<p>Carry up to ${o.carry}.</p>`:''}<div class="btnrow">${[1,5,10].map(v=>`<button class="btn ${n===v?'on':''}" data-do="localqty" data-a="${v}">${v}</button>`).join('')}</div><button class="btn primary" data-do="localbuy" data-a="${o.id}" data-b="${n}" ${available?'':'disabled'}>${!why&&carry?'Food reserve full':`Buy ${n} for ${fmt(cost)} coins`}</button>${Q.have(o.item)?`<small>${Q.have(o.item)} held</small>`:''}</section></div>`;
 };
 Object.assign(UI.DO,{localtown:(_,t)=>{UI.localTown=t;UI.localSupply=null;UI.render(false);},localpick:id=>{UI.localSupply=id;UI.render(false);},localqty:n=>{UI.localQty=+n;UI.render(false);},localbuy:(id,n)=>{const ok=Q.buyLocalSupply(id,+n);if(!ok&&Q.saveHealth)Q.toast(Q.saveHealth,true);UI.render(false);},projectshop:id=>{const o=D.LOCAL_SUPPLIES.find(o=>o.project===id);if(o){UI.shopTab='local';UI.localSupply=o.id;UI.localTown=o.town;Q.go('shop');}}});
 const projects0=UI.projectsPanel;UI.projectsPanel=()=>{
@@ -61884,7 +61897,9 @@ UI.showOwned=()=>false;
 UI.shopHideLocked=()=>!!Q.S.settings.shopHideLocked;
 UI.SHOP_TIERS_SHOWN=3;
 UI.hideLockedToggle=()=>{const on=UI.shopHideLocked();return `<button class="filter-toggle shop-hide-locked ${on?'on':''}" role="switch" aria-checked="${on}" data-do="shophidelocked"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Only what I can buy</span></button>`;};
-UI.DO.shophidelocked=()=>{Q.S.settings.shopHideLocked=!UI.shopHideLocked();Q.save&&Q.save();UI.render(false);document.querySelector('[data-do="shophidelocked"]')?.focus({preventScroll:true});};
+UI.shopCan={buy:id=>!Q.shopBuyLock(id)&&Q.buyMax(id)>0,local:o=>!!o&&!Q.localSupplyReason(o)&&S().coins>=Q.localSupplyPrice(o)&&!(o.carry&&Q.have(o.item)>=o.carry),rare:c=>!!c&&!c.locked&&!c.owned&&S().coins>=c.price};
+UI.shopAllHidden=()=>UI.emptyState('shelf','It’s all hidden at the moment.','Turn off Only what I can buy to see it.','sm');
+UI.DO.shophidelocked=()=>{Q.S.settings.shopHideLocked=!UI.shopHideLocked();if(UI.shopHideLocked()){UI.shopPinned=null;const b=UI.shopSelected.buy;if(b&&!UI.shopCan.buy(b))UI.shopSelected.buy=null;if(UI.localSupply&&!UI.shopCan.local((D.LOCAL_SUPPLIES||[]).find(o=>o.id===UI.localSupply)))UI.localSupply=null;UI.rareFresh=true;}Q.save&&Q.save();UI.render(false);document.querySelector('[data-do="shophidelocked"]')?.focus({preventScroll:true});};
 UI.toolStateText=(id,st)=>st.ready?'Ready to buy':!st.prevOwned?'Needs '+D.ITEMS[st.prev].name:st.lock?'Learn '+D.SK[st.lock].name:!st.reachable?'Reach '+D.TOWN[st.region].name:!st.gold&&!st.materials?'Needs coins and materials':!st.gold?'Needs coins':'Needs materials';
 UI.ownedToggle=n=>n?`<button class="filter-toggle ${UI.showOwned()?'on':''}" role="switch" aria-checked="${UI.showOwned()}" data-do="shopshowowned"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Show owned</span><b>${UI.showOwned()?'On':'Off'}</b></button>`:'';
 const shopHeader=()=>{const t=document.createElement('template');t.innerHTML=UI.shopTabs(UI.shopTab);const categories=t.content.querySelector('.shop-categories');const primary=categories?.outerHTML||'';categories?.remove();return `<section class="panel shop-upgrade-header"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small>${UI.marketTag?UI.marketTag():''}${UI.festivalTag?UI.festivalTag():''}</div>${primary}<div class="shop-shelf-actions">${t.innerHTML}</div></section>`;};
@@ -65732,7 +65747,7 @@ DQ.introSeen = () => !!(S() && S().seen && S().seen.intro);
 const addShot = cls => { const s = el('div', 'op-shot ' + cls); R.stage.appendChild(s); if (R.still) s.classList.add('on'); else requestAnimationFrame(() => s.classList.add('on')); return s; };
 const dropShot = s => { if (!s) return; s.classList.remove('on'); s.classList.add('off'); setTimeout(() => s.remove(), R && !R.still ? 700 : 0); };
 
-const say = (text, pos = 'bottom') => { const box = R.sayEl; box.dataset.pos = R.box.phone ? 'bottom' : pos; const old = box.querySelector('p.on'); if (old) { old.classList.remove('on'); old.classList.add('gone'); setTimeout(() => old.remove(), R.still ? 0 : 400); }
+const say = (text, pos = 'bottom') => { const box = R.sayEl; box.dataset.pos = pos; const old = box.querySelector('p.on'); if (old) { old.classList.remove('on'); old.classList.add('gone'); setTimeout(() => old.remove(), R.still ? 0 : 400); }
   box.classList.toggle('empty', !text); if (!text) return; const p = el('p', R.still ? 'on' : ''); p.textContent = text; box.appendChild(p); if (!R.still) requestAnimationFrame(() => p.classList.add('on')); R.said.push(text); };
 const bubble = (text, at, secs = 3.4) => { const b = el('div', 'op-bubble'); b.textContent = text; b.setAttribute('role', 'note'); R.el.appendChild(b); const B = { b, at, until: R.clock + secs, half: b.offsetWidth / 2 }; R.bubbles.push(B); placeBubble(B); R.said.push(text);
   if (!R.still) requestAnimationFrame(() => b.classList.add('on')); else b.classList.add('on'); return B; };
@@ -65747,7 +65762,7 @@ function townShot(o) {
     belfry: o.belfry || 'rope', nudge: 0, ripples: [], cast: o.cast || [], meta: o.meta, scene: o.scene, ready: false, drawn: '', lightKey: '', tintC: [255, 255, 255] };
   const site = bellSite();
   T.people = () => (T.walk ? T.walk.L.walkers : T.cast);
-  T.kFor = mode => { const { w, h, phone } = R.box, base = phone ? clamp(Math.floor((h * .86) / 360), 2, 3) : Math.max(1, Math.ceil(Math.max(w / 640, h / 360) - .02));
+  T.kFor = mode => { const { w, h } = R.box, base = Math.max(1, Math.ceil(Math.max(w / 640, h / 360) - .02));
     return mode === 'close' ? Math.min(8, base * 2) : mode === 'far' ? Math.max(1, base - 1) : base; };
   T.layout = () => { T.k = T.kFor(T.mode); const fw = Math.max(1, Math.ceil(R.box.w)), fh = Math.max(1, Math.ceil(R.box.h));
     for (const c of [frame, props, mid]) if (c.width !== fw || c.height !== fh) { c.width = fw; c.height = fh; } size(frame, fw, fh); T.drawn = ''; T.at = '';
@@ -65758,9 +65773,9 @@ function townShot(o) {
     T.walk = DQ.townWalkersMount && !R.still ? DQ.townWalkersMount(img, { walkers }) : null; T.life = mountLife(T.share); T.ready = true; T.lightKey = ''; T.drawn = ''; T.repaint();
     if (T.cutWait) { T.cutWait = false; frame.classList.remove('cut'); }
     const done = T.onReady; T.onReady = null; if (done) done(); });
-  T.place = () => { const { w, h, phone } = R.box, k = T.k, W = 640 * k, H = 360 * k;
+  T.place = () => { const { w, h } = R.box, k = T.k, W = 640 * k, H = 360 * k;
     T.tx = Math.round(W <= w ? (w - W) / 2 : clamp(w / 2 - T.cam.x * k, w - W, 0));
-    T.ty = Math.round(H <= h ? (phone ? Math.max(0, (h - H) * .22) : (h - H) / 2) : clamp(h * T.ay - T.cam.y * k, h - H, 0));
+    T.ty = Math.round(H <= h ? (h - H) / 2 : clamp(h * T.ay - T.cam.y * k, h - H, 0));
     T.at = T.tx + ',' + T.ty + ',' + k; };
   T.view = (mode, focus, anchorY, onCut) => { const go = () => { if (onCut) onCut(); T.mode = mode; if (focus) { T.cam = { x: focus[0], y: focus[1] }; T.want = { x: focus[0], y: focus[1] }; } if (anchorY) T.ay = anchorY; T.layout(); if (!T.cutWait) frame.classList.remove('cut'); };
     if (R.still) return go(); frame.classList.add('cut'); setTimeout(() => { if (shot.isConnected) go(); }, 240); };
@@ -65803,7 +65818,7 @@ const leave = (w, carry, pace = 16) => { if (!w) return; w.carry = carry || null
 const castOf = (n, seed) => { const list = DQ.townWalkersMake ? DQ.townWalkersMake(seed || TOWN, 640, n) : []; for (const w of list) w.look = { skin: w.skin, hair: w.hair, hs: w.hs, cloth: w.cloth, basket: w.basket }; return list; };
 
 const inset = (state, i = 2, sky = 'noon') => { let box = R.inset; if (!box) { box = R.inset = el('div', 'op-inset'); box.setAttribute('aria-hidden', 'true'); box.appendChild(canvasEl(64, 64, 'op-bellcv')); R.el.appendChild(box); }
-  const k = R.box.phone ? 3 : clamp(Math.floor(R.box.h / 260), 3, 5), c = box.firstChild; if (+box.dataset.k !== k) { box.dataset.k = k; size(c, 64 * k, 64 * k); } if (!box.classList.contains('on')) box.classList.add('on');
+  const k = clamp(Math.floor(R.box.h / 260), 3, 5), c = box.firstChild; if (+box.dataset.k !== k) { box.dataset.k = k; size(c, 64 * k, 64 * k); } if (!box.classList.contains('on')) box.classList.add('on');
   const pg = R.pigeon, key = state + i + sky + '|' + (pg ? `${Math.round(pg.x)},${Math.round(pg.y)},${pg.frame}` : '-');
   if (box.dataset.key !== key + k) { box.dataset.key = key + k; const K = fk(k), x = fit(c, 64, 64, K); x.clearRect(0, 0, c.width, c.height); const art = A().openingBelfry && A().openingBelfry(state, i, sky, K); if (art) x.drawImage(art, 0, 0);
     const pa = pg && A().openingPigeon && A().openingPigeon(pg.frame, K); if (pa) x.drawImage(pa, Math.round(pg.x * K), Math.round(pg.y * K)); } };
@@ -65935,7 +65950,7 @@ const BEATS = [
       R.hero = { x: R.opts.arrival ? 232 : 150, y: 244, dir: 1, pace: 40, walked: 0, rest: 0, script: true, goal: 322, hold: 1e9, face: 1, look: heroChibi(), arrive: () => meet() };
       R.wren = { x: 346, y: 244, dir: -1, pace: 0, walked: 0, rest: 1e9, face: -1, script: true, look: (DQ.townGiverLook && DQ.townGiverLook(wren)) || { skin: '#e8b98e', hair: '#c8c4bc', hs: 'long', cloth: '#5a7a4a' } };
       if (R.still) R.hero.x = 322;
-      R.town = townShot({ scene: nowScene, belfry: 'rope', view: 'wide', anchorY: R.box.phone ? .27 : .36, cast: cast.concat([R.wren, R.hero]), focus: [320, 244] }); say(WORDS.home); if (R.still) setTimeout(() => meet(), 1200); },
+      R.town = townShot({ scene: nowScene, belfry: 'rope', view: 'wide', anchorY: .36, cast: cast.concat([R.wren, R.hero]), focus: [320, 244] }); say(WORDS.home); if (R.still) setTimeout(() => meet(), 1200); },
     cues: [[1.4, () => { const T = R.town; if (T) T.view('close', [R.still ? 334 : clamp(R.hero.x + 60, 0, 640), 240]); }], [9, () => { if (R.met == null && R.hero) { R.hero.x = 322; R.hero.goal = null; R.hero.rest = 1e9; meet(); } }]],
     hurry() { if (R.met == null && R.hero) { R.hero.x = 322; R.hero.goal = null; R.hero.rest = 1e9; R.hero.face = 1; meet(); } return true; },
     update(dt) { if (R.well) return R.well.update(dt); const T = R.town; if (!T) return; if (R.hero && T.mode === 'close') T.want = { x: R.met != null ? 334 : clamp(R.hero.x + 60, 0, 640), y: 240 }; T.update(dt);
@@ -65949,8 +65964,7 @@ BEATS.forEach(b => { b.cues = b.cues || []; });
 const openPrompt = () => { if (R.prompt || !R.room) return; const b = el('button', 'btn primary op-open'), [x, y] = R.room.envScreen();
   b.type = 'button'; b.dataset.op = 'open'; b.innerHTML = `${DQ.ico ? DQ.ico('quest') : ''}<span>Open Peg’s letter</span>`; R.el.appendChild(b);
   const k = R.room.k, bw = b.offsetWidth, bh = b.offsetHeight;
-  if (R.box.phone) { b.style.left = Math.round(clamp(x, bw / 2 + 10, R.box.w - bw / 2 - 10)) + 'px'; b.style.top = Math.round(clamp(y - bh - 10, 10, R.box.h - bh - 10)) + 'px'; }
-  else { b.style.translate = '0 0'; b.style.left = Math.round(Math.min(x + 9 * k + 12, R.box.w - bw - 10)) + 'px'; b.style.top = Math.round(y + 6 * k - bh / 2) + 'px'; }
+  b.style.translate = '0 0'; b.style.left = Math.round(Math.min(x + 9 * k + 12, R.box.w - bw - 10)) + 'px'; b.style.top = Math.round(y + 6 * k - bh / 2) + 'px';
   R.prompt = b; if (R.still) b.classList.add('on'); else requestAnimationFrame(() => b.classList.add('on')); };
 const letterHtml = (name = '') => {
   const w = folk('Elder Peg'), who = `${esc(w ? w.role : 'Village elder')}, Withy Green`;
@@ -65968,7 +65982,7 @@ const openLetter = () => { const name = (S().name || '').trim(),  box = el('div'
   const halves = ['l', 'r'].map(s => { const c = canvasEl(7, 12, 'op-seal op-seal-' + s), a = A().openingSealHalf && A().openingSealHalf(s, K); if (a) fit(c, 7, 12, K).drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); c.style.left = `calc(50% + ${(s === 'l' ? 17 : 24) * kB - 24 * kB}px)`; c.style.top = `calc(50% + ${(14 + 9) * kB - 23 * kB}px)`; return c; });
   const paper = el('div', 'letter-paper op-letter', letterHtml(name));
   paper.setAttribute('role', 'article'); paper.setAttribute('aria-label', 'Peg’s letter');
-  box.append(env, ...halves, paper); R.el.appendChild(box); R.letterBox = box; R.paper = paper; R.envCv = env; DQ.paintLetterSeal(paper, R.box.phone ? 2 : 3);
+  box.append(env, ...halves, paper); R.el.appendChild(box); R.letterBox = box; R.paper = paper; R.envCv = env; DQ.paintLetterSeal(paper, 3);
   if (R.still) { box.classList.add('cracked', 'on'); draw(true); paper.classList.add('on'); paper.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); replyBar(); }
   else requestAnimationFrame(() => box.classList.add('on')); };
 const replyBar = () => { if (!R || !R.opts.prelude || !R.letterBox || R.letterBox.querySelector('.lw-actions')) return;
@@ -65986,11 +66000,11 @@ const talk = () => { if (R.talked) return; R.talked = true; R.wait = true; say(n
 
 const showTitle = () => { const t = el('div', 'op-title', `<div class="op-titlecard"><div class="logo">${DQ.ico ? DQ.ico('candle') : ''}<h1>Idlewick</h1></div><p class="op-tag">Mend the towns, find the missing bells, put the kettle on.</p>
   <div class="op-goal"><p>${esc(WORDS.goal)}</p><p>${esc(WORDS.word)}</p></div><button class="tbtn primary" type="button" data-op="begin" data-ui-act="commit"><span>Begin</span></button></div>`);
-  const ic = t.querySelector('.logo .ic'), icn = R.box.phone ? 48 : 64; if (ic) for (const p of ['width', 'height']) ic.style.setProperty(p, icn + 'px', 'important');
+  const ic = t.querySelector('.logo .ic'), icn = 64; if (ic) for (const p of ['width', 'height']) ic.style.setProperty(p, icn + 'px', 'important');
   R.el.appendChild(t); R.titleEl = t; R.said.push(WORDS.goal, WORDS.word); if (R.still) t.classList.add('on'); else requestAnimationFrame(() => t.classList.add('on'));
   setTimeout(() => { const b = t.querySelector('[data-op="begin"]'); if (b && R && !R.ended) b.focus({ preventScroll: true }); }, R.still ? 0 : 900); };
 
-const measure = () => { if (!R) return; R.box = { w: R.el.clientWidth || 1280, h: R.el.clientHeight || 720, phone: false }; };
+const measure = () => { if (!R) return; R.box = { w: R.el.clientWidth || 1280, h: R.el.clientHeight || 720 }; };
 DQ.playIntro = (opts = {}) => {
   const beats = opts.arrival ? BEATS.filter(b => b.id === 'road' || b.id === 'home') : opts.prelude ? BEATS.slice(0, BEATS.findIndex(b => b.id === 'letter') + 1) : BEATS;
   if (document.getElementById('intro')) return;
@@ -66044,7 +66058,7 @@ DQ.playIntro = (opts = {}) => {
   const onKeyUp = e => { if (!R || !(e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight')) return; lift(); };
   const onResize = () => { measure(); for (const s of R.shots) s.layout && s.layout(); if (R.inset && R.inset.classList.contains('on')) { const key = R.inset.dataset.key; delete R.inset.dataset.key; const m = /^(bell|rope)(\d)(\w+)$/.exec(key || ''); if (m) inset(m[1], +m[2], m[3]); } };
   document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKeyUp, true); addEventListener('resize', onResize);
-  { const box = R.box, base = box.phone ? clamp(Math.floor((box.h * .86) / 360), 2, 3) : Math.max(1, Math.ceil(Math.max(box.w / 640, box.h / 360) - .02)), wide = fk(base), close = fk(Math.min(8, base * 2)), far = fk(Math.max(1, base - 1));
+  { const box = R.box, base = Math.max(1, Math.ceil(Math.max(box.w / 640, box.h / 360) - .02)), wide = fk(base), close = fk(Math.min(8, base * 2)), far = fk(Math.max(1, base - 1));
     const jobs = opts.arrival ? [() => A().openingWell && A().openingWell(DQ.season ? DQ.season() : 'autumn'), () => nowScene(wide), () => nowScene(close), () => nowScene(far)] : [() => pastScene(close), () => ruinScene(wide), ...['sky', 'far', 'mid', 'near'].map(() => () => A().openingRoadStep && A().openingRoadStep(DQ.season ? DQ.season() : 'autumn')), () => A().openingRoom && A().openingRoom(), () => A().openingWell && A().openingWell(DQ.season ? DQ.season() : 'autumn'), () => nowScene(wide), () => nowScene(close), () => nowScene(far)];
     const run = () => { const job = jobs.shift(); if (!job || !R) return; try { job(); } catch (e) { console.error('opening', e); } setTimeout(run, 30); }; setTimeout(run, 0); }
   R.next(); DQ.frame.add(R.frameFn);
@@ -67461,8 +67475,8 @@ const windowHtml = () => {
   const quest = route ? routedFightHtml(route) : qm ? `<button type="button" class="cw-quest" data-do="huntquest" data-a="${qt}" ${needsSupply && !(DQ.isAnimal?.(qt) && DQ.skillUnlocked('hunting')) ? 'disabled' : ''}>${DQ.monSprite(qm, 32)}<span><small>Quest${qm.mini ? ', challenge' : ''}</small><b>${esc(qm.name)}</b></span></button>` : '';
   const champ = UI.champControls ? UI.champControls(area, needsSupply) : '';
   const controls = champ || (selected ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button>${UI.afterPick && met(selected.id) ? UI.afterPick(selected.id) : ''}</div>` : '');
-  const line = UI.boardLine ? UI.boardLine('wanted') : '', foot = controls && line ? controls.replace(/<\/div>$/, line + '</div>') : controls + line;
-  return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head">${quest}${wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${UI.boardLine ? '' : UI.wantedStrip ? UI.wantedStrip() : ''}${foot}</div>`;
+  const low = !quest && controls && document.documentElement.classList.contains('short'), line = (low ? wtabs : '') + (UI.boardLine ? UI.boardLine('wanted') : ''), foot = controls && line ? controls.replace(/<\/div>$/, line + '</div>') : controls + line;
+  return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head">${quest}${low ? '' : wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${UI.boardLine ? '' : UI.wantedStrip ? UI.wantedStrip() : ''}${foot}</div>`;
 };
 UI.shownFoeId = () => { const a = fightAct(); if (!a) return null; if (UI.view !== 'combat') return a.id;
   const on = document.querySelector('#view .encounter-arena #av-foe')?.dataset.a; return on && D.MON[on] ? on : a.id; };
@@ -68794,10 +68808,6 @@ const tick = { raf: 0, last: 0, start() { if (!this.raf) { this.last = performan
       if (key !== L.key) { L.key = key; L.x.clearRect(0, 0, L.cv.width, L.cv.height); for (const w of L.walkers) draw(L.x, w); for (const w of L.givers) drawGiver(L.x, w); if (ch) drawCheer(L.x, ch); placeTags(L); } }
     if (!layers.size) { this.raf = 0; return false; } } };
 
-const sky = new Map();
-const skyOf = img => { const k = img.currentSrc || img.src; if (sky.has(k)) return sky.get(k); let c = '';
-  try { const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1; const x = cv.getContext('2d'); x.drawImage(img, Math.floor(img.naturalWidth / 2), 1, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; c = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) {  }
-  sky.set(k, c); return c; };
 function natOf(img) { return A && A.natOf ? A.natOf(img) : [img.naturalWidth, img.naturalHeight]; }
 function kOf(img) { const nat = img.naturalWidth || 0, lw = natOf(img)[0] || nat; return lw ? Math.max(1, Math.round(nat / lw)) : 1; }
 function sized(cv, W, H, K) { cv.width = W * K; cv.height = H * K; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.setTransform(K, 0, 0, K, 0, 0); cv.fineK = K; return cv; }
@@ -68806,40 +68816,19 @@ const swapK = (img, k, which, refit) => { Q.sceneK[which] = k; if (!(A && A.FINE
   const n = img.cloneNode(false); for (const a of ['walkers', 'life', 'scale']) delete n.dataset[a]; n.removeAttribute('style'); n.dataset.swap = k;
   for (const L of [...layers]) if (L.img === img) { L.ro && L.ro.disconnect(); L.cv.remove(); for (const b of L.tags || []) b.remove(); layers.delete(L); }
   n.addEventListener('load', () => { refit(); Q.townWalkersScan(); if (Q.townLifeScan) Q.townLifeScan(); if (Q.pokesScan) Q.pokesScan(); }, { once: true }); n.src = Q.sceneUrl(img.dataset.town, k); img.replaceWith(n); return true; };
-const villageAt = new Map();
-const fitVillage = (centre) => { const sc = document.querySelector('.village-scene'), img = sc && sc.querySelector(':scope > img.scene'), pan = sc && sc.parentElement; if (!img || !pan || !pan.classList.contains('village-pan')) return;
+const fitVillage = () => { const sc = document.querySelector('.village-scene'), img = sc && sc.querySelector(':scope > img.scene'), pan = sc && sc.parentElement; if (!img || !pan || !pan.classList.contains('village-pan')) return;
   const [W0, H0] = img.naturalWidth ? natOf(img) : [0, 0], W = W0 || (A && A.SCENE_W) || 640, H = H0 || (A && A.SCENE_H) || 360;
   sc.style.width = ''; sc.style.height = ''; sc.style.margin = ''; const pw = pan.clientWidth; if (!pw) return;
-  const desk = true, town = img.dataset.town;
   let k, w, h;
-  if (desk) { pan.style.height = '0px'; const z = (pan.getBoundingClientRect().width / pan.offsetWidth) || 1, pr = pan.getBoundingClientRect(), box = pan.closest('.panel');
+  { pan.style.height = '0px'; const z = (pan.getBoundingClientRect().width / pan.offsetWidth) || 1, pr = pan.getBoundingClientRect(), box = pan.closest('.panel');
     let below = 0; if (box) { const cs = getComputedStyle(box); below = parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth);
       for (let e = pan.nextElementSibling; e; e = e.nextElementSibling) { const m = getComputedStyle(e); below += e.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom); } }
     const ph = Math.max(120, (innerHeight - 14 - pr.top) / z - below); pan.style.height = '';
     const f = Math.min(pw / W, ph / H); w = Math.floor(W * f); h = Math.floor(H * f); k = Math.max(1, Math.min(5, Math.ceil(f * z * (window.devicePixelRatio || 1) - .02)));
     pan.classList.add('fit'); sc.style.margin = '0 auto'; }
-  else { k = Math.max(1, Math.ceil(pw / W - .02)); w = W * k; h = H * k; pan.classList.remove('fit'); }
-  if (img.naturalWidth && swapK(img, Math.min(5, k), 'village', () => fitVillage(centre))) return;
+  if (img.naturalWidth && swapK(img, Math.min(5, k), 'village', fitVillage)) return;
   sc.style.width = w + 'px'; sc.style.height = h + 'px'; sc.dataset.scale = k; img.dataset.scale = k;
-  if (desk) { pan.scrollLeft = 0; pan.scrollTop = 0; for (const L of layers) if (L.img === img) fit(L); return; }
-  const c = img.complete && img.naturalWidth ? skyOf(img) : ''; if (c) pan.style.backgroundColor = c;
-  const keep = villageAt.get(town), on = sc.querySelector('.site-spot.on');
-  if (keep && !centre) { pan.scrollLeft = keep[0]; pan.scrollTop = keep[1];
-    if (on) { const x0 = on.offsetLeft, y0 = on.offsetTop, x1 = x0 + on.offsetWidth, y1 = y0 + on.offsetHeight;
-      if (x0 < pan.scrollLeft) pan.scrollLeft = x0 - 24; else if (x1 > pan.scrollLeft + pan.clientWidth) pan.scrollLeft = x1 - pan.clientWidth + 24;
-      if (y0 - 60 < pan.scrollTop) pan.scrollTop = y0 - 60; else if (y1 > pan.scrollTop + pan.clientHeight) pan.scrollTop = y1 - pan.clientHeight + 24; } }
-  else if (on) { const x = on.offsetLeft + on.offsetWidth / 2, y = on.offsetTop + on.offsetHeight / 2; pan.scrollLeft = Math.round(x - pan.clientWidth / 2); pan.scrollTop = Math.round(y - pan.clientHeight / 2); }
-  else { pan.scrollLeft = Math.round((w - pan.clientWidth) / 2); pan.scrollTop = Math.round((h - pan.clientHeight) / 2); }
-  for (const L of layers) if (L.img === img) fit(L);
-  if (!pan.dataset.pan) { pan.dataset.pan = 1;
-    pan.addEventListener('scroll', () => { const t = sc.querySelector(':scope > img.scene'); if (t) villageAt.set(t.dataset.town, [pan.scrollLeft, pan.scrollTop]); }, { passive: true });
-    let drag = null;
-    pan.addEventListener('pointerdown', e => { if (e.button !== 0 || e.pointerType === 'touch' || e.target.closest('button,a,[data-do]')) return; drag = { x: e.clientX, y: e.clientY, l: pan.scrollLeft, t: pan.scrollTop, id: e.pointerId }; });
-    pan.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!pan.classList.contains('dragging') && Math.hypot(dx, dy) < 4) return;
-      if (!pan.classList.contains('dragging')) { pan.classList.add('dragging'); try { pan.setPointerCapture(e.pointerId); } catch (er) {  } }
-      const z = (pan.getBoundingClientRect().width / pan.offsetWidth) || 1; pan.scrollLeft = drag.l - dx / z; pan.scrollTop = drag.t - dy / z; });
-    const end = () => { drag = null; pan.classList.remove('dragging'); }; pan.addEventListener('pointerup', end); pan.addEventListener('pointercancel', end);
-    pan.addEventListener('focusin', e => { const b = e.target.closest('.site-spot'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); } };
+  for (const L of layers) if (L.img === img) fit(L); };
 Q.fitVillageScene = fitVillage;
 let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => fitVillage()); });
 
@@ -72476,7 +72465,7 @@ UI.cwWeakHint = m => {
     .map(it => ({ it, hit: hitOn(it, m, countDt(it, m)) })).filter(x => x.hit > now).sort((a, b) => b.hit - a.hit)[0];
   if (best) { const dt = countDt(best.it, m);
     return `<div class="cw-weak"><button type="button" class="btn sm primary" data-do="combatequip" data-a="${best.it.id}" data-tip="text:${esc(DQ.fullName(best.it.id))} deals ${esc(D.DTYPES[dt].name)}: ${esc(multText(m, dt))} and +10% to hit against the ${short(m)}">${DQ.itemIco(best.it)}Use ${esc(best.it.name)} (${esc(multText(m, dt))})</button></div>`; }
-  const el = DQ.attuneFor && DQ.attuneFor(m); if (el) return `<div class="cw-weak"><button type="button" class="btn sm" data-do="attunego" data-a="${el}" data-tip="text:At the enchanting bench. Your hits would count as ${esc(D.DTYPES[el].name.toLowerCase())}: ${esc(multText(m, el))} on every hit">${ico('enchanting')}Put ${esc(D.DTYPES[el].name.toLowerCase())} on your ${esc(cur ? cur.name.toLowerCase() : 'weapon')}</button></div>`;
+  const el = DQ.attuneFor && DQ.attuneFor(m); if (el) return `<div class="cw-weak"><button type="button" class="btn sm" data-do="attunego" data-a="${el}" data-tip="text:At the enchanting bench. Your hits would count as ${esc(D.DTYPES[el].name.toLowerCase())}: ${esc(multText(m, el))} on every hit">${ico('enchanting')}Put ${esc(D.DTYPES[el].name.toLowerCase())} on your ${esc(cur ? (D.WTYPES[D.weaponKindOf(cur)] || {}).name?.toLowerCase() || 'weapon' : 'weapon')}</button></div>`;
   const sp = DQ.skillUnlocked('magic') && (D.SPELLS || []).filter(s => DQ.lvl('magic') >= s.lvl && w.weak.includes(D.SPELL_EL[s.id])).pop(), on = DQ.spellOn() && DQ.spellKnown();
   if (sp && !(on && on.id === sp.id)) return `<div class="cw-weak"><button type="button" class="btn sm" data-do="boardspell" data-a="${sp.id}" data-tip="text:${esc(sp.name)} is ${esc(D.DTYPES[D.SPELL_EL[sp.id]].name)} magic: ${esc(multText(m, D.SPELL_EL[sp.id]))} on its spell hits">${ico('magic')}Ready ${esc(sp.name)}</button></div>`;
   const kind = Object.entries(D.WTYPES).find(([, t]) => w.weak.includes(t.dtype)); if (!kind) return '';
@@ -72616,9 +72605,10 @@ const drawPath = road => { const svg = road && road.querySelector('.rm-path'); i
   svg.setAttribute('viewBox', `0 0 ${(box.width / z).toFixed(1)} ${(box.height / z).toFixed(1)}`); svg.innerHTML = `<path d="${d}"/>`; };
 const sig = () => JSON.stringify([DQ.towerOpen?.(), UI.rmTown, UI.rmSel, UI.rmBar && UI.rmBar.fight, here(), yourArea(), !!fightAct(), Object.keys(S().beast.kills).length, S().minis, Object.values(S().towns).map(x => x && x.boss), S().towers, UI.rmSig ? UI.rmSig() : '']);
 const place = () => { const live = UI.view === 'combat' && document.querySelector('#view .combat-x .combat-live'); if (!live) return;
-  const kh = live.querySelector('.combat-hud .cw-next .kit-head');
-  if (kh && !kh.querySelector('.rm-open')) kh.insertAdjacentHTML('beforeend', `<button type="button" class="btn sm rm-open" data-do="rmopen" aria-expanded="false" aria-label="Road map">${ico('map')}<span class="rm-ol">Road map</span></button>`);
-  const ob = kh && kh.querySelector('.rm-open'); if (ob) ob.setAttribute('aria-expanded', String(!!UI.rmOpen));
+  const x = live.closest('.combat-x'), kh = live.querySelector('.combat-hud .cw-next .kit-head');
+  const cl = document.documentElement.classList, up = cl.contains('short') && cl.contains('ui-enlarged') && !x.classList.contains('cw-fighting') && x.querySelector('.combat-hud>.cw-next .wh-minis') && x.querySelector('.cx-tools');
+  if (kh && !x.querySelector('.rm-open')) (up || kh).insertAdjacentHTML('beforeend', `<button type="button" class="btn sm rm-open" data-do="rmopen" aria-expanded="false" aria-label="Road map">${ico('map')}<span class="${up ? 'cx-tl' : 'rm-ol'}">Road map</span></button>`);
+  const ob = x.querySelector('.rm-open'); if (ob) ob.setAttribute('aria-expanded', String(!!UI.rmOpen));
   live.classList.add('rm-host');
   let dr = live.querySelector(':scope>.rm-drawer');
   if (!UI.rmOpen) { if (dr) { dr.classList.remove('open'); dr.inert = true; } return; }
@@ -73941,7 +73931,9 @@ UI.DO.voyagefit = fit => {
     const lock = lvlLine(id); if (lock) return { text: lock, ok: false, lock: true };
     const n = partsFor(id).filter((p, i) => fittedOf(id, i) >= p.count).length, started = (Q.S.shipyard?.[id] || []).some(v => v > 0);
     return { text: started ? `${n} of ${partsFor(id).length} parts fitted` : 'Not started' }; };
-  const scaleFor = tier => { const z = Q.pixelArt.shipSize ? Q.pixelArt.shipSize(tier) : { w: 60, h: 40 }; return Math.max(2, Math.min(8, Math.floor(Math.min(760 / z.w, 440 / z.h)))); };
+  const scaleFor = tier => { const z = Q.pixelArt.shipSize ? Q.pixelArt.shipSize(tier) : { w: 60, h: 40 }; 
+    const room = innerWidth / (Q.zoom || 1) - 1120, k = Math.max(2, Math.min(8, Math.floor(Math.min(760 / z.w, 440 / z.h))));
+    return room < z.w * k * .85 ? Math.max(1, Math.min(k, Math.floor(room / z.w))) : k; };
   const boxCache = new Map();
   const boxOf = (cv, key) => { if (boxCache.has(key)) return boxCache.get(key); const x = cv.getContext('2d'), { width: w, height: h } = cv, d = x.getImageData(0, 0, w, h).data;
     let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) if (d[(y * w + i) * 4 + 3]) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -75147,7 +75139,7 @@ const rooms = {};
 A.decorRoomUrl = (id, k = 1) => { const draw = A.ROOMS && A.ROOMS.cottage && A.ROOMS.cottage[id]; if (!draw) return ''; const K = A.fineK ? A.fineK(k) : 1, ck = id + '@' + K; if (rooms[ck]) return rooms[ck]; const t0 = performance.now();
   const c = A.ROOMS.canvas(draw(), RW * K, RH * K), u = c.toDataURL(); if (K > 1) { if (A.setLogical) A.setLogical(u, RW, RH); if (A.fineNote) A.fineNote({ what: 'decor-room', key: id, k: K, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); }
   return (rooms[ck] = u); };
-const sceneK = decorTab => { const m = window.matchMedia; const h = document.documentElement.classList; return !decorTab || h.contains('short') || h.contains('lw-1600') ? 4 : 6; };
+const sceneK = decorTab => { const h = document.documentElement.classList; return !decorTab || h.contains('short') || h.contains('lw-1600') ? 4 : 6; };
 DQ.decorSceneK = sceneK;
 
 const row = room => Array.from({ length: slotsOf(room || '').length }, () => null);
@@ -82131,6 +82123,47 @@ const modal=Q.modal;Q.modal=(...a)=>{const r=modal(...a);prepare(document.queryS
 const upd=U.upd;U.upd=(...a)=>{const r=upd(...a);refresh();return r;};
 U.prepareControlLanguage=refresh;
 let scheduled=false;new MutationObserver(list=>{if(!list.some(m=>[...m.addedNodes].some(n=>n.nodeType===1)))return;if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;refresh();window.DQ?.placeNotes?.();});}).observe(document.body,{childList:true,subtree:true});
+})();
+
+</script>
+<script>
+(() => {
+const Q = window.DQ, UI = Q && Q.ui; if (!UI || typeof document === 'undefined' || !document.addEventListener) return;
+const ITEM = '[role="radio"],[role="tab"],button[data-ui-role="select"]:not([role="switch"]),.slots>button.slot,#skilldock button.dk',
+  OWN = '.lw-dropdown,.lw-poke,[role="menu"],[role="listbox"]',
+  shown = e => !e.disabled && e.getClientRects().length > 0,
+  kind = e => e.getAttribute('role') === 'radio' ? 'radio' : e.getAttribute('role') === 'tab' ? 'tab' : e.dataset.do || '',
+  picked = e => ['aria-checked', 'aria-selected', 'aria-pressed'].some(a => e.getAttribute(a) === 'true') || e.matches('.on,.selected,.sel') || e.getAttribute('aria-current') === 'page';
+const lists = root => {
+  const by = new Map(); for (const e of root.querySelectorAll(ITEM)) if (!e.closest(OWN) && shown(e)) { const k = kind(e); by.has(k) ? by.get(k).push(e) : by.set(k, [e]); }
+  const out = [];
+  for (const all of by.values()) { if (all.length < 2) continue;
+    const box = (a, b) => { let p = a.parentElement; while (p && !p.contains(b)) p = p.parentElement; return p; };
+    const home = all.map((e, i) => { const l = i ? box(e, all[i - 1]) : null, r = i < all.length - 1 ? box(e, all[i + 1]) : null; return !l ? r : !r ? l : l.contains(r) ? r : l; });
+    const at = new Map(); all.forEach((e, i) => { at.has(home[i]) ? at.get(home[i]).push(e) : at.set(home[i], [e]); });
+    for (const l of at.values()) if (l.length > 1) out.push(l); }
+  return out; };
+const rootOf = e => (e && e.closest && e.closest('.modal')) || [...document.querySelectorAll('.modal')].pop() || document.body;
+const rove = (root, from) => { for (const l of lists(root)) { const stop = l.includes(from) ? from : l.find(picked) || l[0]; for (const e of l) { const v = e === stop ? 0 : -1; if (e.tabIndex !== v) e.tabIndex = v; } } };
+const beside = (l, e, down) => { const r = e.getBoundingClientRect(), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2; let best = null, row = Infinity, off = Infinity;
+  for (const o of l) { if (o === e) continue; const q = o.getBoundingClientRect(), dy = ((q.top + q.bottom) / 2 - y) * (down ? 1 : -1), dx = Math.abs((q.left + q.right) / 2 - x); if (dy < r.height / 2) continue;
+    if (dy < row - 4 || dy < row + 4 && dx < off) { best = o; row = Math.min(row, dy); off = dx; } }
+  return best; };
+UI.choiceLists = lists; UI.choiceStops = root => rove(root || document.body, document.activeElement);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Tab') return rove(rootOf(e.target), document.activeElement);
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+  const t = e.target; if (!t || !t.matches || !t.matches(ITEM) || t.closest(OWN)) return;
+  const l = lists(rootOf(t)).find(l => l.includes(t)); if (!l) return;
+  const i = l.indexOf(t), radio = t.getAttribute('role') === 'radio', side = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+  let to = e.key === 'Home' ? l[0] : e.key === 'End' ? l[l.length - 1] : side ? l[i + (e.key === 'ArrowRight' ? 1 : -1)] : beside(l, t, e.key === 'ArrowDown');
+  if (!to && radio) to = l[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length];
+  e.preventDefault(); if (!to || to === t) return;
+  for (const o of l) o.tabIndex = o === to ? 0 : -1;
+  to.focus(); if (!radio) return;
+  to.click(); if (to.isConnected) return;
+  const same = [...rootOf(null).querySelectorAll('[role="radio"]')].find(o => ['pick', 'k', 'c', 'kit'].every(k => o.dataset[k] === to.dataset[k])); if (same) same.focus({ preventScroll: true });
+}, true);
 })();
 
 </script>

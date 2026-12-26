@@ -2,7 +2,7 @@
    readjust the whole area to fit better"). Opens every page (DQ.ui.V) and each of its tabs at 1920 x 1080 and 1440 x 900
    with the overflow sweep's granted mid-game fixture, and reports short label text (a button,
    chip, tag, name, heading, count or caption of up to 48 characters) that breaks onto a second line. Sentences (text ending in a full stop) may wrap.
-   Usage: node scripts/audit-wrap.cjs [SIZES=1920x1080,2560x1440] [UISCALE=1.3] [PAGES=shop,combat] [EVIDENCE=out.json]; exits 1 when
+   Usage: node scripts/audit-wrap.cjs [SIZES=1920x1080,2560x1440] [UISCALE=1.3] [LATE=1] [PAGES=shop,combat] [EVIDENCE=out.json]; exits 1 when
    anything is found. */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -23,6 +23,7 @@ const SIZES = (process.env.SIZES || '1920x1080,1440x900').split(',').map(s => s.
       for (const c of D.CROPS.slice(0, 3)) Q.give('seed_' + c.id, 3153);
       S.coins = 25000; Q.fxDirty && Q.fxDirty(); Q.ui.renderDock && Q.ui.renderDock(); for (let i = 0; i < 12; i++) Q.closeModal();
       return [...Object.keys(Q.ui.V), 'combat-fight']; });
+    if (+process.env.LATE) await p.evaluate(require('./late-hero.cjs')); /* the longest names in the game */
     /* UISCALE=1.3: the same sweep at a Settings → Interface size step (desktop) */
     if (+process.env.UISCALE) await p.evaluate(u => { DQ.S.settings.uiScale = u; DQ.applyScale(); DQ.ui.fitDock && DQ.ui.fitDock(); DQ.ui.render(true); }, +process.env.UISCALE);
     const only = process.env.PAGES ? process.env.PAGES.split(',') : null;

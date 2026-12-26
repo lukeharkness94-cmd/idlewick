@@ -1,6 +1,6 @@
 /* The one type scale (owner, 30 Nov 2026: "feel free to amend font sizes as long as it creates a rule for all text
    categories to use that font size"; raised 5 Dec 2026 for legibility: "Yes to the pixel font too"). Every font size in
-   css/ is one of these tokens, in design px at 1920 wide (js/scale.js zooms the whole page; phones use them at 100%).
+   css/ is one of these tokens, in design px at 1920 wide (js/scale.js zooms the whole page).
    Pick by what the text is, never by what fits:
      tag      14  badges, counts on tiles, level chips, small labels (Rubik; nothing visible is smaller)
      meta     15  captions, secondary lines (Rubik)
@@ -14,7 +14,7 @@
      display  32  big figures (a level reached, a chest's coins)
      hero     40  the largest moments
      big      48  a skill page's level figure
-     title    76  the game's name on the title screen (52 on phones)
+     title    76  the game's name on the title screen
    Jersey 15, the pixel face, is drawn small for its size (cap height 0.56 em), so it is never set under 18px: it is the
    lettering of every control and of headings, and everything smaller is Rubik (css/shape.css, Legible
    lettering). The tokens are registered without inheritance so a control can raise its own small tokens to --fs-ctl
@@ -25,7 +25,7 @@
 @property --fs-meta{syntax:'<length>';inherits:false;initial-value:14px}
 @property --fs-label{syntax:'<length>';inherits:false;initial-value:16px}
 @property --fs-body{syntax:'<length>';inherits:false;initial-value:16px}
-:root{--fs-tag:14px;--fs-meta:14px;--fs-label:16px;--fs-body:16px;--fs-ctl:18px;--fs-read:18px;--fs-h3:20px;--fs-h2:24px;--fs-h1:32px;--fs-display:32px;--fs-hero:40px;--fs-big:48px;--fs-title:76px;--fs-title-phone:52px}
+:root{--fs-tag:14px;--fs-meta:14px;--fs-label:16px;--fs-body:16px;--fs-ctl:18px;--fs-read:18px;--fs-h3:20px;--fs-h2:24px;--fs-h1:32px;--fs-display:32px;--fs-hero:40px;--fs-big:48px;--fs-title:76px}
 
 /* One set of line-heights, weights and letter-spacing (owner, 20 Dec 2026, polish sweep step 4: "4 line-heights, 3
    weights"). Line-heights: tight 1.1 (headings, chips, counts), snug 1.25 (controls, labels), body 1.4 (sentences,

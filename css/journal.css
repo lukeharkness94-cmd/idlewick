@@ -214,7 +214,7 @@
 :root.short #combatnav .cg-tile :is(.cg-t,.bar){grid-column:2!important;grid-row:1!important}
 :root.short #combatnav .cg-tile .bar{align-self:end!important;height:3px!important;margin:0 0 -1px!important}
 :root.short #combatnav .combat-entry{height:32px!important}
-:root.short #skilldock .dk-group{padding-top:2px!important;line-height:var(--lh-tight)!important}
+:root.short #skilldock .dk-group{padding:3.5px 0 2.5px 8px!important;line-height:var(--lh-tight)!important}
 :root .workspace-options{align-self:stretch!important;min-height:0!important;max-height:100%!important}
 :root .activity-choices{max-height:100%!important;min-height:0!important}
 
@@ -317,8 +317,7 @@
 :root .wt-who{display:grid;line-height:var(--lh-tight)}
 :root .wt-title{font-family:var(--f-px);font-weight:var(--fw-regular);font-size:var(--fs-h2)}
 :root .wanted-strip :is(.wt-who,.wt-count,.wt-pay) small{font-size:var(--fs-meta)!important;color:#4d4232!important;opacity:1!important}
-:root .wt-line{margin:0;font-size:var(--fs-body);font-style:italic;line-height:var(--lh-snug);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-:root .wt-mid:has(.wt-tally) .wt-line{-webkit-line-clamp:1}
+:root .wt-line{margin:0;font-size:var(--fs-body);font-style:italic;line-height:var(--lh-snug)}
 :root .wt-count{display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:center}
 :root .wt-count b{font-size:var(--fs-h3);font-weight:var(--fw-strong);white-space:nowrap}
 :root .wt-mid{display:grid;gap:4px}:root .wt-num{display:grid;line-height:var(--lh-tight)}
@@ -367,7 +366,6 @@
 /* a quest row's objective may take a second line at the larger interface sizes rather than lose its end */
 :root #view .quest-journal-layout .qrow .qr-objective{white-space:normal;overflow:hidden;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-width:0}
 :root #view .quest-journal-layout .qrow .qr-t{min-width:0}
-/* phones: the warrant stacks (poster and count, then the quote, then the reward beside the buttons) */
 /* First Steps fork: two cards side by side with "or" between them; each card is a panel with its own Accept quest */
 :root .m-card .muse-fork{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:14px}
 :root .m-card .muse-fork .muse-choice{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:var(--r-panel);background:var(--parch,#eadcb8);color:var(--ink-dark,#2a2116);box-shadow:0 0 0 2px #22262b,0 3px 0 #22262b}

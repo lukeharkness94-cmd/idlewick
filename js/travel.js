@@ -7,7 +7,7 @@
      chip on the Bank page), a sale flies the item to the purse, farm harvests and produce fly to the pack and seeds to
      their plots, a quest's rewards leave their reveal tiles for the purse, the pack and the rail rows, and restoration
      deliveries fly to the site's sign (js/restoration_fx.js). A burst is a short stream (at most 8, merged); the item's
-     material sound lands with the first arrival. Phones fly to the Hero portrait, as the work flights do.
+     material sound lands with the first arrival.
    - Glides: lists that rebuild keep each thing's key (quests, choice cards, backpack and bank tiles, farm plots, pens,
      the field guide's entries and topics); a thing that moved glides from its old place, a new one rises in, one that
      went fades where it stood. Keyboard focus and scroll positions survive every rebuild.

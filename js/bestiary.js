@@ -92,7 +92,7 @@ UI.openGuide = id => {
   })();
   const dr = r.rank > 3 ? drops : (drops || '<p class="dim" style="margin:0">Nothing found yet.</p>');
   /* the creature large (owner, 29 Nov 2026: "a much larger view"): 192px, a whole 6x of a 32 x 32 creature and 3x of a
-     boss's 64 x 64 drawing; 128px on phones */
+     boss's 64 x 64 drawing */
   /* laid out across the width (Nov 2026): the creature and its research ladder on top, then three columns: what you
      know about fighting it, what it carries, and its story with your slayer goals */
   const ghead = `<div class="ghead" style="--c:${m.col}"><div class="gsprite">${DQ.monSprite(m, 192, seen ? 'bob' : 'sil')}</div><div class="gtitle"><h3>${seen ? esc(m.name) : '???'}</h3><small>${m.hl ? (seen ? `Hunting ground, Hunting ${m.hl}` : 'Not caught yet') : seen ? `${m.boss ? 'Boss, ' : ''}${esc(D.TOWN[m.town].name)}, level ${m.cl}` : 'Not met yet'}</small>

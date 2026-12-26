@@ -598,7 +598,7 @@ addEventListener('keydown', e => {
   if (!modalEl) return;
   if (e.key === 'Escape' && modalEl.dataset.sticky !== 'true') { e.preventDefault(); DQ.closeModal(); }
   if (e.key !== 'Tab') return;
-  const controls = [...modalEl.querySelectorAll('button, input, select, textarea, a[href], [tabindex="0"]')].filter(el => !el.disabled && el.offsetParent);
+  const controls = [...modalEl.querySelectorAll('button, input, select, textarea, a[href], [tabindex="0"]')].filter(el => !el.disabled && el.tabIndex >= 0 && el.offsetParent); /* a list of choices is one stop (js/choice_keys.js) */
   const first = controls[0], last = controls[controls.length - 1];
   if (!first) { e.preventDefault(); return; }
   if (e.shiftKey && (document.activeElement === first || !modalEl.contains(document.activeElement))) { e.preventDefault(); last.focus(); }

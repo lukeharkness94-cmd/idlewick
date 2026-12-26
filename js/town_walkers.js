@@ -166,12 +166,6 @@ const tick = { raf: 0, last: 0, start() { if (!this.raf) { this.last = performan
       if (key !== L.key) { L.key = key; L.x.clearRect(0, 0, L.cv.width, L.cv.height); for (const w of L.walkers) draw(L.x, w); for (const w of L.givers) drawGiver(L.x, w); if (ch) drawCheer(L.x, ch); placeTags(L); } }
     if (!layers.size) { this.raf = 0; return false; } } };
 
-/* the scene's own sky colour, for what the phone's Village pan shows round the picture (Home has no town scene since
-   13 Dec 2026: Step outside goes to Town projects) */
-const sky = new Map();
-const skyOf = img => { const k = img.currentSrc || img.src; if (sky.has(k)) return sky.get(k); let c = '';
-  try { const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1; const x = cv.getContext('2d'); x.drawImage(img, Math.floor(img.naturalWidth / 2), 1, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; c = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) { /* a tainted image keeps the panel colour */ }
-  sky.set(k, c); return c; };
 /* the scene's logical size (js/pixelart.js natOf): a town drawn at k times the detail keeps its 640 x 360 coordinates */
 function natOf(img) { return A && A.natOf ? A.natOf(img) : [img.naturalWidth, img.naturalHeight]; }
 /* the walkers' layer is drawn at the scene's own detail: a canvas k times the scene's size with its context scaled, so
@@ -186,49 +180,23 @@ const swapK = (img, k, which, refit) => { Q.sceneK[which] = k; if (!(A && A.FINE
   const n = img.cloneNode(false); for (const a of ['walkers', 'life', 'scale']) delete n.dataset[a]; n.removeAttribute('style'); n.dataset.swap = k;
   for (const L of [...layers]) if (L.img === img) { L.ro && L.ro.disconnect(); L.cv.remove(); for (const b of L.tags || []) b.remove(); layers.delete(L); }
   n.addEventListener('load', () => { refit(); Q.townWalkersScan(); if (Q.townLifeScan) Q.townLifeScan(); if (Q.pokesScan) Q.pokesScan(); }, { once: true }); n.src = Q.sceneUrl(img.dataset.town, k); img.replaceWith(n); return true; };
-/* the Village (owner, 5 Dec 2026): the town at the smallest whole scale that fills the pan's width, cropped by the pan's
-   height and panned (drag, wheel, scrollbars, or brought round to the selected site) so every building stays reachable.
-   The pan keeps its place per town across redraws. */
-const villageAt = new Map();
-const fitVillage = (centre) => { const sc = document.querySelector('.village-scene'), img = sc && sc.querySelector(':scope > img.scene'), pan = sc && sc.parentElement; if (!img || !pan || !pan.classList.contains('village-pan')) return;
+const fitVillage = () => { const sc = document.querySelector('.village-scene'), img = sc && sc.querySelector(':scope > img.scene'), pan = sc && sc.parentElement; if (!img || !pan || !pan.classList.contains('village-pan')) return;
   const [W0, H0] = img.naturalWidth ? natOf(img) : [0, 0], W = W0 || (A && A.SCENE_W) || 640, H = H0 || (A && A.SCENE_H) || 360;
   sc.style.width = ''; sc.style.height = ''; sc.style.margin = ''; const pw = pan.clientWidth; if (!pw) return;
-  /* desktop (owner, 6 Dec 2026: "don't want to scroll around the town map. Make it adapt to the screen size and UI i'm
-     using"): the whole town fits the panel's width and the window's height at whatever scale that takes, drawn at the
-     detail the screen can show (window zoom and device pixels) and smoothed down to it, so nothing pans. Phones keep
-     the whole-number scale and pan sideways. */
-  const desk = true, town = img.dataset.town;
+  /* owner, 6 Dec 2026: "don't want to scroll around the town map. Make it adapt to the screen size and UI i'm using": the
+     whole town fits the panel's width and the window's height at whatever scale that takes, drawn at the detail the
+     screen can show (window zoom and device pixels) and smoothed down to it, so nothing pans */
   let k, w, h;
-  if (desk) { pan.style.height = '0px'; const z = (pan.getBoundingClientRect().width / pan.offsetWidth) || 1, pr = pan.getBoundingClientRect(), box = pan.closest('.panel');
+  { pan.style.height = '0px'; const z = (pan.getBoundingClientRect().width / pan.offsetWidth) || 1, pr = pan.getBoundingClientRect(), box = pan.closest('.panel');
     /* what sits under the map in its panel (the legend, the panel's own padding) keeps its room */
     let below = 0; if (box) { const cs = getComputedStyle(box); below = parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth);
       for (let e = pan.nextElementSibling; e; e = e.nextElementSibling) { const m = getComputedStyle(e); below += e.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom); } }
     const ph = Math.max(120, (innerHeight - 14 - pr.top) / z - below); pan.style.height = '';
     const f = Math.min(pw / W, ph / H); w = Math.floor(W * f); h = Math.floor(H * f); k = Math.max(1, Math.min(5, Math.ceil(f * z * (window.devicePixelRatio || 1) - .02)));
     pan.classList.add('fit'); sc.style.margin = '0 auto'; }
-  else { k = Math.max(1, Math.ceil(pw / W - .02)); w = W * k; h = H * k; pan.classList.remove('fit'); }
-  if (img.naturalWidth && swapK(img, Math.min(5, k), 'village', () => fitVillage(centre))) return;
+  if (img.naturalWidth && swapK(img, Math.min(5, k), 'village', fitVillage)) return;
   sc.style.width = w + 'px'; sc.style.height = h + 'px'; sc.dataset.scale = k; img.dataset.scale = k;
-  if (desk) { pan.scrollLeft = 0; pan.scrollTop = 0; for (const L of layers) if (L.img === img) fit(L); return; }
-  const c = img.complete && img.naturalWidth ? skyOf(img) : ''; if (c) pan.style.backgroundColor = c;
-  const keep = villageAt.get(town), on = sc.querySelector('.site-spot.on');
-  if (keep && !centre) { pan.scrollLeft = keep[0]; pan.scrollTop = keep[1];
-    if (on) { const x0 = on.offsetLeft, y0 = on.offsetTop, x1 = x0 + on.offsetWidth, y1 = y0 + on.offsetHeight; /* the selected site stays in view */
-      if (x0 < pan.scrollLeft) pan.scrollLeft = x0 - 24; else if (x1 > pan.scrollLeft + pan.clientWidth) pan.scrollLeft = x1 - pan.clientWidth + 24;
-      if (y0 - 60 < pan.scrollTop) pan.scrollTop = y0 - 60; else if (y1 > pan.scrollTop + pan.clientHeight) pan.scrollTop = y1 - pan.clientHeight + 24; } }
-  else if (on) { const x = on.offsetLeft + on.offsetWidth / 2, y = on.offsetTop + on.offsetHeight / 2; pan.scrollLeft = Math.round(x - pan.clientWidth / 2); pan.scrollTop = Math.round(y - pan.clientHeight / 2); }
-  else { pan.scrollLeft = Math.round((w - pan.clientWidth) / 2); pan.scrollTop = Math.round((h - pan.clientHeight) / 2); }
-  for (const L of layers) if (L.img === img) fit(L);
-  if (!pan.dataset.pan) { pan.dataset.pan = 1;
-    pan.addEventListener('scroll', () => { const t = sc.querySelector(':scope > img.scene'); if (t) villageAt.set(t.dataset.town, [pan.scrollLeft, pan.scrollTop]); }, { passive: true });
-    let drag = null;
-    pan.addEventListener('pointerdown', e => { if (e.button !== 0 || e.pointerType === 'touch' || e.target.closest('button,a,[data-do]')) return; drag = { x: e.clientX, y: e.clientY, l: pan.scrollLeft, t: pan.scrollTop, id: e.pointerId }; });
-    pan.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!pan.classList.contains('dragging') && Math.hypot(dx, dy) < 4) return;
-      if (!pan.classList.contains('dragging')) { pan.classList.add('dragging'); try { pan.setPointerCapture(e.pointerId); } catch (er) { /* the drag still follows */ } }
-      const z = (pan.getBoundingClientRect().width / pan.offsetWidth) || 1; pan.scrollLeft = drag.l - dx / z; pan.scrollTop = drag.t - dy / z; });
-    const end = () => { drag = null; pan.classList.remove('dragging'); }; pan.addEventListener('pointerup', end); pan.addEventListener('pointercancel', end);
-    /* a site reached by keyboard comes into view */
-    pan.addEventListener('focusin', e => { const b = e.target.closest('.site-spot'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); } };
+  for (const L of layers) if (L.img === img) fit(L); };
 Q.fitVillageScene = fitVillage;
 let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => fitVillage()); });
 

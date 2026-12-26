@@ -135,8 +135,8 @@ const stageScale = ({ real, len = 0, drawn, drawnW = 0, heroDrawn = 31, heroK = 
 };
 /* ---------- the scenes outside combat ----------
    Each scene shows the hero at a whole-number page scale (heroK): the activity scenes (hunting, capture, the farm, the
-   work scenes) at 3x, the hearth room at twice its own scale (the room is 3x on desktop, so the hero
-   is 6x there and 2x on a phone). Everything that stands beside the hero there is drawn at the same rule as the fight
+   work scenes) at 3x, the hearth room at twice its own scale (the room is 3x, so the hero is 6x
+   there). Everything that stands beside the hero there is drawn at the same rule as the fight
    stage: the whole number nearest its real height (or 85% of its length) beside the hero, never under
    minScale(heroK), and never taller than the scene's frame (maxPx) or wider than its room (maxW). A thing that would
    need 10x or more beside a 3x hero (its pixels three times the hero's) or is held far under its size by the frame

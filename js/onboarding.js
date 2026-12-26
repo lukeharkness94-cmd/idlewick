@@ -148,7 +148,9 @@ const watch=()=>{if(watching||!DQ.frame)return;watching=true;DQ.frame.add((dt,no
   const id=S().tut&&S().tut.inline;if(!id||id!==tipLesson||pageLesson(UI.view)!==id){dropTips(!!tipBox);watching=false;return false;}
   const T=TIPS[id];if(tipBox&&T.need&&!firstVisible(T.need)){dropTips(true);watching=false;return false;}
   placeTips(id);return true;});};
-function dropTips(done){tipSig='';if(tipBox){tipBox.remove();tipBox=null;}if(done&&tipLesson&&S().tut.inline===tipLesson){delete S().tut.inline;DQ.save();}tipLesson=null;}
+/* a page's arrows are done with once they've been put away after being on screen. A pop-up that hid them, or leaving before
+   any of them found a clear spot, keeps them for the next visit (26 Dec 2026; opening the page used to be enough) */
+function dropTips(done){const shown=!!(tipBox&&tipBox.childElementCount);tipSig='';if(done&&shown&&tipLesson)DQ.acknowledgeLesson(tipLesson);if(tipBox){tipBox.remove();tipBox=null;}if(done&&tipLesson&&S().tut.inline===tipLesson){delete S().tut.inline;DQ.save();}tipLesson=null;}
 DQ.dropFirstTips=()=>dropTips(true);
 function placeTips(id){const T=TIPS[id];
   /* they wait while a pop-up or a big moment is up, so its own click never sweeps them away unseen */
@@ -196,7 +198,7 @@ UI.render=fresh=>{
      experience something is gone (the museum, the field guide etc)"; supersedes Part B's Help-button-only rule). Same
      content as Help; seen once, then only on Help. Settings → Help & learning can switch guides off. */
   if(fresh!==false&&UI.view!==firstSeenView){firstSeenView=UI.view;const L=DQ.lessonForPage(UI.view);
-    if(L&&DQ.unlockRevealsOn&&DQ.unlockRevealsOn()&&DQ.allowAutomaticReveal&&DQ.allowAutomaticReveal()){DQ.acknowledgeLesson(L.id);S().tut.inline=L.id;DQ.save();}}
+    if(L&&DQ.unlockRevealsOn&&DQ.unlockRevealsOn()&&DQ.allowAutomaticReveal&&DQ.allowAutomaticReveal()){if(!TIPS[L.id])DQ.acknowledgeLesson(L.id);S().tut.inline=L.id;DQ.save();}}
   const open=S().tut.inline;
   if(open&&open===pageLesson(UI.view)&&TIPS[open]){placeTips(open);return;}
   dropTips(!!tipBox);

@@ -246,7 +246,7 @@ UI.hearth = () => { const keep = Q.hearthKeep(), pokes = Q.hearthPokeSpots ? Q.h
   ${Object.entries(SPOTS).filter(([k]) => k !== 'pet' || (S().pets && S().pets.active)).map(([k, s]) => { const lb = k === 'board' ? noteTip(keep) : k === 'shelf' ? shelfTip(keep) : s.label; return `<button class="hearth-spot" data-spot="${k}" data-do="${s.act[0]}" data-a="${s.act[1]}" aria-label="${esc(lb)}" data-tip="text:${esc(lb)}"></button>`; }).join('')}
   ${keep.map(keepSpot).join('')}${letterSpot()}${pokes.map(pokeSpot).join('')}</div>`; };
 const place = () => { const box = document.querySelector('.home-scene'), H = box && box.querySelector('.hearth'); if (!H) return;
-  const img = H.querySelector('.hearth-room'), bw = H.clientWidth, bh = H.clientHeight; /* the room's own box: on phones the buttons get a strip below it */ if (!bw || !bh) return;
+  const img = H.querySelector('.hearth-room'), bw = H.clientWidth, bh = H.clientHeight; /* the room's own box */ if (!bw || !bh) return;
   /* the largest whole-number scale that fills the box, stepped down until the room's height fits with at most a sliver
      cropped (owner, 29 Nov 2026: on a very wide window the room took its scale from the width and lost its top half) */
   let k = Math.max(1, Math.floor(Math.max(bw / RW, bh / RH))); while (k > 1 && RH * k > bh * 1.08) k--;
@@ -268,7 +268,7 @@ const place = () => { const box = document.querySelector('.home-scene'), H = box
     /* (one that hides the whole opening leaves the fire's target on the stone over it, where its light spills out) */
     if (pr && pr.y < fr.y + fr.h && pr.x < fr.x + fr.w && pr.x + pr.w > fr.x) { if (pr.y - fr.y >= 10) fr.h = pr.y - fr.y; else { fr.y = 108; fr.h = Math.max(6, pr.y - 108); } }
     if (st.extra['poke:fire']) st.extra['poke:fire'] = fr; }
-  /* a small keepsake on a phone gets the 48 px touch target, centred on it rather than hanging off its corner; a thing to
+  /* a small keepsake gets a 48 px target, centred on it rather than hanging off its corner; a thing to
      poke shares the gap with its neighbours so no two targets overlap (DQ.POKE.fitTargets) */
   const spots = [...H.querySelectorAll('.hearth-spot')].map(b => ({ b, s: (st.extra || {})[b.dataset.spot] || SPOTS[b.dataset.spot] })).filter(e => e.s);
   /* every target shares the gap with its neighbours (polish stage 7: no two hotspots overlap at any scale) and every

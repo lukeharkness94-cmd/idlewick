@@ -429,7 +429,7 @@ const fxCanvas = arena => { if (fx.cv && fx.cv.isConnected && fx.cv.parentElemen
 const fxSize = arena => { const Z = Q.zoom || 1, r = arena.getBoundingClientRect(), k = kOf(arena), w = Math.ceil(r.width / Z / k), h = Math.ceil(r.height / Z / k);
   if (w !== fx.w || h !== fx.h || k !== fx.k) { fx.w = w; fx.h = h; fx.k = k; fx.cv.width = w; fx.cv.height = h; fx.cv.style.width = w * k + 'px'; fx.cv.style.height = h * k + 'px'; } fx.L = r.left / Z; fx.T = r.top / Z; };
 /* a page point (CSS px at zoom 1) into the effects canvas' pixels */
-const toFx = (x, y) => { const a = fx.cv && fx.cv.parentElement; if (a) { const Z = Q.zoom || 1, r = a.getBoundingClientRect(); fx.L = r.left / Z; fx.T = r.top / Z; } /* read now: a phone page may have scrolled */
+const toFx = (x, y) => { const a = fx.cv && fx.cv.parentElement; if (a) { const Z = Q.zoom || 1, r = a.getBoundingClientRect(); fx.L = r.left / Z; fx.T = r.top / Z; } /* read now: the page may have moved */
   return [(x - fx.L) / fx.k, (y - fx.T) / fx.k]; };
 let fxSeed = 1;
 const burst = (x, y, cols, n, o = {}) => { if (calm() || quiet()) return; const t0 = pnow(), s = fxSeed++;

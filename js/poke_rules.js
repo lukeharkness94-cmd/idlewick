@@ -176,7 +176,7 @@ const crowAt = (i, s, calm = false) => {
 const HEARTH = {
   fire: { x: 72, y: 128, w: 56, h: 44, label: 'Stoke the fire' },
   clock: { x: 95, y: 87, w: 12, h: 12, label: 'Wind the mantel clock' },
-  /* the candle on the mantel (the hanging lantern sits under Home's own buttons on a phone) */
+  /* the candle on the mantel (the hanging lantern can sit under Home's own buttons) */
   lamp: { x: 57, y: 81, w: 10, h: 18 },
   /* the companion on the rug: its body keeps the way to its pen, its head (it faces the fire) takes the pat */
   pen: { x: 92, y: 196, w: 22, h: 26 },
@@ -185,7 +185,7 @@ const HEARTH = {
   cat: { x: 98, y: 203, w: 24, h: 15, label: 'Stroke the cat' }
 };
 /* the town bell's post in every town scene (scene pixels): the top-left corner of the square, which every framing of the
-   picture shows (Home's crop on a phone keeps x 142 to 498, y 96 to 294) and no restoration site, lane or street uses */
+   picture shows (Home's narrowest crop keeps x 142 to 498, y 96 to 294) and no restoration site, lane or street uses */
 const BELL_SPOT = { x: 270, y: 166, w: 16, h: 24 };
 /* the crows' perch on the farm (district pixels): two fence posts that every desktop framing of the farm shows */
 const CROW_SPOT = { x: 152, y: 56, w: 32, h: 13 };
