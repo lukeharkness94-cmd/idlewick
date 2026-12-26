@@ -11,8 +11,8 @@ session adds its entry under "Recent sessions" and moves entries older than abou
    only source of truth. Work on a short-lived `claude/…` or `codex/…` branch.
 2. Edit the source (`index.html`, `js/`, `css/`). Rebuild with `python3 scripts/package-game.py` and commit the
    generated `Play Idlewick.html` with its source.
-3. Run `node tests/regression.cjs` and the browser tests for what you touched, merge to `main` in small tested
-   pieces, then report results, retries and failures separately.
+3. Run `node tests/regression.cjs` and the browser tests for what you touched, commit in small tested pieces and
+   report results, retries and failures separately. Push or merge only once the owner has said yes.
 4. Ask the owner before any change a player would notice (AGENTS.md §1). Visual changes go with before-and-after
    screenshots of the real game at matching sizes (1920 × 1080 and 1440 × 900 at least; 1280 × 720 is no longer a target), naming the fixture.
 5. The owner keeps the long simulations for himself: leave `boss-auto`, `ui-journeys` and `ui-adventure` out of runs
@@ -43,7 +43,7 @@ XP taper, changing rent.
 
 ## Known test problems (last seen 26 Dec 2026)
 
-@@SUITE@@
+- The full run for step 13 is under way; its result goes here.
 - **Flaky on a busy machine, pass alone**: `ui-feel`, `combat-journal`, `world-life`, `opening-routes-ui`, `quest-combat-controls`,
   `skill-realism`, `combat-motion`, `ability-triggers`, `ui-current`, `player-feedback-ui`, `bell-raids`, `polish-frame`, `real-scale`.
   Each reads something that lasts a fraction of a second, or times the drawing. Say so when one turns up; steady it when you next
@@ -102,7 +102,10 @@ work without the real App ID and platform tests (`desktop/STEAM.md`).
 
 Full text of each is in `docs/handoff-archive.md` under the same date.
 
-- 26 Dec (programme step 13: housekeeping). @@STEP13@@
+- 26 Dec (programme step 13: housekeeping). Code left behind by replaced pages is out, with tests/dead-ends.cjs to keep it
+  out; gear made from other gear is never shown as less rare than it (js/item_rarity.js); cameos named for their owner; small faults at
+  1216 × 740 and 1280 × 800 fixed (end of css/control_language.css, tests/small-windows.cjs); AGENTS.md, this file and the time-away
+  document (docs/offline-ceiling.md) brought up to date. Save recovery was already the same on the desktop as in a browser (step 1).
 - 26 Dec (step 12: interface edges). One Tab stop and arrow keys for each list of choices (js/choice_keys.js), "Only what I can buy"
   on every shelf (`UI.shopCan`), five interface sizes to 150% (js/scale.js, js/uiscale_setting.js), names never cut, small windows.
 - 26 Dec (step 11: finds on show). Home's shelf and the town houses' walls (js/on_show.js, `S.show`), people who mention what's on
