@@ -714,7 +714,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .cmp{display:flex;flex-direction:column;gap:3px;margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--ground);border:1px solid var(--line)}
 .cmprow{display:grid;grid-template-columns:1fr auto 70px;gap:8px;align-items:baseline;font-size:var(--fs-tag)}.cmprow+.cmprow{margin-top:3px}.cmprow b{font-weight:var(--fw-strong);color:var(--dim)}.cmprow em{font-style:normal;text-align:right;font-weight:var(--fw-strong);color:var(--mute)}
 .cmprow.up em{color:#5cc08a}.cmprow.down em{color:#ff8a80}.cmpnote{font-size:var(--fs-tag)}.cmpnote.bad{color:#ff9b90}
-.cmpline{margin-top:3px;font-size:var(--fs-tag);display:flex;gap:8px;flex-wrap:wrap}.cmpline .up{color:#7fe0a8}.cmpline .down{color:#ff9b90}
+.cmpline{margin-top:3px;font-size:var(--fs-tag);display:flex;gap:8px;flex-wrap:wrap}.cmpline .up{color:var(--good)}.cmpline .down{color:var(--bad)}
 
 /* Combat level, made obvious */
 .lvchip{display:inline-block;font:var(--fw-strong) var(--fs-tag) var(--f-mono);padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-right:4px;letter-spacing:0}
@@ -7888,7 +7888,7 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
    choices scroll; the anvil, the piece and the button stay put. */
 @layer journal{
 :root:root:root:root #view>.activity-workspace.forge-flow{grid-template-columns:220px 260px minmax(0,1fr)!important;align-items:stretch!important;height:100%!important;min-height:0!important}
-:root:root:root:root.lw-1600 #view>.activity-workspace.forge-flow{grid-template-columns:204px 232px minmax(0,1fr)!important}
+:root:root:root:root.lw-1600 #view>.activity-workspace.forge-flow{grid-template-columns:224px 232px minmax(0,1fr)!important}
 :root:root:root:root:root #view:has(.forge-flow){overflow:hidden!important}
 :root:root:root:root #view .forge-flow>.forge-kinds{grid-column:2!important;grid-row:1!important;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 :root:root:root:root #view .forge-flow>.forge-bench{grid-column:3!important;grid-row:1!important;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}

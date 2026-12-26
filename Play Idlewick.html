@@ -456,6 +456,28 @@
 :root:root #view .quest-journal-layout .qrow>.state.new{padding:1px 7px!important}
 html.short.lw-1600:root:root #view>.character-layout>.col>.char-side-tabs{gap:6px!important}
 html.short.lw-1600:root:root #view>.character-layout>.col>.char-side-tabs>.btn{padding-inline:4px!important}}
+@layer controls{
+:root.lw-1600 #view .chargrid.character-layout{grid-template-columns:312px minmax(0,1fr) 200px!important}
+:root.lw-1600 #view .character-layout #packq{flex:1 1 140px!important;width:auto!important;min-width:0!important}
+:root.lw-1600 #view .combat-abils .ab-slots>.ab-tile{grid-template-columns:20px minmax(0,1fr)!important;gap:4px 8px!important;text-align:left!important;justify-items:start!important}
+:root.lw-1600 #view .combat-abils .ab-slots>.ab-tile>b{grid-column:1/3!important;overflow-wrap:break-word!important}
+:root.lw-1600 #view .combat-abils .ab-slots>.ab-tile>.ic{grid-column:1!important;grid-row:2!important;width:20px!important;height:20px!important;align-self:start!important}
+:root.lw-1600 #view .combat-abils .ab-slots>.ab-tile>small{font-size:var(--fs-meta)!important;line-height:var(--lh-snug)!important}
+:root.lw-1600 #view>.br-page{grid-template-columns:336px 470px minmax(0,1fr)!important}
+:root.lw-1600.short #view>.br-page .br-col{gap:8px!important;padding:14px 16px!important}
+:root.lw-1600.short #view>.br-page .br-twists{gap:6px!important}
+:root.lw-1600.short #view>.br-page .br-run{padding-block:12px!important}
+:root.lw-1600.short #view>.br-page .br-run .br-k{margin-top:0!important}
+:root.lw-1600.short #view>.br-page .br-run .br-big{font-size:var(--fs-h2)!important}
+:root.lw-1600.short #view>.br-page .br-rook p{line-height:var(--lh-snug)!important}
+:root:root:root:root:root.lw-1600 .village-scene .site-spot.ps-done .sm-t{display:none!important}
+:root:root:root:root.lw-1600 #view .activity-stage:has(>.activity-scene.thieve){grid-template-rows:auto auto 1fr!important;gap:12px 16px!important}
+:root:root:root:root.lw-1600 #view .activity-stage>.activity-scene.thieve{grid-column:2!important;grid-row:1/3!important}
+:root:root:root:root.lw-1600 #view .activity-stage>.activity-scene.thieve~.activity-caption{display:contents!important}
+:root:root:root:root.lw-1600 #view .activity-scene.thieve~.activity-caption>.activity-controls{grid-column:1!important;grid-row:1!important}
+:root:root:root:root.lw-1600 #view .activity-scene.thieve~.activity-caption>.activity-detail{grid-column:1!important;grid-row:2/4!important}
+:root:root:root:root.lw-1600 #view .activity-scene.thieve~.activity-caption>.depth.beside{grid-column:2!important;grid-row:3!important;align-self:start!important;margin:0!important}
+}
 </style>
 <style>
 @layer refinements{
@@ -1945,7 +1967,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .cmp{display:flex;flex-direction:column;gap:3px;margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--ground);border:1px solid var(--line)}
 .cmprow{display:grid;grid-template-columns:1fr auto 70px;gap:8px;align-items:baseline;font-size:var(--fs-tag)}.cmprow+.cmprow{margin-top:3px}.cmprow b{font-weight:var(--fw-strong);color:var(--dim)}.cmprow em{font-style:normal;text-align:right;font-weight:var(--fw-strong);color:var(--mute)}
 .cmprow.up em{color:#5cc08a}.cmprow.down em{color:#ff8a80}.cmpnote{font-size:var(--fs-tag)}.cmpnote.bad{color:#ff9b90}
-.cmpline{margin-top:3px;font-size:var(--fs-tag);display:flex;gap:8px;flex-wrap:wrap}.cmpline .up{color:#7fe0a8}.cmpline .down{color:#ff9b90}
+.cmpline{margin-top:3px;font-size:var(--fs-tag);display:flex;gap:8px;flex-wrap:wrap}.cmpline .up{color:var(--good)}.cmpline .down{color:var(--bad)}
 
 .lvchip{display:inline-block;font:var(--fw-strong) var(--fs-tag) var(--f-mono);padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-right:4px;letter-spacing:0}
 .lvchip.easy{color:var(--good)}.lvchip.fair{color:var(--warn)}.lvchip.hard{color:var(--bad)}.lvchip.you{color:var(--brass-hi);background:rgba(216,166,74,.12)}
@@ -7962,7 +7984,7 @@ html.lw-1600 #hud #topnav.topnav>.tnav-pack.full .tnav-n{padding:1px 6px}
 :root:root:root #view>.farm-estate.farm-processing{flex:none!important;height:auto!important;min-height:0!important;margin-bottom:10px}
 @layer journal{
 :root:root:root:root #view>.activity-workspace.forge-flow{grid-template-columns:220px 260px minmax(0,1fr)!important;align-items:stretch!important;height:100%!important;min-height:0!important}
-:root:root:root:root.lw-1600 #view>.activity-workspace.forge-flow{grid-template-columns:204px 232px minmax(0,1fr)!important}
+:root:root:root:root.lw-1600 #view>.activity-workspace.forge-flow{grid-template-columns:224px 232px minmax(0,1fr)!important}
 :root:root:root:root:root #view:has(.forge-flow){overflow:hidden!important}
 :root:root:root:root #view .forge-flow>.forge-kinds{grid-column:2!important;grid-row:1!important;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 :root:root:root:root #view .forge-flow>.forge-bench{grid-column:3!important;grid-row:1!important;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
@@ -32571,7 +32593,7 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
     return `<section class="panel combat-abils"><div class="kit-head"><span class="k"${slots < 4 ? ` data-tip="text:Slot ${slots + 1} opens at Combat ${slots < 3 ? 40 : 70}"` : ''}>Abilities <b class="mono">${on.length}/${slots}</b></span><button class="linkish" data-do="combatmore" data-a="abilities">Manage</button></div>
       ${on.length ? `<div class="ab-slots">${slotHtml}</div>` : spare.length ? `<button class="btn sm ab-none" data-do="combatmore" data-a="abilities">${ico('star')}<span>${DQ.boardAuto && DQ.boardAuto() ? 'Auto picks them each fight' : 'Choose abilities'}</span></button>` : ''}${nextSlot}${ready.length ? '' : nxt}</section>`;
   };
-  const foodShown = () => { const h = innerHeight / (DQ.zoom || 1); return h < 860 || h < 1000 && DQ.act && DQ.act.kind === 'fight' ? 4 : 6; };
+  const foodShown = () => { const h = innerHeight / (DQ.zoom || 1); return h < 880 || h < 1000 && DQ.act && DQ.act.kind === 'fight' ? 4 : 6; };
   UI.DO.foodmore = () => { const t = document.querySelector('#view .combat-food .food-tiles'); UI.foodAll = UI.foodAll ? 0 : Math.max(60, t ? t.offsetHeight : 160); UI.render(false);
     const list = UI.foodAll && document.querySelector('#view .combat-food .food-tiles'), next = list && list.children[foodShown()]; if (next) list.scrollTop = next.offsetTop - list.children[0].offsetTop; };
   const foodPanel = () => {
@@ -64736,7 +64758,7 @@ U.B.combatequipped=e=>{const sig=JSON.stringify([S().equip,S().gearInscriptions,
 const showLoadout=()=>{if(U.view!=='combat')return;const col=document.querySelector('#view .combat-x>.combat-targets');if(!col||col.querySelector('.combat-equipped'))return;col.insertAdjacentHTML('beforeend','<section class="panel combat-equipped" aria-label="Equipped combat gear"><h3>Equipped</h3><div class="combat-equipped-grid" data-b="combatequipped"></div><p class="combat-equipped-totals"></p></section>');U.B.combatequipped(col.querySelector('[data-b="combatequipped"]'));};
 const body=()=>{const slot=U.combatGearSlot||'weapon',current=equippedId(slot),owned=Object.keys({...S().inv,...S().bank}).filter(id=>D.ITEMS[id]?.slot===slot&&Q.have(id)>0);
  const weapon=D.ITEMS[S().equip.weapon],spell=D.SPELLS.find(s=>s.id===S().spell),shots=(weapon?.style==='ranged'&&S().ammo.n>0)||(Q.castSpell&&Q.castSpell())?1:null;
- return `<div class="combat-gear">${shots!==null?'<p class="sm" data-b="combatreserve"></p>':''}${U.combatGearFocused?'':`<nav class="combat-gear-slots" aria-label="Equipment slots">${Q.SLOTS.map(k=>{const id=equippedId(k);return `<button class="btn ${slot===k?'on':''}" data-do="combatgearslot" data-a="${k}" aria-pressed="${slot===k}">${id?Q.itemIco(D.ITEMS[id]):ico(({head:'helm',body:'body',legs:'legs',shield:'shield',weapon:'sword',ring:'ring',amulet:'amulet',ammo:'arrow_ammo'})[k])}<span>${esc(Q.SLOT_NAMES[k])}</span><small>${id?esc(D.ITEMS[id].name):'Empty'}${k==='ammo'&&id?', '+S().ammo.n:''}</small></button>`;}).join('')}</nav>`}<section><h3>${esc(Q.SLOT_NAMES[slot])}</h3><p>${current?'Equipped: '+esc([D.ITEMS[current].name,Q.wornInscription?.(current)].filter(Boolean).join(', ')):'Nothing equipped'}. Spares in your pack and bank:</p><div class="combat-gear-options">${owned.map(id=>{const it=D.ITEMS[id],c=Q.canEquip(id),copies=U.copyOptions?.(id,['pack','bank']);return `<article class="combat-gear-item">${Q.itemIco(it)}<div><b>${esc(it.name)}</b><small>${U.statLine(it.b)||''}, ${Q.have(id)} held</small>${U.gearPurpose?U.gearPurpose(it,false):''}${!copies&&U.compareLine?U.compareLine(id):''}${copies?'':'<small>'+esc(c.ok?'Ready':c.why)+'</small>'}</div>${copies||`<button class="btn ${c.ok?'primary':''}" data-do="combatequip" data-a="${id}" ${c.ok?'':'disabled'}>Equip ${esc(it.name)}</button>`}</article>`;}).join('')||'<p>No spare equipment for this slot.</p>'}</div></section><p class="sm">Changing gear won’t stop the fight or your work. Arrows make each bow or crossbow shot hit harder, but you can shoot without them.</p></div>`;
+ return `<div class="combat-gear">${shots!==null?'<p class="sm" data-b="combatreserve"></p>':''}${U.combatGearFocused?'':`<nav class="combat-gear-slots" aria-label="Equipment slots">${Q.SLOTS.map(k=>{const id=equippedId(k);return `<button class="btn ${slot===k?'on':''}" data-do="combatgearslot" data-a="${k}" aria-pressed="${slot===k}">${id?Q.itemIco(D.ITEMS[id]):ico(({head:'helm',body:'body',legs:'legs',shield:'shield',weapon:'sword',ring:'ring',amulet:'amulet',ammo:'arrow_ammo'})[k])}<span>${esc(Q.SLOT_NAMES[k])}</span><small>${id?esc(D.ITEMS[id].name):'Empty'}${k==='ammo'&&id?', '+S().ammo.n:''}</small></button>`;}).join('')}</nav>`}<section><h3>${esc(Q.SLOT_NAMES[slot])}</h3><p>${current?'Equipped: '+esc([D.ITEMS[current].name,Q.wornInscription?.(current)].filter(Boolean).join(', ')):'Nothing equipped'}. Spares in your pack and bank:</p><div class="combat-gear-options">${owned.map(id=>{const it=D.ITEMS[id],c=Q.canEquip(id),copies=U.copyOptions?.(id,['pack','bank']);return `<article class="combat-gear-item">${Q.itemIco(it)}<div><b>${esc(it.name)}</b><small>${U.statLine(it.b)||''}, ${Q.have(id)} held</small>${U.gearPurpose?U.gearPurpose(it,false):''}${!copies&&U.compareLine?U.compareLine(id):''}${copies?'':'<small>'+esc(c.ok?'Ready':c.why)+'</small>'}</div>${copies||`<button class="btn ${c.ok?'primary':''}" data-do="combatequip" data-a="${id}" ${c.ok?'':'disabled'} aria-label="Equip ${esc(it.name)}">Equip</button>`}</article>`;}).join('')||'<p>No spare equipment for this slot.</p>'}</div></section><p class="sm">Changing gear won’t stop the fight or your work. Arrows make each bow or crossbow shot hit harder, but you can shoot without them.</p></div>`;
 };
 const refresh=()=>{const e=document.querySelector('.combat-gear')?.parentElement;if(e){e.innerHTML=body();U.upd();}};
 U.DO.combatgear=()=>{U.combatGearFocused=false;U.combatGearSlot=U.combatGearSlot||'weapon';Q.modal({title:'Combat equipment',body:body(),wide:true});U.upd();};
@@ -71794,7 +71816,7 @@ const guideHtml = sk => { const list = ORDER[sk]; if (!list || !S() || (DQ.skill
   const nx = list[list.indexOf(cur) + 1], waiting = nx && DQ.depthSysState(sk, nx.id) === 'next';
   const f = giverOf(sk), face = f && DQ.folkPortrait ? DQ.folkPortrait(f.n, 32, 'dp-face') : '';
   const btn = r && UI.DO && UI.DO.skillrecipe ? `<button class="btn sm" data-do="skillrecipe" data-a="${esc(r.id)}" ${recipeLocked?'disabled':''}>${esc(r.name)}${recipeLocked?`, ${esc(D.SK[r.skill].name)} ${r.lvl}`:''}</button>` : '';
-  return `<div class="dp-guide" data-dpk="guide:${esc(cur.id)}" role="note" aria-label="${esc(`New: ${nameOf(cur.id)}`)}">${face}<span class="dp-gtxt"><b>New: ${esc(nameOf(cur.id))}</b><span class="dp-gsay">${esc(DQ.depthGuideLine(sk, cur.id))}</span>${waiting ? `<small class="dp-gnext">Next up: <b>${esc(nameOf(nx.id))}</b>, ${esc(todoOf(cur.id))} to open it</small>` : ''}</span>${btn}</div>`; };
+  return `<div class="dp-guide" data-dpk="guide:${esc(cur.id)}" role="note" aria-label="${esc(`New: ${nameOf(cur.id)}`)}">${face}<span class="dp-gtxt"><b>New: ${esc(nameOf(cur.id))}</b><span class="dp-gsay">${esc(DQ.depthGuideLine(sk, cur.id))}</span>${waiting ? `<small class="dp-gnext">Next up: <b>${esc(nameOf(nx.id))}</b>. ${esc(todoOf(cur.id))} to open it.</small>` : ''}</span>${btn}</div>`; };
 if (UI.depthBlock) { const db0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {}) => { const h = db0(sk, key, o); if (o.part === 'choices') return h; const g = guideHtml(sk); if (!g) return h;
   if (!h) return `<div class="depth ${o.cls || ''}" data-skill="${sk}">${g}</div>`;
   const m = /^<div class="depth[^"]*" data-skill="[^"]*">/.exec(h); return m ? m[0] + g + h.slice(m[0].length) : g + h; }; }

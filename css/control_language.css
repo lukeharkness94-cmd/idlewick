@@ -400,3 +400,31 @@
 :root:root #view .quest-journal-layout .qrow>.state.new{padding:1px 7px!important}
 html.short.lw-1600:root:root #view>.character-layout>.col>.char-side-tabs{gap:6px!important}
 html.short.lw-1600:root:root #view>.character-layout>.col>.char-side-tabs>.btn{padding-inline:4px!important}}
+/* 26 Dec 2026, programme step 13: the small faults left at the smallest windows (1216 x 740 and 1280 x 800) */
+@layer controls{
+/* the hero is 144 px wide at 2x and stood over the gear slots either side: his column is as wide as he needs */
+:root.lw-1600 #view .chargrid.character-layout{grid-template-columns:312px minmax(0,1fr) 200px!important}
+:root.lw-1600 #view .character-layout #packq{flex:1 1 140px!important;width:auto!important;min-width:0!important}
+/* an ability's name has the whole width of its tile, so "Overcharge" is never split; the icon goes beside when it acts */
+:root.lw-1600 #view .combat-abils .ab-slots>.ab-tile{grid-template-columns:20px minmax(0,1fr)!important;gap:4px 8px!important;text-align:left!important;justify-items:start!important}
+:root.lw-1600 #view .combat-abils .ab-slots>.ab-tile>b{grid-column:1/3!important;overflow-wrap:break-word!important}
+:root.lw-1600 #view .combat-abils .ab-slots>.ab-tile>.ic{grid-column:1!important;grid-row:2!important;width:20px!important;height:20px!important;align-self:start!important}
+:root.lw-1600 #view .combat-abils .ab-slots>.ab-tile>small{font-size:var(--fs-meta)!important;line-height:var(--lh-snug)!important}
+/* the Bell Raids: the line under Start stays on the panel, and the Bell Room's shelf is three across */
+:root.lw-1600 #view>.br-page{grid-template-columns:336px 470px minmax(0,1fr)!important}
+:root.lw-1600.short #view>.br-page .br-col{gap:8px!important;padding:14px 16px!important}
+:root.lw-1600.short #view>.br-page .br-twists{gap:6px!important}
+:root.lw-1600.short #view>.br-page .br-run{padding-block:12px!important}
+:root.lw-1600.short #view>.br-page .br-run .br-k{margin-top:0!important}
+:root.lw-1600.short #view>.br-page .br-run .br-big{font-size:var(--fs-h2)!important}
+:root.lw-1600.short #view>.br-page .br-rook p{line-height:var(--lh-snug)!important}
+/* a small town picture: a finished site's sign is its tick alone (the word is in its name and tooltip), as six of them ran into each other */
+:root:root:root:root:root.lw-1600 .village-scene .site-spot.ps-done .sm-t{display:none!important}
+/* pickpocketing, burglary and heists: what the skill adds goes under the scene, where there was nothing, so your round is in view */
+:root:root:root:root.lw-1600 #view .activity-stage:has(>.activity-scene.thieve){grid-template-rows:auto auto 1fr!important;gap:12px 16px!important}
+:root:root:root:root.lw-1600 #view .activity-stage>.activity-scene.thieve{grid-column:2!important;grid-row:1/3!important}
+:root:root:root:root.lw-1600 #view .activity-stage>.activity-scene.thieve~.activity-caption{display:contents!important}
+:root:root:root:root.lw-1600 #view .activity-scene.thieve~.activity-caption>.activity-controls{grid-column:1!important;grid-row:1!important}
+:root:root:root:root.lw-1600 #view .activity-scene.thieve~.activity-caption>.activity-detail{grid-column:1!important;grid-row:2/4!important}
+:root:root:root:root.lw-1600 #view .activity-scene.thieve~.activity-caption>.depth.beside{grid-column:2!important;grid-row:3!important;align-self:start!important;margin:0!important}
+}

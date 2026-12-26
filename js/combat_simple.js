@@ -136,7 +136,7 @@
   };
   /* two rows on the lowest pages, so the creatures above keep their names; and in a fight on any short page, so the tray never
      climbs over the two of you (26 Dec 2026) */
-  const foodShown = () => { const h = innerHeight / (DQ.zoom || 1); return h < 860 || h < 1000 && DQ.act && DQ.act.kind === 'fight' ? 4 : 6; };
+  const foodShown = () => { const h = innerHeight / (DQ.zoom || 1); return h < 880 || h < 1000 && DQ.act && DQ.act.kind === 'fight' ? 4 : 6; };
   UI.DO.foodmore = () => { const t = document.querySelector('#view .combat-food .food-tiles'); UI.foodAll = UI.foodAll ? 0 : Math.max(60, t ? t.offsetHeight : 160); UI.render(false);
     /* opened, it shows the foods that were hidden */
     const list = UI.foodAll && document.querySelector('#view .combat-food .food-tiles'), next = list && list.children[foodShown()]; if (next) list.scrollTop = next.offsetTop - list.children[0].offsetTop; };

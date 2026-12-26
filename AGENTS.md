@@ -818,7 +818,7 @@ dated line to the history file.
   Something else moves to the next unfinished one (`S.lateGoal`), and three more sit beneath as white cards with their
   real counts, each opening its page; a finished goal leaves the board, and a new late-game system gets a row there. **Village**: town scene with always-visible site signs, each its colour and one word (a click on a sign picks its site, and the Needs, Give, Finish and Restored counts under the scene show the next site in that state): Finish (gold, site
   glows), Give (blue, the item you can hand in), Needs (no backing: the missing item greyed with a dark outline, a lock if never found),
-  Restored (a plain label on a finished site; owner, 16 Dec 2026); standing appears once in the map header.
+  Restored (a plain label on a finished site, its tick alone in a small window; owner, 16 Dec 2026); standing appears once in the map header.
 - **Settings** are composed by `js/settings_layout.js` into five groups (Display, Audio, Gameplay, Saves & backups,
   Help & extras); add new controls to a group, reuse existing option keys. The makers' tools (Testing & artwork: the art showcase, test
   saves) show only with `#tools` in the address or `settings.dev` on (owner, 22 Dec 2026).
