@@ -20,25 +20,27 @@ session adds its entry under "Recent sessions" and moves entries older than abou
 
 ## Where the game is (26 Dec 2026)
 
-- `main` is at e0a7ca0 (26 Dec, programme steps 10a to 10e). Step 10f (weapons) is only in local commits on
-  `claude/confident-darwin-sbnqyu` until the owner says to push.
+- `main` holds the whole of programme step 10 (26 Dec, weapons last), pushed at the owner's word once the full suite had passed.
+  Later work stays in local commits on `claude/confident-darwin-sbnqyu` until the owner says to push.
 - Every system in AGENTS.md §5 is built: 22 skills, eight towns with bosses, restoration and grand openings, quests in
   three tiers, the Notice board (three people's orders, Rook's warrants, challenges), the Bell Raids, the Field guide and
   museum, world events, the ships' fleet, the beasts' homes, the cottage, the barber, tailor and town houses with upgrades, town improvements, and
   the Steam desktop host (App ID not set; see `desktop/STEAM.md`; launch is shelved).
-- Built so far: programme steps 0 to 9, and of step 10 the shared cuts and the gathering, making, training, sailing and beasts, and weapons batches (docs/programme-2026-12-22.md; the last is not pushed), the clean-up of anything that reads as AI-made
+- Built so far: programme steps 0 to 10 (docs/programme-2026-12-22.md), the clean-up of anything that reads as AI-made
   (writing, names, screens), and every picture in the game redrawn by hand in code (docs/hand-art.md).
 
 ## Open work, in order
 
-1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 9 are built, and step 10 goes in batches the owner approves one by
-   one: all of them are built, weapons last. Next is the end of step 10 (the whole suite, the sims, pictures and a report), then
-   steps 11 to 13 in the approved order. Every skill now has something real at
-   least every ten levels: `BARE` in tests/treatises.cjs is empty and stays so.
+1. **The programme** (docs/programme-2026-12-22.md): steps 0 to 10 are built. Step 11 is under way: Museum finds on show on Home's shelf
+   and the walls of town houses, letters that notice them, and achievements as feats in place of counters (the owner's choices, 26 Dec).
+   Then steps 12 and 13. Every skill has something real at least every ten levels: `BARE` in tests/treatises.cjs is empty and stays so.
 2. **Keep the suite green** (see Known test problems).
 
 ## Known test problems (last seen 26 Dec 2026)
 
+- Full suite after programme step 10, 26 Dec (80f0089, `--jobs 3`, 41 minutes; the owner's three long runs left out): 265 files, 263
+  passed first time. One is flaky under load and passed alone: `opening-routes-ui` (Skip had not ended the opening yet). One failed because
+  it held an old rule: `regional-preparation` looked for healing on the boss card, which has counted meals since step 9; corrected and passing.
 - Tests for programme step 10f, 26 Dec (57 files the forge, Enchanting, gear, saves and the shared pages touch, in five runs, `--jobs 2`
   or `3`). All pass, none flaky. Brought up to the current rule: `custom-weapons` (short names; voidsteel and starmetal take finishes), `attune`
   (an element's tile is its name), `gear-inscriptions` (a different inscription swaps), `crosslinks` (moving an enchantment takes all of it),

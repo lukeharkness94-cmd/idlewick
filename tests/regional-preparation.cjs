@@ -50,7 +50,7 @@ const { chromium } = require('playwright');
       S.ammo = { id: 'arrow_bronze', n: 4 };
       S.coins = 500;
       const supplies = Q.journeyNext();
-      const checks = D.TOWNS.map(town => Q.ui.bossReadiness(D.MON[town.boss]));
+      const checks = D.TOWNS.map(town => ({ beaten: !!(Q.S.towns[town.id] && Q.S.towns[town.id].boss), html: Q.ui.bossReadiness(D.MON[town.boss]) }));
       S.town = 'mossbarrow';
       S.towns.mossbarrow.boss = false;
       Q.go('combat');
@@ -65,7 +65,9 @@ const { chromium } = require('playwright');
     assert.deepEqual(result.quests.crab_cull.p, [10, 8]);
     assert.deepEqual(result.given, { market: { flax: 4 }, jetty: { log_normal: 8 } });
     assert.deepEqual(result.levels, { log_normal: true, flax: true });
-    for (const preview of result.checks) assert.match(preview, /Weapon.*Armour.*Food.*healing/); /* 11 Dec 2026: the boss card is one row per check */
+    /* 11 Dec 2026: the boss card is one row per check. 25 Dec 2026: a boss not beaten yet counts the meals packed, 15 at most; one already beaten has no limit and says what the food heals */
+    assert.ok(result.checks.some(c => c.beaten) && result.checks.some(c => !c.beaten), 'both kinds of boss are looked at');
+    for (const c of result.checks) assert.match(c.html, c.beaten ? /Weapon.*Armour.*Food.*healing packed/ : /Weapon.*Armour.*Food.*of the 15 meals you can eat/);
     await page.locator('.boss-foot').click();
     await page.locator('.modal .boss-check').waitFor({ state: 'visible' });
     if (process.env.SCREENSHOT) await page.screenshot({ path: process.env.SCREENSHOT });
